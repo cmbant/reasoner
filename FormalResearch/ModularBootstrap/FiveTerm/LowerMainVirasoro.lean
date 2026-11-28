@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerMain
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerPass2Main
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasAssembly
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedAssembly
 public import FormalResearch.ModularBootstrap.FixedWeightBand.LemmaQScaleBridge
 
 /-!
@@ -10,11 +11,11 @@ public import FormalResearch.ModularBootstrap.FixedWeightBand.LemmaQScaleBridge
 
 * `lowerPrelim_virasoro`: `LowerPrelim virasoroProblem` from `corL_virasoro` (`rem:corL`), `lemmaQ_part1`, `lemmaQ_part3`
   and `psiTilde_virasoroProblem`;
-* `lowerPhase_virasoro`: `LowerMainInputs virasoroProblem c0Star gamma0` gives
-  `LowerPhaseStatementSharp virasoroProblem c0Star gamma0 C` (uses `c0Star_neg`);
-* `spinless_lower_of_inputs`: **the lower half of `cts:lower-main` (Theorem C9, first display)**,
+* `lowerPhase_virasoro`: **unconditional** `LowerPhaseStatementSharp virasoroProblem c0Star gamma0 C` (uses `c0Star_neg`,
+  `virasoro_combined` for `cts:rosc-uncond` (4), `lowerPass2_of_chart`, `virasoroBoas_holds`);
+* `spinless_lower_of_inputs`: **the lower half of `cts:lower-main` (Theorem C9, first display), unconditional**,
   `Δ_best(c) ≥ c/Λ_V + A_opt c^{1/3} + c_0^* + c_1^Langer c^{-1/3} + d_2^* c^{-2/3} - C_- c^{-1}`,
-  modulo the named structure `LowerMainInputs`, via the unconditional chart conversion `spinless_lower_of_phase_sharp`.
+  via the unconditional chart conversion `spinless_lower_of_phase_sharp`.
 -/
 
 @[expose] public section
@@ -83,21 +84,28 @@ lemma virasoroBoas_holds :
   obtain ⟨cc, C, _, _, h⟩ := virasoro_lowerBand_lower_bound
   exact ⟨cc, C, h⟩
 
-/-- `LowerPhaseStatementSharp` at Virasoro from the remaining open lemma (`pass2`, `chart`, and `boas` discharged unconditionally). -/
-theorem lowerPhase_virasoro (h : LowerMainInputs virasoroProblem) :
+/-- `M[g] ≥ 0` for every weakly feasible `g` at `c ≥ 10000` (the Cardy norm is positive). -/
+lemma virasoro_cardyNorm_nonneg :
+    ∃ cM : ℝ, ∀ c : ℝ, cM ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ), virasoroProblem.IsWeaklyFeasible (c / 12) T g →
+      0 ≤ virasoroProblem.cardyNorm (c / 12) g :=
+  ⟨10000, fun _ hc _ _ hg => (virasoroDm_M_pos hc hg).le⟩
+
+/-- **`cts:lower-main` phase bound at Virasoro, unconditional**: `LowerPhaseStatementSharp virasoroProblem c0Star gamma0 C`
+(`cts:rosc-uncond` (4) is `virasoro_combined`; `ctl:pass2`, `cts:boas` and the chart are proved). -/
+theorem lowerPhase_virasoro :
     ∃ C : ℝ, 0 ≤ C ∧ LowerPhaseStatementSharp virasoroProblem c0Star gamma0 C :=
-  lowerPhase_of_inputs lowerPrelim_virasoro h
+  lowerPhase_of_inputs lowerPrelim_virasoro virasoro_combined virasoro_cardyNorm_nonneg
     (lowerPass2_of_chart c0Star_neg virasoroC1_pos virasoroC1_small virasoroChart_holds)
     virasoroBoas_holds
 
-/-- **Lower half of `cts:lower-main` (Theorem C9, first display), modulo `LowerMainInputs`**:
+/-- **Lower half of `cts:lower-main` (Theorem C9, first display), unconditional**:
 `Δ_best(c) ≥ c/Λ_V + A_opt c^{1/3} + c_0^* + c_1^Langer c^{-1/3} + d_2^* c^{-2/3} - C_- c^{-1}`. -/
-theorem spinless_lower_of_inputs (h : LowerMainInputs virasoroProblem) :
+theorem spinless_lower_of_inputs :
     ∃ Cm c₁ : ℝ, ∀ c : ℝ, c₁ ≤ c →
       c / lambdaV + Aopt * c ^ (1 / 3 : ℝ) + c0Star + c1Langer * c ^ (-(1 / 3) : ℝ) +
         d2Star * c ^ (-(2 / 3) : ℝ) - Cm * c ^ (-1 : ℝ) ≤
       virasoroProblem.Delta_best c := by
-  obtain ⟨C, hC, hL⟩ := lowerPhase_virasoro h
+  obtain ⟨C, hC, hL⟩ := lowerPhase_virasoro
   exact spinless_lower_of_phase_sharp c0Star gamma0 C hC hL
 
 end FormalResearch.ModularBootstrap.FiveTerm
@@ -105,6 +113,10 @@ end FormalResearch.ModularBootstrap.FiveTerm
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.lowerPrelim_virasoro' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.FiveTerm.lowerPrelim_virasoro
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.lowerPhase_virasoro' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.lowerPhase_virasoro
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.spinless_lower_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

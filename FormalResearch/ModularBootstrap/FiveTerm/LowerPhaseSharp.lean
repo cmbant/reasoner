@@ -218,21 +218,6 @@ def LowerPhaseStatementSharp (prob : FixedWeightProblem) (c0 γ0 C : ℝ) : Prop
     ∃ x : ℝ, xiStar < x ∧ tauStar c0 γ0 c - C * c ^ (-2 : ℝ) ≤ tauPhase x ∧
       c / 3 * x ^ 2 ≤ T
 
-/-- The log-free phase statement implies the log-bearing `LowerPhaseStatement` (`gp:L`). -/
-theorem lowerPhaseStatement_of_sharp {prob : FixedWeightProblem} {c0 γ0 C : ℝ} (hC : 0 ≤ C)
-    (hL : LowerPhaseStatementSharp prob c0 γ0 C) : LowerPhaseStatement prob c0 γ0 C := by
-  obtain ⟨c₂, hc₂⟩ := hL
-  refine ⟨max c₂ 3, fun c hc T g hg => ?_⟩
-  have hc3 : 3 ≤ c := (le_max_right _ _).trans hc
-  have hc0 : 0 < c := by linarith
-  obtain ⟨x, hx, hτ, hxT⟩ := hc₂ c ((le_max_left _ _).trans hc) T g hg
-  have hlog : 1 ≤ Real.log c := by
-    rw [Real.le_log_iff_exp_le hc0]
-    linarith [Real.exp_one_lt_d9]
-  have hc2 : 0 ≤ C * c ^ (-2 : ℝ) := mul_nonneg hC (Real.rpow_nonneg hc0.le _)
-  refine ⟨x, hx, ?_, hxT⟩
-  nlinarith only [hτ, mul_le_mul_of_nonneg_left hlog hc2]
-
 /-- **Log-free lower half of `cts:lower-main` for general `prob`**, conditional on
 `LowerPhaseStatementSharp`. -/
 theorem delta_best_ge_of_phase_sharp (prob : FixedWeightProblem) (c0 γ0 C : ℝ) (hC : 0 ≤ C)

@@ -16,24 +16,25 @@ Source: `CFT/modular_bootstrap/paper/constant_term_slit_strip.tex`, Theorem C9 (
 one-pass log-free proof, with Lemma C6 (`cts:cauchy-dual`), Lemma C7 (`cts:rosc-uncond`), Lemma C7b (`ctl:pass2`),
 Lemma C8 (`cts:boas`), Proposition C1 (`cts:langer`).
 
-* `LowerMainInputs prob c0 γ0` (a structure) holds the remaining **open TeX lemmas as used in the proof of C9**,
-  as fields over concrete objects (`lowerF`, `lowerH`, `lowerPNodes`, `lowerEta`, `lowerBand`, `lowerSc`, ...): the
-  shifted Airy chart `φ_c` (`LowerChart`, `cts:cauchy-dual`(1)), the combined dual identity (`LowerCombined`,
-  `cts:rosc-uncond`(4)), and Boas positivity (`LowerBoas`, `cts:boas`).  `ctl:freeze` is used inside `cts:boas`, and
-  `K_edge^ε` and `cts:dual-id` are consumed inside `cts:rosc-uncond`(4) and `cts:boas`.
-* Already proved facts are **not** fields: `LowerPrelim prob` packages `rem:corL`(b) and the sign/range facts of
-  `lemmaQ_part3` (at Virasoro: `lowerPrelim_virasoro` in `LowerMainVirasoro`), `LowerLangerPhase` is discharged by
-  `lowerLangerPhase_holds`, `LowerPass2` is discharged at Virasoro by `lowerPass2_of_chart` (`LowerPass2Main`), and
-  `LowerEdgeHankel`, `LowerBoasResidue`, `LowerDyadic`, `LowerCorL`, `LowerSign` are used by the field discharges.
+* The inputs of the skeleton are explicit hypotheses of `lowerPhase_of_inputs` over concrete objects (`lowerF`, `lowerH`,
+  `lowerPNodes`, `lowerEta`, `lowerBand`, `lowerSc`, ...): the combined dual identity (`cts:rosc-uncond`(4), `hcomb`),
+  the good circle `LowerPass2` (`ctl:pass2`) and Boas positivity `LowerBoas` (`cts:boas`).  All of them are proved at
+  Virasoro (`virasoro_combined` in `LowerCombinedAssembly`, `lowerPass2_of_chart`, `virasoroBoas_holds`), so
+  `lowerPhase_virasoro` and `spinless_lower_of_inputs` in `LowerMainVirasoro` are unconditional.
+  `ctl:freeze` is used inside `cts:boas`, and `K_edge^ε` and `cts:dual-id` are consumed inside `cts:rosc-uncond`(4)
+  and `cts:boas`.  The vacuum term of `hcomb` is `g_vac/(2π M[g])` (Paper II fixes `M[g] = 1`), the normalisation
+  of `lowerF`, `lowerPNodes`, `lowerBand`.
+* `LowerPrelim prob` packages `rem:corL`(b) and the sign/range facts of `lemmaQ_part3` (at Virasoro:
+  `lowerPrelim_virasoro` in `LowerMainVirasoro`), the shifted Airy chart `φ_c` (`LowerChart`, `cts:cauchy-dual`(1)) is
+  `virasoroChart_holds`, `LowerLangerPhase` is discharged by `lowerLangerPhase_holds`, and
+  `LowerEdgeHankel`, `LowerBoasResidue`, `LowerDyadic`, `LowerCorL`, `LowerSign` are used by the discharges.
 * `nodes_lower` (private): the first Airy node alone gives `P_R(H) ≥ κ(ũ_T - φ_c(a_1))/(2 Ai'(a_1)²)`.
-* `lowerPhase_of_inputs` (**the skeleton**): `LowerMainInputs prob c0 γ0` and `c0 < 0` give `C ≥ 0` with
+* `lowerPhase_of_inputs` (**the skeleton**): the hypotheses above and `c0 < 0` give `C ≥ 0` with
   `LowerPhaseStatementSharp prob c0 γ0 C` (log-free `cts:lower-main` phase bound).  It includes the `ũ ↔ τ` bridge
   (`lowerUstar_phase`: the chart point `u_*` with phase `τ_* - K c^{-2}` is
   `a_1 - (c_0/c_*) c^{-1/3} - γ_0 a_1 c^{-1} + β K c^{-4/3}`).
 
 The Virasoro corollary (`spinless_lower_of_inputs`, first display of `cts:lower-main`) is in `LowerMainVirasoro`.
-Proved modulo the named structure `LowerMainInputs`; the constants are existential.  Non-vacuity of the fields is not
-checked here: a field is a statement about the stated objects and must be true for the real chart.
 -/
 
 @[expose] public section
@@ -51,20 +52,7 @@ noncomputable section
 
 /-! ### Objects of the proof of `cts:lower-main` (shared definitions live in `LowerMainDefs`) -/
 
-/-! ### The open lemmas, as fields -/
-
-open Classical in
-/-- **`cts:rosc-uncond` (4)**, the combined dual identity at every good radius on the band
-`T ≤ Δ(-virasoroAThr)`:
-`|P_R(H) + g_vac/2π + ∫_{v_0}^∞ w̃_R Ψ̃(-v')[1 + 2 s_c] dv'| ≤ C (c⁻¹ η_R + c^{-4/3})`. -/
-def LowerCombined (prob : FixedWeightProblem) (Gout : ℂ → ℂ) (c1 : ℝ) (phi : ℝ → ℂ → ℂ)
-    (uhat : ℝ → ℝ → ℝ) : Prop :=
-  ∃ cc C : ℝ, ∀ c : ℝ, cc ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ), prob.IsWeaklyFeasible (c / 12) T g →
-    LowerViolator phi c T → T ≤ virasoroDeltaChart c (-virasoroAThr) →
-    ∀ (N : ℕ) (R : ℝ), LowerGoodCircle N R → LowerRadiusRange c1 c R →
-      |lowerPNodes N (lowerH prob phi c g R) + prob.gVac (c / 12) g / (2 * π) +
-          lowerBand prob Gout phi uhat c R g| ≤
-        C * (c ^ (-1 : ℝ) * lowerEta prob phi c g R + c ^ (-(4 / 3 : ℝ)))
+/-! ### The open lemmas (hypotheses of the skeleton) -/
 
 /-- **`ctl:pass2` (`cts:rosc-uncond` (1))**: unconditional good Airy circle `R ∈ [c_1² c^{2/3}, 4 c_1² c^{2/3}]`
 with `η(R) ≤ C c^{-1/3}` on the band `T ≤ Δ(-virasoroAThr)`. -/
@@ -83,12 +71,6 @@ def LowerBoas (prob : FixedWeightProblem) (Gout : ℂ → ℂ) (c1 : ℝ) (phi :
     LowerViolator phi c T → T ≤ virasoroDeltaChart c (-virasoroAThr) →
     ∀ (N : ℕ) (R : ℝ), LowerGoodCircle N R → LowerRadiusRange c1 c R →
       -(C * c ^ (-(4 / 3 : ℝ))) ≤ lowerBand prob Gout phi uhat c R g
-
-/-- **The remaining open input of `cts:lower-main`.** `cts:langer` (`LowerLangerPhase`), `ctl:pass2` (`LowerPass2`),
-`cts:cauchy-dual` (1) / `cts:phic-exp` (`LowerChart`), and `cts:boas` (`LowerBoas` at `virasoroPhi`, `virasoroUhat`, `virasoroC1`)
-are now discharged unconditionally; the remaining field is `cts:rosc-uncond` (4) (`LowerCombined`). -/
-structure LowerMainInputs (prob : FixedWeightProblem) where
-  combined : LowerCombined prob Gout virasoroC1 virasoroPhi virasoroUhat
 
 /-- The chart point of the reference phase minus `K c^{-2}`:
 `u_* = a_1 - (c_0/c_*) c^{-1/3} - γ_0 a_1 c^{-1} + β K c^{-4/3}`. -/
@@ -332,16 +314,25 @@ private lemma rpow_neg_one_mul {c : ℝ} (hc : 0 < c) :
   rw [← Real.rpow_add hc]; norm_num
 
 /-- **One-pass upper bound on the node sum in `cts:lower-main`.**  For every violating test there is a good radius with
-`P_R(H) + g_vac/2π ≤ C_0 c^{-4/3}`, `C_0` independent of the test and of `K`. -/
+`P_R(H) + g_vac/(2π M) ≤ C_0 c^{-4/3}`, `C_0` independent of the test and of `K`.  The inputs are
+`cts:rosc-uncond` (4) (`hcomb`, proved at Virasoro by `virasoro_combined`), `ctl:pass2` and `cts:boas`. -/
 private lemma lower_pass_bound {prob : FixedWeightProblem}
-    (h : LowerMainInputs prob) (hpass : LowerPass2 prob virasoroC1 virasoroPhi)
+    (hcomb : ∃ cc C : ℝ, ∀ c : ℝ, cc ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ), prob.IsWeaklyFeasible (c / 12) T g →
+      LowerViolator virasoroPhi c T → T ≤ virasoroDeltaChart c (-virasoroAThr) →
+      ∀ (N : ℕ) (R : ℝ), LowerGoodCircle N R → LowerRadiusRange virasoroC1 c R →
+        |lowerPNodes N (lowerH prob virasoroPhi c g R) +
+            prob.gVac (c / 12) g / (2 * π * prob.cardyNorm (c / 12) g) +
+            lowerBand prob Gout virasoroPhi virasoroUhat c R g| ≤
+          C * (c ^ (-1 : ℝ) * lowerEta prob virasoroPhi c g R + c ^ (-(4 / 3 : ℝ))))
+    (hpass : LowerPass2 prob virasoroC1 virasoroPhi)
     (hboas : LowerBoas prob Gout virasoroC1 virasoroPhi virasoroUhat) :
     ∃ cc C₀ : ℝ, ∀ c : ℝ, cc ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ), prob.IsWeaklyFeasible (c / 12) T g →
       LowerViolator virasoroPhi c T → T ≤ virasoroDeltaChart c (-virasoroAThr) →
       ∃ (N : ℕ) (R : ℝ), LowerGoodCircle N R ∧ LowerRadiusRange virasoroC1 c R ∧
-        lowerPNodes N (lowerH prob virasoroPhi c g R) + prob.gVac (c / 12) g / (2 * π) ≤
+        lowerPNodes N (lowerH prob virasoroPhi c g R) +
+            prob.gVac (c / 12) g / (2 * π * prob.cardyNorm (c / 12) g) ≤
           C₀ * c ^ (-(4 / 3 : ℝ)) := by
-  obtain ⟨cc4, C4, h4⟩ := h.combined
+  obtain ⟨cc4, C4, h4⟩ := hcomb
   obtain ⟨cc2, Cp, hp2⟩ := hpass
   obtain ⟨cc8, C8, h8⟩ := hboas
   set C4' := max C4 0 with hC4'
@@ -409,7 +400,7 @@ private lemma lowerPhase_claim_delta_le {prob : FixedWeightProblem} {C₀ K κ L
     (hAmem : ∀ x : ℝ, -(|airyZero 1| + 1) ≤ x → x ≤ 0 → x ∈ Icc (-A2) A2)
     (hsA : StrictAntiOn (virasoroDeltaChart c) (Icc (-A2) A2))
     (hu_mem : u ∈ Icc (-A2) A2) (ha1_mem : airyZero 1 ∈ Icc (-A2) A2)
-    (hg : prob.IsWeaklyFeasible (c / 12) T g)
+    (hg : prob.IsWeaklyFeasible (c / 12) T g) (hM : 0 ≤ prob.cardyNorm (c / 12) g)
     (hprel_c : ∀ T g, prob.IsWeaklyFeasible (c / 12) T g → T < virasoroDeltaChart c (airyZero 1) →
       (airyZero 1 < virasoroUT c T ∧
         virasoroUT c T ∈ Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) ∧
@@ -429,7 +420,8 @@ private lemma lowerPhase_claim_delta_le {prob : FixedWeightProblem} {C₀ K κ L
     (hpass_c : ∀ T g, prob.IsWeaklyFeasible (c / 12) T g → LowerViolator virasoroPhi c T →
       T ≤ virasoroDeltaChart c (-virasoroAThr) →
       ∃ N R, LowerGoodCircle N R ∧ LowerRadiusRange virasoroC1 c R ∧
-        lowerPNodes N (lowerH prob virasoroPhi c g R) + prob.gVac (c / 12) g / (2 * π) ≤
+        lowerPNodes N (lowerH prob virasoroPhi c g R) +
+            prob.gVac (c / 12) g / (2 * π * prob.cardyNorm (c / 12) g) ≤
           C₀ * c ^ (-(4 / 3 : ℝ))) :
     virasoroDeltaChart c u ≤ T := by
   by_contra hT
@@ -484,8 +476,8 @@ private lemma lowerPhase_claim_delta_le {prob : FixedWeightProblem} {C₀ K κ L
   have hlow := nodes_lower prob virasoroPhi virasoroC1 c g T κ hκ ⟨ρ, hρ, hdiff⟩ him hclose (hA2 ▸ hRA) hq1 hq0 hq3 hq4
     hviol hge hgood.2 hrange.2 (by
       have := hrange.1; unfold lowerRmin at this; linarith)
-  have hgv : 0 ≤ prob.gVac (c / 12) g / (2 * π) :=
-    div_nonneg hg.2.2.1 (by positivity)
+  have hgv : 0 ≤ prob.gVac (c / 12) g / (2 * π * prob.cardyNorm (c / 12) g) :=
+    div_nonneg hg.2.2.1 (mul_nonneg (by positivity) hM)
   have hLeq : (1 / 2) * (κ * (uT - (virasoroPhi c (airyZero 1 : ℂ)).re)) / airyAi' (airyZero 1) ^ 2 =
       L₀ * (uT - (virasoroPhi c (airyZero 1 : ℂ)).re) := by
     rw [hL₀]; field_simp
@@ -506,18 +498,29 @@ private lemma lowerPhase_claim_delta_le {prob : FixedWeightProblem} {C₀ K κ L
   have hLβ : 0 < L₀ * betaTip := mul_pos hL₀pos betaTip_pos
   linarith only [h5, hLβ, le_max_left C₀ 0]
 
-/-- **`cts:lower-main` from its inputs** (`LowerMainInputs`, the remaining open TeX lemmas, and `LowerPrelim`):
-there is `C ≥ 0` with `LowerPhaseStatementSharp prob c0Star gamma0 C`, i.e. every weakly
+/-- **`cts:lower-main` from its inputs** (`cts:rosc-uncond` (4) as `hcomb`, `ctl:pass2`, `cts:boas`, `LowerPrelim`, and
+`0 ≤ M[g]` for large `c`): there is `C ≥ 0` with `LowerPhaseStatementSharp prob c0Star gamma0 C`, i.e. every weakly
 feasible test has first-site phase at least `τ_*(c) - C c^{-2}`.  Proof: `ctl:pass2` + `cts:rosc-uncond`(4) + `cts:boas`
 (`lower_pass_bound`), the first node (`nodes_lower`), the unconditional shifted chart (`virasoroChart_holds`),
-and the Langer identification (`LowerLangerPhase`) at `u_* = lowerUstar`. -/
+and the Langer identification (`LowerLangerPhase`) at `u_* = lowerUstar`.  At Virasoro every hypothesis is
+discharged (`lowerPhase_virasoro`). -/
 theorem lowerPhase_of_inputs {prob : FixedWeightProblem}
-    (hP : LowerPrelim prob) (h : LowerMainInputs prob)
+    (hP : LowerPrelim prob)
+    (hcomb : ∃ cc C : ℝ, ∀ c : ℝ, cc ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ), prob.IsWeaklyFeasible (c / 12) T g →
+      LowerViolator virasoroPhi c T → T ≤ virasoroDeltaChart c (-virasoroAThr) →
+      ∀ (N : ℕ) (R : ℝ), LowerGoodCircle N R → LowerRadiusRange virasoroC1 c R →
+        |lowerPNodes N (lowerH prob virasoroPhi c g R) +
+            prob.gVac (c / 12) g / (2 * π * prob.cardyNorm (c / 12) g) +
+            lowerBand prob Gout virasoroPhi virasoroUhat c R g| ≤
+          C * (c ^ (-1 : ℝ) * lowerEta prob virasoroPhi c g R + c ^ (-(4 / 3 : ℝ))))
+    (hMnn : ∃ cM : ℝ, ∀ c : ℝ, cM ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ), prob.IsWeaklyFeasible (c / 12) T g →
+      0 ≤ prob.cardyNorm (c / 12) g)
     (hpass : LowerPass2 prob virasoroC1 virasoroPhi)
     (hboas : LowerBoas prob Gout virasoroC1 virasoroPhi virasoroUhat) :
     ∃ C : ℝ, 0 ≤ C ∧ LowerPhaseStatementSharp prob c0Star gamma0 C := by
   have hc0 : c0Star < 0 := c0Star_neg
-  obtain ⟨ccp, C₀, hpass⟩ := lower_pass_bound h hpass hboas
+  obtain ⟨ccp, C₀, hpass⟩ := lower_pass_bound hcomb hpass hboas
+  obtain ⟨cM, hMnn'⟩ := hMnn
   obtain ⟨cP, κ, hκ, hprel⟩ := hP
   obtain ⟨cc_ch, Cφ, hCφ, hch⟩ := virasoroChart_holds
   obtain ⟨cb, hlang⟩ := lowerLangerPhase_holds
@@ -550,7 +553,7 @@ theorem lowerPhase_of_inputs {prob : FixedWeightProblem}
       Cφ * c ^ (-(1 / 3 : ℝ)) ≤ 1 ∧ Cφ * c ^ (-1 : ℝ) ≤ 1 / 2 ∧
       1 ≤ (2 * virasoroBV ^ 2 - 4 * virasoroC1 ^ 2) * c ^ (2 / 3 : ℝ) ∧
       2 * |airyZero 1| ≤ virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) ∧
-      max (max (max cc_ch cP) (max cb ccp)) 3 ≤ c := by
+      max (max (max cc_ch cP) (max cb ccp)) 3 ≤ c ∧ cM ≤ c := by
     have h1 := lowerUstar_eventually hc0 gamma0 K
     have h2 := ge_bracket_eventually hc0 gamma0 Cφ
     have h3 : ∀ᶠ c : ℝ in atTop, Cφ * c ^ (-(1 / 3 : ℝ)) ≤ 1 :=
@@ -563,11 +566,12 @@ theorem lowerPhase_of_inputs {prob : FixedWeightProblem}
     have h6 := (hc23.const_mul_atTop (by have := virasoroC1_pos; positivity : 0 < virasoroC1 ^ 2)).eventually_ge_atTop
       (2 * |airyZero 1|)
     have h7 := eventually_ge_atTop (max (max (max cc_ch cP) (max cb ccp)) 3)
-    filter_upwards [h1, h2, h3, h4, h5, h6, h7] with c a b c' d e f g
-    exact ⟨a, b, c', d, e, f, g⟩
+    have h8 := eventually_ge_atTop cM
+    filter_upwards [h1, h2, h3, h4, h5, h6, h7, h8] with c a b c' d e f g h
+    exact ⟨a, b, c', d, e, f, g, h⟩
   obtain ⟨c₂, hc₂⟩ := eventually_atTop.1 hev
   refine ⟨c₂, fun c hc T g hg => ?_⟩
-  obtain ⟨⟨hu1, hu2, hu3⟩, hbr, hφ1, hφ2, hA1, hRa, hcmax⟩ := hc₂ c hc
+  obtain ⟨⟨hu1, hu2, hu3⟩, hbr, hφ1, hφ2, hA1, hRa, hcmax, hcM⟩ := hc₂ c hc
   have hc3 : 3 ≤ c := (le_max_right _ _).trans hcmax
   have hc0 : 0 < c := by linarith
   have hcch : cc_ch ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans
@@ -598,7 +602,7 @@ theorem lowerPhase_of_inputs {prob : FixedWeightProblem}
   -- the claim `Δ(u_*) ≤ T`
   have hclaim : virasoroDeltaChart c u ≤ T :=
     lowerPhase_claim_delta_le hκ hc0 hL₀ hL₀pos hβK hu hu1 hu3 hbr hφ1 hφ2
-      hA2 hRA hRa hAmem hsA hu_mem ha1_mem hg (hprel c hcP) (hch c hcch) (hpass c hccp)
+      hA2 hRA hRa hAmem hsA hu_mem ha1_mem hg (hMnn' c hcM T g hg) (hprel c hcP) (hch c hcch) (hpass c hccp)
   -- conclusion
   have hΔ0 : virasoroDeltaChart c 0 < virasoroDeltaChart c u := hsA hu_mem h0_mem hu2
   rw [virasoroDeltaChart_zero] at hΔ0
