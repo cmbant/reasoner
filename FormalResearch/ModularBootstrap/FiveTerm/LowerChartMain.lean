@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.Contour.VirasoroScaleChoice
 /-!
 # Unconditional Shifted Airy Chart `phi`, `uhat` at Virasoro (`LowerChartMain`)
 
-Discharges the `chart : LowerChart c0Star gamma0 c1 phi uhat` field of `LowerMainInputs`
+Proves the chart input `LowerChart c0Star gamma0 c1 phi uhat` of `lowerPhase_of_inputs`
 unconditionally by feeding `virasoroPsiEps_spec` into `fj_inverse_chart` (Lemma FJ (2)):
 
 * `virasoroMu`, `virasoroLam`, `virasoroPsiChart`, `virasoroUhat`, `virasoroC1`, `virasoroPhi`.

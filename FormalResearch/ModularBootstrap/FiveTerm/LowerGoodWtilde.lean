@@ -25,8 +25,8 @@ Proof outline:
    `r ∈ lowerGoodSet r₀` with `lowerEta ≤ 36 * C_tot`, and `lowerGood_circle_of_phase` gives
    `LowerGoodCircle N (r^2)` and `LowerRadiusRange c1 c (r^2)`.
 
-**Added hypothesis beyond `LowerMainInputs`:**
-* `hc1_small : 10 * c1 ≤ virasoroBVChoice` (strengthening `LowerMainInputs.c1_small : 4 * c1^2 < 2 * virasoroBV^2`),
+**Added hypothesis:**
+* `hc1_small : 10 * c1 ≤ virasoroBVChoice` (stronger than `4 * c1^2 < 2 * virasoroBV^2`; satisfied by `virasoroC1`),
   so that `‖w‖ ≤ (3/2) r₀` and its `φ_c`-image lie inside `‖z‖ ≤ A / 4` for the half-disc Poisson
   kernel bound `pArc_le` at radius `A = √(3/2) * virasoroBVChoice * c^{1/3}`.
 -/
