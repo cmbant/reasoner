@@ -173,6 +173,11 @@ public import FormalResearch.ModularBootstrap.Mixtures.O1
 public import FormalResearch.ModularBootstrap.Mixtures.O1Liminf
 public import FormalResearch.ModularBootstrap.Mixtures.SourceTwoLevel
 public import FormalResearch.ModularBootstrap.Mixtures.PmixJets
+public import FormalResearch.ModularBootstrap.Spin.SpinAxisTrace
+public import FormalResearch.ModularBootstrap.Spin.SpinCheb2D
+public import FormalResearch.ModularBootstrap.Spin.SpinCos2DOp
+public import FormalResearch.ModularBootstrap.Spin.SpinCos2DRepair
+public import FormalResearch.ModularBootstrap.Spin.SpinIntObstruction
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
