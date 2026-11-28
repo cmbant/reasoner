@@ -348,7 +348,7 @@ private lemma slit_phase_window_pullback {c T R R' ρ_ch Cφ : ℝ} {g : ℝ →
       have hφ_c : virasoroPhi c (u : ℂ) = (φR u : ℂ) := Complex.ext rfl him0
       have hsqrt_re : airyUpSqrt (φR u : ℂ) = ((√(φR u) : ℝ) : ℂ) := airyUpSqrt_ofReal_nonneg hphi_nn
       have hec_re : (lowerEc virasoroPhi c (u : ℂ)).im = 0 := by
-        unfold lowerEc; rw [hφ_c, hsqrt_re]; push_cast; simp
+        unfold lowerEc; rw [hφ_c, hsqrt_re]; simp
       rw [Complex.exp_im, hec_re, Real.sin_zero, mul_zero, mul_zero]
     rw [intervalIntegral.integral_congr hfn0, intervalIntegral.integral_zero]
   let K_ut : ℝ → ℝ := fun ut =>
