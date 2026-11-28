@@ -596,7 +596,9 @@ private lemma spin_obstr_limit {a B : ℝ} (ha : 2 ≤ a) (hB : 0 ≤ B)
 exists on `Ω`, the supremal integer gap `Δ_best^ℤ(Ω)` is attained by an integer-degeneracy
 crossing spectrum (`IsGreatest`), `0 < T_ℤ(Ω) ≤ T_Ω^{\mathcal B}`, and
 `Δ_best^ℤ(Ω) = Δ_best^ℝ(Ω)` iff some attaining real crossing measure on `Ω(T_Ω^{\mathcal B})`
-is locally finite integer-weighted atomic. -/
+is locally finite integer-weighted atomic. Here `Δ_best^ℝ(Ω)` is `spinDeltaBestReal = a + T_Ω^{\mathcal B}`
+(the certified-class threshold); its identification with the real-measure optimum is `sd:SD` (`spinDSD`),
+not part of this theorem. -/
 theorem int_obstr_b {a B : ℝ} (ha : 2 ≤ a) (hB : 0 ≤ B)
     {Ω : Set (ℝ × ℝ)} (hΩc : IsClosed Ω) (hΩs : IsSwapInvariantSet Ω) (hΩB : Ω ⊆ spinConeB B)
     (hneZ : (spinConstrainedIntGaps a Ω).Nonempty) :

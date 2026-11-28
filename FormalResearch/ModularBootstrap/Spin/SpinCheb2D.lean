@@ -274,7 +274,8 @@ private lemma sum_inv_sq_le_seven_fourths (M : ℕ) :
     rw [heq]
     linarith only [h1, div_pos one_pos hM0]
 
-/-- **Lemma INT-7B.exp (`int:cheb2d-explicit`)**: for `M ≥ 1` (`N = M + 1`), if `μ` is a finite
+/-- **Lemma INT-7B.exp (`int:cheb2d-explicit`)** (explicit floor only; the filtered floor `int:cheb2d`,
+`C_2D N⁴ log⁴(2N)`, is not formalised): for `M ≥ 1` (`N = M + 1`), if `μ` is a finite
 positive measure on `[-1, 1]^2` of integer total mass `N_tot` obeying `μ ≥ W_0 dx dy` with
 `W_0 ≥ 32 N^{13/2}`, then there is a finitely supported positive integer-weighted atomic measure
 on `[-1, 1]^2` matching all bivariate polynomial moments through bi-degree `(M, M)`. -/

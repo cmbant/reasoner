@@ -443,7 +443,8 @@ private lemma kerDual_cos2d_bound {M : ℕ} {aL aR : ℝ}
 for any `R > 0`, `M : ℕ`, and finite measures `σ, μ` supported in `[a_L, a_L+2] × [a_R, a_R+2] ⊂ Q_R = [0, R]^2`
 annihilating all bivariate polynomials of bi-degree `≤ (M, M)`, there exists a continuous exterior
 repair density `ϱ` on `ℝ × ℝ` satisfying exact two-temperature crossing against `spinThermalX` on
-`Q_∞ \ Q_R` and the exponential-in-`M` bound `(int:r2d-bound)`. -/
+`Q_∞ \ Q_R` and the exponential-in-`M` bound `(int:r2d-bound)` (with `σ(ℝ²) + μ(ℝ²)` in place of `‖η‖_TV`).
+Scope: an existence statement; the operator form `ϱ = D^{2D}[η]` of `int:cos2d-repair` is not stated. -/
 theorem cos2d_repair {R : ℝ} (hR : 0 < R) (M : ℕ) {aL aR : ℝ}
     (_haL0 : 0 ≤ aL) (_haLR : aL + 2 ≤ R) (_haR0 : 0 ≤ aR) (_haRR : aR + 2 ≤ R)
     {σ μ : Measure (ℝ × ℝ)} [IsFiniteMeasure σ] [IsFiniteMeasure μ]
