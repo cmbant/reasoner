@@ -9,7 +9,7 @@ good circle, `fine_order_circle.tex`), FJ `fj:lemma` (fine-order fold reduction,
 `CFT/notes/five_term_quantisation.tex`) is the notes-level coefficient dictionary for both papers. Section 5.3 lists what changed for
 Lean since the previous audit (`0932a6c6f`).
 
-**Lean.** reasoner `master` (INT-4, PA1 at every fixed charge, multilevel `se:terminal-stability`, `dsl:one-level-clusters` at `(H_w)`, PM-2 consumer ports, `pmix:o1` comparison, `cts:edge-hankel` (2), PM-4, `scal:C1`/`C3`, `spinnotes:S1` (a, d, e); FT-CC with its Hankel
+**Lean.** reasoner `master` (INT-4, PA1 at every fixed charge, multilevel `se:terminal-stability`, `dsl:one-level-clusters` at `(H_w)`, PM-2 consumer ports, `pmix:o1` comparison, `cts:edge-hankel` (2), FIVE-L (unconditional lower half at Virasoro), PM-4, `scal:C1`/`C3`, `spinnotes:S1` (a, d, e); FT-CC with its Hankel
 and fixed-weight instances; `IntRepairSonineInput` discharged, so `int:atom` is unconditional; all fourteen `s4:*` results
 (`spinS4`); `sr:cor` barycentre, offset form of `se:3.3`, `s`-variable form of `bl:norm`). No lane is running; every open package
 is unstaffed. Umbrella `FormalResearch.ModularBootstrap`;
@@ -23,35 +23,11 @@ Quot.sound]`.
 
 ## Best next steps (prioritised; the smallest first concrete step of each)
 
-1. **Five-term lower, restate `LowerMainInputs` one-pass and log-free (S, a few hundred lines; `FiveTerm/LowerMain*`).** Since PR
-   313 Theorem C9 is `-C_- c'^{-1}` and its proof has one pass. New fields: `combined` = C7(4) at every good radius,
-   `|P_R(H) + g_vac/2pi + band| <= C (c^{-1} eta_R + c^{-4/3})` (no `1_{E_un}` term, no pass-1 conjunct); `pass2` = C7b, unconditional
-   (some good `R` in the range with `eta(R) <= C c^{-1/3}`); `boas` = C8, `band >= -C c^{-4/3}`; `chart` unchanged. Delete
-   `LowerPassOne` and the two-pass `lower_pass_upper`; `lowerUstar` loses its `log c`; `spinless_lower_of_inputs` then gives the
-   first display of `cts:lower-main` (`-C c'^{-1}`) modulo the fields. The current (log, two-pass) fields follow from the new ones,
-   so nothing proved is lost. First step: rewrite the four `Prop`s in `LowerMain.lean`.
-2. **Five-term lower field `pass2` (C7b via FS.2; M).** The mechanism is already in Lean: Paper I's `CtDyadicRadius.ct_dyadic_radius`
-   (two Cauchy moments, `CtDyadicArea.ct_area_of_zeta`, `Complex/HalfDiscMoments`, Markov selection on Paper II's `lowerGoodSet`,
-   `airy_eta_le_arcs`), and Paper II's `LowerGoodArea`, `LowerGoodWtilde`. First step: state FS.2 phase-free (arc mass `<= C/A`,
-   absolute second moment `<= C A`, chart `I_n(u) - u = O(n^{-1/3})`, `I_n' = 1 + O(n^{-1})`) in a shared file and re-derive
-   `ct_dyadic_radius` from it (Paper I owns the file; agree in both plans). Then the Virasoro instance needs only top-scale inputs:
-   `ctl:cov` on `|u~| = R_J` with Lemma Q(2) on the wedges, and `B_1(R_J) + B_2(R_J) <= C c'^{-1/3}` (Propositions L and X_V:
-   `virasoro_band_sums_le`, `YVEnvBound`). *Check:* does `YVEnvBound` at `R = A^2` give `ctl:cov` at the top scale (Paper I's
-   analogue is `CtBandData`)? FS.1 is also in Lean (step 5) and is the tool wherever the proof pairs signed CFU terms. The
-   multiscale bootstrap and the half-moment `ctl:half` are not on this path.
-3. **Five-term lower field `chart` (M-L).** (a) Lemma FJ (2), generic: inverse of `J_n(u) = u + 2^{-2/3} n^{-1/3} psi_n(2^{2/3} n^{-2/3} u)`
-   on a scaled disc, its expansion, derivative bounds and the five-term transport formula (Rouché/injectivity, pure complex
-   analysis; shared with Paper I, whose `ct_chart_complex`, `CtChartPsiAnalytic`, `HankelChartCubic` do the Hankel case by hand).
-   With it `LowerChart` reduces to: `psi_eps` real-symmetric, holomorphic and bounded on a fixed disc with `psi_eps(0) = beta_eps`,
-   `psi_eps'(0) = gamma_0 + O(eps)`. (b) That statement for the Virasoro odd phase is FJ (1) applied through the CFU chart
-   (`cts:cauchy-dual` Steps 3-4; reuse `CtCfu*`, `FctCfuTheta.cfu_chart`, `CtSd*`). First step: (a).
-4. **Five-term upper (unchanged by the update).** C14 `cts:upper-vac` (2-4k) first, then C12, C13, C11 (section 1.1).
-5. **Five-term lower fields `boas` (C8 with the averaged freezing C8a) and `combined` (C7(4) with FS.1).** FS.1 is in Lean (Paper I's
-   `SignUncertainty/FineOrderSigned*.lean`: `fs_principal`, `fs_aux`, `fs_pairing_principal`, `fs_pairing_aux`; phase-free, it also
-   gives Paper I its log-free `thm:ct-lower`), so `combined` consumes it rather than re-proving it. First step: *check* that
-   `HalfCubicData` accepts the analytic weights `-V_1/(1-e^{-4 pi x})^2`, `3/(16 pi x)` of `cts:Kedge-signed`, then instantiate
-   `fs_pairing_principal` and `fs_pairing_aux` for them.
-6. **Universality:** PM-0b and FT-H4b are done (section 2.2); INT-2 at `(H_w)` and INT-S are in Lean (section 1.1, headline 1); next INT-7 (`int:cont-spin`), INT-2HB `m_0 >= 2`, PA2 mixture cases, PM-3, PM-5, INT-3; `pmix:liminf` needs the component `c_0^*(w,Q_i)` lower bounds (FIVE-W `ctu:c0` at general weight, `int:strict-weak`).
+1. **Five-term upper (FIVE-U).** C14 `cts:upper-vac` (2-4k) first, then C12, C13, C11 (section 1.1). Route: define the physical `h0`,
+   sites and split point in `UpperMainInputs`; expose a common C11-C13 estimate record; prove the C14 scalar cancellation against it.
+2. **Five-term, general weight (FIVE-W).** A general chart/amplitude interface at the transfer boundary (FIVE-L is Virasoro-specific), then
+   the general-weight weak lower bound that `pmix:liminf` consumes (section 1.1).
+3. **Universality:** PM-0b and FT-H4b are done (section 2.2); INT-2 at `(H_w)` and INT-S are in Lean (section 1.1, headline 1); next INT-7 (`int:cont-spin`), INT-2HB `m_0 >= 2`, PA2 mixture cases, PM-3, PM-5, INT-3; `pmix:liminf` needs the component `c_0^*(w,Q_i)` lower bounds (FIVE-W `ctu:c0` at general weight, `int:strict-weak`).
 
 **Where things stand.**
 - *Lower and upper `O(1)` law, every integer `(w,Q)`:* `Delta_best = c'/Lambda_V + A_opt c'^{1/3} + O(1)` two-sided, no hypothesis
@@ -64,10 +40,10 @@ Quot.sound]`.
   `dsl:poly-compact`; PM-4 for common sources and mixtures at every fixed charge in range; `se:cdual` (all six declarations)
   unconditional at every fixed charge; `se:terminal-stability` (all clauses, fixed strict HB data); `dsl:one-level-clusters`
   (a), (b) and `dsl:near-opt-mass`/`dsl:D1-exact`/`dsl:d1-asym` at `(H_w)`.
-- *Five-term expansion (headline 3):* all Virasoro constants are read off the outer function (`c0Star`, `gamma0`, `d2Star`); both
-  halves of `thm:spinless-expansion` are proved **modulo named input structures** (`UpperMainInputs`: fields C11-C14;
-  `LowerMainInputs`: `chart`, `combined`, `pass2`, `boas`). The Lean lower half has `-C c'^{-1} log c'`, which matches
-  `thm:spinless-expansion` as stated but is weaker than `cts:lower-main`, `cts:transfer`, `ctu:main` since PR 313 (step 1 above).
+- *Five-term expansion (headline 3):* all Virasoro constants are read off the outer function (`c0Star`, `gamma0`, `d2Star`). The lower half
+  of `thm:spinless-expansion` is **unconditional**: `spinless_lower_of_inputs` (FIVE-L; first display of `cts:lower-main`, remainder
+  `-C c'^{-1}`, sharper than the stated `thm:spinless-expansion`; the `c`-centred second display is not formalised). The upper half is proved
+  **modulo the named input structure** `UpperMainInputs` (fields C11-C14).
 - *Spin (headline 1):* SPIN-F complete (`spinS3` unconditional); eight `sd:*` labels done (`sd:spinmoment` unconditional), `sd:R` partial (needs `dsl:hb-mass`);
   all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z) not started;
   integrality: INT-T tools including `int:repair` and `int:sonine` at integer weights (`hankel_repair`, `hankelSonine_inv`), INT-4 at
@@ -75,20 +51,24 @@ Quot.sound]`.
 - *Mixtures (headline 4):* PM-0, PM-1, PM-2 to stated scopes (partial), PM-4 done at every fixed charge in range; `pmix:o1` two-sided for every common source (`pmix_o1_common`) with the component comparison (`pmix_o1_component_comparison_unconditional`); PM-2 consumer ports and `pmix:rigidity` (a), and (b) at zero offset (`src_sigma_unconditional`, `src_two_level_exclusion`, `src_theorem_two_six`); `pmix:liminf` conditional on component `c_0^*` lower bounds (`pmix_liminf_of_component_c0`); PM-0b done (`pmix_jets_common`, `pmix_jensen_full`); FT-CC done with its Hankel-prescribed and fixed-weight instances (`hankelPrescribed_chartCompactness`,
   `fixedWeight_chartCompactness`); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
-**Counts** (counted from Appendix A against the TeX at `80acaed64`). 264 stated results: 261 `result` environments, the
-`theorem` and `corollary` of `modular_bootstrap_gap_proof.tex`, and Lemma A_V (`rem:cardy`, a `remarkx`); several labels on one
-result are one row. State on `master`: **128 done, 55 partial, 52 planned, 6 not planned, 23 recalled from Paper I**
-(22 in `recalled_paper1.tex`, mapped in 7.10, and `dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`:
-`spinnotes:K3` left the paper (now in the note `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`,
-`spinnotes:L3a`, `spinnotes:L8a` (planned); `cts:rosc-uncond` partial -> planned (Lean's `eta(R_1) <= C` is no longer part of
-its statement, see 5.3); `ctu:jets` planned -> partial (PM-0b: (b), (c) and product additivity at general `(w,A)`).
+**Counts** (recounted from Appendix A). 265 stated results (label rows; several labels on one result are one row). State on `master`:
+**130 done, 59 partial, 47 planned, 6 not planned, 23 recalled from Paper I** (22 in `recalled_paper1.tex`, mapped in 7.10, and
+`dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `spinnotes:K3` left the paper (now in the note
+`notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
+partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
+`cts:boas`, `cts:cauchy-dual` planned -> partial.
 
 *Counting rule.* A label moves only when its row says so and its whole statement changes class. A general-`m` or general-factor
 part still open, a statement proved in a different variable, or one proved under a hypothesis the paper omits keeps it partial or
-planned; a proved proof step that is not part of the statement moves nothing (`cts:boas` Step 3, `ctu:piece4` at Virasoro,
-`ctl:dyadic`/`ctl:pass2`/`ctl:freeze` exponent bookkeeping, `lowerFirstGood_of_chart_on_band`). Calls that need the rule spelled out:
-- *Partial, modulo a named hypothesis:* `cts:transfer`, `thm:spinless-expansion`, `cts:lower-main` (first display only, and with the
-  weaker `-C c'^{-1} log c'`); `pmix:rebase` (local finiteness of the push-forwards).
+planned; a proved proof step that is not part of the statement moves nothing (`ctu:piece4` at Virasoro,
+`ctl:dyadic` exponent bookkeeping and top-scale moments, `lowerFirstGood_of_chart_on_band`). Calls that need the rule spelled out:
+- *Partial, modulo a named hypothesis:* `cts:transfer`, `thm:spinless-expansion` (upper half modulo `UpperMainInputs`); `pmix:rebase` (local
+  finiteness of the push-forwards).
+- *Partial, proved at Virasoro, part not formalised (FIVE-L):* `cts:lower-main` (first display, `spinless_lower_of_inputs`; the `c`-centred
+  second display is not formalised); `cts:rosc-uncond` ((4) `virasoro_combined` and the good-circle clause of (1) via `lowerPass2_of_chart`;
+  the other clauses are not separate statements in Lean); `cts:boas` (as the lower-band bound `virasoro_lowerBand_lower_bound`);
+  `cts:cauchy-dual` ((1) `virasoroChart_holds`, with `cts:Kedge-signed`, `cts:Kedge-outer`, `cts:dual-id`, `cts:D-orth` as
+  `virasoro_kedge_signed`, `virasoro_kedge_outer_of_delta`, `virasoro_dual_id`, `virasoro_D_orth`; (2) not formalised).
 - *Partial, special case or weaker form:* `spinnotes:S1` (the `T`-invariance remark of (a) omitted); `ds:LP` (`(H_w)`
   only; the paper states the dominated class `(H_{w,lambda})`, mixtures are PM-4); `dsl:reserve` (the `d = 2` swap-invariant form
   `dslReserve` only); `cts:smooth-env` (all three parts at Virasoro; stated for general `(w,Q)` outer functions);
@@ -102,8 +82,8 @@ planned; a proved proof step that is not part of the statement moves nothing (`c
   `sr:Sigma0`, `sr:Sigma`, `ctu:O1`, `ut:ideal`, `ut:IIF`, `ut:I`, `ut:III`, `ut:Vac`, `gt:2.4`-`gt:2.6` (the missing part is named
   in each row).
 - *Planned although Lean has a related object or step:* `ctu:piece4` (Virasoro jets only; the general-amplitude jets are `ctu:jets`); `int:cheb` (Lean
-  has the floor `8 N^{5/2}` of `int:cheb-explicit`, not `640 N^2`); `cts:boas` (Step 3 core only); `cts:rosc-uncond` (Lean has
-  `eta(R_1) <= C` at a first good radius modulo `chart`, weaker than (1)'s `eta(R) <= C c'^{-1/3}`).
+  has the floor `8 N^{5/2}` of `int:cheb-explicit`, not `640 N^2`); `ctl:dyadic` (exponent bookkeeping, Markov selection
+  and the top-scale moments `virasoro_top_moments`; the multiscale bootstrap is off the headline path).
 - *Done although proved in a different form:* `cts:langer` (`lowerLangerPhase_holds` links the chart to the comb phase on the real
   band); `cts:main` (Virasoro data; the decimal `-0.0713...` is numerical); `cts:tip-shared` (every part, `cts:BC-id` under the
   corrected TeX hypotheses).
@@ -133,7 +113,7 @@ the paper's number). Package details are in section 2.
 
 | # | headline (paper) | Lean today, compared with the paper | path from master |
 |---|---|---|---|
-| **3** | **Five-term expansion** `thm:fixed-weight-expansion`, `thm:spinless-expansion`: `Delta_best = c'/Lambda_V + A_opt c'^{1/3} + c_0^* + c_1^Langer c'^{-1/3} + d_2^* c'^{-2/3} + E`, `-C_- c'^{-1} log c' <= E <= C_+ c'^{-1} log c'` (the supplement's `cts:transfer`, `ctu:main` and the main text have the sharper `-C_- c'^{-1}` below) | **Weaker.** `O(1)` law at every `(w,Q)`. Virasoro constants complete (FIVE-0). Virasoro expansion proved modulo `UpperMainInputs` (`spinless_upper_of_inputs`) and `LowerMainInputs` (`spinless_lower_of_inputs`, log lower remainder); satisfiability of neither structure is checked. Nothing at general `(w,Q)` | FIVE-L restatement and fields, FIVE-U fields, then FIVE-W |
+| **3** | **Five-term expansion** `thm:fixed-weight-expansion`, `thm:spinless-expansion`: `Delta_best = c'/Lambda_V + A_opt c'^{1/3} + c_0^* + c_1^Langer c'^{-1/3} + d_2^* c'^{-2/3} + E`, `-C_- c'^{-1} log c' <= E <= C_+ c'^{-1} log c'` (the supplement's `cts:transfer`, `ctu:main` and the main text have the sharper `-C_- c'^{-1}` below) | **Weaker.** `O(1)` law at every `(w,Q)`. Virasoro constants complete (FIVE-0). Virasoro lower half unconditional (FIVE-L: `spinless_lower_of_inputs`, first display of `cts:lower-main`, remainder `-C c'^{-1}`; the `c`-centred second display is not formalised); upper half modulo `UpperMainInputs` (`spinless_upper_of_inputs`; satisfiability not checked). Nothing at general `(w,Q)` | FIVE-U fields, then FIVE-W |
 | **2** | **Extremal spectrum**: attainment and atomicity (`ds:primal`), Airy clusters (`sr:Sigma`, `sr:cor`, `sr:single-level`), Clark curve (`gt:2.1`, `gt:2.4`-`gt:2.6`) | **Weaker or special.** `Sigma_0`, `Sigma` for the extremal measures at every weight (paper: any measure satisfying `Gap`); `gt:2.1` matches; `gt:2.5`, `gt:2.6`, `ut:T2`, `wone:clark`(c) at every weight for two-zero designs; `ds:E` done; `ds:primal` and `dsl:strip-fixed`(a) at every fixed charge `12 S <= c~`; `sr:cor` cluster masses, positions and barycentre; `se:3.1` both assertions; `se:cdual` and `se:terminal-stability` (multilevel) done; `dsl:one-level-clusters` and `dsl:near-opt-mass` at `(H_w)`; nothing for `sr:single-level` | PA2 rest (`sr:single-level` and the exact first atom need FIVE-W `ctu:main`; mixture and HB forms) |
 | **4** | **Universality across chiral algebras**: fixed weight (`n1:T5`), `N = 1` (`n1:T3`), positive mixtures (`pmix:main`), prescribed HB levels (`gt:hb`) | **Partly.** `O(1)` law and duality at every `(w,Q)`, `N = 1`; PM-4 duality for sources and mixtures; `bl:norm` for any `HermiteBiehlerData` (`hb_blnorm`, `hb_blnorm_s`); stability slopes (`se:3.1`, `se:terminal-stability`); `pmix:o1` two-sided for every common source with the component comparison; mixtures PM-0..PM-2 partial, with PM-0b (jets at general amplitude, `pmix_jets_common`, unconditional `pmix_jensen_full`); `pmix:rigidity` (a) and the zero-offset part of (b) for `CommonSource`; FT-CC with its Hankel-prescribed and fixed-weight instances; FT-H4b (`FTH4b D X` matches `ft:H4b`, `ft_C5c` at every `D : ShellHBData`, `fwH4bW` unconditional at every weight). Five-term, general HB levels: none | `pmix:liminf` (needs FIVE-W `ctu:c0` at general weight), then PA2 rest, PM-3, INT-2HB, HB1, PM-5; five-term at `(w,Q)` via FIVE-W |
 | **1** | **Spin does not help**: continuous spin (`s4:S4`, `spinnotes:S3`, `sd:R`, `sd:spinmoment`), integer spin (`isl:main`, `spinnotes:L8a`), finite-order programmes (`isl:finite`); integrality shifts the spinless optimum exponentially little (`int:main`) and by `O(log c')` with continuous spin (`int:cont-spin`) | **Partly.** `spinnotes:S3` unconditional (`spinS3`: `(c-1)/Lambda_V - C (c-1)^{1/3} log(c-1)^{2/3} <= Delta_L <= Delta_spin <= Delta_best <= (c-1)/Lambda_V + A_opt (c-1)^{1/3} + C_+`); `sd:*` done except the `dsl:hb-mass` clause of `sd:R`; `s4:S4` and all `s4:*` unconditional (`spinS4`); `int:obstr`(a), `int:atom` unconditional (with `int:repair`, `int:sonine` at integer weights); INT-2 at `(H_w)`, `m_0 = 1` (`int:reserve`, `int:reserve-var` done; `int:hb-reserve`, `int:strict-weak` partial); INT-S: `int:axis-trace`, `int:cheb2d-explicit` done, `int:cos2d-repair`, `int:obstr`(b) partial. `sd:spinmoment` (SD-M2) unconditional (`spinMoment_vagueLimit`, `spinMoment_cluster_ratio_tendsto`, `spinMoment_endpoint_tendsto`, `spinMoment_pair`). Integer spin, `int:cont-spin` and `int:main`: none | INT-7 (`int:cont-spin`), SPIN-Z; INT-2HB `m_0 >= 2`, INT-3 |
@@ -142,42 +122,25 @@ the paper's number). Package details are in section 2.
 
 Each step names its inputs. "Check" marks a question to settle before writing Lean.
 
-**Headline 3 (five-term).** The remaining work is the analytic estimates behind the two input structures. Since PR 313 the lower
-side is shorter: one good circle (C7b, top-scale inputs only), signed CFU pairing (FS.1) and averaged Boas freezing (C8a); the
-multiscale dyadic bootstrap `ctl:dyadic` (beyond its top scale) and the half-moment `ctl:half` are no longer on the headline path.
-1. *Reuse audit (S, done in `FiveTerm/FIVEL_DESIGN.md` §7 and `FiveTerm/FIVEU_DESIGN.md` §7, against the TeX before PR 313).*
-   Phase-free Paper I machinery is directly reusable (`CtDualId`, `CtRoscUpper`, `CtRoscEta`, `CtRoscDefect`, `CtBoasAverage`,
-   `CtBoasTent`, `CtBoasFreeze`, `CtBoasAssembly`, `CtChartIft`, `CtChartInverse`, `CtSdEval`, `FctCfuTheta.cfu_chart`,
-   `CtDyadicArea`, `CtDyadicRadius`, `HalfDiscMoments`); no `LowerMainInputs` or `UpperMainInputs` field follows from Paper I
-   without new Virasoro-phase proofs. Paper I's `CtLowerFinal.ct_lower` is unconditional and log-free (`CtLowerStatement`, `- C * c⁻¹`; since reasoner `8c6407a`,
-   via `CtLowerLogFreeSkeleton`, `CtWindowSigned`, `CtBoasExactAssembly`).
-2. *FIVE-L restatement (S):* Best next step 1.
-3. *FIVE-L field `pass2` (C7b, M):* Best next step 2 (FS.1 is available in Lean).
-4. *FIVE-L field `chart` (`cts:cauchy-dual` (1) with `cts:phic-exp`, C6; M-L):* Best next step 3. Since PR 313 `cts:phic-exp` is
-   derived in the TeX from FJ (2), and the saddle shift `psi_eps` from FJ (1).
-5. *FIVE-U C14 `cts:upper-vac` (2-4k):* vacuum sum over the Airy window and band, `x_split` cancelling, `tip_match` as input; the
+**Headline 3 (five-term).** The lower side of the spinless expansion is done at Virasoro (FIVE-L, section 2.2). Remaining: the
+upper side (FIVE-U) and general weight (FIVE-W).
+1. *FIVE-U C14 `cts:upper-vac` (2-4k):* vacuum sum over the Airy window and band, `x_split` cancelling, `tip_match` as input; the
    field `c14_vacuum` (`cts:Vc-exp`).
-6. *FIVE-L field `boas` (C8, M):* Step 3 is `LowerBoasResidue`; Steps 1-2 follow the Gaussian-window route with the
-   centre-averaged freezing of C8a (`ctl:freeze`: replacing `P`, `W~_eps`, `theta~_eps` by their centre values changes the
-   centre-averaged integral by `O(c'^{-4/3})`, using the derivative bounds `ctl:freeze-derivatives` and `ctl:dyad` at `R`).
-   Gaussian-window exponents are in `LowerDyadic`; Paper I's `ct:boas` route (`CtFejer`, `CtBoasFreeze`) is the template.
-7. *FIVE-U C12 `cts:regionII-floor` (4-6k):* hole comparison, Euler product for pairs `k = n +- m`, monotonicity of
+2. *FIVE-U C12 `cts:regionII-floor` (4-6k):* hole comparison, Euler product for pairs `k = n +- m`, monotonicity of
    `|T_{chi+i eps}|^2` in `eps` (reuse `Upper/Comb/Factors.blaschkePairQ_mono_eps`, `Upper/Bump/PairFactor`), trigonometric
    phase-error positivity, `C_buf = 4(C1+C2)+1`; builds on `Upper/Holes` K4-K6. Field `c12_regionII`.
-8. *FIVE-L field `combined` (C7(4), M-L):* the dual identity with coefficient one, the residual decomposition
-   `cts:combined-residual`, the signed CFU estimate `cts:Kedge-signed` (FS.1 (1)-(3) with analytic weights `-V_1/(1-e^{-4 pi x})^2`,
-   `3/(16 pi x)`), `cts:D-orth`, the `E_c` exponential comparison on the upper half-disc, the outer band `c'^{-1} B_2(R') =
-   O(c'^{-4/3})`. Depends on `chart`, Theorem D and the quadrature in `ConcreteBootstrap`. FS.1 is in Lean (step 5 of the best next steps: `fs_pairing_principal`, `fs_pairing_aux`).
-9. *FIVE-U C13 `cts:shifted-langer` (5-8k):* exact-CFU shifted Langer identity with the global tip kernel, the `W_D^tip` bounds,
+3. *FIVE-U C13 `cts:shifted-langer` (5-8k):* exact-CFU shifted Langer identity with the global tip kernel, the `W_D^tip` bounds,
    `Pi_n` asymptotics, a good Airy radius, Region-I positivity; instantiate Paper I's divided-difference chart
    (`FctCfuTheta.cfu_chart`, `FctHomotopy*`, `FctJCBound`, `FctWeighted`), not a second CFU stack. Field `c13_regionI`.
-10. *FIVE-U C11 `cts:upper-design` (6-10k):* needs K7 with an amplitude/envelope: `InnerCombHyp` demands `|B| <= 1` and `|B| = 1`
+4. *FIVE-U C11 `cts:upper-design` (6-10k):* needs K7 with an amplitude/envelope: `InnerCombHyp` demands `|B| <= 1` and `|B| = 1`
     on `E_+`, which `E_delta B_D` does not satisfy, so write amplitude-carrying copies of `Upper/Membership`, `Saddle`, `Hankel`
     (not in place). Fields `c11_membership`, `c11_first_site`.
-11. *FIVE-W (5-8k if FIVE-L/U stay stated over general data):* `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`,
-    `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel`, `thm:fixed-weight-expansion`. FIVE-U is already stated over
-    any `ShiftSource` and `OuterDatum`; check how much of FIVE-L's `LowerMainInputs` is Virasoro-specific before starting (since
-    PR 313 the `ctu` lower side is FJ (2) with the C9 dictionary plus FS.1 with the analytic weights `a_2^{(w,Q)}`, `1/x'`).
+5. *FIVE-W (5-8k if FIVE-U stays stated over general data):* `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`,
+   `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel`, `thm:fixed-weight-expansion`. FIVE-U is already stated over any
+   `ShiftSource` and `OuterDatum`; FIVE-L is Virasoro-specific (`virasoroChart_holds`, `lowerPass2_of_chart`, `virasoro_combined`,
+   `virasoroBoas_holds` are built on `virasoroProblem`). First step: a general chart/amplitude interface at the transfer boundary, with the
+   `ctu` lower side as FJ (2) with the C9 dictionary plus FS.1 with the analytic weights `a_2^{(w,Q)}`, `1/x'`. Its general-weight weak
+   lower bound `T_weak >= T_* + c_0^*(w,Q) - o(1)` is what `pmix:liminf` consumes.
 
 **Headline 2 (extremal spectrum).**
 1. *PA2 rest (M-L):* `dsl:one-level-clusters` (a), (b) and `dsl:near-opt-mass`/`dsl:D1-exact`/`dsl:d1-asym` are in Lean for `(H_w)` only
@@ -193,8 +156,8 @@ multiscale dyadic bootstrap `ctl:dyadic` (beyond its top scale) and the half-mom
    `c_0^*(w,Q_i)` (via `ctu:c0`, `int:strict-weak`); needs the general-weight weak lower bound of FIVE-W `ctu:c0`. PM-0b no longer blocks it. `ft_commonSource_twoEdge` is the one-level case
    `(P,Q) = (1,0)` of `wone:ftlfw` with zero vacuum slack; the slack form of `wone:ftlfw` does not give the signed-source lower half
    directly (`V_src/V_{Q_0}` need not be monotone), so the lower half reruns the fixed-weight chain over `CommonSource`.
-   *Route note:* `pmix:liminf` consumes exactly the general-weight weak lower bound `T_weak >= T_* + c0*(w,Q) - o(1)` (FIVE-L/FIVE-W at
-   general weight), not the upper expansion or `gamma_0`; the FIVE-L phase theorem works on weakly feasible tests, so export that consequence directly.
+   *Route note:* `pmix:liminf` consumes exactly the general-weight weak lower bound `T_weak >= T_* + c0*(w,Q) - o(1)` (FIVE-W at
+   general weight), not the upper expansion or `gamma_0`; the FIVE-L phase theorem (`lowerPhase_virasoro`) works on weakly feasible tests, so export that consequence directly.
 2. *PM-0b remainder (S):* `ctu:jets` (a): the identification of `G_{A,4}` with the Poisson form `exp L_f(P(z))` and its `z^2` coefficient; `ctu:common-functional` regularisation: the two-sided `D_eps` estimates and smoothness at `z = 1`.
 3. *`pmix:rigidity` rest (M):* (a) and (b) at zero offset are in Lean for `CommonSource` (`Mixtures/SourceRigidity`, `SourceTwoLevel`).
    Not formalised: `D_2` lower bound, positive-mass existence for `A_2 < A_2^*`, offset `R_off`, `pmix:D1` log asymptotic, rebase
@@ -220,39 +183,6 @@ multiscale dyadic bootstrap `ctl:dyadic` (beyond its top scale) and the half-mom
 
 Listed by headline. "Needs" names packages or labels whose Lean is not yet sufficient; done inputs are named where useful.
 
-**FIVE-L** (headline 3; L, about 15-20k after PR 313, about 5k done). Closes `cts:edge-hankel`, `cts:cauchy-dual`,
-`cts:rosc-uncond`, `cts:boas`, `cts:lower-main`, `ctl:pass2`, `ctl:freeze`, and (off the headline path since PR 313)
-`ctl:dyadic` beyond its top scale; inputs `rem:corL`, `teb:quant_c1_near` (FIVE-W only), the shared lemmas FS.1, FS.2, FJ.
-- *In Lean* (`FiveTerm/Lower*`, design `FiveTerm/FIVEL_DESIGN.md`): `corL_virasoro` (`rem:corL` at Virasoro: (a) type-II
-  envelope, (b) via `quantC1B2_secant_lower`, (c) `QuantC1B2Holds`, (d) `u_T - a1 <= K c'^{-1/3}`, stronger than the paper's
-  `c'^{-1/3} log c'`; the `C^1`-convergence clause of (c) is not exported; constants are Lean's `quantC1*`); `c0Star_neg`;
-  `dimension_ge_of_phase_ge`, `delta_best_ge_of_phase`, `spinless_lower_of_phase` (modulo `LowerPhaseStatement`, gp:L);
-  `edge_hankel_one_virasoro` (`cts:edge-hankel` (1)) and `edge_hankel_two_virasoro`, `besselV_three_term`,
-  `besselI0C_two_term_sharp` (`cts:edge-hankel` (2), `LowerEdgeAsymp.lean`, unrestricted `v >= 0`; `G` is the defined Hankel
-  integral, Hankel inversion is not formalised); `besselI0C_two_term`; `boas_residue_identity`, `boas_local_lower`,
-  `boas_residue_zero`, `rect_boundary_zero` (`cts:boas` Step 3); `markov_select`, `dyadic_term_le`, `gauss_window_exponents`
-  (bookkeeping; `pass2_exponents`, `top_edge_exponent` are the exponents of the old two-pass proof, kept in `FiveTerm/LowerDyadic.lean`);
-  `lowerFirstGood_of_chart_on_band` (a first good radius with `eta(R_1) <= C`, modulo `chart`; since PR 313 a proof step of no
-  TeX statement, kept as the template for C7b).
-- *Skeleton (still the pre-PR-313 form):* `LowerMainInputs prob c0 gamma0` (data `Gout`, `phi`, `uhat`, `c1` with `0 < c1`,
-  `10 c1 <= virasoroBVChoice`) over concrete objects (`lowerF`, `lowerH`, `lowerPNodes`, ...), fields `chart` (`cts:cauchy-dual`
-  (1) + `cts:phic-exp`), `combined` (two-pass form of `cts:rosc-uncond` (4) with `c^{-4/3} log c` and the `c^{-1} 1_{E_un}` term),
-  `pass2` (`eta <= C c^{-1/3} log c` under the pass-1 hypothesis `LowerPassOne`), `boas` (`>= -C c^{-4/3} log c`); fields
-  quantify over thresholds in the band `T <= Delta(-A_thr)`, the out-of-band case is in `lowerPhase_of_inputs`. Proved:
-  `lower_pass_upper`, `lowerUstar_phase`, `lowerPhase_of_inputs` (with `LowerPrelim` and `c0 < 0`), `lowerPhase_virasoro`,
-  **`spinless_lower_of_inputs`** (`-C c^{-1} log c`). `langer` is discharged (`lowerLangerPhase_holds`,
-  `FiveTerm/LowerLangerBridge`). Each field is implied by the current TeX lemma (C6 (1), C7 (4), C7b, C8), so the fields are true
-  for the real chart but weaker than the paper; satisfiability is not checked otherwise.
-- *Open:* the restatement (Best next step 1: one pass, log-free fields `combined`, `pass2` (unconditional C7b), `boas`); the four
-  fields (Best next steps 2, 3, 5); `cts:lower-main`'s second display (in `c`); `cts:cauchy-dual` (2) and the signed estimate
-  `cts:Kedge-signed` (inside `combined`). `teb:quant_c1_near` is not needed at Virasoro (`c0Star < 0` gives `phi_c(a1) > a1`, so
-  the violator form suffices); FIVE-W needs it for `c_0^*(w,Q) >= 0` (a copy-adapt of `QuantC1Airy` in a new file, about 1.3k;
-  `QuantC1Airy` is imported by Paper I and is not edited). `rem:thmOloc` is not needed here.
-- *Shared lemmas (one Lean copy, agreed with Paper I's plan; Paper I prints them):* FS.1 `fs:half-cubic` (signed CFU pairing, for
-  `combined`; in Lean as `fs_principal`, `fs_aux`, `fs_pairing_principal`, `fs_pairing_aux` in `SignUncertainty/FineOrderSigned*.lean`), FS.2 `fs:circle` (two-moment good circle, for `pass2`; its proof is already inside Paper I's `ct_dyadic_radius`),
-  FJ `fj:lemma` (fold reduction (1) and inverse-chart transport (2), for `chart` and the C9/C15 coefficient read-off). Stated
-  phase-free, they also give Paper I's log-free `thm:ct-lower`.
-
 **FIVE-U** (headline 3; L, 25-35k, about 6k done). Closes `cts:smooth-env`, `cts:tip-shared` (done), `cts:upper-design`,
 `cts:regionII-floor`, `cts:shifted-langer`, `pm:tip-match` (done), `cts:upper-vac`, `cts:transfer`, `thm:spinless-expansion`.
 - *In Lean* (`FiveTerm/Upper*`, design `FiveTerm/FIVEU_DESIGN.md`), stated over any `src : ShiftSource` and
@@ -275,12 +205,13 @@ Listed by headline. "Needs" names packages or labels whose Lean is not yet suffi
   product rather than weakening the unit-modulus hypothesis.
 
 **FIVE-W** (headline 3; L, 5-8k). Closes `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`, `ctu:weight`, `ctu:strip`,
-`ctu:tip-window`, `ctu:tip-kernel`, `thm:fixed-weight-expansion`. Needs FIVE-L, FIVE-U, `fixedWeightAxioms_of_problem`; PM-0b (`ctu:jets` at `(w,A)` for the
+`ctu:tip-window`, `ctu:tip-kernel`, `thm:fixed-weight-expansion`. Needs FIVE-U, `fixedWeightAxioms_of_problem`; PM-0b (`ctu:jets` at `(w,A)` for the
 `(w,Q)` constants) is done. Route notes (PR 307 corrections in the `ctu` transfer table): the C10
 descendant factor is `log(1 - e^{-4 pi mu_l F(v)})` (unnormalised), and the Region-I `Q`-ratio at `s^2 = -a(x)` is
 `Q(e^{-4 pi xi_*})/Q(e^{-4 pi x})`, the reciprocal of the normalised `Q` factor of the slit modulus, not `1`. Design rule: keep FIVE-L/FIVE-U stated over general data so FIVE-W is an
-instance (5-8k) rather than a copy (15-25k). *Route note:* `LowerMainInputs` on lane-f2a hard-wires Virasoro (`Gout`, `virasoroPhi`, `virasoroC1`,
-`c0Star`, `gamma0`); add a small general chart/amplitude interface at the transfer boundary. `teb:quant_c1_near` is needed when `c0* >= 0`.
+instance (5-8k) rather than a copy (15-25k). *Route note:* FIVE-L hard-wires Virasoro (`virasoroChart_holds`, `virasoroPhi`, `virasoroC1`, `lowerPass2_of_chart`, `virasoro_combined`,
+`virasoroBoas_holds`, `c0Star`, `gamma0`); add a small general chart/amplitude interface at the transfer boundary. `teb:quant_c1_near` is needed when `c0* >= 0`
+(a copy-adapt of `QuantC1Airy` in a new file, about 1.3k; `QuantC1Airy` is imported by Paper I and is not edited).
 
 **PA2** (headlines 2, 4; L). Open: `dsl:one-level-clusters`, `dsl:near-opt-mass` beyond `(H_w)` (done there: `one_level_clusters`,
 `one_level_near_opt_mass`), `sr:single-level`, `dsl:hb-clusters`, `dsl:hb-mass`. The cluster structure needs only the `O(1)` law; the
@@ -412,6 +343,22 @@ Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FI
 - **PM-0b** (`ctu:jets` (b), (c), `ctu:common-functional` defect/minimum/equality, `pmix:jets`, `pmix:jensen` at general `(w,A)`): `Mixtures/{JetsAmp,JetsOuter,JetsAmpIntegrals,JetsG1,JetsG3,PmixJets}.lean` (`JetAmplitude`, `g1OutWA_eq`, `g3OutWA_eq`, `I1Amp_mul`, `I3Amp_mul`, `goutWA_factor`, `c0Star_WA_succ`, `goutWA_sigma_formula`, `comb_*_WA`, `pmix_jets_common`, `pmix_jensen_full`; scopes in 7.6, 7.7).
 - **FT-H4b** (`ft:H4b`, `ft:WP`, `ft:WR` for HB levels, `ft:C5c` at every HB level): `FoldTip/{Hypotheses,WindowPairing,DualMeasures,FixedWeightSetting,FixedWeightCrossing,ProfWinLimit,FixedWeightDualDesigns}.lean` (`FTH4b`, `lemma_WP`, `lemma_WR`, `ft_C5c`, `fwH4bW`, `ft_C5c_fixedWeight`).
 - **FIVE-S** (Virasoro outer function): `outerS1`-`outerS4` (`FiveTerm/Outer*`, `Complex/StripBdryFunctional`; about 12k).
+- **FIVE-L** (lower half of `thm:spinless-expansion` at Virasoro; `FiveTerm/Lower*`, about 47k lines beyond the earlier lower files; design
+  `FiveTerm/FIVEL_DESIGN.md`): **`spinless_lower_of_inputs`** (`LowerMainVirasoro`), unconditional:
+  `exists Cm c1, forall c >= c1, c/lambdaV + Aopt c^{1/3} + c0Star + c1Langer c^{-1/3} + d2Star c^{-2/3} - Cm c^{-1} <= virasoroProblem.Delta_best c`
+  (the first display of `cts:lower-main`, Theorem C9; Lean's `c` is the paper's `c' = c-1`, and `FixedWeightProblem.Delta_best c~ = c~/12 + T_V c~`
+  is the paper's `Delta_best(c~+1)`). `lowerPhase_virasoro` (concluding `LowerPhaseStatementSharp`, converted by `spinless_lower_of_phase_sharp`) feeds `lowerPhase_of_inputs` proved theorems only: `lowerPrelim_virasoro` (`rem:corL`(b),
+  `corL_virasoro`, `c0Star_neg`); `virasoro_combined` (`cts:rosc-uncond` (4), vacuum term normalised `gVac/(2 pi cardyNorm)`, consistent with the
+  paper's `M[g] = 1`; adds the band hypothesis `T <= Delta(-A_thr)`, the out-of-band thresholds are handled in `lowerPhase_of_inputs`) with
+  `virasoro_cardyNorm_nonneg`; `lowerPass2_of_chart` (`ctl:pass2`); `virasoroChart_holds` (`cts:cauchy-dual` (1), `cts:phic-exp`, through
+  `fj_inverse_chart`, the inverse-chart half of FJ `fj:lemma`); `virasoroBoas_holds` (`cts:boas`, `ctl:freeze`: `boas_freezing_estimate`,
+  `boasH_growth`, `virasoro_lowerBand_lower_bound`). Supporting: `virasoro_dual_pairing_bound` (`|2Y| <= C c^{-4/3}`), `virasoro_kedge_signed`
+  (`cts:Kedge-signed`), `virasoro_kedge_outer_of_delta` (`cts:Kedge-outer`), `virasoro_dual_id` (`cts:dual-id`), `virasoro_D_orth`, `virasoro_rosc`,
+  `virasoro_rosc_mass_expansion`, `edge_hankel_one_virasoro`, `edge_hankel_two_virasoro`, `besselV_three_term`, `besselI0C_two_term_sharp`
+  (`cts:edge-hankel`; `G` is the defined Hankel integral, Hankel inversion is not formalised), `dimension_ge_of_phase_ge_sharp`, `lowerPhase_of_inputs`.
+  Not formalised: the `c`-centred second display of `cts:lower-main`, `cts:cauchy-dual` (2), the fold reduction FJ (1), the multiscale
+  `ctl:dyadic` bootstrap (off the headline path), `teb:quant_c1_near` (needed only at general weight when `c0* >= 0`), `rem:thmOloc` (not needed).
+  The shared fine-order lemmas FS.1 (`SignUncertainty/FineOrderSigned*`) and FS.2 are used phase-free.
 - **W-P5**: design side at every weight (`Upper/Positivity/VacuumBumped`, `Upper/Assembly/BumpedDesignWindow`,
   `FoldTip/InstancesAllWeights`).
 - **W-P6**: `theoremC15UpperInput_probW`, `ft_fixedWeight_all`, `corollary_two_four_all` (`Upper/Ramped/RampedBump*`). Optional:
@@ -473,8 +420,7 @@ Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FI
 Edges (a package waits for everything it needs; checked against the `\ref`s of each proof in the TeX at `80acaed64`):
 
 ```
-FIVE-0 (done) -> FIVE-S (done) -> {FIVE-L, FIVE-U} -> FIVE-W <- W-P5, W-P6 (done), PM-0b (done)        [headline 3]
-shared FS.1, FS.2, FJ (with Paper I) -> FIVE-L fields combined, pass2, chart                       [headline 3]
+FIVE-0 (done) -> FIVE-S (done) -> FIVE-L (done at Virasoro) ; FIVE-U -> FIVE-W <- W-P5, W-P6 (done), PM-0b (done)        [headline 3]
 DU-G (done) -> PA1 (done) -> {INT-4 (H_w done), DU-F (done), PM-4 (done)} ; PA1 + W-P5 -> PA2 one-level (H_w done) ; + FIVE-W -> PA2 rest  [headline 2]
 SPIN-F (done) -> SPIN-S4 (done) -> {SPIN-Z, INT-S}                                        [headline 1]
 SPIN-D (done) + Sigma (done) + W-P5 (done) -> SPIN-M (done)                                         [headline 1]
@@ -487,8 +433,8 @@ PM-3 + SLK + DU-F + PA2 -> INT-2HB -> {HB1, PM-5 (+ INT-3, INT-4, FIVE-W)}  [hea
 
 | wave | open packages | why |
 |---|---|---|
-| 1 | FIVE-L restatement, SLK rest, INT-T rest, W-T2w general `m`, PM-1 rest, shared FS.2/FJ (2) | no open parent |
-| 2 | FIVE-L fields, FIVE-U, INT-2, INT-4 for sources, PM-2 rest | need wave 1 at most |
+| 1 | SLK rest, INT-T rest, W-T2w general `m`, PM-1 rest | no open parent |
+| 2 | FIVE-U, INT-2, INT-4 for sources, PM-2 rest | need wave 1 at most |
 | 3 | FIVE-W | |
 | 4 | PA2, INT-3 (main part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
 | 5 | PM-3 | |
@@ -563,7 +509,8 @@ Unconditional, pinned axioms. "Scope" is the Lean statement's scope, sometimes s
 | Normalisation limit, stability, clusters | `bl:norm`, `rem:thmBstab`, `se:3.1`, `se:terminal-stability`, `sr:cor` | `airy_blnorm`, `clark_blnorm`, `hb_blnorm`, `airy_stability`, `clark_stability`, `terminal_stability`, `clark_stability_kappa2`, `tendsto_clarkKappa2_atTop`, `hb_stability`, `hbMultiI_expansion`, `hbCommonShift_lt_one`, `se_terminal_stability_boundary`, `hb_blnorm_s`, `airy_blnorm_s`, `clark_blnorm_s`, `cluster_mass_tendsto`, `cluster_position_tendsto`, `crossing_cluster_mass`, `crossing_barycentre_diff_tendsto` | see section 7 rows |
 | Fold-tip instances (Paper I's FT) | `ft:FT` | `ft_fixedWeight_all`, `fw_foldTip_hypotheses_all`, `ft_virasoro`, `ft_n1` | C1-C4, C5a-C5c (Airy level) at every `(w,Q)` |
 | Five-term constants | `cts:langer`, `cts:phaselock`, `cts:main`, `pm:tip-match`, `cts:tip-shared` | `comb_minimum_virasoro_c0Star`, `g3Out_eq_g3Vir`, `gamma0_eq_gamma0Of_out`, `tip_match`, `airyLinearMoment`, `airyBC_id` | Virasoro |
-| Five-term halves (conditional) | `thm:spinless-expansion` | `spinless_upper_of_inputs`, `spinless_lower_of_inputs` | Virasoro, modulo `UpperMainInputs`, `LowerMainInputs`; lower remainder `-C c'^{-1} log c'` (the paper's `cts:lower-main` now has `-C c'^{-1}`) |
+| Five-term lower half | `thm:spinless-expansion`, `cts:lower-main` (first display) | `spinless_lower_of_inputs` | Virasoro, unconditional; remainder `-C c'^{-1}` (Lean `c` is the paper's `c'`); the `c`-centred second display is not formalised |
+| Five-term upper half (conditional) | `thm:spinless-expansion` | `spinless_upper_of_inputs` | Virasoro, modulo `UpperMainInputs` |
 | Continuous spin | `spinnotes:S3`, `sd:*` | `spinS3`, `spinDSD`, `spinDA`, `spinDR`, `spinDLP` | `a >= 2` (`c >= 25`) |
 | Mixtures, integrality tools/obstruction | `pmix:*`, `int:*` | `MixtureData.pmix_o1_mixture`, `pmix_vac_f1`, `twoSimpleZeroTransfer_src`, `int_closed`, `cheb_explicit`, `int_obstr_a`, `int_obstr_a_primal`, `pmix_duality_common`, `src_sigma_unconditional`, `pmix_o1_component_comparison_unconditional` | see section 7 rows |
 
@@ -596,8 +543,7 @@ Unconditional, pinned axioms. "Scope" is the Lean statement's scope, sometimes s
   longer states it (the former Proposition 2.3; `pmix:rigidity`(c) is the current statement).
 - `wone:ftlfw` (since PR 299) no longer assumes W4 and allows normalised vacuum slack; Theorem W1'(1), W1'(2) and J are its
   corollaries. Lean's `FixedWeightLowerBoundInput`, `theoremFTLFW_W_of_YVFor` have the W4 shape, now a special case.
-- Named input structures that are still hypotheses somewhere: `DesignPropertyP` for non-design families, `UpperMainInputs`, `LowerMainInputs` (and the derived `SharpUpperFamily`,
-  `LowerPhaseStatement`), and the planned `SpinZEnclosures`. Proved inputs that earlier plans listed: `MehlerOddMomentInput`,
+- Named input structures that are still hypotheses somewhere: `DesignPropertyP` for non-design families, `UpperMainInputs` (and the derived `SharpUpperFamily`), and the planned `SpinZEnclosures`. Proved inputs that earlier plans listed: `MehlerOddMomentInput`,
   `BesselI0Asymptotic`, `BesselComplexExpansion`, `SDVAmplitudeInput` (design combs), `ShiftSumEstimate`, `TwoZeroIdealApprox`,
   `DesignTailBounds`, `TwoSimpleZeroTransfer`.
 - Spin skeleton: `SpinS22b` as first stated used the Bochner slice integral (0 where the paper's `S_d = infty`), stronger than
@@ -624,8 +570,7 @@ Open (wording or hypotheses the Lean records; no stated result found false):
 - *Stale headline remainder (found at `80acaed64`):* `thm:spinless-expansion` and `thm:fixed-weight-expansion`
   (`modular_bootstrap_gap_proof.tex`) and the main-text display at `modular_bootstrap_main.tex` line 120 still state the lower
   remainder `-C_- c'^{-1} log c'`, while `cts:lower-main`, `cts:transfer`, `ctu:main` and the main text at line 1299 state
-  `-C_- c'^{-1}` (PR 313). Weaker, not false; the gap-proof statements should be strengthened. Lean's lower half matches the
-  weaker headline statements.
+  `-C_- c'^{-1}` (PR 313). Weaker, not false; the gap-proof statements should be strengthened. Lean's lower half has the sharper `-C c^{-1}`.
 - *`cts:rosc-uncond` (1) cites `ctl:pass2`, which follows it:* (1)'s good-circle clause is proved by C7b, input after C7 in
   `constant_term_lower_log.tex`; no circularity (C7b uses only `ctl:dyadic`, the chart and FS.2), but the order reads oddly.
 - `ut:T2`/`pmix:rigidity`: the plan used to say only `m <= 2` designs are used downstream; `pmix:rigidity`(c)'s HB taper uses
@@ -646,17 +591,15 @@ estimate between `xi_* + r_p` and `xi_* + 1/2` is `c_1` depending on `r_p`, `K_b
 Applied in the rows above; listed so existing Lean statements are checked against them. (PR 307's changes are applied and no
 longer listed; git has them.) Labels: `spinnotes:K3` left the paper; new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a`; no
 label cited by this plan, `THEOREM_MAP.md` or `docs/lean_status.md` disappeared otherwise (`cts:Kedge-signed` is new inside C6).
-- *Five-term lower (PR 313), the Lean declarations now weaker than the TeX:* `cts:lower-main`, `cts:transfer` (lower half),
-  `ctu:main` (lower half) are `-C_- c'^{-1}` (were `c'^{-1} log c'`); `spinless_lower_of_inputs`, `lowerPhase_of_inputs`,
-  `lowerUstar` keep the log (weaker; the labels stay partial). C7 (4) `cts:combined` is `O(c'^{-1} eta_R + c'^{-4/3})` at every good
-  radius, with no `1_{E_un}` term and no pass-1 hypothesis; C7 (1) states the good circle `eta(R) <= C c'^{-1/3}` (no first good
-  radius `eta(R_1) <= C`); C7b `ctl:pass2` is unconditional with `eta(R) <= C c'^{-1/3}`; C8 `cts:boas` is `>= -O(c'^{-4/3})`; C8a
-  `ctl:freeze` is a centre-averaged statement (`O(c'^{-4/3})` after averaging, not per window). The fields `LowerCombined`,
-  `LowerPass2`, `LowerBoas` are implied by these (weaker, still true); `LowerFirstGood` and `lowerFirstGood_of_chart_on_band` are a
-  proof step of no current statement (`cts:rosc-uncond` partial -> planned); `LowerPassOne`, `lower_pass_upper` and
-  `pass2_exponents` belong to the deleted two-pass proof. C6 gains the signed estimate `cts:Kedge-signed` (FS.1); `cts:phic-exp` is
-  now derived from FJ (2). Upper side: C10-C15 statements unchanged (the C15 proof now reads the coefficients through FJ (2));
-  `UpperMainInputs` unchanged.
+- *Five-term lower (PR 313), matched by Lean (FIVE-L):* `cts:lower-main` first display, `cts:transfer` (lower half) and `ctu:main` (lower half)
+  are `-C_- c'^{-1}`; Lean has it at Virasoro (`spinless_lower_of_inputs`). C7 (4) is `virasoro_combined`: `O(c'^{-1} eta_R + c'^{-4/3})` at every
+  good radius, no `1_{E_un}` term, no pass-1 hypothesis, vacuum term normalised `gVac/(2 pi cardyNorm)` (the former `LowerCombined` used the
+  unnormalised `gVac/(2 pi)` and is deleted). C7b `ctl:pass2` is `lowerPass2_of_chart`; C8 `cts:boas` is `>= -O(c'^{-4/3})`; C8a `ctl:freeze` is
+  `boas_freezing_estimate` (centre-averaged). C6 gains the signed estimate `cts:Kedge-signed` (`virasoro_kedge_signed`); `cts:phic-exp` is derived
+  from FJ (2) (`fj_inverse_chart`). The structure `LowerMainInputs`, `LowerPassOne`, `lower_pass_upper`, `LowerPhaseStatement`,
+  `lowerPhaseStatement_of_sharp`, `delta_best_ge_of_phase` and `spinless_lower_of_phase` are deleted; `lowerFirstGood_of_chart_on_band` and
+  `pass2_exponents` are proof steps of no current statement. Upper side: C10-C15 statements unchanged (the C15 proof now reads the coefficients
+  through FJ (2)); `UpperMainInputs` unchanged.
 - *Unchanged Lean targets:* `thm:spinless-expansion` (still `+-C c'^{-1} log c'`), `thm:fixed-weight-expansion`, all `ctu:*` other
   than `ctu:main`, `cts:edge-hankel`, `cts:smooth-env`, `cts:tip-shared`, `pm:tip-match`, C11-C14, `rem:corL`, `int:*`, `s4:*`,
   `rem:thmOloc`, `spinnotes:S*`, `scal:*`, `sd:*` except a wording pointer in `sd:R` (to SD-M2), every fold-tip statement.
@@ -694,7 +637,7 @@ label cited by this plan, `THEOREM_MAP.md` or `docs/lean_status.md` disappeared 
   (Paper II's fixed-weight problems). Paper I's `lem:qual-compact` is in Lean (`Analysis/QualCompact`: `qual_compact`,
   `qual_compact_real`); Paper II's `compact_negative_mass` is not re-derived from it (it assumes pointwise convergence off one
   compact set, not local `L^1` convergence); use `qual_compact` for `bl:norm`-type or FT-3..6 needs.
-- Paper I does not plan Lemma WP, Lemma WR or `teb:quant_c1_near`; here Lemmas WP and WR are done (FT-H4b) and `teb:quant_c1_near` is FIVE-L/FIVE-W.
+- Paper I does not plan Lemma WP, Lemma WR or `teb:quant_c1_near`; here Lemmas WP and WR are done (FT-H4b) and `teb:quant_c1_near` is FIVE-W.
 - **Reverse imports.** Paper I's Lean imports Paper II files: `CtDyadicRadius` imports `FiveTerm/LowerGoodCircle`, `LowerDyadic`;
   `CtDyadicArea` imports `FiveTerm/LowerGoodArea`, `LowerGoodWtilde`; `HankelQuantC1` imports `ConcreteBootstrap/QuantC1Airy`.
   Edit these only in place with their statements kept, and rebuild `FormalResearch.SignUncertainty` after any change.
@@ -713,7 +656,6 @@ label cited by this plan, `THEOREM_MAP.md` or `docs/lean_status.md` disappeared 
   Any new shared core goes to whichever lane needs it first, which records it in both plans.
 - **Five-term upper bound (same rule as Paper I's M10).** FIVE-U's exact-CFU geometry (`cts:upper-design`, `cts:shifted-langer`)
   instantiates Paper I's divided-difference chart (`FctCfuTheta.cfu_chart`, `FctHomotopy*`, `FctJCBound`, `FctWeighted`);
-  FIVE-L's `cts:cauchy-dual` reuses `CtSd*`, `CtMorse*`, `CtOsc*`, `CtCfu*`.
 - TE.0' beyond `alpha = 0`: Paper I's Hankel type-(I) instance for polynomial `(P,Q)` is done (`hankelAttainment_proved`, `hbMultilevelLower_proved`); Paper II did the Airy type-(II)
   constant-Clark-pair instance in `ConcreteBootstrap/QuantC1Clark.lean` and does not edit `QuantC1Airy.lean`, which Paper I's
   `HankelQuantC1` imports.
@@ -786,11 +728,12 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   jet route (strip coordinate, Poisson slope of `hbarA`, strip-Cauchy identities) does not follow the paper's four-piece
   integration by parts in `y`; both give `g1 = 3 + 6/pi - 16 sqrt2 xi_*` and `g3 = 7 - 18/pi - (16 sqrt2/3) xi_*` (about
   `-0.8459`; the paper's `-0.84562`), `gamma0 = (21 pi - 78 + 8 sqrt2 pi xi_*)/40`.
-- **FIVEL** (`cts:edge-hankel`, `cts:lower-main` partial; `cts:rosc-uncond`, `cts:boas`, `cts:cauchy-dual`, `ctl:*` planned):
-  section 2.1. `cts:lower-main` (first display) in Lean has `-C c'^{-1} log c'` for the paper's `-C c'^{-1}`.
+- **FIVEL** (`ctl:pass2`, `ctl:freeze` done; `cts:edge-hankel`, `cts:lower-main`, `cts:rosc-uncond`, `cts:boas`, `cts:cauchy-dual` partial;
+  `ctl:dyadic` planned): section 2.1. `cts:lower-main` (first display, Lean `c` = paper `c'`) is unconditional at Virasoro
+  (`spinless_lower_of_inputs`); the `c`-centred second display is not formalised.
 - **FIVEU** (`pm:tip-match`, `cts:tip-shared` done; `cts:smooth-env`, `cts:transfer` partial; C11-C14 planned): section 2.1.
-- **FIVEW** (`ctu:O1`, `thm:spinless-expansion` partial (`thm:spinless-expansion` still states the log on both sides, which
-  the conditional Lean halves match); `ctu:main`, `ctu:table`, `ctu:weight`, `ctu:strip`, `ctu:tip-window`,
+- **FIVEW** (`ctu:O1`, `thm:spinless-expansion` partial (lower half unconditional, upper half modulo `UpperMainInputs`; the paper states
+  the log on both sides, the Lean lower half is the sharper `-C c'^{-1}`); `ctu:main`, `ctu:table`, `ctu:weight`, `ctu:strip`, `ctu:tip-window`,
   `ctu:tip-kernel`, `thm:fixed-weight-expansion` planned).
 
 ### 7.7 Positive mixtures
@@ -856,7 +799,7 @@ Stated in Paper II without proof; they belong to Paper I's plan and Lean, except
 | `gt:1.2` | Theorem 1.2 | `clark_two_node_uncertainty`, `clark_two_node_equality_iff` | formalised |
 | `sr:window-pairing`, `sr:WR` | Lemmas WP, WR | `lemma_WP`, `lemma_WR` (`FoldTip/WindowPairing`, `DualMeasures`) | formalised (WR at the HB levels; general real-entire `N` not stated; integrability of the tests a hypothesis); not in Paper I's plan |
 | `teb:quant_c1` | Proposition TE.0 | `teb_quant_c1_typeII` (`ConcreteBootstrap/QuantC1Airy`) | formalised (Airy, type II; constant caveat in 5.1) |
-| `teb:quant_c1_near` | Remark TE.0 flat | none | FIVE-L; not needed at Virasoro |
+| `teb:quant_c1_near` | Remark TE.0 flat | none | FIVE-W; not needed at Virasoro |
 | `teb:quant_c1_hb` | Proposition TE.0' | `teb_quant_c1_clark_typeII`, `_firstLevel` (`m_0 = 2`) | partial: general `(P,Q)` is proved on Paper I's side (`hbMultilevelLower_proved`) |
 | `teb:bootstrap` | Theorem TE.2 | `teb_bootstrap_part1/2/3`, `teb_bootstrap_hb`, `teb_mellin_o1_lower` | formalised |
 | `teb:kernel` | Lemma TE.1 | `stripPoisson_representation_symm` (`StripBand/StripPoissonRep`) | formalised (a) |
@@ -876,14 +819,15 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - D / CMB: `cmb:K0`, `cmb:K1`, `cmb:K2`, `cmb:K3`, `cmb:K4`, `cmb:K5`, `cmb:K6`, `cmb:K7`, `cmb:K8`
 
 **`constant_term_lower_log.tex`** (3)
-- PL / FIVEL: `ctl:dyadic`, `ctl:pass2`, `ctl:freeze`
+- D / FIVEL: `ctl:pass2`, `ctl:freeze`
+- PL / FIVEL: `ctl:dyadic`
 
 **`constant_term_slit_strip.tex`** (18)
 - D / FIVE0: `cts:langer`, `cts:phaselock`, `cts:main`
 - P / FIVE0: `cts:involution`
 - PL / FIVE0: `cts:base-jets`
 - P / FIVEL: `cts:edge-hankel`, `cts:lower-main`
-- PL / FIVEL: `cts:rosc-uncond`, `cts:boas`, `cts:cauchy-dual`
+- P / FIVEL: `cts:rosc-uncond`, `cts:boas`, `cts:cauchy-dual`
 - D / FIVEU: `pm:tip-match`, `cts:tip-shared`
 - P / FIVEU: `cts:smooth-env`, `cts:transfer`
 - PL / FIVEU: `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac`
