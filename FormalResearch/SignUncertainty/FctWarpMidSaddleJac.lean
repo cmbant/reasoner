@@ -37,9 +37,10 @@ private lemma mid_deriv_outerTheta_zero {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
   obtain ⟨th, hth, hrel, hth0, _⟩ := theta_hat hε
   rw [hasDerivAt_iff_tendsto_slope]
   have hcont : Tendsto (fun x : ℝ => th (x ^ 2)) (𝓝[≠] 0) (𝓝 (th 0)) := by
-    have h0 : Tendsto (fun x : ℝ => th (x ^ 2)) (𝓝 0) (𝓝 (th 0)) := by
-      simpa using (hth.continuousAt.comp ((continuous_id.pow 2).continuousAt (x := (0 : ℝ)))).tendsto
-    exact h0.mono_left nhdsWithin_le_nhds
+    have h0 : ContinuousAt (fun x : ℝ => th (x ^ 2)) 0 :=
+      hth.continuousAt.comp_of_eq ((continuousAt_id : ContinuousAt (fun x : ℝ => x) 0).pow 2) (by norm_num)
+    exact (by simpa [zero_pow (by norm_num : 2 ≠ 0)] using h0.tendsto :
+      Tendsto (fun x : ℝ => th (x ^ 2)) (𝓝 0) (𝓝 (th 0))).mono_left nhdsWithin_le_nhds
   rw [hth0] at hcont
   refine hcont.congr' ?_
   filter_upwards [nhdsWithin_le_nhds hrel, self_mem_nhdsWithin] with x hx hne
@@ -611,9 +612,9 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
   have hT'0_eq : T'0 = Real.sqrt (c⁻¹ * Real.sqrt v / (-Φ'')) := by
     rw [eq_comm, Real.sqrt_eq_iff_mul_self_eq (by positivity) hT_pos'.le]
     have hsq : T'0 * T'0 = T'0 ^ 2 := by ring
+    have hΦ_ne : Φ'' ≠ 0 := fun h => by linarith
     rw [hsq, ← hΦ2_T2]
-    field_simp [hΦ2_pos.ne']
-    ring
+    field_simp [hΦ2_pos.ne', hΦ_ne]
   -- 6. Compute `ã / S.V (q, 0) = L - ctTheta1 ε / c` by `x → 0⁺`
   have hã_V0 : ã / S.V (q, 0) = L - ctTheta1 ε / c := by
     have hrr := rr_pos
@@ -631,7 +632,8 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
       have hS_id := S.hid (q := (q, x ^ 2)) ⟨hqΩ, ⟨by linarith only [sq_nonneg x], by
         have hx2 : x < 2 := hx.2.trans_le (min_le_left _ _)
         nlinarith only [hx.1, hx2]⟩⟩
-      rw [hSℓ, hSr] at hS_id
+      rw [hSℓ] at hS_id
+      dsimp only at hS_id
       rw [← hbox_phi, ← hSr]
       have hell : (L - ctTheta1 ε / c) / τ₁ ^ 2 = q.1 := rfl
       rw [hell]
@@ -639,7 +641,6 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
           τ₁ ^ 2 * (q.1 - π ^ 2 / 36 * x ^ 2 + S.r (q, x ^ 2)) := by
         field_simp [hτ₁_pos.ne', hx.1.ne']
       rw [hlin, hS_id]
-      ring
     have heq_phi : ∀ x ∈ Ioo (0 : ℝ) d0,
         concretePhiTilde K4 ε c (τ₁ * x) (L, α) / (τ₁ * x) =
           L - (τ₁ * x) ^ 2 * ntil ((τ₁ * x) ^ 2) - c⁻¹ * (outerTheta ε (τ₁ * x) / (τ₁ * x)) +
@@ -662,7 +663,6 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
           (c ^ (-(1 / 4 : ℝ)) * x) = _
       have hτx_pos' : 0 < c ^ (-(1 / 4 : ℝ)) * x := hτx_pos
       field_simp [hc0.ne', hx.1.ne', hτx_pos'.ne']
-      ring
     have ht_zero : Tendsto (fun x : ℝ => τ₁ * x) (𝓝[>] 0) (𝓝[≠] 0) := by
       have hcont0 : Tendsto (fun x : ℝ => τ₁ * x) (𝓝[>] 0) (𝓝 0) := by
         have h1 : ContinuousAt (fun x : ℝ => τ₁ * x) 0 := (continuous_const.mul continuous_id).continuousAt
@@ -742,9 +742,12 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
         refine hs.congr fun x => ?_
         dsimp only [Function.comp_def]
         rw [slope_def_field, sub_zero, hth_0, sub_zero]
-      have htot := (((tendsto_const_nhds.sub hnt_zero).sub (hθ_lim.const_mul c⁻¹)).add (hth_lim.const_mul c⁻¹))
-      refine htot.congr_right (by ring_nf) |>.trans_eq ?_
-      ring
+      have htot : Tendsto (fun x : ℝ =>
+          L - (τ₁ * x) ^ 2 * ntil ((τ₁ * x) ^ 2) - c⁻¹ * (outerTheta ε (τ₁ * x) / (τ₁ * x)) +
+            c⁻¹ * (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) (τ₁ * x) / (τ₁ * x)))
+          (𝓝[>] 0) (𝓝 (L - 0 - c⁻¹ * ctTheta1 ε + c⁻¹ * 0)) :=
+        ((tendsto_const_nhds.sub hnt_zero).sub (hθ_lim.const_mul c⁻¹)).add (hth_lim.const_mul c⁻¹)
+      simpa [div_eq_mul_inv, mul_comm] using htot
     have hev_eq : (fun x : ℝ => τ₁ ^ 2 * (S.A q * S.D (q, x ^ 2) - x ^ 2 * S.D (q, x ^ 2) ^ 3 / 3)) =ᶠ[𝓝[>] 0]
         (fun x : ℝ => L - (τ₁ * x) ^ 2 * ntil ((τ₁ * x) ^ 2) - c⁻¹ * (outerTheta ε (τ₁ * x) / (τ₁ * x)) +
           c⁻¹ * (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) (τ₁ * x) / (τ₁ * x))) := by
