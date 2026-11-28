@@ -88,6 +88,26 @@ lemma staircaseR_q0_disjoint {T_log : ℝ} (hT : 1 ≤ T_log) :
   dsimp [staircaseIdx] at hpq
   linarith
 
+lemma spin_finset_sum_measure_apply {α : Type*} [MeasurableSpace α] {ι : Type*}
+    (s : Finset ι) (μ : ι → Measure α) (A : Set α) :
+    (∑ i ∈ s, μ i) A = ∑ i ∈ s, μ i A := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih => simp only [Finset.sum_insert hi, add_apply, ih]
+
+lemma integrable_comap_subtype {X : Type*} [MeasurableSpace X]
+    {S : Set X} (hS : MeasurableSet S) {μ : Measure X} (hμ : μ Sᶜ = 0)
+    {f : X → ℝ} (hf : Integrable f μ) :
+    Integrable (fun x : ↥S => f x.1) (μ.comap Subtype.val) := by
+  have hemb : MeasurableEmbedding (Subtype.val : ↥S → X) := MeasurableEmbedding.subtype_coe hS
+  have hmap : (μ.comap (Subtype.val : ↥S → X)).map Subtype.val = μ := by
+    rw [hemb.map_comap, Subtype.range_coe]
+    exact Measure.restrict_eq_self_of_ae_mem
+      (measure_eq_zero_iff_ae_notMem.1 hμ |>.mono fun _ hx => not_not.mp hx)
+  have hf' : Integrable f ((μ.comap (Subtype.val : ↥S → X)).map Subtype.val) := by rwa [hmap]
+  exact (integrable_map_measure hf'.aestronglyMeasurable hemb.measurable.aemeasurable).mp hf'
+
 /-- Positive-pair index type used for both crossing tests `I` and Gaussian envelopes `Γ`. -/
 abbrev PosPair : Type := {p : ℝ × ℝ // 0 < p.1 ∧ 0 < p.2}
 
@@ -138,8 +158,7 @@ noncomputable def spinShellSetup {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 
   have hmap_back :
       ((rhoStairR a T_log).map spinSquareMap).map spinSqrtMap = rhoStairR a T_log := by
     rw [Measure.map_map measurable_spinSqrtMap measurable_spinSquareMap]
-    conv_rhs => rw [← Measure.map_id (rhoStairR a T_log)]
-    refine Measure.map_congr ?_
+    refine (Measure.map_congr ?_).trans Measure.map_id
     have hae : ∀ᵐ r ∂(rhoStairR a T_log), r ∈ staircaseR T_log :=
       measure_eq_zero_iff_ae_notMem.1 (rhoStairR_compl_eq_zero a hT0) |>.mono fun _ hx => not_not.mp hx
     filter_upwards [hae] with r hr
@@ -151,7 +170,7 @@ noncomputable def spinShellSetup {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 
       rintro t ht ⟨r, hr, rfl⟩
       apply ht
       have hq := staircaseR_subset_quadrant hT0 hr
-      simp only [Set.mem_preimage, spinSqrtMap_spinSquareMap hq.1 hq.2]
+      simp only [spinSqrtMap_spinSquareMap hq.1 hq.2]
       exact hr
     exact measure_mono_null hsub ν₀.supp
   have hν_int_sqrt : ∀ γ : PosPair, Integrable
@@ -232,19 +251,24 @@ noncomputable def spinShellSetup {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 
             abs_mul, abs_of_nonneg hCinv, abs_of_nonneg (Real.exp_pos _).le]
         refine htri.trans ?_
         by_cases h12 : γ₁ = γ₂
-        · rw [Finset.pair_eq_singleton, h12, Finset.sum_singleton]
-          dsimp [afn, γ₁, γ₂]
-          have h12' : γ₁ = γ₂ := h12
-          simp only [h12', ↓reduceIte]
+        · have heq_pair : ({γ₁, γ₂} : Finset PosPair) = {γ₁} := by
+            ext g; simp [h12]
+          rw [heq_pair, Finset.sum_singleton]
+          have h12' : α.1.1 = α.1.1⁻¹ ∧ α.1.2 = α.1.2⁻¹ := Prod.mk.inj (congrArg Subtype.val h12)
           have he_eq : Real.exp (-π * (α.1.1⁻¹ * x.1.1 ^ 2 + α.1.2⁻¹ * x.1.2 ^ 2)) =
               Real.exp (-π * (α.1.1 * x.1.1 ^ 2 + α.1.2 * x.1.2 ^ 2)) := by
-            have := congrArg (fun g : PosPair => g.1) h12
-            rcases Prod.mk.inj this with ⟨hL, hR⟩
-            rw [← hL, ← hR]
-          rw [he_eq]; ring_nf; exact le_rfl
+            rw [← h12'.1, ← h12'.2]
+          dsimp [afn]
+          simp only [← h12, ↓reduceIte, he_eq]
+          change Real.exp (-π * (α.1.1 * x.1.1 ^ 2 + α.1.2 * x.1.2 ^ 2)) +
+              Cinv * Real.exp (-π * (α.1.1 * x.1.1 ^ 2 + α.1.2 * x.1.2 ^ 2)) ≤
+            (1 + Cinv) * Real.exp (-π * (α.1.1 * x.1.1 ^ 2 + α.1.2 * x.1.2 ^ 2))
+          linarith only [Real.exp_pos (-π * (α.1.1 * x.1.1 ^ 2 + α.1.2 * x.1.2 ^ 2)), hCinv]
         · rw [Finset.sum_pair h12]
-          dsimp [afn, γ₁, γ₂]
-          simp only [↓reduceIte, h12, Ne.symm h12, add_zero, zero_add, one_mul, le_rfl]
+          dsimp [afn]
+          have hn2 : γ₂ ≠ γ₁ := Ne.symm h12
+          simp only [h12, hn2, ↓reduceIte, add_zero, zero_add, one_mul]
+          exact le_rfl
       δ_pos := mul_pos hκ0 (spinDelta_pos ha0)
       δ_le := by
         have hδ1 : spinDelta a ≤ 1 := by
@@ -253,37 +277,17 @@ noncomputable def spinShellSetup {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 
           rw [div_le_one (by linarith only [ha_pow])]
           linarith only [ha_pow]
         nlinarith only [hκ0, hκ1, hδ1]
-      ρ_int := fun γ => by
-        have hc_e : Continuous fun r : ℝ × ℝ => Real.exp (-π * (γ.1.1 * r.1 ^ 2 + γ.1.2 * r.2 ^ 2)) := by
-          fun_prop
-        have hintR := rhoStairR_integrable_exp ha0.le γ.2.1 γ.2.2
-        have hmap_sub : ((rhoStairR a T_log).comap Subtype.val).map Subtype.val = rhoStairR a T_log := by
-          rw [hembX.map_comap hcX.measurableSet]
-          exact Measure.restrict_eq_self_of_ae_mem
-            (measure_eq_zero_iff_ae_notMem.1 (rhoStairR_compl_eq_zero a hT0) |>.mono fun _ hx => not_not.mp hx)
-        have hint' : Integrable (fun r : ℝ × ℝ => Real.exp (-π * (γ.1.1 * r.1 ^ 2 + γ.1.2 * r.2 ^ 2)))
-            (((rhoStairR a T_log).comap Subtype.val).map Subtype.val) := by
-          rwa [hmap_sub]
-        exact (integrable_map_measure hc_e.aestronglyMeasurable hembX.measurable.aemeasurable).mp hint'
-      ν0_int := fun γ => by
-        refine Integrable.smul_measure ?_ ENNReal.ofReal_ne_top
-        have hc_e : Continuous fun r : ℝ × ℝ => Real.exp (-π * (γ.1.1 * r.1 ^ 2 + γ.1.2 * r.2 ^ 2)) := by
-          fun_prop
-        have hmap_sub : ((ν₀.ν.map spinSqrtMap).comap Subtype.val).map Subtype.val = ν₀.ν.map spinSqrtMap := by
-          rw [hembX.map_comap hcX.measurableSet]
-          exact Measure.restrict_eq_self_of_ae_mem
-            (measure_eq_zero_iff_ae_notMem.1 hν_sqrt_supp |>.mono fun _ hx => not_not.mp hx)
-        have hint' : Integrable (fun r : ℝ × ℝ => Real.exp (-π * (γ.1.1 * r.1 ^ 2 + γ.1.2 * r.2 ^ 2)))
-            (((ν₀.ν.map spinSqrtMap).comap Subtype.val).map Subtype.val) := by
-          rw [hmap_sub]; exact hν_int_sqrt γ
-        exact (integrable_map_measure hc_e.aestronglyMeasurable hembX.measurable.aemeasurable).mp hint'
+      ρ_int := fun γ => integrable_comap_subtype hcX.measurableSet (rhoStairR_compl_eq_zero a hT0)
+        (rhoStairR_integrable_exp (T_log := T_log) ha0.le γ.2.1 γ.2.2)
+      ν0_int := fun γ => (integrable_comap_subtype hcX.measurableSet hν_sqrt_supp
+        (hν_int_sqrt γ)).smul_measure ENNReal.ofReal_ne_top
       ν0_K := fun α => by
         have hcK : Continuous (fun r : ℝ × ℝ => spinThermalX α.1.1 α.1.2 (r.1 ^ 2 / 2) (r.2 ^ 2 / 2)) := by
           unfold spinThermalX; fun_prop
         rw [integral_smul_measure, ENNReal.toReal_ofReal hκ0.le, smul_eq_mul]
         have hmap_sub : Measure.map (Subtype.val : ↥(staircaseR T_log) → ℝ × ℝ)
             ((ν₀.ν.map spinSqrtMap).comap Subtype.val) = ν₀.ν.map spinSqrtMap := by
-          rw [hembX.map_comap hcX.measurableSet]
+          rw [hembX.map_comap, Subtype.range_coe]
           exact Measure.restrict_eq_self_of_ae_mem
             (measure_eq_zero_iff_ae_notMem.1 hν_sqrt_supp |>.mono fun _ hx => not_not.mp hx)
         have hintR : Integrable (fun r : ℝ × ℝ => spinThermalX α.1.1 α.1.2 (r.1 ^ 2 / 2) (r.2 ^ 2 / 2))
@@ -339,7 +343,8 @@ noncomputable def spinShellSetup {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 
         have hmap := Measure.le_iff.1 (Measure.map_mono hres measurable_spinSqrtMap)
           (Subtype.val '' A) (hembX.measurableSet_image.mpr hA)
         rw [Measure.map_smul, hmap_back] at hmap
-        simpa only [smul_apply, smul_eq_mul] using hmap
+        · simpa only [smul_apply, smul_eq_mul] using hmap
+        · exact measurable_spinSqrtMap.aemeasurable
       C_nonneg := fun _ => (Real.exp_pos _).le }
 
 lemma spinΩ_eq {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 1 ≤ T_log)
@@ -370,7 +375,7 @@ lemma sigmaFinite_spinShellSetup_nu0 {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
   have hint : Integrable (S.e γ₀) S.ν0 := S.ν0_int γ₀
   refine ⟨⟨{
     set := fun n => {x : ↥(staircaseR T_log) | (1 : ℝ) / ((n : ℝ) + 1) ≤ S.e γ₀ x}
-    set_mem := fun n => measurableSet_le measurable_const (S.e_cont γ₀).measurable
+    set_mem := fun _ => trivial
     finite := fun n => by
       have hc0 : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
       have hmul : ENNReal.ofReal (1 / ((n : ℝ) + 1)) * S.ν0 {x | 1 / ((n : ℝ) + 1) ≤ S.e γ₀ x} ≤
@@ -392,14 +397,14 @@ lemma sigmaFinite_spinShellSetup_nu0 {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
       exact lt_irrefl ⊤ hlt
     spanning := by
       ext x
-      simp only [mem_iUnion, Set.mem_setOf_eq, mem_univ, iff_true]
+      simp only [mem_iUnion, Set.mem_ofPred_eq, mem_univ, iff_true]
       obtain ⟨n, hn⟩ := exists_nat_one_div_lt (S.e_pos γ₀ x)
       exact ⟨n, hn.le⟩ }⟩⟩
 
-private lemma spinShellSetup_box_lt_top {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 1 ≤ T_log)
+lemma spinShellSetup_box_lt_top {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 1 ≤ T_log)
     (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (ν₀ : SpinCrossingMeasureOn a (staircaseT T_log))
     (hres : ENNReal.ofReal (spinDelta a) • ((rhoStairR a T_log).map spinSquareMap) ≤ ν₀.ν)
-    (R : ℝ) (hR : 0 ≤ R) :
+    (R : ℝ) (_hR : 0 ≤ R) :
     (spinShellSetup ha4096 hT hκ0 hκ1 ν₀ hres).ν0
       (Subtype.val ⁻¹' (Icc 0 R ×ˢ Icc 0 R)) < ∞ := by
   set S := spinShellSetup ha4096 hT hκ0 hκ1 ν₀ hres
@@ -472,9 +477,10 @@ lemma spinCellToBox_mem_box {h : ℝ} (hh : 0 < h) (pq : ℕ × ℕ)
 
 private lemma volume_map_affine_1d {h : ℝ} (hh : 0 < h) (c : ℝ) :
     (volume : Measure ℝ).map (fun x => (x - c) / h) = ENNReal.ofReal h • volume := by
-  have heq : (fun x : ℝ => (x - c) / h) = (fun x => h⁻¹ * x) ∘ (fun x => x + (-c)) := by
+  have heq : (fun x : ℝ => (x - c) / h) = (fun x => h⁻¹ * x) ∘ (fun x : ℝ => x + (-c)) := by
     ext x; simp [div_eq_inv_mul, sub_eq_add_neg]
-  rw [heq, ← Measure.map_map (measurable_const_mul h⁻¹) (measurable_id.add_const (-c)),
+  have hm2 : Measurable (fun x : ℝ => x + (-c)) := measurable_id.add_const (-c)
+  rw [heq, ← Measure.map_map (measurable_const_mul h⁻¹) hm2,
     (measurePreserving_add_right volume (-c)).map_eq,
     Real.map_volume_mul_left (inv_ne_zero hh.ne'), inv_inv, abs_of_pos hh]
 
@@ -490,13 +496,13 @@ private lemma volume_map_spinCellToBox {h : ℝ} (hh : 0 < h) (pq : ℕ × ℕ) 
     Measure.prod_smul_left, Measure.prod_smul_right, smul_smul,
     ← ENNReal.ofReal_mul hh.le, ← sq]
 
-private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 1 ≤ T_log)
+lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 1 ≤ T_log)
     (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (ν₀ : SpinCrossingMeasureOn a (staircaseT T_log))
     (hres : ENNReal.ofReal (spinDelta a) • ((rhoStairR a T_log).map spinSquareMap) ≤ ν₀.ν)
-    (hκ_half : 1 / 2 ≤ κ) {j M : ℕ} (hM : 1 ≤ M)
+    (_hκ_half : 1 / 2 ≤ κ) {j M : ℕ} (hM : 1 ≤ M)
     {pq : ℕ × ℕ} (hpq : pq ∈ spinShellCells T_log j)
     {μ_X : Measure ↥(staircaseR T_log)} [IsFiniteMeasure μ_X]
-    {N_tot : ℕ} (hN_pos : 1 ≤ N_tot) (hmass : μ_X univ = N_tot)
+    {N_tot : ℕ} (_hN_pos : 1 ≤ N_tot) (hmass : μ_X univ = N_tot)
     (hsupp : μ_X (Subtype.val ⁻¹' spinClosedCell (spinShellH T_log (j + 1)) pq)ᶜ = 0)
     (hfloor : (ENNReal.ofReal ((1 / 16 : ℝ) * (κ * spinDelta a)) •
       ((rhoStairR a T_log).comap Subtype.val)).restrict
@@ -568,7 +574,8 @@ private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
           rhoStairR a T_log (spinCellToBox h pq ⁻¹' B) := by
       rw [← setLIntegral_const (μ := volume) (spinCellToBox h pq ⁻¹' B) (ENNReal.ofReal (W0 / h ^ 2))]
       rw [rhoStairR, withDensity_apply _ hpreB_m, Measure.restrict_restrict hpreB_m,
-        inter_eq_left.mpr (hpreB_sub.trans hsub_R), ← lintegral_const_mul _ measurable_const]
+        inter_eq_left.mpr (hpreB_sub.trans hsub_R), ← lintegral_const_mul _
+          (by unfold spinW18; fun_prop : Measurable fun r => ENNReal.ofReal (spinW18 a r))]
       refine setLIntegral_mono' hpreB_m fun r hr => ?_
       have hκδ : 0 ≤ (1 / 16 : ℝ) * (κ * spinDelta a) := by
         have := (spinDelta_pos (by linarith only [ha4096])).le
@@ -648,7 +655,7 @@ private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
             (P'.coeff m * Q'.coeff k) * (q.1 ^ m * q.2 ^ k) := fun q => by
         have h1 : P'.eval q.1 = ∑ m ∈ Finset.range (M + 1), P'.coeff m * q.1 ^ m := by
           conv_lhs => rw [Polynomial.as_sum_range_C_mul_X_pow P']
-          rw [Polynomial.eval_finset_sum]
+          rw [Polynomial.eval_finsetSum]
           have hsub : Finset.range (P'.natDegree + 1) ⊆ Finset.range (M + 1) :=
             Finset.range_mono (by omega)
           rw [← Finset.sum_subset hsub (fun m _ hm => by
@@ -657,7 +664,7 @@ private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
           refine Finset.sum_congr rfl fun m _ => by simp
         have h2 : Q'.eval q.2 = ∑ k ∈ Finset.range (M + 1), Q'.coeff k * q.2 ^ k := by
           conv_lhs => rw [Polynomial.as_sum_range_C_mul_X_pow Q']
-          rw [Polynomial.eval_finset_sum]
+          rw [Polynomial.eval_finsetSum]
           have hsub : Finset.range (Q'.natDegree + 1) ⊆ Finset.range (M + 1) :=
             Finset.range_mono (by omega)
           rw [← Finset.sum_subset hsub (fun k _ hk => by
@@ -669,14 +676,14 @@ private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun k _ => by ring
       simp_rw [hexp]
-      rw [integral_finset_sum _ (fun m _ => integrable_finset_sum _ (fun k _ =>
+      rw [integral_finsetSum _ (fun m _ => integrable_finsetSum _ (fun k _ =>
         (hint_mon m k).const_mul _))]
       calc ∑ m ∈ Finset.range (M + 1), ∫ q : ℝ × ℝ,
               ∑ k ∈ Finset.range (M + 1), (P'.coeff m * Q'.coeff k) * (q.1 ^ m * q.2 ^ k) ∂μ_box
           = ∑ m ∈ Finset.range (M + 1), ∑ k ∈ Finset.range (M + 1),
               (P'.coeff m * Q'.coeff k) * ∫ q : ℝ × ℝ, q.1 ^ m * q.2 ^ k ∂μ_box := by
             refine Finset.sum_congr rfl fun m _ => ?_
-            rw [integral_finset_sum _ (fun k _ => (hint_mon m k).const_mul _)]
+            rw [integral_finsetSum _ (fun k _ => (hint_mon m k).const_mul _)]
             refine Finset.sum_congr rfl fun k _ => integral_const_mul _ _
         _ = ∑ m ∈ Finset.range (M + 1), ∑ k ∈ Finset.range (M + 1),
               (P'.coeff m * Q'.coeff k) * ∑ i, (d i : ℝ) * (p_box i).1 ^ m * (p_box i).2 ^ k := by
@@ -686,10 +693,10 @@ private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
         _ = ∑ i, (d i : ℝ) * ∑ m ∈ Finset.range (M + 1), ∑ k ∈ Finset.range (M + 1),
               (P'.coeff m * Q'.coeff k) * ((p_box i).1 ^ m * (p_box i).2 ^ k) := by
             simp_rw [Finset.mul_sum]
+            conv_lhs => arg 2; ext m; rw [Finset.sum_comm]
             rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun m _ => ?_
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ => by ring
+            refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun m _ =>
+              Finset.sum_congr rfl fun k _ => by ring
         _ = ∑ i, (d i : ℝ) * P'.eval (p_box i).1 * Q'.eval (p_box i).2 := by
             refine Finset.sum_congr rfl fun i _ => ?_
             rw [← hexp (p_box i), mul_assoc]
@@ -699,18 +706,18 @@ private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
           Integrable (fun p : ℝ × ℝ => P.eval p.1 * Q.eval p.2)
             ((d i : ℝ≥0∞) • Measure.dirac (pts i).1) := fun i _ =>
         (integrable_dirac' (by fun_prop : Continuous fun p : ℝ × ℝ => P.eval p.1 * Q.eval p.2).stronglyMeasurable
-          (by simp)).smul_measure (by simp)
+          eNorm_lt_top).smul_measure (ENNReal.natCast_ne_top _)
       rw [integral_finsetSum_measure hint_d]
       refine Finset.sum_congr rfl fun i _ => ?_
+      dsimp only [pts]
       rw [integral_smul_measure, ENNReal.toReal_natCast, smul_eq_mul, integral_dirac,
         ← hev_PQ (p_box i), mul_assoc]
-      rfl
     have hμ_eval : ∫ p : ℝ × ℝ, P.eval p.1 * Q.eval p.2 ∂(μ_X.map Subtype.val) =
         ∫ q : ℝ × ℝ, P'.eval q.1 * Q'.eval q.2 ∂μ_box := by
       have hc : Continuous (fun p : ℝ × ℝ => P.eval p.1 * Q.eval p.2) := by fun_prop
       have hc' : Continuous (fun q : ℝ × ℝ => P'.eval q.1 * Q'.eval q.2) := by fun_prop
       have hμR_supp : (μ_X.map Subtype.val) (spinClosedCell h pq)ᶜ = 0 := by
-        rw [Measure.map_apply measurable_subtype_coe (measurableSet_Icc.prod measurableSet_Icc).compl]
+        rw [Measure.map_apply measurable_subtype_coe (measurableSet_spinClosedCell h pq).compl]
         exact hsupp
       have hμR_fin : IsFiniteMeasure (μ_X.map Subtype.val) :=
         Measure.isFiniteMeasure_map μ_X Subtype.val
@@ -743,7 +750,8 @@ private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
       simpa [Measure.real, smul_eq_mul] using h0
     have h_lhs : (∑ i, (d i : ℝ≥0∞) • Measure.dirac (pts i)) univ =
         (∑ i, (d i : ℝ≥0∞) • Measure.dirac (pts i).1) univ := by
-      simp [finset_sum_measure_apply]
+      simp only [spin_finset_sum_measure_apply, smul_apply, smul_eq_mul,
+        Measure.dirac_apply' _ MeasurableSet.univ, mem_univ, indicator_of_mem, Pi.one_apply, mul_one]
     have h_rhs : (μ_X.map Subtype.val) univ = μ_X univ := by
       rw [Measure.map_apply measurable_subtype_coe MeasurableSet.univ, Set.preimage_univ]
     rw [h_lhs, h_eq, h_rhs]
@@ -756,44 +764,54 @@ private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
       have hmC := (hpts_spec i).2.2
       refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)
       have h1 : p0.1 ^ 2 ≤ (pts i).1.1 ^ 2 :=
-        pow_le_pow_left₀ (by dsimp [p0]; positivity) hmC.1.1 2
+        pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _) hh0.le) hmC.1.1 2
       have h2 : p0.2 ^ 2 ≤ (pts i).1.2 ^ 2 :=
-        pow_le_pow_left₀ (by dsimp [p0]; positivity) hmC.2.1 2
-      nlinarith [Real.pi_pos, γ.2.1, γ.2.2]
+        pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _) hh0.le) hmC.2.1 2
+      change -π * (γ.1.1 * (pts i).1.1 ^ 2 + γ.1.2 * (pts i).1.2 ^ 2) ≤
+        -π * (γ.1.1 * p0.1 ^ 2 + γ.1.2 * p0.2 ^ 2)
+      have hm1 := mul_le_mul_of_nonneg_left h1 (mul_pos Real.pi_pos γ.2.1).le
+      have hm2 := mul_le_mul_of_nonneg_left h2 (mul_pos Real.pi_pos γ.2.2).le
+      linarith
     have hh1 : h ≤ 1 := spinShellH_le_one hT (j + 1)
     have he0_le_C : ∀ x ∈ Subtype.val ⁻¹' spinClosedCell h pq,
         ENNReal.ofReal e0 ≤ ENNReal.ofReal (S.C γ) * ENNReal.ofReal (S.e (S.γ' γ) x) := fun x hx => by
       rw [← ENNReal.ofReal_mul (S.C_nonneg γ)]
       refine ENNReal.ofReal_le_ofReal ?_
-      dsimp [S, spinShellSetup, e0]
+      change Real.exp (-π * (γ.1.1 * p0.1 ^ 2 + γ.1.2 * p0.2 ^ 2)) ≤
+        Real.exp (4 * π * (γ.1.1 + γ.1.2)) *
+          Real.exp (-π * ((γ.1.1 / 2) * x.1.1 ^ 2 + (γ.1.2 / 2) * x.1.2 ^ 2))
       rw [← Real.exp_add]
       refine Real.exp_le_exp.mpr ?_
       have hx1_le : x.1.1 ≤ p0.1 + 2 := by
         dsimp [p0]; linarith [hx.1.2, hh1]
       have hx2_le : x.1.2 ≤ p0.2 + 2 := by
         dsimp [p0]; linarith [hx.2.2, hh1]
-      have hx1_sq : x.1.1 ^ 2 ≤ 2 * p0.1 ^ 2 + 8 := by
-        have hp0nn : 0 ≤ p0.1 := by dsimp [p0]; positivity
+      have hx1_sq : x.1.1 ^ 2 / 2 ≤ p0.1 ^ 2 + 4 := by
+        have hp0nn : 0 ≤ p0.1 := mul_nonneg (Nat.cast_nonneg _) hh0.le
         have hx1nn : 0 ≤ x.1.1 := le_trans hp0nn hx.1.1
         nlinarith [sq_nonneg (p0.1 - 2)]
-      have hx2_sq : x.1.2 ^ 2 ≤ 2 * p0.2 ^ 2 + 8 := by
-        have hp0nn : 0 ≤ p0.2 := by dsimp [p0]; positivity
+      have hx2_sq : x.1.2 ^ 2 / 2 ≤ p0.2 ^ 2 + 4 := by
+        have hp0nn : 0 ≤ p0.2 := mul_nonneg (Nat.cast_nonneg _) hh0.le
         have hx2nn : 0 ≤ x.1.2 := le_trans hp0nn hx.2.1
         nlinarith [sq_nonneg (p0.2 - 2)]
-      nlinarith [Real.pi_pos, γ.2.1, γ.2.2]
+      have hm1 := mul_le_mul_of_nonneg_left hx1_sq (mul_pos Real.pi_pos γ.2.1).le
+      have hm2 := mul_le_mul_of_nonneg_left hx2_sq (mul_pos Real.pi_pos γ.2.2).le
+      linarith
     have hL : ∫⁻ x, ENNReal.ofReal (S.e γ x) ∂(∑ i, (d i : ℝ≥0∞) • Measure.dirac (pts i)) ≤
         ENNReal.ofReal e0 * (∑ i, (d i : ℝ≥0∞) • Measure.dirac (pts i)) univ := by
       calc ∫⁻ x, ENNReal.ofReal (S.e γ x) ∂(∑ i, (d i : ℝ≥0∞) • Measure.dirac (pts i))
           = ∑ i, (d i : ℝ≥0∞) * ENNReal.ofReal (S.e γ (pts i)) := by
-            rw [lintegral_finset_sum_measure]
+            rw [lintegral_finsetSum_measure]
             refine Finset.sum_congr rfl fun i _ => ?_
-            rw [lintegral_smul_measure, lintegral_dirac' _ (ENNReal.measurable_ofReal.comp (S.e_cont γ).measurable),
-              smul_eq_mul]
+            rw [lintegral_smul_measure, smul_eq_mul,
+              lintegral_dirac' (pts i) (show Measurable fun a => ENNReal.ofReal (S.e γ a) from
+                ENNReal.measurable_ofReal.comp (S.e_cont γ).measurable)]
         _ ≤ ∑ i, (d i : ℝ≥0∞) * ENNReal.ofReal e0 := by
-            refine Finset.sum_le_sum fun i _ => mul_le_mul_left (he_le_e0 i) _
+            refine Finset.sum_le_sum fun i _ => mul_le_mul' le_rfl (he_le_e0 i)
         _ = ENNReal.ofReal e0 * (∑ i, (d i : ℝ≥0∞) • Measure.dirac (pts i)) univ := by
-            rw [← Finset.sum_mul, finset_sum_measure_apply]
-            simp [mul_comm]
+            rw [← Finset.sum_mul, spin_finset_sum_measure_apply]
+            simp only [smul_apply, smul_eq_mul, Measure.dirac_apply' _ MeasurableSet.univ,
+              mem_univ, indicator_of_mem, Pi.one_apply, mul_one, mul_comm]
     have hR : ENNReal.ofReal e0 * μ_X univ ≤
         ENNReal.ofReal (S.C γ) * ∫⁻ x, ENNReal.ofReal (S.e (S.γ' γ) x) ∂μ_X := by
       have hae : ∀ᵐ x ∂μ_X, x ∈ Subtype.val ⁻¹' spinClosedCell h pq :=
@@ -804,8 +822,10 @@ private lemma spin_cell_moment_match {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (h
             lintegral_mono_ae (hae.mono he0_le_C)
         _ = ENNReal.ofReal (S.C γ) * ∫⁻ x, ENNReal.ofReal (S.e (S.γ' γ) x) ∂μ_X :=
             lintegral_const_mul _ (ENNReal.measurable_ofReal.comp (S.e_cont (S.γ' γ)).measurable)
-    exact hL.trans ((hmass_eq ▸ le_rfl).trans_eq (by rfl) |>.trans' le_rfl) |>.trans <|
-      by rw [hmass_eq]; exact hR
+    calc ∫⁻ x, ENNReal.ofReal (S.e γ x) ∂(∑ i, (d i : ℝ≥0∞) • Measure.dirac (pts i))
+        ≤ ENNReal.ofReal e0 * (∑ i, (d i : ℝ≥0∞) • Measure.dirac (pts i)) univ := hL
+      _ = ENNReal.ofReal e0 * μ_X univ := by rw [hmass_eq]
+      _ ≤ ENNReal.ofReal (S.C γ) * ∫⁻ x, ENNReal.ofReal (S.e (S.γ' γ) x) ∂μ_X := hR
   exact ⟨κ_i, inferInstance, pts, d, hpts_spec, hmom_cell, hcomp_cell⟩
 
 end FormalResearch.ModularBootstrap.Spin
