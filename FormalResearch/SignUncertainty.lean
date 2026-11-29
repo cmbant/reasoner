@@ -734,6 +734,7 @@ public import FormalResearch.SignUncertainty.FctWarpMidDJ
 public import FormalResearch.SignUncertainty.FctWarpMidBandAlg
 public import FormalResearch.SignUncertainty.FctWarpMidBandPieces
 public import FormalResearch.SignUncertainty.FctWarpMidBandNewton
+public import FormalResearch.SignUncertainty.FctWarpMidBandStmt
 public import FormalResearch.SignUncertainty.FctWarpMidLinear
 public import FormalResearch.SignUncertainty.FctWarpMidClose
 public import FormalResearch.SignUncertainty.FctWarpMidLower
