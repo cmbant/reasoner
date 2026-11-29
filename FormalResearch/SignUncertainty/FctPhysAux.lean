@@ -61,6 +61,20 @@ lemma err_le_Phi {K a b c L : ℝ} (hK : 0 ≤ K) (hb : 0 ≤ b + 3 / 2) (hc : 0
           (c ^ (-(7 / 3 : ℝ)) * L ^ (-(3 / 2 : ℝ))) := mul_le_mul_of_nonneg_right h2 hpos
     _ = _ := by ring
 
+/-- Eventually, a monomial error `K c^a L^b` (with `a + 7/3 - (b + 3/2)/2 = -η < 0`) is at most `δ₀ · c^{-7/3} L^{-3/2}`
+on every `0 < L ≤ 2.468 c^{-1/2}`. -/
+lemma err_small {K a b η δ₀ : ℝ} (hK : 0 ≤ K) (hb : 0 ≤ b + 3 / 2) (hexp : a + 7 / 3 - (b + 3 / 2) / 2 = -η)
+    (hη : 0 < η) (hδ : 0 < δ₀) :
+    ∀ᶠ c : ℝ in atTop, 1 ≤ c ∧ ∀ {L : ℝ}, 0 < L → L ≤ 2.468 * c ^ (-(1 / 2 : ℝ)) →
+      K * c ^ a * L ^ b ≤ δ₀ * (c ^ (-(7 / 3 : ℝ)) * L ^ (-(3 / 2 : ℝ))) := by
+  filter_upwards [eventually_ge_atTop (1 : ℝ),
+    eventually_const_mul_rpow_le (K * (2.468 : ℝ) ^ (b + 3 / 2)) hη hδ] with c hc1 hsmall
+  refine ⟨hc1, fun {L} hL0 hLub => ?_⟩
+  have hc0 : 0 < c := by linarith only [hc1]
+  refine (err_le_Phi hK hb hc0 hL0 hLub).trans ?_
+  rw [hexp]
+  exact mul_le_mul_of_nonneg_right hsmall (by positivity)
+
 /-- Young's inequality `4 X³ r ≤ 3 X⁴ + r⁴`. -/
 lemma young_4_1 {X r : ℝ} (hX : 0 ≤ X) (hr : 0 ≤ r) : 4 * X ^ 3 * r ≤ 3 * X ^ 4 + r ^ 4 := by
   nlinarith [mul_nonneg (sq_nonneg (X - r)) (add_nonneg (add_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 3) (sq_nonneg X))
