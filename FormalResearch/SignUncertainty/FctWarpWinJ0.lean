@@ -521,7 +521,7 @@ lemma win_Q_w_sym_of_jc {r_star B_Q c lam : ℝ} (hr2_pos : 0 < r_star ^ 2)
 
 /-! ### 2. Window `J₀ - 1` and `J₀(ell₂) - J₀(ell₁)` bounds -/
 
-private lemma u_sq_sym_win {c : ℝ} (hc0 : 0 < c) :
+lemma u_sq_sym_win {c : ℝ} (hc0 : 0 < c) :
     FctSymClsOn (Icc 0 (fctUc c)) 8 2 2 (fun u : ℝ => (u : ℂ) ^ 2) := by
   have hUc0 : 0 < fctUc c := fctUc_pos hc0
   have hDu := uniqueDiffOn_Icc hUc0
@@ -596,7 +596,7 @@ private lemma hadamard_first_order {f : ℝ → ℝ} (hf : ContDiffOn ℝ 2 f Yi
     ← integral_Icc_eq_integral_Ioc] at hftc
   simpa [φ, zero_mul, one_mul, hf0, sub_zero] using hftc.symm
 
-private lemma hadamard_second_order_win {f : ℝ → ℝ} (hf : ContDiffOn ℝ 3 f Yint) (hf0 : f 0 = 0)
+lemma hadamard_second_order_win {f : ℝ → ℝ} (hf : ContDiffOn ℝ 3 f Yint) (hf0 : f 0 = 0)
     {w : ℝ} (hw : w ∈ Yint) :
     f w - deriv f 0 * w =
       w ^ 2 * ∫ σ in Icc (0 : ℝ) 1, (1 - σ) * iteratedDeriv 2 f (σ * w) := by
