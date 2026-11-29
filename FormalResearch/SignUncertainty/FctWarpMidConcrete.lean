@@ -99,7 +99,7 @@ lemma tauStar_ge_one : 1 ≤ (12 / π ^ 2) ^ (1 / 3 : ℝ) := by
 lemma Jfun_at_zero {S : ChartSetup (ℝ × ℝ × ℝ)} {τ2 : ℝ} {p : ℝ × ℝ × ℝ} (hV : S.V (p, 0) ≠ 0) :
     Jfun S.V fctH τ2 (p, 0) = 1 := by
   unfold Jfun
-  simp only [zero_mul, mul_zero, zero_add, one_mul, mul_inv_cancel₀ hV, Real.one_rpow, one_mul]
+  simp only [zero_mul, mul_zero, mul_inv_cancel₀ hV, Real.one_rpow]
   simpa using fctH_zero
 
 /-- `V((ell,1,α),0) ≠ 0` for the concrete window `V` (from `FctVJets`). -/
@@ -415,6 +415,155 @@ theorem mid_pieces_concrete {Sw : ℝ} (hSw : 1 ≤ Sw) :
 /-- info: 'FormalResearch.SignUncertainty.MidPieces.mid_pieces_concrete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms mid_pieces_concrete
+
+/-- **The Newton remainder of the concrete amplitude** (`fct:warp-mid`, `fct:newton-rem`; proved):
+`μ = e^{s₀}(1 + q u² + Σ f_i)` on `[0, U_c]`, and with the cut-off `χ` and the model
+`M₀ = 1 + a u² + i g u` matching `μ₁ = μ e^{-s₀}` at `u₀ = 2√v` (the remainder `cutRem = χ(μ₁ - M₀)`),
+the Abel limit exists and `‖𝒮_{-v}[cutRem]‖ ≤ Cn (Cu c^{-17/12} u₀⁴ + C c^{-4/3} u₀² + C c^{-5/3} u₀⁴)`,
+`u₀ = 2√v`; `Cu`, `Cn` are absolute, `C` depends on `K₄` only. -/
+theorem mid_newton_concrete {Sw : ℝ} (hSw : 1 ≤ Sw) :
+    ∃ Cu Cn : ℝ, 0 ≤ Cu ∧ 0 ≤ Cn ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧
+      ∀ {ε c α L L1 v : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim →
+        K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ c ^ (-(1 / 2 : ℝ)) → |L1| ≤ 1 →
+        0 ≤ concreteEll1 ε c L → concreteEll1 ε c L ≤ Sw * c ^ (-(1 / 6 : ℝ)) →
+        100 ≤ v → 2 * Real.sqrt v ≤ fctUstar c → 2.1 * Real.sqrt v ≤ 2.95 * c ^ ((1 : ℝ) / 12) →
+        ∃ (s0 q : ℝ) (f : Fin 7 → ℝ → ℂ),
+          (∀ u : ℝ, winMuMix K4 ε c L1 L α u =
+            ((Real.exp s0 : ℝ) : ℂ) * (1 + (q : ℂ) * (u : ℂ) ^ 2 + ∑ i, f i u)) ∧
+          (∃ L', FctSLimit (-v) (cutRem c v (concreteInnerV K4 ε c L α) f) L') ∧
+          ‖fctS (-v) (cutRem c v (concreteInnerV K4 ε c L α) f)‖ ≤
+            Cn * (Cu * c ^ (-(17 / 12 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ) +
+              C * c ^ (-(4 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (2 : ℝ) +
+              C * c ^ (-(5 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ)) := by
+  obtain ⟨Cχ0, cχ, hχall⟩ := fctInnerB2 (χin := outerChiIn) outerChiIn_cutoff (K := pbKV) pbKV_nonneg
+  set Cχ : ℝ := max Cχ0 0 with hCχ
+  have hCχ0 : 0 ≤ Cχ := le_max_right _ _
+  obtain ⟨CN, hCN0, hCN⟩ := mid_cut_newton Cχ hCχ0
+  obtain ⟨Cu, hCu0, hP⟩ := mid_pieces_concrete hSw
+  refine ⟨Cu, 10 * CN, hCu0, by positivity, fun {K4} hK4 => ?_⟩
+  obtain ⟨C, c₁, hC0, hc₁, hQ⟩ := hP hK4
+  obtain ⟨cV, hcV, hVP⟩ := winVProps_of_window hK4 hSw
+  refine ⟨C, max (max c₁ cV) (max cχ 10000), hC0, le_max_of_le_right (le_max_right _ _), ?_⟩
+  intro ε c α L L1 v hε hc hτ hK4t hα hL1 hℓ0 hℓ1 hv hu0s hU
+  have hc₁' : c₁ ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans hc
+  have hcV' : cV ≤ c := ((le_max_right _ _).trans (le_max_left _ _)).trans hc
+  have hcχ' : cχ ≤ c := ((le_max_left _ _).trans (le_max_right _ _)).trans hc
+  have hc10000 : (10000 : ℝ) ≤ c := ((le_max_right _ _).trans (le_max_right _ _)).trans hc
+  have hc1 : 1 ≤ c := by linarith only [hc10000]
+  have hc0 : 0 < c := by linarith only [hc10000]
+  have hUc0 : 0 < fctUc c := fctUc_pos hc0
+  have hD0 : Icc (0 : ℝ) (fctUc c) ⊆ Ici 0 := Icc_subset_Ici_self
+  obtain ⟨s0, q, f, hid, hz, k0, k1, k2, k3, k4, k5, k6⟩ :=
+    hQ hε hc₁' hτ hK4t hα hL1 hℓ0 hℓ1
+  have hVPc := hVP hε hcV' hτ hK4t hα hℓ0 le_rfl hℓ1
+  obtain ⟨hz2, -, hs, -, h1⟩ := hχall c hcχ' _ hVPc.hjets_lo
+  have hχs : FctSymClsOn (Icc 0 (fctUc c)) 4 0 Cχ
+      (fun u => ((fctInnerChi outerChiIn c (concreteInnerV K4 ε c L α) u : ℝ) : ℂ)) :=
+    (hs.mono_n (by norm_num : 4 ≤ 8)).mono_B hD0 (le_max_left _ _)
+  have hχ1 : ∀ u ∈ Icc 0 (fctUstar c),
+      fctInnerChi outerChiIn c (concreteInnerV K4 ε c L α) u = 1 := fun u hu => by
+    have := h1 u hu
+    linarith only [this]
+  have hf : ∀ i, f i 0 = 0 ∧ FctSymClsOn (Icc 0 (fctUc c)) 4 (pcsP i)
+      (![Cu * c ^ (-(17 / 12 : ℝ)), C * c ^ (-(4 / 3 : ℝ)), C * c ^ (-(4 / 3 : ℝ)),
+        C * c ^ (-(5 / 3 : ℝ)), C * c ^ (-(5 / 3 : ℝ)), C * c ^ (-(4 / 3 : ℝ)),
+        C * c ^ (-(4 / 3 : ℝ))] i) (f i) := by
+    intro i
+    refine ⟨hz i, ?_⟩
+    fin_cases i
+    · simpa [pcsP] using k0
+    · simpa [pcsP] using k1
+    · simpa [pcsP] using k2
+    · simpa [pcsP] using k3
+    · simpa [pcsP] using k4
+    · simpa [pcsP] using k5
+    · simpa [pcsP] using k6
+  obtain ⟨hlim, hbd⟩ := hCN (c := c) (v := v) (V := concreteInnerV K4 ε c L α) (f := f)
+    hc1 hv hU hu0s hχs hz2 hχ1 hf
+  refine ⟨s0, q, f, hid, hlim, hbd.trans ?_⟩
+  -- size bookkeeping
+  have hsv : 10 ≤ Real.sqrt v := by
+    rw [show (10 : ℝ) = Real.sqrt 100 by
+      rw [show (100 : ℝ) = 10 ^ 2 by norm_num]; exact (Real.sqrt_sq (by norm_num)).symm]
+    exact Real.sqrt_le_sqrt hv
+  set u0 : ℝ := 2 * Real.sqrt v with hu0def
+  have hu01 : 1 ≤ u0 := by rw [hu0def]; linarith
+  have hu0pos : 0 < u0 := by linarith
+  have r4 : u0 ^ (-4 : ℝ) ≤ u0 ^ (-2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hu01 (by norm_num)
+  have r6 : u0 ^ (-6 : ℝ) ≤ u0 ^ (-2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hu01 (by norm_num)
+  have e43 : c ^ (-(5 / 3 : ℝ)) ≤ c ^ (-(4 / 3 : ℝ)) :=
+    Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
+  have hcn : ∀ e : ℝ, 0 ≤ c ^ e := fun e => by positivity
+  have hun : ∀ e : ℝ, 0 ≤ u0 ^ e := fun e => (Real.rpow_pos_of_pos hu0pos e).le
+  have hsum : (∑ i, ![Cu * c ^ (-(17 / 12 : ℝ)), C * c ^ (-(4 / 3 : ℝ)), C * c ^ (-(4 / 3 : ℝ)),
+        C * c ^ (-(5 / 3 : ℝ)), C * c ^ (-(5 / 3 : ℝ)), C * c ^ (-(4 / 3 : ℝ)),
+        C * c ^ (-(4 / 3 : ℝ))] i * u0 ^ (pcsP i - 8)) ≤
+      Cu * c ^ (-(17 / 12 : ℝ)) + 5 * (C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (-2 : ℝ)) +
+        C * c ^ (-(5 / 3 : ℝ)) := by
+    simp only [Fin.sum_univ_seven, pcsP, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+      Fin.isValue]
+    norm_num
+    have w4 : (u0 ^ 4)⁻¹ ≤ (u0 ^ 2)⁻¹ :=
+      inv_anti₀ (by positivity) (pow_le_pow_right₀ hu01 (by norm_num))
+    have w6 : (u0 ^ 6)⁻¹ ≤ (u0 ^ 2)⁻¹ :=
+      inv_anti₀ (by positivity) (pow_le_pow_right₀ hu01 (by norm_num))
+    have hC4 : 0 ≤ C * c ^ (-(4 / 3 : ℝ)) := by positivity
+    have t1 : C * c ^ (-(4 / 3 : ℝ)) * (u0 ^ 4)⁻¹ ≤ C * c ^ (-(4 / 3 : ℝ)) * (u0 ^ 2)⁻¹ :=
+      mul_le_mul_of_nonneg_left w4 hC4
+    have t2 : C * c ^ (-(4 / 3 : ℝ)) * (u0 ^ 6)⁻¹ ≤ C * c ^ (-(4 / 3 : ℝ)) * (u0 ^ 2)⁻¹ :=
+      mul_le_mul_of_nonneg_left w6 hC4
+    have t3 : C * c ^ (-(5 / 3 : ℝ)) * (u0 ^ 6)⁻¹ ≤ C * c ^ (-(4 / 3 : ℝ)) * (u0 ^ 2)⁻¹ := by
+      calc _ ≤ C * c ^ (-(4 / 3 : ℝ)) * (u0 ^ 6)⁻¹ := by gcongr
+        _ ≤ _ := t2
+    linarith only [t1, t2, t3]
+  have hsum0 : 0 ≤ ∑ i, ![Cu * c ^ (-(17 / 12 : ℝ)), C * c ^ (-(4 / 3 : ℝ)), C * c ^ (-(4 / 3 : ℝ)),
+        C * c ^ (-(5 / 3 : ℝ)), C * c ^ (-(5 / 3 : ℝ)), C * c ^ (-(4 / 3 : ℝ)),
+        C * c ^ (-(4 / 3 : ℝ))] i * u0 ^ (pcsP i - 8) := by
+    refine Finset.sum_nonneg fun i _ => mul_nonneg ?_ (hun _)
+    fin_cases i <;> simp <;> positivity
+  have hP4 : 1 ≤ u0 ^ (4 : ℝ) := Real.one_le_rpow hu01 (by norm_num)
+  have hP4' : 0 ≤ u0 ^ (4 : ℝ) := by linarith only [hP4]
+  have hX : u0 ^ (4 : ℝ) + (2.95 * c ^ ((1 : ℝ) / 12) + 1) ^ (-(1 / 2 : ℝ)) ≤ 2 * u0 ^ (4 : ℝ) := by
+    have : (2.95 * c ^ ((1 : ℝ) / 12) + 1) ^ (-(1 / 2 : ℝ)) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos (by have := hcn ((1 : ℝ) / 12); linarith only [this])
+        (by norm_num)
+    linarith only [this, hP4]
+  have h24 : u0 ^ (-2 : ℝ) * u0 ^ (4 : ℝ) = u0 ^ (2 : ℝ) := by
+    rw [← Real.rpow_add hu0pos]; norm_num
+  have hCu' : 0 ≤ Cu * c ^ (-(17 / 12 : ℝ)) * u0 ^ (4 : ℝ) := by
+    have := hcn (-(17 / 12 : ℝ)); positivity
+  have hC' : 0 ≤ C * c ^ (-(5 / 3 : ℝ)) * u0 ^ (4 : ℝ) := by
+    have := hcn (-(5 / 3 : ℝ)); positivity
+  have hC2 : 0 ≤ C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (2 : ℝ) := by
+    have := hcn (-(4 / 3 : ℝ)); have := hun (2 : ℝ); positivity
+  have hS1 : (Cu * c ^ (-(17 / 12 : ℝ)) + 5 * (C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (-2 : ℝ)) +
+        C * c ^ (-(5 / 3 : ℝ))) * u0 ^ (4 : ℝ) ≤
+      5 * (Cu * c ^ (-(17 / 12 : ℝ)) * u0 ^ (4 : ℝ) + C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (2 : ℝ) +
+        C * c ^ (-(5 / 3 : ℝ)) * u0 ^ (4 : ℝ)) := by
+    have e : (Cu * c ^ (-(17 / 12 : ℝ)) + 5 * (C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (-2 : ℝ)) +
+        C * c ^ (-(5 / 3 : ℝ))) * u0 ^ (4 : ℝ) =
+        Cu * c ^ (-(17 / 12 : ℝ)) * u0 ^ (4 : ℝ) + 5 * (C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (2 : ℝ)) +
+          C * c ^ (-(5 / 3 : ℝ)) * u0 ^ (4 : ℝ) := by
+      rw [← h24]; ring
+    rw [e]; linarith only [hCu', hC', hC2]
+  have hS1p : 0 ≤ Cu * c ^ (-(17 / 12 : ℝ)) + 5 * (C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (-2 : ℝ)) +
+        C * c ^ (-(5 / 3 : ℝ)) := by
+    have := hcn (-(17 / 12 : ℝ)); have := hcn (-(4 / 3 : ℝ)); have := hcn (-(5 / 3 : ℝ))
+    have := hun (-2 : ℝ); positivity
+  calc _ ≤ CN * (Cu * c ^ (-(17 / 12 : ℝ)) + 5 * (C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (-2 : ℝ)) +
+        C * c ^ (-(5 / 3 : ℝ))) * (2 * u0 ^ (4 : ℝ)) :=
+        mul_le_mul (mul_le_mul_of_nonneg_left hsum hCN0) hX (by positivity)
+          (mul_nonneg hCN0 hS1p)
+    _ = 2 * CN * ((Cu * c ^ (-(17 / 12 : ℝ)) + 5 * (C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (-2 : ℝ)) +
+        C * c ^ (-(5 / 3 : ℝ))) * u0 ^ (4 : ℝ)) := by ring
+    _ ≤ 2 * CN * (5 * (Cu * c ^ (-(17 / 12 : ℝ)) * u0 ^ (4 : ℝ) +
+        C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (2 : ℝ) + C * c ^ (-(5 / 3 : ℝ)) * u0 ^ (4 : ℝ))) :=
+        mul_le_mul_of_nonneg_left hS1 (by positivity)
+    _ = _ := by ring
+
+/-- info: 'FormalResearch.SignUncertainty.MidPieces.mid_newton_concrete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_newton_concrete
 
 end MidPieces
 end FormalResearch.SignUncertainty
