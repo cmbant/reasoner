@@ -832,7 +832,7 @@ private lemma vTotal_pointwise_sub {n : ℕ} {K4 c α : ℝ} {Mv_k Mth_k Mth_tai
     (hsm0 : Function.support (v0Marg (c ^ (-(1 / 4 : ℝ)))) ⊆ Ioo (-10 * c ^ (-(1 / 4 : ℝ))) (10 * c ^ (-(1 / 4 : ℝ))))
     (hsb1 : Function.support (v1Base StripKernelChoice.star c (c ^ (-(1 / 4 : ℝ)))) ⊆ Ioo (-10 * c ^ (-(1 / 4 : ℝ))) (10 * c ^ (-(1 / 4 : ℝ))))
     (hsm1 : Function.support (v1Marg c (c ^ (-(1 / 4 : ℝ)))) ⊆ Ioo (-10 * c ^ (-(1 / 4 : ℝ))) (10 * c ^ (-(1 / 4 : ℝ)))) :
-    ∀ τ : ℝ, 1.85 * c ^ (-(1 / 4 : ℝ)) < τ →
+    ∀ τ : ℝ, 0 < τ →
       |vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ| +
           |fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ| ≤ Mv_k 0 + Mth_k 0 ∧
       |vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ| + |fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ| ≤
@@ -847,8 +847,7 @@ private lemma vTotal_pointwise_sub {n : ℕ} {K4 c α : ℝ} {Mv_k Mth_k Mth_tai
         c⁻¹ * |iteratedDeriv k (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) τ| ≤
           max (Mth_k k * (12 : ℝ) ^ (k - 1)) (Mth_tail k / 144) * c ^ (-(1 / 4 : ℝ)) * c ^ (-(1 / 2 : ℝ)) *
             edgeW τ ^ (-((k - 1 : ℕ) : ℤ))) := by
-  intro τ hτr
-  have hτ_pos : 0 < τ := lt_trans (by positivity) hτr
+  intro τ hτ_pos
   refine ⟨?_, ?_, ?_, ?_⟩
   · have h1 := hv_bd 0 τ; have h2 := hth_bd 0 τ
     simp only [iteratedDeriv_zero, Nat.cast_zero, neg_zero, zpow_zero, mul_one] at h1 h2
@@ -864,7 +863,8 @@ private lemma vTotal_pointwise_sub {n : ℕ} {K4 c α : ℝ} {Mv_k Mth_k Mth_tai
     exact fctThetaD_cinv_edge_helper (K4 := K4) (α := α) hc0 hτ₁ hτ_pos hcτ hτ₁2
       (hMth_nn k) (hMtail_nn k) hk1 (hth_bd k τ) (hth_tl k τ)
 
-lemma vTotal_thetaD_edge_bounds (n : ℕ) :
+/-- All-`τ > 0` version of `vTotal_thetaD_edge_bounds` (the pointwise bounds hold for every `τ > 0`). -/
+lemma vTotal_thetaD_edge_bounds_pos (n : ℕ) :
     ∃ (B_v B_α : ℝ) (C_v C_th C_th_c C_α : ℕ → ℝ),
       0 ≤ B_v ∧ 0 ≤ B_α ∧ (∀ k, 0 ≤ C_v k) ∧ (∀ k, 0 ≤ C_th k) ∧ (∀ k, 0 ≤ C_th_c k) ∧ (∀ k, 0 ≤ C_α k) ∧
       ∀ {K4 c α : ℝ}, 1 ≤ K4 → 1 ≤ c →
@@ -874,7 +874,7 @@ lemma vTotal_thetaD_edge_bounds (n : ℕ) :
         let v := vTotal StripKernelChoice.star K4 c α τ₁
         ContDiff ℝ ∞ v ∧ ContDiff ℝ ∞ (fctThetaD v) ∧
         ContDiff ℝ ∞ (vAlpha 1 τ₁) ∧ ContDiff ℝ ∞ (fctThetaD (vAlpha 1 τ₁)) ∧
-        (∀ τ : ℝ, 1.85 * τ₁ < τ →
+        (∀ τ : ℝ, 0 < τ →
           |v τ| + |fctThetaD v τ| ≤ B_v ∧
           |vAlpha 1 τ₁ τ| + |fctThetaD (vAlpha 1 τ₁) τ| ≤ B_α ∧
           (∀ k ≤ n,
@@ -970,6 +970,35 @@ lemma vTotal_thetaD_edge_bounds (n : ℕ) :
     vTotal_pointwise_sub hc0 hτ₁ hτ₁_le1 hcτ hτ₁2 hMv_nn hMth_nn hMtail_nn
       (fun r => (hCv_nn r).2.2.1) (fun r => (hCth_nn r).2.2.1) (fun r => (hCtail_nn r).1) hCL_nn.2.2.1
       hv_bd hth_bd hth_tl hva_d htha_in htha_tl hva_sp hsb0 hsm0 hsb1 hsm1⟩
+
+lemma vTotal_thetaD_edge_bounds (n : ℕ) :
+    ∃ (B_v B_α : ℝ) (C_v C_th C_th_c C_α : ℕ → ℝ),
+      0 ≤ B_v ∧ 0 ≤ B_α ∧ (∀ k, 0 ≤ C_v k) ∧ (∀ k, 0 ≤ C_th k) ∧ (∀ k, 0 ≤ C_th_c k) ∧ (∀ k, 0 ≤ C_α k) ∧
+      ∀ {K4 c α : ℝ}, 1 ≤ K4 → 1 ≤ c →
+        c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+        K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 →
+        let τ₁ := c ^ (-(1 / 4 : ℝ))
+        let v := vTotal StripKernelChoice.star K4 c α τ₁
+        ContDiff ℝ ∞ v ∧ ContDiff ℝ ∞ (fctThetaD v) ∧
+        ContDiff ℝ ∞ (vAlpha 1 τ₁) ∧ ContDiff ℝ ∞ (fctThetaD (vAlpha 1 τ₁)) ∧
+        (∀ τ : ℝ, 1.85 * τ₁ < τ →
+          |v τ| + |fctThetaD v τ| ≤ B_v ∧
+          |vAlpha 1 τ₁ τ| + |fctThetaD (vAlpha 1 τ₁) τ| ≤ B_α ∧
+          (∀ k ≤ n,
+            |iteratedDeriv k v τ| ≤ C_v k * edgeW τ ^ (-(k : ℤ)) ∧
+            |iteratedDeriv k (fctThetaD v) τ| ≤ C_th k * edgeW τ ^ (-(k : ℤ)) ∧
+            |iteratedDeriv k (vAlpha 1 τ₁) τ| + |iteratedDeriv k (fctThetaD (vAlpha 1 τ₁)) τ| ≤
+              C_α k * edgeW τ ^ (-(k : ℤ))) ∧
+          (∀ k, 1 ≤ k → k ≤ n + 1 →
+            c⁻¹ * |iteratedDeriv k (fctThetaD v) τ| ≤
+              C_th_c k * τ₁ * c ^ (-(1 / 2 : ℝ)) * edgeW τ ^ (-((k - 1 : ℕ) : ℤ)))) := by
+  obtain ⟨B_v, B_α, C_v, C_th, C_th_c, C_α, h1, h2, h3, h4, h5, h6, H⟩ := vTotal_thetaD_edge_bounds_pos n
+  refine ⟨B_v, B_α, C_v, C_th, C_th_c, C_α, h1, h2, h3, h4, h5, h6, ?_⟩
+  intro K4 c α hK4 hc hτD hK4τ hα
+  obtain ⟨a1, a2, a3, a4, a5⟩ := H hK4 hc hτD hK4τ hα
+  have hc0 : 0 < c := by linarith only [hc]
+  have hτ₁ : 0 < c ^ (-(1 / 4 : ℝ)) := Real.rpow_pos_of_pos hc0 _
+  exact ⟨a1, a2, a3, a4, fun τ hτ => a5 τ (lt_trans (by positivity) hτ)⟩
 
 /-- info: 'FormalResearch.SignUncertainty.binetImag_edge_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
