@@ -82,8 +82,9 @@ lemma midPoly_limit (a g : ℂ) (û : ℝ) :
     FctSLimit û (midPoly a g) (gk û 0 + a * gk û 2 + g * gk û 1) := by
   have hDi := uniqueDiffOn_Ici (0 : ℝ)
   have h0 : FctSLimit û (fun _ => (1 : ℂ)) (gk û 0) := by simpa using gk_limit 0 û
-  have h2 := fctSLimit_const_mul a (gk_limit 2 û)
-  have h1 := fctSLimit_const_mul g (gk_limit 1 û)
+  have h2 : FctSLimit û (fun u => a * (u : ℂ) ^ 2) (a * gk û 2) := fctSLimit_const_mul a (gk_limit 2 û)
+  have h1 : FctSLimit û (fun u => g * (u : ℂ)) (g * gk û 1) := by
+    simpa using fctSLimit_const_mul g (gk_limit 1 û)
   have c0 : FctSymCls 8 2 1 (fun _ => (1 : ℂ)) := by
     have := (powSymN 8 0).mono_p Subset.rfl (by norm_num) (by norm_num : ((0 : ℕ) : ℝ) ≤ 2)
     simpa using this
@@ -127,8 +128,8 @@ theorem mid_model_lower :
   have hprod : FctSymCls 8 22 (2 ^ 8 * Bχ * (1 + ‖a‖ * 2 + ‖g‖))
       (fun u => (1 - chiExt c V u) * midPoly a g u) := by
     have := FctSymClsOn.mul (D := Ici (0 : ℝ)) Subset.rfl hDi hχ hM0
-    norm_num at this
-    simpa using this
+    rw [show (20 : ℝ) + 2 = 22 by norm_num] at this
+    exact this
   have hzero : ∀ u ∈ Icc 0 (fctUstar c), (fun u => (1 - chiExt c V u) * midPoly a g u) u = 0 := by
     intro u hu
     simp only [hχ0 u hu, zero_mul]
@@ -157,5 +158,9 @@ theorem mid_model_lower :
   rw [Complex.sub_re]
   have hre : Lt.re ≤ ‖Lt‖ := Complex.re_le_norm Lt
   linarith [hM0val, h1, hnorm', hre]
+
+/-- info: 'FormalResearch.SignUncertainty.mid_model_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_model_lower
 
 end FormalResearch.SignUncertainty
