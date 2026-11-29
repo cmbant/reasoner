@@ -118,7 +118,7 @@ the paper's number). Package details are in section 2.
 |---|---|---|---|
 | **3** | **Five-term expansion** `thm:fixed-weight-expansion`, `thm:spinless-expansion`: `Delta_best = c'/Lambda_V + A_opt c'^{1/3} + c_0^* + c_1^Langer c'^{-1/3} + d_2^* c'^{-2/3} + E`, `-C_- c'^{-1} log c' <= E <= C_+ c'^{-1} log c'` (the supplement's `cts:transfer`, `ctu:main` and the main text have the sharper `-C_- c'^{-1}` below) | **Weaker.** `O(1)` law at every `(w,Q)`. Virasoro constants complete (FIVE-0). Virasoro lower half unconditional (FIVE-L: `spinless_lower_of_inputs`, first display of `cts:lower-main`, remainder `-C c'^{-1}`; the `c`-centred second display is not formalised); upper half modulo `UpperMainInputs` (`spinless_upper_of_inputs`; satisfiability not checked). Nothing at general `(w,Q)` | FIVE-U fields, then FIVE-W |
 | **2** | **Extremal spectrum**: attainment and atomicity (`ds:primal`), Airy clusters (`sr:Sigma`, `sr:cor`, `sr:single-level`), Clark curve (`gt:2.1`, `gt:2.4`-`gt:2.6`) | **Weaker or special.** `Sigma_0`, `Sigma` for the extremal measures at every weight (paper: any measure satisfying `Gap`); `gt:2.1` matches; `gt:2.5`, `gt:2.6`, `ut:T2`, `wone:clark`(c) at every weight for two-zero designs; `ds:E` done; `ds:primal` and `dsl:strip-fixed`(a) at every fixed charge `12 S <= c~`; `sr:cor` cluster masses, positions and barycentre; `se:3.1` both assertions; `se:cdual` and `se:terminal-stability` (multilevel) done; `dsl:one-level-clusters` and `dsl:near-opt-mass` at `(H_w)`; nothing for `sr:single-level` | PA2 rest (`sr:single-level` and the exact first atom need FIVE-W `ctu:main`; mixture and HB forms) |
-| **4** | **Universality across chiral algebras**: fixed weight (`n1:T5`), `N = 1` (`n1:T3`), positive mixtures (`pmix:main`), prescribed HB levels (`gt:hb`) | **Partly.** `O(1)` law and duality at every `(w,Q)`, `N = 1`; PM-4 duality for sources and mixtures; `bl:norm` for any `HermiteBiehlerData` (`hb_blnorm`, `hb_blnorm_s`); stability slopes (`se:3.1`, `se:terminal-stability`); `pmix:o1` two-sided for every common source with the component comparison; mixtures PM-0..PM-2 partial, with PM-0b (jets at general amplitude, `pmix_jets_common`, unconditional `pmix_jensen_full`); `pmix:rigidity` (a) and the zero-offset part of (b) for `CommonSource`; FT-CC with its Hankel-prescribed and fixed-weight instances; FT-H4b (`FTH4b D X` matches `ft:H4b`, `ft_C5c` at every `D : ShellHBData`, `fwH4bW` unconditional at every weight). Five-term, general HB levels: none | PM-S0; PM-3A -> PM-3R -> INT-2HB -> HB1/PM-5 assembly (no W-T2w); `pmix:liminf` (needs FIVE-W `ctu:c0` at general weight); five-term at `(w,Q)` via FIVE-W |
+| **4** | **Universality across chiral algebras**: fixed weight (`n1:T5`), `N = 1` (`n1:T3`), positive mixtures (`pmix:main`), prescribed HB levels (`gt:hb`) | **Partly.** `O(1)` law and duality at every `(w,Q)`, `N = 1`; PM-4 duality for sources and mixtures; `bl:norm` for any `HermiteBiehlerData` (`hb_blnorm`, `hb_blnorm_s`); stability slopes (`se:3.1`, `se:terminal-stability`); `pmix:o1` two-sided for every common source with the component comparison; mixtures PM-0..PM-2 partial, with PM-0b (jets at general amplitude, `pmix_jets_common`, unconditional `pmix_jensen_full`); `pmix:rigidity` (a) and the zero-offset part of (b) for `CommonSource`; FT-CC with its Hankel-prescribed and fixed-weight instances; FT-H4b (`ft_C5c` conditional on `FTH4b D X` at general `D : ShellHBData`, `fwH4bW` unconditional at every integer weight for `ShellHBData.airy` only). Five-term, general HB levels: none | PM-S0; PM-3A -> PM-3R -> INT-2HB -> HB1/PM-5 assembly (no W-T2w); `pmix:liminf` (needs FIVE-W `ctu:c0` at general weight); five-term at `(w,Q)` via FIVE-W |
 | **1** | **Spin does not help**: continuous spin (`s4:S4`, `spinnotes:S3`, `sd:R`, `sd:spinmoment`), integer spin (`isl:main`, `spinnotes:L8a`), finite-order programmes (`isl:finite`); integrality shifts the spinless optimum exponentially little (`int:main`) and by `O(log c')` with continuous spin (`int:cont-spin`) | **Partly.** `spinnotes:S3` unconditional (`spinS3`: `(c-1)/Lambda_V - C (c-1)^{1/3} log(c-1)^{2/3} <= Delta_L <= Delta_spin <= Delta_best <= (c-1)/Lambda_V + A_opt (c-1)^{1/3} + C_+`); `sd:*` done except the `dsl:hb-mass` clause of `sd:R`; `s4:S4` and all `s4:*` unconditional (`spinS4`); `int:obstr`(a), `int:atom` unconditional (with `int:repair`, `int:sonine` at integer weights); INT-2 at `(H_w)`, `m_0 = 1` (`int:reserve`, `int:reserve-var` done; `int:hb-reserve`, `int:strict-weak` partial); INT-S: `int:axis-trace`, `int:cheb2d-explicit` done, `int:cos2d-repair`, `int:obstr`(b) partial. `sd:spinmoment` (SD-AG) partial: the second moment, unconditional (`spinMoment_vagueLimit`, `spinMoment_cluster_ratio_tendsto`; steps `spinMoment_endpoint_tendsto`, `spinMoment_pair`); the joint Gaussian law and higher moments are not planned for now. Integer spin, `int:cont-spin` and `int:main`: none | INT-7 (`int:cont-spin`), SPIN-Z; INT-2HB `m_0 >= 2`, INT-3 |
 
 ### 1.1 Next steps per headline, smallest first
@@ -266,27 +266,31 @@ only `limsup_le`); the consumer ports are done (`Mixtures/SourceRigidity`, `Sour
 route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match at QIprojects `main` `b4ea36af1`). Two parts:
 - *PM-3A (pairings).* On a vague limit `mu` (support bounded above) of normalised window measures: two-zero designs
   (`twoZeroIdealApprox`, `twoSimpleZeroTransfer_src`; `IdealDatum.Adm` allows any `p`, `q < min(p,0)`, pair sites at the first `K`
-  Airy zeros) and cutoff removal (`wp_locallyBounded`, `wp_integral_le`) give `int W dmu <= int W du` for
-  `W = (u-p)(u-q) P`. Letting `q -> -inf`, then `p -> +inf`: moments `d_0 = d_1 = 0`, `d_2 <= 0`, hence for the signed cardinals
-  `k_i = Ai/(u - a_i)`: `int (k_i - k_j)^2 dmu = 2`, `int u (k_i - k_j)^2 dmu = a_i + a_j` (prove off the nodes, extend by continuity).
-  Finite zero-sum sums `f_c` by polarisation with an anchor: `int f_c^2 dmu = sum c_i^2`, `int (B-u) f_c^2 dmu = sum (B - a_i) c_i^2`.
-  Closure by a constant correction `-s/L` on a disjoint block (weighted cost `<= s^2 max_block w / L -> 0` by `airyZero_abs_bounds`)
-  and Fatou on the nonnegative integrals of `|f_l - f_j|^2`; no weighted `lp` type or second RKHS. Product exactness for real `f, g`
-  with `f^2, g^2` in `G` (weighted: `u f^2, u g^2` in `G` as well) uses the real PW converse extracted from `isGreatest_airySquareClass`
-  (Paper I AS1, real case) and the coefficient-decay block after it. WR factors: one reusable quotient lemma (entire real `N`
-  vanishing on a finite node set divided by the monic product, growth `C |u|^{-|J|} |N(u)|`); `G = N^2/prod_{i<=m}(z_i - u)` splits as
-  `f g` (`m = 2d+2`) or `-(u - z_m) f g` (`m = 2d+1`), and the WR perturbations are degree-neutral. Then `lemma_WR` applies as is.
+  Airy zeros). Extract the cutoff-removal core of `wp_integral_le` (`SeqDesign`) for `IdealIneq` from `idealIneq_of_approx`.
+  Integrability of the three moments follows by tail domination by one `W = (u-p)(u-q) P`. Letting `q -> -inf` at each fixed `p`
+  gives `p d_0 - d_1 >= 0` for all real `p`, hence `d_0 = 0` and `int (k_i - k_j)^2 dmu = 2` for signed cardinals
+  `k_i = Ai/(u-a_i)` (cancel off nodes, extend by continuity). Polarise with an anchor and extend the ordinary zero-sum isometry
+  to all real cardinal series by a disjoint constant correction `-s/L` and Fatou on `|f_l - f_j|^2`. For finite zero-sum `f_c`,
+  `u f_c = sum a_i c_i k_i` (`mul_airyCardinal`), so ordinary product exactness gives `int (B-u) f_c^2 dmu = sum (B-a_i)c_i^2`.
+  Extend by the same correction (weighted cost `<= s^2 max_block w / L -> 0` by `airyZero_abs_bounds`) and Fatou; use
+  `max(B-u,0)` on `mu` carried by `Iic B`, signed quadrature on volume. No weighted `lp` type or second RKHS.
+  Real AS1 and weighted summability: extract the duplicated proofs in `isGreatest_airySquareClass` and
+  `AiryNodeSquare.exists_unitFeasible_of_isAirySquareClass` (private), moving `InAiryClass.mul_of_sq` to the shared layer.
+  WR factors: reuse `AiryNodeSquare.exists_entire_div_finset` (private; extract to a lower module) and the square-class
+  membership proof of `exists_hbNodeTrial` (`at47_N_class`, `at47_div_finset`, real-axis decay). Split `G` as `f g` (`m=2d+2`,
+  denominator degree minus numerator degree at least `m/2`) or `-(u-z_m) f g` (`m=2d+1`, the existing weighted degree budget).
+  The WR perturbations are degree-neutral. Apply `lemma_WR` as is; export abstract recovery independently of physical sequences.
 - *PM-3R (rigidity).* Upper threshold, vague rigidity and prescribed-site occupancy from PM-3A and `lemma_WR`; transfer to physical
   sequences with one two-zero design with detuned simple zeros `z_m < q < p < min(0, z_{m-1})`; `ds:E` for strict exclusion.
-  Prove it conditional only on the support bounds first, then discharge the lower-side inputs (SLK node-data bridge, HB
-  bounded-offset lower theorem, `bl:norm`); this keeps the DAG acyclic. It does not give exact later clusters or exponential raw
-  masses (PA2).
-Needs PM-1, PM-2 (`pmix:vac`; consumer ports done), PM-4, SLK rest, W-P6, the source/rebase, FT-H4b lower-side and LP inputs as
-actually used (do not confuse the lower-side FT theorem with the canonical-only physical instance `fwH4bW`, which is
-`ShellHBData.airy` only). No W-T2w, no `pmix:hbphase`/`pmix:hbtap`.
+  Prove abstract recovery under the support bounds first. PM-3R-leading needs the SLK node-data bridge, `bl:norm`(a), `ds:E`/LP,
+  existing two-zero transfer and source/rebase inputs; the separate bounded-offset `O(1)` lower clause needs the HB lower theorem
+  and is not a parent of INT-2HB. No exact later clusters or exponential raw masses here (PA2). Do not confuse the general
+  lower-side theorem with the canonical-only physical instance `fwH4bW` (`ShellHBData.airy`). No W-T2w or HB taper.
 *PM-T (coverage, deferred):* `pmix:hbphase`, `pmix:hbtap` and general-`m` transfer stay independent construction results; with
 W-T2w, not on a headline path. New Corollary PM.11a `pmix:hbtap-wr` (taper -> WR tests) is used only by the `d > 1` case of `sd:spinmoment`
-(SD-AG beyond SPIN-M, not planned now).
+(SD-AG beyond SPIN-M, not planned now). Proposed TeX simplification: use `F_1` at level 1 and `F_2` at every higher HB level,
+with abstract PM-3A recovery, `gamma = f + 1/2` (`f=1,2`), rather than `F_d`. Recheck the parity/comb tail estimates in
+`sd:spinmoment-combbounds` before dropping this remaining taper dependency; no change to the SD-AG priority or status.
 
 **INT-2HB** (headline 4; M). `int:hb-reserve` (any strict HB pair; `m_0 = 1` is `int:reserve`), a sharp law with matching
 upper bounds (`int:hb-res-sharp`: normalised infimum `(kappa_N^res + o(1)) n^{-1/3} eta`, maximal reserve
@@ -295,8 +299,10 @@ upper bounds (`int:hb-res-sharp`: normalised infimum `(kappa_N^res + o(1)) n^{-1
 `g_*` of `ds:primal` (`g_*(B_n) = 0`, `int g_* V = 0`) against any crossing measure with ray reserve `R`, using the one-sided crossing
 inequality (`pmix:crossing`(a)(1)), `bl:norm` (`C^1` local, `L^1` global) and PM-3R vague convergence (Portmanteau upper bound on the
 shrinking shell `[B_n - eta, B_n)`); test side from `int:reserve-var`; lower reserve from the terminal atom (PM-3R + `ds:primal` +
-`bl:norm`). No repair comb, no W-T2w, no taper. Needs PM-3R, the terminal-atom subset of PA2, PA1 (`ds:primal`), DU-F, SLK,
-`int:reserve-var` (done at `(H_w)`). State it for `CommonSource`; the finite-mixture and dominated-source wrappers follow from the
+`bl:norm`): a strict derivative near the simple terminal zero makes it the only zero in an isolating window, so vague convergence
+and primal support give its atom weight. No repair comb, W-T2w, taper or bounded-offset refinement. Port `int:reserve-var` to
+`SourceDualSetupCore`/`CommonSource` with prescribed `F_n` (current implementation canonical `(H_w)`); state INT-2HB there.
+The finite-mixture and dominated-source wrappers follow from the
 PM-S0 constructor and `pmix:rebase`, not from PM-5 (avoids `PM-5 -> INT-2HB -> PM-5`).
 
 **HB1** (headline 4; S-M after its inputs). Final assembly only: `gt:hb` for general `(P,Q)` (the single-component case of
@@ -480,9 +486,10 @@ SPIN-D (done) + Sigma (done) + W-P5 (done) -> SPIN-M (done: SD-AG second moment)
 INT-T, INT-1 (done) ; SLK + W-P6 + DU-G -> INT-2 lower ; + PA2 -> INT-2 upper ; INT-1 + INT-2 + PA2 (+ FIVE-W) -> INT-3  [headline 1]
 PA2 (dsl:hb-mass) -> sd:R concentration clause                                                       [headline 1]
 INT-1 + INT-4 + SPIN-S4 + FIVE-U -> INT-S                                                            [headline 1]
-PM-2 two-zero transfer (done) + WP cutoff removal (done) + AS1 real converse -> PM-3A                  [headline 4]
-PM-3A + lemma_WR (done) + SLK node-data bridge + HB bounded-offset lower theorem + PM-1, PM-4 -> PM-3R       [headline 4]
-PM-3R + ds:primal + bl:norm -> terminal atom (PA2 subset) ; PM-3R + terminal atom + int:reserve-var -> INT-2HB  [headline 4]
+PM-2 two-zero transfer (done) + ideal cutoff wrapper + AS1 real converse -> PM-3A                  [headline 4]
+PM-3A + lemma_WR (done) + SLK node-data bridge + bl:norm(a), ds:E/LP -> PM-3R-leading       [headline 4]
+HB bounded-offset lower theorem -> PM-3R bounded-offset clause (separate)                  [headline 4]
+PM-3R-leading + ds:primal + bl:norm(b) -> terminal atom (PA2 subset) ; PM-3R-leading + terminal atom + common-source reserve-var port -> INT-2HB  [headline 4]
 INT-2HB + repair inputs -> INT-3 HB gap ; PM-3R -> PA2 HB forms -> INT-3 cluster clauses                    [headline 1]
 PM-S0 (independent) ; PM-3R + INT-2HB + PA2 + PM-S0 (+ INT-3, INT-4, FIVE-W) -> {HB1, PM-5}                 [headline 4]
 W-T2w general m -> PM-T (pmix:hbphase, pmix:hbtap, general-m transfer)                     [coverage, off headline paths]
@@ -493,14 +500,15 @@ W-T2w general m -> PM-T (pmix:hbphase, pmix:hbtap, general-m transfer)          
 | 1 | SLK rest (node-data bridge, HB lower theorem), INT-T rest, PM-1 rest, PM-S0, AS1 real converse (Paper I) | no open parent |
 | 2 | FIVE-U, INT-2, INT-4 for sources, PM-2 rest | need wave 1 at most |
 | 3 | FIVE-W | |
-| 4 | PA2, INT-3 (main part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
-| 5 | PM-3A, then PM-3R | PM-3A needs only done inputs and AS1; may start in wave 1 |
-| 6 | INT-2HB, PA2 HB forms | need PM-3R |
-| 7 | HB1, PM-5 | |
+| 4 | PA2 one-level, INT-3 (gap part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
+| HB lane 1 | AS1 real, ideal cutoff wrapper, PM-3A; node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
+| HB lane 2 | PM-3R-leading, common-source reserve-var port | leading lower input; bounded-offset clause separate |
+| HB lane 3 | INT-2HB, PA2 HB forms | terminal atom subset first; no FIVE-W for leading HB reserve |
+| HB lane 4 | HB1, PM-5 | full assembly waits for remaining clauses |
 | - | W-T2w general `m`, PM-T | coverage; after the headlines |
 
-A wave is an order, not a schedule. INT-2 is in wave 2 because its inputs are done; INT-3's main statement needs only INT-1 and
-INT-2, its corollaries wait for FIVE-W and PA2.
+A wave is an order, not a schedule; the HB lane runs independently of FIVE-U/W. INT-3's gap bound needs reserve and repair
+(including the density-floor bound); its cluster and five-term clauses wait for PA2 and FIVE-W respectively.
 
 ### 2.4 Staffing and practice (owner decisions)
 
