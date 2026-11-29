@@ -714,6 +714,14 @@ public import FormalResearch.SignUncertainty.FctWarpMidSaddleId
 public import FormalResearch.SignUncertainty.FctWarpMidSaddleJac
 public import FormalResearch.SignUncertainty.FctWarpMidRemMain
 public import FormalResearch.SignUncertainty.FctWarpMidModel
+public import FormalResearch.SignUncertainty.FctWarpMidKill
+public import FormalResearch.SignUncertainty.FctWarpMidTheta
+public import FormalResearch.SignUncertainty.FctWarpMidTau0
+public import FormalResearch.SignUncertainty.FctWarpMidCoeffA
+public import FormalResearch.SignUncertainty.FctWarpMidCoeffB
+public import FormalResearch.SignUncertainty.FctWarpMidCoeffN
+public import FormalResearch.SignUncertainty.FctWarpMidCoeffC
+public import FormalResearch.SignUncertainty.FctWarpMidCoeff
 public import FormalResearch.SignUncertainty.FctWarpLeftTailFar
 public import FormalResearch.SignUncertainty.FctWarpRightTailLarge
 public import FormalResearch.SignUncertainty.FctWarpSqOuter
