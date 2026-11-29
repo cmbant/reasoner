@@ -641,7 +641,7 @@ private lemma hadamard_second_order_win {f : ℝ → ℝ} (hf : ContDiffOn ℝ 3
 
 /-- On `[0, Sw_ell c^{-1/6}]`, `J₀(q₀(ell₂), Y(u)) - 1 ∈ 𝒮^{10}(C c^{-4/3})` and
 `J₀(q₀(ell₂), Y(u)) - J₀(q₀(ell₁), Y(u)) ∈ 𝒮^{10}(C c^{-7/6} (ell₂ - ell₁))`. -/
-theorem win_J0_sub_one_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw_ell) :
+theorem win_J0_sub_one_and_diff_p4 {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw_ell) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c α ell1 ell2 : ℝ},
       (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
@@ -650,7 +650,7 @@ theorem win_J0_sub_one_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ 
       let S := concreteBoxS K4 ε c
       let τ₁ := c ^ (-(1 / 4 : ℝ))
       let J0 := fun (ell u : ℝ) => ((Jfun S.V fctH (τ₁ ^ 2) ((ell, 0, α), fctInnerY c u) - 1 : ℝ) : ℂ)
-      FctSymClsOn (Icc 0 (fctUc c)) 8 10 (C * c ^ (-(4 / 3 : ℝ))) (J0 ell2) ∧
+      FctSymClsOn (Icc 0 (fctUc c)) 8 4 (C * c ^ (-(4 / 3 : ℝ))) (J0 ell2) ∧
       FctSymClsOn (Icc 0 (fctUc c)) 8 10 (C * c ^ (-(7 / 6 : ℝ)) * (ell2 - ell1))
         (fun u => J0 ell2 u - J0 ell1 u) := by
   obtain ⟨r_star, B_Jrs, δH, hr_pos, _, hδH_pos, _, _, hr_cR, hB_Jrs0, hSrs_all⟩ :=
@@ -931,7 +931,7 @@ theorem win_J0_sub_one_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ 
   let p_rs2 : ℝ × ℝ := (lam * ell2, τ₁ ^ 4 / r_star ^ 2)
   have hUd_YQ : UniqueDiffOn ℝ Y_Q := isOpen_Ioo.uniqueDiffOn
   -- Part A: `J0 ell2 ∈ 𝒮^8_{10}(C_tot c^{-4/3})`
-  have hJ0_ell2 : FctSymClsOn (Icc 0 (fctUc c)) 8 10 (C_tot * c ^ (-(4 / 3 : ℝ)))
+  have hJ0_ell2 : FctSymClsOn (Icc 0 (fctUc c)) 8 4 (C_tot * c ^ (-(4 / 3 : ℝ)))
       (fun u => ((Jfun S.V fctH (τ₁ ^ 2) ((ell2, 0, α), fctInnerY c u) - 1 : ℝ) : ℂ)) := by
     let F_der : ℝ × ℝ → ℝ := fun p => fderiv ℝ J_rs (p, 0) (0, 1)
     have hF_diff : ∀ p ∈ fctOmegaRs, HasFDerivWithinAt F_der
@@ -977,7 +977,7 @@ theorem win_J0_sub_one_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ 
       have hmax1 : max (1 : ℝ) (max 1 1) = 1 := by norm_num
       rw [hmax1, one_pow, mul_one]
     have hQ_w_sym := win_Q_w_sym_of_jc hr2_pos (by positivity) hc100 hc_neg_half hlam_pos hlam_div_le hQ_p_jc
-    have hlin_sym : FctSymClsOn (Icc 0 (fctUc c)) 8 10 ((C_d * C_w) * c ^ (-(4 / 3 : ℝ)))
+    have hlin_sym : FctSymClsOn (Icc 0 (fctUc c)) 8 4 ((C_d * C_w) * c ^ (-(4 / 3 : ℝ)))
         (fun u => ((deriv (fun w => J_rs (p_rs2, w)) 0 * w_fn u : ℝ) : ℂ)) := by
       let d_lin : ℝ := deriv (fun w => J_rs (p_rs2, w)) 0
       have hsc := hw_sym.const_mul hDu (d_lin : ℂ)
@@ -990,7 +990,7 @@ theorem win_J0_sub_one_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ 
           _ = C_d * C_w * c ^ (-(4 / 3 : ℝ)) := by rw [← hcexp]; ring
       refine ((hsc.mono_B Icc_subset_Ici_self hle).mono_p Icc_subset_Ici_self (by positivity)
         (by norm_num)).congr hDu fun u _ => by dsimp only [d_lin]; push_cast; rfl
-    have hquad_sym : FctSymClsOn (Icc 0 (fctUc c)) 8 10 ((2 ^ 8 * (2 ^ 8 * C_w * C_w) * C_Q_sym) * c ^ (-(4 / 3 : ℝ)))
+    have hquad_sym : FctSymClsOn (Icc 0 (fctUc c)) 8 4 ((2 ^ 8 * (2 ^ 8 * C_w * C_w) * C_Q_sym) * c ^ (-(4 / 3 : ℝ)))
         (fun u => ((w_fn u ^ 2 * Q_rs (p_rs2, w_fn u) : ℝ) : ℂ)) := by
       have hw2 := hw_sym.mul Icc_subset_Ici_self hDu hw_sym
       have hcexp : c ^ (-(2 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) = c ^ (-(4 / 3 : ℝ)) := by
@@ -1192,6 +1192,26 @@ theorem win_J0_sub_one_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ 
 /-- info: 'FormalResearch.SignUncertainty.win_Q_w_sym_of_jc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms win_Q_w_sym_of_jc
+
+theorem win_J0_sub_one_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw_ell) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c α ell1 ell2 : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
+      |α| ≤ c ^ (-(1 / 2 : ℝ)) →
+      0 ≤ ell1 → ell1 ≤ ell2 → ell2 ≤ Sw_ell * c ^ (-(1 / 6 : ℝ)) →
+      let S := concreteBoxS K4 ε c
+      let τ₁ := c ^ (-(1 / 4 : ℝ))
+      let J0 := fun (ell u : ℝ) => ((Jfun S.V fctH (τ₁ ^ 2) ((ell, 0, α), fctInnerY c u) - 1 : ℝ) : ℂ)
+      FctSymClsOn (Icc 0 (fctUc c)) 8 10 (C * c ^ (-(4 / 3 : ℝ))) (J0 ell2) ∧
+      FctSymClsOn (Icc 0 (fctUc c)) 8 10 (C * c ^ (-(7 / 6 : ℝ)) * (ell2 - ell1))
+        (fun u => J0 ell2 u - J0 ell1 u) := by
+  obtain ⟨C, c₀, hC, hc₀, h⟩ := win_J0_sub_one_and_diff_p4 hK4 hSw
+  refine ⟨C, c₀, hC, hc₀, fun {ε c α ell1 ell2} hε hc hτ hK hα h1 h12 h2 => ?_⟩
+  obtain ⟨hA, hB⟩ := h hε hc hτ hK hα h1 h12 h2
+  have hc0 : 0 < c := by
+    have : (32 : ℝ) ^ 4 ≤ c := le_trans hc₀ hc
+    linarith only [this]
+  exact ⟨hA.mono_p Icc_subset_Ici_self (by positivity) (by norm_num), hB⟩
 
 /-- info: 'FormalResearch.SignUncertainty.win_J0_sub_one_and_diff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
