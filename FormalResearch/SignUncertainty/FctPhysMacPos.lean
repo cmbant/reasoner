@@ -8,6 +8,9 @@ public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
 public import FormalResearch.SignUncertainty.FctPhysAux
 public import FormalResearch.SignUncertainty.FctWg1EdgeBounds
 public import FormalResearch.SignUncertainty.FctWarpLeftMidBand
+public import FormalResearch.SignUncertainty.FctWarpRightTailLarge
+public import FormalResearch.SignUncertainty.FctWarpLeftTailFar
+public import FormalResearch.SignUncertainty.FctWarpTailBounds
 
 /-!
 # Macroscopic-band physical positivity (`fct:physical-positive` (iii))
@@ -78,9 +81,13 @@ theorem fct_physical_mac_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
   obtain ⟨c_g, Cg, hcg64, hCg0, hg1⟩ := ctWg1_mac_bound
   obtain ⟨c_Nc, _, hNc'⟩ := fctNcC_eq_fctNc hK4 h
   obtain ⟨cfl, c_fl, hcfl_pos, hcfl8, hfl_bd⟩ := hfl_floor
+  obtain ⟨Cr, Sw, c_r, hCr0, hSw1, hcr32, hrt⟩ := warpRightTailDensity_large_bound hK4 h
+  obtain ⟨Cl, c_l, hCl0, hcl32, hlt⟩ := warpLeftTailDensity_far_bound hK4 h
+  obtain ⟨c_ns, _, hns⟩ := normDensity_ctWwarp_split hK4 h
   have hαfl := uctAlphaFl_pos
-  set A : ℝ := Cw + Cb + 1 with hA
-  have hA1 : 1 ≤ A := by linarith only [hCw0, hCb0]
+  set A : ℝ := Cw + Cb + 1 + (Cr + Cl) / uctAlphaFl with hA
+  have hTα : 0 ≤ (Cr + Cl) / uctAlphaFl := by positivity
+  have hA1 : 1 ≤ A := by linarith only [hCw0, hCb0, hTα]
   refine ⟨48 * A, by positivity, fun {K0 K1 Kd} hK0 hK1 hKd => ?_⟩
   have hK1nn : 0 ≤ K1 := by linarith only [hK1, hA1]
   obtain ⟨c_split, hs15, hsplit⟩ := phys_tot_split hχ hK4 h hKfl hK1nn
@@ -88,12 +95,15 @@ theorem fct_physical_mac_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
   have ev_a := eventually_log_pow_small hαfl
   have ev_b : ∀ᶠ c : ℝ in atTop, 2 * Kd * Cg * c ^ (-(1 / 4 : ℝ)) ≤ uctAlphaFl :=
     eventually_const_mul_rpow_le (2 * Kd * Cg) (by norm_num : (0 : ℝ) < 1 / 4) hαfl
-  obtain ⟨cE, hcE⟩ := eventually_atTop.mp (ev_a.and ev_b)
-  refine ⟨max (32 ^ 4) (max c_w (max c_pos (max c_g (max c_Nc (max c_split (max c_bm (max c_fl cE))))))),
+  have ev_c : ∀ᶠ c : ℝ in atTop, Sw * c ^ (-(1 / 6 : ℝ)) ≤ 1 :=
+    eventually_const_mul_rpow_le Sw (by norm_num : (0 : ℝ) < 1 / 6) zero_lt_one
+  obtain ⟨cE, hcE⟩ := eventually_atTop.mp (ev_a.and (ev_b.and ev_c))
+  refine ⟨max (32 ^ 4) (max c_w (max c_pos (max c_g (max c_Nc (max c_split (max c_bm (max c_fl
+    (max c_r (max c_l (max c_ns cE)))))))))),
     (by norm_num : (15000 : ℝ) ≤ 32 ^ 4).trans (le_max_left _ _), fun {ε c Δ} hε hc hΔ hL_lo hL_hi => ?_⟩
   simp only [max_le_iff] at hc
-  obtain ⟨hc32, hcw, hcpos, hcg, hcNc, hcsplit, hcbm, hcfl, hcE'⟩ := hc
-  obtain ⟨⟨_, hEa⟩, hEb⟩ := hcE c hcE'
+  obtain ⟨hc32, hcw, hcpos, hcg, hcNc, hcsplit, hcbm, hcfl, hcr, hcl, hcns, hcE'⟩ := hc
+  obtain ⟨⟨_, hEa⟩, hEb, hEc⟩ := hcE c hcE'
   have hc15 : (15000 : ℝ) ≤ c := le_trans (by norm_num) hc32
   have hc0 : 0 < c := by linarith only [hc15]
   have hc1 : 1 ≤ c := by linarith only [hc15]
@@ -111,6 +121,32 @@ theorem fct_physical_mac_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
   have hL_ge : (3 / 2 : ℝ) * c ^ (-(1 / 2 : ℝ)) ≤ L := by
     have := physDelta_ge hc32; linarith only [this, hL_lo']
   have hL_pos : 0 < L := lt_of_lt_of_le (by positivity) hL_ge
+  -- the edge tails
+  have hSwL : Sw * c ^ (-(2 / 3 : ℝ)) ≤ L := by
+    have e : c ^ (-(2 / 3 : ℝ)) = c ^ (-(1 / 6 : ℝ)) * c ^ (-(1 / 2 : ℝ)) := by
+      rw [← Real.rpow_add hc0]; norm_num
+    have h1 : Sw * c ^ (-(2 / 3 : ℝ)) ≤ c ^ (-(1 / 2 : ℝ)) := by
+      rw [e, ← mul_assoc]
+      calc Sw * c ^ (-(1 / 6 : ℝ)) * c ^ (-(1 / 2 : ℝ)) ≤ 1 * c ^ (-(1 / 2 : ℝ)) :=
+            mul_le_mul_of_nonneg_right hEc (by positivity)
+        _ = _ := one_mul _
+    have : 0 < c ^ (-(1 / 2 : ℝ)) := by positivity
+    linarith only [h1, hL_ge, this]
+  have hΨ0 : 0 < c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) := by positivity
+  have hrt_c : |warpRightTailDensity h ε c ξ| ≤ Cr * (c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ))) := by
+    obtain ⟨h1, h2, _⟩ := hrt hε (hcr) hξ_pos hSwL
+    rw [← hLdef] at h1 h2
+    by_cases hL1 : L ≤ 1
+    · refine (h1 hL1).trans ?_
+      have : L⁻¹ ≤ L ^ (-(3 / 2 : ℝ)) := by
+        rw [← Real.rpow_neg_one]; exact Real.rpow_le_rpow_of_exponent_ge hL_pos hL1 (by norm_num)
+      calc Cr * c ^ (-2 : ℝ) * L⁻¹ ≤ Cr * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) := by gcongr
+        _ = _ := by ring
+    · refine (h2 (not_le.mp hL1).le).trans (le_of_eq ?_); ring
+  have hlt_c : |warpLeftTailDensity h ε c ξ| ≤ Cl * (c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ))) := by
+    have := hlt ε c ξ hε hcl hξ_pos hL_lo'
+    rw [← hLdef] at this; refine this.trans (le_of_eq ?_); ring
+  obtain ⟨hns1, hns2⟩ := hns ε c ξ hε hcns hξ_pos
   -- hbS and the floor
   have hL_hbS : L = π ^ 2 * c ^ (-(2 / 3 : ℝ)) * hbS c ξ := by
     have he := hb_L_eq (ξ := ξ) hc0
@@ -234,14 +270,18 @@ theorem fct_physical_mac_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
   rw [hsplit hε hcsplit hξ_pos]
   have hb_c' := hb_c
   have hsum : (c⁻¹ * n * γ) * (1 / 2 * physEta c K1 L * (O + F)) -
-      (Cw + Cb) * (c⁻¹ * Ifl * Dm) - (Cw + Cb + 1) * c ^ (-(5 / 2 : ℝ)) ≤
+      (Cw + Cb) * (c⁻¹ * Ifl * Dm) - (Cb + 1) * c ^ (-(5 / 2 : ℝ)) -
+        (Cr + Cl) * (c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ))) ≤
       normDensity (ctWwarp (fctPhiHat h) (fctDcomp K4 (fctWarpAlpha h)) ε c) c ξ +
         normDensity (ctWbump (physBump χ (1 / fctNc h ε c) c (physDelta c) (physShift ε c) K1 K4
           (physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c)
           (physF (physShift ε c) (physL1 (fctWarpT1 h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ := by
     have e1 : c ^ (-2 : ℝ) * L ^ (-2 : ℝ) = c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := rfl
+    have hrr := (abs_le.mp hrt_c).1
+    have hll := (abs_le.mp hlt_c).1
+    rw [hns1, hns2]
     simp only [Dm, Ifl, γ, n, O, F] at *
-    nlinarith only [hw_c, hb_c']
+    nlinarith only [hw_c, hb_c', hrr, hll]
   have hG_up : Kd * c ^ (-(13 / 12 : ℝ)) * normDensity (ctWg1 ε c) c ξ ≤
       2 * Kd * Cg * c ^ (-(1 / 4 : ℝ)) * Ψ :=
     (mul_le_mul_of_nonneg_left (le_abs_self _) hKdc).trans hG_Ψ
@@ -254,8 +294,15 @@ theorem fct_physical_mac_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
   have hgE : 2 * Kd * Cg * c ^ (-(1 / 4 : ℝ)) * Ψ ≤ E := by
     calc 2 * Kd * Cg * c ^ (-(1 / 4 : ℝ)) * Ψ ≤ uctAlphaFl * Ψ := mul_le_mul_of_nonneg_right hEb hΨ_pos.le
       _ ≤ E := hE_ge
-  have hCE : (Cw + Cb) * E ≤ (A - 1) * E := by linarith only [hA]
-  nlinarith only [hsum, hM, hK1E, hAΨ, hAE, hgE, hCE, hG_up, hfl_term, hE_pos, hΨ_pos, hA1]
+  have hTΨ : (Cr + Cl) * Ψ ≤ ((Cr + Cl) / uctAlphaFl) * E := by
+    have : (Cr + Cl) * Ψ = ((Cr + Cl) / uctAlphaFl) * (uctAlphaFl * Ψ) := by field_simp
+    rw [this]; exact mul_le_mul_of_nonneg_left hE_ge hTα
+  have hCE : (Cw + Cb) * E + (Cr + Cl) * Ψ ≤ (A - 1) * E := by
+    have : (Cw + Cb) * E + ((Cr + Cl) / uctAlphaFl) * E = (A - 1) * E := by rw [hA]; ring
+    linarith only [hTΨ, this]
+  have hCbΨ : (Cb + 1) * c ^ (-(5 / 2 : ℝ)) ≤ A * c ^ (-(5 / 2 : ℝ)) :=
+    mul_le_mul_of_nonneg_right (by rw [hA]; linarith only [hCw0, hTα]) (by positivity)
+  nlinarith only [hsum, hM, hK1E, hAΨ, hAE, hgE, hCE, hG_up, hfl_term, hE_pos, hΨ_pos, hA1, hCbΨ]
 
 /-- info: 'FormalResearch.SignUncertainty.fct_physical_mac_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -24,7 +24,9 @@ Paper I, `fct:physical-positive`.  For `K₄ = K4z` (the constant of `fct_physic
 * macroscopic band `3δ_L ≤ L ≤ ¼ log c` (`fct_physical_mac_pos`) and far band `L ≥ ¼ log c` (`fct_physical_far_pos`),
   proved from the stationary-phase lower bounds `FctWarpMacStmt`, `FctWarpFarStmt` of `fct:warp-asymp` (3)-(4).
 
-The only open mathematics is `FctWarpMacFarInputs` (those two lower bounds for the warp density).
+The only open mathematics is `FctWarpMacFarInputs` (those two lower bounds for the pure warp main density
+`h_warp / N_c = warpMainNoRightDensity`; the edge tails are the proved `warpRightTailDensity_large_bound`,
+`warpLeftTailDensity_far_bound`; `K₁` is taken above the far-band threshold, which absorbs the floor-scale left tail).
 
 Class: proved under explicit hypothesis (`FctWarpMacFarInputs`).
 -/
@@ -39,7 +41,7 @@ open FormalResearch.SignUncertainty.FctSym FormalResearch.SignUncertainty.FctCom
 namespace FormalResearch.SignUncertainty
 
 /-- The open input of `fct:physical-positive`: the lower stationary-phase bounds `fct:warp-asymp` (3) (macroscopic band) and
-(4) (far band) for the warp density `normDensity (ctWwarp ..)`, for every `K₄ ≥ 1` and its zero pair
+(4) (far band) for the warp main density `warpMainNoRightDensity` (`= h_warp / N_c`), for every `K₄ ≥ 1` and its zero pair
 `fctWarpSolve_uncond`. -/
 def FctWarpMacFarInputs : Prop :=
   ∀ {K4 : ℝ} (hK4 : 1 ≤ K4), FctWarpMacStmt (fctWarpSolve_uncond hK4) ∧ FctWarpFarStmt (fctWarpSolve_uncond hK4)
@@ -64,7 +66,8 @@ theorem physical_positive_exists (H : FctWarpMacFarInputs) :
   obtain ⟨K0_win, hK0w, hwin⟩ := fct_physical_win_pos fctChi_isCutoff hK4z1 h
     (Sw := max 1000 Sw_mid) (le_max_left _ _) hKfl hfl_floor
   let K0 : ℝ := max (max K0_win K0_mid) 1
-  let K1 : ℝ := max K1mac 1
+  obtain ⟨K1far, hK1far, hfar⟩ := fct_physical_far_pos fctChi_isCutoff hK4z1 h Hfar hKfl hfl_floor
+  let K1 : ℝ := max (max K1mac K1far) 1
   have hK0pos : 0 < K0 := lt_of_lt_of_le one_pos (le_max_right _ _)
   have hK1pos : 0 < K1 := lt_of_lt_of_le one_pos (le_max_right _ _)
   refine ⟨Kfl, K0, K1, hKfl, hK0pos, hK1pos, fun Kd hKd => ?_⟩
@@ -72,9 +75,10 @@ theorem physical_positive_exists (H : FctWarpMacFarInputs) :
     ((le_max_left _ _).trans (le_max_left _ _)) hK1pos.le hKd
   obtain ⟨c_mid, hcm15, hmid'⟩ := hmid (K0 := K0) (K1 := K1) (Kd := Kd)
     ((le_max_right _ _).trans (le_max_left _ _)) hK1pos.le hKd
-  obtain ⟨c_mac, hcmac15, hmac'⟩ := hmac (K0 := K0) (K1 := K1) (Kd := Kd) hK0pos.le (le_max_left _ _) hKd
-  obtain ⟨c_far, hcf15, hfar'⟩ := fct_physical_far_pos fctChi_isCutoff hK4z1 h Hfar hKfl hfl_floor
-    (K0 := K0) (K1 := K1) (Kd := Kd) hK0pos.le hK1pos hKd
+  obtain ⟨c_mac, hcmac15, hmac'⟩ := hmac (K0 := K0) (K1 := K1) (Kd := Kd) hK0pos.le
+    ((le_max_left _ _).trans (le_max_left _ _)) hKd
+  obtain ⟨c_far, hcf15, hfar'⟩ := hfar (K0 := K0) (K1 := K1) (Kd := Kd) hK0pos.le
+    ((le_max_right _ _).trans (le_max_left _ _)) hKd
   obtain ⟨c_adm, hcadm15, hadm⟩ := phys_tot_adm fctChi_isCutoff hK4z1 h hKfl (K1 := K1) hK1pos.le
   refine ⟨max (max (max c_win c_mid) (max c_mac c_far)) c_adm, fun ε c hε hc Δ hΔ => ?_⟩
   have hc_win : c_win ≤ c := le_trans (le_trans (le_max_left _ _) (le_max_left _ _))
