@@ -56,7 +56,7 @@ private lemma mQ_ge_point81 :
   have h1 := abs_lt.mp (by simpa [Real.dist_eq] using hδ hd)
   linarith only [h1.1]
 
-private lemma uctM_deriv_edgeW_large :
+lemma uctM_deriv_edgeW_large :
     ∃ A : ℕ → ℝ, (∀ k, 0 ≤ A k) ∧ ∀ k, 1 ≤ k → ∀ τ : ℝ, 0 < τ →
       |iteratedDeriv k uctM τ| ≤ A k * edgeW τ ^ (-(k : ℤ)) := by
   obtain ⟨K, hK0, hK⟩ := uctM_deriv_symbol
@@ -159,7 +159,7 @@ private lemma uctM_deriv_edgeW_small :
 
 /-! ### 2. Exact derivatives of `concretePhiTilde` on `Ioi 0` -/
 
-private lemma concretePhiTilde_contDiffOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+lemma concretePhiTilde_contDiffOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ_le : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
     ContDiffOn ℝ ∞ (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) (Ioi 0) := by
   have hcd := concretePhiLambda_contDiffOn (ε := ε) (lam := 1) hK4 hc hτ_le
@@ -167,7 +167,7 @@ private lemma concretePhiTilde_contDiffOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4)
     (contDiff_id.prodMk contDiff_const).contDiffOn
   exact (hcd.comp hmap fun t ht => ⟨ht, mem_univ _⟩).congr fun t _ => rfl
 
-private lemma concretePhiTilde_deriv_eq {K4 ε c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+lemma concretePhiTilde_deriv_eq {K4 ε c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ_le : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (hτ : 0 < τ) :
     deriv (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) τ =
       (L1 - ctTheta1 ε / c - uctM τ) + c⁻¹ * (ctTheta1 ε - deriv (outerTheta ε) τ) +
@@ -199,7 +199,7 @@ private lemma concretePhiTilde_deriv_eq {K4 ε c L1 α τ : ℝ} (hK4 : 1 ≤ K4
   rw [htot.deriv]
   ring
 
-private lemma concretePhiTilde_iteratedDeriv_succ_eq {K4 ε c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+lemma concretePhiTilde_iteratedDeriv_succ_eq {K4 ε c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ_le : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (hτ : 0 < τ)
     {k : ℕ} (hk1 : 1 ≤ k) :
     iteratedDeriv (k + 1) (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) τ =
@@ -272,7 +272,7 @@ phase hypotheses of `fct_edge_ibp_shoulder` on `{τ : ℝ | 1.85 τ₁ < |τ|}` 
 1. `ContDiffOn ℝ ((n + 1 : ℕ) : WithTop ℕ∞) Φ {τ | 1.85 τ₁ < |τ|}`;
 2. `κ * c^{-1/2} ≤ |deriv Φ τ|`;
 3. `|iteratedDeriv (k + 1) Φ τ| ≤ K k * edgeW τ ^ (-k) * |deriv Φ τ|` for all `1 ≤ k ≤ n`. -/
-private lemma iteratedDeriv_comp_neg_eq (f : ℝ → ℝ) (m : ℕ) (τ : ℝ) :
+lemma iteratedDeriv_comp_neg_eq (f : ℝ → ℝ) (m : ℕ) (τ : ℝ) :
     iteratedDeriv m (fun s => f (-s)) τ = (-1 : ℝ) ^ m * iteratedDeriv m f (-τ) := by
   induction m generalizing f τ with
   | zero => simp [iteratedDeriv_zero]

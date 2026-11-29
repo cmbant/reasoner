@@ -618,6 +618,7 @@ public import FormalResearch.SignUncertainty.FctPhysMidPos
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
 public import FormalResearch.SignUncertainty.FctWarpFarReduce
 public import FormalResearch.SignUncertainty.FctWarpFarAmp
+public import FormalResearch.SignUncertainty.FctWarpFarPhase
 public import FormalResearch.SignUncertainty.FctPhysMacPos
 public import FormalResearch.SignUncertainty.FctPhysFarPos
 public import FormalResearch.SignUncertainty.FctPhysicalPositive
