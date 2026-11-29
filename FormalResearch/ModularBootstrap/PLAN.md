@@ -54,8 +54,8 @@ Quot.sound]`.
 - *Mixtures (headline 4):* PM-0, PM-1, PM-2 to stated scopes (partial), PM-4 done at every fixed charge in range; `pmix:o1` two-sided for every common source (`pmix_o1_common`) with the component comparison (`pmix_o1_component_comparison_unconditional`); PM-2 consumer ports and `pmix:rigidity` (a), and (b) at zero offset (`src_sigma_unconditional`, `src_two_level_exclusion`, `src_theorem_two_six`); `pmix:liminf` conditional on component `c_0^*` lower bounds (`pmix_liminf_of_component_c0`); PM-0b done (`pmix_jets_common`, `pmix_jensen_full`); FT-CC done with its Hankel-prescribed and fixed-weight instances (`hankelPrescribed_chartCompactness`,
   `fixedWeight_chartCompactness`); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
-**Counts** (recounted from Appendix A). 265 stated results (label rows; several labels on one result are one row). State on `master`:
-**130 done, 59 partial, 47 planned, 6 not planned, 23 recalled from Paper I** (22 in `recalled_paper1.tex`, mapped in 7.10, and
+**Counts** (recounted from Appendix A). 268 stated results (label rows; several labels on one result are one row). State on `master`:
+**130 done, 59 partial, 48 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
 `dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
@@ -263,7 +263,7 @@ only `limsup_le`); the consumer ports are done (`Mixtures/SourceRigidity`, `Sour
 **PM-4** (headline 4; **done** — moved to section 2.2).
 
 **PM-3** (headline 4; M+M). `pmix:rigidity`(c) and the rest per section 1.1; `gt:2.1`, `gt:2.4`-`gt:2.6` for mixtures. Real-cardinal
-route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match, QIprojects branch `agents/p2-short-routes`). Two parts:
+route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match at QIprojects `main` `b4ea36af1`). Two parts:
 - *PM-3A (pairings).* On a vague limit `mu` (support bounded above) of normalised window measures: two-zero designs
   (`twoZeroIdealApprox`, `twoSimpleZeroTransfer_src`; `IdealDatum.Adm` allows any `p`, `q < min(p,0)`, pair sites at the first `K`
   Airy zeros) and cutoff removal (`wp_locallyBounded`, `wp_integral_le`) give `int W dmu <= int W du` for
@@ -285,12 +285,13 @@ Needs PM-1, PM-2 (`pmix:vac`; consumer ports done), PM-4, SLK rest, W-P6, the so
 actually used (do not confuse the lower-side FT theorem with the canonical-only physical instance `fwH4bW`, which is
 `ShellHBData.airy` only). No W-T2w, no `pmix:hbphase`/`pmix:hbtap`.
 *PM-T (coverage, deferred):* `pmix:hbphase`, `pmix:hbtap` and general-`m` transfer stay independent construction results; with
-W-T2w, not on a headline path.
+W-T2w, not on a headline path. New Corollary PM.11a `pmix:hbtap-wr` (taper -> WR tests) is used only by the `d > 1` case of `sd:spinmoment`
+(SD-AG beyond SPIN-M, not planned now).
 
 **INT-2HB** (headline 4; M). `int:hb-reserve` (any strict HB pair; `m_0 = 1` is `int:reserve`), a sharp law with matching
 upper bounds (`int:hb-res-sharp`: normalised infimum `(kappa_N^res + o(1)) n^{-1/3} eta`, maximal reserve
 `R(B_n - eta; F_n) = (kappa_N^res/p_N + o(1)) n^{-1/3} eta`, uniformly for `0 < eta <= H(n)`, fixed source and HB pair).
-*Direct proof (2026-11-29; TeX rewritten on `agents/p2-short-routes`):* upper reserve by pairing the exact norm-one weak extremal
+*Direct proof (2026-11-29; TeX rewritten to match at QIprojects `b4ea36af1`):* upper reserve by pairing the exact norm-one weak extremal
 `g_*` of `ds:primal` (`g_*(B_n) = 0`, `int g_* V = 0`) against any crossing measure with ray reserve `R`, using the one-sided crossing
 inequality (`pmix:crossing`(a)(1)), `bl:norm` (`C^1` local, `L^1` global) and PM-3R vague convergence (Portmanteau upper bound on the
 shrinking shell `[B_n - eta, B_n)`); test side from `int:reserve-var`; lower reserve from the terminal atom (PM-3R + `ds:primal` +
@@ -860,6 +861,8 @@ Stated in Paper II without proof; they belong to Paper I's plan and Lean, except
 | `ap:corD1` | Corollary D1 (`nu < -1`) | `airy_quadrature` | formalised |
 | `ap:lemH`, `ap:lemHp` | Lemmas H, H' | none (route avoided: `airyQ_sampling` via Fejér-Riesz, `Complex/Hardy*`) | not formalised, not used |
 | `ap:lemFR` | Lemma FR | none as stated; Paper II uses `airy_defect_ball_split`, `clark_defect_ball_split_uniform`, `quad_arc_boundClark_uniform` | not formalised as stated |
+| `lam:Q2` | Lemma Q2 (orthonormal signed cardinal basis of `PW`) | `airyPW_hilbertBasis` (`Special/AiryTransformHilbert`), `airyPW_eval_inner` (`Special/AiryTransformRKHS`) | formalised (basis, reproducing kernel) |
+| `thm:airy-product` | Airy product space (real `G` = finite real span of `PW` products) | none; PM-3A avoids it (Paper I AS3-AS5) | not formalised; used only in the TeX proof of PM.12(c) |
 | `ap:thmQ` | Theorem Q | `airyQ_hasSum_unc`, `airyQ_sampling`, `airyQ_pointwise_sharp`, `airyNC_hasSum_unc` | formalised (1)-(4) |
 | `lam:thmB` | Theorem B | `airy_sign_uncertainty`, `airy_sign_equality_iff` | formalised |
 | `gt:1.0` | Lemma 1.0 | `clark_good_circle_at`, `clark_good_circle_uniform` (`ConcreteBootstrap/ClarkDiscBoundsUniform`) | formalised |
@@ -955,13 +958,13 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - D / W: `n1:L2`, `n1:L4` (`wone:weightlem`)
 - P / W: `n1:T3`, `n1:T5`
 
-**`positive_mixtures.tex`** (16)
+**`positive_mixtures.tex`** (17)
 - P / PM: `pmix:rebase`, `pmix:weight`, `pmix:crossing`, `pmix:jets`, `pmix:punif`, `pmix:ramped`, `pmix:smooth`, `pmix:o1`,
   `pmix:vac`, `pmix:duality`, `pmix:rigidity`
-- PL / PM: `pmix:main`, `pmix:dominated`, `pmix:floor-criterion`, `pmix:hbphase`, `pmix:hbtap`
+- PL / PM: `pmix:main`, `pmix:dominated`, `pmix:floor-criterion`, `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
 
-**`recalled_paper1.tex`** (22)
-- R / REC: `ap:thmD` (`thm:airy-defect`), `ap:corD1`, `ap:lemH`, `ap:lemFR`, `ap:lemHp`, `ap:thmQ` (`thm:airy-quadrature`),
+**`recalled_paper1.tex`** (24)
+- R / REC: `lam:Q2`, `thm:airy-product` (added at QIprojects `b4ea36af1` for PM.12(c)), `ap:thmD` (`thm:airy-defect`), `ap:corD1`, `ap:lemH`, `ap:lemFR`, `ap:lemHp`, `ap:thmQ` (`thm:airy-quadrature`),
   `lam:thmB` (`ap:thmB`, `thm:airy-threshold`), `gt:1.0`, `gt:1.0p` (`lem:hb-good-circles`), `gt:1.0pp` (`lem:hb-quadrature`),
   `gt:1.1` (`cor:clark-quadrature`), `lem:hb-uniqueness`, `gt:1.2` (`thm:clark-threshold`), `sr:window-pairing`, `sr:WR`,
   `teb:quant_c1` (`prop:airy-local-stability`), `teb:quant_c1_near`, `teb:quant_c1_hb` (`prop:hb-local-stability`),
