@@ -28,10 +28,10 @@ open FormalResearch.SignUncertainty.FctSymA FormalResearch.SignUncertainty.CtCfu
 
 namespace FormalResearch.SignUncertainty
 
-private noncomputable def winDJBeta (C_H : ℝ) : ℝ :=
+noncomputable def winDJBeta (C_H : ℝ) : ℝ :=
   max 4 (max ((4 + 2 ^ 16) * ((Nat.factorial 16 : ℝ) * pbM)) C_H)
 
-private structure WinDJProps (Sw_ell c α : ℝ) (S : ChartSetup (ℝ × ℝ × ℝ))
+structure WinDJProps (Sw_ell c α : ℝ) (S : ChartSetup (ℝ × ℝ × ℝ))
     (τ₁ β δH : ℝ) (θ : (ℝ × ℝ × ℝ) × ℝ → ℝ) : Prop where
   hτ₁_pos : 0 < τ₁
   hτ₁_3 : τ₁ ^ 3 = c ^ (-(3 / 4 : ℝ))
@@ -117,7 +117,7 @@ private lemma rho_bound_of_15 {P : Type*} [NormedAddCommGroup P] [NormedSpace �
     (show (0 : ℝ) ∈ Ioo (-1 : ℝ) 6 from ⟨by norm_num, by norm_num⟩) hz
   simpa [hr0 p hp, rhoF, Real.norm_eq_abs, sub_zero] using hmv
 
-private lemma win_dj_props {K4 Sw_ell ε c α : ℝ} (hK4 : 1 ≤ K4)
+lemma win_dj_props {K4 Sw_ell ε c α : ℝ} (hK4 : 1 ≤ K4)
     (hε : ε = 1 ∨ ε = -1) (hc160000 : (160000 : ℝ) ≤ c) (hcC0 : (30 * pbC0 + 1) ^ 2 ≤ c)
     (hSw_lt : Sw_ell * c ^ (-(1 / 6 : ℝ)) < 27 / 10)
     (hτ_lim : c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim) (hK4t : K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1)

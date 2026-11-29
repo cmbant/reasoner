@@ -52,7 +52,9 @@ theorem mid_factor_classes :
           (fun u => (((α * 2 ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ))) * u ^ 2 *
             (V (fctInnerY c u) ^ 2 - V 0 ^ 2) : ℝ) : ℂ)) ∧
         FctSymClsOn (Icc 0 (fctUc c)) 4 6 (Ck * c ^ (-(4 / 3 : ℝ)))
-          (fun u => -(L1 : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u)) := by
+          (fun u => -(L1 : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u)) ∧
+        |v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0)| ≤
+          Cv * c ^ (-(17 / 12 : ℝ)) := by
   have hKV0 : 0 ≤ pbKV := pbKV_nonneg
   obtain ⟨CT, hCT0, hT4⟩ := fctInner_T4_sym hKV0
   obtain ⟨Cb, hCb0, hbin⟩ := fctInner_binet_sym hKV0
@@ -67,13 +69,14 @@ theorem mid_factor_classes :
   have hD0 : Icc (0 : ℝ) (fctUc c) ⊆ Ici 0 := Icc_subset_Ici_self
   have hDu := uniqueDiffOn_Icc hUc0
   have h0D : (0 : ℝ) ∈ Icc (0 : ℝ) (fctUc c) := ⟨le_rfl, hUc0.le⟩
+  have h8 := (hv1 hK4 ((le_max_left _ _).trans hc) hK4c hKV hα hV).mono_n (by norm_num : 4 ≤ 8)
+  have hz : ‖((v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0) : ℝ) : ℂ)‖ ≤
+      Cv * c ^ (-(17 / 12 : ℝ)) := by
+    have := sym_zero_norm_le h8 h0D
+    simpa using this
   refine ⟨(hT4 hK4 hc1 hKV hV).mono_n (by norm_num), (hbin hc1 hKV hV).mono_n (by norm_num), ?_,
-    (hρ hc1 hKV hα hV).mono_n (by norm_num), ?_⟩
-  · have h8 := (hv1 hK4 ((le_max_left _ _).trans hc) hK4c hKV hα hV).mono_n (by norm_num : 4 ≤ 8)
-    have hz : ‖((v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0) : ℝ) : ℂ)‖ ≤
-        Cv * c ^ (-(17 / 12 : ℝ)) := by
-      have := sym_zero_norm_le h8 h0D
-      simpa using this
+    (hρ hc1 hKV hα hV).mono_n (by norm_num), ?_, by simpa using hz⟩
+  ·
     have hconst := (FctSymClsOn.const hD0 4
       (((v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0) : ℝ) : ℂ))).mono_p hD0
       (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 8)
@@ -187,7 +190,7 @@ theorem mid_pieces_concrete {Sw : ℝ} (hSw : 1 ≤ Sw) :
   have hτsq : (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   have hK4c : K4 * c ^ (-(1 / 2 : ℝ)) ≤ 1 := by rw [← hτsq]; exact hK4t
-  obtain ⟨hXa, hXb, hXv, hRα, hκ⟩ := hF (V := V) hK4 hcF' hK4c hVPc.hKV_small hα hL1 hVPc.hjets_lo
+  obtain ⟨hXa, hXb, hXv, hRα, hκ, -⟩ := hF (V := V) hK4 hcF' hK4c hVPc.hKV_small hα hL1 hVPc.hjets_lo
   obtain ⟨hJ0a, -⟩ := hJ0 hε hcJ0' hτ hK4t hα hℓ0 le_rfl hℓ1
   obtain ⟨hJ1a, -⟩ := hJ1 hK4 hε hcJ1' hτ hK4t hα hℓ0 le_rfl hℓ1
   set ell : ℝ := concreteEll1 ε c L with hell
