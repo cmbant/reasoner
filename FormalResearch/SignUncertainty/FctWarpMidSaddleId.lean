@@ -45,7 +45,7 @@ private lemma mid_contDiff_v1 {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc0 : 0 < c)
   change ContDiff ℝ (⊤ : ℕ∞) (fun t => v1Base StripKernelChoice.star c τ₁ t + K4 * v1Marg c τ₁ t)
   exact hcd.2.2.2.1.add (contDiff_const.mul hcd.2.2.2.2.1)
 
-private lemma mid_winMuMix_continuousOn {K4 : ℝ} (hK4 : 1 ≤ K4) :
+lemma mid_winMuMix_continuousOn {K4 : ℝ} (hK4 : 1 ≤ K4) :
     ∃ c₀ : ℝ, 15000 ≤ c₀ ∧ ∀ {ε c L1 L α : ℝ},
       (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
