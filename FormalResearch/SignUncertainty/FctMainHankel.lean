@@ -128,17 +128,18 @@ structure FctMainHankelInputs where
   K4 : ℝ
   /-- `K₄ ≥ 1`. -/
   K4_ge_one : 1 ≤ K4
-  /-- `fct:physical-positive` (iii)-(iv) with its inputs `fct:warp-asymp` (2)-(3), `fct:splitting`, `fct:unscaled-cusp`,
-  `fct:cusp-edge`, `uct:seed-asymp` (1)-(2) (`(fct:hg1-win)`-`(fct:hg1-mac)`), `fct:bump-5`, `fct:bump-sym-check`,
-  `uct:pos-floor` (`Kfl = K_* ≥ 1`): `K₀, K₁` can be chosen independently of `K_d` so that the density of `W̃_c^ε` is positive on
-  `L ≥ L_T`, i.e. `f ≥ 0` on `Δ ≥ T₁ + (2K_d/β₁) c^{-3/4}`. -/
-  physical_positive : ∃ Kfl K0 K1 : ℝ, 1 ≤ Kfl ∧ 0 < K0 ∧ 0 < K1 ∧ ∀ Kd : ℝ, 0 < Kd → ∃ c₀ : ℝ,
+
+/-- **`fct:physical-positive`** (iii)-(iv) for the data `K₄`: `K₀, K₁` (and `K_fl`) can be chosen independently of `K_d` so that
+the density of `W̃_c^ε` is positive on `L ≥ L_T`, i.e. `f ≥ 0` on `Δ ≥ T₁ + (2K_d/β₁) c^{-3/4}`.  Proved for a suitable `K₄` from
+`FctWarpMacFarInputs` in `FctPhysicalPositive` (`physical_positive_exists`). -/
+def FctMainHankelInputs.PhysicalPositive (I : FctMainHankelInputs) : Prop :=
+  ∃ Kfl K0 K1 : ℝ, 1 ≤ Kfl ∧ 0 < K0 ∧ 0 < K1 ∧ ∀ Kd : ℝ, 0 < Kd → ∃ c₀ : ℝ,
     ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      ∀ Δ : ℝ, fctWarpT1 (fctWarpSolve_uncond K4_ge_one) ε c + 2 * Kd / hankelBeta1 * c ^ (-(3 / 4 : ℝ)) ≤ Δ →
-        0 ≤ admissF c (ctWtot (fctPhiHat (fctWarpSolve_uncond K4_ge_one))
-          (fctDcomp K4 (fctWarpAlpha (fctWarpSolve_uncond K4_ge_one)))
-          (fctBphys fctChi K4 (fctWarpT1 (fctWarpSolve_uncond K4_ge_one))
-            (fctWarpAlpha (fctWarpSolve_uncond K4_ge_one)) (fctNc (fctWarpSolve_uncond K4_ge_one))) ε c Kfl K0 K1 Kd) Δ
+      ∀ Δ : ℝ, fctWarpT1 (fctWarpSolve_uncond I.K4_ge_one) ε c + 2 * Kd / hankelBeta1 * c ^ (-(3 / 4 : ℝ)) ≤ Δ →
+        0 ≤ admissF c (ctWtot (fctPhiHat (fctWarpSolve_uncond I.K4_ge_one))
+          (fctDcomp I.K4 (fctWarpAlpha (fctWarpSolve_uncond I.K4_ge_one)))
+          (fctBphys fctChi I.K4 (fctWarpT1 (fctWarpSolve_uncond I.K4_ge_one))
+            (fctWarpAlpha (fctWarpSolve_uncond I.K4_ge_one)) (fctNc (fctWarpSolve_uncond I.K4_ge_one))) ε c Kfl K0 K1 Kd) Δ
 
 /-- `Φ̂_c` of the inputs (`fct:splitting`, `(fct:Phihat-def)`): the definition `fctPhiHat`. -/
 noncomputable abbrev FctMainHankelInputs.PhiHat (I : FctMainHankelInputs) : ℝ → ℝ → ℂ → ℂ :=
@@ -200,13 +201,13 @@ theorem FctMainHankelInputs.physical_budget (I : FctMainHankelInputs) : FctPhysi
 /-- **`fct:main-hankel`** (Paper I, `constant_terms_five.tex`): conditional on `FctMainHankelInputs`,
 `T_c^ε ≤ Δ₅^ε(c) + C₊ c^{-3/4}` for `ε = ±1` and all real `c ≥ c₀`.  Proved (assembly) under the explicit hypothesis
 structure; the fields are the not-yet-discharged TeX lemmas (the physical bump is the concrete `fctBphys`). -/
-theorem fct_main_hankel (I : FctMainHankelInputs) :
+theorem fct_main_hankel_of_positive (I : FctMainHankelInputs) (hphys : I.PhysicalPositive) :
     ∃ Cp c₀ : ℝ, 0 < Cp ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       hankelT ε c ≤ ctDelta5 ε c + Cp * c ^ (-(3 / 4 : ℝ)) := by
   obtain ⟨cT, hcT⟩ := seedT_scale_ne
   obtain ⟨Cfl, hCfl⟩ := ctWfl_zero_bound
   obtain ⟨C0, b2, hbud⟩ := I.physical_budget
-  obtain ⟨Kfl, K0, K1, hKfl, hK0, hK1, hpos⟩ := I.physical_positive
+  obtain ⟨Kfl, K0, K1, hKfl, hK0, hK1, hpos⟩ := hphys
   obtain ⟨C1, cw, hwarp⟩ := I.warp_zero
   obtain ⟨Clow, clow, hlow⟩ := hb_thresholds_lower
   have hk := ceK_pos
@@ -290,15 +291,15 @@ theorem fct_main_hankel (I : FctMainHankelInputs) :
   nlinarith [mul_nonneg (abs_nonneg C1) hr34.le, abs_nonneg C1, le_abs_self C1, mul_le_mul_of_nonneg_right (le_abs_self C1) hr34.le]
 
 /-- `fct:main-hankel`, conditional on the inputs, in the subtracted upper-bound form consumed by `thm:ct-upper` (i). -/
-theorem fct_main_hankel_upper (I : FctMainHankelInputs) :
+theorem fct_main_hankel_upper_of_positive (I : FctMainHankelInputs) (hphys : I.PhysicalPositive) :
     ∃ Cp c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → hankelT ε c - ctDelta5 ε c ≤ Cp * c ^ (-(3 / 4 : ℝ)) := by
-  obtain ⟨Cp, c₀, -, h⟩ := fct_main_hankel I
+  obtain ⟨Cp, c₀, -, h⟩ := fct_main_hankel_of_positive I hphys
   exact ⟨Cp, c₀, fun ε c hε hc => by linarith [h ε c hε hc]⟩
 
 
-/-- info: 'FormalResearch.SignUncertainty.fct_main_hankel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.SignUncertainty.fct_main_hankel_of_positive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms fct_main_hankel
+#print axioms fct_main_hankel_of_positive
 
 /-- info: 'FormalResearch.SignUncertainty.fctBphys_bumpProfile' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
