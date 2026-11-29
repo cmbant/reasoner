@@ -28,6 +28,36 @@ open FormalResearch.SignUncertainty.FctSymA FormalResearch.SignUncertainty.CtCfu
 
 namespace FormalResearch.SignUncertainty
 
+/-- Lipschitz bound of `p ↦ ∂_w J(p, 0)` at the origin (`∂_w J((0,0), 0) = 0`): `|∂_w J(p, 0)| ≤ B ‖p‖`. -/
+lemma rs_deriv_lip {J : (ℝ × ℝ) × ℝ → ℝ} {B : ℝ} (hJ : JC 15 (fctOmegaRs ×ˢ Yint) J B)
+    (h0 : deriv (fun w : ℝ => J ((0, 0), w)) 0 = 0) {p : ℝ × ℝ} (hp : p ∈ fctOmegaRs) :
+    |deriv (fun w : ℝ => J (p, w)) 0| ≤ B * ‖p‖ := by
+  have hO : IsOpen (fctOmegaRs ×ˢ Yint) := isOpen_fctOmegaRs.prod isOpen_Ioo
+  have hd14 : JC 14 (fctOmegaRs ×ˢ Yint) (fun q => fderiv ℝ J q (0, 1)) B := JC.deriv_snd hO hJ
+  have hderiv_eq : ∀ q : ℝ × ℝ, q ∈ fctOmegaRs →
+      deriv (fun w : ℝ => J (q, w)) 0 = fderiv ℝ J (q, 0) (0, 1) := by
+    intro q hq
+    have hmem : (q, (0 : ℝ)) ∈ fctOmegaRs ×ˢ Yint := ⟨hq, zero_mem_Yint⟩
+    have hf1 := ((hJ.1.contDiffAt (hO.mem_nhds hmem)).differentiableAt (by norm_num)).hasFDerivAt
+    exact (hf1.comp_hasDerivAt (0 : ℝ) (by simpa using (hasDerivAt_const (0 : ℝ) q).prodMk (hasDerivAt_id (0 : ℝ)))).deriv
+  have hp00 : ((0 : ℝ), (0 : ℝ)) ∈ fctOmegaRs := ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩⟩
+  have hconv : Convex ℝ (fctOmegaRs ×ˢ Yint) :=
+    ((convex_Ioo _ _).prod (convex_Ioo _ _)).prod (convex_Ioo _ _)
+  have hdiff : DifferentiableOn ℝ (fun q => fderiv ℝ J q (0, 1)) (fctOmegaRs ×ˢ Yint) :=
+    (hd14.1.differentiableOn (by norm_num))
+  have hbound : ∀ x ∈ fctOmegaRs ×ˢ Yint,
+      ‖fderivWithin ℝ (fun q => fderiv ℝ J q (0, 1)) (fctOmegaRs ×ˢ Yint) x‖ ≤ B := by
+    intro x hx
+    have := hd14.2 1 (by norm_num) x hx
+    rwa [norm_iteratedFDerivWithin_one _ (hO.uniqueDiffOn _ hx)] at this
+  have hmv := hconv.norm_image_sub_le_of_norm_fderivWithin_le hdiff hbound
+    (show (((0 : ℝ), (0 : ℝ)), (0 : ℝ)) ∈ fctOmegaRs ×ˢ Yint from ⟨hp00, zero_mem_Yint⟩)
+    (show (p, (0 : ℝ)) ∈ fctOmegaRs ×ˢ Yint from ⟨hp, zero_mem_Yint⟩)
+  rw [← hderiv_eq p hp, ← hderiv_eq (0, 0) hp00, h0, sub_zero, Real.norm_eq_abs] at hmv
+  have hn : ‖(p, (0 : ℝ)) - (((0 : ℝ), (0 : ℝ)), (0 : ℝ))‖ = ‖p‖ := by
+    simp [Prod.norm_def]
+  rwa [hn] at hmv
+
 /-- **`ℓ`-uniform decomposition of `J₀`**: see the module docstring. -/
 theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c α ell : ℝ},
@@ -35,7 +65,7 @@ theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
       c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
       |α| ≤ c ^ (-(1 / 2 : ℝ)) →
       0 ≤ ell → ell ≤ 13 / 5 →
-      ∃ κ : ℝ, FctSymClsOn (Icc 0 (fctUc c)) 8 4 (C * c ^ (-(4 / 3 : ℝ)))
+      ∃ κ : ℝ, |κ| ≤ C * c ^ (-(7 / 6 : ℝ)) ∧ FctSymClsOn (Icc 0 (fctUc c)) 8 4 (C * c ^ (-(4 / 3 : ℝ)))
         (fun u => ((Jfun (concreteBoxS K4 ε c).V fctH ((c ^ (-(1 / 4 : ℝ))) ^ 2)
           ((ell, 0, α), fctInnerY c u) - 1 - κ * u ^ 2 : ℝ) : ℂ)) := by
   obtain ⟨r_star, B_Jrs, δH, hr_pos, _, hδH_pos, _, _, hr_cR, hB_Jrs0, hSrs_all⟩ :=
@@ -65,7 +95,7 @@ theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
           (13 / 5 / r_star ^ 2)
       exact h0.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 20))
   obtain ⟨c_ev, hc_ev⟩ := eventually_atTop.mp hc_ev
-  refine ⟨C_tot, max (32 ^ 4) c_ev, by positivity, le_max_left _ _,
+  refine ⟨C_tot + 4 * B_Jrs / r_star ^ 4, max (32 ^ 4) c_ev, by positivity, le_max_left _ _,
     fun {ε c α ell} hε hc hτ_lim hK4t hα hell0 hell_ub => ?_⟩
   obtain ⟨hc160000, hc_C0, hc_r1, hc_r2, hτ1_δH, hprs_small⟩ :=
     hc_ev c ((le_max_right _ _).trans hc)
@@ -310,8 +340,55 @@ theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
     have hmul := (hw2.mono_B Icc_subset_Ici_self hw2_bd.le).mul Icc_subset_Ici_self hDu hQ_w_sym
     refine ((hmul.mono_B Icc_subset_Ici_self (le_of_eq (by ring))).mono_p Icc_subset_Ici_self (by positivity)
       (by norm_num)).congr hDu fun u _ => by push_cast; ring
+  have hC_le : C_tot ≤ C_tot + 4 * B_Jrs / r_star ^ 4 := by
+    have : 0 ≤ 4 * B_Jrs / r_star ^ 4 := by positivity
+    linarith only [this]
+  have hquad2 := hquad_sym.mono_B Icc_subset_Ici_self
+    (mul_le_mul_of_nonneg_right hC_le (by positivity : 0 ≤ c ^ (-(4 / 3 : ℝ))))
+  have hκbd : |deriv (fun w => J_rs (p_rs, w)) 0 * (lam * 2 ^ (-(4 / 3 : ℝ)) * c ^ (-(1 / 6 : ℝ)))| ≤
+      (C_tot + 4 * B_Jrs / r_star ^ 4) * c ^ (-(7 / 6 : ℝ)) := by
+    have hd := rs_deriv_lip hJrs_jc hJrs_d0 hp_rs_mem
+    have hpn : ‖p_rs‖ ≤ 3 * (c ^ (-(1 / 2 : ℝ)) / r_star ^ 2) := by
+      have h1 : |lam * ell| ≤ (13 / 5) * (c ^ (-(1 / 2 : ℝ)) / r_star ^ 2) := by
+        rw [abs_of_nonneg (mul_nonneg hlam_pos.le hell0)]
+        calc lam * ell ≤ (c ^ (-(1 / 2 : ℝ)) / r_star ^ 2) * (13 / 5) :=
+              mul_le_mul hlam_div_le hell_ub hell0 (by positivity)
+          _ = _ := by ring
+      have h2 : |τ₁ ^ 4 / r_star ^ 2| ≤ c ^ (-(1 / 2 : ℝ)) / r_star ^ 2 := by
+        rw [abs_of_nonneg (by positivity), hτ₁_4]
+        refine div_le_div_of_nonneg_right ?_ hr2_pos.le
+        rw [← Real.rpow_neg_one]
+        exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
+      have hnn : 0 ≤ c ^ (-(1 / 2 : ℝ)) / r_star ^ 2 := by positivity
+      simp only [p_rs, Prod.norm_def, Real.norm_eq_abs]
+      exact max_le (by linarith only [h1, hnn]) (by linarith only [h2, hnn])
+    have hk : |lam * 2 ^ (-(4 / 3 : ℝ)) * c ^ (-(1 / 6 : ℝ))| ≤
+        (c ^ (-(1 / 2 : ℝ)) / r_star ^ 2) * c ^ (-(1 / 6 : ℝ)) := by
+      rw [abs_of_nonneg (by positivity)]
+      have h243 : (2 : ℝ) ^ (-(4 / 3 : ℝ)) ≤ 1 :=
+        Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by norm_num)
+      calc lam * 2 ^ (-(4 / 3 : ℝ)) * c ^ (-(1 / 6 : ℝ)) ≤ lam * 1 * c ^ (-(1 / 6 : ℝ)) := by gcongr
+        _ ≤ (c ^ (-(1 / 2 : ℝ)) / r_star ^ 2) * c ^ (-(1 / 6 : ℝ)) := by
+            rw [mul_one]; gcongr
+    have hc76 : c ^ (-(1 / 2 : ℝ)) * c ^ (-(1 / 6 : ℝ)) * c ^ (-(1 / 2 : ℝ)) = c ^ (-(7 / 6 : ℝ)) := by
+      rw [← Real.rpow_add hc0, ← Real.rpow_add hc0]; congr 1; norm_num
+    have hB0 : 0 ≤ B_Jrs := hB_Jrs0
+    calc |deriv (fun w => J_rs (p_rs, w)) 0 * (lam * 2 ^ (-(4 / 3 : ℝ)) * c ^ (-(1 / 6 : ℝ)))|
+        = |deriv (fun w => J_rs (p_rs, w)) 0| * |lam * 2 ^ (-(4 / 3 : ℝ)) * c ^ (-(1 / 6 : ℝ))| := abs_mul _ _
+      _ ≤ (B_Jrs * (3 * (c ^ (-(1 / 2 : ℝ)) / r_star ^ 2))) *
+          ((c ^ (-(1 / 2 : ℝ)) / r_star ^ 2) * c ^ (-(1 / 6 : ℝ))) :=
+          mul_le_mul (hd.trans (mul_le_mul_of_nonneg_left hpn hB0)) hk (abs_nonneg _) (by positivity)
+      _ = (3 * B_Jrs / r_star ^ 4) * (c ^ (-(1 / 2 : ℝ)) * c ^ (-(1 / 6 : ℝ)) * c ^ (-(1 / 2 : ℝ))) := by
+          field_simp
+      _ = (3 * B_Jrs / r_star ^ 4) * c ^ (-(7 / 6 : ℝ)) := by rw [hc76]
+      _ ≤ (C_tot + 4 * B_Jrs / r_star ^ 4) * c ^ (-(7 / 6 : ℝ)) := by
+          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+          have h3 : 3 * B_Jrs / r_star ^ 4 ≤ 4 * B_Jrs / r_star ^ 4 :=
+            div_le_div_of_nonneg_right (by linarith only [hB0]) (by positivity)
+          have hCt : 0 ≤ C_tot := by positivity
+          linarith only [h3, hCt]
   refine ⟨deriv (fun w => J_rs (p_rs, w)) 0 * (lam * 2 ^ (-(4 / 3 : ℝ)) * c ^ (-(1 / 6 : ℝ))),
-    hquad_sym.congr hDu fun u hu => ?_⟩
+    hκbd, hquad2.congr hDu fun u hu => ?_⟩
   have hY_mem : fctInnerY c u ∈ Icc (0 : ℝ) 3.5 := fctInnerY_mem_35 hc1 hu
   have hscale := Jfun_scale_eq (c := c) hr_pos hSrs_Ω hSrs_ℓ hSrs_r h15rs hτ₁_pos hTmt rfl hSΩ hSℓ hSr
     (hp_mem_of hell0 hell_ub) hlam_pos hlam_16 hp_rs_mem (hR_small_of hell0 hell_ub)
