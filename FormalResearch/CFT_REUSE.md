@@ -16,3 +16,8 @@ row says *ported*. Upstream CI is not a local import or axiom check.
 | `alerad/leancert` `9a8e329` (Lean 4.36.0) `LeanCert/API/Integration.lean`, `Validity/IntegrationDyadic.lean` | `integrateUniform_correct`, `integrateDyadicLevel_correct`, `integral_bounds_of_check_dyadic` | Paper II SPIN-Z `SpinZEnclosures` (box inequalities, compact saddle-excess integrals) | kernel trust only (no `native_decide`/`ofReduceBool` in the final axiom list); Mathlib commit compatibility | candidate; prototype one box |
 | `bjbraams/lean-DLMF` `1585f72` `DLMF/Airy/Asymptotics/DerivativeErrorBounds.lean` | `airyAiDeriv_complex_error` | Paper I `ct:dyadic` P3a ratio bound | normalisation bridge; audit the import closure first (several neighbouring files in that repo contain placeholders: `AnalyticCubicCoordinates`, `MorseStationaryPhase`, `TurningPointExpansion`, `SectorRemainders`; do not import them) | candidate |
 | same, `DLMF/Bessel/IntegralTransforms.lean`, `Sonine.lean` | `besselJ_gaussian_integral_complex`, `sonine_integral` | transform identities if not already closed locally | 66 lean-DLMF files are already vendored from `7edc630` (`ThirdParty/lean-dlmf/NOTICE.md`) | candidate |
+
+**Shared within reasoner (both papers).** The real Airy-PW converse (real entire `q` with `q^2` in the Airy class `G` is the signed
+cardinal series `sum q(a_i)/Ai'(a_i) k_i`, with `sum |a_i| q(a_i)^2/Ai'(a_i)^2 < inf` when also `u q^2 in G`) is proved inside
+`isGreatest_airySquareClass` (`SignUncertainty/AirySquareSimple.lean`). Paper I AS1 extracts it as a lemma; Paper II PM-3A (exact
+cardinal pairings on vague limits) consumes it. Do not re-prove it in `ModularBootstrap/`.
