@@ -17,8 +17,12 @@ Leaf module for `fct:warp-asymp` (2).  Factor-by-factor symbol classes of
 `μ = J · exp(-K₄T⁴ + v₁(T) + αT² + B_c(iT)) · (1 - L₁ φ_kill/m)` (`T = fctInnerT c V`, `V = concreteInnerV`)
 in the *small-`p`* form needed by `MidWJ`:
 
-* `mid_alpha_pieces`: `α T² = q u² + ρ_α` with `q = α 2^{-4/3} c^{-2/3} V(0)²` real and
-  `ρ_α ∈ 𝒮²(C c^{-5/3})` (the exact quadratic part is absorbed by the model `M₀`);
+* `mid_alpha_rho`: `ρ_α = k u² (V(Y)² - V(0)²) ∈ 𝒮²(C c^{-5/3})` (`αT² = q u² + ρ_α`, `q` real, the exact
+  quadratic part is absorbed by the model `M₀`);
+* `muOne_decomp`, `pcs_classes`, `pcs_zero`: the algebra `μ₁ = J · exp(Λ') · (1 + κ) = 1 + q u² + Σ_{i<7} pcs_i`
+  and the symbol classes of the seven pieces `pcs_i` (`p = (8,4,2,2,8,4,6)`);
+* `mid_cut_newton`: cut-off by `χ = fctInnerChi outerChiIn c V`, model remainder `cutRem = χ(μ₁ - M₀)`
+  and the Newton bound `‖𝒮_{-v}[cutRem]‖ ≤ C (Σ_i B_i u₀^{p_i-8}) (u₀⁴ + (2.95 c^{1/12}+1)^{-1/2})`.
 
 Class: proved.
 -/
@@ -28,6 +32,8 @@ Class: proved.
 open Set Filter Topology MeasureTheory
 open scoped Real ContDiff
 open FormalResearch.SignUncertainty.FctSymA FormalResearch.Special
+open FormalResearch.SignUncertainty.FctCompD FormalResearch.SignUncertainty.FctMoment
+  FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctPhiKill
 
 namespace FormalResearch.SignUncertainty
 namespace MidPieces
