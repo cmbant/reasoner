@@ -100,6 +100,70 @@ lemma midPoly_limit (a g : ℂ) (û : ℝ) :
 
 /-! ### 2. The lower bound -/
 
+theorem mid_model_lower_at :
+    ∃ Ct : ℝ, 0 ≤ Ct ∧ ∀ {cA CA c v b α₁ γ₁ P E₁ Bχ U : ℝ} {V : ℝ → ℝ},
+      0 < c → 100 ≤ v → 0 < b → v = 2 ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) * b ^ 2 →
+      0 < cA → (cA * Real.sqrt v ≤ v * airyAi (-v) ^ 2 + airyAi' (-v) ^ 2 ∧
+        v * airyAi (-v) ^ 2 + airyAi' (-v) ^ 2 ≤ CA * Real.sqrt v) →
+      P - E₁ ≤ -(α₁ * b ^ 2) → -(1 / 2 : ℝ) ≤ α₁ * b ^ 2 → P ≤ 1 / 2 → 0 ≤ P → 0 ≤ E₁ →
+      2.1 * Real.sqrt v ≤ U → 0 ≤ Bχ →
+      FctSymCls 8 20 Bχ (fun u => 1 - chiExt c V u) →
+      (∀ u ∈ Icc 0 U, (1 : ℂ) - chiExt c V u = 0) →
+      2 * π ^ (3 / 2 : ℝ) * (1 / 2 * airyAi (-v) ^ 2 +
+          (cA / 2 * P - CA / 2 * (E₁ + |γ₁ * b|)) * v ^ (-(1 / 2 : ℝ))) -
+        Ct * (2 ^ 8 * Bχ * (1 + ‖((α₁ * (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)‖ * 2 +
+          ‖Complex.I * ((γ₁ * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ)‖)) *
+          U ^ (22 + 1 / 2 - 3 * (8 : ℕ) : ℝ) ≤
+        (fctS (-v) (fun u => chiExt c V u * midPoly
+          ((α₁ * (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)
+          (Complex.I * ((γ₁ * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ)) u)).re := by
+  obtain ⟨Ct, hCt0, hCt⟩ := mid_abel_tail_ibp 8 22 (by norm_num)
+  refine ⟨Ct, hCt0, ?_⟩
+  intro cA CA c v b α₁ γ₁ P E₁ Bχ U V hc hv hb hvb hcA hE hα_lo hα_ge hP_hi hP_nn hE_nn hU hBχ hχ hχ0
+  set a : ℂ := ((α₁ * (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ) with ha
+  set g : ℂ := Complex.I * ((γ₁ * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ) with hg
+  have hDi := uniqueDiffOn_Ici (0 : ℝ)
+  have hBM : 0 ≤ 1 + ‖a‖ * 2 + ‖g‖ := by positivity
+  have hM0 := midPoly_cls a g
+  have hprod : FctSymCls 8 22 (2 ^ 8 * Bχ * (1 + ‖a‖ * 2 + ‖g‖))
+      (fun u => (1 - chiExt c V u) * midPoly a g u) := by
+    have := FctSymClsOn.mul (D := Ici (0 : ℝ)) Subset.rfl hDi hχ hM0
+    rw [show (20 : ℝ) + 2 = 22 by norm_num] at this
+    exact this
+  have hzero : ∀ u ∈ Icc 0 U, (fun u => (1 - chiExt c V u) * midPoly a g u) u = 0 := by
+    intro u hu
+    simp only [hχ0 u hu, zero_mul]
+  have hBt : 0 ≤ 2 ^ 8 * Bχ * (1 + ‖a‖ * 2 + ‖g‖) := by positivity
+  obtain ⟨⟨Lt, hLt⟩, hnorm⟩ := hCt v U _ _ hv hU hBt hprod hzero
+  have hlim := midPoly_limit a g (-v)
+  have hsub := fctSLimit_sub hBM hBt hM0 hprod hlim hLt
+  have hfun : (fun u => chiExt c V u * midPoly a g u) =
+      fun u => midPoly a g u - (1 - chiExt c V u) * midPoly a g u := funext fun u => by ring
+  rw [hfun, hsub.fctS_eq]
+  have hLt' : fctS (-v) (fun u => (1 - chiExt c V u) * midPoly a g u) = Lt := hLt.fctS_eq
+  have hnorm' : ‖Lt‖ ≤ Ct * (2 ^ 8 * Bχ * (1 + ‖a‖ * 2 + ‖g‖)) * U ^ (22 + 1 / 2 - 3 * (8 : ℕ) : ℝ) := by
+    rw [← hLt']; simpa [mul_assoc] using hnorm
+  have hv0 : 0 < v := by linarith
+  have hM0val : (gk (-v) 0 + a * gk (-v) 2 + g * gk (-v) 1).re =
+      2 * π ^ (3 / 2 : ℝ) * ((1 + α₁ * b ^ 2 / 2) * airyAi (-v) ^ 2 +
+        (-α₁ * b ^ 2 / (2 * v)) * airyAi' (-v) ^ 2 -
+        (γ₁ * b / Real.sqrt v) * (airyAi (-v) * airyAi' (-v))) := by
+    have := bleistein_airy_energy_id (c := c) (v := v) (b := b) (α₁ := α₁) (γ₁ := γ₁) hc hv0 hb hvb
+    rw [ha, hg]
+    simpa [gk, mul_assoc] using this
+  have hlow := bleistein_airy_energy_lower (cA := cA) (CA := CA) (v := v) (α₁ := α₁) (γ₁ := γ₁)
+    (b := b) (P := P) (E₁ := E₁) hcA hE (by linarith) hα_lo hα_ge hP_hi hP_nn hE_nn
+  have hpi : 0 < 2 * π ^ (3 / 2 : ℝ) := by positivity
+  have h1 := mul_le_mul_of_nonneg_left hlow hpi.le
+  rw [Complex.sub_re]
+  have hre : Lt.re ≤ ‖Lt‖ := Complex.re_le_norm Lt
+  linarith [hM0val, h1, hnorm', hre]
+
+/-- info: 'FormalResearch.SignUncertainty.mid_model_lower_at' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_model_lower_at
+
+/-- `mid_model_lower` with the plateau point `u_* = fctUstar c`. -/
 theorem mid_model_lower :
     ∃ Ct : ℝ, 0 ≤ Ct ∧ ∀ {cA CA c v b α₁ γ₁ P E₁ Bχ : ℝ} {V : ℝ → ℝ},
       0 < c → 100 ≤ v → 0 < b → v = 2 ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) * b ^ 2 →
@@ -117,47 +181,8 @@ theorem mid_model_lower :
         (fctS (-v) (fun u => chiExt c V u * midPoly
           ((α₁ * (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)
           (Complex.I * ((γ₁ * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ)) u)).re := by
-  obtain ⟨Ct, hCt0, hCt⟩ := mid_abel_tail_ibp 8 22 (by norm_num)
-  refine ⟨Ct, hCt0, ?_⟩
-  intro cA CA c v b α₁ γ₁ P E₁ Bχ V hc hv hb hvb hcA hE hα_lo hα_ge hP_hi hP_nn hE_nn hU hBχ hχ hχ0
-  set a : ℂ := ((α₁ * (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ) with ha
-  set g : ℂ := Complex.I * ((γ₁ * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ) with hg
-  have hDi := uniqueDiffOn_Ici (0 : ℝ)
-  have hBM : 0 ≤ 1 + ‖a‖ * 2 + ‖g‖ := by positivity
-  have hM0 := midPoly_cls a g
-  have hprod : FctSymCls 8 22 (2 ^ 8 * Bχ * (1 + ‖a‖ * 2 + ‖g‖))
-      (fun u => (1 - chiExt c V u) * midPoly a g u) := by
-    have := FctSymClsOn.mul (D := Ici (0 : ℝ)) Subset.rfl hDi hχ hM0
-    rw [show (20 : ℝ) + 2 = 22 by norm_num] at this
-    exact this
-  have hzero : ∀ u ∈ Icc 0 (fctUstar c), (fun u => (1 - chiExt c V u) * midPoly a g u) u = 0 := by
-    intro u hu
-    simp only [hχ0 u hu, zero_mul]
-  have hBt : 0 ≤ 2 ^ 8 * Bχ * (1 + ‖a‖ * 2 + ‖g‖) := by positivity
-  obtain ⟨⟨Lt, hLt⟩, hnorm⟩ := hCt v (fctUstar c) _ _ hv hU hBt hprod hzero
-  have hlim := midPoly_limit a g (-v)
-  have hsub := fctSLimit_sub hBM hBt hM0 hprod hlim hLt
-  have hfun : (fun u => chiExt c V u * midPoly a g u) =
-      fun u => midPoly a g u - (1 - chiExt c V u) * midPoly a g u := funext fun u => by ring
-  rw [hfun, hsub.fctS_eq]
-  have hLt' : fctS (-v) (fun u => (1 - chiExt c V u) * midPoly a g u) = Lt := hLt.fctS_eq
-  have hnorm' : ‖Lt‖ ≤ Ct * (2 ^ 8 * Bχ * (1 + ‖a‖ * 2 + ‖g‖)) * fctUstar c ^ (22 + 1 / 2 - 3 * (8 : ℕ) : ℝ) := by
-    rw [← hLt']; simpa [mul_assoc] using hnorm
-  have hv0 : 0 < v := by linarith
-  have hM0val : (gk (-v) 0 + a * gk (-v) 2 + g * gk (-v) 1).re =
-      2 * π ^ (3 / 2 : ℝ) * ((1 + α₁ * b ^ 2 / 2) * airyAi (-v) ^ 2 +
-        (-α₁ * b ^ 2 / (2 * v)) * airyAi' (-v) ^ 2 -
-        (γ₁ * b / Real.sqrt v) * (airyAi (-v) * airyAi' (-v))) := by
-    have := bleistein_airy_energy_id (c := c) (v := v) (b := b) (α₁ := α₁) (γ₁ := γ₁) hc hv0 hb hvb
-    rw [ha, hg]
-    simpa [gk, mul_assoc] using this
-  have hlow := bleistein_airy_energy_lower (cA := cA) (CA := CA) (v := v) (α₁ := α₁) (γ₁ := γ₁)
-    (b := b) (P := P) (E₁ := E₁) hcA hE (by linarith) hα_lo hα_ge hP_hi hP_nn hE_nn
-  have hpi : 0 < 2 * π ^ (3 / 2 : ℝ) := by positivity
-  have h1 := mul_le_mul_of_nonneg_left hlow hpi.le
-  rw [Complex.sub_re]
-  have hre : Lt.re ≤ ‖Lt‖ := Complex.re_le_norm Lt
-  linarith [hM0val, h1, hnorm', hre]
+  obtain ⟨Ct, hCt0, hCt⟩ := mid_model_lower_at
+  exact ⟨Ct, hCt0, fun {cA CA c v b α₁ γ₁ P E₁ Bχ V} => hCt (U := fctUstar c)⟩
 
 /-- info: 'FormalResearch.SignUncertainty.mid_model_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
