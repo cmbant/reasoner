@@ -198,7 +198,7 @@ Names M0-M11 are kept. Size classes as in 6.1.
 | M11 Hankel two-sided `O(1)` | `thm:hankel-one-two` from the two proved halves: `hankel_one_two` (`HankelOneTwo`) | C3 | done at one level | two-level (Clark) clause not formalised |
 | Headline S (retired) | `gt:7.9c` separation `-2/pi^2`, deleted from the paper | - | retired from the headlines; proved unconditionally as `separation_neg_two_div_pi_sq_unconditional` (`SignSeparationLimsup.lean`) | none; the sharp `-1/pi` is a corollary of M10 |
 
-Not on any path and not planned: `thm:ce-neumann`, Route I (`thm:ce-lift`, GT.4, PF.2/PF.5, the Dirichlet-diagonal chain; outside the paper), general de Branges SE.1-SE.5 and `PW*PW` characterisations, Theorem 3.1 (c) for tempered distributions. Fold-tip instances belong to the FoldTip lane (package G).
+Not on any path and not planned: `thm:ce-neumann`, Route I (`thm:ce-lift`, GT.4, PF.2/PF.5, the Dirichlet-diagonal chain; outside the paper), general de Branges SE.1-SE.5 and `PW*PW` characterisations, the Airy product-space results (QIprojects PR 318: `thm:airy-product`, `cor:airy-kernel-testing`, `cor:al-contact-recovery`; structural, not inputs of any headline), Theorem 3.1 (c) for tempered distributions. Fold-tip instances belong to the FoldTip lane (package G).
 
 An "Airy-order `o(d^{1/3})` radius at fixed `delta`" is not a shortcut: the fixed-`delta` `U.3` route needs a seed with the two-sided fill `(e38)` that no exhibited seed satisfies.
 
