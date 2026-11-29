@@ -722,6 +722,8 @@ public import FormalResearch.SignUncertainty.FctWarpMidCoeffB
 public import FormalResearch.SignUncertainty.FctWarpMidCoeffN
 public import FormalResearch.SignUncertainty.FctWarpMidCoeffC
 public import FormalResearch.SignUncertainty.FctWarpMidCoeff
+public import FormalResearch.SignUncertainty.FctWarpMidHQNear
+public import FormalResearch.SignUncertainty.FctWarpMidHQ
 public import FormalResearch.SignUncertainty.FctWarpLeftTailFar
 public import FormalResearch.SignUncertainty.FctWarpRightTailLarge
 public import FormalResearch.SignUncertainty.FctWarpSqOuter
