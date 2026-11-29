@@ -702,29 +702,6 @@ theorem airyLambdaSection_first_eq_imp_range {k : ℕ} {s : Fin k → ℝ} (hs :
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hm_img
     exact ⟨j, hp_eq j⟩
 
-lemma re_sq_of_im_eq_zero {z : ℂ} (hz : z.im = 0) : (z ^ 2).re = z.re ^ 2 := by
-  simp [sq, Complex.mul_re, hz]
-
-lemma re_mul_sq_of_im_eq_zero (u : ℝ) {z : ℂ} (hz : z.im = 0) :
-    ((u : ℂ) * z ^ 2).re = u * z.re ^ 2 := by
-  simp [sq, Complex.mul_re, Complex.mul_im, hz]
-
-/-- Real-valued Dirichlet quadrature for `F ∈ InAiryClass`:
-`∑_n Re F(a_{n+1}) / Ai'(a_{n+1})² = ∫_ℝ Re F(u) du`. -/
-lemma inAiryClass_quadrature_re {F : ℂ → ℂ} (hF : InAiryClass F) :
-    HasSum (fun n : ℕ => (F (airyZ n : ℂ)).re / airyAi' (airyZ n) ^ 2)
-      (∫ u : ℝ, (F (u : ℂ)).re) := by
-  obtain ⟨C, ν, hC, hb⟩ := hF.2.2.1
-  have hsum := airyQ_hasSum_unc hF.1 hF.2.1 hC hb
-  have hre := hsum.map Complex.reCLM.toAddMonoidHom Complex.continuous_re
-  change HasSum
-    (fun n : ℕ => (F (airyZ n : ℂ) / (deriv airyAiC (airyZ n : ℂ)) ^ 2).re)
-    (∫ x : ℝ, F (x : ℂ)).re at hre
-  have hint_re : (∫ u : ℝ, (F (u : ℂ)).re) = (∫ x : ℝ, F (x : ℂ)).re := integral_re hF.2.1
-  rw [← hint_re] at hre
-  refine hre.congr_fun fun n => ?_
-  rw [deriv_airyAiC_ofReal, ← Complex.ofReal_pow, Complex.div_ofReal_re]
-
 /-! ### Section 2: Reference Function `J_0 = g_1 + g_1'` (`lem:al-reference-positive`) -/
 
 /-- Entire cardinal quotient `Ai'(z) / (z - a_1')` at the first derivative zero `a_1'`. -/

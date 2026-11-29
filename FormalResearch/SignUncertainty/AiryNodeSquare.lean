@@ -1058,82 +1058,9 @@ private lemma exists_unitFeasible_of_isAirySquareClass {k : ℕ} {s : Fin k → 
       fun x _ _ => Complex.ext (hre0 x) (hq_real x)
     obtain ⟨z₀, hz₀⟩ := hq_nz
     exact hz₀ (hall0 z₀)
-  let d_raw : ℕ → ℝ := fun n => (q (airyZ n : ℂ)).re / airyAi' (airyZ n)
-  have hd_hasSum : HasSum (fun n : ℕ => (d_raw n) ^ 2) (∫ u : ℝ, (q (u : ℂ)).re ^ 2) := by
-    have hquad := inAiryClass_quadrature_re hq2
-    rw [integral_congr_ae (Eventually.of_forall hre_sq)] at hquad
-    refine hquad.congr_fun fun n => ?_
-    dsimp [d_raw]
-    rw [hre_sq (airyZ n), div_pow]
-  have hd_mem : Memℓp d_raw 2 := by
-    refine memℓp_gen ?_
-    simpa only [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs] using hd_hasSum.summable
-  let d : lp (fun _ : ℕ => ℝ) 2 := ⟨d_raw, hd_mem⟩
-  have hqd_mul : InAiryClass (fun z => q z * airyCardinalSeries d z) :=
-    InAiryClass.mul_of_sq hq_diff (differentiable_airyCardinalSeries d)
-      hq_real (airyCardinalSeries_ofReal_im d) hq2 (airyCardinalSeries_sq_inAiryClass d)
-  have hdiff_sq_class : InAiryClass (fun z => (q z - airyCardinalSeries d z) ^ 2) := by
-    have heq2 : (fun z => (q z - airyCardinalSeries d z) ^ 2) =
-        fun z => (q z ^ 2 - ((2 : ℝ) : ℂ) * (q z * airyCardinalSeries d z)) +
-          airyCardinalSeries d z ^ 2 := by ext z; push_cast; ring
-    rw [heq2]
-    exact (hq2.sub (hqd_mul.smul 2)).add (airyCardinalSeries_sq_inAiryClass d)
-  have hdiff_int0 : (∫ u : ℝ, ((q (u : ℂ) - airyCardinalSeries d (u : ℂ)) ^ 2).re) = 0 := by
-    have hquad := inAiryClass_quadrature_re hdiff_sq_class
-    have h0 : (fun n : ℕ => ((q (airyZ n : ℂ) - airyCardinalSeries d (airyZ n : ℂ)) ^ 2).re /
-        airyAi' (airyZ n) ^ 2) = fun _ => 0 := by
-      ext n
-      rw [airyCardinalSeries_airyZ]
-      have hd_n : (d : ℕ → ℝ) n = d_raw n := rfl
-      rw [hd_n]
-      dsimp [d_raw]
-      have hmul_c : (((q (airyZ n : ℂ)).re / airyAi' (airyZ n)) * airyAi' (airyZ n) : ℝ) =
-          (q (airyZ n : ℂ)).re := div_mul_cancel₀ _ (airyAi'_airyZ_ne_zero n)
-      have hq_n : (((q (airyZ n : ℂ)).re : ℝ) : ℂ) = q (airyZ n : ℂ) :=
-        Complex.ext (by simp) (by simp [hq_real (airyZ n)])
-      rw [hmul_c, hq_n, sub_self, sq, zero_mul, Complex.zero_re, zero_div]
-    rw [h0] at hquad
-    exact hquad.unique hasSum_zero
-  have hq_eq_qd : ∀ z : ℂ, q z = airyCardinalSeries d z := by
-    have hre_diff : ∀ u : ℝ, ((q (u : ℂ) - airyCardinalSeries d (u : ℂ)) ^ 2).re =
-        ((q (u : ℂ)).re - airyCardinalSeriesR d u) ^ 2 := by
-      intro u
-      have him0 : (q (u : ℂ) - airyCardinalSeries d (u : ℂ)).im = 0 := by
-        simp [hq_real u, airyCardinalSeries_ofReal_im d u]
-      rw [re_sq_of_im_zero him0, Complex.sub_re, airyCardinalSeriesR]
-    simp_rw [hre_diff] at hdiff_int0
-    have hint_diff : Integrable (fun u : ℝ => ((q (u : ℂ)).re - airyCardinalSeriesR d u) ^ 2) :=
-      hdiff_sq_class.2.1.re.congr (Eventually.of_forall fun u => by
-        dsimp only; rw [RCLike.re_to_complex, hre_diff u])
-    have hae := (integral_eq_zero_iff_of_nonneg (fun _ => sq_nonneg _) hint_diff).mp hdiff_int0
-    have hcont : Continuous (fun u : ℝ => ((q (u : ℂ)).re - airyCardinalSeriesR d u) ^ 2) :=
-      ((Complex.continuous_re.comp (hq_diff.continuous.comp Complex.continuous_ofReal)).sub
-        (continuous_airyCardinalSeriesR d)).pow 2
-    have hreal_eq : ∀ u : ℝ, q (u : ℂ) = airyCardinalSeries d (u : ℂ) := by
-      intro u
-      have hsq0 : ((q (u : ℂ)).re - airyCardinalSeriesR d u) ^ 2 = 0 :=
-        congrFun ((Continuous.ae_eq_iff_eq volume hcont continuous_const).mp hae) u
-      exact Complex.ext (sub_eq_zero.mp (sq_eq_zero_iff.mp hsq0))
-        ((hq_real u).trans (airyCardinalSeries_ofReal_im d u).symm)
-    have hsub0 := airy_entire_eq_zero_of_real_interval
-      (hq_diff.sub (differentiable_airyCardinalSeries d)) (by norm_num : (0 : ℝ) < 1)
-      fun x _ _ => sub_eq_zero.mpr (hreal_eq x)
-    exact fun z => sub_eq_zero.mp (hsub0 z)
-  have hnum_hasSum : HasSum (fun n : ℕ => airyZ n * (d n) ^ 2)
-      (∫ u : ℝ, u * (q (u : ℂ)).re ^ 2) := by
-    have hquad := inAiryClass_quadrature_re hzq2
-    have hrhs : (∫ u : ℝ, ((u : ℂ) * q (u : ℂ) ^ 2).re) = ∫ u : ℝ, u * (q (u : ℂ)).re ^ 2 :=
-      integral_congr_ae (Eventually.of_forall fun u => by
-        dsimp only
-        rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, hre_sq u])
-    rw [hrhs] at hquad
-    refine hquad.congr_fun fun n => ?_
-    dsimp only
-    have hd_n : (d : ℕ → ℝ) n = d_raw n := rfl
-    rw [hd_n]
-    dsimp [d_raw]
-    rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
-      hre_sq (airyZ n), div_pow, mul_div_assoc]
+  obtain ⟨d, hd_apply, hq_eq_qd, hd_hasSum⟩ :=
+    exists_airyCardinalSeries_of_sq hq_diff hq_real hq2
+  have hnum_hasSum := airyCardinal_coeff_weighted_hasSum hq_real hzq2 d hd_apply
   have hd_abs_sum : Summable (fun n : ℕ => |airyZ n| * (d n) ^ 2) :=
     (summable_airyZ_mul_sq_iff d).mpr hnum_hasSum.summable
   have hd_ker : ∀ j : Fin k, airyCardinalSeriesR d (s j) = 0 := by
