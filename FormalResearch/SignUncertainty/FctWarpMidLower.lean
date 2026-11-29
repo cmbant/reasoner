@@ -9,23 +9,17 @@ public import FormalResearch.SignUncertainty.FctWarpMidLinear
 public import FormalResearch.SignUncertainty.FctWarpMidClose
 public import FormalResearch.SignUncertainty.FctWarpMidSaddleId
 public import FormalResearch.SignUncertainty.FctWarpWinMu
+public import FormalResearch.SignUncertainty.FctWarpMidBandStmt
 
 /-!
 # Middle band: lower bound for the cut-off amplitude transform (`fct:warp-mid`)
 
-* `MidNewtonBand`: **the one open analytic input of the middle band** (the Newton divided-difference remainder of
-  the paper, `fct:newton-rem` with the amplitude classes of `fct:warp-mid`), stated for the *whole* band
-  `S_w c^{-2/3} ≤ L ≤ 3δ_L` (`ℓ = c^{1/2} L ≤ 2.54`): for the rescaled saddle value `ρ' = e^{-s₀} ρ₊` and the
-  quadratic Bleistein model `midModelS` (equal to `1` at `u = 0` and to `ρ'` at `u₀ = 2√v`), the transform of the
-  cut-off remainder `χ (e^{-s₀} μ - M₀)` is `O(Cu c^{-17/12} u₀⁴ + C c^{-4/3} u₀² + C c^{-5/3} u₀⁴)`, with the stiff
-  constant `Cu` independent of `K₄` (the compensator class), and `|s₀| ≤ Cu c^{-17/12}` (`μ(0) = e^{s₀}`).
-  Its ingredients exist for the Airy window only (`mid_newton_concrete`, `ℓ ≤ S_w c^{-1/6}`); the `ℓ`-uniform
-  `J₀`-part is `mid_J0_decomp`, the `δJ` part and the pieces algebra still need the two-scale classes.
-* `mid_S_total_lower` (proved from `MidNewtonBand`): `Re 𝒮_û[χ μ] ≥ 2π^{3/2}(½ Ai(û)² + v^{-1/2}(c_g K₄ L² - C_m (c^{-1}L^{1/2} +
+* `mid_S_total_lower`: `Re 𝒮_û[χ μ] ≥ 2π^{3/2}(½ Ai(û)² + v^{-1/2}(c_g K₄ L² - C_m (c^{-1}L^{1/2} +
   c^{-2/3} L + c^{-2} L^{-1})))` for `K₄ ≥ K₄^{(0)}`: exact Bleistein identity and Airy-energy bound for the quadratic
   model (`mid_model_lower_at`), coefficient bounds (`mid_bleistein_coeff_bounds`), the size calculus `mid_closure`.
 
-Class: proved from the stated input `MidNewtonBand`.
+Class: proved.  The Newton remainder of the cut-off amplitude on the whole band is `mid_newton_band_stmt`
+(`FctWarpMidBandStmt.lean`).
 -/
 
 @[expose] public section
@@ -35,40 +29,6 @@ open scoped Real ContDiff
 open FormalResearch.SignUncertainty.FctSymA FormalResearch.Special
 
 namespace FormalResearch.SignUncertainty
-
-/-- The saddle value rescaled by `e^{-s₀}`: `ρ' = e^{-s₀} ρ₊`. -/
-noncomputable def midRhoScaled (K4 ε c L1 L α s0 : ℝ) : ℂ :=
-  ((Real.exp (-s0) : ℝ) : ℂ) * midRhoPlus K4 ε c L1 L α
-
-/-- The quadratic Bleistein model `M₀(u) = 1 + α₁' (2^{-4/3} c^{-2/3} u²) + i γ₁' (2^{-2/3} c^{-1/3} u)` with
-`M₀(0) = 1`, `M₀(2√v) = ρ' = e^{-s₀} ρ₊`. -/
-noncomputable def midModelS (K4 ε c L1 L α s0 : ℝ) : ℝ → ℂ :=
-  midPoly
-    ((((midRhoScaled K4 ε c L1 L α s0).re - 1) /
-        fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α) *
-      (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)
-    (Complex.I * (((midRhoScaled K4 ε c L1 L α s0).im /
-        Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α)) *
-      (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ))
-
-/-- **Open input of the middle band** (Newton remainder of the cut-off amplitude, whole band): see the module
-docstring. -/
-def MidNewtonBand : Prop :=
-  ∃ Cu Cn : ℝ, 0 ≤ Cu ∧ 0 ≤ Cn ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
-    900 ≤ Sw → ∃ C c₀ : ℝ, 0 ≤ C ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
-      (let α := fctWarpAlpha h ε c
-       let L1 := fctWarpL1 h ε c
-       let V := concreteInnerV K4 ε c L α
-       let v := -winUhat K4 ε c α L
-       ∃ s0 : ℝ, |s0| ≤ Cu * c ^ (-(17 / 12 : ℝ)) ∧
-         ‖fctS (winUhat K4 ε c α L) (extUc c (fun u =>
-            ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
-              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u -
-                midModelS K4 ε c L1 L α s0 u)))‖ ≤
-           Cn * (Cu * c ^ (-(17 / 12 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ) +
-             C * c ^ (-(4 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (2 : ℝ) +
-             C * c ^ (-(5 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ)))
 
 /-! ### Elementary lemmas -/
 
@@ -298,8 +258,8 @@ lemma mid_chi_plateau {c : ℝ} {V : ℝ → ℝ} {U : ℝ} (hc : 0 < c) (hU : U
 
 /-! ### The lower bound -/
 
-/-- **Lower bound of the cut-off amplitude transform on the middle band** (from `MidNewtonBand`). -/
-theorem mid_S_total_lower (hN : MidNewtonBand) :
+/-- **Lower bound of the cut-off amplitude transform on the middle band** (Bleistein model lower bound plus the Newton remainder `mid_newton_band_stmt`). -/
+theorem mid_S_total_lower :
     ∃ K4z cg : ℝ, 1 ≤ K4z ∧ 0 < cg ∧ ∀ {K4 : ℝ}, K4z ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
       900 ≤ Sw → ∃ Cm c₀ : ℝ, 0 ≤ Cm ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
         Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
@@ -313,7 +273,7 @@ theorem mid_S_total_lower (hN : MidNewtonBand) :
           (fctS (winUhat K4 ε c α L) (extUc c (fun u =>
             ((fctInnerChi outerChiIn c (concreteInnerV K4 ε c L α) u : ℝ) : ℂ) *
               winMuMix K4 ε c L1 L α u))).re) := by
-  obtain ⟨Cu, Cn, hCu, hCn, hNB⟩ := hN
+  obtain ⟨Cu, Cn, hCu, hCn, hNB⟩ := mid_newton_band_stmt
   obtain ⟨K4sec, hK4sec1, hcoef⟩ := mid_bleistein_coeff_bounds
   obtain ⟨cA, CA, hcA, hcACA, hE⟩ := airyEnergy_two_sided
   obtain ⟨Ct, hCt0, hCt⟩ := mid_model_lower_at
