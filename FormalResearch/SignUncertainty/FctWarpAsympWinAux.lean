@@ -48,38 +48,33 @@ private lemma ceCs_mul_hankelBeta1 : ceCs * hankelBeta1 = π ^ 2 := by
     ceBeta1_div_pi_sq, show ceCs * (π ^ 2 * ceCs⁻¹) = (ceCs * ceCs⁻¹) * π ^ 2 by ring,
     mul_inv_cancel₀ ceCs_pos.ne', one_mul]
 
-/-- Comparison between the unwarped `ctWg1_win_bound` Airy argument and `winUhat` on the fixed Airy window:
-their difference is `O_{K4}(c^{-1/2})`. -/
-theorem win_arg_g1_sub_uhat {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) (Sw : ℝ) (hSw : 1 ≤ Sw) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ},
-      (ε = 1 ∨ ε = -1) → c₀ ≤ c → fctWarpL1 h ε c ≤ L → L ≤ Sw * c ^ (-(2 / 3 : ℝ)) →
-      let ξ := fctXi1 L
-      let arg_g1 := -(ceBeta1 * hbS c ξ) + ceBeta1 * (deriv (outerTheta ε) 0 / π ^ 2) * liftEps c
-      |arg_g1 - winUhat K4 ε c (fctWarpAlpha h ε c) L| ≤ C * c ^ (-(1 / 2 : ℝ)) := by
-  obtain ⟨_, C_s, c_κ, _, hCs0, _, hκ_bds⟩ := win_uhat_slope_approx hK4 h hSw
-  obtain ⟨C_u, c_u, hCu0, _, hu_err⟩ := win_zero_a1_err hK4 h
+/-- The unwarped Airy argument is within `O(c^{-1/2})` of the linear model `a₁ - (c^{2/3}/c_s)(L - L₁)`
+(`L` arbitrary), and `L₁ = O(c^{-2/3})`. -/
+theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
+    ∃ K_L C_lin c₀ : ℝ, 0 ≤ K_L ∧ 0 ≤ C_lin ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      |fctWarpL1 h ε c| ≤ K_L * c ^ (-(2 / 3 : ℝ)) ∧ K_L * c ^ (-(2 / 3 : ℝ)) ≤ 1 / 2 ∧
+      |-(ceBeta1 * hbS c (fctXi1 L)) + ceBeta1 * (deriv (outerTheta ε) 0 / π ^ 2) * liftEps c -
+        (airyZero 1 - (c ^ (2 / 3 : ℝ) / ceCs) * (L - fctWarpL1 h ε c))| ≤ C_lin * c ^ (-(1 / 2 : ℝ)) := by
   obtain ⟨K_L, c_L, hcL1, hL1_bd⟩ := FctSym.physL1_le (fctWarpT1 h)
     ⟨h.choose, h.choose_spec.choose, fun _ _ hε hc => (fctWarpPair_spec h hε hc).1.2.1⟩
   let K_L' : ℝ := max K_L 0
   have hKL0 : 0 ≤ K_L' := le_max_right _ _
   let C_d5 : ℝ := |h.choose| * π ^ 2 + π ^ 2 * (|ctC1Langer| + |ctD2star 1| + |ctD2star (-1)|) + K_L' ^ 2
-  let C_tot : ℝ := C_d5 / ceCs + C_s * (Sw + K_L') + C_u
   have hc_ev : ∀ᶠ c : ℝ in atTop,
-      (15000 : ℝ) ≤ c ∧ c_κ ≤ c ∧ c_u ≤ c ∧ c_L ≤ c ∧ h.choose_spec.choose ≤ c ∧
+      (15000 : ℝ) ≤ c ∧ c_L ≤ c ∧ h.choose_spec.choose ≤ c ∧
       K_L' * c ^ (-(2 / 3 : ℝ)) ≤ 1 / 2 := by
     refine Eventually.and (eventually_ge_atTop _) (Eventually.and (eventually_ge_atTop _)
-      (Eventually.and (eventually_ge_atTop _) (Eventually.and (eventually_ge_atTop _)
-        (Eventually.and (eventually_ge_atTop _) ?_))))
+      (Eventually.and (eventually_ge_atTop _) ?_))
     have ht := (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 3)).const_mul K_L'
     rw [mul_zero] at ht; exact ht.eventually (Iic_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))
   obtain ⟨c₀, hc₀⟩ := eventually_atTop.mp hc_ev
-  refine ⟨C_tot, max 15000 c₀, ?_, le_max_left _ _, fun {ε c L} hε hc hL1_le hL_Sw => ?_⟩
-  · have := ceCs_pos; positivity
-  obtain ⟨hc15, hck, hcu, hcL, hcpair, hKL_half⟩ := hc₀ c ((le_max_right _ _).trans hc)
+  refine ⟨K_L', C_d5 / ceCs, max 15000 c₀, hKL0, ?_, le_max_left _ _, fun {ε c L} hε hc => ?_⟩
+  · have := ceCs_pos; dsimp [C_d5]; positivity
+  obtain ⟨hc15, hcL, hcpair, hKL_half⟩ := hc₀ c ((le_max_right _ _).trans hc)
   have hc0 : 0 < c := by linarith only [hc15]
   have hc1 : 1 ≤ c := by linarith only [hc15]
   set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
   have hL_ξ : Real.log (Real.pi ^ 2 * fctXi1 L) = L := by
     unfold fctXi1
     rw [show π ^ 2 * (Real.exp L / π ^ 2) = Real.exp L by field_simp [Real.pi_pos.ne'], Real.log_exp]
@@ -208,6 +203,33 @@ theorem win_arg_g1_sub_uhat {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
         ≤ (c ^ (2 / 3 : ℝ) / ceCs) * (C_d5 * c ^ (-(4 / 3 : ℝ))) := mul_le_mul_of_nonneg_left hL1_err hc_div_nn
       _ = (C_d5 / ceCs) * (c ^ (2 / 3 : ℝ) * c ^ (-(4 / 3 : ℝ))) := by ring
       _ ≤ (C_d5 / ceCs) * c ^ (-(1 / 2 : ℝ)) := mul_le_mul_of_nonneg_left hc23_43 hCd5_nn
+  exact ⟨hL1_23, hKL_half, harg_lin⟩
+
+/-- Comparison between the unwarped `ctWg1_win_bound` Airy argument and `winUhat` on the fixed Airy window:
+their difference is `O_{K4}(c^{-1/2})`. -/
+theorem win_arg_g1_sub_uhat {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) (Sw : ℝ) (hSw : 1 ≤ Sw) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c → fctWarpL1 h ε c ≤ L → L ≤ Sw * c ^ (-(2 / 3 : ℝ)) →
+      let ξ := fctXi1 L
+      let arg_g1 := -(ceBeta1 * hbS c ξ) + ceBeta1 * (deriv (outerTheta ε) 0 / π ^ 2) * liftEps c
+      |arg_g1 - winUhat K4 ε c (fctWarpAlpha h ε c) L| ≤ C * c ^ (-(1 / 2 : ℝ)) := by
+  obtain ⟨_, C_s, c_κ, _, hCs0, _, hκ_bds⟩ := win_uhat_slope_approx hK4 h hSw
+  obtain ⟨C_u, c_u, hCu0, _, hu_err⟩ := win_zero_a1_err hK4 h
+  obtain ⟨K_L', C_lin, c_lin, hKL0, hClin0, _, hlin⟩ := win_arg_lin h
+  let C_tot : ℝ := C_lin + C_s * (Sw + K_L') + C_u
+  have hc_ev : ∀ᶠ c : ℝ in atTop,
+      (15000 : ℝ) ≤ c ∧ c_κ ≤ c ∧ c_u ≤ c ∧ c_lin ≤ c := by
+    exact Eventually.and (eventually_ge_atTop _) (Eventually.and (eventually_ge_atTop _)
+      (Eventually.and (eventually_ge_atTop _) (eventually_ge_atTop _)))
+  obtain ⟨c₀, hc₀⟩ := eventually_atTop.mp hc_ev
+  refine ⟨C_tot, max 15000 c₀, ?_, le_max_left _ _, fun {ε c L} hε hc hL1_le hL_Sw => ?_⟩
+  · have := C_s; have := Real.pi_pos; positivity
+  obtain ⟨hc15, hck, hcu, hclin⟩ := hc₀ c ((le_max_right _ _).trans hc)
+  have hc0 : 0 < c := by linarith only [hc15]
+  have hc1 : 1 ≤ c := by linarith only [hc15]
+  set L1 := fctWarpL1 h ε c
+  set α := fctWarpAlpha h ε c
+  obtain ⟨hL1_23, _, harg_lin⟩ := hlin hε hclin (L := L)
   have hu1_e := (hu_err hε hcu).1
   have hu1_12 : |winUhat K4 ε c α L1 - airyZero 1| ≤ C_u * c ^ (-(1 / 2 : ℝ)) :=
     hu1_e.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)) hCu0)
@@ -247,7 +269,7 @@ theorem win_arg_g1_sub_uhat {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
   dsimp only
   rw [heq_fin]
   calc _ ≤ _ + _ := abs_sub _ _
-    _ ≤ (C_d5 / ceCs) * c ^ (-(1 / 2 : ℝ)) + (C_s * (Sw + K_L') + C_u) * c ^ (-(1 / 2 : ℝ)) :=
+    _ ≤ C_lin * c ^ (-(1 / 2 : ℝ)) + (C_s * (Sw + K_L') + C_u) * c ^ (-(1 / 2 : ℝ)) :=
         add_le_add harg_lin huL_lin
     _ = C_tot * c ^ (-(1 / 2 : ℝ)) := by dsimp [C_tot]; ring
 

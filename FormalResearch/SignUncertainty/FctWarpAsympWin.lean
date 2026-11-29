@@ -256,6 +256,60 @@ private lemma sV_sub_tauStar_le {K4 ε c : ℝ} (hvalid : concreteBoxValid K4 ε
     show (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) by rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num] at hjc
   unfold warpTauStar; rw [← mul_assoc] at hjc; exact hjc
 
+/-- Core of the `û`-slope estimate: the mean value theorem for `x ↦ ã(x, α)` on `[L₁, L]` gives the slope as
+`κ_c · V` at an interior point, and `V` is within `pbcV · pbC0 · c^{-1/2}` of `τ*` at that point and at `L`. -/
+lemma uhat_slope_core {K4 ε c L1 L α : ℝ} (hvalid : concreteBoxValid K4 ε c) (hL1_lt : L1 < L)
+    (hdom : ∀ x ∈ Icc L1 L, (x, α) ∈ concretePhaseDom pbellMin ε c) :
+    ∃ Vξ : ℝ, |Vξ - warpTauStar| ≤ pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) ∧
+      |(concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α),
+          (concreteBoxS K4 ε c).A (concreteEll1 ε c L, (1 : ℝ), α)) - warpTauStar| ≤
+        pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) ∧
+      (winUhat K4 ε c α L1 - winUhat K4 ε c α L) / (L - L1) = fctKappa c * Vξ := by
+  have hc0 : 0 < c := hvalid.2.2.1
+  set S := concreteBoxS K4 ε c
+  obtain ⟨_, _, _, hSΩ, _, _, _, _, hPB, hbox⟩ := concreteBox_spec hvalid
+  have hcont : ContinuousOn (fun x : ℝ => fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (x, α))
+      (Icc L1 L) := fun x hx =>
+    (((hPB.atil_contDiffAt (hdom x hx)).differentiableAt (by simp)).continuousAt.comp_of_eq
+      ((continuous_id.prodMk continuous_const).continuousAt (x := x)) rfl).continuousWithinAt
+  have hdiff : ∀ x ∈ Ioo L1 L, HasDerivAt
+      (fun t : ℝ => fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (t, α))
+      (S.V ((concreteEll1 ε c x, 1, α), S.A (concreteEll1 ε c x, 1, α))) x := fun x hx => by
+    have hmem := hdom x (Ioo_subset_Icc_self hx)
+    have hfd := ((hPB.atil_contDiffAt hmem).differentiableAt (by simp)).hasFDerivAt
+    have hd1 : HasDerivAt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) ∘ fun t : ℝ => (t, α))
+        (fderiv ℝ (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S)) (x, α) (1, 0)) x :=
+      hfd.comp_hasDerivAt x ((hasDerivAt_id' x).prodMk (hasDerivAt_const x α))
+    rwa [(hbox (x, α) hmem).2.2.2.1] at hd1
+  obtain ⟨ξ, hξ_mem, hξ_eq⟩ := exists_hasDerivAt_eq_slope _ _ hL1_lt hcont hdiff
+  have hL10 : 0 < L - L1 := sub_pos.mpr hL1_lt
+  have hslope_eq : (winUhat K4 ε c α L1 - winUhat K4 ε c α L) / (L - L1) =
+      fctKappa c * S.V ((concreteEll1 ε c ξ, 1, α), S.A (concreteEll1 ε c ξ, 1, α)) := by
+    have ha_diff : fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α) -
+        fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L1, α) =
+        S.V ((concreteEll1 ε c ξ, 1, α), S.A (concreteEll1 ε c ξ, 1, α)) * (L - L1) := by
+      rw [hξ_eq, div_mul_cancel₀ _ hL10.ne']
+    unfold winUhat
+    rw [show -fctKappa c * fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L1, α) -
+        -fctKappa c * fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α) =
+        fctKappa c * (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α) -
+          fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L1, α)) by ring, ha_diff]
+    field_simp [hL10.ne']
+  have hq_mem : ∀ {x : ℝ}, x ∈ Icc L1 L → (concreteEll1 ε c x, (1 : ℝ), α) ∈ S.Ω ∧
+      S.A (concreteEll1 ε c x, (1 : ℝ), α) ∈ Yint := fun {x} hx => by
+    have hm := hdom x hx
+    refine ⟨?_, ?_⟩
+    · rw [hSΩ]; exact concreteEll1_mem_OmT hc0 pbellMin_pos.le hm
+    · exact Ioo_subset_Ioo_right (by norm_num) (Ioo_subset_Ioo_left (by norm_num) (hbox (x, α) hm).2.1)
+  have hξ_b := sV_sub_tauStar_le hvalid (hq_mem (Ioo_subset_Icc_self hξ_mem)).1
+    (hq_mem (Ioo_subset_Icc_self hξ_mem)).2
+  have hL_b := sV_sub_tauStar_le hvalid (hq_mem (right_mem_Icc.mpr hL1_lt.le)).1
+    (hq_mem (right_mem_Icc.mpr hL1_lt.le)).2
+  set qL := (concreteEll1 ε c L, (1 : ℝ), α)
+  set Vξ := S.V ((concreteEll1 ε c ξ, (1 : ℝ), α), S.A (concreteEll1 ε c ξ, (1 : ℝ), α))
+  set VL := S.V (qL, S.A qL)
+  exact ⟨Vξ, hξ_b, hL_b, hslope_eq⟩
+
 theorem win_uhat_slope_approx {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
     {Sw : ℝ} (hSw : 1 ≤ Sw) :
     ∃ (C_κ C_s c₀ : ℝ), 0 ≤ C_κ ∧ 0 ≤ C_s ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ},
@@ -313,46 +367,9 @@ theorem win_uhat_slope_approx {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
   have hc0 : 0 < c := hg.hc0
   have hc1 : 1 ≤ c := by linarith only [hc15]
   have hvalid : concreteBoxValid K4 ε c := ⟨hK4, hε, hc0, hg.hτD, hg.hK4τ⟩
-  obtain ⟨_, _, _, hSΩ, _, _, _, _, hPB, hbox⟩ := concreteBox_spec hvalid
-  have hcont : ContinuousOn (fun x : ℝ => fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (x, α))
-      (Icc L1 L) := fun x hx =>
-    (((hPB.atil_contDiffAt (hg.hdom_all x hx)).differentiableAt (by simp)).continuousAt.comp_of_eq
-      ((continuous_id.prodMk continuous_const).continuousAt (x := x)) rfl).continuousWithinAt
-  have hdiff : ∀ x ∈ Ioo L1 L, HasDerivAt
-      (fun t : ℝ => fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (t, α))
-      (S.V ((concreteEll1 ε c x, 1, α), S.A (concreteEll1 ε c x, 1, α))) x := fun x hx => by
-    have hmem := hg.hdom_all x (Ioo_subset_Icc_self hx)
-    have hfd := ((hPB.atil_contDiffAt hmem).differentiableAt (by simp)).hasFDerivAt
-    have hd1 : HasDerivAt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) ∘ fun t : ℝ => (t, α))
-        (fderiv ℝ (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S)) (x, α) (1, 0)) x :=
-      hfd.comp_hasDerivAt x ((hasDerivAt_id' x).prodMk (hasDerivAt_const x α))
-    rwa [(hbox (x, α) hmem).2.2.2.1] at hd1
-  obtain ⟨ξ, hξ_mem, hξ_eq⟩ := exists_hasDerivAt_eq_slope _ _ hL1_lt hcont hdiff
+  obtain ⟨Vξ, hξ_b, hL_b, hslope_eq⟩ := uhat_slope_core hvalid hL1_lt hg.hdom_all
   have hL10 : 0 < L - L1 := sub_pos.mpr hL1_lt
-  have hslope_eq : (winUhat K4 ε c α L1 - winUhat K4 ε c α L) / (L - L1) =
-      fctKappa c * S.V ((concreteEll1 ε c ξ, 1, α), S.A (concreteEll1 ε c ξ, 1, α)) := by
-    have ha_diff : fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α) -
-        fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L1, α) =
-        S.V ((concreteEll1 ε c ξ, 1, α), S.A (concreteEll1 ε c ξ, 1, α)) * (L - L1) := by
-      rw [hξ_eq, div_mul_cancel₀ _ hL10.ne']
-    unfold winUhat
-    rw [show -fctKappa c * fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L1, α) -
-        -fctKappa c * fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α) =
-        fctKappa c * (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α) -
-          fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L1, α)) by ring, ha_diff]
-    field_simp [hL10.ne']
-  have hq_mem : ∀ {x : ℝ}, x ∈ Icc L1 L → (concreteEll1 ε c x, (1 : ℝ), α) ∈ S.Ω ∧
-      S.A (concreteEll1 ε c x, (1 : ℝ), α) ∈ Yint := fun {x} hx => by
-    have hm := hg.hdom_all x hx
-    refine ⟨?_, ?_⟩
-    · rw [hSΩ]; exact concreteEll1_mem_OmT hc0 pbellMin_pos.le hm
-    · exact Ioo_subset_Ioo_right (by norm_num) (Ioo_subset_Ioo_left (by norm_num) (hbox (x, α) hm).2.1)
-  have hξ_b := sV_sub_tauStar_le hvalid (hq_mem (Ioo_subset_Icc_self hξ_mem)).1
-    (hq_mem (Ioo_subset_Icc_self hξ_mem)).2
-  have hL_b := sV_sub_tauStar_le hvalid (hq_mem (right_mem_Icc.mpr hL1_le)).1
-    (hq_mem (right_mem_Icc.mpr hL1_le)).2
   set qL := (concreteEll1 ε c L, (1 : ℝ), α)
-  set Vξ := S.V ((concreteEll1 ε c ξ, (1 : ℝ), α), S.A (concreteEll1 ε c ξ, (1 : ℝ), α))
   set VL := S.V (qL, S.A qL)
   have hVL_lo : warpTauStar / 2 ≤ VL := by
     linarith only [(abs_le.mp (hL_b.trans hV_half)).1]
