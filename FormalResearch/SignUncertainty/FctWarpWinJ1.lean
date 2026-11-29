@@ -352,9 +352,11 @@ private lemma win_dj_props {K4 Sw_ell ε c α : ℝ} (hK4 : 1 ≤ K4)
   exact ⟨hτ₁_pos, hτ₁_3, hτ₁_sq_le1, hψ, hθ_jc, hH_jcΦ, hHT, hJcd, hJ_jc.2.2.2.1, hseg_pt, hSA_of⟩
 
 /-- On `[0, Sw_ell c^{-1/6}]`, `J₁(ell₂, Y(u)) - J₀(ell₂, Y(u)) ∈ 𝒮^8(C c^{-17/12})` and
-`(J₁(ell₂, Y(u)) - J₀(ell₂, Y(u))) - (J₁(ell₁, Y(u)) - J₀(ell₁, Y(u))) ∈ 𝒮^8(C c^{-5/4} (ell₂ - ell₁))`. -/
-theorem win_J1_sub_J0_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (_hSw : 1 ≤ Sw_ell) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c α ell1 ell2 : ℝ},
+`(J₁(ell₂, Y(u)) - J₀(ell₂, Y(u))) - (J₁(ell₁, Y(u)) - J₀(ell₁, Y(u))) ∈ 𝒮^8(C c^{-5/4} (ell₂ - ell₁))`.
+`K₄`-uniform form of `win_J1_sub_J0_and_diff`: the constant `C` and the threshold `c₀` do not depend on
+`K₄` (the paper's `K₄`-independent leading constant of the compensator class). -/
+theorem win_J1_sub_J0_and_diff_unif {Sw_ell : ℝ} (_hSw : 1 ≤ Sw_ell) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ {ε c α ell1 ell2 : ℝ},
       (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
       |α| ≤ c ^ (-(1 / 2 : ℝ)) →
@@ -397,7 +399,7 @@ theorem win_J1_sub_J0_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (_hSw : 1 ≤ 
       exact h0.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 27 / 10))
   obtain ⟨c₀, hc₀⟩ := eventually_atTop.mp hc_ev
   refine ⟨C_tot, max (32 ^ 4) c₀, by positivity, le_max_left _ _,
-    fun {ε c α ell1 ell2} hε hc hτ_lim hK4t hα hell1 h12 hell2 => ?_⟩
+    fun {K4} hK4 {ε c α ell1 ell2} hε hc hτ_lim hK4t hα hell1 h12 hell2 => ?_⟩
   obtain ⟨hc32, hc160000, hcC0, hτ1_δH, hSw_lt⟩ := hc₀ c ((le_max_right _ _).trans hc)
   have hc100 : (100 : ℝ) ≤ c := le_trans (by norm_num) hc32
   have hc0 : 0 < c := by linarith only [hc100]
@@ -604,6 +606,26 @@ theorem win_J1_sub_J0_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (_hSw : 1 ≤ 
         _ = C_tot * c ^ (-(5 / 4 : ℝ)) * (ell2 - ell1) := by ring
     exact hcomp.mono_B Icc_subset_Ici_self hB_le
   exact ⟨hpart1, hpart2⟩
+
+/-- `win_J1_sub_J0_and_diff_unif` for a fixed `K₄`. -/
+theorem win_J1_sub_J0_and_diff {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (_hSw : 1 ≤ Sw_ell) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c α ell1 ell2 : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
+      |α| ≤ c ^ (-(1 / 2 : ℝ)) →
+      0 ≤ ell1 → ell1 ≤ ell2 → ell2 ≤ Sw_ell * c ^ (-(1 / 6 : ℝ)) →
+      let S := concreteBoxS K4 ε c
+      let τ₁ := c ^ (-(1 / 4 : ℝ))
+      FctSymClsOn (Icc 0 (fctUc c)) 8 8 (C * c ^ (-(17 / 12 : ℝ)))
+        (fun u => ((Jfun S.V fctH (τ₁ ^ 2) ((ell2, 1, α), fctInnerY c u) -
+          Jfun S.V fctH (τ₁ ^ 2) ((ell2, 0, α), fctInnerY c u) : ℝ) : ℂ)) ∧
+      FctSymClsOn (Icc 0 (fctUc c)) 8 8 (C * c ^ (-(5 / 4 : ℝ)) * (ell2 - ell1))
+        (fun u => (((Jfun S.V fctH (τ₁ ^ 2) ((ell2, 1, α), fctInnerY c u) -
+          Jfun S.V fctH (τ₁ ^ 2) ((ell2, 0, α), fctInnerY c u)) -
+          (Jfun S.V fctH (τ₁ ^ 2) ((ell1, 1, α), fctInnerY c u) -
+          Jfun S.V fctH (τ₁ ^ 2) ((ell1, 0, α), fctInnerY c u)) : ℝ) : ℂ)) := by
+  obtain ⟨C, c₀, hC, hc₀, h⟩ := win_J1_sub_J0_and_diff_unif _hSw
+  exact ⟨C, c₀, hC, hc₀, fun {ε c α ell1 ell2} => h hK4⟩
 
 /-- info: 'FormalResearch.SignUncertainty.win_J1_sub_J0_and_diff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
