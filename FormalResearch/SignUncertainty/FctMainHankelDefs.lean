@@ -23,7 +23,7 @@ public import FormalResearch.SignUncertainty.HankelThresholds
 The concrete multipliers `ctWg1`, `ctWfl`, `ctWbump`, `ctWwarp`, `ctWtot` of the five-term Hankel witness `(fct:Wtot-hankel)`, the lift
 `hankel_feasible_of_strip`, their admissibility and symmetry (`ctWtot_admissible`), the corner value `ctWtot_zero_eq`, and the statements of
 the fields of `FctMainHankelInputs` that are about one datum only (`FctWarpZeroStmt`, `FctSplittingNormStmt`, `FctBumpProfileStmt`,
-`FctPhysicalBudgetStmt`).  The hypothesis structure and the headline `fct_main_hankel` are in `FctMainHankel` (they need the proofs of the
+`FctPhysicalBudgetStmt`).  The hypothesis structure and the headline `fct_main_hankel_of_positive` are in `FctMainHankel` (they need the proofs of the
 bump fields, which import this file).
 -/
 
