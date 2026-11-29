@@ -98,7 +98,8 @@ theorem lowerPhase_virasoro :
     (lowerPass2_of_chart c0Star_neg virasoroC1_pos virasoroC1_small virasoroChart_holds)
     virasoroBoas_holds
 
-/-- **Lower half of `cts:lower-main` (Theorem C9, first display), unconditional**:
+/-- **Lower half of `cts:lower-main` (Theorem C9, first display), unconditional** (Lean's `c` is the paper's
+`c' = c - 1`, and `FixedWeightProblem.Delta_best c` is the paper's `Δ_best(c + 1)`):
 `Δ_best(c) ≥ c/Λ_V + A_opt c^{1/3} + c_0^* + c_1^Langer c^{-1/3} + d_2^* c^{-2/3} - C_- c^{-1}`. -/
 theorem spinless_lower_of_inputs :
     ∃ Cm c₁ : ℝ, ∀ c : ℝ, c₁ ≤ c →
