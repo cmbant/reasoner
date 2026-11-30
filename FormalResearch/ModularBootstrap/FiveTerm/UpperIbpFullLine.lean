@@ -142,7 +142,7 @@ polynomial growth `‖G(x + i s₁/2)‖ ≤ W_g (1 + x²)`, and equals the `s`-
 tail integral equals the **full-line** integral `∫_ℝ G(x + i s₁/2) e^{iλ(a s + s³/3)} dx` plus `E` with
 `‖E‖ ≤ C_R/λ² + (C_P (λ⁻¹ + λ⁻²) + 2 W_g (1 + 2 s₁² + 4/κ) √(π/(κ/2))) e^{-cλ}`, `κ = λ s₁/2`. -/
 theorem upperIbp_c11_tail_fullLine (M Ψ : ℝ) :
-    ∃ r η₀ δ₀ : ℝ, 0 < r ∧ 0 < η₀ ∧ 0 < δ₀ ∧ ∀ s₁ : ℝ, 0 < s₁ → s₁ ≤ 1 → 2 * s₁ < r →
+    ∃ rbar η₀ δ₀ : ℝ, 0 < rbar ∧ 0 < η₀ ∧ 0 < δ₀ ∧ ∀ r : ℝ, 0 < r → r ≤ rbar → ∀ s₁ : ℝ, 0 < s₁ → s₁ ≤ 1 → 2 * s₁ < r →
       ∃ CR CP c : ℝ, 0 ≤ CR ∧ 0 ≤ CP ∧ 0 < c ∧
       ∀ (δ k lam a ψ Wg : ℝ) (F ψt G : ℂ → ℂ), 0 < δ → δ < δ₀ → etaDelta δ < η₀ → 0 < k → 0 < lam →
         |a| ≤ s₁ ^ 2 / 4 → DifferentiableOn ℂ F (bandUpper (1 / 8)) →
@@ -166,9 +166,9 @@ theorem upperIbp_c11_tail_fullLine (M Ψ : ℝ) :
           ‖E‖ ≤ CR / lam ^ 2 + (CP * (1 / lam + 1 / lam ^ 2) +
               2 * Wg * ((1 + 2 * s₁ ^ 2 + 4 / (lam * (s₁ / 2))) * √(π / (lam * (s₁ / 2) / 2)))) *
             Real.exp (-(lam * c)) := by
-  obtain ⟨r, η₀, δ₀, hr, hη₀, hδ₀, H⟩ := upperIbp_c11_tail_concrete M Ψ
-  refine ⟨r, η₀, δ₀, hr, hη₀, hδ₀, fun s₁ hs₁ hs₁1 hs₁r => ?_⟩
-  obtain ⟨CR, CP, c, hCR, hCP, hcdef, H2⟩ := H s₁ hs₁ hs₁1 hs₁r
+  obtain ⟨rbar, η₀, δ₀, hr, hη₀, hδ₀, H⟩ := upperIbp_c11_tail_concrete M Ψ
+  refine ⟨rbar, η₀, δ₀, hr, hη₀, hδ₀, fun r hr0 hrle s₁ hs₁ hs₁1 hs₁r => ?_⟩
+  obtain ⟨CR, CP, c, hCR, hCP, hcdef, H2⟩ := H r hr0 hrle s₁ hs₁ hs₁1 hs₁r
   have hc0 : 0 < c := by rw [hcdef]; positivity
   refine ⟨CR, CP, c, hCR, hCP, hc0, ?_⟩
   intro δ k lam a ψ Wg F ψt G hδ hδδ hη hk hlam ha hFd hFb hψd hψb hψ hWg hGc hGb hGg
