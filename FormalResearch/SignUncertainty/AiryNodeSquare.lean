@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.SignUncertainty.CeCanonicalSide
+public import FormalResearch.SignUncertainty.EntireDivFinset
 
 /-!
 # Hermite–Biehler node-square spaces (`lem:airy-node-square`, `ce_airy_lp_proofs.tex`)
@@ -349,41 +350,6 @@ theorem isGreatest_hbNodeTau (D : ShellHBData) {t : ℕ → ℝ} (ht : IsHbZeroE
   rwa [hsup]
 
 /-! ### Entire node-square trial `q_p = N p / ∏_{n ∈ T} (u - t_n)` and HB quadrature -/
-
-/-- Iterative division of an entire function vanishing on a finite real set `A` by `at47_pr A`. -/
-private lemma exists_entire_div_finset (A : Finset ℝ) :
-    ∀ {φ : ℂ → ℂ}, Differentiable ℂ φ → (∀ a ∈ A, φ (a : ℂ) = 0) →
-    ∃ q : ℂ → ℂ, Differentiable ℂ q ∧ ∀ z : ℂ, q z * at47_pr A z = φ z := by
-  classical
-  induction A using Finset.induction_on with
-  | empty =>
-    intro φ hφ _
-    exact ⟨φ, hφ, fun z => by simp [at47_pr]⟩
-  | insert a A ha ih =>
-    intro φ hφ hz
-    let q₁ : ℂ → ℂ := dslope φ (a : ℂ)
-    have hq₁d : Differentiable ℂ q₁ := EntireDiv.differentiable_dslope_entire hφ (a : ℂ)
-    have hq₁eq : ∀ z : ℂ, q₁ z * (z - (a : ℂ)) = φ z := by
-      intro z
-      have h := sub_smul_dslope φ (a : ℂ) z
-      rw [hz a (Finset.mem_insert_self _ _), sub_zero, smul_eq_mul] at h
-      dsimp [q₁]; linear_combination h
-    have hq₁z : ∀ b ∈ A, q₁ (b : ℂ) = 0 := by
-      intro b hb
-      have h := hq₁eq (b : ℂ)
-      rw [hz b (Finset.mem_insert_of_mem hb)] at h
-      have hne : (b : ℂ) - (a : ℂ) ≠ 0 := by
-        intro h0
-        exact ha ((Complex.ofReal_injective (sub_eq_zero.mp h0)) ▸ hb)
-      exact (mul_eq_zero.mp h).resolve_right hne
-    obtain ⟨q, hqd, hqeq⟩ := ih hq₁d hq₁z
-    refine ⟨q, hqd, fun z => ?_⟩
-    unfold at47_pr at hqeq ⊢
-    rw [Finset.prod_insert ha]
-    calc q z * ((z - (a : ℂ)) * ∏ t ∈ A, (z - (t : ℂ)))
-        = (q z * ∏ t ∈ A, (z - (t : ℂ))) * (z - (a : ℂ)) := by ring
-      _ = q₁ z * (z - (a : ℂ)) := by rw [hqeq z]
-      _ = φ z := hq₁eq z
 
 /-- Derivative of `at47_pr A` at `a ∈ A` equals `∏_{b ∈ A.erase a} (a - b)`. -/
 private lemma deriv_at47_pr_of_mem {A : Finset ℝ} {a : ℝ} (ha : a ∈ A) :
