@@ -264,6 +264,8 @@ public import FormalResearch.ModularBootstrap.SlitStrip.PoissonJensenInput
 public import FormalResearch.ModularBootstrap.SlitStrip.PoissonJensenNonvacuous
 public import FormalResearch.ModularBootstrap.Rigidity.AiryRigidity
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingCore
+public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingDatum
+public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairing
 public import FormalResearch.ModularBootstrap.Blowup.TipMap
 public import FormalResearch.ModularBootstrap.Blowup.PotentialAndWeight
 public import FormalResearch.ModularBootstrap.Blowup.Majorant
