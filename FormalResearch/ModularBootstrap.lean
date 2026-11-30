@@ -254,6 +254,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.HBClustersInputs
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersVague
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersFW
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassWindow
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassTools
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassShrink
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
