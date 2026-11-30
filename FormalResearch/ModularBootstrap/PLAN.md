@@ -23,8 +23,9 @@ Quot.sound]`.
 
 ## Best next steps (prioritised; the smallest first concrete step of each)
 
-1. **Five-term upper (FIVE-U).** C14 `cts:upper-vac` (2-4k) first, then C12, C13, C11 (section 1.1). Route: define the physical `h0`,
-   sites and split point in `UpperMainInputs`; expose a common C11-C13 estimate record; prove the C14 scalar cancellation against it.
+1. **Five-term upper (FIVE-U).** Designed 2026-11-30 (`FiveTerm/FIVEU_DESIGN.md` section 4): first U-S (the concrete comb
+   `h_0 = EeExt δ · B_D` and one `Prop` per C11-C13 display, `E1`-`E8`, reviewed against the TeX) and U-Ai (smooth Airy site curve,
+   independent); then the assemblies A1-A5 (fields of `UpperMainInputs` from the `E_i`, C14 among them) and the estimates E1-E8.
 2. **Five-term, general weight (FIVE-W).** A general chart/amplitude interface at the transfer boundary (FIVE-L is Virasoro-specific), then
    the general-weight weak lower bound that `pmix:liminf` consumes (section 1.1).
 3. **Universality:** PM-0b and FT-H4b are done (section 2.2); INT-2 at `(H_w)` and INT-S are in Lean (section 1.1, headline 1). The HB
@@ -126,18 +127,12 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
 
 **Headline 3 (five-term).** The lower side of the spinless expansion is done at Virasoro (FIVE-L, section 2.2). Remaining: the
 upper side (FIVE-U) and general weight (FIVE-W).
-1. *FIVE-U C14 `cts:upper-vac` (2-4k):* vacuum sum over the Airy window and band, `x_split` cancelling, `tip_match` as input; the
-   field `c14_vacuum` (`cts:Vc-exp`).
-2. *FIVE-U C12 `cts:regionII-floor` (4-6k):* hole comparison, Euler product for pairs `k = n +- m`, monotonicity of
-   `|T_{chi+i eps}|^2` in `eps` (reuse `Upper/Comb/Factors.blaschkePairQ_mono_eps`, `Upper/Bump/PairFactor`), trigonometric
-   phase-error positivity, `C_buf = 4(C1+C2)+1`; builds on `Upper/Holes` K4-K6. Field `c12_regionII`.
-3. *FIVE-U C13 `cts:shifted-langer` (5-8k):* exact-CFU shifted Langer identity with the global tip kernel, the `W_D^tip` bounds,
-   `Pi_n` asymptotics, a good Airy radius, Region-I positivity; instantiate Paper I's divided-difference chart
-   (`FctCfuTheta.cfu_chart`, `FctHomotopy*`, `FctJCBound`, `FctWeighted`), not a second CFU stack. Field `c13_regionI`.
-4. *FIVE-U C11 `cts:upper-design` (6-10k):* needs K7 with an amplitude/envelope: `InnerCombHyp` demands `|B| <= 1` and `|B| = 1`
-    on `E_+`, which `E_delta B_D` does not satisfy, so write amplitude-carrying copies of `Upper/Membership`, `Saddle`, `Hankel`
-    (not in place). Fields `c11_membership`, `c11_first_site`.
-5. *FIVE-W (5-8k if FIVE-U stays stated over general data):* `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`,
+1. *FIVE-U (25-35k remaining):* the package table of `FiveTerm/FIVEU_DESIGN.md` section 4.5. Smallest first steps: U-S
+   (definitions of section 4.3, statements `E1`-`E8` of 4.4, `Fc` explicit, Virasoro instance; 1-1.5k, then a fresh-context
+   statement review) and U-Ai (4.3.1; 0.4-0.8k). After the review: A1 (`c12_regionII`, 0.3-0.6k), A2 (`c11_first_site`),
+   A3 (`c11_membership` via `pmix_crossing_b`; K7 is replaced by decay, design section 6), A4 (`c13_regionI`), A5 (`c14_vacuum`,
+   2-4k) and E1 (site geometry) in parallel; then E2-E8. Critical path U-S -> E1 -> E2 -> E4 (`cts:regI-vdC`, 3-5k).
+2. *FIVE-W (5-8k if FIVE-U stays stated over general data):* `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`,
    `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel`, `thm:fixed-weight-expansion`. FIVE-U is already stated over any
    `ShiftSource` and `OuterDatum`; FIVE-L is Virasoro-specific (`virasoroChart_holds`, `lowerPass2_of_chart`, `virasoro_combined`,
    `virasoroBoas_holds` are built on `virasoroProblem`). First step: a general chart/amplitude interface at the transfer boundary, with the
@@ -195,7 +190,7 @@ upper side (FIVE-U) and general weight (FIVE-W).
 
 Listed by headline. "Needs" names packages or labels whose Lean is not yet sufficient; done inputs are named where useful.
 
-**FIVE-U** (headline 3; L, 25-35k, about 6k done). Closes `cts:smooth-env`, `cts:tip-shared` (done), `cts:upper-design`,
+**FIVE-U** (headline 3; L, 25-35k remaining, about 6k done plus `cts:smooth-env` (2)-(3) in `FiveTerm/Outer*`). Closes `cts:smooth-env`, `cts:tip-shared` (done), `cts:upper-design`,
 `cts:regionII-floor`, `cts:shifted-langer`, `pm:tip-match` (done), `cts:upper-vac`, `cts:transfer`, `thm:spinless-expansion`.
 - *In Lean* (`FiveTerm/Upper*`, design `FiveTerm/FIVEU_DESIGN.md`), stated over any `src : ShiftSource` and
   `OuterDatum W K g1 G`, constants entering only through `(c0, gamma0)`: `smooth_env_one_virasoro` (`cts:smooth-env` (1), every
@@ -203,18 +198,20 @@ Listed by headline. "Needs" names packages or labels whose Lean is not yet suffi
   **`tip_match`** (`pm:tip-match`, non-sharp `C = 500 (2/(9 pi^2)) |a1|/kTip`; about `0.246` would do numerically);
   `cts:tip-shared` complete (`pair_drift`, `pair_drift_gamma`, `tipShared_d`, `airyLinearMoment`, `airyPrimitiveDecay`,
   `airyBC_id`, `airyBC_rhs_bound_paper`, `airyBC_bnd_W0/W1/W2`; the only weight hypothesis is `W_n <= W_b <= c0`);
-  `dimension_le_of_phase_le`, `sharp_upper_of_family`, `spinless_upper_of_family` (modulo `SharpUpperFamily`).
+  `dimension_le_of_phase_le`, `sharp_upper_of_family`, `spinless_upper_of_family` (modulo `SharpUpperFamily`); and, for `Gout`,
+  `cts:smooth-env` (2)-(3) (`OuterStrip.outerS3`, `outerS4`: the envelope `EeExt δ`, its branch-point factorisation and bounds,
+  `dphi`, `DeltaPhi`).
 - *Skeleton:* `UpperMainInputs src W K G g1 gamma0` over the abstract comb `h0 c d b = E_delta B_D`; the test is defined
   (`upperTest src h0 c d = pairOdd u (hankelTransform src.w u)`, `u t = Re h0(sqrt(3t/c'))`). Fields one to one with the open
   lemmas: `c11_membership` (C11 (3)), `c11_first_site` (C11 (1) and C10 (3) `Psi_delta`), `c12_regionII` (C12 (2)),
   `c13_regionI` (C13 (3)), `c14_vacuum` (C14, `cts:Vc-exp`); `K_delta`, `C_V`, `C_1'`, `C_tau` are independent of `D`, only the
   threshold depends on `D`. Proved: `sharpUpperFamily_of_inputs`, `sharp_upper_of_inputs`, **`spinless_upper_of_inputs`**.
-  Satisfiability of `UpperMainInputs` is not checked.
-- *Open:* C11-C14 (section 1.1, headline 3, steps 5, 7, 9, 10); statements unchanged at `80acaed64`.
-  *Route note:* C14 consumes C11-C13 (C13(2) window norm and mass, C11 branch cut and prefactor). First step: define the physical `h0`, sites and
-  split point in `UpperMainInputs`; expose a common design/estimate record (C11 geometry, C12 far, C13 window); prove the C14 scalar cancellation
-  against it. Keep `C_V`, `C_I`, `C_tau`, `K_delta` independent of the final detuning bound `D`; factor the outer amplitude from the contractive Blaschke
-  product rather than weakening the unit-modulus hypothesis.
+  Fields checked against C11-C15 for the concrete construction (design section 4.2): none is stronger than the paper; U-S
+  makes `Fc` explicit and proves the record for the Virasoro source only. Satisfiability then equals the paper's C11-C14.
+- *Open:* C11-C14, split into packages U-S, U-Ai, A1-A5, E1-E8 (`FIVEU_DESIGN.md` 4.5; section 1.1, headline 3, step 1). The comb
+  is `B_D = T_{χ'_1} ∏' pairT(χ'_k, ε'_k)` with all sites shifted and heights varying to infinity, so it does not reuse
+  `designComb`'s reference tail; K1(a) for it is `comb_pairProd_hasProdLocallyUniformlyOn`. Exact-CFU geometry (E1, E4, E7) follows
+  the reuse rule of this plan's section 6 (Paper I's divided-difference chart; the `M_c` rewrite gap is in `FIVEU_DESIGN.md` section 7). Keep `C_V`, `C_I`, `C_tau`, `K_delta` independent of `D`.
 
 **FIVE-W** (headline 3; L, 5-8k). Closes `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`, `ctu:weight`, `ctu:strip`,
 `ctu:tip-window`, `ctu:tip-kernel`, `thm:fixed-weight-expansion`. Needs FIVE-U, `fixedWeightAxioms_of_problem`; PM-0b (`ctu:jets` at `(w,A)` for the
