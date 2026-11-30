@@ -23,9 +23,10 @@ Quot.sound]`.
 
 ## Best next steps (prioritised; the smallest first concrete step of each)
 
-1. **Five-term upper (FIVE-U).** Designed 2026-11-30 (`FiveTerm/FIVEU_DESIGN.md` section 4): first U-S (the concrete comb
-   `h_0 = EeExt δ · B_D` and one `Prop` per C11-C13 display, `E1`-`E8`, reviewed against the TeX); U-Ai (smooth Airy site curve) is done
-   (`exists_airySiteCurve`); then the assemblies A1-A5 (fields of `UpperMainInputs` from the `E_i`, C14 among them) and the estimates E1-E8.
+1. **Five-term upper (FIVE-U).** `FiveTerm/FIVEU_DESIGN.md` section 4. Done: U-Ai (`exists_airySiteCurve`) and U-S (`FiveTerm/UpperDesign`,
+   `UpperEstimates`: the concrete comb `h0Vir = EeExt δ · BD`, statements `E0`-`E9`, `UpperAssemblyGoal`; reviewed against the TeX, design 4.7).
+   Next, in parallel: the estimates (E1 site geometry; E4b/E4c kernel bounds and `E2 → E4`, the critical path), A1-A3 (unblocked). Before
+   A4/A5: add the cellwise Region-I floor (A4) and an `E10` holomorphic extension of `G_geo^full ∘ x(u)` (A5; design 4.7 remaining issues 1-2).
 2. **Five-term, general weight (FIVE-W).** A general chart/amplitude interface at the transfer boundary (FIVE-L is Virasoro-specific), then
    the general-weight weak lower bound that `pmix:liminf` consumes (section 1.1).
 3. **Universality:** PM-0b and FT-H4b are done (section 2.2); INT-2 at `(H_w)` and INT-S are in Lean (section 1.1, headline 1). The HB
