@@ -210,8 +210,9 @@ Listed by headline. "Needs" names packages or labels whose Lean is not yet suffi
   makes `Fc` explicit and proves the record for the Virasoro source only. Satisfiability then equals the paper's C11-C14.
 - *Open:* C11-C14, split into packages U-S, U-Ai, A1-A5, E1-E8 (`FIVEU_DESIGN.md` 4.5; section 1.1, headline 3, step 1). The comb
   is `B_D = T_{χ'_1} ∏' pairT(χ'_k, ε'_k)` with all sites shifted and heights varying to infinity, so it does not reuse
-  `designComb`'s reference tail; K1(a) for it is `comb_pairProd_hasProdLocallyUniformlyOn`. Exact-CFU geometry (E1, E4, E7) follows
-  the reuse rule of this plan's section 6 (Paper I's divided-difference chart; the `M_c` rewrite gap is in `FIVEU_DESIGN.md` section 7). Keep `C_V`, `C_I`, `C_tau`, `K_delta` independent of `D`.
+  `designComb`'s reference tail; K1(a) for it is `comb_pairProd_hasProdLocallyUniformlyOn`. Exact-CFU geometry (E1, E4, E7) reuses
+  the lower side's exact CFU map (`LowerKedgeCfu.virV`), one CFU stack as section 6 requires, not Paper I's perturbative chart
+  (whose `M_c` rewrite would cost 1-3k more; design 4.5-4.6, from the codex review of 2026-11-30). Keep `C_V`, `C_I`, `C_tau`, `K_delta` independent of `D`.
 
 **FIVE-W** (headline 3; L, 5-8k). Closes `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`, `ctu:weight`, `ctu:strip`,
 `ctu:tip-window`, `ctu:tip-kernel`, `thm:fixed-weight-expansion`. Needs FIVE-U, `fixedWeightAxioms_of_problem`; PM-0b (`ctu:jets` at `(w,A)` for the
