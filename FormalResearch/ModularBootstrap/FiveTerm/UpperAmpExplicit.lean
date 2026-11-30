@@ -65,15 +65,16 @@ lemma differentiableOn_smoothAmpRefl {F : ℂ → ℂ} (hF : DifferentiableOn �
   exact (differentiableAt_conj_conj (g := fun w => smoothAmp F k (w + Complex.I / 2))
     (h1.comp (starRingEnd ℂ u) (differentiableAt_id.add_const _))).differentiableWithinAt
 
-/-- **Joint smoothness and bound of the explicit amplitude.**  Uniformly for the parameters, on `‖s‖, ‖a‖ < r`: `ampB` is
-`C¹` jointly in `(s, a)` and `‖ampB‖ ≤ C e^{M + Ψ r}`, for a holomorphic phase `ψ` with `‖ψ‖ ≤ Ψ` and a comb remainder
-`F` with `‖F‖ ≤ M` near `i/2`.  Class: proved. -/
-theorem ampB_smooth : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧
+/-- **Joint smoothness and bound of the explicit amplitude, on every smaller polydisc.**  Uniformly for the parameters, on
+`‖s‖, ‖a‖ < r'` for every `0 < r' ≤ r`: `ampB` is `C¹` jointly in `(s, a)` and `‖ampB‖ ≤ C e^{M + Ψ r'}`, for a holomorphic phase
+`ψ` on `ball 0 r'` with `‖ψ‖ ≤ Ψ` there and a comb remainder `F` with `‖F‖ ≤ M` near `i/2`.  (The phase need only live on the smaller
+disc `ball 0 r'`, which is what the `E0 (ii)` chart disc `ball 0 (K τ_0)` provides.)  Class: proved. -/
+theorem ampB_smooth_le : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧ ∀ r' : ℝ, 0 < r' → r' ≤ r →
     ∀ (δ k M Ψ : ℝ) (F ψ : ℂ → ℂ), 0 < δ → δ < δ₀ → 0 < k →
       DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) → (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
-      DifferentiableOn ℂ ψ (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψ a‖ ≤ Ψ) →
-      ∀ s a : ℂ, ‖s‖ < r → ‖a‖ < r →
-        ‖ampB δ k F ψ s a‖ ≤ C * Real.exp (M + Ψ * r) ∧
+      DifferentiableOn ℂ ψ (ball (0 : ℂ) r') → (∀ a ∈ ball (0 : ℂ) r', ‖ψ a‖ ≤ Ψ) →
+      ∀ s a : ℂ, ‖s‖ < r' → ‖a‖ < r' →
+        ‖ampB δ k F ψ s a‖ ≤ C * Real.exp (M + Ψ * r') ∧
         ContDiffAt ℂ 1 (fun p : ℂ × ℂ => ampB δ k F ψ p.1 p.2) (s, a) := by
   obtain ⟨r₁, δ₁, C₁, hr₁, hδ₁, -, hC₁, hroot⟩ := regRoot_explicit
   obtain ⟨R₂, Dmax, hR₂, hDmax, hchart⟩ := exists_ampChart
@@ -83,11 +84,11 @@ theorem ampB_smooth : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧
     (hM0 b hb).trans (le_max_left _ _)
   have hM0pos : 0 < M0' := lt_max_of_lt_right one_pos
   refine ⟨min r₁ R₂, δ₁, C₁ * M0' * Dmax, lt_min hr₁ hR₂, hδ₁, by positivity, ?_⟩
-  intro δ k M Ψ F ψ hδ hδδ hk hFd hFb hψd hψb s a hs ha
-  have hsr₁ : ‖s‖ < r₁ := hs.trans_le (min_le_left _ _)
-  have har₁ : ‖a‖ < r₁ := ha.trans_le (min_le_left _ _)
-  have hsR₂ : ‖s‖ < R₂ := hs.trans_le (min_le_right _ _)
-  have haR₂ : ‖a‖ < R₂ := ha.trans_le (min_le_right _ _)
+  intro r' hr' hr'le δ k M Ψ F ψ hδ hδδ hk hFd hFb hψd hψb s a hs ha
+  have hsr₁ : ‖s‖ < r₁ := hs.trans_le (hr'le.trans (min_le_left _ _))
+  have har₁ : ‖a‖ < r₁ := ha.trans_le (hr'le.trans (min_le_left _ _))
+  have hsR₂ : ‖s‖ < R₂ := hs.trans_le (hr'le.trans (min_le_right _ _))
+  have haR₂ : ‖a‖ < R₂ := ha.trans_le (hr'le.trans (min_le_right _ _))
   have hp : ‖(s, a)‖ < R₂ := by rw [Prod.norm_def, max_lt_iff]; exact ⟨hsR₂, haR₂⟩
   obtain ⟨hVn, hVcd, hDcd, hDn⟩ := hchart (s, a) hp
   obtain ⟨-, -, hRC, hR0, -, -, hRcd⟩ := hroot δ hδ hδδ s a hsr₁ har₁
@@ -95,8 +96,8 @@ theorem ampB_smooth : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧
     rw [mem_ball_iff_norm, add_sub_cancel_right, Complex.norm_conj]; exact hVn
   have hGb : ‖starRingEnd ℂ (smoothAmp F k (starRingEnd ℂ (virV s a) + Complex.I / 2))‖ ≤ M0' * Real.exp M := by
     rw [Complex.norm_conj]; exact norm_smoothAmp_le hM0'' hk hFb hmemb
-  have haball : a ∈ ball (0 : ℂ) (min r₁ R₂) := mem_ball_zero_iff.mpr ha
-  have hEb : ‖Complex.exp (-(Complex.I * ψ a * s))‖ ≤ Real.exp (Ψ * min r₁ R₂) := by
+  have haball : a ∈ ball (0 : ℂ) r' := mem_ball_zero_iff.mpr ha
+  have hEb : ‖Complex.exp (-(Complex.I * ψ a * s))‖ ≤ Real.exp (Ψ * r') := by
     rw [Complex.norm_exp]
     refine Real.exp_le_exp.mpr ?_
     have hre : (-(Complex.I * ψ a * s)).re ≤ ‖ψ a‖ * ‖s‖ := by
@@ -104,11 +105,11 @@ theorem ampB_smooth : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧
         _ = ‖ψ a‖ * ‖s‖ := by rw [norm_neg, norm_mul, norm_mul, Complex.norm_I, one_mul]
     have hΨ : 0 ≤ Ψ := (norm_nonneg _).trans (hψb a haball)
     calc (-(Complex.I * ψ a * s)).re ≤ ‖ψ a‖ * ‖s‖ := hre
-      _ ≤ Ψ * min r₁ R₂ := mul_le_mul (hψb a haball) hs.le (norm_nonneg _) hΨ
+      _ ≤ Ψ * r' := mul_le_mul (hψb a haball) hs.le (norm_nonneg _) hΨ
   refine ⟨?_, ?_⟩
   · unfold ampB
-    rw [norm_mul, norm_mul, norm_mul, show C₁ * M0' * Dmax * Real.exp (M + Ψ * min r₁ R₂) =
-      C₁ * (M0' * Real.exp M) * Dmax * Real.exp (Ψ * min r₁ R₂) by rw [Real.exp_add]; ring]
+    rw [norm_mul, norm_mul, norm_mul, show C₁ * M0' * Dmax * Real.exp (M + Ψ * r') =
+      C₁ * (M0' * Real.exp M) * Dmax * Real.exp (Ψ * r') by rw [Real.exp_add]; ring]
     gcongr
   · -- joint smoothness
     have hGd := differentiableOn_smoothAmpRefl hFd hk
@@ -125,6 +126,19 @@ theorem ampB_smooth : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧
     have hE : ContDiffAt ℂ 1 (fun p : ℂ × ℂ => Complex.exp (-(Complex.I * ψ p.2 * p.1))) (s, a) :=
       ((contDiffAt_const.mul hψcd).mul contDiff_fst.contDiffAt).neg.cexp
     exact ((hRcd.mul hGcd).mul hDcd).mul hE
+
+/-- **Joint smoothness and bound of the explicit amplitude.**  Uniformly for the parameters, on `‖s‖, ‖a‖ < r`: `ampB` is
+`C¹` jointly in `(s, a)` and `‖ampB‖ ≤ C e^{M + Ψ r}`, for a holomorphic phase `ψ` with `‖ψ‖ ≤ Ψ` and a comb remainder
+`F` with `‖F‖ ≤ M` near `i/2`.  Class: proved (the case `r' = r` of `ampB_smooth_le`). -/
+theorem ampB_smooth : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧
+    ∀ (δ k M Ψ : ℝ) (F ψ : ℂ → ℂ), 0 < δ → δ < δ₀ → 0 < k →
+      DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) → (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
+      DifferentiableOn ℂ ψ (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψ a‖ ≤ Ψ) →
+      ∀ s a : ℂ, ‖s‖ < r → ‖a‖ < r →
+        ‖ampB δ k F ψ s a‖ ≤ C * Real.exp (M + Ψ * r) ∧
+        ContDiffAt ℂ 1 (fun p : ℂ × ℂ => ampB δ k F ψ p.1 p.2) (s, a) := by
+  obtain ⟨r, δ₀, C, hr, hδ, hC, h⟩ := ampB_smooth_le
+  exact ⟨r, δ₀, C, hr, hδ, hC, h r hr le_rfl⟩
 
 /-- **The explicit amplitude is the edge amplitude** for real `(s, a)`: with `σ = σ_δ(a)` and a phase `ψ` real at `a`,
 `ampB · (s + iσ)^{-1/2} = conj(upperAmp δ F k (V(s; a) + i/2)) · ∂_sV(s; a) · e^{-iψ s}`.  Class: proved. -/
@@ -201,6 +215,10 @@ theorem ampB_edge : ∃ r m δ₀ : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧
   unfold ampB
   rw [hψ, hVc, hup, map_mul, hconjp, hfac]
   ring
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.ampB_smooth_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ampB_smooth_le
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.ampB_smooth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -33,15 +33,16 @@ lemma eventually_poly_lt {A ε : ℝ} {n : ℕ} (hn : n ≠ 0) (hε : 0 < ε) :
   rw [zero_pow hn, mul_zero] at h
   exact h.eventually (gt_mem_nhds hε)
 
-/-- **The band clause of `E4`** (`chi1 ≤ x`).  Constants `r, a₀, Ψ₀, ρ, r_x > 0` are absolute; for the cutoff constant `K_δ`, the
-bounds `C_M` (`M ≤ C_M λ`, `E2`) and `C_Ψ` (`|Ψ_δ(τ)| ≤ C_Ψ`, `E0 (iii)`), and a phase bound `Ψ ≥ Ψ₀`, there are `C, c₀` such that for
-every cutoff `P_0` with `K_δ(P_0) = K_δ`, `c ≥ c₀`, comb remainder `F` (hypotheses of `upperCfu_comb_data`) and holomorphic phase `ψt`
-(equal to `ψ^up_δ` on `-a₀ < a < 0`: the `E0 (ii)` input of `upperCpre_global`), and every `x ∈ (ξ_*, ξ_* + r_x)` with
+/-- **The band clause of `E4`** (`chi1 ≤ x`).  There is `r_0 > 0` such that for every phase disc `r ≤ r_0` (`ampB_smooth_le`) and window
+`α > 0` there are constants `Ψ₀, ρ, r_x > 0`; for the cutoff constant `K_δ`, the bounds `C_M` (`M ≤ C_M λ`, `E2`) and `C_Ψ`
+(`|Ψ_δ(τ)| ≤ C_Ψ`, `E0 (iii)`), and a phase bound `Ψ ≥ Ψ₀`, there are `C, c₀` such that for every cutoff `P_0` with `K_δ(P_0) = K_δ`,
+`c ≥ c₀`, comb remainder `F` (hypotheses of `upperCfu_comb_data`) and holomorphic phase `ψt` on `ball 0 r` with `‖ψt‖ ≤ Ψ`, equal to
+`ψ^up_δ` on `-α < a < 0` (the `E0 (ii)` input of `upperCpre_global_free`), and every `x ∈ (ξ_*, ξ_* + r_x)` with
 `κ_comb σ̂(x) ≥ |a_1|/2` (a consequence of `chi1 ≤ x` once `τ̂` is monotone, `E1`):
 `|C_pre c^{1/3} (2^{-1/3} √π (κ σ̂)^{-1/2}) - combAmp·R_δ| ≤ C (c⁻¹ + c^{-1/3} (κ σ̂)⁻¹) combAmp·R_δ`, with `C_pre = cpreExp`
-(`k = c`, which `upperCpre_global` realises near `x`).  Class: proved under the explicit hypotheses on `F, ψt`. -/
+(`k = c`, which `upperCpre_global_free` realises near `x`).  Class: proved under the explicit hypotheses on `F, ψt`. -/
 theorem upperCpre_band :
-    ∃ r a₀ Ψ₀ ρ rx : ℝ, 0 < r ∧ 0 < a₀ ∧ 0 ≤ Ψ₀ ∧ 0 < ρ ∧ 0 < rx ∧
+    ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r : ℝ, 0 < r → r ≤ r₀ → ∀ α : ℝ, 0 < α → ∃ Ψ₀ ρ rx : ℝ, 0 ≤ Ψ₀ ∧ 0 < ρ ∧ 0 < rx ∧
       ∀ Kδ CM CΨ Ψ : ℝ, 0 < Kδ → 0 < CM → 0 < CΨ → Ψ₀ ≤ Ψ → ∃ C c₀ : ℝ, 0 < C ∧ 1 < c₀ ∧
         ∀ (P0 : CutoffParams) (c x M : ℝ) (F ψt : ℂ → ℂ), P0.Kδ = Kδ → c₀ ≤ c → M ≤ CM * lam c →
           DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
@@ -49,7 +50,7 @@ theorem upperCpre_band :
           (∀ b ∈ ball (Complex.I / 2) (1 / 32), F (-starRingEnd ℂ b) = starRingEnd ℂ (F b)) →
           (∀ v : ℝ, (F ((v : ℂ) + Complex.I / 2)).re = 0) →
           DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
-          (∀ a : ℝ, a < 0 → |a| < a₀ → ψt (a : ℂ) = ((psiUp (delta P0 c) a : ℝ) : ℂ)) →
+          (∀ a : ℝ, a < 0 → |a| < α → ψt (a : ℂ) = ((psiUp (delta P0 c) a : ℝ) : ℂ)) →
           xiStar < x → x < xiStar + rx →
           |psiDelta (delta P0 c) (langerTau x)| ≤ CΨ →
           lam c * (|airyZero 1| / 2) / kappaComb ≤ tauHat P0 c x →
@@ -58,8 +59,9 @@ theorem upperCpre_band :
             combAmp (delta P0 c) x * Rdel (delta P0 c) x| ≤
             C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P0 c x)⁻¹) *
               (combAmp (delta P0 c) x * Rdel (delta P0 c) x) := by
-  obtain ⟨r, δs, Cs, hr, hδs, hCs, hsm⟩ := ampB_smooth
-  have hsm' : AmpBSmoothAt r δs Cs := hsm
+  obtain ⟨r₀, δs, Cs, hr₀, hδs, hCs, hsm⟩ := ampB_smooth_le
+  refine ⟨r₀, hr₀, fun r hr hrle α hα => ?_⟩
+  have hsm' : AmpBSmoothAt r δs Cs := hsm r hr hrle
   obtain ⟨δ₁, a₁, Ψ₀, Cq, mσ, b₀, C₁, ρ, rc, hδ₁, ha₁, hΨ₀, hCq, hmσ, hb₀, hC₁, hρ, hrc, -, hgam⟩ :=
     upperCfu_band_gamma_of hr hδs hsm'
   obtain ⟨rt, κt, a1t, hrt, hκt, ha1t, htip⟩ := upperTip_chart
@@ -67,7 +69,7 @@ theorem upperCpre_band :
   have hk : 0 < kTip := by unfold kTip; have := Real.pi_pos; positivity
   have hβ := betaTip_pos
   have ha1 : 0 < |airyZero 1| := abs_pos.mpr (airyZero_neg 1).ne
-  refine ⟨r, a₁, Ψ₀, ρ, min rt (κt * a₁), hr, ha₁, hΨ₀, hρ, lt_min hrt (by positivity), ?_⟩
+  refine ⟨Ψ₀, ρ, min rt (κt * min a₁ α), hΨ₀, hρ, lt_min hrt (mul_pos hκt (lt_min ha₁ hα)), ?_⟩
   intro Kδ CM CΨ Ψ hKδ hCM hCΨ hΨ₀Ψ
   -- constants
   set kp : ℝ := kTip ^ (-(2 / 3) : ℝ) with hkp
@@ -113,16 +115,16 @@ theorem upperCpre_band :
   -- the tip chart
   have hxabs : |x - xiStar| < rt := by
     rw [abs_of_pos (by linarith)]
-    have := min_le_left rt (κt * a₁)
+    have := min_le_left rt (κt * min a₁ α)
     linarith
   obtain ⟨-, hκa, hxp, hneg, -, -, hlink⟩ := htip x hxabs
   have ha : aOfX x < 0 := hneg hx1
-  have hax : |aOfX x| < a₁ := by
-    have h1 : κt * |aOfX x| < κt * a₁ := by
+  have hax : |aOfX x| < min a₁ α := by
+    have h1 : κt * |aOfX x| < κt * min a₁ α := by
       calc κt * |aOfX x| ≤ |x - xiStar| := hκa
         _ = x - xiStar := abs_of_pos (by linarith)
-        _ < min rt (κt * a₁) := by linarith
-        _ ≤ κt * a₁ := min_le_right _ _
+        _ < min rt (κt * min a₁ α) := by linarith
+        _ ≤ κt * min a₁ α := min_le_right _ _
     exact lt_of_mul_lt_mul_left h1 hκt.le
   have hlink' : aOfX x = -Kc * langerTau x := hlink hx1.le
   have hτ : 0 < langerTau x := by
@@ -150,7 +152,7 @@ theorem upperCpre_band :
     have : M ≤ CM * lam c := hM
     rw [hlam] at this; linarith only [this]
   have hM8 : M ≤ 1 / 8 := by linarith only [hMz, e2]
-  obtain ⟨hσpos, hσδ, -, hbN, hhalf, hB3, hmain⟩ := hgam (delta P0 c) c c M Ψ F ψt hδ0 hδ_1 hc4 hc0 hΨ₀Ψ hΨρ hM8
+  obtain ⟨hσpos, hσδ, -, hbN, hhalf, hB3, hmain⟩ := hgam (delta P0 c) c c M Ψ α F ψt hδ0 hδ_1 hc4 hc0 hΨ₀Ψ hΨρ hM8
     hFd hFb hFh hFre hψd hψb hψneg (aOfX x) ha hax
   have hx're : (virXPrime ((aOfX x : ℝ) : ℂ)).re = x := by rw [hxp, Complex.ofReal_re]
   rw [hx're] at hhalf hB3 hmain
@@ -286,12 +288,12 @@ lemma tauHat_ge_of_le {P0 : CutoffParams} {c y x CΨ : ℝ} (hc : 0 < c) (hy : x
 #print axioms tauHat_ge_of_le
 
 /-- **The band clause of `E4` in its exact form** (`chi1 P0 c d ≤ x`; `cts:regI-vdC`).  Same constants as `upperCpre_band`, with the
-extra constant `D` (`|d| ≤ D c^{-4/3} log c`) entering only `c₀`.  The `E1` facts used are `ξ_* < χ'_1(d)` and
+extra constant `D` (`|d| ≤ D c^{-4/3} log c`) entering only `c₀` (`C` is independent of `D`).  The `E1` facts used are `ξ_* < χ'_1(d)` and
 `τ̂(χ'_1(d)) = λ(|a_1| + d)/κ_comb`; the `E0 (iii)` fact is `|Ψ_δ(τ)| ≤ C_Ψ` for `τ > 0` (all `δ`).  The remaining hypotheses are those of
 `upperCpre_band` (comb remainder `F`, phase `ψt`: the unproved `E0 (ii)` input).  Class: proved under these hypotheses. -/
 theorem upperCpre_band_chi1 :
-    ∃ r a₀ Ψ₀ ρ rx : ℝ, 0 < r ∧ 0 < a₀ ∧ 0 ≤ Ψ₀ ∧ 0 < ρ ∧ 0 < rx ∧
-      ∀ Kδ CM CΨ Ψ D : ℝ, 0 < Kδ → 0 < CM → 0 < CΨ → Ψ₀ ≤ Ψ → 0 < D → ∃ C c₀ : ℝ, 0 < C ∧ 1 < c₀ ∧
+    ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r : ℝ, 0 < r → r ≤ r₀ → ∀ α : ℝ, 0 < α → ∃ Ψ₀ ρ rx : ℝ, 0 ≤ Ψ₀ ∧ 0 < ρ ∧ 0 < rx ∧
+      ∀ Kδ CM CΨ Ψ : ℝ, 0 < Kδ → 0 < CM → 0 < CΨ → Ψ₀ ≤ Ψ → ∃ C : ℝ, 0 < C ∧ ∀ D : ℝ, 0 < D → ∃ c₀ : ℝ, 1 < c₀ ∧
         ∀ (P0 : CutoffParams) (c d x M : ℝ) (F ψt : ℂ → ℂ), P0.Kδ = Kδ → c₀ ≤ c →
           |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c → M ≤ CM * lam c →
           DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
@@ -299,7 +301,7 @@ theorem upperCpre_band_chi1 :
           (∀ b ∈ ball (Complex.I / 2) (1 / 32), F (-starRingEnd ℂ b) = starRingEnd ℂ (F b)) →
           (∀ v : ℝ, (F ((v : ℂ) + Complex.I / 2)).re = 0) →
           DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
-          (∀ a : ℝ, a < 0 → |a| < a₀ → ψt (a : ℂ) = ((psiUp (delta P0 c) a : ℝ) : ℂ)) →
+          (∀ a : ℝ, a < 0 → |a| < α → ψt (a : ℂ) = ((psiUp (delta P0 c) a : ℝ) : ℂ)) →
           xiStar < chi1 P0 c d → tauHat P0 c (chi1 P0 c d) = lam c * (|airyZero 1| + d) / kappaComb →
           (∀ τ : ℝ, 0 < τ → |psiDelta (delta P0 c) τ| ≤ CΨ) →
           chi1 P0 c d ≤ x → x < xiStar + rx →
@@ -308,10 +310,13 @@ theorem upperCpre_band_chi1 :
             combAmp (delta P0 c) x * Rdel (delta P0 c) x| ≤
             C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P0 c x)⁻¹) *
               (combAmp (delta P0 c) x * Rdel (delta P0 c) x) := by
-  obtain ⟨r, a₀, Ψ₀, ρ, rx, hr, ha₀, hΨ₀, hρ, hrx, hband⟩ := upperCpre_band
-  refine ⟨r, a₀, Ψ₀, ρ, rx, hr, ha₀, hΨ₀, hρ, hrx, ?_⟩
-  intro Kδ CM CΨ Ψ D hKδ hCM hCΨ hΨ₀Ψ hD
+  obtain ⟨r₀, hr₀, hband⟩ := upperCpre_band
+  refine ⟨r₀, hr₀, fun r hr hrle α hα => ?_⟩
+  obtain ⟨Ψ₀, ρ, rx, hΨ₀, hρ, hrx, hband⟩ := hband r hr hrle α hα
+  refine ⟨Ψ₀, ρ, rx, hΨ₀, hρ, hrx, ?_⟩
+  intro Kδ CM CΨ Ψ hKδ hCM hCΨ hΨ₀Ψ
   obtain ⟨C, c₀, hC, hc₀1, hmain⟩ := hband Kδ CM CΨ Ψ hKδ hCM hCΨ hΨ₀Ψ
+  refine ⟨C, hC, fun D hD => ?_⟩
   have hκ := kappaComb_pos
   have hk : 0 < kTip := by unfold kTip; have := Real.pi_pos; positivity
   have ha1 : 0 < |airyZero 1| := abs_pos.mpr (airyZero_neg 1).ne
@@ -319,7 +324,7 @@ theorem upperCpre_band_chi1 :
       2 * CΨ * (c ^ (-(1 / 6) : ℝ)) ^ 2 < |airyZero 1| / (4 * kappaComb) * kTip ^ (-(2 / 3) : ℝ) := by
     exact (eventually_poly_lt (by norm_num) (by positivity)).and (eventually_poly_lt (by norm_num) (by positivity))
   obtain ⟨c₁, hc₁⟩ := eventually_atTop.mp hev
-  refine ⟨C, max c₀ c₁, hC, lt_of_lt_of_le hc₀1 (le_max_left _ _), ?_⟩
+  refine ⟨max c₀ c₁, lt_of_lt_of_le hc₀1 (le_max_left _ _), ?_⟩
   intro P0 c d x M F ψt hKδP hc hd hM hFd hFb hFh hFre hψd hψb hψneg hξ hchi hΨ hxc hxr
   have hc₀c : c₀ ≤ c := (le_max_left _ _).trans hc
   have hc1c : c₁ ≤ c := (le_max_right _ _).trans hc

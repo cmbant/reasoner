@@ -80,6 +80,12 @@ lemma psiUp_bounded : ∃ a₂ Ψ : ℝ, 0 < a₂ ∧ 0 ≤ Ψ ∧ ∀ δ a : �
   rw [abs_le] at hre ⊢
   constructor <;> nlinarith [hre.1, hre.2, h0, h1, mul_le_mul_of_nonneg_left hδ1.le hC.le]
 
+/-- The saddle-linear phase is bounded by `Ψ` near `a = 0` (`δ < 1`): the form in which the constant `Ψ` of
+`upperCfu_Cpre_clause_neg` is exported, so that a holomorphic phase on a disc need only be bounded by `Ψ` along the real
+axis (where it is `ψ^up_δ`) for the clause to apply. -/
+def PsiUpBdd (Ψ : ℝ) : Prop :=
+  ∃ a₂ : ℝ, 0 < a₂ ∧ ∀ δ a : ℝ, 0 < δ → δ < 1 → -a₂ < a → a < 0 → |psiUp δ a| ≤ Ψ
+
 /-- **The `B0ev` clause of `C_pre` at `â`, `a < 0` side** (C11 (2), `cts:regI-vdC`; `E4`, clause
 `|C_pre - 2√(2/(3x)) Re B_{0,ev}(-a;a)| ≤ C(δ + c⁻¹)(…)` before dividing by `|B_{0,ev}|`).  For `a < 0` small, the amplitude
 split of `upperCfu_amplitude_split` with phase `ψ = ψ^up_δ(a)` (`psiUp`) and a comb remainder `F` (hypotheses of
@@ -89,7 +95,7 @@ With `M = O(λ) = O(c^{-2/3})`, `k = 4π c x/3`: the right side is `O((δ + c⁻
 needs `|B_{0,ev}(-a;a)| ≥ b₀ > 0` (not proved here: it is the nonvanishing of the removable limit `B_0(0;0)`).
 Class: proved; no input beyond the stated hypotheses. -/
 theorem upperCfu_Cpre_clause_neg :
-    ∃ r m δ₀ a₀ Ψ C₂ K₀ K₁ : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < a₀ ∧ 0 ≤ Ψ ∧ 0 < C₂ ∧ 0 < K₀ ∧ 0 ≤ K₁ ∧
+    ∃ r m δ₀ a₀ Ψ C₂ K₀ K₁ : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < a₀ ∧ 0 ≤ Ψ ∧ PsiUpBdd Ψ ∧ 0 < C₂ ∧ 0 < K₀ ∧ 0 ≤ K₁ ∧
       ∀ (a δ k c M : ℝ) (F : ℂ → ℂ), a < 0 → |a| < a₀ → 0 < δ → δ < δ₀ → etaDelta δ < m * r → 0 < k →
         0 < c → 4 * Ψ ≤ c * r ^ 2 → M ≤ 1 / 2 →
         DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
@@ -118,7 +124,7 @@ theorem upperCfu_Cpre_clause_neg :
     C0 * Real.exp (Ψ * r), 4 * (C0 * Real.exp (Ψ * r)) * Ψ / r ^ 2, hr,
     lt_min hm0 (by positivity), lt_min (lt_min hδ0 hδ3) (lt_min (by norm_num) (by positivity)),
     lt_min (lt_min ha0 ha₁) (lt_min (lt_min ha₂ hε) (lt_min (lt_min hr3 (by positivity))
-      (lt_min hr2 one_pos))), hΨ, by positivity, by positivity, by positivity, ?_⟩
+      (lt_min hr2 one_pos))), hΨ, ⟨a₂, ha₂, hpb⟩, by positivity, by positivity, by positivity, ?_⟩
   intro a δ k c M F ha ha0' hδ hδ₀ hη hk hc hΨc hM hFd hFb hFh hFre
   -- unpack the smallness hypotheses
   have hmr0 : (min m0 (m3 * r3 / r)) * r ≤ m0 * r :=

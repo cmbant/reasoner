@@ -24,7 +24,7 @@ open UpperDesign OuterStrip
 `B0ev(-a;a)` is real.  The tuple `(B, B_e, B_o)` is the amplitude split of `upperCfu_amplitude_split` for the stated `(a, δ, k, ψ, F)` (its link to the
 Hankel amplitude is `hrel`).  Class: proved. -/
 theorem upperCfu_Cpre_clause :
-    ∃ r m δ₀ a₀ Ψ C : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < a₀ ∧ 0 ≤ Ψ ∧ 0 < C ∧
+    ∃ r m δ₀ a₀ Ψ C : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < a₀ ∧ 0 ≤ Ψ ∧ PsiUpBdd Ψ ∧ 0 < C ∧
       ∀ (a δ k c M ψ : ℝ) (F : ℂ → ℂ), a ≤ 0 → |a| < a₀ → 0 < δ → δ < δ₀ → etaDelta δ < m * r → 0 < k →
         0 < c → 4 * Ψ ≤ c * r ^ 2 → M ≤ 1 / 2 → (a < 0 → ψ = psiUp δ a) → |ψ| ≤ Ψ →
         DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
@@ -41,7 +41,7 @@ theorem upperCfu_Cpre_clause :
                 deriv (fun t => virV t (a : ℂ)) s * Complex.exp (-(Complex.I * ψ * s))) ∧
           |(Be (-(((a + ψ / c : ℝ)) : ℂ))).re - (B0ev (-(a : ℂ)) (a : ℂ)).re| ≤
             C * (δ + 1 / k + M ^ 2 + 1 / c) * ‖B0ev (-(a : ℂ)) (a : ℂ)‖ := by
-  obtain ⟨rn, mn, δn, an, Ψ, C₂n, K₀, K₁, hrn, hmn, hδn, han, hΨ, hC₂n, hK₀, hK₁, hneg⟩ :=
+  obtain ⟨rn, mn, δn, an, Ψ, C₂n, K₀, K₁, hrn, hmn, hδn, han, hΨ, hΨb, hC₂n, hK₀, hK₁, hneg⟩ :=
     upperCfu_Cpre_clause_neg
   obtain ⟨rz, mz, δz, C₂z, C₁z, hrz, hmz, hδz, hC₂z, hC₁z, hzero⟩ := upperCfu_Cpre_clause_zero
   obtain ⟨b₀, ε, hb₀, hε, hlow⟩ := B0ev_saddle_norm_lower
@@ -55,7 +55,7 @@ theorem upperCfu_Cpre_clause :
   set Kz : ℝ := 4 * (C₁z * Real.exp (1 / 2 + Ψ * rz)) / rz ^ 2 * Ψ / L with hKz
   refine ⟨r, min (mn * rn / r) (mz * rz / r), min δn δz, min an ε, Ψ,
     max (max C₂n (C₂z)) (max Kn Kz) + 1, hr, lt_min (by positivity) (by positivity), lt_min hδn hδz,
-    lt_min han hε, hΨ, by positivity, ?_⟩
+    lt_min han hε, hΨ, hΨb, by positivity, ?_⟩
   intro a δ k c M ψ F ha ha0 hδ hδ₀ hη hk hc hΨc hM hψa hψ hFd hFb hFh hF0 hFre
   have hmr_n : (min (mn * rn / r) (mz * rz / r)) * r ≤ mn * rn := by
     have : (min (mn * rn / r) (mz * rz / r)) ≤ mn * rn / r := min_le_left _ _
