@@ -70,7 +70,7 @@ end FixedWeight
 
 section Proofs
 
-private lemma isIntegerCounting_singletons_of_isIntegerCounting {ν : Measure ℝ}
+lemma isIntegerCounting_singletons_of_isIntegerCounting {ν : Measure ℝ}
     (h : IsIntegerCounting ν) : ∀ x : ℝ, ∃ n : ℕ, ν {x} = n := by
   classical
   obtain ⟨S, d, -, -, rfl⟩ := h
@@ -143,7 +143,7 @@ private lemma support_eq_of_locallyFinite {ν : Measure ℝ} (hnonneg : ν (Iio 
     exact (Measure.mem_support_iff_forall x).2 fun U hU =>
       lt_of_lt_of_le hpos (measure_mono (singleton_subset_iff.2 (mem_of_mem_nhds hU)))
 
-private lemma isIntegerCounting_of_locallyFinite_singletons {ν : Measure ℝ}
+lemma isIntegerCounting_of_locallyFinite_singletons {ν : Measure ℝ}
     (hnonneg : ν (Iio 0) = 0) {Z : Set ℝ} (hZ : ∀ R : ℝ, (Z ∩ Icc 0 R).Finite)
     (hνZ : ν Zᶜ = 0) (hint : ∀ x ∈ ν.support, ∃ n : ℕ, ν {x} = n) :
     IsIntegerCounting ν := by
