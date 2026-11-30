@@ -291,6 +291,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNearBase
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNearTerminal
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNear
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNearExp
+public import FormalResearch.ModularBootstrap.Mixtures.SingleLevelSrc
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
 public import FormalResearch.ModularBootstrap.Mixtures.Ramped
