@@ -42,6 +42,26 @@ lemma psiHol_trace {δ ρ0 MY ρ1 : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (h : Ra
   · subst heq; exact psiDelta_zero hδ0 hδ1
   · exact psiDelta_pos h hgt (by rw [abs_of_pos hgt] at hτ; exact hτ)
 
+/-- `‖Ψ_hol'(0) - γ_0‖ ≤ D δ`. -/
+lemma psiHol_deriv_close {δ ρ0 MY : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (h : Rad ρ0 MY) :
+    ‖deriv (psiHol δ) 0 - (gamma0 : ℂ)‖ ≤ MY ^ (1 / 2 : ℝ) / tipC / (ρ0 / 2) * δ := by
+  have hψ : HasDerivAt (fun τ : ℂ => -virasoroPsiEps 0 (-τ)) (gamma0 : ℂ) 0 := by
+    have h1 : HasDerivAt (virasoroPsiEps 0) (gamma0 : ℂ) (-(0 : ℂ)) := by simpa using psi0_hasDerivAt
+    have h2 := h1.comp (0 : ℂ) (hasDerivAt_neg (0 : ℂ))
+    have h3 : HasDerivAt (fun τ : ℂ => -virasoroPsiEps 0 (-τ)) (-((gamma0 : ℂ) * -1)) 0 := h2.neg
+    exact h3.congr_deriv (by ring)
+  have hE : HasDerivAt (Edel δ) (deriv (Edel δ) 0) 0 :=
+    ((Edel_differentiableOn hδ0 hδ1 h).differentiableAt
+      (isOpen_ball.mem_nhds (mem_ball_self h.pos))).hasDerivAt
+  have hsum := hψ.add hE
+  have hev : (fun τ : ℂ => -virasoroPsiEps 0 (-τ) + Edel δ τ) =ᶠ[𝓝 (0 : ℂ)] psiHol δ := by
+    filter_upwards [isOpen_ball.mem_nhds (mem_ball_self h.pos)] with τ hτ
+    exact (psiHol_split h (mem_ball_zero_iff.mp hτ).le).symm
+  have hfin := hsum.congr_of_eventuallyEq hev.symm
+  rw [hfin.deriv, add_sub_cancel_left]
+  calc _ ≤ MY ^ (1 / 2 : ℝ) / tipC * δ / (ρ0 / 2) := Edel_deriv_bound hδ0 hδ1 h
+    _ = _ := by ring
+
 /-- **`E0 (ii)`.** -/
 theorem e0_extension : ∃ τ0 C : ℝ, 0 < τ0 ∧ 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
     ∃ Ψc : ℂ → ℂ, DifferentiableOn ℂ Ψc (ball (0 : ℂ) τ0) ∧
@@ -60,24 +80,7 @@ theorem e0_extension : ∃ τ0 C : ℝ, 0 < τ0 ∧ 0 < C ∧ ∀ δ : ℝ, 0 < 
     fun z hz => ?_, ?_⟩
   · exact (psiHol_bound hδ0.le hδ1.le h (mem_ball_zero_iff.mp hz).le).trans
       ((le_max_left B D).trans (by linarith))
-  · -- derivative
-    have hψ : HasDerivAt (fun τ : ℂ => -virasoroPsiEps 0 (-τ)) (gamma0 : ℂ) 0 := by
-      have h1 : HasDerivAt (virasoroPsiEps 0) (gamma0 : ℂ) (-(0 : ℂ)) := by simpa using psi0_hasDerivAt
-      have h2 := h1.comp (0 : ℂ) (hasDerivAt_neg (0 : ℂ))
-      have h3 : HasDerivAt (fun τ : ℂ => -virasoroPsiEps 0 (-τ)) (-((gamma0 : ℂ) * -1)) 0 := h2.neg
-      exact h3.congr_deriv (by ring)
-    have hE : HasDerivAt (Edel δ) (deriv (Edel δ) 0) 0 :=
-      ((Edel_differentiableOn hδ0.le hδ1.le h).differentiableAt
-        (isOpen_ball.mem_nhds (mem_ball_self h.pos))).hasDerivAt
-    have hsum := hψ.add hE
-    have hev : (fun τ : ℂ => -virasoroPsiEps 0 (-τ) + Edel δ τ) =ᶠ[𝓝 (0 : ℂ)] psiHol δ := by
-      filter_upwards [isOpen_ball.mem_nhds (mem_ball_self h.pos)] with τ hτ
-      exact (psiHol_split h (mem_ball_zero_iff.mp hτ).le).symm
-    have hfin := hsum.congr_of_eventuallyEq hev.symm
-    rw [hfin.deriv, add_sub_cancel_left]
-    have := Edel_deriv_bound hδ0.le hδ1.le h
-    calc ‖deriv (Edel δ) 0‖ ≤ MY ^ (1 / 2 : ℝ) / tipC * δ / (ρ0 / 2) := this
-      _ = D * δ := by rw [hD]; ring
+  · calc ‖deriv (psiHol δ) 0 - (gamma0 : ℂ)‖ ≤ D * δ := psiHol_deriv_close hδ0.le hδ1.le h
       _ ≤ (max B D + 1) * δ := mul_le_mul_of_nonneg_right ((le_max_right B D).trans (by linarith)) hδ0.le
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE0
