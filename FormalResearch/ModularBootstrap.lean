@@ -384,6 +384,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.HBTheoremSeq
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityAtt
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityChart
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityFullLine
+public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LangerDeriv
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityLangerShift
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityFullMeasure
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityFull
