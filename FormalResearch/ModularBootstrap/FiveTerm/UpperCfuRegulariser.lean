@@ -249,7 +249,7 @@ theorem upperCfu_regulariser_root :
     ∃ r m δ₀ C : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < C ∧
       ∀ a δ : ℝ, |a| < r → 0 < δ → δ < δ₀ → etaDelta δ < m * r →
         let σ := sigmaDelta δ a
-        ∃ R : ℂ → ℂ, DifferentiableOn ℂ R (ball (0 : ℂ) r) ∧
+        0 < σ ∧ ∃ R : ℂ → ℂ, DifferentiableOn ℂ R (ball (0 : ℂ) r) ∧
           ∀ s ∈ ball (0 : ℂ) r, ‖R s‖ ≤ C ∧ R s ≠ 0 ∧
             (1 - ((1 - δ : ℝ) : ℂ) * zetaDRefl (virV s (a : ℂ))) * R s ^ 2 = s + σ * I ∧
             (-σ < s.im →
@@ -275,9 +275,17 @@ theorem upperCfu_regulariser_root :
   have hdiff : ∀ᶠ p in 𝓝 ((0 : ℂ), (0 : ℂ)), ContDiffAt ℂ 1 slitSlope p :=
     (hG.of_le (by simp : (1 : WithTop ℕ∞) ≤ ∞)).eventually (by simp)
   obtain ⟨R1, hR1, hball⟩ := Metric.eventually_nhds_iff_ball.mp (hlo.and (hV.and hdiff))
-  refine ⟨min r0 R1, m, min (1 / 4) (min δ0 (1 / (8 * C0))), κ ^ (-(1 / 2 : ℝ)), lt_min hr0 hR1, hm,
+  obtain ⟨r2, m2, _, hr2, hm2, _, hpre⟩ := sigmaDelta_virV_preimage
+  refine ⟨min (min r0 R1) r2, min m m2, min (1 / 4) (min δ0 (1 / (8 * C0))), κ ^ (-(1 / 2 : ℝ)),
+    lt_min (lt_min hr0 hR1) hr2, lt_min hm hm2,
     lt_min (by norm_num) (lt_min hδ0 (by positivity)), Real.rpow_pos_of_pos hκ _, ?_⟩
-  intro a δ ha hδ hlt hη σ
+  intro a δ ha0 hδ hlt hη0 σ
+  have hsub : ball (0 : ℂ) (min (min r0 R1) r2) ⊆ ball (0 : ℂ) (min r0 R1) :=
+    ball_subset_ball (min_le_left _ _)
+  have ha : |a| < min r0 R1 := ha0.trans_le (min_le_left _ _)
+  have hη : etaDelta δ < m * min r0 R1 :=
+    hη0.trans_le ((mul_le_mul (min_le_left _ _) (min_le_left _ _) (lt_min (lt_min hr0 hR1) hr2).le
+      hm.le))
   have hr_le0 : min r0 R1 ≤ r0 := min_le_left _ _
   have hr_leR : min r0 R1 ≤ R1 := min_le_right _ _
   have hlt1 : δ < 1 / 4 := hlt.trans_le (min_le_left _ _)
@@ -411,7 +419,14 @@ theorem upperCfu_regulariser_root :
       · exact hne0 s hs hs0
     intro s hs
     rw [hz1a s hs, hne s hs]
-  refine ⟨R, fun s hs => (hR_diff s hs).differentiableWithinAt, fun s hs => ⟨?_, ?_, ?_, ?_⟩⟩
+  have hσ : 0 < σ := by
+    have hlt1' : 0 < etaDelta δ := (etaDelta_mem hδ hlt1).1
+    exact (hpre a δ (ha0.trans_le ((min_le_right _ _))) hlt1'
+      (hη0.trans_le (mul_le_mul (min_le_right _ _) (min_le_right _ _)
+        (lt_min (lt_min hr0 hR1) hr2).le hm2.le))).1
+  refine ⟨hσ, R, fun s hs => (hR_diff s (hsub hs)).differentiableWithinAt, fun s hs0 => ?_⟩
+  have hs := hsub hs0
+  refine ⟨?_, ?_, ?_, ?_⟩
   · rw [Complex.norm_cpow_of_ne_zero (hq_ne s hs)]
     have hre : (-(1 / 2 : ℂ)).re = -(1 / 2) := by norm_num
     have him : (-(1 / 2 : ℂ)).im = 0 := by norm_num
