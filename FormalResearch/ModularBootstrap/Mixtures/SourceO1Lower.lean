@@ -67,7 +67,7 @@ theorem foldChartOfLemmaQSrc_slope {C : CommonSource} (Q : LemmaQSrcData C) :
 def CommonSourceFeasible (src : ShiftSource) (c' T : ℝ) : Prop :=
   ∃ g : ℝ → ℝ, src.IsWeaklyFeasible (c' / 12) T g
 
-private lemma sigma_arc_eventuallyFor_src {C : CommonSource} (Q : LemmaQSrcData C)
+lemma sigma_arc_eventuallyFor_src {C : CommonSource} (Q : LemmaQSrcData C)
     {b : ℝ} (hb : 0 < b) :
     ∀ᶠ c' : ℝ in atTop,
       (3 * π) ^ (12 : ℕ) ≤ c' ∧

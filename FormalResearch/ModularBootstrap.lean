@@ -210,7 +210,13 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaZ
 public import FormalResearch.ModularBootstrap.Mixtures.SourceQuadBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceQuadLine
 public import FormalResearch.ModularBootstrap.Mixtures.SourceArc
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBBand
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLine
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNodes
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBCore
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBAux
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBArc
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBInstance
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
 public import FormalResearch.ModularBootstrap.Mixtures.Ramped

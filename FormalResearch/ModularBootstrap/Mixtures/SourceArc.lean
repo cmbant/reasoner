@@ -425,8 +425,11 @@ private lemma quad_unc_pt_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T �
     _ = ((2 * √2 * Q.C0 * Real.exp 1) * a ^ (-(2 : ℤ)) * δ₀ ^ k) * airyEnv (circleMap 0 R θ) := by
         rw [h_a_sq_inv]
 
-/-- **Quadrature + Arc Estimate (`hP_le`, `hArc_cov`, `hArc_unc`)** for `CommonSource`. -/
-theorem quad_arc_boundSrc {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' ℓ : ℝ} {N : ℕ}
+/-- **The `α`-independent core of the quadrature + arc estimate** for `CommonSource` (`hP_le`, `hArc_cov`,
+`hArc_unc`), the analogue of `quad_arc_bound_core` for `prob`: if `P - ∫_{-R}^{R} Re f ≤ μ (15 √π R) ∫ B` for every
+integrable majorant `B` of `‖f‖/e` on `‖u‖ = R` (`f = shiftedFunSrc`, holomorphic on `ball 0 (R + 1/3)`, which is supplied
+to `hdef`), then `P ≤ I_line + μ Arc_cov + μ Arc_unc` with `Arc_unc ≤ Q.arcUncConst * c' ^ (-(3 / 8 : ℝ))`. -/
+theorem quad_arc_bound_core_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' ℓ : ℝ}
     (hc' : Q.cQ ≤ c')
     (h_c12 : (3 * π) ^ (12 : ℕ) ≤ c')
     (hς_arc : Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1)
@@ -434,15 +437,15 @@ theorem quad_arc_boundSrc {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' �
     (hL'_nn : 0 ≤ L') (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
     {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
     (hYV : YVEnvBound (psiTildeSrc C.src c' g) c' R L')
-    (hD : CftCircleData airyAiC (fun n => (airyZero n : ℂ)) (Finset.Icc 1 N) R)
-    (hRp : ∀ w : ℂ, ‖w‖ = R → 0 ≤ w.im →
-      ‖(airyBiC w - I * airyAiC w) / airyAiC w‖ * airyEnv w ≤ 30 * √π)
-    (hRm : ∀ w : ℂ, ‖w‖ = R → w.im ≤ 0 →
-      ‖(airyBiC w + I * airyAiC w) / airyAiC w‖ * airyEnv w ≤ 30 * √π)
-    {k : ℕ} (hk5 : 5 ≤ k) :
-    pNodesSrc C.src c' R ℓ g k N ≤
-      (∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re) +
-        virasoroArcCov c' R T L' ℓ g k + Q.arcUncConst * c' ^ (-(3 / 8 : ℝ)) := by
+    {k : ℕ} (hk5 : 5 ≤ k) {P μ : ℝ} (hμ : 0 ≤ μ)
+    (hdef : DifferentiableOn ℂ (shiftedFunSrc C.src c' R ℓ g k) (ball (0 : ℂ) (R + 1 / 3)) →
+      ∀ {B : ℝ → ℝ}, IntervalIntegrable B volume (-π) π →
+        (∀ θ ∈ Icc (-π) π, ‖shiftedFunSrc C.src c' R ℓ g k (circleMap 0 R θ)‖ /
+          airyEnv (circleMap 0 R θ) ≤ B θ) →
+        P - (∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re) ≤
+          μ * (15 * √π * R) * ∫ θ in (-π)..π, B θ) :
+    P ≤ (∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re) +
+      μ * virasoroArcCov c' R T L' ℓ g k + μ * (Q.arcUncConst * c' ^ (-(3 / 8 : ℝ))) := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := Q.cardyNorm_pos hc' hg
   have hR_pos : 0 < R := by linarith
@@ -541,24 +544,8 @@ theorem quad_arc_boundSrc {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' �
           rw [← hB_unc_eq]
           exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hB_cov_nn) he_pos.le
         exact h_pt.trans h1
-  have h_def := airy_defect_ball_split hD (by linarith : R < R + 1 / 3) hf_diff hRp hRm hB_int hB_bd
-  have h_sum_eq : (∑ n ∈ Finset.Icc 1 N, (f (airyZero n : ℂ) / (deriv airyAiC (airyZero n : ℂ)) ^ 2)).re =
-      pNodesSrc C.src c' R ℓ g k N := by
-    unfold pNodesSrc
-    rw [Complex.re_sum]
-    refine Finset.sum_congr rfl fun n _ => ?_
-    rw [deriv_airyAiC_ofReal_src, ← Complex.ofReal_pow, Complex.div_ofReal_re]
-  have h_int_eq : (∫ x in (-R)..R, f (x : ℂ)).re = ∫ x in (-R)..R, (f (x : ℂ)).re := by
-    have hf_cont_R : ContinuousOn (fun x : ℝ => f (x : ℂ)) (Icc (-R) R) := by
-      refine hf_diff.continuousOn.comp continuous_ofReal.continuousOn fun x hx => ?_
-      rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-      exact (abs_le.mpr hx).trans_lt (by linarith)
-    exact (Complex.reCLM.intervalIntegral_comp_comm (hf_cont_R.intervalIntegrable_of_Icc (by linarith))).symm
-  have h_quad_re : pNodesSrc C.src c' R ℓ g k N - (∫ x in (-R)..R, (f (x : ℂ)).re) ≤
-      (15 * √π * R) * ∫ θ in (-π)..π, B θ := by
-    have hre := (Complex.abs_re_le_norm _).trans h_def
-    rw [Complex.sub_re, h_sum_eq, h_int_eq] at hre
-    exact (abs_le.mp hre).2
+  have h_quad_re : P - (∫ x in (-R)..R, (f (x : ℂ)).re) ≤
+      μ * (15 * √π * R) * ∫ θ in (-π)..π, B θ := hdef hf_diff hB_int hB_bd
   have h_unc_int : (15 * √π * R) * ∫ θ in (-π)..π, B_unc θ ≤
       Q.arcUncConst * c' ^ (-(3 / 8 : ℝ)) := by
     have h_meas_le : ∫ θ in (-π)..π, B_unc θ ≤ 4 * δ₀ * M_unc := by
@@ -627,6 +614,59 @@ theorem quad_arc_boundSrc {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' �
     unfold virasoroArcCov; rfl
   rw [hB_split, mul_add] at h_quad_re
   dsimp only [f] at h_quad_re
-  linarith only [h_quad_re, h_cov_eq, h_unc_int]
+  have h1 : μ * ((15 * √π * R) * ∫ θ in (-π)..π, B_unc θ) ≤
+      μ * (Q.arcUncConst * c' ^ (-(3 / 8 : ℝ))) := mul_le_mul_of_nonneg_left h_unc_int hμ
+  have h2 : μ * (15 * √π * R) * ∫ θ in (-π)..π, B_cov θ =
+      μ * virasoroArcCov c' R T L' ℓ g k := by rw [mul_assoc, h_cov_eq]
+  have h3 : μ * (15 * √π * R) * ∫ θ in (-π)..π, B_unc θ =
+      μ * ((15 * √π * R) * ∫ θ in (-π)..π, B_unc θ) := by ring
+  linarith only [h_quad_re, h1, h2, h3]
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.quad_arc_bound_core_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms quad_arc_bound_core_src
+
+/-- **Quadrature + Arc Estimate (`hP_le`, `hArc_cov`, `hArc_unc`)** for `CommonSource`, at the Airy zeros
+(`μ = 1`). -/
+theorem quad_arc_boundSrc {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' ℓ : ℝ} {N : ℕ}
+    (hc' : Q.cQ ≤ c')
+    (h_c12 : (3 * π) ^ (12 : ℕ) ≤ c')
+    (hς_arc : Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1)
+    (hR_10 : 10 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
+    (hL'_nn : 0 ≤ L') (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
+    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    (hYV : YVEnvBound (psiTildeSrc C.src c' g) c' R L')
+    (hD : CftCircleData airyAiC (fun n => (airyZero n : ℂ)) (Finset.Icc 1 N) R)
+    (hRp : ∀ w : ℂ, ‖w‖ = R → 0 ≤ w.im →
+      ‖(airyBiC w - I * airyAiC w) / airyAiC w‖ * airyEnv w ≤ 30 * √π)
+    (hRm : ∀ w : ℂ, ‖w‖ = R → w.im ≤ 0 →
+      ‖(airyBiC w + I * airyAiC w) / airyAiC w‖ * airyEnv w ≤ 30 * √π)
+    {k : ℕ} (hk5 : 5 ≤ k) :
+    pNodesSrc C.src c' R ℓ g k N ≤
+      (∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re) +
+        virasoroArcCov c' R T L' ℓ g k + Q.arcUncConst * c' ^ (-(3 / 8 : ℝ)) := by
+  have hR_pos : 0 < R := by linarith
+  have h := quad_arc_bound_core_src Q hc' h_c12 hς_arc hR_10 hR_ub hL'_nn hℓ_nn hℓ_half hg hYV hk5
+    (P := pNodesSrc C.src c' R ℓ g k N) (μ := 1) zero_le_one ?_
+  · linarith only [h]
+  intro hf_diff B hB_int hB_bd
+  have h_def := airy_defect_ball_split hD (by linarith : R < R + 1 / 3) hf_diff hRp hRm hB_int hB_bd
+  set f := shiftedFunSrc C.src c' R ℓ g k
+  have h_sum_eq : (∑ n ∈ Finset.Icc 1 N, (f (airyZero n : ℂ) / (deriv airyAiC (airyZero n : ℂ)) ^ 2)).re =
+      pNodesSrc C.src c' R ℓ g k N := by
+    unfold pNodesSrc
+    rw [Complex.re_sum]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    rw [deriv_airyAiC_ofReal_src, ← Complex.ofReal_pow, Complex.div_ofReal_re]
+  have h_int_eq : (∫ x in (-R)..R, f (x : ℂ)).re = ∫ x in (-R)..R, (f (x : ℂ)).re := by
+    have hf_cont_R : ContinuousOn (fun x : ℝ => f (x : ℂ)) (Icc (-R) R) := by
+      refine hf_diff.continuousOn.comp continuous_ofReal.continuousOn fun x hx => ?_
+      rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
+      exact (abs_le.mpr hx).trans_lt (by linarith)
+    exact (Complex.reCLM.intervalIntegral_comp_comm (hf_cont_R.intervalIntegrable_of_Icc (by linarith))).symm
+  have hre := (Complex.abs_re_le_norm _).trans h_def
+  rw [Complex.sub_re, h_sum_eq, h_int_eq] at hre
+  rw [one_mul]
+  exact (abs_le.mp hre).2
 
 end FormalResearch.ModularBootstrap.Mixtures
