@@ -20,14 +20,9 @@ form: the constants `(c_0, γ_0)` are arbitrary reals (in the application `c_0^*
   `c/12 + c x²/3 ≥ c/Λ_V + A_opt c^{1/3} + c_0 + c_1^Langer c^{-1/3} + d_2 c^{-2/3} - C_- c^{-1} log c`,
   `d_2 = (2 c_0/A_opt) c_1^Langer - A_opt γ_0` (`d2Of`).
   (If the phase is large, `τ(x) ≥ τ(ξ_* + 1/(10π))`, the dimension exceeds the target by a linear amount.)
-* `LowerPhaseStatement prob c₀ γ₀ C` is the statement `gp:L` for the fixed-weight problem `prob`: every weakly feasible
-  test at `(c/12, T)` has a first-site phase `≥ τ_*(c) - C c^{-2} log c` below the threshold `T`.  It is **a named
-  hypothesis** (it is the content of `cts:lower-main` and is not proved in this file).
-* `delta_best_ge_of_phase` and `spinless_lower_of_phase`: **the lower half of `thm:spinless-expansion` (and of
-  `thm:fixed-weight-expansion`), conditional on `LowerPhaseStatement`**:
-  `Δ_best(c) ≥ c/Λ_V + A_opt c^{1/3} + c_0 + c_1^Langer c^{-1/3} + d_2 c^{-2/3} - C_- c^{-1} log c`.
 
-The chart conversion is unconditional; only the last two theorems carry the hypothesis `LowerPhaseStatement`.
+The sharp log-free statement `LowerPhaseStatementSharp` and the lower half of the expansion are in `LowerPhaseSharp`
+(`delta_best_ge_of_phase_sharp`, `spinless_lower_of_phase_sharp`); the chart conversion here is unconditional.
 -/
 
 @[expose] public section
@@ -409,66 +404,8 @@ theorem dimension_ge_of_phase_ge (c0 γ0 C : ℝ) (hC : 0 ≤ C) :
     rw [hlin', hMt] at hpoly
     nlinarith only [h1, hcmono, hexp, hexp2, hpoly, hCu]
 
-/-! ### The lower half of the expansion, conditional on the phase statement `gp:L` -/
-
-/-- **The phase statement `gp:L`** for the fixed-weight problem `prob` (with `c = c'`, resp. `c̃`): for every weakly
-feasible test at `(c/12, T)` there is a point `x > ξ_*` of phase `τ(x) ≥ τ_*(c) - C c^{-2} log c` with
-`c x²/3 ≤ T` (i.e. the largest sign change `t_1(g) ≤ T` is at phase at least `τ_* - C c^{-2} log c`).
-This is a **named hypothesis** here; it is the conclusion of `cts:lower-main` (not proved in this file). -/
-def LowerPhaseStatement (prob : FixedWeightProblem) (c0 γ0 C : ℝ) : Prop :=
-  ∃ c₂ : ℝ, ∀ c : ℝ, c₂ ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ), prob.IsWeaklyFeasible (c / 12) T g →
-    ∃ x : ℝ, xiStar < x ∧ tauStar c0 γ0 c - C * c ^ (-2 : ℝ) * Real.log c ≤ tauPhase x ∧
-      c / 3 * x ^ 2 ≤ T
-
-/-- **Lower half of `thm:spinless-expansion` / `thm:fixed-weight-expansion`**, conditional on `gp:L`
-(`LowerPhaseStatement`): `Δ_best(c) ≥ c/Λ_V + A_opt c^{1/3} + c_0 + c_1^Langer c^{-1/3} + d_2 c^{-2/3}
-- C_- c^{-1} log c`.  The chart conversion is the unconditional `dimension_ge_of_phase_ge`. -/
-theorem delta_best_ge_of_phase (prob : FixedWeightProblem) (c0 γ0 C : ℝ) (hC : 0 ≤ C)
-    (hL : LowerPhaseStatement prob c0 γ0 C) :
-    ∃ Cm c₁ : ℝ, ∀ c : ℝ, c₁ ≤ c →
-      c / lambdaV + Aopt * c ^ (1 / 3 : ℝ) + c0 + c1Langer * c ^ (-(1 / 3) : ℝ) +
-        d2Of c0 γ0 * c ^ (-(2 / 3) : ℝ) - Cm * c ^ (-1 : ℝ) * Real.log c ≤ prob.Delta_best c := by
-  obtain ⟨Cm, c₁, hc₁, hconv⟩ := dimension_ge_of_phase_ge c0 γ0 C hC
-  obtain ⟨c₂, hc₂⟩ := hL
-  refine ⟨Cm, max (max c₁ c₂) (12 * prob.totalShift), fun c hc => ?_⟩
-  have hc1 : c₁ ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
-  have hc2 : c₂ ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
-  have hsh : 12 * prob.totalShift ≤ c := (le_max_right _ _).trans hc
-  have hne : {T : ℝ | 0 < T ∧ ∃ g, prob.IsFeasible (c / 12) T g}.Nonempty :=
-    prob.feasible_nonempty hsh
-  unfold FixedWeightProblem.Delta_best FixedWeightProblem.T_V
-  have hT : c / lambdaV + Aopt * c ^ (1 / 3 : ℝ) + c0 + c1Langer * c ^ (-(1 / 3) : ℝ) +
-        d2Of c0 γ0 * c ^ (-(2 / 3) : ℝ) - Cm * c ^ (-1 : ℝ) * Real.log c - c / 12 ≤
-      sInf {T : ℝ | 0 < T ∧ ∃ g, prob.IsFeasible (c / 12) T g} := by
-    refine le_csInf hne ?_
-    rintro T ⟨_, g, hg⟩
-    obtain ⟨x, hx, hτ, hxT⟩ := hc₂ c hc2 T g hg.isWeaklyFeasible
-    have := hconv c hc1 x hx hτ
-    linarith only [this, hxT]
-  linarith only [hT]
-
-/-- The Virasoro instance of `delta_best_ge_of_phase` (`thm:spinless-expansion`, lower half, conditional on
-`gp:L`); `c = c'` is the paper's `c' = c - 1`, i.e. the problem's `c̃`.  With
-`(c_0, γ_0) = (c0StarOf g1, gamma0Of g1 g3)` the constants are those of `cts:main`, `cts:g3-gamma0`
-(`d2Of_c0StarOf`). -/
-theorem spinless_lower_of_phase (c0 γ0 C : ℝ) (hC : 0 ≤ C)
-    (hL : LowerPhaseStatement virasoroProblem c0 γ0 C) :
-    ∃ Cm c₁ : ℝ, ∀ c : ℝ, c₁ ≤ c →
-      c / lambdaV + Aopt * c ^ (1 / 3 : ℝ) + c0 + c1Langer * c ^ (-(1 / 3) : ℝ) +
-        d2Of c0 γ0 * c ^ (-(2 / 3) : ℝ) - Cm * c ^ (-1 : ℝ) * Real.log c ≤
-      virasoroProblem.Delta_best c :=
-  delta_best_ge_of_phase virasoroProblem c0 γ0 C hC hL
-
 end FormalResearch.ModularBootstrap.FiveTerm
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.dimension_ge_of_phase_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.FiveTerm.dimension_ge_of_phase_ge
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.delta_best_ge_of_phase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.ModularBootstrap.FiveTerm.delta_best_ge_of_phase
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.spinless_lower_of_phase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.ModularBootstrap.FiveTerm.spinless_lower_of_phase

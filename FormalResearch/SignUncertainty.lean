@@ -669,6 +669,7 @@ public import FormalResearch.SignUncertainty.FctCompDTargets
 public import FormalResearch.SignUncertainty.FctCompDPart1
 public import FormalResearch.SignUncertainty.FctCompDPart2a
 public import FormalResearch.SignUncertainty.FctCompDPart2
+public import FormalResearch.SignUncertainty.EntireDivFinset
 public import FormalResearch.SignUncertainty.AirySquareKernel
 public import FormalResearch.SignUncertainty.AirySquareBound
 public import FormalResearch.SignUncertainty.AirySquareSimple
@@ -1028,7 +1029,7 @@ Umbrella collecting sign-uncertainty theorems and Cohn–Elkies analytic lemmas:
 * `FormalResearch.SignUncertainty.FctEdgeIbp` (`fct:edge-ibp`, Lemma FCT.5a, `constant_terms_five.tex`, F2a leaf; proved, unconditional): `edgeW`, `fct_edge_ibp_cutoff` (Part (1): removing an edge cutoff with Abel regularisation `e^{-ετ²}`), `fct_edge_ibp_shoulder` (Part (2): shoulder estimate under the corrected derivative range `1 ≤ k ≤ n` matching `Φ ∈ C^{n+1}`), and bundled `fct_edge_ibp`.
 * `FormalResearch.SignUncertainty.FctCuspEdgeIbp`, `FctCuspEdgeInner`, `FctCuspEdgeSmall`, `FctCuspEdgeLarge`, `FctCuspEdge` (`fct:cusp-edge`, Lemma FCT.7a, `constant_terms_five.tex`, F2a leaf; proved, unconditional): `CuspAmplitude`, `CuspProfile`, `cuspEdgeJ`, and `fct_cusp_edge` (`‖J_c(L)‖ ≤ C (1 + c^{2/3} L)^{-α - 1}` uniformly for `c ≥ 1`, `L ≥ 0`, `0 < α < 2`, as in the paper).
 * `FormalResearch.SignUncertainty.FctCompDStrip`, `FctCompDCauchy`, `FctCompDTargets`, `FctCompDPart1`, `FctCompDPart2a`, `FctCompDPart2` (`fct:comp-D`, Lemma FCT.3, `constant_terms_five.tex`, F2a leaf; proved, unconditional): `fct_comp_D_part1` (localized strip outer compensator `v = v₀ + v₁ + v_α`, zeroed moments `0..4`, exact inner form `(fct:v-inner)`, all-order derivative/phase/tail/interior bounds, and all-order global closed-strip bound `norm_iteratedDeriv_stripCompGExt_le` on `S̄` repairing the paper's omission of `g_D''`), `fct_comp_D_part2` (`(fct:cos-pen)`, exact cosine identity for `H_*`, `(fct:curv-p-int)` for `p ≤ 2`, inner integral `∫_0^{3δ_L} D_*`, `(fct:bump-1L)`, and `(fct:bump-2L)`), and `fct_comp_D_part3` (exact Cauchy phase-curvature identities `(fct:cauchy-curv)` for all `m ≥ 1` with `O_m(M τ₁³)` specialization and `m = 1` leading constants `-(π/4)`, `-(π/12)`).
-* `FormalResearch.SignUncertainty.AirySquareKernel`, `AirySquareBound`, `AirySquareSimple`, `AiryNodeSquare`,
+* `FormalResearch.SignUncertainty.EntireDivFinset` (division of an entire function by `at47_pr A`), `AirySquareKernel`, `AirySquareBound`, `AirySquareSimple`, `AiryNodeSquare`,
   `AiryActiveHeight`, `CeTerminalDeflation`, `AiryNodeSign` (`lem:al-kernel`, `lem:al-reference-positive`,
   `lem:airy-square-bound`, `thm:airy-square-attained` (1)-(3) for distinct sites, `lem:airy-node-square`,
   `lem:deflation-identity`, `lem:airy-shell-buffer`, `lem:airy-active-height` (1)-(4), `lem:ce-terminal-deflation`,
