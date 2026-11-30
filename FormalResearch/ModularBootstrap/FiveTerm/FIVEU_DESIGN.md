@@ -383,6 +383,16 @@ before `D`.
   `j = 1` (`ρ_U(y) ~ (4/3)y`, so `M_c' ≍ c'(1+x)`); the conclusion `|(χ^sh)'''| ≤ C(χ^sh)'/a²` holds with the weighted bounds
   `|M_c''| ≤ Cc'`, `|M_c'''| ≤ Cc'(1+x)^{-1}`. Fixed in the TeX (QIprojects session branch, 2026-11-30); no statement changes.
 
+* `cts:Ihalf-bnds` (Lean `e4b`): the Airy-square input actually used is the Abel integral
+  `int_0^infty s^{-1/2} Ai(s + 2^{2/3}x) ds = 2^{2/3} pi Ai(x)^2` (`integral_rpow_neg_half_airyAi`), worth citing in that
+  form; the `min(tau, v^{-1})` in the `Delta I - M` upper bound can be `tau`; the DLMF 9.7.9-10 asymptotics for
+  `E_J(v,0+)` are replaced by the exact energy identity `pi(Ai'(-v)^2 + v Ai(-v)^2) = sqrt v + O(...)`. Proof-presentation
+  points, not errors.
+* C11 (2), line 966 (Lean `upperCfu_hankel_of_e1_e2`): applying SD_H needs `EdgeHankelHyp` for the concrete comb on the
+  full strip, i.e. normal convergence and strip regularity of `B_D` from the site geometry (E1); the paper leaves this
+  implicit. `Phi_tilde` is Hermitian (`Phit_neg_conj`) only after the `-i pi` normalisation: the logarithm itself
+  satisfies `L(-conj b) = conj L(b) + 2 pi i`.
+
 ## 6. Finding (K7 is not applied verbatim)
 
 `cts:upper-design` (3) says K7 "applies verbatim" to `h_0 = E_delta B_D`. K7's hypotheses (i)-(ii) (analytic on
