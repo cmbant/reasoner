@@ -905,6 +905,19 @@ public import FormalResearch.ModularBootstrap.Integrality.HBReserveTest
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveMixtureAux
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveAiry
+public import FormalResearch.ModularBootstrap.Integrality.ChebUKernel
+public import FormalResearch.ModularBootstrap.Integrality.HBSiteRepair
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundMeasure
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundAnalysis
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundNumerics
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundTail
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundShell
+public import FormalResearch.ModularBootstrap.Integrality.HBSiteMass
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGlue
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerMeasure
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGeom
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerConstruct
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGap
 
 /-!
 # Modular Bootstrap at Large Central Charge
