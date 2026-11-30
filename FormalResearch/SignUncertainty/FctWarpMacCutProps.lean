@@ -88,7 +88,7 @@ theorem saddleCut_props {P : ℕ → ℝ} {m₁ w : ℝ} {χ : ℝ → ℝ} (hwP
       (∀ z ∈ win0, iteratedDeriv 2 p z ≤ -m₁) → iteratedDeriv 2 p 1 = -1 →
       ContDiff ℝ ∞ (saddleCut w χ p) ∧ (∀ y, 0 ≤ saddleCut w χ p y ∧ saddleCut w χ p y ≤ 1) ∧
       (∀ y, w / 2 < |y - 1| → saddleCut w χ p y = 0) ∧ (∀ y, |y - 1| ≤ w / 12 → saddleCut w χ p y = 1) ∧
-      ∀ j : ℕ, ∀ y ∈ win0, |iteratedDeriv j (saddleCut w χ p) y| ≤ Kρ j := by
+      ∀ j : ℕ, ∀ y : ℝ, |iteratedDeriv j (saddleCut w χ p) y| ≤ Kρ j := by
   subst hwP
   set w := chartW P m₁ with hw
   have hw0 : 0 < w := chartW_pos P m₁
@@ -151,13 +151,14 @@ theorem saddleCut_props {P : ℕ → ℝ} {m₁ w : ℝ} {χ : ℝ → ℝ} (hwP
     (fun x _ => mem_univ _) (fun j x _ => hPχ j _) hPχ0 (fun _ _ => le_rfl) zero_le_one
     (fun x _ => by simpa using (abs_of_nonneg (hχ01 _).1).le.trans (hχ01 _).2)
   refine ⟨hcd, h01, hzero, hone, ?_⟩
-  intro j y hy
+  intro j y
   by_cases hV : y ∈ Ioo (1 - w) (1 + w)
   · rw [(hcompEq y hV).iteratedDeriv_eq j]
     have := hcomp.bound j y hV
-    have hy0 : 0 < y := by linarith [hy.1]
+    have hyw := hVsub hV
+    have hy0 : 0 < y := by linarith [hyw.1]
     have hI : (y ^ j)⁻¹ ≤ (4 / 3) ^ j := by
-      have : (y ^ j)⁻¹ ≤ ((3 / 4 : ℝ) ^ j)⁻¹ := inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hy.1 j)
+      have : (y ^ j)⁻¹ ≤ ((3 / 4 : ℝ) ^ j)⁻¹ := inv_anti₀ (by positivity) (pow_le_pow_left₀ (by norm_num) hyw.1 j)
       calc (y ^ j)⁻¹ ≤ ((3 / 4 : ℝ) ^ j)⁻¹ := this
         _ = (4 / 3) ^ j := by rw [← inv_pow]; norm_num
     refine this.trans ?_
