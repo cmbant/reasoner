@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassWindow
+public import FormalResearch.ModularBootstrap.Mixtures.SourceCardyWindow
 
 /-!
 # Generic shrinking-window machinery (`dsl:hb-shrinking-raw`)
@@ -27,11 +28,11 @@ open FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Crossing
   FormalResearch.Special FormalResearch.SignUncertainty FormalResearch.ArgPrinciple
 /-- Local finiteness of a spectral measure when the crossing measure has no mass below a positive
 threshold `τ0`, except for finitely many positive atoms. -/
-lemma spectral_locFin_of_sites {prob : FixedWeightProblem} {c : ℝ} (hc : 0 < c)
-    (ha : prob.totalShift ≤ c / 12) (meas : AdmissibleCrossingMeasure prob (c / 12))
+lemma spectral_locFin_of_sites {C : CommonSource} {c : ℝ} (hc : 0 < c)
+    (ha : 12 * C.a₀ ≤ c) (meas : SourceCrossingMeasure C.src (c / 12))
     {F : Set ℝ} (hF : F.Finite) (hF_pos : ∀ x ∈ F, 0 < x) {τ0 : ℝ} (hτ0 : 0 < τ0)
     (hcov : meas.ν (F ∪ Ici τ0)ᶜ = 0) :
-    IsLocallyFiniteMeasure (spectralMeasure prob c meas.ν) := by
+    IsLocallyFiniteMeasure (spectralMeasureSrc C.src c meas.ν) := by
   classical
   have hS_fin : (F ∪ {τ0}).Finite := hF.union (Set.finite_singleton _)
   have hS_ne : hS_fin.toFinset.Nonempty := ⟨τ0, hS_fin.mem_toFinset.mpr (Or.inr rfl)⟩
@@ -40,8 +41,7 @@ lemma spectral_locFin_of_sites {prob : FixedWeightProblem} {c : ℝ} (hc : 0 < c
     rcases hS_fin.mem_toFinset.mp hτ_mem with h | h
     · exact hF_pos _ h
     · rw [mem_singleton_iff.mp h]; exact hτ0
-  have hgap : Duality.IsAtGap meas τ_min := by
-    unfold Duality.IsAtGap
+  have hgap : meas.ν (Iio τ_min) = 0 := by
     refine measure_mono_null (fun t ht => ?_) hcov
     intro hmem
     have hle : τ_min ≤ t := by
@@ -49,7 +49,7 @@ lemma spectral_locFin_of_sites {prob : FixedWeightProblem} {c : ℝ} (hc : 0 < c
       · exact hτ_le t (hS_fin.mem_toFinset.mpr (Or.inl htF))
       · exact (hτ_le τ0 (hS_fin.mem_toFinset.mpr (Or.inr rfl))).trans ht_ge
     exact absurd ht (not_lt.mpr hle)
-  exact isLocallyFiniteMeasure_spectralMeasure prob hc ha meas hτ_pos hgap
+  exact isLocallyFiniteMeasure_spectralMeasureSrc C hc ha meas hτ_pos hgap
 
 /-- The support of a function vanishing off a closed set lies in that set. -/
 lemma tsupport_subset_of_zero_off {f : ℝ → ℝ} {K : Set ℝ} (hK : IsClosed K)
@@ -117,30 +117,30 @@ lemma markov_tail {ν : Measure ℝ} {w G : ℝ → ℝ} {I W Wc : Set ℝ} (hI 
 
 /-- Spectral-weight ratio near one, uniformly on a bounded Airy window. For `Q₀ = π/ξ_* + 1` and
 `Q₀ |t - t₀| ≤ 1`, the ratio `w(t₀)/w(t)` of spectral weights is within `3ε + 2 Q₀ |t - t₀|` of one. -/
-lemma sw_ratio_near_one (prob : FixedWeightProblem) {M : ℝ} (hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
-    ∃ c₀ : ℝ, max 1 (24 * prob.totalShift) ≤ c₀ ∧
+lemma sw_ratio_near_one (C : CommonSource) {M : ℝ} (_hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
+    ∃ c₀ : ℝ, max (max 1 (24 * C.a₀)) (12 * C.a₀) ≤ c₀ ∧
       ∀ {c t t₀ : ℝ}, c₀ ≤ c → 0 < t → 0 < t₀ → |uAiry c t| ≤ M → |uAiry c t₀| ≤ M →
         (Real.pi / xiStar + 1) * |t - t₀| ≤ 1 →
-        |spectralWeight prob c t₀ / spectralWeight prob c t - 1| ≤
+        |spectralWeightSrc C.src c t₀ / spectralWeightSrc C.src c t - 1| ≤
           3 * ε + 2 * (Real.pi / xiStar + 1) * |t - t₀| := by
   have hmin : 0 < min ε 1 := lt_min hε one_pos
-  obtain ⟨c₀, hc₀, H⟩ := cardyV_mul_jAiry_window_ratio prob hM (min ε 1) hmin
+  obtain ⟨c₀, hc₀, H⟩ := src_cardyV_mul_jAiry_window_ratio C (M := M) (min ε 1) hmin
   refine ⟨c₀, hc₀, fun {c t t₀} hc ht ht₀ hu hu₀ hh => ?_⟩
-  have hc0 : 0 < c := lt_of_lt_of_le (lt_of_lt_of_le one_pos (le_max_left _ _)) (le_trans hc₀ hc)
-  have hc12 : prob.totalShift ≤ c / 12 := by
-    have : 24 * prob.totalShift ≤ c := le_trans (le_max_right _ _) (le_trans hc₀ hc)
-    linarith
+  have hc0 : 0 < c := lt_of_lt_of_le one_pos
+    (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_trans hc₀ hc))
+  have hc12 : 12 * C.a₀ ≤ c := by
+    exact le_trans (le_max_right _ _) (le_trans hc₀ hc)
   obtain ⟨hx, hx0, hratio, hE, hq⟩ := H hc ht ht₀ hu hu₀
-  have hV : 0 < prob.cardyV (c / 12) t := prob.cardyV_pos hc12 ht
-  have hV₀ : 0 < prob.cardyV (c / 12) t₀ := prob.cardyV_pos hc12 ht₀
+  have hV : 0 < C.src.cardyV (c / 12) t := C.cardyV_pos_of hc12 ht
+  have hV₀ : 0 < C.src.cardyV (c / 12) t₀ := C.cardyV_pos_of hc12 ht₀
   have hJ : 0 < jAiry c t := jAiry_pos hc0 ht
   have hJ₀ : 0 < jAiry c t₀ := jAiry_pos hc0 ht₀
-  have hX : spectralWeight prob c t₀ / spectralWeight prob c t =
-      (prob.cardyV (c / 12) t * jAiry c t) / (prob.cardyV (c / 12) t₀ * jAiry c t₀) := by
-    unfold spectralWeight
+  have hX : spectralWeightSrc C.src c t₀ / spectralWeightSrc C.src c t =
+      (C.src.cardyV (c / 12) t * jAiry c t) / (C.src.cardyV (c / 12) t₀ * jAiry c t₀) := by
+    unfold spectralWeightSrc
     field_simp
   rw [hX]
-  set P := (prob.cardyV (c / 12) t * jAiry c t) / (prob.cardyV (c / 12) t₀ * jAiry c t₀) with hP
+  set P := (C.src.cardyV (c / 12) t * jAiry c t) / (C.src.cardyV (c / 12) t₀ * jAiry c t₀) with hP
   set E := c * (2 * Real.pi / 3) * (Real.sqrt (3 * t / c) - Real.sqrt (3 * t₀ / c)) with hEdef
   set q := Real.pi / min (Real.sqrt (3 * t / c)) (Real.sqrt (3 * t₀ / c)) with hqdef
   have hq_le : q ≤ Real.pi / xiStar + 1 := by
@@ -304,20 +304,20 @@ lemma setIntegral_split_of_subset {ν : Measure ℝ} {f : ℝ → ℝ} {I W : Se
         (hf.mono_set sdiff_subset)
 
 /-- The spectral weight is integrable on the isolating window once the spectral measure is locally finite. -/
-lemma spectralWeight_integrableOn_shrinkW (prob : FixedWeightProblem) {c : ℝ} (hc : 0 < c)
-    (hcs : prob.totalShift ≤ c / 12) (ν : Measure ℝ)
-    [IsLocallyFiniteMeasure (spectralMeasure prob c ν)] {z r : ℝ} (hr : 0 < r) :
-    IntegrableOn (spectralWeight prob c) (shrinkW c z r) ν := by
-  have hT : Integrable (tentOut z r r) (spectralMeasure prob c ν) :=
+lemma spectralWeight_integrableOn_shrinkW (C : CommonSource) {c : ℝ} (hc : 0 < c)
+    (hcs : 12 * C.a₀ ≤ c) (ν : Measure ℝ)
+    [IsLocallyFiniteMeasure (spectralMeasureSrc C.src c ν)] {z r : ℝ} (hr : 0 < r) :
+    IntegrableOn (spectralWeightSrc C.src c) (shrinkW c z r) ν := by
+  have hT : Integrable (tentOut z r r) (spectralMeasureSrc C.src c ν) :=
     (continuous_tentOut z r r).integrable_of_hasCompactSupport
       (tentOut_hasCompactSupport hr (R := r + r) le_rfl)
-  rw [integrable_spectralMeasure_iff prob hc hcs ν (continuous_tentOut z r r)] at hT
-  have hT2 : IntegrableOn (fun t => spectralWeight prob c t * tentOut z r r (uAiry c t))
+  rw [integrable_spectralMeasureSrc_iff C hc hcs ν (continuous_tentOut z r r)] at hT
+  have hT2 : IntegrableOn (fun t => spectralWeightSrc C.src c t * tentOut z r r (uAiry c t))
       (shrinkW c z r) ν := hT.mono_set fun t ht => ht.1
   unfold IntegrableOn at hT2 ⊢
-  refine Integrable.mono' hT2 (measurable_spectralWeight prob c).aestronglyMeasurable ?_
+  refine Integrable.mono' hT2 (measurable_spectralWeightSrc C.src c).aestronglyMeasurable ?_
   filter_upwards [ae_restrict_mem (measurableSet_shrinkW c z r)] with t ht
-  have hpos := spectralWeight_pos hc hcs ht.1
+  have hpos := spectralWeightSrc_pos hc hcs ht.1
   have hu : |uAiry c t - z| ≤ r := by
     rw [abs_le]
     have := ht.2
@@ -359,20 +359,20 @@ lemma shrinkI_subset_eventually {c T h : ℕ → ℝ} {z r : ℝ} (hc : Tendsto 
 /-- **Inner shrinking mass, the limit.** For a window around a node with window limit `ω`, the spectral weight
 integrated over the physical shrinking window `{|t - T_n| ≤ h_n}` tends to `ω`, given the Markov tail
 `∫_{Wc} G w → 0` and `G ≥ 1` a.e. on the difference `W \ I`. -/
-theorem inner_integral_tendsto (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {z r ω : ℝ}
+theorem inner_integral_tendsto (C : CommonSource) {c T h : ℕ → ℝ} {z r ω : ℝ}
     (hc : Tendsto c atTop atTop) (hr : 0 < r)
     (hT : Tendsto (fun n => uAiry (c n) (T n)) atTop (𝓝 z)) (hTpos : ∀ᶠ n in atTop, 0 < T n)
     (hh_pos : ∀ᶠ n in atTop, 0 < h n) (hh_o : Tendsto h atTop (𝓝 0))
-    (ν : ℕ → Measure ℝ) (hloc : ∀ᶠ n in atTop, IsLocallyFiniteMeasure (spectralMeasure prob (c n) (ν n)))
-    (hWin : Tendsto (fun n => (spectralMeasure prob (c n) (ν n) (Ioo (z - r) (z + r))).toReal)
+    (ν : ℕ → Measure ℝ) (hloc : ∀ᶠ n in atTop, IsLocallyFiniteMeasure (spectralMeasureSrc C.src (c n) (ν n)))
+    (hWin : Tendsto (fun n => (spectralMeasureSrc C.src (c n) (ν n) (Ioo (z - r) (z + r))).toReal)
       atTop (𝓝 ω))
     (G : ℕ → ℝ → ℝ) (hG_nn : ∀ᶠ n in atTop, ∀ t, 0 ≤ G n t)
     (hG_ge : ∀ᶠ n in atTop, ∀ᵐ t ∂(ν n), t ∈ shrinkW (c n) z r \ shrinkI (T n) (h n) → 1 ≤ G n t)
     (hGint : ∀ᶠ n in atTop,
-      IntegrableOn (fun t => G n t * spectralWeight prob (c n) t) (shrinkWc (c n) z r) (ν n))
-    (hmom : Tendsto (fun n => ∫ t in shrinkWc (c n) z r, G n t * spectralWeight prob (c n) t ∂(ν n))
+      IntegrableOn (fun t => G n t * spectralWeightSrc C.src (c n) t) (shrinkWc (c n) z r) (ν n))
+    (hmom : Tendsto (fun n => ∫ t in shrinkWc (c n) z r, G n t * spectralWeightSrc C.src (c n) t ∂(ν n))
       atTop (𝓝 0)) :
-    Tendsto (fun n => ∫ t in shrinkI (T n) (h n), spectralWeight prob (c n) t ∂(ν n)) atTop (𝓝 ω) := by
+    Tendsto (fun n => ∫ t in shrinkI (T n) (h n), spectralWeightSrc C.src (c n) t ∂(ν n)) atTop (𝓝 ω) := by
   have hL := eventually_xi_half_le hc hT
   have hξ := xiStar_pos
   have hLpos : 0 < 6 * betaTip / xiStar := by have := betaTip_pos; positivity
@@ -386,44 +386,44 @@ theorem inner_integral_tendsto (prob : FixedWeightProblem) {c T h : ℕ → ℝ}
     rw [Real.dist_eq] at hn
     exact hn
   have hcpos : ∀ᶠ n in atTop, 1 ≤ c n := hc.eventually_ge_atTop 1
-  have hcs : ∀ᶠ n in atTop, prob.totalShift ≤ c n / 12 ∧ 0 < c n := by
-    filter_upwards [hc.eventually_ge_atTop (12 * prob.totalShift), hc.eventually_gt_atTop 0]
+  have hcs : ∀ᶠ n in atTop, 12 * C.a₀ ≤ c n ∧ 0 < c n := by
+    filter_upwards [hc.eventually_ge_atTop (12 * C.a₀), hc.eventually_gt_atTop 0]
       with n h1 h2
     exact ⟨by linarith, h2⟩
   have hsub : ∀ᶠ n in atTop, shrinkI (T n) (h n) ⊆ shrinkW (c n) z r :=
     shrinkI_subset_eventually hc hr hT hTpos hh_pos hh_o
-  have hW_int : ∀ᶠ n in atTop, IntegrableOn (spectralWeight prob (c n)) (shrinkW (c n) z r) (ν n) := by
+  have hW_int : ∀ᶠ n in atTop, IntegrableOn (spectralWeightSrc C.src (c n)) (shrinkW (c n) z r) (ν n) := by
     filter_upwards [hloc, hcs] with n hl hcn
     haveI := hl
-    exact spectralWeight_integrableOn_shrinkW prob hcn.2 hcn.1 (ν n) hr
-  have hWval : Tendsto (fun n => ∫ t in shrinkW (c n) z r, spectralWeight prob (c n) t ∂(ν n))
+    exact spectralWeight_integrableOn_shrinkW C hcn.2 hcn.1 (ν n) hr
+  have hWval : Tendsto (fun n => ∫ t in shrinkW (c n) z r, spectralWeightSrc C.src (c n) t ∂(ν n))
       atTop (𝓝 ω) := by
     refine hWin.congr' ?_
     filter_upwards [hcs] with n hcn
-    exact spectralMeasure_toReal_eq_setIntegral prob hcn.2 hcn.1 (ν n) measurableSet_Ioo
+    exact spectralMeasureSrc_toReal_eq_setIntegral C hcn.2 hcn.1 (ν n) measurableSet_Ioo
   have hdiff_nn : ∀ᶠ n in atTop, 0 ≤ ∫ t in shrinkW (c n) z r \ shrinkI (T n) (h n),
-      spectralWeight prob (c n) t ∂(ν n) := by
+      spectralWeightSrc C.src (c n) t ∂(ν n) := by
     filter_upwards [hcs] with n hcn
     refine setIntegral_nonneg ((measurableSet_shrinkW _ _ _).diff (measurableSet_shrinkI _ _)) ?_
     intro t ht
-    exact (spectralWeight_pos hcn.2 hcn.1 ht.1.1).le
+    exact (spectralWeightSrc_pos hcn.2 hcn.1 ht.1.1).le
   have hdiff_le : ∀ᶠ n in atTop, ∫ t in shrinkW (c n) z r \ shrinkI (T n) (h n),
-      spectralWeight prob (c n) t ∂(ν n) ≤ ∫ t in shrinkWc (c n) z r,
-        G n t * spectralWeight prob (c n) t ∂(ν n) := by
+      spectralWeightSrc C.src (c n) t ∂(ν n) ≤ ∫ t in shrinkWc (c n) z r,
+        G n t * spectralWeightSrc C.src (c n) t ∂(ν n) := by
     filter_upwards [hW_int, hcs, hG_ge, hGint, hG_nn] with n hwi hcn hge hgi hgn
     refine markov_tail (measurableSet_shrinkI _ _) (measurableSet_shrinkW _ _ _)
       (measurableSet_shrinkWc _ _ _) (shrinkW_subset_shrinkWc _ _ _) ?_ ?_
       (hwi.mono_set (sdiff_subset)) hgi hge
     · intro t ht
-      exact (spectralWeight_pos hcn.2 hcn.1 ht.1).le
+      exact (spectralWeightSrc_pos hcn.2 hcn.1 ht.1).le
     · intro t _
       exact hgn t
   have hdiff_tend : Tendsto (fun n => ∫ t in shrinkW (c n) z r \ shrinkI (T n) (h n),
-      spectralWeight prob (c n) t ∂(ν n)) atTop (𝓝 0) :=
+      spectralWeightSrc C.src (c n) t ∂(ν n)) atTop (𝓝 0) :=
     squeeze_zero' hdiff_nn hdiff_le hmom
-  have hI_eq : ∀ᶠ n in atTop, ∫ t in shrinkI (T n) (h n), spectralWeight prob (c n) t ∂(ν n) =
-      (∫ t in shrinkW (c n) z r, spectralWeight prob (c n) t ∂(ν n)) -
-        ∫ t in shrinkW (c n) z r \ shrinkI (T n) (h n), spectralWeight prob (c n) t ∂(ν n) := by
+  have hI_eq : ∀ᶠ n in atTop, ∫ t in shrinkI (T n) (h n), spectralWeightSrc C.src (c n) t ∂(ν n) =
+      (∫ t in shrinkW (c n) z r, spectralWeightSrc C.src (c n) t ∂(ν n)) -
+        ∫ t in shrinkW (c n) z r \ shrinkI (T n) (h n), spectralWeightSrc C.src (c n) t ∂(ν n) := by
     filter_upwards [hsub, hW_int] with n hsn hwi
     have := setIntegral_split_of_subset (measurableSet_shrinkI _ _) (measurableSet_shrinkW _ _ _)
       hsn hwi
@@ -435,20 +435,20 @@ theorem inner_integral_tendsto (prob : FixedWeightProblem) {c T h : ℕ → ℝ}
 
 /-- Ratio bound, integrated: `|ν(I) w(T) - ∫_I w| ≤ (3ε + 2 Q₀ h) ∫_I w` eventually, where
 `I = {|t - T| ≤ h}`, `Q₀ = π/ξ_* + 1`, and `T` lies in the isolating window. -/
-lemma shrink_ratio_bound (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {z r : ℝ} {ε : ℝ} (hε : 0 < ε)
+lemma shrink_ratio_bound (C : CommonSource) {c T h : ℕ → ℝ} {z r : ℝ} {ε : ℝ} (hε : 0 < ε)
     (hc : Tendsto c atTop atTop) (hr : 0 < r)
     (hT : Tendsto (fun n => uAiry (c n) (T n)) atTop (𝓝 z)) (hTpos : ∀ᶠ n in atTop, 0 < T n)
     (hh_pos : ∀ᶠ n in atTop, 0 < h n) (hh_o : Tendsto h atTop (𝓝 0))
     (ν : ℕ → Measure ℝ) (hsub : ∀ᶠ n in atTop, shrinkI (T n) (h n) ⊆ shrinkW (c n) z r)
-    (hI_int : ∀ᶠ n in atTop, IntegrableOn (spectralWeight prob (c n)) (shrinkI (T n) (h n)) (ν n))
+    (hI_int : ∀ᶠ n in atTop, IntegrableOn (spectralWeightSrc C.src (c n)) (shrinkI (T n) (h n)) (ν n))
     (hI_fin : ∀ᶠ n in atTop, ν n (shrinkI (T n) (h n)) < ⊤)
-    (hcpos : ∀ᶠ n in atTop, 0 < c n ∧ prob.totalShift ≤ c n / 12) :
+    (hcpos : ∀ᶠ n in atTop, 0 < c n ∧ 12 * C.a₀ ≤ c n) :
     ∀ᶠ n in atTop,
-      |(ν n (shrinkI (T n) (h n))).toReal * spectralWeight prob (c n) (T n) -
-          ∫ t in shrinkI (T n) (h n), spectralWeight prob (c n) t ∂(ν n)| ≤
+      |(ν n (shrinkI (T n) (h n))).toReal * spectralWeightSrc C.src (c n) (T n) -
+          ∫ t in shrinkI (T n) (h n), spectralWeightSrc C.src (c n) t ∂(ν n)| ≤
         (3 * ε + 2 * (Real.pi / xiStar + 1) * h n) *
-          ∫ t in shrinkI (T n) (h n), spectralWeight prob (c n) t ∂(ν n) := by
-  obtain ⟨c₀, _, H⟩ := sw_ratio_near_one prob (M := |z| + r) (by positivity) hε
+          ∫ t in shrinkI (T n) (h n), spectralWeightSrc C.src (c n) t ∂(ν n) := by
+  obtain ⟨c₀, _, H⟩ := sw_ratio_near_one C (M := |z| + r) (by positivity) hε
   have hQ0 : 0 < Real.pi / xiStar + 1 := by have := Real.pi_pos; have := xiStar_pos; positivity
   have hTclose : ∀ᶠ n in atTop, |uAiry (c n) (T n) - z| < r := by
     have := hT.eventually (Metric.ball_mem_nhds z hr)
@@ -462,8 +462,8 @@ lemma shrink_ratio_bound (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {z r 
   filter_upwards [hc.eventually_ge_atTop c₀, hTclose, hTpos, hh_pos, hsub, hI_int, hI_fin, hcpos,
     hQh] with n hcn hTc hTp hhp hsn hIi hIf hcp hQn
   have hpt : ∀ t ∈ shrinkI (T n) (h n),
-      |spectralWeight prob (c n) (T n) - spectralWeight prob (c n) t| ≤
-        (3 * ε + 2 * (Real.pi / xiStar + 1) * h n) * spectralWeight prob (c n) t := by
+      |spectralWeightSrc C.src (c n) (T n) - spectralWeightSrc C.src (c n) t| ≤
+        (3 * ε + 2 * (Real.pi / xiStar + 1) * h n) * spectralWeightSrc C.src (c n) t := by
     intro t ht
     have ht0 : 0 < t := ht.1
     have hu_t : |uAiry (c n) t| ≤ |z| + r := by
@@ -482,13 +482,13 @@ lemma shrink_ratio_bound (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {z r 
     have hQt : (Real.pi / xiStar + 1) * |t - T n| ≤ 1 :=
       le_trans (mul_le_mul_of_nonneg_left hdist hQ0.le) hQn
     have hratio := H hcn ht0 hTp hu_t hu_T hQt
-    have hswt : 0 < spectralWeight prob (c n) t := spectralWeight_pos hcp.1 hcp.2 ht0
-    have heq : spectralWeight prob (c n) (T n) - spectralWeight prob (c n) t =
-        spectralWeight prob (c n) t *
-          (spectralWeight prob (c n) (T n) / spectralWeight prob (c n) t - 1) := by
+    have hswt : 0 < spectralWeightSrc C.src (c n) t := spectralWeightSrc_pos hcp.1 hcp.2 ht0
+    have heq : spectralWeightSrc C.src (c n) (T n) - spectralWeightSrc C.src (c n) t =
+        spectralWeightSrc C.src (c n) t *
+          (spectralWeightSrc C.src (c n) (T n) / spectralWeightSrc C.src (c n) t - 1) := by
       field_simp
     rw [heq, abs_mul, abs_of_pos hswt]
-    have h2 : |spectralWeight prob (c n) (T n) / spectralWeight prob (c n) t - 1| ≤
+    have h2 : |spectralWeightSrc C.src (c n) (T n) / spectralWeightSrc C.src (c n) t - 1| ≤
         3 * ε + 2 * (Real.pi / xiStar + 1) * h n :=
       hratio.trans (by
         have : 2 * (Real.pi / xiStar + 1) * |t - T n| ≤ 2 * (Real.pi / xiStar + 1) * h n :=
@@ -497,12 +497,12 @@ lemma shrink_ratio_bound (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {z r 
     rw [mul_comm (3 * ε + 2 * (Real.pi / xiStar + 1) * h n)]
     exact mul_le_mul_of_nonneg_left h2 hswt.le
   set I := shrinkI (T n) (h n) with hIdef
-  have hB : (ν n I).toReal * spectralWeight prob (c n) (T n) =
-      ∫ t in I, spectralWeight prob (c n) (T n) ∂(ν n) := by
+  have hB : (ν n I).toReal * spectralWeightSrc C.src (c n) (T n) =
+      ∫ t in I, spectralWeightSrc C.src (c n) (T n) ∂(ν n) := by
     rw [setIntegral_const, smul_eq_mul, measureReal_def]
-  have hdiff : (ν n I).toReal * spectralWeight prob (c n) (T n) -
-      ∫ t in I, spectralWeight prob (c n) t ∂(ν n) =
-      ∫ t in I, (spectralWeight prob (c n) (T n) - spectralWeight prob (c n) t) ∂(ν n) := by
+  have hdiff : (ν n I).toReal * spectralWeightSrc C.src (c n) (T n) -
+      ∫ t in I, spectralWeightSrc C.src (c n) t ∂(ν n) =
+      ∫ t in I, (spectralWeightSrc C.src (c n) (T n) - spectralWeightSrc C.src (c n) t) ∂(ν n) := by
     rw [hB, integral_sub (integrableOn_const hIf.ne) hIi]
   rw [hdiff]
   have hbound := norm_integral_le_of_norm_le (μ := (ν n).restrict I)
@@ -518,38 +518,38 @@ lemma shrink_ratio_bound (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {z r 
 /-- **Shrinking-window mass, core.** Under the window limit `μ_n(z - r, z + r) → ω` and the Markov tail
 `∫_{Wc} G w → 0`, the mass of the physical shrinking window `{|t - T_n| ≤ h_n}`, normalised by the spectral weight at
 the centre, tends to `ω`: `ν_n(I_n) / (2π V J)(T_n) → ω`. -/
-theorem shrink_mass_tendsto (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {z r ω : ℝ}
+theorem shrink_mass_tendsto (C : CommonSource) {c T h : ℕ → ℝ} {z r ω : ℝ}
     (hc : Tendsto c atTop atTop) (hr : 0 < r)
     (hT : Tendsto (fun n => uAiry (c n) (T n)) atTop (𝓝 z)) (hTpos : ∀ᶠ n in atTop, 0 < T n)
     (hh_pos : ∀ᶠ n in atTop, 0 < h n) (hh_o : Tendsto h atTop (𝓝 0))
-    (ν : ℕ → Measure ℝ) (hloc : ∀ᶠ n in atTop, IsLocallyFiniteMeasure (spectralMeasure prob (c n) (ν n)))
-    (hWin : Tendsto (fun n => (spectralMeasure prob (c n) (ν n) (Ioo (z - r) (z + r))).toReal)
+    (ν : ℕ → Measure ℝ) (hloc : ∀ᶠ n in atTop, IsLocallyFiniteMeasure (spectralMeasureSrc C.src (c n) (ν n)))
+    (hWin : Tendsto (fun n => (spectralMeasureSrc C.src (c n) (ν n) (Ioo (z - r) (z + r))).toReal)
       atTop (𝓝 ω))
     (G : ℕ → ℝ → ℝ) (hG_nn : ∀ᶠ n in atTop, ∀ t, 0 ≤ G n t)
     (hG_ge : ∀ᶠ n in atTop, ∀ᵐ t ∂(ν n), t ∈ shrinkW (c n) z r \ shrinkI (T n) (h n) → 1 ≤ G n t)
     (hGint : ∀ᶠ n in atTop,
-      IntegrableOn (fun t => G n t * spectralWeight prob (c n) t) (shrinkWc (c n) z r) (ν n))
-    (hmom : Tendsto (fun n => ∫ t in shrinkWc (c n) z r, G n t * spectralWeight prob (c n) t ∂(ν n))
+      IntegrableOn (fun t => G n t * spectralWeightSrc C.src (c n) t) (shrinkWc (c n) z r) (ν n))
+    (hmom : Tendsto (fun n => ∫ t in shrinkWc (c n) z r, G n t * spectralWeightSrc C.src (c n) t ∂(ν n))
       atTop (𝓝 0))
     (hI_fin : ∀ᶠ n in atTop, ν n (shrinkI (T n) (h n)) < ⊤) :
-    Tendsto (fun n => (ν n (shrinkI (T n) (h n))).toReal * spectralWeight prob (c n) (T n))
+    Tendsto (fun n => (ν n (shrinkI (T n) (h n))).toReal * spectralWeightSrc C.src (c n) (T n))
       atTop (𝓝 ω) := by
-  have hA := inner_integral_tendsto prob hc hr hT hTpos hh_pos hh_o ν hloc hWin G hG_nn hG_ge hGint hmom
+  have hA := inner_integral_tendsto C hc hr hT hTpos hh_pos hh_o ν hloc hWin G hG_nn hG_ge hGint hmom
   have hsub := shrinkI_subset_eventually hc hr hT hTpos hh_pos hh_o
-  have hcs : ∀ᶠ n in atTop, 0 < c n ∧ prob.totalShift ≤ c n / 12 := by
-    filter_upwards [hc.eventually_gt_atTop 0, hc.eventually_ge_atTop (12 * prob.totalShift)]
+  have hcs : ∀ᶠ n in atTop, 0 < c n ∧ 12 * C.a₀ ≤ c n := by
+    filter_upwards [hc.eventually_gt_atTop 0, hc.eventually_ge_atTop (12 * C.a₀)]
       with n h1 h2
     exact ⟨h1, by linarith⟩
   have hI_int : ∀ᶠ n in atTop,
-      IntegrableOn (spectralWeight prob (c n)) (shrinkI (T n) (h n)) (ν n) := by
+      IntegrableOn (spectralWeightSrc C.src (c n)) (shrinkI (T n) (h n)) (ν n) := by
     filter_upwards [hloc, hcs, hsub] with n hl hcn hsn
     haveI := hl
-    exact (spectralWeight_integrableOn_shrinkW prob hcn.1 hcn.2 (ν n) hr).mono_set hsn
-  have hA_nn : ∀ᶠ n in atTop, 0 ≤ ∫ t in shrinkI (T n) (h n), spectralWeight prob (c n) t ∂(ν n) := by
+    exact (spectralWeight_integrableOn_shrinkW C hcn.1 hcn.2 (ν n) hr).mono_set hsn
+  have hA_nn : ∀ᶠ n in atTop, 0 ≤ ∫ t in shrinkI (T n) (h n), spectralWeightSrc C.src (c n) t ∂(ν n) := by
     filter_upwards [hcs] with n hcn
     refine setIntegral_nonneg (measurableSet_shrinkI _ _) ?_
     intro t ht
-    exact (spectralWeight_pos hcn.1 hcn.2 ht.1).le
+    exact (spectralWeightSrc_pos hcn.1 hcn.2 ht.1).le
   refine Metric.tendsto_nhds.2 fun η hη => ?_
   have hK : 0 < |ω| + 2 := by positivity
   have hQ : 0 < Real.pi / xiStar + 1 := by have := Real.pi_pos; have := xiStar_pos; positivity
@@ -557,15 +557,15 @@ theorem shrink_mass_tendsto (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {z
   have he : 0 < e := by positivity
   have hek : e * (|ω| + 2) = η / 8 := by
     rw [he_def]; field_simp
-  have hR := shrink_ratio_bound prob he hc hr hT hTpos hh_pos hh_o ν hsub hI_int hI_fin hcs
+  have hR := shrink_ratio_bound C he hc hr hT hTpos hh_pos hh_o ν hsub hI_int hI_fin hcs
   have hA' := Metric.tendsto_nhds.1 hA (η / 4) (by positivity)
   have hA1 := Metric.tendsto_nhds.1 hA 1 one_pos
   have hh_small : ∀ᶠ n in atTop, h n < η / (8 * (Real.pi / xiStar + 1) * (|ω| + 2)) :=
     hh_o.eventually (gt_mem_nhds (by positivity))
   filter_upwards [hR, hA', hA1, hh_small, hA_nn, hh_pos] with n hRn hAn hA1n hhn hAnn hhp
   rw [Real.dist_eq] at hAn hA1n ⊢
-  set A := ∫ t in shrinkI (T n) (h n), spectralWeight prob (c n) t ∂(ν n) with hAdef
-  set B := (ν n (shrinkI (T n) (h n))).toReal * spectralWeight prob (c n) (T n) with hBdef
+  set A := ∫ t in shrinkI (T n) (h n), spectralWeightSrc C.src (c n) t ∂(ν n) with hAdef
+  set B := (ν n (shrinkI (T n) (h n))).toReal * spectralWeightSrc C.src (c n) (T n) with hBdef
   have hAle : A ≤ |ω| + 1 := by
     have := (abs_sub_lt_iff.mp hA1n).1
     linarith [le_abs_self ω]
@@ -600,12 +600,12 @@ theorem shrink_mass_tendsto (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {z
 
 /-- Physical window to spectral weight: the normalised raw mass on `[T - h, T + h]` equals the spectral mass of
 `{|t - T| ≤ h}` times the spectral weight at `T`, once the crossing measure is a.e. positive. -/
-lemma shrink_final_icc (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {ω : ℝ} (ν : ℕ → Measure ℝ)
+lemma shrink_final_icc (C : CommonSource) {c T h : ℕ → ℝ} {ω : ℝ} (ν : ℕ → Measure ℝ)
     (hpos : ∀ᶠ n in atTop, ∀ᵐ t ∂(ν n), 0 < t)
-    (hmain : Tendsto (fun n => (ν n (shrinkI (T n) (h n))).toReal * spectralWeight prob (c n) (T n))
+    (hmain : Tendsto (fun n => (ν n (shrinkI (T n) (h n))).toReal * spectralWeightSrc C.src (c n) (T n))
       atTop (𝓝 ω)) :
     Tendsto (fun n => (ν n (Icc (T n - h n) (T n + h n))).toReal /
-      (2 * Real.pi * prob.cardyV (c n / 12) (T n) * jAiry (c n) (T n))) atTop (𝓝 ω) := by
+      (2 * Real.pi * C.src.cardyV (c n / 12) (T n) * jAiry (c n) (T n))) atTop (𝓝 ω) := by
   refine hmain.congr' ?_
   filter_upwards [hpos] with n hn
   have hset : ν n (Icc (T n - h n) (T n + h n)) = ν n (shrinkI (T n) (h n)) := by
@@ -614,7 +614,7 @@ lemma shrink_final_icc (prob : FixedWeightProblem) {c T h : ℕ → ℝ} {ω : �
     simp only [shrinkI, Set.mem_Icc, Set.mem_setOf_eq, Set.mem_Ioi, ht, true_and, abs_sub_le_iff]
     constructor <;> intro hh <;> constructor <;> linarith [hh.1, hh.2]
   rw [hset]
-  unfold spectralWeight
+  unfold spectralWeightSrc
   rw [mul_one_div]
 
 

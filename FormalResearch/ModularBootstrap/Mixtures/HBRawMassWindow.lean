@@ -1,12 +1,12 @@
 module
 
-public import FormalResearch.ModularBootstrap.Mixtures.HBClustersFW
+public import FormalResearch.ModularBootstrap.Mixtures.HBClustersSrc
 
 /-!
 # Window masses of the spectral measure at a Hermite-Biehler node (helpers for `dsl:hb-shrinking-raw`)
 
-Generic helpers used by `HBRawMassShrink`:
-* `spectralMeasure_toReal_eq_setIntegral`: the spectral mass `μ_S(S)` as a `t`-side integral of the spectral
+Generic helpers used by `HBRawMassShrink`, for a `CommonSource`:
+* `spectralMeasureSrc_toReal_eq_setIntegral`: the spectral mass `μ_S(S)` as a `t`-side integral of the spectral
   weight `1/(2π V J)` over `{t > 0 | u_c(t) ∈ S}` (the change of variables of `integral_spectralMeasure` for a
   measurable test set);
 * continuous tents `tentIn`, `tentOut` around a node, sandwiching the indicator of `(z - r, z + r)`;
@@ -32,34 +32,39 @@ open FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Crossing
 
 /-- The spectral mass of a measurable set, as a `t`-side integral of the spectral weight over the
 positive times whose Airy image lies in the set. -/
-theorem spectralMeasure_toReal_eq_setIntegral (prob : FixedWeightProblem) {c : ℝ} (hc : 0 < c)
-    (ha : prob.totalShift ≤ c / 12) (ν : Measure ℝ) {S : Set ℝ} (hS : MeasurableSet S) :
-    (spectralMeasure prob c ν S).toReal =
-      ∫ t in {t : ℝ | t ∈ Ioi (0 : ℝ) ∧ uAiry c t ∈ S}, spectralWeight prob c t ∂ν := by
+theorem spectralMeasureSrc_toReal_eq_setIntegral (C : CommonSource) {c : ℝ} (hc : 0 < c)
+    (ha : 12 * C.a₀ ≤ c) (ν : Measure ℝ) {S : Set ℝ} (hS : MeasurableSet S) :
+    (spectralMeasureSrc C.src c ν S).toReal =
+      ∫ t in {t : ℝ | t ∈ Ioi (0 : ℝ) ∧ uAiry c t ∈ S}, spectralWeightSrc C.src c t ∂ν := by
   have hmS : Measurable (S.indicator (1 : ℝ → ℝ)) := measurable_one.indicator hS
-  have h1 : ∫ u, S.indicator 1 u ∂(spectralMeasure prob c ν) = (spectralMeasure prob c ν S).toReal := by
+  have h1 : ∫ u, S.indicator 1 u ∂(spectralMeasureSrc C.src c ν) = (spectralMeasureSrc C.src c ν S).toReal := by
     rw [integral_indicator_one hS, measureReal_def]
-  have h2 : ∫ u, S.indicator 1 u ∂(spectralMeasure prob c ν) =
-      ∫ t in Ioi (0 : ℝ), spectralWeight prob c t * S.indicator 1 (uAiry c t) ∂ν := by
-    unfold spectralMeasure
+  have h2 : ∫ u, S.indicator 1 u ∂(spectralMeasureSrc C.src c ν) =
+      ∫ t in Ioi (0 : ℝ), spectralWeightSrc C.src c t * S.indicator 1 (uAiry c t) ∂ν := by
+    unfold spectralMeasureSrc
     rw [integral_map (continuous_uAiry c).aemeasurable hmS.aestronglyMeasurable,
-      integral_withDensity_eq_integral_toReal_smul (measurable_spectralDensity prob c)
+      integral_withDensity_eq_integral_toReal_smul (measurable_spectralDensitySrc C.src c)
         (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
     refine integral_congr_ae ?_
     filter_upwards [ae_restrict_mem (measurableSet_Ioi (a := (0 : ℝ)))] with t ht
-    unfold spectralDensity
-    rw [ENNReal.toReal_ofReal (spectralWeight_pos hc ha ht).le, smul_eq_mul]
+    unfold spectralDensitySrc
+    rw [ENNReal.toReal_ofReal (spectralWeightSrc_pos hc ha ht).le, smul_eq_mul]
   have hSt : MeasurableSet {t : ℝ | uAiry c t ∈ S} := (continuous_uAiry c).measurable hS
-  have h3 : ∫ t in Ioi (0 : ℝ), spectralWeight prob c t * S.indicator 1 (uAiry c t) ∂ν =
-      ∫ t in {t : ℝ | t ∈ Ioi (0 : ℝ) ∧ uAiry c t ∈ S}, spectralWeight prob c t ∂ν := by
-    have hpt : ∀ t, spectralWeight prob c t * S.indicator 1 (uAiry c t) =
-        {t : ℝ | uAiry c t ∈ S}.indicator (spectralWeight prob c) t := by
+  have h3 : ∫ t in Ioi (0 : ℝ), spectralWeightSrc C.src c t * S.indicator 1 (uAiry c t) ∂ν =
+      ∫ t in {t : ℝ | t ∈ Ioi (0 : ℝ) ∧ uAiry c t ∈ S}, spectralWeightSrc C.src c t ∂ν := by
+    have hpt : ∀ t, spectralWeightSrc C.src c t * S.indicator 1 (uAiry c t) =
+        {t : ℝ | uAiry c t ∈ S}.indicator (spectralWeightSrc C.src c) t := by
       intro t
       by_cases ht : uAiry c t ∈ S <;> simp [Set.indicator, ht]
     simp_rw [hpt]
     rw [setIntegral_indicator hSt]
     rfl
   rw [← h1, h2, h3]
+
+/-- Positivity of the source Cardy weight at a charge `c` with `12 a₀ ≤ c`. -/
+lemma CommonSource.cardyV_pos_of (C : CommonSource) {c t : ℝ} (hc : 12 * C.a₀ ≤ c) (ht : 0 < t) :
+    0 < C.src.cardyV (c / 12) t :=
+  (C.at_ (by linarith : C.a₀ ≤ c / 12)).pos_V ht
 
 /-- Inner tent: `1` on `|u - z| ≤ r - δ`, `0` for `|u - z| ≥ r`. -/
 noncomputable def tentIn (z r δ : ℝ) (u : ℝ) : ℝ := max 0 (min 1 ((r - |u - z|) / δ))

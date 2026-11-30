@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassShrink
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassConvex
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassTools
 
 /-!
 # Near-raw masses: window and convexity lemmas (`dsl:hb-near-raw`, fixed weight)
@@ -73,19 +74,19 @@ lemma tendsto_of_ratio_bound {A B e : ℕ → ℝ} {ω C : ℝ} (hA : Tendsto A 
 `|u| ≤ M`), for every `ε > 0` and eventually in the charge, the spectral weights satisfy
 `|w(T) - w(t)| ≤ (ε + (ε + 1) K |t - T|) w(t)` with `K = (e^{qD} - 1)/D`, whenever `|t - T| ≤ D`,
 `π/√(3t/c) ≤ q` and `π/√(3T/c) ≤ q`. -/
-theorem sw_diff_le_window (prob : FixedWeightProblem) {M : ℝ} (hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
-    ∃ c₀ : ℝ, max 1 (24 * prob.totalShift) ≤ c₀ ∧
+theorem sw_diff_le_window (C : CommonSource) {M : ℝ} (hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
+    ∃ c₀ : ℝ, max (max 1 (24 * C.a₀)) (12 * C.a₀) ≤ c₀ ∧
       ∀ {c t T D q : ℝ}, c₀ ≤ c → 0 < t → 0 < T → |uAiry c t| ≤ M → |uAiry c T| ≤ M →
         |t - T| ≤ D → 0 ≤ q → Real.pi / Real.sqrt (3 * t / c) ≤ q →
         Real.pi / Real.sqrt (3 * T / c) ≤ q →
-        |spectralWeight prob c T - spectralWeight prob c t| ≤
-          (ε + (ε + 1) * ((Real.exp (q * D) - 1) / D) * |t - T|) * spectralWeight prob c t := by
-  obtain ⟨c₀, hc₀, H⟩ := cardyV_mul_jAiry_window_ratio prob hM (min ε 1) (lt_min hε one_pos)
+        |spectralWeightSrc C.src c T - spectralWeightSrc C.src c t| ≤
+          (ε + (ε + 1) * ((Real.exp (q * D) - 1) / D) * |t - T|) * spectralWeightSrc C.src c t := by
+  obtain ⟨c₀, hc₀, H⟩ := src_cardyV_mul_jAiry_window_ratio C (M := M) (min ε 1) (lt_min hε one_pos)
   refine ⟨c₀, hc₀, fun {c t T D q} hc ht hT hu hu0 hD hq0 hqt hqT => ?_⟩
-  have hc0 : 0 < c := lt_of_lt_of_le (lt_of_lt_of_le one_pos (le_max_left _ _)) (le_trans hc₀ hc)
-  have hc12 : prob.totalShift ≤ c / 12 := by
-    have : 24 * prob.totalShift ≤ c := le_trans (le_max_right _ _) (le_trans hc₀ hc)
-    linarith
+  have hc0 : 0 < c := lt_of_lt_of_le one_pos
+    (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_trans hc₀ hc))
+  have hc12 : 12 * C.a₀ ≤ c := by
+    exact le_trans (le_max_right _ _) (le_trans hc₀ hc)
   obtain ⟨hx, hx0, hratio, hE, _⟩ := H hc ht hT hu hu0
   have hqmin : Real.pi / min (Real.sqrt (3 * t / c)) (Real.sqrt (3 * T / c)) ≤ q := by
     rcases le_total (Real.sqrt (3 * t / c)) (Real.sqrt (3 * T / c)) with h | h
@@ -93,17 +94,17 @@ theorem sw_diff_le_window (prob : FixedWeightProblem) {M : ℝ} (hM : 0 ≤ M) {
     · rw [min_eq_right h]; exact hqT
   have hEq : |c * (2 * Real.pi / 3) * (Real.sqrt (3 * t / c) - Real.sqrt (3 * T / c))| ≤ q * |t - T| :=
     hE.trans (mul_le_mul_of_nonneg_right hqmin (abs_nonneg _))
-  have hX : spectralWeight prob c T / spectralWeight prob c t =
-      (prob.cardyV (c / 12) t * jAiry c t) / (prob.cardyV (c / 12) T * jAiry c T) := by
-    have hV : 0 < prob.cardyV (c / 12) t := prob.cardyV_pos hc12 ht
-    have hV₀ : 0 < prob.cardyV (c / 12) T := prob.cardyV_pos hc12 hT
+  have hX : spectralWeightSrc C.src c T / spectralWeightSrc C.src c t =
+      (C.src.cardyV (c / 12) t * jAiry c t) / (C.src.cardyV (c / 12) T * jAiry c T) := by
+    have hV : 0 < C.src.cardyV (c / 12) t := C.cardyV_pos_of hc12 ht
+    have hV₀ : 0 < C.src.cardyV (c / 12) T := C.cardyV_pos_of hc12 hT
     have hJ : 0 < jAiry c t := jAiry_pos hc0 ht
     have hJ₀ : 0 < jAiry c T := jAiry_pos hc0 hT
-    unfold spectralWeight
+    unfold spectralWeightSrc
     field_simp
-  have hswt : 0 < spectralWeight prob c t := spectralWeight_pos hc0 hc12 ht
+  have hswt : 0 < spectralWeightSrc C.src c t := spectralWeightSrc_pos hc0 hc12 ht
   set E := c * (2 * Real.pi / 3) * (Real.sqrt (3 * t / c) - Real.sqrt (3 * T / c)) with hEdef
-  set P := (prob.cardyV (c / 12) t * jAiry c t) / (prob.cardyV (c / 12) T * jAiry c T) with hPdef
+  set P := (C.src.cardyV (c / 12) t * jAiry c t) / (C.src.cardyV (c / 12) T * jAiry c T) with hPdef
   have hYb : |P * Real.exp (-E) - 1| ≤ ε := hratio.trans (min_le_left _ _)
   have hexpq : Real.exp |E| - 1 ≤ ((Real.exp (q * D) - 1) / D) * |t - T| := by
     have h1 : Real.exp |E| ≤ Real.exp (q * |t - T|) := Real.exp_le_exp.mpr hEq
@@ -127,28 +128,28 @@ theorem sw_diff_le_window (prob : FixedWeightProblem) {M : ℝ} (hM : 0 ≤ M) {
     have h3 : ε * Real.exp |E| ≤ ε * (1 + ((Real.exp (q * D) - 1) / D) * |t - T|) :=
       mul_le_mul_of_nonneg_left hK1 hε.le
     nlinarith [h3, hexpq, hPb]
-  have hswT : spectralWeight prob c T = P * spectralWeight prob c t := by
+  have hswT : spectralWeightSrc C.src c T = P * spectralWeightSrc C.src c t := by
     have := hX
     exact (div_eq_iff hswt.ne').mp this
-  rw [hswT, show P * spectralWeight prob c t - spectralWeight prob c t =
-    (P - 1) * spectralWeight prob c t by ring, abs_mul, abs_of_pos hswt]
+  rw [hswT, show P * spectralWeightSrc C.src c t - spectralWeightSrc C.src c t =
+    (P - 1) * spectralWeightSrc C.src c t by ring, abs_mul, abs_of_pos hswt]
   exact mul_le_mul_of_nonneg_right hPfin hswt.le
 
 /-- **Quadratic window comparison** (second-order version of `sw_diff_le_window`): for `|t - T| ≤ D`,
 `|w(T) - w(t)| ≤ (ε + (ε+1)(q|t-T| + (e^{qD}/D²)(t-T)²)) w(t)`, eventually in the charge. -/
-theorem sw_diff_le_window_quad (prob : FixedWeightProblem) {M : ℝ} (hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
-    ∃ c₀ : ℝ, max 1 (24 * prob.totalShift) ≤ c₀ ∧
+theorem sw_diff_le_window_quad (C : CommonSource) {M : ℝ} (hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
+    ∃ c₀ : ℝ, max (max 1 (24 * C.a₀)) (12 * C.a₀) ≤ c₀ ∧
       ∀ {c t T D q : ℝ}, c₀ ≤ c → 0 < t → 0 < T → |uAiry c t| ≤ M → |uAiry c T| ≤ M →
         |t - T| ≤ D → 0 ≤ q → Real.pi / Real.sqrt (3 * t / c) ≤ q →
         Real.pi / Real.sqrt (3 * T / c) ≤ q →
-        |spectralWeight prob c T - spectralWeight prob c t| ≤
-          (ε + (ε + 1) * (q * |t - T| + (Real.exp (q * D) / D ^ 2) * (t - T) ^ 2)) * spectralWeight prob c t := by
-  obtain ⟨c₀, hc₀, H⟩ := cardyV_mul_jAiry_window_ratio prob hM (min ε 1) (lt_min hε one_pos)
+        |spectralWeightSrc C.src c T - spectralWeightSrc C.src c t| ≤
+          (ε + (ε + 1) * (q * |t - T| + (Real.exp (q * D) / D ^ 2) * (t - T) ^ 2)) * spectralWeightSrc C.src c t := by
+  obtain ⟨c₀, hc₀, H⟩ := src_cardyV_mul_jAiry_window_ratio C (M := M) (min ε 1) (lt_min hε one_pos)
   refine ⟨c₀, hc₀, fun {c t T D q} hc ht hT hu hu0 hD hq0 hqt hqT => ?_⟩
-  have hc0 : 0 < c := lt_of_lt_of_le (lt_of_lt_of_le one_pos (le_max_left _ _)) (le_trans hc₀ hc)
-  have hc12 : prob.totalShift ≤ c / 12 := by
-    have : 24 * prob.totalShift ≤ c := le_trans (le_max_right _ _) (le_trans hc₀ hc)
-    linarith
+  have hc0 : 0 < c := lt_of_lt_of_le one_pos
+    (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_trans hc₀ hc))
+  have hc12 : 12 * C.a₀ ≤ c := by
+    exact le_trans (le_max_right _ _) (le_trans hc₀ hc)
   obtain ⟨hx, hx0, hratio, hE, _⟩ := H hc ht hT hu hu0
   have hqmin : Real.pi / min (Real.sqrt (3 * t / c)) (Real.sqrt (3 * T / c)) ≤ q := by
     rcases le_total (Real.sqrt (3 * t / c)) (Real.sqrt (3 * T / c)) with h | h
@@ -156,17 +157,17 @@ theorem sw_diff_le_window_quad (prob : FixedWeightProblem) {M : ℝ} (hM : 0 ≤
     · rw [min_eq_right h]; exact hqT
   have hEq : |c * (2 * Real.pi / 3) * (Real.sqrt (3 * t / c) - Real.sqrt (3 * T / c))| ≤ q * |t - T| :=
     hE.trans (mul_le_mul_of_nonneg_right hqmin (abs_nonneg _))
-  have hX : spectralWeight prob c T / spectralWeight prob c t =
-      (prob.cardyV (c / 12) t * jAiry c t) / (prob.cardyV (c / 12) T * jAiry c T) := by
-    have hV : 0 < prob.cardyV (c / 12) t := prob.cardyV_pos hc12 ht
-    have hV₀ : 0 < prob.cardyV (c / 12) T := prob.cardyV_pos hc12 hT
+  have hX : spectralWeightSrc C.src c T / spectralWeightSrc C.src c t =
+      (C.src.cardyV (c / 12) t * jAiry c t) / (C.src.cardyV (c / 12) T * jAiry c T) := by
+    have hV : 0 < C.src.cardyV (c / 12) t := C.cardyV_pos_of hc12 ht
+    have hV₀ : 0 < C.src.cardyV (c / 12) T := C.cardyV_pos_of hc12 hT
     have hJ : 0 < jAiry c t := jAiry_pos hc0 ht
     have hJ₀ : 0 < jAiry c T := jAiry_pos hc0 hT
-    unfold spectralWeight
+    unfold spectralWeightSrc
     field_simp
-  have hswt : 0 < spectralWeight prob c t := spectralWeight_pos hc0 hc12 ht
+  have hswt : 0 < spectralWeightSrc C.src c t := spectralWeightSrc_pos hc0 hc12 ht
   set E := c * (2 * Real.pi / 3) * (Real.sqrt (3 * t / c) - Real.sqrt (3 * T / c)) with hEdef
-  set P := (prob.cardyV (c / 12) t * jAiry c t) / (prob.cardyV (c / 12) T * jAiry c T) with hPdef
+  set P := (C.src.cardyV (c / 12) t * jAiry c t) / (C.src.cardyV (c / 12) T * jAiry c T) with hPdef
   have hYb : |P * Real.exp (-E) - 1| ≤ ε := hratio.trans (min_le_left _ _)
   have hexpq : Real.exp |E| - 1 ≤ q * |t - T| + (Real.exp (q * D) / D ^ 2) * (t - T) ^ 2 := by
     have h1 : Real.exp |E| ≤ Real.exp (q * |t - T|) := Real.exp_le_exp.mpr hEq
@@ -192,11 +193,11 @@ theorem sw_diff_le_window_quad (prob : FixedWeightProblem) {M : ℝ} (hM : 0 ≤
     have h3 : ε * Real.exp |E| ≤ ε * (1 + (q * |t - T| + (Real.exp (q * D) / D ^ 2) * (t - T) ^ 2)) :=
       mul_le_mul_of_nonneg_left hK1 hε.le
     nlinarith [h3, hexpq, hPb]
-  have hswT : spectralWeight prob c T = P * spectralWeight prob c t := by
+  have hswT : spectralWeightSrc C.src c T = P * spectralWeightSrc C.src c t := by
     have := hX
     exact (div_eq_iff hswt.ne').mp this
-  rw [hswT, show P * spectralWeight prob c t - spectralWeight prob c t =
-    (P - 1) * spectralWeight prob c t by ring, abs_mul, abs_of_pos hswt]
+  rw [hswT, show P * spectralWeightSrc C.src c t - spectralWeightSrc C.src c t =
+    (P - 1) * spectralWeightSrc C.src c t by ring, abs_mul, abs_of_pos hswt]
   exact mul_le_mul_of_nonneg_right hPfin hswt.le
 
 /-- Finiteness of the nodes (as in `HbClusters`), used for eventual statements over all nodes. -/
@@ -301,18 +302,18 @@ lemma hb_sites_out_window (D : ShellHBData) {c : ℕ → ℝ}
   linarith [hn i]
 
 /-- Almost every point of the fixed window lies above `B_n - η_n`. -/
-lemma hb_window_ae_lower {prob : FixedWeightProblem} (D : ShellHBData) {c : ℕ → ℝ}
+lemma hb_window_ae_lower {C : CommonSource} (D : ShellHBData) {c : ℕ → ℝ}
     {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ} {η : ℕ → ℝ} (ν : ℕ → Measure ℝ)
-    (hν : ∀ᶠ n in atTop, ∃ meas : AdmissibleCrossingMeasure prob (c n / 12), ν n = meas.ν ∧
-      meas.ν (hbPrescribedSet s n ∪ Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n) - η n))ᶜ = 0)
+    (hν : ∀ᶠ n in atTop, ∃ meas : SourceCrossingMeasure C.src (c n / 12), ν n = meas.ν ∧
+      meas.ν (hbPrescribedSet s n ∪ Ici (constrainedThresholdS C.src (c n) (hbPrescribedSet s n) - η n))ᶜ = 0)
     (k : ℝ) (r : ℝ)
     (hso : ∀ᶠ n in atTop, ∀ i : HbNodes (shellHBToHermiteBiehlerData D), s i n ∉ shrinkW (c n) k r) :
     ∀ᶠ n in atTop, ∀ᵐ t ∂(ν n), t ∈ shrinkW (c n) k r →
-      constrainedThreshold prob (c n) (hbPrescribedSet s n) - η n ≤ t := by
+      constrainedThresholdS C.src (c n) (hbPrescribedSet s n) - η n ≤ t := by
   filter_upwards [hν, hso] with n ⟨meas, hνn, hcov⟩ hso_n
   rw [← hνn] at hcov
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 hcov] with t ht hW
-  have hm : t ∈ hbPrescribedSet s n ∪ Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n) - η n) :=
+  have hm : t ∈ hbPrescribedSet s n ∪ Ici (constrainedThresholdS C.src (c n) (hbPrescribedSet s n) - η n) :=
     not_not.mp ht
   rcases hm with ⟨i, rfl⟩ | hm
   · exact absurd hW (hso_n i)
@@ -435,19 +436,19 @@ lemma tendsto_zero_of_amgm {M1 M2 A : ℕ → ℝ} {ω : ℝ} (hA : Tendsto A at
   linarith
 
 /-- The `(t - T)²`-weighted second moment on the window vanishes; the window integrability bundle. -/
-lemma window_integrable_pieces (prob : FixedWeightProblem) {c T z r Dn : ℝ} {ν : Measure ℝ}
-    [IsLocallyFiniteMeasure (spectralMeasure prob c ν)] (hc0 : 0 < c)
-    (hcs : prob.totalShift ≤ c / 12) (hr : 0 < r) (hD : ∀ t ∈ shrinkW c z r, |t - T| ≤ Dn)
-    (hint2 : IntegrableOn (fun t => (t - T) ^ 2 * spectralWeight prob c t) (shrinkWc c z r) ν) :
-    IntegrableOn (spectralWeight prob c) (shrinkW c z r) ν ∧
-      IntegrableOn (fun t => |t - T| * spectralWeight prob c t) (shrinkW c z r) ν ∧
-      IntegrableOn (fun t => (t - T) ^ 2 * spectralWeight prob c t) (shrinkW c z r) ν := by
-  have hIsw := spectralWeight_integrableOn_shrinkW prob (z := z) hc0 hcs ν hr
+lemma window_integrable_pieces (C : CommonSource) {c T z r Dn : ℝ} {ν : Measure ℝ}
+    [IsLocallyFiniteMeasure (spectralMeasureSrc C.src c ν)] (hc0 : 0 < c)
+    (hcs : 12 * C.a₀ ≤ c) (hr : 0 < r) (hD : ∀ t ∈ shrinkW c z r, |t - T| ≤ Dn)
+    (hint2 : IntegrableOn (fun t => (t - T) ^ 2 * spectralWeightSrc C.src c t) (shrinkWc c z r) ν) :
+    IntegrableOn (spectralWeightSrc C.src c) (shrinkW c z r) ν ∧
+      IntegrableOn (fun t => |t - T| * spectralWeightSrc C.src c t) (shrinkW c z r) ν ∧
+      IntegrableOn (fun t => (t - T) ^ 2 * spectralWeightSrc C.src c t) (shrinkW c z r) ν := by
+  have hIsw := spectralWeight_integrableOn_shrinkW C (z := z) hc0 hcs ν hr
   refine ⟨hIsw, ?_, hint2.mono_set (shrinkW_subset_shrinkWc _ _ _)⟩
   refine Integrable.mono' (hIsw.const_mul Dn)
     (((by fun_prop : Measurable fun t : ℝ => |t - T|)).mul
-      (measurable_spectralWeight prob c)).aestronglyMeasurable ?_
+      (measurable_spectralWeightSrc C.src c)).aestronglyMeasurable ?_
   filter_upwards [ae_restrict_mem (measurableSet_shrinkW _ _ _)] with t ht
-  have hsw : 0 ≤ spectralWeight prob c t := (spectralWeight_pos hc0 hcs ht.1).le
+  have hsw : 0 ≤ spectralWeightSrc C.src c t := (spectralWeightSrc_pos hc0 hcs ht.1).le
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (abs_nonneg _) hsw)]
   exact mul_le_mul_of_nonneg_right (hD t ht) hsw
