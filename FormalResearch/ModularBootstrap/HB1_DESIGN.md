@@ -77,24 +77,36 @@ function `δ'(c) = C_gap e^{-κc} + C_vac c^{-1/3}` in `teb_quant_c1_typeII`; `F
 `ft_commonSource_twoEdge_slack` (**genlower(1) with slack for `CommonSource`**); (d) `ft_commonSource_twoEdge` (zero) is
 re-derived at `C_vac = 0` with its statement and guard.
 
-Open, with the precise obstruction for each:
-* **genlower(2) with slack** (`Mixtures/SourceClarkUniform`, `genlower_two_src`).  Corrected analysis: the zero
-  proof gets uniformity over a compact `J` from one `BootstrapParams P` and one `W_top` shared by all `u₁ ∈ K`.  The
-  single-`θ` data `θ = tebThetaHB P W_top`, `a_N = κ*/(4w*)`, `C_N = tebLambdaN P W_top` depend on `(P, W_top)` only, not
-  on `α`, so `ft_sub` with fixed `(θ, a_N, C_N)` already gives one constant for all `u₁`; no family version is needed.
-  Remaining work, in order: (i) the Clark instance `bootstrapHB_of_YVForClassSrc` (`Mixtures/SourceClarkInstance`) and its
-  `IsWeaklyFeasible` lemmas (`SourceClarkNodes`, `SourceClarkArc`, `SourceClarkUniform`) to `IsSlackFeasible`, as for the
-  Airy chain; (ii) the Clark single-`θ` bound for every `k ∈ [k_0, R/5]`.  This one is not a Bernoulli step as in the
-  Airy case: `|z_2(α)|` can be up to `4.84`, so `(1 + z_2/R)^{k+1} ≥ 1/4` fails for `k` up to `R/5` by Bernoulli.  The
-  lower bound `log(1+y) ≥ y − 2y²` (`y ≥ −1/2`) with `exp` gives a valid bound `≈ e^{-1.1}`, which forces a smaller
-  constant in `a_N` and so changes the statement of `pnodes_lb_and_thetaClark_src`; (iii) `twoEdgeSub_of_YVForClassSrc`
-  with the shared `(P, W_top)` and `genlower_two_src_slack`; then the zero `genlower_two_src` at `C_vac = 0`.
-* **ftlfw with slack** (`Mixtures/SourceHB*`, all strict levels).  The abstract weak core (`TwoEdgeBootstrap/WeakFeedback`)
-  already carries the node lower bound `P_nodes ≥ -C_N ℓ - …` for every `ℓ` and `k` (`hP_nodes_lb`) and a single `θ`
-  bound (`hP_theta_lb`), i.e. the data of `teb:bootstrap` for Hermite-Biehler levels with `C_N = tebLambdaN P W_top`,
-  `θ = tebThetaHB P W_top`.  So the all-level clause is an instance of `teb_weak_feedback_closure`, not a new theorem;
-  what is missing is the same `θ`-for-every-`k` bound as for Clark (above), and the weak Hermite-Biehler instance
-  `bootstrapHB_of_YVForHBSrc` (`Mixtures/SourceHBCore`, `SourceHBArc`, `SourceHBMain`) ported to `IsSlackFeasible`.
+Done with slack (branch `lean-p2-slack3`), each with its zero-slack re-derivation (same name, statement and guard):
+* **genlower(2) with slack** (`Mixtures/SourceClarkUniformSlack`): `genlower_two_src_slack`, uniform for `A₁` in a compact
+  `J`, for tests with `IsSlackFeasible (c'/12) T₂ (C_vac c'^{-1/3}) g`.  Built from the slack Clark instance
+  `bootstrapWeakHB_of_YVForClassSrc` (`Mixtures/SourceClarkWeakInstance`, on `bootstrapWeakHB_core_src`,
+  `Mixtures/SourceHBWeakCore`, with `θ = tebThetaHB P W_top`, `a_N = κ_*/(512 w_*)` from the every-`k` Clark bound
+  `pnodes_lb_and_thetaClark_src`), the shared `(P, W_top)`, `SubViolators` with `Υ ≡ 1` (`twoEdgeInstance_of_YVForClassSrc`),
+  and `ft_sub_uniform` (`FoldTip/TwoEdgeSubUniform`: Proposition FT-Sub with the explicit remainder).  `genlower_two_src`
+  (`Mixtures/SourceClarkUniform`) is the `C_vac = 0` case.  `lemmaQSrc_part1_slack` is in `Mixtures/SourceLemmaQUniform`.
+* **ftlfw with slack** (`Mixtures/SourceHBSlackMain`): `ftlfw_hb_commonSource_slack` for every strict HB level `D`,
+  `C_vac ≥ 0`, through `twoEdgeInstance_of_YVForHBSrc_slack` (`ChartCoverage` and `SubViolators` for `HBFeasibleSlackSrc`)
+  and `ft_sub_uniform`; `D.Q = 0` through `ft_commonSource_twoEdge_slack`.  The slack HB instance
+  `bootstrapWeakHB_of_YVForHBSrc` (`Mixtures/SourceHBWeakInstance`) uses `θ = hbThetaW D`, `a_N = hbANW D`.
+  `ftlfw_hb_commonSource` (`Mixtures/SourceHBMain`) is the `C_vac = 0` case.
+* **Every-`k` Hermite--Biehler node bound** (`FixedWeightBand/HBNodesAllK`): the Bernoulli terminal power of
+  `hb_nodes_theta` (`(1 + t_{m₀}/R)^{k₀+1} ≥ 1/2`, valid only for `2(k₀+1)|t_{m₀}| ≤ R`) is replaced, for `k ≤ R/5`, by
+  `exp(-(7/30)|t_{m₀}| - 7/72)` (`hb_pow_tm_allk`, from `pow_one_add_ge_exp`); `hb_nodes_theta_allk` then holds with
+  `θ ≤ c_t κ_* w_{m₀}/(4 e^{M_S+1} C₁ (W_top+1))`.  For `|t_{m₀}| > 5/2` the fixed Clark-type constant does not
+  transfer, so the HB slack instance uses the smaller `θ` (`hbThetaW`); the core takes `θ` and `a_N` as parameters.
+
+Deviations from the step plan (recorded in the commit messages): (i) the zero-slack `bootstrapHB_core_src` and the
+zero instances `bootstrapHB_of_YVForClassSrc`, `bootstrapHB_of_YVForHBSrc` are kept (their `BootstrapHBInstance`
+`P_theta_bound` fixes `κ_*/(4w_*)` at `k_0`, which the every-`k` weak bound cannot supply), but they are no longer used by
+any headline and are candidates for retirement; (ii) `twoEdgeInstance_of_YVForClassSrc` takes `C_vac` as a parameter
+(the zero version is replaced); (iii) `lemmaQSrc_part1_slack` lives in `Mixtures/SourceLemmaQUniform` (an import cycle
+`SourceClarkTwoLevel → SourceHBMain` forbids the Clark file), and `TwoLevelFeasibleSrc` / `HBFeasibleSrc` are replaced by
+`TwoLevelFeasibleSlackSrc` / `HBFeasibleSlackSrc` (vacuum error inside the set).
+
+Still open for the slack chain: the `C_vac`-dependence of the constants is not made explicit (all statements are `∃`);
+`theorem_W1prime_two` and `theorem_W1prime_two_fixed` are unchanged; `int:hb-integer`, real `w`, and the
+`bl:norm` slack clauses of `gt:hb` are outside this lane.
 
 
 ## Out of scope here: exact statements
@@ -113,15 +125,3 @@ Open, with the precise obstruction for each:
   clauses (`dsl:hb-shrinking-raw`, `dsl:hb-near-raw`), at fixed weight and for sources.
 * `int:hb-integer` (INT-3HB): done in `Integrality/HBIntegerGap` (gap, attainment, positive site masses) and `Integrality/HBIntegerClusters` (`int_hb_integer_clusters_src`: cluster-mass equivalents and exponential concentration at the terminal and subsequent nodes `k >= m_0`, from `gt_hb_near_raw_*_exp_src` and `gt_hb_shrinking_raw_*_src`); the prescribed-site raw masses (`dsl:hb-raw`) are not covered.
 * FIVE-W (`c_0^*`): not used by `gt:hb`; only by the exact first atom of `sr:single-level` and `pmix:liminf`.
-
-Status (branch `lean-p2-slack3`, round 4):
-* Proved: `Mixtures/PowLowerBound` (`log(1+y) ≥ y − 2y²`, `(1+y)ⁿ ≥ exp(n(y−2y²))`, and `0.2575 ≤ (1+z/R)^{k+1}` for
-  `R ≥ 48`, `−4.84 ≤ z ≤ 0`, `k ≤ R/5`; guarded).
-* Done in `Mixtures/SourceClarkNodes`: `pnodes_lb_and_thetaClark_src` and its uniform wrapper now take
-  `IsSlackFeasible … η`, and the single-`θ` bound holds for every `k ∈ [k_0, R/5]` with `a_N = κ*/(512 w*)`
-  (the penalty `2 P.C_1 W θ x` is at most `κ*/(4w*) x` by `hb_theta_node_lower`, and `e^{-13/10} ≥ 0.2575 > 1/4 + 1/512`).
-* Red (to be fixed next): `Mixtures/SourceClarkInstance.bootstrapHB_of_YVForClassSrc` calls `bootstrapHB_core_src`
-  (`Mixtures/SourceHBCore`), which needs the zero `P_theta_bound` at `k_0` with `κ*/(4w*)`. The same core is used by the
-  HB chain (`SourceHBInstance`).  The next step is the weak port of `bootstrapHB_core_src` (a `BootstrapWeakCore` with
-  `η_vac = η`, `C_N = tebLambdaN P W_top`, `θ = tebThetaHB P W_top`, `a_N = κ*/(512 w*)`), which unblocks steps 2, 3 and 4.
-

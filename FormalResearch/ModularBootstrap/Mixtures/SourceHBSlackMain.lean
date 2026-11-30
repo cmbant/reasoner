@@ -40,11 +40,12 @@ def HBFeasibleSlackSrc (C : CommonSource) (D : ShellHBData) (C_vac R_off c' T : 
       |t s - (xiBar * c' - cStar * c' ^ (1 / 3 : ℝ) * s)| ≤ R_off ∧ 0 ≤ g (t s)) ∧
     C.src.IsSlackFeasible (c' / 12) T (C_vac * c' ^ (-(1 / 3 : ℝ))) g
 
-/-- **Violator family and chart coverage of the `CommonSource` HB problem** (Steps 0-4 of `wone:ftlfw` at a strict level
-`D` with `D.Q ≠ 0`; the input of Theorem FT-2E).  At scale `0 < b ≤ Q.bV` with `2 b² ≤ Q.scaleThresh`, for `R_off ≥ 0`
-there are bootstrap parameters `P` and `C₁ ≥ Q.cQ` with `max C₀ (tebC2 P) ≤ C₁` such that `|t_{m₀}| ≤ U_C` for `C ≥ C₁`,
-and `ChartCoverage` and `TwoEdgeViolatorsHB` (`u_* = t_{m₀}`, `W_top = hbTopWeights D`) hold for `HBFeasibleSrc C D R_off`
-and the chart `foldChartOfLemmaQSrc Q`. -/
+/-- **Violator family and chart coverage of the slack `CommonSource` HB problem** (Steps 0-4 of `wone:ftlfw` at a strict
+level `D` with `D.Q ≠ 0`, with vacuum slack `C_vac ≥ 0`; the input of Theorem FT-2E with `Υ ≡ 1`).  At scale `0 < b ≤ Q.bV`
+with `2 b² ≤ Q.scaleThresh`, for `R_off ≥ 0` there are bootstrap parameters `P` and `C₁ ≥ Q.cQ` with
+`max C₀ (tebC2 P) ≤ C₁` such that `|t_{m₀}| ≤ U_C` for `C ≥ C₁`, `ChartCoverage` holds for `HBFeasibleSlackSrc C D C_vac R_off`
+on the chart `foldChartOfLemmaQSrc Q`, and `SubViolators` holds with `u_* = t_{m₀}`, `θ = hbThetaW D`, `a_N = hbANW D`,
+`W_top = hbTopWeights D`, `C_N = tebLambdaN P W_top`, `Υ ≡ 1`. -/
 theorem twoEdgeInstance_of_YVForHBSrc_slack {C : CommonSource} (Q : LemmaQSrcData C) (D : ShellHBData)
     (hQ : D.Q ≠ 0) {b : ℝ} (hb_pos : 0 < b) (hb_le : b ≤ Q.bV) (hScale : 2 * b ^ 2 ≤ Q.scaleThresh)
     {R_off : ℝ} (hR_off : 0 ≤ R_off) {C_vac : ℝ} (hC_vac : 0 ≤ C_vac) :

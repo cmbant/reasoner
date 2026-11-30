@@ -51,4 +51,8 @@ theorem ft_sub_uniform (Ch : FoldChart) (P : BootstrapParams) {Î¸ aN Cvac CN : â
   intro C hC T hT
   exact hmain C hC T hT
 
+/-- info: 'FormalResearch.ModularBootstrap.FoldTip.ft_sub_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FoldTip.ft_sub_uniform
+
 end FormalResearch.ModularBootstrap.FoldTip
