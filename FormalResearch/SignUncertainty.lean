@@ -589,6 +589,7 @@ public import FormalResearch.SignUncertainty.FctRayShift
 public import FormalResearch.SignUncertainty.FctLeftEdgeBound
 public import FormalResearch.SignUncertainty.FctSplittingLogLog
 public import FormalResearch.SignUncertainty.FctMainHankel
+public import FormalResearch.SignUncertainty.FctMainCEBump
 public import FormalResearch.SignUncertainty.FctSymCal
 public import FormalResearch.SignUncertainty.FctSymChain
 public import FormalResearch.SignUncertainty.FctTau0Symbol
