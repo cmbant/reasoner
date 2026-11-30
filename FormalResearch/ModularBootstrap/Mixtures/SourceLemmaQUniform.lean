@@ -39,8 +39,29 @@ theorem lemmaQSrc_part1_uniform {C : CommonSource} (Q : LemmaQSrcData C) :
   exact ⟨c_gap, C_gap, κ_gap, hC, hκ, fun {c' T g} hc' hwf => h hc' hwf⟩
 
 
+/-- **Lemma Q part (1) with vacuum slack**: for `c' ≥ c_gap` and slack tests with `η ≤ 1/4`, the same bounds as
+`lemmaQSrc_part1_uniform` (`δ_lobe ≤ C_gap e^{-κ c'}`, `δ_lobe < 1/2`, `Δ(A_{c'}²) < T`). -/
+theorem lemmaQSrc_part1_slack {C : CommonSource} (Q : LemmaQSrcData C) :
+    ∃ c_gap C_gap κ_gap : ℝ, 0 < C_gap ∧ 0 < κ_gap ∧
+      ∀ {c' T η : ℝ} {g : ℝ → ℝ}, c_gap ≤ c' → η ≤ 1 / 4 →
+        C.src.IsSlackFeasible (c' / 12) T η g →
+          0 < C.src.cardyNorm (c' / 12) g ∧
+          deltaLobeSrc C.src Q.r_1 c' g ≤ C_gap * Real.exp (-κ_gap * c') ∧
+          deltaLobeSrc C.src Q.r_1 c' g < 1 / 2 ∧
+          virasoroDeltaChart c' (Q.AC c' ^ 2) < T := by
+  obtain ⟨c_gap, C_gap, κ_gap, -, -, -, -, hC, hκ, h⟩ :=
+    deltaLobeSrc_gap_of_common_slack C Q.D Q.hr1_pos Q.hr1_le
+  exact ⟨c_gap, C_gap, κ_gap, hC, hκ, fun {c' T η g} hc' hη hwf => h hc' hη hwf⟩
+
+set_option maxHeartbeats 400000 in
+
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.lemmaQSrc_part1_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Mixtures.lemmaQSrc_part1_uniform
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.lemmaQSrc_part1_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.lemmaQSrc_part1_slack
+
 
 end FormalResearch.ModularBootstrap.Mixtures

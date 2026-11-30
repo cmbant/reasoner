@@ -1,5 +1,6 @@
 module
 
+public import FormalResearch.ModularBootstrap.Mixtures.PowLowerBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkNodeSum
 public import FormalResearch.ModularBootstrap.Mixtures.SourceQuadBase
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.QuantC1Clark
@@ -100,9 +101,9 @@ private lemma clarkNode_le_three (α : ℝ) {n : ℕ} (hn : 3 ≤ n) : clarkNode
 
 /-- Two-node lower bound: the good-circle node sum dominates the contributions of `z₁` and `z₂`, because the
 nodes `n ≥ 3` carry `Ψ̃(z_n + ℓ) ≥ 0` (`z_n + ℓ ≤ z₂ < u_T`). -/
-private lemma pnodes_two_nodes_lowerClark {α c' R T ℓ : ℝ} {N : ℕ}
+private lemma pnodes_two_nodes_lowerClark {α c' R T ℓ η : ℝ} {N : ℕ}
     (hc' : Q.cQ ≤ c') (hR_48 : 48 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_A2 : virasoroDeltaChart c' (Q.AC c' ^ 2) ≤ T)
     (hT_z2 : T < virasoroDeltaChart c' (clarkNode α 2))
     (hN : ∀ n : ℕ, 1 ≤ n → (n ≤ N ↔ -R < clarkNode α n))
@@ -155,7 +156,7 @@ private lemma pnodes_two_nodes_lowerClark {α c' R T ℓ : ℝ} {N : ℕ}
       exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
         ⟨by linarith, by linarith⟩ ⟨by linarith, huT_AC⟩ harg_le
     have hΨ_nn : 0 ≤ (psiTildeSrc C.src c' g ((clarkNode α n + ℓ : ℝ) : ℂ)).re :=
-      (Q.part3 hc' (Q.isSlackZero hc' hg)).1 (clarkNode α n + ℓ) harg_abs hT_le_Δ
+      (Q.part3 hc' hg).1 (clarkNode α n + ℓ) harg_abs hT_le_Δ
     have hpow_nn : 0 ≤ (1 + clarkNode α n / R) ^ (k + 1) := by
       refine pow_nonneg ?_ _
       rw [show (1 : ℝ) + clarkNode α n / R = (R + clarkNode α n) / R by field_simp [hR_pos.ne'] ]
@@ -198,10 +199,10 @@ The parameters satisfy `w_* ≤ K₂`, `κ_* K₂ ≤ κ w_*` (equalities in the
 
 * for `ℓ ∈ [D₁ c'^{-1/3}, min δ_* (min η₀ 1)]`, `k₀ ≤ k ≤ R/5`: `-Λ_N ℓ ≤ P_nodes(k, ℓ)`;
 * `P_nodes(k₀, θ x̃) ≥ κ_*/(4 w_*) x̃`, `x̃ = u_T - z₂`, when `θ x̃` lies in that interval. -/
-theorem pnodes_lb_and_thetaClark_src {α c' R T : ℝ} {N : ℕ} {δ κ C₁ : ℝ}
+theorem pnodes_lb_and_thetaClark_src {α c' R T η : ℝ} {N : ℕ} {δ κ C₁ : ℝ}
     (hc' : Q.cQ ≤ c') (hR_48 : 48 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hz1_R : |clarkNode α 1| + 1 ≤ R)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_A2 : virasoroDeltaChart c' (Q.AC c' ^ 2) ≤ T)
     (hT_z2 : T < virasoroDeltaChart c' (clarkNode α 2))
     (hδ_pos : 0 < δ) (hδ_half : δ ≤ 1 / 2)
@@ -218,6 +219,12 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T : ℝ} {N : ℕ} {δ κ C₁ : �
     (∀ k : ℕ, ∀ ℓ : ℝ, P.k_0 ≤ k → (k : ℝ) ≤ R / 5 →
       ℓ ∈ Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
       -tebLambdaN P W_top * ℓ - P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤ pNodesClarkSrc C.src α c' R ℓ g k N) ∧
+    (∀ k : ℕ, P.k_0 ≤ k → (k : ℝ) ≤ R / 5 →
+      tebThetaHB P W_top * (virasoroUT c' T - clarkNode α 2) ∈
+        Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
+      (P.κ_star / (512 * P.w_star)) * (virasoroUT c' T - clarkNode α 2) -
+        P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤
+        pNodesClarkSrc C.src α c' R (tebThetaHB P W_top * (virasoroUT c' T - clarkNode α 2)) g k N) ∧
     ((P.k_0 : ℝ) ≤ R / 5 →
       tebThetaHB P W_top * (virasoroUT c' T - clarkNode α 2) ∈
         Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
@@ -256,7 +263,7 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T : ℝ} {N : ℕ} {δ κ C₁ : �
     hT_A2 hT_z2
   set u_T := virasoroUT c' T with hu_T
   have huT_nn : 0 ≤ (psiTildeSrc C.src c' g (u_T : ℂ)).re :=
-    (Q.part3 hc' (Q.isSlackZero hc' hg)).1 u_T (abs_le.mpr ⟨by linarith, huT_AC⟩) huT_Δ.ge
+    (Q.part3 hc' hg).1 u_T (abs_le.mpr ⟨by linarith, huT_AC⟩) huT_Δ.ge
   have hx_le : u_T - clarkNode α 2 ≤ min δ 1 := hB2.xtilde_le
   have hdom1 : ∀ t ∈ Icc (clarkNode α 1 - 1) (clarkNode α 1 + 1), |t| ≤ Q.AC c' ^ 2 := by
     intro t ht
@@ -267,7 +274,7 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T : ℝ} {N : ℕ} {δ κ C₁ : �
     intro t ht
     exact abs_le.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
   have hz2_nn : 0 ≤ (psiTildeSrc C.src c' g (clarkNode α 2 : ℂ)).re :=
-    (Q.part3 hc' (Q.isSlackZero hc' hg)).1 (clarkNode α 2) (abs_le.mpr ⟨by linarith, by linarith⟩) hT_z2.le
+    (Q.part3 hc' hg).1 (clarkNode α 2) (abs_le.mpr ⟨by linarith, by linarith⟩) hT_z2.le
   -- node 1: the prescribed point
   have hnode1 : ∀ ℓ : ℝ, P.D_1 * c' ^ (-(1 / 3 : ℝ)) ≤ ℓ → ℓ ≤ 1 →
       -(C₁ * (2 * ℓ)) ≤ (psiTildeSrc C.src c' g ((clarkNode α 1 + ℓ : ℝ) : ℂ)).re := by
@@ -330,7 +337,7 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T : ℝ} {N : ℕ} {δ κ C₁ : �
     have ht1' := div_le_div_of_nonneg_right ht1 hK1.le
     rw [neg_div] at ht1'
     linarith [hloss1 ℓ hℓ_nn]
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · -- `hP_nodes_lb_hb`
     intro k ℓ _ hkR hℓ_mem
     have hℓ_nn : 0 ≤ ℓ := (mul_nonneg P.hD1 (Real.rpow_nonneg hc'_pos.le _)).trans hℓ_mem.1
@@ -365,7 +372,70 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T : ℝ} {N : ℕ} {δ κ C₁ : �
     have h1 := hterm1 k hkR ℓ hℓ_mem.1 hℓ_1
     rw [hΛ]
     linarith [h_main, h1, ht2', hA2, e2]
-  · -- `P_theta_bound`
+  · -- `P_theta_bound`, for every `k ∈ [k_0, R/5]` (power bound `0.2575`, `a_N = κ*/(512 w*)`)
+    intro k hk0 hkR hℓ_mem
+    set θ := tebThetaHB P W_top with hθ
+    have hθ_pos : 0 < θ := tebThetaHB_pos P hW_nn
+    have hθ_half : θ ≤ 1 / 2 := tebThetaHB_le_half P W_top
+    set x := u_T - clarkNode α 2 with hx
+    have hx_pos : 0 < x := by rw [hx]; linarith
+    have hx_nn : 0 ≤ x := hx_pos.le
+    have hx_1 : x ≤ 1 := hx_le.trans (min_le_right _ _)
+    have hℓ_nn : 0 ≤ θ * x := mul_nonneg hθ_pos.le hx_nn
+    have hℓ_1 : θ * x ≤ 1 := by
+      have := mul_le_mul hθ_half hx_1 hx_nn (by norm_num)
+      linarith
+    have hℓ_gap : θ * x ≤ clarkNode α 2 - clarkNode α 3 :=
+      hℓ_mem.2.trans (((min_le_right _ _).trans (min_le_left _ _)).trans hP_η)
+    have h_main := pnodes_two_nodes_lowerClark hc' hR_48 hR_ub hg hT_A2 hT_z2 hN hℓ_nn hℓ_gap k
+    have hδ_x : x ≤ δ := hx_le.trans (min_le_left _ _)
+    have hsec := quantC1ClarkB2_secant_lower (R_dom := Q.AC c' ^ 2) hδ_pos hδ_half
+      (by show |clarkNode α 2| + 1 ≤ Q.AC c' ^ 2; rw [abs_of_neg hz2_neg]; linarith) hΨ_an_R huT_gt huT_nn hB2 hθ_pos.le (by linarith)
+    have h_psi2 : κ * x ≤ (psiTildeSrc C.src c' g ((clarkNode α 2 + θ * x : ℝ) : ℂ)).re := by
+      have h1 : κ * x ≤ 2 * κ * (1 - θ) * x := by
+        have := mul_nonneg (mul_nonneg hκ_pos.le hx_nn) (sub_nonneg.mpr hθ_half)
+        linarith
+      exact h1.trans hsec
+    have hz2_ge : -4.84 ≤ clarkNode α 2 := by linarith [airyZero_two.1]
+    have h_pow2 : (0.2575 : ℝ) ≤ (1 + clarkNode α 2 / R) ^ (k + 1) :=
+      clark_pow_quarter_le hR_48 hz2_neg.le hz2_ge hkR
+    have hκx_nn : 0 ≤ κ * x := mul_nonneg hκ_pos.le hx_nn
+    have ht2 : (0.2575 : ℝ) * (κ * x) ≤ (1 + clarkNode α 2 / R) ^ (k + 1) *
+        (psiTildeSrc C.src c' g ((clarkNode α 2 + θ * x : ℝ) : ℂ)).re :=
+      mul_le_mul h_pow2 h_psi2 hκx_nn (pow_nonneg hbase2_nn _)
+    have ht2' : (0.2575 : ℝ) * (κ * x) / clarkKernel α 2 ≤
+        (1 + clarkNode α 2 / R) ^ (k + 1) *
+          (psiTildeSrc C.src c' g ((clarkNode α 2 + θ * x : ℝ) : ℂ)).re / clarkKernel α 2 :=
+      div_le_div_of_nonneg_right ht2 hK2.le
+    have h1 := hterm1 k hkR (θ * x) hℓ_mem.1 hℓ_1
+    -- the node-one penalty `2 C_1 W θ x` is at most `κ*/(4 w*)·x` (`hb_theta_node_lower`)
+    have hpen2 : 2 * P.C_1 * W_top * (θ * x) ≤ P.κ_star / (4 * P.w_star) * x := by
+      have hn := hb_theta_node_lower P hW_nn
+      rw [← hθ] at hn
+      have h2 : P.κ_star / (2 * P.w_star) = 2 * (P.κ_star / (4 * P.w_star)) := by
+        field_simp
+        ring
+      have h3 : 2 * P.C_1 * W_top * θ ≤ P.κ_star / (4 * P.w_star) := by linarith
+      have h4 := mul_le_mul_of_nonneg_right h3 hx_nn
+      calc 2 * P.C_1 * W_top * (θ * x) = (2 * P.C_1 * W_top * θ) * x := by ring
+        _ ≤ P.κ_star / (4 * P.w_star) * x := h4
+    have hκ4 : P.κ_star / (4 * P.w_star) ≤ κ / (4 * clarkKernel α 2) := by
+      rw [div_le_div_iff₀ (by have := P.hw_star; positivity) (by positivity)]
+      linarith [hP_κ]
+    have hκ512 : P.κ_star / (512 * P.w_star) ≤ κ / (512 * clarkKernel α 2) := by
+      rw [div_le_div_iff₀ (by have := P.hw_star; positivity) (by positivity)]
+      linarith [hP_κ]
+    have hq1 : (0.2575 : ℝ) * (κ * x) / clarkKernel α 2 = 0.2575 * (κ / clarkKernel α 2) * x := by ring
+    have hq2 : κ / (4 * clarkKernel α 2) * x = (1 / 4) * (κ / clarkKernel α 2) * x := by field_simp
+    have hq3 : κ / (512 * clarkKernel α 2) * x = (1 / 512) * (κ / clarkKernel α 2) * x := by field_simp
+    have hpos : 0 ≤ κ / clarkKernel α 2 * x := by positivity
+    have hcomb : P.κ_star / (512 * P.w_star) * x ≤ (0.0075 : ℝ) * (κ / clarkKernel α 2) * x := by
+      have := mul_le_mul_of_nonneg_right hκ512 hx_nn
+      linarith [hq3, hpos]
+    have hκ4x : P.κ_star / (4 * P.w_star) * x ≤ κ / (4 * clarkKernel α 2) * x :=
+      mul_le_mul_of_nonneg_right hκ4 hx_nn
+    linarith [h_main, h1, ht2', hpen2, hκ4x, hq1, hq2, hcomb, hpos]
+  · -- `P_theta_bound` at `k = k_0` (power bound `1/2` by Bernoulli, `a_N = κ*/(4 w*)`, the zero-slack constant)
     intro hk0_R hℓ_mem
     set θ := tebThetaHB P W_top with hθ
     have hθ_pos : 0 < θ := tebThetaHB_pos P hW_nn
@@ -410,18 +480,18 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T : ℝ} {N : ℕ} {δ κ C₁ : �
       div_le_div_of_nonneg_right ht2 hK2.le
     have h1 := hterm1 P.k_0 hk0_R (θ * x) hℓ_mem.1 hℓ_1
     have hκw : P.κ_star / (2 * P.w_star) ≤ κ / (2 * clarkKernel α 2) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      rw [div_le_div_iff₀ (by have := P.hw_star; positivity) (by positivity)]
       linarith [hP_κ]
     have hhalf : (1 / 2 : ℝ) * (κ * x) / clarkKernel α 2 = κ / (2 * clarkKernel α 2) * x := by
       field_simp
     have hnodelow := hb_theta_node_lower P hW_nn
+    rw [← hθ] at hnodelow
     have hfin : (P.κ_star / (4 * P.w_star)) * x ≤
         (P.κ_star / (2 * P.w_star) - 2 * P.C_1 * W_top * θ) * x :=
       mul_le_mul_of_nonneg_right hnodelow hx_nn
     have hkx : P.κ_star / (2 * P.w_star) * x ≤ κ / (2 * clarkKernel α 2) * x :=
       mul_le_mul_of_nonneg_right hκw hx_nn
     linarith [h_main, h1, ht2', hhalf, hfin, hkx]
-
 
 /-- **`pnodes_lb_and_thetaClark` with constants uniform in the first level**: for `u₁` in a compact `K ⊂ (a₁, ∞)`, `α = clarkAngle u₁`,
 and the constants `(δ, κ, C₁)` of `teb_quant_c1_clark_typeII_firstLevel` for the pair `γ = Ai'(u₁)/Ai(u₁)`, there are
@@ -433,7 +503,7 @@ theorem pnodes_lb_and_thetaClark_uniform_src {K : Set ℝ} (hK : IsCompact K) (h
     ∃ Cs ws κs ηs Ws Rs : ℝ, 0 < Cs ∧ 0 < ws ∧ 0 < κs ∧ 0 < ηs ∧ 0 ≤ Ws ∧
       ∀ P : BootstrapParams, P.C_1 = Cs → P.w_star = ws → P.κ_star = κs → P.η_0 = ηs → P.k_0 = 5 →
       ∀ u₁ ∈ K, ∀ {c' R T : ℝ} {N : ℕ}, Q.cQ ≤ c' → 48 ≤ R → Rs ≤ R → R + 1 ≤ Q.AC c' ^ 2 →
-      ∀ {g : ℝ → ℝ}, C.src.IsWeaklyFeasible (c' / 12) T g →
+      ∀ {η : ℝ} {g : ℝ → ℝ}, C.src.IsSlackFeasible (c' / 12) T η g →
       virasoroDeltaChart c' (Q.AC c' ^ 2) ≤ T →
       T < virasoroDeltaChart c' (clarkNode (clarkAngle u₁) 2) →
       QuantC1B2HoldsClark (airyRatio u₁) δ κ C₁ (psiTildeSrc C.src c' g) (virasoroUT c' T) →
@@ -443,25 +513,26 @@ theorem pnodes_lb_and_thetaClark_uniform_src {K : Set ℝ} (hK : IsCompact K) (h
         ℓ ∈ Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
         -tebLambdaN P Ws * ℓ - P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤
           pNodesClarkSrc C.src (clarkAngle u₁) c' R ℓ g k N) ∧
-      ((P.k_0 : ℝ) ≤ R / 5 →
+      (∀ k : ℕ, P.k_0 ≤ k → (k : ℝ) ≤ R / 5 →
         tebThetaHB P Ws * (virasoroUT c' T - clarkNode (clarkAngle u₁) 2) ∈
           Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
-        (P.κ_star / (4 * P.w_star)) * (virasoroUT c' T - clarkNode (clarkAngle u₁) 2) -
+        (P.κ_star / (512 * P.w_star)) * (virasoroUT c' T - clarkNode (clarkAngle u₁) 2) -
           P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤
           pNodesClarkSrc C.src (clarkAngle u₁) c' R
-            (tebThetaHB P Ws * (virasoroUT c' T - clarkNode (clarkAngle u₁) 2)) g P.k_0 N) := by
+            (tebThetaHB P Ws * (virasoroUT c' T - clarkNode (clarkAngle u₁) 2)) g k N) := by
   obtain ⟨Cs, ws, κs, ηs, Ws, Rs, hCs, hws, hκs, hηs, hWs, h⟩ :=
     pnodes_clark_constants_uniform hK hKsub hκ hC₁
   refine ⟨Cs, ws, κs, ηs, Ws, Rs, hCs, hws, hκs, hηs, hWs, ?_⟩
-  intro P hC hw hκP hη hk0 u₁ hu₁ c' R T N hc' hR48 hRs hR_ub g hg hT_A2 hT_z2 hB2 hN ũ hũ hũ_nn
+  intro P hC hw hκP hη hk0 u₁ hu₁ c' R T N hc' hR48 hRs hR_ub η g hg hT_A2 hT_z2 hB2 hN ũ hũ hũ_nn
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h u₁ hu₁
   have hcot : Real.cos (clarkAngle u₁) / Real.sin (clarkAngle u₁) = airyRatio u₁ :=
     cot_clarkAngle (hKsub hu₁)
   have hz1 : clarkNode (clarkAngle u₁) 1 = u₁ := (clarkAngle_spec (hKsub hu₁)).2
-  refine pnodes_lb_and_thetaClark_src (α := clarkAngle u₁) (δ := δ) (κ := κ) (C₁ := C₁) hc' hR48 hR_ub
-    (h6.trans hRs) hg hT_A2 hT_z2 hδ_pos hδ_half (by rw [hcot]; exact hB2) hN P h5
+  obtain ⟨hA, hB, -⟩ := pnodes_lb_and_thetaClark_src (α := clarkAngle u₁) (δ := δ) (κ := κ) (C₁ := C₁) hc' hR48
+    hR_ub (h6.trans hRs) hg hT_A2 hT_z2 hδ_pos hδ_half (by rw [hcot]; exact hB2) hN P h5
     (by rw [hC]; exact h1) (by rw [hw]; exact h2) (by rw [hw, hκP]; exact h3)
     (by rw [hη]; exact h4) hk0 (ũ := ũ) (by rwa [hz1]) hũ_nn
+  exact ⟨hA, hB⟩
 
 
 

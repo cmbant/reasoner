@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FoldTip.FixedWeightDualDesigns
+public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LangerDeriv
 public import FormalResearch.ModularBootstrap.FixedWeight.OptimalMeasure
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapWInterface
 public import FormalResearch.ModularBootstrap.Upper.Ramped.RampedFinal
@@ -123,45 +124,6 @@ lemma fwChart_xic_ofReal {c : ℝ} (hc : 0 < c) {u : ℝ} (hu : |u| ≤ virasoro
   rw [Complex.ofReal_div, ← h]
   field_simp
 
-private lemma fwDeltaChartC_real_deriv_eq {c' u : ℝ} (hc' : 0 < c')
-    (hu : |u| ≤ virasoroAC c' ^ 2) :
-    deriv (virasoroDeltaChartC c') (u : ℂ) = ((deriv (virasoroDeltaChart c') u : ℝ) : ℂ) := by
-  let R : ℝ := virasoroRUInf * c' ^ (2 / 3 : ℝ)
-  have hu_ball : (u : ℂ) ∈ ball (0 : ℂ) R := by
-    rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-    exact hu.trans_lt (virasoroAC_sq_lt_domain hc')
-  have h_diff_C : DifferentiableAt ℂ (virasoroDeltaChartC c') (u : ℂ) :=
-    (virasoroDeltaChartC_analyticOnNhd hc' (u : ℂ) hu_ball).differentiableAt
-  have h_eq_R : ∀ᶠ x : ℝ in 𝓝 u, virasoroDeltaChartC c' (x : ℂ) = (virasoroDeltaChart c' x : ℂ) := by
-    have hlt : |u| < R := hu.trans_lt (virasoroAC_sq_lt_domain hc')
-    filter_upwards [Ioo_mem_nhds (show u - (R - |u|) < u by linarith)
-      (show u < u + (R - |u|) by linarith)] with x hx
-    have hx_abs : |x| < R := abs_lt.mpr
-      ⟨by have := (abs_lt.mp hlt).1; linarith [hx.1, le_abs_self u, neg_le_abs u],
-       by have := (abs_lt.mp hlt).2; linarith [hx.2, le_abs_self u, neg_le_abs u]⟩
-    have hx_ru : |x * c' ^ (-(2 / 3 : ℝ))| < virasoroRUInf := by
-      rw [abs_mul, abs_of_pos (Real.rpow_pos_of_pos hc' _)]
-      have hmul : R * c' ^ (-(2 / 3 : ℝ)) = virasoroRUInf := by
-        dsimp [R]; rw [mul_assoc, ← Real.rpow_add hc', add_neg_cancel, Real.rpow_zero, mul_one]
-      calc |x| * c' ^ (-(2 / 3 : ℝ)) < R * c' ^ (-(2 / 3 : ℝ)) :=
-            mul_lt_mul_of_pos_right hx_abs (Real.rpow_pos_of_pos hc' _)
-        _ = virasoroRUInf := hmul
-    unfold virasoroDeltaChart virasoroDeltaChartC virasoroXiChartC
-    have hw : ((x : ℂ) * ((c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)) =
-        (((x * c' ^ (-(2 / 3 : ℝ)) : ℝ)) : ℂ) := by push_cast; rfl
-    rw [hw]
-    have him := virasoroXiInf_ofReal_im hx_ru
-    refine Complex.ext ?_ ?_
-    · rw [Complex.re_ofReal_mul, Complex.ofReal_re]
-    · rw [Complex.im_ofReal_mul, him, mul_zero, Complex.ofReal_im]
-  have hd_C_R : HasDerivAt (fun x : ℝ => virasoroDeltaChartC c' (x : ℂ))
-      (deriv (virasoroDeltaChartC c') (u : ℂ)) u := h_diff_C.hasDerivAt.comp_ofReal
-  have hd_R : HasDerivAt (fun x : ℝ => (virasoroDeltaChart c' x : ℂ))
-      ((deriv (virasoroDeltaChart c') u : ℝ) : ℂ) u := by
-    have hd_real := virasoroDeltaChart_hasDerivAt hc' hu
-    exact hd_real.deriv ▸ hd_real.ofReal_comp
-  exact (hd_C_R.congr_of_eventuallyEq (EventuallyEq.symm h_eq_R)).unique hd_R
-
 /-- `c |ξ_c'(u)| = -Δ'(u)` on the real chart interval. -/
 lemma fwChart_norm_deriv_xic {c : ℝ} (hc : 0 < c) {u : ℝ} (hu : |u| ≤ virasoroAC c ^ 2) :
     c * ‖deriv (fwChart.xic c) (u : ℂ)‖ = -(deriv (virasoroDeltaChart c) u) := by
@@ -172,7 +134,7 @@ lemma fwChart_norm_deriv_xic {c : ℝ} (hc : 0 < c) {u : ℝ} (hu : |u| ≤ vira
   have h1 : deriv (virasoroDeltaChartC c) (u : ℂ) = (c : ℂ) * deriv (virasoroXiChartC c) (u : ℂ) := by
     unfold virasoroDeltaChartC
     exact deriv_const_mul _ ((virasoroXiChartC_analyticOnNhd hc _ hball).differentiableAt)
-  have h2 := fwDeltaChartC_real_deriv_eq hc hu
+  have h2 := virasoroDeltaChartC_deriv_real hc hu
   have hder_le := virasoroDeltaChart_deriv_le hc (abs_le.mp hu)
   have hc13 : 0 < c ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hc _
   have hneg : deriv (virasoroDeltaChart c) u < 0 := by

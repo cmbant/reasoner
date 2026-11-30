@@ -35,7 +35,7 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
 | equals the infinite-order derivative LP limit | same (`thrInfS = ofReal T_V`); also `ds_LP_iii_src` | proved |
 | weak infimum for large `n` (`int:strict-weak`) | `src_T_weak_eq_T_V` | proved (new) |
 | vague convergence to `mu_A` (`sr:Sigma`) | `gt_hb_one_vagueLimit` | proved |
-| `L^1` and Hurwitz rigidity (`rig:R`) | `L^1` and locally uniform convergence of profile and derivative: `gt_hb_blnorm_src` at `D = airy` (`airy_blnorm_s_src`); `Att` from an upper threshold for sources: `att_of_upper_threshold_src`; `(R1)` under `Att` for sources (chart variable): `rig_R1_src` (`Mixtures/SourceRigidityAtt`); `(R2)` and `(R3)` for sources in the chart variable: `rig_R2_src`, `rig_R3_src` (`Mixtures/SourceRigidityChart`; `(R3)` without the reality of the zero near `a_1`). The abstract `rig:R` (`Rigidity/AiryRigidity`, `Att` a hypothesis) and the fixed-weight instance (`FixedWeightTip`, affine tip) exist; for sources the full-line `(R2)` (mass outside the chart window), the affine-tip identification and the `RigidityFamilyPackage` are not formalised (they need a full-line source functional and a source Proposition T) | partial |
+| `L^1` and Hurwitz rigidity (`rig:R`) | `L^1` and locally uniform convergence of profile and derivative: `gt_hb_blnorm_src` at `D = airy` (`airy_blnorm_s_src`); `Att` from an upper threshold for sources: `att_of_upper_threshold_src`; `(R1)` under `Att` for sources (chart variable): `rig_R1_src` (`Mixtures/SourceRigidityAtt`); `(R2)` and `(R3)` for sources in the chart variable: `rig_R2_src`, `rig_R3_src` (`Mixtures/SourceRigidityChart`; `(R3)` without the reality of the zero near `a_1`). The abstract `rig:R` (`Rigidity/AiryRigidity`, `Att` a hypothesis) and the fixed-weight instance (`FixedWeightTip`, affine tip) exist; for sources the full-line `(R2)` is proved: `rig_R2_full_src` (`Mixtures/SourceRigidityFull`: `∫_ℝ |Φ_c - Φ_*| → 0` and no escaping mass outside `|s| > R`, via the Langer reparametrisation `Mixtures/SourceRigidityLangerShift` and `Mixtures/SourceRigidityFullMeasure`); the affine-tip identification and the `RigidityFamilyPackage` are not formalised (they need a source Proposition T) | partial |
 | real optimisers have exact one-level Airy clusters, unconditional first-atom asymptotic (`sr:single-level`) | fixed weight, `(H_w)`: `one_level_clusters`, `one_level_near_opt_mass`; sources: none | **missing input (PA2, FIVE-W for the exact first atom)** |
 
 ## `wone:ftlfw`, `wone:genlower`
@@ -49,7 +49,7 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
   slack, uniform for `A_1` in a compact subset: `theorem_W1prime_two` (fixed weight).  For a `CommonSource`, zero slack at
   each fixed `A_1 < A_opt`: `theorem_W1prime_two_fixed_src` (`Mixtures/SourceClarkTwoLevel`), from `ftlfw_hb_commonSource` at
   `D = ShellHBData.clark` with the identifications `shellClark_S_eq` (`D.S = {clarkNode α 1, clarkNode α 2}`) and
-  `shellClark_tm_eq` (`D.tm = clarkNode α 2`).  Uniform form: `genlower_two_src` (`Mixtures/SourceClarkUniform`), zero slack, uniform for `A_1` in a compact `J`, for every `CommonSource`. Built from: (i) `yvInputForSrc_uniform` (`Mixtures/SourceYVUniform`); (iv) `lemmaQSrc_part1_uniform` (`Mixtures/SourceLemmaQUniform`; part (3) is `LemmaQSrcData.part3`, first-level free); (ii) `quad_arc_boundClarkSrc` and `ClarkArcSrcData` (`Mixtures/SourceClarkArc`); (b) `hbNodeSum_clark_eq` (`Mixtures/SourceClarkNodeSum`, `D/N'^2 = 1/K` at the zeros, zeros in the disc are the nodes); (a) `pnodes_lb_and_thetaClark_src`, `pnodes_lb_and_thetaClark_uniform_src` (`Mixtures/SourceClarkNodes`); (c) `bootstrapHB_of_YVForClassSrc` (`Mixtures/SourceClarkInstance`); (d) `twoEdgeInstance_of_YVForClassSrc` and `genlower_two_src` (`Mixtures/SourceClarkUniform`). `theorem_W1prime_two` and `theorem_W1prime_two_fixed` are re-derived from the source forms through `ofProblem_isWeaklyFeasible_iff` (`TwoLevel/TwoLevelLower`). Still open for `wone:genlower` as a whole: the slack form `C_vac > 0` of (1) and (2).
+  `shellClark_tm_eq` (`D.tm = clarkNode α 2`).  Uniform form: `genlower_two_src` (`Mixtures/SourceClarkUniform`), zero slack, uniform for `A_1` in a compact `J`, for every `CommonSource`. Built from: (i) `yvInputForSrc_uniform` (`Mixtures/SourceYVUniform`); (iv) `lemmaQSrc_part1_uniform` (`Mixtures/SourceLemmaQUniform`; part (3) is `LemmaQSrcData.part3`, first-level free); (ii) `quad_arc_boundClarkSrc` and `ClarkArcSrcData` (`Mixtures/SourceClarkArc`); (b) `hbNodeSum_clark_eq` (`Mixtures/SourceClarkNodeSum`, `D/N'^2 = 1/K` at the zeros, zeros in the disc are the nodes); (a) `pnodes_lb_and_thetaClark_src`, `pnodes_lb_and_thetaClark_uniform_src` (`Mixtures/SourceClarkNodes`); (c) the zero-slack Clark instance was retired (the vacuum-slack form is `bootstrapWeakHB_of_YVForClassSrc`, `Mixtures/SourceClarkWeakInstance`); (d) `twoEdgeInstance_of_YVForClassSrc` and `genlower_two_src` (`Mixtures/SourceClarkUniform`). `theorem_W1prime_two` and `theorem_W1prime_two_fixed` are re-derived from the source forms through `ofProblem_isWeaklyFeasible_iff` (`TwoLevel/TwoLevelLower`). Still open for `wone:genlower` as a whole: the slack form `C_vac > 0` of (1) and (2).
 
 Vacuum-slack port (`wone:slack`, branch `lean-p2-slack`; slack test `ShiftSource.IsSlackFeasible src a T η g`:
 `∫₀^∞ gV ≤ η M[g]`, `g ≥ 0` on `[T,∞)`, `0 < M[g]`, defined in `Mixtures/SourceVacSlack`; zero slack is
@@ -77,17 +77,35 @@ function `δ'(c) = C_gap e^{-κc} + C_vac c^{-1/3}` in `teb_quant_c1_typeII`; `F
 `ft_commonSource_twoEdge_slack` (**genlower(1) with slack for `CommonSource`**); (d) `ft_commonSource_twoEdge` (zero) is
 re-derived at `C_vac = 0` with its statement and guard.
 
-Open, with the precise obstruction for each:
-* **genlower(2) with slack** (`Mixtures/SourceClarkUniform`, `genlower_two_src`).  Mechanically the Airy steps again
-  (`bootstrapHB_of_YVForClassSrc`, `SourceClarkNodes`, `SourceClarkArc`: hypotheses `IsWeaklyFeasible` to generalize).
-  The obstruction is uniformity: `genlower_two_src` gives one `D₂` for all `A₁` in a compact `J ⊆ (-∞, A_opt)`, but
-  `ft_sub` fixes `θ`, `a_N`, `C_N` in `SubViolators`, and for the Clark pair these depend on `α(-A₁/c_*)`.  Needed: a
-  family version of `ft_sub` with `θ(α)`, `a_N(α)`, `C_N(α)` continuous and positive on the compact image of `J`, with the
-  constant `subK` bounded there.  This is the next step.
-* **ftlfw with slack** (`Mixtures/SourceHB*`, all strict levels).  Obstruction: `FoldTip.TwoEdgeSub.ft_sub` handles one
-  terminal violator `u_* = t_{m₀}`.  `ftlfw` also prescribes nonnegativity at `m₀ - 1` levels `T_{j,C}`, which needs the
-  all-level clause `teb:bootstrap(5)` with vacuum error (`HB1_DESIGN` "missing" item).  The abstract weak core
-  (`TwoEdgeBootstrap/WeakFeedback`) has the single-`θ` terminal bound only; its all-level analogue has to be proved first.
+Done with slack (branch `lean-p2-slack3`), each with its zero-slack re-derivation (same name, statement and guard):
+* **genlower(2) with slack** (`Mixtures/SourceClarkUniformSlack`): `genlower_two_src_slack`, uniform for `A₁` in a compact
+  `J`, for tests with `IsSlackFeasible (c'/12) T₂ (C_vac c'^{-1/3}) g`.  Built from the slack Clark instance
+  `bootstrapWeakHB_of_YVForClassSrc` (`Mixtures/SourceClarkWeakInstance`, on `bootstrapWeakHB_core_src`,
+  `Mixtures/SourceHBWeakCore`, with `θ = tebThetaHB P W_top`, `a_N = κ_*/(512 w_*)` from the every-`k` Clark bound
+  `pnodes_lb_and_thetaClark_src`), the shared `(P, W_top)`, `SubViolators` with `Υ ≡ 1` (`twoEdgeInstance_of_YVForClassSrc`),
+  and `ft_sub_uniform` (`FoldTip/TwoEdgeSubUniform`: Proposition FT-Sub with the explicit remainder).  `genlower_two_src`
+  (`Mixtures/SourceClarkUniform`) is the `C_vac = 0` case.  `lemmaQSrc_part1_slack` is in `Mixtures/SourceLemmaQUniform`.
+* **ftlfw with slack** (`Mixtures/SourceHBSlackMain`): `ftlfw_hb_commonSource_slack` for every strict HB level `D`,
+  `C_vac ≥ 0`, through `twoEdgeInstance_of_YVForHBSrc_slack` (`ChartCoverage` and `SubViolators` for `HBFeasibleSlackSrc`)
+  and `ft_sub_uniform`; `D.Q = 0` through `ft_commonSource_twoEdge_slack`.  The slack HB instance
+  `bootstrapWeakHB_of_YVForHBSrc` (`Mixtures/SourceHBWeakInstance`) uses `θ = hbThetaW D`, `a_N = hbANW D`.
+  `ftlfw_hb_commonSource` (`Mixtures/SourceHBMain`) is the `C_vac = 0` case.
+* **Every-`k` Hermite--Biehler node bound** (`FixedWeightBand/HBNodesAllK`): the Bernoulli terminal power of
+  `hb_nodes_theta` (`(1 + t_{m₀}/R)^{k₀+1} ≥ 1/2`, valid only for `2(k₀+1)|t_{m₀}| ≤ R`) is replaced, for `k ≤ R/5`, by
+  `exp(-(7/30)|t_{m₀}| - 7/72)` (`hb_pow_tm_allk`, from `pow_one_add_ge_exp`); `hb_nodes_theta_allk` then holds with
+  `θ ≤ c_t κ_* w_{m₀}/(4 e^{M_S+1} C₁ (W_top+1))`.  For `|t_{m₀}| > 5/2` the fixed Clark-type constant does not
+  transfer, so the HB slack instance uses the smaller `θ` (`hbThetaW`); the core takes `θ` and `a_N` as parameters.
+
+Deviations from the step plan (recorded in the commit messages): (i) the zero-slack core and the zero instances were
+retired (their `BootstrapHBInstance` `P_theta_bound` fixed `κ_*/(4w_*)` at `k_0`, which the every-`k` weak bound cannot
+supply; no headline used them); (ii) `twoEdgeInstance_of_YVForClassSrc` takes `C_vac` as a parameter
+(the zero version is replaced); (iii) `lemmaQSrc_part1_slack` lives in `Mixtures/SourceLemmaQUniform` (an import cycle
+`SourceClarkTwoLevel → SourceHBMain` forbids the Clark file), and `TwoLevelFeasibleSrc` / `HBFeasibleSrc` are replaced by
+`TwoLevelFeasibleSlackSrc` / `HBFeasibleSlackSrc` (vacuum error inside the set).
+
+Still open for the slack chain: the `C_vac`-dependence of the constants is not made explicit (all statements are `∃`);
+`theorem_W1prime_two` and `theorem_W1prime_two_fixed` are unchanged; `int:hb-integer`, real `w`, and the
+`bl:norm` slack clauses of `gt:hb` are outside this lane.
 
 
 ## Out of scope here: exact statements
