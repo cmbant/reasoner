@@ -37,6 +37,15 @@ lemma differentiableAt_conj_conj {g : ℂ → ℂ} {u : ℂ} (hg : Differentiabl
   filter_upwards with w
   simp only [Function.comp, slope_def_field, map_div₀, map_sub, Complex.conj_conj]
 
+/-- A complex-differentiable function which is real on a real neighbourhood has real derivative there. -/
+lemma deriv_im_eq_zero_of_real {g : ℂ → ℂ} {s : ℝ} (hd : DifferentiableAt ℂ g (s : ℂ))
+    (hev : ∀ᶠ t : ℝ in 𝓝 s, (g (t : ℂ)).im = 0) : (deriv g (s : ℂ)).im = 0 := by
+  have hc : HasDerivAt (fun t : ℝ => g (t : ℂ)) (deriv g (s : ℂ)) s := hd.hasDerivAt.comp_ofReal
+  have hi := Complex.imCLM.hasFDerivAt.comp_hasDerivAt s hc
+  have h0 : HasDerivAt (fun t : ℝ => (g (t : ℂ)).im) 0 s :=
+    (hasDerivAt_const s (0 : ℝ)).congr_of_eventuallyEq (hev.mono fun t ht => ht)
+  exact hi.unique h0
+
 lemma differentiableOn_hankelEps : DifferentiableOn ℂ hankelEps {z : ℂ | 0 < z.im} := by
   intro z hz
   have h1 : DifferentiableAt ℂ (fun w : ℂ => hankelR (-Complex.I * w)) z := by
@@ -178,20 +187,24 @@ lemma norm_smoothAmp_le {M0 M : ℝ} (hM0 : ∀ b ∈ closedBall (Complex.I / 2)
 change of variable `v = V(s; a)` the conjugated Hankel amplitude times the Jacobian and the linear phase
 `e^{-iψ s}` equals `B(s) (s + iσ_δ)^{-1/2}` on the real segment, with `B` holomorphic on a fixed disc and
 uniformly bounded by `C e^{M + Ψ r}` where `‖F‖ ≤ M` is the comb-remainder bound near `b = i/2` and `|ψ| ≤ Ψ`.
-It does not yet contain the Hermitian symmetry of `B`, the even/odd split, or the identification of `ψ` with the
-saddle-linear coefficient `ψ^up_δ(a)`. -/
+The first clause is `σ_δ(a) > 0`; the last clause records that on the real segment `V(s; a)` is real, of norm `< 1/32`, with real derivative.
+It does not yet contain the Hermitian symmetry of `B` (see `UpperCfuHermitian`), the even/odd split, or the
+identification of `ψ` with the saddle-linear coefficient `ψ^up_δ(a)`. -/
 theorem upperCfu_amplitude_factor :
     ∃ r m δ₀ C : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < C ∧
       ∀ (a δ k ψ M Ψ : ℝ) (F : ℂ → ℂ), |a| < r → 0 < δ → δ < δ₀ → etaDelta δ < m * r → 0 < k →
         |ψ| ≤ Ψ → DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
         (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
         let σ := sigmaDelta δ a
-        ∃ B : ℂ → ℂ, DifferentiableOn ℂ B (ball (0 : ℂ) r) ∧
+        0 < σ ∧ ∃ B : ℂ → ℂ, DifferentiableOn ℂ B (ball (0 : ℂ) r) ∧
           (∀ s ∈ ball (0 : ℂ) r, ‖B s‖ ≤ C * Real.exp (M + Ψ * r)) ∧
-          ∀ s : ℝ, (s : ℂ) ∈ ball (0 : ℂ) r →
+          (∀ s : ℝ, (s : ℂ) ∈ ball (0 : ℂ) r →
             B s * ((s : ℂ) + σ * Complex.I) ^ (-(1 / 2 : ℂ)) =
               starRingEnd ℂ (upperAmp δ F k (virV s (a : ℂ) + Complex.I / 2)) *
-                deriv (fun t => virV t (a : ℂ)) s * Complex.exp (-(Complex.I * ψ * s)) := by
+                deriv (fun t => virV t (a : ℂ)) s * Complex.exp (-(Complex.I * ψ * s))) ∧
+          ∀ s : ℝ, (s : ℂ) ∈ ball (0 : ℂ) r →
+            ‖virV s (a : ℂ)‖ < 1 / 32 ∧ (virV s (a : ℂ)).im = 0 ∧
+              (deriv (fun t => virV t (a : ℂ)) s).im = 0 := by
   obtain ⟨r1, m1, δ1, C1, hr1, hm1, hδ1, hC1, hroot⟩ := upperCfu_regulariser_root
   obtain ⟨M0, hM0⟩ := exists_ampFix_bound
   have hVev1 : ∀ᶠ p in 𝓝 ((0 : ℂ), (0 : ℂ)), ‖virV p.1 p.2‖ < 1 / 32 := by
@@ -255,7 +268,12 @@ theorem upperCfu_amplitude_factor :
       (h1.comp (starRingEnd ℂ u) (differentiableAt_id.add_const _))
   let B : ℂ → ℂ := fun s => R s * starRingEnd ℂ (smoothAmp F k (starRingEnd ℂ (virV s (a : ℂ)) + Complex.I / 2)) *
     deriv (fun t => virV t (a : ℂ)) s * Complex.exp (-(Complex.I * ψ * s))
-  refine ⟨B, ?_, ?_, ?_⟩
+  have hreal : ∀ s : ℝ, (s : ℂ) ∈ ball (0 : ℂ) (min r1 R2) → (virV (s : ℂ) (a : ℂ)).im = 0 := by
+    intro s hs
+    have h := (hball _ (hmem _ hs)).2.2.2.2
+    simp only [Complex.conj_ofReal] at h
+    exact Complex.conj_eq_iff_im.mp h.symm
+  refine ⟨hσ, B, ?_, ?_, ?_, ?_⟩
   · intro s hs
     refine DifferentiableAt.differentiableWithinAt ?_
     have hRs : DifferentiableAt ℂ R s := hRd.differentiableAt (isOpen_ball.mem_nhds (ball_subset_ball hr_le1 hs))
@@ -326,6 +344,13 @@ theorem upperCfu_amplitude_factor :
         ((s : ℂ) + σ * Complex.I) ^ (-(1 / 2 : ℂ)) = _
     rw [hcj, hup, map_mul, hconj, hR3]
     ring
+  · intro s hs
+    have hs' : (s : ℂ) ∈ ball (0 : ℂ) (min r1 R2) := hs
+    refine ⟨hVs _ hs', hreal s hs', ?_⟩
+    refine deriv_im_eq_zero_of_real (hVd _ hs') ?_
+    filter_upwards [Complex.continuous_ofReal.continuousAt.tendsto.eventually
+      (isOpen_ball.mem_nhds hs')] with t ht
+    exact hreal t ht
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperAmp_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
