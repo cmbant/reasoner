@@ -41,3 +41,55 @@ Remaining for E6 (sizes: my estimate 8-15k lines):
  S5 continuum difference chiTilde vs chiSh on [K1+1/2,2N]: 0.5-1k.
  S6 real-axis identification Ee(x) e^{c(Phi0+L)+DeltaPhi} = combAmp (principal value Phi0 at real x): unknown, probably 2-4k; no Lean input.
  S7,S8 assembly: 0.5-1k.
+
+# ===== Run 2: REUSE TABLE (S-steps -> existing declarations) =====
+Survey result. Paper I (Upper/Holes, Upper/Ramped, Upper/Comb) has a *different* statement: floor with FIXED hole j=4 and
+constant mu_4>7/10 for the reference comb (hole_limit_K5 err C(n^-1+l_n), designComb_floor with site-shift cost S=O(lambda)).
+E6 needs the SHARP asymptotic 1+coshm1II-cos(2 pi u') with c^-1 log c error, an expanding hole j=c/log c and the exact tip factor
+(1+eps_tip), so Paper I gives infrastructure only (Peano kernels, midpoint/trapezoid, phiVar, realLogT, riesz_real_identities),
+not the step statements.  What matches exactly is the real-axis potential identity.
+
+| step | existing declaration(s) | what differs for B_D | status |
+| S0 real axis real>=0, pair=blaschkePairQ | UpperE6Real.pairProd_real, uProf_eq | -- | DONE |
+| S1 monotone comparison | UpperE6Real.bdw_real_mono, bd_ge_comparison (blaschkePairQ_mono_eps) | generic | DONE |
+| S6 identification | Upper.Comb.riesz_real_identities (U(x)=-L(x), x>=xi*, rieszU=int rho_U log|T_y(x)|); OuterStrip.re_DeltaPhi_real (Re DeltaPhi(x)=1/pi int dphi' log|T|); OuterS3 `‖Ee x‖ exp(Re DeltaPhi x)=‖F_delta(iy)‖` (x>=xi*); UpperE2Pot.potential_eq_integral (2M_c'=c rho_U+dphi'/pi, complex band version); UpperE2Tip.integral_F_eq (change of variables, complex phiZeta version) | real axis: kernel log|T_y(x)| has a log singularity at y=x (integrable), band proof used phiZeta | NEW but short (identity, no estimates) ~0.5k |
+| S2 tip defect | UpperA5Skeleton.tip_exponent_eq (-(|a1|lam/kappa) d_y K(x,xi*) = eps_tip - |a1|lam/(kappa tau)), Special.AiryZeroLinearMoment.airyZero_linear_moment (moment_identity), UpperE2Tip.tip_bound (O(lambda) only, complex), UpperAiryMoment.airyLinearMoment | need real-axis x, accuracy c^-1 (not lambda): the sum rule + int|chi''|=O(lambda) + Taylor remainder g_2; E2 only gave O(lambda) | NEW 1.5-2.5k |
+| S3 midpoint remainders outside hole | Asymptotics.MidpointRule.midpoint_remainder (|f(c)-int_cell f|<=B/12), Upper.Holes.Peano.midpoint_peano_*, UpperE2EM.trapezoid_tsum, Upper.Comb realLogTSecond (f'' of log T), E2Sites.Fc/F2c derivative chain (complex) | real kernel f''~ chi'^2/(x-chi)^2 + |chi''|/|x-chi| summed over |k-n|>j gives 1/j+... ; needs chi~ jets (E1: chiTilde |chi~'-chi_sh'|, |chi~''|,|chi~'''| clauses) | NEW ~1.5k |
+| S4 hole (expanding, |m|<=j, j=c/log c) | UpperPairDrift.pair_drift (b1), UpperPairGamma, UpperE6Euler.euler_hole, UpperE6Hole.hole_ratio/hole_sum_asymp (DONE) ; Paper I Holes/HoleLimit.hole_limit_K5 only j fixed | ScaleHyp for s=chi~ on all a>=N_split (glue at 2N, xj1-xj3 jets) and WeightHyp for w=eta_II^2 l^2 (needs |d_x log R_delta|<=C: NOT in tree) | PARTIAL; hyps ~1-1.5k |
+| S4'' local pair vs model | Upper.Comb.Factors (blaschkePairQ formula), E6Hole | log Q(chi,eps,x)=log((pi/2)^2((x-chi)^2+eps^2))+smooth(chi): f_1/g_1 cancellation, |f_1''|+|g_1''|<=C c^-2 | NEW ~1k |
+| S5 continuum difference chi~ vs chi_sh | E1 clause |chi~_a-chi_sh_a|<=C lam a^-4/3 ; UpperE2Det/E2Bound (E2 analog: sum_k(phi_{chi~}-phi_{chi_sh}) O(lambda)) | real axis, accuracy c^-1 log c, splits at |a-a~|=2 | NEW ~0.7k |
+| S1h height comparison eta_k>=eta_II,k (K1<k<=N) | E1MidUps (Upsilon bounds), A5Skeleton.tip_exponent_eq, E1MidQsub (|q_sub|<=Q g^2 e^-A R), E1Height.Rdel_facts, E1MidTerms | need Ups_k=(1+eps_tip)^-1(1+O(c^-4/3)); R(chi~_k)-R(chi_sh_k) needs |d_x log R_delta|<=C (NOT in tree); R lower bound vs c^-1 log c | NEW ~1.5-2.5k (floor needs only the lower half eta_k>=eta_II,k; 2-sided needs both) |
+| S1t tiny sites k<=K1 | E1 clauses eta^2<=C lam k^{2/3}, eps<=C lam | log-ratio O(lam^3 N r0^-2) | NEW 0.5k |
+| S7 u' -> M_c(x)+... | E1Mc clauses (Mc(chiSh a)=a-1/4), chiTilde vs chiSh clause | cost O(n^-1+c^-2/3 n^-1/3) on [N,2N] | NEW 0.3k |
+| S8 assembly | UpperE6Real (done), E6 statement shell UniformEstBuf | floor mult.; 2-sided additive from mult + pairs k=N-m shift (sum 1/(n-k)^2) | NEW 0.7k |
+
+Re-estimate after table: S6 drops from 2-4k to ~0.5-0.8k (real identities are already in tree: Paper I riesz_real_identities +
+OuterS3 modulus identity).  All other steps unchanged.  Total remaining ~8-12k lines.  Order by least coverage:
+ (1) S6 real-axis identification  [0.6k]   (2) |d_x log R_delta|<=C + S1h/S1t  [2-3k]  (3) S3/S4'/S4''/S5 real sums [4-5k]  (4) S2 tip [2k]  (5) S7/S8 [1k].
+
+# ===== Run 2: STATUS (end of session) -- e6 : E6 still NOT proved =====
+Commits on lean-fiveu-e6 (not pushed): f1567c26 (S6), dcbaf269 (R_delta log-derivatives), 02610015 (S1h), abb8b294 (Theta in quantile coords).
+New files (all lake build OK, guards pass [propext, Classical.choice, Quot.sound]):
+- UpperE6Pot.lean     thetaPot (Theta(x)=int_{xi*}^inf 2 M_c' log|T_y(x)|), thetaPot_eq (=-cL+Re DeltaPhi), uProf_potential:
+                      u e^{cL} = ||F_delta(iy)|| * B_D(x) * e^{-Theta(x)}, B_D(x)=r>=0 real (x>=xi*, x>chi1).   [S6 real-axis identification]
+- UpperE6Quant.lean   integral_realLogT_eq, thetaPot_split: Theta = tip integral on (xi*,chi_sh_1] + 2 int_1^inf realLogT x (chi_sh_a) da.
+- UpperE6Rder.lean    closed form R_delta^4 = 1024 v^5(1+(1-d)^2 v)/((1+v)^9(d^2+(2-d)^2 v)), v=y^2=(cosh pi x-sqrt2)/(cosh pi x+sqrt2);
+                      HasDerivAt (log Rdel) (Dlog), |Dlog|<=3/(x-xi*), HasDerivAt Dlog Dlog2, |Dlog2|<=8/r^2+10/r.   [feeds WeightHyp and R(chi~) vs R(chi_sh)]
+- UpperE6HeightAlg/UpperE6Height.lean  S1h: coshm1_ge_II: (nu0<=nu*, Kdelta>=Kmin(nu0), C_I>=2C_buf+8, c>=c1(P)) and N_split<2k, k<=N_split ==>
+                      coshm1II P c (chiTilde k) <= coshm1 P c k   (Upsilon >= (1-eta)/(1+eps_tip) [upsilon_lower], A>=3 log c, |q_sub|<=Q c^-3 R, S1>=c^-1 log c).
+KEY SIMPLIFICATION for the floor: compare B_D with BDw(e) for e_k = 0 (2<=k<=K1), e_k = etaOfCoshm1(coshm1II(chi~_k))/M_c'(chi_sh_k) (K1<k<=N),
+e_k = eps'_k (k>N).  e<=eps' holds by S1h + monotonicity of etaOfCoshm1; S1t (tiny sites) is NOT needed for the floor (only for the two-sided clause,
+where eps'_k^2<=C lam^3 from E1 is the whole input).  Evaluating R at chi~_k (not chi_sh_k) avoids the R(chi~) vs R(chi_sh) comparison in S1h;
+the mismatch chi~ vs chi_sh for k>N only enters the weight (theta-correction of pair_drift, O(c^-2) relative) and needs |Dlog|<=3/r.
+
+REMAINING for the floor (sizes re-estimated, lines):
+ F1 ScaleHyp for chiTilde on a>=1 (E1 gives only `deriv` bounds, not HasDerivAt; tilde_derivs in UpperE1TaperD1 has the HasDerivAt jets for a<=2N; glue at 2N via flat thetaCut; chiSh_calculus beyond) 0.5k
+ F2 WeightHyp for w(a)=eta^sharp(a)^2 xj1(a)^2: needs HasDerivAt Real.arcosh (not in Mathlib; log(x+sqrt(x^2-1))), derivative of epsTip (via vx), chain with chiTilde, xj1, xj2  1k
+ F3 S3 outside-hole midpoint remainders for 2 realLogT x (chiTilde_a), k in (K1,n-j) U (n+j,inf): realLogTSecond (Paper I Factors) + chiTilde jets   1.5k
+ F4 zero-part hole drift: sum_{|m|<=j} log (s_{n+m}-x)^2 vs ell^2 (m-u')^2 (analogue of pair_drift for the zero comb; Euler gives sin^2) + f_1/g_1 smooth parts   1.2k
+ F5 S5 continuum difference chiTilde vs chiSh (splits at |a-a~|=2)                                              0.7k
+ F6 S2 tip defect: airyZero_linear_moment + int|chi_sh''|=O(lam) + Taylor remainder g_2; real x; accuracy c^-1 (not lam)    2k
+ F7 S7/S8 assembly + two-sided clause (k=N-m pair shifts, S1t, u'->M_c+pi/2) + quantifier shell UniformEstBuf (chi1<xsplit, ParamRange)  1.5-2k
+Total remaining ~8.5-9.5k lines (was 8-15k).  The pointwise reduction  u e^{cL} >= ||F|| BDw(e)(x) e^{-Theta(x)}  is already available from
+uProf_potential + bd_ge_comparison + coshm1_ge_II; the open analytic core is
+  Core: BDw(e)(x) e^{-Theta(x)} >= 2 T_xi*(x)^{-3/2} (1+eps_tip(x)) (1+coshm1II(x)-cos(2 pi frac a~(x))) (1 - C c^-1 log c),  x >= xsplit.
