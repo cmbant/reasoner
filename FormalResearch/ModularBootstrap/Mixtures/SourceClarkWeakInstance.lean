@@ -172,6 +172,7 @@ theorem bootstrapWeakHB_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
   have hW_nn : 0 ≤ W_top := (div_nonneg two_pos.le (clarkKernel_pos α 1).le).trans hW
   have hx_pos : 0 < virasoroUT c' T - clarkNode α 2 := by linarith
   obtain ⟨I, hIL, hIc, hIx, hCN, hθI, haNI, hCvI, -⟩ := bootstrapWeakHB_core_src (Q := Q) P (W_top := W_top) (A_thr := A_thr)
+    (θ := tebThetaHB P W_top) (aN := P.κ_star / (512 * P.w_star))
     (C_vac := C_vac) (η := η)
     (b := b) (C_fb := C_fb) (c_YV := c_YV) (C_gap := C_gap) (κ_gap := κ_gap) (C_line := C_line)
     (μ₀ := μ₀) (T := T) (x_tilde := virasoroUT c' T - clarkNode α 2)
@@ -181,7 +182,8 @@ theorem bootstrapWeakHB_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
     huT_m1 hT_lo_m1 hT_lo_0 hT_hi_AThr hT_hi_R hx_pos
     (le_min (hx_le_min.trans (min_le_left _ _))
       (le_min hx_eta (hx_le_min.trans (min_le_right _ _))))
-    hW_nn
+    hW_nn (tebThetaHB_pos P hW_nn) (tebThetaHB_le_half P W_top)
+    (div_pos P.hκ_star (mul_pos (by norm_num) P.hw_star))
     (fun k ℓ => pNodesClarkSrc C.src α c' R ℓ g k N)
     (fun {k ℓ} hk0 hℓ_nn hℓ_half hYV_env hL0 => by
       have h := harc α hsin hσα hc'_Qenv h_c12 hς_arc' hR_ub hL0 hℓ_nn hℓ_half hg hYV_env

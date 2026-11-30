@@ -43,20 +43,6 @@ def TwoLevelFeasibleSlackSrc (C : CommonSource) (C_vac A₁ R_off c' T : ℝ) : 
   ∃ (g : ℝ → ℝ) (t₁ : ℝ), |t₁ - (xiBar * c' + A₁ * c' ^ (1 / 3 : ℝ))| ≤ R_off ∧ 0 ≤ g t₁ ∧
     C.src.IsSlackFeasible (c' / 12) T (C_vac * c' ^ (-(1 / 3 : ℝ))) g
 
-/-- **Lemma Q part (1) with vacuum slack**: for `c' ≥ c_gap` and slack tests with `η ≤ 1/4`, the same bounds as
-`lemmaQSrc_part1_uniform` (`δ_lobe ≤ C_gap e^{-κ c'}`, `δ_lobe < 1/2`, `Δ(A_{c'}²) < T`). -/
-theorem lemmaQSrc_part1_slack {C : CommonSource} (Q : LemmaQSrcData C) :
-    ∃ c_gap C_gap κ_gap : ℝ, 0 < C_gap ∧ 0 < κ_gap ∧
-      ∀ {c' T η : ℝ} {g : ℝ → ℝ}, c_gap ≤ c' → η ≤ 1 / 4 →
-        C.src.IsSlackFeasible (c' / 12) T η g →
-          0 < C.src.cardyNorm (c' / 12) g ∧
-          deltaLobeSrc C.src Q.r_1 c' g ≤ C_gap * Real.exp (-κ_gap * c') ∧
-          deltaLobeSrc C.src Q.r_1 c' g < 1 / 2 ∧
-          virasoroDeltaChart c' (Q.AC c' ^ 2) < T := by
-  obtain ⟨c_gap, C_gap, κ_gap, -, -, -, -, hC, hκ, h⟩ :=
-    deltaLobeSrc_gap_of_common_slack C Q.D Q.hr1_pos Q.hr1_le
-  exact ⟨c_gap, C_gap, κ_gap, hC, hκ, fun {c' T η g} hc' hη hwf => h hc' hη hwf⟩
-
 set_option maxHeartbeats 400000 in
 /-- **The uniform two-edge instance for `CommonSource`** (`wone:genlower`(2) at the Clark pairs, `m₀ = 2`): for every compact
 `K ⊂ (a₁, ∞)`, `R_off ≥ 0` and `C_vac ≥ 0` there are bootstrap parameters `P`, `W_top ≥ 0`, `C₁ ≥ Q.cQ` with `max C₀ (tebC2 P) ≤ C₁` such
@@ -411,10 +397,6 @@ theorem genlower_two_src_slack (C : CommonSource) {C_vac : ℝ} (hC_vac : 0 ≤ 
   have hξ : (foldChartOfLemmaQSrc Q).ξs = xiBar := rfl
   rw [hξ, hslope] at h
   linarith
-
-/-- info: 'FormalResearch.ModularBootstrap.Mixtures.lemmaQSrc_part1_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.ModularBootstrap.Mixtures.lemmaQSrc_part1_slack
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.twoEdgeInstance_of_YVForClassSrc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

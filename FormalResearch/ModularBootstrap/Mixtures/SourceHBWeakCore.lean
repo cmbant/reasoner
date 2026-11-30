@@ -37,7 +37,7 @@ open FormalResearch.ModularBootstrap.Chart
 `θ = tebThetaHB P W_top`, `a_N = κ*/(512 w*)`, and the node-slope bound `P_theta_bound` for every `k ∈ [k_0, R/5]`
 (the Clark single-`θ` bound).  The node sums and the arc estimate are inputs, as in `bootstrapHB_core_src`. -/
 noncomputable def bootstrapWeakHB_core_src {C : CommonSource} (Q : LemmaQSrcData C)
-    (P : BootstrapParams) {W_top A_thr b C_fb c_YV C_gap κ_gap C_line μ₀ R T x_tilde C_vac η : ℝ}
+    (P : BootstrapParams) {W_top A_thr b C_fb c_YV C_gap κ_gap C_line μ₀ R T x_tilde C_vac η θ aN : ℝ}
     (hPb : P.b = b) (hPCL : P.C_L = 5 * C_fb) (hPγ : P.γ = 1)
     (hPκ : P.κ = κ_gap) (hPC0 : C_gap ≤ P.C_0)
     (hPCa_line : C_line + 3 * Q.C0 ≤ P.C_a) (hPCa_cov : μ₀ * virasoroArcCovConst ≤ P.C_a)
@@ -62,7 +62,7 @@ noncomputable def bootstrapWeakHB_core_src {C : CommonSource} (Q : LemmaQSrcData
     (hT_lo_m1 : virasoroDeltaChart c' (-1) ≤ T) (hT_lo_0 : virasoroDeltaChart c' 0 ≤ T)
     (hT_hi_AThr : T ≤ virasoroDeltaChart c' (-A_thr)) (hT_hi_R : T ≤ virasoroDeltaChart c' (-R))
     (hx_pos : 0 < x_tilde) (hx_ub : x_tilde ≤ min P.δ_star (min P.η_0 1))
-    (hW_top : 0 ≤ W_top)
+    (hW_top : 0 ≤ W_top) (hθ_pos : 0 < θ) (hθ_half : θ ≤ 1 / 2) (haN_pos : 0 < aN)
     (P_nodes : ℕ → ℝ → ℝ)
     (hArcB : ∀ {k : ℕ} {ℓ : ℝ}, P.k_0 ≤ k → 0 ≤ ℓ → ℓ ≤ 1 / 2 →
       YVEnvBound (psiTildeSrc C.src c' g) c' R
@@ -76,14 +76,11 @@ noncomputable def bootstrapWeakHB_core_src {C : CommonSource} (Q : LemmaQSrcData
       ℓ ∈ Set.Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
       -tebLambdaN P W_top * ℓ - P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤ P_nodes k ℓ)
     (P_theta_bound : ∀ k : ℕ, P.k_0 ≤ k → (k : ℝ) ≤ R / 5 →
-      tebThetaHB P W_top * x_tilde ∈
-        Set.Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
-      (P.κ_star / (512 * P.w_star)) * x_tilde - P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤
-        P_nodes k (tebThetaHB P W_top * x_tilde)) :
+      θ * x_tilde ∈ Set.Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
+      aN * x_tilde - P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤ P_nodes k (θ * x_tilde)) :
     { I : BootstrapWeakCore P //
       I.L = C_fb * (I.c ^ (1 / 3 : ℝ) * (I.B_1 + I.B_2) + 1) ∧ I.c = c' ∧ I.x_tilde = x_tilde ∧
-      I.C_N = tebLambdaN P W_top ∧ I.θ = tebThetaHB P W_top ∧
-      I.a_N = P.κ_star / (512 * P.w_star) ∧ I.C_vac = C_vac ∧ I.η_vac = η } := by
+      I.C_N = tebLambdaN P W_top ∧ I.θ = θ ∧ I.a_N = aN ∧ I.C_vac = C_vac ∧ I.η_vac = η } := by
   have hc'_10000 : 10000 ≤ c' := Q.hcQ_10000.trans hc'_Qenv
   have hc'_pos : 0 < c' := by linarith
   have hc'_ge1 : 1 ≤ c' := by linarith
@@ -214,15 +211,15 @@ noncomputable def bootstrapWeakHB_core_src {C : CommonSource} (Q : LemmaQSrcData
     C_vac := C_vac
     η_vac := η
     C_N := tebLambdaN P W_top
-    θ := tebThetaHB P W_top
-    a_N := P.κ_star / (512 * P.w_star)
+    θ := θ
+    a_N := aN
     hCvac := hC_vac
     hη_vac_nn := hη_nn
     hη_vac_ub := hη_ub
     hCN := tebLambdaN_nonneg P hW_top
-    hθ_pos := tebThetaHB_pos P hW_top
-    hθ_half := tebThetaHB_le_half P W_top
-    haN_pos := div_pos P.hκ_star (mul_pos (by norm_num) P.hw_star)
+    hθ_pos := hθ_pos
+    hθ_half := hθ_half
+    haN_pos := haN_pos
   }, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.bootstrapWeakHB_core_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/

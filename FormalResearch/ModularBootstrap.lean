@@ -361,6 +361,8 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceHBArc
 public import FormalResearch.ModularBootstrap.Mixtures.PowLowerBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBInstance
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBMain
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBSlackMain
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBWeakInstance
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkTwoLevel
 public import FormalResearch.ModularBootstrap.Mixtures.SourceYVUniform
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQUniform
@@ -372,6 +374,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkUniform
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBWeakCore
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkWeakInstance
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkUniformSlack
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBNodesAllK
 public import FormalResearch.ModularBootstrap.FoldTip.TwoEdgeSubUniform
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBShift
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHB

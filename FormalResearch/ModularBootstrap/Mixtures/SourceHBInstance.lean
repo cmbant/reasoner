@@ -132,7 +132,8 @@ noncomputable def bootstrapHB_of_YVForHBSrc {C : CommonSource} (Q : LemmaQSrcDat
     (by linarith) hB2.uT_sub_le hW_nn
     (fun k ℓ => pNodesHBSrc C.src D c' R ℓ g k)
     (fun {k ℓ} hk0 hℓ_nn hℓ_half hYV_env hL0 =>
-      quad_arc_boundHBSrc Q D hQ hc'_Qenv h_c12 hς_arc' (by linarith) hR_ub hL0 hℓ_nn hℓ_half hg hYV_env
+      quad_arc_boundHBSrc Q D hQ hc'_Qenv h_c12 hς_arc' (by linarith) hR_ub hL0 hℓ_nn hℓ_half
+        (Q.isSlackZero hc'_Qenv hg) hYV_env
         hR_good (show 5 ≤ k from hk0))
     (fun k ℓ hk0 hkR hℓ_mem => by
       have hnb := hb_nodes_lb D (Ψ := psiTildeSrc C.src c' g) (R_dom := Q.AC c' ^ 2)
