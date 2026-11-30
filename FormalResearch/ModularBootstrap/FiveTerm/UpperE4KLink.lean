@@ -113,4 +113,12 @@ theorem ampBa_holo : ∃ r δ₀ : ℝ, 0 < r ∧ 0 < δ₀ ∧ ∀ rs : ℝ, 0 
 
 end
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.secants_k_close' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms secants_k_close
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.ampBa_holo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ampBa_holo
+
 end FormalResearch.ModularBootstrap.FiveTerm

@@ -138,4 +138,8 @@ theorem e4_links (h0 : E0) (h0' : E0ii') : ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ rs :
 
 end
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.e4_links' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e4_links
+
 end FormalResearch.ModularBootstrap.FiveTerm

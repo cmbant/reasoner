@@ -163,4 +163,8 @@ theorem etilde_E4_point (C₁ Cx : ℝ) (hC₁ : 1 ≤ C₁) (hCx : 0 ≤ Cx) {C
 
 end
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.etilde_E4_point' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms etilde_E4_point
+
 end FormalResearch.ModularBootstrap.FiveTerm

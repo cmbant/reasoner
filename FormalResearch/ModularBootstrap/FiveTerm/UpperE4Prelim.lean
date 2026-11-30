@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Cpre
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpEtildeClause
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperGamma
 
 /-!
 # Small asymptotic facts for the `E4` assembly
@@ -84,6 +85,86 @@ lemma vhat_eq {P0 : CutoffParams} {c x a ψ : ℝ} (hc : 0 < c)
   field_simp
   rw [hK]
   ring
+
+/-- The large-`c` thresholds of the `E4` assembly, all at once.  Class: proved. -/
+lemma e4_thresholds (P0 : CutoffParams) {Ccp Ψ s₁ rS δall η₅ Cτ : ℝ} (hs₁ : 0 < s₁) (hrS : 0 < rS)
+    (hδall : 0 < δall) (hη₅ : 0 < η₅) (hCτ : 0 ≤ Cτ) :
+    ∀ᶠ c : ℝ in atTop, Real.exp 1 ≤ c ∧ delta P0 c < δall ∧ etaDelta (delta P0 c) < η₅ ∧ Ψ ≤ c * (s₁ ^ 2 / 4) ∧
+      Ψ ≤ c * gammaRad rS ∧ Ccp * lam c ≤ 1 ∧ c ^ (1 / 3 : ℝ) * (Cτ * delta P0 c) < 1 ∧
+      (Cτ * delta P0 c) ^ 2 ≤ rS ^ 2 / 8 := by
+  have hd := tendsto_delta_zero P0
+  have hg : 0 < gammaRad rS := gammaRad_pos hrS
+  have e1 : ∀ᶠ c : ℝ in atTop, Real.exp 1 ≤ c := eventually_ge_atTop _
+  have e2 : ∀ᶠ c : ℝ in atTop, delta P0 c < δall := hd.eventually (Iio_mem_nhds hδall)
+  have e3 := eventually_etaDelta_lt P0 hη₅
+  have e4 : ∀ᶠ c : ℝ in atTop, Ψ ≤ c * (s₁ ^ 2 / 4) := by
+    filter_upwards [eventually_ge_atTop (Ψ / (s₁ ^ 2 / 4))] with c hc
+    rwa [div_le_iff₀ (by positivity)] at hc
+  have e5 : ∀ᶠ c : ℝ in atTop, Ψ ≤ c * gammaRad rS := by
+    filter_upwards [eventually_ge_atTop (Ψ / gammaRad rS)] with c hc
+    rwa [div_le_iff₀ hg] at hc
+  have e6 : ∀ᶠ c : ℝ in atTop, Ccp * lam c ≤ 1 := by
+    have h : Tendsto (fun c : ℝ => Ccp * lam c) atTop (𝓝 0) := by
+      simpa using tendsto_lambdaComb_atTop.const_mul Ccp
+    exact (h.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))).mono fun c hc => hc.le
+  have e7 : ∀ᶠ c : ℝ in atTop, c ^ (1 / 3 : ℝ) * (Cτ * delta P0 c) < 1 := by
+    have h : Tendsto (fun c : ℝ => 3 * P0.Kδ * Cτ * c ^ (-(1 / 3) : ℝ)) atTop (𝓝 0) := by
+      simpa using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul (3 * P0.Kδ * Cτ)
+    filter_upwards [h.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)), eventually_ge_atTop (1 : ℝ)] with c hc hc1
+    have hc0 : 0 < c := by linarith
+    have h1 := delta_le_rpow P0 hc1
+    have e : c ^ (1 / 3 : ℝ) * c ^ (-(2 / 3) : ℝ) = c ^ (-(1 / 3) : ℝ) := by
+      rw [← Real.rpow_add hc0]; norm_num
+    calc c ^ (1 / 3 : ℝ) * (Cτ * delta P0 c) ≤ c ^ (1 / 3 : ℝ) * (Cτ * (3 * P0.Kδ * c ^ (-(2 / 3) : ℝ))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h1 hCτ) (by positivity)
+      _ = 3 * P0.Kδ * Cτ * (c ^ (1 / 3 : ℝ) * c ^ (-(2 / 3) : ℝ)) := by ring
+      _ = 3 * P0.Kδ * Cτ * c ^ (-(1 / 3) : ℝ) := by rw [e]
+      _ < 1 := hc
+  have e8 : ∀ᶠ c : ℝ in atTop, (Cτ * delta P0 c) ^ 2 ≤ rS ^ 2 / 8 := by
+    have h : Tendsto (fun c : ℝ => (Cτ * delta P0 c) ^ 2) atTop (𝓝 0) := by
+      simpa using (hd.const_mul Cτ).pow 2
+    exact (h.eventually (Iio_mem_nhds (by positivity : (0 : ℝ) < rS ^ 2 / 8))).mono fun c hc => hc.le
+  filter_upwards [e1, e2, e3, e4, e5, e6, e7, e8] with c a1 a2 a3 a4 a5 a6 a7 a8
+  exact ⟨a1, a2, a3, a4, a5, a6, a7, a8⟩
+
+/-- The `k`-link constants: with `k = 4π c x/3`, `x ≥ x₀ > 0`, `M ≤ 1`, `Ck e^{M + ΨR}(1/k + 1/c) ≤ Ck e^{1+ΨR} (3/(4π x₀) + 1) c⁻¹`. -/
+lemma klink_arith {x₀ x c Ck M Ψ R : ℝ} (hx₀ : 0 < x₀) (hx : x₀ ≤ x) (hc : 0 < c) (hCk : 0 ≤ Ck) (hM : M ≤ 1) :
+    Ck * Real.exp (M + Ψ * R) * (1 / (4 * π * c * x / 3) + 1 / c) ≤
+      Ck * Real.exp (1 + Ψ * R) * (3 / (4 * π * x₀) + 1) * c⁻¹ := by
+  have hpi := Real.pi_pos
+  have hx0 : 0 < x := lt_of_lt_of_le hx₀ hx
+  have h1 : 1 / (4 * π * c * x / 3) ≤ 3 / (4 * π * x₀) * c⁻¹ := by
+    have e : 1 / (4 * π * c * x / 3) = 3 / (4 * π * x) * c⁻¹ := by field_simp
+    rw [e]
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    exact div_le_div_of_nonneg_left (by norm_num) (by positivity) (by nlinarith only [hx, hpi])
+  have h2 : Real.exp (M + Ψ * R) ≤ Real.exp (1 + Ψ * R) := Real.exp_le_exp.mpr (by linarith only [hM])
+  have h3 : 1 / (4 * π * c * x / 3) + 1 / c ≤ (3 / (4 * π * x₀) + 1) * c⁻¹ := by
+    have : 1 / c = c⁻¹ := one_div c
+    rw [this]; linarith only [h1]
+  have h4 : 0 ≤ 1 / (4 * π * c * x / 3) + 1 / c := by positivity
+  calc Ck * Real.exp (M + Ψ * R) * (1 / (4 * π * c * x / 3) + 1 / c) ≤
+        Ck * Real.exp (1 + Ψ * R) * ((3 / (4 * π * x₀) + 1) * c⁻¹) :=
+        mul_le_mul (mul_le_mul_of_nonneg_left h2 hCk) h3 h4 (by positivity)
+    _ = Ck * Real.exp (1 + Ψ * R) * (3 / (4 * π * x₀) + 1) * c⁻¹ := by ring
+
+/-- `2√(2/(3x)) ≤ 2√(2π/(3x))`. -/
+lemma sqrt_two_div_le {x : ℝ} (hx : 0 < x) : 2 * Real.sqrt (2 / (3 * x)) ≤ 2 * Real.sqrt (2 * π / (3 * x)) := by
+  have hpi : (1 : ℝ) ≤ π := by have := Real.pi_gt_three; linarith
+  have : 2 / (3 * x) ≤ 2 * π / (3 * x) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith only [hpi, hx]
+  have := Real.sqrt_le_sqrt this
+  linarith only [this]
+
+/-- `2√(2π/(3x)) ≤ 2√(2π/(3x₀))` for `x ≥ x₀ > 0`. -/
+lemma sqrt_two_pi_le {x₀ x : ℝ} (hx₀ : 0 < x₀) (hx : x₀ ≤ x) :
+    2 * Real.sqrt (2 * π / (3 * x)) ≤ 2 * Real.sqrt (2 * π / (3 * x₀)) := by
+  have hpi := Real.pi_pos
+  have hx0 : 0 < x := lt_of_lt_of_le hx₀ hx
+  have : 2 * π / (3 * x) ≤ 2 * π / (3 * x₀) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith only [hx, hpi]
+  have := Real.sqrt_le_sqrt this
+  linarith only [this]
 
 end
 
