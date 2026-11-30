@@ -28,7 +28,7 @@ noncomputable section
 on `U`, `0 < r`, `0 ≤ C`, `0 < κ`, `closedBall (v + i/2) (2r) ⊆ U` for `v ≥ v₀` and `‖g w‖ ≤ C e^{-κ Re w}` on `U`.
 Conclusion: with `E = C e^{2κr}`, there are `B1, B2` and `h : OscAmpBound v₀ (v ↦ conj g(v + i/2)) B1 B2` with
 `K0 = E e^{-κ v₀}`, `K1 = K0/r`, `K2 = K0/r/r`, `L1 = K1/κ`, `L2 = K2/κ`, and `B1 v = conj (g' (v + i/2))`,
-`B2 v = conj (g'' (v + i/2))` for `v ≥ v₀`. -/
+`B2 v = conj (g'' (v + i/2))` for `v ≥ v₀`, and `‖g (v + i/2)‖ ≤ E e^{-κ v}`. -/
 theorem upper_oscAmpBound_of_weight {U : Set ℂ} (hU : IsOpen U) {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g U)
     {v₀ r C κ : ℝ} (hr : 0 < r) (hC : 0 ≤ C) (hκ : 0 < κ)
     (hsub : ∀ v : ℝ, v₀ ≤ v → closedBall ((v : ℂ) + Complex.I / 2) (2 * r) ⊆ U)
@@ -40,7 +40,8 @@ theorem upper_oscAmpBound_of_weight {U : Set ℂ} (hU : IsOpen U) {g : ℂ → �
       h.L1 = C * Real.exp (2 * κ * r) * Real.exp (-κ * v₀) / r / κ ∧
       h.L2 = C * Real.exp (2 * κ * r) * Real.exp (-κ * v₀) / r / r / κ ∧
       (∀ v : ℝ, B1 v = starRingEnd ℂ (deriv g ((v : ℂ) + Complex.I / 2))) ∧
-      (∀ v : ℝ, B2 v = starRingEnd ℂ (deriv (deriv g) ((v : ℂ) + Complex.I / 2))) := by
+      (∀ v : ℝ, B2 v = starRingEnd ℂ (deriv (deriv g) ((v : ℂ) + Complex.I / 2))) ∧
+      (∀ v : ℝ, v₀ ≤ v → ‖g ((v : ℂ) + Complex.I / 2)‖ ≤ C * Real.exp (2 * κ * r) * Real.exp (-κ * v)) := by
   set E : ℝ := C * Real.exp (2 * κ * r) with hE
   have hE0 : 0 ≤ E := by positivity
   -- pointwise Cauchy bounds at the edge points
@@ -157,7 +158,7 @@ theorem upper_oscAmpBound_of_weight {U : Set ℂ} (hU : IsOpen U) {g : ℂ → �
       int1 := hint1
       i2 := hi2
       int2 := hint2 }
-  exact ⟨_, _, h, rfl, rfl, rfl, rfl, rfl, fun _ => rfl, fun _ => rfl⟩
+  exact ⟨_, _, h, rfl, rfl, rfl, rfl, rfl, fun _ => rfl, fun _ => rfl, fun v hv => (hcb v hv).1⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upper_oscAmpBound_of_weight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

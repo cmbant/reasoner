@@ -239,6 +239,16 @@ private lemma osc_consts_le {W M v₀ K0 K1 K2 L1 L2 : ℝ} (hW : 0 ≤ W)
     rw [key]
     exact mul_le_mul_of_nonneg_left hc2 hbase
 
+private lemma pt_const_le {W M : ℝ} (hW : 0 ≤ W) (v : ℝ) :
+    W * Real.exp M * Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v) ≤
+      W * Real.exp M * Real.exp (π / 16) * 4096 * Real.exp (-(2 * π * v)) := by
+  have e0 : Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v) =
+      Real.exp (π / 16) * Real.exp (-(2 * π * v)) := by
+    rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
+  have hb : 0 ≤ W * Real.exp M * Real.exp (π / 16) * Real.exp (-(2 * π * v)) := by positivity
+  rw [mul_assoc, e0]
+  nlinarith only [hb]
+
 /-- **C11 tail, hypothesis (i): the amplitude on the real edge ray.**  Class: proved (all inputs are in the repository).
 Fix `ρ₀ > 0`, `M ≥ 0`.  There is an absolute `C` such that for all `δ ∈ (0,1/40)`, `k > 0` and `F` holomorphic on
 `bandUpper (1/8)` with `‖F‖ ≤ M` on `{|Im b - 1/2| < 1/16}`, and every `v₀ ≥ ρ₀ + 1/16`, the real function
@@ -253,7 +263,8 @@ theorem upperAmp_edge_oscAmpBound {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
           (h : OscAmpBound v₀ (fun v : ℝ => starRingEnd ℂ (upperAmp δ F k ((v : ℂ) + Complex.I / 2))) B1 B2),
           h.K0 ≤ C * Real.exp (-(2 * π * v₀)) ∧ h.K1 ≤ C * Real.exp (-(2 * π * v₀)) ∧
           h.K2 ≤ C * Real.exp (-(2 * π * v₀)) ∧ h.L1 ≤ C * Real.exp (-(2 * π * v₀)) ∧
-          h.L2 ≤ C * Real.exp (-(2 * π * v₀)) := by
+          h.L2 ≤ C * Real.exp (-(2 * π * v₀)) ∧
+          ∀ v : ℝ, v₀ ≤ v → ‖upperAmp δ F k ((v : ℂ) + Complex.I / 2)‖ ≤ C * Real.exp (-(2 * π * v)) := by
   have hpi := Real.pi_pos
   obtain ⟨W, hW, hWb⟩ := norm_upperAmpOut_le (ρ₀ := ρ₀) (M := M) hρ₀
   refine ⟨W * Real.exp M * Real.exp (π / 16) * 4096, by positivity, ?_⟩
@@ -283,7 +294,7 @@ theorem upperAmp_edge_oscAmpBound {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
     rw [abs_of_pos (lt_trans hρ₀ hw.2)] at this
     calc _ ≤ W * Real.exp M * Real.exp (-(2 * π * w.re)) := this
       _ = _ := by rw [neg_mul]
-  obtain ⟨B1, B2, h, hK0, hK1, hK2, hL1, hL2, -, -⟩ := upper_oscAmpBound_of_weight hOpen hhol
+  obtain ⟨B1, B2, h, hK0, hK1, hK2, hL1, hL2, -, -, hpt⟩ := upper_oscAmpBound_of_weight hOpen hhol
     (v₀ := v₀) (r := 1 / 64) (C := W * Real.exp M) (κ := 2 * π) (by norm_num) (by positivity) (by positivity)
     hsub hB
   have hfun : (fun v : ℝ => starRingEnd ℂ (upperAmp δ F k ((v : ℂ) + Complex.I / 2))) =
@@ -291,7 +302,9 @@ theorem upperAmp_edge_oscAmpBound {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
     funext fun v => by rw [upperAmp_eq_upperAmpOut hδ0 hδ10 F k v]
   rw [hfun]
   obtain ⟨c0, c1, c2, c3, c4⟩ := osc_consts_le (M := M) (v₀ := v₀) hW hK0 hK1 hK2 hL1 hL2
-  exact ⟨B1, B2, h, c0, c1, c2, c3, c4⟩
+  refine ⟨B1, B2, h, c0, c1, c2, c3, c4, fun v hv => ?_⟩
+  rw [upperAmp_eq_upperAmpOut hδ0 hδ10 F k v]
+  exact (hpt v hv).trans (pt_const_le hW v)
 
 /-- **C11 tail, hypothesis (i), left mirror.**  Class: proved.  Same hypotheses and constant as
 `upperAmp_edge_oscAmpBound`; the function is `t ↦ A(-t + i/2) = conj Ã(-t)` (the left tail `u = -t` after the substitution
@@ -304,7 +317,8 @@ theorem upperAmp_edge_oscAmpBound_left {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
           (h : OscAmpBound v₀ (fun t : ℝ => upperAmp δ F k (-(t : ℂ) + Complex.I / 2)) B1 B2),
           h.K0 ≤ C * Real.exp (-(2 * π * v₀)) ∧ h.K1 ≤ C * Real.exp (-(2 * π * v₀)) ∧
           h.K2 ≤ C * Real.exp (-(2 * π * v₀)) ∧ h.L1 ≤ C * Real.exp (-(2 * π * v₀)) ∧
-          h.L2 ≤ C * Real.exp (-(2 * π * v₀)) := by
+          h.L2 ≤ C * Real.exp (-(2 * π * v₀)) ∧
+          ∀ v : ℝ, v₀ ≤ v → ‖upperAmp δ F k (-(v : ℂ) + Complex.I / 2)‖ ≤ C * Real.exp (-(2 * π * v)) := by
   have hpi := Real.pi_pos
   obtain ⟨W, hW, hWb⟩ := norm_upperAmpOut_le (ρ₀ := ρ₀) (M := M) hρ₀
   refine ⟨W * Real.exp M * Real.exp (π / 16) * 4096, by positivity, ?_⟩
@@ -353,7 +367,7 @@ theorem upperAmp_edge_oscAmpBound_left {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
     calc ‖G w‖ = ‖upperAmpOut δ F k (-(starRingEnd ℂ w))‖ := by simp only [hG, RCLike.norm_conj]
       _ ≤ W * Real.exp M * Real.exp (-(2 * π * w.re)) := this
       _ = _ := by rw [neg_mul]
-  obtain ⟨B1, B2, h, hK0, hK1, hK2, hL1, hL2, -, -⟩ := upper_oscAmpBound_of_weight hOpen hhol
+  obtain ⟨B1, B2, h, hK0, hK1, hK2, hL1, hL2, -, -, hpt⟩ := upper_oscAmpBound_of_weight hOpen hhol
     (v₀ := v₀) (r := 1 / 64) (C := W * Real.exp M) (κ := 2 * π) (by norm_num) (by positivity) (by positivity)
     hsub hB
   have hfun : (fun v : ℝ => starRingEnd ℂ (G ((v : ℂ) + Complex.I / 2))) =
@@ -370,7 +384,13 @@ theorem upperAmp_edge_oscAmpBound_left {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
     push_cast; rfl
   rw [← hfun]
   obtain ⟨c0, c1, c2, c3, c4⟩ := osc_consts_le (M := M) (v₀ := v₀) hW hK0 hK1 hK2 hL1 hL2
-  exact ⟨B1, B2, h, c0, c1, c2, c3, c4⟩
+  refine ⟨B1, B2, h, c0, c1, c2, c3, c4, fun v hv => ?_⟩
+  have e : ‖upperAmp δ F k (-(v : ℂ) + Complex.I / 2)‖ = ‖G ((v : ℂ) + Complex.I / 2)‖ := by
+    have := congrFun hfun v
+    rw [← RCLike.norm_conj (G ((v : ℂ) + Complex.I / 2)), show starRingEnd ℂ (G ((v : ℂ) + Complex.I / 2)) =
+      upperAmp δ F k (-(v : ℂ) + Complex.I / 2) from this]
+  rw [e]
+  exact (hpt v hv).trans (pt_const_le hW v)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperAmp_edge_oscAmpBound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
