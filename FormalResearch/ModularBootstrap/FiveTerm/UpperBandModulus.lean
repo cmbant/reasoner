@@ -110,6 +110,10 @@ theorem re_mul_exp_I_bounds {u : ℂ} (hu : u ≠ 0) (ϑ : ℝ) :
   nlinarith only [hkey, hsq, hn]
 
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.re_mul_exp_I_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms re_mul_exp_I_bounds
+
 /-- **Modulus and real part of the amplitude at a real-edge point** (`E4` band clause, ingredient).  Under the hypotheses of
 `upperCfu_edge_re_comparison` with `B0raw(s; a) > 0` and `‖W - 1‖ + 1/(2k) < 1`:
 `‖B‖ = B0raw · (‖s + iσ‖^{1/2}/√s) · ‖m_δ(e^{-iψ})‖ · ‖1 + ε_H(k b)‖` (`y = y(v)`), and
