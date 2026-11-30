@@ -516,23 +516,8 @@ theorem src_one_level_clusters (C : CommonSource) (K : ℕ) (hK : 1 ≤ K) {R : 
                 (2 * Real.pi * |airyZero 1| / (3 * betaTip)) * (c n) ^ ((1 : ℝ) / 3) +
                 (Real.pi / xiStar) * (B n - TStar (c n)))
       let J n := 2 * Real.pi * C.src.cardyV (c n / 12) (B n) * jAiry (c n) (B n)
-      have hJ : Tendsto (fun n => J n / (amp * e n)) atTop (𝓝 1) := by
-        have h := src_cardyV_mul_jAiry_asymp C hc hT
-        dsimp only at h
-        have hcoef : cStar * airyZero 1 = -Aopt := by
-          unfold Aopt
-          rw [abs_of_neg (airyZero_neg 1)]
-          ring
-        rw [hcoef] at h
-        have hsign : (2 * Real.pi * |airyZero 1| / (3 * betaTip)) =
-            -(2 * Real.pi * airyZero 1 / (3 * betaTip)) := by
-          rw [abs_of_neg (airyZero_neg 1)]
-          ring
-        refine h.congr (fun n => ?_)
-        dsimp only [J, amp, e, B, TStar]
-        rw [hsign, ← mul_assoc]
-        congr 3
-        ring
+      have hJ : Tendsto (fun n => J n / (amp * e n)) atTop (𝓝 1) :=
+        src_airy_cardyV_mul_jAiry_asymp C hc hT
       let P n (ν : Measure ℝ) := |(ν {tStar k₀ n}).toReal / (amp * airyNodeWeight 0 * e n) - 1| ≤ ε
       have hu : ∀ᶠ n in atTop, ∀ ν, Attains C.src (c n) ν → P n ν := by
         apply eventually_uniform_of_sequences (hprimal.mono fun _ h => h.2)

@@ -17,6 +17,14 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.Mixtures
 
 open Bessel Crossing FixedWeight Upper.Rigidity WeightAxioms
+open FormalResearch.Special FormalResearch.SignUncertainty
+
+lemma ShiftSource.continuous_ampl (src : ShiftSource) : Continuous src.ampl := by
+  have heq : src.ampl = fun x : ℝ => (src.amplC (x : ℂ)).re := by
+    funext x
+    rw [src.amplC_ofReal, Complex.ofReal_re]
+  rw [heq]
+  exact Complex.continuous_re.comp (src.amplC_entire.continuous.comp Complex.continuous_ofReal)
 
 lemma sqrt_energy_tendsto_of_uAiry {c t : ℕ → ℝ} {z : ℝ} (hc : Tendsto c atTop atTop)
     (hu : Tendsto (fun n => uAiry (c n) (t n)) atTop (𝓝 z)) :
@@ -68,14 +76,8 @@ theorem src_cardyV_mul_jAiry_asymp (C : CommonSource) {c t : ℕ → ℝ} {z : �
     filter_upwards [hξ, ht_eq, hc.eventually_ge_atTop c₀] with n hxn heq hcn
     rw [Real.norm_eq_abs]
     simpa only [heq, V, D] using hsrc hcn hxn
-  have hAcont : Continuous C.src.ampl := by
-    have heq : C.src.ampl = fun x : ℝ => (C.src.amplC (x : ℂ)).re := by
-      funext x
-      rw [C.src.amplC_ofReal, Complex.ofReal_re]
-    rw [heq]
-    exact Complex.continuous_re.comp (C.src.amplC_entire.continuous.comp Complex.continuous_ofReal)
   have hV : Tendsto (fun n => V n / D n) atTop (𝓝 (C.src.ampl xiStar)) := by
-    simpa only [Function.comp_apply, sub_add_cancel, zero_add] using hdiff.add (hAcont.continuousAt.tendsto.comp hx)
+    simpa only [Function.comp_apply, sub_add_cancel, zero_add] using hdiff.add (C.src.continuous_ampl.continuousAt.tendsto.comp hx)
   have hdiff₀ : Tendsto (fun n => V₀ n / D n - 1) atTop (𝓝 0) := by
     have h0 : Tendsto (fun n => E₀ / c n) atTop (𝓝 0) := tendsto_const_nhds.div_atTop hc
     apply squeeze_zero_norm' _ h0
@@ -116,6 +118,36 @@ theorem src_cardyV_mul_jAiry_asymp (C : CommonSource) {c t : ℕ → ℝ} {z : �
   have hweight : (trivialProductProblem C.src.w C.src.hw).w = C.src.w := rfl
   rw [hweight]
   field_simp [hV₀_ne, hA.ne', hs.ne', betaTip_pos.ne', hc16, hw, hξs]
+
+/-- The Airy terminal specialization of the source Cardy--Jacobian factor.
+The exponent uses the physical offset from `TStar`, as in `dsl:d1-asym`. -/
+lemma src_airy_cardyV_mul_jAiry_asymp (C : CommonSource) {c t : ℕ → ℝ}
+    (hc : Tendsto c atTop atTop)
+    (hu : Tendsto (fun n => uAiry (c n) (t n)) atTop (𝓝 (airyZero 1))) :
+    let amp := 2 * Real.sqrt xiStar * (2 * xiStar) ^ (C.src.w - 1) *
+      C.src.ampl xiStar / (Real.sqrt 3 * betaTip)
+    Tendsto (fun n => (2 * Real.pi * C.src.cardyV (c n / 12) (t n) * jAiry (c n) (t n)) /
+      (amp * ((c n) ^ (-(1 / 6 : ℝ)) *
+        Real.exp ((2 / 3 : ℝ) * Real.arsinh 1 * c n +
+          (2 * Real.pi * |airyZero 1| / (3 * betaTip)) * (c n) ^ ((1 : ℝ) / 3) +
+          (Real.pi / xiStar) * (t n - TStar (c n)))))) atTop (𝓝 1) := by
+  intro amp
+  have h := src_cardyV_mul_jAiry_asymp C hc hu
+  dsimp only at h
+  have hcoef : cStar * airyZero 1 = -Aopt := by
+    unfold Aopt
+    rw [abs_of_neg (airyZero_neg 1)]
+    ring
+  rw [hcoef] at h
+  have hsign : (2 * Real.pi * |airyZero 1| / (3 * betaTip)) =
+      -(2 * Real.pi * airyZero 1 / (3 * betaTip)) := by
+    rw [abs_of_neg (airyZero_neg 1)]
+    ring
+  refine h.congr (fun n => ?_)
+  dsimp only [amp, TStar]
+  rw [hsign, ← mul_assoc]
+  congr 3
+  ring
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.src_cardyV_mul_jAiry_asymp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

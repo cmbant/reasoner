@@ -21,13 +21,9 @@ input unconditionally for every `C : CommonSource`, the source analogue of `near
   `M : MixtureData`, in the rebased coordinates of `pmix:rebase` (charge `c_n - 12 r_min`, source
   `M.rebase.toSource`, crossing measures transported by `rebase_crossingMeasure`).
 
-Scope. This is only the vague-limit half of the one-level cluster theory. The exact cluster structure
-(`dsl:one-level-clusters`(a),(b)) and the raw first-cluster mass (`dsl:near-opt-mass`, `dsl:D1-exact`,
-`dsl:d1-asym`) additionally use the normalised blow-up limit `bl:norm` of the weak extremals (zero structure of
-`ψ̃`, first-moment bound at the simple terminal zero); that is available in Lean only for
-`FixedWeightProblem`, not for sources, so those statements are not proved here. All results are proved
-unconditionally. The original (unrebased) chart of a mixture is not treated: it needs local finiteness of the
-unrebased spectral measure, a hypothesis of `rebase_vague_iff`.
+The exact cluster and raw mass consequences for common sources use these limits in
+`SourceOneLevelClusters` and `SourceNearOptMass`. The mixture spectral limits here use
+rebased coordinates.
 -/
 
 @[expose] public section
@@ -171,8 +167,8 @@ theorem src_near_opt_isVagueLimit (C : CommonSource) {c η : ℕ → ℝ} (hc : 
 
 /-- **First-node spectral mass for near-optimal sources**: for `0 < r < |a_1 - a_2|` the spectral mass of
 `{|u - a_1| < r}` (and of the closed window) tends to `Ai'(a_1)^{-2}`. This is the spectral-measure
-statement behind `dsl:D1-exact`; the raw mass `ν(window) / (2π V J)(T_V)` needs the first-moment bound,
-which is not available for sources. -/
+statement behind `dsl:D1-exact`. `SourceNearOptMass` combines it with the first-moment estimate
+to obtain the raw mass limit. -/
 theorem src_near_opt_first_node_mass (C : CommonSource) {c η : ℕ → ℝ}
     (hc : Tendsto c atTop atTop)
     (hη_o : Tendsto (fun n => η n / (c n) ^ ((1 : ℝ) / 3)) atTop (𝓝 0))
