@@ -17,7 +17,7 @@ inverse".  On the midpoint grid of size `n = 2L` with angles `θ_j = midAngle n 
   (`integral_abs_kK`, `integral_abs_kKd`, `integral_abs_kKdd`): periodicity of `V_L` and the `L¹`
   norms of `FejerKernel`;
 * a cell estimate `|H(y)| ≤ (1/(b-a)) ∫_a^b |H| + ∫_a^b |H'|` and its sum over the grid cells
-  (`sum_cell_bound`), giving the Lipschitz constant of the angle-shift map.
+  (`sum_cellC`), giving the Lipschitz constant of the angle-shift map.
 
 **Proved.**
 -/
