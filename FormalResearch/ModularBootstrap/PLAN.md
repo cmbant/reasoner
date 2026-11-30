@@ -25,7 +25,9 @@ Quot.sound]`.
 
 1. **Five-term upper (FIVE-U).** `FiveTerm/FIVEU_DESIGN.md` section 4. Done: U-Ai (`exists_airySiteCurve`) and U-S (`FiveTerm/UpperDesign`,
    `UpperEstimates`: the concrete comb `h0Vir = EeExt δ · BD`, statements `E0`-`E9`, `UpperAssemblyGoal`; reviewed against the TeX, design 4.7).
-   Next, in parallel: the estimates (E1 site geometry; E4b/E4c kernel bounds and `E2 → E4`, the critical path), A1-A3 (unblocked). Before
+   E4 partial (`FiveTerm/UpperCfu*`, `UpperIhalfBounds`: CFU chart, branch point, contour deformation, Laplace insertion, secant and Airy terms,
+   the large-`v` `J32` clause of E4b). Next, in parallel: E4b/E4c kernel bounds; `E2 → E4` (first: `EdgeHankelHyp` for the concrete `BD`,
+   C11 (2) TeX line 966, a step the paper leaves implicit); E1 site geometry; A1-A3 (unblocked). Before
    A4/A5: add the cellwise Region-I floor (A4) and an `E10` holomorphic extension of `G_geo^full ∘ x(u)` (A5; design 4.7 remaining issues 1-2).
 2. **Five-term, general weight (FIVE-W).** A general chart/amplitude interface at the transfer boundary (FIVE-L is Virasoro-specific), then
    the general-weight weak lower bound that `pmix:liminf` consumes (section 1.1).
@@ -240,7 +242,10 @@ exponential equivalent with `c_0^*` does. Do not gate PA2 wholesale on FIVE-W.
   `exists_node_of_site`, `exists_nodes_of_sites`; problem-independent layer `Blowup/NormLimitAbstract`, `NormLimitSAbstract` with
   `hb_blnorm`, `hb_blnorm_s` re-derived; sources `Mixtures/SourceBlnorm{,S}`: `hb_blnorm_src`, `hb_blnorm_s_src`, `*_src_sites` with
   node data from prescribed sites; `CommonSource` with `LemmaQSrcData`, atomic shifts). Remaining in SLK: constructing the prescribed sites. It feeds the PM-3R leading lower bound, so it is not part of HB1's final assembly. The
-  *HB bounded-offset lower theorem* (the lower-side input of PM.12(c)) is a separate early task: check what the fixed-weight and
+  *HB bounded-offset lower theorem* (the lower-side input of PM.12(c)): **`ftlfw_hb` proved at fixed weight** (`FixedWeightBand/HB*`: every
+  `D : ShellHBData`, every `FixedWeightProblem`, bounded offsets, zero vacuum slack `C_vac = 0`; the paper allows `C_vac > 0`, open at every
+  `m_0`, abstract side ready in `TwoEdgeBootstrap/WeakFeedback`). Ported to sources: `ftlfw_hb_commonSource` (`Mixtures/SourceHBMain`;
+  same scope). Open: the slack form, real `w`. Originally: check what the fixed-weight and
   `CommonSource` lower-side ports give; `ft_commonSource_twoEdge` is only the canonical zero-slack bound `(P,Q) = (1,0)` and is not
   a general HB or signed-source slack theorem. Optional in-place edits: re-derive `proposition_P_general`, `lemmaQ_general_part3` as the
 `eta = 0` case of `densityHyp_of_slack`; make `continuousOn_deriv_virasoroDeltaChart`, `chartUT_mem_Icc_of_between`,
@@ -283,7 +288,7 @@ route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match at QIprojects 
   membership proof of `exists_hbNodeTrial` (`at47_N_class`, `at47_div_finset`, real-axis decay). Split `G` as `f g` (`m=2d+2`,
   denominator degree minus numerator degree at least `m/2`) or `-(u-z_m) f g` (`m=2d+1`, the existing weighted degree budget).
   The WR perturbations are degree-neutral. Apply `lemma_WR` as is; export abstract recovery independently of physical sequences.
-- *PM-3R (rigidity).* Upper threshold, vague rigidity and prescribed-site occupancy from PM-3A and `lemma_WR`; transfer to physical
+- *PM-3R (rigidity).* **Leading order done for `CommonSource`; its bounded-offset `-D_-` lower clause is `ftlfw_hb_commonSource`** (`Rigidity/HBVagueRecovery`, `HBOccupancy`; `Mixtures/SourceHB{Rigidity,Threshold,Lower}`): `abstract_recovery_of_vague`, `src_hb_vagueLimit` (full-sequence vague convergence to `hbQuadMeasure D` for crossing measures on prescribed sites with `o(c^{1/3})` offsets and the lower-gap hypothesis), `src_hb_occupancy`, `src_hb_attained` (attainment, exclusion above `B`), `src_hb_upper_threshold`, `src_hb_lower_threshold` (from `hb_blnorm_s_src_sites`), and **`src_hb_threshold`**: `B(c) = xiBar c - c_* t_m c^{1/3} + o(c^{1/3})`, unconditional. Mixtures (`Mixtures/MixtureHB{,Shift}`): `mix_hb_threshold`, `mix_hb_occupancy`, `ftlfw_hb_mixture` in the original parameter; atomic dominated sources (`Mixtures/DominatedHB`) via `CommonSource.ofCriterion`. Open: the original-chart vague limit for mixtures (via `rebase_vague_iff`), general non-atomic `lambda`, the `D_2` uniformity and positive mass for `A_2 < A_2^*` in (b) at `m_0 = 2`. Plan as written: Upper threshold, vague rigidity and prescribed-site occupancy from PM-3A and `lemma_WR`; transfer to physical
   sequences with one two-zero design with detuned simple zeros `z_m < q < p < min(0, z_{m-1})`; `ds:E` for strict exclusion.
   Prove abstract recovery under the support bounds first. PM-3R-leading needs the SLK node-data bridge, `bl:norm`(a), `ds:E`/LP,
   existing two-zero transfer and source/rebase inputs; the separate bounded-offset `O(1)` lower clause needs the HB lower theorem
@@ -295,7 +300,7 @@ W-T2w, not on a headline path. New Corollary PM.11a `pmix:hbtap-wr` (taper -> WR
 with abstract PM-3A recovery, `gamma = f + 1/2` (`f=1,2`), rather than `F_d`. Recheck the parity/comb tail estimates in
 `sd:spinmoment-combbounds` before dropping this remaining taper dependency; no change to the SD-AG priority or status.
 
-**INT-2HB** (headline 4; M). `int:hb-reserve` (any strict HB pair; `m_0 = 1` is `int:reserve`), a sharp law with matching
+**INT-2HB** (headline 4; M). **Done for `CommonSource`, every strict HB level `m_0 >= 1` and prescribed sites** (`Integrality/HBReserve*`, `HBTerminalMass`): `int_hb_reserve_lower` (a), `int_hb_reserve_ratio`, `int_hb_reserve_R_ge`, `int_hb_reserve_measure` (b), `int_hb_reserve_weak` (c), `int_hb_reserve_sharp_R` and `int_hb_reserve_sharp_inf` (`int:hb-res-sharp`, uniform for `0 < η <= H(c)`, `H = o(c^{1/3})`); constants `hbKappa`, `hbPN` (`hbKappa_airy = kappaRes`, `hbPN_airy = 1/2`). Inputs used: PM-3R (`src_hb_vagueLimit`, `src_hb_attained`), `theorem_primal_src` (c), (d) (gives `g_*(B) = 0`; `dsl:hb-clusters` not needed), source `bl:norm`, `int_reserve_var_src`. Mixtures: `int_hb_reserve_{lower,measure,weak,sharp_inf,sharp_R,upper}_mixture` (`Integrality/HBReserveMixture`); atomic dominated sources apply verbatim with `CommonSource.ofCriterion`. Open: dominated sources with a general (non-atomic) signed measure `lambda` (needs `ShiftSource` for finite signed measures). Original plan: `int:hb-reserve` (any strict HB pair; `m_0 = 1` is `int:reserve`), a sharp law with matching
 upper bounds (`int:hb-res-sharp`: normalised infimum `(kappa_N^res + o(1)) n^{-1/3} eta`, maximal reserve
 `R(B_n - eta; F_n) = (kappa_N^res/p_N + o(1)) n^{-1/3} eta`, uniformly for `0 < eta <= H(n)`, fixed source and HB pair).
 *Direct proof (2026-11-29; TeX rewritten to match at QIprojects `b4ea36af1`):* upper reserve by pairing the exact norm-one weak extremal
@@ -502,8 +507,8 @@ W-T2w general m -> PM-T (pmix:hbphase, pmix:hbtap, general-m transfer)          
 | 3 | FIVE-W | |
 | 4 | PA2 one-level, INT-3 (gap part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
 | HB lane 1 | AS1 real, ideal cutoff wrapper, PM-3A (all done); node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
-| HB lane 2 | PM-3R-leading (reserve-var port done) | leading lower input; bounded-offset clause separate |
-| HB lane 3 | INT-2HB, PA2 HB forms | terminal atom subset first; no FIVE-W for leading HB reserve |
+| HB lane 2 | PM-3R-leading (done for `CommonSource`; reserve-var port done) | leading lower input; bounded-offset clause separate |
+| HB lane 3 | INT-2HB (done for `CommonSource`), PA2 HB forms | terminal atom subset first; no FIVE-W for leading HB reserve |
 | HB lane 4 | HB1, PM-5 | full assembly waits for remaining clauses |
 | - | W-T2w general `m`, PM-T | coverage; after the headlines |
 

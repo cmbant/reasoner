@@ -107,6 +107,16 @@ public import FormalResearch.Special.AirySiteMain
 public import FormalResearch.Special.AirySiteCurve
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAiryBC
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAiryBCBounds
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimates
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperIhalfBounds
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuComb
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuBranch
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuContour
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuSecant
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuLaplace
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuAiryTerms
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuContourBounds
 public import FormalResearch.Complex.StripBdryFunctional
 public import FormalResearch.Complex.SchwarzReflection
 public import FormalResearch.ModularBootstrap.LP.Statements
@@ -202,6 +212,9 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceClusterGeometry
 public import FormalResearch.ModularBootstrap.Mixtures.SourceOneLevelClusters
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNearOptMoment
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNearOptMass
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBRigidity
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBThreshold
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLower
 public import FormalResearch.ModularBootstrap.Mixtures.PmixJets
 public import FormalResearch.ModularBootstrap.Spin.SpinAxisTrace
 public import FormalResearch.ModularBootstrap.Spin.SpinCheb2D
@@ -220,7 +233,17 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaZ
 public import FormalResearch.ModularBootstrap.Mixtures.SourceQuadBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceQuadLine
 public import FormalResearch.ModularBootstrap.Mixtures.SourceArc
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBBand
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLine
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNodes
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBCore
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBAux
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBArc
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBInstance
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBMain
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBShift
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureHB
+public import FormalResearch.ModularBootstrap.Mixtures.DominatedHB
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
 public import FormalResearch.ModularBootstrap.Mixtures.Ramped
@@ -301,6 +324,8 @@ public import FormalResearch.ModularBootstrap.Rigidity.WRFactor
 public import FormalResearch.ModularBootstrap.Rigidity.WRSplit
 public import FormalResearch.ModularBootstrap.Rigidity.WRTests
 public import FormalResearch.ModularBootstrap.Rigidity.WRRecovery
+public import FormalResearch.ModularBootstrap.Rigidity.HBVagueRecovery
+public import FormalResearch.ModularBootstrap.Rigidity.HBOccupancy
 public import FormalResearch.ModularBootstrap.Blowup.TipMap
 public import FormalResearch.ModularBootstrap.Blowup.PotentialAndWeight
 public import FormalResearch.ModularBootstrap.Blowup.Majorant
@@ -746,6 +771,11 @@ public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapClarkHB
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapClarkMain
 public import FormalResearch.ModularBootstrap.TwoLevel.TwoLevelLower
 public import FormalResearch.ModularBootstrap.TwoLevel.TwoLevelLowerCor
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBQuantC1
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBNodes
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBArc
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBInstance
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBMain
 public import FormalResearch.ModularBootstrap.TwoLevel.SoftEdgeA2StarLipschitz
 public import FormalResearch.ModularBootstrap.TwoLevel.SoftEdgeTwoLevel
 public import FormalResearch.ModularBootstrap.TwoLevel.WOneFiveClark
@@ -807,6 +837,23 @@ public import FormalResearch.ModularBootstrap.Integrality.IntMainAnalysis
 public import FormalResearch.ModularBootstrap.Integrality.IntMainShell
 public import FormalResearch.ModularBootstrap.Integrality.IntMain
 public import FormalResearch.ModularBootstrap.Integrality.ReserveVarSource
+public import FormalResearch.ModularBootstrap.Integrality.HBTerminalMass
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveDefs
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveWindow
+public import FormalResearch.ModularBootstrap.Integrality.HBReservePLimit
+public import FormalResearch.ModularBootstrap.Integrality.HBReservePair
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveLowerAt
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveLower
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveBounds
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveMeasure
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveUpperAt
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveUpper
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveUpperBound
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveSharp
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveTest
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveMixtureAux
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveMixture
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveAiry
 
 /-!
 # Modular Bootstrap at Large Central Charge
@@ -1586,6 +1633,7 @@ Formalization of modular bootstrap Airy-scale lower bounds and spectral rigidity
 * `FixedWeightBand.BootstrapW{Data, Schwarz, Line, Band, Nodes, HB, YVBand, YV}` (TL6-C, `lower_o1_two_edge.tex` `vlo:YV`, `wone:ftlfw` Step 3 at `A_thr = |t_{m₀}| + 1`): the band, Schwarz, line, node and Hermite-Biehler lemmas at an arbitrary cutoff radius `A_thr` (`bandB1W_nonneg_thr`, `band_sums_leW_thr`, `line_boundW_thr` with the explicit constant `lineCaW A_thr`, `pnodes_lb_and_thetaW_thr`, `uT_range_of_violatorW_thr`, `bootstrapHB_of_YVForWThr`, `YVInputAtForWThr`, `uniform_band_boundForW_thr`, `LemmaQData.yvInputForW_of_scaleCompat_thr`); `LemmaQData.yvInputForW_uniform` gives constants uniform in `A_thr ≤ A_cap`, in particular on `[virasoroAThr, secondLevelAThr = |a₂| + 1]`; the `virasoroAThr` statements are the special cases.
 * `FixedWeightBand.BootstrapClarkNodes` (TL6-D, `lower_o1_two_edge.tex` `wone:ftlfw` Step 4, `wone:ftlfwnodes`, `wone:ftlfwtnodes`): `pnodes_lb_and_thetaClark`, the node-sum lower bound and the `θ`-bound `hP_nodes_lb_hb`, `P_theta_bound` for `pNodesClark` at the Clark nodes with `W_top ≥ 2/K(z₁, z₁)`; `pnodes_clark_constants_uniform`, `pnodes_lb_and_thetaClark_uniform` give one parameter set for the first level `u₁` in a compact subset of `(a₁, ∞)`.
 * `FixedWeightBand.BootstrapClarkHB{Aux,}`, `FixedWeightBand.BootstrapClarkMain` and `TwoLevel.TwoLevelLower` (TL6-E/F, `lower_o1_two_edge.tex` `wone:ftlfw` Steps 0-4 at `(P, Q) = (cos α, -sin α)`, `m₀ = 2`, and Theorem `W1'(2)` `wone:genlower`(2)): `bootstrapParamsForClark` and `bootstrapHB_of_YVForClark` (the `BootstrapHBInstance P W_top` with `ustar = z₂(α(u₁))`, `x̃ = u_T - z₂`, from `YVInputAtForWThr` at `A_thr = |z₂| + 1`, the `ClarkArcData`, `pnodes_lb_and_thetaClark` and `QuantC1B2HoldsClark`), the in-chart range `uT_range_of_violatorClark`, the prescribed level as a chart image `LemmaQData.exists_chartPoint_near` and `clark_uT_close_firstLevel`; `twoEdgeInstance_of_YVForClark` (violator family and chart coverage of `TwoLevelFeasible prob (-c_* u₁) R_off` for `u₁` in a compact subset of `(a₁, ∞)`, `YVInputUniformSecond`); and **`theorem_W1prime_two`**, `theorem_W1prime_two_fixed` (every fixed-weight problem: `T₂ ≥ ξ̄ c' + A_2^*(A₁) c'^{1/3} - D₂` for every weakly feasible `g` nonnegative at some `t₁ = ξ̄ c' + A₁ c'^{1/3} + r`, `|r| ≤ R_off`, uniformly for `A₁` in a compact subset of `(-∞, A_opt)`), via `ft_twoEdge_lower_hb_explicit`; `TwoLevel.TwoLevelLowerCor`: its corollaries `concrete_two_level_lower_O1`, `concrete_two_level_theorem_O1` (Theorem 2.1 `gt:2.1` with the `-O(1)` remainder) and `n1_two_level_lower` (`n1:T5`(2), lower half, at `n1SuperVirasoroProblem`).
+* `FixedWeightBand.{HBQuantC1, HBNodes, HBArc, HBInstance, HBMain}` (LB3, `lower_o1_two_edge.tex` `wone:ftlfw` at every strict Hermite--Biehler level `D : ShellHBData`, fixed weight, bounded offsets, zero vacuum slack): `teb_quant_c1_hb_typeII` (TE.0' at the type-(II) envelope with `m₀ - 1` prescribed sites), the node-sum bounds `hb_nodes_lb`, `hb_nodes_theta` for an arbitrary analytic `Ψ`, the good-circle arc estimate `quad_arc_boundHB`, `bootstrapHB_of_YVForHB`, `twoEdgeInstance_of_YVForHB`, and **`ftlfw_hb`**: `T ≥ ξ̄ c' + c_* |t_{m₀}| c'^{1/3} - D_-`.
 * `TwoLevel.SoftEdgeA2StarLipschitz`, `TwoLevel.SoftEdgeTwoLevel`, `TwoLevel.WOneFiveClark` (`soft_edge_two_level_stability.tex` Theorem SE.7 `se:3.2`; `upper_transfer.tex` Proposition W1.5(c) `wone:clark`): **`A2star_lipschitzOn`** (`A_2^*` is Lipschitz on every compact `J ⊆ (-∞, A_opt)`: the label `m = Ai'/Ai` is Lipschitz on compacts of `(a₁, ∞)` and the second Clark node `z_2` is Lipschitz in the label, `airyClarkNode_two_lipschitz`, since `-m' = (Ai'² - x Ai²)/Ai²` is bounded below on `(a₂, a₁)`); **`theorem_SE7`** and `theorem_SE7_uniform` (the two-level lower rate with a moving first level, at `virasoroProblem`, stated in `c' = c - 1`: `τ ≥ ξ̄ c' + A_2^*(A₁) c'^{1/3} - C_- log c'` for `t_*` in the window, and `-C_-` for `C₁ = 0`; from `theorem_W1prime_two` at the level `A' = (t_* - ξ̄ c')/c'^{1/3}`, `A2star_strictMonoOn` and `A2star_lipschitzOn`); **`wone_clark_two_level_boundary`** (W1.5(c) at `w = 1`: the pinned two-level threshold lies in `[ξ̄ c' + A_2^*(A₁) c'^{1/3} - D₂, ξ̄ c' + (A_2^*(A₁) + δ) c'^{1/3}]` for large `c'`, from `theorem_W1prime_two_fixed` and `theorem_two_five_w1`).
 * `FixedWeightBand.BootstrapHBCore`: `bootstrapHB_core`, the shared builder of the Hermite–Biehler bootstrap instance; `bootstrapHB_of_YVForWThr` (Airy) and `bootstrapHB_of_YVForClark` (Clark pairs) are derived from it.
 * `Upper.Positivity.RpAmplitude{,Params}` (`upper_transfer.tex` §`fw:s1`, `fw:e1.8`, `fw:e2.2`, `fw:e2.3`, parameter selection; calculus only): the order-`p` amplitude factor `rAmp p x = (√(v₀² + 1/4)/x)^p` (equal to `fwsdRatio`, `fwsdRatio_eq_rAmp`) and `rhoRp p = vρ_∞(·; 3/4) · rAmp p`, with `rAmp_le`, `rhoRp_le_explicit`, `rhoRp_near_tip` (`≤ C (x - ξ_*)^{5/4}` from `nearTip_ratio`), **`tendsto_rhoRp_atTop`** (limit `1/2`), `rhoRp_neff_le`, the selection `exists_rp` (`≤ 0.10` on `(ξ_*, ξ_* + 4r]`), `exists_Xp` (`≤ 0.60` for `x ≥ X - 1`), `mAmp`, `etaBig` with `etaBig_floor_gt` (`0.700 (16/5)(η_big² + 1/4) > 2 M_amp + 1`), `bumpFloor_quarter_not_gt` and the packaged `RpParams`, `exists_rpParams`, `rpParams`; constants depend on `p` only.
@@ -1615,7 +1663,7 @@ Formalization of modular bootstrap Airy-scale lower bounds and spectral rigidity
 * `FiveTerm.{LowerMain, LowerMainVirasoro}` (FIVE-L, done at spinless Virasoro: `lowerPhase_of_inputs`, `lowerPhase_virasoro` and `spinless_lower_of_inputs`, the lower half of `cts:lower-main` (first display) with the `-C c^{-1}` endpoint, unconditional; inputs proved in `FiveTerm.{LowerChartMain, LowerPass2*, LowerBoas*, LowerCombined*, LowerKedge*, LowerDual*, LowerRosc*}`; see `THEOREM_MAP.md`).
 * `FiveTerm.{LowerMainDefs, LowerGoodCircle, LowerGoodArea, LowerGoodWtilde, LowerGoodMain}` (FIVE-L: `cts:rosc-uncond` (1), the first good circle at Virasoro, `lowerFirstGood_of_chart_on_band` from the `chart` field, via `Complex/HalfDiscPoisson`; out-of-band thresholds are handled in `lowerPhase_of_inputs`).
 * `FiveTerm.LowerLangerBridge` (FIVE-L: `cts:langer` / `rem:s1` on the real band, `lowerLangerPhase_holds`: `tauPhase (sqrt(3 Delta_c(u)/c)) = -u/(betaTip c^{2/3})` exactly for `u in [-(|a_1|+1), 0)`).
-* `FiveTerm.{UpperAiryMoment, UpperAiryPrimitive}` (FIVE-U: `cts:tip-shared` (a) `airyLinearMoment`, (c) `airyPrimitiveDecay`, unconditional), with the shared cores they import: `Asymptotics.{RiccatiBarrier, MidpointRule}` (`nonpos_of_deriv_ge_mul`, `abs_le_of_riccati_barrier`, `midpoint_remainder`), `Special.AiryLogDerivAsym` (`riccG_threeTerm`: three-term `Ai'/Ai` asymptotics, `airy_zero_sum_asymp`), `Special.{AiryMomentCells, AiryMomentLimit, AiryZeroLinearMoment}` (`airyZero_linear_moment`), `Special.AiryPrimitiveNeg` (`Bneg_decay`); `Special.{AirySiteBump, AirySiteMain, AirySiteCurve}` (FIVE-U package U-Ai: `exists_airySiteCurve`, a `C^3` site curve through `|a_k|/κ_comb` with `ScaleHyp`, unconditional).
+* `FiveTerm.{UpperAiryMoment, UpperAiryPrimitive}` (FIVE-U: `cts:tip-shared` (a) `airyLinearMoment`, (c) `airyPrimitiveDecay`, unconditional), with the shared cores they import: `Asymptotics.{RiccatiBarrier, MidpointRule}` (`nonpos_of_deriv_ge_mul`, `abs_le_of_riccati_barrier`, `midpoint_remainder`), `Special.AiryLogDerivAsym` (`riccG_threeTerm`: three-term `Ai'/Ai` asymptotics, `airy_zero_sum_asymp`), `Special.{AiryMomentCells, AiryMomentLimit, AiryZeroLinearMoment}` (`airyZero_linear_moment`), `Special.AiryPrimitiveNeg` (`Bneg_decay`); `Special.{AirySiteBump, AirySiteMain, AirySiteCurve}` (FIVE-U package U-Ai: `exists_airySiteCurve`, a `C^3` site curve through `|a_k|/κ_comb` with `ScaleHyp`, unconditional). `FiveTerm.{UpperDesign, UpperEstimates}` (FIVE-U package U-S: the concrete comb `h0 = EeExt δ · B_D`, the estimate statements `E0`-`E9` and `UpperAssemblyGoal`; definitions and statements only). `FiveTerm.{UpperCfuComb, UpperCfuBranch, UpperCfuContour, UpperCfuSecant, UpperCfuLaplace, UpperCfuAiryTerms, UpperCfuContourBounds, UpperIhalfBounds}` (FIVE-U package E4, partial: the upper CFU chart, the regulariser branch point, contour deformation on the slit disc, Laplace insertion, the secant decomposition, the leading, secant and odd Airy terms, and the large-`v` `J32` clause of `E4b`; `E4`, `E4b` and `E4c` are open).
 * `FiveTerm.{UpperAiryBC, UpperAiryBCBounds}` (FIVE-U: `cts:tip-shared` (c), the identity `cts:BC-id` (`airyBC_id`, `airyBC_id_global`), the right-side bound with constant 40 (`airyBC_rhs_bound_paper`) and the three bounds `cts:BC-bnds` (`airyBC_bnd_W0`, `airyBC_bnd_W1`, `airyBC_bnd_W2`); with these `cts:tip-shared` is proved in full).
 * `Spin.{Defs, Statements, Assembly}` (SPIN-F skeleton, headline 1: the continuous-spin problem in `(r_L, r_R)` coordinates reusing the spinless Virasoro objects; the nine targets `spinnotes:S1` (a)-(e), `S21`, `S22`, `S22b`, `S23`, `S24`, `S3`, `scal:C1`, `scal:C3` stated as `Prop`s in `Spin.Statements`; proved: `spin_half_mass` (`spinnotes:half`), the hierarchy inequalities `spinDeltaInt_le_spinDeltaL`, `spinDeltaL_le_spinDeltaSpin` (given nonemptiness), the tip localisation `spin_tip_localisation_quad` (`s4:2.1` at the `(log n)^{2/3}` scale) from `SpinS22`, `SpinS22b`, and the skeleton headline **`spinS3_of_props`**: `SpinS1b -> SpinS1c -> SpinS22 -> SpinS22b -> SpinS3` (the continuous-spin slope, upper end from `virasoro_corollary_E1_unconditional`), with `spinS4_consequences_of_S3`; satisfiability of the `Prop`s is not checked); `Spin.{SpinS22Strip, SpinS22Outward}`: **`spinS22 : SpinS22`** (`spinnotes:S22`, Lemma S2.2: uniform bistrip bound, separate holomorphy, real agreement, outward `L^1` bound `(1 + lambda^{-1})^2 M_2`, inward unboundedness via the Gaussian pair `spinGaussTest`). `Spin.{SpinS22bPartA, SpinS22bFold}`: **`spinS22b : SpinS22b`** (`spinnotes:S22b`, Lemma S2.2', stated with slice integrability, the paper's convention that `S_d = infty` makes (b)-(c) vacuous; master log bound `spinS22b_log_master` via half-plane Poisson-Jensen); and **`spinS3_of_S1 : SpinS1b -> SpinS1c -> SpinS3`** (the continuous-spin slope modulo `spinnotes:S1` (b), (c) only). `Spin.{SpinS1bHarmonics, SpinS1b, SpinS1c}`: **`spinS1b`** (Cardy harmonics `spinV2Harmonic_eq`, `l = 0` equal to the Cardy density, the radial-lift equivalence `spinTestClass_radialLift_iff` with the `M_2`, `Phi_vac` identities), **`spinS1c`** (the hierarchy `Delta_Z <= Delta_L <= Delta_spin <= Delta_best(c-1)`, via `spinTestClassJ_radialLift`), and **`spinS3 : SpinS3`**: Theorem S3, the large-`c` continuous-spin slope, unconditional. `Spin.SpinS2xS21`: **`spinS21 : SpinS21`** (`spinnotes:S21`, Lemma S2.1: `||Phi||_inf <= ||Phi||_1 <= 3.2 M_2`). `Spin.SpinS2xS23`: sub-lemmas of `spinnotes:S23` (`spinGeff_neg`, `spinGeff_real_re_nonneg`, `spinGeff_weighted_L1`); `Spin.{SpinS2xS23b, SpinS2xS24}`: **`spinS23 : SpinS23`** (`spinnotes:S23`, Lemma S2.3, longitudinal scalar reduction) and **`spinS24 : SpinS24`** (`spinnotes:S24`, Lemma S2.4, sub-bistrip holomorphy, derivative bounds and the double inward telescope). `Spin.{SpinDDefs, SpinDStatements, SpinDLagAdd, SpinDTensorCayley, SpinDLPi, SpinDMP, SpinDAssembly}` (SPIN-D, headline 1): skeleton `Prop`s `SpinDM`, `SpinDP`, `SpinDSD`, `SpinDW`, `SpinDV`, `SpinDA`, `SpinDLPi`, `SpinDLPii`, `SpinDR`, `DslReserve` (LP2, stated only); proved `spinDM` (`sd:M`), `spinDP` (`sd:P`), **`spinDR`** (`sd:R`, the Airy distribution of dimensions is unchanged by resolving spin), **`spinDLPi`** (`sd:LP`(i), with `spin_lagL_add` = `dsl:lag-add` and `spin_tensor_cayley_*` = `dsl:tensor-cayley`), and `spinDLPii_of_props : SpinDLPi -> SpinDSD -> SpinDLPii` (`sd:LP`(ii) modulo `sd:SD`); satisfiability of the stated-only `Prop`s is not checked. `Spin.{SpinD2Reserve, SpinD2SD, SpinD2SDQuad}`: **`dslReserve : DslReserve`** (`dsl:reserve`, Theorem LP-R at `d = 2` with the swap group), `spin_crossing_measure_compactness`, `spinDSD_cone` (the closed-cone conjunct of `sd:SD`), **`spinDLPii`**, **`spinDLP`** (`sd:LP` (i) and (ii) unconditional), `spinTestClass_L1_le_M2` (the `L^1` control of `SpinS21` for every `a >= 2`), `spinLiftTToR_mem_SpinTestClassJ`, `spinThrInf_quadrant_hierarchy`, and `spinDSD_of_spinDW : SpinDW -> SpinDSD` (`sd:SD` modulo `sd:W`). `Spin.{SpinD3V, SpinD3W, SpinD3A}`: **`spinDV`** (`sd:V`, Mehler continuity), **`spinDW`** (`sd:W`), **`spinDSD : SpinDSD`** (`sd:SD`) and **`spinDA`** (`sd:A`, attainment with slackness), all unconditional; with these every label of `spinning_dual.tex` is proved.
 * `LP.*` with `Measure.PolyGrowthExtension` (LP1, the infinite-order derivative limit; targets indexed as `Prop`s in `LP.Statements`, each proved by a `*_holds` theorem): `ds:mom` for an abstract odd family `OddFam C p` with the monic Laguerre instance (`ds_mom`, `ds_mom_laguerre`, `ds_mom_mass`), `dsl:poly-compact` (`poly_compact`, `poly_compact_invariant`), `dsl:positive-ray` (`positive_ray`), `ds:cay` (`ds_cay_series`, `ds_cay_iff`), `ds:cont` (`ds_cont` for real-analytic sources, `ds_cont_complex`) and `ds:LP` (i)-(iii) (`ds_LP_i`, `ds_LP_ii`, `ds_LP_iii`). Design notes and paper findings: `LP/LP1_DESIGN.md`.

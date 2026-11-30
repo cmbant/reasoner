@@ -217,7 +217,7 @@ lemma uT_range_of_violatorW {c' R T : ℝ}
 at a cutoff radius `A_thr ∈ [virasoroAThr, 47]` and a line constant `C_line ≥ lineCaW A_thr`
 (`bootstrapHB_of_YVForW` is the case `A_thr = virasoroAThr`, `C_line = 4 e^{6/5}`). -/
 noncomputable def bootstrapHB_of_YVForWThr
-    {A_thr b C_fb c_YV C_gap κ_gap C_line : ℝ} (hA : virasoroAThr ≤ A_thr) (hA47 : A_thr ≤ 47)
+    {A_thr b C_fb c_YV C_gap κ_gap C_line : ℝ} (hA : virasoroAThr ≤ A_thr) (_hA47 : A_thr ≤ 47)
     (hC_line : lineCaW A_thr ≤ C_line) (hb_pos : 0 < b) (hb_le : b ≤ Q.bV)
     (hC_fb : 1 ≤ C_fb) (_hc_YV : 10000 ≤ c_YV)
     (hYVat : YVInputAtForWThr prob A_thr b (psiTilde prob) C_fb c_YV)
@@ -300,9 +300,9 @@ noncomputable def bootstrapHB_of_YVForWThr
     (T := T) (x_tilde := u_T - airyZero 1)
     rfl rfl rfl rfl (le_max_right _ _) (le_max_right _ _)
     (by rw [one_mul]; exact le_max_left _ _) (by rw [one_mul]; rfl) zero_le_one
-    (show (0 : ℝ) < 1 from zero_lt_one) hδ rfl hC_fb hC_gap (by linarith [virasoroAThr_gt_two]) hA47 hC_line
+    (show (0 : ℝ) < 1 from zero_lt_one) hδ rfl hC_fb hC_gap (by linarith [virasoroAThr_gt_two]) hC_line
     hb_pos hYVat hc'_Qenv hc'_YV hς_half hg
-    hdl_half_full hdl_bd_full hT_A2_full hR_48 hR_bv hR_ub_2b hR_ub_b hR_ub hR_thr huT_le_m1 hT_lo_m1 hT_lo_0
+    hdl_half_full hdl_bd_full hT_A2_full hR_48 hR_bv hR_ub_2b hR_ub_b hR_ub hR_thr (by linarith) huT_le_m1 hT_lo_m1 hT_lo_0
     hT_hi_AThr hT_hi_R (by linarith) hB2.1 le_rfl
     (fun k ℓ => pNodesW prob c' R ℓ g k N)
     (fun hk0 hℓ_nn hℓ_half hYV_env hL0 => by
