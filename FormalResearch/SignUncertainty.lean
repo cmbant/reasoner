@@ -658,6 +658,8 @@ public import FormalResearch.SignUncertainty.FctMainCEBump
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctWarpZeroK
 public import FormalResearch.SignUncertainty.FctKernelCEBounds
+public import FormalResearch.SignUncertainty.FctKernelRho
+public import FormalResearch.SignUncertainty.FctWarpOuterAmpK
 public import FormalResearch.SignUncertainty.FctKernelEdge
 public import FormalResearch.SignUncertainty.FctInnerEdgeK
 public import FormalResearch.SignUncertainty.FctPhaseDom
