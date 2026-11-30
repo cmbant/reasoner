@@ -21,10 +21,10 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 
 open UpperDesign FormalResearch.Special FormalResearch.Special.AiryPrimNeg
 
-private noncomputable def weightDeriv (p τ s : ℝ) : ℝ :=
+noncomputable def weightDeriv (p τ s : ℝ) : ℝ :=
   p * airyLaplaceWeight (p - 1) τ s - τ * airyLaplaceWeight p τ s
 
-private lemma hasDerivAt_weight {p τ s : ℝ} (hs : 0 < s) :
+lemma hasDerivAt_weight {p τ s : ℝ} (hs : 0 < s) :
     HasDerivAt (airyLaplaceWeight p τ) (weightDeriv p τ s) s := by
   have he : HasDerivAt (fun x : ℝ => Real.exp (-(τ * x))) (Real.exp (-(τ * s)) * (-(τ * 1))) s :=
     (((hasDerivAt_id' s).const_mul τ).neg).exp
@@ -35,12 +35,12 @@ private lemma hasDerivAt_weight {p τ s : ℝ} (hs : 0 < s) :
   simp only [weightDeriv, airyLaplaceWeight]
   ring
 
-private lemma weight_le {p τ s : ℝ} (hτ : 0 ≤ τ) (hs : 0 < s) :
+lemma weight_le {p τ s : ℝ} (hτ : 0 ≤ τ) (hs : 0 < s) :
     |airyLaplaceWeight p τ s| ≤ s ^ p := by
   rw [abs_of_nonneg (airyLaplaceWeight_nonneg _ _ hs.le)]
   exact mul_le_of_le_one_right (Real.rpow_nonneg hs.le _) (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg hτ hs.le)))
 
-private lemma weightDeriv_le {p τ s : ℝ} (hτ : 0 ≤ τ) (hs : 0 < s) :
+lemma weightDeriv_le {p τ s : ℝ} (hτ : 0 ≤ τ) (hs : 0 < s) :
     |weightDeriv p τ s| ≤ (|p| + 1) * s ^ (p - 1) := by
   have hz : τ * s * Real.exp (-(τ * s)) ≤ 1 := by
     rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _), one_mul]
