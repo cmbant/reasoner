@@ -244,6 +244,10 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceHBMain
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBShift
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHB
 public import FormalResearch.ModularBootstrap.Mixtures.DominatedHB
+public import FormalResearch.ModularBootstrap.Mixtures.CommonSourceProblem
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLimits
+public import FormalResearch.ModularBootstrap.Mixtures.HBTheorem
+public import FormalResearch.ModularBootstrap.Mixtures.HBTheoremSeq
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
 public import FormalResearch.ModularBootstrap.Mixtures.Ramped
