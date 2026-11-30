@@ -259,6 +259,8 @@ public import FormalResearch.SignUncertainty.FctWarpMacAmpC
 public import FormalResearch.SignUncertainty.FctWarpMacAmpD
 public import FormalResearch.SignUncertainty.FctWarpMacAmpE
 public import FormalResearch.SignUncertainty.FctWarpMacCutProps
+public import FormalResearch.SignUncertainty.FctWarpMacPhaseB
+public import FormalResearch.SignUncertainty.FctWarpMacPhaseC
 public import FormalResearch.SignUncertainty.CtCfuSeries
 public import FormalResearch.SignUncertainty.CtCfuGerm
 public import FormalResearch.SignUncertainty.CtCfuEven
