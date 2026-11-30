@@ -224,4 +224,8 @@ theorem re_Phi0_le {v h : ℝ} (hh0 : 0 < h) (hh : h ≤ 1 / 16) :
     mul_le_mul_of_nonneg_left hge (by positivity)
   nlinarith [this, hh0]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE9.re_Phi0_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms re_Phi0_le
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE9

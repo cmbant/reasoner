@@ -117,4 +117,8 @@ theorem norm_edgeHankel_lowered_le {h : ℂ → ℂ} {a C K : ℝ} (ha : 0 < a) 
   refine (norm_integral_le_of_norm_le hint (Eventually.of_forall hbd)).trans (le_of_eq ?_)
   rw [integral_const_mul, integral_const_mul]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE9.norm_edgeHankel_lowered_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms norm_edgeHankel_lowered_le
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE9

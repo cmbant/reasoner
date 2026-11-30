@@ -163,7 +163,7 @@ theorem hhat_mul_V_le {rs : ℝ} (hrs : 0 < rs) :
       have hre : (L b).re = c * (Phi0 b).re + (DeltaPhi δ b).re +
           (L b - (c : ℂ) * Phi0 b - DeltaPhi δ b).re := by
         conv_lhs => rw [hdecomp]
-        simp [Complex.re_ofReal_mul]
+        simp
       rw [hre]
       have h1 : (DeltaPhi δ b).re ≤ ‖DeltaPhi δ b‖ := Complex.re_le_norm _
       have h2 : (L b - (c : ℂ) * Phi0 b - DeltaPhi δ b).re ≤ ‖L b - (c : ℂ) * Phi0 b - DeltaPhi δ b‖ :=
@@ -229,5 +229,9 @@ theorem hhat_mul_V_le {rs : ℝ} (hrs : 0 < rs) :
         have : 0 ≤ Real.exp C2 * c ^ (1 / 2 : ℝ) * δ ^ (-(1 : ℝ) / 2) * x ^ (-(1 / 2 : ℝ)) *
             Real.exp (-(2 * π / 3 * h * rs * c)) := by positivity
         nlinarith only [this]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE9.hhat_mul_V_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hhat_mul_V_le
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE9

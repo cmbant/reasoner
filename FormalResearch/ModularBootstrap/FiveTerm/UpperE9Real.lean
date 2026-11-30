@@ -382,4 +382,8 @@ theorem norm_BD_real_le {rs : ℝ} (hrs : 0 < rs) (P0 : CutoffParams) : ∃ A B 
         rw [one_mul]
         exact Real.exp_le_exp.mpr (by linarith only [hE])
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE9.norm_BD_real_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms norm_BD_real_le
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE9

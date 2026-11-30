@@ -91,4 +91,8 @@ theorem u_mul_V_le {rs : ℝ} (hrs : 0 < rs) (P0 : CutoffParams) : ∃ A B CE δ
         have := mul_le_mul_of_nonneg_left hUL hc0.le
         nlinarith only [this]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE9.u_mul_V_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms u_mul_V_le
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE9

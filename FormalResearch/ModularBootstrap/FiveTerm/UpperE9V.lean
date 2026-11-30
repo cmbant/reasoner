@@ -41,4 +41,8 @@ lemma Vker_bounds {c x : ℝ} (hc : 24 ≤ c) (hx : 0 ≤ x) :
     rw [hL]
     linarith only [hle, hK]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE9.Vker_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Vker_bounds
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE9
