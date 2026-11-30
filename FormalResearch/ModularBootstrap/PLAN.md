@@ -24,8 +24,8 @@ Quot.sound]`.
 ## Best next steps (prioritised; the smallest first concrete step of each)
 
 1. **Five-term upper (FIVE-U).** Designed 2026-11-30 (`FiveTerm/FIVEU_DESIGN.md` section 4): first U-S (the concrete comb
-   `h_0 = EeExt δ · B_D` and one `Prop` per C11-C13 display, `E1`-`E8`, reviewed against the TeX) and U-Ai (smooth Airy site curve,
-   independent); then the assemblies A1-A5 (fields of `UpperMainInputs` from the `E_i`, C14 among them) and the estimates E1-E8.
+   `h_0 = EeExt δ · B_D` and one `Prop` per C11-C13 display, `E1`-`E8`, reviewed against the TeX); U-Ai (smooth Airy site curve) is done
+   (`exists_airySiteCurve`); then the assemblies A1-A5 (fields of `UpperMainInputs` from the `E_i`, C14 among them) and the estimates E1-E8.
 2. **Five-term, general weight (FIVE-W).** A general chart/amplitude interface at the transfer boundary (FIVE-L is Virasoro-specific), then
    the general-weight weak lower bound that `pmix:liminf` consumes (section 1.1).
 3. **Universality:** PM-0b and FT-H4b are done (section 2.2); INT-2 at `(H_w)` and INT-S are in Lean (section 1.1, headline 1). The HB
@@ -129,7 +129,7 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
 upper side (FIVE-U) and general weight (FIVE-W).
 1. *FIVE-U (25-35k remaining):* the package table of `FiveTerm/FIVEU_DESIGN.md` section 4.5. Smallest first steps: U-S
    (definitions of section 4.3, statements `E1`-`E8` of 4.4, `Fc` explicit, Virasoro instance; 1-1.5k, then a fresh-context
-   statement review) and U-Ai (4.3.1; 0.4-0.8k). After the review: A1 (`c12_regionII`, 0.3-0.6k), A2 (`c11_first_site`),
+   statement review); U-Ai is done (`Special/AirySiteCurve.exists_airySiteCurve`). After the review: A1 (`c12_regionII`, 0.3-0.6k), A2 (`c11_first_site`),
    A3 (`c11_membership` via `pmix_crossing_b`; K7 is replaced by decay, design section 6), A4 (`c13_regionI`), A5 (`c14_vacuum`,
    2-4k) and E1 (site geometry) in parallel; then E2-E8. Critical path U-S -> E1 -> E2 -> E4 (`cts:regI-vdC`, 3-5k).
 2. *FIVE-W (5-8k if FIVE-U stays stated over general data):* `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`,
@@ -208,7 +208,7 @@ Listed by headline. "Needs" names packages or labels whose Lean is not yet suffi
   threshold depends on `D`. Proved: `sharpUpperFamily_of_inputs`, `sharp_upper_of_inputs`, **`spinless_upper_of_inputs`**.
   Fields checked against C11-C15 for the concrete construction (design section 4.2): none is stronger than the paper; U-S
   makes `Fc` explicit and proves the record for the Virasoro source only. Satisfiability then equals the paper's C11-C14.
-- *Open:* C11-C14, split into packages U-S, U-Ai, A1-A5, E1-E8 (`FIVEU_DESIGN.md` 4.5; section 1.1, headline 3, step 1). The comb
+- *Open:* C11-C14, split into packages U-S, A1-A5, E1-E8 (U-Ai done) (`FIVEU_DESIGN.md` 4.5; section 1.1, headline 3, step 1). The comb
   is `B_D = T_{χ'_1} ∏' pairT(χ'_k, ε'_k)` with all sites shifted and heights varying to infinity, so it does not reuse
   `designComb`'s reference tail; K1(a) for it is `comb_pairProd_hasProdLocallyUniformlyOn`. Exact-CFU geometry (E1, E4, E7) reuses
   the lower side's exact CFU map (`LowerKedgeCfu.virV`), one CFU stack as section 6 requires, not Paper I's perturbative chart

@@ -127,7 +127,12 @@ fields only; the size conditions are hypotheses of the lemmas that need them). F
 Where a TeX object is defined through a chart inverse (`V(s;a)`, `x(τ)`), use the existing Lean inverse; if none exists,
 define it by `sInf` on the monotone range and leave the inverse property to the package that needs it.
 
-#### 4.3.1 Smooth site curve through the Airy zeros (package U-Ai, `Special/AirySiteCurve.lean`, independent, S-M)
+#### 4.3.1 Smooth site curve through the Airy zeros (package U-Ai: **done**, `Special/AirySite{Bump,Main,Curve}.lean`)
+**Done (2026-11-30):** `exists_airySiteCurve` (unconditional; `C0 = 400000`, `C = 50000`): `ScaleHyp s s1 s2 s3 C0`, `s k = |a_k|/κ_comb`
+for `k ≥ 1`, and `|s - Φ| ≤ Ct^{-4/3}`, `|s' - Φ'| ≤ Ct^{-7/3}`, `|s'' - Φ''| ≤ Ct^{-10/3}`, `|s''' - Φ'''| ≤ Ct^{-10/3}` with
+`Φ = airySitePhi t = (t - 1/4)^{2/3}` (`airySitePhi_eq`: `= ((3π/2)(t-1/4))^{2/3}/κ_comb`). The bump is the explicit `C^3` polynomial
+`(max(1 - 4x², 0))^4` (so `s` is `C^3`, which is all `ScaleHyp` and the TeX use); no head patch was needed: `s' ≥ t^{-1/3}/8` on
+`[1, ∞)` (`airySite1_lower`), using `|e_1| ≤ 1/50` from `airyZero_one`. The design text below is kept as the specification.
 Statement: `∃ s s1 s2 s3, ScaleHyp s s1 s2 s3 C0 ∧ ∀ k ≥ 1, s k = |a_k|/κ_comb ∧ |s t - Φ_t| ≤ C t^{-4/3}` with
 derivative bounds `|s^{(j)}(t) - Φ^{(j)}_t| ≤ C t^{-4/3-j}` for `j ≤ 2` and `|s'''(t) - Φ'''_t| ≤ C t^{-10/3}` (the bump terms
 are `O(k^{-10/3})` in every derivative, so `t^{-13/3}` does not follow; `t^{-10/3} ≤ t^{-7/3}` is what `ScaleHyp` needs). Construction: `s(t) = T(t)^{2/3}(1 + 5/(48T(t)²))/κ_comb
@@ -169,7 +174,7 @@ the assembly vacuous or false, and that is the main risk of this split.
 | package | content (TeX) | needs | size | kind |
 |---|---|---|---|---|
 | **U-S** | 4.3 definitions, 4.4 statements, `tauPhase = langerTau` on `x ≥ ξ_*`, `Fc` explicit, the `UpperMainInputs` change of 4.2 | - | 1-1.5k | definitions; review gate |
-| **U-Ai** | 4.3.1 smooth Airy site curve | - | 0.4-0.8k | independent, start now |
+| **U-Ai** | 4.3.1 smooth Airy site curve | - | 0.9k | **done** (`exists_airySiteCurve`) |
 | A1 | `c12_regionII` from `E3`, `E6` (C12 (2): triangle inequality, `C_buf = 4(C_1+C_2)+1`) | U-S | 0.3-0.6k | assembly |
 | A2 | `c11_first_site` from the definitions, `Ψ_δ` Taylor at `0` (needs `Ψ_δ(0)`, `Ψ_δ'(0) = γ_δ`: from `dphi` near the tip, `OuterS2`) | U-S | 0.5-1k | assembly |
 | A3 | `c11_membership` from `E5` via `pmix_crossing_b` (`FloorData` of the Virasoro source) | U-S | 0.3-0.6k | assembly |
