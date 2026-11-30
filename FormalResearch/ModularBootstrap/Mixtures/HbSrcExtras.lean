@@ -30,7 +30,7 @@ private instance (H : HermiteBiehlerData) : Finite (HbNodes H) :=
 
 /-- **Theorem E'-HB (`dsl:hb-clusters` (a)), near-optimal prescribed sites**: raw mass asymptotic
 at every prescribed node `s i n` (`i ∈ H.S \ {H.tm}`), uniformly over crossing measures on
-`F_n ∪ [τ_n, ∞)` when `τ_n ≥ B_n - η_n` with `0 ≤ η_n = o(c_n^{1/3})`. -/
+`F_n ∪ [τ_n, ∞)` when `τ_n ≥ B_n - η_n` with `0 ≤ η_n = o(c_n^{1/3})`. Scope: every `C : CommonSource` (the fixed-weight form is the case `CommonSource.ofProblem prob`, `Mixtures/HbSrcBridge`); any strict Hermite-Biehler datum `H`, prescribed sites `s`, window datum `CD`; hypotheses `hs_pos`, `hs_tend`, `hB_tend`, `hvag` are supplied by `hbSites_pos`, `hbSites_tend`, `hbSitesSrc_B_tend`, `hbSitesSrc_vague` (`Mixtures/HBClustersInputs`, `HBClustersVague`) for `H = shellHBToHermiteBiehlerData D`. -/
 theorem hb_clusters_prescribed_raw_src (C : CommonSource) (H : HermiteBiehlerData)
     (CD : HbClusterData H) {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
@@ -268,7 +268,7 @@ theorem hb_clusters_prescribed_raw_src (C : CommonSource) (H : HermiteBiehlerDat
 /-- **Theorem E'-HB (`dsl:hb-clusters` (b))**: additional compact sets `E_n ⊂ (0, ∞)` whose
 Airy images stay inside a fixed compact subset `K_E ⊆ {u : (normProfile H.G u).re > 0}`
 (in particular `K_E ⊆ {u > H.tm : G_N(u) > 0}`) are inactive for large `n`: the threshold on
-`F_n ∪ E_n ∪ [τ, ∞)` remains `B_n`, and every attaining measure gives `E_n` zero mass. -/
+`F_n ∪ E_n ∪ [τ, ∞)` remains `B_n`, and every attaining measure gives `E_n` zero mass. Scope: every `C : CommonSource` (the fixed-weight form is the case `CommonSource.ofProblem prob`, `Mixtures/HbSrcBridge`); any strict Hermite-Biehler datum `H`, prescribed sites `s`, window datum `CD`; hypotheses `hs_pos`, `hs_tend`, `hB_tend`, `hvag` are supplied by `hbSites_pos`, `hbSites_tend`, `hbSitesSrc_B_tend`, `hbSitesSrc_vague` (`Mixtures/HBClustersInputs`, `HBClustersVague`) for `H = shellHBToHermiteBiehlerData D`. -/
 theorem hb_clusters_inactive_src (C : CommonSource) (H : HermiteBiehlerData)
     {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
@@ -386,5 +386,13 @@ theorem hb_clusters_inactive_src (C : CommonSource) (H : HermiteBiehlerData)
   have hgs_u : 0 < gs n (virasoroDeltaChart (c n) u) :=
     (psiTildeSrc_re_pos_iff C hcpos hsh12 hwe.1 hM_we (hu_M1.trans hVac)).mp hre_pos
   rwa [hΔt] at hgs_u
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.hb_clusters_prescribed_raw_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hb_clusters_prescribed_raw_src
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.hb_clusters_inactive_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hb_clusters_inactive_src
 
 end FormalResearch.ModularBootstrap.Mixtures

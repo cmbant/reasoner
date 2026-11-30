@@ -29,7 +29,7 @@ private instance (H : HermiteBiehlerData) : Finite (HbNodes H) :=
 /-- Off-node compact normalised mass bound (`dsl:hb-mass`, third clause):
 for any compact set `K_off ⊆ [CD.a, CD.b]` avoiding all limit nodes `{CD.z k}`,
 near-optimal crossing measures `ν_n` satisfy
-`spectralMeasureSrc C.src c_n ν_n K_off ≤ C_K η_n / c_n^{1/3}`. -/
+`spectralMeasureSrc C.src c_n ν_n K_off ≤ C_K η_n / c_n^{1/3}`. Scope: every `C : CommonSource` (the fixed-weight form is the case `CommonSource.ofProblem prob`, `Mixtures/HbSrcBridge`); any strict Hermite-Biehler datum `H`, prescribed sites `s`, window datum `CD`; hypotheses `hs_pos`, `hs_tend`, `hB_tend`, `hvag` are supplied by `hbSites_pos`, `hbSites_tend`, `hbSitesSrc_B_tend`, `hbSitesSrc_vague` (`Mixtures/HBClustersInputs`, `HBClustersVague`) for `H = shellHBToHermiteBiehlerData D`. -/
 theorem hb_mass_off_node_src (C : CommonSource) (H : HermiteBiehlerData)
     (CD : HbClusterData H) {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
@@ -286,5 +286,9 @@ theorem hb_mass_off_node_src (C : CommonSource) (H : HermiteBiehlerData)
     _ ≤ C_K * η n / (c n) ^ ((1 : ℝ) / 3) := by
         rw [show C_K * η n / (c n) ^ ((1 : ℝ) / 3) = C_K * (η n / (c n) ^ ((1 : ℝ) / 3)) by ring]
         dsimp [C_K]; nlinarith
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.hb_mass_off_node_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hb_mass_off_node_src
 
 end FormalResearch.ModularBootstrap.Mixtures

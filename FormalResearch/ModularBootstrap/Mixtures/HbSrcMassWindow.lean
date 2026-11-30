@@ -142,7 +142,7 @@ lemma canonical_psiTilde_converges_src (C : CommonSource) (H : HermiteBiehlerDat
 /-- First-moment bound at the simple node `H.tm` (`dsl:hb-mass`, `(t - B_n)_+` moment):
 for every isolating radius `r > 0` around `H.tm`, near-optimal crossing measures `ν_n`
 supported on `F_n ∪ [B_n - η_n, ∞)` satisfy
-`∫_{W_{m0,n}(r)} max (t - B_n) 0 * spectralWeightSrc C.src c_n t ∂ν_n ≤ C_r η_n`. -/
+`∫_{W_{m0,n}(r)} max (t - B_n) 0 * spectralWeightSrc C.src c_n t ∂ν_n ≤ C_r η_n`. Scope: every `C : CommonSource` (the fixed-weight form is the case `CommonSource.ofProblem prob`, `Mixtures/HbSrcBridge`); any strict Hermite-Biehler datum `H`, prescribed sites `s`, window datum `CD`; hypotheses `hs_pos`, `hs_tend`, `hB_tend`, `hvag` are supplied by `hbSites_pos`, `hbSites_tend`, `hbSitesSrc_B_tend`, `hbSitesSrc_vague` (`Mixtures/HBClustersInputs`, `HBClustersVague`) for `H = shellHBToHermiteBiehlerData D`. -/
 theorem hb_mass_first_moment_src (C : CommonSource) (H : HermiteBiehlerData)
     (CD : HbClusterData H) {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
@@ -225,7 +225,7 @@ theorem hb_mass_first_moment_src (C : CommonSource) (H : HermiteBiehlerData)
 /-- Second-moment bound at a double node `CD.z k ∉ H.S` (`dsl:hb-mass`, `|t - t^*_{k,n}|^2` moment):
 for any sequence `tStar` pinning the double zero of weak extremals near `CD.z k` and any isolating
 radius `r > 0`, near-optimal crossing measures `ν_n` satisfy
-`∫_{W_{k,n}(r)} (t - tStar n)^2 * spectralWeightSrc C.src c_n t ∂ν_n ≤ C_{k,r} c_n^{1/3} η_n`. -/
+`∫_{W_{k,n}(r)} (t - tStar n)^2 * spectralWeightSrc C.src c_n t ∂ν_n ≤ C_{k,r} c_n^{1/3} η_n`. Scope: every `C : CommonSource` (the fixed-weight form is the case `CommonSource.ofProblem prob`, `Mixtures/HbSrcBridge`); any strict Hermite-Biehler datum `H`, prescribed sites `s`, window datum `CD`; hypotheses `hs_pos`, `hs_tend`, `hB_tend`, `hvag` are supplied by `hbSites_pos`, `hbSites_tend`, `hbSitesSrc_B_tend`, `hbSitesSrc_vague` (`Mixtures/HBClustersInputs`, `HBClustersVague`) for `H = shellHBToHermiteBiehlerData D`. -/
 theorem hb_mass_second_moment_src (C : CommonSource) (H : HermiteBiehlerData)
     (CD : HbClusterData H) {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
@@ -549,5 +549,13 @@ theorem hb_mass_second_moment_src (C : CommonSource) (H : HermiteBiehlerData)
     _ ≤ C_kr * (c n) ^ ((1 : ℝ) / 3) * η n := by
         rw [mul_assoc, mul_assoc C_kr]
         exact mul_le_mul_of_nonneg_right (by dsimp [C_kr]; linarith) (mul_nonneg hc13_pos.le hnn)
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.hb_mass_first_moment_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hb_mass_first_moment_src
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.hb_mass_second_moment_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hb_mass_second_moment_src
 
 end FormalResearch.ModularBootstrap.Mixtures

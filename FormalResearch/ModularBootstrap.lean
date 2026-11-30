@@ -261,6 +261,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceHBSeqThreshold
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersInputs
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersVague
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersFW
+public import FormalResearch.ModularBootstrap.Mixtures.HBClustersSrc
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
 public import FormalResearch.ModularBootstrap.Mixtures.Ramped

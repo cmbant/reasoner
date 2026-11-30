@@ -36,7 +36,7 @@ private lemma prop_of_pos_singleton {ν : Measure ℝ} {P : ℝ → Prop}
     measure_mono_null (fun t ht => by rw [mem_singleton_iff.mp ht]; exact hnot) (ae_iff.1 hae)
   exact hpos.ne' h0
 
-/-- Exact one-level HB cluster structure (`dsl:hb-clusters` (a)). -/
+/-- Exact one-level HB cluster structure (`dsl:hb-clusters` (a)). Scope: every `C : CommonSource` (the fixed-weight form is the case `CommonSource.ofProblem prob`, `Mixtures/HbSrcBridge`); any strict Hermite-Biehler datum `H`, prescribed sites `s`, window datum `CD`; hypotheses `hs_pos`, `hs_tend`, `hB_tend`, `hvag` are supplied by `hbSites_pos`, `hbSites_tend`, `hbSitesSrc_B_tend`, `hbSitesSrc_vague` (`Mixtures/HBClustersInputs`, `HBClustersVague`) for `H = shellHBToHermiteBiehlerData D`. -/
 theorem hb_clusters_src (C : CommonSource) (H : HermiteBiehlerData)
     (CD : HbClusterData H) {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
@@ -755,5 +755,9 @@ theorem hb_clusters_src (C : CommonSource) (H : HermiteBiehlerData)
     fun a' b' ha' ha'z hb'z hb' => ?_, hpart5_ev, hpart6_ev⟩
   filter_upwards [hpart4a_ev, hpart4b_ev a' b' ha' ha'z hb'z hb'] with n ha hb meas hν
   exact ⟨ha meas hν, hb meas hν⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.hb_clusters_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hb_clusters_src
 
 end FormalResearch.ModularBootstrap.Mixtures
