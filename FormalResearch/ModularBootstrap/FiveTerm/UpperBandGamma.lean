@@ -34,7 +34,7 @@ theorem upperCfu_band_gamma_of {r δs Cs : ℝ} (hr : 0 < r) (hδs : 0 < δs) (h
         DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
         (∀ a : ℝ, a < 0 → |a| < a₀ → ψt (a : ℂ) = ((psiUp δ a : ℝ) : ℂ)) →
         ∀ a : ℝ, a < 0 → |a| < a₀ →
-          sigmaDelta δ a ≤ δ / mσ ∧ 0 < (virXPrime (a : ℂ)).re ∧ b₀ ≤ (B0raw (√(-a) : ℂ) (a : ℂ)).re ∧
+          0 < sigmaDelta δ a ∧ sigmaDelta δ a ≤ δ / mσ ∧ 0 < (virXPrime (a : ℂ)).re ∧ b₀ ≤ (B0raw (√(-a) : ℂ) (a : ℂ)).re ∧
           1 / 2 ≤ ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖ * (1 + sigmaDelta δ a ^ 2 / (2 * (-a))) ∧
           2 * √(2 * π / (3 * (virXPrime (a : ℂ)).re)) * (B0raw (√(-a) : ℂ) (a : ℂ)).re / √(-a) =
             8 * (1 - yOfX (virXPrime (a : ℂ)).re ^ 2) / (yOfX (virXPrime (a : ℂ)).re *
@@ -80,7 +80,7 @@ theorem upperCfu_band_gamma_of {r δs Cs : ℝ} (hr : 0 < r) (hδs : 0 < δs) (h
     rw [hψa, Complex.norm_real, Real.norm_eq_abs] at hb; exact hb
   obtain ⟨hσ, hσδ, B, Be, Bo, hBd, hBed, hBod, hsplit, hrel, hBeb, hxpos, hbN, hhalf, hB3, hclose⟩ :=
     hclause a δ k c M Ψ F ha ha_c hδ hδ_c hη_c hk4 hc0 hΨ₀Ψ hΨc hM hFd hFb hFh hFre
-  refine ⟨hσδ, hxpos, hbN, hhalf, hB3, ?_⟩
+  refine ⟨hσ, hσδ, hxpos, hbN, hhalf, hB3, ?_⟩
   -- `Γ(a) = B_e(-â)`
   have hΓ : gammaFun δ k c F ψt (a : ℂ) = Be (-(((a + psiUp δ a / c : ℝ)) : ℂ)) := by
     have hq : ‖-((a : ℂ) + ψt (a : ℂ) / (c : ℂ))‖ < ρ ^ 2 := by
