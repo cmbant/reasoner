@@ -65,20 +65,22 @@ private lemma atomRhoReal_integrable (C : CommonSource) {a T : ℝ} (ha0 : C.a�
 /-- Canonical `ShellSetup (Set.Ici T)` for `int_atom_common`. -/
 noncomputable def atomShellSetup (C : CommonSource) {a T δ : ℝ}
     (ha0 : C.a₀ ≤ a) (hT : 0 < T) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
-    (meas : SourceCrossingMeasure C.src a) (hsupp : meas.ν (Ici T)ᶜ = 0)
+    (lamR : Measure ℝ)
+    (hlap : ∀ {β : ℝ}, 0 < β → IntegrableOn (fun t => Real.exp (-2 * π * β * t)) (Ici 0) lamR)
+    (hsupp : lamR (Ici T)ᶜ = 0)
     (hres : ENNReal.ofReal δ •
       (volume.withDensity fun t => ENNReal.ofReal (C.src.cardyDensity a t)).restrict (Ici T) ≤
-        meas.ν) :
+        lamR) :
     ShellSetup (Set.Ici T) :=
   let X := Set.Ici T
   let RPos := {β : ℝ // 0 < β}
   let hEmb : MeasurableEmbedding (Subtype.val : X → ℝ) :=
     MeasurableEmbedding.subtype_coe measurableSet_Ici
-  let ν0_sub : Measure X := Measure.comap Subtype.val meas.ν
+  let ν0_sub : Measure X := Measure.comap Subtype.val lamR
   let ρ_sub : Measure X := Measure.comap Subtype.val (atomRhoReal C a T)
-  have hν0_map : Measure.map Subtype.val ν0_sub = meas.ν := by
+  have hν0_map : Measure.map Subtype.val ν0_sub = lamR := by
     dsimp [ν0_sub]
-    rw [hEmb.map_comap meas.ν, Subtype.range_coe]
+    rw [hEmb.map_comap lamR, Subtype.range_coe]
     exact Measure.restrict_eq_self_of_ae_mem
       (measure_eq_zero_iff_ae_notMem.1 hsupp |>.mono fun _ ht => not_not.mp ht)
   have hρ_map : Measure.map Subtype.val ρ_sub = atomRhoReal C a T := by
@@ -92,7 +94,7 @@ noncomputable def atomShellSetup (C : CommonSource) {a T δ : ℝ}
     I := RPos
     Γ := RPos
     K := fun β x => thermalDiff C.src.w β.1 x.1
-    c := fun β => ∫ t in Ioi 0, thermalDiff C.src.w β.1 t * C.src.cardyDensity a t
+    c := fun β => ∫ t : ℝ, thermalDiff C.src.w β.1 t ∂lamR
     e := fun γ x => Real.exp (-2 * π * γ.1 * x.1)
     ρ := ρ_sub
     ν0 := ν0_sub
@@ -176,31 +178,26 @@ noncomputable def atomShellSetup (C : CommonSource) {a T δ : ℝ}
       have heq : (fun x : X => Real.exp (-2 * π * γ.1 * x.1)) =
           (fun t : ℝ => Real.exp (-2 * π * γ.1 * t)) ∘ Subtype.val := rfl
       rw [heq, ← integrable_map_measure hc.aestronglyMeasurable hm.aemeasurable, hν0_map]
-      have hae_0 : ∀ᵐ t ∂meas.ν, t ∈ Ici (0 : ℝ) := by
+      have hae_0 : ∀ᵐ t ∂lamR, t ∈ Ici (0 : ℝ) := by
         have := measure_eq_zero_iff_ae_notMem.1 hsupp
         filter_upwards [this] with t ht
         exact show 0 ≤ t by linarith [show T ≤ t from not_not.mp ht]
-      simpa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hae_0] using meas.finite_laplace γ.2
+      simpa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hae_0] using hlap γ.2
     ν0_K := fun β => by
       have hm : Measurable (Subtype.val : X → ℝ) := measurable_subtype_coe
       have hc : Continuous (fun t : ℝ => thermalDiff C.src.w β.1 t) := by
         unfold thermalDiff; fun_prop
       have hmap_int : ∫ x : X, thermalDiff C.src.w β.1 x.1 ∂ν0_sub =
-          ∫ t : ℝ, thermalDiff C.src.w β.1 t ∂meas.ν := by
+          ∫ t : ℝ, thermalDiff C.src.w β.1 t ∂lamR := by
         rw [← hν0_map, integral_map hm.aemeasurable hc.aestronglyMeasurable]
-      have hae_0 : ∀ᵐ t ∂meas.ν, t ∈ Ici (0 : ℝ) := by
-        have := measure_eq_zero_iff_ae_notMem.1 hsupp
-        filter_upwards [this] with t ht
-        exact show 0 ≤ t by linarith [show T ≤ t from not_not.mp ht]
-      rw [hmap_int, ← Measure.restrict_eq_self_of_ae_mem hae_0]
-      exact meas.crossing β.2
+      exact hmap_int
     reserve_le := by
       refine Measure.le_iff.2 fun A hA => ?_
       have hA_val : MeasurableSet (Subtype.val '' A) := hEmb.measurableSet_image.2 hA
       have h1 : ρ_sub A = atomRhoReal C a T (Subtype.val '' A) := by
         rw [← hρ_map, Measure.map_apply hEmb.measurable hA_val]
         congr 1; exact (Subtype.val_injective.preimage_image A).symm
-      have h2 : ν0_sub A = meas.ν (Subtype.val '' A) := by
+      have h2 : ν0_sub A = lamR (Subtype.val '' A) := by
         rw [← hν0_map, Measure.map_apply hEmb.measurable hA_val]
         congr 1; exact (Subtype.val_injective.preimage_image A).symm
       rw [smul_apply, smul_eq_mul, h1, h2]
@@ -210,17 +207,19 @@ noncomputable def atomShellSetup (C : CommonSource) {a T δ : ℝ}
 
 lemma atomShellSetup_nu0_fin (C : CommonSource) {a T δ : ℝ}
     (ha0 : C.a₀ ≤ a) (hT : 0 < T) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
-    (meas : SourceCrossingMeasure C.src a) (hsupp : meas.ν (Ici T)ᶜ = 0)
+    (lamR : Measure ℝ)
+    (hlap : ∀ {β : ℝ}, 0 < β → IntegrableOn (fun t => Real.exp (-2 * π * β * t)) (Ici 0) lamR)
+    (hsupp : lamR (Ici T)ᶜ = 0)
     (hres : ENNReal.ofReal δ •
       (volume.withDensity fun t => ENNReal.ofReal (C.src.cardyDensity a t)).restrict (Ici T) ≤
-        meas.ν) (R : ℝ) :
-    (atomShellSetup C ha0 hT hδ0 hδ1 meas hsupp hres).ν0 {x : Set.Ici T | (x : ℝ) ≤ R} < ∞ := by
-  let S := atomShellSetup C ha0 hT hδ0 hδ1 meas hsupp hres
+        lamR) (R : ℝ) :
+    (atomShellSetup C ha0 hT hδ0 hδ1 lamR hlap hsupp hres).ν0 {x : Set.Ici T | (x : ℝ) ≤ R} < ∞ := by
+  let S := atomShellSetup C ha0 hT hδ0 hδ1 lamR hlap hsupp hres
   let hEmb : MeasurableEmbedding (Subtype.val : Set.Ici T → ℝ) :=
     MeasurableEmbedding.subtype_coe measurableSet_Ici
-  have hν0_map : Measure.map Subtype.val S.ν0 = meas.ν := by
+  have hν0_map : Measure.map Subtype.val S.ν0 = lamR := by
     dsimp [S, atomShellSetup]
-    rw [hEmb.map_comap meas.ν, Subtype.range_coe]
+    rw [hEmb.map_comap lamR, Subtype.range_coe]
     exact Measure.restrict_eq_self_of_ae_mem
       (measure_eq_zero_iff_ae_notMem.1 hsupp |>.mono fun _ ht => not_not.mp ht)
   by_cases hTR : R < T
@@ -233,38 +232,40 @@ lemma atomShellSetup_nu0_fin (C : CommonSource) {a T δ : ℝ}
     rw [hemp, measure_empty]; exact ENNReal.coe_lt_top
   · have hle_TR : T ≤ R := not_lt.mp hTR
     have hm : MeasurableSet (Icc T R) := measurableSet_Icc
-    have hmeas_eq : S.ν0 {x : Set.Ici T | (x : ℝ) ≤ R} = meas.ν (Icc T R) := by
+    have hmeas_eq : S.ν0 {x : Set.Ici T | (x : ℝ) ≤ R} = lamR (Icc T R) := by
       rw [← hν0_map, Measure.map_apply hEmb.measurable hm]
       congr 1; ext x; exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
     change S.ν0 {x : Set.Ici T | (x : ℝ) ≤ R} < ∞
     rw [hmeas_eq]
     have hexp_pos : 0 < Real.exp (-2 * π * R) := Real.exp_pos _
-    have hle_exp : ENNReal.ofReal (Real.exp (-2 * π * R)) * meas.ν (Icc T R) ≤
-        ∫⁻ t in Ici 0, ENNReal.ofReal (Real.exp (-2 * π * 1 * t)) ∂meas.ν := by
-      calc ENNReal.ofReal (Real.exp (-2 * π * R)) * meas.ν (Icc T R)
-          = ∫⁻ _ in Icc T R, ENNReal.ofReal (Real.exp (-2 * π * R)) ∂meas.ν := by
+    have hle_exp : ENNReal.ofReal (Real.exp (-2 * π * R)) * lamR (Icc T R) ≤
+        ∫⁻ t in Ici 0, ENNReal.ofReal (Real.exp (-2 * π * 1 * t)) ∂lamR := by
+      calc ENNReal.ofReal (Real.exp (-2 * π * R)) * lamR (Icc T R)
+          = ∫⁻ _ in Icc T R, ENNReal.ofReal (Real.exp (-2 * π * R)) ∂lamR := by
             rw [setLIntegral_const]
-        _ ≤ ∫⁻ t in Icc T R, ENNReal.ofReal (Real.exp (-2 * π * 1 * t)) ∂meas.ν := by
+        _ ≤ ∫⁻ t in Icc T R, ENNReal.ofReal (Real.exp (-2 * π * 1 * t)) ∂lamR := by
             refine setLIntegral_mono' measurableSet_Icc fun t ht => ?_
             exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (by nlinarith [Real.pi_pos, ht.2]))
-        _ ≤ ∫⁻ t in Ici 0, ENNReal.ofReal (Real.exp (-2 * π * 1 * t)) ∂meas.ν :=
+        _ ≤ ∫⁻ t in Ici 0, ENNReal.ofReal (Real.exp (-2 * π * 1 * t)) ∂lamR :=
             lintegral_mono_set (Set.Icc_subset_Ici_self.trans (Set.Ici_subset_Ici.2 (by linarith)))
-    have hlt := lt_of_le_of_lt hle_exp (meas.finite_laplace one_pos).lintegral_lt_top
+    have hlt := lt_of_le_of_lt hle_exp (hlap one_pos).lintegral_lt_top
     exact (ENNReal.mul_lt_top_iff.mp hlt).elim (fun h => h.2)
       (fun h => h.elim (fun h0 => absurd h0 (ENNReal.ofReal_pos.mpr hexp_pos).ne')
         (fun h0 => by simp [h0]))
 
 lemma atomShellSetup_sigmaFinite (C : CommonSource) {a T δ : ℝ}
     (ha0 : C.a₀ ≤ a) (hT : 0 < T) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
-    (meas : SourceCrossingMeasure C.src a) (hsupp : meas.ν (Ici T)ᶜ = 0)
+    (lamR : Measure ℝ)
+    (hlap : ∀ {β : ℝ}, 0 < β → IntegrableOn (fun t => Real.exp (-2 * π * β * t)) (Ici 0) lamR)
+    (hsupp : lamR (Ici T)ᶜ = 0)
     (hres : ENNReal.ofReal δ •
       (volume.withDensity fun t => ENNReal.ofReal (C.src.cardyDensity a t)).restrict (Ici T) ≤
-        meas.ν) :
-    SigmaFinite (atomShellSetup C ha0 hT hδ0 hδ1 meas hsupp hres).ν0 := by
+        lamR) :
+    SigmaFinite (atomShellSetup C ha0 hT hδ0 hδ1 lamR hlap hsupp hres).ν0 := by
   refine ⟨⟨{
     set := fun k => {x : Set.Ici T | (x : ℝ) ≤ T + (k : ℝ)}
     set_mem := fun _ => trivial
-    finite := fun k => atomShellSetup_nu0_fin C ha0 hT hδ0 hδ1 meas hsupp hres (T + (k : ℝ))
+    finite := fun k => atomShellSetup_nu0_fin C ha0 hT hδ0 hδ1 lamR hlap hsupp hres (T + (k : ℝ))
     spanning := by
       ext x; simp only [Set.mem_iUnion, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
       obtain ⟨k, hk⟩ := exists_nat_gt ((x : ℝ) - T)
@@ -476,9 +477,9 @@ private lemma atom_tail_r_bound (C : CommonSource)
     {a T δ : ℝ} (ha24 : 24 ≤ a)
     (hrho_lb : ∀ {t : ℝ}, a / 8 ≤ t → c_vac * rhoLowerCore C.src.w a t ≤ C.src.cardyDensity a t)
     (hT : a / 8 ≤ T) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
-    (meas : SourceCrossingMeasure C.src a)
+    (lamR : Measure ℝ)
     (hcount_fn : ∀ R : ℝ, 1 ≤ R →
-      meas.ν.real (Icc T R) ≤
+      lamR.real (Icc T R) ≤
         3 * C.src.tv * R ^ ((C.src.w : ℝ) / 2) * Real.exp (6 * π * a + 4 * π * Real.sqrt (a * R)))
     {j : ℕ} {Mk : ℕ}
     (ha_const : Real.log (max (2 * π * (9 / 4 * (3 * max C.src.tv 1 *
@@ -488,8 +489,8 @@ private lemma atom_tail_r_bound (C : CommonSource)
         (a + (T + ((j + 2 : ℕ) : ℝ)) + Real.log (1 / δ) + (C.src.w : ℝ)) /
       Real.log (a * (T + (j : ℝ))) ≤ (Mk : ℝ))
     {σ₀_real μ₀_real : Measure ℝ}
-    (hσ_univ_le : σ₀_real.real univ ≤ 9 / 8 * meas.ν.real (Icc T (T + ((j + 2 : ℕ) : ℝ))))
-    (hμ_univ_le : μ₀_real.real univ ≤ 9 / 8 * meas.ν.real (Icc T (T + ((j + 2 : ℕ) : ℝ))))
+    (hσ_univ_le : σ₀_real.real univ ≤ 9 / 8 * lamR.real (Icc T (T + ((j + 2 : ℕ) : ℝ))))
+    (hμ_univ_le : μ₀_real.real univ ≤ 9 / 8 * lamR.real (Icc T (T + ((j + 2 : ℕ) : ℝ))))
     {r : ℝ → ℝ}
     (hr_bd : ∀ {t : ℝ}, T + ((j + 2 : ℕ) : ℝ) < t →
       let B₀ := T + (j : ℝ)
@@ -723,12 +724,14 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
     {c_vac : ℝ} (hc_vac_pos : 0 < c_vac)
     {a T δ : ℝ} (ha0 : C.a₀ ≤ a) (ha24 : 24 ≤ a) (hT : a / 8 ≤ T) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
     (hrho_lb : ∀ {t : ℝ}, a / 8 ≤ t → c_vac * rhoLowerCore C.src.w a t ≤ C.src.cardyDensity a t)
-    (meas : SourceCrossingMeasure C.src a) (hsupp : meas.ν (Ici T)ᶜ = 0)
+    (lamR : Measure ℝ)
+    (hlap : ∀ {β : ℝ}, 0 < β → IntegrableOn (fun t => Real.exp (-2 * π * β * t)) (Ici 0) lamR)
+    (hsupp : lamR (Ici T)ᶜ = 0)
     (hres : ENNReal.ofReal δ •
       (volume.withDensity fun t => ENNReal.ofReal (C.src.cardyDensity a t)).restrict (Ici T) ≤
-        meas.ν)
+        lamR)
     (hcount_fn : ∀ R : ℝ, 1 ≤ R →
-      meas.ν.real (Icc T R) ≤
+      lamR.real (Icc T R) ≤
         3 * C.src.tv * R ^ ((C.src.w : ℝ) / 2) * Real.exp (6 * π * a + 4 * π * Real.sqrt (a * R)))
     (ha_const : Real.log (max (2 * π * (9 / 4 * (3 * max C.src.tv 1 *
         (max (1 : ℝ) ((C.src.w : ℝ) / 2)) ^ ((C.src.w : ℝ) / 2))) *
@@ -741,18 +744,18 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
     (hM_fl : ∀ k : ℕ, 1 ≤ k → ∀ s : ℝ, T + ((k - 1 : ℕ) : ℝ) ≤ s →
       W (M k) ≤ (δ / 8) * C.src.cardyDensity a s)
     (j : ℕ) (Sg lam : Measure (Set.Ici T))
-    (hInv : (atomShellSetup C ha0 (by linarith) hδ0 hδ1 meas hsupp hres).Inv j Sg lam) :
+    (hInv : (atomShellSetup C ha0 (by linarith) hδ0 hδ1 lamR hlap hsupp hres).Inv j Sg lam) :
     ∃ (ι : Type) (_ : Fintype ι) (U : ι → Set (Set.Ici T)) (μ σ Rp Rm : ι → Measure (Set.Ici T)),
-      (atomShellSetup C ha0 (by linarith) hδ0 hδ1 meas hsupp hres).CellStep j lam U μ σ Rp Rm := by
+      (atomShellSetup C ha0 (by linarith) hδ0 hδ1 lamR hlap hsupp hres).CellStep j lam U μ σ Rp Rm := by
   have hT_pos : 0 < T := by linarith
-  let S := atomShellSetup C ha0 hT_pos hδ0 hδ1 meas hsupp hres
+  let S := atomShellSetup C ha0 hT_pos hδ0 hδ1 lamR hlap hsupp hres
   let X := Set.Ici T
   let RPos := {β : ℝ // 0 < β}
   let hEmb : MeasurableEmbedding (Subtype.val : X → ℝ) :=
     MeasurableEmbedding.subtype_coe measurableSet_Ici
-  have hν0_map : Measure.map Subtype.val S.ν0 = meas.ν := by
+  have hν0_map : Measure.map Subtype.val S.ν0 = lamR := by
     dsimp [S, atomShellSetup]
-    rw [hEmb.map_comap meas.ν, Subtype.range_coe]
+    rw [hEmb.map_comap lamR, Subtype.range_coe]
     exact Measure.restrict_eq_self_of_ae_mem
       (measure_eq_zero_iff_ae_notMem.1 hsupp |>.mono fun _ ht => not_not.mp ht)
   have hρ_map : Measure.map Subtype.val S.ρ = atomRhoReal C a T := by
@@ -764,7 +767,7 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
     exact Eventually.of_forall fun _ ht => ht
   have hm_dens : Measurable (fun t : ℝ => ENNReal.ofReal (C.src.cardyDensity a t)) :=
     ((C.src.continuous_cardyV a).const_mul (2 * π)).measurable.ennreal_ofReal
-  have hν0_fin := fun R => atomShellSetup_nu0_fin C ha0 hT_pos hδ0 hδ1 meas hsupp hres R
+  have hν0_fin := fun R => atomShellSetup_nu0_fin C ha0 hT_pos hδ0 hδ1 lamR hlap hsupp hres R
   have hρ_sub_fin : ∀ R : ℝ, S.ρ {x : X | (x : ℝ) ≤ R} < ∞ := fun R => by
     have h1 := Measure.le_iff.1 S.reserve_le {x : X | (x : ℝ) ≤ R}
       (measurableSet_le continuous_subtype_val.measurable measurable_const)
@@ -1311,7 +1314,7 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
     rw [hσ_U0, hμ_U0, hsum_nat]
   obtain ⟨r, hr_cont, hr_cross, hr_bd⟩ :=
     hankel_repair C.src.hw hB0_pos hB0_lt_B Mk hσ₀_real_supp hμ₀_real_supp hσ₀_real_mom
-  have hσ_univ_le : σ₀_real.real univ ≤ 9 / 8 * meas.ν.real (Icc T B) := by
+  have hσ_univ_le : σ₀_real.real univ ≤ 9 / 8 * lamR.real (Icc T B) := by
     have hσ_eq_μ : σ₀_real univ = μ₀_real univ := by
       have h1 : σ₀_real univ = σ₀ U₀ := by
         rw [Measure.map_apply hEmb.measurable MeasurableSet.univ, Set.preimage_univ]
@@ -1335,29 +1338,29 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
             (measure_add_measure_compl (S.Ω_open (j + 2)).measurableSet).symm
         _ = μ₀ (S.Ω (j + 2)) := by rw [hcomp, add_zero]
         _ ≤ lam (S.Ω (j + 2)) := Measure.le_iff.1 hμ₀_le_lam _ (S.Ω_open (j + 2)).measurableSet
-    have hν_le : S.ν0 (S.Ω (j + 2)) ≤ meas.ν (Icc T B) := by
+    have hν_le : S.ν0 (S.Ω (j + 2)) ≤ lamR (Icc T B) := by
       have hm_sub : S.Ω (j + 2) ⊆ {x : X | (x : ℝ) ≤ B} := fun x hx => by
         have hxlt : (x : ℝ) < B := by simpa [S, atomShellSetup, B] using hx
         exact hxlt.le
-      have hmeas_eq : S.ν0 {x : X | (x : ℝ) ≤ B} = meas.ν (Icc T B) := by
+      have hmeas_eq : S.ν0 {x : X | (x : ℝ) ≤ B} = lamR (Icc T B) := by
         rw [← hν0_map, Measure.map_apply hEmb.measurable measurableSet_Icc]
         congr 1; ext x; exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
       rw [← hmeas_eq]
       exact measure_mono hm_sub
-    have hfin_νB : meas.ν (Icc T B) ≠ ∞ := by
-      have hmeas_eq : S.ν0 {x : X | (x : ℝ) ≤ B} = meas.ν (Icc T B) := by
+    have hfin_νB : lamR (Icc T B) ≠ ∞ := by
+      have hmeas_eq : S.ν0 {x : X | (x : ℝ) ≤ B} = lamR (Icc T B) := by
         rw [← hν0_map, Measure.map_apply hEmb.measurable measurableSet_Icc]
         congr 1; ext x; exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
       rw [← hmeas_eq]; exact (hν0_fin B).ne
-    have hcomb : σ₀_real univ ≤ ENNReal.ofReal (9 / 8) * meas.ν (Icc T B) := by
+    have hcomb : σ₀_real univ ≤ ENNReal.ofReal (9 / 8) * lamR (Icc T B) := by
       calc σ₀_real univ = μ₀_real univ := hσ_eq_μ
         _ = μ₀ univ := by rw [Measure.map_apply hEmb.measurable MeasurableSet.univ, Set.preimage_univ]
         _ ≤ lam (S.Ω (j + 2)) := hμ_le_Ω
         _ ≤ ENNReal.ofReal (9 / 8) * S.ν0 (S.Ω (j + 2)) := hlam_Ω2_le
-        _ ≤ ENNReal.ofReal (9 / 8) * meas.ν (Icc T B) := by gcongr
+        _ ≤ ENNReal.ofReal (9 / 8) * lamR (Icc T B) := by gcongr
     have htoReal := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_lt_top.ne hfin_νB) hcomb
     simpa [Measure.real, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 9 / 8)] using htoReal
-  have hμ_univ_le : μ₀_real.real univ ≤ 9 / 8 * meas.ν.real (Icc T B) := by
+  have hμ_univ_le : μ₀_real.real univ ≤ 9 / 8 * lamR.real (Icc T B) := by
     have h1 : σ₀_real univ = μ₀_real univ := by
       rw [Measure.map_apply hEmb.measurable MeasurableSet.univ, Set.preimage_univ,
         Measure.map_apply hEmb.measurable MeasurableSet.univ, Set.preimage_univ]
@@ -1440,7 +1443,7 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
       have hk_next : ((k + 1 : ℕ) : ℝ) = ((j + 2 : ℕ) : ℝ) := rfl
       have h0 := hM_ord k hk1
       rwa [hk_prev, hk_next] at h0
-    exact atom_tail_r_bound C hc_vac_pos ha24 hrho_lb hT hδ0 hδ1 meas hcount_fn ha_const
+    exact atom_tail_r_bound C hc_vac_pos ha24 hrho_lb hT hδ0 hδ1 lamR hcount_fn ha_const
       hMk_ord hσ_univ_le hμ_univ_le hr_bd ht
   have hR_le : Rp₀ + Rm₀ ≤ S.cm ((1 / 2 : ℝ) ^ (j + 4)) := by
     have hreal_le : Rp₀_real + Rm₀_real ≤

@@ -276,12 +276,25 @@ public import FormalResearch.ModularBootstrap.Mixtures.CommonSourceProblem
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLimits
 public import FormalResearch.ModularBootstrap.Mixtures.HBTheorem
 public import FormalResearch.ModularBootstrap.Mixtures.HBTheoremSeq
+public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityAtt
+public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityChart
 public import FormalResearch.ModularBootstrap.Duality.Primal.HbClusterDataShell
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBSeqThreshold
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersInputs
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersVague
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersFW
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersSrc
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassWindow
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassTools
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassShrink
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassConvex
+public import FormalResearch.ModularBootstrap.Mixtures.SourceCardyWindow
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNearBase
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNearTerminal
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNear
+public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNearExp
+public import FormalResearch.ModularBootstrap.Mixtures.SingleLevelSrc
+public import FormalResearch.ModularBootstrap.Mixtures.SingleLevelMixture
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
 public import FormalResearch.ModularBootstrap.Mixtures.Ramped
@@ -892,6 +905,19 @@ public import FormalResearch.ModularBootstrap.Integrality.HBReserveTest
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveMixtureAux
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveAiry
+public import FormalResearch.ModularBootstrap.Integrality.ChebUKernel
+public import FormalResearch.ModularBootstrap.Integrality.HBSiteRepair
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundMeasure
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundAnalysis
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundNumerics
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundTail
+public import FormalResearch.ModularBootstrap.Integrality.HBRoundShell
+public import FormalResearch.ModularBootstrap.Integrality.HBSiteMass
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGlue
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerMeasure
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGeom
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerConstruct
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGap
 
 /-!
 # Modular Bootstrap at Large Central Charge

@@ -23,7 +23,7 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
 | every prescribed site has positive mass, normalised weight `-> omega_i` | `src_hb_occupancy`, `src_hb_atom_tendsto` | proved |
 | tests `>= 0` on `X_{tau_j}`, `tau_j <= ... + o(c^{1/3})`, converge locally uniformly and in `L^1` to `Phi_N` (`bl:norm`) | `gt_hb_blnorm_src` (from `hb_blnorm_s_src_sites`) | proved, weak feasibility (zero slack) |
 | every fixed HB cluster is a single atom, common locations, simple or double extremal zeros; inactivity of extra sites in positive lobes (`dsl:hb-clusters`) | every `CommonSource`, every strict level: `gt_hb_clusters_src`, `gt_hb_clusters_prescribed_raw_src`, `gt_hb_clusters_inactive_src` (`Mixtures/HBClustersSrc`, from `hb_clusters_src` etc. in `Mixtures/HbSrc*`); fixed weight: `gt_hb_*_fixedWeight` (`Mixtures/HBClustersFW`, the `ofProblem` case) | proved |
-| integer degeneracies attain the threshold up to `exp[-L n + O(n^{2/3})]` (`int:hb-integer`) | none | **missing input (INT-3)** |
+| integer degeneracies attain the threshold up to `exp[-L n + O(n^{2/3})]` (`int:hb-integer`), integer optimum attained, every prescribed site has mass `>= 1` | every `CommonSource`, every strict level: `int_hb_integer_gap`, `int_hb_integer_optimiser` (`Integrality/HBIntegerGap`); fixed weight: `int_hb_integer_gap_fixedWeight` (`fixedWeightCommonSource`, the `ofProblem` case) | proved; cluster-mass and concentration clauses (`dsl:hb-mass`) not covered |
 
 ## Part (1), `m_0 = 1`
 
@@ -34,7 +34,7 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
 | equals the infinite-order derivative LP limit | same (`thrInfS = ofReal T_V`); also `ds_LP_iii_src` | proved |
 | weak infimum for large `n` (`int:strict-weak`) | `src_T_weak_eq_T_V` | proved (new) |
 | vague convergence to `mu_A` (`sr:Sigma`) | `gt_hb_one_vagueLimit` | proved |
-| `L^1` and Hurwitz rigidity (`rig:R`) | `L^1` and locally uniform convergence of profile and derivative: `gt_hb_blnorm_src` at `D = airy` (`airy_blnorm_s_src`); `rig:R` itself is `Rigidity/AiryRigidity` (abstract, `Att` a hypothesis), not instantiated for sources | partial |
+| `L^1` and Hurwitz rigidity (`rig:R`) | `L^1` and locally uniform convergence of profile and derivative: `gt_hb_blnorm_src` at `D = airy` (`airy_blnorm_s_src`); `Att` from an upper threshold for sources: `att_of_upper_threshold_src`; `(R1)` under `Att` for sources (chart variable): `rig_R1_src` (`Mixtures/SourceRigidityAtt`); `(R2)` and `(R3)` for sources in the chart variable: `rig_R2_src`, `rig_R3_src` (`Mixtures/SourceRigidityChart`; `(R3)` without the reality of the zero near `a_1`). The abstract `rig:R` (`Rigidity/AiryRigidity`, `Att` a hypothesis) and the fixed-weight instance (`FixedWeightTip`, affine tip) exist; for sources the full-line `(R2)` (mass outside the chart window), the affine-tip identification and the `RigidityFamilyPackage` are not formalised (they need a full-line source functional and a source Proposition T) | partial |
 | real optimisers have exact one-level Airy clusters, unconditional first-atom asymptotic (`sr:single-level`) | fixed weight, `(H_w)`: `one_level_clusters`, `one_level_near_opt_mass`; sources: none | **missing input (PA2, FIVE-W for the exact first atom)** |
 
 ## `wone:ftlfw`, `wone:genlower`
@@ -64,5 +64,5 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
   (`src_hb_threshold_seq`), `hbSitesSrc_vague` (`src_hb_vagueLimit`), and the headlines are `gt_hb_*_src` (`Mixtures/HBClustersSrc`) and
   `gt_hb_*_fixedWeight` (`Mixtures/HBClustersFW`).  Still missing for `dsl:hb-mass`: the shrinking-window and fixed-window raw-mass
   clauses (`dsl:hb-shrinking-raw`, `dsl:hb-near-raw`), at fixed weight and for sources.
-* `int:hb-integer` (INT-3): the HB-site analogue of `int:main`; gap `exp[-L(xi_*) n + O(n^{2/3})]`.
+* `int:hb-integer` (INT-3HB): done in `Integrality/HBIntegerGap` (gap, attainment, positive site masses); the cluster-mass equivalents and exponential concentration at the HB nodes need `dsl:hb-mass` (PA2).
 * FIVE-W (`c_0^*`): not used by `gt:hb`; only by the exact first atom of `sr:single-level` and `pmix:liminf`.
