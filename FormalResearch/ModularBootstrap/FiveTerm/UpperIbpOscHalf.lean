@@ -20,7 +20,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 
 noncomputable section
 
-lemma rpow_neg_half_eq {x : ℝ} (hx : 0 ≤ x) : x ^ (-(1 : ℝ) / 2) = (Real.sqrt x)⁻¹ := by
+lemma rpow_neg_one_half_eq {x : ℝ} (hx : 0 ≤ x) : x ^ (-(1 : ℝ) / 2) = (Real.sqrt x)⁻¹ := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_neg hx]; congr 1; ring
 
 lemma cubE_real_eq (lam ah x : ℝ) :
@@ -123,7 +123,7 @@ lemma osc_p2 {μ K : ℝ} (hμ : 2 ≤ μ) (hK : 0 ≤ K) {g g1 : ℝ → ℂ}
   have hsq14 : (14 : ℝ) / 10 ≤ Real.sqrt μ := by
     rw [Real.le_sqrt (by norm_num) hμ0.le]; nlinarith only [hμ]
   have hainv : (1 / μ) ^ (-(1 : ℝ) / 2) = Real.sqrt μ := by
-    rw [one_div, Real.inv_rpow hμ0.le, rpow_neg_half_eq hμ0.le, inv_inv]
+    rw [one_div, Real.inv_rpow hμ0.le, rpow_neg_one_half_eq hμ0.le, inv_inv]
   have hI : ∫ t in (1 / μ)..(1 / 2), w t ≤ 8 / 3 * K * Real.sqrt μ + 3 * K := by
     have h1 : ∫ t in (1 / μ)..(1 / 2), t ^ (-(3 : ℝ) / 2) ≤ 2 * Real.sqrt μ := by
       rw [integral_rpow (Or.inr ⟨by norm_num, hzero⟩)]
