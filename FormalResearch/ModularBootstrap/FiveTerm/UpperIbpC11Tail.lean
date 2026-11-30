@@ -143,7 +143,7 @@ lemma tail_error_norm {lam c Gb Hb CR : ℝ} {X1 X2 H1 H2 RL RR : ℂ} (hlam : 0
 /-- **C11 tail estimate for the concrete amplitude.**  Class: proved (all chart, amplitude and holomorphy hypotheses of
 `upperIbp_c11_tail` are discharged from `virV`, `ampB` and `upperAmp`).  Fix the bounds `M` (comb remainder `F`) and `Ψ`
 (phase function `ψt`).  There are `r, η₀, δ₀ > 0` such that for every `0 < s₁ ≤ 1` with `2 s₁ < r` there are constants
-`C_R, C_P ≥ 0`, `c > 0` (depending only on `s₁, M, Ψ`) such that for all `δ ∈ (0, δ₀)` with `η_δ < η₀`, `k, λ > 0`,
+`C_R, C_P ≥ 0`, `c = (5/12)(s₁/2) s₁²` (depending only on `s₁, M, Ψ`) such that for all `δ ∈ (0, δ₀)` with `η_δ < η₀`, `k, λ > 0`,
 `|a| ≤ s₁²/4`, `F` holomorphic on `bandUpper (1/8)` with `|F| ≤ M` on `{|Im b - 1/2| < 1/16}`, and `ψt` holomorphic with
 `|ψt| ≤ Ψ` on `ball 0 r`, `ψt a = ψ` real: with `x' = Re virXPrime a`, `V = virVr a` and the amplitude `Ã(u) = conj A(u + i/2)`,
 the integral of `Ã e^{iλφ(u; x')}` over `(-∞, V(-s₁)] ∪ [V(-s₁), V(s₁)] ∪ [V(s₁), ∞)` equals the top segment
@@ -151,7 +151,7 @@ the integral of `Ã e^{iλφ(u; x')}` over `(-∞, V(-s₁)] ∪ [V(-s₁), V(s�
 `‖E‖ ≤ C_R/λ² + C_P (λ⁻¹ + λ⁻²) e^{-cλ}`. -/
 theorem upperIbp_c11_tail_concrete (M Ψ : ℝ) :
     ∃ r η₀ δ₀ : ℝ, 0 < r ∧ 0 < η₀ ∧ 0 < δ₀ ∧ ∀ s₁ : ℝ, 0 < s₁ → s₁ ≤ 1 → 2 * s₁ < r →
-      ∃ CR CP c : ℝ, 0 ≤ CR ∧ 0 ≤ CP ∧ 0 < c ∧
+      ∃ CR CP c : ℝ, 0 ≤ CR ∧ 0 ≤ CP ∧ c = 5 / 12 * (s₁ / 2) * s₁ ^ 2 ∧
       ∀ (δ k lam a ψ : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → etaDelta δ < η₀ → 0 < k → 0 < lam →
         |a| ≤ s₁ ^ 2 / 4 → DifferentiableOn ℂ F (bandUpper (1 / 8)) →
         (∀ b : ℂ, |b.im - 1 / 2| < 1 / 16 → ‖F b‖ ≤ M) →
@@ -201,7 +201,7 @@ theorem upperIbp_c11_tail_concrete (M Ψ : ℝ) :
       (1 / 2 : ℝ) * Km * ((2 * π) / f₀) / Dm ^ 2 + (4 * π / 3) * Km / Dm ^ 3)) := ⟨_, rfl⟩
   have hCR0 : 0 ≤ CR := by
     rw [hCRdef]; have := Real.pi_pos; positivity
-  refine ⟨CR, 2 * max Gb Hb, c, hCR0, by positivity, hc0, ?_⟩
+  refine ⟨CR, 2 * max Gb Hb, c, hCR0, by positivity, hcdef, ?_⟩
   intro δ k lam a ψ F ψt hδ hδδ hη hk hlam ha hFd hFb hψd hψb hψ
   have hδA' : δ < δA := hδδ.trans_le (min_le_left _ _)
   have hδ40 : δ < 1 / 40 := hδδ.trans_le (min_le_right _ _)
