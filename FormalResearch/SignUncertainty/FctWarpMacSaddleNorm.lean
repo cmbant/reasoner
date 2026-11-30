@@ -46,7 +46,7 @@ theorem saddle_normalised (Kf Kg Kw : ℕ → ℝ) (hKf : ∀ j, 0 ≤ Kf j) (hK
         (∀ y, 0 ≤ saddleCut w χ (phaseOfF F) y ∧ saddleCut w χ (phaseOfF F) y ≤ 1) ∧
         (∀ y, w / 2 < |y - 1| → saddleCut w χ (phaseOfF F) y = 0) ∧
         (∀ y, |y - 1| ≤ w / 12 → saddleCut w χ (phaseOfF F) y = 1) ∧
-        ∀ j : ℕ, ∀ y ∈ win0, |iteratedDeriv j (saddleCut w χ (phaseOfF F)) y| ≤ Kρ j) ∧
+        ∀ j : ℕ, ∀ y : ℝ, |iteratedDeriv j (saddleCut w χ (phaseOfF F)) y| ≤ Kρ j) ∧
       ∀ {F G : ℝ → ℝ} {W : ℝ → ℂ} {δF δG om μ : ℝ}, ContDiff ℝ ∞ F → ContDiff ℝ ∞ G → F 1 = 0 → G 1 = 1 →
         0 ≤ δF → 0 ≤ δG → 0 ≤ om → (δF + δG) * Λ ≤ 1 → δF * Kf 1 ≤ 1 / 2 →
         SymW win0 (fun _ => (1 : ℝ)) Kw (fun y => (W y).re) → SymW win0 (fun _ => (1 : ℝ)) Kw (fun y => (W y).im) →
