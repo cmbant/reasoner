@@ -286,6 +286,7 @@ public import FormalResearch.SignUncertainty.FctWarpMacPre
 public import FormalResearch.SignUncertainty.FctWarpMacStmtA1
 public import FormalResearch.SignUncertainty.FctWarpMacStmtA2
 public import FormalResearch.SignUncertainty.FctWarpMacStmtA3
+public import FormalResearch.SignUncertainty.FctWarpMacStmtA
 public import FormalResearch.SignUncertainty.CtCfuSeries
 public import FormalResearch.SignUncertainty.CtCfuGerm
 public import FormalResearch.SignUncertainty.CtCfuEven
