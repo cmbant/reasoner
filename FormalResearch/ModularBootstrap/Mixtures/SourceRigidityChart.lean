@@ -70,7 +70,7 @@ lemma zeroCount_eventually_of_node {F : ℕ → ℂ → ℂ} (hF : TendstoLocall
 
 /-- A nonzero zero count forces a zero in the disc. -/
 lemma exists_zero_of_zeroCount_ne_zero {f : ℂ → ℂ} {c : ℂ} {R r : ℝ}
-    (_hf : DifferentiableOn ℂ f (ball c R)) (hr : 0 < r) (hrR : r < R)
+    (_hf : DifferentiableOn ℂ f (ball c R)) (_hr : 0 < r) (_hrR : r < R)
     (hcnt : zeroCount f c r ≠ 0) : ∃ z ∈ ball c r, f z = 0 := by
   by_contra hcon
   push Not at hcon
@@ -375,7 +375,182 @@ theorem rig_R3_src (C : CommonSource) (Q : LemmaQSrcData C)
     ring
   exact ⟨part1, part2, part3, part4⟩
 
+/-- `virasoroAC c ^ 2 → ∞`. -/
+lemma virasoroAC_sq_tendsto : Tendsto (fun c : ℝ => virasoroAC c ^ 2) atTop atTop := by
+  have h : Tendsto (fun c : ℝ => 2 * virasoroBV ^ 2 * c ^ ((2 : ℝ) / 3)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).const_mul_atTop (by have := virasoroBV_pos; positivity)
+  refine h.congr' ?_
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with c hc
+  exact (virasoroAC_sq c hc).symm
+
+/-- `psiS` is real on the real axis inside the chart window. -/
+lemma psiS_im_real_axis (C : CommonSource) {c : ℝ} (hc : 0 < c) {g : ℝ → ℝ}
+    (hg : TestClass C.src (c / 12) g) {x : ℝ} (hx : betaTip * |x| ≤ virasoroAC c ^ 2) :
+    (psiS (psiTildeSrc C.src) c g (x : ℂ)).im = 0 := by
+  have hu : |-betaTip * x| ≤ virasoroAC c ^ 2 := by
+    rw [abs_mul, abs_neg, abs_of_pos betaTip_pos]; exact hx
+  have h := psiTildeSrc_im_ofReal C.src hc hg hu
+  unfold psiS
+  have e : -((betaTip : ℝ) : ℂ) * (x : ℂ) = ((-betaTip * x : ℝ) : ℂ) := by push_cast; ring
+  rw [e, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, h]
+  ring
+
+/-- `z ∈ ball x0 r` with `x0` real implies `conj z ∈ ball x0 r`. -/
+lemma conj_mem_ball_of_real {x0 r : ℝ} {z : ℂ} (hz : z ∈ ball (x0 : ℂ) r) :
+    starRingEnd ℂ z ∈ ball (x0 : ℂ) r := by
+  rw [mem_ball, Complex.dist_eq] at hz ⊢
+  have e : starRingEnd ℂ z - (x0 : ℂ) = starRingEnd ℂ (z - (x0 : ℂ)) := by
+    rw [map_sub, Complex.conj_ofReal]
+  rw [e, Complex.norm_conj]
+  exact hz
+
+/-- Schwarz reflection on a disc centred at a real point: if `f` is holomorphic on `ball x0 R` and real on
+its real diameter, then `f (conj z) = conj (f z)` on the disc (identity theorem). -/
+lemma conj_symm_of_real_axis {f : ℂ → ℂ} {x0 R : ℝ} (hR : 0 < R)
+    (hf : DifferentiableOn ℂ f (ball (x0 : ℂ) R))
+    (hreal : ∀ x : ℝ, |x - x0| < R → (f (x : ℂ)).im = 0) :
+    ∀ z ∈ ball (x0 : ℂ) R, f (starRingEnd ℂ z) = starRingEnd ℂ (f z) := by
+  let conjPhi : ℂ → ℂ := fun w => starRingEnd ℂ (f (starRingEnd ℂ w))
+  have hS_open : IsOpen (ball (x0 : ℂ) R) := isOpen_ball
+  have hconj : DifferentiableOn ℂ conjPhi (ball (x0 : ℂ) R) := fun w hw => by
+    have hw' := conj_mem_ball_of_real hw
+    have hd := (hf.differentiableAt (hS_open.mem_nhds hw')).conj_conj
+    simp only [Complex.conj_conj] at hd
+    exact hd.differentiableWithinAt
+  have hfreq : ∃ᶠ w in 𝓝[≠] (x0 : ℂ), f w = conjPhi w := by
+    rw [Filter.frequently_iff]
+    intro U hU
+    rw [mem_nhdsWithin_iff_exists_mem_nhds_inter] at hU
+    obtain ⟨V, hV, hVU⟩ := hU
+    obtain ⟨r, hr_pos, hr_ball⟩ := Metric.mem_nhds_iff.mp hV
+    let δ : ℝ := min (r / 2) (R / 2)
+    have hδ_pos : 0 < δ := lt_min (by positivity) (by positivity)
+    refine ⟨((x0 + δ : ℝ) : ℂ), hVU ⟨hr_ball ?_, ?_⟩, ?_⟩
+    · rw [mem_ball, Complex.dist_eq, show ((x0 + δ : ℝ) : ℂ) - (x0 : ℂ) = (δ : ℂ) by push_cast; ring,
+        Complex.norm_real, Real.norm_eq_abs, abs_of_pos hδ_pos]
+      exact (min_le_left _ _).trans_lt (half_lt_self hr_pos)
+    · intro h
+      have := congrArg Complex.re h
+      simp at this
+      linarith
+    · have hδR : |(x0 + δ) - x0| < R := by
+        rw [show (x0 + δ) - x0 = δ by ring, abs_of_pos hδ_pos]
+        exact (min_le_right _ _).trans_lt (half_lt_self hR)
+      show f ((x0 + δ : ℝ) : ℂ) = starRingEnd ℂ (f (starRingEnd ℂ ((x0 + δ : ℝ) : ℂ)))
+      rw [Complex.conj_ofReal]
+      exact (Complex.conj_eq_iff_im.mpr (hreal _ hδR)).symm
+  have heq : EqOn f conjPhi (ball (x0 : ℂ) R) :=
+    AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq
+      (hf.analyticOnNhd hS_open) (hconj.analyticOnNhd hS_open) (convex_ball _ _).isPreconnected
+      (mem_ball_self hR) hfreq
+  intro z hz
+  have h1 : f z = starRingEnd ℂ (f (starRingEnd ℂ z)) := heq hz
+  calc f (starRingEnd ℂ z) = starRingEnd ℂ (starRingEnd ℂ (f (starRingEnd ℂ z))) :=
+        (Complex.conj_conj _).symm
+    _ = starRingEnd ℂ (f z) := by rw [← h1]
+
+/-- **`(R3)(i)` with reality**, in the chart variable: the unique simple zero near `s₁` is real. -/
+theorem rig_R3_s1_real (C : CommonSource) (Q : LemmaQSrcData C)
+    {c : ℕ → ℝ} {g : ℕ → ℝ → ℝ} (hc : Tendsto c atTop atTop)
+    (hwf : ∀ᶠ n in atTop, ∃ T : ℝ, 0 ≤ T ∧ C.src.IsWeaklyFeasible (c n / 12) T (g n))
+    (hAtt : Tendsto (fun n => (leastThreshold (g n) - xiBar * c n) / (c n) ^ ((1 : ℝ) / 3)) atTop
+      (𝓝 Aopt)) :
+    ∃ r0 > 0, ∀ r : ℝ, 0 < r → r ≤ r0 → ∀ᶠ n in atTop,
+      zeroCount (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) (s1 : ℂ) r = 1 ∧
+      ∃ z ∈ ball (s1 : ℂ) r, psiS (psiTildeSrc C.src) (c n) (g n) z = 0 ∧ z.im = 0 ∧
+        analyticOrderNatAt (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) z = 1 ∧
+        ∀ w ∈ ball (s1 : ℂ) r, psiS (psiTildeSrc C.src) (c n) (g n) w = 0 → w = z := by
+  have hF : TendstoLocallyUniformlyOn (fun n (s : ℂ) => psiS (psiTildeSrc C.src) (c n) (g n) s) phiStar
+      atTop univ := (rig_R1_src C hc hwf hAtt).2.2.1
+  have hFd : ∀ R : ℝ, ∀ᶠ n in atTop,
+      DifferentiableOn ℂ (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) (ball (0 : ℂ) R) :=
+    fun R => psiS_differentiableOn_ball C Q hc hwf R
+  have hs1 : phiStar (s1 : ℂ) = 0 := (phiStar_eq_zero_iff _).mpr ⟨1, le_rfl, rfl⟩
+  have hvir : ∀ᶠ n in atTop, betaTip * (|s1| + 1) ≤ virasoroAC (c n) ^ 2 :=
+    (virasoroAC_sq_tendsto.comp hc).eventually (eventually_ge_atTop _)
+  obtain ⟨ρ, hρ, hcnt⟩ := zeroCount_eventually_of_node
+    (F := fun n (s : ℂ) => psiS (psiTildeSrc C.src) (c n) (g n) s) hF hFd hs1
+  refine ⟨min (ρ / 2) (1 / 2), lt_min (by linarith) (by norm_num), fun r hr hrle => ?_⟩
+  have hrρ : r < ρ := lt_of_le_of_lt (hrle.trans (min_le_left _ _)) (by linarith)
+  have hr1 : r < 1 := lt_of_le_of_lt (hrle.trans (min_le_right _ _)) (by norm_num)
+  filter_upwards [hcnt r hr hrρ, hFd (‖(s1 : ℂ)‖ + 2), hwf, hc.eventually (eventually_gt_atTop 0), hvir]
+    with n hn hdn hT hcpos hvn
+  obtain ⟨hcount, hsph⟩ := hn
+  obtain ⟨T, -, hTT⟩ := hT
+  have hord : analyticOrderNatAt phiStar (s1 : ℂ) = 1 := analyticOrderNatAt_phiStar_s1
+  have hcount1 : zeroCount (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) (s1 : ℂ) r = 1 := by
+    rw [hcount, hord]
+  have hdn1 : DifferentiableOn ℂ (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) (ball (s1 : ℂ) 1) :=
+    hdn.mono (ball_one_subset_ball_zero _)
+  have hsph' : ∀ z ∈ sphere (s1 : ℂ) r, psiS (psiTildeSrc C.src) (c n) (g n) z ≠ 0 := hsph
+  have hreal : ∀ x : ℝ, |x - (s1 : ℝ)| < 1 →
+      (psiS (psiTildeSrc C.src) (c n) (g n) (x : ℂ)).im = 0 := by
+    intro x hx
+    apply psiS_im_real_axis C hcpos hTT.1
+    have hxle : |x| ≤ |(s1 : ℝ)| + 1 := by
+      have := abs_sub_abs_le_abs_sub x (s1 : ℝ); linarith
+    exact (mul_le_mul_of_nonneg_left hxle betaTip_pos.le).trans hvn
+  have hrefl := conj_symm_of_real_axis (f := fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s)
+    (x0 := (s1 : ℝ)) (R := 1) one_pos hdn1 hreal
+  refine ⟨hcount1, ?_⟩
+  obtain ⟨z, hz, hfz⟩ := exists_zero_of_zeroCount_ne_zero hdn1 hr hr1 (by rw [hcount1]; exact one_ne_zero)
+  obtain ⟨hw, hfw⟩ := exists_nonzero_of_sphere hr hr1 hsph'
+  have hzR : z ∈ ball (s1 : ℂ) 1 := ball_subset_ball hr1.le hz
+  have hord1 : analyticOrderNatAt (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) z = 1 := by
+    have hle := analyticOrderNatAt_le_zeroCount' hdn1 hr hr1 hsph' hz
+    have hne := (orderNat_ne_zero_iff hdn1 hw hfw hzR).mpr hfz
+    rw [hcount1] at hle
+    omega
+  -- the conjugate of the zero is a zero in the same disc; uniqueness forces it to be real
+  have hcz : psiS (psiTildeSrc C.src) (c n) (g n) (starRingEnd ℂ z) = 0 := by
+    rw [hrefl z hzR, hfz, map_zero]
+  have hzeq : z = starRingEnd ℂ z :=
+    eq_of_zeroCount_eq_one hdn1 hr hr1 hsph' hcount1 hz (conj_mem_ball_of_real hz) hfz hcz
+  refine ⟨z, hz, hfz, (Complex.conj_eq_iff_im.mp hzeq.symm), hord1, fun w hw hfw' => ?_⟩
+  exact (eq_of_zeroCount_eq_one hdn1 hr hr1 hsph' hcount1 hz hw hfz hfw').symm
+
+/-- **`(R3)` with reality of the zero near `s₁`**, chart variable (`rig_R3_src` with (i) replaced by `rig_R3_s1_real`).
+The node parts (ii)-(iv) are those of `rig_R3_src`. -/
+theorem rig_R3_src_real (C : CommonSource) (Q : LemmaQSrcData C)
+    {c : ℕ → ℝ} {g : ℕ → ℝ → ℝ} (hc : Tendsto c atTop atTop)
+    (hwf : ∀ᶠ n in atTop, ∃ T : ℝ, 0 ≤ T ∧ C.src.IsWeaklyFeasible (c n / 12) T (g n))
+    (hAtt : Tendsto (fun n => (leastThreshold (g n) - xiBar * c n) / (c n) ^ ((1 : ℝ) / 3)) atTop
+      (𝓝 Aopt)) :
+    (∃ r0 > 0, ∀ r : ℝ, 0 < r → r ≤ r0 → ∀ᶠ n in atTop,
+      zeroCount (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) (s1 : ℂ) r = 1 ∧
+      ∃ z ∈ ball (s1 : ℂ) r, psiS (psiTildeSrc C.src) (c n) (g n) z = 0 ∧ z.im = 0 ∧
+        analyticOrderNatAt (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) z = 1 ∧
+        ∀ w ∈ ball (s1 : ℂ) r, psiS (psiTildeSrc C.src) (c n) (g n) w = 0 → w = z) ∧
+    (∀ k : ℕ, 2 ≤ k → ∃ r0 > 0, ∀ r : ℝ, 0 < r → r ≤ r0 → ∀ᶠ n in atTop,
+      zeroCount (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) (sNode k : ℂ) r = 2) ∧
+    (∀ K : Set ℂ, IsCompact K → (∀ k : ℕ, 1 ≤ k → (sNode k : ℂ) ∉ K) → ∀ᶠ n in atTop,
+      ∀ z ∈ K, psiS (psiTildeSrc C.src) (c n) (g n) z ≠ 0) ∧
+    (∀ k : ℕ, 2 ≤ k → ∃ r0 > 0, ∀ z : ℕ → ℂ,
+      (∀ᶠ n in atTop, dist (z n) (sNode k : ℂ) ≤ r0 ∧
+        psiS (psiTildeSrc C.src) (c n) (g n) (z n) = 0) →
+      Tendsto (fun n => (tScale (c n) (z n) - ((xiBar * c n : ℝ) : ℂ)) /
+          (((c n) ^ ((1 : ℝ) / 3) : ℝ) : ℂ)) atTop
+        (𝓝 ((((|airyZero k| / |airyZero 1|) * Aopt : ℝ)) : ℂ))) := by
+  obtain ⟨-, h2, h3, h4⟩ := rig_R3_src C Q hc hwf hAtt
+  exact ⟨rig_R3_s1_real C Q hc hwf hAtt, h2, h3, h4⟩
+
 /-! ### Axiom checks -/
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.rig_R3_s1_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms rig_R3_s1_real
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.rig_R3_src_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms rig_R3_src_real
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.conj_symm_of_real_axis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms conj_symm_of_real_axis
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.psiS_im_real_axis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms psiS_im_real_axis
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.rig_R2_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
