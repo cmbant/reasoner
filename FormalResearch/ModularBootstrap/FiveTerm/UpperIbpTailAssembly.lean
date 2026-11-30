@@ -98,6 +98,28 @@ theorem corner_cancel {lam ah s₁ x' u₁ V1 V2 : ℝ} {B0 B1 gs gs1 : ℂ} {g 
     rw [hp2C]
     simpa using this
 
+/-- Integrability of the ray integrand from the weighted pointwise bound (`upperAmp_edge_oscAmpBound`'s last clause)
+and continuity of `B` on `[v₀, ∞)` (`OscAmpBound.hd1`). -/
+lemma hint_of_bound {v₀ C κ lam x' : ℝ} {B B1 : ℝ → ℂ} (hκ : 0 < κ)
+    (hd1 : ∀ v ∈ Ici v₀, HasDerivAt B (B1 v) v) (hb : ∀ v : ℝ, v₀ ≤ v → ‖B v‖ ≤ C * Real.exp (-(κ * v))) :
+    IntegrableOn (fun v => B v * Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) (Ioi v₀) := by
+  have hexp : IntegrableOn (fun v : ℝ => C * Real.exp (-κ * v)) (Ioi v₀) :=
+    (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hκ) v₀).const_mul C
+  have hcB : ContinuousOn B (Ioi v₀) := fun v hv =>
+    (hd1 v (Set.mem_Ici.mpr (le_of_lt hv))).continuousAt.continuousWithinAt
+  have hcϕ : Continuous (fun v : ℝ => phiDual v x') :=
+    continuous_iff_continuousAt.mpr fun v => (hasDerivAt_phiDual_real v x').continuousAt
+  have hcE : Continuous (fun v : ℝ => Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) := by
+    fun_prop
+  refine Integrable.mono' hexp ((hcB.mul hcE.continuousOn).aestronglyMeasurable measurableSet_Ioi) ?_
+  refine (ae_restrict_iff' measurableSet_Ioi).mpr (Filter.Eventually.of_forall fun v hv => ?_)
+  have h1 : ‖Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))‖ = 1 := by
+    rw [Complex.norm_exp]
+    simp
+  rw [norm_mul, h1, mul_one]
+  have := hb v (le_of_lt hv)
+  rwa [show -(κ * v) = -κ * v by ring] at this
+
 /-- **C11 right tail: vertical arc in the `s`-chart + real ray, corner cancels.**  Class: proved under explicit
 hypotheses (the chart `V`, the real-ray amplitude `OscAmpBound`, and the `s`-chart amplitude `g` with its `C²` bound on the
 arc, the Lemma-BC hypothesis `hW`).
@@ -656,6 +678,73 @@ theorem upperIbp_c11_tail {lam ah s₁ s₂ d x' Wa : ℝ} {V V1 V2 : ℝ → �
     (fun s hs => hlink s (by rw [Set.uIcc_of_le (by linarith)] at hs; exact ⟨by linarith [hs.1], by linarith [hs.2]⟩))
   refine ⟨RL, RR, ?_, hLb, hRb⟩
   linear_combination hS + hL + hR
+
+/-- **The far-end boundary terms are exponentially small.**  Class: proved.  At `P₀ = y + id` (`y = ±s₁`, `-s₁²/2 ≤ â`,
+`0 ≤ d ≤ s₁/2`) the cubic phase has `Im φ_s(P₀) ≥ (5/12) d s₁²` and `|â + P₀²| ≥ s₁²/4 =: m`; so, with `|g|, |g'| ≤ Wa`
+at `P₀`: `‖F_g(P₀)‖ ≤ (Wa/m) e^{-λ(5/12) d s₁²}` and
+`‖F_H(P₀)‖ ≤ ((Wa/m + 3 s₁ Wa/m²)/m) e^{-λ(5/12) d s₁²}`.  This is the missing size statement for the surviving
+boundary terms of `upperIbp_c11_tail`: they are `O(e^{-cλ})` (`c = 5 d s₁²/12`), absorbed in the Airy-contour step. -/
+theorem upperIbp_P0_small {lam ah s₁ d y Wa : ℝ} {g g1 : ℂ → ℂ} (hlam : 0 < lam) (hs₁ : 0 < s₁) (hd0 : 0 ≤ d)
+    (hd : d ≤ s₁ / 2) (hah : -(s₁ ^ 2 / 2) ≤ ah) (hy : y ^ 2 = s₁ ^ 2)
+    (hg0 : ‖g ((y : ℂ) + (d : ℂ) * Complex.I)‖ ≤ Wa) (hg1 : ‖g1 ((y : ℂ) + (d : ℂ) * Complex.I)‖ ≤ Wa) :
+    ‖oscBd lam g (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3)
+        ((y : ℂ) + (d : ℂ) * Complex.I)‖ ≤ Wa / (s₁ ^ 2 / 4) * Real.exp (-(lam * (5 / 12 * d * s₁ ^ 2))) ∧
+    ‖oscBd lam (oscH g g1 (fun s => (ah : ℂ) + s ^ 2) (fun s => 2 * s)) (fun s => (ah : ℂ) + s ^ 2)
+        (fun s => (ah : ℂ) * s + s ^ 3 / 3) ((y : ℂ) + (d : ℂ) * Complex.I)‖ ≤
+      ((Wa / (s₁ ^ 2 / 4) + Wa * (3 * s₁) / (s₁ ^ 2 / 4) ^ 2) / (s₁ ^ 2 / 4)) *
+        Real.exp (-(lam * (5 / 12 * d * s₁ ^ 2))) := by
+  set z : ℂ := (y : ℂ) + (d : ℂ) * Complex.I with hz
+  have hm : 0 < s₁ ^ 2 / 4 := by positivity
+  have him : 5 / 12 * d * s₁ ^ 2 ≤ ((ah : ℂ) * z + z ^ 3 / 3).im := by
+    rw [hz, arc_phase_im]
+    have h1 : 0 ≤ ah + y ^ 2 - d ^ 2 / 3 - 5 / 12 * s₁ ^ 2 := by
+      nlinarith only [hah, hd0, hd, hs₁, hy]
+    nlinarith only [h1, hd0, mul_nonneg hd0 h1]
+  have hE : ‖oscE lam (fun s => (ah : ℂ) * s + s ^ 3 / 3) z‖ ≤ Real.exp (-(lam * (5 / 12 * d * s₁ ^ 2))) := by
+    unfold oscE
+    rw [Complex.norm_exp]
+    simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
+    refine Real.exp_le_exp.mpr ?_
+    nlinarith only [mul_le_mul_of_nonneg_left him hlam.le]
+  have hφ1 : s₁ ^ 2 / 4 ≤ ‖(ah : ℂ) + z ^ 2‖ := by
+    have hre := arc_deriv_re ah y d
+    have h1 : s₁ ^ 2 / 4 ≤ ((ah : ℂ) + z ^ 2).re := by
+      rw [hz, hre]; nlinarith only [hah, hd0, hd, hs₁, hy]
+    exact h1.trans (Complex.re_le_norm _)
+  have hφ2 : ‖(2 : ℂ) * z‖ ≤ 3 * s₁ := by
+    have : ‖z‖ ≤ ‖(y : ℂ)‖ + ‖(d : ℂ) * Complex.I‖ := norm_add_le _ _
+    have h2 : ‖(y : ℂ)‖ = s₁ := by
+      rw [Complex.norm_real, Real.norm_eq_abs]
+      have : |y| = |s₁| := sq_eq_sq_iff_abs_eq_abs _ _ |>.mp hy
+      rw [this, abs_of_pos hs₁]
+    have h3 : ‖(d : ℂ) * Complex.I‖ = d := by simp [abs_of_nonneg hd0]
+    rw [h2, h3] at this
+    rw [norm_mul]
+    simp only [Complex.norm_ofNat]
+    linarith
+  have hpos : 0 < ‖(ah : ℂ) + z ^ 2‖ := hm.trans_le hφ1
+  constructor
+  · unfold oscBd
+    rw [norm_mul, norm_div]
+    have hW0 : 0 ≤ Wa := (norm_nonneg _).trans hg0
+    refine mul_le_mul ?_ hE (norm_nonneg _) (by positivity)
+    exact (div_le_div_of_nonneg_right hg0 hpos.le).trans (div_le_div_of_nonneg_left hW0 hm hφ1)
+  · have hH := norm_oscH_le (g := g) (g1 := g1) (φ1 := fun s => (ah : ℂ) + s ^ 2) (φ2 := fun s => 2 * s)
+      (z := z) hm hφ1 hφ2 hg0 hg1
+    unfold oscBd
+    rw [norm_mul, norm_div]
+    have hW0 : 0 ≤ Wa := (norm_nonneg _).trans hg0
+    refine mul_le_mul ?_ hE (norm_nonneg _) (by positivity)
+    exact (div_le_div_of_nonneg_right hH hpos.le).trans
+      (div_le_div_of_nonneg_left (by positivity) hm hφ1)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_P0_small' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperIbp_P0_small
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.hint_of_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hint_of_bound
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_c11_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
