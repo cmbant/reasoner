@@ -16,8 +16,7 @@ Source: `CFT/modular_bootstrap/paper/lower_o1_two_edge.tex`, Theorem `W1'` part 
 * `theorem_W1prime_two_fixed_src`: for every `CommonSource C`, `A₁ < A_opt` and `R_off ≥ 0` there are `c₂, D₂` such that
   for `c' ≥ c₂`, every `t₁` with `|t₁ - (ξ̄ c' + A₁ c'^{1/3})| ≤ R_off`, `g(t₁) ≥ 0`, and every weakly feasible `g` of
   `C.src` at `(c'/12, T₂)`: `T₂ ≥ ξ̄ c' + A_2^*(A₁) c'^{1/3} - D₂`.  This is the fixed-`A₁` form of `wone:genlower`(2);
-  the constants depend on `A₁` (the uniform form over a compact set of `A₁` is not proved here, see the report of
-  `genlower_two_src`).  Proof: `ftlfw_hb_commonSource C (ShellHBData.clark hα)` (`wone:ftlfw` pointwise, zero slack) with the
+  the constants depend on `A₁` (the uniform form over a compact set of `A₁` is not proved here; see `HB1_DESIGN.md`).  Proof: `ftlfw_hb_commonSource C (ShellHBData.clark hα)` (`wone:ftlfw` pointwise, zero slack) with the
   identification above.
 
 The statement is zero slack (`C_vac = 0`, weak feasibility); the vacuum-slack form `wone:slack` is not covered.
@@ -221,3 +220,7 @@ end FormalResearch.ModularBootstrap.Mixtures
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.shellClark_S_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Mixtures.shellClark_S_eq
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.shellClark_tm_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.shellClark_tm_eq
