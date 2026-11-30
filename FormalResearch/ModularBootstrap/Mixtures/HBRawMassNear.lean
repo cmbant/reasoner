@@ -382,7 +382,8 @@ theorem gt_hb_near_raw_double_fixedWeight (prob : FixedWeightProblem) (D : Shell
   exact gt_hb_near_raw_double_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb CD hCD hη_nn hpow
     k hkS htStar_tend htS hr_pos hr_a hr_b hr_sep ν hν' hnear
 /-- **`dsl:hb-near-raw` at a double node, with the cluster positions, fixed weight**: the common-source headline
-`gt_hb_near_raw_double_nonS_src` at `CommonSource.ofProblem prob`. -/
+`gt_hb_near_raw_double_nonS_src` at `CommonSource.ofProblem prob`. The rate hypothesis `hnear` is quantified over
+all double-zero position sequences `t*` of the window; these coincide eventually with the cluster positions. -/
 theorem gt_hb_near_raw_double_fixedWeight_nonS (prob : FixedWeightProblem) (D : ShellHBData)
     {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ}
