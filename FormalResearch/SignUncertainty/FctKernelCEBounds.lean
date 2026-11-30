@@ -330,4 +330,47 @@ theorem ctHGk_ce_near : ∃ MH : ℝ, 0 ≤ MH ∧ ∀ ζ ∈ closedStrip, ζ �
 #guard_msgs (whitespace := lax) in
 #print axioms ctHGk_ce_near
 
+
+/-- Imaginary-axis near bound for the CE kernel on `(0, 2]`: `‖ctHGk .ce (-1) (τ i)‖ ≤ Cn τ^{-5/2}`. -/
+theorem ctHGk_ce_imag_near : ∃ Cn : ℝ, 0 ≤ Cn ∧ ∀ τ : ℝ, 0 < τ → τ ≤ 2 →
+    ‖ctHGk .ce (-1) ((τ : ℂ) * Complex.I)‖ ≤ Cn * τ ^ (-(5 / 2 : ℝ)) := by
+  obtain ⟨MH, hMH0, hnear⟩ := ctHGk_ce_near
+  -- compact middle range τ ∈ [1/2, 2] on the imaginary axis (away from 0 and 1)
+  have hseg : ContinuousOn (fun τ : ℝ => ctHGk .ce (-1) ((τ : ℂ) * Complex.I)) (Icc (1 / 2 : ℝ) 2) := by
+    have hmaps : ∀ τ ∈ Icc (1 / 2 : ℝ) 2, ((τ : ℂ) * Complex.I) ∈ {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1} := by
+      intro τ hτ
+      refine ⟨⟨by simp, by simp⟩, ?_, ?_⟩
+      · intro h; have := congrArg Complex.im h; simp at this; linarith [hτ.1]
+      · intro h; have := congrArg Complex.im h; simp at this; linarith [hτ.1]
+    have hc : ContinuousOn (fun τ : ℝ => ((τ : ℂ) * Complex.I)) (Icc (1 / 2 : ℝ) 2) :=
+      (by fun_prop : Continuous fun τ : ℝ => ((τ : ℂ) * Complex.I)).continuousOn
+    exact ctHGk_ce_continuousOn.comp hc hmaps
+  obtain ⟨M, hM⟩ := (isCompact_Icc (a := (1 / 2 : ℝ)) (b := 2)).exists_bound_of_continuousOn hseg
+  refine ⟨max MH (|M| * 2 ^ (5 / 2 : ℝ)), le_trans hMH0 (le_max_left _ _), ?_⟩
+  intro τ hτ0 hτ2
+  by_cases hsm : τ ≤ 1 / 2
+  · have hn : ‖(τ : ℂ) * Complex.I‖ = τ := by simp [abs_of_pos hτ0]
+    have hζ : (τ : ℂ) * Complex.I ∈ closedStrip := ⟨by simp, by simp⟩
+    have hζ0 : (τ : ℂ) * Complex.I ≠ 0 := fun h => by
+      have := congrArg Complex.im h; simp at this; linarith
+    have := hnear ((τ : ℂ) * Complex.I) hζ hζ0 (by rw [hn]; exact hsm)
+    rw [hn] at this
+    exact this.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+  · push_neg at hsm
+    have hpos : 0 < τ ^ (-(5 / 2 : ℝ)) := Real.rpow_pos_of_pos hτ0 _
+    have hτpow : (2 : ℝ) ^ (-(5 / 2 : ℝ)) ≤ τ ^ (-(5 / 2 : ℝ)) :=
+      Real.rpow_le_rpow_of_nonpos hτ0 hτ2 (by norm_num)
+    have h2 : (1 : ℝ) ≤ 2 ^ (5 / 2 : ℝ) * τ ^ (-(5 / 2 : ℝ)) := by
+      have h1 : (2 : ℝ) ^ (5 / 2 : ℝ) * (2 : ℝ) ^ (-(5 / 2 : ℝ)) = 1 := by
+        rw [← Real.rpow_add (by norm_num)]; norm_num
+      have := mul_le_mul_of_nonneg_left hτpow (by positivity : (0 : ℝ) ≤ 2 ^ (5 / 2 : ℝ))
+      linarith
+    have hfin : ‖ctHGk .ce (-1) ((τ : ℂ) * Complex.I)‖ ≤ |M| * 2 ^ (5 / 2 : ℝ) * τ ^ (-(5 / 2 : ℝ)) := by
+      have := hM τ ⟨hsm.le, hτ2⟩
+      have hMabs : ‖ctHGk .ce (-1) ((τ : ℂ) * Complex.I)‖ ≤ |M| := this.trans (le_abs_self _)
+      have : |M| ≤ |M| * (2 ^ (5 / 2 : ℝ) * τ ^ (-(5 / 2 : ℝ))) := by
+        have := mul_le_mul_of_nonneg_left h2 (abs_nonneg M); linarith
+      nlinarith [abs_nonneg M, hMabs, this]
+    exact hfin.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+
 end FormalResearch.SignUncertainty

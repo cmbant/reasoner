@@ -8,6 +8,10 @@ public import FormalResearch.SignUncertainty.FctInnerConcreteSetup
 public import FormalResearch.SignUncertainty.FctLeftEdgeBound
 public import FormalResearch.SignUncertainty.FctWarpAdmiss
 public import FormalResearch.SignUncertainty.FctVacuumPointwise
+public import FormalResearch.SignUncertainty.FctWarpZeroK
+public import FormalResearch.SignUncertainty.FctKernelInterface
+public import FormalResearch.SignUncertainty.FctWarpZeroK
+public import FormalResearch.SignUncertainty.FctKernelInterface
 
 /-!
 # Integrability and parametric derivatives of `fctWarpI` (`fct:warp-asymp` (1))
@@ -35,19 +39,24 @@ namespace FormalResearch.SignUncertainty
 
 /-! ### Exact `α`-linearity and regularity of `vTotal` -/
 
-lemma vTotal_eq_zero_add_smul (K4 c α τ₁ t : ℝ) :
-    vTotal StripKernelChoice.star K4 c α τ₁ t =
-      vTotal StripKernelChoice.star K4 c 0 τ₁ t + α * vAlpha 1 τ₁ t := by
+lemma vTotal_eq_zero_add_smulK (kind : StripKernelChoice) (K4 c α τ₁ t : ℝ) :
+    vTotal kind K4 c α τ₁ t =
+      vTotal kind K4 c 0 τ₁ t + α * vAlpha 1 τ₁ t := by
   unfold vTotal
   have h0 : vAlpha (0 : ℝ) τ₁ t = 0 := by rw [vAlpha_eq_smul]; ring
   rw [h0, add_zero, vAlpha_eq_smul α τ₁ t]
 
-lemma vTotal_data {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
-    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (α : ℝ) :
-    ContDiff ℝ (⊤ : ℕ∞) (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) ∧
-      HasCompactSupport (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) ∧
-      (∀ t, vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) (-t) =
-        vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) t) := by
+lemma vTotal_eq_zero_add_smul (K4 c α τ₁ t : ℝ) :
+    vTotal StripKernelChoice.star K4 c α τ₁ t =
+      vTotal StripKernelChoice.star K4 c 0 τ₁ t + α * vAlpha 1 τ₁ t := by
+  exact vTotal_eq_zero_add_smulK StripKernelChoice.star K4 c α τ₁ t
+
+lemma vTotal_dataK (kind : StripKernelChoice) {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (α : ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) ∧
+      HasCompactSupport (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) ∧
+      (∀ t, vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) (-t) =
+        vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) t) := by
   set τ₁ := c ^ (-(1 / 4 : ℝ))
   have hτ₁_pos : 0 < τ₁ := Real.rpow_pos_of_pos hc _
   have hcτ : τ₁ ^ 4 * c = 1 := by
@@ -55,9 +64,9 @@ lemma vTotal_data {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
       rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]; norm_num [Real.rpow_neg_one]
     rw [this]; field_simp
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    (fct_comp_D_part1 kind).choose_spec
   have h0 := hmain hK4 hc hτ₁_pos hτ₁ hcτ (show |(0 : ℝ)| ≤ τ₁ ^ 2 by simp; positivity)
-  have h1 := fctThetaD_vAlpha_eq hK4 hc hτ₁_pos hτ₁ hcτ α 0
+  have h1 := fctThetaD_vAlpha_eqK kind hK4 hc hτ₁_pos hτ₁ hcτ α 0
   obtain ⟨⟨-, -, -, -, -, hv0_cd⟩, ⟨-, -, -, -, -, hv0_even⟩, -,
     ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hv0_cs⟩, -⟩ := h0
   have hvev1 : ∀ t, vAlpha 1 τ₁ (-t) = vAlpha 1 τ₁ t := by
@@ -66,17 +75,25 @@ lemma vTotal_data {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     obtain ⟨-, ⟨-, -, hev_a, -⟩, -⟩ := h1'
     rw [vAlpha_eq_inv_mul (τ₁ ^ 2) τ₁ (-t) (pow_ne_zero 2 hτ₁_pos.ne'),
       vAlpha_eq_inv_mul (τ₁ ^ 2) τ₁ t (pow_ne_zero 2 hτ₁_pos.ne'), hev_a t]
-  have heq : vTotal StripKernelChoice.star K4 c α τ₁ =
-      fun t => vTotal StripKernelChoice.star K4 c 0 τ₁ t + α * vAlpha 1 τ₁ t :=
-    funext (vTotal_eq_zero_add_smul K4 c α τ₁)
+  have heq : vTotal kind K4 c α τ₁ =
+      fun t => vTotal kind K4 c 0 τ₁ t + α * vAlpha 1 τ₁ t :=
+    funext (vTotal_eq_zero_add_smulK kind K4 c α τ₁)
   rw [heq]
   refine ⟨hv0_cd.add (contDiff_const.mul h1.2.1), ?_, fun t => by dsimp only; rw [hv0_even t, hvev1 t]⟩
   exact hv0_cs.add (h1.2.2.comp_left (mul_zero _))
 
-lemma vTotal_thetaD_eq_zero_add_smul {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
-    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (α τ : ℝ) :
-    fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ =
-      fctThetaD (vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ +
+lemma vTotal_data {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (α : ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) ∧
+      HasCompactSupport (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) ∧
+      (∀ t, vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) (-t) =
+        vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) t) := by
+  exact vTotal_dataK StripKernelChoice.star hK4 hc hτ₁ α
+
+lemma vTotal_thetaD_eq_zero_add_smulK (kind : StripKernelChoice) {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (α τ : ℝ) :
+    fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ =
+      fctThetaD (vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ +
         α * fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ := by
   set τ₁ := c ^ (-(1 / 4 : ℝ))
   have hτ₁_pos : 0 < τ₁ := Real.rpow_pos_of_pos hc _
@@ -84,14 +101,34 @@ lemma vTotal_thetaD_eq_zero_add_smul {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     have : τ₁ ^ 4 = c⁻¹ := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]; norm_num [Real.rpow_neg_one]
     rw [this]; field_simp
-  have h0d := vTotal_data hK4 hc hτ₁ 0
-  have h1 := fctThetaD_vAlpha_eq hK4 hc hτ₁_pos hτ₁ hcτ α τ
-  have heq : vTotal StripKernelChoice.star K4 c α τ₁ =
-      fun t => vTotal StripKernelChoice.star K4 c 0 τ₁ t + α * vAlpha 1 τ₁ t :=
-    funext (vTotal_eq_zero_add_smul K4 c α τ₁)
+  have h0d := vTotal_dataK kind hK4 hc hτ₁ 0
+  have h1 := fctThetaD_vAlpha_eqK kind hK4 hc hτ₁_pos hτ₁ hcτ α τ
+  have heq : vTotal kind K4 c α τ₁ =
+      fun t => vTotal kind K4 c 0 τ₁ t + α * vAlpha 1 τ₁ t :=
+    funext (vTotal_eq_zero_add_smulK kind K4 c α τ₁)
   rw [heq]
   have hlin := fctThetaD_linear h0d.1 h0d.2.1 h1.2.1 h1.2.2 1 α τ
   simpa only [one_mul, Pi.add_apply] using hlin
+
+lemma vTotal_thetaD_eq_zero_add_smul {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (α τ : ℝ) :
+    fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ =
+      fctThetaD (vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ +
+        α * fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ := by
+  exact vTotal_thetaD_eq_zero_add_smulK StripKernelChoice.star hK4 hc hτ₁ α τ
+
+lemma fctDcompAt_alpha_decompK (kind : StripKernelChoice) {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (α τ : ℝ) :
+    fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) =
+      fctDcompAtK kind K4 c 0 ((τ : ℂ) * Complex.I) *
+        Complex.exp ((α : ℂ) * ((vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
+          Complex.I * ((α : ℂ) * ((fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ))) := by
+  unfold fctDcompAtK
+  rw [stripCompGExt_left, stripCompGExt_left, ← Complex.exp_add]
+  congr 1
+  rw [vTotal_eq_zero_add_smulK kind, vTotal_thetaD_eq_zero_add_smulK kind hK4 hc hτ₁]
+  push_cast
+  ring
 
 lemma fctDcompAt_alpha_decomp {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (α τ : ℝ) :
@@ -99,19 +136,14 @@ lemma fctDcompAt_alpha_decomp {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
       fctDcompAt K4 c 0 ((τ : ℂ) * Complex.I) *
         Complex.exp ((α : ℂ) * ((vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
           Complex.I * ((α : ℂ) * ((fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ))) := by
-  unfold fctDcompAt
-  rw [stripCompGExt_left, stripCompGExt_left, ← Complex.exp_add]
-  congr 1
-  rw [vTotal_eq_zero_add_smul, vTotal_thetaD_eq_zero_add_smul hK4 hc hτ₁]
-  push_cast
-  ring
+  exact fctDcompAt_alpha_decompK StripKernelChoice.star hK4 hc hτ₁ α τ
 
-lemma fctThetaD_vAlpha_one_bounds {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
-    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
+lemma fctThetaD_vAlpha_one_boundsK (kind : StripKernelChoice) {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
     ∃ (B0 Bα : ℕ → ℝ), (∀ r, 0 ≤ B0 r) ∧ (∀ r, 0 ≤ Bα r) ∧
       (∀ r : ℕ, r ≤ 2 → ∀ τ : ℝ,
-        ‖((iteratedDeriv r (vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ) +
-          Complex.I * ((iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))))) τ : ℝ) : ℂ)‖ ≤ B0 r) ∧
+        ‖((iteratedDeriv r (vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ) +
+          Complex.I * ((iteratedDeriv r (fctThetaD (vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))))) τ : ℝ) : ℂ)‖ ≤ B0 r) ∧
       (∀ r : ℕ, r ≤ 2 → ∀ τ : ℝ,
         ‖((iteratedDeriv r (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ) +
           Complex.I * ((iteratedDeriv r (fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ))))) τ : ℝ) : ℂ)‖ ≤ Bα r) := by
@@ -122,7 +154,7 @@ lemma fctThetaD_vAlpha_one_bounds {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
       rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]; norm_num [Real.rpow_neg_one]
     rw [this]; field_simp
   obtain ⟨_, _, Cv0b, Cv0m, Cva, Cv1b, Cv1m, Cth0b, Cth0m, Ctha, Cth1b, Cth1m, CL0b, CL0m, CLa, CL1b, CL1m,
-    Ctail, Cint, -, -, -, -, hmain⟩ := (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    Ctail, Cint, -, -, -, -, hmain⟩ := (fct_comp_D_part1 kind).choose_spec
   have h0 := hmain hK4 hc hτ₁_pos hτ₁ hcτ (show |(0 : ℝ)| ≤ τ₁ ^ 2 by simp; positivity)
   have hsq := hmain hK4 hc hτ₁_pos hτ₁ hcτ (show |τ₁ ^ 2| ≤ τ₁ ^ 2 by rw [abs_of_nonneg (sq_nonneg _)])
   obtain ⟨⟨-, -, -, -, -, hcd_0⟩, -, -, ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hcs_0⟩,
@@ -137,8 +169,8 @@ lemma fctThetaD_vAlpha_one_bounds {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
   have hB0_nn : ∀ r : ℕ, 0 ≤ B0 r := fun r =>
     (norm_nonneg _).trans (hglob0 r 0 ⟨by simp, by simp⟩)
   have hB0 : ∀ r : ℕ, r ≤ 2 → ∀ τ : ℝ,
-      ‖((iteratedDeriv r (vTotal StripKernelChoice.star K4 c 0 τ₁) τ : ℝ) : ℂ) +
-        Complex.I * ((iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c 0 τ₁)) τ : ℝ) : ℂ)‖ ≤ B0 r := by
+      ‖((iteratedDeriv r (vTotal kind K4 c 0 τ₁) τ : ℝ) : ℂ) +
+        Complex.I * ((iteratedDeriv r (fctThetaD (vTotal kind K4 c 0 τ₁)) τ : ℝ) : ℂ)‖ ≤ B0 r := by
     intro r _ τ
     have hcl : ((τ : ℂ) * Complex.I) ∈ closedStrip := ⟨by simp, by simp⟩
     have hst := hglob0 r ((τ : ℂ) * Complex.I) hcl
@@ -146,8 +178,8 @@ lemma fctThetaD_vAlpha_one_bounds {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
       stripCompGExt_left, ← iteratedDeriv_fctThetaD hcd_0 hcs_0 r] at hst
     exact hst
   have hBsq : ∀ r : ℕ, ∀ τ : ℝ,
-      ‖((iteratedDeriv r (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁) τ : ℝ) : ℂ) +
-        Complex.I * ((iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁)) τ : ℝ) : ℂ)‖ ≤ B0 r := by
+      ‖((iteratedDeriv r (vTotal kind K4 c (τ₁ ^ 2) τ₁) τ : ℝ) : ℂ) +
+        Complex.I * ((iteratedDeriv r (fctThetaD (vTotal kind K4 c (τ₁ ^ 2) τ₁)) τ : ℝ) : ℂ)‖ ≤ B0 r := by
     intro r τ
     have hcl : ((τ : ℂ) * Complex.I) ∈ closedStrip := ⟨by simp, by simp⟩
     have hst := hglobsq r ((τ : ℂ) * Complex.I) hcl
@@ -160,79 +192,90 @@ lemma fctThetaD_vAlpha_one_bounds {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     hB0, fun r hr τ => ?_⟩
   have hv1_eq : vAlpha 1 τ₁ = fun s => C_inv * vAlpha (τ₁ ^ 2) τ₁ s :=
     funext fun s => vAlpha_eq_inv_mul (τ₁ ^ 2) τ₁ s (pow_ne_zero 2 hτ₁_pos.ne')
-  have h1 := fun s => (fctThetaD_vAlpha_eq hK4 hc hτ₁_pos hτ₁ hcτ (τ₁ ^ 2) s).1
+  have h1 := fun s => (fctThetaD_vAlpha_eqK kind hK4 hc hτ₁_pos hτ₁ hcτ (τ₁ ^ 2) s).1
   have hth_eq : fctThetaD (vAlpha 1 τ₁) = fun s => C_inv * fctThetaD (vAlpha (τ₁ ^ 2) τ₁) s := by
     ext s; rw [h1 s]; dsimp only [C_inv]; field_simp [pow_ne_zero 2 hτ₁_pos.ne']
   have hva_eq : vAlpha (τ₁ ^ 2) τ₁ =
-      fun s => vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁ s - vTotal StripKernelChoice.star K4 c 0 τ₁ s := by
-    ext s; rw [vTotal_eq_zero_add_smul K4 c (τ₁ ^ 2) τ₁ s, vAlpha_eq_smul]; ring
+      fun s => vTotal kind K4 c (τ₁ ^ 2) τ₁ s - vTotal kind K4 c 0 τ₁ s := by
+    ext s; rw [vTotal_eq_zero_add_smulK kind K4 c (τ₁ ^ 2) τ₁ s, vAlpha_eq_smul]; ring
   have hth_diff : fctThetaD (vAlpha (τ₁ ^ 2) τ₁) =
-      fun s => fctThetaD (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁) s -
-        fctThetaD (vTotal StripKernelChoice.star K4 c 0 τ₁) s := by
-    ext s; rw [vTotal_thetaD_eq_zero_add_smul hK4 hc hτ₁ (τ₁ ^ 2) s, h1 s]; ring
-  have hth_cd_sq : ContDiff ℝ (⊤ : ℕ∞) (fctThetaD (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁)) :=
+      fun s => fctThetaD (vTotal kind K4 c (τ₁ ^ 2) τ₁) s -
+        fctThetaD (vTotal kind K4 c 0 τ₁) s := by
+    ext s; rw [vTotal_thetaD_eq_zero_add_smulK kind hK4 hc hτ₁ (τ₁ ^ 2) s, h1 s]; ring
+  have hth_cd_sq : ContDiff ℝ (⊤ : ℕ∞) (fctThetaD (vTotal kind K4 c (τ₁ ^ 2) τ₁)) :=
     contDiff_fctThetaD hcd_sq hcs_sq
-  have hth_cd_0 : ContDiff ℝ (⊤ : ℕ∞) (fctThetaD (vTotal StripKernelChoice.star K4 c 0 τ₁)) :=
+  have hth_cd_0 : ContDiff ℝ (⊤ : ℕ∞) (fctThetaD (vTotal kind K4 c 0 τ₁)) :=
     contDiff_fctThetaD hcd_0 hcs_0
   have hd_v : iteratedDeriv r (vAlpha 1 τ₁) τ =
-      C_inv * (iteratedDeriv r (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁) τ -
-        iteratedDeriv r (vTotal StripKernelChoice.star K4 c 0 τ₁) τ) := by
+      C_inv * (iteratedDeriv r (vTotal kind K4 c (τ₁ ^ 2) τ₁) τ -
+        iteratedDeriv r (vTotal kind K4 c 0 τ₁) τ) := by
     rw [hv1_eq, iteratedDeriv_const_mul_field, hva_eq]
-    rw [show (fun s => vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁ s -
-        vTotal StripKernelChoice.star K4 c 0 τ₁ s) =
-        vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁ - vTotal StripKernelChoice.star K4 c 0 τ₁ from rfl]
+    rw [show (fun s => vTotal kind K4 c (τ₁ ^ 2) τ₁ s -
+        vTotal kind K4 c 0 τ₁ s) =
+        vTotal kind K4 c (τ₁ ^ 2) τ₁ - vTotal kind K4 c 0 τ₁ from rfl]
     rw [iteratedDeriv_sub (hcd_sq.contDiffAt.of_le (by simp)) (hcd_0.contDiffAt.of_le (by simp))]
   have hd_th : iteratedDeriv r (fctThetaD (vAlpha 1 τ₁)) τ =
-      C_inv * (iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁)) τ -
-        iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c 0 τ₁)) τ) := by
+      C_inv * (iteratedDeriv r (fctThetaD (vTotal kind K4 c (τ₁ ^ 2) τ₁)) τ -
+        iteratedDeriv r (fctThetaD (vTotal kind K4 c 0 τ₁)) τ) := by
     rw [hth_eq, iteratedDeriv_const_mul_field, hth_diff]
-    rw [show (fun s => fctThetaD (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁) s -
-        fctThetaD (vTotal StripKernelChoice.star K4 c 0 τ₁) s) =
-        fctThetaD (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁) -
-        fctThetaD (vTotal StripKernelChoice.star K4 c 0 τ₁) from rfl]
+    rw [show (fun s => fctThetaD (vTotal kind K4 c (τ₁ ^ 2) τ₁) s -
+        fctThetaD (vTotal kind K4 c 0 τ₁) s) =
+        fctThetaD (vTotal kind K4 c (τ₁ ^ 2) τ₁) -
+        fctThetaD (vTotal kind K4 c 0 τ₁) from rfl]
     rw [iteratedDeriv_sub (hth_cd_sq.contDiffAt.of_le (by simp)) (hth_cd_0.contDiffAt.of_le (by simp))]
   rw [hd_v, hd_th]
-  have hmul : ((C_inv * (iteratedDeriv r (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁) τ -
-        iteratedDeriv r (vTotal StripKernelChoice.star K4 c 0 τ₁) τ) : ℝ) : ℂ) +
-      Complex.I * ((C_inv * (iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁)) τ -
-        iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c 0 τ₁)) τ) : ℝ) : ℂ) =
-      (C_inv : ℂ) * (((iteratedDeriv r (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁) τ : ℝ) : ℂ) +
-        Complex.I * ((iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c (τ₁ ^ 2) τ₁)) τ : ℝ) : ℂ) -
-        (((iteratedDeriv r (vTotal StripKernelChoice.star K4 c 0 τ₁) τ : ℝ) : ℂ) +
-          Complex.I * ((iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c 0 τ₁)) τ : ℝ) : ℂ))) := by
+  have hmul : ((C_inv * (iteratedDeriv r (vTotal kind K4 c (τ₁ ^ 2) τ₁) τ -
+        iteratedDeriv r (vTotal kind K4 c 0 τ₁) τ) : ℝ) : ℂ) +
+      Complex.I * ((C_inv * (iteratedDeriv r (fctThetaD (vTotal kind K4 c (τ₁ ^ 2) τ₁)) τ -
+        iteratedDeriv r (fctThetaD (vTotal kind K4 c 0 τ₁)) τ) : ℝ) : ℂ) =
+      (C_inv : ℂ) * (((iteratedDeriv r (vTotal kind K4 c (τ₁ ^ 2) τ₁) τ : ℝ) : ℂ) +
+        Complex.I * ((iteratedDeriv r (fctThetaD (vTotal kind K4 c (τ₁ ^ 2) τ₁)) τ : ℝ) : ℂ) -
+        (((iteratedDeriv r (vTotal kind K4 c 0 τ₁) τ : ℝ) : ℂ) +
+          Complex.I * ((iteratedDeriv r (fctThetaD (vTotal kind K4 c 0 τ₁)) τ : ℝ) : ℂ))) := by
     push_cast; ring
   rw [hmul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hCinv_nn]
   exact mul_le_mul_of_nonneg_left
     ((norm_sub_le _ _).trans (add_le_add (hBsq r τ) (hB0 r hr τ))) hCinv_nn
 
-lemma fctDcompAt_uniform_bound {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
-    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
+lemma fctThetaD_vAlpha_one_bounds {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
+    ∃ (B0 Bα : ℕ → ℝ), (∀ r, 0 ≤ B0 r) ∧ (∀ r, 0 ≤ Bα r) ∧
+      (∀ r : ℕ, r ≤ 2 → ∀ τ : ℝ,
+        ‖((iteratedDeriv r (vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ) +
+          Complex.I * ((iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))))) τ : ℝ) : ℂ)‖ ≤ B0 r) ∧
+      (∀ r : ℕ, r ≤ 2 → ∀ τ : ℝ,
+        ‖((iteratedDeriv r (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ) +
+          Complex.I * ((iteratedDeriv r (fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ))))) τ : ℝ) : ℂ)‖ ≤ Bα r) := by
+  exact fctThetaD_vAlpha_one_boundsK StripKernelChoice.star hK4 hc hτ₁
+
+lemma fctDcompAt_uniform_boundK (kind : StripKernelChoice) {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose)
     {α_max : ℝ} (hαm : 0 ≤ α_max) :
     ∃ PD Bα0 : ℝ, 0 ≤ PD ∧ 0 ≤ Bα0 ∧
-      (∀ α : ℝ, |α| ≤ α_max → ∀ τ : ℝ, ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ ≤ PD) ∧
+      (∀ α : ℝ, |α| ≤ α_max → ∀ τ : ℝ, ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ ≤ PD) ∧
       (∀ τ : ℝ, ‖((vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
         Complex.I * ((fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)‖ ≤ Bα0) := by
-  obtain ⟨B0, Bα, _, hBα_nn, hB0, hBα⟩ := fctThetaD_vAlpha_one_bounds hK4 hc hτ₁
+  obtain ⟨B0, Bα, _, hBα_nn, hB0, hBα⟩ := fctThetaD_vAlpha_one_boundsK kind hK4 hc hτ₁
   refine ⟨Real.exp (B0 0 + α_max * Bα 0), Bα 0, by positivity, hBα_nn 0, ?_, ?_⟩
   · intro α hα τ
-    unfold fctDcompAt
-    rw [stripCompGExt_left, vTotal_eq_zero_add_smul, vTotal_thetaD_eq_zero_add_smul hK4 hc hτ₁, Complex.norm_exp]
-    have hre : (((vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ +
+    unfold fctDcompAtK
+    rw [stripCompGExt_left, vTotal_eq_zero_add_smulK kind, vTotal_thetaD_eq_zero_add_smulK kind hK4 hc hτ₁, Complex.norm_exp]
+    have hre : (((vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ +
         α * vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
-        Complex.I * ((fctThetaD (vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ +
+        Complex.I * ((fctThetaD (vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ +
           α * fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)).re =
-        vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ + α * vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ := by
+        vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ + α * vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ := by
       simp
     rw [hre]
-    have hb0_re : |vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ| ≤ B0 0 := by
+    have hb0_re : |vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ| ≤ B0 0 := by
       have h := hB0 0 (by norm_num) τ
       simp only [iteratedDeriv_zero] at h
-      have hre0 : (((vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
-          Complex.I * ((fctThetaD (vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)).re =
-          vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ := by simp
-      calc |vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ|
-          = |(((vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
-              Complex.I * ((fctThetaD (vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)).re| := by rw [hre0]
+      have hre0 : (((vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
+          Complex.I * ((fctThetaD (vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)).re =
+          vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ := by simp
+      calc |vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ|
+          = |(((vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
+              Complex.I * ((fctThetaD (vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)).re| := by rw [hre0]
         _ ≤ _ := (Complex.abs_re_le_norm _).trans h
     have hba_re : |vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ| ≤ Bα 0 := by
       have h := hBα 0 (by norm_num) τ
@@ -245,14 +288,23 @@ lemma fctDcompAt_uniform_bound {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
               Complex.I * ((fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)).re| := by rw [hre1]
         _ ≤ _ := (Complex.abs_re_le_norm _).trans h
     apply Real.exp_le_exp.mpr
-    calc vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ + α * vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ
-        ≤ |vTotal StripKernelChoice.star K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ| +
+    calc vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ + α * vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ
+        ≤ |vTotal kind K4 c 0 (c ^ (-(1 / 4 : ℝ))) τ| +
             |α| * |vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ| :=
           add_le_add (le_abs_self _) (by rw [← abs_mul]; exact le_abs_self _)
       _ ≤ B0 0 + α_max * Bα 0 :=
           add_le_add hb0_re (mul_le_mul hα hba_re (abs_nonneg _) hαm)
   · intro τ
     simpa only [iteratedDeriv_zero] using hBα 0 (by norm_num) τ
+
+lemma fctDcompAt_uniform_bound {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
+    {α_max : ℝ} (hαm : 0 ≤ α_max) :
+    ∃ PD Bα0 : ℝ, 0 ≤ PD ∧ 0 ≤ Bα0 ∧
+      (∀ α : ℝ, |α| ≤ α_max → ∀ τ : ℝ, ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ ≤ PD) ∧
+      (∀ τ : ℝ, ‖((vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
+        Complex.I * ((fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)‖ ≤ Bα0) := by
+  exact fctDcompAt_uniform_boundK StripKernelChoice.star hK4 hc hτ₁ hαm
 
 /-! ### Continuity and dominating function for `fctWarpIntegrand` and its partial derivatives -/
 
@@ -262,26 +314,37 @@ noncomputable def fctWarpIntegrandDerivL (K4 ε c L1 α τ : ℝ) : ℂ :=
       FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) *
       fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)
 
+noncomputable def fctWarpIntegrandDerivLK (kind : StripKernelChoice) (K4 ε c L1 α τ : ℝ) : ℂ :=
+  Complex.I * ((c * τ : ℝ) : ℂ) * fctWarpIntegrandK kind K4 ε c L1 α τ +
+    mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) *
+      FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) *
+      fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)
+
 noncomputable def fctWarpIntegrandDerivAlpha (K4 ε c L1 α τ : ℝ) : ℂ :=
   fctWarpIntegrand K4 ε c L1 α τ *
     (((vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
       Complex.I * ((fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ))
 
-lemma fctWarpIntegrand_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
-    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
-    ContinuousOn (fctWarpIntegrand K4 ε c L1 α) (Ioi 0) := by
+noncomputable def fctWarpIntegrandDerivAlphaK (kind : StripKernelChoice) (K4 ε c L1 α τ : ℝ) : ℂ :=
+  fctWarpIntegrandK kind K4 ε c L1 α τ *
+    (((vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
+      Complex.I * ((fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ))
+
+lemma fctWarpIntegrand_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
+    ContinuousOn (fctWarpIntegrandK kind K4 ε c L1 α) (Ioi 0) := by
   have hξ : 0 < fctXi1 L1 := by unfold fctXi1; positivity
   have hm : Continuous fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) :=
     continuous_mellinK0_imag hc hξ
   have ha : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hc _
   have hpk : Continuous fun τ : ℝ => FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) :=
     (FctSym.contDiff_phiKill_imag ha).continuous
-  have hvd := vTotal_data hK4 hc hτ₁ α
-  have hD : Continuous fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I) := by
-    have heq : (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) =
-        fun τ => Complex.exp (((vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
-          Complex.I * ((fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)) := by
-      ext τ; unfold fctDcompAt; rw [stripCompGExt_left]
+  have hvd := vTotal_dataK kind hK4 hc hτ₁ α
+  have hD : Continuous fun τ : ℝ => fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) := by
+    have heq : (fun τ : ℝ => fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)) =
+        fun τ => Complex.exp (((vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
+          Complex.I * ((fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)) := by
+      ext τ; unfold fctDcompAtK; rw [stripCompGExt_left]
     rw [heq]
     exact Complex.continuous_exp.comp
       ((Complex.continuous_ofReal.comp hvd.1.continuous).add
@@ -295,78 +358,93 @@ lemma fctWarpIntegrand_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc :
       rw [stripG_imag_eq_neg_m hτ0.ne', abs_of_pos hτ0]
       rfl
     exact ((Complex.continuous_ofReal.comp_continuousOn CtMDeriv.contDiffOn_hankelEdgeM.continuousOn).neg).congr heq
-  have hHG : ContinuousOn (fun τ : ℝ => ctHG ε ((τ : ℂ) * Complex.I)) (Ioi 0) := by
-    refine (ctHG_continuousOn ε).comp (by fun_prop) fun τ hτ => ?_
+  have hHG : ContinuousOn (fun τ : ℝ => ctHGk kind ε ((τ : ℂ) * Complex.I)) (Ioi 0) := by
+    refine (KernelHBounds.cont (kind := kind) (ε := ε)).comp (by fun_prop) fun τ hτ => ?_
     have hτ0 : (0 : ℝ) < τ := hτ
     refine ⟨⟨by simp, by simp⟩, ?_, ?_⟩
     · intro h0; have := congrArg Complex.im h0; simp at this; linarith
     · intro h1; have := congrArg Complex.re h1; simp at this
-  unfold fctWarpIntegrand fctWarpA
+  unfold fctWarpIntegrandK fctWarpAK
   exact hm.continuousOn.mul (((hg_cont.add (continuousOn_const.mul hpk.continuousOn)).mul hD.continuousOn).mul hHG)
 
-lemma fctWarpIntegrandDerivL_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+lemma fctWarpIntegrand_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
-    ContinuousOn (fctWarpIntegrandDerivL K4 ε c L1 α) (Ioi 0) := by
+    ContinuousOn (fctWarpIntegrand K4 ε c L1 α) (Ioi 0) := by
+  exact fctWarpIntegrand_continuousOnK StripKernelChoice.star hK4 hc hτ₁
+
+lemma fctWarpIntegrandDerivL_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
+    ContinuousOn (fctWarpIntegrandDerivLK kind K4 ε c L1 α) (Ioi 0) := by
   have hξ : 0 < fctXi1 L1 := by unfold fctXi1; positivity
   have hm : Continuous fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) :=
     continuous_mellinK0_imag hc hξ
   have ha : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hc _
   have hpk : Continuous fun τ : ℝ => FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) :=
     (FctSym.contDiff_phiKill_imag ha).continuous
-  have hvd := vTotal_data hK4 hc hτ₁ α
-  have hD : Continuous fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I) := by
-    have heq : (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) =
-        fun τ => Complex.exp (((vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
-          Complex.I * ((fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)) := by
-      ext τ; unfold fctDcompAt; rw [stripCompGExt_left]
+  have hvd := vTotal_dataK kind hK4 hc hτ₁ α
+  have hD : Continuous fun τ : ℝ => fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) := by
+    have heq : (fun τ : ℝ => fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)) =
+        fun τ => Complex.exp (((vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
+          Complex.I * ((fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ)) := by
+      ext τ; unfold fctDcompAtK; rw [stripCompGExt_left]
     rw [heq]
     exact Complex.continuous_exp.comp
       ((Complex.continuous_ofReal.comp hvd.1.continuous).add
         (continuous_const.mul (Complex.continuous_ofReal.comp (contDiff_fctThetaD hvd.1 hvd.2.1).continuous)))
-  have hHG : ContinuousOn (fun τ : ℝ => ctHG ε ((τ : ℂ) * Complex.I)) (Ioi 0) := by
-    refine (ctHG_continuousOn ε).comp (by fun_prop) fun τ hτ => ?_
+  have hHG : ContinuousOn (fun τ : ℝ => ctHGk kind ε ((τ : ℂ) * Complex.I)) (Ioi 0) := by
+    refine (KernelHBounds.cont (kind := kind) (ε := ε)).comp (by fun_prop) fun τ hτ => ?_
     have hτ0 : (0 : ℝ) < τ := hτ
     refine ⟨⟨by simp, by simp⟩, ?_, ?_⟩
     · intro h0; have := congrArg Complex.im h0; simp at this; linarith
     · intro h1; have := congrArg Complex.re h1; simp at this
-  have h1 : ContinuousOn (fun τ : ℝ => Complex.I * ((c * τ : ℝ) : ℂ) * fctWarpIntegrand K4 ε c L1 α τ) (Ioi 0) :=
+  have h1 : ContinuousOn (fun τ : ℝ => Complex.I * ((c * τ : ℝ) : ℂ) * fctWarpIntegrandK kind K4 ε c L1 α τ) (Ioi 0) :=
     ((continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id))).continuousOn).mul
-      (fctWarpIntegrand_continuousOn hK4 hc hτ₁)
+      (fctWarpIntegrand_continuousOnK kind hK4 hc hτ₁)
   have h2 : ContinuousOn (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) *
       FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) *
-      fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) (Ioi 0) :=
+      fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)) (Ioi 0) :=
     ((hm.continuousOn.mul hpk.continuousOn).mul hD.continuousOn).mul hHG
   exact h1.add h2
 
-lemma fctWarpIntegrandDerivAlpha_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+lemma fctWarpIntegrandDerivL_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
-    ContinuousOn (fctWarpIntegrandDerivAlpha K4 ε c L1 α) (Ioi 0) := by
+    ContinuousOn (fctWarpIntegrandDerivL K4 ε c L1 α) (Ioi 0) := by
+  exact fctWarpIntegrandDerivL_continuousOnK StripKernelChoice.star hK4 hc hτ₁
+
+lemma fctWarpIntegrandDerivAlpha_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
+    ContinuousOn (fctWarpIntegrandDerivAlphaK kind K4 ε c L1 α) (Ioi 0) := by
   have hτ₁_pos : 0 < c ^ (-(1 / 4 : ℝ)) := Real.rpow_pos_of_pos hc _
   have hcτ : (c ^ (-(1 / 4 : ℝ))) ^ 4 * c = 1 := by
     have : (c ^ (-(1 / 4 : ℝ))) ^ 4 = c⁻¹ := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]; norm_num [Real.rpow_neg_one]
     rw [this]; field_simp
-  have hva := fctThetaD_vAlpha_eq hK4 hc hτ₁_pos hτ₁ hcτ 0 0
+  have hva := fctThetaD_vAlpha_eqK kind hK4 hc hτ₁_pos hτ₁ hcτ 0 0
   have hcd_v : Continuous fun τ : ℝ => ((vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) :=
     Complex.continuous_ofReal.comp hva.2.1.continuous
   have hcd_th : Continuous fun τ : ℝ => Complex.I * ((fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ) :=
     continuous_const.mul (Complex.continuous_ofReal.comp (contDiff_fctThetaD hva.2.1 hva.2.2).continuous)
-  exact (fctWarpIntegrand_continuousOn hK4 hc hτ₁).mul (hcd_v.continuousOn.add hcd_th.continuousOn)
+  exact (fctWarpIntegrand_continuousOnK kind hK4 hc hτ₁).mul (hcd_v.continuousOn.add hcd_th.continuousOn)
 
-lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
-    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
+lemma fctWarpIntegrandDerivAlpha_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
+    ContinuousOn (fctWarpIntegrandDerivAlpha K4 ε c L1 α) (Ioi 0) := by
+  exact fctWarpIntegrandDerivAlpha_continuousOnK StripKernelChoice.star hK4 hc hτ₁
+
+lemma fctWarpIntegrand_domK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose)
     {L_max α_max : ℝ} (hLm : 0 ≤ L_max) (hαm : 0 ≤ α_max) :
     ∃ g : ℝ → ℝ, IntegrableOn g (Ioi 0) ∧ (∀ τ, 0 ≤ g τ) ∧
       ∀ {L1 α : ℝ}, |L1| ≤ L_max → |α| ≤ α_max → ∀ τ ∈ Ioi (0 : ℝ),
-        ‖fctWarpIntegrand K4 ε c L1 α τ‖ ≤ g τ ∧
-        ‖fctWarpIntegrandDerivL K4 ε c L1 α τ‖ ≤ g τ ∧
-        ‖fctWarpIntegrandDerivAlpha K4 ε c L1 α τ‖ ≤ g τ := by
+        ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖ ≤ g τ ∧
+        ‖fctWarpIntegrandDerivLK kind K4 ε c L1 α τ‖ ≤ g τ ∧
+        ‖fctWarpIntegrandDerivAlphaK kind K4 ε c L1 α τ‖ ≤ g τ := by
   have hc0 : 0 < c := by linarith
   have ha_pos : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hc0 _
-  obtain ⟨PD, Bα0, hPD_nn, hBα_nn, hD_bd, hA1_bd⟩ := fctDcompAt_uniform_bound hK4 hc0 hτ₁ hαm
+  obtain ⟨PD, Bα0, hPD_nn, hBα_nn, hD_bd, hA1_bd⟩ := fctDcompAt_uniform_boundK kind hK4 hc0 hτ₁ hαm
   obtain ⟨Cpk, hCpk_nn, hCpk⟩ := FctSym.phiKill_tsymbol
-  obtain ⟨Cn, _, hCn_nn, _, hHG_near⟩ := ctHG_imag_near_bounds ε
-  obtain ⟨Khg, hKhg_nn, hHG_far⟩ := ctHG_far ε
+  obtain ⟨Cn, hCn_nn, hHG_near⟩ := KernelHBounds.imag_near (kind := kind) (ε := ε)
+  obtain ⟨Khg, hKhg_nn, hHG_far⟩ := KernelHBounds.far (kind := kind) (ε := ε)
   obtain ⟨M10, hM10_nn, hM10⟩ := poly_exp_le_n 10
   set C_pk := 2 * Cpk 0
   have hCpk0 : 0 ≤ C_pk := by have := hCpk_nn 0; positivity
@@ -438,13 +516,13 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
   have hτ_pos : (0 : ℝ) < τ := hτ
   have hK0_bd : ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1)‖ ≤ Real.exp (1 / 6) :=
     (mellinK0_imag_bounds hc1 L1 τ).2
-  have hD_τ : ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ ≤ PD := hD_bd α hα τ
+  have hD_τ : ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ ≤ PD := hD_bd α hα τ
   have hA1_τ := hA1_bd τ
   rcases le_or_gt τ 1 with hle1 | hgt1
   · have hg_eq : g τ = C_dom * τ ^ (-(1 / 2 : ℝ)) := by
       dsimp only [g]; simp only [hτ_pos, hle1, ↓reduceIte]
-    have hHG_τ : ‖ctHG ε ((τ : ℂ) * Complex.I)‖ ≤ Cn * τ ^ (-(5 / 2 : ℝ)) :=
-      (hHG_near τ hτ_pos (hle1.trans (by norm_num))).1
+    have hHG_τ : ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖ ≤ Cn * τ ^ (-(5 / 2 : ℝ)) :=
+      (hHG_near τ hτ_pos (hle1.trans (by norm_num)))
     have hpk_τ : ‖FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ ≤
         C_pk * a8inv * τ ^ 2 := by
       have hm := (hpk_le hτ_pos).trans (mul_le_mul_of_nonneg_left (min_le_right _ _) hCpk0)
@@ -471,18 +549,18 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
         _ = _ := by ring
     have hpow25 : τ ^ 2 * τ ^ (-(5 / 2 : ℝ)) = τ ^ (-(1 / 2 : ℝ)) := by
       rw [← Real.rpow_natCast τ 2, ← Real.rpow_add hτ_pos]; norm_num
-    have hI_bd : ‖fctWarpIntegrand K4 ε c L1 α τ‖ ≤ A_near * τ ^ (-(1 / 2 : ℝ)) := by
-      unfold fctWarpIntegrand fctWarpA
+    have hI_bd : ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖ ≤ A_near * τ ^ (-(1 / 2 : ℝ)) := by
+      unfold fctWarpIntegrandK fctWarpAK
       simp only [norm_mul]
       have hmid : ‖stripG ((τ : ℂ) * Complex.I) +
             (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ *
-          ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHG ε ((τ : ℂ) * Complex.I)‖ ≤
+          ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖ ≤
           ((π ^ 2 / 12 + L_max * (C_pk * a8inv)) * τ ^ 2) * PD * (Cn * τ ^ (-(5 / 2 : ℝ))) :=
         mul_le_mul (mul_le_mul hsum_τ hD_τ (norm_nonneg _) (by positivity)) hHG_τ (norm_nonneg _) (by positivity)
       calc ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1)‖ *
             (‖stripG ((τ : ℂ) * Complex.I) +
                 (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ *
-              ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHG ε ((τ : ℂ) * Complex.I)‖)
+              ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖)
           ≤ Real.exp (1 / 6) *
               (((π ^ 2 / 12 + L_max * (C_pk * a8inv)) * τ ^ 2) * PD * (Cn * τ ^ (-(5 / 2 : ℝ)))) :=
             mul_le_mul hK0_bd hmid (by positivity) (Real.exp_pos _).le
@@ -495,7 +573,7 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
         _ = A_near * τ ^ (-(1 / 2 : ℝ)) := by rw [hpow25]
     have hpk_term_bd : ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) *
         FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) *
-        fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)‖ ≤
+        fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)‖ ≤
         A_near * τ ^ (-(1 / 2 : ℝ)) := by
       simp only [norm_mul]
       have hmid1 : ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1)‖ *
@@ -504,12 +582,12 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
         mul_le_mul hK0_bd hpk_τ (norm_nonneg _) (Real.exp_pos _).le
       have hmid2 : ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1)‖ *
             ‖FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ *
-            ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHG ε ((τ : ℂ) * Complex.I)‖ ≤
+            ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖ ≤
           Real.exp (1 / 6) * (C_pk * a8inv * τ ^ 2) * PD * (Cn * τ ^ (-(5 / 2 : ℝ))) :=
         mul_le_mul (mul_le_mul hmid1 hD_τ (norm_nonneg _) (by positivity)) hHG_τ (norm_nonneg _) (by positivity)
       calc ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1)‖ *
             ‖FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ *
-            ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHG ε ((τ : ℂ) * Complex.I)‖
+            ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖
           ≤ Real.exp (1 / 6) * (C_pk * a8inv * τ ^ 2) * PD * (Cn * τ ^ (-(5 / 2 : ℝ))) := hmid2
         _ ≤ A_near * (τ ^ 2 * τ ^ (-(5 / 2 : ℝ))) := by
               have hτ25 : 0 ≤ τ ^ 2 * τ ^ (-(5 / 2 : ℝ)) := by positivity
@@ -525,11 +603,11 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
         nlinarith only [mul_nonneg hAnear_nn hBα_nn, hc0, hAnear_nn]
       exact mul_le_mul_of_nonneg_right hAC (Real.rpow_nonneg hτ_pos.le _)
     refine ⟨hI_bd.trans hI_g, ?_, ?_⟩
-    · have hci : ‖Complex.I * ((c * τ : ℝ) : ℂ) * fctWarpIntegrand K4 ε c L1 α τ‖ ≤
+    · have hci : ‖Complex.I * ((c * τ : ℝ) : ℂ) * fctWarpIntegrandK kind K4 ε c L1 α τ‖ ≤
           c * (A_near * τ ^ (-(1 / 2 : ℝ))) := by
         rw [norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
           Real.norm_of_nonneg (by positivity)]
-        calc c * τ * ‖fctWarpIntegrand K4 ε c L1 α τ‖
+        calc c * τ * ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖
             ≤ c * 1 * (A_near * τ ^ (-(1 / 2 : ℝ))) :=
               mul_le_mul (mul_le_mul_of_nonneg_left hle1 hc0.le) hI_bd (norm_nonneg _) (by positivity)
           _ = c * (A_near * τ ^ (-(1 / 2 : ℝ))) := by ring
@@ -542,9 +620,9 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
       calc c * (A_near * τ ^ (-(1 / 2 : ℝ))) + A_near * τ ^ (-(1 / 2 : ℝ))
           = (1 + c) * A_near * τ ^ (-(1 / 2 : ℝ)) := by ring
         _ ≤ C_dom * τ ^ (-(1 / 2 : ℝ)) := mul_le_mul_of_nonneg_right hAC (Real.rpow_nonneg hτ_pos.le _)
-    · unfold fctWarpIntegrandDerivAlpha
+    · unfold fctWarpIntegrandDerivAlphaK
       rw [norm_mul]
-      calc ‖fctWarpIntegrand K4 ε c L1 α τ‖ * _
+      calc ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖ * _
           ≤ (A_near * τ ^ (-(1 / 2 : ℝ))) * Bα0 := mul_le_mul hI_bd hA1_τ (norm_nonneg _) (by positivity)
         _ ≤ C_near * τ ^ (-(1 / 2 : ℝ)) := by
             have hτ12 : 0 ≤ τ ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hτ_pos.le _
@@ -564,7 +642,7 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
         Complex.ofReal_im, Complex.I_re, mul_zero, add_zero, abs_of_pos hτ_pos]
       linarith only [hgt1]
     have hcl : ((τ : ℂ) * Complex.I) ∈ closedStrip := ⟨by simp, by simp⟩
-    have hHG_τ : ‖ctHG ε ((τ : ℂ) * Complex.I)‖ ≤ Khg * (1 + τ) ^ 6 * Real.exp (-(π * τ)) := by
+    have hHG_τ : ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖ ≤ Khg * (1 + τ) ^ 6 * Real.exp (-(π * τ)) := by
       simpa [abs_of_pos hτ_pos, mul_assoc] using hHG_far ((τ : ℂ) * Complex.I) hcl hτ_im
     have hpk_τ : ‖FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ ≤ C_pk :=
       (hpk_le hτ_pos).trans (mul_le_of_le_one_right hCpk0 (min_le_left _ _))
@@ -600,18 +678,18 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
       calc (1 + τ) ^ k * Real.exp (-(π * τ)) * (1 + τ) ^ 2
           = (1 + τ) ^ (k + 2) * Real.exp (-(π * τ)) := by ring
         _ ≤ M10 := h2
-    have hI_bd : ‖fctWarpIntegrand K4 ε c L1 α τ‖ ≤ A_far * (1 + τ) ^ (-2 : ℝ) := by
-      unfold fctWarpIntegrand fctWarpA
+    have hI_bd : ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖ ≤ A_far * (1 + τ) ^ (-2 : ℝ) := by
+      unfold fctWarpIntegrandK fctWarpAK
       simp only [norm_mul]
       have hmid : ‖stripG ((τ : ℂ) * Complex.I) +
             (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ *
-          ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHG ε ((τ : ℂ) * Complex.I)‖ ≤
+          ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖ ≤
           ((2 + L_max * C_pk) * (1 + τ)) * PD * (Khg * (1 + τ) ^ 6 * Real.exp (-(π * τ))) :=
         mul_le_mul (mul_le_mul hsum_τ hD_τ (norm_nonneg _) (by positivity)) hHG_τ (norm_nonneg _) (by positivity)
       calc ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1)‖ *
             (‖stripG ((τ : ℂ) * Complex.I) +
                 (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ *
-              ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHG ε ((τ : ℂ) * Complex.I)‖)
+              ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖)
           ≤ Real.exp (1 / 6) *
               (((2 + L_max * C_pk) * (1 + τ)) * PD * (Khg * (1 + τ) ^ 6 * Real.exp (-(π * τ)))) :=
             mul_le_mul hK0_bd hmid (by positivity) (Real.exp_pos _).le
@@ -632,15 +710,15 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
         nlinarith only [mul_nonneg hAfar_nn hBα_nn, hc0, hAfar_nn]
       exact mul_le_mul_of_nonneg_right hAC (by positivity)
     refine ⟨hI_bd.trans hI_g, ?_, ?_⟩
-    · have hci : ‖Complex.I * ((c * τ : ℝ) : ℂ) * fctWarpIntegrand K4 ε c L1 α τ‖ ≤
+    · have hci : ‖Complex.I * ((c * τ : ℝ) : ℂ) * fctWarpIntegrandK kind K4 ε c L1 α τ‖ ≤
           c * A_far * (1 + τ) ^ (-2 : ℝ) := by
         rw [norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
           Real.norm_of_nonneg (by positivity)]
-        unfold fctWarpIntegrand fctWarpA
+        unfold fctWarpIntegrandK fctWarpAK
         simp only [norm_mul]
         have hmid : ‖stripG ((τ : ℂ) * Complex.I) +
               (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ *
-            ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHG ε ((τ : ℂ) * Complex.I)‖ ≤
+            ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖ ≤
             ((2 + L_max * C_pk) * (1 + τ)) * PD * (Khg * (1 + τ) ^ 6 * Real.exp (-(π * τ))) :=
           mul_le_mul (mul_le_mul hsum_τ hD_τ (norm_nonneg _) (by positivity)) hHG_τ (norm_nonneg _) (by positivity)
         have hKmid := mul_le_mul hK0_bd hmid (by positivity) (Real.exp_pos _).le
@@ -648,7 +726,7 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
         calc c * τ * (‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1)‖ *
               (‖stripG ((τ : ℂ) * Complex.I) +
                   (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ *
-                ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHG ε ((τ : ℂ) * Complex.I)‖))
+                ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖))
             ≤ c * (1 + τ) * (Real.exp (1 / 6) * (((2 + L_max * C_pk) * (1 + τ)) * PD *
                 (Khg * (1 + τ) ^ 6 * Real.exp (-(π * τ))))) :=
               mul_le_mul hct hKmid (by positivity) (by positivity)
@@ -665,14 +743,14 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
           _ = c * A_far * (1 + τ) ^ (-2 : ℝ) := by dsimp only [A_far]; ring
       have hpk_term_bd : ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) *
           FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) *
-          fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)‖ ≤
+          fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)‖ ≤
           A_far * (1 + τ) ^ (-2 : ℝ) := by
         simp only [norm_mul]
         have hm1 := mul_le_mul hK0_bd hpk_τ (norm_nonneg _) (Real.exp_pos _).le
         have hm2 := mul_le_mul (mul_le_mul hm1 hD_τ (norm_nonneg _) (by positivity)) hHG_τ (norm_nonneg _) (by positivity)
         calc ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1)‖ *
               ‖FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)‖ *
-              ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHG ε ((τ : ℂ) * Complex.I)‖
+              ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I)‖ * ‖ctHGk kind ε ((τ : ℂ) * Complex.I)‖
             ≤ Real.exp (1 / 6) * C_pk * PD * (Khg * (1 + τ) ^ 6 * Real.exp (-(π * τ))) := hm2
           _ = Real.exp (1 / 6) * C_pk * PD * Khg * ((1 + τ) ^ 6 * Real.exp (-(π * τ))) := by ring
           _ ≤ Real.exp (1 / 6) * (2 + L_max * C_pk + C_pk) * PD * Khg * (M10 * (1 + τ) ^ (-2 : ℝ)) := by
@@ -693,9 +771,9 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
       calc c * A_far * (1 + τ) ^ (-2 : ℝ) + A_far * (1 + τ) ^ (-2 : ℝ)
           = (1 + c) * A_far * (1 + τ) ^ (-2 : ℝ) := by ring
         _ ≤ C_dom * (1 + τ) ^ (-2 : ℝ) := mul_le_mul_of_nonneg_right hAC (by positivity)
-    · unfold fctWarpIntegrandDerivAlpha
+    · unfold fctWarpIntegrandDerivAlphaK
       rw [norm_mul]
-      calc ‖fctWarpIntegrand K4 ε c L1 α τ‖ * _
+      calc ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖ * _
           ≤ (A_far * (1 + τ) ^ (-2 : ℝ)) * Bα0 := mul_le_mul hI_bd hA1_τ (norm_nonneg _) (by positivity)
         _ ≤ C_far * (1 + τ) ^ (-2 : ℝ) := by
             have hτ2 : 0 ≤ (1 + τ) ^ (-2 : ℝ) := by positivity
@@ -707,31 +785,56 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
               _ = C_far * (1 + τ) ^ (-2 : ℝ) := by dsimp only [C_far]; ring
         _ ≤ g τ := by rw [hg_eq]; exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
 
+lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
+    {L_max α_max : ℝ} (hLm : 0 ≤ L_max) (hαm : 0 ≤ α_max) :
+    ∃ g : ℝ → ℝ, IntegrableOn g (Ioi 0) ∧ (∀ τ, 0 ≤ g τ) ∧
+      ∀ {L1 α : ℝ}, |L1| ≤ L_max → |α| ≤ α_max → ∀ τ ∈ Ioi (0 : ℝ),
+        ‖fctWarpIntegrand K4 ε c L1 α τ‖ ≤ g τ ∧
+        ‖fctWarpIntegrandDerivL K4 ε c L1 α τ‖ ≤ g τ ∧
+        ‖fctWarpIntegrandDerivAlpha K4 ε c L1 α τ‖ ≤ g τ := by
+  exact fctWarpIntegrand_domK StripKernelChoice.star hK4 _hε hc1 hτ₁ hLm hαm
+
 /-! ### Integrability and parametric differentiation of `fctWarpI` -/
+
+theorem integrableOn_fctWarpIntegrandK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (L1 α : ℝ) :
+    IntegrableOn (fctWarpIntegrandK kind K4 ε c L1 α) (Ioi (0 : ℝ)) := by
+  have hc0 : 0 < c := by linarith
+  obtain ⟨g, hg_int, _, hg_bd⟩ := fctWarpIntegrand_domK kind hK4 hε hc1 hτ₁ (abs_nonneg L1) (abs_nonneg α)
+  exact hg_int.mono' ((fctWarpIntegrand_continuousOnK kind hK4 hc0 hτ₁).aestronglyMeasurable measurableSet_Ioi)
+    (ae_restrict_of_forall_mem measurableSet_Ioi fun τ hτ => (hg_bd le_rfl le_rfl τ hτ).1)
 
 theorem integrableOn_fctWarpIntegrand {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (L1 α : ℝ) :
     IntegrableOn (fctWarpIntegrand K4 ε c L1 α) (Ioi (0 : ℝ)) := by
+  exact integrableOn_fctWarpIntegrandK StripKernelChoice.star hK4 hε hc1 hτ₁ L1 α
+
+theorem integrableOn_fctWarpIntegrandDerivLK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (L1 α : ℝ) :
+    IntegrableOn (fctWarpIntegrandDerivLK kind K4 ε c L1 α) (Ioi (0 : ℝ)) := by
   have hc0 : 0 < c := by linarith
-  obtain ⟨g, hg_int, _, hg_bd⟩ := fctWarpIntegrand_dom hK4 hε hc1 hτ₁ (abs_nonneg L1) (abs_nonneg α)
-  exact hg_int.mono' ((fctWarpIntegrand_continuousOn hK4 hc0 hτ₁).aestronglyMeasurable measurableSet_Ioi)
-    (ae_restrict_of_forall_mem measurableSet_Ioi fun τ hτ => (hg_bd le_rfl le_rfl τ hτ).1)
+  obtain ⟨g, hg_int, _, hg_bd⟩ := fctWarpIntegrand_domK kind hK4 hε hc1 hτ₁ (abs_nonneg L1) (abs_nonneg α)
+  exact hg_int.mono' ((fctWarpIntegrandDerivL_continuousOnK kind hK4 hc0 hτ₁).aestronglyMeasurable measurableSet_Ioi)
+    (ae_restrict_of_forall_mem measurableSet_Ioi fun τ hτ => (hg_bd le_rfl le_rfl τ hτ).2.1)
 
 theorem integrableOn_fctWarpIntegrandDerivL {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (L1 α : ℝ) :
     IntegrableOn (fctWarpIntegrandDerivL K4 ε c L1 α) (Ioi (0 : ℝ)) := by
+  exact integrableOn_fctWarpIntegrandDerivLK StripKernelChoice.star hK4 hε hc1 hτ₁ L1 α
+
+theorem integrableOn_fctWarpIntegrandDerivAlphaK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (L1 α : ℝ) :
+    IntegrableOn (fctWarpIntegrandDerivAlphaK kind K4 ε c L1 α) (Ioi (0 : ℝ)) := by
   have hc0 : 0 < c := by linarith
-  obtain ⟨g, hg_int, _, hg_bd⟩ := fctWarpIntegrand_dom hK4 hε hc1 hτ₁ (abs_nonneg L1) (abs_nonneg α)
-  exact hg_int.mono' ((fctWarpIntegrandDerivL_continuousOn hK4 hc0 hτ₁).aestronglyMeasurable measurableSet_Ioi)
-    (ae_restrict_of_forall_mem measurableSet_Ioi fun τ hτ => (hg_bd le_rfl le_rfl τ hτ).2.1)
+  obtain ⟨g, hg_int, _, hg_bd⟩ := fctWarpIntegrand_domK kind hK4 hε hc1 hτ₁ (abs_nonneg L1) (abs_nonneg α)
+  exact hg_int.mono' ((fctWarpIntegrandDerivAlpha_continuousOnK kind hK4 hc0 hτ₁).aestronglyMeasurable measurableSet_Ioi)
+    (ae_restrict_of_forall_mem measurableSet_Ioi fun τ hτ => (hg_bd le_rfl le_rfl τ hτ).2.2)
 
 theorem integrableOn_fctWarpIntegrandDerivAlpha {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (L1 α : ℝ) :
     IntegrableOn (fctWarpIntegrandDerivAlpha K4 ε c L1 α) (Ioi (0 : ℝ)) := by
-  have hc0 : 0 < c := by linarith
-  obtain ⟨g, hg_int, _, hg_bd⟩ := fctWarpIntegrand_dom hK4 hε hc1 hτ₁ (abs_nonneg L1) (abs_nonneg α)
-  exact hg_int.mono' ((fctWarpIntegrandDerivAlpha_continuousOn hK4 hc0 hτ₁).aestronglyMeasurable measurableSet_Ioi)
-    (ae_restrict_of_forall_mem measurableSet_Ioi fun τ hτ => (hg_bd le_rfl le_rfl τ hτ).2.2)
+  exact integrableOn_fctWarpIntegrandDerivAlphaK StripKernelChoice.star hK4 hε hc1 hτ₁ L1 α
 
 theorem hasDerivAt_fctWarpI_L {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (L1 α : ℝ) :

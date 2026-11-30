@@ -34,6 +34,14 @@ open FormalResearch.SignUncertainty.FctCompD FormalResearch.SignUncertainty.CtOu
 noncomputable def fctDcompAt (K4 c α : ℝ) (ζ : ℂ) : ℂ :=
   Complex.exp (stripCompGExt (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) ζ)
 
+/-- The compensator `D^{(H_0)}_{τ₁}` of `fct:comp-D` for the kernel `kind` (`v = vTotal kind`, `τ₁ = c^{-1/4}`); for `H_CE` the
+leading density is `v₀ = -log r_CE - K₄τ⁴` (`f0Base .ce`). The `.star` case is `fctDcompAt` (`fctDcompAtK_star`). -/
+noncomputable def fctDcompAtK (kind : StripKernelChoice) (K4 c α : ℝ) (ζ : ℂ) : ℂ :=
+  Complex.exp (stripCompGExt (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) ζ)
+
+/-- The star compensator is `fctDcompAt`. -/
+theorem fctDcompAtK_star (K4 c α : ℝ) (ζ : ℂ) : fctDcompAtK .star K4 c α ζ = fctDcompAt K4 c α ζ := rfl
+
 /-- `D_{τ₁}` with the zero-solve value `α = alpha ε c` (`fctDcompAt K4 c (alpha ε c)`); `ε` is a dummy argument (the compensator does not
 depend on `ε`). -/
 noncomputable def fctDcomp (K4 : ℝ) (alpha : ℝ → ℝ → ℝ) : ℝ → ℝ → ℂ → ℂ :=
