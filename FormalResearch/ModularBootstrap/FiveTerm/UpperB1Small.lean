@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpOdd
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperB1Global
+public import FormalResearch.Analysis.ContDiffExtend
 
 /-!
 # `|B_1| + |B_1'| ≤ C(δ + 1/k + M + ε_ψ + 1/c)` for `B_1(a) = B_odd(-â; a)` (`E4`; TeX line 971, `cts:regI-vdC`)
@@ -156,5 +157,93 @@ theorem gamma1Fun_small : ∃ r₀ δ₀ C : ℝ, 0 < r₀ ∧ 0 < δ₀ ∧ 0 <
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.gamma1Fun_small' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms gamma1Fun_small
+
+
+/-- A `C¹` extension of `b1Exp` with the sup bound of `Γ_1` transferred to `B_1` and (Cauchy) to `B_1'`: generic in the sup bound `Bm`.
+Class: proved. -/
+theorem upperB1_global_bound {δ k c Bm : ℝ} {F ψt : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
+    (hΓd : DifferentiableOn ℂ (gamma1Fun δ k c F ψt) (ball (0 : ℂ) (gammaRad r)))
+    (hΓb : ∀ a ∈ ball (0 : ℂ) (gammaRad r), ‖gamma1Fun δ k c F ψt a‖ ≤ Bm) {A : ℝ} (hA : 0 ≤ A)
+    (hAr : A < gammaRad r / 2) :
+    ∃ B1 : ℝ → ℝ, ContDiff ℝ 1 B1 ∧ (∀ a ∈ Icc (-A) A, B1 =ᶠ[𝓝 a] b1Exp δ k c F ψt) ∧
+      ∀ a ∈ Icc (-A) A, |B1 a| ≤ Bm ∧ |deriv B1 a| ≤ Bm / (gammaRad r / 2) := by
+  set ra : ℝ := gammaRad r with hra
+  have hra0 : 0 < ra := gammaRad_pos hr
+  have hcd : ∀ a : ℝ, |a - 0| < ra / 2 → ContDiffAt ℝ 1 (b1Exp δ k c F ψt) a := by
+    intro a ha
+    have ha' : |a| < ra / 2 := by simpa using ha
+    have hmem : (a : ℂ) ∈ ball (0 : ℂ) ra := by
+      rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]; linarith
+    have han : AnalyticAt ℂ (gamma1Fun δ k c F ψt) (a : ℂ) := (hΓd.analyticOnNhd isOpen_ball) _ hmem
+    have h1 : ContDiffAt ℝ 1 (gamma1Fun δ k c F ψt) ((fun a : ℝ => (a : ℂ)) a) := by
+      simpa using han.contDiffAt.restrict_scalars ℝ
+    have h2 : ContDiffAt ℝ 1 (fun a : ℝ => gamma1Fun δ k c F ψt (a : ℂ)) a :=
+      h1.comp a Complex.ofRealCLM.contDiff.contDiffAt
+    exact Complex.reCLM.contDiff.contDiffAt.comp a h2
+  obtain ⟨g, hg, hgf⟩ := FormalResearch.Analysis.exists_contDiff_extend (n := 1) (f := b1Exp δ k c F ψt) (c := 0)
+    (ρ := ra / 2) (by positivity) hcd (by linarith) (by linarith : -A ≤ A) (by linarith)
+  refine ⟨g, hg, hgf, fun a ha => ?_⟩
+  have haA : |a| ≤ A := abs_le.mpr ⟨ha.1, ha.2⟩
+  have ha' : |a| < ra / 2 := lt_of_le_of_lt haA hAr
+  have hmem : (a : ℂ) ∈ ball (0 : ℂ) ra := by
+    rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]; linarith
+  have hgx : g a = b1Exp δ k c F ψt a := (hgf a ha).eq_of_nhds
+  have hasm : ‖(a : ℂ)‖ < ra / 2 := by rw [Complex.norm_real, Real.norm_eq_abs]; exact ha'
+  refine ⟨?_, ?_⟩
+  · rw [hgx]
+    unfold b1Exp
+    exact (Complex.abs_re_le_norm _).trans (hΓb _ hmem)
+  · rw [(hgf a ha).deriv_eq]
+    have hder : ‖deriv (gamma1Fun δ k c F ψt) (a : ℂ)‖ ≤ Bm / (ra / 2) :=
+      norm_deriv_le_of_holo hra0 hΓd hΓb hasm
+    have hhas : HasDerivAt (gamma1Fun δ k c F ψt) (deriv (gamma1Fun δ k c F ψt) (a : ℂ)) (a : ℂ) :=
+      ((hΓd.differentiableAt (isOpen_ball.mem_nhds hmem))).hasDerivAt
+    have hre : HasDerivAt (b1Exp δ k c F ψt) (deriv (gamma1Fun δ k c F ψt) (a : ℂ)).re a :=
+      hhas.real_of_complex
+    rw [hre.deriv]
+    exact (Complex.abs_re_le_norm _).trans hder
+
+/-- **`B_1` of `E4` is `C¹` and small: `|B_1| + |B_1'| ≤ C (δ + 1/k + M + ε_ψ + Ψ/c)`** on `[-A, A]`, `A < gammaRad r / 2`
+(`r ≤ r_0` fixed, `C` depends on `r` only through `r^{-3}` and `gammaRad r^{-1}`).  With `k = c`, `M = C_M λ = O(c^{-2/3})`,
+`ε_ψ = O(δ)` (`δ ≍ c^{-1} log c`) and `Ψ` bounded this is `O(c^{-2/3})`, the clause `|B_1| + |B_1'| ≤ C c^{-2/3}` of `E4`.  The
+hypothesis `‖ψ - ψ_0‖ ≤ ε_ψ` on the complex disc is the input beyond `E0 (ii)` discussed in the module header.  Class: proved. -/
+theorem upperB1_small : ∃ r₀ δ₀ C : ℝ, 0 < r₀ ∧ 0 < δ₀ ∧ 0 < C ∧ ∀ r : ℝ, 0 < r → r ≤ r₀ →
+    ∀ (δ k M εψ Ψ c : ℝ) (F ψ : ℂ → ℂ), 0 < δ → δ < δ₀ → 1 ≤ k → 0 ≤ M → M ≤ 1 → 0 ≤ εψ → εψ ≤ 1 → 0 < c →
+      Ψ ≤ c * gammaRad r →
+      DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) → (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
+      DifferentiableOn ℂ ψ (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψ a‖ ≤ Ψ) →
+      (∀ a ∈ ball (0 : ℂ) r, ‖ψ a - virPsi 0 a‖ ≤ εψ) →
+      ∀ A : ℝ, 0 ≤ A → A < gammaRad r / 2 →
+        ∃ B1 : ℝ → ℝ, ContDiff ℝ 1 B1 ∧ (∀ a ∈ Icc (-A) A, B1 =ᶠ[𝓝 a] b1Exp δ k c F ψ) ∧
+          ∀ a ∈ Icc (-A) A, |B1 a| + |deriv B1 a| ≤
+            (C / r ^ 3) * (1 + 1 / (gammaRad r / 2)) * (δ + 1 / k + M + εψ + Ψ / c) := by
+  obtain ⟨r₀, δ₀, C, hr₀, hδ₀, hC, hsm⟩ := gamma1Fun_small
+  obtain ⟨r₁, δ₁, C₁, hr₁, hδ₁, hC₁, hsm'⟩ := ampB_smooth_le
+  refine ⟨min r₀ r₁, min δ₀ δ₁, C, lt_min hr₀ hr₁, lt_min hδ₀ hδ₁, hC, ?_⟩
+  intro r hr hrr δ k M εψ Ψ c F ψ hδ hδδ hk hM0 hM1 hεψ0 hεψ1 hc hΨc hFd hFb hψd hψb hψε A hA hAr
+  have hrr₀ : r ≤ r₀ := hrr.trans (min_le_left _ _)
+  have hrr₁ : r ≤ r₁ := hrr.trans (min_le_right _ _)
+  have hδ₀' : δ < δ₀ := hδδ.trans_le (min_le_left _ _)
+  have hδ₁' : δ < δ₁ := hδδ.trans_le (min_le_right _ _)
+  have hkpos : 0 < k := lt_of_lt_of_le one_pos hk
+  obtain ⟨hΓd, -⟩ := gamma1Fun_holo_of hr (hsm' r hr hrr₁) δ k M Ψ c F ψ hδ hδ₁' hkpos hc hΨc hFd hFb hψd hψb
+  have hΓb : ∀ a ∈ ball (0 : ℂ) (gammaRad r), ‖gamma1Fun δ k c F ψ a‖ ≤
+      (C / r ^ 3) * (δ + 1 / k + M + εψ + Ψ / c) := fun a ha =>
+    hsm r hr hrr₀ δ k M εψ Ψ c F ψ hδ hδ₀' hk hM0 hM1 hεψ0 hεψ1 hc hΨc hFd hFb hψd hψb hψε a (mem_ball_zero_iff.mp ha)
+  obtain ⟨B1, hB1, hB1f, hB1b⟩ := upperB1_global_bound hr hΓd hΓb hA hAr
+  refine ⟨B1, hB1, hB1f, fun a ha => ?_⟩
+  obtain ⟨h1, h2⟩ := hB1b a ha
+  have hra0 : 0 < gammaRad r / 2 := by have := gammaRad_pos hr; positivity
+  calc |B1 a| + |deriv B1 a| ≤ (C / r ^ 3) * (δ + 1 / k + M + εψ + Ψ / c) +
+        (C / r ^ 3) * (δ + 1 / k + M + εψ + Ψ / c) / (gammaRad r / 2) := add_le_add h1 h2
+    _ = (C / r ^ 3) * (1 + 1 / (gammaRad r / 2)) * (δ + 1 / k + M + εψ + Ψ / c) := by field_simp
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperB1_global_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperB1_global_bound
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperB1_small' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperB1_small
 
 end FormalResearch.ModularBootstrap.FiveTerm
