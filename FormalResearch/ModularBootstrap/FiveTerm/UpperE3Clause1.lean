@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Err
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3AmpDecay
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Xsplit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Comb
 public import FormalResearch.ModularBootstrap.Bessel.VCorollaries
@@ -76,11 +77,13 @@ lemma one_le_k {c x : ℝ} (hc : 1 ≤ c) (hx : xiStar < x) : c ≤ 4 * π * c *
 what makes the exponentially small tails of the descent `O(1/c')`. -/
 theorem e3_clause1 (h₁ : E1) (h₂ : E2) :
     UniformEst fun _ C P c d =>
-      ∃ θ e : ℝ → ℝ, ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
+      (∃ θ e : ℝ → ℝ, ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
         |θ x| ≤ C * c ^ (-(2 / 3) : ℝ) ∧ |e x| ≤ C * ((c * cumulN x)⁻¹ + c⁻¹) ∧
         hhatProf P c d x * Real.exp (c * Lfun x) =
           hankelAmp (delta P.toCutoffParams c) x *
-            (Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x) + e x) := by
+            (Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x) + e x)) ∧
+      ∃ Cd : ℝ, 0 ≤ Cd ∧ ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
+        hankelAmp (delta P.toCutoffParams c) x ≤ Cd * Real.exp (-(2 * π * x)) := by
   obtain ⟨rc, hrc, hcomb⟩ := e3_comb_rep h₁ h₂
   choose! Kst Cer hKst using e3_descent_clean
   obtain ⟨C₃, C₄, hΦall⟩ := edgePhaseData_blaschke
@@ -100,13 +103,17 @@ theorem e3_clause1 (h₁ : E1) (h₂ : E2) :
   have hCc0 : 0 < C_c := by linarith
   obtain ⟨cl, hcl1, hcl⟩ := UpperE1.lam_le_of_large (show 0 < 1 / C_c by positivity)
   have hkt := kTip_pos
+  obtain ⟨Kd, hKd, hdec⟩ := hankelAmp_le (xsplitGap P0.ν0) 1 hr
+  obtain ⟨c₄, hc₄⟩ := eventually_atTop.mp ((tendsto_K_log_div (K := P0.Kδ)).eventually
+    (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 40)))
   refine ⟨max 1 (max (C_c * kTip ^ (-(2 / 3 : ℝ)) + 1) (3 / 2 + Cer (xsplitGap P0.ν0))), le_max_left _ _,
     fun P hP hPR D hD => ?_⟩
   subst hP
   obtain ⟨c₂, hc₂⟩ := hcP' P rfl ⟨hPc, hPR.2.1, hPR.2.2⟩ D hD
-  refine ⟨max (max c₂ c₃) (max (max n₀ cl) 1), fun c hc d hd => ?_⟩
-  have hc2 : c₂ ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
-  have hc3 : c₃ ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
+  refine ⟨max (max (max c₂ c₃) c₄) (max (max n₀ cl) 1), fun c hc d hd => ?_⟩
+  have hc2 : c₂ ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hc))
+  have hc3 : c₃ ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hc))
+  have hc4 : c₄ ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
   have hcn : n₀ ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans ((le_max_right _ _).trans hc))
   have hccl : cl ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans ((le_max_right _ _).trans hc))
   have hc1 : 1 ≤ c := (le_max_right _ _).trans ((le_max_right _ _).trans hc)
@@ -196,7 +203,7 @@ theorem e3_clause1 (h₁ : E1) (h₂ : E2) :
       rw [he2]
       ring
   choose! e he using key
-  refine ⟨fun x => (F (bX x)).im, e, fun x hx => ⟨?_, ?_, ?_⟩⟩
+  refine ⟨⟨fun x => (F (bX x)).im, e, fun x hx => ⟨?_, ?_, ?_⟩⟩, ?_⟩
   · have hFx : ‖F (bX x)‖ ≤ C_c * lam c := (hFb (bX x) (by simp [bX])).1
     have hcp : 0 ≤ c ^ (-(2 / 3 : ℝ)) := (Real.rpow_pos_of_pos hc0 _).le
     rw [lam_eq c hc0] at hFx
@@ -221,6 +228,14 @@ theorem e3_clause1 (h₁ : E1) (h₂ : E2) :
           exact mul_le_mul_of_nonneg_right hCe (inv_nonneg.mpr hc0.le)
       _ ≤ _ := by nlinarith [mul_nonneg hC0 hN]
   · exact (he x hx).2
+  · refine ⟨Kd * delta P.toCutoffParams c ^ (-(1 / 2 : ℝ)), by positivity, fun x hx => ?_⟩
+    have hrx : xiStar + xsplitGap P.ν0 ≤ x := (hc₃ c hc3).trans hx
+    have hxs : xiStar < x := by linarith
+    have hk1 : 1 ≤ 4 * π * c * x / 3 := hc1.trans (one_le_k hc1 hxs)
+    have hδ40 : delta P.toCutoffParams c < 1 / 40 := by rw [hδK]; exact hc₄ c hc4
+    have := hdec (δ := delta P.toCutoffParams c) (x := x) (k := 4 * π * c * x / 3) (F := F) hδ0 hδ40 hrx hk1
+      (fun b hb => (hFD.bd b hb).1) (hFre _)
+    simpa [mul_assoc] using this
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE3.e3_clause1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
