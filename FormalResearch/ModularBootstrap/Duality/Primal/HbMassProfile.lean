@@ -1,7 +1,6 @@
 module
 
-public import FormalResearch.ModularBootstrap.Duality.Primal.HbClustersExtras
-public import FormalResearch.ModularBootstrap.Duality.Primal.HbClustersTheorem
+public import FormalResearch.ModularBootstrap.Duality.Primal.HbClusters
 public import FormalResearch.Complex.HadamardCauchy
 
 /-!

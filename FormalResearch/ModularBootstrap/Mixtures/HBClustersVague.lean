@@ -5,10 +5,10 @@ public import FormalResearch.ModularBootstrap.Mixtures.HBClustersInputs
 /-!
 # The vague-limit input `hvag` of the fixed-weight cluster and mass theorems
 
-`hbSites_vague`: for crossing measures `ν_n` of a fixed-weight problem on `F_n ∪ [τ_n, ∞)` (sites
+`hbSitesSrc_vague` (`hbSites_vague` for a fixed-weight problem): for crossing measures `ν_n` of a common source on `F_n ∪ [τ_n, ∞)` (sites
 `s_{i,n} = ξ̄ c_n - c_* z_i c_n^{1/3} + o(c_n^{1/3})`, `τ_n ≥ ξ̄ c_n - c_* t_m c_n^{1/3} - o(c_n^{1/3})`), the
 Cardy-normalised measures `μ_{ν_n}` satisfy `∫ g dμ_{ν_n} → Σ_k ω_k g(z_k)` for continuous `g` with compact support
-in the window `(a, b)` of `shellHbClusterData D K`.  It is `src_hb_vagueLimit` for `CommonSource.ofProblem prob`,
+in the window `(a, b)` of `shellHbClusterData D K`.  `hbSitesSrc_vague` is `src_hb_vagueLimit`; `hbSites_vague` is the case `CommonSource.ofProblem prob`,
 with `hbQuadMeasure D` evaluated on the window (`integral_hbQuad_window`).
 -/
 
@@ -54,24 +54,25 @@ private instance (D : ShellHBData) : Finite (HbNodes (shellHBToHermiteBiehlerDat
 
 section vague
 
-variable (prob : FixedWeightProblem) (D : ShellHBData) {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
+variable (C : CommonSource) (prob : FixedWeightProblem) (D : ShellHBData) {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
   {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ}
   (hs : ∀ i : HbNodes (shellHBToHermiteBiehlerData D), ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
     |s i n - levelTime (-cStar * i.1) (c n)| ≤ ε * (c n) ^ ((1 : ℝ) / 3))
 
 include hc hs
 
-/-- **Vague limit at the prescribed sites** (`dsl:hb-clusters` input, fixed weight): the `hvag` hypothesis of
-`hb_clusters`, `hb_clusters_prescribed_raw` and `hb_mass_*`, for the window datum `shellHbClusterData D K`. -/
-theorem hbSites_vague (K : ℕ) (hK : D.S.card ≤ K) {a b : ℝ}
+/-- **Vague limit at the prescribed sites** (`dsl:hb-clusters` input, common source): the `hvag` hypothesis of
+`hb_clusters_src`, `hb_clusters_prescribed_raw_src` and `hb_mass_*_src`, for the window datum
+`shellHbClusterData D K`. -/
+theorem hbSitesSrc_vague (K : ℕ) (hK : D.S.card ≤ K) {a b : ℝ}
     (ha_lo : hbZeroEnum D K < a) (ha_hi : a < hbZeroEnum D (K - 1)) (hb : hbZeroEnum D 0 < b)
     {τ : ℕ → ℝ} (hτ : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, levelTime (-cStar * D.tm - ε) (c n) ≤ τ n) :
     ∀ (ν_seq : ℕ → Measure ℝ),
-      (∀ᶠ n in atTop, ∃ meas : AdmissibleCrossingMeasure prob (c n / 12),
+      (∀ᶠ n in atTop, ∃ meas : SourceCrossingMeasure C.src (c n / 12),
         ν_seq n = meas.ν ∧ meas.ν (hbPrescribedSet s n ∪ Ici (τ n))ᶜ = 0) →
       ∀ g : ℝ → ℝ, Continuous g → HasCompactSupport g →
         tsupport g ⊆ Ioo (shellHbClusterData D K hK ha_lo ha_hi hb).a (shellHbClusterData D K hK ha_lo ha_hi hb).b →
-        Tendsto (fun n => ∫ u, g u ∂(spectralMeasure prob (c n) (ν_seq n))) atTop
+        Tendsto (fun n => ∫ u, g u ∂(spectralMeasureSrc C.src (c n) (ν_seq n))) atTop
           (𝓝 (∑ k : Fin (shellHbClusterData D K hK ha_lo ha_hi hb).K,
             (shellHbClusterData D K hK ha_lo ha_hi hb).ω k * g ((shellHbClusterData D K hK ha_lo ha_hi hb).z k))) := by
   intro ν_seq hν g hg hcs hsub
@@ -87,17 +88,16 @@ theorem hbSites_vague (K : ℕ) (hK : D.S.card ≤ K) {a b : ℝ}
       with n h1 h2
     linarith
   have hev := hν.and (hsite_pos.and (hτpos.and ((hc.eventually_gt_atTop 0).and
-    (hc.eventually_ge_atTop (12 * (CommonSource.ofProblem prob).a₀)))))
+    (hc.eventually_ge_atTop (12 * C.a₀)))))
   obtain ⟨N, hN⟩ := eventually_atTop.1 hev
   have hsh : Tendsto (fun j => j + N) atTop atTop := tendsto_add_atTop_nat N
-  have hex : ∀ j, ∃ m : AdmissibleCrossingMeasure prob (c (j + N) / 12),
+  have hex : ∀ j, ∃ m : SourceCrossingMeasure C.src (c (j + N) / 12),
       ν_seq (j + N) = m.ν ∧ m.ν (hbPrescribedSet s (j + N) ∪ Ici (τ (j + N)))ᶜ = 0 :=
     fun j => (hN (j + N) (by omega)).1
   choose m hm using hex
-  let C := CommonSource.ofProblem prob
   let S : SrcHBSequence C D :=
     { c := fun j => c (j + N)
-      meas := fun j => SourceCrossingMeasure.ofAdmissible (m j)
+      meas := m
       s := fun j => hbSiteFun D s (j + N)
       τ := fun j => τ (j + N)
       tendsto_c := hc.comp hsh
@@ -112,33 +112,52 @@ theorem hbSites_vague (K : ℕ) (hK : D.S.card ≤ K) {a b : ℝ}
       s_asymp := fun z hz hzt ε hε => hsh.eventually (hbSiteAsymp_hbSiteFun D hs z hz hzt ε hε)
       τ_lower := fun ε hε => hsh.eventually (hτ ε hε) }
   have hvl := src_hb_vagueLimit C D S g hg hcs
-  have hμ : ∀ j, S.μ j = spectralMeasure prob (c (j + N)) (ν_seq (j + N)) := fun j => by
+  have hμ : ∀ j, S.μ j = spectralMeasureSrc C.src (c (j + N)) (ν_seq (j + N)) := fun j => by
     rw [(hm j).1]
     rfl
-  have h1 : Tendsto (fun j => ∫ u, g u ∂(spectralMeasure prob (c (j + N)) (ν_seq (j + N)))) atTop
+  have h1 : Tendsto (fun j => ∫ u, g u ∂(spectralMeasureSrc C.src (c (j + N)) (ν_seq (j + N)))) atTop
       (𝓝 (∫ u, g u ∂(hbQuadMeasure D))) := by
     refine hvl.congr fun j => ?_
     rw [hμ]
   rw [integral_hbQuad_window D K hK ha_lo ha_hi hb hg hsub] at h1
-  exact (tendsto_add_atTop_iff_nat (f := fun n => ∫ u, g u ∂(spectralMeasure prob (c n) (ν_seq n))) N).1 h1
+  exact (tendsto_add_atTop_iff_nat (f := fun n => ∫ u, g u ∂(spectralMeasureSrc C.src (c n) (ν_seq n))) N).1 h1
+
+/-- **Vague limit at the prescribed sites** (`dsl:hb-clusters` input, fixed weight): the `hvag` hypothesis of
+`hb_clusters`, `hb_clusters_prescribed_raw` and `hb_mass_*`, for the window datum `shellHbClusterData D K`
+(`hbSitesSrc_vague` for `CommonSource.ofProblem prob`). -/
+theorem hbSites_vague (K : ℕ) (hK : D.S.card ≤ K) {a b : ℝ}
+    (ha_lo : hbZeroEnum D K < a) (ha_hi : a < hbZeroEnum D (K - 1)) (hb : hbZeroEnum D 0 < b)
+    {τ : ℕ → ℝ} (hτ : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, levelTime (-cStar * D.tm - ε) (c n) ≤ τ n) :
+    ∀ (ν_seq : ℕ → Measure ℝ),
+      (∀ᶠ n in atTop, ∃ meas : AdmissibleCrossingMeasure prob (c n / 12),
+        ν_seq n = meas.ν ∧ meas.ν (hbPrescribedSet s n ∪ Ici (τ n))ᶜ = 0) →
+      ∀ g : ℝ → ℝ, Continuous g → HasCompactSupport g →
+        tsupport g ⊆ Ioo (shellHbClusterData D K hK ha_lo ha_hi hb).a (shellHbClusterData D K hK ha_lo ha_hi hb).b →
+        Tendsto (fun n => ∫ u, g u ∂(spectralMeasure prob (c n) (ν_seq n))) atTop
+          (𝓝 (∑ k : Fin (shellHbClusterData D K hK ha_lo ha_hi hb).K,
+            (shellHbClusterData D K hK ha_lo ha_hi hb).ω k * g ((shellHbClusterData D K hK ha_lo ha_hi hb).z k))) := by
+  intro ν_seq hν g hg hcs hsub
+  refine hbSitesSrc_vague (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb hτ ν_seq ?_ g hg hcs hsub
+  filter_upwards [hν] with n ⟨meas, h1, h2⟩
+  exact ⟨SourceCrossingMeasure.ofAdmissible meas, h1, h2⟩
 
 end vague
 
 /-- The lower bound on the support threshold needed by `hbSites_vague` for `τ_n = B_n - η_n` or any `τ_n ≥ B_n - η_n`
-with `η_n = o(c_n^{1/3})`, `η_n ≥ 0`. -/
-lemma hbSites_lower_of_sub_eta (prob : FixedWeightProblem) (D : ShellHBData) {c : ℕ → ℝ}
+with `η_n = o(c_n^{1/3})`, `η_n ≥ 0` (any common source). -/
+lemma hbSitesSrc_lower_of_sub_eta (C : CommonSource) (D : ShellHBData) {c : ℕ → ℝ}
     (hc : Tendsto c atTop atTop)
     {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ}
     (hs : ∀ i : HbNodes (shellHBToHermiteBiehlerData D), ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
       |s i n - levelTime (-cStar * i.1) (c n)| ≤ ε * (c n) ^ ((1 : ℝ) / 3))
     {η τ : ℕ → ℝ} (hη_o : Tendsto (fun n => η n / (c n) ^ ((1 : ℝ) / 3)) atTop (𝓝 0))
-    (hτ : ∀ᶠ n in atTop, constrainedThreshold prob (c n) (hbPrescribedSet s n) - η n ≤ τ n)
+    (hτ : ∀ᶠ n in atTop, constrainedThresholdS C.src (c n) (hbPrescribedSet s n) - η n ≤ τ n)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, levelTime (-cStar * D.tm - ε) (c n) ≤ τ n := by
   have hε2 : 0 < ε / 2 := half_pos hε
   have hsmall : ∀ᶠ n in atTop, η n / (c n) ^ ((1 : ℝ) / 3) < ε / 2 :=
     hη_o.eventually (gt_mem_nhds hε2)
-  filter_upwards [hbSites_B_bounds D hc hs prob hε2, hsmall, hτ, hc.eventually_gt_atTop 0]
+  filter_upwards [hbSitesSrc_B_bounds D hc hs C hε2, hsmall, hτ, hc.eventually_gt_atTop 0]
     with n hB hsm hτn hcn
   have h3 : 0 < (c n) ^ ((1 : ℝ) / 3) := Real.rpow_pos_of_pos hcn _
   have hη : η n < ε / 2 * (c n) ^ ((1 : ℝ) / 3) := by
@@ -148,7 +167,31 @@ lemma hbSites_lower_of_sub_eta (prob : FixedWeightProblem) (D : ShellHBData) {c 
     rw [levelTime_sub]; ring
   linarith [hB.1]
 
-/-- The lower bound `B_n ≥ ξ̄ c_n - c_* t_m c_n^{1/3} - o(c_n^{1/3})` as the hypothesis of `hbSites_vague` with `τ = B`. -/
+/-- The lower bound `B_n ≥ ξ̄ c_n - c_* t_m c_n^{1/3} - o(c_n^{1/3})` as the hypothesis of `hbSitesSrc_vague` with `τ = B`. -/
+lemma hbSitesSrc_lower_B (C : CommonSource) (D : ShellHBData) {c : ℕ → ℝ}
+    (hc : Tendsto c atTop atTop)
+    {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ}
+    (hs : ∀ i : HbNodes (shellHBToHermiteBiehlerData D), ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      |s i n - levelTime (-cStar * i.1) (c n)| ≤ ε * (c n) ^ ((1 : ℝ) / 3))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, levelTime (-cStar * D.tm - ε) (c n) ≤
+      constrainedThresholdS C.src (c n) (hbPrescribedSet s n) := by
+  filter_upwards [hbSitesSrc_B_bounds D hc hs C hε] with n hn using hn.1
+
+/-- Fixed-weight form of `hbSitesSrc_lower_of_sub_eta`. -/
+lemma hbSites_lower_of_sub_eta (prob : FixedWeightProblem) (D : ShellHBData) {c : ℕ → ℝ}
+    (hc : Tendsto c atTop atTop)
+    {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ}
+    (hs : ∀ i : HbNodes (shellHBToHermiteBiehlerData D), ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      |s i n - levelTime (-cStar * i.1) (c n)| ≤ ε * (c n) ^ ((1 : ℝ) / 3))
+    {η τ : ℕ → ℝ} (hη_o : Tendsto (fun n => η n / (c n) ^ ((1 : ℝ) / 3)) atTop (𝓝 0))
+    (hτ : ∀ᶠ n in atTop, constrainedThreshold prob (c n) (hbPrescribedSet s n) - η n ≤ τ n)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, levelTime (-cStar * D.tm - ε) (c n) ≤ τ n :=
+  hbSitesSrc_lower_of_sub_eta (CommonSource.ofProblem prob) D hc hs hη_o
+    (by simpa only [CommonSource.ofProblem_src, ofProblem_constrainedThresholdS] using hτ) hε
+
+/-- Fixed-weight form of `hbSitesSrc_lower_B`. -/
 lemma hbSites_lower_B (prob : FixedWeightProblem) (D : ShellHBData) {c : ℕ → ℝ}
     (hc : Tendsto c atTop atTop)
     {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ}
@@ -157,6 +200,7 @@ lemma hbSites_lower_B (prob : FixedWeightProblem) (D : ShellHBData) {c : ℕ →
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, levelTime (-cStar * D.tm - ε) (c n) ≤
       constrainedThreshold prob (c n) (hbPrescribedSet s n) := by
-  filter_upwards [hbSites_B_bounds D hc hs prob hε] with n hn using hn.1
+  simpa only [CommonSource.ofProblem_src, ofProblem_constrainedThresholdS] using
+    hbSitesSrc_lower_B (CommonSource.ofProblem prob) D hc hs hε
 
 end FormalResearch.ModularBootstrap.Mixtures
