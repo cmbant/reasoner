@@ -259,4 +259,106 @@ theorem upperCpre_band :
 #guard_msgs (whitespace := lax) in
 #print axioms upperCpre_band
 
+/-- **`tauHat` at the first site bounds `tauHat` beyond it.**  If `ξ_* < y ≤ x`, `|Ψ_δ| ≤ C_Ψ` on `τ > 0`, then
+`τ̂(x) ≥ τ̂(y) - 2 C_Ψ/c` (`τ = langerTau` is increasing and `τ̂ = τ + c⁻¹ Ψ_δ(τ)`; no monotonicity of `Ψ_δ` is needed).
+Class: proved. -/
+lemma tauHat_ge_of_le {P0 : CutoffParams} {c y x CΨ : ℝ} (hc : 0 < c) (hy : xiStar < y) (hyx : y ≤ x)
+    (hΨ : ∀ τ : ℝ, 0 < τ → |psiDelta (delta P0 c) τ| ≤ CΨ) :
+    tauHat P0 c y - 2 * CΨ / c ≤ tauHat P0 c x := by
+  have hy0 : 0 < y := lt_trans xiStar_pos hy
+  have hx0 : 0 < x := lt_of_lt_of_le hy0 hyx
+  have hτy : 0 < langerTau y := langerTau_pos_of_gt hy
+  have hτx : 0 < langerTau x := langerTau_pos_of_gt (lt_of_lt_of_le hy hyx)
+  have hmono : langerTau y ≤ langerTau x := langerTau_strictMonoOn.monotoneOn (Set.mem_Ioi.2 hy0) (Set.mem_Ioi.2 hx0) hyx
+  have h1 := (abs_le.mp (hΨ _ hτy)).2
+  have h2 := (abs_le.mp (hΨ _ hτx)).1
+  have hci : 0 < c⁻¹ := inv_pos.mpr hc
+  have h1' : c⁻¹ * psiDelta (delta P0 c) (langerTau y) ≤ c⁻¹ * CΨ := mul_le_mul_of_nonneg_left h1 hci.le
+  have h2' : c⁻¹ * (-CΨ) ≤ c⁻¹ * psiDelta (delta P0 c) (langerTau x) := mul_le_mul_of_nonneg_left h2 hci.le
+  have e : 2 * CΨ / c = c⁻¹ * CΨ + c⁻¹ * CΨ := by ring
+  show langerTau y + c⁻¹ * psiDelta (delta P0 c) (langerTau y) - 2 * CΨ / c ≤
+    langerTau x + c⁻¹ * psiDelta (delta P0 c) (langerTau x)
+  rw [e]
+  linarith only [hmono, h1', h2']
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.tauHat_ge_of_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tauHat_ge_of_le
+
+/-- **The band clause of `E4` in its exact form** (`chi1 P0 c d ≤ x`; `cts:regI-vdC`).  Same constants as `upperCpre_band`, with the
+extra constant `D` (`|d| ≤ D c^{-4/3} log c`) entering only `c₀`.  The `E1` facts used are `ξ_* < χ'_1(d)` and
+`τ̂(χ'_1(d)) = λ(|a_1| + d)/κ_comb`; the `E0 (iii)` fact is `|Ψ_δ(τ)| ≤ C_Ψ` for `τ > 0` (all `δ`).  The remaining hypotheses are those of
+`upperCpre_band` (comb remainder `F`, phase `ψt`: the unproved `E0 (ii)` input).  Class: proved under these hypotheses. -/
+theorem upperCpre_band_chi1 :
+    ∃ r a₀ Ψ₀ ρ rx : ℝ, 0 < r ∧ 0 < a₀ ∧ 0 ≤ Ψ₀ ∧ 0 < ρ ∧ 0 < rx ∧
+      ∀ Kδ CM CΨ Ψ D : ℝ, 0 < Kδ → 0 < CM → 0 < CΨ → Ψ₀ ≤ Ψ → 0 < D → ∃ C c₀ : ℝ, 0 < C ∧ 1 < c₀ ∧
+        ∀ (P0 : CutoffParams) (c d x M : ℝ) (F ψt : ℂ → ℂ), P0.Kδ = Kδ → c₀ ≤ c →
+          |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c → M ≤ CM * lam c →
+          DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
+          (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
+          (∀ b ∈ ball (Complex.I / 2) (1 / 32), F (-starRingEnd ℂ b) = starRingEnd ℂ (F b)) →
+          (∀ v : ℝ, (F ((v : ℂ) + Complex.I / 2)).re = 0) →
+          DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
+          (∀ a : ℝ, a < 0 → |a| < a₀ → ψt (a : ℂ) = ((psiUp (delta P0 c) a : ℝ) : ℂ)) →
+          xiStar < chi1 P0 c d → tauHat P0 c (chi1 P0 c d) = lam c * (|airyZero 1| + d) / kappaComb →
+          (∀ τ : ℝ, 0 < τ → |psiDelta (delta P0 c) τ| ≤ CΨ) →
+          chi1 P0 c d ≤ x → x < xiStar + rx →
+          |cpreExp (delta P0 c) c c F ψt x * c ^ (1 / 3 : ℝ) *
+              (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π * (kappaComb * sigmaHat P0 c x) ^ (-(1 / 2) : ℝ)) -
+            combAmp (delta P0 c) x * Rdel (delta P0 c) x| ≤
+            C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P0 c x)⁻¹) *
+              (combAmp (delta P0 c) x * Rdel (delta P0 c) x) := by
+  obtain ⟨r, a₀, Ψ₀, ρ, rx, hr, ha₀, hΨ₀, hρ, hrx, hband⟩ := upperCpre_band
+  refine ⟨r, a₀, Ψ₀, ρ, rx, hr, ha₀, hΨ₀, hρ, hrx, ?_⟩
+  intro Kδ CM CΨ Ψ D hKδ hCM hCΨ hΨ₀Ψ hD
+  obtain ⟨C, c₀, hC, hc₀1, hmain⟩ := hband Kδ CM CΨ Ψ hKδ hCM hCΨ hΨ₀Ψ
+  have hκ := kappaComb_pos
+  have hk : 0 < kTip := by unfold kTip; have := Real.pi_pos; positivity
+  have ha1 : 0 < |airyZero 1| := abs_pos.mpr (airyZero_neg 1).ne
+  have hev : ∀ᶠ c : ℝ in atTop, 6 * D * (c ^ (-(1 / 6) : ℝ)) ^ 7 < |airyZero 1| / 4 ∧
+      2 * CΨ * (c ^ (-(1 / 6) : ℝ)) ^ 2 < |airyZero 1| / (4 * kappaComb) * kTip ^ (-(2 / 3) : ℝ) := by
+    exact (eventually_poly_lt (by norm_num) (by positivity)).and (eventually_poly_lt (by norm_num) (by positivity))
+  obtain ⟨c₁, hc₁⟩ := eventually_atTop.mp hev
+  refine ⟨C, max c₀ c₁, hC, lt_of_lt_of_le hc₀1 (le_max_left _ _), ?_⟩
+  intro P0 c d x M F ψt hKδP hc hd hM hFd hFb hFh hFre hψd hψb hψneg hξ hchi hΨ hxc hxr
+  have hc₀c : c₀ ≤ c := (le_max_left _ _).trans hc
+  have hc1c : c₁ ≤ c := (le_max_right _ _).trans hc
+  have hc1 : 1 < c := lt_of_lt_of_le hc₀1 hc₀c
+  have hc0 : 0 < c := by linarith
+  obtain ⟨e1, e2⟩ := hc₁ c hc1c
+  obtain ⟨hz0, hz1, hz6, hz2, hlam, hlog⟩ := z_facts hc1.le
+  set z : ℝ := c ^ (-(1 / 6) : ℝ) with hzdef
+  have hz8 : c ^ (-(4 / 3) : ℝ) = z ^ 8 := by
+    rw [hzdef, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
+  have hdb : |d| ≤ |airyZero 1| / 4 := by
+    refine hd.trans ?_
+    rw [hz8]
+    have h1 : D * z ^ 8 * Real.log c ≤ D * z ^ 8 * (6 / z) := mul_le_mul_of_nonneg_left hlog (by positivity)
+    have h2 : D * z ^ 8 * (6 / z) = 6 * D * z ^ 7 := by field_simp
+    linarith only [h1, h2, e1]
+  have hdneg : -(|airyZero 1| / 4) ≤ d := (abs_le.mp hdb).1
+  have hge := tauHat_ge_of_le (P0 := P0) (c := c) (y := chi1 P0 c d) (x := x) (CΨ := CΨ) hc0 hξ hxc hΨ
+  rw [hchi] at hge
+  have hlampos : 0 < lam c := by rw [hlam]; positivity
+  have h3 : 2 * CΨ / c ≤ lam c * (|airyZero 1| / 4) / kappaComb := by
+    have e : 2 * CΨ / c = 2 * CΨ * z ^ 6 := by rw [div_eq_mul_inv, ← hz6]
+    rw [e, hlam]
+    have := mul_lt_mul_of_pos_right e2 (pow_pos hz0 4)
+    have e' : kTip ^ (-(2 / 3) : ℝ) * z ^ 4 * (|airyZero 1| / 4) / kappaComb =
+        |airyZero 1| / (4 * kappaComb) * kTip ^ (-(2 / 3) : ℝ) * z ^ 4 := by field_simp
+    rw [e']
+    nlinarith only [this]
+  have h4 : 0 ≤ lam c * (|airyZero 1| / 4 + d) / kappaComb :=
+    div_nonneg (mul_nonneg hlampos.le (by linarith only [hdneg])) hκ.le
+  have h5 : lam c * (|airyZero 1| + d) / kappaComb - lam c * (|airyZero 1| / 4) / kappaComb -
+      lam c * (|airyZero 1| / 2) / kappaComb = lam c * (|airyZero 1| / 4 + d) / kappaComb := by ring
+  have hτhat : lam c * (|airyZero 1| / 2) / kappaComb ≤ tauHat P0 c x := by
+    linarith only [hge, h3, h4, h5]
+  exact hmain P0 c x M F ψt hKδP hc₀c hM hFd hFb hFh hFre hψd hψb hψneg (hξ.trans_le hxc) hxr
+    (hΨ _ (langerTau_pos_of_gt (hξ.trans_le hxc))) hτhat
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCpre_band_chi1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperCpre_band_chi1
+
 end FormalResearch.ModularBootstrap.FiveTerm
