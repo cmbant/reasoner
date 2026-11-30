@@ -117,6 +117,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuSecant
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuLaplace
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuAiryTerms
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuContourBounds
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Contour
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Descent
