@@ -264,7 +264,7 @@ only `limsup_le`); the consumer ports are done (`Mixtures/SourceRigidity`, `Sour
 
 **PM-3** (headline 4; M+M). `pmix:rigidity`(c) and the rest per section 1.1; `gt:2.1`, `gt:2.4`-`gt:2.6` for mixtures. Real-cardinal
 route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match at QIprojects `main` `b4ea36af1`). Two parts:
-- *PM-3A (pairings).* On a vague limit `mu` (support bounded above) of normalised window measures: two-zero designs
+- *PM-3A (pairings).* **Ordinary pairing done** (`Rigidity/CardinalPairing*`): `cardinal_series_pairing` (abstract `ν`: locally finite, `ν (Ioi B) = 0`, `IdealIneq` for every admissible two-zero datum) gives `∫ f_c f_d dν = ⟪c,d⟫` for all real `ℓ²` cardinal series; `cardinal_series_pairing_of_vague` for vague limits; cutoff removal `integrable_integral_le_of_idealIneq`. Open: the `(B-u)`-weighted identity, product exactness, WR factors, abstract recovery. Route as planned: On a vague limit `mu` (support bounded above) of normalised window measures: two-zero designs
   (`twoZeroIdealApprox`, `twoSimpleZeroTransfer_src`; `IdealDatum.Adm` allows any `p`, `q < min(p,0)`, pair sites at the first `K`
   Airy zeros). Extract the cutoff-removal core of `wp_integral_le` (`SeqDesign`) for `IdealIneq` from `idealIneq_of_approx`.
   Integrability of the three moments follows by tail domination by one `W = (u-p)(u-q) P`. Letting `q -> -inf` at each fixed `p`
@@ -502,7 +502,7 @@ W-T2w general m -> PM-T (pmix:hbphase, pmix:hbtap, general-m transfer)          
 | 2 | FIVE-U, INT-2, INT-4 for sources, PM-2 rest | need wave 1 at most |
 | 3 | FIVE-W | |
 | 4 | PA2 one-level, INT-3 (gap part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
-| HB lane 1 | AS1 real (done), ideal cutoff wrapper, PM-3A; node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
+| HB lane 1 | AS1 real (done), ideal cutoff wrapper (done), PM-3A (ordinary pairing done); node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
 | HB lane 2 | PM-3R-leading (reserve-var port done) | leading lower input; bounded-offset clause separate |
 | HB lane 3 | INT-2HB, PA2 HB forms | terminal atom subset first; no FIVE-W for leading HB reserve |
 | HB lane 4 | HB1, PM-5 | full assembly waits for remaining clauses |
