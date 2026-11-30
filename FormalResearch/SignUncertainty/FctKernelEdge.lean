@@ -179,4 +179,36 @@ theorem ctZK_edge_core (kind : StripKernelChoice) {ε : ℝ} (hkε : kindEps kin
     rw [← hP2]
     field_simp
 
+/-- info: 'FormalResearch.SignUncertainty.uctHstar_imag' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms uctHstar_imag
+
+/-- info: 'FormalResearch.SignUncertainty.uctHCE_I_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms uctHCE_I_mul
+
+/-- info: 'FormalResearch.SignUncertainty.stripH0_imag_eq_neg_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms stripH0_imag_eq_neg_norm
+
+/-- info: 'FormalResearch.SignUncertainty.stripH0_norm_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms stripH0_norm_pos
+
+/-- info: 'FormalResearch.SignUncertainty.ctZK_neg_one_imag_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ctZK_neg_one_imag_eq
+
+/-- info: 'FormalResearch.SignUncertainty.ctAK_star' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ctAK_star
+
+/-- info: 'FormalResearch.SignUncertainty.ctAK_eq_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ctAK_eq_exp
+
+/-- info: 'FormalResearch.SignUncertainty.ctZK_edge_core' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ctZK_edge_core
+
 end FormalResearch.SignUncertainty
