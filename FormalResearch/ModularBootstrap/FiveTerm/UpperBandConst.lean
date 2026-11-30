@@ -156,4 +156,16 @@ lemma band_core {x s N m G A0 ρ w E Kc n₀ η Cp ep : ℝ} (hx : 0 < x) (hs : 
 #guard_msgs (whitespace := lax) in
 #print axioms band_core
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.betaTip_eq_kappa_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms betaTip_eq_kappa_mul
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.lam_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms lam_mul
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.sqrt_ratio_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms sqrt_ratio_sub_one
+
 end FormalResearch.ModularBootstrap.FiveTerm
