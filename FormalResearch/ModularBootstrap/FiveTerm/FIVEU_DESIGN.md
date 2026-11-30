@@ -227,6 +227,97 @@ consumer prototypes before freezing U-S; reuse of `virV`. Also:
   might shorten the signed half of E4/A5 (speculative); perturbing the ramped `O(1)` witness or using duality does not give the
   quantitative feasible test.
 
+### 4.7 Package U-S as delivered (`UpperDesign.lean`, `UpperEstimates.lean`; statements only, elaborate, no proofs)
+
+**Files.** `UpperDesign.lean` (definitions + the bridge `langerTau_eq_tauPhase`, proved: it is `langerTau_eq_of_ge`),
+`UpperEstimates.lean` (`E0, E1, E3, E4, E4b, E4c, E5, E6, E7, E8`, the shell `UniformEst`, `UpperAssemblyGoal`). `UpperMainInputs` is
+**unchanged** (design 4.2 change 1 is done by the goal, not the field): `UpperAssemblyGoal` asks for `P : UpperParams` and `I :
+UpperMainInputs (ShiftSource.ofProblem virasoroProblem) Wslit Kedge Gout g1Vir gamma0` with `I.Kδ = P.Kδ`, `I.h0 = h0Vir P`,
+`I.x1 = chi1 P`, `I.xs = xsplit P`, `I.Fc = FcVir`, so the fields are about the concrete comb and an explicit `Fc`. The
+design 4.2 change 2 (Virasoro `c14`) is the choice of `srcVir`. Not stated: `E2` (C11 (2) first part, `log B_D = c'Φ_0 + ΔΦ + Φ_{1,sh}`):
+it needs the K3 continuum potential `Φ_0` and the `Φ_{1,sh}` normalisation `Φ_{1,sh}(i/2) = iπ`, which are not in Lean as
+definitions; E3/E4 as stated do not mention it (their proofs use it), so the E2 package must state it from `cmb:K3` when it starts.
+Not delivered: the FIVE-W outer-input structure (optional item 4), `D_c(v)` (an intermediate of the C14 proof, not a statement), a
+non-vacuity witness.
+
+**Quantifier shell (`UniformEst`).** `∃ r_0>0, ∀ r_*∈(0,r_0], ∃ R (ν0max>0), ∀ (ν_0,K_δ) in range, ∃ C ≥ 1, ∀ (C_buf,C_I,n_0) in range,
+∀ D>0, ∃ c_0, ∀ c' ≥ c_0, ∀ |d| ≤ D c'^{-4/3} log c', S`. `C` depends on `(r_*,ν_0,K_δ)` only, **not** on `C_buf, C_I, n_0, D`: this is
+what A1 needs (`C_buf := 4(C_1+C_2)+1`, `C_1` from `E6`, `C_2` from `E3`, then `C_I ≥ 2C_buf + CIlin`, `n_0 ≥ n0min`), and it is
+the strong reading of "absolute once `c' ≥ c_0(C_buf,C_I,n_0,D)`"; **a reviewer should check it for `E4, E7, E8`** (the TeX says
+absolute only after `c_0(C_buf, C_I, n_0, D)`; independence of the buffers is explicit only for the `η_k²` bound, `E_comb`,
+`E_SD`). The `ν_0max > 0` guard prevents proving an `E_i` vacuously with an empty range. The window radius `r_*` is a top
+quantifier (E4, E7 use `x_- = ξ_* - r_*`; E0 has its own `r_0`: the assembly takes `r_* ≤ min`). Estimates with a genuinely
+`c'`- or buffer-dependent constant carry an inner `∃`: `E5` (`C(c)` of C11 (3)), `E6` (`O_{C_I,C_buf}` of `regII-2side`), `E8`
+(`O_{C_I,n_0}` of `Wtip-vac`). All thresholds in a range are *conjunctive and monotone* (`ν_0 ≤`, `K_δ ≥ Kmin(ν_0)`), so ranges
+of different `E_i` combine by `min`/`max`.
+
+**Definitional choices.**
+* `UpperParams = CutoffParams (ν_0,K_δ) + (C_buf,C_I,n_0)`, positivity fields only; `delta` has the same expression as in
+  `UpperMainInputs`. `Nsplit = ⌊ν_0 c⌋₊`, `jhole = ⌊c/log c⌋₊`, `lam = lambdaComb`.
+* `Mc = c·cumulN + dphi δ/(2π)`; `chiSh a = sInf {x ≥ ξ_* | a - 1/4 ≤ Mc x}` (first crossing); `tauHat = langerTau + c⁻¹ Ψ_δ(langerTau)`,
+  `sigmaHat = tauHat/λ`; `tauHatInv s = sInf {x ≥ ξ_* | s ≤ tauHat x}` (first crossing; `E1` states the defining equation
+  `tauHat (chi1) = λ(|a_1|+d)/κ` and `Mc (chiSh a) = a - 1/4`, which pin the inverses).
+* **`Ψ_δ` (`psiDelta`) is signed**: `τ>0`: `dphi δ (langerTauInv τ)/(3π k_tip √τ)`; `τ<0`: `oddLogF δ (ζ_D(x(τ)))/(3π k_tip √(-τ))`,
+  `oddLogF δ u = Re(log m_δ(u) - log m_δ(-u))/2 - u·Re Tout(-u²)` (odd part of `log F_δ` at the real point `u`; `Tout = psiBase.Tout`,
+  `θ_out(y) = y Tout(y²)` as in `virThetaOutC`; `x(τ) = xOfTauNeg τ` by `sInf`); `τ=0`: `3 c_1(δ)/(8√2)`, `c_1 = Re slope0 (fDelta Gout δ)`.
+  **E-packages must add** (E0): that the three pieces glue to a real-analytic function with a holomorphic extension to
+  `|τ| < τ_0`, `δ`-uniform, with `Ψ_δ(0) = 3c_1/(8√2)`, `Ψ_δ'(0) = γ_δ`, `|γ_δ - γ_0| ≤ Cδ`, and `|Ψ^{(j)}| ≤ C(1+τ)^{-1/2-j}`. The
+  negative-side formula is an honest statement of the TeX ("odd part of `log F_δ(ζ_D(x))`") but it has not been checked
+  numerically against the positive side; if the glue fails, the sign of `Tout` is the first suspect. The complex-`τ` continuation
+  is *not* defined in Lean, only asserted to exist (E0); E4/E7 on the lobe use it through `x ↦ a(x)`, `F_even^exact`.
+* Site curve: `airySite` (U-Ai), **not** `Classical.choose` of `exists_airySiteCurve` (the def is public and has the properties).
+  Deviation from the TeX (`|a(t)|/κ_comb` with `a = θ_Ai^{-1}(..)`), design 4.3.1.
+* `thetaCut t = 1 - smoothTransition (t-1)` (`C^∞`, `1` on `t ≤ 1`, `0` on `t ≥ 2`).
+* `aOfX = Function.invFun (a ↦ Re virXPrime a)` (the CFU parameter `a(x)`, `virXPrime (a(x)) = x`): this reads the paper's `a(x)`
+  as the inverse of the saddle-frequency map of the lower-side chart; E0 states `|a(x)| ≤ a_*`, `virXPrime (a(x)) = x`, `a(x)<0`
+  for `x>ξ_*` on `|x - ξ_*| ≤ r_0`. `sigmaDelta δ a = sInf {σ>0 | virV (-iσ) a = -iη_δ}` (`σ_δ(a) = iV^{-1}(-iη_δ;a)`), `tauReg = c^{1/3}σ_δ`.
+  Neither inverse property is proved here. **Open for the reviewer:** whether `a(x)` is indeed `virXPrime⁻¹` (the TeX does not
+  define it explicitly outside `cts:cauchy-dual` Step 4; the lower-side `virXPrime_eq_virasoroXiInf` suggests so).
+* `B0 s a` is the TeX `B_0` written with `W_slit` instead of `G_outer(-iy)` (`1/G_outer(-iy) = e^{iθ_out}/|G_outer(iy)|`,
+  `|G_outer(iy)| = W_slit(y)`, `OuterS1`): `4(1-y²)/(1+y²)² (sFF'/y²)^{1/2} V_s e^{i(θ_out(y(V)) - ψ_0(a)s)}/W_slit`, with
+  `y = yVirC`, `F = virEdgeFC`, `θ_out = virThetaOutC`, `ψ_0 = virPsi 0`, and `W_slit` extended to complex `v` through `x = F(v)`.
+  `B0ev q a = (B0(√q) + B0(-√q))/2`; `CsubUp` is the TeX secant coefficient with the `a = 0` branch `∂_q B_{0,ev}(0;0)`.
+  **Open:** numerical check `CsubUp ξ_* = (6π)^{1/3}(27 - 16√2) = 11.63693039...` (TeX line 819) against this definition
+  (not run: it needs the CFU germ evaluated); this is the first thing the E4 package should do, since it fixes `q_sub` and hence the
+  heights `η_k`.
+* Heights: `coshm1 P c k` is `cosh(2πη_k) - 1` in all three cases of `cts:design` (`k ≤ n_0`, `n_0<k≤N`, `k>N`), `eta = arcosh(1 + max · 0)/(2π)`,
+  clip inactive by E1 (`0 < coshm1`); `Upsilon` uses `langerK` (`𝒦 = log Q + log tanh(π(x+y)/2)`, `Upper/Ramped/LangerKernel`); `TXi x = Re T_{ξ_*}(x)`
+  (`= y(x)²`: `tanh a tanh b = (cosh(a+b) - cosh(a-b))/(cosh(a+b) + cosh(a-b))`, `cosh πξ_* = √2`, so `T_{ξ_*}^{-3/2} = y^{-3}`; A1 uses this with
+  `|K_edge F_δ(e^{-iψ})| = R_δ |F_δ(iy)|` (`fDelta_edge_ratio`) to identify `hankelAmp = combAmp · R_δ`).
+* `BD = blaschkeT χ'_1 · ∏' j, pairT χ̃_{j+2} ε'_{j+2}`, `h0Vir = EeExt δ · BD`; widths depend on `χ'_k = χ̃_k` (`k ≥ 2`), hence not on `d`.
+* `Wtip = airyWindowProd 1 (a_1 - d) uSite epsU` (`Upper/Window/Product`, `f = 1`); `uSite` for `k > 2N` is `uWKB`, which is `-κ(k-1/4)^{2/3}`
+  (the TeX's `u_k^W`, assumed to be this Airy WKB node: **check against Lemma G** `ut:G`); `epsU = κ σ̂'(χ̃_k) ε'_k` for `2 ≤ k ≤ 2N`.
+* `Fexact`, `Ks`, `Ggeo`, `Pi0`, `Ihalf`, `DeltaI`, `Mker`, `J32`, `Pprim`, `fAiry` follow the TeX displays (`Ihalf` etc. are `∫ over Ioi 0`).
+* `FcVir` is the TeX `F K_c^{(1)} C_*` of C14 (line 1202). **Flag:** `Upper.Window.Cardy.FKc 1 1 c'` (used by the Window files) carries an
+  extra factor `sech²(πξ_*/2)` that the TeX of C14 does not have. One of the two normalisations is off by that constant; since
+  `c14_vacuum` fixes `Fc` through the quotient `V^tot/Fc`, the E-packages and A5 must use the same one. Not resolved here.
+  `FcVir` follows C14 literally.
+
+**Deviations of the statements from the TeX (all in docstrings).**
+* `E1` exports more than `cts:upper-design` (1) (K1(a) hypotheses `|ε'_k| ≤ 1/8`, `ε' ≲ λ`, summability; weighted `M_c` bounds on `x ≥ x_split`;
+  `M_c'' > 0` at quantiles only) and uses `x`-derivatives of `Mc` in place of `(χ^sh)'` (`(χ^sh)' = 1/M_c'(χ^sh)`).
+  Spacing/error/taper bounds are for `1 ≤ k ≤ 4N`, `1 ≤ a ≤ 2N` (the TeX's `N_0 = N_split` case only; the general-`(δ,d,N_0,η_k)` clauses are
+  not exported, as the design allowed).
+* `E3` merges the vertical-loop term into the relative `O(c'^{-1})` error (the loop is `O(c'^{-6}e^{-2πx})`), and **adds** the signed band integral
+  `|∫_{t(x_split)}^∞ ĥ_0 V dt| ≤ C c'^{-4/3} F_c` (design 4.4: A5 cannot integrate by parts the pointwise bound).
+* `E4` takes `C_pre`, `B_1` existentially (smoothness `ContDiff ℝ 1` is part of the statement, since `deriv` of a non-smooth function is `0`); the band
+  ratio is stated as a relative bound; the lobe bound uses `exp(-|v|^{3/2}/C)`. The kernel bounds `E4b` (`cts:Ihalf-bnds`, with the one-sided
+  `ΔI - M` line) and the primitive bound `E4c` are separate, charge-free statements.
+* `E5` has the A3 exports (continuity, `DecayBound`, `StripContinuation`); the Fourier pair is automatic (`fourier_radialLift_eq_hankelTransform`).
+* `E7` writes `E_win = Esm + Xi` existentially, adds the pointwise `Xi` bound in the variable `(1+|σ̂|)^{-1/2}` (the TeX's `n^{-1/3}` on cell `n`), and uses `dx` with the
+  Jacobian `σ̂'(x)` for the TeX `dσ̂`.
+* `E8` states the tail integral in the variable `s = σ̂`, and `Wtip-local` for `A` holomorphic on a ball `ball 0 R'`, `R' > R`, with `|A| ≤ M` on `|u| = R`;
+  integrability of `W` and of the tail integrand is part of the statement (Lean's `∫` is `0` otherwise).
+* `E6` states the floor with `u' = frac(aTilde x)`, `aTilde = sInf {a ≥ 1 | x ≤ χ̃_a}`.
+
+**Open questions for the reviewer.**
+1. The strong constant-independence in `UniformEst` (above) for `E4, E7, E8`; the TeX does not claim it.
+2. The sign/identity of the negative-`τ` formula for `Ψ_δ` and the reading of `a(x)` (`aOfX`), `CsubUp ξ_*` numerics.
+3. The two `F K_c^{(1)}` normalisations (`FcVir` vs `FKc 1 1`).
+4. `E2` is missing; E3/E4's proofs need it, so its statement should be added before the E2 package starts (needs `Φ_0`).
+5. `h0Vir` on `ℝ` uses `EeExt` (defined via `Ee` for `|Im b| < 1/2` and `EeUpper` beyond); `K7`/`E5` only need its real axis, `E3/E4` the strip.
+6. `epsTip` vanishes (Lean `0⁻¹ = 0` handled by `y^{-2} = 0` at `y = 0`) at `x = ξ_*`, whereas the TeX needs `x > ξ_*`; harmless because heights are only used at `k ≥ 2`.
+
 ## 5. Findings on the paper (no statement found false)
 
 * `cts:airy-sum-zero` (proof of `cts:tip-shared` (a)): the proof writes the Hadamard sum rule as `sum_k f(b_k)` with the

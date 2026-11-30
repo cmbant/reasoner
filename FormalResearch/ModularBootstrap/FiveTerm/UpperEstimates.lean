@@ -14,7 +14,7 @@ sections 4.4, 4.6, 4.7.  **Statements only** (`def ... : Prop`): nothing here is
 All estimates share one quantifier shell, `UniformEst`, in the order of the TeX (constants independent of `D` before `D`,
 the threshold `c_0` after `D`):
 
-`∃ r_0 > 0, ∀ r_* ∈ (0, r_0], ∃ (ranges R), ∀ (ν_0, K_δ) in range, ∃ C, ∀ (C_buf, C_I, n_0) in range,
+`∃ r_0 > 0, ∀ r_* ∈ (0, r_0], ∃ (ranges R, with ν0max > 0 so that the range is non-empty), ∀ (ν_0, K_δ) in range, ∃ C, ∀ (C_buf, C_I, n_0) in range,
   ∀ D > 0, ∃ c_0, ∀ c' ≥ c_0, ∀ |d| ≤ D c'^{-4/3} log c', S`.
 
 so `C` depends on `(r_*, ν_0, K_δ)` only (not on `C_buf, C_I, n_0, D, c', d`), which is what the assembly needs
@@ -55,7 +55,7 @@ def ParamRange.ok (R : ParamRange) (P : UpperParams) : Prop :=
 
 /-- The quantifier shell of every estimate (see the module docstring).  `S r_* C P c d` is the statement. -/
 def UniformEst (S : ℝ → ℝ → UpperParams → ℝ → ℝ → Prop) : Prop :=
-  ∃ r0 : ℝ, 0 < r0 ∧ ∀ rs : ℝ, 0 < rs → rs ≤ r0 → ∃ R : ParamRange, ∀ P0 : CutoffParams, R.ok0 P0 →
+  ∃ r0 : ℝ, 0 < r0 ∧ ∀ rs : ℝ, 0 < rs → rs ≤ r0 → ∃ R : ParamRange, 0 < R.ν0max ∧ ∀ P0 : CutoffParams, R.ok0 P0 →
     ∃ C : ℝ, 1 ≤ C ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → R.ok P →
       ∀ D : ℝ, 0 < D → ∃ c0 : ℝ, ∀ c : ℝ, c0 ≤ c → ∀ d : ℝ,
         |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c → S rs C P c d
@@ -253,7 +253,7 @@ with `amp·R = 2|F_δ(iy)| T_{ξ_*}^{-3/2} R_δ(x)`.  The special-function bound
 def E4 : Prop := UniformEst fun rs C P c d =>
   let P0 := P.toCutoffParams
   let δ := delta P0 c
-  ∃ Cpre B1 : ℝ → ℝ,
+  ∃ Cpre B1 : ℝ → ℝ, ContDiff ℝ 1 Cpre ∧ ContDiff ℝ 1 B1 ∧
     (∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P0 c →
         0 < Cpre x ∧ |deriv Cpre x| ≤ C ∧
         |B1 (aOfX x)| + |deriv B1 (aOfX x)| ≤ C * c ^ (-(2 / 3) : ℝ) ∧
@@ -368,7 +368,8 @@ def E8 : Prop := UniformEst fun _ C P c d =>
   let P0 := P.toCutoffParams
   let N := Nsplit P0 c
   (∀ u : ℂ, ‖Wtip P c d u‖ ≤ C * (1 + ‖u‖) ^ (-(3 / 2) : ℝ) * airyEnv u) ∧
-  (|(∫ u : ℝ, (Wtip P c d (u : ℂ)).re) + d - ∑ n ∈ Finset.Icc 2 (2 * N), Pi0 P c n| ≤
+  (Integrable (fun u : ℝ => (Wtip P c d (u : ℂ)).re) ∧
+    |(∫ u : ℝ, (Wtip P c d (u : ℂ)).re) + d - ∑ n ∈ Finset.Icc 2 (2 * N), Pi0 P c n| ≤
       C * (|d| * (lam c + c⁻¹ * Real.log c) + c ^ (-(7 / 3) : ℝ))) ∧
   (∀ n : ℕ, 2 ≤ n → 0 ≤ Pi0 P c n) ∧
   (∃ C' : ℝ, ∑ n ∈ Finset.Icc 2 P.n0, Pi0 P c n ≤ C' * c ^ (-(1 / 3) : ℝ) * delta P0 c) ∧
@@ -387,6 +388,7 @@ def E8 : Prop := UniformEst fun _ C P c d =>
             ∑ k ∈ Finset.Icc 1 N, A (airyZero k : ℂ) * ((Wtip P c d (airyZero k : ℂ)) / (airyAi' (airyZero k) ^ 2 : ℝ))‖ ≤
           C * M * (N : ℝ) ^ (-(4 / 3) : ℝ) * Real.log (2 * N)) ∧
   (let σs := sigmaHat P0 c (xsplit P0 c)
+   IntegrableOn (fun s : ℝ => kappaComb * (Wtip P c d ((-(kappaComb * s) : ℝ) : ℂ)).re) (Ioi σs) ∧
    |(∫ s in Ioi σs, kappaComb * (Wtip P c d ((-(kappaComb * s) : ℝ) : ℂ)).re) -
         (1 / (π * Real.sqrt kappaComb) * σs ^ (-(1 / 2) : ℝ) +
           |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) * σs ^ (-(3 / 2) : ℝ) +
