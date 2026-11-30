@@ -55,7 +55,7 @@ theorem em_sites (P : CutoffParams) : ∃ C : ℝ, 0 ≤ C ∧ ∃ c1 : ℝ, 1 �
   have hKd := P.Kδ_pos
   have hc1' : 1 < c := by nlinarith [sq_nonneg (16 * P.Kδ)]
   have hc0 : 0 < c := by linarith
-  obtain ⟨hA, hr1, hr2, hratio, hMc, hlamA, hclam⟩ := hsite c hcs
+  obtain ⟨hA, hr1, hr2, hratio, hMc, hlamA, hlamA2, hclam⟩ := hsite c hcs
   obtain ⟨hj, hpos⟩ := hcal c hcc
   have hjet : ∀ a : ℝ, 3 / 4 < a → HasDerivAt (chiSh P c) (xj1 P c a) a := fun a ha => (hj a ha).1
   have hmono := chiSh_strictMonoOn hjet hpos
@@ -63,10 +63,10 @@ theorem em_sites (P : CutoffParams) : ∃ C : ℝ, 0 ≤ C ∧ ∃ c1 : ℝ, 1 �
   obtain ⟨hFi, hFeq⟩ := hint c hci b hb
   obtain ⟨hF2c, hF2d⟩ := hdom c hc0 hj hb
   have hbd := integral_Fpp_le (χ := chiSh P c) (χ1 := xj1 P c) (χ2 := xj2 P c)
-    (Fn := fun a => ‖F2c P c b a‖) (g := gX |b.re|) (c := c) (lam := lam c) (A0 := kTip / 4 * c)
+    (Fn := fun a => ‖F2c P c b a‖) (g := gX |b.re|) (c := c) (lam := lam c) (A0 := kTip / 4 * c - 1)
     (K := K) (M := M) (Cφ := Cφ) hjet hpos hmono hF2c.norm (fun a => norm_nonneg _) (gX_nonneg _)
     (gX_le_one _) (integrable_gX _) (by rw [integral_gX, div_le_one Real.pi_pos]; linarith [Real.pi_gt_three])
-    (fun a ha => hF2d a ha) hCφ.le hK (by linarith) hc0 hlam0 hA hr1 hr2 hlamA hclam
+    (fun a ha => hF2d a ha) hCφ.le hK (by linarith) hc0 hlam0 hA (fun a ha haA => hr1 a ha (by linarith)) hr2 hlamA hclam
   obtain ⟨hF2i, hF2int⟩ := hbd
   -- summability of `F(1+n)`
   have hsumm : Summable (fun n : ℕ => (2 : ℂ) * phiZeta (chiSh P c (1 + n) : ℂ) b) := by
