@@ -440,4 +440,54 @@ theorem gt_hb_shrinking_raw_double_fixedWeight (prob : FixedWeightProblem) (D : 
 #guard_msgs (whitespace := lax) in
 #print axioms gt_hb_shrinking_raw_double_fixedWeight
 
+/-- **`dsl:hb-shrinking-raw` at a double node, with the positions from the clusters theorem** (fixed weight, every
+strict level): for every node `z_k ∉ D.S`, the common cluster positions `t*_{k,n}` of `gt_hb_clusters_fixedWeight` exist,
+are double zeros of every weak extremal, and the raw mass of `[t*_{k,n} - h_n, t*_{k,n} + h_n]` satisfies
+`ν_n(...) / (2π V(c/12, t*) J(t*)) → ω_k` under `n^{1/3} η_n / h_n² → 0`. No `tStar` hypothesis is needed. -/
+theorem gt_hb_shrinking_raw_fixedWeight_nonS (prob : FixedWeightProblem) (D : ShellHBData)
+    {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
+    {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ}
+    (hs : ∀ i : HbNodes (shellHBToHermiteBiehlerData D), ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      |s i n - levelTime (-cStar * i.1) (c n)| ≤ ε * (c n) ^ ((1 : ℝ) / 3))
+    (K : ℕ) (hK : D.S.card ≤ K) {a b : ℝ}
+    (ha_lo : hbZeroEnum D K < a) (ha_hi : a < hbZeroEnum D (K - 1)) (hb : hbZeroEnum D 0 < b)
+    (CD : HbClusterData (shellHBToHermiteBiehlerData D)) (hCD : CD = shellHbClusterData D K hK ha_lo ha_hi hb)
+    {η h : ℕ → ℝ} (hη_nn : ∀ᶠ n in atTop, 0 ≤ η n)
+    (hη_o : Tendsto (fun n => η n / (c n) ^ ((1 : ℝ) / 3)) atTop (𝓝 0))
+    (hh_pos : ∀ᶠ n in atTop, 0 < h n) (hh_o : Tendsto h atTop (𝓝 0))
+    (hrate : Tendsto (fun n => (c n) ^ ((1 : ℝ) / 3) * η n / (h n) ^ 2) atTop (𝓝 0))
+    (k : Fin CD.K) (hkS : CD.z k ∉ D.S)
+    {r : ℝ} (hr_pos : 0 < r) (hr_a : CD.a < CD.z k - r) (hr_b : CD.z k + r < CD.b)
+    (hr_sep : ∀ j : Fin CD.K, j ≠ k → r < |CD.z j - CD.z k|)
+    (ν : ℕ → Measure ℝ)
+    (hν : ∀ᶠ n in atTop, ∃ meas : AdmissibleCrossingMeasure prob (c n / 12), ν n = meas.ν ∧
+      meas.ν (hbPrescribedSet s n ∪ Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n) - η n))ᶜ = 0) :
+    ∃ tStar : ℕ → ℝ, Tendsto (fun n => uAiry (c n) (tStar n)) atTop (𝓝 (CD.z k)) ∧
+      (∀ᶠ n in atTop, ∀ gs : ℝ → ℝ,
+        IsWeakExtremal prob (c n) (hbPrescribedSet s n)
+          (constrainedThreshold prob (c n) (hbPrescribedSet s n)) gs →
+        gs (tStar n) = 0 ∧
+        analyticOrderNatAt (psiTilde prob (c n) gs) (chartUT (c n) (tStar n) : ℂ) = 2) ∧
+      Tendsto (fun n => (ν n (Icc (tStar n - h n) (tStar n + h n))).toReal /
+        (2 * Real.pi * prob.cardyV (c n / 12) (tStar n) * jAiry (c n) (tStar n)))
+        atTop (𝓝 (CD.ω k)) := by
+  obtain ⟨tS, hA, -, hC, -, -, -⟩ :=
+    gt_hb_clusters_fixedWeight prob D hc hs K hK ha_lo ha_hi hb CD hCD
+  have hzero : ∀ᶠ n in atTop, ∀ gs : ℝ → ℝ,
+      IsWeakExtremal prob (c n) (hbPrescribedSet s n)
+        (constrainedThreshold prob (c n) (hbPrescribedSet s n)) gs →
+      gs (tS k n) = 0 ∧
+      analyticOrderNatAt (psiTilde prob (c n) gs) (chartUT (c n) (tS k n) : ℂ) = 2 := by
+    filter_upwards [hC] with n hn gs hgs
+    have := hn gs hgs k
+    rw [if_neg hkS] at this
+    exact this
+  have hlim := gt_hb_shrinking_raw_double_fixedWeight prob D hc hs K hK ha_lo ha_hi hb CD hCD hη_nn hη_o
+    hh_pos hh_o hrate k hkS (tStar := fun n => tS k n) (hA k).1 hzero hr_pos hr_a hr_b hr_sep ν hν
+  exact ⟨fun n => tS k n, (hA k).1, hzero, hlim⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.gt_hb_shrinking_raw_fixedWeight_nonS' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gt_hb_shrinking_raw_fixedWeight_nonS
+
 end FormalResearch.ModularBootstrap.Mixtures
