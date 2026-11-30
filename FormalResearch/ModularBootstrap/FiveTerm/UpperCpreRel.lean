@@ -21,7 +21,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 open UpperDesign OuterStrip
 
 /-- **The `B0ev` clause of `C_pre`** (`E4`, `xiStar ≤ x` range, before inserting `a = a(x)`): see the module docstring.
-The tuple `(B, B_e, B_o)` is the amplitude split of `upperCfu_amplitude_split` for the stated `(a, δ, k, ψ, F)` (its link to the
+`B0ev(-a;a)` is real.  The tuple `(B, B_e, B_o)` is the amplitude split of `upperCfu_amplitude_split` for the stated `(a, δ, k, ψ, F)` (its link to the
 Hankel amplitude is `hrel`).  Class: proved. -/
 theorem upperCfu_Cpre_clause :
     ∃ r m δ₀ a₀ Ψ C : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < a₀ ∧ 0 ≤ Ψ ∧ 0 < C ∧
@@ -31,7 +31,7 @@ theorem upperCfu_Cpre_clause :
         (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
         (∀ b ∈ ball (Complex.I / 2) (1 / 32), F (-starRingEnd ℂ b) = starRingEnd ℂ (F b)) →
         F (Complex.I / 2) = 0 → (∀ v : ℝ, (F ((v : ℂ) + Complex.I / 2)).re = 0) →
-        0 < sigmaDelta δ a ∧ 0 < ‖B0ev (-(a : ℂ)) (a : ℂ)‖ ∧ ∃ B Be Bo : ℂ → ℂ,
+        0 < sigmaDelta δ a ∧ 0 < ‖B0ev (-(a : ℂ)) (a : ℂ)‖ ∧ (B0ev (-(a : ℂ)) (a : ℂ)).im = 0 ∧ ∃ B Be Bo : ℂ → ℂ,
           DifferentiableOn ℂ B (ball (0 : ℂ) r) ∧
           DifferentiableOn ℂ Be (ball (0 : ℂ) (r ^ 2)) ∧ DifferentiableOn ℂ Bo (ball (0 : ℂ) (r ^ 2)) ∧
           (∀ s : ℂ, B s = Be (s ^ 2) + Complex.I * s * Bo (s ^ 2)) ∧
@@ -85,7 +85,7 @@ theorem upperCfu_Cpre_clause :
     subst hψeq
     have hlow' : b₀ ≤ ‖B0ev (-(a : ℂ)) (a : ℂ)‖ := hlow a hneg' (ha_ε)
     have hpos : 0 < ‖B0ev (-(a : ℂ)) (a : ℂ)‖ := hb₀.trans_le hlow'
-    refine ⟨hσ, hpos, B, Be, Bo, hBd.mono (ball_subset_ball hrn'), hBed.mono (ball_subset_ball
+    refine ⟨hσ, hpos, hreal, B, Be, Bo, hBd.mono (ball_subset_ball hrn'), hBed.mono (ball_subset_ball
       (pow_le_pow_left₀ hr.le hrn' 2)), hBod.mono (ball_subset_ball (pow_le_pow_left₀ hr.le hrn' 2)),
       hBsplit, fun s hs => hrel s (ball_subset_ball hrn' hs), ?_⟩
     set N : ℝ := ‖B0ev (-(a : ℂ)) (a : ℂ)‖ with hN
@@ -126,7 +126,7 @@ theorem upperCfu_Cpre_clause :
     have hN : ‖B0ev (-(((0 : ℝ)) : ℂ)) (((0 : ℝ)) : ℂ)‖ = L := by
       rw [hB00, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hL]
     have hpos : 0 < ‖B0ev (-(((0 : ℝ)) : ℂ)) (((0 : ℝ)) : ℂ)‖ := by rw [hN]; exact hL
-    refine ⟨hσ, hpos, B, Be, Bo, hBd.mono (ball_subset_ball hrz'), hBed.mono (ball_subset_ball
+    refine ⟨hσ, hpos, by rw [hB00]; exact Complex.ofReal_im L, B, Be, Bo, hBd.mono (ball_subset_ball hrz'), hBed.mono (ball_subset_ball
       (pow_le_pow_left₀ hr.le hrz' 2)), hBod.mono (ball_subset_ball (pow_le_pow_left₀ hr.le hrz' 2)),
       hBsplit, fun s hs => hrel s (ball_subset_ball hrz' hs), ?_⟩
     rw [hN] at hshift
