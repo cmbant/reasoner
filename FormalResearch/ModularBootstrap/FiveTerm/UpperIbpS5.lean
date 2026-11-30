@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpSplit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpFullLine
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpRemLine
 
 /-!
 # S5: the real-line three pieces equal the model integral plus the segment remainder
@@ -128,7 +129,7 @@ For `(M, Ψ)` there are radii `r ≥ rs > 0` and thresholds `η₀, δ₀`; for 
 theorem upperIbp_s5 (M Ψ : ℝ) :
     ∃ r η₀ δ₀ rs : ℝ, 0 < rs ∧ rs ≤ r ∧ 0 < η₀ ∧ 0 < δ₀ ∧
       ∀ s₁ : ℝ, 0 < s₁ → s₁ ≤ 1 → 20 * s₁ ^ 2 ≤ rs ^ 2 →
-        ∃ CR CE c : ℝ, 0 ≤ CR ∧ 0 ≤ CE ∧ 0 < c ∧
+        ∃ CR CE c CK : ℝ, 0 ≤ CR ∧ 0 ≤ CE ∧ 0 < c ∧ 0 ≤ CK ∧
         ∀ (δ k lam a ψ : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → etaDelta δ < η₀ → 0 < k → 1 ≤ lam →
           |a| ≤ s₁ ^ 2 / 4 → Ψ ≤ lam * (s₁ ^ 2 / 4) → DifferentiableOn ℂ F (bandUpper (1 / 8)) →
           (∀ b : ℂ, |b.im - 1 / 2| < 1 / 16 → ‖F b‖ ≤ M) →
@@ -136,7 +137,11 @@ theorem upperIbp_s5 (M Ψ : ℝ) :
           ψt (a : ℂ) = (ψ : ℂ) →
           ∃ E : ℂ, edgePieces δ k lam a s₁ F =
               modelInt δ k lam a ψ s₁ rs F ψt + remInt δ k lam a ψ s₁ rs F ψt + E ∧
-            ‖E‖ ≤ CR / lam ^ 2 + CE * Real.exp (-(lam * c)) := by
+            ‖E‖ ≤ CR / lam ^ 2 + CE * Real.exp (-(lam * c)) ∧
+            ∀ h : ℝ, 0 < h → h ≤ s₁ / 2 → ‖remInt δ k lam a ψ s₁ rs F ψt‖ ≤
+              lam⁻¹ * ((CK * h ^ (-(1 : ℝ) / 2)) *
+                (Real.exp (-(lam * (5 / 12 * h * s₁ ^ 2))) * (2 + 2 * (s₁ / 2 - h)) +
+                  Real.exp (-(lam * (h * ((a + ψ / lam) - h ^ 2 / 3)))) * Real.sqrt (π / (lam * h)))) := by
   obtain ⟨rf, ηf, δf, hrf, hηf, hδf, Hf⟩ := upperIbp_c11_tail_fullLine M Ψ
   obtain ⟨rB, δB, CB, hrB, hδB, hCB, hsm⟩ := ampB_smooth_le
   obtain ⟨r5, m5, M5, hr5, hm5, hM5, hpre⟩ := sigmaDelta_virV_preimage
@@ -174,7 +179,9 @@ theorem upperIbp_s5 (M Ψ : ℝ) :
   have hcmin0 : 0 < cmin := lt_min hcf hc₂0
   set CE : ℝ := 2 * CPf + 2 * Wgl * ((1 + 2 * s₁ ^ 2 + 4 / d) * √(2 * π / d)) + s₁ * D with hCE
   have hCE0 : 0 ≤ CE := by rw [hCE]; have := Real.pi_pos; positivity
-  refine ⟨CRf, CE, cmin, hCR, hCE0, hcmin0, ?_⟩
+  have hCK0 : 0 ≤ remHK (rs ^ 2 / 16) (93 * K / rs ^ 4) (4 * K / rs ^ 3) rs :=
+    remHK_nonneg (by positivity) (by positivity) (by positivity) hrs.le
+  refine ⟨CRf, CE, cmin, remHK (rs ^ 2 / 16) (93 * K / rs ^ 4) (4 * K / rs ^ 3) rs, hCR, hCE0, hcmin0, hCK0, ?_⟩
   intro δ k lam a ψ F ψt hδ hδδ hη hk hlam ha hΨlam hFd hFb hψd hψb hψ
   have hlam0 : 0 < lam := by linarith only [hlam]
   have hδf' : δ < δf := hδδ.trans_le (min_le_left _ _)
@@ -311,7 +318,7 @@ theorem upperIbp_s5 (M Ψ : ℝ) :
     simp only [add_sub_cancel_left]
     rfl
   have h0 : edgePieces δ k lam a s₁ F = (∫ x : ℝ, G ((x : ℂ) + (d : ℂ) * Complex.I) * linePhase lam a s₁ x) + E₁ := hE₁eq
-  refine ⟨E₁ + E₂, ?_, ?_⟩
+  refine ⟨E₁ + E₂, ?_, ?_, ?_⟩
   · rw [h0, hsplit, hrem]
     unfold modelInt
     ring
@@ -356,6 +363,21 @@ theorem upperIbp_s5 (M Ψ : ℝ) :
       _ ≤ CRf / lam ^ 2 + (2 * CPf + 2 * Wgl * ((1 + 2 * s₁ ^ 2 + 4 / d) * √(2 * π / d))) * Real.exp (-(lam * cmin)) +
           s₁ * D * Real.exp (-(lam * cmin)) := add_le_add hE₁' hE₂'
       _ = CRf / lam ^ 2 + CE * Real.exp (-(lam * cmin)) := by rw [hCE]; ring
+  · intro h hh hhd
+    have hahe : (((a + ψ / lam : ℝ)) : ℂ) = ahat a ψ lam := by unfold ahat; push_cast; ring
+    have hah' : -(s₁ ^ 2 / 2) ≤ a + ψ / lam := by
+      have h1 : |a + ψ / lam| ≤ s₁ ^ 2 / 2 := by
+        have := hah
+        rw [← hahe, Complex.norm_real, Real.norm_eq_abs] at this
+        exact this
+      have := neg_abs_le (a + ψ / lam)
+      linarith only [this, h1]
+    have hmain := remLine_bound (B := ampBa δ k F ψt a) (rs := rs) (M := K) (σ := σ) (ψ := ψ) (a := a) (lam := lam)
+      (s₁ := s₁) (h := h) hrs hBd hBM (by rw [hahe]; exact hah8) hσ2 hσ0 hlam0 hs₁ hs20 hah' hh hhd
+    rw [hahe] at hmain
+    unfold remInt
+    rw [← hσ]
+    exact hmain
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_s5' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
