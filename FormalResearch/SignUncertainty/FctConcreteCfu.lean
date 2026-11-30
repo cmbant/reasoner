@@ -394,43 +394,58 @@ noncomputable def concretePhiLambda (K4 ε c lam τ L1 α : ℝ) : ℝ :=
 noncomputable def concretePhiTilde (K4 ε c τ : ℝ) (p : ℝ × ℝ) : ℝ :=
   concretePhiLambda K4 ε c 1 τ p.1 p.2
 
+/-- `concretePhiLambda` for the strip kernel `kind` (the compensator phase `ϑ_D` is that of `vTotal kind`); the `.star` case is
+`concretePhiLambda` (`concretePhiLambdaK_star`). -/
+noncomputable def concretePhiLambdaK (kind : StripKernelChoice) (K4 ε c lam τ L1 α : ℝ) : ℝ :=
+  concretePhiPh τ L1 - c⁻¹ * outerTheta ε τ + lam * c⁻¹ * fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ
+
+/-- `concretePhiTilde` for the strip kernel `kind`; the `.star` case is `concretePhiTilde` (`concretePhiTildeK_star`). -/
+noncomputable def concretePhiTildeK (kind : StripKernelChoice) (K4 ε c τ : ℝ) (p : ℝ × ℝ) : ℝ :=
+  concretePhiLambdaK kind K4 ε c 1 τ p.1 p.2
+
+theorem concretePhiLambdaK_star (K4 ε c lam τ L1 α : ℝ) :
+    concretePhiLambdaK StripKernelChoice.star K4 ε c lam τ L1 α = concretePhiLambda K4 ε c lam τ L1 α := rfl
+
+theorem concretePhiTildeK_star (K4 ε c τ : ℝ) (p : ℝ × ℝ) :
+    concretePhiTildeK StripKernelChoice.star K4 ε c τ p = concretePhiTilde K4 ε c τ p := rfl
+
 lemma concretePhiPh_eq_ntil {τ L1 : ℝ} (hτ : 0 ≤ τ) (hτ2 : τ ^ 2 < rr) :
     concretePhiPh τ L1 = L1 * τ - τ ^ 3 * ntil (τ ^ 2) := by
   unfold concretePhiPh
   rw [integral_hankelEdgeM_eq hτ hτ2]
 
-lemma concretePhiLambda_contDiffOn {K4 ε c lam : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
-    (hτ_le : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : ℝ × (ℝ × ℝ) => concretePhiLambda K4 ε c lam q.1 q.2.1 q.2.2) (Ioi 0 ×ˢ univ) := by
+lemma concretePhiLambda_contDiffOnK (kind : StripKernelChoice) {K4 ε c lam : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ_le : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : ℝ × (ℝ × ℝ) => concretePhiLambdaK kind K4 ε c lam q.1 q.2.1 q.2.2) (Ioi 0 ×ˢ univ) := by
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ))
   have hτ₁ : 0 < τ₁ := Real.rpow_pos_of_pos hc _
   have hcτ : τ₁ ^ 4 * c = 1 := by
     have : τ₁ ^ 4 = c⁻¹ := by rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]; norm_num [Real.rpow_neg_one]
     rw [this]; field_simp
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    (fct_comp_D_part1 kind).choose_spec
   have h0 := hmain hK4 hc hτ₁ hτ_le hcτ (show |(0 : ℝ)| ≤ τ₁ ^ 2 by rw [abs_zero]; positivity)
-  have hva_info := fun α => fctThetaD_vAlpha_eq hK4 hc hτ₁ hτ_le hcτ α
+  have hva_info := fun α => fctThetaD_vAlpha_eqK kind hK4 hc hτ₁ hτ_le hcτ α
   have hv1_cd : ContDiff ℝ (⊤ : ℕ∞) (vAlpha 1 τ₁) := (hva_info 1 0).2.1
   have hv1_cs : HasCompactSupport (vAlpha 1 τ₁) := (hva_info 1 0).2.2
-  have hv0_cd : ContDiff ℝ (⊤ : ℕ∞) (v0 StripKernelChoice.star K4 τ₁) := h0.1.1.add (contDiff_const.mul h0.1.2.1)
-  have hv1b_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 StripKernelChoice.star K4 c τ₁) := h0.1.2.2.2.1.add (contDiff_const.mul h0.1.2.2.2.2.1)
-  have hv0_cs : HasCompactSupport (v0 StripKernelChoice.star K4 τ₁) :=
+  have hv0_cd : ContDiff ℝ (⊤ : ℕ∞) (v0 kind K4 τ₁) := h0.1.1.add (contDiff_const.mul h0.1.2.1)
+  have hv1b_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 kind K4 c τ₁) := h0.1.2.2.2.1.add (contDiff_const.mul h0.1.2.2.2.2.1)
+  have hv0_cs : HasCompactSupport (v0 kind K4 τ₁) :=
     hasCompactSupport_of_support_Ioo (fun t ht => by
       by_contra hnot; apply ht; unfold v0
-      have h1 : v0Base StripKernelChoice.star τ₁ t = 0 := by by_contra hne; exact hnot (h0.2.2.2.1.1 hne)
+      have h1 : v0Base kind τ₁ t = 0 := by by_contra hne; exact hnot (h0.2.2.2.1.1 hne)
       have h2 : v0Marg τ₁ t = 0 := by by_contra hne; exact hnot (h0.2.2.2.1.2.1 hne)
       simp [h1, h2])
-  have hv1b_cs : HasCompactSupport (v1 StripKernelChoice.star K4 c τ₁) :=
+  have hv1b_cs : HasCompactSupport (v1 kind K4 c τ₁) :=
     hasCompactSupport_of_support_Ioo (fun t ht => by
       by_contra hnot; apply ht; unfold v1
-      have h1 : v1Base StripKernelChoice.star c τ₁ t = 0 := by by_contra hne; exact hnot (h0.2.2.2.1.2.2.2.1 hne)
+      have h1 : v1Base kind c τ₁ t = 0 := by by_contra hne; exact hnot (h0.2.2.2.1.2.2.2.1 hne)
       have h2 : v1Marg c τ₁ t = 0 := by by_contra hne; exact hnot (h0.2.2.2.1.2.2.2.2.1 hne)
       simp [h1, h2])
   have hv01_cd := hv0_cd.add hv1b_cd
   have hv01_cs := hv0_cs.add hv1b_cs
-  have hth01_cd : ContDiff ℝ (⊤ : ℕ∞) (fctThetaD (fun s => v0 StripKernelChoice.star K4 τ₁ s +
-      v1 StripKernelChoice.star K4 c τ₁ s)) := contDiff_fctThetaD hv01_cd hv01_cs
+  have hth01_cd : ContDiff ℝ (⊤ : ℕ∞) (fctThetaD (fun s => v0 kind K4 τ₁ s +
+      v1 kind K4 c τ₁ s)) := contDiff_fctThetaD hv01_cd hv01_cs
   have hthα_cd : ContDiff ℝ (⊤ : ℕ∞) (fctThetaD (vAlpha 1 τ₁)) := contDiff_fctThetaD hv1_cd hv1_cs
   have hint_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fun τ : ℝ => ∫ u in (0 : ℝ)..τ, hankelEdgeM u) (Ioi 0) := by
     rw [contDiffOn_infty_iff_deriv_of_isOpen isOpen_Ioi]
@@ -449,8 +464,8 @@ lemma concretePhiLambda_contDiffOn {K4 ε c lam : ℝ} (hK4 : 1 ≤ K4) (hc : 0 
   have hsnd2 : ContDiff ℝ (⊤ : ℕ∞) (fun q : ℝ × (ℝ × ℝ) => q.2.2) := contDiff_snd.snd
   have hbase : ContDiffOn ℝ (⊤ : ℕ∞) (fun q : ℝ × (ℝ × ℝ) =>
       (q.2.1 * q.1 - ∫ u in (0 : ℝ)..q.1, hankelEdgeM u) - c⁻¹ * outerTheta ε q.1 +
-        lam * c⁻¹ * (fctThetaD (fun s => v0 StripKernelChoice.star K4 τ₁ s +
-          v1 StripKernelChoice.star K4 c τ₁ s) q.1 + q.2.2 * fctThetaD (vAlpha 1 τ₁) q.1))
+        lam * c⁻¹ * (fctThetaD (fun s => v0 kind K4 τ₁ s +
+          v1 kind K4 c τ₁ s) q.1 + q.2.2 * fctThetaD (vAlpha 1 τ₁) q.1))
       (Ioi 0 ×ˢ univ) := by
     have h1 := (hsnd1.mul hfst).contDiffOn.sub
       (hint_cd.comp hfst.contDiffOn fun q (hq : q ∈ Ioi (0 : ℝ) ×ˢ (univ : Set (ℝ × ℝ))) => hq.1)
@@ -458,7 +473,7 @@ lemma concretePhiLambda_contDiffOn {K4 ε c lam : ℝ} (hK4 : 1 ≤ K4) (hc : 0 
     have h3 := (contDiff_const (c := lam * c⁻¹)).mul ((hth01_cd.comp hfst).add (hsnd2.mul (hthα_cd.comp hfst)))
     exact (h1.sub h2.contDiffOn).add h3.contDiffOn
   refine hbase.congr fun q _ => ?_
-  unfold concretePhiLambda concretePhiPh vTotal
+  unfold concretePhiLambdaK concretePhiPh vTotal
   have hva_cd : ContDiff ℝ (⊤ : ℕ∞) (vAlpha q.2.2 τ₁) := by
     have hfun : vAlpha q.2.2 τ₁ = fun s => q.2.2 * vAlpha 1 τ₁ s := funext (vAlpha_eq_smul q.2.2 τ₁)
     rw [hfun]; exact contDiff_const.mul hv1_cd
@@ -468,9 +483,14 @@ lemma concretePhiLambda_contDiffOn {K4 ε c lam : ℝ} (hK4 : 1 ≤ K4) (hc : 0 
   have hlin := fctThetaD_linear hv01_cd hv01_cs hva_cd hva_cs 1 1 q.1
   simp only [one_mul] at hlin
   change (q.2.1 * q.1 - ∫ u in (0 : ℝ)..q.1, hankelEdgeM u) - c⁻¹ * outerTheta ε q.1 +
-      lam * c⁻¹ * fctThetaD (fun s => (v0 StripKernelChoice.star K4 τ₁ s +
-        v1 StripKernelChoice.star K4 c τ₁ s) + vAlpha q.2.2 τ₁ s) q.1 = _
+      lam * c⁻¹ * fctThetaD (fun s => (v0 kind K4 τ₁ s +
+        v1 kind K4 c τ₁ s) + vAlpha q.2.2 τ₁ s) q.1 = _
   rw [hlin, (hva_info q.2.2 q.1).1]
+
+lemma concretePhiLambda_contDiffOn {K4 ε c lam : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ_le : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : ℝ × (ℝ × ℝ) => concretePhiLambda K4 ε c lam q.1 q.2.1 q.2.2) (Ioi 0 ×ˢ univ) := by
+  exact concretePhiLambda_contDiffOnK StripKernelChoice.star hK4 hc hτ_le
 
 lemma chartOut_mono_eps {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     {cB cd cR cD cZ cV : ℝ} (hcB : 0 ≤ cB) (hcd : 0 ≤ cd) (hcR : 0 ≤ cR)
@@ -486,7 +506,7 @@ lemma chartOut_mono_eps {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 /-- Packaged uniform `CfuTheta` and `ChartSetup` output from `cfu_chart`, with all bounds
 uniform in `(c, K₄, ε, α)` for `c ≥ c₀(K₄)` (`K₄ τ₁² ≤ 1` and `τ₁ ≤ tau_cut`). -/
-theorem concrete_cfu_exist :
+theorem concrete_cfu_existK (kind : StripKernelChoice) :
     ∃ (M_cfu cB cd cR cD cZ cV C0 τ_lim : ℝ),
       0 ≤ M_cfu ∧ 0 ≤ cB ∧ 0 ≤ cd ∧ 0 ≤ cR ∧ 0 ≤ cD ∧ 0 ≤ cZ ∧ 0 ≤ cV ∧ 0 ≤ C0 ∧ 0 < τ_lim ∧
       τ_lim ≤ 1 / 20 ∧
@@ -497,16 +517,16 @@ theorem concrete_cfu_exist :
           (∀ {lam L1 α x : ℝ}, 0 ≤ x → x ≤ 2.4 →
             τ₁ ^ 3 * (x * ((L1 - ctTheta1 ε / c) / τ₁ ^ 2 - π ^ 2 / 36 * x ^ 2 +
               T.r τ₁ K4 (((L1 - ctTheta1 ε / c) / τ₁ ^ 2, lam, α), x ^ 2))) =
-              concretePhiLambda K4 ε c lam (τ₁ * x) L1 α) ∧
+              concretePhiLambdaK kind K4 ε c lam (τ₁ * x) L1 α) ∧
           ∃ (B d : ℝ × ℝ × ℝ → ℝ) (R Z : (ℝ × ℝ × ℝ) × ℝ → ℝ)
             (S : ChartSetup (ℝ × ℝ × ℝ)),
             S.Ω = OmT τ₁ ∧ S.ℓ = (fun p : ℝ × ℝ × ℝ => p.1) ∧ S.r = T.r τ₁ K4 ∧
             S.ε = C0 * τ₁ ^ 2 ∧ S.cB = cB ∧ S.cd = cd ∧ S.cR = cR ∧ S.cD = cD ∧ S.cZ = cZ ∧ S.cV = cV ∧
             S.B = B ∧ S.d = d ∧ S.R = R ∧ S.Z = Z ∧
             ChartOut cB cd cR cD cZ cV (OmT τ₁) (T.r τ₁ K4) (fun p => p.1) (C0 * τ₁ ^ 2) B d R Z := by
-  let τD := (fct_comp_D_part1 StripKernelChoice.star).choose
+  let τD := (fct_comp_D_part1 kind).choose
   obtain ⟨hτD_pos, hτD_le, _, _, _, _, _, Cth0b, Cth0m, Ctha, Cth1b, Cth1m, _, _, _, _, _,
-    _, _, _, hCth_nn, _, _, hmain⟩ := (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    _, _, _, hCth_nn, _, _, hmain⟩ := (fct_comp_D_part1 kind).choose_spec
   obtain ⟨Mmt, hMmt0, hmt_jc⟩ := jc_concreteMt
   obtain ⟨Mθ, hMθ0, hθ_jc⟩ := jc_concreteThetaT
   obtain ⟨M_cfu, hM_cfu, hMmt_le, hMθ_le, hB0b_le, hB0m_le, hB1b_le, hB1m_le, hBα_le⟩ :
@@ -558,7 +578,7 @@ theorem concrete_cfu_exist :
     calc c⁻¹ = τ₁ ^ 4 * c * c⁻¹ := by rw [hcτ, one_mul]
       _ = τ₁ ^ 4 := by field_simp [hc.ne']
   have hc_τ := hmain hK4 hc hτ₁_pos hτ₁_τD hcτ (show |τ₁ ^ 2| ≤ τ₁ ^ 2 by rw [abs_of_nonneg (sq_nonneg _)])
-  have hva_eq := fctThetaD_vAlpha_eq hK4 hc hτ₁_pos hτ₁_τD hcτ
+  have hva_eq := fctThetaD_vAlpha_eqK kind hK4 hc hτ₁_pos hτ₁_τD hcτ
   -- Construct the 5 `compTheta` lifts
   rcases hc_τ with ⟨hcd_v, hev_v, _, hsupp_v, _, _, _, _, hth_in, _⟩
   rcases hsupp_v with
@@ -597,9 +617,9 @@ theorem concrete_cfu_exist :
   let T : CfuTheta :=
     { mt := concreteMt
       θt := concreteThetaT ε
-      Θ0b := compTheta 2 1 (fctThetaD (v0Base StripKernelChoice.star τ₁)) τ₁
+      Θ0b := compTheta 2 1 (fctThetaD (v0Base kind τ₁)) τ₁
       Θ0m := compTheta 4 1 (fctThetaD (v0Marg τ₁)) τ₁
-      Θ1b := compTheta (-1) c⁻¹ (fctThetaD (v1Base StripKernelChoice.star c τ₁)) τ₁
+      Θ1b := compTheta (-1) c⁻¹ (fctThetaD (v1Base kind c τ₁)) τ₁
       Θ1m := compTheta 1 c⁻¹ (fctThetaD (v1Marg c τ₁)) τ₁
       Θα := compTheta 2 1 (fctThetaD (vAlpha 1 τ₁)) τ₁
       M := M_cfu
@@ -631,9 +651,9 @@ theorem concrete_cfu_exist :
         ctTheta1 ε * (τ₁ * x) + (τ₁ * x) ^ 3 * concreteThetaT ε (τ₁ ^ 2 * x ^ 2) := by
       rw [(concreteThetaT_spec hε).1 (τ₁ * x), show (τ₁ * x) ^ 2 = τ₁ ^ 2 * x ^ 2 by ring]
     -- Compensator decomposition
-    have hv0_cd : ContDiff ℝ (⊤ : ℕ∞) (v0 StripKernelChoice.star K4 τ₁) :=
+    have hv0_cd : ContDiff ℝ (⊤ : ℕ∞) (v0 kind K4 τ₁) :=
       hcd_v.1.add (contDiff_const.mul hcd_v.2.1)
-    have hv1_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 StripKernelChoice.star K4 c τ₁) :=
+    have hv1_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 kind K4 c τ₁) :=
       hcd_v.2.2.2.1.add (contDiff_const.mul hcd_v.2.2.2.2.1)
     have hva_cd : ContDiff ℝ (⊤ : ℕ∞) (vAlpha α τ₁) := by
       have hfun : vAlpha α τ₁ = fun s => α * vAlpha 1 τ₁ s := funext (vAlpha_eq_smul α τ₁)
@@ -641,10 +661,10 @@ theorem concrete_cfu_exist :
     have hva_cs : HasCompactSupport (vAlpha α τ₁) := by
       have hfun : vAlpha α τ₁ = fun s => α * vAlpha 1 τ₁ s := funext (vAlpha_eq_smul α τ₁)
       rw [hfun]; exact hv1a_cs.comp_left (mul_zero _)
-    have hD_lin : fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) (τ₁ * x) =
-        fctThetaD (v0Base StripKernelChoice.star τ₁) (τ₁ * x) +
+    have hD_lin : fctThetaD (vTotal kind K4 c α τ₁) (τ₁ * x) =
+        fctThetaD (v0Base kind τ₁) (τ₁ * x) +
           K4 * fctThetaD (v0Marg τ₁) (τ₁ * x) +
-          fctThetaD (v1Base StripKernelChoice.star c τ₁) (τ₁ * x) +
+          fctThetaD (v1Base kind c τ₁) (τ₁ * x) +
           K4 * fctThetaD (v1Marg c τ₁) (τ₁ * x) +
           α * fctThetaD (vAlpha 1 τ₁) (τ₁ * x) := by
       have h1 := fctThetaD_linear hv0_cd hv0_cs hv1_cd hv1_cs 1 1 (τ₁ * x)
@@ -652,20 +672,20 @@ theorem concrete_cfu_exist :
       have h0 := fctThetaD_linear hcd_v.1 hv0b_cs hcd_v.2.1 hv0m_cs 1 K4 (τ₁ * x)
       have h1' := fctThetaD_linear hcd_v.2.2.2.1 hv1b_cs hcd_v.2.2.2.2.1 hv1m_cs 1 K4 (τ₁ * x)
       simp only [one_mul] at h1 h2 h0 h1'
-      change fctThetaD (fun s => (v0 StripKernelChoice.star K4 τ₁ s +
-        v1 StripKernelChoice.star K4 c τ₁ s) + vAlpha α τ₁ s) (τ₁ * x) = _
-      rw [h2, h1, show v0 StripKernelChoice.star K4 τ₁ = fun s => v0Base StripKernelChoice.star τ₁ s +
+      change fctThetaD (fun s => (v0 kind K4 τ₁ s +
+        v1 kind K4 c τ₁ s) + vAlpha α τ₁ s) (τ₁ * x) = _
+      rw [h2, h1, show v0 kind K4 τ₁ = fun s => v0Base kind τ₁ s +
         K4 * v0Marg τ₁ s from rfl,
-        show v1 StripKernelChoice.star K4 c τ₁ = fun s => v1Base StripKernelChoice.star c τ₁ s +
+        show v1 kind K4 c τ₁ = fun s => v1Base kind c τ₁ s +
         K4 * v1Marg c τ₁ s from rfl]
       rw [h0, h1', (hva_eq α (τ₁ * x)).1]
       ring
-    have e0b : fctThetaD (v0Base StripKernelChoice.star τ₁) (τ₁ * x) = τ₁ ^ 2 * (x ^ 11 * T.Θ0b (x ^ 2)) := by
+    have e0b : fctThetaD (v0Base kind τ₁) (τ₁ * x) = τ₁ ^ 2 * (x ^ 11 * T.Θ0b (x ^ 2)) := by
       have h := hv0b_s.1 x
       rw [inv_one, mul_one, show τ₁ ^ (-(2 : ℤ)) = (τ₁ ^ 2)⁻¹ from by
         rw [zpow_neg, show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]] at h
-      calc fctThetaD (v0Base StripKernelChoice.star τ₁) (τ₁ * x)
-          = τ₁ ^ 2 * ((τ₁ ^ 2)⁻¹ * fctThetaD (v0Base StripKernelChoice.star τ₁) (τ₁ * x)) := by
+      calc fctThetaD (v0Base kind τ₁) (τ₁ * x)
+          = τ₁ ^ 2 * ((τ₁ ^ 2)⁻¹ * fctThetaD (v0Base kind τ₁) (τ₁ * x)) := by
             field_simp [hτ₁_pos.ne']
         _ = τ₁ ^ 2 * (x ^ 11 * T.Θ0b (x ^ 2)) := by rw [h]
     have e0m : fctThetaD (v0Marg τ₁) (τ₁ * x) = τ₁ ^ 4 * (x ^ 11 * T.Θ0m (x ^ 2)) := by
@@ -675,12 +695,12 @@ theorem concrete_cfu_exist :
       calc fctThetaD (v0Marg τ₁) (τ₁ * x)
           = τ₁ ^ 4 * ((τ₁ ^ 4)⁻¹ * fctThetaD (v0Marg τ₁) (τ₁ * x)) := by field_simp [hτ₁_pos.ne']
         _ = τ₁ ^ 4 * (x ^ 11 * T.Θ0m (x ^ 2)) := by rw [h]
-    have e1b : fctThetaD (v1Base StripKernelChoice.star c τ₁) (τ₁ * x) =
+    have e1b : fctThetaD (v1Base kind c τ₁) (τ₁ * x) =
         c⁻¹ * τ₁ ^ (-1 : ℤ) * (x ^ 11 * T.Θ1b (x ^ 2)) := by
       have h := hv1b_s.1 x
       simp only [neg_neg, zpow_one, inv_inv] at h
-      calc fctThetaD (v1Base StripKernelChoice.star c τ₁) (τ₁ * x)
-          = c⁻¹ * τ₁ ^ (-1 : ℤ) * (τ₁ * c * fctThetaD (v1Base StripKernelChoice.star c τ₁) (τ₁ * x)) := by
+      calc fctThetaD (v1Base kind c τ₁) (τ₁ * x)
+          = c⁻¹ * τ₁ ^ (-1 : ℤ) * (τ₁ * c * fctThetaD (v1Base kind c τ₁) (τ₁ * x)) := by
             rw [zpow_neg_one]; field_simp [hc.ne', hτ₁_pos.ne']
         _ = c⁻¹ * τ₁ ^ (-1 : ℤ) * (x ^ 11 * T.Θ1b (x ^ 2)) := by rw [h]
     have e1m : fctThetaD (v1Marg c τ₁) (τ₁ * x) =
@@ -698,7 +718,7 @@ theorem concrete_cfu_exist :
       calc fctThetaD (vAlpha 1 τ₁) (τ₁ * x)
           = τ₁ ^ 2 * ((τ₁ ^ 2)⁻¹ * fctThetaD (vAlpha 1 τ₁) (τ₁ * x)) := by field_simp [hτ₁_pos.ne']
         _ = τ₁ ^ 2 * (x ^ 11 * T.Θα (x ^ 2)) := by rw [h]
-    unfold concretePhiLambda
+    unfold concretePhiLambdaK
     rw [hph, hth, hD_lin, e0b, e0m, e1b, e1m, eα]
     dsimp only [T]
     simp only [CfuTheta.r, CfuTheta.Th, div_eq_mul_inv]
@@ -760,6 +780,26 @@ theorem concrete_cfu_exist :
         hcd0 := hcd
         hcD0 := hcD }
     exact ⟨B, d, R, Z, S, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hout⟩
+
+theorem concrete_cfu_exist :
+    ∃ (M_cfu cB cd cR cD cZ cV C0 τ_lim : ℝ),
+      0 ≤ M_cfu ∧ 0 ≤ cB ∧ 0 ≤ cd ∧ 0 ≤ cR ∧ 0 ≤ cD ∧ 0 ≤ cZ ∧ 0 ≤ cV ∧ 0 ≤ C0 ∧ 0 < τ_lim ∧
+      τ_lim ≤ 1 / 20 ∧
+      ∀ {K4 ε c : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → 0 < c →
+        let τ₁ := c ^ (-(1 / 4 : ℝ))
+        τ₁ ≤ τ_lim → K4 * τ₁ ^ 2 ≤ 1 →
+        ∃ T : CfuTheta, T.M = M_cfu ∧ T.mt = concreteMt ∧ T.θt = concreteThetaT ε ∧
+          (∀ {lam L1 α x : ℝ}, 0 ≤ x → x ≤ 2.4 →
+            τ₁ ^ 3 * (x * ((L1 - ctTheta1 ε / c) / τ₁ ^ 2 - π ^ 2 / 36 * x ^ 2 +
+              T.r τ₁ K4 (((L1 - ctTheta1 ε / c) / τ₁ ^ 2, lam, α), x ^ 2))) =
+              concretePhiLambda K4 ε c lam (τ₁ * x) L1 α) ∧
+          ∃ (B d : ℝ × ℝ × ℝ → ℝ) (R Z : (ℝ × ℝ × ℝ) × ℝ → ℝ)
+            (S : ChartSetup (ℝ × ℝ × ℝ)),
+            S.Ω = OmT τ₁ ∧ S.ℓ = (fun p : ℝ × ℝ × ℝ => p.1) ∧ S.r = T.r τ₁ K4 ∧
+            S.ε = C0 * τ₁ ^ 2 ∧ S.cB = cB ∧ S.cd = cd ∧ S.cR = cR ∧ S.cD = cD ∧ S.cZ = cZ ∧ S.cV = cV ∧
+            S.B = B ∧ S.d = d ∧ S.R = R ∧ S.Z = Z ∧
+            ChartOut cB cd cR cD cZ cV (OmT τ₁) (T.r τ₁ K4) (fun p => p.1) (C0 * τ₁ ^ 2) B d R Z := by
+  exact concrete_cfu_existK StripKernelChoice.star 
 
 /-- info: 'FormalResearch.SignUncertainty.concrete_cfu_exist' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
