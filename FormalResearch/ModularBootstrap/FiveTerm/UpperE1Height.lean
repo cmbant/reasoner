@@ -294,20 +294,21 @@ lemma coshm1II_facts (P : UpperParams) {c x : ℝ} (hc : 1 < c) (hx : xiStar < x
     rw [e]
     nlinarith only [h1]
 
-theorem heights_high (P : UpperParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+theorem heights_high : ∃ C : ℝ, 0 < C ∧ ∀ P : UpperParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
       0 < coshm1 P c k ∧ eta P c k < 1 / 4 ∧ eta P c k ^ 2 ≤ C * lam c * (k : ℝ) ^ (2 / 3 : ℝ) := by
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P.toCutoffParams
-  obtain ⟨c1r, hc1r, hr⟩ := radius_le P.toCutoffParams
   have hpi := Real.pi_pos
   have hC1 : 0 < C1c := Real.cosh_pos _
   have hS1 := one_lt_S1c
   set Kr : ℝ := max (√2) (7 * (C1c * π * (S1c + 1)) / 8) with hKr
   have hKr0 : 0 < Kr := lt_of_lt_of_le (by positivity) (le_max_left _ _)
+  refine ⟨Kr, hKr0, fun P => ?_⟩
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P.toCutoffParams
+  obtain ⟨c1r, hc1r, hr⟩ := radius_le P.toCutoffParams
   set s0 : ℝ := Real.cosh (π / 2) - 1 - √2 with hs0
   have hs0pos : 0 < s0 := by linarith [one_add_sqrt_two_lt_cosh]
   have hCb := P.one_le_Cbuf
-  refine ⟨Kr, hKr0, max (max (max c1q c1r) ((16 * P.Kδ) ^ 2 + 2)) (max (max ((3 * P.Cbuf / s0) ^ 2 + 1) ((2 * P.Cbuf) ^ 2 + 1)) (2 * P.n0 / P.ν0 + 2)), ?_, fun c hc k hk => ?_⟩
+  refine ⟨max (max (max c1q c1r) ((16 * P.Kδ) ^ 2 + 2)) (max (max ((3 * P.Cbuf / s0) ^ 2 + 1) ((2 * P.Cbuf) ^ 2 + 1)) (2 * P.n0 / P.ν0 + 2)), ?_, fun c hc k hk => ?_⟩
   · have := P.Kδ_pos
     refine le_trans ?_ (le_max_of_le_left (le_max_right _ _))
     nlinarith [sq_nonneg (16 * P.Kδ)]
