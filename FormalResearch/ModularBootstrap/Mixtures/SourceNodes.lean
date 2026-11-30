@@ -564,7 +564,7 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
       _ = 4 * C_fb * c' := by ring
   have hς_arc' := sigma_arc_of_scale_src Q hb_pos hc'_ge1 hR_ub_b hς_arc
   have hYV_env : YVEnvBound (psiTildeSrc C.src c' g) c' R L :=
-    hYVat hc'_YV hR_thr hR_bv hR_ub_b hg hT_lo_0 hT_hi_AThr
+    hYVat hc'_YV hR_thr hR_bv hR_ub_b (Q.isSlackZero hc'_Q hg) hT_lo_0 hT_hi_AThr
   have hPN := pnodes_lb_and_thetaSrc Q hc'_Q hR_48 hR_ub (Q.isSlackZero hc'_Q hg) hT_hi_AThr hT_A2.le hT_a1 hB2 hN
     P rfl rfl rfl rfl rfl rfl
   refine ⟨{

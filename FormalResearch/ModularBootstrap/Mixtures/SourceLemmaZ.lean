@@ -50,8 +50,8 @@ def YVInputAtForSrcThr (src : ShiftSource) (A_thr b : ℝ)
       A_thr ≤ R →
       b ^ 2 * c' ^ (2 / 3 : ℝ) ≤ R →
       R + 1 ≤ chartACAt b c' ^ 2 →
-      ∀ ⦃g : ℝ → ℝ⦄,
-        src.IsWeaklyFeasible (c' / 12) T g →
+      ∀ ⦃η : ℝ⦄ ⦃g : ℝ → ℝ⦄,
+        src.IsSlackFeasible (c' / 12) T η g →
         virasoroDeltaChart c' 0 ≤ T →
         T ≤ virasoroDeltaChart c' (-A_thr) →
         YVEnvBound (Ψ c' g) c' R
@@ -224,7 +224,7 @@ lemma uniform_band_boundFor_src_thr {C : CommonSource} (Q : LemmaQSrcData C)
     (hR_thr : A_thr ≤ R)
     (hR_lo : b ^ 2 * c' ^ (2 / 3 : ℝ) ≤ R)
     (hR_hi : R + 1 ≤ chartACAt b c' ^ 2)
-    {g : ℝ → ℝ} (hg_wf : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {η : ℝ} {g : ℝ → ℝ} (hg_wf : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_lo : virasoroDeltaChart c' 0 ≤ T)
     (hT_hi : T ≤ virasoroDeltaChart c' (-A_thr)) :
     let M := C.src.cardyNorm (c' / 12) g
@@ -247,7 +247,7 @@ lemma uniform_band_boundFor_src_thr {C : CommonSource} (Q : LemmaQSrcData C)
   have hc'_yv_base : yvThresh pg A_thr ≤ c' :=
     ywThresh_ge_yv ((le_max_left _ _).trans hc'_yv)
   have hg : TestClass C.src (c' / 12) g := hg_wf.1
-  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := Q.cardyNorm_pos hc'_cq hg_wf
+  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := hg_wf.2.1
   have hg_nn : ∀ t ∈ Ici T, 0 ≤ g t := hg_wf.2.2.2
   have h2bV_c0 : 2 * b ^ 2 ≤ w.c₀ / 2 := hScale.trans (min_le_left _ _)
   have hACb_sq : chartACAt b c' ^ 2 = 2 * b ^ 2 * c' ^ (2 / 3 : ℝ) := chartACAt_sq b c' hc'_pos.le
@@ -430,8 +430,8 @@ lemma uniform_band_boundFor_src_thr {C : CommonSource} (Q : LemmaQSrcData C)
   have hc16_le1 : c' ^ (-(1 / 6 : ℝ)) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos hc'_ge1 (by norm_num)
   have hT_hi_R : T ≤ virasoroDeltaChart c' (-R) := hT_le_ΔR
-  have hB1_nn := bandB1Src_nonneg_thr Q hA_pos.le hc'_cq hR_thr hR_le_AC (Q.isSlackZero hc'_cq hg_wf) hT_lo hT_hi_R
-  have hB2_nn := bandB2Src_nonneg_thr Q hA_pos hc'_cq hR_thr hR_le_AC (Q.isSlackZero hc'_cq hg_wf) hT_le_ΔR
+  have hB1_nn := bandB1Src_nonneg_thr Q hA_pos.le hc'_cq hR_thr hR_le_AC hg_wf hT_lo hT_hi_R
+  have hB2_nn := bandB2Src_nonneg_thr Q hA_pos hc'_cq hR_thr hR_le_AC hg_wf hT_le_ΔR
   have hCY_nn : 0 ≤ tebBandConst P_R := (tebBandConst_pos P_R).le
   calc ‖tildeWW C.src.w c' g ζ‖
       ≤ M * (tebBandConst P_R * c' ^ (-(5 / 6 : ℝ)) *
@@ -458,7 +458,7 @@ theorem yvInputForSrc_of_scaleCompat_thr {C : CommonSource} (Q : LemmaQSrcData C
   let C_fac : ℝ := max 1 C.F.d⁻¹ * Q.C_rat
   let C_fb : ℝ := max 1 (C_fac * C_B * C_band)
   let c_YV : ℝ := max 10000 (max Q.cQ (max (ywThreshSrc C langerChartSpec_virasoro A_thr) c_Z))
-  refine ⟨C_fb, c_YV, le_max_left _ _, le_max_left _ _, fun {c' T R} hc' hR_thr hR_lo hR_hi {g} hg hT_lo hT_hi => ?_⟩
+  refine ⟨C_fb, c_YV, le_max_left _ _, le_max_left _ _, fun {c' T R} hc' hR_thr hR_lo hR_hi {η g} hg hT_lo hT_hi => ?_⟩
   have hc'_10000 : 10000 ≤ c' := (le_max_left _ _).trans hc'
   have hc'_cQ : Q.cQ ≤ c' := ((le_max_left _ _).trans (le_max_right _ _)).trans hc'
   have hc'_yv : ywThreshSrc C langerChartSpec_virasoro A_thr ≤ c' :=
@@ -469,7 +469,7 @@ theorem yvInputForSrc_of_scaleCompat_thr {C : CommonSource} (Q : LemmaQSrcData C
   have ha := Q.a0_le hc'_cQ
   have hAt := C.at_ ha
   have hg0 := hAt.testClass_prob hg.1
-  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := Q.cardyNorm_pos hc'_cQ hg
+  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := hg.2.1
   have hc'_prob : max 1 (max (24 * C.F.prob.totalShift) (24 * C.a₀)) ≤ c' :=
     max_le (by linarith) (max_le (Q.hcQ_prob_shift.trans hc'_cQ) (Q.hcQ_src_shift.trans hc'_cQ))
   have hM0_pos : 0 < C.F.prob.cardyNorm (c' / 12) g :=
@@ -482,8 +482,8 @@ theorem yvInputForSrc_of_scaleCompat_thr {C : CommonSource} (Q : LemmaQSrcData C
   have hT_le_ΔR : T ≤ virasoroDeltaChart c' (-R) :=
     hT_hi.trans ((Q.deltaChart_strictAnti hc'_pos).antitoneOn
       ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith [hA]⟩ (by linarith))
-  have hB1_nn := bandB1Src_nonneg_thr Q hA.le hc'_cQ hR_thr hR_le_AC (Q.isSlackZero hc'_cQ hg) hT_lo hT_le_ΔR
-  have hB2_nn := bandB2Src_nonneg_thr Q hA hc'_cQ hR_thr hR_le_AC (Q.isSlackZero hc'_cQ hg) hT_le_ΔR
+  have hB1_nn := bandB1Src_nonneg_thr Q hA.le hc'_cQ hR_thr hR_le_AC hg hT_lo hT_le_ΔR
+  have hB2_nn := bandB2Src_nonneg_thr Q hA hc'_cQ hR_thr hR_le_AC hg hT_le_ΔR
   set B_src := bandB1Src C.src c' R T g + bandB2Src C.src c' R g
   set Λ_src : ℝ := C_band * (c' ^ (1 / 3 : ℝ) * B_src + 1)
   have hΛ_src_ge1 : 1 ≤ Λ_src := by

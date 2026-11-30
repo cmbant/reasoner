@@ -34,7 +34,7 @@ theorem yvInputForSrc_uniform {C : CommonSource} (Q : LemmaQSrcData C) {A_cap b 
   obtain ⟨C_fb, c₀, hC_fb, hc₀, hY⟩ := yvInputForSrc_of_scaleCompat_thr Q hA hb_pos hb_le hScale
   have hb2 : 0 < b ^ 2 := by positivity
   refine ⟨C_fb, max c₀ ((A_cap / b ^ 2) ^ (3 / 2 : ℝ)), hC_fb, hc₀.trans (le_max_left _ _), ?_⟩
-  intro A_thr hA_thr hA_le c' T R hc' hR_thr hR_lo hR_hi g hg hT_lo hT_hi
+  intro A_thr hA_thr hA_le c' T R hc' hR_thr hR_lo hR_hi η g hg hT_lo hT_hi
   have hc'_pos : 0 < c' := by
     have := Q.hcQ_10000
     have h1 : 10000 ≤ c₀ := hc₀

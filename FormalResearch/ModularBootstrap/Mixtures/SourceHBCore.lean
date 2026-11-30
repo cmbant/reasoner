@@ -112,7 +112,7 @@ noncomputable def bootstrapHB_core_src {C : CommonSource} (Q : LemmaQSrcData C)
         ≤ C_fb * (4 * c') := mul_le_mul_of_nonneg_left h1 (by linarith)
       _ = 4 * C_fb * c' := by ring
   have hYV_env : YVEnvBound (psiTildeSrc C.src c' g) c' R L :=
-    hYVat hc'_YV hR_thr hR_bv hR_ub_b hg hT_lo_0 hT_hi_AThr
+    hYVat hc'_YV hR_thr hR_bv hR_ub_b (Q.isSlackZero hc'_Qenv hg) hT_lo_0 hT_hi_AThr
   have hL0 : 0 ≤ L := zero_le_one.trans hL_lb
   refine ⟨{
     c := c'
