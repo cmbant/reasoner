@@ -32,15 +32,25 @@ open FormalResearch.ModularBootstrap.Crossing
 open FormalResearch.ModularBootstrap.Bessel
 open FormalResearch.ModularBootstrap.Mixtures
 
-/-- **Theorem INT-1 (`int:atom`)** for any `CommonSource` (covering `(H_w)`, `(H_{w,mix})`,
-and dominated atomic sources) and any abstract sufficient density floor `W`. -/
-theorem int_atom_common (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMomentFloor W) :
+/-- **Theorem INT-1 (`int:atom`), exact-target form** for any `CommonSource` and any abstract sufficient
+density floor `W`.  The starting measure is an arbitrary positive measure `lamR` on `[T, ∞)` with finite
+Laplace transform, the reserve `δ ρ` below it and the counting bound of `int:counting`
+(`commonSource_counting_bound`); the output is an integer counting measure on `[T, ∞)` with the same
+thermal moments as `lamR`.  The crossing equation is not used: a caller with a crossing measure
+`σ + lamR` (for a fixed integer `σ`) obtains an integer crossing measure `σ + νZ`.  See
+`int_atom_common` for the crossing-measure form. -/
+theorem int_atom_lam (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMomentFloor W) :
     ∃ K a₁ : ℝ, 0 < K ∧ max C.a₀ 24 ≤ a₁ ∧
       ∀ {a T δ : ℝ}, a₁ ≤ a → a / 8 ≤ T → 0 < δ → δ ≤ 1 →
-        ∀ (meas : SourceCrossingMeasure C.src a), meas.ν (Ici T)ᶜ = 0 →
+        ∀ (lamR : Measure ℝ),
+        (∀ {β : ℝ}, 0 < β → IntegrableOn (fun t => Real.exp (-2 * π * β * t)) (Ici 0) lamR) →
+        lamR (Ici T)ᶜ = 0 →
         (ENNReal.ofReal δ •
           (volume.withDensity fun t => ENNReal.ofReal (C.src.cardyDensity a t)).restrict (Ici T) ≤
-            meas.ν) →
+            lamR) →
+        (∀ R : ℝ, 1 ≤ R →
+          lamR.real (Icc T R) ≤
+            3 * C.src.tv * R ^ ((C.src.w : ℝ) / 2) * Real.exp (6 * π * a + 4 * π * Real.sqrt (a * R))) →
         ∀ (M : ℕ → ℕ), (∀ k, 1 ≤ M k) →
           (∀ k : ℕ, 1 ≤ k →
             let B_prev := T + ((k - 1 : ℕ) : ℝ)
@@ -50,8 +60,11 @@ theorem int_atom_common (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMom
             K * H_k / Real.log P_k ≤ (M k : ℝ)) →
           (∀ k : ℕ, 1 ≤ k → ∀ s : ℝ, T + ((k - 1 : ℕ) : ℝ) ≤ s →
             W (M k) ≤ (δ / 8) * C.src.cardyDensity a s) →
-          ∃ measZ : SourceCrossingMeasure C.src a,
-            measZ.ν (Ici T)ᶜ = 0 ∧ IsIntegerCounting measZ.ν := by
+          ∃ νZ : Measure ℝ, νZ (Ici T)ᶜ = 0 ∧ IsIntegerCounting νZ ∧
+            (∀ {β : ℝ}, 0 < β →
+              IntegrableOn (fun t => Real.exp (-2 * π * β * t)) (Ici 0) νZ) ∧
+            (∀ {β : ℝ}, 0 < β →
+              ∫ t, thermalDiff C.src.w β t ∂νZ = ∫ t, thermalDiff C.src.w β t ∂lamR) := by
   obtain ⟨c_vac, a_star, hc_vac_pos, ha_star_ge, hrho_lb⟩ := commonSource_cardyDensity_lower C
   let wR : ℝ := (C.src.w : ℝ)
   let c0 : ℝ := max (1 : ℝ) (wR / 2)
@@ -62,30 +75,24 @@ theorem int_atom_common (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMom
   let K : ℝ := 2 * (C_exp + 2)
   let a₁ : ℝ := max (max C.a₀ 24) (max (max a_star (8 * max 1 wR)) (Real.log (max C_const 1) + 1))
   have hK_pos : 0 < K := by dsimp [K, C_exp]; have := sonineRepairConst_nonneg; positivity
-  refine ⟨K, a₁, hK_pos, le_max_left _ _, fun {a T δ} ha hT hδ0 hδ1 meas hsupp hres M hM1 hM_ord hM_fl => ?_⟩
+  refine ⟨K, a₁, hK_pos, le_max_left _ _, fun {a T δ} ha hT hδ0 hδ1 lamR hlap hsupp hres hcount_fn M hM1 hM_ord hM_fl => ?_⟩
   have ha0 : C.a₀ ≤ a := (le_max_left _ _).trans ((le_max_left _ _).trans ha)
   have ha24 : 24 ≤ a := (le_max_right _ _).trans ((le_max_left _ _).trans ha)
   have ha_star : a_star ≤ a := (le_max_left _ _).trans ((le_max_left _ _).trans ((le_max_right _ _).trans ha))
   have ha8w : 8 * max 1 wR ≤ a := (le_max_right _ _).trans ((le_max_left _ _).trans ((le_max_right _ _).trans ha))
   have ha_const : Real.log (max C_const 1) + 1 ≤ a := (le_max_right _ _).trans ((le_max_right _ _).trans ha)
   have ha_pos : 0 < a := by linarith
-  have hT_max : max 1 wR ≤ T := by
-    have : 8 * max 1 wR ≤ 8 * T := by linarith
-    linarith
-  have ha_ge_c0 : max C.a₀ (max 1 wR) ≤ a :=
-    max_le ha0 (max_le (by linarith) (by have := le_max_right 1 wR; linarith))
-  have hcount := commonSource_counting_bound C ha_ge_c0 hT_max meas hsupp
   let X := Set.Ici T
   have hEmb : MeasurableEmbedding (Subtype.val : X → ℝ) :=
     MeasurableEmbedding.subtype_coe measurableSet_Ici
   have hT_pos : 0 < T := by linarith
-  let S := atomShellSetup C ha0 hT_pos hδ0 hδ1 meas hsupp hres
-  have hsig : SigmaFinite S.ν0 := atomShellSetup_sigmaFinite C ha0 hT_pos hδ0 hδ1 meas hsupp hres
+  let S := atomShellSetup C ha0 hT_pos hδ0 hδ1 lamR hlap hsupp hres
+  have hsig : SigmaFinite S.ν0 := atomShellSetup_sigmaFinite C ha0 hT_pos hδ0 hδ1 lamR hlap hsupp hres
   have hcells : ∀ (j : ℕ) (Sg lam : Measure X), S.Inv j Sg lam →
       ∃ (ι : Type) (_ : Fintype ι) (U : ι → Set X) (μ σ Rp Rm : ι → Measure X),
         S.CellStep j lam U μ σ Rp Rm := fun j Sg lam hInv =>
     atom_cell_step C hW hc_vac_pos ha0 ha24 hT hδ0 hδ1
-      (fun {t'} ht' => hrho_lb ha_star ht') meas hsupp hres hcount.2 ha_const M hM1 hM_ord hM_fl
+      (fun {t'} ht' => hrho_lb ha_star ht') lamR hlap hsupp hres hcount_fn ha_const M hM1 hM_ord hM_fl
       j Sg lam hInv
   obtain ⟨σ, hσ_atom, _, _, hσ_e_int, hσ_K⟩ := @ShellSetup.shell_inv _ _ _ _ S hsig hcells
   let νℤ : Measure ℝ := Measure.map Subtype.val (Measure.sum σ)
@@ -105,25 +112,11 @@ theorem int_atom_common (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMom
     exact (integrable_map_measure hcont_e.aestronglyMeasurable hEmb.measurable.aemeasurable).2
       (hσ_e_int ⟨β, hβ⟩)
   have hνℤ_cross : ∀ {β : ℝ}, 0 < β →
-      ∫ t in Ici 0, thermalDiff C.src.w β t ∂νℤ =
-        ∫ t in Ioi 0, thermalDiff C.src.w β t * C.src.cardyDensity a t := fun {β} hβ => by
-    have hae_0 : ∀ᵐ t ∂νℤ, t ∈ Ici (0 : ℝ) := by
-      have := measure_eq_zero_iff_ae_notMem.1 hνℤ_supp
-      filter_upwards [this] with t ht
-      exact le_trans (by linarith) (not_not.mp ht)
-    rw [Measure.restrict_eq_self_of_ae_mem hae_0]
+      ∫ t, thermalDiff C.src.w β t ∂νℤ = ∫ t, thermalDiff C.src.w β t ∂lamR := fun {β} hβ => by
     have hcont_K : Continuous (fun t : ℝ => thermalDiff C.src.w β t) := by unfold thermalDiff; fun_prop
     rw [integral_map hEmb.measurable.aemeasurable hcont_K.aestronglyMeasurable]
     exact hσ_K ⟨β, hβ⟩
-  let measZ : SourceCrossingMeasure C.src a :=
-    { ν := νℤ
-      supp_nonneg := by
-        have hsub : Iio (0 : ℝ) ⊆ (Ici T)ᶜ := fun t ht => by
-          simp only [Set.mem_compl_iff, Set.mem_Ici, not_le]; linarith [Set.mem_Iio.mp ht]
-        exact measure_mono_null hsub hνℤ_supp
-      finite_laplace := hνℤ_laplace
-      crossing := hνℤ_cross }
-  refine ⟨measZ, hνℤ_supp, ?_⟩
+  refine ⟨νℤ, hνℤ_supp, ?_, hνℤ_laplace, hνℤ_cross⟩
   classical
   have hσ_unpack : ∀ j : ℕ, ∃ (ι : Type) (_ : Fintype ι) (x : ι → X) (d : ι → ℕ),
       (∀ i, 1 ≤ d i ∧ x i ∈ closure (S.Ω (j + 2)) \ S.Ω j) ∧
@@ -230,6 +223,57 @@ theorem int_atom_common (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMom
       simp [hfeq, heq_y, hyA]
     · simp [hfeq]
 
+/-- **Theorem INT-1 (`int:atom`)** for any `CommonSource` (covering `(H_w)`, `(H_{w,mix})`,
+and dominated atomic sources) and any abstract sufficient density floor `W`, in crossing-measure form:
+the case `σ = 0` of `int_atom_lam`, with the counting bound `commonSource_counting_bound`. -/
+theorem int_atom_common (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMomentFloor W) :
+    ∃ K a₁ : ℝ, 0 < K ∧ max C.a₀ 24 ≤ a₁ ∧
+      ∀ {a T δ : ℝ}, a₁ ≤ a → a / 8 ≤ T → 0 < δ → δ ≤ 1 →
+        ∀ (meas : SourceCrossingMeasure C.src a), meas.ν (Ici T)ᶜ = 0 →
+        (ENNReal.ofReal δ •
+          (volume.withDensity fun t => ENNReal.ofReal (C.src.cardyDensity a t)).restrict (Ici T) ≤
+            meas.ν) →
+        ∀ (M : ℕ → ℕ), (∀ k, 1 ≤ M k) →
+          (∀ k : ℕ, 1 ≤ k →
+            let B_prev := T + ((k - 1 : ℕ) : ℝ)
+            let B_next := T + ((k + 1 : ℕ) : ℝ)
+            let H_k := a + B_next + Real.log (1 / δ) + (C.src.w : ℝ)
+            let P_k := a * B_prev
+            K * H_k / Real.log P_k ≤ (M k : ℝ)) →
+          (∀ k : ℕ, 1 ≤ k → ∀ s : ℝ, T + ((k - 1 : ℕ) : ℝ) ≤ s →
+            W (M k) ≤ (δ / 8) * C.src.cardyDensity a s) →
+          ∃ measZ : SourceCrossingMeasure C.src a,
+            measZ.ν (Ici T)ᶜ = 0 ∧ IsIntegerCounting measZ.ν := by
+  obtain ⟨K, a₁, hK, ha₁, hmain⟩ := int_atom_lam C hW
+  refine ⟨K, max a₁ (8 * max 1 (C.src.w : ℝ)), hK, ha₁.trans (le_max_left _ _),
+    fun {a T δ} ha hT hδ0 hδ1 meas hsupp hres M hM1 hM_ord hM_fl => ?_⟩
+  have ha1 : a₁ ≤ a := (le_max_left _ _).trans ha
+  have ha8 : 8 * max 1 (C.src.w : ℝ) ≤ a := (le_max_right _ _).trans ha
+  have ha0 : C.a₀ ≤ a := (le_max_left _ _).trans (ha₁.trans ha1)
+  have hmax1 : (1 : ℝ) ≤ max 1 (C.src.w : ℝ) := le_max_left _ _
+  have hT_max : max 1 (C.src.w : ℝ) ≤ T := by linarith
+  have hcount := commonSource_counting_bound C (max_le ha0 (by linarith)) hT_max meas hsupp
+  obtain ⟨νZ, hZsupp, hZint, hZlap, hZcross⟩ := hmain ha1 hT hδ0 hδ1 meas.ν
+    (fun {β} hβ => meas.finite_laplace hβ) hsupp hres hcount.2 M hM1 hM_ord hM_fl
+  have hae_0 : ∀ᵐ t ∂νZ, t ∈ Ici (0 : ℝ) := by
+    have := measure_eq_zero_iff_ae_notMem.1 hZsupp
+    filter_upwards [this] with t ht
+    exact le_trans (by have : (0 : ℝ) ≤ a / 8 := by linarith
+                       linarith) (not_not.mp ht)
+  have hae_0' : ∀ᵐ t ∂meas.ν, t ∈ Ici (0 : ℝ) := by
+    have := measure_eq_zero_iff_ae_notMem.1 hsupp
+    filter_upwards [this] with t ht
+    exact le_trans (by have : (0 : ℝ) ≤ a / 8 := by linarith
+                       linarith) (not_not.mp ht)
+  refine ⟨⟨νZ, ?_, hZlap, fun {β} hβ => ?_⟩, hZsupp, hZint⟩
+  · exact measure_mono_null (fun t ht => by
+      simp only [Set.mem_compl_iff, Set.mem_Ici, not_le]
+      have : (0 : ℝ) ≤ a / 8 := by linarith
+      linarith [Set.mem_Iio.mp ht]) hZsupp
+  · rw [Measure.restrict_eq_self_of_ae_mem hae_0, hZcross hβ,
+      ← Measure.restrict_eq_self_of_ae_mem hae_0']
+    exact meas.crossing hβ
+
 /-- **Theorem INT-1 (`int:atom`)**, concrete Chebyshev instantiation with
 `W(M) = 8 (M + 1)^{5/2}` (`cheb_explicit`). -/
 theorem int_atom_cheb_explicit (C : CommonSource) :
@@ -296,6 +340,10 @@ theorem int_atom_fixedWeight (prob : FixedWeightProblem) :
     hmain ha hT hδ0 hδ1 smeas hsupp hres M hM1 hM_ord hM_fl
   exact ⟨⟨smeasZ.ν, smeasZ.supp_nonneg, smeasZ.finite_laplace,
     fun {β} hβ => by simpa [C] using smeasZ.crossing hβ⟩, hsZ_supp, hsZ_cnt⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.Integrality.int_atom_lam' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Integrality.int_atom_lam
 
 /-- info: 'FormalResearch.ModularBootstrap.Integrality.int_atom_common' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
