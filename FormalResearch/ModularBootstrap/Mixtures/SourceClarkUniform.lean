@@ -254,7 +254,7 @@ theorem twoEdgeInstance_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
           exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
             ⟨by linarith [hR'_mem.2], by linarith [hR'_mem.1, hR'_mem.2]⟩
             ⟨by linarith [huT_Ioo.1], huT_Ioo.2.le⟩ hR'_uT
-        exact (hQ3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_R').2.trans hdl_bd
+        exact le_trans (hQ3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_R').2 (by rw [add_zero]; exact hdl_bd)
       · rw [hnode1]; exact hũ_near
     have hB2 : QuantC1B2HoldsClark (airyRatio u₁) δ κ C₁' (psiTildeSrc C.src c' g) u_T :=
       hQuant c' hc'_1 u₁ hu₁K _ u_T ũ hyp
