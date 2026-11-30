@@ -85,6 +85,21 @@ lemma src_ray_lintegral (C : CommonSource) {c T : ℝ} (hAt : C.F.At (c / 12)) (
 #guard_msgs (whitespace := lax) in
 #print axioms src_ray_lintegral
 
+/-- The ray integral `∫_T^∞ g V` of a test nonnegative on `[T, ∞)` (`T > 0`) is at most `M[g]`. -/
+lemma ray_integral_le_cardyNorm (C : CommonSource) {c T : ℝ} (hAt : C.F.At (c / 12)) (hT : 0 < T)
+    {g : ℝ → ℝ} (hg : TestClass C.src (c / 12) g) (hnn : ∀ t, T ≤ t → 0 ≤ g t) :
+    (∫ t in Ioi T, g t * C.src.cardyV (c / 12) t) ≤ C.src.cardyNorm (c / 12) g := by
+  have h1 : (∫ t in Ioi T, g t * C.src.cardyV (c / 12) t) =
+      ∫ t in Ioi T, |g t| * C.src.cardyV (c / 12) t := by
+    refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+    simp only [abs_of_nonneg (hnn t (le_of_lt ht))]
+  rw [h1]
+  unfold ShiftSource.cardyNorm
+  refine setIntegral_mono_set hg.int_cardy ?_ ?_
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact mul_nonneg (abs_nonneg _) (hAt.pos_V ht).le
+  · exact Filter.Eventually.of_forall fun t ht => lt_trans hT ht
+
 /-- `B(c) - η > 0` for large `c` uniformly in `0 < η ≤ H(c)`. -/
 lemma eventually_B_sub_pos (C : CommonSource) (D : ShellHBData) (F : HBSiteFamily D) {H : ℝ → ℝ}
     (hHo : H =o[atTop] fun c : ℝ => c ^ ((1 : ℝ) / 3)) :
@@ -126,16 +141,7 @@ theorem int_hb_reserve_ratio (C : CommonSource) (D : ShellHBData) (F : HBSiteFam
   set M := C.src.cardyNorm (c / 12) g with hMdef
   set I := ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c / 12) t with hI
   set P := ∫ t in Ioi T, g t * C.src.cardyV (c / 12) t with hPdef
-  have hPM : P ≤ M := by
-    have h1 : P = ∫ t in Ioi T, |g t| * C.src.cardyV (c / 12) t := by
-      refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
-      simp only [abs_of_nonneg (hnn t (Or.inr (le_of_lt ht)))]
-    rw [h1, hMdef]
-    unfold ShiftSource.cardyNorm
-    refine setIntegral_mono_set hg.int_cardy ?_ ?_
-    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-      exact mul_nonneg (abs_nonneg _) (hAt.pos_V ht).le
-    · exact Filter.Eventually.of_forall fun t ht => lt_trans hTpos ht
+  have hPM : P ≤ M := ray_integral_le_cardyNorm C hAt hTpos hg (fun t ht => hnn t (Or.inr ht))
   have hM : 0 < M := hP.trans_le hPM
   have hsites : ∀ z ∈ D.S, z ≠ D.tm → 0 ≤ g (F.s c z) := fun z hz hzt =>
     hnn _ (Or.inl ⟨z, ⟨hz, hzt⟩, rfl⟩)
