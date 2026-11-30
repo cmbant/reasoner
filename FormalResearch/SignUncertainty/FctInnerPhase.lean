@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctConcreteCfu
+public import FormalResearch.SignUncertainty.FctInnerEdgeK
 public import FormalResearch.SignUncertainty.FctInnerCoord
 public import FormalResearch.SignUncertainty.FctInnerB1
 public import FormalResearch.SignUncertainty.FctWarpZero
@@ -41,173 +42,19 @@ local notation "∞'" => ((⊤ : ℕ∞) : WithTop ℕ∞)
 
 /-! ### 1. Exact edge factorization of `fctWarpIntegrand` -/
 
-lemma edgeS_eq_neg_exp_mul {τ : ℝ} (hτ : 0 < τ) :
-    edgeS τ = -((τ ^ (-(5 / 2 : ℝ)) : ℝ) : ℂ) * Complex.exp ((-(π / 4 : ℝ) : ℂ) * Complex.I) := by
-  rw [edgeS_eq]
-  have harg : (((τ : ℂ) * Complex.I)).arg = π / 2 :=
-    Complex.arg_eq_pi_div_two_iff.mpr ⟨by simp, by simpa using hτ⟩
-  have hne : (τ : ℂ) * Complex.I ≠ 0 := mul_ne_zero (Complex.ofReal_ne_zero.mpr hτ.ne') Complex.I_ne_zero
-  have hnorm : ‖(τ : ℂ) * Complex.I‖ = τ := by
-    rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hτ]
-  have hlogc : Complex.log ((τ : ℂ) * Complex.I) = ((Real.log τ : ℝ) : ℂ) + ((π / 2 : ℝ) : ℂ) * Complex.I := by
-    apply Complex.ext
-    · simp [Complex.log_re]
-    · simp [Complex.log_im, harg]
-  have hcpow : ((τ : ℂ) * Complex.I) ^ (5 / 2 : ℂ) =
-      ((τ ^ (5 / 2 : ℝ) : ℝ) : ℂ) * Complex.exp (Complex.I * ((5 * π / 4 : ℝ) : ℂ)) := by
-    rw [Complex.cpow_def_of_ne_zero hne, hlogc]
-    have hadd : (↑(Real.log τ) + ↑(π / 2) * Complex.I) * (5 / 2 : ℂ) =
-        ((Real.log τ * (5 / 2 : ℝ) : ℝ) : ℂ) + Complex.I * ((5 * π / 4 : ℝ) : ℂ) := by
-      push_cast; ring
-    rw [hadd, Complex.exp_add, ← Complex.ofReal_exp, ← Real.rpow_def_of_pos hτ]
-  have hexp5 : Complex.exp (Complex.I * ((5 * π / 4 : ℝ) : ℂ)) =
-      -Complex.exp (Complex.I * ((π / 4 : ℝ) : ℂ)) := by
-    rw [show Complex.I * ((5 * π / 4 : ℝ) : ℂ) = Complex.I * ((π / 4 : ℝ) : ℂ) + (π : ℂ) * Complex.I by
-      push_cast; ring, Complex.exp_add, Complex.exp_pi_mul_I]
-    ring
-  rw [hcpow, hexp5, Real.rpow_neg hτ.le]
-  have hexp_inv : (Complex.exp (Complex.I * ((π / 4 : ℝ) : ℂ)))⁻¹ =
-      Complex.exp ((-(π / 4 : ℝ) : ℂ) * Complex.I) := by
-    rw [← Complex.exp_neg]; congr 1; push_cast; ring
-  rw [mul_neg, inv_neg, mul_inv, hexp_inv]
-  push_cast
-  ring
-
-/-- Exact edge amplitude `a(τ)` on `τ > 0`:
-`K₀(iτ, ξ₁) A_ε(iτ) = exp(i(c Φ̃(τ; L₁, α) - π/4)) · concreteEdgeAmp K4 c L1 α τ`. -/
-noncomputable def concreteEdgeAmp (K4 c L1 α τ : ℝ) : ℂ :=
-  let v := vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))
-  Complex.exp (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ)) + (v τ : ℂ)) *
-    ((uctM τ * ‖uctHstar (Complex.I * (τ : ℂ))‖ / Real.sqrt (6 / π ^ 2 * uctMderiv τ) : ℝ) : ℂ) *
-    ((1 : ℂ) - (L1 : ℂ) * phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ))
+/-- Exact edge amplitude `a(τ)` on `τ > 0` (the `.star` instance of `concreteEdgeAmpK`). -/
+noncomputable def concreteEdgeAmp (K4 c L1 α τ : ℝ) : ℂ := concreteEdgeAmpK .star K4 c L1 α τ
 
 /-- **`(fct:K0A-edge)` / `(fct:inner-symbols)` (b)**: exact imaginary-axis factorization of `fctWarpIntegrand`
-for every `τ > 0` (`ε = ±1`, `0 < c`). -/
+for every `τ > 0` (`ε = ±1`, `0 < c`); the `.star` instance of `fctWarpIntegrandK_eq_edge`. -/
 theorem fctWarpIntegrand_eq_edge {K4 ε c L1 α τ : ℝ} (hε : ε = 1 ∨ ε = -1) (hc : 0 < c) (hτ : 0 < τ) :
     fctWarpIntegrand K4 ε c L1 α τ =
       Complex.exp (Complex.I * ((c * concretePhiTilde K4 ε c τ (L1, α) - π / 4 : ℝ) : ℂ)) *
-        concreteEdgeAmp K4 c L1 α τ := by
-  set a := c ^ (-(1 / 12 : ℝ))
-  set v := vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))
-  have hξ : 0 < fctXi1 L1 := by unfold fctXi1; positivity
-  have hlog : Real.log (π ^ 2 * fctXi1 L1) = L1 := by
-    unfold fctXi1
-    rw [mul_div_cancel₀ _ (pow_ne_zero 2 Real.pi_ne_zero), Real.log_exp]
-  have hm_ne : (uctM τ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (uctM_pos hτ).ne'
-  have hsg : stripG ((τ : ℂ) * Complex.I) + (L1 : ℂ) * phiKill a ((τ : ℂ) * Complex.I) =
-      -((uctM τ : ℂ)) * ((1 : ℂ) - (L1 : ℂ) * phiKill a ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)) := by
-    rw [stripG_imag_eq_neg_m hτ.ne', abs_of_pos hτ]
-    have hm_eq : hankelEdgeM τ = uctM τ := rfl
-    rw [hm_eq]; field_simp [hm_ne]; ring
-  have h1sub_pos : (1 : ℂ) - Complex.I * (τ : ℂ) ≠ 0 := fun h => by
-    have := congrArg Complex.re h; simp at this
-  have hR_cancel : (1 - Complex.I * (τ : ℂ)) ^ (5 / 2 : ℂ) * edgeR τ = 1 := by
-    rw [edgeR_eq]
-    have hpow0 : (1 - (τ : ℂ) * Complex.I) ^ (5 / 2 : ℂ) ≠ 0 := by
-      rw [Ne, Complex.cpow_eq_zero_iff]
-      rintro ⟨h, -⟩; apply h1sub_pos; linear_combination h
-    rw [show Complex.I * (τ : ℂ) = (τ : ℂ) * Complex.I by ring]
-    exact mul_inv_cancel₀ hpow0
-  have hK : mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) =
-      ((1 - Complex.I * (τ : ℂ)) ^ (-(1 / 2 : ℂ)) *
-        Complex.exp (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ)))) *
-        Complex.exp (Complex.I * ((c * concretePhiPh τ L1 : ℝ) : ℂ)) := by
-    rw [mellinK0_imag_outer c (fctXi1 L1) τ hξ, hlog]
-    have hphi_eq : edgePhi L1 τ = concretePhiPh τ L1 := by
-      unfold edgePhi concretePhiPh hankelEdgeM ceEll
-      rw [sub_eq_add_neg, ← intervalIntegral.integral_neg]
-      congr 2; ext u
-      by_cases hu : u = 0
-      · simp [hu]
-      · have hpi := Real.pi_pos
-        have hpiu : π * u / 2 ≠ 0 := by positivity
-        rw [← Real.log_inv, inv_div]
-    rw [hphi_eq]
-    unfold outerK
-    congr 2
-    congr 1
-    norm_num
-  have hD : fctDcompAt K4 c α ((τ : ℂ) * Complex.I) =
-      Complex.exp ((v τ : ℂ) + Complex.I * (fctThetaD v τ : ℂ)) := by
-    unfold fctDcompAt
-    rw [stripCompGExt_left]
-  have hmPrime : mPrime τ = uctMderiv τ := by
-    unfold uctMderiv uctEllDeriv mPrime
-    rw [show 2 * (π * τ / 2) = π * τ by ring]
-    have := Real.pi_pos
-    field_simp
-  have hAstar : (τ ^ (-(5 / 2 : ℝ)) : ℝ) * uctAstar τ =
-      ‖uctHstar (Complex.I * (τ : ℂ))‖ / Real.sqrt (6 / π ^ 2 * uctMderiv τ) := by
-    rw [uctAstar_eq_paper hτ, hmPrime]
-    have hpow0 : τ ^ (5 / 2 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hτ _).ne'
-    rw [Real.rpow_neg hτ.le]; field_simp
-  have hcore := seedZ_edge_core hε hτ
-  have hphase : Complex.exp (Complex.I * ((c * concretePhiPh τ L1 : ℝ) : ℂ)) *
-      Complex.exp (-(Complex.I * (outerTheta ε τ : ℂ))) *
-      Complex.exp (Complex.I * (fctThetaD v τ : ℂ)) *
-      Complex.exp ((-(π / 4 : ℝ) : ℂ) * Complex.I) =
-      Complex.exp (Complex.I * ((c * concretePhiTilde K4 ε c τ (L1, α) - π / 4 : ℝ) : ℂ)) := by
-    rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
-    congr 1
-    simp only [concretePhiTilde, concretePhiLambda, concretePhiPh]
-    have hcC : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
-    dsimp only [v]
-    push_cast
-    field_simp
-    ring
-  unfold fctWarpIntegrand fctWarpA concreteEdgeAmp
-  rw [hK, ctHG_edge, hD, hsg, edgeS_eq_neg_exp_mul hτ]
-  have hmul_comm : ((τ : ℂ) * Complex.I) = Complex.I * (τ : ℂ) := mul_comm _ _
-  calc (((1 - Complex.I * (τ : ℂ)) ^ (-(1 / 2 : ℂ)) *
-          Complex.exp (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ)))) *
-        Complex.exp (Complex.I * ((c * concretePhiPh τ L1 : ℝ) : ℂ))) *
-        ((-(uctM τ : ℂ) * ((1 : ℂ) - (L1 : ℂ) * phiKill a ((τ : ℂ) * Complex.I) / (uctM τ : ℂ))) *
-          Complex.exp ((v τ : ℂ) + Complex.I * (fctThetaD v τ : ℂ)) *
-          (uctSeedZ ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)) *
-            edgeR τ * (-((τ ^ (-(5 / 2 : ℝ)) : ℝ) : ℂ) * Complex.exp ((-(π / 4 : ℝ) : ℂ) * Complex.I))))
-      = (Complex.exp (Complex.I * ((c * concretePhiPh τ L1 : ℝ) : ℂ)) *
-          ((1 - Complex.I * (τ : ℂ)) ^ (-(1 / 2 : ℂ)) *
-            (uctSeedZ ε (Complex.I * (τ : ℂ)) * Complex.exp (-outerHbar (Complex.I * (τ : ℂ))))) * edgeR τ) *
-        (Complex.exp (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) *
-          Complex.exp ((v τ : ℂ) + Complex.I * (fctThetaD v τ : ℂ)) *
-          Complex.exp ((-(π / 4 : ℝ) : ℂ) * Complex.I)) *
-        ((uctM τ : ℂ) * ((τ ^ (-(5 / 2 : ℝ)) : ℝ) : ℂ)) *
-        ((1 : ℂ) - (L1 : ℂ) * phiKill a ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)) := by
-          rw [← hmul_comm]; ring
-    _ = (Complex.exp (Complex.I * ((c * concretePhiPh τ L1 : ℝ) : ℂ)) *
-          (Complex.exp (-(Complex.I * (outerTheta ε τ : ℂ))) *
-            ((1 - Complex.I * (τ : ℂ)) ^ (5 / 2 : ℂ) * edgeR τ) * (uctAstar τ : ℂ))) *
-        (Complex.exp (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) *
-          (Complex.exp (v τ : ℂ) * Complex.exp (Complex.I * (fctThetaD v τ : ℂ))) *
-          Complex.exp ((-(π / 4 : ℝ) : ℂ) * Complex.I)) *
-        ((uctM τ : ℂ) * ((τ ^ (-(5 / 2 : ℝ)) : ℝ) : ℂ)) *
-        ((1 : ℂ) - (L1 : ℂ) * phiKill a ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)) := by
-          rw [hcore, Complex.exp_add]; ring_nf
-    _ = (Complex.exp (Complex.I * ((c * concretePhiPh τ L1 : ℝ) : ℂ)) *
-          Complex.exp (-(Complex.I * (outerTheta ε τ : ℂ))) *
-          Complex.exp (Complex.I * (fctThetaD v τ : ℂ)) *
-          Complex.exp ((-(π / 4 : ℝ) : ℂ) * Complex.I)) *
-        (Complex.exp (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ)) + (v τ : ℂ)) *
-          ((uctM τ * ((τ ^ (-(5 / 2 : ℝ)) : ℝ) * uctAstar τ) : ℝ) : ℂ) *
-          ((1 : ℂ) - (L1 : ℂ) * phiKill a ((τ : ℂ) * Complex.I) / (uctM τ : ℂ))) := by
-          rw [hR_cancel, Complex.exp_add]; push_cast; ring
-    _ = _ := by rw [hphase, hAstar]; push_cast; ring
+        concreteEdgeAmp K4 c L1 α τ :=
+  fctWarpIntegrandK_eq_edge .star hε hc hτ
 
-lemma uctAlphaFl_div_osc :
-    uctAlphaFl / (uctAlphaOsc * Real.sqrt (6 / π ^ 2)) = π ^ 2 / (12 * Real.sqrt 2) := by
-  have hpi : 0 < π := Real.pi_pos
-  have hfl : 0 < uctAlphaFl := uctAlphaFl_pos
-  have h3 : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
-  have h2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  have h6 : Real.sqrt 6 = Real.sqrt 2 * Real.sqrt 3 := by
-    rw [show (6 : ℝ) = 2 * 3 by norm_num, Real.sqrt_mul (by norm_num)]
-  rw [uctAlphaOsc_eq, Real.sqrt_div (by norm_num), Real.sqrt_sq hpi.le, h6]
-  have h32 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  field_simp
-  rw [h32]
-  norm_num
 
-/-- Inner simplification of `concreteEdgeAmp` on `0 < τ ≤ 2 τ₁` (matching `(fct:inner-symbols)` (b3)). -/
+/-- Inner simplification of `concreteEdgeAmp` on `0 < τ ≤ 2 τ₁` (the `.star` instance of `concreteEdgeAmpK_inner`). -/
 theorem concreteEdgeAmp_inner {K4 c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
     (hα : |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2) (hτ0 : 0 < τ)
@@ -216,97 +63,9 @@ theorem concreteEdgeAmp_inner {K4 c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c
       (((π ^ 2 / 12) * Real.sqrt (uctMderiv τ / (2 * uctM τ)) : ℝ) : ℂ) *
         Complex.exp (-((K4 * τ ^ 4 : ℝ) : ℂ) + (v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) τ : ℂ) +
           ((α * τ ^ 2 : ℝ) : ℂ) + FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) *
-        ((1 : ℂ) - (L1 : ℂ) * phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)) := by
-  set τ₁ := c ^ (-(1 / 4 : ℝ))
-  have hτ₁_pos : 0 < τ₁ := Real.rpow_pos_of_pos hc _
-  have hcτ : τ₁ ^ 4 * c = 1 := by
-    have : τ₁ ^ 4 = c⁻¹ := by rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]; norm_num [Real.rpow_neg_one]
-    rw [this]; field_simp
-  obtain ⟨hτD_pos, hτD_le, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
-  have hb := hmain hK4 hc hτ₁_pos hτ₁ hcτ hα
-  have hv_inner := (hb.2.2.2.2.2.1 τ (by rw [abs_of_pos hτ0]; exact hτ2)).2.2.2.2.2 hτ0.ne'
-  have hm_pos : 0 < uctM τ := uctM_pos hτ0
-  have hmp_pos : 0 < uctMderiv τ := uctMderiv_pos hτ0
-  have hτ20 : τ < 1 / 4 := by
-    have : τ₁ ≤ 1 / 20 := hτ₁.trans hτD_le
-    linarith
-  have hr0_pos : 0 < stripR0 StripKernelChoice.star τ := by
-    rw [← r0Smooth_eq_stripR0 (by rw [abs_of_pos hτ0]; exact hτ20)]
-    exact r0Smooth_pos (by rw [abs_of_pos hτ0]; exact hτ20)
-  have hsr0 : stripR0 StripKernelChoice.star τ =
-      stripIosc StripKernelChoice.star (uctM τ) / uctIfl (uctM τ) :=
-    stripR0_eq_div hτ0
-  have hveq : vTotal StripKernelChoice.star K4 c α τ₁ τ =
-      -Real.log (stripR0 StripKernelChoice.star τ) - K4 * τ ^ 4 +
-        v1 StripKernelChoice.star K4 c τ₁ τ + α * τ ^ 2 := by
-    have h1 := hv_inner.2.2
-    have h3 := hv_inner.2.1
-    rw [← hsr0] at h1
-    linarith only [h1, h3]
-  have hexp_v : Real.exp (vTotal StripKernelChoice.star K4 c α τ₁ τ) =
-      (stripR0 StripKernelChoice.star τ)⁻¹ *
-        Real.exp (-K4 * τ ^ 4 + v1 StripKernelChoice.star K4 c τ₁ τ + α * τ ^ 2) := by
-    have heq : vTotal StripKernelChoice.star K4 c α τ₁ τ =
-        -Real.log (stripR0 StripKernelChoice.star τ) + (-K4 * τ ^ 4 + v1 StripKernelChoice.star K4 c τ₁ τ + α * τ ^ 2) := by
-      linarith only [hveq]
-    rw [heq, Real.exp_add, Real.exp_neg, Real.exp_log hr0_pos]
-  have hr_factor : (stripR0 StripKernelChoice.star τ)⁻¹ *
-      (uctM τ * ‖uctHstar (Complex.I * (τ : ℂ))‖ / Real.sqrt (6 / π ^ 2 * uctMderiv τ)) =
-      (π ^ 2 / 12) * Real.sqrt (uctMderiv τ / (2 * uctM τ)) := by
-    unfold stripR0
-    rw [ite_eq_right_iff.mpr fun h => absurd h hτ0.ne', abs_of_pos hτ0]
-    have hH_pos : 0 < ‖stripH0 StripKernelChoice.star ((τ : ℂ) * Complex.I)‖ := by
-      change 0 < ‖uctHstar ((τ : ℂ) * Complex.I)‖
-      rw [mul_comm, norm_uctHstar_edge hτ0]
-      positivity
-    have hH_eq : ‖stripH0 StripKernelChoice.star ((τ : ℂ) * Complex.I)‖ =
-        ‖uctHstar (Complex.I * (τ : ℂ))‖ := by
-      change ‖uctHstar ((τ : ℂ) * Complex.I)‖ = _; rw [mul_comm]
-    have hm32 : uctM τ ^ (3 / 2 : ℝ) = uctM τ * Real.sqrt (uctM τ) := by
-      rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hm_pos, Real.rpow_one, Real.sqrt_eq_rpow]
-    have hs1 : Real.sqrt (uctMderiv τ / (2 * uctM τ)) =
-        Real.sqrt (uctMderiv τ) / (Real.sqrt 2 * Real.sqrt (uctM τ)) := by
-      rw [Real.sqrt_div hmp_pos.le, Real.sqrt_mul (by norm_num)]
-    have hs2 : Real.sqrt (6 / π ^ 2 * uctMderiv τ) =
-        Real.sqrt (6 / π ^ 2) * Real.sqrt (uctMderiv τ) :=
-      Real.sqrt_mul (by positivity) _
-    rw [hH_eq, hm32, hs1, hs2]
-    have hsq : Real.sqrt (uctMderiv τ) ^ 2 = uctMderiv τ := Real.sq_sqrt hmp_pos.le
-    have h6p : 0 < Real.sqrt (6 / π ^ 2) := Real.sqrt_pos.mpr (by positivity)
-    rw [inv_div]
-    calc uctAlphaFl * uctMderiv τ / (uctAlphaOsc * ‖uctHstar (Complex.I * (τ : ℂ))‖ * (uctM τ * Real.sqrt (uctM τ))) *
-          (uctM τ * ‖uctHstar (Complex.I * (τ : ℂ))‖ / (Real.sqrt (6 / π ^ 2) * Real.sqrt (uctMderiv τ)))
-        = (uctAlphaFl / (uctAlphaOsc * Real.sqrt (6 / π ^ 2))) *
-            ((uctMderiv τ / Real.sqrt (uctMderiv τ)) / Real.sqrt (uctM τ)) := by
-          have hs_hm := (Real.sqrt_pos.mpr hm_pos).ne'
-          have hs_hmp := (Real.sqrt_pos.mpr hmp_pos).ne'
-          have hHu := (hH_eq ▸ hH_pos).ne'
-          field_simp [hHu, hm_pos.ne', hs_hm, hs_hmp, uctAlphaOsc_pos.ne', h6p.ne']
-      _ = (π ^ 2 / (12 * Real.sqrt 2)) * (Real.sqrt (uctMderiv τ) / Real.sqrt (uctM τ)) := by
-          rw [uctAlphaFl_div_osc]
-          have hdiv_sq : uctMderiv τ / Real.sqrt (uctMderiv τ) = Real.sqrt (uctMderiv τ) :=
-            (div_eq_iff (Real.sqrt_pos.mpr hmp_pos).ne').mpr (by nlinarith only [hsq])
-          rw [hdiv_sq]
-      _ = (π ^ 2 / 12) * (Real.sqrt (uctMderiv τ) / (Real.sqrt 2 * Real.sqrt (uctM τ))) := by ring
-  unfold concreteEdgeAmp
-  dsimp only []
-  rw [Complex.exp_add, ← Complex.ofReal_exp, hexp_v]
-  have hrC := congrArg (fun r : ℝ => (r : ℂ)) hr_factor
-  calc (Complex.exp (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) *
-          (((stripR0 StripKernelChoice.star τ)⁻¹ *
-            Real.exp (-K4 * τ ^ 4 + v1 StripKernelChoice.star K4 c τ₁ τ + α * τ ^ 2) : ℝ) : ℂ)) *
-        ((uctM τ * ‖uctHstar (Complex.I * (τ : ℂ))‖ / Real.sqrt (6 / π ^ 2 * uctMderiv τ) : ℝ) : ℂ) *
-        ((1 : ℂ) - (L1 : ℂ) * phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ))
-      = (((stripR0 StripKernelChoice.star τ)⁻¹ *
-            (uctM τ * ‖uctHstar (Complex.I * (τ : ℂ))‖ / Real.sqrt (6 / π ^ 2 * uctMderiv τ)) : ℝ) : ℂ) *
-          (Complex.exp (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) *
-            ((Real.exp (-K4 * τ ^ 4 + v1 StripKernelChoice.star K4 c τ₁ τ + α * τ ^ 2) : ℝ) : ℂ)) *
-          ((1 : ℂ) - (L1 : ℂ) * phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)) := by
-          push_cast; ring
-    _ = _ := by
-          rw [hrC, Complex.ofReal_exp, ← Complex.exp_add, add_comm (FormalResearch.Asymptotics.binetDiff _ _)]
-          push_cast; ring
+        ((1 : ℂ) - (L1 : ℂ) * phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ))  :=
+  concreteEdgeAmpK_inner .star hK4 hc hτ₁ hα hτ0 hτ2
+
 
 /-! ### 2. `FctPhaseBox` instantiation for `concretePhiTilde` -/
 
