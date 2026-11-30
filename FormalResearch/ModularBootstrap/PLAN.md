@@ -25,7 +25,7 @@ Quot.sound]`.
 
 1. **Five-term upper (FIVE-U).** `FiveTerm/FIVEU_DESIGN.md` section 4. Done: U-Ai (`exists_airySiteCurve`) and U-S (`FiveTerm/UpperDesign`,
    `UpperEstimates`: the concrete comb `h0Vir = EeExt δ · BD`, statements `E0`-`E9`, `UpperAssemblyGoal`; reviewed against the TeX, design 4.7).
-   Done: E0 (`e0`, with `e0ii'`), E1 (`e1 : E1`), E2 (`e2`), E4 (`e4_final`), E4b, E4c, `ETauReg` (from E1), `ECsubReg`, `E4bLobe`. The A5 prototype (`FiveTerm/notes/A5_PROTOTYPE.md`) led to the U-S amendment
+   Done: E0 (`e0`, with `e0ii'`), E1 (`e1 : E1`), E2 (`e2`), E4 (`e4_final`), E9 (`e9`), E4b, E4c, `ETauReg` (from E1), `ECsubReg`, `E4bLobe`. The A5 prototype (`FiveTerm/notes/A5_PROTOTYPE.md`) led to the U-S amendment
    `UpperEstimatesA5` (`E0ii'`, `E10`, `ETauReg`, `E4bLobe`, `E4cAll`, `E8vi`, `ECsubReg`, `UpperAssemblyGoalA5`). Next: E3 (in progress); E3, E5-E10 and the assemblies A1-A5 not started. Size so far about 35k lines for U-S, U-Ai, E1, E4 and their inputs,
    so the remaining packages will exceed the original 25-35k estimate for all of FIVE-U.
 2. **Five-term, general weight (FIVE-W).** A general chart/amplitude interface at the transfer boundary (FIVE-L is Virasoro-specific), then
