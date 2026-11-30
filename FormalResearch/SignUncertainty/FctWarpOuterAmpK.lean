@@ -129,6 +129,61 @@ lemma warpAmpScalK_ce_tau_edge_bounds (n : ℕ) :
       ≤ C * (τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) * edgeW τ ^ (-(k : ℤ)) := this
     _ = C * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) * edgeW τ ^ (-(k : ℤ)) := by ring
 
+lemma warpAmpScalK_star_fun : warpAmpScalK .star = warpAmpScal := funext fun _ => rfl
+
+/-- Smoothness of the kind-indexed amplitude on `(0, ∞)`. -/
+lemma contDiffOn_warpAmpScalK (kind : StripKernelChoice) : ContDiffOn ℝ ∞ (warpAmpScalK kind) (Ioi 0) := by
+  cases kind with
+  | star => rw [warpAmpScalK_star_fun]; exact contDiffOn_warpAmpScal
+  | ce =>
+    exact ((contDiffOn_warpAmpScal).mul rhoCE_contDiff.contDiffOn).congr (fun τ hτ => warpAmpScalK_ce_eq hτ)
+
+/-- Edge bound of the kind-indexed amplitude (star: `warpAmpScal_edge_bounds`; CE: Leibniz with `ρ`). -/
+lemma warpAmpScalK_edge_bounds (kind : StripKernelChoice) (n : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ k ≤ n, ∀ τ : ℝ, 0 < τ →
+      |iteratedDeriv k (warpAmpScalK kind) τ| ≤
+        C * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) * edgeW τ ^ (-(k : ℤ)) := by
+  cases kind with
+  | star => rw [warpAmpScalK_star_fun]; exact warpAmpScal_edge_bounds n
+  | ce => exact warpAmpScalK_ce_edge_bounds n
+
+/-- Edge bound of `t · warpAmpScalK kind t` (star: `tau_mul_warpAmpScal_edge_bounds`; CE: Leibniz). -/
+lemma tau_mul_warpAmpScalK_edge_bounds (kind : StripKernelChoice) (n : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ k ≤ n, ∀ τ : ℝ, 0 < τ →
+      |iteratedDeriv k (fun t => t * warpAmpScalK kind t) τ| ≤
+        C * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) * edgeW τ ^ (-(k : ℤ)) := by
+  cases kind with
+  | star => rw [warpAmpScalK_star_fun]; exact tau_mul_warpAmpScal_edge_bounds n
+  | ce =>
+    obtain ⟨C, hC, h⟩ := warpAmpScalK_ce_tau_edge_bounds n
+    refine ⟨C, hC, fun k hk τ hτ => ?_⟩
+    have hev : (fun t => t * warpAmpScalK .ce t) =ᶠ[nhds τ] fun t => t * warpAmpScal t * rhoCE t :=
+      Filter.eventually_of_mem (isOpen_Ioi.mem_nhds hτ)
+        (fun t ht => by simp only [warpAmpScalK_ce_eq (show (0 : ℝ) < t from ht)]; ring)
+    rw [hev.iteratedDeriv_eq k]
+    exact h k hk τ hτ
+
+/-- `SymW` on `(0, 1/8]` of the kind-indexed amplitude. -/
+lemma warpAmpScalK_symW_Ioc (kind : StripKernelChoice) : ∃ K : ℕ → ℝ,
+    SymW (Ioc (0 : ℝ) (1 / 8)) (fun τ => τ ^ (-(1 / 2 : ℝ))) K (warpAmpScalK kind) := by
+  cases kind with
+  | star => rw [warpAmpScalK_star_fun]; exact warpAmpScal_Ioc_symW
+  | ce =>
+    obtain ⟨K, h⟩ := warpAmpScalK_ce_symW_Ioc
+    exact ⟨K, h.congr (U := Ioi 0) isOpen_Ioi (fun x hx => hx.1)
+      (fun x hx => (warpAmpScalK_ce_eq hx).symm)⟩
+
+/-- `SymW` on `[1/8, ∞)` of the kind-indexed amplitude. -/
+lemma warpAmpScalK_symW_Ici (kind : StripKernelChoice) : ∃ K : ℕ → ℝ,
+    SymW (Ici (1 / 8 : ℝ)) (fun τ => Real.exp (-(π / 4 * τ))) K (warpAmpScalK kind) := by
+  cases kind with
+  | star => rw [warpAmpScalK_star_fun]; exact warpAmpScal_Ici_symW
+  | ce =>
+    obtain ⟨K, h⟩ := warpAmpScalK_ce_symW_Ici
+    exact ⟨K, h.congr (U := Ioi 0) isOpen_Ioi
+      (fun x hx => lt_of_lt_of_le (by norm_num) (show (1 / 8 : ℝ) ≤ x from hx))
+      (fun x hx => (warpAmpScalK_ce_eq hx).symm)⟩
+
 /-- info: 'FormalResearch.SignUncertainty.warpAmpScalK_ce_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms warpAmpScalK_ce_eq
@@ -148,5 +203,29 @@ lemma warpAmpScalK_ce_tau_edge_bounds (n : ℕ) :
 /-- info: 'FormalResearch.SignUncertainty.warpAmpScalK_ce_symW_Ici' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms warpAmpScalK_ce_symW_Ici
+
+/-- info: 'FormalResearch.SignUncertainty.warpAmpScalK_star_fun' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms warpAmpScalK_star_fun
+
+/-- info: 'FormalResearch.SignUncertainty.contDiffOn_warpAmpScalK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms contDiffOn_warpAmpScalK
+
+/-- info: 'FormalResearch.SignUncertainty.warpAmpScalK_edge_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms warpAmpScalK_edge_bounds
+
+/-- info: 'FormalResearch.SignUncertainty.tau_mul_warpAmpScalK_edge_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tau_mul_warpAmpScalK_edge_bounds
+
+/-- info: 'FormalResearch.SignUncertainty.warpAmpScalK_symW_Ioc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms warpAmpScalK_symW_Ioc
+
+/-- info: 'FormalResearch.SignUncertainty.warpAmpScalK_symW_Ici' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms warpAmpScalK_symW_Ici
 
 end FormalResearch.SignUncertainty
