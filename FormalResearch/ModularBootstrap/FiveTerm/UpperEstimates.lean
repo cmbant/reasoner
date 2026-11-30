@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.Upper.Window.Product
 public import FormalResearch.Special.AiryEnvelope
 
 /-!
-# FIVE-U package U-S, statements: `E0`-`E8` and the assembly goal (`cts:upper-design`, `cts:regionII-floor`,
+# FIVE-U package U-S, statements: `E0`-`E9` and the assembly goal (`cts:upper-design`, `cts:regionII-floor`,
 `cts:shifted-langer`, `cts:upper-vac`)
 
 Source: `CFT/modular_bootstrap/paper/constant_term_slit_strip.tex`, lines 682-1300; design in `FIVEU_DESIGN.md`
@@ -20,7 +20,7 @@ the threshold `c_0` after `D`):
 so `C` depends on `(r_*, ν_0, K_δ)` only (not on `C_buf, C_I, n_0, D, c', d`), which is what the assembly needs
 (`C_buf := 4(C_1 + C_2) + 1` of C12 (2) must be chosen after the constants of `E3` and `E6`).  Estimates whose TeX
 constant may depend on the buffers or on the charge (`C(c)` in C11 (3), `O_{C_I,C_buf}` in (regII-2side),
-`O_{C_I,n_0}` in `cts:Wtip-vac`) carry their own inner `∃`.
+`O_{C_I,n_0}` in `cts:Wtip-vac`) use the shell `UniformEstBuf` (a second constant `C'` after `P`, before `D`).
 -/
 
 @[expose] public section
@@ -59,6 +59,16 @@ def UniformEst (S : ℝ → ℝ → UpperParams → ℝ → ℝ → Prop) : Prop
     ∃ C : ℝ, 1 ≤ C ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → R.ok P →
       ∀ D : ℝ, 0 < D → ∃ c0 : ℝ, ∀ c : ℝ, c0 ≤ c → ∀ d : ℝ,
         |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c → S rs C P c d
+
+/-- The shell for estimates whose TeX constant depends on the buffers `(C_buf, C_I, n_0)` (`O_{C_I,C_buf}` of
+`cts:regII-2side`, `O_{C_I,n_0}` of `cts:Wtip-vac`): as `UniformEst`, with a second constant `C'` chosen after the parameters
+`P` and before `D`, `c'`, `d` (so it may depend on `P` but not on `D, c', d`).  An `∃ C'` *inside* `S` would depend on `c'`
+and make the statement vacuous. -/
+def UniformEstBuf (S : ℝ → ℝ → ℝ → UpperParams → ℝ → ℝ → Prop) : Prop :=
+  ∃ r0 : ℝ, 0 < r0 ∧ ∀ rs : ℝ, 0 < rs → rs ≤ r0 → ∃ R : ParamRange, 0 < R.ν0max ∧ ∀ P0 : CutoffParams, R.ok0 P0 →
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → R.ok P → ∃ C' : ℝ, 0 ≤ C' ∧
+      ∀ D : ℝ, 0 < D → ∃ c0 : ℝ, ∀ c : ℝ, c0 ≤ c → ∀ d : ℝ,
+        |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c → S rs C C' P c d
 
 /-! ### 2. Objects of C11-C14 used in the statements -/
 
@@ -222,6 +232,27 @@ def E1 : Prop := UniformEst fun _ C P c d =>
   (∀ k : ℕ, 2 ≤ k → k ≤ P.n0 → eta P c k ^ 2 ≤ lam c) ∧
   Summable (fun j : ℕ => Real.exp (-(π * chiTilde P0 c ((j + 2 : ℕ) : ℝ))))
 
+/-- **`E2`: the logarithm of the comb on the band `N_0`** (Lemma C11 (2), first part, `cts:upper-design`; `cmb:K3`; design 4.4).
+On `{|Im b - 1/2| < 1/8}` (where `B_D` is zero- and pole-free: its zeros are the sites `±(χ'_k ± iε'_k)`, with `|Im| ≤ 1/8`,
+and its poles lie on `|Im| = 1`) there is a holomorphic logarithm `L` of `B_D`, normalised by `L(i/2) = iπ` (`B_D(i/2) = -1`), and
+`Φ_{1,sh} := L - c'Φ_0 - ΔΦ_δ` (`Phi0`, `OuterStrip.DeltaPhi`) satisfies: `Re Φ_{1,sh} = 0` on `E_+ = ℝ + i/2`; `Φ_{1,sh}(i/2) = iπ`
+(automatic from `L(i/2) = iπ`, `Φ_0(i/2) = ΔΦ_δ(i/2) = 0`); `sup_{N_0}|∂_b^i Φ_{1,sh}| ≤ C` (`i = 0,1,2`, `N_0 = {|Im b - 1/2| ≤ 1/16}`);
+and the structure from the proof (used by `E3`, `E4`): `Φ_{1,sh} = iπ - (3/2) φ_{ξ_*} + Φ̃_1` with `‖Φ̃_1‖_{C^2(N_0)} ≤ C λ`,
+`Φ̃_1(i/2) = 0`, `Re Φ̃_1 = 0` on `E_+`.  This implies the TeX edge bound `|Φ_{1,sh}(v+i/2) - (iπ + 3iψ(v))| ≤ C c'^{-2/3}|v|` because
+`φ_{ξ_*}(v_x + i/2) = -2iψ(x)` and `Φ̃_1` has odd imaginary part on `E_+`.  Source: the proof of C11 (2): `ε'_k ≤ (1/4)(χ^sh_k)'` and `K3`. -/
+def E2 : Prop := UniformEst fun _ C P c d =>
+  let P0 := P.toCutoffParams
+  let δ := delta P0 c
+  ∃ L : ℂ → ℂ, DifferentiableOn ℂ L {b : ℂ | |b.im - 1 / 2| < 1 / 8} ∧
+    (∀ b : ℂ, |b.im - 1 / 2| < 1 / 8 → Complex.exp (L b) = BD P c d b) ∧ L (Complex.I / 2) = π * Complex.I ∧
+    let Φ1 : ℂ → ℂ := fun b => L b - (c : ℂ) * Phi0 b - DeltaPhi δ b
+    let Φt : ℂ → ℂ := fun b => Φ1 b - (π * Complex.I - (3 / 2 : ℂ) * phiY xiStar b)
+    (∀ v : ℝ, (Φ1 ((v : ℂ) + Complex.I / 2)).re = 0) ∧
+    (∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 16 →
+      ‖Φ1 b‖ ≤ C ∧ ‖deriv Φ1 b‖ ≤ C ∧ ‖deriv (deriv Φ1) b‖ ≤ C ∧
+      ‖Φt b‖ ≤ C * lam c ∧ ‖deriv Φt b‖ ≤ C * lam c ∧ ‖deriv (deriv Φt) b‖ ≤ C * lam c) ∧
+    Φt (Complex.I / 2) = 0 ∧ (∀ v : ℝ, (Φt ((v : ℂ) + Complex.I / 2)).re = 0)
+
 /-- **`E3`: Region-II branch-cut-wrapped descent** (`cts:SDV-upper`, Lemma C11 (2), lines 917-923; the vertical loop
 `O(c'^{-6} e^{-2πx})` is relative `O(c'^{-6})` and absorbed).  Uniformly for `x ≥ x_split`:
 `ĥ_0(c'x²/3) e^{c'L(x)} = 2|F_δ(e^{-iψ})| (|b_x|/(xF'(v_x)))^{1/2} [cos Θ_x + e(x)]`,
@@ -237,6 +268,8 @@ def E3 : Prop := UniformEst fun _ C P c d =>
       |θ x| ≤ C * c ^ (-(2 / 3) : ℝ) ∧ |e x| ≤ C * ((c * cumulN x)⁻¹ + c⁻¹) ∧
       hhatProf P c d x * Real.exp (c * Lfun x) =
         hankelAmp δ x * (Real.cos (2 * π * Mc P0 c x + π / 2 + DphiPh δ x + θ x) + e x)) ∧
+  IntegrableOn (fun t => hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t)
+      (Ici (c / 3 * xsplit P0 c ^ 2)) ∧
   |∫ t in Ici (c / 3 * xsplit P0 c ^ 2), hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t| ≤
       C * c ^ (-(4 / 3) : ℝ) * FcVir c
 
@@ -287,7 +320,7 @@ def E4b : Prop := ∃ C : ℝ, 0 < C ∧ ∀ τ : ℝ, 0 < τ → τ < 1 →
       (1 / 2) * (2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ) * airyAi (-v) ^ 2) + C * (τ * v ^ (-(5 / 2) : ℝ) + τ ^ 2 * v ^ (-(3 / 2) : ℝ))) ∧
   (∀ v : ℝ, 1 ≤ v → |J32 v τ - (2 ^ (2 / 3 : ℝ) * v) ^ (1 / 2 : ℝ) * Real.exp (-(2 ^ (2 / 3 : ℝ) * τ * v))| ≤ C / v) ∧
   (∀ v : ℝ, |v| ≤ 4 → |J32 v τ| ≤ C) ∧
-  (∀ S : ℝ, 2 ≤ S → |(∫ u in Ioi (-S), Ihalf u τ) -
+  (∀ S : ℝ, 2 ≤ S → IntegrableOn (fun u => Ihalf u τ) (Ioi (-S)) ∧ |(∫ u in Ioi (-S), Ihalf u τ) -
       ∫ v in Ioo (0 : ℝ) S, 2 ^ (-(1 / 3) : ℝ) * Real.sqrt π * v ^ (-(1 / 2) : ℝ) *
         Real.exp (-(2 ^ (2 / 3 : ℝ) * τ * v))| ≤ C / S)
 
@@ -316,8 +349,8 @@ def E5 : Prop := UniformEst fun _ _ P c d =>
 `h_0(x) e^{c'L} ≥ 2|F_δ(iy)| T_{ξ_*}^{-3/2} (1 + ε_tip) (cosh(2πη_II) - cos(2πu')) (1 - C c'^{-1} log c')` with `C` absolute
 (independent of `C_buf, C_I, n_0, d, D`; it is the `C_1` of C12 (2)), and the **two-sided asymptotic**
 `h_0(x) e^{c'L} = 2|F_δ(iy)| T_{ξ_*}^{-3/2} (1 + ε_tip) [cosh(2πη_II) - cos(2π M_c(x) + π/2) + E]` with
-`|E| ≤ C' c'^{-1} log c'`, `C' = C'(C_I, C_buf)` (inner `∃`).  `cosh(2πη_II) = 1 + coshm1II`. -/
-def E6 : Prop := UniformEst fun _ C P c d =>
+`|E| ≤ C' c'^{-1} log c'`, `C' = C'(C_I, C_buf)` (the second constant of `UniformEstBuf`: chosen after `P`, before `D, c'`).  `cosh(2πη_II) = 1 + coshm1II`. -/
+def E6 : Prop := UniformEstBuf fun _ C C' P c d =>
   let P0 := P.toCutoffParams
   let δ := delta P0 c
   (∀ x : ℝ, xsplit P0 c ≤ x →
@@ -325,7 +358,7 @@ def E6 : Prop := UniformEst fun _ C P c d =>
       combAmp δ x * (1 + epsTip c x) *
         (1 + coshm1II P c x - Real.cos (2 * π * (aTilde P0 c x - ⌊aTilde P0 c x⌋))) *
         (1 - C * c⁻¹ * Real.log c)) ∧
-  ∃ C' : ℝ, 0 ≤ C' ∧ ∀ x : ℝ, xsplit P0 c ≤ x →
+  ∀ x : ℝ, xsplit P0 c ≤ x →
     |uProf P c d x * Real.exp (c * Lfun x) / (combAmp δ x * (1 + epsTip c x)) -
         (1 + coshm1II P c x - Real.cos (2 * π * Mc P0 c x + π / 2))| ≤ C' * c⁻¹ * Real.log c
 
@@ -334,12 +367,15 @@ def E6 : Prop := UniformEst fun _ C P c d =>
 exp(-(|a_1|λ/κ) ∂_y𝒦(x, ξ_*) + E_win(x))` with `E_win = E_sm + Ξ`, `|E_sm| + |E_sm'| ≤ C/c'`, `|Ξ(ξ_*)| ≤ C/c'`,
 `∫_{-σ_-}^{σ_split} |W| |Ξ(x) - Ξ(ξ_*)| dσ̂ ≤ C c'^{-4/3} log c'`, and (pointwise, from the proof; design 4.4)
 `|Ξ(x)| ≤ C(λ (1+|σ̂|)^{-1/2} + c'^{-1})` (cell `n`: `λ n^{-1/3} + c'^{-1}`), `|E_win| ≤ C(c'^{-1} + λ(1+|σ̂|)^{-1/2})`.
-`C_* = 4π√κ_comb`.  Deviation: `E_win`, `E_sm`, `Ξ` are existentially quantified and the identity is stated as an
+`C_* = 4π√κ_comb`.  Deviation: `E_win`, `E_sm`, `Ξ` are existentially quantified (`E_sm` is `C^1`, `Ξ` continuous, and the integrand of the last bound is
+interval integrable: otherwise `deriv`/`∫` would be junk `0`), and the identity is stated as an
 identity of positive-free products (no `log`, `W` vanishes at `u_1`); the `dσ̂` integral is `dx` with the
 Jacobian `σ̂'(x)`. -/
 def E7 : Prop := UniformEst fun rs C P c d =>
   let P0 := P.toCutoffParams
-  ∃ Esm Xi : ℝ → ℝ,
+  ∃ Esm Xi : ℝ → ℝ, ContDiff ℝ 1 Esm ∧ Continuous Xi ∧
+    IntervalIntegrable (fun x => ‖Wtip P c d ((-(kappaComb * sigmaHat P0 c x) : ℝ) : ℂ)‖ * |Xi x - Xi xiStar| *
+      deriv (sigmaHat P0 c) x) volume (xiStar - rs) (xsplit P0 c) ∧
     (∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P0 c →
       uProf P c d x * Real.exp (c * Lfun x) =
         (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *
@@ -358,13 +394,15 @@ def E7 : Prop := UniformEst fun rs C P c d =>
 /-- **`E8`: tapered Airy product** (Lemma C13 (2), lines 1065-1087), real parts as in the proofs.
 (i) `|W_D^tip(u; d)| ≤ C (1+|u|)^{-3/2} e(u)` on `ℂ` (`e = airyEnv`);
 (ii) `cts:Wtip-vac`: `∫_ℝ W = -d(1 + O(λ + c'^{-1} log c')) + ∑_{n=2}^{2N} Π_n(0) + O(c'^{-7/3})`, `Π_n(0) ≥ 0`,
-`∑_{n ≤ n_0} Π_n(0) ≤ C_{C_I,n_0} c'^{-1/3} δ` (inner `∃`);
-(iii) `cts:Pin-asymp` for `n_0 < n ≤ 2N` (with the taper error `1/(2N-n+1)` and the additive `n^{-10/3}`);
+`∑_{n ≤ n_0} Π_n(0) ≤ C' c'^{-1/3} δ` (`C' = C'(C_I,n_0)`, second constant of `UniformEstBuf`);
+(iii) `cts:Pin-asymp` for `n_0 < n ≤ 2N`: relative error `n^{-2} + λ n^{-1/3} + c'^{-1} log c'` plus `λ` for `n ≤ 2n_0` (the `O(λ 1_{n ≤ 2n_0})`
+jump of `cts:tip-shared` (b1) at `n_0`, which is not absorbed into `λ n^{-1/3}` uniformly in `n_0`), and on the taper `N < n` the
+extra relative `1/(2N-n+1)` and the additive `n^{-10/3}` (TeX: only on the taper, line 1074);
 (iv) `cts:Wtip-local`: the good Airy radius `R_N` and the finite-disc quadrature, for every `A` holomorphic near `|u| ≤ R_N`
 with `|A| ≤ M` on `|u| = R_N`;
 (v) `cts:Wtip-tail`: the two-term tail beyond `σ_split`.  The perturbed `cts:Wtip-tail`/`Wtip-vac` can be dropped by a
 consumer using `cts:Wtip-local` with `A = 1` and the unperturbed tail (design 4.4), but are stated since they are the TeX. -/
-def E8 : Prop := UniformEst fun _ C P c d =>
+def E8 : Prop := UniformEstBuf fun _ C C' P c d =>
   let P0 := P.toCutoffParams
   let N := Nsplit P0 c
   (∀ u : ℂ, ‖Wtip P c d u‖ ≤ C * (1 + ‖u‖) ^ (-(3 / 2) : ℝ) * airyEnv u) ∧
@@ -372,14 +410,14 @@ def E8 : Prop := UniformEst fun _ C P c d =>
     |(∫ u : ℝ, (Wtip P c d (u : ℂ)).re) + d - ∑ n ∈ Finset.Icc 2 (2 * N), Pi0 P c n| ≤
       C * (|d| * (lam c + c⁻¹ * Real.log c) + c ^ (-(7 / 3) : ℝ))) ∧
   (∀ n : ℕ, 2 ≤ n → 0 ≤ Pi0 P c n) ∧
-  (∃ C' : ℝ, ∑ n ∈ Finset.Icc 2 P.n0, Pi0 P c n ≤ C' * c ^ (-(1 / 3) : ℝ) * delta P0 c) ∧
+  ∑ n ∈ Finset.Icc 2 P.n0, Pi0 P c n ≤ C' * c ^ (-(1 / 3) : ℝ) * delta P0 c ∧
   (∀ n : ℕ, P.n0 < n → n ≤ 2 * N →
       |Pi0 P c n - (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) *
           (coshm1 P c n)| ≤
         C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
-            (if N < n then 1 / ((2 * N - n : ℝ) + 1) else 0)) *
+            (if n ≤ 2 * P.n0 then lam c else 0) + (if N < n then 1 / ((2 * N - n : ℝ) + 1) else 0)) *
           ((1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n) +
-        C * (n : ℝ) ^ (-(10 / 3) : ℝ)) ∧
+        (if N < n then C * (n : ℝ) ^ (-(10 / 3) : ℝ) else 0)) ∧
   (∃ R : ℝ, |airyZero N| < R ∧ R < |airyZero (N + 1)| ∧
       (N : ℝ) ^ (-(1 / 3) : ℝ) / C ≤ R - |airyZero N| ∧ (N : ℝ) ^ (-(1 / 3) : ℝ) / C ≤ |airyZero (N + 1)| - R ∧
       ∀ (A : ℂ → ℂ) (M : ℝ), (∃ R' : ℝ, R < R' ∧ DifferentiableOn ℂ A (ball (0 : ℂ) R')) →
@@ -394,17 +432,28 @@ def E8 : Prop := UniformEst fun _ C P c d =>
           |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) * σs ^ (-(3 / 2) : ℝ) +
           ∑ n ∈ Finset.Icc (N + 1) (2 * N), Pi0 P c n)| ≤ C * c ^ (-(4 / 3) : ℝ) * Real.log c)
 
+/-- **`E9`: the fixed-gap lobe** (proof of Lemma C14, first bullet, line 1211; `vlo:Gap` Lemma G for `h_0` and `SD_H` with `E_+`
+lowered to `Im b = 1/2 - h` for `ĥ_0`; design 4.4 lists it among A5's inputs): for `x ≤ x_- = ξ_* - r_*` the comb is exponentially below
+the Cardy weight, `|h_0|, |ĥ_0| ≤ C e^{-c'L - c'/C}` in effect, stated as the integral against `V`:
+`∫_{t ≤ t(x_-)} (|h_0| + |ĥ_0|) V dt ≤ C e^{-c'/C}` (`C` also plays the rate; enlarging `C` weakens both).  The integrand is part of
+the statement (`IntegrableOn`), since `E5` only has `C(c')` and the Lean integral of a non-integrable function is `0`. -/
+def E9 : Prop := UniformEst fun rs C P c d =>
+  IntegrableOn (fun t => (|envProfile c (h0Vir P c d) t| +
+      |hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t|) * |Vker c t|) (Ioc 0 (c / 3 * (xiStar - rs) ^ 2)) ∧
+  ∫ t in Ioc 0 (c / 3 * (xiStar - rs) ^ 2), (|envProfile c (h0Vir P c d) t| +
+      |hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t|) * |Vker c t| ≤ C * Real.exp (-(c / C))
+
 /-! ### 4. The assembly goal -/
 
-/-- **The assembly goal** (`upperMainInputs_of_estimates`, design 4.4/4.6): the eight statements give the record
+/-- **The assembly goal** (`upperMainInputs_of_estimates`, design 4.4/4.6): the statements give the record
 `UpperMainInputs` for the Virasoro source, **with its comb the concrete construction**: there are absolute constants
 `P : UpperParams` and a record `I` whose `h0` is `h0Vir P`, `x1` is `χ'_1`, `xs` is `x_split`, `Fc` is `FcVir` and
 `K_δ = P.Kδ`.  Its proof is the work of the assembly packages A1-A5 (`c12_regionII` from `E3, E6`; `c11_first_site` from
 `E0, E1`; `c11_membership` from `E5` via `pmix_crossing_b`; `c13_regionI` from `E1, E4, E4b, E7, E8`; `c14_vacuum` from
-`E3, E4, E4b, E4c, E6, E7, E8` and `tip_match`, `tipShared_d`, `airyLinearMoment`, `airyPrimitiveDecay`).
-The `E2` (`log B_D = c'Φ_0 + ΔΦ + Φ_{1,sh}`, C11 (2) first part) is not stated here: see `FIVEU_DESIGN.md` 4.7. -/
+`E3, E4, E4b, E4c, E6, E7, E8, E9` and `tip_match`, `tipShared_d`, `airyLinearMoment`, `airyPrimitiveDecay`).
+`E2` (`log B_D = c'Φ_0 + ΔΦ + Φ_{1,sh}`) is not a hypothesis of the goal: it is an input of the *proofs* of `E3`, `E4`, `E5`, `E9`. -/
 def UpperAssemblyGoal : Prop :=
-  E0 → E1 → E3 → E4 → E4b → E4c → E5 → E6 → E7 → E8 →
+  E0 → E1 → E3 → E4 → E4b → E4c → E5 → E6 → E7 → E8 → E9 →
     ∃ (P : UpperParams) (I : UpperMainInputs srcVir Wslit Kedge Gout g1Vir gamma0),
       I.Kδ = P.Kδ ∧ (∀ c d, I.h0 c d = h0Vir P c d) ∧ (∀ c d, I.x1 c d = chi1 P.toCutoffParams c d) ∧
         (∀ c d, I.xs c d = xsplit P.toCutoffParams c) ∧ (∀ c, I.Fc c = FcVir c)

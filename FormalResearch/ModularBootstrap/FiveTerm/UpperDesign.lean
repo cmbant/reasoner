@@ -166,11 +166,14 @@ noncomputable def etaOfCoshm1 (r : ℝ) : ℝ := Real.arcosh (1 + max r 0) / (2 
 
 /-! ### 4. The exact CFU chart objects: `a(x)`, `σ_δ(a)`, `τ_reg`, `B_0`, `C_sub^up`, `q_sub` -/
 
-/-- The CFU parameter `a(x)` of `cts:cauchy-dual` Step 4: the real solution of `x'(a) = x`, with `x'(a) = virXPrime a`
-the saddle frequency of the Virasoro edge chart (`LowerKedgeCfu`), by `Function.invFun` (`x ↦ a(x)` is meaningful on the
-chart `|a| ≤ a_*`, `x ∈ [x_-, ξ_* + r_*/2]`, where `a ↦ virXPrime a` is injective; `E0` records `virXPrime (aOfX x) = x`
-there).  `a(x) < 0` for `x > ξ_*`. -/
-noncomputable def aOfX (x : ℝ) : ℝ := Function.invFun (fun a : ℝ => (virXPrime (a : ℂ)).re) x
+/-- The CFU parameter `a(x)` of `cts:cauchy-dual` Step 4: the real solution of `x'(a) = x` of smallest modulus, with
+`x'(a) = virXPrime a` the saddle frequency of the Virasoro edge chart (`LowerKedgeCfu`).  `virXPrime` is only determined as a
+germ at `0` (it is built from `Classical.choose`), so the preimage must be the one *nearest to `0`*: `Function.invFun` would
+return an arbitrary preimage, possibly one in the undetermined region far from `0`, and `E0` would then be unprovable.
+(If `±m` are both preimages of minimal modulus the infimum picks `-m`; on the chart the preimage is unique.)
+`E0` records `virXPrime (aOfX x) = x`, `|aOfX x| ≤ a_*`, and `aOfX x < 0` for `x > ξ_*` on `|x - ξ_*| ≤ r_0`. -/
+noncomputable def aOfX (x : ℝ) : ℝ :=
+  sInf {a : ℝ | (virXPrime (a : ℂ)).re = x ∧ ∀ b : ℝ, (virXPrime (b : ℂ)).re = x → |a| ≤ |b|}
 
 /-- `σ_δ(a) = i V^{-1}(-iη_δ; a)`: the positive `σ` with `V(-iσ; a) = -iη_δ` (smallest such), `V = virV`, `η_δ = etaDelta`
 (the exact CFU preimage of the branch point `v = -iη_δ`). -/
@@ -180,13 +183,15 @@ noncomputable def sigmaDelta (δ a : ℝ) : ℝ :=
 /-- `τ_reg(a) = c'^{1/3} σ_δ(a)`. -/
 noncomputable def tauReg (P : CutoffParams) (c a : ℝ) : ℝ := c ^ (1 / 3 : ℝ) * sigmaDelta (delta P c) a
 
-/-- The desingularised limiting edge amplitude `B_0(s; a)` (TeX, line 807): with `v = V(s;a)`, `y = y(v)`,
+/-- The desingularised limiting edge amplitude `B_0(s; a)` away from `s = 0` (TeX, line 807): with `v = V(s;a)`, `y = y(v)`,
 `B_0 = 4(1-y²)/(1+y²)² · (s F(v) F'(v)/y²)^{1/2} · V_s(s;a) · exp(i(θ_out(y(v)) - ψ_0(a) s))/W_slit(y)`,
 where `1/G_outer(-iy) = e^{iθ_out}/|G_outer(iy)|` and `|G_outer(iy)| = W_slit(y)` (`OuterS1`) have been used, `F = virEdgeFC`,
 `y = yVirC`, `θ_out = virThetaOutC`, `ψ_0(a) = virPsi 0 a`, and `W_slit` is extended to the complex `v` through
-`x = F(v)`.  The square root `(sFF'/y²)^{1/2}` is the principal one (its radicand tends to a positive number at `s = 0`).
-Deviation: written without `G_outer(-iy)` (the Lean `Gout` is only defined on `closure halfDisc`). -/
-noncomputable def B0 (s a : ℂ) : ℂ :=
+`x = F(v)`.  The square root `(sFF'/y²)^{1/2}` is the principal one (its radicand is a positive real number for real small `s`
+and tends to a positive number at `s = 0`).  At `s = 0` the expression is `0/0` (`y = F' = 0`), which Lean evaluates to `0`:
+use `B0`, which fills in the removable singularity.  Deviation: written without `G_outer(-iy)` (the Lean `Gout` is only
+defined on `closure halfDisc`). -/
+noncomputable def B0raw (s a : ℂ) : ℂ :=
   let v := virV s a
   let y := yVirC v
   let F := virEdgeFC v
@@ -196,6 +201,11 @@ noncomputable def B0 (s a : ℂ) : ℂ :=
   4 * (1 - y ^ 2) / (1 + y ^ 2) ^ 2 * (s * F * virEdgeFC' v / y ^ 2) ^ (1 / 2 : ℂ) *
     deriv (fun σ => virV σ a) s *
     Complex.exp (Complex.I * (virThetaOutC v - s * virPsi 0 a)) / W
+
+/-- The limiting edge amplitude `B_0(s; a)`: `B0raw` for `s ≠ 0`, and at `s = 0` the limit of `B0raw` (the removable
+singularity; checked numerically: `B_0(0;0) = 8·6^{1/6}π^{-5/6}√ξ_*` and `C^up_sub(ξ_*) = 11.636930391915…`, see `FIVEU_DESIGN.md` 4.7). -/
+noncomputable def B0 (s a : ℂ) : ℂ :=
+  if s = 0 then limUnder (𝓝[≠] (0 : ℂ)) (fun s' => B0raw s' a) else B0raw s a
 
 /-- The even part `B_{0,ev}(q; a) = (B_0(√q; a) + B_0(-√q; a))/2` (`B_0 = B_{0,ev}(s²) + i s B_{0,odd}(s²)`). -/
 noncomputable def B0ev (q a : ℂ) : ℂ :=
@@ -225,6 +235,11 @@ the kernel of Proposition 1.2(2): `𝒦(x,y) = log Q(x,y) + log tanh(π(x+y)/2)`
 noncomputable def Upsilon (c x : ℝ) (k : ℕ) : ℝ :=
   (1 - |airyZero 1| / |airyZero k|) *
     Real.exp (|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar)
+
+/-- The K3 continuum potential `Φ_0(b) = ∫_{ξ_*}^∞ ρ_U(y) φ_y(b) dy` (`cmb:K3`; `rhoU = ρ_U`, `phiY y = φ_y = log(-T_y)`,
+the holomorphic branch on `0 < Im b < 1` with `φ_y(i/2) = 0`, as used by `DeltaPhi`).  Same convention as `DeltaPhi`
+(`ΔΦ_δ(b) = π^{-1} ∫ δφ_δ'(y) φ_y(b) dy`). -/
+noncomputable def Phi0 (b : ℂ) : ℂ := ∫ y in Ioi xiStar, (rhoU y : ℂ) * phiY y b
 
 /-! ### 5. Heights (`cts:design`), sites and the comb -/
 
@@ -276,8 +291,11 @@ noncomputable def h0Vir (P : UpperParams) (c d : ℝ) (b : ℂ) : ℂ :=
 
 /-- `F K_c^{(1)} C_*` of Lemma C14 (line 1202):
 `(2√2/(πλ))^{3/2} · c'^{1/2} λ/(√3 π) · √ξ_* (1-e^{-4πξ_*})² · 4π √κ_comb`.
-**Flag:** `Upper.Window.Cardy.FKc 1 1 c'` carries an extra factor `sech²(πξ_*/2)`; the two normalisations differ
-(see `FIVEU_DESIGN.md` 4.7); this is the TeX of C14. -/
+**Normalisation (settled, `FIVEU_DESIGN.md` 4.7):** this is the right constant for `c14_vacuum` with `h_0 = ℰ_δ B_D`: from
+`V(c'x²/3) ≈ (1-e^{-4πx})² e^{c'L}/√(2π c'L)` (`cardyV_asymptotic_real`, Virasoro), `dt = (2/3)c'x dx`, and `E7`
+(`h_0 e^{c'L} = (2√2/(πλ))^{3/2} C_* κ W G_geo ⋯`) one gets `h_0 V dt = FcVir · κ W G_geo dσ̂` with no further factor.
+`Upper.Window.Cardy.FKc 1 1 c'` carries an extra `sech²(πξ_*/2)` because the Window files work with the *different* envelope
+`h_0 = sech²(πb/2) B_D` (`upper_transfer.tex`); `FKc 1 1 c' · C_*` is *not* the constant here. -/
 noncomputable def FcVir (c : ℝ) : ℝ :=
   (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * (Real.sqrt c * lam c / (Real.sqrt 3 * π)) *
     Real.sqrt xiStar * (1 - Real.exp (-(4 * π * xiStar))) ^ 2 * (4 * π * Real.sqrt kappaComb)
