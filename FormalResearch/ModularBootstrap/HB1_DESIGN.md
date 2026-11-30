@@ -51,6 +51,32 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
   `D = ShellHBData.clark` with the identifications `shellClark_S_eq` (`D.S = {clarkNode α 1, clarkNode α 2}`) and
   `shellClark_tm_eq` (`D.tm = clarkNode α 2`).  Uniform form: `genlower_two_src` (`Mixtures/SourceClarkUniform`), zero slack, uniform for `A_1` in a compact `J`, for every `CommonSource`. Built from: (i) `yvInputForSrc_uniform` (`Mixtures/SourceYVUniform`); (iv) `lemmaQSrc_part1_uniform` (`Mixtures/SourceLemmaQUniform`; part (3) is `LemmaQSrcData.part3`, first-level free); (ii) `quad_arc_boundClarkSrc` and `ClarkArcSrcData` (`Mixtures/SourceClarkArc`); (b) `hbNodeSum_clark_eq` (`Mixtures/SourceClarkNodeSum`, `D/N'^2 = 1/K` at the zeros, zeros in the disc are the nodes); (a) `pnodes_lb_and_thetaClark_src`, `pnodes_lb_and_thetaClark_uniform_src` (`Mixtures/SourceClarkNodes`); (c) `bootstrapHB_of_YVForClassSrc` (`Mixtures/SourceClarkInstance`); (d) `twoEdgeInstance_of_YVForClassSrc` and `genlower_two_src` (`Mixtures/SourceClarkUniform`). `theorem_W1prime_two` and `theorem_W1prime_two_fixed` are re-derived from the source forms through `ofProblem_isWeaklyFeasible_iff` (`TwoLevel/TwoLevelLower`). Still open for `wone:genlower` as a whole: the slack form `C_vac > 0` of (1) and (2).
 
+Vacuum-slack port (`wone:slack`, branch `lean-p2-slack`; slack test `ShiftSource.IsSlackFeasible src a T η g`:
+`∫₀^∞ gV ≤ η M[g]`, `g ≥ 0` on `[T,∞)`, `0 < M[g]`, defined in `Mixtures/SourceVacSlack`; zero slack is
+`IsWeaklyFeasible` via `ShiftSource.IsWeaklyFeasible.toSlackZero` and `LemmaQSrcData.isSlackZero`).  Done, each with
+the zero-slack caller updated:
+* `LemmaQSrcData.part3` takes `IsSlackFeasible … η`: the negative half-mass is `(1-η)/2`, the tail bound `δ_lobe + η`
+  (`Mixtures/SourceLemmaQ`);
+* `deltaLobeSrc_gap_of_common_slack` (`η ≤ 1/4`, lobe threshold `1/4`); `deltaLobeSrc_gap_of_common` is its `η = 0` case
+  (`Mixtures/SourceLemmaQGap`);
+* `line_boundSrc_thr_slack`, `line_boundSrc_slack` (`+ η` in the line bound, the only place the sign is consumed
+  besides the band sums); `line_boundSrc_thr`, `line_boundSrc` re-derived at `η = 0`;
+* `band_sums_le_src_thr_slack`, `band_sums_le_src_slack` (`B₂ ≤ 2 + η`); `band_sums_le_src`, `band_sums_le_src_thr`
+  re-derived at `η = 0`;
+* in place (hypothesis type `IsSlackFeasible … η`, no change of conclusion): `bandB1Src_nonneg_thr`, `bandB2Src_nonneg_thr`,
+  `bandB1kSrc_nonneg`, `bandB1Src_le_B1k`, `uT_range_of_violator_src`, `pnodes_lb_and_thetaSrc`, `pnodes_lower_aux_src`,
+  `quad_arc_bound_core_src`, `quad_arc_boundSrc`, `quad_cov_pt_src`, `quad_unc_pt_src`, and the HB arc/core callers.
+
+Not yet slack (the frontier of `wone:genlower`(1)): (a) the YV envelope input `YVInputAtForSrcThr` (`Mixtures/SourceLemmaZ`,
+`yvInputForSrc_bvChoice`, through `lemma_Z_W_band` in `FixedWeightBand/TruncationWBridge`), still stated for weakly
+feasible tests; (b) the Airy instance `bootstrapHB_of_YVForSrc` (`Mixtures/SourceNodes`, zero HB instance, sole user
+`twoEdgeInstance_of_YVForSrc`), to be replaced by a `BootstrapWeakCore` construction with `η_vac = η`, `C_vac`, `C_N = tebLambdaN P 0`,
+`θ = tebThetaHB P 0`, `a_N = κ*/(4w*)` (all fields of `BootstrapWeakCore` are then filled by the existing chain);
+(c) the `SubViolators` form of `twoEdgeInstance` with `Υ ≡ 1` and `ft_sub` (`FoldTip/TwoEdgeSub`, Proposition FT-Sub),
+which gives `T ≥ ξ̄c' + A_opt c'^{1/3} - Cm` (`Cm(1+log 1) = Cm`); (d) the statement `genlower`(1) with slack for `CommonSource`;
+then the zero `ft_commonSource_twoEdge` as `C_vac = 0`.  `genlower`(2) slack (`Mixtures/SourceClarkUniform`) and
+`ftlfw` slack (`Mixtures/SourceHB*`) are not started.
+
 ## Out of scope here: exact statements
 
 * `dsl:hb-clusters` and `dsl:hb-mass` for sources: done at every strict level.  The argument is proved once for a `CommonSource`

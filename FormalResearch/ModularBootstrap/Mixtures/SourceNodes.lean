@@ -653,4 +653,12 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
       simpa using hPN.2 hk0_R hℓ_mem
   }, le_rfl, rfl, rfl⟩
 
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.band_sums_le_src_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.band_sums_le_src_slack
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.band_sums_le_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.band_sums_le_src
+
 end FormalResearch.ModularBootstrap.Mixtures

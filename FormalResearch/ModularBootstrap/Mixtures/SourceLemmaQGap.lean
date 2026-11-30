@@ -471,4 +471,12 @@ lemma deltaLobeSrc_gap_of_common (C : CommonSource) (D : UniformPropositionPData
   have ha : C.a₀ ≤ c' / 12 := by linarith [h1, hc']
   exact hs hc' (by norm_num) (hwf.toSlackZero (cardyNorm_pos_of_nonzero_src C ha hwf.1 hwf.2.1))
 
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.deltaLobeSrc_gap_of_common_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.deltaLobeSrc_gap_of_common_slack
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.deltaLobeSrc_gap_of_common' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.deltaLobeSrc_gap_of_common
+
 end FormalResearch.ModularBootstrap.Mixtures
