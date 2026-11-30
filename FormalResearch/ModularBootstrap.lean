@@ -117,6 +117,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuSecant
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuLaplace
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuAiryTerms
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuContourBounds
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubReg
