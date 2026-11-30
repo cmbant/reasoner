@@ -239,7 +239,10 @@ exponential equivalent with `c_0^*` does. Do not gate PA2 wholesale on FIVE-W.
   `exists_node_of_site`, `exists_nodes_of_sites`; problem-independent layer `Blowup/NormLimitAbstract`, `NormLimitSAbstract` with
   `hb_blnorm`, `hb_blnorm_s` re-derived; sources `Mixtures/SourceBlnorm{,S}`: `hb_blnorm_src`, `hb_blnorm_s_src`, `*_src_sites` with
   node data from prescribed sites; `CommonSource` with `LemmaQSrcData`, atomic shifts). Remaining in SLK: constructing the prescribed sites. It feeds the PM-3R leading lower bound, so it is not part of HB1's final assembly. The
-  *HB bounded-offset lower theorem* (the lower-side input of PM.12(c)) is a separate early task: check what the fixed-weight and
+  *HB bounded-offset lower theorem* (the lower-side input of PM.12(c)): **`ftlfw_hb` proved at fixed weight** (`FixedWeightBand/HB*`: every
+  `D : ShellHBData`, every `FixedWeightProblem`, bounded offsets, zero vacuum slack `C_vac = 0`; the paper allows `C_vac > 0`, open at every
+  `m_0`, abstract side ready in `TwoEdgeBootstrap/WeakFeedback`). Open: the `CommonSource` port (unreviewed, unbuilt draft on reasoner
+  branch `lean-p2-ftlfw-src-wip`), the slack form, real `w`. Originally: check what the fixed-weight and
   `CommonSource` lower-side ports give; `ft_commonSource_twoEdge` is only the canonical zero-slack bound `(P,Q) = (1,0)` and is not
   a general HB or signed-source slack theorem. Optional in-place edits: re-derive `proposition_P_general`, `lemmaQ_general_part3` as the
 `eta = 0` case of `densityHyp_of_slack`; make `continuousOn_deriv_virasoroDeltaChart`, `chartUT_mem_Icc_of_between`,
