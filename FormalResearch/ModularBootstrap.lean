@@ -741,6 +741,10 @@ public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapClarkHB
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapClarkMain
 public import FormalResearch.ModularBootstrap.TwoLevel.TwoLevelLower
 public import FormalResearch.ModularBootstrap.TwoLevel.TwoLevelLowerCor
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBQuantC1
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBNodes
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBArc
+public import FormalResearch.ModularBootstrap.FixedWeightBand.HBInstance
 public import FormalResearch.ModularBootstrap.TwoLevel.SoftEdgeA2StarLipschitz
 public import FormalResearch.ModularBootstrap.TwoLevel.SoftEdgeTwoLevel
 public import FormalResearch.ModularBootstrap.TwoLevel.WOneFiveClark

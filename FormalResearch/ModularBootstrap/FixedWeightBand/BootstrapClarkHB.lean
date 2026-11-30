@@ -231,8 +231,8 @@ noncomputable def bootstrapHB_of_YVForClark
     (C_fb := C_fb) (c_YV := c_YV) (C_gap := C_gap) (κ_gap := κ_gap) (C_line := C_line) (μ₀ := μ₀)
     (T := T) (x_tilde := u_T - clarkNode α 2)
     rfl rfl rfl rfl (le_max_right _ _) (le_max_right _ _) (le_max_left _ _) rfl hμ₀.le hD_1
-    (hδ_half : P.δ_star ≤ 1 / 2) rfl hC_fb hC_gap (by linarith) (by linarith) hC_line hb_pos hYVat hc'_Qenv
-    hc'_YV hς_half hg hdl_half_full hdl_bd_full hT_A2_full hR_48 hR_bv hR_ub_2b hR_ub_b hR_ub hR_thr huT_m1
+    (hδ_half : P.δ_star ≤ 1 / 2) rfl hC_fb hC_gap (by linarith) hC_line hb_pos hYVat hc'_Qenv
+    hc'_YV hς_half hg hdl_half_full hdl_bd_full hT_A2_full hR_48 hR_bv hR_ub_2b hR_ub_b hR_ub hR_thr (by linarith) huT_m1
     hT_lo_m1 hT_lo_0 hT_hi_AThr hT_hi_R (by linarith)
     (le_min (hx_le_min.trans (min_le_left _ _))
       (le_min hx_eta (hx_le_min.trans (min_le_right _ _))))
