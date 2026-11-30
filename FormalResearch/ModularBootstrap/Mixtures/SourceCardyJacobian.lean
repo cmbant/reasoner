@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNearOptVague
+public import FormalResearch.ModularBootstrap.Duality.Primal.HbClusters
 
 /-!
 # Cardy--Jacobian asymptotics for common sources

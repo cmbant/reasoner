@@ -212,6 +212,14 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceClusterGeometry
 public import FormalResearch.ModularBootstrap.Mixtures.SourceOneLevelClusters
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNearOptMoment
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNearOptMass
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcSetup
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcCanonical
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcExtras
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcClusters
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcMassMoments
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcMassWindow
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcMassOffNode
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcBridge
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBRigidity
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBThreshold
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLower

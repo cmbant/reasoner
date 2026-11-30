@@ -1,7 +1,8 @@
 module
 
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClusterGeometry
-public import FormalResearch.ModularBootstrap.Duality.Primal.HbMassWindowMoments
+public import FormalResearch.ModularBootstrap.Duality.Primal.HbMassPairing
+public import FormalResearch.ModularBootstrap.Duality.Primal.OneLevelClusters
 
 /-!
 # First-cluster moment for near-optimal common sources
