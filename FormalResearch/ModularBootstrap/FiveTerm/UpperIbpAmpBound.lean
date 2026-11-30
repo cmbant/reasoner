@@ -316,7 +316,7 @@ theorem upperAmp_edge_oscAmpBound_left {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
     refine ⟨?_, ?_⟩
     · change |(-(starRingEnd ℂ z)).im - 1 / 2| < 1 / 16
       simpa using h1
-      simp only [Complex.neg_re, Complex.conj_re, abs_neg]
+    · simp only [Complex.neg_re, Complex.conj_re, abs_neg]
       rwa [abs_of_pos (lt_trans hρ₀ h2)]
   have hholO := differentiableOn_upperAmpOut hρ₀ hδ0 hδ40 hFd hk
   set G : ℂ → ℂ := fun z => starRingEnd ℂ (upperAmpOut δ F k (-(starRingEnd ℂ z))) with hG
