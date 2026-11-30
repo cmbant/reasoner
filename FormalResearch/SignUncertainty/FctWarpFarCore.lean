@@ -271,3 +271,9 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   have hfinal : (π ^ 2 / 12) * Real.sqrt (π / (c * u)) - C * (c ^ (-(3 / 2 : ℝ)) * L⁻¹) ≤
       (warpPhaseIntegral K4 ε c L1 α L).re := by linarith only [hRe, hsum]
   exact hfinal
+
+/-- info: 'FormalResearch.SignUncertainty.farCore' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms farCore
+
+end FormalResearch.SignUncertainty

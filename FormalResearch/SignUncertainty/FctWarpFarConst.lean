@@ -21,6 +21,7 @@ open scoped Real
 
 namespace FormalResearch.SignUncertainty
 
+/-- `fct:warp-asymp` (4): the constant identity `|C_Ai| π^{3/2}/12 = α_fl` (`uctAlphaFl`). -/
 lemma farConst : |uctCAi| * (π * Real.sqrt π) / 12 = uctAlphaFl := by
   have h := uctAlphaOsc_eq
   unfold uctAlphaOsc at h
@@ -39,5 +40,9 @@ lemma farConst : |uctCAi| * (π * Real.sqrt π) / 12 = uctAlphaFl := by
     linarith only [this, e]
   calc |uctCAi| * (π * Real.sqrt π) / 12 = (|uctCAi| * Real.sqrt π) * π / 12 := by ring
     _ = uctAlphaFl := by rw [h1]; field_simp
+
+/-- info: 'FormalResearch.SignUncertainty.farConst' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms farConst
 
 end FormalResearch.SignUncertainty
