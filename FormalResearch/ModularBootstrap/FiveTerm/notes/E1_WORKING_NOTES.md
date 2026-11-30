@@ -36,3 +36,18 @@ Proved (all guarded, axioms propext/Classical.choice/Quot.sound; `lake build` of
 - Tau: `chi1_spec` (11), `psi_bound`. Taper: `tauHat_lip_below`. TaperBound: `taper_zeroth` (9, 0th order, a<=2N, nu0<=kTip/10).
 - Summable: `summable_chiTilde` (14). Ray: `ray_bounds` (7: Mc', Mc'' parts only; uses set_option maxHeartbeats 1000000).
 Not done: `xsplit_ge` (to feed ray_bounds), Mc''' and taper derivative clauses (need dphi'''), sum clause 10, height clauses 12-13 (k<=n0, k>N feasible; middle band needs CsubUp), final `e1` assembly.
+
+## Status update (end of second session)
+Branch `lean-fiveu-e1` (not pushed). New since the first status: 
+- `UpperE1Xsplit`: `nsplit_ge`, `xsplit_ge`, `xsplit_lt`.
+- `UpperE1Sum`: `chi_sum` (conjunct 10), plus `tauHatInv_lip`, `chi1_close`.
+- `UpperE1Height`: `heights_low` (k<=n0), `heights_high` (k>Nsplit; constant uniform in P), `eps_of_eta`, `invMc_le`.
+- `UpperE1Theta3`: `thetaOutT_data3` (Theta''' with decay). `UpperE1Dphi3`: `dphi_third` (|dphi'''| <= C min(r,1)^{-5/2} e^{-pi x}, differentiability of dphi'').
+- `UpperE1Ray3`: `ray_third` (Mc''' <= C c/(1+x) on x >= xi*+r0, Mc'' differentiable).
+- `UpperE1`: `d_small`, `e1_of_hyps (hT : E1TaperDeriv) (hM : E1MiddleBand) : E1`.
+Open (exactly the two hypotheses of `e1_of_hyps`):
+1. `E1TaperDeriv`: chiTilde' >= 0, |chiTilde'/chiSh' - 1| <= C(a^-2 + c^-2/3 a^-4/3), |chiTilde''| <= C chiTilde'/a, |chiTilde'''| <= C chiTilde'/a^2 (a<=2N).
+   Needs: j=1 site error for sigmaHat(chiSh a) - airySitePhi (derivative of `sigmaHat_site_error`, uses `exists_airySiteCurve` s1 and phi1 bounds),
+   C^3 regularity of tauHat on [xi*+K lam, inf) (psiDelta', psiDelta'', psiDelta''' from dphi', dphi'', dphi''' and langerTauInv derivatives; only psi_deriv_bound exists), IFT/derivative formula for tauHatInv
+   (chiTilde' = s'(a)/tauHat'(chiTilde)), chiSh derivatives from Mc', Mc'', Mc''' (quantile_clauses gives Mc'' > 0, ratios), and glue at a=2N (thetaCut flat).
+2. `E1MiddleBand`: heights n0<k<=N: needs |CsubUp| <= C near the tip (E4-branch `ampB0_smooth`, `B0ev_eq_evenPart`, `divQ_ampB0_eq`), sigma_delta(a(x)) ~ delta (E0/ETauReg, not in Lean), and the tauReg/aOfX chart bounds; the clause as stated has `C` chosen before `P` (P0 only) which the TeX gives, but needs c0 after P (n0, CI, Cbuf).

@@ -490,3 +490,79 @@ Done.
 6. identification `v_{E4} = κ_comb σ̂(x) = -c^{2/3}â/2^{2/3}`: from `hatA_eq_neg_scale_tauHat` (`â = -2^{2/3}β_tip τ̂`, `τ = -a/(2^{2/3}β_tip)`) it needs `β_tip = κ_comb k_tip^{2/3}` (constants identity, not checked), and `τ_reg = c^{1/3}σ_δ(a)` is definitional.
 
 **Why S7 is the one remaining estimate (precise obstruction).**  On the S5 line `Im s = s₁/2` the integrand of `remInt` is exponentially *large* (`|e^{iλ(âs+s³/3)}| = e^{λd(d²/3-â-x²)}`, `d=s₁/2` fixed), so `remInt` cannot be bounded where it sits.  Needed: (i) deform `[-s₁,s₁]+i s₁/2` to the rescaled contours (`Im w = 2` for `-1<v≤2`, saddle segments for `v>2`, chord `s = σ + i√â` for `v ≤ -1`) inside the disc, above the downward cut `-i[σ,∞)`, with vertical sides `±s₁+i[h,s₁/2]` where `Im Φ̂ = t(â+s₁²-t²/3) ≥ 0` (exp. small); `upperIbp_rect_deform` is the Cauchy lemma; (ii) one IBP on the new contour using `(s²+â)e^{iλΦ̂} = (iλ)^{-1}∂_s e^{iλΦ̂}` (`path_ibp_once`), with `H = [(s²+σ²)R_ev(s²) + i s Q_odd(s²)]·(s+iσ)^{-1/2}`, `|H'| ≲ |s+iσ|^{-1/2}` (the `(s²+σ²) = (s-iσ)(s+iσ)` cancels one power; Cauchy bounds for `R_ev', Q_odd'` from `sec_remainder_bounds` on a smaller radius); (iii) the weighted Gaussian integral `∫|w|^{-1/2}e^{-c|…|}` on each contour.  For `-1 < v ≤ 2` (line `Im s = 2c^{-1/3}`): remInt `≲ c^{-1}·c^{-1/3}·c^{1/6}`, times `√c` gives `c^{-2/3}` as required; I did not start (i)-(iii).
+* **Task 5 (partial)** `UpperBCSigmaTwoSided.sigmaDelta_two_sided`: `δ/C ≤ σ_δ(a) ≤ Cδ` for real `|a| < r₀`, `0 < δ < δ₀` (first clause of `ETauReg`), from the IFT equation `σ · slitSlope(-iσ, a) = β` (`sigmaHol_eq`),
+  `sigmaDelta_eq_sigmaHol` and continuity of `slitSlope` at `0` (`slitSlope_zero = s_0 > 0`): `σ = β/‖slitSlope(-iσ, a)‖`, `‖slitSlope - s_0‖ < s_0/2`; no derivative of `σ̃` needed.  Consequence: `‖σ_δ²‖ ≤ C²δ² ≤ C_τ δ`, the `‖τ‖ ≤ C_τ δ`
+  hypothesis of `csubUp_secant_of_E0` for `τ = σ_δ(a)²`.  Remaining for `ETauReg` (not done): (i) the same argument for complex `a` (`‖σ̃(a, β)‖ ≤ Cβ` on a complex disc, `σ̃(a, 0) = 0`) plus Cauchy in `a` gives
+  `|∂_a^j σ̃(a, β)| ≤ C_j β`, `j ≤ 2`; (ii) `aOfX` is `C²` (indeed `C^∞`, `contDiffAt_virXPrime : ContDiffAt ℂ ∞' virXPrime 0`) with `|aOfX'| ≤ 1/κ` (`upperTip_chart` has `ContDiffAt ℝ 1` only; upgrade via `ContDiffAt.to_localInverse` and `aOfX_eq_of_unique`) and a uniform
+  bound on `aOfX''` on the window; (iii) the chain rule `f = c^{1/3} σ̃(aOfX(·), β)`, `f' = c^{1/3} ∂_aσ̃ · aOfX'`, `f'' = c^{1/3}(∂_a²σ̃ (aOfX')² + ∂_aσ̃ aOfX'')`, each `O(c^{1/3}δ) = O(c^{-2/3} log c)`;
+  (iv) assembly over the `UniformEst` shell (`rs`, `ν_0` small enough that `[x_-, x_split]` lies in the chart `|x - ξ_*| < r`; `xsplit` near the tip is `UpperXsplitNear`).
+
+### S7 (IBP agent), branch `lean-fiveu-e4-ibp`, session 3 (new leaves `UpperIbp{Hankel,KLink,K1,Envelope,EtildeClause}`; `lake env lean` clean, guards `[propext, Classical.choice, Quot.sound]`, no `sorry`)
+
+Merged `lean-fiveu-e4` (BC precision files `UpperBC*`, `UpperAmpLimit`, `UpperEstimatesA5` now built in this worktree).
+
+**Done.**
+* `UpperIbpHankel`: `upperAmp_edge_integrable` (the edge integrand `conj A(u+i/2) e^{iλφ(u;x')}` is integrable on `ℝ`: continuity + the two
+  `e^{-2π|u|}` tails of `upperAmp_edge_oscAmpBound{,_left}`), `edgePieces_eq_full` (`edgePieces = ∫_ℝ`, any split points), `upperIbp_hHank`
+  (the `hHank` hypothesis of `upperIbp_regI_decomp` from the full-line Hankel identity of `upperCfu_hankel_of_e1_e2` and `(virXPrime a).re = x`).
+* `UpperIbpKLink` (item 2): `ampB_k_close` (`‖ampB δ k F ψ s a - ampB δ k' F ψ s a‖ ≤ C e^{M+Ψ r}(1/k + 1/k')`, `k` enters only through
+  `1 + ε_H(k b̄)`, `‖ε_H‖ ≤ 1/k`), `gammaFun_k_close`, `cpreExp_k_close` (`|cpreExp δ k c - cpreExp δ k' c| ≤ cpreScale x · C e^{M+Ψr}(1/k+1/k')`).
+  With `k = 4πcx/3 ≥ c·(4π x/3)` this is `O(1/c)`; `C_pre` and `E4` are unchanged.  NOT yet done: the same `k`-links for the secant coefficient
+  `secC1` (`divQ`, via `sec_coeff_bounds` applied to `ampB^{k} - ampB^{k'}`, `divQ_sub`, `evenPart_sub'`) and for `secB1` (`oddPartI_sub`), needed to
+  pass `|S₀^{(k_x)} - CsubUp| ≤ C(δ + c⁻¹)` and `|B₁^{(k_x)}| ≤ C c^{-2/3}` from the BC statements (which are for `k = c`).  Same proof as `ampB_k_close`.
+* `UpperIbpK1` (item 3): `k1ker_large` (`|K₁ - 2π Ai(-v) Ai'(-v)| ≤ C τ v^{-1/2}`, `v ≥ 1`, from `airyBC_bnd_W1` + `airyMomX_k1_sub` +
+  `integral_rpow_neg_half_airyAi'`), `k1ker_compact` (`|K₁| ≤ C`, `v ≤ 4`), `k1ker_lobe` (`|K₁| ≤ C e^{-|v|^{3/2}}`, `v ≤ -1`),
+  `k1ker_envelope`.  `UpperIbpEnvelope`: `ihalf_j32_envelope` (`|I_half(-v,τ)| ≤ C W_-`, `|J_{3/2}| ≤ C(W_+ e^{-2^{2/3}τ v_+} + W_-²)`, `v > -1`, `τ<1`) from `e4b`.
+* `UpperIbpEtildeClause`: **`etilde_clause_gt`** (`v > -1` clause of `E4` for `Ẽ`) and **`etilde_clause_lobe`** (`v ≤ -1` clause), pointwise, from
+  `upperIbp_etilde_decomp`, the envelopes, `e4bLobe`, and the named estimates (`P`-link `|P₀ - C_pre| ≤ C₁/c`, `S`-link `|S₀ - C_sub| ≤ C₁(δ + 1/c)`,
+  `δ ≤ C₁ log c / c`, `|B₁| ≤ C₁ c^{-2/3}`, `2√(2π/3x) ≤ Cx`, and the S7 bound on `√(2c/3x)(‖remInt‖ + ‖E‖)`).  `etilde_bound_arith` was **not uniform**
+  (its constant contained `log c`); it now takes `hLq : log c · c^{-2/3} ≤ 2` (`log_le_rpow_two_thirds`) and has a uniform constant.
+  The lobe clause returns a decay constant `Cg' ≥ Cg`; `E4` needs `exp(-(|v|^{3/2}/C))` with the shell constant `C ≥ Cg'`, monotone.
+
+**Statement issue (F identification, blocks `e4_of`).**  `upperE4_cpre` exports `F` only through `AmpData` (no `BD = -exp(cΦ₀ + ΔΦ - (3/2)φ + F)`), and
+`upperCfu_hankel_of_e1_e2` exports its own `F` without the `BD` identity; both come from separate `obtain`s of `E2`.  The Hankel identity is needed for the
+same `F` that enters `C_pre`.  Fix (one conjunct each): make `upperE4_cpre` also export `DifferentiableOn F (bandUpper (1/8))`, `BD = -exp(...)` (the third
+component `-` of `hc₂` in its proof) and the pair-width `∀ k ≥ 2, |epsPrime P c k| ≤ 1/8`; then `upperCfu_hankel_of_edgeHyp` (any `F` with the `BD` identity)
+and `h0Vir_edgeHankelHyp` give the Hankel identity for that `F` inside a re-packed shell.  (`F` is in fact unique: `exp(F₁ - F₂) = 1` on the connected band, `F(i/2) = 0`.)
+
+**S7 (still open); precise reduction.**  `remInt = ∫_{-s₁}^{s₁} (s²+â) H(s) e^{iλΦ̂(s)} dx`, `s = x + i s₁/2`, `Φ̂ = âs + s³/3`,
+`H = [(s²+σ²)R_ev(s²) + i s Q_odd(s²)](s+iσ)^{-1/2}` (the factor `e^{iψ s}` is absorbed in `Φ̂`).  Since `(s²+â)e^{iλΦ̂} = (iλ)⁻¹ ∂_s e^{iλΦ̂}` and `|H'| ≲ |s+iσ|^{-1/2}`
+(on `Im s ≥ 0`: `|s-iσ| ≤ |s+iσ|`, `|s| ≤ |s+iσ|`), for ANY horizontal line `Im s = h ∈ (0, s₁/2]` (rectangle deformation `h ≤ y ≤ s₁/2`, vertical sides `e^{-cλ}`):
+`‖remInt‖ ≲ λ⁻¹ K (λh)^{-1/2} h^{-1/2} exp(-λ h (â - h²/3))` + `e^{-cλ}`.  Choices: `h = 2c^{-1/3}` for `-1 < v ≤ 2` gives `√c‖remInt‖ ≲ c^{-2/3}`; `h = √â` for `v ≤ -1`
+gives `c^{-2/3}|v|^{-1/2} e^{-(2/3)·2^{?}|v|^{3/2}}`-type decay (Gaussian `e^{-λ√â x²}`, saddle `s = i√â`).  For `v > 2` a horizontal line gives only
+`c^{-2/3} v^{1/4}` (growth) — the target `c^{-2/3}(1+v)^{-1/2}` needs the saddle contour through `s = ±√|â|` (steepest descent `s = ±√|â| + e^{±iπ/4}t`,
+`|e^{iλΦ̂}| ≲ e^{-λ√|â|t²}`) and a second integration by parts away from the saddles.  Needed ingredients not in the tree: holomorphy of `secRev`, `secQodd`
+(only their sup bounds `sec_remainder_bounds` exist) for Cauchy bounds of `R_ev'`, `Q_odd'`; derivative of `sqrtInvDown` on `Im s ≥ 0`.
+
+### ETauReg (branch `lean-fiveu-e4`, commits aedba66f .. HEAD; new leaves `UpperTauChart`, `UpperTauChain`, `UpperTauWindow`, `UpperTauReg`, `UpperBCWindow`, `UpperCsubReg`, `UpperCsubHolo`; all `lake build` clean, guards `[propext, Classical.choice, Quot.sound]`, no `sorry`)
+
+**Proved (exact statements).**
+* `UpperTauChart.aOfX_c2`: `∃ r κ B > 0`, for `|x-ξ_*| < r`: `ContDiffAt ℝ 2 aOfX x`, `κ|a(x)| ≤ |x-ξ_*|`, `|a'| ≤ 1/κ`, `|a''| ≤ B` (local inverse of `Re x'` at order 2, then compactness for `a''`).
+* `UpperTauChain`: `norm_deriv_le_of_ball`, `real_chain_bounds` (`g` holomorphic, `‖g‖ ≤ M` on `ball 0 ρ`, `u` real `C²`, `|u| < ρ/4` ⟹ `x ↦ Re g(u x)` is `C²` with `|H'| ≤ (2M/ρ)|u'|`, `|H''| ≤ (8M/ρ²)|u'|² + (2M/ρ)|u''|`), `sigmaHol_complex_bound` (`‖σ̃(a,β)‖ ≤ C‖β‖` on a complex bidisc, `σ̃(·,β)` holomorphic there).
+* `UpperTauWindow.tau_window`: `∃ r₁ δ₀ C`, `∀ s δ x`, `0<δ<δ₀`, `|x-ξ_*|<r₁`: `δ/C ≤ σ_δ(a(x)) ≤ Cδ`, `y ↦ s σ_δ(a(y))` is `C²` at `x`, `|f'|, |f''| ≤ C|s|δ`.
+* `UpperTauReg.etauReg_of_E1 (h1 : E1) : ETauReg` — **ETauReg is proved exactly as stated in `UpperEstimatesA5.lean`, from `E1` only** (E1 enters only through `xsplit_lt_of_E1`: `x_split < ξ_* + r_1/2`; the E0 chart facts are proved: `upperTip_chart`, `aOfX_c2`).  Also `within_bounds` (pointwise `C²` bounds ⟹ `derivWithin`/`iteratedDerivWithin 2` bounds on `Icc`, including the degenerate/singleton case where `derivWithin` is junk `0`).
+* **`UpperCsubHolo.ecsubReg : ECsubReg`, unconditional.**  Key observation: with `w_t = ρ e^{2πit}`, `ρ < r`, the Cauchy form of the even part (`cauchyEven_eq`) makes the secant function *division-free*:
+  `G(a) = (B0ev(0;a) - B0ev(-a;a))/a = ∫_0^1 ampB0(w_t,a)/(w_t² + a) dt` (`‖a‖ < ρ²`), holomorphic by `contDiffAt_segInt_nat` with `n = 1` (complex `C¹` = holomorphic; so the joint `C¹` of `ampB0_smooth` suffices, no `C²` of `ampB0` needed), and `G(0) = ∂_q B0ev(0;0)` by the slope limit of the Cauchy integral.  `UpperCsubReg.ecsubReg_of_holo` (`C^up_sub = -2√(2π/(3x)) Re G(a(x))`, `aOfX_c2`, `real_chain_bounds`, compactness) then gives `ECsubReg`.
+* `UpperBCWindow`: `divQ_radius_eq` (Cauchy radius of `divQ` immaterial for nodes in the smaller ball: the `(r/2)²` of `csub_secant_close_herm` equals the IBP branch's `secS r = 9r²/16`), `eq_psiTilde_of_agree` (identity theorem: any holomorphic `ψ` on `ball 0 r ⊆ ball 0 (Kτ_0)` agreeing with `ψ^up_δ` on some `(-α,0)` is `psiTilde K Ψ_c` — so the `AmpData` phase of `upperE4_cpre` inherits `‖ψ - ψ_0‖ ≤ C_ψ δ`), **`csubUp_precision_of_E0`**, **`upperB1_precision_generic`**, `aOfX_abs_lt`.
+
+**The two precision results, in the form the IBP `Ẽ` assembly needs** (`a = aOfX x`, `σ = sigmaDelta δ a`, `ψ = ψt a`, `â = a + ψ/c`, `B = ampBa δ c F ψt a`):
+* `csubUp_precision_of_E0`: `∃ r₀`, `∀ r ≤ r₀`, `∃ C r_w δ₁`, `∀ δ < δ₁`, `∀ c M Ψ α F ψt` (`1 ≤ c`, `M ≤ 1`, `Ψ ≤ c·gammaRad r`, `F` holomorphic near `i/2`, `‖F‖ ≤ M`, Hermitian, `Re F = 0` on the edge, `ψt` holomorphic on `ball 0 r`, `‖ψt‖ ≤ Ψ`, `ψt = psiUp δ` on `(-α,0)`), `∀ x`, `|x-ξ_*| < r_w`:
+  `|-2√(2π/(3x)) · Re divQ (evenPart (fun s => ampB δ c F ψt s a)) ((r/2)²) (-(a + ψt a/c)) (-(σ²)) - CsubUp x| ≤ C (δ + 1/c + M² + Ψ/c)`.
+  This is `|S₀ - CsubUp x|` with `S₀ = -2√(2π/(3x)) Re secC1 B r â σ` (`secC1 B r ah σ = divQ (evenPart B) (secS r) (-ah) (-σ^2)`; use `divQ_radius_eq` with `R₁ = (r/2)²`, `R₂ = secS r`, `ρ = r²`).  With `M ≤ C_m λ`, `M² ≤ C_m² k_tip^{-4/3} c^{-1}` (`lam_sq_le`) and `Ψ` bounded this is `C'(δ + 1/c)`.  The nodes are `-â`, `-σ_δ(a)²` **exactly** (`τ = σ_δ(a)²`; `‖τ‖ ≤ C_0² δ` from `sigmaDelta_two_sided`, `‖τ‖ < gammaRad r` for `δ < δ₁`).
+* `upperB1_precision_generic`: same hypotheses plus `δ ≤ C_d c^{-2/3}`, `M ≤ C_m c^{-2/3}`: for every `A < gammaRad r/2` there is `B1 ∈ C¹(ℝ)` with `B1 =ᶠ b1Exp δ c c F ψt` (`= Re gamma1Fun = Re secB1`, `secB1_eq_gamma1Fun`) near every `a ∈ [-A, A]` and `|B1| + |B1'| ≤ C (1 + C_d + C_m + Ψ) c^{-2/3}`.  With `aOfX_abs_lt` (`|a(x)| < ε` for `|x-ξ_*| < r_w`) the window `x ∈ [ξ_* - r_s, x_split]` has `a(x) ∈ [-A, A]`.
+
+**Statement notes / issues.**
+1. `ETauReg` needs `E1` (window inside the chart); it is not provable from `E0` alone.  `C` in `etauReg_of_E1` is `C_w(1+K_δ)`, i.e. it depends on `K_δ` through `P0`, as the shell allows.
+2. For `S₀` the consumer must pass the `AmpData` phase *with the agreement hypothesis `ψt = psiUp δ` on some `(-α, 0)`* (`AmpData` has it); closeness to `ψ_0` is then derived (not an extra hypothesis).
+3. The `C_pre` `k`-mismatch (`k = c` in `C_pre` vs `k_x = 4πcx/3` in the Hankel identity) from the S5-S7 notes is **not** addressed here.
+4. `csubUp_precision_of_E0` error has `M²` (not `M`) and `Ψ/c`: the `M²` is what Hermitian structure buys (`csub_secant_close_herm`).
+5. `ECsubReg` is proved with `C²` on `[ξ_* - r_0, ξ_* + r_0]` incl. `a(x) = 0`; the junk-value of `derivWithin` on a singleton is handled in `within_bounds`.
+
+### S7 (IBP agent), session 4: merge of lean-fiveu-e4 and remaining steps
+- Merged `lean-fiveu-e4` (f3a628ec, clean, disjoint files). Available discharges for the clause hypotheses of `etilde_clause_gt`/`etilde_clause_lobe`:
+  S-link <- `csubUp_precision_of_E0` (nodes -(a+psi/c), -sigma^2, radius (r/2)^2 via `divQ_radius_eq` to `secS r`), B1-link <- `upperB1_precision_generic`
+  (needs `delta <= Cd c^{-2/3}`, `M <= Cm c^{-2/3}`; `delta = K log c / c` satisfies it), `etauReg_of_E1`, `ecsubReg`, `eq_psiTilde_of_agree`.
+  Not wired yet: the shell algebra of `e4_of` (UniformEst unpack/repack, F identification, tau < 1/delta, |a| <= s1^2/4 constants).
+- Remaining for E4: (i) S7 `hRem` bound (generic horizontal-line IBP lemma; draft `upperIbp_line_ibp_bound` was started and removed since unfinished; `hasDerivAt_cubicPhase`
+  needs `convert ... using 2; funext; simp [Pi.add_apply]; ring` for the `Pi.add` form), needs holomorphy of `secRev`/`secQodd` and the derivative of `sqrtInvDown`;
+  (ii) k-links for `secC1`, `secB1`; (iii) `e4_of`.
