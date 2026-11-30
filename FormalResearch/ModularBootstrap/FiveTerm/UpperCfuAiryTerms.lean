@@ -95,6 +95,43 @@ theorem upperCfu_secant_J32 {d τ : ℝ} (hd : 0 < d) (hτd : 0 < τ + d) (v : �
   push_cast
   linear_combination 2 * (J32 v τ : ℂ) * sqrt_pi_sq
 
+/-- C11 (2), `cts:K1-bnd`: the odd leading contour term is
+`2 √π K₁(v, τ)`, with (K₁) written as the integral against `airyAi'`.
+This identity leaves the unregularised Airy-square evaluation and the
+`τ`-dependent estimates as separate steps. -/
+theorem upperCfu_odd_airy_deriv {d τ : ℝ} (hd : 0 < d) (hτd : 0 < τ + d) (v : ℝ) :
+    Complex.exp ((π : ℂ) * I / 4) *
+      (∫ x : ℝ, (I * (I * airyLine d x)) *
+        airyKernel d (-((2 ^ (2 / 3 : ℝ) * v : ℝ) : ℂ)) x *
+        (I * airyLine d x + τ * I) ^ (-(1 / 2 : ℂ))) =
+      ((2 * Real.sqrt π * ∫ t in Ioi (0 : ℝ),
+        t ^ (-(1 / 2) : ℝ) * Real.exp (-(τ * t)) *
+          airyAi' (t - 2 ^ (2 / 3 : ℝ) * v) : ℝ) : ℂ) := by
+  let A : ℝ := -(2 ^ (2 / 3 : ℝ) * v)
+  have h := upperCfu_laplace_moment (p := -(1 / 2 : ℝ)) (by norm_num) hd hτd 1 (A : ℂ)
+  norm_num [airyPoly, Real.Gamma_one_half_eq] at h
+  have he (t : ℝ) : airyMom 1 d ((A : ℂ) + t) = (airyAi' (t - 2 ^ (2 / 3 : ℝ) * v) : ℝ) := by
+    rw [← deriv_airyAiC hd, ← ofReal_add, add_comm A, deriv_airyAiC_ofReal]
+    rfl
+  simp_rw [he, ← ofReal_mul, ← ofReal_neg, ← ofReal_exp, ← ofReal_mul] at h
+  rw [integral_complex_ofReal] at h
+  have hterm (x : ℝ) : I * (I * airyLine d x) = -airyLine d x := by
+    rw [← mul_assoc, I_mul_I, neg_one_mul]
+  rw [← integral_const_mul]
+  simp_rw [hterm, mul_left_comm (Complex.exp _), upper_half_phase hτd]
+  have hπ : (Real.sqrt π : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
+  apply (mul_left_inj' hπ).mp
+  have hA : (A : ℂ) = -((2 ^ (2 / 3 : ℝ) * v : ℝ) : ℂ) := ofReal_neg _
+  rw [← hA]
+  simp only [neg_mul]
+  rw [h]
+  let J : ℝ := ∫ t in Ioi (0 : ℝ), t ^ (-(1 / 2) : ℝ) * Real.exp (-(τ * t)) *
+    airyAi' (t - 2 ^ (2 / 3 : ℝ) * v)
+  change 2 * (π : ℂ) * (J : ℂ) =
+    ((2 * Real.sqrt π * J : ℝ) : ℂ) * (Real.sqrt π : ℂ)
+  push_cast
+  linear_combination -2 * (J : ℂ) * sqrt_pi_sq
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_leading_Ihalf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upperCfu_leading_Ihalf
@@ -102,5 +139,9 @@ theorem upperCfu_secant_J32 {d τ : ℝ} (hd : 0 < d) (hτd : 0 < τ + d) (v : �
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_secant_J32' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upperCfu_secant_J32
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_odd_airy_deriv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperCfu_odd_airy_deriv
 
 end FormalResearch.ModularBootstrap.FiveTerm
