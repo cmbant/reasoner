@@ -277,6 +277,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLimits
 public import FormalResearch.ModularBootstrap.Mixtures.HBTheorem
 public import FormalResearch.ModularBootstrap.Mixtures.HBTheoremSeq
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityAtt
+public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityChart
 public import FormalResearch.ModularBootstrap.Duality.Primal.HbClusterDataShell
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBSeqThreshold
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersInputs
