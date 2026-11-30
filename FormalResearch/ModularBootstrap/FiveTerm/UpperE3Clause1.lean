@@ -71,19 +71,40 @@ lemma one_le_k {c x : ℝ} (hc : 1 ≤ c) (hx : xiStar < x) : c ≤ 4 * π * c *
     _ ≤ c * (4 * π * x / 3) := mul_le_mul_of_nonneg_left this hc0.le
     _ = 4 * π * c * x / 3 := by ring
 
+/-- The statement of `e3_clause1` (a named predicate, so that its monotonicity in `C` can be used in the assembly). -/
+def E3Clause1 (C : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
+  (∃ θ e : ℝ → ℝ, ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
+    |θ x| ≤ C * c ^ (-(2 / 3) : ℝ) ∧ |e x| ≤ C * ((c * cumulN x)⁻¹ + c⁻¹) ∧
+    hhatProf P c d x * Real.exp (c * Lfun x) =
+      hankelAmp (delta P.toCutoffParams c) x *
+        (Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x) + e x) ∧
+    |e x| ≤ C * c⁻¹) ∧
+  (∃ Cd : ℝ, 0 ≤ Cd ∧ ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
+    0 ≤ hankelAmp (delta P.toCutoffParams c) x ∧
+      hankelAmp (delta P.toCutoffParams c) x ≤ Cd * Real.exp (-(2 * π * x))) ∧
+  xiStar < xsplit P.toCutoffParams c
+
+/-- `E3Clause1` is monotone in the constant (for `c ≥ 1`, so that `c ^ (-2/3) ≥ 0`, and `(c N)⁻¹ ≥ 0` needs `N ≥ 0`). -/
+lemma E3Clause1.mono {C C' : ℝ} {P : UpperParams} {c d : ℝ} (hc : 1 ≤ c) (hC1 : 1 ≤ C) (hC : C ≤ C')
+    (h : E3Clause1 C P c d) :
+    E3Clause1 C' P c d := by
+  obtain ⟨⟨θ, e, he⟩, hd, hs⟩ := h
+  refine ⟨⟨θ, e, fun x hx => ?_⟩, hd, hs⟩
+  obtain ⟨h1, h2, h3, h4⟩ := he x hx
+  have hc0 : 0 < c := by linarith
+  refine ⟨h1.trans (mul_le_mul_of_nonneg_right hC (Real.rpow_nonneg hc0.le _)), ?_, h3,
+    h4.trans (mul_le_mul_of_nonneg_right hC (inv_nonneg.mpr hc0.le))⟩
+  refine h2.trans (mul_le_mul_of_nonneg_right hC ?_)
+  have hs : 0 ≤ (c * cumulN x)⁻¹ + c⁻¹ :=
+    nonneg_of_mul_nonneg_right ((abs_nonneg _).trans h2) (by linarith : 0 < C)
+  exact hs
+
 /-- **`E3`, first clause** (`cts:SDV-upper`, Lemma C11 (2)): uniformly for `x ≥ x_split`,
 `ĥ_0(c'x²/3) e^{c'L(x)} = hankelAmp δ x (cos(2π M_c + π/2 + Δφ_δ + θ) + e)`, `|θ| ≤ C c'^{-2/3}`, `|e| ≤ C((c'N(x))^{-1} + c'^{-1})`.
-`θ = Im F(b_x) + arg(1 + ε_H(k b_x))` is explicit (`thetaPh`).  Class: proved from `E1`, `E2`; `K_δ ≥ K_min(ν_0)` of the shell is
-what makes the exponentially small tails of the descent `O(1/c')`. -/
-theorem e3_clause1 (h₁ : E1) (h₂ : E2) :
-    UniformEst fun _ C P c d =>
-      (∃ θ e : ℝ → ℝ, ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
-        |θ x| ≤ C * c ^ (-(2 / 3) : ℝ) ∧ |e x| ≤ C * ((c * cumulN x)⁻¹ + c⁻¹) ∧
-        hhatProf P c d x * Real.exp (c * Lfun x) =
-          hankelAmp (delta P.toCutoffParams c) x *
-            (Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x) + e x)) ∧
-      ∃ Cd : ℝ, 0 ≤ Cd ∧ ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
-        hankelAmp (delta P.toCutoffParams c) x ≤ Cd * Real.exp (-(2 * π * x)) := by
+`θ = Im F(b_x)` for the comb remainder `F` (the `arg(1 + ε_H)` part is absorbed in `e`).  Also exported: `|e| ≤ C/c'`,
+`0 ≤ hankelAmp ≤ Cd e^{-2πx}` (`Cd` depends on `c'`, through `δ^{-1/2}`).  Class: proved from `E1`, `E2`; `K_δ ≥ K_min(ν_0)` of
+the shell is what makes the exponentially small tails of the descent `O(1/c')`. -/
+theorem e3_clause1 (h₁ : E1) (h₂ : E2) : UniformEst fun _ C P c d => E3Clause1 C P c d := by
   obtain ⟨rc, hrc, hcomb⟩ := e3_comb_rep h₁ h₂
   choose! Kst Cer hKst using e3_descent_clean
   obtain ⟨C₃, C₄, hΦall⟩ := edgePhaseData_blaschke
@@ -203,7 +224,19 @@ theorem e3_clause1 (h₁ : E1) (h₂ : E2) :
       rw [he2]
       ring
   choose! e he using key
-  refine ⟨⟨fun x => (F (bX x)).im, e, fun x hx => ⟨?_, ?_, ?_⟩⟩, ?_⟩
+  unfold E3Clause1
+  have hCmax : ∀ x, xsplit P.toCutoffParams c ≤ x →
+      |e x| ≤ max 1 (max (C_c * kTip ^ (-(2 / 3 : ℝ)) + 1) (3 / 2 + Cer (xsplitGap P.ν0))) * c⁻¹ := by
+    intro x hx
+    obtain ⟨h1, -⟩ := he x hx
+    have hCe : 3 / 2 + Cer (xsplitGap P.ν0) ≤
+        max 1 (max (C_c * kTip ^ (-(2 / 3 : ℝ)) + 1) (3 / 2 + Cer (xsplitGap P.ν0))) :=
+      (le_max_right _ _).trans' (le_max_right _ _)
+    calc |e x| ≤ (3 / 2 + Cer (xsplitGap P.ν0)) / c := h1
+      _ ≤ _ := by
+          rw [div_eq_mul_inv]
+          exact mul_le_mul_of_nonneg_right hCe (inv_nonneg.mpr hc0.le)
+  refine ⟨⟨fun x => (F (bX x)).im, e, fun x hx => ⟨?_, ?_, ?_, hCmax x hx⟩⟩, ?_, ?_⟩
   · have hFx : ‖F (bX x)‖ ≤ C_c * lam c := (hFb (bX x) (by simp [bX])).1
     have hcp : 0 ≤ c ^ (-(2 / 3 : ℝ)) := (Real.rpow_pos_of_pos hc0 _).le
     rw [lam_eq c hc0] at hFx
@@ -228,7 +261,13 @@ theorem e3_clause1 (h₁ : E1) (h₂ : E2) :
           exact mul_le_mul_of_nonneg_right hCe (inv_nonneg.mpr hc0.le)
       _ ≤ _ := by nlinarith [mul_nonneg hC0 hN]
   · exact (he x hx).2
-  · refine ⟨Kd * delta P.toCutoffParams c ^ (-(1 / 2 : ℝ)), by positivity, fun x hx => ?_⟩
+  · refine ⟨Kd * delta P.toCutoffParams c ^ (-(1 / 2 : ℝ)), by positivity, fun x hx => ⟨?_, ?_⟩⟩
+    · have hrx : xiStar + xsplitGap P.ν0 ≤ x := (hc₃ c hc3).trans hx
+      have hxs : xiStar < x := by linarith
+      have hx0 : 0 < x := lt_trans xiStar_pos hxs
+      have hF' := edgeF'_edgeV_pos hxs
+      rw [hankelAmp_eq hxs]
+      positivity
     have hrx : xiStar + xsplitGap P.ν0 ≤ x := (hc₃ c hc3).trans hx
     have hxs : xiStar < x := by linarith
     have hk1 : 1 ≤ 4 * π * c * x / 3 := hc1.trans (one_le_k hc1 hxs)
@@ -236,6 +275,7 @@ theorem e3_clause1 (h₁ : E1) (h₂ : E2) :
     have := hdec (δ := delta P.toCutoffParams c) (x := x) (k := 4 * π * c * x / 3) (F := F) hδ0 hδ40 hrx hk1
       (fun b hb => (hFD.bd b hb).1) (hFre _)
     simpa [mul_assoc] using this
+  · exact lt_of_lt_of_le (by linarith [hr]) (hc₃ c hc3)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE3.e3_clause1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
