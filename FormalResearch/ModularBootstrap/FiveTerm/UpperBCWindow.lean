@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCSecant
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCPhase
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCB1E0
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCSigmaTwoSided
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubSecant
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLink
@@ -237,5 +238,76 @@ theorem csubUp_precision_of_E0 (h0 : E0) (h0' : E0ii') :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.csubUp_precision_of_E0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms csubUp_precision_of_E0
+
+/-- **`B_1` of `E4`, generic phase: `|B_1| + |B_1'| ≤ C c^{-2/3}`** for `ψ` holomorphic on `ball 0 r`, `‖ψ‖ ≤ Ψ ≤ c · gammaRad r`, agreeing with `ψ^up_δ`
+on some `(-α, 0)` (the `AmpData` phase), `F` with `‖F‖ ≤ M ≤ C_m c^{-2/3}`, `δ ≤ C_d c^{-2/3}` (`δ = K_δ c^{-1} log c`); `B_1 =ᶠ b1Exp δ c c F ψ` near every
+`a ∈ [-A, A]`, `A < gammaRad r / 2` (`b1Exp = Re Γ₁`, `Γ₁ = secB1` of the IBP branch).  Class: proved from `E0`, `E0ii'`. -/
+theorem upperB1_precision_generic (h0 : E0) (h0' : E0ii') :
+    ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r : ℝ, 0 < r → r ≤ r₀ → ∃ C δ₁ : ℝ, 0 < C ∧ 0 < δ₁ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₁ →
+      ∀ (c M Ψ α Cd Cm : ℝ) (F ψt : ℂ → ℂ), 1 ≤ c → 0 ≤ M → M ≤ 1 → 0 ≤ Cd → 0 ≤ Cm → 0 < α →
+        δ ≤ Cd * c ^ (-(2 / 3) : ℝ) → M ≤ Cm * c ^ (-(2 / 3) : ℝ) → Ψ ≤ c * gammaRad r →
+        DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) → (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
+        DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
+        (∀ a : ℝ, a < 0 → |a| < α → ψt (a : ℂ) = ((psiUp δ a : ℝ) : ℂ)) →
+        ∀ A : ℝ, 0 ≤ A → A < gammaRad r / 2 →
+          ∃ B1 : ℝ → ℝ, ContDiff ℝ 1 B1 ∧ (∀ a ∈ Icc (-A) A, B1 =ᶠ[𝓝 a] b1Exp δ c c F ψt) ∧
+            ∀ a ∈ Icc (-A) A, |B1 a| + |deriv B1 a| ≤ C * (1 + Cd + Cm + Ψ) * c ^ (-(2 / 3) : ℝ) := by
+  obtain ⟨τ0, C₁, hτ0, hC₁, hΨ⟩ := psiTilde_close_of_E0 h0 h0'
+  obtain ⟨r₀, δ₀, C, hr₀, hδ₀, hC, hB⟩ := upperB1_small_phase
+  have hK : 0 < psiKtip := by unfold psiKtip; have := betaTip_pos; positivity
+  refine ⟨min r₀ (psiKtip * τ0), lt_min hr₀ (by positivity), fun r hr hrr => ?_⟩
+  have hrr₀ : r ≤ r₀ := hrr.trans (min_le_left _ _)
+  have hrK : r ≤ psiKtip * τ0 := hrr.trans (min_le_right _ _)
+  have hra : 0 < gammaRad r / 2 := by have := gammaRad_pos hr; positivity
+  set Kr : ℝ := (C / r ^ 3) * (1 + 1 / (gammaRad r / 2)) with hKr
+  have hKr0 : 0 ≤ Kr := by positivity
+  refine ⟨(Kr + 1) * (1 + C₁), min (min δ₀ (1 / 4)) (1 / (C₁ + 1)), by positivity,
+    lt_min (lt_min hδ₀ (by norm_num)) (by positivity), fun δ hδ hδδ => ?_⟩
+  have hδ0 : δ < δ₀ := hδδ.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+  have hδ4 : δ < 1 / 4 := hδδ.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+  have hδC : δ < 1 / (C₁ + 1) := hδδ.trans_le (min_le_right _ _)
+  have hCδ : C₁ * δ ≤ 1 := by
+    have h1 : δ * (C₁ + 1) < 1 := by rwa [lt_div_iff₀ (by positivity)] at hδC
+    nlinarith only [h1, hδ, hC₁]
+  obtain ⟨Ψc, hd, hreal, hb, -, hcl⟩ := hΨ δ hδ hδ4
+  intro c M Ψ α Cd Cm F ψt hc1 hM0 hM1 hCd hCm hα hδc hMc hΨc hFd hFb hψd hψb hψα A hA hAr
+  have hcpos : 0 < c := lt_of_lt_of_le one_pos hc1
+  have heq := eq_psiTilde_of_agree (CΨ := C₁) hr hrK hα hd hb hreal hψd hψα
+  have hψε : ∀ a ∈ ball (0 : ℂ) r, ‖ψt a - virPsi 0 a‖ ≤ C₁ * δ := by
+    intro a ha
+    rw [heq a ha]
+    exact hcl a (ball_subset_ball hrK ha)
+  obtain ⟨B1, h1, h2, h3⟩ := hB r hr hrr₀ δ c M C₁ Ψ c F ψt hδ hδ0 hc1 hM0 hM1 hC₁.le hCδ hcpos hΨc hFd hFb hψd hψb hψε A hA hAr
+  refine ⟨B1, h1, h2, fun a ha => (h3 a ha).trans ?_⟩
+  have hp : 0 ≤ c ^ (-(2 / 3) : ℝ) := Real.rpow_nonneg hcpos.le _
+  have hinv := inv_le_rpow_neg_two_thirds hc1
+  have hΨ0 : 0 ≤ Ψ := (norm_nonneg _).trans (hψb 0 (mem_ball_self hr))
+  have hΨc' : Ψ / c ≤ Ψ * c ^ (-(2 / 3) : ℝ) := by
+    rw [div_eq_mul_one_div]; exact mul_le_mul_of_nonneg_left hinv hΨ0
+  have hinner : (1 + C₁) * (δ + 1 / c + M + Ψ / c) ≤ ((1 + C₁) * (1 + Cd + Cm + Ψ)) * c ^ (-(2 / 3) : ℝ) := by
+    have hs : δ + 1 / c + M + Ψ / c ≤ (Cd + 1 + Cm + Ψ) * c ^ (-(2 / 3) : ℝ) := by
+      nlinarith only [hδc, hinv, hMc, hΨc']
+    calc (1 + C₁) * (δ + 1 / c + M + Ψ / c) ≤ (1 + C₁) * ((Cd + 1 + Cm + Ψ) * c ^ (-(2 / 3) : ℝ)) :=
+          mul_le_mul_of_nonneg_left hs (by linarith)
+      _ = ((1 + C₁) * (1 + Cd + Cm + Ψ)) * c ^ (-(2 / 3) : ℝ) := by ring
+  have hSp : 0 ≤ ((1 + C₁) * (1 + Cd + Cm + Ψ)) * c ^ (-(2 / 3) : ℝ) := by positivity
+  calc Kr * ((1 + C₁) * (δ + 1 / c + M + Ψ / c)) ≤ Kr * (((1 + C₁) * (1 + Cd + Cm + Ψ)) * c ^ (-(2 / 3) : ℝ)) :=
+        mul_le_mul_of_nonneg_left hinner hKr0
+    _ ≤ ((Kr + 1) * (1 + C₁)) * (1 + Cd + Cm + Ψ) * c ^ (-(2 / 3) : ℝ) := by
+        nlinarith only [hSp]
+
+/-- The chart `a(x)` is small near the tip: for every `ε > 0` there is `r_w` with `|a(x)| < ε` whenever `|x - ξ_*| < r_w`.  Class: proved. -/
+lemma aOfX_abs_lt (ε : ℝ) (hε : 0 < ε) : ∃ rw : ℝ, 0 < rw ∧ ∀ x : ℝ, |x - xiStar| < rw → |aOfX x| < ε := by
+  obtain ⟨rc, κ, a₁, hrc, hκ, ha₁, Hc⟩ := upperTip_chart
+  refine ⟨min rc (κ * ε), lt_min hrc (mul_pos hκ hε), fun x hx => ?_⟩
+  obtain ⟨-, hk, -⟩ := Hc x (hx.trans_le (min_le_left _ _))
+  have hxκ : |x - xiStar| < κ * ε := hx.trans_le (min_le_right _ _)
+  by_contra hcon
+  push Not at hcon
+  nlinarith only [hk, hxκ, hcon, hκ]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperB1_precision_generic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperB1_precision_generic
 
 end FormalResearch.ModularBootstrap.FiveTerm
