@@ -319,16 +319,16 @@ theorem upperCfu_virV_phase_shift {c : ℂ} (hc : c ≠ 0) :
   field_simp
   ring
 
-private noncomputable def slitSlope (p : ℂ × ℂ) : ℂ :=
+noncomputable def slitSlope (p : ℂ × ℂ) : ℂ :=
   virU (p.1 ^ 2) p.2 * dslope yVirC 0 (virV p.1 p.2)
 
-private lemma slitSlope_mul (s a : ℂ) : s * slitSlope (s, a) = yVirC (virV s a) := by
+lemma slitSlope_mul (s a : ℂ) : s * slitSlope (s, a) = yVirC (virV s a) := by
   unfold slitSlope
   simp only
   rw [← mul_assoc, ← virV_eq_mul_virU]
   simpa only [sub_zero, smul_eq_mul, yVirC_zero] using sub_smul_dslope yVirC 0 (virV s a)
 
-private lemma contDiffAt_slitSlope : ContDiffAt ℂ ∞ slitSlope (0, 0) := by
+lemma contDiffAt_slitSlope : ContDiffAt ℂ ∞ slitSlope (0, 0) := by
   have hp : ContDiffAt ℂ ∞ (fun p : ℂ × ℂ => (p.1 ^ 2, p.2)) (0, 0) :=
     ((contDiff_fst.pow 2).prodMk contDiff_snd).contDiffAt
   have hu : ContDiffAt ℂ ∞ (fun p : ℂ × ℂ => virU p.1 p.2) ((0 : ℂ) ^ 2, 0) := by
@@ -338,7 +338,7 @@ private lemma contDiffAt_slitSlope : ContDiffAt ℂ ∞ slitSlope (0, 0) := by
     exact ((analyticOnNhd_yVirC 0 (by norm_num)).dslope 0).contDiffAt
   exact (hu.comp (0, 0) hp).mul (hy.comp (0, 0) contDiffAt_virV)
 
-private lemma slitSlope_zero :
+lemma slitSlope_zero :
     slitSlope (0, 0) = ((1 / virD0 * (π / (2 * √2)) : ℝ) : ℂ) := by
   unfold slitSlope
   rw [zero_pow two_ne_zero, virU_zero_zero, virV_zero_zero, dslope_same, deriv_yVirC_zero]
