@@ -263,9 +263,74 @@ theorem upperIbp_right_tail {lam ah s₁ s₂ d x' Wa : ℝ} {V V1 V2 : ℝ → 
           refine add_le_add hRarcb (mul_le_mul_of_nonneg_left hQb (by positivity))
       _ = _ := by ring
 
+/-- **Segment deformation (S1 + S2).**  Class: proved under explicit hypotheses.  For a `C¹` real chart `V` with
+`phiDual (V s) x' = â s + s³/3` on `[-s₁, s₁]`, `g(s) = B(V s) V'(s)` there and `g` holomorphic on the rectangle
+`[-s₁,s₁] × [0,d]`:
+`∫_{V(-s₁)}^{V(s₁)} B e^{iλϕ} du = ∫_{[-s₁,s₁]+id} g E_s + i ∫_0^d (gE_s)(-s₁+it) dt - i ∫_0^d (gE_s)(s₁+it) dt`,
+`E_s = e^{iλ(â s + s³/3)}`.  The last term is the right arc downwards (`σ' = i`, the form of `upperIbp_right_tail`). -/
+theorem upperIbp_segment_deform {lam ah s₁ d x' : ℝ} {V V1 : ℝ → ℝ} {g : ℂ → ℂ} {B : ℝ → ℂ}
+    (hVd : ∀ s ∈ uIcc (-s₁) s₁, HasDerivAt V (V1 s) s) (hV1c : ContinuousOn V1 (uIcc (-s₁) s₁))
+    (hBc : ContinuousOn B (V '' uIcc (-s₁) s₁))
+    (hph : ∀ s ∈ uIcc (-s₁) s₁, phiDual (V s) x' = ah * s + s ^ 3 / 3)
+    (hg : DifferentiableOn ℂ g (uIcc (-s₁) s₁ ×ℂ uIcc (0 : ℝ) d))
+    (hlink : ∀ s ∈ uIcc (-s₁) s₁, g (s : ℂ) = B (V s) * (V1 s : ℂ)) :
+    ∫ u in V (-s₁)..V s₁, B u * Complex.exp (Complex.I * ((lam * phiDual u x' : ℝ) : ℂ)) =
+      (∫ x in (-s₁)..s₁, g ((x : ℂ) + (d : ℂ) * Complex.I) *
+          Complex.exp (Complex.I * lam * ((ah : ℂ) * ((x : ℂ) + (d : ℂ) * Complex.I) +
+            ((x : ℂ) + (d : ℂ) * Complex.I) ^ 3 / 3))) +
+        (∫ t in (0 : ℝ)..d, g (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) * Complex.I *
+            Complex.exp (Complex.I * lam * ((ah : ℂ) * (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) +
+              (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) ^ 3 / 3))) -
+        (∫ t in (0 : ℝ)..d, g (((s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) * Complex.I *
+            Complex.exp (Complex.I * lam * ((ah : ℂ) * (((s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) +
+              (((s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) ^ 3 / 3))) := by
+  have hϕc : ContinuousOn (fun u => phiDual u x') (V '' uIcc (-s₁) s₁) := by
+    have hF_c : Continuous edgeF :=
+      continuous_iff_continuousAt.mpr fun v => (hasDerivAt_edgeF v).continuousAt
+    exact (continuous_iff_continuousAt.mpr fun v => (hasDerivAt_phiDual_real v x').continuousAt).continuousOn
+  have S1 := upperIbp_chart_change (lam := lam) (B := B) (ϕ := fun u => phiDual u x')
+    (P := fun s => ah * s + s ^ 3 / 3) hVd hV1c hBc hϕc hph
+  set E : ℂ → ℂ := fun z => Complex.exp (Complex.I * lam * ((ah : ℂ) * z + z ^ 3 / 3)) with hE
+  have hfd : DifferentiableOn ℂ (fun z => g z * E z) (uIcc (-s₁) s₁ ×ℂ uIcc (0 : ℝ) d) := by
+    refine hg.mul ?_
+    have : Differentiable ℂ E := by simp only [hE]; fun_prop
+    exact this.differentiableOn
+  have S2 := upperIbp_rect_deform hfd
+  have hreal : ∫ x : ℝ in (-s₁)..s₁, g (x : ℂ) * E (x : ℂ) =
+      ∫ s in (-s₁)..s₁, B (V s) * (V1 s : ℂ) * Complex.exp (Complex.I * lam * ((ah * s + s ^ 3 / 3 : ℝ) : ℂ)) := by
+    refine intervalIntegral.integral_congr fun s hs => ?_
+    have hs' : s ∈ uIcc (-s₁) s₁ := hs
+    simp only [hE]
+    rw [hlink s hs']
+    push_cast
+    ring_nf
+  have hI1 : ∀ y : ℝ, ((∫ t in (0 : ℝ)..d, g (((y : ℝ) : ℂ) + (t : ℂ) * Complex.I) * Complex.I *
+        Complex.exp (Complex.I * lam * ((ah : ℂ) * (((y : ℝ) : ℂ) + (t : ℂ) * Complex.I) +
+          (((y : ℝ) : ℂ) + (t : ℂ) * Complex.I) ^ 3 / 3)))) =
+      Complex.I * ∫ t in (0 : ℝ)..d, (g (((y : ℝ) : ℂ) + (t : ℂ) * Complex.I) * E (((y : ℝ) : ℂ) + (t : ℂ) * Complex.I)) := by
+    intro y
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun t _ => ?_
+    simp only [hE]
+    ring
+  rw [hI1, hI1]
+  have S1' : ∫ s in (-s₁)..s₁, B (V s) * (V1 s : ℂ) * Complex.exp (Complex.I * lam * ((ah * s + s ^ 3 / 3 : ℝ) : ℂ)) =
+      ∫ u in V (-s₁)..V s₁, B u * Complex.exp (Complex.I * ((lam * phiDual u x' : ℝ) : ℂ)) := by
+    rw [S1]
+    refine intervalIntegral.integral_congr fun u _ => ?_
+    push_cast
+    ring_nf
+  rw [S1'] at hreal
+  rw [← hreal]
+  rw [S2]
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_right_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upperIbp_right_tail
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_segment_deform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperIbp_segment_deform
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.corner_cancel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
