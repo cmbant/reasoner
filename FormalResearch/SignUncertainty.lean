@@ -602,6 +602,8 @@ public import FormalResearch.SignUncertainty.FctWarpDerivEdgeK
 public import FormalResearch.SignUncertainty.FctInnerConcreteSetupK
 public import FormalResearch.SignUncertainty.FctInnerConcreteK
 public import FormalResearch.SignUncertainty.FctInnerFactorsBK
+public import FormalResearch.SignUncertainty.FctWarpInnerBridgeK
+public import FormalResearch.SignUncertainty.FctWarpInnerIntsK
 public import FormalResearch.SignUncertainty.FctKernelInterface
 public import FormalResearch.SignUncertainty.FctWarpCEIntegrable
 public import FormalResearch.SignUncertainty.FctSymCal
