@@ -201,6 +201,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Split
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Zero
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0ii
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Shell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Strip
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Decay
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
