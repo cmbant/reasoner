@@ -41,6 +41,10 @@ namespace FormalResearch.SignUncertainty
 noncomputable def warpNu (K4 ε c L1 α : ℝ) : ℝ :=
   warpNuK .star K4 ε c L1 α
 
+/-- `warpNu` is the square root of the inner `V` at `τ₀` (the star definition). -/
+lemma warpNu_eq_sqrt (K4 ε c L1 α : ℝ) :
+    warpNu K4 ε c L1 α = Real.sqrt (concreteInnerV K4 ε c L1 α 0 / warpTauStar) := rfl
+
 noncomputable def warpC2 (K4 ε c L1 α : ℝ) : ℝ :=
   warpC2K .star K4 ε c L1 α
 

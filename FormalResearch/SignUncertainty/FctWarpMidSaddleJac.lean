@@ -767,7 +767,7 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
   have hV0_eq : V 0 = S.V (q, 0) := hg.heq_V 0 ⟨le_rfl, by norm_num⟩
   have hτs_pos : 0 < warpTauStar := by have := warpTauStar_ge; linarith
   have hnu_pos : 0 < warpNu K4 ε c L α := by
-    unfold warpNu; dsimp only [V] at *; rw [hV0_eq]; exact Real.sqrt_pos.mpr (div_pos hSV0_pos hτs_pos)
+    rw [warpNu_eq_sqrt]; dsimp only [V] at *; rw [hV0_eq]; exact Real.sqrt_pos.mpr (div_pos hSV0_pos hτs_pos)
   have hu0_rpow_pos : 0 < u₀ ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hu0_pos _
   have hJ_eq : Jfun S.V fctH (τ₁ ^ 2) (q, fctInnerY c u₀) =
       (warpN0 c * (π ^ 2 / 12) / warpNu K4 ε c L α) * u₀ ^ (1 / 2 : ℝ) *
@@ -795,7 +795,7 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
   have hu0_sqrt_sq : (u₀ ^ (1 / 2 : ℝ)) ^ 2 = u₀ := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hu0_pos.le]; norm_num
   have hnu_sq : (warpNu K4 ε c L α) ^ 2 = S.V (q, 0) / warpTauStar := by
-    unfold warpNu
+    rw [warpNu_eq_sqrt]
     have hV0_eq' : concreteInnerV K4 ε c L α 0 = S.V (q, 0) := hV0_eq
     rw [hV0_eq', Real.sq_sqrt (div_nonneg hSV0_pos.le hτs_pos.le)]
   have hN0_sq : (warpN0 c * (π ^ 2 / 12)) ^ 2 * warpTauStar = c ^ (1 / 3 : ℝ) * (2 : ℝ) ^ (2 / 3 : ℝ) := by
