@@ -59,22 +59,24 @@ lemma Ninv_le (P0 : CutoffParams) {c : ℝ} (hc : 0 < c) (h2 : 2 ≤ P0.ν0 * c)
     _ = _ := by rw [cpow_eq_lam hc]; ring
 
 /-- **Site shifts**: for `k ≥ 2`, `|a_k - u_k| ≤ K λ k^{-2/3}`. -/
-theorem site_shift_bound (P0 : CutoffParams) {c : ℝ} (hc : 0 < c) (h2 : 2 ≤ P0.ν0 * c) {Cs : ℝ}
-    (hsite : ∀ k : ℕ, 1 ≤ k → k ≤ 4 * Nsplit P0 c →
-      |sigmaHat P0 c (chiSh P0 c (k : ℝ)) - airySitePhi (k : ℝ)| ≤ Cs * c ^ (-(2 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ))
-    (htilde : ∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → tauHat P0 c (chiTilde P0 c (k : ℝ)) = Sfun P0 c (k : ℝ)) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P0 c k| ≤ K * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ) := by
+theorem site_shift_bound (P0 : CutoffParams) (Cs : ℝ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {c : ℝ}, 0 < c → 2 ≤ P0.ν0 * c →
+    (∀ k : ℕ, 1 ≤ k → k ≤ 4 * Nsplit P0 c →
+      |sigmaHat P0 c (chiSh P0 c (k : ℝ)) - airySitePhi (k : ℝ)| ≤ Cs * c ^ (-(2 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
+    (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → tauHat P0 c (chiTilde P0 c (k : ℝ)) = Sfun P0 c (k : ℝ)) →
+    ∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P0 c k| ≤ K * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ) := by
   obtain ⟨C0, hC0, hZ⟩ := deltaWKB_le_exists
-  have hl := lam_pos' hc
   have hkap := kappaComb_pos
   set KN : ℝ := (2 / P0.ν0) ^ (2 / 3 : ℝ) * kTip ^ (2 / 3 : ℝ) with hKN
   have hKN0 : 0 ≤ KN := by have := P0.ν0_pos; have := kTip_pos; positivity
-  have hNl : (Nsplit P0 c : ℝ) ^ (-(2 / 3) : ℝ) ≤ KN * lam c := Ninv_le P0 hc h2
   have hkt : 0 ≤ kTip ^ (2 / 3 : ℝ) := Real.rpow_nonneg kTip_pos.le _
   have hKd0 : 0 ≤ kappaComb * (|Cs| * kTip ^ (2 / 3 : ℝ) + 50000 * KN) + C0 * KN :=
     add_nonneg (mul_nonneg hkap.le (add_nonneg (mul_nonneg (abs_nonneg _) hkt)
       (mul_nonneg (by norm_num) hKN0))) (mul_nonneg hC0.le hKN0)
-  refine ⟨kappaComb * (|Cs| * kTip ^ (2 / 3 : ℝ) + 50000 * KN) + C0 * KN, hKd0, fun k hk => ?_⟩
+  refine ⟨kappaComb * (|Cs| * kTip ^ (2 / 3 : ℝ) + 50000 * KN) + C0 * KN, hKd0, ?_⟩
+  intro c hc h2 hsite htilde k hk
+  have hl := lam_pos' hc
+  have hNl : (Nsplit P0 c : ℝ) ^ (-(2 / 3) : ℝ) ≤ KN * lam c := Ninv_le P0 hc h2
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
   have hN0 : 0 < (Nsplit P0 c : ℝ) := by
