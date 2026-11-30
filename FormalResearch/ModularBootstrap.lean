@@ -192,6 +192,8 @@ public import FormalResearch.ModularBootstrap.Mixtures.O1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.O1
 public import FormalResearch.ModularBootstrap.Mixtures.O1Liminf
 public import FormalResearch.ModularBootstrap.Mixtures.SourceTwoLevel
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBRigidity
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBThreshold
 public import FormalResearch.ModularBootstrap.Mixtures.PmixJets
 public import FormalResearch.ModularBootstrap.Spin.SpinAxisTrace
 public import FormalResearch.ModularBootstrap.Spin.SpinCheb2D

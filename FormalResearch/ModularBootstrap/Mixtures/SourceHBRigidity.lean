@@ -223,6 +223,10 @@ theorem src_hb_atom_tendsto (C : CommonSource) (D : ShellHBData) (S : SrcHBSeque
     Tendsto (fun j => (S.μ j {uAiry (S.c j) (S.s j z)}).toReal) atTop (𝓝 (hbQuadWeight D z)) :=
   S.prescribed.hb_atom_tendsto (src_hb_vagueLimit C D S) hz hzt
 
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.src_hb_atom_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms src_hb_atom_tendsto
+
 /-- **`pmix:rigidity`(c), occupancy**: every prescribed site carries strictly positive `ν_j`-mass for large `j`. -/
 theorem src_hb_occupancy (C : CommonSource) (D : ShellHBData) (S : SrcHBSequence C D) {z : ℝ}
     (hz : z ∈ D.S) (hzt : z ≠ D.tm) : ∀ᶠ j in atTop, 0 < (S.meas j).ν {S.s j z} := by
