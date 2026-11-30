@@ -440,7 +440,7 @@ theorem hb_clusters_inactive (prob : FixedWeightProblem) (H : HermiteBiehlerData
     dsimp [gs]; rw [dite_eq_left hn]; exact hn.choose_spec
   have hgs_we : ∀ᶠ n in atTop, IsWeakExtremal prob (c n) (F n) (B n) (gs n) :=
     hgs_spec.mono fun _ h => h.1
-  obtain ⟨-, hbl⟩ := weakExtremal_blnorm prob H hc hs_pos hs_tend hB_tend hgs_we
+  obtain ⟨-, hbl⟩ := weakExtremal_blnorm prob H hc hs_tend hB_tend hgs_we
   have hbl_m : TendstoUniformlyOn (fun n => psiTilde prob (c n) (gs n))
       (normProfile H.G) atTop (closedBall (0 : ℂ) ((m : ℝ) + 1)) := hbl m
   rw [Metric.tendstoUniformlyOn_iff] at hbl_m

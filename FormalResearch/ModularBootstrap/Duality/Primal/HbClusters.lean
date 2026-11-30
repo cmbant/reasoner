@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.Duality.Primal.ClusterZerosAndBounds
+public import FormalResearch.ModularBootstrap.Duality.Primal.NodeBridge
 
 /-!
 # Common exact clusters at prescribed Hermite–Biehler levels (`dsl:hb-clusters`)
@@ -185,7 +186,7 @@ lemma psiTilde_re_pos_iff (prob : FixedWeightProblem) {c' : ℝ} (hc' : 0 < c')
 
 lemma weakExtremal_blnorm (prob : FixedWeightProblem) (H : HermiteBiehlerData)
     {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
-    {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
+    {s : HbNodes H → ℕ → ℝ}
     (hs_tend : ∀ i : HbNodes H, Tendsto (fun n => uAiry (c n) (s i n)) atTop (𝓝 i.1))
     {B : ℕ → ℝ} (hB_tend : Tendsto (fun n => uAiry (c n) (B n)) atTop (𝓝 H.tm))
     {gs : ℕ → ℝ → ℝ} (hgs : ∀ᶠ n in atTop, IsWeakExtremal prob (c n) (hbPrescribedSet s n) (B n) (gs n)) :
@@ -233,37 +234,9 @@ lemma weakExtremal_blnorm (prob : FixedWeightProblem) (H : HermiteBiehlerData)
     rw [← hΔB]
     exact hanti ⟨by linarith, by linarith⟩ ⟨by linarith [h_ge], h_le.trans hac⟩ h_ge
   have hnode : ∀ i : HbNodes H, ∃ ũ : ℕ → ℝ, Tendsto ũ atTop (𝓝 i.1) ∧
-      ∀ᶠ n in atTop, 0 ≤ gs n (virasoroDeltaChart (c n) (ũ n)) := by
-    intro i
-    refine ⟨fun n => chartUT (c n) (s i n), ?_, ?_⟩
-    · obtain ⟨Ci, ci, _, _, hCi⟩ := chartUT_sub_uAiry_err (show 0 ≤ |i.1| + 1 by positivity)
-      have hball_u := (hs_tend i).eventually (Metric.ball_mem_nhds i.1 zero_lt_one)
-      have hev : ∀ᶠ n in atTop, |uAiry (c n) (s i n) - chartUT (c n) (s i n)| ≤ Ci * (c n) ^ (-(2 / 3 : ℝ)) := by
-        filter_upwards [hc.eventually_ge_atTop ci, hs_pos i, hball_u] with n hcn hsn hb
-        rw [Real.dist_eq] at hb
-        have huM : |uAiry (c n) (s i n)| ≤ |i.1| + 1 := by
-          calc |uAiry (c n) (s i n)| = |(uAiry (c n) (s i n) - i.1) + i.1| := by ring_nf
-            _ ≤ |uAiry (c n) (s i n) - i.1| + |i.1| := abs_add_le _ _
-            _ ≤ 1 + |i.1| := by linarith
-            _ = |i.1| + 1 := by ring
-        exact (hCi hcn hsn huM).2.2
-      have hzero : Tendsto (fun n => uAiry (c n) (s i n) - chartUT (c n) (s i n)) atTop (𝓝 0) := by
-        have h0 : Tendsto (fun n => Ci * (c n) ^ (-(2 / 3 : ℝ))) atTop (𝓝 0) := by
-          simpa using ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 3)).comp hc).const_mul Ci
-        refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (by simpa using h0.neg) h0 ?_ ?_
-        · filter_upwards [hev] with n hn; linarith [(abs_le.mp hn).1]
-        · filter_upwards [hev] with n hn; linarith [(abs_le.mp hn).2]
-      simpa using (hs_tend i).sub hzero
-    · obtain ⟨Ci, ci, _, _, hCi⟩ := chartUT_sub_uAiry_err (show 0 ≤ |i.1| + 1 by positivity)
-      have hball_u := (hs_tend i).eventually (Metric.ball_mem_nhds i.1 zero_lt_one)
-      filter_upwards [hc.eventually_ge_atTop ci, hs_pos i, hball_u, hgs] with n hcn hsn hb hwe
-      rw [Real.dist_eq] at hb
-      have huM : |uAiry (c n) (s i n)| ≤ |i.1| + 1 := by
-        calc |uAiry (c n) (s i n)| = |(uAiry (c n) (s i n) - i.1) + i.1| := by ring_nf
-          _ ≤ |uAiry (c n) (s i n) - i.1| + |i.1| := abs_add_le _ _
-          _ ≤ 1 + |i.1| := by linarith
-          _ = |i.1| + 1 := by ring
-      rw [(hCi hcn hsn huM).2.1]
+      ∀ᶠ n in atTop, 0 ≤ gs n (virasoroDeltaChart (c n) (ũ n)) :=
+    exists_nodes_of_sites H hc hs_tend fun i => by
+      filter_upwards [hgs] with n hwe
       exact hwe.2.2.2 _ (Or.inl ⟨i, rfl⟩)
   have hsf : ∀ᶠ n in atTop, IsSlackFeasible prob (c n / 12) (B n) 0 (gs n) :=
     hgs.mono fun _ hn => isWeakExtremal_slackFeasible hn
@@ -455,7 +428,7 @@ lemma hurwitz_window_isolation (prob : FixedWeightProblem) (H : HermiteBiehlerDa
   have hRm_pos : 0 < R_m := by positivity
   let U : Set ℂ := ball (0 : ℂ) R_m
   have hU_open : IsOpen U := isOpen_ball
-  obtain ⟨hB_chart, hbl⟩ := weakExtremal_blnorm prob H hc hs_pos hs_tend hB_tend hgs
+  obtain ⟨hB_chart, hbl⟩ := weakExtremal_blnorm prob H hc hs_tend hB_tend hgs
   have hloc : TendstoLocallyUniformlyOn (fun n => psiTilde prob (c n) (gs n))
       (normProfile H.G) atTop U :=
     (hbl m).tendstoLocallyUniformlyOn.mono ball_subset_closedBall
