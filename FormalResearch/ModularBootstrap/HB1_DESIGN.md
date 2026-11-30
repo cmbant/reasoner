@@ -22,7 +22,7 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
 | `mu_{nu_j} -> sum omega_k delta_{z_k}` vaguely (sequences of crossing measures on `X_{tau_j}`) | `src_hb_vagueLimit` | proved |
 | every prescribed site has positive mass, normalised weight `-> omega_i` | `src_hb_occupancy`, `src_hb_atom_tendsto` | proved |
 | tests `>= 0` on `X_{tau_j}`, `tau_j <= ... + o(c^{1/3})`, converge locally uniformly and in `L^1` to `Phi_N` (`bl:norm`) | `gt_hb_blnorm_src` (from `hb_blnorm_s_src_sites`) | proved, weak feasibility (zero slack) |
-| every fixed HB cluster is a single atom, common locations, simple or double extremal zeros; inactivity of extra sites in positive lobes (`dsl:hb-clusters`) | fixed weight: `hb_clusters`, `hb_clusters_inactive` take `CD : HbClusterData H`, `hB_tend`, `hvag` as hypotheses; sources: none | **missing input (PA2)** |
+| every fixed HB cluster is a single atom, common locations, simple or double extremal zeros; inactivity of extra sites in positive lobes (`dsl:hb-clusters`) | fixed weight, every strict level: `gt_hb_clusters_fixedWeight`, `gt_hb_clusters_prescribed_raw_fixedWeight`, `gt_hb_clusters_inactive_fixedWeight` (`Mixtures/HBClustersFW`); sources: none | proved for `FixedWeightProblem`; **missing input (PA2 port)** for `CommonSource` |
 | integer degeneracies attain the threshold up to `exp[-L n + O(n^{2/3})]` (`int:hb-integer`) | none | **missing input (INT-3)** |
 
 ## Part (1), `m_0 = 1`
@@ -52,14 +52,17 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
 
 ## Out of scope here: exact statements
 
-* `dsl:hb-clusters` (`sr:single-level` at `m_0 = 1`): for `D` and any near-optimal or attaining crossing measures on `X_n ∪ [B_n, ∞)`:
-  there are measure-independent points `t_k(n) → z_k` (`u_{c}(t_k) → z_k`), `t_k = s_{z_k}` for `z_k ∈ D.S \ {t_m}`, `t_k = B_n`
-  at `z_k = t_m`, such that every weak extremal vanishes at `t_k` to order 1 on `D.S` and 2 elsewhere and every attaining measure
-  charges every `t_k` and is carried by `{t_k}` in a window; the raw mass satisfies `nu{t_k}/(amp omega_k c^{-1/6} exp(...)) -> 1`.
-  Fixed-weight `hb_clusters` (`Duality/Primal/HbClustersTheorem`, an unreviewed agy checkpoint) is this statement with
-  hypotheses `CD : HbClusterData H`, `hB_tend` (`u_c(B) → t_m`) and `hvag` (vague limit against `Cc(Ioo a b)` tests).  What is now
-  dischargeable: `hB_tend` by `src_hb_threshold` (through `HBSiteFamily.B_ofProblem`), `hvag` by `src_hb_vagueLimit` (through
-  `SourceCrossingMeasure.ofAdmissible`).  Missing: `HbClusterData (shellHBToHermiteBiehlerData D)` for every `D`, a source port of
-  `Duality/Primal/HbClusters*` (primal canonical measure, zero localisation) and of `HbMass*` (`dsl:hb-mass`).
+* `dsl:hb-clusters` and `dsl:hb-mass` for sources.  Fixed weight is done at every strict level: `shellHbClusterData D K`
+  (`Duality/Primal/HbClusterDataShell`) is `HbClusterData (shellHBToHermiteBiehlerData D)` for every `D` and window; the inputs
+  `hs_pos`, `hs_tend`, `hB_tend`, `hvag` of `hb_clusters`, `hb_clusters_prescribed_raw`, `hb_clusters_inactive`,
+  `hb_mass_{first_moment,second_moment,off_node}` are `hbSites_pos`, `hbSites_tend`, `hbSites_B_tend` (`src_hb_threshold_seq`),
+  `hbSites_vague` (`src_hb_vagueLimit`), and the headlines are `gt_hb_*_fixedWeight` (`Mixtures/HBClustersFW`).  For a
+  `CommonSource`: missing is the port of `Duality/Primal/HbClusters*`, `HbMass*`; what is `FixedWeightProblem`-specific there is
+  the u-chart density `psiTilde prob`, `IsWeakExtremal prob`, the primal canonical measure `hb_canonical_primal` (`theorem_primal`,
+  `theorem_E_b_compact`; source analogues `theorem_primal_src`, `duality_E_b`), `hb_blnorm` with
+  `UniformPropositionPData.of_problem` (source: `hb_blnorm_s_src_sites`, s-variable form with `LemmaQSrcData`), and the Cardy
+  asymptotics `cardyV_mul_jAiry_asymp`, `cardyV_mul_jAiry_window_ratio` with amplitude `prob.nullPoly` (source: the amplitude of
+  `pmix:dominated`); `spectralMeasure prob` is `spectralMeasureSrc` for `ShiftSource.ofProblem prob` by `rfl`.  Also missing for
+  `dsl:hb-mass` at fixed weight: the shrinking-window and fixed-window raw-mass clauses (`dsl:hb-shrinking-raw`, `dsl:hb-near-raw`).
 * `int:hb-integer` (INT-3): the HB-site analogue of `int:main`; gap `exp[-L(xi_*) n + O(n^{2/3})]`.
 * FIVE-W (`c_0^*`): not used by `gt:hb`; only by the exact first atom of `sr:single-level` and `pmix:liminf`.

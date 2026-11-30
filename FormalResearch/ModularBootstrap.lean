@@ -268,6 +268,11 @@ public import FormalResearch.ModularBootstrap.Mixtures.CommonSourceProblem
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLimits
 public import FormalResearch.ModularBootstrap.Mixtures.HBTheorem
 public import FormalResearch.ModularBootstrap.Mixtures.HBTheoremSeq
+public import FormalResearch.ModularBootstrap.Duality.Primal.HbClusterDataShell
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBSeqThreshold
+public import FormalResearch.ModularBootstrap.Mixtures.HBClustersInputs
+public import FormalResearch.ModularBootstrap.Mixtures.HBClustersVague
+public import FormalResearch.ModularBootstrap.Mixtures.HBClustersFW
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
 public import FormalResearch.ModularBootstrap.Mixtures.Ramped
