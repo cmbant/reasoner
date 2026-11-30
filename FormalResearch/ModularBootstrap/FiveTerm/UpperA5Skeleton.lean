@@ -3,6 +3,27 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimates
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperMainInputs
 
+/-!
+# FIVE-U package A5 (`c14_vacuum`): prototype skeleton against the current `E_i` statements
+
+Source: `constant_term_slit_strip.tex`, Lemma C14 (`cts:upper-vac`) and its proof; design `FIVEU_DESIGN.md` 4.5; derivation and
+findings in the session notes `a5_prototype.md`.  **This is a prototype, not the assembly**: it proves the purely algebraic
+and shape-exposing steps of the C14 proof from the *definitions* of `UpperDesign`/`UpperEstimates`, and states the analytic
+steps as named hypotheses of `c14_assembly` (none restates the conclusion).
+
+Proved here (all `[propext, Classical.choice, Quot.sound]`):
+* `qSub_mul_combAmp`, `Mker_add_main`, `Cpre_mul_Mker`, `upsilon_cancel`: the `q_sub` heights, the `J_{3/2}` term of `E4`, the `E4`
+  band clause and `E4b`'s comparators fit together literally (the `F_1`, `F_2` cancellation of C14 (d));
+* `deriv_langerK_xiStar`, `sinh_tip_identity`, `tip_exponent_eq`: the tip factor of `E7`,
+  `-(|a_1|λ/κ) ∂_y 𝒦(x,ξ_*) = ε_tip(x) - |a_1|/(κσ(x))`, exactly (TeX line 1213), which is what lets the window counterterms
+  of `G_geo^full` meet the band's `ε_tip` integral;
+* `FcVir_eq`, `lobe_over_Fc`: `FcVir = const · c'^{5/6}`, and `E9` is negligible against it;
+* `neg_gVac_div_pi`, `integral_Ioi_split3`: the bridge `-g_vac/π = ∫(h_0 - ĥ_0)V` and the lobe/window/band split;
+* `window_hat_decomp`: the integral-level bookkeeping of C14 (d);
+* `c14_assembly`: the final triangle inequality, in the exact shape of `UpperMainInputs.c14_vacuum`, from the five named
+  pieces (lobe, band transform, band comb, window, `x_split` finite-part identity).
+-/
+
 @[expose] public section
 
 open Real Filter Topology Set MeasureTheory
@@ -231,6 +252,46 @@ theorem FcVir_pos {c : ℝ} (hc : 0 < c) : 0 < FcVir c := by
   unfold FcConst
   positivity
 
+theorem FcConst_pos : 0 < FcConst := by
+  have h1 : 0 < 1 - Real.exp (-(4 * π * xiStar)) := by
+    have h0 : -(4 * π * xiStar) < 0 := by have := xiStar_pos; have := Real.pi_pos; nlinarith
+    have := Real.exp_lt_exp.2 h0
+    rw [Real.exp_zero] at this
+    linarith
+  have hk := kTip_pos
+  have hκ : 0 < kappaComb := by unfold kappaComb; positivity
+  have := xiStar_pos
+  unfold FcConst
+  positivity
+
+/-- `E9` against the normalisation: `C e^{-c'/C} / FcVir c' ≤ (6 C^4/FcConst) c'^{-4/3}` for `C ≥ 1`, `c' ≥ 1`, so the
+fixed-gap lobe is negligible at the `O(c'^{-4/3})` scale of C14. -/
+theorem lobe_over_Fc {C c : ℝ} (hC : 1 ≤ C) (hc : 1 ≤ c) :
+    C * Real.exp (-(c / C)) / FcVir c ≤ (6 * C ^ 4 / FcConst) * c ^ (-(4 / 3) : ℝ) := by
+  have hc0 : 0 < c := by linarith
+  have hC0 : 0 < C := by linarith
+  rw [FcVir_eq hc0]
+  have hex : (c / C) ^ 3 / 6 ≤ Real.exp (c / C) := by
+    have := Real.pow_div_factorial_le_exp (c / C) (by positivity) 3
+    simpa [Nat.factorial] using this
+  have h1 : Real.exp (-(c / C)) ≤ 6 * C ^ 3 / c ^ 3 := by
+    rw [Real.exp_neg, inv_eq_one_div, div_le_div_iff₀ (Real.exp_pos _) (by positivity)]
+    have : (c / C) ^ 3 / 6 * (6 * C ^ 3) = c ^ 3 := by field_simp
+    nlinarith [hex, Real.exp_pos (c / C), pow_pos hC0 3]
+  have h2 : c ^ (-(23 / 6) : ℝ) ≤ c ^ (-(4 / 3) : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hc (by norm_num)
+  have hFc := FcConst_pos
+  have h3 : c ^ 3 * c ^ (5 / 6 : ℝ) = c ^ (23 / 6 : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_add hc0]; norm_num
+  have h4 : (c ^ (23 / 6 : ℝ))⁻¹ = c ^ (-(23 / 6) : ℝ) := (Real.rpow_neg hc0.le _).symm
+  calc C * Real.exp (-(c / C)) / (FcConst * c ^ (5 / 6 : ℝ))
+      ≤ C * (6 * C ^ 3 / c ^ 3) / (FcConst * c ^ (5 / 6 : ℝ)) := by
+        gcongr
+    _ = (6 * C ^ 4 / FcConst) * (c ^ (23 / 6 : ℝ))⁻¹ := by
+        rw [← h3]; field_simp
+    _ ≤ (6 * C ^ 4 / FcConst) * c ^ (-(4 / 3) : ℝ) := by
+        rw [h4]; exact mul_le_mul_of_nonneg_left h2 (by positivity)
+
 /-! ### 5. The vacuum pairing as an integral of the comb and its transform -/
 
 /-- `-g_vac/π = ∫_0^∞ (h_0 - ĥ_0) V dt` for the test `g = ½ (u - 𝓗_w u)`: the bridge from `c14_vacuum` to the
@@ -264,5 +325,167 @@ theorem integral_Ioi_split3 {f : ℝ → ℝ} {a b : ℝ} (ha : 0 ≤ a) (hab : 
   rw [← Ioc_union_Ioi_eq_Ioi hb, setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi h1 h2,
     ← Ioc_union_Ioc_eq_Ioc ha hab,
     setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc h3 h4]
+
+/-! ### 6. The window: `F_1`, `F_2` cancel exactly between the comb sum and the transform (C14 (d)) -/
+
+/-- **Bookkeeping of C14 (d).**  In the normalised variable `v`, with `L = D_c C_pre c'^{1/3}`, `M = Mker(·, τ_v)`
+(`F_1 = L M`), the comparator `comp = (2^{2/3} v)^{1/2} e^{-2^{2/3} τ_v v}` (`F_2 = D_c C^up_sub c'^{-1/3} comp`),
+`main = √π (2^{2/3} v)^{-1/2} e^{-2^{2/3}τ_v v}` and `g = √π (2^{2/3} v)^{-1/2}` (all extended by `0` for `v ≤ 0`),
+the integrated `E4` representation `D_c (-ĥ_0) e^{c'L} = L I + D_c C^up_sub c'^{-1/3} J + E_o + E_t` splits as
+`∫ L g - ∫ F_1 + ∫ F_2 + (P-term) + (J-term) + ∫ E_o + ∫ E_t`.  Adding the comb side
+`Σ = ∫(F_1 - F_2) + e_2` (`E8 (iii)` + midpoint rule) leaves `∫ L g` and the four error integrals: `F_1, F_2` cancel
+*exactly* (this is why `q_sub` must carry the same `C^up_sub` as `E4`, `qSub_mul_combAmp`) and the `x_split`-dependent
+smooth main term is the single integral `∫ L g`. -/
+theorem window_hat_decomp {s : Set ℝ} (hs : MeasurableSet s)
+    (L D Cs I J M main g comp Eo Et : ℝ → ℝ) (c13 : ℝ)
+    (hMg : ∀ v ∈ s, M v + main v = g v)
+    (hI1 : IntegrableOn (fun v => L v * M v) s)
+    (hI2 : IntegrableOn (fun v => D v * Cs v * c13 * comp v) s)
+    (hG : IntegrableOn (fun v => L v * g v) s)
+    (hP : IntegrableOn (fun v => L v * (I v - main v)) s)
+    (hJ : IntegrableOn (fun v => D v * Cs v * c13 * (J v - comp v)) s)
+    (hEo : IntegrableOn Eo s) (hEt : IntegrableOn Et s) :
+    ∫ v in s, (L v * I v + D v * Cs v * c13 * J v + Eo v + Et v) =
+      (∫ v in s, L v * g v) - (∫ v in s, L v * M v) + (∫ v in s, D v * Cs v * c13 * comp v) +
+        (∫ v in s, L v * (I v - main v)) + (∫ v in s, D v * Cs v * c13 * (J v - comp v)) +
+        (∫ v in s, Eo v) + ∫ v in s, Et v := by
+  have hpt : ∀ v ∈ s, L v * I v + D v * Cs v * c13 * J v + Eo v + Et v =
+      L v * g v - L v * M v + D v * Cs v * c13 * comp v + L v * (I v - main v) +
+        D v * Cs v * c13 * (J v - comp v) + Eo v + Et v := by
+    intro v hv
+    have := hMg v hv
+    have h' : g v = M v + main v := this.symm
+    rw [h']; ring
+  rw [setIntegral_congr_fun hs hpt]
+  have h1 : IntegrableOn (fun v => L v * g v - L v * M v) s := hG.sub hI1
+  have h2 : IntegrableOn (fun v => L v * g v - L v * M v + D v * Cs v * c13 * comp v) s := h1.add hI2
+  have h3 : IntegrableOn (fun v => L v * g v - L v * M v + D v * Cs v * c13 * comp v +
+      L v * (I v - main v)) s := h2.add hP
+  have h4 : IntegrableOn (fun v => L v * g v - L v * M v + D v * Cs v * c13 * comp v +
+      L v * (I v - main v) + D v * Cs v * c13 * (J v - comp v)) s := h3.add hJ
+  have h5 : IntegrableOn (fun v => L v * g v - L v * M v + D v * Cs v * c13 * comp v +
+      L v * (I v - main v) + D v * Cs v * c13 * (J v - comp v) + Eo v) s := h4.add hEo
+  rw [integral_add h5 hEt, integral_add h4 hEo, integral_add h3 hJ, integral_add h2 hP,
+    integral_add h1 hI2, integral_sub hG hI1]
+
+/-! ### 7. The assembly of `c14_vacuum` from its named pieces -/
+
+/-- **A5, assembly (the shape of `c14_vacuum`).**  For the concrete comb `h_0 = ℰ_δ B_D` (`h0Vir P`), `u = envProfile`,
+`ĥ = hankelTransform`, `V = Vker`, normalisation `F = FcVir`, and split points `a = t(x_-)`, `b = t(x_split)`
+(`0 ≤ a ≤ b`), the five named hypotheses are the unproved intermediate steps (none restates the conclusion):
+
+* `H_lobe` (`E9`): `|∫_{(0,a]} (u - ĥ) V| ≤ eL`; with `FcVir c = FcConst c^{5/6}` (`FcVir_eq`) this is `O(c^{-4/3})`
+  after normalisation (`eL/FcVir ≤ C c^{-4/3}`);
+* `H_hband` (`E3`): `|∫_{(b,∞)} ĥ V| ≤ eH`, `eH = C c^{-4/3} FcVir`;
+* `H_uband` (`E6`, Cardy `V`, one IBP in `cos(2π M_c + π/2)` with `E1`'s `M_c'` bounds): the comb on the band equals
+  `c'^{-1/3}/c_* · M_band` with `M_band = α_C ∫_{y_split}^1 W_slit |F_δ(iy)| (1 + ε_tip + R_δ) dy/y²`;
+* `H_win` (`E4, E4b, E4c, E7, E8, E10`, `tipShared_d`; the exact `F_1`/`F_2` cancellation `window_hat_decomp`): the window
+  integral is `-d + c'^{-1/3}/c_* · W_win` where `W_win` is the window's smooth main functional (`Fp ∫ f_* (G_geo+H_tip)`
+  plus `∫ L_c g`, of C14 (a)-(d));
+* `H_fp` (`pm:tip-match` in the Hadamard limit, `cts:Jpf`): `W_win + M_band = 𝖡[F_δ]` -- the **`x_split`
+  cancellation**, `x_split`-independent at fixed `c', δ`.
+
+The error bookkeeping is then the triangle inequality, with the `-d` entering only through `H_win`. -/
+theorem c14_assembly (P : UpperParams) {c d : ℝ} (hc : 0 < c) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hu : IntegrableOn (fun t => envProfile c (h0Vir P c d) t * Vker c t) (Ioi 0))
+    (hh : IntegrableOn
+      (fun t => hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t) (Ioi 0))
+    (Mband Wwin B eL eH eB eW eF : ℝ)
+    (H_lobe : |∫ t in Ioc 0 a, (envProfile c (h0Vir P c d) t -
+        hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t| ≤ eL)
+    (H_hband : |∫ t in Ioi b, hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t| ≤ eH)
+    (H_uband : |(∫ t in Ioi b, envProfile c (h0Vir P c d) t * Vker c t) / FcVir c -
+        c ^ (-(1 / 3) : ℝ) / cStar * Mband| ≤ eB)
+    (H_win : |(∫ t in Ioc a b, (envProfile c (h0Vir P c d) t -
+        hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t) / FcVir c + d -
+        c ^ (-(1 / 3) : ℝ) / cStar * Wwin| ≤ eW)
+    (H_fp : |Wwin + Mband - B| ≤ eF) :
+    |(-(srcVir.gVac (c / 12) (upperTest srcVir (h0Vir P c d) c)) / π) / FcVir c + d -
+        c ^ (-(1 / 3) : ℝ) / cStar * B| ≤
+      eL / FcVir c + eH / FcVir c + eB + eW + c ^ (-(1 / 3) : ℝ) / cStar * eF := by
+  have hF := FcVir_pos hc
+  have hK : 0 ≤ c ^ (-(1 / 3) : ℝ) / cStar := div_nonneg (Real.rpow_nonneg hc.le _) cStar_pos.le
+  have hfun : IntegrableOn (fun t => (envProfile c (h0Vir P c d) t -
+      hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t) (Ioi 0) := by
+    have := hu.sub hh
+    refine this.congr_fun (fun t _ => ?_) measurableSet_Ioi
+    simp only [Pi.sub_apply]; ring
+  have hbr : (-(srcVir.gVac (c / 12) (upperTest srcVir (h0Vir P c d) c)) / π) =
+      ∫ t in Ioi (0 : ℝ), (envProfile c (h0Vir P c d) t -
+        hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t :=
+    neg_gVac_div_pi srcVir _ c hu hh
+  rw [hbr]
+  rw [integral_Ioi_split3 ha hab hfun]
+  have hb : 0 ≤ b := ha.trans hab
+  have hu' : IntegrableOn (fun t => envProfile c (h0Vir P c d) t * Vker c t) (Ioi b) :=
+    hu.mono_set (Ioi_subset_Ioi hb)
+  have hh' : IntegrableOn
+      (fun t => hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t) (Ioi b) :=
+    hh.mono_set (Ioi_subset_Ioi hb)
+  have hsplit : (∫ t in Ioi b, (envProfile c (h0Vir P c d) t -
+        hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t) =
+      (∫ t in Ioi b, envProfile c (h0Vir P c d) t * Vker c t) -
+        ∫ t in Ioi b, hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t := by
+    rw [← integral_sub hu' hh']
+    refine setIntegral_congr_fun measurableSet_Ioi (fun t _ => ?_)
+    ring
+  rw [hsplit]
+  set Lb := ∫ t in Ioc 0 a, (envProfile c (h0Vir P c d) t -
+    hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t with hLb
+  set Wn := ∫ t in Ioc a b, (envProfile c (h0Vir P c d) t -
+    hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t with hWn
+  set Ub := ∫ t in Ioi b, envProfile c (h0Vir P c d) t * Vker c t with hUb
+  set Hb := ∫ t in Ioi b, hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t with hHb
+  have e1 : |Lb / FcVir c| ≤ eL / FcVir c := by
+    rw [abs_div, abs_of_pos hF]; exact div_le_div_of_nonneg_right H_lobe hF.le
+  have e2 : |Hb / FcVir c| ≤ eH / FcVir c := by
+    rw [abs_div, abs_of_pos hF]; exact div_le_div_of_nonneg_right H_hband hF.le
+  have e5 : |c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B)| ≤ c ^ (-(1 / 3) : ℝ) / cStar * eF := by
+    rw [abs_mul, abs_of_nonneg hK]; exact mul_le_mul_of_nonneg_left H_fp hK
+  have key : (Lb + Wn + (Ub - Hb)) / FcVir c + d - c ^ (-(1 / 3) : ℝ) / cStar * B =
+      Lb / FcVir c - Hb / FcVir c +
+        ((Ub / FcVir c - c ^ (-(1 / 3) : ℝ) / cStar * Mband) +
+          (Wn / FcVir c + d - c ^ (-(1 / 3) : ℝ) / cStar * Wwin) +
+          c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B)) := by
+    field_simp
+    ring
+  rw [key]
+  have t1 := abs_sub (Lb / FcVir c) (Hb / FcVir c)
+  have t2 := abs_add_three (Ub / FcVir c - c ^ (-(1 / 3) : ℝ) / cStar * Mband)
+    (Wn / FcVir c + d - c ^ (-(1 / 3) : ℝ) / cStar * Wwin)
+    (c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B))
+  have t3 := abs_add_le (Lb / FcVir c - Hb / FcVir c)
+    ((Ub / FcVir c - c ^ (-(1 / 3) : ℝ) / cStar * Mband) +
+      (Wn / FcVir c + d - c ^ (-(1 / 3) : ℝ) / cStar * Wwin) +
+      c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B))
+  linarith
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.qSub_mul_combAmp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms qSub_mul_combAmp
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.upsilon_cancel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upsilon_cancel
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.tip_exponent_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tip_exponent_eq
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.FcVir_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FcVir_eq
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.lobe_over_Fc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms lobe_over_Fc
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.window_hat_decomp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms window_hat_decomp
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.c14_assembly' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms c14_assembly
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
