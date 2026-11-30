@@ -78,7 +78,7 @@ theorem hhat_facts {P : UpperParams} {c d a C : ℝ} (hc : 0 < c) (ha : 0 < a)
   exact heq.symm
 
 
-private lemma eeExt_le : ∃ δ0 CE : ℝ, 0 < δ0 ∧ δ0 < 1 / 4 ∧ 0 < CE ∧ ∀ δ : ℝ, 0 < δ → δ < δ0 →
+lemma eeExt_le : ∃ δ0 CE : ℝ, 0 < δ0 ∧ δ0 < 1 / 4 ∧ 0 < CE ∧ ∀ δ : ℝ, 0 < δ → δ < δ0 →
     ∀ b : ℂ, |b.im| ≤ 1 / 2 → ‖EeExt δ b‖ ≤ CE * δ ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π) * |b.re|) := by
   obtain ⟨δ0, C, hδ0, hδ1, hη, hC, hbound⟩ := norm_EeExt_strip_le
   refine ⟨δ0, C, hδ0, hδ1, hC, fun δ hpos hlt b hb => ?_⟩
