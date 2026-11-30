@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpAiry
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCpreSmooth
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperGammaOdd
 
 /-!
 # The Region-I secant Laplace-Airy decomposition of `-ĥ_0 e^{c'L}` (assembly of S5 and S6)
@@ -158,6 +159,24 @@ theorem upperIbp_regI_decomp {δ k c a ψ s₁ rs x : ℝ} {F ψt : ℂ → ℂ}
     rw [this, one_mul]
     exact mul_le_mul_of_nonneg_left (norm_add_le _ _) (Real.sqrt_nonneg _)
 
+/-- `C₀ = Γ(a)`: the leading secant coefficient is `gammaFun` of `UpperGamma` (`ψt(a) = ψ`). -/
+lemma secC0_eq_gammaFun (δ k c a ψ : ℝ) (F ψt : ℂ → ℂ) (hψ : ψt (a : ℂ) = (ψ : ℂ)) :
+    secC0 (ampBa δ k F ψt a) (ahat a ψ c) = gammaFun δ k c F ψt (a : ℂ) := by
+  unfold secC0 ampBa ahat gammaFun
+  rw [hψ]
+
+/-- `B₁ = Γ₁(a)`: the odd leading secant coefficient is `gamma1Fun` of `UpperGammaOdd` (`ψt(a) = ψ`). -/
+lemma secB1_eq_gamma1Fun (δ k c a ψ : ℝ) (F ψt : ℂ → ℂ) (hψ : ψt (a : ℂ) = (ψ : ℂ)) :
+    secB1 (ampBa δ k F ψt a) (ahat a ψ c) = gamma1Fun δ k c F ψt (a : ℂ) := by
+  unfold secB1 ampBa ahat gamma1Fun
+  rw [hψ]
+
+/-- `C_pre^{(k)} = cpreExp` at `a = a(x)`. -/
+lemma cpreScale_secC0_eq_cpreExp (δ k c ψ x : ℝ) (F ψt : ℂ → ℂ) (hψ : ψt ((aOfX x : ℝ) : ℂ) = (ψ : ℂ)) :
+    cpreScale x * (secC0 (ampBa δ k F ψt (aOfX x)) (ahat (aOfX x) ψ c)).re = cpreExp δ k c F ψt x := by
+  rw [secC0_eq_gammaFun δ k c (aOfX x) ψ F ψt hψ]
+  rfl
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.regI_scalings' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms regI_scalings
@@ -194,6 +213,10 @@ theorem upperIbp_etilde_decomp {δ k c a ψ s₁ rs x Cpre Csub B1 : ℝ} {F ψt
   subst hv hτ hB1
   rw [hR]
   ring
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.cpreScale_secC0_eq_cpreExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms cpreScale_secC0_eq_cpreExp
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_etilde_decomp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
