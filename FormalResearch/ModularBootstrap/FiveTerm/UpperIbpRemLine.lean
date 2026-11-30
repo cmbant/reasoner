@@ -48,6 +48,10 @@ lemma remAmp_mul_linePhase {σ ψ a lam s₁ : ℝ} (hlam : 0 < lam) (Rev Qodd :
     rw [← Complex.exp_add]; congr 1; push_cast; field_simp; ring
   rw [← this]; ring
 
+lemma remHK_nonneg {ϱ MR MQ Λ : ℝ} (hϱ : 0 < ϱ) (hMR : 0 ≤ MR) (hMQ : 0 ≤ MQ) (hΛ : 0 ≤ Λ) :
+    0 ≤ remHK ϱ MR MQ Λ := by
+  unfold remHK; positivity
+
 /-- On the rectangle `|x| ≤ s₁`, `h ≤ y ≤ s₁/2` (`20 s₁² ≤ r²`): `‖s²‖ ≤ r²/16`, `‖s‖ ≤ r/4`. -/
 lemma rect_norm_le {r s₁ x y : ℝ} (hs : 0 < s₁) (hs20 : 20 * s₁ ^ 2 ≤ r ^ 2) (hr : 0 < r) (hx : |x| ≤ s₁)
     (hy0 : 0 ≤ y) (hy : y ≤ s₁ / 2) :
