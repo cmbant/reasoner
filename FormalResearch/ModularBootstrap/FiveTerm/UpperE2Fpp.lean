@@ -190,4 +190,116 @@ theorem integral_Fpp_le {χ χ1 χ2 : ℝ → ℝ} {Fn g : ℝ → ℝ} {c lam A
   calc _ ≤ 6 * Cφ * K ^ 2 * lam + 2 * M * Cφ * lam := by linarith only [i1, i2, hint1, hint2'']
     _ = Cφ * (6 * K ^ 2 + 2 * M) * lam := by ring
 
+/-- The Gaussian-type weight `e^{-π|y - X|}`. -/
+noncomputable def gX (X y : ℝ) : ℝ := Real.exp (-(π * |y - X|))
+
+lemma gX_nonneg (X y : ℝ) : 0 ≤ gX X y := (Real.exp_pos _).le
+
+lemma gX_le_one (X y : ℝ) : gX X y ≤ 1 := by
+  unfold gX
+  rw [Real.exp_le_one_iff]
+  have := abs_nonneg (y - X)
+  nlinarith [Real.pi_pos]
+
+lemma gX_le_mul (X y y' : ℝ) : gX X y ≤ Real.exp (π * |y - y'|) * gX X y' := by
+  unfold gX
+  rw [← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  have h : |y' - X| ≤ |y - y'| + |y - X| := by
+    have := abs_sub_le y' y X
+    rw [abs_sub_comm y' y] at this
+    linarith
+  have h2 : |y - X| ≥ |y' - X| - |y - y'| := by linarith
+  nlinarith [Real.pi_pos]
+
+lemma integrable_gX (X : ℝ) : Integrable (gX X) := by
+  have h := (integrable_exp_neg_pi_abs).comp_sub_right X
+  refine h.congr (Eventually.of_forall fun y => ?_)
+  show Real.exp (-π * |y - X|) = gX X y
+  unfold gX; congr 1; ring
+
+lemma integral_gX (X : ℝ) : ∫ y, gX X y = 2 / π := by
+  have := integral_exp_neg_pi_abs
+  have h2 : ∫ y, gX X y = ∫ y, Real.exp (-π * |y|) := by
+    simp only [gX]
+    rw [← integral_sub_right_eq_self (fun y => Real.exp (-π * |y|)) X]
+    congr 1; ext y; congr 1; ring
+  rw [h2, this]
+
+/-- Riemann sum for the weight `χ1 e^{-π|χ - X|}` on the ray. -/
+theorem riemann_sum_le {χ χ1 : ℝ → ℝ} {c A0 M K0 : ℝ} (X : ℝ)
+    (hjet : ∀ a : ℝ, 3 / 4 < a → HasDerivAt χ (χ1 a) a)
+    (hpos : ∀ a : ℝ, 1 ≤ a → 0 < χ1 a) (hmono : StrictMonoOn χ (Ici 1))
+    (hA0 : 1 ≤ A0) (hM : 1 ≤ M) (hc : 0 < c) (hK0 : A0 + 1 ≤ K0)
+    (hr2 : ∀ a : ℝ, A0 ≤ a → χ1 a ≤ M / c)
+    (hratio : ∀ a a' : ℝ, A0 ≤ a → a ≤ a' → χ1 a' ≤ M * χ1 a) (hMc : π * (M / c) ≤ 1) :
+    Summable (fun n : ℕ => χ1 (K0 + n) * gX X (χ (K0 + n))) ∧
+      ∑' n : ℕ, χ1 (K0 + n) * gX X (χ (K0 + n)) ≤ M * Real.exp 1 * (2 / π) := by
+  have hpi := Real.pi_pos
+  have hK1 : 1 ≤ K0 - 1 := by linarith
+  obtain ⟨hhint, hhbd⟩ := integral_comp_curve_le hjet hpos hmono (gX_nonneg X) (integrable_gX X) hK1
+  have hS := hasSum_integral_Ioi_nat hhint
+  -- termwise comparison
+  have hterm : ∀ n : ℕ, χ1 (K0 + n) * gX X (χ (K0 + n)) ≤
+      M * Real.exp 1 * ∫ a in (K0 - 1 + n)..(K0 - 1 + n + 1), gX X (χ a) * χ1 a := by
+    intro n
+    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    set α := K0 - 1 + n with hα
+    have hαA : A0 ≤ α := by linarith
+    have hβ : α + 1 = K0 + n := by rw [hα]; ring
+    have hle : α ≤ α + 1 := by linarith
+    have hpt : ∀ a ∈ Icc α (α + 1), χ1 (K0 + n) * gX X (χ (K0 + n)) ≤ M * Real.exp 1 * (gX X (χ a) * χ1 a) := by
+      intro a ha
+      have haA : A0 ≤ a := le_trans hαA ha.1
+      have ha1 : 1 ≤ a := le_trans hA0 haA
+      have h1 : χ1 (K0 + n) ≤ M * χ1 a := hratio a (K0 + n) haA (by linarith [ha.2])
+      -- mean value
+      have hmv : |χ (K0 + n) - χ a| ≤ M / c * |(K0 + n) - a| := by
+        have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (𝕜 := ℝ) (f := χ) (f' := χ1) (C := M / c)
+          (s := Ici A0) (x := a) (y := K0 + n)
+          (fun x hx => (hjet x (by have := hx.out; linarith)).hasDerivWithinAt)
+          (fun x hx => by
+            rw [Real.norm_of_nonneg (hpos x (by have := hx.out; linarith)).le]
+            exact hr2 x hx.out)
+          (convex_Ici A0) haA (show K0 + n ∈ Ici A0 by simp only [mem_Ici]; linarith)
+        simpa [Real.norm_eq_abs] using this
+      have hab : |(K0 + n) - a| ≤ 1 := by
+        rw [abs_of_nonneg (by linarith [ha.2])]; linarith [ha.1]
+      have hmv2 : π * |χ (K0 + n) - χ a| ≤ 1 := by
+        calc π * |χ (K0 + n) - χ a| ≤ π * (M / c * 1) := by
+              apply mul_le_mul_of_nonneg_left _ hpi.le
+              exact hmv.trans (mul_le_mul_of_nonneg_left hab (by positivity))
+          _ = π * (M / c) := by ring
+          _ ≤ 1 := hMc
+      have h2 : gX X (χ (K0 + n)) ≤ Real.exp 1 * gX X (χ a) := by
+        refine (gX_le_mul X _ (χ a)).trans ?_
+        exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hmv2) (gX_nonneg _ _)
+      have hχ1 := hpos a ha1
+      calc χ1 (K0 + n) * gX X (χ (K0 + n)) ≤ (M * χ1 a) * (Real.exp 1 * gX X (χ a)) :=
+            mul_le_mul h1 h2 (gX_nonneg _ _) (by positivity)
+        _ = M * Real.exp 1 * (gX X (χ a) * χ1 a) := by ring
+    have hint : IntervalIntegrable (fun a => gX X (χ a) * χ1 a) volume α (α + 1) := by
+      refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hle).mpr ?_
+      refine (hhint.mono_set ?_)
+      intro x hx
+      exact lt_of_le_of_lt (by linarith : K0 - 1 ≤ α) hx.1
+    have := intervalIntegral.integral_mono_on hle (intervalIntegrable_const (c := χ1 (K0 + n) * gX X (χ (K0 + n))))
+      (hint.const_mul (M * Real.exp 1)) hpt
+    rw [intervalIntegral.integral_const_mul] at this
+    simpa using this
+  have hsumm : Summable (fun n : ℕ => M * Real.exp 1 * ∫ a in (K0 - 1 + n)..(K0 - 1 + n + 1), gX X (χ a) * χ1 a) :=
+    (hS.summable).mul_left _
+  have hnn : ∀ n : ℕ, 0 ≤ χ1 (K0 + n) * gX X (χ (K0 + n)) := fun n =>
+    mul_nonneg (hpos _ (by have : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith)).le (gX_nonneg _ _)
+  have hsumm' := Summable.of_nonneg_of_le hnn hterm hsumm
+  refine ⟨hsumm', ?_⟩
+  calc ∑' n : ℕ, χ1 (K0 + n) * gX X (χ (K0 + n))
+      ≤ ∑' n : ℕ, M * Real.exp 1 * ∫ a in (K0 - 1 + n)..(K0 - 1 + n + 1), gX X (χ a) * χ1 a :=
+        hsumm'.tsum_le_tsum hterm hsumm
+    _ = M * Real.exp 1 * ∫ a in Ioi (K0 - 1), gX X (χ a) * χ1 a := by
+        rw [tsum_mul_left, hS.tsum_eq]
+    _ ≤ M * Real.exp 1 * (2 / π) := by
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+        rw [← integral_gX X]; exact hhbd
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE2
