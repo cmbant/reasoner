@@ -277,6 +277,7 @@ public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingDatum
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairing
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingFatou
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingFinite
+public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingProduct
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingSeries
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingVague
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingWeighted
