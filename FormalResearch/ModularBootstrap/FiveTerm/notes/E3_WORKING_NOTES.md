@@ -44,3 +44,11 @@ Axis (Re of axis piece = 0), Descent (`slit_two_saddle`: abstract slit two-saddl
 Remaining for E3(1): instantiate slit_two_saddle for A_x (analyticity off the cut, growth K~η^{-1/2}, log-derivative bounds on a
 disc, edge reflection, integrability/closing decay, K_δ ≥ Kmin), x_split−ξ_* lower bound, modulus identity, phase identification.
 Then E3(2),(3): Cardy V asymptotics, integrability, IBP with θ'=O(λ).
+
+## Status (end of session)
+Committed on lean-fiveu-e3 (not pushed): GrowthHyp restriction; slit geometry + LocalAmp calculus; smooth amplitude / slit factor as LocalAmp;
+edge phase, decay, tails, reflection; growth/analyticity/decay of Aamp; e3_descent (slit_two_saddle instantiated for Aamp delta F k, guard in place).
+NOT done: (i) comb/Hankel export with Hermiticity from E1+E2 (CombData for the F of upperCfu_hankel_of_e1_e2; UpperCfuComb helpers are private);
+(ii) modulus identity |Ee(b_x)| = |F_delta(e^{-i psi})| and phase identification Theta = 2 pi Mc + pi/2 + DphiPh + theta, |theta| <= C c^{-2/3};
+(iii) shell assembly: numeric hypotheses of e3_descent for x >= xsplit, delta = K log c / c, Kmin(nu0) via xsplit_ge;
+(iv) clause 2 IntegrableOn; (v) clause 3 band integral (needs theta' = O(lambda), i.e. an x-derivative phase analysis not supplied by clause 1).
