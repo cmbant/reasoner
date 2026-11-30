@@ -309,4 +309,20 @@ theorem concreteEdgeAmpK_inner (kind : StripKernelChoice) {K4 c L1 α τ : ℝ} 
           rw [hrC, Complex.ofReal_exp, ← Complex.exp_add, add_comm (FormalResearch.Asymptotics.binetDiff _ _)]
           push_cast; ring_nf
 
+/-- info: 'FormalResearch.SignUncertainty.ctHGk_edge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ctHGk_edge
+
+/-- info: 'FormalResearch.SignUncertainty.fctWarpIntegrandK_eq_edge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctWarpIntegrandK_eq_edge
+
+/-- info: 'FormalResearch.SignUncertainty.concreteEdgeAmpK_inner' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms concreteEdgeAmpK_inner
+
+/-- info: 'FormalResearch.SignUncertainty.uctAlphaFl_div_osc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms uctAlphaFl_div_osc
+
 end FormalResearch.SignUncertainty
