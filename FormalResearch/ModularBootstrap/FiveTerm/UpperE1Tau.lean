@@ -188,19 +188,24 @@ lemma langerTau_le_lin {x : ℝ} (hx : xiStar ≤ x) (hr : x - xiStar ≤ 1) :
     exact mul_le_mul_of_nonneg_right this (by positivity)
   exact (pow_le_pow_iff_left₀ hτ0.le (by positivity) (by norm_num)).mp h2
 
-/-- **First site** (`E1`: `ξ_* < χ'_1`, `τ̂(χ'_1) = λ(|a_1| + d)/κ_comb`), for `|d| ≤ 1/100` and `c` large. -/
-theorem chi1_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
-    xiStar < chi1 P c d ∧ tauHat P c (chi1 P c d) = lam c * (|airyZero 1| + d) / kappaComb := by
+/-- **First crossing of `τ̂`**: for `c` large and every level `s ∈ [3λ/4, 1/2]`, `x_0 = τ̂^{-1}(s) = tauHatInv s`
+satisfies `ξ_* + λ/(4(1 + C_1)) < x_0 ≤ ξ_* + 1` and `τ̂(x_0) = s` (`C_1 = c1K0`).  Class: proved. -/
+theorem tauHatInv_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ s : ℝ,
+    3 / 4 * lam c ≤ s → s ≤ 1 / 2 →
+    xiStar + lam c / (4 * (1 + c1K0)) < tauHatInv P c s ∧ tauHatInv P c s ≤ xiStar + 1 ∧
+      tauHat P c (tauHatInv P c s) = s := by
   obtain ⟨CΨ, hCΨ, hΨ⟩ := psi_bound
   obtain ⟨Cc, hCc, hc1D⟩ := c1Delta_abs_le
   have hk := kTip_pos
   have hC := c1K0_pos
   obtain ⟨c0, hc0', hc0⟩ := lam_mul_large (4 * (max CΨ Cc))
-  refine ⟨max (max c0 ((16 * P.Kδ) ^ 2 + 1)) (kTip⁻¹ + 1), ?_, fun c hc d hd => ?_⟩
-  · exact le_trans hc0' ((le_max_left _ _).trans (le_max_left _ _))
-  have hcc0 : c0 ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
-  have hcK : (16 * P.Kδ) ^ 2 + 1 ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
-  have hckt : kTip⁻¹ + 1 ≤ c := (le_max_right _ _).trans hc
+  refine ⟨max (max (max c0 ((16 * P.Kδ) ^ 2 + 1)) (kTip⁻¹ + 1)) (10 / 3 * CΨ + 1), ?_, fun c hc s hs34 hs12 => ?_⟩
+  · exact le_trans hc0' ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _)))
+  have hcc0 : c0 ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hc))
+  have hcK : (16 * P.Kδ) ^ 2 + 1 ≤ c :=
+    (le_max_right _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hc))
+  have hckt : kTip⁻¹ + 1 ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
+  have hcΨ : 10 / 3 * CΨ + 1 ≤ c := (le_max_right _ _).trans hc
   have hKd := P.Kδ_pos
   have hc1' : 1 < c := by nlinarith [sq_nonneg (16 * P.Kδ)]
   have hc0p : 0 < c := by linarith
@@ -225,18 +230,8 @@ theorem chi1_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c
     rw [div_le_iff₀ hc0p]
     have : Cc ≤ max CΨ Cc := le_max_right _ _
     nlinarith
-  -- the level
-  obtain ⟨ha1, ha2⟩ := airyZero_one
-  obtain ⟨hκ1, hκ2⟩ := kappaComb_bounds
-  have habs : |airyZero 1| = -airyZero 1 := abs_of_neg (by linarith)
-  have hlevel : 3 / 4 ≤ (|airyZero 1| + d) / kappaComb := by
-    rw [le_div_iff₀ kappaComb_pos, habs]
-    have := (abs_le.mp hd).1
-    nlinarith
-  set s := lam c * (|airyZero 1| + d) / kappaComb with hs
-  have hs34 : 3 / 4 * lam c ≤ s := by
-    rw [hs, mul_div_assoc]
-    nlinarith
+  have hΨ3 : CΨ / c ≤ 3 / 10 := by
+    rw [div_le_iff₀ hc0p]; nlinarith
   set xm := xiStar + lam c / (4 * (1 + c1K0)) with hxm
   have hxm0 : xiStar < xm := by
     have : 0 < lam c / (4 * (1 + c1K0)) := by positivity
@@ -275,28 +270,68 @@ theorem chi1_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c
       linarith
   have hcont : ContinuousOn (tauHat P c) (Ici xm) :=
     (continuousOn_tauHat P c).mono (fun y hy => lt_of_lt_of_le hxm0 hy)
-  have hne : ∃ x : ℝ, xiStar ≤ x ∧ s ≤ tauHat P c x := by
-    refine ⟨xiStar + 5 / 4 * (s + CΨ / c) + 1, ?_, ?_⟩
-    · have : 0 ≤ s := by linarith
-      have : 0 ≤ CΨ / c := by positivity
-      linarith
-    · have hx : xiStar < xiStar + 5 / 4 * (s + CΨ / c) + 1 := by
-        have : 0 ≤ s := by linarith
-        have : 0 ≤ CΨ / c := by positivity
-        linarith
-      have hd' := tauHat_sub_tau_le P hc0p hΨ hδ0.le (by linarith) hx
-      have h1 := (abs_le.mp hd').1
-      have h2 := langerTau_ge_lin hx.le
-      have e : xiStar + 5 / 4 * (s + CΨ / c) + 1 - xiStar = 5 / 4 * (s + CΨ / c) + 1 := by ring
-      rw [e] at h2
-      linarith
+  have hone : s ≤ tauHat P c (xiStar + 1) := by
+    have hx : xiStar < xiStar + 1 := by linarith
+    have hd' := tauHat_sub_tau_le P hc0p hΨ hδ0.le (by linarith) hx
+    have h1 := (abs_le.mp hd').1
+    have h2 := langerTau_ge_lin hx.le
+    have e : xiStar + 1 - xiStar = 1 := by ring
+    rw [e] at h2
+    linarith
+  have hne : ∃ x : ℝ, xiStar ≤ x ∧ s ≤ tauHat P c x := ⟨xiStar + 1, by linarith [xiStar_pos], hone⟩
   obtain ⟨h1, h2, -⟩ := first_crossing hxm0 hcont hlow hne
-  have hchi : chi1 P c d = sInf {x : ℝ | xiStar ≤ x ∧ s ≤ tauHat P c x} := rfl
+  have hchi : tauHatInv P c s = sInf {x : ℝ | xiStar ≤ x ∧ s ≤ tauHat P c x} := rfl
   rw [hchi]
-  exact ⟨lt_trans hxm0 h1, h2⟩
+  refine ⟨h1, ?_, h2⟩
+  exact csInf_le ⟨xiStar, fun x hx => hx.1⟩ ⟨by linarith [xiStar_pos], hone⟩
+
+/-- **First site** (`E1`: `ξ_* < χ'_1`, `τ̂(χ'_1) = λ(|a_1| + d)/κ_comb`), for `|d| ≤ 1/100` and `c` large. -/
+theorem chi1_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+    xiStar < chi1 P c d ∧ tauHat P c (chi1 P c d) = lam c * (|airyZero 1| + d) / kappaComb := by
+  obtain ⟨c1, hc1, h⟩ := tauHatInv_spec P
+  have hk := kTip_pos
+  refine ⟨max c1 (3 / kTip + 1), le_trans hc1 (le_max_left _ _), fun c hc d hd => ?_⟩
+  have hcc1 : c1 ≤ c := (le_max_left _ _).trans hc
+  have hc3 : 3 / kTip + 1 ≤ c := (le_max_right _ _).trans hc
+  have hc0 : 0 < c := by
+    have : 0 < 3 / kTip := by positivity
+    linarith
+  have hlam0 : 0 < lam c := by unfold lam lambdaComb; positivity
+  have hlam1 : lam c ≤ 1 / 2 := by
+    have h3 : 3 ≤ kTip * c := by
+      have : 3 / kTip ≤ c := by linarith
+      rw [div_le_iff₀ hk] at this; linarith
+    have h4 : lam c ^ 3 ≤ (1 / 2) ^ 3 := by
+      rw [show lam c = lambdaComb c from rfl, lambdaComb_cube hc0]
+      rw [div_le_iff₀ (by positivity)]
+      nlinarith
+    exact (pow_le_pow_iff_left₀ hlam0.le (by norm_num) (by norm_num)).mp h4
+  obtain ⟨ha1, ha2⟩ := airyZero_one
+  obtain ⟨hκ1, hκ2⟩ := kappaComb_bounds
+  have habs : |airyZero 1| = -airyZero 1 := abs_of_neg (by linarith)
+  have hd2 := abs_le.mp hd
+  have hlev1 : 3 / 4 ≤ (|airyZero 1| + d) / kappaComb := by
+    rw [le_div_iff₀ kappaComb_pos, habs]
+    nlinarith
+  have hlev2 : (|airyZero 1| + d) / kappaComb ≤ 1 := by
+    rw [div_le_iff₀ kappaComb_pos, habs]
+    nlinarith
+  have hs1 : 3 / 4 * lam c ≤ lam c * (|airyZero 1| + d) / kappaComb := by
+    rw [mul_div_assoc]; nlinarith
+  have hs2 : lam c * (|airyZero 1| + d) / kappaComb ≤ 1 / 2 := by
+    rw [mul_div_assoc]; nlinarith
+  obtain ⟨h1, -, h3⟩ := h c hcc1 _ hs1 hs2
+  refine ⟨?_, h3⟩
+  have hpos : 0 < lam c / (4 * (1 + c1K0)) := by have := c1K0_pos; positivity
+  have : tauHatInv P c (lam c * (|airyZero 1| + d) / kappaComb) = chi1 P c d := rfl
+  rw [← this]; linarith
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.chi1_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms chi1_spec
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tauHatInv_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tauHatInv_spec
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE1
