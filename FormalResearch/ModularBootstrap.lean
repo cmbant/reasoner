@@ -266,6 +266,9 @@ public import FormalResearch.ModularBootstrap.Rigidity.AiryRigidity
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingCore
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingDatum
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairing
+public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingFatou
+public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingSeries
+public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingVague
 public import FormalResearch.ModularBootstrap.Blowup.TipMap
 public import FormalResearch.ModularBootstrap.Blowup.PotentialAndWeight
 public import FormalResearch.ModularBootstrap.Blowup.Majorant
