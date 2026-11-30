@@ -232,6 +232,11 @@ public import FormalResearch.SignUncertainty.CtMorseMod
 public import FormalResearch.SignUncertainty.CtMorseJets
 public import FormalResearch.SignUncertainty.CtMorseCubic
 public import FormalResearch.SignUncertainty.FctWarpMacModel
+public import FormalResearch.SignUncertainty.FctWarpMacEndA
+public import FormalResearch.SignUncertainty.FctWarpMacEndB
+public import FormalResearch.SignUncertainty.FctWarpMacEndC
+public import FormalResearch.SignUncertainty.FctWarpMacEndD
+public import FormalResearch.SignUncertainty.FctWarpMacEndE
 public import FormalResearch.SignUncertainty.CtCfuSeries
 public import FormalResearch.SignUncertainty.CtCfuGerm
 public import FormalResearch.SignUncertainty.CtCfuEven
