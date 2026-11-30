@@ -4,7 +4,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.VacProp
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Duality
 public import FormalResearch.ModularBootstrap.Upper.Assembly.BumpedDesignWindow
-public import FormalResearch.ModularBootstrap.Duality.Primal.OneLevelMass
+public import FormalResearch.ModularBootstrap.Duality.Primal.VagueFirstNodeMass
 
 /-!
 # Consumer ports for `CommonSource` spectral rigidity (`pmix:rigidity`(a))

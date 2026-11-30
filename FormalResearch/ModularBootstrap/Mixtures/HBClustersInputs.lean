@@ -14,8 +14,9 @@ crossing measures on `F_n ∪ [τ_n, ∞)` against `C_c(a, b)` tests).  Here the
 hypothesis, the prescription `s_{i,n} = ξ̄ c_n - c_* z_i c_n^{1/3} + o(c_n^{1/3})`:
 
 * `hbSites_pos`, `hbSites_tend`: `hs_pos`, `hs_tend`;
-* `hbSites_B_tend`: `hB_tend`, from `src_hb_threshold_seq` through `CommonSource.ofProblem`;
-* `hbSites_vague`: the vague limit for crossing measures on `F_n ∪ [τ_n, ∞)` with
+* `hbSitesSrc_B_tend`: `hB_tend` for a `CommonSource`, from `src_hb_threshold_seq`; `hbSites_B_tend` is its fixed-weight form
+  (through `CommonSource.ofProblem`);
+* `hbSitesSrc_vague` (and `hbSites_vague`, through `CommonSource.ofProblem`): the vague limit for crossing measures on `F_n ∪ [τ_n, ∞)` with
   `τ_n ≥ ξ̄ c_n - c_* t_m c_n^{1/3} - o(c_n^{1/3})`, from `src_hb_vagueLimit` through
   `SourceCrossingMeasure.ofAdmissible`, and `hbQuadMeasure D`'s integrals against `C_c(a, b)` tests.
 -/
@@ -115,30 +116,44 @@ lemma hbSites_tend (i : HbNodes (shellHBToHermiteBiehlerData D)) :
     have := cStar_pos; field_simp
   rwa [e] at h
 
+/-- The threshold of a common source on the prescribed sites is
+`ξ̄ c_n - c_* t_m c_n^{1/3} + o(c_n^{1/3})` (`gt:hb-thresh`, along the sequence). -/
+lemma hbSitesSrc_B_bounds (C : CommonSource) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop,
+      levelTime (-cStar * D.tm - ε) (c n) ≤ constrainedThresholdS C.src (c n) (hbPrescribedSet s n) ∧
+      constrainedThresholdS C.src (c n) (hbPrescribedSet s n) ≤ levelTime (-cStar * D.tm + ε) (c n) := by
+  have h := src_hb_threshold_seq C D hc (hbSiteAsymp_hbSiteFun D hs) hε
+  filter_upwards [h] with n hn
+  rwa [hbSiteSet_hbSiteFun] at hn
+
+/-- `hB_tend` for a common source: `u_{c_n}(B_n) → t_m`. -/
+lemma hbSitesSrc_B_tend (C : CommonSource) :
+    Tendsto (fun n => uAiry (c n) (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)))
+      atTop (𝓝 D.tm) := by
+  have h := tendsto_uAiry_of_asymp_ev (A := -cStar * D.tm)
+    (t := fun n => constrainedThresholdS C.src (c n) (hbPrescribedSet s n)) hc
+    (fun ε hε => by
+      filter_upwards [hbSitesSrc_B_bounds D hc hs C hε] with n hn
+      exact abs_sub_levelTime_le_of_two_sided (by linarith [hn.1]) (by linarith [hn.2]))
+  have e : -(-cStar * D.tm) / cStar = D.tm := by
+    have := cStar_pos; field_simp
+  rwa [e] at h
+
 /-- The threshold of the fixed-weight problem on the prescribed sites is
 `ξ̄ c_n - c_* t_m c_n^{1/3} + o(c_n^{1/3})` (`gt:hb-thresh`, along the sequence). -/
 lemma hbSites_B_bounds (prob : FixedWeightProblem) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop,
       levelTime (-cStar * D.tm - ε) (c n) ≤ constrainedThreshold prob (c n) (hbPrescribedSet s n) ∧
       constrainedThreshold prob (c n) (hbPrescribedSet s n) ≤ levelTime (-cStar * D.tm + ε) (c n) := by
-  have h := src_hb_threshold_seq (CommonSource.ofProblem prob) D hc
-    (hbSiteAsymp_hbSiteFun D hs) hε
-  filter_upwards [h] with n hn
-  rw [CommonSource.ofProblem_src, ofProblem_constrainedThresholdS, hbSiteSet_hbSiteFun] at hn
-  exact hn
+  simpa only [CommonSource.ofProblem_src, ofProblem_constrainedThresholdS] using
+    hbSitesSrc_B_bounds D hc hs (CommonSource.ofProblem prob) hε
 
 /-- `hB_tend`: `u_{c_n}(B_n) → t_m`. -/
 lemma hbSites_B_tend (prob : FixedWeightProblem) :
     Tendsto (fun n => uAiry (c n) (constrainedThreshold prob (c n) (hbPrescribedSet s n)))
       atTop (𝓝 D.tm) := by
-  have h := tendsto_uAiry_of_asymp_ev (A := -cStar * D.tm)
-    (t := fun n => constrainedThreshold prob (c n) (hbPrescribedSet s n)) hc
-    (fun ε hε => by
-      filter_upwards [hbSites_B_bounds D hc hs prob hε] with n hn
-      exact abs_sub_levelTime_le_of_two_sided (by linarith [hn.1]) (by linarith [hn.2]))
-  have e : -(-cStar * D.tm) / cStar = D.tm := by
-    have := cStar_pos; field_simp
-  rwa [e] at h
+  simpa only [CommonSource.ofProblem_src, ofProblem_constrainedThresholdS] using
+    hbSitesSrc_B_tend D hc hs (CommonSource.ofProblem prob)
 
 end inputs
 

@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClusterGeometry
 public import FormalResearch.ModularBootstrap.Mixtures.SourceCardyJacobian
+public import FormalResearch.ModularBootstrap.Duality.Primal.OneLevelClusters
 public import Mathlib.MeasureTheory.Measure.Support
 
 /-!

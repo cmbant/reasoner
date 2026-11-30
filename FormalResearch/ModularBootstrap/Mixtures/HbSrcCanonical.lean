@@ -1,18 +1,11 @@
 module
 
-public import FormalResearch.ModularBootstrap.Duality.Primal.HbClusters
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcSetup
 
 /-!
-# Main `dsl:hb-clusters` theorems (`Theorem E'-HB`, parts (a) and (b))
+# Canonical weak extremals and unique zeros per cluster window (`dsl:hb-clusters`)
 
-Builds on `Duality/Primal/HbClusters.lean` to establish:
-* `hb_clusters` (`dsl:hb-clusters` (a)): canonical measure-independent cluster points `tStar k n`,
-  simple/double multiplicities at every weak extremal, convergence `uAiry (c n) (tStar k n) → z k`,
-  uniform normalised weight convergence to `ω k`, and the uniform `dsl:hb-raw` asymptotic;
-* `hb_clusters_prescribed_raw` (`dsl:hb-clusters` (a), near-optimal prescribed sites): the `dsl:hb-raw`
-  asymptotic at `s i n` for near-optimal crossing measure sequences;
-* `hb_clusters_inactive` (`dsl:hb-clusters` (b)): inactivity of additional compact sets `E_n` whose
-  Airy images stay in a compact subset of `{u > H.tm : (normProfile H.G u).re > 0}`.
+Source analogue of `Duality/Primal/HbClustersMain`.
 -/
 
 @[expose] public section
@@ -20,65 +13,64 @@ Builds on `Duality/Primal/HbClusters.lean` to establish:
 open Complex MeasureTheory Filter Topology Metric Set
 open scoped Real ENNReal
 
-namespace FormalResearch.ModularBootstrap.FixedWeight
+namespace FormalResearch.ModularBootstrap.Mixtures
 
 open FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Crossing
   FormalResearch.ModularBootstrap.WeightAxioms FormalResearch.ModularBootstrap.ConcreteBootstrap
   FormalResearch.ModularBootstrap.FixedWeightTip FormalResearch.ModularBootstrap.Blowup
   FormalResearch.ModularBootstrap.Upper.Rigidity FormalResearch.ModularBootstrap.Bessel
-  FormalResearch.Special FormalResearch.SignUncertainty FormalResearch.ArgPrinciple
-
-/-! ### 1. Canonical primal setup and unique real-zero construction -/
+  FormalResearch.ModularBootstrap.FixedWeight FormalResearch.Special FormalResearch.SignUncertainty
+  FormalResearch.Hadamard FormalResearch.ArgPrinciple
 
 private instance (H : HermiteBiehlerData) : Finite (HbNodes H) :=
   Finite.of_injective (fun i : HbNodes H => (⟨i.1, i.2.1⟩ : H.S))
     (fun _ _ h => Subtype.ext (Subtype.mk.inj h))
 
-lemma hb_canonical_primal (prob : FixedWeightProblem) (H : HermiteBiehlerData)
+lemma hb_canonical_primal_src (C : CommonSource) (H : HermiteBiehlerData)
     {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n) :
     ∃ (gs0 : ℕ → ℝ → ℝ) (ν0 : ℕ → Measure ℝ),
-      (∀ᶠ n in atTop, IsWeakExtremal prob (c n) (hbPrescribedSet s n)
-        (constrainedThreshold prob (c n) (hbPrescribedSet s n)) (gs0 n) ∧
+      (∀ᶠ n in atTop, IsSourceWeakExtremalOn C.src (c n) (hbPrescribedSet s n)
+        (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)) (gs0 n) ∧
         (∀ R : ℝ, {t ∈ Icc (0 : ℝ) R | gs0 n t = 0}.Finite) ∧
-        ∀ m : AdmissibleCrossingMeasure prob (c n / 12),
+        ∀ m : SourceCrossingMeasure C.src (c n / 12),
           m.ν (hbPrescribedSet s n ∪
-            Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n)))ᶜ = 0 →
+            Ici (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)))ᶜ = 0 →
             (∃ Z : Set ℝ, (∀ R : ℝ, (Z ∩ Icc 0 R).Finite) ∧ m.ν Zᶜ = 0) ∧
-            0 < m.ν {constrainedThreshold prob (c n) (hbPrescribedSet s n)} ∧
+            0 < m.ν {constrainedThresholdS C.src (c n) (hbPrescribedSet s n)} ∧
             ∀ᵐ t ∂m.ν, t ∈ hbPrescribedSet s n ∪
-              Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n)) ∧ gs0 n t = 0) ∧
-      (∀ᶠ n in atTop, ∃ meas0 : AdmissibleCrossingMeasure prob (c n / 12),
+              Ici (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)) ∧ gs0 n t = 0) ∧
+      (∀ᶠ n in atTop, ∃ meas0 : SourceCrossingMeasure C.src (c n / 12),
         ν0 n = meas0.ν ∧
         meas0.ν (hbPrescribedSet s n ∪
-          Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n)))ᶜ = 0) := by
+          Ici (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)))ᶜ = 0) := by
   classical
-  let B : ℕ → ℝ := fun n => constrainedThreshold prob (c n) (hbPrescribedSet s n)
+  let B : ℕ → ℝ := fun n => constrainedThresholdS C.src (c n) (hbPrescribedSet s n)
   let F : ℕ → Set ℝ := hbPrescribedSet s
   have hF_Ioi := hbPrescribedSet_subset_Ioi hs_pos
-  have hex : ∀ᶠ n in atTop, ∃ gs : ℝ → ℝ, ∃ meas0 : AdmissibleCrossingMeasure prob (c n / 12),
-      IsWeakExtremal prob (c n) (F n) (B n) gs ∧
+  have hex : ∀ᶠ n in atTop, ∃ gs : ℝ → ℝ, ∃ meas0 : SourceCrossingMeasure C.src (c n / 12),
+      IsSourceWeakExtremalOn C.src (c n) (F n) (B n) gs ∧
       (∀ R : ℝ, {t ∈ Icc (0 : ℝ) R | gs t = 0}.Finite) ∧
       meas0.ν (F n ∪ Ici (B n))ᶜ = 0 ∧
-      ∀ m : AdmissibleCrossingMeasure prob (c n / 12),
+      ∀ m : SourceCrossingMeasure C.src (c n / 12),
         m.ν (F n ∪ Ici (B n))ᶜ = 0 →
           (∃ Z : Set ℝ, (∀ R : ℝ, (Z ∩ Icc 0 R).Finite) ∧ m.ν Zᶜ = 0) ∧
           0 < m.ν {B n} ∧ ∀ᵐ t ∂m.ν, t ∈ F n ∪ Ici (B n) ∧ gs t = 0 := by
-    filter_upwards [hc.eventually_ge_atTop (max 1 (12 * prob.totalShift)), hF_Ioi] with n h1 hFn
+    filter_upwards [hc.eventually_ge_atTop (max 1 (12 * C.a₀)), hF_Ioi] with n h1 hFn
     have h1_pos : 0 < c n := lt_of_lt_of_le zero_lt_one ((le_max_left _ _).trans h1)
-    have h1_sh : 12 * prob.totalShift ≤ c n := (le_max_right _ _).trans h1
+    have h1_sh : 12 * C.a₀ ≤ c n := (le_max_right _ _).trans h1
     obtain ⟨⟨hTV, -, -⟩, gs, ⟨htc, hM, hvac, hnn, hfin, _, _⟩, h_ae, hmeas, -⟩ :=
-      theorem_primal h1_pos h1_sh (isCompact_hbPrescribedSet s n) hFn
+      theorem_primal_src C h1_sh (isCompact_hbPrescribedSet s n) hFn
     obtain ⟨-, meas0, hν0⟩ :=
-      (theorem_E_b_compact prob h1_pos h1_sh (isCompact_hbPrescribedSet s n) hFn hTV).2.1.1
+      (theorem_E_b_compact_src (C.at_ (by linarith only [h1_sh])) (isCompact_hbPrescribedSet s n) hFn hTV).2.1
     refine ⟨gs, meas0, ⟨htc, hM, hvac, hnn⟩, hfin, hν0, fun m hm => ?_⟩
     obtain ⟨hZ, hBpos⟩ := hmeas m hm
     exact ⟨hZ, hBpos, h_ae m hm⟩
-  let P := fun n (gs : ℝ → ℝ) (meas0 : AdmissibleCrossingMeasure prob (c n / 12)) =>
-    IsWeakExtremal prob (c n) (F n) (B n) gs ∧
+  let P := fun n (gs : ℝ → ℝ) (meas0 : SourceCrossingMeasure C.src (c n / 12)) =>
+    IsSourceWeakExtremalOn C.src (c n) (F n) (B n) gs ∧
     (∀ R : ℝ, {t ∈ Icc (0 : ℝ) R | gs t = 0}.Finite) ∧
     meas0.ν (F n ∪ Ici (B n))ᶜ = 0 ∧
-    ∀ m : AdmissibleCrossingMeasure prob (c n / 12),
+    ∀ m : SourceCrossingMeasure C.src (c n / 12),
       m.ν (F n ∪ Ici (B n))ᶜ = 0 →
         (∃ Z : Set ℝ, (∀ R : ℝ, (Z ∩ Icc 0 R).Finite) ∧ m.ν Zᶜ = 0) ∧
         0 < m.ν {B n} ∧ ∀ᵐ t ∂m.ν, t ∈ F n ∪ Ici (B n) ∧ gs t = 0
@@ -97,35 +89,35 @@ lemma hb_canonical_primal (prob : FixedWeightProblem) (H : HermiteBiehlerData)
     · exact ⟨h.choose_spec.choose, rfl, h.choose_spec.choose_spec.2.2.1⟩
     · exact absurd hn h
 
-lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehlerData)
+lemma zero_in_disc_for_canonical_src (C : CommonSource) (H : HermiteBiehlerData)
     (CD : HbClusterData H) {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
     (hs_tend : ∀ i : HbNodes H, Tendsto (fun n => uAiry (c n) (s i n)) atTop (𝓝 i.1))
-    (hB_tend : Tendsto (fun n => uAiry (c n) (constrainedThreshold prob (c n) (hbPrescribedSet s n)))
+    (hB_tend : Tendsto (fun n => uAiry (c n) (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)))
       atTop (𝓝 H.tm))
     (hvag : ∀ (ν_seq : ℕ → Measure ℝ),
-      (∀ᶠ n in atTop, ∃ meas : AdmissibleCrossingMeasure prob (c n / 12),
+      (∀ᶠ n in atTop, ∃ meas : SourceCrossingMeasure C.src (c n / 12),
         ν_seq n = meas.ν ∧
         meas.ν (hbPrescribedSet s n ∪
-          Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n)))ᶜ = 0) →
+          Ici (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)))ᶜ = 0) →
       ∀ g : ℝ → ℝ, Continuous g → HasCompactSupport g → tsupport g ⊆ Ioo CD.a CD.b →
-        Tendsto (fun n => ∫ u, g u ∂(spectralMeasure prob (c n) (ν_seq n))) atTop
+        Tendsto (fun n => ∫ u, g u ∂(spectralMeasureSrc C.src (c n) (ν_seq n))) atTop
           (𝓝 (∑ k : Fin CD.K, CD.ω k * g (CD.z k))))
     {gs0 : ℕ → ℝ → ℝ} {ν0 : ℕ → Measure ℝ}
-    (hgs0 : ∀ᶠ n in atTop, IsWeakExtremal prob (c n) (hbPrescribedSet s n)
-      (constrainedThreshold prob (c n) (hbPrescribedSet s n)) (gs0 n) ∧
+    (hgs0 : ∀ᶠ n in atTop, IsSourceWeakExtremalOn C.src (c n) (hbPrescribedSet s n)
+      (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)) (gs0 n) ∧
       (∀ R : ℝ, {t ∈ Icc (0 : ℝ) R | gs0 n t = 0}.Finite) ∧
-      ∀ m : AdmissibleCrossingMeasure prob (c n / 12),
+      ∀ m : SourceCrossingMeasure C.src (c n / 12),
         m.ν (hbPrescribedSet s n ∪
-          Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n)))ᶜ = 0 →
+          Ici (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)))ᶜ = 0 →
           (∃ Z : Set ℝ, (∀ R : ℝ, (Z ∩ Icc 0 R).Finite) ∧ m.ν Zᶜ = 0) ∧
-          0 < m.ν {constrainedThreshold prob (c n) (hbPrescribedSet s n)} ∧
+          0 < m.ν {constrainedThresholdS C.src (c n) (hbPrescribedSet s n)} ∧
           ∀ᵐ t ∂m.ν, t ∈ hbPrescribedSet s n ∪
-            Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n)) ∧ gs0 n t = 0)
-    (hν0 : ∀ᶠ n in atTop, ∃ meas0 : AdmissibleCrossingMeasure prob (c n / 12),
+            Ici (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)) ∧ gs0 n t = 0)
+    (hν0 : ∀ᶠ n in atTop, ∃ meas0 : SourceCrossingMeasure C.src (c n / 12),
       ν0 n = meas0.ν ∧
       meas0.ν (hbPrescribedSet s n ∪
-        Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n)))ᶜ = 0)
+        Ici (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)))ᶜ = 0)
     {r₀ r : ℝ} (hr0_pos : 0 < r₀)
     (hr0_win : ∀ k : Fin CD.K, CD.a < CD.z k - 2 * r₀ ∧ CD.z k + 2 * r₀ < CD.b)
     (hr0_sep : ∀ j k : Fin CD.K, j ≠ k → 4 * r₀ ≤ |CD.z j - CD.z k|)
@@ -133,20 +125,20 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
     (hr_pos : 0 < r) (hr_le : r ≤ r₀) :
     ∀ᶠ n in atTop, ∀ k : Fin CD.K, ∃! u : ℝ,
       u ∈ ball (CD.z k) r ∧
-      psiTilde prob (c n) (gs0 n) (u : ℂ) = 0 ∧
+      psiTildeSrc C.src (c n) (gs0 n) (u : ℂ) = 0 ∧
       gs0 n (virasoroDeltaChart (c n) u) = 0 ∧
       0 < virasoroDeltaChart (c n) u ∧
       chartUT (c n) (virasoroDeltaChart (c n) u) = u ∧
       (CD.z k = H.tm → virasoroDeltaChart (c n) u =
-        constrainedThreshold prob (c n) (hbPrescribedSet s n)) ∧
+        constrainedThresholdS C.src (c n) (hbPrescribedSet s n)) ∧
       (∀ hmem : CD.z k ∈ H.S ∧ CD.z k ≠ H.tm,
         virasoroDeltaChart (c n) u = s ⟨CD.z k, hmem⟩ n) ∧
-      analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u : ℂ) =
+      analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u : ℂ) =
         if CD.z k ∈ H.S then 1 else 2 := by
   classical
-  let B : ℕ → ℝ := fun n => constrainedThreshold prob (c n) (hbPrescribedSet s n)
+  let B : ℕ → ℝ := fun n => constrainedThresholdS C.src (c n) (hbPrescribedSet s n)
   let F : ℕ → Set ℝ := hbPrescribedSet s
-  have hgs0_we : ∀ᶠ n in atTop, IsWeakExtremal prob (c n) (F n) (B n) (gs0 n) :=
+  have hgs0_we : ∀ᶠ n in atTop, IsSourceWeakExtremalOn C.src (c n) (F n) (B n) (gs0 n) :=
     hgs0.mono fun _ h => h.1
   have hr_win : ∀ k : Fin CD.K, CD.a < CD.z k - 2 * r ∧ CD.z k + 2 * r < CD.b := fun k =>
     ⟨by linarith [(hr0_win k).1], by linarith [(hr0_win k).2]⟩
@@ -154,7 +146,7 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
     by linarith [hr0_sep j k hjk]
   have hr_tm : ∀ k : Fin CD.K, CD.z k ≠ H.tm → 2 * r ≤ |CD.z k - H.tm| := fun k hk =>
     by linarith [hr0_tm k hk]
-  have hHur := hurwitz_window_isolation prob H CD hc hs_pos hs_tend hB_tend hgs0_we hr_pos hr_win hr_sep
+  have hHur := hurwitz_window_isolation_src C H CD hc hs_pos hs_tend hB_tend hgs0_we hr_pos hr_win hr_sep
   have hB_pos := eventually_pos_of_uAiry_tendsto hc hB_tend
   have hB_chart := chartUT_tendsto_of_uAiry hc hB_pos hB_tend
   have hs_chart : ∀ i : HbNodes H, Tendsto (fun n => chartUT (c n) (s i n)) atTop (𝓝 i.1) :=
@@ -169,7 +161,7 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
   choose bump hbump_cont hbump_cs _ hbump_one hbump_zero hbump_tsupp using
     fun k : Fin CD.K => exists_bump_near (x₀ := CD.z k) (r := r / 2) (by positivity)
   have hbump_pos : ∀ᶠ n in atTop, ∀ k : Fin CD.K,
-      0 < ∫ u, bump k u ∂(spectralMeasure prob (c n) (ν0 n)) := by
+      0 < ∫ u, bump k u ∂(spectralMeasureSrc C.src (c n) (ν0 n)) := by
     rw [eventually_all]
     intro k
     have htsub : tsupport (bump k) ⊆ Ioo CD.a CD.b := fun u hu => by
@@ -212,14 +204,14 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
       simpa using ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 3)).comp hc).const_mul C_va
     exact h0.eventually (gt_mem_nhds (by norm_num))
   filter_upwards [hgs0, hν0, hHur, hB_pos, hB_close, hs_close,
-    hc.eventually_ge_atTop (max (max c_ut c_ut2) (max c_va (max 1 (12 * prob.totalShift)))),
+    hc.eventually_ge_atTop (max (max c_ut c_ut2) (max c_va (max 1 (12 * C.a₀)))),
     virasoroAC_sq_eventually_ge hc (max M_ab (|CD.a| + 2)),
     hCerr, hCerr2, hCva_err, hbump_pos]
     with n ⟨hwe, hgs_fin, hall_meas⟩ ⟨meas0, hν0_eq, hν0_supp⟩ ⟨hDiff, _, hDisc⟩
       hBn_pos ⟨hBc_cl, hBu_cl⟩ hs_cl hc_ge hVac hCerr_n hCerr2_n hCva_n hbp_n
   have hcpos : 0 < c n := lt_of_lt_of_le zero_lt_one
     ((le_max_left 1 _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hc_ge)))
-  have hsh12 : prob.totalShift ≤ c n / 12 := by
+  have hsh12 : C.a₀ ≤ c n / 12 := by
     have := (le_max_right 1 _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hc_ge))
     linarith
   have hcut : c_ut ≤ c n := (le_max_left _ _).trans ((le_max_left _ _).trans hc_ge)
@@ -258,23 +250,23 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
     calc ‖w‖ ≤ ‖w - (CD.z k : ℂ)‖ + ‖(CD.z k : ℂ)‖ := norm_le_norm_sub_add w (CD.z k : ℂ)
       _ < R' + max |CD.a| |CD.b| := by linarith
       _ ≤ R_m := by dsimp [R', R_m]; linarith
-  have hM_we : 0 < prob.cardyNorm (c n / 12) (gs0 n) := by rw [hwe.2.1]; exact zero_lt_one
+  have hM_we : 0 < C.src.cardyNorm (c n / 12) (gs0 n) := by rw [hwe.2.1]; exact zero_lt_one
   intro k
   obtain ⟨hsph_k, hzc_k⟩ := hDisc k
-  have hDiff_k : DifferentiableOn ℂ (psiTilde prob (c n) (gs0 n)) (ball (CD.z k : ℂ) R') :=
+  have hDiff_k : DifferentiableOn ℂ (psiTildeSrc C.src (c n) (gs0 n)) (ball (CD.z k : ℂ) R') :=
     hDiff.mono (hball_sub k)
   -- Construct `u0 ∈ ball (CD.z k) r` with all properties, and check uniqueness.
   have hex_u0 : ∃ u0 : ℝ, u0 ∈ ball (CD.z k) r ∧
-      psiTilde prob (c n) (gs0 n) (u0 : ℂ) = 0 ∧
+      psiTildeSrc C.src (c n) (gs0 n) (u0 : ℂ) = 0 ∧
       gs0 n (virasoroDeltaChart (c n) u0) = 0 ∧
       0 < virasoroDeltaChart (c n) u0 ∧
       chartUT (c n) (virasoroDeltaChart (c n) u0) = u0 ∧
       (CD.z k = H.tm → virasoroDeltaChart (c n) u0 = B n) ∧
       (∀ hmem : CD.z k ∈ H.S ∧ CD.z k ≠ H.tm, virasoroDeltaChart (c n) u0 = s ⟨CD.z k, hmem⟩ n) ∧
-      analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) =
+      analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) =
         if CD.z k ∈ H.S then 1 else 2 := by
     by_cases hkS : CD.z k ∈ H.S
-    · have hzc1 : zeroCount (psiTilde prob (c n) (gs0 n)) (CD.z k : ℂ) r = 1 := by
+    · have hzc1 : zeroCount (psiTildeSrc C.src (c n) (gs0 n)) (CD.z k : ℂ) r = 1 := by
         simpa [hkS] using hzc_k
       by_cases htm : CD.z k = H.tm
       · let u0 := chartUT (c n) (B n)
@@ -295,21 +287,21 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
           by_contra hne
           exact hB_atom.ne' (le_antisymm (le_of_eq (measure_mono_null (fun t ht => by
             rw [mem_singleton_iff.mp ht]; rintro ⟨_, h0⟩; exact hne h0) (ae_iff.1 h_ae0))) (zero_le))
-        have hpsi0 : psiTilde prob (c n) (gs0 n) (u0 : ℂ) = 0 :=
-          (psiTilde_eq_zero_iff prob hcpos hsh12 hwe.1 hM_we hu0_vac).2 (by rw [hΔu0, hgs0_B])
-        have hord1 : analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) = 1 := by
+        have hpsi0 : psiTildeSrc C.src (c n) (gs0 n) (u0 : ℂ) = 0 :=
+          (psiTildeSrc_zero_iff (C := C) hcpos hsh12 hwe.1 hM_we hu0_vac).2 (by rw [hΔu0, hgs0_B])
+        have hord1 : analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) = 1 := by
           obtain ⟨hw, hfw⟩ := exists_nonzero_of_sphere hr_pos hrR' hsph_k
           have hfin := support_orderNat_finite hDiff_k hw hfw hrR'
-          have hsum : zeroCount (psiTilde prob (c n) (gs0 n)) (CD.z k : ℂ) r =
-              ∑ z ∈ hfin.toFinset, analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) z := by
+          have hsum : zeroCount (psiTildeSrc C.src (c n) (gs0 n)) (CD.z k : ℂ) r =
+              ∑ z ∈ hfin.toFinset, analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) z := by
             unfold zeroCount
             rw [← finsum_mem_inter_support, finsum_mem_eq_finite_toFinset_sum _ hfin]
           have hu_c : (u0 : ℂ) ∈ ball (CD.z k : ℂ) r := by
             rw [Metric.mem_ball, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real]
             simpa [Metric.mem_ball, Real.dist_eq] using hu0_ball
-          have hnz : 0 < analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) :=
+          have hnz : 0 < analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) :=
             Nat.pos_of_ne_zero ((orderNat_ne_zero_iff hDiff_k hw hfw (ball_subset_ball hrR'.le hu_c)).mpr hpsi0)
-          have hle1 : analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) ≤ 1 := by
+          have hle1 : analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) ≤ 1 := by
             rw [← hzc1, hsum]
             exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (hfin.mem_toFinset.mpr ⟨hu_c, hnz.ne'⟩)
           omega
@@ -333,7 +325,7 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
         have hΔu0 : virasoroDeltaChart (c n) u0 = s i n := (hC_ut2 hcut2 hsn_pos hsu_win).2.1
         -- Positivity of `meas0.ν {s i n}` from `hbp_n k`.
         have hν_win : 0 < meas0.ν (Ioi (0 : ℝ) ∩ uAiry (c n) ⁻¹' Ioo (CD.z k - r / 2) (CD.z k + r / 2)) :=
-          spectralMeasure_bump_pos prob hcpos hsh12 meas0.ν (hbump_cont k)
+          spectralMeasureSrc_bump_pos C hcpos hsh12 meas0.ν (hbump_cont k)
             (fun u hu => hbump_zero k u hu) (hν0_eq ▸ hbp_n k)
         -- Any `t ∈ F n ∪ Ici (B n)` with `uAiry (c n) t ∈ Ioo (z k - r/2) (z k + r/2)` equals `s i n`.
         have h_only_s : ∀ t : ℝ, t ∈ F n ∪ Ici (B n) →
@@ -377,21 +369,21 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
           by_contra hne
           exact hs_atom.ne' (le_antisymm (le_of_eq (measure_mono_null (fun t ht => by
             rw [mem_singleton_iff.mp ht]; rintro ⟨_, h0⟩; exact hne h0) (ae_iff.1 h_ae0))) (zero_le))
-        have hpsi0 : psiTilde prob (c n) (gs0 n) (u0 : ℂ) = 0 :=
-          (psiTilde_eq_zero_iff prob hcpos hsh12 hwe.1 hM_we hu0_vac).2 (by rw [hΔu0, hgs0_s])
-        have hord1 : analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) = 1 := by
+        have hpsi0 : psiTildeSrc C.src (c n) (gs0 n) (u0 : ℂ) = 0 :=
+          (psiTildeSrc_zero_iff (C := C) hcpos hsh12 hwe.1 hM_we hu0_vac).2 (by rw [hΔu0, hgs0_s])
+        have hord1 : analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) = 1 := by
           obtain ⟨hw, hfw⟩ := exists_nonzero_of_sphere hr_pos hrR' hsph_k
           have hfin := support_orderNat_finite hDiff_k hw hfw hrR'
-          have hsum : zeroCount (psiTilde prob (c n) (gs0 n)) (CD.z k : ℂ) r =
-              ∑ z ∈ hfin.toFinset, analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) z := by
+          have hsum : zeroCount (psiTildeSrc C.src (c n) (gs0 n)) (CD.z k : ℂ) r =
+              ∑ z ∈ hfin.toFinset, analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) z := by
             unfold zeroCount
             rw [← finsum_mem_inter_support, finsum_mem_eq_finite_toFinset_sum _ hfin]
           have hu_c : (u0 : ℂ) ∈ ball (CD.z k : ℂ) r := by
             rw [Metric.mem_ball, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real]
             simpa [Metric.mem_ball, Real.dist_eq] using hu0_ball
-          have hnz : 0 < analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) :=
+          have hnz : 0 < analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) :=
             Nat.pos_of_ne_zero ((orderNat_ne_zero_iff hDiff_k hw hfw (ball_subset_ball hrR'.le hu_c)).mpr hpsi0)
-          have hle1 : analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) ≤ 1 := by
+          have hle1 : analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) ≤ 1 := by
             rw [← hzc1, hsum]
             exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (hfin.mem_toFinset.mpr ⟨hu_c, hnz.ne'⟩)
           omega
@@ -400,12 +392,12 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
         simpa [hkS] using hord1
     · -- Case `CD.z k ∉ H.S`: `CD.z k < H.tm`, find atom `t0 > B n` of `meas0` in `uAiry` window,
       -- then `even_analyticOrderNatAt_of_nonneg` + `zeroCount = 2`!
-      have hzc2 : zeroCount (psiTilde prob (c n) (gs0 n)) (CD.z k : ℂ) r = 2 := by
+      have hzc2 : zeroCount (psiTildeSrc C.src (c n) (gs0 n)) (CD.z k : ℂ) r = 2 := by
         simpa [hkS] using hzc_k
       have hzk_lt_tm : CD.z k < H.tm := by
         by_contra hle; push Not at hle; exact hkS ((CD.hS_top k).mpr hle)
       have hν_win : 0 < meas0.ν (Ioi (0 : ℝ) ∩ uAiry (c n) ⁻¹' Ioo (CD.z k - r / 2) (CD.z k + r / 2)) :=
-        spectralMeasure_bump_pos prob hcpos hsh12 meas0.ν (hbump_cont k)
+        spectralMeasureSrc_bump_pos C hcpos hsh12 meas0.ν (hbump_cont k)
           (fun u hu => hbump_zero k u hu) (hν0_eq ▸ hbp_n k)
       let S_w : Set ℝ := Ioi (0 : ℝ) ∩ uAiry (c n) ⁻¹' Ioo (CD.z k - r / 2) (CD.z k + r / 2)
       let R_bd : ℝ := (c n) * (xiStar + (|CD.a| + 1) / betaTip + 1) ^ 2
@@ -471,8 +463,8 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
         have := abs_lt.mp (hu0_err.trans_lt hCerr2_n)
         constructor <;> linarith [hu0_u.1, hu0_u.2]
       have hu0_vac := h_in_vac k u0 hu0_ball
-      have hpsi0 : psiTilde prob (c n) (gs0 n) (u0 : ℂ) = 0 :=
-        (psiTilde_eq_zero_iff prob hcpos hsh12 hwe.1 hM_we hu0_vac).2 (by rw [hΔu0, ht0_supp.2])
+      have hpsi0 : psiTildeSrc C.src (c n) (gs0 n) (u0 : ℂ) = 0 :=
+        (psiTildeSrc_zero_iff (C := C) hcpos hsh12 hwe.1 hM_we hu0_vac).2 (by rw [hΔu0, ht0_supp.2])
       -- Apply `even_analyticOrderNatAt_of_nonneg` at `u0` using `B n < t0` and `gs0 ≥ 0` on `[B n, ∞)`.
       have hu_c : (u0 : ℂ) ∈ ball (CD.z k : ℂ) r := by
         rw [Metric.mem_ball, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real]
@@ -518,12 +510,12 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
           _ ≤ r := by linarith
           _ < R' := hrR'
       obtain ⟨hw_sph_mem, hfw_sph⟩ := exists_nonzero_of_sphere hr_pos hrR' hsph_k
-      have hne_top_u0 : ∃ w ∈ ball (u0 : ℂ) δ_ev, psiTilde prob (c n) (gs0 n) w ≠ 0 := by
+      have hne_top_u0 : ∃ w ∈ ball (u0 : ℂ) δ_ev, psiTildeSrc C.src (c n) (gs0 n) w ≠ 0 := by
         by_contra h_all0; push Not at h_all0
-        have htop : analyticOrderAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) = ⊤ :=
+        have htop : analyticOrderAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) = ⊤ :=
           analyticOrderAt_eq_top.mpr (Eventually.mono (Metric.ball_mem_nhds (u0 : ℂ) hδ_pos) h_all0)
         exact absurd htop (order_ne_top hDiff_k hw_sph_mem hfw_sph (ball_subset_ball hrR'.le hu_c))
-      have h_even := even_analyticOrderNatAt_of_nonneg (g := psiTilde prob (c n) (gs0 n))
+      have h_even := even_analyticOrderNatAt_of_nonneg (g := psiTildeSrc C.src (c n) (gs0 n))
         (hDiff_k.mono hball_u0) hδ_pos hδ_pos hne_top_u0
         (fun x hx => by
           have hx_in_r : x ∈ ball (CD.z k) r := by
@@ -533,7 +525,7 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
               have e : x - CD.z k = (x - u0) + (u0 - CD.z k) := by ring
               rw [e]; exact abs_add_le _ _
             linarith
-          exact psiTilde_im_ofReal prob hcpos hwe.1 (h_in_vac k x hx_in_r))
+          exact psiTildeSrc_im_ofReal C.src hcpos hwe.1 (h_in_vac k x hx_in_r))
         (fun x hx => by
           have hx_in_r : x ∈ ball (CD.z k) r := by
             rw [Metric.mem_ball, Real.dist_eq]
@@ -550,19 +542,19 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
             rw [← hΔB]
             exact (virasoroDeltaChart_strictAnti hcpos).antitoneOn
               (abs_le.mp hx_vac) (abs_le.mp hB_vac) hx_le_B
-          have hre := psiTilde_re_ofReal prob hcpos hwe.1 hx_vac
-          have hpf := psiTilde_pref_pos prob hcpos hsh12 hM_we hx_vac
+          have hre := psiTildeSrc_re_ofReal C.src hcpos hwe.1 hx_vac
+          have hpf := psiTildeSrc_pref_pos C hcpos hsh12 hM_we hx_vac
           rw [hre]
           have hgs_nn : 0 ≤ gs0 n (virasoroDeltaChart (c n) x) := hwe.2.2.2 _ (Or.inr hB_le_Δ)
-          have e : (prob.cardyNorm (c n / 12) (gs0 n))⁻¹ * (-(deriv (virasoroDeltaChart (c n)) x)) *
-              (gs0 n (virasoroDeltaChart (c n) x) * prob.cardyV (c n / 12) (virasoroDeltaChart (c n) x)) =
-              ((prob.cardyNorm (c n / 12) (gs0 n))⁻¹ * (-(deriv (virasoroDeltaChart (c n)) x)) *
-                prob.cardyV (c n / 12) (virasoroDeltaChart (c n) x)) * gs0 n (virasoroDeltaChart (c n) x) := by ring
+          have e : (C.src.cardyNorm (c n / 12) (gs0 n))⁻¹ * (-(deriv (virasoroDeltaChart (c n)) x)) *
+              (gs0 n (virasoroDeltaChart (c n) x) * C.src.cardyV (c n / 12) (virasoroDeltaChart (c n) x)) =
+              ((C.src.cardyNorm (c n / 12) (gs0 n))⁻¹ * (-(deriv (virasoroDeltaChart (c n)) x)) *
+                C.src.cardyV (c n / 12) (virasoroDeltaChart (c n) x)) * gs0 n (virasoroDeltaChart (c n) x) := by ring
           rw [e]; exact mul_nonneg hpf.le hgs_nn)
         hpsi0
-      have hnz : 0 < analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) :=
+      have hnz : 0 < analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) :=
         Nat.pos_of_ne_zero ((orderNat_ne_zero_iff hDiff_k hw_sph_mem hfw_sph (ball_subset_ball hrR'.le hu_c)).mpr hpsi0)
-      have hord_ge2 : 2 ≤ analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) := by
+      have hord_ge2 : 2 ≤ analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) := by
         obtain ⟨m, hm⟩ := h_even
         omega
       have h_uniq := unique_double_zero_of_zeroCount_two hr_pos hrR' hDiff_k hsph_k hzc2 hu_c hord_ge2
@@ -578,15 +570,15 @@ lemma zero_in_disc_for_canonical (prob : FixedWeightProblem) (H : HermiteBiehler
     rw [Metric.mem_ball, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real]
     simpa [Metric.mem_ball, Real.dist_eq] using hu0_ball
   by_cases hkS : CD.z k ∈ H.S
-  · have hzc1 : zeroCount (psiTilde prob (c n) (gs0 n)) (CD.z k : ℂ) r = 1 := by
+  · have hzc1 : zeroCount (psiTildeSrc C.src (c n) (gs0 n)) (CD.z k : ℂ) r = 1 := by
       simpa [hkS] using hzc_k
     exact Complex.ofReal_injective (eq_of_zeroCount_eq_one hDiff_k hr_pos hrR' hsph_k hzc1 hu_c hu0_c hu.2.1 hpsi0)
-  · have hzc2 : zeroCount (psiTilde prob (c n) (gs0 n)) (CD.z k : ℂ) r = 2 := by
+  · have hzc2 : zeroCount (psiTildeSrc C.src (c n) (gs0 n)) (CD.z k : ℂ) r = 2 := by
       simpa [hkS] using hzc_k
-    have h_even_2 : 2 ≤ analyticOrderNatAt (psiTilde prob (c n) (gs0 n)) (u0 : ℂ) := by
+    have h_even_2 : 2 ≤ analyticOrderNatAt (psiTildeSrc C.src (c n) (gs0 n)) (u0 : ℂ) := by
       rw [hord_eq]; simp [hkS]
     exact Complex.ofReal_injective
       ((unique_double_zero_of_zeroCount_two hr_pos hrR' hDiff_k hsph_k hzc2 hu0_c h_even_2).2
         (u : ℂ) hu_c hu.2.1)
 
-end FormalResearch.ModularBootstrap.FixedWeight
+end FormalResearch.ModularBootstrap.Mixtures
