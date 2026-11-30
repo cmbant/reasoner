@@ -117,6 +117,17 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuSecant
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuLaplace
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuAiryTerms
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCfuContourBounds
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Bound
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Comb
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Cov
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Det
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2EM
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2EMsite
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Fpp
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Pot
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Sites
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Tip
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Arc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Decay
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Deriv
