@@ -113,3 +113,15 @@ Open, with the precise obstruction for each:
   clauses (`dsl:hb-shrinking-raw`, `dsl:hb-near-raw`), at fixed weight and for sources.
 * `int:hb-integer` (INT-3HB): done in `Integrality/HBIntegerGap` (gap, attainment, positive site masses) and `Integrality/HBIntegerClusters` (`int_hb_integer_clusters_src`: cluster-mass equivalents and exponential concentration at the terminal and subsequent nodes `k >= m_0`, from `gt_hb_near_raw_*_exp_src` and `gt_hb_shrinking_raw_*_src`); the prescribed-site raw masses (`dsl:hb-raw`) are not covered.
 * FIVE-W (`c_0^*`): not used by `gt:hb`; only by the exact first atom of `sr:single-level` and `pmix:liminf`.
+
+Status (branch `lean-p2-slack3`, round 4):
+* Proved: `Mixtures/PowLowerBound` (`log(1+y) ≥ y − 2y²`, `(1+y)ⁿ ≥ exp(n(y−2y²))`, and `0.2575 ≤ (1+z/R)^{k+1}` for
+  `R ≥ 48`, `−4.84 ≤ z ≤ 0`, `k ≤ R/5`; guarded).
+* Done in `Mixtures/SourceClarkNodes`: `pnodes_lb_and_thetaClark_src` and its uniform wrapper now take
+  `IsSlackFeasible … η`, and the single-`θ` bound holds for every `k ∈ [k_0, R/5]` with `a_N = κ*/(512 w*)`
+  (the penalty `2 P.C_1 W θ x` is at most `κ*/(4w*) x` by `hb_theta_node_lower`, and `e^{-13/10} ≥ 0.2575 > 1/4 + 1/512`).
+* Red (to be fixed next): `Mixtures/SourceClarkInstance.bootstrapHB_of_YVForClassSrc` calls `bootstrapHB_core_src`
+  (`Mixtures/SourceHBCore`), which needs the zero `P_theta_bound` at `k_0` with `κ*/(4w*)`. The same core is used by the
+  HB chain (`SourceHBInstance`).  The next step is the weak port of `bootstrapHB_core_src` (a `BootstrapWeakCore` with
+  `η_vac = η`, `C_N = tebLambdaN P W_top`, `θ = tebThetaHB P W_top`, `a_N = κ*/(512 w*)`), which unblocks steps 2, 3 and 4.
+
