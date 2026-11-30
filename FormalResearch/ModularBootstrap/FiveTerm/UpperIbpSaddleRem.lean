@@ -28,6 +28,11 @@ def remKc (rs M κ : ℝ) : ℝ := remHKc (rs ^ 2 / 16) (93 * M / rs ^ 4) (4 * M
 lemma remKc_nonneg {rs M κ : ℝ} (hrs : 0 < rs) (hM : 0 ≤ M) (hκ : 0 ≤ κ) : 0 ≤ remKc rs M κ := by
   unfold remKc remHKc; positivity
 
+/-- The right-hand side of `remSaddle_bound`, with `C_V = K_v`, `C_S = K`. -/
+def saddleRHS (CV CS s₁ lam s₀ : ℝ) : ℝ :=
+  lam⁻¹ * (2 * (CV * Real.exp (-(lam * (s₁ / 2 * (5 / 12 * s₁ ^ 2))))) + 120 * CS / (Real.sqrt lam * s₀) +
+    2 * (CV * (12 / 5 / (lam * s₁ ^ 2))))
+
 /-- **The remainder integral at a saddle.**  Class: proved. -/
 theorem remSaddle_bound {B : ℂ → ℂ} {rs M σ ψ a lam s₁ s₀ : ℝ} (hrs : 0 < rs)
     (hB : DifferentiableOn ℂ B (ball (0 : ℂ) rs)) (hM : ∀ w ∈ ball (0 : ℂ) rs, ‖B w‖ ≤ M)
