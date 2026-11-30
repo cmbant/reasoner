@@ -140,4 +140,46 @@ lemma farArith {c u L Ce Cs A : ℝ} (hc : 1 ≤ c) (hu : 1 ≤ u) (hL1 : 1 ≤ 
         add_le_add (hT1.trans hfin1) hT2
     _ = (112 * Ce + Cs * (64 * A + 2)) * (c ^ (-(3 / 2 : ℝ)) * L⁻¹) := by ring
 
+
+/-- `e^{-T} ≤ 4 · 32! · c^{-3/2} L⁻¹` for `T = e^{L/4}`, `L ≥ 1`, `L ≥ (log c)/4`, `c ≥ 1`. -/
+lemma farTailArith {c L : ℝ} (hc : 1 ≤ c) (hL1 : 1 ≤ L) (hL : 1 / 4 * Real.log c ≤ L) :
+    Real.exp (-Real.exp (L / 4)) ≤ 4 * (Nat.factorial 32 : ℝ) * (c ^ (-(3 / 2 : ℝ)) * L⁻¹) := by
+  have hc0 : 0 < c := by linarith
+  have hL0 : 0 < L := by linarith
+  set T := Real.exp (L / 4) with hT
+  have hT0 : 0 < T := Real.exp_pos _
+  have hT1 : 1 ≤ T := Real.one_le_exp (by linarith)
+  have hLT : L ≤ 4 * T := by
+    have h1 : L / 4 ≤ T := by
+      have := Real.add_one_le_exp (L / 4); linarith
+    linarith
+  have hexp : T ^ 32 / (Nat.factorial 32 : ℝ) ≤ Real.exp T := Real.pow_div_factorial_le_exp T hT0.le 32
+  have hcT : c ^ (1 / 16 : ℝ) ≤ T := by
+    rw [hT, Real.rpow_def_of_pos hc0]
+    apply Real.exp_le_exp.mpr
+    linarith
+  have hT31 : c ^ (3 / 2 : ℝ) ≤ T ^ 31 := by
+    calc c ^ (3 / 2 : ℝ) ≤ c ^ (31 / 16 : ℝ) := Real.rpow_le_rpow_of_exponent_le hc (by norm_num)
+      _ = (c ^ (1 / 16 : ℝ)) ^ 31 := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
+      _ ≤ T ^ 31 := pow_le_pow_left₀ (Real.rpow_nonneg hc0.le _) hcT 31
+  have hf0 : (0 : ℝ) < Nat.factorial 32 := by positivity
+  -- `e^{-T} L ≤ 4 · 32! · T^{-31} ≤ 4 · 32! · c^{-3/2}`
+  have hinv : Real.exp (-T) ≤ (Nat.factorial 32 : ℝ) / T ^ 32 := by
+    rw [Real.exp_neg, inv_eq_one_div, div_le_div_iff₀ (Real.exp_pos _) (by positivity)]
+    rw [div_le_iff₀ hf0] at hexp
+    linarith
+  have h1 : Real.exp (-T) * L ≤ 4 * (Nat.factorial 32 : ℝ) * (c ^ (-(3 / 2 : ℝ))) := by
+    calc Real.exp (-T) * L ≤ ((Nat.factorial 32 : ℝ) / T ^ 32) * (4 * T) :=
+          mul_le_mul hinv hLT hL0.le (by positivity)
+      _ = 4 * (Nat.factorial 32 : ℝ) / T ^ 31 := by field_simp
+      _ ≤ 4 * (Nat.factorial 32 : ℝ) / c ^ (3 / 2 : ℝ) :=
+          div_le_div_of_nonneg_left (by positivity) (Real.rpow_pos_of_pos hc0 _) hT31
+      _ = 4 * (Nat.factorial 32 : ℝ) * c ^ (-(3 / 2 : ℝ)) := by
+          rw [Real.rpow_neg hc0.le, div_eq_mul_inv]
+  have hLi : 0 ≤ L⁻¹ := inv_nonneg.mpr hL0.le
+  calc Real.exp (-T) = Real.exp (-T) * L * L⁻¹ := by field_simp
+    _ ≤ 4 * (Nat.factorial 32 : ℝ) * (c ^ (-(3 / 2 : ℝ))) * L⁻¹ := mul_le_mul_of_nonneg_right h1 hLi
+    _ = 4 * (Nat.factorial 32 : ℝ) * (c ^ (-(3 / 2 : ℝ)) * L⁻¹) := by ring
+
 end FormalResearch.SignUncertainty
