@@ -2,6 +2,8 @@ module
 
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapClarkMain
 public import FormalResearch.ModularBootstrap.TwoLevel.A2StarCurve
+public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkTwoLevel
+public import FormalResearch.ModularBootstrap.Mixtures.CommonSourceProblem
 
 /-!
 # Theorem `W1'(2)`: the Two-Level Lower `O(1)` Bound at Every Fixed-Weight Problem
@@ -94,9 +96,12 @@ theorem theorem_W1prime_two_fixed (prob : FixedWeightProblem) {A₁ R_off : ℝ}
       |t₁ - (xiBar * c' + A₁ * c' ^ (1 / 3 : ℝ))| ≤ R_off → 0 ≤ g t₁ →
       prob.IsWeaklyFeasible (c' / 12) T₂ g →
       xiBar * c' + A2star A₁ * c' ^ (1 / 3 : ℝ) - D₂ ≤ T₂ := by
-  obtain ⟨c₂, D₂, h⟩ := theorem_W1prime_two prob hR_off (J := {A₁}) isCompact_singleton
-    (by simpa using hA₁)
-  exact ⟨c₂, D₂, fun c' hc' => h A₁ rfl c' hc'⟩
+  -- Re-derived from the `CommonSource` form (`theorem_W1prime_two_fixed_src`) through the bridge
+  -- `ofProblem_isWeaklyFeasible_iff`: `(CommonSource.ofProblem prob).src = ShiftSource.ofProblem prob`.
+  obtain ⟨c₂, D₂, h⟩ := FormalResearch.ModularBootstrap.Mixtures.theorem_W1prime_two_fixed_src
+    (FormalResearch.ModularBootstrap.Mixtures.CommonSource.ofProblem prob) hA₁ hR_off
+  refine ⟨c₂, D₂, fun c' hc' T₂ g t₁ ht₁ hgt₁ hg => h c' hc' T₂ g t₁ ht₁ hgt₁ ?_⟩
+  exact (FormalResearch.ModularBootstrap.Mixtures.ofProblem_isWeaklyFeasible_iff prob).mpr hg
 
 end FormalResearch.ModularBootstrap.TwoLevel
 
