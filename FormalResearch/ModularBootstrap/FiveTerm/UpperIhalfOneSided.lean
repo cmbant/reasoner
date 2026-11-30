@@ -322,4 +322,168 @@ theorem deltaI_sub_mker_duhamel {C1 C2 : ℝ} (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2)
 #guard_msgs (whitespace := lax) in
 #print axioms deltaI_sub_mker_duhamel
 
+private lemma rpow_aux_facts {v : ℝ} (hv : 1 ≤ v) :
+    v ^ (-(3 / 4) : ℝ) * v ^ (-(3 / 4) : ℝ) = v ^ (-(3 / 2) : ℝ) ∧
+    v ^ (-(1 / 2) : ℝ) * v⁻¹ = v ^ (-(3 / 2) : ℝ) ∧
+    v ^ (1 / 4 : ℝ) * v⁻¹ = v ^ (-(3 / 4) : ℝ) ∧
+    v⁻¹ * v⁻¹ ≤ v ^ (-(3 / 2) : ℝ) ∧
+    |airyAi (-v)| ≤ 3 * v ^ (-(1 / 4) : ℝ) ∧ |airyAi' (-v)| ≤ 10 * v ^ (1 / 4 : ℝ) := by
+  have hv0 : 0 < v := by linarith only [hv]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [← Real.rpow_add hv0]; norm_num
+  · rw [← Real.rpow_neg_one, ← Real.rpow_add hv0]; norm_num
+  · rw [← Real.rpow_neg_one, ← Real.rpow_add hv0]; norm_num
+  · have h1 : v⁻¹ ≤ v ^ (-(1 / 2) : ℝ) := by
+      rw [← Real.rpow_neg_one]
+      exact Real.rpow_le_rpow_of_exponent_le hv (by norm_num)
+    have : v ^ (-(1 / 2) : ℝ) * v⁻¹ = v ^ (-(3 / 2) : ℝ) := by
+      rw [← Real.rpow_neg_one, ← Real.rpow_add hv0]; norm_num
+    rw [← this]
+    exact mul_le_mul_of_nonneg_right h1 (inv_nonneg.mpr hv0.le)
+  · have h := abs_airyAi_le_of_nonpos (x := -v) (by linarith only [hv0])
+    rw [abs_neg, abs_of_pos hv0] at h
+    refine h.trans (mul_le_mul_of_nonneg_left ?_ (by norm_num))
+    exact Real.rpow_le_rpow_of_nonpos hv0 (by linarith only []) (by norm_num)
+  · have h := abs_airyAi'_le_of_nonpos (x := -v) (by linarith only [hv0])
+    rw [abs_neg, abs_of_pos hv0] at h
+    refine h.trans ?_
+    have h2 : (1 + v) ^ (1 / 4 : ℝ) ≤ 2 * v ^ (1 / 4 : ℝ) := by
+      have h3 : (1 + v) ^ (1 / 4 : ℝ) ≤ (2 * v) ^ (1 / 4 : ℝ) :=
+        Real.rpow_le_rpow (by linarith only [hv0]) (by linarith only [hv]) (by norm_num)
+      rw [Real.mul_rpow (by norm_num) hv0.le] at h3
+      refine h3.trans (mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hv0.le _))
+      calc (2 : ℝ) ^ (1 / 4 : ℝ) ≤ 2 ^ (1 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+        _ = 2 := Real.rpow_one 2
+    nlinarith only [h2]
+
+/-- **`cts:Ihalf-bnds`, third line**: the one-sided bound `ΔI - M ≤ ½ c_A Ai(-v)² + C(τ v^{-5/2} + τ² v^{-3/2})`
+for `v ≥ 1`, `τ ∈ (0, 1)` (`c_A = 2^{2/3} π^{3/2}`).  Proved by the Duhamel argument of the TeX proof, with the
+energy asymptotic `airy_energy_asymptotic` giving `E_J(0)`. -/
+theorem deltaI_sub_mker_one_sided : ∃ C : ℝ, 0 < C ∧ ∀ τ v : ℝ, 0 < τ → τ < 1 → 1 ≤ v →
+    DeltaI v τ - Mker v τ ≤ (1 / 2) * (2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ) * airyAi (-v) ^ 2) +
+      C * (τ * v ^ (-(5 / 2) : ℝ) + τ ^ 2 * v ^ (-(3 / 2) : ℝ)) := by
+  obtain ⟨C1, C2, hC1, hC2, hS⟩ := damping_rhs_upper
+  obtain ⟨C0, hC0, hE0⟩ := EJ_zero_bound
+  have hk1 : (1 : ℝ) ≤ 2 ^ (2 / 3 : ℝ) := Real.one_le_rpow (by norm_num) (by norm_num)
+  have hk0 : (0 : ℝ) < 2 ^ (2 / 3 : ℝ) := by positivity
+  have hsp : 0 < √π := Real.sqrt_pos.mpr Real.pi_pos
+  set cA : ℝ := 2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ) with hcA
+  have hcA0 : 0 < cA := by positivity
+  set B : ℝ := √π * C0 + 10 * π * √π with hB
+  have hB0 : 0 ≤ B := by positivity
+  refine ⟨max (√π * C0) (B ^ 2 / (2 * cA) + √π * C1 / 2 + 9 * cA / 4 + √π * C2 / 3) + 1,
+    by positivity, fun τ v hτ hτ1 hv => ?_⟩
+  have hv0 : 0 < v := by linarith only [hv]
+  have hD := deltaI_sub_mker_duhamel hC1 hC2 hS hτ hτ1 hv
+  obtain ⟨f1, f2, f3, f4, f5, f6⟩ := rpow_aux_facts hv
+  have f7 : v ^ (-(1 / 4) : ℝ) * v ^ (-(1 / 4) : ℝ) = v ^ (-(1 / 2) : ℝ) := by
+    rw [← Real.rpow_add hv0]; norm_num
+  have hinvv : 0 < v⁻¹ := inv_pos.mpr hv0
+  have hvX : (2 ^ (2 / 3 : ℝ) * v)⁻¹ ≤ v⁻¹ :=
+    inv_anti₀ hv0 (le_mul_of_one_le_left hv0.le hk1)
+  have hinvX : 0 ≤ (2 ^ (2 / 3 : ℝ) * v)⁻¹ := by positivity
+  set y : ℝ := |airyAi (-v)| with hy
+  set p34 : ℝ := v ^ (-(3 / 4) : ℝ) with hp34
+  set p32 : ℝ := v ^ (-(3 / 2) : ℝ) with hp32
+  set p52 : ℝ := v ^ (-(5 / 2) : ℝ) with hp52
+  set p12 : ℝ := v ^ (-(1 / 2) : ℝ) with hp12
+  have hp34' : 0 ≤ p34 := Real.rpow_nonneg hv0.le _
+  have hp32' : 0 ≤ p32 := Real.rpow_nonneg hv0.le _
+  have hp52' : 0 ≤ p52 := Real.rpow_nonneg hv0.le _
+  have hp12' : 0 ≤ p12 := Real.rpow_nonneg hv0.le _
+  have hy0 : 0 ≤ y := abs_nonneg _
+  have hτ2 : τ ^ 3 ≤ τ ^ 2 := pow_le_pow_of_le_one hτ.le hτ1.le (by norm_num)
+  have hsq : airyAi (-v) ^ 2 = y ^ 2 := (sq_abs _).symm
+  -- the four terms
+  have b1 : |airyMomX (2 ^ (2 / 3 : ℝ) * v) (1 / 2) 0 0 -
+        (2 ^ (2 / 3 : ℝ) * v) ^ (1 / 2 : ℝ) * Real.exp (-(0 * (2 ^ (2 / 3 : ℝ) * v)))| * τ ≤
+      C0 * τ * (p34 * y + p52) := by
+    have := mul_le_mul_of_nonneg_right (hE0 v hv) hτ.le
+    linarith only [this]
+  have b2 : π * y * |airyAi' (-v)| * τ / (2 ^ (2 / 3 : ℝ) * v) ≤ 10 * π * τ * (p34 * y) := by
+    rw [div_eq_mul_inv]
+    have h1 : π * y * |airyAi' (-v)| * τ ≤ π * y * (10 * v ^ (1 / 4 : ℝ)) * τ :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left f6 (by positivity)) hτ.le
+    calc π * y * |airyAi' (-v)| * τ * (2 ^ (2 / 3 : ℝ) * v)⁻¹
+        ≤ π * y * (10 * v ^ (1 / 4 : ℝ)) * τ * v⁻¹ :=
+          mul_le_mul h1 hvX hinvX (by positivity)
+      _ = 10 * π * τ * (y * (v ^ (1 / 4 : ℝ) * v⁻¹)) := by ring
+      _ = _ := by rw [f3]; ring
+  have hy2 : y ^ 2 ≤ 9 * p12 := by
+    have h := mul_le_mul f5 f5 hy0 (by positivity)
+    nlinarith only [h, f7]
+  have b3 : (C1 * p12 + cA / (2 * √π) * airyAi (-v) ^ 2) * τ ^ 2 / 2 / (2 ^ (2 / 3 : ℝ) * v) ≤
+      (C1 / 2 + 9 * cA / (4 * √π)) * (τ ^ 2 * p32) := by
+    rw [div_eq_mul_inv, hsq]
+    have hnn : 0 ≤ (C1 * p12 + cA / (2 * √π) * y ^ 2) * τ ^ 2 / 2 := by positivity
+    have h1 : (C1 * p12 + cA / (2 * √π) * y ^ 2) * τ ^ 2 / 2 * (2 ^ (2 / 3 : ℝ) * v)⁻¹ ≤
+        (C1 * p12 + cA / (2 * √π) * y ^ 2) * τ ^ 2 / 2 * v⁻¹ := mul_le_mul_of_nonneg_left hvX hnn
+    have h2 : cA / (2 * √π) * y ^ 2 ≤ cA / (2 * √π) * (9 * p12) :=
+      mul_le_mul_of_nonneg_left hy2 (by positivity)
+    have h3 : (C1 * p12 + cA / (2 * √π) * y ^ 2) * τ ^ 2 / 2 * v⁻¹ ≤
+        (C1 * p12 + cA / (2 * √π) * (9 * p12)) * τ ^ 2 / 2 * v⁻¹ := by
+      apply mul_le_mul_of_nonneg_right _ hinvv.le
+      have := mul_le_mul_of_nonneg_right (add_le_add_left h2 (C1 * p12)) (by positivity : (0 : ℝ) ≤ τ ^ 2 / 2)
+      nlinarith only [this]
+    refine h1.trans (h3.trans (le_of_eq ?_))
+    have : p12 * v⁻¹ = p32 := f2
+    calc (C1 * p12 + cA / (2 * √π) * (9 * p12)) * τ ^ 2 / 2 * v⁻¹
+        = (C1 / 2 + 9 * cA / (4 * √π)) * (τ ^ 2 * (p12 * v⁻¹)) := by
+          field_simp
+          ring
+      _ = _ := by rw [this]
+  have b4 : C2 / v * τ ^ 3 / 3 / (2 ^ (2 / 3 : ℝ) * v) ≤ C2 / 3 * (τ ^ 2 * p32) := by
+    rw [div_eq_mul_inv]
+    have hnn : 0 ≤ C2 / v * τ ^ 3 / 3 := by positivity
+    have h1 : C2 / v * τ ^ 3 / 3 * (2 ^ (2 / 3 : ℝ) * v)⁻¹ ≤ C2 / v * τ ^ 3 / 3 * v⁻¹ :=
+      mul_le_mul_of_nonneg_left hvX hnn
+    have h2 : C2 / v * τ ^ 3 / 3 * v⁻¹ = C2 / 3 * τ ^ 3 * (v⁻¹ * v⁻¹) := by
+      field_simp
+    have h3 : C2 / 3 * τ ^ 3 * (v⁻¹ * v⁻¹) ≤ C2 / 3 * τ ^ 2 * p32 := by
+      have := mul_le_mul (mul_le_mul_of_nonneg_left hτ2 (by positivity : (0 : ℝ) ≤ C2 / 3)) f4
+        (by positivity) (by positivity)
+      linarith only [this]
+    nlinarith only [h1, h2, h3]
+  -- the Young inequality for the cross term
+  have young : B * (τ * p34) * y ≤ cA / 2 * y ^ 2 + B ^ 2 / (2 * cA) * (τ * p34) ^ 2 := by
+    have key : 0 ≤ (cA * y - B * (τ * p34)) ^ 2 / (2 * cA) := by positivity
+    have e : (cA * y - B * (τ * p34)) ^ 2 / (2 * cA) =
+        cA / 2 * y ^ 2 + B ^ 2 / (2 * cA) * (τ * p34) ^ 2 - B * (τ * p34) * y := by
+      field_simp
+      ring
+    linarith only [key, e]
+  have hsq34 : (τ * p34) ^ 2 = τ ^ 2 * p32 := by rw [← f1]; ring
+  -- assemble
+  have hG1 := mul_le_mul_of_nonneg_left
+    (add_le_add (add_le_add (add_le_add b1 b2) b3) b4) hsp.le
+  have e1 : √π * (C0 * τ * (p34 * y + p52) + 10 * π * τ * (p34 * y) +
+      (C1 / 2 + 9 * cA / (4 * √π)) * (τ ^ 2 * p32) + C2 / 3 * (τ ^ 2 * p32)) =
+      B * (τ * p34) * y + √π * C0 * (τ * p52) +
+        (√π * C1 / 2 + 9 * cA / 4 + √π * C2 / 3) * (τ ^ 2 * p32) := by
+    rw [hB]
+    field_simp
+    ring
+  have hτp52 : 0 ≤ τ * p52 := by positivity
+  have hτp32 : 0 ≤ τ ^ 2 * p32 := by positivity
+  have hm1 : √π * C0 ≤ max (√π * C0) (B ^ 2 / (2 * cA) + √π * C1 / 2 + 9 * cA / 4 + √π * C2 / 3) :=
+    le_max_left _ _
+  have hm2 : B ^ 2 / (2 * cA) + √π * C1 / 2 + 9 * cA / 4 + √π * C2 / 3 ≤
+      max (√π * C0) (B ^ 2 / (2 * cA) + √π * C1 / 2 + 9 * cA / 4 + √π * C2 / 3) :=
+    le_max_right _ _
+  have n1 := mul_le_mul_of_nonneg_right (show √π * C0 ≤ max (√π * C0)
+    (B ^ 2 / (2 * cA) + √π * C1 / 2 + 9 * cA / 4 + √π * C2 / 3) + 1 by linarith only [hm1]) hτp52
+  have n2 := mul_le_mul_of_nonneg_right (show B ^ 2 / (2 * cA) + √π * C1 / 2 + 9 * cA / 4 +
+    √π * C2 / 3 ≤ max (√π * C0) (B ^ 2 / (2 * cA) + √π * C1 / 2 + 9 * cA / 4 + √π * C2 / 3) + 1 by
+      linarith only [hm2]) hτp32
+  rw [hsq34] at young
+  rw [hsq] at hD hG1 ⊢
+  have hD' := hD.trans hG1
+  rw [e1] at hD'
+  nlinarith only [hD', young, n1, n2, hcA]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.deltaI_sub_mker_one_sided' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms deltaI_sub_mker_one_sided
+
 end FormalResearch.ModularBootstrap.FiveTerm
