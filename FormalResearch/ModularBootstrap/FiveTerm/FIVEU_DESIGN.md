@@ -129,19 +129,24 @@ define it by `sInf` on the monotone range and leave the inverse property to the 
 
 #### 4.3.1 Smooth site curve through the Airy zeros (package U-Ai, `Special/AirySiteCurve.lean`, independent, S-M)
 Statement: `∃ s s1 s2 s3, ScaleHyp s s1 s2 s3 C0 ∧ ∀ k ≥ 1, s k = |a_k|/κ_comb ∧ |s t - Φ_t| ≤ C t^{-4/3}` with
-derivative bounds `|s^{(j)}(t) - Φ^{(j)}_t| ≤ C t^{-4/3-j}`, `j ≤ 3`. Construction: `s(t) = T(t)^{2/3}(1 + 5/(48T(t)²))/κ_comb
+derivative bounds `|s^{(j)}(t) - Φ^{(j)}_t| ≤ C t^{-4/3-j}` for `j ≤ 2` and `|s'''(t) - Φ'''_t| ≤ C t^{-10/3}` (the bump terms
+are `O(k^{-10/3})` in every derivative, so `t^{-13/3}` does not follow; `t^{-10/3} ≤ t^{-7/3}` is what `ScaleHyp` needs). Construction: `s(t) = T(t)^{2/3}(1 + 5/(48T(t)²))/κ_comb
 + ∑_k e_k φ(t - k)` with `T(t) = 3π(4t-1)/8`, `e_k` the `O(k^{-10/3})` remainder of `airyZero_second_order`, `φ` a fixed
 smooth bump supported in `(-1/2, 1/2)`, `φ(0) = 1` (so only one bump is active at each `t` and all derivative bounds
 are termwise). This replaces the TeX's `θ_Ai^{-1}` interpolation, which needs Airy modulus-phase theory not in Lean; only
-the listed properties are used (C11 (1), C12, C13 (2)). `k = 1` uses `|a_1|` directly (the bound is vacuous at bounded `k`).
+the listed properties are used (C11 (1), C12, C13 (2)). On a finite head (`k < k_0`, where `airyZero_second_order` or `s' > 0` is not yet effective) patch with any smooth increasing
+interpolation of the nodes. Keep the true Airy slope `1/Ai'(a_k)^2` distinct from `s'(k)`; both are `π|a_k|^{-1/2}(1+O(k^{-2}))`
+where `cts:Pin-asymp` and C14's midpoint rule use them.
 
 ### 4.4 Statements of the analytic lemmas (package U-S, file `UpperEstimates.lean`, Props only)
 
 One `def … : Prop` per TeX display, over the 4.3 objects, quantified as in the TeX (`∃ C c_0`, uniform in
 `|d| ≤ D c'^{-4/3} log c'` with `c_0` after `D`; the general-`(δ,d,N_0,η_k)` forms of C11 (1)-(2) only where a later package
 uses them):
-`E1` C11 (1) (site geometry, `cts:sh-site-err`, taper bounds, `M_c'' > 0`, and that the height clip is inactive with
-`sup η_k < 1/4`, `η_k² ≤ Cλk^{2/3}`); `E2` C11 (2) first part (`log B_D = c'Φ_0 + ΔΦ + Φ_{1,sh}` on `N_0`, with the `Φ_{1,sh}`
+`E1` C11 (1) (site geometry, `cts:sh-site-err`, taper bounds, `M_c'' > 0` **at the quantiles `a ≥ 1` only** (near the tip
+`M_c'' < 0` for `c_1 > 0`; for `c_1 < 0` monotonicity fails there), weighted bounds `M_c' ≍ c'(1+x)`, `|M_c''| ≤ Cc'`,
+`|M_c'''| ≤ Cc'(1+x)^{-1}` on the ray, the physical widths `ε'_k ≲ λ` (so `|ε'_k| ≤ 1/8` and K1(a) applies; the cap `η_k < 1/4`
+alone does not give it), `∑ e^{-πχ^sh_k} < ∞`, and that the height clip is inactive with `sup η_k < 1/4`, `η_k² ≤ Cλk^{2/3}`); `E2` C11 (2) first part (`log B_D = c'Φ_0 + ΔΦ + Φ_{1,sh}` on `N_0`, with the `Φ_{1,sh}`
 bounds); `E3` `cts:SDV-upper`; `E4` `cts:regI-vdC` with `E^up_CFU` bounds and `cts:Ihalf-bnds`; `E5` C11 (3) decay bounds
 for `h_0`, `ĥ_0`; `E6` `cts:regII-fl`, `cts:regII-2side`; `E7` `cts:sh-langer` with the `E_win` bounds; `E8` C13 (2)
 (`|W_D^tip| ≤ C(1+|u|)^{-3/2} e(u)`, `cts:Wtip-vac`, `cts:Pin-asymp`, `cts:Wtip-local`, `cts:Wtip-tail`).
@@ -149,7 +154,13 @@ Plus the target theorem, stated with the proof left to the A-packages:
 `upperMainInputs_virasoro : UpperMainInputs (ShiftSource.ofProblem virasoroProblem) Wslit Kedge Gout g1Vir gamma0`, built
 from `E1 ∧ … ∧ E8` (U-S states `upperMainInputs_of_estimates : E1 → … → E8 → UpperMainInputs …` with fields proved by
 A1-A5 below, so U-S itself contains no proof obligations beyond definitional ones).
-**Before any downstream package starts, a fresh-context review checks each `E_i` against the TeX display it names**
+Each `E_i` exports what its consumers use, which is more than the TeX display: A4 needs the cellwise pair floor and first-cell
+slope from the proof of C13 (2)-(3) and the pointwise `E_win` bound from the proof of C13 (1); A5 needs the signed band
+integral (or a differentiable slow amplitude; the pointwise `O(λ)` phase of `cts:SDV-upper` does not survive the integration by
+parts), the variable-`τ` primitive bound `|∂_τ P| ≤ C v^{-1/2}`, and the fixed-gap lobe estimate; A3 needs continuity, the
+radial Fourier-pair identity and `StripContinuation` besides decay (the inputs of `pmix_crossing_b`). `cts:Wtip-vac` and the
+perturbed `cts:Wtip-tail` need not be exported if A5 uses `cts:Wtip-local` (with `A = 1` for the window mass) and the
+unperturbed tail. **Before any downstream package starts, a fresh-context review checks each `E_i` against the TeX display it names**
 (quantifiers, which constants may depend on which, `x`- vs `t`- vs `σ̂`-variables, sign of `c_1`): a mis-stated `E_i` makes
 the assembly vacuous or false, and that is the main risk of this split.
 
@@ -174,14 +185,42 @@ the assembly vacuous or false, and that is the main risk of this split.
 | E8 | C13 (2) (Lemma V/G/E of `Upper/Window`, `ap:thmD` good-circle quadrature, DLMF 9.7.9 tail) | E1 | 2-4k | estimate |
 | close | `upperMainInputs_virasoro`, hence `spinless_upper_of_inputs` unconditional | all | S | assembly |
 
-Order: U-S and U-Ai in parallel first (one agent each); after the U-S review, A1-A5 and E1 can all start (assemblies against
+Order: U-S and U-Ai in parallel first (one agent each). Before U-S is frozen, prototype the two highest-risk consumers
+against draft statements: A5's branch/secant cancellation (the `q_sub` heights against the `J_{3/2}` term of E4, C14 (d)) and
+A4's one-sided Region-I bound (E4's `ΔI - M ≤ ½ c_A Ai²` line); they fix the final shape of E4, E7, E8. After the U-S review, A1-A5 and E1 can all start (assemblies against
 the `E_i` Props are independent of the estimates' proofs); then E2, E6, E7, E8 in parallel after E1; E3, E4 after E2; E5
 after E3. A5 is the C14 work of the earlier plan, now unblocked by the statements rather than by C11-C13's proofs. Every
 assembly package may find that an `E_i` is too weak for its use: it then states the precise strengthening, checks it
 against the TeX, and asks the lead to amend U-S (never weakens the target). Total about 25-35k lines as before; the critical
-path is U-S -> E1 -> E2 -> E4. E1, E4 and E7 instantiate Paper I's divided-difference chart (PLAN.md section 6 rule;
-the `M_c` rewrite into `ell - kappa z + r(z)` form with `C^18` bounds is the gap recorded in section 7) rather than building a
-second CFU stack; if that rewrite proves costlier than a direct Virasoro chart, E1 records the comparison before choosing.
+path is U-S -> E1 -> E2 -> E4. No second CFU stack: the exact CFU map of `cts:cauchy-dual` Step 4 is already in Lean on the
+lower side (`LowerKedgeCfu.virV`, `virXPrime`, the exact cubic identity), so E1/E4/E7 reuse it (check its conjugation and phase
+conventions; add the imaginary-axis inverse for the branch point `-iσ_δ(a)`), not Paper I's perturbative chart, whose `M_c`
+rewrite (section 7) would cost 1-3k more. This refines the PLAN.md section 6 rule (which aimed at one CFU stack).
+
+### 4.6 External review (codex `gpt-6.2-sol`, high, 2026-11-30) and what was adopted
+
+Adopted above: the U-Ai derivative correction and finite-head patch; `M_c'' > 0` at quantiles only, weighted `M_c` bounds
+(TeX fix in C12's proof at QIprojects, see section 5); physical-width proof for K1(a); consumer-driven `E_i` (A3-A5 inputs);
+consumer prototypes before freezing U-S; reuse of `virV`. Also:
+* **Keep `q_sub` and the secant term.** Dropping it leaves an uncancelled `c'^{-4/3}∫ v^{1/2}e^{-2^{2/3}τ_v v} dv ≍ c'^{-1/3}(log c')^{-3/2}`
+  in C14 (d), far above `c'^{-4/3} log c'`; freezing its coefficient at the tip gains only powers of `1/log c'`. Keep the one-sided
+  `ΔI - M` bound too: the absolute `O(τ/v)` bound costs `c'^{-4/3} log² c'`. Reuse `airyBC_bnd_W0/W1/W2` for the absolute parts.
+* **Signed tip chart.** Define `Ψ_δ` on the signed chart through the odd analytic log of `F_δ` (the positive-`τ` quotient alone
+  does not serve E4, E7 on the lobe); A2 needs the cubic outer jet (`VirasoroG3Taylor`) as well as the phase bounds. `B_D(i/2) = -1`:
+  normalise E2's logarithm there (value `iπ`). E3/E4 need the slit-domain continuation of the upper envelope off the cut from
+  `EsmExt` and the square-root factor (`OuterS3` gives holomorphy only on the smaller strip).
+* **FIVE-W now (0.5-1.5k in U-S):** parametrise the outer/amplitude inputs as one structure (strip continuation with its branch
+  factor, analytic `Ψ_δ` and jets, normalised Cardy density with its correction, Hankel amplitude and saddle identities, `F_c`),
+  with a Virasoro instance; the counting law, chart, Airy product and transfer stay shared. `OuterDatum` and `ShiftSource` alone
+  carry too little (the general `F_c` has `(2ξ_*)^{w-1} Q(e^{-4πξ_*})`; E4's amplitude has the reciprocal normalised `Q` factor).
+* *Optional simplifications, each to be checked first:* coarsen the eight height buffers on `n_0 < k ≤ N` to
+  `C[H_k(c'^{-1/3}k^{-2/3} + c'^{-1} log c') + c'^{-4/3}(log c' + k^{1/3})]`, `H_k = R_k(1 - e^{-2^{2/3}τ_k|a_k|})` (0.3-0.8k; recheck
+  the `C_I`/`C_buf` comparison); *speculative:* a sharp site join instead of the taper (site error `O(c'^{-2})` against spacing
+  `c'^{-1}` at `k ≍ N`; a smooth comparator may still be needed for `pair_drift`), and a Region-II contour whose central chord
+  stays below the branch point at height `η_δ/2` (0.5-1.5k).
+* *Alternative routes:* none shown shorter. Evaluating the transform term through the exact vacuum identity of `pmix_crossing_b`
+  might shorten the signed half of E4/A5 (speculative); perturbing the ramped `O(1)` witness or using duality does not give the
+  quantitative feasible test.
 
 ## 5. Findings on the paper (no statement found false)
 
@@ -202,6 +241,10 @@ second CFU stack; if that rewrite proves costlier than a direct Virasoro chart, 
 * `thm:spinless-expansion` is stated for `Delta_best(c)` with `c' = c - 1`; in Lean the argument is `c'` throughout
   (`Delta_best c' = c'/12 + T_V c'`), which is the paper's convention in the supplement.
 * `cts:smooth-env` (1) holds for every `delta in (0,1)` (not only `< delta_0`), with the absolute constant `25 alpha_C`.
+
+* C12 proof (`constant_term_slit_strip.tex`, Region II hole step): `|M_c^{(j)}| ≤ Cc'` (`j ≤ 3`) on `x ≥ x_split` fails for
+  `j = 1` (`ρ_U(y) ~ (4/3)y`, so `M_c' ≍ c'(1+x)`); the conclusion `|(χ^sh)'''| ≤ C(χ^sh)'/a²` holds with the weighted bounds
+  `|M_c''| ≤ Cc'`, `|M_c'''| ≤ Cc'(1+x)^{-1}`. Fixed in the TeX (QIprojects session branch, 2026-11-30); no statement changes.
 
 ## 6. Finding (K7 is not applied verbatim)
 
