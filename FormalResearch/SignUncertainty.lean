@@ -222,6 +222,11 @@ public import FormalResearch.SignUncertainty.CtMorseFresnel
 public import FormalResearch.SignUncertainty.CtMorseKernel
 public import FormalResearch.SignUncertainty.CtMorseHadamard
 public import FormalResearch.SignUncertainty.CtMorseExpansion
+public import FormalResearch.SignUncertainty.CtJetCalc
+public import FormalResearch.SignUncertainty.CtMorseQ
+public import FormalResearch.SignUncertainty.CtMorseChart
+public import FormalResearch.SignUncertainty.CtMorseInv
+public import FormalResearch.SignUncertainty.CtMorseB
 public import FormalResearch.SignUncertainty.CtCfuSeries
 public import FormalResearch.SignUncertainty.CtCfuGerm
 public import FormalResearch.SignUncertainty.CtCfuEven
