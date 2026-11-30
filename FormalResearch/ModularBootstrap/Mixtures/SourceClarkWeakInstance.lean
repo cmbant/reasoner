@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkInstance
 /-!
 # The weak (vacuum-slack) Clark bootstrap instance for `CommonSource`
 
-The slack port of `bootstrapHB_of_YVForClassSrc` (`Mixtures/SourceClarkInstance`): the same Clark data with a slack test
+The Clark instance with vacuum slack: the same Clark data with a slack test
 `IsSlackFeasible (c'/12) T η g`, vacuum error `η ≤ C_vac c'^{-1/3}`, and the weak core `bootstrapWeakHB_core_src`
 (`Mixtures/SourceHBWeakCore`), giving a `BootstrapWeakCore` with `C_N = tebLambdaN P W_top`, `θ = tebThetaHB P W_top`
 and `a_N = κ*/(512 w*)` (the every-`k` Clark bound of `pnodes_lb_and_thetaClark_src`).
@@ -26,7 +26,7 @@ open FormalResearch.Special FormalResearch.SignUncertainty FormalResearch.Modula
   FormalResearch.TwoEdgeBootstrap FormalResearch.ModularBootstrap.ConcreteBootstrap
   FormalResearch.ModularBootstrap.Chart
 /-- The concrete `BootstrapParams` for the Clark pair at scale `b` for a common source, with the slack constant
-`C_L = 5 C_fb` of the weak instance (`bootstrapParamsClarkSrc` with `C_L = 4 C_fb` is the zero-slack one). -/
+`C_L = 5 C_fb` of the weak instance (the zero-slack parameters have `C_L = 4 C_fb`). -/
 noncomputable def bootstrapParamsClarkSrcW {C : CommonSource} (Q : LemmaQSrcData C)
     (b : ℝ) (hb : 0 < b) (C_fb : ℝ) (hC_fb : 1 ≤ C_fb)
     (C_gap κ_gap : ℝ) (hκ_gap : 0 < κ_gap) (C_line μ₀ : ℝ) (hμ₀ : 0 < μ₀)
@@ -67,7 +67,7 @@ noncomputable def bootstrapParamsClarkSrcW {C : CommonSource} (Q : LemmaQSrcData
   hk0 := by omega
 
 /-- **The weak (vacuum-slack) Clark bootstrap instance for `CommonSource`** (`wone:genlower`(2) with slack, item (c) of
-`genlower_two_src_slack`; the slack port of `bootstrapHB_of_YVForClassSrc`).  For a slack test `g`
+`genlower_two_src_slack`; the vacuum-slack Clark instance).  For a slack test `g`
 (`IsSlackFeasible (c'/12) T η g`, `η ≤ C_vac c'^{-1/3}`, `η ≤ 1`) at the Clark pair `α` with the uniform arc data, the
 weak core gives a `BootstrapWeakCore` on the parameters `bootstrapParamsClarkSrcW` (`C_L = 5 C_fb`) with
 `I.c = c'` and `I.x_tilde = u_T - z₂(α)`. -/

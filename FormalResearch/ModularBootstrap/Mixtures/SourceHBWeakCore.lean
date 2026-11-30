@@ -10,11 +10,10 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceHBBand
 Source: `CFT/modular_bootstrap/paper/lower_o1_two_edge.tex`, Theorem `FT-L.FW` (`wone:ftlfw`), Steps 0-4, and
 `CFT/common/two_edge_bootstrap.tex`, Theorem `TE.2(5)` (`teb:bootstrap` with vacuum error), for `C : CommonSource`.
 
-* `bootstrapWeakHB_core_src`: the weak analogue of `bootstrapHB_core_src` (`Mixtures/SourceHBCore`): the
+* `bootstrapWeakHB_core_src`: the vacuum-slack core of the `BootstrapHBInstance` construction: the
   `BootstrapWeakCore P` at a good radius `R` and a violator `T` for a test `g` with `IsSlackFeasible (c'/12) T η g`,
   with vacuum error `η_vac = η ≤ C_vac c'^{-1/3}`, node slope `C_N = tebLambdaN P W_top`, step fraction
   `θ = tebThetaHB P W_top`, and the single-`θ` bound for **every** `k ∈ [k_0, R/5]` with `a_N = κ*/(512 w*)`.
-  The zero-slack chain keeps `bootstrapHB_core_src` (it needs `a_N = κ*/(4 w*)` at `k_0` for `BootstrapHBInstance`).
 
 The parameter `P.C_L = 5 C_fb` (as for the Airy weak instance): the bound `B₁ + B₂ ≤ 4` (from `B₂ ≤ 2 + η`, `η ≤ 1`)
 gives `L ≤ 5 C_fb c'`.
@@ -31,11 +30,10 @@ open FormalResearch.ModularBootstrap FormalResearch.Special FormalResearch.TwoEd
 open Crossing PoissonJensen TipFront ConcreteBootstrap FixedWeightTip FixedWeightBand WeightAxioms
 open FormalResearch.ModularBootstrap.Chart
 
-/-- **The weak shared core of the Hermite-Biehler instance for `CommonSource`** (`wone:slack`, the weak port of
-`bootstrapHB_core_src`).  For a good radius `R`, a violator `T` and a slack test `g` (`IsSlackFeasible (c'/12) T η g`,
+/-- **The weak shared core of the Hermite-Biehler instance for `CommonSource`** (`wone:slack`, the vacuum-slack core).  For a good radius `R`, a violator `T` and a slack test `g` (`IsSlackFeasible (c'/12) T η g`,
 `0 ≤ η ≤ min (1, C_vac c'^{-1/3})`), the weak instance has `η_vac = η`, `C_N = tebLambdaN P W_top`,
 `θ = tebThetaHB P W_top`, `a_N = κ*/(512 w*)`, and the node-slope bound `P_theta_bound` for every `k ∈ [k_0, R/5]`
-(the Clark single-`θ` bound).  The node sums and the arc estimate are inputs, as in `bootstrapHB_core_src`. -/
+(the Clark single-`θ` bound).  The node sums and the arc estimate are inputs. -/
 noncomputable def bootstrapWeakHB_core_src {C : CommonSource} (Q : LemmaQSrcData C)
     (P : BootstrapParams) {W_top A_thr b C_fb c_YV C_gap κ_gap C_line μ₀ R T x_tilde C_vac η θ aN : ℝ}
     (hPb : P.b = b) (hPCL : P.C_L = 5 * C_fb) (hPγ : P.γ = 1)

@@ -12,7 +12,6 @@ Source: `CFT/modular_bootstrap/paper/lower_o1_two_edge.tex`, Theorem `FT-L.FW` (
 
 * `LemmaQSrcData.exists_chartPoint_near`: a prescribed level within `R_off` of the linearised chart is a chart image;
 * `uT_range_of_violatorHB_src`: range `t_{m₀} < u_T ≤ -1` of the violator threshold;
-* `bootstrapParamsForHBSrc`: concrete `BootstrapParams` at the HB level `D`.
 -/
 
 @[expose] public section
@@ -107,47 +106,6 @@ lemma uT_facts_src {C : CommonSource} (Q : LemmaQSrcData C) {c' T z : ℝ} (hc' 
   have := (Q.deltaChart_strictAnti hc'_pos).antitoneOn
     ⟨hz_lo.trans hu_mem.1.1, hu_mem.1.2⟩ ⟨hz_lo, hz_hi⟩ (not_lt.mp hle)
   linarith [hu_mem.2]
-
-
-/-- Concrete `BootstrapParams` for the HB level `D` at scale `b > 0`: the line constant `C_line` bounds
-`lineCaW A_thr` at the cutoff radius in use; `(28/5)` is the good-circle factor `168 √π/(30 √π)`. -/
-noncomputable def bootstrapParamsForHBSrc {C : CommonSource} (Q : LemmaQSrcData C) (D : ShellHBData)
-    (b : ℝ) (hb : 0 < b) (C_fb : ℝ) (hC_fb : 1 ≤ C_fb)
-    (C_gap κ_gap : ℝ) (hκ_gap : 0 < κ_gap) (C_line D_1 : ℝ) (hD_1 : 0 < D_1) :
-    BootstrapParams where
-  b := b
-  C_a := max ((28 / 5 : ℝ) * virasoroArcCovConst) (C_line + 3 * Q.C0)
-  C_unc := (28 / 5 : ℝ) * Q.arcUncConst
-  C_1 := Real.exp (D.S.sup' D.S_nonempty (fun s => |s|) + 1) * (shellHBQuantData D).1.2.2
-  w_star := 1 / hbWeight D (D.tm : ℂ)
-  κ_star := (shellHBQuantData D).1.2.1
-  C_α := 0
-  C_fb := C_fb
-  D_1 := D_1
-  η_0 := hbZeroGapBelow D
-  δ_star := (shellHBQuantData D).1.1
-  κ := κ_gap
-  C_0 := max 1 C_gap
-  C_L := 4 * C_fb
-  γ := 1
-  k_0 := 5
-  hb := hb
-  hCa := le_trans (mul_nonneg (by norm_num) virasoroArcCovConst_pos.le) (le_max_left _ _)
-  hCunc := mul_nonneg (by norm_num) Q.arcUncConst_pos.le
-  hC1 := mul_pos (Real.exp_pos _) (shellHBQuantData D).2.2.2.2.1
-  hw_star := one_div_pos.mpr (hbWeight_eq_real D (D.S_zero D.tm_mem)).2
-  hκ_star := (shellHBQuantData D).2.2.2.1
-  hCα := le_rfl
-  hCfb := hC_fb
-  hD1 := hD_1.le
-  hη0 := hbZeroGapBelow_pos D
-  hδ_star := (shellHBQuantData D).2.1
-  hκ := hκ_gap
-  hC0 := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-  hCL := by linarith
-  hγ := zero_le_one
-  hk0 := by omega
-
 
 /-- Range of a violator threshold at the HB level `D`: `u_T ∈ (t_{m₀}, t_{m₀} + 1/2]`, so `u_T ≤ -1`, and the chart
 inequalities `Δ(-1), Δ(0) ≤ T ≤ Δ(-R)` for `|t_{m₀}| ≤ R ≤ A²`. -/

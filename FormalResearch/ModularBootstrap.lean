@@ -355,11 +355,9 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceArc
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBBand
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLine
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNodes
-public import FormalResearch.ModularBootstrap.Mixtures.SourceHBCore
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBAux
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBArc
 public import FormalResearch.ModularBootstrap.Mixtures.PowLowerBound
-public import FormalResearch.ModularBootstrap.Mixtures.SourceHBInstance
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBMain
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBSlackMain
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBWeakInstance

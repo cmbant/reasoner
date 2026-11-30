@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.FixedWeightBand.HBNodesAllK
 /-!
 # The weak (vacuum-slack) Hermite--Biehler bootstrap instance for `CommonSource`
 
-Slack port of `bootstrapHB_of_YVForHBSrc` (`Mixtures/SourceHBInstance`) at a general strict HB level `D` with `D.Q ≠ 0`:
+The `BootstrapHBInstance` for `CommonSource` at a general strict HB level `D` with `D.Q ≠ 0`, with vacuum slack:
 the test is slack-feasible with vacuum error `η ≤ C_vac c'^{-1/3}`, the core is `bootstrapWeakHB_core_src`, and the
 single-`θ` bound holds for every `k ≤ R/5` (`hb_nodes_theta_allk`) with the explicit constants
 
@@ -98,7 +98,7 @@ lemma hbTheta_pen_le (D : ShellHBData) :
   exact h1.trans (h2.le.trans h4)
 
 /-- The concrete `BootstrapParams` for the HB level `D` with the slack constant `C_L = 5 C_fb` of the weak instance
-(`bootstrapParamsForHBSrc` with `C_L = 4 C_fb` is the zero-slack one). -/
+(the zero-slack parameters have `C_L = 4 C_fb`). -/
 noncomputable def bootstrapParamsForHBSrcW {C : CommonSource} (Q : LemmaQSrcData C) (D : ShellHBData)
     (b : ℝ) (hb : 0 < b) (C_fb : ℝ) (hC_fb : 1 ≤ C_fb)
     (C_gap κ_gap : ℝ) (hκ_gap : 0 < κ_gap) (C_line D_1 : ℝ) (hD_1 : 0 < D_1) :

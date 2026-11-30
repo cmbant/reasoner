@@ -49,7 +49,7 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
   slack, uniform for `A_1` in a compact subset: `theorem_W1prime_two` (fixed weight).  For a `CommonSource`, zero slack at
   each fixed `A_1 < A_opt`: `theorem_W1prime_two_fixed_src` (`Mixtures/SourceClarkTwoLevel`), from `ftlfw_hb_commonSource` at
   `D = ShellHBData.clark` with the identifications `shellClark_S_eq` (`D.S = {clarkNode α 1, clarkNode α 2}`) and
-  `shellClark_tm_eq` (`D.tm = clarkNode α 2`).  Uniform form: `genlower_two_src` (`Mixtures/SourceClarkUniform`), zero slack, uniform for `A_1` in a compact `J`, for every `CommonSource`. Built from: (i) `yvInputForSrc_uniform` (`Mixtures/SourceYVUniform`); (iv) `lemmaQSrc_part1_uniform` (`Mixtures/SourceLemmaQUniform`; part (3) is `LemmaQSrcData.part3`, first-level free); (ii) `quad_arc_boundClarkSrc` and `ClarkArcSrcData` (`Mixtures/SourceClarkArc`); (b) `hbNodeSum_clark_eq` (`Mixtures/SourceClarkNodeSum`, `D/N'^2 = 1/K` at the zeros, zeros in the disc are the nodes); (a) `pnodes_lb_and_thetaClark_src`, `pnodes_lb_and_thetaClark_uniform_src` (`Mixtures/SourceClarkNodes`); (c) `bootstrapHB_of_YVForClassSrc` (`Mixtures/SourceClarkInstance`); (d) `twoEdgeInstance_of_YVForClassSrc` and `genlower_two_src` (`Mixtures/SourceClarkUniform`). `theorem_W1prime_two` and `theorem_W1prime_two_fixed` are re-derived from the source forms through `ofProblem_isWeaklyFeasible_iff` (`TwoLevel/TwoLevelLower`). Still open for `wone:genlower` as a whole: the slack form `C_vac > 0` of (1) and (2).
+  `shellClark_tm_eq` (`D.tm = clarkNode α 2`).  Uniform form: `genlower_two_src` (`Mixtures/SourceClarkUniform`), zero slack, uniform for `A_1` in a compact `J`, for every `CommonSource`. Built from: (i) `yvInputForSrc_uniform` (`Mixtures/SourceYVUniform`); (iv) `lemmaQSrc_part1_uniform` (`Mixtures/SourceLemmaQUniform`; part (3) is `LemmaQSrcData.part3`, first-level free); (ii) `quad_arc_boundClarkSrc` and `ClarkArcSrcData` (`Mixtures/SourceClarkArc`); (b) `hbNodeSum_clark_eq` (`Mixtures/SourceClarkNodeSum`, `D/N'^2 = 1/K` at the zeros, zeros in the disc are the nodes); (a) `pnodes_lb_and_thetaClark_src`, `pnodes_lb_and_thetaClark_uniform_src` (`Mixtures/SourceClarkNodes`); (c) the zero-slack Clark instance was retired (the vacuum-slack form is `bootstrapWeakHB_of_YVForClassSrc`, `Mixtures/SourceClarkWeakInstance`); (d) `twoEdgeInstance_of_YVForClassSrc` and `genlower_two_src` (`Mixtures/SourceClarkUniform`). `theorem_W1prime_two` and `theorem_W1prime_two_fixed` are re-derived from the source forms through `ofProblem_isWeaklyFeasible_iff` (`TwoLevel/TwoLevelLower`). Still open for `wone:genlower` as a whole: the slack form `C_vac > 0` of (1) and (2).
 
 Vacuum-slack port (`wone:slack`, branch `lean-p2-slack`; slack test `ShiftSource.IsSlackFeasible src a T η g`:
 `∫₀^∞ gV ≤ η M[g]`, `g ≥ 0` on `[T,∞)`, `0 < M[g]`, defined in `Mixtures/SourceVacSlack`; zero slack is
@@ -96,10 +96,9 @@ Done with slack (branch `lean-p2-slack3`), each with its zero-slack re-derivatio
   `θ ≤ c_t κ_* w_{m₀}/(4 e^{M_S+1} C₁ (W_top+1))`.  For `|t_{m₀}| > 5/2` the fixed Clark-type constant does not
   transfer, so the HB slack instance uses the smaller `θ` (`hbThetaW`); the core takes `θ` and `a_N` as parameters.
 
-Deviations from the step plan (recorded in the commit messages): (i) the zero-slack `bootstrapHB_core_src` and the
-zero instances `bootstrapHB_of_YVForClassSrc`, `bootstrapHB_of_YVForHBSrc` are kept (their `BootstrapHBInstance`
-`P_theta_bound` fixes `κ_*/(4w_*)` at `k_0`, which the every-`k` weak bound cannot supply), but they are no longer used by
-any headline and are candidates for retirement; (ii) `twoEdgeInstance_of_YVForClassSrc` takes `C_vac` as a parameter
+Deviations from the step plan (recorded in the commit messages): (i) the zero-slack core and the zero instances were
+retired (their `BootstrapHBInstance` `P_theta_bound` fixed `κ_*/(4w_*)` at `k_0`, which the every-`k` weak bound cannot
+supply; no headline used them); (ii) `twoEdgeInstance_of_YVForClassSrc` takes `C_vac` as a parameter
 (the zero version is replaced); (iii) `lemmaQSrc_part1_slack` lives in `Mixtures/SourceLemmaQUniform` (an import cycle
 `SourceClarkTwoLevel → SourceHBMain` forbids the Clark file), and `TwoLevelFeasibleSrc` / `HBFeasibleSrc` are replaced by
 `TwoLevelFeasibleSlackSrc` / `HBFeasibleSlackSrc` (vacuum error inside the set).
