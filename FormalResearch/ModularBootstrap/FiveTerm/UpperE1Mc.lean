@@ -109,7 +109,7 @@ lemma dphi_abs_le_all : ∃ C0 : ℝ, 0 < C0 ∧ ∀ δ x : ℝ, xiStar ≤ x �
   · exact hd δ x hx
 
 /-- **First crossing**: `χ^sh_a` is a point `> ξ_*` with `M_c(χ^sh_a) = a - 1/4`, and `M_c < a - 1/4` before it. -/
-theorem chiSh_spec (P : CutoffParams) {c a : ℝ} (hc : 0 < c) (ha : 1 ≤ a) :
+theorem chiSh_spec_half (P : CutoffParams) {c a : ℝ} (hc : 0 < c) (ha : 1 / 2 ≤ a) :
     xiStar < chiSh P c a ∧ Mc P c (chiSh P c a) = a - 1 / 4 ∧
       ∀ x : ℝ, xiStar ≤ x → x < chiSh P c a → Mc P c x < a - 1 / 4 := by
   obtain ⟨C0, hC0, hd⟩ := dphi_abs_le_all
@@ -162,6 +162,11 @@ theorem chiSh_spec (P : CutoffParams) {c a : ℝ} (hc : 0 < c) (ha : 1 ≤ a) :
   have h1 := hball hyd
   have h2 : Mc P c y < a - 1 / 4 := hbefore y (by rw [hy]; linarith) (by rw [hy]; linarith)
   linarith
+
+theorem chiSh_spec (P : CutoffParams) {c a : ℝ} (hc : 0 < c) (ha : 1 ≤ a) :
+    xiStar < chiSh P c a ∧ Mc P c (chiSh P c a) = a - 1 / 4 ∧
+      ∀ x : ℝ, xiStar ≤ x → x < chiSh P c a → Mc P c x < a - 1 / 4 :=
+  chiSh_spec_half P hc (by linarith)
 
 /-! ### 4. Two-sided bound on `c' N(χ^sh_a)` -/
 
