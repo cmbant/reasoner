@@ -820,6 +820,7 @@ public import FormalResearch.ModularBootstrap.Integrality.HBReserveUpper
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveUpperBound
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveSharp
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveTest
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveAiry
 
 /-!
 # Modular Bootstrap at Large Central Charge

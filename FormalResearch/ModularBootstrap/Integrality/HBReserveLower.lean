@@ -123,7 +123,7 @@ lemma hb_final_alg {ε δ ω a η X ε₁ cS p : ℝ} (hε0 : 0 < ε) (hε1 : ε
 theorem hb_core_lower (C : CommonSource) (D : ShellHBData) (F : HBSiteFamily D)
     {c η s : ℕ → ℝ} {g : ℕ → ℝ → ℝ}
     (hc : Tendsto c atTop atTop) (hgood : ∀ n, HBGood C D F (c n))
-    (hη0 : ∀ n, 0 < η n) (hηo : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, η n ≤ ε * (c n) ^ ((1 : ℝ) / 3))
+    (hη0 : ∀ n, 0 < η n) (_hηo : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, η n ≤ ε * (c n) ^ ((1 : ℝ) / 3))
     (hs : Tendsto s atTop (𝓝 0)) (hs0 : ∀ n, 0 ≤ s n)
     (hsf : ∀ n, C.src.IsSlackFeasible (c n / 12) (F.B C (c n) - η n) (s n) (g n))
     (hsites : ∀ n, ∀ z ∈ D.S, z ≠ D.tm → 0 ≤ g n (F.s (c n) z))

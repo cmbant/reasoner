@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.Integrality.HBReserveUpperBound
 `integrality.tex`, Theorem INT-2HB (`int:hb-reserve`) at a general strict Hermite-Biehler datum `D` and
 `CommonSource` `C`:
 
-* `int_hb_reserve_weak`: (c), the constrained weak infimum equals `B(c)`: the set of `τ` admitting a nonzero test
+* `int_hb_reserve_weak`: (c), the constrained weak infimum equals `B(c)`: the set of `τ` allowing a nonzero test
   nonnegative on `F_c ∪ [τ, ∞)` with `g_vac ≥ 0` has least element `B(c)`.
 * `int_hb_reserve_sharp_R`: the second line of `int:hb-res-sharp`:
   `R(B(c) - η; F_c) = (κ_N^res / p_N + o(1)) c^{-1/3} η`, uniformly for `0 < η ≤ H(c)`.
