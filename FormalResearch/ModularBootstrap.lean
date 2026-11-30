@@ -296,6 +296,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceYVUniform
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQUniform
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkArc
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkNodeSum
+public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkNodes
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBShift
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHB
 public import FormalResearch.ModularBootstrap.Mixtures.DominatedHB
