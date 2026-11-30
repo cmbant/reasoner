@@ -940,6 +940,7 @@ public import FormalResearch.ModularBootstrap.Integrality.HBIntegerMeasure
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGeom
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerConstruct
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGap
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerClusters
 
 /-!
