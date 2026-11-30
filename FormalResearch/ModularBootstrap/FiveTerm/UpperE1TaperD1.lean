@@ -216,4 +216,56 @@ lemma alg_D3 {w τ2 τ3 s1 s2 s3 a ε Cc Bt : ℝ} (hw0 : 0 < w) (hw2 : w ≤ 2)
       _ = _ := by ring
   nlinarith only [mul_le_mul_of_nonneg_right h1 ha2.le, hA, hB, hC]
 
+/-- Weighted bounds `|t_2| ε ≤ B(1 + K²)`, `|t_3| ε² ≤ B(1 + K³)` at a point at distance `≥ ε/K` from `ξ_*`. -/
+lemma t23_bound {c ε K B z t2 t3 : ℝ} (hc : 0 < c) (hε : 0 < ε) (hε1 : ε ≤ 1) (hK : 1 ≤ K) (hcε : 1 ≤ c * ε)
+    (hB : 0 ≤ B) (hr : K⁻¹ * ε ≤ z - xiStar) (h2 : |t2| ≤ B * (1 + c⁻¹ * ((z - xiStar) ^ 2)⁻¹))
+    (h3 : |t3| ≤ B * (1 + c⁻¹ * ((z - xiStar) ^ 3)⁻¹)) :
+    |t2| * ε ≤ B * (1 + K ^ 2) ∧ |t3| * ε ^ 2 ≤ B * (1 + K ^ 3) := by
+  obtain ⟨a2, a3⟩ := t_aux hc hε hK hr hcε
+  constructor
+  · calc |t2| * ε ≤ B * (1 + c⁻¹ * ((z - xiStar) ^ 2)⁻¹) * ε := mul_le_mul_of_nonneg_right h2 hε.le
+      _ = B * (ε + c⁻¹ * ((z - xiStar) ^ 2)⁻¹ * ε) := by ring
+      _ ≤ B * (1 + K ^ 2) := mul_le_mul_of_nonneg_left (by linarith only [hε1, a2]) hB
+  · have hε2 : ε ^ 2 ≤ 1 := by nlinarith only [hε1, hε]
+    calc |t3| * ε ^ 2 ≤ B * (1 + c⁻¹ * ((z - xiStar) ^ 3)⁻¹) * ε ^ 2 := mul_le_mul_of_nonneg_right h3 (by positivity)
+      _ = B * (ε ^ 2 + c⁻¹ * ((z - xiStar) ^ 3)⁻¹ * ε ^ 2) := by ring
+      _ ≤ B * (1 + K ^ 3) := mul_le_mul_of_nonneg_left (by linarith only [hε2, a3]) hB
+
+/-- Mean value bound for `t_1 = τ̂'` between two points at distance `≥ ε/K` from `ξ_*` inside the window:
+`|t_1(x) - t_1(y)| ε ≤ B (1 + K²) |x - y|`. -/
+lemma t1_lip {c ε K B Kw : ℝ} {τ t1 t2 t3 : ℝ → ℝ} (hc : 0 < c) (hε : 0 < ε) (hε1 : ε ≤ 1) (hK : 1 ≤ K)
+    (hcε : 1 ≤ c * ε) (hB : 0 ≤ B) (hch : ∀ x : ℝ, xiStar < x → Ch τ t1 t2 t3 x)
+    (hwin : ∀ x : ℝ, xiStar + Kw / c < x → x ≤ xiStar + 1 →
+      |t2 x| ≤ B * (1 + c⁻¹ * ((x - xiStar) ^ 2)⁻¹) ∧ |t3 x| ≤ B * (1 + c⁻¹ * ((x - xiStar) ^ 3)⁻¹))
+    (hKw : 0 ≤ Kw) {x y : ℝ} (hx : xiStar + Kw / c < x) (hx1 : x ≤ xiStar + 1) (hxr : K⁻¹ * ε ≤ x - xiStar)
+    (hy : xiStar + Kw / c < y) (hy1 : y ≤ xiStar + 1) (hyr : K⁻¹ * ε ≤ y - xiStar) :
+    |t1 x - t1 y| * ε ≤ B * (1 + K ^ 2) * |x - y| := by
+  have hcv : Convex ℝ (uIcc x y) := convex_uIcc x y
+  have hz : ∀ z ∈ uIcc x y, xiStar + Kw / c < z ∧ z ≤ xiStar + 1 ∧ K⁻¹ * ε ≤ z - xiStar := by
+    intro z hz
+    rw [mem_uIcc] at hz
+    rcases hz with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact ⟨by linarith, by linarith, by linarith⟩
+    · exact ⟨by linarith, by linarith, by linarith⟩
+  have hbound : ∀ z ∈ uIcc x y, ‖t2 z‖ ≤ B * (1 + K ^ 2) / ε := by
+    intro z hzz
+    obtain ⟨h1, h2, h3⟩ := hz z hzz
+    obtain ⟨w2, w3⟩ := hwin z h1 h2
+    obtain ⟨b2, -⟩ := t23_bound hc hε hε1 hK hcε hB h3 w2 w3
+    rw [Real.norm_eq_abs, le_div_iff₀ hε]
+    exact b2
+  have hder : ∀ z ∈ uIcc x y, HasDerivWithinAt t1 (t2 z) (uIcc x y) z := by
+    intro z hzz
+    obtain ⟨h1, -, -⟩ := hz z hzz
+    have : xiStar < z := by
+      have : 0 ≤ Kw / c := by positivity
+      linarith
+    exact (hch z this).2.1.hasDerivWithinAt
+  have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hder hbound hcv right_mem_uIcc left_mem_uIcc
+  rw [Real.norm_eq_abs, Real.norm_eq_abs] at h
+  have h2 := mul_le_mul_of_nonneg_right h hε.le
+  have e : B * (1 + K ^ 2) / ε * |x - y| * ε = B * (1 + K ^ 2) * |x - y| := by field_simp
+  rw [e] at h2
+  exact h2
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE1
