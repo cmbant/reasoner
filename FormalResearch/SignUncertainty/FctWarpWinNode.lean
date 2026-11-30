@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import FormalResearch.SignUncertainty.FctWarpIntegrandDerivK
+
 public import FormalResearch.SignUncertainty.FctWarpSqOuter
 public import FormalResearch.SignUncertainty.FctWarpSolve
 
@@ -27,6 +29,10 @@ open FormalResearch.SignUncertainty.FctCompD FormalResearch.SignUncertainty.FctM
 open FormalResearch.SignUncertainty.FctPhiKill FormalResearch.SignUncertainty.FctSymA
 
 namespace FormalResearch.SignUncertainty
+
+/-- The star case of the kind-indexed phase, at the level of the (partially applied) function. -/
+private lemma concretePhiTildeK_star_fun (K4 ε c : ℝ) :
+    concretePhiTildeK StripKernelChoice.star K4 ε c = concretePhiTilde K4 ε c := rfl
 
 /-- `(L₁, t)` satisfies `(concreteInnerFamily K4 ε).adm c` for every `t` in `uIcc 0 α`. -/
 lemma fctWarpPair_adm {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
@@ -151,7 +157,7 @@ private lemma win_u_alpha_shift {K4 ε c L1 α Cα0 C_α : ℝ}
     have hτ0_eq : concreteTau0 ε c S (L1, t) =
         Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L1, t)) *
           S.V ((concreteEll1 ε c L1, 1, t), S.A (concreteEll1 ε c L1, 1, t)) := by
-      simpa only [hWS] using W.h_V_eq (L1, t) hp
+      simpa only [hWS, concretePhiTildeK_star_fun] using W.h_V_eq (L1, t) hp
     have hτ0_nn : 0 ≤ concreteTau0 ε c S (L1, t) := by
       rw [hτ0_eq]; exact mul_nonneg (Real.sqrt_nonneg _) (by linarith only [hV_bd.1])
     have h213_le : (2 : ℝ) ^ (1 / 3 : ℝ) ≤ 1.3 := by
@@ -196,7 +202,7 @@ private lemma win_u_alpha_shift {K4 ε c L1 α Cα0 C_α : ℝ}
     have hdA_eq : fderiv ℝ (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S)) (L1, t) (0, 1) =
         c⁻¹ * fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) (concreteTau0 ε c S (L1, t)) /
           Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L1, t)) := by
-      simpa only [hWS] using W.h_dA (L1, t) hp
+      simpa only [hWS, concretePhiTildeK_star_fun] using W.h_dA (L1, t) hp
     have hκ_div_sqrt : fctKappa c * c⁻¹ /
         Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L1, t)) ≤ 1 / 2 := by
       calc fctKappa c * c⁻¹ / Real.sqrt _

@@ -4,6 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import FormalResearch.SignUncertainty.FctWarpDerivEdgeK
+public import FormalResearch.SignUncertainty.FctWarpOuterPhi
+public import FormalResearch.SignUncertainty.FctPhiKillSymbol
+public import FormalResearch.SignUncertainty.FctInnerSymbols
+
 public import FormalResearch.SignUncertainty.FctWarpOuterIbpK
 
 /-!

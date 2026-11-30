@@ -606,7 +606,7 @@ lemma win_P0_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) {Sw : 
       Complex.norm_real, Real.norm_eq_abs] at hd
     exact hd
   have hnu_diff : |warpNu K4 ε c L α - warpNu K4 ε c L1 α| ≤ C_nu * (L - L1) := by
-    unfold warpNu
+    rw [warpNu_eq_sqrt, warpNu_eq_sqrt]
     have hVL_pos : 0 < concreteInnerV K4 ε c L α 0 := by linarith only [hVL0_ge]
     have hV1_pos : 0 < concreteInnerV K4 ε c L1 α 0 := by linarith only [hV10_ge]
     have hden_ge : Real.sqrt warpTauStar * (Real.sqrt 1.04 + Real.sqrt 1.04) ≤
