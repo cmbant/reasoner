@@ -38,7 +38,7 @@ theorem quad_arc_boundGoodSrc {C : CommonSource} (Q : LemmaQSrcData C) (D : Shel
     (hς_arc : Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1)
     (hR_10 : 10 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hL'_nn : 0 ≤ L') (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {η : ℝ} {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hYV : YVEnvBound (psiTildeSrc C.src c' g) c' R L')
     (hN_ne : ∀ u : ℂ, ‖u‖ = R → airyPQN D.P D.Q u ≠ 0)
     (hRp : ∀ w : ℂ, ‖w‖ = R → 0 ≤ w.im →
@@ -55,7 +55,7 @@ theorem quad_arc_boundGoodSrc {C : CommonSource} (Q : LemmaQSrcData C) (D : Shel
   have ha_pos : 0 < √R := Real.sqrt_pos.mpr hR_pos
   have hsp : 0 < √π := Real.sqrt_pos.mpr Real.pi_pos
   have hμ : 0 ≤ C₀ / (30 * √π) := div_nonneg hC₀ (by positivity)
-  refine quad_arc_bound_core_src Q hc' h_c12 hς_arc hR_10 hR_ub hL'_nn hℓ_nn hℓ_half (Q.isSlackZero hc' hg) hYV hk5
+  refine quad_arc_bound_core_src Q hc' h_c12 hς_arc hR_10 hR_ub hL'_nn hℓ_nn hℓ_half hg hYV hk5
     (P := pNodesHBSrc C.src D c' R ℓ g k) (μ := C₀ / (30 * √π)) hμ ?_
   intro hf_diff B hB_int hB_bd
   have hin : ∀ z ∈ hbZerosInDisc D R, ‖z‖ < R := fun z hz => by
@@ -132,7 +132,7 @@ def ClarkArcSrcData {C : CommonSource} (Q : LemmaQSrcData C) (σ μ₀ : ℝ) (k
       ∀ {c' T L' ℓ : ℝ}, Q.cQ ≤ c' → (3 * π) ^ (12 : ℕ) ≤ c' →
         Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1 → R + 1 ≤ Q.AC c' ^ 2 →
         0 ≤ L' → 0 ≤ ℓ → ℓ ≤ 1 / 2 →
-        ∀ {g : ℝ → ℝ}, C.src.IsWeaklyFeasible (c' / 12) T g →
+        ∀ {η : ℝ} {g : ℝ → ℝ}, C.src.IsSlackFeasible (c' / 12) T η g →
         YVEnvBound (psiTildeSrc C.src c' g) c' R L' → ∀ {k' : ℕ}, 5 ≤ k' →
         pNodesHBSrc C.src (ShellHBData.clark hsin) c' R ℓ g k' ≤
           (∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k' (x : ℂ)).re) +
@@ -151,7 +151,7 @@ theorem quad_arc_boundClarkSrc {C : CommonSource} (Q : LemmaQSrcData C) {σ : �
   have hR_10 : 10 ≤ R := by linarith
   have hR0 : 0 < R := by linarith
   refine ⟨R, hR1, hR2, fun α hsin hσα hz1 n hn hzn => ?_,
-    fun α hsin hσα c' T L' ℓ hc' h_c12 hς hR_ub hL' hℓ0 hℓh g hg hYV k' hk5 => ?_⟩
+    fun α hsin hσα c' T L' ℓ hc' h_c12 hς hR_ub hL' hℓ0 hℓh η g hg hYV k' hk5 => ?_⟩
   · -- a node at `-R` would be a real zero of `N` on the circle `‖u‖ = R`
     have h0 : airyPQN (Polynomial.C (Real.cos α)) (Polynomial.C (-Real.sin α))
         ((clarkNode α n : ℝ) : ℂ) = 0 :=

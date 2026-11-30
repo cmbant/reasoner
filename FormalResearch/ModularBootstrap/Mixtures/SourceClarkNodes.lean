@@ -224,7 +224,13 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T η : ℝ} {N : ℕ} {δ κ C₁ 
         Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
       (P.κ_star / (512 * P.w_star)) * (virasoroUT c' T - clarkNode α 2) -
         P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤
-        pNodesClarkSrc C.src α c' R (tebThetaHB P W_top * (virasoroUT c' T - clarkNode α 2)) g k N) := by
+        pNodesClarkSrc C.src α c' R (tebThetaHB P W_top * (virasoroUT c' T - clarkNode α 2)) g k N) ∧
+    ((P.k_0 : ℝ) ≤ R / 5 →
+      tebThetaHB P W_top * (virasoroUT c' T - clarkNode α 2) ∈
+        Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
+      (P.κ_star / (4 * P.w_star)) * (virasoroUT c' T - clarkNode α 2) -
+        P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤
+        pNodesClarkSrc C.src α c' R (tebThetaHB P W_top * (virasoroUT c' T - clarkNode α 2)) g P.k_0 N) := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have hR_pos : 0 < R := by linarith
   obtain ⟨ha1_lo, ha1_hi⟩ := airyZero_one
@@ -331,7 +337,7 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T η : ℝ} {N : ℕ} {δ κ C₁ 
     have ht1' := div_le_div_of_nonneg_right ht1 hK1.le
     rw [neg_div] at ht1'
     linarith [hloss1 ℓ hℓ_nn]
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · -- `hP_nodes_lb_hb`
     intro k ℓ _ hkR hℓ_mem
     have hℓ_nn : 0 ≤ ℓ := (mul_nonneg P.hD1 (Real.rpow_nonneg hc'_pos.le _)).trans hℓ_mem.1
@@ -429,6 +435,63 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T η : ℝ} {N : ℕ} {δ κ C₁ 
     have hκ4x : P.κ_star / (4 * P.w_star) * x ≤ κ / (4 * clarkKernel α 2) * x :=
       mul_le_mul_of_nonneg_right hκ4 hx_nn
     linarith [h_main, h1, ht2', hpen2, hκ4x, hq1, hq2, hcomb, hpos]
+  · -- `P_theta_bound` at `k = k_0` (power bound `1/2` by Bernoulli, `a_N = κ*/(4 w*)`, the zero-slack constant)
+    intro hk0_R hℓ_mem
+    set θ := tebThetaHB P W_top with hθ
+    have hθ_pos : 0 < θ := tebThetaHB_pos P hW_nn
+    have hθ_half : θ ≤ 1 / 2 := tebThetaHB_le_half P W_top
+    set x := u_T - clarkNode α 2 with hx
+    have hx_pos : 0 < x := by rw [hx]; linarith
+    have hx_nn : 0 ≤ x := hx_pos.le
+    have hx_1 : x ≤ 1 := hx_le.trans (min_le_right _ _)
+    have hℓ_nn : 0 ≤ θ * x := mul_nonneg hθ_pos.le hx_nn
+    have hℓ_1 : θ * x ≤ 1 := by
+      have := mul_le_mul hθ_half hx_1 hx_nn (by norm_num)
+      linarith
+    have hℓ_gap : θ * x ≤ clarkNode α 2 - clarkNode α 3 :=
+      hℓ_mem.2.trans (((min_le_right _ _).trans (min_le_left _ _)).trans hP_η)
+    have h_main := pnodes_two_nodes_lowerClark hc' hR_48 hR_ub hg hT_A2 hT_z2 hN hℓ_nn hℓ_gap P.k_0
+    have hδ_x : x ≤ δ := hx_le.trans (min_le_left _ _)
+    have hsec := quantC1ClarkB2_secant_lower (R_dom := Q.AC c' ^ 2) hδ_pos hδ_half
+      (by show |clarkNode α 2| + 1 ≤ Q.AC c' ^ 2; rw [abs_of_neg hz2_neg]; linarith) hΨ_an_R huT_gt huT_nn hB2 hθ_pos.le (by linarith)
+    have h_psi2 : κ * x ≤ (psiTildeSrc C.src c' g ((clarkNode α 2 + θ * x : ℝ) : ℂ)).re := by
+      have h1 : κ * x ≤ 2 * κ * (1 - θ) * x := by
+        have := mul_nonneg (mul_nonneg hκ_pos.le hx_nn) (sub_nonneg.mpr hθ_half)
+        linarith
+      exact h1.trans hsec
+    have h_pow2 : (1 / 2 : ℝ) ≤ (1 + clarkNode α 2 / R) ^ (P.k_0 + 1) := by
+      rw [hP_k0]
+      have h1 : (1 - 4.84 / 48 : ℝ) ≤ 1 + clarkNode α 2 / R := by
+        have hdiv : -4.84 / 48 ≤ clarkNode α 2 / R := by
+          calc -4.84 / 48 ≤ -4.84 / R := by
+                rw [neg_div, neg_div, neg_le_neg_iff]
+                exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) hR_48
+            _ ≤ clarkNode α 2 / R := div_le_div_of_nonneg_right (by linarith) hR_pos.le
+        linarith
+      have h2 : (1 / 2 : ℝ) ≤ (1 - 4.84 / 48 : ℝ) ^ (5 + 1) := by norm_num
+      exact h2.trans (pow_le_pow_left₀ (by norm_num) h1 _)
+    have hκx_nn : 0 ≤ κ * x := mul_nonneg hκ_pos.le hx_nn
+    have ht2 : (1 / 2 : ℝ) * (κ * x) ≤ (1 + clarkNode α 2 / R) ^ (P.k_0 + 1) *
+        (psiTildeSrc C.src c' g ((clarkNode α 2 + θ * x : ℝ) : ℂ)).re :=
+      mul_le_mul h_pow2 h_psi2 hκx_nn (pow_nonneg hbase2_nn _)
+    have ht2' : (1 / 2 : ℝ) * (κ * x) / clarkKernel α 2 ≤
+        (1 + clarkNode α 2 / R) ^ (P.k_0 + 1) *
+          (psiTildeSrc C.src c' g ((clarkNode α 2 + θ * x : ℝ) : ℂ)).re / clarkKernel α 2 :=
+      div_le_div_of_nonneg_right ht2 hK2.le
+    have h1 := hterm1 P.k_0 hk0_R (θ * x) hℓ_mem.1 hℓ_1
+    have hκw : P.κ_star / (2 * P.w_star) ≤ κ / (2 * clarkKernel α 2) := by
+      rw [div_le_div_iff₀ (by have := P.hw_star; positivity) (by positivity)]
+      linarith [hP_κ]
+    have hhalf : (1 / 2 : ℝ) * (κ * x) / clarkKernel α 2 = κ / (2 * clarkKernel α 2) * x := by
+      field_simp
+    have hnodelow := hb_theta_node_lower P hW_nn
+    rw [← hθ] at hnodelow
+    have hfin : (P.κ_star / (4 * P.w_star)) * x ≤
+        (P.κ_star / (2 * P.w_star) - 2 * P.C_1 * W_top * θ) * x :=
+      mul_le_mul_of_nonneg_right hnodelow hx_nn
+    have hkx : P.κ_star / (2 * P.w_star) * x ≤ κ / (2 * clarkKernel α 2) * x :=
+      mul_le_mul_of_nonneg_right hκw hx_nn
+    linarith [h_main, h1, ht2', hhalf, hfin, hkx]
 
 /-- **`pnodes_lb_and_thetaClark` with constants uniform in the first level**: for `u₁` in a compact `K ⊂ (a₁, ∞)`, `α = clarkAngle u₁`,
 and the constants `(δ, κ, C₁)` of `teb_quant_c1_clark_typeII_firstLevel` for the pair `γ = Ai'(u₁)/Ai(u₁)`, there are
@@ -465,10 +528,11 @@ theorem pnodes_lb_and_thetaClark_uniform_src {K : Set ℝ} (hK : IsCompact K) (h
   have hcot : Real.cos (clarkAngle u₁) / Real.sin (clarkAngle u₁) = airyRatio u₁ :=
     cot_clarkAngle (hKsub hu₁)
   have hz1 : clarkNode (clarkAngle u₁) 1 = u₁ := (clarkAngle_spec (hKsub hu₁)).2
-  refine pnodes_lb_and_thetaClark_src (α := clarkAngle u₁) (δ := δ) (κ := κ) (C₁ := C₁) hc' hR48 hR_ub
-    (h6.trans hRs) hg hT_A2 hT_z2 hδ_pos hδ_half (by rw [hcot]; exact hB2) hN P h5
+  obtain ⟨hA, hB, -⟩ := pnodes_lb_and_thetaClark_src (α := clarkAngle u₁) (δ := δ) (κ := κ) (C₁ := C₁) hc' hR48
+    hR_ub (h6.trans hRs) hg hT_A2 hT_z2 hδ_pos hδ_half (by rw [hcot]; exact hB2) hN P h5
     (by rw [hC]; exact h1) (by rw [hw]; exact h2) (by rw [hw, hκP]; exact h3)
     (by rw [hη]; exact h4) hk0 (ũ := ũ) (by rwa [hz1]) hũ_nn
+  exact ⟨hA, hB⟩
 
 
 
