@@ -285,6 +285,8 @@ public import FormalResearch.ModularBootstrap.Rigidity.WRFactor
 public import FormalResearch.ModularBootstrap.Rigidity.WRSplit
 public import FormalResearch.ModularBootstrap.Rigidity.WRTests
 public import FormalResearch.ModularBootstrap.Rigidity.WRRecovery
+public import FormalResearch.ModularBootstrap.Rigidity.HBVagueRecovery
+public import FormalResearch.ModularBootstrap.Rigidity.HBOccupancy
 public import FormalResearch.ModularBootstrap.Blowup.TipMap
 public import FormalResearch.ModularBootstrap.Blowup.PotentialAndWeight
 public import FormalResearch.ModularBootstrap.Blowup.Majorant
