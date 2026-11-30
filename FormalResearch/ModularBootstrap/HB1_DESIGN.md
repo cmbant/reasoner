@@ -78,16 +78,23 @@ function `δ'(c) = C_gap e^{-κc} + C_vac c^{-1/3}` in `teb_quant_c1_typeII`; `F
 re-derived at `C_vac = 0` with its statement and guard.
 
 Open, with the precise obstruction for each:
-* **genlower(2) with slack** (`Mixtures/SourceClarkUniform`, `genlower_two_src`).  Mechanically the Airy steps again
-  (`bootstrapHB_of_YVForClassSrc`, `SourceClarkNodes`, `SourceClarkArc`: hypotheses `IsWeaklyFeasible` to generalize).
-  The obstruction is uniformity: `genlower_two_src` gives one `D₂` for all `A₁` in a compact `J ⊆ (-∞, A_opt)`, but
-  `ft_sub` fixes `θ`, `a_N`, `C_N` in `SubViolators`, and for the Clark pair these depend on `α(-A₁/c_*)`.  Needed: a
-  family version of `ft_sub` with `θ(α)`, `a_N(α)`, `C_N(α)` continuous and positive on the compact image of `J`, with the
-  constant `subK` bounded there.  This is the next step.
-* **ftlfw with slack** (`Mixtures/SourceHB*`, all strict levels).  Obstruction: `FoldTip.TwoEdgeSub.ft_sub` handles one
-  terminal violator `u_* = t_{m₀}`.  `ftlfw` also prescribes nonnegativity at `m₀ - 1` levels `T_{j,C}`, which needs the
-  all-level clause `teb:bootstrap(5)` with vacuum error (`HB1_DESIGN` "missing" item).  The abstract weak core
-  (`TwoEdgeBootstrap/WeakFeedback`) has the single-`θ` terminal bound only; its all-level analogue has to be proved first.
+* **genlower(2) with slack** (`Mixtures/SourceClarkUniform`, `genlower_two_src`).  Corrected analysis: the zero
+  proof gets uniformity over a compact `J` from one `BootstrapParams P` and one `W_top` shared by all `u₁ ∈ K`.  The
+  single-`θ` data `θ = tebThetaHB P W_top`, `a_N = κ*/(4w*)`, `C_N = tebLambdaN P W_top` depend on `(P, W_top)` only, not
+  on `α`, so `ft_sub` with fixed `(θ, a_N, C_N)` already gives one constant for all `u₁`; no family version is needed.
+  Remaining work, in order: (i) the Clark instance `bootstrapHB_of_YVForClassSrc` (`Mixtures/SourceClarkInstance`) and its
+  `IsWeaklyFeasible` lemmas (`SourceClarkNodes`, `SourceClarkArc`, `SourceClarkUniform`) to `IsSlackFeasible`, as for the
+  Airy chain; (ii) the Clark single-`θ` bound for every `k ∈ [k_0, R/5]`.  This one is not a Bernoulli step as in the
+  Airy case: `|z_2(α)|` can be up to `4.84`, so `(1 + z_2/R)^{k+1} ≥ 1/4` fails for `k` up to `R/5` by Bernoulli.  The
+  lower bound `log(1+y) ≥ y − 2y²` (`y ≥ −1/2`) with `exp` gives a valid bound `≈ e^{-1.1}`, which forces a smaller
+  constant in `a_N` and so changes the statement of `pnodes_lb_and_thetaClark_src`; (iii) `twoEdgeSub_of_YVForClassSrc`
+  with the shared `(P, W_top)` and `genlower_two_src_slack`; then the zero `genlower_two_src` at `C_vac = 0`.
+* **ftlfw with slack** (`Mixtures/SourceHB*`, all strict levels).  The abstract weak core (`TwoEdgeBootstrap/WeakFeedback`)
+  already carries the node lower bound `P_nodes ≥ -C_N ℓ - …` for every `ℓ` and `k` (`hP_nodes_lb`) and a single `θ`
+  bound (`hP_theta_lb`), i.e. the data of `teb:bootstrap` for Hermite-Biehler levels with `C_N = tebLambdaN P W_top`,
+  `θ = tebThetaHB P W_top`.  So the all-level clause is an instance of `teb_weak_feedback_closure`, not a new theorem;
+  what is missing is the same `θ`-for-every-`k` bound as for Clark (above), and the weak Hermite-Biehler instance
+  `bootstrapHB_of_YVForHBSrc` (`Mixtures/SourceHBCore`, `SourceHBArc`, `SourceHBMain`) ported to `IsSlackFeasible`.
 
 
 ## Out of scope here: exact statements
