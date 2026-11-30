@@ -249,6 +249,7 @@ public import FormalResearch.SignUncertainty.FctWarpMacRSharp
 public import FormalResearch.SignUncertainty.FctWarpMacMQuad
 public import FormalResearch.SignUncertainty.FctWarpMacPhaseF
 public import FormalResearch.SignUncertainty.FctWarpMacAmpG
+public import FormalResearch.SignUncertainty.FctWarpMacSaddleInt
 public import FormalResearch.SignUncertainty.FctWarpMacSaddleNorm
 public import FormalResearch.SignUncertainty.FctWarpMacFDev
 public import FormalResearch.SignUncertainty.FctWarpMacSurgeryGen
