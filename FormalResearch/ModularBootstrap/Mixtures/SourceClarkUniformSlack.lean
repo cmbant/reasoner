@@ -19,7 +19,7 @@ feasibility `CommonSource`): the test `g` is slack-feasible with vacuum error `�
 (`TwoLevelFeasibleSlackSrc`), the violators are `SubViolators` (weak Clark instances, `Υ ≡ 1`), and the bound is
 `ft_sub_uniform`.
 
-* `lemmaQSrc_part1_slack`: Lemma Q part (1) for slack tests with `η ≤ 1/4`.
+* `lemmaQSrc_part1_slack` (in `Mixtures/SourceLemmaQUniform`) is used here: Lemma Q part (1) for slack tests with `η ≤ 1/4`.
 * `twoEdgeInstance_of_YVForClassSrc`: the slack instance, with the shared `(P, W_top)`.
 * `genlower_two_src_slack`: `wone:genlower`(2) with vacuum slack.  `genlower_two_src` (zero slack) is its `C_vac = 0`
   case in `Mixtures/SourceClarkUniform`.
