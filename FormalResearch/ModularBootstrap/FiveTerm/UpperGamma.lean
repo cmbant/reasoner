@@ -31,15 +31,26 @@ lemma gammaRad_pos {r : ℝ} (hr : 0 < r) : 0 < gammaRad r := lt_min (by positiv
 lemma gammaRad_le_quarter (r : ℝ) : gammaRad r ≤ r / 4 := min_le_left _ _
 lemma gammaRad_le_sq (r : ℝ) : gammaRad r ≤ r ^ 2 / 32 := min_le_right _ _
 
-/-- **`Γ` is holomorphic and bounded on `‖a‖ < gammaRad r`.**  Class: proved. -/
-theorem gammaFun_holo : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧
-    ∀ (δ k M Ψ c : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → 0 < k → 0 < c → Ψ ≤ c * gammaRad r →
+/-- The conclusion of `ampB_smooth` for given constants `r, δ₀, C` (so that its constants can be shared by later results). -/
+def AmpBSmoothAt (r δ₀ C : ℝ) : Prop :=
+  ∀ (δ k M Ψ : ℝ) (F ψ : ℂ → ℂ), 0 < δ → δ < δ₀ → 0 < k →
+      DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) → (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
+      DifferentiableOn ℂ ψ (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψ a‖ ≤ Ψ) →
+      ∀ s a : ℂ, ‖s‖ < r → ‖a‖ < r →
+        ‖ampB δ k F ψ s a‖ ≤ C * Real.exp (M + Ψ * r) ∧
+        ContDiffAt ℂ 1 (fun p : ℂ × ℂ => ampB δ k F ψ p.1 p.2) (s, a)
+
+/-- The conclusion of `gammaFun_holo` for given constants. -/
+def GammaHoloAt (r δ₀ C : ℝ) : Prop :=
+  ∀ (δ k M Ψ c : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → 0 < k → 0 < c → Ψ ≤ c * gammaRad r →
       DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) → (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
       DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
       DifferentiableOn ℂ (gammaFun δ k c F ψt) (ball (0 : ℂ) (gammaRad r)) ∧
-      ∀ a ∈ ball (0 : ℂ) (gammaRad r), ‖gammaFun δ k c F ψt a‖ ≤ C * Real.exp (M + Ψ * r) := by
-  obtain ⟨r, δ₀, C, hr, hδ₀, hC, hsm⟩ := ampB_smooth
-  refine ⟨r, δ₀, C, hr, hδ₀, hC, ?_⟩
+      ∀ a ∈ ball (0 : ℂ) (gammaRad r), ‖gammaFun δ k c F ψt a‖ ≤ C * Real.exp (M + Ψ * r)
+
+/-- **`Γ` is holomorphic and bounded on `‖a‖ < gammaRad r`**, for any constants `r, δ₀, C` of `ampB_smooth`.
+Class: proved. -/
+theorem gammaFun_holo_of {r δ₀ C : ℝ} (hr : 0 < r) (hsm : AmpBSmoothAt r δ₀ C) : GammaHoloAt r δ₀ C := by
   intro δ k M Ψ c F ψt hδ hδδ hk hc hΨc hFd hFb hψd hψb
   set ra : ℝ := gammaRad r with hra
   have hra0 : 0 < ra := gammaRad_pos hr
@@ -96,6 +107,16 @@ theorem gammaFun_holo : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧
       (hsm δ k M Ψ F ψt hδ hδδ hk hFd hFb hψd hψb w a
         (lt_trans (mem_ball_zero_iff.mp hw) hρr) (mem_ball_zero_iff.mp (hr_a a ha))).1
     exact norm_evenPart_le hρ0 hM (mem_ball_zero_iff.mpr (hq a ha))
+
+/-- **`Γ` is holomorphic and bounded on `‖a‖ < gammaRad r`.**  Class: proved. -/
+theorem gammaFun_holo : ∃ r δ₀ C : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < C ∧
+    ∀ (δ k M Ψ c : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → 0 < k → 0 < c → Ψ ≤ c * gammaRad r →
+      DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) → (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
+      DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
+      DifferentiableOn ℂ (gammaFun δ k c F ψt) (ball (0 : ℂ) (gammaRad r)) ∧
+      ∀ a ∈ ball (0 : ℂ) (gammaRad r), ‖gammaFun δ k c F ψt a‖ ≤ C * Real.exp (M + Ψ * r) := by
+  obtain ⟨r, δ₀, C, hr, hδ₀, hC, hsm⟩ := ampB_smooth
+  exact ⟨r, δ₀, C, hr, hδ₀, hC, gammaFun_holo_of hr hsm⟩
 
 /-- Cauchy estimate for `Γ'`: on `‖a‖ < ra/2`, `‖Γ'(a)‖ ≤ 2 B / ra`. -/
 lemma norm_deriv_le_of_holo {Γ : ℂ → ℂ} {ra B : ℝ} (hra : 0 < ra)

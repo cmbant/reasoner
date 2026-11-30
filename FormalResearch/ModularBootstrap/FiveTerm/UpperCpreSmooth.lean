@@ -47,23 +47,25 @@ lemma cpreScale_bounds : ∃ H₁ H₂ : ℝ, 0 ≤ H₁ ∧ 0 ≤ H₂ ∧ ∀ 
 noncomputable def cpreExp (δ k c : ℝ) (F ψt : ℂ → ℂ) (x : ℝ) : ℝ :=
   cpreScale x * (gammaFun δ k c F ψt ((aOfX x : ℝ) : ℂ)).re
 
-/-- **`C_pre` is `C¹` near the tip with bounded derivative.**  There are `r, δ₀, r_x, C₀ > 0` such that for `0 < δ < δ₀`,
-`c ≥ Ψ/gammaRad r`, a comb remainder `F` (`‖F‖ ≤ M` near `i/2`) and a holomorphic phase `ψ` on `ball 0 r` with `‖ψ‖ ≤ Ψ`:
-for `|x - ξ_*| < r_x`, `cpreExp` is `C¹` at `x` and `|cpreExp'(x)| ≤ C₀ e^{M + Ψ r}`.  Class: proved. -/
-theorem upperCpre_smooth : ∃ r δ₀ rx C₀ : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < rx ∧ 0 < C₀ ∧
-    ∀ (δ k M Ψ c : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → 0 < k → 0 < c → Ψ ≤ c * gammaRad r →
+/-- The conclusion of `upperCpre_smooth` for given constants. -/
+def CpreSmoothAt (r δ₀ rx C₀ : ℝ) : Prop :=
+  ∀ (δ k M Ψ c : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → 0 < k → 0 < c → Ψ ≤ c * gammaRad r →
       DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) → (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
       DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
       ∀ x : ℝ, |x - xiStar| < rx →
         ContDiffAt ℝ 1 (cpreExp δ k c F ψt) x ∧
-          |deriv (cpreExp δ k c F ψt) x| ≤ C₀ * Real.exp (M + Ψ * r) := by
-  obtain ⟨r, δ₀, C, hr, hδ₀, hC, hγ⟩ := gammaFun_holo
+          |deriv (cpreExp δ k c F ψt) x| ≤ C₀ * Real.exp (M + Ψ * r)
+
+/-- **`C_pre` is `C¹` near the tip with bounded derivative**, for any constants `r, δ₀, C` of `gammaFun_holo`.
+Class: proved. -/
+theorem upperCpre_smooth_of {r δ₀ C : ℝ} (hr : 0 < r) (hC : 0 < C) (hγ : GammaHoloAt r δ₀ C) :
+    ∃ rx C₀ : ℝ, 0 < rx ∧ 0 < C₀ ∧ CpreSmoothAt r δ₀ rx C₀ := by
   obtain ⟨rt, κ, a₁, hrt, hκ, ha₁, htip⟩ := upperTip_chart
   obtain ⟨H₁, H₂, hH₁, hH₂, hHb⟩ := cpreScale_bounds
   have hξ := xiStar_pos
   have hra := gammaRad_pos hr
   set ra : ℝ := gammaRad r with hradef
-  refine ⟨r, δ₀, min (min rt (κ * (ra / 2))) (xiStar / 2), C * (H₂ + 2 * H₁ / (ra * κ)) + 1, hr, hδ₀,
+  refine ⟨min (min rt (κ * (ra / 2))) (xiStar / 2), C * (H₂ + 2 * H₁ / (ra * κ)) + 1,
     lt_min (lt_min hrt (by positivity)) (by positivity), by positivity, ?_⟩
   intro δ k M Ψ c F ψt hδ hδδ hk hc hΨc hFd hFb hψd hψb x hx
   obtain ⟨hΓd, hΓb⟩ := hγ δ k M Ψ c F ψt hδ hδδ hk hc hΨc hFd hFb hψd hψb
@@ -129,6 +131,20 @@ theorem upperCpre_smooth : ∃ r δ₀ rx C₀ : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 
         gcongr
     _ = C * E * (H₂ + 2 * H₁ / (ra * κ)) := by field_simp
     _ ≤ (C * (H₂ + 2 * H₁ / (ra * κ)) + 1) * E := by nlinarith only [hE0]
+
+/-- **`C_pre` is `C¹` near the tip with bounded derivative.**  There are `r, δ₀, r_x, C₀ > 0` such that for `0 < δ < δ₀`,
+`c ≥ Ψ/gammaRad r`, a comb remainder `F` (`‖F‖ ≤ M` near `i/2`) and a holomorphic phase `ψ` on `ball 0 r` with `‖ψ‖ ≤ Ψ`:
+for `|x - ξ_*| < r_x`, `cpreExp` is `C¹` at `x` and `|cpreExp'(x)| ≤ C₀ e^{M + Ψ r}`.  Class: proved. -/
+theorem upperCpre_smooth : ∃ r δ₀ rx C₀ : ℝ, 0 < r ∧ 0 < δ₀ ∧ 0 < rx ∧ 0 < C₀ ∧
+    ∀ (δ k M Ψ c : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → 0 < k → 0 < c → Ψ ≤ c * gammaRad r →
+      DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) → (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
+      DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
+      ∀ x : ℝ, |x - xiStar| < rx →
+        ContDiffAt ℝ 1 (cpreExp δ k c F ψt) x ∧
+          |deriv (cpreExp δ k c F ψt) x| ≤ C₀ * Real.exp (M + Ψ * r) := by
+  obtain ⟨r, δ₀, C, hr, hδ₀, hC, hγ⟩ := gammaFun_holo
+  obtain ⟨rx, C₀, hrx, hC₀, h⟩ := upperCpre_smooth_of hr hC hγ
+  exact ⟨r, δ₀, rx, C₀, hr, hδ₀, hrx, hC₀, h⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCpre_smooth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
