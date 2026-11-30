@@ -149,6 +149,10 @@ theorem remH_bounds_cone {σ ϱ MR MQ Λ κ ν : ℝ} {Rev Qodd : ℂ → ℂ} (
           linarith only [a1]
 
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.remH_bounds_cone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms remH_bounds_cone
+
 /-- On the real axis, `‖x‖ ≤ ‖x + iσ‖` and `‖x - iσ‖ = ‖x + iσ‖`. -/
 lemma real_cone_norms (σ x : ℝ) :
     ‖(x : ℂ)‖ ≤ 1 * ‖(x : ℂ) + Complex.I * (σ : ℂ)‖ ∧
