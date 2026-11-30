@@ -237,6 +237,11 @@ public import FormalResearch.SignUncertainty.FctWarpMacEndB
 public import FormalResearch.SignUncertainty.FctWarpMacEndC
 public import FormalResearch.SignUncertainty.FctWarpMacEndD
 public import FormalResearch.SignUncertainty.FctWarpMacEndE
+public import FormalResearch.SignUncertainty.FctWarpMacEndF
+public import FormalResearch.SignUncertainty.FctWarpMacEndG
+public import FormalResearch.SignUncertainty.FctWarpMacEndH
+public import FormalResearch.SignUncertainty.FctWarpMacEndI
+public import FormalResearch.SignUncertainty.FctWarpMacEndJ
 public import FormalResearch.SignUncertainty.CtCfuSeries
 public import FormalResearch.SignUncertainty.CtCfuGerm
 public import FormalResearch.SignUncertainty.CtCfuEven
@@ -638,6 +643,7 @@ public import FormalResearch.SignUncertainty.FctWarpFarShoulder
 public import FormalResearch.SignUncertainty.FctWarpFarModel
 public import FormalResearch.SignUncertainty.FctWarpFarModelFourier
 public import FormalResearch.SignUncertainty.FctWarpFarCutoff
+public import FormalResearch.SignUncertainty.FctWarpFarCuspGen
 public import FormalResearch.SignUncertainty.FctWarpFarCusp
 public import FormalResearch.SignUncertainty.FctWarpFarEndA
 public import FormalResearch.SignUncertainty.FctWarpFarEndB
