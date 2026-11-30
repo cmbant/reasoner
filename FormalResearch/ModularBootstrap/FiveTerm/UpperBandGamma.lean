@@ -24,8 +24,9 @@ open UpperDesign OuterStrip FormalResearch.EvenOddSplit
 /-- **The band clause for `Γ`** (modulus form), for any constants `r, δ_s, C_s` of `ampB_smooth`.  Class: proved under the
 explicit hypotheses on `F, ψt` (the `E0 (ii)` inputs as in `upperCfu_Cpre_clause_gamma_of`). -/
 theorem upperCfu_band_gamma_of {r δs Cs : ℝ} (hr : 0 < r) (hδs : 0 < δs) (hsm : AmpBSmoothAt r δs Cs) :
-    ∃ δ₀ a₀ Ψ Cq mσ K c₀ : ℝ, 0 < δ₀ ∧ 0 < a₀ ∧ 0 ≤ Ψ ∧ 0 < Cq ∧ 0 < mσ ∧ 0 ≤ K ∧ 0 < c₀ ∧ a₀ ≤ gammaRad r ∧
-      ∀ (δ k c M : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → 4 ≤ k → c₀ ≤ c → M ≤ 1 / 8 →
+    ∃ δ₀ a₀ Ψ₀ Cq mσ b₀ C₁ ρ rc : ℝ, 0 < δ₀ ∧ 0 < a₀ ∧ 0 ≤ Ψ₀ ∧ 0 < Cq ∧ 0 < mσ ∧ 0 < b₀ ∧ 0 < C₁ ∧ 0 < ρ ∧ 0 < rc ∧
+      a₀ ≤ gammaRad r ∧
+      ∀ (δ k c M Ψ : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → 4 ≤ k → 0 < c → Ψ₀ ≤ Ψ → 4 * Ψ ≤ c * ρ ^ 2 → M ≤ 1 / 8 →
         DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
         (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
         (∀ b ∈ ball (Complex.I / 2) (1 / 32), F (-starRingEnd ℂ b) = starRingEnd ℂ (F b)) →
@@ -33,15 +34,17 @@ theorem upperCfu_band_gamma_of {r δs Cs : ℝ} (hr : 0 < r) (hδs : 0 < δs) (h
         DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) →
         (∀ a : ℝ, a < 0 → |a| < a₀ → ψt (a : ℂ) = ((psiUp δ a : ℝ) : ℂ)) →
         ∀ a : ℝ, a < 0 → |a| < a₀ →
-          sigmaDelta δ a ≤ δ / mσ ∧ 0 < (virXPrime (a : ℂ)).re ∧ 0 < (B0raw (√(-a) : ℂ) (a : ℂ)).re ∧
+          sigmaDelta δ a ≤ δ / mσ ∧ 0 < (virXPrime (a : ℂ)).re ∧ b₀ ≤ (B0raw (√(-a) : ℂ) (a : ℂ)).re ∧
+          1 / 2 ≤ ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖ * (1 + sigmaDelta δ a ^ 2 / (2 * (-a))) ∧
           2 * √(2 * π / (3 * (virXPrime (a : ℂ)).re)) * (B0raw (√(-a) : ℂ) (a : ℂ)).re / √(-a) =
             8 * (1 - yOfX (virXPrime (a : ℂ)).re ^ 2) / (yOfX (virXPrime (a : ℂ)).re *
               (1 + yOfX (virXPrime (a : ℂ)).re ^ 2) ^ 2 * Wslit (yOfX (virXPrime (a : ℂ)).re)) ∧
           |(gammaFun δ k c F ψt (a : ℂ)).re - (B0raw (√(-a) : ℂ) (a : ℂ)).re *
               ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖| ≤
             (B0raw (√(-a) : ℂ) (a : ℂ)).re * ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖ *
-              (sigmaDelta δ a ^ 2 / (2 * (-a)) + 1 / (2 * k) + (Cq * δ + 1 / k + M) ^ 2 / 2) + K / c := by
-  obtain ⟨rc, mc, δc, ac, Ψ, Cq, mσ, K₀, K₁, hrc, hmc, hδc, hac, hΨ, hCq, hmσ, hK₀, hK₁, hclause⟩ := upperCfu_band_Cpre_neg
+              (sigmaDelta δ a ^ 2 / (2 * (-a)) + 1 / (2 * k) + (Cq * δ + 1 / k + M) ^ 2 / 2) +
+              4 * (C₁ * Real.exp (Ψ * rc)) * Ψ / rc ^ 2 * Real.exp M / c := by
+  obtain ⟨rc, mc, δc, ac, Ψ₀, Cq, mσ, b₀, C₁, hrc, hmc, hδc, hac, hΨ₀, hCq, hmσ, hb₀, hC₁, hclause⟩ := upperCfu_band_Cpre_neg
   obtain ⟨re, me, δe, hre, hme, hδe, hedge⟩ := ampB_edge
   obtain ⟨δη, hδη, hη⟩ := etaDelta_small_of_small (ε := min (mc * rc) (me * re)) (lt_min (by positivity) (by positivity))
   set ρ : ℝ := min rc (min re r) with hρdef
@@ -50,11 +53,10 @@ theorem upperCfu_band_gamma_of {r δs Cs : ℝ} (hr : 0 < r) (hδs : 0 < δs) (h
   have hρre : ρ ≤ re := (min_le_right _ _).trans (min_le_left _ _)
   have hρr : ρ ≤ r := (min_le_right _ _).trans (min_le_right _ _)
   have hgr := gammaRad_pos hr
-  refine ⟨min (min δc δe) (min δη δs), min (min ac re) (min (gammaRad r) (ρ ^ 2 / 4)), Ψ, Cq, mσ,
-    K₁ * Real.exp (1 / 8),
-    4 * Ψ / ρ ^ 2 + 1, lt_min (lt_min hδc hδe) (lt_min hδη hδs), lt_min (lt_min hac hre) (lt_min hgr (by positivity)), hΨ, hCq, hmσ,
-    by positivity, by positivity, (min_le_right _ _).trans (min_le_left _ _), ?_⟩
-  intro δ k c M F ψt hδ hδδ hk4 hc hM hFd hFb hFh hFre hψd hψb hψneg a ha ha0
+  refine ⟨min (min δc δe) (min δη δs), min (min ac re) (min (gammaRad r) (ρ ^ 2 / 4)), Ψ₀, Cq, mσ, b₀, C₁, ρ, rc,
+    lt_min (lt_min hδc hδe) (lt_min hδη hδs), lt_min (lt_min hac hre) (lt_min hgr (by positivity)), hΨ₀, hCq, hmσ,
+    hb₀, hC₁, hρ, hrc, (min_le_right _ _).trans (min_le_left _ _), ?_⟩
+  intro δ k c M Ψ F ψt hδ hδδ hk4 hc0 hΨ₀Ψ hΨρ hM hFd hFb hFh hFre hψd hψb hψneg a ha ha0
   have hk : 0 < k := by linarith
   have hδ_c : δ < δc := hδδ.trans_le ((min_le_left _ _).trans (min_le_left _ _))
   have hδ_e : δ < δe := hδδ.trans_le ((min_le_left _ _).trans (min_le_right _ _))
@@ -69,19 +71,16 @@ theorem upperCfu_band_gamma_of {r δs Cs : ℝ} (hr : 0 < r) (hδs : 0 < δs) (h
   have hη_e : etaDelta δ < me * re := (hη δ hδ hδ_η).trans_le (min_le_right _ _)
   have haball : (a : ℂ) ∈ ball (0 : ℂ) r := by
     rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]; linarith only [ha_g, hgr4, hr]
-  have hc0 : 0 < c := lt_of_lt_of_le (by positivity) hc
   have hΨc : 4 * Ψ ≤ c * rc ^ 2 := by
-    have h1 : 4 * Ψ / ρ ^ 2 ≤ c := (le_add_of_nonneg_right zero_le_one).trans hc
-    have h2 : 4 * Ψ ≤ c * ρ ^ 2 := by rwa [div_le_iff₀ (by positivity)] at h1
-    calc 4 * Ψ ≤ c * ρ ^ 2 := h2
+    calc 4 * Ψ ≤ c * ρ ^ 2 := hΨρ
       _ ≤ c * rc ^ 2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hρ.le hρrc 2) hc0.le
   have hψa : ψt (a : ℂ) = ((psiUp δ a : ℝ) : ℂ) := hψneg a ha ha0
   have hψΨ : |psiUp δ a| ≤ Ψ := by
     have hb := hψb (a : ℂ) haball
     rw [hψa, Complex.norm_real, Real.norm_eq_abs] at hb; exact hb
-  obtain ⟨hσ, hσδ, B, Be, Bo, hBd, hBed, hBod, hsplit, hrel, hBeb, hxpos, hB0pos, hB3, hclose⟩ :=
-    hclause a δ k c M F ha ha_c hδ hδ_c hη_c hk4 hc0 hΨc hM hFd hFb hFh hFre
-  refine ⟨hσδ, hxpos, hB0pos, hB3, ?_⟩
+  obtain ⟨hσ, hσδ, B, Be, Bo, hBd, hBed, hBod, hsplit, hrel, hBeb, hxpos, hbN, hhalf, hB3, hclose⟩ :=
+    hclause a δ k c M Ψ F ha ha_c hδ hδ_c hη_c hk4 hc0 hΨ₀Ψ hΨc hM hFd hFb hFh hFre
+  refine ⟨hσδ, hxpos, hbN, hhalf, hB3, ?_⟩
   -- `Γ(a) = B_e(-â)`
   have hΓ : gammaFun δ k c F ψt (a : ℂ) = Be (-(((a + psiUp δ a / c : ℝ)) : ℂ)) := by
     have hq : ‖-((a : ℂ) + ψt (a : ℂ) / (c : ℂ))‖ < ρ ^ 2 := by
@@ -95,9 +94,7 @@ theorem upperCfu_band_gamma_of {r δs Cs : ℝ} (hr : 0 < r) (hδs : 0 < δs) (h
           _ ≤ |a| + Ψ / c := by gcongr
       have h2 : Ψ / c ≤ ρ ^ 2 / 4 := by
         rw [div_le_iff₀ hc0]
-        have h1' : 4 * Ψ / ρ ^ 2 ≤ c := (le_add_of_nonneg_right zero_le_one).trans hc
-        have : 4 * Ψ ≤ c * ρ ^ 2 := by rwa [div_le_iff₀ (by positivity)] at h1'
-        linarith only [this]
+        linarith only [hΨρ]
       have : ‖(a : ℂ) + ((psiUp δ a : ℝ) : ℂ) / (c : ℂ)‖ < ρ ^ 2 := by
         linarith only [h1, h2, ha_ρ, sq_nonneg ρ]
       exact this
@@ -133,9 +130,7 @@ theorem upperCfu_band_gamma_of {r δs Cs : ℝ} (hr : 0 < r) (hδs : 0 < δs) (h
     unfold gammaFun
     rw [hE2, hE, hqc]
   rw [hΓ]
-  have hexp : K₁ * Real.exp M / c ≤ K₁ * Real.exp (1 / 8) / c := by
-    gcongr
-  linarith only [hclose, hexp]
+  exact hclose
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_band_gamma_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -24,9 +24,9 @@ open UpperDesign OuterStrip
 /-- **The band clause of `C_pre` at `â`, `a < 0` side** (`E4`, `chi1 ≤ x`; modulus form).  See the module docstring.  Class: proved;
 no input beyond the stated hypotheses (`F` is the comb remainder of `upperCfu_comb_data`). -/
 theorem upperCfu_band_Cpre_neg :
-    ∃ r m δ₀ a₀ Ψ Cq mσ K₀ K₁ : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < a₀ ∧ 0 ≤ Ψ ∧ 0 < Cq ∧ 0 < mσ ∧ 0 < K₀ ∧ 0 ≤ K₁ ∧
-      ∀ (a δ k c M : ℝ) (F : ℂ → ℂ), a < 0 → |a| < a₀ → 0 < δ → δ < δ₀ → etaDelta δ < m * r → 4 ≤ k →
-        0 < c → 4 * Ψ ≤ c * r ^ 2 → M ≤ 1 / 8 →
+    ∃ r m δ₀ a₀ Ψ₀ Cq mσ b₀ C : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < a₀ ∧ 0 ≤ Ψ₀ ∧ 0 < Cq ∧ 0 < mσ ∧ 0 < b₀ ∧ 0 < C ∧
+      ∀ (a δ k c M Ψ : ℝ) (F : ℂ → ℂ), a < 0 → |a| < a₀ → 0 < δ → δ < δ₀ → etaDelta δ < m * r → 4 ≤ k →
+        0 < c → Ψ₀ ≤ Ψ → 4 * Ψ ≤ c * r ^ 2 → M ≤ 1 / 8 →
         DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
         (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
         (∀ b ∈ ball (Complex.I / 2) (1 / 32), F (-starRingEnd ℂ b) = starRingEnd ℂ (F b)) →
@@ -38,8 +38,9 @@ theorem upperCfu_band_Cpre_neg :
             B s * ((s : ℂ) + sigmaDelta δ a * Complex.I) ^ (-(1 / 2 : ℂ)) =
               starRingEnd ℂ (upperAmp δ F k (virV s (a : ℂ) + Complex.I / 2)) *
                 deriv (fun t => virV t (a : ℂ)) s * Complex.exp (-(Complex.I * psiUp δ a * s))) ∧
-          (∀ q ∈ ball (0 : ℂ) (r ^ 2), ‖Be q‖ ≤ K₀ * Real.exp M) ∧
-          0 < (virXPrime (a : ℂ)).re ∧ 0 < (B0raw (√(-a) : ℂ) (a : ℂ)).re ∧
+          (∀ q ∈ ball (0 : ℂ) (r ^ 2), ‖Be q‖ ≤ C * Real.exp (M + Ψ * r)) ∧
+          0 < (virXPrime (a : ℂ)).re ∧ b₀ ≤ (B0raw (√(-a) : ℂ) (a : ℂ)).re ∧
+          1 / 2 ≤ ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖ * (1 + sigmaDelta δ a ^ 2 / (2 * (-a))) ∧
           2 * √(2 * π / (3 * (virXPrime (a : ℂ)).re)) * (B0raw (√(-a) : ℂ) (a : ℂ)).re / √(-a) =
             8 * (1 - yOfX (virXPrime (a : ℂ)).re ^ 2) / (yOfX (virXPrime (a : ℂ)).re *
               (1 + yOfX (virXPrime (a : ℂ)).re ^ 2) ^ 2 * Wslit (yOfX (virXPrime (a : ℂ)).re)) ∧
@@ -47,20 +48,20 @@ theorem upperCfu_band_Cpre_neg :
               ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖| ≤
             (B0raw (√(-a) : ℂ) (a : ℂ)).re * ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖ *
               (sigmaDelta δ a ^ 2 / (2 * (-a)) + 1 / (2 * k) + (Cq * δ + 1 / k + M) ^ 2 / 2) +
-              K₁ * Real.exp M / c := by
-  obtain ⟨r, m, δ₀, a₀, C, C₂, mσ, hr, hm, hδ₀, ha₀, hC, hC₂, hmσ, hcl⟩ := upperCfu_band_Be
+              4 * (C * Real.exp (Ψ * r)) * Ψ / r ^ 2 * Real.exp M / c := by
+  obtain ⟨r, m, δ₀, a₀, C, C₂, mσ, b₀, hr, hm, hδ₀, ha₀, hC, hC₂, hmσ, hb₀, hcl⟩ := upperCfu_band_Be
   obtain ⟨r3, m3, δ3, C3, hr3, hm3, hδ3, hC3, hfac⟩ := upperCfu_amplitude_factor
   obtain ⟨a₁, Cψ, ha₁, hCψ, hps⟩ := psiUp_spec
-  obtain ⟨a₂, Ψ, ha₂, hΨ, hpb⟩ := psiUp_bounded
+  obtain ⟨a₂, Ψ₀, ha₂, hΨ₀, hpb⟩ := psiUp_bounded
   obtain ⟨ε, hε, hsad⟩ := Metric.eventually_nhds_iff.mp saddle_data
   have hr2 : 0 < r ^ 2 / 4 := by positivity
   refine ⟨r, min m (m3 * r3 / r), min (min δ₀ δ3) (min (1 / 2) (1 / (8 * Cψ))),
-    min (min a₀ a₁) (min (min a₂ ε) (min (min r3 (r3 ^ 2)) (min (r ^ 2 / 4) 1))), Ψ, 2 * C₂ + Cψ, mσ,
-    C * Real.exp (Ψ * r), 4 * (C * Real.exp (Ψ * r)) * Ψ / r ^ 2, hr,
+    min (min a₀ a₁) (min (min a₂ ε) (min (min r3 (r3 ^ 2)) (min (r ^ 2 / 4) 1))), Ψ₀, 2 * C₂ + Cψ, mσ,
+    b₀, C, hr,
     lt_min hm (by positivity), lt_min (lt_min hδ₀ hδ3) (lt_min (by norm_num) (by positivity)),
     lt_min (lt_min ha₀ ha₁) (lt_min (lt_min ha₂ hε) (lt_min (lt_min hr3 (by positivity))
-      (lt_min hr2 one_pos))), hΨ, by positivity, hmσ, by positivity, by positivity, ?_⟩
-  intro a δ k c M F ha ha0' hδ hδ₀' hη hk4 hc hΨc hM hFd hFb hFh hFre
+      (lt_min hr2 one_pos))), hΨ₀, by positivity, hmσ, hb₀, hC, ?_⟩
+  intro a δ k c M Ψ F ha ha0' hδ hδ₀' hη hk4 hc hΨ₀Ψ hΨc hM hFd hFb hFh hFre
   have hk : 0 < k := by linarith
   have hmr0 : (min m (m3 * r3 / r)) * r ≤ m * r := mul_le_mul_of_nonneg_right (min_le_left _ _) hr.le
   have hmr3 : (min m (m3 * r3 / r)) * r ≤ m3 * r3 := by
@@ -99,7 +100,7 @@ theorem upperCfu_band_Cpre_neg :
     rw [Real.sqrt_lt' hr3]; rw [abs_of_neg ha] at ha_r3s; linarith
   -- the phase
   obtain ⟨hψexp, hψ0, hψ1⟩ := hps δ a hδ hδ1 hnega ha
-  have hψb : |psiUp δ a| ≤ Ψ := hpb δ a hδ hδ1 hnega2 ha
+  have hψb : |psiUp δ a| ≤ Ψ := (hpb δ a hδ hδ1 hnega2 ha).trans hΨ₀Ψ
   -- saddle data
   obtain ⟨v, hv, hV, hθ, hexp, hψim⟩ := hsad (y := a) (by rw [Real.dist_eq, sub_zero]; exact ha_ε) ha
   have hsb3 : ((√(-a) : ℝ) : ℂ) ∈ ball (0 : ℂ) r3 := by
@@ -126,49 +127,44 @@ theorem upperCfu_band_Cpre_neg :
   have hFre' : (F (virV (√(-a) : ℂ) (a : ℂ) + Complex.I / 2)).re = 0 := by
     rw [hV]; exact hFre v
   have hMn : 0 ≤ M := (norm_nonneg _).trans (hFb (Complex.I / 2) (mem_ball_self (by norm_num)))
-  obtain ⟨hσ, hσδ, B, Be, Bo, hBd, hBed, hBod, hBsplit, hBeb, hrel, hxpos, hB0pos, hB3, hineq⟩ :=
+  obtain ⟨hσ, hσδ, B, Be, Bo, hBd, hBed, hBod, hBsplit, hBeb, hrel, hxpos, hbN, hhalf, hB3, hineq⟩ :=
     hcl a δ k (psiUp δ a) M Ψ (Cψ * δ + M) F ha ha_0 hδ hδ_0 hη0 hk4 hψb (by linarith only [hCδ, hM]) hFd hFb hFh hFre' hΘ
-  refine ⟨hσ, hσδ, B, Be, Bo, hBd, hBed, hBod, hBsplit, hrel, ?_, hxpos, hB0pos, hB3, ?_⟩
-  · intro q hq
-    refine (hBeb q hq).trans ?_
-    have : C * Real.exp (M + Ψ * r) = C * Real.exp (Ψ * r) * Real.exp M := by
-      rw [Real.exp_add]; ring
-    exact this.le
-  · have hc0 : 0 < c := hc
-    have hâ : ‖-(((a + psiUp δ a / c : ℝ)) : ℂ)‖ ≤ r ^ 2 / 2 := by
-      rw [norm_neg, Complex.norm_real, Real.norm_eq_abs]
-      have h1 : |psiUp δ a / c| ≤ r ^ 2 / 4 := by
-        rw [abs_div, abs_of_pos hc0, div_le_iff₀ hc0]; linarith only [hψb, hΨc]
-      calc |a + psiUp δ a / c| ≤ |a| + |psiUp δ a / c| := abs_add_le _ _
-        _ ≤ r ^ 2 / 2 := by linarith only [ha_r2, h1]
-    have ha' : ‖-(a : ℂ)‖ ≤ r ^ 2 / 2 := by
-      rw [norm_neg, Complex.norm_real, Real.norm_eq_abs]; linarith only [ha_r2, sq_nonneg r]
-    have hlip := norm_sub_le_of_ball (by positivity : (0 : ℝ) < r ^ 2) hBed hBeb hâ ha'
-    have hdiff : ‖(-(((a + psiUp δ a / c : ℝ)) : ℂ)) - (-(a : ℂ))‖ ≤ Ψ / c := by
-      have : (-(((a + psiUp δ a / c : ℝ)) : ℂ)) - (-(a : ℂ)) = -((psiUp δ a / c : ℝ) : ℂ) := by
-        push_cast; ring
-      rw [this, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_div, abs_of_pos hc0]
-      exact div_le_div_of_nonneg_right hψb hc0.le
-    have hre : |(Be (-(((a + psiUp δ a / c : ℝ)) : ℂ))).re - (Be (-(a : ℂ))).re| ≤
-        4 * (C * Real.exp (M + Ψ * r)) / r ^ 2 * (Ψ / c) := by
-      calc _ ≤ ‖Be (-(((a + psiUp δ a / c : ℝ)) : ℂ)) - Be (-(a : ℂ))‖ := by
-            simpa [Complex.sub_re] using Complex.abs_re_le_norm
-              (Be (-(((a + psiUp δ a / c : ℝ)) : ℂ)) - Be (-(a : ℂ)))
-        _ ≤ 4 * (C * Real.exp (M + Ψ * r)) / r ^ 2 *
-              ‖(-(((a + psiUp δ a / c : ℝ)) : ℂ)) - (-(a : ℂ))‖ := hlip
-        _ ≤ 4 * (C * Real.exp (M + Ψ * r)) / r ^ 2 * (Ψ / c) :=
-            mul_le_mul_of_nonneg_left hdiff (by positivity)
-    have hshift : 4 * (C * Real.exp (M + Ψ * r)) / r ^ 2 * (Ψ / c) =
-        4 * (C * Real.exp (Ψ * r)) * Ψ / r ^ 2 * Real.exp M / c := by
-      rw [Real.exp_add]; field_simp
-    have hQ : 2 * (C₂ * δ + 1 / (2 * k)) + (Cψ * δ + M) = (2 * C₂ + Cψ) * δ + 1 / k + M := by
-      field_simp
-      ring
-    rw [hQ] at hineq
-    calc _ ≤ |(Be (-(((a + psiUp δ a / c : ℝ)) : ℂ))).re - (Be (-(a : ℂ))).re| +
-          |(Be (-(a : ℂ))).re - (B0raw (√(-a) : ℂ) (a : ℂ)).re *
-            ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖| := abs_sub_le _ _ _
-      _ ≤ _ := by rw [hshift] at hre; linarith only [hre, hineq]
+  refine ⟨hσ, hσδ, B, Be, Bo, hBd, hBed, hBod, hBsplit, hrel, hBeb, hxpos, hbN, hhalf, hB3, ?_⟩
+  have hc0 : 0 < c := hc
+  have hâ : ‖-(((a + psiUp δ a / c : ℝ)) : ℂ)‖ ≤ r ^ 2 / 2 := by
+    rw [norm_neg, Complex.norm_real, Real.norm_eq_abs]
+    have h1 : |psiUp δ a / c| ≤ r ^ 2 / 4 := by
+      rw [abs_div, abs_of_pos hc0, div_le_iff₀ hc0]; linarith only [hψb, hΨc]
+    calc |a + psiUp δ a / c| ≤ |a| + |psiUp δ a / c| := abs_add_le _ _
+      _ ≤ r ^ 2 / 2 := by linarith only [ha_r2, h1]
+  have ha' : ‖-(a : ℂ)‖ ≤ r ^ 2 / 2 := by
+    rw [norm_neg, Complex.norm_real, Real.norm_eq_abs]; linarith only [ha_r2, sq_nonneg r]
+  have hlip := norm_sub_le_of_ball (by positivity : (0 : ℝ) < r ^ 2) hBed hBeb hâ ha'
+  have hdiff : ‖(-(((a + psiUp δ a / c : ℝ)) : ℂ)) - (-(a : ℂ))‖ ≤ Ψ / c := by
+    have : (-(((a + psiUp δ a / c : ℝ)) : ℂ)) - (-(a : ℂ)) = -((psiUp δ a / c : ℝ) : ℂ) := by
+      push_cast; ring
+    rw [this, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_div, abs_of_pos hc0]
+    exact div_le_div_of_nonneg_right hψb hc0.le
+  have hre : |(Be (-(((a + psiUp δ a / c : ℝ)) : ℂ))).re - (Be (-(a : ℂ))).re| ≤
+      4 * (C * Real.exp (M + Ψ * r)) / r ^ 2 * (Ψ / c) := by
+    calc _ ≤ ‖Be (-(((a + psiUp δ a / c : ℝ)) : ℂ)) - Be (-(a : ℂ))‖ := by
+          simpa [Complex.sub_re] using Complex.abs_re_le_norm
+            (Be (-(((a + psiUp δ a / c : ℝ)) : ℂ)) - Be (-(a : ℂ)))
+      _ ≤ 4 * (C * Real.exp (M + Ψ * r)) / r ^ 2 *
+            ‖(-(((a + psiUp δ a / c : ℝ)) : ℂ)) - (-(a : ℂ))‖ := hlip
+      _ ≤ 4 * (C * Real.exp (M + Ψ * r)) / r ^ 2 * (Ψ / c) :=
+          mul_le_mul_of_nonneg_left hdiff (by positivity)
+  have hshift : 4 * (C * Real.exp (M + Ψ * r)) / r ^ 2 * (Ψ / c) =
+      4 * (C * Real.exp (Ψ * r)) * Ψ / r ^ 2 * Real.exp M / c := by
+    rw [Real.exp_add]; field_simp
+  have hQ : 2 * (C₂ * δ + 1 / (2 * k)) + (Cψ * δ + M) = (2 * C₂ + Cψ) * δ + 1 / k + M := by
+    field_simp
+    ring
+  rw [hQ] at hineq
+  calc _ ≤ |(Be (-(((a + psiUp δ a / c : ℝ)) : ℂ))).re - (Be (-(a : ℂ))).re| +
+        |(Be (-(a : ℂ))).re - (B0raw (√(-a) : ℂ) (a : ℂ)).re *
+          ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖| := abs_sub_le _ _ _
+    _ ≤ _ := by rw [hshift] at hre; linarith only [hre, hineq]
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_band_Cpre_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

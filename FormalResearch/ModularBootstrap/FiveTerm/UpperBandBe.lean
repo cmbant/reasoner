@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBandIdentity
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBevenClause
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperB0Limit
 
 /-!
 # The band clause for `B_e`: modulus form at the saddle (`E4`, `chi1 ≤ x`; `cts:regI-vdC`)
@@ -105,7 +106,7 @@ phase `≤ Θ ≤ 1/4`: with `s_* = √(-a)`, `σ = σ_δ(a)` (`σ ≤ δ/m_σ`)
 Unlike `upperCfu_Be_B0ev_clause`, the regulariser modulus is not estimated but returned as the factor `m`.
 Class: proved (no input beyond the stated hypotheses). -/
 theorem upperCfu_band_Be :
-    ∃ r m δ₀ a₀ C C₂ mσ : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < a₀ ∧ 0 < C ∧ 0 < C₂ ∧ 0 < mσ ∧
+    ∃ r m δ₀ a₀ C C₂ mσ b₀ : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < a₀ ∧ 0 < C ∧ 0 < C₂ ∧ 0 < mσ ∧ 0 < b₀ ∧
       ∀ (a δ k ψ M Ψ Θ : ℝ) (F : ℂ → ℂ), a < 0 → |a| < a₀ → 0 < δ → δ < δ₀ → etaDelta δ < m * r → 4 ≤ k →
         |ψ| ≤ Ψ → Θ ≤ 1 / 4 → DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
         (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) →
@@ -121,7 +122,8 @@ theorem upperCfu_band_Be :
             B s * ((s : ℂ) + σ * Complex.I) ^ (-(1 / 2 : ℂ)) =
               starRingEnd ℂ (upperAmp δ F k (virV s (a : ℂ) + Complex.I / 2)) *
                 deriv (fun t => virV t (a : ℂ)) s * Complex.exp (-(Complex.I * ψ * s))) ∧
-          0 < (virXPrime (a : ℂ)).re ∧ 0 < (B0raw (√(-a) : ℂ) (a : ℂ)).re ∧
+          0 < (virXPrime (a : ℂ)).re ∧ b₀ ≤ (B0raw (√(-a) : ℂ) (a : ℂ)).re ∧
+          1 / 2 ≤ ‖mEps δ (starRingEnd ℂ (wPt (yOfX (virXPrime (a : ℂ)).re)))‖ * (1 + σ ^ 2 / (2 * (-a))) ∧
           2 * √(2 * π / (3 * (virXPrime (a : ℂ)).re)) * (B0raw (√(-a) : ℂ) (a : ℂ)).re / √(-a) =
             8 * (1 - yOfX (virXPrime (a : ℂ)).re ^ 2) / (yOfX (virXPrime (a : ℂ)).re *
               (1 + yOfX (virXPrime (a : ℂ)).re ^ 2) ^ 2 * Wslit (yOfX (virXPrime (a : ℂ)).re)) ∧
@@ -133,6 +135,7 @@ theorem upperCfu_band_Be :
   obtain ⟨r2, m2, δ2, C2, hr2, hm2, hδ2, hC2, hquot⟩ := upperCfu_regularizer_quotient
   obtain ⟨r3, m3, δ3, C3, hr3, hm3, hδ3, hC3, hfac⟩ := upperCfu_amplitude_factor
   obtain ⟨r5, m5, M5, hr5, hm5, hM5, hroot⟩ := sigmaDelta_virV_preimage
+  obtain ⟨b₀, εb, hb₀, hεb, hblow⟩ := B0ev_saddle_norm_lower
   obtain ⟨ε, hε, hsad⟩ := Metric.eventually_nhds_iff.mp (saddle_data.and saddle_Vs_sq)
   set rm : ℝ := min r1 (min r2 (min r3 r5)) with hrm
   have hrm0 : 0 < rm := lt_min hr1 (lt_min hr2 (lt_min hr3 hr5))
@@ -142,10 +145,10 @@ theorem upperCfu_band_Be :
   have hrm5 : rm ≤ r5 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   refine ⟨r1, min m1 (min (m2 * r2 / r1) (min (m3 * r3 / r1) (m5 * r5 / r1))),
     min (min δ1 δ2) (min δ3 (min (1 / 20) (1 / (8 * C2)))),
-    min (min ε (rm ^ 2)) rm, C1, C2, m5, hr1,
+    min (min ε (rm ^ 2)) (min rm εb), C1, C2, m5, b₀, hr1,
     lt_min hm1 (lt_min (by positivity) (lt_min (by positivity) (by positivity))),
     lt_min (lt_min hδ1 hδ2) (lt_min hδ3 (lt_min (by norm_num) (by positivity))),
-    lt_min (lt_min hε (by positivity)) hrm0, hC1, hC2, hm5, ?_⟩
+    lt_min (lt_min hε (by positivity)) (lt_min hrm0 hεb), hC1, hC2, hm5, hb₀, ?_⟩
   intro a δ k ψ M Ψ Θ F ha ha0 hδ hδ₀ hη hk4 hψ hΘ1 hFd hFb hFh hFre hΘ σ
   have hk : 0 < k := by linarith
   have hmr1 : (min m1 (min (m2 * r2 / r1) (min (m3 * r3 / r1) (m5 * r5 / r1)))) * r1 ≤ m1 * r1 :=
@@ -176,7 +179,8 @@ theorem upperCfu_band_Be :
     exact this.le
   have hε_a : |a| < ε := ha0.trans_le ((min_le_left _ _).trans (min_le_left _ _))
   have hrm_sq : |a| < rm ^ 2 := ha0.trans_le ((min_le_left _ _).trans (min_le_right _ _))
-  have hrm_a : |a| < rm := ha0.trans_le (min_le_right _ _)
+  have hrm_a : |a| < rm := ha0.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+  have hεb_a : |a| < εb := ha0.trans_le ((min_le_right _ _).trans (min_le_right _ _))
   have ha1 : |a| < r1 := hrm_a.trans_le hrm1
   have ha2 : |a| < r2 := hrm_a.trans_le hrm2
   have ha3 : |a| < r3 := hrm_a.trans_le hrm3
@@ -235,6 +239,17 @@ theorem upperCfu_band_Be :
       obtain ⟨hε1, -⟩ := norm_hankelEps_edge_le hk v
       have : 1 / (2 * k) ≤ 1 / 2 := by rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith only [hk4]
       linarith only [this, hW1])
+  have hcmp := upperCfu_edge_re_comparison (δ := δ) (k := k) (ψ := ψ) (σ := sigmaDelta δ a) (s := √(-a))
+    (v := v) (a := a) (Θ := Θ) (F := F) (B := B ((√(-a) : ℝ) : ℂ)) (W := W ((√(-a) : ℝ) : ℂ))
+    hδ (by linarith) hs hv hk hσ.le hV hθ (hrel (√(-a)) hsb1) hWid hW1 hFre hψ0 hB0im hΘ
+  have hB0ev : B0ev (-(a : ℂ)) (a : ℂ) = B0raw ((√(-a) : ℝ) : ℂ) (a : ℂ) := B0ev_eq_B0raw_saddle ha hV hexp
+  have hbN : b₀ ≤ (B0raw ((√(-a) : ℝ) : ℂ) (a : ℂ)).re := by
+    have h1 := hblow a ha hεb_a
+    rw [hB0ev] at h1
+    have hc : B0raw ((√(-a) : ℝ) : ℂ) (a : ℂ) = (((B0raw ((√(-a) : ℝ) : ℂ) (a : ℂ)).re : ℝ) : ℂ) :=
+      Complex.ext rfl (by simpa using hB0im)
+    rw [hc, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hB0pos] at h1
+    exact h1
   obtain ⟨hnorm, hlo, hhi⟩ := hmod
   -- `Re B(s_*) = Re B_e(-a)`
   have hq : (((√(-a) : ℝ) : ℂ)) ^ 2 = -(a : ℂ) := by
@@ -302,11 +317,37 @@ theorem upperCfu_band_Be :
     (μ := sigmaDelta δ a ^ 2 / (2 * (-a))) (R := (Be (-(a : ℂ))).re) (mul_nonneg hB0pos.le hmm0) hu1 hu2'
     (by have : 0 < -a := by linarith
         positivity) he1 he2 (by linarith) (by positivity) (by nlinarith only [hQb, hQ0, hQ1]) (by positivity) hlo' hhi'
-  refine ⟨hσ, hσδ, B, Be, Bo, hBd, hBed, hBod, hBsplit, hBeb, hrel, hxpos, hB0pos, hB3, ?_⟩
-  rw [hyx] at hmm
-  rw [hmm] at hfin
-  calc _ ≤ _ := hfin
-    _ = _ := by ring
+  have hmm_half : 1 / 2 ≤ mm * (1 + sigmaDelta δ a ^ 2 / (2 * (-a))) := by
+    have hB0n : ‖B0raw ((√(-a) : ℝ) : ℂ) (a : ℂ)‖ = N := by
+      have hc : B0raw ((√(-a) : ℝ) : ℂ) (a : ℂ) = (N : ℂ) := Complex.ext rfl (by simpa using hB0im)
+      rw [hc, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hB0pos]
+    rw [hB0n, hBre] at hcmp
+    have hΘ0 : 0 ≤ Θ := (abs_nonneg _).trans hΘ
+    have hε1 : (‖W ((√(-a) : ℝ) : ℂ) - 1‖ + 1 / (2 * k)) * (1 + Θ) + Θ ^ 2 / 2 ≤ 1 / 2 := by
+      have h1 : ‖W ((√(-a) : ℝ) : ℂ) - 1‖ + 1 / (2 * k) ≤ 1 / 4 := by linarith only [hW1', hC2δ, hk2]
+      have h2 : (‖W ((√(-a) : ℝ) : ℂ) - 1‖ + 1 / (2 * k)) * (1 + Θ) ≤ 1 / 4 * (5 / 4) :=
+        mul_le_mul h1 (by linarith only [hΘ1]) (by linarith only [hΘ0]) (by norm_num)
+      nlinarith only [h2, hΘ0, hΘ1]
+    have hNre : N / 2 ≤ (Be (-(a : ℂ))).re := by
+      have := (abs_le.mp hcmp).1
+      have hmul : N * ((‖W ((√(-a) : ℝ) : ℂ) - 1‖ + 1 / (2 * k)) * (1 + Θ) + Θ ^ 2 / 2) ≤ N * (1 / 2) :=
+        mul_le_mul_of_nonneg_left hε1 hB0pos.le
+      linarith only [this, hmul]
+    have h3 : N / 2 ≤ N * mm * (1 + sigmaDelta δ a ^ 2 / (2 * (-a))) := by
+      refine hNre.trans (hhi'.trans ?_)
+      have hμ : 0 ≤ sigmaDelta δ a ^ 2 / (2 * (-a)) := by
+        have : 0 < -a := by linarith
+        positivity
+      have : u * e ≤ 1 + sigmaDelta δ a ^ 2 / (2 * (-a)) := by nlinarith only [hu1, hu2', he2, he1, hk2, hμ]
+      exact mul_le_mul_of_nonneg_left this (mul_nonneg hB0pos.le hmm0)
+    have h4 : N * (1 / 2) ≤ N * (mm * (1 + sigmaDelta δ a ^ 2 / (2 * (-a)))) := by linarith only [h3]
+    exact le_of_mul_le_mul_left h4 hB0pos
+  refine ⟨hσ, hσδ, B, Be, Bo, hBd, hBed, hBod, hBsplit, hBeb, hrel, hxpos, hbN, ?_, hB3, ?_⟩
+  · rw [hyx] at hmm; rw [hmm] at hmm_half; exact hmm_half
+  · rw [hyx] at hmm
+    rw [hmm] at hfin
+    calc _ ≤ _ := hfin
+      _ = _ := by ring
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_band_Be' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
