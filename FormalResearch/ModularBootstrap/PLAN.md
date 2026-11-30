@@ -300,8 +300,9 @@ upper bounds (`int:hb-res-sharp`: normalised infimum `(kappa_N^res + o(1)) n^{-1
 inequality (`pmix:crossing`(a)(1)), `bl:norm` (`C^1` local, `L^1` global) and PM-3R vague convergence (Portmanteau upper bound on the
 shrinking shell `[B_n - eta, B_n)`); test side from `int:reserve-var`; lower reserve from the terminal atom (PM-3R + `ds:primal` +
 `bl:norm`): a strict derivative near the simple terminal zero makes it the only zero in an isolating window, so vague convergence
-and primal support give its atom weight. No repair comb, W-T2w, taper or bounded-offset refinement. Port `int:reserve-var` to
-`SourceDualSetupCore`/`CommonSource` with prescribed `F_n` (current implementation canonical `(H_w)`); state INT-2HB there.
+and primal support give its atom weight. No repair comb, W-T2w, taper or bounded-offset refinement. `int:reserve-var` over
+sources with prescribed sites is done: `int_reserve_var_src` (`Integrality/ReserveVarSource`; `FloorData.At`, compact `F` in `(0,inf)`,
+crossing-measure existence a hypothesis, denominators restricted to positive as in `int_reserve_sharp`); state INT-2HB there.
 The finite-mixture and dominated-source wrappers follow from the
 PM-S0 constructor and `pmix:rebase`, not from PM-5 (avoids `PM-5 -> INT-2HB -> PM-5`).
 
@@ -502,7 +503,7 @@ W-T2w general m -> PM-T (pmix:hbphase, pmix:hbtap, general-m transfer)          
 | 3 | FIVE-W | |
 | 4 | PA2 one-level, INT-3 (gap part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
 | HB lane 1 | AS1 real (done), ideal cutoff wrapper, PM-3A; node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
-| HB lane 2 | PM-3R-leading, common-source reserve-var port | leading lower input; bounded-offset clause separate |
+| HB lane 2 | PM-3R-leading (reserve-var port done) | leading lower input; bounded-offset clause separate |
 | HB lane 3 | INT-2HB, PA2 HB forms | terminal atom subset first; no FIVE-W for leading HB reserve |
 | HB lane 4 | HB1, PM-5 | full assembly waits for remaining clauses |
 | - | W-T2w general `m`, PM-T | coverage; after the headlines |
