@@ -359,6 +359,36 @@ before `D`.
    `Tout`, `virV`, `virXPrime` are `Classical.choose` germs (valid near `0` only): every statement using them quantifies over a small chart (`r_0`), as here.
 9. `Ggeo`, `Pi0` (n > 2N), `jhole` are defined but not used by any statement (fine).
 
+#### U-S amendment (A5)
+
+The A5 prototype (`UpperA5Skeleton.lean`, which proves the algebraic half of `c14_vacuum` against `E0`-`E9`) found that the analytic half needs seven statements the
+`E_i` do not contain.  They are **new Props in `UpperEstimatesA5.lean`** (`UpperEstimates.lean` is not edited, so every existing proof keeps working); each has a docstring with
+the TeX lines, the consumer in A4/A5/E4 and the deviation from the TeX.  `UpperAssemblyGoalA5` is `UpperAssemblyGoal` with them as extra hypotheses (same conclusion
+`UpperAssemblyConclusion`; `upperAssemblyGoalA5_of_goal` checks that the amended goal follows from the old one); `UpperAssemblyGoal` is kept as is, and once the Props are proved the goal
+to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` is still not a hypothesis of the goal.
+
+| Prop | statement (shell) | owner of the proof | status |
+|---|---|---|---|
+| `E0ii'` | `‖ψ̃ - ψ_0‖ ≤ Cδ` on `ball 0 (K min(τ_0, τ_1))` for every holomorphic `Ψ_c` with real trace `psiDelta` (own constants; `psiTilde_close_of_E0` combines it with `E0`) | package `E0` (with `E0`: same identity-theorem continuation of `ψ^up_δ - ψ_0 = (arctan y - arctan((1-δ)y))/(2 s_*)`, `psiUp_spec`) | open; unblocks `B_1 = O(c'^{-2/3})`, BC, `csub_secant_close` |
+| `E10` | `∃ τ_0`, `UniformEst`: `A` holomorphic and `≤ C` on `ball 0 (κτ_0/(2λ))`, `A(-κσ̂(x)) = G_geo^full(x)` on `[x_-, x_split]`, jet `‖A - 1 - λ(c_Sm - g_1 u/κ)‖ ≤ C(λ²(1+|u|²) + c'^{-1})`, `|g_1 + 4π/(15√2)| ≤ Cδ` | **new package** (`E10`): analytic continuation of `F_even^exact`, `𝒦(·,ξ_*)`, `x(τ)`, the inverse of `τ̂ = τ + c'^{-1}Ψ_c`; uses `E0`, `E1` | open |
+| `ETauReg` | `UniformEst`: `δ/C ≤ σ_δ(a(x)) ≤ Cδ`, `x ↦ τ_reg(a(x))` is `C²` on `[x_-, x_split]`, `|∂^j| ≤ C c'^{-2/3} log c'` (`j = 1, 2`) | package `E4` (it has the upper bound already inside the proof of `E4`; add the lower bound and the derivatives) | open |
+| `ECsubReg` | `∃ r_0 C`: `C^up_sub ∈ C²[ξ_* ± r_0]`, `|C^up_sub| + |C'| + |C''| ≤ C` (no shell: `C^up_sub` is a function of `x` alone) | package `E4` (property of `B_0`: `ampB0_smooth`, `B0ev_eq_evenPart`) | open |
+| `E4bLobe` | `∃ C`, `τ ∈ (0,1)`, `v ≤ -1`: `|I_half(-v,τ)| + |J_{3/2}(v,τ)| ≤ C e^{-|v|^{3/2}/C}` | package `E4b` | **proved** (`e4bLobe`) |
+| `E4cAll` | `∃ C`, `τ ∈ (0,1]`: `|P| ≤ C(1+v_+)^{-1}`, `|∂_τ P| ≤ C(1+v_+)^{-1/2}` for all `v`; both `≤ C e^{-|v|^{3/2}/C}` for `v ≤ -1`; `P` continuous, `∂_v P = -(2^{2/3}/√π)(I_half(-v,τ) - 1_{v>0} √π (2^{2/3}v)^{-1/2} e^{-2^{2/3}τv})` for `v ≠ 0` | package `E4c` | `E4c` clause and lobe clause proved (`e4cAll_toE4c`, `pprim_lobe_bound`); bounded window and `v`-derivative form open |
+| `E8vi` | `UniformEst`: `|W^tip(a_1; d)/Ai'(a_1)² + d| ≤ C|d|(λ + c'^{-1} log c')` (Lemma V: `Π_1 = -d R_1`, `R_1 = ∏_{k ≥ 2}((a_1-u_k)² + ε_{k,u}²)/(a_1 - a_k)²`) | package `E8` (from `E1`'s `η_k` bounds and `airyWindowProd_at_airyZero_le`) | open |
+
+**Deviations from the prototype (`a5_prototype.md` section 4).**
+* *`E10` jet.* The prototype's jet `‖A - 1 - λ(c_Sm - g_1 u/κ)‖ ≤ Cλ²(1+|u|²)` is false: `G_geo^full` is a function of `τ = langerTau`, while `u` is the hatted coordinate
+  `τ̂ = τ + c'^{-1}Ψ_c(τ) = -λu/κ`, so `A(u) = 1 + c_Sm λ + g_1(-λu/κ - Ψ_c(0)/c') + O(τ² + λτ + λ²)` carries the constant `-g_1 Ψ_δ(0)/c' ≍ λ^{3/2} ≫ λ²`.  The statement has the additive `C c'^{-1}`
+  (all A5 needs: `A(a_1) = 1 + O(λ + c'^{-1})`, `|G^full - 1| ≤ Cλ(1+|σ̂|)` by Cauchy's bound `|A'| ≤ Cλ`).  `E10` also states that the window and `a_{N_split+1}` lie in the disc (this is where `r_*` and `ν_0max` small enter, since
+  `τ_0` is chosen before the shell) and that `g_1` is existential (`-4π/(15√2) + O(δ)`: numerically confirmed at `δ = 0`, `a5_checks.py` (2); the `O(δ)` is the TeX line 1220).
+* *`E0ii'`.* Stated for **every** `Ψ_c` with the two defining clauses of `E0 (ii)` (holomorphic on a ball, real trace) rather than as `E0` plus a conjunct: `E0` is untouched, the identity theorem
+  makes `Ψ_c` unique so it is a statement about the `Ψ_c` of `E0`, and it has its own cap `τ_1` so that `virPsi 0` (a germ) is only evaluated in its chart.
+* *`ECsubReg`* has no `UniformEst` shell: `C^up_sub` does not depend on `c'`, `δ`, `d`, `P`.  The window lies in `[ξ_* ± r_0]` for `r_* ≤ r_0` and `ν_0max` small.
+* *`E4cAll` (iii)* is the `v`-derivative form of the primitive identity; the integrated form `ihalf_integral_sub_main_eq_pprim` is proved for `S ≥ 0` only, and A5 (7d) integrates over the lobe too.
+* *`E8vi`* uses `UniformEst`, not `UniformEstBuf`: `ε_{k,u}² ≲ η_k²k^{-2/3} ≲ λ` is independent of the buffers (`η_k² ≤ λ` for `k ≤ n_0`).
+* Not changed: `E3, E6, E7, E9`, `E1`, the `Ẽ` and band clauses of `E4`, `E4b` lines 1-6, `B_1` accuracy (kept at `c'^{-2/3}` given `E0ii'`; without it relax to `C(c'^{-2/3} + δ)` as in `regI-vdC-gen`).
+
 ## 5. Findings on the paper (no statement found false)
 
 * `cts:airy-sum-zero` (proof of `cts:tip-shared` (a)): the proof writes the Hadamard sum rule as `sum_k f(b_k)` with the

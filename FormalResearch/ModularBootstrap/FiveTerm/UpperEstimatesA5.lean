@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperPsiTilde
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperMainInputs
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperIhalfIntegrals
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperIhalfPrimIntegrals
 public import FormalResearch.Special.AiryBound
 
 /-!
@@ -192,7 +193,10 @@ case `v ≥ 2`: `E4cAll → E4c`, `e4cAll_toE4c`); (ii) for `v ≤ -1` both are 
 Consumer: A5 (7d): `∫ L_c ∂_v P(v, τ_v) dv = [L_c P] - ∫ L_c' P - ∫ L_c τ_v' ∂_τ P` over the whole window including the lobe and `|v| ≤ 2`
 (the surviving integral is `∫ L_c √π X^{-1/2}`).  Satisfiable: `P(v, τ) = ∫_0^∞ s^{-1/2} e^{-τ s} B(s - X) ds`, `B = ∫_{-∞}^t Ai - 1_{t>0}`,
 `C = tB - Ai'`, `C' = B`; for `∂_τ P` one integration by parts gives `|∂_τ P| ≤ ∫ |w_1'| |C(s - X)| ds`, `|w_1'| ≤ s^{-1/2}`, uniformly bounded for bounded `X`;
-for `X → -∞` all of `B, C` decay like `e^{-(2/3)|X|^{3/2}}`; the derivative is `B' = Ai - δ_0`.  Numerical check: `amend_checks.py`. -/
+for `X → -∞` all of `B, C` decay like `e^{-(2/3)|X|^{3/2}}`; the derivative is `B' = Ai - δ_0`.  Numerical check (`amend_checks.py`, scipy): the `v`-derivative formula to `10^{-8}`,
+`|P| ≤ 0.53`, `|∂_τ P| ≤ 0.20` on `-1 ≤ v ≤ 2` for `τ ∈ {10^{-1}, 10^{-2}, 10^{-3}}`, `P` and `∂_τ P` decaying faster than `e^{-(4/3)|v|^{3/2}}` for `v ≤ -1`.
+Proved here: clause (ii) (`pprim_lobe_bound`) and `E4cAll → E4c`; open: the bounded-window clause of (i) (`v ∈ (-1, 2)`: one integration by parts against `C = tB - Ai'`, as in `pprim_X_deriv_bound`
+but for `X` of either sign) and (iii). -/
 def E4cAll : Prop := ∃ C : ℝ, 0 < C ∧ ∀ τ : ℝ, 0 < τ → τ ≤ 1 →
   (∀ v : ℝ, |Pprim v τ| ≤ C * (1 + max v 0)⁻¹ ∧
       |deriv (fun t => Pprim v t) τ| ≤ C * (1 + max v 0) ^ (-(1 / 2) : ℝ)) ∧
@@ -312,34 +316,32 @@ lemma two_rpow_mul_rpow_three_halves {w : ℝ} (hw : 0 ≤ w) :
   rw [Real.mul_rpow (by positivity) hw, ← Real.rpow_mul (by norm_num)]
   norm_num
 
-/-- **Lobe decay of a weighted Airy moment** `∫_0^∞ s^p e^{-τ s} Ai(s + a) ds`, `p > -1`, `τ ≥ 0`, `a ≥ 1`: `≤ K_p e^{-(2/3) a^{3/2}}`. -/
-lemma lobe_moment_bound {p : ℝ} (hp : -1 < p) :
+/-- **Lobe decay of a weighted moment** `∫_0^∞ s^p e^{-τ s} f(s + a) ds`, `p > -1`, `τ ≥ 0`, `a ≥ 1`, for any measurable `f` with
+`|f(s + a)| ≤ K_0 e^{-(2/3) a^{3/2}} e^{-(2/3) s}` (`s ≥ 0`, `a ≥ 1`): the moment is `≤ K e^{-(2/3) a^{3/2}}`. -/
+lemma lobe_moment_gen {f : ℝ → ℝ} (_hf : Measurable f) {K0 : ℝ} (hK0nn : 0 ≤ K0)
+    (hbd : ∀ s a : ℝ, 0 ≤ s → 1 ≤ a →
+      |f (s + a)| ≤ K0 * Real.exp (-(2 / 3) * a ^ (3 / 2 : ℝ)) * Real.exp (-(2 / 3) * s))
+    {p : ℝ} (hp : -1 < p) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ τ a : ℝ, 0 ≤ τ → 1 ≤ a →
-      |∫ s in Ioi (0 : ℝ), s ^ p * Real.exp (-(τ * s)) * airyAi (s + a)| ≤
+      |∫ s in Ioi (0 : ℝ), s ^ p * Real.exp (-(τ * s)) * f (s + a)| ≤
         K * Real.exp (-(2 / 3) * a ^ (3 / 2 : ℝ)) := by
-  set K0 : ℝ := Real.exp (2 / 3) / (2 * Real.sqrt π) with hK0
   set W : ℝ := ∫ s in Ioi (0 : ℝ), airyLaplaceWeight p (2 / 3) s with hW
   have hint := integrableOn_airyLaplaceWeight hp (by norm_num : (0 : ℝ) < 2 / 3)
-  have hπ : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
-  have hK0nn : 0 ≤ K0 := by positivity
   have hWnn : 0 ≤ W := setIntegral_nonneg measurableSet_Ioi fun s hs =>
     airyLaplaceWeight_nonneg p _ (le_of_lt hs)
   refine ⟨K0 * W, by positivity, fun τ a hτ ha => ?_⟩
-  have hmeas : Measurable (fun s : ℝ => s ^ p * Real.exp (-(τ * s)) * airyAi (s + a)) := by
-    have := continuous_airyAi.measurable
-    fun_prop
   have hg : IntegrableOn (fun s => K0 * Real.exp (-(2 / 3) * a ^ (3 / 2 : ℝ)) *
       airyLaplaceWeight p (2 / 3) s) (Ioi 0) := hint.const_mul _
   have hle := norm_integral_le_of_norm_le (μ := volume.restrict (Ioi (0 : ℝ)))
-    (f := fun s : ℝ => s ^ p * Real.exp (-(τ * s)) * airyAi (s + a)) hg (by
+    (f := fun s : ℝ => s ^ p * Real.exp (-(τ * s)) * f (s + a)) hg (by
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
     have hs0 : 0 < s := hs
     rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg hs0.le p),
       abs_of_nonneg (Real.exp_pos (-(τ * s))).le]
-    have hAi := abs_airyAi_add_le hs0.le ha
+    have hAi := hbd s a hs0.le ha
     have hτs : Real.exp (-(τ * s)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith only [hτ, hs0])
     have hsp := Real.rpow_nonneg hs0.le p
-    calc s ^ p * Real.exp (-(τ * s)) * |airyAi (s + a)|
+    calc s ^ p * Real.exp (-(τ * s)) * |f (s + a)|
         ≤ s ^ p * 1 * (K0 * Real.exp (-(2 / 3) * a ^ (3 / 2 : ℝ)) * Real.exp (-(2 / 3) * s)) := by
           gcongr
       _ = _ := by
@@ -350,6 +352,76 @@ lemma lobe_moment_bound {p : ℝ} (hp : -1 < p) :
   refine hle.trans (le_of_eq ?_)
   rw [integral_const_mul]
   ring
+
+/-- **Lobe decay of a weighted Airy moment** `∫_0^∞ s^p e^{-τ s} Ai(s + a) ds`, `p > -1`, `τ ≥ 0`, `a ≥ 1`: `≤ K_p e^{-(2/3) a^{3/2}}`. -/
+lemma lobe_moment_bound {p : ℝ} (hp : -1 < p) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ τ a : ℝ, 0 ≤ τ → 1 ≤ a →
+      |∫ s in Ioi (0 : ℝ), s ^ p * Real.exp (-(τ * s)) * airyAi (s + a)| ≤
+        K * Real.exp (-(2 / 3) * a ^ (3 / 2 : ℝ)) :=
+  lobe_moment_gen continuous_airyAi.measurable
+    (K0 := Real.exp (2 / 3) / (2 * Real.sqrt π)) (by positivity) (fun _ _ hs ha => abs_airyAi_add_le hs ha) hp
+
+/-- The first Airy primitive on the lobe: for `t ≥ 1`, `|B(t)| = ∫_t^∞ |Ai| ≤ (3/2) (e^{2/3}/(2√π)) e^{-(2/3) t^{3/2}}`. -/
+lemma abs_airyPrimB_le {t : ℝ} (ht : 1 ≤ t) :
+    |airyPrimB t| ≤ 3 / 2 * (Real.exp (2 / 3) / (2 * Real.sqrt π)) * Real.exp (-(2 / 3) * t ^ (3 / 2 : ℝ)) := by
+  set K0 : ℝ := Real.exp (2 / 3) / (2 * Real.sqrt π) with hK0
+  have hπ : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
+  have ht0 : 0 < t := by linarith only [ht]
+  have hB : airyPrimB t = -∫ r in Ioi t, airyAi r := by
+    change (if 0 < t then 0 else 1) - ∫ r in Ioi t, airyAi r = _
+    rw [ite_eq_left ht0]; ring
+  have hg : IntegrableOn (fun r : ℝ => K0 * Real.exp (-(2 / 3) * t ^ (3 / 2 : ℝ)) * Real.exp ((2 / 3) * t) *
+      Real.exp (-(2 / 3) * r)) (Ioi t) :=
+    (exp_neg_integrableOn_Ioi t (by norm_num : (0 : ℝ) < 2 / 3)).const_mul _
+  have hle := norm_integral_le_of_norm_le (μ := volume.restrict (Ioi t))
+    (f := fun r : ℝ => airyAi r) hg (by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
+    have hrt : t < r := hr
+    have h := abs_airyAi_add_le (s := r - t) (a := t) (by linarith only [hrt]) ht
+    rw [show r - t + t = r by ring] at h
+    rw [Real.norm_eq_abs]
+    refine h.trans (le_of_eq ?_)
+    rw [show -(2 / 3 : ℝ) * (r - t) = (2 / 3) * t + -(2 / 3) * r by ring, Real.exp_add]
+    ring)
+  rw [Real.norm_eq_abs] at hle
+  have hint : ∫ r in Ioi t, K0 * Real.exp (-(2 / 3) * t ^ (3 / 2 : ℝ)) * Real.exp ((2 / 3) * t) *
+      Real.exp (-(2 / 3) * r) = K0 * Real.exp (-(2 / 3) * t ^ (3 / 2 : ℝ)) * Real.exp ((2 / 3) * t) *
+        (3 / 2 * Real.exp (-(2 / 3) * t)) := by
+    rw [integral_const_mul, integral_exp_mul_Ioi (by norm_num : (-(2 / 3) : ℝ) < 0)]
+    ring
+  rw [hB, abs_neg]
+  refine hle.trans (le_of_eq ?_)
+  rw [hint]
+  have : Real.exp ((2 / 3) * t) * Real.exp (-(2 / 3) * t) = 1 := by
+    rw [← Real.exp_add]; simp
+  calc K0 * Real.exp (-(2 / 3) * t ^ (3 / 2 : ℝ)) * Real.exp ((2 / 3) * t) * (3 / 2 * Real.exp (-(2 / 3) * t))
+      = 3 / 2 * K0 * Real.exp (-(2 / 3) * t ^ (3 / 2 : ℝ)) * (Real.exp ((2 / 3) * t) * Real.exp (-(2 / 3) * t)) := by ring
+    _ = _ := by rw [this]; ring
+
+/-- `|B(s + a)| ≤ K_B e^{-(2/3) a^{3/2}} e^{-(2/3) s}` for `s ≥ 0`, `a ≥ 1` (`B = airyPrimB`; the lobe form of `abs_airyPrimB_le`). -/
+lemma abs_airyPrimB_add_le {s a : ℝ} (hs : 0 ≤ s) (ha : 1 ≤ a) :
+    |airyPrimB (s + a)| ≤ 3 / 2 * (Real.exp (2 / 3) / (2 * Real.sqrt π)) * Real.exp (2 / 3) *
+      Real.exp (-(2 / 3) * a ^ (3 / 2 : ℝ)) * Real.exp (-(2 / 3) * s) := by
+  have h := abs_airyPrimB_le (t := s + a) (by linarith only [hs, ha])
+  have hsup : s ^ (3 / 2 : ℝ) + a ^ (3 / 2 : ℝ) ≤ (s + a) ^ (3 / 2 : ℝ) :=
+    Real.add_rpow_le_rpow_add hs (by linarith only [ha]) (by norm_num)
+  have hs32 : s - 1 ≤ s ^ (3 / 2 : ℝ) := by
+    by_cases hs1 : 1 ≤ s
+    · have : s ^ (1 : ℝ) ≤ s ^ (3 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hs1 (by norm_num)
+      rw [Real.rpow_one] at this
+      linarith only [this]
+    · have := Real.rpow_nonneg hs (3 / 2 : ℝ)
+      linarith only [this, not_le.mp hs1]
+  have hexp : Real.exp (-(2 / 3) * (s + a) ^ (3 / 2 : ℝ)) ≤
+      Real.exp (2 / 3) * Real.exp (-(2 / 3) * a ^ (3 / 2 : ℝ)) * Real.exp (-(2 / 3) * s) := by
+    rw [← Real.exp_add, ← Real.exp_add]
+    exact Real.exp_le_exp.mpr (by linarith only [hsup, hs32])
+  have hπ : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
+  calc |airyPrimB (s + a)| ≤ 3 / 2 * (Real.exp (2 / 3) / (2 * Real.sqrt π)) *
+        Real.exp (-(2 / 3) * (s + a) ^ (3 / 2 : ℝ)) := h
+    _ ≤ 3 / 2 * (Real.exp (2 / 3) / (2 * Real.sqrt π)) *
+        (Real.exp (2 / 3) * Real.exp (-(2 / 3) * a ^ (3 / 2 : ℝ)) * Real.exp (-(2 / 3) * s)) := by gcongr
+    _ = _ := by ring
 
 /-- **`E4bLobe`** (`E4b` on the lobe `v ≤ -1`): `|I_half(-v, τ)| + |J_{3/2}(v, τ)| ≤ C e^{-|v|^{3/2}/C}`, from the Airy decay
 `|Ai(t)| ≲ e^{-(2/3) t^{3/2}}`, `t ≥ 1`, and `(s + a)^{3/2} ≥ a^{3/2} + s - 1`, `a = 2^{2/3}|v|`, `a^{3/2} = 2|v|^{3/2}`.
@@ -403,6 +475,61 @@ theorem e4bLobe : E4bLobe := by
     _ ≤ max M 1 * Real.exp (-(|v| ^ (3 / 2 : ℝ) / max M 1)) := by
         gcongr
         exact le_max_left _ _
+
+/-- **The lobe clause of `E4cAll`** (ii): for `v ≤ -1`, `τ ∈ (0, 1]`, `|P(v, τ)| + |∂_τ P(v, τ)| ≤ C e^{-|v|^{3/2}/C}`.  Proved from the decay of the first Airy
+primitive on the lobe (`abs_airyPrimB_add_le`) and `hasDerivAt_pprim`.  Class: proved.  (The remaining clauses of `E4cAll`, the bounded window and the `v`-derivative form,
+are not proved here.) -/
+theorem pprim_lobe_bound : ∃ C : ℝ, 0 < C ∧ ∀ τ : ℝ, 0 < τ → τ ≤ 1 → ∀ v : ℝ, v ≤ -1 →
+    |Pprim v τ| ≤ C * Real.exp (-(|v| ^ (3 / 2 : ℝ) / C)) ∧
+      |deriv (fun t => Pprim v t) τ| ≤ C * Real.exp (-(|v| ^ (3 / 2 : ℝ) / C)) := by
+  obtain ⟨K1, hK1, h1⟩ := lobe_moment_gen (f := airyPrimB) airyPrimB_measurable
+    (K0 := 3 / 2 * (Real.exp (2 / 3) / (2 * Real.sqrt π)) * Real.exp (2 / 3)) (by positivity)
+    (fun _ _ hs ha => abs_airyPrimB_add_le hs ha) (p := -(1 / 2)) (by norm_num)
+  obtain ⟨K2, hK2, h2⟩ := lobe_moment_gen (f := airyPrimB) airyPrimB_measurable
+    (K0 := 3 / 2 * (Real.exp (2 / 3) / (2 * Real.sqrt π)) * Real.exp (2 / 3)) (by positivity)
+    (fun _ _ hs ha => abs_airyPrimB_add_le hs ha) (p := 1 / 2) (by norm_num)
+  set M : ℝ := K1 + K2 with hM
+  have hMnn : 0 ≤ M := by positivity
+  refine ⟨max M 1, lt_of_lt_of_le one_pos (le_max_right _ _), fun τ hτ _ v hv => ?_⟩
+  have hvabs : |v| = -v := abs_of_nonpos (by linarith only [hv])
+  have hw : 1 ≤ |v| := by rw [hvabs]; linarith only [hv]
+  have hk : (1 : ℝ) ≤ (2 : ℝ) ^ (2 / 3 : ℝ) := Real.one_le_rpow (by norm_num) (by norm_num)
+  have ha : 1 ≤ (2 : ℝ) ^ (2 / 3 : ℝ) * |v| := by nlinarith only [hk, hw]
+  have ha3 : ((2 : ℝ) ^ (2 / 3 : ℝ) * |v|) ^ (3 / 2 : ℝ) = 2 * |v| ^ (3 / 2 : ℝ) :=
+    two_rpow_mul_rpow_three_halves (abs_nonneg v)
+  have hE : Real.exp (-(2 / 3) * ((2 : ℝ) ^ (2 / 3 : ℝ) * |v|) ^ (3 / 2 : ℝ)) =
+      Real.exp (-(4 / 3) * |v| ^ (3 / 2 : ℝ)) := by rw [ha3]; congr 1; ring
+  have e : ∀ s : ℝ, s - (2 : ℝ) ^ (2 / 3 : ℝ) * v = s + (2 : ℝ) ^ (2 / 3 : ℝ) * |v| := fun s => by
+    rw [hvabs]; ring
+  have hP : |Pprim v τ| ≤ K1 * Real.exp (-(4 / 3) * |v| ^ (3 / 2 : ℝ)) := by
+    have := h1 τ ((2 : ℝ) ^ (2 / 3 : ℝ) * |v|) hτ.le ha
+    rw [hE] at this
+    unfold Pprim
+    simp_rw [e]
+    exact this
+  have hD : |deriv (fun t => Pprim v t) τ| ≤ K2 * Real.exp (-(4 / 3) * |v| ^ (3 / 2 : ℝ)) := by
+    have := h2 τ ((2 : ℝ) ^ (2 / 3 : ℝ) * |v|) hτ.le ha
+    rw [hE] at this
+    rw [(hasDerivAt_pprim v (show -(2 / 3 : ℝ) < τ by linarith only [hτ])).deriv, abs_neg]
+    simp only [airyLaplaceWeight]
+    simp_rw [e]
+    exact this
+  have hx : 0 ≤ |v| ^ (3 / 2 : ℝ) := Real.rpow_nonneg (abs_nonneg v) _
+  have hexp : Real.exp (-(4 / 3) * |v| ^ (3 / 2 : ℝ)) ≤ Real.exp (-(|v| ^ (3 / 2 : ℝ) / max M 1)) := by
+    refine Real.exp_le_exp.mpr ?_
+    have hm1 : 1 ≤ max M 1 := le_max_right _ _
+    have : |v| ^ (3 / 2 : ℝ) / max M 1 ≤ |v| ^ (3 / 2 : ℝ) := div_le_self hx hm1
+    linarith only [this, hx]
+  have hmM : M ≤ max M 1 := le_max_left _ _
+  refine ⟨hP.trans ?_, hD.trans ?_⟩
+  · exact mul_le_mul (by linarith only [hmM, hK2, hM]) hexp (Real.exp_pos _).le
+      (lt_of_lt_of_le one_pos (le_max_right _ _)).le
+  · exact mul_le_mul (by linarith only [hmM, hK1, hM]) hexp (Real.exp_pos _).le
+      (lt_of_lt_of_le one_pos (le_max_right _ _)).le
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.pprim_lobe_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pprim_lobe_bound
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.e4bLobe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
