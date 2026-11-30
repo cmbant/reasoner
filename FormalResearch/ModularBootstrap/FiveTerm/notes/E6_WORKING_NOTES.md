@@ -93,3 +93,32 @@ REMAINING for the floor (sizes re-estimated, lines):
 Total remaining ~8.5-9.5k lines (was 8-15k).  The pointwise reduction  u e^{cL} >= ||F|| BDw(e)(x) e^{-Theta(x)}  is already available from
 uProf_potential + bd_ge_comparison + coshm1_ge_II; the open analytic core is
   Core: BDw(e)(x) e^{-Theta(x)} >= 2 T_xi*(x)^{-3/2} (1+eps_tip(x)) (1+coshm1II(x)-cos(2 pi frac a~(x))) (1 - C c^-1 log c),  x >= xsplit.
+
+# ===== Run 3: F1, F2 DONE (commits 015ade99, 0c0c7f0a, 0d? Gf/Tjet, 7117418b, da825eda) -- e6 : E6 still NOT proved =====
+New files (FiveTerm/, all lake build OK, guards [propext, Classical.choice, Quot.sound]):
+- UpperE6TildeCh   ch_deriv_of_open, tilde_ch: Ch (chiTilde) (deriv ..) (deriv^2) (deriv^3) at all 1<=a<=kTip c/5 (differentiability half of tilde_derivs)
+- UpperE6Scale     pos_of_logderiv (Gronwall from above), tail_alg, epsA_ge, xj_tail (a>2N: |xj2| a<=16 xj1, |xj3| a^2<=Cj xj1),
+                   chiTilde_scaleHyp (P hnu): exists C0 c1, forall c>=c1, ScaleHyp (chiTilde P c) (deriv..) (deriv^2) (deriv^3) C0   [F1]
+- UpperE6LogReg    LogReg (|u'|<=C/a, |u''|<=C/a^2) calculus: add, const_mul, sub_const, exp_weight (=> WeightHyp), logReg_log,
+                   arcoshLog (u |-> log arcosh(1+e^u)): arcoshLog'' = arcoshLog'^2 (t/sinh t - 1), 0<arcoshLog'<=1/2, |arcoshLog''|<=1/4; LogReg.arcosh
+- UpperE6Sig       sinh(pi x)-1 >= pi sqrt2 rho + pi^2 rho^2/2; |sigma'| <= 3/(pi rho^2); |Dlog2| <= 16/rho^2 (sharper than abs_Dlog2_le)
+- UpperE6Gf        Psi A v=1+A(1/v-v), Fv=1/Psi+kappa, (log Fv)'=g1, g1'=g2, 0<=v g1<=3, |v^2 g2|<=11  (A in [0,1], kappa>=0)
+- UpperE6Tjet      T = log Rdel + log Fv(vx): T_jets: |T'|<=9/rho, |T''|<=99/rho^2
+- UpperE6Reg       tilde_log_deriv: xiStar<chiTilde a, chiTilde'(a) <= Cx (chiTilde a - xiStar)/a  (a>=1)
+- UpperE6Weight    Acoef, kappaB, etaSharp, epsTip_eq (1+epsTip = Psi A (vx x)), coshm1II_eq (= Rdel * Fv A kappa (vx x)), xj_bounds,
+                   weightHyp_wSharp (P0 hnu): exists C0 c1 (C0 depends on cutoffs only), forall P with P.toCutoffParams=P0, forall c>=c1,
+                   exists w w1 w2, WeightHyp w w1 w2 C0 /\ forall a>=1, w a = (etaSharp P c a * xj1 P0 c a)^2     [F2]
+=> hypotheses of pair_drift / hole_sum_asymp are now dischargeable for s = chiTilde and w = wSharp.  The mismatch between
+   w(k)=(etaSharp k xj1 k)^2 and the true eps'_k^2 for N<k<=2N (coshm1II at chiSh_k vs chiTilde_k) enters hole_sum_asymp through theta_k.
+
+## Sizing of what remains (re-estimated after F1/F2; ~6-8k lines)
+S3 (zero comb outside the hole): per cell |int_cell f(s a) - f(s k)| <= sup|g''|/24, g''=f''(s)s'^2+f'(s)s'', f=realLogT x (Factors: realLogTSecond =
+   combHSecond|x-y|+combHSecond(x+y)<0, realLogTDeriv <= 1/|x-y|+pi); |x-s(a)|>=(e^{-C0}/2)|a-n|s'(n) (ScaleHyp.dist_*).  Sum over |k-n|>j: 1/j + log n/n.
+   Far cells k>3n/2 need exp decay of combH derivatives.  ~600 lines.  Midpoint_remainder: Asymptotics.MidpointRule.
+F4 (zero comb inside the hole): drift of sum log(s_{n+m}-x)^2 is O(M/n) per side (k m^2 varsigma term) and cancels only against the
+   INTEGRAL of log|s(a)-x| (not against the equispaced sum): compare cellwise f - f_lin, f_lin=log(s1 |a-n+varsigma|), phi=f-f_lin with
+   phi~(k/2)(t-varsigma+varsigma^2/(t+varsigma)): central cells |m|<=1 singular -> treat as pair_drift does (exact +-1 terms).  1.2k lines.
+S2 tip (sum rule, real x): airyZero_linear_moment, tip_exponent_eq, tip_bound (complex, O(lambda)); need real-axis, accuracy c^{-1}: ~2k.
+S5 chiTilde vs chiSh continuum: E1 clauses |chi~-chi_sh|<=C lam (a^{-4/3}+c^{-2/3}a^{-2/3}) (a<=2N); sum_k O(lam) is not enough (need c^{-1}log c): must
+   use the f'-weighted sum, split at |a-a~|=2 as planned.  ~700 lines.
+S7/S8 + two-sided + shell: ~1.5k.
