@@ -274,9 +274,9 @@ route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match at QIprojects 
   `u f_c = sum a_i c_i k_i` (`mul_airyCardinal`), so ordinary product exactness gives `int (B-u) f_c^2 dmu = sum (B-a_i)c_i^2`.
   Extend by the same correction (weighted cost `<= s^2 max_block w / L -> 0` by `airyZero_abs_bounds`) and Fatou; use
   `max(B-u,0)` on `mu` carried by `Iic B`, signed quadrature on volume. No weighted `lp` type or second RKHS.
-  Real AS1 and weighted summability: extract the duplicated proofs in `isGreatest_airySquareClass` and
-  `AiryNodeSquare.exists_unitFeasible_of_isAirySquareClass` (private), moving `InAiryClass.mul_of_sq` to the shared layer.
-  WR factors: reuse `AiryNodeSquare.exists_entire_div_finset` (private; extract to a lower module) and the square-class
+  Real AS1 and weighted summability are done: `exists_airyCardinalSeries_of_sq`, `airyCardinal_coeff_weighted_hasSum`,
+  `InAiryClass.mul_of_sq`, `summable_airyZ_mul_sq_iff` (`SignUncertainty/AirySquareKernel`).
+  WR factors: reuse `exists_entire_div_finset` (public, `SignUncertainty/EntireDivFinset`) and the square-class
   membership proof of `exists_hbNodeTrial` (`at47_N_class`, `at47_div_finset`, real-axis decay). Split `G` as `f g` (`m=2d+2`,
   denominator degree minus numerator degree at least `m/2`) or `-(u-z_m) f g` (`m=2d+1`, the existing weighted degree budget).
   The WR perturbations are degree-neutral. Apply `lemma_WR` as is; export abstract recovery independently of physical sequences.
@@ -497,11 +497,11 @@ W-T2w general m -> PM-T (pmix:hbphase, pmix:hbtap, general-m transfer)          
 
 | wave | open packages | why |
 |---|---|---|
-| 1 | SLK rest (node-data bridge, HB lower theorem), INT-T rest, PM-1 rest, PM-S0, AS1 real converse (Paper I) | no open parent |
+| 1 | SLK rest (node-data bridge, HB lower theorem), INT-T rest, PM-1 rest, PM-S0 | no open parent |
 | 2 | FIVE-U, INT-2, INT-4 for sources, PM-2 rest | need wave 1 at most |
 | 3 | FIVE-W | |
 | 4 | PA2 one-level, INT-3 (gap part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
-| HB lane 1 | AS1 real, ideal cutoff wrapper, PM-3A; node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
+| HB lane 1 | AS1 real (done), ideal cutoff wrapper, PM-3A; node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
 | HB lane 2 | PM-3R-leading, common-source reserve-var port | leading lower input; bounded-offset clause separate |
 | HB lane 3 | INT-2HB, PA2 HB forms | terminal atom subset first; no FIVE-W for leading HB reserve |
 | HB lane 4 | HB1, PM-5 | full assembly waits for remaining clauses |
