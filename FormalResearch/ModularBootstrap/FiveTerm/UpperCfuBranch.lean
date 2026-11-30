@@ -14,7 +14,7 @@ The proof uses the actual derivative and reflection laws of `virV`.
 @[expose] public section
 
 open Complex Filter Metric Set Topology
-open scoped Real
+open scoped Real ContDiff
 
 namespace FormalResearch.ModularBootstrap.FiveTerm
 open UpperDesign OuterStrip
@@ -319,6 +319,191 @@ theorem upperCfu_virV_phase_shift {c : ℂ} (hc : c ≠ 0) :
   field_simp
   ring
 
+/-- `slitSlope (s, a) = V_s-quotient`: `y(V(s; a)) = s * slitSlope (s, a)`, the holomorphic slope of the
+slit coordinate in the exact CFU chart (`slitSlope_mul`). -/
+noncomputable def slitSlope (p : ℂ × ℂ) : ℂ :=
+  virU (p.1 ^ 2) p.2 * dslope yVirC 0 (virV p.1 p.2)
+
+lemma slitSlope_mul (s a : ℂ) : s * slitSlope (s, a) = yVirC (virV s a) := by
+  unfold slitSlope
+  simp only
+  rw [← mul_assoc, ← virV_eq_mul_virU]
+  simpa only [sub_zero, smul_eq_mul, yVirC_zero] using sub_smul_dslope yVirC 0 (virV s a)
+
+lemma contDiffAt_slitSlope : ContDiffAt ℂ ∞ slitSlope (0, 0) := by
+  have hp : ContDiffAt ℂ ∞ (fun p : ℂ × ℂ => (p.1 ^ 2, p.2)) (0, 0) :=
+    ((contDiff_fst.pow 2).prodMk contDiff_snd).contDiffAt
+  have hu : ContDiffAt ℂ ∞ (fun p : ℂ × ℂ => virU p.1 p.2) ((0 : ℂ) ^ 2, 0) := by
+    simpa only [zero_pow two_ne_zero] using contDiffAt_virU
+  have hy : ContDiffAt ℂ ∞ (dslope yVirC 0) (virV 0 0) := by
+    rw [virV_zero_zero]
+    exact ((analyticOnNhd_yVirC 0 (by norm_num)).dslope 0).contDiffAt
+  exact (hu.comp (0, 0) hp).mul (hy.comp (0, 0) contDiffAt_virV)
+
+lemma slitSlope_zero :
+    slitSlope (0, 0) = ((1 / virD0 * (π / (2 * √2)) : ℝ) : ℂ) := by
+  unfold slitSlope
+  rw [zero_pow two_ne_zero, virU_zero_zero, virV_zero_zero, dslope_same, deriv_yVirC_zero]
+  push_cast
+  rfl
+
+private lemma norm_dslope_le_of_deriv {f : ℂ → ℂ} {r M : ℝ} {s z : ℂ}
+    (hf : ∀ w ∈ ball (0 : ℂ) r, DifferentiableAt ℂ f w)
+    (hM : ∀ w ∈ ball (0 : ℂ) r, ‖deriv f w‖ ≤ M)
+    (hs : s ∈ ball (0 : ℂ) r) (hz : z ∈ ball (0 : ℂ) r) : ‖dslope f z s‖ ≤ M := by
+  by_cases h : s = z
+  · rw [h, dslope_same]
+    exact hM _ hz
+  rw [dslope_of_ne _ h, slope_def_field, norm_div, div_le_iff₀ (norm_pos_iff.mpr (sub_ne_zero.mpr h))]
+  exact (convex_ball (0 : ℂ) r).norm_image_sub_le_of_norm_deriv_le hf hM hz hs
+
+/-- C11 (2), `cts:regI-vdC`, line 972. After cancelling the zero at `s = 0`
+and the branch preimage at `s = -i sigmaDelta δ a`, the squared regulariser
+is a holomorphic factor `W = 1 + O(δ)` on a fixed disc. The bound
+`‖W - 1‖ < 1/2` places it on the principal square-root branch. This concerns
+the regulariser factor alone, before multiplication by the other amplitudes. -/
+theorem upperCfu_regularizer_quotient :
+    ∃ r m δ₀ C : ℝ, 0 < r ∧ 0 < m ∧ 0 < δ₀ ∧ 0 < C ∧
+      ∀ a δ : ℝ, |a| < r → 0 < δ → δ < δ₀ → etaDelta δ < m * r →
+        let σ := sigmaDelta δ a
+        ∃ W : ℂ → ℂ, DifferentiableOn ℂ W (ball (0 : ℂ) r) ∧
+          ∀ s ∈ ball (0 : ℂ) r,
+            ‖W s - 1‖ ≤ C * δ ∧ ‖W s - 1‖ < 1 / 2 ∧
+            (2 / (2 - δ) : ℝ) * yVirC (virV s (a : ℂ)) * (s + σ * I) =
+              s * (yVirC (virV s (a : ℂ)) + (δ / (2 - δ) : ℝ) * I) * W s := by
+  let κ : ℝ := 1 / virD0 * (π / (2 * √2))
+  have hκ : 0 < κ := by dsimp [κ]; positivity [virD0_pos, Real.pi_pos]
+  have hG := contDiffAt_slitSlope
+  let M : ℝ := ‖fderiv ℂ slitSlope (0, 0)‖ + 1
+  have hM : 0 < M := by dsimp [M]; positivity
+  have hcont : ContinuousAt (fun p : ℂ × ℂ => ‖fderiv ℂ slitSlope p‖) (0, 0) :=
+    (hG.fderiv_right (by simp : (0 : WithTop ℕ∞) + 1 ≤ ∞)).continuousAt.norm
+  have hlo : ∀ᶠ p in 𝓝 ((0 : ℂ), (0 : ℂ)), κ / 2 < ‖slitSlope p‖ := by
+    apply hG.continuousAt.norm.eventually
+    apply Ioi_mem_nhds
+    change κ / 2 < ‖slitSlope (0, 0)‖
+    rw [slitSlope_zero, Complex.norm_real, Real.norm_of_nonneg hκ.le]
+    exact half_lt_self hκ
+  have hhi : ∀ᶠ p in 𝓝 ((0 : ℂ), (0 : ℂ)), ‖fderiv ℂ slitSlope p‖ < M :=
+    hcont.eventually (Iio_mem_nhds (lt_add_one _))
+  have hdiff : ∀ᶠ p in 𝓝 ((0 : ℂ), (0 : ℂ)), ContDiffAt ℂ 1 slitSlope p :=
+    (hG.of_le (by simp : (1 : WithTop ℕ∞) ≤ ∞)).eventually (by simp)
+  obtain ⟨R, hR, hball⟩ := Metric.eventually_nhds_iff_ball.mp (hdiff.and (hlo.and hhi))
+  obtain ⟨r₀, m, _, hr₀, hm, _, hroot⟩ := sigmaDelta_virV_preimage
+  let r := min r₀ (min R (κ / (4 * M)))
+  have hr : 0 < r := lt_min hr₀ (lt_min hR (by positivity))
+  have hrr₀ : r ≤ r₀ := min_le_left _ _
+  have hrR : r ≤ R := (min_le_right _ _).trans (min_le_left _ _)
+  have hrκ : r ≤ κ / (4 * M) := (min_le_right _ _).trans (min_le_right _ _)
+  let C := 1 + 16 * M / κ ^ 2
+  have hC : 0 < C := by dsimp [C]; positivity
+  let δ₀ := min (1 / 4) (1 / (2 * C))
+  have hδ₀ : 0 < δ₀ := lt_min (by norm_num) (by positivity)
+  refine ⟨r, m, δ₀, C, hr, hm, hδ₀, hC, ?_⟩
+  intro a δ ha hδ hlt hη σ
+  have hδ4 : δ < 1 / 4 := hlt.trans_le (min_le_left _ _)
+  obtain ⟨hσ, _, hσeq, _, hσle⟩ := hroot a δ (ha.trans_le hrr₀) (etaDelta_mem hδ hδ4).1
+    (hη.trans_le (mul_le_mul_of_nonneg_left hrr₀ hm.le))
+  let z : ℂ := -(σ * I)
+  have hz_norm : ‖z‖ = σ := by
+    simp only [z, norm_neg, norm_mul, norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
+    exact abs_of_pos (show 0 < σ from hσ)
+  have hz : z ∈ ball (0 : ℂ) r := by
+    rw [mem_ball_zero_iff, hz_norm]
+    exact hσle.trans_lt ((div_lt_iff₀ hm).mpr (by rwa [mul_comm]))
+  let f (s : ℂ) := slitSlope (s, (a : ℂ))
+  have hf_arg (s : ℂ) (hs : s ∈ ball (0 : ℂ) r) : (s, (a : ℂ)) ∈ ball (0 : ℂ × ℂ) R := by
+    rw [mem_ball_zero_iff, Prod.norm_def, max_lt_iff, Complex.norm_real, Real.norm_eq_abs]
+    exact ⟨(mem_ball_zero_iff.mp hs).trans_le hrR, ha.trans_le hrR⟩
+  have hf (s : ℂ) (hs : s ∈ ball (0 : ℂ) r) :
+      HasDerivAt f (fderiv ℂ slitSlope (s, (a : ℂ)) (1, 0)) s := by
+    have hi : HasDerivAt (fun t : ℂ => (t, (a : ℂ))) (1, 0) s :=
+      (hasDerivAt_id s).prodMk (hasDerivAt_const s (a : ℂ))
+    exact ((hball _ (hf_arg s hs)).1.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt s hi
+  have hf' (s : ℂ) (hs : s ∈ ball (0 : ℂ) r) : ‖deriv f s‖ ≤ M := by
+    rw [(hf s hs).deriv]
+    have h₁ : ‖((1, 0) : ℂ × ℂ)‖ = 1 := by simp [Prod.norm_def]
+    exact ((ContinuousLinearMap.le_opNorm _ _).trans (by rw [h₁, mul_one])).trans
+      (hball _ (hf_arg s hs)).2.2.le
+  have hfl (s : ℂ) (hs : s ∈ ball (0 : ℂ) r) : κ / 2 < ‖f s‖ :=
+    (hball _ (hf_arg s hs)).2.1
+  have hf_diff : DifferentiableOn ℂ f (ball (0 : ℂ) r) :=
+    fun s hs => (hf s hs).differentiableAt.differentiableWithinAt
+  have hf_an := hf_diff.analyticOnNhd isOpen_ball
+  let Q := dslope f z
+  let D (s : ℂ) := f s + z * Q s
+  let W (s : ℂ) := (2 / (2 - δ) : ℝ) * f s / D s
+  have hQ (s : ℂ) (hs : s ∈ ball (0 : ℂ) r) : ‖Q s‖ ≤ M :=
+    norm_dslope_le_of_deriv (fun w hw => (hf w hw).differentiableAt) hf' hs hz
+  have hD (s : ℂ) (hs : s ∈ ball (0 : ℂ) r) : κ / 4 ≤ ‖D s‖ := by
+    have htri : ‖f s‖ ≤ ‖D s‖ + ‖z‖ * ‖Q s‖ := by
+      simpa only [D, add_sub_cancel_right, norm_mul] using norm_sub_le (D s) (z * Q s)
+    have hprod : ‖z‖ * ‖Q s‖ ≤ κ / 4 := by
+      calc
+        _ ≤ (κ / (4 * M)) * M :=
+          mul_le_mul ((mem_ball_zero_iff.mp hz).le.trans hrκ) (hQ s hs) (norm_nonneg _) (by positivity)
+        _ = _ := by field_simp
+    linarith only [hfl s hs, htri, hprod]
+  have hD_ne (s : ℂ) (hs : s ∈ ball (0 : ℂ) r) : D s ≠ 0 :=
+    norm_pos_iff.mp ((show 0 < κ / 4 by positivity).trans_le (hD s hs))
+  have hy (s : ℂ) : yVirC (virV s (a : ℂ)) = s * f s := (slitSlope_mul s _).symm
+  have hzero : z * f z = -((δ / (2 - δ) : ℝ) * I : ℂ) := by
+    rw [← hy, show z = -(sigmaDelta δ a * I) from rfl, hσeq, yVirC_etaDelta hδ hδ4]
+  have hβ : 0 < δ / (2 - δ) := div_pos hδ (by linarith only [hδ4])
+  have hβ_le : δ / (2 - δ) ≤ δ :=
+    div_le_self hδ.le (by linarith only [hδ4])
+  have hσ' : σ ≤ 2 * δ / κ := by
+    have hn := congrArg norm hzero
+    rw [norm_mul, hz_norm, norm_neg, norm_mul, norm_I, mul_one,
+      Complex.norm_real, Real.norm_of_nonneg hβ.le] at hn
+    rw [le_div_iff₀ hκ]
+    have hprod := mul_le_mul_of_nonneg_left (hfl z hz).le hσ.le
+    nlinarith only [hprod, hn, hβ_le]
+  have hD_eq (s : ℂ) : yVirC (virV s (a : ℂ)) + (δ / (2 - δ) : ℝ) * I = (s - z) * D s := by
+    have hq : (s - z) * Q s = f s - f z := sub_smul_dslope f z s
+    have heq : (s - z) * D s = s * f s - z * f z := by
+      rw [show (s - z) * D s = (s - z) * f s + z * ((s - z) * Q s) by unfold D; ring, hq]
+      ring
+    rw [heq, ← hy, hzero, sub_neg_eq_add]
+  refine ⟨W, fun s hs => ?_, fun s hs => ?_⟩
+  · have hDa : AnalyticAt ℂ D s := (hf_an s hs).add (analyticAt_const.mul ((hf_an s hs).dslope z))
+    exact ((analyticAt_const.mul (hf_an s hs)).div hDa (hD_ne s hs)).differentiableAt.differentiableWithinAt
+  · have hdiv : ‖z * Q s / D s‖ ≤ (8 * M / κ ^ 2) * δ := by
+      rw [norm_div, norm_mul, hz_norm]
+      calc
+        _ ≤ (2 * δ / κ * M) / (κ / 4) :=
+          div_le_div₀ (by positivity)
+            (mul_le_mul hσ' (hQ s hs) (norm_nonneg _) (by positivity)) (by positivity) (hD s hs)
+        _ = _ := by field_simp; ring
+    have hscale : (2 / (2 - δ) : ℝ) = 1 + δ / (2 - δ) := by
+      field_simp [show 2 - δ ≠ 0 by linarith only [hδ4]]
+      ring
+    have hsc : (2 / (2 - δ) : ℝ) ≤ 2 := by rw [hscale]; linarith only [hβ_le, hδ4]
+    have hsc₀ : 0 ≤ (2 / (2 - δ) : ℝ) := by rw [hscale]; positivity
+    have hW : W s - 1 = ((δ / (2 - δ) : ℝ) : ℂ) - (2 / (2 - δ) : ℝ) * (z * Q s / D s) := by
+      have he : f s = D s - z * Q s := by unfold D; ring
+      change (2 / (2 - δ) : ℝ) * f s / D s - 1 = _
+      rw [he, hscale]
+      push_cast
+      field_simp [hD_ne s hs]
+      ring
+    have hWbound : ‖W s - 1‖ ≤ C * δ := by
+      rw [hW]
+      refine (norm_sub_le _ _).trans ?_
+      simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hsc₀, Real.norm_of_nonneg hβ.le]
+      calc
+        _ ≤ δ + 2 * ((8 * M / κ ^ 2) * δ) :=
+          add_le_add hβ_le (mul_le_mul hsc hdiv (norm_nonneg _) (by norm_num))
+        _ = _ := by unfold C; ring
+    refine ⟨hWbound, hWbound.trans_lt ?_, ?_⟩
+    · have hδC : δ < 1 / (2 * C) := hlt.trans_le (min_le_right _ _)
+      have := (lt_div_iff₀ (show 0 < 2 * C by positivity)).mp hδC
+      linarith only [this]
+    · rw [hD_eq, hy]
+      change _ = s * ((s - z) * D s) * ((2 / (2 - δ) : ℝ) * f s / D s)
+      rw [show s - z = s + σ * I by simp [z]]
+      field_simp [hD_ne s hs]
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.sigmaDelta_virV_preimage' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms sigmaDelta_virV_preimage
@@ -334,5 +519,9 @@ theorem upperCfu_virV_phase_shift {c : ℂ} (hc : c ≠ 0) :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_virV_phase_shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upperCfu_virV_phase_shift
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_regularizer_quotient' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperCfu_regularizer_quotient
 
 end FormalResearch.ModularBootstrap.FiveTerm
