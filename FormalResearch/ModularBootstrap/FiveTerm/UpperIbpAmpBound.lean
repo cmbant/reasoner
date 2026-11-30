@@ -10,8 +10,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Assembly
 
 C11 (2), `cts:regI-vdC`, hypothesis (i) of the tail estimate: for the concrete amplitude `A = upperAmp δ F k`
 (`Ã(u) = conj A(ū + i/2)`, here at real `u = v`), uniformly in `δ ∈ (0,1/40)`, `k > 0` and in comb remainders `F`
-holomorphic on `bandUpper (1/8)` with `|F| ≤ M` on `{|Im b - 1/2| < 1/16}`, and for `v ≥ v₀ ≥ ρ₀ + 1/16`:
-`|Ã^{(j)}(v)| ≤ C e^{-2π v}`, packaged as an `OscAmpBound` (`K0, K1, K2 ≤ C e^{-2π v₀}`, `L1, L2 ≤ C e^{-2π v₀}`).
+holomorphic on `bandUpper (1/8)` with `|F| ≤ M` on `{|Im b - 1/2| < 1/16}`, and for `v ≥ v₀ > ρ₀ + 2r` (`0 < r ≤ 1/64` the Cauchy radius):
+`|Ã^{(j)}(v)| ≤ C r⁻² e^{-2π v}`, packaged as an `OscAmpBound` (`K0, K1, K2, L1, L2 ≤ C r⁻² e^{-2π v₀}`).
 
 **Proved.**  Route: on the outer half strip `U = {|Im b - 1/2| < 1/16, Re b > ρ₀}`, `A` equals the holomorphic function
 `upperAmpOut = (1 - (1-δ) ζ_D)^{-1/2} · smoothAmp F k` (`upperAmp_eq` on the edge, where the regulariser is nonsingular),
@@ -197,87 +197,102 @@ lemma isOpen_outerStrip (ρ₀ : ℝ) : IsOpen (outerStrip ρ₀) :=
   (isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const).inter
     (isOpen_lt continuous_const (continuous_abs.comp Complex.continuous_re))
 
-/-- The constants of `upper_oscAmpBound_of_weight` at `κ = 2π`, `r = 1/64`, `C = W e^M` are bounded by one `C e^{-2π v₀}`. -/
-private lemma osc_consts_le {W M v₀ K0 K1 K2 L1 L2 : ℝ} (hW : 0 ≤ W)
-    (hK0 : K0 = W * Real.exp M * Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v₀))
-    (hK1 : K1 = W * Real.exp M * Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v₀) / (1 / 64))
-    (hK2 : K2 = W * Real.exp M * Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v₀) / (1 / 64) / (1 / 64))
-    (hL1 : L1 = W * Real.exp M * Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v₀) / (1 / 64) / (2 * π))
-    (hL2 : L2 = W * Real.exp M * Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v₀) / (1 / 64) / (1 / 64) / (2 * π)) :
-    K0 ≤ W * Real.exp M * Real.exp (π / 16) * 4096 * Real.exp (-(2 * π * v₀)) ∧
-    K1 ≤ W * Real.exp M * Real.exp (π / 16) * 4096 * Real.exp (-(2 * π * v₀)) ∧
-    K2 ≤ W * Real.exp M * Real.exp (π / 16) * 4096 * Real.exp (-(2 * π * v₀)) ∧
-    L1 ≤ W * Real.exp M * Real.exp (π / 16) * 4096 * Real.exp (-(2 * π * v₀)) ∧
-    L2 ≤ W * Real.exp M * Real.exp (π / 16) * 4096 * Real.exp (-(2 * π * v₀)) := by
+/-- The constants of `upper_oscAmpBound_of_weight` at `κ = 2π`, radius `r ≤ 1/64`, `C = W e^M` are bounded by one
+`W e^M e^{π/16} r⁻² e^{-2π v₀}`. -/
+private lemma osc_consts_le {W M v₀ r K0 K1 K2 L1 L2 : ℝ} (hW : 0 ≤ W) (hr : 0 < r) (hr1 : r ≤ 1 / 64)
+    (hK0 : K0 = W * Real.exp M * Real.exp (2 * (2 * π) * r) * Real.exp (-(2 * π) * v₀))
+    (hK1 : K1 = W * Real.exp M * Real.exp (2 * (2 * π) * r) * Real.exp (-(2 * π) * v₀) / r)
+    (hK2 : K2 = W * Real.exp M * Real.exp (2 * (2 * π) * r) * Real.exp (-(2 * π) * v₀) / r / r)
+    (hL1 : L1 = W * Real.exp M * Real.exp (2 * (2 * π) * r) * Real.exp (-(2 * π) * v₀) / r / (2 * π))
+    (hL2 : L2 = W * Real.exp M * Real.exp (2 * (2 * π) * r) * Real.exp (-(2 * π) * v₀) / r / r / (2 * π)) :
+    K0 ≤ W * Real.exp M * Real.exp (π / 16) / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+    K1 ≤ W * Real.exp M * Real.exp (π / 16) / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+    K2 ≤ W * Real.exp M * Real.exp (π / 16) / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+    L1 ≤ W * Real.exp M * Real.exp (π / 16) / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+    L2 ≤ W * Real.exp M * Real.exp (π / 16) / r ^ 2 * Real.exp (-(2 * π * v₀)) := by
   have hpi := Real.pi_pos
-  have e0 : Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v₀) =
-      Real.exp (π / 16) * Real.exp (-(2 * π * v₀)) := by
-    rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
-  have hbase : 0 ≤ W * Real.exp M * Real.exp (π / 16) * Real.exp (-(2 * π * v₀)) := by positivity
-  have hE0 : 0 ≤ Real.exp (-(2 * π * v₀)) := (Real.exp_pos _).le
-  have e1 : W * Real.exp M * Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v₀) =
-      W * Real.exp M * Real.exp (π / 16) * Real.exp (-(2 * π * v₀)) := by
-    rw [mul_assoc, e0]; ring
-  set X : ℝ := W * Real.exp M * Real.exp (π / 16) * Real.exp (-(2 * π * v₀)) with hX
-  have hc1 : 64 / (2 * π) ≤ 4096 := by
-    rw [div_le_iff₀ (by positivity)]; nlinarith [Real.pi_gt_three]
-  have hc2 : 4096 / (2 * π) ≤ 4096 := by
-    rw [div_le_iff₀ (by positivity)]; nlinarith [Real.pi_gt_three]
-  have hR : W * Real.exp M * Real.exp (π / 16) * 4096 * Real.exp (-(2 * π * v₀)) = X * 4096 := by
-    rw [hX]; ring
-  rw [hR]
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [hK0, e1]; nlinarith only [hbase]
-  · rw [hK1, e1]; nlinarith only [hbase]
-  · rw [hK2, e1]; nlinarith only [hbase]
-  · rw [hL1, e1]
-    have key : X / (1 / 64) / (2 * π) = X * (64 / (2 * π)) := by field_simp
-    rw [key]
-    exact (mul_le_mul_of_nonneg_left hc1 hbase).trans_eq (by ring)
-  · rw [hL2, e1]
-    have key : X / (1 / 64) / (1 / 64) / (2 * π) = X * (4096 / (2 * π)) := by field_simp; norm_num
-    rw [key]
-    exact mul_le_mul_of_nonneg_left hc2 hbase
+  have hr1' : r ≤ 1 := hr1.trans (by norm_num)
+  set Y : ℝ := W * Real.exp M * Real.exp (π / 16) * Real.exp (-(2 * π * v₀)) with hY
+  have hY0 : 0 ≤ Y := by positivity
+  have hK0Y : W * Real.exp M * Real.exp (2 * (2 * π) * r) * Real.exp (-(2 * π) * v₀) ≤ Y := by
+    have e1 : Real.exp (2 * (2 * π) * r) ≤ Real.exp (π / 16) :=
+      Real.exp_le_exp.mpr (by nlinarith only [hr1, hpi])
+    have e2 : Real.exp (-(2 * π) * v₀) = Real.exp (-(2 * π * v₀)) := by rw [neg_mul]
+    rw [e2, hY]
+    have : 0 ≤ W * Real.exp M := by positivity
+    have h3 : W * Real.exp M * Real.exp (2 * (2 * π) * r) ≤ W * Real.exp M * Real.exp (π / 16) :=
+      mul_le_mul_of_nonneg_left e1 this
+    exact mul_le_mul_of_nonneg_right h3 (Real.exp_pos _).le
+  set K : ℝ := W * Real.exp M * Real.exp (2 * (2 * π) * r) * Real.exp (-(2 * π) * v₀) with hK
+  have hK0nn : 0 ≤ K := by positivity
+  have hr2 : r ^ 2 ≤ r := by nlinarith only [hr, hr1']
+  have hr2' : r ^ 2 ≤ 1 := by nlinarith only [hr, hr1']
+  have hYr : Y ≤ Y / r ^ 2 := by
+    rw [le_div_iff₀ (by positivity)]; nlinarith only [hY0, hr2']
+  have hYr1 : Y / r ≤ Y / r ^ 2 := div_le_div_of_nonneg_left hY0 (by positivity) hr2
+  have hYr2 : Y / r / r = Y / r ^ 2 := by field_simp
+  have hT : W * Real.exp M * Real.exp (π / 16) / r ^ 2 * Real.exp (-(2 * π * v₀)) = Y / r ^ 2 := by
+    rw [hY]; ring
+  rw [hT]
+  have c0 : K ≤ Y / r ^ 2 := hK0Y.trans hYr
+  have c1 : K / r ≤ Y / r ^ 2 := (div_le_div_of_nonneg_right hK0Y hr.le).trans hYr1
+  have c2 : K / r / r ≤ Y / r ^ 2 := by
+    rw [← hYr2]; exact div_le_div_of_nonneg_right (div_le_div_of_nonneg_right hK0Y hr.le) hr.le
+  have h2pi : (1 : ℝ) ≤ 2 * π := by nlinarith only [Real.pi_gt_three]
+  refine ⟨hK0 ▸ c0, hK1 ▸ c1, hK2 ▸ c2, ?_, ?_⟩
+  · rw [hL1]
+    exact (div_le_self (by positivity) h2pi).trans c1
+  · rw [hL2]
+    exact (div_le_self (by positivity) h2pi).trans c2
 
-private lemma pt_const_le {W M : ℝ} (hW : 0 ≤ W) (v : ℝ) :
-    W * Real.exp M * Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v) ≤
-      W * Real.exp M * Real.exp (π / 16) * 4096 * Real.exp (-(2 * π * v)) := by
-  have e0 : Real.exp (2 * (2 * π) * (1 / 64)) * Real.exp (-(2 * π) * v) =
-      Real.exp (π / 16) * Real.exp (-(2 * π * v)) := by
-    rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
-  have hb : 0 ≤ W * Real.exp M * Real.exp (π / 16) * Real.exp (-(2 * π * v)) := by positivity
-  rw [mul_assoc, e0]
-  nlinarith only [hb]
+private lemma pt_const_le {W M r : ℝ} (hW : 0 ≤ W) (hr : 0 < r) (hr1 : r ≤ 1 / 64) (v : ℝ) :
+    W * Real.exp M * Real.exp (2 * (2 * π) * r) * Real.exp (-(2 * π) * v) ≤
+      W * Real.exp M * Real.exp (π / 16) / r ^ 2 * Real.exp (-(2 * π * v)) := by
+  have hpi := Real.pi_pos
+  have hr1' : r ≤ 1 := hr1.trans (by norm_num)
+  have e1 : Real.exp (2 * (2 * π) * r) ≤ Real.exp (π / 16) :=
+    Real.exp_le_exp.mpr (by nlinarith only [hr1, hpi])
+  have e2 : Real.exp (-(2 * π) * v) = Real.exp (-(2 * π * v)) := by rw [neg_mul]
+  rw [e2]
+  have hb : 0 ≤ W * Real.exp M := by positivity
+  have h3 : W * Real.exp M * Real.exp (2 * (2 * π) * r) ≤ W * Real.exp M * Real.exp (π / 16) :=
+    mul_le_mul_of_nonneg_left e1 hb
+  have h4 : W * Real.exp M * Real.exp (π / 16) ≤ W * Real.exp M * Real.exp (π / 16) / r ^ 2 := by
+    rw [le_div_iff₀ (by positivity)]
+    have : 0 ≤ W * Real.exp M * Real.exp (π / 16) := by positivity
+    have hr2' : r ^ 2 ≤ 1 := by nlinarith only [hr, hr1']
+    nlinarith only [mul_le_mul_of_nonneg_left hr2' this]
+  exact mul_le_mul_of_nonneg_right (h3.trans h4) (Real.exp_pos _).le
 
 /-- **C11 tail, hypothesis (i): the amplitude on the real edge ray.**  Class: proved (all inputs are in the repository).
 Fix `ρ₀ > 0`, `M ≥ 0`.  There is an absolute `C` such that for all `δ ∈ (0,1/40)`, `k > 0` and `F` holomorphic on
-`bandUpper (1/8)` with `‖F‖ ≤ M` on `{|Im b - 1/2| < 1/16}`, and every `v₀ ≥ ρ₀ + 1/16`, the real function
+`bandUpper (1/8)` with `‖F‖ ≤ M` on `{|Im b - 1/2| < 1/16}`, every `0 < r ≤ 1/64` and every `v₀ > ρ₀ + 2r`, the real function
 `B(v) = conj (upperAmp δ F k (v + i/2))` (`= Ã(v)`) with `B' = conj A'`, `B'' = conj A''` is an `OscAmpBound` on `[v₀, ∞)`
-(`HasDerivAt` data of the real-line double IBP) with `K0, K1, K2, L1, L2 ≤ C e^{-2π v₀}`.  The constant `C` does not
+(`HasDerivAt` data of the real-line double IBP) with `K0, K1, K2, L1, L2 ≤ C r⁻² e^{-2π v₀}`.  The constant `C` does not
 depend on `δ, k, F, v₀`.  Scope: the right half; `upperAmp_edge_oscAmpBound_left` is the mirror. -/
 theorem upperAmp_edge_oscAmpBound {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 40 → ∀ (F : ℂ → ℂ) (k : ℝ), 0 < k →
       DifferentiableOn ℂ F (bandUpper (1 / 8)) → (∀ b : ℂ, |b.im - 1 / 2| < 1 / 16 → ‖F b‖ ≤ M) →
-      ∀ v₀ : ℝ, ρ₀ + 1 / 16 ≤ v₀ →
+      ∀ r : ℝ, 0 < r → r ≤ 1 / 64 → ∀ v₀ : ℝ, ρ₀ + 2 * r < v₀ →
         ∃ (B1 B2 : ℝ → ℂ)
           (h : OscAmpBound v₀ (fun v : ℝ => starRingEnd ℂ (upperAmp δ F k ((v : ℂ) + Complex.I / 2))) B1 B2),
-          h.K0 ≤ C * Real.exp (-(2 * π * v₀)) ∧ h.K1 ≤ C * Real.exp (-(2 * π * v₀)) ∧
-          h.K2 ≤ C * Real.exp (-(2 * π * v₀)) ∧ h.L1 ≤ C * Real.exp (-(2 * π * v₀)) ∧
-          h.L2 ≤ C * Real.exp (-(2 * π * v₀)) ∧
-          ∀ v : ℝ, v₀ ≤ v → ‖upperAmp δ F k ((v : ℂ) + Complex.I / 2)‖ ≤ C * Real.exp (-(2 * π * v)) := by
+          h.K0 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧ h.K1 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+          h.K2 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧ h.L1 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+          h.L2 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+          ∀ v : ℝ, v₀ ≤ v → ‖upperAmp δ F k ((v : ℂ) + Complex.I / 2)‖ ≤ C / r ^ 2 * Real.exp (-(2 * π * v)) := by
   have hpi := Real.pi_pos
   obtain ⟨W, hW, hWb⟩ := norm_upperAmpOut_le (ρ₀ := ρ₀) (M := M) hρ₀
-  refine ⟨W * Real.exp M * Real.exp (π / 16) * 4096, by positivity, ?_⟩
-  intro δ hδ0 hδ40 F k hk hFd hFb v₀ hv₀
+  refine ⟨W * Real.exp M * Real.exp (π / 16), by positivity, ?_⟩
+  intro δ hδ0 hδ40 F k hk hFd hFb r hr0 hr1 v₀ hv₀
   have hδ10 : δ < 1 / 10 := by linarith
   have hOpen := isOpen_outerStripR ρ₀
   have hhol := (differentiableOn_upperAmpOut hρ₀ hδ0 hδ40 hFd hk).mono (outerStripR_subset ρ₀ hρ₀)
-  have hsub : ∀ v : ℝ, v₀ ≤ v → closedBall ((v : ℂ) + Complex.I / 2) (2 * (1 / 64 : ℝ)) ⊆ outerStripR ρ₀ := by
+  have hsub : ∀ v : ℝ, v₀ ≤ v → closedBall ((v : ℂ) + Complex.I / 2) (2 * r) ⊆ outerStripR ρ₀ := by
     intro v hv w hw
     rw [mem_closedBall, Complex.dist_eq] at hw
-    have h1 : |(w - ((v : ℂ) + Complex.I / 2)).im| ≤ 2 * (1 / 64) :=
+    have h1 : |(w - ((v : ℂ) + Complex.I / 2)).im| ≤ 2 * r :=
       (Complex.abs_im_le_norm _).trans hw
-    have h2 : |(w - ((v : ℂ) + Complex.I / 2)).re| ≤ 2 * (1 / 64) :=
+    have h2 : |(w - ((v : ℂ) + Complex.I / 2)).re| ≤ 2 * r :=
       (Complex.abs_re_le_norm _).trans hw
     simp only [Complex.sub_im, Complex.add_im, Complex.ofReal_im, Complex.div_ofNat_im, Complex.I_im,
       zero_add, Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.div_ofNat_re, Complex.I_re,
@@ -295,16 +310,16 @@ theorem upperAmp_edge_oscAmpBound {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
     calc _ ≤ W * Real.exp M * Real.exp (-(2 * π * w.re)) := this
       _ = _ := by rw [neg_mul]
   obtain ⟨B1, B2, h, hK0, hK1, hK2, hL1, hL2, -, -, hpt⟩ := upper_oscAmpBound_of_weight hOpen hhol
-    (v₀ := v₀) (r := 1 / 64) (C := W * Real.exp M) (κ := 2 * π) (by norm_num) (by positivity) (by positivity)
+    (v₀ := v₀) (r := r) (C := W * Real.exp M) (κ := 2 * π) hr0 (by positivity) (by positivity)
     hsub hB
   have hfun : (fun v : ℝ => starRingEnd ℂ (upperAmp δ F k ((v : ℂ) + Complex.I / 2))) =
       (fun v : ℝ => starRingEnd ℂ (upperAmpOut δ F k ((v : ℂ) + Complex.I / 2))) :=
     funext fun v => by rw [upperAmp_eq_upperAmpOut hδ0 hδ10 F k v]
   rw [hfun]
-  obtain ⟨c0, c1, c2, c3, c4⟩ := osc_consts_le (M := M) (v₀ := v₀) hW hK0 hK1 hK2 hL1 hL2
+  obtain ⟨c0, c1, c2, c3, c4⟩ := osc_consts_le (M := M) (v₀ := v₀) hW hr0 hr1 hK0 hK1 hK2 hL1 hL2
   refine ⟨B1, B2, h, c0, c1, c2, c3, c4, fun v hv => ?_⟩
   rw [upperAmp_eq_upperAmpOut hδ0 hδ10 F k v]
-  exact (hpt v hv).trans (pt_const_le hW v)
+  exact (hpt v hv).trans (pt_const_le hW hr0 hr1 v)
 
 /-- **C11 tail, hypothesis (i), left mirror.**  Class: proved.  Same hypotheses and constant as
 `upperAmp_edge_oscAmpBound`; the function is `t ↦ A(-t + i/2) = conj Ã(-t)` (the left tail `u = -t` after the substitution
@@ -312,17 +327,17 @@ and conjugation of `∫_{-∞}^{-u₁} Ã e^{icφ} du`, `φ` odd). -/
 theorem upperAmp_edge_oscAmpBound_left {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 40 → ∀ (F : ℂ → ℂ) (k : ℝ), 0 < k →
       DifferentiableOn ℂ F (bandUpper (1 / 8)) → (∀ b : ℂ, |b.im - 1 / 2| < 1 / 16 → ‖F b‖ ≤ M) →
-      ∀ v₀ : ℝ, ρ₀ + 1 / 16 ≤ v₀ →
+      ∀ r : ℝ, 0 < r → r ≤ 1 / 64 → ∀ v₀ : ℝ, ρ₀ + 2 * r < v₀ →
         ∃ (B1 B2 : ℝ → ℂ)
           (h : OscAmpBound v₀ (fun t : ℝ => upperAmp δ F k (-(t : ℂ) + Complex.I / 2)) B1 B2),
-          h.K0 ≤ C * Real.exp (-(2 * π * v₀)) ∧ h.K1 ≤ C * Real.exp (-(2 * π * v₀)) ∧
-          h.K2 ≤ C * Real.exp (-(2 * π * v₀)) ∧ h.L1 ≤ C * Real.exp (-(2 * π * v₀)) ∧
-          h.L2 ≤ C * Real.exp (-(2 * π * v₀)) ∧
-          ∀ v : ℝ, v₀ ≤ v → ‖upperAmp δ F k (-(v : ℂ) + Complex.I / 2)‖ ≤ C * Real.exp (-(2 * π * v)) := by
+          h.K0 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧ h.K1 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+          h.K2 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧ h.L1 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+          h.L2 ≤ C / r ^ 2 * Real.exp (-(2 * π * v₀)) ∧
+          ∀ v : ℝ, v₀ ≤ v → ‖upperAmp δ F k (-(v : ℂ) + Complex.I / 2)‖ ≤ C / r ^ 2 * Real.exp (-(2 * π * v)) := by
   have hpi := Real.pi_pos
   obtain ⟨W, hW, hWb⟩ := norm_upperAmpOut_le (ρ₀ := ρ₀) (M := M) hρ₀
-  refine ⟨W * Real.exp M * Real.exp (π / 16) * 4096, by positivity, ?_⟩
-  intro δ hδ0 hδ40 F k hk hFd hFb v₀ hv₀
+  refine ⟨W * Real.exp M * Real.exp (π / 16), by positivity, ?_⟩
+  intro δ hδ0 hδ40 F k hk hFd hFb r hr0 hr1 v₀ hv₀
   have hδ10 : δ < 1 / 10 := by linarith
   have hOpen := isOpen_outerStripR ρ₀
   have hmem : ∀ z ∈ outerStripR ρ₀, -(starRingEnd ℂ z) ∈ outerStrip ρ₀ := by
@@ -341,12 +356,12 @@ theorem upperAmp_edge_oscAmpBound_left {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
         (hholO.differentiableAt ((isOpen_outerStrip ρ₀).mem_nhds (hmem z hz)))
       exact h1.comp (starRingEnd ℂ z) differentiableAt_id.neg
     exact (differentiableAt_conj_conj hd).differentiableWithinAt
-  have hsub : ∀ v : ℝ, v₀ ≤ v → closedBall ((v : ℂ) + Complex.I / 2) (2 * (1 / 64 : ℝ)) ⊆ outerStripR ρ₀ := by
+  have hsub : ∀ v : ℝ, v₀ ≤ v → closedBall ((v : ℂ) + Complex.I / 2) (2 * r) ⊆ outerStripR ρ₀ := by
     intro v hv w hw
     rw [mem_closedBall, Complex.dist_eq] at hw
-    have h1 : |(w - ((v : ℂ) + Complex.I / 2)).im| ≤ 2 * (1 / 64) :=
+    have h1 : |(w - ((v : ℂ) + Complex.I / 2)).im| ≤ 2 * r :=
       (Complex.abs_im_le_norm _).trans hw
-    have h2 : |(w - ((v : ℂ) + Complex.I / 2)).re| ≤ 2 * (1 / 64) :=
+    have h2 : |(w - ((v : ℂ) + Complex.I / 2)).re| ≤ 2 * r :=
       (Complex.abs_re_le_norm _).trans hw
     simp only [Complex.sub_im, Complex.add_im, Complex.ofReal_im, Complex.div_ofNat_im, Complex.I_im,
       zero_add, Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.div_ofNat_re, Complex.I_re,
@@ -368,7 +383,7 @@ theorem upperAmp_edge_oscAmpBound_left {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
       _ ≤ W * Real.exp M * Real.exp (-(2 * π * w.re)) := this
       _ = _ := by rw [neg_mul]
   obtain ⟨B1, B2, h, hK0, hK1, hK2, hL1, hL2, -, -, hpt⟩ := upper_oscAmpBound_of_weight hOpen hhol
-    (v₀ := v₀) (r := 1 / 64) (C := W * Real.exp M) (κ := 2 * π) (by norm_num) (by positivity) (by positivity)
+    (v₀ := v₀) (r := r) (C := W * Real.exp M) (κ := 2 * π) hr0 (by positivity) (by positivity)
     hsub hB
   have hfun : (fun v : ℝ => starRingEnd ℂ (G ((v : ℂ) + Complex.I / 2))) =
       (fun t : ℝ => upperAmp δ F k (-(t : ℂ) + Complex.I / 2)) := by
@@ -383,14 +398,14 @@ theorem upperAmp_edge_oscAmpBound_left {ρ₀ M : ℝ} (hρ₀ : 0 < ρ₀) :
     rw [← upperAmp_eq_upperAmpOut hδ0 hδ10 F k (-v)]
     push_cast; rfl
   rw [← hfun]
-  obtain ⟨c0, c1, c2, c3, c4⟩ := osc_consts_le (M := M) (v₀ := v₀) hW hK0 hK1 hK2 hL1 hL2
+  obtain ⟨c0, c1, c2, c3, c4⟩ := osc_consts_le (M := M) (v₀ := v₀) hW hr0 hr1 hK0 hK1 hK2 hL1 hL2
   refine ⟨B1, B2, h, c0, c1, c2, c3, c4, fun v hv => ?_⟩
   have e : ‖upperAmp δ F k (-(v : ℂ) + Complex.I / 2)‖ = ‖G ((v : ℂ) + Complex.I / 2)‖ := by
     have := congrFun hfun v
     rw [← RCLike.norm_conj (G ((v : ℂ) + Complex.I / 2)), show starRingEnd ℂ (G ((v : ℂ) + Complex.I / 2)) =
       upperAmp δ F k (-(v : ℂ) + Complex.I / 2) from this]
   rw [e]
-  exact (hpt v hv).trans (pt_const_le hW v)
+  exact (hpt v hv).trans (pt_const_le hW hr0 hr1 v)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperAmp_edge_oscAmpBound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
