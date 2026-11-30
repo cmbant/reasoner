@@ -46,10 +46,16 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
   `TwoEdgeBootstrap/WeakFeedback`; the `Blowup/SlackFeasible` and `Mixtures/SourceSlack` slack tests exist for the `bl:norm`
   side only), real `w`.
 * `wone:genlower`(1) zero slack: `fixedWeightLowerBoundInput_of_problem`, `ft_commonSource_twoEdge`.  `wone:genlower`(2) zero
-  slack, uniform for `A_1` in a compact subset: `theorem_W1prime_two` (fixed weight).  For a `CommonSource` the pointwise
-  (non-uniform) form is `ftlfw_hb_commonSource` at `D = ShellHBData.clark`; the uniform form needs a source port of
-  `bootstrapParamsForClark` / `pnodes_lb_and_thetaClark_uniform` and the identification of `D.S`, `D.tm` of `ShellHBData.clark`
-  with `clarkNode (clarkAngle u_1)`.
+  slack, uniform for `A_1` in a compact subset: `theorem_W1prime_two` (fixed weight).  For a `CommonSource`, zero slack at
+  each fixed `A_1 < A_opt`: `theorem_W1prime_two_fixed_src` (`Mixtures/SourceClarkTwoLevel`), from `ftlfw_hb_commonSource` at
+  `D = ShellHBData.clark` with the identifications `shellClark_S_eq` (`D.S = {clarkNode α 1, clarkNode α 2}`) and
+  `shellClark_tm_eq` (`D.tm = clarkNode α 2`).  The uniform form over a compact set of `A_1` is open: it needs a source port of
+  `twoEdgeInstance_of_YVForClark` (`FixedWeightBand/BootstrapClarkMain`) and `bootstrapHB_of_YVForClark`, with (i) a source
+  band input uniform in `A_thr ≤ secondLevelAThr` (the source analogue of `LemmaQData.yvInputForW_uniform`, which is short:
+  it enlarges `c_0` to the cap), (ii) source Clark arc data uniform in `α` (`ClarkArcData` is `prob`-indexed), (iii) the
+  prob-free Clark uniform lemmas `teb_quant_c1_clark_typeII_firstLevel`, `clark_uT_close_firstLevel`,
+  `pnodes_clark_constants_uniform`, `exists_sin_lower_clarkAngle`, now applicable through the two identifications, and (iv)
+  source versions of `lemmaQ_general_part1At`/`part3At` uniform in the first level.
 
 ## Out of scope here: exact statements
 
