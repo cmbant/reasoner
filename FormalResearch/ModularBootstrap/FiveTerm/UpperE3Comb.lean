@@ -34,10 +34,21 @@ lemma lam_le_one {c : ℝ} (hc : 1 / kTip ≤ c) : lam c ≤ 1 := by
     rwa [mul_one_div_cancel hk.ne'] at this
   exact Real.rpow_le_one_of_one_le_of_nonpos h1 (by norm_num)
 
+/-- `CombData 1 F` from the `E2` bounds once `C λ ≤ 1`. -/
+lemma combData_of_small {C c : ℝ} {F : ℂ → ℂ} (hF : DifferentiableOn ℂ F (bandUpper (1 / 8)))
+    (hb : ∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 16 →
+      ‖F b‖ ≤ C * lam c ∧ ‖deriv F b‖ ≤ C * lam c ∧ ‖deriv (deriv F) b‖ ≤ C * lam c)
+    (hherm : ∀ b : ℂ, |b.im - 1 / 2| < 1 / 8 → F (-starRingEnd ℂ b) = starRingEnd ℂ (F b))
+    (hsmall : C * lam c ≤ 1) : CombData 1 F :=
+  ⟨hF, fun b hbb => ⟨(hb b hbb).1.trans hsmall, (hb b hbb).2.1.trans hsmall, (hb b hbb).2.2.trans hsmall⟩, hherm⟩
+
 theorem e3_comb_rep (h₁ : E1) (h₂ : E2) :
     UniformEst fun _ C P c d =>
       let δ := delta P.toCutoffParams c
-      1 < c ∧ 0 < δ ∧ δ < 1 / 10 ∧ lam c ≤ 1 ∧ ∃ F : ℂ → ℂ, CombData C F ∧
+      1 < c ∧ 0 < δ ∧ δ < 1 / 10 ∧ lam c ≤ 1 ∧ ∃ F : ℂ → ℂ, DifferentiableOn ℂ F (bandUpper (1 / 8)) ∧
+        (∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 16 →
+          ‖F b‖ ≤ C * lam c ∧ ‖deriv F b‖ ≤ C * lam c ∧ ‖deriv (deriv F) b‖ ≤ C * lam c) ∧
+        (∀ b : ℂ, |b.im - 1 / 2| < 1 / 8 → F (-starRingEnd ℂ b) = starRingEnd ℂ (F b)) ∧
         (∀ v : ℝ, (F ((v : ℂ) + Complex.I / 2)).re = 0) ∧
         ∀ x : ℝ, 0 < x →
           ((-hhatProf P c d x * Real.exp (c * Lfun x) : ℝ) : ℂ) =
@@ -77,10 +88,7 @@ theorem e3_comb_rep (h₁ : E1) (h₂ : E2) :
   have hlam := lam_le_one hc4
   have hlam0 : 0 ≤ lam c := by
     unfold lam lambdaComb; exact Real.rpow_nonneg (mul_nonneg kTip_pos.le hcpos.le) _
-  refine ⟨by linarith, hδ, hδ10, hlam, F, ⟨hF, fun b hb => ?_, fun b hb => hFherm b hb⟩, hFre, fun x hx => ?_⟩
-  · obtain ⟨h0, h1, h2⟩ := hFb b hb
-    have hCl : C * lam c ≤ C := mul_le_of_le_one_right (by linarith) hlam
-    exact ⟨h0.trans hCl, h1.trans hCl, h2.trans hCl⟩
+  refine ⟨by linarith, hδ, hδ10, hlam, F, hF, hFb, hFherm, hFre, fun x hx => ?_⟩
   · exact upperCfu_hankel_of_edgeHyp hcpos hx (by positivity) hδ hδ4 hSD hB
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE3

@@ -1,0 +1,207 @@
+module
+
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Err
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Xsplit
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Comb
+public import FormalResearch.ModularBootstrap.Bessel.VCorollaries
+
+/-!
+# `E3`, first clause: the Region-II descent `ĥ_0(c'x²/3) e^{c'L(x)} = hankelAmp (cos Θ_x + e)` (`cts:SDV-upper`)
+
+Assembly of the comb representation (`e3_comb_rep`), the descent with `O(1/n)` error (`e3_descent_clean`, `K_δ ≥ K_*(gap(ν_0))`),
+the explicit gap of `x_split` (`xsplit_ge_explicit`) and the saddle phase/modulus identities (`clause1_point`).
+-/
+
+@[expose] public section
+
+open Complex MeasureTheory Filter Topology Metric Set
+open scoped Real
+
+namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE3
+
+open FormalResearch.ModularBootstrap.Upper.Saddle FormalResearch.ModularBootstrap.Upper.Hankel
+  FormalResearch.ModularBootstrap.FiveTerm
+  FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
+  FormalResearch.ModularBootstrap.Upper.Design FormalResearch.ModularBootstrap.Upper.Comb
+  FormalResearch.ModularBootstrap.Upper.Ramped
+
+/-- `|arg (1 + ε)| ≤ 2 ‖ε‖` for `‖ε‖ ≤ 1/2`. -/
+lemma abs_arg_one_add_le {ε : ℂ} (h : ‖ε‖ ≤ 1 / 2) : |Complex.arg (1 + ε)| ≤ 2 * ‖ε‖ := by
+  have hre : 1 / 2 ≤ (1 + ε).re := by
+    have := Complex.abs_re_le_norm ε
+    rw [Complex.add_re, Complex.one_re]
+    linarith [(abs_le.mp this).1]
+  have him : |(1 + ε).im| ≤ ‖ε‖ := by
+    have := Complex.abs_im_le_norm ε
+    simpa using this
+  rw [arg_eq_arctan_of_re_pos' (by linarith)]
+  refine Real.abs_arctan_le_abs.trans ?_
+  rw [abs_div, abs_of_pos (by linarith : 0 < (1 + ε).re), div_le_iff₀ (by linarith)]
+  nlinarith [norm_nonneg ε, abs_nonneg (1 + ε).im]
+
+/-- The correction phase `θ` is `O(λ + 1/k)`. -/
+lemma abs_thetaPh_le {F : ℂ → ℂ} {c x B : ℝ} (hx : xiStar < x) (hc : 0 < c) (hk : 1 ≤ 4 * π * c * x / 3)
+    (hF : ‖F (bX x)‖ ≤ B) : |thetaPh F c x| ≤ B + 1 / (4 * π * c * x / 3) := by
+  set k : ℝ := 4 * π * c * x / 3 with hkdef
+  have hk0 : 0 < k := by linarith
+  have hε := norm_hankelEps_edge_le hk0 (edgeV x)
+  have hb : bX x = (edgeV x : ℂ) + Complex.I / 2 := rfl
+  rw [← hb] at hε
+  have h2 : 1 / (2 * k) ≤ 1 / 2 := by
+    rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
+  have harg := abs_arg_one_add_le (ε := hankelEps ((k : ℂ) * bX x)) (hε.1.trans h2)
+  unfold thetaPh
+  calc |(F (bX x)).im + Complex.arg (1 + hankelEps (((4 * π * c * x / 3 : ℝ) : ℂ) * bX x))|
+      ≤ |(F (bX x)).im| + |Complex.arg (1 + hankelEps ((k : ℂ) * bX x))| := abs_add_le _ _
+    _ ≤ ‖F (bX x)‖ + 2 * ‖hankelEps ((k : ℂ) * bX x)‖ := add_le_add (Complex.abs_im_le_norm _) harg
+    _ ≤ B + 1 / k := by
+        have : 2 * ‖hankelEps ((k : ℂ) * bX x)‖ ≤ 1 / k := by
+          have := hε.1
+          rw [one_div] at this ⊢
+          have e : 2 * (2 * k)⁻¹ = k⁻¹ := by field_simp
+          linarith
+        linarith
+
+lemma one_le_k {c x : ℝ} (hc : 1 ≤ c) (hx : xiStar < x) : c ≤ 4 * π * c * x / 3 := by
+  have h := Bessel.three_quarters_le_pi_mul_xiStar
+  have : 1 ≤ 4 * π * x / 3 := by nlinarith [Real.pi_pos]
+  have hc0 : 0 < c := by linarith
+  calc c = c * 1 := (mul_one c).symm
+    _ ≤ c * (4 * π * x / 3) := mul_le_mul_of_nonneg_left this hc0.le
+    _ = 4 * π * c * x / 3 := by ring
+
+/-- **`E3`, first clause** (`cts:SDV-upper`, Lemma C11 (2)): uniformly for `x ≥ x_split`,
+`ĥ_0(c'x²/3) e^{c'L(x)} = hankelAmp δ x (cos(2π M_c + π/2 + Δφ_δ + θ) + e)`, `|θ| ≤ C c'^{-2/3}`, `|e| ≤ C((c'N(x))^{-1} + c'^{-1})`.
+`θ = Im F(b_x) + arg(1 + ε_H(k b_x))` is explicit (`thetaPh`).  Class: proved from `E1`, `E2`; `K_δ ≥ K_min(ν_0)` of the shell is
+what makes the exponentially small tails of the descent `O(1/c')`. -/
+theorem e3_clause1 (h₁ : E1) (h₂ : E2) :
+    UniformEst fun _ C P c d =>
+      ∃ θ e : ℝ → ℝ, ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
+        |θ x| ≤ C * c ^ (-(2 / 3) : ℝ) ∧ |e x| ≤ C * ((c * cumulN x)⁻¹ + c⁻¹) ∧
+        hhatProf P c d x * Real.exp (c * Lfun x) =
+          hankelAmp (delta P.toCutoffParams c) x *
+            (Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x) + e x) := by
+  obtain ⟨rc, hrc, hcomb⟩ := e3_comb_rep h₁ h₂
+  choose! Kst Cer hKst using e3_descent_clean
+  obtain ⟨C₃, C₄, hΦall⟩ := edgePhaseData_blaschke
+  have hΦ : EdgePhaseData (1 / 32) C₃ C₄ edgePhi0Blaschke := hΦall _ (by norm_num) (by norm_num)
+  refine ⟨rc, hrc, fun rs hrs hsr => ?_⟩
+  obtain ⟨Rc, hRc, hcP⟩ := hcomb rs hrs hsr
+  refine ⟨⟨min Rc.ν0max (kTip / 10), fun ν => max (Rc.Kmin ν) (Kst (xsplitGap ν)), Rc.CIlin, Rc.n0min⟩,
+    lt_min hRc (by have := kTip_pos; positivity), fun P0 hP0 => ?_⟩
+  have hPc : Rc.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), (le_max_left _ _).trans hP0.2⟩
+  have hν10 : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
+  have hKδ : Kst (xsplitGap P0.ν0) ≤ P0.Kδ := (le_max_right _ _).trans hP0.2
+  obtain ⟨C_c, hC_c, hcP'⟩ := hcP P0 hPc
+  have hr : 0 < xsplitGap P0.ν0 := xsplitGap_pos P0.ν0_pos
+  obtain ⟨-, hCer0, hdesc⟩ := hKst (xsplitGap P0.ν0) hr
+  obtain ⟨n₀, hn₀1, hn₀⟩ := hdesc P0.Kδ hKδ
+  obtain ⟨c₃, hc₃1, hc₃⟩ := xsplit_ge_explicit P0 hν10
+  have hCc0 : 0 < C_c := by linarith
+  obtain ⟨cl, hcl1, hcl⟩ := UpperE1.lam_le_of_large (show 0 < 1 / C_c by positivity)
+  have hkt := kTip_pos
+  refine ⟨max 1 (max (C_c * kTip ^ (-(2 / 3 : ℝ)) + 1) (1 / 2 + Cer (xsplitGap P0.ν0))), le_max_left _ _,
+    fun P hP hPR D hD => ?_⟩
+  subst hP
+  obtain ⟨c₂, hc₂⟩ := hcP' P rfl ⟨hPc, hPR.2.1, hPR.2.2⟩ D hD
+  refine ⟨max (max c₂ c₃) (max (max n₀ cl) 1), fun c hc d hd => ?_⟩
+  have hc2 : c₂ ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
+  have hc3 : c₃ ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
+  have hcn : n₀ ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans ((le_max_right _ _).trans hc))
+  have hccl : cl ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans ((le_max_right _ _).trans hc))
+  have hc1 : 1 ≤ c := (le_max_right _ _).trans ((le_max_right _ _).trans hc)
+  have hc0 : 0 < c := by linarith
+  obtain ⟨-, hδ0, hδ10, hlam1, F, hF, hFb, hFherm, hFre, hrep⟩ := hc₂ c hc2 d hd
+  have hδK : delta P.toCutoffParams c = P.Kδ * Real.log c / c := by
+    unfold delta; rw [Real.rpow_neg_one]; field_simp
+  have hsmall : C_c * lam c ≤ 1 := by
+    have := hcl c hccl
+    calc C_c * lam c ≤ C_c * (1 / C_c) := mul_le_mul_of_nonneg_left this (by linarith)
+      _ = 1 := by
+          have : C_c ≠ 0 := by linarith
+          field_simp
+  have hFD := combData_of_small hF hFb hFherm hsmall
+  have key : ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x → ∃ e : ℝ, |e| ≤ (1 / 2 + Cer (xsplitGap P.ν0)) / c ∧
+      hhatProf P c d x * Real.exp (c * Lfun x) =
+        hankelAmp (delta P.toCutoffParams c) x *
+          (Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2 + DphiPh (delta P.toCutoffParams c) x +
+            thetaPh F c x) + e) := by
+    intro x hx
+    have hrx : xiStar + xsplitGap P.ν0 ≤ x := (hc₃ c hc3).trans hx
+    have hxs : xiStar < x := by linarith
+    have hx0 : 0 < x := lt_trans xiStar_pos hxs
+    have hk1 : 1 ≤ 4 * π * c * x / 3 := hc1.trans (one_le_k hc1 hxs)
+    obtain ⟨err, herr, hedge⟩ := hn₀ (δ := delta P.toCutoffParams c) (n := c) (x := x) (k := 4 * π * c * x / 3)
+      (F := F) hcn hδK hrx rfl hFD
+    have hrep' := hrep x hx0
+    have hI : (∫ v : ℝ, starRingEnd ℂ (upperAmp (delta P.toCutoffParams c) F (4 * π * c * x / 3)
+          ((v : ℂ) + Complex.I / 2)) * Complex.exp (Complex.I * ((c * phiDual v x : ℝ) : ℂ))) =
+        ∫ v : ℝ, starRingEnd ℂ (Aamp (delta P.toCutoffParams c) F (4 * π * c * x / 3)
+          ((v : ℂ) + Complex.I / 2)) * Complex.exp (Complex.I * ((c * phiDual v x : ℝ) : ℂ)) := by
+      refine integral_congr_ae (Eventually.of_forall fun v => ?_)
+      have hb : ((v : ℂ) + Complex.I / 2) ∈ bandUpper (1 / 16) := by
+        change |((v : ℂ) + Complex.I / 2).im - 1 / 2| < 1 / 16; simp
+      have hlt : ((v : ℂ) + Complex.I / 2).im < 1 / 2 + etaDelta (delta P.toCutoffParams c) := by
+        have := (etaDelta_mem hδ0 (by linarith : delta P.toCutoffParams c < 1 / 4)).1
+        simp only [Complex.add_im, Complex.ofReal_im, Complex.div_ofNat_im, Complex.I_im, zero_add]
+        linarith
+      simp only [Aamp_eq_upperAmp hδ0 hδ10 hb hlt]
+    have hrep'' := hrep'
+    rw [hI] at hrep''
+    have hR := rep_eq_of_real hΦ (by norm_num : (0 : ℝ) ≤ 1 / 32) hrep'' hedge
+    have hH : -(hhatProf P c d x * Real.exp (c * Lfun x)) = Real.sqrt (2 * c / (3 * x)) *
+        (2 * ‖Aamp (delta P.toCutoffParams c) F (4 * π * c * x / 3) (bX x)‖ * √(2 * π / (c * alphaX x)) *
+          (Real.cos (c * (edgePhi0Blaschke (bX x)).im + (4 * π * c * x / 3) * edgeV x - π / 2 +
+            Complex.arg (Aamp (delta P.toCutoffParams c) F (4 * π * c * x / 3) (bX x))) + err)) := by
+      rw [← neg_mul]; exact hR
+    obtain ⟨e, he1, he2⟩ := clause1_point hΦ hδ0 hδ10 hxs hc0 hk1 (hFre _) hH rfl
+    refine ⟨e, ?_, ?_⟩
+    · refine he1.trans ?_
+      have hkc : c ≤ 4 * π * c * x / 3 := one_le_k hc1 hxs
+      have h1 : 1 / (2 * (4 * π * c * x / 3)) ≤ 1 / (2 * c) := by
+        apply one_div_le_one_div_of_le (by positivity)
+        linarith
+      have h2 := herr
+      calc 1 / (2 * (4 * π * c * x / 3)) + |err| ≤ 1 / (2 * c) + Cer (xsplitGap P.ν0) / c := by linarith
+        _ = (1 / 2 + Cer (xsplitGap P.ν0)) / c := by field_simp
+    · unfold Mc at *
+      exact he2
+  choose! e he using key
+  refine ⟨thetaPh F c, e, fun x hx => ⟨?_, ?_, ?_⟩⟩
+  · have hrx : xiStar + xsplitGap P.ν0 ≤ x := (hc₃ c hc3).trans hx
+    have hxs : xiStar < x := by linarith
+    have hk1 : 1 ≤ 4 * π * c * x / 3 := hc1.trans (one_le_k hc1 hxs)
+    have hFx : ‖F (bX x)‖ ≤ C_c * lam c := (hFb (bX x) (by simp [bX])).1
+    have hθ := abs_thetaPh_le hxs hc0 hk1 hFx
+    have hkc : c ≤ 4 * π * c * x / 3 := one_le_k hc1 hxs
+    have h1 : 1 / (4 * π * c * x / 3) ≤ c ^ (-(2 / 3 : ℝ)) := by
+      calc 1 / (4 * π * c * x / 3) ≤ 1 / c := one_div_le_one_div_of_le hc0 hkc
+        _ = c ^ (-1 : ℝ) := by rw [Real.rpow_neg_one, one_div]
+        _ ≤ c ^ (-(2 / 3 : ℝ)) := Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
+    rw [lam_eq c hc0] at hθ
+    have hcp : 0 ≤ c ^ (-(2 / 3 : ℝ)) := (Real.rpow_pos_of_pos hc0 _).le
+    calc |thetaPh F c x| ≤ C_c * (kTip ^ (-(2 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ))) + 1 / (4 * π * c * x / 3) := hθ
+      _ ≤ (C_c * kTip ^ (-(2 / 3 : ℝ)) + 1) * c ^ (-(2 / 3 : ℝ)) := by nlinarith
+      _ ≤ _ := by
+          apply mul_le_mul_of_nonneg_right _ hcp
+          exact (le_max_left _ _).trans (le_max_right _ _)
+  · have hrx : xiStar + xsplitGap P.ν0 ≤ x := (hc₃ c hc3).trans hx
+    have hxs : xiStar < x := by linarith
+    have hN : 0 ≤ (c * cumulN x)⁻¹ := inv_nonneg.mpr (mul_nonneg hc0.le (cumulN_nonneg hxs.le))
+    obtain ⟨h1, -⟩ := he x hx
+    have hCe : 1 / 2 + Cer (xsplitGap P.ν0) ≤ max 1 (max (C_c * kTip ^ (-(2 / 3 : ℝ)) + 1)
+        (1 / 2 + Cer (xsplitGap P.ν0))) := (le_max_right _ _).trans' (le_max_right _ _)
+    have hC0 : 0 ≤ max 1 (max (C_c * kTip ^ (-(2 / 3 : ℝ)) + 1) (1 / 2 + Cer (xsplitGap P.ν0))) :=
+      (zero_le_one).trans (le_max_left _ _)
+    calc |e x| ≤ (1 / 2 + Cer (xsplitGap P.ν0)) / c := h1
+      _ ≤ max 1 (max (C_c * kTip ^ (-(2 / 3 : ℝ)) + 1) (1 / 2 + Cer (xsplitGap P.ν0))) * c⁻¹ := by
+          rw [div_eq_mul_inv]
+          exact mul_le_mul_of_nonneg_right hCe (inv_nonneg.mpr hc0.le)
+      _ ≤ _ := by nlinarith [mul_nonneg hC0 hN]
+  · exact (he x hx).2
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE3.e3_clause1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.UpperE3.e3_clause1
+
+end FormalResearch.ModularBootstrap.FiveTerm.UpperE3
