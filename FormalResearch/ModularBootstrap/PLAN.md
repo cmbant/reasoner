@@ -297,7 +297,7 @@ W-T2w, not on a headline path. New Corollary PM.11a `pmix:hbtap-wr` (taper -> WR
 with abstract PM-3A recovery, `gamma = f + 1/2` (`f=1,2`), rather than `F_d`. Recheck the parity/comb tail estimates in
 `sd:spinmoment-combbounds` before dropping this remaining taper dependency; no change to the SD-AG priority or status.
 
-**INT-2HB** (headline 4; M). `int:hb-reserve` (any strict HB pair; `m_0 = 1` is `int:reserve`), a sharp law with matching
+**INT-2HB** (headline 4; M). **Done for `CommonSource`, every strict HB level `m_0 >= 1` and prescribed sites** (`Integrality/HBReserve*`, `HBTerminalMass`): `int_hb_reserve_lower` (a), `int_hb_reserve_ratio`, `int_hb_reserve_R_ge`, `int_hb_reserve_measure` (b), `int_hb_reserve_weak` (c), `int_hb_reserve_sharp_R` and `int_hb_reserve_sharp_inf` (`int:hb-res-sharp`, uniform for `0 < η <= H(c)`, `H = o(c^{1/3})`); constants `hbKappa`, `hbPN` (`hbKappa_airy = kappaRes`, `hbPN_airy = 1/2`). Inputs used: PM-3R (`src_hb_vagueLimit`, `src_hb_attained`), `theorem_primal_src` (c), (d) (gives `g_*(B) = 0`; `dsl:hb-clusters` not needed), source `bl:norm`, `int_reserve_var_src`. Open: the `pmix:rebase` (mixtures) and `pmix:dominated` wrappers. Original plan: `int:hb-reserve` (any strict HB pair; `m_0 = 1` is `int:reserve`), a sharp law with matching
 upper bounds (`int:hb-res-sharp`: normalised infimum `(kappa_N^res + o(1)) n^{-1/3} eta`, maximal reserve
 `R(B_n - eta; F_n) = (kappa_N^res/p_N + o(1)) n^{-1/3} eta`, uniformly for `0 < eta <= H(n)`, fixed source and HB pair).
 *Direct proof (2026-11-29; TeX rewritten to match at QIprojects `b4ea36af1`):* upper reserve by pairing the exact norm-one weak extremal
@@ -509,7 +509,7 @@ W-T2w general m -> PM-T (pmix:hbphase, pmix:hbtap, general-m transfer)          
 | 4 | PA2 one-level, INT-3 (gap part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
 | HB lane 1 | AS1 real, ideal cutoff wrapper, PM-3A (all done); node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
 | HB lane 2 | PM-3R-leading (done for `CommonSource`; reserve-var port done) | leading lower input; bounded-offset clause separate |
-| HB lane 3 | INT-2HB, PA2 HB forms | terminal atom subset first; no FIVE-W for leading HB reserve |
+| HB lane 3 | INT-2HB (done for `CommonSource`), PA2 HB forms | terminal atom subset first; no FIVE-W for leading HB reserve |
 | HB lane 4 | HB1, PM-5 | full assembly waits for remaining clauses |
 | - | W-T2w general `m`, PM-T | coverage; after the headlines |
 
