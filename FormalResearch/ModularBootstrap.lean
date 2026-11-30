@@ -300,6 +300,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.HBTheorem
 public import FormalResearch.ModularBootstrap.Mixtures.HBTheoremSeq
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityAtt
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityChart
+public import FormalResearch.ModularBootstrap.Rigidity.RealZeroParity
 public import FormalResearch.ModularBootstrap.Mixtures.SourceRigidityLater
 public import FormalResearch.ModularBootstrap.Duality.Primal.HbClusterDataShell
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBSeqThreshold
@@ -942,6 +943,7 @@ public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGeom
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerConstruct
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGap
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerMixture
+public import FormalResearch.ModularBootstrap.Integrality.HBIntegerClustersMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerClusters
 
 /-!
