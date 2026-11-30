@@ -275,6 +275,13 @@ public import FormalResearch.SignUncertainty.FctWarpMacThetaRest
 public import FormalResearch.SignUncertainty.FctWarpMacIdAlg
 public import FormalResearch.SignUncertainty.FctWarpMacIdRel
 public import FormalResearch.SignUncertainty.FctWarpMacIdLip
+public import FormalResearch.SignUncertainty.FctWarpMacIdEst
+public import FormalResearch.SignUncertainty.FctWarpMacIdTau
+public import FormalResearch.SignUncertainty.FctWarpMacIdTheta0
+public import FormalResearch.SignUncertainty.FctWarpMacIdZeta
+public import FormalResearch.SignUncertainty.FctWarpMacIdCross
+public import FormalResearch.SignUncertainty.FctWarpMacIdCancel
+public import FormalResearch.SignUncertainty.FctWarpMacIdRatio
 public import FormalResearch.SignUncertainty.CtCfuSeries
 public import FormalResearch.SignUncertainty.CtCfuGerm
 public import FormalResearch.SignUncertainty.CtCfuEven
