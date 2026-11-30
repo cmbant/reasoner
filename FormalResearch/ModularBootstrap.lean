@@ -196,6 +196,12 @@ public import FormalResearch.ModularBootstrap.Mixtures.O1
 public import FormalResearch.ModularBootstrap.Mixtures.O1Liminf
 public import FormalResearch.ModularBootstrap.Mixtures.SourceTwoLevel
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNearOptVague
+public import FormalResearch.ModularBootstrap.Mixtures.SourceWeakExtremal
+public import FormalResearch.ModularBootstrap.Mixtures.SourceCardyJacobian
+public import FormalResearch.ModularBootstrap.Mixtures.SourceClusterGeometry
+public import FormalResearch.ModularBootstrap.Mixtures.SourceOneLevelClusters
+public import FormalResearch.ModularBootstrap.Mixtures.SourceNearOptMoment
+public import FormalResearch.ModularBootstrap.Mixtures.SourceNearOptMass
 public import FormalResearch.ModularBootstrap.Mixtures.PmixJets
 public import FormalResearch.ModularBootstrap.Spin.SpinAxisTrace
 public import FormalResearch.ModularBootstrap.Spin.SpinCheb2D

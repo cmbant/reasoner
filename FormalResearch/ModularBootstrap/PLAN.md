@@ -81,7 +81,7 @@ planned; a proved proof step that is not part of the statement moves nothing (`c
   `pmix:smooth` (coefficient `1/2` for the paper's `3/8`); `pmix:floor-criterion` (atomic `lambda` only: `floor_criterion`, `floor_two_sided`); `pmix:vac` (`(1,0)`, `(2,1)`, one-sided limit); `pmix:punif`,
   `pmix:ramped`, `pmix:o1`, `pmix:weight`, `pmix:crossing`, `pmix:jets` (`pmix_jets_common`, `pmix_jensen_full`; inherits the `ctu:common-functional` regularisation scope), `int:repair`, `int:sonine` (integer weights `w >= 1`;
   Lean's constants differ from the paper's), `int:obstr` ((a) at `(H_w)`, for `FloorData`/`CommonSource` sources and finite mixtures; (b) partial in INT-S), `se:3.3`, `sr:cor`, `ds:farkas`, `ds:E1`,
-  `dsl:strip-fixed` (evenness of `G` and analyticity of `g` on `(-a',inf)` not stated), `ds:primal` (analyticity clause and class `(H_{w,lambda})`), `dsl:one-level-clusters`, `dsl:near-opt-mass` (`(H_w)` only; mixtures and dominated sources not ported), `pmix:duality` (see `ds:primal`), `pmix:rigidity` ((a); (b) at zero offset), `rem:corL`, `sd:R` (`spinDR` proves the Airy law of the dimension marginals; the
+  `dsl:strip-fixed` (evenness of `G` and analyticity of `g` on `(-a',inf)` not stated), `ds:primal` (analyticity clause and class `(H_{w,lambda})`), `dsl:one-level-clusters`, `dsl:near-opt-mass` (`(H_w)`, `CommonSource` (finitely atomic `FloorData` sources) and rebased mixtures; general dominated `lambda` and the `c_0^*` form of `dsl:d1-asym` not formalised), `pmix:duality` (see `ds:primal`), `pmix:rigidity` ((a); (b) at zero offset), `rem:corL`, `sd:R` (`spinDR` proves the Airy law of the dimension marginals; the
   `dsl:hb-mass` concentration bounds are not in Lean), `sr:P`,
   `sr:Sigma0`, `sr:Sigma`, `ctu:O1`, `ut:ideal`, `ut:IIF`, `ut:I`, `ut:III`, `ut:Vac`, `gt:2.4`-`gt:2.6` (the missing part is named
   in each row).
@@ -223,17 +223,15 @@ instance (5-8k) rather than a copy (15-25k). *Route note:* FIVE-L hard-wires Vir
 `virasoroBoas_holds`, `c0Star`, `gamma0`); add a small general chart/amplitude interface at the transfer boundary. `teb:quant_c1_near` is needed when `c0* >= 0`
 (a copy-adapt of `QuantC1Airy` in a new file, about 1.3k; `QuantC1Airy` is imported by Paper I and is not edited).
 
-**PA2** (headlines 2, 4; L). *Sources (2026-11-30):* the near-optimal vague limit and first-node spectral mass are done for
-`CommonSource` and rebased mixtures (`Mixtures/SourceNearOptVague`), and `bl:norm` for sources is done (`Mixtures/SourceBlnorm{,S}`:
-`hb_blnorm_src`, `hb_blnorm_s_src`, on the problem-independent layers `Blowup/NormLimitAbstract`, `NormLimitSAbstract`). Next: the source
-cluster stack (`dsl:one-level-clusters` (a), (b), `dsl:D1-exact`, `dsl:d1-asym`, `dsl:near-opt-mass`) on `hb_blnorm_src`, i.e. the
-`HbClusters*`/`HbMass*`/`OneLevel*` chain (about 5k, over `FixedWeightProblem`) generalised or ported to `CommonSource` (in progress on
-branch `lean-blnorm-src`). Open: `dsl:one-level-clusters`, `dsl:near-opt-mass` beyond `(H_w)` (done there: `one_level_clusters`,
-`one_level_near_opt_mass`), `sr:single-level`, `dsl:hb-clusters`, `dsl:hb-mass`. The cluster structure needs only the `O(1)` law; the
-exact first atom `d_1` and `(t_2^* - t_1^*) c^{-1/3}` need `c_0^*` (FIVE-W; it uses `rig:R`, not `bl:norm`). The HB forms (`dsl:hb-clusters`: inactive extra sites by `ds:primal` (d);
-`dsl:hb-mass`: raw masses on the fixed window and on shrinking windows `h_n = o(1)` by Markov on the moment bounds) need PM-3R.
-Needs W-P5, FIVE-W, PM-3R (HB forms). The terminal atom at an HB node (PM-3R + `ds:primal` + `bl:norm`) is the small subset INT-2HB
-needs; it does not wait for the rest of PA2.
+**PA2** (headlines 2, 4; L). *Done:* `dsl:one-level-clusters` (a), (b) and `dsl:near-opt-mass`/`dsl:D1-exact` at `(H_w)`
+(`one_level_clusters`, `one_level_near_opt_mass`) and for `CommonSource` and rebased mixtures (`Mixtures/SourceOneLevelClusters`,
+`SourceNearOptMass`, `SourceNearOptVague`: `src_one_level_clusters`, `src_one_level_near_opt_mass`,
+`mixture_one_level_near_opt_mass_rebased`, on `hb_blnorm_src`); the fixed-weight and source mass arguments share one proof
+(`HbMassWindowMoments`, `OneLevelMass`). *Open:* `sr:single-level`, `dsl:d1-asym` with `c_0^*` (the exact first atom `d_1` and
+`(t_2^* - t_1^*) c^{-1/3}` need FIVE-W; it uses `rig:R`, not `bl:norm`), and the HB forms `dsl:hb-clusters` (inactive extra sites by
+`ds:primal` (d)), `dsl:hb-mass` (raw masses on the fixed window and on shrinking windows `h_n = o(1)` by Markov on the moment bounds),
+which need PM-3R. Needs W-P5, FIVE-W, PM-3R (HB forms). The terminal atom at an HB node (PM-3R + `ds:primal` + `bl:norm`) is the small
+subset INT-2HB needs; it does not wait for the rest of PA2.
 *Route note:* the exact cluster count, spacing and ratio `d_1/(rho(T_V) J(T_V))` of `sr:single-level` do not need the `c_0^*` identification; only the
 exponential equivalent with `c_0^*` does. Do not gate PA2 wholesale on FIVE-W.
 
