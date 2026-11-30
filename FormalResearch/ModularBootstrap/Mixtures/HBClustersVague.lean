@@ -124,4 +124,39 @@ theorem hbSites_vague (K : ℕ) (hK : D.S.card ≤ K) {a b : ℝ}
 
 end vague
 
+/-- The lower bound on the support threshold needed by `hbSites_vague` for `τ_n = B_n - η_n` or any `τ_n ≥ B_n - η_n`
+with `η_n = o(c_n^{1/3})`, `η_n ≥ 0`. -/
+lemma hbSites_lower_of_sub_eta (prob : FixedWeightProblem) (D : ShellHBData) {c : ℕ → ℝ}
+    (hc : Tendsto c atTop atTop)
+    {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ}
+    (hs : ∀ i : HbNodes (shellHBToHermiteBiehlerData D), ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      |s i n - levelTime (-cStar * i.1) (c n)| ≤ ε * (c n) ^ ((1 : ℝ) / 3))
+    {η τ : ℕ → ℝ} (hη_o : Tendsto (fun n => η n / (c n) ^ ((1 : ℝ) / 3)) atTop (𝓝 0))
+    (hτ : ∀ᶠ n in atTop, constrainedThreshold prob (c n) (hbPrescribedSet s n) - η n ≤ τ n)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, levelTime (-cStar * D.tm - ε) (c n) ≤ τ n := by
+  have hε2 : 0 < ε / 2 := half_pos hε
+  have hsmall : ∀ᶠ n in atTop, η n / (c n) ^ ((1 : ℝ) / 3) < ε / 2 :=
+    hη_o.eventually (gt_mem_nhds hε2)
+  filter_upwards [hbSites_B_bounds D hc hs prob hε2, hsmall, hτ, hc.eventually_gt_atTop 0]
+    with n hB hsm hτn hcn
+  have h3 : 0 < (c n) ^ ((1 : ℝ) / 3) := Real.rpow_pos_of_pos hcn _
+  have hη : η n < ε / 2 * (c n) ^ ((1 : ℝ) / 3) := by
+    rwa [div_lt_iff₀ h3] at hsm
+  have e : levelTime (-cStar * D.tm - ε / 2) (c n) - levelTime (-cStar * D.tm - ε) (c n) =
+      ε / 2 * (c n) ^ ((1 : ℝ) / 3) := by
+    rw [levelTime_sub]; ring
+  linarith [hB.1]
+
+/-- The lower bound `B_n ≥ ξ̄ c_n - c_* t_m c_n^{1/3} - o(c_n^{1/3})` as the hypothesis of `hbSites_vague` with `τ = B`. -/
+lemma hbSites_lower_B (prob : FixedWeightProblem) (D : ShellHBData) {c : ℕ → ℝ}
+    (hc : Tendsto c atTop atTop)
+    {s : HbNodes (shellHBToHermiteBiehlerData D) → ℕ → ℝ}
+    (hs : ∀ i : HbNodes (shellHBToHermiteBiehlerData D), ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      |s i n - levelTime (-cStar * i.1) (c n)| ≤ ε * (c n) ^ ((1 : ℝ) / 3))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, levelTime (-cStar * D.tm - ε) (c n) ≤
+      constrainedThreshold prob (c n) (hbPrescribedSet s n) := by
+  filter_upwards [hbSites_B_bounds D hc hs prob hε] with n hn using hn.1
+
 end FormalResearch.ModularBootstrap.Mixtures
