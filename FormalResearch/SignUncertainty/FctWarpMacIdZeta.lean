@@ -25,7 +25,7 @@ namespace FormalResearch.SignUncertainty
 lemma zeta_ratio (KL : ℝ) (hKL : 0 ≤ KL) : ∃ s₀ Kz c₀ : ℝ, 0 < s₀ ∧ s₀ ≤ 1 / 10 ∧ 0 ≤ Kz ∧ 1 ≤ c₀ ∧
     ∀ {c L1 s τ : ℝ}, c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → 0 < s → s ≤ s₀ →
       3 * s / 4 < τ → τ < 5 * s / 4 →
-      1 / 2 ≤ ‖1 + zetaM c L1 τ‖ ∧ |‖1 + zetaM c L1 s‖ / ‖1 + zetaM c L1 τ‖ - 1| ≤ Kz * |s - τ| := by
+      1 / 2 ≤ ‖1 + zetaM c L1 τ‖ ∧ ‖1 + zetaM c L1 τ‖ ≤ 3 / 2 ∧ |‖1 + zetaM c L1 s‖ / ‖1 + zetaM c L1 τ‖ - 1| ≤ Kz * |s - τ| := by
   obtain ⟨A, cz, hA0, hcz, hz⟩ := zetaM_dev
   have hA00 := hA0 0
   have hA10 := hA0 1
@@ -60,7 +60,11 @@ lemma zeta_ratio (KL : ℝ) (hKL : 0 ≤ KL) : ∃ s₀ Kz c₀ : ℝ, 0 < s₀ 
     rw [norm_neg, sub_neg_eq_add] at this
     have h1 : ‖(1 : ℂ)‖ = 1 := norm_one
     linarith only [this, h1, hζ0]
-  refine ⟨hN, ?_⟩
+  have hNu : ‖1 + zetaM c L1 τ‖ ≤ 3 / 2 := by
+    have := norm_add_le (1 : ℂ) (zetaM c L1 τ)
+    rw [norm_one] at this
+    linarith only [this, hζ0]
+  refine ⟨hN, hNu, ?_⟩
   -- Lipschitz bound of `ζ` on the window
   have hdiff : ∀ x ∈ Icc (3 * s / 4) (5 * s / 4), DifferentiableAt ℝ (zetaM c L1) x := fun x hx =>
     ((hcd.contDiffAt (isOpen_Ioo.mem_nhds (hwin x hx))).differentiableAt (by simp))
