@@ -1,0 +1,276 @@
+module
+
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpChartChain
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpCubic
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpDeform
+
+/-!
+# C11 right tail: vertical arc in the `s`-chart plus the real ray, corner terms cancel
+
+C11 (2), `cts:regI-vdC`.  The right piece of the deformed contour is the vertical arc `Γ_arc^+ = s₁ + i[0,d]` traversed
+downwards from `P₀ = s₁ + id` to the corner `s₁` (integrated by parts in the `s`-chart, where the phase is exactly
+`â s + s³/3`, `upperIbp_cubic_arc`), followed by the real ray `u ≥ u₁ = V(s₁)` (integrated by parts in `u`,
+`phiDual_tail_ibp2`).  **Proved under explicit hypotheses**: the chart `V` (`C²`, with the phase identity
+`phiDual (V s) x' = â s + s³/3`), the real-ray amplitude data `OscAmpBound` (`upperAmp_edge_oscAmpBound`), the `s`-chart
+amplitude `g` (holomorphic, `g(s) = B(V s) V'(s)` on the real segment, `C²` bound on the arc: the named
+**Lemma-BC hypothesis**).  Conclusion: `-∫_{arc↑} + ∫_{ray} = -(iλ)⁻¹ F_g(P₀) + (iλ)⁻² F_H(P₀) + Rem`, `‖Rem‖ = O(λ⁻²)`
+with explicit constant; the corner terms at `s₁ ↔ u₁` cancel exactly (`oscBd_chart_value`, `oscHBd_chart_value`).
+-/
+
+@[expose] public section
+
+open Complex MeasureTheory Set Filter Topology
+open scoped Real Interval
+
+namespace FormalResearch.ModularBootstrap.FiveTerm
+
+open FormalResearch.Analysis.OscIbp
+open FormalResearch.SignUncertainty.CtOsc
+open FormalResearch.ModularBootstrap.Upper.Saddle
+
+noncomputable section
+
+/-- Imaginary part of the cubic phase on the vertical arc `s₁ + it`. -/
+lemma arc_phase_im (ah s₁ t : ℝ) :
+    ((ah : ℂ) * ((s₁ : ℂ) + (t : ℂ) * Complex.I) + ((s₁ : ℂ) + (t : ℂ) * Complex.I) ^ 3 / 3).im =
+      t * (ah + s₁ ^ 2 - t ^ 2 / 3) := by
+  simp only [pow_succ, pow_zero, one_mul, Complex.add_im, Complex.mul_im, Complex.add_re, Complex.mul_re,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.div_ofNat_im]
+  ring
+
+/-- Real part of `â + s²` on the vertical arc. -/
+lemma arc_deriv_re (ah s₁ t : ℝ) :
+    ((ah : ℂ) + ((s₁ : ℂ) + (t : ℂ) * Complex.I) ^ 2).re = ah + s₁ ^ 2 - t ^ 2 := by
+  simp only [pow_succ, pow_zero, one_mul, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, Complex.add_im, Complex.mul_im]
+  ring
+
+/-- **Corner cancellation.**  Class: proved.  At the corner `s₁ ↔ u₁ = V(s₁)` the two boundary functionals of the
+`s`-chart arc (cubic phase) coincide with those of the real ray in the `u`-variable. -/
+theorem corner_cancel {lam ah s₁ x' u₁ V1 V2 : ℝ} {B0 B1 gs gs1 : ℂ} {g : ℂ → ℂ}
+    (hg : g (s₁ : ℂ) = gs) (hg1 : deriv g (s₁ : ℂ) = gs1)
+    (hgs : gs = B0 * (V1 : ℂ)) (hgs1 : gs1 = B1 * (V1 : ℂ) ^ 2 + B0 * (V2 : ℂ))
+    (hV1 : V1 ≠ 0) (hϕ1 : (4 * π / 3) * (edgeF u₁ - x') ≠ 0)
+    (hc1 : (4 * π / 3) * (edgeF u₁ - x') * V1 = ah + s₁ ^ 2)
+    (hc2 : (4 * π / 3) * edgeF' u₁ * V1 ^ 2 + (4 * π / 3) * (edgeF u₁ - x') * V2 = 2 * s₁)
+    (hph : phiDual u₁ x' = ah * s₁ + s₁ ^ 3 / 3) :
+    oscBd lam g (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3) (s₁ : ℂ) =
+        B0 / (((4 * π / 3) * (edgeF u₁ - x' ) : ℝ) : ℂ) *
+          Complex.exp (Complex.I * ((lam * phiDual u₁ x' : ℝ) : ℂ)) ∧
+    oscBd lam (oscH g (deriv g) (fun s => (ah : ℂ) + s ^ 2) (fun s => 2 * s))
+        (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3) (s₁ : ℂ) =
+      ibpH (fun _ => B0) (fun _ => B1) (fun _ => (4 * π / 3) * (edgeF u₁ - x'))
+        (fun _ => (4 * π / 3) * edgeF' u₁) 0 / (((4 * π / 3) * (edgeF u₁ - x') : ℝ) : ℂ) *
+          Complex.exp (Complex.I * ((lam * phiDual u₁ x' : ℝ) : ℂ)) := by
+  have hE : oscE lam (fun s => (ah : ℂ) * s + s ^ 3 / 3) (s₁ : ℂ) =
+      Complex.exp (Complex.I * ((lam * phiDual u₁ x' : ℝ) : ℂ)) := by
+    unfold oscE
+    rw [hph]
+    congr 1
+    push_cast
+    ring
+  set p1 : ℝ := (4 * π / 3) * (edgeF u₁ - x') with hp1
+  set p2 : ℝ := (4 * π / 3) * edgeF' u₁ with hp2
+  have hp1C : (ah : ℂ) + (s₁ : ℂ) ^ 2 = (p1 : ℂ) * (V1 : ℂ) := by
+    have := congrArg (fun r : ℝ => (r : ℂ)) hc1
+    simpa [hp1] using this.symm
+  have hp2C : (2 : ℂ) * (s₁ : ℂ) = (p2 : ℂ) * (V1 : ℂ) ^ 2 + (p1 : ℂ) * (V2 : ℂ) := by
+    have := congrArg (fun r : ℝ => (r : ℂ)) hc2
+    simp only [hp1, hp2] at this ⊢
+    push_cast at this ⊢
+    linear_combination -this
+  have hV1C : (V1 : ℂ) ≠ 0 := by exact_mod_cast hV1
+  have hp1C0 : (p1 : ℂ) ≠ 0 := by exact_mod_cast hϕ1
+  constructor
+  · unfold oscBd
+    rw [hE, hg, hgs]
+    simp only []
+    rw [hp1C]
+    exact oscBd_chart_value hV1C hp1C0
+  · unfold oscBd
+    rw [hE]
+    simp only [oscH]
+    rw [hg, hg1, hgs, hgs1, hp1C]
+    have := oscHBd_chart_value (gv := B0) (g1v := B1) (φ1v := (p1 : ℂ)) (φ2v := (p2 : ℂ))
+      (Vp := (V1 : ℂ)) (Vpp := (V2 : ℂ))
+      (E := Complex.exp (Complex.I * ((lam * phiDual u₁ x' : ℝ) : ℂ))) hV1C hp1C0
+    unfold ibpH
+    rw [hp2C]
+    simpa using this
+
+/-- **C11 right tail: vertical arc in the `s`-chart + real ray, corner cancels.**  Class: proved under explicit
+hypotheses (the chart `V`, the real-ray amplitude `OscAmpBound`, and the `s`-chart amplitude `g` with its `C²` bound on the
+arc, the Lemma-BC hypothesis `hW`).
+
+Notation: `σ(t) = s₁ + it` (`0 ≤ t ≤ d`), `E_s = e^{iλ(â s + s³/3)}`, `ϕ(v) = phiDual v x'`, `u₁ = V(s₁)`,
+`ϕ1 = (4π/3)(F - x')`, `δ₁ = ϕ1(u₁)`.  Then
+`-∫_0^d g(σ t) i E_s(σ t) dt + ∫_{u₁}^∞ B e^{iλϕ} dv = -(iλ)⁻¹ F_g(σ d) + (iλ)⁻² F_H(σ d) + Rem`
+(`F_g = g E/φ_s'`, `F_H = (g/φ_s')' E/φ_s'` with `φ_s = â s + s³/3`), where `-∫_0^d g(σ t) i E_s dt` is the arc `P₀ = σ d → s₁`
+traversed downwards, and
+`‖Rem‖ ≤ λ⁻² (K_arc Wa d + L2/δ₁² + (3/2) K1/δ₁² + (1/2) K0 (2π/F'(u₁))/δ₁² + (4π/3) K0/δ₁³)`,
+`K_arc = m⁻² + 6ρ m⁻³ + 2 m⁻³ + 12 ρ² m⁻⁴`, `m = s₁²/4`, `ρ = 3 s₁/2`.
+Arc conditions: `-s₁²/2 ≤ â`, `0 ≤ d ≤ s₁/2` (these give `Im φ_s ≥ 0` and `|â + s²| ≥ m` on the arc). -/
+theorem upperIbp_right_tail {lam ah s₁ s₂ d x' Wa : ℝ} {V V1 V2 : ℝ → ℝ} {g : ℂ → ℂ} {U : Set ℂ}
+    {B B1 B2 : ℝ → ℂ} (hlam : 0 < lam) (hs₁ : 0 < s₁) (hs₁₂ : s₁ < s₂) (hd0 : 0 ≤ d) (hd : d ≤ s₁ / 2)
+    (hah : -(s₁ ^ 2 / 2) ≤ ah)
+    (hVd : ∀ s ∈ Ioo (-s₂) s₂, HasDerivAt V (V1 s) s) (hV1d : ∀ s ∈ Ioo (-s₂) s₂, HasDerivAt V1 (V2 s) s)
+    (hph : ∀ s ∈ Ioo (-s₂) s₂, phiDual (V s) x' = ah * s + s ^ 3 / 3) (hV1pos : 0 < V1 s₁)
+    (hu₁ : 0 < V s₁) (hx' : x' < edgeF (V s₁)) (hB : OscAmpBound (V s₁) B B1 B2)
+    (hint : IntegrableOn (fun v => B v * Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) (Ioi (V s₁)))
+    (hU : IsOpen U) (hg : DifferentiableOn ℂ g U)
+    (harc : ∀ t ∈ Icc (0 : ℝ) d, ((s₁ : ℂ) + (t : ℂ) * Complex.I) ∈ U)
+    (hlink : ∀ s ∈ Ioo (-s₂) s₂, g (s : ℂ) = B (V s) * (V1 s : ℂ))
+    (hW : ∀ t ∈ Icc (0 : ℝ) d, ‖g ((s₁ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧
+      ‖deriv g ((s₁ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧
+      ‖deriv (deriv g) ((s₁ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa) :
+    ∃ Rem : ℂ,
+      (-(∫ t in (0 : ℝ)..d, g ((s₁ : ℂ) + (t : ℂ) * Complex.I) * Complex.I *
+            Complex.exp (Complex.I * lam * ((ah : ℂ) * ((s₁ : ℂ) + (t : ℂ) * Complex.I) +
+              ((s₁ : ℂ) + (t : ℂ) * Complex.I) ^ 3 / 3))) +
+        ∫ v in Ioi (V s₁), B v * Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) =
+        -(1 / (Complex.I * lam)) *
+            oscBd lam g (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3)
+              ((s₁ : ℂ) + (d : ℂ) * Complex.I) +
+          (1 / (Complex.I * lam)) ^ 2 *
+            oscBd lam (oscH g (deriv g) (fun s => (ah : ℂ) + s ^ 2) (fun s => 2 * s))
+              (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3)
+              ((s₁ : ℂ) + (d : ℂ) * Complex.I) + Rem ∧
+      ‖Rem‖ ≤ (1 / lam ^ 2) *
+        (((1 / (s₁ ^ 2 / 4) ^ 2 + 3 * (2 * (3 * s₁ / 2)) / (s₁ ^ 2 / 4) ^ 3 + 2 / (s₁ ^ 2 / 4) ^ 3 +
+            3 * (2 * (3 * s₁ / 2)) ^ 2 / (s₁ ^ 2 / 4) ^ 4) * (Wa * d)) +
+          (hB.L2 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (3 / 2 : ℝ) * hB.K1 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (1 / 2 : ℝ) * hB.K0 * ((2 * π) / edgeF' (V s₁)) / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (4 * π / 3) * hB.K0 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 3)) := by
+  have hpi := Real.pi_pos
+  set σ : ℝ → ℂ := fun t => (s₁ : ℂ) + (t : ℂ) * Complex.I with hσ
+  have hs₁mem : s₁ ∈ Ioo (-s₂) s₂ := ⟨by linarith, hs₁₂⟩
+  -- the arc
+  have hσd : ∀ t : ℝ, HasDerivAt σ Complex.I t := by
+    intro t
+    have h1 : HasDerivAt (fun r : ℝ => (r : ℂ)) 1 t := (hasDerivAt_id t).ofReal_comp
+    have := (h1.mul_const Complex.I).const_add (s₁ : ℂ)
+    rw [one_mul] at this
+    exact this
+  have hσc : Continuous σ := by simp only [hσ]; fun_prop
+  have hdU : ∀ t ∈ Icc (0 : ℝ) d, HasDerivAt g (deriv g (σ t)) (σ t) := fun t ht =>
+    (hg.differentiableAt (hU.mem_nhds (harc t ht))).hasDerivAt
+  have hg1 := hg.deriv hU
+  have hg2 := hg1.deriv hU
+  have hd1U : ∀ t ∈ Icc (0 : ℝ) d, HasDerivAt (deriv g) (deriv (deriv g) (σ t)) (σ t) := fun t ht =>
+    (hg1.differentiableAt (hU.mem_nhds (harc t ht))).hasDerivAt
+  have hcg2 : ContinuousOn (fun t => deriv (deriv g) (σ t)) (Icc (0 : ℝ) d) :=
+    hg2.continuousOn.comp hσc.continuousOn (fun t ht => harc t ht)
+  have hm : 0 < s₁ ^ 2 / 4 := by positivity
+  have hIm : ∀ t ∈ Icc (0 : ℝ) d, 0 ≤ ((ah : ℂ) * σ t + σ t ^ 3 / 3).im := by
+    intro t ht
+    rw [hσ]
+    simp only []
+    rw [arc_phase_im]
+    have ht0 := ht.1
+    have htd : t ≤ s₁ / 2 := ht.2.trans hd
+    have : 0 ≤ ah + s₁ ^ 2 - t ^ 2 / 3 := by nlinarith only [hah, ht0, htd, hs₁]
+    exact mul_nonneg ht0 this
+  have hφ1 : ∀ t ∈ Icc (0 : ℝ) d, s₁ ^ 2 / 4 ≤ ‖(ah : ℂ) + σ t ^ 2‖ := by
+    intro t ht
+    have ht0 := ht.1
+    have htd : t ≤ s₁ / 2 := ht.2.trans hd
+    have hre := arc_deriv_re ah s₁ t
+    have h1 : s₁ ^ 2 / 4 ≤ ((ah : ℂ) + σ t ^ 2).re := by
+      rw [hσ]; simp only []; rw [hre]; nlinarith only [hah, ht0, htd, hs₁]
+    exact h1.trans (Complex.re_le_norm _)
+  have hρ : ∀ t ∈ Icc (0 : ℝ) d, ‖σ t‖ ≤ 3 * s₁ / 2 := by
+    intro t ht
+    have htd : t ≤ s₁ / 2 := ht.2.trans hd
+    have : ‖σ t‖ ≤ ‖(s₁ : ℂ)‖ + ‖(t : ℂ) * Complex.I‖ := norm_add_le _ _
+    have h2 : ‖(s₁ : ℂ)‖ = s₁ := by simp [abs_of_pos hs₁]
+    have h3 : ‖(t : ℂ) * Complex.I‖ = t := by simp [abs_of_nonneg ht.1]
+    rw [h2, h3] at this
+    linarith
+  obtain ⟨Rarc, hRarc, hRarcb⟩ := upperIbp_cubic_arc (lam := lam) hlam (ah : ℂ) hd0 (γ := σ)
+    (γ' := fun _ => Complex.I) (g := g) (g1 := deriv g) (g2 := deriv (deriv g)) (m := s₁ ^ 2 / 4)
+    (ρ := 3 * s₁ / 2) (w := fun _ => Wa) (fun t _ => hσd t) continuousOn_const hdU hd1U hcg2 hm hIm hφ1 hρ
+    (fun t ht => (hW t ht).1) (fun t ht => (hW t ht).2.1) (fun t ht => (hW t ht).2.2)
+    (continuous_const.intervalIntegrable _ _)
+  -- the ray
+  have hu₁le : V s₁ ≤ V s₁ := le_rfl
+  obtain ⟨hray, -, hrayb⟩ := phiDual_tail_ibp2 hu₁ hu₁le hlam hx' hB hint
+  -- the corner
+  have hBd : HasDerivAt B (B1 (V s₁)) (V s₁) := hB.hd1 (V s₁) (Set.mem_Ici.mpr le_rfl)
+  have hdV := hVd s₁ hs₁mem
+  have hdV1 := hV1d s₁ hs₁mem
+  have hgs1 : deriv g (s₁ : ℂ) = B1 (V s₁) * (V1 s₁ : ℂ) ^ 2 + B (V s₁) * (V2 s₁ : ℂ) := by
+    have hgd : HasDerivAt (fun r : ℝ => g (r : ℂ)) (deriv g (s₁ : ℂ)) s₁ :=
+      ((hg.differentiableAt (hU.mem_nhds (by simpa [hσ] using harc 0 ⟨le_rfl, hd0⟩))).hasDerivAt).comp_ofReal
+    have hB' : HasDerivAt (fun r => B (V r) * (V1 r : ℂ))
+        (B1 (V s₁) * (V1 s₁ : ℂ) * (V1 s₁ : ℂ) + B (V s₁) * (V2 s₁ : ℂ)) s₁ := by
+      have h1 : HasDerivAt (fun r => B (V r)) (B1 (V s₁) * (V1 s₁ : ℂ)) s₁ := by
+        have := HasDerivAt.scomp s₁ hBd hdV
+        rw [Complex.real_smul, mul_comm] at this
+        exact this
+      exact h1.mul hdV1.ofReal_comp
+    have heq : (fun r : ℝ => g (r : ℂ)) =ᶠ[𝓝 s₁] fun r => B (V r) * (V1 r : ℂ) := by
+      filter_upwards [Ioo_mem_nhds hs₁mem.1 hs₁mem.2] with r hr using hlink r hr
+    have := hgd.unique (hB'.congr_of_eventuallyEq heq)
+    rw [this]; ring
+  obtain ⟨hc1, hc2⟩ := chart_phase_derivs hVd hV1d hph hs₁mem
+  have hδpos : 0 < (4 * π / 3) * (edgeF (V s₁) - x') := by
+    have : 0 < edgeF (V s₁) - x' := by linarith
+    positivity
+  have hcorner := corner_cancel (lam := lam) (ah := ah) (s₁ := s₁) (x' := x') (u₁ := V s₁) (V1 := V1 s₁)
+    (V2 := V2 s₁) (B0 := B (V s₁)) (B1 := B1 (V s₁)) (gs := g (s₁ : ℂ)) (gs1 := deriv g (s₁ : ℂ)) (g := g)
+    rfl rfl (hlink s₁ hs₁mem) (by rw [hgs1]) hV1pos.ne' hδpos.ne' hc1 hc2 (hph s₁ hs₁mem)
+  have hσ0 : σ 0 = (s₁ : ℂ) := by simp [hσ]
+  have hσd' : σ d = (s₁ : ℂ) + (d : ℂ) * Complex.I := rfl
+  have key : ∃ Q : ℂ, (∫ v in Ioi (V s₁), B v * Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) =
+      -(1 / (Complex.I * (lam : ℂ))) * (B (V s₁) / (((4 * π / 3) * (edgeF (V s₁) - x') : ℝ) : ℂ) *
+          Complex.exp (Complex.I * ((lam * phiDual (V s₁) x' : ℝ) : ℂ))) +
+        (1 / (Complex.I * (lam : ℂ))) ^ 2 *
+          (ibpH B B1 (fun v => (4 * π / 3) * (edgeF v - x')) (fun v => (4 * π / 3) * edgeF' v) (V s₁) /
+              (((4 * π / 3) * (edgeF (V s₁) - x') : ℝ) : ℂ) *
+            Complex.exp (Complex.I * ((lam * phiDual (V s₁) x' : ℝ) : ℂ))) +
+        (1 / (Complex.I * (lam : ℂ))) ^ 2 * Q ∧
+      ‖Q‖ ≤ hB.L2 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (3 / 2 : ℝ) * hB.K1 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (1 / 2 : ℝ) * hB.K0 * ((2 * π) / edgeF' (V s₁)) / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (4 * π / 3) * hB.K0 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 3 :=
+    ⟨_, hray, hrayb⟩
+  obtain ⟨Q, hQ, hQb⟩ := key
+  have hnorm2 : ‖(1 / (Complex.I * (lam : ℂ))) ^ 2‖ = 1 / lam ^ 2 := by
+    rw [norm_pow, norm_div, norm_one, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
+      Real.norm_of_nonneg hlam.le]
+    simp
+  refine ⟨-Rarc + (1 / (Complex.I * (lam : ℂ))) ^ 2 * Q, ?_, ?_⟩
+  · rw [hQ, hRarc, hσ0, hcorner.1, hcorner.2]
+    have e1 : ibpH (fun _ : ℝ => B (V s₁)) (fun _ : ℝ => B1 (V s₁)) (fun _ : ℝ => (4 * π / 3) * (edgeF (V s₁) - x'))
+        (fun _ : ℝ => (4 * π / 3) * edgeF' (V s₁)) 0 =
+        ibpH B B1 (fun v => (4 * π / 3) * (edgeF v - x')) (fun v => (4 * π / 3) * edgeF' v) (V s₁) := rfl
+    rw [e1]
+    simp only [hσd']
+    ring
+  · have hint0 : (∫ _t in (0 : ℝ)..d, Wa * ‖Complex.I‖) = Wa * d := by
+      rw [Complex.norm_I, mul_one, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm]
+    rw [hint0] at hRarcb
+    calc ‖-Rarc + (1 / (Complex.I * (lam : ℂ))) ^ 2 * Q‖ ≤ ‖-Rarc‖ + ‖(1 / (Complex.I * (lam : ℂ))) ^ 2 * Q‖ :=
+          norm_add_le _ _
+      _ = ‖Rarc‖ + (1 / lam ^ 2) * ‖Q‖ := by rw [norm_neg, norm_mul, hnorm2]
+      _ ≤ (1 / lam ^ 2) * ((1 / (s₁ ^ 2 / 4) ^ 2 + 3 * (2 * (3 * s₁ / 2)) / (s₁ ^ 2 / 4) ^ 3 + 2 / (s₁ ^ 2 / 4) ^ 3 +
+            3 * (2 * (3 * s₁ / 2)) ^ 2 / (s₁ ^ 2 / 4) ^ 4) * (Wa * d)) +
+          (1 / lam ^ 2) * (hB.L2 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (3 / 2 : ℝ) * hB.K1 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (1 / 2 : ℝ) * hB.K0 * ((2 * π) / edgeF' (V s₁)) / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (4 * π / 3) * hB.K0 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 3) := by
+          refine add_le_add hRarcb (mul_le_mul_of_nonneg_left hQb (by positivity))
+      _ = _ := by ring
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_right_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperIbp_right_tail
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.corner_cancel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms corner_cancel
+
+end
+
+end FormalResearch.ModularBootstrap.FiveTerm
