@@ -55,7 +55,7 @@ Quot.sound]`.
   `fixedWeight_chartCompactness`); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
 **Counts** (recounted from Appendix A). 268 stated results (label rows; several labels on one result are one row). State on `master`:
-**130 done, 59 partial, 48 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
+**131 done, 59 partial, 47 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
 `dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
@@ -79,13 +79,12 @@ planned; a proved proof step that is not part of the statement moves nothing (`c
   `ctu:common-functional` (general amplitude: defect, minimum and equality in Lean; regularisation only the bound for `eps` in `(0,1)`, not the two-sided `D_eps` estimates or smoothness at `z = 1`); `ctu:jets` ((b), (c) at every `w >= 1`; (a) with `G_{A,4}` defined through the strip transform, its identification with `exp L_f(P(z))` and the `z^2` coefficient not stated); `cts:involution` (weaker endpoint bound near `+-i`); `bl:norm` (`u`- and `s`-variable; node data a hypothesis at general `(P,Q)`);
   `pmix:smooth` (coefficient `1/2` for the paper's `3/8`); `pmix:vac` (`(1,0)`, `(2,1)`, one-sided limit); `pmix:punif`,
   `pmix:ramped`, `pmix:o1`, `pmix:weight`, `pmix:crossing`, `pmix:jets` (`pmix_jets_common`, `pmix_jensen_full`; inherits the `ctu:common-functional` regularisation scope), `int:repair`, `int:sonine` (integer weights `w >= 1`;
-  Lean's constants differ from the paper's), `int:obstr` ((a) at `(H_w)`), `se:3.3`, `sr:cor`, `ds:farkas`, `ds:E1`,
+  Lean's constants differ from the paper's), `int:obstr` ((a) at `(H_w)`, for `FloorData`/`CommonSource` sources and finite mixtures; (b) partial in INT-S), `se:3.3`, `sr:cor`, `ds:farkas`, `ds:E1`,
   `dsl:strip-fixed` (evenness of `G` and analyticity of `g` on `(-a',inf)` not stated), `ds:primal` (analyticity clause and class `(H_{w,lambda})`), `dsl:one-level-clusters`, `dsl:near-opt-mass` (`(H_w)` only; mixtures and dominated sources not ported), `pmix:duality` (see `ds:primal`), `pmix:rigidity` ((a); (b) at zero offset), `rem:corL`, `sd:R` (`spinDR` proves the Airy law of the dimension marginals; the
   `dsl:hb-mass` concentration bounds are not in Lean), `sr:P`,
   `sr:Sigma0`, `sr:Sigma`, `ctu:O1`, `ut:ideal`, `ut:IIF`, `ut:I`, `ut:III`, `ut:Vac`, `gt:2.4`-`gt:2.6` (the missing part is named
   in each row).
-- *Planned although Lean has a related object or step:* `ctu:piece4` (Virasoro jets only; the general-amplitude jets are `ctu:jets`); `int:cheb` (Lean
-  has the floor `8 N^{5/2}` of `int:cheb-explicit`, not `640 N^2`); `ctl:dyadic` (exponent bookkeeping, Markov selection
+- *Planned although Lean has a related object or step:* `ctu:piece4` (Virasoro jets only; the general-amplitude jets are `ctu:jets`); `ctl:dyadic` (exponent bookkeeping, Markov selection
   and the top-scale moments `virasoro_top_moments`; the multiscale bootstrap is off the headline path).
 - *Done although proved in a different form:* `cts:langer` (`lowerLangerPhase_holds` links the chart to the comb phase on the real
   band); `cts:main` (Virasoro data; the decimal `-0.0713...` is numerical); `cts:tip-shared` (every part, `cts:BC-id` under the
@@ -177,14 +176,14 @@ upper side (FIVE-U) and general weight (FIVE-W).
    `int:strict-weak` mixture and dominated-source clauses (`pmix:rebase`, `pmix:o1`; PM-5 `pmix:dominated`). The sharp law at general `m_0`
    is INT-2HB (section 2.1): the direct reserve proof needs only PM-3R vague convergence, `ds:primal`, `bl:norm` and `int:reserve-var`;
    no `ut:ideal` at general `m`, no repair comb.
-2. *INT-3 `int:main` (M):* the integer-gap bound needs INT-1, INT-2 (done at `(H_w)`), INT-T (quadratic `int:cheb` still missing), W-P6.
+2. *INT-3 `int:main` (M):* the integer-gap bound needs INT-1, INT-2 (done at `(H_w)`), INT-T (quadratic `int:cheb` done: `cheb_filtered`), W-P6.
    *Staging:* `int:hb-integer` needs only a polynomial floor on the wide initial ray cell (room `exp(C n^{2/3})`), so check the proved
    `8 N^{5/2}` floor of `int:cheb-explicit` first; the exact `n^{17/6}/log^2 n` prefactor of `int:main` genuinely needs the quadratic
    floor at order `O(n/log n)`, so a weaker polynomial prefactor gives all-orders agreement but leaves the displayed bound partial. The statement also has the
    cluster-mass equivalents in fixed Airy windows and the exponential concentration `|t - t^*_{k,n}| <= e^{-alpha n}`
    (`alpha < L(xi_*)` for `k = 1`, `< L(xi_*)/2` for `k > 1`), via `dsl:one-level-clusters`, `dsl:hb-mass` (PA2); the
    five-term corollary needs FIVE-W.
-3. *INT-4 for mixtures/common sources (S-M):* PM-4 and PA1 are done at every fixed charge, so `int:obstr`(a) can be rerun over `SourceDualSetupCore`.
+3. *INT-4 (a) for sources and mixtures:* done (`Integrality/IntegerObstructionSrc`). Optional: rederive the fixed-weight `int_obstr_a` from `int_obstr_a_floor` (needs an `AdmissibleCrossingMeasure prob` <-> `SourceCrossingMeasure (ShiftSource.ofProblem prob)` equivalence), removing the parallel proof.
 4. *INT-7 `int:cont-spin`, SPIN-Z* (SPIN-S4 and the rest of INT-S are done; section 2.1). SD-AG beyond SPIN-M stays below integer
    spin and the five-term work; when taken up: radial Fourier parity via `(I +- F)/2` on the radial subspace, Gaussian span from
    `Crossing/MehlerOddClosure`, cutoff removal factored out of `FoldTip/WindowPairing` (keep the `SeqDesign` wrapper), Gaussian
@@ -360,11 +359,7 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
   with that route's constants and says so; the paper's form stays the default.
 - Needs SPIN-S4 (done), SPIN-D (done).
 
-**INT-T, rest** (headline 1; L, about 3.6k done of 8-12k). `int:cheb` at the paper's floor `640 N^2` (filtered inverse on the
-oversampled grid: `Corr (2(M+1)) M R` for `R >= 320` by a de la Vallée-Poussin taper, `L^1` norms of the `K_j`, a contraction on
-the `l^infty` cube; no obstruction known, 1.5-2.5k). *Route note:* the paper's polynomial prefactor in `int:main` needs the quadratic Chebyshev floor, so
-`int:cheb` (quadratic floor; the constant 640 may be a larger fixed constant) is kept for the exact claim; `int:cheb-explicit` (`8 N^{5/2}`) is an interim
-route giving the same exponential rates but the prefactor `n^{10/3}/(log n)^{5/2}` (unchecked); `int:sonine` and `int:repair` for real `w >= 1` (Lean has
+**INT-T, rest** (headline 1; L, about 5.1k done). `int:cheb` is **done** at the paper's floor `640 N^2` (`cheb_filtered`, `corr_filtered`, `Integrality/{FejerKernel,FilteredKernel,CorrFiltered,ChebFiltered}`), so `int:main`'s polynomial prefactor can use the quadratic floor. Remaining: `int:sonine` and `int:repair` for real `w >= 1` (Lean has
 integer `w` only, `Integrality/{WeberLaplace,HankelSonine,RepairHankel}`, with `max 4 (2048 pi^2 B^2 e^{16 pi B})` for the
 `int:sonine` bound in place of the paper's constants; the real-weight route compresses the Hankel operator at real `w >= 1/2`,
 since PRs 299/301). INT-R uses the abstract projection repair (real `w >= 1`); INT-R0
@@ -382,7 +377,7 @@ actual repair prerequisites, e.g. `int:shell-inv`); `int:hb-integer`'s gap adds 
 section 1.1); the cluster clauses need PA2 (`dsl:one-level-clusters`, `dsl:hb-mass`, `dsl:near-opt-mass`); the five-term corollary
 needs FIVE-W (`ctu:main`).
 
-**INT-4** (headline 1; M). `int:obstr`(a): **done at `(H_w)`** (`Integrality/IntegerObstruction.lean`: `int_obstr_a`, `int_obstr_a_primal`; supremal integer gap attained, `Delta^Z = Delta^R` iff some attaining real measure is integer-weighted, and at every fixed charge `12 S <= c~` strictness iff every attaining real measure has a non-integer atom); mixtures/common sources: rerun over `SourceDualSetupCore` now that PM-4 is done; (b), swap-invariant spin cones, is partial in INT-S (`int_obstr_b`, `int_obstr_b_sym`).
+**INT-4** (headline 1; M). `int:obstr`(a): **done at `(H_w)`** (`Integrality/IntegerObstruction.lean`: `int_obstr_a`, `int_obstr_a_primal`), **and for sources and mixtures** (`Integrality/IntegerObstructionSrc.lean`: `int_obstr_a_floor`, `int_obstr_a_src`, `int_obstr_a_mixture` and their `_primal` forms; `FloorData`/`CommonSource` at `12 a_0 <= c~`, mixtures at the rebased charge; general non-atomic `lambda` not formalised; supremal integer gap attained, `Delta^Z = Delta^R` iff some attaining real measure is integer-weighted, and at every fixed charge `12 S <= c~` strictness iff every attaining real measure has a non-integer atom); (b), swap-invariant spin cones, is partial in INT-S (`int_obstr_b`, `int_obstr_b_sym`).
 
 **INT-S** (headline 1; L). **Done:** `int:axis-trace` (`spin_axis_trace`, slightly stronger than the paper), `int:cheb2d-explicit` (`cheb2d_explicit`).
 **Partial:** `int:cos2d-repair` (`cos2d_repair`: existence of a crossing-exact continuous exterior density with the `(int:r2d-bound)` estimate, using
@@ -497,8 +492,8 @@ W-T2w general m -> PM-T (pmix:hbphase, pmix:hbtap, general-m transfer)          
 
 | wave | open packages | why |
 |---|---|---|
-| 1 | SLK rest (node-data bridge, HB lower theorem), INT-T rest, PM-1 rest, PM-S0, AS1 real converse (Paper I) | no open parent |
-| 2 | FIVE-U, INT-2, INT-4 for sources, PM-2 rest | need wave 1 at most |
+| 1 | SLK rest (node-data bridge, HB lower theorem), INT-T rest (real-weight `int:sonine`/`int:repair`), PM-1 rest, PM-S0, AS1 real converse (Paper I) | no open parent |
+| 2 | FIVE-U, INT-2, PM-2 rest | need wave 1 at most |
 | 3 | FIVE-W | |
 | 4 | PA2 one-level, INT-3 (gap part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
 | HB lane 1 | AS1 real, ideal cutoff wrapper, PM-3A; node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
@@ -837,12 +832,12 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   `A_2 < A_2^*`, offset `R_off`, `pmix:D1` log asymptotic, rebase transfer to the original `n`; (c) is PM-3 (PM-3A, PM-3R).
 
 ### 7.8 Integrality
-- **INT** (`int:int-closed`, `int:shell-inv`, `int:cheb-explicit`, `int:repair-identity` done; `int:reserve` and `int:atom` done; `int:obstr`, `int:repair`,
-  `int:sonine`, `int:hb-reserve`, `int:strict-weak` partial; `int:cheb`, `int:main`, `int:hb-integer`
+- **INT** (`int:int-closed`, `int:shell-inv`, `int:cheb`, `int:cheb-explicit`, `int:repair-identity` done; `int:reserve` and `int:atom` done; `int:obstr`, `int:repair`,
+  `int:sonine`, `int:hb-reserve`, `int:strict-weak` partial; `int:main`, `int:hb-integer`
   planned). `int:int-closed` for proper metric spaces (the paper's closed `Y ⊆ R^d` is a special case); `int:shell-inv` with the
   cell step a hypothesis (as in the paper's use), Lean stage `j` = paper `k-1`, `nu_Z` a `Measure.sum` (merging coincident atoms
   not formalised); `int:repair-identity` with the existence of `f` from `||P U P|| < 1` a hypothesis; `int:repair` and `int:sonine`: proved at integer weights `w >= 1` only (paper: real `w >= 1`, real `w >= 1/2`), parts (1)-(3) of `int:repair` by `hankel_repair` with constant `sonineRepairConst` (Weber's integral `weber_laplace`, radial Fourier concentration `fourier_concentration_radial`, `hankelSonine_inv` with bound `max 4 (2048 pi^2 B^2 e^{16 pi B})` in place of the paper's constants; the Taylor core is `hankelDual_bound`, `int:Hw-eta` in the `1/m!` form) in `Integrality/{WeberLaplace,SlitMaxMod,FourierConcentration,RadialConcentration,HankelFourier,HankelSonine,RepairHankel}.lean`; `int:atom` done (abstract floor `W`, as in the paper) in `Integrality/{AtomBounds,AtomCell,Atom}.lean` (`int_atom_common`, `int_atom_cheb_explicit`, `int_atom_fixedWeight`); `int:obstr`(a) done at `(H_w)` (`int_obstr_a`,
-  `int_obstr_a_primal` in `Integrality/IntegerObstruction.lean`, every fixed charge `12 S <= c~`), mixtures/common sources can now be rerun over PM-4,
+  `int_obstr_a_primal` in `Integrality/IntegerObstruction.lean`, every fixed charge `12 S <= c~`) and for `FloorData`/`CommonSource` sources and finite mixtures (`Integrality/IntegerObstructionSrc.lean`),
   and (b) is partial (INTS). INT-2 at `(H_w)`, `m_0 = 1` (`Integrality/Reserve{Core,Measure,Sharp,SharpHelpers}`): `int_reserve_lower_testClass` (uniform for
   `0 < eta <= H c`, `H = o(c^{1/3})`, no lower restriction on `eta`; terminal-atom argument), `int_reserve_lower_const`, `int_reserve_measure`,
   `int_reserve_measure_const` (`int:reserve`, `int:res-bound`, `int:res-meas`: done at `(H_w)`); `int_reserve_sharp`, `int_reserve_upper_witness`
@@ -941,9 +936,9 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - D / ESD: `esd:asym`, `esd:hankel`, `esd:global`, `esd:phase`, `esd:lemmap`, `esd:lemma`
 
 **`integrality.tex`** (14)
-- D / INT: `int:int-closed`, `int:shell-inv`, `int:cheb-explicit`, `int:repair-identity`, `int:atom`, `int:reserve`
+- D / INT: `int:int-closed`, `int:shell-inv`, `int:cheb`, `int:cheb-explicit`, `int:repair-identity`, `int:atom`, `int:reserve`
 - P / INT: `int:repair`, `int:obstr`, `int:sonine`, `int:hb-reserve`, `int:strict-weak`
-- PL / INT: `int:cheb`, `int:main`, `int:hb-integer`
+- PL / INT: `int:main`, `int:hb-integer`
 
 **`integrality_lattice.tex`** (5)
 - NP / INTL: `int:lat-reserve`, `int:poinc`, `int:amgm-floor`, `int:lat-repair`, `int:int-spin`
