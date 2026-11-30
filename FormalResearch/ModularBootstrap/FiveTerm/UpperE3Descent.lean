@@ -77,7 +77,7 @@ theorem slit_two_saddle {δ C₃ C₄ M M' : ℝ} (hδ : 0 < δ) (hC₃ : 0 ≤ 
         0 < ud → ud ≤ saddleU₀ δ C₃ M M' x → ud < h → h ≤ δ → 8 * M ≤ n * ud * mX x →
         (∀ z : ℂ, |z.im - 1 / 2| < h → AnalyticAt ℂ A z) →
         (∀ z : ℂ, edgeV x / 2 ≤ z.re → |z.im - 1 / 2| ≤ saddleU₀ δ C₃ M M' x → AnalyticAt ℂ A z) →
-        GrowthHyp δ C₃ M M' K x A →
+        GrowthHyp δ C₃ M M' K x ud A →
         Integrable (fun v : ℝ => saddleIntegrand Φ₀ x n A ((v : ℂ) + Complex.I / 2)) →
         Tendsto (fun R : ℝ => ∫ t in (1 / 2 - saddleU₀ δ C₃ M M' x : ℝ)..(1 / 2),
           saddleIntegrand Φ₀ x n A ((R : ℂ) + (t : ℂ) * Complex.I)) atTop (𝓝 0) →
@@ -122,7 +122,7 @@ theorem slit_two_saddle {δ C₃ C₄ M M' : ℝ} (hδ : 0 < δ) (hC₃ : 0 ≤ 
   have hAd_pos : 0 < Ad := by positivity
   have hAo_pos : 0 < Ao := by positivity
   have hKA : 0 ≤ K * ‖A (bX x)‖ := by
-    have := hG (bX x) (by simp [bX, hvx.le]) (by simp [bX]; exact hu₀pos.le)
+    have := hG (bX x) (by simp [bX, hvx.le]) (by simp [bX]; exact hu₀pos.le) (Or.inr (by simp [bX]; linarith))
     have hK : 0 ≤ K * ‖A (bX x)‖ * Real.exp (M * ‖bX x - bX x‖) := (norm_nonneg _).trans this
     simpa using hK
   have hlargeo : 8 * M ≤ n * u₀ * mX x := by
@@ -147,7 +147,7 @@ theorem slit_two_saddle {δ C₃ C₄ M M' : ℝ} (hδ : 0 < δ) (hC₃ : 0 ≤ 
       exact (ContinuousAt.comp (f := fun v : ℝ => (v : ℂ) + Complex.I * ((1 / 2 - u₀ : ℝ) : ℂ))
         hz.continuousAt hc.continuousAt).continuousWithinAt
     · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun v hv => ?_)
-      exact out_point hδ hC₃ hM hx hn hΦ hG hlargeo (le_of_lt hv)
+      exact out_point (ud := ud) hδ hC₃ hM hx hn hΦ hG hlargeo (le_of_lt hv)
   have hOutT := intervalIntegral_tendsto_integral_Ioi (edgeV x + u₀) hOutInt tendsto_id
   have hEdgeT := intervalIntegral_tendsto_integral_Ioi (0 : ℝ) hint.integrableOn tendsto_id
   set V0 := Complex.I * ∫ t in (1 / 2 : ℝ)..(1 / 2 + ud), f (((0 : ℝ) : ℂ) + (t : ℂ) * Complex.I) with hV0
@@ -195,11 +195,11 @@ theorem slit_two_saddle {δ C₃ C₄ M M' : ℝ} (hδ : 0 < δ) (hC₃ : 0 ≤ 
   -- bounds
   have hV0re : V0.re = 0 := re_vert_axis (f := f) (h := h) (hud.trans hudh) hudh hfdip hrefl hud.le
   have hHd : ‖Hd‖ ≤ K * ‖A (bX x)‖ * (Real.exp (-Ad * u₀) / Ad) :=
-    horiz_bound hδ hC₃ hM hx hn hΦ hG hud hlarge le_rfl hudu le_rfl (by positivity) (by linarith)
+    horiz_bound hδ hC₃ hM hx hn hΦ hG hud hlarge le_rfl hudu le_rfl (by positivity) (by linarith) (Or.inl le_rfl)
   have hHu : ‖Hu‖ ≤ K * ‖A (bX x)‖ * (Real.exp (-Ad * u₀) / Ad) :=
-    horiz_bound hδ hC₃ hM hx hn hΦ hG hud hlarge hudu le_rfl (by positivity) (by linarith) le_rfl
+    horiz_bound hδ hC₃ hM hx hn hΦ hG hud hlarge hudu le_rfl (by positivity) (by linarith) le_rfl (Or.inr le_rfl)
   have hV1 : ‖V1‖ ≤ u₀ * (K * ‖A (bX x)‖ * Real.exp (-Ad * u₀)) :=
-    vert_bound hδ hC₃ hM hx hn hΦ hG hud hlarge (by positivity) (by linarith) hudu
+    vert_bound hδ hC₃ hM hx hn hΦ hG hud hlarge (by positivity) (by linarith) hudu le_rfl
   have hOut : ‖OutInf‖ ≤ K * ‖A (bX x)‖ * (Real.exp (-Ao * u₀) / Ao) := by
     refine le_of_tendsto hOutT.norm ?_
     filter_upwards [eventually_ge_atTop (edgeV x + u₀)] with R hR
