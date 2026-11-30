@@ -57,7 +57,7 @@ lemma band_sums_le_src_thr {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R 
         Q.closedBall_subset_psiDom hc'_pos (by
           rw [mem_closedBall_zero_iff, Complex.norm_real, Real.norm_eq_abs]; exact abs_le.mpr hv))
   have hL1_A2 : ∫ u in (-(Q.AC c' ^ 2))..(Q.AC c' ^ 2),
-      ‖psiTildeSrc C.src c' g (u : ℂ)‖ ≤ 1 := (Q.part3 hc' hg).2.1
+      ‖psiTildeSrc C.src c' g (u : ℂ)‖ ≤ 1 := (Q.part3 hc' (Q.isSlackZero hc' hg)).2.1
   have h_abs_int_le : ∀ {a b : ℝ}, -(Q.AC c' ^ 2) ≤ a → a ≤ b → b ≤ Q.AC c' ^ 2 →
       |∫ u in a..b, (psiTildeSrc C.src c' g (u : ℂ)).re| ≤ 1 := by
     intro a b ha0 hab hb0

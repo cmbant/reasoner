@@ -156,7 +156,7 @@ theorem twoEdgeInstance_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
       linarith [hRs₁, hRs_bd]
     -- Lemma Q at full scale
     obtain ⟨hM_pos, hdl_bd, hdl_half, hT_A2⟩ := hQ1 hc'_Q1 hg
-    have hQ3 := Q.part3 hc'_Qenv hg
+    have hQ3 := Q.part3 hc'_Qenv (Q.isSlackZero hc'_Qenv hg)
     have hz2_a2 : -(Q.AC c' ^ 2) < clarkNode (clarkAngle u₁) 2 := by linarith
     have hm1 : -(Q.AC c' ^ 2) ∈ Icc (-(Q.AC c' ^ 2)) (Q.AC c' ^ 2) := ⟨le_rfl, by linarith⟩
     have hm2 : clarkNode (clarkAngle u₁) 2 ∈ Icc (-(Q.AC c' ^ 2)) (Q.AC c' ^ 2) :=

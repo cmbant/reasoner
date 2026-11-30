@@ -186,7 +186,7 @@ theorem twoEdgeInstance_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
       rw [chartACAt_sq b c' hc'_pos.le]; linarith
     obtain ⟨hM_pos, hdl_bd, hdl_half, hT_A2⟩ := hQ1 hc'_Q1 hg
     have hpart2 := Q.part2 hc'_Q hg.1 hM_pos
-    have hpart3 := Q.part3 hc'_Q hg
+    have hpart3 := Q.part3 hc'_Q (Q.isSlackZero hc'_Q hg)
     have ha1_le_A2 : |airyZero 1| ≤ Q.AC c' ^ 2 := by
       rw [abs_of_neg (by linarith)]; linarith
     have hT_lt_a1_neg : T < virasoroDeltaChart c' (-Q.AC c' ^ 2) := by
@@ -220,7 +220,7 @@ theorem twoEdgeInstance_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
         exact hpart3.1 x hx_abs hΔ_le
       · have hpart3_lo := hpart3.2.2.2.1 hT_lt_a1_neg hT_A2.le
         have hlo := hpart3_lo.2.2
-        change 1 / 2 - deltaLobeSrc C.src Q.r_1 c' g ≤
+        change (1 - 0) / 2 - deltaLobeSrc C.src Q.r_1 c' g ≤
           ∫ (u : ℝ) in virasoroUT c' T..(Q.AC c' ^ 2), max 0 (-(psiTildeSrc C.src c' g ↑u).re) at hlo
         linarith [hlo, hdl_bd]
       · intro R' hR'_mem hR'_uT
@@ -228,7 +228,7 @@ theorem twoEdgeInstance_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
           rw [← huT_eq]
           exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
             ⟨by linarith [hR'_mem.2], by linarith [hR'_mem.1]⟩ huT_mem hR'_uT
-        exact (hpart3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_ΔR').2.trans hdl_bd
+        exact le_trans (hpart3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_ΔR').2 (by linarith [hdl_bd])
     obtain ⟨I, hI⟩ := bootstrapHB_of_YVForSrc Q hb_pos hb_le hC_fb hc_YV hYVat hC_gap hκ_gap
       hc'_Q hc'_YV h_c12 (by linarith [h_b48]) hς_half hς_arc hg hdl_bd hdl_half hT_A2 hT_lt hB2
     exact ⟨ha1_lt_uT, abs_le.mpr huT_mem, huT_eq, I, hI⟩

@@ -155,7 +155,7 @@ private lemma pnodes_two_nodes_lowerClark {α c' R T ℓ : ℝ} {N : ℕ}
       exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
         ⟨by linarith, by linarith⟩ ⟨by linarith, huT_AC⟩ harg_le
     have hΨ_nn : 0 ≤ (psiTildeSrc C.src c' g ((clarkNode α n + ℓ : ℝ) : ℂ)).re :=
-      (Q.part3 hc' hg).1 (clarkNode α n + ℓ) harg_abs hT_le_Δ
+      (Q.part3 hc' (Q.isSlackZero hc' hg)).1 (clarkNode α n + ℓ) harg_abs hT_le_Δ
     have hpow_nn : 0 ≤ (1 + clarkNode α n / R) ^ (k + 1) := by
       refine pow_nonneg ?_ _
       rw [show (1 : ℝ) + clarkNode α n / R = (R + clarkNode α n) / R by field_simp [hR_pos.ne'] ]
@@ -256,7 +256,7 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T : ℝ} {N : ℕ} {δ κ C₁ : �
     hT_A2 hT_z2
   set u_T := virasoroUT c' T with hu_T
   have huT_nn : 0 ≤ (psiTildeSrc C.src c' g (u_T : ℂ)).re :=
-    (Q.part3 hc' hg).1 u_T (abs_le.mpr ⟨by linarith, huT_AC⟩) huT_Δ.ge
+    (Q.part3 hc' (Q.isSlackZero hc' hg)).1 u_T (abs_le.mpr ⟨by linarith, huT_AC⟩) huT_Δ.ge
   have hx_le : u_T - clarkNode α 2 ≤ min δ 1 := hB2.xtilde_le
   have hdom1 : ∀ t ∈ Icc (clarkNode α 1 - 1) (clarkNode α 1 + 1), |t| ≤ Q.AC c' ^ 2 := by
     intro t ht
@@ -267,7 +267,7 @@ theorem pnodes_lb_and_thetaClark_src {α c' R T : ℝ} {N : ℕ} {δ κ C₁ : �
     intro t ht
     exact abs_le.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
   have hz2_nn : 0 ≤ (psiTildeSrc C.src c' g (clarkNode α 2 : ℂ)).re :=
-    (Q.part3 hc' hg).1 (clarkNode α 2) (abs_le.mpr ⟨by linarith, by linarith⟩) hT_z2.le
+    (Q.part3 hc' (Q.isSlackZero hc' hg)).1 (clarkNode α 2) (abs_le.mpr ⟨by linarith, by linarith⟩) hT_z2.le
   -- node 1: the prescribed point
   have hnode1 : ∀ ℓ : ℝ, P.D_1 * c' ^ (-(1 / 3 : ℝ)) ≤ ℓ → ℓ ≤ 1 →
       -(C₁ * (2 * ℓ)) ≤ (psiTildeSrc C.src c' g ((clarkNode α 1 + ℓ : ℝ) : ℂ)).re := by
