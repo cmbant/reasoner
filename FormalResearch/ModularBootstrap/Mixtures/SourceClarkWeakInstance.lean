@@ -105,7 +105,9 @@ theorem bootstrapWeakHB_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
       D_1 δ Cs ws κs ηs hD_1 hδ_pos hCs_pos hws_pos hκs_pos hηs_pos
     ∃ I : BootstrapWeakCore P,
       I.L ≤ P.C_fb * (I.c ^ (1 / 3 : ℝ) * (I.B_1 + I.B_2) + 1) ∧
-      I.c = c' ∧ I.x_tilde = virasoroUT c' T - clarkNode α 2 := by
+      I.c = c' ∧ I.x_tilde = virasoroUT c' T - clarkNode α 2 ∧
+      I.C_N = tebLambdaN P W_top ∧ I.θ = tebThetaHB P W_top ∧
+      I.a_N = P.κ_star / (512 * P.w_star) ∧ I.C_vac = C_vac := by
   intro P
   have hc'_10000 : 10000 ≤ c' := Q.hcQ_10000.trans hc'_Qenv
   have hc'_pos : 0 < c' := by linarith
@@ -169,7 +171,7 @@ theorem bootstrapWeakHB_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
     hz1_R hg hT_A2.le hT_z2 hδ_pos hδ_half hB2 hN P hW hCs hws hκs hηs rfl hũ_near hũ_nn
   have hW_nn : 0 ≤ W_top := (div_nonneg two_pos.le (clarkKernel_pos α 1).le).trans hW
   have hx_pos : 0 < virasoroUT c' T - clarkNode α 2 := by linarith
-  obtain ⟨I, hIL, hIc, hIx, -⟩ := bootstrapWeakHB_core_src (Q := Q) P (W_top := W_top) (A_thr := A_thr)
+  obtain ⟨I, hIL, hIc, hIx, hCN, hθI, haNI, hCvI, -⟩ := bootstrapWeakHB_core_src (Q := Q) P (W_top := W_top) (A_thr := A_thr)
     (C_vac := C_vac) (η := η)
     (b := b) (C_fb := C_fb) (c_YV := c_YV) (C_gap := C_gap) (κ_gap := κ_gap) (C_line := C_line)
     (μ₀ := μ₀) (T := T) (x_tilde := virasoroUT c' T - clarkNode α 2)
@@ -188,7 +190,7 @@ theorem bootstrapWeakHB_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
       exact h)
     (fun k ℓ hk0 hkR hℓ_mem => hPN.1 k ℓ hk0 hkR hℓ_mem)
     (fun k hk0 hkR hℓ_mem => hPN.2.1 k hk0 hkR hℓ_mem)
-  exact ⟨I, le_of_eq hIL, hIc, hIx⟩
+  exact ⟨I, le_of_eq hIL, hIc, hIx, hCN, hθI, haNI, hCvI⟩
 
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.bootstrapWeakHB_of_YVForClassSrc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
