@@ -52,16 +52,24 @@ lemma exists_isolating_radius (D : ShellHBData) :
     have hle : hbZeroEnum D n ≤ hbZeroEnum D (n0 + 1) := hanti.antitone (by omega)
     linarith
 
+/-- Nodes of `D.S` other than `t_m` lie outside the isolating window. -/
+lemma not_mem_isolating_of_mem_S (D : ShellHBData) {r : ℝ}
+    (hiso : ∀ n, hbZeroEnum D n ∈ Ioo (D.tm - r) (D.tm + r) → hbZeroEnum D n = D.tm)
+    {z : ℝ} (hz : z ∈ D.S) (hzt : z ≠ D.tm) : z ∉ Ioo (D.tm - r) (D.tm + r) := by
+  obtain ⟨n, rfl⟩ := mem_range_hbZeroEnum_of_mem_S D hz
+  exact fun h => hzt (hiso n h)
+
 /-- **Terminal-node mass** (`int:hb-reserve`, terminal atom): if `μ_j → hbQuadMeasure D` vaguely, then for every
 `0 < δ < r` the `μ_j`-mass of the window `(t_m - δ, t_m + δ)` is eventually at least `ω_{t_m} - ε`, and that of
 the closed window at most `ω_{t_m} + ε`. -/
 theorem hb_terminal_mass {μ : ℕ → Measure ℝ} [∀ j, IsLocallyFiniteMeasure (μ j)] {D : ShellHBData}
     (hv : IsVagueLimit atTop μ (hbQuadMeasure D)) :
-    ∃ r : ℝ, 0 < r ∧ ∀ δ : ℝ, 0 < δ → δ < r → ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop,
+    ∃ r : ℝ, 0 < r ∧ (∀ n, hbZeroEnum D n ∈ Ioo (D.tm - r) (D.tm + r) → hbZeroEnum D n = D.tm) ∧
+      ∀ δ : ℝ, 0 < δ → δ < r → ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop,
       hbQuadWeight D D.tm - ε ≤ (μ j (Ioo (D.tm - δ) (D.tm + δ))).toReal ∧
       (μ j (Icc (D.tm - δ) (D.tm + δ))).toReal ≤ hbQuadWeight D D.tm + ε := by
   obtain ⟨r, hr, hiso⟩ := exists_isolating_radius D
-  refine ⟨r, hr, fun δ hδ hδr ε hε => ?_⟩
+  refine ⟨r, hr, hiso, fun δ hδ hδr ε hε => ?_⟩
   have hlf := isLocallyFiniteMeasure_hbQuadMeasure D
   have hω := hbQuadWeight_pos_of_mem D D.tm_mem
   have hnull : hbQuadMeasure D (Ioo (D.tm - r) (D.tm + r) \ {D.tm}) = 0 := by
