@@ -806,6 +806,9 @@ public import FormalResearch.ModularBootstrap.Integrality.ReserveMeasure
 public import FormalResearch.ModularBootstrap.Integrality.ReserveSharpHelpers
 public import FormalResearch.ModularBootstrap.Integrality.ReserveSharp
 public import FormalResearch.ModularBootstrap.Integrality.ReserveVarSource
+public import FormalResearch.ModularBootstrap.Integrality.HBTerminalMass
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveDefs
+public import FormalResearch.ModularBootstrap.Integrality.HBReserveWindow
 
 /-!
 # Modular Bootstrap at Large Central Charge
