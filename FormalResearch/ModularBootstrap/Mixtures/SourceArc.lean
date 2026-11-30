@@ -53,10 +53,10 @@ private lemma circleMap_mem_slitPlane_src {R θ : ℝ} (hR : 0 < R) (hθ : θ �
       · exact (Real.sin_pos_of_pos_of_lt_pi hlt hθ.2).ne'
     exact mul_ne_zero hR.ne' hsin_ne
 
-private lemma quad_cov_pt_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' ℓ θ : ℝ}
+private lemma quad_cov_pt_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' ℓ θ η : ℝ}
     (hc' : Q.cQ ≤ c') (hR_10 : 10 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hL'_nn : 0 ≤ L') (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hM_pos : 0 < C.src.cardyNorm (c' / 12) g)
     (hYV : YVEnvBound (psiTildeSrc C.src c' g) c' R L')
     {k : ℕ} (hk5 : 5 ≤ k)
@@ -275,12 +275,12 @@ private lemma quad_cov_pt_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L
           ((π - |θ|) / 2) ^ ((k : ℝ) - 1 / 2) *
           Real.exp (-(4 * ℓ * a / π) * ((π - |θ|) / 2))) * airyEnv (circleMap 0 R θ) := by ring
 
-private lemma quad_unc_pt_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T ℓ θ : ℝ}
+private lemma quad_unc_pt_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T ℓ θ η : ℝ}
     (hc' : Q.cQ ≤ c')
     (hς_arc : Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1)
     (hR_10 : 10 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hM_pos : 0 < C.src.cardyNorm (c' / 12) g)
     (k : ℕ) (hθ : θ ∈ Icc (-π) π) (h_abs_lt : |θ| < π)
     (hunc : π - 3 * π * c' ^ (-(1 / 12 : ℝ)) < |θ|) :
@@ -429,13 +429,13 @@ private lemma quad_unc_pt_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T �
 `hArc_unc`), the analogue of `quad_arc_bound_core` for `prob`: if `P - ∫_{-R}^{R} Re f ≤ μ (15 √π R) ∫ B` for every
 integrable majorant `B` of `‖f‖/e` on `‖u‖ = R` (`f = shiftedFunSrc`, holomorphic on `ball 0 (R + 1/3)`, which is supplied
 to `hdef`), then `P ≤ I_line + μ Arc_cov + μ Arc_unc` with `Arc_unc ≤ Q.arcUncConst * c' ^ (-(3 / 8 : ℝ))`. -/
-theorem quad_arc_bound_core_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' ℓ : ℝ}
+theorem quad_arc_bound_core_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' ℓ η : ℝ}
     (hc' : Q.cQ ≤ c')
     (h_c12 : (3 * π) ^ (12 : ℕ) ≤ c')
     (hς_arc : Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1)
     (hR_10 : 10 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hL'_nn : 0 ≤ L') (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hYV : YVEnvBound (psiTildeSrc C.src c' g) c' R L')
     {k : ℕ} (hk5 : 5 ≤ k) {P μ : ℝ} (hμ : 0 ≤ μ)
     (hdef : DifferentiableOn ℂ (shiftedFunSrc C.src c' R ℓ g k) (ball (0 : ℂ) (R + 1 / 3)) →
@@ -447,7 +447,7 @@ theorem quad_arc_bound_core_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T
     P ≤ (∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re) +
       μ * virasoroArcCov c' R T L' ℓ g k + μ * (Q.arcUncConst * c' ^ (-(3 / 8 : ℝ))) := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
-  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := Q.cardyNorm_pos hc' hg
+  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := hg.2.1
   have hR_pos : 0 < R := by linarith
   set a : ℝ := √R
   have ha_pos : 0 < a := Real.sqrt_pos.mpr hR_pos
@@ -628,13 +628,13 @@ theorem quad_arc_bound_core_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T
 
 /-- **Quadrature + Arc Estimate (`hP_le`, `hArc_cov`, `hArc_unc`)** for `CommonSource`, at the Airy zeros
 (`μ = 1`). -/
-theorem quad_arc_boundSrc {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' ℓ : ℝ} {N : ℕ}
+theorem quad_arc_boundSrc {C : CommonSource} (Q : LemmaQSrcData C) {c' R T L' ℓ η : ℝ} {N : ℕ}
     (hc' : Q.cQ ≤ c')
     (h_c12 : (3 * π) ^ (12 : ℕ) ≤ c')
     (hς_arc : Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1)
     (hR_10 : 10 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hL'_nn : 0 ≤ L') (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hYV : YVEnvBound (psiTildeSrc C.src c' g) c' R L')
     (hD : CftCircleData airyAiC (fun n => (airyZero n : ℂ)) (Finset.Icc 1 N) R)
     (hRp : ∀ w : ℂ, ‖w‖ = R → 0 ≤ w.im →

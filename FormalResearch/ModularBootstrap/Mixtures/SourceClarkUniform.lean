@@ -156,7 +156,7 @@ theorem twoEdgeInstance_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
       linarith [hRs₁, hRs_bd]
     -- Lemma Q at full scale
     obtain ⟨hM_pos, hdl_bd, hdl_half, hT_A2⟩ := hQ1 hc'_Q1 hg
-    have hQ3 := Q.part3 hc'_Qenv hg
+    have hQ3 := Q.part3 hc'_Qenv (Q.isSlackZero hc'_Qenv hg)
     have hz2_a2 : -(Q.AC c' ^ 2) < clarkNode (clarkAngle u₁) 2 := by linarith
     have hm1 : -(Q.AC c' ^ 2) ∈ Icc (-(Q.AC c' ^ 2)) (Q.AC c' ^ 2) := ⟨le_rfl, by linarith⟩
     have hm2 : clarkNode (clarkAngle u₁) 2 ∈ Icc (-(Q.AC c' ^ 2)) (Q.AC c' ^ 2) :=
@@ -254,7 +254,7 @@ theorem twoEdgeInstance_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
           exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
             ⟨by linarith [hR'_mem.2], by linarith [hR'_mem.1, hR'_mem.2]⟩
             ⟨by linarith [huT_Ioo.1], huT_Ioo.2.le⟩ hR'_uT
-        exact (hQ3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_R').2.trans hdl_bd
+        exact le_trans (hQ3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_R').2 (by rw [add_zero]; exact hdl_bd)
       · rw [hnode1]; exact hũ_near
     have hB2 : QuantC1B2HoldsClark (airyRatio u₁) δ κ C₁' (psiTildeSrc C.src c' g) u_T :=
       hQuant c' hc'_1 u₁ hu₁K _ u_T ũ hyp

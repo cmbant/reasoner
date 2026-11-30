@@ -84,9 +84,9 @@ noncomputable def bootstrapHB_core_src {C : CommonSource} (Q : LemmaQSrcData C)
   have hA_pos : 0 < A_thr := by linarith
   have hB_sums := band_sums_le_src_thr Q hA_pos hc'_Qenv hR_thr hR_ub hg hdl_half_full hT_lo_0 hT_hi_AThr
   have hB1_nn : 0 ≤ bandB1Src C.src c' R T g :=
-    bandB1Src_nonneg_thr Q hA_pos.le hc'_Qenv hR_thr (by linarith) hg hT_lo_0 hT_hi_R
+    bandB1Src_nonneg_thr Q hA_pos.le hc'_Qenv hR_thr (by linarith) (Q.isSlackZero hc'_Qenv hg) hT_lo_0 hT_hi_R
   have hB2_nn : 0 ≤ bandB2Src C.src c' R g :=
-    bandB2Src_nonneg_thr Q hA_pos hc'_Qenv hR_thr (by linarith) hg hT_hi_R
+    bandB2Src_nonneg_thr Q hA_pos hc'_Qenv hR_thr (by linarith) (Q.isSlackZero hc'_Qenv hg) hT_hi_R
   set B_1 := bandB1Src C.src c' R T g
   set B_2 := bandB2Src C.src c' R g
   set L := C_fb * (c' ^ (1 / 3 : ℝ) * (B_1 + B_2) + 1) with hL
@@ -112,7 +112,7 @@ noncomputable def bootstrapHB_core_src {C : CommonSource} (Q : LemmaQSrcData C)
         ≤ C_fb * (4 * c') := mul_le_mul_of_nonneg_left h1 (by linarith)
       _ = 4 * C_fb * c' := by ring
   have hYV_env : YVEnvBound (psiTildeSrc C.src c' g) c' R L :=
-    hYVat hc'_YV hR_thr hR_bv hR_ub_b hg hT_lo_0 hT_hi_AThr
+    hYVat hc'_YV hR_thr hR_bv hR_ub_b (Q.isSlackZero hc'_Qenv hg) hT_lo_0 hT_hi_AThr
   have hL0 : 0 ≤ L := zero_le_one.trans hL_lb
   refine ⟨{
     c := c'
@@ -151,11 +151,11 @@ noncomputable def bootstrapHB_core_src {C : CommonSource} (Q : LemmaQSrcData C)
     I_line := fun k ℓ => ∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re
     Arc_cov := fun k ℓ => μ₀ * virasoroArcCov c' R T L ℓ g k
     Arc_unc := μ₀ * (Q.arcUncConst * c' ^ (-(3 / 8 : ℝ)))
-    hB1k_nn := fun k _ _ => bandB1kSrc_nonneg Q hc'_Qenv hR_pos.le (by linarith) hg hT_A2_full.le
+    hB1k_nn := fun k _ _ => bandB1kSrc_nonneg Q hc'_Qenv hR_pos.le (by linarith) (Q.isSlackZero hc'_Qenv hg) hT_A2_full.le
       hT_hi_R (by linarith [hu_m1]) k
     hB2'_nn := fun _ _ _ => hB2_nn
     hB_sum := fun k _ _ => by
-      have := bandB1Src_le_B1k Q hc'_Qenv hR_pos (by linarith) hg hT_lo_0 hT_hi_R k
+      have := bandB1Src_le_B1k Q hc'_Qenv hR_pos (by linarith) (Q.isSlackZero hc'_Qenv hg) hT_lo_0 hT_hi_R k
       linarith
     hP_le := fun k ℓ hk0 _ hℓ_mem => by
       have hℓ_nn : 0 ≤ ℓ := (mul_nonneg hPD1.le (Real.rpow_nonneg hc'_pos.le _)).trans hℓ_mem.1

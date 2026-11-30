@@ -55,7 +55,7 @@ theorem quad_arc_boundGoodSrc {C : CommonSource} (Q : LemmaQSrcData C) (D : Shel
   have ha_pos : 0 < √R := Real.sqrt_pos.mpr hR_pos
   have hsp : 0 < √π := Real.sqrt_pos.mpr Real.pi_pos
   have hμ : 0 ≤ C₀ / (30 * √π) := div_nonneg hC₀ (by positivity)
-  refine quad_arc_bound_core_src Q hc' h_c12 hς_arc hR_10 hR_ub hL'_nn hℓ_nn hℓ_half hg hYV hk5
+  refine quad_arc_bound_core_src Q hc' h_c12 hς_arc hR_10 hR_ub hL'_nn hℓ_nn hℓ_half (Q.isSlackZero hc' hg) hYV hk5
     (P := pNodesHBSrc C.src D c' R ℓ g k) (μ := C₀ / (30 * √π)) hμ ?_
   intro hf_diff B hB_int hB_bd
   have hin : ∀ z ∈ hbZerosInDisc D R, ‖z‖ < R := fun z hz => by

@@ -138,7 +138,7 @@ theorem twoEdgeInstance_of_YVForHBSrc {C : CommonSource} (Q : LemmaQSrcData C) (
       rw [chartACAt_sq b c' hc'_pos.le]; ring
     obtain ⟨hM_pos, hdl_bd, hdl_half, hT_A2⟩ := hQ1 hc'_Q1 hg
     have hQ2 := Q.part2 hc'_Qenv hg.1 hM_pos
-    have hQ3 := Q.part3 hc'_Qenv hg
+    have hQ3 := Q.part3 hc'_Qenv (Q.isSlackZero hc'_Qenv hg)
     have h0 : 0 ≤ C_gap * Real.exp (-κ_gap * c') := mul_nonneg hC_gap.le (Real.exp_pos _).le
     have hz_abs : |D.tm| ≤ Q.AC c' ^ 2 := by
       linarith [abs_nonneg D.tm, hT₀_100, hM_S_nn, hD₁, hL₀_def, hA2_le, hA2b_eq, h_L0]
@@ -216,7 +216,7 @@ theorem twoEdgeInstance_of_YVForHBSrc {C : CommonSource} (Q : LemmaQSrcData C) (
         linarith [hsign x hx]
       · linarith [hQ3.2.1, h0]
       · have hlob := (hQ3.2.2.2.1 hT_lt_A hT_A2.le).2.2
-        change 1 / 2 - deltaLobeSrc C.src Q.r_1 c' g ≤
+        change (1 - 0) / 2 - deltaLobeSrc C.src Q.r_1 c' g ≤
           ∫ (u : ℝ) in virasoroUT c' T..(Q.AC c' ^ 2), max 0 (-(psiTildeSrc C.src c' g ↑u).re) at hlob
         linarith [hlob, hdl_bd, h0]
       · intro R' hR'_mem hR'_uT
@@ -224,7 +224,7 @@ theorem twoEdgeInstance_of_YVForHBSrc {C : CommonSource} (Q : LemmaQSrcData C) (
           rw [← huT_Δ]
           exact hanti.antitoneOn ⟨by linarith [hR'_mem.2], by linarith [hR'_mem.1]⟩
             (abs_le.mp huT_abs) hR'_uT
-        exact (hQ3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_R').2.trans hdl_bd
+        exact le_trans (hQ3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_R').2 (by rw [add_zero]; exact hdl_bd)
     -- good circle of `N`
     obtain ⟨R, hR1, hR2, hR_low⟩ := hcirc (b ^ 2 * c' ^ (2 / 3 : ℝ)) (by linarith [abs_nonneg D.tm])
     obtain ⟨I, hI⟩ := bootstrapHB_of_YVForHBSrc Q D hQ (b := b) (C_fb := C_fb) (c_YV := c_YV)

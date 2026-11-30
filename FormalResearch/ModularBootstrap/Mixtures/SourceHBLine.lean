@@ -25,11 +25,11 @@ open FormalResearch.ModularBootstrap FormalResearch.Special FormalResearch.TwoEd
 open Crossing PoissonJensen TipFront ConcreteBootstrap FixedWeightTip FixedWeightBand WeightAxioms
 open FormalResearch.ModularBootstrap.Chart
 
-private lemma line_top_bound_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T ℓ : ℝ}
+private lemma line_top_bound_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T ℓ η : ℝ}
     (hc' : Q.cQ ≤ c') (hς_nn : 0 ≤ Q.sigma c') (hς_half : Q.sigma c' ≤ 1 / 2)
     (hR_10 : 10 ≤ R) (hR_thr : A_thr + 1 / 2 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hM_pos : 0 < C.src.cardyNorm (c' / 12) g)
     (_hT_hi : T ≤ virasoroDeltaChart c' (-A_thr))
     (huT_ge : -A_thr ≤ virasoroUT c' T) (hΔ_uT : virasoroDeltaChart c' (virasoroUT c' T) = T)
@@ -39,7 +39,7 @@ private lemma line_top_bound_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_th
     {k : ℕ} (hk5 : 5 ≤ k) :
     ∫ v in (-R + ℓ)..(R + ℓ), (psiTildeSrc C.src c' g (v : ℂ)).re ≤
       -(∫ v in (-R)..(-R + ℓ), (psiTildeSrc C.src c' g (v : ℂ)).re) - bandB2Src C.src c' R g +
-        Q.C0 * ((k : ℝ) + 1) / R + deltaLobeSrc C.src Q.r_1 c' g := by
+        Q.C0 * ((k : ℝ) + 1) / R + deltaLobeSrc C.src Q.r_1 c' g + η := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have ha : C.a₀ ≤ c' / 12 := Q.a0_le hc'
   have hR_pos : 0 < R := by linarith
@@ -56,7 +56,7 @@ private lemma line_top_bound_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_th
     linarith only [hadd]
   have h_top_bound : ∫ v in (-R + ℓ)..(Q.AC c' ^ 2), (psiTildeSrc C.src c' g (v : ℂ)).re ≤
       -(∫ v in (-R)..(-R + ℓ), (psiTildeSrc C.src c' g (v : ℂ)).re) - bandB2Src C.src c' R g +
-        deltaLobeSrc C.src Q.r_1 c' g := by
+        deltaLobeSrc C.src Q.r_1 c' g + η := by
     have hR'_nn : 0 ≤ R - ℓ := by linarith
     have hR'_le : R - ℓ ≤ Q.AC c' ^ 2 := by linarith
     have hneg_R' : -R + ℓ = -(R - ℓ) := by ring
@@ -71,8 +71,8 @@ private lemma line_top_bound_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_th
       (by linarith [Q.AC_sq_le_virasoro hc'_pos.le])
       (by linarith [Q.AC_sq_le_virasoro hc'_pos.le])
       (by linarith : -R ≤ -R + ℓ)
-    have h_vac_le : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤ 0 := by
-      have hv := hg.2.2.1; unfold ShiftSource.gVac at hv; nlinarith [Real.pi_pos]
+    have h_vac_le : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤
+        η * C.src.cardyNorm (c' / 12) g := hg.2.2.1
     set t_lo := virasoroDeltaChart c' (Q.AC c' ^ 2)
     set t_mid := virasoroDeltaChart c' (-R + ℓ)
     set t_hi := virasoroDeltaChart c' (-R)
@@ -126,14 +126,18 @@ private lemma line_top_bound_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_th
     have h_sum_t : ∫ t in t_lo..t_mid, g t * C.src.cardyV (c' / 12) t ≤
         -(∫ t in t_mid..t_hi, g t * C.src.cardyV (c' / 12) t) -
           (∫ t in Ici t_hi, g t * C.src.cardyV (c' / 12) t) +
-          ∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t := by
+          (∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t) +
+          η * C.src.cardyNorm (c' / 12) g := by
       rw [intervalIntegral.integral_of_le ht_lo_mid, intervalIntegral.integral_of_le ht_mid_hi, hIci_Ioi]
       linarith only [h_vac_le, hsp1, hsp2, hsp3, h_lobe_eq]
     have hM_nn : 0 ≤ (C.src.cardyNorm (c' / 12) g)⁻¹ := inv_nonneg.mpr hM_pos.le
     have hmul := mul_le_mul_of_nonneg_left h_sum_t hM_nn
-    rw [← hQ_eq, mul_add, mul_sub, mul_neg] at hmul
+    have hηM : (C.src.cardyNorm (c' / 12) g)⁻¹ * (η * C.src.cardyNorm (c' / 12) g) = η := by
+      field_simp [hM_pos.ne']
+    rw [← hQ_eq] at hmul
+    simp only [mul_add, mul_sub, mul_neg] at hmul
     unfold bandB2Src deltaLobeSrc
-    linarith only [hmul, h_band_cov]
+    linarith only [hmul, h_band_cov, hηM]
   have h_pos_tail : -(∫ v in (R + ℓ)..(Q.AC c' ^ 2), (psiTildeSrc C.src c' g (v : ℂ)).re) ≤
       (6 / 5 : ℝ) * Q.C0 * Real.exp (-(5 / 6 : ℝ) * R) := by
     have h_norm : |∫ v in (R + ℓ)..(Q.AC c' ^ 2), (psiTildeSrc C.src c' g (v : ℂ)).re| ≤
@@ -176,10 +180,10 @@ private lemma line_top_bound_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_th
       _ = Q.C0 * ((k : ℝ) + 1) / R := by ring
   linarith only [h_int_full, h_top_bound, h_pos_tail, h_pos_tail_R]
 
-private lemma line_band_piece_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T ℓ : ℝ}
+private lemma line_band_piece_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T ℓ η : ℝ}
     (hc' : Q.cQ ≤ c') (hR_10 : 10 ≤ R) (hR_thr : A_thr + 1 / 2 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (huT_Icc : virasoroUT c' T ∈ Icc (-A_thr) (-1))
     (hΔ_uT : virasoroDeltaChart c' (virasoroUT c' T) = T)
     (hΨ_cont_all : ContinuousOn (fun v : ℝ => (psiTildeSrc C.src c' g (v : ℂ)).re)
@@ -272,12 +276,12 @@ private lemma line_band_piece_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_t
     unfold bandB1kSrc; rw [← hsplit_B1k]
   linarith only [h_low_left, h_main_band, hB1k_eq]
 
-private lemma line_mid_and_right_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T ℓ : ℝ}
+private lemma line_mid_and_right_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T ℓ η : ℝ}
     (hA : 1 ≤ A_thr)
     (hc' : Q.cQ ≤ c') (hς_half : Q.sigma c' ≤ 1 / 2)
     (hR_10 : 10 ≤ R) (hR_thr : A_thr + 1 / 2 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hM_pos : 0 < C.src.cardyNorm (c' / 12) g)
     (huT_Icc : virasoroUT c' T ∈ Icc (-A_thr) (-1))
     (hΨ_cont_all : ContinuousOn (fun v : ℝ => (psiTildeSrc C.src c' g (v : ℂ)).re)
@@ -479,27 +483,23 @@ private lemma line_mid_and_right_srcT {C : CommonSource} (Q : LemmaQSrcData C) {
     have h2 : 2 * C_exp = 2 * Q.C0 * ((k : ℝ) + 1) / R := by dsimp [C_exp]; ring
     linarith only [h1, h_ftc_r, h2]
 
-/-- **Line Estimate (`TE.5` / `BootstrapCore.hI_line`)**:
-For `c' ≥ Q.cQ` with `Q.sigma c' ≤ 1/2`, `R ≥ 10`, `A_thr + 1/2 ≤ R` (`R + 1 ≤ Q.AC c'^2`),
-`T ∈ [Δ(-1), Δ(-A_thr)]` (`u_T ∈ [-A_thr, -1]`), `ℓ ∈ [0, 1/2]`, and `5 ≤ k ≤ R/5`,
-`∫_{-R}^R (f_{k, ℓ} x).re ≤ -(63/100) B_1^{(k)} - B_2 + (lineCaW A_thr + 3 C₀)(k+1)/R + Δ_lobe`;
-the constant `63/100` does not depend on `A_thr`, `lineCaW A_thr` is increasing in `A_thr`. -/
-theorem line_boundSrc_thr {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T ℓ : ℝ}
+/-- **Line bound with vacuum slack** (`wone:slack`, Step 3 of `wone:ftlfw`): the `line_boundSrc_thr` estimate for a test with normalised vacuum slack `η` (`∫₀^∞ g V ≤ η M[g]`), with the additive error `η`. Zero slack is `line_boundSrc_thr`. -/
+theorem line_boundSrc_thr_slack {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T ℓ η : ℝ}
     (hA : 1 ≤ A_thr)
     (hc' : Q.cQ ≤ c') (hς_nn : 0 ≤ Q.sigma c') (hς_half : Q.sigma c' ≤ 1 / 2)
     (hR_10 : 10 ≤ R) (hR_thr : A_thr + 1 / 2 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_lo : virasoroDeltaChart c' (-1) ≤ T)
     (hT_hi : T ≤ virasoroDeltaChart c' (-A_thr))
     {k : ℕ} (hk5 : 5 ≤ k) (hkR : (k : ℝ) ≤ R / 5) :
     ∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re ≤
       -(63 / 100 : ℝ) * bandB1kSrc C.src c' R T g k - bandB2Src C.src c' R g +
         (lineCaW A_thr + 3 * Q.C0) * ((k : ℝ) + 1) / R +
-        deltaLobeSrc C.src Q.r_1 c' g := by
+        deltaLobeSrc C.src Q.r_1 c' g + η := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have ha : C.a₀ ≤ c' / 12 := Q.a0_le hc'
-  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := Q.cardyNorm_pos hc' hg
+  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := hg.2.1
   have hu_mem := Q.UT_between hc'_pos
     (by linarith : -(Q.AC c' ^ 2) ≤ -A_thr)
     (by linarith [sq_nonneg (Q.AC c')]) (by linarith [hA] : -A_thr ≤ -1)
@@ -573,6 +573,33 @@ theorem line_boundSrc_thr {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T
         2 * Q.C0 * ((k : ℝ) + 1) / R =
       (lineCaW A_thr + 3 * Q.C0) * ((k : ℝ) + 1) / R := by ring
   linarith only [h_split_W, h_split_W1, h_top, h_band, h_mid, h_right, h_sum_coeff]
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.line_boundSrc_thr_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms line_boundSrc_thr_slack
+
+/-- **Line Estimate (`TE.5` / `BootstrapCore.hI_line`)**:
+For `c' ≥ Q.cQ` with `Q.sigma c' ≤ 1/2`, `R ≥ 10`, `A_thr + 1/2 ≤ R` (`R + 1 ≤ Q.AC c'^2`),
+`T ∈ [Δ(-1), Δ(-A_thr)]` (`u_T ∈ [-A_thr, -1]`), `ℓ ∈ [0, 1/2]`, and `5 ≤ k ≤ R/5`,
+`∫_{-R}^R (f_{k, ℓ} x).re ≤ -(63/100) B_1^{(k)} - B_2 + (lineCaW A_thr + 3 C₀)(k+1)/R + Δ_lobe`;
+the constant `63/100` does not depend on `A_thr`, `lineCaW A_thr` is increasing in `A_thr`. -/
+
+theorem line_boundSrc_thr {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T ℓ : ℝ}
+    (hA : 1 ≤ A_thr)
+    (hc' : Q.cQ ≤ c') (hς_nn : 0 ≤ Q.sigma c') (hς_half : Q.sigma c' ≤ 1 / 2)
+    (hR_10 : 10 ≤ R) (hR_thr : A_thr + 1 / 2 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
+    (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
+    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    (hT_lo : virasoroDeltaChart c' (-1) ≤ T)
+    (hT_hi : T ≤ virasoroDeltaChart c' (-A_thr))
+    {k : ℕ} (hk5 : 5 ≤ k) (hkR : (k : ℝ) ≤ R / 5) :
+    ∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re ≤
+      -(63 / 100 : ℝ) * bandB1kSrc C.src c' R T g k - bandB2Src C.src c' R g +
+        (lineCaW A_thr + 3 * Q.C0) * ((k : ℝ) + 1) / R +
+        deltaLobeSrc C.src Q.r_1 c' g := by
+  have h := line_boundSrc_thr_slack Q hA hc' hς_nn hς_half hR_10 hR_thr hR_ub hℓ_nn hℓ_half
+    (Q.isSlackZero hc' hg) hT_lo hT_hi hk5 hkR
+  linarith only [h]
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.line_boundSrc_thr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
