@@ -38,4 +38,9 @@ theorem lemmaQSrc_part1_uniform {C : CommonSource} (Q : LemmaQSrcData C) :
     deltaLobeSrc_gap_of_common C Q.D Q.hr1_pos Q.hr1_le
   exact ⟨c_gap, C_gap, κ_gap, hC, hκ, fun {c' T g} hc' hwf => h hc' hwf⟩
 
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.lemmaQSrc_part1_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.lemmaQSrc_part1_uniform
+
 end FormalResearch.ModularBootstrap.Mixtures
