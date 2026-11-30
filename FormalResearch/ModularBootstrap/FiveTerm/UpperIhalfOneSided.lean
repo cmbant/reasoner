@@ -192,4 +192,56 @@ theorem damping_rhs_upper : ∃ C1 C2 : ℝ, 0 ≤ C1 ∧ 0 ≤ C2 ∧ ∀ v u :
 #guard_msgs (whitespace := lax) in
 #print axioms damping_rhs_upper
 
+/-- The initial value `E_J(0)` through the Airy energy. -/
+lemma EJ_zero_eq {v : ℝ} (hv : 0 < v) :
+    airyMomX (2 ^ (2 / 3 : ℝ) * v) (1 / 2) 0 0 -
+        (2 ^ (2 / 3 : ℝ) * v) ^ (1 / 2 : ℝ) * Real.exp (-(0 * (2 ^ (2 / 3 : ℝ) * v))) =
+      (2 / 2 ^ (2 / 3 : ℝ)) * (π * (airyAi' (-v) ^ 2 + v * airyAi (-v) ^ 2) - √v) := by
+  have hk0 : (0 : ℝ) < 2 ^ (2 / 3 : ℝ) := by positivity
+  have hmom : airyMomX (2 ^ (2 / 3 : ℝ) * v) (1 / 2) 0 0 =
+      (2 * π / 2 ^ (2 / 3 : ℝ)) * (airyAi' (-v) ^ 2 + v * airyAi (-v) ^ 2) := by
+    have h := integral_rpow_half_airyAi (-v)
+    unfold airyMomX
+    have e : (∫ s in Ioi (0 : ℝ), airyLaplaceWeight (1 / 2) 0 s * airyD 0 (s - 2 ^ (2 / 3 : ℝ) * v)) =
+        ∫ s in Ioi (0 : ℝ), s ^ (1 / 2 : ℝ) * airyAi (s + 2 ^ (2 / 3 : ℝ) * (-v)) := by
+      refine setIntegral_congr_fun measurableSet_Ioi (fun s _ => ?_)
+      simp only [airyLaplaceWeight, zero_mul, neg_zero, Real.exp_zero, mul_one, airyD_zero]
+      congr 2
+      ring
+    rw [e, h]
+    ring
+  have hsq : (2 ^ (2 / 3 : ℝ) * v) ^ (1 / 2 : ℝ) = (2 / 2 ^ (2 / 3 : ℝ)) * √v := by
+    rw [Real.mul_rpow hk0.le hv.le, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
+      Real.sqrt_eq_rpow]
+    have : (2 : ℝ) / 2 ^ (2 / 3 : ℝ) = 2 ^ (1 / 3 : ℝ) := by
+      rw [eq_comm, eq_div_iff hk0.ne', ← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
+      norm_num
+    rw [this]
+    norm_num
+  rw [hmom, hsq]
+  simp only [zero_mul, neg_zero, Real.exp_zero, mul_one]
+  field_simp
+
+/-- `|E_J(0)| ≤ C₀ (v^{-3/4} |Ai(-v)| + v^{-5/2})` for `v ≥ 1`. -/
+lemma EJ_zero_bound : ∃ C0 : ℝ, 0 < C0 ∧ ∀ v : ℝ, 1 ≤ v →
+    |airyMomX (2 ^ (2 / 3 : ℝ) * v) (1 / 2) 0 0 -
+        (2 ^ (2 / 3 : ℝ) * v) ^ (1 / 2 : ℝ) * Real.exp (-(0 * (2 ^ (2 / 3 : ℝ) * v)))| ≤
+      C0 * (v ^ (-(3 / 4) : ℝ) * |airyAi (-v)| + v ^ (-(5 / 2) : ℝ)) := by
+  obtain ⟨C, hC0, hC⟩ := airy_energy_asymptotic
+  refine ⟨2 * C, by positivity, fun v hv => ?_⟩
+  have hv0 : 0 < v := by linarith only [hv]
+  have hk : (1 : ℝ) ≤ 2 ^ (2 / 3 : ℝ) := Real.one_le_rpow (by norm_num) (by norm_num)
+  rw [EJ_zero_eq hv0, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 / 2 ^ (2 / 3 : ℝ))]
+  have h2 : 2 / (2 : ℝ) ^ (2 / 3 : ℝ) ≤ 2 := by
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith only [hk]
+  calc 2 / (2 : ℝ) ^ (2 / 3 : ℝ) * |π * (airyAi' (-v) ^ 2 + v * airyAi (-v) ^ 2) - √v|
+      ≤ 2 * (C * (v ^ (-(3 / 4) : ℝ) * |airyAi (-v)| + v ^ (-(5 / 2) : ℝ))) :=
+        mul_le_mul h2 (hC v hv) (abs_nonneg _) (by norm_num)
+    _ = _ := by ring
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.EJ_zero_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms EJ_zero_bound
+
 end FormalResearch.ModularBootstrap.FiveTerm
