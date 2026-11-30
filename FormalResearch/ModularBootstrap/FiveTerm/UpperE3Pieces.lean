@@ -128,16 +128,17 @@ lemma phi_re_out {δ C₃ C₄ M M' x : ℝ} {Φ₀ : ℂ → ℂ} (hδ : 0 < δ
   nlinarith [hnn]
 
 /-- Global growth hypothesis of the slit amplitude on the contour region. -/
-def GrowthHyp (δ C₃ M M' K x : ℝ) (A : ℂ → ℂ) : Prop :=
+def GrowthHyp (δ C₃ M M' K x ud : ℝ) (A : ℂ → ℂ) : Prop :=
   ∀ w : ℂ, 0 ≤ w.re → |w.im - 1 / 2| ≤ saddleU₀ δ C₃ M M' x →
+    (w.im ≤ 1 / 2 + ud ∨ edgeV x / 2 ≤ w.re) →
     ‖A w‖ ≤ K * ‖A (bX x)‖ * Real.exp (M * ‖w - bX x‖)
 
 /-- Pointwise bound on the chord region. -/
 lemma mid_point {δ C₃ C₄ M M' K x n ud : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ → ℂ} (hδ : 0 < δ) (hC₃ : 0 ≤ C₃)
     (hM : 0 ≤ M) (hx : xiStar < x) (hn : 0 < n) (hΦ : EdgePhaseData δ C₃ C₄ Φ₀)
-    (hG : GrowthHyp δ C₃ M M' K x A) (hud : 0 < ud) (hlarge : 8 * M ≤ n * ud * mX x)
+    (hG : GrowthHyp δ C₃ M M' K x ud A) (hud : 0 < ud) (hlarge : 8 * M ≤ n * ud * mX x)
     {u v : ℝ} (hu1 : ud ≤ u) (hu2 : u ≤ saddleU₀ δ C₃ M M' x) (hv0 : 0 ≤ v)
-    (hv : v ≤ edgeV x - saddleU₀ δ C₃ M M' x) :
+    (hv : v ≤ edgeV x - saddleU₀ δ C₃ M M' x) (hcase : u ≤ ud ∨ edgeV x / 2 ≤ v) :
     ‖saddleIntegrand Φ₀ x n A ((v : ℂ) + Complex.I * ((1 / 2 + u : ℝ) : ℂ))‖ ≤
       K * ‖A (bX x)‖ * Real.exp (-(Real.pi / 2 * n * u * slopeX x) * (edgeV x - v)) := by
   have hu0 : 0 < u := hud.trans_le hu1
@@ -147,7 +148,10 @@ lemma mid_point {δ C₃ C₄ M M' K x n ud : ℝ} {Φ₀ : ℂ → ℂ} {A : �
   have hw_im : |w.im - 1 / 2| ≤ saddleU₀ δ C₃ M M' x := by
     have : w.im - 1 / 2 = u := by simp [hw]
     rw [this, abs_of_pos hu0]; exact hu2
-  have hgr := hG w hw_re hw_im
+  have hgr := hG w hw_re hw_im (by
+    rcases hcase with h | h
+    · left; simp [hw]; linarith
+    · right; simpa [hw] using h)
   have hnd : ‖w - bX x‖ ≤ 2 * (edgeV x - v) := by
     have hsub : w - bX x = ((v - edgeV x : ℝ) : ℂ) + (u : ℂ) * Complex.I := by
       simp only [hw, bX]; push_cast; ring
@@ -188,14 +192,15 @@ lemma mid_point {δ C₃ C₄ M M' K x n ud : ℝ} {Φ₀ : ℂ → ℂ} {A : �
         rw [mul_assoc, ← Real.exp_add, add_comm (M * _)]
     _ ≤ _ := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp)
         (by have := hG (bX x) (by simp [bX, (edgeV_pos hx).le]) (by simp [bX, hu₀pos.le])
+              (Or.inr (by simp [bX]; linarith [edgeV_pos hx]))
             have hK : 0 ≤ K * ‖A (bX x)‖ * Real.exp (M * ‖bX x - bX x‖) :=
               (norm_nonneg _).trans this
             simpa using hK)
 
 /-- Pointwise bound on the lower ray. -/
-lemma out_point {δ C₃ C₄ M M' K x n : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ → ℂ} (hδ : 0 < δ) (hC₃ : 0 ≤ C₃)
+lemma out_point {δ C₃ C₄ M M' K x n ud : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ → ℂ} (hδ : 0 < δ) (hC₃ : 0 ≤ C₃)
     (hM : 0 ≤ M) (hx : xiStar < x) (hn : 0 < n) (hΦ : EdgePhaseData δ C₃ C₄ Φ₀)
-    (hG : GrowthHyp δ C₃ M M' K x A)
+    (hG : GrowthHyp δ C₃ M M' K x ud A)
     (hlarge : 8 * M ≤ n * saddleU₀ δ C₃ M M' x * mX x)
     {v : ℝ} (hv : edgeV x + saddleU₀ δ C₃ M M' x ≤ v) :
     ‖saddleIntegrand Φ₀ x n A ((v : ℂ) + Complex.I * ((1 / 2 - saddleU₀ δ C₃ M M' x : ℝ) : ℂ))‖ ≤
@@ -207,7 +212,7 @@ lemma out_point {δ C₃ C₄ M M' K x n : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ �
   have hw_im : |w.im - 1 / 2| ≤ saddleU₀ δ C₃ M M' x := by
     have : w.im - 1 / 2 = -saddleU₀ δ C₃ M M' x := by simp [hw]
     rw [this, abs_neg, abs_of_pos hu₀pos]
-  have hgr := hG w hw_re hw_im
+  have hgr := hG w hw_re hw_im (Or.inr (by simp [hw]; linarith))
   have hnd : ‖w - bX x‖ ≤ 2 * (v - edgeV x) := by
     have hsub : w - bX x = ((v - edgeV x : ℝ) : ℂ) + ((-saddleU₀ δ C₃ M M' x : ℝ) : ℂ) * Complex.I := by
       simp only [hw, bX]; push_cast; ring
@@ -246,6 +251,7 @@ lemma out_point {δ C₃ C₄ M M' K x n : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ �
         rw [mul_assoc, ← Real.exp_add, add_comm (M * _)]
     _ ≤ _ := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp)
         (by have := hG (bX x) (by simp [bX, hvx.le]) (by simp [bX, hu₀pos.le])
+              (Or.inr (by simp [bX]; linarith))
             have hK : 0 ≤ K * ‖A (bX x)‖ * Real.exp (M * ‖bX x - bX x‖) :=
               (norm_nonneg _).trans this
             simpa using hK)
@@ -286,9 +292,9 @@ lemma exp_int_out_le {A vx R u₀ : ℝ} (hA : 0 < A) (hR : vx + u₀ ≤ R) :
 /-- Horizontal chord piece. -/
 lemma horiz_bound {δ C₃ C₄ M M' K x n ud : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ → ℂ} (hδ : 0 < δ) (hC₃ : 0 ≤ C₃)
     (hM : 0 ≤ M) (hx : xiStar < x) (hn : 0 < n) (hΦ : EdgePhaseData δ C₃ C₄ Φ₀)
-    (hG : GrowthHyp δ C₃ M M' K x A) (hud : 0 < ud) (hlarge : 8 * M ≤ n * ud * mX x)
+    (hG : GrowthHyp δ C₃ M M' K x ud A) (hud : 0 < ud) (hlarge : 8 * M ≤ n * ud * mX x)
     {u a b : ℝ} (hu1 : ud ≤ u) (hu2 : u ≤ saddleU₀ δ C₃ M M' x) (ha : 0 ≤ a) (hab : a ≤ b)
-    (hb : b ≤ edgeV x - saddleU₀ δ C₃ M M' x) :
+    (hb : b ≤ edgeV x - saddleU₀ δ C₃ M M' x) (hcase : u ≤ ud ∨ edgeV x / 2 ≤ a) :
     ‖∫ v in a..b, saddleIntegrand Φ₀ x n A ((v : ℂ) + Complex.I * ((1 / 2 + u : ℝ) : ℂ))‖ ≤
       K * ‖A (bX x)‖ * (Real.exp (-(Real.pi / 2 * n * ud * slopeX x) * saddleU₀ δ C₃ M M' x) /
         (Real.pi / 2 * n * ud * slopeX x)) := by
@@ -302,6 +308,7 @@ lemma horiz_bound {δ C₃ C₄ M M' K x n ud : ℝ} {Φ₀ : ℂ → ℂ} {A : 
     nlinarith [this, hs_pos]
   have hKA : 0 ≤ K * ‖A (bX x)‖ := by
     have := hG (bX x) (by simp [bX, (edgeV_pos hx).le]) (by simp [bX, hu₀pos.le])
+      (Or.inr (by simp [bX]; linarith [edgeV_pos hx]))
     have hK : 0 ≤ K * ‖A (bX x)‖ * Real.exp (M * ‖bX x - bX x‖) := (norm_nonneg _).trans this
     simpa using hK
   refine (intervalIntegral.norm_integral_le_of_norm_le hab
@@ -309,6 +316,7 @@ lemma horiz_bound {δ C₃ C₄ M M' K x n ud : ℝ} {Φ₀ : ℂ → ℂ} {A : 
     ((by fun_prop : Continuous fun v : ℝ => K * ‖A (bX x)‖ * Real.exp (-Ad * (edgeV x - v))).intervalIntegrable _ _)).trans ?_
   · calc _ ≤ K * ‖A (bX x)‖ * Real.exp (-(Real.pi / 2 * n * u * slopeX x) * (edgeV x - v)) :=
           mid_point hδ hC₃ hM hx hn hΦ hG hud hlarge hu1 hu2 (by linarith [hv.1]) (by linarith [hv.2])
+            (hcase.imp_right fun h => h.trans hv.1.le)
       _ ≤ _ := by
           refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hKA
           have : 0 ≤ edgeV x - v := by linarith [hv.2, hu₀pos]
@@ -319,9 +327,9 @@ lemma horiz_bound {δ C₃ C₄ M M' K x n ud : ℝ} {Φ₀ : ℂ → ℂ} {A : 
 /-- Vertical connector piece at abscissa `v₁ ≤ v_x - u₀`. -/
 lemma vert_bound {δ C₃ C₄ M M' K x n ud v₁ : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ → ℂ} (hδ : 0 < δ) (hC₃ : 0 ≤ C₃)
     (hM : 0 ≤ M) (hx : xiStar < x) (hn : 0 < n) (hΦ : EdgePhaseData δ C₃ C₄ Φ₀)
-    (hG : GrowthHyp δ C₃ M M' K x A) (hud : 0 < ud) (hlarge : 8 * M ≤ n * ud * mX x)
+    (hG : GrowthHyp δ C₃ M M' K x ud A) (hud : 0 < ud) (hlarge : 8 * M ≤ n * ud * mX x)
     (hv₁ : 0 ≤ v₁) (hv₂ : v₁ ≤ edgeV x - saddleU₀ δ C₃ M M' x)
-    (hudu : ud ≤ saddleU₀ δ C₃ M M' x) :
+    (hudu : ud ≤ saddleU₀ δ C₃ M M' x) (hv₁' : edgeV x / 2 ≤ v₁) :
     ‖Complex.I * ∫ t in (1 / 2 + ud : ℝ)..(1 / 2 + saddleU₀ δ C₃ M M' x),
         saddleIntegrand Φ₀ x n A ((v₁ : ℂ) + (t : ℂ) * Complex.I)‖ ≤
       saddleU₀ δ C₃ M M' x * (K * ‖A (bX x)‖ *
@@ -332,6 +340,7 @@ lemma vert_bound {δ C₃ C₄ M M' K x n ud v₁ : ℝ} {Φ₀ : ℂ → ℂ} {
   have hAd_pos : 0 < Ad := by positivity
   have hKA : 0 ≤ K * ‖A (bX x)‖ := by
     have := hG (bX x) (by simp [bX, (edgeV_pos hx).le]) (by simp [bX, hu₀pos.le])
+      (Or.inr (by simp [bX]; linarith [edgeV_pos hx]))
     have hK : 0 ≤ K * ‖A (bX x)‖ * Real.exp (M * ‖bX x - bX x‖) := (norm_nonneg _).trans this
     simpa using hK
   rw [norm_mul, Complex.norm_I, one_mul]
@@ -340,7 +349,7 @@ lemma vert_bound {δ C₃ C₄ M M' K x n ud v₁ : ℝ} {Φ₀ : ℂ → ℂ} {
     (Filter.Eventually.of_forall fun t ht => ?_)
     (intervalIntegrable_const (c := K * ‖A (bX x)‖ * Real.exp (-Ad * saddleU₀ δ C₃ M M' x)))).trans ?_
   · have hu : t - 1 / 2 ∈ Icc ud (saddleU₀ δ C₃ M M' x) := ⟨by linarith [ht.1], by linarith [ht.2]⟩
-    have hp := mid_point hδ hC₃ hM hx hn hΦ hG hud hlarge hu.1 hu.2 hv₁ hv₂
+    have hp := mid_point hδ hC₃ hM hx hn hΦ hG hud hlarge hu.1 hu.2 hv₁ hv₂ (Or.inr hv₁')
     have e : ((v₁ : ℂ) + (t : ℂ) * Complex.I) = (v₁ : ℂ) + Complex.I * ((1 / 2 + (t - 1 / 2) : ℝ) : ℂ) := by
       push_cast; ring
     rw [e]
@@ -356,9 +365,9 @@ lemma vert_bound {δ C₃ C₄ M M' K x n ud v₁ : ℝ} {Φ₀ : ℂ → ℂ} {
     nlinarith [mul_nonneg hKA (Real.exp_pos (-Ad * saddleU₀ δ C₃ M M' x)).le]
 
 /-- Lower ray piece (finite `R`). -/
-lemma out_bound {δ C₃ C₄ M M' K x n R : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ → ℂ} (hδ : 0 < δ) (hC₃ : 0 ≤ C₃)
+lemma out_bound {δ C₃ C₄ M M' K x n R ud : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ → ℂ} (hδ : 0 < δ) (hC₃ : 0 ≤ C₃)
     (hM : 0 ≤ M) (hx : xiStar < x) (hn : 0 < n) (hΦ : EdgePhaseData δ C₃ C₄ Φ₀)
-    (hG : GrowthHyp δ C₃ M M' K x A)
+    (hG : GrowthHyp δ C₃ M M' K x ud A)
     (hlarge : 8 * M ≤ n * saddleU₀ δ C₃ M M' x * mX x)
     (hR : edgeV x + saddleU₀ δ C₃ M M' x ≤ R) :
     ‖∫ v in (edgeV x + saddleU₀ δ C₃ M M' x)..R,
@@ -371,6 +380,7 @@ lemma out_bound {δ C₃ C₄ M M' K x n R : ℝ} {Φ₀ : ℂ → ℂ} {A : ℂ
   have hAo_pos : 0 < Ao := by positivity
   have hKA : 0 ≤ K * ‖A (bX x)‖ := by
     have := hG (bX x) (by simp [bX, (edgeV_pos hx).le]) (by simp [bX, hu₀pos.le])
+      (Or.inr (by simp [bX]; linarith [edgeV_pos hx]))
     have hK : 0 ≤ K * ‖A (bX x)‖ * Real.exp (M * ‖bX x - bX x‖) := (norm_nonneg _).trans this
     simpa using hK
   refine (intervalIntegral.norm_integral_le_of_norm_le hR
