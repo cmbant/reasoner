@@ -66,16 +66,17 @@ lemma tendsto_ampl_atTop : Tendsto src.ampl atTop (𝓝 src.zeroMass) := by
 
 end ShiftSource
 
+/-- `Q₀(q) = ∏_l (1 - q^{μ_l}) > 0` on `(0, 1)`. -/
+lemma nullPoly_pos_of_lt_one (prob : FixedWeightProblem) {q : ℝ} (hq0 : 0 < q)
+    (hq1 : q < 1) : 0 < prob.nullPoly q := by
+  unfold FixedWeightProblem.nullPoly
+  refine Finset.prod_pos fun l _ => ?_
+  have : q ^ prob.μ l < 1 := Real.rpow_lt_one hq0.le hq1 (prob.hμ l)
+  linarith
+
 namespace FloorData
 
 variable {src : ShiftSource} {F : FloorData src}
-
-/-- The comparison product `Q₀(q) = ∏_l (1 - q^{μ_l}) > 0` on `(0, 1)`. -/
-lemma nullPoly_pos {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) : 0 < F.prob.nullPoly q := by
-  unfold FixedWeightProblem.nullPoly
-  refine Finset.prod_pos fun l _ => ?_
-  have : q ^ F.prob.μ l < 1 := Real.rpow_lt_one hq0.le hq1 (F.hμ l)
-  linarith
 
 /-- `Q₀(e^{-4π x}) → 1` as `x → ∞`. -/
 lemma tendsto_nullPoly_atTop :
@@ -148,7 +149,7 @@ theorem zeroMass_ge (h : F.At a) : F.d ≤ src.zeroMass := by
 charge, then `λ({0}) > 0` and `A(x) > 0` for all `x > 0`. -/
 theorem criterion (h : F.At a) : 0 < src.zeroMass ∧ ∀ x : ℝ, 0 < x → 0 < src.ampl x :=
   ⟨lt_of_lt_of_le F.hd h.zeroMass_ge, fun x hx =>
-    lt_of_lt_of_le (mul_pos F.hd (nullPoly_pos (Real.exp_pos _) (by
+    lt_of_lt_of_le (mul_pos F.hd (nullPoly_pos_of_lt_one F.prob (Real.exp_pos _) (by
       rw [Real.exp_lt_one_iff]; have := mul_pos Real.pi_pos hx; linarith))) (h.ampl_ge hx)⟩
 
 end FloorData.At

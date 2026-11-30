@@ -216,6 +216,13 @@ public import FormalResearch.ModularBootstrap.Mixtures.VacCore
 public import FormalResearch.ModularBootstrap.Mixtures.VacProp
 public import FormalResearch.ModularBootstrap.Mixtures.VacTwoZero
 public import FormalResearch.ModularBootstrap.Mixtures.FloorNecessity
+public import FormalResearch.ModularBootstrap.Mixtures.FloorSmall
+public import FormalResearch.ModularBootstrap.Mixtures.FloorLarge
+public import FormalResearch.ModularBootstrap.Mixtures.FloorMoment
+public import FormalResearch.ModularBootstrap.Mixtures.FloorQ0
+public import FormalResearch.ModularBootstrap.Mixtures.FloorSeries
+public import FormalResearch.ModularBootstrap.Mixtures.FloorCompare
+public import FormalResearch.ModularBootstrap.Mixtures.FloorSufficiency
 public import FormalResearch.ModularBootstrap.Mixtures.DualMajorant
 public import FormalResearch.ModularBootstrap.Mixtures.ThermalSeparation
 public import FormalResearch.ModularBootstrap.Mixtures.Primal
