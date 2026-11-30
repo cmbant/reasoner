@@ -170,12 +170,11 @@ lemma epsA_ge {ν c a : ℝ} (hν : 0 < ν) (hc : 0 < c) (ha : ν * c ≤ a) :
   exact le_of_pow_le_pow_left₀ (by norm_num : (3 : ℕ) ≠ 0) hε0.le (hm3.trans hqe)
 
 
-/-- **`ScaleHyp` for the taper** (see the module docstring). -/
-theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C0 c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ScaleHyp (chiTilde P c) (deriv (chiTilde P c)) (deriv (deriv (chiTilde P c)))
-      (deriv (deriv (deriv (chiTilde P c)))) C0 := by
-  obtain ⟨Cd, hCd, c1d, hc1d, hd⟩ := taper_deriv P hν
-  obtain ⟨c1t, hc1t, htc⟩ := tilde_ch P
+/-- **The tail of the quantile curve** (`a > 2N_split`): for `X = χ^sh`, `|X_2| a ≤ 16 X_1` and `|X_3| a² ≤ C_j X_1`
+(`X_i` the `i`-th derivative, `xj1, xj2, xj3`). -/
+theorem xj_tail (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ, 0 ≤ Cj ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 2 * (Nsplit P c : ℝ) < a → |xj2 P c a| * a ≤ 16 * xj1 P c a ∧
+      |xj3 P c a| * a ^ 2 ≤ Cj * xj1 P c a := by
   obtain ⟨c1q, hc1q, hq⟩ := quantile_clauses P
   obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiSh_sizes P
   obtain ⟨c1j, hc1j, hcal⟩ := UpperE2.chiSh_calculus P
@@ -187,12 +186,65 @@ theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C
   obtain ⟨C7, hC7, c17, hc17, hr7⟩ := ray_bounds P hr00
   obtain ⟨C8, hC8, c18, hc18, hr8⟩ := ray_third P hr00
   have hC80 : 0 ≤ C8 := by linarith
-  set C0 : ℝ := Cd + 16 + 768 + 256 * C8 * C7 ^ 5 with hC0
+  refine ⟨768 + 256 * C8 * C7 ^ 5, max (max (max c1q c1x) (max c1j c17)) (max c18 (2 / P.ν0)), by positivity,
+    le_trans hc1q (le_trans ((le_max_left _ _).trans (le_max_left _ _)) (le_max_left _ _)), fun c hc => ?_⟩
+  simp only [max_le_iff] at hc
+  obtain ⟨⟨⟨hcq, hcx⟩, hcj, hc7⟩, hc8, hcN⟩ := hc
+  have hc0 : 0 < c := by linarith [hc1q]
+  obtain ⟨hjet, hpos⟩ := hcal c hcj
+  have hNge := nsplit_ge P hcN
+  have hNle : (Nsplit P c : ℝ) ≤ P.ν0 * c := Nat.floor_le (by positivity)
+  set N : ℝ := (Nsplit P c : ℝ) with hN
+  have hN1 := hNge.1
+  have h2N : 2 * N ≤ kTip / 5 * c := by nlinarith only [hNle, hν, hc0]
+  intro a ha
+  have ha1 : 1 ≤ a := by linarith
+  have ha0 : 0 < a := by linarith
+  have hxr : xiStar + r0 ≤ chiSh P c a := by
+    have hmono := (UpperE2.chiSh_strictMonoOn (fun a' ha' => (hjet a' ha').1) hpos).monotoneOn
+    have h1 : chiSh P c (2 * N) ≤ chiSh P c a :=
+      hmono (show (2 * N) ∈ Ici (1 : ℝ) from by simp only [mem_Ici]; linarith)
+        (show a ∈ Ici (1 : ℝ) from ha1) ha.le
+    have h4N : 2 * N ≤ kTip / 4 * c := by nlinarith only [h2N, hk, hc0]
+    obtain ⟨-, hlow, -⟩ := hsz c hcx (2 * N) (by linarith) h4N
+    have h3 : r0 ≤ K⁻¹ * epsA c (2 * N) :=
+      mul_le_mul_of_nonneg_left (epsA_ge hν0 hc0 (by linarith [hNge.2])) (inv_pos.mpr hK0).le
+    linarith
+  obtain ⟨-, -, -, -, h5, h6⟩ := hq c hcq a ha1
+  obtain ⟨hm1l, hm1u, -⟩ := hr7 c hc7 (chiSh P c a) hxr
+  obtain ⟨-, hm3⟩ := hr8 c hc8 (chiSh P c a) hxr
+  have hxi := xiStar_pos
+  set x := chiSh P c a with hx
+  set m1 := deriv (Mc P c) x with hm1
+  have hy : 0 < 1 + x := by linarith
+  have hm1pos : 0 < m1 :=
+    lt_of_lt_of_le (mul_pos (inv_pos.mpr (by linarith)) (mul_pos hc0 hy)) hm1l
+  have h5' : a ≤ 16 * (C7 * c * (1 + x) ^ 2) := by
+    have hxξ : 0 < x - xiStar := by linarith
+    rw [div_le_div_iff₀ (mul_pos hm1pos hxξ) ha0] at h5
+    have h7 : m1 * (x - xiStar) ≤ C7 * (c * (1 + x)) * (1 + x) :=
+      mul_le_mul hm1u (by linarith) hxξ.le (by positivity)
+    nlinarith only [h5, h7]
+  have := tail_alg hC7 hC80 ha0 hc0 hy hm1l h6 h5' hm3
+  exact this
+
+/-- **`ScaleHyp` for the taper** (see the module docstring). -/
+theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C0 c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ScaleHyp (chiTilde P c) (deriv (chiTilde P c)) (deriv (deriv (chiTilde P c)))
+      (deriv (deriv (deriv (chiTilde P c)))) C0 := by
+  obtain ⟨Cd, hCd, c1d, hc1d, hd⟩ := taper_deriv P hν
+  obtain ⟨c1t, hc1t, htc⟩ := tilde_ch P
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_clauses P
+  obtain ⟨c1j, hc1j, hcal⟩ := UpperE2.chiSh_calculus P
+  obtain ⟨Cj, c1w, hCj, hc1w, hw⟩ := xj_tail P hν
+  have hk := kTip_pos
+  have hν0 := P.ν0_pos
+  set C0 : ℝ := Cd + 16 + Cj with hC0
   have hC00 : 0 ≤ C0 := by positivity
-  refine ⟨C0, max (max (max c1d c1t) (max c1q c1x)) (max (max c1j c17) (max c18 (2 / P.ν0))), ?_, fun c hc => ?_⟩
+  refine ⟨C0, max (max (max c1d c1t) c1q) (max c1j (max c1w (2 / P.ν0))), ?_, fun c hc => ?_⟩
   · exact le_trans hc1d (le_trans ((le_max_left _ _).trans (le_max_left _ _)) (le_max_left _ _))
   simp only [max_le_iff] at hc
-  obtain ⟨⟨⟨hcd, hct⟩, hcq, hcx⟩, ⟨hcj, hc7⟩, hc8, hcN⟩ := hc
+  obtain ⟨⟨⟨hcd, hct⟩, hcq⟩, hcj, hcw, hcN⟩ := hc
   have hc0 : 0 < c := by linarith [hc1d]
   obtain ⟨hjet, hpos⟩ := hcal c hcj
   have hNge := nsplit_ge P hcN
@@ -237,43 +289,9 @@ theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C
         (f' := deriv (deriv (chiTilde P c))) (by linarith) (fun a' h1 _ => (hChAll a' h1).2.1)
         (fun a' h1 h2 => (hd c hcd a' h1 h2).2.2.1) (by rw [hs1N]; exact hpos _ (by linarith)) a ha h
     · rw [(hder2 a (mem_Ioi.mpr (not_le.mp h))).1]; exact hpos a ha
-  -- the tail `a > 2N`
-  have htail : ∀ a : ℝ, 2 * N < a → |xj2 P c a| * a ≤ 16 * xj1 P c a ∧
-      |xj3 P c a| * a ^ 2 ≤ (768 + 256 * C8 * C7 ^ 5) * xj1 P c a := by
-    intro a ha
-    have ha1 : 1 ≤ a := by linarith
-    have ha0 : 0 < a := by linarith
-    have hxr : xiStar + r0 ≤ chiSh P c a := by
-      have hmono := (UpperE2.chiSh_strictMonoOn (fun a' ha' => (hjet a' ha').1) hpos).monotoneOn
-      have h1 : chiSh P c (2 * N) ≤ chiSh P c a :=
-        hmono (show (2 * N) ∈ Ici (1 : ℝ) from by simp only [mem_Ici]; linarith)
-          (show a ∈ Ici (1 : ℝ) from ha1) ha.le
-      have h4N : 2 * N ≤ kTip / 4 * c := by nlinarith only [h2N, hk, hc0]
-      obtain ⟨-, hlow, -⟩ := hsz c hcx (2 * N) (by linarith) h4N
-      have h3 : r0 ≤ K⁻¹ * epsA c (2 * N) :=
-        mul_le_mul_of_nonneg_left (epsA_ge hν0 hc0 (by linarith [hNge.2])) (inv_pos.mpr hK0).le
-      linarith
-    obtain ⟨-, -, -, -, h5, h6⟩ := hq c hcq a ha1
-    obtain ⟨hm1l, hm1u, -⟩ := hr7 c hc7 (chiSh P c a) hxr
-    obtain ⟨-, hm3⟩ := hr8 c hc8 (chiSh P c a) hxr
-    have hxi := xiStar_pos
-    set x := chiSh P c a with hx
-    set m1 := deriv (Mc P c) x with hm1
-    have hy : 0 < 1 + x := by linarith
-    have hm1pos : 0 < m1 :=
-      lt_of_lt_of_le (mul_pos (inv_pos.mpr (by linarith)) (mul_pos hc0 hy)) hm1l
-    have h5' : a ≤ 16 * (C7 * c * (1 + x) ^ 2) := by
-      have hxξ : 0 < x - xiStar := by linarith
-      rw [div_le_div_iff₀ (mul_pos hm1pos hxξ) ha0] at h5
-      have h7 : m1 * (x - xiStar) ≤ C7 * (c * (1 + x)) * (1 + x) :=
-        mul_le_mul hm1u (by linarith) hxξ.le (by positivity)
-      nlinarith only [h5, h7]
-    have := tail_alg hC7 hC80 ha0 hc0 hy hm1l h6 h5' hm3
-    exact this
-  have hC5 : 0 ≤ 256 * C8 * C7 ^ 5 := by positivity
   have hCdC0 : Cd ≤ C0 := by rw [hC0]; linarith
   have h16 : 16 ≤ C0 := by rw [hC0]; linarith
-  have h768 : 768 + 256 * C8 * C7 ^ 5 ≤ C0 := by rw [hC0]; linarith
+  have h768 : Cj ≤ C0 := by rw [hC0]; linarith
   refine ⟨hC00, fun a ha => (hChAll a ha).1, fun a ha => (hChAll a ha).2.1, fun a ha => (hChAll a ha).2.2,
     hs1pos, fun a ha => ?_, fun a ha => ?_⟩
   · have ha0 : 0 < a := by linarith
@@ -283,7 +301,7 @@ theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C
       exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hCdC0 hs0.le) ha0.le
     · have hh := hder2 a (mem_Ioi.mpr (not_le.mp h))
       have hx0 : 0 ≤ xj1 P c a := by rw [← hh.1]; exact hs0.le
-      have := (htail a (not_le.mp h)).1
+      have := (hw c hcw a (not_le.mp h)).1
       rw [hh.2.1, hh.1, le_div_iff₀ ha0]
       nlinarith only [this, hx0, h16]
   · have ha0 : 0 < a := by linarith
@@ -293,9 +311,13 @@ theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C
       exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hCdC0 hs0.le) (by positivity)
     · have hh := hder2 a (mem_Ioi.mpr (not_le.mp h))
       have hx0 : 0 ≤ xj1 P c a := by rw [← hh.1]; exact hs0.le
-      have := (htail a (not_le.mp h)).2
+      have := (hw c hcw a (not_le.mp h)).2
       rw [hh.2.2, hh.1, le_div_iff₀ (by positivity)]
       nlinarith only [this, hx0, h768]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.xj_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xj_tail
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.chiTilde_scaleHyp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
