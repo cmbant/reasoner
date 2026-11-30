@@ -5,6 +5,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceArc
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBBand
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.QuantC1Airy
 public import FormalResearch.TwoEdgeBootstrap.Bootstrap
+public import FormalResearch.TwoEdgeBootstrap.WeakFeedback
 
 /-!
 # Node-Sum Bounds and `BootstrapHBInstance` Construction for Signed Common Sources
@@ -46,7 +47,7 @@ noncomputable def bootstrapParamsForSrc {C : CommonSource} (Q : LemmaQSrcData C)
   δ_star := quantC1DeltaStar
   κ := κ_gap
   C_0 := max 1 C_gap
-  C_L := 4 * C_fb
+  C_L := 5 * C_fb
   γ := 1
   k_0 := 5
   hb := hb
@@ -234,12 +235,12 @@ lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
     (∀ k : ℕ, ∀ ℓ : ℝ, P.k_0 ≤ k → (k : ℝ) ≤ R / 5 →
       ℓ ∈ Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
       -tebLambdaN P 0 * ℓ - P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤ pNodesSrc C.src c' R ℓ g k N) ∧
-    ((P.k_0 : ℝ) ≤ R / 5 →
+    (∀ k : ℕ, P.k_0 ≤ k → (k : ℝ) ≤ R / 5 →
       tebThetaHB P 0 * (virasoroUT c' T - airyZero 1) ∈
         Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
       (P.κ_star / (4 * P.w_star)) * (virasoroUT c' T - airyZero 1) -
         P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤
-        pNodesSrc C.src c' R (tebThetaHB P 0 * (virasoroUT c' T - airyZero 1)) g P.k_0 N) := by
+        pNodesSrc C.src c' R (tebThetaHB P 0 * (virasoroUT c' T - airyZero 1)) g k N) := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have hR_pos : 0 < R := by linarith
   obtain ⟨ha1_lo, ha1_hi⟩ := airyZero_one
@@ -308,7 +309,7 @@ lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
     have hΛ_mul : -tebLambdaN P 0 * ℓ ≤ -(quantC1C1 / quantC1WStar) * ℓ := by
       nlinarith only [hΛ_ge, hℓ_nn]
     linarith [hΛ_mul, hterm_lb, h_main]
-  · intro hk0_R hℓ_mem
+  · intro k hk0 hkR hℓ_mem
     set θ := tebThetaHB P 0
     have hθ_pos : 0 < θ := tebThetaHB_pos P le_rfl
     have hθ_half : θ ≤ 1 / 2 := tebThetaHB_le_half P 0
@@ -330,40 +331,41 @@ lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
         have hx : 0 ≤ u_T - airyZero 1 := by linarith
         nlinarith [mul_nonneg hk hx]
       exact h1.trans hsec
-    have h_pow_lb : (1 / 2 : ℝ) ≤ (1 + airyZero 1 / R) ^ (P.k_0 + 1) := by
-      rw [hP_k0]
-      have h1 : (1 - 2.35 / 48 : ℝ) ≤ 1 + airyZero 1 / R := by
-        have hdiv : -2.35 / 48 ≤ airyZero 1 / R := by
-          calc -2.35 / 48 ≤ -2.35 / R := by
-                rw [neg_div, neg_div, neg_le_neg_iff]
-                exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) hR_48
-            _ ≤ airyZero 1 / R := div_le_div_of_nonneg_right (by linarith) hR_pos.le
-        linarith
-      have h2 : (1 / 2 : ℝ) ≤ (1 - 2.35 / 48 : ℝ) ^ (5 + 1) := by norm_num
-      exact h2.trans (pow_le_pow_left₀ (by norm_num) h1 _)
+    have hR_bd : -2.35 / R ≤ airyZero 1 / R := div_le_div_of_nonneg_right (by linarith) hR_pos.le
+    have h_pow_lb : (1 / 4 : ℝ) ≤ (1 + airyZero 1 / R) ^ (k + 1) := by
+      have hbern := one_add_mul_le_pow (show (-2 : ℝ) ≤ airyZero 1 / R from by
+        have : (0 : ℝ) ≤ 2.35 / R := by positivity
+        linarith) (k + 1)
+      have hk1 : ((k : ℝ) + 1) ≤ R / 5 + 1 := by linarith
+      have hnp : airyZero 1 / R ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) hR_pos.le
+      have hmul : (R / 5 + 1) * (airyZero 1 / R) ≤ ((k : ℝ) + 1) * (airyZero 1 / R) :=
+        mul_le_mul_of_nonpos_right hk1 hnp
+      have hsimp : (R / 5 + 1) * (airyZero 1 / R) = airyZero 1 / 5 + airyZero 1 / R := by
+        field_simp [hR_pos.ne']
+      have h48 : (-2.35 : ℝ) / 48 ≤ -2.35 / R := by
+        rw [neg_div, neg_div, neg_le_neg_iff]
+        exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) hR_48
+      have hbnd : (1 / 4 : ℝ) ≤ 1 + ((k : ℝ) + 1) * (airyZero 1 / R) := by
+        linarith [ha1_lo]
+      have hpb : (1 + ((k : ℝ) + 1) * (airyZero 1 / R)) ≤ (1 + airyZero 1 / R) ^ (k + 1) := by
+        simpa [mul_comm] using hbern
+      linarith
     have hterm_lb : (P.κ_star / (4 * P.w_star)) * (u_T - airyZero 1) ≤
-        (1 + airyZero 1 / R) ^ (P.k_0 + 1) *
+        (1 + airyZero 1 / R) ^ (k + 1) *
           (psiTildeSrc C.src c' g ((airyZero 1 + θ * (u_T - airyZero 1) : ℝ) : ℂ)).re /
           quantC1WStar := by
       rw [hP_κ, hP_w]
       have hkn : 0 ≤ quantC1KappaStar * (u_T - airyZero 1) :=
         mul_nonneg quantC1KappaStar_pos.le (by linarith)
-      have h1 : (1 / 2 : ℝ) * (quantC1KappaStar * (u_T - airyZero 1)) ≤
-          (1 + airyZero 1 / R) ^ (P.k_0 + 1) *
+      have h1 : (1 / 4 : ℝ) * (quantC1KappaStar * (u_T - airyZero 1)) ≤
+          (1 + airyZero 1 / R) ^ (k + 1) *
             (psiTildeSrc C.src c' g ((airyZero 1 + θ * (u_T - airyZero 1) : ℝ) : ℂ)).re :=
         mul_le_mul h_pow_lb h_psi_lb hkn (pow_nonneg hbase_nn _)
-      have h2 : (quantC1KappaStar / (4 * quantC1WStar)) * (u_T - airyZero 1) ≤
-          ((1 / 2 : ℝ) * (quantC1KappaStar * (u_T - airyZero 1))) / quantC1WStar := by
-        have : ((1 / 2 : ℝ) * (quantC1KappaStar * (u_T - airyZero 1))) / quantC1WStar =
-            (quantC1KappaStar / (2 * quantC1WStar)) * (u_T - airyZero 1) := by ring
-        rw [this]
-        have : quantC1KappaStar / (4 * quantC1WStar) ≤ quantC1KappaStar / (2 * quantC1WStar) :=
-          div_le_div_of_nonneg_left quantC1KappaStar_pos.le (mul_pos two_pos quantC1WStar_pos)
-            (by linarith [quantC1WStar_pos])
-        exact mul_le_mul_of_nonneg_right this (by linarith)
-      exact h2.trans (div_le_div_of_nonneg_right h1 quantC1WStar_pos.le)
+      calc (quantC1KappaStar / (4 * quantC1WStar)) * (u_T - airyZero 1)
+          = ((1 / 4 : ℝ) * (quantC1KappaStar * (u_T - airyZero 1))) / quantC1WStar := by ring
+        _ ≤ _ := div_le_div_of_nonneg_right h1 quantC1WStar_pos.le
     have h_main := pnodes_lower_aux_src Q hc' hR_48 hR_ub hg hT_hi hT_A2 hT_a1 hB2 hN hℓ_nn hℓ_le'
-      P.k_0 hk0_R
+      k hkR
     linarith [hterm_lb, h_main]
 
 /-! ### Section 4: Constructing `BootstrapHBInstance` from `YVInputAtForSrcThr` -/
@@ -457,29 +459,33 @@ lemma sigma_arc_of_scale_src {C : CommonSource} (Q : LemmaQSrcData C)
       _ = 3 * π * √2 * b * c' ^ (1 / 4 : ℝ) + 1 := by rw [hc14]
   exact (mul_le_mul_of_nonneg_left h3pi hsig_nn).trans hς_arc
 
-/-- Construct the concrete `BootstrapHBInstance (bootstrapParamsForSrc Q ...) 0` (together with `(B3)`)
-at scale `0 < b ≤ Q.bV` for any `C.src` violator `T < Δ(a₁)` at sufficiently large `c'`,
-assuming `YVInputAtForSrcThr C.src virasoroAThr b (psiTildeSrc C.src) C_fb c_YV`. -/
-noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
-    {b C_fb c_YV C_gap κ_gap : ℝ} (hb_pos : 0 < b) (hb_le : b ≤ Q.bV)
+/-- **Weak Airy instance with vacuum slack** (`wone:slack`, Steps 1-4 of `wone:ftlfw` for `m₀ = 1`): a
+`BootstrapWeakCore` at scale `0 < b ≤ Q.bV` for any `C.src` violator `T < Δ(a₁)` at sufficiently large `c'`
+and any test `g` with `IsSlackFeasible (c'/12) T η g`, where `η ≤ C_vac c'^{-1/3}` is the vacuum error,
+assuming `YVInputAtForSrcThr C.src virasoroAThr b (psiTildeSrc C.src) C_fb c_YV`.  The single-`θ`
+data are `θ = tebThetaHB P 0`, `a_N = κ*/(4w*)`, `C_N = tebLambdaN P 0`. -/
+noncomputable def bootstrapWeak_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
+    {b C_fb c_YV C_gap κ_gap C_vac : ℝ} (hb_pos : 0 < b) (hb_le : b ≤ Q.bV)
     (hC_fb : 1 ≤ C_fb) (_hc_YV : 10000 ≤ c_YV)
     (hYVat : YVInputAtForSrcThr C.src virasoroAThr b (psiTildeSrc C.src) C_fb c_YV)
-    (hC_gap : 0 < C_gap) (hκ_gap : 0 < κ_gap)
-    {c' T : ℝ} (hc'_Q : Q.cQ ≤ c') (hc'_YV : c_YV ≤ c')
+    (hC_gap : 0 < C_gap) (hκ_gap : 0 < κ_gap) (hC_vac : 0 ≤ C_vac)
+    {c' T η : ℝ} (hc'_Q : Q.cQ ≤ c') (hc'_YV : c_YV ≤ c')
     (h_c12 : (3 * π) ^ (12 : ℕ) ≤ c')
     (h_b48 : 48 ≤ b ^ 2 * c' ^ (2 / 3 : ℝ))
     (hς_half : Q.sigma c' ≤ 1 / 2)
     (hς_arc : Q.sigma c' * (3 * π * √2 * b * c' ^ (1 / 4 : ℝ) + 1) ≤ 1)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
+    (hη_nn : 0 ≤ η) (hη_ub : η ≤ C_vac * c' ^ (-(1 / 3 : ℝ))) (hη1 : η ≤ 1)
     (hdl_bd : deltaLobeSrc C.src Q.r_1 c' g ≤ C_gap * Real.exp (-κ_gap * c'))
     (hdl_half : deltaLobeSrc C.src Q.r_1 c' g < 1 / 2)
     (hT_A2 : virasoroDeltaChart c' (Q.AC c' ^ 2) < T)
     (hT_a1 : T < virasoroDeltaChart c' (airyZero 1))
     (hB2 : QuantC1B2Holds (psiTildeSrc C.src c' g) (virasoroUT c' T)) :
     let P := bootstrapParamsForSrc Q b hb_pos C_fb hC_fb C_gap κ_gap hC_gap hκ_gap
-    { I : BootstrapHBInstance P 0 //
+    { I : BootstrapWeakCore P //
       I.L ≤ P.C_fb * (I.c ^ (1 / 3 : ℝ) * (I.B_1 + I.B_2) + 1) ∧
-      I.c = c' ∧ I.x_tilde = virasoroUT c' T - airyZero 1 } := by
+      I.c = c' ∧ I.x_tilde = virasoroUT c' T - airyZero 1 ∧ I.C_N = tebLambdaN P 0 ∧
+      I.θ = tebThetaHB P 0 ∧ I.a_N = P.κ_star / (4 * P.w_star) ∧ I.C_vac = C_vac } := by
   intro P
   have hc'_10000 : 10000 ≤ c' := Q.c'_ge_10000 hc'_Q
   have hc'_pos : 0 < c' := by linarith
@@ -531,13 +537,13 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
       ‖(airyBiC w + I * airyAiC w) / airyAiC w‖ * airyEnv w ≤ 30 * √π :=
     fun w hw him => airy_Rminus_bound him (hw ▸ hR_low w hw)
   obtain ⟨ha1_lt_uT, huT_le_m1, hT_lo_m1, hT_lo_0, hT_hi_AThr, hT_hi_R⟩ :=
-    uT_range_of_violator_src Q hc'_Q hR_thr hR_ub (Q.isSlackZero hc'_Q hg) hT_A2 hT_a1 hB2
+    uT_range_of_violator_src Q hc'_Q hR_thr hR_ub hg hT_A2 hT_a1 hB2
   set u_T := virasoroUT c' T
-  have hB_sums := band_sums_le_src Q hc'_Q hR_thr hR_ub hg hdl_half hT_lo_0 hT_hi_AThr
+  have hB_sums := band_sums_le_src_slack Q hc'_Q hR_thr hR_ub hg hdl_half hT_lo_0 hT_hi_AThr
   have hB1_nn : 0 ≤ bandB1Src C.src c' R T g :=
-    bandB1Src_nonneg_thr Q virasoroAThr_pos.le hc'_Q hR_thr (by linarith) (Q.isSlackZero hc'_Q hg) hT_lo_0 hT_hi_R
+    bandB1Src_nonneg_thr Q virasoroAThr_pos.le hc'_Q hR_thr (by linarith) hg hT_lo_0 hT_hi_R
   have hB2_nn : 0 ≤ bandB2Src C.src c' R g :=
-    bandB2Src_nonneg_thr Q virasoroAThr_pos hc'_Q hR_thr (by linarith) (Q.isSlackZero hc'_Q hg) hT_hi_R
+    bandB2Src_nonneg_thr Q virasoroAThr_pos hc'_Q hR_thr (by linarith) hg hT_hi_R
   set B_1 := bandB1Src C.src c' R T g
   set B_2 := bandB2Src C.src c' R g
   set L := C_fb * (c' ^ (1 / 3 : ℝ) * (B_1 + B_2) + 1)
@@ -552,20 +558,20 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
     have hc13_le : c' ^ (1 / 3 : ℝ) ≤ c' := by
       simpa only [Real.rpow_one] using
         Real.rpow_le_rpow_of_exponent_le hc'_ge1 (by norm_num : (1 / 3 : ℝ) ≤ 1)
-    have h1 : c' ^ (1 / 3 : ℝ) * (B_1 + B_2) + 1 ≤ 4 * c' := by
-      have hB3_le : B_1 + B_2 ≤ 3 := by linarith [hB_sums.1, hB_sums.2]
+    have h1 : c' ^ (1 / 3 : ℝ) * (B_1 + B_2) + 1 ≤ 5 * c' := by
+      have hB3_le : B_1 + B_2 ≤ 4 := by linarith [hB_sums.1, hB_sums.2, hη1]
       calc c' ^ (1 / 3 : ℝ) * (B_1 + B_2) + 1
-          ≤ c' * 3 + c' := add_le_add (mul_le_mul hc13_le hB3_le (by linarith) hc'_pos.le) hc'_ge1
-        _ = 4 * c' := by ring
+          ≤ c' * 4 + c' := add_le_add (mul_le_mul hc13_le hB3_le (by linarith) hc'_pos.le) hc'_ge1
+        _ = 5 * c' := by ring
     dsimp [L, P, bootstrapParamsForSrc]
     rw [Real.rpow_one]
     calc C_fb * (c' ^ (1 / 3 : ℝ) * (B_1 + B_2) + 1)
-        ≤ C_fb * (4 * c') := mul_le_mul_of_nonneg_left h1 (by linarith)
-      _ = 4 * C_fb * c' := by ring
+        ≤ C_fb * (5 * c') := mul_le_mul_of_nonneg_left h1 (by linarith)
+      _ = 5 * C_fb * c' := by ring
   have hς_arc' := sigma_arc_of_scale_src Q hb_pos hc'_ge1 hR_ub_b hς_arc
   have hYV_env : YVEnvBound (psiTildeSrc C.src c' g) c' R L :=
-    hYVat hc'_YV hR_thr hR_bv hR_ub_b (Q.isSlackZero hc'_Q hg) hT_lo_0 hT_hi_AThr
-  have hPN := pnodes_lb_and_thetaSrc Q hc'_Q hR_48 hR_ub (Q.isSlackZero hc'_Q hg) hT_hi_AThr hT_A2.le hT_a1 hB2 hN
+    hYVat hc'_YV hR_thr hR_bv hR_ub_b hg hT_lo_0 hT_hi_AThr
+  have hPN := pnodes_lb_and_thetaSrc Q hc'_Q hR_48 hR_ub hg hT_hi_AThr hT_A2.le hT_a1 hB2 hN
     P rfl rfl rfl rfl rfl rfl
   refine ⟨{
     c := c'
@@ -605,18 +611,18 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
     I_line := fun k ℓ => ∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re
     Arc_cov := fun k ℓ => virasoroArcCov c' R T L ℓ g k
     Arc_unc := Q.arcUncConst * c' ^ (-(3 / 8 : ℝ))
-    hB1k_nn := fun k _ _ => bandB1kSrc_nonneg Q hc'_Q hR_pos.le (by linarith) (Q.isSlackZero hc'_Q hg) hT_A2.le
+    hB1k_nn := fun k _ _ => bandB1kSrc_nonneg Q hc'_Q hR_pos.le (by linarith) hg hT_A2.le
       hT_hi_R (by linarith [huT_le_m1]) k
     hB2'_nn := fun _ _ _ => hB2_nn
     hB_sum := fun k _ _ => by
-      have := bandB1Src_le_B1k Q hc'_Q hR_pos (by linarith) (Q.isSlackZero hc'_Q hg) hT_lo_0 hT_hi_R k
+      have := bandB1Src_le_B1k Q hc'_Q hR_pos (by linarith) hg hT_lo_0 hT_hi_R k
       linarith
     hP_le := fun k ℓ hk0 _ hℓ_mem => by
       have hℓ_nn : 0 ≤ ℓ := (mul_nonneg P.hD1 (Real.rpow_nonneg hc'_pos.le _)).trans hℓ_mem.1
       have hℓ_half : ℓ ≤ 1 / 2 := hℓ_mem.2.trans ((min_le_left _ _).trans quantC1DeltaStar_le)
       exact quad_arc_boundSrc Q hc'_Q h_c12 hς_arc'
         ((by norm_num : (10 : ℝ) ≤ 48).trans hR_48) hR_ub (zero_le_one.trans hL_lb)
-        hℓ_nn hℓ_half (Q.isSlackZero hc'_Q hg) hYV_env hD hRp hRm hk0
+        hℓ_nn hℓ_half hg hYV_env hD hRp hRm hk0
     hArc_cov := fun k ℓ hk0 _ hℓ_mem => by
       have hℓ_pos : 0 < ℓ := by
         have hpos : 0 < P.D_1 * c' ^ (-(1 / 3 : ℝ)) := by
@@ -629,10 +635,10 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
       refine hle.trans ?_
       gcongr
     hArc_unc := le_rfl
-    hI_line := fun k ℓ hk0 hkR hℓ_mem => by
+    hI_line_vac := fun k ℓ hk0 hkR hℓ_mem => by
       have hℓ_nn : 0 ≤ ℓ := (mul_nonneg P.hD1 (Real.rpow_nonneg hc'_pos.le _)).trans hℓ_mem.1
       have hℓ_half : ℓ ≤ 1 / 2 := hℓ_mem.2.trans ((min_le_left _ _).trans quantC1DeltaStar_le)
-      have hlb := line_boundSrc Q hc'_Q (Q.sigma_nonneg hc'_ge1) hς_half
+      have hlb := line_boundSrc_slack Q hc'_Q (Q.sigma_nonneg hc'_ge1) hς_half
         (by linarith) hR_ub hℓ_nn hℓ_half hg hT_lo_m1 hT_hi_AThr hk0 hkR
       have hCa : 4 * Real.exp (6 / 5) + 3 * Q.C0 ≤ P.C_a := le_max_right _ _
       have h_ca_term : (4 * Real.exp (6 / 5) + 3 * Q.C0) * ((k : ℝ) + 1) / R ≤
@@ -646,12 +652,25 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
               mul_le_mul_of_nonneg_right hc'_ge1 (mul_nonneg hC_gap.le (Real.exp_pos _).le)
           _ = C_gap * c' * Real.exp (-κ_gap * c') := by ring
       linarith
-    hW_top := le_rfl
-    hP_nodes_lb_hb := fun k ℓ hk0 hkR hℓ_mem => by
+    C_vac := C_vac
+    η_vac := η
+    C_N := tebLambdaN P 0
+    θ := tebThetaHB P 0
+    a_N := P.κ_star / (4 * P.w_star)
+    hCvac := hC_vac
+    hη_vac_nn := hη_nn
+    hη_vac_ub := hη_ub
+    hCN := tebLambdaN_nonneg P (le_refl (0 : ℝ))
+    hθ_pos := tebThetaHB_pos P (le_refl (0 : ℝ))
+    hθ_half := tebThetaHB_le_half P 0
+    haN_pos := by
+      show 0 < quantC1KappaStar / (4 * quantC1WStar)
+      exact div_pos quantC1KappaStar_pos (mul_pos (by norm_num) quantC1WStar_pos)
+    hP_nodes_lb := fun k ℓ hk0 hkR hℓ_mem => by
       simpa using hPN.1 k ℓ hk0 hkR hℓ_mem
-    P_theta_bound := fun hk0_R hℓ_mem => by
-      simpa using hPN.2 hk0_R hℓ_mem
-  }, le_rfl, rfl, rfl⟩
+    hP_theta_lb := fun k hk0 hkR hℓ_mem => by
+      simpa using hPN.2 k hk0 hkR hℓ_mem
+  }, le_rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.band_sums_le_src_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -660,5 +679,9 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.band_sums_le_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Mixtures.band_sums_le_src
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.bootstrapWeak_of_YVForSrc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.bootstrapWeak_of_YVForSrc
 
 end FormalResearch.ModularBootstrap.Mixtures

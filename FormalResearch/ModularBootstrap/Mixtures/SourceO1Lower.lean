@@ -4,6 +4,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceNodes
 public import FormalResearch.ModularBootstrap.Mixtures.RampedUpper
 public import FormalResearch.ModularBootstrap.Mixtures.Duality
 public import FormalResearch.ModularBootstrap.FoldTip.TwoEdgeLower
+public import FormalResearch.ModularBootstrap.FoldTip.TwoEdgeSub
 
 /-!
 # `pmix:o1`, lower half: Two-Edge Fold-Tip Lower Bound for Signed Common Sources
@@ -126,47 +127,91 @@ lemma sigma_arc_eventuallyFor_src {C : CommonSource} (Q : LemmaQSrcData C)
 
 /-! ### Section 2: `TwoEdgeInstance` and Lower Bound for `CommonSource` -/
 
-/-- Violator family and chart coverage of a `CommonSource` at scale `0 < b ≤ Q.bV` from `YVInputForSrc`. -/
-theorem twoEdgeInstance_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
-    {b : ℝ} (hb_pos : 0 < b) (hb_le : b ≤ Q.bV) (hYV : YVInputForSrc C.src b) :
+/-- The slack-feasible set at chart variable `c'`: some test `g` with `∫₀^∞ gV ≤ C_vac c'^{-1/3} M[g]`,
+`g ≥ 0` on `[T, ∞)` (`wone:slack`); `C_vac = 0` is `CommonSourceFeasible`. -/
+def CommonSourceSlackFeasible (src : ShiftSource) (C_vac c' T : ℝ) : Prop :=
+  ∃ g : ℝ → ℝ, src.IsSlackFeasible (c' / 12) T (C_vac * c' ^ (-(1 / 3 : ℝ))) g
+
+/-- The vacuum error `C_vac c'^{-1/3}` is at most `1/4` once `(4 C_vac)^3 ≤ c'`. -/
+lemma vac_eta_le_quarter {C_vac c' : ℝ} (hC : 0 ≤ C_vac) (h : (4 * C_vac) ^ 3 ≤ c') :
+    C_vac * c' ^ (-(1 / 3 : ℝ)) ≤ 1 / 4 := by
+  have hc0 : 0 ≤ c' := le_trans (pow_nonneg (by linarith) 3) h
+  have ht0 : 0 ≤ c' ^ (1 / 3 : ℝ) := Real.rpow_nonneg hc0 _
+  have ht3 : (c' ^ (1 / 3 : ℝ)) ^ 3 = c' := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hc0]; norm_num
+  have h4 : 4 * C_vac ≤ c' ^ (1 / 3 : ℝ) :=
+    le_of_pow_le_pow_left₀ (by norm_num : (3 : ℕ) ≠ 0) ht0 (by rw [ht3]; exact h)
+  have hneg : c' ^ (-(1 / 3 : ℝ)) = (c' ^ (1 / 3 : ℝ))⁻¹ := by
+    rw [Real.rpow_neg hc0]
+  rw [hneg]
+  have htpos_or : 0 ≤ (c' ^ (1 / 3 : ℝ))⁻¹ := inv_nonneg.mpr ht0
+  calc C_vac * (c' ^ (1 / 3 : ℝ))⁻¹ ≤ (c' ^ (1 / 3 : ℝ) / 4) * (c' ^ (1 / 3 : ℝ))⁻¹ :=
+        mul_le_mul_of_nonneg_right (by linarith) htpos_or
+    _ ≤ 1 / 4 := by
+        rcases eq_or_lt_of_le ht0 with h0 | hpos
+        · rw [← h0]; norm_num
+        · exact le_of_eq (by field_simp)
+
+/-- **Two-edge data with vacuum slack, for `CommonSource`** (`wone:slack`, Theorem `FT-L.FW` at `m₀ = 1`):
+for every `C_vac ≥ 0`, the chart coverage and the `SubViolators` hypotheses of Proposition FT-Sub with `Υ ≡ 1`
+for the slack-feasible sets `CommonSourceSlackFeasible C.src C_vac` (vacuum error `C_vac c'^{-1/3}`). -/
+theorem twoEdgeSub_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
+    {b : ℝ} (hb_pos : 0 < b) (hb_le : b ≤ Q.bV) (hYV : YVInputForSrc C.src b) {C_vac : ℝ}
+    (hC_vac : 0 ≤ C_vac) :
     ∃ (P : BootstrapParams) (C₁ : ℝ), Q.cQ ≤ C₁ ∧
       max (foldChartOfLemmaQSrc Q).C0 (tebC2 P) ≤ C₁ ∧
       (∀ C_c : ℝ, C₁ ≤ C_c → |airyZero 1| ≤ (foldChartOfLemmaQSrc Q).U C_c) ∧
-      (foldChartOfLemmaQSrc Q).ChartCoverage (CommonSourceFeasible C.src) (airyZero 1) C₁ ∧
-      TwoEdgeViolatorsHB (foldChartOfLemmaQSrc Q) P 0 (CommonSourceFeasible C.src) (airyZero 1) C₁ := by
+      (foldChartOfLemmaQSrc Q).ChartCoverage (CommonSourceSlackFeasible C.src C_vac) (airyZero 1) C₁ ∧
+      SubViolators (foldChartOfLemmaQSrc Q) P (tebThetaHB P 0) (P.κ_star / (4 * P.w_star)) C_vac
+        (tebLambdaN P 0) (fun _ => 1) (CommonSourceSlackFeasible C.src C_vac) (airyZero 1) C₁ := by
   obtain ⟨C_fb, c_YV, hC_fb, hc_YV, hYVat⟩ := hYV
   obtain ⟨c_Q1, C_gap, κ_gap, _, _, _, _, hC_gap, hκ_gap, hQ1⟩ :=
-    deltaLobeSrc_gap_of_common C Q.D Q.hr1_pos Q.hr1_le
+    deltaLobeSrc_gap_of_common_slack C Q.D Q.hr1_pos Q.hr1_le
   let P := bootstrapParamsForSrc Q b hb_pos C_fb hC_fb C_gap κ_gap hC_gap hκ_gap
   have hQ_typeII := teb_quant_c1_typeII Q.hC0
-    (fun c' => Q.AC c' ^ 2) Q.sigma (fun c' => C_gap * Real.exp (-κ_gap * c'))
+    (fun c' => Q.AC c' ^ 2) Q.sigma (fun c' => C_gap * Real.exp (-κ_gap * c') + C_vac * c' ^ (-(1 / 3 : ℝ)))
     ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 2 / 3)).const_mul_atTop
       (mul_pos two_pos (pow_pos Q.bV_pos 2)) |>.congr'
         (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with c' hc'; rw [Q.AC_sq c' hc']))
     (by filter_upwards [eventually_ge_atTop (1 : ℝ)] with c' hc'; exact Q.sigma_nonneg hc')
     Q.sigma_tendsto_zero
-    (Eventually.of_forall fun c' => mul_nonneg hC_gap.le (Real.exp_pos _).le)
     (by
-      have ht : Tendsto (fun c' : ℝ => -κ_gap * c') atTop atBot :=
-        tendsto_id.const_mul_atTop_of_neg (by linarith)
-      simpa only [mul_zero, Function.comp] using (Real.tendsto_exp_atBot.comp ht).const_mul C_gap)
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with c' hc'
+      exact add_nonneg (mul_nonneg hC_gap.le (Real.exp_pos _).le) (mul_nonneg hC_vac (Real.rpow_nonneg hc' _)))
+    (by
+      have hexp : Tendsto (fun c' : ℝ => C_gap * Real.exp (-κ_gap * c')) atTop (𝓝 0) := by
+        have ht : Tendsto (fun c' : ℝ => -κ_gap * c') atTop atBot :=
+          tendsto_id.const_mul_atTop_of_neg (by linarith)
+        simpa only [mul_zero, Function.comp] using (Real.tendsto_exp_atBot.comp ht).const_mul C_gap
+      have hpow : Tendsto (fun c' : ℝ => C_vac * c' ^ (-(1 / 3 : ℝ))) atTop (𝓝 0) := by
+        simpa using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul C_vac
+      simpa using hexp.add hpow)
   obtain ⟨c_1, hc_1, hQuant⟩ := hQ_typeII
   have h_asymp := sigma_arc_eventuallyFor_src Q hb_pos
   rw [eventually_atTop] at h_asymp
   obtain ⟨c_asymp, hc_asymp⟩ := h_asymp
-  let C₁ : ℝ := max Q.cQ (max c_YV (max c_Q1 (max c_1 (max (tebC2 P) c_asymp))))
-  have hC1_Q : Q.cQ ≤ C₁ := le_max_left _ _
-  have hC1_teb : tebC2 P ≤ C₁ :=
+  let C₁₀ : ℝ := max Q.cQ (max c_YV (max c_Q1 (max c_1 (max (tebC2 P) c_asymp))))
+  let C₁ : ℝ := max C₁₀ ((4 * C_vac) ^ 3)
+  have hC1₀_of : ∀ {x : ℝ}, C₁ ≤ x → C₁₀ ≤ x := fun h => (le_max_left _ _).trans h
+  have hC1η_of : ∀ {x : ℝ}, C₁ ≤ x → (4 * C_vac) ^ 3 ≤ x := fun h => (le_max_right _ _).trans h
+  have hC1_Q : Q.cQ ≤ C₁₀ := le_max_left _ _
+  have hC1_teb : tebC2 P ≤ C₁₀ :=
     ((le_max_left _ _).trans
       ((le_max_right _ _).trans
         ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))))).trans le_rfl
-  have core : ∀ {c' T : ℝ}, C₁ ≤ c' → ∀ {g : ℝ → ℝ}, C.src.IsWeaklyFeasible (c' / 12) T g →
+  have core : ∀ {c' T η : ℝ}, C₁ ≤ c' → 0 ≤ η → η ≤ C_vac * c' ^ (-(1 / 3 : ℝ)) →
+      ∀ {g : ℝ → ℝ}, C.src.IsSlackFeasible (c' / 12) T η g →
       T < virasoroDeltaChart c' (airyZero 1) →
       airyZero 1 < virasoroUT c' T ∧ |virasoroUT c' T| ≤ Q.AC c' ^ 2 ∧
       virasoroDeltaChart c' (virasoroUT c' T) = T ∧
-      ∃ I : BootstrapHBInstance P 0, I.L ≤ P.C_fb * (I.c ^ (1 / 3 : ℝ) * (I.B_1 + I.B_2) + 1) ∧
-        I.c = c' ∧ I.x_tilde = virasoroUT c' T - airyZero 1 := by
-    intro c' T hc' g hg hT_lt
+      ∃ I : BootstrapWeakCore P, I.L ≤ P.C_fb * (I.c ^ (1 / 3 : ℝ) * (I.B_1 + I.B_2) + 1) ∧
+        I.c = c' ∧ I.x_tilde = virasoroUT c' T - airyZero 1 ∧ I.C_N = tebLambdaN P 0 ∧
+        I.θ = tebThetaHB P 0 ∧ I.a_N = P.κ_star / (4 * P.w_star) ∧ I.C_vac = C_vac := by
+    intro c' T η hc'' hη0 hηle g hg hT_lt
+    have hc' : C₁₀ ≤ c' := hC1₀_of hc''
+    have hc'η : (4 * C_vac) ^ 3 ≤ c' := hC1η_of hc''
+    have hη14 : η ≤ 1 / 4 := hηle.trans (vac_eta_le_quarter hC_vac hc'η)
+    have hη1 : η ≤ 1 := by linarith
     have hc'_Q : Q.cQ ≤ c' := hC1_Q.trans hc'
     have hc'_YV : c_YV ≤ c' := ((le_max_left _ _).trans (le_max_right _ _)).trans hc'
     have hc'_Q1 : c_Q1 ≤ c' :=
@@ -184,9 +229,9 @@ theorem twoEdgeInstance_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
     have hA2_le : chartACAt b c' ^ 2 ≤ Q.AC c' ^ 2 := Q.ACAt_sq_le hb_pos.le hb_le hc'_pos.le
     have hA2_b48 : 48 ≤ chartACAt b c' ^ 2 := by
       rw [chartACAt_sq b c' hc'_pos.le]; linarith
-    obtain ⟨hM_pos, hdl_bd, hdl_half, hT_A2⟩ := hQ1 hc'_Q1 hg
+    obtain ⟨hM_pos, hdl_bd, hdl_half, hT_A2⟩ := hQ1 hc'_Q1 hη14 hg
     have hpart2 := Q.part2 hc'_Q hg.1 hM_pos
-    have hpart3 := Q.part3 hc'_Q (Q.isSlackZero hc'_Q hg)
+    have hpart3 := Q.part3 hc'_Q hg
     have ha1_le_A2 : |airyZero 1| ≤ Q.AC c' ^ 2 := by
       rw [abs_of_neg (by linarith)]; linarith
     have hT_lt_a1_neg : T < virasoroDeltaChart c' (-Q.AC c' ^ 2) := by
@@ -220,27 +265,29 @@ theorem twoEdgeInstance_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
         exact hpart3.1 x hx_abs hΔ_le
       · have hpart3_lo := hpart3.2.2.2.1 hT_lt_a1_neg hT_A2.le
         have hlo := hpart3_lo.2.2
-        change (1 - 0) / 2 - deltaLobeSrc C.src Q.r_1 c' g ≤
+        change (1 - η) / 2 - deltaLobeSrc C.src Q.r_1 c' g ≤
           ∫ (u : ℝ) in virasoroUT c' T..(Q.AC c' ^ 2), max 0 (-(psiTildeSrc C.src c' g ↑u).re) at hlo
-        linarith [hlo, hdl_bd]
+        beta_reduce
+        linarith [hlo, hdl_bd, hηle]
       · intro R' hR'_mem hR'_uT
         have hT_le_ΔR' : T ≤ virasoroDeltaChart c' (-R') := by
           rw [← huT_eq]
           exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
             ⟨by linarith [hR'_mem.2], by linarith [hR'_mem.1]⟩ huT_mem hR'_uT
-        exact le_trans (hpart3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_ΔR').2 (by rw [add_zero]; exact hdl_bd)
-    obtain ⟨I, hI⟩ := bootstrapHB_of_YVForSrc Q hb_pos hb_le hC_fb hc_YV hYVat hC_gap hκ_gap
-      hc'_Q hc'_YV h_c12 (by linarith [h_b48]) hς_half hς_arc hg hdl_bd hdl_half hT_A2 hT_lt hB2
+        exact le_trans (hpart3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_ΔR').2 (by beta_reduce; linarith [hdl_bd, hηle])
+    obtain ⟨I, hI⟩ := bootstrapWeak_of_YVForSrc Q hb_pos hb_le hC_fb hc_YV hYVat hC_gap hκ_gap hC_vac
+      hc'_Q hc'_YV h_c12 (by linarith [h_b48]) hς_half hς_arc hg hη0 hηle hη1 hdl_bd hdl_half hT_A2 hT_lt hB2
     exact ⟨ha1_lt_uT, abs_le.mpr huT_mem, huT_eq, I, hI⟩
-  refine ⟨P, C₁, hC1_Q,
-    max_le (hC1_Q.trans' (by have := Q.hcQ_10000; show (1 : ℝ) ≤ Q.cQ; linarith)) hC1_teb, ?_, ?_, ?_⟩
+  refine ⟨P, C₁, hC1_Q.trans (le_max_left _ _),
+    (max_le (hC1_Q.trans' (by have := Q.hcQ_10000; show (1 : ℝ) ≤ Q.cQ; linarith)) hC1_teb).trans
+      (le_max_left _ _), ?_, ?_, ?_⟩
   · intro C_c hC_c
-    have hc_Q : Q.cQ ≤ C_c := hC1_Q.trans hC_c
+    have hc_Q : Q.cQ ≤ C_c := hC1_Q.trans (hC1₀_of hC_c)
     have hc_pos : 0 < C_c := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc_Q
     have hc_asymp' : c_asymp ≤ C_c :=
       ((le_max_right _ _).trans
         ((le_max_right _ _).trans
-          ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))))).trans hC_c
+          ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))))).trans (hC1₀_of hC_c)
     obtain ⟨_, h_b48, _, _⟩ := hc_asymp C_c hc_asymp'
     have hA2_le : chartACAt b C_c ^ 2 ≤ Q.AC C_c ^ 2 := Q.ACAt_sq_le hb_pos.le hb_le hc_pos.le
     have hA2_b48 : 48 ≤ chartACAt b C_c ^ 2 := by rw [chartACAt_sq b C_c hc_pos.le]; linarith
@@ -249,15 +296,18 @@ theorem twoEdgeInstance_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
     rw [abs_of_neg (by linarith)]
     linarith
   · intro C_c hC_c T ⟨g, hg⟩ hT_lt
-    obtain ⟨ha1_lt, hu_bd, hΔ_eq, _⟩ := core hC_c hg hT_lt
+    have hC_c0 : 0 ≤ C_c := le_trans (pow_nonneg (mul_nonneg (by norm_num) hC_vac) 3)
+      ((le_max_right _ _).trans hC_c)
+    obtain ⟨ha1_lt, hu_bd, hΔ_eq, _⟩ :=
+      core hC_c (mul_nonneg hC_vac (Real.rpow_nonneg hC_c0 _)) le_rfl hg hT_lt
     exact ⟨virasoroUT C_c T, ⟨g, hg⟩, hu_bd, ha1_lt, hΔ_eq⟩
   · intro C_c hC_c T u ⟨⟨g, hg⟩, hu_bd, hu_gt, hΔ_eq⟩
-    have hc_Q : Q.cQ ≤ C_c := hC1_Q.trans hC_c
+    have hc_Q : Q.cQ ≤ C_c := hC1_Q.trans (hC1₀_of hC_c)
     have hc_pos : 0 < C_c := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc_Q
     have hc_asymp' : c_asymp ≤ C_c :=
       ((le_max_right _ _).trans
         ((le_max_right _ _).trans
-          ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))))).trans hC_c
+          ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))))).trans (hC1₀_of hC_c)
     obtain ⟨_, h_b48, _, _⟩ := hc_asymp C_c hc_asymp'
     have hA2_le : chartACAt b C_c ^ 2 ≤ Q.AC C_c ^ 2 := Q.ACAt_sq_le hb_pos.le hb_le hc_pos.le
     have hA2_b48 : 48 ≤ chartACAt b C_c ^ 2 := by rw [chartACAt_sq b C_c hc_pos.le]; linarith
@@ -266,24 +316,48 @@ theorem twoEdgeInstance_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
     have hT_lt : T < virasoroDeltaChart C_c (airyZero 1) := by
       rw [← hΔ_eq]
       exact (Q.deltaChart_strictAnti hc_pos) (abs_le.mp ha1_abs) (abs_le.mp hu_bd) hu_gt
-    obtain ⟨_, _, _, I, hI⟩ := core hC_c hg hT_lt
-    refine ⟨I, hI.2.1, ?_, hI.1⟩
-    rw [hI.2.2, ← hΔ_eq, foldChartOfLemmaQSrc_Δ, virasoroUT,
+    have hC_c0 : 0 ≤ C_c := le_trans (pow_nonneg (mul_nonneg (by norm_num) hC_vac) 3)
+      ((le_max_right _ _).trans hC_c)
+    obtain ⟨_, _, _, I, hI⟩ :=
+      core hC_c (mul_nonneg hC_vac (Real.rpow_nonneg hC_c0 _)) le_rfl hg hT_lt
+    refine ⟨I, hI.2.1, ?_, hI.2.2.2.2.1, hI.2.2.2.2.2.1, hI.2.2.2.2.2.2, hI.2.2.2.1, hI.1⟩
+    rw [hI.2.2.1, ← hΔ_eq, foldChartOfLemmaQSrc_Δ, virasoroUT,
       virasoroUChart_deltaChart hc_pos (Q.abs_le_virasoro hc_pos.le hu_bd)]
 
-/-- **Theorem `FT-L.FW` (`wone:ftlfw`), one-level case `(P, Q) = (1, 0)` with zero vacuum slack (`C_vac = 0`), for `CommonSource`** (via Theorem `FT-2E` with fixed HB data and `yvInputForSrc_bvChoice`):
-every weakly feasible test of `C.src` at `(c'/12, T)` with `C₁ ≤ c'` obeys `T ≥ ξ̄ c' + A_opt c'^{1/3} - K`. -/
+/-- **Theorem `FT-L.FW` (`wone:ftlfw`), one-level case with vacuum slack `C_vac ≥ 0` (`wone:genlower`(1)), for
+`CommonSource`**: every slack-feasible threshold `T` of `C.src` at `c' ≥ C₁` obeys `T ≥ ξ̄ c' + A_opt c'^{1/3} - K`
+(Proposition FT-Sub of `FoldTip.TwoEdgeSub` with `Υ ≡ 1`, so `K = C_m(1 + log 1)`). -/
+theorem ft_commonSource_twoEdge_slack {C : CommonSource} (Q : LemmaQSrcData C) {C_vac : ℝ}
+    (hC_vac : 0 ≤ C_vac) :
+    ∃ K C₁ : ℝ, Q.cQ ≤ C₁ ∧ 0 ≤ K ∧
+      ∀ C_c : ℝ, C₁ ≤ C_c → ∀ T : ℝ, CommonSourceSlackFeasible C.src C_vac C_c T →
+        xiBar * C_c + Aopt * C_c ^ (1 / 3 : ℝ) - K ≤ T := by
+  obtain ⟨P, C₁, hC1_Q, hC1_teb, hU, hcov, hviol⟩ :=
+    twoEdgeSub_of_YVForSrc Q Q.bvChoice_pos Q.bvChoice_le (yvInputForSrc_bvChoice Q) hC_vac
+  have hθ : 0 < tebThetaHB P 0 := tebThetaHB_pos P (le_refl (0 : ℝ))
+  have haN : 0 < P.κ_star / (4 * P.w_star) := div_pos P.hκ_star (mul_pos (by norm_num) P.hw_star)
+  obtain ⟨Cm, hCm, hlow⟩ := ft_sub (foldChartOfLemmaQSrc Q) P hθ haN hC_vac (airyZero_neg 1) hC1_teb
+    (fun _ _ => le_rfl) hU hcov hviol
+  refine ⟨Cm, C₁, hC1_Q, hCm, fun C_c hC T hT => ?_⟩
+  have h := hlow C_c hC T hT
+  rw [foldChartOfLemmaQSrc_slope] at h
+  simp only [Real.log_one, add_zero, mul_one] at h
+  exact h
+
+/-- **Theorem `FT-L.FW` (`wone:ftlfw`), one-level case with zero vacuum slack, for `CommonSource`**: every weakly
+feasible threshold `T` of `C.src` at `c' ≥ C₁` obeys `T ≥ ξ̄ c' + A_opt c'^{1/3} - K`.  Re-derived from
+`ft_commonSource_twoEdge_slack` at `C_vac = 0` (a weakly feasible test is slack-feasible with `η = 0`). -/
 theorem ft_commonSource_twoEdge {C : CommonSource} (Q : LemmaQSrcData C) :
     ∃ K C₁ : ℝ, Q.cQ ≤ C₁ ∧ 0 ≤ K ∧
       ∀ C_c : ℝ, C₁ ≤ C_c → ∀ T : ℝ, CommonSourceFeasible C.src C_c T →
         xiBar * C_c + Aopt * C_c ^ (1 / 3 : ℝ) - K ≤ T := by
-  obtain ⟨P, C₁, hC1_Q, hC1_teb, hU, hcov, hviol⟩ :=
-    twoEdgeInstance_of_YVForSrc Q Q.bvChoice_pos Q.bvChoice_le (yvInputForSrc_bvChoice Q)
-  obtain ⟨Km, hKm_nn, hlow⟩ := ft_twoEdge_lower_hb (foldChartOfLemmaQSrc Q) P (airyZero_neg 1)
-    hC1_teb hU hcov hviol
-  refine ⟨Km, C₁, hC1_Q, hKm_nn, fun C_c hC_c T hT => ?_⟩
-  have := hlow C_c hC_c T hT
-  rwa [foldChartOfLemmaQSrc_slope] at this
+  obtain ⟨K, C₁, hC1, hK, hlow⟩ := ft_commonSource_twoEdge_slack Q (C_vac := 0) le_rfl
+  refine ⟨K, C₁, hC1, hK, fun C_c hC T hT => ?_⟩
+  obtain ⟨g, hg⟩ := hT
+  have ha : C.a₀ ≤ C_c / 12 := Q.a0_le (hC1.trans hC)
+  have hM : 0 < C.src.cardyNorm (C_c / 12) g := cardyNorm_pos_of_nonzero_src C ha hg.1 hg.2.1
+  exact hlow C_c hC T ⟨g, by rw [zero_mul]; exact hg.toSlackZero hM⟩
+
 
 /-! ### Section 3: Lemma `PM.7` (`pmix:o1`), Lower Half and Combined `O(1)` Law -/
 
@@ -351,5 +425,9 @@ theorem pmix_o1_common (C : CommonSource) :
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.pmix_o1_common' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms pmix_o1_common
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.ft_commonSource_twoEdge_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.ft_commonSource_twoEdge_slack
 
 end FormalResearch.ModularBootstrap.Mixtures
