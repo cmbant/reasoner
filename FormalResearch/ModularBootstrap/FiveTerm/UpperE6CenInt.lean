@@ -73,6 +73,20 @@ lemma PhiC_lip {b ς : ℝ} (hb : |b| ≤ 3 / 4) (hς : |ς| ≤ 3 / 4) : |PhiC 
     (fun c hc => (hd c hc).hasDerivWithinAt) hbd hς' hb'
   simpa [Real.norm_eq_abs, abs_sub_comm] using this
 
+lemma intervalIntegrable_Pu (b ς : ℝ) :
+    IntervalIntegrable (fun u : ℝ => Real.log ((u + b) ^ 2) - Real.log ((u + ς) ^ 2)) volume (-(3 / 2)) (3 / 2) := by
+  have h1 : IntervalIntegrable (fun u : ℝ => Real.log ((u + b) ^ 2)) volume (-(3 / 2)) (3 / 2) := by
+    have : ∀ u : ℝ, Real.log ((u + b) ^ 2) = 2 * Real.log (u + b) := fun u => by
+      rw [Real.log_pow]; push_cast; ring
+    simp_rw [this]
+    exact (intervalIntegrable_log_add b _ _).const_mul 2
+  have h2 : IntervalIntegrable (fun u : ℝ => Real.log ((u + ς) ^ 2)) volume (-(3 / 2)) (3 / 2) := by
+    have : ∀ u : ℝ, Real.log ((u + ς) ^ 2) = 2 * Real.log (u + ς) := fun u => by
+      rw [Real.log_pow]; push_cast; ring
+    simp_rw [this]
+    exact (intervalIntegrable_log_add ς _ _).const_mul 2
+  exact h1.sub h2
+
 theorem intP_bound {b ς : ℝ} (hb : |b| ≤ 3 / 4) (hς : |ς| ≤ 3 / 4) :
     |∫ u in (-(3 / 2 : ℝ))..(3 / 2), (Real.log ((u + b) ^ 2) - Real.log ((u + ς) ^ 2))| ≤ 4 * |b - ς| := by
   have i1 : IntervalIntegrable (fun u : ℝ => Real.log ((u + b) ^ 2)) volume (-(3 / 2)) (3 / 2) := by
