@@ -177,4 +177,110 @@ theorem chiSh_site_bounds (P : CutoffParams) : ∃ K M : ℝ, 1 ≤ K ∧ 1 ≤ 
     rw [div_le_iff₀ hc0]
     linarith
 
+/-! ### The derivative chain of `a ↦ 2 φ_{χ^sh_a}(b)` -/
+
+/-- `F(a) = 2 φ_{χ^sh_a}(b)`. -/
+noncomputable def Fc (P : CutoffParams) (c : ℝ) (b : ℂ) (a : ℝ) : ℂ :=
+  2 * combPhiDeriv 0 0 (chiSh P c a : ℂ) b
+
+/-- `F'(a) = 2 ∂_ζ φ_{χ} χ'`. -/
+noncomputable def F1c (P : CutoffParams) (c : ℝ) (b : ℂ) (a : ℝ) : ℂ :=
+  2 * combPhiDeriv 0 1 (chiSh P c a : ℂ) b * (xj1 P c a : ℂ)
+
+/-- `F''(a) = 2 (∂²_ζ φ_χ χ'^2 + ∂_ζ φ_χ χ'')`. -/
+noncomputable def F2c (P : CutoffParams) (c : ℝ) (b : ℂ) (a : ℝ) : ℂ :=
+  2 * (combPhiDeriv 0 2 (chiSh P c a : ℂ) b * ((xj1 P c a ^ 2 : ℝ) : ℂ) +
+    combPhiDeriv 0 1 (chiSh P c a : ℂ) b * (xj2 P c a : ℂ))
+
+lemma Fc_eq (P : CutoffParams) (c : ℝ) (b : ℂ) (a : ℝ) :
+    Fc P c b a = (2 : ℂ) * phiZeta (chiSh P c a : ℂ) b := by
+  simp [Fc, combPhiDeriv_zero]
+
+lemma hasDerivAt_combPhiDeriv_chi {P : CutoffParams} {c : ℝ} (i j : ℕ) {b : ℂ} (hb : |b.im - 1 / 2| < 1 / 8)
+    {a : ℝ} (_ha : 3 / 4 < a) (hχ : -1 / 4 < chiSh P c a)
+    (hjet : HasDerivAt (chiSh P c) (xj1 P c a) a) :
+    HasDerivAt (fun a' : ℝ => combPhiDeriv i j (chiSh P c a' : ℂ) b)
+      (combPhiDeriv i (j + 1) (chiSh P c a : ℂ) b * (xj1 P c a : ℂ)) a := by
+  have hbo : b ∈ combNOpen := hb.trans (by norm_num : (1 / 8 : ℝ) < 9 / 32)
+  have hζ : (chiSh P c a : ℂ) ∈ combZOpen := ⟨by simpa using hχ, by simp⟩
+  have h1 := hasDerivAt_combPhiDeriv_zeta (i := i) (j := j) hbo hζ
+  have h2 : HasDerivAt (fun a' : ℝ => (chiSh P c a' : ℂ)) (xj1 P c a : ℂ) a := hjet.ofReal_comp
+  have h3 := h1.scomp a h2
+  refine h3.congr_deriv ?_
+  simp only [smul_eq_mul]; ring
+
+lemma chiSh_gt_neg {P : CutoffParams} {c : ℝ} (hc : 0 < c) {a : ℝ} (ha : 3 / 4 < a) :
+    -1 / 4 < chiSh P c a := by
+  obtain ⟨hlt, -, -⟩ := chiSh_spec_half P hc (a := a) (by linarith)
+  have := xiStar_pos
+  linarith
+
+theorem F_derivs {P : CutoffParams} {c : ℝ} (hc : 0 < c) {b : ℂ} (hb : |b.im - 1 / 2| < 1 / 8)
+    (hcal : ∀ a : ℝ, 3 / 4 < a → HasDerivAt (chiSh P c) (xj1 P c a) a ∧ HasDerivAt (xj1 P c) (xj2 P c a) a ∧
+      HasDerivAt (xj2 P c) (xj3 P c a) a) {a : ℝ} (ha : 3 / 4 < a) :
+    HasDerivAt (Fc P c b) (F1c P c b a) a ∧ HasDerivAt (F1c P c b) (F2c P c b a) a := by
+  obtain ⟨hj, hj1, hj2⟩ := hcal a ha
+  have hχ := chiSh_gt_neg (P := P) hc ha
+  have h0 := hasDerivAt_combPhiDeriv_chi (P := P) (c := c) 0 0 hb ha hχ hj
+  refine ⟨?_, ?_⟩
+  · have := h0.const_mul (2 : ℂ)
+    exact this.congr_deriv (by simp only [F1c]; ring)
+  · have h1 := hasDerivAt_combPhiDeriv_chi (P := P) (c := c) 0 1 hb ha hχ hj
+    have h3 : HasDerivAt (fun a' : ℝ => (xj1 P c a' : ℂ)) (xj2 P c a : ℂ) a := hj1.ofReal_comp
+    have h4 := (h1.mul h3).const_mul (2 : ℂ)
+    have e : F1c P c b = fun a' : ℝ => 2 * (combPhiDeriv 0 1 (chiSh P c a' : ℂ) b * (xj1 P c a' : ℂ)) := by
+      funext a'; simp only [F1c]; ring
+    rw [e]
+    exact h4.congr_deriv (by simp only [F2c]; push_cast; ring)
+
+/-- Continuity of `F''` and its domination by the weight. -/
+theorem F2_dom (P : CutoffParams) : ∃ Cφ : ℝ, 0 < Cφ ∧ ∀ c : ℝ, 0 < c →
+    (∀ a : ℝ, 3 / 4 < a → HasDerivAt (chiSh P c) (xj1 P c a) a ∧ HasDerivAt (xj1 P c) (xj2 P c a) a ∧
+      HasDerivAt (xj2 P c) (xj3 P c a) a) → ∀ {b : ℂ}, |b.im - 1 / 2| < 1 / 8 →
+    ContinuousOn (fun a => ‖F2c P c b a‖) (Ici 1) ∧
+    ∀ a : ℝ, 1 ≤ a → ‖F2c P c b a‖ ≤
+      Cφ * (gX |b.re| (chiSh P c a) * (xj1 P c a ^ 2 + |xj2 P c a|)) := by
+  obtain ⟨C, hC, hbd, -⟩ := combPhiDeriv_bound
+  refine ⟨2 * C, by positivity, fun c hc hcal b hb => ⟨?_, fun a ha => ?_⟩⟩
+  · intro a ha
+    have ha' : 3 / 4 < a := by have := ha.out; linarith
+    obtain ⟨hj, hj1, hj2⟩ := hcal a ha'
+    have hχ := chiSh_gt_neg (P := P) hc ha'
+    have c2 := (hasDerivAt_combPhiDeriv_chi (P := P) (c := c) 0 2 hb ha' hχ hj).continuousAt
+    have c1 := (hasDerivAt_combPhiDeriv_chi (P := P) (c := c) 0 1 hb ha' hχ hj).continuousAt
+    have x1 : ContinuousAt (fun a' : ℝ => (xj1 P c a' : ℂ)) a := (Complex.continuous_ofReal.continuousAt.comp hj1.continuousAt)
+    have x2 : ContinuousAt (fun a' : ℝ => (xj2 P c a' : ℂ)) a := (Complex.continuous_ofReal.continuousAt.comp hj2.continuousAt)
+    have hF : ContinuousAt (F2c P c b) a := by
+      unfold F2c
+      refine ContinuousAt.mul continuousAt_const (ContinuousAt.add (ContinuousAt.mul c2 ?_) (ContinuousAt.mul c1 x2))
+      have := x1.mul x1
+      refine (this.congr (Eventually.of_forall fun a' => ?_))
+      simp only [Pi.mul_apply]; push_cast; ring
+    exact hF.norm.continuousWithinAt
+  · have hbN : b ∈ combNMid := hb.trans (by norm_num : (1 / 8 : ℝ) < 17 / 64)
+    have hχ0 : 0 ≤ chiSh P c a := by
+      obtain ⟨hlt, -, -⟩ := chiSh_spec P hc ha
+      exact (xiStar_pos.trans hlt).le
+    have hζ : (chiSh P c a : ℂ) ∈ combZ := ⟨by simpa using hχ0, by simp⟩
+    have b1 := hbd 0 1 (by norm_num) (by norm_num) hbN hζ
+    have b2 := hbd 0 2 (by norm_num) (by norm_num) hbN hζ
+    simp only [Complex.ofReal_re] at b1 b2
+    have hw : Real.exp (-π * |chiSh P c a - (|b.re|)|) = gX |b.re| (chiSh P c a) := by
+      unfold gX; congr 1; ring
+    rw [hw] at b1 b2
+    unfold F2c
+    rw [norm_mul, Complex.norm_ofNat]
+    have hn1 : ‖(xj1 P c a ^ 2 : ℝ)‖ = xj1 P c a ^ 2 := by
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    calc 2 * ‖combPhiDeriv 0 2 (chiSh P c a : ℂ) b * ((xj1 P c a ^ 2 : ℝ) : ℂ) +
+          combPhiDeriv 0 1 (chiSh P c a : ℂ) b * (xj2 P c a : ℂ)‖
+        ≤ 2 * (C * gX |b.re| (chiSh P c a) * xj1 P c a ^ 2 + C * gX |b.re| (chiSh P c a) * |xj2 P c a|) := by
+          apply mul_le_mul_of_nonneg_left _ (by norm_num)
+          refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+          · rw [norm_mul, Complex.norm_real, hn1]
+            exact mul_le_mul_of_nonneg_right b2 (sq_nonneg _)
+          · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+            exact mul_le_mul_of_nonneg_right b1 (abs_nonneg _)
+      _ = 2 * C * (gX |b.re| (chiSh P c a) * (xj1 P c a ^ 2 + |xj2 P c a|)) := by ring
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE2
