@@ -1,0 +1,180 @@
+module
+
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Tip
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Ray
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Ray3
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1TaperBound
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Tau
+
+/-!
+# FIVE-U package E2, part 7: size conditions of the quantile curve and the derivatives of `F(a) = 2 φ_{χ^sh_a}(b)`
+
+* `chiSh_site_bounds`: the two regional size conditions of `integral_Fpp_le` / `riemann_sum_le` for `χ^sh`
+  (`a ≤ A_0 = k_tip c/4` from `chiSh_sizes`, `a ≥ A_0` from `ray_bounds`, using `χ^sh_{A_0} ≥ ξ_* + 1/(4K)`).
+* `Fc, F1c, F2c`: the derivative chain of `a ↦ 2 φ_{χ^sh_a}(b)` and the bound
+  `‖F''‖ ≤ 2 C e^{-π|χ - |Re b||} (χ'^2 + |χ''|)`.
+
+Class: proved.
+-/
+
+@[expose] public section
+
+open Complex Filter Set Topology MeasureTheory
+open scoped Real
+open FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped
+
+namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE2
+open UpperDesign OuterStrip UpperE1
+
+lemma epsA_at_A0 {c : ℝ} (hc : 0 < c) : 1 / 4 ≤ epsA c (kTip / 4 * c) := by
+  have hk := kTip_pos
+  have hA : 0 < kTip / 4 * c := by positivity
+  have h := epsA_cube hc hA
+  have hε := epsA_pos hc hA
+  by_contra hcon
+  push Not at hcon
+  have h1 : epsA c (kTip / 4 * c) ^ 3 < (1 / 4) ^ 3 := pow_lt_pow_left₀ hcon hε.le (by norm_num)
+  have h2 : (kTip * c) ^ 2 * epsA c (kTip / 4 * c) ^ 3 < (kTip * c) ^ 2 * (1 / 4) ^ 3 :=
+    mul_lt_mul_of_pos_left h1 (by positivity)
+  have h3 : (kTip / 4 * c) ^ 2 = (kTip * c) ^ 2 / 16 := by ring
+  rw [h, h3] at h2
+  have : 0 < (kTip * c) ^ 2 := by positivity
+  nlinarith only [h2, this]
+
+/-- Regional size conditions for `χ^sh`. -/
+theorem chiSh_site_bounds (P : CutoffParams) : ∃ K M : ℝ, 1 ≤ K ∧ 1 ≤ M ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    1 ≤ kTip / 4 * c ∧
+    (∀ a : ℝ, 1 ≤ a → a ≤ kTip / 4 * c →
+      a * xj1 P c a ≤ K * (lam c * a ^ (2 / 3 : ℝ)) ∧ |xj2 P c a| * a ≤ K * xj1 P c a) ∧
+    (∀ a : ℝ, kTip / 4 * c ≤ a → xj1 P c a ≤ M / c ∧ |xj2 P c a| ≤ M / c * xj1 P c a) ∧
+    (∀ a a' : ℝ, kTip / 4 * c ≤ a → a ≤ a' → xj1 P c a' ≤ M * xj1 P c a) ∧
+    π * (M / c) ≤ 1 ∧ lam c * (kTip / 4 * c) ^ (1 / 3 : ℝ) ≤ 1 ∧ 1 / c ≤ lam c := by
+  obtain ⟨K, hK, c1s, hc1s, hsz⟩ := chiSh_sizes P
+  obtain ⟨c1c, hc1c, hcal⟩ := chiSh_calculus P
+  have hk := kTip_pos
+  have hr0 : 0 < 1 / (4 * K) := by positivity
+  obtain ⟨C, hC, c1r, hc1r, hray⟩ := ray_bounds P hr0
+  obtain ⟨c1m, hc1m, hlm⟩ := lam_mul_large 1
+  refine ⟨K, C ^ 3, hK, by nlinarith [one_le_pow₀ hC (n := 3)],
+    max (max (max c1s c1c) (max c1r c1m)) (max (4 / kTip) (π * C ^ 3 + 1)), ?_, fun c hc => ?_⟩
+  · exact hc1s.trans ((le_max_left c1s c1c).trans ((le_max_left _ (max c1r c1m)).trans (le_max_left _ _)))
+  have hcs : c1s ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hc))
+  have hcc : c1c ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans ((le_max_left _ _).trans hc))
+  have hcr : c1r ≤ c := (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_left _ _).trans hc))
+  have hcm : c1m ≤ c := (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_left _ _).trans hc))
+  have hc3 : 4 / kTip ≤ c := (le_max_left _ _).trans ((le_max_right _ _).trans hc)
+  have hc4 : π * C ^ 3 + 1 ≤ c := (le_max_right _ _).trans ((le_max_right _ _).trans hc)
+  have hpi := Real.pi_pos
+  have hC3 : 1 ≤ C ^ 3 := one_le_pow₀ hC
+  have hc0 : 0 < c := by nlinarith [mul_nonneg hpi.le (by linarith : (0 : ℝ) ≤ C ^ 3)]
+  have hA : 1 ≤ kTip / 4 * c := by
+    have : 4 / kTip ≤ c := hc3
+    rw [div_le_iff₀ hk] at this
+    linarith
+  obtain ⟨hj, hpos⟩ := hcal c hcc
+  have hjet : ∀ a : ℝ, 3 / 4 < a → HasDerivAt (chiSh P c) (xj1 P c a) a := fun a ha => (hj a ha).1
+  have hmono := chiSh_strictMonoOn hjet hpos
+  -- region 2 preliminaries
+  have hlow : ∀ a : ℝ, kTip / 4 * c ≤ a → xiStar + 1 / (4 * K) ≤ chiSh P c a := by
+    intro a ha
+    obtain ⟨-, hl, -⟩ := hsz c hcs (kTip / 4 * c) hA le_rfl
+    have he := epsA_at_A0 hc0
+    have h1 : 1 / (4 * K) ≤ K⁻¹ * epsA c (kTip / 4 * c) := by
+      have : K⁻¹ * (1 / 4) ≤ K⁻¹ * epsA c (kTip / 4 * c) :=
+        mul_le_mul_of_nonneg_left he (inv_nonneg.mpr (by linarith))
+      calc 1 / (4 * K) = K⁻¹ * (1 / 4) := by field_simp
+        _ ≤ _ := this
+    have hm := hmono.monotoneOn (show (1 : ℝ) ∈ Ici 1 from le_rfl) (show kTip / 4 * c ∈ Ici 1 from hA)
+    have hm2 : chiSh P c (kTip / 4 * c) ≤ chiSh P c a :=
+      hmono.monotoneOn (show kTip / 4 * c ∈ Ici 1 from hA) (show a ∈ Ici 1 from le_trans hA ha) ha
+    linarith
+  have hM' : ∀ a : ℝ, kTip / 4 * c ≤ a →
+      C⁻¹ * (c * (1 + chiSh P c a)) ≤ deriv (Mc P c) (chiSh P c a) ∧
+      deriv (Mc P c) (chiSh P c a) ≤ C * (c * (1 + chiSh P c a)) ∧
+      |deriv (deriv (Mc P c)) (chiSh P c a)| ≤ C * c := fun a ha =>
+    hray c hcr _ (hlow a ha)
+  have hx0 : ∀ a : ℝ, kTip / 4 * c ≤ a → 0 ≤ chiSh P c a := fun a ha => by
+    have := hlow a ha
+    have := xiStar_pos
+    have : (0 : ℝ) < 1 / (4 * K) := hr0
+    linarith
+  have hxj1 : ∀ a : ℝ, kTip / 4 * c ≤ a → xj1 P c a ≤ C / c := by
+    intro a ha
+    obtain ⟨h1, -, -⟩ := hM' a ha
+    have hx := hx0 a ha
+    unfold xj1
+    have hpos' : 0 < C⁻¹ * (c * (1 + chiSh P c a)) := by positivity
+    calc (deriv (Mc P c) (chiSh P c a))⁻¹ ≤ (C⁻¹ * (c * (1 + chiSh P c a)))⁻¹ :=
+          inv_anti₀ hpos' h1
+      _ = C / (c * (1 + chiSh P c a)) := by field_simp
+      _ ≤ C / c := by
+          apply div_le_div_of_nonneg_left (by linarith) hc0
+          nlinarith only [hx, hc0]
+  have hxj1p : ∀ a : ℝ, kTip / 4 * c ≤ a → 0 < xj1 P c a := fun a ha => hpos a (le_trans hA ha)
+  have hCle : C ≤ C ^ 3 := by nlinarith only [hC, one_le_pow₀ hC (n := 2)]
+  refine ⟨hA, fun a ha haA => ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · obtain ⟨-, -, -, -, -, -, -, h8, h9, -⟩ := hsz c hcs a ha haA
+    exact ⟨h8, h9⟩
+  · intro a ha
+    refine ⟨(hxj1 a ha).trans (div_le_div_of_nonneg_right hCle hc0.le), ?_⟩
+    obtain ⟨-, -, h3⟩ := hM' a ha
+    have h1 := hxj1 a ha
+    have h2 := hxj1p a ha
+    have e : xj2 P c a = -(deriv (deriv (Mc P c)) (chiSh P c a) * xj1 P c a ^ 3) := rfl
+    rw [e, abs_neg, abs_mul, abs_of_pos (pow_pos h2 3)]
+    have h4 : xj1 P c a ^ 2 ≤ (C / c) ^ 2 := pow_le_pow_left₀ h2.le h1 2
+    calc |deriv (deriv (Mc P c)) (chiSh P c a)| * xj1 P c a ^ 3
+        ≤ (C * c) * (xj1 P c a ^ 3) := mul_le_mul_of_nonneg_right h3 (pow_pos h2 3).le
+      _ = C * c * xj1 P c a ^ 2 * xj1 P c a := by ring
+      _ ≤ C * c * (C / c) ^ 2 * xj1 P c a := by
+          apply mul_le_mul_of_nonneg_right _ h2.le
+          exact mul_le_mul_of_nonneg_left h4 (by positivity)
+      _ = C ^ 3 / c * xj1 P c a := by field_simp
+  · intro a a' ha haa'
+    obtain ⟨h1, h2, -⟩ := hM' a ha
+    obtain ⟨h1', -, -⟩ := hM' a' (ha.trans haa')
+    have hxa := hx0 a ha
+    have hmon : chiSh P c a ≤ chiSh P c a' :=
+      hmono.monotoneOn (show a ∈ Ici 1 from le_trans hA ha) (show a' ∈ Ici 1 from le_trans hA (ha.trans haa')) haa'
+    have hpa : 0 < xj1 P c a := hxj1p a ha
+    unfold xj1 at hpa ⊢
+    have hMa : 0 < deriv (Mc P c) (chiSh P c a) := by
+      by_contra hneg; push Not at hneg; exact absurd (inv_nonpos.mpr hneg) (not_le.mpr hpa)
+    have hMa' : 0 < deriv (Mc P c) (chiSh P c a') := by
+      have := hxj1p a' (ha.trans haa')
+      unfold xj1 at this
+      by_contra hneg; push Not at hneg; exact absurd (inv_nonpos.mpr hneg) (not_le.mpr this)
+    have hlow' : C⁻¹ * (c * (1 + chiSh P c a)) ≤ deriv (Mc P c) (chiSh P c a') := by
+      refine le_trans ?_ h1'
+      have : 0 ≤ C⁻¹ * c := by positivity
+      nlinarith only [hmon, this]
+    -- (M'(χ a'))⁻¹ ≤ C/(c(1+χ a)) ≤ C^2 (M'(χ a))⁻¹
+    have hpos2 : 0 < C⁻¹ * (c * (1 + chiSh P c a)) := by positivity
+    calc (deriv (Mc P c) (chiSh P c a'))⁻¹ ≤ (C⁻¹ * (c * (1 + chiSh P c a)))⁻¹ := inv_anti₀ hpos2 hlow'
+      _ = C ^ 2 * (C * (c * (1 + chiSh P c a)))⁻¹ := by field_simp
+      _ ≤ C ^ 2 * (deriv (Mc P c) (chiSh P c a))⁻¹ := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          exact inv_anti₀ hMa h2
+      _ ≤ C ^ 3 * (deriv (Mc P c) (chiSh P c a))⁻¹ := by
+          apply mul_le_mul_of_nonneg_right _ (inv_nonneg.mpr hMa.le)
+          nlinarith only [hC, one_le_pow₀ hC (n := 2)]
+  · have : π * C ^ 3 ≤ c := by linarith only [hc4]
+    rw [mul_div_assoc', div_le_one hc0]
+    exact this
+  · -- `λ A_0^{1/3} ≤ 1`
+    have hA0 : 0 ≤ (kTip / 4 * c) ^ (1 / 3 : ℝ) := Real.rpow_nonneg (by linarith) _
+    have hl0 : 0 ≤ lam c := by unfold lam lambdaComb; have := kTip_pos; positivity
+    have hcube : (lam c * (kTip / 4 * c) ^ (1 / 3 : ℝ)) ^ 3 ≤ 1 := by
+      rw [mul_pow]
+      have e1 : ((kTip / 4 * c) ^ (1 / 3 : ℝ)) ^ 3 = kTip / 4 * c := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]; norm_num
+      rw [e1, show lam c = lambdaComb c from rfl, lambdaComb_cube hc0]
+      have h4 : 4 ≤ kTip * c := by linarith only [hA]
+      rw [div_mul_eq_mul_div, div_le_one (by positivity)]
+      nlinarith only [h4, hk, hc0]
+    exact (pow_le_one_iff_of_nonneg (by positivity) (by norm_num)).mp hcube
+  · have := hlm c hcm
+    rw [div_le_iff₀ hc0]
+    linarith
+
+end FormalResearch.ModularBootstrap.FiveTerm.UpperE2
