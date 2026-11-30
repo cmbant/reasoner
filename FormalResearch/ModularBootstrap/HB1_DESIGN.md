@@ -67,15 +67,28 @@ the zero-slack caller updated:
   `bandB1kSrc_nonneg`, `bandB1Src_le_B1k`, `uT_range_of_violator_src`, `pnodes_lb_and_thetaSrc`, `pnodes_lower_aux_src`,
   `quad_arc_bound_core_src`, `quad_arc_boundSrc`, `quad_cov_pt_src`, `quad_unc_pt_src`, and the HB arc/core callers.
 
-Not yet slack (the frontier of `wone:genlower`(1)): (a) the YV envelope input `YVInputAtForSrcThr` (`Mixtures/SourceLemmaZ`,
-`yvInputForSrc_bvChoice`, through `lemma_Z_W_band` in `FixedWeightBand/TruncationWBridge`), still stated for weakly
-feasible tests; (b) the Airy instance `bootstrapHB_of_YVForSrc` (`Mixtures/SourceNodes`, zero HB instance, sole user
-`twoEdgeInstance_of_YVForSrc`), to be replaced by a `BootstrapWeakCore` construction with `η_vac = η`, `C_vac`, `C_N = tebLambdaN P 0`,
-`θ = tebThetaHB P 0`, `a_N = κ*/(4w*)` (all fields of `BootstrapWeakCore` are then filled by the existing chain);
-(c) the `SubViolators` form of `twoEdgeInstance` with `Υ ≡ 1` and `ft_sub` (`FoldTip/TwoEdgeSub`, Proposition FT-Sub),
-which gives `T ≥ ξ̄c' + A_opt c'^{1/3} - Cm` (`Cm(1+log 1) = Cm`); (d) the statement `genlower`(1) with slack for `CommonSource`;
-then the zero `ft_commonSource_twoEdge` as `C_vac = 0`.  `genlower`(2) slack (`Mixtures/SourceClarkUniform`) and
-`ftlfw` slack (`Mixtures/SourceHB*`) are not started.
+Done since (branch `lean-p2-slack`): (a) the YV input `YVInputAtForSrcThr` quantifies over slack tests (its proof and
+`lemma_Z_W_band` use only the test class and `cardyNorm > 0`); (b) `bootstrapWeak_of_YVForSrc` (`Mixtures/SourceNodes`) is the
+Airy instance as a `BootstrapWeakCore` with `η_vac = η`, `C_N = tebLambdaN P 0`, `θ = tebThetaHB P 0`,
+`a_N = κ*/(4w*)`, `C_L = 5 C_fb`; it replaces the zero HB instance, which had one user.  The single-`θ` bound now holds
+for every `k ∈ [k_0, R/5]` (`pnodes_lb_and_thetaSrc`, power bound `1/4` by Bernoulli); (c) `twoEdgeSub_of_YVForSrc`
+(`Mixtures/SourceO1Lower`) gives chart coverage and `SubViolators` for `CommonSourceSlackFeasible C.src C_vac`, with the lobe
+function `δ'(c) = C_gap e^{-κc} + C_vac c^{-1/3}` in `teb_quant_c1_typeII`; `FoldTip.TwoEdgeSub.ft_sub` with `Υ ≡ 1` gives
+`ft_commonSource_twoEdge_slack` (**genlower(1) with slack for `CommonSource`**); (d) `ft_commonSource_twoEdge` (zero) is
+re-derived at `C_vac = 0` with its statement and guard.
+
+Open, with the precise obstruction for each:
+* **genlower(2) with slack** (`Mixtures/SourceClarkUniform`, `genlower_two_src`).  Mechanically the Airy steps again
+  (`bootstrapHB_of_YVForClassSrc`, `SourceClarkNodes`, `SourceClarkArc`: hypotheses `IsWeaklyFeasible` to generalize).
+  The obstruction is uniformity: `genlower_two_src` gives one `D₂` for all `A₁` in a compact `J ⊆ (-∞, A_opt)`, but
+  `ft_sub` fixes `θ`, `a_N`, `C_N` in `SubViolators`, and for the Clark pair these depend on `α(-A₁/c_*)`.  Needed: a
+  family version of `ft_sub` with `θ(α)`, `a_N(α)`, `C_N(α)` continuous and positive on the compact image of `J`, with the
+  constant `subK` bounded there.  This is the next step.
+* **ftlfw with slack** (`Mixtures/SourceHB*`, all strict levels).  Obstruction: `FoldTip.TwoEdgeSub.ft_sub` handles one
+  terminal violator `u_* = t_{m₀}`.  `ftlfw` also prescribes nonnegativity at `m₀ - 1` levels `T_{j,C}`, which needs the
+  all-level clause `teb:bootstrap(5)` with vacuum error (`HB1_DESIGN` "missing" item).  The abstract weak core
+  (`TwoEdgeBootstrap/WeakFeedback`) has the single-`θ` terminal bound only; its all-level analogue has to be proved first.
+
 
 ## Out of scope here: exact statements
 
