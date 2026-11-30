@@ -68,16 +68,28 @@ noncomputable def bootstrapParamsForSrc {C : CommonSource} (Q : LemmaQSrcData C)
 
 /-! ### Section 2: Unconditional Band-Moment Bounds (`B_1 ≤ 1`, `B_2 ≤ 2`) -/
 
+/-- Unconditional band bounds with vacuum slack `η` at the level-one cutoff `A_thr = virasoroAThr`
+(`band_sums_le_src_thr_slack`): `B₁ ≤ 1`, `B₂ ≤ 2 + η`. Zero slack is `band_sums_le_src`. -/
+lemma band_sums_le_src_slack {C : CommonSource} (Q : LemmaQSrcData C) {c' R T η : ℝ}
+    (hc' : Q.cQ ≤ c') (hR_thr : virasoroAThr ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
+    (hdl : deltaLobeSrc C.src Q.r_1 c' g < 1 / 2)
+    (hT_lo : virasoroDeltaChart c' 0 ≤ T)
+    (hT_hi : T ≤ virasoroDeltaChart c' (-virasoroAThr)) :
+    bandB1Src C.src c' R T g ≤ 1 ∧ bandB2Src C.src c' R g ≤ 2 + η :=
+  band_sums_le_src_thr_slack Q virasoroAThr_pos hc' hR_thr hR_ub hg hdl hT_lo hT_hi
+
 /-- Unconditional band bounds `B₁ ≤ 1`, `B₂ ≤ 2` at the level-one cutoff `A_thr = virasoroAThr`
-(`band_sums_le_src_thr`). -/
+(`band_sums_le_src_thr`): the case `η = 0` of `band_sums_le_src_slack`. -/
 lemma band_sums_le_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T : ℝ}
     (hc' : Q.cQ ≤ c') (hR_thr : virasoroAThr ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
     (hdl : deltaLobeSrc C.src Q.r_1 c' g < 1 / 2)
     (hT_lo : virasoroDeltaChart c' 0 ≤ T)
     (hT_hi : T ≤ virasoroDeltaChart c' (-virasoroAThr)) :
-    bandB1Src C.src c' R T g ≤ 1 ∧ bandB2Src C.src c' R g ≤ 2 :=
-  band_sums_le_src_thr Q virasoroAThr_pos hc' hR_thr hR_ub hg hdl hT_lo hT_hi
+    bandB1Src C.src c' R T g ≤ 1 ∧ bandB2Src C.src c' R g ≤ 2 := by
+  obtain ⟨h1, h2⟩ := band_sums_le_src_slack Q hc' hR_thr hR_ub (Q.isSlackZero hc' hg) hdl hT_lo hT_hi
+  exact ⟨h1, by linarith [h2]⟩
 
 /-! ### Section 3: Node-Sum Lower Bounds (`hP_nodes_lb_hb` and `P_theta_bound`) -/
 
@@ -120,9 +132,9 @@ private lemma psiTildeSrc_real_mv_sub {src : ShiftSource} {c' R_dom : ℝ} {g : 
   linarith [hle]
 
 private lemma pnodes_lower_aux_src {C : CommonSource} (Q : LemmaQSrcData C)
-    {c' R T ℓ : ℝ} {N : ℕ}
+    {c' R T ℓ η : ℝ} {N : ℕ}
     (hc' : Q.cQ ≤ c') (hR_48 : 48 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_hi : T ≤ virasoroDeltaChart c' (-virasoroAThr))
     (hT_A2 : virasoroDeltaChart c' (Q.AC c' ^ 2) ≤ T)
     (hT_a1 : T < virasoroDeltaChart c' (airyZero 1))
@@ -179,7 +191,7 @@ private lemma pnodes_lower_aux_src {C : CommonSource} (Q : LemmaQSrcData C)
       exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
         (abs_le.mp harg_abs) ⟨by linarith [hu_mem.1.1], by linarith [hu_mem.1.2]⟩ harg_le
     have hΨ_nn : 0 ≤ (psiTildeSrc C.src c' g ((airyZero n + ℓ : ℝ) : ℂ)).re :=
-      (Q.part3 hc' (Q.isSlackZero hc' hg)).1 (airyZero n + ℓ) harg_abs hT_le_Δ
+      (Q.part3 hc' hg).1 (airyZero n + ℓ) harg_abs hT_le_Δ
     have hpow_nn : 0 ≤ (1 + airyZero n / R) ^ (k + 1) := by
       refine pow_nonneg ?_ _
       rw [show (1 : ℝ) + airyZero n / R = (R + airyZero n) / R by field_simp [hR_pos.ne'] ]
@@ -207,9 +219,9 @@ private lemma pnodes_lower_aux_src {C : CommonSource} (Q : LemmaQSrcData C)
   linarith [h_sum_split, h_tail_nn, h1_rew]
 
 lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
-    {c' R T : ℝ} {N : ℕ}
+    {c' R T η : ℝ} {N : ℕ}
     (hc' : Q.cQ ≤ c') (hR_48 : 48 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_hi : T ≤ virasoroDeltaChart c' (-virasoroAThr))
     (hT_A2 : virasoroDeltaChart c' (Q.AC c' ^ 2) ≤ T)
     (hT_a1 : T < virasoroDeltaChart c' (airyZero 1))
@@ -251,14 +263,14 @@ lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
     linarith
   have hΨ_an_R : AnalyticOnNhd ℂ (psiTildeSrc C.src c' g) (closedBall (0 : ℂ) (Q.AC c' ^ 2)) :=
     (Q.analytic hc' hg.1).mono fun z hz => Q.closedBall_subset_psiDom hc'_pos hz
-  have hM_pos := Q.cardyNorm_pos hc' hg
+  have hM_pos := hg.2.1
   have hΨ_real_R : ∀ x ∈ Icc (-(Q.AC c' ^ 2)) (Q.AC c' ^ 2),
       (psiTildeSrc C.src c' g (x : ℂ)).im = 0 :=
     fun x hx => (Q.part2 hc' hg.1 hM_pos).2.1 x (abs_le.mpr hx) |>.1
   have ha1_abs : |airyZero 1| ≤ Q.AC c' ^ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
   have hT_le_Δa1 : T ≤ virasoroDeltaChart c' (airyZero 1) := hT_a1.le
   have hΨ_a1_nn : 0 ≤ (psiTildeSrc C.src c' g (airyZero 1 : ℂ)).re :=
-    (Q.part3 hc' (Q.isSlackZero hc' hg)).1 (airyZero 1) ha1_abs hT_le_Δa1
+    (Q.part3 hc' hg).1 (airyZero 1) ha1_abs hT_le_Δa1
   refine ⟨?_, ?_⟩
   · intro k ℓ _ hkR hℓ_mem
     have hℓ_nn : 0 ≤ ℓ := (mul_nonneg P.hD1 (Real.rpow_nonneg hc'_pos.le _)).trans hℓ_mem.1
@@ -307,7 +319,7 @@ lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
       simpa only [hP_δ, hP_η] using hℓ_mem.2
     have hsec := quantC1B2_secant_lower (R_dom := Q.AC c' ^ 2)
       (by rw [abs_of_neg (by linarith)]; linarith) hΨ_an_R ha1_lt_uT
-      ((Q.part3 hc' (Q.isSlackZero hc' hg)).1 u_T (abs_le.mpr ⟨by linarith [hu_mem.1.1], by linarith [hu_mem.1.2]⟩)
+      ((Q.part3 hc' hg).1 u_T (abs_le.mpr ⟨by linarith [hu_mem.1.1], by linarith [hu_mem.1.2]⟩)
         (by rw [hu_mem.2]))
       hB2 hθ_pos.le hθ_le1
     have h1θ : (1 / 2 : ℝ) ≤ 1 - θ := by linarith
@@ -356,9 +368,9 @@ lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
 
 /-! ### Section 4: Constructing `BootstrapHBInstance` from `YVInputAtForSrcThr` -/
 
-lemma uT_range_of_violator_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T : ℝ}
+lemma uT_range_of_violator_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T η : ℝ}
     (hc' : Q.cQ ≤ c') (hR_thr : virasoroAThr ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_A2 : virasoroDeltaChart c' (Q.AC c' ^ 2) < T)
     (hT_a1 : T < virasoroDeltaChart c' (airyZero 1))
     (hB2 : QuantC1B2Holds (psiTildeSrc C.src c' g) (virasoroUT c' T)) :
@@ -374,7 +386,7 @@ lemma uT_range_of_violator_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T 
     unfold virasoroAThr; rw [abs_of_neg (by linarith)]; linarith
   have hA2_ge4 : 4 ≤ Q.AC c' ^ 2 := by linarith [virasoroAThr_gt_two]
   have huT_Ioo : virasoroUT c' T ∈ Ioo (-(Q.AC c' ^ 2)) (Q.AC c' ^ 2) :=
-    (Q.part3 hc' (Q.isSlackZero hc' hg)).2.2.1
+    (Q.part3 hc' hg).2.2.1
       (hT_a1.trans ((Q.deltaChart_strictAnti hc'_pos)
         ⟨le_rfl, by linarith⟩
         ⟨by linarith [airyZero_one.1], by linarith [airyZero_one.2]⟩
@@ -519,13 +531,13 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
       ‖(airyBiC w + I * airyAiC w) / airyAiC w‖ * airyEnv w ≤ 30 * √π :=
     fun w hw him => airy_Rminus_bound him (hw ▸ hR_low w hw)
   obtain ⟨ha1_lt_uT, huT_le_m1, hT_lo_m1, hT_lo_0, hT_hi_AThr, hT_hi_R⟩ :=
-    uT_range_of_violator_src Q hc'_Q hR_thr hR_ub hg hT_A2 hT_a1 hB2
+    uT_range_of_violator_src Q hc'_Q hR_thr hR_ub (Q.isSlackZero hc'_Q hg) hT_A2 hT_a1 hB2
   set u_T := virasoroUT c' T
   have hB_sums := band_sums_le_src Q hc'_Q hR_thr hR_ub hg hdl_half hT_lo_0 hT_hi_AThr
   have hB1_nn : 0 ≤ bandB1Src C.src c' R T g :=
-    bandB1Src_nonneg_thr Q virasoroAThr_pos.le hc'_Q hR_thr (by linarith) hg hT_lo_0 hT_hi_R
+    bandB1Src_nonneg_thr Q virasoroAThr_pos.le hc'_Q hR_thr (by linarith) (Q.isSlackZero hc'_Q hg) hT_lo_0 hT_hi_R
   have hB2_nn : 0 ≤ bandB2Src C.src c' R g :=
-    bandB2Src_nonneg_thr Q virasoroAThr_pos hc'_Q hR_thr (by linarith) hg hT_hi_R
+    bandB2Src_nonneg_thr Q virasoroAThr_pos hc'_Q hR_thr (by linarith) (Q.isSlackZero hc'_Q hg) hT_hi_R
   set B_1 := bandB1Src C.src c' R T g
   set B_2 := bandB2Src C.src c' R g
   set L := C_fb * (c' ^ (1 / 3 : ℝ) * (B_1 + B_2) + 1)
@@ -553,7 +565,7 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
   have hς_arc' := sigma_arc_of_scale_src Q hb_pos hc'_ge1 hR_ub_b hς_arc
   have hYV_env : YVEnvBound (psiTildeSrc C.src c' g) c' R L :=
     hYVat hc'_YV hR_thr hR_bv hR_ub_b hg hT_lo_0 hT_hi_AThr
-  have hPN := pnodes_lb_and_thetaSrc Q hc'_Q hR_48 hR_ub hg hT_hi_AThr hT_A2.le hT_a1 hB2 hN
+  have hPN := pnodes_lb_and_thetaSrc Q hc'_Q hR_48 hR_ub (Q.isSlackZero hc'_Q hg) hT_hi_AThr hT_A2.le hT_a1 hB2 hN
     P rfl rfl rfl rfl rfl rfl
   refine ⟨{
     c := c'
@@ -593,18 +605,18 @@ noncomputable def bootstrapHB_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData 
     I_line := fun k ℓ => ∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k (x : ℂ)).re
     Arc_cov := fun k ℓ => virasoroArcCov c' R T L ℓ g k
     Arc_unc := Q.arcUncConst * c' ^ (-(3 / 8 : ℝ))
-    hB1k_nn := fun k _ _ => bandB1kSrc_nonneg Q hc'_Q hR_pos.le (by linarith) hg hT_A2.le
+    hB1k_nn := fun k _ _ => bandB1kSrc_nonneg Q hc'_Q hR_pos.le (by linarith) (Q.isSlackZero hc'_Q hg) hT_A2.le
       hT_hi_R (by linarith [huT_le_m1]) k
     hB2'_nn := fun _ _ _ => hB2_nn
     hB_sum := fun k _ _ => by
-      have := bandB1Src_le_B1k Q hc'_Q hR_pos (by linarith) hg hT_lo_0 hT_hi_R k
+      have := bandB1Src_le_B1k Q hc'_Q hR_pos (by linarith) (Q.isSlackZero hc'_Q hg) hT_lo_0 hT_hi_R k
       linarith
     hP_le := fun k ℓ hk0 _ hℓ_mem => by
       have hℓ_nn : 0 ≤ ℓ := (mul_nonneg P.hD1 (Real.rpow_nonneg hc'_pos.le _)).trans hℓ_mem.1
       have hℓ_half : ℓ ≤ 1 / 2 := hℓ_mem.2.trans ((min_le_left _ _).trans quantC1DeltaStar_le)
       exact quad_arc_boundSrc Q hc'_Q h_c12 hς_arc'
         ((by norm_num : (10 : ℝ) ≤ 48).trans hR_48) hR_ub (zero_le_one.trans hL_lb)
-        hℓ_nn hℓ_half hg hYV_env hD hRp hRm hk0
+        hℓ_nn hℓ_half (Q.isSlackZero hc'_Q hg) hYV_env hD hRp hRm hk0
     hArc_cov := fun k ℓ hk0 _ hℓ_mem => by
       have hℓ_pos : 0 < ℓ := by
         have hpos : 0 < P.D_1 * c' ^ (-(1 / 3 : ℝ)) := by

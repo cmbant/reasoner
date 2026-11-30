@@ -106,15 +106,15 @@ lemma LemmaQSrcData.bvChoice_scaleCompat : 2 * Q.bvChoice ^ 2 ≤ Q.scaleThresh 
       _ = Q.scaleThresh / 4 := Real.sq_sqrt (div_nonneg hpos.le (by norm_num))
   linarith only [hsq, hpos]
 
-lemma bandB1Src_nonneg_thr {A_thr c' R T : ℝ} (hA : 0 ≤ A_thr) (hc' : Q.cQ ≤ c')
+lemma bandB1Src_nonneg_thr {A_thr c' R T η : ℝ} (hA : 0 ≤ A_thr) (hc' : Q.cQ ≤ c')
     (hR_thr : A_thr ≤ R) (hR_ub : R ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_lo : virasoroDeltaChart c' 0 ≤ T)
     (hT_hi : T ≤ virasoroDeltaChart c' (-R)) :
     0 ≤ bandB1Src C.src c' R T g := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have ha := Q.a0_le hc'
-  have hM_pos := Q.cardyNorm_pos hc' hg
+  have hM_pos := hg.2.1
   have hR_nn : 0 ≤ R := hA.trans hR_thr
   have hA2_nn : 0 ≤ Q.AC c' ^ 2 := sq_nonneg _
   have hu_mem := Q.UT_between hc'_pos (by linarith : -(Q.AC c' ^ 2) ≤ -R) hA2_nn
@@ -130,14 +130,14 @@ lemma bandB1Src_nonneg_thr {A_thr c' R T : ℝ} (hA : 0 ≤ A_thr) (hc' : Q.cQ �
   have hV_nn := (C.at_ ha).nonneg_V hΔ_pos
   exact mul_nonneg (by linarith [hu_t.1.2]) (mul_nonneg (hg.2.2.2 t ht.1) hV_nn)
 
-lemma bandB2Src_nonneg_thr {A_thr c' R T : ℝ} (hA : 0 < A_thr) (hc' : Q.cQ ≤ c')
+lemma bandB2Src_nonneg_thr {A_thr c' R T η : ℝ} (hA : 0 < A_thr) (hc' : Q.cQ ≤ c')
     (hR_thr : A_thr ≤ R) (hR_ub : R ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_hi : T ≤ virasoroDeltaChart c' (-R)) :
     0 ≤ bandB2Src C.src c' R g := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have ha := Q.a0_le hc'
-  have hM_pos := Q.cardyNorm_pos hc' hg
+  have hM_pos := hg.2.1
   have hR_pos : 0 < R := lt_of_lt_of_le hA hR_thr
   have hΔR_pos : 0 ≤ virasoroDeltaChart c' (-R) :=
     (Q.deltaChart_pos hc'_pos (by rw [abs_neg, abs_of_pos hR_pos]; exact hR_ub)).le
@@ -430,8 +430,8 @@ lemma uniform_band_boundFor_src_thr {C : CommonSource} (Q : LemmaQSrcData C)
   have hc16_le1 : c' ^ (-(1 / 6 : ℝ)) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos hc'_ge1 (by norm_num)
   have hT_hi_R : T ≤ virasoroDeltaChart c' (-R) := hT_le_ΔR
-  have hB1_nn := bandB1Src_nonneg_thr Q hA_pos.le hc'_cq hR_thr hR_le_AC hg_wf hT_lo hT_hi_R
-  have hB2_nn := bandB2Src_nonneg_thr Q hA_pos hc'_cq hR_thr hR_le_AC hg_wf hT_le_ΔR
+  have hB1_nn := bandB1Src_nonneg_thr Q hA_pos.le hc'_cq hR_thr hR_le_AC (Q.isSlackZero hc'_cq hg_wf) hT_lo hT_hi_R
+  have hB2_nn := bandB2Src_nonneg_thr Q hA_pos hc'_cq hR_thr hR_le_AC (Q.isSlackZero hc'_cq hg_wf) hT_le_ΔR
   have hCY_nn : 0 ≤ tebBandConst P_R := (tebBandConst_pos P_R).le
   calc ‖tildeWW C.src.w c' g ζ‖
       ≤ M * (tebBandConst P_R * c' ^ (-(5 / 6 : ℝ)) *
@@ -482,8 +482,8 @@ theorem yvInputForSrc_of_scaleCompat_thr {C : CommonSource} (Q : LemmaQSrcData C
   have hT_le_ΔR : T ≤ virasoroDeltaChart c' (-R) :=
     hT_hi.trans ((Q.deltaChart_strictAnti hc'_pos).antitoneOn
       ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith [hA]⟩ (by linarith))
-  have hB1_nn := bandB1Src_nonneg_thr Q hA.le hc'_cQ hR_thr hR_le_AC hg hT_lo hT_le_ΔR
-  have hB2_nn := bandB2Src_nonneg_thr Q hA hc'_cQ hR_thr hR_le_AC hg hT_le_ΔR
+  have hB1_nn := bandB1Src_nonneg_thr Q hA.le hc'_cQ hR_thr hR_le_AC (Q.isSlackZero hc'_cQ hg) hT_lo hT_le_ΔR
+  have hB2_nn := bandB2Src_nonneg_thr Q hA hc'_cQ hR_thr hR_le_AC (Q.isSlackZero hc'_cQ hg) hT_le_ΔR
   set B_src := bandB1Src C.src c' R T g + bandB2Src C.src c' R g
   set Λ_src : ℝ := C_band * (c' ^ (1 / 3 : ℝ) * B_src + 1)
   have hΛ_src_ge1 : 1 ≤ Λ_src := by

@@ -54,7 +54,7 @@ theorem quad_arc_boundHBSrc {C : CommonSource} (Q : LemmaQSrcData C) (D : ShellH
         (28 / 5 : ℝ) * (Q.arcUncConst * c' ^ (-(3 / 8 : ℝ))) := by
   have hR_pos : 0 < R := by linarith
   have ha_pos : 0 < √R := Real.sqrt_pos.mpr hR_pos
-  refine quad_arc_bound_core_src Q hc' h_c12 hς_arc hR_10 hR_ub hL'_nn hℓ_nn hℓ_half hg hYV hk5
+  refine quad_arc_bound_core_src Q hc' h_c12 hς_arc hR_10 hR_ub hL'_nn hℓ_nn hℓ_half (Q.isSlackZero hc' hg) hYV hk5
     (P := pNodesHBSrc C.src D c' R ℓ g k) (μ := (28 / 5 : ℝ)) (by norm_num) ?_
   intro hf_diff B hB_int hB_bd
   have hN_sphere : ∀ u : ℂ, ‖u‖ = R → airyPQN D.P D.Q u ≠ 0 := fun u hu h0 => by
