@@ -1,7 +1,8 @@
 module
 
-public import FormalResearch.ModularBootstrap.Mixtures.SourceBLNorm
+public import FormalResearch.ModularBootstrap.Mixtures.SourceBlnormS
 public import FormalResearch.ModularBootstrap.Mixtures.SourceNearOptVague
+public import FormalResearch.ModularBootstrap.Duality.Primal.HbClusters
 
 /-!
 # One-level weak extremals of common sources
@@ -27,7 +28,7 @@ def IsSourceWeakExtremal (src : ShiftSource) (c : ℝ) (g : ℝ → ℝ) : Prop 
 
 lemma IsSourceWeakExtremal.slackFeasible {src : ShiftSource} {c : ℝ} {g : ℝ → ℝ}
     (hg : IsSourceWeakExtremal src c g) :
-    IsSourceSlackFeasible src (c / 12) (src.T_V c) 0 g := by
+    src.IsSlackFeasible (c / 12) (src.T_V c) 0 g := by
   obtain ⟨htc, hM, hvac, hsign⟩ := hg
   unfold ShiftSource.gVac at hvac
   have h := (mul_eq_zero.mp hvac).resolve_left (by have := Real.pi_pos; positivity)
@@ -116,24 +117,11 @@ theorem src_weakExtremal_blnorm (C : CommonSource) {c : ℕ → ℝ} (hc : Tends
   obtain ⟨Q⟩ := LemmaQSrcData.nonempty C
   have hT := src_uAiry_T_V_tendsto C hc
   have hchart := chartUT_tendsto_of_uAiry hc (eventually_pos_of_uAiry_tendsto hc hT) hT
-  let K := |airyZero 1| + 1
-  have hK0 : 0 ≤ K := by dsimp only [K]; positivity
-  obtain ⟨_, c₀, _, _, hΔ⟩ := chartUT_sub_uAiry_err hK0
-  have hK : ∀ᶠ n in atTop, C.src.T_V (c n) ≤ virasoroDeltaChart (c n) (-K) := by
-    filter_upwards [hc.eventually_ge_atTop c₀, hc.eventually_gt_atTop 0,
-      eventually_pos_of_uAiry_tendsto hc hT, virasoroAC_sq_eventually_ge hc K,
-      hT.abs.eventually (eventually_le_nhds (lt_add_one |airyZero 1|)),
-      hchart.abs.eventually (eventually_le_nhds (lt_add_one |airyZero 1|))]
-      with n hcn hpos hTpos hR hAiry hUT
-    rw [← (hΔ hcn hTpos hAiry).2.1]
-    have hball : Icc (-K) K ⊆ Icc (-(virasoroAC (c n) ^ 2)) (virasoroAC (c n) ^ 2) :=
-      Icc_subset_Icc (neg_le_neg hR) hR
-    exact (virasoroDeltaChart_strictAnti hpos).antitoneOn
-      (hball ⟨le_rfl, (neg_nonpos.mpr hK0).trans hK0⟩) (hball (abs_le.mp hUT)) (abs_le.mp hUT).1
+  have hK := sThresh_le_delta_of_eventually hc
+    ((src_T_V_position_tendsto C hc).eventually (eventually_le_nhds (lt_add_one Aopt)))
   have hsf := hg.mono fun _ h => h.slackFeasible
-  have hbl := (hb_blnorm_src Q HermiteBiehlerData.airy hc tendsto_const_nhds
-    (Eventually.of_forall fun _ => le_rfl) hsf ⟨K, hK0, hK⟩
-    (fun i => hbNodes_airy_isEmpty.elim i)).2
+  have hbl := (airy_blnorm_src C Q hc tendsto_const_nhds
+    (Eventually.of_forall fun _ => le_rfl) hsf hK).2
     (fun x hx => hchart.eventually (le_mem_nhds hx))
   have han (R : ℝ) : ∀ᶠ n in atTop, AnalyticOnNhd ℂ (psiTildeSrc C.src (c n) (g n))
       (closedBall (0 : ℂ) R) := by

@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClusterGeometry
 public import FormalResearch.ModularBootstrap.Mixtures.SourceCardyJacobian
+public import Mathlib.MeasureTheory.Measure.Support
 
 /-!
 # Exact one-level Airy clusters for common sources
@@ -102,8 +103,8 @@ theorem src_one_level_clusters (C : CommonSource) (K : ℕ) (hK : 1 ≤ K) {R : 
       (∀ᶠ n in atTop, ∀ m : SourceCrossingMeasure C.src (c n / 12),
         m.ν (Ici (C.src.T_V (c n)))ᶜ = 0 →
         (∀ k : Fin K, 0 < m.ν {tStar k n}) ∧
-        m.ν ({t ∈ Ici (C.src.T_V (c n)) | |uAiry (c n) t| ≤ R} \
-          Set.range (fun k => tStar k n)) = 0) ∧
+        m.ν.support ∩ {t ∈ Ici (C.src.T_V (c n)) | |uAiry (c n) t| ≤ R} =
+          Set.range (fun k => tStar k n)) ∧
       (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ m : SourceCrossingMeasure C.src (c n / 12),
         m.ν (Ici (C.src.T_V (c n)))ᶜ = 0 → ∀ k : Fin K,
           |spectralWeightSrc C.src (c n) (tStar k n) * (m.ν {tStar k n}).toReal -
@@ -312,14 +313,24 @@ theorem src_one_level_clusters (C : CommonSource) (K : ℕ) (hK : 1 ≤ K) {R : 
     have hnear : |chartUT (c n) (B n) - z k₀| < ρ := by
       simpa only [hz0, mem_ball, Real.dist_eq] using hT
     exact (hu.2 k₀ _ (hs k₀).1 (hs k₀).2.1 (hs k₀).2.2.1).1 _ hTW hzero hnear
+  have hlocate : ∀ᶠ n in atTop, ∀ m : SourceCrossingMeasure C.src (c n / 12),
+      m.ν (Ici (B n))ᶜ = 0 → m.ν.support ∩ W n ⊆ Set.range (fun k => tStar k n) := by
+    filter_upwards [hspec, hg₀, hunique, hTpos, hc.eventually_ge_atTop (12 * C.a₀)] with n hs hg hu hB hca m hm
+    let Z := Ici (B n) ∩ (g₀ n) ⁻¹' {0}
+    have hcont : ContinuousOn (g₀ n) (Ici (B n)) := hg.1.cont.mono (Ici_subset_Ici.2 hB.le)
+    have hZ : IsClosed Z := hcont.preimage_isClosed_of_isClosed isClosed_Ici isClosed_singleton
+    have hae := ((source_weakExtremal_primal C hca).2.2 m hm).2 hg
+    have hsupp := Measure.support_subset_of_isClosed hZ (show ∀ᵐ t ∂m.ν, t ∈ Z from hae)
+    intro t ht
+    have hzero : g₀ n t = 0 := (hsupp ht.1).2
+    obtain ⟨k, hk⟩ := hu.1 t ht.2 hzero
+    exact ⟨k, (hu.2 k t ht.2 hzero hk).1 _ (hs k).1 (hs k).2.1 (hs k).2.2.1 |>.symm⟩
   have hnull : ∀ᶠ n in atTop, ∀ m : SourceCrossingMeasure C.src (c n / 12),
       m.ν (Ici (B n))ᶜ = 0 → m.ν (W n \ Set.range (fun k => tStar k n)) = 0 := by
-    filter_upwards [hspec, hg₀, hunique, hc.eventually_ge_atTop (12 * C.a₀)] with n hs hg hu hca m hm
-    have hae := ((source_weakExtremal_primal C hca).2.2 m hm).2 hg
+    filter_upwards [hlocate] with n hn m hm
     apply measure_eq_zero_iff_ae_notMem.2
-    filter_upwards [hae] with t ht hbad
-    obtain ⟨k, hk⟩ := hu.1 t hbad.1 ht.2
-    exact hbad.2 ⟨k, (hu.2 k t hbad.1 ht.2 hk).1 _ (hs k).1 (hs k).2.1 (hs k).2.2.1 |>.symm⟩
+    filter_upwards [m.ν.support_mem_ae] with t ht hbad
+    exact hbad.2 (hn m hm ⟨ht, hbad.1⟩)
   have hnorm (k : Fin K) (ε : ℝ) (hε : 0 < ε) :
       ∀ᶠ n in atTop, ∀ ν, Attains C.src (c n) ν →
         |spectralWeightSrc C.src (c n) (tStar k n) * (ν {tStar k n}).toReal - airyNodeWeight k.1|
@@ -424,25 +435,29 @@ theorem src_one_level_clusters (C : CommonSource) (K : ℕ) (hK : 1 ≤ K) {R : 
     exact h.congr fun n => by ring
   · filter_upwards [hmono, hTerm, hpos, hspec] with n hm hT hp hs
     exact ⟨hm, hT, fun k => ⟨hp k, (hs k).1.2⟩⟩
-  · filter_upwards [hatoms, hnull] with n ha hn m hm
-    exact ⟨ha m hm, hn m hm⟩
+  · filter_upwards [hatoms, hlocate, hspec] with n ha hl hs m hm
+    refine ⟨ha m hm, Subset.antisymm (hl m hm) ?_⟩
+    rintro _ ⟨k, rfl⟩
+    refine ⟨(Measure.mem_support_iff_forall _).2 ?_, (hs k).1⟩
+    intro U hU
+    exact (ha m hm k).trans_le (measure_mono (singleton_subset_iff.2 (mem_of_mem_nhds hU)))
   · intro k hk₁ hk₂ ε hε
-    let k₊ : Fin K := ⟨k.1 + 1, hk₂⟩
-    let k₋ : Fin K := ⟨k.1 - 1, by omega⟩
-    let gap := (|z k₊| - |z k₋|) / 2
-    let d n := (tStar k₊ n - tStar k₋ n) / 2
+    let kNext : Fin K := ⟨k.1 + 1, hk₂⟩
+    let kPrev : Fin K := ⟨k.1 - 1, by omega⟩
+    let gap := (|z kNext| - |z kPrev|) / 2
+    let d n := (tStar kNext n - tStar kPrev n) / 2
     have hgap : 0 < gap := by
-      have hlt : z k₊ < z k₋ := airyNode_strictAnti (by change k.1 - 1 < k.1 + 1; omega)
+      have hlt : z kNext < z kPrev := airyNode_strictAnti (by change k.1 - 1 < k.1 + 1; omega)
       change 0 < (|airyNode (k.1 + 1)| - |airyNode (k.1 - 1)|) / 2
       rw [abs_of_neg (airyNode_neg _), abs_of_neg (airyNode_neg _)]
       change airyNode (k.1 + 1) < airyNode (k.1 - 1) at hlt
       linarith only [hlt]
     have hd : Tendsto (fun n => d n / (c n) ^ ((1 : ℝ) / 3)) atTop (𝓝 (cStar * gap)) := by
-      have h := ((tendsto_position_of_uAiry hc (hlim k₊)).sub
-        (tendsto_position_of_uAiry hc (hlim k₋))).div_const 2
-      have heq : (-cStar * z k₊ - -cStar * z k₋) / 2 = cStar * gap := by
+      have h := ((tendsto_position_of_uAiry hc (hlim kNext)).sub
+        (tendsto_position_of_uAiry hc (hlim kPrev))).div_const 2
+      have heq : (-cStar * z kNext - -cStar * z kPrev) / 2 = cStar * gap := by
         dsimp only [gap]
-        rw [abs_of_neg (show z k₊ < 0 from airyNode_neg _), abs_of_neg (show z k₋ < 0 from airyNode_neg _)]
+        rw [abs_of_neg (show z kNext < 0 from airyNode_neg _), abs_of_neg (show z kPrev < 0 from airyNode_neg _)]
         ring
       rw [heq] at h
       exact h.congr (fun n => by dsimp only [d]; ring)
@@ -476,7 +491,7 @@ theorem src_one_level_clusters (C : CommonSource) (K : ℕ) (hK : 1 ≤ K) {R : 
         have hJ := (jAiry_pos hcn (hn k)).ne'
         have hV := ((C.at_ (show C.a₀ ≤ c n / 12 by linarith only [hca])).pos_V (hn k)).ne'
         have hd : d n ≠ 0 := by
-          have hlt := hs (show k₋ < k₊ by change k.1 - 1 < k.1 + 1; omega)
+          have hlt := hs (show kPrev < kNext by change k.1 - 1 < k.1 + 1; omega)
           exact (half_pos (sub_pos.mpr hlt)).ne'
         unfold spectralWeightSrc
         field_simp [hJ, hV, hd, Real.pi_ne_zero]
@@ -487,12 +502,12 @@ theorem src_one_level_clusters (C : CommonSource) (K : ℕ) (hK : 1 ≤ K) {R : 
     exact hn m.ν ⟨m, rfl, hm⟩
   · dsimp only
     constructor
-    · obtain ⟨c₀, D₋, D₊, _, _, _, hc₀⟩ := pmix_o1_common C
-      refine ⟨max D₋ D₊, ?_⟩
+    · obtain ⟨c₀, Dlo, Dhi, _, _, _, hc₀⟩ := pmix_o1_common C
+      refine ⟨max Dlo Dhi, ?_⟩
       filter_upwards [hc.eventually_ge_atTop c₀] with n hn
       obtain ⟨hl, hmid, hu, _⟩ := hc₀ hn
-      exact abs_le.mpr ⟨by linarith only [hl, hmid, le_max_left D₋ D₊],
-        by linarith only [hu, le_max_right D₋ D₊]⟩
+      exact abs_le.mpr ⟨by linarith only [hl, hmid, le_max_left Dlo Dhi],
+        by linarith only [hu, le_max_right Dlo Dhi]⟩
     · intro ε hε
       let amp := 2 * Real.sqrt xiStar * (2 * xiStar) ^ (C.src.w - 1) *
         C.src.ampl xiStar / (Real.sqrt 3 * betaTip)
@@ -508,10 +523,16 @@ theorem src_one_level_clusters (C : CommonSource) (K : ℕ) (hK : 1 ≤ K) {R : 
           unfold Aopt
           rw [abs_of_neg (airyZero_neg 1)]
           ring
-        rw [hcoef, ← neg_mul, abs_of_neg (airyZero_neg 1)]
+        rw [hcoef] at h
+        have hsign : (2 * Real.pi * |airyZero 1| / (3 * betaTip)) =
+            -(2 * Real.pi * airyZero 1 / (3 * betaTip)) := by
+          rw [abs_of_neg (airyZero_neg 1)]
+          ring
         refine h.congr (fun n => ?_)
         dsimp only [J, amp, e, B, TStar]
-        congr 2 <;> ring
+        rw [hsign, ← mul_assoc]
+        congr 3
+        ring
       let P n (ν : Measure ℝ) := |(ν {tStar k₀ n}).toReal / (amp * airyNodeWeight 0 * e n) - 1| ≤ ε
       have hu : ∀ᶠ n in atTop, ∀ ν, Attains C.src (c n) ν → P n ν := by
         apply eventually_uniform_of_sequences (hprimal.mono fun _ h => h.2)
@@ -527,22 +548,20 @@ theorem src_one_level_clusters (C : CommonSource) (K : ℕ) (hK : 1 ≤ K) {R : 
           filter_upwards [hTerm, hTpos, hc.eventually_gt_atTop 0, hc.eventually_ge_atTop (12 * C.a₀)]
             with n hn ht hcn hca
           rw [hn]
-          have hV := ((C.at_ (show C.a₀ ≤ c n / 12 by linarith only [hca])).pos_V ht).ne'
-          have hj := (jAiry_pos hcn ht).ne'
+          have hV : C.src.cardyV (c n / 12) (B n) ≠ 0 :=
+            ((C.at_ (show C.a₀ ≤ c n / 12 by linarith only [hca])).pos_V ht).ne'
+          have hj : jAiry (c n) (B n) ≠ 0 := (jAiry_pos hcn ht).ne'
           dsimp only [J, spectralWeightSrc]
           change (1 / (2 * Real.pi * C.src.cardyV (c n / 12) (B n) * jAiry (c n) (B n)) *
             (ν n {B n}).toReal / airyNodeWeight 0) *
             (2 * Real.pi * C.src.cardyV (c n / 12) (B n) * jAiry (c n) (B n) / (amp * e n)) = _
-          rw [div_eq_mul_inv 1, one_mul]
-          simp only [div_eq_mul_inv, mul_inv, mul_assoc]
           field_simp [hV, hj, Real.pi_ne_zero]
-          ring
         filter_upwards [(h.congr' heq).eventually (ball_mem_nhds _ hε)] with n hn
         rw [Real.dist_eq] at hn
         exact hn.le
       filter_upwards [hu] with n hn m hm
       have h := hn m.ν ⟨m, rfl, hm⟩
-      simpa only [P, e, B, mul_assoc] using h
+      simpa only [P, e, B, amp, k₀, mul_assoc] using h
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.src_one_level_clusters' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
