@@ -191,4 +191,20 @@ theorem potential_eq_integral (P : CutoffParams) (c : ℝ) (hδ0 : 0 < delta P c
   · exact setIntegral_congr_fun measurableSet_Ioi (fun y hy => by
       rw [phiY_eq_phiZeta (xiStar_pos.trans hy) hb]) |>.symm
 
+/-- `2 M_c' φ_y` is integrable on `(ξ_*, ∞)`. -/
+lemma integrableOn_two_deriv_Mc_phi (P : CutoffParams) (c : ℝ) (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
+    {b : ℂ} (hb : |b.im - 1 / 2| < 1 / 8) :
+    IntegrableOn (fun y : ℝ => ((2 * deriv (Mc P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b) (Ioi xiStar) := by
+  have h1 := integrableOn_rhoU_phiZeta hb
+  have h2 := integrableOn_dphi_phiZeta hδ0 hδ1 hb
+  have h3 : IntegrableOn (fun y : ℝ => (c : ℂ) * ((rhoU y : ℂ) * phiZeta (y : ℂ) b) +
+      (1 / (π : ℂ)) * (((deriv (dphi (delta P c)) y : ℝ) : ℂ) * phiZeta (y : ℂ) b)) (Ioi xiStar) :=
+    (h1.const_mul (c : ℂ)).add (h2.const_mul (1 / (π : ℂ)))
+  refine h3.congr_fun (fun y (hy : y ∈ Ioi xiStar) => ?_) measurableSet_Ioi
+  have hy' : xiStar < y := hy
+  rw [two_deriv_Mc P c hy']
+  have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
+  push_cast
+  field_simp
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE2
