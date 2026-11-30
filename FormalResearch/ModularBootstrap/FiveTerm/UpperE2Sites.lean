@@ -237,7 +237,7 @@ theorem F_derivs {P : CutoffParams} {c : ℝ} (hc : 0 < c) {b : ℂ} (hb : |b.im
 theorem F2_dom (P : CutoffParams) : ∃ Cφ : ℝ, 0 < Cφ ∧ ∀ c : ℝ, 0 < c →
     (∀ a : ℝ, 3 / 4 < a → HasDerivAt (chiSh P c) (xj1 P c a) a ∧ HasDerivAt (xj1 P c) (xj2 P c a) a ∧
       HasDerivAt (xj2 P c) (xj3 P c a) a) → ∀ {b : ℂ}, |b.im - 1 / 2| < 1 / 8 →
-    ContinuousOn (fun a => ‖F2c P c b a‖) (Ici 1) ∧
+    ContinuousOn (F2c P c b) (Ici 1) ∧
     ∀ a : ℝ, 1 ≤ a → ‖F2c P c b a‖ ≤
       Cφ * (gX |b.re| (chiSh P c a) * (xj1 P c a ^ 2 + |xj2 P c a|)) := by
   obtain ⟨C, hC, hbd, -⟩ := combPhiDeriv_bound
@@ -256,7 +256,7 @@ theorem F2_dom (P : CutoffParams) : ∃ Cφ : ℝ, 0 < Cφ ∧ ∀ c : ℝ, 0 < 
       have := x1.mul x1
       refine (this.congr (Eventually.of_forall fun a' => ?_))
       simp only [Pi.mul_apply]; push_cast; ring
-    exact hF.norm.continuousWithinAt
+    exact hF.continuousWithinAt
   · have hbN : b ∈ combNMid := hb.trans (by norm_num : (1 / 8 : ℝ) < 17 / 64)
     have hχ0 : 0 ≤ chiSh P c a := by
       obtain ⟨hlt, -, -⟩ := chiSh_spec P hc ha
