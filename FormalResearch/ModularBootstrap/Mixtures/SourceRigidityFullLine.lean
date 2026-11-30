@@ -18,9 +18,9 @@ where `G(b) = hankelContinuationW w c g b` (equal to `g(t)` for real `b`, `hanke
 * `fullLineSrc_integral_norm`: `∫_ℝ ‖fullLineSrc‖ = 1` exactly (the paper's identity `∫_{b>0}|Φ| = 1`), proved
   by the affine change `b = ξ_* + ε ζ` and the substitution `t = c b²/3` on `(0, ∞)`.
 
-Not here: the identification of `fullLineSrc` with the Airy-chart profile `psiS (psiTildeSrc C.src)` on the chart
-window (the Langer chart `virasoroDeltaChart` differs from the linear `b`-chart by `O(ε|ζ|)`), which the full-line
-clause of `rig:R` (R2) needs. See `Mixtures/SourceRigidityChart` for the window clause.
+The identification of `fullLineSrc` with the Airy-chart profile `psiS (psiTildeSrc C.src)` (the Langer chart
+`virasoroDeltaChart` differs from the linear `b`-chart by `O(ε|ζ|)`) and the full-line clause of `rig:R` (R2) are in
+`Mixtures/SourceRigidityLangerShift`, `Mixtures/SourceRigidityFullMeasure` and `Mixtures/SourceRigidityFull`.
 -/
 
 @[expose] public section

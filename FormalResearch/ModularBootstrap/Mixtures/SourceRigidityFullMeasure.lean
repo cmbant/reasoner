@@ -381,4 +381,8 @@ theorem fullLineSrc_L1_Icc {ι : Type*} {l : Filter ι} {src : ShiftSource} {c :
     abs_of_nonneg (setIntegral_nonneg measurableSet_Icc fun x _ => norm_nonneg _)]
   exact hfin
 
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.fullLineSrc_L1_Icc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.fullLineSrc_L1_Icc
+
 end FormalResearch.ModularBootstrap.Mixtures
