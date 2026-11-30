@@ -228,7 +228,7 @@ theorem twoEdgeInstance_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
           rw [← huT_eq]
           exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
             ⟨by linarith [hR'_mem.2], by linarith [hR'_mem.1]⟩ huT_mem hR'_uT
-        exact le_trans (hpart3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_ΔR').2 (by linarith [hdl_bd])
+        exact le_trans (hpart3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_ΔR').2 (by rw [add_zero]; exact hdl_bd)
     obtain ⟨I, hI⟩ := bootstrapHB_of_YVForSrc Q hb_pos hb_le hC_fb hc_YV hYVat hC_gap hκ_gap
       hc'_Q hc'_YV h_c12 (by linarith [h_b48]) hς_half hς_arc hg hdl_bd hdl_half hT_A2 hT_lt hB2
     exact ⟨ha1_lt_uT, abs_le.mpr huT_mem, huT_eq, I, hI⟩
