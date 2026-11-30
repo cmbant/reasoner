@@ -107,7 +107,7 @@ theorem saddle_line_bound {lam s₀ s₁ d K Kv : ℝ} (hlam : 0 < lam) (hs₀ :
       (((by fun_prop : Continuous fun y : ℝ => Kv * Real.exp (-((lam * (5 / 12 * s₁ ^ 2)) * y)))).intervalIntegrable _ _)).trans ?_
     · exact hvert x hx' y ⟨hy.1.le, hy.2⟩
     · rw [intervalIntegral.integral_const_mul]
-      have := integral_exp_neg_mul_le hc5
+      have := integral_exp_neg_mul_le (d := d) hc5
       have e : 12 / 5 / (lam * s₁ ^ 2) = 1 / (lam * (5 / 12 * s₁ ^ 2)) := by field_simp
       rw [e]
       exact mul_le_mul_of_nonneg_left this hKv
