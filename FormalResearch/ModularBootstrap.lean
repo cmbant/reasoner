@@ -202,6 +202,10 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQ
+public import FormalResearch.ModularBootstrap.Mixtures.SourceSlack
+public import FormalResearch.ModularBootstrap.Duality.Primal.NodeBridge
+public import FormalResearch.ModularBootstrap.Mixtures.SourceBlnorm
+public import FormalResearch.ModularBootstrap.Mixtures.SourceBlnormS
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaZ
 public import FormalResearch.ModularBootstrap.Mixtures.SourceQuadBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceQuadLine
@@ -234,8 +238,10 @@ public import FormalResearch.ModularBootstrap.Blowup.NormLimitIdentify
 public import FormalResearch.ModularBootstrap.Blowup.AiryNormLimit
 public import FormalResearch.ModularBootstrap.Blowup.ClarkNormLimit
 public import FormalResearch.ModularBootstrap.Blowup.SlackFeasible
+public import FormalResearch.ModularBootstrap.Blowup.NormLimitAbstract
 public import FormalResearch.ModularBootstrap.Blowup.NormLimitConcrete
 public import FormalResearch.ModularBootstrap.Blowup.HbNormLimit
+public import FormalResearch.ModularBootstrap.Blowup.NormLimitSAbstract
 public import FormalResearch.ModularBootstrap.Blowup.NormLimitSVariable
 public import FormalResearch.ModularBootstrap.Stability.AiryStabilityBase
 public import FormalResearch.ModularBootstrap.Stability.AiryStabilityLower

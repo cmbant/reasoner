@@ -154,7 +154,7 @@ private lemma canonical_psiTilde_converges (prob : FixedWeightProblem) (H : Herm
   let R_m : ℝ := (m_r : ℝ) + 3
   have hm_ge : R + 2 ≤ (m_r : ℝ) + 1 := by
     have := Nat.le_ceil (R + 2); linarith
-  obtain ⟨_, hbl⟩ := weakExtremal_blnorm prob H hc hs_pos hs_tend hB_tend hgs0_we
+  obtain ⟨_, hbl⟩ := weakExtremal_blnorm prob H hc hs_tend hB_tend hgs0_we
   obtain ⟨c_an, hc_an, han⟩ := psiTilde_analyticOnNhd prob
   obtain ⟨D_p⟩ := UniformPropositionPData.of_problem prob
   have hDiff_ball : ∀ᶠ n in atTop, DifferentiableOn ℂ (psiTilde prob (c n) (gs0 n)) (ball (0 : ℂ) R_m) := by

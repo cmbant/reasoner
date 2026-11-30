@@ -320,7 +320,7 @@ lemma near_opt_extremal_le (prob : FixedWeightProblem) (H : HermiteBiehlerData)
   let R_m : ℝ := (m_r : ℝ) + 2
   have hm_ge : |H.tm| + r0 + 2 ≤ (m_r : ℝ) + 1 := by
     have := Nat.le_ceil (|H.tm| + r0 + 2); linarith
-  obtain ⟨hB_chart, hbl⟩ := weakExtremal_blnorm prob H hc hs_pos hs_tend hB_tend hgs0
+  obtain ⟨hB_chart, hbl⟩ := weakExtremal_blnorm prob H hc hs_tend hB_tend hgs0
   obtain ⟨c_an, hc_an, han⟩ := psiTilde_analyticOnNhd prob
   obtain ⟨D_p⟩ := UniformPropositionPData.of_problem prob
   have hDiff_ev : ∀ᶠ n in atTop, DifferentiableOn ℂ (psiTilde prob (c n) (gs0 n)) (ball (0 : ℂ) R_m) := by
