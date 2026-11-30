@@ -155,6 +155,31 @@ theorem oddFun_split {θ : ℂ → ℂ} {r M : ℝ} (hr : 0 < r) (hd : Different
   rw [hse, zero_add] at h
   exact h
 
+/-- The amplitude chart: `‖V(s, a)‖ < 1/32` and `V(·, a)` is holomorphic at `s`, for `‖s‖, ‖a‖ < R`. -/
+lemma exists_virV_chart : ∃ R : ℝ, 0 < R ∧ ∀ s a : ℂ, ‖s‖ < R → ‖a‖ < R →
+    ‖virV s a‖ < 1 / 32 ∧ DifferentiableAt ℂ (fun t => virV t a) s := by
+  obtain ⟨R₂, Dmax, hR₂, hDmax, hchart⟩ := exists_ampChart
+  refine ⟨R₂, hR₂, fun s a hs ha => ?_⟩
+  have hp : ‖(s, a)‖ < R₂ := by rw [Prod.norm_def, max_lt_iff]; exact ⟨hs, ha⟩
+  obtain ⟨hVn, hVcd, -, -⟩ := hchart (s, a) hp
+  refine ⟨hVn, ?_⟩
+  have hd : DifferentiableAt ℂ (fun p : ℂ × ℂ => virV p.1 p.2) (s, a) := hVcd.differentiableAt (by simp)
+  have hi : DifferentiableAt ℂ (fun t : ℂ => (t, a)) s := differentiableAt_id.prodMk (differentiableAt_const _)
+  exact DifferentiableAt.comp (g := fun p : ℂ × ℂ => virV p.1 p.2) (f := fun t : ℂ => (t, a)) s hd hi
+
+/-- `θ₁(·, a)` is holomorphic on a disc where `‖V(s, a)‖ < 1/32`. -/
+theorem differentiableOn_thetaChart {F : ℂ → ℂ} {r : ℝ} {a : ℂ}
+    (hFd : DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)))
+    (hVd : DifferentiableOn ℂ (fun s => virV s a) (ball (0 : ℂ) r))
+    (hV : ∀ s ∈ ball (0 : ℂ) r, ‖virV s a‖ < 1 / 32) :
+    DifferentiableOn ℂ (fun s => thetaChart F s a) (ball (0 : ℂ) r) := by
+  intro s hs
+  have h1 : DifferentiableAt ℂ F (virV s a + Complex.I / 2) :=
+    hFd.differentiableAt (isOpen_ball.mem_nhds (by
+      rw [mem_ball_iff_norm, add_sub_cancel_right]; exact hV s hs))
+  have h2 : DifferentiableAt ℂ (fun s => virV s a) s := (hVd.differentiableAt (isOpen_ball.mem_nhds hs))
+  exact ((differentiableAt_const _).mul (h1.comp s (h2.add_const _))).differentiableWithinAt
+
 /-- **`θ₁ = s ϑ₁(s²)` on the amplitude chart.**  For fixed `a`, on a disc where `‖V(s, a)‖ < 1/32`, `F` is holomorphic near `i/2` and
 Hermitian/imaginary on the edge: `θ₁(·, a)` is holomorphic and odd, and `ϑ₁ = oddPart θ₁(·, a)` is holomorphic on `ball 0 (r²)` with
 `‖ϑ₁‖ ≤ M/ρ` on `‖q‖ ≤ ρ²`.  Class: proved. -/
@@ -165,15 +190,8 @@ theorem thetaChart_split {F : ℂ → ℂ} {M r : ℝ} {a : ℂ} (hr : 0 < r)
     (hV : ∀ s ∈ ball (0 : ℂ) r, ‖virV s a‖ < 1 / 32) :
     DifferentiableOn ℂ (oddPart (fun s => thetaChart F s a)) (ball (0 : ℂ) (r ^ 2)) ∧
       (∀ s ∈ ball (0 : ℂ) r, thetaChart F s a = s * oddPart (fun s => thetaChart F s a) (s ^ 2)) ∧
-      ∀ ρ : ℝ, 0 < ρ → ρ < r → ∀ q : ℂ, ‖q‖ ≤ ρ ^ 2 → ‖oddPart (fun s => thetaChart F s a) q‖ ≤ M / ρ := by
-  have hd : DifferentiableOn ℂ (fun s => thetaChart F s a) (ball (0 : ℂ) r) := by
-    intro s hs
-    have h1 : DifferentiableAt ℂ F (virV s a + Complex.I / 2) :=
-      hFd.differentiableAt (isOpen_ball.mem_nhds (by
-        rw [mem_ball_iff_norm, add_sub_cancel_right]; exact hV s hs))
-    have h2 : DifferentiableAt ℂ (fun s => virV s a) s := (hVd.differentiableAt (isOpen_ball.mem_nhds hs))
-    exact ((differentiableAt_const _).mul (h1.comp s (h2.add_const _))).differentiableWithinAt
-  exact oddFun_split hr hd (fun s hs => thetaChart_neg hodd (hV s hs))
+      ∀ ρ : ℝ, 0 < ρ → ρ < r → ∀ q : ℂ, ‖q‖ ≤ ρ ^ 2 → ‖oddPart (fun s => thetaChart F s a) q‖ ≤ M / ρ :=
+  oddFun_split hr (differentiableOn_thetaChart hFd hVd hV) (fun s hs => thetaChart_neg hodd (hV s hs))
     (fun s hs => norm_thetaChart_le hFb (hV s hs))
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.hermitian_odd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
