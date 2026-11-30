@@ -305,6 +305,20 @@ theorem upperCfu_branch_simple_zero :
     have hdiv := sub_smul_dslope f s₀ s
     simpa only [hzero, f, s₀, smul_eq_mul, sub_neg_eq_add] using hdiv.symm
 
+/-- C11 (2), `cts:regI-vdC`: moving a linear amplitude phase into the
+cubic parameter on the exact chart. The choice of the upper saddle phase
+and its identification with the comb coordinate are separate steps. -/
+theorem upperCfu_virV_phase_shift {c : ℂ} (hc : c ≠ 0) :
+    ∀ᶠ p : ℂ × ℂ in 𝓝 (0, 0), ∀ ψ : ℂ,
+      Complex.exp (I * c * virPhiDualC (virV p.1 p.2) (virXPrime p.2)) *
+        Complex.exp (I * ψ * p.1) =
+      Complex.exp (I * c * ((p.2 + ψ / c) * p.1 + p.1 ^ 3 / 3)) := by
+  filter_upwards [virPhiDualC_virV_eq] with p hψ ψ
+  rw [hψ, ← Complex.exp_add]
+  congr 1
+  field_simp
+  ring
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.sigmaDelta_virV_preimage' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms sigmaDelta_virV_preimage
@@ -316,5 +330,9 @@ theorem upperCfu_branch_simple_zero :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_branch_simple_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upperCfu_branch_simple_zero
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperCfu_virV_phase_shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperCfu_virV_phase_shift
 
 end FormalResearch.ModularBootstrap.FiveTerm
