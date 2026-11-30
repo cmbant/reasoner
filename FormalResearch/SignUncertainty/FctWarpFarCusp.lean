@@ -192,7 +192,7 @@ theorem cusp_halfline_estimate {K : ℕ → ℝ} (hK : ∀ k, 0 ≤ K k) :
       have hτ0 : 0 < τ := hτ.1
       have hτT : τ ≤ T := not_lt.mp hτ.2
       simp only [hP, hE2, hΦeq τ hτ0 hτT]; ring
-    rw [setIntegral_eq_of_subset_of_forall_diff_eq_zero measurableSet_Ioi (Ioi_subset_Ioi hT) hzero]
+    rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi (Ioi_subset_Ioi hT) hzero]
     have hint2 : IntegrableOn (fun τ => 2 * ‖a τ‖) (Ioi T) := (hAint.mono_set (Ioi_subset_Ioi hT)).const_mul 2
     refine (norm_integral_le_of_norm_le hint2
       ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun τ hτ => ?_))).trans ?_
@@ -214,7 +214,7 @@ theorem cusp_halfline_estimate {K : ℕ → ℝ} (hK : ∀ k, 0 ≤ K k) :
         by_contra h
         exact hτ.2 ⟨hτ.1, (not_le.mp h).le⟩
       simp [hξ1 τ this]
-    rw [setIntegral_eq_of_subset_of_forall_diff_eq_zero measurableSet_Ioi Set.Ioc_subset_Ioi_self hzero]
+    rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Set.Ioc_subset_Ioi_self hzero]
     have hint_g : IntegrableOn (fun τ : ℝ => τ ^ (-(1 / 2 : ℝ)) * Ke) (Set.Ioc 0 (2 * r)) := by
       have : IntegrableOn (fun τ : ℝ => τ ^ (-(1 / 2 : ℝ))) (Set.Ioc 0 (2 * r)) := by
         rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le h2r.le]
