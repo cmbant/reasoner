@@ -211,4 +211,57 @@ theorem tip_bound (P : CutoffParams) : ∃ Ct : ℝ, 0 ≤ Ct ∧ ∃ c1 : ℝ, 
         apply mul_le_mul_of_nonneg_right hrR (by positivity)
     _ = 5 / 2 * Cs * (9 / 4 + C4 / π) * lam c := by ring
 
+/-- **Change of variables** `y = χ^sh_a`: `∫_1^∞ 2 φ_{χ^sh_a} da = ∫_{χ_1}^∞ 2 M_c' φ_y dy`, with integrability. -/
+theorem integral_F_eq (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ b : ℂ, |b.im - 1 / 2| < 1 / 8 →
+    IntegrableOn (fun a : ℝ => (2 : ℂ) * phiZeta (chiSh P c a : ℂ) b) (Ioi 1) ∧
+      ∫ a in Ioi 1, (2 : ℂ) * phiZeta (chiSh P c a : ℂ) b =
+        ∫ y in Ioi (chiSh P c 1), ((2 * deriv (Mc P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b := by
+  obtain ⟨c1, hc1, hcal⟩ := chiSh_calculus P
+  have hKd := P.Kδ_pos
+  refine ⟨max c1 ((16 * P.Kδ) ^ 2 + 1), le_trans hc1 (le_max_left _ _), fun c hc b hb => ?_⟩
+  have hcc : c1 ≤ c := (le_max_left _ _).trans hc
+  have hc4 : (16 * P.Kδ) ^ 2 + 1 ≤ c := (le_max_right _ _).trans hc
+  have hc1' : 1 < c := by nlinarith [sq_nonneg (16 * P.Kδ)]
+  have hc0 : 0 < c := by linarith
+  have hδ0 := delta_pos P hc1'
+  have hδ1 := delta_lt_quarter P hc4
+  obtain ⟨hj, hpos⟩ := hcal c hcc
+  have hjet : ∀ a : ℝ, 3 / 4 < a → HasDerivAt (chiSh P c) (xj1 P c a) a := fun a ha => (hj a ha).1
+  have hmono := chiSh_strictMonoOn hjet hpos
+  have hcont : ∀ a : ℝ, 1 ≤ a → ContinuousAt (chiSh P c) a := fun a ha =>
+    (hjet a (by linarith)).continuousAt
+  have himg := chiSh_image hmono hcont (chiSh_tendsto_atTop hc0)
+  have hder : ∀ a ∈ Ioi (1 : ℝ), HasDerivWithinAt (chiSh P c) (xj1 P c a) (Ioi 1) a := fun a ha =>
+    (hjet a (by have := ha.out; linarith)).hasDerivWithinAt
+  have hinj : InjOn (chiSh P c) (Ioi 1) := hmono.injOn.mono (fun a ha => le_of_lt ha)
+  set G : ℝ → ℂ := fun y => ((2 * deriv (Mc P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b with hG
+  have hGint : IntegrableOn G (chiSh P c '' Ioi 1) := by
+    rw [himg]
+    obtain ⟨hlt, -, -⟩ := chiSh_spec P hc0 (le_refl (1 : ℝ))
+    exact (integrableOn_two_deriv_Mc_phi P c hδ0 hδ1 hb).mono_set (Ioi_subset_Ioi hlt.le)
+  have heq : ∀ a ∈ Ioi (1 : ℝ), |xj1 P c a| • G (chiSh P c a) = (2 : ℂ) * phiZeta (chiSh P c a : ℂ) b := by
+    intro a ha
+    have ha1 : 1 ≤ a := le_of_lt ha
+    have hx : 0 < xj1 P c a := hpos a ha1
+    have hM : deriv (Mc P c) (chiSh P c a) ≠ 0 := by
+      intro h0
+      have : xj1 P c a = 0 := by unfold xj1; rw [h0]; simp
+      exact hx.ne' this
+    rw [abs_of_pos hx, Complex.real_smul]
+    simp only [hG]
+    have hone : xj1 P c a * deriv (Mc P c) (chiSh P c a) = 1 := by
+      unfold xj1; exact inv_mul_cancel₀ hM
+    have : ((xj1 P c a : ℝ) : ℂ) * ((2 * deriv (Mc P c) (chiSh P c a) : ℝ) : ℂ) = 2 := by
+      have h2 : xj1 P c a * (2 * deriv (Mc P c) (chiSh P c a)) = 2 := by linarith only [hone]
+      exact_mod_cast h2
+    rw [← mul_assoc, this]
+  have hint := (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hder hinj G).mp hGint
+  refine ⟨hint.congr_fun heq measurableSet_Ioi, ?_⟩
+  have h2 := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hder hinj G
+  rw [himg] at h2
+  calc ∫ a in Ioi (1 : ℝ), (2 : ℂ) * phiZeta (chiSh P c a : ℂ) b
+      = ∫ a in Ioi (1 : ℝ), |xj1 P c a| • G (chiSh P c a) :=
+        (setIntegral_congr_fun measurableSet_Ioi heq).symm
+    _ = ∫ y in Ioi (chiSh P c 1), G y := h2.symm
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE2
