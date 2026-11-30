@@ -157,10 +157,10 @@ lemma mac_u_pos : ∃ c₀ : ℝ, 32 ^ 4 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 
 set_option maxHeartbeats 3200000 in
 theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     ∃ C sm c₀ K K' K'' : ℝ, 0 ≤ C ∧ 0 < sm ∧ sm ≤ 1 / 10 ∧ 1048576 ≤ c₀ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
-      ∀ {ε c L1 α L u : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
-        |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 3 * physDelta c ≤ L → L ≤ farRt K4 ε c α sm →
-        u = L - ctTheta1 ε / c →
-        ∃ s μ : ℝ, c ^ (-(1 / 4 : ℝ)) ≤ s ∧ s ≤ sm ∧ L = farRt K4 ε c α s ∧
+      ∀ {ε c L1 α L u sa : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
+        |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 3 * physDelta c ≤ L → c ^ (-(1 / 4 : ℝ)) ≤ sa → sa ≤ sm →
+        L ≤ farRt K4 ε c α sa → u = L - ctTheta1 ε / c →
+        ∃ s μ : ℝ, c ^ (-(1 / 4 : ℝ)) ≤ s ∧ s ≤ sa ∧ L = farRt K4 ε c α s ∧
           μ = c * s ^ 2 * deriv (farRt K4 ε c α) s ∧ π ^ 2 * c * s ^ 3 / 16 ≤ μ ∧
           π ^ 2 * s ^ 2 / 24 ≤ L ∧ L ≤ π ^ 2 * s ^ 2 / 8 ∧ |L - π ^ 2 * s ^ 2 / 12| ≤ 1 * s ^ 2 ∧
           (π ^ 2 / 12) * Real.sqrt (π / (c * u)) * (1 - 5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ)) -
@@ -187,14 +187,14 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   refine ⟨CL + CR, min sA (min sBL sBR), max (max (max cA cL) (max cR cS)) (max (max cI cU) M1), K, K', K'', by positivity, hsm0,
     (min_le_left _ _).trans hsA1, ?_, hK0, hK'0, hK''0, ?_⟩
   · exact hcL.trans ((le_max_right cA cL).trans ((le_max_left _ (max cR cS)).trans (le_max_left _ (max (max cI cU) M1))))
-  intro ε c L1 α L u hε hc hL1 hα hL3 hLs hu
+  intro ε c L1 α L u sa hε hc hL1 hα hL3 hτsa hsasm hLs hu
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcAc, hcLc⟩, hcRc, hcSc⟩, ⟨hcIc, hcUc⟩, hM1c⟩ := hc
   have hc0 : 0 < c := by linarith only [hcA16, hcAc]
-  have hτsm := hM1 c hM1c
   set sm : ℝ := min sA (min sBL sBR) with hsmdef
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ)) with hτ₁
-  obtain ⟨s, ⟨hτs, hssm⟩, hsL⟩ := hexist hε hcSc hα hτsm hLs hL3
+  obtain ⟨s, ⟨hτs, hssa⟩, hsL⟩ := hexist hε hcSc hα hτsa hLs hL3
+  have hssm : s ≤ sm := hssa.trans hsasm
   have hsA : s ≤ sA := hssm.trans (min_le_left _ _)
   have hsBL : s ≤ sBL := hssm.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hsBR : s ≤ sBR := hssm.trans ((min_le_right _ _).trans (min_le_right _ _))
@@ -253,7 +253,7 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     linarith only [(abs_le.mp h1).1]
   have hRbd : ‖IR‖ ≤ CR * c ^ (-(3 / 2 : ℝ)) := hhR
   have hCL : ‖IL - (X : ℂ)‖ ≤ CL * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹)) := hhL
-  refine ⟨s, μ, hτs, hssm, hL', hμ, hμ16, hL24, hL8, ?_, ?_⟩
+  refine ⟨s, μ, hτs, hssa, hL', hμ, hμ16, hL24, hL8, ?_, ?_⟩
   · exact hL12
   · rw [hre]
     have hu0 : 0 < u := by rw [hu]; exact hupos hε hcUc hL3

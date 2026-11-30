@@ -257,7 +257,7 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     rw [hE3]
     nlinarith only [hre, hv, h5]
   -- (4) the `ζ`-factor
-  obtain ⟨hN1, hN2⟩ := hzeta hcz' hL1 hs0 hs hτ1 hτ2
+  obtain ⟨hN1, -, hN2⟩ := hzeta hcz' hL1 hs0 hs hτ1 hτ2
   have hKzd : Kz * |s - τ| ≤ 2 * Kz * Kc * t ^ 4 := by
     nlinarith only [mul_le_mul_of_nonneg_left hd2 hKz0]
   have hKzd2 : 2 * Kz * Kc * t ^ 4 ≤ 1 / 2 := by
