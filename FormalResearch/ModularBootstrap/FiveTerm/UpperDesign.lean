@@ -282,4 +282,8 @@ noncomputable def FcVir (c : ℝ) : ℝ :=
   (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * (Real.sqrt c * lam c / (Real.sqrt 3 * π)) *
     Real.sqrt xiStar * (1 - Real.exp (-(4 * π * xiStar))) ^ 2 * (4 * π * Real.sqrt kappaComb)
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.langerTau_eq_tauPhase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms langerTau_eq_tauPhase
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
