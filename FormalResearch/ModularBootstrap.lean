@@ -215,6 +215,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.VacWindow
 public import FormalResearch.ModularBootstrap.Mixtures.VacCore
 public import FormalResearch.ModularBootstrap.Mixtures.VacProp
 public import FormalResearch.ModularBootstrap.Mixtures.VacTwoZero
+public import FormalResearch.ModularBootstrap.Mixtures.FloorNecessity
 public import FormalResearch.ModularBootstrap.Mixtures.DualMajorant
 public import FormalResearch.ModularBootstrap.Mixtures.ThermalSeparation
 public import FormalResearch.ModularBootstrap.Mixtures.Primal
