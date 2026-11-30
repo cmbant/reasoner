@@ -7,11 +7,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Prelim
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpHankel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 
 /-!
 # `E4` from `E0, E1, E2, E0ii'` and the tip link (`cts:regI-vdC`, Lemma C11 (2))
 
-`e4_of` assembles every clause of `E4`.  Over the `UniformEst` shell it combines
+`e4` assembles every clause of `E4`.  Over the `UniformEst` shell it combines
 
 * `upperE4_cpre` (all non-`Ẽ` clauses, the explicit amplitude data `(F, ψt)` with `F` the comb remainder of `E2`, the Hankel identity of
   `-ĥ_0 e^{c'L}` for this `F`),
@@ -20,9 +21,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 * `upperB1_precision_generic` (`B_1 ∈ C¹`, `|B_1| + |B_1'| ≤ C c^{-2/3}`),
 * `tau_window` (`σ_δ(a(x)) ≍ δ`), the tip chart, `etilde_E4_point` (both `Ẽ` clauses).
 
-The extra hypothesis `TipLink` is the analytic continuation of the tip link `a(x) = -K τ(x)` (`K = 2^{2/3} β_tip`, `τ = langerTau`) through the
-turning point: for `x ≥ ξ_*` it is `upperTip_chart`; for `x < ξ_*` it is needed to identify the Airy argument `v = κ_comb σ̂(x)` of `E4` with
-`-(c^{2/3} â)/2^{2/3}` (`vhat_eq`).
+The tip link `a(x) = -K τ(x)` (`K = 2^{2/3} β_tip`, `τ = langerTau`) near `ξ_*` on both sides of the turning point
+(`upperTip_link`: `x ≥ ξ_*` from `upperTip_chart`, `x < ξ_*` from `UpperTipLinkNeg`) identifies the Airy argument `v = κ_comb σ̂(x)` of `E4`
+with `-(c^{2/3} â)/2^{2/3}` (`vhat_eq`).
 -/
 
 @[expose] public section
@@ -35,15 +36,10 @@ open UpperDesign OuterStrip FormalResearch.ModularBootstrap.Upper.Ramped FormalR
 
 noncomputable section
 
-/-- **The tip link through the turning point.**  Near `ξ_*`, `a(x) = -K τ(x)`, `K = 2^{2/3} β_tip`, `τ = langerTau` (both are real-analytic in `x`
-and agree for `x ≥ ξ_*`: `upperTip_chart`). -/
-def TipLink : Prop :=
-  ∃ r : ℝ, 0 < r ∧ ∀ x : ℝ, |x - xiStar| < r → aOfX x = -((2 : ℝ) ^ (2 / 3 : ℝ) * betaTip) * langerTau x
-
-/-- **`E4`.**  Class: proved from `E0, E1, E2, E0ii'` and `TipLink`. -/
-theorem e4_of (hT : TipLink) (h0 : E0) (h1 : E1) (h2 : E2) (h0' : E0ii') : E4 := by
+/-- **`E4`.**  Class: proved from `E0, E1, E2, E0ii'` (the tip link through the turning point is `upperTip_link`). -/
+theorem e4 (h0 : E0) (h1 : E1) (h2 : E2) (h0' : E0ii') : E4 := by
   obtain ⟨rc, Ψ, α, hrc, hΨ0, hα, Hcpre⟩ := upperE4_cpre h0 h1 h2
-  obtain ⟨rT, hrT, hTL⟩ := hT
+  obtain ⟨rT, hrT, hTL⟩ := upperTip_link
   obtain ⟨rbar5, hrbar5, H5⟩ := upperIbp_s5 1 Ψ
   obtain ⟨r₀L, hr₀L, HL⟩ := e4_links h0 h0'
   obtain ⟨r₀B, hr₀B, HB⟩ := upperB1_precision_generic h0 h0'
@@ -360,8 +356,8 @@ theorem e4_of (hT : TipLink) (h0 : E0) (h1 : E1) (h2 : E2) (h0' : E0ii') : E4 :=
 
 end
 
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.e4_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.e4' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms e4_of
+#print axioms e4
 
 end FormalResearch.ModularBootstrap.FiveTerm
