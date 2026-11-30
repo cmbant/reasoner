@@ -188,6 +188,9 @@ the assembly vacuous or false, and that is the main risk of this split.
 | E6 | C12 (1) (`Upper/Holes` K4-K6, `pair_drift`, `blaschkePairQ_mono_eps`) | E1 | 3-5k | estimate |
 | E7 | C13 (1) (Prop. 1.2 kernel, Lemma ID, `pair_drift_gamma`) | E1 | 3-5k | estimate |
 | E8 | C13 (2) (Lemma V/G/E of `Upper/Window`, `ap:thmD` good-circle quadrature, DLMF 9.7.9 tail) | E1 | 2-4k | estimate |
+| E0 | tip chart `a(x)`, holomorphic `Ψ_δ` on `|τ| < τ_0` (E0 (ii)), `Ψ_δ` bounds (E0 (iii)); 4.7 "E-packages must add" | U-S | 1-2k (est.) | estimate; **no owner**; (i) done (`upperTip_E0_chart`) |
+| E9 | C14 fixed-gap lobe | E2 | 0.5-1k (est.) | estimate; **no owner** |
+| E10 | holomorphic `G_geo^full ∘ x(u)` for A5 (4.7 remaining issue 2) | U-S | ? | **statement to add** |
 | close | `upperMainInputs_virasoro`, hence `spinless_upper_of_inputs` unconditional | all | S | assembly |
 
 Order: U-S and U-Ai in parallel first (one agent each). Before U-S is frozen, prototype the two highest-risk consumers
@@ -201,6 +204,17 @@ path is U-S -> E1 -> E2 -> E4. No second CFU stack: the exact CFU map of `cts:ca
 lower side (`LowerKedgeCfu.virV`, `virXPrime`, the exact cubic identity), so E1/E4/E7 reuse it (check its conjugation and phase
 conventions; add the imaginary-axis inverse for the branch point `-iσ_δ(a)`), not Paper I's perturbative chart, whose `M_c`
 rewrite (section 7) would cost 1-3k more. This refines the PLAN.md section 6 rule (which aimed at one CFU stack).
+
+**Status and risks (review of 2026-11-30).**
+* Done: U-S, U-Ai, `E4b`, `E4c`. E4 partial: `upperE4_cpre` (all clauses except the `Ẽ` remainders and `B1`), the general complex-path
+  double IBP with endpoint cancellation (`Analysis/OscIbp*`, branch `lean-fiveu-e4-ibp`); in progress Lemma BC and S1-S2 + tail.
+* Critical-path risk: all E4 work is conditional on `E0`, `E1`, `E2`, which have no owner. `E1` is upstream of `E2, E6, E7, E8`: start it next.
+* Shape risk: the order above asked for A4/A5 prototypes against draft `E4` before freezing. A4's need (one-sided `ΔI − M`) was adopted;
+  A5's (`q_sub` against the `J_{3/2}` term, C14 (d)) has not been tested against the `Ẽ` clauses now being proved. Prototype A5 first.
+* Statement gaps: A4 cellwise floor (4.7 issue 1), A5 `E10` (issue 2), E1 should state `xsplit − ξ* → 0` (Lean derives it,
+  `xsplit_lt_of_E1`, under `ν_0max ≤ r²/24`). The S3 boundary terms `F(P_0)` at the `Γ_Ai` junction are `O(c'^{-1}e^{-c' Im φ(P_0)})` and
+  must be absorbed when the arcs are replaced by the full Airy line (S6); the TeX's `O(c'^{-3/2})` does not mention them.
+* Size: E4 with E4b/E4c is about 15k lines against the 3-5k estimate; scale the remaining estimates accordingly.
 
 ### 4.6 External review (codex `gpt-6.2-sol`, high, 2026-11-30) and what was adopted
 

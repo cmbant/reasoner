@@ -25,11 +25,14 @@ Quot.sound]`.
 
 1. **Five-term upper (FIVE-U).** `FiveTerm/FIVEU_DESIGN.md` section 4. Done: U-Ai (`exists_airySiteCurve`) and U-S (`FiveTerm/UpperDesign`,
    `UpperEstimates`: the concrete comb `h0Vir = EeExt δ · BD`, statements `E0`-`E9`, `UpperAssemblyGoal`; reviewed against the TeX, design 4.7).
-   E4b and E4c done (`FiveTerm/UpperIhalf*`). E4 partial (`FiveTerm/UpperCfu*`): `EdgeHankelHyp` for the concrete `BD` given E1 (C11 (2), TeX
-   line 966, a step the paper leaves implicit), the regularised amplitude with its even/odd split. Next: E4's `B0ev` clause (the real-edge
-   modulus/phase identity of `ampFix` against `B0raw`, via `gout_coupling`, `gout_polar`), `â` vs `sigmaHat`, double IBP, window/lobe errors;
-   in parallel E1 site geometry and A1-A3 (unblocked). Before
-   A4/A5: add the cellwise Region-I floor (A4) and an `E10` holomorphic extension of `G_geo^full ∘ x(u)` (A5; design 4.7 remaining issues 1-2).
+   E4b, E4c done (`FiveTerm/UpperIhalf*`). E4 partial: `upperE4_cpre` (`E0 → E1 → E2 →` every clause except the `Ẽ` remainder
+   clauses and `B1`); in progress Lemma BC (polydisc closeness of the amplitude: `B1` smallness, `CsubUp`) and the `Ẽ` contour work
+   (S1-S3 double IBP done in general form, `Analysis/OscIbp*`). Review of 2026-11-30 (design 4.5, "Status and risks"): every E4 result is
+   conditional on E0, E1, E2, none of which has an owner; E1 is the root of E2, E6, E7, E8 and is the next package to start; A5 (C14 (d)
+   branch/secant cancellation) should be prototyped against E4's `Ẽ` clauses before they are finished, as section 4.5 planned; E0 (in
+   particular the holomorphic `Ψ_δ` extension, E0 (ii), and the unchecked negative-side formula) and E9 need packages; statement gaps
+   still open: A4's cellwise Region-I floor, A5's `E10`, and `xsplit − ξ* → 0` in E1 (now derived in Lean from two E1 clauses under a
+   range shrink, `xsplit_lt_of_E1`). E4 alone is about 15k lines (estimate was 3-5k), so the 25-35k total for FIVE-U is low.
 2. **Five-term, general weight (FIVE-W).** A general chart/amplitude interface at the transfer boundary (FIVE-L is Virasoro-specific), then
    the general-weight weak lower bound that `pmix:liminf` consumes (section 1.1).
 3. **Universality:** PM-0b and FT-H4b are done (section 2.2); INT-2 at `(H_w)` and INT-S are in Lean (section 1.1, headline 1). The HB
