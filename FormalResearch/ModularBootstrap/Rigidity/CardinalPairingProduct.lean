@@ -183,6 +183,28 @@ theorem product_exactness_weighted {ν : Measure ℝ} [IsLocallyFiniteMeasure ν
   rw [← e]
   exact h3.unique hvol
 
+/-- Lebesgue integrability of `f g` for `f², g² ∈ InAiryClass`. -/
+lemma integrable_product {f g : ℂ → ℂ} (hf : Differentiable ℂ f) (hg : Differentiable ℂ g)
+    (hfr : ∀ x : ℝ, (f (x : ℂ)).im = 0) (hgr : ∀ x : ℝ, (g (x : ℂ)).im = 0)
+    (hf2 : InAiryClass (fun z => f z ^ 2)) (hg2 : InAiryClass (fun z => g z ^ 2)) :
+    Integrable (fun u : ℝ => (f (u : ℂ)).re * (g (u : ℂ)).re) := by
+  obtain ⟨c, hc, hfc, -⟩ := exists_airyCardinalSeries_of_sq hf hfr hf2
+  obtain ⟨d, hd, hgd, -⟩ := exists_airyCardinalSeries_of_sq hg hgr hg2
+  have e : (fun u : ℝ => (f (u : ℂ)).re * (g (u : ℂ)).re) =
+      fun u => airyCardinalSeriesR c u * airyCardinalSeriesR d u :=
+    funext fun u => by rw [airyCardinalSeriesR_eq_re hfc, airyCardinalSeriesR_eq_re hgd]
+  rw [e]
+  exact (integral_airyCardinalSeriesR_mul c d).1
+
+/-- Lebesgue integrability of `u f g` for `z f², z g² ∈ InAiryClass`. -/
+lemma integrable_product_weighted {f g : ℂ → ℂ} (hf : Differentiable ℂ f) (hg : Differentiable ℂ g)
+    (hfr : ∀ x : ℝ, (f (x : ℂ)).im = 0) (hgr : ∀ x : ℝ, (g (x : ℂ)).im = 0)
+    (hzf2 : InAiryClass (fun z => z * f z ^ 2)) (hzg2 : InAiryClass (fun z => z * g z ^ 2)) :
+    Integrable (fun u : ℝ => u * ((f (u : ℂ)).re * (g (u : ℂ)).re)) := by
+  have hF := InAiryClass.mul_of_zsq hf hg hfr hgr hzf2 hzg2
+  refine hF.2.1.re.congr (Eventually.of_forall fun u => ?_)
+  simp [hfr u, hgr u]
+
 /-- info: 'FormalResearch.ModularBootstrap.Rigidity.product_exactness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms product_exactness

@@ -281,6 +281,10 @@ public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingProduct
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingSeries
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingVague
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingWeighted
+public import FormalResearch.ModularBootstrap.Rigidity.WRFactor
+public import FormalResearch.ModularBootstrap.Rigidity.WRSplit
+public import FormalResearch.ModularBootstrap.Rigidity.WRTests
+public import FormalResearch.ModularBootstrap.Rigidity.WRRecovery
 public import FormalResearch.ModularBootstrap.Blowup.TipMap
 public import FormalResearch.ModularBootstrap.Blowup.PotentialAndWeight
 public import FormalResearch.ModularBootstrap.Blowup.Majorant
