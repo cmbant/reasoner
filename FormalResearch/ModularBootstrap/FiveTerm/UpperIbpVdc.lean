@@ -32,7 +32,7 @@ lemma eVariationOn_lipschitz_le {a b L : ℝ} (hab : a ≤ b) (hL : 0 ≤ L) {h 
   have h2 : eVariationOn (id : ℝ → ℝ) (Icc a b) ≤ ENNReal.ofReal (b - a) := by
     have := (MonotoneOn.eVariationOn_eq (f := (id : ℝ → ℝ)) (s := Icc a b) (a := a) (b := b) (fun x _ y _ hxy => hxy)
       (left_mem_Icc.mpr hab) (right_mem_Icc.mpr hab)).le
-    simpa only [inter_self] using this
+    simpa [inter_self] using this
   calc eVariationOn h (Icc a b) = eVariationOn (h ∘ id) (Icc a b) := rfl
     _ ≤ (L.toNNReal : ℝ≥0∞) * eVariationOn (id : ℝ → ℝ) (Icc a b) := h1
     _ ≤ (L.toNNReal : ℝ≥0∞) * ENNReal.ofReal (b - a) := by gcongr
