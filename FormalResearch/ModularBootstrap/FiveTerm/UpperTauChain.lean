@@ -35,6 +35,14 @@ lemma norm_deriv_le_of_ball {g : ℂ → ℂ} {ρ M R : ℝ} (hg : Differentiabl
   exact Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hR hd
     (fun w hw => hb w (hsub (sphere_subset_closedBall hw)))
 
+/-- `deriv f` is differentiable where `f` is `C²`. -/
+lemma differentiableAt_deriv_of_contDiffAt_two {f : ℝ → ℝ} {x : ℝ} (hu : ContDiffAt ℝ 2 f x) :
+    DifferentiableAt ℝ (deriv f) x := by
+  obtain ⟨s, hs, hcds⟩ := hu.contDiffOn (m := 2) le_rfl (by simp)
+  obtain ⟨t, hts, ht, hxt⟩ := _root_.mem_nhds_iff.mp hs
+  have hdu1 : ContDiffOn ℝ 1 (deriv f) t := (hcds.mono hts).deriv_of_isOpen ht (by norm_num)
+  exact ((hdu1.differentiableOn (by norm_num)) x hxt).differentiableAt (ht.mem_nhds hxt)
+
 /-- `t ↦ Re g(t)` is `C²` on the real points of the ball. -/
 lemma contDiffAt_re_comp {g : ℂ → ℂ} {ρ : ℝ} (hg : DifferentiableOn ℂ g (ball 0 ρ)) {t : ℝ} (ht : |t| < ρ) :
     ContDiffAt ℝ 2 (fun s : ℝ => (g (s : ℂ)).re) t := by
@@ -100,12 +108,7 @@ theorem real_chain_bounds {g : ℂ → ℂ} {ρ M : ℝ} (hρ : 0 < ρ)
     filter_upwards [hH] with y hy using hy.deriv
   have hx1 : deriv (fun z => r0 (u z)) x = r1 (u x) * deriv u x := hEq.self_of_nhds
   -- second derivative: `deriv u` is differentiable at `x`
-  obtain ⟨s, hs, hcds⟩ := hu.contDiffOn (m := 2) le_rfl (by simp)
-  obtain ⟨t, hts, ht, hxt⟩ := _root_.mem_nhds_iff.mp hs
-  have hcdt : ContDiffOn ℝ 2 u t := hcds.mono hts
-  have hdu1 : ContDiffOn ℝ 1 (deriv u) t := hcdt.deriv_of_isOpen ht (by norm_num)
-  have hdu' : DifferentiableAt ℝ (deriv u) x :=
-    ((hdu1.differentiableOn (by norm_num)) x hxt).differentiableAt (ht.mem_nhds hxt)
+  have hdu' : DifferentiableAt ℝ (deriv u) x := differentiableAt_deriv_of_contDiffAt_two hu
   have hdux : DifferentiableAt ℝ u x := hu.differentiableAt (by simp)
   have hd1 : HasDerivAt (fun z => r1 (u z)) (r2 (u x) * deriv u x) x :=
     (hD1 (u x) (by linarith)).comp x hdux.hasDerivAt
