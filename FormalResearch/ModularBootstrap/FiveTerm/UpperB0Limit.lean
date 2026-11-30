@@ -34,12 +34,12 @@ lemma virU0_cast : ((virU0 : ℝ) : ℂ) = 1 / ((virD0 : ℝ) : ℂ) := by
 /-- The punctured filter `s ≠ 0` at `(0,0)`. -/
 noncomputable abbrev sNeZeroNhds : Filter (ℂ × ℂ) := 𝓝[{p : ℂ × ℂ | p.1 ≠ 0}] ((0 : ℂ), (0 : ℂ))
 
-private lemma tendsto_v : Tendsto (fun p : ℂ × ℂ => virV p.1 p.2) sNeZeroNhds (𝓝 0) := by
+lemma tendsto_virV_nhds : Tendsto (fun p : ℂ × ℂ => virV p.1 p.2) sNeZeroNhds (𝓝 0) := by
   have := contDiffAt_virV.continuousAt.tendsto
   rw [virV_zero_zero] at this
   exact this.mono_left nhdsWithin_le_nhds
 
-private lemma tendsto_Up : Tendsto (fun p : ℂ × ℂ => virU (p.1 ^ 2) p.2) sNeZeroNhds (𝓝 ((virU0 : ℝ) : ℂ)) := by
+lemma tendsto_virU_nhds : Tendsto (fun p : ℂ × ℂ => virU (p.1 ^ 2) p.2) sNeZeroNhds (𝓝 ((virU0 : ℝ) : ℂ)) := by
   have h1 := contDiffAt_virU.continuousAt.tendsto
   rw [virU_zero_zero, ← virU0_cast] at h1
   have h2 : Tendsto (fun p : ℂ × ℂ => ((p.1 ^ 2, p.2) : ℂ × ℂ)) (𝓝 ((0 : ℂ), (0 : ℂ))) (𝓝 ((0 : ℂ), (0 : ℂ))) := by
@@ -48,14 +48,14 @@ private lemma tendsto_Up : Tendsto (fun p : ℂ × ℂ => virU (p.1 ^ 2) p.2) sN
     simpa using this
   exact (h1.comp h2).mono_left nhdsWithin_le_nhds
 
-private lemma eventually_ne_zero : ∀ᶠ p : ℂ × ℂ in sNeZeroNhds, p.1 ≠ 0 := by
+lemma eventually_ne_zero_sNeZero : ∀ᶠ p : ℂ × ℂ in sNeZeroNhds, p.1 ≠ 0 := by
   filter_upwards [eventually_mem_nhdsWithin] with p hp
   exact hp
 
-private lemma eventually_v_ne : ∀ᶠ p : ℂ × ℂ in sNeZeroNhds, virV p.1 p.2 ≠ 0 := by
+lemma eventually_virV_ne : ∀ᶠ p : ℂ × ℂ in sNeZeroNhds, virV p.1 p.2 ≠ 0 := by
   have hUne : ∀ᶠ p : ℂ × ℂ in sNeZeroNhds, virU (p.1 ^ 2) p.2 ≠ 0 :=
-    tendsto_Up.eventually_ne (Complex.ofReal_ne_zero.mpr virU0_pos.ne')
-  filter_upwards [hUne, eventually_ne_zero] with p h1 h2
+    tendsto_virU_nhds.eventually_ne (Complex.ofReal_ne_zero.mpr virU0_pos.ne')
+  filter_upwards [hUne, eventually_ne_zero_sNeZero] with p h1 h2
   rw [virV_eq_mul_virU]; exact mul_ne_zero h2 h1
 
 /-- `sinh(π v)/s → π U₀`. -/
@@ -63,16 +63,16 @@ private lemma tendsto_sinh_div :
     Tendsto (fun p : ℂ × ℂ => Complex.sinh ((π : ℂ) * virV p.1 p.2) / p.1) sNeZeroNhds
       (𝓝 ((π : ℂ) * ((virU0 : ℝ) : ℂ))) := by
   have hv' : Tendsto (fun p : ℂ × ℂ => virV p.1 p.2) sNeZeroNhds (𝓝[≠] 0) :=
-    tendsto_nhdsWithin_iff.mpr ⟨tendsto_v, eventually_v_ne⟩
+    tendsto_nhdsWithin_iff.mpr ⟨tendsto_virV_nhds, eventually_virV_ne⟩
   have h1 : HasDerivAt (fun z : ℂ => (π : ℂ) * z) (π : ℂ) 0 := by
     simpa using (hasDerivAt_id (0 : ℂ)).const_mul (π : ℂ)
   have hd : HasDerivAt (fun z : ℂ => Complex.sinh ((π : ℂ) * z)) (π : ℂ) 0 := by
     have := h1.csinh
     simpa using this
   have hsl := (hasDerivAt_iff_tendsto_slope.mp hd).comp hv'
-  have hprod := hsl.mul tendsto_Up
+  have hprod := hsl.mul tendsto_virU_nhds
   refine hprod.congr' ?_
-  filter_upwards [eventually_ne_zero, eventually_v_ne] with p hs hv
+  filter_upwards [eventually_ne_zero_sNeZero, eventually_virV_ne] with p hs hv
   simp only [Function.comp, slope_def_field, sub_zero, Complex.sinh_zero, mul_zero]
   rw [virV_eq_mul_virU] at hv ⊢
   have hU : virU (p.1 ^ 2) p.2 ≠ 0 := right_ne_zero_of_mul hv
@@ -93,7 +93,7 @@ private lemma tendsto_R : Tendsto (fun p : ℂ × ℂ =>
     have hc : Continuous fun z : ℂ => Complex.cosh ((π : ℂ) * z) := by fun_prop
     have := hc.continuousAt (x := (0 : ℂ)) |>.tendsto
     simp only [mul_zero, Complex.cosh_zero] at this
-    exact this.comp tendsto_v
+    exact this.comp tendsto_virV_nhds
   have h2 : Tendsto (fun p : ℂ × ℂ => 1 + Complex.cosh ((π : ℂ) * virV p.1 p.2) ^ 2) sNeZeroNhds (𝓝 2) := by
     have := (hcosh.pow 2).const_add 1
     norm_num at this
@@ -108,7 +108,7 @@ private lemma tendsto_y : Tendsto (fun p : ℂ × ℂ => yVirC (virV p.1 p.2)) s
     (differentiableOn_yVirC.differentiableAt (isOpen_virStrip.mem_nhds (by simp))).continuousAt
   have := hc.tendsto
   rw [yVirC_zero] at this
-  exact this.comp tendsto_v
+  exact this.comp tendsto_virV_nhds
 
 private lemma virEdgeFC_zero' : virEdgeFC 0 = (xiStar : ℂ) := by
   have := virEdgeFC_ofReal 0
@@ -120,7 +120,7 @@ private lemma tendsto_F :
     (differentiableOn_virEdgeFC.differentiableAt (isOpen_virStrip.mem_nhds (by simp))).continuousAt
   have := hc.tendsto
   rw [virEdgeFC_zero'] at this
-  exact this.comp tendsto_v
+  exact this.comp tendsto_virV_nhds
 
 private lemma tendsto_theta :
     Tendsto (fun p : ℂ × ℂ => virThetaOutC (virV p.1 p.2)) sNeZeroNhds (𝓝 0) := by
@@ -128,7 +128,7 @@ private lemma tendsto_theta :
   have h0 : virThetaOutC 0 = 0 := by unfold virThetaOutC; rw [yVirC_zero, zero_mul]
   have := hc.tendsto
   rw [h0] at this
-  exact this.comp tendsto_v
+  exact this.comp tendsto_virV_nhds
 
 private lemma tendsto_sPsi :
     Tendsto (fun p : ℂ × ℂ => p.1 * virPsi 0 p.2) sNeZeroNhds (𝓝 0) := by
@@ -203,7 +203,7 @@ private lemma tendsto_T : Tendsto (fun p : ℂ × ℂ =>
     have : ((√2 : ℝ) : ℂ) + ((√2 : ℝ) : ℂ) = ((2 * √2 : ℝ) : ℂ) := by push_cast; ring
     rw [this] at h
     exact (Complex.ofReal_ne_zero.mpr (by positivity)) h
-  filter_upwards [hsne, hRne, hR2ne, eventually_ne_zero] with p h1 h2 h3 h4
+  filter_upwards [hsne, hRne, hR2ne, eventually_ne_zero_sNeZero] with p h1 h2 h3 h4
   have hsinh0 : Complex.sinh ((π : ℂ) * virV p.1 p.2) ≠ 0 := by
     intro h; apply h1; rw [h, zero_div]
   simp only [yVirC, virEdgeFC']
@@ -289,6 +289,20 @@ theorem B0raw_tendsto : ∃ L : ℝ, 0 < L ∧
     rw [ofReal_cpow_half hT0.le]; push_cast; ring
   rw [hval] at hmain
   exact hmain
+
+/-- The positive real ray `s ↦ (s, 0)` enters `s ≠ 0` at `(0,0)`. -/
+lemma tendsto_real_ray : Tendsto (fun s : ℝ => ((s : ℂ), (0 : ℂ))) (𝓝[>] (0 : ℝ)) sNeZeroNhds := by
+  refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+  · have : Tendsto (fun s : ℝ => ((s : ℂ), (0 : ℂ))) (𝓝 (0 : ℝ)) (𝓝 ((0 : ℂ), (0 : ℂ))) := by
+      have hc : Continuous fun s : ℝ => ((s : ℂ), (0 : ℂ)) :=
+        Complex.continuous_ofReal.prodMk continuous_const
+      have := (hc.continuousAt (x := (0 : ℝ))).tendsto
+      rwa [Complex.ofReal_zero] at this
+    exact this.mono_left nhdsWithin_le_nhds
+  · filter_upwards [self_mem_nhdsWithin] with s hs
+    have hs' : 0 < s := hs
+    show (s : ℂ) ≠ 0
+    exact_mod_cast hs'.ne'
 
 /-- **`B_0(0; 0) = L > 0`** (`UpperDesign.B0` is the removable limit; `B0ev(0; 0) = B_0(0; 0)`).  Class: proved. -/
 theorem B0_zero_zero_pos : ∃ L : ℝ, 0 < L ∧ B0 0 0 = (L : ℂ) ∧ B0ev 0 0 = (L : ℂ) ∧
