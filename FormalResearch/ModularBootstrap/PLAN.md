@@ -25,9 +25,10 @@ Quot.sound]`.
 
 1. **Five-term upper (FIVE-U).** `FiveTerm/FIVEU_DESIGN.md` section 4. Done: U-Ai (`exists_airySiteCurve`) and U-S (`FiveTerm/UpperDesign`,
    `UpperEstimates`: the concrete comb `h0Vir = EeExt δ · BD`, statements `E0`-`E9`, `UpperAssemblyGoal`; reviewed against the TeX, design 4.7).
-   E4 partial (`FiveTerm/UpperCfu*`, `UpperIhalfBounds`: CFU chart, branch point, contour deformation, Laplace insertion, secant and Airy terms,
-   the large-`v` `J32` clause of E4b). Next, in parallel: E4b/E4c kernel bounds; `E2 → E4` (first: `EdgeHankelHyp` for the concrete `BD`,
-   C11 (2) TeX line 966, a step the paper leaves implicit); E1 site geometry; A1-A3 (unblocked). Before
+   E4b and E4c done (`FiveTerm/UpperIhalf*`). E4 partial (`FiveTerm/UpperCfu*`): `EdgeHankelHyp` for the concrete `BD` given E1 (C11 (2), TeX
+   line 966, a step the paper leaves implicit), the regularised amplitude with its even/odd split. Next: E4's `B0ev` clause (the real-edge
+   modulus/phase identity of `ampFix` against `B0raw`, via `gout_coupling`, `gout_polar`), `â` vs `sigmaHat`, double IBP, window/lobe errors;
+   in parallel E1 site geometry and A1-A3 (unblocked). Before
    A4/A5: add the cellwise Region-I floor (A4) and an `E10` holomorphic extension of `G_geo^full ∘ x(u)` (A5; design 4.7 remaining issues 1-2).
 2. **Five-term, general weight (FIVE-W).** A general chart/amplitude interface at the transfer boundary (FIVE-L is Virasoro-specific), then
    the general-weight weak lower bound that `pmix:liminf` consumes (section 1.1).
