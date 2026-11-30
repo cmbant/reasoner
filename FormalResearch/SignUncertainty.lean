@@ -663,6 +663,9 @@ public import FormalResearch.SignUncertainty.FctWarpOuterAmpK
 public import FormalResearch.SignUncertainty.FctWarpOuterIbpK
 public import FormalResearch.SignUncertainty.FctWarpInnerRedK
 public import FormalResearch.SignUncertainty.FctWarpInnerDerivsK
+public import FormalResearch.SignUncertainty.FctWarpFJSetupK
+public import FormalResearch.SignUncertainty.FctWarpFJCenterK
+public import FormalResearch.SignUncertainty.FctWarpFJClassK
 public import FormalResearch.SignUncertainty.FctKernelEdge
 public import FormalResearch.SignUncertainty.FctInnerEdgeK
 public import FormalResearch.SignUncertainty.FctPhaseDom
