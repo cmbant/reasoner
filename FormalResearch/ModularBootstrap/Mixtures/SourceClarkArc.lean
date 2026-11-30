@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBArc
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.ClarkDiscBounds
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.ClarkDiscBoundsUniform
+public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkNodeSum
 
 /-!
 # Clark-uniform arc estimate for `CommonSource` (`wone:ftlfwquad` at the Clark pair `(cos α, -sin α)`)
@@ -120,20 +121,28 @@ lemma clark_airyPQM_eq (α : ℝ) (hα : Real.sin α ≠ 0) (u : ℂ) :
   unfold airyPQM airyMC
   rw [airyPQc_C, airyPQc_C]
 
+/-- The Clark-uniform arc data for `CommonSource` with constants `σ, μ₀` and index `k₀`: for every `k ≥ k₀` there is a radius
+`R ∈ [k, k+1]`, independent of `α`, such that for every `α` with `|sin α| ≥ σ`: no node `z_n(α)` (`n ≥ 1`) equals `-R` when
+`z_1(α) < R`, and the arc estimate holds at the node sum of `ShellHBData.clark`. -/
+def ClarkArcSrcData {C : CommonSource} (Q : LemmaQSrcData C) (σ μ₀ : ℝ) (k₀ : ℕ) : Prop :=
+  ∀ k : ℕ, k₀ ≤ k → ∃ R : ℝ, (k : ℝ) ≤ R ∧ R ≤ k + 1 ∧
+    (∀ α : ℝ, ∀ hsin : Real.sin α ≠ 0, σ ≤ |Real.sin α| → clarkNode α 1 < R →
+      ∀ n : ℕ, 1 ≤ n → clarkNode α n ≠ -R) ∧
+    ∀ α : ℝ, ∀ hsin : Real.sin α ≠ 0, σ ≤ |Real.sin α| →
+      ∀ {c' T L' ℓ : ℝ}, Q.cQ ≤ c' → (3 * π) ^ (12 : ℕ) ≤ c' →
+        Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1 → R + 1 ≤ Q.AC c' ^ 2 →
+        0 ≤ L' → 0 ≤ ℓ → ℓ ≤ 1 / 2 →
+        ∀ {g : ℝ → ℝ}, C.src.IsWeaklyFeasible (c' / 12) T g →
+        YVEnvBound (psiTildeSrc C.src c' g) c' R L' → ∀ {k' : ℕ}, 5 ≤ k' →
+        pNodesHBSrc C.src (ShellHBData.clark hsin) c' R ℓ g k' ≤
+          (∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k' (x : ℂ)).re) +
+            μ₀ * virasoroArcCov c' R T L' ℓ g k' + μ₀ * (Q.arcUncConst * c' ^ (-(3 / 8 : ℝ)))
+
 /-- **Clark-uniform arc estimate for `CommonSource`** (`wone:ftlfwquad` at the Clark pairs `(cos α, -sin α)`, `|sin α| ≥ σ`):
-one constant `μ₀` and one radius `R ∈ [k, k+1]`, independent of `α`, for all `k ≥ k₀`; for every such `α` the node sum of
-`ShellHBData.clark` is bounded by the arc estimate with `μ₀ = C₀ / (30 √π)`. -/
+there are `μ₀ > 0` and `k₀ ≥ 10` with `ClarkArcSrcData Q σ μ₀ k₀`, the constant `μ₀ = C₀ / (30 √π)` from
+`clark_good_circle_uniform`. -/
 theorem quad_arc_boundClarkSrc {C : CommonSource} (Q : LemmaQSrcData C) {σ : ℝ} (hσ : 0 < σ) :
-    ∃ μ₀ : ℝ, 0 < μ₀ ∧ ∃ k₀ : ℕ, 10 ≤ k₀ ∧ ∀ k : ℕ, k₀ ≤ k → ∃ R : ℝ, (k : ℝ) ≤ R ∧ R ≤ k + 1 ∧
-      ∀ α : ℝ, ∀ hsin : Real.sin α ≠ 0, σ ≤ |Real.sin α| →
-        ∀ {c' T L' ℓ : ℝ}, Q.cQ ≤ c' → (3 * π) ^ (12 : ℕ) ≤ c' →
-          Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1 → R + 1 ≤ Q.AC c' ^ 2 →
-          0 ≤ L' → 0 ≤ ℓ → ℓ ≤ 1 / 2 →
-          ∀ {g : ℝ → ℝ}, C.src.IsWeaklyFeasible (c' / 12) T g →
-          YVEnvBound (psiTildeSrc C.src c' g) c' R L' → ∀ {k' : ℕ}, 5 ≤ k' →
-          pNodesHBSrc C.src (ShellHBData.clark hsin) c' R ℓ g k' ≤
-            (∫ x in (-R)..R, (shiftedFunSrc C.src c' R ℓ g k' (x : ℂ)).re) +
-              μ₀ * virasoroArcCov c' R T L' ℓ g k' + μ₀ * (Q.arcUncConst * c' ^ (-(3 / 8 : ℝ))) := by
+    ∃ μ₀ : ℝ, 0 < μ₀ ∧ ∃ k₀ : ℕ, 10 ≤ k₀ ∧ ClarkArcSrcData Q σ μ₀ k₀ := by
   obtain ⟨C₀, hC₀, k₀, hk₀, h⟩ := clark_good_circle_uniform hσ
   refine ⟨C₀ / (30 * √π), by have := Real.sqrt_pos.mpr Real.pi_pos; positivity, k₀, hk₀,
     fun k hk => ?_⟩
@@ -141,37 +150,51 @@ theorem quad_arc_boundClarkSrc {C : CommonSource} (Q : LemmaQSrcData C) {σ : �
   have hk10 : (10 : ℝ) ≤ k := by exact_mod_cast hk₀.trans hk
   have hR_10 : 10 ≤ R := by linarith
   have hR0 : 0 < R := by linarith
-  refine ⟨R, hR1, hR2, fun α hsin hσα c' T L' ℓ hc' h_c12 hς hR_ub hL' hℓ0 hℓh g hg hYV k' hk5 => ?_⟩
-  have hN_ne : ∀ u : ℂ, ‖u‖ = R → airyPQN (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q u ≠ 0 := by
-    intro u hu h0
-    rw [clark_airyPQN_eq α hsin] at h0
-    have h1 := (hR α hσα u hu).1
-    rw [h0, norm_zero] at h1
-    have hpos : 0 < σ ^ 2 / (256 * π) * √R * airyEnv u := by
-      have := airyEnv_pos u
+  refine ⟨R, hR1, hR2, fun α hsin hσα hz1 n hn hzn => ?_,
+    fun α hsin hσα c' T L' ℓ hc' h_c12 hς hR_ub hL' hℓ0 hℓh g hg hYV k' hk5 => ?_⟩
+  · -- a node at `-R` would be a real zero of `N` on the circle `‖u‖ = R`
+    have h0 : airyPQN (Polynomial.C (Real.cos α)) (Polynomial.C (-Real.sin α))
+        ((clarkNode α n : ℝ) : ℂ) = 0 :=
+      (clarkPQN_zero_iff hsin _).mpr (airyClarkNode_spec (n := n) hn _).2
+    rw [hzn] at h0
+    have h0' : airyNC (Real.cos α) (-Real.sin α) ((-R : ℝ) : ℂ) = 0 := by
+      rw [← clark_airyPQN_eq α hsin]; exact h0
+    have h1 := (hR α hσα ((-R : ℝ) : ℂ)
+      (by rw [Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_pos hR0])).1
+    rw [h0', norm_zero] at h1
+    have hpos : 0 < σ ^ 2 / (256 * π) * √R * airyEnv ((-R : ℝ) : ℂ) := by
+      have := airyEnv_pos ((-R : ℝ) : ℂ)
       have : 0 < √R := Real.sqrt_pos.mpr hR0
       have : 0 < σ ^ 2 / (256 * π) := by positivity
       positivity
-    norm_num at h1
-    linarith
-  have hRp : ∀ w : ℂ, ‖w‖ = R → 0 ≤ w.im →
-      ‖airyPQM (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q w /
-        airyPQN (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q w - I‖ * airyEnv w ≤ C₀ := by
-    intro w hw him
-    rw [clark_airyPQM_eq α hsin, clark_airyPQN_eq α hsin]
-    exact (hR α hσα w hw).2.1 him
-  have hRm : ∀ w : ℂ, ‖w‖ = R → w.im ≤ 0 →
-      ‖airyPQM (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q w /
-        airyPQN (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q w + I‖ * airyEnv w ≤ C₀ := by
-    intro w hw him
-    rw [clark_airyPQM_eq α hsin, clark_airyPQN_eq α hsin]
-    exact (hR α hσα w hw).2.2 him
-  have hQ : (ShellHBData.clark hsin).Q ≠ 0 :=
-    Polynomial.C_ne_zero.mpr (neg_ne_zero.mpr hsin)
-  exact quad_arc_boundGoodSrc Q (ShellHBData.clark hsin) hQ hC₀.le hc' h_c12 hς hR_10 hR_ub hL' hℓ0 hℓh
-    hg hYV hN_ne hRp hRm hk5
-
-end FormalResearch.ModularBootstrap.Mixtures
+    linarith [hpos, h1, show (0 : ℝ) ^ 2 = 0 by norm_num]
+  · have hN_ne : ∀ u : ℂ, ‖u‖ = R → airyPQN (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q u ≠ 0 := by
+      intro u hu h0
+      rw [clark_airyPQN_eq α hsin] at h0
+      have h1 := (hR α hσα u hu).1
+      rw [h0, norm_zero] at h1
+      have hpos : 0 < σ ^ 2 / (256 * π) * √R * airyEnv u := by
+        have := airyEnv_pos u
+        have : 0 < √R := Real.sqrt_pos.mpr hR0
+        have : 0 < σ ^ 2 / (256 * π) := by positivity
+        positivity
+      linarith [hpos, h1, show (0 : ℝ) ^ 2 = 0 by norm_num]
+    have hRp : ∀ w : ℂ, ‖w‖ = R → 0 ≤ w.im →
+        ‖airyPQM (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q w /
+          airyPQN (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q w - I‖ * airyEnv w ≤ C₀ := by
+      intro w hw him
+      rw [clark_airyPQM_eq α hsin, clark_airyPQN_eq α hsin]
+      exact (hR α hσα w hw).2.1 him
+    have hRm : ∀ w : ℂ, ‖w‖ = R → w.im ≤ 0 →
+        ‖airyPQM (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q w /
+          airyPQN (ShellHBData.clark hsin).P (ShellHBData.clark hsin).Q w + I‖ * airyEnv w ≤ C₀ := by
+      intro w hw him
+      rw [clark_airyPQM_eq α hsin, clark_airyPQN_eq α hsin]
+      exact (hR α hσα w hw).2.2 him
+    have hQ : (ShellHBData.clark hsin).Q ≠ 0 :=
+      Polynomial.C_ne_zero.mpr (neg_ne_zero.mpr hsin)
+    exact quad_arc_boundGoodSrc Q (ShellHBData.clark hsin) hQ hC₀.le hc' h_c12 hς hR_10 hR_ub hL' hℓ0 hℓh
+      hg hYV hN_ne hRp hRm hk5
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.quad_arc_boundGoodSrc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
