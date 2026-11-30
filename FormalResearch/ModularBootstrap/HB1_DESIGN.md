@@ -46,10 +46,10 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
   `TwoEdgeBootstrap/WeakFeedback`; the `Blowup/SlackFeasible` and `Mixtures/SourceSlack` slack tests exist for the `bl:norm`
   side only), real `w`.
 * `wone:genlower`(1) zero slack: `fixedWeightLowerBoundInput_of_problem`, `ft_commonSource_twoEdge`.  `wone:genlower`(2) zero
-  slack, uniform for `A_1` in a compact subset: `theorem_W1prime_two` (fixed weight).  For a `CommonSource` the pointwise
-  (non-uniform) form is `ftlfw_hb_commonSource` at `D = ShellHBData.clark`; the uniform form needs a source port of
-  `bootstrapParamsForClark` / `pnodes_lb_and_thetaClark_uniform` and the identification of `D.S`, `D.tm` of `ShellHBData.clark`
-  with `clarkNode (clarkAngle u_1)`.
+  slack, uniform for `A_1` in a compact subset: `theorem_W1prime_two` (fixed weight).  For a `CommonSource`, zero slack at
+  each fixed `A_1 < A_opt`: `theorem_W1prime_two_fixed_src` (`Mixtures/SourceClarkTwoLevel`), from `ftlfw_hb_commonSource` at
+  `D = ShellHBData.clark` with the identifications `shellClark_S_eq` (`D.S = {clarkNode α 1, clarkNode α 2}`) and
+  `shellClark_tm_eq` (`D.tm = clarkNode α 2`).  Uniform form: `genlower_two_src` (`Mixtures/SourceClarkUniform`), zero slack, uniform for `A_1` in a compact `J`, for every `CommonSource`. Built from: (i) `yvInputForSrc_uniform` (`Mixtures/SourceYVUniform`); (iv) `lemmaQSrc_part1_uniform` (`Mixtures/SourceLemmaQUniform`; part (3) is `LemmaQSrcData.part3`, first-level free); (ii) `quad_arc_boundClarkSrc` and `ClarkArcSrcData` (`Mixtures/SourceClarkArc`); (b) `hbNodeSum_clark_eq` (`Mixtures/SourceClarkNodeSum`, `D/N'^2 = 1/K` at the zeros, zeros in the disc are the nodes); (a) `pnodes_lb_and_thetaClark_src`, `pnodes_lb_and_thetaClark_uniform_src` (`Mixtures/SourceClarkNodes`); (c) `bootstrapHB_of_YVForClassSrc` (`Mixtures/SourceClarkInstance`); (d) `twoEdgeInstance_of_YVForClassSrc` and `genlower_two_src` (`Mixtures/SourceClarkUniform`). `theorem_W1prime_two` and `theorem_W1prime_two_fixed` are re-derived from the source forms through `ofProblem_isWeaklyFeasible_iff` (`TwoLevel/TwoLevelLower`). Still open for `wone:genlower` as a whole: the slack form `C_vac > 0` of (1) and (2).
 
 ## Out of scope here: exact statements
 
