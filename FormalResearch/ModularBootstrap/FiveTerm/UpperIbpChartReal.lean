@@ -140,12 +140,39 @@ lemma VirChartOK.zero {a ρ m : ℝ} (h : VirChartOK a ρ m) (hρ : 0 < ρ) : vi
   rw [neg_zero] at this
   linarith only [this]
 
+/-- Quantitative monotonicity: `m (t - s) ≤ V t - V s` for `-ρ < s ≤ t < ρ`. -/
+lemma VirChartOK.sub_ge {a ρ m : ℝ} (h : VirChartOK a ρ m) {s t : ℝ} (hs : -ρ < s) (hst : s ≤ t) (ht : t < ρ) :
+    m * (t - s) ≤ virVr a t - virVr a s := by
+  have hmono : MonotoneOn (fun x => virVr a x - m * x) (Ioo (-ρ) ρ) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ioo _ _) ?_ ?_ ?_
+    · intro x hx
+      exact ((h x (abs_lt.mpr hx)).2.2.1.continuousAt.sub (continuousAt_const.mul continuousAt_id)).continuousWithinAt
+    · intro x hx
+      rw [interior_Ioo] at hx
+      exact ((h x (abs_lt.mpr hx)).2.2.1.sub ((hasDerivAt_id x).const_mul m)).differentiableAt.differentiableWithinAt
+    · intro x hx
+      rw [interior_Ioo] at hx
+      obtain ⟨-, -, hd, -, hpos, -⟩ := h x (abs_lt.mpr hx)
+      have h2 : HasDerivAt (fun x => virVr a x - m * x) (virV1r a x - m * 1) x :=
+        hd.sub ((hasDerivAt_id x).const_mul m)
+      rw [h2.deriv]
+      linarith only [hpos]
+  have := hmono ⟨hs, hst.trans_lt ht⟩ ⟨by linarith, ht⟩ hst
+  simp only at this
+  linarith only [this]
+
+lemma VirChartOK.lin_le {a ρ m : ℝ} (h : VirChartOK a ρ m) (hρ : 0 < ρ) {t : ℝ} (ht0 : 0 ≤ t) (ht : t < ρ) :
+    m * t ≤ virVr a t := by
+  have := h.sub_ge (s := 0) (by linarith) ht0 ht
+  rwa [h.zero hρ, sub_zero, sub_zero] at this
+
 /-- **The edge condition on the chart.**  For `|a| < ρ` and `√(max(-a,0)) < s₁ < ρ`:
 `V(s₁) > 0`, `V(-s₁) < 0` and `x'(a) < edgeF (V s₁)`.  Class: proved. -/
 theorem upperIbp_virChart : ∃ ρ m : ℝ, 0 < ρ ∧ 0 < m ∧ ∀ a : ℝ, |a| < ρ → VirChartOK a ρ m ∧
     ∀ s₁ : ℝ, √(max (-a) 0) < s₁ → s₁ < ρ →
       0 < virVr a s₁ ∧ virVr a (-s₁) < 0 ∧ 0 < virV1r a s₁ ∧ 0 < virV1r a (-s₁) ∧
-      (virXPrime (a : ℂ)).re < edgeF (virVr a s₁) := by
+      (virXPrime (a : ℂ)).re < edgeF (virVr a s₁) ∧
+      ∀ t : ℝ, √(max (-a) 0) ≤ t → t < ρ → (virXPrime (a : ℂ)).re ≤ edgeF (virVr a t) := by
   obtain ⟨ρ₁, m, hρ₁, hm, hOK⟩ := upperIbp_virChartReal
   obtain ⟨ε, hε, hsad⟩ := Metric.eventually_nhds_iff.mp virV_saddle_real
   obtain ⟨a₁, κ, ha₁, hκ, hanti⟩ := virXPrimeRe_strictAntiOn
@@ -164,27 +191,29 @@ theorem upperIbp_virChart : ∃ ρ m : ℝ, 0 < ρ ∧ 0 < m ∧ ∀ a : ℝ, |a
   have hVpos : 0 < virVr a s₁ := by
     have := hmono h0mem hs₁mem hs₁pos
     rwa [h0] at this
-  refine ⟨hVpos, ?_, ?_, ?_, ?_⟩
-  · have := (hO s₁ (by rwa [abs_of_pos hs₁pos])).2.2.2.2.2.1
-    linarith only [this, hVpos]
-  · exact hm.trans (hO s₁ (by rwa [abs_of_pos hs₁pos])).2.2.2.2.1
-  · exact hm.trans (hO (-s₁) (by rw [abs_neg, abs_of_pos hs₁pos]; exact hs₁ρ₁)).2.2.2.2.1
-  · rcases lt_or_ge a 0 with han | han
+  have hgap : ∀ t : ℝ, √(max (-a) 0) ≤ t → t < min ρ₁ (min ε a₁) → (virXPrime (a : ℂ)).re ≤ edgeF (virVr a t) := by
+    intro t ht htρ
+    have ht0 : 0 ≤ t := (Real.sqrt_nonneg _).trans ht
+    have htρ₁ : t < ρ₁ := htρ.trans_le (min_le_left _ _)
+    have htmem : t ∈ Ioo (-ρ₁) ρ₁ := ⟨by linarith, htρ₁⟩
+    have hVt : 0 ≤ virVr a t := by
+      have := hO.lin_le hρ₁ ht0 htρ₁
+      nlinarith only [this, hm, ht0]
+    rcases lt_or_ge a 0 with han | han
     · obtain ⟨-, hV, hedge, -⟩ := (hsad (y := a) (by rw [Real.dist_eq, sub_zero]; exact haε)) han
       set β : ℝ := (virBetaOfA (a : ℂ)).re
-      have hβpos : 0 < β := (hsad (y := a) (by rw [Real.dist_eq, sub_zero]; exact haε) han).1
       have hVs : virVr a (√(-a)) = √β := by
         have := congrArg Complex.re hV
         simpa [virVr] using this
       have hx' : (virXPrime (a : ℂ)).re = edgeF (√β) := by
         rw [← hedge, virEdgeFC_ofReal, Complex.ofReal_re]
-      have hsq : √(-a) < s₁ := by simpa [max_eq_left (neg_nonneg.mpr han.le)] using hs₁
-      have hsqmem : √(-a) ∈ Ioo (-ρ₁) ρ₁ := ⟨by linarith [Real.sqrt_nonneg (-a)], hsq.trans hs₁ρ₁⟩
-      have hlt : √β < virVr a s₁ := by
-        have := hmono hsqmem hs₁mem hsq
+      have hsq : √(-a) ≤ t := by simpa [max_eq_left (neg_nonneg.mpr han.le)] using ht
+      have hsqmem : √(-a) ∈ Ioo (-ρ₁) ρ₁ := ⟨by linarith [Real.sqrt_nonneg (-a)], lt_of_le_of_lt hsq htρ₁⟩
+      have hle : √β ≤ virVr a t := by
+        have := hmono.monotoneOn hsqmem htmem hsq
         rwa [hVs] at this
       rw [hx']
-      exact edgeF_strictMonoOn (Set.mem_Ici.mpr (Real.sqrt_nonneg _)) (Set.mem_Ici.mpr hVpos.le) hlt
+      exact edgeF_strictMonoOn.monotoneOn (Set.mem_Ici.mpr (Real.sqrt_nonneg _)) (Set.mem_Ici.mpr hVt) hle
     · have hle : (virXPrime (a : ℂ)).re ≤ xiStar := by
         have hmem : a ∈ Ioo (-a₁) a₁ := ⟨by linarith [abs_lt.mp haa], (abs_lt.mp haa).2⟩
         have h0m : (0 : ℝ) ∈ Ioo (-a₁) a₁ := ⟨by linarith, ha₁⟩
@@ -192,8 +221,24 @@ theorem upperIbp_virChart : ∃ ρ m : ℝ, 0 < ρ ∧ 0 < m ∧ ∀ a : ℝ, |a
         rwa [virXPrimeRe_zero] at this
       calc (virXPrime (a : ℂ)).re ≤ xiStar := hle
         _ = edgeF 0 := edgeF_zero.symm
-        _ < edgeF (virVr a s₁) :=
-          edgeF_strictMonoOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hVpos.le) hVpos
+        _ ≤ edgeF (virVr a t) :=
+          edgeF_strictMonoOn.monotoneOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hVt) hVt
+  refine ⟨hVpos, ?_, ?_, ?_, ?_, hgap⟩
+  · have := (hO s₁ (by rwa [abs_of_pos hs₁pos])).2.2.2.2.2.1
+    linarith only [this, hVpos]
+  · exact hm.trans (hO s₁ (by rwa [abs_of_pos hs₁pos])).2.2.2.2.1
+  · exact hm.trans (hO (-s₁) (by rw [abs_neg, abs_of_pos hs₁pos]; exact hs₁ρ₁)).2.2.2.2.1
+  · set t₀ : ℝ := √(max (-a) 0) with ht₀
+    have ht₀0 : 0 ≤ t₀ := Real.sqrt_nonneg _
+    have ht₀s : t₀ < s₁ := hs₁
+    have ht₀mem : t₀ ∈ Ioo (-ρ₁) ρ₁ := ⟨by linarith, ht₀s.trans hs₁ρ₁⟩
+    have hVt₀ : 0 ≤ virVr a t₀ := by
+      have := hO.lin_le hρ₁ ht₀0 ht₀mem.2
+      nlinarith only [this, hm, ht₀0]
+    have hlt : virVr a t₀ < virVr a s₁ := hmono ht₀mem hs₁mem ht₀s
+    calc (virXPrime (a : ℂ)).re ≤ edgeF (virVr a t₀) := hgap t₀ le_rfl (ht₀s.trans hs₁ρ)
+      _ < edgeF (virVr a s₁) :=
+        edgeF_strictMonoOn (Set.mem_Ici.mpr hVt₀) (Set.mem_Ici.mpr hVpos.le) hlt
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_virChartReal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
