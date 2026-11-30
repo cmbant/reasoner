@@ -283,7 +283,7 @@ lemma bandB1kSrc_nonneg {C : CommonSource} (Q : LemmaQSrcData C) {c' R T : ℝ}
     (by linarith [hR_nn, hR_ub] : -R ≤ Q.AC c' ^ 2) hT_lo hT_hi
   refine intervalIntegral.integral_nonneg hu_mem.1.1 fun u hu => ?_
   have hΨ_nn : 0 ≤ (psiTildeSrc C.src c' g (u : ℂ)).re := by
-    refine (Q.part3 hc' hg).1 u (abs_le.mpr ⟨by linarith [hu.1],
+    refine (Q.part3 hc' (Q.isSlackZero hc' hg)).1 u (abs_le.mpr ⟨by linarith [hu.1],
       by linarith [hu.2, hu_mem.1.2, sq_nonneg (Q.AC c')]⟩) ?_
     rw [← hu_mem.2]
     exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
@@ -334,7 +334,7 @@ lemma bandB1Src_le_B1k {C : CommonSource} (Q : LemmaQSrcData C) {c' R T : ℝ}
       hΨ_cont).intervalIntegrable_of_Icc hu_mem.1.1
   refine intervalIntegral.integral_mono_on hu_mem.1.1 hi_l hi_r fun u hu => ?_
   have hΨ_nn : 0 ≤ (psiTildeSrc C.src c' g (u : ℂ)).re := by
-    refine (Q.part3 hc' hg).1 u (abs_le.mpr ⟨by linarith [hu.1],
+    refine (Q.part3 hc' (Q.isSlackZero hc' hg)).1 u (abs_le.mpr ⟨by linarith [hu.1],
       by linarith [hu.2, hu_mem.1.2, sq_nonneg (Q.AC c')]⟩) ?_
     rw [← hu_mem.2]
     exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn

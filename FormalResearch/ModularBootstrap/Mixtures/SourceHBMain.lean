@@ -138,7 +138,7 @@ theorem twoEdgeInstance_of_YVForHBSrc {C : CommonSource} (Q : LemmaQSrcData C) (
       rw [chartACAt_sq b c' hc'_pos.le]; ring
     obtain ⟨hM_pos, hdl_bd, hdl_half, hT_A2⟩ := hQ1 hc'_Q1 hg
     have hQ2 := Q.part2 hc'_Qenv hg.1 hM_pos
-    have hQ3 := Q.part3 hc'_Qenv hg
+    have hQ3 := Q.part3 hc'_Qenv (Q.isSlackZero hc'_Qenv hg)
     have h0 : 0 ≤ C_gap * Real.exp (-κ_gap * c') := mul_nonneg hC_gap.le (Real.exp_pos _).le
     have hz_abs : |D.tm| ≤ Q.AC c' ^ 2 := by
       linarith [abs_nonneg D.tm, hT₀_100, hM_S_nn, hD₁, hL₀_def, hA2_le, hA2b_eq, h_L0]

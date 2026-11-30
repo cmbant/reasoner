@@ -65,7 +65,7 @@ private lemma line_top_bound_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_th
       rw [← hΔ_uT]
       exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
         ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ huT_ge'
-    have hQ_eq := ((Q.part3 hc' hg).2.2.2.2 (R - ℓ) hR'_nn hR'_le hT_le_ΔR').1
+    have hQ_eq := ((Q.part3 hc' (Q.isSlackZero hc' hg)).2.2.2.2 (R - ℓ) hR'_nn hR'_le hT_le_ΔR').1
     rw [← hneg_R'] at hQ_eq
     have h_band_cov := psiTildeSrc_re_integral_eq C.src hc'_pos hg.1 (a := -R) (b := -R + ℓ)
       (by linarith [Q.AC_sq_le_virasoro hc'_pos.le])
@@ -215,7 +215,7 @@ private lemma line_band_piece_srcT {C : CommonSource} (Q : LemmaQSrcData C) {A_t
         (hΨ_cont_all.mono (h_mem_sub ha0 hab hb0))).intervalIntegrable_of_Icc hab
   have hΨ_nn_band : ∀ v : ℝ, -R ≤ v → v ≤ u_T → 0 ≤ (psiTildeSrc C.src c' g (v : ℂ)).re := by
     intro v hv1 hv2
-    refine (Q.part3 hc' hg).1 v (abs_le.mpr ⟨by linarith, by linarith [huT_Icc.2]⟩) ?_
+    refine (Q.part3 hc' (Q.isSlackZero hc' hg)).1 v (abs_le.mpr ⟨by linarith, by linarith [huT_Icc.2]⟩) ?_
     rw [← hΔ_uT]
     exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
       ⟨by linarith, by linarith [huT_Icc.2]⟩ ⟨by linarith [huT_Icc.1], by linarith [huT_Icc.2]⟩ hv2
@@ -367,7 +367,7 @@ private lemma line_mid_and_right_srcT {C : CommonSource} (Q : LemmaQSrcData C) {
           ((hΨ_norm_all.integrableOn_Icc (μ := volume)).mono_set Ioc_subset_Icc_self)
           (Eventually.of_forall fun _ => norm_nonneg _)
           (Eventually.of_forall (Ioc_subset_Ioc (by linarith [hnegRl_le_uT]) (by linarith)))
-      exact h_sub_le.trans (Q.part3 hc' hg).2.1
+      exact h_sub_le.trans (Q.part3 hc' (Q.isSlackZero hc' hg)).2.1
     have h_c_nn : 0 ≤ lineCaW A_thr * ((k : ℝ) + 1) / R := by
       have := lineCaW_nonneg hA
       positivity

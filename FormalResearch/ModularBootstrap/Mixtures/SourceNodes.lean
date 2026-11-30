@@ -179,7 +179,7 @@ private lemma pnodes_lower_aux_src {C : CommonSource} (Q : LemmaQSrcData C)
       exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
         (abs_le.mp harg_abs) ⟨by linarith [hu_mem.1.1], by linarith [hu_mem.1.2]⟩ harg_le
     have hΨ_nn : 0 ≤ (psiTildeSrc C.src c' g ((airyZero n + ℓ : ℝ) : ℂ)).re :=
-      (Q.part3 hc' hg).1 (airyZero n + ℓ) harg_abs hT_le_Δ
+      (Q.part3 hc' (Q.isSlackZero hc' hg)).1 (airyZero n + ℓ) harg_abs hT_le_Δ
     have hpow_nn : 0 ≤ (1 + airyZero n / R) ^ (k + 1) := by
       refine pow_nonneg ?_ _
       rw [show (1 : ℝ) + airyZero n / R = (R + airyZero n) / R by field_simp [hR_pos.ne'] ]
@@ -258,7 +258,7 @@ lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
   have ha1_abs : |airyZero 1| ≤ Q.AC c' ^ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
   have hT_le_Δa1 : T ≤ virasoroDeltaChart c' (airyZero 1) := hT_a1.le
   have hΨ_a1_nn : 0 ≤ (psiTildeSrc C.src c' g (airyZero 1 : ℂ)).re :=
-    (Q.part3 hc' hg).1 (airyZero 1) ha1_abs hT_le_Δa1
+    (Q.part3 hc' (Q.isSlackZero hc' hg)).1 (airyZero 1) ha1_abs hT_le_Δa1
   refine ⟨?_, ?_⟩
   · intro k ℓ _ hkR hℓ_mem
     have hℓ_nn : 0 ≤ ℓ := (mul_nonneg P.hD1 (Real.rpow_nonneg hc'_pos.le _)).trans hℓ_mem.1
@@ -307,7 +307,7 @@ lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
       simpa only [hP_δ, hP_η] using hℓ_mem.2
     have hsec := quantC1B2_secant_lower (R_dom := Q.AC c' ^ 2)
       (by rw [abs_of_neg (by linarith)]; linarith) hΨ_an_R ha1_lt_uT
-      ((Q.part3 hc' hg).1 u_T (abs_le.mpr ⟨by linarith [hu_mem.1.1], by linarith [hu_mem.1.2]⟩)
+      ((Q.part3 hc' (Q.isSlackZero hc' hg)).1 u_T (abs_le.mpr ⟨by linarith [hu_mem.1.1], by linarith [hu_mem.1.2]⟩)
         (by rw [hu_mem.2]))
       hB2 hθ_pos.le hθ_le1
     have h1θ : (1 / 2 : ℝ) ≤ 1 - θ := by linarith
@@ -374,7 +374,7 @@ lemma uT_range_of_violator_src {C : CommonSource} (Q : LemmaQSrcData C) {c' R T 
     unfold virasoroAThr; rw [abs_of_neg (by linarith)]; linarith
   have hA2_ge4 : 4 ≤ Q.AC c' ^ 2 := by linarith [virasoroAThr_gt_two]
   have huT_Ioo : virasoroUT c' T ∈ Ioo (-(Q.AC c' ^ 2)) (Q.AC c' ^ 2) :=
-    (Q.part3 hc' hg).2.2.1
+    (Q.part3 hc' (Q.isSlackZero hc' hg)).2.2.1
       (hT_a1.trans ((Q.deltaChart_strictAnti hc'_pos)
         ⟨le_rfl, by linarith⟩
         ⟨by linarith [airyZero_one.1], by linarith [airyZero_one.2]⟩

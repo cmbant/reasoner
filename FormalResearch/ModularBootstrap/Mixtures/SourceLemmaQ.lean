@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
+public import FormalResearch.ModularBootstrap.Mixtures.SourceVacSlack
 
 /-!
 # `LemmaQSrcData` for Signed Common Sources (`pmix:o1`, `lower_o1_two_edge.tex`, `wone:Q`)
@@ -55,8 +56,8 @@ class LemmaQSrcData (C : CommonSource) where
         ‖psiTildeSrc C.src c' g u‖ ≤
           C0 * airyEnv u * Real.exp (generalSigma D.p_e c' * (u ^ (1 / 2 : ℂ)).re) *
             ‖u‖ ^ (-(1 / 2 : ℝ)) * ((u ^ (1 / 2 : ℂ)).re)⁻¹
-  part3 : ∀ {c' T : ℝ} {g : ℝ → ℝ}, cQ ≤ c' →
-    C.src.IsWeaklyFeasible (c' / 12) T g →
+  part3 : ∀ {c' T η : ℝ} {g : ℝ → ℝ}, cQ ≤ c' →
+    C.src.IsSlackFeasible (c' / 12) T η g →
       let A2 := chartAC r_1 c' ^ 2
       let M := C.src.cardyNorm (c' / 12) g
       (∀ u : ℝ, |u| ≤ A2 → T ≤ virasoroDeltaChart c' u →
@@ -69,13 +70,13 @@ class LemmaQSrcData (C : CommonSource) where
         virasoroDeltaChart c' A2 ≤ T →
         chartUT c' T ∈ Icc (-A2) A2 ∧
         (∀ u ∈ Icc (-A2) (chartUT c' T), 0 ≤ (psiTildeSrc C.src c' g (u : ℂ)).re) ∧
-        ((1 / 2 : ℝ) - deltaLobeSrc C.src r_1 c' g ≤
+        ((1 - η) / 2 - deltaLobeSrc C.src r_1 c' g ≤
           ∫ u in (chartUT c' T)..A2, max 0 (-(psiTildeSrc C.src c' g (u : ℂ)).re))) ∧
       (∀ R' : ℝ, 0 ≤ R' → R' ≤ A2 → T ≤ virasoroDeltaChart c' (-R') →
         ∫ u in (-R')..A2, (psiTildeSrc C.src c' g (u : ℂ)).re =
           M⁻¹ * ∫ t in (virasoroDeltaChart c' A2)..(virasoroDeltaChart c' (-R')),
             g t * C.src.cardyV (c' / 12) t ∧
-        ∫ u in (-R')..A2, (psiTildeSrc C.src c' g (u : ℂ)).re ≤ deltaLobeSrc C.src r_1 c' g)
+        ∫ u in (-R')..A2, (psiTildeSrc C.src c' g (u : ℂ)).re ≤ deltaLobeSrc C.src r_1 c' g + η)
 
 private lemma chartUT_mem_Icc_of_between_src {r_1 c' T : ℝ} (hr1 : 0 < r_1) (hc' : 0 < c')
     (hlo : virasoroDeltaChart c' (chartAC r_1 c' ^ 2) ≤ T)
@@ -212,13 +213,12 @@ theorem LemmaQSrcData.nonempty (C : CommonSource) : Nonempty (LemmaQSrcData C) :
               mul_le_mul_of_nonneg_left hprob_bd hC_fac_pos.le
           _ = (C_fac * C₀_p2) * airyEnv u * Real.exp (generalSigma D.p_e c' * (u ^ (1 / 2 : ℂ)).re) *
                 ‖u‖ ^ (-(1 / 2 : ℝ)) * ((u ^ (1 / 2 : ℂ)).re)⁻¹ := by ring
-    part3 := fun {c' T g} hc' hwf => by
+    part3 := fun {c' T η g} hc' hwf => by
       have hc'10000 : 10000 ≤ c' := hcQ_10000.trans hc'
       have hc'_pos : 0 < c' := by linarith
       have ha : C.a₀ ≤ c' / 12 := by have : 24 * C.a₀ ≤ c' := hcQ_a0.trans hc'; linarith
       have hAt := C.at_ ha
-      have hM_pos : 0 < C.src.cardyNorm (c' / 12) g :=
-        cardyNorm_pos_of_nonzero_src C ha hwf.1 hwf.2.1
+      have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := hwf.2.1
       have hV_nonneg : ∀ {t : ℝ}, 0 ≤ t → 0 ≤ C.src.cardyV (c' / 12) t := hAt.nonneg_V
       have hgv_int : IntegrableOn (fun t => g t * C.src.cardyV (c' / 12) t) (Ioi 0) :=
         hwf.1.int_cardy.norm.mono'
@@ -366,14 +366,14 @@ theorem LemmaQSrcData.nonempty (C : CommonSource) : Nonempty (LemmaQSrcData C) :
           have hM_int_0T : IntervalIntegrable (fun t => |g t| * C.src.cardyV (c' / 12) t) volume 0 T :=
             ((hwf.1.cont.abs.mul (C.src.continuous_cardyV (c' / 12)).continuousOn).mono
               Icc_subset_Ici_self).intervalIntegrable_of_Icc hT_nn
-          have hhalf_g : C.src.cardyNorm (c' / 12) g / 2 ≤
+          have hhalf_g : (C.src.cardyNorm (c' / 12) g - η * C.src.cardyNorm (c' / 12) g) / 2 ≤
               ∫ t in (0 : ℝ)..T, max 0 (-g t) * C.src.cardyV (c' / 12) t := by
             have htail_tail : ∫ t in Ioi T, g t * C.src.cardyV (c' / 12) t =
                 ∫ t in Ioi T, |g t| * C.src.cardyV (c' / 12) t :=
               setIntegral_congr_fun measurableSet_Ioi fun t ht => by
                 rw [abs_of_nonneg (hwf.2.2.2 t (mem_Ioi.mp ht).le)]
-            have hgVac_le0 : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤ 0 := by
-              have := hwf.2.2.1; unfold ShiftSource.gVac at this; nlinarith [Real.pi_pos]
+            have hgVac_le0 : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤
+                η * C.src.cardyNorm (c' / 12) g := hwf.2.2.1
             have hsplit_g : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t =
                 (∫ t in (0 : ℝ)..T, g t * C.src.cardyV (c' / 12) t) +
                 ∫ t in Ioi T, g t * C.src.cardyV (c' / 12) t := by
@@ -421,15 +421,17 @@ theorem LemmaQSrcData.nonempty (C : CommonSource) : Nonempty (LemmaQSrcData C) :
               (hcont_neg.intervalIntegrable_of_Icc ht_lo_pos)
               (hcont_abs.intervalIntegrable_of_Icc ht_lo_pos) fun t ht => ?_
             exact mul_le_mul_of_nonneg_right (max_le (abs_nonneg _) (neg_le_abs _)) (hV_nonneg ht.1)
-          have htail_ge : C.src.cardyNorm (c' / 12) g / 2 -
+          have htail_ge : (C.src.cardyNorm (c' / 12) g - η * C.src.cardyNorm (c' / 12) g) / 2 -
                 ∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t ≤
               ∫ t in t_lo..T, max 0 (-g t) * C.src.cardyV (c' / 12) t := by linarith
           have hmul := mul_le_mul_of_nonneg_left htail_ge (inv_nonneg.mpr hM_pos.le)
-          have hlhs_eq : (C.src.cardyNorm (c' / 12) g)⁻¹ * (C.src.cardyNorm (c' / 12) g / 2 -
+          have hlhs_eq : (C.src.cardyNorm (c' / 12) g)⁻¹ *
+                ((C.src.cardyNorm (c' / 12) g - η * C.src.cardyNorm (c' / 12) g) / 2 -
                 ∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t) =
-              (1 / 2 : ℝ) - deltaLobeSrc C.src r_min c' g := by
+              (1 - η) / 2 - deltaLobeSrc C.src r_min c' g := by
             unfold deltaLobeSrc; rw [mul_sub]
-            have hcancel : (C.src.cardyNorm (c' / 12) g)⁻¹ * (C.src.cardyNorm (c' / 12) g / 2) = 1 / 2 := by
+            have hcancel : (C.src.cardyNorm (c' / 12) g)⁻¹ *
+                ((C.src.cardyNorm (c' / 12) g - η * C.src.cardyNorm (c' / 12) g) / 2) = (1 - η) / 2 := by
               field_simp [hM_pos.ne']
             rw [hcancel]
           linarith
@@ -457,9 +459,10 @@ theorem LemmaQSrcData.nonempty (C : CommonSource) : Nonempty (LemmaQSrcData C) :
           exact (intervalIntegral.integral_add_adjacent_intervals
             ((hcont.mono Icc_subset_Ici_self).intervalIntegrable_of_Icc ht_lo_pos)
             ((hcont.mono (fun t (ht : t ∈ Set.Icc (_ : ℝ) _) => ht_lo_pos.trans ht.1)).intervalIntegrable_of_Icc ht_lo_hi)).symm
-        have hgv_le0 : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤ 0 := by
-          have := hwf.2.2.1; unfold ShiftSource.gVac at this; nlinarith [Real.pi_pos]
-        have hgv_0_hi : ∫ t in (0 : ℝ)..t_hi, g t * C.src.cardyV (c' / 12) t ≤ 0 := by
+        have hgv_le0 : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤
+            η * C.src.cardyNorm (c' / 12) g := hwf.2.2.1
+        have hgv_0_hi : ∫ t in (0 : ℝ)..t_hi, g t * C.src.cardyV (c' / 12) t ≤
+            η * C.src.cardyNorm (c' / 12) g := by
           have ht_hi_nn : 0 ≤ t_hi := ht_lo_pos.trans ht_lo_hi
           have htot : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t =
               (∫ t in (0 : ℝ)..t_hi, g t * C.src.cardyV (c' / 12) t) +
@@ -473,7 +476,8 @@ theorem LemmaQSrcData.nonempty (C : CommonSource) : Nonempty (LemmaQSrcData C) :
                 (hV_nonneg (ht_hi_nn.trans (mem_Ioi.mp ht).le))
           linarith
         have hint_neg : ∫ t in t_lo..t_hi, g t * C.src.cardyV (c' / 12) t ≤
-            ∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t := by
+            (∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t) +
+              η * C.src.cardyNorm (c' / 12) g := by
           have hneg_le : -(∫ t in (0 : ℝ)..t_lo, g t * C.src.cardyV (c' / 12) t) ≤
               ∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t := by
             rw [← intervalIntegral.integral_neg]
@@ -489,7 +493,11 @@ theorem LemmaQSrcData.nonempty (C : CommonSource) : Nonempty (LemmaQSrcData C) :
                   mul_le_mul_of_nonneg_right (neg_le_abs _) (hV_nonneg ht.1)
           linarith
         unfold deltaLobeSrc
-        exact mul_le_mul_of_nonneg_left hint_neg (inv_nonneg.mpr hM_pos.le) }⟩
+        have hmulN := mul_le_mul_of_nonneg_left hint_neg (inv_nonneg.mpr hM_pos.le)
+        have hηM : (C.src.cardyNorm (c' / 12) g)⁻¹ * (η * C.src.cardyNorm (c' / 12) g) = η := by
+          field_simp [hM_pos.ne']
+        rw [mul_add, hηM] at hmulN
+        linarith [hmulN] }⟩
 
 namespace LemmaQSrcData
 
@@ -500,6 +508,12 @@ noncomputable abbrev AC (c' : ℝ) : ℝ := chartAC Q.r_1 c'
 noncomputable abbrev sigma (c' : ℝ) : ℝ := generalSigma Q.D.p_e c'
 noncomputable def arcUncConst : ℝ :=
   15 * √π * 8 * √2 * Q.C0 * Real.exp 1 * (3 * π) ^ (6 : ℕ)
+
+/-- A weakly feasible test is a zero-slack test: `IsSlackFeasible` with `η = 0` (`C_vac = 0` of
+`wone:ftlfw`), so the slack form `part3` applies to it. -/
+lemma isSlackZero {c' T : ℝ} {g : ℝ → ℝ} (hc' : Q.cQ ≤ c') (hg : C.src.IsWeaklyFeasible (c' / 12) T g) :
+    C.src.IsSlackFeasible (c' / 12) T 0 g :=
+  hg.toSlackZero (Q.cardyNorm_pos hc' hg)
 
 lemma bV_pos : 0 < Q.bV := chartBV_pos Q.hr1_pos
 lemma bV_le_D : Q.bV ≤ chartBV Q.D.r_1 := chartBV_le_of_le Q.hr1_pos Q.hr1_le
