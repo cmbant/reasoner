@@ -203,4 +203,32 @@ lemma lip_zBar : ∃ K : ℝ, 0 ≤ K ∧ ∀ {a b : ℝ}, a ∈ Ioc (0 : ℝ) (
       _ = _ := by ring
   nlinarith only [t1, t2]
 
+lemma lip_mprime : ∃ L : ℝ, 0 ≤ L ∧ ∀ {a b : ℝ}, a ∈ Ioc (0 : ℝ) (1 / 8) → b ∈ Ioc (0 : ℝ) (1 / 8) → a ≤ b →
+    |uctMderiv b - uctMderiv a| ≤ L * |b - a| := by
+  obtain ⟨m0, B, hm0, hmB, hpb⟩ := prof_bounds
+  obtain ⟨Kd, hKd0, hKd⟩ := lip_mD
+  refine ⟨B + Kd, by linarith, fun {a b} ha hb hab => ?_⟩
+  have ha0 : 0 < a := ha.1
+  have hb0 : 0 < b := hb.1
+  have e1 := uctMderiv_eq_mul_mD ha0 (by linarith [ha.2])
+  have e2 := uctMderiv_eq_mul_mD hb0 (by linarith [hb.2])
+  obtain ⟨-, -, -, hb4, -⟩ := hpb hb
+  obtain ⟨-, -, hb3, -, -⟩ := hpb hb
+  have hD := hKd ha hb hab
+  rw [e1, e2]
+  have e : b * mD b - a * mD a = (b - a) * mD b + a * (mD b - mD a) := by ring
+  rw [e]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, abs_mul, abs_of_pos ha0, abs_of_pos (by linarith : 0 < mD b)]
+  have hba : 0 ≤ b - a := by linarith
+  have h1 : |b - a| * mD b ≤ |b - a| * B := mul_le_mul_of_nonneg_left hb4 (abs_nonneg _)
+  have h2 : a * |mD b - mD a| ≤ a * (Kd * b * |b - a|) := mul_le_mul_of_nonneg_left hD ha0.le
+  have h3 : a * (Kd * b * |b - a|) ≤ 1 * (Kd * 1 * |b - a|) := by
+    have hab8 : a * b ≤ 1 := by nlinarith [ha.2, hb.2]
+    have : a * (Kd * b * |b - a|) = (a * b) * (Kd * |b - a|) := by ring
+    rw [this]
+    have hh : 0 ≤ Kd * |b - a| := mul_nonneg hKd0 (abs_nonneg _)
+    nlinarith [mul_le_mul_of_nonneg_right hab8 hh]
+  nlinarith only [h1, h2, h3, abs_nonneg (b - a), hKd0]
+
 end FormalResearch.SignUncertainty
