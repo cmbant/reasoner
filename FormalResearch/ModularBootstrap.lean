@@ -293,6 +293,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceHBInstance
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBMain
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkTwoLevel
 public import FormalResearch.ModularBootstrap.Mixtures.SourceYVUniform
+public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQUniform
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBShift
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHB
 public import FormalResearch.ModularBootstrap.Mixtures.DominatedHB
