@@ -18,6 +18,6 @@ row says *ported*. Upstream CI is not a local import or axiom check.
 | same, `DLMF/Bessel/IntegralTransforms.lean`, `Sonine.lean` | `besselJ_gaussian_integral_complex`, `sonine_integral` | transform identities if not already closed locally | 66 lean-DLMF files are already vendored from `7edc630` (`ThirdParty/lean-dlmf/NOTICE.md`) | candidate |
 
 **Shared within reasoner (both papers).** The real Airy-PW converse (real entire `q` with `q^2` in the Airy class `G` is the signed
-cardinal series `sum q(a_i)/Ai'(a_i) k_i`, with `sum |a_i| q(a_i)^2/Ai'(a_i)^2 < inf` when also `u q^2 in G`) is proved inside
-`isGreatest_airySquareClass` (`SignUncertainty/AirySquareSimple.lean`). Paper I AS1 extracts it as a lemma; Paper II PM-3A (exact
-cardinal pairings on vague limits) consumes it. Do not re-prove it in `ModularBootstrap/`.
+cardinal series `sum q(a_i)/Ai'(a_i) k_i`, with `sum |a_i| q(a_i)^2/Ai'(a_i)^2 < inf` when also `u q^2 in G`) is the lemma
+`exists_airyCardinalSeries_of_sq` (with `airyCardinal_coeff_weighted_hasSum`) in `SignUncertainty/AirySquareKernel.lean` (Paper I AS1).
+Paper II PM-3A (exact cardinal pairings on vague limits) consumes it. Do not re-prove it in `ModularBootstrap/`.

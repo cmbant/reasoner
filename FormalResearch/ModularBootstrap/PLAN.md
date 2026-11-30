@@ -56,7 +56,7 @@ Quot.sound]`.
   `fixedWeight_chartCompactness`); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
 **Counts** (recounted from Appendix A). 268 stated results (label rows; several labels on one result are one row). State on `master`:
-**131 done, 60 partial, 46 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
+**131 done, 61 partial, 45 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
 `dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
@@ -78,7 +78,7 @@ planned; a proved proof step that is not part of the statement moves nothing (`c
   `dslReserve` only); `cts:smooth-env` (all three parts at Virasoro; stated for general `(w,Q)` outer functions);
   `cts:edge-hankel` ((1) and (2) at Virasoro via `LowerEdgeHankel` and `LowerEdgeAsymp`; `G` is the defined Hankel integral);
   `ctu:common-functional` (general amplitude: defect, minimum and equality in Lean; regularisation only the bound for `eps` in `(0,1)`, not the two-sided `D_eps` estimates or smoothness at `z = 1`); `ctu:jets` ((b), (c) at every `w >= 1`; (a) with `G_{A,4}` defined through the strip transform, its identification with `exp L_f(P(z))` and the `z^2` coefficient not stated); `cts:involution` (weaker endpoint bound near `+-i`); `bl:norm` (`u`- and `s`-variable; node data a hypothesis at general `(P,Q)`);
-  `pmix:smooth` (coefficient `1/2` for the paper's `3/8`); `pmix:vac` (`(1,0)`, `(2,1)`, one-sided limit); `pmix:punif`,
+  `pmix:smooth` (coefficient `1/2` for the paper's `3/8`); `pmix:floor-criterion` (atomic `lambda` only: `floor_criterion`, `floor_two_sided`); `pmix:vac` (`(1,0)`, `(2,1)`, one-sided limit); `pmix:punif`,
   `pmix:ramped`, `pmix:o1`, `pmix:weight`, `pmix:crossing`, `pmix:jets` (`pmix_jets_common`, `pmix_jensen_full`; inherits the `ctu:common-functional` regularisation scope), `int:repair`, `int:sonine` (integer weights `w >= 1`;
   Lean's constants differ from the paper's), `int:obstr` ((a) at `(H_w)`, for `FloorData`/`CommonSource` sources and finite mixtures; (b) partial in INT-S), `se:3.3`, `sr:cor`, `ds:farkas`, `ds:E1`,
   `dsl:strip-fixed` (evenness of `G` and analyticity of `g` on `(-a',inf)` not stated), `ds:primal` (analyticity clause and class `(H_{w,lambda})`), `dsl:one-level-clusters`, `dsl:near-opt-mass` (`(H_w)` only; mixtures and dominated sources not ported), `pmix:duality` (see `ds:primal`), `pmix:rigidity` ((a); (b) at zero offset), `rem:corL`, `sd:R` (`spinDR` proves the Airy law of the dimension marginals; the
@@ -224,13 +224,11 @@ instance (5-8k) rather than a copy (15-25k). *Route note:* FIVE-L hard-wires Vir
 (a copy-adapt of `QuantC1Airy` in a new file, about 1.3k; `QuantC1Airy` is imported by Paper I and is not edited).
 
 **PA2** (headlines 2, 4; L). *Sources (2026-11-30):* the near-optimal vague limit and first-node spectral mass are done for
-`CommonSource` and rebased mixtures (`Mixtures/SourceNearOptVague`); the rest for sources is blocked on `bl:norm` for source weak
-extremals: `hb_blnorm`, `HbClusters*`, `HbMass*`, `OneLevel*` (about 5k) sit on `Blowup/` and `FixedWeightTip/` (about 15k), all over
-`FixedWeightProblem`. No reduction to the fixed-weight `hb_blnorm` works (slack against `V_prob` is not controlled without the
-localisation `bl:norm` gives; multiplying by `V_src/V_prob` breaks Fourier oddness). Route: a small `CommonSource` input structure
-for `bl:norm` (`psiTildeSrc` analytic and real on `[-A², A²]`, sign dictionary, growth bound), then generalise the HB stack over
-`ShiftSource` in place, re-deriving the fixed-weight names (6-9k as a port). Same obstacle as the source Theorem W1' noted in
-`Mixtures/O1.lean`. Open: `dsl:one-level-clusters`, `dsl:near-opt-mass` beyond `(H_w)` (done there: `one_level_clusters`,
+`CommonSource` and rebased mixtures (`Mixtures/SourceNearOptVague`), and `bl:norm` for sources is done (`Mixtures/SourceBlnorm{,S}`:
+`hb_blnorm_src`, `hb_blnorm_s_src`, on the problem-independent layers `Blowup/NormLimitAbstract`, `NormLimitSAbstract`). Next: the source
+cluster stack (`dsl:one-level-clusters` (a), (b), `dsl:D1-exact`, `dsl:d1-asym`, `dsl:near-opt-mass`) on `hb_blnorm_src`, i.e. the
+`HbClusters*`/`HbMass*`/`OneLevel*` chain (about 5k, over `FixedWeightProblem`) generalised or ported to `CommonSource` (in progress on
+branch `lean-blnorm-src`). Open: `dsl:one-level-clusters`, `dsl:near-opt-mass` beyond `(H_w)` (done there: `one_level_clusters`,
 `one_level_near_opt_mass`), `sr:single-level`, `dsl:hb-clusters`, `dsl:hb-mass`. The cluster structure needs only the `O(1)` law; the
 exact first atom `d_1` and `(t_2^* - t_1^*) c^{-1/3}` need `c_0^*` (FIVE-W; it uses `rig:R`, not `bl:norm`). The HB forms (`dsl:hb-clusters`: inactive extra sites by `ds:primal` (d);
 `dsl:hb-mass`: raw masses on the fixed window and on shrinking windows `h_n = o(1)` by Markov on the moment bounds) need PM-3R.
@@ -239,8 +237,10 @@ needs; it does not wait for the rest of PA2.
 *Route note:* the exact cluster count, spacing and ratio `d_1/(rho(T_V) J(T_V))` of `sr:single-level` do not need the `c_0^*` identification; only the
 exponential equivalent with `c_0^*` does. Do not gate PA2 wholesale on FIVE-W.
 
-**SLK, rest** (headlines 2, 4; S). The *node-data bridge*: identify the node data at general `(P,Q)` (`hb_blnorm`, `hb_blnorm_s`
-  take the node data for a given `D`). It feeds the PM-3R leading lower bound, so it is not part of HB1's final assembly. The
+**SLK, rest** (headlines 2, 4; S). *Node-data bridge and `bl:norm` for sources: done* (`Duality/Primal/NodeBridge`:
+  `exists_node_of_site`, `exists_nodes_of_sites`; problem-independent layer `Blowup/NormLimitAbstract`, `NormLimitSAbstract` with
+  `hb_blnorm`, `hb_blnorm_s` re-derived; sources `Mixtures/SourceBlnorm{,S}`: `hb_blnorm_src`, `hb_blnorm_s_src`, `*_src_sites` with
+  node data from prescribed sites; `CommonSource` with `LemmaQSrcData`, atomic shifts). Remaining in SLK: constructing the prescribed sites. It feeds the PM-3R leading lower bound, so it is not part of HB1's final assembly. The
   *HB bounded-offset lower theorem* (the lower-side input of PM.12(c)) is a separate early task: check what the fixed-weight and
   `CommonSource` lower-side ports give; `ft_commonSource_twoEdge` is only the canonical zero-slack bound `(P,Q) = (1,0)` and is not
   a general HB or signed-source slack theorem. Optional in-place edits: re-derive `proposition_P_general`, `lemmaQ_general_part3` as the
@@ -268,7 +268,7 @@ only `limsup_le`); the consumer ports are done (`Mixtures/SourceRigidity`, `Sour
 
 **PM-3** (headline 4; M+M). `pmix:rigidity`(c) and the rest per section 1.1; `gt:2.1`, `gt:2.4`-`gt:2.6` for mixtures. Real-cardinal
 route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match at QIprojects `main` `b4ea36af1`). Two parts:
-- *PM-3A (pairings).* On a vague limit `mu` (support bounded above) of normalised window measures: two-zero designs
+- *PM-3A (pairings).* **Ordinary pairing done** (`Rigidity/CardinalPairing*`): `cardinal_series_pairing` (abstract `ν`: locally finite, `ν (Ioi B) = 0`, `IdealIneq` for every admissible two-zero datum) gives `∫ f_c f_d dν = ⟪c,d⟫` for all real `ℓ²` cardinal series; `cardinal_series_pairing_of_vague` for vague limits; cutoff removal `integrable_integral_le_of_idealIneq`. **PM-3A done:** `cardinal_series_weighted_sq_pairing` (`∫ (B-u) f_c^2 dν = Σ (B-a_i) c_i^2` for `Σ |a_i| c_i^2 < ∞`), `product_exactness`, `product_exactness_weighted`, WR factors (`exists_wr_factor`, `wr_split_exact`; exact WR tests `hb_simple_exact`, `hb_G_exact`, `hb_paired_exact`, all `m >= 1`), and **`abstract_recovery`** (`Rigidity/WRRecovery`: any `D : ShellHBData`, `ν` as above with `ν (hbSupport D)ᶜ = 0` gives `ν = hbQuadMeasure D`). Route as executed (block length chosen per truncation, Fatou on `(B-u)ν`): On a vague limit `mu` (support bounded above) of normalised window measures: two-zero designs
   (`twoZeroIdealApprox`, `twoSimpleZeroTransfer_src`; `IdealDatum.Adm` allows any `p`, `q < min(p,0)`, pair sites at the first `K`
   Airy zeros). Extract the cutoff-removal core of `wp_integral_le` (`SeqDesign`) for `IdealIneq` from `idealIneq_of_approx`.
   Integrability of the three moments follows by tail domination by one `W = (u-p)(u-q) P`. Letting `q -> -inf` at each fixed `p`
@@ -278,9 +278,9 @@ route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match at QIprojects 
   `u f_c = sum a_i c_i k_i` (`mul_airyCardinal`), so ordinary product exactness gives `int (B-u) f_c^2 dmu = sum (B-a_i)c_i^2`.
   Extend by the same correction (weighted cost `<= s^2 max_block w / L -> 0` by `airyZero_abs_bounds`) and Fatou; use
   `max(B-u,0)` on `mu` carried by `Iic B`, signed quadrature on volume. No weighted `lp` type or second RKHS.
-  Real AS1 and weighted summability: extract the duplicated proofs in `isGreatest_airySquareClass` and
-  `AiryNodeSquare.exists_unitFeasible_of_isAirySquareClass` (private), moving `InAiryClass.mul_of_sq` to the shared layer.
-  WR factors: reuse `AiryNodeSquare.exists_entire_div_finset` (private; extract to a lower module) and the square-class
+  Real AS1 and weighted summability are done: `exists_airyCardinalSeries_of_sq`, `airyCardinal_coeff_weighted_hasSum`,
+  `InAiryClass.mul_of_sq`, `summable_airyZ_mul_sq_iff` (`SignUncertainty/AirySquareKernel`).
+  WR factors: reuse `exists_entire_div_finset` (public, `SignUncertainty/EntireDivFinset`) and the square-class
   membership proof of `exists_hbNodeTrial` (`at47_N_class`, `at47_div_finset`, real-axis decay). Split `G` as `f g` (`m=2d+2`,
   denominator degree minus numerator degree at least `m/2`) or `-(u-z_m) f g` (`m=2d+1`, the existing weighted degree budget).
   The WR perturbations are degree-neutral. Apply `lemma_WR` as is; export abstract recovery independently of physical sequences.
@@ -304,8 +304,9 @@ upper bounds (`int:hb-res-sharp`: normalised infimum `(kappa_N^res + o(1)) n^{-1
 inequality (`pmix:crossing`(a)(1)), `bl:norm` (`C^1` local, `L^1` global) and PM-3R vague convergence (Portmanteau upper bound on the
 shrinking shell `[B_n - eta, B_n)`); test side from `int:reserve-var`; lower reserve from the terminal atom (PM-3R + `ds:primal` +
 `bl:norm`): a strict derivative near the simple terminal zero makes it the only zero in an isolating window, so vague convergence
-and primal support give its atom weight. No repair comb, W-T2w, taper or bounded-offset refinement. Port `int:reserve-var` to
-`SourceDualSetupCore`/`CommonSource` with prescribed `F_n` (current implementation canonical `(H_w)`); state INT-2HB there.
+and primal support give its atom weight. No repair comb, W-T2w, taper or bounded-offset refinement. `int:reserve-var` over
+sources with prescribed sites is done: `int_reserve_var_src` (`Integrality/ReserveVarSource`; `FloorData.At`, compact `F` in `(0,inf)`,
+crossing-measure existence a hypothesis, denominators restricted to positive as in `int_reserve_sharp`); state INT-2HB there.
 The finite-mixture and dominated-source wrappers follow from the
 PM-S0 constructor and `pmix:rebase`, not from PM-5 (avoids `PM-5 -> INT-2HB -> PM-5`).
 
@@ -314,7 +315,7 @@ PM-S0 constructor and `pmix:rebase`, not from PM-5 (avoids `PM-5 -> INT-2HB -> P
 the HB lower-bound construction are not in HB1 (SLK rest; PM-3R inputs). Needs PM-3R, INT-2HB, PA2, SLK,
 PA1, LP1 (Paper I's M8 is done: `hbMultilevelLower_proved`, `hankelAttainment_proved`, `ChartCompactness` instances).
 
-**PM-S0** (headline 4; S; independent, no FIVE-W, HB or integrality input). `pmix:floor-criterion` (uniform Cardy floor iff
+**PM-S0** (headline 4; S; independent). **Done at atomic scope** (`Mixtures/Floor*`): necessity `FloorData.At.criterion` (from one charge), sufficiency and constructor `floor_criterion`, `CommonSource.ofCriterion`, two-sided coefficientwise and pointwise comparison `floor_two_sided` (any `h > 0`). The compact signed-measure statement stays partial (needs `ShiftSource` for a finite signed measure and its Laplace identity). Paper statement: `pmix:floor-criterion` (uniform Cardy floor iff
 `lambda({0}) > 0` and `A(x) > 0`). Necessity: `cardyV_laplace` at `beta = 1/(2x)` gives `A(x) >= d Q_0(e^{-4 pi x}) > 0`, and
 `x -> inf` gives `lambda({0}) >= d` (TeX rewritten to this Laplace argument). Sufficiency at finite atomic scope: first nonzero
 moment `M_m`, binomial bound `|U_{a,k}/(binom(k,m) a^{-m}) - b_m| <= TV R^m (e^{kR/a} - 1)` (small `k/a`), `|x^k - y^k| <= k|x - y|`
@@ -497,12 +498,12 @@ W-T2w general m -> PM-T (pmix:hbphase, pmix:hbtap, general-m transfer)          
 
 | wave | open packages | why |
 |---|---|---|
-| 1 | SLK rest (node-data bridge, HB lower theorem), INT-T rest (real-weight `int:sonine`/`int:repair`), PM-1 rest, PM-S0, AS1 real converse (Paper I) | no open parent |
+| 1 | SLK rest (HB lower theorem; node-data bridge done), INT-T rest (real-weight `int:sonine`/`int:repair`), PM-1 rest; PM-S0 done (atomic) | no open parent |
 | 2 | FIVE-U, INT-2, PM-2 rest | need wave 1 at most |
 | 3 | FIVE-W | |
 | 4 | PA2 one-level, INT-3 (gap part earlier), INT-S, SPIN-Z | SPIN-Z with `SpinZEnclosures` |
-| HB lane 1 | AS1 real, ideal cutoff wrapper, PM-3A; node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
-| HB lane 2 | PM-3R-leading, common-source reserve-var port | leading lower input; bounded-offset clause separate |
+| HB lane 1 | AS1 real, ideal cutoff wrapper, PM-3A (all done); node-data bridge and HB lower theorem in parallel | independent of FIVE-U/W |
+| HB lane 2 | PM-3R-leading (reserve-var port done) | leading lower input; bounded-offset clause separate |
 | HB lane 3 | INT-2HB, PA2 HB forms | terminal atom subset first; no FIVE-W for leading HB reserve |
 | HB lane 4 | HB1, PM-5 | full assembly waits for remaining clauses |
 | - | W-T2w general `m`, PM-T | coverage; after the headlines |
@@ -968,8 +969,8 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 
 **`positive_mixtures.tex`** (17)
 - P / PM: `pmix:rebase`, `pmix:weight`, `pmix:crossing`, `pmix:jets`, `pmix:punif`, `pmix:ramped`, `pmix:smooth`, `pmix:o1`,
-  `pmix:vac`, `pmix:duality`, `pmix:rigidity`
-- PL / PM: `pmix:main`, `pmix:dominated`, `pmix:floor-criterion`, `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
+  `pmix:vac`, `pmix:duality`, `pmix:rigidity`, `pmix:floor-criterion`
+- PL / PM: `pmix:main`, `pmix:dominated`, `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
 
 **`recalled_paper1.tex`** (24)
 - R / REC: `lam:Q2`, `thm:airy-product` (added at QIprojects `b4ea36af1` for PM.12(c)), `ap:thmD` (`thm:airy-defect`), `ap:corD1`, `ap:lemH`, `ap:lemFR`, `ap:lemHp`, `ap:thmQ` (`thm:airy-quadrature`),

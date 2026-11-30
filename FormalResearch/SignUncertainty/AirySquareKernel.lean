@@ -1058,4 +1058,196 @@ theorem lem_al_kernel :
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.lem_al_kernel
 
+/-! ### Real square converse and weighted sampling (Paper I AS1; shared with Paper II PM-3A) -/
+
+lemma re_sq_of_im_eq_zero {z : ℂ} (hz : z.im = 0) : (z ^ 2).re = z.re ^ 2 := by
+  simp [sq, Complex.mul_re, hz]
+
+lemma re_mul_sq_of_im_eq_zero (u : ℝ) {z : ℂ} (hz : z.im = 0) :
+    ((u : ℂ) * z ^ 2).re = u * z.re ^ 2 := by
+  simp [sq, Complex.mul_re, Complex.mul_im, hz]
+
+/-- Real-valued Dirichlet quadrature for `F ∈ InAiryClass`:
+`∑_n Re F(a_{n+1}) / Ai'(a_{n+1})² = ∫_ℝ Re F(u) du`. -/
+lemma inAiryClass_quadrature_re {F : ℂ → ℂ} (hF : InAiryClass F) :
+    HasSum (fun n : ℕ => (F (airyZ n : ℂ)).re / airyAi' (airyZ n) ^ 2)
+      (∫ u : ℝ, (F (u : ℂ)).re) := by
+  obtain ⟨C, ν, hC, hb⟩ := hF.2.2.1
+  have hsum := airyQ_hasSum_unc hF.1 hF.2.1 hC hb
+  have hre := hsum.map Complex.reCLM.toAddMonoidHom Complex.continuous_re
+  change HasSum
+    (fun n : ℕ => (F (airyZ n : ℂ) / (deriv airyAiC (airyZ n : ℂ)) ^ 2).re)
+    (∫ x : ℝ, F (x : ℂ)).re at hre
+  have hint_re : (∫ u : ℝ, (F (u : ℂ)).re) = (∫ x : ℝ, F (x : ℂ)).re := integral_re hF.2.1
+  rw [← hint_re] at hre
+  refine hre.congr_fun fun n => ?_
+  rw [deriv_airyAiC_ofReal, ← Complex.ofReal_pow, Complex.div_ofReal_re]
+
+/-- If `f₁, f₂` are entire, real on `ℝ`, and `f₁², f₂² ∈ InAiryClass`, then `f₁ f₂ ∈ InAiryClass`. -/
+lemma InAiryClass.mul_of_sq {f₁ f₂ : ℂ → ℂ}
+    (hd₁ : Differentiable ℂ f₁) (hd₂ : Differentiable ℂ f₂)
+    (hr₁ : ∀ x : ℝ, (f₁ (x : ℂ)).im = 0) (hr₂ : ∀ x : ℝ, (f₂ (x : ℂ)).im = 0)
+    (hsq₁ : InAiryClass (fun z => f₁ z ^ 2)) (hsq₂ : InAiryClass (fun z => f₂ z ^ 2)) :
+    InAiryClass (fun z => f₁ z * f₂ z) := by
+  have hreal : ∀ x : ℝ, (f₁ (x : ℂ) * f₂ (x : ℂ)).im = 0 := by
+    intro x
+    simp [Complex.mul_im, hr₁ x, hr₂ x]
+  refine ⟨hd₁.mul hd₂, ?_, ?_, hreal⟩
+  · have hdom : Integrable (fun x : ℝ =>
+        ((f₁ (x : ℂ) ^ 2).re + (f₂ (x : ℂ) ^ 2).re) / 2) :=
+      (hsq₁.2.1.re.add hsq₂.2.1.re).div_const 2
+    have hmeas : AEStronglyMeasurable (fun x : ℝ => f₁ (x : ℂ) * f₂ (x : ℂ)) volume :=
+      ((hd₁.mul hd₂).continuous.comp Complex.continuous_ofReal).aestronglyMeasurable
+    refine hdom.mono' hmeas (Eventually.of_forall fun x => ?_)
+    have hn₁ : ‖f₁ (x : ℂ)‖ = |(f₁ (x : ℂ)).re| := by
+      have he₁ : f₁ (x : ℂ) = ((f₁ (x : ℂ)).re : ℂ) := Complex.ext rfl (hr₁ x)
+      conv_lhs => rw [he₁]
+      rw [Complex.norm_real, Real.norm_eq_abs]
+    have hn₂ : ‖f₂ (x : ℂ)‖ = |(f₂ (x : ℂ)).re| := by
+      have he₂ : f₂ (x : ℂ) = ((f₂ (x : ℂ)).re : ℂ) := Complex.ext rfl (hr₂ x)
+      conv_lhs => rw [he₂]
+      rw [Complex.norm_real, Real.norm_eq_abs]
+    rw [norm_mul, hn₁, hn₂, re_sq_of_im_eq_zero (hr₁ x), re_sq_of_im_eq_zero (hr₂ x)]
+    nlinarith only [sq_nonneg (|(f₁ (x : ℂ)).re| - |(f₂ (x : ℂ)).re|),
+      sq_abs ((f₁ (x : ℂ)).re), sq_abs ((f₂ (x : ℂ)).re)]
+  · obtain ⟨C₁, ν₁, hC₁, hb₁⟩ := hsq₁.2.2.1
+    obtain ⟨C₂, ν₂, hC₂, hb₂⟩ := hsq₂.2.2.1
+    set C := max C₁ C₂
+    set ν := max ν₁ ν₂
+    have hC : 0 ≤ C := hC₁.trans (le_max_left _ _)
+    refine ⟨C, ν, hC, fun z => ?_⟩
+    have h1z : 1 ≤ 1 + ‖z‖ := by linarith only [norm_nonneg z]
+    have henv_nn : 0 ≤ airyEnv z := (airyEnv_pos z).le
+    have hp₁ : (1 + ‖z‖) ^ ν₁ ≤ (1 + ‖z‖) ^ ν :=
+      Real.rpow_le_rpow_of_exponent_le h1z (le_max_left _ _)
+    have hp₂ : (1 + ‖z‖) ^ ν₂ ≤ (1 + ‖z‖) ^ ν :=
+      Real.rpow_le_rpow_of_exponent_le h1z (le_max_right _ _)
+    have hu₁ : ‖f₁ z‖ ^ 2 ≤ C * (1 + ‖z‖) ^ ν * airyEnv z := by
+      rw [← norm_pow]
+      exact (hb₁ z).trans (mul_le_mul_of_nonneg_right
+        (mul_le_mul (le_max_left _ _) hp₁ (Real.rpow_nonneg (by positivity) _) hC) henv_nn)
+    have hu₂ : ‖f₂ z‖ ^ 2 ≤ C * (1 + ‖z‖) ^ ν * airyEnv z := by
+      rw [← norm_pow]
+      exact (hb₂ z).trans (mul_le_mul_of_nonneg_right
+        (mul_le_mul (le_max_right _ _) hp₂ (Real.rpow_nonneg (by positivity) _) hC) henv_nn)
+    refine le_of_sq_le_sq ?_ (mul_nonneg (mul_nonneg hC (Real.rpow_nonneg (by positivity) _)) henv_nn)
+    rw [norm_mul, mul_pow, sq (C * _ * _)]
+    exact mul_le_mul hu₁ hu₂ (sq_nonneg _)
+      (mul_nonneg (mul_nonneg hC (Real.rpow_nonneg (by positivity) _)) henv_nn)
+
+lemma summable_airyZ_mul_sq_iff (c : lp (fun _ : ℕ => ℝ) 2) :
+    Summable (fun n : ℕ => |airyZ n| * (c n) ^ 2) ↔
+      Summable (fun n : ℕ => airyZ n * (c n) ^ 2) := by
+  have heq : (fun n : ℕ => airyZ n * (c n) ^ 2) =
+      fun n : ℕ => -(|airyZ n| * (c n) ^ 2) := by
+    ext n
+    rw [abs_of_neg (airyZ_neg n)]
+    ring
+  rw [heq, summable_neg_iff]
+
+/-- Real Airy-PW converse in the signed cardinal basis (the real case of Paper I
+`lam:Q2b`). No nonzero, weighted-moment or prescribed-site assumption is needed.
+The coefficients and the ordinary squared norm are given by Dirichlet quadrature. -/
+theorem exists_airyCardinalSeries_of_sq {q : ℂ → ℂ}
+    (hq_diff : Differentiable ℂ q) (hq_real : ∀ x : ℝ, (q (x : ℂ)).im = 0)
+    (hq2 : InAiryClass (fun z => q z ^ 2)) :
+    ∃ d : lp (fun _ : ℕ => ℝ) 2,
+      (∀ n : ℕ, d n = (q (airyZ n : ℂ)).re / airyAi' (airyZ n)) ∧
+      (∀ z : ℂ, q z = airyCardinalSeries d z) ∧
+      HasSum (fun n : ℕ => (d n) ^ 2) (∫ u : ℝ, (q (u : ℂ)).re ^ 2) := by
+  -- Quadrature on `q²` puts `d_n = q(a_n) / Ai'(a_n)` into `ℓ²`.
+  let d_raw : ℕ → ℝ := fun n => (q (airyZ n : ℂ)).re / airyAi' (airyZ n)
+  have hd_hasSum : HasSum (fun n : ℕ => (d_raw n) ^ 2) (∫ u : ℝ, (q (u : ℂ)).re ^ 2) := by
+    have hquad := inAiryClass_quadrature_re hq2
+    have hrhs_eq : (∫ u : ℝ, (q (u : ℂ) ^ 2).re) = ∫ u : ℝ, (q (u : ℂ)).re ^ 2 :=
+      integral_congr_ae (Eventually.of_forall fun u => re_sq_of_im_eq_zero (hq_real u))
+    rw [hrhs_eq] at hquad
+    refine hquad.congr_fun fun n => ?_
+    dsimp [d_raw]
+    rw [re_sq_of_im_eq_zero (hq_real (airyZ n)), div_pow]
+  have hd_mem : Memℓp d_raw 2 := by
+    refine memℓp_gen ?_
+    simpa only [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs] using hd_hasSum.summable
+  let d : lp (fun _ : ℕ => ℝ) 2 := ⟨d_raw, hd_mem⟩
+  have hd_apply : ∀ n : ℕ, d n = d_raw n := fun _ => rfl
+  -- Identify `q = airyCardinalSeries d` directly by applying quadrature to `(q - q_d)² ∈ 𝒢`!
+  have hqd_mul : InAiryClass (fun z => q z * airyCardinalSeries d z) :=
+    InAiryClass.mul_of_sq hq_diff (differentiable_airyCardinalSeries d)
+      hq_real (airyCardinalSeries_ofReal_im d) hq2 (airyCardinalSeries_sq_inAiryClass d)
+  have hdiff_sq_class : InAiryClass (fun z => (q z - airyCardinalSeries d z) ^ 2) := by
+    have heq2 : (fun z => (q z - airyCardinalSeries d z) ^ 2) =
+        fun z => (q z ^ 2 - ((2 : ℝ) : ℂ) * (q z * airyCardinalSeries d z)) +
+          airyCardinalSeries d z ^ 2 := by
+      ext z; push_cast; ring
+    rw [heq2]
+    exact (hq2.sub (hqd_mul.smul 2)).add (airyCardinalSeries_sq_inAiryClass d)
+  have hdiff_nodes : ∀ n : ℕ, ((q (airyZ n : ℂ) - airyCardinalSeries d (airyZ n : ℂ)) ^ 2).re = 0 := by
+    intro n
+    rw [airyCardinalSeries_airyZ, hd_apply]
+    dsimp [d_raw]
+    have hmul_cancel : (q (airyZ n : ℂ)).re / airyAi' (airyZ n) * airyAi' (airyZ n) =
+        (q (airyZ n : ℂ)).re := div_mul_cancel₀ _ (airyAi'_airyZ_ne_zero n)
+    have hq_n : q (airyZ n : ℂ) = ((q (airyZ n : ℂ)).re : ℂ) := Complex.ext rfl (hq_real (airyZ n))
+    rw [hmul_cancel, ← hq_n, sub_self, sq, zero_mul, Complex.zero_re]
+  have hdiff_int0 : (∫ u : ℝ, ((q (u : ℂ) - airyCardinalSeries d (u : ℂ)) ^ 2).re) = 0 := by
+    have hquad := inAiryClass_quadrature_re hdiff_sq_class
+    have h0 : (fun n : ℕ => ((q (airyZ n : ℂ) - airyCardinalSeries d (airyZ n : ℂ)) ^ 2).re /
+        airyAi' (airyZ n) ^ 2) = fun _ => 0 := by
+      ext n; rw [hdiff_nodes n, zero_div]
+    rw [h0] at hquad
+    exact hquad.unique hasSum_zero
+  have hq_eq_qd : ∀ z : ℂ, q z = airyCardinalSeries d z := by
+    have hre_sq : ∀ u : ℝ, ((q (u : ℂ) - airyCardinalSeries d (u : ℂ)) ^ 2).re =
+        ((q (u : ℂ)).re - airyCardinalSeriesR d u) ^ 2 := by
+      intro u
+      have him_sub : (q (u : ℂ) - airyCardinalSeries d (u : ℂ)).im = 0 := by
+        simp [hq_real u, airyCardinalSeries_ofReal_im d u]
+      rw [re_sq_of_im_eq_zero him_sub, Complex.sub_re, airyCardinalSeriesR]
+    simp_rw [hre_sq] at hdiff_int0
+    have hint_diff : Integrable (fun u : ℝ => ((q (u : ℂ)).re - airyCardinalSeriesR d u) ^ 2) :=
+      hdiff_sq_class.2.1.re.congr (Eventually.of_forall fun u => hre_sq u)
+    have hae := (integral_eq_zero_iff_of_nonneg (fun _ => sq_nonneg _) hint_diff).mp hdiff_int0
+    have hcont : Continuous (fun u : ℝ => ((q (u : ℂ)).re - airyCardinalSeriesR d u) ^ 2) :=
+      ((Complex.continuous_re.comp (hq_diff.continuous.comp Complex.continuous_ofReal)).sub
+        (continuous_airyCardinalSeriesR d)).pow 2
+    have hreal_eq : ∀ u : ℝ, q (u : ℂ) = airyCardinalSeries d (u : ℂ) := by
+      intro u
+      have hsq0 : ((q (u : ℂ)).re - airyCardinalSeriesR d u) ^ 2 = 0 :=
+        congrFun ((Continuous.ae_eq_iff_eq volume hcont continuous_const).mp hae) u
+      have hre_eq : (q (u : ℂ)).re = airyCardinalSeriesR d u :=
+        sub_eq_zero.mp (sq_eq_zero_iff.mp hsq0)
+      exact Complex.ext hre_eq ((hq_real u).trans (airyCardinalSeries_ofReal_im d u).symm)
+    have hsub0 := airy_entire_eq_zero_of_real_interval
+      (hq_diff.sub (differentiable_airyCardinalSeries d)) (by norm_num : (0 : ℝ) < 1)
+      fun x _ _ => sub_eq_zero.mpr (hreal_eq x)
+    exact fun z => sub_eq_zero.mp (hsub0 z)
+  exact ⟨d, hd_apply, hq_eq_qd, hd_hasSum⟩
+
+/-- Weighted sampling identity for the coefficients of a real square when `z * q(z)^2` is
+also in the Airy class. Together with `summable_airyZ_mul_sq_iff` this supplies the
+weighted summability needed for the square-class and HB pairing arguments. -/
+theorem airyCardinal_coeff_weighted_hasSum {q : ℂ → ℂ}
+    (hq_real : ∀ x : ℝ, (q (x : ℂ)).im = 0)
+    (hzq2 : InAiryClass (fun z => z * q z ^ 2))
+    (d : lp (fun _ : ℕ => ℝ) 2)
+    (hd_apply : ∀ n : ℕ, d n = (q (airyZ n : ℂ)).re / airyAi' (airyZ n)) :
+    HasSum (fun n : ℕ => airyZ n * (d n) ^ 2)
+      (∫ u : ℝ, u * (q (u : ℂ)).re ^ 2) := by
+  have hquad := inAiryClass_quadrature_re hzq2
+  have hrhs_eq : (∫ u : ℝ, ((u : ℂ) * q (u : ℂ) ^ 2).re) =
+      ∫ u : ℝ, u * (q (u : ℂ)).re ^ 2 :=
+    integral_congr_ae (Eventually.of_forall fun u => re_mul_sq_of_im_eq_zero u (hq_real u))
+  rw [hrhs_eq] at hquad
+  refine hquad.congr_fun fun n => ?_
+  rw [hd_apply]
+  rw [re_mul_sq_of_im_eq_zero (airyZ n) (hq_real (airyZ n)), div_pow, mul_div_assoc]
+
+/-- info: 'FormalResearch.SignUncertainty.exists_airyCardinalSeries_of_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.exists_airyCardinalSeries_of_sq
+
+/-- info: 'FormalResearch.SignUncertainty.airyCardinal_coeff_weighted_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.airyCardinal_coeff_weighted_hasSum
+
 end FormalResearch.SignUncertainty
