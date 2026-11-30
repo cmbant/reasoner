@@ -122,19 +122,20 @@ lemma line_seg_norm_sq {s₁ r x : ℝ} (hs : 0 < s₁) (hs20 : 20 * s₁ ^ 2 �
 
 
 /-- **S5.**  The real-line three pieces equal the model integral plus the segment remainder, up to `E`.  Class: proved.
-For `(M, Ψ)` there are radii `r ≥ rs > 0` and thresholds `η₀, δ₀`; for every `s₁ ≤ 1` with `20 s₁² ≤ rs²` constants `C_R, C_E, c`
-(depending only on `M, Ψ, s₁`) such that for all `δ < δ₀`, `η_δ < η₀`, `k > 0`, `λ ≥ 1`, `|a| ≤ s₁²/4`, `Ψ ≤ λ s₁²/4`, comb remainder
-`F` (holomorphic on `bandUpper (1/8)`, `|F| ≤ M` on `|Im b - 1/2| < 1/16`) and phase `ψt` (holomorphic on `ball 0 r`, `|ψt| ≤ Ψ`,
+For `(M, Ψ)` there is a radius `r̄ > 0` such that for **every** `0 < rs ≤ r̄` (the secant radius, also the radius of the phase ball) there are
+thresholds `η₀, δ₀`; for every `s₁ ≤ 1` with `20 s₁² ≤ rs²` constants `C_R, C_E, c`
+(depending only on `M, Ψ, rs, s₁`) such that for all `δ < δ₀`, `η_δ < η₀`, `k > 0`, `λ ≥ 1`, `|a| ≤ s₁²/4`, `Ψ ≤ λ s₁²/4`, comb remainder
+`F` (holomorphic on `bandUpper (1/8)`, `|F| ≤ M` on `|Im b - 1/2| < 1/16`) and phase `ψt` (holomorphic on `ball 0 rs`, `|ψt| ≤ Ψ`,
 `ψt(a) = ψ`):
 `pieces = modelInt + remInt + E`, `‖E‖ ≤ C_R/λ² + C_E e^{-λ c}`. -/
 theorem upperIbp_s5 (M Ψ : ℝ) :
-    ∃ r η₀ δ₀ rs : ℝ, 0 < rs ∧ rs ≤ r ∧ 0 < η₀ ∧ 0 < δ₀ ∧
+    ∃ rbar : ℝ, 0 < rbar ∧ ∀ rs : ℝ, 0 < rs → rs ≤ rbar → ∃ η₀ δ₀ : ℝ, 0 < η₀ ∧ 0 < δ₀ ∧
       ∀ s₁ : ℝ, 0 < s₁ → s₁ ≤ 1 → 20 * s₁ ^ 2 ≤ rs ^ 2 →
         ∃ CR CE c CK CV CS : ℝ, 0 ≤ CR ∧ 0 ≤ CE ∧ 0 < c ∧ 0 ≤ CK ∧ 0 ≤ CV ∧ 0 ≤ CS ∧
         ∀ (δ k lam a ψ : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → etaDelta δ < η₀ → 0 < k → 1 ≤ lam →
           |a| ≤ s₁ ^ 2 / 4 → Ψ ≤ lam * (s₁ ^ 2 / 4) → DifferentiableOn ℂ F (bandUpper (1 / 8)) →
           (∀ b : ℂ, |b.im - 1 / 2| < 1 / 16 → ‖F b‖ ≤ M) →
-          DifferentiableOn ℂ ψt (ball (0 : ℂ) r) → (∀ a' ∈ ball (0 : ℂ) r, ‖ψt a'‖ ≤ Ψ) →
+          DifferentiableOn ℂ ψt (ball (0 : ℂ) rs) → (∀ a' ∈ ball (0 : ℂ) rs, ‖ψt a'‖ ≤ Ψ) →
           ψt (a : ℂ) = (ψ : ℂ) →
           ∃ E : ℂ, edgePieces δ k lam a s₁ F =
               modelInt δ k lam a ψ s₁ rs F ψt + remInt δ k lam a ψ s₁ rs F ψt + E ∧
@@ -148,19 +149,18 @@ theorem upperIbp_s5 (M Ψ : ℝ) :
   obtain ⟨rf, ηf, δf, hrf, hηf, hδf, Hf⟩ := upperIbp_c11_tail_fullLine M Ψ
   obtain ⟨rB, δB, CB, hrB, hδB, hCB, hsm⟩ := ampB_smooth_le
   obtain ⟨r5, m5, M5, hr5, hm5, hM5, hpre⟩ := sigmaDelta_virV_preimage
-  set rs : ℝ := min rf (min rB r5) with hrsdef
-  have hrs : 0 < rs := lt_min hrf (lt_min hrB hr5)
-  have hrsf : rs ≤ rf := min_le_left _ _
-  have hrsB : rs ≤ rB := (min_le_right _ _).trans (min_le_left _ _)
-  have hrs5 : rs ≤ r5 := (min_le_right _ _).trans (min_le_right _ _)
-  refine ⟨rf, min ηf (m5 * rs / 3), min δf (min δB (1 / 5)), rs, hrs, hrsf, lt_min hηf (by positivity),
+  refine ⟨min rf (min rB r5), lt_min hrf (lt_min hrB hr5), fun rs hrs hrsbar => ?_⟩
+  have hrsf : rs ≤ rf := hrsbar.trans (min_le_left _ _)
+  have hrsB : rs ≤ rB := hrsbar.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hrs5 : rs ≤ r5 := hrsbar.trans ((min_le_right _ _).trans (min_le_right _ _))
+  refine ⟨min ηf (m5 * rs / 3), min δf (min δB (1 / 5)), lt_min hηf (by positivity),
     lt_min hδf (lt_min hδB (by norm_num)), ?_⟩
   intro s₁ hs₁ hs₁1 hs20
   have hs2rs : 2 * s₁ < rs := by
     by_contra h
     push Not at h
     nlinarith only [h, hs20, hs₁, hrs]
-  obtain ⟨CRf, CPf, cf, hCR, hCP, hcf, H2⟩ := Hf s₁ hs₁ hs₁1 (hs2rs.trans_le hrsf)
+  obtain ⟨CRf, CPf, cf, hCR, hCP, hcf, H2⟩ := Hf rs hrs hrsf s₁ hs₁ hs₁1 hs2rs
   -- constants
   set d : ℝ := s₁ / 2 with hd
   have hd0 : 0 < d := by rw [hd]; positivity
@@ -201,7 +201,7 @@ theorem upperIbp_s5 (M Ψ : ℝ) :
   have hs₁s : s₁ ^ 2 / 4 ≤ s₁ / 4 := by nlinarith only [hs₁, hs₁1]
   have ha_rs : |a| < rs / 8 := by linarith only [ha, hs₁s, hs2rs]
   have haC : ‖(a : ℂ)‖ < rs := by rw [Complex.norm_real, Real.norm_eq_abs]; linarith only [ha_rs, hrs]
-  have haball : (a : ℂ) ∈ ball (0 : ℂ) rf := mem_ball_zero_iff.mpr (haC.trans_le hrsf)
+  have haball : (a : ℂ) ∈ ball (0 : ℂ) rs := mem_ball_zero_iff.mpr haC
   have hψn : ‖ψt (a : ℂ)‖ ≤ Ψ := hψb _ haball
   have hΨ0 : 0 ≤ Ψ := (norm_nonneg _).trans hψn
   have hψabs : |ψ| ≤ Ψ := by
@@ -232,8 +232,8 @@ theorem upperIbp_s5 (M Ψ : ℝ) :
   -- the amplitude
   have hFd' : DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) := hFd.mono ball_sub_bandUpper
   have hFb' : ∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M := fun b hb => hFb b (ball_sub_band16 hb)
-  have hψd' : DifferentiableOn ℂ ψt (ball (0 : ℂ) rs) := hψd.mono (ball_subset_ball hrsf)
-  have hψb' : ∀ a' ∈ ball (0 : ℂ) rs, ‖ψt a'‖ ≤ Ψ := fun a' ha' => hψb a' (ball_subset_ball hrsf ha')
+  have hψd' : DifferentiableOn ℂ ψt (ball (0 : ℂ) rs) := hψd
+  have hψb' : ∀ a' ∈ ball (0 : ℂ) rs, ‖ψt a'‖ ≤ Ψ := hψb
   have hsmw : ∀ w : ℂ, ‖w‖ < rs → ‖ampB δ k F ψt w (a : ℂ)‖ ≤ K ∧
       ContDiffAt ℂ 1 (fun p : ℂ × ℂ => ampB δ k F ψt p.1 p.2) (w, (a : ℂ)) :=
     fun w hw => hsm rs hrs hrsB δ k M Ψ F ψt hδ hδB' hk hFd' hFb' hψd' hψb' w (a : ℂ) hw haC

@@ -95,13 +95,28 @@ def AmpData (M δ r Ψ α : ℝ) (F ψt : ℂ → ℂ) : Prop :=
 /-- **`E4`, the `C_pre` part** (every clause of `E4` except the `Ẽ` bounds and `B_1`): over the `UniformEst` shell, from `E0`, `E1`, `E2`
 there are `r, Ψ, α > 0` and, for every admissible `(r_*, P, c, d)`, a `C¹` function `C_pre`, amplitude data `(F, ψt)` with
 `‖F‖ ≤ C λ`, `C_pre = cpreExp δ c c F ψt` near every `x ∈ [ξ_* - r_*, x_split]`, and on that interval `0 < C_pre`, `|C_pre'| ≤ C`, the
-`B0ev` closeness for `x ≥ ξ_*` and the band clause for `x ≥ χ'_1(d)` (all in the exact form of `E4`).  Class: proved from `E0, E1, E2`. -/
+`B0ev` closeness for `x ≥ ξ_*` and the band clause for `x ≥ χ'_1(d)` (all in the exact form of `E4`).  Class: proved from `E0, E1, E2`.
+
+For the `Ẽ` assembly it also exports, for the **same** `F` (the comb remainder `Φ̃` of `E2`, so there is no identification problem): holomorphy on
+`bandUpper (1/8)`, `|F| ≤ C λ` on `|Im b - 1/2| < 1/16`, the factorisation `B_D = -exp(c'Φ_0 + ΔΦ_δ - (3/2)φ_{ξ_*} + F)` on the band, and the
+conjugated Hankel representation of `-ĥ_0 e^{c' L}` with `k = 4π c' x/3` (`upperCfu_hankel_of_edgeHyp`, `SD_H` from the `E1` pair-width
+clause).  The window `[ξ_* - r_*, x_split]` lies in `|x - ξ_*| < ρ` for any prescribed `ρ > 0` (the constants `r, Ψ, α` are independent of `ρ`). -/
 theorem upperE4_cpre (h0 : E0) (h1 : E1) (h2 : E2) :
-    ∃ r Ψ α : ℝ, 0 < r ∧ 0 ≤ Ψ ∧ 0 < α ∧ UniformEst fun rs C P c d =>
+    ∃ r Ψ α : ℝ, 0 < r ∧ 0 ≤ Ψ ∧ 0 < α ∧ ∀ ρ : ℝ, 0 < ρ → UniformEst fun rs C P c d =>
       let P0 := P.toCutoffParams
       let δ := delta P0 c
+      1 < c ∧ 0 < δ ∧ δ < 1 / 10 ∧
       ∃ (Cpre : ℝ → ℝ) (F ψt : ℂ → ℂ), ContDiff ℝ 1 Cpre ∧ AmpData (C * lam c) δ r Ψ α F ψt ∧
+        DifferentiableOn ℂ F (bandUpper (1 / 8)) ∧
+        (∀ b : ℂ, |b.im - 1 / 2| < 1 / 16 → ‖F b‖ ≤ C * lam c) ∧
+        (∀ b ∈ bandUpper (1 / 8), BD P c d b = -Complex.exp
+          ((c : ℂ) * Phi0 b + DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b + F b)) ∧
+        (∀ x : ℝ, 0 < x → ((-hhatProf P c d x * Real.exp (c * Lfun x) : ℝ) : ℂ) =
+          (Real.sqrt (2 * c / (3 * x)) : ℝ) * Complex.exp ((π : ℂ) * Complex.I / 4) *
+            ∫ u : ℝ, starRingEnd ℂ (upperAmp δ F (4 * π * c * x / 3) ((u : ℂ) + Complex.I / 2)) *
+              Complex.exp (Complex.I * ((c * phiDual u x : ℝ) : ℂ))) ∧
         ∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P0 c →
+          |x - xiStar| < ρ ∧
           Cpre =ᶠ[𝓝 x] cpreExp δ c c F ψt ∧ 0 < Cpre x ∧ |deriv Cpre x| ≤ C ∧
           (xiStar ≤ x →
             |Cpre x - 2 * Real.sqrt (2 / (3 * x)) * (B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re| ≤
@@ -123,12 +138,16 @@ theorem upperE4_cpre (h0 : E0) (h1 : E1) (h2 : E2) :
   obtain ⟨Ψ₀b, ρb, rxb, hΨ₀b, hρb, hrxb, hband⟩ := hbandr r hr0 hrb α hα
   set Ψ : ℝ := max Ψ₀b Ψ' with hΨdef
   have hΨ0 : 0 ≤ Ψ := le_max_of_le_right hΨ'
-  set rx : ℝ := min rxg rxb with hrxdef
-  have hrx : 0 < rx := lt_min hrxg hrxb
+  obtain ⟨δH, CH, hδH, hδH10, hCH, hSDbase⟩ := h0Vir_edgeHankelHyp
   obtain ⟨r0c, hr0c, hcomb⟩ := upperCfu_comb_data h1 h2
   obtain ⟨r01, hr01, h1'⟩ := h1
   obtain ⟨C₀x, hC₀x, hxs⟩ := xsplit_lt_of_E1
-  refine ⟨r, Ψ, α, hr0, hΨ0, hα, ?_⟩
+  refine ⟨r, Ψ, α, hr0, hΨ0, hα, fun ρ hρ => ?_⟩
+  set rx : ℝ := min (min rxg rxb) ρ with hrxdef
+  have hrx : 0 < rx := lt_min (lt_min hrxg hrxb) hρ
+  have hrx_g : rx ≤ rxg := (min_le_left _ _).trans (min_le_left _ _)
+  have hrx_b : rx ≤ rxb := (min_le_left _ _).trans (min_le_right _ _)
+  have hrx_ρ : rx ≤ ρ := min_le_right _ _
   refine ⟨min (min r0c r01) (rx / 2), lt_min (lt_min hr0c hr01) (by positivity), fun rs hrs hrsr => ?_⟩
   have hrs_c : rs ≤ r0c := hrsr.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hrs_1 : rs ≤ r01 := hrsr.trans ((min_le_left _ _).trans (min_le_right _ _))
@@ -162,7 +181,7 @@ theorem upperE4_cpre (h0 : E0) (h1 : E1) (h2 : E2) :
   obtain ⟨c₁, hc₁⟩ := hE1P P rfl hPR1 D hD
   obtain ⟨c₂, hc₂⟩ := hcombP P rfl hPRc D hD
   obtain ⟨c₃, hc₃⟩ := eventually_atTop.mp
-    (eventually_cpre_small P.toCutoffParams Cg Cc (lt_min hδ₀g (by norm_num : (0 : ℝ) < 1 / 4)))
+    (eventually_cpre_small P.toCutoffParams Cg Cc (lt_min (lt_min hδ₀g (by norm_num : (0 : ℝ) < 1 / 4)) hδH))
   obtain ⟨c₄, hc₄1, hband'⟩ := hbandD D hD
   have h5 : Tendsto (fun c : ℝ => 2 * C1 * lam c) atTop (𝓝 0) := by
     simpa using tendsto_lambdaComb_atTop.const_mul (2 * C1)
@@ -182,14 +201,15 @@ theorem upperE4_cpre (h0 : E0) (h1 : E1) (h2 : E2) :
     ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))))).trans hc
   have hcx : 12 * C₀x / (π * rx ^ 2) + 1 ≤ c := ((le_max_right _ _).trans ((le_max_right _ _).trans
     ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))))).trans hc
-  obtain ⟨hA, -, -, -, hE, -, hG, hH, -, -, -, -⟩ := hc₁ c hcc₁ d hd
-  obtain ⟨hcpos, hδpos, hδlt, F, hFd, hF0, -, hFbd, hFre, hFh⟩ := hc₂ c hcc₂ d hd
+  obtain ⟨hA, -, -, -, hE, -, hG, hH, hw, -, -, -⟩ := hc₁ c hcc₁ d hd
+  obtain ⟨hcpos, hδpos, hδlt, F, hFd, hF0, hBD, hFbd, hFre, hFh⟩ := hc₂ c hcc₂ d hd
   obtain ⟨hc1, -, hδg, hsmall, hM2⟩ := hc₃ c hcc₃
   obtain ⟨hlam1, hcg⟩ := hc₅ c hcc₅
   set P0 : CutoffParams := P.toCutoffParams with hP0def
   set δ : ℝ := delta P0 c with hδdef
-  have hδ₀ : δ < δ₀g := hδg.trans_le (min_le_left _ _)
-  have hδ4 : δ < 1 / 4 := hδg.trans_le (min_le_right _ _)
+  have hδ₀ : δ < δ₀g := hδg.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+  have hδ4 : δ < 1 / 4 := hδg.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+  have hδH' : δ < δH := hδg.trans_le (min_le_right _ _)
   have hlam0 : 0 ≤ lam c := by
     unfold lam lambdaComb; exact Real.rpow_nonneg (by have := kTip_pos; positivity) _
   -- the window: `x_split` is close to the tip
@@ -213,12 +233,11 @@ theorem upperE4_cpre (h0 : E0) (h1 : E1) (h2 : E2) :
   set v : ℝ := max u (xsplit P0 c) with hvdef
   have hrs_lt : rs < rx := by linarith
   have hu : xiStar - rxg < u := by
-    have : rx ≤ rxg := min_le_left _ _
-    linarith
+    linarith [hrx_g]
   have huv : u ≤ v := le_max_left _ _
   have hv : v < xiStar + rxg := by
     refine max_lt (by linarith [hrxg, hrs]) ?_
-    exact hxs'.trans_le (by linarith [min_le_left rxg rxb])
+    exact hxs'.trans_le (by linarith [hrx_g])
   have hFd' : DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) := by
     refine hFd.mono fun b hb => ?_
     have := ball_sub_band hb
@@ -242,13 +261,26 @@ theorem upperE4_cpre (h0 : E0) (h1 : E1) (h2 : E2) :
   have hCb_le : Cb ≤ Cfin := by linarith
   have hCd_le : C₀g * Real.exp (1 / 2 + Ψ' * r) ≤ Cfin := by linarith
   have hCcl_le : Ccl ≤ Cfin := by linarith
-  refine ⟨Cpre, F, ψt, hCpre, ⟨hFd', fun b hb => (hFb' b hb).trans (mul_le_mul_of_nonneg_right hCc_le hlam0), hFh', hF0,
-    hFre, hψd', hψb', hψneg, hψ0⟩, ?_⟩
+  have hwidth (k : ℕ) (hk : 2 ≤ k) : |epsPrime P c k| ≤ 1 / 8 := by
+    obtain ⟨_, _, hnn, hle, _⟩ := hw k hk
+    rwa [abs_of_nonneg hnn]
+  have hSD := hSDbase P c d hcpos hδpos hδH' hwidth
+  refine ⟨hc1, hδpos, hδlt, Cpre, F, ψt, hCpre, ⟨hFd', fun b hb => (hFb' b hb).trans (mul_le_mul_of_nonneg_right hCc_le hlam0), hFh', hF0,
+    hFre, hψd', hψb', hψneg, hψ0⟩, hFd,
+    fun b hb => (hFbd b hb.le).1.trans (mul_le_mul_of_nonneg_right (hCc_le.trans' le_rfl) hlam0), hBD,
+    fun x hx => upperCfu_hankel_of_edgeHyp hcpos hx (by positivity) hδpos hδ4 hSD hBD, ?_⟩
   intro x hx1 hx2
   have hxI : x ∈ Icc u v := ⟨hx1, hx2.trans (le_max_right _ _)⟩
+  have hxρ : |x - xiStar| < ρ := by
+    rw [abs_lt]
+    constructor
+    · have : rs < rx := hrs_lt
+      linarith [hrx_ρ]
+    · have := hxs'
+      linarith [hrx_ρ]
   obtain ⟨hpos, hder, hclose⟩ := hprops x hxI
   have hxpt : Cpre x = cpreExp δ c c F ψt x := (hEq x hxI).eq_of_nhds
-  refine ⟨hEq x hxI, hpos, hder.trans hCd_le, fun hxξ => ?_, fun hchi => ?_⟩
+  refine ⟨hxρ, hEq x hxI, hpos, hder.trans hCd_le, fun hxξ => ?_, fun hchi => ?_⟩
   · -- closeness
     have h := hclose hxξ
     have hl2 := lam_sq_le hc1.le
@@ -271,7 +303,7 @@ theorem upperE4_cpre (h0 : E0) (h1 : E1) (h2 : E2) :
     rw [mul_assoc] at h ⊢
     exact h.trans (mul_le_mul_of_nonneg_right hS hY)
   · -- band
-    have hxrb : x < xiStar + rxb := hx2.trans_lt (hxs'.trans_le (by linarith [min_le_right rxg rxb]))
+    have hxrb : x < xiStar + rxb := hx2.trans_lt (hxs'.trans_le (by linarith [hrx_b]))
     have hΨτ : ∀ τ : ℝ, 0 < τ → |psiDelta δ τ| ≤ CE := by
       intro τ hτ
       have h1 := ((hE0 δ hδpos hδ4).2 τ hτ).1

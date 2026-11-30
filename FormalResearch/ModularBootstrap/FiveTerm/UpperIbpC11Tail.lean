@@ -150,7 +150,7 @@ the integral of `Ã e^{iλφ(u; x')}` over `(-∞, V(-s₁)] ∪ [V(-s₁), V(s�
 `∫_{-s₁}^{s₁} g(x + i s₁/2) e^{iλ(a s + s³/3)} dx` (`s = x + i s₁/2`, `g = ampG`) plus `E` with
 `‖E‖ ≤ C_R/λ² + C_P (λ⁻¹ + λ⁻²) e^{-cλ}`. -/
 theorem upperIbp_c11_tail_concrete (M Ψ : ℝ) :
-    ∃ r η₀ δ₀ : ℝ, 0 < r ∧ 0 < η₀ ∧ 0 < δ₀ ∧ ∀ s₁ : ℝ, 0 < s₁ → s₁ ≤ 1 → 2 * s₁ < r →
+    ∃ rbar η₀ δ₀ : ℝ, 0 < rbar ∧ 0 < η₀ ∧ 0 < δ₀ ∧ ∀ r : ℝ, 0 < r → r ≤ rbar → ∀ s₁ : ℝ, 0 < s₁ → s₁ ≤ 1 → 2 * s₁ < r →
       ∃ CR CP c : ℝ, 0 ≤ CR ∧ 0 ≤ CP ∧ c = 5 / 12 * (s₁ / 2) * s₁ ^ 2 ∧
       ∀ (δ k lam a ψ : ℝ) (F ψt : ℂ → ℂ), 0 < δ → δ < δ₀ → etaDelta δ < η₀ → 0 < k → 0 < lam →
         |a| ≤ s₁ ^ 2 / 4 → DifferentiableOn ℂ F (bandUpper (1 / 8)) →
@@ -171,10 +171,9 @@ theorem upperIbp_c11_tail_concrete (M Ψ : ℝ) :
   obtain ⟨ρc, mc, hρc, hmc, hchart⟩ := upperIbp_virChart
   obtain ⟨rA, mA, δA, CA, hrA, hmA, hδA, hCA, hG⟩ := upperIbp_ampG_data
   refine ⟨min rA ρc, mA * rA, min δA (1 / 40), lt_min hrA hρc, mul_pos hmA hrA, lt_min hδA (by norm_num), ?_⟩
-  intro s₁ hs₁ hs₁1 hs₁r
-  set r : ℝ := min rA ρc with hr
-  have hrA' : r ≤ rA := min_le_left _ _
-  have hrρ : r ≤ ρc := min_le_right _ _
+  intro r hr0 hrle s₁ hs₁ hs₁1 hs₁r
+  have hrA' : r ≤ rA := hrle.trans (min_le_left _ _)
+  have hrρ : r ≤ ρc := hrle.trans (min_le_right _ _)
   have hρ₀ : 0 < mc * s₁ / 4 := by positivity
   obtain ⟨C₂, hC₂, hR⟩ := upperAmp_edge_oscAmpBound (ρ₀ := mc * s₁ / 4) (M := M) hρ₀
   obtain ⟨C₃, hC₃, hLf⟩ := upperAmp_edge_oscAmpBound_left (ρ₀ := mc * s₁ / 4) (M := M) hρ₀
@@ -230,7 +229,7 @@ theorem upperIbp_c11_tail_concrete (M Ψ : ℝ) :
   have hd0 : (0 : ℝ) ≤ s₁ / 2 := by positivity
   have hdd : s₁ / 2 ≤ s₁ / 2 := le_rfl
   obtain ⟨U, hU, hg, hRect, hlink, hWR, hWL⟩ :=
-    hG r (lt_min hrA hρc) hrA' δ k M Ψ F ψt a ψ s₁ (s₁ / 2) hδ hδA' hη hk hFd' hFb' hψd hψb hars hψ hs₁ hd0 hdd hs₁r
+    hG r hr0 hrA' δ k M Ψ F ψt a ψ s₁ (s₁ / 2) hδ hδA' hη hk hFd' hFb' hψd hψb hars hψ hs₁ hd0 hdd hs₁r
   have hWR' : ∀ t ∈ Icc (0 : ℝ) (s₁ / 2),
       ‖ampG δ k F ψt a (sigmaDelta δ a) ((s₁ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧
       ‖deriv (ampG δ k F ψt a (sigmaDelta δ a)) ((s₁ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧
