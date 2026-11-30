@@ -17,7 +17,8 @@ C12 (1)).  Class: proved.
   finite products of `blaschkePairQ`.
 * `pairProd_real_mono`: `ε_k ≤ ε'_k` implies `r ≤ r'`.
 * `BDw`: the concrete comb with the widths replaced by an arbitrary sequence; `BDw P c d (epsPrime P c) = BD P c d`.
-* `bdw_real_mono`: monotonicity of the real value of `BDw` in the widths, on `x > χ'_1`.
+* `bdw_real_mono`: monotonicity of the real value of `BDw` in the widths, on `x > χ'_1`; `bd_ge_comparison` is the
+  comparison `B_D^{II} ≤ B_D`; `uProf_eq`: `u = Re ℰ_δ · B_D(x)` with `B_D(x) ≥ 0` real.
 -/
 
 @[expose] public section
@@ -29,6 +30,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 
 open FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Design
 open FormalResearch.ModularBootstrap.Upper.Positivity FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 /-- The pair product at a real point is the limit of the finite products of `blaschkePairQ`: a real number `r ≥ 0`. -/
 theorem pairProd_real (χ ε : ℕ → ℝ) (hχ : ∀ k, 0 ≤ χ k) (hε : ∀ k, |ε k| ≤ 1 / 8)
@@ -114,6 +116,28 @@ theorem bdw_real_mono (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (e e' :
   · unfold BDw; rw [hT, hp]; push_cast; ring
   · unfold BDw; rw [hT, hp']; push_cast; ring
 
+/-- **Comparison of `B_D` with a comb of smaller widths** (the step "replacing the heights can only decrease `B_D(x)`" of
+the proof of C12 (1)): if `0 ≤ e_k ≤ ε'_k ≤ 1/8` then on `x > χ'_1` both values are real and `BDw e (x) ≤ B_D(x)`. -/
+theorem bd_ge_comparison (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (e : ℕ → ℝ)
+    (h0 : ∀ k, 0 ≤ e k) (hle : ∀ k, e k ≤ epsPrime P c k) (h8 : ∀ k, epsPrime P c k ≤ 1 / 8) {x : ℝ}
+    (hx : chi1 P.toCutoffParams c d < x) :
+    ∃ r r' : ℝ, 0 ≤ r ∧ r ≤ r' ∧ BDw P c d e (x : ℂ) = (r : ℂ) ∧ BD P c d (x : ℂ) = (r' : ℂ) :=
+  bdw_real_mono P hc d e (epsPrime P c) h0 hle h8 hx
+
+/-- **The profile on the real axis** (`S0`): for `x > χ'_1` (and `0 ≤ ε' ≤ 1/8`) `B_D(x) = r' ≥ 0` is real and
+`u(x) = Re(ℰ_δ(x)) · r'`, `u = uProf = Re h_0`, so `u e^{c'L}` is `Re ℰ_δ(x) e^{c'L(x)}` times the nonnegative real
+comb value. -/
+theorem uProf_eq (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 0 ≤ epsPrime P c k)
+    (h8 : ∀ k, epsPrime P c k ≤ 1 / 8) {x : ℝ} (hx : chi1 P.toCutoffParams c d < x) :
+    ∃ r : ℝ, 0 ≤ r ∧ BD P c d (x : ℂ) = (r : ℂ) ∧
+      uProf P c d x = (EeExt (delta P.toCutoffParams c) (x : ℂ)).re * r := by
+  obtain ⟨r, r', hr0, hrr, -, hr'⟩ := bdw_real_mono P hc d (epsPrime P c) (epsPrime P c) h0 (fun _ => le_rfl) h8 hx
+  have hBD : BD P c d (x : ℂ) = (r' : ℂ) := hr'
+  refine ⟨r', hr0.trans hrr, hBD, ?_⟩
+  unfold uProf h0Vir
+  rw [hBD, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
+  ring
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.pairProd_real_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms pairProd_real_mono
@@ -121,5 +145,13 @@ theorem bdw_real_mono (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (e e' :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.bdw_real_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms bdw_real_mono
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.bd_ge_comparison' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms bd_ge_comparison
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.uProf_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms uProf_eq
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE6
