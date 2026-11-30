@@ -136,7 +136,7 @@ private lemma kk_cube : ((2 : ℝ) ^ (2 / 3 : ℝ)) ^ 3 = 4 := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num
 
-private lemma airyD_two_eq (t : ℝ) : airyD 2 t = t * airyAi t := by
+lemma airyD_two_eq (t : ℝ) : airyD 2 t = t * airyAi t := by
   have h1 := hasDerivAt_airyD 1 t
   rw [airyD_one] at h1
   exact h1.unique (hasDerivAt_airyAi' t)
