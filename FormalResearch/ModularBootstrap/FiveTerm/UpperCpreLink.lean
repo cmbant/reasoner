@@ -86,7 +86,7 @@ theorem upperCfu_Cpre_clause_gamma_of {r δs Cs : ℝ} (hr : 0 < r) (hδs : 0 < 
         ∀ a : ℝ, a ≤ 0 → |a| < a₀ → 0 < ‖B0ev (-(a : ℂ)) (a : ℂ)‖ ∧ (B0ev (-(a : ℂ)) (a : ℂ)).im = 0 ∧
           |(gammaFun δ k c F ψt (a : ℂ)).re - (B0ev (-(a : ℂ)) (a : ℂ)).re| ≤
             C * (δ + 1 / k + M ^ 2 + 1 / c) * ‖B0ev (-(a : ℂ)) (a : ℂ)‖ := by
-  obtain ⟨rc, mc, δc, ac, Ψ, C, hrc, hmc, hδc, hac, hΨ, hC, hclause⟩ := upperCfu_Cpre_clause
+  obtain ⟨rc, mc, δc, ac, Ψ, C, hrc, hmc, hδc, hac, hΨ, -, hC, hclause⟩ := upperCfu_Cpre_clause
   obtain ⟨re, me, δe, hre, hme, hδe, hedge⟩ := ampB_edge
   obtain ⟨δη, hδη, hη⟩ := etaDelta_small_of_small (ε := min (mc * rc) (me * re)) (lt_min (by positivity) (by positivity))
   set ρ : ℝ := min rc (min re r) with hρdef
