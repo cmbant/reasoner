@@ -244,4 +244,82 @@ lemma EJ_zero_bound : ∃ C0 : ℝ, 0 < C0 ∧ ∀ v : ℝ, 1 ≤ v →
 #guard_msgs (whitespace := lax) in
 #print axioms EJ_zero_bound
 
+/-- The Duhamel comparison for `ΔI - M`: an upper bound in terms of the `a_i`, `E_J(0)`. -/
+theorem deltaI_sub_mker_duhamel {C1 C2 : ℝ} (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2)
+    (hS : ∀ v u : ℝ, 1 ≤ v → 0 < u → u ≤ 1 →
+      1 / 2 * airyMomX (2 ^ (2 / 3 : ℝ) * v) (-(1 / 2)) u 1 +
+        u / 2 * airyMomX (2 ^ (2 / 3 : ℝ) * v) (-(1 / 2)) u 0 -
+        u ^ 2 * airyMomX (2 ^ (2 / 3 : ℝ) * v) (1 / 2) u 0 ≤
+      π * airyAi (-v) * airyAi' (-v) +
+        (C1 * v ^ (-(1 / 2) : ℝ) + (2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ)) / (2 * √π) * airyAi (-v) ^ 2) * u +
+        (C2 / v) * u ^ 2)
+    {τ v : ℝ} (hτ : 0 < τ) (hτ1 : τ < 1) (hv : 1 ≤ v) :
+    DeltaI v τ - Mker v τ ≤ √π * (
+      |airyMomX (2 ^ (2 / 3 : ℝ) * v) (1 / 2) 0 0 -
+        (2 ^ (2 / 3 : ℝ) * v) ^ (1 / 2 : ℝ) * Real.exp (-(0 * (2 ^ (2 / 3 : ℝ) * v)))| * τ +
+      π * |airyAi (-v)| * |airyAi' (-v)| * τ / (2 ^ (2 / 3 : ℝ) * v) +
+      (C1 * v ^ (-(1 / 2) : ℝ) + (2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ)) / (2 * √π) * airyAi (-v) ^ 2) *
+        τ ^ 2 / 2 / (2 ^ (2 / 3 : ℝ) * v) + (C2 / v) * τ ^ 3 / 3 / (2 ^ (2 / 3 : ℝ) * v)) := by
+  have hv0 : 0 < v := by linarith only [hv]
+  set k : ℝ := 2 ^ (2 / 3 : ℝ) with hk
+  have hk0 : 0 < k := by positivity
+  set X : ℝ := k * v with hX
+  have hX0 : 0 < X := by positivity
+  have hsp : 0 < √π := Real.sqrt_pos.mpr Real.pi_pos
+  have hcA : 0 ≤ k * π ^ (3 / 2 : ℝ) / (2 * √π) := by positivity
+  have hduh := duhamel_upper (E := fun u => airyMomX X (1 / 2) u 0 - X ^ (1 / 2 : ℝ) * Real.exp (-(u * X)))
+    (E' := fun u => -airyMomX X (1 / 2 + 1) u 0 + X ^ (1 / 2 : ℝ) * (X * Real.exp (-(u * X))))
+    (S := fun u => 1 / 2 * airyMomX X (-(1 / 2)) u 1 + u / 2 * airyMomX X (-(1 / 2)) u 0 -
+      u ^ 2 * airyMomX X (1 / 2) u 0) (G := fun u => DeltaI v u - Mker v u)
+    (X := X) (a0 := π * airyAi (-v) * airyAi' (-v))
+    (a1 := C1 * v ^ (-(1 / 2) : ℝ) + k * π ^ (3 / 2 : ℝ) / (2 * √π) * airyAi (-v) ^ 2)
+    (a2 := C2 / v) (c := √π) (τ := τ) hX0 (by positivity) (by positivity) hsp.le hτ.le
+    (fun u hu => hasDerivAt_EJ hu.1)
+    (fun u hu => EJ_ode hu.1)
+    (fun u hu => hS v u hv hu.1 (by linarith only [hu.2, hτ1]))
+    (fun u hu => by
+      have := hasDerivAt_G hv0 hu.1
+      rw [J32_eq_airyMomX] at this
+      exact this)
+    (by
+      simp only [DeltaI, Mker]
+      rw [ihalf_zero]
+      simp)
+  refine hduh.trans (mul_le_mul_of_nonneg_left ?_ hsp.le)
+  set Q : ℝ := (1 - Real.exp (-(τ * X))) / X with hQ
+  have hQ0 : 0 ≤ Q := by
+    have : Real.exp (-(τ * X)) ≤ 1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity))
+    exact div_nonneg (by linarith only [this]) hX0.le
+  have hQτ : Q ≤ τ := by
+    have := Real.add_one_le_exp (-(τ * X))
+    rw [hQ, div_le_iff₀ hX0]
+    nlinarith only [this]
+  have h1 : (airyMomX X (1 / 2) 0 0 - X ^ (1 / 2 : ℝ) * Real.exp (-(0 * X))) * Q ≤
+      |airyMomX X (1 / 2) 0 0 - X ^ (1 / 2 : ℝ) * Real.exp (-(0 * X))| * τ := by
+    calc _ ≤ |(airyMomX X (1 / 2) 0 0 - X ^ (1 / 2 : ℝ) * Real.exp (-(0 * X))) * Q| := le_abs_self _
+      _ = |airyMomX X (1 / 2) 0 0 - X ^ (1 / 2 : ℝ) * Real.exp (-(0 * X))| * Q := by
+          rw [abs_mul, abs_of_nonneg hQ0]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hQτ (abs_nonneg _)
+  have h2 : π * airyAi (-v) * airyAi' (-v) * ((τ - Q) / X) ≤
+      π * |airyAi (-v)| * |airyAi' (-v)| * τ / X := by
+    have hq : 0 ≤ (τ - Q) / X := div_nonneg (by linarith only [hQτ]) hX0.le
+    have hq2 : (τ - Q) / X ≤ τ / X := div_le_div_of_nonneg_right (by linarith only [hQ0]) hX0.le
+    calc π * airyAi (-v) * airyAi' (-v) * ((τ - Q) / X)
+        ≤ |π * airyAi (-v) * airyAi' (-v) * ((τ - Q) / X)| := le_abs_self _
+      _ = π * |airyAi (-v)| * |airyAi' (-v)| * ((τ - Q) / X) := by
+          rw [abs_mul, abs_mul, abs_mul, abs_of_pos Real.pi_pos, abs_of_nonneg hq]
+      _ ≤ π * |airyAi (-v)| * |airyAi' (-v)| * (τ / X) :=
+          mul_le_mul_of_nonneg_left hq2 (by positivity)
+      _ = _ := by ring
+  have h3 : ((C1 * v ^ (-(1 / 2) : ℝ) + k * π ^ (3 / 2 : ℝ) / (2 * √π) * airyAi (-v) ^ 2) * τ ^ 2 / 2 +
+      C2 / v * τ ^ 3 / 3) / X =
+      (C1 * v ^ (-(1 / 2) : ℝ) + k * π ^ (3 / 2 : ℝ) / (2 * √π) * airyAi (-v) ^ 2) * τ ^ 2 / 2 / X +
+        C2 / v * τ ^ 3 / 3 / X := by ring
+  simp only [hQ] at h1 h2 ⊢
+  linarith only [h1, h2, h3]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.deltaI_sub_mker_duhamel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms deltaI_sub_mker_duhamel
+
 end FormalResearch.ModularBootstrap.FiveTerm
