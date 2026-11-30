@@ -56,6 +56,10 @@ lemma LogReg.const_mul {u u1 u2 : ℝ → ℝ} {C : ℝ} (k : ℝ) (hu : LogReg 
     fun a ha => by
       rw [abs_mul, mul_div_assoc]; exact mul_le_mul_of_nonneg_left (hu.b2 a ha) (abs_nonneg _)⟩
 
+lemma LogReg.sub_const {u u1 u2 : ℝ → ℝ} {C : ℝ} (k : ℝ) (hu : LogReg u u1 u2 C) :
+    LogReg (fun a => u a - k) u1 u2 C :=
+  ⟨fun a ha => (hu.d0 a ha).sub_const k, hu.d1, hu.b1, hu.b2⟩
+
 /-- `exp ∘ L` is a weight (`WeightHyp`) when `L` is logarithmically regular. -/
 lemma LogReg.exp_weight {L L1 L2 : ℝ → ℝ} {C : ℝ} (h : LogReg L L1 L2 C) :
     WeightHyp (fun a => Real.exp (L a)) (fun a => L1 a * Real.exp (L a))

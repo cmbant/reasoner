@@ -23,7 +23,7 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 open UpperDesign UpperE1 OuterStrip FormalResearch.ModularBootstrap.Upper.Comb
 
-theorem tilde_log_deriv (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cx c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+theorem tilde_log_deriv (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cx c1 : ℝ, 0 ≤ Cx ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ a : ℝ, 1 ≤ a → xiStar < chiTilde P c a ∧
       deriv (chiTilde P c) a ≤ Cx * (chiTilde P c a - xiStar) / a := by
   obtain ⟨Cd, hCd, c1d, hc1d, hd⟩ := taper_deriv P hν
@@ -36,7 +36,12 @@ theorem tilde_log_deriv (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cx 
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   set Cx : ℝ := 16 + (1 + 2 * Cd) * K * Kr with hCx
-  refine ⟨Cx, max (max (max c1d c1T) (max c1R c1r)) (max (max c1x c1q) (max c1j (2 / P.ν0))), ?_, fun c hc a ha => ?_⟩
+  have hCx0' : 0 ≤ Cx := by
+    have : 0 ≤ (1 + 2 * Cd) * K * Kr := by
+      have := mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + 2 * Cd) (by linarith : (0 : ℝ) ≤ K)) (by linarith : (0 : ℝ) ≤ Kr)
+      exact this
+    rw [hCx]; linarith
+  refine ⟨Cx, max (max (max c1d c1T) (max c1R c1r)) (max (max c1x c1q) (max c1j (2 / P.ν0))), hCx0', ?_, fun c hc a ha => ?_⟩
   · exact le_trans hc1d (le_trans ((le_max_left _ _).trans (le_max_left _ _)) (le_max_left _ _))
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcd, hcT⟩, hcR, hcr⟩, ⟨hcx, hcq⟩, hcj, hcN⟩ := hc
