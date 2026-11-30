@@ -769,6 +769,9 @@ public import FormalResearch.ModularBootstrap.Integrality.ReserveCore
 public import FormalResearch.ModularBootstrap.Integrality.ReserveMeasure
 public import FormalResearch.ModularBootstrap.Integrality.ReserveSharpHelpers
 public import FormalResearch.ModularBootstrap.Integrality.ReserveSharp
+public import FormalResearch.ModularBootstrap.Integrality.IntMainAnalysis
+public import FormalResearch.ModularBootstrap.Integrality.IntMainShell
+public import FormalResearch.ModularBootstrap.Integrality.IntMain
 
 /-!
 # Modular Bootstrap at Large Central Charge

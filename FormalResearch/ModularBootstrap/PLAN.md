@@ -56,7 +56,7 @@ Quot.sound]`.
   `fixedWeight_chartCompactness`); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
 **Counts** (recounted from Appendix A). 268 stated results (label rows; several labels on one result are one row). State on `master`:
-**131 done, 59 partial, 47 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
+**131 done, 60 partial, 46 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
 `dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
@@ -171,7 +171,7 @@ upper side (FIVE-U) and general weight (FIVE-W).
    `int:strict-weak` mixture and dominated-source clauses (`pmix:rebase`, `pmix:o1`; PM-5 `pmix:dominated`). The sharp law at general `m_0`
    is INT-2HB (section 2.1): the direct reserve proof needs only PM-3R vague convergence, `ds:primal`, `bl:norm` and `int:reserve-var`;
    no `ut:ideal` at general `m`, no repair comb.
-2. *INT-3 `int:main` (M):* the integer-gap bound needs INT-1, INT-2 (done at `(H_w)`), INT-T (quadratic `int:cheb` done: `cheb_filtered`), W-P6.
+2. *INT-3 `int:main`:* the gap bound is **done at `(H_w)`** (`Integrality/IntMain*`: `int_main_gap`, the paper's prefactor `c̃^{17/6}/log² c̃`, floor `640(M+1)²` from `cheb_filtered`). Remaining: mixtures and dominated sources (need INT-2 for sources; `int_atom_common` already covers `CommonSource`), the rigidity, cluster-mass and concentration clauses (PA2), the five-term corollary (FIVE-W), `int:hb-integer` (INT-2HB).
    *Staging:* `int:hb-integer` needs only a polynomial floor on the wide initial ray cell (room `exp(C n^{2/3})`), so check the proved
    `8 N^{5/2}` floor of `int:cheb-explicit` first; the exact `n^{17/6}/log^2 n` prefactor of `int:main` genuinely needs the quadratic
    floor at order `O(n/log n)`, so a weaker polynomial prefactor gives all-orders agreement but leaves the displayed bound partial. The statement also has the
@@ -838,7 +838,7 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
 
 ### 7.8 Integrality
 - **INT** (`int:int-closed`, `int:shell-inv`, `int:cheb`, `int:cheb-explicit`, `int:repair-identity` done; `int:reserve` and `int:atom` done; `int:obstr`, `int:repair`,
-  `int:sonine`, `int:hb-reserve`, `int:strict-weak` partial; `int:main`, `int:hb-integer`
+  `int:sonine`, `int:hb-reserve`, `int:strict-weak` partial; `int:main` partial (gap bound at `(H_w)`: `int_main_gap`); `int:hb-integer`
   planned). `int:int-closed` for proper metric spaces (the paper's closed `Y ⊆ R^d` is a special case); `int:shell-inv` with the
   cell step a hypothesis (as in the paper's use), Lean stage `j` = paper `k-1`, `nu_Z` a `Measure.sum` (merging coincident atoms
   not formalised); `int:repair-identity` with the existence of `f` from `||P U P|| < 1` a hypothesis; `int:repair` and `int:sonine`: proved at integer weights `w >= 1` only (paper: real `w >= 1`, real `w >= 1/2`), parts (1)-(3) of `int:repair` by `hankel_repair` with constant `sonineRepairConst` (Weber's integral `weber_laplace`, radial Fourier concentration `fourier_concentration_radial`, `hankelSonine_inv` with bound `max 4 (2048 pi^2 B^2 e^{16 pi B})` in place of the paper's constants; the Taylor core is `hankelDual_bound`, `int:Hw-eta` in the `1/m!` form) in `Integrality/{WeberLaplace,SlitMaxMod,FourierConcentration,RadialConcentration,HankelFourier,HankelSonine,RepairHankel}.lean`; `int:atom` done (abstract floor `W`, as in the paper) in `Integrality/{AtomBounds,AtomCell,Atom}.lean` (`int_atom_common`, `int_atom_cheb_explicit`, `int_atom_fixedWeight`); `int:obstr`(a) done at `(H_w)` (`int_obstr_a`,
@@ -942,8 +942,8 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 
 **`integrality.tex`** (14)
 - D / INT: `int:int-closed`, `int:shell-inv`, `int:cheb`, `int:cheb-explicit`, `int:repair-identity`, `int:atom`, `int:reserve`
-- P / INT: `int:repair`, `int:obstr`, `int:sonine`, `int:hb-reserve`, `int:strict-weak`
-- PL / INT: `int:main`, `int:hb-integer`
+- P / INT: `int:main`, `int:repair`, `int:obstr`, `int:sonine`, `int:hb-reserve`, `int:strict-weak`
+- PL / INT: `int:hb-integer`
 
 **`integrality_lattice.tex`** (5)
 - NP / INTL: `int:lat-reserve`, `int:poinc`, `int:amgm-floor`, `int:lat-repair`, `int:int-spin`
