@@ -39,7 +39,7 @@ lemma integral_exp_neg_mul_le {c d : ℝ} (hc : 0 < c) :
   exact mul_le_of_le_one_left (inv_nonneg.2 hc.le) (by linarith only [this])
 
 /-- **The remainder line integral, abstract amplitude.**  Class: proved. -/
-theorem saddle_line_bound {lam s₀ s₁ d K Kv : ℝ} (hlam : 0 < lam) (hs₀ : 0 < s₀) (hs₁ : 0 < s₁) (hd : 0 < d)
+theorem saddle_line_bound {lam ah s₀ s₁ d K Kv : ℝ} (hah : ah = -(s₀ ^ 2)) (hlam : 0 < lam) (hs₀ : 0 < s₀) (hs₁ : 0 < s₁) (hd : 0 < d)
     (hds : d ≤ s₁ / 2) (hμ : 2 ≤ lam * s₀ ^ 3) (hs₀s₁ : s₀ ^ 2 ≤ s₁ ^ 2 / 2) (hK : 0 ≤ K)
     {H : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hHd : DifferentiableOn ℂ H U)
     (hRU : Icc (-s₁) s₁ ×ℂ Icc 0 d ⊆ U)
@@ -48,11 +48,10 @@ theorem saddle_line_bound {lam s₀ s₁ d K Kv : ℝ} (hlam : 0 < lam) (hs₀ :
     (hGb : ∀ x ∈ Icc (-s₁) s₁, x ≠ 0 → ‖deriv H (x : ℂ)‖ ≤ K * |x| ^ (-(1 : ℝ) / 2))
     (hG1c : ContinuousOn (fun x : ℝ => deriv (deriv H) (x : ℂ)) (Icc (-s₁) s₁))
     (hG1b : ∀ x ∈ Icc (-s₁) s₁, x ≠ 0 → ‖deriv (deriv H) (x : ℂ)‖ ≤ K * |x| ^ (-(3 : ℝ) / 2)) :
-    ‖∫ x in (-s₁)..s₁, (((x : ℂ) + (d : ℂ) * Complex.I) ^ 2 + ((-(s₀ ^ 2) : ℝ) : ℂ)) * H ((x : ℂ) + (d : ℂ) * Complex.I) *
-        cubE lam (-(s₀ ^ 2)) ((x : ℂ) + (d : ℂ) * Complex.I)‖ ≤
+    ‖∫ x in (-s₁)..s₁, (((x : ℂ) + (d : ℂ) * Complex.I) ^ 2 + (ah : ℂ)) * H ((x : ℂ) + (d : ℂ) * Complex.I) *
+        cubE lam ah ((x : ℂ) + (d : ℂ) * Complex.I)‖ ≤
       lam⁻¹ * (2 * (Kv * Real.exp (-(lam * (d * (5 / 12 * s₁ ^ 2))))) + 120 * K / (Real.sqrt lam * s₀) +
         2 * (Kv * (12 / 5 / (lam * s₁ ^ 2)))) := by
-  set ah : ℝ := -(s₀ ^ 2) with hah
   have hs : -s₁ ≤ s₁ := by linarith only [hs₁]
   have hX : 5 / 4 * s₀ ≤ s₁ := by
     have : (5 / 4 * s₀) ^ 2 ≤ s₁ ^ 2 := by nlinarith only [hs₀s₁]
@@ -122,6 +121,7 @@ theorem saddle_line_bound {lam s₀ s₁ d K Kv : ℝ} (hlam : 0 < lam) (hs₀ :
     exact (((hHd.deriv hU).differentiableAt (hU.mem_nhds (hreal_mem x hx))).hasDerivAt).comp_ofReal
   have hosc := osc_real hlam hs₀ hμ hX hK (G := fun x : ℝ => deriv H (x : ℂ)) (G1 := fun x : ℝ => deriv (deriv H) (x : ℂ))
     hGc hGd (hG1c.mono Set.sdiff_subset) hGb hG1b
+  rw [← hah] at hosc
   have hRe : ‖∫ x : ℝ in (-s₁)..s₁, deriv H ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) *
       cubE lam ah ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)‖ ≤ 120 * K / (Real.sqrt lam * s₀) := by
     simpa using hosc
