@@ -223,7 +223,14 @@ instance (5-8k) rather than a copy (15-25k). *Route note:* FIVE-L hard-wires Vir
 `virasoroBoas_holds`, `c0Star`, `gamma0`); add a small general chart/amplitude interface at the transfer boundary. `teb:quant_c1_near` is needed when `c0* >= 0`
 (a copy-adapt of `QuantC1Airy` in a new file, about 1.3k; `QuantC1Airy` is imported by Paper I and is not edited).
 
-**PA2** (headlines 2, 4; L). Open: `dsl:one-level-clusters`, `dsl:near-opt-mass` beyond `(H_w)` (done there: `one_level_clusters`,
+**PA2** (headlines 2, 4; L). *Sources (2026-11-30):* the near-optimal vague limit and first-node spectral mass are done for
+`CommonSource` and rebased mixtures (`Mixtures/SourceNearOptVague`); the rest for sources is blocked on `bl:norm` for source weak
+extremals: `hb_blnorm`, `HbClusters*`, `HbMass*`, `OneLevel*` (about 5k) sit on `Blowup/` and `FixedWeightTip/` (about 15k), all over
+`FixedWeightProblem`. No reduction to the fixed-weight `hb_blnorm` works (slack against `V_prob` is not controlled without the
+localisation `bl:norm` gives; multiplying by `V_src/V_prob` breaks Fourier oddness). Route: a small `CommonSource` input structure
+for `bl:norm` (`psiTildeSrc` analytic and real on `[-A², A²]`, sign dictionary, growth bound), then generalise the HB stack over
+`ShiftSource` in place, re-deriving the fixed-weight names (6-9k as a port). Same obstacle as the source Theorem W1' noted in
+`Mixtures/O1.lean`. Open: `dsl:one-level-clusters`, `dsl:near-opt-mass` beyond `(H_w)` (done there: `one_level_clusters`,
 `one_level_near_opt_mass`), `sr:single-level`, `dsl:hb-clusters`, `dsl:hb-mass`. The cluster structure needs only the `O(1)` law; the
 exact first atom `d_1` and `(t_2^* - t_1^*) c^{-1/3}` need `c_0^*` (FIVE-W; it uses `rig:R`, not `bl:norm`). The HB forms (`dsl:hb-clusters`: inactive extra sites by `ds:primal` (d);
 `dsl:hb-mass`: raw masses on the fixed window and on shrinking windows `h_n = o(1)` by Markov on the moment bounds) need PM-3R.
