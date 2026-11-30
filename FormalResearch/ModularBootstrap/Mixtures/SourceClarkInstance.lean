@@ -201,7 +201,7 @@ theorem bootstrapHB_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C) {�
   obtain ⟨N, hN⟩ := exists_clark_count hsin hz1_lt_R (hnode α hsin hσα hz1_lt_R)
   have hN_ne := hnode α hsin hσα hz1_lt_R
   have hPN := pnodes_lb_and_thetaClark_src (α := α) (δ := δ) (κ := κ) (C₁ := C₁) hc'_Qenv hR_48 hR_ub
-    hz1_R hg hT_A2.le hT_z2 hδ_pos hδ_half hB2 hN P hW hCs hws hκs hηs rfl hũ_near hũ_nn
+    hz1_R (Q.isSlackZero hc'_Qenv hg) hT_A2.le hT_z2 hδ_pos hδ_half hB2 hN P hW hCs hws hκs hηs rfl hũ_near hũ_nn
   have hW_nn : 0 ≤ W_top := (div_nonneg two_pos.le (clarkKernel_pos α 1).le).trans hW
   have hx_pos : 0 < virasoroUT c' T - clarkNode α 2 := by linarith
   obtain ⟨I, hIL, hIc, hIx⟩ := bootstrapHB_core_src (Q := Q) P (W_top := W_top) (A_thr := A_thr)
@@ -216,12 +216,12 @@ theorem bootstrapHB_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C) {�
     hW_nn
     (fun k ℓ => pNodesClarkSrc C.src α c' R ℓ g k N)
     (fun {k ℓ} hk0 hℓ_nn hℓ_half hYV_env hL0 => by
-      have h := harc α hsin hσα hc'_Qenv h_c12 hς_arc' hR_ub hL0 hℓ_nn hℓ_half hg hYV_env
+      have h := harc α hsin hσα hc'_Qenv h_c12 hς_arc' hR_ub hL0 hℓ_nn hℓ_half (Q.isSlackZero hc'_Qenv hg) hYV_env
         (k' := k) (show 5 ≤ k from hk0)
       rw [pNodesHBSrc_clark_eq (C := C) hsin C.src c' R ℓ g k hz1_lt_R hN hN_ne] at h
       exact h)
     (fun k ℓ hk0 hkR hℓ_mem => hPN.1 k ℓ hk0 hkR hℓ_mem)
-    (fun hk0_R hℓ_mem => hPN.2 hk0_R hℓ_mem)
+    (fun hk0_R hℓ_mem => hPN.2.2 hk0_R hℓ_mem)
   exact ⟨I, le_of_eq hIL, hIc, hIx⟩
 
 

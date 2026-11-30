@@ -319,6 +319,8 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkNodeSum
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkNodes
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkInstance
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkUniform
+public import FormalResearch.ModularBootstrap.Mixtures.SourceHBWeakCore
+public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkWeakInstance
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBShift
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHB
 public import FormalResearch.ModularBootstrap.Mixtures.DominatedHB
