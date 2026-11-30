@@ -6,6 +6,7 @@ module
 
 public import FormalResearch.SignUncertainty.FctWarpMacAmpG
 public import FormalResearch.SignUncertainty.FctWarpMacSaddleInt
+public import FormalResearch.SignUncertainty.FctWarpMacCutProps
 
 /-!
 # Macroscopic band `fct:warp-asymp` (3): the normalised saddle integral (cubic regime)
@@ -37,6 +38,15 @@ namespace FormalResearch.SignUncertainty.FctSym
 /-- **The normalised saddle integral** (see the module docstring). -/
 theorem saddle_normalised (Kf Kg Kw : ℕ → ℝ) (hKf : ∀ j, 0 ≤ Kf j) (hKg : ∀ j, 0 ≤ Kg j) :
     ∃ (w : ℝ) (χ : ℝ → ℝ) (K K' K'' μ₀ Λ : ℝ), 0 < w ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧ 1 ≤ μ₀ ∧ 1 ≤ Λ ∧
+      ContDiff ℝ ∞ χ ∧ (∀ x, 0 ≤ χ x ∧ χ x ≤ 1) ∧ (∀ x, w / 4 < |x| → χ x = 0) ∧ (∀ x, |x| ≤ w / 8 → χ x = 1) ∧
+      w ≤ 1 / 4 ∧
+      (∃ Kρ : ℕ → ℝ, (∀ j, 0 ≤ Kρ j) ∧ ∀ {F : ℝ → ℝ} {δ : ℝ}, ContDiff ℝ ∞ F → F 1 = 0 → 0 ≤ δ → δ ≤ 1 →
+        δ * Kf 1 ≤ 1 / 2 → (∀ j : ℕ, ∀ y ∈ win0, |iteratedDeriv j F y| ≤ δ * Kf j) →
+        ContDiff ℝ ∞ (saddleCut w χ (phaseOfF F)) ∧
+        (∀ y, 0 ≤ saddleCut w χ (phaseOfF F) y ∧ saddleCut w χ (phaseOfF F) y ≤ 1) ∧
+        (∀ y, w / 2 < |y - 1| → saddleCut w χ (phaseOfF F) y = 0) ∧
+        (∀ y, |y - 1| ≤ w / 12 → saddleCut w χ (phaseOfF F) y = 1) ∧
+        ∀ j : ℕ, ∀ y ∈ win0, |iteratedDeriv j (saddleCut w χ (phaseOfF F)) y| ≤ Kρ j) ∧
       ∀ {F G : ℝ → ℝ} {W : ℝ → ℂ} {δF δG om μ : ℝ}, ContDiff ℝ ∞ F → ContDiff ℝ ∞ G → F 1 = 0 → G 1 = 1 →
         0 ≤ δF → 0 ≤ δG → 0 ≤ om → (δF + δG) * Λ ≤ 1 → δF * Kf 1 ≤ 1 / 2 →
         SymW win0 (fun _ => (1 : ℝ)) Kw (fun y => (W y).re) → SymW win0 (fun _ => (1 : ℝ)) Kw (fun y => (W y).im) →
@@ -78,8 +88,25 @@ theorem saddle_normalised (Kf Kg Kw : ℕ → ℝ) (hKf : ∀ j, 0 ≤ Kf j) (hK
   set K' : ℝ := max 0 (modK S (1 / 2) (C * S)) with hK'
   have hμ₀1 : 1 ≤ μ₀ := by rw [hμ₀]; have := abs_nonneg S; have := abs_nonneg (C * S); linarith
   set K'' : ℝ := 2 * |C1| * |∑ j ∈ Finset.range 3, chartKB P m₁ Kw j| with hK''
+  have hχ01 : ∀ x, 0 ≤ χ x ∧ χ x ≤ 1 := fun x => ⟨bump.nonneg, bump.le_one⟩
+  have hχ0 : ∀ x, w / 4 < |x| → χ x = 0 := by
+    intro x hx
+    apply bump.zero_of_le_dist
+    rw [Real.dist_eq, sub_zero]
+    show w / 4 ≤ |x|
+    exact hx.le
+  have hχ1' : ∀ x, |x| ≤ w / 8 → χ x = 1 := by
+    intro x hx
+    apply bump.one_of_mem_closedBall
+    rw [Metric.mem_closedBall, Real.dist_eq, sub_zero]
+    exact hx
+  obtain ⟨Kρ, hKρ0, hKρ⟩ := saddleCut_props (P := P) (m₁ := m₁) (w := w) (χ := χ) hw hm₁0 hχcd hχ01 hχ0 hχ1'
   refine ⟨w, χ, K * (Kc + Kcg), K', K'', μ₀, 1 + Kc + Kcg, hw0, mul_nonneg hK0 (add_nonneg hKc0 hKcg0),
-    le_max_left _ _, by positivity, hμ₀1, by linarith [hKc0, hKcg0], ?_⟩
+    le_max_left _ _, by positivity, hμ₀1, by linarith [hKc0, hKcg0], hχcd, hχ01, hχ0, hχ1',
+    chartW_le_quarter P m₁, ⟨Kρ, hKρ0, ?_⟩, ?_⟩
+  · intro F δ hF hF1 hδ0 hδ1 hδK hFb
+    obtain ⟨hp_cd, hpS, hp2, -, -, hd2, -⟩ := hPF hF hF1 hδ0 hδ1 hδK hFb
+    exact hKρ hp_cd hpS (fun z hz => by rw [hm₁]; exact hp2 z hz) hd2
   intro F G W δF δG om μ hF hG hF1 hG1 hδF hδG hom hδΛ hδK hWre hWim hW1 hFb hGb hμ
   have hΛ1 : 1 ≤ 1 + Kc + Kcg := by linarith [hKc0, hKcg0]
   have hsum1 : δF + δG ≤ 1 := by
