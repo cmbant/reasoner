@@ -319,6 +319,8 @@ theorem upperCfu_virV_phase_shift {c : ℂ} (hc : c ≠ 0) :
   field_simp
   ring
 
+/-- `slitSlope (s, a) = V_s-quotient`: `y(V(s; a)) = s * slitSlope (s, a)`, the holomorphic slope of the
+slit coordinate in the exact CFU chart (`slitSlope_mul`). -/
 noncomputable def slitSlope (p : ℂ × ℂ) : ℂ :=
   virU (p.1 ^ 2) p.2 * dslope yVirC 0 (virV p.1 p.2)
 
