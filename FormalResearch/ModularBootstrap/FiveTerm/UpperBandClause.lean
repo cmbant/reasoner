@@ -288,12 +288,12 @@ lemma tauHat_ge_of_le {P0 : CutoffParams} {c y x CΨ : ℝ} (hc : 0 < c) (hy : x
 #print axioms tauHat_ge_of_le
 
 /-- **The band clause of `E4` in its exact form** (`chi1 P0 c d ≤ x`; `cts:regI-vdC`).  Same constants as `upperCpre_band`, with the
-extra constant `D` (`|d| ≤ D c^{-4/3} log c`) entering only `c₀`.  The `E1` facts used are `ξ_* < χ'_1(d)` and
+extra constant `D` (`|d| ≤ D c^{-4/3} log c`) entering only `c₀` (`C` is independent of `D`).  The `E1` facts used are `ξ_* < χ'_1(d)` and
 `τ̂(χ'_1(d)) = λ(|a_1| + d)/κ_comb`; the `E0 (iii)` fact is `|Ψ_δ(τ)| ≤ C_Ψ` for `τ > 0` (all `δ`).  The remaining hypotheses are those of
 `upperCpre_band` (comb remainder `F`, phase `ψt`: the unproved `E0 (ii)` input).  Class: proved under these hypotheses. -/
 theorem upperCpre_band_chi1 :
     ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r : ℝ, 0 < r → r ≤ r₀ → ∀ α : ℝ, 0 < α → ∃ Ψ₀ ρ rx : ℝ, 0 ≤ Ψ₀ ∧ 0 < ρ ∧ 0 < rx ∧
-      ∀ Kδ CM CΨ Ψ D : ℝ, 0 < Kδ → 0 < CM → 0 < CΨ → Ψ₀ ≤ Ψ → 0 < D → ∃ C c₀ : ℝ, 0 < C ∧ 1 < c₀ ∧
+      ∀ Kδ CM CΨ Ψ : ℝ, 0 < Kδ → 0 < CM → 0 < CΨ → Ψ₀ ≤ Ψ → ∃ C : ℝ, 0 < C ∧ ∀ D : ℝ, 0 < D → ∃ c₀ : ℝ, 1 < c₀ ∧
         ∀ (P0 : CutoffParams) (c d x M : ℝ) (F ψt : ℂ → ℂ), P0.Kδ = Kδ → c₀ ≤ c →
           |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c → M ≤ CM * lam c →
           DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) →
@@ -314,8 +314,9 @@ theorem upperCpre_band_chi1 :
   refine ⟨r₀, hr₀, fun r hr hrle α hα => ?_⟩
   obtain ⟨Ψ₀, ρ, rx, hΨ₀, hρ, hrx, hband⟩ := hband r hr hrle α hα
   refine ⟨Ψ₀, ρ, rx, hΨ₀, hρ, hrx, ?_⟩
-  intro Kδ CM CΨ Ψ D hKδ hCM hCΨ hΨ₀Ψ hD
+  intro Kδ CM CΨ Ψ hKδ hCM hCΨ hΨ₀Ψ
   obtain ⟨C, c₀, hC, hc₀1, hmain⟩ := hband Kδ CM CΨ Ψ hKδ hCM hCΨ hΨ₀Ψ
+  refine ⟨C, hC, fun D hD => ?_⟩
   have hκ := kappaComb_pos
   have hk : 0 < kTip := by unfold kTip; have := Real.pi_pos; positivity
   have ha1 : 0 < |airyZero 1| := abs_pos.mpr (airyZero_neg 1).ne
@@ -323,7 +324,7 @@ theorem upperCpre_band_chi1 :
       2 * CΨ * (c ^ (-(1 / 6) : ℝ)) ^ 2 < |airyZero 1| / (4 * kappaComb) * kTip ^ (-(2 / 3) : ℝ) := by
     exact (eventually_poly_lt (by norm_num) (by positivity)).and (eventually_poly_lt (by norm_num) (by positivity))
   obtain ⟨c₁, hc₁⟩ := eventually_atTop.mp hev
-  refine ⟨C, max c₀ c₁, hC, lt_of_lt_of_le hc₀1 (le_max_left _ _), ?_⟩
+  refine ⟨max c₀ c₁, lt_of_lt_of_le hc₀1 (le_max_left _ _), ?_⟩
   intro P0 c d x M F ψt hKδP hc hd hM hFd hFb hFh hFre hψd hψb hψneg hξ hchi hΨ hxc hxr
   have hc₀c : c₀ ≤ c := (le_max_left _ _).trans hc
   have hc1c : c₁ ≤ c := (le_max_right _ _).trans hc
