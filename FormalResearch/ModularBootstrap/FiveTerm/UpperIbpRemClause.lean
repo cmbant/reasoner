@@ -326,6 +326,153 @@ theorem hRem_mid {CK CR CE c₀ s₁ x₀ : ℝ} (hs₁ : 0 < s₁) (hs₁1 : s�
               mul_le_mul_of_nonneg_left hfin hCx0
           _ = _ := by ring
 
+/-- `|v|^{3/2} = T⁶ w³ / 2` for `|v| = T⁴ w²/2^{2/3}`. -/
+lemma abs_v_rpow {T w v : ℝ} (hT : 0 < T) (hw : 0 < w) (hv : -v = T ^ 4 * w ^ 2 / (2 : ℝ) ^ (2 / 3 : ℝ)) :
+    |v| ^ (3 / 2 : ℝ) = T ^ 6 * w ^ 3 / 2 := by
+  have hp : 0 < (2 : ℝ) ^ (2 / 3 : ℝ) := by positivity
+  have hv0 : 0 ≤ -v := by rw [hv]; positivity
+  rw [← abs_neg, abs_of_nonneg hv0, hv]
+  have hu : 0 ≤ T ^ 2 * w := by positivity
+  have e1 : T ^ 4 * w ^ 2 = (T ^ 2 * w) ^ 2 := by ring
+  rw [e1, Real.div_rpow (by positivity) hp.le]
+  have e2 : ((T ^ 2 * w) ^ 2) ^ (3 / 2 : ℝ) = (T ^ 2 * w) ^ 3 := by
+    rw [← Real.rpow_natCast (T ^ 2 * w) 2, ← Real.rpow_mul hu, ← Real.rpow_natCast]; norm_num
+  have e3 : ((2 : ℝ) ^ (2 / 3 : ℝ)) ^ (3 / 2 : ℝ) = 2 := by
+    rw [← Real.rpow_mul (by norm_num)]; norm_num
+  rw [e2, e3]; ring
+
+/-- **`hRem`, lobe range** `v ≤ -1`.  Class: proved (real arithmetic).  Decay constant `C_g = 2`. -/
+theorem hRem_lobe {CK CR CE c₀ s₁ x₀ : ℝ} (hs₁ : 0 < s₁) (hs₁1 : s₁ ≤ 1) (hx₀ : 0 < x₀) (hCK : 0 ≤ CK)
+    (hCR : 0 ≤ CR) (hCE : 0 ≤ CE) (hc₀ : 0 < c₀) : ∃ C : ℝ, 0 ≤ C ∧
+    ∀ {c a ψ x v : ℝ} {Rm E : ℂ}, Real.exp 1 ≤ c → x₀ ≤ x →
+      v = -(c ^ (2 / 3 : ℝ) * (a + ψ / c)) / 2 ^ (2 / 3 : ℝ) → v ≤ -1 → a + ψ / c ≤ s₁ ^ 2 / 2 →
+      (∀ h : ℝ, 0 < h → h ≤ s₁ / 2 → ‖Rm‖ ≤ remLineRHS CK s₁ c (a + ψ / c) h) →
+      ‖E‖ ≤ CR / c ^ 2 + CE * Real.exp (-(c * c₀)) →
+      Real.sqrt (2 * c / (3 * x)) * (‖Rm‖ + ‖E‖) ≤
+        C * (c ^ (-(2 / 3) : ℝ) * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2)) + c ^ (-(3 / 2) : ℝ)) := by
+  set α : ℝ := CK * (2 + s₁) * (Real.sqrt (s₁ / 2))⁻¹ * (6 / ((5 / 12 * s₁ ^ 2 * (s₁ / 2)) ^ 3)) with hα
+  set β : ℝ := CK * Real.sqrt π * (s₁ / 2)⁻¹ with hβ
+  set Cx : ℝ := Real.sqrt (2 / (3 * x₀)) with hCx
+  set Cε : ℝ := CR + 2 * CE / c₀ ^ 2 with hCε
+  have hα0 : 0 ≤ α := by rw [hα]; positivity
+  have hβ0 : 0 ≤ β := by rw [hβ]; positivity
+  have hCx0 : 0 ≤ Cx := Real.sqrt_nonneg _
+  have hCε0 : 0 ≤ Cε := by rw [hCε]; positivity
+  refine ⟨Cx * (β + α + Cε), by positivity, ?_⟩
+  intro c a ψ x v Rm E hc hx hv hv1 hahs hRm hE
+  have hc1 : 1 ≤ c := ((Real.add_one_le_exp 1).trans hc).trans' (by norm_num)
+  have hc0 : 0 < c := by linarith only [hc1]
+  obtain ⟨T, hT1, hcT, h23, hm23, -, h32, hsq, hci⟩ := exists_T hc1
+  have hT0 : 0 < T := by linarith only [hT1]
+  have hsqx := sqrt_two_c_le hc0 hx₀ hx
+  obtain ⟨hp2, hp1⟩ := two_rpow_le
+  have hp0 : 0 < (2 : ℝ) ^ (2 / 3 : ℝ) := by linarith only [hp1]
+  set ahr : ℝ := a + ψ / c with hahrdef
+  have hT4 : 1 ≤ T ^ 4 := one_le_pow₀ hT1
+  have h1 : T ^ 4 * ahr = -((2 : ℝ) ^ (2 / 3 : ℝ) * v) := by
+    rw [h23] at hv
+    rw [hv]; field_simp
+  have hahr1 : 1 ≤ T ^ 4 * ahr := by
+    rw [h1]; nlinarith only [hp1, hv1, mul_le_mul_of_nonneg_left hv1 hp0.le]
+  have hahr0 : 0 < ahr := by
+    by_contra hcon; push Not at hcon
+    nlinarith only [hcon, hT4, hahr1, mul_le_mul_of_nonneg_left hcon (by positivity : (0 : ℝ) ≤ T ^ 4)]
+  set w : ℝ := Real.sqrt ahr with hwdef
+  have hw0 : 0 < w := Real.sqrt_pos.mpr hahr0
+  have hw2 : w ^ 2 = ahr := Real.sq_sqrt hahr0.le
+  have hwT : 1 / T ^ 2 ≤ w := by
+    rw [hwdef, Real.le_sqrt' (by positivity)]
+    have : (1 / T ^ 2) ^ 2 = 1 / T ^ 4 := by field_simp
+    rw [this, div_le_iff₀ (by positivity)]
+    linarith only [hahr1]
+  have hws : w ≤ s₁ := by
+    have : w ^ 2 ≤ s₁ ^ 2 := by nlinarith only [hw2, hahs, sq_nonneg s₁]
+    exact (pow_le_pow_iff_left₀ hw0.le hs₁.le two_ne_zero).mp this
+  set h : ℝ := min w (s₁ / 2) with hhdef
+  have hT2 : 1 ≤ T ^ 2 := one_le_pow₀ hT1
+  have hh0 : 0 < h := lt_min hw0 (by positivity)
+  have hhd : h ≤ s₁ / 2 := min_le_right _ _
+  have hhw : h ≤ w := min_le_left _ _
+  have hhw2 : w / 2 ≤ h := le_min (by linarith only [hw0]) (by linarith only [hws])
+  have hh1 : (s₁ / 2) / T ^ 2 ≤ h := by
+    refine le_min ?_ ?_
+    · calc (s₁ / 2) / T ^ 2 ≤ 1 / T ^ 2 := div_le_div_of_nonneg_right (by linarith only [hs₁1]) (by positivity)
+        _ ≤ w := hwT
+    · exact div_le_self (by positivity) hT2
+  -- the exponent
+  have hv' : -v = T ^ 4 * w ^ 2 / (2 : ℝ) ^ (2 / 3 : ℝ) := by
+    rw [hw2]
+    have : -v * (2 : ℝ) ^ (2 / 3 : ℝ) = T ^ 4 * ahr := by rw [h1]; ring
+    rw [eq_div_iff hp0.ne']; exact this
+  have hV := abs_v_rpow hT0 hw0 hv'
+  have hY : |v| ^ (3 / 2 : ℝ) / 2 ≤ T ^ 6 * (h * (ahr - h ^ 2 / 3)) := by
+    rw [hV]
+    have hh2 : h ^ 2 ≤ ahr := by rw [← hw2]; exact pow_le_pow_left₀ hh0.le hhw 2
+    have h3 : h * (ahr - h ^ 2 / 3) ≥ w ^ 3 / 3 := by
+      have e1 : ahr - h ^ 2 / 3 ≥ 2 / 3 * w ^ 2 := by nlinarith only [hh2, hw2]
+      have e2 : h * (ahr - h ^ 2 / 3) ≥ (w / 2) * (2 / 3 * w ^ 2) :=
+        mul_le_mul hhw2 e1 (by positivity) hh0.le
+      nlinarith only [e2]
+    have h6 : 0 ≤ T ^ 6 := by positivity
+    nlinarith only [mul_le_mul_of_nonneg_left h3 h6, pow_pos hw0 3, pow_pos hT0 6, mul_pos (pow_pos hT0 6) (pow_pos hw0 3)]
+  have hR := hRm h hh0 hhd
+  rw [hcT] at hR
+  have hcore := sqrt_mul_remLineRHS_core hT1 hs₁ hCK hh1 hY
+  have hsq6 : Real.sqrt (T ^ 6) = T ^ 3 := by
+    rw [show T ^ 6 = (T ^ 3) ^ 2 by ring]; exact Real.sqrt_sq (by positivity)
+  have hRm' : Real.sqrt c * ‖Rm‖ ≤ α / T ^ 9 + β * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2)) / T ^ 4 := by
+    have h1 : Real.sqrt (T ^ 6) * ‖Rm‖ ≤ Real.sqrt (T ^ 6) * remLineRHS CK s₁ (T ^ 6) ahr h :=
+      mul_le_mul_of_nonneg_left hR (Real.sqrt_nonneg _)
+    rw [hcT]
+    refine h1.trans (hcore.trans ?_)
+    have hT14 : α / T ^ 14 ≤ α / T ^ 9 := div_le_div_of_nonneg_left hα0 (by positivity)
+      (pow_le_pow_right₀ hT1 (by norm_num))
+    have e : β * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2)) / T ^ 4 =
+        CK * Real.sqrt π * (s₁ / 2)⁻¹ * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2)) / T ^ 4 := by rw [hβ]
+    rw [← e]
+    linarith only [hT14]
+  have hEn : Real.sqrt c * ‖E‖ ≤ Cε / T ^ 9 := by
+    have hy0 : 0 < c * c₀ := by positivity
+    have h1 := exp_neg_le_inv_pow hy0 2
+    have e6 : ((Nat.factorial 2 : ℕ) : ℝ) = 2 := by norm_num [Nat.factorial]
+    rw [e6] at h1
+    have h2 : ‖E‖ ≤ Cε / T ^ 12 := by
+      refine hE.trans ?_
+      rw [hcT] at h1 ⊢
+      have : CE * Real.exp (-(T ^ 6 * c₀)) ≤ CE * (2 / (T ^ 6 * c₀) ^ 2) := mul_le_mul_of_nonneg_left h1 hCE
+      have e2 : CR / (T ^ 6) ^ 2 + CE * (2 / (T ^ 6 * c₀) ^ 2) = Cε / T ^ 12 := by
+        rw [hCε]; field_simp
+      linarith only [this, e2]
+    rw [hsq]
+    calc T ^ 3 * ‖E‖ ≤ T ^ 3 * (Cε / T ^ 12) := mul_le_mul_of_nonneg_left h2 (by positivity)
+      _ = Cε / T ^ 9 := by field_simp
+  rw [hm23, h32]
+  have hsum : Real.sqrt c * (‖Rm‖ + ‖E‖) ≤
+      β * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2)) / T ^ 4 + (α + Cε) / T ^ 9 := by
+    rw [mul_add, add_div]; linarith only [hRm', hEn]
+  have hG0 : 0 ≤ Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2)) := (Real.exp_pos _).le
+  calc Real.sqrt (2 * c / (3 * x)) * (‖Rm‖ + ‖E‖) ≤ (Cx * Real.sqrt c) * (‖Rm‖ + ‖E‖) :=
+        mul_le_mul_of_nonneg_right hsqx (by positivity)
+    _ = Cx * (Real.sqrt c * (‖Rm‖ + ‖E‖)) := by ring
+    _ ≤ Cx * (β * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2)) / T ^ 4 + (α + Cε) / T ^ 9) :=
+        mul_le_mul_of_nonneg_left hsum hCx0
+    _ ≤ Cx * ((β + α + Cε) * ((T ^ 4)⁻¹ * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2)) + (T ^ 9)⁻¹)) := by
+        refine mul_le_mul_of_nonneg_left ?_ hCx0
+        have d1 : 0 ≤ (α + Cε) * ((T ^ 4)⁻¹ * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2))) := by positivity
+        have d2 : 0 ≤ β * (T ^ 9)⁻¹ := by positivity
+        have e1 : β * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2)) / T ^ 4 = β * ((T ^ 4)⁻¹ * Real.exp (-(|v| ^ (3 / 2 : ℝ) / 2))) := by ring
+        have e2 : (α + Cε) / T ^ 9 = (α + Cε) * (T ^ 9)⁻¹ := by ring
+        nlinarith only [e1, e2, d1, d2]
+    _ = _ := by ring
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.hRem_mid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hRem_mid
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.hRem_lobe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hRem_lobe
+
 end
 
 end FormalResearch.ModularBootstrap.FiveTerm
