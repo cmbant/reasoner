@@ -26,6 +26,7 @@ open FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
+/-- `fct:warp-asymp` (4): the endpoint expansion of `a e^{icΦ}` against the model amplitude for `τ ≤ c^{-1/2}`. -/
 lemma farEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
     c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
@@ -84,5 +85,9 @@ lemma farEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 �
       mul_nonneg (by positivity : (0 : ℝ) ≤ π ^ 2 / 12) hcτ3, mul_nonneg (by positivity : (0 : ℝ) ≤ π ^ 2 / 12) hτc0,
       mul_nonneg e1 hτc0]
   nlinarith only [mul_le_mul_of_nonneg_left hfin hq0.le]
+
+/-- info: 'FormalResearch.SignUncertainty.farEnd_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms farEnd_pointwise
 
 end FormalResearch.SignUncertainty

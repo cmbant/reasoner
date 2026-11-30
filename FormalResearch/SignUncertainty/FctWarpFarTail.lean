@@ -24,6 +24,7 @@ open FormalResearch.CohnElkies
 
 namespace FormalResearch.SignUncertainty
 
+/-- `fct:warp-asymp` (4): `∫_T^∞ ‖a‖ ≤ C e^{-T}` for the edge amplitude `a` of the zero pair, `T ≥ 1`, `c ≥ c₀`. -/
 lemma farTail {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ T : ℝ, 1 ≤ T →
       ∫ τ in Ioi T, ‖concreteEdgeAmp K4 c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) τ‖ ≤ C * Real.exp (-T) := by
@@ -73,5 +74,9 @@ lemma farTail {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
           ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall hpt))
     _ = (CB * (Nat.factorial 12 * Real.exp 1)) * Real.exp (-T) := by
         rw [integral_const_mul, integral_exp_neg_Ioi]
+
+/-- info: 'FormalResearch.SignUncertainty.farTail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms farTail
 
 end FormalResearch.SignUncertainty
