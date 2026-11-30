@@ -82,12 +82,12 @@ lemma fctThetaD_const_mul {w : ℝ → ℝ} (hw : ContDiff ℝ (⊤ : ℕ∞) w)
   have h := fctThetaD_linear hw hs hw hs a 0 t
   simpa using h
 
-lemma fctThetaD_vAlpha_eq {K4 c τ₁ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c) (hτ₁ : 0 < τ₁)
-    (hτ_le : τ₁ ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (hcτ : τ₁ ^ 4 * c = 1) (α t : ℝ) :
+lemma fctThetaD_vAlpha_eqK (kind : StripKernelChoice) {K4 c τ₁ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c) (hτ₁ : 0 < τ₁)
+    (hτ_le : τ₁ ≤ (fct_comp_D_part1 kind).choose) (hcτ : τ₁ ^ 4 * c = 1) (α t : ℝ) :
     fctThetaD (vAlpha α τ₁) t = α * fctThetaD (vAlpha 1 τ₁) t ∧
       ContDiff ℝ (⊤ : ℕ∞) (vAlpha 1 τ₁) ∧ HasCompactSupport (vAlpha 1 τ₁) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    (fct_comp_D_part1 kind).choose_spec
   have hb := hmain hK4 hc hτ₁ hτ_le hcτ (show |τ₁ ^ 2| ≤ τ₁ ^ 2 by rw [abs_of_nonneg (sq_nonneg _)])
   have hva_cd : ContDiff ℝ (⊤ : ℕ∞) (vAlpha (τ₁ ^ 2) τ₁) := hb.1.2.2.1
   rcases hb.2.2.2.1 with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hva_cs, _, _, _, _, _⟩
@@ -102,6 +102,12 @@ lemma fctThetaD_vAlpha_eq {K4 c τ₁ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c) (hτ�
     rw [hfun]
     exact fctThetaD_const_mul hv1_cd hv1_cs α t
   exact ⟨htheq, hv1_cd, hv1_cs⟩
+
+lemma fctThetaD_vAlpha_eq {K4 c τ₁ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c) (hτ₁ : 0 < τ₁)
+    (hτ_le : τ₁ ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (hcτ : τ₁ ^ 4 * c = 1) (α t : ℝ) :
+    fctThetaD (vAlpha α τ₁) t = α * fctThetaD (vAlpha 1 τ₁) t ∧
+      ContDiff ℝ (⊤ : ℕ∞) (vAlpha 1 τ₁) ∧ HasCompactSupport (vAlpha 1 τ₁) := by
+  exact fctThetaD_vAlpha_eqK StripKernelChoice.star hK4 hc hτ₁ hτ_le hcτ α t
 
 /-! ### 2. `concreteMt` from `CtCfu.ntil` and `concreteThetaT` from `CtOuter.outerTheta` -/
 

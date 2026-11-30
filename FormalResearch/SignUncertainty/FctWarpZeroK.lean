@@ -39,14 +39,6 @@ def kindEps : StripKernelChoice → ℝ → Prop
   | .star, ε => ε = 1 ∨ ε = -1
   | .ce, ε => ε = -1
 
-/-- The compensator `D^{(H_0)}_{τ₁}` of `fct:comp-D` for the kernel `H_0` (`v = vTotal kind`, `τ₁ = c^{-1/4}`; for `H_CE` the leading
-density uses `v₀ = -log r_CE - K₄τ⁴`, through `f0Base .ce`). The `.star` case is `fctDcompAt`. -/
-noncomputable def fctDcompAtK (kind : StripKernelChoice) (K4 c α : ℝ) (ζ : ℂ) : ℂ :=
-  Complex.exp (stripCompGExt (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) ζ)
-
-/-- The star compensator is `fctDcompAt`. -/
-theorem fctDcompAtK_star (K4 c α : ℝ) (ζ : ℂ) : fctDcompAtK .star K4 c α ζ = fctDcompAt K4 c α ζ := rfl
-
 /-- `A^{(H_0)}_ε(t) = (g_tan(t) + L₁ φ_kill(t; a)) D^{(H_0)}_{τ₁}(t) H_0(t)/G_ε(t)` (`(fct:A-Psi-def)`), `.star` case `fctWarpA`. -/
 noncomputable def fctWarpAK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (t : ℂ) : ℂ :=
   (stripG t + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t) * fctDcompAtK kind K4 c α t * ctHGk kind ε t
@@ -90,10 +82,6 @@ theorem kindEps_star (ε : ℝ) : kindEps .star ε ↔ (ε = 1 ∨ ε = -1) := I
 
 /-- `kindEps` for the CE kernel is the paper's `ε = -1`. -/
 theorem kindEps_ce (ε : ℝ) : kindEps .ce ε ↔ ε = -1 := Iff.rfl
-
-/-- info: 'FormalResearch.SignUncertainty.fctDcompAtK_star' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fctDcompAtK_star
 
 /-- info: 'FormalResearch.SignUncertainty.fctWarpAK_star' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

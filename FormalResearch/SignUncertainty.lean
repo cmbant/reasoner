@@ -658,6 +658,8 @@ public import FormalResearch.SignUncertainty.FctMainCEBump
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctWarpZeroK
 public import FormalResearch.SignUncertainty.FctKernelCEBounds
+public import FormalResearch.SignUncertainty.FctKernelInterface
+public import FormalResearch.SignUncertainty.FctWarpCEIntegrable
 public import FormalResearch.SignUncertainty.FctSymCal
 public import FormalResearch.SignUncertainty.FctSymChain
 public import FormalResearch.SignUncertainty.FctTau0Symbol
