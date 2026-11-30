@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctPhaseBoxK
+public import FormalResearch.SignUncertainty.FctWarpZeroK
 
 
 public import FormalResearch.SignUncertainty.FctInnerJ0
@@ -101,9 +102,30 @@ lemma pbTauLim_posK (kind : StripKernelChoice) : 0 < (pbTauLimK kind) := (pbTupl
 
 lemma pbTauLim_leK (kind : StripKernelChoice) : (pbTauLimK kind) ≤ 1 / 20 := (pbTuple_existK kind).choose_spec.2.2.2.2.2.1
 
-/-- Valid regime `(K₄, ε, c)` for `concretePhaseBoxK_exist kind`. -/
+/-- `kindEps` gives the disjunction used by the box existence lemma. -/
+lemma kindEps_disj (kind : StripKernelChoice) {ε : ℝ} (h : kindEps kind ε) : ε = 1 ∨ ε = -1 := by
+  cases kind
+  · exact h
+  · exact Or.inr h
+
+/-- The witness sign of each kernel (`ε = 1` for `H_*`, `ε = -1` for `H_CE`). -/
+def kindWitness : StripKernelChoice → ℝ
+  | .star => 1
+  | .ce => -1
+
+lemma kindWitness_disj (kind : StripKernelChoice) : kindWitness kind = 1 ∨ kindWitness kind = -1 := by
+  cases kind
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+lemma kindWitness_kindEps (kind : StripKernelChoice) : kindEps kind (kindWitness kind) := by
+  cases kind
+  · exact Or.inl rfl
+  · rfl
+
+/-- Valid regime `(K₄, ε, c)` for `concretePhaseBoxK_exist kind`: the sign is `kindEps kind ε`. -/
 def concreteBoxValidK (kind : StripKernelChoice) (K4 ε c : ℝ) : Prop :=
-  1 ≤ K4 ∧ (ε = 1 ∨ ε = -1) ∧ 0 < c ∧ c ^ (-(1 / 4 : ℝ)) ≤ (pbTauLimK kind) ∧ K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1
+  1 ≤ K4 ∧ kindEps kind ε ∧ 0 < c ∧ c ^ (-(1 / 4 : ℝ)) ≤ (pbTauLimK kind) ∧ K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1
 
 lemma concreteBox_witness_nonemptyK (kind : StripKernelChoice) : Nonempty CfuTheta ∧ Nonempty (ChartSetup (ℝ × ℝ × ℝ)) := by
   let c0 : ℝ := (pbTauLimK kind) ^ (-4 : ℝ)
@@ -115,13 +137,13 @@ lemma concreteBox_witness_nonemptyK (kind : StripKernelChoice) : Nonempty CfuThe
     rw [one_mul, hτ0]; nlinarith [(pbTauLim_posK kind), (pbTauLim_leK kind)]
   obtain ⟨⟨T, S⟩, _⟩ :=
     (pbTuple_existK kind).choose_spec.2.2.2.2.2.2
-      (K4 := 1) (ε := 1) (c := c0) le_rfl (Or.inl rfl) hc0_pos hτ0.le hτ_sq
+      (K4 := 1) (ε := kindWitness kind) (c := c0) le_rfl (kindWitness_disj kind) hc0_pos hτ0.le hτ_sq
   exact ⟨⟨T⟩, ⟨S⟩⟩
 
 noncomputable def pbBoxPairK (kind : StripKernelChoice) (K4 ε c : ℝ) : CfuTheta × ChartSetup (ℝ × ℝ × ℝ) := by
   classical
   exact if h : (concreteBoxValidK kind) K4 ε c then
-    ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose
+    ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 (kindEps_disj kind h.2.1) h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose
   else
     ((concreteBox_witness_nonemptyK kind).1.some, (concreteBox_witness_nonemptyK kind).2.some)
 
@@ -150,10 +172,10 @@ lemma concreteBox_specK (kind : StripKernelChoice) {K4 ε c : ℝ} (h : (concret
           Real.sqrt (fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) p)) := by
   classical
   have hpair : (pbBoxPairK kind) K4 ε c =
-      ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose := by
+      ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 (kindEps_disj kind h.2.1) h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose := by
     unfold pbBoxPairK; simp only [h, ↓reduceDIte]
   have hspec :=
-    ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose_spec
+    ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 (kindEps_disj kind h.2.1) h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose_spec
   dsimp only
   unfold concreteBoxTK concreteBoxSK
   rw [hpair]
@@ -169,10 +191,10 @@ lemma concreteBox_phi_idK (kind : StripKernelChoice) {K4 ε c : ℝ} (h : (concr
         concretePhiLambdaK kind K4 ε c lam (τ₁ * x) L1 α := by
   classical
   have hpair : (pbBoxPairK kind) K4 ε c =
-      ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose := by
+      ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 (kindEps_disj kind h.2.1) h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose := by
     unfold pbBoxPairK; simp only [h, ↓reduceDIte]
   have hspec :=
-    ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose_spec
+    ((pbTuple_existK kind).choose_spec.2.2.2.2.2.2 h.1 (kindEps_disj kind h.2.1) h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose_spec
   dsimp only
   unfold concreteBoxTK
   rw [hpair]
