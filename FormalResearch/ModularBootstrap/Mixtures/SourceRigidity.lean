@@ -242,7 +242,7 @@ theorem spectral_poisson_summation_comb_src (C : CommonSource) {c : ℝ} (hc : 0
 
 /-! ### 2. Local finiteness and positivity on `u ≤ u(τ)` -/
 
-private lemma measure_Icc_lt_top_src {src : ShiftSource} {a : ℝ} (meas : SourceCrossingMeasure src a)
+lemma measure_Icc_lt_top_src {src : ShiftSource} {a : ℝ} (meas : SourceCrossingMeasure src a)
     (R : ℝ) : meas.ν (Icc 0 R) < ⊤ := by
   have h1 : IntegrableOn (fun t => Real.exp (-2 * π * 1 * t)) (Icc 0 R) meas.ν :=
     (meas.finite_laplace one_pos).mono_set Icc_subset_Ici_self

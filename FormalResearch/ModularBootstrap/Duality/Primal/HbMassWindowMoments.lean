@@ -115,17 +115,18 @@ private lemma exists_pad_isolating {K : ℕ} (z : Fin K → ℝ) {a b z0 r : ℝ
   · have : pad ≤ δ := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
     linarith [hδ_lt j hj]
 
-private lemma canonical_psiTilde_converges (prob : FixedWeightProblem) (H : HermiteBiehlerData)
+private lemma canonical_psiTilde_converges_all (prob : FixedWeightProblem) (H : HermiteBiehlerData)
     {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
     {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
     (hs_tend : ∀ i : HbNodes H, Tendsto (fun n => uAiry (c n) (s i n)) atTop (𝓝 i.1))
     (hB_tend : Tendsto (fun n => uAiry (c n) (constrainedThreshold prob (c n) (hbPrescribedSet s n)))
       atTop (𝓝 H.tm))
-    {R : ℝ} (_hR : 0 ≤ R) :
+    :
     ∃ gs0 : ℕ → ℝ → ℝ,
       (∀ᶠ n in atTop, IsWeakExtremal prob (c n) (hbPrescribedSet s n)
         (constrainedThreshold prob (c n) (hbPrescribedSet s n)) (gs0 n)) ∧
       (∀ᶠ n in atTop, gs0 n (constrainedThreshold prob (c n) (hbPrescribedSet s n)) = 0) ∧
+      ∀ R ≥ (0 : ℝ),
       (∀ᶠ n in atTop, DifferentiableOn ℂ (psiTilde prob (c n) (gs0 n)) (ball (0 : ℂ) (R + 2))) ∧
       TendstoUniformlyOn (fun n => psiTilde prob (c n) (gs0 n)) (normProfile H.G) atTop (closedBall (0 : ℂ) R) ∧
       TendstoUniformlyOn (fun n => deriv (psiTilde prob (c n) (gs0 n))) (deriv (normProfile H.G)) atTop
@@ -150,6 +151,8 @@ private lemma canonical_psiTilde_converges (prob : FixedWeightProblem) (H : Herm
     obtain ⟨t, ht1, _, ht2⟩ := hne
     rw [mem_singleton_iff.mp ht1] at ht2
     exact ht2
+  refine ⟨gs0, hgs0_we, hgs0_B, ?_⟩
+  intro R _hR
   let m_r : ℕ := Nat.ceil (R + 2)
   let R_m : ℝ := (m_r : ℝ) + 3
   have hm_ge : R + 2 ≤ (m_r : ℝ) + 1 := by
@@ -203,7 +206,290 @@ private lemma canonical_psiTilde_converges (prob : FixedWeightProblem) (H : Herm
       (closedBall (0 : ℂ) R) := by
     have h2 := tendstoLocallyUniformlyOn_iteratedDeriv isOpen_ball 2 Fn (normProfile H.G) hFn_diff hFn_loc
     exact (tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_ball).mp h2 _ hsub_cb hcb_comp
-  exact ⟨gs0, hgs0_we, hgs0_B, hDiff_out, unshift_unif _ _ hFn_0, unshift_unif _ _ hFn_1, unshift_unif _ _ hFn_2⟩
+  exact ⟨hDiff_out, unshift_unif _ _ hFn_0, unshift_unif _ _ hFn_1, unshift_unif _ _ hFn_2⟩
+
+private lemma canonical_psiTilde_converges (prob : FixedWeightProblem) (H : HermiteBiehlerData)
+    {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
+    {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
+    (hs_tend : ∀ i : HbNodes H, Tendsto (fun n => uAiry (c n) (s i n)) atTop (𝓝 i.1))
+    (hB_tend : Tendsto (fun n => uAiry (c n) (constrainedThreshold prob (c n) (hbPrescribedSet s n)))
+      atTop (𝓝 H.tm))
+    {R : ℝ} (_hR : 0 ≤ R) :
+    ∃ gs0 : ℕ → ℝ → ℝ,
+      (∀ᶠ n in atTop, IsWeakExtremal prob (c n) (hbPrescribedSet s n)
+        (constrainedThreshold prob (c n) (hbPrescribedSet s n)) (gs0 n)) ∧
+      (∀ᶠ n in atTop, gs0 n (constrainedThreshold prob (c n) (hbPrescribedSet s n)) = 0) ∧
+      (∀ᶠ n in atTop, DifferentiableOn ℂ (psiTilde prob (c n) (gs0 n)) (ball (0 : ℂ) (R + 2))) ∧
+      TendstoUniformlyOn (fun n => psiTilde prob (c n) (gs0 n)) (normProfile H.G) atTop (closedBall (0 : ℂ) R) ∧
+      TendstoUniformlyOn (fun n => deriv (psiTilde prob (c n) (gs0 n))) (deriv (normProfile H.G)) atTop
+        (closedBall (0 : ℂ) R) ∧
+      TendstoUniformlyOn (fun n => iteratedDeriv 2 (psiTilde prob (c n) (gs0 n)))
+        (iteratedDeriv 2 (normProfile H.G)) atTop (closedBall (0 : ℂ) R) := by
+  obtain ⟨g, hg, hzero, hlim⟩ := canonical_psiTilde_converges_all prob H hc hs_pos hs_tend hB_tend
+  exact ⟨g, hg, hzero, hlim R _hR⟩
+
+/-- Terminal Airy/HB first moment from the local holomorphic limit and the crossing
+bound on the positive ray. The functions `weight` and `F` are linked by the
+real chart change of variables `hrepr`. -/
+lemma hb_mass_first_moment_of_pairing (H : HermiteBiehlerData) (CD : HbClusterData H)
+    {c B η : ℕ → ℝ} (hc : Tendsto c atTop atTop)
+    (hB_tend : Tendsto (fun n => uAiry (c n) (B n)) atTop (𝓝 H.tm))
+    (hη_nn : ∀ᶠ n in atTop, 0 ≤ η n)
+    {r : ℝ} (hr_pos : 0 < r) (hr_a : CD.a < H.tm - r) (hr_b : H.tm + r < CD.b)
+    (hr_sep : ∀ k : Fin CD.K, CD.z k ≠ H.tm → r < |CD.z k - H.tm|)
+    (adm : ℕ → Measure ℝ → Prop) (g weight : ℕ → ℝ → ℝ) (F : ℕ → ℂ → ℂ)
+    (hsign : ∀ᶠ n in atTop, ∀ t ≥ B n, 0 ≤ g n t)
+    (hgsB : ∀ᶠ n in atTop, g n (B n) = 0)
+    (hweight : ∀ᶠ n in atTop, ∀ t > 0, 0 < weight n t)
+    (hrepr : ∀ᶠ n in atTop, ∀ t > 0, |chartUT (c n) t| ≤ virasoroAC (c n) ^ 2 →
+      virasoroDeltaChart (c n) (chartUT (c n) t) = t →
+      g n t / (2 * Real.pi) = jacRatio (c n) t * weight n t * (F n (chartUT (c n) t : ℂ)).re)
+    (hbl : ∀ R > (0 : ℝ),
+      (∀ᶠ n in atTop, DifferentiableOn ℂ (F n) (ball (0 : ℂ) (R + 2))) ∧
+      TendstoUniformlyOn F (normProfile H.G) atTop (closedBall (0 : ℂ) R) ∧
+      TendstoUniformlyOn (fun n => deriv (F n)) (deriv (normProfile H.G)) atTop (closedBall (0 : ℂ) R))
+    (hpair : ∃ C_pos > (0 : ℝ), ∀ᶠ n in atTop, ∀ ν, adm n ν →
+      IntegrableOn (g n) (Ici (B n)) ν ∧
+      (∫ t in Ici (B n), g n t / (2 * Real.pi) ∂ν) ≤ C_pos * η n / (c n) ^ ((1 : ℝ) / 3) ∧
+      IntegrableOn (fun t => max (t - B n) 0 * weight n t)
+        {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - H.tm| ≤ r} ν) :
+    ∃ C_r > (0 : ℝ), ∀ᶠ n in atTop, ∀ ν, adm n ν →
+      IntegrableOn (fun t => max (t - B n) 0 * weight n t)
+        {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - H.tm| ≤ r} ν ∧
+      ∫ t in {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - H.tm| ≤ r},
+        max (t - B n) 0 * weight n t ∂ν ≤ C_r * η n := by
+  classical
+  let W : ℕ → Set ℝ := fun n => {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - H.tm| ≤ r}
+  obtain ⟨pad, hpad_pos, _, hpad_a, hpad_b, hpad_sep⟩ :=
+    exists_pad_isolating CD.z hr_a hr_b hr_sep
+  let M_win : ℝ := |H.tm| + r + pad + 1
+  let R_c : ℝ := M_win + 1
+  obtain ⟨C_pos, hCpos_pos, h_near⟩ := hpair
+  obtain ⟨hDiff, hUnif0, hUnif1⟩ := hbl R_c (by positivity)
+  let c1 : ℝ := -(deriv (normProfile H.G) (H.tm : ℂ)).re / 2
+  have hc1_pos : 0 < c1 := by dsimp [c1]; linarith [deriv_normProfile_tm_neg H]
+  have hGder_cont : Continuous (fun u : ℝ => (deriv (normProfile H.G) (u : ℂ)).re) :=
+    Complex.continuous_re.comp ((normProfile_deriv_differentiable H).continuous.comp Complex.continuous_ofReal)
+  have hGder_nhds : ∀ᶠ (u : ℝ) in 𝓝 H.tm, (deriv (normProfile H.G) (u : ℂ)).re < -(3 / 2 : ℝ) * c1 := by
+    refine hGder_cont.continuousAt.tendsto.eventually (gt_mem_nhds ?_)
+    dsimp [c1]; linarith [deriv_normProfile_tm_neg H]
+  obtain ⟨r1, hr1_pos, hr1_sub⟩ := Metric.eventually_nhds_iff.mp hGder_nhds
+  let r_loc : ℝ := min (r1 / 2) (min (r / 2) (pad / 2))
+  have hr_loc_pos : 0 < r_loc := by positivity
+  let K_ann : Set ℝ := Icc (H.tm - r - pad) (H.tm - r_loc)
+  have hK_pos : ∀ u ∈ K_ann, 0 < (normProfile H.G (u : ℂ)).re := fun u hu => by
+    refine normProfile_re_pos_of_mem_Icc H CD ⟨by linarith [hu.1, hpad_a], by linarith [hu.2, hpad_b]⟩
+      (by linarith [hu.2]) fun k => ?_
+    by_cases hkm : CD.z k = H.tm
+    · linarith [hu.2, hkm]
+    · have hk_sep := hpad_sep k hkm
+      rcases le_or_gt (CD.z k) H.tm with hle | hgt
+      · have : CD.z k < H.tm - r - pad := by rw [abs_of_nonpos (by linarith)] at hk_sep; linarith
+        linarith [hu.1]
+      · linarith [hu.2]
+  obtain ⟨δ_K, hδK_pos, hδK_lb⟩ := compact_pos_lower_bound H isCompact_Icc hK_pos
+  let c_low : ℝ := min c1 (δ_K / (2 * (r + r_loc + pad)))
+  have hclow_pos : 0 < c_low := by positivity
+  obtain ⟨C_d, hCd, hmv_bds⟩ := virasoroDeltaChart_mvt_bounds
+  have hCd_pos : 0 < C_d := lt_of_lt_of_le (half_pos cStar_pos) hCd
+  obtain ⟨jac_c0, jac_lo, _, _, hjac_lo_pos, _, hjac_bds⟩ := jacRatio_bounds (show 0 ≤ M_win by positivity)
+  obtain ⟨C_ut, c_ut, _, _, hC_ut⟩ := chartUT_sub_uAiry_err (show 0 ≤ M_win by positivity)
+  let C_r : ℝ := (C_d / (jac_lo * c_low)) * C_pos + 1
+  refine ⟨C_r, by positivity, ?_⟩
+  have hB_chart := chartUT_tendsto_of_uAiry hc (eventually_pos_of_uAiry_tendsto hc hB_tend) hB_tend
+  have hCerr : ∀ᶠ n in atTop, C_ut * (c n) ^ (-(2 / 3 : ℝ)) < pad / 2 := by
+    have h0 : Tendsto (fun n => C_ut * (c n) ^ (-(2 / 3 : ℝ))) atTop (𝓝 0) := by
+      simpa using ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 3)).comp hc).const_mul C_ut
+    exact h0.eventually (gt_mem_nhds (by positivity))
+  rw [Metric.tendstoUniformlyOn_iff] at hUnif0 hUnif1
+  filter_upwards [h_near, hsign, hgsB, hrepr, hweight, hDiff, hUnif0 (δ_K / 2) (half_pos hδK_pos),
+    hUnif1 (c1 / 2) (half_pos hc1_pos),
+    hB_chart.eventually (Metric.ball_mem_nhds H.tm (lt_min (half_pos hr_loc_pos) (half_pos hpad_pos))),
+    eventually_pos_of_uAiry_tendsto hc hB_tend,
+    hB_tend.eventually (Metric.ball_mem_nhds H.tm (half_pos hpad_pos)),
+    hCerr, hc.eventually_ge_atTop (max jac_c0 (max c_ut 1)),
+    virasoroAC_sq_eventually_ge hc R_c, hη_nn]
+    with n hnear hsign hzero hrepr hwt hDiffn hU0 hU1 hBc hB_pos hBu hCut hc_ge hVac hnn ν hν
+  have hc_pos : 0 < c n := zero_lt_one.trans_le ((le_max_right _ _).trans ((le_max_right _ _).trans hc_ge))
+  have hjac_c : jac_c0 ≤ c n := (le_max_left _ _).trans hc_ge
+  have hcut : c_ut ≤ c n := (le_max_left _ _).trans ((le_max_right _ _).trans hc_ge)
+  obtain ⟨hint_IciB, h_gs_int, hint_W⟩ := hnear ν hν
+  have hW_meas : MeasurableSet (W n) :=
+    measurableSet_Ioi.inter ((continuous_abs.comp ((continuous_uAiry (c n)).sub continuous_const)).measurable measurableSet_Iic)
+  refine ⟨hint_W, ?_⟩
+  let uB := chartUT (c n) (B n)
+  have huB_ball : |uB - H.tm| < min (r_loc / 2) (pad / 2) := by simpa [uB, Metric.mem_ball, Real.dist_eq] using hBc
+  have huB_loc : |uB - H.tm| < r_loc / 2 := by
+    have h := abs_lt.mp huB_ball
+    exact abs_lt.mpr ⟨by linarith [min_le_left (r_loc / 2) (pad / 2)],
+      by linarith [min_le_left (r_loc / 2) (pad / 2)]⟩
+  have huB_pad : |uB - H.tm| < pad / 2 := abs_lt.mpr
+    ⟨by linarith [(abs_lt.mp huB_ball).1, min_le_right (r_loc / 2) (pad / 2)],
+     by linarith [(abs_lt.mp huB_ball).2, min_le_right (r_loc / 2) (pad / 2)]⟩
+  have hBu_win : |uAiry (c n) (B n)| ≤ M_win := by
+    have := abs_lt.mp (by simpa [Metric.mem_ball, Real.dist_eq] using hBu : |uAiry (c n) (B n) - H.tm| < pad / 2)
+    dsimp [M_win]; exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩
+  obtain ⟨_, hΔB, _⟩ := hC_ut hcut hB_pos hBu_win
+  have huB_vac : |uB| ≤ virasoroAC (c n) ^ 2 := by
+    have := abs_lt.mp huB_pad
+    exact (abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩).trans
+      ((show |H.tm| + pad / 2 ≤ R_c by dsimp [R_c, M_win]; linarith).trans hVac)
+  have hψB : (F n (uB : ℂ)).re = 0 := by
+    have heq := hrepr (B n) hB_pos huB_vac hΔB
+    rw [hzero, zero_div] at heq
+    have hjac := (hjac_bds hjac_c hB_pos hBu_win huB_vac).1
+    exact (mul_eq_zero.mp heq.symm).resolve_left
+      (mul_ne_zero (hjac_lo_pos.trans_le hjac).ne' (hwt _ hB_pos).ne')
+  have hlin_loc : ∀ u ∈ Icc (H.tm - r_loc) uB,
+      c1 * (uB - u) ≤ (F n (u : ℂ)).re := by
+    have hr_loc_le : r_loc ≤ r :=
+      (min_le_right _ _).trans ((min_le_left _ _).trans (half_le_self hr_pos.le))
+    refine lin_lower_bound_of_holo hDiffn (by linarith [(abs_lt.mp huB_loc).1]) (fun u hu => ?_) hψB (fun u hu => ?_)
+    · simp only [Metric.mem_ball, Complex.dist_eq, Complex.ofReal_zero, sub_zero, Complex.norm_real, Real.norm_eq_abs]
+      have hpad := abs_lt.mp huB_pad
+      have : |u| ≤ R_c := by
+        dsimp [R_c, M_win]
+        exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm, hu.1, hpad_pos, hr_loc_le],
+          by linarith [le_abs_self H.tm, hu.2, hpad.2, hr_pos, hpad_pos]⟩
+      linarith
+    · have hu_cb : (u : ℂ) ∈ closedBall (0 : ℂ) R_c := by
+        rw [mem_closedBall_zero_iff, Complex.norm_real, Real.norm_eq_abs]
+        have hpad := abs_lt.mp huB_pad
+        dsimp [R_c, M_win]
+        exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm, hu.1, hpad_pos, hr_loc_le],
+          by linarith [le_abs_self H.tm, hu.2, hpad.2, hr_pos, hpad_pos]⟩
+      have hu_ball : u ∈ ball H.tm r1 := by
+        rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+        have h1 := (abs_lt.mp huB_loc).2
+        have h2 : r_loc ≤ r1 / 2 := min_le_left _ _
+        exact ⟨by linarith [hu.1], by linarith [hu.2]⟩
+      have hdG := (hr1_sub hu_ball).le
+      have hdist : dist (deriv (normProfile H.G) (u : ℂ)) (deriv (F n) (u : ℂ)) < c1 / 2 :=
+        hU1 (u : ℂ) hu_cb
+      rw [dist_eq_norm] at hdist
+      have hre := (Complex.abs_re_le_norm _).trans hdist.le
+      rw [Complex.sub_re] at hre
+      linarith [abs_le.mp hre]
+  have h_pt : ∀ t ∈ W n ∩ Ici (B n),
+      max (t - B n) 0 * (weight n) t ≤
+        (C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3) * (g n t / (2 * Real.pi)) := by
+    intro t ⟨htW, htB⟩
+    have ht_pos : 0 < t := htW.1
+    have hu_win : |uAiry (c n) t| ≤ M_win := by
+      have := abs_le.mp htW.2
+      dsimp [M_win]; exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩
+    obtain ⟨_, hΔt, herrt⟩ := hC_ut hcut ht_pos hu_win
+    let u := chartUT (c n) t
+    have hu_close : |u - H.tm| ≤ r + pad / 2 := by
+      have h1 := abs_le.mp htW.2
+      have h2 := abs_lt.mp (herrt.trans_lt hCut)
+      exact abs_le.mpr ⟨by linarith, by linarith⟩
+    have hu_vac : |u| ≤ virasoroAC (c n) ^ 2 := by
+      have h1 := abs_le.mp hu_close
+      exact (abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩).trans
+        ((show |H.tm| + (r + pad / 2) ≤ R_c by dsimp [R_c, M_win]; linarith).trans hVac)
+    have hu_le_uB : u ≤ uB := by
+      by_contra hlt; push Not at hlt
+      have := (virasoroDeltaChart_strictAnti hc_pos) (abs_le.mp huB_vac) (abs_le.mp hu_vac) hlt
+      rw [hΔB, hΔt] at this; linarith [mem_Ici.mp htB]
+    have hmvt := (hmv_bds hc_pos hu_vac huB_vac hu_le_uB).2
+    rw [hΔt, hΔB] at hmvt
+    have hψ_lb : c_low * (uB - u) ≤ (F n (u : ℂ)).re := by
+      by_cases hloc : H.tm - r_loc ≤ u
+      · exact (mul_le_mul_of_nonneg_right (min_le_left _ _) (sub_nonneg.mpr hu_le_uB)).trans
+          (hlin_loc u ⟨hloc, hu_le_uB⟩)
+      · push Not at hloc
+        have hu_K : u ∈ K_ann := ⟨by linarith [(abs_le.mp hu_close).1], hloc.le⟩
+        have hG_lb := hδK_lb u hu_K
+        have hu_cb : (u : ℂ) ∈ closedBall (0 : ℂ) R_c := by
+          rw [mem_closedBall_zero_iff, Complex.norm_real, Real.norm_eq_abs]
+          have h1 := abs_le.mp hu_close
+          exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩
+        have hdist : dist (normProfile H.G (u : ℂ)) (F n (u : ℂ)) < δ_K / 2 :=
+          hU0 (u : ℂ) hu_cb
+        rw [dist_eq_norm] at hdist
+        have hre := (Complex.abs_re_le_norm _).trans hdist.le
+        rw [Complex.sub_re] at hre
+        have hψ_ge : δ_K / 2 ≤ (F n (u : ℂ)).re := by linarith [(abs_le.mp hre).2]
+        have hu_diff_bd : uB - u ≤ r + r_loc + pad := by
+          have h1 := (abs_lt.mp huB_loc).2
+          have h2 := (abs_le.mp hu_close).1
+          linarith
+        have hmul_le : (δ_K / (2 * (r + r_loc + pad))) * (uB - u) ≤ δ_K / 2 := by
+          have hr_den : 0 < 2 * (r + r_loc + pad) := by positivity
+          calc (δ_K / (2 * (r + r_loc + pad))) * (uB - u)
+              ≤ (δ_K / (2 * (r + r_loc + pad))) * (r + r_loc + pad) :=
+                mul_le_mul_of_nonneg_left hu_diff_bd (by positivity)
+            _ = δ_K / 2 := by field_simp [(by positivity : r + r_loc + pad ≠ 0)]
+        exact (mul_le_mul_of_nonneg_right (min_le_right _ _) (sub_nonneg.mpr hu_le_uB)).trans (hmul_le.trans hψ_ge)
+    have hgs_eq := hrepr t ht_pos hu_vac hΔt
+    have hjac := (hjac_bds hjac_c ht_pos hu_win hu_vac).1
+    have hsw_pos : 0 < (weight n) t := hwt t ht_pos
+    have ht_max : max (t - B n) 0 = t - B n := max_eq_left (sub_nonneg.mpr (mem_Ici.mp htB))
+    rw [ht_max, hgs_eq]
+    have hc13_pos : 0 < (c n) ^ ((1 : ℝ) / 3) := Real.rpow_pos_of_pos hc_pos _
+    have hprod_le : (t - B n) * (weight n) t ≤
+        (C_d * (c n) ^ ((1 : ℝ) / 3) * (uB - u)) * (weight n) t :=
+      mul_le_mul_of_nonneg_right hmvt hsw_pos.le
+    have hprod_le2 : (C_d * (c n) ^ ((1 : ℝ) / 3) * (uB - u)) * (weight n) t ≤
+        (C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3) *
+          (jacRatio (c n) t * (weight n) t * (F n (u : ℂ)).re) := by
+      have h1 : (uB - u) ≤ (1 / (jac_lo * c_low)) * (jacRatio (c n) t * (F n (u : ℂ)).re) := by
+        have hψ_nn : 0 ≤ (F n (u : ℂ)).re :=
+          (mul_nonneg hclow_pos.le (sub_nonneg.mpr hu_le_uB)).trans hψ_lb
+        have hstep1 : c_low * (uB - u) * jac_lo ≤ (F n (u : ℂ)).re * jacRatio (c n) t :=
+          mul_le_mul hψ_lb hjac hjac_lo_pos.le hψ_nn
+        calc uB - u = (c_low * (uB - u) * jac_lo) / (jac_lo * c_low) := by
+              field_simp [hjac_lo_pos.ne', hclow_pos.ne']
+          _ ≤ ((F n (u : ℂ)).re * jacRatio (c n) t) / (jac_lo * c_low) :=
+              div_le_div_of_nonneg_right hstep1 (mul_pos hjac_lo_pos hclow_pos).le
+          _ = (1 / (jac_lo * c_low)) * (jacRatio (c n) t * (F n (u : ℂ)).re) := by ring
+      calc (C_d * (c n) ^ ((1 : ℝ) / 3) * (uB - u)) * (weight n) t
+          = C_d * (c n) ^ ((1 : ℝ) / 3) * (weight n) t * (uB - u) := by ring
+        _ ≤ C_d * (c n) ^ ((1 : ℝ) / 3) * (weight n) t *
+              ((1 / (jac_lo * c_low)) * (jacRatio (c n) t * (F n (u : ℂ)).re)) :=
+            mul_le_mul_of_nonneg_left h1 (by positivity)
+        _ = (C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3) *
+              (jacRatio (c n) t * (weight n) t * (F n (u : ℂ)).re) := by ring
+    exact hprod_le.trans hprod_le2
+  have hsplit_W : ∫ t in W n, max (t - B n) 0 * (weight n) t ∂ν =
+      ∫ t in W n ∩ Ici (B n), max (t - B n) 0 * (weight n) t ∂ν := by
+    have hunion : W n = (W n ∩ Ici (B n)) ∪ (W n ∩ (Ici (B n))ᶜ) := (Set.inter_union_compl (W n) (Ici (B n))).symm
+    have hdisj : Disjoint (W n ∩ Ici (B n)) (W n ∩ (Ici (B n))ᶜ) :=
+      disjoint_compl_right.mono Set.inter_subset_right Set.inter_subset_right
+    have hint1 : IntegrableOn (fun t => max (t - B n) 0 * (weight n) t)
+        (W n ∩ Ici (B n)) ν := hint_W.mono_set Set.inter_subset_left
+    have hint2 : IntegrableOn (fun t => max (t - B n) 0 * (weight n) t)
+        (W n ∩ (Ici (B n))ᶜ) ν := hint_W.mono_set Set.inter_subset_left
+    have hzero : ∫ t in W n ∩ (Ici (B n))ᶜ, max (t - B n) 0 * (weight n) t ∂ν = 0 := by
+      refine setIntegral_eq_zero_of_forall_eq_zero fun t ht => ?_
+      have hlt : t < B n := not_le.mp ht.2
+      rw [max_eq_right (sub_nonpos.mpr hlt.le), zero_mul]
+    conv_lhs => rw [hunion]
+    rw [setIntegral_union hdisj (hW_meas.inter measurableSet_Ici.compl) hint1 hint2, hzero, add_zero]
+  have hint_WI : IntegrableOn (fun t => max (t - B n) 0 * (weight n) t) (W n ∩ Ici (B n)) ν :=
+    hint_W.mono_set Set.inter_subset_left
+  have hint_gs_div : IntegrableOn (fun t => g n t / (2 * Real.pi)) (Ici (B n)) ν :=
+    hint_IciB.div_const _
+  have hc13_pos : 0 < (c n) ^ ((1 : ℝ) / 3) := Real.rpow_pos_of_pos hc_pos _
+  rw [hsplit_W]
+  calc ∫ t in W n ∩ Ici (B n), max (t - B n) 0 * (weight n) t ∂ν
+      ≤ ∫ t in W n ∩ Ici (B n),
+          ((C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3)) * (g n t / (2 * Real.pi)) ∂ν := by
+          refine setIntegral_mono_on hint_WI ((hint_gs_div.mono_set Set.inter_subset_right).const_mul _)
+            (hW_meas.inter measurableSet_Ici) (fun t ht => by simpa [mul_assoc] using h_pt t ht)
+    _ = ((C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3)) *
+          ∫ t in W n ∩ Ici (B n), g n t / (2 * Real.pi) ∂ν := integral_const_mul _ _
+    _ ≤ ((C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3)) *
+          ∫ t in Ici (B n), g n t / (2 * Real.pi) ∂ν := by
+          refine mul_le_mul_of_nonneg_left (setIntegral_mono_set hint_gs_div ?_
+            (Eventually.of_forall Set.inter_subset_right)) (by positivity)
+          filter_upwards [ae_restrict_mem measurableSet_Ici] with t ht
+          exact div_nonneg (hsign t ht) Real.two_pi_pos.le
+    _ ≤ ((C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3)) * (C_pos * η n / (c n) ^ ((1 : ℝ) / 3)) :=
+          mul_le_mul_of_nonneg_left h_gs_int (by positivity)
+    _ = ((C_d / (jac_lo * c_low)) * C_pos) * η n := by field_simp [hc13_pos.ne']
+    _ ≤ C_r * η n := mul_le_mul_of_nonneg_right (by dsimp [C_r]; linarith) hnn
 
 /-- First-moment bound at the simple node `H.tm` (`dsl:hb-mass`, `(t - B_n)_+` moment):
 for every isolating radius `r > 0` around `H.tm`, near-optimal crossing measures `ν_n`
@@ -236,259 +522,57 @@ theorem hb_mass_first_moment (prob : FixedWeightProblem) (H : HermiteBiehlerData
             max (t - constrainedThreshold prob (c n) (hbPrescribedSet s n)) 0 *
               spectralWeight prob (c n) t ∂meas.ν ≤ C_r * η n := by
   classical
-  let B : ℕ → ℝ := fun n => constrainedThreshold prob (c n) (hbPrescribedSet s n)
-  let W : ℕ → Set ℝ := fun n => {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - H.tm| ≤ r}
-  obtain ⟨pad, hpad_pos, _, hpad_a, hpad_b, hpad_sep⟩ :=
-    exists_pad_isolating CD.z hr_a hr_b hr_sep
-  let M_win : ℝ := |H.tm| + r + pad + 1
-  let R_c : ℝ := M_win + 1
-  obtain ⟨gs0, hgs0_we, hgs0_B, hDiff, hUnif0, hUnif1, _⟩ :=
-    canonical_psiTilde_converges prob H hc hs_pos hs_tend hB_tend (R := R_c) (by positivity)
-  obtain ⟨C_pos, hCpos_pos, h_near⟩ :=
-    near_opt_extremal_le prob H CD hc hs_pos hs_tend hB_tend hη_nn hη_o hvag_near hgs0_we hgs0_B
-  let c1 : ℝ := -(deriv (normProfile H.G) (H.tm : ℂ)).re / 2
-  have hc1_pos : 0 < c1 := by dsimp [c1]; linarith [deriv_normProfile_tm_neg H]
-  have hGder_cont : Continuous (fun u : ℝ => (deriv (normProfile H.G) (u : ℂ)).re) :=
-    Complex.continuous_re.comp ((normProfile_deriv_differentiable H).continuous.comp Complex.continuous_ofReal)
-  have hGder_nhds : ∀ᶠ (u : ℝ) in 𝓝 H.tm, (deriv (normProfile H.G) (u : ℂ)).re < -(3 / 2 : ℝ) * c1 := by
-    refine hGder_cont.continuousAt.tendsto.eventually (gt_mem_nhds ?_)
-    dsimp [c1]; linarith [deriv_normProfile_tm_neg H]
-  obtain ⟨r1, hr1_pos, hr1_sub⟩ := Metric.eventually_nhds_iff.mp hGder_nhds
-  let r_loc : ℝ := min (r1 / 2) (min (r / 2) (pad / 2))
-  have hr_loc_pos : 0 < r_loc := by positivity
-  let K_ann : Set ℝ := Icc (H.tm - r - pad) (H.tm - r_loc)
-  have hK_pos : ∀ u ∈ K_ann, 0 < (normProfile H.G (u : ℂ)).re := fun u hu => by
-    refine normProfile_re_pos_of_mem_Icc H CD ⟨by linarith [hu.1, hpad_a], by linarith [hu.2, hpad_b]⟩
-      (by linarith [hu.2]) fun k => ?_
-    by_cases hkm : CD.z k = H.tm
-    · linarith [hu.2, hkm]
-    · have hk_sep := hpad_sep k hkm
-      rcases le_or_gt (CD.z k) H.tm with hle | hgt
-      · have : CD.z k < H.tm - r - pad := by rw [abs_of_nonpos (by linarith)] at hk_sep; linarith
-        linarith [hu.1]
-      · linarith [hu.2]
-  obtain ⟨δ_K, hδK_pos, hδK_lb⟩ := compact_pos_lower_bound H isCompact_Icc hK_pos
-  let c_low : ℝ := min c1 (δ_K / (2 * (r + r_loc + pad)))
-  have hclow_pos : 0 < c_low := by positivity
-  obtain ⟨C_d, hCd, hmv_bds⟩ := virasoroDeltaChart_mvt_bounds
-  have hCd_pos : 0 < C_d := lt_of_lt_of_le (half_pos cStar_pos) hCd
-  obtain ⟨jac_c0, jac_lo, _, _, hjac_lo_pos, _, hjac_bds⟩ := jacRatio_bounds (show 0 ≤ M_win by positivity)
-  obtain ⟨C_ut, c_ut, _, _, hC_ut⟩ := chartUT_sub_uAiry_err (show 0 ≤ M_win by positivity)
-  obtain ⟨t_c0, _, ht_bds⟩ := uAiry_window_t_bounds (show 0 ≤ M_win by positivity)
-  let C_r : ℝ := (C_d / (jac_lo * c_low)) * C_pos + 1
-  refine ⟨C_r, by positivity, ?_⟩
-  have hB_chart := chartUT_tendsto_of_uAiry hc (eventually_pos_of_uAiry_tendsto hc hB_tend) hB_tend
-  have hCerr : ∀ᶠ n in atTop, C_ut * (c n) ^ (-(2 / 3 : ℝ)) < pad / 2 := by
-    have h0 : Tendsto (fun n => C_ut * (c n) ^ (-(2 / 3 : ℝ))) atTop (𝓝 0) := by
-      simpa using ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 3)).comp hc).const_mul C_ut
-    exact h0.eventually (gt_mem_nhds (by positivity))
-  rw [Metric.tendstoUniformlyOn_iff] at hUnif0 hUnif1
-  filter_upwards [h_near, hgs0_we, hgs0_B, hDiff, hUnif0 (δ_K / 2) (half_pos hδK_pos),
-    hUnif1 (c1 / 2) (half_pos hc1_pos),
-    hB_chart.eventually (Metric.ball_mem_nhds H.tm (lt_min (half_pos hr_loc_pos) (half_pos hpad_pos))),
-    eventually_pos_of_uAiry_tendsto hc hB_tend,
-    hB_tend.eventually (Metric.ball_mem_nhds H.tm (half_pos hpad_pos)),
-    hCerr, hc.eventually_ge_atTop (max jac_c0 (max c_ut (max t_c0 (max 1 (12 * prob.totalShift))))),
-    virasoroAC_sq_eventually_ge hc R_c, hη_nn]
-    with n hnear hwe hgsB hDiffn hU0 hU1 hBc hB_pos hBu hCut hc_ge hVac hnn meas hν
-  have hc_pos : 0 < c n := lt_of_lt_of_le zero_lt_one ((le_max_left 1 _).trans ((le_max_right _ _).trans
-    ((le_max_right _ _).trans ((le_max_right _ _).trans hc_ge))))
-  have hsh12 : prob.totalShift ≤ c n / 12 := by
-    have := (le_max_right 1 _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hc_ge))); linarith
-  have hjac_c : jac_c0 ≤ c n := (le_max_left _ _).trans hc_ge
-  have hcut : c_ut ≤ c n := (le_max_left _ _).trans ((le_max_right _ _).trans hc_ge)
-  have htc : t_c0 ≤ c n := (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hc_ge))
-  obtain ⟨hint_IciB, _, h_gs_int⟩ := hnear meas hν
-  let t_lo := c n * (xiStar / 2) ^ 2 / 3
-  let t_hi := c n * (3 * xiStar / 2) ^ 2 / 3
-  have ht_lo_pos : 0 < t_lo := by have := xiStar_pos; positivity
-  have hW_sub : W n ⊆ Icc t_lo t_hi := fun t ht => by
-    have hu_win : |uAiry (c n) t| ≤ M_win := by
-      have := abs_le.mp ht.2
-      dsimp [M_win]; exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩
-    exact ht_bds htc ht.1 hu_win
-  have ht_le : t_lo ≤ t_hi := by
-    have hxi := xiStar_pos
-    dsimp [t_lo, t_hi]
-    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
-      (sq_le_sq' (by linarith) (by linarith)) hc_pos.le) (by norm_num)
-  have hW_meas : MeasurableSet (W n) :=
-    measurableSet_Ioi.inter ((continuous_abs.comp ((continuous_uAiry (c n)).sub continuous_const)).measurable measurableSet_Iic)
-  have hint_W : IntegrableOn (fun t => max (t - B n) 0 * spectralWeight prob (c n) t) (W n) meas.ν :=
-    integrableOn_spectralWeight_mul_of_continuousOn prob hc_pos hsh12 ht_lo_pos ht_le meas hW_meas hW_sub
+  let B n := constrainedThreshold prob (c n) (hbPrescribedSet s n)
+  let adm (n : ℕ) (ν : Measure ℝ) := ∃ m : AdmissibleCrossingMeasure prob (c n / 12),
+    ν = m.ν ∧ m.ν (hbPrescribedSet s n ∪ Ici (B n - η n))ᶜ = 0
+  let weight n := spectralWeight prob (c n)
+  obtain ⟨g, hwe, hzero, hbl⟩ := canonical_psiTilde_converges_all prob H hc hs_pos hs_tend hB_tend
+  obtain ⟨C_pos, hCpos_pos, hpair⟩ :=
+    near_opt_extremal_le prob H CD hc hs_pos hs_tend hB_tend hη_nn hη_o hvag_near hwe hzero
+  have hcharge : ∀ᶠ n in atTop, 0 < c n ∧ prob.totalShift ≤ c n / 12 := by
+    filter_upwards [hc.eventually_gt_atTop 0, hc.eventually_ge_atTop (12 * prob.totalShift)] with n h₀ h₁
+    exact ⟨h₀, by linarith only [h₁]⟩
+  have hsign : ∀ᶠ n in atTop, ∀ t ≥ B n, 0 ≤ g n t :=
+    hwe.mono fun _ hg t ht => hg.2.2.2 t (Or.inr ht)
+  have hweight : ∀ᶠ n in atTop, ∀ t > 0, 0 < weight n t :=
+    hcharge.mono fun _ h _ ht => spectralWeight_pos h.1 h.2 ht
+  have hrepr : ∀ᶠ n in atTop, ∀ t > 0, |chartUT (c n) t| ≤ virasoroAC (c n) ^ 2 →
+      virasoroDeltaChart (c n) (chartUT (c n) t) = t →
+      g n t / (2 * Real.pi) = jacRatio (c n) t * weight n t * (psiTilde prob (c n) (g n) (chartUT (c n) t : ℂ)).re := by
+    filter_upwards [hwe, hcharge] with n hg hc t ht hu heq
+    exact gs_div_two_pi_eq_jacRatio prob hc.1 hc.2 ht hg.1 hg.2.1 hu heq
+  let M := |H.tm| + r
+  obtain ⟨c₀, _, hbds⟩ := uAiry_window_t_bounds (show 0 ≤ M by positivity)
+  have hbound : ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ ν, adm n ν →
+      IntegrableOn (g n) (Ici (B n)) ν ∧
+      (∫ t in Ici (B n), g n t / (2 * Real.pi) ∂ν) ≤ C * η n / (c n) ^ ((1 : ℝ) / 3) ∧
+      IntegrableOn (fun t => max (t - B n) 0 * weight n t)
+        {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - H.tm| ≤ r} ν := by
+    refine ⟨C_pos, hCpos_pos, ?_⟩
+    filter_upwards [hpair, hcharge, hc.eventually_ge_atTop c₀] with n hp hcn h₀ ν hν
+    obtain ⟨m, heq, hm⟩ := hν
+    rw [heq]
+    obtain ⟨hint, _, hle⟩ := hp m hm
+    refine ⟨hint, hle, ?_⟩
+    let W := {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - H.tm| ≤ r}
+    have hmeas : MeasurableSet W := measurableSet_Ioi.inter
+      ((continuous_abs.comp ((continuous_uAiry (c n)).sub continuous_const)).measurable measurableSet_Iic)
+    have hsub : W ⊆ Icc (c n * (xiStar / 2) ^ 2 / 3) (c n * (3 * xiStar / 2) ^ 2 / 3) := by
+      intro t ht
+      apply hbds h₀ ht.1
+      have h := abs_add_le (uAiry (c n) t - H.tm) H.tm
+      rw [sub_add_cancel] at h
+      exact h.trans (by dsimp only [M]; linarith only [ht.2])
+    have htlo : 0 < c n * (xiStar / 2) ^ 2 / 3 := by have := xiStar_pos; have := hcn.1; positivity
+    have hthi : c n * (xiStar / 2) ^ 2 / 3 ≤ c n * (3 * xiStar / 2) ^ 2 / 3 := by
+      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+        (sq_le_sq' (by linarith only [xiStar_pos]) (by linarith only [xiStar_pos])) hcn.1.le) (by norm_num)
+    exact integrableOn_spectralWeight_mul_of_continuousOn prob hcn.1 hcn.2 htlo hthi m hmeas hsub
       ((continuous_id.sub continuous_const).max continuous_const).continuousOn
-  refine ⟨hint_W, ?_⟩
-  let uB := chartUT (c n) (B n)
-  have huB_ball : |uB - H.tm| < min (r_loc / 2) (pad / 2) := by simpa [uB, Metric.mem_ball, Real.dist_eq] using hBc
-  have huB_loc : |uB - H.tm| < r_loc / 2 := by
-    have h := abs_lt.mp huB_ball
-    exact abs_lt.mpr ⟨by linarith [min_le_left (r_loc / 2) (pad / 2)],
-      by linarith [min_le_left (r_loc / 2) (pad / 2)]⟩
-  have huB_pad : |uB - H.tm| < pad / 2 := abs_lt.mpr
-    ⟨by linarith [(abs_lt.mp huB_ball).1, min_le_right (r_loc / 2) (pad / 2)],
-     by linarith [(abs_lt.mp huB_ball).2, min_le_right (r_loc / 2) (pad / 2)]⟩
-  have hBu_win : |uAiry (c n) (B n)| ≤ M_win := by
-    have := abs_lt.mp (by simpa [Metric.mem_ball, Real.dist_eq] using hBu : |uAiry (c n) (B n) - H.tm| < pad / 2)
-    dsimp [M_win]; exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩
-  obtain ⟨_, hΔB, _⟩ := hC_ut hcut hB_pos hBu_win
-  have huB_vac : |uB| ≤ virasoroAC (c n) ^ 2 := by
-    have := abs_lt.mp huB_pad
-    exact (abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩).trans
-      ((show |H.tm| + pad / 2 ≤ R_c by dsimp [R_c, M_win]; linarith).trans hVac)
-  have hψB : (psiTilde prob (c n) (gs0 n) (uB : ℂ)).re = 0 := by
-    have h1 := (psiTilde_eq_zero_iff prob hc_pos hsh12 hwe.1
-      (by rw [hwe.2.1]; exact zero_lt_one) huB_vac).mpr (by rw [hΔB]; exact hgsB)
-    rw [h1, Complex.zero_re]
-  have hlin_loc : ∀ u ∈ Icc (H.tm - r_loc) uB,
-      c1 * (uB - u) ≤ (psiTilde prob (c n) (gs0 n) (u : ℂ)).re := by
-    have hr_loc_le : r_loc ≤ r :=
-      (min_le_right _ _).trans ((min_le_left _ _).trans (half_le_self hr_pos.le))
-    refine lin_lower_bound_of_holo hDiffn (by linarith [(abs_lt.mp huB_loc).1]) (fun u hu => ?_) hψB (fun u hu => ?_)
-    · simp only [Metric.mem_ball, Complex.dist_eq, Complex.ofReal_zero, sub_zero, Complex.norm_real, Real.norm_eq_abs]
-      have hpad := abs_lt.mp huB_pad
-      have : |u| ≤ R_c := by
-        dsimp [R_c, M_win]
-        exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm, hu.1, hpad_pos, hr_loc_le],
-          by linarith [le_abs_self H.tm, hu.2, hpad.2, hr_pos, hpad_pos]⟩
-      linarith
-    · have hu_cb : (u : ℂ) ∈ closedBall (0 : ℂ) R_c := by
-        rw [mem_closedBall_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-        have hpad := abs_lt.mp huB_pad
-        dsimp [R_c, M_win]
-        exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm, hu.1, hpad_pos, hr_loc_le],
-          by linarith [le_abs_self H.tm, hu.2, hpad.2, hr_pos, hpad_pos]⟩
-      have hu_ball : u ∈ ball H.tm r1 := by
-        rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-        have h1 := (abs_lt.mp huB_loc).2
-        have h2 : r_loc ≤ r1 / 2 := min_le_left _ _
-        exact ⟨by linarith [hu.1], by linarith [hu.2]⟩
-      have hdG := (hr1_sub hu_ball).le
-      have hdist : dist (deriv (normProfile H.G) (u : ℂ)) (deriv (psiTilde prob (c n) (gs0 n)) (u : ℂ)) < c1 / 2 :=
-        hU1 (u : ℂ) hu_cb
-      rw [dist_eq_norm] at hdist
-      have hre := (Complex.abs_re_le_norm _).trans hdist.le
-      rw [Complex.sub_re] at hre
-      linarith [abs_le.mp hre]
-  have h_pt : ∀ t ∈ W n ∩ Ici (B n),
-      max (t - B n) 0 * spectralWeight prob (c n) t ≤
-        (C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3) * (gs0 n t / (2 * Real.pi)) := by
-    intro t ⟨htW, htB⟩
-    have ht_pos : 0 < t := htW.1
-    have hu_win : |uAiry (c n) t| ≤ M_win := by
-      have := abs_le.mp htW.2
-      dsimp [M_win]; exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩
-    obtain ⟨_, hΔt, herrt⟩ := hC_ut hcut ht_pos hu_win
-    let u := chartUT (c n) t
-    have hu_close : |u - H.tm| ≤ r + pad / 2 := by
-      have h1 := abs_le.mp htW.2
-      have h2 := abs_lt.mp (herrt.trans_lt hCut)
-      exact abs_le.mpr ⟨by linarith, by linarith⟩
-    have hu_vac : |u| ≤ virasoroAC (c n) ^ 2 := by
-      have h1 := abs_le.mp hu_close
-      exact (abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩).trans
-        ((show |H.tm| + (r + pad / 2) ≤ R_c by dsimp [R_c, M_win]; linarith).trans hVac)
-    have hu_le_uB : u ≤ uB := by
-      by_contra hlt; push Not at hlt
-      have := (virasoroDeltaChart_strictAnti hc_pos) (abs_le.mp huB_vac) (abs_le.mp hu_vac) hlt
-      rw [hΔB, hΔt] at this; linarith [mem_Ici.mp htB]
-    have hmvt := (hmv_bds hc_pos hu_vac huB_vac hu_le_uB).2
-    rw [hΔt, hΔB] at hmvt
-    have hψ_lb : c_low * (uB - u) ≤ (psiTilde prob (c n) (gs0 n) (u : ℂ)).re := by
-      by_cases hloc : H.tm - r_loc ≤ u
-      · exact (mul_le_mul_of_nonneg_right (min_le_left _ _) (sub_nonneg.mpr hu_le_uB)).trans
-          (hlin_loc u ⟨hloc, hu_le_uB⟩)
-      · push Not at hloc
-        have hu_K : u ∈ K_ann := ⟨by linarith [(abs_le.mp hu_close).1], hloc.le⟩
-        have hG_lb := hδK_lb u hu_K
-        have hu_cb : (u : ℂ) ∈ closedBall (0 : ℂ) R_c := by
-          rw [mem_closedBall_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-          have h1 := abs_le.mp hu_close
-          exact abs_le.mpr ⟨by linarith [neg_abs_le H.tm], by linarith [le_abs_self H.tm]⟩
-        have hdist : dist (normProfile H.G (u : ℂ)) (psiTilde prob (c n) (gs0 n) (u : ℂ)) < δ_K / 2 :=
-          hU0 (u : ℂ) hu_cb
-        rw [dist_eq_norm] at hdist
-        have hre := (Complex.abs_re_le_norm _).trans hdist.le
-        rw [Complex.sub_re] at hre
-        have hψ_ge : δ_K / 2 ≤ (psiTilde prob (c n) (gs0 n) (u : ℂ)).re := by linarith [(abs_le.mp hre).2]
-        have hu_diff_bd : uB - u ≤ r + r_loc + pad := by
-          have h1 := (abs_lt.mp huB_loc).2
-          have h2 := (abs_le.mp hu_close).1
-          linarith
-        have hmul_le : (δ_K / (2 * (r + r_loc + pad))) * (uB - u) ≤ δ_K / 2 := by
-          have hr_den : 0 < 2 * (r + r_loc + pad) := by positivity
-          calc (δ_K / (2 * (r + r_loc + pad))) * (uB - u)
-              ≤ (δ_K / (2 * (r + r_loc + pad))) * (r + r_loc + pad) :=
-                mul_le_mul_of_nonneg_left hu_diff_bd (by positivity)
-            _ = δ_K / 2 := by field_simp [(by positivity : r + r_loc + pad ≠ 0)]
-        exact (mul_le_mul_of_nonneg_right (min_le_right _ _) (sub_nonneg.mpr hu_le_uB)).trans (hmul_le.trans hψ_ge)
-    have hgs_eq := gs_div_two_pi_eq_jacRatio prob hc_pos hsh12 ht_pos hwe.1 hwe.2.1 hu_vac hΔt
-    have hjac := (hjac_bds hjac_c ht_pos hu_win hu_vac).1
-    have hsw_pos : 0 < spectralWeight prob (c n) t := spectralWeight_pos hc_pos hsh12 ht_pos
-    have ht_max : max (t - B n) 0 = t - B n := max_eq_left (sub_nonneg.mpr (mem_Ici.mp htB))
-    rw [ht_max, hgs_eq]
-    have hc13_pos : 0 < (c n) ^ ((1 : ℝ) / 3) := Real.rpow_pos_of_pos hc_pos _
-    have hprod_le : (t - B n) * spectralWeight prob (c n) t ≤
-        (C_d * (c n) ^ ((1 : ℝ) / 3) * (uB - u)) * spectralWeight prob (c n) t :=
-      mul_le_mul_of_nonneg_right hmvt hsw_pos.le
-    have hprod_le2 : (C_d * (c n) ^ ((1 : ℝ) / 3) * (uB - u)) * spectralWeight prob (c n) t ≤
-        (C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3) *
-          (jacRatio (c n) t * spectralWeight prob (c n) t * (psiTilde prob (c n) (gs0 n) (u : ℂ)).re) := by
-      have h1 : (uB - u) ≤ (1 / (jac_lo * c_low)) * (jacRatio (c n) t * (psiTilde prob (c n) (gs0 n) (u : ℂ)).re) := by
-        have hψ_nn : 0 ≤ (psiTilde prob (c n) (gs0 n) (u : ℂ)).re :=
-          (mul_nonneg hclow_pos.le (sub_nonneg.mpr hu_le_uB)).trans hψ_lb
-        have hstep1 : c_low * (uB - u) * jac_lo ≤ (psiTilde prob (c n) (gs0 n) (u : ℂ)).re * jacRatio (c n) t :=
-          mul_le_mul hψ_lb hjac hjac_lo_pos.le hψ_nn
-        calc uB - u = (c_low * (uB - u) * jac_lo) / (jac_lo * c_low) := by
-              field_simp [hjac_lo_pos.ne', hclow_pos.ne']
-          _ ≤ ((psiTilde prob (c n) (gs0 n) (u : ℂ)).re * jacRatio (c n) t) / (jac_lo * c_low) :=
-              div_le_div_of_nonneg_right hstep1 (mul_pos hjac_lo_pos hclow_pos).le
-          _ = (1 / (jac_lo * c_low)) * (jacRatio (c n) t * (psiTilde prob (c n) (gs0 n) (u : ℂ)).re) := by ring
-      calc (C_d * (c n) ^ ((1 : ℝ) / 3) * (uB - u)) * spectralWeight prob (c n) t
-          = C_d * (c n) ^ ((1 : ℝ) / 3) * spectralWeight prob (c n) t * (uB - u) := by ring
-        _ ≤ C_d * (c n) ^ ((1 : ℝ) / 3) * spectralWeight prob (c n) t *
-              ((1 / (jac_lo * c_low)) * (jacRatio (c n) t * (psiTilde prob (c n) (gs0 n) (u : ℂ)).re)) :=
-            mul_le_mul_of_nonneg_left h1 (by positivity)
-        _ = (C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3) *
-              (jacRatio (c n) t * spectralWeight prob (c n) t * (psiTilde prob (c n) (gs0 n) (u : ℂ)).re) := by ring
-    exact hprod_le.trans hprod_le2
-  have hsplit_W : ∫ t in W n, max (t - B n) 0 * spectralWeight prob (c n) t ∂meas.ν =
-      ∫ t in W n ∩ Ici (B n), max (t - B n) 0 * spectralWeight prob (c n) t ∂meas.ν := by
-    have hunion : W n = (W n ∩ Ici (B n)) ∪ (W n ∩ (Ici (B n))ᶜ) := (Set.inter_union_compl (W n) (Ici (B n))).symm
-    have hdisj : Disjoint (W n ∩ Ici (B n)) (W n ∩ (Ici (B n))ᶜ) :=
-      disjoint_compl_right.mono Set.inter_subset_right Set.inter_subset_right
-    have hint1 : IntegrableOn (fun t => max (t - B n) 0 * spectralWeight prob (c n) t)
-        (W n ∩ Ici (B n)) meas.ν := hint_W.mono_set Set.inter_subset_left
-    have hint2 : IntegrableOn (fun t => max (t - B n) 0 * spectralWeight prob (c n) t)
-        (W n ∩ (Ici (B n))ᶜ) meas.ν := hint_W.mono_set Set.inter_subset_left
-    have hzero : ∫ t in W n ∩ (Ici (B n))ᶜ, max (t - B n) 0 * spectralWeight prob (c n) t ∂meas.ν = 0 := by
-      refine setIntegral_eq_zero_of_forall_eq_zero fun t ht => ?_
-      have hlt : t < B n := not_le.mp ht.2
-      rw [max_eq_right (sub_nonpos.mpr hlt.le), zero_mul]
-    conv_lhs => rw [hunion]
-    rw [setIntegral_union hdisj (hW_meas.inter measurableSet_Ici.compl) hint1 hint2, hzero, add_zero]
-  have hint_WI : IntegrableOn (fun t => max (t - B n) 0 * spectralWeight prob (c n) t) (W n ∩ Ici (B n)) meas.ν :=
-    hint_W.mono_set Set.inter_subset_left
-  have hint_gs_div : IntegrableOn (fun t => gs0 n t / (2 * Real.pi)) (Ici (B n)) meas.ν :=
-    hint_IciB.div_const _
-  have hc13_pos : 0 < (c n) ^ ((1 : ℝ) / 3) := Real.rpow_pos_of_pos hc_pos _
-  rw [hsplit_W]
-  calc ∫ t in W n ∩ Ici (B n), max (t - B n) 0 * spectralWeight prob (c n) t ∂meas.ν
-      ≤ ∫ t in W n ∩ Ici (B n),
-          ((C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3)) * (gs0 n t / (2 * Real.pi)) ∂meas.ν := by
-          refine setIntegral_mono_on hint_WI ((hint_gs_div.mono_set Set.inter_subset_right).const_mul _)
-            (hW_meas.inter measurableSet_Ici) (fun t ht => by simpa [mul_assoc] using h_pt t ht)
-    _ = ((C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3)) *
-          ∫ t in W n ∩ Ici (B n), gs0 n t / (2 * Real.pi) ∂meas.ν := integral_const_mul _ _
-    _ ≤ ((C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3)) *
-          ∫ t in Ici (B n), gs0 n t / (2 * Real.pi) ∂meas.ν := by
-          refine mul_le_mul_of_nonneg_left (setIntegral_mono_set hint_gs_div ?_
-            (Eventually.of_forall Set.inter_subset_right)) (by positivity)
-          filter_upwards [ae_restrict_mem measurableSet_Ici] with t ht
-          exact div_nonneg (hwe.2.2.2 t (Or.inr ht)) Real.two_pi_pos.le
-    _ ≤ ((C_d / (jac_lo * c_low)) * (c n) ^ ((1 : ℝ) / 3)) * (C_pos * η n / (c n) ^ ((1 : ℝ) / 3)) :=
-          mul_le_mul_of_nonneg_left h_gs_int (by positivity)
-    _ = ((C_d / (jac_lo * c_low)) * C_pos) * η n := by field_simp [hc13_pos.ne']
-    _ ≤ C_r * η n := mul_le_mul_of_nonneg_right (by dsimp [C_r]; linarith) hnn
+  obtain ⟨C_r, hCr, hres⟩ := hb_mass_first_moment_of_pairing H CD hc hB_tend hη_nn hr_pos hr_a hr_b hr_sep
+    adm g weight (fun n => psiTilde prob (c n) (g n)) hsign hzero hweight hrepr
+    (fun R hR => let ⟨hD, h₀, h₁, _⟩ := hbl R hR.le; ⟨hD, h₀, h₁⟩) hbound
+  exact ⟨C_r, hCr, hres.mono fun _ h m hm => h m.ν ⟨m, rfl, hm⟩⟩
 
 /-- Second-moment bound at a double node `CD.z k ∉ H.S` (`dsl:hb-mass`, `|t - t^*_{k,n}|^2` moment):
 for any sequence `tStar` pinning the double zero of weak extremals near `CD.z k` and any isolating

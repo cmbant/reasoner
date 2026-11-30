@@ -186,34 +186,29 @@ theorem one_level_near_opt_first_moment (prob : FixedWeightProblem)
 
 /-! ### 3. `dsl:near-opt-mass`: raw first-cluster mass for exponentially near-optimal spectra -/
 
-/-- Helper: uniform prefactor ratio bound comparing `2π V(c/12, t) J_c(t)` and `2π V(c/12, B) J_c(B)`
-via `cardyV_asymptotic_real` and continuity at `ξ_*`. -/
-private lemma cardy_pref_ratio_tendsto (prob : FixedWeightProblem) {c B : ℕ → ℝ}
-    (hc : Tendsto c atTop atTop) (hB : Tendsto (fun n => uAiry (c n) (B n)) atTop (𝓝 (airyZero 1)))
+/-- The ratio of the Cardy--Jacobian factors on a fixed Airy window, after removing
+its explicit exponential. Only the real asymptotic and positivity are needed. -/
+lemma cardy_pref_ratio_tendsto_of_asymptotic (V : ℝ → ℝ → ℝ) (w : ℕ) (A : ℝ → ℝ)
+    (hA_cont : Continuous A) (hA_pos : 0 < A xiStar)
+    (hV_as : ∃ E c₀ : ℝ, 0 ≤ E ∧ ∀ {c x : ℝ}, c₀ ≤ c → xiStar / 2 ≤ x →
+      |V (c / 12) (c * x ^ 2 / 3) / ((2 * x) ^ (w - 1) * besselAs (c * (2 * Real.pi * x / 3))) -
+        A x| ≤ E / c)
+    {c B : ℕ → ℝ} (hc : Tendsto c atTop atTop)
+    (hV_pos : ∀ᶠ n in atTop, ∀ t > 0, 0 < V (c n / 12) t)
+    (hB : Tendsto (fun n => uAiry (c n) (B n)) atTop (𝓝 (airyZero 1)))
     (r : ℝ) :
     ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ t : ℝ, 0 < t → |uAiry (c n) t - airyZero 1| ≤ r →
-      0 < prob.cardyV (c n / 12) (B n) ∧ 0 < jAiry (c n) (B n) ∧
-      |((2 * Real.pi * prob.cardyV (c n / 12) t * jAiry (c n) t) /
-          (2 * Real.pi * prob.cardyV (c n / 12) (B n) * jAiry (c n) (B n))) /
+      0 < V (c n / 12) (B n) ∧ 0 < jAiry (c n) (B n) ∧
+      |((2 * Real.pi * V (c n / 12) t * jAiry (c n) t) /
+          (2 * Real.pi * V (c n / 12) (B n) * jAiry (c n) (B n))) /
           Real.exp (c n * (2 * Real.pi / 3 * (Real.sqrt (3 * t / c n) - Real.sqrt (3 * B n / c n)))) - 1| ≤ ε := by
   intro ε hε
   let M : ℝ := |airyZero 1| + |r| + 1
   have hx0 : 0 < xiStar / 2 := half_pos xiStar_pos
-  obtain ⟨C_V, _, hV_as⟩ := cardyV_asymptotic_real prob hx0
-  obtain ⟨hq0_pos, -⟩ := nullPoly_exp_bounds prob hx0
-  have hQ_pos : 0 < prob.nullPoly (Real.exp (-4 * Real.pi * xiStar)) := by
-    have := (nullPoly_exp_bounds prob hx0).2 (x := xiStar) (by linarith [xiStar_pos])
-    linarith [hq0_pos]
-  let P_fn : ℝ → ℝ := fun x =>
-    prob.nullPoly (Real.exp (-4 * Real.pi * x)) * (2 * Real.sqrt x * (2 * x) ^ (prob.w - 1))
-  have hP_cont : Continuous P_fn := by
-    have hQ_cont : Continuous (fun y : ℝ => prob.nullPoly (Real.exp (-4 * Real.pi * y))) := by
-      have heq : (fun y : ℝ => prob.nullPoly (Real.exp (-4 * Real.pi * y))) =
-          fun y : ℝ => (nullPolyExpC prob (Complex.ofReal y)).re := by
-        ext y; exact congrArg Complex.re (nullPolyExpC_ofReal prob y).symm
-      rw [heq]
-      exact Complex.continuous_re.comp ((nullPolyExpC_entire prob).continuous.comp Complex.continuous_ofReal)
-    exact hQ_cont.mul ((continuous_const.mul Real.continuous_sqrt).mul ((continuous_const.mul continuous_id).pow _))
+  obtain ⟨C_V, c₀, hCV_nn, hV_as⟩ := hV_as
+  let P_fn : ℝ → ℝ := fun x => A x * (2 * Real.sqrt x * (2 * x) ^ (w - 1))
+  have hP_cont : Continuous P_fn :=
+    hA_cont.mul ((continuous_const.mul Real.continuous_sqrt).mul ((continuous_const.mul continuous_id).pow _))
   have hP_pos : 0 < P_fn xiStar := by
     have := xiStar_pos
     dsimp [P_fn]; positivity
@@ -235,18 +230,15 @@ private lemma cardy_pref_ratio_tendsto (prob : FixedWeightProblem) {c B : ℕ �
     have := hB.eventually (Metric.ball_mem_nhds (airyZero 1) zero_lt_one)
     filter_upwards [this] with n hn
     rw [Real.dist_eq] at hn; exact hn.le
-  let F_top : ℝ := 2 * Real.sqrt (3 * xiStar / 2) * (3 * xiStar) ^ (prob.w - 1)
+  let F_top : ℝ := 2 * Real.sqrt (3 * xiStar / 2) * (3 * xiStar) ^ (w - 1)
   have hF_top_pos : 0 < F_top := by
     have := xiStar_pos
     dsimp [F_top]; positivity
-  filter_upwards [hc.eventually_ge_atTop (max 1 (24 * prob.totalShift)), hB_pos, huc_err, h2M_ev,
+  filter_upwards [hc.eventually_ge_atTop c₀, hc.eventually_gt_atTop 0, hV_pos, hB_pos, huc_err, h2M_ev,
     hc_CV.eventually (gt_mem_nhds (show 0 < P_fn xiStar * (δ_main / 4) / F_top by
       dsimp [δ_main]; positivity))]
-    with n hcm hBn huc hBM hCV t ht htu
-  have hcn_pos : 0 < c n := lt_of_lt_of_le (by linarith [le_max_left (1 : ℝ) (24 * prob.totalShift)]) hcm
-  have hsh12 : prob.totalShift ≤ c n / 12 := by
-    have := (le_max_right (1 : ℝ) (24 * prob.totalShift)).trans hcm; linarith
-  refine ⟨prob.cardyV_pos hsh12 hBn, jAiry_pos hcn_pos hBn, ?_⟩
+    with n hcm hcn_pos hV_pos hBn huc hBM hCV t ht htu
+  refine ⟨hV_pos _ hBn, jAiry_pos hcn_pos hBn, ?_⟩
   have hbd_u : ∀ s : ℝ, |uAiry (c n) s - airyZero 1| ≤ max |r| 1 → |uAiry (c n) s| ≤ M := by
     intro s hs
     have htri : |uAiry (c n) s| ≤ |uAiry (c n) s - airyZero 1| + |airyZero 1| := by
@@ -271,7 +263,7 @@ private lemma cardy_pref_ratio_tendsto (prob : FixedWeightProblem) {c B : ℕ �
   -- Factor `2π V(c/12, s) J(s)` cleanly at any `s > 0` with `x(s) ≥ xiStar / 2`:
   have hfac : ∀ s : ℝ, 0 < s → |uAiry (c n) s| ≤ M →
       ∃ F_s : ℝ,
-        2 * Real.pi * prob.cardyV (c n / 12) s * jAiry (c n) s =
+        2 * Real.pi * V (c n / 12) s * jAiry (c n) s =
           (c n) ^ (-(1 / 6 : ℝ)) / (Real.sqrt 3 * betaTip) * F_s *
             Real.exp (c n * (2 * Real.pi * Real.sqrt (3 * s / c n) / 3)) ∧
         |F_s - P_fn xiStar| ≤ P_fn xiStar * (δ_main / 2) := by
@@ -285,13 +277,13 @@ private lemma cardy_pref_ratio_tendsto (prob : FixedWeightProblem) {c B : ℕ �
       dsimp [xs]; rw [Real.sq_sqrt (by positivity)]; field_simp [hcn_pos.ne']
     have hV_err := hV_as hcm hxs_lo
     rw [hs_eq] at hV_err
-    let Q_s : ℝ := prob.cardyV (c n / 12) s /
-      ((2 * xs) ^ (prob.w - 1) * besselAs (c n * (2 * Real.pi * xs / 3)))
-    have hQ_cont_err : |prob.cardyV (c n / 12) s /
-        ((2 * xs) ^ (prob.w - 1) * besselAs (c n * (2 * Real.pi * xs / 3))) -
-        prob.nullPoly (Real.exp (-4 * Real.pi * xs))| ≤ C_V / c n := hV_err
-    let F_s : ℝ := Q_s * (2 * Real.sqrt xs * (2 * xs) ^ (prob.w - 1))
-    have hF_eq : 2 * Real.pi * prob.cardyV (c n / 12) s * jAiry (c n) s =
+    let Q_s : ℝ := V (c n / 12) s /
+      ((2 * xs) ^ (w - 1) * besselAs (c n * (2 * Real.pi * xs / 3)))
+    have hQ_cont_err : |V (c n / 12) s /
+        ((2 * xs) ^ (w - 1) * besselAs (c n * (2 * Real.pi * xs / 3))) -
+        A xs| ≤ C_V / c n := hV_err
+    let F_s : ℝ := Q_s * (2 * Real.sqrt xs * (2 * xs) ^ (w - 1))
+    have hF_eq : 2 * Real.pi * V (c n / 12) s * jAiry (c n) s =
         (c n) ^ (-(1 / 6 : ℝ)) / (Real.sqrt 3 * betaTip) * F_s *
           Real.exp (c n * (2 * Real.pi * xs / 3)) := by
       have hc16 : (c n) ^ (1 / 3 : ℝ) / Real.sqrt (c n) = (c n) ^ (-(1 / 6 : ℝ)) := by
@@ -309,7 +301,7 @@ private lemma cardy_pref_ratio_tendsto (prob : FixedWeightProblem) {c B : ℕ �
             Real.exp (c n * (2 * Real.pi * xs / 3)) := by
         unfold besselAs; rw [hsqrt_b, div_div_eq_mul_div]; ring
       have hj_eq : jAiry (c n) s = 2 * xs * (c n) ^ ((1 : ℝ) / 3) / (3 * betaTip) := rfl
-      have hden_pos : 0 < (2 * xs) ^ (prob.w - 1) * besselAs (c n * (2 * Real.pi * xs / 3)) :=
+      have hden_pos : 0 < (2 * xs) ^ (w - 1) * besselAs (c n * (2 * Real.pi * xs / 3)) :=
         mul_pos (pow_pos (by positivity) _) (besselAs_pos (by positivity))
       dsimp [F_s, Q_s]
       rw [← hc16, hj_eq, hbessel]
@@ -318,29 +310,27 @@ private lemma cardy_pref_ratio_tendsto (prob : FixedWeightProblem) {c B : ℕ �
         (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3)).ne',
         (Real.rpow_pos_of_pos hcn_pos ((1 : ℝ) / 3)).ne',
         (Real.exp_pos (c n * (2 * Real.pi * xs / 3))).ne',
-        (pow_pos (by positivity : 0 < 2 * xs) (prob.w - 1)).ne']
+        (pow_pos (by positivity : 0 < 2 * xs) (w - 1)).ne']
       rw [Real.sq_sqrt hxs_pos.le, Real.sq_sqrt (by norm_num)]
       ring
     -- Bound `|F_s - P_fn xiStar| ≤ |Q_s - Q(e^{-4π xs})| * (...) + |P_fn xs - P_fn xiStar|`:
     have hP_xs := hδx_uc (by simpa [Real.dist_eq] using lt_of_lt_of_le hxd (min_le_right _ _))
     rw [Real.dist_eq] at hP_xs
-    have hQ_xs_le : |Q_s - prob.nullPoly (Real.exp (-4 * Real.pi * xs))| ≤ C_V / c n := hQ_cont_err
+    have hQ_xs_le : |Q_s - A xs| ≤ C_V / c n := hQ_cont_err
     have hQ_diff : F_s - P_fn xs =
-        (Q_s - prob.nullPoly (Real.exp (-4 * Real.pi * xs))) * (2 * Real.sqrt xs * (2 * xs) ^ (prob.w - 1)) := by
+        (Q_s - A xs) * (2 * Real.sqrt xs * (2 * xs) ^ (w - 1)) := by
       dsimp [F_s, P_fn]; ring
     have h_tri : |F_s - P_fn xiStar| ≤ |F_s - P_fn xs| + |P_fn xs - P_fn xiStar| := by
       calc |F_s - P_fn xiStar| = |(F_s - P_fn xs) + (P_fn xs - P_fn xiStar)| := by ring_nf
         _ ≤ _ := abs_add_le _ _
-    have h_mul_pos : 0 < 2 * Real.sqrt xs * (2 * xs) ^ (prob.w - 1) := by positivity
-    -- Wait: to keep `(2 * √xs * (2xs)^{w-1}) * (C_V / c_n)` tiny without bounding `√xs (2xs)^{w-1}` with `w`,
-    -- just compare `P_fn xiStar * (δ_main / 4)` using continuity / uniform bound on `[xiStar / 2, 3 * xiStar / 2]`!
+    have h_mul_pos : 0 < 2 * Real.sqrt xs * (2 * xs) ^ (w - 1) := by positivity
     have hxs_hi : xs ≤ 3 * xiStar / 2 := by
       have := (abs_lt.mp (lt_of_lt_of_le hxd (min_le_left _ _))).2; linarith
-    have h_factor_bd : 2 * Real.sqrt xs * (2 * xs) ^ (prob.w - 1) ≤ F_top := by
+    have h_factor_bd : 2 * Real.sqrt xs * (2 * xs) ^ (w - 1) ≤ F_top := by
       have hsq_le : Real.sqrt xs ≤ Real.sqrt (3 * xiStar / 2) := Real.sqrt_le_sqrt hxs_hi
       have hxs2_pos : 0 < 2 * xs := by positivity
       have h2xs_hi : 2 * xs ≤ 3 * xiStar := by linarith
-      have hrpow_le : (2 * xs) ^ (prob.w - 1) ≤ (3 * xiStar) ^ (prob.w - 1) :=
+      have hrpow_le : (2 * xs) ^ (w - 1) ≤ (3 * xiStar) ^ (w - 1) :=
         pow_le_pow_left₀ hxs2_pos.le h2xs_hi _
       dsimp [F_top]
       exact mul_le_mul (mul_le_mul_of_nonneg_left hsq_le zero_le_two) hrpow_le (by positivity) (by positivity)
@@ -363,8 +353,8 @@ private lemma cardy_pref_ratio_tendsto (prob : FixedWeightProblem) {c B : ℕ �
   have hexp_B_ne : Real.exp (c n * (2 * Real.pi * Real.sqrt (3 * B n / c n) / 3)) ≠ 0 := (Real.exp_pos _).ne'
   have hexp_diff_ne : Real.exp (c n * (2 * Real.pi / 3 * (Real.sqrt (3 * t / c n) - Real.sqrt (3 * B n / c n)))) ≠ 0 :=
     (Real.exp_pos _).ne'
-  have hid : ((2 * Real.pi * prob.cardyV (c n / 12) t * jAiry (c n) t) /
-      (2 * Real.pi * prob.cardyV (c n / 12) (B n) * jAiry (c n) (B n))) /
+  have hid : ((2 * Real.pi * V (c n / 12) t * jAiry (c n) t) /
+      (2 * Real.pi * V (c n / 12) (B n) * jAiry (c n) (B n))) /
       Real.exp (c n * (2 * Real.pi / 3 * (Real.sqrt (3 * t / c n) - Real.sqrt (3 * B n / c n)))) =
       F_t / F_B := by
     rw [hFt_eq, hFB_eq]
@@ -397,6 +387,29 @@ private lemma cardy_pref_ratio_tendsto (prob : FixedWeightProblem) {c B : ℕ �
     _ = 2 * δ_main := by field_simp [hP_pos.ne']
     _ ≤ ε := by dsimp [δ_main]; linarith [min_le_right (1 / 2) (ε / (4 * (1 + 2)))]
 
+private lemma cardy_pref_ratio_tendsto (prob : FixedWeightProblem) {c B : ℕ → ℝ}
+    (hc : Tendsto c atTop atTop) (hB : Tendsto (fun n => uAiry (c n) (B n)) atTop (𝓝 (airyZero 1)))
+    (r : ℝ) :
+    ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ t : ℝ, 0 < t → |uAiry (c n) t - airyZero 1| ≤ r →
+      0 < prob.cardyV (c n / 12) (B n) ∧ 0 < jAiry (c n) (B n) ∧
+      |((2 * Real.pi * prob.cardyV (c n / 12) t * jAiry (c n) t) /
+          (2 * Real.pi * prob.cardyV (c n / 12) (B n) * jAiry (c n) (B n))) /
+          Real.exp (c n * (2 * Real.pi / 3 * (Real.sqrt (3 * t / c n) - Real.sqrt (3 * B n / c n)))) - 1| ≤ ε := by
+  let A : ℝ → ℝ := fun x => prob.nullPoly (Real.exp (-4 * Real.pi * x))
+  have hA_cont : Continuous A := by
+    have heq : A = fun x : ℝ => (nullPolyExpC prob (x : ℂ)).re := funext fun x =>
+      congrArg Complex.re (nullPolyExpC_ofReal prob x).symm
+    rw [heq]
+    exact Complex.continuous_re.comp ((nullPolyExpC_entire prob).continuous.comp Complex.continuous_ofReal)
+  obtain ⟨hA_lo, hA_bd⟩ := nullPoly_exp_bounds prob (half_pos xiStar_pos)
+  have hA_pos : 0 < A xiStar := lt_of_lt_of_le hA_lo (hA_bd (half_le_self xiStar_pos.le)).1
+  obtain ⟨E, hE, hV⟩ := cardyV_asymptotic_real prob (half_pos xiStar_pos)
+  have hV_pos : ∀ᶠ n in atTop, ∀ t > 0, 0 < prob.cardyV (c n / 12) t := by
+    filter_upwards [hc.eventually_ge_atTop (12 * prob.totalShift)] with n hn t ht
+    exact prob.cardyV_pos (by linarith only [hn]) ht
+  exact cardy_pref_ratio_tendsto_of_asymptotic prob.cardyV prob.w A hA_cont hA_pos
+    ⟨E, max 1 (24 * prob.totalShift), hE, hV⟩ hc hV_pos hB r
+
 /-- Convexity bound on `[0, D]`: for `0 ≤ y ≤ D`, `exp(y) - 1 ≤ (exp(D) / D) * y` whenever `0 < D`. -/
 private lemma exp_sub_one_le_div_mul {y D : ℝ} (hy0 : 0 ≤ y) (hyD : y ≤ D) (hD : 0 < D) :
     Real.exp y - 1 ≤ (Real.exp D / D) * y := by
@@ -416,79 +429,43 @@ private lemma exp_sub_one_le_div_mul {y D : ℝ} (hy0 : 0 ≤ y) (hyD : y ≤ D)
     _ ≤ θ * Real.exp D := mul_le_mul_of_nonneg_left h2 hθ0
     _ = (Real.exp D / D) * y := by dsimp [θ]; ring
 
-private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
-    (hr_pos : 0 < r) (hr_sep : r < |airyZero 1 - airyZero 2|)
-    (hγ : 2 * Real.pi * r / (3 * betaTip) < γ)
-    {c η : ℕ → ℝ} (hc : Tendsto c atTop atTop)
+/-- The terminal-window conversion from normalized spectral mass to raw mass.
+The measure, Cardy asymptotic and first-moment estimate enter as independent inputs. -/
+lemma one_level_d1_exact_of_first_moment (V : ℝ → ℝ → ℝ) {r γ : ℝ}
+    (hr_pos : 0 < r) (hγ : 2 * Real.pi * r / (3 * betaTip) < γ)
+    {c η threshold : ℕ → ℝ} (hc : Tendsto c atTop atTop)
+    (hB_tend : Tendsto (fun n => uAiry (c n) (threshold n)) atTop (𝓝 (airyZero 1)))
     (hη_bd : ∀ᶠ n in atTop, 0 ≤ η n ∧ η n ≤ Real.exp (-γ * (c n) ^ ((1 : ℝ) / 3)))
-    (ν_seq : ℕ → Measure ℝ)
-    (hν : ∀ᶠ n in atTop, ∃ meas : AdmissibleCrossingMeasure prob (c n / 12),
-      ν_seq n = meas.ν ∧ meas.ν (Ici (prob.T_V (c n) - η n))ᶜ = 0) :
+    (hη_tend0 : Tendsto η atTop (𝓝 0))
+    (hτ_pos : ∀ᶠ n in atTop, 0 < threshold n - η n)
+    (ν_seq μ : ℕ → Measure ℝ)
+    (hν : ∀ᶠ n in atTop, ν_seq n (Ici (threshold n - η n))ᶜ = 0)
+    (hν_fin : ∀ᶠ n in atTop, ∀ t, ν_seq n (Icc 0 t) < ∞)
+    (hV_cont : ∀ a, Continuous (V a))
+    (hV_pos : ∀ᶠ n in atTop, ∀ t > 0, 0 < V (c n / 12) t)
+    (hμ : ∀ n, μ n = (((ν_seq n).restrict (Ioi 0)).withDensity
+      (fun t => ENNReal.ofReal (1 / (2 * Real.pi * V (c n / 12) t * jAiry (c n) t)))).map (uAiry (c n)))
+    (hμ_Ioo_tend : Tendsto (fun n => (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal)
+      atTop (𝓝 (airyNodeWeight 0)))
+    (hpref : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ t : ℝ, 0 < t → |uAiry (c n) t - airyZero 1| ≤ r →
+      0 < V (c n / 12) (threshold n) ∧ 0 < jAiry (c n) (threshold n) ∧
+      |((2 * Real.pi * V (c n / 12) t * jAiry (c n) t) /
+          (2 * Real.pi * V (c n / 12) (threshold n) * jAiry (c n) (threshold n))) /
+          Real.exp (c n * (2 * Real.pi / 3 * (Real.sqrt (3 * t / c n) - Real.sqrt (3 * threshold n / c n)))) - 1| ≤ ε)
+    {C_r : ℝ} (hCr_pos : 0 < C_r)
+    (h_mom : ∀ᶠ n in atTop,
+      let W := {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - airyZero 1| ≤ r}
+      let f := fun t => max (t - threshold n) 0 * (1 / (2 * Real.pi * V (c n / 12) t * jAiry (c n) t))
+      IntegrableOn f W (ν_seq n) ∧ ∫ t in W, f t ∂(ν_seq n) ≤ C_r * η n) :
     Tendsto (fun n => (ν_seq n {t : ℝ | |uAiry (c n) t - airyZero 1| < r}).toReal /
-        (2 * Real.pi * prob.cardyV (c n / 12) (prob.T_V (c n)) *
-          jAiry (c n) (prob.T_V (c n))))
+        (2 * Real.pi * V (c n / 12) (threshold n) * jAiry (c n) (threshold n)))
       atTop (𝓝 (airyNodeWeight 0)) := by
-  classical
-  have hγ_pos : 0 < γ := lt_of_le_of_lt (by have := betaTip_pos; positivity) hγ
-  have hη_nn : ∀ᶠ n in atTop, 0 ≤ η n := hη_bd.mono fun _ h => h.1
-  have hη_tend0 : Tendsto η atTop (𝓝 0) := by
-    have hpow : Tendsto (fun n => (c n) ^ ((1 : ℝ) / 3)) atTop atTop :=
-      (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 3)).comp hc
-    have hexp0 : Tendsto (fun n => Real.exp (-γ * (c n) ^ ((1 : ℝ) / 3))) atTop (𝓝 0) := by
-      have hneg : Tendsto (fun n => -γ * (c n) ^ ((1 : ℝ) / 3)) atTop atBot :=
-        (Filter.Tendsto.const_mul_atTop_of_neg (neg_lt_zero.mpr hγ_pos) hpow)
-      exact Real.tendsto_exp_atBot.comp hneg
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hexp0
-      hη_nn (hη_bd.mono fun _ h => h.2)
-  have hη_o : Tendsto (fun n => η n / (c n) ^ ((1 : ℝ) / 3)) atTop (𝓝 0) := by
-    have hc13 : Tendsto (fun n => (c n) ^ ((1 : ℝ) / 3)) atTop atTop :=
-      (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 3)).comp hc
-    simpa using hη_tend0.div_atTop hc13
-  have hvag := near_opt_isVagueLimit prob hc hη_o hν
-  -- Shifted index `N₀` where `spectralMeasure prob (c n) (ν_seq n)` is locally finite:
-  have hτ_pos : ∀ᶠ n in atTop, 0 < prob.T_V (c n) - η n := by
-    obtain ⟨c₁, D, -, _, hlo⟩ := fixedWeightLowerBoundInput_of_problem prob
-    have hxi : 0 < xiBar := by unfold xiBar; have := xiStar_pos; positivity
-    have hA : 0 ≤ Aopt := by unfold Aopt; have := cStar_pos; positivity
-    filter_upwards [hc.eventually_ge_atTop c₁, hc.eventually_gt_atTop 0,
-      hη_tend0.eventually (gt_mem_nhds zero_lt_one),
-      (Tendsto.const_mul_atTop hxi hc).eventually_gt_atTop (1 + D)] with n hcn hcpos hη1 hTb
-    have htv := hlo hcn
-    have hAc : 0 ≤ Aopt * (c n) ^ ((1 : ℝ) / 3) := mul_nonneg hA (Real.rpow_pos_of_pos hcpos _).le
-    unfold TStar at htv; linarith
-  have hev_setup : ∀ᶠ n in atTop,
-      0 < c n ∧ prob.totalShift ≤ c n / 12 ∧ 0 < prob.T_V (c n) - η n ∧
-      ∃ meas : AdmissibleCrossingMeasure prob (c n / 12),
-        ν_seq n = meas.ν ∧ meas.ν (Ici (prob.T_V (c n) - η n))ᶜ = 0 :=
-    ((hc.eventually_gt_atTop 0).and ((hc.eventually_ge_atTop (12 * prob.totalShift)).mono
-      (fun _ h => by linarith))).and (hτ_pos.and hν) |>.mono fun n ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩ =>
-      ⟨h1, h2, h3, h4⟩
-  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp hev_setup
-  let μ_sh : ℕ → Measure ℝ := fun j => spectralMeasure prob (c (j + N₀)) (ν_seq (j + N₀))
-  have hμ_loc : ∀ j, IsLocallyFiniteMeasure (μ_sh j) := fun j => by
-    have h := hN₀ (j + N₀) (Nat.le_add_left N₀ j)
-    obtain ⟨meas, h1, h2⟩ := h.2.2.2
-    have hgap : IsAtGap meas (prob.T_V (c (j + N₀)) - η (j + N₀)) :=
-      measure_mono_null (fun _ ht => not_le.mpr ht) h2
-    dsimp [μ_sh]
-    rw [h1]
-    exact isLocallyFiniteMeasure_spectralMeasure prob h.1 h.2.1 meas h.2.2.1 hgap
-  have hvag_sh : IsVagueLimit atTop μ_sh airyMeasure := fun g hg hcs =>
-    (tendsto_add_atTop_iff_nat N₀).mpr (hvag g hg hcs)
-  have hwin_mass_sh := vague_first_node_mass_of_lt hvag_sh hr_pos hr_sep
-  have hμ_Ioo_tend : Tendsto (fun n => (spectralMeasure prob (c n) (ν_seq n)
-      (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal) atTop (𝓝 (airyNodeWeight 0)) :=
-    (tendsto_add_atTop_iff_nat N₀).mp hwin_mass_sh.1
-  -- Moment bound + parameters for exponential error on `[T_V - η, ∞)`:
-  obtain ⟨C_r, hCr_pos, h_mom⟩ := one_level_near_opt_first_moment prob hc hη_nn hη_o hr_pos hr_sep
   let γ' : ℝ := (2 * Real.pi * r / (3 * betaTip) + γ) / 2
   have hγ'_lo : 2 * Real.pi * r / (3 * betaTip) < γ' := by dsimp [γ']; linarith
   have hγ'_hi : γ' < γ := by dsimp [γ']; linarith
   have hγ'_pos : 0 < γ' := lt_of_le_of_lt (by have := betaTip_pos; positivity) hγ'_lo
   let δ_u : ℝ := (γ' - 2 * Real.pi * r / (3 * betaTip)) * (3 * betaTip) / (2 * Real.pi)
   have hδu_pos : 0 < δ_u := by have := betaTip_pos; dsimp [δ_u]; positivity
-  have hB_tend := uAiry_T_V_tendsto prob hc
-  have hpref := cardy_pref_ratio_tendsto prob hc hB_tend r
   obtain ⟨t_c0, _, ht_bds⟩ := uAiry_window_t_bounds (show 0 ≤ |airyZero 1| + r by positivity)
   have hu_t_bds := fun {n t : ℝ} (hc_ge : t_c0 ≤ n) (htp : 0 < t)
       (htu : |uAiry n t - airyZero 1| ≤ r) =>
@@ -496,11 +473,11 @@ private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
       calc |uAiry n t| = |(uAiry n t - airyZero 1) + airyZero 1| := by ring_nf
         _ ≤ |uAiry n t - airyZero 1| + |airyZero 1| := abs_add_le _ _
         _ ≤ |airyZero 1| + r := by linarith)
-  have h_B_u_bds := fun {n : ℕ} (hc_ge : t_c0 ≤ c n) (hBp : 0 < prob.T_V (c n))
-      (hBu : |uAiry (c n) (prob.T_V (c n)) - airyZero 1| ≤ r) =>
+  have h_B_u_bds := fun {n : ℕ} (hc_ge : t_c0 ≤ c n) (hBp : 0 < threshold n)
+      (hBu : |uAiry (c n) (threshold n) - airyZero 1| ≤ r) =>
     ht_bds hc_ge hBp (by
-      calc |uAiry (c n) (prob.T_V (c n))| =
-            |(uAiry (c n) (prob.T_V (c n)) - airyZero 1) + airyZero 1| := by ring_nf
+      calc |uAiry (c n) (threshold n)| =
+            |(uAiry (c n) (threshold n) - airyZero 1) + airyZero 1| := by ring_nf
         _ ≤ _ := (abs_add_le _ _).trans (by linarith))
   -- Main `dsl:D1-exact` convergence:
   rw [Metric.tendsto_nhds]
@@ -518,24 +495,22 @@ private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
   have h_lin_decay : Tendsto (fun n => η n * (2 * Real.pi / xiStar)) atTop (𝓝 0) := by
     simpa using hη_tend0.mul tendsto_const_nhds
   have hB_pos := eventually_pos_of_uAiry_tendsto hc hB_tend
-  filter_upwards [hc.eventually_ge_atTop (max t_c0 (max 1 (12 * prob.totalShift))), hB_pos,
-    hτ_pos, hν, hη_bd, h_mom, hpref ε_p (by positivity),
+  filter_upwards [hc.eventually_ge_atTop t_c0, hc.eventually_gt_atTop 0, hV_pos, hB_pos,
+    hτ_pos, hν, hν_fin, hη_bd, h_mom, hpref ε_p (by positivity),
     hB_tend.eventually (Metric.ball_mem_nhds (airyZero 1) (lt_min hr_pos hδu_pos)),
     hμ_Ioo_tend.eventually (Metric.ball_mem_nhds w₀ (by positivity : 0 < ε_m)),
     h_exp_decay.eventually (gt_mem_nhds (by positivity : 0 < ε / (8 * (1 + C_exp)))),
     h_lin_decay.eventually (gt_mem_nhds (by positivity : 0 < ε / (8 * (w₀ + 2)))),
     hpow_atTop.eventually_ge_atTop 1]
-    with n hc_ge hBn hτp hν_n hη_n hmom_n hpref_n hBu hμ_n hdec_n hlin_n hc13_ge
-  obtain ⟨meas, hν_eq, hν_supp⟩ := hν_n
-  rw [hν_eq]
-  have hmom_m := hmom_n meas hν_supp
-  have hcn_pos : 0 < c n := by
-    linarith [le_max_left (1 : ℝ) (12 * prob.totalShift), le_max_right t_c0 (max 1 (12 * prob.totalShift))]
-  have hsh12 : prob.totalShift ≤ c n / 12 := by
-    have := (le_max_right (1 : ℝ) (12 * prob.totalShift)).trans ((le_max_right t_c0 _).trans hc_ge)
-    linarith
-  have htc0 : t_c0 ≤ c n := (le_max_left _ _).trans hc_ge
-  let B : ℝ := prob.T_V (c n)
+    with n htc0 hcn_pos hV_n hBn hτp hν_supp hfin hη_n hmom_m hpref_n hBu hμ_n hdec_n hlin_n hc13_ge
+  let ν := ν_seq n
+  let sw := fun t => 1 / (2 * Real.pi * V (c n / 12) t * jAiry (c n) t)
+  have hsw_pos (t : ℝ) (ht : 0 < t) : 0 < sw t := by
+    have := hV_n t ht
+    have := jAiry_pos hcn_pos ht
+    dsimp only [sw]
+    positivity
+  let B : ℝ := threshold n
   let W_op : Set ℝ := {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - airyZero 1| < r}
   let W_cl : Set ℝ := {t ∈ Ioi (0 : ℝ) | |uAiry (c n) t - airyZero 1| ≤ r}
   have hW_op_eq_pre : W_op = uAiry (c n) ⁻¹' Ioo (airyZero 1 - r) (airyZero 1 + r) ∩ Ioi 0 := by
@@ -548,14 +523,14 @@ private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
     simp only [Set.mem_preimage, Set.mem_Icc, Set.mem_inter_iff, Set.mem_Ioi, Set.mem_ofPred_eq, abs_le, W_cl]
     exact ⟨fun h => ⟨⟨by linarith [h.2.1], by linarith [h.2.2]⟩, h.1⟩,
       fun h => ⟨h.2, ⟨by linarith [h.1.1], by linarith [h.1.2]⟩⟩⟩
-  have hW_ae : ({t : ℝ | |uAiry (c n) t - airyZero 1| < r} : Set ℝ) =ᵐ[meas.ν] W_op := by
-    have hae_pos : ∀ᵐ t ∂meas.ν, 0 < t := by
+  have hW_ae : ({t : ℝ | |uAiry (c n) t - airyZero 1| < r} : Set ℝ) =ᵐ[ν] W_op := by
+    have hae_pos : ∀ᵐ t ∂ν, 0 < t := by
       filter_upwards [measure_eq_zero_iff_ae_notMem.1 hν_supp] with t ht
       exact lt_of_lt_of_le hτp (not_not.mp ht)
     filter_upwards [hae_pos] with t ht
     simp only [Set.mem_ofPred_eq, W_op, Set.mem_Ioi]
     exact ⟨fun h => ⟨ht, h⟩, fun h => h.2⟩
-  have hν_W_eq : meas.ν {t : ℝ | |uAiry (c n) t - airyZero 1| < r} = meas.ν W_op :=
+  have hν_W_eq : ν {t : ℝ | |uAiry (c n) t - airyZero 1| < r} = ν W_op :=
     measure_congr hW_ae
   rw [hν_W_eq]
   have hW_op_m : MeasurableSet W_op := by
@@ -566,50 +541,56 @@ private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
   let t_lo := c n * (xiStar / 2) ^ 2 / 3
   let t_hi := c n * (3 * xiStar / 2) ^ 2 / 3
   have ht_lo_pos : 0 < t_lo := by have := xiStar_pos; dsimp [t_lo]; positivity
-  have ht_le : t_lo ≤ t_hi := by
-    have := xiStar_pos; dsimp [t_lo, t_hi]
-    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
-      (sq_le_sq' (by linarith) (by linarith)) hcn_pos.le) (by norm_num)
   have hW_sub_Icc : W_op ⊆ Icc t_lo t_hi := fun t ht => hW_sub_bd t ht
-  have hν_W_fin : meas.ν W_op < ∞ :=
-    lt_of_le_of_lt (measure_mono (hW_sub_Icc.trans (Icc_subset_Icc ht_lo_pos.le le_rfl)))
-      (measure_Icc_lt_top meas t_hi)
-  have hsw_int : IntegrableOn (spectralWeight prob (c n)) W_op meas.ν := by
-    simpa using integrableOn_spectralWeight_mul_of_continuousOn prob hcn_pos hsh12 ht_lo_pos ht_le meas
-      hW_op_m hW_sub_Icc (continuousOn_const : ContinuousOn (fun _ : ℝ => (1 : ℝ)) _)
-  have hμ_eq_int : (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal =
-      ∫ t in W_op, spectralWeight prob (c n) t ∂meas.ν := by
-    rw [spectralMeasure_apply prob (c n) meas.ν isOpen_Ioo.measurableSet, ← hW_op_eq_pre]
-    have hsm_eq : ∫⁻ t in W_op, spectralDensity prob (c n) t ∂meas.ν =
-        ENNReal.ofReal (∫ t in W_op, spectralWeight prob (c n) t ∂meas.ν) := by
-      refine (ofReal_integral_eq_lintegral_ofReal hsw_int ?_).symm
-      filter_upwards [ae_restrict_mem hW_op_m] with t ht
-      exact (spectralWeight_pos hcn_pos hsh12 ht.1).le
-    rw [hsm_eq, ENNReal.toReal_ofReal (setIntegral_nonneg hW_op_m fun t ht =>
-      (spectralWeight_pos hcn_pos hsh12 ht.1).le)]
-  let ρJ : ℝ → ℝ := fun t => 2 * Real.pi * prob.cardyV (c n / 12) t * jAiry (c n) t
+  have hρJ_cont : Continuous (fun t => 2 * Real.pi * V (c n / 12) t * jAiry (c n) t) :=
+    (continuous_const.mul (hV_cont _)).mul (continuous_jAiry _)
+  have hsw_meas : Measurable sw := measurable_const.div hρJ_cont.measurable
+  have hsw_int_on {f : ℝ → ℝ} (hf : ContinuousOn f (Icc t_lo t_hi)) :
+      IntegrableOn (fun t => f t * sw t) W_op ν := by
+    have hsw_cont : ContinuousOn sw (Icc t_lo t_hi) := by
+      refine continuousOn_const.div hρJ_cont.continuousOn (fun t ht => ?_)
+      have ht₀ := ht_lo_pos.trans_le ht.1
+      exact (mul_pos (mul_pos Real.two_pi_pos (hV_n t ht₀)) (jAiry_pos hcn_pos ht₀)).ne'
+    refine IntegrableOn.mono_set ?_ hW_sub_Icc
+    have hfin : ν (Icc t_lo t_hi) ≠ ∞ := (lt_of_le_of_lt
+      (measure_mono (Icc_subset_Icc ht_lo_pos.le le_rfl)) (hfin t_hi)).ne
+    obtain ⟨D, hD⟩ := isCompact_Icc.exists_bound_of_continuousOn (hf.mul hsw_cont)
+    refine (integrableOn_const (C := max D 0) hfin).mono' ((hf.mul hsw_cont).aestronglyMeasurable measurableSet_Icc) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
+    exact (hD t ht).trans (le_max_left _ _)
+  have hsw_int : IntegrableOn sw W_op ν := by
+    simpa only [one_mul] using hsw_int_on (f := fun _ => 1) continuousOn_const
+  have hμ_eq_int : (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal =
+      ∫ t in W_op, sw t ∂ν := by
+    rw [hμ n]
+    have hpre : MeasurableSet (uAiry (c n) ⁻¹' Ioo (airyZero 1 - r) (airyZero 1 + r)) :=
+      (continuous_uAiry (c n)).measurable isOpen_Ioo.measurableSet
+    rw [Measure.map_apply (continuous_uAiry (c n)).measurable isOpen_Ioo.measurableSet,
+      withDensity_apply _ hpre, Measure.restrict_restrict hpre, ← hW_op_eq_pre]
+    have hnn : 0 ≤ᵐ[ν.restrict W_op] sw := by
+      filter_upwards [ae_restrict_mem hW_op_m] with t ht using (hsw_pos t ht.1).le
+    rw [← ofReal_integral_eq_lintegral_ofReal hsw_int hnn,
+      ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn)]
+  let ρJ : ℝ → ℝ := fun t => 2 * Real.pi * V (c n / 12) t * jAiry (c n) t
   have hBu_r : |uAiry (c n) B - airyZero 1| ≤ r := by
     rw [Real.dist_eq] at hBu
     exact (lt_of_lt_of_le hBu (min_le_left _ _)).le
-  have hV_pos : 0 < prob.cardyV (c n / 12) B := (hpref_n B hBn hBu_r).1
+  have hV_pos : 0 < V (c n / 12) B := (hpref_n B hBn hBu_r).1
   have hJ_pos : 0 < jAiry (c n) B := jAiry_pos hcn_pos hBn
   have hρJB_pos : 0 < ρJ B := by dsimp [ρJ]; positivity
-  have hρJ_cont : Continuous ρJ := by
-    dsimp [ρJ]; exact (continuous_const.mul (continuous_cardyV prob (c n / 12))).mul (continuous_jAiry (c n))
-  have hρJ_ratio_eq : (meas.ν W_op).toReal / ρJ B =
-      ∫ t in W_op, (ρJ t / ρJ B) * spectralWeight prob (c n) t ∂meas.ν := by
-    have hid_ae : ∀ t ∈ W_op, (ρJ t / ρJ B) * spectralWeight prob (c n) t = (ρJ B)⁻¹ := fun t ht => by
-      have hV := prob.cardyV_pos hsh12 ht.1
+  have hρJ_ratio_eq : (ν W_op).toReal / ρJ B =
+      ∫ t in W_op, (ρJ t / ρJ B) * sw t ∂ν := by
+    have hid_ae : ∀ t ∈ W_op, (ρJ t / ρJ B) * sw t = (ρJ B)⁻¹ := fun t ht => by
+      have hV := hV_n t ht.1
       have hJ := jAiry_pos hcn_pos ht.1
-      dsimp [ρJ, spectralWeight]; field_simp [hV.ne', hJ.ne', hρJB_pos.ne']
+      dsimp [ρJ, sw]; field_simp [hV.ne', hJ.ne', hρJB_pos.ne']
     rw [setIntegral_congr_fun hW_op_m hid_ae, setIntegral_const, smul_eq_mul, Measure.real]
     ring
-  have hratio_int : IntegrableOn (fun t => (ρJ t / ρJ B) * spectralWeight prob (c n) t) W_op meas.ν :=
-    integrableOn_spectralWeight_mul_of_continuousOn prob hcn_pos hsh12 ht_lo_pos ht_le meas
-      hW_op_m hW_sub_Icc ((hρJ_cont.div_const (ρJ B)).continuousOn)
-  have hsub_int : (meas.ν W_op).toReal / ρJ B -
-      (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal =
-      ∫ t in W_op, (ρJ t / ρJ B - 1) * spectralWeight prob (c n) t ∂meas.ν := by
+  have hratio_int : IntegrableOn (fun t => (ρJ t / ρJ B) * sw t) W_op ν :=
+    hsw_int_on ((hρJ_cont.div_const (ρJ B)).continuousOn)
+  have hsub_int : (ν W_op).toReal / ρJ B -
+      (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal =
+      ∫ t in W_op, (ρJ t / ρJ B - 1) * sw t ∂ν := by
     rw [hρJ_ratio_eq, hμ_eq_int, ← integral_sub hratio_int hsw_int]
     refine setIntegral_congr_fun hW_op_m fun t _ => by ring
   let y : ℝ → ℝ := fun t => c n * (2 * Real.pi / 3 * (Real.sqrt (3 * t / c n) - Real.sqrt (3 * B / c n)))
@@ -740,16 +721,16 @@ private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
   have hW_cl_m : MeasurableSet W_cl := by
     rw [hW_cl_eq_pre]
     exact ((continuous_uAiry (c n)).measurable isClosed_Icc.measurableSet).inter measurableSet_Ioi
-  have hm_int_W : IntegrableOn (fun t => max (t - B) 0 * spectralWeight prob (c n) t) W_op meas.ν :=
+  have hm_int_W : IntegrableOn (fun t => max (t - B) 0 * sw t) W_op ν :=
     hmom_m.1.mono_set hW_op_sub_cl
-  have hm_int_le : ∫ t in W_op, max (t - B) 0 * spectralWeight prob (c n) t ∂meas.ν ≤ C_r * η n := by
-    have hnn_cl : ∀ᵐ t ∂(meas.ν.restrict W_cl),
-        0 ≤ max (t - B) 0 * spectralWeight prob (c n) t := by
+  have hm_int_le : ∫ t in W_op, max (t - B) 0 * sw t ∂ν ≤ C_r * η n := by
+    have hnn_cl : ∀ᵐ t ∂(ν.restrict W_cl),
+        0 ≤ max (t - B) 0 * sw t := by
       filter_upwards [ae_restrict_mem hW_cl_m] with t ht
-      exact mul_nonneg (le_max_right _ _) (spectralWeight_pos hcn_pos hsh12 ht.1).le
+      exact mul_nonneg (le_max_right _ _) (hsw_pos t ht.1).le
     have hle := setIntegral_mono_set hmom_m.1 hnn_cl (Eventually.of_forall hW_op_sub_cl)
     exact hle.trans hmom_m.2
-  have hexp_y_int : IntegrableOn (fun t => |Real.exp (y t) - 1| * spectralWeight prob (c n) t) W_op meas.ν := by
+  have hexp_y_int : IntegrableOn (fun t => |Real.exp (y t) - 1| * sw t) W_op ν := by
     refine Integrable.mono' ((hratio_int.const_mul 2).add hsw_int) ?_ ?_
     · have hy_meas : Measurable y := by
         have : Continuous y := by
@@ -758,9 +739,9 @@ private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
             (((continuous_const.mul continuous_id').div_const (c n)).sqrt.sub continuous_const))
         exact this.measurable
       exact (((hy_meas.exp.sub measurable_const).abs.mul
-        (measurable_spectralWeight prob (c n))).aestronglyMeasurable).restrict
+        hsw_meas).aestronglyMeasurable).restrict
     · filter_upwards [ae_restrict_mem hW_op_m] with t ht
-      have hsw_nn := (spectralWeight_pos hcn_pos hsh12 ht.1).le
+      have hsw_nn := (hsw_pos t ht.1).le
       have hexp_pos := Real.exp_pos (y t)
       have hP_pos' : 1 / 2 ≤ P_r t := by
         have h1 := (abs_le.mp (hP_err t ht)).1
@@ -775,57 +756,57 @@ private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
           _ = 2 * (ρJ t / ρJ B) := by rw [hid]
       have h1 : |Real.exp (y t) - 1| ≤ Real.exp (y t) + 1 :=
         (abs_sub _ _).trans_eq (by rw [abs_of_pos hexp_pos, abs_one])
-      have hrhs_nn : 0 ≤ 2 * ((ρJ t / ρJ B) * spectralWeight prob (c n) t) + spectralWeight prob (c n) t := by
+      have hrhs_nn : 0 ≤ 2 * ((ρJ t / ρJ B) * sw t) + sw t := by
         have hρJt_pos : 0 < ρJ t := by
-          dsimp [ρJ]; have := prob.cardyV_pos hsh12 ht.1; have := jAiry_pos hcn_pos ht.1; positivity
+          dsimp [ρJ]; have := hV_n t ht.1; have := jAiry_pos hcn_pos ht.1; positivity
         have : 0 ≤ ρJ t / ρJ B := div_nonneg hρJt_pos.le hρJB_pos.le
         positivity
       rw [Real.norm_of_nonneg (mul_nonneg (abs_nonneg _) hsw_nn)]
       dsimp only [Pi.add_apply]
-      calc |Real.exp (y t) - 1| * spectralWeight prob (c n) t
-          ≤ (Real.exp (y t) + 1) * spectralWeight prob (c n) t :=
+      calc |Real.exp (y t) - 1| * sw t
+          ≤ (Real.exp (y t) + 1) * sw t :=
             mul_le_mul_of_nonneg_right h1 hsw_nn
-        _ ≤ (2 * (ρJ t / ρJ B) + 1) * spectralWeight prob (c n) t :=
+        _ ≤ (2 * (ρJ t / ρJ B) + 1) * sw t :=
             mul_le_mul_of_nonneg_right (by linarith only [hexp_le]) hsw_nn
-        _ = 2 * ((ρJ t / ρJ B) * spectralWeight prob (c n) t) + spectralWeight prob (c n) t := by ring
-  have hae_supp_W : ∀ᵐ t ∂(meas.ν.restrict W_op), t ∈ W_op ∧ B - η n ≤ t := by
-    have hsub : ∀ᵐ t ∂(meas.ν.restrict W_op), t ∉ (Ici (prob.T_V (c n) - η n))ᶜ :=
+        _ = 2 * ((ρJ t / ρJ B) * sw t) + sw t := by ring
+  have hae_supp_W : ∀ᵐ t ∂(ν.restrict W_op), t ∈ W_op ∧ B - η n ≤ t := by
+    have hsub : ∀ᵐ t ∂(ν.restrict W_op), t ∉ (Ici (threshold n - η n))ᶜ :=
       ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 hν_supp)
     filter_upwards [ae_restrict_mem hW_op_m, hsub] with t ht hBt
     exact ⟨ht, not_not.mp hBt⟩
   have hexp_int_le :
-      ∫ t in W_op, |Real.exp (y t) - 1| * spectralWeight prob (c n) t ∂meas.ν ≤
-        (2 * Real.pi / xiStar) * η n * (∫ t in W_op, spectralWeight prob (c n) t ∂meas.ν) +
-        M_exp * (∫ t in W_op, max (t - B) 0 * spectralWeight prob (c n) t ∂meas.ν) := by
+      ∫ t in W_op, |Real.exp (y t) - 1| * sw t ∂ν ≤
+        (2 * Real.pi / xiStar) * η n * (∫ t in W_op, sw t ∂ν) +
+        M_exp * (∫ t in W_op, max (t - B) 0 * sw t ∂ν) := by
     have h_mono :
-        ∫ t in W_op, |Real.exp (y t) - 1| * spectralWeight prob (c n) t ∂meas.ν ≤
-          ∫ t in W_op, ((2 * Real.pi / xiStar) * η n * spectralWeight prob (c n) t +
-            M_exp * (max (t - B) 0 * spectralWeight prob (c n) t)) ∂meas.ν := by
+        ∫ t in W_op, |Real.exp (y t) - 1| * sw t ∂ν ≤
+          ∫ t in W_op, ((2 * Real.pi / xiStar) * η n * sw t +
+            M_exp * (max (t - B) 0 * sw t)) ∂ν := by
       refine integral_mono_ae hexp_y_int ((hsw_int.const_mul _).add (hm_int_W.const_mul _)) ?_
       filter_upwards [hae_supp_W] with t ⟨ht, hBt⟩
-      have hsw_nn := (spectralWeight_pos hcn_pos hsh12 ht.1).le
-      calc |Real.exp (y t) - 1| * spectralWeight prob (c n) t
-          ≤ ((2 * Real.pi / xiStar) * η n + M_exp * max (t - B) 0) * spectralWeight prob (c n) t :=
+      have hsw_nn := (hsw_pos t ht.1).le
+      calc |Real.exp (y t) - 1| * sw t
+          ≤ ((2 * Real.pi / xiStar) * η n + M_exp * max (t - B) 0) * sw t :=
             mul_le_mul_of_nonneg_right (hy_pt_bd t ht hBt) hsw_nn
         _ = _ := by ring
     rw [integral_add (hsw_int.const_mul _) (hm_int_W.const_mul _),
       integral_const_mul, integral_const_mul] at h_mono
     exact h_mono
-  have hμ_up : (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal ≤ w₀ + 1 := by
-    rw [hν_eq, Real.dist_eq] at hμ_n
+  have hμ_up : (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal ≤ w₀ + 1 := by
+    rw [Real.dist_eq] at hμ_n
     have hμ_sub := (abs_lt.mp hμ_n).2
     have hεm1 : ε_m ≤ 1 := (min_le_right _ _).trans (min_le_right _ _)
     linarith only [hμ_sub, hεm1]
-  have hμ_nn : 0 ≤ (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal :=
+  have hμ_nn : 0 ≤ (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal :=
     ENNReal.toReal_nonneg
   have hlin_term_lt : (2 * Real.pi / xiStar) * η n *
-      (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal < ε / 8 := by
+      (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal < ε / 8 := by
     have h1 : η n * (2 * Real.pi / xiStar) < ε / (8 * (w₀ + 2)) := hlin_n
     have hw2 : 0 < w₀ + 2 := by positivity
     calc (2 * Real.pi / xiStar) * η n *
-          (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal
+          (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal
         = (η n * (2 * Real.pi / xiStar)) *
-            (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal := by ring
+            (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal := by ring
       _ ≤ (η n * (2 * Real.pi / xiStar)) * (w₀ + 1) :=
           mul_le_mul_of_nonneg_left hμ_up (mul_nonneg hη_n.1 (div_nonneg (by positivity) xiStar_pos.le))
       _ < (ε / (8 * (w₀ + 2))) * (w₀ + 1) := mul_lt_mul_of_pos_right h1 (by positivity)
@@ -853,75 +834,164 @@ private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
         _ < (ε / 8) * 1 := mul_lt_mul_of_pos_left ((div_lt_one h1C).mpr (by linarith only)) (by positivity)
         _ = ε / 8 := by ring
     linarith only [hM_mul, hdec']
-  have hexp_int_lt : ∫ t in W_op, |Real.exp (y t) - 1| * spectralWeight prob (c n) t ∂meas.ν < ε / 4 := by
-    have hM_le : M_exp * (∫ t in W_op, max (t - B) 0 * spectralWeight prob (c n) t ∂meas.ν) ≤ M_exp * (C_r * η n) :=
+  have hexp_int_lt : ∫ t in W_op, |Real.exp (y t) - 1| * sw t ∂ν < ε / 4 := by
+    have hM_le : M_exp * (∫ t in W_op, max (t - B) 0 * sw t ∂ν) ≤ M_exp * (C_r * η n) :=
       mul_le_mul_of_nonneg_left hm_int_le hM_exp_nn
     rw [hμ_eq_int] at hlin_term_lt
     linarith only [hexp_int_le, hM_le, hlin_term_lt, hexp_term_lt]
   have hdiff_int_le :
-      |∫ t in W_op, (ρJ t / ρJ B - 1) * spectralWeight prob (c n) t ∂meas.ν| ≤
-        ε_p * (∫ t in W_op, spectralWeight prob (c n) t ∂meas.ν) +
-        (ε_p + 1) * (∫ t in W_op, |Real.exp (y t) - 1| * spectralWeight prob (c n) t ∂meas.ν) := by
+      |∫ t in W_op, (ρJ t / ρJ B - 1) * sw t ∂ν| ≤
+        ε_p * (∫ t in W_op, sw t ∂ν) +
+        (ε_p + 1) * (∫ t in W_op, |Real.exp (y t) - 1| * sw t ∂ν) := by
     have h_ab := norm_integral_le_integral_norm
-      (fun t => (ρJ t / ρJ B - 1) * spectralWeight prob (c n) t) (μ := meas.ν.restrict W_op)
+      (fun t => (ρJ t / ρJ B - 1) * sw t) (μ := ν.restrict W_op)
     have h_mono :
-        ∫ t in W_op, ‖(ρJ t / ρJ B - 1) * spectralWeight prob (c n) t‖ ∂meas.ν ≤
-          ∫ t in W_op, (ε_p * spectralWeight prob (c n) t +
-            (ε_p + 1) * (|Real.exp (y t) - 1| * spectralWeight prob (c n) t)) ∂meas.ν := by
-      have hdiff_int : IntegrableOn (fun t => (ρJ t / ρJ B - 1) * spectralWeight prob (c n) t) W_op meas.ν :=
+        ∫ t in W_op, ‖(ρJ t / ρJ B - 1) * sw t‖ ∂ν ≤
+          ∫ t in W_op, (ε_p * sw t +
+            (ε_p + 1) * (|Real.exp (y t) - 1| * sw t)) ∂ν := by
+      have hdiff_int : IntegrableOn (fun t => (ρJ t / ρJ B - 1) * sw t) W_op ν :=
         (hratio_int.sub hsw_int).congr_fun (fun t _ => by dsimp only [Pi.sub_apply]; ring) hW_op_m
       refine integral_mono_ae hdiff_int.norm
         ((hsw_int.const_mul _).add (hexp_y_int.const_mul _)) ?_
       filter_upwards [ae_restrict_mem hW_op_m] with t ht
-      have hsw_nn := (spectralWeight_pos hcn_pos hsh12 ht.1).le
+      have hsw_nn := (hsw_pos t ht.1).le
       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hsw_nn]
-      calc |ρJ t / ρJ B - 1| * spectralWeight prob (c n) t
+      calc |ρJ t / ρJ B - 1| * sw t
           ≤ (ε_p * (1 + |Real.exp (y t) - 1|) + |Real.exp (y t) - 1|) *
-              spectralWeight prob (c n) t :=
+              sw t :=
             mul_le_mul_of_nonneg_right (h_diff_split t ht) hsw_nn
-        _ = ε_p * spectralWeight prob (c n) t +
-              (ε_p + 1) * (|Real.exp (y t) - 1| * spectralWeight prob (c n) t) := by ring
+        _ = ε_p * sw t +
+              (ε_p + 1) * (|Real.exp (y t) - 1| * sw t) := by ring
     rw [integral_add (hsw_int.const_mul _) (hexp_y_int.const_mul _),
       integral_const_mul, integral_const_mul] at h_mono
     simpa [Real.norm_eq_abs] using h_ab.trans h_mono
-  have hεp_mu_lt : ε_p * (∫ t in W_op, spectralWeight prob (c n) t ∂meas.ν) < ε / 4 := by
+  have hεp_mu_lt : ε_p * (∫ t in W_op, sw t ∂ν) < ε / 4 := by
     rw [← hμ_eq_int]
     have hw2 : 0 < w₀ + 2 := by positivity
-    calc ε_p * (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal
+    calc ε_p * (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal
         ≤ (ε / (4 * (w₀ + 2))) * (w₀ + 1) :=
           mul_le_mul (min_le_right _ _) hμ_up hμ_nn (by positivity)
       _ < (ε / (4 * (w₀ + 2))) * (w₀ + 2) := mul_lt_mul_of_pos_left (by linarith only) (by positivity)
       _ = ε / 4 := by field_simp [hw2.ne']
-  have hεp1_exp_lt : (ε_p + 1) * (∫ t in W_op, |Real.exp (y t) - 1| * spectralWeight prob (c n) t ∂meas.ν) <
+  have hεp1_exp_lt : (ε_p + 1) * (∫ t in W_op, |Real.exp (y t) - 1| * sw t ∂ν) <
       3 * ε / 8 := by
     have hεp1 : ε_p + 1 ≤ 3 / 2 := by linarith only [min_le_left (1 / 2) (ε / (4 * (w₀ + 2)))]
-    have h_int_nn : 0 ≤ ∫ t in W_op, |Real.exp (y t) - 1| * spectralWeight prob (c n) t ∂meas.ν := by
+    have h_int_nn : 0 ≤ ∫ t in W_op, |Real.exp (y t) - 1| * sw t ∂ν := by
       refine integral_nonneg_of_ae ?_
       filter_upwards [ae_restrict_mem hW_op_m] with t ht
-      exact mul_nonneg (abs_nonneg _) (spectralWeight_pos hcn_pos hsh12 ht.1).le
-    calc (ε_p + 1) * (∫ t in W_op, |Real.exp (y t) - 1| * spectralWeight prob (c n) t ∂meas.ν)
-        ≤ (3 / 2) * (∫ t in W_op, |Real.exp (y t) - 1| * spectralWeight prob (c n) t ∂meas.ν) :=
+      exact mul_nonneg (abs_nonneg _) (hsw_pos t ht.1).le
+    calc (ε_p + 1) * (∫ t in W_op, |Real.exp (y t) - 1| * sw t ∂ν)
+        ≤ (3 / 2) * (∫ t in W_op, |Real.exp (y t) - 1| * sw t ∂ν) :=
           mul_le_mul_of_nonneg_right hεp1 h_int_nn
       _ < (3 / 2) * (ε / 4) := by linarith only [hexp_int_lt]
       _ = 3 * ε / 8 := by ring
-  have hμ_err : |(spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal - w₀| <
+  have hμ_err : |(μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal - w₀| <
       ε / 4 := by
-    rw [hν_eq, Real.dist_eq] at hμ_n
+    rw [Real.dist_eq] at hμ_n
     exact lt_of_lt_of_le hμ_n (min_le_left _ _)
   rw [Real.dist_eq]
-  have h_tri : |(meas.ν W_op).toReal / ρJ B - w₀| ≤
-      |(meas.ν W_op).toReal / ρJ B -
-        (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal| +
-      |(spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal - w₀| := by
-    calc |(meas.ν W_op).toReal / ρJ B - w₀|
-        = |((meas.ν W_op).toReal / ρJ B -
-            (spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal) +
-          ((spectralMeasure prob (c n) meas.ν (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal - w₀)| := by
+  have h_tri : |(ν W_op).toReal / ρJ B - w₀| ≤
+      |(ν W_op).toReal / ρJ B -
+        (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal| +
+      |(μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal - w₀| := by
+    calc |(ν W_op).toReal / ρJ B - w₀|
+        = |((ν W_op).toReal / ρJ B -
+            (μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal) +
+          ((μ n (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal - w₀)| := by
             ring_nf
       _ ≤ _ := abs_add_le _ _
   rw [hsub_int] at h_tri
-  change |(meas.ν W_op).toReal / ρJ B - w₀| < ε
+  change |(ν W_op).toReal / ρJ B - w₀| < ε
   linarith only [h_tri, hdiff_int_le, hεp_mu_lt, hεp1_exp_lt, hμ_err, hε]
+
+/-- Exponential accuracy on the Airy scale implies vanishing slack both absolutely
+and after division by the Airy scale. -/
+lemma near_opt_slack_limits {c η : ℕ → ℝ} (hc : Tendsto c atTop atTop) {γ : ℝ} (hγ_pos : 0 < γ)
+    (hη_bd : ∀ᶠ n in atTop, 0 ≤ η n ∧ η n ≤ Real.exp (-γ * (c n) ^ ((1 : ℝ) / 3))) :
+    Tendsto η atTop (𝓝 0) ∧ Tendsto (fun n => η n / (c n) ^ ((1 : ℝ) / 3)) atTop (𝓝 0) := by
+  have hη_nn : ∀ᶠ n in atTop, 0 ≤ η n := hη_bd.mono fun _ h => h.1
+  have hη_tend0 : Tendsto η atTop (𝓝 0) := by
+    have hpow : Tendsto (fun n => (c n) ^ ((1 : ℝ) / 3)) atTop atTop :=
+      (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 3)).comp hc
+    have hexp0 : Tendsto (fun n => Real.exp (-γ * (c n) ^ ((1 : ℝ) / 3))) atTop (𝓝 0) := by
+      have hneg : Tendsto (fun n => -γ * (c n) ^ ((1 : ℝ) / 3)) atTop atBot :=
+        (Filter.Tendsto.const_mul_atTop_of_neg (neg_lt_zero.mpr hγ_pos) hpow)
+      exact Real.tendsto_exp_atBot.comp hneg
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hexp0
+      hη_nn (hη_bd.mono fun _ h => h.2)
+  have hη_o : Tendsto (fun n => η n / (c n) ^ ((1 : ℝ) / 3)) atTop (𝓝 0) := by
+    have hc13 : Tendsto (fun n => (c n) ^ ((1 : ℝ) / 3)) atTop atTop :=
+      (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 3)).comp hc
+    simpa using hη_tend0.div_atTop hc13
+  exact ⟨hη_tend0, hη_o⟩
+
+private lemma one_level_d1_exact (prob : FixedWeightProblem) {r γ : ℝ}
+    (hr_pos : 0 < r) (hr_sep : r < |airyZero 1 - airyZero 2|)
+    (hγ : 2 * Real.pi * r / (3 * betaTip) < γ)
+    {c η : ℕ → ℝ} (hc : Tendsto c atTop atTop)
+    (hη_bd : ∀ᶠ n in atTop, 0 ≤ η n ∧ η n ≤ Real.exp (-γ * (c n) ^ ((1 : ℝ) / 3)))
+    (ν_seq : ℕ → Measure ℝ)
+    (hν : ∀ᶠ n in atTop, ∃ meas : AdmissibleCrossingMeasure prob (c n / 12),
+      ν_seq n = meas.ν ∧ meas.ν (Ici (prob.T_V (c n) - η n))ᶜ = 0) :
+    Tendsto (fun n => (ν_seq n {t : ℝ | |uAiry (c n) t - airyZero 1| < r}).toReal /
+        (2 * Real.pi * prob.cardyV (c n / 12) (prob.T_V (c n)) *
+          jAiry (c n) (prob.T_V (c n))))
+      atTop (𝓝 (airyNodeWeight 0)) := by
+  classical
+  have hγ_pos : 0 < γ := lt_of_le_of_lt (by have := betaTip_pos; positivity) hγ
+  have hη_nn := hη_bd.mono fun _ h => h.1
+  obtain ⟨hη_tend0, hη_o⟩ := near_opt_slack_limits hc hγ_pos hη_bd
+  have hvag := near_opt_isVagueLimit prob hc hη_o hν
+  -- Shifted index `N₀` where `spectralMeasure prob (c n) (ν_seq n)` is locally finite:
+  have hτ_pos : ∀ᶠ n in atTop, 0 < prob.T_V (c n) - η n := by
+    obtain ⟨c₁, D, -, _, hlo⟩ := fixedWeightLowerBoundInput_of_problem prob
+    have hxi : 0 < xiBar := by unfold xiBar; have := xiStar_pos; positivity
+    have hA : 0 ≤ Aopt := by unfold Aopt; have := cStar_pos; positivity
+    filter_upwards [hc.eventually_ge_atTop c₁, hc.eventually_gt_atTop 0,
+      hη_tend0.eventually (gt_mem_nhds zero_lt_one),
+      (Tendsto.const_mul_atTop hxi hc).eventually_gt_atTop (1 + D)] with n hcn hcpos hη1 hTb
+    have htv := hlo hcn
+    have hAc : 0 ≤ Aopt * (c n) ^ ((1 : ℝ) / 3) := mul_nonneg hA (Real.rpow_pos_of_pos hcpos _).le
+    unfold TStar at htv; linarith
+  have hev_setup : ∀ᶠ n in atTop,
+      0 < c n ∧ prob.totalShift ≤ c n / 12 ∧ 0 < prob.T_V (c n) - η n ∧
+      ∃ meas : AdmissibleCrossingMeasure prob (c n / 12),
+        ν_seq n = meas.ν ∧ meas.ν (Ici (prob.T_V (c n) - η n))ᶜ = 0 :=
+    ((hc.eventually_gt_atTop 0).and ((hc.eventually_ge_atTop (12 * prob.totalShift)).mono
+      (fun _ h => by linarith))).and (hτ_pos.and hν) |>.mono fun n ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩ =>
+      ⟨h1, h2, h3, h4⟩
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp hev_setup
+  let μ_sh : ℕ → Measure ℝ := fun j => spectralMeasure prob (c (j + N₀)) (ν_seq (j + N₀))
+  have hμ_loc : ∀ j, IsLocallyFiniteMeasure (μ_sh j) := fun j => by
+    have h := hN₀ (j + N₀) (Nat.le_add_left N₀ j)
+    obtain ⟨meas, h1, h2⟩ := h.2.2.2
+    have hgap : IsAtGap meas (prob.T_V (c (j + N₀)) - η (j + N₀)) :=
+      measure_mono_null (fun _ ht => not_le.mpr ht) h2
+    dsimp [μ_sh]
+    rw [h1]
+    exact isLocallyFiniteMeasure_spectralMeasure prob h.1 h.2.1 meas h.2.2.1 hgap
+  have hvag_sh : IsVagueLimit atTop μ_sh airyMeasure := fun g hg hcs =>
+    (tendsto_add_atTop_iff_nat N₀).mpr (hvag g hg hcs)
+  have hwin_mass_sh := vague_first_node_mass_of_lt hvag_sh hr_pos hr_sep
+  have hμ_Ioo_tend : Tendsto (fun n => (spectralMeasure prob (c n) (ν_seq n)
+      (Ioo (airyZero 1 - r) (airyZero 1 + r))).toReal) atTop (𝓝 (airyNodeWeight 0)) :=
+    (tendsto_add_atTop_iff_nat N₀).mp hwin_mass_sh.1
+  obtain ⟨C_r, hCr_pos, h_mom⟩ := one_level_near_opt_first_moment prob hc hη_nn hη_o hr_pos hr_sep
+  have hν' : ∀ᶠ n in atTop, ν_seq n (Ici (prob.T_V (c n) - η n))ᶜ = 0 :=
+    hν.mono fun _ ⟨meas, h, hs⟩ => h ▸ hs
+  have hν_fin : ∀ᶠ n in atTop, ∀ t, ν_seq n (Icc 0 t) < ∞ :=
+    hν.mono fun _ ⟨meas, h, _⟩ t => h ▸ measure_Icc_lt_top meas t
+  have hV_pos : ∀ᶠ n in atTop, ∀ t > 0, 0 < prob.cardyV (c n / 12) t := by
+    filter_upwards [hc.eventually_ge_atTop (12 * prob.totalShift)] with n hn t ht
+    exact prob.cardyV_pos (by linarith only [hn]) ht
+  exact one_level_d1_exact_of_first_moment prob.cardyV hr_pos hγ hc (uAiry_T_V_tendsto prob hc)
+    hη_bd hη_tend0 hτ_pos ν_seq (fun n => spectralMeasure prob (c n) (ν_seq n)) hν' hν_fin
+    (continuous_cardyV prob) hV_pos (fun _ => rfl) hμ_Ioo_tend
+    (cardy_pref_ratio_tendsto prob hc (uAiry_T_V_tendsto prob hc) r) hCr_pos
+    (by
+      filter_upwards [hν, h_mom] with n ⟨meas, h, hs⟩ hm
+      rw [h]
+      exact hm meas hs)
 
 /-- **First-cluster total mass for exponentially near-optimal spectra** (`dsl:near-opt-mass`,
 `dual_spectrum_limit.tex`, Proposition `E'-M`, and `dsl:D1-exact` + `dsl:d1-asym`):
