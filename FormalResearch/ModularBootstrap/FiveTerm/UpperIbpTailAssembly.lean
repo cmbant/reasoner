@@ -324,6 +324,343 @@ theorem upperIbp_segment_deform {lam ah s₁ d x' : ℝ} {V V1 : ℝ → ℝ} {g
   rw [← hreal]
   rw [S2]
 
+/-- Left ray: substitution `u = -v` and conjugation (`ϕ` is odd). -/
+lemma left_ray_conj {lam a x' : ℝ} {BL Bt : ℝ → ℂ} (hBL : ∀ u, BL u = starRingEnd ℂ (Bt (-u))) :
+    ∫ u in Iic a, BL u * Complex.exp (Complex.I * ((lam * phiDual u x' : ℝ) : ℂ)) =
+      starRingEnd ℂ (∫ v in Ioi (-a), Bt v * Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) := by
+  set f : ℝ → ℂ := fun v => starRingEnd ℂ (Bt v * Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) with hf
+  have h1 : ∀ u : ℝ, BL u * Complex.exp (Complex.I * ((lam * phiDual u x' : ℝ) : ℂ)) = f (-u) := by
+    intro u
+    simp only [hf, map_mul, hBL u]
+    have : starRingEnd ℂ (Complex.exp (Complex.I * ((lam * phiDual (-u) x' : ℝ) : ℂ))) =
+        Complex.exp (Complex.I * ((lam * phiDual u x' : ℝ) : ℂ)) := by
+      rw [← Complex.exp_conj, phiDual_neg]
+      congr 1
+      simp only [map_mul, Complex.conj_I, Complex.conj_ofReal]
+      push_cast
+      ring
+    rw [this]
+  simp only [h1]
+  rw [integral_comp_neg_Iic a f]
+  simp only [hf]
+  rw [integral_conj]
+
+/-- Conjugates of the boundary values of the mirrored ray. -/
+lemma left_ray_boundary {lam x' uL : ℝ} {BL B1t : ℝ → ℂ} {BLd : ℂ}
+    (hBLd : BLd = -starRingEnd ℂ (B1t (-uL))) :
+    starRingEnd ℂ (starRingEnd ℂ (BL (-(-uL))) / (((4 * π / 3) * (edgeF (-uL) - x') : ℝ) : ℂ) *
+        Complex.exp (Complex.I * ((lam * phiDual (-uL) x' : ℝ) : ℂ))) =
+      BL uL / (((4 * π / 3) * (edgeF uL - x') : ℝ) : ℂ) * Complex.exp (Complex.I * ((lam * phiDual uL x' : ℝ) : ℂ)) ∧
+    starRingEnd ℂ (ibpH (fun t => starRingEnd ℂ (BL (-t))) B1t (fun v => (4 * π / 3) * (edgeF v - x'))
+        (fun v => (4 * π / 3) * edgeF' v) (-uL) /
+        (((4 * π / 3) * (edgeF (-uL) - x') : ℝ) : ℂ) *
+        Complex.exp (Complex.I * ((lam * phiDual (-uL) x' : ℝ) : ℂ))) =
+      -(ibpH (fun _ => BL uL) (fun _ => BLd) (fun _ => (4 * π / 3) * (edgeF uL - x'))
+        (fun _ => (4 * π / 3) * edgeF' uL) 0 / (((4 * π / 3) * (edgeF uL - x') : ℝ) : ℂ) *
+        Complex.exp (Complex.I * ((lam * phiDual uL x' : ℝ) : ℂ))) := by
+  have hE : starRingEnd ℂ (Complex.exp (Complex.I * ((lam * phiDual (-uL) x' : ℝ) : ℂ))) =
+      Complex.exp (Complex.I * ((lam * phiDual uL x' : ℝ) : ℂ)) := by
+    rw [← Complex.exp_conj, phiDual_neg]
+    congr 1
+    simp only [map_mul, Complex.conj_I, Complex.conj_ofReal]
+    push_cast
+    ring
+  have hF : edgeF (-uL) = edgeF uL := edgeF_neg uL
+  have hF' : edgeF' (-uL) = -edgeF' uL := upperIbp_edgeF'_neg uL
+  have hnn : -(-uL) = uL := neg_neg uL
+  constructor
+  · rw [map_mul, hE, map_div₀, Complex.conj_conj, Complex.conj_ofReal, hnn, hF]
+  · unfold ibpH
+    simp only [map_mul, map_div₀, map_sub, map_pow, Complex.conj_ofReal, hE, Complex.conj_conj, hnn, hF, hF',
+      hBLd]
+    push_cast
+    ring
+
+/-- **C11 left tail: vertical arc in the `s`-chart + real ray `(-∞, V(-s₁)]`, corner cancels.**  Class: proved under the
+mirror of the hypotheses of `upperIbp_right_tail`.  The amplitude on the real line is `BL = Ã`; the ray data is the
+reflection `t ↦ conj (BL (-t))` (`upperAmp_edge_oscAmpBound_left` supplies it for `Ã(u) = conj A(u + i/2)`).
+With `σ_L(t) = -s₁ + it`, `v₁ = -V(-s₁) > 0`:
+`∫_{-∞}^{V(-s₁)} BL e^{iλϕ} du + ∫_0^d g(σ_L t) i E_s(σ_L t) dt = (iλ)⁻¹ F_g(σ_L d) - (iλ)⁻² F_H(σ_L d) + Rem`
+(the arc `-s₁ → P₀^- = -s₁ + id` upwards; the corner `-s₁ ↔ V(-s₁)` cancels exactly), `‖Rem‖ = O(λ⁻²)` with the same
+constant as the right tail (`hB` refers to the reflected function). -/
+theorem upperIbp_left_tail {lam ah s₁ s₂ d x' Wa : ℝ} {V V1 V2 : ℝ → ℝ} {g : ℂ → ℂ} {U : Set ℂ}
+    {BL B1t B2t : ℝ → ℂ} (hlam : 0 < lam) (hs₁ : 0 < s₁) (hs₁₂ : s₁ < s₂) (hd0 : 0 ≤ d) (hd : d ≤ s₁ / 2)
+    (hah : -(s₁ ^ 2 / 2) ≤ ah)
+    (hVd : ∀ s ∈ Ioo (-s₂) s₂, HasDerivAt V (V1 s) s) (hV1d : ∀ s ∈ Ioo (-s₂) s₂, HasDerivAt V1 (V2 s) s)
+    (hph : ∀ s ∈ Ioo (-s₂) s₂, phiDual (V s) x' = ah * s + s ^ 3 / 3) (hV1pos : 0 < V1 (-s₁))
+    (hu₁ : V (-s₁) < 0) (hx' : x' < edgeF (-V (-s₁)))
+    (hB : OscAmpBound (-V (-s₁)) (fun t => starRingEnd ℂ (BL (-t))) B1t B2t)
+    (hint : IntegrableOn (fun v => starRingEnd ℂ (BL (-v)) *
+      Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) (Ioi (-V (-s₁))))
+    (hU : IsOpen U) (hg : DifferentiableOn ℂ g U)
+    (harc : ∀ t ∈ Icc (0 : ℝ) d, (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) ∈ U)
+    (hlink : ∀ s ∈ Ioo (-s₂) s₂, g (s : ℂ) = BL (V s) * (V1 s : ℂ))
+    (hW : ∀ t ∈ Icc (0 : ℝ) d, ‖g (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧
+      ‖deriv g (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧
+      ‖deriv (deriv g) (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa) :
+    ∃ Rem : ℂ,
+      ((∫ u in Iic (V (-s₁)), BL u * Complex.exp (Complex.I * ((lam * phiDual u x' : ℝ) : ℂ))) +
+          ∫ t in (0 : ℝ)..d, g (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) * Complex.I *
+            Complex.exp (Complex.I * lam * ((ah : ℂ) * (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) +
+              (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I) ^ 3 / 3))) =
+        (1 / (Complex.I * lam)) *
+            oscBd lam g (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3)
+              (((-s₁ : ℝ) : ℂ) + (d : ℂ) * Complex.I) -
+          (1 / (Complex.I * lam)) ^ 2 *
+            oscBd lam (oscH g (deriv g) (fun s => (ah : ℂ) + s ^ 2) (fun s => 2 * s))
+              (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3)
+              (((-s₁ : ℝ) : ℂ) + (d : ℂ) * Complex.I) + Rem ∧
+      ‖Rem‖ ≤ (1 / lam ^ 2) *
+        (((1 / (s₁ ^ 2 / 4) ^ 2 + 3 * (2 * (3 * s₁ / 2)) / (s₁ ^ 2 / 4) ^ 3 + 2 / (s₁ ^ 2 / 4) ^ 3 +
+            3 * (2 * (3 * s₁ / 2)) ^ 2 / (s₁ ^ 2 / 4) ^ 4) * (Wa * d)) +
+          (hB.L2 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (3 / 2 : ℝ) * hB.K1 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (1 / 2 : ℝ) * hB.K0 * ((2 * π) / edgeF' (-V (-s₁))) / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (4 * π / 3) * hB.K0 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 3)) := by
+  have hpi := Real.pi_pos
+  set σ : ℝ → ℂ := fun t => ((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I with hσ
+  have hcmem : (-s₁) ∈ Ioo (-s₂) s₂ := ⟨by linarith, by linarith⟩
+  have hσd : ∀ t : ℝ, HasDerivAt σ Complex.I t := by
+    intro t
+    have h1 : HasDerivAt (fun r : ℝ => (r : ℂ)) 1 t := (hasDerivAt_id t).ofReal_comp
+    have := (h1.mul_const Complex.I).const_add ((-s₁ : ℝ) : ℂ)
+    rw [one_mul] at this
+    exact this
+  have hσc : Continuous σ := by simp only [hσ]; fun_prop
+  have hdU : ∀ t ∈ Icc (0 : ℝ) d, HasDerivAt g (deriv g (σ t)) (σ t) := fun t ht =>
+    (hg.differentiableAt (hU.mem_nhds (harc t ht))).hasDerivAt
+  have hg1 := hg.deriv hU
+  have hg2 := hg1.deriv hU
+  have hd1U : ∀ t ∈ Icc (0 : ℝ) d, HasDerivAt (deriv g) (deriv (deriv g) (σ t)) (σ t) := fun t ht =>
+    (hg1.differentiableAt (hU.mem_nhds (harc t ht))).hasDerivAt
+  have hcg2 : ContinuousOn (fun t => deriv (deriv g) (σ t)) (Icc (0 : ℝ) d) :=
+    hg2.continuousOn.comp hσc.continuousOn (fun t ht => harc t ht)
+  have hm : 0 < s₁ ^ 2 / 4 := by positivity
+  have hIm : ∀ t ∈ Icc (0 : ℝ) d, 0 ≤ ((ah : ℂ) * σ t + σ t ^ 3 / 3).im := by
+    intro t ht
+    rw [hσ]
+    simp only []
+    rw [arc_phase_im]
+    have ht0 := ht.1
+    have htd : t ≤ s₁ / 2 := ht.2.trans hd
+    have : 0 ≤ ah + (-s₁) ^ 2 - t ^ 2 / 3 := by nlinarith only [hah, ht0, htd, hs₁]
+    exact mul_nonneg ht0 this
+  have hφ1 : ∀ t ∈ Icc (0 : ℝ) d, s₁ ^ 2 / 4 ≤ ‖(ah : ℂ) + σ t ^ 2‖ := by
+    intro t ht
+    have ht0 := ht.1
+    have htd : t ≤ s₁ / 2 := ht.2.trans hd
+    have hre := arc_deriv_re ah (-s₁) t
+    have h1 : s₁ ^ 2 / 4 ≤ ((ah : ℂ) + σ t ^ 2).re := by
+      rw [hσ]; simp only []; rw [hre]; nlinarith only [hah, ht0, htd, hs₁]
+    exact h1.trans (Complex.re_le_norm _)
+  have hρ : ∀ t ∈ Icc (0 : ℝ) d, ‖σ t‖ ≤ 3 * s₁ / 2 := by
+    intro t ht
+    have htd : t ≤ s₁ / 2 := ht.2.trans hd
+    have : ‖σ t‖ ≤ ‖((-s₁ : ℝ) : ℂ)‖ + ‖(t : ℂ) * Complex.I‖ := norm_add_le _ _
+    have h2 : ‖((-s₁ : ℝ) : ℂ)‖ = s₁ := by simp [abs_of_pos hs₁]
+    have h3 : ‖(t : ℂ) * Complex.I‖ = t := by simp [abs_of_nonneg ht.1]
+    rw [h2, h3] at this
+    linarith
+  obtain ⟨Rarc, hRarc, hRarcb⟩ := upperIbp_cubic_arc (lam := lam) hlam (ah : ℂ) hd0 (γ := σ)
+    (γ' := fun _ => Complex.I) (g := g) (g1 := deriv g) (g2 := deriv (deriv g)) (m := s₁ ^ 2 / 4)
+    (ρ := 3 * s₁ / 2) (w := fun _ => Wa) (fun t _ => hσd t) continuousOn_const hdU hd1U hcg2 hm hIm hφ1 hρ
+    (fun t ht => (hW t ht).1) (fun t ht => (hW t ht).2.1) (fun t ht => (hW t ht).2.2)
+    (continuous_const.intervalIntegrable _ _)
+  -- the ray (reflected)
+  have hv₁pos : 0 < -V (-s₁) := by linarith
+  obtain ⟨hray, -, hrayb⟩ := phiDual_tail_ibp2 hv₁pos le_rfl hlam hx' hB hint
+  have hLray := left_ray_conj (lam := lam) (a := V (-s₁)) (x' := x') (BL := BL)
+    (Bt := fun t => starRingEnd ℂ (BL (-t))) (fun u => by simp)
+  -- the corner
+  set BLd : ℂ := -starRingEnd ℂ (B1t (-V (-s₁))) with hBLd
+  have hBd : HasDerivAt (fun t => starRingEnd ℂ (BL (-t))) (B1t (-V (-s₁))) (-V (-s₁)) :=
+    hB.hd1 (-V (-s₁)) (Set.mem_Ici.mpr le_rfl)
+  have hBLd' : HasDerivAt BL BLd (V (-s₁)) := by
+    have h1 := HasDerivAt.scomp (V (-s₁)) (by simpa using hBd) (hasDerivAt_neg (V (-s₁)))
+    have h2 := h1.star
+    have e : (fun u => starRingEnd ℂ ((fun t => starRingEnd ℂ (BL (-t))) (-u))) = BL := by
+      funext u; simp
+    simp only [Function.comp_def, e] at h2
+    have hval : BLd = star ((-1 : ℝ) • B1t (-V (-s₁))) := by
+      rw [hBLd, neg_smul, one_smul, star_neg]; rfl
+    have hfun : (fun x : ℝ => star ((starRingEnd ℂ) (BL (- -x)))) = BL := by
+      funext x; simp
+    rw [hfun] at h2
+    exact h2.congr_deriv hval.symm
+  have hdV := hVd (-s₁) hcmem
+  have hdV1 := hV1d (-s₁) hcmem
+  have hgs1 : deriv g (((-s₁ : ℝ) : ℂ)) = BLd * (V1 (-s₁) : ℂ) ^ 2 + BL (V (-s₁)) * (V2 (-s₁) : ℂ) := by
+    have hgd : HasDerivAt (fun r : ℝ => g (r : ℂ)) (deriv g (((-s₁ : ℝ) : ℂ))) (-s₁) :=
+      ((hg.differentiableAt (hU.mem_nhds (by simpa [hσ] using harc 0 ⟨le_rfl, hd0⟩))).hasDerivAt).comp_ofReal
+    have hB' : HasDerivAt (fun r => BL (V r) * (V1 r : ℂ))
+        (BLd * (V1 (-s₁) : ℂ) * (V1 (-s₁) : ℂ) + BL (V (-s₁)) * (V2 (-s₁) : ℂ)) (-s₁) := by
+      have h1 : HasDerivAt (fun r => BL (V r)) (BLd * (V1 (-s₁) : ℂ)) (-s₁) := by
+        have := HasDerivAt.scomp (-s₁) hBLd' hdV
+        rw [Complex.real_smul, mul_comm] at this
+        exact this
+      exact h1.mul hdV1.ofReal_comp
+    have heq : (fun r : ℝ => g (r : ℂ)) =ᶠ[𝓝 (-s₁)] fun r => BL (V r) * (V1 r : ℂ) := by
+      filter_upwards [Ioo_mem_nhds hcmem.1 hcmem.2] with r hr using hlink r hr
+    have := hgd.unique (hB'.congr_of_eventuallyEq heq)
+    rw [this]; ring
+  obtain ⟨hc1, hc2⟩ := chart_phase_derivs hVd hV1d hph hcmem
+  have hF : edgeF (V (-s₁)) = edgeF (-V (-s₁)) := (edgeF_neg _).symm
+  have hδpos : 0 < (4 * π / 3) * (edgeF (V (-s₁)) - x') := by
+    have : 0 < edgeF (V (-s₁)) - x' := by rw [hF]; linarith
+    positivity
+  have hcorner := corner_cancel (lam := lam) (ah := ah) (s₁ := -s₁) (x' := x') (u₁ := V (-s₁))
+    (V1 := V1 (-s₁)) (V2 := V2 (-s₁)) (B0 := BL (V (-s₁))) (B1 := BLd) (gs := g (((-s₁ : ℝ)) : ℂ))
+    (gs1 := deriv g (((-s₁ : ℝ)) : ℂ)) (g := g) rfl rfl (hlink (-s₁) hcmem) (by rw [hgs1]) hV1pos.ne' hδpos.ne'
+    hc1 hc2 (hph (-s₁) hcmem)
+  obtain ⟨hX, hY⟩ := left_ray_boundary (lam := lam) (x' := x') (uL := V (-s₁)) (BL := BL) (B1t := B1t) (BLd := BLd) hBLd
+  have hσ0 : σ 0 = (((-s₁ : ℝ)) : ℂ) := by simp [hσ]
+  have key : ∃ Q : ℂ, (∫ v in Ioi (-V (-s₁)), starRingEnd ℂ (BL (-v)) *
+        Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) =
+      -(1 / (Complex.I * (lam : ℂ))) * (starRingEnd ℂ (BL (-(-V (-s₁)))) /
+          (((4 * π / 3) * (edgeF (-V (-s₁)) - x') : ℝ) : ℂ) *
+          Complex.exp (Complex.I * ((lam * phiDual (-V (-s₁)) x' : ℝ) : ℂ))) +
+        (1 / (Complex.I * (lam : ℂ))) ^ 2 *
+          (ibpH (fun t => starRingEnd ℂ (BL (-t))) B1t (fun v => (4 * π / 3) * (edgeF v - x'))
+              (fun v => (4 * π / 3) * edgeF' v) (-V (-s₁)) /
+              (((4 * π / 3) * (edgeF (-V (-s₁)) - x') : ℝ) : ℂ) *
+            Complex.exp (Complex.I * ((lam * phiDual (-V (-s₁)) x' : ℝ) : ℂ))) +
+        (1 / (Complex.I * (lam : ℂ))) ^ 2 * Q ∧
+      ‖Q‖ ≤ hB.L2 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (3 / 2 : ℝ) * hB.K1 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (1 / 2 : ℝ) * hB.K0 * ((2 * π) / edgeF' (-V (-s₁))) / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (4 * π / 3) * hB.K0 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 3 :=
+    ⟨_, hray, hrayb⟩
+  obtain ⟨Q, hQ, hQb⟩ := key
+  have hnorm2 : ‖(1 / (Complex.I * (lam : ℂ))) ^ 2‖ = 1 / lam ^ 2 := by
+    rw [norm_pow, norm_div, norm_one, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
+      Real.norm_of_nonneg hlam.le]
+    simp
+  have hc1c : starRingEnd ℂ (1 / (Complex.I * (lam : ℂ))) = -(1 / (Complex.I * (lam : ℂ))) := by
+    simp only [map_div₀, map_one, map_mul, Complex.conj_I, Complex.conj_ofReal, one_div, neg_mul, inv_neg, map_inv₀]
+  have hc2c : starRingEnd ℂ ((1 / (Complex.I * (lam : ℂ))) ^ 2) = (1 / (Complex.I * (lam : ℂ))) ^ 2 := by
+    rw [map_pow, hc1c, neg_sq]
+  refine ⟨Rarc + (1 / (Complex.I * (lam : ℂ))) ^ 2 * starRingEnd ℂ Q, ?_, ?_⟩
+  · rw [hLray, hQ, hRarc, hσ0, hcorner.1, hcorner.2]
+    simp only [map_add, map_mul, map_neg, hc1c, hc2c, hX, hY]
+    ring
+  · calc ‖Rarc + (1 / (Complex.I * (lam : ℂ))) ^ 2 * starRingEnd ℂ Q‖
+        ≤ ‖Rarc‖ + ‖(1 / (Complex.I * (lam : ℂ))) ^ 2 * starRingEnd ℂ Q‖ := norm_add_le _ _
+      _ = ‖Rarc‖ + (1 / lam ^ 2) * ‖Q‖ := by rw [norm_mul, hnorm2, RCLike.norm_conj]
+      _ ≤ (1 / lam ^ 2) * (((1 / (s₁ ^ 2 / 4) ^ 2 + 3 * (2 * (3 * s₁ / 2)) / (s₁ ^ 2 / 4) ^ 3 +
+              2 / (s₁ ^ 2 / 4) ^ 3 + 3 * (2 * (3 * s₁ / 2)) ^ 2 / (s₁ ^ 2 / 4) ^ 4) * (Wa * d))) +
+          (1 / lam ^ 2) * (hB.L2 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (3 / 2 : ℝ) * hB.K1 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (1 / 2 : ℝ) * hB.K0 * ((2 * π) / edgeF' (-V (-s₁))) / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (4 * π / 3) * hB.K0 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 3) := by
+          have hint0 : (∫ _t in (0 : ℝ)..d, Wa * ‖Complex.I‖) = Wa * d := by
+            rw [Complex.norm_I, mul_one, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm]
+          rw [hint0] at hRarcb
+          exact add_le_add hRarcb (mul_le_mul_of_nonneg_left hQb (by positivity))
+      _ = _ := by ring
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_left_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperIbp_left_tail
+
+/-- **C11 two-sided tail identity (S1 + S2 + double IBP).**  Class: proved under explicit hypotheses.  With
+`u_L = V(-s₁)`, `u_R = V(s₁)` and the amplitude `B = Ã` on the real line, the three pieces `(-∞, u_L]`, `[u_L, u_R]`,
+`[u_R, ∞)` of `∫ B e^{iλϕ}` equal the horizontal piece `Γ_Ai = [-s₁,s₁] + id` of the deformed contour plus the two arc
+boundary terms at `P₀^± = ±s₁ + id` plus two remainders of size `O(λ⁻²)`:
+`T = Top + (iλ)⁻¹ F_g(P₀^-) - (iλ)⁻² F_H(P₀^-) - (iλ)⁻¹ F_g(P₀^+) + (iλ)⁻² F_H(P₀^+) + Rem_L + Rem_R`
+(the corners `±s₁ ↔ u_{R/L}` cancel).  Hypotheses beyond the repository's proved facts: the chart `V` with the phase
+identity (`virPhiDualC_virV_eq` on `ℝ`), the amplitude `OscAmpBound` data for `Ã` on both rays
+(`upperAmp_edge_oscAmpBound`, `upperAmp_edge_oscAmpBound_left`), and the **Lemma-BC hypotheses** `hg`, `hlink`, `hWL`, `hWR`
+(holomorphy of the `s`-chart amplitude `g = (Ã∘V) V'` on the rectangle `[-s₁,s₁] × [0,d]` with `C²` bounds on the vertical
+sides). -/
+theorem upperIbp_c11_tail {lam ah s₁ s₂ d x' Wa : ℝ} {V V1 V2 : ℝ → ℝ} {g : ℂ → ℂ} {U : Set ℂ}
+    {B B1 B2 B1t B2t : ℝ → ℂ} (hlam : 0 < lam) (hs₁ : 0 < s₁) (hs₁₂ : s₁ < s₂) (hd0 : 0 ≤ d)
+    (hd : d ≤ s₁ / 2) (hah : -(s₁ ^ 2 / 2) ≤ ah)
+    (hVd : ∀ s ∈ Ioo (-s₂) s₂, HasDerivAt V (V1 s) s) (hV1d : ∀ s ∈ Ioo (-s₂) s₂, HasDerivAt V1 (V2 s) s)
+    (hph : ∀ s ∈ Ioo (-s₂) s₂, phiDual (V s) x' = ah * s + s ^ 3 / 3)
+    (hV1R : 0 < V1 s₁) (hV1L : 0 < V1 (-s₁)) (huR : 0 < V s₁) (huL : V (-s₁) < 0)
+    (hxR : x' < edgeF (V s₁)) (hxL : x' < edgeF (-V (-s₁)))
+    (hBc : ContinuousOn B (V '' uIcc (-s₁) s₁))
+    (hBR : OscAmpBound (V s₁) B B1 B2)
+    (hintR : IntegrableOn (fun v => B v * Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) (Ioi (V s₁)))
+    (hBL : OscAmpBound (-V (-s₁)) (fun t => starRingEnd ℂ (B (-t))) B1t B2t)
+    (hintL : IntegrableOn (fun v => starRingEnd ℂ (B (-v)) *
+      Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) (Ioi (-V (-s₁))))
+    (hU : IsOpen U) (hg : DifferentiableOn ℂ g U) (hRect : uIcc (-s₁) s₁ ×ℂ uIcc (0 : ℝ) d ⊆ U)
+    (hlink : ∀ s ∈ Ioo (-s₂) s₂, g (s : ℂ) = B (V s) * (V1 s : ℂ))
+    (hWR : ∀ t ∈ Icc (0 : ℝ) d, ‖g ((s₁ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧
+      ‖deriv g ((s₁ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧ ‖deriv (deriv g) ((s₁ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa)
+    (hWL : ∀ t ∈ Icc (0 : ℝ) d, ‖g (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧
+      ‖deriv g (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa ∧
+      ‖deriv (deriv g) (((-s₁ : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤ Wa) :
+    ∃ RemL RemR : ℂ,
+      ((∫ u in Iic (V (-s₁)), B u * Complex.exp (Complex.I * ((lam * phiDual u x' : ℝ) : ℂ))) +
+          (∫ u in V (-s₁)..V s₁, B u * Complex.exp (Complex.I * ((lam * phiDual u x' : ℝ) : ℂ))) +
+          ∫ v in Ioi (V s₁), B v * Complex.exp (Complex.I * ((lam * phiDual v x' : ℝ) : ℂ))) =
+        (∫ x in (-s₁)..s₁, g ((x : ℂ) + (d : ℂ) * Complex.I) *
+            Complex.exp (Complex.I * lam * ((ah : ℂ) * ((x : ℂ) + (d : ℂ) * Complex.I) +
+              ((x : ℂ) + (d : ℂ) * Complex.I) ^ 3 / 3))) +
+        ((1 / (Complex.I * lam)) *
+            oscBd lam g (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3)
+              (((-s₁ : ℝ) : ℂ) + (d : ℂ) * Complex.I) -
+          (1 / (Complex.I * lam)) ^ 2 *
+            oscBd lam (oscH g (deriv g) (fun s => (ah : ℂ) + s ^ 2) (fun s => 2 * s))
+              (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3)
+              (((-s₁ : ℝ) : ℂ) + (d : ℂ) * Complex.I)) +
+        (-(1 / (Complex.I * lam)) *
+            oscBd lam g (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3)
+              ((s₁ : ℂ) + (d : ℂ) * Complex.I) +
+          (1 / (Complex.I * lam)) ^ 2 *
+            oscBd lam (oscH g (deriv g) (fun s => (ah : ℂ) + s ^ 2) (fun s => 2 * s))
+              (fun s => (ah : ℂ) + s ^ 2) (fun s => (ah : ℂ) * s + s ^ 3 / 3)
+              ((s₁ : ℂ) + (d : ℂ) * Complex.I)) + RemL + RemR ∧
+      ‖RemL‖ ≤ (1 / lam ^ 2) *
+        (((1 / (s₁ ^ 2 / 4) ^ 2 + 3 * (2 * (3 * s₁ / 2)) / (s₁ ^ 2 / 4) ^ 3 + 2 / (s₁ ^ 2 / 4) ^ 3 +
+            3 * (2 * (3 * s₁ / 2)) ^ 2 / (s₁ ^ 2 / 4) ^ 4) * (Wa * d)) +
+          (hBL.L2 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (3 / 2 : ℝ) * hBL.K1 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (1 / 2 : ℝ) * hBL.K0 * ((2 * π) / edgeF' (-V (-s₁))) /
+              ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 2 +
+            (4 * π / 3) * hBL.K0 / ((4 * π / 3) * (edgeF (-V (-s₁)) - x')) ^ 3)) ∧
+      ‖RemR‖ ≤ (1 / lam ^ 2) *
+        (((1 / (s₁ ^ 2 / 4) ^ 2 + 3 * (2 * (3 * s₁ / 2)) / (s₁ ^ 2 / 4) ^ 3 + 2 / (s₁ ^ 2 / 4) ^ 3 +
+            3 * (2 * (3 * s₁ / 2)) ^ 2 / (s₁ ^ 2 / 4) ^ 4) * (Wa * d)) +
+          (hBR.L2 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (3 / 2 : ℝ) * hBR.K1 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (1 / 2 : ℝ) * hBR.K0 * ((2 * π) / edgeF' (V s₁)) / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 2 +
+            (4 * π / 3) * hBR.K0 / ((4 * π / 3) * (edgeF (V s₁) - x')) ^ 3)) := by
+  have hmem : ∀ t ∈ Icc (0 : ℝ) d, ∀ y ∈ ({s₁, -s₁} : Set ℝ),
+      ((y : ℂ) + (t : ℂ) * Complex.I) ∈ U := by
+    intro t ht y hy
+    apply hRect
+    refine ⟨?_, ?_⟩
+    · change (((y : ℂ) + (t : ℂ) * Complex.I).re) ∈ uIcc (-s₁) s₁
+      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
+        Complex.ofReal_im, mul_zero, sub_zero, mul_one, sub_self, add_zero]
+      rw [Set.uIcc_of_le (by linarith)]
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
+      rcases hy with h | h <;> (rw [h]; constructor <;> linarith)
+    · change (((y : ℂ) + (t : ℂ) * Complex.I).im) ∈ uIcc (0 : ℝ) d
+      simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
+        Complex.ofReal_re, mul_zero, mul_one, zero_add, add_zero]
+      rw [Set.uIcc_of_le hd0]; exact ht
+  obtain ⟨RR, hR, hRb⟩ := upperIbp_right_tail (Wa := Wa) (U := U) (B2 := B2) hlam hs₁ hs₁₂ hd0 hd hah hVd hV1d hph
+    hV1R huR hxR hBR hintR hU hg (fun t ht => hmem t ht s₁ (by simp)) hlink hWR
+  obtain ⟨RL, hL, hLb⟩ := upperIbp_left_tail (Wa := Wa) (U := U) (B2t := B2t) hlam hs₁ hs₁₂ hd0 hd hah hVd hV1d hph
+    hV1L huL hxL hBL hintL hU hg (fun t ht => hmem t ht (-s₁) (by simp)) hlink hWL
+  have hS := upperIbp_segment_deform (lam := lam) (ah := ah) (s₁ := s₁) (d := d) (x' := x') (V := V) (V1 := V1)
+    (g := g) (B := B)
+    (fun s hs => hVd s (by rw [Set.uIcc_of_le (by linarith)] at hs; exact ⟨by linarith [hs.1], by linarith [hs.2]⟩))
+    (fun s hs => (hV1d s (by rw [Set.uIcc_of_le (by linarith)] at hs; exact ⟨by linarith [hs.1], by linarith [hs.2]⟩)).continuousAt.continuousWithinAt)
+    hBc (fun s hs => hph s (by rw [Set.uIcc_of_le (by linarith)] at hs; exact ⟨by linarith [hs.1], by linarith [hs.2]⟩))
+    (hg.mono hRect)
+    (fun s hs => hlink s (by rw [Set.uIcc_of_le (by linarith)] at hs; exact ⟨by linarith [hs.1], by linarith [hs.2]⟩))
+  refine ⟨RL, RR, ?_, hLb, hRb⟩
+  linear_combination hS + hL + hR
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_c11_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperIbp_c11_tail
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperIbp_right_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upperIbp_right_tail
