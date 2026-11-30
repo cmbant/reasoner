@@ -598,6 +598,7 @@ public import FormalResearch.SignUncertainty.FctInnerEdgeK
 public import FormalResearch.SignUncertainty.FctPhaseDom
 public import FormalResearch.SignUncertainty.FctPhaseDerivK
 public import FormalResearch.SignUncertainty.FctPhaseBoxK
+public import FormalResearch.SignUncertainty.FctWarpDerivEdgeK
 public import FormalResearch.SignUncertainty.FctKernelInterface
 public import FormalResearch.SignUncertainty.FctWarpCEIntegrable
 public import FormalResearch.SignUncertainty.FctSymCal
