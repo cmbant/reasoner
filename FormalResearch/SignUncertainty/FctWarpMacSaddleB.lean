@@ -62,12 +62,13 @@ lemma eta_le_aux {K4 τ₁ s ε₁ : ℝ} (hK4 : 1 ≤ K4) (hτ₁0 : 0 < τ₁)
   linarith only [h3, h4, h5]
 
 set_option maxHeartbeats 3200000 in
-theorem saddle_piece_A (K4 KL : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) :
+theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0 : 0 < θ0) :
     ∃ (sA c₀ w₁ K K' K'' : ℝ) (Kρ : ℕ → ℝ), 0 < sA ∧ sA ≤ 1 / 10 ∧ 16 ≤ c₀ ∧ 0 < w₁ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
       (∀ j, 0 ≤ Kρ j) ∧
       ∀ {ε c α L1 s : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
         |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sA →
         π ^ 2 * s ^ 2 / 24 ≤ farRt K4 ε c α s ∧ farRt K4 ε c α s ≤ π ^ 2 * s ^ 2 / 8 ∧
+        |farRt K4 ε c α s - π ^ 2 * s ^ 2 / 12| ≤ θ0 * s ^ 2 ∧
         ∃ (ρ : ℝ → ℝ) (μ : ℝ), ContDiff ℝ ∞ ρ ∧ (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) ∧ (∀ τ, s / 8 < |τ - s| → ρ τ = 0) ∧
           (∀ τ, |τ - s| ≤ w₁ * s → ρ τ = 1) ∧ (∀ j : ℕ, ∀ τ : ℝ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) ∧
           μ = c * s ^ 2 * deriv (farRt K4 ε c α) s ∧ π ^ 2 * c * s ^ 3 / 16 ≤ μ ∧
@@ -95,11 +96,12 @@ theorem saddle_piece_A (K4 KL : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) :
   obtain ⟨w, χ, K, K', K'', μ₀, Λ, hw0, hK0, hK'0, hK''0, hμ₀, hΛ, hχcd, hχ01, hχ0, hχ1, hw14, ⟨Kρ, hKρ0, hρ⟩,
     hsn⟩ := saddle_normalised Kf Kg Kw hKf0 hKg0
   -- the smallness constant
-  set S₀ : ℝ := 1 + H 0 + Kf 1 + Λ + A 0 + (KL + 1) * Az 0 with hS₀
+  have hT0 : 0 ≤ (H 0 + 1) / θ0 := by have := hH0 0; positivity
+  set S₀ : ℝ := 1 + H 0 + Kf 1 + Λ + A 0 + (KL + 1) * Az 0 + (H 0 + 1) / θ0 with hS₀
   have hS₀1 : 1 ≤ S₀ := by
     have h1 := hH0 0; have h2 := hKf0 1; have h3 := hA0 0; have h4 := hAz0 0
     have h5 : 0 ≤ (KL + 1) * Az 0 := mul_nonneg (by linarith only [hKL]) h4
-    rw [hS₀]; linarith only [h1, h2, h3, h4, h5, hΛ]
+    rw [hS₀]; linarith only [hT0, h1, h2, h3, h4, h5, hΛ]
   have hS₀0 : 0 < S₀ := by linarith only [hS₀1]
   set ε₁ : ℝ := 1 / (100 * S₀) with hε₁
   have hε₁0 : 0 < ε₁ := by positivity
@@ -173,9 +175,27 @@ theorem saddle_piece_A (K4 KL : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) :
     have h1 : H 0 ≤ S₀ := by
       have h2 := hKf0 1; have h3 := hA0 0
       have h5 : 0 ≤ (KL + 1) * Az 0 := mul_nonneg (by linarith only [hKL]) (hAz0 0)
-      rw [hS₀]; linarith only [h2, h3, h5, hΛ]
+      rw [hS₀]; linarith only [hT0, h2, h3, h5, hΛ]
     calc ε₁ * H 0 ≤ ε₁ * S₀ := mul_le_mul_of_nonneg_left h1 hε₁0.le
       _ = 1 / 100 := hε₁S
+  have hHθ : ε₁ * (H 0 + 1) ≤ θ0 / 100 := by
+    have h1 : (H 0 + 1) / θ0 ≤ S₀ := by
+      rw [hS₀]; linarith only [hH0 0, hKf0 1, hA0 0, hΛ, mul_nonneg (by linarith only [hKL] : (0 : ℝ) ≤ KL + 1) (hAz0 0)]
+    have h2 : H 0 + 1 ≤ θ0 * S₀ := by
+      have := mul_le_mul_of_nonneg_left h1 hθ0.le
+      rwa [mul_div_cancel₀ _ hθ0.ne'] at this
+    calc ε₁ * (H 0 + 1) ≤ ε₁ * (θ0 * S₀) := mul_le_mul_of_nonneg_left h2 hε₁0.le
+      _ = θ0 * (ε₁ * S₀) := by ring
+      _ = θ0 / 100 := by rw [hε₁S]; ring
+  have hhs3 : |h s| ≤ θ0 * s ^ 2 := by
+    calc |h s| ≤ η * H 0 := hhs
+      _ ≤ (2 * ε₁ * s ^ 2) * H 0 := mul_le_mul_of_nonneg_right hη_le (hH0 0)
+      _ = 2 * (ε₁ * H 0) * s ^ 2 := by ring
+      _ ≤ 2 * (θ0 / 100) * s ^ 2 := by
+          have h1 : ε₁ * H 0 ≤ θ0 / 100 := by nlinarith only [hHθ, hε₁0]
+          have := sq_nonneg s
+          nlinarith only [h1, this]
+      _ ≤ θ0 * s ^ 2 := by have := sq_nonneg s; nlinarith only [this, hθ0]
   have hhs2 : |h s| ≤ s ^ 2 / 50 := by
     calc |h s| ≤ η * H 0 := hhs
       _ ≤ (2 * ε₁ * s ^ 2) * H 0 := mul_le_mul_of_nonneg_right hη_le (hH0 0)
@@ -220,7 +240,7 @@ theorem saddle_piece_A (K4 KL : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) :
     have h1 : A 0 ≤ S₀ := by
       have h2 := hH0 0; have h3 := hKf0 1
       have h5 : 0 ≤ (KL + 1) * Az 0 := mul_nonneg (by linarith only [hKL]) (hAz0 0)
-      rw [hS₀]; linarith only [h2, h3, h5, hΛ]
+      rw [hS₀]; linarith only [hT0, h2, h3, h5, hΛ]
     calc ε₁ * A 0 ≤ ε₁ * S₀ := mul_le_mul_of_nonneg_left h1 hε₁0.le
       _ = 1 / 100 := hε₁S
   have hθGA : θG * A 0 ≤ 1 / 2 := by
@@ -247,7 +267,7 @@ theorem saddle_piece_A (K4 KL : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) :
     have : s ^ 6 ≤ s ^ 2 := pow_le_pow_of_le_one hs0.le hs1 (by norm_num)
     linarith only [this, hs2]
   have hθWA : θW * Az 0 ≤ 1 / 2 := by
-    have h1 : (KL + 1) * Az 0 ≤ S₀ := by rw [hS₀]; linarith only [hH0 0, hKf0 1, hA0 0, hΛ]
+    have h1 : (KL + 1) * Az 0 ≤ S₀ := by rw [hS₀]; linarith only [hT0, hH0 0, hKf0 1, hA0 0, hΛ]
     calc θW * Az 0 = s ^ 6 * ((KL + 1) * Az 0) := by rw [hθW]; ring
       _ ≤ ε₁ * S₀ := mul_le_mul hs6 h1 (mul_nonneg (by linarith only [hKL]) (hAz0 0)) hε₁0.le
       _ ≤ 1 / 2 := by linarith only [hε₁S]
@@ -273,14 +293,14 @@ theorem saddle_piece_A (K4 KL : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) :
     have h1 : Λ ≤ S₀ := by
       have h2 := hH0 0; have h3 := hKf0 1; have h4 := hA0 0
       have h5 : 0 ≤ (KL + 1) * Az 0 := mul_nonneg (by linarith only [hKL]) (hAz0 0)
-      rw [hS₀]; linarith only [h2, h3, h4, h5]
+      rw [hS₀]; linarith only [hT0, h2, h3, h4, h5]
     calc ε₁ * Λ ≤ ε₁ * S₀ := mul_le_mul_of_nonneg_left h1 hε₁0.le
       _ = 1 / 100 := hε₁S
   have hεK : ε₁ * Kf 1 ≤ 1 / 100 := by
     have h1 : Kf 1 ≤ S₀ := by
       have h2 := hH0 0; have h4 := hA0 0
       have h5 : 0 ≤ (KL + 1) * Az 0 := mul_nonneg (by linarith only [hKL]) (hAz0 0)
-      rw [hS₀]; linarith only [h2, h4, h5, hΛ]
+      rw [hS₀]; linarith only [hT0, h2, h4, h5, hΛ]
     calc ε₁ * Kf 1 ≤ ε₁ * S₀ := mul_le_mul_of_nonneg_left h1 hε₁0.le
       _ = 1 / 100 := hε₁S
   have hδΛ : (δF + θG) * Λ ≤ 1 := by
@@ -437,7 +457,10 @@ theorem saddle_piece_A (K4 KL : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) :
   have habs : ∀ τ : ℝ, |τ / s - 1| = |τ - s| / s := by
     intro τ
     rw [show τ / s - 1 = (τ - s) / s by field_simp, abs_div, abs_of_pos hs0]
-  refine ⟨hL_lo, hL_hi, fun τ => ρ0 (τ / s), μ, ?_, fun τ => hρ01 _, ?_, ?_, ?_, hμeq, hμlow, ?_⟩
+  have hLdev : |L - π ^ 2 * s ^ 2 / 12| ≤ θ0 * s ^ 2 := by
+    have : L - π ^ 2 * s ^ 2 / 12 = h s := by rw [hLh]; ring
+    rw [this]; exact hhs3
+  refine ⟨hL_lo, hL_hi, hLdev, fun τ => ρ0 (τ / s), μ, ?_, fun τ => hρ01 _, ?_, ?_, ?_, hμeq, hμlow, ?_⟩
   · exact hρcd.comp (contDiff_id.div_const s)
   · intro τ hτ
     apply hρ0
