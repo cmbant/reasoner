@@ -34,7 +34,7 @@ source is `CommonSource.ofCriterion`), `D : ShellHBData` (strict level; `ShellHB
 | equals the infinite-order derivative LP limit | same (`thrInfS = ofReal T_V`); also `ds_LP_iii_src` | proved |
 | weak infimum for large `n` (`int:strict-weak`) | `src_T_weak_eq_T_V` | proved (new) |
 | vague convergence to `mu_A` (`sr:Sigma`) | `gt_hb_one_vagueLimit` | proved |
-| `L^1` and Hurwitz rigidity (`rig:R`) | `L^1` and locally uniform convergence of profile and derivative: `gt_hb_blnorm_src` at `D = airy` (`airy_blnorm_s_src`); `rig:R` itself is `Rigidity/AiryRigidity` (abstract, `Att` a hypothesis), not instantiated for sources | partial |
+| `L^1` and Hurwitz rigidity (`rig:R`) | `L^1` and locally uniform convergence of profile and derivative: `gt_hb_blnorm_src` at `D = airy` (`airy_blnorm_s_src`); `Att` from an upper threshold for sources: `att_of_upper_threshold_src`; `(R1)` under `Att` for sources (chart variable): `rig_R1_src` (`Mixtures/SourceRigidityAtt`). The abstract `rig:R` (`Rigidity/AiryRigidity`, `Att` a hypothesis) and the fixed-weight instance (`FixedWeightTip`, affine tip) exist; for sources `(R2)`, `(R3)` and the `RigidityFamilyPackage` are not formalised (they need a full-line source functional and a source Proposition T) | partial |
 | real optimisers have exact one-level Airy clusters, unconditional first-atom asymptotic (`sr:single-level`) | fixed weight, `(H_w)`: `one_level_clusters`, `one_level_near_opt_mass`; sources: none | **missing input (PA2, FIVE-W for the exact first atom)** |
 
 ## `wone:ftlfw`, `wone:genlower`
