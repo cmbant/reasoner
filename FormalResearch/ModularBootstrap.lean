@@ -169,6 +169,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Lin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Mid
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Far
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FarTilde
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Low
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Zero
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ZeroHole
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
