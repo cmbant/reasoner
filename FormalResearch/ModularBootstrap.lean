@@ -385,6 +385,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiCancel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiEnv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiFar
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiStarM
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellPairRef
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
