@@ -281,6 +281,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA1Amp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA1Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Reduce
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimatesA4
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
