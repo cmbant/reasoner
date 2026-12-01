@@ -22,15 +22,18 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.UpperE1
   FormalResearch.Special
 
-/-- **E7.6 in the form used by `E7Body`**: a `C¹` function equal to `Esm2` on the window with `|Esm| + |Esm'| ≤ C₂/c`. -/
-def Esm6 (P : UpperParams) (Ce : ℝ) : Prop :=
-  ∃ C₂ ρ₂ c₂ : ℝ, 0 ≤ C₂ ∧ 0 < ρ₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c → |d| ≤ 1 / 100 →
+/-- **E7.6 in the form used by `E7Body`**: for `lo ≥ ξ_* - ρ₂` (the radius `ρ₂` is fixed before `P`), a `C¹` function equal to `Esm2` on the window
+off the junk set `Bad7` (Airy-zero points and sites, where `Esm2` takes `log 0 = 0` values and has a removable jump), with
+`|Esm| + |Esm'| ≤ C₂/c` on the window.  (Equality at every window point is false: `Esm2` is discontinuous at `-κσ̂ = a_k`.) -/
+def Esm6 (ρ₂ : ℝ) (P : UpperParams) (Ce : ℝ) : Prop :=
+  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c → |d| ≤ 1 / 100 →
     ∀ lo : ℝ, xiStar - ρ₂ ≤ lo → lo ≤ xiStar →
-      ∃ Esm : ℝ → ℝ, ContDiff ℝ 1 Esm ∧ (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → Esm x = Esm2 P c d x) ∧
+      ∃ Esm : ℝ → ℝ, ContDiff ℝ 1 Esm ∧
+        (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → ¬ Bad7 P c x → Esm x = Esm2 P c d x) ∧
         ∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → |Esm x| + |deriv Esm x| ≤ C₂ / c
 
 theorem e7Body_of_esm : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs →
-    Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ Ce Cs Cwe : ℝ, 0 ≤ Cs → 0 ≤ Cwe → Esm6 P Ce →
+    Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ ρ₂ Ce Cs Cwe : ℝ, 0 < ρ₂ → 0 ≤ Cs → 0 ≤ Cwe → Esm6 ρ₂ P Ce →
     ∃ rs C c0 : ℝ, 0 < rs ∧ rs < xiStar ∧ 0 ≤ C ∧ 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → HeightHyps P Ce c →
       (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
       ∀ d : ℝ, |d| ≤ 1 / 100 →
@@ -38,13 +41,13 @@ theorem e7Body_of_esm : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km 
   obtain ⟨νa, hνa, hνa10, Ka, hA⟩ := e7_assembly
   obtain ⟨νb, hνb, hνb10, Kb, hB⟩ := e7_hb3
   refine ⟨min νa νb, lt_min hνa hνb, (min_le_left _ _).trans hνa10, fun ν => max (Ka ν) (Kb ν),
-    fun P hP hK hCI Ce Cs Cwe hCs hCwe hE6 => ?_⟩
+    fun P hP hK hCI ρ₂ Ce Cs Cwe hρ₂ hCs hCwe hE6 => ?_⟩
   have hν' : P.toCutoffParams.ν0 ≤ kTip / 10 := ((hP.trans (min_le_left _ _)).trans hνa10 : P.ν0 ≤ kTip / 10)
   obtain ⟨ρa, Ca, c1a, hρa, hρaξ, hCa, hc1a, hasm⟩ :=
     hA P (hP.trans (min_le_left _ _)) ((le_max_left _ _).trans hK) hCI Ce
   obtain ⟨C₁, ρb, c1b, hC₁, hρb, hρbξ, hc1b, hb3⟩ :=
     hB P (hP.trans (min_le_right _ _)) ((le_max_right _ _).trans hK) hCI Ce Cs Cwe hCs hCwe
-  obtain ⟨C₂, ρ₂, c₂, hC₂, hρ₂, hc₂, hE6'⟩ := hE6
+  obtain ⟨C₂, c₂, hC₂, hc₂, hE6'⟩ := hE6
   obtain ⟨ρh, c1h, hρh, hρhξ, hc1h, hint⟩ := e7_hint P
   obtain ⟨r1, hr1, hr1ξ, c1w, hc1w, hwin⟩ := sigmaHat_window P.toCutoffParams hν'
   obtain ⟨rg, hrg, c1g, hc1g, hxge⟩ := xsplit_ge P.toCutoffParams hν'
@@ -65,14 +68,14 @@ theorem e7Body_of_esm : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km 
   have hlo1 : xiStar - ρa ≤ xiStar - rs := by linarith
   obtain ⟨hXs1, -⟩ := hwin c hcw
   have hXge : xiStar ≤ xsplit P.toCutoffParams c := by linarith [hxge c hcg]
-  obtain ⟨E, hEc, hid, Z, hZfin, hξZ, hZd, hZsum, hEsmall⟩ :=
+  obtain ⟨E, hEc, hid, Z, hZfin, hξZ, hZd, hZsum, hnbZ, hEsmall⟩ :=
     hasm c hca hH d hd (xiStar - rs) (by linarith) (by linarith)
   obtain ⟨Esm, hEsmC1, hEsmEq, hEsmB⟩ := hE6' c d hc2 hH hd (xiStar - rs) (by linarith) (by linarith)
   obtain ⟨hb1, hb2⟩ := hEsmall Esm hEsmC1.continuous hEsmEq
   have hXiZ : ∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P.toCutoffParams c → x ∉ Z →
       (fun y => E y - Esm y) x = ∑ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), XiDet P c k x := fun x h1 h2 h3 => by
     show E x - Esm x = _
-    rw [hEsmEq x h1 h2]; exact hZsum x h1 h2 h3
+    rw [hEsmEq x h1 h2 (hnbZ x h1 h2 h3)]; exact hZsum x h1 h2 h3
   have hI := hb3 c (by linarith [le_max_left c1a c1b, le_max_right c1a c1b]) hH hdisp d hd hWenv (xiStar - rs) (by linarith)
     (by linarith) (fun y => E y - Esm y) (hEc.sub hEsmC1.continuous) Z hZfin hξZ hXiZ hZd
   have hint' := hint c d hch (fun y => E y - Esm y) (hEc.sub hEsmC1.continuous) (xiStar - rs) (xsplit P.toCutoffParams c)
