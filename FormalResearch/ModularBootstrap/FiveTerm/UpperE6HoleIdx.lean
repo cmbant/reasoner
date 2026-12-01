@@ -38,14 +38,14 @@ lemma Icc_split3 (g : ℕ → ℝ) {a b c : ℕ} (hab : a ≤ b) (hb : 1 ≤ b) 
     Finset.sum_Ico_consecutive _ hab hbc]
 
 lemma tau_split {τ : ℕ → ℝ} (hτ : Summable fun k : ℕ => τ (k + 2)) {n j klow : ℕ} (hk2 : 2 ≤ klow)
-    (hkn : klow ≤ n - j) (hjn : j + 1 ≤ n) (hz : ∀ k, k < klow → τ k = 0) :
+    (hkn : klow ≤ n - j) (hjn : j + 1 ≤ n) (hz : ∀ k, 2 ≤ k → k < klow → τ k = 0) :
     ∑' k : ℕ, τ (k + 2) = ∑ k ∈ Finset.Icc klow (n - j - 1), τ k + ∑ k ∈ Finset.Icc (n - j) (n + j), τ k +
       ∑' m : ℕ, τ (n + j + 1 + m) := by
   have h1 := tsum_shift_split hτ (M := n + j) (by omega)
   have h2 := Icc_split3 τ (a := 2) (b := klow) (c := n + j) hk2 (by omega) (by omega)
   have h3 := Icc_split3 τ (a := klow) (b := n - j) (c := n + j) hkn (by omega) (by omega)
   have h4 : ∑ k ∈ Finset.Icc 2 (klow - 1), τ k = 0 :=
-    Finset.sum_eq_zero (fun k hk => hz k (by simp only [Finset.mem_Icc] at hk; omega))
+    Finset.sum_eq_zero (fun k hk => hz k (by simp only [Finset.mem_Icc] at hk; omega) (by simp only [Finset.mem_Icc] at hk; omega))
   rw [h1, h2, h4, zero_add, h3]
 
 lemma log_ratio_close {a b δ : ℝ} (ha : 0 < a) (hb : 0 < b) (h : |a - b| ≤ δ * b) (hδ : δ ≤ 1 / 2) :
