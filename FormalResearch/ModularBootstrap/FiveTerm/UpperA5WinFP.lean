@@ -1,0 +1,95 @@
+module
+
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatTotal
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Reduce
+
+/-! # A5 step (4): the finite-part statement and the abstract window assembly
+
+* `FinitePartWindow τ0 a0`: the **remaining analytic statement** of A5 (steps (4a), (4b)): the continuous Airy-kernel integral of the comb weight plus the finite-part
+  integral `∫ pw C_pre c^{1/3} g(κ σ̂)` equals the slit vacuum mean `slitVacuumMain c (yOfX x_split)` up to `O(c^{-4/3} log c)`.  Its hypotheses are exactly the E4 pointwise
+  facts on `C_pre` (positivity, `|C_pre'|`, the `B_{0,ev}` clause, the band clause) and a `SiteModelOut` witness (the weight `A`, its jet at `0`).  Not proved here.
+* `SiteModelOut_mono`: `SiteModelOut` is monotone in its two constants (for `c ≥ 1`).
+* `window_of_parts`: pure bookkeeping.  The comb-side estimate, the total estimate `window_total` and the finite-part estimate give `C14Window`.
+Class: `FinitePartWindow` is a hypothesis (open); the rest is proved. -/
+
+@[expose] public section
+
+open Set MeasureTheory intervalIntegral Filter
+open scoped Real
+
+namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5WinFP
+
+open UpperDesign UpperA5WindowHatSide UpperA5WindowPhysical UpperA5HatAssembly UpperA5WindowSiteModel UpperA5WindowCombQuad
+  UpperA5WindowCombSide UpperA5Reduce UpperA5Slit OuterStrip FormalResearch.Special
+open FormalResearch.ModularBootstrap.Mixtures FormalResearch.ModularBootstrap.Upper.Comb
+  FormalResearch.ModularBootstrap.Upper.Membership FormalResearch.ModularBootstrap.Upper.Ramped
+
+/-- The remaining A5 statement (4a)+(4b): `∫ wCW Re f_Airy(-v) v' dx + ∫ pw C_pre c^{1/3} g(v) dx = slitVacuumMain + O(c^{-4/3} log c)`. -/
+def FinitePartWindow (τ0 a0 : ℝ) : Prop :=
+  ∃ rg ν1 : ℝ, 0 < rg ∧ 0 < ν1 ∧ ∀ P : UpperParams, P.ν0 ≤ ν1 → ∀ rs : ℝ, 0 < rs → rs ≤ rg →
+    ∀ C Cm : ℝ, 1 ≤ C → 0 ≤ Cm → ∃ K c0 : ℝ, 0 ≤ K ∧ ∀ c : ℝ, c0 ≤ c → ∀ C' d : ℝ, |d| ≤ 1 / 100 →
+      SiteModelOut τ0 a0 rs Cm C' P c d → ∀ Cpre : ℝ → ℝ, ContDiff ℝ 1 Cpre →
+      (∀ x ∈ Icc (xiStar - rs) (xsplit P.toCutoffParams c),
+        0 < Cpre x ∧ |deriv Cpre x| ≤ C ∧
+        (xiStar ≤ x → |Cpre x - 2 * Real.sqrt (2 / (3 * x)) * (B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re| ≤
+          C * (delta P.toCutoffParams c + c⁻¹) * (2 * Real.sqrt (2 / (3 * x)) * |(B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re|)) ∧
+        (chi1 P.toCutoffParams c d ≤ x →
+          |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π *
+                (kappaComb * sigmaHat P.toCutoffParams c x) ^ (-(1 / 2) : ℝ)) -
+              combAmp (delta P.toCutoffParams c) x * Rdel (delta P.toCutoffParams c) x| ≤
+            C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P.toCutoffParams c x)⁻¹) *
+              (combAmp (delta P.toCutoffParams c) x * Rdel (delta P.toCutoffParams c) x))) →
+      |(∫ x in (xiStar - rs)..(xsplit P.toCutoffParams c), windowCombWeight P.toCutoffParams c x *
+            (fAiry ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re *
+            (kappaComb * deriv (sigmaHat P.toCutoffParams c) x)) +
+        (∫ x in (xiStar - rs)..(xsplit P.toCutoffParams c), windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) *
+            gfin (kappaComb * sigmaHat P.toCutoffParams c x)) -
+        slitVacuumMain c (yOfX (xsplit P.toCutoffParams c))| ≤ K * (c ^ (-(4 / 3) : ℝ) * Real.log c)
+
+theorem SiteModelOut_mono {τ0 a0 rs C C₁ C' C₁' : ℝ} {P : UpperParams} {c d : ℝ} (hc : 1 ≤ c) (hC : C ≤ C₁)
+    (hC' : C' ≤ C₁') (h : SiteModelOut τ0 a0 rs C C' P c d) : SiteModelOut τ0 a0 rs C₁ C₁' P c d := by
+  have hε : 0 ≤ c ^ (-(4 / 3) : ℝ) * Real.log c :=
+    mul_nonneg (Real.rpow_nonneg (by linarith only [hc]) _) (Real.log_nonneg hc)
+  obtain ⟨A, g1, Mw, Km, Kw, mt, W, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩ := h
+  exact ⟨A, g1, Mw, Km, Kw, mt, W, h0, h1.trans hC, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14,
+    fun t ht1 ht2 => (h15 t ht1 ht2).trans (mul_le_mul_of_nonneg_right hC' hε), h16,
+    h17.trans (mul_le_mul_of_nonneg_right hC' hε)⟩
+
+/-- Pure bookkeeping: comb side + total + finite part give the window estimate. -/
+theorem window_of_parts (P : UpperParams) {c d lo hi : ℝ} (hc : 0 < c) (hlo : 0 < lo) (hlh : lo ≤ hi)
+    (hu : ContinuousOn (envProfile c (h0Vir P c d)) (Ici 0))
+    (hh : ContinuousOn (hankelTransform srcVir.w (envProfile c (h0Vir P c d))) (Ici 0))
+    {S Jint Lg sv B1 B2 B3 : ℝ}
+    (H1 : |(∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) + d - (S + Jint)| ≤ B1)
+    (H2 : |S + (∫ x in lo..hi, windowPhysicalWeight c x * (-hhatProf P c d x * Real.exp (c * Lfun x))) - Lg| ≤ B2)
+    (H3 : |Jint + Lg - sv| ≤ B3) :
+    |(∫ t in Ioc (c / 3 * lo ^ 2) (c / 3 * hi ^ 2),
+        (envProfile c (h0Vir P c d) t - hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t) / FcVir c +
+      d - sv| ≤ B1 + B2 + B3 := by
+  rw [window_split_of_continuous P hc hlo hlh hu hh]
+  have hneg : (∫ x in lo..hi, windowPhysicalWeight c x * (-hhatProf P c d x * Real.exp (c * Lfun x))) =
+      -∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x)) := by
+    rw [← intervalIntegral.integral_neg]
+    exact intervalIntegral.integral_congr fun x _ => by ring
+  rw [hneg] at H2
+  have e : (∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) -
+        (∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x))) + d - sv =
+      ((∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) + d - (S + Jint)) +
+        (S + -(∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x))) - Lg) +
+        (Jint + Lg - sv) := by ring
+  rw [e]
+  have := abs_add_le (((∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) + d - (S + Jint)) +
+        (S + -(∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x))) - Lg)) (Jint + Lg - sv)
+  have h2 := abs_add_le ((∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) + d - (S + Jint))
+    (S + -(∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x))) - Lg)
+  linarith only [this, h2, H1, H2, H3]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5WinFP.SiteModelOut_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms SiteModelOut_mono
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5WinFP.window_of_parts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms window_of_parts
+
+end FormalResearch.ModularBootstrap.FiveTerm.UpperA5WinFP

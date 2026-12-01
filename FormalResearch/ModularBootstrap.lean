@@ -789,6 +789,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatAssembly
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatTotal
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WinFP
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
