@@ -181,6 +181,25 @@ theorem gpairExt_c1 (P : UpperParams) : ∃ ρ c1 : ℝ, 0 < ρ ∧ ρ < xiStar 
   rw [this]
   exact h2.neg
 
+/-- **Removable log singularity at a simple zero**: for `u ≠ a` and `f a = 0`, `log |f u| - log |u - a| = log |dslope f a u|`
+(`Real.log` is `log |·|`; both sides are junk-free). -/
+theorem log_sub_log_eq_dslope {f : ℝ → ℝ} {a u : ℝ} (hfa : f a = 0) (hu : u ≠ a) (hfu : f u ≠ 0) :
+    Real.log (f u) - Real.log (u - a) = Real.log (dslope f a u) := by
+  have hne : u - a ≠ 0 := sub_ne_zero.2 hu
+  rw [dslope_of_ne _ hu, slope_def_field, hfa, sub_zero, Real.log_div hfu hne]
+
+/-- **`C¹` of `log ∘ dslope f a`** where `dslope f a` does not vanish, on an open set where `f` is twice differentiable. -/
+theorem c1_log_dslope {f : ℝ → ℝ} {U : Set ℝ} (hU : IsOpen U)
+    (hf : ∀ x ∈ U, DifferentiableAt ℝ f x ∧ DifferentiableAt ℝ (deriv f) x) {a : ℝ} (ha : a ∈ U)
+    (hnz : ∀ x ∈ U, dslope f a x ≠ 0) {x : ℝ} (hx : x ∈ U) :
+    DifferentiableAt ℝ (fun z => Real.log (dslope f a z)) x ∧ ContinuousAt (deriv (fun z => Real.log (dslope f a z))) x := by
+  have hd : ∀ z ∈ U, HasDerivAt (fun z => Real.log (dslope f a z)) (deriv (dslope f a) z / dslope f a z) z := fun z hz =>
+    ((dslope_c1_at hU hf ha hz).1.hasDerivAt).log (hnz z hz)
+  refine ⟨(hd x hx).differentiableAt, ?_⟩
+  have hev : deriv (fun z => Real.log (dslope f a z)) =ᶠ[𝓝 x] fun z => deriv (dslope f a) z / dslope f a z := by
+    filter_upwards [hU.mem_nhds hx] with z hz using (hd z hz).deriv
+  exact ContinuousAt.congr ((dslope_c1_at hU hf ha hx).2.div (dslope_c1_at hU hf ha hx).1.continuousAt (hnz x hx)) hev.symm
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.gpairExt_c1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms gpairExt_c1
@@ -188,5 +207,9 @@ theorem gpairExt_c1 (P : UpperParams) : ∃ ρ c1 : ℝ, 0 < ρ ∧ ρ < xiStar 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.gpair_eq_ext' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms gpair_eq_ext
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.c1_log_dslope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms c1_log_dslope
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
