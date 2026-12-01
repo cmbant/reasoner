@@ -271,6 +271,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Cpt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5PhiReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5VReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5PhiW
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5WOn
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Rw
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
