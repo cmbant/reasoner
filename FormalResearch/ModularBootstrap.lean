@@ -237,6 +237,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Tail
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Vac
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8VacB
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8vi
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Arc
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Sums
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
