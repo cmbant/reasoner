@@ -658,6 +658,10 @@ public import FormalResearch.SignUncertainty.FctMainCEBump
 public import FormalResearch.SignUncertainty.FctHhatDefs
 public import FormalResearch.SignUncertainty.FctHhatStmt
 public import FormalResearch.SignUncertainty.FctHhatFarWin
+public import FormalResearch.SignUncertainty.FctHhatProfile
+public import FormalResearch.SignUncertainty.FctHhatProfileSqrt
+public import FormalResearch.SignUncertainty.FctHhatAmpRegA
+public import FormalResearch.SignUncertainty.FctHhatAmpReg
 public import FormalResearch.SignUncertainty.FctSplittingCauchyK
 public import FormalResearch.SignUncertainty.FctSplittingWarpK
 public import FormalResearch.SignUncertainty.FctSplittingContK

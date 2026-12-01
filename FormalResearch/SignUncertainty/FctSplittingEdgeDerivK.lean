@@ -24,7 +24,8 @@ lemma fct_Nc_beta_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 
     ∃ Kβ c₀ : ℝ, 0 ≤ Kβ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       ‖(fctNcCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c))⁻¹‖ ≤ 2 ∧
       ‖fctBetaCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)‖ ≤ Kβ * c⁻¹ ∧
-      ‖fctBetaCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)‖ ≤ Kβ := by
+      ‖fctBetaCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)‖ ≤ Kβ ∧
+      1 / 2 ≤ ‖fctNcCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)‖ := by
   obtain ⟨C, c₀, hC⟩ := hD
   obtain ⟨Cz, cz, hz⟩ := fctWarpZeroK_of_solve kind h
   have hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |fctWarpAlphaK kind h ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
@@ -97,22 +98,22 @@ lemma fct_Nc_beta_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 
         ≤ (K1 * (C' * c⁻¹)) * 2 := mul_le_mul hline.2.1 hNc_inv (norm_nonneg _) (by positivity)
       _ = _ := by ring
   have hc1_inv : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
-  refine ⟨hNc_inv, hβ_bd, hβ_bd.trans (mul_le_of_le_one_right (by positivity) hc1_inv)⟩
+  refine ⟨hNc_inv, hβ_bd, hβ_bd.trans (mul_le_of_le_one_right (by positivity) hc1_inv), hNc_lb⟩
 
 /-- **`fct:splitting` (2), `(fct:Eminus-edge)` (`right_deriv` of `SplittingRest`)**: for large `c` and `ε = ±1`,
 `τ ↦ Φ̂_c(1 - iτ)` has uniformly bounded first and second derivatives on `ℝ`. -/
 theorem fctPhiHat_right_derivK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmtK kind K4} (hD : FctDescentStmtP kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h)) :
-    ∃ c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
-      ∃ M : ℝ, 0 ≤ M ∧ ∀ τ : ℝ,
+    ∃ M c₀ : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
+      ContDiff ℝ 2 (fun t : ℝ => fctPhiHatK kind h ε c (1 - (t : ℂ) * Complex.I)) ∧ ∀ τ : ℝ,
         ‖deriv (fun t : ℝ => fctPhiHatK kind h ε c (1 - (t : ℂ) * Complex.I)) τ‖ ≤ M ∧
         ‖deriv (deriv (fun t : ℝ => fctPhiHatK kind h ε c (1 - (t : ℂ) * Complex.I))) τ‖ ≤ M := by
   obtain ⟨c0s, B, hSetup⟩ := fctSplitting_setupK kind hK4 hD
   obtain ⟨Kβ, c0b, hKβ, hNb⟩ := fct_Nc_beta_boundsK kind hK4 hD
   obtain ⟨_, K1, K2, _, hK1, hK2, hCau⟩ :=
     fctCauchy_line_deriv_boundsK kind (σ := 3 / 8) (σζ := 1) le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  refine ⟨max c0s c0b, fun ε c hε hc => ?_⟩
+  refine ⟨2 * max K1 K2 * |B| + 4000 * Kβ, max c0s c0b, by positivity, fun ε c hε hc => ?_⟩
   obtain ⟨hcpos, _, hDc, _, hF, _⟩ := hSetup ε c hε ((le_max_left _ _).trans hc)
-  obtain ⟨hNc_inv, _, hβ_ub⟩ := hNb ε c hε ((le_max_right _ _).trans hc)
+  obtain ⟨hNc_inv, _, hβ_ub, _⟩ := hNb ε c hε ((le_max_right _ _).trans hc)
   have hB : 0 ≤ B := (norm_nonneg _).trans (hF (3 / 8) 0 le_rfl (by norm_num))
   have hF38 : ∀ y : ℝ, ‖fctFintK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (((3 / 8 : ℝ) : ℂ) + y * Complex.I)‖ ≤ B :=
     fun y => hF (3 / 8) y le_rfl (by norm_num)
@@ -142,7 +143,13 @@ theorem fctPhiHat_right_derivK (kind : StripKernelChoice) [KernelBandFacts kind]
     simp only [hnot, ite_false]
     rw [show (1 : ℂ) + (t : ℂ) * (-Complex.I) = 1 - (t : ℂ) * Complex.I by ring]
     ring
-  refine ⟨2 * max K1 K2 * B + 4000 * Kβ, by positivity, fun τ => ?_⟩
+  obtain ⟨hC_cd, -, -⟩ := trace_deriv_line hU hC_hol 1 (-Complex.I) (by simp) hmem 0
+  obtain ⟨hQ_cd, -, -⟩ := trace_deriv_line hU hQ_hol 1 (-Complex.I) (by simp) hmem 0
+  refine ⟨?_, fun τ => ?_⟩
+  · rw [show (fun t : ℝ => fctPhiHatK kind h ε c (1 - (t : ℂ) * Complex.I)) = fun s : ℝ =>
+        Nc⁻¹ - Nc⁻¹ * fctCauchyK kind K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I)) +
+          β * fctQ1 ((1 : ℂ) + (s : ℂ) * (-Complex.I)) from funext hfn_eq]
+    exact (contDiff_const.sub (contDiff_const.mul hC_cd)).add (contDiff_const.mul hQ_cd)
   obtain ⟨hC_cd, hC_d1, hC_d2⟩ := trace_deriv_line hU hC_hol 1 (-Complex.I) (by simp) hmem τ
   obtain ⟨hQ_cd, hQ_d1, hQ_d2⟩ := trace_deriv_line hU hQ_hol 1 (-Complex.I) (by simp) hmem τ
   have hCau_bd := hCau K4 ε c L1 α B hcpos hDc hB hF38 (-τ)
@@ -188,9 +195,10 @@ theorem fctPhiHat_right_derivK (kind : StripKernelChoice) [KernelBandFacts kind]
         ≤ 2 * (K1 * B) + Kβ * 4000 :=
           add_le_add (mul_le_mul hNc_inv hCau_bd.2.1 (norm_nonneg _) (by positivity))
             (mul_le_mul hβ_ub hQ_bd.2.1 (norm_nonneg _) (by positivity))
-      _ ≤ 2 * max K1 K2 * B + 4000 * Kβ := by
+      _ ≤ 2 * max K1 K2 * |B| + 4000 * Kβ := by
+          have hBa : B ≤ |B| := le_abs_self B
           have : K1 ≤ max K1 K2 := le_max_left _ _
-          nlinarith
+          nlinarith [mul_le_mul_of_nonneg_left hBa (by positivity : (0:ℝ) ≤ 2 * max K1 K2)]
   · rw [hd_f2]
     refine (norm_add_le _ _).trans ?_
     rw [norm_neg, norm_mul, norm_mul, hC_d2, hQ_d2]
@@ -198,12 +206,59 @@ theorem fctPhiHat_right_derivK (kind : StripKernelChoice) [KernelBandFacts kind]
         ≤ 2 * (K2 * B) + Kβ * 4000 :=
           add_le_add (mul_le_mul hNc_inv hCau_bd.2.2 (norm_nonneg _) (by positivity))
             (mul_le_mul hβ_ub hQ_bd.2.2 (norm_nonneg _) (by positivity))
-      _ ≤ 2 * max K1 K2 * B + 4000 * Kβ := by
+      _ ≤ 2 * max K1 K2 * |B| + 4000 * Kβ := by
+          have hBa : B ≤ |B| := le_abs_self B
           have : K2 ≤ max K1 K2 := le_max_right _ _
-          nlinarith
+          nlinarith [mul_le_mul_of_nonneg_left hBa (by positivity : (0:ℝ) ≤ 2 * max K1 K2)]
 
 /-- info: 'FormalResearch.SignUncertainty.fctPhiHat_right_derivK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fctPhiHat_right_derivK
+
+
+/-- `Φ̂_c(1) = 1` for `N_c ≠ 0` (`q₁(1) = 0`, `N_c = Φ^warp_c(1)`). -/
+lemma fctPhiHatAtK_one (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hN : fctNcCK kind K4 ε c L1 α ≠ 0) :
+    fctPhiHatAtK kind K4 ε c L1 α 1 = 1 := by
+  unfold fctPhiHatAtK
+  have hq : fctQ1 1 = 0 := by unfold fctQ1; norm_num
+  rw [hq, mul_zero, add_zero]
+  exact div_self hN
+
+/-- **Uniform `C²` envelope of the right-edge trace of `Φ̂_c`** (`(fct:Eminus-edge)`): for `c ≥ c₀`, `τ ↦ Φ̂_c(1 - iτ)` is `C²` with
+`‖·‖ ≤ 1 + M + M|τ|` and first and second derivatives `≤ M`; the constants are uniform in `c`; and `Φ̂_c(1) = 1`. -/
+theorem fctPhiHat_edge_env2K (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmtK kind K4}
+    (hD : FctDescentStmtP kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h)) :
+    ∃ M c₀ : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
+      Env2 (fun t : ℝ => fctPhiHatK kind h ε c (1 - (t : ℂ) * Complex.I)) (fun τ => 1 + M + M * |τ|) ∧
+        fctPhiHatK kind h ε c 1 = 1 := by
+  obtain ⟨M, c₁, hM, hedge⟩ := fctPhiHat_right_derivK kind hK4 hD
+  obtain ⟨Kβ, c₂, hKβ, hNb⟩ := fct_Nc_beta_boundsK kind hK4 hD
+  refine ⟨M, max c₁ c₂, hM, fun ε c hε hc => ?_⟩
+  obtain ⟨hcd, hb⟩ := hedge ε c hε ((le_max_left _ _).trans hc)
+  obtain ⟨-, -, -, hNlb⟩ := hNb ε c hε ((le_max_right _ _).trans hc)
+  have hN : fctNcCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ≠ 0 := by
+    intro h0; rw [h0, norm_zero] at hNlb; linarith
+  set g : ℝ → ℂ := fun t => fctPhiHatK kind h ε c (1 - (t : ℂ) * Complex.I) with hg
+  have g0 : g 0 = 1 := by
+    simp only [hg, Complex.ofReal_zero, zero_mul, sub_zero]
+    exact fctPhiHatAtK_one kind hN
+  have g1 : fctPhiHatK kind h ε c 1 = 1 := by simpa [hg] using g0
+  refine ⟨⟨hcd, fun τ => ⟨?_, ?_, ?_⟩⟩, g1⟩
+  · have hdiff : Differentiable ℝ g := hcd.differentiable (by norm_num)
+    have := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ) (f := g) (s := Set.univ) (C := M)
+      (fun x _ => hdiff x) (fun x _ => (hb x).1) convex_univ (Set.mem_univ 0) (Set.mem_univ τ)
+    rw [g0] at this
+    have h1 : ‖g τ‖ ≤ 1 + M * ‖τ - 0‖ := by
+      calc ‖g τ‖ ≤ ‖(1 : ℂ)‖ + ‖g τ - 1‖ := by simpa using norm_le_insert' (g τ) 1
+        _ ≤ 1 + M * ‖τ - 0‖ := by
+          rw [norm_one]; have := this; linarith
+    rw [sub_zero, Real.norm_eq_abs] at h1
+    nlinarith [abs_nonneg τ]
+  · exact (hb τ).1.trans (by nlinarith [abs_nonneg τ])
+  · exact (hb τ).2.trans (by nlinarith [abs_nonneg τ])
+
+/-- info: 'FormalResearch.SignUncertainty.fctPhiHat_edge_env2K' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctPhiHat_edge_env2K
 
 end FormalResearch.SignUncertainty
