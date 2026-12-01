@@ -166,7 +166,7 @@ theorem farR_rel_bounds (n : ℕ) : ∃ (KR : ℕ → ℝ) (D c₀ : ℝ), (∀ 
   · have h0 := key 0 (by omega) t ht
     simp only [Nat.cast_zero, neg_zero, zpow_zero, mul_one] at h0
     have hRt : farR K4 ε c α t - uctM t = c⁻¹ * deriv (outerTheta ε) t - c⁻¹ * deriv (fctThetaD v) t := by
-      unfold farR; ring
+      unfold farR farRK; ring
     rw [hRt]
     rw [← iteratedDeriv_one, ← iteratedDeriv_one]
     have := abs_sub (c⁻¹ * iteratedDeriv 1 (outerTheta ε) t) (c⁻¹ * iteratedDeriv 1 (fctThetaD v) t)

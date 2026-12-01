@@ -123,9 +123,10 @@ theorem mid_rho_decomp :
     rw [hτ₁def, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   have hα_τ1 : |α| ≤ τ₁ ^ 2 := by rw [hτ₁sq]; exact hg.hα
   have hτ0_2τ1 : τ₀ ≤ 2 * τ₁ := by
-    have := hg.hT_cut (2 * Real.sqrt v) ⟨hu0_pos.le, hu0_21⟩
-    rw [hTu0] at this
-    linarith only [this, hτ₁0]
+    have hT_le : fctInnerT c (concreteInnerV K4 ε c L α) (2 * Real.sqrt v) ≤ 1.84 * c ^ (-(1 / 4 : ℝ)) :=
+      hg.hT_cut (2 * Real.sqrt v) ⟨hu0_pos.le, hu0_21⟩
+    rw [hTu0] at hT_le
+    linarith only [hT_le, hτ₁0, hτ₁def]
   obtain ⟨⟨hu1, hu2⟩, ⟨hw1, hw2⟩, hv1⟩ :=
     hθd hK4 hc0 hτ₁0 hg.hτD hcτ hα_τ1 hτ0_pos hτ0_2τ1
   obtain ⟨hθ1, hθ2⟩ := hBs hε hτ0_pos hτ0_18

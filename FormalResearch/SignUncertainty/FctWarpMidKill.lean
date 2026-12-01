@@ -73,7 +73,8 @@ theorem mid_killfactor_bound : ∃ C_w c₀ : ℝ, 0 ≤ C_w ∧ ∀ {K4 : ℝ},
         = (2 * (100 / 92) * (2 : ℝ) ^ (-(2 / 3 : ℝ))) * (w * L) := by ring
     rw [hh] at hvle
     have : 2 * (100 / 92) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) ≤ 3 := by linarith only [h2]
-    nlinarith only [hvle, this, hwL]
+    have hvle' : v ≤ 2 * (100 / 92) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * (w * L) := hvle
+    nlinarith only [hvle', this, hwL]
   have hu2 : u₀ ^ 2 ≤ 12 * (w * L) := by linarith only [hu0sq, hv3]
   have hu6 : (1 + u₀) ^ 6 ≤ 64 * 1728 * (w * L) ^ 3 := by
     have h1 : 1 + u₀ ≤ 2 * u₀ := by linarith only [hu020]

@@ -40,7 +40,7 @@ lemma concretePhi_deriv {K4 ε c L1 α L : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
   have hd : HasDerivAt (fun τ => concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ)
       (deriv (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) t + (L - L1)) t := hΦ_hd.add hlin
   rw [hd.deriv, concretePhiTilde_deriv_eq hK4 hc hτD ht]
-  unfold farR
+  unfold farR farRK
   ring
 
 /-- `ρR = 0` left of the plateau. -/

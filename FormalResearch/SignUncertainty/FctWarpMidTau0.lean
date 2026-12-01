@@ -54,7 +54,8 @@ lemma mid_tau0_comp {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε =
   have hτ0_pos : 0 < τ₀ := hspec.2.2.2.2.2.2.2.2.1.pos (L, α) (hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le))
   have hτ0_le18 : τ₀ ≤ 1 / 8 := by
     rw [← hTu0_τ0]
-    have hcut := hg.hT_cut (2 * Real.sqrt v) ⟨hu0_pos.le, hu0_21⟩
+    have hcut : fctInnerT c (concreteInnerV K4 ε c L α) (2 * Real.sqrt v) ≤ 1.84 * c ^ (-(1 / 4 : ℝ)) :=
+      hg.hT_cut (2 * Real.sqrt v) ⟨hu0_pos.le, hu0_21⟩
     nlinarith only [hcut, hτ16]
   set ã := fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α)
   have hã_nn : 0 ≤ ã := (hspec.2.2.2.2.2.2.2.2.1.atil_pos (hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le))).le
@@ -94,6 +95,8 @@ lemma mid_tau0_comp {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε =
       ⟨hA.1.le, by linarith only [hA.2]⟩
     simp only [iteratedDerivWithin_zero] at hj
     have hsm := abs_le.mp (hj.trans hg.hKV_small)
+    have hsm' : -1e-3 ≤ concreteInnerV K4 ε c L α (S.A (concreteEll1 ε c L, 1, α)) - τs ∧
+        concreteInnerV K4 ε c L α (S.A (concreteEll1 ε c L, 1, α)) - τs ≤ 1e-3 := hsm
     have hts : (1.05 : ℝ) ≤ τs := by
       have h3 : τs ^ 3 = 12 / π ^ 2 := by
         rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]; norm_num
@@ -104,7 +107,7 @@ lemma mid_tau0_comp {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε =
       have h12 : (1.05 : ℝ) ^ 3 < 12 / π ^ 2 := by
         rw [lt_div_iff₀ (by positivity)]; nlinarith only [hpi]
       linarith only [h3, h1, h12]
-    linarith only [hsm.1, hts]
+    linarith only [hsm'.1, hts]
   have hb := hg.hb_comp
   have hL_half_nn : 0 ≤ L ^ (1 / 2 : ℝ) := Real.rpow_nonneg hL0.le _
   refine ⟨hτ0_pos, hτ0_le18, ?_, ?_⟩

@@ -45,7 +45,9 @@ theorem mid_arg_g1_sub_uhat {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
   set α := fctWarpAlpha h ε c with hαdef
   have hL10 : 0 < L - L1 := sub_pos.mpr hL1_lt
   have hvalid : concreteBoxValid K4 ε c := ⟨hK4, hε, hc0, hgeom.hτD_lim, hgeom.hK4τ⟩
-  obtain ⟨Vξ, hξ_b, _, hslope⟩ := uhat_slope_core hvalid hL1_lt hgeom.hdom_all
+  obtain ⟨Vξ, hξ_b, _, hslope0⟩ := uhat_slope_core hvalid hL1_lt hgeom.hdom_all
+  have hL1p : 0 < L1 := hgeom.hL1_pos
+  have hslope : (winUhat K4 ε c α L1 - winUhat K4 ε c α L) / (L - L1) = fctKappa c * Vξ := hslope0
   obtain ⟨_, _, harg_lin⟩ := hlin hε hclin (L := L)
   have hu1 := (hu_err hε hcu).1
   -- slope difference
@@ -75,7 +77,7 @@ theorem mid_arg_g1_sub_uhat {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
     rw [e]; exact mul_le_mul_of_nonneg_left hLge (Real.rpow_pos_of_pos hc0 _).le
   have hc43 : c ^ (-(4 / 3 : ℝ)) ≤ c ^ (-(1 / 2 : ℝ)) :=
     Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
-  have hL1L : L - L1 ≤ L := by linarith only [hgeom.hL1_pos]
+  have hL1L : L - L1 ≤ L := by linarith only [hL1p]
   have hc16_nn : 0 ≤ c ^ (1 / 6 : ℝ) := (Real.rpow_pos_of_pos hc0 _).le
   have heq : -(ceBeta1 * hbS c (fctXi1 L)) + ceBeta1 * (deriv (outerTheta ε) 0 / π ^ 2) * liftEps c -
       winUhat K4 ε c α L =

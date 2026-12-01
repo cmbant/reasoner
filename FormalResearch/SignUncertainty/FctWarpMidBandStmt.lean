@@ -184,7 +184,8 @@ theorem mid_newton_band_stmt :
   have hc16 : c ^ (-(1 / 6 : ℝ)) * c ^ (2 / 3 : ℝ) = c ^ (1 / 2 : ℝ) := by
     rw [← Real.rpow_add hc0]; norm_num
   have hcmp : 2 * concreteEll1 ε c L ≤ 4 * (c ^ (-(1 / 6 : ℝ)) * (2 * Real.sqrt v) ^ 2) := by
-    have hvc := hg.hv_comp.1
+    have hvc : (1 / 2 : ℝ) * (100 / 95) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) * L ≤ v :=
+      hg.hv_comp.1
     have hc16p : 0 < c ^ (-(1 / 6 : ℝ)) := Real.rpow_pos_of_pos hc0 _
     have hc23p : 0 < c ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hc0 _
     have hX : (1 / 2 : ℝ) * (1 / 2) * (100 / 95) * c ^ (2 / 3 : ℝ) * L ≤ v := by

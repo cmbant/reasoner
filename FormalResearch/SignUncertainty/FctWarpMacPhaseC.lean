@@ -54,7 +54,7 @@ lemma sadPhase_hasDerivAt {K4 ε c L1 α L t : ℝ} (hK4 : 1 ≤ K4) (hc : 1 ≤
     (hΦ_hd.add hlin).add (hB.div_const c)
   refine htot.congr_deriv ?_
   rw [concretePhiTilde_deriv_eq hK4 hc0 hτD ht]
-  unfold farRt farR
+  unfold farRt farR farRK
   field_simp
   ring
 

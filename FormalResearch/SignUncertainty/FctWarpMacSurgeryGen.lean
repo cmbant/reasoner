@@ -72,7 +72,7 @@ lemma macP_deriv {K4 ε c L1 α L T : ℝ} {Λ : ℝ → ℝ} (hK4 : 1 ≤ K4) (
           Λ t * farR K4 ε c α t) t :=
       (hΦ_hd.add hlin).add (hE_hd t)
     rw [htot.deriv, concretePhiTilde_deriv_eq hK4 hc hτD ht]
-    unfold farR
+    unfold farR farRK
     ring
 
 /-- **Abstract phase surgery** (see the module docstring). -/

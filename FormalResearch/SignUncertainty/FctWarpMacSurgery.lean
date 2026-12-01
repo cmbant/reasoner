@@ -54,8 +54,8 @@ theorem farP_surgery (n : ℕ) {KR : ℕ → ℝ} (hKR0 : ∀ k, 0 ≤ KR k) :
   have hP_eq : ∀ t : ℝ, 0 < t → t ≤ T →
       farP K4 ε c L1 α L T t = concretePhiTilde K4 ε c t (L1, α) + (L - L1) * t := by
     intro t ht htT
-    unfold farP
-    have : ∫ s in (0 : ℝ)..t, farLam T s * farR K4 ε c α s = 0 := by
+    unfold farP farPK
+    have : ∫ s in (0 : ℝ)..t, farLam T s * farRK StripKernelChoice.star K4 ε c α s = 0 := by
       rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ))]
       · simp
       · intro s hs
@@ -63,6 +63,7 @@ theorem farP_surgery (n : ℕ) {KR : ℕ → ℝ} (hKR0 : ∀ k, 0 ≤ KR k) :
         simp only []
         rw [farLam_zero hT0 (hs.2.trans htT), zero_mul]
     rw [this, add_zero]
+    rfl
   have hT2 : 0 < 2 * T := by linarith only [hT0]
   obtain ⟨hΛ_cd, hΛ_bd⟩ := hcut hT2
   have hΛ_cd' : ContDiff ℝ ∞ (farLam T) := hΛ_cd

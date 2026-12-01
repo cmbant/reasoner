@@ -239,7 +239,8 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
   have hα_2τ : |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 := by
     have hsq : (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
-    rw [hsq]; linarith only [hg.hα, Real.rpow_nonneg hc0.le (-(1 / 2 : ℝ))]
+    have hgα : |α| ≤ c ^ (-(1 / 2 : ℝ)) := hg.hα
+    rw [hsq]; linarith only [hgα, Real.rpow_nonneg hc0.le (-(1 / 2 : ℝ))]
   have hL1_c12 : |L1| ≤ c ^ (-(1 / 2 : ℝ)) := by
     have h1 : (0 : ℝ) < L1 := hg.hL1_pos
     have h23 : c ^ (-(2 / 3 : ℝ)) = c ^ (-(1 / 6 : ℝ)) * c ^ (-(1 / 2 : ℝ)) := by
@@ -305,8 +306,11 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
     have hT_lt : fctInnerT c V u < 2 * c ^ (-(1 / 4 : ℝ)) :=
       lt_trans (hT_mono (Ioo_subset_Icc_self hu) ⟨(fctUc_pos hc0).le, le_rfl⟩ hu.2) hb2.2.1
     have hT_pos : 0 < fctInnerT c V u := (hT_img ▸ mem_image_of_mem (fctInnerT c V) hu).1
-    have hph := fctInnerT_phase_eq hvalid (hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le))
-      hg.hKV_small hg.hjets_V hg.heq_V (Ioo_subset_Icc_self hu) hT_lt.le
+    have hVjets' : FctVJets pbKV c (concreteInnerV K4 ε c L α) := hg.hjets_V
+    have hVeq' : ∀ Y ∈ Icc (0 : ℝ) 3.5, concreteInnerV K4 ε c L α Y =
+        (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), Y) := hg.heq_V
+    have hph := fctInnerT_phase_eq (α := α) hvalid (hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le))
+      hg.hKV_small hVjets' hVeq' (Ioo_subset_Icc_self hu) hT_lt.le
     have hα_τ₁ : |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 := by
       rw [show (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) by
         rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num]; exact hg.hα
@@ -317,7 +321,8 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
     have hpk : phiKill (c ^ (-(1 / 12 : ℝ))) ((fctInnerT c V u : ℂ) * Complex.I) / (uctM (fctInnerT c V u) : ℂ) =
         phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u) := by
       unfold phiKillDivM; simp only [hT_pos.ne', ↓reduceIte]
-    rw [mellin_fctWarpA_eq_edge hε hc0 hT_pos, outerPhi_eq_concretePhiTilde hT_pos, hph, hamp]
+    rw [show concreteInnerV K4 ε c L (fctWarpAlphaK StripKernelChoice.star h ε c) = V from rfl,
+      mellin_fctWarpA_eq_edge hε hc0 hT_pos, outerPhi_eq_concretePhiTilde hT_pos, hph, hamp]
     simp_rw [mul_div_assoc, hpk]
     have hexp_eq : Complex.exp (Complex.I * ((-(û * u + u ^ 3 / 12) - π / 4 : ℝ) : ℂ)) =
         Complex.exp (((-(π / 4) : ℝ) : ℂ) * Complex.I) *
@@ -393,7 +398,8 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
     rw [norm_iteratedFDerivWithin_zero, Real.norm_eq_abs, hScV, hSε, hτ₁_sq] at h0
     simpa only [ChartSetup.V, ChartSetup.D, tauStar_eq_dStar_inv, warpTauStar, mul_assoc] using h0
   have hV0_bd : |V 0 - warpTauStar| ≤ pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) := by
-    dsimp only [V]; rw [hg.heq_V 0 ⟨le_rfl, by norm_num⟩]; exact hSV_bd _ hqΩ 0 ⟨by norm_num, by norm_num⟩
+    have hq : V 0 = S.V ((concreteEll1 ε c L, (1 : ℝ), α), 0) := hg.heq_V 0 ⟨le_rfl, by norm_num⟩
+    rw [hq]; exact hSV_bd _ hqΩ 0 ⟨by norm_num, by norm_num⟩
   have hnuL := warpNu_sub_one_le (K4 := K4) (ε := ε) (L1 := L) (α := α) hc0 hV0_bd (by linarith only [hV0_sm])
   have hP0_eq : winP0 K4 ε c L α = (1 / 2 * Real.sqrt π * ceCs ^ (5 / 2 : ℝ)) * c ^ (1 / 6 : ℝ) * warpNu K4 ε c L α := by
     unfold winP0
@@ -458,7 +464,9 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
       (L - L1) * S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α)) := by
     have hne : L - L1 ≠ 0 := (sub_pos.mpr hg.hL1_lt).ne'
     calc fA L - fA L1 = (fA L - fA L1) / (L - L1) * (L - L1) := by field_simp [hne]
-      _ = _ := by rw [← hmvt]; ring
+      _ = _ := by
+        have hm : (fA L - fA L1) / (L - L1) = _ := hmvt.symm
+        rw [hm]; ring
   set v1 : ℝ := -winUhat K4 ε c α L1
   have hv_v1 : v - v1 = fctKappa c * (fA L - fA L1) := by
     dsimp only [v, û, v1, fA, S]; unfold winUhat; ring
