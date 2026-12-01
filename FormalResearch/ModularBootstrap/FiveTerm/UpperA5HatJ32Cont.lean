@@ -53,18 +53,29 @@ theorem continuousAt_j32 {v0 τ0 : ℝ} (hτ0 : 0 < τ0) :
       fun_prop
     exact hc.continuousAt
 
-theorem j32_curve_aesm {lo hi : ℝ} {V T : ℝ → ℝ} (hV : ContinuousOn V (Icc lo hi)) (hT : ContinuousOn T (Icc lo hi))
-    (hT0 : ∀ x ∈ Icc lo hi, 0 < T x) :
-    AEStronglyMeasurable (fun x => J32 (V x) (T x)) (volume.restrict (Icc lo hi)) := by
-  refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Icc
+theorem j32_curve_cont {lo hi : ℝ} {V T : ℝ → ℝ} (hV : ContinuousOn V (Icc lo hi)) (hT : ContinuousOn T (Icc lo hi))
+    (hT0 : ∀ x ∈ Icc lo hi, 0 < T x) : ContinuousOn (fun x => J32 (V x) (T x)) (Icc lo hi) := by
   intro x hx
   have hc := (continuousAt_j32 (v0 := V x) (hT0 x hx))
   exact hc.comp_continuousWithinAt (f := fun y => (V y, T y)) ((hV x hx).prodMk (hT x hx))
+
+theorem j32_curve_aesm {lo hi : ℝ} {V T : ℝ → ℝ} (hV : ContinuousOn V (Icc lo hi)) (hT : ContinuousOn T (Icc lo hi))
+    (hT0 : ∀ x ∈ Icc lo hi, 0 < T x) :
+    AEStronglyMeasurable (fun x => J32 (V x) (T x)) (volume.restrict (Icc lo hi)) :=
+  (j32_curve_cont hV hT hT0).aestronglyMeasurable measurableSet_Icc
 
 theorem comp_aesm {V T : ℝ → ℝ} {μ : Measure ℝ} (hV : AEStronglyMeasurable V μ) (hT : AEStronglyMeasurable T μ) :
     AEStronglyMeasurable (fun x => windowJ32Main (V x) (T x)) μ := by
   have hm : Measurable (fun p : ℝ × ℝ => windowJ32Main p.1 p.2) := by
     unfold windowJ32Main
+    refine Measurable.ite (measurableSet_lt measurable_const measurable_fst) ?_ measurable_const
+    fun_prop
+  exact hm.comp_aemeasurable (hV.aemeasurable.prodMk hT.aemeasurable) |>.aestronglyMeasurable
+
+theorem main_aesm {V T : ℝ → ℝ} {μ : Measure ℝ} (hV : AEStronglyMeasurable V μ) (hT : AEStronglyMeasurable T μ) :
+    AEStronglyMeasurable (fun x => UpperA5WindowLaplace.windowLaplaceMain (V x) (T x)) μ := by
+  have hm : Measurable (fun p : ℝ × ℝ => UpperA5WindowLaplace.windowLaplaceMain p.1 p.2) := by
+    unfold UpperA5WindowLaplace.windowLaplaceMain
     refine Measurable.ite (measurableSet_lt measurable_const measurable_fst) ?_ measurable_const
     fun_prop
   exact hm.comp_aemeasurable (hV.aemeasurable.prodMk hT.aemeasurable) |>.aestronglyMeasurable
@@ -76,6 +87,10 @@ theorem comp_aesm {V T : ℝ → ℝ} {μ : Measure ℝ} (hV : AEStronglyMeasura
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJ32Cont.comp_aesm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms comp_aesm
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJ32Cont.main_aesm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms main_aesm
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJ32Cont.j32_curve_aesm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
