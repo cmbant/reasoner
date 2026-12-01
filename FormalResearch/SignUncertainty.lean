@@ -655,6 +655,9 @@ public import FormalResearch.SignUncertainty.FctLeftEdgeBound
 public import FormalResearch.SignUncertainty.FctSplittingLogLog
 public import FormalResearch.SignUncertainty.FctMainHankel
 public import FormalResearch.SignUncertainty.FctMainCEBump
+public import FormalResearch.SignUncertainty.FctHhatDefs
+public import FormalResearch.SignUncertainty.FctHhatStmt
+public import FormalResearch.SignUncertainty.FctHhatFarWin
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKernelBandClass
 public import FormalResearch.SignUncertainty.FctKernelBandStar
