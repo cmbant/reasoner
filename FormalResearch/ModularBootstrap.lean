@@ -490,7 +490,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailKernel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailCells
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailDetune
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailSum
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailDecay
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailCov
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailEps
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailDeriv
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailId
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailCore
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec

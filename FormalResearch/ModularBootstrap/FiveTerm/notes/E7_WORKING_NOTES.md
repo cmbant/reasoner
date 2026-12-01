@@ -1,3 +1,8 @@
+### Run 27 (branch `lean-fiveu-e7`; master d4d43a84 merged)
+**`tauTailReg : TauTailReg` PROVED, unconditional (UpperE7TauTailReg).** No G2 input needed: integrability of 2Mc' realLogT x on Ioi Yc follows from sign (realLogT<=0, Mc'>=0 for y>=xi*+r) + bounded partial integrals = partial sums of cell integrals (`tail_integrable`), cells summable because I_m=(log Q_m - gterm_m)/2.  (Lead's caution "Yc-x shrinks" does not apply: tail_cells now exports separation theta(chi-xi*)<=chi-x, r<=chi-xi*, so xi*+r<=Yc and Yc-x>=theta r absolute.)
+Modules (all guards ok, built): `TauTailCov` (cov_Ioc_shift, cell_sum_interval, tail_integral_eq G3, integrableOn_tail_ext, tail_integrable), `TauTailEps` (pair_term_bound G4b: eps'^2(sinh^-2+sinh^-2)<=M/k^2, via ray_bounds + e^{-V}<=m!/V^m), `TauTailDeriv` (cell_integral_deriv, continuousAt_pairDetD), `TauTailId` (gterm, pieceTauTail_hasSum), `TauTailCore` (tauTail_core: series derivative via hasDerivAt_tsum_of_isPreconnected, |F|+|D|<=C/c on (0,xs]), `TauTailReg`.  tail_cells now ALSO exports (theta,r,b) separation/growth; logPairTail_hasSum takes K before h0 and h0 only for k>=K+2.
+Left: TauCoreReg (pieceTauCore), then pieceReg_tau.
+
 ### Run 26 (branch `lean-fiveu-e7`; commits 255ea11b kernel, 07fccdf9 cells, fcfaa63b detune; master 7bd5d775 merged)
 **TauTailReg: design + three leaf modules proved (guards ok, each checked singly, umbrella imports added after `UpperE7PieceL2`).** pieceTauTail = -int_{Ioi Yc} 2Mc' realLogT x y + log pairTail_K, K=2N-1, sites k>=k0=2N+1, chiTilde=chiSh there (taper off for a>2N), Mc(Yc)=2N+1/4, cells [k-1/2,k+1/2] tile [2N+1/2,inf).
 Plan: pieceTauTail(x) = sum_{k>=k0} term_k(x), term_k = R_k + 2*cellRK(realLogT x)(chiTilde)(k), with
