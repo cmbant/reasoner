@@ -340,6 +340,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Core
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCmp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNegPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidOrd
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidQ
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidMono
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidArith
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
