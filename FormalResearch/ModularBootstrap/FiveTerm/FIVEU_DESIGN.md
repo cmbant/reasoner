@@ -190,7 +190,7 @@ the assembly vacuous or false, and that is the main risk of this split.
 | E8 | C13 (2) (Lemma V/G/E of `Upper/Window`, `ap:thmD` good-circle quadrature, DLMF 9.7.9 tail) | E1 | 2-4k | estimate |
 | E0 | tip chart `a(x)`, holomorphic `Ψ_δ` on `|τ| < τ_0` (E0 (ii)), `Ψ_δ` bounds (E0 (iii)); 4.7 "E-packages must add" | U-S | 1-2k (est.) | estimate; proved |
 | E9 | C14 fixed-gap lobe | E2 | 0.5-1k (est.) | estimate; proved |
-| E10 | holomorphic `G_geo^full ∘ x(u)` for A5 (4.7 remaining issue 2) | U-S | 1.5-3k (est.) | statement `UpperEstimatesA5.E10`; not started |
+| E10 | holomorphic `G_geo^full ∘ x(u)` for A5 (4.7 remaining issue 2) | U-S | 1.7k | estimate; proved (`UpperE10Final.e10`) |
 | close | `upperMainInputs_virasoro`, hence `spinless_upper_of_inputs` unconditional | all | S | assembly |
 
 Order: U-S and U-Ai in parallel first (one agent each). Before U-S is frozen, prototype the two highest-risk consumers
