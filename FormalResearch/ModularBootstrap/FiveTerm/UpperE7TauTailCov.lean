@@ -1,6 +1,9 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceMomB
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE9Real
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Ray
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FInt
 
 /-!
 # FIVE-U package E7, part 94: the tail integral as twice the sum of the cell integrals (`TauTailReg`)
@@ -21,7 +24,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap
   FormalResearch.ModularBootstrap.FiveTerm.UpperE6 FormalResearch.ModularBootstrap.FiveTerm.UpperE1
-  FormalResearch.ModularBootstrap.FiveTerm.UpperE2
+  FormalResearch.ModularBootstrap.FiveTerm.UpperE2 FormalResearch.ModularBootstrap.Upper.Comb
 
 /-- Change of variables from `a₀` on, for a function continuous only on `[χ^sh_{a₀}, ∞)`. -/
 theorem cov_Ioc_shift (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a0 b : ℝ, 1 ≤ a0 → a0 ≤ b →
@@ -88,18 +91,14 @@ theorem cov_Ioc_shift (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : �
   rw [← hcg2]
   linarith [hU, hE1, hE0, hadj]
 
-theorem tail_integral_eq (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a0 : ℝ, 1 ≤ a0 →
-    ∀ g : ℝ → ℝ, ContinuousOn g (Ici (chiSh P c a0)) →
-      IntegrableOn (fun y => 2 * deriv (Mc P c) y * g y) (Ioi (chiSh P c a0)) →
-      Summable (fun m : ℕ => ∫ t in (a0 + m)..(a0 + m + 1), g (chiSh P c t)) →
-      ∫ y in Ioi (chiSh P c a0), 2 * deriv (Mc P c) y * g y =
-        2 * ∑' m : ℕ, ∫ t in (a0 + m)..(a0 + m + 1), g (chiSh P c t) := by
-  obtain ⟨c1, hc1, hcov⟩ := cov_Ioc_shift P
+/-- The integral over `[a₀, a₀ + M]` is the sum of the unit cell integrals. -/
+theorem cell_sum_interval (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a0 : ℝ, 1 ≤ a0 →
+    ∀ g : ℝ → ℝ, ContinuousOn g (Ici (chiSh P c a0)) → ∀ M : ℕ,
+      ∫ a in a0..(a0 + M), g (chiSh P c a) =
+        ∑ m ∈ Finset.range M, ∫ t in (a0 + m)..(a0 + m + 1), g (chiSh P c t) := by
   obtain ⟨c2, hc2, hcal⟩ := chiSh_calculus P
-  refine ⟨max (max c1 c2) 1, le_max_right _ _, fun c hc a0 ha0 g hg hint hsum => ?_⟩
-  have hcc1 : c1 ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
-  have hcc2 : c2 ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
-  have hc0 : 0 < c := by linarith [le_max_right (max c1 c2) 1]
+  refine ⟨max c2 1, le_max_right _ _, fun c hc a0 ha0 g hg M => ?_⟩
+  have hcc2 : c2 ≤ c := (le_max_left _ _).trans hc
   obtain ⟨hj, hpos⟩ := hcal c hcc2
   have hjet : ∀ a : ℝ, 3 / 4 < a → HasDerivAt (chiSh P c) (xj1 P c a) a := fun a ha => (hj a ha).1
   have hcont : ∀ a : ℝ, 1 ≤ a → ContinuousAt (chiSh P c) a := fun a ha =>
@@ -109,30 +108,42 @@ theorem tail_integral_eq (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c :
     have : chiSh P c a0 ≤ chiSh P c a := (chiSh_strictMonoOn hjet hpos).monotoneOn
       (show a0 ∈ Ici 1 from ha0) (show a ∈ Ici 1 from ha0.trans ha) ha
     exact this
-  have htend : Tendsto (fun m : ℕ => chiSh P c (a0 + m)) atTop atTop :=
-    (chiSh_tendsto_atTop hc0).comp (tendsto_atTop_add_const_left _ _ tendsto_natCast_atTop_atTop)
-  have h1 := intervalIntegral_tendsto_integral_Ioi (chiSh P c a0) hint htend
   have hii : ∀ u v : ℝ, a0 ≤ u → a0 ≤ v → IntervalIntegrable (fun a => g (chiSh P c a)) volume u v := by
     intro u v hu hv
     refine (hcgi.mono ?_).intervalIntegrable
     intro a ha
     exact le_trans (le_min hu hv) ha.1
+  have hsa := intervalIntegral.sum_integral_adjacent_intervals (f := fun a => g (chiSh P c a))
+    (μ := volume) (a := fun k : ℕ => a0 + (k : ℝ)) (n := M) (fun k _ => hii _ _
+      (by have := k.cast_nonneg (α := ℝ); linarith) (by have := (k + 1).cast_nonneg (α := ℝ); push_cast; linarith))
+  simp only [Nat.cast_zero, add_zero] at hsa
+  rw [← hsa]
+  refine Finset.sum_congr rfl (fun k _ => ?_)
+  push_cast
+  ring_nf
+
+theorem tail_integral_eq (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a0 : ℝ, 1 ≤ a0 →
+    ∀ g : ℝ → ℝ, ContinuousOn g (Ici (chiSh P c a0)) →
+      IntegrableOn (fun y => 2 * deriv (Mc P c) y * g y) (Ioi (chiSh P c a0)) →
+      Summable (fun m : ℕ => ∫ t in (a0 + m)..(a0 + m + 1), g (chiSh P c t)) →
+      ∫ y in Ioi (chiSh P c a0), 2 * deriv (Mc P c) y * g y =
+        2 * ∑' m : ℕ, ∫ t in (a0 + m)..(a0 + m + 1), g (chiSh P c t) := by
+  obtain ⟨c1, hc1, hcov⟩ := cov_Ioc_shift P
+  obtain ⟨c2, hc2, hcs⟩ := cell_sum_interval P
+  refine ⟨max (max c1 c2) 1, le_max_right _ _, fun c hc a0 ha0 g hg hint hsum => ?_⟩
+  have hcc1 : c1 ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
+  have hcc2 : c2 ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
+  have hc0 : 0 < c := by linarith [le_max_right (max c1 c2) 1]
+  have htend : Tendsto (fun m : ℕ => chiSh P c (a0 + m)) atTop atTop :=
+    (chiSh_tendsto_atTop hc0).comp (tendsto_atTop_add_const_left _ _ tendsto_natCast_atTop_atTop)
+  have h1 := intervalIntegral_tendsto_integral_Ioi (chiSh P c a0) hint htend
   have h2 : Tendsto (fun M : ℕ => ∫ y in (chiSh P c a0)..(chiSh P c (a0 + M)),
       2 * deriv (Mc P c) y * g y) atTop
       (nhds (2 * ∑' m : ℕ, ∫ t in (a0 + m)..(a0 + m + 1), g (chiSh P c t))) := by
     have hs := (hsum.hasSum.mul_left 2).tendsto_sum_nat
     refine hs.congr (fun M => ?_)
     obtain ⟨hle, -, hE⟩ := hcov c hcc1 a0 (a0 + M) ha0 (by have := M.cast_nonneg (α := ℝ); linarith) g hg
-    rw [intervalIntegral.integral_of_le hle, hE, ← Finset.mul_sum]
-    congr 1
-    have hsa := intervalIntegral.sum_integral_adjacent_intervals (f := fun a => g (chiSh P c a))
-      (μ := volume) (a := fun k : ℕ => a0 + (k : ℝ)) (n := M) (fun k _ => hii _ _
-        (by have := k.cast_nonneg (α := ℝ); linarith) (by have := (k + 1).cast_nonneg (α := ℝ); push_cast; linarith))
-    simp only [Nat.cast_zero, add_zero] at hsa
-    rw [← hsa]
-    refine Finset.sum_congr rfl (fun k _ => ?_)
-    push_cast
-    ring_nf
+    rw [intervalIntegral.integral_of_le hle, hE, ← Finset.mul_sum, hcs c hcc2 a0 ha0 g hg M]
   exact tendsto_nhds_unique h1 h2
 
 /-- Integrability on a final ray extends to `(χ^sh_{a₀}, ∞)`. -/
@@ -146,6 +157,58 @@ theorem integrableOn_tail_ext (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ �
   have := hI.union hint
   rwa [Ioc_union_Ioi_eq_Ioi hle] at this
 
+/-- **Integrability of the tail potential density** from the summability of the cell integrals: the integrand `2 M_c' realLogT x`
+is `≤ 0` on `[Y, ∞)` (`Y = χ^sh_{a₀} ≥ ξ_* + r`, `M_c' ≥ 0` there), and its partial integrals are the partial sums of the cells. -/
+theorem tail_integrable (P : CutoffParams) {r : ℝ} (hr : 0 < r) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a0 : ℝ, 1 ≤ a0 →
+    ∀ x : ℝ, 0 < x → x < chiSh P c a0 → xiStar + r ≤ chiSh P c a0 →
+      Summable (fun m : ℕ => ∫ t in (a0 + m)..(a0 + m + 1), realLogT x (chiSh P c t)) →
+      IntegrableOn (fun y => 2 * deriv (Mc P c) y * realLogT x y) (Ioi (chiSh P c a0)) := by
+  obtain ⟨c1, hc1, hcov⟩ := cov_Ioc_shift P
+  obtain ⟨c2, hc2, hcs⟩ := cell_sum_interval P
+  obtain ⟨C, hC, c3, hc3, hray⟩ := ray_bounds P hr
+  refine ⟨max (max c1 c2) c3, le_trans hc1 ((le_max_left _ _).trans (le_max_left _ _)),
+    fun c hc a0 ha0 x hx hxY hYr hsum => ?_⟩
+  have hcc1 : c1 ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
+  have hcc2 : c2 ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
+  have hcc3 : c3 ≤ c := (le_max_right _ _).trans hc
+  have hc0 : 0 < c := by linarith
+  set Y : ℝ := chiSh P c a0 with hY
+  have hg : ContinuousOn (realLogT x) (Ici Y) := fun y hy =>
+    (realLogT_continuousAt hx (by linarith [xiStar_pos, hy.out, hYr]) (ne_of_gt (lt_of_lt_of_le hxY hy.out))).continuousWithinAt
+  have hnn : ∀ y : ℝ, Y ≤ y → 2 * deriv (Mc P c) y * realLogT x y ≤ 0 := by
+    intro y hy
+    have hy' : xiStar + r ≤ y := hYr.trans hy
+    obtain ⟨hl, -, -⟩ := hray c hcc3 y hy'
+    have : 0 ≤ deriv (Mc P c) y := le_trans (mul_nonneg (inv_nonneg.mpr (by linarith)) (mul_nonneg hc0.le (by linarith [xiStar_pos]))) hl
+    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (UpperE9.realLogT_nonpos y)
+  have htend : Tendsto (fun m : ℕ => chiSh P c (a0 + m)) atTop atTop :=
+    (chiSh_tendsto_atTop hc0).comp (tendsto_atTop_add_const_left _ _ tendsto_natCast_atTop_atTop)
+  refine integrableOn_Ioi_of_intervalIntegral_norm_bounded (2 * ∑' m : ℕ,
+      |∫ t in (a0 + m)..(a0 + m + 1), realLogT x (chiSh P c t)|) Y
+    (b := fun m : ℕ => chiSh P c (a0 + m)) (l := atTop) (fun M => ?_) htend
+    (Filter.Eventually.of_forall fun M => ?_)
+  · obtain ⟨-, hI, -⟩ := hcov c hcc1 a0 (a0 + M) ha0 (by have := M.cast_nonneg (α := ℝ); linarith) _ hg
+    exact hI
+  · obtain ⟨hle, -, hE⟩ := hcov c hcc1 a0 (a0 + M) ha0 (by have := M.cast_nonneg (α := ℝ); linarith) _ hg
+    have h1 : ∫ y in Y..(chiSh P c (a0 + M)), ‖2 * deriv (Mc P c) y * realLogT x y‖ =
+        -(∫ y in Y..(chiSh P c (a0 + M)), 2 * deriv (Mc P c) y * realLogT x y) := by
+      rw [← intervalIntegral.integral_neg]
+      refine intervalIntegral.integral_congr (fun y hy => ?_)
+      rw [uIcc_of_le hle] at hy
+      simp only [Real.norm_eq_abs]
+      exact abs_of_nonpos (hnn y hy.1)
+    rw [h1, intervalIntegral.integral_of_le hle, hE, hcs c hcc2 a0 ha0 _ hg M]
+    have hs : ∑ m ∈ Finset.range M, ∫ t in (a0 + m)..(a0 + m + 1), realLogT x (chiSh P c t) ≥
+        -∑ m ∈ Finset.range M, |∫ t in (a0 + m)..(a0 + m + 1), realLogT x (chiSh P c t)| := by
+      rw [ge_iff_le, neg_le, ← Finset.sum_neg_distrib]
+      refine Finset.sum_le_sum (fun m _ => ?_)
+      exact neg_le_abs _
+    have hab : Summable (fun m : ℕ => |∫ t in (a0 + m)..(a0 + m + 1), realLogT x (chiSh P c t)|) := hsum.abs
+    have hle2 : ∑ m ∈ Finset.range M, |∫ t in (a0 + m)..(a0 + m + 1), realLogT x (chiSh P c t)| ≤
+        ∑' m : ℕ, |∫ t in (a0 + m)..(a0 + m + 1), realLogT x (chiSh P c t)| :=
+      hab.sum_le_tsum _ (fun _ _ => abs_nonneg _)
+    linarith
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tail_integral_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms tail_integral_eq
@@ -153,5 +216,9 @@ theorem integrableOn_tail_ext (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ �
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.integrableOn_tail_ext' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms integrableOn_tail_ext
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tail_integrable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tail_integrable
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
