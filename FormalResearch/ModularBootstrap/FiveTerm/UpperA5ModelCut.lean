@@ -71,7 +71,8 @@ theorem model_cut {τ0 a0 rs C C' : ℝ} {P : UpperParams} {c d : ℝ}
         windowCombWeight P.toCutoffParams c (chiTilde P.toCutoffParams c n) * Pi0 P c n -
       ∫ t in T..(Nsplit P.toCutoffParams c : ℝ), Gmodel P.toCutoffParams c t| ≤
     (C' + (T - 1) * (C * C')) * (c ^ (-(4 / 3) : ℝ) * Real.log c) ∧
-    (∀ t ∈ Icc T (Nsplit P.toCutoffParams c : ℝ), |Gmodel P.toCutoffParams c t| ≤ C * (C' * (c ^ (-(4 / 3) : ℝ) * Real.log c))) := by
+    (∀ t ∈ Icc T (Nsplit P.toCutoffParams c : ℝ), |Gmodel P.toCutoffParams c t| ≤ C * (C' * (c ^ (-(4 / 3) : ℝ) * Real.log c)))  ∧
+    ContinuousOn (Gmodel P.toCutoffParams c) (Icc T (Nsplit P.toCutoffParams c : ℝ)) := by
   obtain ⟨A, g1, Mw, Km, Kw, mt, W, hMw0, hMwC, -, -, hR1, -, hAd, hAb, -, -, -, hmtW, hWW, hmt, hW, hflat, hwin,
     hsum⟩ := hout
   set N : ℝ := (Nsplit P.toCutoffParams c : ℝ) with hNdef
@@ -125,7 +126,9 @@ theorem model_cut {τ0 a0 rs C C' : ℝ} {P : UpperParams} {c d : ℝ}
     exact alg_cancel _ _ _ _ _ _ _ hs.ne' hne
   have hG : ∫ t in T..N, f t = ∫ t in T..N, Gmodel P.toCutoffParams c t :=
     intervalIntegral.integral_congr (fun t ht => hGpt t (by rwa [uIcc_of_le hN] at ht))
-  refine ⟨?_, fun t ht => ?_⟩
+  have hGc : ContinuousOn (Gmodel P.toCutoffParams c) (Icc T N) :=
+    (hcont.mono (Icc_subset_Icc (by linarith only [hT2]) le_rfl)).congr (fun t ht => (hGpt t ht).symm)
+  refine ⟨?_, fun t ht => ?_, hGc⟩
   swap
   · rw [← hGpt t ht]
     have := hpt t (by linarith only [hT2, ht.1]) ht.2
