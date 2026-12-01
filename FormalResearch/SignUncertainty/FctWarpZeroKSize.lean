@@ -73,4 +73,13 @@ theorem fctWarpZeroStmtK_ce {K4 : ℝ} (hK4 : 1 ≤ K4) :
 #guard_msgs (whitespace := lax) in
 #print axioms fctWarpZeroStmtK_ce
 
+/-- The kind-indexed zero-pair size data `ZeroPairBounds kind` of a solve (the input of the ray estimates for `kind`); the star
+case is `zeroPairBounds_of_solve`. -/
+theorem zeroPairBoundsK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) :
+    ZeroPairBounds kind (fctWarpL1K kind h) (fctWarpAlphaK kind h) := by
+  obtain ⟨C, c₀, hz⟩ := fctWarpZeroK_of_solve kind h
+  refine ⟨?_, ⟨C, c₀, fun ε c hε hc => (hz ε c hε hc).2⟩⟩
+  exact abs_L1_of_T1 kind (fctWarpT1K kind h) (fctWarpL1K kind h) (fun _ _ => rfl)
+    ⟨C, c₀, fun ε c hε hc => (hz ε c hε hc).1⟩
+
 end FormalResearch.SignUncertainty

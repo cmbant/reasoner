@@ -55,8 +55,8 @@ noncomputable def fctDcompK (kind : StripKernelChoice) (K4 : ℝ) (alpha : ℝ �
 smooth and compactly supported, and `‖g_D[v^{(r)}]‖ ≤ B_r` on the closed strip for `r = 0, 1, 2`, uniformly in `(ε, c)`
 (the global closed-strip bound of `fct_comp_D_part1`, `τ₁ ≤ 1`). -/
 theorem fctDcomp_vdataK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
-    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
-    ∃ (B : ℕ → ℝ) (c₀ : ℝ), ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∃ v : ℝ → ℝ,
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ (B : ℕ → ℝ) (c₀ : ℝ), ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → ∃ v : ℝ → ℝ,
       ContDiff ℝ (⊤ : ℕ∞) v ∧ HasCompactSupport v ∧ (∀ t, v (-t) = v t) ∧
       (∀ r : ℕ, r ≤ 2 → ∀ ζ ∈ closedStrip, ‖stripCompGExt (iteratedDeriv r v) ζ‖ ≤ B r) ∧
       ∀ ζ, fctDcompK kind K4 alpha ε c ζ = Complex.exp (stripCompGExt v ζ) := by

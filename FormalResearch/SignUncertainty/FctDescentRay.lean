@@ -18,7 +18,7 @@ Class: proved.
 
 open Set Filter Topology MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -202,6 +202,20 @@ noncomputable def fctRayW (K4 ε c L1 α : ℝ) (t : ℂ) : ℂ :=
 noncomputable def fctRayN (K4 ε c L1 α : ℝ) (ζ : ℂ) : ℂ :=
   mellinK0 c ζ (fctXi1 L1) * fctDcompAt K4 c α ζ * ctHG ε ζ
 
+/-- The kind-generic `W = K₀A^{(kind)}_ε/(e^{cΦ} Φ')`; `fctRayW` is the case `kind = .star`. -/
+noncomputable def fctRayWK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (t : ℂ) : ℂ :=
+  fctWarpKAK kind K4 ε c L1 α t / (fctRayE c L1 t * fctRayP L1 t)
+
+/-- The kind-generic `N(ζ) = K₀ D^{(kind)}_{τ₁} H_0/G_ε`; `fctRayN` is the case `kind = .star`. -/
+noncomputable def fctRayNK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (ζ : ℂ) : ℂ :=
+  mellinK0 c ζ (fctXi1 L1) * fctDcompAtK kind K4 c α ζ * ctHGk kind ε ζ
+
+/-- `fctRayWK .star` is `fctRayW`. -/
+theorem fctRayWK_star (K4 ε c L1 α : ℝ) (t : ℂ) : fctRayWK .star K4 ε c L1 α t = fctRayW K4 ε c L1 α t := rfl
+
+/-- `fctRayNK .star` is `fctRayN`. -/
+theorem fctRayNK_star (K4 ε c L1 α : ℝ) (ζ : ℂ) : fctRayNK .star K4 ε c L1 α ζ = fctRayN K4 ε c L1 α ζ := rfl
+
 lemma isOpen_edgeStrip : IsOpen edgeStrip :=
   isOpen_lt (continuous_abs.comp Complex.continuous_re) continuous_const
 
@@ -220,39 +234,49 @@ lemma differentiableOn_fctRayE (c L1 : ℝ) : DifferentiableOn ℂ (fctRayE c L1
 lemma fctRayE_ne_zero (c L1 : ℝ) (t : ℂ) : fctRayE c L1 t ≠ 0 := Complex.exp_ne_zero _
 
 /-- `W` is holomorphic where `Φ' ≠ 0`. -/
-lemma differentiableOn_fctRayW {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : DifferentiableOn ℂ (fctDcompAt K4 c α) strip) :
-    DifferentiableOn ℂ (fctRayW K4 ε c L1 α) (strip ∩ fctRayP L1 ⁻¹' {0}ᶜ) := by
-  unfold fctRayW
+lemma differentiableOn_fctRayWK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c)
+    (hD : DifferentiableOn ℂ (fctDcompAtK kind K4 c α) strip) (hH : DifferentiableOn ℂ (ctHGk kind ε) strip) :
+    DifferentiableOn ℂ (fctRayWK kind K4 ε c L1 α) (strip ∩ fctRayP L1 ⁻¹' {0}ᶜ) := by
+  unfold fctRayWK
   have hs : strip ∩ fctRayP L1 ⁻¹' {0}ᶜ ⊆ strip := inter_subset_left
-  exact ((fctWarpKA_differentiableOn hc hD).mono hs).div
+  exact ((fctWarpKAK_differentiableOn kind hc hD hH).mono hs).div
     (((differentiableOn_fctRayE c L1).mono hs).mul
       ((differentiableOn_stripG.mono strip_subset_edgeStrip').add_const _ |>.mono hs))
     fun t ht => mul_ne_zero (fctRayE_ne_zero c L1 t) ht.2
 
+/-- The star case of `differentiableOn_fctRayWK` (`W` is holomorphic where `Φ' ≠ 0`). -/
+lemma differentiableOn_fctRayW {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : DifferentiableOn ℂ (fctDcompAt K4 c α) strip) :
+    DifferentiableOn ℂ (fctRayW K4 ε c L1 α) (strip ∩ fctRayP L1 ⁻¹' {0}ᶜ) :=
+  by
+    have h := differentiableOn_fctRayWK .star (L1 := L1) (α := α) hc hD (ctHG_differentiableOn ε)
+    rwa [show fctRayWK StripKernelChoice.star K4 ε c L1 α = fctRayW K4 ε c L1 α from rfl] at h
+
 lemma isOpen_stripP (L1 : ℝ) : IsOpen (strip ∩ fctRayP L1 ⁻¹' {0}ᶜ) :=
   (continuousOn_fctRayP L1).isOpen_inter_preimage isOpen_strip isOpen_compl_singleton
 
+set_option maxHeartbeats 400000 in
 /-- **The ray bound** (`fct:splitting` (1), `(b)`-`(e)`): from the ray representation `ζ ∫₀¹ K₀A_ε(sζ) ds = -i ∫₀^∞ K₀A_ε(ζ + is) ds`, the monotone phase
 `Im g_tan ≥ 0` (`im_stripG_nonneg`), `Im ζ ≥ 0`, `|Φ'| ≥ q`, `|Φ''| ≤ D` and the bounds `|W^{(j)}(ζ+is)| ≤ B₀ (‖N(ζ)‖/‖e^{cΦ(ζ)}‖) e^{-3s}`, `j = 0, 1, 2`:
 `‖Φ_c(ζ) - e^{cΦ(ζ)} W(ζ)/N(ζ)‖ ≤ B₀ (1/q + (1/q + D/q²)/3)/c`. -/
-theorem fctPhiC_ray_bound {K4 ε c L1 α B0 q D : ℝ} (hc : 0 < c) (hq : 0 < q) (hD0 : 0 ≤ D)
-    (hD : DifferentiableOn ℂ (fctDcompAt K4 c α) strip) {ζ : ℂ} (hζ : ζ ∈ strip)
-    (hN : fctRayN K4 ε c L1 α ζ ≠ 0)
-    (hshift : ζ * ∫ s in (0 : ℝ)..1, mellinK0 c ((s : ℂ) * ζ) (fctXi1 L1) * fctWarpA K4 ε c L1 α ((s : ℂ) * ζ) =
-      -(Complex.I * ∫ s in Ioi (0 : ℝ), fctWarpKA K4 ε c L1 α (ζ + (s : ℂ) * Complex.I)))
+theorem fctPhiCK_ray_bound (kind : StripKernelChoice) {K4 ε c L1 α B0 q D : ℝ} (hc : 0 < c) (hq : 0 < q) (hD0 : 0 ≤ D)
+    (hD : DifferentiableOn ℂ (fctDcompAtK kind K4 c α) strip)
+    (hH : DifferentiableOn ℂ (ctHGk kind ε) strip) {ζ : ℂ} (hζ : ζ ∈ strip)
+    (hN : fctRayNK kind K4 ε c L1 α ζ ≠ 0)
+    (hshift : ζ * ∫ s in (0 : ℝ)..1, mellinK0 c ((s : ℂ) * ζ) (fctXi1 L1) * fctWarpAK kind K4 ε c L1 α ((s : ℂ) * ζ) =
+      -(Complex.I * ∫ s in Ioi (0 : ℝ), fctWarpKAK kind K4 ε c L1 α (ζ + (s : ℂ) * Complex.I)))
     (hy : 0 ≤ ζ.im)
     (hP : ∀ s : ℝ, 0 ≤ s → q ≤ ‖fctRayP L1 (ζ + (s : ℂ) * Complex.I)‖)
     (hP1 : ∀ s : ℝ, 0 ≤ s → ‖deriv stripG (ζ + (s : ℂ) * Complex.I)‖ ≤ D)
-    (hW0 : ∀ s : ℝ, 0 ≤ s → ‖fctRayW K4 ε c L1 α (ζ + (s : ℂ) * Complex.I)‖ ≤
-      B0 * (‖fctRayN K4 ε c L1 α ζ‖ / ‖fctRayE c L1 ζ‖) * Real.exp (-3 * s))
-    (hW1 : ∀ s : ℝ, 0 ≤ s → ‖deriv (fctRayW K4 ε c L1 α) (ζ + (s : ℂ) * Complex.I)‖ ≤
-      B0 * (‖fctRayN K4 ε c L1 α ζ‖ / ‖fctRayE c L1 ζ‖) * Real.exp (-3 * s))
-    (hW2 : ∀ s : ℝ, 0 ≤ s → ‖deriv (deriv (fctRayW K4 ε c L1 α)) (ζ + (s : ℂ) * Complex.I)‖ ≤
-      B0 * (‖fctRayN K4 ε c L1 α ζ‖ / ‖fctRayE c L1 ζ‖) * Real.exp (-3 * s)) :
-    ‖fctPhiC K4 ε c L1 α ζ - fctRayE c L1 ζ * fctRayW K4 ε c L1 α ζ / fctRayN K4 ε c L1 α ζ‖ ≤
+    (hW0 : ∀ s : ℝ, 0 ≤ s → ‖fctRayWK kind K4 ε c L1 α (ζ + (s : ℂ) * Complex.I)‖ ≤
+      B0 * (‖fctRayNK kind K4 ε c L1 α ζ‖ / ‖fctRayE c L1 ζ‖) * Real.exp (-3 * s))
+    (hW1 : ∀ s : ℝ, 0 ≤ s → ‖deriv (fctRayWK kind K4 ε c L1 α) (ζ + (s : ℂ) * Complex.I)‖ ≤
+      B0 * (‖fctRayNK kind K4 ε c L1 α ζ‖ / ‖fctRayE c L1 ζ‖) * Real.exp (-3 * s))
+    (hW2 : ∀ s : ℝ, 0 ≤ s → ‖deriv (deriv (fctRayWK kind K4 ε c L1 α)) (ζ + (s : ℂ) * Complex.I)‖ ≤
+      B0 * (‖fctRayNK kind K4 ε c L1 α ζ‖ / ‖fctRayE c L1 ζ‖) * Real.exp (-3 * s)) :
+    ‖fctPhiCK kind K4 ε c L1 α ζ - fctRayE c L1 ζ * fctRayWK kind K4 ε c L1 α ζ / fctRayNK kind K4 ε c L1 α ζ‖ ≤
       B0 * (1 / q + (1 / q + D / q ^ 2) / 3) / c := by
-  set W := fctRayW K4 ε c L1 α with hWdef
-  set N := fctRayN K4 ε c L1 α ζ with hNdef
+  set W := fctRayWK kind K4 ε c L1 α with hWdef
+  set N := fctRayNK kind K4 ε c L1 α ζ with hNdef
   set E0 := fctRayE c L1 ζ with hE0def
   have hζre : |ζ.re| < 1 := strip_subset_edgeStrip' hζ
   have him : ∀ s : ℝ, 0 ≤ s → 0 ≤ (stripG (ζ + (s : ℂ) * Complex.I)).im := fun s hs =>
@@ -265,7 +289,7 @@ theorem fctPhiC_ray_bound {K4 ε c L1 α B0 q D : ℝ} (hc : 0 < c) (hq : 0 < q)
     have h0 : fctRayP L1 (ζ + (s : ℂ) * Complex.I) = 0 := h
     rw [h0, norm_zero] at this; linarith
   have hU := isOpen_stripP L1
-  have hWd := differentiableOn_fctRayW (ε := ε) (L1 := L1) (α := α) hc hD
+  have hWd := differentiableOn_fctRayWK kind (ε := ε) (L1 := L1) (α := α) hc hD hH
   have hWan := hWd.analyticOnNhd hU
   have hW1an := hWan.deriv
   have hW2an := hW1an.deriv
@@ -313,31 +337,31 @@ theorem fctPhiC_ray_bound {K4 ε c L1 α B0 q D : ℝ} (hc : 0 < c) (hq : 0 < q)
   have hw0 : w 0 = W ζ := by simp [hw]
   rw [he0, hw0] at hibp
   have hJ : (∫ s in Ioi (0 : ℝ), p s * e s * w s) =
-      ∫ s in Ioi (0 : ℝ), fctWarpKA K4 ε c L1 α (ζ + (s : ℂ) * Complex.I) := by
+      ∫ s in Ioi (0 : ℝ), fctWarpKAK kind K4 ε c L1 α (ζ + (s : ℂ) * Complex.I) := by
     refine setIntegral_congr_fun measurableSet_Ioi fun s hs => ?_
     have hPne : p s ≠ 0 := fun h => by
       have := hP s (le_of_lt hs)
       have h' : fctRayP L1 (ζ + (s : ℂ) * Complex.I) = 0 := h
       rw [h', norm_zero] at this; linarith
     have hEne : e s ≠ 0 := fctRayE_ne_zero c L1 _
-    simp only [hw, hWdef, fctRayW]
-    change p s * e s * (fctWarpKA K4 ε c L1 α (ζ + (s : ℂ) * Complex.I) / (e s * p s)) = _
+    simp only [hw, hWdef, fctRayWK]
+    change p s * e s * (fctWarpKAK kind K4 ε c L1 α (ζ + (s : ℂ) * Complex.I) / (e s * p s)) = _
     field_simp
-  have hN' : mellinK0 c ζ (fctXi1 L1) ≠ 0 ∧ fctDcompAt K4 c α ζ ≠ 0 ∧ ctHG ε ζ ≠ 0 := by
+  have hN' : mellinK0 c ζ (fctXi1 L1) ≠ 0 ∧ fctDcompAtK kind K4 c α ζ ≠ 0 ∧ ctHGk kind ε ζ ≠ 0 := by
     have := hN
-    simp only [hNdef, fctRayN] at this
+    simp only [hNdef, fctRayNK] at this
     exact ⟨left_ne_zero_of_mul (left_ne_zero_of_mul this), right_ne_zero_of_mul (left_ne_zero_of_mul this),
       right_ne_zero_of_mul this⟩
-  have hΦ : fctPhiC K4 ε c L1 α ζ = -((c : ℂ) * Complex.I * ∫ s in Ioi (0 : ℝ), p s * e s * w s) / N := by
+  have hΦ : fctPhiCK kind K4 ε c L1 α ζ = -((c : ℂ) * Complex.I * ∫ s in Ioi (0 : ℝ), p s * e s * w s) / N := by
     rw [hJ]
-    unfold fctPhiC fctPsi
+    unfold fctPhiCK fctPsiK
     rw [hshift]
-    simp only [hNdef, fctRayN]
+    simp only [hNdef, fctRayNK]
     obtain ⟨h1, h2, h3⟩ := hN'
     field_simp
   have hcc : (c : ℂ) ≠ 0 := by exact_mod_cast hc.ne'
   have hN0 : 0 < ‖N‖ := norm_pos_iff.mpr hN
-  have hid : fctPhiC K4 ε c L1 α ζ - E0 * W ζ / N =
+  have hid : fctPhiCK kind K4 ε c L1 α ζ - E0 * W ζ / N =
       -(((c : ℂ) * Complex.I / N) * ((∫ s in Ioi (0 : ℝ), p s * e s * w s) - Complex.I / c * E0 * W ζ)) := by
     rw [hΦ]
     field_simp
@@ -353,6 +377,25 @@ theorem fctPhiC_ray_bound {K4 ε c L1 α B0 q D : ℝ} (hc : 0 < c) (hq : 0 < q)
         gcongr
     _ = B0 * (1 / q + (1 / q + D / q ^ 2) / 3) / c := by
         field_simp
+
+/-- **The ray bound** (star case of `fctPhiCK_ray_bound`, `fct:splitting` (1)). -/
+theorem fctPhiC_ray_bound {K4 ε c L1 α B0 q D : ℝ} (hc : 0 < c) (hq : 0 < q) (hD0 : 0 ≤ D)
+    (hD : DifferentiableOn ℂ (fctDcompAt K4 c α) strip) {ζ : ℂ} (hζ : ζ ∈ strip)
+    (hN : fctRayN K4 ε c L1 α ζ ≠ 0)
+    (hshift : ζ * ∫ s in (0 : ℝ)..1, mellinK0 c ((s : ℂ) * ζ) (fctXi1 L1) * fctWarpA K4 ε c L1 α ((s : ℂ) * ζ) =
+      -(Complex.I * ∫ s in Ioi (0 : ℝ), fctWarpKA K4 ε c L1 α (ζ + (s : ℂ) * Complex.I)))
+    (hy : 0 ≤ ζ.im)
+    (hP : ∀ s : ℝ, 0 ≤ s → q ≤ ‖fctRayP L1 (ζ + (s : ℂ) * Complex.I)‖)
+    (hP1 : ∀ s : ℝ, 0 ≤ s → ‖deriv stripG (ζ + (s : ℂ) * Complex.I)‖ ≤ D)
+    (hW0 : ∀ s : ℝ, 0 ≤ s → ‖fctRayW K4 ε c L1 α (ζ + (s : ℂ) * Complex.I)‖ ≤
+      B0 * (‖fctRayN K4 ε c L1 α ζ‖ / ‖fctRayE c L1 ζ‖) * Real.exp (-3 * s))
+    (hW1 : ∀ s : ℝ, 0 ≤ s → ‖deriv (fctRayW K4 ε c L1 α) (ζ + (s : ℂ) * Complex.I)‖ ≤
+      B0 * (‖fctRayN K4 ε c L1 α ζ‖ / ‖fctRayE c L1 ζ‖) * Real.exp (-3 * s))
+    (hW2 : ∀ s : ℝ, 0 ≤ s → ‖deriv (deriv (fctRayW K4 ε c L1 α)) (ζ + (s : ℂ) * Complex.I)‖ ≤
+      B0 * (‖fctRayN K4 ε c L1 α ζ‖ / ‖fctRayE c L1 ζ‖) * Real.exp (-3 * s)) :
+    ‖fctPhiC K4 ε c L1 α ζ - fctRayE c L1 ζ * fctRayW K4 ε c L1 α ζ / fctRayN K4 ε c L1 α ζ‖ ≤
+      B0 * (1 / q + (1 / q + D / q ^ 2) / 3) / c :=
+  fctPhiCK_ray_bound .star hc hq hD0 hD (ctHG_differentiableOn ε) hζ hN hshift hy hP hP1 hW0 hW1 hW2
 
 /-- info: 'FormalResearch.SignUncertainty.im_stripG_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
