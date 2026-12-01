@@ -73,8 +73,8 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelC
   have hsa_sZ : sa ≤ sZ := (min_le_right _ _).trans (min_le_left _ _)
   have hsa_q : sa ≤ 1 / (160 * (Kq + 1)) := (min_le_right _ _).trans (min_le_right _ _)
   have hsa10 : sa ≤ 1 / 10 := hsa_sm.trans hsm1
-  obtain ⟨Cb, hCb0, hmuB⟩ := muB_bound Kk Kk' Kk'' K4 KL (Kc + 2 * Kq) hKk0 hKk'0 hKk''0 hK4 hKL0
-    (by positivity)
+  obtain ⟨Cb, hCb0, hmuB⟩ := muB_bound Kk Kk' Kk'' K4 (KL + 1) (Kc + 2 * Kq) hKk0 hKk'0 hKk''0 hK4
+    (by linarith only [hKL0]) (by positivity)
   have hA : 0 < |uctCAi| := abs_pos.mpr uctCAi_ne
   have hα0 : 0 < uctAlphaFl := uctAlphaFl_pos
   have hαA : uctAlphaFl = |uctCAi| * (π * Real.sqrt π) / 12 := farConst.symm
@@ -186,7 +186,10 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelC
       mul_le_mul_of_nonneg_right (by linarith only [hKt0]) hq.le
     nlinarith only [this, hq2, hs3, hpi9]
   have hBk := hmuB (c := c) (s := s) (t := t) (L := L) (u := u) (R' := R') (M := uctM s) (M' := uctMderiv s)
-    (μ := μ) (e := e) hc0 ht0 hct hτs hs10 hL24 hL8 hμ hμ16 hu0 hR0 hMpos hM'pos he0 he40 heK h1 h2 h3 h4
+    (μ := μ) (e := e) (W := (KL + 1) * s ^ 6) hc0 ht0 hct hτs hs10 hL24 hL8 hμ hμ16 hu0 hR0 hMpos hM'pos he0 he40 heK h1 h2 h3 h4
+    (by positivity) (by
+      have : 0 ≤ (KL + 1) * (t ^ 4 * s ^ 2 + t ^ 4 / s) := by positivity
+      nlinarith only [this])
   -- sizes
   have hLpos : 0 < L := by nlinarith only [hL24, hpi9, sq_nonneg s, hs0, pow_pos hs0 2]
   have hs2 : 0 < s ^ 2 := pow_pos hs0 2
