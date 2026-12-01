@@ -25,20 +25,23 @@ lemma log_one_add_le' {x : ℝ} (hx : 0 ≤ x) : Real.log (1 + x) ≤ x := by
   have := Real.log_le_sub_one_of_pos (show 0 < 1 + x by linarith)
   linarith only [this]
 
-theorem comb_log {C0 c0 : ℝ} (hC0 : 0 ≤ C0) (hc0 : 1 ≤ c0) :
+theorem comb_log_site {C0 c0 : ℝ} (hC0 : 0 ≤ C0) (hc0 : 1 ≤ c0) :
     ∃ C n1 : ℝ, 0 ≤ C ∧ ∀ (s s1 s2 s3 w w1 w2 : ℝ → ℝ) (e : ℕ → ℝ),
       ScaleHyp s s1 s2 s3 C0 → WeightHyp w w1 w2 C0 →
-      ∀ (n M L : ℕ) (Wb J : ℝ), n1 ≤ (n : ℝ) → 2 * M ≤ n → n + M ≤ L → w n / s1 n ^ 2 ≤ Wb → Wb ≤ c0 → 0 ≤ J →
-        (∀ m ∈ Icc 1 M, |e (n + m) ^ 2 - w ((n + m : ℕ) : ℝ)| ≤ J * s1 n ^ 2 ∧
-          |e (n - m) ^ 2 - w ((n - m : ℕ) : ℝ)| ≤ J * s1 n ^ 2) →
+      ∀ (n M L : ℕ) (Wb : ℝ) (J : ℕ → ℝ), n1 ≤ (n : ℝ) → 2 * M ≤ n → n + M ≤ L → w n / s1 n ^ 2 ≤ Wb →
+        Wb ≤ c0 → (∀ m ∈ Icc 1 M, 0 ≤ J m) →
+        (∀ m ∈ Icc 1 M, |e (n + m) ^ 2 - w ((n + m : ℕ) : ℝ)| ≤ J m * s1 n ^ 2 ∧
+          |e (n - m) ^ 2 - w ((n - m : ℕ) : ℝ)| ≤ J m * s1 n ^ 2) →
         |∑ k ∈ (Icc 2 L).erase n, Real.log (1 + e k ^ 2 / (s n - s k) ^ 2) -
             2 * Real.log (Real.sinh (π * Real.sqrt (w n / s1 n ^ 2)) / (π * Real.sqrt (w n / s1 n ^ 2)))| ≤
-          C * (Wb / n + J) + 4 * Wb / ((M : ℝ) + 1) +
+          C * (Wb / n + ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2) + 4 * Wb / ((M : ℝ) + 1) +
             ∑ k ∈ ((Icc 2 L).erase n).filter (fun k => ¬ (n ≤ k + M ∧ k ≤ n + M)),
               e k ^ 2 / (s n - s k) ^ 2 := by
   obtain ⟨C1, n1, hC1, hP⟩ := pair_drift (C0 := C0) (c0 := c0) hC0 hc0
   refine ⟨4 * C1, max n1 4, by positivity, ?_⟩
   intro s s1 s2 s3 w w1 w2 e hs hw n M L Wb J hn hMn hnL hW hWc hJ0 hJ
+  have hJs : 0 ≤ ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2 :=
+    sum_nonneg fun m hm => div_nonneg (hJ0 m hm) (by positivity)
   have hn4 : (4 : ℝ) ≤ n := (le_max_right _ _).trans hn
   have hn1 : n1 ≤ (n : ℝ) := (le_max_left _ _).trans hn
   have hn4' : 4 ≤ n := by exact_mod_cast hn4
@@ -72,7 +75,7 @@ theorem comb_log {C0 c0 : ℝ} (hC0 : 0 ≤ C0) (hc0 : 1 ≤ c0) :
       have : 0 ≤ Wb := hW0.le.trans hW
       positivity
     have h4 : 4 * Wb / (0 + 1) = 4 * Wb := by norm_num
-    have hJn : 0 ≤ 4 * C1 * (Wb / n + J) := by
+    have hJn : 0 ≤ 4 * C1 * (Wb / n) := by
       have : 0 ≤ Wb := hW0.le.trans hW
       positivity
     rw [abs_le]
@@ -134,10 +137,10 @@ theorem comb_log {C0 c0 : ℝ} (hC0 : 0 ≤ C0) (hc0 : 1 ≤ c0) :
       rw [sum_add_distrib, ← hWdef, this]; ring
     have hjump : ∑ m ∈ Icc 1 M,
         (w ((n : ℝ) + m) * |θ ((n : ℝ) + m)| + w ((n : ℝ) - m) * |θ ((n : ℝ) - m)|) / (s1 n ^ 2 * (m : ℝ) ^ 2) ≤
-        4 * J := by
+        2 * ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2 := by
       have hterm : ∀ m ∈ Icc 1 M,
           (w ((n : ℝ) + m) * |θ ((n : ℝ) + m)| + w ((n : ℝ) - m) * |θ ((n : ℝ) - m)|) / (s1 n ^ 2 * (m : ℝ) ^ 2) ≤
-            2 * J * (1 / (m : ℝ) ^ 2) := by
+            2 * (J m / (m : ℝ) ^ 2) := by
         intro m hm
         obtain ⟨hm1, hm2⟩ := mem_Icc.mp hm
         obtain ⟨j1, j2⟩ := hJ m hm
@@ -147,13 +150,11 @@ theorem comb_log {C0 c0 : ℝ} (hC0 : 0 ≤ C0) (hc0 : 1 ≤ c0) :
         have a2 : w ((n : ℝ) - m) * |θ ((n : ℝ) - m)| = |e (n - m) ^ 2 - w ((n - m : ℕ) : ℝ)| := by
           rw [c2 m (by omega)]; exact gen _ (by omega)
         rw [a1, a2, div_le_iff₀ (by positivity)]
-        have : 2 * J * (1 / (m : ℝ) ^ 2) * (s1 n ^ 2 * (m : ℝ) ^ 2) = 2 * (J * s1 n ^ 2) := by
+        have : 2 * (J m / (m : ℝ) ^ 2) * (s1 n ^ 2 * (m : ℝ) ^ 2) = 2 * (J m * s1 n ^ 2) := by
           field_simp
         rw [this]; linarith only [j1, j2]
-      calc _ ≤ ∑ m ∈ Icc 1 M, 2 * J * (1 / (m : ℝ) ^ 2) := sum_le_sum hterm
-        _ = 2 * J * ∑ m ∈ Icc 1 M, 1 / (m : ℝ) ^ 2 := by rw [mul_sum]
-        _ ≤ 2 * J * 2 := mul_le_mul_of_nonneg_left (sum_inv_sq_le_two M) (by positivity)
-        _ = 4 * J := by ring
+      calc _ ≤ ∑ m ∈ Icc 1 M, 2 * (J m / (m : ℝ) ^ 2) := sum_le_sum hterm
+        _ = 2 * ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2 := by rw [mul_sum]
     rw [hnear] at *
     have hg := euler_log_gap t ht hM1
     rw [ht2] at hg
@@ -166,16 +167,58 @@ theorem comb_log {C0 c0 : ℝ} (hC0 : 0 ≤ C0) (hc0 : 1 ≤ c0) :
     rw [hcomb] at hpd
     have hjC : C1 * ∑ m ∈ Icc 1 M,
         (w ((n : ℝ) + m) * |θ ((n : ℝ) + m)| + w ((n : ℝ) - m) * |θ ((n : ℝ) - m)|) / (s1 n ^ 2 * (m : ℝ) ^ 2) ≤
-        C1 * (4 * J) := mul_le_mul_of_nonneg_left hjump hC1
+        C1 * (2 * ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2) := mul_le_mul_of_nonneg_left hjump hC1
     rw [abs_le] at hpd ⊢
     have e1 : C1 * Wb / n ≤ 4 * C1 * (Wb / n) := by
       have : 0 ≤ C1 * Wb / n := by positivity
       have h2 : C1 * Wb / n = C1 * (Wb / n) := by ring
       nlinarith only [h2, hC1, this, show 0 ≤ C1 * (Wb / n) by positivity]
-    have e2 : 4 * C1 * (Wb / n + J) = 4 * C1 * (Wb / n) + 4 * C1 * J := by ring
+    have e2 : 4 * C1 * (Wb / n + ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2) =
+        4 * C1 * (Wb / n) + 4 * C1 * ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2 := by ring
     have e3 : 2 * Wb / ((M : ℝ) + 1) * 2 = 4 * Wb / ((M : ℝ) + 1) := by ring
-    have e4 : C1 * J ≥ 0 := by positivity
-    constructor <;> linarith only [hpd.1, hpd.2, hjC, hg.1, hg.2, hgap, hfar, hfar0, e1, e2, e3, e4, mul_comm C1 (4 * J)]
+    have e4 : C1 * ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2 ≥ 0 := by positivity
+    have e5 : C1 * (2 * ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2) = 2 * (C1 * ∑ m ∈ Icc 1 M, J m / (m : ℝ) ^ 2) := by ring
+    constructor <;> linarith only [hpd.1, hpd.2, hjC, hg.1, hg.2, hgap, hfar, hfar0, e1, e2, e3, e4, e5]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.comb_log_site' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms comb_log_site
+
+/-- The comb with a single jump level `J` (per-site form: `comb_log_site`). -/
+theorem comb_log {C0 c0 : ℝ} (hC0 : 0 ≤ C0) (hc0 : 1 ≤ c0) :
+    ∃ C n1 : ℝ, 0 ≤ C ∧ ∀ (s s1 s2 s3 w w1 w2 : ℝ → ℝ) (e : ℕ → ℝ),
+      ScaleHyp s s1 s2 s3 C0 → WeightHyp w w1 w2 C0 →
+      ∀ (n M L : ℕ) (Wb J : ℝ), n1 ≤ (n : ℝ) → 2 * M ≤ n → n + M ≤ L → w n / s1 n ^ 2 ≤ Wb → Wb ≤ c0 → 0 ≤ J →
+        (∀ m ∈ Icc 1 M, |e (n + m) ^ 2 - w ((n + m : ℕ) : ℝ)| ≤ J * s1 n ^ 2 ∧
+          |e (n - m) ^ 2 - w ((n - m : ℕ) : ℝ)| ≤ J * s1 n ^ 2) →
+        |∑ k ∈ (Icc 2 L).erase n, Real.log (1 + e k ^ 2 / (s n - s k) ^ 2) -
+            2 * Real.log (Real.sinh (π * Real.sqrt (w n / s1 n ^ 2)) / (π * Real.sqrt (w n / s1 n ^ 2)))| ≤
+          C * (Wb / n + J) + 4 * Wb / ((M : ℝ) + 1) +
+            ∑ k ∈ ((Icc 2 L).erase n).filter (fun k => ¬ (n ≤ k + M ∧ k ≤ n + M)),
+              e k ^ 2 / (s n - s k) ^ 2 := by
+  obtain ⟨C, n1, hC, h⟩ := comb_log_site (C0 := C0) hC0 hc0
+  refine ⟨2 * C, max n1 4, by positivity, ?_⟩
+  intro s s1 s2 s3 w w1 w2 e hs hw n M L Wb J hn hMn hnL hW hWc hJ0 hJ
+  have hn1 : n1 ≤ (n : ℝ) := (le_max_left _ _).trans hn
+  have hn4 : (4 : ℝ) ≤ n := (le_max_right _ _).trans hn
+  have h1 := h s s1 s2 s3 w w1 w2 e hs hw n M L Wb (fun _ => J) hn1 hMn hnL hW hWc (fun _ _ => hJ0) hJ
+  have h2 : ∑ m ∈ Icc 1 M, J / (m : ℝ) ^ 2 ≤ 2 * J := by
+    have : ∑ m ∈ Icc 1 M, J / (m : ℝ) ^ 2 = J * ∑ m ∈ Icc 1 M, 1 / (m : ℝ) ^ 2 := by
+      rw [mul_sum]; exact sum_congr rfl fun m _ => by ring
+    rw [this]
+    nlinarith only [sum_inv_sq_le_two M, hJ0]
+  have hWb : 0 ≤ Wb / n := by
+    have hwn : 0 < w n := hw.pos n (by linarith)
+    have : 0 ≤ Wb := (div_nonneg hwn.le (sq_nonneg _)).trans hW
+    positivity
+  refine h1.trans ?_
+  have : C * (Wb / n + ∑ m ∈ Icc 1 M, J / (m : ℝ) ^ 2) ≤ 2 * C * (Wb / n + J) := by
+    have e1 : C * (Wb / n + ∑ m ∈ Icc 1 M, J / (m : ℝ) ^ 2) ≤ C * (Wb / n + 2 * J) :=
+      mul_le_mul_of_nonneg_left (by linarith only [h2]) hC
+    have e2 : C * (Wb / n + 2 * J) ≤ 2 * C * (Wb / n + J) := by
+      nlinarith only [mul_nonneg hC hWb, hC, hJ0, mul_nonneg hC hJ0]
+    exact e1.trans e2
+  linarith only [this]
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.comb_log' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
