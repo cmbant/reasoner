@@ -194,6 +194,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipRule
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S7
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S7Mc
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6VsPhase
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6PairLog
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6LogBD
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis

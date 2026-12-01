@@ -374,3 +374,31 @@ STATEMENT ISSUES / NOTES
  ORDER OF WORK: (1) generalise s5_chiTilde to a0 >= nu0 c/(2R) [small]; (2) vs_phase [small]; (3) log_BD / pair-factor lemma (C) [medium; check UpperE6Euler/Real for the exact pair formula];
  (4) the stitching D2-D4 (cellR sums to integrals; ranges K1+1..n-L-1 | n-L..n-j-1 | hole | n+j+1..n+L | n+L+1..inf) [medium-large];
  (5) S1h heights (G) [large]; (6) assembly E + exp/log + normalisation [medium]; (7) continuity H [medium].
+
+# ===== Run 10 (s5 generalised, vs_phase, pair-factor log, log_bdw; S1h analysed) =====
+Commits on lean-fiveu-e6 (all `lake build` OK, guards [propext, Classical.choice, Quot.sound], umbrella imports added, umbrella not built):
+- UpperE6S5Rate/S5Tilde: `rhs_bound` gets a window ratio parameter `(Λ) (hΛ : 0 ≤ Λ)` (hyp `a1 - a0 ≤ Λ ρ0`, was 16); `rate_num` gets `q`;
+  `s5_chiTilde P hν (q) (hq : 0 < q)` : ∃ K c1, ... ∀ a0, ν0 c/q ≤ a0 → a0 ≤ N → |∫_{a0}^{2N} (realLogT x χ̃ - realLogT x χsh)| ≤ K log c / c.
+  (old statement = q = 4; no other user.)  Use q = 2R for a0 = K1+1/2, K1 = floor(N/R)-1 (needs ν0 c/q <= K1+1/2: K1+1/2 >= N/R - 1/2 >= ν0 c/R - 3/2: take q = 2R and c large).
+- UpperE6VsPhase: `vs_offset`, `vs_phase` (ScaleHyp s, n:ℕ, 2<=n, |a-n|<=1/2: |cos(2π (s n - s a)/s1 n) - cos(2π a)| <= π C0 (1+e^C0)/(2n)).
+  With aTilde_spec (a~ = aTilde, χ̃ a~ = x, n = round a~) this is the 'vs -> a~' step F of the plan; cos(2π a~) = cos(2π frac a~) (cos_frac_sub) and mc_chiTilde give cos(2π Mc + π/2).
+- UpperE6PairLog: `pairQ_log_corr` (x0>0 ⇒ ∃ C, ∀ χ≥0, x≥x0, x≠χ, |ε|<=1/8: Q>0 and |log Q(χ,ε,x) - 2 realLogT x χ - log(1+ε²/(x-χ)²)| <= C ε²) [+ helpers sinh_le_mul_cosh, log_sinh_corr].
+- UpperE6LogBD: `prod_eq_exp_tsum`, `log_bdw` (x>chi1, |e_k|<=1/8, Q_k>0 all k, Summable log Q_k  ⇒  BDw e x = r real >0, log r = realLogT x chi1 + Σ' log Q_k).
+  TODO small: Summable (log Q_k) from Summable e_k² + Summable realLogT x χ̃_k (the latter from Summable exp(-π χ̃_k): |log tanh a tanh b| <= C e^{-2 min}); Q_k>0 off nodes (pairQ_log_corr gives it for x≠χ̃_k, x>=ξ*).
+
+## S1h analysis (goal 2) -- RESULT
+* The LOWER half is ALREADY in the tree: `coshm1_ge_II` (UpperE6Height): coshm1II P c (χ̃ k) <= coshm1 P c k for N < 2k, k <= N (ν0<=ν*, Kδ>=Kmin(ν0), C_I>=2C_buf+8).  The floor needs only this
+  (monotone comparison, `bd_ge_comparison`, with e_k := 0 for k <= N/2 -- K1' := floor(N/2) -- e_k := ε_II,k (k in (N/2,N]), e_k := ε'_k (k>N)).  So the floor does NOT need the heights for k in (K1, N/2]
+  where K1 = floor(N/R)-1 of tip_sum_rule: K1 only enters the tip sum/real-log blocks D1-D5, which use zero widths.  The comparison comb has zero widths on k<=N/2, which is what the TeX does up to the O(c^-1) S1t error.
+  Do NOT generalise coshm1_ge_II to N < R k: it would need Kδ >= Kmin(ν0/R), an extra hypothesis on P that the E6 quantifiers do not supply.  (The TeX statement 'K_1 = floor(N/2)' is the zero-width cut; it is independent of the tip-sum K1.)
+* The `[0, ...]` lower end: the floor needs exactly ε_k >= ε_II,k (this lemma); nothing else.
+* The UPPER half (`coshm1 k - coshm1II(χ̃ k) <= C c^-1 log c`, additive) is needed only by the TWO-SIDED clause and is NOT in the tree.  Plan (mirror of coshm1_ge_II, ~300 lines): Υ <= (1+η')/(1+ε) via `(1-u)e^{w} <= e^{u t'}` and
+  e^{-ε} <= 1/(1+ε) (needs the two-sided Langer τ bound `airySite_two_sided` lower side: w <= u/(1-t)), Θ <= 1, |q_sub| <= Q c^-3 R, S1 <= C c^-1, S2 <= C c^-1 (S2 additive, not relative to R), R <= √2 -- all terms absorb into C c^-1 log c additively.
+  Additive error is enough: the pair shifts are Σ_m C c^-1 log c/(n-N+m+1)².
+* TeX check: `cts:regionII-floor` proof (constant_term_slit_strip.tex ~l.1031) states exactly this: lower floor from monotone comparison, 0 <= η_k²-η_II,k² <= C(C_I)c^-1 log c from the C_I vs C_buf buffer.
+* S1t (heights <= tiny for k <= N/2 in the 2-sided clause): ε'_k² <= C λ³ from E1 (η² <= C λ k^{2/3}, 1/Mc' <= C λ k^{-1/3}); not started.
+
+## Remaining S8 (updated)
+ F2 WeightHyp for w(a) = (η_II(a) xj1(a))² (HasDerivAt arcosh, epsTip derivative) -- still the main missing analytic piece besides the S1h upper half;
+ D2-D4 stitching; summability of log Q_k (above); exp/normalisation; continuity step H; floor_of_comparison.
+ Pair-factor interface: log Q_k = 2 F_k + log(1 + e_k²/(x-χ̃_k)²) + O(e_k²); hole_glue's pair sum is log(1 + w(1+θ)/(s-x)²) with w=e² at the window (θ=0 if e_k² = w_k), and Σ_k e_k² = O(c^-1 log c) is needed for the O(e²) remainders (e_k = 0 for k<=N/2; ε_II,k ≈ η_II ℓ_k beyond: Σ ε² ≈ c^-1 ∫ η²/(1+x) dx).

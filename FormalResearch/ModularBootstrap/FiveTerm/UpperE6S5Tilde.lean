@@ -8,12 +8,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S5Rate
 /-!
 # FIVE-U package E6, S5: `χ̃` against `χ^sh` in the real-axis comb potential
 
-`s5_chiTilde`: for `c` large, every `x ≥ ξ_*` and every window `[a₀, 2N_split]` with `ν₀c/4 ≤ a₀ ≤ N_split`,
+`s5_chiTilde`: for `c` large, every `x ≥ ξ_*` and every window `[a₀, 2N_split]` with `ν₀c/q ≤ a₀ ≤ N_split` (any fixed `q > 0`),
 `|∫_{a₀}^{2N} (realLogT x (χ̃_a) - realLogT x (χ^sh_a)) da| ≤ K log c / c`.
 
 The inputs are the clauses of `E1` (`taper_deriv`, `taper_zeroth`, `chiSh_sizes`, `chiSh_jet`), the `ScaleHyp` of `χ̃`
 (`chiTilde_scaleHyp`) and `s5_curves` with `m = χ̃'`, `κ = (2/3)e^{-C₀}`, `e = C_e/c`: the index shift
-`|χ̃_a - χ^sh_a|/χ̃'_a` is `O(1/a + c^{-2/3}a^{-1/3}) = O(1/c)` for `a ≥ ν₀c/4`.  Class: proved.
+`|χ̃_a - χ^sh_a|/χ̃'_a` is `O(1/a + c^{-2/3}a^{-1/3}) = O(1/c)` for `a ≥ ν₀c/q`.  Class: proved.
 -/
 
 @[expose] public section
@@ -28,37 +28,38 @@ lemma rpow_third_sub {a : ℝ} (ha : 0 < a) : a ^ (2 / 3 : ℝ) / a = a ^ (-(1 /
   have := Real.rpow_sub_one ha.ne' (2 / 3 : ℝ)
   rw [← this]; norm_num
 
-lemma rate_num {ν0 c a : ℝ} (hν : 0 < ν0) (hc : 1 ≤ c) (ha : ν0 * c / 4 ≤ a) :
+lemma rate_num {ν0 c a q : ℝ} (hq : 0 < q) (hν : 0 < ν0) (hc : 1 ≤ c) (ha : ν0 * c / q ≤ a) :
     a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ) ≤
-      (4 / ν0 + (ν0 / 4) ^ (-(1 / 3) : ℝ)) / c * a ^ (-(1 / 3) : ℝ) := by
+      (q / ν0 + (ν0 / q) ^ (-(1 / 3) : ℝ)) / c * a ^ (-(1 / 3) : ℝ) := by
   have hc0 : 0 < c := by linarith
   have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha
   have e1 : a ^ (-(4 / 3) : ℝ) = a⁻¹ * a ^ (-(1 / 3) : ℝ) := by
     rw [← Real.rpow_neg_one, ← Real.rpow_add ha0]; norm_num
   have e2 : a ^ (-(2 / 3) : ℝ) = a ^ (-(1 / 3) : ℝ) * a ^ (-(1 / 3) : ℝ) := by
     rw [← Real.rpow_add ha0]; norm_num
-  have h1 : a⁻¹ ≤ 4 / ν0 / c := by
+  have ha' : ν0 * c ≤ q * a := by rw [div_le_iff₀ hq] at ha; linarith only [ha]
+  have h1 : a⁻¹ ≤ q / ν0 / c := by
     rw [inv_eq_one_div, div_div, div_le_div_iff₀ ha0 (by positivity)]
-    nlinarith only [ha]
-  have h2 : a ^ (-(1 / 3) : ℝ) ≤ (ν0 / 4) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) := by
+    nlinarith only [ha']
+  have h2 : a ^ (-(1 / 3) : ℝ) ≤ (ν0 / q) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) := by
     rw [← Real.mul_rpow (by positivity) hc0.le]
-    exact Real.rpow_le_rpow_of_nonpos (by positivity) (by linarith [ha]) (by norm_num)
-  have hq : 0 ≤ a ^ (-(1 / 3) : ℝ) := Real.rpow_nonneg ha0.le _
+    exact Real.rpow_le_rpow_of_nonpos (by positivity) (by rw [div_mul_eq_mul_div, div_le_iff₀ hq]; linarith only [ha']) (by norm_num)
+  have hq' : 0 ≤ a ^ (-(1 / 3) : ℝ) := Real.rpow_nonneg ha0.le _
   have h3 : c ^ (-(2 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) = c⁻¹ := by
     rw [← Real.rpow_add hc0, ← Real.rpow_neg_one]; norm_num
   rw [e1, e2]
   have h4 : c ^ (-(2 / 3) : ℝ) * (a ^ (-(1 / 3) : ℝ) * a ^ (-(1 / 3) : ℝ)) ≤
-      c ^ (-(2 / 3) : ℝ) * ((ν0 / 4) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) * a ^ (-(1 / 3) : ℝ)) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 hq) (Real.rpow_nonneg hc0.le _)
-  have h5 : c ^ (-(2 / 3) : ℝ) * ((ν0 / 4) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) * a ^ (-(1 / 3) : ℝ)) =
-      (ν0 / 4) ^ (-(1 / 3) : ℝ) / c * a ^ (-(1 / 3) : ℝ) := by
-    have : c ^ (-(2 / 3) : ℝ) * (ν0 / 4) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) = (ν0 / 4) ^ (-(1 / 3) : ℝ) / c := by
+      c ^ (-(2 / 3) : ℝ) * ((ν0 / q) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) * a ^ (-(1 / 3) : ℝ)) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 hq') (Real.rpow_nonneg hc0.le _)
+  have h5 : c ^ (-(2 / 3) : ℝ) * ((ν0 / q) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) * a ^ (-(1 / 3) : ℝ)) =
+      (ν0 / q) ^ (-(1 / 3) : ℝ) / c * a ^ (-(1 / 3) : ℝ) := by
+    have : c ^ (-(2 / 3) : ℝ) * (ν0 / q) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) = (ν0 / q) ^ (-(1 / 3) : ℝ) / c := by
       rw [mul_comm (c ^ (-(2 / 3) : ℝ)), mul_assoc, h3]; ring
-    calc _ = c ^ (-(2 / 3) : ℝ) * (ν0 / 4) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) * a ^ (-(1 / 3) : ℝ) := by ring
+    calc _ = c ^ (-(2 / 3) : ℝ) * (ν0 / q) ^ (-(1 / 3) : ℝ) * c ^ (-(1 / 3) : ℝ) * a ^ (-(1 / 3) : ℝ) := by ring
       _ = _ := by rw [this]
-  have h6 : a⁻¹ * a ^ (-(1 / 3) : ℝ) ≤ 4 / ν0 / c * a ^ (-(1 / 3) : ℝ) := mul_le_mul_of_nonneg_right h1 hq
-  have h7 : (4 / ν0 + (ν0 / 4) ^ (-(1 / 3) : ℝ)) / c * a ^ (-(1 / 3) : ℝ) =
-      4 / ν0 / c * a ^ (-(1 / 3) : ℝ) + (ν0 / 4) ^ (-(1 / 3) : ℝ) / c * a ^ (-(1 / 3) : ℝ) := by ring
+  have h6 : a⁻¹ * a ^ (-(1 / 3) : ℝ) ≤ q / ν0 / c * a ^ (-(1 / 3) : ℝ) := mul_le_mul_of_nonneg_right h1 hq'
+  have h7 : (q / ν0 + (ν0 / q) ^ (-(1 / 3) : ℝ)) / c * a ^ (-(1 / 3) : ℝ) =
+      q / ν0 / c * a ^ (-(1 / 3) : ℝ) + (ν0 / q) ^ (-(1 / 3) : ℝ) / c * a ^ (-(1 / 3) : ℝ) := by ring
   linarith only [h4, h5, h6, h7]
 
 lemma rate_den {ν0 c a : ℝ} (hν : 0 < ν0) (hc : 1 ≤ c) (ha1 : 1 ≤ a) (ha : a ≤ 2 * ν0 * c) :
@@ -147,10 +148,10 @@ theorem tilde_ratio (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cr c1 :
 #guard_msgs (whitespace := lax) in
 #print axioms tilde_ratio
 
-/-- **S5 for the taper**: `χ̃` against `χ^sh` in the real-axis comb potential over `[a₀, 2N_split]`, `ν₀c/4 ≤ a₀ ≤ N_split`
-(the TeX window is `a₀ = K₁ + 1/2`, `K₁ = ⌊N_split/2⌋`), for every `x ≥ ξ_*`. -/
-theorem s5_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar ≤ x → ∀ a0 : ℝ, P.ν0 * c / 4 ≤ a0 → a0 ≤ (Nsplit P c : ℝ) →
+/-- **S5 for the taper**: `χ̃` against `χ^sh` in the real-axis comb potential over `[a₀, 2N_split]`, `ν₀c/q ≤ a₀ ≤ N_split` (any fixed `q > 0`)
+(`a₀ = K₁ + 1/2`, `K₁ = ⌊N_split/R⌋ - 1`, `q = 2R`), for every `x ≥ ξ_*`. -/
+theorem s5_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) (q : ℝ) (hq : 0 < q) : ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar ≤ x → ∀ a0 : ℝ, P.ν0 * c / q ≤ a0 → a0 ≤ (Nsplit P c : ℝ) →
       |∫ a in a0..(2 * (Nsplit P c : ℝ)), (realLogT x (chiTilde P c a) - realLogT x (chiSh P c a))| ≤
         K * (Real.log c / c) := by
   obtain ⟨C0, c1s, hc1s, hS⟩ := chiTilde_scaleHyp P hν
@@ -166,7 +167,7 @@ theorem s5_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : 
   set ν0 := P.ν0 with hν0def
   set κ : ℝ := 2 / 3 * Real.exp (-C0) with hκdef
   have hκ : 0 < κ := by positivity
-  set B1 : ℝ := 4 / ν0 + (ν0 / 4) ^ (-(1 / 3) : ℝ) with hB1
+  set B1 : ℝ := q / ν0 + (ν0 / q) ^ (-(1 / 3) : ℝ) with hB1
   have hB1p : 0 < B1 := by positivity
   set Ce : ℝ := 2 * K * Cz * B1 with hCe
   have hCep : 0 < Ce := by positivity
@@ -174,9 +175,9 @@ theorem s5_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : 
   have hA1p : 0 < A1 := by positivity
   set A0 : ℝ := A1 / (2 * K) with hA0
   have hA0p : 0 < A0 := by positivity
-  obtain ⟨Kr, hKr, hR⟩ := rhs_bound (κ := κ) (Ce := Ce) (A0 := A0) (Lm := 2 * ν0) hκ hCep hA0p (by positivity)
-  refine ⟨Kr, max (max (max (max (max (max c1s c1r) c1z) (max c1x c1j)) (max c1g cl)) (max 3 (8 * (Cr + 2) / ν0)))
-      (max (max (4 * Ce) (3 * Ce / κ)) (24 * Ce / (κ * ν0))), hKr, ?_, ?_⟩
+  obtain ⟨Kr, hKr, hR⟩ := rhs_bound (κ := κ) (Ce := Ce) (A0 := A0) (Lm := 2 * ν0) hκ hCep hA0p (by positivity) (4 * q) (by positivity)
+  refine ⟨Kr, max (max (max (max (max (max c1s c1r) c1z) (max c1x c1j)) (max c1g cl)) (max 3 (2 * q * (Cr + 2) / ν0)))
+      (max (max (4 * Ce) (3 * Ce / κ)) (6 * q * Ce / (κ * ν0))), hKr, ?_, ?_⟩
   · have h13 : (1 : ℝ) ≤ 3 := by norm_num
     simp only [le_max_iff]; tauto
   intro c hc x hx a0 ha0 ha0N
@@ -191,13 +192,16 @@ theorem s5_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : 
   have hN0 : 0 ≤ N := Nat.cast_nonneg _
   have h2N : 2 * N ≤ kTip / 5 * c := by nlinarith only [hNle, hν, hc0]
   have hak : ∀ a : ℝ, a ≤ 2 * N → a ≤ kTip / 4 * c := fun a ha => by nlinarith only [ha, h2N, hk, hc0]
+  have ha0q : ν0 * c ≤ q * a0 := by rw [div_le_iff₀ hq] at ha0; linarith only [ha0]
   have hρ0 : 0 < a0 / 2 := by
-    have : 0 < ν0 * c / 4 := by positivity
+    have : 0 < ν0 * c / q := by positivity
     linarith
   have ha02 : Cr + 2 ≤ a0 / 2 := by
-    have : 8 * (Cr + 2) / ν0 ≤ c := hc8
+    have : 2 * q * (Cr + 2) / ν0 ≤ c := hc8
     rw [div_le_iff₀ hν0] at this
-    nlinarith only [this, ha0]
+    have h3 : q * (2 * (Cr + 2)) ≤ q * a0 := by nlinarith only [this, ha0q]
+    have := le_of_mul_le_mul_left h3 hq
+    linarith only [this]
   have hab : a0 ≤ 2 * N := by linarith
   have hlam0 : 0 < lam c := by unfold lam lambdaComb; positivity
   -- sizes on the window
@@ -253,7 +257,7 @@ theorem s5_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : 
     intro a h1 h2
     have ha1 : 1 ≤ a := by linarith
     have hzz := hz c hcz a ha1 h2
-    have hrn := rate_num (ν0 := ν0) hν0 hc1 (show ν0 * c / 4 ≤ a by linarith)
+    have hrn := rate_num (ν0 := ν0) hq hν0 hc1 (show ν0 * c / q ≤ a by linarith)
     have hr := (hratI a (by linarith) h2).2.1
     have hx1 := hxl a h1 h2
     have e1 : |chiTilde P c a - chiSh P c a| ≤ Cz * lam c * (B1 / c * a ^ (-(1 / 3) : ℝ)) :=
@@ -326,16 +330,19 @@ theorem s5_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : 
     have h6 := mul_le_mul_of_nonneg_left h5 hce0.le
     linarith only [h3, h6]
   have he3 : 3 * (Ce / c) ≤ κ * (a0 / 2) := by
-    have h1 : 24 * Ce / (κ * ν0) ≤ c := hc6
+    have h1 : 6 * q * Ce / (κ * ν0) ≤ c := hc6
     rw [div_le_iff₀ (by positivity)] at h1
     have h2 : 3 * (Ce / c) = 3 * Ce / c := by ring
     rw [h2, div_le_iff₀ hc0]
-    have s1 : κ * (ν0 * c / 8) ≤ κ * (a0 / 2) := mul_le_mul_of_nonneg_left (by linarith) hκ.le
-    have s2 : κ * ν0 * c / 8 ≤ κ * (ν0 * c / 8) * c := by
-      have : 0 ≤ κ * ν0 * c / 8 * (c - 1) := mul_nonneg (by positivity) (by linarith)
-      nlinarith only [this]
-    have s3 : κ * (ν0 * c / 8) * c ≤ κ * (a0 / 2) * c := mul_le_mul_of_nonneg_right s1 hc0.le
-    nlinarith only [h1, s2, s3]
+    have s1 : κ * (ν0 * c / (2 * q)) ≤ κ * (a0 / 2) := mul_le_mul_of_nonneg_left (by rw [div_le_iff₀ (by positivity)]; nlinarith only [ha0q, hq]) hκ.le
+    have s2 : 3 * Ce ≤ κ * (ν0 * c / (2 * q)) := by
+      have : κ * (ν0 * c / (2 * q)) = κ * ν0 * c / (2 * q) := by ring
+      rw [this, le_div_iff₀ (by positivity)]; nlinarith only [h1]
+    have s3 : κ * (ν0 * c / (2 * q)) * c ≤ κ * (a0 / 2) * c := mul_le_mul_of_nonneg_right s1 hc0.le
+    have s4 : κ * (ν0 * c / (2 * q)) ≤ κ * (ν0 * c / (2 * q)) * c := by
+      have : 0 ≤ κ * (ν0 * c / (2 * q)) := by positivity
+      nlinarith only [this, hc1]
+    linarith only [s2, s3, s4]
   have he3' : 3 * (Ce / c) ≤ κ := by
     have h1 : 3 * Ce / κ ≤ c := hc5
     rw [div_le_iff₀ hκ] at h1
@@ -346,8 +353,8 @@ theorem s5_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : 
     (m0 := A0 / c) (D := 2 * (Ce / c)) hx hρ0 hκ hce0 hce4 he3 he3' (by positivity) hab hd hm hslope
     (fun a ha => hpq a ha.1 ha.2) hp0 hq0 hD
   refine key.trans (hR c a0 (2 * N) (a0 / 2) (2 * (Ce / c)) hc3 ?_ (by linarith) ?_ hρ0 (by positivity) le_rfl)
-  · nlinarith only [hNle, hν0, hc0, ha0]
-  · nlinarith only [hNle, hν0, hc0, ha0]
+  · nlinarith only [hNle, hν0, hc0, ha0q, hq, ha0, hN0]
+  · nlinarith only [hNle, hν0, hc0, ha0q, hq, ha0, hN0]
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.s5_chiTilde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
