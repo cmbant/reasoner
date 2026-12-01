@@ -6,6 +6,7 @@ module
 
 public import FormalResearch.SignUncertainty.FctSplittingWarp
 public import FormalResearch.SignUncertainty.FctSplittingEdgeDeriv
+public import FormalResearch.SignUncertainty.FctSplittingCauchy
 
 /-!
 # `log log` strip bound for the Cauchy splitting `F_±` and reduction of `SplittingRest.loglog`
@@ -14,20 +15,20 @@ Source: `CFT/sign_uncertainty/paper/constant_terms_five.tex`, Lemma FCT.8 (`fct:
 proof of `|F_±(ζ)| ≤ M c⁻¹ log log(4 + |Im ζ|)` and the `log log` bound for `Φ̂_c` on `S̄`
 assuming only the left-strip `Φ_c` bound on `{0 ≤ Re ζ ≤ 5/16}`.
 
-From `FctDescentStmt h` (`‖F(σ + iy)‖ ≤ C c⁻¹ / log(2 + |y|)` on `5/16 ≤ σ ≤ 7/16`) alone:
-* `fctCauchy_loglog_line`: for fixed `σ ∈ [3/8, 7/16]` and all `ζ ∈ S̄` with `|Re ζ - σ| ≥ 1/32`,
+From `FctDescentStmtP kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h)` (`‖F(σ + iy)‖ ≤ C c⁻¹ / log(2 + |y|)` on `5/16 ≤ σ ≤ 7/16`) alone:
+* `fctCauchy_loglog_lineK`: for fixed `σ ∈ [3/8, 7/16]` and all `ζ ∈ S̄` with `|Re ζ - σ| ≥ 1/32`,
   `‖fctCauchy ... σ ζ‖ ≤ M c⁻¹ log log(4 + |Im ζ|)`.
-* `fctPhiHat_loglog_of_left`: reduces `SplittingRest (fctPhiHat h ε c)` solely to bounding
-  `‖fctPhiC ... ζ‖` on `{ζ ∈ S̄ | ζ.re ≤ 5/16}`, using `fctPhiWarp_eq_right` (`σ = 3/8`)
+* `fctPhiHat_loglog_of_leftK`: reduces `SplittingRest (fctPhiHatK kind h ε c)` solely to bounding
+  `‖fctPhiC ... ζ‖` on `{ζ ∈ S̄ | ζ.re ≤ 5/16}`, using `fctPhiWarp_eq_rightK kind` (`σ = 3/8`)
   on `13/32 ≤ Re ζ ≤ 1`, `fctCauchy` (`σ = 7/16`) + `hD` directly on `5/16 ≤ Re ζ ≤ 13/32`,
-  `fct_Nc_beta_bounds`, and `fctQ1_deriv_bounds`.
+  `fct_Nc_beta_boundsK kind`, and `fctQ1_deriv_bounds`.
 -/
 
 @[expose] public section
 
 open Complex MeasureTheory Set Filter Topology
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -216,15 +217,15 @@ private lemma line_t_props {σ : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16
     exact h1 ▸ Complex.abs_im_le_norm (t - ζ)
   exact ⟨ht_ge, ht_ne, ht_im, ht_add1, htz_re, htz_im, norm_pos_iff.mp (by linarith)⟩
 
-private lemma fctCauchy_zone2_piece {K4 ε c L1 α C σ : ℝ} (hC : 0 ≤ C)
+private lemma fctCauchy_zone2_piece {kind : StripKernelChoice} [KernelBandFacts kind] {K4 ε c L1 α C σ : ℝ} (hC : 0 ≤ C)
     (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
-    (hF : ∀ y : ℝ, ‖fctFint K4 ε c L1 α ((σ : ℂ) + y * Complex.I)‖ ≤ C / Real.log (2 + |y|))
+    (hF : ∀ y : ℝ, ‖fctFintK kind K4 ε c L1 α ((σ : ℂ) + y * Complex.I)‖ ≤ C / Real.log (2 + |y|))
     {ζ : ℂ} (hδ : 1 / 32 ≤ |ζ.re - σ|) (hR : 4 ≤ |ζ.im|) (hζ_norm : ‖ζ‖ ≤ 2 * |ζ.im|)
     (hζ1_ge_R : |ζ.im| ≤ ‖ζ + 1‖)
     {a b : ℝ} (hab : a ≤ b) (hsub : Icc a b ⊆ Icc (-(2 * |ζ.im|)) (2 * |ζ.im|))
     (hlo : ∀ y ∈ Icc a b, |ζ.im| / 2 ≤ |y|)
-    (hi_lhs : IntervalIntegrable (fun y : ℝ => ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) volume a b) :
-    ∫ y in a..b, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤
+    (hi_lhs : IntervalIntegrable (fun y : ℝ => ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) volume a b) :
+    ∫ y in a..b, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤
       (2304 * (Real.log 32 / Real.log 4 + 2) / Real.log (Real.log 4)) * C *
         Real.log (Real.log (4 + |ζ.im|)) := by
   set R : ℝ := |ζ.im|
@@ -233,7 +234,7 @@ private lemma fctCauchy_zone2_piece {K4 ε c L1 α C σ : ℝ} (hC : 0 ≤ C)
   have hll_le : Real.log (Real.log 4) ≤ Real.log (Real.log (4 + R)) := log_log_four_le
   have hll4_pos : 0 < Real.log (Real.log 4) := log_log_four_pos
   have hpt : ∀ y ∈ Icc a b,
-      ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤
+      ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤
         (1152 * C / Real.log (2 + R / 2)) * (1 / (1 / 32 + |y - ζ.im|)) := by
     intro y hy
     have hy_abs_hi : |y| ≤ 2 * R := abs_le.mpr (hsub hy)
@@ -262,13 +263,13 @@ private lemma fctCauchy_zone2_piece {K4 ε c L1 α C σ : ℝ} (hC : 0 ≤ C)
     have hinv_tz : ‖t - ζ‖⁻¹ ≤ 2 / (1 / 32 + |y - ζ.im|) := by
       rw [inv_eq_one_div, div_le_div_iff₀ (by linarith) (by positivity)]
       linarith
-    have hf_bd : ‖fctFint K4 ε c L1 α t‖ ≤ C / Real.log (2 + R / 2) :=
+    have hf_bd : ‖fctFintK kind K4 ε c L1 α t‖ ≤ C / Real.log (2 + R / 2) :=
       (hF y).trans (div_le_div_of_nonneg_left hC hlog_mid_pos
         (Real.log_le_log (by linarith) (by linarith)))
-    unfold fctCauchyIntegrand
-    rw [norm_div, norm_mul, div_eq_mul_inv, mul_assoc, mul_comm ‖fctFint _ _ _ _ _ t‖ _,
+    unfold fctCauchyIntegrandK
+    rw [norm_div, norm_mul, div_eq_mul_inv, mul_assoc, mul_comm ‖fctFintK _ _ _ _ _ _ t‖ _,
       ← mul_assoc]
-    calc ‖fctKsp t ζ‖ * ‖t - ζ‖⁻¹ * ‖fctFint K4 ε c L1 α t‖
+    calc ‖fctKsp t ζ‖ * ‖t - ζ‖⁻¹ * ‖fctFintK kind K4 ε c L1 α t‖
         ≤ 576 * (2 / (1 / 32 + |y - ζ.im|)) * (C / Real.log (2 + R / 2)) := by
           gcongr
       _ = (1152 * C / Real.log (2 + R / 2)) * (1 / (1 / 32 + |y - ζ.im|)) := by ring
@@ -286,7 +287,7 @@ private lemma fctCauchy_zone2_piece {K4 ε c L1 α C σ : ℝ} (hC : 0 ≤ C)
       Real.log 32 / Real.log 4 + 2 := by
     rw [add_div, mul_div_cancel_right₀ _ hlog_mid_pos.ne']
     gcongr
-  calc ∫ y in a..b, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖
+  calc ∫ y in a..b, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖
       ≤ (1152 * C / Real.log (2 + R / 2)) * ∫ y in a..b, 1 / (1 / 32 + |y - ζ.im|) := hint_mono
     _ ≤ (1152 * C / Real.log (2 + R / 2)) * (2 * (Real.log 32 + 2 * Real.log (2 + R / 2))) := by
         gcongr
@@ -297,16 +298,16 @@ private lemma fctCauchy_zone2_piece {K4 ε c L1 α C σ : ℝ} (hC : 0 ≤ C)
     _ ≤ (2304 * (Real.log 32 / Real.log 4 + 2) / Real.log (Real.log 4)) * C *
           Real.log (Real.log (4 + R)) := by gcongr
 
-private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 < c) (hC : 0 ≤ C)
-    (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
-    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B)
+private lemma fctCauchy_loglog_fixed {kind : StripKernelChoice} [KernelBandFacts kind] {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 < c) (hC : 0 ≤ C)
+    (hDc : ContinuousOn (fctDcompAtK kind K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAtK kind K4 c α ζ‖ ≤ B)
     (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
     (hKsm0 : 0 ≤ Ksmall)
     (hKsm : ∀ ζ : ℂ, ‖ζ‖ ≤ 5 → 1 ≤ ‖ζ + 1‖ → 1 / 32 ≤ |ζ.re - σ| → ∀ y : ℝ,
       ‖fctKsp ((σ : ℂ) + y * Complex.I) ζ / ((σ : ℂ) + y * Complex.I - ζ)‖ ≤ Ksmall / (1 + |y|) ^ 2)
-    (hF : ∀ y : ℝ, ‖fctFint K4 ε c L1 α ((σ : ℂ) + y * Complex.I)‖ ≤ C / Real.log (2 + |y|)) :
+    (hF : ∀ y : ℝ, ‖fctFintK kind K4 ε c L1 α ((σ : ℂ) + y * Complex.I)‖ ≤ C / Real.log (2 + |y|)) :
     ∀ ζ ∈ closedStrip, 1 / 32 ≤ |ζ.re - σ| →
-      ‖fctCauchy K4 ε c L1 α σ ζ‖ ≤
+      ‖fctCauchyK kind K4 ε c L1 α σ ζ‖ ≤
         max ((1 / (2 * Real.pi)) * (Ksmall / Real.log 2) * (∫ y : ℝ, 1 / (1 + |y|) ^ 2) / Real.log (Real.log 4))
           ((1 / (2 * Real.pi)) *
             ((2 * (32 / (3 / 16 : ℝ) ^ 3) * (1 + |Real.log (Real.log 2)| / Real.log (Real.log 4))) +
@@ -341,32 +342,32 @@ private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 <
       calc ‖ζ‖ ≤ |ζ.re| + |ζ.im| := Complex.norm_le_abs_re_add_abs_im ζ
         _ ≤ 1 + 4 := by rw [abs_of_nonneg hζ0]; linarith
         _ = 5 := by norm_num
-    have hpt : ∀ y : ℝ, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤
+    have hpt : ∀ y : ℝ, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤
         (Ksmall * C / Real.log 2) * (1 / (1 + |y|) ^ 2) := fun y => by
-      unfold fctCauchyIntegrand
-      rw [div_eq_mul_inv, mul_assoc, mul_comm (fctFint _ _ _ _ _ _) _, ← mul_assoc, ← div_eq_mul_inv,
+      unfold fctCauchyIntegrandK
+      rw [div_eq_mul_inv, mul_assoc, mul_comm (fctFintK _ _ _ _ _ _ _) _, ← mul_assoc, ← div_eq_mul_inv,
         norm_mul]
       have hk := hKsm ζ hnorm_ζ hζ_add1 hδ y
       have hf := hF y
       have hlog : C / Real.log (2 + |y|) ≤ C / Real.log 2 :=
         div_le_div_of_nonneg_left hC hlog2_pos (Real.log_le_log (by norm_num) (by linarith [abs_nonneg y]))
       calc ‖fctKsp ((σ : ℂ) + ↑y * I) ζ / ((σ : ℂ) + ↑y * I - ζ)‖ *
-            ‖fctFint K4 ε c L1 α ((σ : ℂ) + ↑y * I)‖
+            ‖fctFintK kind K4 ε c L1 α ((σ : ℂ) + ↑y * I)‖
           ≤ (Ksmall / (1 + |y|) ^ 2) * (C / Real.log 2) :=
             mul_le_mul hk (hf.trans hlog) (norm_nonneg _) (by positivity)
         _ = (Ksmall * C / Real.log 2) * (1 / (1 + |y|) ^ 2) := by ring
     have hint_g : Integrable (fun y : ℝ => (Ksmall * C / Real.log 2) * (1 / (1 + |y|) ^ 2)) :=
       integrable_inv_one_add_abs_sq.const_mul _
-    have hI : ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤
+    have hI : ‖∫ y : ℝ, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤
         (Ksmall * C / Real.log 2) * I_sq := by
-      calc ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖
-          ≤ ∫ y : ℝ, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ := norm_integral_le_integral_norm _
+      calc ‖∫ y : ℝ, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖
+          ≤ ∫ y : ℝ, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ := norm_integral_le_integral_norm _
         _ ≤ ∫ y : ℝ, (Ksmall * C / Real.log 2) * (1 / (1 + |y|) ^ 2) :=
             integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _) hint_g (ae_of_all _ hpt)
         _ = (Ksmall * C / Real.log 2) * I_sq := integral_const_mul _ _
-    unfold fctCauchy
+    unfold fctCauchyK
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity : 0 < 1 / (2 * Real.pi))]
-    calc (1 / (2 * Real.pi)) * ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖
+    calc (1 / (2 * Real.pi)) * ‖∫ y : ℝ, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖
         ≤ (1 / (2 * Real.pi)) * ((Ksmall * C / Real.log 2) * I_sq) :=
           mul_le_mul_of_nonneg_left hI (by positivity)
       _ = M_sm * C * Real.log (Real.log 4) := by
@@ -387,16 +388,16 @@ private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 <
     exact h1 ▸ Complex.abs_im_le_norm (ζ + 1)
   have hratio_zeta : ‖ζ‖ / ‖ζ + 1‖ ≤ 1 :=
     div_le_one_of_le₀ (norm_zeta_le_norm_zeta_add_one hζ0) (norm_nonneg _)
-  have hint_f : Integrable (fun y : ℝ => fctCauchyIntegrand K4 ε c L1 α σ ζ y) :=
-    fctCauchyIntegrand_integrable hc hDc hσ hσ'
+  have hint_f : Integrable (fun y : ℝ => fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y) :=
+    fctCauchyIntegrand_integrableK kind hc hDc hσ hσ'
       (fun h => by rw [h, sub_self, abs_zero] at hδ; norm_num at hδ) (B := C / Real.log 2)
       (fun y => (hF y).trans (div_le_div_of_nonneg_left hC hlog2_pos
         (Real.log_le_log (by norm_num) (by linarith [abs_nonneg y]))))
   -- Zone 1 on `[-(R/2), R/2]`
-  have hz1_int : ∫ y in (-(R / 2))..(R / 2), ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤
+  have hz1_int : ∫ y in (-(R / 2))..(R / 2), ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤
       M_z1 * C * Real.log (Real.log (4 + R)) := by
     have hpt : ∀ y ∈ Icc (-(R / 2)) (R / 2),
-        ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤
+        ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤
           (32 / c316) * C * (1 / ((2 + |y|) * Real.log (2 + |y|))) := by
       intro y hy
       have hy_abs : |y| ≤ R / 2 := abs_le.mpr hy
@@ -439,15 +440,15 @@ private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 <
         calc (‖ζ‖ / ‖ζ + 1‖) ^ 2 * (‖ζ‖ / ‖t - ζ‖) * (‖t + 1‖ ^ 2 / ‖t‖ ^ 3)
             ≤ 1 * 4 * ((8 / c316) / (2 + |y|)) := by gcongr
           _ = 32 / c316 / (2 + |y|) := by ring
-      unfold fctCauchyIntegrand
-      rw [div_eq_mul_inv, mul_assoc, mul_comm (fctFint _ _ _ _ _ _) _, ← mul_assoc, ← div_eq_mul_inv,
+      unfold fctCauchyIntegrandK
+      rw [div_eq_mul_inv, mul_assoc, mul_comm (fctFintK _ _ _ _ _ _ _) _, ← mul_assoc, ← div_eq_mul_inv,
         norm_mul]
-      calc ‖fctKsp t ζ / (t - ζ)‖ * ‖fctFint K4 ε c L1 α t‖
+      calc ‖fctKsp t ζ / (t - ζ)‖ * ‖fctFintK kind K4 ε c L1 α t‖
           ≤ (32 / c316 / (2 + |y|)) * (C / Real.log (2 + |y|)) :=
             mul_le_mul hk_bd (hF y) (norm_nonneg _) (by positivity)
         _ = (32 / c316) * C * (1 / ((2 + |y|) * Real.log (2 + |y|))) := by
             simp only [div_eq_mul_inv, mul_inv]; ring
-    have hi_lhs : IntervalIntegrable (fun y : ℝ => ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖)
+    have hi_lhs : IntervalIntegrable (fun y : ℝ => ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖)
         volume (-(R / 2)) (R / 2) := hint_f.norm.intervalIntegrable
     have hi_rhs : IntervalIntegrable (fun y : ℝ =>
         (32 / c316) * C * (1 / ((2 + |y|) * Real.log (2 + |y|)))) volume (-(R / 2)) (R / 2) := by
@@ -466,7 +467,7 @@ private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 <
         rw [div_mul_eq_mul_div, le_div_iff₀' hll4_pos]
         exact (mul_comm _ |Real.log (Real.log 2)|).trans_le (mul_le_mul_of_nonneg_left hll_le (abs_nonneg _))
       linarith
-    calc ∫ y in (-(R / 2))..(R / 2), ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖
+    calc ∫ y in (-(R / 2))..(R / 2), ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖
         ≤ (32 / c316) * C * ∫ y in (-(R / 2))..(R / 2), 1 / ((2 + |y|) * Real.log (2 + |y|)) := hint_mono
       _ ≤ (32 / c316) * C * (2 * (Real.log (Real.log (4 + R)) + |Real.log (Real.log 2)|)) := by gcongr
       _ ≤ (32 / c316) * C * (2 * ((1 + |Real.log (Real.log 2)| / Real.log (Real.log 4)) * Real.log (Real.log (4 + R)))) := by
@@ -474,7 +475,7 @@ private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 <
       _ = M_z1 * C * Real.log (Real.log (4 + R)) := by simp only [M_z1]; ring
   -- Zone 3 pointwise bound (`2 * R ≤ |y|`)
   have hz3_pt : ∀ {y : ℝ}, 2 * R ≤ |y| →
-      ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤ (16 * C / Real.log 2) * (R / y ^ 2) := by
+      ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤ (16 * C / Real.log 2) * (R / y ^ 2) := by
     intro y hy
     set t : ℂ := (σ : ℂ) + (y : ℂ) * Complex.I
     obtain ⟨_, ht_ne, ht_im, ht_add1, _, htz_im, htz_ne⟩ := line_t_props hσ hσ' hδ y
@@ -507,29 +508,29 @@ private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 <
           ≤ 1 * (4 * R / |y|) * (4 / |y|) := by gcongr
         _ = 16 * (R / |y| ^ 2) := by ring
         _ = 16 * (R / y ^ 2) := by rw [sq_abs]
-    have hlog_bd : ‖fctFint K4 ε c L1 α t‖ ≤ C / Real.log 2 :=
+    have hlog_bd : ‖fctFintK kind K4 ε c L1 α t‖ ≤ C / Real.log 2 :=
       (hF y).trans (div_le_div_of_nonneg_left hC hlog2_pos
         (Real.log_le_log (by norm_num) (by linarith [abs_nonneg y])))
-    unfold fctCauchyIntegrand
-    rw [div_eq_mul_inv, mul_assoc, mul_comm (fctFint _ _ _ _ _ _) _, ← mul_assoc, ← div_eq_mul_inv,
+    unfold fctCauchyIntegrandK
+    rw [div_eq_mul_inv, mul_assoc, mul_comm (fctFintK _ _ _ _ _ _ _) _, ← mul_assoc, ← div_eq_mul_inv,
       norm_mul]
-    calc ‖fctKsp t ζ / (t - ζ)‖ * ‖fctFint K4 ε c L1 α t‖
+    calc ‖fctKsp t ζ / (t - ζ)‖ * ‖fctFintK kind K4 ε c L1 α t‖
         ≤ (16 * (R / y ^ 2)) * (C / Real.log 2) := mul_le_mul hk_bd hlog_bd (norm_nonneg _) (by positivity)
       _ = (16 * C / Real.log 2) * (R / y ^ 2) := by ring
   -- Integral over `[-T, T]` for all `T ≥ 2 * R`
   have hT_bd : ∀ T : ℝ, 2 * R ≤ T →
-      ‖∫ y in (-T)..T, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤
+      ‖∫ y in (-T)..T, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤
         (M_z1 + 2 * M_z2_half + M_z3) * C * Real.log (Real.log (4 + R)) := by
     intro T hT
     have hnorm_le := intervalIntegral.norm_integral_le_integral_norm
-      (μ := volume) (a := -T) (b := T) (f := fun y => fctCauchyIntegrand K4 ε c L1 α σ ζ y)
-    have hsplit : ∫ y in (-T)..T, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ =
-        (∫ y in (-T)..(-(2 * R)), ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) +
-        (∫ y in (-(2 * R))..(-(R / 2)), ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) +
-        (∫ y in (-(R / 2))..(R / 2), ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) +
-        (∫ y in (R / 2)..(2 * R), ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) +
-        (∫ y in (2 * R)..T, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) := by
-      have hi : ∀ a b : ℝ, IntervalIntegrable (fun y => ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) volume a b :=
+      (μ := volume) (a := -T) (b := T) (f := fun y => fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y)
+    have hsplit : ∫ y in (-T)..T, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ =
+        (∫ y in (-T)..(-(2 * R)), ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) +
+        (∫ y in (-(2 * R))..(-(R / 2)), ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) +
+        (∫ y in (-(R / 2))..(R / 2), ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) +
+        (∫ y in (R / 2)..(2 * R), ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) +
+        (∫ y in (2 * R)..T, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) := by
+      have hi : ∀ a b : ℝ, IntervalIntegrable (fun y => ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) volume a b :=
         fun _ _ => hint_f.norm.intervalIntegrable
       rw [← intervalIntegral.integral_add_adjacent_intervals (hi (-T) (2 * R)) (hi (2 * R) T)]
       rw [← intervalIntegral.integral_add_adjacent_intervals (hi (-T) (R / 2)) (hi (R / 2) (2 * R))]
@@ -549,11 +550,11 @@ private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 <
       rw [uIcc_of_le hT] at hy
       have hy0 : 0 < y := by linarith [hy.1]
       exact pow_ne_zero 2 hy0.ne'
-    have hz3_pos : ∫ y in (2 * R)..T, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤ (8 / Real.log 2) * C := by
+    have hz3_pos : ∫ y in (2 * R)..T, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤ (8 / Real.log 2) * C := by
       have hm := intervalIntegral.integral_mono_on hT hint_f.norm.intervalIntegrable hz3_rhs_int
         fun y hy => hz3_pt (by rw [abs_of_nonneg (by linarith [hy.1])]; exact hy.1)
       rw [intervalIntegral.integral_const_mul] at hm
-      calc ∫ y in (2 * R)..T, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖
+      calc ∫ y in (2 * R)..T, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖
           ≤ (16 * C / Real.log 2) * ∫ y in (2 * R)..T, R / y ^ 2 := hm
         _ ≤ (16 * C / Real.log 2) * (1 / 2) := mul_le_mul_of_nonneg_left (zone3_pos_integral_le hR hT) (by positivity)
         _ = (8 / Real.log 2) * C := by ring
@@ -563,42 +564,42 @@ private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 <
       rw [uIcc_of_le (by linarith)] at hy
       have hy0 : y < 0 := by linarith [hy.2]
       exact pow_ne_zero 2 hy0.ne
-    have hz3_neg : ∫ y in (-T)..(-(2 * R)), ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤ (8 / Real.log 2) * C := by
+    have hz3_neg : ∫ y in (-T)..(-(2 * R)), ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤ (8 / Real.log 2) * C := by
       have hm := intervalIntegral.integral_mono_on (by linarith) hint_f.norm.intervalIntegrable hz3_neg_int
         fun y hy => hz3_pt (by rw [abs_of_nonpos (by linarith [hy.2])]; linarith [hy.2])
       rw [intervalIntegral.integral_const_mul] at hm
       have hrefl : ∫ y in (-T)..(-(2 * R)), R / y ^ 2 = ∫ y in (2 * R)..T, R / y ^ 2 := by
         have hcomp := intervalIntegral.integral_comp_neg (a := 2 * R) (b := T) (f := fun y : ℝ => R / y ^ 2)
         simpa [neg_sq] using hcomp.symm
-      calc ∫ y in (-T)..(-(2 * R)), ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖
+      calc ∫ y in (-T)..(-(2 * R)), ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖
           ≤ (16 * C / Real.log 2) * ∫ y in (-T)..(-(2 * R)), R / y ^ 2 := hm
         _ = (16 * C / Real.log 2) * ∫ y in (2 * R)..T, R / y ^ 2 := by rw [hrefl]
         _ ≤ (16 * C / Real.log 2) * (1 / 2) := mul_le_mul_of_nonneg_left (zone3_pos_integral_le hR hT) (by positivity)
         _ = (8 / Real.log 2) * C := by ring
-    have hz3_tot : (∫ y in (-T)..(-(2 * R)), ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) +
-        (∫ y in (2 * R)..T, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) ≤
+    have hz3_tot : (∫ y in (-T)..(-(2 * R)), ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) +
+        (∫ y in (2 * R)..T, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) ≤
         M_z3 * C * Real.log (Real.log (4 + R)) := by
       calc _ ≤ (8 / Real.log 2) * C + (8 / Real.log 2) * C := add_le_add hz3_neg hz3_pos
         _ = (16 / Real.log 2) * C := by ring
         _ = M_z3 * C * Real.log (Real.log 4) := by simp only [M_z3]; field_simp [hll4_pos.ne']
         _ ≤ M_z3 * C * Real.log (Real.log (4 + R)) := by gcongr
-    calc ‖∫ y in (-T)..T, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖
-        ≤ ∫ y in (-T)..T, ‖fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ := by
+    calc ‖∫ y in (-T)..T, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖
+        ≤ ∫ y in (-T)..T, ‖fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ := by
           simpa [Real.norm_eq_abs, abs_of_pos (by linarith : 0 < T)] using hnorm_le (by linarith)
       _ = _ := hsplit
       _ ≤ M_z1 * C * Real.log (Real.log (4 + R)) +
           2 * (M_z2_half * C * Real.log (Real.log (4 + R))) +
           M_z3 * C * Real.log (Real.log (4 + R)) := by linarith
       _ = (M_z1 + 2 * M_z2_half + M_z3) * C * Real.log (Real.log (4 + R)) := by ring
-  have hlim : Tendsto (fun T : ℝ => ‖∫ y in (-T)..T, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖)
-      atTop (𝓝 ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖) :=
+  have hlim : Tendsto (fun T : ℝ => ‖∫ y in (-T)..T, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖)
+      atTop (𝓝 ‖∫ y : ℝ, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖) :=
     (intervalIntegral_tendsto_integral hint_f tendsto_neg_atTop_atBot tendsto_id).norm
-  have hI : ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤
+  have hI : ‖∫ y : ℝ, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤
       (M_z1 + 2 * M_z2_half + M_z3) * C * Real.log (Real.log (4 + R)) :=
     le_of_tendsto hlim (eventually_atTop.mpr ⟨2 * R, hT_bd⟩)
-  unfold fctCauchy
+  unfold fctCauchyK
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity : 0 < 1 / (2 * Real.pi))]
-  calc (1 / (2 * Real.pi)) * ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖
+  calc (1 / (2 * Real.pi)) * ‖∫ y : ℝ, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖
       ≤ (1 / (2 * Real.pi)) * ((M_z1 + 2 * M_z2_half + M_z3) * C * Real.log (Real.log (4 + R))) :=
         mul_le_mul_of_nonneg_left hI (by positivity)
     _ = ((1 / (2 * Real.pi)) * (M_z1 + 2 * M_z2_half + M_z3)) * C * Real.log (Real.log (4 + R)) := by ring
@@ -607,18 +608,18 @@ private lemma fctCauchy_loglog_fixed {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 <
 /-- **Uniform `log log` Cauchy-splitting bound along a line `σ ∈ [3/8, 7/16]`** (`fct:splitting` (2)):
 for fixed `σ ∈ [3/8, 7/16]`, there exist `M ≥ 0`, `c₀` such that for all `c ≥ c₀`, `ε = ±1`, and
 `ζ ∈ S̄` with `|Re ζ - σ| ≥ 1/32`, `‖fctCauchy ... σ ζ‖ ≤ M * c⁻¹ * log log(4 + |Im ζ|)`. -/
-theorem fctCauchy_loglog_line {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h)
+theorem fctCauchy_loglog_lineK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmtK kind K4} (hD : FctDescentStmtP kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h))
     {σ : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16) :
-    ∃ M c₀ : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    ∃ M c₀ : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       ∀ ζ ∈ closedStrip, 1 / 32 ≤ |ζ.re - σ| →
-        ‖fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) σ ζ‖ ≤
+        ‖fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) σ ζ‖ ≤
           M * c⁻¹ * Real.log (Real.log (4 + |ζ.im|)) := by
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨c0D, hcD⟩ := fctDcomp_compData hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
+  obtain ⟨Cz, cz, hz⟩ := fctWarpZeroK_of_solve kind h
+  obtain ⟨c0D, hcD⟩ := fctDcomp_compDataK kind hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
   obtain ⟨Cdesc, c0Desc, hDesc⟩ := hD
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hC0 : 0 ≤ Cdesc := by
-    have hnn := (norm_nonneg _).trans (hDesc 1 (max c0Desc 1) (Or.inl rfl) (le_max_left _ _) (3 / 8) 0 (by norm_num) (by norm_num))
+    have hnn := (norm_nonneg _).trans (hDesc (-1) (max c0Desc 1) (by cases kind <;> simp [kindEps]) (le_max_left _ _) (3 / 8) 0 (by norm_num) (by norm_num))
     have h1 : 0 ≤ Cdesc * (max c0Desc 1)⁻¹ :=
       (div_nonneg_iff.mp hnn).elim (fun h => h.1) (fun h => absurd h.2 (not_le.mpr (by simpa using hlog2_pos)))
     exact nonneg_of_mul_nonneg_left h1 (by positivity)
@@ -641,35 +642,35 @@ theorem fctCauchy_loglog_line {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt 
   have hcD' := hcD ε c hε (hc.trans' ((le_max_left _ _).trans (le_max_left _ _)))
   have hcDesc' := hDesc ε c hε (hc.trans' ((le_max_right _ _).trans (le_max_left _ _)))
   obtain ⟨B, hB⟩ := hcD'.bd
-  have hF : ∀ y : ℝ, ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤
+  have hF : ∀ y : ℝ, ‖fctFintK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤
       (Cdesc * c⁻¹) / Real.log (2 + |y|) :=
     fun y => hcDesc' σ y (by linarith) hσ'
   have hfixed := fctCauchy_loglog_fixed hcpos (by positivity) hcD'.cont ⟨B, hB⟩ hσ hσ' hKsm0 hKsm hF ζ hζ hδ
-  calc ‖fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) σ ζ‖
+  calc ‖fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) σ ζ‖
       ≤ M_base * (Cdesc * c⁻¹) * Real.log (Real.log (4 + |ζ.im|)) := hfixed
     _ = M_base * Cdesc * c⁻¹ * Real.log (Real.log (4 + |ζ.im|)) := by ring
 
 /-- **Reduction of `SplittingRest.loglog` to `{ζ ∈ S̄ | ζ.re ≤ 5/16}`**:
-from `FctDescentStmt h` alone, the Cauchy-splitting, `N_c⁻¹`, `β_c q₁`, and `5/16 ≤ Re ζ ≤ 1`
+from `FctDescentStmtP kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h)` alone, the Cauchy-splitting, `N_c⁻¹`, `β_c q₁`, and `5/16 ≤ Re ζ ≤ 1`
 pieces all satisfy `O(log log (4 + |Im ζ|))`; only `fctPhiC` on `0 ≤ Re ζ ≤ 5/16` remains. -/
-theorem fctPhiHat_loglog_of_left {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h)
-    (hleft : ∃ c₀ M : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+theorem fctPhiHat_loglog_of_leftK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmtK kind K4} (hD : FctDescentStmtP kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h))
+    (hleft : ∃ c₀ M : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       ∀ ζ ∈ closedStrip, ζ.re ≤ 5 / 16 →
-        ‖fctPhiC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ ≤
+        ‖fctPhiCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ‖ ≤
           M * Real.log (Real.log (4 + |ζ.im|))) :
-    ∃ c₀ M : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    ∃ c₀ M : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       ∀ ζ ∈ closedStrip,
-        ‖fctPhiHat h ε c ζ‖ ≤ M * Real.log (Real.log (4 + |ζ.im|)) := by
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨c0D, hcD⟩ := fctDcomp_compData hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
-  obtain ⟨Kβ, c0B, hKβ0, hNb⟩ := fct_Nc_beta_bounds hK4 hD
-  obtain ⟨Mr, c0R, hMr0, hCr⟩ := fctCauchy_loglog_line hK4 hD (σ := 3 / 8) (by norm_num) (by norm_num)
-  obtain ⟨Ml, c0L, hMl0, hCl⟩ := fctCauchy_loglog_line hK4 hD (σ := 7 / 16) (by norm_num) (by norm_num)
+        ‖fctPhiHatK kind h ε c ζ‖ ≤ M * Real.log (Real.log (4 + |ζ.im|)) := by
+  obtain ⟨Cz, cz, hz⟩ := fctWarpZeroK_of_solve kind h
+  obtain ⟨c0D, hcD⟩ := fctDcomp_compDataK kind hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
+  obtain ⟨Kβ, c0B, hKβ0, hNb⟩ := fct_Nc_beta_boundsK kind hK4 hD
+  obtain ⟨Mr, c0R, hMr0, hCr⟩ := fctCauchy_loglog_lineK kind hK4 hD (σ := 3 / 8) (by norm_num) (by norm_num)
+  obtain ⟨Ml, c0L, hMl0, hCl⟩ := fctCauchy_loglog_lineK kind hK4 hD (σ := 7 / 16) (by norm_num) (by norm_num)
   obtain ⟨Cdesc, c0Desc, hDesc⟩ := hD
   obtain ⟨c0left, Mleft, hMl_0, hleft_bd⟩ := hleft
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hC0 : 0 ≤ Cdesc := by
-    have hnn := (norm_nonneg _).trans (hDesc 1 (max c0Desc 1) (Or.inl rfl) (le_max_left _ _) (3 / 8) 0 (by norm_num) (by norm_num))
+    have hnn := (norm_nonneg _).trans (hDesc (-1) (max c0Desc 1) (by cases kind <;> simp [kindEps]) (le_max_left _ _) (3 / 8) 0 (by norm_num) (by norm_num))
     have h1 : 0 ≤ Cdesc * (max c0Desc 1)⁻¹ :=
       (div_nonneg_iff.mp hnn).elim (fun h => h.1) (fun h => absurd h.2 (not_le.mpr (by simpa using hlog2_pos)))
     exact nonneg_of_mul_nonneg_left h1 (by positivity)
@@ -697,11 +698,11 @@ theorem fctPhiHat_loglog_of_left {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveSt
     rw [one_le_div hll4_pos]; exact hll_le
   have hc_inv_le : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
   have hq1 : ‖fctQ1 ζ‖ ≤ 4000 := (fctQ1_deriv_bounds hζ.1).1
-  have hwarp_bd : ‖fctPhiWarp K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ ≤
+  have hwarp_bd : ‖fctPhiWarpK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ‖ ≤
       M_phi * Real.log (Real.log (4 + |ζ.im|)) := by
     by_cases hright : 13 / 32 ≤ ζ.re
     · have hF_bd : ∀ σ y : ℝ, 3 / 8 ≤ σ → σ ≤ 7 / 16 →
-          ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤
+          ‖fctFintK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤
             max B (Cdesc / Real.log 2) := fun σ y hσ1 hσ2 => by
         have h1 := hDesc' σ y (by linarith) hσ2
         have h2 : Cdesc * c⁻¹ / Real.log (2 + |y|) ≤ Cdesc / Real.log 2 := by
@@ -713,23 +714,23 @@ theorem fctPhiHat_loglog_of_left {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveSt
             _ ≤ Cdesc / Real.log 2 := div_le_div_of_nonneg_left hC0 hlog2_pos
                 (Real.log_le_log (by norm_num) (by linarith [abs_nonneg y]))
         exact h1.trans (h2.trans (le_max_right _ _))
-      have hDb_max : ∀ w ∈ closedStrip, ‖fctDcompAt K4 c (fctWarpAlpha h ε c) w‖ ≤ max B (Cdesc / Real.log 2) :=
+      have hDb_max : ∀ w ∈ closedStrip, ‖fctDcompAtK kind K4 c (fctWarpAlphaK kind h ε c) w‖ ≤ max B (Cdesc / Real.log 2) :=
         fun w hw => (hB w hw).trans (le_max_left _ _)
-      have heq := fctPhiWarp_eq_right (K4 := K4) (ε := ε) (c := c) (L1 := fctWarpL1 h ε c)
-        (α := fctWarpAlpha h ε c) hcpos hcD'.hol hcD'.cont ⟨_, hDb_max⟩ hF_bd (by linarith : 3 / 8 < ζ.re)
+      have heq := fctPhiWarp_eq_rightK kind (K4 := K4) (ε := ε) (c := c) (L1 := fctWarpL1K kind h ε c)
+        (α := fctWarpAlphaK kind h ε c) hcpos hcD'.hol hcD'.cont ⟨_, hDb_max⟩ hF_bd (by linarith : 3 / 8 < ζ.re)
       rw [heq]
       have hδ : 1 / 32 ≤ |ζ.re - 3 / 8| := by rw [abs_of_nonneg (by linarith)]; linarith
-      have hcau : ‖fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (3 / 8) ζ‖ ≤
+      have hcau : ‖fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (3 / 8) ζ‖ ≤
           Mr * Real.log (Real.log (4 + |ζ.im|)) := by
-        calc ‖fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (3 / 8) ζ‖
+        calc ‖fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (3 / 8) ζ‖
             ≤ Mr * c⁻¹ * Real.log (Real.log (4 + |ζ.im|)) := hCr' ζ hζ hδ
           _ ≤ Mr * 1 * Real.log (Real.log (4 + |ζ.im|)) :=
               mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc_inv_le hMr0) hll_nn
           _ = Mr * Real.log (Real.log (4 + |ζ.im|)) := by ring
       have h1_ll : (1 : ℝ) ≤ (1 / Real.log (Real.log 4)) * Real.log (Real.log (4 + |ζ.im|)) := by
         simpa [div_eq_inv_mul, mul_comm] using h1_le_ll
-      calc ‖1 - fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (3 / 8) ζ‖
-          ≤ ‖(1 : ℂ)‖ + ‖fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (3 / 8) ζ‖ := norm_sub_le _ _
+      calc ‖1 - fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (3 / 8) ζ‖
+          ≤ ‖(1 : ℂ)‖ + ‖fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (3 / 8) ζ‖ := norm_sub_le _ _
         _ ≤ (1 / Real.log (Real.log 4)) * Real.log (Real.log (4 + |ζ.im|)) +
               Mr * Real.log (Real.log (4 + |ζ.im|)) := by
             simpa only [norm_one] using add_le_add h1_ll hcau
@@ -738,21 +739,21 @@ theorem fctPhiHat_loglog_of_left {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveSt
             exact mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) hll_nn
     · push Not at hright
       have hlt : ζ.re < 7 / 16 := by linarith
-      have hwarp_eq : fctPhiWarp K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ =
-          fctPhiC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ -
-            fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (7 / 16) ζ := by
-        unfold fctPhiWarp; simp [hlt]
+      have hwarp_eq : fctPhiWarpK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ =
+          fctPhiCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ -
+            fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (7 / 16) ζ := by
+        unfold fctPhiWarpK; simp [hlt]
       rw [hwarp_eq]
       have hδ : 1 / 32 ≤ |ζ.re - 7 / 16| := by rw [abs_of_nonpos (by linarith)]; linarith
-      have hcau : ‖fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (7 / 16) ζ‖ ≤
+      have hcau : ‖fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (7 / 16) ζ‖ ≤
           Ml * Real.log (Real.log (4 + |ζ.im|)) := by
-        calc ‖fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (7 / 16) ζ‖
+        calc ‖fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (7 / 16) ζ‖
             ≤ Ml * c⁻¹ * Real.log (Real.log (4 + |ζ.im|)) := hCl' ζ hζ hδ
           _ ≤ Ml * 1 * Real.log (Real.log (4 + |ζ.im|)) :=
               mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc_inv_le hMl0) hll_nn
           _ = Ml * Real.log (Real.log (4 + |ζ.im|)) := by ring
       by_cases hmid : 5 / 16 ≤ ζ.re
-      · have hfint_bd : ‖fctPhiC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ ≤ C_mid := by
+      · have hfint_bd : ‖fctPhiCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ‖ ≤ C_mid := by
           have hz_eq : ((ζ.re : ℂ) + (ζ.im : ℂ) * Complex.I) = ζ := by apply Complex.ext <;> simp
           have h1 := hDesc' ζ.re ζ.im hmid (by linarith)
           rw [hz_eq] at h1
@@ -764,53 +765,53 @@ theorem fctPhiHat_loglog_of_left {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveSt
               _ = Cdesc / Real.log (2 + |ζ.im|) := by rw [mul_one]
               _ ≤ Cdesc / Real.log 2 := div_le_div_of_nonneg_left hC0 hlog2_pos
                   (Real.log_le_log (by norm_num) (by linarith [abs_nonneg ζ.im]))
-          have hphi_eq : fctPhiC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ =
-              fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ + 1 := by
-            unfold fctFint; ring
+          have hphi_eq : fctPhiCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ =
+              fctFintK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ + 1 := by
+            unfold fctFintK; ring
           rw [hphi_eq]
-          calc ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ + 1‖
-              ≤ ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ + 1 := by
+          calc ‖fctFintK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ + 1‖
+              ≤ ‖fctFintK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ‖ + 1 := by
                 simpa only [norm_one] using norm_add_le _ (1 : ℂ)
             _ ≤ C_mid := by linarith
         have hCmid_ll : C_mid ≤ (C_mid / Real.log (Real.log 4)) * Real.log (Real.log (4 + |ζ.im|)) := by
           rw [div_mul_eq_mul_div, le_div_iff₀' hll4_pos]
           exact (mul_comm _ C_mid).trans_le (mul_le_mul_of_nonneg_left hll_le (by positivity))
-        calc ‖fctPhiC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ -
-              fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (7 / 16) ζ‖
-            ≤ ‖fctPhiC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ +
-              ‖fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (7 / 16) ζ‖ := norm_sub_le _ _
+        calc ‖fctPhiCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ -
+              fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (7 / 16) ζ‖
+            ≤ ‖fctPhiCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ‖ +
+              ‖fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (7 / 16) ζ‖ := norm_sub_le _ _
           _ ≤ (C_mid / Real.log (Real.log 4) + Ml) * Real.log (Real.log (4 + |ζ.im|)) := by
               linarith
           _ ≤ M_phi * Real.log (Real.log (4 + |ζ.im|)) :=
               mul_le_mul_of_nonneg_right (le_max_left _ _) hll_nn
       · push Not at hmid
         have hphi_bd := hleft' ζ hζ hmid.le
-        calc ‖fctPhiC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ -
-              fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (7 / 16) ζ‖
-            ≤ ‖fctPhiC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ +
-              ‖fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (7 / 16) ζ‖ := norm_sub_le _ _
+        calc ‖fctPhiCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ -
+              fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (7 / 16) ζ‖
+            ≤ ‖fctPhiCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ‖ +
+              ‖fctCauchyK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (7 / 16) ζ‖ := norm_sub_le _ _
           _ ≤ (Mleft + Ml) * Real.log (Real.log (4 + |ζ.im|)) := by linarith
           _ ≤ M_phi * Real.log (Real.log (4 + |ζ.im|)) :=
               mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) hll_nn
-  show ‖fctPhiHat h ε c ζ‖ ≤ M * Real.log (Real.log (4 + |ζ.im|))
-  unfold fctPhiHat fctPhiHatAt
-  have hterm1 : ‖fctPhiWarp K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ /
-      fctNcC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)‖ ≤
+  show ‖fctPhiHatK kind h ε c ζ‖ ≤ M * Real.log (Real.log (4 + |ζ.im|))
+  unfold fctPhiHatK fctPhiHatAtK
+  have hterm1 : ‖fctPhiWarpK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ /
+      fctNcCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)‖ ≤
       2 * M_phi * Real.log (Real.log (4 + |ζ.im|)) := by
     rw [div_eq_mul_inv, norm_mul, mul_comm _ ‖_⁻¹‖]
-    calc ‖(fctNcC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c))⁻¹‖ *
-          ‖fctPhiWarp K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖
+    calc ‖(fctNcCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c))⁻¹‖ *
+          ‖fctPhiWarpK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ζ‖
         ≤ 2 * (M_phi * Real.log (Real.log (4 + |ζ.im|))) :=
           mul_le_mul hNb'.1 hwarp_bd (norm_nonneg _) (by norm_num)
       _ = 2 * M_phi * Real.log (Real.log (4 + |ζ.im|)) := by ring
-  have hterm2 : ‖fctBetaC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) * fctQ1 ζ‖ ≤
+  have hterm2 : ‖fctBetaCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) * fctQ1 ζ‖ ≤
       (4000 * Kβ / Real.log (Real.log 4)) * Real.log (Real.log (4 + |ζ.im|)) := by
     rw [norm_mul]
     have hconst : 4000 * Kβ ≤ (4000 * Kβ / Real.log (Real.log 4)) * Real.log (Real.log (4 + |ζ.im|)) := by
       rw [div_mul_eq_mul_div, le_div_iff₀' hll4_pos]
       exact (mul_comm _ (4000 * Kβ)).trans_le (mul_le_mul_of_nonneg_left hll_le (by positivity))
-    calc ‖fctBetaC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)‖ * ‖fctQ1 ζ‖
-        ≤ Kβ * 4000 := mul_le_mul hNb'.2.2 hq1 (norm_nonneg _) hKβ0
+    calc ‖fctBetaCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)‖ * ‖fctQ1 ζ‖
+        ≤ Kβ * 4000 := mul_le_mul hNb'.2.2.1 hq1 (norm_nonneg _) hKβ0
       _ = 4000 * Kβ := by ring
       _ ≤ _ := hconst
   calc ‖_ + _‖ ≤ _ := norm_add_le _ _
@@ -819,8 +820,8 @@ theorem fctPhiHat_loglog_of_left {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveSt
         add_le_add hterm1 hterm2
     _ = M * Real.log (Real.log (4 + |ζ.im|)) := by simp only [M]; ring
 
-/-- info: 'FormalResearch.SignUncertainty.fctPhiHat_loglog_of_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.SignUncertainty.fctPhiHat_loglog_of_leftK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms fctPhiHat_loglog_of_left
+#print axioms fctPhiHat_loglog_of_leftK
 
 end FormalResearch.SignUncertainty

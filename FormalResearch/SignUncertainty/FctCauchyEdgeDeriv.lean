@@ -625,9 +625,9 @@ lemma fctQ1_deriv_bounds {ζ : ℂ} (hζ : 0 ≤ ζ.re) :
 /-- **Uniform `C⁰`, `C¹`, `C²` Cauchy-integral bounds along `Re ζ = σ_ζ`** (`3/8 ≤ σ ≤ 7/16`, `|σ_ζ - σ| ≥ 3/8`, `-1/4 ≤ σ_ζ ≤ 2`).
 Proves `|C_σ(σ_ζ + iη)| ≤ K₀ B (1 + |η|)`, `|C_σ'(σ_ζ + iη)| ≤ K₁ B`, `|C_σ''(σ_ζ + iη)| ≤ K₂ B`
 with absolute constants independent of `c, η, B`. -/
-theorem fctCauchy_line_deriv_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {σ σζ : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
-    (hσζ0 : -1 / 4 ≤ σζ) (hσζ2 : |σζ| ≤ 2) (hsep : 3 / 8 ≤ |σζ - σ|) :
-    ∃ K0 K1 K2 : ℝ, 0 ≤ K0 ∧ 0 ≤ K1 ∧ 0 ≤ K2 ∧
+theorem fctCauchy_line_deriv_bounds_unifK (kind : StripKernelChoice) [KernelBandFacts kind] :
+    ∃ K0 K1 K2 : ℝ, 0 ≤ K0 ∧ 0 ≤ K1 ∧ 0 ≤ K2 ∧ ∀ {σ σζ : ℝ}, 3 / 8 ≤ σ → σ ≤ 7 / 16 →
+      -1 / 4 ≤ σζ → |σζ| ≤ 2 → 3 / 8 ≤ |σζ - σ| →
       ∀ K4 ε c L1 α B : ℝ, 0 < c → ContinuousOn (fctDcompAtK kind K4 c α) closedStrip → 0 ≤ B →
         (∀ y : ℝ, ‖fctFintK kind K4 ε c L1 α ((σ : ℂ) + y * Complex.I)‖ ≤ B) →
         ∀ η : ℝ,
@@ -642,7 +642,7 @@ theorem fctCauchy_line_deriv_boundsK (kind : StripKernelChoice) [KernelBandFacts
   set C2 : ℝ := (10 ^ 9 : ℝ)
   refine ⟨1 / (2 * π) * C0 * (2 * I2), 1 / (2 * π) * C1 * (2 * I2), 1 / (2 * π) * C2 * (2 * I2),
     by positivity, by positivity, by positivity, ?_⟩
-  intro K4 ε c L1 α B hc hDc hB hF η w0
+  intro σ σζ hσ hσ' hσζ0 hσζ2 hsep K4 ε c L1 α B hc hDc hB hF η w0
   have hmF : Measurable (fun y : ℝ => fctFintK kind K4 ε c L1 α ((σ : ℂ) + (y : ℂ) * Complex.I)) :=
     fctFint_line_measurableK kind hc hDc (by linarith) (by linarith)
   set Φ0 : ℂ → ℝ → ℂ := fun w y => fctCauchyIntegrandK kind K4 ε c L1 α σ w y
@@ -794,6 +794,20 @@ theorem fctCauchy_line_deriv_boundsK (kind : StripKernelChoice) [KernelBandFacts
   exact ⟨hC0_norm, hC1_norm, hC2_norm⟩
 
 /-! ### Explicit bounds on `q₁` and its first two derivatives on `{Re ζ ≥ 0}` -/
+/-- Pointwise-in-`(σ, σζ)` form of `fctCauchy_line_deriv_bounds_unifK`. -/
+theorem fctCauchy_line_deriv_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {σ σζ : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
+    (hσζ0 : -1 / 4 ≤ σζ) (hσζ2 : |σζ| ≤ 2) (hsep : 3 / 8 ≤ |σζ - σ|) :
+    ∃ K0 K1 K2 : ℝ, 0 ≤ K0 ∧ 0 ≤ K1 ∧ 0 ≤ K2 ∧
+      ∀ K4 ε c L1 α B : ℝ, 0 < c → ContinuousOn (fctDcompAtK kind K4 c α) closedStrip → 0 ≤ B →
+        (∀ y : ℝ, ‖fctFintK kind K4 ε c L1 α ((σ : ℂ) + y * Complex.I)‖ ≤ B) →
+        ∀ η : ℝ,
+          let w0 : ℂ := (σζ : ℂ) + (η : ℂ) * Complex.I
+          ‖fctCauchyK kind K4 ε c L1 α σ w0‖ ≤ K0 * B * (1 + |η|) ∧
+          ‖deriv (fctCauchyK kind K4 ε c L1 α σ) w0‖ ≤ K1 * B ∧
+          ‖deriv (deriv (fctCauchyK kind K4 ε c L1 α σ)) w0‖ ≤ K2 * B := by
+  obtain ⟨K0, K1, K2, a, b, c, h⟩ := fctCauchy_line_deriv_bounds_unifK kind
+  exact ⟨K0, K1, K2, a, b, c, h hσ hσ' hσζ0 hσζ2 hsep⟩
+
 /-- **Uniform `C⁰`, `C¹`, `C²` Cauchy-integral bounds along `Re ζ = σ_ζ`** (`3/8 ≤ σ ≤ 7/16`, `|σ_ζ - σ| ≥ 3/8`, `-1/4 ≤ σ_ζ ≤ 2`).
 Proves `|C_σ(σ_ζ + iη)| ≤ K₀ B (1 + |η|)`, `|C_σ'(σ_ζ + iη)| ≤ K₁ B`, `|C_σ''(σ_ζ + iη)| ≤ K₂ B`
 with absolute constants independent of `c, η, B`. -/
