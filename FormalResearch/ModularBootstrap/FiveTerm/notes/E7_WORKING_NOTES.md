@@ -1,3 +1,21 @@
+### Run 21 (design + glue; `UpperE7Pieces`; master 69f94a3e merged)
+**Decomposition of Esm2 (model numerics, `/home/user/scratch/e7num/pieces2.py`, `pieces_d.py`; delta->0 model, c=100..1600, 3 values of s).**
+Lean `Esm2 = EsmK(2N-1) + sum GPair`.  Algebra (checked: the pieces below sum to the model Esm2 to 1e-12):
+for x >= xi*, thetaPot = -cL + Re DPhi (thetaPot_eq) and lobeTerm = 0.  Per site k<=2N: `-2log|u-a_k|` (Airy part) + `GPair` + `2 langerK` = `2 log T(x,chi_k) - 2log kappa`
+(because |u-a_k| = kappa|D^_k|/lam).  So Esm2 = [-Theta + sum_{k>=2} 2 log T(x,chi~_k) (sites all k) + log T(x,chi'_1)-ish from Tred] + [Airy: -2logAi(u)+2log|u-a_1| - log wTail] + consts - tipE7.
+Using realLogT = log|D| + langerK (D = tau(x)-tau(y), `realLogT_eq_log_add_langerK`) the exact pieces, with matched truncation of integral and site sums:
+* **P_K (items 1+2)** = -Theta_K + 2 sum_{k>=2} K(x,chi~_k) + K(x,chi'_1) + (3/2) K(x,xi*) - tipE7.  Euler-Maclaurin of the SMOOTH kernel in the site label a (F(x,a)=2K(x,chi(a)), `em_sum_C1`),
+  boundary term at the tip gives -(3/2)K, the linear moment of Airy zeros (`airyZero_linear_moment`: sum_k (sigma_k - (k-1/4)^{2/3}) is the tip constant) gives +(|a1|lam/kappa) d_yK = -tipE7; `tip_exponent_eq` is only the x>xi* closed form of tipE7.
+  NUMERICS: P_K = Esm2 - P_tau;  Esm2*c^{5/3} = 0.60 (c=1600, s=1.5), Esm2 c^{-5/3}, d/dx ~ c^{-4/3} (c|P_K'| = 1.45,1.17,0.88,0.60).  **Individually GK = -Theta_K + ... is ~ tip ~ c^{-2/3}, NOT O(1/c): the cancellation is GK vs tipE7 inside P_K.**
+* **P_tau (item 3 + site/pair tails of item 4)** = -Theta_tau + 2 sum_{k>2N} log|D_k| + log|D_1| - log|s-s_1| - (Airy part + log wTail) + 2(2N-1)log lam - 4N log kappa + consts
+  (lattice-in-tau vs continuum vs Airy product: Cauchy on D_T^+, ctu:tip-kernel(1)).  NUMERICS: P_tau = -1.16e-3/c (c*P_tau = -0.116e-2..., constant in s to 3 digits, 1/c exactly), c*P_tau' < 3e-3: O_{C^1}(1/c) with tiny constant.
+  Sub-piece log wTail = 2 sum_{k>2N} log|(u-u_k)/(u-a_k)|: c*logw = -0.12..-0.15, c*(logw)' = -0.23..-0.37: O_{C^1}(1/c) (analytic: |a_k-u_k| <= Cs lam k^{-2/3} (`hdisp`), u-a_k >= c0 k^{2/3} => sum lam k^{-4/3} ~ lam N^{-1/3} = c^{-1}; derivative sum lam k^{-2} ~ c^{-5/3}; wTail via Cauchy on a disc from `airyProdTail_sub_one_le`+`differentiableOn_airyProdTail`).
+**Caveat found:** thetaPot cannot be split into K and tau parts (each diverges as y -> inf: integrand ~ y log y); the split needs a cutoff Y_c with sites up to Mc(Y_c) and the tail of thetaPot beyond Y_c (c Y e^{-pi Y}); cut the integral at cN(y)=Kmax+1/4 (offset of the midpoint rule) else a fractional-part artifact of size f(Y) appears (seen: GK jumped 0.5 <-> 2.7).
+Alternatively keep thetaPot whole and use thetaPot_eq (-cL+ReDPhi, explicit) for x>=xi*; the lobe side x<xi* has lobeTerm != 0 and no closed form.
+**Existing Lean per piece:** P_K: `em_sum_C1`/`em_cell_C1` (UpperE7EulerMac), `gpairExt_c1`, `dslope_c1_at`, `logFexact_c1`, `langerK`, `deriv_langerK_eq`, `tip_exponent_eq`, `airyZero_linear_moment` (Special/AiryZeroLinearMoment), `tilde_derivs`/`TauLip*` for chart a-derivatives.  P_tau: `airyPart_c1_zero/off` (UpperE7AiryC1), `airyProdTail_sub_one_le`, `differentiableOn_airyProdTail`, `uWKB_*`, `site_data3`; MISSING: the Cauchy comparison (item 3), Airy asymptotics uniform to O(1/zeta) in C^1.
+**Lean statements proved this run (`UpperE7Pieces`, built singly, guard ok):** `PieceReg rho2 P Ce F` (Esm2Reg for an arbitrary family F c d) and `esm2Reg_of_pieces F1 F2 F3 (hsplit: off Bad7 Esm2 = F1+F2+F3) (PieceReg x3) : Esm2Reg`.
+**Open (named, for the next run):** `PieceReg rho2 P Ce F_K`, `PieceReg .. F_tau`, `PieceReg .. F_tail` once F_i are fixed as Lean defs with cutoff Y_c (each: C^1 extension across B ⊇ Bad7, |F|+|F'| <= C/c).  Needs the genuinely new inputs: (i) EM remainder for F(x,a)=K(x,chi(a)) uniformly in x (a-derivative bounds lam^j k^{-j/3-...}, from tilde_derivs), (ii) Cauchy comparison of lattice-vs-Airy-vs-continuum (ctu:tip-kernel(1), ctu line ~367), (iii) d/dx of thetaPot/pairTail/wTail off Bad7.
+
 ### Run 20 (commits dbf51de4 + follow-up on `lean-fiveu-e7`; modules checked singly with `lake env lean`, guards ok; umbrella imports added; master 922cdd7b merged)
 | module | content |
 |---|---|
