@@ -20,7 +20,7 @@ the Region I conclusion of A4.  `TauCoreReg` itself reduces to the chart compari
 (`UpperE7TauCoreChart.tauCoreReg_of_chart`; the Airy half is proved), giving `e7_of_tauCoreChart`.
 `TauCoreChart` in turn follows from `TauChartKernel` and `TauChartCont` (`e7_of_kernel_cont`).
 `TauChartKernel` is proved (`tauChartKernel_reg`), so `e7_of_cont`, `a4_of_cont` need only `TauChartCont`.
-Class: proved modulo `TauChartCont`.
+Class: proved modulo `TauChartCont`; `TauChartCont` is proved in `UpperE7TauChartContProof`, and `UpperE7Complete` gives `e7`, `a4` unconditionally.
 -/
 
 @[expose] public section
