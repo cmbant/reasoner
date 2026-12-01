@@ -374,4 +374,80 @@ theorem erem_far {Cs CB CE C4 c0 S Cp Cpre c v τ nr Kv kt Kt Kamp CI amp : ℝ}
   have h3 : nr = a ^ 3 := ea3
   rw [h3]
 
+
+/-- **H2** (the AM-GM remainder): `amp rn a₁² ≤ Gt C_I ε_b/2` with `Gt = G₀ Φ n^{2/3}`, `amp rn ≤ K_φ Φ`, `a₁ ≤ K_a n^{-2/3}`,
+`n^{-2} ≤ ε_b`, `C_I ≥ 2 K_φ K_a²/G₀` (`Φ > 0` cancels). -/
+theorem budget_H2 {amp rn a1 Gt Φ Kφ Ka G0 CI nr eb : ℝ} (hΦ : 0 < Φ) (hamprn : amp * rn ≤ Kφ * Φ)
+    (hamp0 : 0 ≤ amp * rn) (ha1 : 0 ≤ a1) (ha1b : a1 ≤ Ka * nr ^ (-(2 / 3) : ℝ))
+    (hGt : Gt = G0 * Φ * nr ^ (2 / 3 : ℝ)) (hG0 : 0 < G0) (hnr : 0 < nr) (heb : nr ^ (-2 : ℝ) ≤ eb)
+    (hCI : 2 * Kφ * Ka ^ 2 / G0 ≤ CI) (hKφ : 0 ≤ Kφ) (hKa : 0 ≤ Ka) :
+    amp * rn * a1 ^ 2 ≤ Gt * (CI * eb) / 2 := by
+  set t : ℝ := nr ^ (-(2 / 3) : ℝ) with ht
+  have ht0 : 0 < t := Real.rpow_pos_of_pos hnr _
+  have hp : nr ^ (2 / 3 : ℝ) * t = 1 := by
+    rw [ht, ← Real.rpow_add hnr]; norm_num
+  have h3 : nr ^ (-2 : ℝ) = t ^ 3 := by
+    rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hnr.le]; norm_num
+  have hCI0 : 0 ≤ CI := le_trans (by positivity) hCI
+  have h1 : a1 ^ 2 ≤ Ka ^ 2 * t ^ 2 := by
+    have := pow_le_pow_left₀ ha1 ha1b 2
+    calc a1 ^ 2 ≤ (Ka * t) ^ 2 := this
+      _ = _ := by ring
+  have h2 : amp * rn * a1 ^ 2 ≤ Kφ * Φ * (Ka ^ 2 * t ^ 2) :=
+    mul_le_mul hamprn h1 (sq_nonneg _) (by positivity)
+  have h4 : Gt * (CI * (t ^ 3)) / 2 ≤ Gt * (CI * eb) / 2 := by
+    have hGt0 : 0 ≤ Gt := by rw [hGt]; positivity
+    have : t ^ 3 ≤ eb := by rw [← h3]; exact heb
+    have := mul_le_mul_of_nonneg_left this hCI0
+    have := mul_le_mul_of_nonneg_left this hGt0
+    linarith only [this]
+  have h5 : Gt * (CI * t ^ 3) / 2 = G0 * Φ * CI * t ^ 2 / 2 := by
+    rw [hGt]
+    have : G0 * Φ * nr ^ (2 / 3 : ℝ) * (CI * t ^ 3) = G0 * Φ * CI * t ^ 2 * (nr ^ (2 / 3 : ℝ) * t) := by ring
+    rw [this, hp]; ring
+  have h6 : Kφ * Φ * (Ka ^ 2 * t ^ 2) ≤ G0 * Φ * CI * t ^ 2 / 2 := by
+    have hc : 2 * Kφ * Ka ^ 2 ≤ G0 * CI := by
+      rw [div_le_iff₀ hG0] at hCI; linarith only [hCI]
+    have : 0 ≤ Φ * t ^ 2 := by positivity
+    nlinarith only [mul_le_mul_of_nonneg_right hc this]
+  linarith only [h2, h4, h5, h6]
+
+
+/-- **H1** (the constant mismatches): `T₀ ≤ K₀ ε_b + K_p (c^{-2/3} n^{-1/3} + c^{-1}) + 1_{n ≤ M} K_n c^{-2/3} n^{2/3}`
+(`K₀` a `P₀`-constant, `K_p, K_n` constants depending on `P`, `n_0`) gives `T₀ ≤ C_I ε_b/8` for `c ≥ c_0`, `C_I ≥ 16 K₀`. -/
+theorem budget_H1 (K0 Kp Kn M CI : ℝ) (hCI : 16 * K0 ≤ CI) (hCIp : 0 < CI) :
+    ∃ c0 : ℝ, 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → ∀ nr T0 eb : ℝ, 1 ≤ nr →
+      c ^ (-(1 / 3) : ℝ) * nr ^ (-(2 / 3) : ℝ) + c ^ (-1 : ℝ) * Real.log c ≤ eb →
+      T0 ≤ K0 * eb + Kp * (c ^ (-(2 / 3) : ℝ) * nr ^ (-(1 / 3) : ℝ) + c ^ (-1 : ℝ)) +
+        (if nr ≤ M then Kn * (c ^ (-(2 / 3) : ℝ) * nr ^ (2 / 3 : ℝ)) else 0) →
+      T0 ≤ CI * eb / 8 := by
+  obtain ⟨c1, hc1, h1⟩ := absorb_lam Kp (CI / 48) (by positivity)
+  obtain ⟨c2, hc2, h2⟩ := absorb_c Kp (CI / 48) (by positivity)
+  obtain ⟨c3, hc3, h3⟩ := absorb_n0 Kn (CI / 48) M (by positivity)
+  refine ⟨max c1 (max c2 c3), le_trans hc1 (le_max_left _ _), fun c hc nr T0 eb hnr hE hT => ?_⟩
+  have hcc1 : c1 ≤ c := (le_max_left _ _).trans hc
+  have hcc2 : c2 ≤ c := (le_max_left _ _).trans ((le_max_right _ _).trans hc)
+  have hcc3 : c3 ≤ c := (le_max_right _ _).trans ((le_max_right _ _).trans hc)
+  have hc0 : 0 < c := by linarith [hc1, hcc1]
+  have hnr0 : 0 < nr := by linarith
+  have hlogc : 0 ≤ Real.log c := Real.log_nonneg (by linarith [hc1, hcc1])
+  have hp1 : 0 ≤ c ^ (-(1 / 3) : ℝ) * nr ^ (-(2 / 3) : ℝ) := by positivity
+  have hp2 : 0 ≤ c ^ (-1 : ℝ) * Real.log c := by positivity
+  have a1 := h1 c hcc1 nr hnr0
+  have a2 := h2 c hcc2
+  have eb0 : 0 ≤ eb := by linarith only [hE, hp1, hp2]
+  have b1 : Kp * (c ^ (-(2 / 3) : ℝ) * nr ^ (-(1 / 3) : ℝ)) ≤ CI / 48 * eb := by
+    refine a1.trans ?_
+    nlinarith only [hE, hp2, show 0 < CI / 48 by positivity]
+  have b2 : Kp * c ^ (-1 : ℝ) ≤ CI / 48 * eb := by
+    refine a2.trans ?_
+    nlinarith only [hE, hp1, show 0 < CI / 48 by positivity]
+  have b3 : (if nr ≤ M then Kn * (c ^ (-(2 / 3) : ℝ) * nr ^ (2 / 3 : ℝ)) else 0) ≤ CI / 48 * eb := by
+    split_ifs with h
+    · refine (h3 c hcc3 nr hnr h).trans ?_
+      nlinarith only [hE, hp2, show 0 < CI / 48 by positivity]
+    · positivity
+  have b0 : K0 * eb ≤ CI / 16 * eb := mul_le_mul_of_nonneg_right (by linarith only [hCI]) eb0
+  nlinarith only [hT, b0, b1, b2, b3, eb0]
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBud
