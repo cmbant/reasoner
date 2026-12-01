@@ -213,6 +213,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Decay
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Delta
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Env
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Eps
