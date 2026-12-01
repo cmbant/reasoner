@@ -218,6 +218,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Eps
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Factor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8I
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Pos
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Site
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Tail
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8vi
