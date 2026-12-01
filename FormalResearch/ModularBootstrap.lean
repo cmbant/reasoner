@@ -303,6 +303,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Csub
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5QAmp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5QSig
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5S12
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Height
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
