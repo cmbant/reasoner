@@ -393,6 +393,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiEnv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiFar
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiStarM
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellPairRef
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellSumT
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DiffCell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DiffSigma
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7LobeInt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7UnpairedRef
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2

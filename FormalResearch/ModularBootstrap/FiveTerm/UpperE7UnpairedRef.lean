@@ -30,7 +30,7 @@ theorem xiDet_unpaired_ref (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) {E B : 
         epsPrime P c k ≤ 1 / 8 ∧ epsPrime P c k ^ 2 ≤ E * lam c ^ 3 ∧
         epsTil P c k ^ 2 ≤ B ^ 2 * epsPrime P c k ^ 2) →
       ∀ n M T : ℕ, T ≤ 2 * Nsplit P.toCutoffParams c → 2 ≤ n → n ≤ Nsplit P.toCutoffParams c → n ≤ 5 * M → ∀ x : ℝ, x ∈ Set.Icc (xiStar - ρ) (xiStar + 1) →
-        chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
+        (2 < n - M → chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x) → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
       ∑ k ∈ Ico 2 (n - M), |XiDet P c k x| + ∑ k ∈ Ioc (n + M) T, |XiDet P c k x| ≤
         a * lam c ^ 3 * ((n : ℝ) + T) + b * lam c ^ 2 * ((n : ℝ) ^ (1 / 3 : ℝ) + 3 * (T : ℝ) ^ (1 / 3 : ℝ)) := by
   have hxs := xiStar_pos
@@ -91,6 +91,7 @@ theorem xiDet_unpaired_ref (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) {E B : 
   have hLk : ∀ k : ℕ, 2 ≤ k → k < n - M →
       |XiDet P c k x| ≤ a * lam c ^ 3 + b * lam c ^ 2 * ((n : ℝ) ^ (2 / 3 : ℝ))⁻¹ := by
     intro k hk2 hkn
+    have hxl' := hxl (by omega)
     · refine hgen k hk2 (by omega) ((n : ℝ) ^ (2 / 3 : ℝ)) hu_n ?_
       have hM1 : 1 ≤ M := by omega
       have hkc : (k : ℝ) + M + 1 ≤ n := by exact_mod_cast (by omega : k + M + 1 ≤ n)
@@ -109,7 +110,7 @@ theorem xiDet_unpaired_ref (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) {E B : 
         nlinarith only [hg, hneg, hp, mul_nonneg hl0.le (by linarith : (0 : ℝ) ≤ (n : ℝ) - 1 / 2 - k)]
       have hxy : chiTilde P.toCutoffParams c (k : ℝ) ≤ x := by linarith
       rw [abs_of_nonneg (by linarith)]
-      refine gap_d hl0.le hLs hq3 hq3' (by linarith) ?_ (by nlinarith only [hg, hxy, hxl, mul_nonneg (mul_pos hLs (Real.rpow_pos_of_pos (by linarith : (0 : ℝ) < (n : ℝ) - 1 / 2) (1 / 3 : ℝ))).le (by linarith : (0 : ℝ) ≤ x - chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2))] : lam c * ((n : ℝ) - 1 / 2 - k) ≤ Ls * ((n : ℝ) - 1 / 2) ^ (1 / 3 : ℝ) * (x - chiTilde P.toCutoffParams c (k : ℝ)))
+      refine gap_d hl0.le hLs hq3 hq3' (by linarith) ?_ (by nlinarith only [hg, hxy, hxl', mul_nonneg (mul_pos hLs (Real.rpow_pos_of_pos (by linarith : (0 : ℝ) < (n : ℝ) - 1 / 2) (1 / 3 : ℝ))).le (by linarith : (0 : ℝ) ≤ x - chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2))] : lam c * ((n : ℝ) - 1 / 2 - k) ≤ Ls * ((n : ℝ) - 1 / 2) ^ (1 / 3 : ℝ) * (x - chiTilde P.toCutoffParams c (k : ℝ)))
       · rw [cube_mul hn0]
         linarith [(Nat.one_le_cast (α := ℝ)).2 hM1]
   -- right range
