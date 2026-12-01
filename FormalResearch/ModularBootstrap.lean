@@ -334,6 +334,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCancel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidX
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAiLow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidRel
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPos
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
