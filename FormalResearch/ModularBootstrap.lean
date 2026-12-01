@@ -360,6 +360,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PointSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Dense
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiStar2N
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SigmaCell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TipArg
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Assembly
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
