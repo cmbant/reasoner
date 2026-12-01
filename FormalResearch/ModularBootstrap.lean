@@ -563,6 +563,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Kernel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Envelope
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Geo
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Inverse
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpLimit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpLimitB0
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpOdd
