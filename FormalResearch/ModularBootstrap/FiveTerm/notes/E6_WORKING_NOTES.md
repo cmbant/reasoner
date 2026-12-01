@@ -227,3 +227,78 @@ ASSEMBLY NOTE for the hole: realLogT x (s k) = log|x - s k| + hfun x (s k); at n
  sum realLogT - int realLogT = (1/2)(zero_hole g-sum - int g) + (h_hole sum - int G∘s) where g=log((s-x)^2).  Constant: 1/2 * log(4 sin^2 pi vs) + log... see Goal 3 section.
 NEXT: (a) glue lemma: hole total = zero_hole + h_hole + hole_sum_asymp (pairs) giving O(M s1^2+M s1/n+s1+ 1/M + K(1+log n)/n) with M=j=c/log c, s1n=O(1/c): total O(c^-1 log c);
  (b) S5 (not started; plan in Run 2 table: split at |a-a~|=2, f'-weighted); (c) S2, S6.
+
+# ===== Run 7 (hole glue; S5 done; S2 plan) =====
+Commits on lean-fiveu-e6 (all `lake build` OK, guards [propext, Classical.choice, Quot.sound], umbrella imports added, umbrella not built):
+- UpperE6HoleGlue (`hole_glue`), UpperE6ShiftCalc (`int_abs_inv_le`, `int_abs_log_le`), UpperE6ShiftLog (`log_abs_sub_le`, `shift_pointwise`,
+  `log_shift`), UpperE6S5Abs (`ae_ne_of_strictMono`, `s5_abstract`), UpperE6S5Curve (`slope_ge`, `curve_dist_cases`, `strictMonoOn_of_slope`,
+  `intervalIntegrable_log_dist`, `intervalIntegrable_realLogT`, `s5_curves`), UpperE6S5Rate (`rhs_bound`), UpperE6S5Tilde (`tilde_ratio`, `s5_chiTilde`).
+
+## Hole glue (goal 1) -- DONE: `UpperE6.hole_glue`
+ F t := realLogT x (s t) = log|x - s t| + hfun x (s t) (identity by definition of hfun, at every point incl. nodes).  For C0>=0, c0>=1: exists K C n1 >= 0 s.t. for
+ ScaleHyp s, WeightHyp w (C0), s>0 on [1,inf), x >= xiStar, n >= n1, 3 <= M, M+1/2 <= n/2, x in cell n (s(n-1/2) <= x <= s(n+1/2)), w n/s1 n^2 <= Wb <= c0, theta-hyps of
+ hole_sum_asymp, cos(2 pi vs) != 1, (vs^2+W)/M <= 1/4  (vs=(s n-x)/s1 n, W = w n/s1 n^2):
+   F∘s IntervalIntegrable on [n-M-1/2, n+M+1/2] and
+   | 2(F n + sum_{m=1}^M (F(n+m)+F(n-m))) - 2∫ F∘s + [pair sum of hole_sum_asymp + log(1 + (w n/s1^2)/vs^2)] - (log 2 + log(cosh(2 pi sqrt W) - cos(2 pi vs))) |
+     <= 12/M + K (1+log n)/n + K (M s1n^2 + M s1n/n + s1n) + C Wb/n + C sum_m (w|theta|..)/(s1n^2 m^2) + 8 ((vs^2+W)/M).
+ Node coincidences: ONLY s_n = x (<=> cos(2 pi vs) = 1, since |vs|<=3/4) needs excluding: for m>=1 the nodes n±m lie outside cell n, so s(n±m) != x by strict
+ monotonicity (node_ne).  Nothing else survives.  In the assembly (S8) use M = j = floor(c/log c), s1n = O(1/c), Wb=C: total error O(c^-1 log c)
+ (12/M ~ log c/c; (1+log n)/n; M s1n^2 ~ 1/(c log c); C Wb/n; 8(...)/M).  The theta-sum is the S1h-vs-wSharp mismatch (N<k<=2N) and is 0 for k>2N / theta≡0.
+ CONTINUITY STEP for the assembly (excluded points x = chiTilde_n, one per cell): both sides of E6 are continuous in x: u(x)e^{cL} is real-analytic in x, and the RHS
+ combAmp(1+eps_tip)(1+coshm1II - cos(2 pi frac a~(x))) is continuous because cos(2 pi frac a~) = cos(2 pi a~) with a~(x) = chiTilde^{-1}(x) continuous.  The error
+ bound is uniform in x, the excluded set is discrete, so non-strict inequalities / absolute-value bounds pass to the limit.  (Floor clause: 'u e^{cL} >= RHS' closed.)
+ Combination of the three hole ingredients: 4 sin^2(pi vs) = 2(1 - cos 2 pi vs) => log(4 sin^2) + log((cosh-cos)/(1-cos)) = log 2 + log(cosh - cos)  [log_four_sin_sq];
+ the constant 2 is combAmp's factor 2 (see Goal 3 normalisation above): CHECKED, nothing else may produce a factor 2.
+
+## S5 (goal 2) -- DONE: `s5_chiTilde`
+ Statement: P with nu0 <= kTip/10: exists K c1, forall c >= c1, x >= xiStar, a0 with nu0 c/4 <= a0 <= N_split:
+    | ∫_{a0}^{2N} (realLogT x (chiTilde a) - realLogT x (chiSh a)) da | <= K log c / c.   (x need NOT be >= x_split; a0 = K1+1/2, K1 = N/2, is admissible.)
+ Proof architecture (all generic except UpperE6S5Tilde):
+  log_shift: P=p-x, Q=q-x, |P-Q| <= e m(a), |P| >= kappa m(a) min(|a-a~|, rho0), same for Q (zero a~') => ∫|log|P|-log|Q|| <= 4 r1 log(1+L/r1) + 2 r1 L/rho0 +
+    2 r1(Lam+1+|log r1|) + 2 r2 (Lam+1+|log r2|), r1=2e/kappa, r2=3e/kappa, Lam=|log(kappa m0)|, m >= m0 (far part: 2 e m/|P| <= harmonic tail; window |a-a~|<r1:
+    the two logs bounded separately).  Roots conditional (a~ in [a0,a1] -> p a~ = x) so x beyond the range is allowed.
+  s5_abstract: f = realLogT x = log|x - .| + hfun x; hfun replaced by its Lipschitz extension G (agrees off {p_a = x}, null by strict monotonicity): + (pi + 1/xiStar) ∫|p-q|.
+  curve_dist_cases: from slopes p1 >= kappa m on [a-rho0, a+rho0] gives a~ with kappa m min(|a-a~|,rho0) <= |s a - x| (cases: root in [a0-rho0, a1+rho0]; x above; x below).
+  s5_curves: assembles; integrability of both potentials DERIVED (intervalIntegrable_log_dist + intervalIntegrable_realLogT), no integrability hypotheses.
+  rhs_bound: e = Ce/c, m0 = A0/c, L <= Lm c, L <= 16 rho0, D <= 2e => RHS <= K log c / c.
+  s5_chiTilde: m = deriv chiTilde, kappa = (2/3)e^{-C0} (ScaleHyp.s1_ratio on |xi - a| <= a/2; ratio clause of taper_deriv: xj1/2 <= chiTilde' <= 3/2 xj1 for
+    a >= Cr, a<=2N, and chiTilde' = xj1 beyond 2N [tilde_ratio]), e = Ce/c, Ce = 2K Cz B1, B1 = 4/nu0 + (nu0/4)^(-1/3): |chiTilde - chiSh| <= Cz lam(a^-4/3 + c^-2/3 a^-2/3)
+    <= e chiTilde' for a >= nu0 c/4 (rate_num), chiTilde' >= A0/c (rate_den, chiSh_sizes), D = 2e via FTC (chiTilde(2N) - chiTilde(a0) <= 2).  Index shift O(1/c): as predicted.
+ NOTE for assembly: E6's comb sites for k <= K1 are chiTilde_k = chi'_k only up to the first site chi'_1 = chi1 (d-dependent); S5 is about the curves, unaffected.
+
+## S2 (goal 3): precise statement plan (NOT implemented).  New module UpperE6TipSum, est 400-600 lines, split in 2 files.
+ Notation: f_x = realLogT x; K := K1 = N/2 (N = Nsplit), sites s_1 = chi1 P c d (|d| <= D c^-4/3 log c), s_k = chiTilde_k (2<=k<=K);
+ tip integral: Ttip(x) = ∫_{xi*}^{chiSh_1} 2 M_c'(y) f_x(y) dy = 2 ∫_{1/4}^{1} f_x(chiSh_a) da  (a = M_c(y)+1/4; chiSh_a for a in [1/4,1] by the same sInf def).
+ STATEMENT (x >= x_split, c >= c1(P, D)):
+   | [ f_x(s_1) + 2 sum_{k=2}^K f_x(s_k) ] - 2 ∫_{1/4}^{K+1/2} f_x(chiSh_a) da + (3/2) f_x(xi*) - epsTip c x |  <=  C c^-1.
+ ("no extra constant" check) With f_x(y) = f_x(xi*) + f_x'(xi*)(y-xi*) + g_x(y):
+   (a) constants: weights  1 + 2(K-1) = 2K-1  versus  2(K + 1/2 - 1/4) = 2K + 1/2: difference exactly -(3/2) f_x(xi*) = log T_{xi*}(x)^{-3/2}: this IS the T^{-3/2} of combAmp, and there is
+       NO other constant (the 1/4 offset is M_c(chiSh_a) = a-1/4; the first zero is simple, hence weight 1).  Exact algebra.
+   (b) linear: f_x'(xi*) = -pi/sinh(pi(x-xi*)) + pi/sinh(pi(x+xi*)) = -(pi/(2 sqrt2))(y^-2 - y^2)   [UpperA5Skeleton.sinh_tip_identity; realLogT_eq gives f = log|tanh tanh|];
+       times  L_K := (s_1-xi*) + 2 sum_{k=2}^K (s_k - xi*) - 2∫_{1/4}^{K+1/2}(chiSh_a - xi*) da = -|a_1| lam/kappa_comb + O(c^-1)   (claim S2L).  Then f'(xi*) L_K =
+       +(|a_1| lam/kappa)(pi/(2 sqrt2))(y^-2-y^2) + O(c^-1) = epsTip(x) + O(c^-1)  (def of epsTip, |a_1|lam/kappa = |a_1|/(beta c^{2/3}); same algebra as tip_exponent_eq, whose
+       derivation shows -(|a_1|lam/kappa) d_y K(x,xi*) = epsTip - |a_1| lam/(kappa tau): the langerK has the extra 1/tau term, f_x does not: so here the tip factor is exactly epsTip, no
+       Hadamard counterterm).  |f'(xi*)| = O(1) for x >= x_split.
+       Proof of S2L: coordinate tauHat: tauHat(chiTilde_k) = lam airySite k = lam|a_k|/kappa (k<=K<=N: thetaCut = 1), tauHat(s_1) = lam(|a_1|+d)/kappa;
+       psi := tauHat^{-1} - xi* with psi(t) = t + psi_2(t) (slope 1: tauHat'(xi*)=1, langerTau normalisation; CHECK tau-slope constant at implementation);
+       linear part: lam[(|a_1|+d) + 2 sum_{k=2}^K |a_k|]/kappa - 2∫tauHat(chiSh_a)da = -lam |a_1|/kappa + lam d/kappa + [2 lam sum_{k<=K}|a_k|/kappa - 2 lam ∫(a-1/4)^{2/3}]
+         + 2 lam ∫(Phi_a - sigmaHat(chiSh_a)) with: airyLinearMoment (UpperAiryMoment: O(K^{-1/3}) => lam K^{-1/3} = O(c^-1)), sigmaHat_site_error (UpperE1Sigma, 0<= sigmaHat - Phi <= C c^-2/3 a^-2/3 =>
+         lam c^-2/3 K^{1/3} = O(c^-1)), and lam d/kappa = O(c^-2 log c).  psi_2 part: midpoint (cell_remainder / UpperE6Mid) with |psi_2''| bounded, sum of ∫|(psi_2∘tauHat∘chiSh)''| = O(lam).. CHECK
+         (this is where TeX uses ∫|chiSh''| = O(lam): it gives O(lam)=c^-2/3 NOT c^-1 unless psi_2'' enters with an extra factor lam; verify at implementation: psi_2(t) = O(t^2), psi_2'' = O(1), (tau-hat∘chiSh)' = lam Phi'~lam a^-1/3
+         => ∫ psi_2'' (t')^2 + psi_2' t'' ~ ∫ lam^2 a^-2/3 + lam^2 a^{2/3}... a^{-4/3} ~ lam^2 K^{1/3} = O(c^-1) fine).
+   (c) remainder g_x (g_x(xi*)=g_x'(xi*)=0): (i) sites chiTilde_k vs chiSh_k: |g'| <= C(y-xi*) => sum_{k<=K} (lam k^{2/3})(lam)(k^-4/3 + c^-2/3 k^-2/3) <= C lam^2 (K^{1/3} + c^{-2/3} K) = O(c^-1)
+       [taper_zeroth + chiSh_sizes]; (ii) midpoint remainder of g_x∘chiSh on cells k=2..K: sum <= (1/24)∫|(g∘chiSh)''| <= C lam^2 K^{1/3} = O(c^-1) (|g''|<=C, |g'|<=C(y-xi*), chiSh_sizes (a chi' ~ eps), |chi''| a <= K chi');
+       needs x - y >= r0' > 0 for y <= chiTilde_K: from LowerHyp/lowerHyp_chiTilde (slope b(y-xi*)/a) x_split - chiTilde_K >= b' eps(N)/K'  (constant depending only on P) => |f_x''(y)| <= C(r0');
+       (iii) tip cells: 2∫_{1/4}^{3/2} g(chiSh_a) da and g(s_1): both O(lam^2) (g(y) = O((y-xi*)^2)).
+ Reusable: sinh_tip_identity, deriv_langerK_xiStar, tip_exponent_eq (UpperA5Skeleton: algebra of epsTip), airyLinearMoment (UpperAiryMoment), sigmaHat_site_error (UpperE1Sigma), taper_zeroth, chiSh_sizes,
+   cell_remainder/midpoint machinery (UpperE6Mid, Asymptotics.MidpointRule), hfun/dh_bounds/combH_lip (UpperE6HFun/Smooth: f = log|tanh|+log|tanh| derivative bounds),
+   thetaPot_split & integral_realLogT_eq (UpperE6Quant: tip integral as 2∫ f(chiSh_a) da via a = M_c(y)+1/4), lowerHyp_chiTilde (slope lower bound => separation).
+ NOT reusable: tipShared_d (UpperTipSharedD) is (d) of cts:tip-shared for the E4 band (∫ W G H against the Airy kernel), UpperE2Tip.tip_bound (complex phiZeta version, only O(lam)), UpperTipMatch.tip_match (Langer-phase K vs S^{-3/2}).
+   Paper I Upper/Comb/Tip (quantile_tip_bounds, siteRadius_asymptotic) gives exact (a-1/4)^{2/3} quantiles with constant 1: needed if the separation x_split - chiTilde_K must be sharper than K^-1 eps.
+ Dependency: S2 sums k <= K1 with weights (1,2,...); S3 (s3_chiTilde with k0 = K1+1) handles k > K1 sites against ∫_{K1+1/2}^∞ f(chiTilde_a); S5 handles ∫_{K1+1/2}^{2N} (f(chiTilde)-f(chiSh)); thetaPot_split
+   gives Theta = Ttip + 2∫_1^∞ f(chiSh_a) da.  Then log(BD e^{-Theta}) = -(3/2) f(xi*) + epsTip + [hole_glue: log 2 + log(cosh 2 pi eta_II - cos 2 pi vs)] + O(c^-1 log c)  [+ S1t tiny-site pair logs O(c^-1)].
+
+## NEXT (precise)
+ 1. S1h/S1t glue already in floor_of_comparison; remaining analytic pieces: S2 (above), S6 boundary bookkeeping (cell k=1/2-cell vs tip integral is exactly S2), S7 (vs -> frac a~; cos(2 pi frac a~)=cos(2 pi Mc + pi/2)), S8 assembly with the continuity-in-x step.
+ 2. Assembly of S3 (s3_chiTilde, k0 = K1+1, n >= N_split) + hole_glue (M=j) + S5 + S2: choose L = (n-1)/2 in s3_chiTilde vs j in hole: the S3 near sum covers j<|m|<=L, hole_glue covers |m|<=M=j; consistent.
+ 3. combAmp normalisation: product of combAmp pieces already checked (Goal 3).
