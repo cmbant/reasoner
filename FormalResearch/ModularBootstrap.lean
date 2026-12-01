@@ -726,6 +726,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidGronwall
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidCore
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidClean
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidModel
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowJets
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidModelSum
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowSiteModel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
