@@ -5,6 +5,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Fexact
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Height
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Skeleton
 public import FormalResearch.ModularBootstrap.Upper.Ramped.RampedVacuumWeight
+public import FormalResearch.ModularBootstrap.Upper.Ramped.LangerKernelBounds
+public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Bdry
 
 /-!
 # FIVE-U assembly A4, step (β) closed: `PrefA4 ≥ c_* c` on a window `[lo, hi] ⊂ (ξ_*, ∞)`
@@ -120,24 +122,34 @@ lemma exists_fnorm_lower {lo hi : ℝ} (hlo : 0 < lo) :
   exact ⟨_, fnorm_pos (by norm_num) (by norm_num) (lt_of_lt_of_le hlo hx0.1), fun x hx => hmin hx⟩
 
 /-- `Fexact ≥ m0/2` on `[lo, hi] ⊂ (ξ_*, ∞)`, uniformly in `δ ∈ (0, 1/4)`. -/
-lemma fexact_ge {lo hi : ℝ} (hlo : xiStar < lo) {m0 : ℝ}
+lemma fexact_ge {lo hi : ℝ} (hlo : xiStar ≤ lo) {m0 : ℝ}
     (hm : ∀ x ∈ Icc lo hi, m0 ≤ ‖fDelta Gout (1 / 8) (zetaD (x : ℂ))‖) (P0 : CutoffParams) {c : ℝ}
     (hc : (16 * P0.Kδ) ^ 2 + 1 ≤ c) {x : ℝ} (hx : x ∈ Icc lo hi) : 1 / 2 * m0 ≤ Fexact P0 c x := by
   have hKd := P0.Kδ_pos
   have hc1 : 1 < c := by nlinarith [sq_nonneg (16 * P0.Kδ)]
   have hδ0 := UpperE1.delta_pos P0 hc1
   have hδ1 := UpperE1.delta_lt_quarter P0 hc
-  have hxs : xiStar < x := lt_of_lt_of_le hlo hx.1
-  have hτ : 0 < langerTau x := langerTau_pos_of_gt hxs
+  have hxs' : xiStar ≤ x := le_trans hlo hx.1
+  have hτ : 0 ≤ langerTau x := by
+    rcases hxs'.eq_or_lt with he | hl
+    · rw [← he, langerTau_xiStar]
+    · exact (langerTau_pos_of_gt hl).le
   unfold Fexact
   have hmx : max (-(langerTau x)) 0 = 0 := max_eq_right (by linarith)
   rw [hmx, Real.zero_rpow (by norm_num)]
   simp only [mul_zero, zero_mul, neg_zero, Real.exp_zero, mul_one]
-  rw [zetaD_ge hxs.le]
-  have h := fnorm_slit_ge hδ0 (by linarith) (by norm_num : (0 : ℝ) < 1 / 8) (by norm_num) (yOfX_mem hxs)
+  rw [zetaD_ge hxs']
   have := hm x hx
-  rw [zetaD_ge hxs.le] at this
-  linarith only [h, this]
+  rw [zetaD_ge hxs'] at this
+  rcases hxs'.eq_or_lt with he | hxs
+  · rw [← he, yOfX_xiStar, Complex.ofReal_zero, mul_zero] at this ⊢
+    have h1 := fDelta_zero gout_outerDatum_g1Out hδ0 (by linarith : delta P0 c < 1)
+    have h2 := fDelta_zero gout_outerDatum_g1Out (by norm_num : (0 : ℝ) < 1 / 8) (by norm_num : (1 / 8 : ℝ) < 1)
+    rw [h1, norm_one]
+    rw [h2, norm_one] at this
+    linarith only [this]
+  · have h := fnorm_slit_ge hδ0 (by linarith) (by norm_num : (0 : ℝ) < 1 / 8) (by norm_num) (yOfX_mem hxs)
+    linarith only [h, this]
 
 lemma t1_eq {c : ℝ} (hc : 0 < c) :
     (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) = (2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * kTip * c := by
@@ -162,25 +174,14 @@ lemma ks_bound {lo hi : ℝ} (hlo : 0 < lo) : ∃ M : ℝ, ∀ x ∈ Icc lo hi, 
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
   exact ⟨M, fun x hx => by simpa using hM x hx⟩
 
-lemma dk_bound {lo hi : ℝ} (hlo : xiStar < lo) :
+lemma dk_bound {lo hi : ℝ} (hlo : xiStar ≤ lo) :
     ∃ M : ℝ, ∀ x ∈ Icc lo hi, |deriv (fun y => langerK x y) xiStar| ≤ M := by
   have hξ := xiStar_pos
-  have hx0 : ∀ x ∈ Icc lo hi, 0 < x := fun x hx => by linarith [hx.1]
-  have hs1 : ∀ x ∈ Icc lo hi, Real.sinh (π * (x - xiStar)) ≠ 0 := fun x hx =>
-    (Real.sinh_pos_iff.2 (mul_pos Real.pi_pos (by linarith [hx.1]))).ne'
-  have hs2 : ∀ x ∈ Icc lo hi, Real.sinh (π * (x + xiStar)) ≠ 0 := fun x hx =>
-    (Real.sinh_pos_iff.2 (mul_pos Real.pi_pos (by linarith [hx0 x hx]))).ne'
-  have hτ : ∀ x ∈ Icc lo hi, langerTau x ≠ 0 := fun x hx =>
-    (langerTau_pos_of_gt (lt_of_lt_of_le hlo hx.1)).ne'
-  have hc : ContinuousOn (fun x : ℝ => 1 / langerTau x +
-      (-π / Real.sinh (π * (x - xiStar)) + π / Real.sinh (π * (x + xiStar)))) (Icc lo hi) := by
-    have ht : ContinuousOn langerTau (Icc lo hi) := (contDiffOn_langerTau 0).continuousOn.mono hx0
-    refine (continuousOn_const.div ht hτ).add ?_
-    refine (continuousOn_const.div (by fun_prop) hs1).add (continuousOn_const.div (by fun_prop) hs2)
-  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
-  refine ⟨M, fun x hx => ?_⟩
-  rw [deriv_langerK_xiStar (lt_of_lt_of_le hlo hx.1)]
-  simpa using hM x hx
+  obtain ⟨C, hC, hb⟩ := langerK_deriv_bounds (max (hi - xiStar) 1) (lt_max_of_lt_right one_pos)
+  refine ⟨C / (1 + xiStar), fun x hx => ?_⟩
+  have hmem : x ∈ langerX (max (hi - xiStar) 1) :=
+    ⟨by linarith [hx.1], by linarith [hx.2, le_max_left (hi - xiStar) 1]⟩
+  exact (hb x hmem xiStar le_rfl).1
 
 /-- **`PrefA4 ≥ c_* c'` on `[lo, hi] ⊂ (ξ_*, ∞)`, uniformly in `δ`** (`P0` only enters through `c_1`). -/
 theorem a4PrefLower : A4PrefLower := by

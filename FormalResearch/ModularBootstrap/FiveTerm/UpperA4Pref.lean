@@ -98,10 +98,10 @@ theorem e7_window_lower {P : UpperParams} {c d x Esm Xi : ℝ} (hc : 0 < c)
   have := mul_nonneg hpref hW
   nlinarith only [mul_le_mul_of_nonneg_left hexp this]
 
-/-- **The window prefactor is `≳ c'`** on every compact window `[lo, hi] ⊂ (ξ_*, ∞)` (this is where the cells
-`n ≤ n_0` live: `x ≥ χ'_1 > ξ_*`), uniformly in `δ`.  Proved in `UpperA4PrefLower.a4PrefLower`. -/
+/-- **The window prefactor is `≳ c'`** on every compact window `[lo, hi] ⊂ [ξ_*, ∞)` (this is where the cells
+`n ≤ n_0` live: `x ≥ χ'_1 > ξ_*`, `χ'_1 → ξ_*`), uniformly in `δ`.  Proved in `UpperA4PrefLower.a4PrefLower`. -/
 def A4PrefLower : Prop :=
-  ∀ lo hi : ℝ, xiStar < lo → ∃ cStar : ℝ, 0 < cStar ∧ ∀ P0 : CutoffParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+  ∀ lo hi : ℝ, xiStar ≤ lo → ∃ cStar : ℝ, 0 < cStar ∧ ∀ P0 : CutoffParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ x : ℝ, lo ≤ x → x ≤ hi → cStar * c ≤ PrefA4 P0 c x
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.ewin_small' depends on axioms: [propext, Classical.choice, Quot.sound] -/
