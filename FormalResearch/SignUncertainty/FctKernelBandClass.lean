@@ -113,4 +113,10 @@ theorem KernelBandFacts.imag_near_axis (kind : StripKernelChoice) [KernelBandFac
 #guard_msgs (whitespace := lax) in
 #print axioms KernelBandFacts.imag_near_axis
 
+
+/-- The closed-band nonvanishing of the kernel `ctHGk kind ε` (the field `KernelBandFacts.ne_closed`, as a function of `kind`). -/
+theorem ctHGk_ne_zero_of_closed_band (kind : StripKernelChoice) [KernelBandFacts kind] (ε : ℝ) {ζ : ℂ}
+    (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1 / 2) (h2 : ζ ≠ 0) : ctHGk kind ε ζ ≠ 0 :=
+  KernelBandFacts.ne_closed ε h0 h1 h2
+
 end FormalResearch.SignUncertainty
