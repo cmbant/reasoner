@@ -313,14 +313,14 @@ theorem xiDet_cell_high : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
 #guard_msgs (whitespace := lax) in
 #print axioms xiDet_cell_high
 
-theorem xiDet_cell_total : ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
+theorem xiDet_cell_total : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
     2 * P.Cbuf + 8 ≤ P.CI → ∀ Ce : ℝ, ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → HeightHyps P Ce c →
       ∀ (n : ℕ) (x : ℝ), 2 ≤ n → n ≤ Nsplit P.toCutoffParams c → x ≠ chiTilde P.toCutoffParams c n →
         chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
         |∑ k ∈ Icc 2 (2 * Nsplit P.toCutoffParams c), XiDet P c k x| ≤
           C * (lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹) := by
   obtain ⟨νs, hνs, hνs10, Km, hhigh⟩ := xiDet_cell_high
-  refine ⟨νs, hνs, Km, fun P hP hK hCI Ce => ?_⟩
+  refine ⟨νs, hνs, hνs10, Km, fun P hP hK hCI Ce => ?_⟩
   obtain ⟨Ch, n1, c1h, hCh, hn1, hc1h, hh⟩ := hhigh P hP hK hCI Ce
   have hk := kTip_pos
   have hν : P.ν0 ≤ kTip / 10 := hP.trans hνs10
