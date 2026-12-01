@@ -23,9 +23,7 @@ product is `0 · ∞` at the corner `ζ = 1` (`G_-^{-1} ~ (1-ζ)^{-1/2}`, `q_λ(
 * `ctWwarpK_ce_stripM1`: `StripM1 (ctWwarpK .ce ...)` (from `whatMul_stripM1` by reflection).
 * `ctWwarpK_ce_holder0`, `ctWwarpK_ce_holder1`: (M2) at `0` and at `1` (`whatMul_holder0`: holomorphic germ `whatGerm` at `0`, `D = 1 + O(ζ²)`).
 * `qLam_right_EJ`, `ctWwarpK_ce_edge0`: (M3) at the left edge (the star argument with `q_λ(1-iτ)` for `Φ̂(1-iτ)`).
-* `ctWwarpK_ce_admissible`: `StripAdmissFullData (1/2) (ctWwarpK .ce ...)`, given the left-edge condition (M3) of `whatMul` (the right edge of `W`,
-  `W(1-iτ) = -whatMul(iτ)`: the factors `Φ̂(1-iτ)`, `D(iτ)`, `H_CE(1-iτ) = π²/(4cosh²(πτ/2))`, `e^{-h(iτ)}`, `(1-iτ)^{-1/2}(λ+iτ)^{-1/2}` are `C²` on `ℝ`
-  with the graded envelopes; not yet formalised).
+* `ctWwarpK_ce_admissible` (final assembly, with the right-edge condition `whatMul_stripEdge0`) is in `FctWarpAdmissCEEdge`.
 
 Class: proved.
 -/
@@ -354,28 +352,6 @@ theorem ctWwarpK_ce_edge0 {c : ℝ} (hc : 1 ≤ c) {PhiHat D : ℝ → ℝ → �
     dsimp only [gL]
     ring
 
-/-- **The CE warp multiplier is admissible** (`fct:Wce-warp`, `uct:admiss` with `α = 1/2`; no reflection clause, `W(1-ζ) ≠ ±W(ζ)` at `.ce`).
-From `SplittingData Φ̂`, `CompData D`, the quadratic vanishing `D = 1 + O(|1-ζ|²)` (`fctDcomp_quadK`), the left-edge far bound `WarpLeftFarK .ce`
-(`fctWarp_far_of_restK`), and the left-edge condition (M3) of the regularised Fourier-side multiplier `whatMul` (which is the right-edge condition of `W`,
-`W(1-iτ) = -whatMul(iτ)`; the one remaining input). -/
-theorem ctWwarpK_ce_admissible {c : ℝ} (hc : 1 ≤ c) {PhiHat D : ℝ → ℝ → ℂ → ℂ} (hΦ : SplittingData (PhiHat (-1) c))
-    (hD : CompData (D (-1) c)) (hDq : ∃ M : ℝ, ∀ ζ ∈ closedStrip, ‖D (-1) c ζ - 1‖ ≤ M * ‖1 - ζ‖ ^ 2)
-    (hfar : WarpLeftFarK .ce (-1) (PhiHat (-1) c) (D (-1) c))
-    (hE1 : StripEdge0 (1 / 2 : ℝ) (whatMul c (PhiHat (-1) c) (D (-1) c))) :
-    StripAdmissFullData (1 / 2 : ℝ) (ctWwarpK .ce PhiHat D (-1) c) := by
-  have hc0 : 0 < c := by linarith
-  refine
-    { toStripM1 := ctWwarpK_ce_stripM1 hc0 hΦ hD
-      holder1 := ctWwarpK_ce_holder1 hc0 hΦ hD hDq
-      edge0 := ctWwarpK_ce_edge0 hc hΦ hD hfar
-      holder0 := ctWwarpK_ce_holder0 hc0 hΦ hD
-      edge1 := ?_ }
-  unfold StripEdge1
-  refine (hE1.smul (-1)).congr fun ζ h0 h1 => ?_
-  have hcl : (1 - ζ) ∈ closedStrip := ⟨by simp [h1], by simp [h0]⟩
-  rw [ctWwarpK_ce_eq_neg_whatMul hc0 hD hcl, sub_sub_cancel]
-  ring
-
 /-- info: 'FormalResearch.SignUncertainty.ctWwarpK_ce_eq_neg_whatMul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.ctWwarpK_ce_eq_neg_whatMul
@@ -403,9 +379,5 @@ theorem ctWwarpK_ce_admissible {c : ℝ} (hc : 1 ≤ c) {PhiHat D : ℝ → ℝ 
 /-- info: 'FormalResearch.SignUncertainty.ctWwarpK_ce_edge0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.ctWwarpK_ce_edge0
-
-/-- info: 'FormalResearch.SignUncertainty.ctWwarpK_ce_admissible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.SignUncertainty.ctWwarpK_ce_admissible
 
 end FormalResearch.SignUncertainty

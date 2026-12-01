@@ -50,9 +50,14 @@ lemma ctWwarpK_of_ne_one (kind : StripKernelChoice) (PhiHat D : ℝ → ℝ → 
       ((uctCAi * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * (PhiHat ε c ζ * ctRightK kind PhiHat ε c (1 - ζ) * D ε c ζ * ctHGk kind ε ζ) := by
   cases kind <;> simp [ctWwarpK, hζ]
 
+/-- The value of the CE `g_1` seed `ctWg1K .ce` at the corner `ζ = 0`, where `ζ² H_CE(ζ) = π²ζ²/(4 sin²(πζ/2))` is `0/0` (Lean value `0`): the continuous
+extension `g̃_1(0) · 1 · e^{-h(0)} (λ+1)^{-1/2} = k (1+1/c)^{-1/2}` of `(fct:Wce-g1)`, since `ζ² H_CE(ζ) → 1`. -/
+noncomputable def ctWg1Corner (c : ℝ) : ℂ :=
+  ctTg1 0 / (Complex.exp (outerHbar 0) * (((1 / c : ℝ) : ℂ) + 1 - 0) ^ (1 / 2 : ℂ))
+
 /-- The `g̃_1` correction of `(fct:Wtot-hankel)` for the kernel `kind`. `.star`: the symmetric two-profile `(fct:Wg1-exact)` (`ctWg1`,
 `ctZK .star ε = uctSeedZ ε`). `.ce`: the single-profile `(fct:Wce-g1)`,
-`g̃_1(i c_s c^{1/3} ζ) ζ² H_CE(ζ)/(e^{h(ζ)}(λ+1-ζ)^{1/2})` with `λ = 1/c`. -/
+`g̃_1(i c_s c^{1/3} ζ) ζ² H_CE(ζ)/(e^{h(ζ)}(λ+1-ζ)^{1/2})` with `λ = 1/c`, extended by continuity to the corner `ζ = 0` (`ctWg1Corner`). -/
 noncomputable def ctWg1K (kind : StripKernelChoice) (ε c : ℝ) (ζ : ℂ) : ℂ :=
   match kind with
   | .star =>
@@ -61,8 +66,15 @@ noncomputable def ctWg1K (kind : StripKernelChoice) (ε c : ℝ) (ζ : ℂ) : �
         (ctTg1 ((seedScale c : ℂ) * ζ) * seedT 0 ((seedScale c : ℂ) * (1 - ζ)) +
           seedT 0 ((seedScale c : ℂ) * ζ) * ctTg1 ((seedScale c : ℂ) * (1 - ζ))))
   | .ce =>
+    if ζ = 0 then ctWg1Corner c else
     ctTg1 ((seedScale c : ℂ) * ζ) * (ζ ^ 2 * uctHCE ζ) /
       (Complex.exp (outerHbar ζ) * (((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (1 / 2 : ℂ))
+
+/-- Off the corner `ζ = 0` the value of `ctWg1K .ce` is the literal formula `(fct:Wce-g1)`. -/
+lemma ctWg1K_ce_of_ne_zero (ε c : ℝ) {ζ : ℂ} (hζ : ζ ≠ 0) :
+    ctWg1K .ce ε c ζ = ctTg1 ((seedScale c : ℂ) * ζ) * (ζ ^ 2 * uctHCE ζ) /
+      (Complex.exp (outerHbar ζ) * (((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (1 / 2 : ℂ)) := by
+  simp [ctWg1K, hζ]
 
 /-- The total multiplier `W̃_c^{(kind),ε}` of `(fct:Wtot-hankel)` (`warp - d g₁ + η₀ fl + bump`); the star case is `ctWtot`. -/
 noncomputable def ctWtotK (kind : StripKernelChoice) (PhiHat D : ℝ → ℝ → ℂ → ℂ) (B : ℝ → ℝ → ℝ → ℝ → ℝ)
