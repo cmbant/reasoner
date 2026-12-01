@@ -746,13 +746,13 @@ lemma SplittingData.corner {Φ : ℂ → ℂ} (hΦ : SplittingData Φ) :
 
 /-- `D_{τ₁}` satisfies `CompData` for large `c` (`fct:comp-D`: `differentiableOn_stripCompG`, `continuousOn_stripCompGExt`,
 `stripCompGExt_one_sub`, `fct_comp_D_part1`). -/
-theorem fctDcomp_compData {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
+theorem fctDcomp_compDataK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
     (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
-    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → CompData (fctDcomp K4 alpha ε c) := by
-  obtain ⟨B, c₀, h⟩ := fctDcomp_vdata hK4 hα
+    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → CompData (fctDcompK kind K4 alpha ε c) := by
+  obtain ⟨B, c₀, h⟩ := fctDcomp_vdataK kind hK4 hα
   refine ⟨c₀, fun ε c hε hc => ?_⟩
   obtain ⟨v, hv, hs, he, hb, hD⟩ := h ε c hε hc
-  have hfun : fctDcomp K4 alpha ε c = fun ζ => Complex.exp (stripCompGExt v ζ) := funext hD
+  have hfun : fctDcompK kind K4 alpha ε c = fun ζ => Complex.exp (stripCompGExt v ζ) := funext hD
   rw [hfun]
   refine ⟨stripCompD_hol hv hs, stripCompD_cont hv hs, fun ζ _ => ?_, fun ζ hζ => ?_, ⟨Real.exp (B 0), fun ζ hζ => ?_⟩,
     stripCompD_edge_env2 hv hs B hb⟩
@@ -762,6 +762,12 @@ theorem fctDcomp_compData {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → �
     have := hb 0 (by norm_num) ζ hζ
     simp only [iteratedDeriv_zero] at this
     exact Real.exp_le_exp.mpr ((Complex.re_le_norm _).trans this)
+
+/-- The star case of `fctDcomp_compDataK` (`D_{τ₁}` satisfies `CompData` for `H_*`, large `c`). -/
+theorem fctDcomp_compData {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → CompData (fctDcomp K4 alpha ε c) :=
+  fctDcomp_compDataK .star hK4 hα
 
 /-- **Step 1 of `fct:s4-proof` for the warp summand** (the former field `warp_admissible` of `FctMainHankelInputs`): for `c ≥ c₀` and `ε = ±1`,
 `ctWwarp Φ̂ D_{τ₁}` satisfies `uct:admiss` (M1)-(M3) at `α = 1/2` and `W(1 - ζ) = ε W(ζ)` on `S̄`.  Proved from `fct:comp-D`

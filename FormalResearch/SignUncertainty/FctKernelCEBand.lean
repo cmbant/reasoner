@@ -622,7 +622,7 @@ lemma ctHGk_ce_inv_near (ε : ℝ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ ζ ∈ closedS
     _ = (8 * C * Real.exp Cbd / π ^ 2) * (‖ζ‖ ^ 2 * u) * (π ^ 2 * E) := hM.symm
 
 /-- **The CE kernel-factor facts** (`KernelBandFacts .ce`), for every `ε` (`ctZK .ce` does not depend on `ε`). -/
-theorem ceBandFacts : KernelBandFacts .ce :=
+instance ceBandFacts : KernelBandFacts .ce :=
   { cont := fun _ => ctHGk_ce_continuousOn
     diff := fun ε => ctHGk_ce_differentiableOn ε
     conj := fun ε _ hζ => ctHGk_ce_conj ε hζ

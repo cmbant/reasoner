@@ -29,7 +29,7 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalRese
 namespace FormalResearch.SignUncertainty
 
 /-- The facts about the strip kernel factor `ctHGk kind ε = H_0/G_ε` used by the splitting layer, for every `ε`. -/
-structure KernelBandFacts (kind : StripKernelChoice) : Prop where
+class KernelBandFacts (kind : StripKernelChoice) : Prop where
   /-- Continuity on `closedStrip ∖ {0, 1}`. -/
   cont : ∀ ε : ℝ, ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1}
   /-- Holomorphy on the open strip. -/
