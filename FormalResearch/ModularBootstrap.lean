@@ -292,6 +292,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Slope
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell1
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell1Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
