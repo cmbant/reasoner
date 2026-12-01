@@ -446,6 +446,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7AiryC1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Pieces
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceDefs
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceGeo
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceTail
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
