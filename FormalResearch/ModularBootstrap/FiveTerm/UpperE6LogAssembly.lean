@@ -60,13 +60,17 @@ lemma int_Ioi_split {G : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hG : Integrab
 
 set_option maxHeartbeats 1000000 in
 theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ) (hDd : 0 ≤ Dd) :
-    ∃ K Cθ : ℝ, 0 ≤ K ∧ 0 ≤ Cθ ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+    ∃ K Cθ Kq : ℝ, 0 ≤ K ∧ 0 ≤ Cθ ∧ 0 ≤ Kq ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
     |d| ≤ Dd * c ^ (-(1 / 3) : ℝ) → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
     ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
       chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
       Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n)) ≠ 1 →
-      ∀ (e : ℕ → ℝ) (θ : ℝ → ℝ),
-        (∀ k : ℕ, k < Nsplit P.toCutoffParams c / 2 + 1 → e k = 0) →
+      ∀ (e : ℕ → ℝ) (θ : ℝ → ℝ) (S : ℝ),
+        (∀ k : ℕ, k < Nsplit P.toCutoffParams c / 2 + 1 → |e k| ≤ 1 / 8) →
+        ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
+          e k ^ 2 / (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2 ≤ S →
+        ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
+          e k ^ 2 / (1 + (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2) ≤ S →
         (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k → e k ^ 2 ≤ 4 * xj1 P.toCutoffParams c (k : ℝ) ^ 2) →
         (∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
           e k ^ 2 = cmbW P c (k : ℝ) * (1 + θ (k : ℝ))) →
@@ -76,7 +80,7 @@ theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ)
         ∃ r : ℝ, 0 < r ∧ BDw P c d e (x : ℂ) = (r : ℂ) ∧
           |Real.log r - thetaPot P.toCutoffParams c x -
               (-(3 / 2) * realLogT x xiStar + epsTip c x + holeEuler P c x n)| ≤
-            K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Cθ * thetaCost P c n ⌊c / Real.log c⌋₊ θ := by
+            K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Cθ * thetaCost P c n ⌊c / Real.log c⌋₊ θ + Kq * S := by
   have hν0 : 0 < P0.ν0 := P0.ν0_pos
   obtain ⟨R, r0, c1w, hR1, hr0, hc1w, hwin⟩ := tip_window P0 hν
   set R' : ℝ := max R 4 with hR'
@@ -91,18 +95,18 @@ theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ)
   obtain ⟨c1k, hc1k, hk1⟩ := k1_params P0.ν0 R' M hν0 hR'4 hM1 hMR
   obtain ⟨Ks, c1s, hKs, hc1s, hs5⟩ := s5_chiTilde P0 hν (2 * R') (by linarith)
   obtain ⟨Kh, Cθ, hKh, hCθ, hhole'⟩ := hole_stitch P0 hν
-  obtain ⟨Kw, hKw, hwc'⟩ := width_corr P0 hν
+  obtain ⟨Kw, Kq, hKw, hKq, hwc'⟩ := width_corr P0 hν
   obtain ⟨c1q, hc1q, hq⟩ := thetaPot_split P0
   obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
   obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P0 hν
-  refine ⟨Ct + 2 * Ks + Kh + Kw, Cθ, by positivity, hCθ, fun P hP => ?_⟩
+  refine ⟨Ct + 2 * Ks + Kh + Kw, Cθ, Kq, by positivity, hCθ, hKq, fun P hP => ?_⟩
   subst hP
   obtain ⟨c1h, hc1h, hhole⟩ := hhole' P rfl
   obtain ⟨c1wc, hc1wc, hwc⟩ := hwc' P rfl
   refine ⟨max (max (max (max c1w c1t) (max c1k c1s)) (max (max c1h c1wc) (max c1q c1z)))
     (max c1x (max (32 * A + 1) (max (2 / P.ν0) 3))), ?_, ?_⟩
   · exact le_trans hc1w (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))))
-  intro c hc d hd hdD x hx n hnN hx1 hx2 hcos e θ hE0 hE1 hE3 hθn hθpos hne
+  intro c hc d hd hdD x hx n hnN hx1 hx2 hcos e θ S hE0 hS1 hS2 hE1 hE3 hθn hθpos hne
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨⟨hcw, hct⟩, hck, hcs⟩, ⟨hch, hcwc⟩, hcq, hcz⟩, hcx, hcA, hc2, hc3⟩ := hc
   have hc0 : 0 < c := by linarith
@@ -129,12 +133,12 @@ theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ)
   obtain ⟨hFint, hhs⟩ := hhole c hch θ x hxξ n hnN hx1 hx2 hcos hθpos (K1 + 1) (by omega) hj1 (by omega)
   have ea : ((K1 + 1 : ℕ) : ℝ) - 1 / 2 = (K1 : ℝ) + 1 / 2 := by push_cast; ring
   rw [ea] at hFint hhs
-  obtain ⟨hsumm, hwc'⟩ := hwc c hcwc x hxξ n hnN hx1 hx2 e θ hE0 hE1 hE3 hθn hne
+  obtain ⟨hsumm, hwc'⟩ := hwc c hcwc x hxξ n hnN hx1 hx2 e θ S hE0 hS1 hS2 hE1 hE3 hθn hne
   -- the width bound `|e k| ≤ 1/8`
   have h8 : ∀ k : ℕ, |e k| ≤ 1 / 8 := by
     intro k
     by_cases hk : k < N / 2 + 1
-    · rw [hE0 k hk]; norm_num
+    · exact hE0 k hk
     · replace hk := not_lt.1 hk
       have hk4 : P.ν0 * c / 4 ≤ (k : ℝ) := by
         have : ((N / 2 + 1 : ℕ) : ℝ) ≤ k := by exact_mod_cast hk
@@ -187,7 +191,7 @@ theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ)
   have e4 := abs_le.1 hs5'
   have hCtT : Ct * c⁻¹ ≤ Ct * T := mul_le_mul_of_nonneg_left h1c hCt
   rw [abs_le]
-  constructor <;> nlinarith only [e1.1, e1.2, e2.1, e2.2, e3.1, e3.2, e4.1, e4.2, hIS, hJ, hCtT, hKs, hKh, hKw, hCt]
+  constructor <;> nlinarith only [e1.1, e1.2, e2.1, e2.2, e3.1, e3.2, e4.1, e4.2, hIS, hJ, hCtT, hKs, hKh, hKw, hCt, hKq]
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.log_assembly' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
