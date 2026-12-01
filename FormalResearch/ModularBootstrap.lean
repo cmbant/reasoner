@@ -300,6 +300,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Eb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Ups
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Mid
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Csub
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5QAmp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
