@@ -678,6 +678,8 @@ public import FormalResearch.SignUncertainty.FctWarpWinJ1K
 public import FormalResearch.SignUncertainty.FctWarpWinSK
 public import FormalResearch.SignUncertainty.FctWarpWinDiffK
 public import FormalResearch.SignUncertainty.FctWarpWinEK
+public import FormalResearch.SignUncertainty.FctWarpWinMuK
+public import FormalResearch.SignUncertainty.FctWarpWinLipK
 public import FormalResearch.SignUncertainty.FctWarpZeroKSize
 public import FormalResearch.SignUncertainty.FctKernelEdge
 public import FormalResearch.SignUncertainty.FctInnerEdgeK

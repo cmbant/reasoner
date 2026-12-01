@@ -30,10 +30,6 @@ open FormalResearch.SignUncertainty.FctSym FormalResearch.Asymptotics FormalRese
 
 namespace FormalResearch.SignUncertainty
 
-/-- The kind-indexed `warpNu` square-root form (star: `warpNu_eq_sqrt`, definitionally). -/
-lemma warpNuK_eq_sqrt (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) :
-    warpNuK kind K4 ε c L1 α = Real.sqrt ((concreteInnerVK kind) K4 ε c L1 α 0 / warpTauStar) := rfl
-
 /-! ### 1. `outerTheta` curvature cancellation bound on `(0, 1/8]` -/
 
 private lemma mid_deriv_outerTheta_zero {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :

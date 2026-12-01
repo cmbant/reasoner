@@ -63,6 +63,13 @@ theorem fctWarpZeroK_of_solve (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarp
   ⟨h.choose, h.choose_spec.choose, fun _ _ hε hc =>
     ⟨(fctWarpPairK_spec kind h hε hc).1.2.1, (fctWarpPairK_spec kind h hε hc).1.2.2⟩⟩
 
+/-- The kind-indexed zero functional vanishes at the chosen zero pair (`fct:warp-asymp` (1)); the star
+case is `fctWarpI_pair`. -/
+theorem fctWarpI_pairK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) {ε c : ℝ}
+    (hε : kindEps kind ε) (hc : h.choose_spec.choose ≤ c) :
+    fctWarpIK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) = 0 :=
+  (fctWarpPairK_spec kind h hε hc).2.2
+
 /-- **The Cohn--Elkies zero size** (`fct:warp-asymp` (1), `ε = -1`): `T₁^{CE}` and `α^{CE}` of the
 Cohn--Elkies zero pair satisfy `|T₁ − Δ₅| ≤ C c⁻¹`, `|α| ≤ C c^{-2/3}` for `ε = -1`, `c ≥ c₀`. -/
 theorem fctWarpZeroStmtK_ce {K4 : ℝ} (hK4 : 1 ≤ K4) :
