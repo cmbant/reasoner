@@ -200,6 +200,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6LogBD
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6LogSumm
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HeightUp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Tiny
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Stitch
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis
