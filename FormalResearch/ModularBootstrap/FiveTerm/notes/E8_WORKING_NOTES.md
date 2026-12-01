@@ -101,3 +101,48 @@ Steps (each a new leaf module <= 500 lines; names `UpperE8C5*`):
   `UniformEstBuf.and` of the clause with C5.0, giving `UniformEstBuf E8Cl5P`.
 Risks: (1) C5.2 mid-band `WeightHyp` is new analysis (largest); (2) the `[n <= 2 n0] lam` term must be uniform in `n0` (`theta` jump at `n0` is `O(lam)` relative; `sum_{m >= n-n0} 1/m^2 <= 1/(n-n0)`, check it
   is `O(lam)` for the weights actually present); (3) `pair_drift` needs `n >= n_1(C_0, c_0)`: take `R.n0min := n_1` (a `ParamRange` field).  Order C5.0 -> C5.1 -> C5.2 -> C5.3 -> C5.4 -> C5.5; each leaf is a fresh run.
+
+# STATUS (end of run 5): (iii) C5.1 and C5.2 (scale part) DONE; mid-band audit below
+New modules (all built, guarded, in the umbrella after `UpperE8C5Pos`; commits on `lean-fiveu-e8`):
+* `UpperE8C5Alg` (C5.1, DONE, no logs needed): `factor_ratio_sub_one` (`|((x+d)^2+e^2)/(x^2+e^2) - 1| <= 2|d|/|x| + d^2/x^2`),
+  `defectTerm u n k` (= that bound with `x = a_n - a_k`, `d = a_k - u_k`, zero unless `2 <= k, k /= n`), `tail_split` (for `AiryProdTailHypothesis 1 u e`,
+  `e k = 0` for `k > L`, `Summable defectTerm`, `sum' defectTerm <= S`, `airyProdTailExcept 1 n u e a_n = T`:
+  `T = (prod_{k in (Icc 2 L).erase n} (1 + e_k^2/(a_n-a_k)^2)) (1+R)`, `|R| <= exp S - 1`), `pi0_split` (the same for `Pi0 P c n` with
+  `Pi0 = Q_n * (T_comb (1+R)) / (a_1 - a_n)`, `L = 2N`).  Route: multiplicative (finite comb product times a ratio product bounded by
+  `norm_prod_sub_one_le`), so NO positivity of the factors and no `log` summability.  Left for C5.4: `S <= C c^{-1} log c` from `site_data3`
+  (`|a_k - u_k| <= C lam k^{-2/3}`), `UpperE8Dist`/`UpperE8Sums` for the real separations, and `exp S - 1 <= 2S`.
+* `UpperE8C5Ext` (C5.2a): `LogRegOn A` (LogReg on `[1,A]`), `logRegOn_log`, `logRegOn_extend` (global `LogReg`, constant `K(C+1)`, equal on `[1,A/2]`),
+  `ScaleHyp.of_weight`, `extC K C`, `exists_primitive`, `scaleHyp_extend` (global `ScaleHyp` agreeing with `s` on `[1,A/2]`).  Reason: `pair_drift` wants
+  `ScaleHyp`/`WeightHyp` for ALL `a >= 1`, while every interpolation of the design is only controlled on `[1, A]`, `A = k_tip c/4`.
+* `UpperE8C5Scale` (C5.2b): `scale_site` for `nu_0 <= k_tip/16` (so `2N <= A/2`): `C0, c1` (depend on `P0` only), for `c >= c1` a global `ScaleHyp t t1 t2 t3 C0`
+  with `t k = -uSite P0 c k` for `1 <= k <= 2N` and `t a = kappa sigmaHat(chiTilde a)` for real `1 <= a <= 2N` (`t = (kappa/lam) Sfun`, `Ch_S`, `S_sizes`).
+* `UpperE8C5Reg` (C5.2c): `WeightOn A` (WeightHyp on `[1,A]`), `WeightHyp.on`, `.mono`, `.restrict`, `weightOn_extend` (global `WeightHyp`, constant `extC K C`),
+  `WeightOn.mul` (`C+D+2CD`), `.add` (`max C D`), `.const_mul`, `weightOn_comp` (f(x(a)) for `f` regular w.r.t. a gauge `rho` and a curve with `|x'| <= Cx rho/a`).
+
+## Mid-band audit (the "genuinely new input" of C5.2), done this run
+The weight needed by `pair_drift` is `w = s'^2 W`, `W(a) = (eta(a) xj1(a)/chiTilde'(a))^2` with `eta` the real-index height; `s'` is `ScaleHyp` (done) and
+`xj1/chiTilde' = 1 + O(a^-2 + c^-2/3 a^-4/3)` (E1 clause), `chiTilde'` log-regular (`chiTilde_scaleHyp`), `xj1` log-regular (`chiSh_sizes`).  So everything reduces to the
+real-index height `H(a) = Upsilon [R Theta - q + C_I R Theta S1 + C_I S2]` (n0 < a <= N, `Theta = 1 - e^{-A}`, `A = 2^{2/3} tauReg(aOfX x) kappa airySite(a)`, `x = chiTilde a`),
+which must be a `WeightOn` function (then `eta^2 = arcosh(1+H)^2/(2pi)^2` by `LogReg.arcosh`/`exp_weight`).  It DOES hold, and every ingredient has a source in the tree:
+| factor | regularity in x or a | source |
+|---|---|---|
+| `Upsilon` | `log Upsilon = log(1-|a_1|/(kappa airySite a)) - epsTip(x) + |a_1| lam/(kappa langerTau x)` (`tip_exponent_eq`, `UpperE1MidUps`) | `epsTip_eq` + `Psi`, `vx` (`UpperE6Weight`), `airySite_scaleHyp` (`AirySiteCurve`, C0 = 400000), `langerTau` explicit |
+| `R = Rdel(x)` | `|d_x log R| <= 3/rho` and second derivative (`rho = x - xi_*`) | `UpperE6Rder` (`logRdel_deriv_bound`, `logRdel_deriv2_bound`), `T_jets` |
+| `A`, `Theta` | `tauReg(aOfX x) = c^{1/3} sigmaDelta`, two-sided `delta/C <= sigmaDelta <= C delta`, `|d_x|,|d_x^2| <= C c^{1/3} delta` on `|x-xi_*| < r_1` | `UpperTauWindow.tau_window` (two-sided `ContDiffAt`, use it, NOT `ETauReg`, whose domain ends at `xsplit` so the endpoint `a = N` would be one-sided); `Theta` positive-regular since `d_a log A = O(1/a)` and `Theta >= min(1/2,A/2)` |
+| `q` (signed, `|q| <= RTheta/2`) | `CsubUp` C^2 with bounds on `[xi_*-r0, xi_*+r0]` | `UpperCsubHolo.ecsubReg : ECsubReg` (proved, unconditional) |
+| `1/(2 ||F_delta(iy)|| T^{-3/2})` | NOT in the tree as a derivative bound, but elementary: `||F_delta(iy)|| = ||m_delta(iy)|| (1-y^2)/Wslit(y)` (`UpperBandTarget` proof: `||Gout(iy)|| = Wslit y`), `Wslit` explicit (`CombData`), `||m_delta(iy)||^4 = (1+y^2)/(1+(1-delta)^2 y^2)`, `T_xi(x) = y^2` (`TXi_eq`) | NEW calculus (log-derivative `<= C/rho`, second `<= C/rho^2`, uniform in `delta < delta_0`): the one missing analytic input, purely elementary |
+| `S1, S2` | positive sums of powers of `a` with constants `c^{-1} log c`, ... | `WeightOn.add/mul` + `rpow` (to add: `WeightOn.rpow` via `logRegOn_log`) |
+| `q` vs `RTheta` | `H >= RTheta/2 * Upsilon`, so `|H'| <= C (sum of term sizes)/a <= C' H/a` | `E1MidBand` (`qTheta`, `mid_facts`); to add: "`P + q` with `|q^{(j)}| <= P/(2a^j)` is `WeightOn`" |
+Plumbing needed: all of this on `1 <= a <= A'` with `A' >= 2*(4N/3)` and `chiTilde a` in the tip window (`nu_0` small).
+Statement issue to watch (NOT a contract error, but a requirement on the parameter range): the matching jump `theta_k` of the heights at `k = N` (mid formula vs `coshm1II(chiSh k)`) must be `O(c^{-1} log c)`
+relative, as the TeX (b1) assumes (`vartheta_N`).  It holds iff `e^{-A_N} = c^{-(const) K_delta nu_0^{2/3}} <= c^{-1}` i.e. needs `R.Kmin nu` large (`E1MidQsub`: `A >= (kappa_0/C_sigma) c_s L g^2`),
+plus the `Upsilon` cancellation (`(1-|a_1/a_k|) e^{|a_1|/|a_k|(1+..)} = 1 - O(a_k^{-2})`, `a_k^{-2} ~ c^{-4/3}`).  Both are provable from E1MidQsub/E1MidUps; they are an extra obligation of C5.3.
+
+## Revised plan for the next runs
+* C5.2d `UpperE8C5Hgt` (mid-band weight): (1) `WeightOn.rpow`, "P+q" lemma; (2) elementary x-calculus for `||F_delta(iy(x))||^{-1}` (and `Wslit`, `m_delta`);
+  (3) the factors above composed with `chiTilde` (`weightOn_comp`, gauge `rho = x - xi_*`, `chiTilde' <= C_x rho/a` from `tilde_log_deriv`);
+  (4) `W = (eta xj1/chiTilde')^2` and `w = s'^2 W`.  High band `a > N`: `eta^sh(a) = arcosh(1+coshm1II(chiSh a))/(2pi)` from `T_jets` composed with `chiSh` (`chiSh_sizes`),
+  the difference to `chiTilde` is `<= C c^{-1}`-relative by `taper_zeroth` + `T_jets` (`|T'| <= 9/rho`).
+* C5.3 `pair_drift` with `M = min(n/3, 2N-n)` (note `n = 2N` gives `M = 0`: there the claim is `rel >= 1`, so only `Pi0 <= C M_n` is needed); needs `n >= n_1(C0,c0)` = `R.n0min`;
+  Euler product at imaginary argument; far sites `sum_weighted`.
+* C5.4/C5.5 as planned (`airy_energy_asymptotic` for `v'(n)`; `|exp x - 1| <= 2|x|`).
