@@ -1,0 +1,133 @@
+module
+
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell1
+
+/-!
+# FIVE-U assembly A4, cells `2 ≤ n ≤ n_0`: the pointwise comparison
+
+As `UpperA4Cell1` (`cell1_arith`, `cell1_pt`) with the floor of `E8cellLow`, `Re W ≥ C⁻¹ n_0⁻¹ C_I² c^{-1/3} δ`, in place of
+the slope bound of `E8cellFirst`.  With `δ = K_δ c^{-1} log c`, `U ≥ ½ cS c · floor = (cS K_δ C_I²/(2 C n_0)) c^{-1/3} log c`
+and the negative side is `≤ N_0 c^{-1/3} log c`, `N_0 = K(1+V)(C_τ K_δ + 1)`, `V = (|a_{n_0}| + |a_{n_0+1}|)/2`
+(the constant `K` of `neg_bdd_pt` has no `V`-dependence).  The comparison holds as soon as
+`C_I ≥ M + 1`, `M = 2 C n_0 N_0/(cS K_δ)` (`C_I² ≥ C_I ≥ 1`): this is the low-cell threshold `C_I^{low}` of `A4Core`, chosen after `n_0`.
+
+Class: proved.
+-/
+
+@[expose] public section
+
+open Set
+open scoped Real
+
+namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp
+
+open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped UpperA4Cell1 UpperA4Pref
+
+/-- The low-cell threshold for `C_I` (after `n_0`): `M + 1`, `M = 2 C n_0 K(1+V)(C_τ K_δ + 1)/(cS K_δ)`. -/
+noncomputable def ciLow (cS C n0 K V Cτ Kδ : ℝ) : ℝ :=
+  2 * C * n0 * (K * (1 + V) * (Cτ * Kδ + 1)) / (cS * Kδ) + 1
+
+/-- **Low cells, pointwise arithmetic.** -/
+theorem low_arith {cS C n0 CI K V Cτ Kδ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0) (hCI : 1 ≤ CI)
+    (hK : 0 ≤ K) (hV : 0 ≤ V) (hCτ : 0 ≤ Cτ) (hKδ : 0 < Kδ)
+    {c W Pref U H τ : ℝ} (hc : 3 ≤ c) (hU : 1 / 2 * Pref * W ≤ U) (hPref : cS * c ≤ Pref)
+    (hW : C⁻¹ / n0 * (CI ^ 2 * c ^ (-(1 / 3) : ℝ) * (Kδ * c ^ (-1 : ℝ) * Real.log c)) ≤ W)
+    (hH : -(K * (1 + V)) * (c ^ (1 / 3 : ℝ) * τ + c ^ (-(1 / 3) : ℝ)) ≤ H)
+    (hτ : τ ≤ Cτ * c ^ (1 / 3 : ℝ) * (Kδ * c ^ (-1 : ℝ) * Real.log c))
+    (hM : ciLow cS C n0 K V Cτ Kδ ≤ CI) : 0 ≤ U + H := by
+  have hc0 : 0 < c := by linarith
+  have hlog := log_ge_one hc
+  have hlog0 : 0 ≤ Real.log c := by linarith
+  set N0 : ℝ := K * (1 + V) * (Cτ * Kδ + 1) with hN0
+  have hN00 : 0 ≤ N0 := by positivity
+  have hg : 0 < c ^ (-(1 / 3) : ℝ) := Real.rpow_pos_of_pos hc0 _
+  have p1 : c * (c ^ (-(1 / 3) : ℝ) * c ^ (-1 : ℝ)) = c ^ (-(1 / 3) : ℝ) := by
+    have h : c ^ (1 : ℝ) * (c ^ (-(1 / 3) : ℝ) * c ^ (-1 : ℝ)) = c ^ (-(1 / 3) : ℝ) := by
+      rw [← Real.rpow_add hc0, ← Real.rpow_add hc0]; norm_num
+    rwa [Real.rpow_one] at h
+  have p2 : c ^ (1 / 3 : ℝ) * (c ^ (1 / 3 : ℝ) * c ^ (-1 : ℝ)) = c ^ (-(1 / 3) : ℝ) := by
+    rw [← Real.rpow_add hc0, ← Real.rpow_add hc0]; norm_num
+  -- the floor
+  set F : ℝ := C⁻¹ / n0 * (CI ^ 2 * c ^ (-(1 / 3) : ℝ) * (Kδ * c ^ (-1 : ℝ) * Real.log c)) with hF
+  have hF0 : 0 ≤ F := by
+    have : 0 ≤ c ^ (-1 : ℝ) := Real.rpow_nonneg hc0.le _
+    rw [hF]; positivity
+  have hP0 : 0 ≤ Pref := le_trans (by positivity) hPref
+  have hU1 : 1 / 2 * (cS * c) * F ≤ U := by
+    refine le_trans ?_ hU
+    have := mul_le_mul hPref hW hF0 hP0
+    nlinarith only [this]
+  have eU : 1 / 2 * (cS * c) * F = (cS * Kδ * CI ^ 2 / (2 * C * n0)) * (c ^ (-(1 / 3) : ℝ) * Real.log c) := by
+    rw [hF]
+    have : 1 / 2 * (cS * c) * (C⁻¹ / n0 * (CI ^ 2 * c ^ (-(1 / 3) : ℝ) * (Kδ * c ^ (-1 : ℝ) * Real.log c))) =
+        (cS * Kδ * CI ^ 2 / (2 * C * n0)) * (c * (c ^ (-(1 / 3) : ℝ) * c ^ (-1 : ℝ)) * Real.log c) := by
+      field_simp
+    rw [this, p1]
+  -- M < CI ≤ CI²
+  have hMCI : 2 * C * n0 * N0 / (cS * Kδ) ≤ CI ^ 2 := by
+    have h1 : 2 * C * n0 * N0 / (cS * Kδ) + 1 ≤ CI := hM
+    nlinarith only [h1, hCI]
+  have hcoef : N0 ≤ cS * Kδ * CI ^ 2 / (2 * C * n0) := by
+    rw [le_div_iff₀ (by positivity)]
+    have := (div_le_iff₀ (by positivity : 0 < cS * Kδ)).1 hMCI
+    nlinarith only [this]
+  have hpos : 0 ≤ c ^ (-(1 / 3) : ℝ) * Real.log c := mul_nonneg hg.le hlog0
+  have hU2 : N0 * (c ^ (-(1 / 3) : ℝ) * Real.log c) ≤ U := by
+    rw [eU] at hU1
+    exact le_trans (mul_le_mul_of_nonneg_right hcoef hpos) hU1
+  -- the negative side
+  have hτ1 : c ^ (1 / 3 : ℝ) * τ ≤ Cτ * Kδ * (c ^ (-(1 / 3) : ℝ) * Real.log c) := by
+    have h1 := mul_le_mul_of_nonneg_left hτ (Real.rpow_nonneg hc0.le (1 / 3 : ℝ))
+    have e : c ^ (1 / 3 : ℝ) * (Cτ * c ^ (1 / 3 : ℝ) * (Kδ * c ^ (-1 : ℝ) * Real.log c)) =
+        Cτ * Kδ * (c ^ (1 / 3 : ℝ) * (c ^ (1 / 3 : ℝ) * c ^ (-1 : ℝ)) * Real.log c) := by ring
+    rw [e, p2] at h1
+    exact h1
+  have hKV : 0 ≤ K * (1 + V) := by positivity
+  have hneg : K * (1 + V) * (c ^ (1 / 3 : ℝ) * τ + c ^ (-(1 / 3) : ℝ)) ≤ N0 * (c ^ (-(1 / 3) : ℝ) * Real.log c) := by
+    have h1 : c ^ (1 / 3 : ℝ) * τ + c ^ (-(1 / 3) : ℝ) ≤
+        (Cτ * Kδ + 1) * (c ^ (-(1 / 3) : ℝ) * Real.log c) := by
+      nlinarith only [hτ1, mul_le_mul_of_nonneg_left hlog hg.le, hg]
+    have := mul_le_mul_of_nonneg_left h1 hKV
+    rw [hN0]; nlinarith only [this]
+  linarith only [hU2, hneg, hH]
+
+open UpperA4Pref in
+/-- **Low cells, the comparison lemma** (pointwise in `x`): `ĥ_0(x) ≤ u(x)`. -/
+theorem low_pt {cS C n0 K V Cτ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0) (hK : 0 ≤ K) (hV : 0 ≤ V)
+    (hCτ : 0 ≤ Cτ) {P : UpperParams} {c d x Esm Xi τ : ℝ} (hc : 3 ≤ c)
+    (hid : uProf P c d x * Real.exp (c * Lfun x) =
+      (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *
+        kappaComb * (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re *
+          Fexact P.toCutoffParams c x *
+          Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar) + (Esm + Xi)))
+    (hE : |Esm + Xi| ≤ Real.log 2)
+    (hPref : cS * c ≤ PrefA4 P.toCutoffParams c x)
+    (hW : C⁻¹ / n0 * (P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c) ≤
+      (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re)
+    (hH : -(K * (1 + V)) * (c ^ (1 / 3 : ℝ) * τ + c ^ (-(1 / 3) : ℝ)) ≤
+      -hhatProf P c d x * Real.exp (c * Lfun x))
+    (hτ : τ ≤ Cτ * c ^ (1 / 3 : ℝ) * delta P.toCutoffParams c)
+    (hM : ciLow cS C n0 K V Cτ P.Kδ ≤ P.CI) :
+    hhatProf P c d x ≤ uProf P c d x := by
+  have hc0 : 0 < c := by linarith
+  have hWre : 0 ≤ (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re := by
+    refine le_trans ?_ hW
+    have := UpperE1.delta_nonneg P.toCutoffParams (show 1 ≤ c by linarith)
+    have := Real.rpow_nonneg hc0.le (-(1 / 3) : ℝ)
+    positivity
+  have hle := e7_window_lower hc0 hid hE hWre
+  have hmain := low_arith hcS hC hn0 P.one_le_CI hK hV hCτ P.Kδ_pos hc hle hPref
+    (by simpa [delta] using hW) hH (by simpa [delta] using hτ) hM
+  have hexp := Real.exp_pos (c * Lfun x)
+  have : 0 ≤ (uProf P c d x - hhatProf P c d x) * Real.exp (c * Lfun x) := by
+    have e : (uProf P c d x - hhatProf P c d x) * Real.exp (c * Lfun x) =
+        uProf P c d x * Real.exp (c * Lfun x) + -hhatProf P c d x * Real.exp (c * Lfun x) := by ring
+    rw [e]; exact hmain
+  have := nonneg_of_mul_nonneg_left this hexp
+  linarith only [this]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp.low_pt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms low_pt
+
+end FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp

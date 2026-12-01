@@ -370,8 +370,12 @@ exp(-(|a_1|λ/κ) ∂_y𝒦(x, ξ_*) + E_win(x))` with `E_win = E_sm + Ξ`, `|E_
 `C_* = 4π√κ_comb`.  Deviation: `E_win`, `E_sm`, `Ξ` are existentially quantified (`E_sm` is `C^1`, `Ξ` continuous, and the integrand of the last bound is
 interval integrable: otherwise `deriv`/`∫` would be junk `0`), and the identity is stated as an
 identity of positive-free products (no `log`, `W` vanishes at `u_1`); the `dσ̂` integral is `dx` with the
-Jacobian `σ̂'(x)`. -/
-def E7 : Prop := UniformEst fun rs C P c d =>
+Jacobian `σ̂'(x)`.
+*Shell (amendment 3).* `E7` uses `UniformEstBuf` and all its bounds carry the second constant (chosen after `P`): the site
+heights `η_k` of the design depend on `(C_buf, C_I, n_0)` (`E1`'s height constant is chosen after `P`), and the cells
+`n ≤ n_0` (where the E8 bridge weight is not exact) need absolute bounds of size `λ n_0^{1/3}`.  All consumers (A4: `|E_win| ≤ log 2`
+and relative errors `→ 0`; A5: the vacuum constant `CV` at a fixed `P`) only need `c ≥ c_0(P)`. -/
+def E7 : Prop := UniformEstBuf fun rs _C C P c d =>
   let P0 := P.toCutoffParams
   ∃ Esm Xi : ℝ → ℝ, ContDiff ℝ 1 Esm ∧ Continuous Xi ∧
     IntervalIntegrable (fun x => ‖Wtip P c d ((-(kappaComb * sigmaHat P0 c x) : ℝ) : ℂ)‖ * |Xi x - Xi xiStar| *
@@ -395,9 +399,13 @@ def E7 : Prop := UniformEst fun rs C P c d =>
 (i) `|W_D^tip(u; d)| ≤ C (1+|u|)^{-3/2} e(u)` on `ℂ` (`e = airyEnv`);
 (ii) `cts:Wtip-vac`: `∫_ℝ W = -d(1 + O(λ + c'^{-1} log c')) + ∑_{n=2}^{2N} Π_n(0) + O(c'^{-7/3})`, `Π_n(0) ≥ 0`,
 `∑_{n ≤ n_0} Π_n(0) ≤ C' c'^{-1/3} δ` (`C' = C'(C_I,n_0)`, second constant of `UniformEstBuf`);
-(iii) `cts:Pin-asymp` for `n_0 < n ≤ 2N`: relative error `n^{-2} + λ n^{-1/3} + c'^{-1} log c'` plus `λ` for `n ≤ 2n_0` (the `O(λ 1_{n ≤ 2n_0})`
-jump of `cts:tip-shared` (b1) at `n_0`, which is not absorbed into `λ n^{-1/3}` uniformly in `n_0`), and on the taper `N < n` the
+(iii) `cts:Pin-asymp` for `n_0 < n ≤ 2N`: relative error `n^{-2} + λ n^{-1/3} + c'^{-1} log c'` plus `λ n^{2/3}/(n - n_0)` (the jump of `cts:tip-shared` (b1) at `n_0`:
+the sites `k ≤ n_0` have negligible heights while the mid-band weight at `n` is `≍ λ n^{2/3}`, so the pair sum moves `Π_n`
+relatively by `≍ λ n^{2/3}/(n - n_0)`; amendment 2026-12, replacing `λ 1_{n ≤ 2n_0}`, which is false at `n = n_0 + 1` for large `n_0`), and on the taper `N < n` the
 extra relative `1/(2N-n+1)` and the additive `n^{-10/3}` (TeX: only on the taper, line 1074);
+plus the buffer-dependent relative term `C' c'^{-1} log c' / (|n - N| + 1)` (amendment 2026-12: the heights switch at `k = N` from the
+`C_I`-buffered mid formula to the `C_buf`-buffered `coshm1II`, a relative jump `≍ (C_I - C_buf) c'^{-1} log c'`, which enters `Π_n`
+through the pair sum as `θ W/(|n-N|+1)`; the TeX's `O(c'^{-1} log c')` hides this dependence; the absolute `C` is unchanged);
 (iv) `cts:Wtip-local`: the good Airy radius `R_N` and the finite-disc quadrature, for every `A` holomorphic near `|u| ≤ R_N`
 with `|A| ≤ M` on `|u| = R_N`;
 (v) `cts:Wtip-tail`: the two-term tail beyond `σ_split`.  The perturbed `cts:Wtip-tail`/`Wtip-vac` can be dropped by a
@@ -414,8 +422,9 @@ def E8 : Prop := UniformEstBuf fun _ C C' P c d =>
   (∀ n : ℕ, P.n0 < n → n ≤ 2 * N →
       |Pi0 P c n - (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) *
           (coshm1 P c n)| ≤
-        C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
-            (if n ≤ 2 * P.n0 then lam c else 0) + (if N < n then 1 / ((2 * N - n : ℝ) + 1) else 0)) *
+        (C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
+            lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0) + (if N < n then 1 / ((2 * N - n : ℝ) + 1) else 0)) +
+          C' * (c⁻¹ * Real.log c / (|(n : ℝ) - N| + 1))) *
           ((1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n) +
         (if N < n then C * (n : ℝ) ^ (-(10 / 3) : ℝ) else 0)) ∧
   (∃ R : ℝ, |airyZero N| < R ∧ R < |airyZero (N + 1)| ∧

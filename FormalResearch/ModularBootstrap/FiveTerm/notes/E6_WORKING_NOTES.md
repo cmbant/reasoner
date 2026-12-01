@@ -374,3 +374,262 @@ STATEMENT ISSUES / NOTES
  ORDER OF WORK: (1) generalise s5_chiTilde to a0 >= nu0 c/(2R) [small]; (2) vs_phase [small]; (3) log_BD / pair-factor lemma (C) [medium; check UpperE6Euler/Real for the exact pair formula];
  (4) the stitching D2-D4 (cellR sums to integrals; ranges K1+1..n-L-1 | n-L..n-j-1 | hole | n+j+1..n+L | n+L+1..inf) [medium-large];
  (5) S1h heights (G) [large]; (6) assembly E + exp/log + normalisation [medium]; (7) continuity H [medium].
+
+# ===== Run 10 (s5 generalised, vs_phase, pair-factor log, log_bdw; S1h analysed) =====
+Commits on lean-fiveu-e6 (all `lake build` OK, guards [propext, Classical.choice, Quot.sound], umbrella imports added, umbrella not built):
+- UpperE6S5Rate/S5Tilde: `rhs_bound` gets a window ratio parameter `(Λ) (hΛ : 0 ≤ Λ)` (hyp `a1 - a0 ≤ Λ ρ0`, was 16); `rate_num` gets `q`;
+  `s5_chiTilde P hν (q) (hq : 0 < q)` : ∃ K c1, ... ∀ a0, ν0 c/q ≤ a0 → a0 ≤ N → |∫_{a0}^{2N} (realLogT x χ̃ - realLogT x χsh)| ≤ K log c / c.
+  (old statement = q = 4; no other user.)  Use q = 2R for a0 = K1+1/2, K1 = floor(N/R)-1 (needs ν0 c/q <= K1+1/2: K1+1/2 >= N/R - 1/2 >= ν0 c/R - 3/2: take q = 2R and c large).
+- UpperE6VsPhase: `vs_offset`, `vs_phase` (ScaleHyp s, n:ℕ, 2<=n, |a-n|<=1/2: |cos(2π (s n - s a)/s1 n) - cos(2π a)| <= π C0 (1+e^C0)/(2n)).
+  With aTilde_spec (a~ = aTilde, χ̃ a~ = x, n = round a~) this is the 'vs -> a~' step F of the plan; cos(2π a~) = cos(2π frac a~) (cos_frac_sub) and mc_chiTilde give cos(2π Mc + π/2).
+- UpperE6PairLog: `pairQ_log_corr` (x0>0 ⇒ ∃ C, ∀ χ≥0, x≥x0, x≠χ, |ε|<=1/8: Q>0 and |log Q(χ,ε,x) - 2 realLogT x χ - log(1+ε²/(x-χ)²)| <= C ε²) [+ helpers sinh_le_mul_cosh, log_sinh_corr].
+- UpperE6LogBD: `prod_eq_exp_tsum`, `log_bdw` (x>chi1, |e_k|<=1/8, Q_k>0 all k, Summable log Q_k  ⇒  BDw e x = r real >0, log r = realLogT x chi1 + Σ' log Q_k).
+  TODO small: Summable (log Q_k) from Summable e_k² + Summable realLogT x χ̃_k (the latter from Summable exp(-π χ̃_k): |log tanh a tanh b| <= C e^{-2 min}); Q_k>0 off nodes (pairQ_log_corr gives it for x≠χ̃_k, x>=ξ*).
+
+## S1h analysis (goal 2) -- RESULT
+* The LOWER half is ALREADY in the tree: `coshm1_ge_II` (UpperE6Height): coshm1II P c (χ̃ k) <= coshm1 P c k for N < 2k, k <= N (ν0<=ν*, Kδ>=Kmin(ν0), C_I>=2C_buf+8).  The floor needs only this
+  (monotone comparison, `bd_ge_comparison`, with e_k := 0 for k <= N/2 -- K1' := floor(N/2) -- e_k := ε_II,k (k in (N/2,N]), e_k := ε'_k (k>N)).  So the floor does NOT need the heights for k in (K1, N/2]
+  where K1 = floor(N/R)-1 of tip_sum_rule: K1 only enters the tip sum/real-log blocks D1-D5, which use zero widths.  The comparison comb has zero widths on k<=N/2, which is what the TeX does up to the O(c^-1) S1t error.
+  Do NOT generalise coshm1_ge_II to N < R k: it would need Kδ >= Kmin(ν0/R), an extra hypothesis on P that the E6 quantifiers do not supply.  (The TeX statement 'K_1 = floor(N/2)' is the zero-width cut; it is independent of the tip-sum K1.)
+* The `[0, ...]` lower end: the floor needs exactly ε_k >= ε_II,k (this lemma); nothing else.
+* The UPPER half (`coshm1 k - coshm1II(χ̃ k) <= C c^-1 log c`, additive) is needed only by the TWO-SIDED clause and is NOT in the tree.  Plan (mirror of coshm1_ge_II, ~300 lines): Υ <= (1+η')/(1+ε) via `(1-u)e^{w} <= e^{u t'}` and
+  e^{-ε} <= 1/(1+ε) (needs the two-sided Langer τ bound `airySite_two_sided` lower side: w <= u/(1-t)), Θ <= 1, |q_sub| <= Q c^-3 R, S1 <= C c^-1, S2 <= C c^-1 (S2 additive, not relative to R), R <= √2 -- all terms absorb into C c^-1 log c additively.
+  Additive error is enough: the pair shifts are Σ_m C c^-1 log c/(n-N+m+1)².
+* TeX check: `cts:regionII-floor` proof (constant_term_slit_strip.tex ~l.1031) states exactly this: lower floor from monotone comparison, 0 <= η_k²-η_II,k² <= C(C_I)c^-1 log c from the C_I vs C_buf buffer.
+* S1t (heights <= tiny for k <= N/2 in the 2-sided clause): ε'_k² <= C λ³ from E1 (η² <= C λ k^{2/3}, 1/Mc' <= C λ k^{-1/3}); not started.
+
+## Remaining S8 (updated)
+ F2 WeightHyp: ALREADY PROVED (Run 10 notes were wrong): `weightHyp_wSharp` (UpperE6Weight) gives WeightHyp w w1 w2 C0 with w a = (etaSharp P c a * xj1 P0 c a)^2, etaSharp = arcosh(1+coshm1II(chiTilde a))/(2 pi) = eta_II;
+ D2-D4 stitching; summability of log Q_k (above); exp/normalisation; continuity step H; floor_of_comparison.
+ Pair-factor interface: log Q_k = 2 F_k + log(1 + e_k²/(x-χ̃_k)²) + O(e_k²); hole_glue's pair sum is log(1 + w(1+θ)/(s-x)²) with w=e² at the window (θ=0 if e_k² = w_k), and Σ_k e_k² = O(c^-1 log c) is needed for the O(e²) remainders (e_k = 0 for k<=N/2; ε_II,k ≈ η_II ℓ_k beyond: Σ ε² ≈ c^-1 ∫ η²/(1+x) dx).
+
+# ===== Run 11 (log Q_k summability, S1h upper half, S1t, stitching D2-D4) =====
+Commits on lean-fiveu-e6 (all `lake build` OK per module, guards [propext, Classical.choice, Quot.sound], umbrella imports added, umbrella not built):
+- UpperE6LogSumm: `abs_combH_le`, `summable_realLogT_chiTilde` (Summable k => realLogT x (chiTilde (k+2)), x >= 0), `pairQ_summable`
+  (x0>0, x>=x0, x != chiTilde(k+2) all k, |e_k|<=1/8, Summable e_k^2  =>  (all Q_k>0) and Summable (log Q_k)): the hypotheses hq, hs of `log_bdw`.
+- UpperE6HeightUp: `upsilon_upper` (Upsilon <= (1+4 u t)/(1+eps) given tau >= lam s (1-t)), `height_alg_up`, `S12_upper` (S1,S2 <= A c^-1 log c on nu0 c/3<=k<=c),
+  `coshm1_le_II` (same hyps as coshm1_ge_II): coshm1 P c k - coshm1II P c (chiTilde k) <= C * (c^(-1) * log c), N<2k, k<=N.  Together with coshm1_ge_II: 0 <= diff <= C c^-1 log c.
+  UpperE6Height `site_inputs` gained a last conjunct: lam c * (|a_k|/kappa) * (1 - T0 c^-1) <= langerTau (chiTilde k) (only user is coshm1_ge_II/coshm1_le_II).
+- UpperE6Tiny: `eta_nonneg`, `epsPrime_sq_le` (P0): ∃ K c1, ∀ Q over P0, c>=c1, 1<=k<=kTip c/4, M>=0, eta^2 <= M lam k^{2/3}  =>  epsPrime^2 <= K^2 M lam^3.  (epsPrime = eta * xj1 literally.)
+  Use with E1's `eta^2 <= C lam k^{2/3}` (n0<k<=2N) and `eta^2<=lam` (k<=n0) taking M = max(C,1): S1t. Sum over k<=N: O(N lam^3)=O(c^-1).
+- UpperE6Stitch: `cellF`, `sum_pairs`, `cells_range/Icc/right/left/tail`, `stitch_total` (abstract F, IntegrableOn F (Ici (k0-1/2))): exact identity gluing
+  [k0..n-L-1] cellF + pairs (j,L] cellF + tail cellF + hole block (2(F n + sum_{m<=j}...) - 2 int_hole) to 2(sum_{[k0,n+L]} F + tsum tail F) - 2 int_{Ioi(k0-1/2)} F.
+- UpperE6StitchTilde: `stitch_chiTilde` (s3_chiTilde inputs; F = realLogT x ∘ chiTilde, L=(n-1)/2, 1<=j<=L, 2<=k0, k0+L+1<=n, IntegrableOn F (Ici (k0-1/2))):
+  |2(sum_{Icc k0 (n+L)} F + tsum_m F(n+L+1+m)) - 2 int_{Ioi(k0-1/2)} F - HOLE| <= 2K/(k0-1) + 2K(1/j + (1+log n)/n + n s1^2 + s1) + 2K/n, HOLE = left side of hole_glue (M=j) without pair sum.
+- UpperE6HoleInst: `scaleHyp_mono`, `weightHyp_mono`, `hole_hyps` (common C0, c1: ScaleHyp for chiTilde and WeightHyp for w=(etaSharp xj1)^2, for every UpperParams over P0).
+
+NEXT STEPS (S8 assembly)
+ 1. Instantiate hole_glue with s=chiTilde, s1=deriv chiTilde, w from hole_hyps, M=j (j = floor(c/log c); 3<=j, j+1/2<=n/2; Wb = w n / s1 n^2 <= c0: needs eta_II(chiTilde n)^2 xj1^2/s1^2 = bounded: s1 = chiTilde' ~ xj1*(1+..); c0 from E1 sizes),
+    n1 <= n.  hole_glue's pair sum uses theta with e_k^2 = w(k)(1+theta(k)): theta = 0 for the comparison comb e_k = etaSharp xj1 (k>N/2.. check range), and theta for epsPrime.  Combine with stitch_chiTilde: |X + pairsum - G| <= B1 + B2.
+    IntegrableOn F (Ici (K1+1/2)): F = realLogT x (chiSh) on Ioi 2N (thetaPot_split gives integrable on Ioi 1 for chiSh) and s5_chiTilde's integrability on [a0,2N] (check statement), union.
+ 2. Pair-factor outside the hole: Sum_k log(1+e_k^2/(x-chiTilde_k)^2) for |k-n|>j and the O(e_k^2) remainders of pairQ_log_corr: <= C Σ e_k^2 (|x-chi|>=s1 m/2 away from hole; far: >=1) = O(c^-1 log c); needs Σ e_k^2 bound (≈ c^-1 ∫ eta^2/(1+x)).
+ 3. tip block: tip_sum_rule for {1,2..K1} (log_bdw's realLogT x chi1 + first terms), s5_chiTilde (q=2R) for ∫_{K1+1/2}^{2N}, thetaPot_split; assemble log(r e^-Theta); exp; continuity (Step H); floor_of_comparison.
+ 4. summable e_k^2 for the comb used (needed by pairQ_summable): e_k = 0 (k <= N/2), etaSharp*xj1 k beyond (k>N: tail ~ exp decay via eta_II ~ e^{-..}? check) -- NOT YET DONE.
+
+# ===== Run 12 (hole_stitch = hole_glue + stitch_chiTilde instantiated; weighted pair lemmas; log decomposition) =====
+Commits on lean-fiveu-e6 (each module `lake build` OK, guards [propext, Classical.choice, Quot.sound], umbrella imports added, umbrella not built):
+- UpperE6HoleSize: `mc_growth_up`, `s1_size` (P0 hν): ∃ A c1, c ≥ c1, a ≥ Nsplit ⇒ 0 < xj1 a, xj1/2 ≤ χ̃' a ≤ 3/2 xj1 a, χ̃' a ≤ A/c, a χ̃'(a)² ≤ A/c.
+- UpperE6HoleAux: `log_le_two_sqrt`, `div_log_ge(_of)` (T ≤ c/log c for c ≥ 4T²+2), `floor_inv_le`, `log_div_anti`, `etaSharp_le` (P : UpperParams): c ≥ c1, x > ξ* ⇒ 0 ≤ arcosh(1+coshm1II P c x)/(2π) ≤ 2.
+- UpperE6FInt: `realLogT_continuousAt`, `integrableOn_F` (abstract ScaleHyp s; pieces [a0,p] cont., [p,q] hole interval integrable, tail), `F_tail_integrable` (χ̃ = χsh beyond 2N + thetaPot_split).
+- UpperE6HoleInst: renamed `scaleHyp_mono/weightHyp_mono` -> `scaleHyp_enlarge/weightHyp_enlarge` (name clash with UpperE6Far).
+- UpperE6HoleStitch: defs `cmbW P c a := (etaSharp P c a * xj1 P0 c a)^2`, `holePair P c x n M`, `holeEuler P c x n`; theorem **`hole_stitch`** (GOAL 1 DONE):
+  P : UpperParams, hν. ∃ K c1, ∀ c ≥ c1, x > ξ*, n:ℕ with Nsplit ≤ n, χ̃(n-1/2) ≤ x ≤ χ̃(n+1/2), cos(2π ς) ≠ 1 (ς = (χ̃ n - x)/χ̃' n),
+  k0 ≥ 2, c/log c ≤ k0 - 1, k0 + (n-1)/2 + 1 ≤ n:
+  |2(Σ_{Icc k0 (n+L)} F + Σ'_m F(n+L+1+m)) - 2∫_{Ioi(k0-1/2)} F + holePair P c x n ⌊c/log c⌋ - holeEuler P c x n| ≤ K log c / c,
+  F = realLogT x ∘ χ̃, L = (n-1)/2; integrability of F is proved inside. Here the pair weights are e_k² = cmbW k exactly (θ = 0), j = ⌊c/log c⌋.
+- UpperE6PairLog: **`pairQ_log_corr_w`**: |log Q - 2 realLogT x χ - log(1+ε²/(x-χ)²)| ≤ C ε²/(1+(x-χ)²) (x ≥ x0 > 0, χ ≥ 0, x ≠ χ, |ε| ≤ 1/8);
+  `pairQ_log_corr` re-derived from it (same statement).
+- UpperE6LogSumm: **`pairQ_summable_w`**: hypothesis Summable (k ↦ e(k+2)²/(1+(x-χ̃_{k+2})²)) instead of Summable e²; `pairQ_summable` re-derived.
+- UpperE6LogSplit: `tsum_shift_split`, `sum_Icc_split`, **`log_comb_decomp`** (x0>0, x ≥ x0, x > chi1, |e_k| ≤ 1/8, weighted-summable widths, x ≠ χ̃_k, 1 ≤ K1 ≤ M):
+  BDw e x = r > 0 and log r = f(χ1) + 2Σ_{Icc 2 K1}F_k + 2(Σ_{Icc (K1+1) M}F_k + Σ'_m F(M+1+m)) + Σ'_k (log Q_{k+2} - 2 F_{k+2}).
+
+## KEY FINDING (statement issue in earlier plan): Σ e_k² DIVERGES for the true comb
+ ε'_k = η_k/M_c'(χ^sh_k) with η_k -> η_∞ > 0 (R_δ(x) -> const as y(x) -> 1 for x -> ∞), M_c' ≍ c(1+x), x_k ≈ sqrt(2k/c):  ε'_k² ≍ 1/(c k), so Σ ε'_k² = ∞ (log divergent);
+ the product B_D converges only because T_χ(x) -> 1 like e^{-πχ}.  So `pairQ_summable` (needs Summable e²) is NOT applicable to the comb; the plan's "Σ e_k² = O(c^-1 log c)" is false as stated.
+ FIX DONE: weighted `pairQ_log_corr_w`/`pairQ_summable_w`/`log_comb_decomp` (weights 1/(1+(x-χ̃_k)²), valid for any x ≥ x0 > 0).
+ What is needed instead (Goal 2 remainder) is   Σ_{k+2 ∉ [n-j, n+j]} e_k²/(1+(x-χ̃_k)²) ≤ K log c / c   (plus summability of the same weighted series, hypothesis of log_comb_decomp):
+ e_k = 0 (k ≤ N/2), e_k² ≤ 4 xj1(k)² (η ≤ 2) beyond.  Estimate: near block 0<|m|, j<|m|<=n/2: χ̃_{n±m} - x ≥ κ s1(n)(|m|-1/2) (ScaleHyp: s1 varies by ≤ e^{C0} on |a-n| ≤ n/2) and xj1(n±m) ≤ C s1(n) ⇒ terms ≤ C/m², Σ_{m>j} ≤ C/j ≤ C log c/c;
+ far block (k ≥ 2n, or k ≤ n/2): xj1(k)² ≲ 1/(c²(1+χ_k)²), |x-χ̃_k| ≳ χ_k, χ_k² ≳ k/c  (use `mc_growth`, `mc_growth_up`, ray_bounds as in s1_size) ⇒ Σ ≲ Σ 1/k² ≲ 1/n.
+ The hole terms themselves of the series are exactly holePair (log(1+e²/d²) parts) + remainder ≤ C Σ_{|m|≤j} cmbW/(1+d²) ≤ C (2j+1) A²/c² · 4 = O(1/(c log c)) (cmbW ≤ 16 s1², s1 ≤ A/c).
+## STATEMENT ISSUE 2 (θ mismatch, for the comb actually used)
+ hole_stitch is for e_k² = cmbW(k) = (η_II(χ̃_k) xj1(k))² (θ = 0).  The floor needs e_k ≤ ε'_k (bd_ge_comparison) with ε'_k = η(coshm1 k) xj1(k)·(1/M_c'(χsh) literally), where for N < k the height is coshm1II(χ^sh_k) (NOT χ̃_k), so for N < k ≤ 2N,
+ e_k = min(etaSharp xj1, ε'_k) or e_k = ε'_k has θ_k = e_k²/cmbW_k - 1 ≠ 0, |θ_k| ≲ |χ̃_k - χ^sh_k|·(d/dx log coshm1II) (E1: |χ̃-χsh| ≤ Cλ(a^{-4/3}+c^{-2/3}a^{-2/3})).  For k > 2N, χ̃ = χsh: θ = 0.
+ => if the cell n lies in (N/2... 2N + j], `hole_stitch` must be generalised with θ (hole_glue already carries θ: extra term C Σ w|θ|/(s1² m²)).  If n > 2N + j: hole_stitch as is.  For the floor with the comparison comb e_k := etaSharp·xj1 (k in (N/2,N]) and ε'_k (k>N): ε'_k = η xj1 with η = etaSharp exactly iff k > 2N.
+ Simplest route: take e_k := etaSharp P c k * xj1 (k > N/2) and PROVE e_k ≤ ε'_k: for k ≤ N this is coshm1_ge_II (coshm1II(χ̃_k) ≤ coshm1 k); for N < k ≤ 2N need coshm1II(χ̃_k) ≤ coshm1II(χsh_k) -- NOT TRUE in general; so instead generalise hole_stitch with a θ bound (|θ_k| ≤ Cθ λ-type) -- decide next run.
+## Other
+ * hole_stitch's c1 depends on P (Cbuf via etaSharp_le); that is fine (UniformEstBuf shell has C' after P).
+ * `log_bdw`/`log_comb_decomp` need hq via pairQ_summable_w: requires x ≠ χ̃_k ∀k≥2 (hne), i.e. excluded points x = χ̃_k (continuity step H later).
+
+## NEXT STEPS (exact), in order
+ N1. `width_sum_out` (above) + Summable of the weighted series (hypothesis he2 of log_comb_decomp / pairQ_summable_w) for e = comb widths. Needs xj1 bound for N/2 < k < N too: s1_size is for a >= Nsplit; either re-run s1_size's argument with ν0/4 (replace N by ν0 c/4 in hlow) or use the E1 bound ε'_k ≤ Cλ.
+ N2. θ-generalisation of hole_stitch (see Statement issue 2) OR proof that cmbW comb is ≤ ε' on the needed range.
+ N3. Assembly: log r - Θ(x) where Θ = Ttip + 2∫_{Ioi 1} F_sh (thetaPot_split):
+     log r = f(χ1) + 2Σ_{2..K1}F + [2Σ_{K1+1..n+L}F + 2Σ'tail] + Σ'(width corr)
+     tip_sum_rule (K1 := ⌊N/R⌋-1; R from tip_sum_rule, need R*(K1+1) ≤ N, c ≤ M K1, |d| ≤ ...):  f(χ1)+2Σ_{2..K1}F = Ttip + 2∫_1^{K1+1/2}F_sh - 3/2 f(ξ*) + epsTip + O(1/c)
+     s5_chiTilde q = 2R, a0 = K1+1/2: |∫_{a0}^{2N}(F - F_sh)| ≤ K log c/c;  F = F_sh beyond 2N (F_tail lemma identity);
+     hole_stitch with k0 = K1+1: 2(Σ_{k0..n+L}F+Σ'tail) - 2∫_{Ioi(k0-1/2)}F = holeEuler - holePair + O(log c/c);
+     width corrections = holePair + O(log c/c) [N1].
+     => log r - Θ = -3/2 f(ξ*) + epsTip + holeEuler + O(log c/c)   (class: assembly of proved lemmas).
+     Needs: ∫_{Ioi(K1+1/2)} F_sh = ∫_{Ioi 1} F_sh - ∫_1^{K1+1/2} F_sh (integrable: thetaPot_split), and Ioi(k0-1/2) split at 2N.
+ N4. exponentiate: r e^{-Θ} = 2 T_{ξ*}^{-3/2} e^{epsTip}(cosh 2π√W - cos 2πς)(1+O(log c/c)); √W vs η_II: W = cmbW n/s1² = (η xj1/s1)², xj1/s1 = 1+O(n^-2+c^-2/3 n^-4/3) (taper_deriv ratio) so |√W - η_II| ≲ c^-1; cos 2πς vs cos(2π(ã - floor ã)) via `vs_phase`/`aTilde_spec`; normalisation `combAmp = 2‖F_δ(iy)‖T^{-3/2}`.
+ N5. continuity step H (excluded x = χ̃_k), then `floor_of_comparison` (needs e_k ≥ 0, e_k ≤ ε'_k) and the two-sided clause (e = ε', needs S1h upper `coshm1_le_II` which is DONE (HeightUp) for the 0 ≤ η_k² - η_II² ≤ C log c/c / c term).
+
+# ===== Run 13 (hole_stitch with theta; N1 out_sum; s1_size_low) =====
+Commits on lean-fiveu-e6 (each module `lake build` OK, guards [propext, Classical.choice, Quot.sound], umbrella import for OutSum added, umbrella not built):
+- UpperE6HoleStitch: **`hole_stitch` now carries θ** (N2 DONE): `∃ K Cθ c1, ∀ c ≥ c1, ∀ θ : ℝ → ℝ, ∀ x > ξ*, n ≥ Nsplit, cell, cos(2πς) ≠ 1,
+  (∀ m ∈ Icc 1 ⌊c/log c⌋, 0 ≤ 1+θ(n+m) ∧ 0 ≤ 1+θ(n-m)), k0, ...: |2(Σ..+Σ'..) - 2∫ + holePair P c x n j θ - holeEuler P c x n| ≤ K T + Cθ * thetaCost P c n j θ`,
+  T = log c / c, j = ⌊c/log c⌋.  holePair has pair weights `cmbW(n±m)*(1+θ(n±m))` for m ≥ 1 and the CENTER weight `cmbW n` (no θ at n!).
+  thetaCost = Σ_{m ≤ j} (cmbW(n+m)|θ(n+m)| + cmbW(n-m)|θ(n-m)|)/(χ̃'(n)² m²).  (holePair/ holeEuler args changed: holePair has a θ argument.)
+- UpperE6HoleSize: **`s1_size_low`** (same as s1_size with hypothesis `ν0 c/4 ≤ a` instead of `Nsplit ≤ a`); `s1_size` is now a corollary.
+- UpperE6OutSum: `g_near_right/left` (s1(k)²/(s_k-x)² ≤ 4e^{4C0}/m², 1 ≤ m ≤ n/2), `g_far_right/left` (≤ B²/(θ²k²), k ≥ 3n/2 resp. amin ≤ k ≤ n/2; via `growth_of_lower`),
+  `refl_sum(_aux)`, **`out_sum`** (N1 core, abstract ScaleHyp/TailHyp B/LowerHyp b amin, x>ξ*, n ≥ 6, 2amin ≤ n, cell, j ≥ 1):
+  ∃ K ≥ 0: (∀ klow ≥ 2, amin ≤ klow, j+1 ≤ n: Σ_{k ∈ Icc klow (n-j-1)} s1 k²/(s k - x)² ≤ K(1/j + 1/(klow-1))) ∧ Summable (m ↦ s1(n+j+1+m)²/(s(n+j+1+m)-x)²) ∧ Σ' ≤ K(1/j+1/n).
+  So with e_k² ≤ B' s1(k)² the width-correction remainder outside the hole is O(1/j + 1/klow) = O(log c/c)  (klow ≈ ν0 c/4).  Inputs for chiTilde: chiTilde_scaleHyp/hole_hyps (ScaleHyp), tailHyp_chiTilde (TailHyp), lowerHyp_chiTilde (LowerHyp b amin).
+
+## DECISIONS (Run 13)
+ * θ route taken as guided: comparison comb widths e_k² = cmbW k (1+θ_k); for k ≤ N: e_k = etaSharp·xj1 (θ=0) [floor, N/2 < k ≤ N, via coshm1_ge_II]; for k > N: e_k = ε'_k true widths, θ_k = ε'_k²/cmbW_k - 1 (cmbW > 0 by WeightHyp.pos of weightHyp_wSharp).
+   θ = 0 for k > 2N.  Two-sided clause: e = ε' throughout, θ_k = ε'²/cmbW - 1 for k in (N/2,N] is (η_k² - η_II²)/η_II² ... only the ADDITIVE form is needed: cmbW|θ| = xj1²|η_k² - η_II²| ≤ xj1² C T (coshm1_le_II/ge_II; η² Lipschitz in coshm1: d(arcosh(1+r)²)/dr ≤ 2) , thetaCost ≤ Σ 4 C T s1² ... /(s1² m²)·(xj1/s1)² ≤ 8C T·Σ1/m² = O(T).
+ * thetaCost estimate (NOT YET PROVED, shared-lemma candidate with E8): for N < k ≤ 2N: |ε'_k² - cmbW_k| ≤ C xj1(k)² T, i.e. |coshm1II(χsh_k) - coshm1II(χ̃_k)| ≤ C T  [|χ̃-χsh| ≤ Cλ(a^{-4/3}+c^{-2/3}a^{-2/3}) from E1, and a Lipschitz bound for coshm1II = R/(1+ε)+CbufRT in x: from hasDerivAt_logRdel (UpperE6Rder) and epsTip derivative, |d/dx| ≲ 1; then arcosh(1+r)² is 1/(2π²)-Lipschitz-ish].  Needed bound on thetaCost: Σ_m cmbW|θ|/(s1² m²) ≤ (sup_k (xj1/s1)² C T) Σ 1/m² ≤ 8 C T.
+ * CENTER weight: holePair uses cmbW n at k = n.  If e_n² = cmbW n (1+θ_n) then |log(1+e_n²/d²) - log(1+cmbW n/d²)| ≤ 2|θ_n| (θ_n ≥ -1/2), so the assembly needs |θ_n| ≤ C T as well (same lemma).
+ * Weighted tail: DONE in the strong form: out_sum bounds Σ e_k²/d_k² (unweighted by 1/(1+d²)) outside the hole, so the weighted summability of log_comb_decomp (he2) follows from Summable of the same terms (1/(1+d²) ≤ 1/d²) plus finitely many hole terms; and Σ_{k ≥ klow} no 'divergence of Σ e²' issue since out_sum's far blocks give 1/k².
+
+## REMAINING FOR THE ASSEMBLY (exact statements, next run)
+ N1b `width_corr` (glue lemma, ~200 lines): P, hν. ∃ K c1 Cq..., ∀ c ≥ c1, x > ξ*, n ≥ Nsplit in cell, j = ⌊c/log c⌋, klow with ν0 c/4 ≤ klow, 2 ≤ klow, amin ≤ klow (amin from lowerHyp_chiTilde), e : ℕ → ℝ with
+     (E0) e k = 0 for k < klow,  (E1) e k² ≤ 4 xj1(k)² for k ≥ klow,  (E3) e k² = cmbW k (1+θ k) for n-j ≤ k ≤ n+j, with 1+θ ≥ 0 and |θ n| ≤ T, x ≠ χ̃_k ∀k:
+     Summable (k ↦ e(k+2)²/(1+(x-χ̃_{k+2})²))  ∧  |Σ'_k (log Q_{k+2} - 2F_{k+2}) - holePair P c x n j θ| ≤ K T + (hole remainder: Cq Σ_hole e²/(1+d²) ≤ Cq (2j+1) 16 (A/c)² = O(1/(c log c))) + 2|θ n|.
+   Proof plan: (log Q - 2F) = log(1+e²/d²) + R, |R| ≤ Cq e²/(1+d²) (pairQ_log_corr_w, needs x ≥ x0 = ξ*/… >0, |e| ≤ 1/8 [e ≤ 2 xj1 ≤ 4 s1 ≤ 4A/c]); split tsum_shift_split at M=n+j; outside parts: |τ_k| ≤ (1+Cq) e²/d² ≤ (1+Cq)·16 s1²/d² (s1_size_low: xj1 ≤ 2 s1), sum by out_sum (left block Icc klow (n-j-1), right block Ici (n+j+1)); hole block: Finset.sum over Icc (n-j) (n+j) = f n + Σ_{m=1}^{j} (f(n+m) + f(n-m)) (reindex) matches holePair.
+ N3 assembly (statement): log r - Θ(x) = -(3/2) f(ξ*) + epsTip c x + holeEuler P c x n + O(T), from log_comb_decomp (K1 := ⌊N/R⌋ - 1, M := n + (n-1)/2), tip_sum_rule, s5_chiTilde (q=2R), thetaPot_split, hole_stitch (k0 = K1+1), width_corr.  Note the floor of integrals: ∫_{Ioi(k0-1/2)} F = ∫_{[k0-1/2,2N]} F + ∫_{Ioi 2N} F with F = F_sh beyond 2N (F_tail_integrable / integrableOn_F pieces) and Θ = Ttip + 2∫_{Ioi 1} F_sh (thetaPot_split).
+ N4 exponentiate: r e^{-Θ} = 2 T_{ξ*}(x)^{-3/2} e^{epsTip}(cosh 2π√W - cos 2πς)(1+O(T)); W = cmbW n/s1²; √W vs η_II: (xj1/s1) = 1+O(n^-2+c^-2/3 n^-4/3) (taper_deriv) ⇒ |√W - etaSharp| ≲ 1/c; cos 2πς vs cos 2π(ã - floor ã) via vs_phase/aTilde_spec.
+ N5 continuity (excluded x = χ̃_k) + floor_of_comparison + two-sided clause.
+
+## Run 13, later commits
+- UpperE6HoleIdx: `hole_reindex` (Σ_{Icc (n-j)(n+j)} f = f n + Σ_{m∈Icc 1 j}(f(n+m)+f(n-m)), j ≤ n), `Icc_split3`, `tau_split`
+  (Σ'τ(k+2) = Σ_{Icc klow (n-j-1)}τ + Σ_{Icc (n-j)(n+j)}τ + Σ'_m τ(n+j+1+m), hz : ∀ k, 2 ≤ k → k < klow → τ k = 0), `log_ratio_close`, `tau_pt`.
+- UpperE6OutSum: `out_sum` now has the explicit constant `outK C0 B b` (uniform in c).
+- UpperE6WidthCorr: **`width_corr`** (N1b DONE): P, hν ⇒ ∃ K c1, ∀ c ≥ c1, x > ξ*, n ≥ Nsplit in cell n, e : ℕ → ℝ, θ : ℝ → ℝ with
+  (E0) e k = 0 for k < Nsplit/2+1 (nat div), (E1) e k² ≤ 4 xj1(k)² for k ≥ Nsplit/2+1, (E3) e k² = cmbW P c k (1+θ k) for n-j ≤ k ≤ n+j (j = ⌊c/log c⌋₊), |θ n| ≤ 1/2, hne : ∀ k, x ≠ χ̃_{k+2}:
+  Summable (k ↦ e(k+2)²/(1+(x-χ̃_{k+2})²))  ∧  |Σ'_k (log Q_{k+2} - 2 realLogT x χ̃_{k+2}) - holePair P c x n j θ| ≤ K T + 2|θ n|.
+  (Inputs: out_sum, s1_size_low, hole_hyps/tailHyp_chiTilde/lowerHyp_chiTilde, pairQ_log_corr_w.)  Note: for the floor, (E0) cut is Nsplit/2+1, matching 'e_k := 0 for k ≤ N/2'.
+- UpperE6HoleStitch: `hole_stitch` now also concludes `IntegrableOn (t ↦ realLogT x (χ̃ t)) (Ici (k0-1/2))` as first conjunct.
+
+## N3 (log_assembly): exact statement and plan for next run
+ theorem log_assembly (P : UpperParams) (hν) (Dd ≥ 0): ∃ K Cθ c1, ∀ c ≥ c1, ∀ d, |d| ≤ 1/100 → |d| ≤ Dd c^(-1/3) → ∀ x ≥ xsplit P c, ∀ n ≥ Nsplit in cell n (χ̃(n-1/2) ≤ x ≤ χ̃(n+1/2)),
+   cos(2π ς) ≠ 1, ∀ e θ (hyps E0 E1 E3 of width_corr, θ n bound, 0 ≤ 1+θ(n±m) for m ∈ Icc 1 j, hne):
+   ∃ r > 0, BDw P c d e x = r ∧ |log r - thetaPot P c x - (-(3/2) realLogT x ξ* + epsTip c x + holeEuler P c x n)| ≤ K T + 2|θ n| + Cθ * thetaCost P c n j θ.
+ Proof (all ingredients in tree):
+  * CIRCULARITY: `tip_sum_rule` quantifies M before R, but we need M ≥ 2R'/ν0 (c ≤ M K1).  So do NOT use tip_sum_rule: obtain R r0 from `tip_window` (independent of M), set R' := max R 4, M := max 1 (2R'/ν0),
+    then `tip_sum_core P hν M hM Dd r0 hDd hr0` (as the proof of tip_sum_rule: hwin gives Wt with K ≤ N, Wt + r0 ≤ x, chi1 d ≤ Wt (so chi1 d < x for log_comb_decomp), then hcore).
+  * K1 := ⌊N/R'⌋ - 1 (nat), 2 ≤ K1 and R(K1+1) ≤ N (R'(K1+1) ≤ N), c ≤ M K1, a0 := K1 + 1/2 ≥ ν0 c/(2R') (s5_chiTilde q = 2R'), c/log c ≤ K1 (k0 = K1+1 in hole_stitch), k0 + (n-1)/2 + 1 ≤ n (needs R' ≥ 4, n ≥ 8).
+  * log_comb_decomp (x0 = ξ*, e, K1, M := n + (n-1)/2; he2 from width_corr; |e k| ≤ 1/8 as in width_corr's proof [e ≤ 4A/c]) ⇒ log r = f(χ1) + 2Σ_{2..K1}F + 2(Σ_{K1+1..M}F + Σ'F(M+1+m)) + Σ'(log Q - 2F); the tail cast ((M+1+m : ℕ):ℝ) = ((n+(n-1)/2+1 : ℕ):ℝ) + m.
+  * integrals: Θ = Ttip + 2∫_{Ioi 1}F_sh (thetaPot_split); ∫_{Ioi 1}F_sh = ∫_1^{a0}F_sh + ∫_{Ioi a0}F_sh; ∫_{Ioi a0}F = ∫_{a0}^{2N}F + ∫_{Ioi 2N}F (F integrable: hole_stitch's new conjunct, and F = F_sh on Ioi 2N since χ̃ = χsh there, F_tail_integrable);
+    ∫_{a0}^{2N}(F - F_sh) = ∫F - ∫F_sh (both integrable on [a0,2N]: F by hole_stitch, F_sh by thetaPot_split) and |.| ≤ K log c/c (s5_chiTilde).
+  * combine: log r - Θ = [tip block = Ttip + 2∫_1^{a0}F_sh - 3/2 f(ξ*) + epsTip + O(1/c)] + [2Σ_{K1+1..M}F + 2Σ'tail = 2∫_{Ioi a0}F - holePair + holeEuler + O(T) + Cθ thetaCost (hole_stitch)] + [Σ'(log Q-2F) = holePair + O(T) + 2|θn| (width_corr)] - Θ.
+ N4/N5 unchanged (see earlier in Run 12 list).  Also still to prove for the comb used: thetaCost ≤ C T and |θ_n| ≤ C T (θ-size lemma, see DECISIONS; shared with E8), plus the (E1) hypothesis e² ≤ 4 xj1² (from etaSharp_le for e = etaSharp·xj1, resp. η ≤ 2 for ε').
+
+# ===== Run 14 (N3 log_assembly DONE; theta-size DONE; N4 exponentiation DONE) =====
+Commits on lean-fiveu-e6 (each module `lake build` OK with axiom guards [propext, Classical.choice, Quot.sound]; umbrella imports added, umbrella NOT built):
+- UpperE6AsmIdx: `k1_params` (K1 = floor(N/R') - 1 arithmetic: 2 <= K1, R'(K1+1) <= N, c <= M K1, nu0 c/(2R') <= K1+1/2, K1+1/2 <= N, c/log c <= K1, 4(K1+1) <= N).
+- UpperE6LogAssembly: `int_tail_diff`, `int_Ioi_split`, **`log_assembly`** (N3): P hν Dd hDd ⇒ ∃ K Cθ c1, ∀ c d x ≥ xsplit, n ≥ N in cell, cos(2πς) ≠ 1, e θ with (E0)(E1)(E3), |θ n| ≤ 1/2, 0 ≤ 1+θ(n±m), hne:
+  ∃ r > 0, BDw P c d e x = r ∧ |log r - thetaPot - (-(3/2) realLogT x ξ* + epsTip c x + holeEuler P c x n)| ≤ K T + 2|θ n| + Cθ thetaCost.
+  Uses `tip_window` + `tip_sum_core` (circularity avoided: R' = max R 4, M = max 1 (2R'/ν0)), log_comb_decomp, thetaPot_split, s5_chiTilde (q = 2R'), hole_stitch (k0 = K1+1), width_corr. |e k| <= 1/8 derived inside (c >= 32A+1).
+- UpperE6ThetaSize: `thetaOf P c e a := e ⌊a⌋₊²/cmbW a - 1`; `sum_Icc1_inv_sq_le2`, `epsTip_le_lam` (ε_tip ≤ Q λ for x ≥ ξ*+ρ0), `epsTip_le_one_far`, `etaSharp_sq_lower` (η♯² ≥ w0 for a ≥ N: xsplit_ge + coshm1II_lower + arcosh_sq_ge), `cmbW_pos` (a ≥ ν0c/4),
+  **`theta_size`**: from the ADDITIVE hypothesis |e_k² - cmbW_k| ≤ η T xj1(k)² on the window [n-j,n+j] (n ≥ N): (E3) e_k² = cmbW_k(1+θ_k), 1+θ ≥ 0, |θ_n| ≤ (1/w0) η T, thetaCost ≤ 16 e^{2C0} η T.
+- UpperE6FloorComb: `floorComb P c k` (0 for k < N/2+1; etaSharp·xj1 for N/2 < k ≤ N; epsPrime for k > N), `epsPrime_eq` (= eta·xj1), `eta_far`, **`floorComb_close`** ((E0), (E1) e² ≤ 4xj1², additive closeness ≤ Cη T xj1² for all k > N/2 via high_close on (N,2N], eta = etaSharp beyond 2N),
+  **`floorComb_theta`**: K, ∀ n ≥ N: (E3), 1+θ ≥ 0 on window, |θ_n| ≤ 1/2, |θ_n| ≤ K T, thetaCost ≤ K T  (θ = thetaOf (floorComb)).  => the θ-size lemma and the e² ≤ 4 xj1² hypothesis for the FLOOR comb are done.
+- UpperE6RatioSharp: `tilde_ratio_sharp` (a ≥ N ⇒ 0 < xj1 ∧ |χ̃'/xj1 - 1| ≤ Cr/c).
+- UpperE6ExpAux: `TXi_pos_exp` (exp(-(3/2) realLogT x ξ*) = TXi x^(-3/2)), `exp_div_one_add_le`, `abs_cosh_sub_cosh_le`.
+- UpperE6HoleB: **`hole_bracket`**: x ≥ xsplit, x = χ̃ a, |a-n| ≤ 1/2, n ≥ N ⇒ |(cosh(2π√W) - cos 2πς) - (1 + coshm1II P c x - cos(2π(a-⌊a⌋)))| ≤ K/c  (tilde_ratio_sharp, coshm1II_lip over the cell, vs_phase).
+- UpperE6ExpAssembly: `lam_sq_le`, **`exp_assembly`** (N4): |L - (-(3/2) f* + eps + holeEuler)| ≤ ε ≤ 1 ⇒ 0 < e^L ∧ |e^L/(2 TXi x^(-3/2)(1+epsTip)) - (1 + coshm1II P c x - cos(2π(a-⌊a⌋)))| ≤ K (T + ε).
+- UpperE6PhaseMc: `phase_mc` (cos(2π frac a) = cos(2π Mc(χ̃ a) + π/2) + O(1/c), a ≥ N).
+
+## What N5 still needs (exact), in order
+ 5a. FLOOR clause assembly (all ingredients now exist): for x ≥ xsplit not a node: a := aTilde (aTilde_spec: χ̃ a = x, a ≥ N), n := round a (|a-n| ≤ 1/2; cell from monotonicity; n ≥ N since a ≥ N and N ∈ ℕ), e := floorComb, θ := thetaOf (floorComb);
+     log_assembly (hyps from floorComb_close/floorComb_theta; hne: x ≠ χ̃_k; cos(2πς) ≠ 1 is needed by hole_stitch: x = χ̃ n excluded, i.e. a ≠ n) ⇒ r_cmp; exp_assembly with ε = K T ⇒ R ≥ B_t - K' T,
+     B_t ≥ coshm1II(x) ≥ y1 (UpperE8.coshm1II_lower) ⇒ R ≥ B_t (1 - K'' T);  floor_of_comparison with X := combAmp-type: ‖F‖·X where X = 2 TXi^{-3/2}(1+eps) B_t (1 - K'' T)·... ; needs e_k ≥ 0 (floorComb ≥ 0: etaSharp ≥ 0, xj1 > 0, eta ≥ 0) and e_k ≤ epsPrime (k ≤ N/2: 0 ≤ ε'; N/2<k≤N: coshm1_ge_II (P-conditions νs, Km, CI ≥ 2Cbuf+8: these are R.ok P); k>N equality) and h0/h8 for epsPrime (see issue 3).
+ 5b. Nodes x = χ̃_k (cos(2πς)=1 or hne fails): continuity in x of both sides (u e^{cL} analytic; RHS continuous via aTilde continuity) and closedness of the error bound.
+ 5c. TWO-SIDED clause: needs e = epsPrime for ALL k ≥ 2, i.e. width_corr with (E0) replaced by a small-k bound: Σ_{k < N/2+1} e_k²/(x-χ̃_k)² ≤ C/c.  NOT in the tree.  Plan: x ≥ xsplit gives d_k = x - χ̃_k ≥ x - χ̃_{N/2} ≥ r'>0 (taper_zeroth/chiSh_sizes), ε'_k² = η_k² xj1(k)² with η_k ≤ 2 (tip/mid heights), Σ_{k ≤ N/2} xj1(k)² = O(c^{-4/3} N^{1/3}) = O(1/c) (xj1(k) ≈ c^{-2/3}k^{-1/3}; chiSh_sizes gives χsh_k - ξ* ≥ λk^{2/3}/K and Mc' ≳ c sqrt(x-ξ*)).  Then use the full-range closeness |ε'_k² - cmbW_k| ≤ C T xj1² for k > N/2 (coshm1_le_II/ge_II + arcosh_sq_lip, high_close) — floorComb_close's proof gives it for k ≥ N/2+1 with e = epsPrime verbatim (replace the k ≤ N branch by arcosh_sq_lip on [coshm1_ge_II, coshm1_le_II]).
+ 5d. UniformEstBuf shell, `e6 : E6`.
+
+## STATEMENT ISSUES found in Run 14
+ 1. **Floor constant uniformity.** E6's floor constant C is chosen after P0 only (UniformEstBuf: ∃ C before ∀ P with P.toCutoffParams = P0).  All S8 lemmas (hole_stitch, width_corr, log_assembly, theta_size, floorComb_*, exp_assembly) are stated ∃ K c1 AFTER P : UpperParams, so K a priori depends on Cbuf, CI, n0.  The proofs only use P through c1 (etaSharp_le's bound η♯ ≤ 2 is absolute; hole_hyps/tailHyp/lowerHyp/s1_size_low/tilde_ratio_sharp/high_close constants depend on P0 only, Cbuf only enters `Cbuf (c^-1 log c) ≤ 1/4` thresholds) so each statement can be restated as `∃ K (Cθ), ∀ P, P.toCutoffParams = P0 → ∃ c1, ...` by moving the K-extraction before P (mechanical: split every `obtain ⟨K.., c1, ..⟩ := foo P` into `foo P0` plus a P-dependent c1).  This restatement is REQUIRED before 5d for the floor clause (C independent of C_buf, C_I, n_0); the two-sided clause may keep C' = C'(P).
+ 2. `floor_of_comparison`/`uProf_potential`/`bd_ge_comparison` carry h0 : ∀ k, 0 ≤ epsPrime, h8 : ∀ k, epsPrime ≤ 1/8 including k = 0, 1 (junk indices; only e(j+2) enters BDw).  Restate with `∀ k ≥ 2` (bdw_real_mono's proof only uses j+2) or prove for all k (epsPrime 0 = eta 0 / deriv Mc (chiSh 0): check chiSh 0).
+ 3. The (E0) cut `Nsplit/2 + 1` is nat division; the floor comb needs `e_k ≤ epsPrime` also for k in (N/2, N] where coshm1_ge_II needs `N < 2k` — consistent (k ≥ N/2+1 ⇒ 2k ≥ N+1 > N since N/2*2 ≥ N-1).
+ 4. log_assembly takes `hne : ∀ k, x ≠ χ̃_{k+2}` and `cos(2πς) ≠ 1`; nodes are handled only by the continuity step 5b.
+
+# ===== Run 15 (uniform S8 statements; Issue 2; floor_point 5a DONE) =====
+Commits on lean-fiveu-e6 (every module `lake build` OK; guards [propext, Classical.choice, Quot.sound]; umbrella imports added for HighUnif, FloorLe, FloorPt; umbrella NOT built):
+- Issue 1 DONE (in place, same names, no parallel copies except high_close_unif): `hole_stitch`, `width_corr`, `log_assembly` (Dd stays before K), `etaSharp_sq_lower`, `theta_size`,
+  `floorComb_close`, `floorComb_theta`, `hole_bracket`, `exp_assembly` now read `(P0 : CutoffParams) (hν : P0.ν0 ≤ kTip/10) : ∃ K.., ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1, ...`
+  (K/Cθ/Kn/Kθ/Cη/Ke chosen from P0-only lemmas; P enters only c1 via etaSharp_le, ell_le_eps, Kδ/n0/Cbuf thresholds).  Pattern: obtains with P0, `refine ⟨K, .., fun P hP => ?_⟩; subst hP; obtain c1's`.
+  `cmbW_pos`, `eta_far`, `etaSharp_le` keep the P-form (only a threshold c1).
+- NEW UpperE6HighUnif: `high_close_unif` = `UpperE8.high_close` with `∃ C` before P (C = 72 Km Cz/ν0, P0-only); verbatim copy of the E8 proof because UpperE8* is not editable here.
+  TODO for the E8 owner: restate `UpperE8.high_close` in place with C before P, then delete UpperE6HighUnif and use theirs in floorComb_close.
+- Issue 2 DONE: `bdw_real_mono`, `bd_ge_comparison`, `uProf_eq`, `uProf_potential`, `floor_of_comparison`: h0/hee/h8/he0/hele now `∀ k, 2 ≤ k → ...`.
+- UpperE6FloorLe: `floorComb_le_eps` (k ≥ 1: 0 ≤ floorComb ≤ epsPrime), hypothesis `hge` = coshm1_ge_II's conclusion (∃ c1 ...) at the given P.
+- UpperE6FloorPt: **`floor_point`** (5a): ∃ C ≥ 0 (P0 only), ∀ P (P.toCutoffParams = P0), hge, hw8 (∃ c1, ∀ k ≥ 2, epsPrime ≤ 1/8), ∀ D > 0, ∃ c0, ∀ c ≥ c0, |d| ≤ D c^(-4/3) log c, x ≥ xsplit,
+  (hne: ∀ k, x ≠ χ̃_{k+2}), (hcos: ∀ n ≥ N in the cell of x, cos 2πς ≠ 1) → uProf e^{cL} ≥ combAmp (1+epsTip)(1+coshm1II-cos 2π(ã-⌊ã⌋))(1 - C c⁻¹ log c).
+  (Dd := 1 in log_assembly; |d| ≤ c^(-1/3) ≤ 1/100 for c ≥ 10^6, c ≥ 4D².)
+- Renames requested by lead: ExpAssembly `lam_sq_le_inv`, PairLog `sinh_le_mul_cosh_pl`.
+
+## What is still needed (exact), in order
+ 5b. NODES for the floor clause.  floor_point holds off the countable set Ex = {χ̃_{k+2}} ∪ {x : ∃ n ≥ N, cos 2πς_n(x) = 1} (ς_n affine in x with slope -1/χ̃'(n) ≠ 0, χ̃' n > 0 by tilde_ratio_sharp (0 < xj1, ratio 1 + O(1/c))).
+   Plan: Ex countable ⇒ dense complement (`Set.Countable.dense_compl`, Mathlib Topology/Algebra/Module/Cardinality) ⇒ x_m ↓ x node, x_m ∉ Ex, pass to the limit with `ge_of_tendsto`.
+   Needs continuity of BOTH sides on Ici xsplit:
+   * LHS: x ↦ uProf P c d x e^{c L x}: continuous on ℝ from `UpperE5.h0Vir_stripContinuation P hc d hδ0 hδ1(<1/10) hw` (hS.cont : ContinuousOn (h0Vir) {|Im| ≤ 1/2}, compose with ofReal, take .re).  NOT yet written.
+   * RHS: combAmp = 2‖F_δ(i y(x))‖ TXi^(-3/2): ‖F_δ(iy(x))‖ = ‖EeExt δ x‖ exp(Re ΔΦ_δ x) (OuterS3Ext.EeExt_modulus_identity), EeExt analytic on the strip (differentiableOn_EeExt, δ<1/10); need ΔΦ_δ continuity on ℝ (look for differentiableOn DeltaPhi in OuterS3Ext) and continuity of TXi (tanh product), yOfX, epsTip (y^-2 - y^2, y ∈ (0,1) on x>ξ*),
+     coshm1II on Ici(ξ*+ρ) (from coshm1II_lip: Lipschitz ⇒ continuous; hypotheses hδ0 hδ1 hCb hA), and x ↦ cos(2π ã(x)) with ã continuous (inverse of the continuous strictly monotone χ̃ on [N,∞); `continuousAt_of_monotoneOn_of_image_mem_nhds` or the OrderIso route; aTilde_spec gives χ̃ ã = x).
+   The same combAmp/epsTip/coshm1II/ã continuity is needed for the two-sided clause (division by combAmp(1+eps), which is positive: TXi>0, ‖F‖>0 from EeExt_real_pos).
+ 5c. TWO-SIDED clause: unchanged from Run 14 (small-k width bound Σ_{k ≤ N/2} ε'_k²/(x-χ̃_k)² = O(1/c); e = epsPrime; θ via high_close_unif on (N,2N] and coshm1_le_II/ge_II on (N/2,N]; width_corr variant without (E0)); C' may depend on P.
+ 5d. UniformEstBuf shell: R := ⟨min νs ν_*, Km, 8, n0min⟩ (hge from coshm1_ge_II needs P.ν0 ≤ νs, Km P.ν0 ≤ P.Kδ, 2Cbuf+8 ≤ CI), hw8 from E1 (`e1` : E1 gives ε' ≤ 1/8 under R.ok: see UpperE2Final's hw'), `floor_point` with D-dependent c0, then closure over Ex.
+ Statement caveat: ParamRange.ok gives `R.ok P → ...`; hw8 (E1) needs its own r_* ≤ r0 — the shell's ∃ r0 ∀ rs must take r0 := E1's r0 (min with others).
+
+# ===== Run 16 (5b node closure DONE; 5d floor shell DONE) =====
+Commits on lean-fiveu-e6 (each module `lake build` OK, guards [propext, Classical.choice, Quot.sound]; umbrella imports added, umbrella NOT built):
+- merge of session branch + `UpperE6HighUnif` DELETED; `floorComb_close` uses `UpperE8.high_close` (C before P).
+- UpperE6NodeAux: `ge_of_countable_exc` (g ≤ f off a countable set + both ContinuousOn (Ici a) ⇒ everywhere), `aTilde_continuousOn`
+  (monotone surjective extension of ã to ℝ, `Monotone.continuous_of_surjective`), `excSet P c` (nodes χ̃_{k+2} ∪ {χ̃_n - m χ̃'_n}),
+  `excSet_countable`, `cos_ne_one_of_not_exc` (needs deriv χ̃ n ≠ 0).
+- UpperE6NodeCont: `yOfX_continuous`, `combAmp_continuousOn` (Ioi ξ*, via HAdm.cont of fDelta at i·y ∈ closure halfDisc \ singPts, TXi = y²),
+  `epsTip_continuousOn` (Ioi ξ*), `coshm1II_continuousOn` (Ici (ξ*+ρ), Lipschitz from `coshm1II_lip`).  (Re ΔΦ continuity was NOT needed.)
+- UpperE6FloorAll: **`floor_clause`**: ∃ C ≥ 1 (P0 only), ∀ P hge hw8 D, ∃ c0, ∀ c ≥ c0 d x ≥ xsplit: floor (no hne/hcos).
+  (uProf_continuous + the pieces above; constant enlarged to max C 1 using nonnegativity of the amplitude.)
+- UpperE6Shell: **`e6_floor_shell`**: the floor conjunct of E6 in the exact UniformEstBuf shell (without C'): R := ⟨min (min ν0max(E1) νs) (kTip/10),
+  max Kmin(E1) Km, max CIlin(E1) 8, n0min(E1)⟩, hw8 from `UpperE1.e1` (D = 1, d = 0), hge from `coshm1_ge_II`.
+
+## What is still needed (exact), in order
+ 5c. TWO-SIDED clause (C' = C'(P) allowed).  At a non-node x ≥ xsplit: `uProf_potential` gives u e^{cL} = ‖F‖ r e^{-Θ}, BD = BDw epsPrime (all k ≥ 2),
+   so need `log_assembly` for e := epsPrime, θ := thetaOf epsPrime, WITHOUT hypothesis (E0).  Then `exp_assembly` (ε = K T + ...) ⇒
+   |u e^{cL}/(combAmp (1+epsTip)) - (1 + coshm1II - cos 2π frac ã)| ≤ K(T+ε) (divide by ‖F‖·2TXi^{-3/2}(1+eps), which is G of floor_point), then `phase_mc`
+   (|cos 2π frac a - cos(2π Mc(χ̃ a)+π/2)| ≤ K/c, a = ã x, χ̃ ã = x).
+   Pieces missing:
+   (i) width_corr / log_assembly with (E0) replaced.  E0 enters width_corr only in `he8` (|e k| ≤ 1/8 for k < klow) and `hz` (τ k = 0 for 2 ≤ k < klow, feeding `tau_split`).
+       Plan: hypothesis `∀ k, 2 ≤ k → k < klow → |e k| ≤ 1/8` plus `hsm : Σ_{k ∈ Icc 2 (klow-1)} e_k²/(1+(x-χ̃_k)²) ≤ S` and `∀ 2 ≤ k < klow, 1 ≤ ... x - χ̃_k ≥ r'`
+       (then |τ_k| ≤ (|log(1+e²/d²)| ≤ e²/d²) + Cq e²/(1+d²) ≤ (1/r'² + Cq) f_k); conclusion gets `+ C_S S`.  New lemma `tau_split'` with a leading block
+       Σ_{Icc 2 (klow-1)} τ (apply `tau_split` to τ' k := if k < klow then 0 else τ k, then subtract the finite block; `Summable.tsum_sub`, `tsum_eq_sum`).
+       Do it in place (floorComb has e = 0 there, S = 0) so the floor path keeps compiling.
+   (ii) small-k sum: S = Σ_{2 ≤ k ≤ N/2} ε'_k²/(1+(x-χ̃_k)²) ≤ C/c: ε'_k = η_k xj1(k) (`epsPrime_eq`), η_k² ≤ C λ k^{2/3} (E1, k > n0; η² ≤ λ for k ≤ n0),
+       xj1(k) ≤ A' c^{-2/3} k^{-1/3} (`s1_size_low` is for k ≥ ν0 c/4 only; small k: chiSh_sizes + tilde derivative bounds — CHECK for a lemma, else new),
+       Σ_{k ≤ N/2} λ c^{-4/3} ≈ N λ c^{-4/3} = O(1/c).  And x - χ̃_k ≥ r' > 0 for k ≤ N/2, x ≥ xsplit (χ̃_N - χ̃_{N/2} ≥ r': chiSh_sizes lower bound χsh_k - ξ* ≥ λ k^{2/3}/K).
+   (iii) the comb data for e = epsPrime on all k > N/2: (E1) ε'² ≤ 4 xj1², additive closeness |ε'_k² - cmbW_k| ≤ C T xj1² ((N,2N] `UpperE8.high_close`, beyond 2N η = etaSharp
+       `eta_far`; (N/2, N]: `coshm1_ge_II` + `coshm1_le_II` (C depends on P) + `arcosh_sq_lip`, as `floorComb_close`'s N/2<k≤N branch with epsPrime in place of etaSharp·xj1),
+       then `theta_size` (E3, 1+θ ≥ 0, |θ_n| ≤ 1/2 and ≤ K T, thetaCost ≤ K T) = `floorComb_theta` verbatim with e = epsPrime.
+   (iv) node closure of the two-sided clause: closed condition |u e^{cL}/(combAmp(1+eps)) - (1+coshm1II-cos(2π Mc x+π/2))| ≤ C'T; continuity of x ↦ Mc P0 c x on Ici xsplit
+       is the only new piece (Mc differentiable? look in UpperE1Mc); denominators combAmp(1+eps) > 0; reuse `ge_of_countable_exc` twice (≤ and ≥), excSet unchanged.
+   (v) combine: UniformEstBuf with C' chosen after P (C'(P) from coshm1_le_II), `e6 : E6`; then `e6_final`.
+ 4. E5Tail from the upper half of the two-sided clause (constant may depend on c), `e5_final`, `membership_of_tail` — untouched.
+Class notes: all of the above is proved Lean; nothing is assumed beyond E1 (`UpperE1.e1`) and package theorems already in the tree.
+
+# ===== Run 17 (5c DONE: two-sided clause, e6 : E6, E5Tail, membership_final) =====
+Commits on lean-fiveu-e6 (each module `lake build` OK, guards [propext, Classical.choice, Quot.sound]; umbrella imports added, umbrella NOT built):
+- width_corr / log_assembly generalised IN PLACE: hypotheses `|e k| ≤ 1/8` for k < N/2+1 and S1 = Σ_{Icc 2 (N/2)} e²/d² ≤ S, S2 = Σ e²/(1+d²) ≤ S;
+  conclusion `+ Kq * S` (extra output constant Kq).  `tau_split'` in HoleIdx.  floor_point/FloorAll/Shell recompiled (S = 0).
+- UpperE6SmallK: `small_gap` (χ̃_N − χ̃_a ≥ rg for 1 ≤ a ≤ N/2, via growth_of_lower + chiTilde_mono + xsplit_ge), `small_sum`
+  (∀ Ce, P: given E1 clauses η² ≤ Ce λ k^{2/3} (n0<k≤2N), η² ≤ λ (k ≤ n0): x−χ̃_k ≥ rg and both weighted sums ≤ (1+Ce)Ks/c).
+- UpperE6EpsComb: `comb_theta` (θ-size for arbitrary e with window closeness, K0·Cη·T), `epsPrime_close` (∃ νs Km, ∀ P in range: Cη = Cη(P),
+  (E1) ε'² ≤ 4 xj1² and |ε'² − cmbW| ≤ Cη T xj1² for k > N/2; needs η<1/4 as hypothesis).
+- UpperE6TwoPt: `combAmp_pos`, `epsW` (ε' with slots k<2 zeroed), `BDw_epsW`, **`two_sided_point`** (non-node, C' = C'(P, Ce); E1 height data as hypothesis).
+- UpperE6TwoAll: **`two_sided_clause`** (node closure, `ge_of_countable_exc` twice, `continuousOn_Mc`).
+- UpperE6Final: **`e6 : E6`** (range min(...), floor from floor_clause, C' after P from two_sided_clause, E1 data from `UpperE1.e1` at d = 0).
+- UpperE6TailAmp: `combAmp_decay` (combAmp δ x ≤ A e^{-2πx}, x ≥ ξ*+r; phiF_closed).  UpperE6Tail: `e5tail_of_e6 : E6 → E5Tail`
+  (range cut to ν0 ≤ k_tip/10), `e5_of_e6`, `membership_of_e6`, **`membership_final`** (= A3 from UpperE1.e1, UpperE2.e2, UpperE6.e6; UniformEst).
+Remaining: none on E6.  Umbrella not built.  `e5_final` as a standalone name does not exist; `e5_of_e6 UpperE1.e1 UpperE2.e2 UpperE6.e6 : E5` is available.

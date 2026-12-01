@@ -25,8 +25,8 @@ Quot.sound]`.
 
 1. **Five-term upper (FIVE-U).** `FiveTerm/FIVEU_DESIGN.md` section 4. Done: U-Ai (`exists_airySiteCurve`) and U-S (`FiveTerm/UpperDesign`,
    `UpperEstimates`: the concrete comb `h0Vir = EeExt δ · BD`, statements `E0`-`E9`, `UpperAssemblyGoal`; reviewed against the TeX, design 4.7).
-   Done: E0 (`e0`, with `e0ii'`), E1 (`e1 : E1`), E2 (`e2`), E3 (`e3_final`), E4 (`e4_final`), E9 (`e9`), assembly A2 (`c11_first_site_vir`), E5 and A3 modulo `E5Tail` (`UpperE5.e5 : E1 → E2 → E5Tail → E5`, `membership_of_tail`; `E5Tail`, the real-axis tail of `h_0` on `x ≥ x_split`, is the upper half of E6's two-sided clause), E4b, E4c, `ETauReg` (from E1), `ECsubReg`, `E4bLobe`, `E8vi`, E8 clauses (i), (ii), (iv), (v), the `n_0` sum (`e8i`, `e8cl2`, `e8cl6`, `e8cl7`, `e8cl4`) and `e8_of_clauses`. The A5 prototype (`FiveTerm/notes/A5_PROTOTYPE.md`) led to the U-S amendment
-   `UpperEstimatesA5` (`E0ii'`, `E10`, `ETauReg`, `E4bLobe`, `E4cAll`, `E8vi`, `ECsubReg`, `UpperAssemblyGoalA5`). Next: E6 (in progress: F1 `chiTilde_scaleHyp`, F2 `weightHyp_wSharp` done; F4 `zero_hole`, S3 `s3_chiTilde`, `h_hole`, `hole_glue`, S5 `s5_chiTilde`, S2 `tip_sum_rule`, S7 `mc_chiTilde` done; S8 assembly open (heights comparison S1h the largest remaining input), see `FiveTerm/notes/E6_WORKING_NOTES.md`); then `E5Tail` from E6; E8 (iii) (in progress, plan C5.1-C5.5 in `FiveTerm/notes/E8_WORKING_NOTES.md`); E7, E10 and the assemblies A1, A4, A5 not started. Size so far about 35k lines for U-S, U-Ai, E1, E4 and their inputs,
+   Done: E0 (`e0`, with `e0ii'`), E1 (`e1 : E1`), E2 (`e2`), E3 (`e3_final`), E4 (`e4_final`), E9 (`e9`), assembly A2 (`c11_first_site_vir`), E6 (`UpperE6.e6`), E5 (`e5_of_e6 e1 e2 e6`), assemblies A3 (`membership_final`) and A1 (`c12_regionII_vir`), E4b, E4c, `ETauReg` (from E1), `ECsubReg`, `E4bLobe`, `E8vi`, E8 (`e8_final`). The A5 prototype (`FiveTerm/notes/A5_PROTOTYPE.md`) led to the U-S amendment
+   `UpperEstimatesA5` (`E0ii'`, `E10`, `ETauReg`, `E4bLobe`, `E4cAll`, `E8vi`, `ECsubReg`, `UpperAssemblyGoalA5`). Next: E7 (in progress, `FiveTerm/notes/E7_WORKING_NOTES.md`, `E7_TAU_NOTES.md`): `UpperE7Main.e7_of_tauCore : TauCoreReg → E7` (and `a4_of_tauCore`); of E7.6 = regularity of `pieceFK + pieceFTau + pieceFTail`, `pieceReg_FK_unconditional`, `pieceReg_tail` and `tauTailReg` are proved, and the comparison core `TauCoreReg` (Airy-zero sum vs continuum, `ctu:tip-kernel` (1)) remains; A4 proved modulo `E7` (`UpperA4MidFinal.a4_of_e7`; `FiveTerm/notes/A4_WORKING_NOTES.md`); E10 proved (`UpperE10Final.e10`); A5 reduced to the Airy-window estimate `UpperA5Reduce.C14Window` (`UpperA5Assemble.c14_vacuum_of_window`; lobe, band transform, comb band, slit primitives and detuning proved; `FiveTerm/notes/A5_WORKING_NOTES.md`); then the final `UpperMainInputs` instance at one common `P`. Size so far about 35k lines for U-S, U-Ai, E1, E4 and their inputs,
    so the remaining packages will exceed the original 25-35k estimate for all of FIVE-U.
 2. **Five-term, general weight (FIVE-W).** A general chart/amplitude interface at the transfer boundary (FIVE-L is Virasoro-specific), then
    the general-weight weak lower bound that `pmix:liminf` consumes (section 1.1).
@@ -140,6 +140,14 @@ upper side (FIVE-U) and general weight (FIVE-W).
    `virasoroBoas_holds` are built on `virasoroProblem`). First step: a general chart/amplitude interface at the transfer boundary, with the
    `ctu` lower side as FJ (2) with the C9 dictionary plus FS.1 with the analytic weights `a_2^{(w,Q)}`, `1/x'`. Its general-weight weak
    lower bound `T_weak >= T_* + c_0^*(w,Q) - o(1)` is what `pmix:liminf` consumes.
+   Review advice (2026-12-01, external, unchecked): do this weak bound first, with no upper theorem or five-term remainder;
+   port the outer/edge with the exact `Q(e^{-4πξ_*})/Q(e^{-4πx})` ratio, Hankel order `w-1`, decay `min(π, 4πμ_min)`, either chart sign.
+3. *Proposal (TeX, unchecked): `int:hb-integer` (integrality.tex).* Replace the wide-initial-cell grid proof by the formalized
+   Chebyshev-U kernel route (`Integrality/ChebUKernel`, `HBSiteRepair.site_defect_repair`, `HBRoundMeasure.hb_round_measure`,
+   `HBIntegerMeasure`, `Atom.int_atom_lam`): round prescribed masses down, push the U-kernel density forward on `[T, T+n+1]`,
+   repair beyond by Hankel-Sonine, then `int:atom` from `T`. Check the reserve estimate (`poly(n) e^{O(K n^{2/3})}`) before editing.
+   HB leading levels, rigidity and the integer gap need not wait for FIVE-W (`abstract_recovery`, `src_hb_threshold`,
+   `rig_R2_full_src`, `gt_hb_levels`, `int_hb_integer_gap`); INT-7: separate the aggregate reserve from the shell repair.
 
 **Headline 2 (extremal spectrum).**
 1. *PA2 rest (M-L):* `dsl:one-level-clusters` (a), (b) and `dsl:near-opt-mass`/`dsl:D1-exact`/`dsl:d1-asym` are in Lean for `(H_w)` only
