@@ -223,6 +223,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6SmallK
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6EpsComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TwoPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TwoAll
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorLe
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Cont
