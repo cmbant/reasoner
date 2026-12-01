@@ -212,6 +212,15 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Strip
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Decay
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Delta
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Env
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Eps
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Factor
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8I
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Pos
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Site
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Tail
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8vi
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
