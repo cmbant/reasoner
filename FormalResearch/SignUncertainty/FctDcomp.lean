@@ -54,12 +54,12 @@ noncomputable def fctDcompK (kind : StripKernelChoice) (K4 : ℝ) (alpha : ℝ �
 /-- **The smooth data behind `D_{τ₁}`** (`fct:comp-D`): for large `c`, `D_{τ₁} = exp (g_D[v])` on the closed strip, with `v = vTotal` even,
 smooth and compactly supported, and `‖g_D[v^{(r)}]‖ ≤ B_r` on the closed strip for `r = 0, 1, 2`, uniformly in `(ε, c)`
 (the global closed-strip bound of `fct_comp_D_part1`, `τ₁ ≤ 1`). -/
-theorem fctDcomp_vdataK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
+theorem fctDcomp_vdataK_zero (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
     (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
     ∃ (B : ℕ → ℝ) (c₀ : ℝ), ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → ∃ v : ℝ → ℝ,
       ContDiff ℝ (⊤ : ℕ∞) v ∧ HasCompactSupport v ∧ (∀ t, v (-t) = v t) ∧
       (∀ r : ℕ, r ≤ 2 → ∀ ζ ∈ closedStrip, ‖stripCompGExt (iteratedDeriv r v) ζ‖ ≤ B r) ∧
-      ∀ ζ, fctDcompK kind K4 alpha ε c ζ = Complex.exp (stripCompGExt v ζ) := by
+      (∀ ζ, fctDcompK kind K4 alpha ε c ζ = Complex.exp (stripCompGExt v ζ)) ∧ stripCompGExt v 0 = 0 := by
   obtain ⟨Kα, cα, hαb⟩ := hα
   obtain ⟨τ₀, hτ₀, -, Cv0b, Cv0m, Cva, Cv1b, Cv1m, Cth0b, Cth0m, Ctha, Cth1b, Cth1m, CL0b, CL0m, CLa, CL1b, CL1m,
     Ctail, Cint, -, -, -, -, hmain⟩ := fct_comp_D_part1 kind
@@ -111,8 +111,8 @@ theorem fctDcomp_vdataK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {
     nlinarith
   have hbound := hmain (K4 := K4) (c := c) (α := alpha ε c) (τ₁ := τ₁) hK4 hcpos hτ₁pos hτle hτ₁4c hαle
   obtain ⟨⟨-, -, -, -, -, hvcd⟩, ⟨-, -, -, -, -, hveven⟩, -, ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hvcs⟩,
-    -, -, -, -, -, -, -, hglob, -⟩ := hbound
-  refine ⟨_, hvcd, hvcs, hveven, fun r hr ζ hζ => ?_, fun ζ => rfl⟩
+    -, -, -, -, -, -, -, hglob, hnorm⟩ := hbound
+  refine ⟨_, hvcd, hvcs, hveven, fun r hr ζ hζ => ?_, fun ζ => rfl, hnorm.1⟩
   have h0 := hglob r ζ hζ
   rw [norm_mul, norm_pow, norm_neg, Complex.norm_I, one_pow, one_mul] at h0
   refine h0.trans ?_
@@ -123,6 +123,19 @@ theorem fctDcomp_vdataK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {
   calc _ ≤ |_| * τ₁ ^ ((2 : ℤ) - (r : ℤ)) := mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
     _ ≤ |_| * 1 := mul_le_mul_of_nonneg_left hτ2 (abs_nonneg _)
     _ = B r := by rw [mul_one]
+
+/-- The smooth data behind the compensator `D_{τ₁}^{(kind)}` (without the normalisation `stripCompGExt v 0 = 0`,
+see `fctDcomp_vdataK_zero`). -/
+theorem fctDcomp_vdataK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ (B : ℕ → ℝ) (c₀ : ℝ), ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → ∃ v : ℝ → ℝ,
+      ContDiff ℝ (⊤ : ℕ∞) v ∧ HasCompactSupport v ∧ (∀ t, v (-t) = v t) ∧
+      (∀ r : ℕ, r ≤ 2 → ∀ ζ ∈ closedStrip, ‖stripCompGExt (iteratedDeriv r v) ζ‖ ≤ B r) ∧
+      ∀ ζ, fctDcompK kind K4 alpha ε c ζ = Complex.exp (stripCompGExt v ζ) := by
+  obtain ⟨B, c₀, h⟩ := fctDcomp_vdataK_zero kind hK4 hα
+  exact ⟨B, c₀, fun ε c hε hc => by
+    obtain ⟨v, a, b, c', d, e, -⟩ := h ε c hε hc
+    exact ⟨v, a, b, c', d, e⟩⟩
 
 /-- The star case of `fctDcomp_vdataK` (the smooth data behind `D_{τ₁}` for `H_*`). -/
 theorem fctDcomp_vdata {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
@@ -152,5 +165,9 @@ theorem fctDcomp_bound {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
 /-- info: 'FormalResearch.SignUncertainty.fctDcomp_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fctDcomp_bound
+
+/-- info: 'FormalResearch.SignUncertainty.fctDcomp_vdataK_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.fctDcomp_vdataK_zero
 
 end FormalResearch.SignUncertainty
