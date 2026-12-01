@@ -292,6 +292,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Pair
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7WredA
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7WredB
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Wred
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Window
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
