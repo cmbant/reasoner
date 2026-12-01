@@ -403,7 +403,18 @@ to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` 
 * *`E8vi`* uses `UniformEst`, not `UniformEstBuf`: `ε_{k,u}² ≲ η_k²k^{-2/3} ≲ λ` is independent of the buffers (`η_k² ≤ λ` for `k ≤ n_0`).
 * Not changed: `E3, E6, E7, E9`, `E1`, the `Ẽ` and band clauses of `E4`, `E4b` lines 1-6, `B_1` accuracy (kept at `c'^{-2/3}` given `E0ii'`; without it relax to `C(c'^{-2/3} + δ)` as in `regI-vdC-gen`).
 
-## 5. Findings on the paper (no statement found false)
+## 5. Findings on the paper
+
+* **`cts:Pin-asymp` (C13 (2)), implied-constant dependence (statement made precise, 2026-12).** At `k = N_split` the heights
+  switch from the mid formula (buffer `C_I`) to `coshm1II` (buffer `C_buf`): an additive jump `≍ (C_I - C_buf) R c'^{-1} log c'`,
+  i.e. relative `θ ≍ (C_I - C_buf) c'^{-1} log c'` for all `k > N`, with `C_I ≥ 2C_buf + 8`. Through the pair sum (`cts:tip-shared` (b1),
+  term `Σ w|θ|/(s'^2 m^2)`) this moves `Π_n(0)` relatively by `≍ θ W_n/(|n-N|+1)`, with `W_N ≍ (ν_0/k_tip)^{2/3}` fixed. So the
+  `O(c'^{-1} log c')` of `Pin-asymp` cannot be absolute (independent of `C_I`); what the proof gives is an absolute
+  `O(c'^{-1} log c')` plus `O_{C_I,C_buf}(c'^{-1} log c'/(|n-N|+1))`. Lean `E8` (iii) carries the second term with the second
+  (`C_I`-dependent) constant `C'`. **Consumers to check:** A4 (C13 (3), needs the absolute part only for small `n`, where the new term
+  is `O_{C_I}(c'^{-2} log c')`) and A5 (C14, summed error `O_{C_I}(c'^{-1} log c')`, harmless since `C_I` is fixed absolute there).
+  The TeX statement should add the localized buffer term (paper fix pending).
+
 
 * `cts:airy-sum-zero` (proof of `cts:tip-shared` (a)): the proof writes the Hadamard sum rule as `sum_k f(b_k)` with the
   smooth sites `b_k = b(k)`, but the sum rule is over the true zeros `|a_k|/kappa_comb = b_k + eta_k`,

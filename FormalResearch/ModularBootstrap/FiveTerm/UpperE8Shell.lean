@@ -119,14 +119,15 @@ def E8Cl4 (_rs _C C' : ℝ) (P : UpperParams) (c _d : ℝ) : Prop :=
   ∑ n ∈ Finset.Icc 2 P.n0, Pi0 P c n ≤ C' * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c
 
 /-- **`E8` (iii)**: the cell asymptotics. -/
-def E8Cl5 (_rs C _C' : ℝ) (P : UpperParams) (c _d : ℝ) : Prop :=
+def E8Cl5 (_rs C C' : ℝ) (P : UpperParams) (c _d : ℝ) : Prop :=
   let P0 := P.toCutoffParams
   let N := Nsplit P0 c
   ∀ n : ℕ, P.n0 < n → n ≤ 2 * N →
       |Pi0 P c n - (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) *
           (coshm1 P c n)| ≤
-        C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
-            (if n ≤ 2 * P.n0 then lam c else 0) + (if N < n then 1 / ((2 * N - n : ℝ) + 1) else 0)) *
+        (C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
+            (if n ≤ 2 * P.n0 then lam c else 0) + (if N < n then 1 / ((2 * N - n : ℝ) + 1) else 0)) +
+          C' * (c⁻¹ * Real.log c / (|(n : ℝ) - N| + 1))) *
           ((1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n) +
         (if N < n then C * (n : ℝ) ^ (-(10 / 3) : ℝ) else 0)
 
@@ -234,7 +235,7 @@ def E8Cl5P (rs C C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop := E8Cl5 rs C C'
 
 lemma E8Cl5P_mono : ∀ rs C C' D D' P c d, 1 ≤ c → 1 ≤ C → C ≤ D → 0 ≤ C' → C' ≤ D' →
     E8Cl5P rs C C' P c d → E8Cl5P rs D D' P c d := by
-  intro rs C C' D D' P c d hc _ hCD _ _ ⟨h, hpos⟩
+  intro rs C C' D D' P c d hc _ hCD hC' hCD' ⟨h, hpos⟩
   refine ⟨fun n hn hn2 => ?_, hpos⟩
   have hn1 : 1 ≤ n := by omega
   have h1 := h n hn hn2
@@ -262,7 +263,10 @@ lemma E8Cl5P_mono : ∀ rs C C' D D' P c d, 1 ≤ c → 1 ≤ C → C ≤ D → 
     linarith
   refine h1.trans ?_
   have hn10 : 0 ≤ (n : ℝ) ^ (-(10 / 3) : ℝ) := Real.rpow_nonneg hn0 _
-  have e1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCD hrel) hM
+  have hloc : 0 ≤ c⁻¹ * Real.log c / (|(n : ℝ) - Nsplit P.toCutoffParams c| + 1) :=
+    div_nonneg (mul_nonneg (inv_nonneg.mpr (by linarith)) (Real.log_nonneg hc)) (by positivity)
+  have e1 := mul_le_mul_of_nonneg_right
+    (add_le_add (mul_le_mul_of_nonneg_right hCD hrel) (mul_le_mul_of_nonneg_right hCD' hloc)) hM
   have e2 : (if Nsplit P.toCutoffParams c < n then C * (n : ℝ) ^ (-(10 / 3) : ℝ) else 0) ≤
       (if Nsplit P.toCutoffParams c < n then D * (n : ℝ) ^ (-(10 / 3) : ℝ) else 0) := by
     split_ifs
