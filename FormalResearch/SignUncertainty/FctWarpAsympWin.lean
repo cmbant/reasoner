@@ -5,6 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctWarpWinRSq
+public import FormalResearch.SignUncertainty.FctInnerConcreteSetupK
+public import FormalResearch.SignUncertainty.FctConcreteCfu
 public import FormalResearch.SignUncertainty.FctExactIbp
 public import FormalResearch.SignUncertainty.FctWarpTailBounds
 public import FormalResearch.SignUncertainty.FctWarpLeftMidBand
@@ -43,6 +45,12 @@ namespace FormalResearch.SignUncertainty
 /-- The Airy-window spectral parameter `û_L = -κ_c * ã(L, α)` (`-v̂(L)` in the paper). -/
 noncomputable def winUhat (K4 ε c α L : ℝ) : ℝ :=
   -fctKappa c * fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α)
+
+/-- The kind-indexed `winUhat` (star: `winUhat`, definitionally). -/
+noncomputable def winUhatK (kind : StripKernelChoice) (K4 ε c α L : ℝ) : ℝ :=
+  -fctKappa c * fctAtil ((concretePhiTildeK kind) K4 ε c) (concreteTau0 ε c ((concreteBoxSK kind) K4 ε c)) (L, α)
+
+lemma winUhatK_star (K4 ε c α L : ℝ) : winUhatK .star K4 ε c α L = winUhat K4 ε c α L := rfl
 
 /-- The paper's `v̂(L) = -û_L`. -/
 noncomputable def winVhat (K4 ε c α L : ℝ) : ℝ := -winUhat K4 ε c α L

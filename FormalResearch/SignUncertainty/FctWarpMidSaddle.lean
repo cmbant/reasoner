@@ -41,48 +41,52 @@ local notation "τs" => ((12 / π ^ 2) ^ (1 / 3 : ℝ))
 
 /-! ### 1. Middle-band geometry (`Sw * c^{-2/3} ≤ L ≤ 3 * physDelta c`) -/
 
-/-- Collected geometry, `V`-jets, and phase bounds on the middle band `Sw c^{-2/3} ≤ L ≤ 3 δ_L`. -/
-structure MidBandGeom {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c L Sw : ℝ) where
+/-- The kind-indexed mid-band geometry (star: `MidBandGeom`). -/
+structure MidBandGeomK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c L Sw : ℝ) where
   hc0 : 0 < c
   hc15000 : 15000 ≤ c
-  hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose
-  hτD_lim : c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim
+  hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose
+  hτD_lim : c ^ (-(1 / 4 : ℝ)) ≤ (pbTauLimK kind)
   hτ1_14 : c ^ (-(1 / 4 : ℝ)) ≤ 1 / 8
   hK4τ : K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1
-  hα : |fctWarpAlpha h ε c| ≤ c ^ (-(1 / 2 : ℝ))
-  hL1_c12 : |fctWarpL1 h ε c| ≤ c ^ (-(1 / 12 : ℝ))
-  hL1_bd : fctWarpL1 h ε c ≤ 8 * c ^ (-(2 / 3 : ℝ))
-  hL1_pos : 0 < fctWarpL1 h ε c
-  hL1_le : fctWarpL1 h ε c ≤ L
-  hL1_lt : fctWarpL1 h ε c < L
-  hL_frac : L / 2 ≤ L - fctWarpL1 h ε c
+  hα : |(fctWarpAlphaK kind) h ε c| ≤ c ^ (-(1 / 2 : ℝ))
+  hL1_c12 : |(fctWarpL1K kind) h ε c| ≤ c ^ (-(1 / 12 : ℝ))
+  hL1_bd : (fctWarpL1K kind) h ε c ≤ 8 * c ^ (-(2 / 3 : ℝ))
+  hL1_pos : 0 < (fctWarpL1K kind) h ε c
+  hL1_le : (fctWarpL1K kind) h ε c ≤ L
+  hL1_lt : (fctWarpL1K kind) h ε c < L
+  hL_frac : L / 2 ≤ L - (fctWarpL1K kind) h ε c
   hL_Sw : Sw * c ^ (-(2 / 3 : ℝ)) ≤ L
   hL_3δ : L ≤ 3 * physDelta c
   hL_ub : L ≤ 2.468 * c ^ (-(1 / 2 : ℝ))
-  hell_L1 : concreteEll1 ε c (fctWarpL1 h ε c) ∈ Ioo (pbellMin * c ^ (-(1 / 2 : ℝ))) 2.54
-  hell_L : concreteEll1 ε c L ∈ Ioo (pbellMin * c ^ (-(1 / 2 : ℝ))) 2.54
-  hdom_all : ∀ x ∈ Icc (fctWarpL1 h ε c) L, (x, fctWarpAlpha h ε c) ∈ concretePhaseDom pbellMin ε c
-  hKV_small : pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001
-  hV0_small : pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) ≤ 0.001
-  hcd_V : ContDiffOn ℝ 10 (concreteInnerV K4 ε c L (fctWarpAlpha h ε c)) Yint
-  hjets_V : FctVJets pbKV c (concreteInnerV K4 ε c L (fctWarpAlpha h ε c))
-  hbd_V : ∀ y ∈ Yint, 0 ≤ concreteInnerV K4 ε c L (fctWarpAlpha h ε c) y ∧
-    concreteInnerV K4 ε c L (fctWarpAlpha h ε c) y ≤ 1.1
-  heq_V : ∀ y ∈ Icc (0 : ℝ) 3.5, concreteInnerV K4 ε c L (fctWarpAlpha h ε c) y =
-    (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), fctWarpAlpha h ε c), y)
-  hv_lo : 100 ≤ -winUhat K4 ε c (fctWarpAlpha h ε c) L
-  hv_hi : -winUhat K4 ε c (fctWarpAlpha h ε c) L ≤ 1.67 * c ^ (1 / 6 : ℝ)
+  hell_L1 : concreteEll1 ε c ((fctWarpL1K kind) h ε c) ∈ Ioo ((pbellMinK kind) * c ^ (-(1 / 2 : ℝ))) 2.54
+  hell_L : concreteEll1 ε c L ∈ Ioo ((pbellMinK kind) * c ^ (-(1 / 2 : ℝ))) 2.54
+  hdom_all : ∀ x ∈ Icc ((fctWarpL1K kind) h ε c) L, (x, (fctWarpAlphaK kind) h ε c) ∈ concretePhaseDom (pbellMinK kind) ε c
+  hKV_small : (pbKVK kind) * c ^ (-(1 / 2 : ℝ)) ≤ 0.001
+  hV0_small : (pbcVK kind) * (pbC0K kind) * c ^ (-(1 / 2 : ℝ)) ≤ 0.001
+  hcd_V : ContDiffOn ℝ 10 ((concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c)) Yint
+  hjets_V : FctVJets (pbKVK kind) c ((concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c))
+  hbd_V : ∀ y ∈ Yint, 0 ≤ (concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c) y ∧
+    (concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c) y ≤ 1.1
+  heq_V : ∀ y ∈ Icc (0 : ℝ) 3.5, (concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c) y =
+    ((concreteBoxSK kind) K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), (fctWarpAlphaK kind) h ε c), y)
+  hv_lo : 100 ≤ -(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L
+  hv_hi : -(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L ≤ 1.67 * c ^ (1 / 6 : ℝ)
   hv_comp : (1 / 2 : ℝ) * (100 / 95) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) * L ≤
-      -winUhat K4 ε c (fctWarpAlpha h ε c) L ∧
-    -winUhat K4 ε c (fctWarpAlpha h ε c) L ≤
+      -(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L ∧
+    -(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L ≤
       2 * (100 / 92) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) * L
-  hT_cut : ∀ u ∈ Icc (0 : ℝ) (2.1 * Real.sqrt (-winUhat K4 ε c (fctWarpAlpha h ε c) L)),
-    fctInnerT c (concreteInnerV K4 ε c L (fctWarpAlpha h ε c)) u ≤ 1.84 * c ^ (-(1 / 4 : ℝ))
+  hT_cut : ∀ u ∈ Icc (0 : ℝ) (2.1 * Real.sqrt (-(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L)),
+    fctInnerT c ((concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c)) u ≤ 1.84 * c ^ (-(1 / 4 : ℝ))
   hb_comp : 0.7 * L ^ (1 / 2 : ℝ) ≤
-      Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c))
-        (L, fctWarpAlpha h ε c)) ∧
-    Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c))
-        (L, fctWarpAlpha h ε c)) ≤ 1.6 * L ^ (1 / 2 : ℝ)
+      Real.sqrt (fctAtil ((concretePhiTildeK kind) K4 ε c) (concreteTau0 ε c ((concreteBoxSK kind) K4 ε c))
+        (L, (fctWarpAlphaK kind) h ε c)) ∧
+    Real.sqrt (fctAtil ((concretePhiTildeK kind) K4 ε c) (concreteTau0 ε c ((concreteBoxSK kind) K4 ε c))
+        (L, (fctWarpAlphaK kind) h ε c)) ≤ 1.6 * L ^ (1 / 2 : ℝ)
+
+/-- The star mid-band geometry: the case `kind = .star` of `MidBandGeomK` (definitionally). -/
+abbrev MidBandGeom {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c L Sw : ℝ) : Prop :=
+  MidBandGeomK StripKernelChoice.star h ε c L Sw
 
 private lemma physDelta_le_pi_sq_div_12 {c : ℝ} (hc0 : 0 < c) :
     physDelta c ≤ π ^ 2 / 12 * c ^ (-(1 / 2 : ℝ)) := by

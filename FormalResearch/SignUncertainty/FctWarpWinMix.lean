@@ -187,7 +187,8 @@ lemma win_chi_deriv_jc :
 
 /-! ### 2. `exp(E)` window difference and `𝒮^8_0` / `𝒮^8_8` bounds -/
 
-theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw_ell) :
+set_option maxHeartbeats 1600000 in
+theorem win_E_diff_and_boundsK (kind : StripKernelChoice) {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw_ell) :
     ∃ (C_E C_d c₀ : ℝ), 0 ≤ C_E ∧ 0 ≤ C_d ∧ 10000 ≤ c₀ ∧ ∀ {ε c α L_lo L_hi : ℝ},
       (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
@@ -198,7 +199,7 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
       let T2 := fctInnerT c (concreteInnerV K4 ε c L_hi α)
       let E := fun T : ℝ → ℝ => fun u : ℝ =>
         -((K4 * (T u) ^ 4 : ℝ) : ℂ) +
-          ((v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (T u) : ℝ) : ℂ) +
+          ((v1 kind K4 c (c ^ (-(1 / 4 : ℝ))) (T u) : ℝ) : ℂ) +
           ((α * (T u) ^ 2 : ℝ) : ℂ) +
           FormalResearch.Asymptotics.binetDiff c (Complex.I * ((T u : ℝ) : ℂ))
       FctSymClsOn (Icc 0 (fctUc c)) 8 4 (C_d * c ^ (-(5 / 6 : ℝ)) * (L_hi - L_lo))
@@ -210,9 +211,9 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
   obtain ⟨B_T, hBT1, hBT⟩ := fctInnerT_sym_bounds pbKV_nonneg
   obtain ⟨C_sc, hCsc0, hsc⟩ := win_comp_scale_T_diff_jc pbKV_nonneg
   obtain ⟨τ_D, hτD0, _, _, _, _, C_v1b, C_v1m, _, _, _, _, _, _, _, _, _, _, _, _, hCv_nn, _, _, _, hDmain⟩ :=
-    fct_comp_D_part1 StripKernelChoice.star
+    fct_comp_D_part1 kind
   obtain ⟨C_T4, hCT40, hT4⟩ := fctInner_T4_sym pbKV_nonneg
-  obtain ⟨C_v1, c_v1, hCv10, _, hv1⟩ := fctInner_v1_sym pbKV_nonneg
+  obtain ⟨C_v1, c_v1, hCv10, _, hv1⟩ := (fctInner_v1_symK kind) pbKV_nonneg
   obtain ⟨C_bin, hCbin0, hbin⟩ := fctInner_binet_sym pbKV_nonneg
   let C_v1_jc : ℝ := ∑ k ∈ range 9, (C_v1b (k + 1) + C_v1m (k + 1))
   have hCv1jc0 : 0 ≤ C_v1_jc := sum_nonneg fun k _ => add_nonneg (hCv_nn (k + 1)).2.2.2.1 (hCv_nn (k + 1)).2.2.2.2
@@ -285,8 +286,8 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ))
   have hτ₁_pos : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
   have hdv1 : FctSymClsOn (Icc 0 (fctUc c)) 8 1 (C_dv1 * c ^ (-(5 / 6 : ℝ)) * (L_hi - L_lo))
-      (fun u => ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c (concreteInnerV K4 ε c L_hi α) u) : ℝ) : ℂ) -
-        ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c (concreteInnerV K4 ε c L_lo α) u) : ℝ) : ℂ)) := by
+      (fun u => ((v1 kind K4 c τ₁ (fctInnerT c (concreteInnerV K4 ε c L_hi α) u) : ℝ) : ℂ) -
+        ((v1 kind K4 c τ₁ (fctInnerT c (concreteInnerV K4 ε c L_lo α) u) : ℝ) : ℂ)) := by
     have hτ₁_le : τ₁ ≤ τ_D := by
       have h1 : τ_D ^ (-4 : ℝ) ≤ c :=
         (le_max_right _ _ |>.trans (le_max_left _ _) |>.trans (le_max_right _ _)).trans ((le_max_right 10000 c₀).trans hc)
@@ -301,26 +302,26 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
       dsimp only [τ₁]; rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
     have hα_τ₁ : |α| ≤ τ₁ ^ 2 := by rw [hτ₁_sq]; exact hα
     obtain ⟨hcd_v, _, _, _, _, _, hderiv_all, _⟩ := hDmain hK4 hc0 hτ₁_pos hτ₁_le hcτ hα_τ₁
-    let g_v1 : ℝ → ℂ := fun y => ((v1 StripKernelChoice.star K4 c τ₁ (τ₁ * y) : ℝ) : ℂ)
-    have hv1_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 StripKernelChoice.star K4 c τ₁) := by
-      change ContDiff ℝ (⊤ : ℕ∞) (fun t => v1Base StripKernelChoice.star c τ₁ t + K4 * v1Marg c τ₁ t)
+    let g_v1 : ℝ → ℂ := fun y => ((v1 kind K4 c τ₁ (τ₁ * y) : ℝ) : ℂ)
+    have hv1_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 kind K4 c τ₁) := by
+      change ContDiff ℝ (⊤ : ℕ∞) (fun t => v1Base kind c τ₁ t + K4 * v1Marg c τ₁ t)
       exact hcd_v.2.2.2.1.add (contDiff_const.mul hcd_v.2.2.2.2.1)
     have hcomp_d : ∀ (n : ℕ) (y : ℝ),
-        iteratedDeriv n (fun s => v1 StripKernelChoice.star K4 c τ₁ (τ₁ * s)) y =
-          τ₁ ^ n * iteratedDeriv n (v1 StripKernelChoice.star K4 c τ₁) (τ₁ * y) := by
+        iteratedDeriv n (fun s => v1 kind K4 c τ₁ (τ₁ * s)) y =
+          τ₁ ^ n * iteratedDeriv n (v1 kind K4 c τ₁) (τ₁ * y) := by
       intro n y
       induction n generalizing y with
       | zero => simp
       | succ m ihm =>
-        have hfn : iteratedDeriv m (fun s => v1 StripKernelChoice.star K4 c τ₁ (τ₁ * s)) =
-            fun s => τ₁ ^ m * iteratedDeriv m (v1 StripKernelChoice.star K4 c τ₁) (τ₁ * s) :=
+        have hfn : iteratedDeriv m (fun s => v1 kind K4 c τ₁ (τ₁ * s)) =
+            fun s => τ₁ ^ m * iteratedDeriv m (v1 kind K4 c τ₁) (τ₁ * s) :=
           funext ihm
         rw [iteratedDeriv_succ, hfn]
         have hd := ((hv1_cd.differentiable_iteratedDeriv m (by exact_mod_cast ENat.natCast_lt_top m)).differentiableAt.hasDerivAt
           (x := τ₁ * y)).comp y ((hasDerivAt_id y).const_mul τ₁)
         have hd2 := hd.const_mul (τ₁ ^ m)
-        have hd3 : deriv (fun s => τ₁ ^ m * iteratedDeriv m (v1 StripKernelChoice.star K4 c τ₁) (τ₁ * s)) y =
-            τ₁ ^ m * (iteratedDeriv (m + 1) (v1 StripKernelChoice.star K4 c τ₁) (τ₁ * y) * τ₁) := by
+        have hd3 : deriv (fun s => τ₁ ^ m * iteratedDeriv m (v1 kind K4 c τ₁) (τ₁ * s)) y =
+            τ₁ ^ m * (iteratedDeriv (m + 1) (v1 kind K4 c τ₁) (τ₁ * y) * τ₁) := by
           simpa [Function.comp, iteratedDeriv_succ] using hd2.deriv
         rw [hd3, pow_succ]; ring
     have hg_cd : ContDiffOn ℝ 10 g_v1 (Ioo (-3 : ℝ) 3) :=
@@ -334,24 +335,24 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
       refine ⟨hg'.of_le (by norm_num), fun k hk y hy => ?_⟩
       rw [norm_iteratedFDerivWithin_eq_norm_iteratedDerivWithin, iteratedDerivWithin_of_isOpen isOpen_Ioo hy,
         ← iteratedDeriv_succ']
-      have hreal_cd : ContDiffOn ℝ (k + 1 : ℕ) (fun s => v1 StripKernelChoice.star K4 c τ₁ (τ₁ * s)) univ :=
+      have hreal_cd : ContDiffOn ℝ (k + 1 : ℕ) (fun s => v1 kind K4 c τ₁ (τ₁ * s)) univ :=
         ((hv1_cd.comp (contDiff_const.mul contDiff_id)).of_le (by simp)).contDiffOn
       have hreal : iteratedDeriv (k + 1) g_v1 y =
-          ((iteratedDeriv (k + 1) (fun s => v1 StripKernelChoice.star K4 c τ₁ (τ₁ * s)) y : ℝ) : ℂ) := by
+          ((iteratedDeriv (k + 1) (fun s => v1 kind K4 c τ₁ (τ₁ * s)) y : ℝ) : ℂ) := by
         dsimp only [g_v1]
         rw [← iteratedDerivWithin_univ, iteratedDerivWithin_ofReal_cast uniqueDiffOn_univ hreal_cd
           (by omega) y (mem_univ y), iteratedDerivWithin_univ]
       rw [hreal, Complex.norm_real, Real.norm_eq_abs, hcomp_d (k + 1) y, abs_mul,
         abs_of_pos (pow_pos hτ₁_pos (k + 1))]
-      have hv_sum : iteratedDeriv (k + 1) (v1 StripKernelChoice.star K4 c τ₁) (τ₁ * y) =
-          iteratedDeriv (k + 1) (v1Base StripKernelChoice.star c τ₁) (τ₁ * y) +
+      have hv_sum : iteratedDeriv (k + 1) (v1 kind K4 c τ₁) (τ₁ * y) =
+          iteratedDeriv (k + 1) (v1Base kind c τ₁) (τ₁ * y) +
             K4 * iteratedDeriv (k + 1) (v1Marg c τ₁) (τ₁ * y) := by
-        have hc1' : ContDiffAt ℝ (k + 1 : ℕ) (v1Base StripKernelChoice.star c τ₁) (τ₁ * y) :=
+        have hc1' : ContDiffAt ℝ (k + 1 : ℕ) (v1Base kind c τ₁) (τ₁ * y) :=
           hcd_v.2.2.2.1.contDiffAt.of_le (by simp)
         have hc2' : ContDiffAt ℝ (k + 1 : ℕ) (fun s => K4 * v1Marg c τ₁ s) (τ₁ * y) :=
           ((contDiff_const.mul hcd_v.2.2.2.2.1).contDiffAt).of_le (by simp)
-        have hfun : v1 StripKernelChoice.star K4 c τ₁ =
-            v1Base StripKernelChoice.star c τ₁ + fun s => K4 * v1Marg c τ₁ s := funext fun s => rfl
+        have hfun : v1 kind K4 c τ₁ =
+            v1Base kind c τ₁ + fun s => K4 * v1Marg c τ₁ s := funext fun s => rfl
         rw [hfun, iteratedDeriv_add hc1' hc2', iteratedDeriv_const_mul_field]
       have hbd_all := hderiv_all (k + 1) (τ₁ * y)
       have hτ₁_le1 : τ₁ ≤ 1 := by
@@ -368,12 +369,12 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
       have hsum_k : C_v1b (k + 1) + C_v1m (k + 1) ≤ C_v1_jc :=
         single_le_sum (fun m _ => add_nonneg (hCv_nn (m + 1)).2.2.2.1 (hCv_nn (m + 1)).2.2.2.2)
           (mem_range.mpr (by omega))
-      calc τ₁ ^ (k + 1) * |iteratedDeriv (k + 1) (v1 StripKernelChoice.star K4 c τ₁) (τ₁ * y)|
-          ≤ τ₁ ^ (k + 1) * (|iteratedDeriv (k + 1) (v1Base StripKernelChoice.star c τ₁) (τ₁ * y)| +
+      calc τ₁ ^ (k + 1) * |iteratedDeriv (k + 1) (v1 kind K4 c τ₁) (τ₁ * y)|
+          ≤ τ₁ ^ (k + 1) * (|iteratedDeriv (k + 1) (v1Base kind c τ₁) (τ₁ * y)| +
               K4 * |iteratedDeriv (k + 1) (v1Marg c τ₁) (τ₁ * y)|) := by
             gcongr; rw [hv_sum]
             simpa only [abs_mul, abs_of_pos (by linarith only [hK4] : 0 < K4)] using
-              abs_add_le (iteratedDeriv (k + 1) (v1Base StripKernelChoice.star c τ₁) (τ₁ * y))
+              abs_add_le (iteratedDeriv (k + 1) (v1Base kind c τ₁) (τ₁ * y))
                 (K4 * iteratedDeriv (k + 1) (v1Marg c τ₁) (τ₁ * y))
         _ ≤ τ₁ ^ (k + 1) * (C_v1b (k + 1) * c⁻¹ * τ₁ ^ ((-1 : ℤ) - (k + 1 : ℕ)) +
               K4 * (C_v1m (k + 1) * c⁻¹ * τ₁ ^ ((1 : ℤ) - (k + 1 : ℕ)))) := by
@@ -482,11 +483,11 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
           ≤ C_dbin * c ^ (-(5 / 6 : ℝ)) * (L_hi - L_lo) := by gcongr)
   have hEdiff : FctSymClsOn (Icc 0 (fctUc c)) 8 4 (C_Ediff * c ^ (-(5 / 6 : ℝ)) * (L_hi - L_lo))
       (fun u => (-((K4 * (fctInnerT c (concreteInnerV K4 ε c L_hi α) u) ^ 4 : ℝ) : ℂ) +
-          ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c (concreteInnerV K4 ε c L_hi α) u) : ℝ) : ℂ) +
+          ((v1 kind K4 c τ₁ (fctInnerT c (concreteInnerV K4 ε c L_hi α) u) : ℝ) : ℂ) +
           ((α * (fctInnerT c (concreteInnerV K4 ε c L_hi α) u) ^ 2 : ℝ) : ℂ) +
           FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c (concreteInnerV K4 ε c L_hi α) u : ℝ) : ℂ))) -
         (-((K4 * (fctInnerT c (concreteInnerV K4 ε c L_lo α) u) ^ 4 : ℝ) : ℂ) +
-          ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c (concreteInnerV K4 ε c L_lo α) u) : ℝ) : ℂ) +
+          ((v1 kind K4 c τ₁ (fctInnerT c (concreteInnerV K4 ε c L_lo α) u) : ℝ) : ℂ) +
           ((α * (fctInnerT c (concreteInnerV K4 ε c L_lo α) u) ^ 2 : ℝ) : ℂ) +
           FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c (concreteInnerV K4 ε c L_lo α) u : ℝ) : ℂ)))) :=
     (((hd4_56.add hDu hdv1_4).add hDu hdα_4).add hDu hdbin_4).mono_B Icc_subset_Ici_self
@@ -495,7 +496,7 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
   have hexp_pt : ∀ {V : ℝ → ℝ}, FctVJets pbKV c V →
       FctSymClsOn (Icc 0 (fctUc c)) 8 0 C_Efin (fun u => Complex.exp (
         -((K4 * (fctInnerT c V u) ^ 4 : ℝ) : ℂ) +
-          ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
+          ((v1 kind K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
           ((α * (fctInnerT c V u) ^ 2 : ℝ) : ℂ) +
           FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c V u : ℝ) : ℂ)))) := fun {V} hVj => by
     have hK4c : K4 * c ^ (-(1 / 2 : ℝ)) ≤ 1 := by
@@ -508,18 +509,18 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
     have hTV := (hBT hc1 hvp.hKV_small hVj).2.2.2
     have h1 := (hT4 hK4 hc1 hvp.hKV_small hVj).mono_p Icc_subset_Ici_self (by positivity) (by norm_num : (4 : ℝ) ≤ 10)
     have h2 : FctSymClsOn (Icc 0 (fctUc c)) 8 10 (C_v1 * c ^ (-(4 / 3 : ℝ)))
-        (fun u => ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ)) :=
+        (fun u => ((v1 kind K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ)) :=
       ((hv1 hK4 hcv1' hK4c hvp.hKV_small hα hVj).mono_p Icc_subset_Ici_self (by positivity)
         (by norm_num : (8 : ℝ) ≤ 10)).mono_B Icc_subset_Ici_self
         (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)) hCv10)
     have h3 := (hbin hc1 hvp.hKV_small hVj).mono_p Icc_subset_Ici_self (by positivity) (by norm_num : (1 : ℝ) ≤ 10)
     have h123_0 : FctSymClsOn (Icc 0 (fctUc c)) 8 0 (4 ^ 10 * (C_T4 * K4 + C_v1 + C_bin) * c ^ (-(1 / 2 : ℝ)))
         (fun u => -((K4 * (fctInnerT c V u) ^ 4 : ℝ) : ℂ) +
-          ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
+          ((v1 kind K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
           FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c V u : ℝ) : ℂ))) := by
       have hsum10 : FctSymClsOn (Icc 0 (fctUc c)) 8 10 ((C_T4 * K4 + C_v1 + C_bin) * c ^ (-(4 / 3 : ℝ)))
           (fun u => ((-(K4 * (fctInnerT c V u) ^ 4) : ℝ) : ℂ) +
-            ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
+            ((v1 kind K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
             FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c V u : ℝ) : ℂ))) :=
         ((h1.add hDu h2).add hDu h3).mono_B Icc_subset_Ici_self
           (show C_T4 * K4 * c ^ (-(4 / 3 : ℝ)) + C_v1 * c ^ (-(4 / 3 : ℝ)) + C_bin * c ^ (-(4 / 3 : ℝ)) ≤
@@ -557,7 +558,7 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
         _ = 4 ^ 2 * 2 ^ 8 * B_T ^ 2 * c ^ (-(1 / 2 : ℝ)) := by rw [hc_p]
     have hE0_sum : FctSymClsOn (Icc 0 (fctUc c)) 8 0 (C_E0 * c ^ (-(1 / 2 : ℝ)))
         (fun u => -((K4 * (fctInnerT c V u) ^ 4 : ℝ) : ℂ) +
-          ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
+          ((v1 kind K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
           ((α * (fctInnerT c V u) ^ 2 : ℝ) : ℂ) +
           FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c V u : ℝ) : ℂ))) :=
       (h123_0.add hDu hα_0).mono_B Icc_subset_Ici_self (le_of_eq (by dsimp only [C_E0]; ring)) |>.congr hDu
@@ -624,6 +625,27 @@ theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw
     fun u _ => by dsimp only; rw [mul_sub, mul_one, ← Complex.exp_add, add_sub_cancel], hexp1, hexp2⟩
 
 /-! ### 3. `K(L) = 1 - L1 * phiKillDivM(a, T_L)` window difference and bounds -/
+
+
+theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw_ell) :
+    ∃ (C_E C_d c₀ : ℝ), 0 ≤ C_E ∧ 0 ≤ C_d ∧ 10000 ≤ c₀ ∧ ∀ {ε c α L_lo L_hi : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
+      |α| ≤ c ^ (-(1 / 2 : ℝ)) →
+      0 ≤ concreteEll1 ε c L_lo → L_lo ≤ L_hi →
+      concreteEll1 ε c L_hi ≤ Sw_ell * c ^ (-(1 / 6 : ℝ)) →
+      let T1 := fctInnerT c (concreteInnerV K4 ε c L_lo α)
+      let T2 := fctInnerT c (concreteInnerV K4 ε c L_hi α)
+      let E := fun T : ℝ → ℝ => fun u : ℝ =>
+        -((K4 * (T u) ^ 4 : ℝ) : ℂ) +
+          ((v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (T u) : ℝ) : ℂ) +
+          ((α * (T u) ^ 2 : ℝ) : ℂ) +
+          FormalResearch.Asymptotics.binetDiff c (Complex.I * ((T u : ℝ) : ℂ))
+      FctSymClsOn (Icc 0 (fctUc c)) 8 4 (C_d * c ^ (-(5 / 6 : ℝ)) * (L_hi - L_lo))
+        (fun u => Complex.exp (E T2 u) - Complex.exp (E T1 u)) ∧
+      FctSymClsOn (Icc 0 (fctUc c)) 8 0 C_E (fun u => Complex.exp (E T1 u)) ∧
+      FctSymClsOn (Icc 0 (fctUc c)) 8 0 C_E (fun u => Complex.exp (E T2 u)) :=
+  win_E_diff_and_boundsK StripKernelChoice.star hK4 hSw
 
 lemma win_K_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw_ell) :
     ∃ (C_K C_d c₀ : ℝ), 0 ≤ C_K ∧ 0 ≤ C_d ∧ 10000 ≤ c₀ ∧ ∀ {ε c α L1 L_lo L_hi : ℝ},
@@ -957,5 +979,6 @@ lemma win_K_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw_e
 /-- info: 'FormalResearch.SignUncertainty.win_K_diff_and_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms win_K_diff_and_bounds
+
 
 end FormalResearch.SignUncertainty
