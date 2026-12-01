@@ -45,41 +45,30 @@ lemma tau_pow_le {c τ : ℝ} (hc : 0 < c) (hτ0 : 0 ≤ τ) (hτ : τ ≤ c ^ (
         rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]; congr 1; ring
 
 
+
 set_option maxHeartbeats 1600000 in
-/-- **Pointwise endpoint expansion to relative order `τ³`.** -/
-lemma macEnd_pointwise (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) →
-    c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
-    K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
-    |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(2 / 5 : ℝ)) →
-      ‖concreteEdgeAmpK kind K4 c L1 α τ *
-            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
-          macEndAmp c τ * Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ))‖ ≤
-        τ ^ (-(1 / 2 : ℝ)) * (C * ((1 + K4) * τ ^ 3 + c * τ ^ 5 + c ^ 3 * τ ^ 9 + τ / c +
-          c ^ (-(1 / 4 : ℝ)) * τ ^ 2)) := by
-  obtain ⟨Mg, hMg0, hMg⟩ := g1_expansion
-  obtain ⟨Kf, hKf0, hKf⟩ := macEnd_fac
+/-- **Size of the compensator exponent on the macroscopic endpoint zone.**  For `0 < τ ≤ c^{-2/5}` and `c ≥ c₀`, with
+`S = K₄τ⁴ + P τ₁ τ² + τ/c + Q c τ⁵ + T τ³` (`τ₁ = c^{-1/4}`): `‖e^{w(τ)} - 1‖ ≤ 2S` and `S ≤ 1/2`.  Shared by the `-h` and
+`ĥ` endpoint expansions (`macEnd_pointwise`, `hhatEnd_pointwise`). -/
+lemma macW_small (kind : StripKernelChoice) : ∃ P Q T c₀ : ℝ, 0 ≤ P ∧ 0 ≤ Q ∧ 0 ≤ T ∧ 10000 ≤ c₀ ∧
+    ∀ {K4 ε c α : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
+    K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(2 / 5 : ℝ)) →
+      ‖Complex.exp (macW kind K4 ε c α τ) - 1‖ ≤
+          2 * (K4 * τ ^ 4 + P * c ^ (-(1 / 4 : ℝ)) * τ ^ 2 + τ / c + Q * c * τ ^ 5 + T * τ ^ 3) ∧
+        K4 * τ ^ 4 + P * c ^ (-(1 / 4 : ℝ)) * τ ^ 2 + τ / c + Q * c * τ ^ 5 + T * τ ^ 3 ≤ 1 / 2 := by
   obtain ⟨M1, hM10, hM1⟩ := macEnd_v1 kind
   obtain ⟨Mθ, hMθ0, hMθ⟩ := macEnd_thetaD kind
   obtain ⟨B5, hB50, hB5⟩ := intM_cubic
   obtain ⟨Cθ, hCθ0, hCθ⟩ := farEnd_theta
-  have hτ20 : (fct_comp_D_part1 kind).choose ≤ 1 / 20 :=
-    (fct_comp_D_part1 kind).choose_spec.2.1
-  set β : ℝ := macB2 with hβdef
   set CS : ℝ := 1 + (M1 + 1) + 1 + B5 + Cθ + Mθ with hCS
   have hCS0 : 0 < CS := by positivity
-  -- thresholds
   obtain ⟨c1, hc1, hc1'⟩ := FctSym.exists_rpow_neg_le (p := 2 / 5) (η := 1 / 9) (by norm_num) (by norm_num)
-  obtain ⟨c2, hc2, hc2'⟩ := FctSym.exists_rpow_neg_le (p := 4 / 5) (η := 1 / (2 * (|β| + 1))) (by norm_num) (by positivity)
   obtain ⟨c3, hc3, hc3'⟩ := FctSym.exists_rpow_neg_le (p := 1) (η := 1 / (2 * CS)) (by norm_num) (by positivity)
-  obtain ⟨c4, hc4, hc4'⟩ := FctSym.exists_rpow_neg_le (p := 8 / 5) (η := 1 / (Mg + 1)) (by norm_num) (by positivity)
-  obtain ⟨c5, hc5, hc5'⟩ := FctSym.exists_rpow_neg_le (p := 6 / 5) (η := 1 / (Kf + 1)) (by norm_num) (by positivity)
-  set C : ℝ := (π ^ 2 / 12) * (64 * (Mg + Kf + 2 * (1 + Cθ + Mθ)) + (|β| + 1) + 3 * (3 + |β|) + 128 * B5 +
-    2 * (|β| + 1) + 64 + 128 + 128 * (M1 + 1)) with hC
-  refine ⟨C, max 10000 (max c1 (max c2 (max c3 (max c4 c5)))), by positivity, le_max_left _ _, ?_⟩
-  intro K4 ε c L1 α L hK4 hε hc hτD hK4τ hL1 hα τ hτ0 hτc
+  refine ⟨M1 + 1, B5, Cθ + Mθ, max 10000 (max c1 c3), by positivity, hB50, by positivity, le_max_left _ _, ?_⟩
+  intro K4 ε c α hK4 hε hc hτD hK4τ hα τ hτ0 hτc
   have hc' := hc
   simp only [max_le_iff] at hc'
-  obtain ⟨hc10, hcc1, hcc2, hcc3, hcc4, hcc5⟩ := hc'
+  obtain ⟨hc10, hcc1, hcc3⟩ := hc'
   have hc0 : 0 < c := by linarith only [hc10]
   have hc1l : 1 ≤ c := by linarith only [hc10]
   set τ₁ := c ^ (-(1 / 4 : ℝ)) with hτ₁def
@@ -95,62 +84,16 @@ lemma macEnd_pointwise (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C �
   have hτ4 : τ ^ 4 ≤ c ^ (-(8 / 5 : ℝ)) := by have := tp 4; rwa [show (2 * ((4:ℕ):ℝ) / 5) = 8 / 5 by norm_num] at this
   have hτ5 : τ ^ 5 ≤ c ^ (-(2 : ℝ)) := by have := tp 5; rwa [show (2 * ((5:ℕ):ℝ) / 5) = 2 by norm_num] at this
   have hτ8 : τ ^ 8 ≤ c ^ (-(16 / 5 : ℝ)) := by have := tp 8; rwa [show (2 * ((8:ℕ):ℝ) / 5) = 16 / 5 by norm_num] at this
-  -- (F1) `c^{1/6} τ³ ≤ 1`
-  have hF1 : c ^ (1 / 6 : ℝ) * τ ^ 3 ≤ 1 := by
-    calc c ^ (1 / 6 : ℝ) * τ ^ 3 ≤ c ^ (1 / 6 : ℝ) * c ^ (-(6 / 5 : ℝ)) :=
-          mul_le_mul_of_nonneg_left hτ3 (Real.rpow_nonneg hc0.le _)
-      _ = c ^ (1 / 6 + -(6 / 5) : ℝ) := (Real.rpow_add hc0 _ _).symm
-      _ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1l (by norm_num)
-  -- (F2) `ζ ≤ 1`
-  set ζ : ℝ := π ^ 2 / 36 * c * τ ^ 3 with hζ
-  have hζ0 : 0 ≤ ζ := by positivity
-  have hζ1 : ζ ≤ 1 := by
-    have hπ : π ^ 2 / 36 ≤ 1 := by nlinarith only [Real.pi_lt_four, Real.pi_pos]
-    calc ζ = (π ^ 2 / 36) * (c * τ ^ 3) := by rw [hζ]; ring
-      _ ≤ 1 * (c * τ ^ 3) := mul_le_mul_of_nonneg_right hπ (by positivity)
-      _ ≤ 1 * (c * c ^ (-(6 / 5 : ℝ))) := by
-          rw [one_mul, one_mul]; exact mul_le_mul_of_nonneg_left hτ3 hc0.le
-      _ ≤ 1 := by
-          rw [one_mul, show c * c ^ (-(6 / 5 : ℝ)) = c ^ (1 + -(6 / 5) : ℝ) by
-            rw [Real.rpow_add hc0, Real.rpow_one]]
-          exact Real.rpow_le_one_of_one_le_of_nonpos hc1l (by norm_num)
-  -- (F3) `|β| τ² ≤ 1/2`
-  have hF3 : |β| * τ ^ 2 ≤ 1 / 2 := by
-    have h1 := hc2' c hcc2
-    have h2 : τ ^ 2 ≤ 1 / (2 * (|β| + 1)) := hτ2.trans h1
-    calc |β| * τ ^ 2 ≤ |β| * (1 / (2 * (|β| + 1))) := mul_le_mul_of_nonneg_left h2 (abs_nonneg _)
-      _ ≤ 1 / 2 := by
-          rw [← div_eq_mul_one_div, div_le_iff₀ (by positivity)]
-          nlinarith only [abs_nonneg β]
-  -- (F5), (F6)
-  have hF5 : Mg * τ ^ 4 ≤ 1 := by
-    have h2 : τ ^ 4 ≤ 1 / (Mg + 1) := hτ4.trans (hc4' c hcc4)
-    calc Mg * τ ^ 4 ≤ Mg * (1 / (Mg + 1)) := mul_le_mul_of_nonneg_left h2 hMg0
-      _ ≤ 1 := by rw [← div_eq_mul_one_div, div_le_one (by positivity)]; linarith only [hMg0]
-  have hcτ6 : c ^ (1 / 6 : ℝ) * τ ^ 6 ≤ τ ^ 3 := by
-    calc c ^ (1 / 6 : ℝ) * τ ^ 6 = τ ^ 3 * (c ^ (1 / 6 : ℝ) * τ ^ 3) := by ring
-      _ ≤ τ ^ 3 * 1 := mul_le_mul_of_nonneg_left hF1 (by positivity)
-      _ = τ ^ 3 := mul_one _
-  have hF6 : Kf * (c ^ (1 / 6 : ℝ) * τ ^ 6) ≤ 1 := by
-    have h2 : τ ^ 3 ≤ 1 / (Kf + 1) := hτ3.trans (hc5' c hcc5)
-    calc Kf * (c ^ (1 / 6 : ℝ) * τ ^ 6) ≤ Kf * τ ^ 3 := mul_le_mul_of_nonneg_left hcτ6 hKf0
-      _ ≤ Kf * (1 / (Kf + 1)) := mul_le_mul_of_nonneg_left h2 hKf0
-      _ ≤ 1 := by rw [← div_eq_mul_one_div, div_le_one (by positivity)]; linarith only [hKf0]
   have hK40 : 0 ≤ K4 := by linarith only [hK4]
-  have hτ4' : τ < 1 / 4 := by linarith only [hτ19]
-  have hτ2τ₁ : τ ≤ 2 * τ₁ := by linarith only [hττ₁, hτ₁0]
   have hmono : ∀ a b : ℝ, a ≤ b → c ^ a ≤ c ^ b := fun a b h => Real.rpow_le_rpow_of_exponent_le hc1l h
   have hadd : ∀ a b : ℝ, c ^ a * c ^ b = c ^ (a + b) := fun a b => (Real.rpow_add hc0 a b).symm
   have hcinv : c ^ (-(1 : ℝ)) = c⁻¹ := Real.rpow_neg_one c
   have hci0 : 0 < c⁻¹ := inv_pos.mpr hc0
-  -- pieces of `w`
   have hv1 := hM1 hK4 hc0 hτD hK4τ hα τ hτ0.le hττ₁
   have hth := hMθ hK4 hc0 hτD hK4τ hα τ hτ0.le hττ₁
   have hθo := hCθ hε τ hτ0.le hτ1
   have hbin := farEnd_binet hc0 hτ0.le
   have hint := hB5 τ hτ0.le (by linarith only [hτ19])
-  have hg1 := hMg τ (by rw [abs_of_nonneg hτ0.le]; linarith only [hτ19])
-  have hQ := hKf (by linarith only [hc10]) hL1 hτ0 (by linarith only [hτ19])
   have hτ₁9 : τ₁ ^ 9 = c ^ (-(9 / 4 : ℝ)) := by
     rw [hτ₁def, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   have hτ₁sq : τ₁ ^ 2 = (c ^ (1 / 2 : ℝ))⁻¹ := by
@@ -248,6 +191,106 @@ lemma macEnd_pointwise (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C �
   have hS0 : 0 ≤ S := by rw [hSdef]; positivity
   have hrW : ‖Complex.exp (macW kind K4 ε c α τ) - 1‖ ≤ 2 * S :=
     (Complex.norm_exp_sub_one_le (hw.trans (by linarith only [hS1]))).trans (by linarith only [hw])
+  exact ⟨hrW, hS1⟩
+
+
+set_option maxHeartbeats 1600000 in
+/-- **Pointwise endpoint expansion to relative order `τ³`.** -/
+lemma macEnd_pointwise (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) →
+    c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
+    K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+    |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(2 / 5 : ℝ)) →
+      ‖concreteEdgeAmpK kind K4 c L1 α τ *
+            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
+          macEndAmp c τ * Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ))‖ ≤
+        τ ^ (-(1 / 2 : ℝ)) * (C * ((1 + K4) * τ ^ 3 + c * τ ^ 5 + c ^ 3 * τ ^ 9 + τ / c +
+          c ^ (-(1 / 4 : ℝ)) * τ ^ 2)) := by
+  obtain ⟨Mg, hMg0, hMg⟩ := g1_expansion
+  obtain ⟨Kf, hKf0, hKf⟩ := macEnd_fac
+  obtain ⟨P, Q, T, cW, hP, hQ0, hT0, hcW, hW⟩ := macW_small kind
+  have hτ20 : (fct_comp_D_part1 kind).choose ≤ 1 / 20 :=
+    (fct_comp_D_part1 kind).choose_spec.2.1
+  set β : ℝ := macB2 with hβdef
+  -- thresholds
+  obtain ⟨c1, hc1, hc1'⟩ := FctSym.exists_rpow_neg_le (p := 2 / 5) (η := 1 / 9) (by norm_num) (by norm_num)
+  obtain ⟨c2, hc2, hc2'⟩ := FctSym.exists_rpow_neg_le (p := 4 / 5) (η := 1 / (2 * (|β| + 1))) (by norm_num) (by positivity)
+  obtain ⟨c4, hc4, hc4'⟩ := FctSym.exists_rpow_neg_le (p := 8 / 5) (η := 1 / (Mg + 1)) (by norm_num) (by positivity)
+  obtain ⟨c5, hc5, hc5'⟩ := FctSym.exists_rpow_neg_le (p := 6 / 5) (η := 1 / (Kf + 1)) (by norm_num) (by positivity)
+  set C : ℝ := (π ^ 2 / 12) * (64 * (Mg + Kf + 2 * (1 + T)) + (|β| + 1) + 3 * (3 + |β|) + 128 * Q +
+    2 * (|β| + 1) + 64 + 128 + 128 * P) with hC
+  refine ⟨C, max 10000 (max c1 (max c2 (max cW (max c4 c5)))), by positivity, le_max_left _ _, ?_⟩
+  intro K4 ε c L1 α L hK4 hε hc hτD hK4τ hL1 hα τ hτ0 hτc
+  have hc' := hc
+  simp only [max_le_iff] at hc'
+  obtain ⟨hc10, hcc1, hcc2, hcc3, hcc4, hcc5⟩ := hc'
+  have hc0 : 0 < c := by linarith only [hc10]
+  have hc1l : 1 ≤ c := by linarith only [hc10]
+  set τ₁ := c ^ (-(1 / 4 : ℝ)) with hτ₁def
+  have hτ₁0 : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
+  have hτ₁1 : τ₁ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1l (by norm_num)
+  have hT19 : c ^ (-(2 / 5 : ℝ)) ≤ 1 / 9 := hc1' c hcc1
+  have hτ19 : τ ≤ 1 / 9 := hτc.trans hT19
+  have hττ₁ : τ ≤ τ₁ := hτc.trans (Real.rpow_le_rpow_of_exponent_le hc1l (by norm_num))
+  have tp := fun n => tau_pow_le hc0 hτ0.le hτc n
+  have hτ1 : τ ≤ 1 := by linarith only [hτ19]
+  have hτ3 : τ ^ 3 ≤ c ^ (-(6 / 5 : ℝ)) := by have := tp 3; rwa [show (2 * ((3:ℕ):ℝ) / 5) = 6 / 5 by norm_num] at this
+  have hτ2 : τ ^ 2 ≤ c ^ (-(4 / 5 : ℝ)) := by have := tp 2; rwa [show (2 * ((2:ℕ):ℝ) / 5) = 4 / 5 by norm_num] at this
+  have hτ4 : τ ^ 4 ≤ c ^ (-(8 / 5 : ℝ)) := by have := tp 4; rwa [show (2 * ((4:ℕ):ℝ) / 5) = 8 / 5 by norm_num] at this
+  have hτ5 : τ ^ 5 ≤ c ^ (-(2 : ℝ)) := by have := tp 5; rwa [show (2 * ((5:ℕ):ℝ) / 5) = 2 by norm_num] at this
+  have hτ8 : τ ^ 8 ≤ c ^ (-(16 / 5 : ℝ)) := by have := tp 8; rwa [show (2 * ((8:ℕ):ℝ) / 5) = 16 / 5 by norm_num] at this
+  -- (F1) `c^{1/6} τ³ ≤ 1`
+  have hF1 : c ^ (1 / 6 : ℝ) * τ ^ 3 ≤ 1 := by
+    calc c ^ (1 / 6 : ℝ) * τ ^ 3 ≤ c ^ (1 / 6 : ℝ) * c ^ (-(6 / 5 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hτ3 (Real.rpow_nonneg hc0.le _)
+      _ = c ^ (1 / 6 + -(6 / 5) : ℝ) := (Real.rpow_add hc0 _ _).symm
+      _ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1l (by norm_num)
+  -- (F2) `ζ ≤ 1`
+  set ζ : ℝ := π ^ 2 / 36 * c * τ ^ 3 with hζ
+  have hζ0 : 0 ≤ ζ := by positivity
+  have hζ1 : ζ ≤ 1 := by
+    have hπ : π ^ 2 / 36 ≤ 1 := by nlinarith only [Real.pi_lt_four, Real.pi_pos]
+    calc ζ = (π ^ 2 / 36) * (c * τ ^ 3) := by rw [hζ]; ring
+      _ ≤ 1 * (c * τ ^ 3) := mul_le_mul_of_nonneg_right hπ (by positivity)
+      _ ≤ 1 * (c * c ^ (-(6 / 5 : ℝ))) := by
+          rw [one_mul, one_mul]; exact mul_le_mul_of_nonneg_left hτ3 hc0.le
+      _ ≤ 1 := by
+          rw [one_mul, show c * c ^ (-(6 / 5 : ℝ)) = c ^ (1 + -(6 / 5) : ℝ) by
+            rw [Real.rpow_add hc0, Real.rpow_one]]
+          exact Real.rpow_le_one_of_one_le_of_nonpos hc1l (by norm_num)
+  -- (F3) `|β| τ² ≤ 1/2`
+  have hF3 : |β| * τ ^ 2 ≤ 1 / 2 := by
+    have h1 := hc2' c hcc2
+    have h2 : τ ^ 2 ≤ 1 / (2 * (|β| + 1)) := hτ2.trans h1
+    calc |β| * τ ^ 2 ≤ |β| * (1 / (2 * (|β| + 1))) := mul_le_mul_of_nonneg_left h2 (abs_nonneg _)
+      _ ≤ 1 / 2 := by
+          rw [← div_eq_mul_one_div, div_le_iff₀ (by positivity)]
+          nlinarith only [abs_nonneg β]
+  -- (F5), (F6)
+  have hF5 : Mg * τ ^ 4 ≤ 1 := by
+    have h2 : τ ^ 4 ≤ 1 / (Mg + 1) := hτ4.trans (hc4' c hcc4)
+    calc Mg * τ ^ 4 ≤ Mg * (1 / (Mg + 1)) := mul_le_mul_of_nonneg_left h2 hMg0
+      _ ≤ 1 := by rw [← div_eq_mul_one_div, div_le_one (by positivity)]; linarith only [hMg0]
+  have hcτ6 : c ^ (1 / 6 : ℝ) * τ ^ 6 ≤ τ ^ 3 := by
+    calc c ^ (1 / 6 : ℝ) * τ ^ 6 = τ ^ 3 * (c ^ (1 / 6 : ℝ) * τ ^ 3) := by ring
+      _ ≤ τ ^ 3 * 1 := mul_le_mul_of_nonneg_left hF1 (by positivity)
+      _ = τ ^ 3 := mul_one _
+  have hF6 : Kf * (c ^ (1 / 6 : ℝ) * τ ^ 6) ≤ 1 := by
+    have h2 : τ ^ 3 ≤ 1 / (Kf + 1) := hτ3.trans (hc5' c hcc5)
+    calc Kf * (c ^ (1 / 6 : ℝ) * τ ^ 6) ≤ Kf * τ ^ 3 := mul_le_mul_of_nonneg_left hcτ6 hKf0
+      _ ≤ Kf * (1 / (Kf + 1)) := mul_le_mul_of_nonneg_left h2 hKf0
+      _ ≤ 1 := by rw [← div_eq_mul_one_div, div_le_one (by positivity)]; linarith only [hKf0]
+  have hK40 : 0 ≤ K4 := by linarith only [hK4]
+  have hτ4' : τ < 1 / 4 := by linarith only [hτ19]
+  have hτ2τ₁ : τ ≤ 2 * τ₁ := by linarith only [hττ₁, hτ₁0]
+  have hmono : ∀ a b : ℝ, a ≤ b → c ^ a ≤ c ^ b := fun a b h => Real.rpow_le_rpow_of_exponent_le hc1l h
+  have hadd : ∀ a b : ℝ, c ^ a * c ^ b = c ^ (a + b) := fun a b => (Real.rpow_add hc0 a b).symm
+  have hcinv : c ^ (-(1 : ℝ)) = c⁻¹ := Real.rpow_neg_one c
+  have hci0 : 0 < c⁻¹ := inv_pos.mpr hc0
+  have hg1 := hMg τ (by rw [abs_of_nonneg hτ0.le]; linarith only [hτ19])
+  have hQ := hKf (by linarith only [hc10]) hL1 hτ0 (by linarith only [hτ19])
+  set S : ℝ := K4 * τ ^ 4 + P * τ₁ * τ ^ 2 + τ / c + Q * c * τ ^ 5 + T * τ ^ 3 with hSdef
+  obtain ⟨hrW, hS1⟩ : ‖Complex.exp (macW kind K4 ε c α τ) - 1‖ ≤ 2 * S ∧ S ≤ 1 / 2 :=
+    hW hK4 hε hcc3 hτD hK4τ hα τ hτ0 hτc
   -- the exact factorisation and comparison
   rw [macEnd_decomp kind (L1 := L1) (L := L) hK4 hc0 hτD hα hτ0 hτ4' hτ2τ₁]
   unfold macEndAmp
@@ -292,14 +335,14 @@ lemma macEnd_pointwise (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C �
     push_cast; ring
   rw [hG, norm_mul, norm_mul, hex, mul_one, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   -- collect the coefficients
-  obtain ⟨A3, hA3⟩ : ∃ A3 : ℝ, A3 = 64 * (Mg + Kf + 2 * (1 + Cθ + Mθ)) + (|β| + 1) + 3 * (3 + |β|) := ⟨_, rfl⟩
-  obtain ⟨A5, hA5⟩ : ∃ A5 : ℝ, A5 = 128 * B5 + 2 * (|β| + 1) := ⟨_, rfl⟩
-  obtain ⟨A2, hA2⟩ : ∃ A2 : ℝ, A2 = 128 * (M1 + 1) := ⟨_, rfl⟩
+  obtain ⟨A3, hA3⟩ : ∃ A3 : ℝ, A3 = 64 * (Mg + Kf + 2 * (1 + T)) + (|β| + 1) + 3 * (3 + |β|) := ⟨_, rfl⟩
+  obtain ⟨A5, hA5⟩ : ∃ A5 : ℝ, A5 = 128 * Q + 2 * (|β| + 1) := ⟨_, rfl⟩
+  obtain ⟨A2, hA2⟩ : ∃ A2 : ℝ, A2 = 128 * P := ⟨_, rfl⟩
   have hβ0 := abs_nonneg β
-  have hA3' : 128 ≤ A3 := by rw [hA3]; nlinarith only [hMg0, hKf0, hCθ0, hMθ0, hβ0]
+  have hA3' : 128 ≤ A3 := by rw [hA3]; nlinarith only [hMg0, hKf0, hT0, hβ0]
   have hA30 : 0 ≤ A3 := by linarith only [hA3']
-  have hA50 : 0 ≤ A5 := by rw [hA5]; nlinarith only [hB50, hβ0]
-  have hA20 : 0 ≤ A2 := by rw [hA2]; nlinarith only [hM10]
+  have hA50 : 0 ≤ A5 := by rw [hA5]; nlinarith only [hQ0, hβ0]
+  have hA20 : 0 ≤ A2 := by rw [hA2]; nlinarith only [hP]
   have hCin : (π ^ 2 / 12) * (A3 + A5 + 64 + 128 + A2) = C := by
     rw [hC, hA3, hA5, hA2]; ring
   set Y3 : ℝ := (1 + K4) * τ ^ 3 with hY3
@@ -331,7 +374,7 @@ lemma macEnd_pointwise (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C �
       _ = c * τ ^ 5 := one_mul _
   have a6 : (|β| + 1) * (ζ * τ ^ 2) ≤ (|β| + 1) * (c * τ ^ 5) := mul_le_mul_of_nonneg_left hζτ (by positivity)
   have hp := mul_nonneg (sub_nonneg.2 hA3') (mul_nonneg hK40 (pow_nonneg hτ0.le 3))
-  have hA3τ : A3 * τ ^ 3 = (64 * (Mg + Kf + 2 * (1 + Cθ + Mθ)) + (|β| + 1) + 3 * (3 + |β|)) * τ ^ 3 := by rw [hA3]
+  have hA3τ : A3 * τ ^ 3 = (64 * (Mg + Kf + 2 * (1 + T)) + (|β| + 1) + 3 * (3 + |β|)) * τ ^ 3 := by rw [hA3]
   -- the bound `X ≤ A3 Y3 + A5 Y5 + 64 Y9 + 128 Yc + A2 Y2`
   have hX : 64 * (Mg * τ ^ 4 + Kf * (c ^ (1 / 6 : ℝ) * τ ^ 6) + ζ ^ 3 + 2 * S) + (|β| + 1) * (2 * ζ * τ ^ 2 + τ ^ 4) +
       3 * τ ^ 3 * (3 + |β|) ≤ A3 * Y3 + A5 * Y5 + 64 * Y9 + 128 * Yc + A2 * Y2 := by
