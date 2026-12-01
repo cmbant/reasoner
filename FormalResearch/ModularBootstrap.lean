@@ -481,6 +481,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailKernel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailCells
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailDetune
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailSum
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailDecay
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
