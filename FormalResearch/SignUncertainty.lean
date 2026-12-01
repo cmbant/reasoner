@@ -701,6 +701,7 @@ public import FormalResearch.SignUncertainty.FctWarpMacLeftGeom
 public import FormalResearch.SignUncertainty.FctHhatFExp
 public import FormalResearch.SignUncertainty.FctHhatLeftEst
 public import FormalResearch.SignUncertainty.FctHhatLeft
+public import FormalResearch.SignUncertainty.FctHhatLeftB
 public import FormalResearch.SignUncertainty.FctHhatRight
 public import FormalResearch.SignUncertainty.FctWarpMacSaddleGen
 public import FormalResearch.SignUncertainty.FctHhatSaddleReal

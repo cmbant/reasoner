@@ -109,7 +109,26 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
     have : |b| ≤ |bF| + |hhatBS| := abs_add_le _ _
     rw [hKb]; linarith only [this, hbF]
   set G : ℝ → ℂ := hhatModelAmp c b (2 * r) with hG
-  have hsymG := hsym (c := c) (b := b) hc0 (by positivity : 0 < 2 * r) (by linarith only [h4r])
+  have hcr : c * (2 * r) ^ 3 ≤ 1 := by
+    have e1 : c * r ^ 3 ≤ c * (c ^ (-(9 / 20 : ℝ))) ^ 3 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr0.le hr9 3) hc0.le
+    have e2 : c * (c ^ (-(9 / 20 : ℝ))) ^ 3 = (c ^ (1 / 20 : ℝ))⁻¹ ^ 7 := by
+      have a1 : (c ^ (-(9 / 20 : ℝ))) ^ 3 = c ^ (-(27 / 20 : ℝ)) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
+      have a2 : (c ^ (1 / 20 : ℝ)) ^ 7 = c ^ (7 / 20 : ℝ) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
+      rw [inv_pow, a2, a1, ← Real.rpow_neg hc0.le]
+      have a3 : c * c ^ (-(27 / 20 : ℝ)) = c ^ (1 + -(27 / 20 : ℝ)) := by
+        rw [Real.rpow_add hc0, Real.rpow_one]
+      rw [a3]; congr 1; norm_num
+    have e3 : (2 : ℝ) ^ 7 ≤ (c ^ (1 / 20 : ℝ)) ^ 7 := pow_le_pow_left₀ (by norm_num) hc20 7
+    have e4 : (c ^ (1 / 20 : ℝ))⁻¹ ^ 7 = ((c ^ (1 / 20 : ℝ)) ^ 7)⁻¹ := inv_pow _ _
+    have e5 : (((c ^ (1 / 20 : ℝ)) ^ 7)⁻¹) ≤ ((2 : ℝ) ^ 7)⁻¹ := inv_anti₀ (by positivity) e3
+    have : c * (2 * r) ^ 3 = 8 * (c * r ^ 3) := by ring
+    rw [this]
+    norm_num at e5
+    linarith only [e1, e2, e4, e5]
+  have hsymG := hsym (c := c) (b := b) hc0 (by positivity : 0 < 2 * r) (by linarith only [h4r]) hcr
   have hG_bd : ∀ k ≤ 81, ∀ τ : ℝ, 0 < τ →
       ‖iteratedDeriv k G τ‖ ≤ Ah * Kb * (1 + c ^ 2) * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := by
     intro k hk τ hτ
@@ -117,9 +136,9 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
     have hE : 0 ≤ edgeW τ ^ (-(k : ℤ)) := zpow_nonneg (edgeW_pos hτ.ne').le _
     have hP : 0 ≤ τ ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hτ.le _
     have hQ : 0 ≤ (1 + τ) ^ (-2 : ℤ) := zpow_nonneg (by linarith) _
-    have e1 : Ah * ((1 + |b|) * (1 + c ^ 2)) ≤ Ah * Kb * (1 + c ^ 2) := by
-      have : (1 + |b|) * (1 + c ^ 2) ≤ Kb * (1 + c ^ 2) := mul_le_mul_of_nonneg_right hbb (by positivity)
-      nlinarith only [mul_le_mul_of_nonneg_left this hAh0]
+    have e1 : Ah * (1 + |b|) ≤ Ah * Kb * (1 + c ^ 2) := by
+      have h1 : Kb ≤ Kb * (1 + c ^ 2) := by nlinarith only [hKb0, sq_nonneg c, mul_nonneg hKb0 (sq_nonneg c)]
+      nlinarith only [mul_le_mul_of_nonneg_left hbb hAh0, mul_le_mul_of_nonneg_left h1 hAh0]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right e1 hE) hP) hQ
   -- the endpoint zone
   have hpt' : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r →

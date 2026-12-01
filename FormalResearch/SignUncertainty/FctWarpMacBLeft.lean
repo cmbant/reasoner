@@ -124,8 +124,8 @@ theorem leftPiece_gen (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → 
       ContDiffOn ℝ (6 : ℕ) (Gm K4 c L1 α) (Ioi 0) ∧
       ∀ k ≤ 6, ∀ τ : ℝ, 0 < τ → ‖iteratedDeriv k (Gm K4 c L1 α) τ‖ ≤
         AG * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ))
-    {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ}
-    (hpt : ∃ Ce ce : ℝ, 0 ≤ Ce ∧ 64 ≤ ce ∧ ∀ {ε c L1 α L : ℝ}, adm K4 c L1 α → (ε = 1 ∨ ε = -1) → ce ≤ c →
+    {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (Eps : ℝ → Prop)
+    (hpt : ∃ Ce ce : ℝ, 0 ≤ Ce ∧ 64 ≤ ce ∧ ∀ {ε c L1 α L : ℝ}, adm K4 c L1 α → Eps ε → ce ≤ c →
       c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
       |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
@@ -135,7 +135,7 @@ theorem leftPiece_gen (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → 
           τ ^ (-(1 / 2 : ℝ)) * (Ce * (c * τ ^ 3 + τ ^ 2 + τ / c)))
     (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D)
     (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :
-    ∃ Cl c₀ : ℝ, 0 ≤ Cl ∧ 64 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp kind K4 ε c α → c₀ ≤ c → adm K4 c L1 α →
+    ∃ Cl c₀ : ℝ, 0 ≤ Cl ∧ 64 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp kind K4 ε c α → Eps ε → c₀ ≤ c → adm K4 c L1 α →
       |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) →
       (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) → (∀ τ, κ * s < |τ - s| → ρ τ = 0) →
       (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
@@ -180,7 +180,7 @@ theorem leftPiece_gen (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → 
     have : (64 : ℝ) ≤ 8 * |Kθ| / q + 64 := by linarith only [h0]
     exact this.trans (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right
       (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right le_rfl)))))))
-  intro ε c α L L1 s ρ hZ hc hadm hL1 hτas hρcd hρ01 h1 h0 hρb hgap hLq hRabs
+  intro ε c α L L1 s ρ hZ hE hc hadm hL1 hτas hρcd hρ01 h1 h0 hρb hgap hLq hRabs
   obtain ⟨hccg, hccb, hccA, hcce, hcc1, hcc2, hccG, hccK⟩ : cg ≤ c ∧ cb ≤ c ∧ cA ≤ c ∧ ce ≤ c ∧ c1 ≤ c ∧ c2 ≤ c ∧
       cG ≤ c ∧ 8 * |Kθ| / q + 64 ≤ c := by simpa [max_le_iff] using hc
   have hc16 : 16 ≤ c := hZ.hc
@@ -323,7 +323,7 @@ theorem leftPiece_gen (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → 
     intro τ hτ hτr
     have := hcut1 τ hτ hτr
     simp only [this, Complex.ofReal_one, one_mul]
-    refine (hpt hadm hZ.hε hcce hZ.hτD hZ.hK4τ hL1 hZ.hα τ hτ (hτr.trans hr_c)).trans ?_
+    refine (hpt hadm hE hcce hZ.hτD hZ.hK4τ hL1 hZ.hα τ hτ (hτr.trans hr_c)).trans ?_
     apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg hτ.le _)
     apply mul_le_mul_of_nonneg_left _ hCe0
     have h3 : τ ^ 3 ≤ (2 * r) ^ 3 := pow_le_pow_left₀ hτ.le hτr 3
@@ -392,10 +392,11 @@ theorem leftPiece (kind : StripKernelChoice) {K4 τa q D w κ : ℝ} {Kρ : ℕ 
   obtain ⟨Ce, ce, hCe0, hce64, hpt0⟩ := farEnd_pointwiseK kind
   obtain ⟨Cl, c₀, hCl0, hc₀, H⟩ := leftPiece_gen kind (concreteEdgeAmpK kind) (fun _ _ _ _ => True)
     (edgeAmpFamily_concrete kind 6) (fun _ _ _ _ => farModelAmp) hAG0 ⟨0, fun _ _ => ⟨hGcd, hGbd⟩⟩
+    (fun ε => ε = 1 ∨ ε = -1)
     ⟨Ce, ce, hCe0, hce64, fun _ hε hc hτD hK4τ hL1 hα τ hτ hτc => hpt0 hK4 hε hc hτD hK4τ hL1 hα τ hτ hτc⟩
     hK4 hτa hq hD hw hw8 hκ hKρ
   refine ⟨Cl, c₀, hCl0, hc₀, fun {ε c α L L1 s ρ} hZ hc hL1 hτas hρcd hρ01 h1 h0 hρb hgap hLq hRabs => ?_⟩
-  obtain ⟨hu0', hcl⟩ := H hZ hc trivial hL1 hτas hρcd hρ01 h1 h0 hρb hgap hLq hRabs
+  obtain ⟨hu0', hcl⟩ := H hZ hZ.hε hc trivial hL1 hτas hρcd hρ01 h1 h0 hρb hgap hLq hRabs
   have hc0 : 0 < c := by linarith only [hZ.hc]
   have hu0 : 0 < L - ctTheta1 ε / c := lt_of_lt_of_le (by positivity) hu0'
   have hz0' : 0 < c * (L - ctTheta1 ε / c) := mul_pos hc0 hu0
