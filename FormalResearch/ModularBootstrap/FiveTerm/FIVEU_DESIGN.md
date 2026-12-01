@@ -405,6 +405,12 @@ to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` 
 
 ## 5. Findings on the paper
 
+* **`cts:Pin-asymp` (C13 (2)), the jump at `n_0` (statement corrected, 2026-12).** The low sites `k ≤ n_0` have heights
+  `≍ c'^{-4/3} log c'`, while the mid-band weight at a cell `n > n_0` is `W_n ≍ λ n^{2/3}`. Through the pair sum the missing left
+  factors move `Π_n(0)` relatively by `≍ W_n Σ_{k ≤ n_0} (n-k)^{-2} ≍ λ n^{2/3}/(n - n_0)`, which at `n = n_0 + 1` is `≍ λ n_0^{2/3}`:
+  the stated `O(λ 1_{n ≤ 2n_0})` with an absolute constant is false for large `n_0`. The corrected term `C λ n^{2/3}/(n - n_0)`
+  (absolute `C`; `≤ 2λ n^{-1/3}` for `n > 2n_0`) is what Lean `E8` (iii) now states. Found by the E8 agent (run 15).
+
 * **`cts:Pin-asymp` (C13 (2)), implied-constant dependence (statement made precise, 2026-12).** At `k = N_split` the heights
   switch from the mid formula (buffer `C_I`) to `coshm1II` (buffer `C_buf`): an additive jump `≍ (C_I - C_buf) R c'^{-1} log c'`,
   i.e. relative `θ ≍ (C_I - C_buf) c'^{-1} log c'` for all `k > N`, with `C_I ≥ 2C_buf + 8`. Through the pair sum (`cts:tip-shared` (b1),
