@@ -702,6 +702,9 @@ public import FormalResearch.SignUncertainty.FctHhatFExp
 public import FormalResearch.SignUncertainty.FctHhatLeftEst
 public import FormalResearch.SignUncertainty.FctHhatLeft
 public import FormalResearch.SignUncertainty.FctHhatLeftB
+public import FormalResearch.SignUncertainty.FctHhatBCore
+public import FormalResearch.SignUncertainty.FctHhatRatioB
+public import FormalResearch.SignUncertainty.FctHhatStmtB
 public import FormalResearch.SignUncertainty.FctHhatRight
 public import FormalResearch.SignUncertainty.FctWarpMacSaddleGen
 public import FormalResearch.SignUncertainty.FctHhatSaddleReal
