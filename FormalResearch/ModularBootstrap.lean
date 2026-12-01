@@ -806,6 +806,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPLaurentTip
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPLaurentChart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPGfin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPMatch
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPChartJet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
