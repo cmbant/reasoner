@@ -347,6 +347,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Below
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellTotal
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PointSum
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Dense
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiStar2N
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SigmaCell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
