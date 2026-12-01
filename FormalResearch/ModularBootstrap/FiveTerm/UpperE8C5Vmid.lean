@@ -22,25 +22,25 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 
 open UpperDesign UpperE1 UpperE6
 
-theorem vMid_weightHyp : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ a0 C0 c1 : ℝ, 1 ≤ a0 ∧ 0 ≤ C0 ∧ 1 ≤ c1 ∧
+theorem vMid_weightHyp : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ C0 c1 : ℝ, 0 ≤ C0 ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ V V1 V2 : ℝ → ℝ, WeightHyp V V1 V2 C0 ∧
       ∀ k : ℕ, P.n0 < k → 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P0 c : ℝ) →
         V (k : ℝ) = (eta P c k * xj1 P0 c (k : ℝ)) ^ 2 := by
-  obtain ⟨νm, hνm, hm⟩ := midH_coshm1
+  obtain ⟨a0, ha0, νm, hνm, hm⟩ := midH_coshm1
   obtain ⟨Kx, hKx, hext⟩ := logRegOn_extend
   have hk := kTip_pos
-  refine ⟨min νm (kTip / 10), lt_min hνm (by positivity), fun P0 hν => ?_⟩
+  refine ⟨a0, ha0, min νm (kTip / 10), lt_min hνm (by positivity), fun P0 hν => ?_⟩
   have hν1 : P0.ν0 ≤ νm := hν.trans (min_le_left _ _)
   have hν10 : P0.ν0 ≤ kTip / 10 := hν.trans (min_le_right _ _)
   have hν0 := P0.ν0_pos
-  obtain ⟨a0, K, c1m, ha0, hK, hc1m, hcc⟩ := hm P0 hν1
+  obtain ⟨K, c1m, hK, hc1m, hcc⟩ := hm P0 hν1
   obtain ⟨Cj, c1b, hCj, hc1b, hb⟩ := xj_bounds P0 hν10
   set Ku : ℝ := Kx * ((K + K ^ 2) + 1) with hKu
   set Ka : ℝ := Ku ^ 2 / 4 + Ku / 2 with hKa
   set Cl : ℝ := Cj + Cj ^ 2 with hCl
   set Ct : ℝ := |(2 : ℝ)| * (Ka + Cl) with hCt
   have hKu0 : 0 ≤ Ku := by positivity
-  refine ⟨a0, Ct + Ct ^ 2, max (max c1m c1b) (2 / P0.ν0), ha0, by positivity,
+  refine ⟨Ct + Ct ^ 2, max (max c1m c1b) (2 / P0.ν0), by positivity,
     le_trans hc1m ((le_max_left _ _).trans (le_max_left _ _)), fun c hc P hP => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨hcm, hcb⟩, hcN⟩ := hc

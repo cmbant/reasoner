@@ -38,19 +38,19 @@ lemma weightHyp_mono {w w1 w2 : ℝ → ℝ} {C D : ℝ} (h : WeightHyp w w1 w2 
     fun a ha => (h.b2 a ha).trans (div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_right hCD (h.pos a ha).le) (by positivity))⟩
 
-theorem wMid_weightHyp : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ a0 C0 c1 : ℝ, 1 ≤ a0 ∧ 0 ≤ C0 ∧ 1 ≤ c1 ∧
+theorem wMid_weightHyp : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ C0 c1 : ℝ, 0 ≤ C0 ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∃ t t1 t2 t3 : ℝ → ℝ, ScaleHyp t t1 t2 t3 C0 ∧
       (∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) → t a = kappaComb * sigmaHat P0 c (chiTilde P0 c a)) ∧
       (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → t k = -uSite P0 c k) ∧
       ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ w w1 w2 : ℝ → ℝ, WeightHyp w w1 w2 C0 ∧
         ∀ k : ℕ, P.n0 < k → 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P0 c : ℝ) →
           w (k : ℝ) = (t1 (k : ℝ) / deriv (chiTilde P0 c) (k : ℝ)) ^ 2 * (eta P c k * xj1 P0 c (k : ℝ)) ^ 2 := by
-  obtain ⟨νv, hνv, hv⟩ := vMid_weightHyp
+  obtain ⟨a0, ha0, νv, hνv, hv⟩ := vMid_weightHyp
   have hk := kTip_pos
-  refine ⟨min νv (kTip / 16), lt_min hνv (by positivity), fun P0 hν => ?_⟩
+  refine ⟨a0, ha0, min νv (kTip / 16), lt_min hνv (by positivity), fun P0 hν => ?_⟩
   have hν1 : P0.ν0 ≤ νv := hν.trans (min_le_left _ _)
   have hν16 : P0.ν0 ≤ kTip / 16 := hν.trans (min_le_right _ _)
-  obtain ⟨a0, Cv, c1v, ha0, hCv, hc1v, hvc⟩ := hv P0 hν1
+  obtain ⟨Cv, c1v, hCv, hc1v, hvc⟩ := hv P0 hν1
   obtain ⟨C0t, c1t, hc1t, hts⟩ := scale_site P0 hν16
   obtain ⟨C0c, c1c, hc1c, hcs⟩ := chiTilde_scaleHyp P0 (by linarith)
   set LV : ℝ := Cv + Cv ^ 2 with hLV
@@ -62,7 +62,7 @@ theorem wMid_weightHyp : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν
   have hC0c : 0 ≤ C0c := (hcs (max c1t c1c) (le_max_right _ _)).c0
   set L : ℝ := (LV + |(2 : ℝ)| * Lt) + |(-2 : ℝ)| * Lc with hL
   have hL0 : 0 ≤ L := by positivity
-  refine ⟨a0, max C0t (L + L ^ 2), max (max c1v c1t) c1c, ha0, le_trans hC0t (le_max_left _ _),
+  refine ⟨max C0t (L + L ^ 2), max (max c1v c1t) c1c, le_trans hC0t (le_max_left _ _),
     le_trans hc1v ((le_max_left _ _).trans (le_max_left _ _)), fun c hc => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨hcv, hct⟩, hcc⟩ := hc
@@ -94,7 +94,7 @@ theorem wMid_weightHyp : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν
 theorem epsU_eq (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ (t t1 t2 t3 : ℝ → ℝ) (C0 : ℝ), ScaleHyp t t1 t2 t3 C0 →
       (∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) → t a = kappaComb * sigmaHat P0 c (chiTilde P0 c a)) →
-      ∀ P : UpperParams, P.toCutoffParams = P0 → ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P0 c →
+      ∀ P : UpperParams, P.toCutoffParams = P0 → ∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P0 c →
         epsU P c k = t1 (k : ℝ) / deriv (chiTilde P0 c) (k : ℝ) * (eta P c k * xj1 P0 c (k : ℝ)) := by
   obtain ⟨B, Kw, hB, hKw, c1t, hc1t, htd⟩ := tilde_derivs P0 hν
   obtain ⟨C0c, c1c, hc1c, hcs⟩ := chiTilde_scaleHyp P0 hν
@@ -109,42 +109,40 @@ theorem epsU_eq (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ c1 : ℝ,
   have hsc := hcs c hcc
   have hN := (nsplit_ge P.toCutoffParams hcN).1
   have hk2' : (2 : ℝ) ≤ k := by exact_mod_cast hk2
-  have hkN' : (k : ℝ) ≤ (Nsplit P.toCutoffParams c : ℝ) := by exact_mod_cast hkN
+  have hk2N' : (k : ℝ) ≤ 2 * (Nsplit P.toCutoffParams c : ℝ) := by exact_mod_cast hkN
   have hx : xiStar < chiTilde P.toCutoffParams c k := (hlog c hcx k (by linarith)).1
   have hσ : HasDerivAt (sigmaHat P.toCutoffParams c) (u1 (chiTilde P.toCutoffParams c k) / lam c)
       (chiTilde P.toCutoffParams c k) := (hCh _ hx).1.div_const (lam c)
   have hχ := hsc.d0 (k : ℝ) (by linarith)
   have hcomp := (hσ.comp (k : ℝ) hχ).const_mul kappaComb
-  have hmem : Ioo (1 : ℝ) (2 * (Nsplit P.toCutoffParams c : ℝ)) ∈ nhds (k : ℝ) :=
-    Ioo_mem_nhds (by linarith) (by linarith)
-  have hev : (fun a => kappaComb * (sigmaHat P.toCutoffParams c ∘ chiTilde P.toCutoffParams c) a) =ᶠ[nhds (k : ℝ)] t := by
-    filter_upwards [hmem] with a ha
-    exact (ht a ha.1.le ha.2.le).symm
   have ht1 := (hS.d0 (k : ℝ) (by linarith))
-  have hu := ht1.unique (hcomp.congr_of_eventuallyEq hev.symm)
+  have hcw : HasDerivWithinAt t (kappaComb * (u1 (chiTilde P.toCutoffParams c k) / lam c *
+      deriv (chiTilde P.toCutoffParams c) (k : ℝ))) (Icc (1 : ℝ) (2 * (Nsplit P.toCutoffParams c : ℝ))) (k : ℝ) :=
+    hcomp.hasDerivWithinAt.congr (fun a ha => ht a ha.1 ha.2) (ht (k : ℝ) (by linarith) hk2N')
+  have hu := (uniqueDiffOn_Icc (by linarith) (k : ℝ) ⟨by linarith, hk2N'⟩).eq_deriv _ ht1.hasDerivWithinAt hcw
   have hpos := hsc.pos (k : ℝ) (by linarith)
   have hder : deriv (sigmaHat P.toCutoffParams c) (chiTilde P.toCutoffParams c k) =
       u1 (chiTilde P.toCutoffParams c k) / lam c := hσ.deriv
   unfold epsU epsPrime xj1 
-  rw [if_pos ⟨hk2, by omega⟩, hu, hder, div_eq_mul_inv]
+  rw [if_pos ⟨hk2, hkN⟩, hu, hder, div_eq_mul_inv]
   field_simp
 
 /-- **C5.2 headline (mid band)**: global `ScaleHyp`/`WeightHyp` functions `t`, `w` with a common constant `C_0` (depending on `P_0` only) such that
 `t k = -u_k` and `w k = ε_{k,u}²` for every integer `max(n_0, 2a_0 - 1) < k ≤ N_split`. -/
-theorem width_weight_mid : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ a0 C0 c1 : ℝ, 1 ≤ a0 ∧ 0 ≤ C0 ∧ 1 ≤ c1 ∧
+theorem width_weight_mid : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ C0 c1 : ℝ, 0 ≤ C0 ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∃ t t1 t2 t3 : ℝ → ℝ, ScaleHyp t t1 t2 t3 C0 ∧
       (∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) → t a = kappaComb * sigmaHat P0 c (chiTilde P0 c a)) ∧
       (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → t k = -uSite P0 c k) ∧
       ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ w w1 w2 : ℝ → ℝ, WeightHyp w w1 w2 C0 ∧
         ∀ k : ℕ, P.n0 < k → 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P0 c : ℝ) → w (k : ℝ) = epsU P c k ^ 2 := by
-  obtain ⟨νs, hνs, h⟩ := wMid_weightHyp
+  obtain ⟨a0, ha0, νs, hνs, h⟩ := wMid_weightHyp
   have hk := kTip_pos
-  refine ⟨min νs (kTip / 16), lt_min hνs (by positivity), fun P0 hν => ?_⟩
+  refine ⟨a0, ha0, min νs (kTip / 16), lt_min hνs (by positivity), fun P0 hν => ?_⟩
   have hν1 : P0.ν0 ≤ νs := hν.trans (min_le_left _ _)
   have hν10 : P0.ν0 ≤ kTip / 10 := by have := hν.trans (min_le_right _ _); linarith only [this, hk]
-  obtain ⟨a0, C0, c1, ha0, hC0, hc1, hc⟩ := h P0 hν1
+  obtain ⟨C0, c1, hC0, hc1, hc⟩ := h P0 hν1
   obtain ⟨c1e, hc1e, he⟩ := epsU_eq P0 hν10
-  refine ⟨a0, C0, max c1 c1e, ha0, hC0, le_trans hc1 (le_max_left _ _), fun c hcc => ?_⟩
+  refine ⟨C0, max c1 c1e, hC0, le_trans hc1 (le_max_left _ _), fun c hcc => ?_⟩
   simp only [max_le_iff] at hcc
   obtain ⟨t, t1, t2, t3, hS, hts1, hts2, hw⟩ := hc c hcc.1
   refine ⟨t, t1, t2, t3, hS, hts1, hts2, fun P hP => ?_⟩
@@ -152,7 +150,8 @@ theorem width_weight_mid : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.
   refine ⟨w, w1, w2, hW, fun k hk1 hk2 hkN => ?_⟩
   have hk2' : (2 : ℝ) ≤ k := by linarith only [ha0, hk2]
   have hkn : 2 ≤ k := by exact_mod_cast hk2'
-  have hkN' : k ≤ Nsplit P0 c := by exact_mod_cast hkN
+  have hkN'' : k ≤ Nsplit P0 c := by exact_mod_cast hkN
+  have hkN' : k ≤ 2 * Nsplit P0 c := by omega
   rw [hwk k hk1 hk2 hkN, he c hcc.2 t t1 t2 t3 C0 hS hts1 P hP k hkn hkN']
   ring
 
