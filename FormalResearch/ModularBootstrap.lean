@@ -367,6 +367,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Outer
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Slit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Density
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Detuning
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandMean
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandPoint
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Reduce
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Band
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Assemble
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
