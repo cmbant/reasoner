@@ -731,6 +731,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidModelSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowSiteModel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5UpsReal
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ChartReal
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelIntegrand
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart

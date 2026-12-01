@@ -4,6 +4,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidModelSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowJets
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidModel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidClean
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ChartReal
 
 /-! # A5 step (2): the weighted site sum against the midpoint integral of the model
 
@@ -56,6 +57,10 @@ def SiteModelOut (τ0 a0 : ℝ) (rs C C' : ℝ) (P : UpperParams) (c _d : ℝ) :
           qsAmp P.toCutoffParams c a)) ∧
     (∀ t : ℝ, 1 ≤ t → t ≤ (Nsplit P.toCutoffParams c : ℝ) →
       mt t * W t ≤ C' * (c ^ (-(4 / 3) : ℝ) * Real.log c)) ∧
+    (∀ t : ℝ, 2 ≤ t → t ≤ (Nsplit P.toCutoffParams c : ℝ) →
+      xiStar - rs ≤ chiTilde P.toCutoffParams c t ∧ chiTilde P.toCutoffParams c t ≤ xsplit P.toCutoffParams c ∧
+      sigmaHat P.toCutoffParams c (chiTilde P.toCutoffParams c t) = airySite t ∧
+      (A ((-(kappaComb * airySite t) : ℝ) : ℂ)).re = windowCombWeight P.toCutoffParams c (chiTilde P.toCutoffParams c t)) ∧
     |∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c),
         windowCombWeight P.toCutoffParams c (chiTilde P.toCutoffParams c n) * Pi0 P c n -
       ∫ t in (1 : ℝ)..(Nsplit P.toCutoffParams c : ℝ),
@@ -112,12 +117,14 @@ theorem window_site_model_of (h10 : E10) :
   refine ⟨C₁' + C₁ * Θ, by have := zero_le_one.trans hC₁; positivity, fun D hD => ?_⟩
   have hev := hgeo rs hrs hrsr P.toCutoffParams hν10
   have hνpos := P.ν0_pos
+  obtain ⟨c1mo, hc1mo, hmo⟩ := chiTilde_mono P.toCutoffParams hν10
+  obtain ⟨c1sg, hc1sg, hsg⟩ := sigmaHat_chiTilde_real P.toCutoffParams hν10
   obtain ⟨c₀, hc₀⟩ := Filter.eventually_atTop.mp (hev.and (Filter.eventually_ge_atTop
-    (max (max (max c1c c1b) c1p) (max 3 (2 * (a0m + K0 + 1) / P.ν0)))))
+    (max (max (max (max c1c c1b) c1p) (max 3 (2 * (a0m + K0 + 1) / P.ν0))) (max c1mo c1sg))))
   refine ⟨c₀, fun c hc d hd hS => ?_⟩
   obtain ⟨hG, hcc⟩ := hc₀ c hc
   simp only [max_le_iff] at hcc
-  obtain ⟨⟨⟨hcc1, hcc2⟩, hcc3⟩, hc3, hcν⟩ := hcc
+  obtain ⟨⟨⟨⟨hcc1, hcc2⟩, hcc3⟩, hc3, hcν⟩, hcmo, hcsg⟩ := hcc
   obtain ⟨⟨_, Cs', -, -, hCs', hCs'le, hsite⟩, ⟨Mw, _, hMw, hMwle, -, -, h10c⟩⟩ := hS
   obtain ⟨hlo, hhi, hN, ⟨hNlo, hNhi⟩, hS', hL, hLlo, huhi, hderiv, hcont, hχ⟩ := hG
   obtain ⟨hRad, hchart, A, g1, hA, hAb, hident, hg, hjet⟩ := h10c
@@ -293,6 +300,29 @@ theorem window_site_model_of (h10 : E10) :
     nlinarith only [this]
   rw [← hKk, ← hFk] at hmid
   -- assemble
+  have hwin : ∀ t : ℝ, 2 ≤ t → t ≤ (N : ℝ) →
+      xiStar - rs ≤ chiTilde P.toCutoffParams c t ∧ chiTilde P.toCutoffParams c t ≤ xsplit P.toCutoffParams c ∧
+      sigmaHat P.toCutoffParams c (chiTilde P.toCutoffParams c t) = airySite t ∧
+      (A ((-(kappaComb * airySite t) : ℝ) : ℂ)).re = windowCombWeight P.toCutoffParams c (chiTilde P.toCutoffParams c t) := by
+    intro t ht2 htN
+    have hn0' : 2 ≤ P.n0 := hn0
+    have hK2 : 2 ≤ K0 := by rw [hK0]; omega
+    have hN2 : 2 ≤ N := by omega
+    obtain ⟨hmon, -⟩ := hmo c hcmo
+    obtain ⟨hx2, -⟩ := hχ 2 (Finset.mem_Icc.mpr ⟨le_rfl, hN2⟩)
+    obtain ⟨hxN, -⟩ := hχ N (Finset.mem_Icc.mpr ⟨hN2, le_rfl⟩)
+    have h2t : chiTilde P.toCutoffParams c ((2 : ℕ) : ℝ) ≤ chiTilde P.toCutoffParams c t :=
+      hmon (Set.mem_Ici.2 (by norm_num)) (Set.mem_Ici.2 (by linarith only [ht2])) (by exact_mod_cast ht2)
+    have htN' : chiTilde P.toCutoffParams c t ≤ chiTilde P.toCutoffParams c (N : ℝ) :=
+      hmon (Set.mem_Ici.2 (by linarith only [ht2])) (Set.mem_Ici.2 (by exact_mod_cast (by omega : 1 ≤ N))) htN
+    have hlo' : xiStar - rs ≤ chiTilde P.toCutoffParams c t := le_trans hx2.1 h2t
+    have hhi' : chiTilde P.toCutoffParams c t ≤ xsplit P.toCutoffParams c := le_trans htN' hxN.2
+    have hsg' := hsg c hcsg t (by linarith only [ht2]) htN
+    refine ⟨hlo', hhi', hsg', ?_⟩
+    have h1 := hident _ hlo' hhi'
+    rw [hsg'] at h1
+    rw [h1, Complex.ofReal_re]
+    rfl
   have hK0n : (1 : ℝ) ≤ (K0 : ℝ) + 1 := by have := Nat.cast_nonneg (α := ℝ) K0; linarith only [this]
   have hFT : Fk * (2 * |Cp0| * ε) ≤ (C₁' + C₁ * Θ) * ε := by
     have h1 : Fk * (2 * |Cp0|) ≤ Θ := by
@@ -310,7 +340,7 @@ theorem window_site_model_of (h10 : E10) :
     hg, hjet, hmt, hW,
     fun a ha => hmtf a (le_trans (by have := le_max_left a0m a0c; linarith only [this]) ha),
     fun a ha haN => hWr a (le_trans (by have := le_max_right a0m a0c; linarith only [this]) ha) haN,
-    fun t ht1 htN => (hflat t ht1 htN).trans (by rw [← hε]; exact hFT), ?_⟩
+    fun t ht1 htN => (hflat t ht1 htN).trans (by rw [← hε]; exact hFT), hwin, ?_⟩
   have hI : ∫ t in (1 : ℝ)..(N : ℝ), (A ((-(kappaComb * airySite t) : ℝ) : ℂ)).re * (mt t * W t) =
       ∫ t in (1 : ℝ)..(N : ℝ), g t * (mt t * W t) := by
     refine intervalIntegral.integral_congr fun t ht => ?_
