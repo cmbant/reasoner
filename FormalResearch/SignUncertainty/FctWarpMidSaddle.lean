@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import FormalResearch.SignUncertainty.FctWarpPairKDefs
 public import FormalResearch.SignUncertainty.FctWarpMidAiry
 public import FormalResearch.SignUncertainty.FctWarpAsympWin
 public import FormalResearch.SignUncertainty.FctInnerFactorsB
@@ -413,6 +414,7 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
   have hV_pt := concreteV_one_pt hε (by linarith only [hc15]) hg1.hτD hg1.hK4τ hK4 hg1.hα hV0_sm
     (lt_of_le_of_lt (mul_nonneg pbellMin_pos.le hc12_pos.le) hell_L_lo).le
     (by linarith only [hell_L_ub])
+  simp only [fctWarpL1K_star, fctWarpAlphaK_star] at hV_pt
   have hvalid : concreteBoxValid K4 ε c := ⟨hK4, hε, hc0, hg1.hτD, hg1.hK4τ⟩
   set S := concreteBoxS K4 ε c
   obtain ⟨_, _, _, hSΩ, _, _, _, _, hPB, hspec⟩ := concreteBox_spec hvalid

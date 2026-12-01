@@ -520,15 +520,15 @@ theorem normDensity_ctWwarp_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveS
   normDensity_ctWwarp_splitK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
 
 
-/-- Right-tail error bound: `|warpRightTailDensity h ε c ξ| ≤ C c^{-4/3}` uniformly for all `ξ > 0`. -/
-theorem warpRightTailDensity_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
-      |warpRightTailDensity h ε c ξ| ≤ C * c ^ (-(4 / 3 : ℝ)) := by
-  obtain ⟨c0N, _, hNc⟩ := fctNcC_eq_fctNc hK4 h
-  obtain ⟨CR, c0R, hCR0, _, hRT⟩ := fctRightTail_bounds hK4 h
-  obtain ⟨Ms, c0s, hMs0, _, hPsi_s⟩ := fctPsi_imag_small_bound hK4 h
-  obtain ⟨Mlg, c0lg, hMlg0, _, hPsi_lg⟩ := fctPsi_imag_large_bound hK4 h
-  obtain ⟨c0I, hc0I, hInts⟩ := warp_integrands_integrable hK4 h
+/-- Kind-indexed form of `warpRightTailDensity_bound` (star: `warpRightTailDensity_bound`, the `StripKernelChoice.star` instance). -/
+theorem warpRightTailDensity_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, kindEps kind ε → c₀ ≤ c → 0 < ξ →
+      |warpRightTailDensityK kind h ε c ξ| ≤ C * c ^ (-(4 / 3 : ℝ)) := by
+  obtain ⟨c0N, _, hNc⟩ := fctNcK_facts kind hK4 h
+  obtain ⟨CR, c0R, hCR0, _, hRT⟩ := fctRightTail_boundsK kind hK4 h
+  obtain ⟨Ms, c0s, hMs0, _, hPsi_s⟩ := fctPsi_imag_small_boundK kind hK4 h
+  obtain ⟨Mlg, c0lg, hMlg0, _, hPsi_lg⟩ := fctPsi_imag_large_boundK kind hK4 h
+  obtain ⟨c0I, hc0I, hInts⟩ := warp_integrands_integrableK kind hK4 h
   set I12 : ℝ := ∫ τ : ℝ, (1 + |τ|) ^ 12 * Real.exp (-(π * |τ|))
   have hI12_nn : 0 ≤ I12 := integral_nonneg fun τ => by positivity
   set K_int : ℝ := (4 / 5 : ℝ) * (2 * Ms * CR) + 4 * 2 ^ 10 * (2 * Mlg * CR) + (2 * Mlg * CR) * I12
@@ -544,7 +544,7 @@ theorem warpRightTailDensity_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolve
   have hc8 : 8 ≤ c := ((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_right _ _) |>.trans hc
   have hcpos : 0 < c := by linarith
   obtain ⟨_, _, _, _⟩ := hNc ε c hε h1
-  have hNc_inv : ‖((fctNc h ε c : ℝ) : ℂ)⁻¹‖ ≤ 2 := by
+  have hNc_inv : ‖((fctNcK kind h ε c : ℝ) : ℂ)⁻¹‖ ≤ 2 := by
     obtain ⟨_, hNc_lo, _, _⟩ := hNc ε c hε h1
     rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith)]
     exact inv_le_of_inv_le₀ (by norm_num) (by linarith)
@@ -644,8 +644,8 @@ theorem warpRightTailDensity_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolve
     rw [← Real.rpow_neg_one c]
     exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
   set g_right : ℝ → ℂ := fun τ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-    ((c : ℂ) * fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) /
-      (fctNc h ε c : ℂ) * fctRightTail h ε c τ)
+    ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
+      (fctNcK kind h ε c : ℂ) * fctRightTailK kind h ε c τ)
   have hpt : ∀ τ : ℝ, τ ≠ 0 → ‖g_right τ‖ ≤ A1 * f1 τ + (2 ^ 10 * A2 * c⁻¹) * f2 τ + (A2 * c⁻¹) * f3 τ := by
     intro τ hτ
     have hf1_nn : 0 ≤ A1 * f1 τ := by
@@ -656,8 +656,8 @@ theorem warpRightTailDensity_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolve
     have hRT_t := (hRT_bd τ).1
     have hnorm_eq : ‖g_right τ‖ =
         ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          ((c : ℂ) * fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I))‖ *
-          (‖(fctNc h ε c : ℂ)⁻¹‖ * ‖fctRightTail h ε c τ‖) := by
+          ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I))‖ *
+          (‖(fctNcK kind h ε c : ℂ)⁻¹‖ * ‖fctRightTailK kind h ε c τ‖) := by
       dsimp only [g_right]
       simp only [div_eq_mul_inv, norm_mul]; ring
     rw [hnorm_eq]
@@ -756,7 +756,7 @@ theorem warpRightTailDensity_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolve
       _ = K_int * c ^ (-(5 / 6 : ℝ)) := by simp only [K_int, A1, A2]; ring
   have hc_pow : c ^ (-(1 / 2 : ℝ)) * c ^ (-(5 / 6 : ℝ)) = c ^ (-(4 / 3 : ℝ)) := by
     rw [← Real.rpow_add hcpos]; congr 1; norm_num
-  unfold warpRightTailDensity
+  unfold warpRightTailDensityK
   rw [abs_mul, abs_div, abs_mul, abs_of_pos (by positivity : 0 < 2 * π),
     abs_of_pos (Real.rpow_pos_of_pos hcpos _)]
   calc |uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π) * |(∫ τ : ℝ, g_right τ).re|
@@ -766,6 +766,12 @@ theorem warpRightTailDensity_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolve
         mul_le_mul_of_nonneg_left hint_le (by positivity)
     _ = C * (c ^ (-(1 / 2 : ℝ)) * c ^ (-(5 / 6 : ℝ))) := by simp only [C]; ring
     _ = C * c ^ (-(4 / 3 : ℝ)) := by rw [hc_pow]
+
+/-- Right-tail error bound: `|warpRightTailDensity h ε c ξ| ≤ C c^{-4/3}` uniformly for all `ξ > 0`. -/
+theorem warpRightTailDensity_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      |warpRightTailDensity h ε c ξ| ≤ C * c ^ (-(4 / 3 : ℝ)) :=
+  warpRightTailDensity_boundK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
 
 /-- Global left-tail error bound: `|warpLeftTailDensity h ε c ξ| ≤ C c^{-3/2}` for all `ξ > 0`. -/
 theorem warpLeftTailDensity_global_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
