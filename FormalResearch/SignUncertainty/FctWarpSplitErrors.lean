@@ -5,6 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctTotSplit
+public import FormalResearch.SignUncertainty.FctEJCE
+public import FormalResearch.SignUncertainty.FctInnerEdgeK
 public import FormalResearch.SignUncertainty.FctSplittingRest
 public import FormalResearch.SignUncertainty.FctSplittingLogLog
 public import FormalResearch.SignUncertainty.FctLeftEdgeBound
@@ -628,20 +630,21 @@ theorem fctLeftTail_deriv_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
 
 /-! ### 4. Shared `D * ctHG` and `c K₀ Ψ_c` bounds on the left edge -/
 
-lemma dcomp_ctHG_EJ {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ M c₀ : ℝ, 0 ≤ M ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      EJ (fun τ : ℝ => fctDcompAt K4 c (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) *
-        ctHG ε ((τ : ℂ) * Complex.I)) (-(5 / 2)) 10 1 M := by
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨B, c0D, hvdata⟩ := fctDcomp_vdata hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
-  obtain ⟨v1, -, -, -, hvB1, -⟩ := hvdata 1 (max c0D 1) (Or.inl rfl) (le_max_left _ _)
+lemma dcomp_ctHG_EJK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : (FctWarpSolveStmtK kind) K4) :
+    ∃ M c₀ : ℝ, 0 ≤ M ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
+      EJ (fun τ : ℝ => (fctDcompAtK kind) K4 c ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I) *
+        (ctHGk kind) ε ((τ : ℂ) * Complex.I)) (-(5 / 2)) 10 1 M := by
+  obtain ⟨Cz, cz, hz⟩ := (fctWarpZeroK_of_solve kind) h
+  obtain ⟨B, c0D, hvdata⟩ := (fctDcomp_vdataK kind) hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
+  have hkm1 : kindEps kind (-1) := by cases kind <;> simp [kindEps]
+  obtain ⟨v1, -, -, -, hvB1, -⟩ := hvdata (-1) (max c0D 1) hkm1 (le_max_left _ _)
   have hB0 : 0 ≤ B 0 := (norm_nonneg _).trans (by simpa using hvB1 0 (by norm_num) 0 ⟨le_rfl, zero_le_one⟩)
   have hB1 : 0 ≤ B 1 := (norm_nonneg _).trans (by simpa using hvB1 1 (by norm_num) 0 ⟨le_rfl, zero_le_one⟩)
   have hB2 : 0 ≤ B 2 := (norm_nonneg _).trans (by simpa using hvB1 2 (by norm_num) 0 ⟨le_rfl, zero_le_one⟩)
   set P : ℝ := Real.exp (B 0) * max 1 (max (B 1) (B 2 + B 1 ^ 2)) with hPdef
   have hP0 : 0 ≤ P := by positivity
-  obtain ⟨MZ1, hZE1⟩ := ejZE 1
-  obtain ⟨MZm1, hZEm1⟩ := ejZE (-1)
+  obtain ⟨MZ1, hZE1⟩ := (ejZK kind) 1
+  obtain ⟨MZm1, hZEm1⟩ := (ejZK kind) (-1)
   set MZ : ℝ := max MZ1 MZm1
   have hMZ0 : 0 ≤ MZ := le_max_of_le_left hZE1.hM
   set M : ℝ := 4 * (4 * (4 * P * MZ) * 9) * 9
@@ -748,9 +751,9 @@ lemma dcomp_ctHG_EJ {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
             rw [mul_one, hPdef]; gcongr
             exact (le_max_right _ _).trans (le_max_right _ _)
         _ ≤ P * ejW 0 0 0 2 τ := mul_le_mul_of_nonneg_left e2 hP0
-  have hZE_u : EJ (fun τ : ℝ => uctSeedZ ε ((τ : ℂ) * Complex.I) *
+  have hZE_u : EJ (fun τ : ℝ => (ctZK kind) ε ((τ : ℂ) * Complex.I) *
       Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) 0 10 1 MZ := by
-    rcases hε with rfl | rfl
+    rcases kindEps_disj kind hε with rfl | rfl
     · refine ⟨hMZ0, hZE1.c2, ?_, ?_, ?_⟩ <;> intro τ hτ
       · exact (hZE1.b0 τ hτ).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (ejW_pos hτ).le)
       · exact (hZE1.b1 τ hτ).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (ejW_pos hτ).le)
@@ -761,18 +764,25 @@ lemma dcomp_ctHG_EJ {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
       · exact (hZEm1.b2 τ hτ).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (ejW_pos hτ).le)
   have hbase := (((hDe.mul hZE_u).mul edgeR_EJ).mul edgeS_EJ).cast (a' := -(5 / 2)) (b' := 1)
     (by norm_num) (by norm_num)
-  have heq : (fun τ : ℝ => fctDcompAt K4 c (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) *
-      ctHG ε ((τ : ℂ) * Complex.I)) =
-      fun τ : ℝ => Dtrace τ * (uctSeedZ ε ((τ : ℂ) * Complex.I) *
+  have heq : (fun τ : ℝ => (fctDcompAtK kind) K4 c ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I) *
+      (ctHGk kind) ε ((τ : ℂ) * Complex.I)) =
+      fun τ : ℝ => Dtrace τ * ((ctZK kind) ε ((τ : ℂ) * Complex.I) *
         Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) * edgeR τ * edgeS τ := by
     funext τ
-    have hd : fctDcompAt K4 c (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) = Dtrace τ := by
+    have hd : (fctDcompAtK kind) K4 c ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I) = Dtrace τ := by
       have := hD_eq ((τ : ℂ) * Complex.I)
-      change fctDcomp K4 (fctWarpAlpha h) ε c ((τ : ℂ) * Complex.I) = Dtrace τ
+      change (fctDcompK kind) K4 ((fctWarpAlphaK kind) h) ε c ((τ : ℂ) * Complex.I) = Dtrace τ
       rw [this, hg_eq]
-    rw [hd, ctHG_edge]; ring
+    rw [hd, (ctHGk_edge kind)]; ring
   rw [heq]
   exact hbase
+
+
+lemma dcomp_ctHG_EJ {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ M c₀ : ℝ, 0 ≤ M ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      EJ (fun τ : ℝ => fctDcompAt K4 c (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) *
+        ctHG ε ((τ : ℂ) * Complex.I)) (-(5 / 2)) 10 1 M :=
+  dcomp_ctHG_EJK StripKernelChoice.star hK4 h
 
 lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
@@ -1009,5 +1019,6 @@ lemma fctPsi_imag_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
 /-- info: 'FormalResearch.SignUncertainty.fctPsi_imag_large_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fctPsi_imag_large_bound
+
 
 end FormalResearch.SignUncertainty

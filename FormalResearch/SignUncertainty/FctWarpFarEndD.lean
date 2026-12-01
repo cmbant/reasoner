@@ -32,7 +32,7 @@ open FormalResearch.SignUncertainty.FctMoment
 namespace FormalResearch.SignUncertainty
 
 /-- `|L₁ φ_kill(iτ; c^{-1/12}) / m(τ)| ≤ K τ²` for `0 < τ ≤ c^{-1/2}`, `|L₁| ≤ 3 c^{-1/2}`, `c ≥ 64`. -/
-lemma farEnd_fac : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c L1 τ : ℝ}, 64 ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+lemma farEnd_facK (kind : StripKernelChoice) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c L1 τ : ℝ}, 64 ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
     0 < τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
     ‖(L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)‖ ≤ K * τ ^ 2 := by
   obtain ⟨Cpk, hCpk, hpk⟩ : ∃ C ≥ (0 : ℝ), ∀ {a : ℝ} {z : ℂ}, 0 < a → 0 ≤ z.re →
@@ -96,17 +96,17 @@ lemma farEnd_fac : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c L1 τ : ℝ}, 64 ≤ c → |L
     _ ≤ 3 * Cpk / m₀ * τ ^ 2 * uctM τ := mul_le_mul_of_nonneg_left hmτ (by positivity)
 
 
-/-- Endpoint expansion of the edge amplitude `a = concreteEdgeAmp K4 c L₁ α` for `0 < τ ≤ c^{-1/2}`. -/
-lemma farEnd_amp : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 c L1 α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
-    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+/-- Endpoint expansion of the edge amplitude `a = concreteEdgeAmpK kind K4 c L₁ α` for `0 < τ ≤ c^{-1/2}`. -/
+lemma farEnd_ampK (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 c L1 α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
     |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
-      ‖concreteEdgeAmp K4 c L1 α τ‖ ≤ τ ^ (-(1 / 2 : ℝ)) * C ∧
-      ‖concreteEdgeAmp K4 c L1 α τ - (((π ^ 2 / 12) * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ)‖ ≤
+      ‖concreteEdgeAmpK kind K4 c L1 α τ‖ ≤ τ ^ (-(1 / 2 : ℝ)) * C ∧
+      ‖concreteEdgeAmpK kind K4 c L1 α τ - (((π ^ 2 / 12) * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ)‖ ≤
         τ ^ (-(1 / 2 : ℝ)) * (C * (τ / c + τ ^ 2)) := by
-  obtain ⟨Kf, hKf0, hKf⟩ := farEnd_fac
-  obtain ⟨M, hM0, hM⟩ := farEnd_vTheta
-  obtain ⟨Mw, hMw0, hMw⟩ := farEnd_W
+  obtain ⟨Kf, hKf0, hKf⟩ := farEnd_facK kind
+  obtain ⟨M, hM0, hM⟩ := farEnd_vThetaK kind
+  obtain ⟨Mw, hMw0, hMw⟩ := farEnd_WK kind
   refine ⟨(π ^ 2 / 12 + Mw) * (12 * (1 + 4 * M + 2 * Kf)) + Mw + 1 + Kf + M, max 100 (2 * M + 2 * Kf + 2),
     by positivity, (by norm_num : (64 : ℝ) ≤ 100).trans (le_max_left _ _), ?_⟩
   intro K4 c L1 α hK4 hc hτD hK4τ hL1 hα τ hτ hτc
@@ -148,7 +148,7 @@ lemma farEnd_amp : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 c L1 α
   -- the pieces
   obtain ⟨hv, -⟩ := hM hK4 hc0 hτD hK4τ hα τ hτ.le hτ₁τ
   have hB := farEnd_binet hc0 hτ.le
-  set v := vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) with hvdef
+  set v := vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) with hvdef
   set E : ℂ := FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ)) + (v τ : ℂ) with hE
   have hEn : ‖E‖ ≤ τ / (12 * c) + M * τ ^ 2 := by
     refine (norm_add_le _ _).trans (add_le_add hB ?_)
@@ -185,7 +185,7 @@ lemma farEnd_amp : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 c L1 α
   have hqq : τ ^ (-(1 / 2 : ℝ)) * τ ^ (1 / 2 : ℝ) = 1 := by
     rw [← Real.rpow_add hτ]; norm_num
   have hW := hMw τ hτ hτ18
-  set Wn := warpAmpScal τ with hWn
+  set Wn := warpAmpScalK kind τ with hWn
   set q := τ ^ (-(1 / 2 : ℝ)) with hqdef
   set g := τ ^ (1 / 2 : ℝ) * Wn with hg
   have hWq : Wn = q * g := by rw [hg, ← mul_assoc, hqq, one_mul]
@@ -195,7 +195,7 @@ lemma farEnd_amp : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 c L1 α
     rw [this, abs_mul, abs_of_pos hq]
     exact mul_le_mul_of_nonneg_left hW hq.le
   have hWnn : 0 ≤ Wn := by
-    rw [hWn]; unfold warpAmpScal
+    rw [hWn]; unfold warpAmpScalK
     have := uctM_pos hτ
     positivity
   have hWle : Wn ≤ q * (π ^ 2 / 12 + Mw) := by
@@ -206,17 +206,17 @@ lemma farEnd_amp : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 c L1 α
     rw [hWq]
     exact mul_le_mul_of_nonneg_left (by linarith only [h1, h2]) hq.le
   -- the amplitude
-  have ha_eq : concreteEdgeAmp K4 c L1 α τ = Complex.exp E * ((Wn : ℝ) : ℂ) * F := rfl
+  have ha_eq : concreteEdgeAmpK kind K4 c L1 α τ = Complex.exp E * ((Wn : ℝ) : ℂ) * F := rfl
   set S : ℝ := π ^ 2 / 12 + Mw with hS
   have hS0 : 0 ≤ S := by positivity
-  have hnorm_a : ‖concreteEdgeAmp K4 c L1 α τ‖ ≤ q * (6 * S) := by
+  have hnorm_a : ‖concreteEdgeAmpK kind K4 c L1 α τ‖ ≤ q * (6 * S) := by
     rw [ha_eq, norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hWnn]
     calc ‖Complex.exp E‖ * Wn * ‖F‖ ≤ 3 * (q * S) * 2 :=
           mul_le_mul (mul_le_mul hexpn hWle hWnn (by norm_num)) hFn (norm_nonneg _) (by positivity)
       _ = q * (6 * S) := by ring
-  have hdiff : ‖concreteEdgeAmp K4 c L1 α τ - (((π ^ 2 / 12) * q : ℝ) : ℂ)‖ ≤
+  have hdiff : ‖concreteEdgeAmpK kind K4 c L1 α τ - (((π ^ 2 / 12) * q : ℝ) : ℂ)‖ ≤
       q * (S * (τ / (3 * c) + (4 * M + Kf) * τ ^ 2) + Mw * τ ^ 2) := by
-    have hsplit : concreteEdgeAmp K4 c L1 α τ - (((π ^ 2 / 12) * q : ℝ) : ℂ) =
+    have hsplit : concreteEdgeAmpK kind K4 c L1 α τ - (((π ^ 2 / 12) * q : ℝ) : ℂ) =
         (Complex.exp E * F - 1) * ((Wn : ℝ) : ℂ) + (((Wn - (π ^ 2 / 12) * q : ℝ)) : ℂ) := by
       rw [ha_eq]; push_cast; ring
     have hEF : ‖Complex.exp E * F - 1‖ ≤ τ / (3 * c) + (4 * M + Kf) * τ ^ 2 := by
@@ -258,5 +258,24 @@ lemma farEnd_amp : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 c L1 α
           (S * (12 * (1 + 4 * M + 2 * Kf)) + Mw + 1 + Kf + M) * τ ^ 2 :=
           add_le_add (mul_le_mul_of_nonneg_right hA hτc0) (mul_le_mul_of_nonneg_right hB hτ20)
       _ = _ := by ring
+
+
+
+/-- `|L₁ φ_kill(iτ; c^{-1/12}) / m(τ)| ≤ K τ²` for `0 < τ ≤ c^{-1/2}`, `|L₁| ≤ 3 c^{-1/2}`, `c ≥ 64`. -/
+lemma farEnd_fac : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c L1 τ : ℝ}, 64 ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+    0 < τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
+    ‖(L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)‖ ≤ K * τ ^ 2 :=
+  farEnd_facK StripKernelChoice.star 
+
+
+/-- Endpoint expansion of the edge amplitude `a = concreteEdgeAmp K4 c L₁ α` for `0 < τ ≤ c^{-1/2}`. -/
+lemma farEnd_amp : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 c L1 α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+    K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+    |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
+      ‖concreteEdgeAmp K4 c L1 α τ‖ ≤ τ ^ (-(1 / 2 : ℝ)) * C ∧
+      ‖concreteEdgeAmp K4 c L1 α τ - (((π ^ 2 / 12) * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ)‖ ≤
+        τ ^ (-(1 / 2 : ℝ)) * (C * (τ / c + τ ^ 2)) :=
+  farEnd_ampK StripKernelChoice.star 
 
 end FormalResearch.SignUncertainty

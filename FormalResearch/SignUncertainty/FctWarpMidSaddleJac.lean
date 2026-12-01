@@ -199,34 +199,34 @@ lemma mid_outerTheta_curv_le :
 
 /-! ### 2. Exact saddle identification & two-point Jacobian formula at `u₀ = 2 √v` -/
 
-private lemma mid_concretePhiTilde_deriv_eq {K4 ε c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc0 : 0 < c)
-    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (hτ : 0 < τ) :
-    deriv (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) τ =
+lemma mid_concretePhiTilde_deriv_eqK (kind : StripKernelChoice) {K4 ε c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc0 : 0 < c)
+    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (hτ : 0 < τ) :
+    deriv (fun t : ℝ => (concretePhiTildeK kind) K4 ε c t (L1, α)) τ =
       L1 - uctM τ - c⁻¹ * deriv (outerTheta ε) τ +
-        c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) τ := by
+        c⁻¹ * deriv (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))))) τ := by
   set τ₁ := c ^ (-(1 / 4 : ℝ))
   have hτ₁ : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
   have hcτ : τ₁ ^ 4 * c = 1 := by
     dsimp only [τ₁]; rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num [Real.rpow_neg_one]
     exact inv_mul_cancel₀ hc0.ne'
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    (fct_comp_D_part1 kind).choose_spec
   have h0 := hmain hK4 hc0 hτ₁ hτD hcτ (show |(0 : ℝ)| ≤ τ₁ ^ 2 by rw [abs_zero]; positivity)
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hv0_cs, hv1_cs, _⟩ := h0.2.2.2.1
-  have hva := fctThetaD_vAlpha_eq hK4 hc0 hτ₁ hτD hcτ
-  have hv0_cd : ContDiff ℝ (⊤ : ℕ∞) (v0 StripKernelChoice.star K4 τ₁) :=
-    (h0.1.1 : ContDiff ℝ (⊤ : ℕ∞) (v0Base StripKernelChoice.star τ₁)).add (contDiff_const.mul h0.1.2.1)
-  have hv1_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 StripKernelChoice.star K4 c τ₁) :=
-    (h0.1.2.2.2.1 : ContDiff ℝ (⊤ : ℕ∞) (v1Base StripKernelChoice.star c τ₁)).add (contDiff_const.mul h0.1.2.2.2.2.1)
+  have hva := (fctThetaD_vAlpha_eqK kind) hK4 hc0 hτ₁ hτD hcτ
+  have hv0_cd : ContDiff ℝ (⊤ : ℕ∞) (v0 kind K4 τ₁) :=
+    (h0.1.1 : ContDiff ℝ (⊤ : ℕ∞) (v0Base kind τ₁)).add (contDiff_const.mul h0.1.2.1)
+  have hv1_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 kind K4 c τ₁) :=
+    (h0.1.2.2.2.1 : ContDiff ℝ (⊤ : ℕ∞) (v1Base kind c τ₁)).add (contDiff_const.mul h0.1.2.2.2.2.1)
   have hva_cd : ContDiff ℝ (⊤ : ℕ∞) (vAlpha α τ₁) := by
     have hfn : vAlpha α τ₁ = fun s => α * vAlpha 1 τ₁ s := funext (vAlpha_eq_smul α τ₁)
     rw [hfn]; exact contDiff_const.mul (hva 1 0).2.1
   have hva_cs : HasCompactSupport (vAlpha α τ₁) := by
     have hfn : vAlpha α τ₁ = fun s => α * vAlpha 1 τ₁ s := funext (vAlpha_eq_smul α τ₁)
     exact hfn ▸ (hva 1 0).2.2.comp_left (mul_zero _)
-  have hv_cd : ContDiff ℝ (⊤ : ℕ∞) (vTotal StripKernelChoice.star K4 c α τ₁) :=
+  have hv_cd : ContDiff ℝ (⊤ : ℕ∞) (vTotal kind K4 c α τ₁) :=
     (hv0_cd.add hv1_cd).add hva_cd
-  have hv_cs : HasCompactSupport (vTotal StripKernelChoice.star K4 c α τ₁) :=
+  have hv_cs : HasCompactSupport (vTotal kind K4 c α τ₁) :=
     (hv0_cs.add hv1_cs).add hva_cs
   have hth_cd := contDiff_fctThetaD hv_cd hv_cs
   have hint_hd : HasDerivAt (fun t : ℝ => ∫ u in (0 : ℝ)..t, hankelEdgeM u) (uctM τ) τ := by
@@ -241,70 +241,78 @@ private lemma mid_concretePhiTilde_deriv_eq {K4 ε c L1 α τ : ℝ} (hK4 : 1 �
     simpa only [mul_one] using ((hasDerivAt_id' τ).const_mul L1).fun_sub hint_hd
   have hth_hd : HasDerivAt (outerTheta ε) (deriv (outerTheta ε) τ) τ :=
     (((contDiff_outerTheta ε).of_le le_top).differentiable (by norm_num : (⊤ : WithTop ℕ∞) ≠ 0) τ).hasDerivAt
-  have hv_hd : HasDerivAt (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁))
-      (deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ) τ :=
+  have hv_hd : HasDerivAt (fctThetaD (vTotal kind K4 c α τ₁))
+      (deriv (fctThetaD (vTotal kind K4 c α τ₁)) τ) τ :=
     (hth_cd.differentiable (by decide : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0) τ).hasDerivAt
-  have htot : HasDerivAt (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α))
+  have htot : HasDerivAt (fun t : ℝ => (concretePhiTildeK kind) K4 ε c t (L1, α))
       ((L1 - uctM τ) - c⁻¹ * deriv (outerTheta ε) τ +
-        1 * c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ) τ := by
+        1 * c⁻¹ * deriv (fctThetaD (vTotal kind K4 c α τ₁)) τ) τ := by
     change HasDerivAt (fun t : ℝ => concretePhiPh t L1 - c⁻¹ * outerTheta ε t +
-      1 * c⁻¹ * fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) t) _ τ
+      1 * c⁻¹ * fctThetaD (vTotal kind K4 c α τ₁) t) _ τ
     exact (hph_hd.fun_sub (hth_hd.const_mul c⁻¹)).fun_add (hv_hd.const_mul (1 * c⁻¹))
   rw [htot.deriv]; ring
 
-private lemma deriv_fctPhTau_eq {K4 ε c L α τ : ℝ} (hK4 : 1 ≤ K4) (hc0 : 0 < c)
-    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
+
+lemma mid_concretePhiTilde_deriv_eq {K4 ε c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc0 : 0 < c)
+    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (hτ : 0 < τ) :
+    deriv (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) τ =
+      L1 - uctM τ - c⁻¹ * deriv (outerTheta ε) τ +
+        c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) τ :=
+  mid_concretePhiTilde_deriv_eqK StripKernelChoice.star hK4 hc0 hτD hτ
+
+lemma deriv_fctPhTau_eqK (kind : StripKernelChoice) {K4 ε c L α τ : ℝ} (hK4 : 1 ≤ K4) (hc0 : 0 < c)
+    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose)
     (hτ : 0 < τ) :
-    deriv (fun t => fctPhTau (concretePhiTilde K4 ε c) t (L, α)) τ =
+    deriv (fun t => fctPhTau ((concretePhiTildeK kind) K4 ε c) t (L, α)) τ =
       -(uctMderiv τ + c⁻¹ * iteratedDeriv 2 (outerTheta ε) τ -
-        c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) τ) := by
+        c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))))) τ) := by
   set τ₁ := c ^ (-(1 / 4 : ℝ))
   have hτ₁ : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
   have hcτ : τ₁ ^ 4 * c = 1 := by
     have : τ₁ ^ 4 = c⁻¹ := by rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num [Real.rpow_neg_one]
     rw [this]; field_simp
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    (fct_comp_D_part1 kind).choose_spec
   have h0 := hmain hK4 hc0 hτ₁ hτD hcτ (show |(0 : ℝ)| ≤ τ₁ ^ 2 by rw [abs_zero]; positivity)
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hv0_cs, hv1_cs, _⟩ := h0.2.2.2.1
-  have hva := fctThetaD_vAlpha_eq hK4 hc0 hτ₁ hτD hcτ
-  have hv0_cd : ContDiff ℝ (⊤ : ℕ∞) (v0 StripKernelChoice.star K4 τ₁) :=
-    (h0.1.1 : ContDiff ℝ (⊤ : ℕ∞) (v0Base StripKernelChoice.star τ₁)).add (contDiff_const.mul h0.1.2.1)
-  have hv1_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 StripKernelChoice.star K4 c τ₁) :=
-    (h0.1.2.2.2.1 : ContDiff ℝ (⊤ : ℕ∞) (v1Base StripKernelChoice.star c τ₁)).add (contDiff_const.mul h0.1.2.2.2.2.1)
+  have hva := (fctThetaD_vAlpha_eqK kind) hK4 hc0 hτ₁ hτD hcτ
+  have hv0_cd : ContDiff ℝ (⊤ : ℕ∞) (v0 kind K4 τ₁) :=
+    (h0.1.1 : ContDiff ℝ (⊤ : ℕ∞) (v0Base kind τ₁)).add (contDiff_const.mul h0.1.2.1)
+  have hv1_cd : ContDiff ℝ (⊤ : ℕ∞) (v1 kind K4 c τ₁) :=
+    (h0.1.2.2.2.1 : ContDiff ℝ (⊤ : ℕ∞) (v1Base kind c τ₁)).add (contDiff_const.mul h0.1.2.2.2.2.1)
   have hva_cd : ContDiff ℝ (⊤ : ℕ∞) (vAlpha α τ₁) := by
     have hfn : vAlpha α τ₁ = fun s => α * vAlpha 1 τ₁ s := funext (vAlpha_eq_smul α τ₁)
     rw [hfn]; exact contDiff_const.mul (hva 1 0).2.1
   have hva_cs : HasCompactSupport (vAlpha α τ₁) := by
     have hfn : vAlpha α τ₁ = fun s => α * vAlpha 1 τ₁ s := funext (vAlpha_eq_smul α τ₁)
     exact hfn ▸ (hva 1 0).2.2.comp_left (mul_zero _)
-  have hv_cd : ContDiff ℝ (⊤ : ℕ∞) (vTotal StripKernelChoice.star K4 c α τ₁) :=
+  have hv_cd : ContDiff ℝ (⊤ : ℕ∞) (vTotal kind K4 c α τ₁) :=
     (hv0_cd.add hv1_cd).add hva_cd
-  have hv_cs : HasCompactSupport (vTotal StripKernelChoice.star K4 c α τ₁) :=
+  have hv_cs : HasCompactSupport (vTotal kind K4 c α τ₁) :=
     (hv0_cs.add hv1_cs).add hva_cs
-  have hth_cd : ContDiff ℝ (⊤ : ℕ∞) (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) :=
+  have hth_cd : ContDiff ℝ (⊤ : ℕ∞) (fctThetaD (vTotal kind K4 c α τ₁)) :=
     contDiff_fctThetaD hv_cd hv_cs
-  have hd_eq : ∀ t : ℝ, 0 < t → fctPhTau (concretePhiTilde K4 ε c) t (L, α) =
-      deriv (fun u => concretePhiTilde K4 ε c u (L, α)) t := fun t ht => by
+  have hd_eq : ∀ t : ℝ, 0 < t → fctPhTau ((concretePhiTildeK kind) K4 ε c) t (L, α) =
+      deriv (fun u => (concretePhiTildeK kind) K4 ε c u (L, α)) t := fun t ht => by
     unfold fctPhTau fctPh
-    have hcd := (concretePhiLambda_contDiffOn (ε := ε) (lam := 1) hK4 hc0 hτD).contDiffAt
+    have hcd := (concretePhiLambda_contDiffOnK kind (ε := ε) (lam := 1) hK4 hc0 hτD).contDiffAt
       ((isOpen_Ioi.prod isOpen_univ).mem_nhds (⟨ht, mem_univ (L, α)⟩ : (t, (L, α)) ∈ Ioi (0 : ℝ) ×ˢ univ))
     have hd_emb : HasDerivAt (fun u : ℝ => (u, (L, α))) ((1 : ℝ), (0 : ℝ × ℝ)) t :=
       (hasDerivAt_id t).prodMk (hasDerivAt_const t (L, α))
     exact ((hcd.differentiableAt (by decide : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0)).hasFDerivAt.comp_hasDerivAt t hd_emb).deriv.symm
-  have hev' : (fun t => fctPhTau (concretePhiTilde K4 ε c) t (L, α)) =ᶠ[𝓝 τ]
+  have hev' : (fun t => fctPhTau ((concretePhiTildeK kind) K4 ε c) t (L, α)) =ᶠ[𝓝 τ]
       fun t => L - uctM t - c⁻¹ * deriv (outerTheta ε) t +
-        c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) t := by
+        c⁻¹ * deriv (fctThetaD (vTotal kind K4 c α τ₁)) t := by
     filter_upwards [isOpen_Ioi.mem_nhds hτ] with t ht
-    rw [hd_eq t ht, mid_concretePhiTilde_deriv_eq hK4 hc0 hτD ht]
+    rw [hd_eq t ht, (mid_concretePhiTilde_deriv_eqK kind) hK4 hc0 hτD ht]
   rw [hev'.deriv_eq]
   have hd_m : HasDerivAt uctM (uctMderiv τ) τ := hasDerivAt_uctM hτ
   have hd_θ' : HasDerivAt (deriv (outerTheta ε)) (iteratedDeriv 2 (outerTheta ε) τ) τ := by
     rw [iteratedDeriv_succ, iteratedDeriv_one]
     exact (((contDiff_outerTheta ε).differentiable_iteratedDeriv 1 (by simp) τ).congr_of_eventuallyEq
       (Eventually.of_forall fun _ => by rw [iteratedDeriv_one])).hasDerivAt
-  have hd_th' : HasDerivAt (deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)))
-      (iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ) τ := by
+  have hd_th' : HasDerivAt (deriv (fctThetaD (vTotal kind K4 c α τ₁)))
+      (iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) τ) τ := by
     rw [iteratedDeriv_succ, iteratedDeriv_one]
     exact (((hth_cd.of_le (by decide : (2 : WithTop ℕ∞) ≤ ∞)).differentiable_iteratedDeriv 1
       (by norm_num) τ).congr_of_eventuallyEq
@@ -312,18 +320,27 @@ private lemma deriv_fctPhTau_eq {K4 ε c L α τ : ℝ} (hK4 : 1 ≤ K4) (hc0 : 
   have htot := (((hasDerivAt_const τ L).fun_sub hd_m).fun_sub (hd_θ'.const_mul c⁻¹)).fun_add (hd_th'.const_mul c⁻¹)
   rw [htot.deriv]; ring
 
+
+lemma deriv_fctPhTau_eq {K4 ε c L α τ : ℝ} (hK4 : 1 ≤ K4) (hc0 : 0 < c)
+    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
+    (hτ : 0 < τ) :
+    deriv (fun t => fctPhTau (concretePhiTilde K4 ε c) t (L, α)) τ =
+      -(uctMderiv τ + c⁻¹ * iteratedDeriv 2 (outerTheta ε) τ -
+        c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) τ) :=
+  deriv_fctPhTau_eqK StripKernelChoice.star hK4 hc0 hτD hτ
+
 /-- Exact saddle identities at `u₀ = 2 √v` on the middle band (`fct:warp-mid`). -/
-theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1)
-    (h : FctWarpSolveStmt K4) (hg : MidBandGeom h ε c L Sw) :
-    let α := fctWarpAlpha h ε c
-    let S := concreteBoxS K4 ε c
-    let V := concreteInnerV K4 ε c L α
+theorem mid_saddle_jac_eqK (kind : StripKernelChoice) {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : kindEps kind ε)
+    (h : (FctWarpSolveStmtK kind) K4) (hg : (MidBandGeomK kind) h ε c L Sw) :
+    let α := (fctWarpAlphaK kind) h ε c
+    let S := (concreteBoxSK kind) K4 ε c
+    let V := (concreteInnerVK kind) K4 ε c L α
     let q := (concreteEll1 ε c L, (1 : ℝ), α)
     let τ₁ := c ^ (-(1 / 4 : ℝ))
     let τ₀ := concreteTau0 ε c S (L, α)
-    let v := -winUhat K4 ε c α L
+    let v := -(winUhatK kind) K4 ε c α L
     let u₀ := 2 * Real.sqrt v
-    let Φ'' := deriv (fun τ => fctPhTau (concretePhiTilde K4 ε c) τ (L, α)) τ₀
+    let Φ'' := deriv (fun τ => fctPhTau ((concretePhiTildeK kind) K4 ε c) τ (L, α)) τ₀
     u₀ ∈ Ioo 0 (fctUc c) ∧
     u₀ ≤ 2.1 * Real.sqrt v ∧
     fctInnerChi outerChiIn c V u₀ = 1 ∧
@@ -332,19 +349,19 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
     0 < L - ctTheta1 ε / c ∧
     0 < -Φ'' ∧
     L - ctTheta1 ε / c = uctM τ₀ + c⁻¹ * (deriv (outerTheta ε) τ₀ - ctTheta1 ε) -
-      c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ ∧
+      c⁻¹ * deriv (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ ∧
     -Φ'' = uctMderiv τ₀ + c⁻¹ * iteratedDeriv 2 (outerTheta ε) τ₀ -
-      c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ ∧
+      c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ ∧
     Jfun S.V fctH (τ₁ ^ 2) (q, fctInnerY c u₀) =
       Real.sqrt ((L - ctTheta1 ε / c) / uctM τ₀) * Real.sqrt (uctMderiv τ₀ / (-Φ'')) := by
   intro α S V q τ₁ τ₀ v u₀ Φ''
   have hc0 := hg.hc0
-  have hvalid : concreteBoxValid K4 ε c := ⟨hK4, hε, hc0, hg.hτD_lim, hg.hK4τ⟩
-  obtain ⟨_, _, _, hSΩ, hSℓ, hSr, _, hScV, hPB, hbox⟩ := concreteBox_spec hvalid
-  have hp_dom : (L, α) ∈ concretePhaseDom pbellMin ε c := hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le)
-  have hqΩ : q ∈ S.Ω := by rw [hSΩ]; exact concreteEll1_mem_OmT hc0 pbellMin_pos.le hp_dom
+  have hvalid : (concreteBoxValidK kind) K4 ε c := ⟨hK4, hε, hc0, hg.hτD_lim, hg.hK4τ⟩
+  obtain ⟨_, _, _, hSΩ, hSℓ, hSr, _, hScV, hPB, hbox⟩ := (concreteBox_specK kind) hvalid
+  have hp_dom : (L, α) ∈ concretePhaseDom (pbellMinK kind) ε c := hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le)
+  have hqΩ : q ∈ S.Ω := by rw [hSΩ]; exact concreteEll1_mem_OmT hc0 (pbellMin_posK kind).le hp_dom
   obtain ⟨hT_mono, hT_img, hT_lo, hT_deriv⟩ :=
-    fctInnerT_deriv_and_image hc0 hg.hKV_small hg.hjets_V hqΩ hg.heq_V
+    (fctInnerT_deriv_and_imageK kind) hc0 hg.hKV_small hg.hjets_V hqΩ hg.heq_V
   have hsv : 10 ≤ Real.sqrt v := by
     rw [show (10 : ℝ) = Real.sqrt 100 by norm_num]; exact Real.sqrt_le_sqrt hg.hv_lo
   have hu0_pos : 0 < u₀ := by dsimp only [u₀]; linarith only [hsv]
@@ -373,9 +390,9 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
       rw [abs_div, abs_of_nonneg hT_u0_nn, abs_of_pos (Real.rpow_pos_of_pos hc0 _), div_le_iff₀ (Real.rpow_pos_of_pos hc0 _)]
       exact hT_u0_184.trans (by linarith [Real.rpow_pos_of_pos hc0 (-(1 / 4 : ℝ))]))
   -- 1. `fctInnerY c u₀ = S.A q`
-  set ã := fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α)
+  set ã := fctAtil ((concretePhiTildeK kind) K4 ε c) (concreteTau0 ε c S) (L, α)
   have hã_eq : ã = τ₁ ^ 2 * S.A q := (hbox (L, α) hp_dom).2.2.1
-  have hv_def : v = fctKappa c * ã := by dsimp only [v]; unfold winUhat; ring
+  have hv_def : v = fctKappa c * ã := by dsimp only [v]; unfold winUhatK; ring
   have hv_nn : 0 ≤ v := by linarith only [hg.hv_lo]
   have hYu0 : fctInnerY c u₀ = S.A q := by
     have h2 : (2 : ℝ) ^ (-(4 / 3 : ℝ)) * (4 * (2 : ℝ) ^ (-(2 / 3 : ℝ))) = 1 := by
@@ -404,17 +421,17 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
       _ ≤ 2.1 * (1.3 * c ^ ((1 : ℝ) / 12)) := by gcongr
       _ ≤ 2.96 * c ^ ((1 : ℝ) / 12) := by linarith only [h12_pos]
       _ = fctUc c := rfl
-  let P : ℝ → ℝ := fun u => concretePhiTilde K4 ε c (fctInnerT c V u) (L, α)
+  let P : ℝ → ℝ := fun u => (concretePhiTildeK kind) K4 ε c (fctInnerT c V u) (L, α)
   let Q : ℝ → ℝ := fun u => c⁻¹ * (v * u - u ^ 3 / 12)
   have hPQ : EqOn P Q (Ioo 0 (2.1 * Real.sqrt v)) := fun u hu => by
     have hT_le2 : fctInnerT c V u ≤ 2 * τ₁ :=
       (hg.hT_cut u ⟨hu.1.le, hu.2.le⟩).trans (by linarith [Real.rpow_pos_of_pos hc0 (-(1 / 4 : ℝ))])
     have hu_Icc : u ∈ Icc 0 (fctUc c) := ⟨hu.1.le, hu.2.le.trans h21_lt_uc⟩
-    have hph := fctInnerT_phase_eq hvalid hp_dom hg.hKV_small hg.hjets_V hg.heq_V hu_Icc hT_le2
-    have hvu : v = -(-fctKappa c * fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α)) := by
-      dsimp only [v]; unfold winUhat; rfl
+    have hph := (fctInnerT_phase_eqK kind) hvalid hp_dom hg.hKV_small hg.hjets_V hg.heq_V hu_Icc hT_le2
+    have hvu : v = -(-fctKappa c * fctAtil ((concretePhiTildeK kind) K4 ε c) (concreteTau0 ε c S) (L, α)) := by
+      dsimp only [v]; unfold winUhatK; rfl
     have hcp : c * P u = v * u - u ^ 3 / 12 := by
-      calc c * P u = -((-fctKappa c * fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α)) * u + u ^ 3 / 12) := hph
+      calc c * P u = -((-fctKappa c * fctAtil ((concretePhiTildeK kind) K4 ε c) (concreteTau0 ε c S) (L, α)) * u + u ^ 3 / 12) := hph
         _ = v * u - u ^ 3 / 12 := by rw [hvu]; ring
     calc P u = c⁻¹ * (c * P u) := by field_simp [hc0.ne']
       _ = c⁻¹ * (v * u - u ^ 3 / 12) := by rw [hcp]
@@ -473,28 +490,28 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
     exact (div_left_inj₀ hτ₁_pos.ne').mp hdiv_eq
   -- 4. Positivity of `L - ctTheta1 ε / c` and saddle identities for `L - ctTheta1 ε / c` and `-Φ''`
   have hLth_pos : 0 < L - ctTheta1 ε / c := by
-    have h1 : 0 < concreteEll1 ε c L := lt_trans (mul_pos pbellMin_pos (Real.rpow_pos_of_pos hc0 _)) hg.hell_L.1
+    have h1 : 0 < concreteEll1 ε c L := lt_trans (mul_pos (pbellMin_posK kind) (Real.rpow_pos_of_pos hc0 _)) hg.hell_L.1
     unfold concreteEll1 at h1
     exact (div_pos_iff_of_pos_right (sq_pos_of_pos (Real.rpow_pos_of_pos hc0 (-(1 / 4 : ℝ))))).mp h1
   have hcrit : L - ctTheta1 ε / c = uctM τ₀ + c⁻¹ * (deriv (outerTheta ε) τ₀ - ctTheta1 ε) -
-      c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ := by
-    have hc0_crit : fctPhTau (concretePhiTilde K4 ε c) τ₀ (L, α) = 0 := hPB.crit (L, α) hp_dom
-    have hd_eq : fctPhTau (concretePhiTilde K4 ε c) τ₀ (L, α) =
-        deriv (fun u => concretePhiTilde K4 ε c u (L, α)) τ₀ := by
+      c⁻¹ * deriv (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ := by
+    have hc0_crit : fctPhTau ((concretePhiTildeK kind) K4 ε c) τ₀ (L, α) = 0 := hPB.crit (L, α) hp_dom
+    have hd_eq : fctPhTau ((concretePhiTildeK kind) K4 ε c) τ₀ (L, α) =
+        deriv (fun u => (concretePhiTildeK kind) K4 ε c u (L, α)) τ₀ := by
       unfold fctPhTau fctPh
-      have hcd := (concretePhiLambda_contDiffOn (ε := ε) (lam := 1) hK4 hc0 hg.hτD).contDiffAt
+      have hcd := (concretePhiLambda_contDiffOnK kind (ε := ε) (lam := 1) hK4 hc0 hg.hτD).contDiffAt
         ((isOpen_Ioi.prod isOpen_univ).mem_nhds (⟨hτ0_pos, mem_univ (L, α)⟩ : (τ₀, (L, α)) ∈ Ioi (0 : ℝ) ×ˢ univ))
       have hd_emb : HasDerivAt (fun u : ℝ => (u, (L, α))) ((1 : ℝ), (0 : ℝ × ℝ)) τ₀ :=
         (hasDerivAt_id τ₀).prodMk (hasDerivAt_const τ₀ (L, α))
       exact ((hcd.differentiableAt (by decide : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0)).hasFDerivAt.comp_hasDerivAt τ₀ hd_emb).deriv.symm
-    rw [hd_eq, mid_concretePhiTilde_deriv_eq hK4 hc0 hg.hτD hτ0_pos] at hc0_crit
+    rw [hd_eq, (mid_concretePhiTilde_deriv_eqK kind) hK4 hc0 hg.hτD hτ0_pos] at hc0_crit
     dsimp only [τ₁] at *
     linear_combination hc0_crit
   have hΦ2_eq : -Φ'' = uctMderiv τ₀ + c⁻¹ * iteratedDeriv 2 (outerTheta ε) τ₀ -
-      c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ := by
-    dsimp only [Φ'']; rw [deriv_fctPhTau_eq hK4 hc0 hg.hτD hτ0_pos]; ring
+      c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ := by
+    dsimp only [Φ'']; rw [(deriv_fctPhTau_eqK kind) hK4 hc0 hg.hτD hτ0_pos]; ring
   -- 5. Compute `Φ'' * (T'(u₀))^2 = Q''(u₀) = -c⁻¹ √v`, hence `0 < -Φ''` and `T'(u₀) = √(c⁻¹ √v / (-Φ''))`
-  let f : ℝ → ℝ := fun τ => concretePhiTilde K4 ε c τ (L, α)
+  let f : ℝ → ℝ := fun τ => (concretePhiTildeK kind) K4 ε c τ (L, α)
   let T : ℝ → ℝ := fctInnerT c V
   have hu0_mem_Ioo : u₀ ∈ Ioo 0 (2.1 * Real.sqrt v) := ⟨hu0_pos, by dsimp only [u₀]; linarith only [hsv]⟩
   have hPQ_nhd : P =ᶠ[𝓝 u₀] Q := by
@@ -533,7 +550,7 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
       (contDiff_const.mul contDiff_id).contDiffOn
     exact hlin_cd.mul (hV_cd.comp hY_cd.contDiffOn hY_maps)
   have hf_cdOn : ContDiffOn ℝ 3 f (Ioi 0) := by
-    have h1 := (concretePhiLambda_contDiffOn (ε := ε) (lam := 1) hK4 hc0 hg.hτD).of_le
+    have h1 := (concretePhiLambda_contDiffOnK kind (ε := ε) (lam := 1) hK4 hc0 hg.hτD).of_le
       (by norm_num : (3 : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞))
     have hemb : ContDiffOn ℝ 3 (fun τ : ℝ => (τ, (L, α))) (Ioi 0) :=
       (contDiff_id.prodMk contDiff_const).contDiffOn
@@ -552,10 +569,10 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
         rw [heq]; exact hτ0_pos))
     filter_upwards [hu_pos_nhd, hT_pos_nhd] with u hu hTu
     have hTu_d : HasDerivAt T (deriv T u) u := by
-      have h1 : HasDerivAt (fctInnerT c (concreteInnerV K4 ε c L (fctWarpAlpha h ε c))) _ u := (hT_deriv u hu).1
+      have h1 : HasDerivAt (fctInnerT c ((concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c))) _ u := (hT_deriv u hu).1
       change HasDerivAt T _ u at h1
       exact h1.congr_deriv h1.deriv.symm
-    have hcd := (concretePhiLambda_contDiffOn (ε := ε) (lam := 1) hK4 hc0 hg.hτD).contDiffAt
+    have hcd := (concretePhiLambda_contDiffOnK kind (ε := ε) (lam := 1) hK4 hc0 hg.hτD).contDiffAt
       ((isOpen_Ioi.prod isOpen_univ).mem_nhds (⟨hTu, mem_univ (L, α)⟩ : (T u, (L, α)) ∈ Ioi (0 : ℝ) ×ˢ univ))
     have hemb : HasDerivAt (fun τ : ℝ => (τ, (L, α))) ((1 : ℝ), (0 : ℝ × ℝ)) (T u) :=
       (hasDerivAt_id (T u)).prodMk (hasDerivAt_const (T u) (L, α))
@@ -573,10 +590,10 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
     exact (mul_eq_zero.mp hval).resolve_right hT_pos'.ne'
   have hf'_d : HasDerivAt (deriv f) Φ'' τ₀ := by
     have hcd2 : ContDiffOn ℝ 2 (deriv f) (Ioi 0) := hf_cdOn.deriv_of_isOpen isOpen_Ioi (by norm_num)
-    have hev_ph : (fun τ => fctPhTau (concretePhiTilde K4 ε c) τ (L, α)) =ᶠ[𝓝 τ₀] deriv f := by
+    have hev_ph : (fun τ => fctPhTau ((concretePhiTildeK kind) K4 ε c) τ (L, α)) =ᶠ[𝓝 τ₀] deriv f := by
       filter_upwards [isOpen_Ioi.mem_nhds hτ0_pos] with τ hτ
       unfold fctPhTau fctPh
-      have hcd := (concretePhiLambda_contDiffOn (ε := ε) (lam := 1) hK4 hc0 hg.hτD).contDiffAt
+      have hcd := (concretePhiLambda_contDiffOnK kind (ε := ε) (lam := 1) hK4 hc0 hg.hτD).contDiffAt
         ((isOpen_Ioi.prod isOpen_univ).mem_nhds (⟨hτ, mem_univ (L, α)⟩ : (τ, (L, α)) ∈ Ioi (0 : ℝ) ×ˢ univ))
       have hemb : HasDerivAt (fun u : ℝ => (u, (L, α))) ((1 : ℝ), (0 : ℝ × ℝ)) τ :=
         (hasDerivAt_id τ).prodMk (hasDerivAt_const τ (L, α))
@@ -624,11 +641,11 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
     let d0 : ℝ := min 2 (Real.sqrt rr / (2 * τ₁))
     have hd0_pos : 0 < d0 := lt_min (by norm_num) (div_pos (Real.sqrt_pos.mpr hrr) (by positivity))
     have heq_on : ∀ x ∈ Ioo (0 : ℝ) d0,
-        concretePhiTilde K4 ε c (τ₁ * x) (L, α) / (τ₁ * x) =
+        (concretePhiTildeK kind) K4 ε c (τ₁ * x) (L, α) / (τ₁ * x) =
           τ₁ ^ 2 * (S.A q * S.D (q, x ^ 2) - x ^ 2 * S.D (q, x ^ 2) ^ 3 / 3) := fun x hx => by
       have hx24 : x ≤ 2.4 := hx.2.le.trans ((min_le_left _ _).trans (by norm_num))
-      have hbox_phi := concreteBox_phi_id hvalid (lam := 1) (L1 := L) (α := α) hx.1.le hx24
-      change τ₁ ^ 3 * _ = concretePhiTilde K4 ε c (τ₁ * x) (L, α) at hbox_phi
+      have hbox_phi := (concreteBox_phi_idK kind) hvalid (lam := 1) (L1 := L) (α := α) hx.1.le hx24
+      change τ₁ ^ 3 * _ = (concretePhiTildeK kind) K4 ε c (τ₁ * x) (L, α) at hbox_phi
       have hS_id := S.hid (q := (q, x ^ 2)) ⟨hqΩ, ⟨by linarith only [sq_nonneg x], by
         have hx2 : x < 2 := hx.2.trans_le (min_le_left _ _)
         nlinarith only [hx.1, hx2]⟩⟩
@@ -642,9 +659,9 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
         field_simp [hτ₁_pos.ne', hx.1.ne']
       rw [hlin, hS_id]
     have heq_phi : ∀ x ∈ Ioo (0 : ℝ) d0,
-        concretePhiTilde K4 ε c (τ₁ * x) (L, α) / (τ₁ * x) =
+        (concretePhiTildeK kind) K4 ε c (τ₁ * x) (L, α) / (τ₁ * x) =
           L - (τ₁ * x) ^ 2 * ntil ((τ₁ * x) ^ 2) - c⁻¹ * (outerTheta ε (τ₁ * x) / (τ₁ * x)) +
-            c⁻¹ * (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) (τ₁ * x) / (τ₁ * x)) := fun x hx => by
+            c⁻¹ * (fctThetaD (vTotal kind K4 c α τ₁) (τ₁ * x) / (τ₁ * x)) := fun x hx => by
       have hτx_pos : 0 < τ₁ * x := mul_pos hτ₁_pos hx.1
       have hτx_lt : (τ₁ * x) ^ 2 < rr := by
         have hx_lt : x < Real.sqrt rr / (2 * τ₁) := hx.2.trans_le (min_le_right _ _)
@@ -654,12 +671,12 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
         have hsq : (τ₁ * x) ^ 2 < (Real.sqrt rr / 2) ^ 2 := pow_lt_pow_left₀ h1 hτx_pos.le (by norm_num)
         rw [div_pow, Real.sq_sqrt hrr.le] at hsq
         linarith only [hsq, hrr]
-      unfold concretePhiTilde concretePhiLambda
+      unfold concretePhiTildeK concretePhiLambdaK
       rw [concretePhiPh_eq_ntil hτx_pos.le hτx_lt, one_mul]
       dsimp only [τ₁]
       change (L * (c ^ (-(1 / 4 : ℝ)) * x) - (c ^ (-(1 / 4 : ℝ)) * x) ^ 3 * ntil ((c ^ (-(1 / 4 : ℝ)) * x) ^ 2) -
         c⁻¹ * outerTheta ε (c ^ (-(1 / 4 : ℝ)) * x) +
-        c⁻¹ * fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) (c ^ (-(1 / 4 : ℝ)) * x)) /
+        c⁻¹ * fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) (c ^ (-(1 / 4 : ℝ)) * x)) /
           (c ^ (-(1 / 4 : ℝ)) * x) = _
       have hτx_pos' : 0 < c ^ (-(1 / 4 : ℝ)) * x := hτx_pos
       field_simp [hc0.ne', hx.1.ne', hτx_pos'.ne']
@@ -695,7 +712,7 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
       exact hval ▸ hlim.tendsto.mono_left nhdsWithin_le_nhds
     have hlim2 : Tendsto (fun x : ℝ =>
           L - (τ₁ * x) ^ 2 * ntil ((τ₁ * x) ^ 2) - c⁻¹ * (outerTheta ε (τ₁ * x) / (τ₁ * x)) +
-            c⁻¹ * (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) (τ₁ * x) / (τ₁ * x)))
+            c⁻¹ * (fctThetaD (vTotal kind K4 c α τ₁) (τ₁ * x) / (τ₁ * x)))
         (𝓝[>] 0) (𝓝 (L - ctTheta1 ε / c)) := by
       have hsq_zero : Tendsto (fun x : ℝ => (τ₁ * x) ^ 2) (𝓝[>] 0) (𝓝 0) := by
         have h0 : ContinuousAt (fun x : ℝ => (τ₁ * x) ^ 2) 0 := ((continuous_const.mul continuous_id).pow 2).continuousAt
@@ -709,7 +726,7 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
         have hcomp : Tendsto (fun x : ℝ => ntil ((τ₁ * x) ^ 2)) (𝓝[>] 0) (𝓝 (ntil 0)) :=
           hnt_at.tendsto.comp hsq_zero
         simpa only [zero_mul] using hsq_zero.mul hcomp
-      have hθ_at : HasDerivAt (outerTheta ε) (ctTheta1 ε) 0 := mid_deriv_outerTheta_zero hε
+      have hθ_at : HasDerivAt (outerTheta ε) (ctTheta1 ε) 0 := mid_deriv_outerTheta_zero (kindEps_disj kind hε)
       have hθ_lim : Tendsto (fun x : ℝ => outerTheta ε (τ₁ * x) / (τ₁ * x)) (𝓝[>] 0) (𝓝 (ctTheta1 ε)) := by
         have hs := (hasDerivAt_iff_tendsto_slope.mp hθ_at).comp ht_zero
         refine hs.congr fun x => ?_
@@ -723,20 +740,20 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
           dsimp only [τ₁]; rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
         rw [this]; exact hg.hα
       obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hmain⟩ :=
-        (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+        (fct_comp_D_part1 kind).choose_spec
       have h0 := hmain hK4 hc0 hτ₁_pos hg.hτD hcτ hα_bd
       obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hv_cs⟩ := h0.2.2.2.1
-      have hv_cd : ContDiff ℝ (⊤ : ℕ∞) (vTotal StripKernelChoice.star K4 c α τ₁) := h0.1.2.2.2.2.2
-      have hv_even : ∀ t, vTotal StripKernelChoice.star K4 c α τ₁ (-t) =
-          vTotal StripKernelChoice.star K4 c α τ₁ t := h0.2.1.2.2.2.2.2
-      have hth_0 : fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) 0 = 0 := by
+      have hv_cd : ContDiff ℝ (⊤ : ℕ∞) (vTotal kind K4 c α τ₁) := h0.1.2.2.2.2.2
+      have hv_even : ∀ t, vTotal kind K4 c α τ₁ (-t) =
+          vTotal kind K4 c α τ₁ t := h0.2.1.2.2.2.2.2
+      have hth_0 : fctThetaD (vTotal kind K4 c α τ₁) 0 = 0 := by
         have h := fctThetaD_odd hv_even 0; simp only [neg_zero] at h; linarith only [h]
-      have hth_d0 : deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) 0 = 0 := by
+      have hth_d0 : deriv (fctThetaD (vTotal kind K4 c α τ₁)) 0 = 0 := by
         rw [← iteratedDeriv_one]
         exact (h0.2.2.2.2.1 0 (by norm_num)).2.2.2.2.2.2.2
-      have hth_at : HasDerivAt (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) 0 0 :=
+      have hth_at : HasDerivAt (fctThetaD (vTotal kind K4 c α τ₁)) 0 0 :=
         ((contDiff_fctThetaD hv_cd hv_cs).differentiable (by decide : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0) 0).hasDerivAt.congr_deriv hth_d0
-      have hth_lim : Tendsto (fun x : ℝ => fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) (τ₁ * x) / (τ₁ * x))
+      have hth_lim : Tendsto (fun x : ℝ => fctThetaD (vTotal kind K4 c α τ₁) (τ₁ * x) / (τ₁ * x))
           (𝓝[>] 0) (𝓝 0) := by
         have hs := (hasDerivAt_iff_tendsto_slope.mp hth_at).comp ht_zero
         refine hs.congr fun x => ?_
@@ -744,21 +761,21 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
         rw [slope_def_field, sub_zero, hth_0, sub_zero]
       have htot : Tendsto (fun x : ℝ =>
           L - (τ₁ * x) ^ 2 * ntil ((τ₁ * x) ^ 2) - c⁻¹ * (outerTheta ε (τ₁ * x) / (τ₁ * x)) +
-            c⁻¹ * (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) (τ₁ * x) / (τ₁ * x)))
+            c⁻¹ * (fctThetaD (vTotal kind K4 c α τ₁) (τ₁ * x) / (τ₁ * x)))
           (𝓝[>] 0) (𝓝 (L - 0 - c⁻¹ * ctTheta1 ε + c⁻¹ * 0)) :=
         ((tendsto_const_nhds.sub hnt_zero).sub (hθ_lim.const_mul c⁻¹)).add (hth_lim.const_mul c⁻¹)
       simpa [div_eq_mul_inv, mul_comm] using htot
     have hev_eq : (fun x : ℝ => τ₁ ^ 2 * (S.A q * S.D (q, x ^ 2) - x ^ 2 * S.D (q, x ^ 2) ^ 3 / 3)) =ᶠ[𝓝[>] 0]
         (fun x : ℝ => L - (τ₁ * x) ^ 2 * ntil ((τ₁ * x) ^ 2) - c⁻¹ * (outerTheta ε (τ₁ * x) / (τ₁ * x)) +
-          c⁻¹ * (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) (τ₁ * x) / (τ₁ * x))) := by
+          c⁻¹ * (fctThetaD (vTotal kind K4 c α τ₁) (τ₁ * x) / (τ₁ * x))) := by
       filter_upwards [Ioo_mem_nhdsGT hd0_pos] with x hx
       rw [← heq_on x hx, heq_phi x hx]
     exact tendsto_nhds_unique (hlim1.congr' hev_eq) hlim2
   refine ⟨⟨hu0_pos, hu0_uc⟩, hu0_21, hchi_u0, hYu0, hTu0_eq_τ0, hLth_pos, hΦ2_pos, hcrit, hΦ2_eq, ?_⟩
-  -- 7. Assemble `Jfun` using `fctInner_edge_jac_eq`
+  -- 7. Assemble `Jfun` using `(fctInner_edge_jac_eqK kind)`
   have hT_lt2 : fctInnerT c V u₀ < 2 * τ₁ :=
     (hg.hT_cut u₀ ⟨hu0_pos.le, hu0_21⟩).trans_lt (by linarith [hτ₁_pos])
-  have hjac := fctInner_edge_jac_eq hc0 hg.hτ1_14 hg.hKV_small hg.hjets_V hg.heq_V ⟨hu0_pos, hu0_uc⟩ hT_lt2
+  have hjac := (fctInner_edge_jac_eqK kind) hc0 hg.hτ1_14 hg.hKV_small hg.hjets_V hg.heq_V ⟨hu0_pos, hu0_uc⟩ hT_lt2
   dsimp only at hjac
   rw [hTu0_eq_τ0] at hjac
   have hSV0_pos : 0 < S.V (q, 0) := by
@@ -766,17 +783,17 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
     linarith only [this]
   have hV0_eq : V 0 = S.V (q, 0) := hg.heq_V 0 ⟨le_rfl, by norm_num⟩
   have hτs_pos : 0 < warpTauStar := by have := warpTauStar_ge; linarith
-  have hnu_pos : 0 < warpNu K4 ε c L α := by
-    rw [warpNu_eq_sqrt]; dsimp only [V] at *; rw [hV0_eq]; exact Real.sqrt_pos.mpr (div_pos hSV0_pos hτs_pos)
+  have hnu_pos : 0 < (warpNuK kind) K4 ε c L α := by
+    rw [(warpNuK_eq_sqrt kind)]; dsimp only [V] at *; rw [hV0_eq]; exact Real.sqrt_pos.mpr (div_pos hSV0_pos hτs_pos)
   have hu0_rpow_pos : 0 < u₀ ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hu0_pos _
   have hJ_eq : Jfun S.V fctH (τ₁ ^ 2) (q, fctInnerY c u₀) =
-      (warpN0 c * (π ^ 2 / 12) / warpNu K4 ε c L α) * u₀ ^ (1 / 2 : ℝ) *
+      (warpN0 c * (π ^ 2 / 12) / (warpNuK kind) K4 ε c L α) * u₀ ^ (1 / 2 : ℝ) *
         Real.sqrt (uctMderiv τ₀ / (2 * uctM τ₀)) * T'0 := by
     have hinv : (u₀ ^ (-(1 / 2 : ℝ)))⁻¹ = u₀ ^ (1 / 2 : ℝ) := by
       rw [← Real.rpow_neg hu0_pos.le]; norm_num
-    have hmul := congrArg (fun x : ℝ => (warpNu K4 ε c L α * u₀ ^ (-(1 / 2 : ℝ)))⁻¹ * x) hjac
-    have h1 : (warpNu K4 ε c L α * u₀ ^ (-(1 / 2 : ℝ)))⁻¹ *
-        (warpNu K4 ε c L α * u₀ ^ (-(1 / 2 : ℝ)) * Jfun S.V fctH (τ₁ ^ 2) (q, fctInnerY c u₀)) =
+    have hmul := congrArg (fun x : ℝ => ((warpNuK kind) K4 ε c L α * u₀ ^ (-(1 / 2 : ℝ)))⁻¹ * x) hjac
+    have h1 : ((warpNuK kind) K4 ε c L α * u₀ ^ (-(1 / 2 : ℝ)))⁻¹ *
+        ((warpNuK kind) K4 ε c L α * u₀ ^ (-(1 / 2 : ℝ)) * Jfun S.V fctH (τ₁ ^ 2) (q, fctInnerY c u₀)) =
         Jfun S.V fctH (τ₁ ^ 2) (q, fctInnerY c u₀) := by
       rw [← mul_assoc, inv_mul_cancel₀ (mul_pos hnu_pos hu0_rpow_pos).ne', one_mul]
     rw [← h1, ← hmul, mul_inv, hinv]
@@ -786,7 +803,7 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
   have hm0_pos : 0 < uctM τ₀ := uctM_pos hτ0_pos
   have hmp0_pos : 0 < uctMderiv τ₀ := uctMderiv_pos hτ0_pos
   have hN0_pos : 0 < warpN0 c := by unfold warpN0; have := warpTauStar_ge; positivity
-  have hlhs_nn : 0 ≤ (warpN0 c * (π ^ 2 / 12) / warpNu K4 ε c L α) * u₀ ^ (1 / 2 : ℝ) *
+  have hlhs_nn : 0 ≤ (warpN0 c * (π ^ 2 / 12) / (warpNuK kind) K4 ε c L α) * u₀ ^ (1 / 2 : ℝ) *
       Real.sqrt (uctMderiv τ₀ / (2 * uctM τ₀)) * Real.sqrt (c⁻¹ * Real.sqrt v / (-Φ'')) := by
     have := Real.pi_pos; positivity
   have hrhs_nn : 0 ≤ Real.sqrt ((L - ctTheta1 ε / c) / uctM τ₀) * Real.sqrt (uctMderiv τ₀ / (-Φ'')) := by
@@ -794,9 +811,9 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
   refine (sq_eq_sq₀ hlhs_nn hrhs_nn).mp ?_
   have hu0_sqrt_sq : (u₀ ^ (1 / 2 : ℝ)) ^ 2 = u₀ := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hu0_pos.le]; norm_num
-  have hnu_sq : (warpNu K4 ε c L α) ^ 2 = S.V (q, 0) / warpTauStar := by
-    rw [warpNu_eq_sqrt]
-    have hV0_eq' : concreteInnerV K4 ε c L α 0 = S.V (q, 0) := hV0_eq
+  have hnu_sq : ((warpNuK kind) K4 ε c L α) ^ 2 = S.V (q, 0) / warpTauStar := by
+    rw [(warpNuK_eq_sqrt kind)]
+    have hV0_eq' : (concreteInnerVK kind) K4 ε c L α 0 = S.V (q, 0) := hV0_eq
     rw [hV0_eq', Real.sq_sqrt (div_nonneg hSV0_pos.le hτs_pos.le)]
   have hN0_sq : (warpN0 c * (π ^ 2 / 12)) ^ 2 * warpTauStar = c ^ (1 / 3 : ℝ) * (2 : ℝ) ^ (2 / 3 : ℝ) := by
     have h1 : warpN0 c * (π ^ 2 / 12) = (2 : ℝ) ^ (1 / 3 : ℝ) * c ^ (1 / 6 : ℝ) / Real.sqrt warpTauStar := by
@@ -814,9 +831,9 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
   have h2_pow : (2 : ℝ) ^ (2 / 3 : ℝ) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) = 1 := by
     rw [← Real.rpow_add (by norm_num)]; norm_num
   have hv_sq : (Real.sqrt v) ^ 2 = v := Real.sq_sqrt hv_pos.le
-  calc ((warpN0 c * (π ^ 2 / 12) / warpNu K4 ε c L α) * u₀ ^ (1 / 2 : ℝ) *
+  calc ((warpN0 c * (π ^ 2 / 12) / (warpNuK kind) K4 ε c L α) * u₀ ^ (1 / 2 : ℝ) *
           Real.sqrt (uctMderiv τ₀ / (2 * uctM τ₀)) * Real.sqrt (c⁻¹ * Real.sqrt v / (-Φ''))) ^ 2
-      = ((warpN0 c * (π ^ 2 / 12)) ^ 2 / (warpNu K4 ε c L α) ^ 2) * (u₀ ^ (1 / 2 : ℝ)) ^ 2 *
+      = ((warpN0 c * (π ^ 2 / 12)) ^ 2 / ((warpNuK kind) K4 ε c L α) ^ 2) * (u₀ ^ (1 / 2 : ℝ)) ^ 2 *
           (uctMderiv τ₀ / (2 * uctM τ₀)) * (c⁻¹ * Real.sqrt v / (-Φ'')) := by
           rw [mul_pow, mul_pow, mul_pow, div_pow, Real.sq_sqrt (div_nonneg hmp0_pos.le (by positivity)),
             Real.sq_sqrt (div_nonneg (mul_nonneg (inv_nonneg.mpr hc0.le) (Real.sqrt_nonneg _)) hΦ2_pos.le)]
@@ -841,12 +858,41 @@ theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
           rw [mul_pow, Real.sq_sqrt (div_nonneg hLth_pos.le hm0_pos.le),
             Real.sq_sqrt (div_nonneg hmp0_pos.le hΦ2_pos.le)]
 
+
+
+
+/-- Exact saddle identities at `u₀ = 2 √v` on the middle band (`fct:warp-mid`). -/
+theorem mid_saddle_jac_eq {K4 ε c L Sw : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1)
+    (h : FctWarpSolveStmt K4) (hg : MidBandGeom h ε c L Sw) :
+    let α := fctWarpAlpha h ε c
+    let S := concreteBoxS K4 ε c
+    let V := concreteInnerV K4 ε c L α
+    let q := (concreteEll1 ε c L, (1 : ℝ), α)
+    let τ₁ := c ^ (-(1 / 4 : ℝ))
+    let τ₀ := concreteTau0 ε c S (L, α)
+    let v := -winUhat K4 ε c α L
+    let u₀ := 2 * Real.sqrt v
+    let Φ'' := deriv (fun τ => fctPhTau (concretePhiTilde K4 ε c) τ (L, α)) τ₀
+    u₀ ∈ Ioo 0 (fctUc c) ∧
+    u₀ ≤ 2.1 * Real.sqrt v ∧
+    fctInnerChi outerChiIn c V u₀ = 1 ∧
+    fctInnerY c u₀ = S.A q ∧
+    fctInnerT c V u₀ = τ₀ ∧
+    0 < L - ctTheta1 ε / c ∧
+    0 < -Φ'' ∧
+    L - ctTheta1 ε / c = uctM τ₀ + c⁻¹ * (deriv (outerTheta ε) τ₀ - ctTheta1 ε) -
+      c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ ∧
+    -Φ'' = uctMderiv τ₀ + c⁻¹ * iteratedDeriv 2 (outerTheta ε) τ₀ -
+      c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ ∧
+    Jfun S.V fctH (τ₁ ^ 2) (q, fctInnerY c u₀) =
+      Real.sqrt ((L - ctTheta1 ε / c) / uctM τ₀) * Real.sqrt (uctMderiv τ₀ / (-Φ'')) :=
+  mid_saddle_jac_eqK StripKernelChoice.star hK4 hε h hg
+
+
 /-- info: 'FormalResearch.SignUncertainty.mid_outerTheta_curv_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms mid_outerTheta_curv_le
-
 /-- info: 'FormalResearch.SignUncertainty.mid_saddle_jac_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms mid_saddle_jac_eq
-
 end FormalResearch.SignUncertainty

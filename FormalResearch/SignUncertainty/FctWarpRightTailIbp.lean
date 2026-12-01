@@ -7,6 +7,12 @@ module
 public import FormalResearch.SignUncertainty.FctExactIbp
 public import FormalResearch.SignUncertainty.FctWarpLeftTailFar
 public import FormalResearch.SignUncertainty.FctPhiKillSymbol
+public import FormalResearch.SignUncertainty.FctWarpSplitErrors
+public import FormalResearch.SignUncertainty.FctWarpZeroKSize
+public import FormalResearch.SignUncertainty.FctKernelBandStar
+public import FormalResearch.SignUncertainty.FctKernelCEBand
+public import FormalResearch.SignUncertainty.FctDcomp
+public import FormalResearch.SignUncertainty.FctPhysicalBudgetConcrete
 
 /-!
 # IBP reduction and amplitude bounds for `warpRightTailDensity` (`L ≥ π² 100 c^{-2/3}`)
@@ -29,8 +35,27 @@ Class: proved (depending only on `K4 ≥ 1`). Kernel-dependence guard at the end
 open Set Filter Topology MeasureTheory
 open scoped Real
 open FormalResearch.CohnElkies
+open FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
+
+/-- `fctDcompAtK kind` is an exponential, hence zero-free. -/
+lemma fctDcompAtK_ne_zero (kind : StripKernelChoice) {K4 c α : ℝ} (ζ : ℂ) : fctDcompAtK kind K4 c α ζ ≠ 0 :=
+  Complex.exp_ne_zero _
+
+/-- `log(π² T₁ / c) = L₁` for the kind-indexed zero pair (`physL1_fctWarpT1` for `kind`). -/
+lemma physL1_fctWarpT1K (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) {ε c : ℝ} (hc : 0 < c) :
+    Real.log (π ^ 2 * fctWarpT1K kind h ε c / c) = fctWarpL1K kind h ε c := by
+  unfold fctWarpT1K fctWarpL1K
+  have : π ^ 2 * (c / π ^ 2 * Real.exp (fctWarpPairK kind h ε c).1) / c = Real.exp (fctWarpPairK kind h ε c).1 := by
+    field_simp [Real.pi_pos.ne', hc.ne']
+  rw [this, Real.log_exp]
+
+/-- The kind-indexed warp amplitude `(1 - iτ)^{-1/2} e^{B_c(iτ)} (D_α H_0/G_ε)(iτ) (stripG + L₁ φ_kill)` (star: `warpAmpBase`). -/
+noncomputable def warpAmpBaseK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (τ : ℝ) : ℂ :=
+  oneSubITauInvSqrt τ * expBinetImag c τ *
+    (fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)) *
+    (stripG ((τ : ℂ) * Complex.I) + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I))
 
 /-- Edge amplitude of `K₀(iτ, ξ) A_ε(iτ)` relative to `exp(i c · edgePhi L τ)`. -/
 noncomputable def warpAmpBase (K4 ε c L1 α : ℝ) (τ : ℝ) : ℂ :=
@@ -38,14 +63,16 @@ noncomputable def warpAmpBase (K4 ε c L1 α : ℝ) (τ : ℝ) : ℂ :=
     (fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) *
     (stripG ((τ : ℂ) * Complex.I) + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I))
 
+lemma warpAmpBaseK_star (K4 ε c L1 α : ℝ) (τ : ℝ) : warpAmpBaseK .star K4 ε c L1 α τ = warpAmpBase K4 ε c L1 α τ := rfl
+
 /-- Edge amplitude for the `P' R` piece of `warpRightTailDensity` relative to phase `edgePhi L`. -/
 noncomputable def warpAmpRight (K4 ε c L1 α : ℝ) (R : ℝ → ℂ) (τ : ℝ) : ℂ :=
   warpAmpBase K4 ε c L1 α τ * R τ
 
-/-- `fctWarpIntegrand K4 ε c L1 α τ = exp(I * c * edgePhi L1 τ) * warpAmpBase ... τ`. -/
-lemma fctWarpIntegrand_eq_edgePhi (K4 ε c L1 α τ : ℝ) :
-    fctWarpIntegrand K4 ε c L1 α τ =
-      Complex.exp (Complex.I * ((c * edgePhi L1 τ : ℝ) : ℂ)) * warpAmpBase K4 ε c L1 α τ := by
+/-- `(fctWarpIntegrandK kind) K4 ε c L1 α τ = exp(I * c * edgePhi L1 τ) * (warpAmpBaseK kind) ... τ`. -/
+lemma fctWarpIntegrand_eq_edgePhiK (kind : StripKernelChoice) (K4 ε c L1 α τ : ℝ) :
+    (fctWarpIntegrandK kind) K4 ε c L1 α τ =
+      Complex.exp (Complex.I * ((c * edgePhi L1 τ : ℝ) : ℂ)) * (warpAmpBaseK kind) K4 ε c L1 α τ := by
   have hm := FormalResearch.CohnElkies.mellinK0_imag_eq c (fctXi1 L1) τ (fctXi1_pos L1)
   have hlog : Real.log (π ^ 2 * fctXi1 L1) = L1 := by
     unfold fctXi1; rw [mul_div_cancel₀ _ (pow_ne_zero 2 Real.pi_ne_zero), Real.log_exp]
@@ -53,17 +80,24 @@ lemma fctWarpIntegrand_eq_edgePhi (K4 ε c L1 α τ : ℝ) :
   have hexp_eq : Complex.exp (Complex.I * (c : ℂ) * ((L1 * τ - π ^ 2 / 36 * τ ^ 3 + CohnElkies.edgeR τ : ℝ) : ℂ)) =
       Complex.exp (Complex.I * ((c * edgePhi L1 τ : ℝ) : ℂ)) := by
     congr 1; rw [edgePhi_eq_cubic_add_ceHth]; unfold CohnElkies.edgeR; push_cast; ring
-  unfold fctWarpIntegrand fctWarpA warpAmpBase oneSubITauInvSqrt expBinetImag
+  unfold fctWarpIntegrandK fctWarpAK warpAmpBaseK oneSubITauInvSqrt expBinetImag
   rw [hm]
   calc (1 - (τ : ℂ) * Complex.I) ^ (-(1 / 2 : ℂ)) * Complex.exp (FormalResearch.Asymptotics.binetDiff c ((τ : ℂ) * Complex.I)) *
           Complex.exp (Complex.I * (c : ℂ) * ((L1 * τ - π ^ 2 / 36 * τ ^ 3 + CohnElkies.edgeR τ : ℝ) : ℂ)) *
         ((stripG ((τ : ℂ) * Complex.I) + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)) *
-          fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I))
+          (fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I))
       = Complex.exp (Complex.I * (c : ℂ) * ((L1 * τ - π ^ 2 / 36 * τ ^ 3 + CohnElkies.edgeR τ : ℝ) : ℂ)) *
           ((1 - (τ : ℂ) * Complex.I) ^ (-(1 / 2 : ℂ)) * Complex.exp (FormalResearch.Asymptotics.binetDiff c ((τ : ℂ) * Complex.I)) *
-            (fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) *
+            ((fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I)) *
             (stripG ((τ : ℂ) * Complex.I) + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I))) := by ring
     _ = _ := by rw [hexp_eq]
+
+
+/-- `fctWarpIntegrand K4 ε c L1 α τ = exp(I * c * edgePhi L1 τ) * warpAmpBase ... τ`. -/
+lemma fctWarpIntegrand_eq_edgePhi (K4 ε c L1 α τ : ℝ) :
+    fctWarpIntegrand K4 ε c L1 α τ =
+      Complex.exp (Complex.I * ((c * edgePhi L1 τ : ℝ) : ℂ)) * warpAmpBase K4 ε c L1 α τ :=
+  fctWarpIntegrand_eq_edgePhiK StripKernelChoice.star K4 ε c L1 α τ
 
 /-- `mellinK0 c (iτ) ξ * fctWarpA K4 ε c L1 α (iτ) * R τ = exp(I * c * edgePhi L τ) * warpAmpRight ... τ`. -/
 lemma warpAmpRight_eq_integrand (K4 ε c L1 α : ℝ) (R : ℝ → ℂ) {ξ τ : ℝ} (hξ : 0 < ξ) :
@@ -88,17 +122,17 @@ lemma warpAmpRight_eq_integrand (K4 ε c L1 α : ℝ) (R : ℝ → ℂ) {ξ τ :
 
 /-- `C¹` cusp bounds on `Ioi 0` for `warpAmpBase`:
 `‖warpAmpBase‖ ≤ C τ^{-1/2} (1+τ)^{12} e^{-πτ}`, `‖deriv warpAmpBase‖ ≤ C τ^{-3/2} (1+τ)^{13} e^{-πτ}`. -/
-lemma warpAmpBase_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      ContDiffOn ℝ 1 (warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)) (Ioi 0) ∧
+lemma warpAmpBase_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : (FctWarpSolveStmtK kind) K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, kindEps kind ε → c₀ ≤ c →
+      ContDiffOn ℝ 1 ((warpAmpBaseK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c)) (Ioi 0) ∧
       ∀ {τ : ℝ}, 0 < τ →
-        ‖warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) τ‖ ≤
+        ‖(warpAmpBaseK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) τ‖ ≤
           C * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 12 * Real.exp (-(π * τ)) ∧
-        ‖deriv (warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)) τ‖ ≤
+        ‖deriv ((warpAmpBaseK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c)) τ‖ ≤
           C * τ ^ (-(3 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by
-  obtain ⟨MD, c0D, hMD0, hc0D, hDHG⟩ := dcomp_ctHG_EJ hK4 h
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨CL1, cL1, _, hL1_bd⟩ := FctSym.physL1_le (fctWarpT1 h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
+  obtain ⟨MD, c0D, hMD0, hc0D, hDHG⟩ := (dcomp_ctHG_EJK kind) hK4 h
+  obtain ⟨Cz, cz, hz⟩ := (fctWarpZeroK_of_solve kind) h
+  obtain ⟨CL1, cL1, _, hL1_bd⟩ := (FctSym.physL1_leK kind) ((fctWarpT1K kind) h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
   obtain ⟨Cpk0, hCpk0, hpk0⟩ : ∃ C ≥ (0 : ℝ), ∀ {a : ℝ} {z : ℂ}, 0 < a → 0 ≤ z.re →
       ‖FctPhiKill.phiKill a z‖ ≤ C * min ((‖z‖ / a) ^ 8) 1 :=
     (FctPhiKill.fct_phikill).2.2.2.2.2.1
@@ -114,14 +148,14 @@ lemma warpAmpBase_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   have hcpos : 0 < c := by linarith
   have hc1 : 1 ≤ c := by linarith
   have ha0 : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hcpos _
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
+  set L1 := (fctWarpL1K kind) h ε c
+  set α := (fctWarpAlphaK kind) h ε c
   set a := c ^ (-(1 / 12 : ℝ))
   have hEJ := hDHG ε c hε hcD
   have hL1c' : |L1| ≤ |CL1| * c ^ (-(2 / 3 : ℝ)) := by
     have h1 := hL1_bd ε c hε hcL
     unfold FctSym.physL1 at h1
-    rw [physL1_fctWarpT1 h hcpos] at h1
+    rw [(physL1_fctWarpT1K kind) h hcpos] at h1
     exact h1.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
   have h1sub := oneSubITauInvSqrt_bounds
   have hbin := expBinetImag_bounds hc1
@@ -149,9 +183,9 @@ lemma warpAmpBase_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   have hpk_cd : ContDiff ℝ 1 (fun τ : ℝ => (L1 : ℂ) * FctPhiKill.phiKill a ((τ : ℂ) * Complex.I)) :=
     contDiff_const.mul ((FctSym.contDiff_phiKill_imag ha0).of_le (by norm_num))
   have hK0_cd : ContDiffOn ℝ 1 K0 (Ioi 0) := hsg_cd.add hpk_cd.contDiffOn
-  have hDHG_cd : ContDiffOn ℝ 1 (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) (Ioi 0) :=
+  have hDHG_cd : ContDiffOn ℝ 1 (fun τ : ℝ => (fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I)) (Ioi 0) :=
     (hEJ.c2.mono fun t (ht : t ∈ Ioi (0 : ℝ)) => (Set.mem_Ioi.mp ht).ne').of_le (by norm_num)
-  refine ⟨((hB0_cd.contDiffOn.mul hDHG_cd).mul hK0_cd).congr (fun _ _ => by dsimp only [warpAmpBase, B0, K0]),
+  refine ⟨((hB0_cd.contDiffOn.mul hDHG_cd).mul hK0_cd).congr (fun _ _ => by dsimp only [warpAmpBaseK, B0, K0]),
     fun {τ} hτ => ?_⟩
   -- Bounds on `K0` and `deriv K0` on `Ioi 0`
   have hsg_bd : ‖stripG ((τ : ℂ) * Complex.I)‖ ≤ τ ^ 2 := by
@@ -286,17 +320,17 @@ lemma warpAmpBase_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   have h11τ : τ ^ 2 ≤ (1 + τ) ^ 2 := pow_le_pow_left₀ hτ.le (by linarith) 2
   have hCk01 : C_k0 ≤ C_k0 + C_k1 := by linarith [show 0 ≤ C_k1 by positivity]
   refine ⟨?_, ?_⟩
-  · dsimp only [warpAmpBase, B0, K0]
+  · dsimp only [warpAmpBaseK, B0, K0]
     rw [norm_mul, norm_mul]
     calc ‖oneSubITauInvSqrt τ * expBinetImag c τ‖ *
-          ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)‖ * ‖K0 τ‖
+          ‖(fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I)‖ * ‖K0 τ‖
         ≤ 2 * (MD * (τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)))) * (C_k0 * τ ^ 2) :=
           mul_le_mul (mul_le_mul hbB0.1 hbD0 (norm_nonneg _) zero_le_two) hK0_bd (norm_nonneg _) (by positivity)
       _ = 2 * MD * C_k0 * (τ ^ (-(5 / 2 : ℝ)) * τ ^ 2) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := by ring
       _ ≤ 6 * MD * (C_k0 + C_k1) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 12 * Real.exp (-(π * τ)) := by
           rw [hτp2]; gcongr; norm_num
-  · -- `deriv warpAmpBase = B0' DHG K0 + B0 DHG' K0 + B0 DHG K0'`
-    set DHG := fun t : ℝ => fctDcompAt K4 c α ((t : ℂ) * Complex.I) * ctHG ε ((t : ℂ) * Complex.I)
+  · -- `deriv (warpAmpBaseK kind) = B0' DHG K0 + B0 DHG' K0 + B0 DHG K0'`
+    set DHG := fun t : ℝ => (fctDcompAtK kind) K4 c α ((t : ℂ) * Complex.I) * (ctHGk kind) ε ((t : ℂ) * Complex.I)
     have hDHG_da : DifferentiableAt ℝ DHG τ :=
       (hDHG_cd.differentiableOn (by simp)).differentiableAt (isOpen_Ioi.mem_nhds hτ)
     have hK0_da : DifferentiableAt ℝ K0 τ :=
@@ -360,6 +394,17 @@ lemma warpAmpBase_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
 
 /-- `C¹` cusp bounds on `Ioi 0` for `warpAmpRight` (`term1` amplitude):
 `‖warpAmpRight‖ ≤ C c⁻¹ τ^{1/2} (1+τ)^{13} e^{-πτ}`, `‖deriv warpAmpRight‖ ≤ C c⁻¹ τ^{-1/2} (1+τ)^{13} e^{-πτ}`. -/
+
+lemma warpAmpBase_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ContDiffOn ℝ 1 (warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)) (Ioi 0) ∧
+      ∀ {τ : ℝ}, 0 < τ →
+        ‖warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) τ‖ ≤
+          C * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 12 * Real.exp (-(π * τ)) ∧
+        ‖deriv (warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)) τ‖ ≤
+          C * τ ^ (-(3 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) :=
+  warpAmpBase_boundsK StripKernelChoice.star hK4 h
+
 lemma warpAmpRight_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       ContDiffOn ℝ 1 (warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c)) (Ioi 0) ∧
@@ -1699,5 +1744,7 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
 /-- info: 'FormalResearch.SignUncertainty.warpRightTail_term2_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms warpRightTail_term2_bounds
+
+
 
 end FormalResearch.SignUncertainty

@@ -72,27 +72,27 @@ lemma mid_iterTheta_lin {w₁ w₂ : ℝ → ℝ} (h1 : ContDiff ℝ (⊤ : ℕ�
 
 /-- `fct:comp-D` (`fct:th-inner`, `fct:th1-inner`), `fct:warp-mid`: real-power form of the five
 boundary-phase bounds at `0 < τ ≤ 2 τ₁`, with `K₄`-separated constants (see the module docstring). -/
-theorem mid_theta_data :
+theorem mid_theta_dataK (kind : StripKernelChoice) :
     ∃ Cb0 Cm0 Ca Cb1 Cm1 : ℝ, 0 ≤ Cb0 ∧ 0 ≤ Cm0 ∧ 0 ≤ Ca ∧ 0 ≤ Cb1 ∧ 0 ≤ Cm1 ∧
       ∀ {K4 c α τ₁ τ : ℝ}, 1 ≤ K4 → 0 < c → 0 < τ₁ →
-        τ₁ ≤ (fct_comp_D_part1 StripKernelChoice.star).choose → τ₁ ^ 4 * c = 1 →
+        τ₁ ≤ (fct_comp_D_part1 kind).choose → τ₁ ^ 4 * c = 1 →
         |α| ≤ τ₁ ^ 2 → 0 < τ → τ ≤ 2 * τ₁ →
-        (|deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+        (|deriv (fctThetaD (v0 kind K4 τ₁)) τ| ≤
             (Cb0 + K4 * Cm0 * τ₁ ^ 2) / τ₁ ^ 9 * τ ^ 10 ∧
-          |iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+          |iteratedDeriv 2 (fctThetaD (v0 kind K4 τ₁)) τ| ≤
             (Cb0 + K4 * Cm0 * τ₁ ^ 2) / τ₁ ^ 9 * τ ^ 9) ∧
-        (|deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ -
-              deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+        (|deriv (fctThetaD (vTotal kind K4 c α τ₁)) τ -
+              deriv (fctThetaD (v0 kind K4 τ₁)) τ| ≤
             (Cb1 * τ₁ + K4 * Cm1 * τ₁ ^ 3 + Ca * |α|) / τ₁ ^ 9 * τ ^ 10 ∧
-          |iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ -
-              iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+          |iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) τ -
+              iteratedDeriv 2 (fctThetaD (v0 kind K4 τ₁)) τ| ≤
             (Cb1 * τ₁ + K4 * Cm1 * τ₁ ^ 3 + Ca * |α|) / τ₁ ^ 9 * τ ^ 9) ∧
-        v1 StripKernelChoice.star K4 c τ₁ τ =
-          -(1 / (2 * c)) * (iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ /
-              uctMderiv τ - deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ / uctM τ) := by
+        v1 kind K4 c τ₁ τ =
+          -(1 / (2 * c)) * (iteratedDeriv 2 (fctThetaD (v0 kind K4 τ₁)) τ /
+              uctMderiv τ - deriv (fctThetaD (v0 kind K4 τ₁)) τ / uctM τ) := by
   obtain ⟨hτDpos, hτD20, C_v0b, C_v0m, C_va, C_v1b, C_v1m, C_th0b, C_th0m, C_tha, C_th1b, C_th1m,
     C_L1_0b, C_L1_0m, C_L1_a, C_L1_1b, C_L1_1m, C_tail, C_int, _, hCth_nn, _, _, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    (fct_comp_D_part1 kind).choose_spec
   refine ⟨C_th0b 1 + C_th0b 2, C_th0m 1 + C_th0m 2, C_tha 1 + C_tha 2, C_th1b 1 + C_th1b 2,
     C_th1m 1 + C_th1m 2, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact add_nonneg (hCth_nn 1).1 (hCth_nn 2).1
@@ -110,29 +110,29 @@ theorem mid_theta_data :
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, hcs_b0, hcs_m0, hcs_a, hcs_b1, hcs_m1, hcs_0, hcs_1,
     hcs_v⟩ := hsupps
   have hvb0 := hcd_b0
-  have hv0eq : v0 StripKernelChoice.star K4 τ₁ =
-      fun s => 1 * v0Base StripKernelChoice.star τ₁ s + K4 * v0Marg τ₁ s := by
+  have hv0eq : v0 kind K4 τ₁ =
+      fun s => 1 * v0Base kind τ₁ s + K4 * v0Marg τ₁ s := by
     funext s; simp [v0]
-  have hv1eq : v1 StripKernelChoice.star K4 c τ₁ =
-      fun s => 1 * v1Base StripKernelChoice.star c τ₁ s + K4 * v1Marg c τ₁ s := by
+  have hv1eq : v1 kind K4 c τ₁ =
+      fun s => 1 * v1Base kind c τ₁ s + K4 * v1Marg c τ₁ s := by
     funext s; simp [v1]
-  have hvTeq : vTotal StripKernelChoice.star K4 c α τ₁ = fun s =>
-      1 * v0 StripKernelChoice.star K4 τ₁ s +
-        1 * (v1 StripKernelChoice.star K4 c τ₁ s + vAlpha α τ₁ s) := by
+  have hvTeq : vTotal kind K4 c α τ₁ = fun s =>
+      1 * v0 kind K4 τ₁ s +
+        1 * (v1 kind K4 c τ₁ s + vAlpha α τ₁ s) := by
     funext s; simp [vTotal]; ring
-  have hcd_0 : ContDiff ℝ (⊤ : ℕ∞) (v0 StripKernelChoice.star K4 τ₁) := by
+  have hcd_0 : ContDiff ℝ (⊤ : ℕ∞) (v0 kind K4 τ₁) := by
     rw [hv0eq]; exact (contDiff_const.mul hcd_b0).add (contDiff_const.mul hcd_m0)
-  have hcd_1 : ContDiff ℝ (⊤ : ℕ∞) (v1 StripKernelChoice.star K4 c τ₁) := by
+  have hcd_1 : ContDiff ℝ (⊤ : ℕ∞) (v1 kind K4 c τ₁) := by
     rw [hv1eq]; exact (contDiff_const.mul hcd_b1).add (contDiff_const.mul hcd_m1)
-  have hcd_w : ContDiff ℝ (⊤ : ℕ∞) (fun s => v1 StripKernelChoice.star K4 c τ₁ s + vAlpha α τ₁ s) :=
+  have hcd_w : ContDiff ℝ (⊤ : ℕ∞) (fun s => v1 kind K4 c τ₁ s + vAlpha α τ₁ s) :=
     hcd_1.add hcd_a
-  have hcs_w : HasCompactSupport (fun s => v1 StripKernelChoice.star K4 c τ₁ s + vAlpha α τ₁ s) :=
+  have hcs_w : HasCompactSupport (fun s => v1 kind K4 c τ₁ s + vAlpha α τ₁ s) :=
     hcs_1.add hcs_a
   have hr_core : ∀ r : ℕ, 1 ≤ r → r ≤ 2 →
-      |iteratedDeriv r (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+      |iteratedDeriv r (fctThetaD (v0 kind K4 τ₁)) τ| ≤
         ((C_th0b 1 + C_th0b 2) + K4 * (C_th0m 1 + C_th0m 2) * τ₁ ^ 2) / τ₁ ^ 9 * τ ^ (11 - r) ∧
-      |iteratedDeriv r (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ -
-          iteratedDeriv r (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+      |iteratedDeriv r (fctThetaD (vTotal kind K4 c α τ₁)) τ -
+          iteratedDeriv r (fctThetaD (v0 kind K4 τ₁)) τ| ≤
         ((C_th1b 1 + C_th1b 2) * τ₁ + K4 * (C_th1m 1 + C_th1m 2) * τ₁ ^ 3 + (C_tha 1 + C_tha 2) * |α|) / τ₁ ^ 9 * τ ^ (11 - r) := by
     intro r hr1 hr2
     have hr11 : r ≤ 11 := by omega
@@ -165,8 +165,8 @@ theorem mid_theta_data :
     have eT := mid_iterTheta_lin hcd_0 hcs_0 hcd_w hcs_w 1 1 r τ
     rw [← hvTeq] at eT
     have ew := mid_iterTheta_lin hcd_1 hcs_1 hcd_a hcs_a 1 1 r τ
-    have ewfun : (fun s => v1 StripKernelChoice.star K4 c τ₁ s + vAlpha α τ₁ s) =
-        fun s => 1 * v1 StripKernelChoice.star K4 c τ₁ s + 1 * vAlpha α τ₁ s := by
+    have ewfun : (fun s => v1 kind K4 c τ₁ s + vAlpha α τ₁ s) =
+        fun s => 1 * v1 kind K4 c τ₁ s + 1 * vAlpha α τ₁ s := by
       funext s; ring
     rw [← ewfun] at ew
     have hle0b : C_th0b r ≤ C_th0b 1 + C_th0b 2 := by
@@ -186,9 +186,9 @@ theorem mid_theta_data :
     have i9 : (τ₁ ^ 9)⁻¹ = 1 / τ₁ ^ 9 := by rw [one_div]
     constructor
     · rw [e0]
-      have h1 : |1 * iteratedDeriv r (fctThetaD (v0Base StripKernelChoice.star τ₁)) τ +
+      have h1 : |1 * iteratedDeriv r (fctThetaD (v0Base kind τ₁)) τ +
           K4 * iteratedDeriv r (fctThetaD (v0Marg τ₁)) τ| ≤
-          |iteratedDeriv r (fctThetaD (v0Base StripKernelChoice.star τ₁)) τ| +
+          |iteratedDeriv r (fctThetaD (v0Base kind τ₁)) τ| +
           K4 * |iteratedDeriv r (fctThetaD (v0Marg τ₁)) τ| := by
         refine (abs_add_le _ _).trans ?_
         rw [one_mul, abs_mul, abs_of_nonneg (by linarith only [hK4] : 0 ≤ K4)]
@@ -203,22 +203,22 @@ theorem mid_theta_data :
             K4 * ((C_th0m 1 + C_th0m 2) * (τ₁ ^ 7)⁻¹ * T) := by
               gcongr
         _ = _ := by rw [i7, i9]; field_simp
-    · rw [eT, show 1 * iteratedDeriv r (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ +
-          1 * iteratedDeriv r (fctThetaD fun s => v1 StripKernelChoice.star K4 c τ₁ s + vAlpha α τ₁ s) τ -
-          iteratedDeriv r (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ =
-          iteratedDeriv r (fctThetaD fun s => v1 StripKernelChoice.star K4 c τ₁ s + vAlpha α τ₁ s) τ by ring,
+    · rw [eT, show 1 * iteratedDeriv r (fctThetaD (v0 kind K4 τ₁)) τ +
+          1 * iteratedDeriv r (fctThetaD fun s => v1 kind K4 c τ₁ s + vAlpha α τ₁ s) τ -
+          iteratedDeriv r (fctThetaD (v0 kind K4 τ₁)) τ =
+          iteratedDeriv r (fctThetaD fun s => v1 kind K4 c τ₁ s + vAlpha α τ₁ s) τ by ring,
         ew, e1]
-      have h1 : |1 * (1 * iteratedDeriv r (fctThetaD (v1Base StripKernelChoice.star c τ₁)) τ +
+      have h1 : |1 * (1 * iteratedDeriv r (fctThetaD (v1Base kind c τ₁)) τ +
             K4 * iteratedDeriv r (fctThetaD (v1Marg c τ₁)) τ) +
           1 * iteratedDeriv r (fctThetaD (vAlpha α τ₁)) τ| ≤
-          |iteratedDeriv r (fctThetaD (v1Base StripKernelChoice.star c τ₁)) τ| +
+          |iteratedDeriv r (fctThetaD (v1Base kind c τ₁)) τ| +
           K4 * |iteratedDeriv r (fctThetaD (v1Marg c τ₁)) τ| +
           |iteratedDeriv r (fctThetaD (vAlpha α τ₁)) τ| := by
         have hK : 0 ≤ K4 := by linarith only [hK4]
-        have hA := abs_add_le (1 * iteratedDeriv r (fctThetaD (v1Base StripKernelChoice.star c τ₁)) τ +
+        have hA := abs_add_le (1 * iteratedDeriv r (fctThetaD (v1Base kind c τ₁)) τ +
           K4 * iteratedDeriv r (fctThetaD (v1Marg c τ₁)) τ)
           (1 * iteratedDeriv r (fctThetaD (vAlpha α τ₁)) τ)
-        have hB := abs_add_le (1 * iteratedDeriv r (fctThetaD (v1Base StripKernelChoice.star c τ₁)) τ)
+        have hB := abs_add_le (1 * iteratedDeriv r (fctThetaD (v1Base kind c τ₁)) τ)
           (K4 * iteratedDeriv r (fctThetaD (v1Marg c τ₁)) τ)
         simp only [one_mul, abs_mul, abs_of_nonneg hK] at hA hB ⊢
         linarith only [hA, hB]
@@ -245,8 +245,30 @@ theorem mid_theta_data :
   · simpa using w2a
   · rw [hv1]; unfold stripDeltaCurv; ring
 
+
+
+theorem mid_theta_data :
+    ∃ Cb0 Cm0 Ca Cb1 Cm1 : ℝ, 0 ≤ Cb0 ∧ 0 ≤ Cm0 ∧ 0 ≤ Ca ∧ 0 ≤ Cb1 ∧ 0 ≤ Cm1 ∧
+      ∀ {K4 c α τ₁ τ : ℝ}, 1 ≤ K4 → 0 < c → 0 < τ₁ →
+        τ₁ ≤ (fct_comp_D_part1 StripKernelChoice.star).choose → τ₁ ^ 4 * c = 1 →
+        |α| ≤ τ₁ ^ 2 → 0 < τ → τ ≤ 2 * τ₁ →
+        (|deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+            (Cb0 + K4 * Cm0 * τ₁ ^ 2) / τ₁ ^ 9 * τ ^ 10 ∧
+          |iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+            (Cb0 + K4 * Cm0 * τ₁ ^ 2) / τ₁ ^ 9 * τ ^ 9) ∧
+        (|deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ -
+              deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+            (Cb1 * τ₁ + K4 * Cm1 * τ₁ ^ 3 + Ca * |α|) / τ₁ ^ 9 * τ ^ 10 ∧
+          |iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ -
+              iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ| ≤
+            (Cb1 * τ₁ + K4 * Cm1 * τ₁ ^ 3 + Ca * |α|) / τ₁ ^ 9 * τ ^ 9) ∧
+        v1 StripKernelChoice.star K4 c τ₁ τ =
+          -(1 / (2 * c)) * (iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ /
+              uctMderiv τ - deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ / uctM τ) :=
+  mid_theta_dataK StripKernelChoice.star 
+
+
 /-- info: 'FormalResearch.SignUncertainty.mid_theta_data' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms mid_theta_data
-
 end FormalResearch.SignUncertainty

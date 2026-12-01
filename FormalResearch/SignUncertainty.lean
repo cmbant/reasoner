@@ -699,6 +699,15 @@ public import FormalResearch.SignUncertainty.FctWarpFJCenterK
 public import FormalResearch.SignUncertainty.FctWarpFJClassK
 public import FormalResearch.SignUncertainty.FctWarpIntegrandDerivK
 public import FormalResearch.SignUncertainty.FctWarpSolveK
+public import FormalResearch.SignUncertainty.FctWarpSqOuterK
+public import FormalResearch.SignUncertainty.FctWarpWinNodeK
+public import FormalResearch.SignUncertainty.FctWarpWinJ0K
+public import FormalResearch.SignUncertainty.FctWarpWinJ1K
+public import FormalResearch.SignUncertainty.FctWarpWinSK
+public import FormalResearch.SignUncertainty.FctWarpWinDiffK
+public import FormalResearch.SignUncertainty.FctWarpWinEK
+public import FormalResearch.SignUncertainty.FctWarpWinMuK
+public import FormalResearch.SignUncertainty.FctWarpWinLipK
 public import FormalResearch.SignUncertainty.FctWarpZeroKSize
 public import FormalResearch.SignUncertainty.FctKernelEdge
 public import FormalResearch.SignUncertainty.FctInnerEdgeK
@@ -713,7 +722,6 @@ public import FormalResearch.SignUncertainty.FctWarpInnerBridgeK
 public import FormalResearch.SignUncertainty.FctWarpInnerIntsK
 public import FormalResearch.SignUncertainty.FctWarpOuterPhiK
 public import FormalResearch.SignUncertainty.FctWarpOuterPhaseK
-public import FormalResearch.SignUncertainty.FctKernelInterface
 public import FormalResearch.SignUncertainty.FctWarpCEIntegrable
 public import FormalResearch.SignUncertainty.FctSymCal
 public import FormalResearch.SignUncertainty.FctSymChain

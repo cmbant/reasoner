@@ -12,7 +12,8 @@ public import FormalResearch.SignUncertainty.FctLeftEdgeBound
 public import FormalResearch.SignUncertainty.FctWarpAdmiss
 public import FormalResearch.SignUncertainty.FctVacuumPointwise
 public import FormalResearch.SignUncertainty.FctWarpZeroK
-public import FormalResearch.SignUncertainty.FctKernelInterface
+public import FormalResearch.SignUncertainty.FctKernelBandStar
+public import FormalResearch.SignUncertainty.FctKernelCEBand
 
 /-!
 # Integrability and parametric derivatives of `fctWarpI` (`fct:warp-asymp` (1))
@@ -37,7 +38,7 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.CtOuter
 
 namespace FormalResearch.SignUncertainty
-theorem hasDerivAt_fctWarpI_LK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : kindEps kind ε) (hc1 : 1 ≤ c)
+theorem hasDerivAt_fctWarpI_LK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : kindEps kind ε) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (L1 α : ℝ) :
     HasDerivAt (fun x : ℝ => (fctWarpIK kind) K4 ε c x α)
       (Complex.I * ∫ τ in Ioi (0 : ℝ), (fctWarpIntegrandDerivLK kind) K4 ε c L1 α τ) L1 := by
@@ -100,7 +101,7 @@ theorem hasDerivAt_fctWarpI_LK (kind : StripKernelChoice) [∀ ε : ℝ, KernelH
       ring
   exact hd_int.const_mul Complex.I
 
-theorem hasDerivAt_fctWarpI_alphaK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : kindEps kind ε) (hc1 : 1 ≤ c)
+theorem hasDerivAt_fctWarpI_alphaK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : kindEps kind ε) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (L1 α : ℝ) :
     HasDerivAt (fun x : ℝ => (fctWarpIK kind) K4 ε c L1 x)
       (Complex.I * ∫ τ in Ioi (0 : ℝ), (fctWarpIntegrandDerivAlphaK kind) K4 ε c L1 α τ) α := by

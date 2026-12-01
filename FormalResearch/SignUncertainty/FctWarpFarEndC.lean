@@ -31,27 +31,27 @@ open FormalResearch.SignUncertainty.FctMoment
 namespace FormalResearch.SignUncertainty
 
 /-- The exact phase deviation at the cusp: `c Φ(τ) - c u τ = -c ∫₀^τ m - (θ_ε(τ) - θ₁ τ) + ϑ_D(τ)`. -/
-lemma farEnd_phase_eq {K4 ε c L1 α L τ : ℝ} (hc : 0 < c) :
-    c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) - c * ((L - ctTheta1 ε / c) * τ) =
+lemma farEnd_phase_eqK (kind : StripKernelChoice) {K4 ε c L1 α L τ : ℝ} (hc : 0 < c) :
+    c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - c * ((L - ctTheta1 ε / c) * τ) =
       -(c * ∫ u in (0 : ℝ)..τ, uctM u) - (outerTheta ε τ - ctTheta1 ε * τ) +
-        fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ := by
-  unfold concretePhiTilde concretePhiLambda concretePhiPh
+        fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ := by
+  unfold concretePhiTildeK concretePhiLambdaK concretePhiPh
   change c * (L1 * τ - (∫ u in (0 : ℝ)..τ, uctM u) - c⁻¹ * outerTheta ε τ +
-    1 * c⁻¹ * fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ + (L - L1) * τ) -
+    1 * c⁻¹ * fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ + (L - L1) * τ) -
     c * ((L - ctTheta1 ε / c) * τ) = _
   field_simp
   ring
 
 /-- `|c Φ - c u τ| ≤ C (c τ³ + τ²)` for `0 ≤ τ ≤ c^{-1/2}`. -/
-lemma farEnd_phase : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma farEnd_phaseK (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
     ∀ τ : ℝ, 0 ≤ τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
-      |c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) - c * ((L - ctTheta1 ε / c) * τ)| ≤
+      |c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - c * ((L - ctTheta1 ε / c) * τ)| ≤
         C * (c * τ ^ 3 + τ ^ 2) := by
   obtain ⟨Bm, hBm0, hBm⟩ := farEnd_intM
   obtain ⟨Cθ, hCθ0, hθ⟩ := farEnd_theta
-  obtain ⟨M, hM0, hM⟩ := farEnd_vTheta
+  obtain ⟨M, hM0, hM⟩ := farEnd_vThetaK kind
   refine ⟨Bm + Cθ + M, 64, by positivity, by norm_num, ?_⟩
   intro K4 ε c L1 α L hK4 hε hc hτD hK4τ hα τ hτ0 hτc
   have hc0 : 0 < c := by linarith only [hc]
@@ -78,7 +78,7 @@ lemma farEnd_phase : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 ε c 
     calc (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ c ^ (-(1 / 4 : ℝ)) * 1 := by
           rw [_root_.sq]; exact mul_le_mul_of_nonneg_left hτ₁1 hτ₁.le
       _ = _ := mul_one _
-  rw [farEnd_phase_eq hc0]
+  rw [farEnd_phase_eqK kind hc0]
   obtain ⟨-, hϑ⟩ := hM hK4 hc0 hτD hK4τ hα τ hτ0 hτ₁τ
   have hI := hBm τ hτ0 hτ18
   have hT := hθ hε τ hτ0 (by linarith only [hτ18])
@@ -87,16 +87,16 @@ lemma farEnd_phase : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 ε c 
   have h1 : |c * ∫ u in (0 : ℝ)..τ, uctM u| ≤ c * (Bm * τ ^ 3) := by
     rw [abs_mul, abs_of_pos hc0]; exact mul_le_mul_of_nonneg_left hI hc0.le
   calc |-(c * ∫ u in (0 : ℝ)..τ, uctM u) - (outerTheta ε τ - ctTheta1 ε * τ) +
-          fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ|
+          fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ|
       ≤ |c * ∫ u in (0 : ℝ)..τ, uctM u| + |outerTheta ε τ - ctTheta1 ε * τ| +
-          |fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ| := by
+          |fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ| := by
         have h3 := abs_add_three (-(c * ∫ u in (0 : ℝ)..τ, uctM u)) (-(outerTheta ε τ - ctTheta1 ε * τ))
-          (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ)
+          (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ)
         rw [abs_neg, abs_neg] at h3
         have e : -(c * ∫ u in (0 : ℝ)..τ, uctM u) - (outerTheta ε τ - ctTheta1 ε * τ) +
-            fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ =
+            fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ =
             -(c * ∫ u in (0 : ℝ)..τ, uctM u) + -(outerTheta ε τ - ctTheta1 ε * τ) +
-            fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ := by ring
+            fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) τ := by ring
         rw [e]; exact h3
     _ ≤ c * (Bm * τ ^ 3) + Cθ * τ ^ 3 + M * τ ^ 2 := add_le_add (add_le_add h1 hT) hϑ
     _ ≤ (Bm + Cθ + M) * (c * τ ^ 3 + τ ^ 2) := by
@@ -107,5 +107,24 @@ lemma farEnd_phase : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 ε c 
         have e5 : 0 ≤ Cθ * τ ^ 2 := by positivity
         have e6 : 0 ≤ M * (c * τ ^ 3) := by positivity
         nlinarith only [e1, e2, e3, e4, e5, e6]
+
+
+
+/-- The exact phase deviation at the cusp: `c Φ(τ) - c u τ = -c ∫₀^τ m - (θ_ε(τ) - θ₁ τ) + ϑ_D(τ)`. -/
+lemma farEnd_phase_eq {K4 ε c L1 α L τ : ℝ} (hc : 0 < c) :
+    c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) - c * ((L - ctTheta1 ε / c) * τ) =
+      -(c * ∫ u in (0 : ℝ)..τ, uctM u) - (outerTheta ε τ - ctTheta1 ε * τ) +
+        fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) τ :=
+  farEnd_phase_eqK StripKernelChoice.star hc
+
+
+/-- `|c Φ - c u τ| ≤ C (c τ³ + τ²)` for `0 ≤ τ ≤ c^{-1/2}`. -/
+lemma farEnd_phase : ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+    K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
+    ∀ τ : ℝ, 0 ≤ τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
+      |c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) - c * ((L - ctTheta1 ε / c) * τ)| ≤
+        C * (c * τ ^ 3 + τ ^ 2) :=
+  farEnd_phaseK StripKernelChoice.star 
 
 end FormalResearch.SignUncertainty
