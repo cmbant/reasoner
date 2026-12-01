@@ -93,8 +93,13 @@ lemma sep_alg {q θ x ξ uN w : ℝ} (hq1 : 1 < q) (hθ : θ = 1 - 1 / q) (hx : 
     exact ⟨by linarith, by linarith⟩
 
 theorem tail_cells (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
-    ∃ q A c1 : ℝ, 1 < q ∧ 0 ≤ A ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, 0 < x →
-      x ≤ xiStar + q * (xsplit P c - xiStar) → ∀ m : ℕ,
+    ∃ q A θ r b c1 : ℝ, 1 < q ∧ 0 ≤ A ∧ 0 < θ ∧ θ ≤ 1 ∧ 0 < r ∧ 0 < b ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, 0 < x →
+      x ≤ xiStar + q * (xsplit P c - xiStar) →
+      (∀ t : ℝ, 2 * (Nsplit P c : ℝ) + 1 / 2 ≤ t →
+        x < chiTilde P c t ∧ θ * (chiTilde P c t - xiStar) ≤ chiTilde P c t - x ∧
+          θ * (chiTilde P c t - xiStar) ≤ x + chiTilde P c t ∧ r ≤ chiTilde P c t - xiStar ∧
+          (t / (Nsplit P c : ℝ)) ^ b * r ≤ chiTilde P c t - xiStar) ∧
+      ∀ m : ℕ,
         |cellRK (realLogT x) (chiTilde P c) (((2 * Nsplit P c + 1 : ℕ) : ℝ) + m)| ≤
             A / (((2 * Nsplit P c + 1 : ℕ) : ℝ) + m) ^ 2 ∧
           |cellRK (realLogTx x) (chiTilde P c) (((2 * Nsplit P c + 1 : ℕ) : ℝ) + m)| ≤
@@ -130,10 +135,10 @@ theorem tail_cells (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
   have hA1'p : 0 ≤ A1' := by positivity
   have hA2'p : 0 ≤ A2' := by positivity
   have hC0 : 0 ≤ C0 := (hS c1s le_rfl).c0
-  refine ⟨q, max (K1 / 6) (K2 / 6), max (max (max c1s c1t) (max c1l c1x)) ((2 * amin + 2) / P.ν0 + 2), hq1,
-    le_trans (by positivity) (le_max_left _ _), ?_, ?_⟩
+  refine ⟨q, max (K1 / 6) (K2 / 6), θ, r, b, max (max (max c1s c1t) (max c1l c1x)) ((2 * amin + 2) / P.ν0 + 2), hq1,
+    le_trans (by positivity) (le_max_left _ _), hθ0, hθ1, hr, hb, ?_, ?_⟩
   · exact le_trans hc1s ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _)))
-  intro c hc x hx0 hxU m
+  intro c hc x hx0 hxU
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcs, hct⟩, hcl, hcx⟩, hcN⟩ := hc
   have hc1 : 1 ≤ c := hc1s.trans hcs
@@ -233,6 +238,12 @@ theorem tail_cells (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
       obtain ⟨-, hb2⟩ := hfx hx0 hlt
       exact hb2.trans (algB2 hθ0 hw0 hr hrw hd hz))
     (2 * N + 1) hk0 hka
+  refine ⟨fun t hat => ?_, fun m => ?_⟩
+  · obtain ⟨-, hrw, hlt, hd, hz, -⟩ := hpt t hat
+    refine ⟨hlt, hd, hz, hrw, ?_⟩
+    have hg := growth_of_lower hsH hlH hamin hNamin (a' := t) (by linarith : (N : ℝ) ≤ t)
+    have h0 : 0 ≤ (t / (N : ℝ)) ^ b := Real.rpow_nonneg (div_nonneg (by linarith) hN0.le) _
+    exact le_trans (mul_le_mul_of_nonneg_left hrN h0) hg
   have hkm : (0 : ℝ) < (((2 * N + 1 : ℕ) : ℝ) + m) ^ 2 := by positivity
   refine ⟨?_, ?_⟩
   · calc _ ≤ K1 / 6 * (1 / (((2 * N + 1 : ℕ) : ℝ) + m) ^ 2) := hcellsA.1 m

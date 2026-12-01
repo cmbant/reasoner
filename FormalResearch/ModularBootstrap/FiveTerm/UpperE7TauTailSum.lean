@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Split
 /-!
 # FIVE-U package E7, part 93: `log pairTail` as a sum of the logarithms of the pair moduli (`TauTailReg`)
 
-`logPairTail_hasSum`: for `0 < ε'_k ≤ 1/8` (`k ≥ 2`), `HasSum (j ↦ log Q_{j+K+2}(x)) (log pairTail_K(x))`, `Q_k = pairQ`.
+`logPairTail_hasSum`: for `ε'_k ≤ 1/8` (`k ≥ 2`) and `0 < ε'_k` (`k ≥ K + 2`), `HasSum (j ↦ log Q_{j+K+2}(x)) (log pairTail_K(x))`, `Q_k = pairQ`.
 The real pair product is the limit of the finite products of the positive moduli (`pairProd_real`), and `log` is continuous at
 `pairTail_K(x) > 0` (`pairProdR_split`).  Class: proved.
 -/
@@ -20,8 +20,8 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.Upper.Comb
   FormalResearch.ModularBootstrap.FiveTerm.UpperE6 FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-theorem logPairTail_hasSum (P : UpperParams) {c : ℝ} (hc : 0 < c) (h0 : ∀ k, 2 ≤ k → 0 < epsPrime P c k)
-    (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) (K : ℕ) (x : ℝ) :
+theorem logPairTail_hasSum (P : UpperParams) {c : ℝ} (hc : 0 < c) (K : ℕ) (h0 : ∀ k, K + 2 ≤ k → 0 < epsPrime P c k)
+    (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) (x : ℝ) :
     HasSum (fun j : ℕ => Real.log (pairQ P c (j + K + 2) x)) (Real.log (pairTail P c K x)) := by
   have hχ : ∀ j : ℕ, 0 ≤ chiTilde P.toCutoffParams c (((j + K) + 2 : ℕ) : ℝ) := fun _ => chiTilde_nn ..
   have hsum : Summable fun j : ℕ => Real.exp (-π * chiTilde P.toCutoffParams c (((j + 2 : ℕ)) : ℝ)) := by
