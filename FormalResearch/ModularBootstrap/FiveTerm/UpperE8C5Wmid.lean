@@ -94,7 +94,7 @@ theorem wMid_weightHyp : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ �
 theorem epsU_eq (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ (t t1 t2 t3 : ℝ → ℝ) (C0 : ℝ), ScaleHyp t t1 t2 t3 C0 →
       (∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) → t a = kappaComb * sigmaHat P0 c (chiTilde P0 c a)) →
-      ∀ P : UpperParams, P.toCutoffParams = P0 → ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P0 c →
+      ∀ P : UpperParams, P.toCutoffParams = P0 → ∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P0 c →
         epsU P c k = t1 (k : ℝ) / deriv (chiTilde P0 c) (k : ℝ) * (eta P c k * xj1 P0 c (k : ℝ)) := by
   obtain ⟨B, Kw, hB, hKw, c1t, hc1t, htd⟩ := tilde_derivs P0 hν
   obtain ⟨C0c, c1c, hc1c, hcs⟩ := chiTilde_scaleHyp P0 hν
@@ -109,24 +109,22 @@ theorem epsU_eq (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ c1 : ℝ,
   have hsc := hcs c hcc
   have hN := (nsplit_ge P.toCutoffParams hcN).1
   have hk2' : (2 : ℝ) ≤ k := by exact_mod_cast hk2
-  have hkN' : (k : ℝ) ≤ (Nsplit P.toCutoffParams c : ℝ) := by exact_mod_cast hkN
+  have hk2N' : (k : ℝ) ≤ 2 * (Nsplit P.toCutoffParams c : ℝ) := by exact_mod_cast hkN
   have hx : xiStar < chiTilde P.toCutoffParams c k := (hlog c hcx k (by linarith)).1
   have hσ : HasDerivAt (sigmaHat P.toCutoffParams c) (u1 (chiTilde P.toCutoffParams c k) / lam c)
       (chiTilde P.toCutoffParams c k) := (hCh _ hx).1.div_const (lam c)
   have hχ := hsc.d0 (k : ℝ) (by linarith)
   have hcomp := (hσ.comp (k : ℝ) hχ).const_mul kappaComb
-  have hmem : Ioo (1 : ℝ) (2 * (Nsplit P.toCutoffParams c : ℝ)) ∈ nhds (k : ℝ) :=
-    Ioo_mem_nhds (by linarith) (by linarith)
-  have hev : (fun a => kappaComb * (sigmaHat P.toCutoffParams c ∘ chiTilde P.toCutoffParams c) a) =ᶠ[nhds (k : ℝ)] t := by
-    filter_upwards [hmem] with a ha
-    exact (ht a ha.1.le ha.2.le).symm
   have ht1 := (hS.d0 (k : ℝ) (by linarith))
-  have hu := ht1.unique (hcomp.congr_of_eventuallyEq hev.symm)
+  have hcw : HasDerivWithinAt t (kappaComb * (u1 (chiTilde P.toCutoffParams c k) / lam c *
+      deriv (chiTilde P.toCutoffParams c) (k : ℝ))) (Icc (1 : ℝ) (2 * (Nsplit P.toCutoffParams c : ℝ))) (k : ℝ) :=
+    hcomp.hasDerivWithinAt.congr (fun a ha => ht a ha.1 ha.2) (ht (k : ℝ) (by linarith) hk2N')
+  have hu := (uniqueDiffOn_Icc (by linarith) (k : ℝ) ⟨by linarith, hk2N'⟩).eq_deriv _ ht1.hasDerivWithinAt hcw
   have hpos := hsc.pos (k : ℝ) (by linarith)
   have hder : deriv (sigmaHat P.toCutoffParams c) (chiTilde P.toCutoffParams c k) =
       u1 (chiTilde P.toCutoffParams c k) / lam c := hσ.deriv
   unfold epsU epsPrime xj1 
-  rw [if_pos ⟨hk2, by omega⟩, hu, hder, div_eq_mul_inv]
+  rw [if_pos ⟨hk2, hkN⟩, hu, hder, div_eq_mul_inv]
   field_simp
 
 /-- **C5.2 headline (mid band)**: global `ScaleHyp`/`WeightHyp` functions `t`, `w` with a common constant `C_0` (depending on `P_0` only) such that
@@ -152,7 +150,8 @@ theorem width_weight_mid : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧
   refine ⟨w, w1, w2, hW, fun k hk1 hk2 hkN => ?_⟩
   have hk2' : (2 : ℝ) ≤ k := by linarith only [ha0, hk2]
   have hkn : 2 ≤ k := by exact_mod_cast hk2'
-  have hkN' : k ≤ Nsplit P0 c := by exact_mod_cast hkN
+  have hkN'' : k ≤ Nsplit P0 c := by exact_mod_cast hkN
+  have hkN' : k ≤ 2 * Nsplit P0 c := by omega
   rw [hwk k hk1 hk2 hkN, he c hcc.2 t t1 t2 t3 C0 hS hts1 P hP k hkn hkN']
   ring
 
