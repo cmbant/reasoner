@@ -123,4 +123,17 @@ theorem physical_positive_exists :
 #guard_msgs (whitespace := lax) in
 #print axioms physical_positive_exists
 
+/-- **`fct:main-hankel`** (Paper I, `constant_terms_five.tex`, Theorem FCT.1), unconditional: there are `C₊ > 0` and `c₀` with
+`T_c^ε ≤ Δ₅^ε(c) + C₊ c^{-3/4}` for `ε = ±1` and every real `c ≥ c₀`.  Assembled from `physical_positive_exists`
+(`fct:physical-positive`) and `fct_main_hankel_of_positive`. -/
+theorem fct_main_hankel :
+    ∃ Cp c₀ : ℝ, 0 < Cp ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      hankelT ε c ≤ ctDelta5 ε c + Cp * c ^ (-(3 / 4 : ℝ)) := by
+  obtain ⟨I, hI⟩ := physical_positive_exists
+  exact fct_main_hankel_of_positive I hI
+
+/-- info: 'FormalResearch.SignUncertainty.fct_main_hankel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fct_main_hankel
+
 end FormalResearch.SignUncertainty
