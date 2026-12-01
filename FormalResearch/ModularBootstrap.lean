@@ -277,6 +277,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Strip
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Decay
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA1Amp
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA1
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA1Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
