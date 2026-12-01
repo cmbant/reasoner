@@ -21,7 +21,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 
 open FormalResearch.ModularBootstrap.Upper.Comb
 
-lemma sinh_le_mul_cosh {z : ℝ} (hz : 0 ≤ z) : Real.sinh z ≤ z * Real.cosh z := by
+lemma sinh_le_mul_cosh_pl {z : ℝ} (hz : 0 ≤ z) : Real.sinh z ≤ z * Real.cosh z := by
   have hd : ∀ t : ℝ, HasDerivAt (fun t => t * Real.cosh t - Real.sinh t) (t * Real.sinh t) t := fun t => by
     have h2 : HasDerivAt (fun t => t * Real.cosh t - Real.sinh t) (1 * Real.cosh t + t * Real.sinh t - Real.cosh t) t :=
       ((hasDerivAt_id' t).mul (Real.hasDerivAt_cosh t)).sub (Real.hasDerivAt_sinh t)
@@ -38,7 +38,7 @@ lemma sinh_le_mul_cosh {z : ℝ} (hz : 0 ≤ z) : Real.sinh z ≤ z * Real.cosh 
 
 /-- `sinh² z - z² ≤ z² sinh² z`. -/
 lemma sinh_sq_sub_le {z : ℝ} (hz : 0 < z) : Real.sinh z ^ 2 - z ^ 2 ≤ z ^ 2 * Real.sinh z ^ 2 := by
-  have h1 := sinh_le_mul_cosh hz.le
+  have h1 := sinh_le_mul_cosh_pl hz.le
   have h0 : 0 ≤ Real.sinh z := (Real.sinh_pos_iff.mpr hz).le
   have h2 : Real.sinh z ^ 2 ≤ (z * Real.cosh z) ^ 2 := pow_le_pow_left₀ h0 h1 2
   have h3 : Real.cosh z ^ 2 = 1 + Real.sinh z ^ 2 := by nlinarith only [Real.cosh_sq z]

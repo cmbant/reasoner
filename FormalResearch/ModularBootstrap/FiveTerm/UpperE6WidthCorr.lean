@@ -26,7 +26,8 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 
 open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1
 
-theorem width_corr (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x → ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
       chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
       ∀ (e : ℕ → ℝ) (θ : ℝ → ℝ),
@@ -40,18 +41,20 @@ theorem width_corr (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
         |∑' k : ℕ, (Real.log (blaschkePairQ (chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) (e (k + 2)) x) -
             2 * realLogT x (chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ))) -
           holePair P c x n ⌊c / Real.log c⌋₊ θ| ≤ K * (Real.log c / c) + 2 * |θ (n : ℝ)| := by
-  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P.toCutoffParams hν
-  obtain ⟨B, c1t, hB, hc1t, htail⟩ := tailHyp_chiTilde P.toCutoffParams hν
-  obtain ⟨b, amin, c1l, hb, ha, hc1l, hlow⟩ := lowerHyp_chiTilde P.toCutoffParams hν
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P.toCutoffParams hν
+  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P0 hν
+  obtain ⟨B, c1t, hB, hc1t, htail⟩ := tailHyp_chiTilde P0 hν
+  obtain ⟨b, amin, c1l, hb, ha, hc1l, hlow⟩ := lowerHyp_chiTilde P0 hν
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
   obtain ⟨Cq, hCq, hQ⟩ := pairQ_log_corr_w xiStar_pos
-  have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
+  have hν0 : 0 < P0.ν0 := P0.ν0_pos
   set KO : ℝ := outK C0 B b with hKO
   have hKO0 : 0 ≤ KO := outK_nonneg _ _ _
-  set Kc : ℝ := (1 + Cq) * 16 * KO * (4 + 10 / P.ν0) + 48 * Cq * A ^ 2 with hKc
+  set Kc : ℝ := (1 + Cq) * 16 * KO * (4 + 10 / P0.ν0) + 48 * Cq * A ^ 2 with hKc
   have hKc0 : 0 ≤ Kc := by positivity
-  refine ⟨Kc, max (max (max c1h c1t) (max c1l c1z)) (max (max (20 / P.ν0) (4 * amin / P.ν0))
-    (max (4 * 68 ^ 2 + 2) (max (Real.exp (8 / P.ν0)) (max (32 * A + 1) 3)))), hKc0,
+  refine ⟨Kc, hKc0, fun P hP => ?_⟩
+  subst hP
+  refine ⟨max (max (max c1h c1t) (max c1l c1z)) (max (max (20 / P.ν0) (4 * amin / P.ν0))
+    (max (4 * 68 ^ 2 + 2) (max (Real.exp (8 / P.ν0)) (max (32 * A + 1) 3)))),
     le_trans hc1h (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_max_left _ _)), ?_⟩
   intro c hc x hx n hnN hx1 hx2 e θ hE0 hE1 hE3 hθn hne
   simp only [max_le_iff] at hc

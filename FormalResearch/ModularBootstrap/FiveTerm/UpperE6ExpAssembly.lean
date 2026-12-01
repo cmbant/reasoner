@@ -24,7 +24,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 
 open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1 OuterStrip FormalResearch.Special
 
-lemma lam_sq_le {c : ℝ} (hc : 1 / kTip ≤ c) (hc0 : 0 < c) : lam c ^ 2 ≤ (kTip * c)⁻¹ := by
+lemma lam_sq_le_inv {c : ℝ} (hc : 1 / kTip ≤ c) (hc0 : 0 < c) : lam c ^ 2 ≤ (kTip * c)⁻¹ := by
   have hk := kTip_pos
   have h1 : 1 ≤ kTip * c := by rw [div_le_iff₀ hk] at hc; linarith
   have : lam c ^ 2 = (kTip * c) ^ (-(4 / 3) : ℝ) := by
@@ -34,7 +34,8 @@ lemma lam_sq_le {c : ℝ} (hc : 1 / kTip ≤ c) (hc0 : 0 < c) : lam c ^ 2 ≤ (k
   exact rpow_le_inv_of_le h1 (by norm_num)
 
 set_option maxHeartbeats 1000000 in
-theorem exp_assembly (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+theorem exp_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x → ∀ (a : ℝ) (n : ℕ),
       (Nsplit P.toCutoffParams c : ℝ) ≤ n → chiTilde P.toCutoffParams c a = x → |a - n| ≤ 1 / 2 →
       ∀ L ε : ℝ, 0 ≤ ε → ε ≤ 1 →
@@ -42,20 +43,23 @@ theorem exp_assembly (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : 
         0 < Real.exp L ∧
         |Real.exp L / (2 * TXi x ^ (-(3 / 2) : ℝ) * (1 + epsTip c x)) -
             (1 + coshm1II P c x - Real.cos (2 * π * (a - ⌊a⌋)))| ≤ K * (Real.log c / c + ε) := by
-  obtain ⟨K1, c1b, hK1, hc1b, hbr⟩ := hole_bracket P hν
-  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P.toCutoffParams hν
+  obtain ⟨K1, hK1, hbr'⟩ := hole_bracket P0 hν
+  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P0 hν
   obtain ⟨Q, hQ0, hQ⟩ := epsTip_le_lam hrx
   obtain ⟨cl, hcl1, hcl⟩ := lam_le_of_large (show 0 < 1 / (2 * Q) by positivity)
-  obtain ⟨c1p, hc1p, hpos⟩ := cmbW_pos P hν
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P.toCutoffParams hν
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
   obtain ⟨cA, hAc⟩ := Acoef_le_one
   have hk := kTip_pos
+  refine ⟨30 * (Q ^ 2 / kTip) + K1 + 10, by positivity, fun P hP => ?_⟩
+  subst hP
+  obtain ⟨c1b, hc1b, hbr⟩ := hbr' P rfl
+  obtain ⟨c1p, hc1p, hpos⟩ := cmbW_pos P hν
   have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
   have hKd := P.Kδ_pos
   have hCb1 := P.one_le_Cbuf
   obtain ⟨cb, hcb, hb⟩ := UpperE8.ell_le_eps (show 0 < 1 / (4 * P.Cbuf) by positivity)
-  refine ⟨30 * (Q ^ 2 / kTip) + K1 + 10, max (max (max c1b c1x) (max cl (max c1p c1z))) (max (max cb cA)
-      (max (max ((16 * P.Kδ) ^ 2 + 1) (1 / kTip)) (max (K1 + 3) (4 / P.ν0)))), by positivity,
+  refine ⟨max (max (max c1b c1x) (max cl (max c1p c1z))) (max (max cb cA)
+      (max (max ((16 * P.Kδ) ^ 2 + 1) (1 / kTip)) (max (K1 + 3) (4 / P.ν0)))),
     le_trans hc1b (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_max_left _ _)), ?_⟩
   intro c hc x hx a n hnN hax han L ε hε0 hε1 hL
   simp only [max_le_iff] at hc
@@ -82,7 +86,7 @@ theorem exp_assembly (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : 
   have hlam0 : 0 < lam c := by unfold lam lambdaComb; positivity
   have hsq : eps ^ 2 ≤ Q ^ 2 / kTip * T := by
     have h1 : eps ^ 2 ≤ (Q * lam c) ^ 2 := pow_le_pow_left₀ he0 heQ 2
-    have h2 := lam_sq_le hck hc0
+    have h2 := lam_sq_le_inv hck hc0
     calc eps ^ 2 ≤ (Q * lam c) ^ 2 := h1
       _ = Q ^ 2 * lam c ^ 2 := by ring
       _ ≤ Q ^ 2 * (kTip * c)⁻¹ := mul_le_mul_of_nonneg_left h2 (by positivity)
