@@ -477,6 +477,10 @@ public import FormalResearch.Special.AiryTailMidpoint
 public import FormalResearch.Special.AiryZeroTailCompare
 public import FormalResearch.Special.AiryCellPotential
 public import FormalResearch.Special.AiryLogDerivTail
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailKernel
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailCells
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailDetune
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
