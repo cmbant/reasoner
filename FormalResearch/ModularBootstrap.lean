@@ -434,6 +434,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EsmWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EulerMac
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DslopeC1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7GPairExt
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EsmReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
