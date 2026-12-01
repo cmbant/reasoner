@@ -367,6 +367,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TipArg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Assembly
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Integrable
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearSite
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearSiteB
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7IntMajorant
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7IntClause
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
