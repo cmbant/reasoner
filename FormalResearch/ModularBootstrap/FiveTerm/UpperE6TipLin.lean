@@ -130,7 +130,7 @@ theorem tip_tauhat (P : CutoffParams) : ∃ Ct c1 : ℝ, 0 ≤ Ct ∧ 1 ≤ c1 �
   have hsub : Icc xiStar Y ⊆ Ici xiStar := fun y hy => hy.1
   have hτ : ContinuousOn langerTau (Icc xiStar Y) := continuousOn_tau_Icc.mono hsub
   have hint' : IntegrableOn (fun y => 2 * deriv (Mc P c) y) (Icc xiStar Y) :=
-    (integrableOn_Icc_iff_integrableOn_Ioc (ha := enorm_ne_top)).mpr hint
+    (integrableOn_Icc_iff_integrableOn_Ioc (ha := eNorm_ne_top)).mpr hint
   have h1 : IntegrableOn (fun y => 2 * deriv (Mc P c) y * langerTau y) (Ioc xiStar Y) :=
     (hint'.mul_continuousOn hτ isCompact_Icc).mono_set Ioc_subset_Icc_self
   have hgc : ContinuousOn (fun y => tauHat P c y - langerTau y) (Ioc xiStar Y) :=

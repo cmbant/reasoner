@@ -144,8 +144,10 @@ lemma sites_final {A lam c cc K13 Kr Nn M1 M2 M3 Cz k43 k23 S : ℝ} (hA : 0 ≤
 
 /-- **Comb sites against cells** (see the module docstring). -/
 theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : ℝ, 0 < Ks ∧ 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ K : ℕ, K ≤ Nsplit P c → ∀ (G G1 G2 : ℝ → ℝ) (A : ℝ), 0 ≤ A →
-      (∀ y ∈ Ioc xiStar (xiStar + 1), HasDerivAt G (G1 y) y ∧ HasDerivAt G1 (G2 y) y ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ K : ℕ, K ≤ Nsplit P c → ∀ (G G1 G2 : ℝ → ℝ) (A Wt : ℝ), 0 ≤ A →
+      (∀ t ∈ Icc (3 / 2 : ℝ) ((K : ℝ) + 1 / 2), chiSh P c t ≤ Wt) →
+      (∀ k ∈ Finset.Icc 2 K, chiTilde P c k ≤ Wt) →
+      (∀ y ∈ Ioc xiStar Wt, HasDerivAt G (G1 y) y ∧ HasDerivAt G1 (G2 y) y ∧
         |G1 y| ≤ A * ((y - xiStar) + c⁻¹) ∧ |G2 y| ≤ A) →
       |∑ k ∈ Finset.Icc 2 K, (G (chiTilde P c k) -
           ∫ t in ((k : ℝ) - 1 / 2)..((k : ℝ) + 1 / 2), G (chiSh P c t))| ≤ A * Ks * c⁻¹ := by
@@ -153,7 +155,6 @@ theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : �
   obtain ⟨c1b, hc1b, hcal⟩ := chiSh_calculus P
   obtain ⟨Cz, hCz, c1c, hc1c, htap⟩ := taper_zeroth P hν
   obtain ⟨c1d, hc1d, hmid⟩ := mid_point P hν
-  obtain ⟨c1e, hc1e, hlams⟩ := lam_le_of_large (ε := 1 / (8 * Cz)) (by positivity)
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   set Nn : ℝ := max 1 P.ν0 with hNn
@@ -170,11 +171,11 @@ theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : �
   have hM2p : 0 ≤ M2 := by positivity
   have hM3p : 0 ≤ M3 := by positivity
   refine ⟨Nn * (3 * M1 * k43 + 3 * (M3 + Cz) * k23 + M2 * k43) + 1,
-    max (max (max c1a c1b) (max c1c c1d)) (max c1e (max 1 (20 / kTip))), by positivity,
-    le_trans (le_max_left 1 (20 / kTip)) ((le_max_right _ _).trans (le_max_right _ _)), ?_⟩
-  intro c hc K hKN G G1 G2 A hA hG
+    max (max (max c1a c1b) (max c1c c1d)) (max 1 (20 / kTip)), by positivity,
+    le_trans (le_max_left 1 (20 / kTip)) (le_max_right _ _), ?_⟩
+  intro c hc K hKN G G1 G2 A Wt hA hWsh hWti hG
   simp only [max_le_iff] at hc
-  obtain ⟨⟨⟨hca, hcb⟩, hcc, hcd⟩, hce, hc1, hc20⟩ := hc
+  obtain ⟨⟨⟨hca, hcb⟩, hcc, hcd⟩, hc1, hc20⟩ := hc
   have hc0 : 0 < c := by linarith
   have hlam0 : 0 < lam c := by unfold lam lambdaComb; positivity
   have hkc20 : 20 ≤ kTip * c := by
@@ -184,11 +185,6 @@ theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : �
   set cc : ℝ := c ^ (-(2 / 3) : ℝ) with hcc'
   have hcc0 : 0 ≤ cc := Real.rpow_nonneg hc0.le _
   have hcc1 : cc ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
-  have hlamC : 2 * Cz * lam c ≤ 1 / 4 := by
-    have := hlams c hce
-    have h8 : 2 * Cz * lam c ≤ 2 * Cz * (1 / (8 * Cz)) := mul_le_mul_of_nonneg_left this (by positivity)
-    have : 2 * Cz * (1 / (8 * Cz)) = 1 / 4 := by field_simp; ring
-    linarith
   set a1 : ℝ := A * (lam c ^ 2 * M1 + e * lam c * (M3 + Cz * cc)) with ha1
   set a2 : ℝ := A * lam c ^ 2 * M2 * cc with ha2
   have ha1p : 0 ≤ a1 := by positivity
@@ -265,26 +261,13 @@ theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : �
         have : (0 : ℝ) ≤ Nsplit P c := Nat.cast_nonneg _
         linarith)
       simpa [hDk] using this
-    have hWle : Wk ≤ 5 / 8 := by
-      have := lam_rpow_le hc0 (by linarith : (0 : ℝ) < (k : ℝ) + 1 / 2) hT
-      rw [hWk]; nlinarith only [this]
-    have hDle : Dk ≤ 1 / 4 := by
-      have e1 : (k : ℝ) ^ (-(4 / 3) : ℝ) ≤ 1 :=
-        Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
-      have e2 : (k : ℝ) ^ (-(2 / 3) : ℝ) ≤ 1 :=
-        Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
-      have e3 : c ^ (-(2 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) ≤ 1 := by
-        have := Real.rpow_nonneg hkr0.le (-(2 / 3) : ℝ)
-        nlinarith only [hcc1, e2, hcc0, this]
-      have : Cz * lam c * ((k : ℝ) ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ)) ≤
-          Cz * lam c * 2 := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-      rw [hDk]; nlinarith only [this, hlamC]
     have hkey := site_cell_abs (X := chiSh P c) (X1 := xj1 P c) (X2 := xj2 P c) (G := G) (G1 := G1)
       (G2 := G2) (k := (k : ℝ)) (s := chiTilde P c k) (W := Wk) (D := Dk) (u := u0) (v := v0) (A := A)
       (e := e)
       (fun t ht => ⟨(hjet t (by linarith [(hcellmem t ht).1])).1, (hjet t (by linarith [(hcellmem t ht).1])).2.1⟩)
-      (fun t ht => (hsites t ht).1) (fun t ht => (hsites t ht).2.1) (fun t ht => (hsites t ht).2.2)
-      hs0 hsX (by linarith) hA he0 hG
+      (fun t ht => ⟨(hsites t ht).1.1, (hsites t ht).1.2, hWsh t ⟨by linarith [(hcellmem t ht).1], by linarith [ht.2, (Nat.cast_le (α := ℝ)).2 hkK]⟩⟩)
+      (fun t ht => (hsites t ht).2.1) (fun t ht => (hsites t ht).2.2)
+      hs0 (hWti k (Finset.mem_Icc.mpr ⟨hk2, hkK⟩)) hsX hA he0 hG
     have hqi : q⁻¹ = (k : ℝ) ^ (-(2 / 3) : ℝ) := (Real.rpow_neg hkr0.le _).symm
     have hqi2 : (q⁻¹) ^ 2 = (k : ℝ) ^ (-(4 / 3) : ℝ) := by
       rw [hqi, ← Real.rpow_natCast, ← Real.rpow_mul hkr0.le]; norm_num

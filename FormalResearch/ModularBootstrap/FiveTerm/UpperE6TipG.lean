@@ -103,44 +103,45 @@ lemma gtilde_bounds {f f1 f2 τh T1 T2 τ : ℝ → ℝ} {W B F1 F2 e : ℝ}
     nlinarith only [hT2, e1, e2, hr0, he, hF2, hA0, sq_nonneg (y - xiStar)]
 
 /-- **One comb site against its cell** (abstract form): `X` the quantile curve (jets `X1, X2`), `s` the site near
-`X k`, `G` the remainder with `|G1| ≤ A (r + e)`, `|G2| ≤ A` on `(ξ_*, ξ_* + 1]`.  If `X t - ξ_* ≤ W` on the cell,
-`|X1| ≤ u`, `|X2| ≤ v` there, `|s - X k| ≤ D` and `W + D ≤ 1`, then
+`X k`, `G` the remainder with `|G1| ≤ A (r + e)`, `|G2| ≤ A` on the window `(ξ_*, W_t]`.  If `X t - ξ_* ≤ W` and
+`X t ≤ W_t` on the cell, `|X1| ≤ u`, `|X2| ≤ v` there, `s ≤ W_t` and `|s - X k| ≤ D`, then
 `|G s - ∫_cell G ∘ X| ≤ A (W + D + e) D + (A u² + A (W + e) v)/12`. -/
-lemma site_cell_abs {X X1 X2 G G1 G2 : ℝ → ℝ} {k s W D u v A e : ℝ}
+lemma site_cell_abs {X X1 X2 G G1 G2 : ℝ → ℝ} {k s W D u v A e Wt : ℝ}
     (hX : ∀ t ∈ Icc (k - 1 / 2) (k + 1 / 2), HasDerivAt X (X1 t) t ∧ HasDerivAt X1 (X2 t) t)
-    (hXw : ∀ t ∈ Icc (k - 1 / 2) (k + 1 / 2), xiStar < X t ∧ X t - xiStar ≤ W)
+    (hXw : ∀ t ∈ Icc (k - 1 / 2) (k + 1 / 2), xiStar < X t ∧ X t - xiStar ≤ W ∧ X t ≤ Wt)
     (hu : ∀ t ∈ Icc (k - 1 / 2) (k + 1 / 2), |X1 t| ≤ u)
     (hv : ∀ t ∈ Icc (k - 1 / 2) (k + 1 / 2), |X2 t| ≤ v)
-    (hs : xiStar < s) (hsX : |s - X k| ≤ D) (hWD : W + D ≤ 1) (hA : 0 ≤ A) (he : 0 ≤ e)
-    (hG : ∀ y ∈ Ioc xiStar (xiStar + 1), HasDerivAt G (G1 y) y ∧ HasDerivAt G1 (G2 y) y ∧
+    (hs : xiStar < s) (hsW : s ≤ Wt) (hsX : |s - X k| ≤ D) (hA : 0 ≤ A) (he : 0 ≤ e)
+    (hG : ∀ y ∈ Ioc xiStar Wt, HasDerivAt G (G1 y) y ∧ HasDerivAt G1 (G2 y) y ∧
       |G1 y| ≤ A * ((y - xiStar) + e) ∧ |G2 y| ≤ A) :
     |G s - ∫ t in (k - 1 / 2)..(k + 1 / 2), G (X t)| ≤
       A * (W + D + e) * D + (A * u ^ 2 + A * (W + e) * v) / 12 := by
   have hkc : k ∈ Icc (k - 1 / 2) (k + 1 / 2) := ⟨by linarith, by linarith⟩
-  obtain ⟨hk1, hk2⟩ := hXw k hkc
+  obtain ⟨hk1, hk2, hk3⟩ := hXw k hkc
   have hD0 : 0 ≤ D := (abs_nonneg _).trans hsX
   have hW0 : 0 ≤ W := by linarith
-  have hsub : ∀ y ∈ Ioc xiStar (xiStar + W + D), y ∈ Ioc xiStar (xiStar + 1) := fun y hy =>
-    ⟨hy.1, by linarith [hy.2]⟩
-  have hs' : s ∈ Ioc xiStar (xiStar + W + D) := by
-    refine ⟨hs, ?_⟩
-    have := (abs_le.1 hsX).2
-    linarith
-  have hXk : X k ∈ Ioc xiStar (xiStar + W + D) := ⟨hk1, by linarith⟩
+  have hsXu := (abs_le.1 hsX).2
+  have hJsub : Ioc xiStar (max s (X k)) ⊆ Ioc xiStar Wt := fun y hy =>
+    ⟨hy.1, hy.2.trans (max_le hsW hk3)⟩
+  have hs' : s ∈ Ioc xiStar (max s (X k)) := ⟨hs, le_max_left _ _⟩
+  have hXk : X k ∈ Ioc xiStar (max s (X k)) := ⟨hk1, le_max_right _ _⟩
   have h1 : |G s - G (X k)| ≤ A * (W + D + e) * |s - X k| := by
-    refine site_G (J := Ioc xiStar (xiStar + W + D)) (convex_Ioc _ _) (G1 := G1)
-      (fun y hy => (hG y (hsub y hy)).1) (fun y hy => ?_) hs' hXk
-    refine ((hG y (hsub y hy)).2.2.1).trans ?_
-    exact mul_le_mul_of_nonneg_left (by linarith [hy.2]) hA
+    refine site_G (J := Ioc xiStar (max s (X k))) (convex_Ioc _ _) (G1 := G1)
+      (fun y hy => (hG y (hJsub hy)).1) (fun y hy => ?_) hs' hXk
+    refine ((hG y (hJsub hy)).2.2.1).trans ?_
+    have : y - xiStar ≤ W + D := by
+      have := hy.2
+      rcases max_cases s (X k) with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] at this <;> linarith
+    exact mul_le_mul_of_nonneg_left (by linarith) hA
   have h2 : |G s - G (X k)| ≤ A * (W + D + e) * D :=
     h1.trans (mul_le_mul_of_nonneg_left hsX (mul_nonneg hA (by linarith)))
-  have hwin : ∀ t ∈ Icc (k - 1 / 2) (k + 1 / 2), X t ∈ Ioc xiStar (xiStar + 1) := fun t ht =>
-    ⟨(hXw t ht).1, by linarith [(hXw t ht).2]⟩
+  have hwin : ∀ t ∈ Icc (k - 1 / 2) (k + 1 / 2), X t ∈ Ioc xiStar Wt := fun t ht =>
+    ⟨(hXw t ht).1, (hXw t ht).2.2⟩
   have h3 := cell_G (X := X) (X1 := X1) (X2 := X2) (G := G) (G1 := G1) (G2 := G2) (k := k)
     (B1 := A * (W + e)) (B2 := A) (u := u) (v := v) hX
     (fun t ht => ⟨(hG _ (hwin t ht)).1, (hG _ (hwin t ht)).2.1⟩)
     (fun t ht => ((hG _ (hwin t ht)).2.2.1).trans
-      (mul_le_mul_of_nonneg_left (by linarith [(hXw t ht).2]) hA))
+      (mul_le_mul_of_nonneg_left (by linarith [(hXw t ht).2.1]) hA))
     (fun t ht => (hG _ (hwin t ht)).2.2.2) hu hv
   calc |G s - ∫ t in (k - 1 / 2)..(k + 1 / 2), G (X t)|
       ≤ |G s - G (X k)| + |G (X k) - ∫ t in (k - 1 / 2)..(k + 1 / 2), G (X t)| := by

@@ -163,7 +163,7 @@ lemma tip_tau_ibp (P : CutoffParams) {c Y : ℝ} (hδ0 : 0 < delta P c) (hδ1 : 
   have hτ : ContinuousOn langerTau (Icc xiStar Y) := continuousOn_tau_Icc.mono hsub
   have hdτ : ContinuousOn (deriv langerTau) (Icc xiStar Y) := continuousOn_dtau_Icc.mono hsub
   have hMI : IntegrableOn (deriv (Mc P c)) (Ioc xiStar Y) := integrableOn_deriv_Mc_Ioc P rfl hδ0 hδ1
-  have hMI' : IntegrableOn (deriv (Mc P c)) (Icc xiStar Y) := (integrableOn_Icc_iff_integrableOn_Ioc (ha := enorm_ne_top)).mpr hMI
+  have hMI' : IntegrableOn (deriv (Mc P c)) (Icc xiStar Y) := (integrableOn_Icc_iff_integrableOn_Ioc (ha := eNorm_ne_top)).mpr hMI
   have h1 : IntegrableOn (fun y => deriv (Mc P c) y * langerTau y) (Icc xiStar Y) :=
     hMI'.mul_continuousOn hτ isCompact_Icc
   have h2 : IntegrableOn (fun y => Mc P c y * deriv langerTau y) (Icc xiStar Y) :=
