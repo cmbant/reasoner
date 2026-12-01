@@ -90,7 +90,7 @@ theorem q_pt {qx qn Nx Nn ax ann Csx Csn Cs cm k vx vn Ax An ηA r kq0 rn Lc K1 
   · nlinarith only [mul_le_mul_of_nonneg_left hKq (mul_nonneg hCs hrn)]
 
 /-- The exponent mismatch `A_x - A_n` and the size of `kq0`: with `E = 2^{2/3} c^{-2/3} L δ (C_τ K_1 K_v + K_t)`,
-`|A_x - A_n| ≤ E`, `|A_x - A_n| ≤ K_A w A_n`, `kq0 E ≤ K_3 w`, `kq0 ≤ K_q`. -/
+`|A_x - A_n| ≤ E`, `|A_x - A_n| ≤ K_A w A_n`, `kq0 E ≤ K_3 w`, `kq0 ≤ 2/(c_0 √π k_t L)`. -/
 theorem A_bounds {c nr v an δ τx τn dxn K1 Cτ kt Kt Kv L c0 : ℝ}
     (hc : 0 < c) (hnr : 1 ≤ nr) (hnc : nr ≤ c) (hL : 1 ≤ L) (hδ : 0 ≤ δ) (hK1 : 0 ≤ K1) (hCτ : 0 ≤ Cτ)
     (hkt : 0 < kt) (hKt : 0 ≤ Kt) (hKv : 0 ≤ Kv) (hc0 : 0 < c0)
@@ -105,7 +105,7 @@ theorem A_bounds {c nr v an δ τx τn dxn K1 Cτ kt Kt Kv L c0 : ℝ}
       2 / (c0 * Real.sqrt π) * (c ^ (-(2 / 3) : ℝ) / τn) *
           (2 ^ (2 / 3 : ℝ) * c ^ (-(2 / 3) : ℝ) * L * δ * (Cτ * K1 * Kv + Kt)) ≤
         (2 / (c0 * Real.sqrt π * kt) * 2 ^ (2 / 3 : ℝ) * (Cτ * K1 * Kv + Kt)) * (δ * nr ^ (-(2 / 3) : ℝ)) ∧
-      2 / (c0 * Real.sqrt π) * (c ^ (-(2 / 3) : ℝ) / τn) ≤ 2 / (c0 * Real.sqrt π * kt) := by
+      2 / (c0 * Real.sqrt π) * (c ^ (-(2 / 3) : ℝ) / τn) ≤ 2 / (c0 * Real.sqrt π * kt * L) := by
   have hnr0 : 0 < nr := by linarith
   have hp : 0 < nr ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hnr0 _
   have hpm : 0 < nr ^ (-(2 / 3) : ℝ) := Real.rpow_pos_of_pos hnr0 _
@@ -172,10 +172,6 @@ theorem A_bounds {c nr v an δ τx τn dxn K1 Cτ kt Kt Kv L c0 : ℝ}
           nlinarith only [mul_le_mul_of_nonneg_right hcn hδ]
   · calc 2 / (c0 * Real.sqrt π) * (c ^ (-(2 / 3) : ℝ) / τn) ≤ 2 / (c0 * Real.sqrt π) * (1 / (kt * L)) :=
           mul_le_mul_of_nonneg_left hkq (by positivity)
-      _ ≤ 2 / (c0 * Real.sqrt π) * (1 / kt) := by
-          apply mul_le_mul_of_nonneg_left _ (by positivity)
-          apply one_div_le_one_div_of_le hkt
-          nlinarith only [hL, hkt]
-      _ = 2 / (c0 * Real.sqrt π * kt) := by field_simp
+      _ = 2 / (c0 * Real.sqrt π * kt * L) := by field_simp
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarQ
