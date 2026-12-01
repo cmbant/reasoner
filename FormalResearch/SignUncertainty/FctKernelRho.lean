@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FormalResearch.SignUncertainty.FctWarpOuterBase
+public import FormalResearch.SignUncertainty.FctEdgeIbp
+public import FormalResearch.SignUncertainty.FctSymCal
 public import FormalResearch.SignUncertainty.FctExpDecay
 public import FormalResearch.SignUncertainty.CtMDeriv
 
