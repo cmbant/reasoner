@@ -6,6 +6,8 @@ module
 
 public import FormalResearch.SignUncertainty.UctStripIntegrals
 public import FormalResearch.SignUncertainty.UctCeBandFarRef
+public import FormalResearch.SignUncertainty.FctHhatEndDecomp
+public import FormalResearch.SignUncertainty.FctHhatDefs
 
 /-!
 # `ĥ` middle band: the compensated dual ratio `(fct:ce-dual-ratio)`
@@ -24,7 +26,7 @@ Class: proved.
 
 open Set Filter Topology
 open scoped Real
-open FormalResearch.CohnElkies
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -271,9 +273,85 @@ theorem hhatDualG_le_t {t : ℝ} (ht : 0 < t) (ht5 : π * t / 2 ≤ 1 / 5) :
   show _ ≤ 1 - ceEll (π * t / 2) / 15
   linarith
 
+/-- **The compensated dual ratio for the actual datum** (`(fct:ce-dual-ratio)`): for `0 < τ ≤ 2 τ₁`,
+`I_osc^{ĥ,D}(m(τ)) / I_fl^{ĥ}(m(τ)) = G(τ) e^{-K₄ τ⁴ + v₁(τ) + α τ²}` with the explicit `G` of `hhatDualG_eq`
+(`hhatIoscD = e^{v} I_osc^{ĥ}` and `e^{v} = r_CE⁻¹ e^{-K₄ τ⁴ + v₁ + α τ²}`, `exp_vTotal_inner`). -/
+theorem hhatIoscD_ratio_eq {K4 c τ : ℝ} (h : FctWarpSolveStmtK .ce K4) (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.ce).choose)
+    (hα : |fctWarpAlphaK .ce h (-1) c| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2) (hτ0 : 0 < τ) (hτ2 : τ ≤ 2 * c ^ (-(1 / 4 : ℝ))) :
+    hhatIoscD h c (uctM τ) / uctIflHhat (uctM τ) =
+      (uctIfl (uctM τ) * uctIoscH (uctM τ) / (uctIoscCE (uctM τ) * uctIflHhat (uctM τ))) *
+        Real.exp (-K4 * τ ^ 4 + v1 StripKernelChoice.ce K4 c (c ^ (-(1 / 4 : ℝ))) τ +
+          fctWarpAlphaK .ce h (-1) c * τ ^ 2) := by
+  have hy : 0 < π * τ / 2 := by positivity
+  have hm0 : 0 < uctM τ := uctM_pos hτ0
+  have hmd := uctMderiv_pos hτ0
+  have hC := uctMderiv_mul_uctIoscCE hτ0
+  have hsh : 0 < Real.sinh (π * τ / 2) := Real.sinh_pos_iff.mpr hy
+  have hao : 0 < uctAlphaOsc := by
+    unfold uctAlphaOsc
+    have : uctCAi ≠ 0 := uctCAi_ne
+    positivity
+  have hCpos : 0 < uctIoscCE (uctM τ) := by
+    have : 0 < uctMderiv τ * uctIoscCE (uctM τ) := by rw [hC]; positivity
+    exact pos_of_mul_pos_right this hmd.le |> fun h => by
+      by_contra hcon
+      push Not at hcon
+      nlinarith [mul_nonneg hmd.le (neg_nonneg.mpr hcon)]
+  have hfl : 0 < uctIfl (uctM τ) := by
+    unfold uctIfl uctAlphaFl
+    have : 0 < ceK := by unfold ceK; positivity
+    have := ceCs_pos
+    positivity
+  have hfh : 0 < uctIflHhat (uctM τ) := by
+    unfold uctIflHhat uctAlphaHhat
+    have : uctCAi ≠ 0 := uctCAi_ne
+    positivity
+  have hexp := exp_vTotal_inner StripKernelChoice.ce hK4 hc hτ₁ hα hτ0 hτ2
+  have hr0 : stripR0 StripKernelChoice.ce τ = stripIosc StripKernelChoice.ce (uctM τ) / uctIfl (uctM τ) :=
+    stripR0_eq_div hτ0
+  have htau : tau0 (uctM τ) = τ := tau0_ceEll hτ0
+  unfold hhatIoscD
+  rw [htau, hexp, hr0]
+  show _ = _
+  simp only [stripIosc, inv_div]
+  field_simp
+
+/-- **`(fct:ce-dual-ratio)` as an inequality**: for `0 < τ ≤ 2 τ₁` with `π τ / 2 ≤ 1/5`,
+`I_osc^{ĥ,D}(m(τ)) / I_fl^{ĥ}(m(τ)) ≤ (1 - m(τ)/15) e^{v₁(τ) + α τ²}` (the factor `e^{-K₄ τ⁴} ≤ 1` is dropped). -/
+theorem hhatIoscD_ratio_le {K4 c τ : ℝ} (h : FctWarpSolveStmtK .ce K4) (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.ce).choose)
+    (hα : |fctWarpAlphaK .ce h (-1) c| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2) (hτ0 : 0 < τ) (hτ2 : τ ≤ 2 * c ^ (-(1 / 4 : ℝ)))
+    (hy5 : π * τ / 2 ≤ 1 / 5) :
+    hhatIoscD h c (uctM τ) / uctIflHhat (uctM τ) ≤
+      (1 - uctM τ / 15) * Real.exp (v1 StripKernelChoice.ce K4 c (c ^ (-(1 / 4 : ℝ))) τ +
+        fctWarpAlphaK .ce h (-1) c * τ ^ 2) := by
+  rw [hhatIoscD_ratio_eq h hK4 hc hτ₁ hα hτ0 hτ2]
+  have hG := hhatDualG_le_t hτ0 hy5
+  have hy : 0 < π * τ / 2 := by positivity
+  have hG0 : 0 ≤ uctIfl (uctM τ) * uctIoscH (uctM τ) / (uctIoscCE (uctM τ) * uctIflHhat (uctM τ)) := by
+    rw [hhatDualG_eq hτ0]
+    have := tanh_pos_of_pos hy
+    have := ceEll_pos hy
+    positivity
+  have hE : Real.exp (-K4 * τ ^ 4 + v1 StripKernelChoice.ce K4 c (c ^ (-(1 / 4 : ℝ))) τ +
+          fctWarpAlphaK .ce h (-1) c * τ ^ 2) ≤
+      Real.exp (v1 StripKernelChoice.ce K4 c (c ^ (-(1 / 4 : ℝ))) τ + fctWarpAlphaK .ce h (-1) c * τ ^ 2) := by
+    apply Real.exp_le_exp.mpr
+    have : 0 ≤ K4 * τ ^ 4 := by positivity
+    linarith
+  calc _ ≤ (uctIfl (uctM τ) * uctIoscH (uctM τ) / (uctIoscCE (uctM τ) * uctIflHhat (uctM τ))) *
+        Real.exp (v1 StripKernelChoice.ce K4 c (c ^ (-(1 / 4 : ℝ))) τ + fctWarpAlphaK .ce h (-1) c * τ ^ 2) :=
+        mul_le_mul_of_nonneg_left hE hG0
+    _ ≤ _ := mul_le_mul_of_nonneg_right hG (Real.exp_pos _).le
+
 /-- info: 'FormalResearch.SignUncertainty.hhatDualG_le_t' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hhatDualG_le_t
+
+/-- info: 'FormalResearch.SignUncertainty.hhatIoscD_ratio_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hhatIoscD_ratio_le
 
 /-- info: 'FormalResearch.SignUncertainty.hhatDualG_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
