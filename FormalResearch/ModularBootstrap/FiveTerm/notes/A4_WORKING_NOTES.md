@@ -283,3 +283,15 @@ NOT DONE
 * Task 4 (Mid comparison) and Task 5 (`A4Core` assembly): not started.  Ingredients now in the tree: far cells `e8cellMid` (C_I buffer, `C'` term absorbed by `c ≥ c0(P)` since `|n-N|+1 ≥ N/4`);
   near cells `e8cellMidNear` + `mid0_le_II` + `bridge_mid_lower` (+ `Rdel_ge_mul_exp/le_mul_exp`, `tauReg_lip` for (i), (iii)); E4b line 3 `Ai²` term; `cpre_lower`; `neg_bdd_pt`.
   Quantifier plan for the assembly: `C_buf ≥ max(Cb_A1, 6/R_min(P0), ...)` (near), `C_I ≥ max(ciLow(n0*), far-Mid's)`, `n0*` before them.
+
+## Run 13 (commits 248b60fc, + PrefSharp; built, guards ok, no sorry)
+DONE
+* Task 1 (bridge point (ii)): `UpperA4DerivK.derivK_lip : ∃ r>0, ∃ C ≥ 0, ∀ x y ∈ [ξ*, ξ*+r], |∂_yK(x,ξ*) - ∂_yK(y,ξ*)| ≤ C|x-y|` (r = ξ*/8).  Route: `deriv_langerK_eq` + `deriv_langerD_eq`/`hadInt_swap`;
+  helpers `lip_of_contDiffOn` (C¹ on open U ⇒ Lipschitz on compact interval), `hadInt_lip` (Hadamard integral of Lipschitz kernel), `quot_lip`.  No new input (found `UpperE7Tip` API).
+* `UpperA4PrefSharp.e7_window_lower_sharp`: `(1-e) PrefA4 Re W ≤ u e^{cL}` when `|Esm+Xi| ≤ e`, `Re W ≥ 0` (Mid comparison is tight: factor 1/2 of `e7_window_lower` not allowed; e = C(c⁻¹+λ n^{-1/3}) goes into cellRelErr-sized terms).
+NOT DONE: Task 2 (Mid comparison), Task 3 (A4Core assembly).  Scoping of Task 2 (new observations):
+* Positive side: U ≥ (1-e)PrefA4 Re W; Re W ≥ (Ai²T + ½Abase·coshm1)(1-err) (E8cellMidNear / E8cellMid), `bridge_mid_lower` turns PrefA4·Abase·Υ_n into 2combAmp(1-…).
+* Negative side at x (E4 identity): -ĥe^{cL} ≥ Cpre c^{1/3}(½κ_A Ai² − Mker − e_I) + CsubUp(x) c^{-1/3} J32 − |E_odd| − |Ẽ|, using E4b clause 3 (one-sided ΔI) and clause 4 (J32 = (2^{2/3}v)^{1/2}e^{-2^{2/3}τv} + O(1/v)).  Ai² term has the good sign; E_odd ≤ C c^{-2/3}|Ai Ai'| needs absorbing into the positive Ai²·T·PrefA4 term (AM-GM) -- NOT bounded-v: neg_bdd_pt's `K(1+V)` is useless for Mid (v up to N^{2/3}).
+* Leading cancellations to formalise: Cpre c^{1/3}Mker ≈ combAmp(x)R(x)(1-e^{-A_x}) (E4 band clause; Cpre lower/upper via `cpre_lower`/`cpre_upper`), and CsubUp(x)c^{-1/3}J32 ≈ qSub(x)·(2‖F‖T^{-3/2}) (exact exponent match τ=tauReg(a(x)), v=κσ̂(x)).
+  Heights carry R(χ̃_n), qSub(χ̃_n), tauReg(a(χ̃_n)), Υ_n at χ̃_n: needs R(x)↔R(χ̃_n) (`Rdel_ge_mul_exp`), tauReg (`tauReg_lip`), D(x)↔D(χ̃_n) (`derivK_lip`, now available), AND qSub(x)↔qSub(χ̃_n) via CsubUp C² bounds (`UpperCsubReg`, `UpperE8C5Csub`: |CsubUp'|,|CsubUp''| ≤ Cb on |x-ξ*|<r0; NEW point (iv) not in the run-10 list) plus `|x-χ̃_n| ≲ λ n^{-1/3}` (needs a `sigmaHat'` lower bound `UpperA4Slope`?).
+* Quantifier shape unchanged from run 12 plan.  Estimated size: 2-3k lines (new modules UpperA4MidNeg (neg-side lower bound at x with all errors), UpperA4MidCmp (arith), UpperA4MidCore (far+near cell merge, MidCore), then A4Core).
