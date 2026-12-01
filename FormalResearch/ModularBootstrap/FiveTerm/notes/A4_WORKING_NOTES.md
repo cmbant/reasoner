@@ -371,3 +371,16 @@ Remaining for `mid_core` (all pieces below have their arithmetic cores proved; w
 3. `mid_pt_near`: same with CI := Cbuf, Z := 0, εb := c^{-1}log c/4, `near_Bk` + `mid0_le_II` (hW), `erem_near`, `ups_le_two`, rn ≥ R_min/2 (A_n ≥ log 2 on near cells since τ ≥ kτ c^{-2/3}L and |a_n| ≥ 2.3 n^{2/3}, n ≥ 3ν0c/8), amp·rn ≥ const.
 4. Cell selection: `cell_exists`/`window_cell` + `cell_gt` (n ≤ n0 ⇒ n0+1 is a cell) + `cell_near` (δ ≤ 1 for n ≥ n_δ).
 5. Shell `mid_core` and `a4_regionI'`.  Quantifier plan in the Run-16 section above (n0s ≥ max(nmin, thresholds: x_lin T, airy_sq_lower_node n1, cell δ ≤ 1, `n0 ≥ ...` for uR ≤ 1/3), Cb ≥ max(1, 12/R_min, 64K0...), CImid ≥ 16K0, 4(...)/Kamp, 2KφKa²/G0, 8K...).
+
+## Run 17 (commits on `lean-fiveu-a4`; all modules below compile, guards on headline lemmas, no sorry)
+New leaf modules (imported in `ModularBootstrap.lean` after `UpperA4MidBk`):
+* `UpperA4MidZ` (`zero_two_sided`, `cell_two_sided`), `UpperA4MidFarE.e_sum`, `UpperA4MidFarQ` (`amp_ratio_pt`, `P1_pt`, `q_pt`, `A_bounds`),
+  `UpperA4MidFarS.far_scalar`, `UpperA4MidBodies` (`E4Body`, `ETauBody`), `UpperA4MidSmall` (`t_small`, `E_small`).
+* `UpperA4MidFarGeo`: `mid_geo_all` (P0-level geometry bundle `MidGeoConcl P0 r`, `CpreLowerAt`).
+* `UpperA4MidFarPt.far_point`: scalar far-cell comparison `0 <= U + H` from evaluated clauses (61 hypotheses); also used for NEAR cells (C' := 0, Nf := n + nu c, Z := 4 KE cl/(Kamp CI')).
+* `UpperA4MidFarR`: `rho_scalar` (eta, e1p, e2p bounds), `e7_n`.
+* `UpperA4MidFarCell.far_cell`: P0-level `nmin CIfar`; for P over P0 (CIfar <= CI, nmin <= n0), every C7 C' D: exists cmin, E4Body/E7Body/E8cellMid/ETauBody at (c,d) imply `hhat <= u` on far cells (4n <= 3N).
+* `UpperA4MidNearPt` (`epsB_near`, `errN_small`), `UpperA4MidNearCell` (`Mid0Stmt`, `mid0_stmt`, `near_cell`: `3N < 4n`; needs `Km nu0 <= Kdelta`, `Cbn <= Cbuf`; CI' := Cbuf/(4 M0), buffer via `mid0_le_II`, `erem_near`).
+* `UpperA4MidFinal`: `cell_exists_ge`, `mid_core (h4 : E4) (h7 : E7) : MidCore`, `a4_regionI' (h4 : E4) (h7 : E7) : A4Concl`.
+Quantifier shape of `mid_core`: R = merge(E4,E7,ETau,E8cellMid,E8cellMidNear ranges, Rcap = <min(cap,1,nus,kTip/10), Km, 0, 0>); P0 stage: far_cell/near_cell give (nF,CIfar),(nN,Cbn);
+n0s = max(nmin,2,n0min's,ceil nF,ceil nN), Cb = max 1 Cbn, CImid = CIfar.
