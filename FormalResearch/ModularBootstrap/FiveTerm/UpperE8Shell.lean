@@ -13,8 +13,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Delta
 * `E8Cl1 … E8Cl7`: the seven clauses of `E8` (verbatim from `UpperEstimates.lean`: (i) envelope; (ii) vacuum integral;
   (iii-sign) `Π_n(0) ≥ 0`; (ii-`n_0`) `∑_{n ≤ n_0} Π_n(0) ≤ C' c^{-1/3} δ`; (iii) cell asymptotics; (iv) local quadrature;
   (v) tail), each with its monotonicity in `(C, C')`;
-* `e8_of_clauses`: `E8` from the seven clause estimates (the monotonicity of the cell-asymptotics clause (iii) is a hypothesis,
-  since it needs `coshm1 ≥ 0`, which belongs to that clause's proof).
+* `e8_of_clauses`: `E8` from the seven clause estimates (clause (iii) enters as `E8Cl5P = E8Cl5 ∧ E8Cl5Pos`,
+  carrying `coshm1 ≥ 0` on `n_0 < n ≤ 2N`, which makes it monotone in the constants for `c ≥ 1`).
 
 Class: proved (assembly).
 -/
