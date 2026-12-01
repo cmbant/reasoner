@@ -315,6 +315,13 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidProd
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCellComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCore
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNode
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShift
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidGeom
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidOv
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAll
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAux
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell8
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
