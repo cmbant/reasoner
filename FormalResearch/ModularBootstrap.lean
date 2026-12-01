@@ -357,6 +357,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBodies
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarGeo
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidSmall
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarPt
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarR
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarCell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
