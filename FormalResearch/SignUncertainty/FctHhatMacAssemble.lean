@@ -13,13 +13,11 @@ public import FormalResearch.SignUncertainty.FctHhatStmt
 
 Regime A (`hhatStmtA`, `¾δ_L ≤ L ≤ R̃(s_a)`) carries the explicit curvature term `c⁻¹ I_osc^{ĥ,D} |Δ_curv(τ₀(L̃))|`; regime B
 (`hhatStmtB`, `L ≥ R(s_a/2)`) is already in the paper's form, and the two overlap (`hhat_glue`).
-`HhatCurvAbsorb` is the paper's absorption of the curvature term into `c^{-3/2} 1_{L ≤ 144δ_L} + c^{-1/4} c^{-2} I_fl(L) +
-c⁻¹ I_fl^{ĥ}(L)(c^{-2}L^{-2} + c⁻¹ e^L)`.  The paper justifies it by "`Δ_curv` vanishes for `τ̃₀ ≥ 10τ₁`", which is false:
-`θ_D(τ) = ∫ (v(τ+z) - v(τ))/sinh(πz) dz` does not vanish outside `supp v`, and the proved tail is only
-`|Δ_curv(τ)| ≤ C τ₁⁷ τ⁻⁴` (`stripDeltaCurv_bounds`), which gives an error `≍ c^{-11/4} L^{-5/2}` above `144δ_L`, too large for the stated terms
-on `[144δ_L, c^{-3/8}]`.  So `fctHhatMac_of_curvAbsorb` is the exact reduction of `FctHhatMacStmt` to this one stated absorption.
+`HhatCurvAbsorb` is the absorption of the curvature term into the paper's error terms.  `Δ_curv` does not vanish outside
+`supp v` (`θ_D` is non-local), but `(fct:curv-tail)` (`|Δ_curv(τ)| ≤ C τ₁³` near 0, `≤ C τ₁⁷ τ⁻⁴` beyond `12 τ₁`) makes the error
+`≲ c^{-1/4} c^{-2} I_fl(L)` on the whole band; this is proved in `FctHhatCurvAbsorb` (`hhatCurvAbsorb_ce`, `fctHhatMac_ce`).
 
-Class: proved under the explicit hypothesis `HhatCurvAbsorb`.
+Class: `fctHhatMac_of_curvAbsorb` is the reduction; the absorption itself is proved in `FctHhatCurvAbsorb`.
 -/
 
 @[expose] public section

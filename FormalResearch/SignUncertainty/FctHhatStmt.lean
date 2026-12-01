@@ -51,8 +51,8 @@ def FctHhatMidStmt {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) : Prop :=
     cstar * (c⁻¹ * Real.sqrt L) - C * c ^ (-(13 / 8 : ℝ)) ≤ (hhatWarpC h c L).re
 
 /-- `(fct:hhat-mac)`, lower-bound form on the transition and macroscopic band `¾ δ_L ≤ L ≤ ¼ log c` (`sin Θ_c^{ĥ} ≥ -1`), the paper's error.  The
-term `c^{-3/2} 1_{L ≤ 144 δ_L}` is the paper's absorption of the curvature factor `1 + Δ_curv(τ̃₀)` of the saddle value; the paper's reason
-(`Δ_curv = 0` for `τ̃₀ ≥ 10 τ₁`) does not hold, see `FctHhatMacAssemble` (`HhatCurvAbsorb`). -/
+curvature factor `1 + Δ_curv(τ̃₀)` of the saddle value is absorbed by the `c^{-1/4} c^{-2} I_fl` term via `(fct:curv-tail)`
+(`hhatCurvAbsorb_ce` in `FctHhatCurvAbsorb`); proved unconditionally as `fctHhatMac_ce`. -/
 def FctHhatMacStmt {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) : Prop :=
   ∃ C c₀ : ℝ, 0 ≤ C ∧ 60 ≤ c₀ ∧ ∀ {c L : ℝ}, c₀ ≤ c →
     3 / 4 * physDelta c ≤ L → L ≤ 1 / 4 * Real.log c →
