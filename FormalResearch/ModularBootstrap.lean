@@ -473,6 +473,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceTau
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceSites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceDecomp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceL2
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailKernel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
