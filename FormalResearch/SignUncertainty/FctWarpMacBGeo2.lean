@@ -30,19 +30,19 @@ open FormalResearch.SignUncertainty.FctEdgeIbp
 
 namespace FormalResearch.SignUncertainty
 
-theorem R_geom {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {K4 : ℝ} (hK4 : 1 ≤ K4) :
+theorem R_geom (kind : StripKernelChoice) {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     ∃ q D K2 K3 c₀ : ℝ, 0 < q ∧ 0 ≤ D ∧ 0 ≤ K2 ∧ 0 ≤ K3 ∧ 16 ≤ c₀ ∧
-      ∀ {ε c α L : ℝ}, Zp K4 ε c α → c₀ ≤ c → farR K4 ε c α τa ≤ L → L ≤ 1 / 4 * Real.log c →
-        ∃ s : ℝ, τa ≤ s ∧ s ≤ 2 * c ^ (1 / 4 : ℝ) ∧ farR K4 ε c α s = L ∧
+      ∀ {ε c α L : ℝ}, Zp kind K4 ε c α → c₀ ≤ c → farRK kind K4 ε c α τa ≤ L → L ≤ 1 / 4 * Real.log c →
+        ∃ s : ℝ, τa ≤ s ∧ s ≤ 2 * c ^ (1 / 4 : ℝ) ∧ farRK kind K4 ε c α s = L ∧
           (∀ t : ℝ, τa / 2 ≤ t → t ≤ 4 * c ^ (1 / 4 : ℝ) →
-            q / t ≤ iteratedDeriv 1 (farR K4 ε c α) t ∧ iteratedDeriv 1 (farR K4 ε c α) t ≤ 2 / t ∧
-            |iteratedDeriv 2 (farR K4 ε c α) t| ≤ K2 / t ^ 2 ∧ |iteratedDeriv 3 (farR K4 ε c α) t| ≤ K3 / t ^ 3) ∧
-          (∀ t : ℝ, 0 < t → t ≤ s → q * (s - t) / s / 4 ≤ L - farR K4 ε c α t) ∧ q / 4 ≤ L ∧
-          (∀ t : ℝ, s ≤ t → min (q * (t - s) / t) (1 / 2) ≤ farR K4 ε c α t - L) ∧
-          (∀ t : ℝ, 0 < t → t ≤ s → |farR K4 ε c α t| ≤ Real.log (1 + π * s / 2) + D) := by
-  obtain ⟨q1, K2, K3, c₁, hq1, hK2, hK3, hc₁, hwin⟩ := R_window hτa hK4
-  obtain ⟨q2, c₂, hq2, hc₂, hsad⟩ := R_saddle hτa hτa8 hK4
-  obtain ⟨KR, D, c₃, hKR0, hD0, hc₃, hrel⟩ := farR_rel_bounds 0
+            q / t ≤ iteratedDeriv 1 (farRK kind K4 ε c α) t ∧ iteratedDeriv 1 (farRK kind K4 ε c α) t ≤ 2 / t ∧
+            |iteratedDeriv 2 (farRK kind K4 ε c α) t| ≤ K2 / t ^ 2 ∧ |iteratedDeriv 3 (farRK kind K4 ε c α) t| ≤ K3 / t ^ 3) ∧
+          (∀ t : ℝ, 0 < t → t ≤ s → q * (s - t) / s / 4 ≤ L - farRK kind K4 ε c α t) ∧ q / 4 ≤ L ∧
+          (∀ t : ℝ, s ≤ t → min (q * (t - s) / t) (1 / 2) ≤ farRK kind K4 ε c α t - L) ∧
+          (∀ t : ℝ, 0 < t → t ≤ s → |farRK kind K4 ε c α t| ≤ Real.log (1 + π * s / 2) + D) := by
+  obtain ⟨q1, K2, K3, c₁, hq1, hK2, hK3, hc₁, hwin⟩ := R_window kind hτa hK4
+  obtain ⟨q2, c₂, hq2, hc₂, hsad⟩ := R_saddle kind hτa hτa8 hK4
+  obtain ⟨KR, D, c₃, hKR0, hD0, hc₃, hrel⟩ := farR_rel_bounds kind 0
   set q := min q1 q2 with hq
   have hq0 : 0 < q := lt_min hq1 hq2
   have hη : 0 < q / (8 * (D + 1)) := by positivity
@@ -76,18 +76,18 @@ theorem R_geom {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {K4 : ℝ} (
   have hDD : D * (c ^ (-(1 / 4 : ℝ))) ^ 3 ≤ D := by
     calc _ ≤ D * 1 := mul_le_mul_of_nonneg_left hτ3le hD0
       _ = D := mul_one _
-  have hRm' : ∀ t : ℝ, 0 < t → |farR K4 ε c α t - uctM t| ≤ D * (c ^ (-(1 / 4 : ℝ))) ^ 3 := hRm
+  have hRm' : ∀ t : ℝ, 0 < t → |farRK kind K4 ε c α t - uctM t| ≤ D * (c ^ (-(1 / 4 : ℝ))) ^ 3 := hRm
   have hmono' : ∀ x y : ℝ, τa / 2 ≤ x → x ≤ y → y ≤ 4 * X →
-      q * (y - x) / y ≤ farR K4 ε c α y - farR K4 ε c α x := fun x y hx hxy hy => by
+      q * (y - x) / y ≤ farRK kind K4 ε c α y - farRK kind K4 ε c α x := fun x y hx hxy hy => by
     refine le_trans ?_ (hmono x y hx hxy hy)
     have hy0 : 0 < y := lt_of_lt_of_le (lt_of_lt_of_le (by positivity) hx) hxy
     exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (min_le_right _ _) (by linarith only [hxy])) hy0.le
   -- a lower bound on `R` near `τ_a/2` and the value `L`
   have hmτ : 0 < uctM (τa / 2) := uctM_pos (by positivity)
-  have hRlow : -(q / 8) ≤ farR K4 ε c α (τa / 2) := by
+  have hRlow : -(q / 8) ≤ farRK kind K4 ε c α (τa / 2) := by
     have := (abs_le.mp (hRm' (τa / 2) (by positivity))).1
     linarith only [this, hmτ, hDτ]
-  have hgapτ : q / 2 ≤ L - farR K4 ε c α (τa / 2) := by
+  have hgapτ : q / 2 ≤ L - farRK kind K4 ε c α (τa / 2) := by
     have h1 := hmono' (τa / 2) s le_rfl (by linarith only [hsa, hτa]) (by linarith only [hs2, hX2])
     rw [hsL] at h1
     have h2 : q / 2 ≤ q * (s - τa / 2) / s := by

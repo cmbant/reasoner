@@ -30,15 +30,15 @@ namespace FormalResearch.SignUncertainty
 noncomputable def binetPhase (c t : ℝ) : ℝ := (binetDiff c (Complex.I * (t : ℂ))).im
 
 /-- The effective dispersion `R̃ = R - c⁻¹ B'`, so that `Ψ' = L - R̃` for `Ψ = Φ_L + B/c`. -/
-noncomputable def farRt (K4 ε c α t : ℝ) : ℝ := farR K4 ε c α t - c⁻¹ * deriv (binetPhase c) t
+noncomputable def farRt (kind : StripKernelChoice) (K4 ε c α t : ℝ) : ℝ := farRK kind K4 ε c α t - c⁻¹ * deriv (binetPhase c) t
 
-lemma binetPhase_contDiff {c : ℝ} (hc : 1 ≤ c) : ContDiff ℝ ∞ (binetPhase c) := by
-  obtain ⟨hcd, -, -⟩ := binetImag_sharp hc
+lemma binetPhase_contDiff (kind : StripKernelChoice) {c : ℝ} (hc : 1 ≤ c) : ContDiff ℝ ∞ (binetPhase c) := by
+  obtain ⟨hcd, -, -⟩ := binetImag_sharp kind hc
   exact Complex.imCLM.contDiff.comp (hcd.of_le (by exact_mod_cast le_top))
 
-lemma iteratedDeriv_binetPhase_le {c : ℝ} (hc : 1 ≤ c) {k : ℕ} (hk : 1 ≤ k) (t : ℝ) :
+lemma iteratedDeriv_binetPhase_le (kind : StripKernelChoice) {c : ℝ} (hc : 1 ≤ c) {k : ℕ} (hk : 1 ≤ k) (t : ℝ) :
     |iteratedDeriv k (binetPhase c) t| ≤ (k.factorial : ℝ) / (12 * c) := by
-  obtain ⟨hcd, -, hb⟩ := binetImag_sharp hc
+  obtain ⟨hcd, -, hb⟩ := binetImag_sharp kind hc
   have hcd' : ContDiffOn ℝ ∞ (fun t : ℝ => binetDiff c (Complex.I * (t : ℂ))) univ :=
     (hcd.of_le (by exact_mod_cast le_top)).contDiffOn
   have := iteratedDeriv_clm_comp isOpen_univ hcd' Complex.imCLM k t (mem_univ _)
@@ -48,16 +48,16 @@ lemma iteratedDeriv_binetPhase_le {c : ℝ} (hc : 1 ≤ c) {k : ℕ} (hk : 1 ≤
   exact (Complex.abs_im_le_norm _).trans (hb k hk t)
 
 /-- **Symbol bounds of `R̃ - π²t²/12`** (same shape as `h_dev_bounds`, with `H` enlarged). -/
-theorem h_dev_tilde : ∃ (H : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ H j) ∧ 16 ≤ c₀ ∧
+theorem h_dev_tilde (kind : StripKernelChoice) : ∃ (H : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ H j) ∧ 16 ≤ c₀ ∧
     ∀ {K4 ε c α s : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 0 < s → s ≤ 1 / 10 →
-      ContDiffOn ℝ ∞ (fun t => farRt K4 ε c α t - π ^ 2 / 12 * t ^ 2) (Ioi 0) ∧
+      ContDiffOn ℝ ∞ (fun t => farRt kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) (Ioi 0) ∧
       ∀ j : ℕ, ∀ t ∈ Icc (3 * s / 4) (5 * s / 4),
-        |iteratedDeriv j (fun t => farRt K4 ε c α t - π ^ 2 / 12 * t ^ 2) t| ≤
+        |iteratedDeriv j (fun t => farRt kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) t| ≤
           (s ^ 4 + (1 + K4) * ((c ^ (-(1 / 4 : ℝ))) ^ 4 + (c ^ (-(1 / 4 : ℝ))) ^ 6 / s)) *
             H j * (s ^ j)⁻¹ := by
-  obtain ⟨H0, c₀, hH0, hc₀, hdev⟩ := h_dev_bounds
+  obtain ⟨H0, c₀, hH0, hc₀, hdev⟩ := h_dev_bounds kind
   refine ⟨fun j => H0 j + ((j + 1).factorial : ℝ) / 12, c₀,
     fun j => add_nonneg (hH0 j) (by positivity), hc₀, ?_⟩
   intro K4 ε c α s hK4 hε hc hτD hK4τ hα hs hs10
@@ -75,29 +75,29 @@ theorem h_dev_tilde : ∃ (H : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ H j) ∧
     have h2 : 0 ≤ τ₁ ^ 6 / s := by positivity
     nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ K4) (add_nonneg (pow_nonneg hτ₁0.le 4) h2),
       pow_nonneg hτ₁0.le 4]
-  have hBcd := binetPhase_contDiff hc1
+  have hBcd := binetPhase_contDiff kind hc1
   have hdB : ContDiff ℝ ∞ (deriv (binetPhase c)) := (contDiff_infty_iff_deriv.mp hBcd).2
-  have hfun : (fun t => farRt K4 ε c α t - π ^ 2 / 12 * t ^ 2) =
-      fun t => (farR K4 ε c α t - π ^ 2 / 12 * t ^ 2) - c⁻¹ * deriv (binetPhase c) t := by
+  have hfun : (fun t => farRt kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) =
+      fun t => (farRK kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) - c⁻¹ * deriv (binetPhase c) t := by
     funext t; unfold farRt; ring
   rw [hfun]
   refine ⟨hcd.sub (contDiff_const.mul hdB).contDiffOn, fun j t ht => ?_⟩
   have hs34 : 0 < 3 * s / 4 := by positivity
   have ht0 : 0 < t := by linarith [ht.1]
   have hle : (j : WithTop ℕ∞) ≤ ∞ := WithTop.coe_le_coe.mpr le_top
-  have h1 : ContDiffAt ℝ j (fun t => farR K4 ε c α t - π ^ 2 / 12 * t ^ 2) t :=
+  have h1 : ContDiffAt ℝ j (fun t => farRK kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) t :=
     (hcd.contDiffAt (isOpen_Ioi.mem_nhds ht0)).of_le hle
   have h2 : ContDiffAt ℝ j (fun t => c⁻¹ * deriv (binetPhase c) t) t :=
     (contDiff_const.mul hdB).contDiffAt.of_le hle
   rw [iteratedDeriv_fun_sub h1 h2, iteratedDeriv_const_mul_field, ← iteratedDeriv_succ']
   have hb1 := hb j t ht
-  have hb2 := iteratedDeriv_binetPhase_le hc1 (Nat.succ_pos j) t
+  have hb2 := iteratedDeriv_binetPhase_le kind hc1 (Nat.succ_pos j) t
   have hsj : 1 ≤ (s ^ j)⁻¹ := by
     rw [one_le_inv_iff₀]
     exact ⟨by positivity, pow_le_one₀ hs.le (by linarith)⟩
   have hfac : (0 : ℝ) ≤ ((j + 1).factorial : ℝ) / 12 := by positivity
-  calc |iteratedDeriv j (fun t => farR K4 ε c α t - π ^ 2 / 12 * t ^ 2) t - c⁻¹ * iteratedDeriv (j + 1) (binetPhase c) t|
-      ≤ |iteratedDeriv j (fun t => farR K4 ε c α t - π ^ 2 / 12 * t ^ 2) t| +
+  calc |iteratedDeriv j (fun t => farRK kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) t - c⁻¹ * iteratedDeriv (j + 1) (binetPhase c) t|
+      ≤ |iteratedDeriv j (fun t => farRK kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) t| +
           |c⁻¹ * iteratedDeriv (j + 1) (binetPhase c) t| := abs_sub _ _
     _ ≤ η * H0 j * (s ^ j)⁻¹ + c⁻¹ * (((j + 1).factorial : ℝ) / (12 * c)) := by
         refine add_le_add hb1 ?_

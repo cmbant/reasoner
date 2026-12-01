@@ -26,17 +26,17 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.CtO
 namespace FormalResearch.SignUncertainty
 
 /-- **Existence of the saddle** (see the module docstring). -/
-theorem saddle_exists (K4 : ℝ) (hK4 : 1 ≤ K4) :
+theorem saddle_exists (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) :
     ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {ε c α sA L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-      c ^ (-(1 / 4 : ℝ)) ≤ sA → L ≤ farRt K4 ε c α sA → 3 * physDelta c ≤ L →
-      ∃ s ∈ Icc (c ^ (-(1 / 4 : ℝ))) sA, farRt K4 ε c α s = L := by
-  obtain ⟨_, cR, _, hcR16, hRb⟩ := farR_bounds 0
-  obtain ⟨KR, D, cD, -, hD0, hcD16, hRrel⟩ := farR_rel_bounds 0
+      c ^ (-(1 / 4 : ℝ)) ≤ sA → L ≤ farRt kind K4 ε c α sA → 3 * physDelta c ≤ L →
+      ∃ s ∈ Icc (c ^ (-(1 / 4 : ℝ))) sA, farRt kind K4 ε c α s = L := by
+  obtain ⟨_, cR, _, hcR16, hRb⟩ := farR_boundsK kind 0
+  obtain ⟨KR, D, cD, -, hD0, hcD16, hRrel⟩ := farR_rel_bounds kind 0
   obtain ⟨a₀, a₁, cδ, ha₀, ha₁, hcδ1, hδ⟩ := physDelta_bounds
-  have hτD0 : 0 < (fct_comp_D_part1 StripKernelChoice.star).choose :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec.1
+  have hτD0 : 0 < (fct_comp_D_part1 kind).choose :=
+    (fct_comp_D_part1 kind).choose_spec.1
   have hK40 : 0 < K4 := by linarith only [hK4]
-  obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := (fct_comp_D_part1 StripKernelChoice.star).choose)
+  obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := (fct_comp_D_part1 kind).choose)
     (by norm_num) hτD0
   obtain ⟨M2, -, hM2⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / K4) (by norm_num) (by positivity)
   obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := min 1 (a₀ / (D + 1))) (by norm_num)
@@ -59,7 +59,7 @@ theorem saddle_exists (K4 : ℝ) (hK4 : 1 ≤ K4) :
     norm_num
   have hτ₁2 : τ₁ ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     rw [hτ₁, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
-  have hτD : τ₁ ≤ (fct_comp_D_part1 StripKernelChoice.star).choose := hM1 c hM1c
+  have hτD : τ₁ ≤ (fct_comp_D_part1 kind).choose := hM1 c hM1c
   have hK4τ : K4 * τ₁ ^ 2 ≤ 1 := by
     have := hM2 c hM2c
     rw [← hτ₁2] at this
@@ -71,25 +71,25 @@ theorem saddle_exists (K4 : ℝ) (hK4 : 1 ≤ K4) :
   have hτ₁a : τ₁ ≤ a₀ / (D + 1) := hτ₁sm.trans (min_le_right _ _)
   -- continuity of `R̃` on `(0, ∞)`
   obtain ⟨hR_cd, -, -⟩ := hRb hK4 hε hcRc hτD hK4τ hα2
-  have hRt_c : ContinuousOn (farRt K4 ε c α) (Ioi 0) := by
+  have hRt_c : ContinuousOn (farRt kind K4 ε c α) (Ioi 0) := by
     have h2 : ContinuousOn (fun t => c⁻¹ * deriv (binetPhase c) t) (Ioi 0) :=
-      (continuous_const.mul ((contDiff_infty_iff_deriv.mp (binetPhase_contDiff hc1)).2.continuous)).continuousOn
+      (continuous_const.mul ((contDiff_infty_iff_deriv.mp (binetPhase_contDiff kind hc1)).2.continuous)).continuousOn
     exact hR_cd.continuousOn.sub h2
   have hsA0 : τ₁ ≤ sA := hτs
-  have hcont : ContinuousOn (farRt K4 ε c α) (Icc τ₁ sA) :=
+  have hcont : ContinuousOn (farRt kind K4 ε c α) (Icc τ₁ sA) :=
     hRt_c.mono fun t ht => lt_of_lt_of_le hτ₁0 ht.1
   -- the value at `τ₁`
   obtain ⟨hRm, -⟩ := hRrel hK4 hε hcDc hτD hK4τ hα2
   have h1 := hRm τ₁ hτ₁0
   have hB1 : |deriv (binetPhase c) τ₁| ≤ 1 / (12 * c) := by
-    have := iteratedDeriv_binetPhase_le hc1 (le_refl 1) τ₁
+    have := iteratedDeriv_binetPhase_le kind hc1 (le_refl 1) τ₁
     rw [iteratedDeriv_one] at this
     simpa using this
   have hδL := (hδ c hcδc).1
   rw [← hτ₁2] at hδL
   have hδdef : physDelta c = uctM τ₁ := rfl
-  have hfτ : farRt K4 ε c α τ₁ ≤ 2 * physDelta c := by
-    have h3 : farRt K4 ε c α τ₁ ≤ uctM τ₁ + D * τ₁ ^ 3 + c⁻¹ * (1 / (12 * c)) := by
+  have hfτ : farRt kind K4 ε c α τ₁ ≤ 2 * physDelta c := by
+    have h3 : farRt kind K4 ε c α τ₁ ≤ uctM τ₁ + D * τ₁ ^ 3 + c⁻¹ * (1 / (12 * c)) := by
       unfold farRt
       have h4 := (abs_le.mp h1).2
       have h5 : -(c⁻¹ * deriv (binetPhase c) τ₁) ≤ c⁻¹ * (1 / (12 * c)) := by
@@ -112,10 +112,10 @@ theorem saddle_exists (K4 : ℝ) (hK4 : 1 ≤ K4) :
     have h9 : uctM τ₁ = physDelta c := rfl
     nlinarith only [h3, h6, hδL, h9]
   -- the value at `s_A`
-  have hlow : farRt K4 ε c α τ₁ ≤ L := by
+  have hlow : farRt kind K4 ε c α τ₁ ≤ L := by
     have hpos : 0 < a₀ * τ₁ ^ 2 := by positivity
     linarith only [hfτ, hL3, hδL, hpos]
-  have hmem : L ∈ Icc (farRt K4 ε c α τ₁) (farRt K4 ε c α sA) := ⟨hlow, hLs⟩
+  have hmem : L ∈ Icc (farRt kind K4 ε c α τ₁) (farRt kind K4 ε c α sA) := ⟨hlow, hLs⟩
   obtain ⟨s, hs, hsL⟩ := intermediate_value_Icc hsA0 hcont hmem
   exact ⟨s, hs, hsL⟩
 

@@ -67,20 +67,20 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
       (∀ j, 0 ≤ Kρ j) ∧
       ∀ {ε c α L1 s : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
         |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sA →
-        π ^ 2 * s ^ 2 / 24 ≤ farRt K4 ε c α s ∧ farRt K4 ε c α s ≤ π ^ 2 * s ^ 2 / 8 ∧
-        |farRt K4 ε c α s - π ^ 2 * s ^ 2 / 12| ≤ θ0 * s ^ 2 ∧
+        π ^ 2 * s ^ 2 / 24 ≤ farRt StripKernelChoice.star K4 ε c α s ∧ farRt StripKernelChoice.star K4 ε c α s ≤ π ^ 2 * s ^ 2 / 8 ∧
+        |farRt StripKernelChoice.star K4 ε c α s - π ^ 2 * s ^ 2 / 12| ≤ θ0 * s ^ 2 ∧
         ∃ (ρ : ℝ → ℝ) (μ : ℝ), ContDiff ℝ ∞ ρ ∧ (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) ∧ (∀ τ, s / 8 < |τ - s| → ρ τ = 0) ∧
           (∀ τ, |τ - s| ≤ w₁ * s → ρ τ = 1) ∧ (∀ j : ℕ, ∀ τ : ℝ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) ∧
-          μ = c * s ^ 2 * deriv (farRt K4 ε c α) s ∧ π ^ 2 * c * s ^ 3 / 16 ≤ μ ∧
+          μ = c * s ^ 2 * deriv (farRt StripKernelChoice.star K4 ε c α) s ∧ π ^ 2 * c * s ^ 3 / 16 ≤ μ ∧
           ‖∫ τ in Ioi (0 : ℝ), ((ρ τ : ℝ) : ℂ) *
-              (Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) +
-                (farRt K4 ε c α s - L1) * τ) - π / 4 : ℝ) : ℂ)) * concreteEdgeAmp K4 c L1 α τ)‖ ≤
+              (Complex.exp (Complex.I * ((c * (concretePhiTildeK StripKernelChoice.star K4 ε c τ (L1, α) +
+                (farRt StripKernelChoice.star K4 ε c α s - L1) * τ) - π / 4 : ℝ) : ℂ)) * concreteEdgeAmpK StripKernelChoice.star K4 c L1 α τ)‖ ≤
             s * ampE K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) *
               (1 - 5 / (2 * μ ^ 2) +
                 K * ((s ^ 4 + (1 + K4) * ((c ^ (-(1 / 4 : ℝ))) ^ 4 + (c ^ (-(1 / 4 : ℝ))) ^ 6 / s)) /
-                    farRt K4 ε c α s + (s ^ 2 + (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹)) / μ ^ 2 +
+                    farRt StripKernelChoice.star K4 ε c α s + (s ^ 2 + (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹)) / μ ^ 2 +
                 K' / μ ^ 4 + K'' * ((KL + 1) * s ^ 6) / μ) := by
-  obtain ⟨H, cH, hH0, hcH, hHdev⟩ := h_dev_tilde
+  obtain ⟨H, cH, hH0, hcH, hHdev⟩ := h_dev_tilde StripKernelChoice.star
   obtain ⟨A, cA, hA0, hcA, hψ⟩ := ampPsi_dev
   obtain ⟨Kg, hKg0, hKg⟩ := deviation_G A hA0
   obtain ⟨Az, cz, hAz0, hcz, hζ⟩ := zetaM_dev
@@ -162,9 +162,9 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
   have hη_le : η ≤ 2 * ε₁ * s ^ 2 := eta_le_aux hK4 hτ₁0 hτs hs10 hs2 hτ₁sq
   -- the dispersion deviation `h = R̃ - π² t² / 12`
   obtain ⟨hh_cd, hh_b⟩ := hHdev hK4 hε hcHc hτD hK4τ hα hs0 hs10
-  set h : ℝ → ℝ := fun t => farRt K4 ε c α t - π ^ 2 / 12 * t ^ 2 with hh
+  set h : ℝ → ℝ := fun t => farRt StripKernelChoice.star K4 ε c α t - π ^ 2 / 12 * t ^ 2 with hh
   have hh_b' : ∀ j : ℕ, ∀ t ∈ Icc (3 * s / 4) (5 * s / 4), |iteratedDeriv j h t| ≤ η * H j * (s ^ j)⁻¹ := hh_b
-  set L : ℝ := farRt K4 ε c α s with hLdef
+  set L : ℝ := farRt StripKernelChoice.star K4 ε c α s with hLdef
   have hLh : L = π ^ 2 / 12 * s ^ 2 + h s := by simp only [hh, hLdef]; ring
   have hsI : s ∈ Icc (3 * s / 4) (5 * s / 4) := ⟨by linarith, by linarith⟩
   have hhs : |h s| ≤ η * H 0 := by
@@ -351,19 +351,19 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
   obtain ⟨hρcd, hρ01, hρ0, hρ1, hρd⟩ := hρ hFcd hF1 hδF0 hδF1 hδK hFb'
   set ρ0 : ℝ → ℝ := saddleCut w χ (phaseOfF F) with hρ0def
   -- `μ = c s² R̃'(s)`
-  have hRt : ∀ t : ℝ, 0 < t → farRt K4 ε c α t = π ^ 2 / 12 * t ^ 2 + h t := by
+  have hRt : ∀ t : ℝ, 0 < t → farRt StripKernelChoice.star K4 ε c α t = π ^ 2 / 12 * t ^ 2 + h t := by
     intro t _; simp only [hh]; ring
   have hhd : DifferentiableAt ℝ h s := (hh_cd.contDiffAt (isOpen_Ioi.mem_nhds hs0)).differentiableAt (by simp)
   have hmu := mu_identity hs0 hL0.ne' hRt hLh hhd hFeq
-  have hμeq : μ = c * s ^ 2 * deriv (farRt K4 ε c α) s := by
+  have hμeq : μ = c * s ^ 2 * deriv (farRt StripKernelChoice.star K4 ε c α) s := by
     rw [hμ]
     calc c * s * L * (2 + deriv F 1) = c * s * (L * (2 + deriv F 1)) := by ring
-      _ = c * s * (s * deriv (farRt K4 ε c α) s) := by rw [hmu]
-      _ = c * s ^ 2 * deriv (farRt K4 ε c α) s := by ring
+      _ = c * s * (s * deriv (farRt StripKernelChoice.star K4 ε c α) s) := by rw [hmu]
+      _ = c * s ^ 2 * deriv (farRt StripKernelChoice.star K4 ε c α) s := by ring
   -- the phase identity
-  have hΨ : ∀ t : ℝ, 0 < t → HasDerivAt (sadPhase K4 ε c L1 α L) (L - farRt K4 ε c α t) t :=
-    fun t ht => sadPhase_hasDerivAt hK4 hc1 hτD ht
-  have hphase : ∀ y ∈ win0, c * (sadPhase K4 ε c L1 α L (s * y) - sadPhase K4 ε c L1 α L s) =
+  have hΨ : ∀ t : ℝ, 0 < t → HasDerivAt (sadPhase StripKernelChoice.star K4 ε c L1 α L) (L - farRt StripKernelChoice.star K4 ε c α t) t :=
+    fun t ht => sadPhase_hasDerivAt StripKernelChoice.star hK4 hc1 hτD ht
+  have hphase : ∀ y ∈ win0, c * (sadPhase StripKernelChoice.star K4 ε c L1 α L (s * y) - sadPhase StripKernelChoice.star K4 ε c L1 α L s) =
       μ * phaseOfF F y := by
     intro y hy
     have h1 := phase_identity hs0 hL0.ne' hΨ hRt hLh hh_cd.continuousOn hFeq hy
@@ -372,9 +372,9 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
     rw [h1, hμ]
     field_simp
   -- the pointwise identity of the integrand on the saddle window
-  set Φc : ℝ → ℝ := fun τ => concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ with hΦc
+  set Φc : ℝ → ℝ := fun τ => concretePhiTildeK StripKernelChoice.star K4 ε c τ (L1, α) + (L - L1) * τ with hΦc
   set g : ℝ → ℂ := fun τ => Complex.exp (Complex.I * ((c * Φc τ - π / 4 : ℝ) : ℂ)) *
-    concreteEdgeAmp K4 c L1 α τ with hg
+    concreteEdgeAmpK StripKernelChoice.star K4 c L1 α τ with hg
   have hψs : |ampPsi K4 c α s| ≤ 1 / 2 := by
     have h1 := hψb 0 s hsI
     simp only [iteratedDeriv_zero, pow_zero, inv_one, mul_one] at h1
@@ -394,7 +394,7 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
     have : zetaM c L1 s = -1 := by linear_combination h0
     rw [this, norm_neg, norm_one] at hζs
     linarith only [hζs]
-  set κ : ℂ := Complex.exp (Complex.I * ((c * sadPhase K4 ε c L1 α L s - π / 4 : ℝ) : ℂ)) *
+  set κ : ℂ := Complex.exp (Complex.I * ((c * sadPhase StripKernelChoice.star K4 ε c L1 α L s - π / 4 : ℝ) : ℂ)) *
     ((ampE K4 c α s : ℝ) : ℂ) * (1 + zetaM c L1 s) with hκ
   have hpt : ∀ y : ℝ, ρ0 y ≠ 0 → g (s * y) = κ * ((((G y : ℝ) : ℂ) + (θW : ℂ) * W y) *
       Complex.exp (Complex.I * ((μ * phaseOfF F y : ℝ) : ℂ))) := by
@@ -419,14 +419,14 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
       field_simp
     -- the phase
     have hreal : (c * Φc (s * y) - π / 4) + binetPhase c (s * y) =
-        (c * sadPhase K4 ε c L1 α L s - π / 4) + μ * phaseOfF F y := by
+        (c * sadPhase StripKernelChoice.star K4 ε c L1 α L s - π / 4) + μ * phaseOfF F y := by
       have h1 := hphase y hyw0
-      have h2 : c * sadPhase K4 ε c L1 α L (s * y) = c * Φc (s * y) + binetPhase c (s * y) := by
+      have h2 : c * sadPhase StripKernelChoice.star K4 ε c L1 α L (s * y) = c * Φc (s * y) + binetPhase c (s * y) := by
         unfold sadPhase; simp only [hΦc]; field_simp
       linarith only [h1, h2]
     have hex : Complex.exp (Complex.I * ((c * Φc (s * y) - π / 4 : ℝ) : ℂ)) *
         Complex.exp (Complex.I * ((binetPhase c (s * y) : ℝ) : ℂ)) =
-        Complex.exp (Complex.I * ((c * sadPhase K4 ε c L1 α L s - π / 4 : ℝ) : ℂ)) *
+        Complex.exp (Complex.I * ((c * sadPhase StripKernelChoice.star K4 ε c L1 α L s - π / 4 : ℝ) : ℂ)) *
           Complex.exp (Complex.I * ((μ * phaseOfF F y : ℝ) : ℂ)) := by
       rw [← Complex.exp_add, ← Complex.exp_add]
       congr 1
@@ -440,7 +440,7 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
       field_simp
       ring
     show Complex.exp (Complex.I * ((c * Φc (s * y) - π / 4 : ℝ) : ℂ)) *
-      concreteEdgeAmp K4 c L1 α (s * y) = _
+      concreteEdgeAmpK StripKernelChoice.star K4 c L1 α (s * y) = _
     rw [hedge, hE]
     calc Complex.exp (Complex.I * ((c * Φc (s * y) - π / 4 : ℝ) : ℂ)) *
           (((ampE K4 c α s * G y : ℝ) : ℂ) * Complex.exp (Complex.I * ((binetPhase c (s * y) : ℝ) : ℂ)) *

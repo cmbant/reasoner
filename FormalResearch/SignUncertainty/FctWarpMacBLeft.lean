@@ -32,7 +32,7 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.Fct
 namespace FormalResearch.SignUncertainty
 
 /-- Even extension of a phase `P` on `(0,∞)` with `P' ≥ u'/4` and symbol bounds: the shoulder-IBP phase hypotheses. -/
-lemma even_phase_hyps {P : ℝ → ℝ} {u' : ℝ} {n : ℕ} {K : ℕ → ℝ} (hP_cd : ContDiffOn ℝ ∞ P (Ioi 0))
+lemma even_phase_hyps (kind : StripKernelChoice) {P : ℝ → ℝ} {u' : ℝ} {n : ℕ} {K : ℕ → ℝ} (hP_cd : ContDiffOn ℝ ∞ P (Ioi 0))
     (hlb : ∀ t : ℝ, 0 < t → u' / 4 ≤ deriv P t)
     (hrel : ∀ k, 1 ≤ k → k ≤ n → ∀ t : ℝ, 0 < t →
       |iteratedDeriv (k + 1) P t| ≤ K k * edgeW t ^ (-(k : ℤ)) * |deriv P t|) :
@@ -51,7 +51,7 @@ lemma even_phase_hyps {P : ℝ → ℝ} {u' : ℝ} {n : ℕ} {K : ℕ → ℝ} (
     have := farEven_deriv_abs (P := P) 1 hτ
     rw [iteratedDeriv_one, iteratedDeriv_one] at this
     exact this
-  refine ⟨farEven_contDiffOn (hP_cd.of_le (WithTop.coe_le_coe.mpr le_top)), fun τ hτ => ?_, fun k hk1 hkn τ hτ => ?_⟩
+  refine ⟨farEven_contDiffOnK kind (hP_cd.of_le (WithTop.coe_le_coe.mpr le_top)), fun τ hτ => ?_, fun k hk1 hkn τ hτ => ?_⟩
   · rw [hd1 τ hτ]
     exact (hlb |τ| (abs_pos.mpr hτ)).trans (le_abs_self _)
   · rw [farEven_deriv_abs (P := P) (k + 1) hτ, hd1 τ hτ, ← hw_abs τ]
@@ -114,25 +114,25 @@ lemma left_arith {z c u u0 u' Ce Cs A : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) (hc : 
 
 set_option maxHeartbeats 1600000 in
 /-- **The left piece** (see the module docstring). -/
-theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D)
+theorem leftPiece (kind : StripKernelChoice) {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D)
     (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :
-    ∃ Cl c₀ : ℝ, 0 ≤ Cl ∧ 64 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp K4 ε c α → c₀ ≤ c →
+    ∃ Cl c₀ : ℝ, 0 ≤ Cl ∧ 64 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp kind K4 ε c α → c₀ ≤ c →
       |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) →
       (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) → (∀ τ, κ * s < |τ - s| → ρ τ = 0) →
       (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
-      (∀ t : ℝ, 0 < t → t ≤ s → q * (s - t) / s / 4 ≤ L - farR K4 ε c α t) → q / 4 ≤ L →
-      (∀ t : ℝ, 0 < t → t ≤ s → |farR K4 ε c α t| ≤ Real.log (1 + π * s / 2) + D) →
-      ‖(∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ *
-            Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))) -
+      (∀ t : ℝ, 0 < t → t ≤ s → q * (s - t) / s / 4 ≤ L - farRK kind K4 ε c α t) → q / 4 ≤ L →
+      (∀ t : ℝ, 0 < t → t ≤ s → |farRK kind K4 ε c α t| ≤ Real.log (1 + π * s / 2) + D) →
+      ‖(∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ *
+            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))) -
           ((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) *
             (Real.sqrt (π / (c * (L - ctTheta1 ε / c))) : ℂ))‖ ≤
         Cl * c ^ (-(8 / 5 : ℝ)) + (π ^ 2 / 6) * Real.sqrt π * (c * (L - ctTheta1 ε / c)) ^ (-(3 / 2 : ℝ)) := by
   have hLm : 0 < 4 * q * w ^ 2 := by positivity
   set Lm : ℝ := 4 * q * w ^ 2 with hLmdef
-  obtain ⟨Kg, cg, hKg0, hcg16, hglob⟩ := R_glob 6 hK4
-  obtain ⟨Kb, cb, hKb0, hcb, hbd⟩ := farR_bounds 0
-  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := warpEdgeAmp_symbol 6
-  obtain ⟨Ce, ce, hCe0, hce64, hpt⟩ := farEnd_pointwise
+  obtain ⟨Kg, cg, hKg0, hcg16, hglob⟩ := R_glob kind 6 hK4
+  obtain ⟨Kb, cb, hKb0, hcb, hbd⟩ := farR_boundsK kind 0
+  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := warpEdgeAmp_symbolK kind 6
+  obtain ⟨Ce, ce, hCe0, hce64, hpt⟩ := farEnd_pointwiseK kind
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound
   have hKlam0 : ∀ j, 0 ≤ (1 / (4 * w)) ^ j * Kρ j := fun j => mul_nonneg (by positivity) (hKρ j)
   set G : ℝ := π / 2 + D / τa with hG
@@ -142,7 +142,7 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
   have hBf0 : ∀ j, 0 ≤ Bf j := fun j => by
     have := hKlam0 j
     simp only [hBf]; positivity
-  obtain ⟨Ks, hKs0, hsurg⟩ := macP_surgery2 6 (KR := fun _ => Kg / Lm) (B := Bf)
+  obtain ⟨Ks, hKs0, hsurg⟩ := macP_surgery2 kind 6 (KR := fun _ => Kg / Lm) (B := Bf)
     (fun _ => div_nonneg hKg0 hLm.le) hBf0
   obtain ⟨Cs, hCs0, hcusp⟩ := cusp_halfline_estimate (K := Ks) hKs0
   have hev : ∀ {p η : ℝ}, 0 < p → 0 < η → ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ c : ℝ, c₀ ≤ c → c ^ (-p) ≤ η :=
@@ -211,7 +211,7 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
       have := hKlam0 j; positivity
     simp only [hBf]; linarith only [this]
   have hΛb : ∀ j, 1 ≤ j → j ≤ 6 → ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) →
-      |iteratedDeriv j Λ t| * |farR K4 ε c α t| ≤ Bf j * Lm * edgeW t ^ (-(j : ℤ)) := by
+      |iteratedDeriv j Λ t| * |farRK kind K4 ε c α t| ≤ Bf j * Lm * edgeW t ^ (-(j : ℤ)) := by
     intro j hj1 hj6 t ht htT
     have hts : t ≤ s := htT.trans (by nlinarith only [hs0, sq_nonneg w])
     have hΛj := lamCut_sharp hs0 hw hKρ hρcd h1 hρb hj1 t
@@ -238,7 +238,7 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
       rw [e]; linarith only [this]
     have hone : (1 : ℝ) ≤ edgeW t ^ (-(j : ℤ)) := one_le_edgeW_inv ht.ne' j
     have hBL : 0 ≤ Bf j * Lm := mul_nonneg (hBf0 j) hLm.le
-    calc |iteratedDeriv j Λ t| * |farR K4 ε c α t|
+    calc |iteratedDeriv j Λ t| * |farRK kind K4 ε c α t|
         ≤ ((1 / (4 * w)) ^ j * Kρ j * (s ^ j)⁻¹) * (G * s) :=
           mul_le_mul hΛj (hRt.trans (by linarith only [hlog, hGs])) (abs_nonneg _)
             (mul_nonneg hKl (inv_nonneg.mpr (by positivity)))
@@ -250,12 +250,12 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
       _ ≤ Bf j * Lm * edgeW t ^ (-(j : ℤ)) := le_mul_of_one_le_right hBL hone
   have hRcd := (hbd hK4 hZ.hε hccb hZ.hτD hZ.hK4τ hα2).1
   have hRi : ∀ i, 1 ≤ i → i ≤ 6 → ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) →
-      |iteratedDeriv i (farR K4 ε c α) t| ≤ (fun _ : ℕ => Kg / Lm) i * Lm * edgeW t ^ (-(i : ℤ)) := by
+      |iteratedDeriv i (farRK kind K4 ε c α) t| ≤ (fun _ : ℕ => Kg / Lm) i * Lm * edgeW t ^ (-(i : ℤ)) := by
     intro i hi1 hi6 t ht _
     simp only []
     rw [div_mul_cancel₀ _ hLm.ne']
     exact hglob hZ hccg i hi1 hi6 t ht
-  have hRlow : ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) → farR K4 ε c α t ≤ L - Lm / 4 := by
+  have hRlow : ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) → farRK kind K4 ε c α t ≤ L - Lm / 4 := by
     intro t ht htT
     have hts : t ≤ s := htT.trans (by nlinarith only [hs0, sq_nonneg w])
     have h := hgap t ht hts
@@ -273,7 +273,7 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
   obtain ⟨hP_cd, hP_eq, hP_ge, hP_rel⟩ := hsurg (ε := ε) (α := α) (L1 := L1) (L := L) (T := s * (1 - 3 * w / 4))
     (T' := s * (1 - 4 * w ^ 2)) (Lm := Lm) (Λ := Λ) hK4 hc0 hZ.hτD hT0 hLm.le hLmL hΛcd hΛ0 hΛ1 hΛ01 hΛa hΛb
     hRcd hRi hRlow
-  obtain ⟨hΦh_cd, hΦh_lb, hΦh_rel⟩ := even_phase_hyps (P := macP Λ K4 ε c L1 α L) (u' := Lm) (n := 6) (K := Ks)
+  obtain ⟨hΦh_cd, hΦh_lb, hΦh_rel⟩ := even_phase_hyps kind (P := macP kind Λ K4 ε c L1 α L) (u' := Lm) (n := 6) (K := Ks)
     hP_cd hP_ge hP_rel
   -- the cusp estimate
   set u : ℝ := L - ctTheta1 ε / c with hudef
@@ -289,15 +289,15 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
     have := (abs_le.mp hθc).2
     linarith only [this, hLq]
   have hu0 : 0 < u := lt_of_lt_of_le (by positivity) hu0'
-  have hΦc := farPhi_continuousOn (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hc0 hZ.hτD
+  have hΦc := farPhi_continuousOnK kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hc0 hZ.hτD
   have hcut1 : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r → cutL s ρ τ = 1 := by
     intro τ hτ hτr
     have hτs : τ < s := by linarith only [hτr, hr_tau, hτas, hτa]
     have : ρ τ = 0 := h0 τ (by rw [abs_of_neg (by linarith only [hτs])]; nlinarith only [hτr, hr_tau, hτas, hτa, hκ, hs0])
     simp [cutL, hτs, this]
   have hend : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r →
-      ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ) τ *
-            Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
+      ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ) τ *
+            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
           farModelAmp τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ))‖ ≤
         τ ^ (-(1 / 2 : ℝ)) * (Ce * (c * (2 * r) ^ 3 + (2 * r) ^ 2 + 2 * r / c)) := by
     intro τ hτ hτr
@@ -319,9 +319,9 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
       simp [cutL, hτs, this]
     · simp [cutL, hτs]
   have htail : ∫ τ in Ioi (s * (1 - 3 * w / 4)),
-      ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ) τ‖ ≤ 0 := by
+      ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ) τ‖ ≤ 0 := by
     have : ∫ τ in Ioi (s * (1 - 3 * w / 4)),
-        ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ) τ‖ = 0 := by
+        ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ) τ‖ = 0 := by
       rw [setIntegral_congr_fun measurableSet_Ioi (g := fun _ => (0 : ℝ))]
       · simp
       · intro τ hτ
@@ -329,9 +329,9 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
     rw [this]
   have hcus := hcusp (c := c) (u := u) (u' := Lm) (r := r) (T := s * (1 - 3 * w / 4)) (A := A1)
     (Ke := Ce * (c * (2 * r) ^ 3 + (2 * r) ^ 2 + 2 * r / c)) (Et := 0)
-    (a := fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ)
-    (Φ := fun τ => concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ)
-    (Φh := fun σ : ℝ => if 0 ≤ σ then macP Λ K4 ε c L1 α L σ else macP Λ K4 ε c L1 α L (-σ))
+    (a := fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ)
+    (Φ := fun τ => concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ)
+    (Φh := fun σ : ℝ => if 0 ≤ σ then macP kind Λ K4 ε c L1 α L σ else macP kind Λ K4 ε c L1 α L (-σ))
     hc0 hu0 hLm hr0 hr1 hT0.le hA10 (by positivity) ha1cd ha1bd hΦc
     (hΦh_cd.mono fun τ hτ => (abs_pos.mp (hr0.trans hτ)))
     (fun τ hτ => by
@@ -351,8 +351,8 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
     rw [mul_assoc]
   rw [hN] at hcus
   have hfin := norm_sub_le_norm_sub_add_norm_sub
-    (∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ *
-        Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)))
+    (∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ *
+        Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)))
     (∫ τ in Ioi (0 : ℝ), farModelAmp τ * Complex.exp (Complex.I * (((c * u) * τ : ℝ) : ℂ)))
     (((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) * (Real.sqrt (π / (c * u)) : ℂ)))
   refine hfin.trans (add_le_add ?_ hMod)

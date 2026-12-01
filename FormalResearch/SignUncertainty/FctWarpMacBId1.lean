@@ -28,11 +28,11 @@ open FormalResearch.SignUncertainty.FctSym
 namespace FormalResearch.SignUncertainty
 
 lemma amp_norm_eq {K4 c L1 α s : ℝ} (hs : 0 < s) :
-    ‖concreteEdgeAmp K4 c L1 α s‖ =
+    ‖concreteEdgeAmpK StripKernelChoice.star K4 c L1 α s‖ =
       Real.exp ((binetDiff c (Complex.I * (s : ℂ))).re + vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) s) *
         (uctM s * ‖uctHstar (Complex.I * (s : ℂ))‖ / Real.sqrt (6 / π ^ 2 * uctMderiv s)) *
         ‖1 + zetaM c L1 s‖ := by
-  simp only [concreteEdgeAmp, concreteEdgeAmpK, stripH0]
+  simp only [concreteEdgeAmpK, concreteEdgeAmpK, stripH0]
   rw [zetaM_eq]
   simp only [norm_mul, Complex.norm_exp, Complex.add_re, Complex.ofReal_re, Complex.norm_real, Real.norm_eq_abs]
   congr 2

@@ -37,10 +37,10 @@ noncomputable def ampX (K4 c α t : ℝ) : ℝ :=
 noncomputable def ampPsi (K4 c α t : ℝ) : ℝ := warpG t / (π ^ 2 / 12) * Real.exp (ampX K4 c α t) - 1
 
 /-- `Re binetDiff c (it) ∈ SymW (0, 1/8] (c⁻¹)`. -/
-lemma binetRe_symW {c : ℝ} (hc : 1 ≤ c) :
+lemma binetRe_symW (kind : StripKernelChoice) {c : ℝ} (hc : 1 ≤ c) :
     SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => c⁻¹) (fun r => (r.factorial : ℝ) / 12)
       (fun t => (binetDiff c (Complex.I * (t : ℂ))).re) := by
-  obtain ⟨hcd, h0, hk⟩ := binetImag_sharp hc
+  obtain ⟨hcd, h0, hk⟩ := binetImag_sharp kind hc
   have hc0 : 0 < c := by linarith
   have hcd' : ContDiff ℝ ∞ (fun t : ℝ => binetDiff c (Complex.I * (t : ℂ))) := hcd.of_le le_top
   refine ⟨fun x hx => hx.1, ⟨univ, isOpen_univ, subset_univ _,
@@ -69,8 +69,8 @@ lemma ampX_symW : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16
     c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
     SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹) K (ampX K4 c α) := by
-  obtain ⟨Mv, hMv0, hMv⟩ := v_sharp
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos 0
+  obtain ⟨Mv, hMv0, hMv⟩ := v_sharp StripKernelChoice.star
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_posK StripKernelChoice.star 0
   refine ⟨fun r => (r.factorial : ℝ) / 12 + Mv r, fun r => add_nonneg (by positivity) (hMv0 r), 16, le_rfl, ?_⟩
   intro K4 c α hK4 hc hτD hK4τ hα
   have hc1 : 1 ≤ c := by linarith only [hc]
@@ -80,7 +80,7 @@ lemma ampX_symW : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16
     have : 0 ≤ τ₁ ^ 2 := sq_nonneg _
     linarith only [hα, this]
   obtain ⟨hv_cd, -, -, -, -⟩ := hv_th hK4 hc1 hτD hK4τ hα2
-  have hbin := binetRe_symW hc1
+  have hbin := binetRe_symW StripKernelChoice.star hc1
   have hv : SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => τ₁ ^ 2) Mv (vTotal StripKernelChoice.star K4 c α τ₁) :=
     ⟨fun x hx => hx.1, ⟨univ, isOpen_univ, subset_univ _, hv_cd.contDiffOn⟩, hMv0,
       fun x _ => by positivity, fun r x hx => by
@@ -151,12 +151,12 @@ theorem ampPsi_dev : ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 
       have : 0 ≤ a * x ^ 2 := by positivity
       linarith only [this]) (fun r => le_rfl))
   have hXcd : ContDiff ℝ ∞ (ampX K4 c α) := by
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos 0
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_posK StripKernelChoice.star 0
     have hα2 : |α| ≤ 2 * τ₁ ^ 2 := by
       have : 0 ≤ τ₁ ^ 2 := sq_nonneg _
       linarith only [hα, this]
     obtain ⟨hv_cd, -, -, -, -⟩ := hv_th hK4 hc1 hτD hK4τ hα2
-    obtain ⟨hbcd, -, -⟩ := binetImag_sharp hc1
+    obtain ⟨hbcd, -, -⟩ := binetImag_sharp StripKernelChoice.star hc1
     exact (Complex.reCLM.contDiff.comp (hbcd.of_le le_top)).add hv_cd
   have hψcd : ContDiffOn ℝ ∞ (ampPsi K4 c α) (Ioo 0 (1 / 4)) := by
     unfold ampPsi

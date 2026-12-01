@@ -34,37 +34,37 @@ open FormalResearch.SignUncertainty.FctSym FormalResearch.SignUncertainty.FctEdg
 namespace FormalResearch.SignUncertainty
 
 set_option maxHeartbeats 3200000 in
-theorem macLeft (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 48) (Kρ : ℕ → ℝ)
+theorem macLeft (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 48) (Kρ : ℕ → ℝ)
     (hKρ : ∀ j, 0 ≤ Kρ j) (KL : ℝ) :
     ∃ C sB c₀ : ℝ, 0 ≤ C ∧ 0 < sB ∧ sB ≤ 1 / 10 ∧ 1048576 ≤ c₀ ∧
       ∀ {ε c L1 α s L u : ℝ} {ρ : ℝ → ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
         |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sB → L = farRt K4 ε c α s → 3 * physDelta c ≤ L →
+        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sB → L = farRt kind K4 ε c α s → 3 * physDelta c ≤ L →
         u = L - ctTheta1 ε / c →
         ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) → (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) →
         (∀ τ, s / 8 < |τ - s| → ρ τ = 0) → (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
         ‖(∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) *
-              (Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
-                concreteEdgeAmp K4 c L1 α τ)) -
+              (Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
+                concreteEdgeAmpK kind K4 c L1 α τ)) -
             (((π ^ 2 / 12) * Real.sqrt (π / (c * u)) * (1 - 5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ)) : ℝ) : ℂ)‖ ≤
           C * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹)) := by
-  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := warpEdgeAmp_symbol 81
-  obtain ⟨KR, D, cD, hKR0, hD0, hcD16, hRrel⟩ := farR_rel_bounds 81
-  obtain ⟨KRb, cR, hKRb0, hcR16, hRb⟩ := farR_bounds 81
+  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := warpEdgeAmp_symbolK kind 81
+  obtain ⟨KR, D, cD, hKR0, hD0, hcD16, hRrel⟩ := farR_rel_bounds kind 81
+  obtain ⟨KRb, cR, hKRb0, hcR16, hRb⟩ := farR_boundsK kind 81
   have hwg0 : 0 < 8 * w ^ 2 := by positivity
   have hwg1 : 8 * w ^ 2 ≤ 1 / 48 := by nlinarith only [hw0, hw1]
-  obtain ⟨sB, cG, hsB0, hsB1, hcG16, hgeo⟩ := saddle_geo K4 hK4 (8 * w ^ 2) hwg0 hwg1
+  obtain ⟨sB, cG, hsB0, hsB1, hcG16, hgeo⟩ := saddle_geo kind K4 hK4 (8 * w ^ 2) hwg0 hwg1
   have hKR'0 : ∀ k, 0 ≤ KR k / (8 * w ^ 2) := fun k => div_nonneg (hKR0 k) hwg0.le
   have hB0 : ∀ j, 0 ≤ (1 / (4 * w)) ^ j * Kρ j + 1 := fun j => by
     have := hKρ j; positivity
-  obtain ⟨Ks, hKs0, hsurg⟩ := macP_surgery 81 hKR'0 hB0
-  obtain ⟨C0, c0, hC0, hc0, hmac⟩ := macEnd_cut_estimate_lam hKs0
+  obtain ⟨Ks, hKs0, hsurg⟩ := macP_surgery kind 81 hKR'0 hB0
+  obtain ⟨C0, c0, hC0, hc0, hmac⟩ := macEnd_cut_estimate_lam kind hKs0
   obtain ⟨Kq, hKq⟩ := uctM_sub_quad_symW
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound
-  have hτD0 : 0 < (fct_comp_D_part1 StripKernelChoice.star).choose :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec.1
+  have hτD0 : 0 < (fct_comp_D_part1 kind).choose :=
+    (fct_comp_D_part1 kind).choose_spec.1
   have hK40 : 0 < K4 := by linarith only [hK4]
-  obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := (fct_comp_D_part1 StripKernelChoice.star).choose)
+  obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := (fct_comp_D_part1 kind).choose)
     (by norm_num) hτD0
   obtain ⟨M2, -, hM2⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / K4) (by norm_num) (by positivity)
   obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (1 / 6 : ℝ)) (η := 3 / (|KL| + 1)) (by norm_num) (by positivity)
@@ -88,7 +88,7 @@ theorem macLeft (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤
   have hτ₁0 : 0 < τ₁ := Real.rpow_pos_of_pos hc0' _
   have hτ₁2 : τ₁ ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     rw [hτ₁, ← Real.rpow_natCast, ← Real.rpow_mul hc0'.le]; norm_num
-  have hτD : τ₁ ≤ (fct_comp_D_part1 StripKernelChoice.star).choose := hM1 c hM1c
+  have hτD : τ₁ ≤ (fct_comp_D_part1 kind).choose := hM1 c hM1c
   have hK4τ : K4 * τ₁ ^ 2 ≤ 1 := by
     have := hM2 c hM2c
     rw [← hτ₁2] at this
@@ -187,7 +187,7 @@ theorem macLeft (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤
       have := (hleft t ht (by rw [← hwg2] at htT; exact htT)).1
       nlinarith only [this])
   -- even extension and the endpoint comparison
-  set P : ℝ → ℝ := macP Λ K4 ε c L1 α L with hP
+  set P : ℝ → ℝ := macP kind Λ K4 ε c L1 α L with hP
   set Φh : ℝ → ℝ := fun τ => if 0 ≤ τ then P τ else P (-τ) with hΦh
   set r : ℝ := c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ)) with hr
   have hr0 : 0 < r := by positivity
@@ -207,7 +207,7 @@ theorem macLeft (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤
   obtain ⟨haCd, haBd⟩ := hAmp (K4 := K4) (c := c) (L1 := L1) (α := α) hK4 hcAc hτD hK4τ hL1' hα2
   have hcutcd := cutL_contDiff hρcd hw0 hs0 hρ1
   obtain ⟨hacd, habd⟩ := shoulder_class_mul (n := 81) (f := cutL s ρ) (Bf := fun j => Kρ j + 1)
-    (a := concreteEdgeAmp K4 c L1 α) (A := A) hcutcd (fun k => by linarith only [hKρ k])
+    (a := concreteEdgeAmpK kind K4 c L1 α) (A := A) hcutcd (fun k => by linarith only [hKρ k])
     (fun k _ t ht => cutL_bounds hs0 hw0 hKρ hρ01 hρ1 hρb k ht) haCd hA0 haBd
   have hcutz : ∀ τ, s * (1 - w) ≤ τ → cutL s ρ τ = 0 := by
     intro τ hτ
@@ -227,7 +227,7 @@ theorem macLeft (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤
     · rw [abs_of_neg h, edgeW_neg]
   have hmain := hmac (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) (u := u) (lam := 8 * w ^ 2)
     (A := A') (T := s * (1 - 3 * w / 4)) (Et := 0)
-    (a := fun τ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ) (Φh := Φh)
+    (a := fun τ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ) (Φh := Φh)
     hK4 hε hc0c hτD hK4τ hL1' hα hu hu2 hu1 hwg0 (hwg1.trans (by norm_num)) hA'0 hs34.le le_rfl hacd habd
     (fun τ hτ hτr => by
       have hτs2 : τ ≤ s / 2 := by linarith only [hτr, h2r]
@@ -237,7 +237,7 @@ theorem macLeft (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤
         have : ρ τ = 0 := hρ0 τ (by rw [abs_of_neg (by linarith only [hlt])]; linarith only [hτs2, hs0])
         simp [hlt, this]
       simp [this])
-    ((farEven_contDiffOn (hPcd.of_le (WithTop.coe_le_coe.mpr le_top))).mono
+    ((farEven_contDiffOnK kind (hPcd.of_le (WithTop.coe_le_coe.mpr le_top))).mono
       (fun τ hτ => abs_pos.mp (hr0.trans hτ)))
     (fun τ hτ => by
       have hτ0 : τ ≠ 0 := abs_pos.mp (hr0.trans hτ)
@@ -253,7 +253,7 @@ theorem macLeft (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤
       simp only [hΦh, ht.le, ite_true]
       exact hPeq t ht htT)
     (by
-      have : ∫ τ in Ioi (s * (1 - 3 * w / 4)), ‖((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ‖ = 0 := by
+      have : ∫ τ in Ioi (s * (1 - 3 * w / 4)), ‖((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ‖ = 0 := by
         rw [setIntegral_congr_fun measurableSet_Ioi (g := fun _ => (0 : ℝ))]
         · simp
         · intro τ hτ
@@ -263,15 +263,15 @@ theorem macLeft (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤
   -- the phase constant `e^{-iπ/4}`
   set E : ℂ := Complex.exp (-(Complex.I * ((π / 4 : ℝ) : ℂ))) with hE
   have hunit : ‖E‖ = 1 := by rw [hE, Complex.norm_exp]; simp
-  set Pint : ℂ := ∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ *
-    Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) with hPint
+  set Pint : ℂ := ∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ *
+    Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) with hPint
   have hJ : (∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) *
-              (Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
-                concreteEdgeAmp K4 c L1 α τ)) = E * Pint := by
+              (Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
+                concreteEdgeAmpK kind K4 c L1 α τ)) = E * Pint := by
     rw [hPint, ← integral_const_mul]
     refine setIntegral_congr_fun measurableSet_Ioi fun τ _ => ?_
-    rw [show Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) =
-      E * Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) by
+    rw [show Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) =
+      E * Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) by
       rw [hE, ← Complex.exp_add]; congr 1; push_cast; ring]
     ring
   set M0 : ℂ := ((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) * (Real.sqrt (π / (c * u)) : ℂ)) *

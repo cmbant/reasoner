@@ -139,12 +139,12 @@ lemma nratio_lip {τa : ℝ} (hτa : 0 < τa) :
   refine hmain.trans (le_of_eq ?_)
   ring
 
-lemma delta_curv_small {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
+lemma delta_curv_small (kind : StripKernelChoice) {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     ∃ Kd : ℝ, 0 ≤ Kd ∧ ∀ {c α t : ℝ}, 0 < c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → τa / 2 ≤ t →
-      |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) t| ≤ Kd / c := by
-  obtain ⟨M, hM0, hM⟩ := thetaD0_sharp
+      |stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) t| ≤ Kd / c := by
+  obtain ⟨M, hM0, hM⟩ := thetaD0_sharp kind
   have ht0 : 0 < τa / 2 := by positivity
   have hm0 := uctM_pos ht0
   have hK40 : 0 ≤ K4 := by linarith only [hK4]
@@ -155,12 +155,12 @@ lemma delta_curv_small {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) 
   set τ₁ := c ^ (-(1 / 4 : ℝ)) with hτ₁
   have hτ₁0 : 0 < τ₁ := Real.rpow_pos_of_pos hc _
   have hτ₁1 : τ₁ ≤ 1 := by
-    have := (fct_comp_D_part1 StripKernelChoice.star).choose_spec.2.1
+    have := (fct_comp_D_part1 kind).choose_spec.2.1
     linarith only [hτD, this, show (1 / 20 : ℝ) ≤ 1 by norm_num]
   have hτ2 : τ₁ ^ 2 ≤ 1 := pow_le_one₀ hτ₁0.le hτ₁1
   have h1 := hM hK4 hc hτD hK4τ hα 1 t htp
   have h2 := hM hK4 hc hτD hK4τ hα 2 t htp
-  set θ := fctThetaD (v0 StripKernelChoice.star K4 τ₁) with hθ
+  set θ := fctThetaD (v0 kind K4 τ₁) with hθ
   have hMp : t / (1 + t ^ 2) ≤ uctMderiv t := by
     rw [FctSym.uctMderiv_eq_mPrime htp, ← deriv_uctM_eq htp]; exact deriv_uctM_ge htp
   have hMp0 : 0 < uctMderiv t := uctMderiv_pos htp

@@ -38,7 +38,7 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
       c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
       c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ 1 / 10 →
-      u = farRt K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt K4 ε c α) s →
+      u = farRt StripKernelChoice.star K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt StripKernelChoice.star K4 ε c α) s →
       (3 * s / 4 < τ ∧ τ < 5 * s / 4 ∧
         |s - τ| ≤ K * (c ^ (-(1 / 4 : ℝ))) ^ 4 * (s + (c ^ (-(1 / 4 : ℝ))) ^ 2 / s ^ 2)) ∧
       (|u - uctM s| ≤ uctM s / 2 ∧ |R' - uctMderiv s| ≤ uctMderiv s / 2 ∧
@@ -49,15 +49,15 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
       |((u - uctM s) / uctM s - (R' - uctMderiv s) / uctMderiv s) / 2 -
         stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ| ≤
           K * (c ^ (-(1 / 4 : ℝ))) ^ 4 := by
-  obtain ⟨C1, c1, hC10, hc116, hest⟩ := sad_est1 K4 hK4
+  obtain ⟨C1, c1, hC10, hc116, hest⟩ := sad_est1 StripKernelChoice.star K4 hK4
   obtain ⟨m0t, hm0t, htau⟩ := tau_close
   obtain ⟨m0p, Bp, hm0p, hmB, hpb⟩ := prof_bounds
   obtain ⟨Lm, hLm0, hLm⟩ := lip_mprime
   obtain ⟨Bs, hBs0, hBs⟩ := mid_outerTheta_small
-  obtain ⟨M0, hM00, hM0⟩ := thetaD0_sharp
-  obtain ⟨Mr, hMr0, hMr⟩ := thetaD_rest_sharp
-  obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth
-  obtain ⟨c0s, hc0s1, hc0s⟩ := sad_rel
+  obtain ⟨M0, hM00, hM0⟩ := thetaD0_sharp StripKernelChoice.star
+  obtain ⟨Mr, hMr0, hMr⟩ := thetaD_rest_sharp StripKernelChoice.star
+  obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth StripKernelChoice.star
+  obtain ⟨c0s, hc0s1, hc0s⟩ := sad_rel StripKernelChoice.star
   set m0 : ℝ := min m0t m0p with hm0def
   have hm0 : 0 < m0 := lt_min hm0t hm0p
   have hm0t' : m0 ≤ m0t := min_le_left _ _
@@ -249,13 +249,13 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
   -- phase and Binet pieces at the saddle
   rw [← ht] at hr0 hr1
   have hB1 : |deriv (binetPhase c) s| ≤ t ^ 4 / 12 := by
-    have := iteratedDeriv_binetPhase_le hc1 (k := 1) le_rfl s
+    have := iteratedDeriv_binetPhase_le StripKernelChoice.star hc1 (k := 1) le_rfl s
     rw [iteratedDeriv_one] at this
     have e : ((Nat.factorial 1 : ℕ) : ℝ) / (12 * c) = t ^ 4 / 12 := by
       rw [← hcinv]; norm_num [Nat.factorial]; field_simp
     rwa [e] at this
   have hB2 : |iteratedDeriv 2 (binetPhase c) s| ≤ t ^ 4 / 6 := by
-    have := iteratedDeriv_binetPhase_le hc1 (k := 2) (by norm_num) s
+    have := iteratedDeriv_binetPhase_le StripKernelChoice.star hc1 (k := 2) (by norm_num) s
     have e : ((Nat.factorial 2 : ℕ) : ℝ) / (12 * c) = t ^ 4 / 6 := by
       rw [← hcinv]; norm_num [Nat.factorial]; field_simp; ring
     rwa [e] at this

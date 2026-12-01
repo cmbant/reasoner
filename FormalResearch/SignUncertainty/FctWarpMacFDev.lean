@@ -163,18 +163,18 @@ namespace FormalResearch.SignUncertainty
 
 /-- **Symbol bounds of `h = R - π²t²/12` on the saddle window `[3s/4, 5s/4]`**, `0 < s ≤ 1/10`:
 `|h^{(j)}(t)| ≤ η H_j s^{-j}` with `η = s⁴ + (1 + K₄)(τ₁⁴ + τ₁⁶/s)`, `τ₁ = c^{-1/4}`; `h` is smooth on `(0, ∞)`. -/
-theorem h_dev_bounds : ∃ (H : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ H j) ∧ 16 ≤ c₀ ∧
+theorem h_dev_bounds (kind : StripKernelChoice) : ∃ (H : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ H j) ∧ 16 ≤ c₀ ∧
     ∀ {K4 ε c α s : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 0 < s → s ≤ 1 / 10 →
-      ContDiffOn ℝ ∞ (fun t => farR K4 ε c α t - π ^ 2 / 12 * t ^ 2) (Ioi 0) ∧
+      ContDiffOn ℝ ∞ (fun t => farRK kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) (Ioi 0) ∧
       ∀ j : ℕ, ∀ t ∈ Icc (3 * s / 4) (5 * s / 4),
-        |iteratedDeriv j (fun t => farR K4 ε c α t - π ^ 2 / 12 * t ^ 2) t| ≤
+        |iteratedDeriv j (fun t => farRK kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) t| ≤
           (s ^ 4 + (1 + K4) * ((c ^ (-(1 / 4 : ℝ))) ^ 4 + (c ^ (-(1 / 4 : ℝ))) ^ 6 / s)) *
             H j * (s ^ j)⁻¹ := by
-  obtain ⟨D, hD0, hD⟩ := farR_err_sharp
+  obtain ⟨D, hD0, hD⟩ := farR_err_sharp kind
   obtain ⟨Kq, hKq⟩ := uctM_sub_quad_symW
-  obtain ⟨_, c₀, _, hc₀, hRb⟩ := farR_bounds 0
+  obtain ⟨_, c₀, _, hc₀, hRb⟩ := farR_boundsK kind 0
   have hKq0 : ∀ j, 0 ≤ Kq j := hKq.K_nonneg
   refine ⟨fun j => (5 / 4) ^ 4 * (4 / 3) ^ j * Kq j + (4 / 3) ^ (j + 1) * D j, c₀,
     fun j => add_nonneg (by have := hKq0 j; positivity) (by have := hD0 j; positivity), hc₀, ?_⟩
@@ -190,27 +190,27 @@ theorem h_dev_bounds : ∃ (H : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ H j) �
   obtain ⟨hR_cd, -, -⟩ := hRb hK4 hε hc hτD hK4τ hα2
   have hm_cd : ContDiffOn ℝ ∞ uctM (Ioi 0) := CtMDeriv.contDiffOn_hankelEdgeM
   have hquad : ContDiff ℝ ∞ (fun t : ℝ => π ^ 2 / 12 * t ^ 2) := contDiff_const.mul (contDiff_id.pow 2)
-  have hh_cd : ContDiffOn ℝ ∞ (fun t => farR K4 ε c α t - π ^ 2 / 12 * t ^ 2) (Ioi 0) :=
+  have hh_cd : ContDiffOn ℝ ∞ (fun t => farRK kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) (Ioi 0) :=
     hR_cd.sub hquad.contDiffOn
   refine ⟨hh_cd, ?_⟩
   intro j t ht
   have hs34 : 0 < 3 * s / 4 := by positivity
   have ht0 : 0 < t := lt_of_lt_of_le hs34 ht.1
   have ht8 : t ≤ 1 / 8 := by linarith [ht.2]
-  have hRat : ContDiffAt ℝ j (farR K4 ε c α) t :=
+  have hRat : ContDiffAt ℝ j (farRK kind K4 ε c α) t :=
     (hR_cd.contDiffAt (isOpen_Ioi.mem_nhds ht0)).of_le (WithTop.coe_le_coe.mpr le_top)
   have hmat : ContDiffAt ℝ j uctM t :=
     (hm_cd.contDiffAt (isOpen_Ioi.mem_nhds ht0)).of_le (WithTop.coe_le_coe.mpr le_top)
   have hqat : ContDiffAt ℝ j (fun t : ℝ => π ^ 2 / 12 * t ^ 2) t :=
     (hquad.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt
-  have e1 : iteratedDeriv j (fun t => farR K4 ε c α t - π ^ 2 / 12 * t ^ 2) t =
-      iteratedDeriv j (farR K4 ε c α) t - iteratedDeriv j (fun t : ℝ => π ^ 2 / 12 * t ^ 2) t :=
+  have e1 : iteratedDeriv j (fun t => farRK kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) t =
+      iteratedDeriv j (farRK kind K4 ε c α) t - iteratedDeriv j (fun t : ℝ => π ^ 2 / 12 * t ^ 2) t :=
     iteratedDeriv_fun_sub hRat hqat
   have e2 : iteratedDeriv j (fun t => uctM t - π ^ 2 / 12 * t ^ 2) t =
       iteratedDeriv j uctM t - iteratedDeriv j (fun t : ℝ => π ^ 2 / 12 * t ^ 2) t :=
     iteratedDeriv_fun_sub hmat hqat
-  have hsplit : iteratedDeriv j (fun t => farR K4 ε c α t - π ^ 2 / 12 * t ^ 2) t =
-      (iteratedDeriv j (farR K4 ε c α) t - iteratedDeriv j uctM t) +
+  have hsplit : iteratedDeriv j (fun t => farRK kind K4 ε c α t - π ^ 2 / 12 * t ^ 2) t =
+      (iteratedDeriv j (farRK kind K4 ε c α) t - iteratedDeriv j uctM t) +
         iteratedDeriv j (fun t => uctM t - π ^ 2 / 12 * t ^ 2) t := by
     rw [e1, e2]; ring
   have hq := hKq.bound j t ⟨ht0, ht8⟩
@@ -248,7 +248,7 @@ theorem h_dev_bounds : ∃ (H : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ H j) �
     calc Kq j * t ^ 4 * (t ^ j)⁻¹ ≤ Kq j * ((5 / 4) ^ 4 * s ^ 4) * ((4 / 3) ^ j * (s ^ j)⁻¹) :=
           mul_le_mul (mul_le_mul_of_nonneg_left ht4 hKj) hinvj (by positivity) (by positivity)
       _ = A * s ^ 4 * (s ^ j)⁻¹ := by rw [hA]; ring
-  have u2 : |iteratedDeriv j (farR K4 ε c α) t - iteratedDeriv j uctM t| ≤ B * Y * (s ^ j)⁻¹ := by
+  have u2 : |iteratedDeriv j (farRK kind K4 ε c α) t - iteratedDeriv j uctM t| ≤ B * Y * (s ^ j)⁻¹ := by
     refine hE.trans ?_
     have hτ4 : τ₁ ^ 4 ≤ (4 / 3) ^ (j + 1) * (s ^ j)⁻¹ * τ₁ ^ 4 := by
       have : 1 ≤ (4 / 3) ^ (j + 1) * (s ^ j)⁻¹ := one_le_mul_of_one_le_of_one_le h43' hP1
@@ -262,7 +262,7 @@ theorem h_dev_bounds : ∃ (H : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ H j) �
           mul_le_mul_of_nonneg_left (by rw [mul_add]; linarith only [hτ4, hτ6]) (by positivity)
       _ = B * Y * (s ^ j)⁻¹ := by rw [hB, hY]; ring
   rw [hsplit]
-  have hsum := abs_add_le (iteratedDeriv j (farR K4 ε c α) t - iteratedDeriv j uctM t)
+  have hsum := abs_add_le (iteratedDeriv j (farRK kind K4 ε c α) t - iteratedDeriv j uctM t)
     (iteratedDeriv j (fun t => uctM t - π ^ 2 / 12 * t ^ 2) t)
   have hfin : A * s ^ 4 * (s ^ j)⁻¹ + B * Y * (s ^ j)⁻¹ ≤ (s ^ 4 + Y) * (A + B) * (s ^ j)⁻¹ := by
     have hd : (s ^ 4 + Y) * (A + B) - (A * s ^ 4 + B * Y) = A * Y + B * s ^ 4 := by ring

@@ -27,39 +27,39 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.CtO
 
 namespace FormalResearch.SignUncertainty
 
-lemma sad_rel : ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {K4 ε c α s : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma sad_rel (kind : StripKernelChoice) : ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {K4 ε c α s : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 0 < s →
-    farRt K4 ε c α s = uctM s + c⁻¹ * (deriv (outerTheta ε) s -
-        deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) s -
+    farRt kind K4 ε c α s = uctM s + c⁻¹ * (deriv (outerTheta ε) s -
+        deriv (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))))) s -
         deriv (binetPhase c) s) ∧
-    deriv (farRt K4 ε c α) s = uctMderiv s + c⁻¹ * (iteratedDeriv 2 (outerTheta ε) s -
-        iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) s -
+    deriv (farRt kind K4 ε c α) s = uctMderiv s + c⁻¹ * (iteratedDeriv 2 (outerTheta ε) s -
+        iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))))) s -
         iteratedDeriv 2 (binetPhase c) s) := by
-  obtain ⟨K, c₀, hK0, hc₀, hfar⟩ := farR_bounds 0
+  obtain ⟨K, c₀, hK0, hc₀, hfar⟩ := farR_boundsK kind 0
   refine ⟨c₀, hc₀, fun {K4 ε c α s} hK4 hε hc hτD hK4τ hα hs => ?_⟩
   have hα2 : |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 := by
     have := sq_nonneg (c ^ (-(1 / 4 : ℝ))); linarith only [hα, this]
   have hc16 : 16 ≤ c := hc₀.trans hc
   have hc1 : 1 ≤ c := by linarith only [hc16]
   obtain ⟨hcd, -, -⟩ := hfar hK4 hε hc hτD hK4τ hα2
-  have hfd : HasDerivAt (farR K4 ε c α) (iteratedDeriv 1 (farR K4 ε c α) s) s := by
+  have hfd : HasDerivAt (farRK kind K4 ε c α) (iteratedDeriv 1 (farRK kind K4 ε c α) s) s := by
     rw [iteratedDeriv_one]
     exact ((hcd.contDiffAt (isOpen_Ioi.mem_nhds hs)).differentiableAt (by simp)).hasDerivAt
-  have hbp := binetPhase_contDiff hc1
+  have hbp := binetPhase_contDiff kind hc1
   have hdbp : ContDiff ℝ ∞ (deriv (binetPhase c)) := (contDiff_infty_iff_deriv.mp hbp).2
   have hbd : HasDerivAt (fun t => c⁻¹ * deriv (binetPhase c) t) (c⁻¹ * iteratedDeriv 2 (binetPhase c) s) s := by
     have h := ((hdbp.differentiable (by simp)) s).hasDerivAt.const_mul c⁻¹
     rwa [show iteratedDeriv 2 (binetPhase c) s = deriv (deriv (binetPhase c)) s by
       rw [iteratedDeriv_succ, iteratedDeriv_one]]
-  have hR := iteratedDeriv_farR_eq hK4 hε hc16 hτD hK4τ (by simpa using hα2) 0 hs
-  have hR1 := iteratedDeriv_farR_eq hK4 hε hc16 hτD hK4τ (by simpa using hα2) 1 hs
+  have hR := iteratedDeriv_farR_eq kind hK4 hε hc16 hτD hK4τ (by simpa using hα2) 0 hs
+  have hR1 := iteratedDeriv_farR_eq kind hK4 hε hc16 hτD hK4τ (by simpa using hα2) 1 hs
   refine ⟨?_, ?_⟩
   · unfold farRt
-    have h0 : farR K4 ε c α s = uctM s + c⁻¹ * deriv (outerTheta ε) s -
-        c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) s := rfl
+    have h0 : farRK kind K4 ε c α s = uctM s + c⁻¹ * deriv (outerTheta ε) s -
+        c⁻¹ * deriv (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))))) s := rfl
     rw [h0]; ring
-  · have : deriv (farRt K4 ε c α) s = iteratedDeriv 1 (farR K4 ε c α) s -
+  · have : deriv (farRt kind K4 ε c α) s = iteratedDeriv 1 (farRK kind K4 ε c α) s -
         c⁻¹ * iteratedDeriv 2 (binetPhase c) s := (hfd.sub hbd).deriv
     rw [this, hR1]
     have hm : iteratedDeriv 1 uctM s = uctMderiv s := by

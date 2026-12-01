@@ -47,23 +47,23 @@ lemma tau_pow_le {c τ : ℝ} (hc : 0 < c) (hτ0 : 0 ≤ τ) (hτ : τ ≤ c ^ (
 
 set_option maxHeartbeats 1600000 in
 /-- **Pointwise endpoint expansion to relative order `τ³`.** -/
-lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) →
-    c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma macEnd_pointwise (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) →
+    c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
     |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(2 / 5 : ℝ)) →
-      ‖concreteEdgeAmp K4 c L1 α τ *
-            Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
+      ‖concreteEdgeAmpK kind K4 c L1 α τ *
+            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
           macEndAmp c τ * Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ))‖ ≤
         τ ^ (-(1 / 2 : ℝ)) * (C * ((1 + K4) * τ ^ 3 + c * τ ^ 5 + c ^ 3 * τ ^ 9 + τ / c +
           c ^ (-(1 / 4 : ℝ)) * τ ^ 2)) := by
   obtain ⟨Mg, hMg0, hMg⟩ := g1_expansion
   obtain ⟨Kf, hKf0, hKf⟩ := macEnd_fac
-  obtain ⟨M1, hM10, hM1⟩ := macEnd_v1
-  obtain ⟨Mθ, hMθ0, hMθ⟩ := macEnd_thetaD
+  obtain ⟨M1, hM10, hM1⟩ := macEnd_v1 kind
+  obtain ⟨Mθ, hMθ0, hMθ⟩ := macEnd_thetaD kind
   obtain ⟨B5, hB50, hB5⟩ := intM_cubic
   obtain ⟨Cθ, hCθ0, hCθ⟩ := farEnd_theta
-  have hτ20 : (fct_comp_D_part1 StripKernelChoice.star).choose ≤ 1 / 20 :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec.2.1
+  have hτ20 : (fct_comp_D_part1 kind).choose ≤ 1 / 20 :=
+    (fct_comp_D_part1 kind).choose_spec.2.1
   set β : ℝ := macB2 with hβdef
   set CS : ℝ := 1 + (M1 + 1) + 1 + B5 + Cθ + Mθ with hCS
   have hCS0 : 0 < CS := by positivity
@@ -163,11 +163,11 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
     calc τ ^ 11 = τ ^ 3 * τ ^ 8 := by ring
       _ ≤ τ ^ 3 * τ₁ ^ 9 := mul_le_mul_of_nonneg_left h8 (by positivity)
       _ = τ₁ ^ 9 * τ ^ 3 := by ring
-  have hthD : |fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) τ| ≤ Mθ * τ ^ 3 := by
+  have hthD : |fctThetaD (vTotal kind K4 c α τ₁) τ| ≤ Mθ * τ ^ 3 := by
     refine hth.trans ?_
     calc Mθ * (τ₁ ^ 9)⁻¹ * τ ^ 11 = Mθ * ((τ₁ ^ 9)⁻¹ * τ ^ 11) := by ring
       _ ≤ Mθ * τ ^ 3 := mul_le_mul_of_nonneg_left hθ11 hMθ0
-  have hδ : |macDelta K4 ε c α τ| ≤ B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 := by
+  have hδ : |macDelta kind K4 ε c α τ| ≤ B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 := by
     have h1 : |c * ((∫ u in (0 : ℝ)..τ, uctM u) - π ^ 2 / 36 * τ ^ 3)| ≤ c * (B5 * τ ^ 5) := by
       rw [abs_mul, abs_of_pos hc0]; exact mul_le_mul_of_nonneg_left hint hc0.le
     have h2 := abs_le.1 h1
@@ -178,11 +178,11 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
     constructor <;> nlinarith only [h2.1, h2.2, h3.1, h3.2, h4.1, h4.2]
   -- the size of `w`
   set S : ℝ := K4 * τ ^ 4 + (M1 + 1) * τ₁ * τ ^ 2 + τ / c + B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 with hSdef
-  have hw : ‖macW K4 ε c α τ‖ ≤ S := by
+  have hw : ‖macW kind K4 ε c α τ‖ ≤ S := by
     unfold macW
     have n1 : ‖-((K4 * τ ^ 4 : ℝ) : ℂ)‖ = K4 * τ ^ 4 := by
       rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-    have n2 : ‖((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ)‖ ≤ M1 * τ₁ * τ ^ 2 := by
+    have n2 : ‖((v1 kind K4 c τ₁ τ : ℝ) : ℂ)‖ ≤ M1 * τ₁ * τ ^ 2 := by
       rw [Complex.norm_real, Real.norm_eq_abs]; exact hv1
     have n3 : ‖((α * τ ^ 2 : ℝ) : ℂ)‖ ≤ τ₁ * τ ^ 2 := by
       rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg τ)]
@@ -192,15 +192,15 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
       refine hbin.trans ?_
       rw [div_le_div_iff₀ (by positivity) hc0]
       nlinarith only [hτ0, hc0]
-    have n5 : ‖Complex.I * ((macDelta K4 ε c α τ : ℝ) : ℂ)‖ ≤ B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 := by
+    have n5 : ‖Complex.I * ((macDelta kind K4 ε c α τ : ℝ) : ℂ)‖ ≤ B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 := by
       rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]; exact hδ
-    have e := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ) + ((α * τ ^ 2 : ℝ) : ℂ) +
-      FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) (Complex.I * ((macDelta K4 ε c α τ : ℝ) : ℂ))
-    have e2 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ) + ((α * τ ^ 2 : ℝ) : ℂ))
+    have e := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 kind K4 c τ₁ τ : ℝ) : ℂ) + ((α * τ ^ 2 : ℝ) : ℂ) +
+      FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) (Complex.I * ((macDelta kind K4 ε c α τ : ℝ) : ℂ))
+    have e2 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 kind K4 c τ₁ τ : ℝ) : ℂ) + ((α * τ ^ 2 : ℝ) : ℂ))
       (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ)))
-    have e3 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ))
+    have e3 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 kind K4 c τ₁ τ : ℝ) : ℂ))
       ((α * τ ^ 2 : ℝ) : ℂ)
-    have e4 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ)) ((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ)
+    have e4 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ)) ((v1 kind K4 c τ₁ τ : ℝ) : ℂ)
     rw [hSdef]
     nlinarith only [e, e2, e3, e4, n1, n2, n3, n4, n5]
   -- `S ≤ CS c⁻¹ ≤ 1/2`
@@ -246,10 +246,10 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
       _ ≤ CS * (1 / (2 * CS)) := mul_le_mul_of_nonneg_left h3 hCS0.le
       _ = 1 / 2 := by field_simp
   have hS0 : 0 ≤ S := by rw [hSdef]; positivity
-  have hrW : ‖Complex.exp (macW K4 ε c α τ) - 1‖ ≤ 2 * S :=
+  have hrW : ‖Complex.exp (macW kind K4 ε c α τ) - 1‖ ≤ 2 * S :=
     (Complex.norm_exp_sub_one_le (hw.trans (by linarith only [hS1]))).trans (by linarith only [hw])
   -- the exact factorisation and comparison
-  rw [macEnd_decomp (L1 := L1) (L := L) hK4 hc0 hτD hα hτ0 hτ4' hτ2τ₁]
+  rw [macEnd_decomp kind (L1 := L1) (L := L) hK4 hc0 hτD hα hτ0 hτ4' hτ2τ₁]
   unfold macEndAmp
   rw [← hζ]
   have hfm : farModelAmp τ = ((π ^ 2 / 12 * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
@@ -276,7 +276,7 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
   -- the algebraic regrouping
   have hG : ((π ^ 2 / 12 * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
         (((g1Fun τ : ℝ) : ℂ) * ((1 : ℂ) - (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)) *
-          Complex.exp (-(Complex.I * (ζ : ℂ))) * Complex.exp (macW K4 ε c α τ)) *
+          Complex.exp (-(Complex.I * (ζ : ℂ))) * Complex.exp (macW kind K4 ε c α τ)) *
         Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ)) -
       ((π ^ 2 / 12 * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
         ((1 : ℂ) - ((τ ^ 2 : ℝ) : ℂ) + (((2 * Real.exp (-τ) - Real.exp (-(2 * τ))) - 1 + τ ^ 2 : ℝ) : ℂ)) *
@@ -285,7 +285,7 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
       ((π ^ 2 / 12 * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
         (((1 + ((β * τ ^ 2 : ℝ) : ℂ) + ((g1Fun τ - 1 - β * τ ^ 2 : ℝ) : ℂ)) *
             (1 + -((L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ))) *
-            (Z + (Complex.exp (-(Complex.I * (ζ : ℂ))) - Z)) * (1 + (Complex.exp (macW K4 ε c α τ) - 1))) -
+            (Z + (Complex.exp (-(Complex.I * (ζ : ℂ))) - Z)) * (1 + (Complex.exp (macW kind K4 ε c α τ) - 1))) -
           ((1 - ((τ ^ 2 : ℝ) : ℂ) + (((2 * Real.exp (-τ) - Real.exp (-(2 * τ))) - 1 + τ ^ 2 : ℝ) : ℂ)) *
             (Z + (((β + 1) * τ ^ 2 : ℝ) : ℂ)))) *
         Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ)) := by

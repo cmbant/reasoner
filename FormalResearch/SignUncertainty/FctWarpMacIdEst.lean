@@ -26,15 +26,15 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.CtO
 
 namespace FormalResearch.SignUncertainty
 
-lemma sad_est1 (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 16 ≤ c₀ ∧
+lemma sad_est1 (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 16 ≤ c₀ ∧
     ∀ {ε c α s : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
       c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ 1 / 10 →
-      |(farRt K4 ε c α s - ctTheta1 ε / c) - uctM s| ≤ C * c⁻¹ * (s ^ 2 + (c ^ (-(1 / 4 : ℝ))) ^ 2 / s) ∧
-      |deriv (farRt K4 ε c α) s - uctMderiv s| ≤ C * c⁻¹ * (s + (c ^ (-(1 / 4 : ℝ))) ^ 2 / s ^ 2) := by
-  obtain ⟨c₀, hc₀, hrel⟩ := sad_rel
-  obtain ⟨M, hM0, hM⟩ := thetaD_sharp
+      |(farRt kind K4 ε c α s - ctTheta1 ε / c) - uctM s| ≤ C * c⁻¹ * (s ^ 2 + (c ^ (-(1 / 4 : ℝ))) ^ 2 / s) ∧
+      |deriv (farRt kind K4 ε c α) s - uctMderiv s| ≤ C * c⁻¹ * (s + (c ^ (-(1 / 4 : ℝ))) ^ 2 / s ^ 2) := by
+  obtain ⟨c₀, hc₀, hrel⟩ := sad_rel kind
+  obtain ⟨M, hM0, hM⟩ := thetaD_sharp kind
   obtain ⟨Bs, hBs0, hBs⟩ := mid_outerTheta_small
   have hM1n : 0 ≤ M 1 * (1 + K4) := mul_nonneg (hM0 1) (by linarith)
   have hM2n : 0 ≤ M 2 * (1 + K4) := mul_nonneg (hM0 2) (by linarith)
@@ -57,12 +57,12 @@ lemma sad_est1 (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 16 �
   have h2 := hM hK4 hc0 hτD hK4τ hα 2 s hs0
   rw [iteratedDeriv_one] at h1
   have hb1 : |deriv (binetPhase c) s| ≤ c⁻¹ / 12 := by
-    have := iteratedDeriv_binetPhase_le hc1 (k := 1) le_rfl s
+    have := iteratedDeriv_binetPhase_le kind hc1 (k := 1) le_rfl s
     rw [iteratedDeriv_one] at this
     have e : ((Nat.factorial 1 : ℕ) : ℝ) / (12 * c) = c⁻¹ / 12 := by norm_num [Nat.factorial]; field_simp
     rwa [e] at this
   have hb2 : |iteratedDeriv 2 (binetPhase c) s| ≤ c⁻¹ / 6 := by
-    have := iteratedDeriv_binetPhase_le hc1 (k := 2) (by norm_num) s
+    have := iteratedDeriv_binetPhase_le kind hc1 (k := 2) (by norm_num) s
     have e : ((Nat.factorial 2 : ℕ) : ℝ) / (12 * c) = c⁻¹ / 6 := by norm_num [Nat.factorial]; field_simp; ring
     rwa [e] at this
   have hτ₁s : τ₁ ≤ s := hτs
@@ -73,13 +73,13 @@ lemma sad_est1 (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 16 �
       _ ≤ s ^ 2 := hτ2s
   have hc_s : c⁻¹ ≤ s := by nlinarith only [hc_s2, hs0, hs]
   refine ⟨?_, ?_⟩
-  · have e : (farRt K4 ε c α s - ctTheta1 ε / c) - uctM s =
+  · have e : (farRt kind K4 ε c α s - ctTheta1 ε / c) - uctM s =
         c⁻¹ * ((deriv (outerTheta ε) s - ctTheta1 ε) -
-          deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) s - deriv (binetPhase c) s) := by
+          deriv (fctThetaD (vTotal kind K4 c α τ₁)) s - deriv (binetPhase c) s) := by
       rw [hR0]; field_simp; ring
     rw [e, abs_mul, abs_of_pos (inv_pos.mpr hc0)]
     have a1 : |(deriv (outerTheta ε) s - ctTheta1 ε) -
-          deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) s - deriv (binetPhase c) s| ≤
+          deriv (fctThetaD (vTotal kind K4 c α τ₁)) s - deriv (binetPhase c) s| ≤
         (Bs + M 1 * (1 + K4) + 1 / 12) * (s ^ 2 + τ₁ ^ 2 / s) := by
       refine (abs_sub _ _).trans ?_
       refine (add_le_add ((abs_sub _ _).trans (add_le_add hθ1 h1)) hb1).trans ?_
@@ -93,14 +93,14 @@ lemma sad_est1 (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 16 �
       _ ≤ _ := by
           have : 0 ≤ c⁻¹ * (s ^ 2 + τ₁ ^ 2 / s) := by positivity
           nlinarith only [mul_nonneg this hM2n, this]
-  · have e : deriv (farRt K4 ε c α) s - uctMderiv s =
+  · have e : deriv (farRt kind K4 ε c α) s - uctMderiv s =
         c⁻¹ * (iteratedDeriv 2 (outerTheta ε) s -
-          iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) s -
+          iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) s -
           iteratedDeriv 2 (binetPhase c) s) := by
       rw [hR1]; ring
     rw [e, abs_mul, abs_of_pos (inv_pos.mpr hc0)]
     have a1 : |iteratedDeriv 2 (outerTheta ε) s -
-          iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) s -
+          iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) s -
           iteratedDeriv 2 (binetPhase c) s| ≤
         (Bs + M 2 * (1 + K4) + 1 / 6) * (s + τ₁ ^ 2 / s ^ 2) := by
       refine (abs_sub _ _).trans ?_

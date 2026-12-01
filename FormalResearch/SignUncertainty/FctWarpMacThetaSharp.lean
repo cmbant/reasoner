@@ -33,15 +33,15 @@ namespace FormalResearch.SignUncertainty
 
 set_option maxHeartbeats 400000 in
 /-- **Sharp phase-compensator bound** (see the module docstring). -/
-lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → 0 < c →
-    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma thetaD_sharp (kind : StripKernelChoice) : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → 0 < c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
     ∀ k : ℕ, ∀ t : ℝ, 0 < t →
-      |iteratedDeriv k (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) t| ≤
+      |iteratedDeriv k (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))))) t| ≤
         M k * (1 + K4) * (c ^ (-(1 / 4 : ℝ))) ^ 2 * (t ^ k)⁻¹ := by
   obtain ⟨hτpos, hτ20, Cv0b, Cv0m, Cva, Cv1b, Cv1m, Cth0b, Cth0m, Ctha, Cth1b, Cth1m,
     CL0b, CL0m, CLa, CL1b, CL1m, C_tail, C_int, hCv, hCth, hCL, hCt, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    (fct_comp_D_part1 kind).choose_spec
   refine ⟨fun k => 12 ^ k * (Cth0b k + Cth0m k + Cth1b k + Cth1m k + Ctha k) +
       C_tail k * (CL0b + CL0m + CL1b + CL1m + CLa), fun k => ?_, ?_⟩
   · obtain ⟨h1, h2, h3, h4, h5⟩ := hCth k
@@ -65,8 +65,8 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
     ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, hcs_b0, hcs_m0, hcs_a, hcs_b1, hcs_m1, hcs_v0, hcs_v1, _⟩,
     -, -, -, -, hth_in, hth_tail, -⟩ := hmain'
   -- smoothness of the pieces
-  have hcd_v0 : ContDiff ℝ (⊤ : ℕ∞) (v0 StripKernelChoice.star K4 τ₁) := hcd_b0.add (contDiff_const.mul hcd_m0)
-  have hcd_v1 : ContDiff ℝ (⊤ : ℕ∞) (v1 StripKernelChoice.star K4 c τ₁) := hcd_b1.add (contDiff_const.mul hcd_m1)
+  have hcd_v0 : ContDiff ℝ (⊤ : ℕ∞) (v0 kind K4 τ₁) := hcd_b0.add (contDiff_const.mul hcd_m0)
+  have hcd_v1 : ContDiff ℝ (⊤ : ℕ∞) (v1 kind K4 c τ₁) := hcd_b1.add (contDiff_const.mul hcd_m1)
   have hth_b0 := contDiff_fctThetaD hcd_b0 hcs_b0
   have hth_m0 := contDiff_fctThetaD hcd_m0 hcs_m0
   have hth_b1 := contDiff_fctThetaD hcd_b1 hcs_b1
@@ -75,23 +75,23 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
   have hth_v0 := contDiff_fctThetaD hcd_v0 hcs_v0
   have hth_v1 := contDiff_fctThetaD hcd_v1 hcs_v1
   -- linear splittings of `ϑ_D`
-  have hl0 : ∀ s, fctThetaD (v0 StripKernelChoice.star K4 τ₁) s =
-      fctThetaD (v0Base StripKernelChoice.star τ₁) s + K4 * fctThetaD (v0Marg τ₁) s := fun s => by
+  have hl0 : ∀ s, fctThetaD (v0 kind K4 τ₁) s =
+      fctThetaD (v0Base kind τ₁) s + K4 * fctThetaD (v0Marg τ₁) s := fun s => by
     have := fctThetaD_linear hcd_b0 hcs_b0 hcd_m0 hcs_m0 1 K4 s
     simp only [one_mul] at this
     exact this
-  have hl1 : ∀ s, fctThetaD (v1 StripKernelChoice.star K4 c τ₁) s =
-      fctThetaD (v1Base StripKernelChoice.star c τ₁) s + K4 * fctThetaD (v1Marg c τ₁) s := fun s => by
+  have hl1 : ∀ s, fctThetaD (v1 kind K4 c τ₁) s =
+      fctThetaD (v1Base kind c τ₁) s + K4 * fctThetaD (v1Marg c τ₁) s := fun s => by
     have := fctThetaD_linear hcd_b1 hcs_b1 hcd_m1 hcs_m1 1 K4 s
     simp only [one_mul] at this
     exact this
-  have hltot : ∀ s, fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) s =
-      fctThetaD (v0 StripKernelChoice.star K4 τ₁) s + fctThetaD (v1 StripKernelChoice.star K4 c τ₁) s +
+  have hltot : ∀ s, fctThetaD (vTotal kind K4 c α τ₁) s =
+      fctThetaD (v0 kind K4 τ₁) s + fctThetaD (v1 kind K4 c τ₁) s +
         fctThetaD (vAlpha α τ₁) s := fun s => by
     have l0 := fctThetaD_linear hcd_v0 hcs_v0 hcd_v1 hcs_v1 1 1 s
     have l0' := fctThetaD_linear (hcd_v0.add hcd_v1) (hcs_v0.add hcs_v1) hcd_a hcs_a 1 1 s
     simp only [one_mul] at l0 l0'
-    change fctThetaD (fun u => v0 StripKernelChoice.star K4 τ₁ u + v1 StripKernelChoice.star K4 c τ₁ u +
+    change fctThetaD (fun u => v0 kind K4 τ₁ u + v1 kind K4 c τ₁ u +
       vAlpha α τ₁ u) s = _
     rw [l0', l0]
   have hle_top : ((k : ℕ) : WithTop ℕ∞) ≤ ∞ := WithTop.coe_le_coe.mpr le_top
@@ -100,9 +100,9 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
   have hP0 : 0 ≤ τ₁ ^ 2 * (t ^ k)⁻¹ := by positivity
   rcases le_or_gt t (12 * τ₁) with hle | hgt
   · -- inner region
-    have hfun5 : fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) =
-        ((fctThetaD (v0Base StripKernelChoice.star τ₁) + fun s => K4 * fctThetaD (v0Marg τ₁) s) +
-          (fctThetaD (v1Base StripKernelChoice.star c τ₁) + fun s => K4 * fctThetaD (v1Marg c τ₁) s)) +
+    have hfun5 : fctThetaD (vTotal kind K4 c α τ₁) =
+        ((fctThetaD (v0Base kind τ₁) + fun s => K4 * fctThetaD (v0Marg τ₁) s) +
+          (fctThetaD (v1Base kind c τ₁) + fun s => K4 * fctThetaD (v1Marg c τ₁) s)) +
           fctThetaD (vAlpha α τ₁) := by
       funext s
       simp only [Pi.add_apply]
@@ -114,12 +114,12 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
     have cb1 := hcdAt hth_b1
     have cm1 : ContDiffAt ℝ k (fun s => K4 * fctThetaD (v1Marg c τ₁) s) t := hcdAt (contDiff_const.mul hth_m1)
     have ca := hcdAt hth_a
-    have c0 : ContDiffAt ℝ k (fctThetaD (v0Base StripKernelChoice.star τ₁) + fun s => K4 * fctThetaD (v0Marg τ₁) s) t :=
+    have c0 : ContDiffAt ℝ k (fctThetaD (v0Base kind τ₁) + fun s => K4 * fctThetaD (v0Marg τ₁) s) t :=
       cb0.add cm0
-    have c1 : ContDiffAt ℝ k (fctThetaD (v1Base StripKernelChoice.star c τ₁) + fun s => K4 * fctThetaD (v1Marg c τ₁) s) t :=
+    have c1 : ContDiffAt ℝ k (fctThetaD (v1Base kind c τ₁) + fun s => K4 * fctThetaD (v1Marg c τ₁) s) t :=
       cb1.add cm1
-    have c01 : ContDiffAt ℝ k ((fctThetaD (v0Base StripKernelChoice.star τ₁) + fun s => K4 * fctThetaD (v0Marg τ₁) s) +
-        (fctThetaD (v1Base StripKernelChoice.star c τ₁) + fun s => K4 * fctThetaD (v1Marg c τ₁) s)) t := c0.add c1
+    have c01 : ContDiffAt ℝ k ((fctThetaD (v0Base kind τ₁) + fun s => K4 * fctThetaD (v0Marg τ₁) s) +
+        (fctThetaD (v1Base kind c τ₁) + fun s => K4 * fctThetaD (v1Marg c τ₁) s)) t := c0.add c1
     rw [hfun5, iteratedDeriv_add c01 ca, iteratedDeriv_add c0 c1, iteratedDeriv_add cb0 cm0,
       iteratedDeriv_add cb1 cm1, iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field]
     set T : ℝ := τ₁ ^ ((2 : ℤ) - k) with hT
@@ -134,7 +134,7 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
     have hτ3 : τ₁ ^ (-3 : ℤ) = (τ₁ ^ 3)⁻¹ := by
       rw [show (-3 : ℤ) = -((3 : ℕ) : ℤ) by norm_num, zpow_neg, zpow_natCast]
     have hτ1 : τ₁ ^ (-1 : ℤ) = τ₁⁻¹ := zpow_neg_one τ₁
-    have t0 : |iteratedDeriv k (fctThetaD (v0Base StripKernelChoice.star τ₁)) t| ≤ Cth0b k * T := by
+    have t0 : |iteratedDeriv k (fctThetaD (v0Base kind τ₁)) t| ≤ Cth0b k * T := by
       refine hb0.trans ?_
       calc Cth0b k * T * min (1 : ℝ) ((|t| / τ₁) ^ (11 - k)) ≤ Cth0b k * T * 1 :=
             mul_le_mul_of_nonneg_left hmin (mul_nonneg (hCth k).1 hT0.le)
@@ -149,7 +149,7 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
             refine mul_le_mul_of_nonneg_right ?_ hT0.le
             exact mul_le_mul_of_nonneg_left hK4τ (hCth k).2.1
         _ = _ := by ring
-    have t2 : |iteratedDeriv k (fctThetaD (v1Base StripKernelChoice.star c τ₁)) t| ≤ Cth1b k * T := by
+    have t2 : |iteratedDeriv k (fctThetaD (v1Base kind c τ₁)) t| ≤ Cth1b k * T := by
       refine hb1.trans ?_
       have hmn : Cth1b k * c⁻¹ * τ₁ ^ ((-1 : ℤ) - k) * min (1 : ℝ) ((|t| / τ₁) ^ (11 - k)) ≤
           Cth1b k * c⁻¹ * τ₁ ^ ((-1 : ℤ) - k) := mul_le_of_le_one_right
@@ -182,18 +182,18 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
       calc Ctha k * |α| * T ≤ Ctha k * 1 * T :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hαle (hCth k).2.2.1) hT0.le
         _ = _ := by ring
-    have a1 := abs_add_le (iteratedDeriv k (fctThetaD (v0Base StripKernelChoice.star τ₁)) t +
+    have a1 := abs_add_le (iteratedDeriv k (fctThetaD (v0Base kind τ₁)) t +
       K4 * iteratedDeriv k (fctThetaD (v0Marg τ₁)) t +
-        (iteratedDeriv k (fctThetaD (v1Base StripKernelChoice.star c τ₁)) t +
+        (iteratedDeriv k (fctThetaD (v1Base kind c τ₁)) t +
           K4 * iteratedDeriv k (fctThetaD (v1Marg c τ₁)) t))
       (iteratedDeriv k (fctThetaD (vAlpha α τ₁)) t)
-    have a2 := abs_add_le (iteratedDeriv k (fctThetaD (v0Base StripKernelChoice.star τ₁)) t +
+    have a2 := abs_add_le (iteratedDeriv k (fctThetaD (v0Base kind τ₁)) t +
       K4 * iteratedDeriv k (fctThetaD (v0Marg τ₁)) t)
-      (iteratedDeriv k (fctThetaD (v1Base StripKernelChoice.star c τ₁)) t +
+      (iteratedDeriv k (fctThetaD (v1Base kind c τ₁)) t +
           K4 * iteratedDeriv k (fctThetaD (v1Marg c τ₁)) t)
-    have a3 := abs_add_le (iteratedDeriv k (fctThetaD (v0Base StripKernelChoice.star τ₁)) t)
+    have a3 := abs_add_le (iteratedDeriv k (fctThetaD (v0Base kind τ₁)) t)
       (K4 * iteratedDeriv k (fctThetaD (v0Marg τ₁)) t)
-    have a4 := abs_add_le (iteratedDeriv k (fctThetaD (v1Base StripKernelChoice.star c τ₁)) t)
+    have a4 := abs_add_le (iteratedDeriv k (fctThetaD (v1Base kind c τ₁)) t)
       (K4 * iteratedDeriv k (fctThetaD (v1Marg c τ₁)) t)
     rw [abs_mul, abs_of_nonneg hK4nn] at a3 a4
     have hTle : T ≤ 12 ^ k * (τ₁ ^ 2 * (t ^ k)⁻¹) := by
@@ -211,9 +211,9 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
     have hSth0 : 0 ≤ Sth := by
       obtain ⟨h1, h2, h3, h4, h5⟩ := hCth k
       rw [hSth]; linarith only [h1, h2, h3, h4, h5]
-    have hS : |iteratedDeriv k (fctThetaD (v0Base StripKernelChoice.star τ₁)) t +
+    have hS : |iteratedDeriv k (fctThetaD (v0Base kind τ₁)) t +
         K4 * iteratedDeriv k (fctThetaD (v0Marg τ₁)) t +
-        (iteratedDeriv k (fctThetaD (v1Base StripKernelChoice.star c τ₁)) t +
+        (iteratedDeriv k (fctThetaD (v1Base kind c τ₁)) t +
           K4 * iteratedDeriv k (fctThetaD (v1Marg c τ₁)) t) +
         iteratedDeriv k (fctThetaD (vAlpha α τ₁)) t| ≤ Sth * T := by
       rw [hSth]
@@ -233,8 +233,8 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
       mul_nonneg (add_nonneg (mul_nonneg hX0 hK4nn) (mul_nonneg hY0 (by linarith only [hK4nn]))) hP0
     linarith only [hdiff, this]
   · -- outer region
-    have hfun3 : fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) =
-        (fctThetaD (v0 StripKernelChoice.star K4 τ₁) + fctThetaD (v1 StripKernelChoice.star K4 c τ₁)) +
+    have hfun3 : fctThetaD (vTotal kind K4 c α τ₁) =
+        (fctThetaD (v0 kind K4 τ₁) + fctThetaD (v1 kind K4 c τ₁)) +
           fctThetaD (vAlpha α τ₁) := by
       funext s
       simp only [Pi.add_apply]
@@ -244,8 +244,8 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
     have c0 := hcdAt hth_v0
     have c1 := hcdAt hth_v1
     have ca := hcdAt hth_a
-    have c01 : ContDiffAt ℝ k (fctThetaD (v0 StripKernelChoice.star K4 τ₁) +
-        fctThetaD (v1 StripKernelChoice.star K4 c τ₁)) t := c0.add c1
+    have c01 : ContDiffAt ℝ k (fctThetaD (v0 kind K4 τ₁) +
+        fctThetaD (v1 kind K4 c τ₁)) t := c0.add c1
     rw [hfun3, iteratedDeriv_add c01 ca, iteratedDeriv_add c0 c1]
     set Q : ℝ := (t ^ k)⁻¹ with hQ
     have hQ0 : 0 < Q := hr0
@@ -261,7 +261,7 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
     have hαle : |α| ≤ 1 := hα.trans (pow_le_one₀ hτ₁.le hτ₁1)
     obtain ⟨g1, g2, g3, g4, g5⟩ := hCL
     have ha0 := (hCt k).1
-    have b0 : |iteratedDeriv k (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) t| ≤
+    have b0 : |iteratedDeriv k (fctThetaD (v0 kind K4 τ₁)) t| ≤
         C_tail k * (CL0b + K4 * CL0m) * (τ₁ ^ 2 / 12) * Q := by
       refine h0.trans ?_
       have hnn : 0 ≤ C_tail k * (CL0b + K4 * CL0m) * τ₁ ^ 3 := by positivity
@@ -272,7 +272,7 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
             rw [mul_one]; exact mul_le_mul_of_nonneg_left hw hnn
         _ = C_tail k * (CL0b + K4 * CL0m) * (τ₁ ^ 3 * (12 * τ₁)⁻¹) * Q := by ring
         _ = _ := by rw [e3]
-    have b1 : |iteratedDeriv k (fctThetaD (v1 StripKernelChoice.star K4 c τ₁)) t| ≤
+    have b1 : |iteratedDeriv k (fctThetaD (v1 kind K4 c τ₁)) t| ≤
         C_tail k * (CL1b + K4 * CL1m) * (τ₁ ^ 3 / 12) * Q := by
       refine h1.trans ?_
       rw [hcinv]
@@ -300,11 +300,11 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
             have h6 : 0 ≤ τ₁ ^ 2 / 12 * Q := by positivity
             nlinarith only [h5, h6]
         _ = _ := by ring
-    have a1 := abs_add_le (iteratedDeriv k (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) t +
-      iteratedDeriv k (fctThetaD (v1 StripKernelChoice.star K4 c τ₁)) t)
+    have a1 := abs_add_le (iteratedDeriv k (fctThetaD (v0 kind K4 τ₁)) t +
+      iteratedDeriv k (fctThetaD (v1 kind K4 c τ₁)) t)
       (iteratedDeriv k (fctThetaD (vAlpha α τ₁)) t)
-    have a2 := abs_add_le (iteratedDeriv k (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) t)
-      (iteratedDeriv k (fctThetaD (v1 StripKernelChoice.star K4 c τ₁)) t)
+    have a2 := abs_add_le (iteratedDeriv k (fctThetaD (v0 kind K4 τ₁)) t)
+      (iteratedDeriv k (fctThetaD (v1 kind K4 c τ₁)) t)
     beta_reduce
     set SL : ℝ := CL0b + CL0m + CL1b + CL1m + CLa with hSL
     have hSL0 : 0 ≤ SL := by rw [hSL]; linarith only [g1, g2, g3, g4, g5]
@@ -358,13 +358,13 @@ lemma thetaD_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : 
 #print axioms thetaD_sharp
 
 /-- **`c⁻¹ ϑ_D` in the saddle-zone form:** `c⁻¹ |ϑ_D^{(k)}(t)| ≤ M_k (1+K₄) τ₁⁶ t^{-k}` for all `t > 0`. -/
-lemma thetaD_sharp_cinv : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → 0 < c →
-    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma thetaD_sharp_cinv (kind : StripKernelChoice) : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → 0 < c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
     ∀ k : ℕ, ∀ t : ℝ, 0 < t →
-      c⁻¹ * |iteratedDeriv k (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) t| ≤
+      c⁻¹ * |iteratedDeriv k (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))))) t| ≤
         M k * (1 + K4) * (c ^ (-(1 / 4 : ℝ))) ^ 6 * (t ^ k)⁻¹ := by
-  obtain ⟨M, hM0, hM⟩ := thetaD_sharp
+  obtain ⟨M, hM0, hM⟩ := thetaD_sharp kind
   refine ⟨M, hM0, fun {K4 c α} hK4 hc hτD hK4τ hα k t ht => ?_⟩
   have h := hM hK4 hc hτD hK4τ hα k t ht
   set τ₁ := c ^ (-(1 / 4 : ℝ)) with hτ₁
@@ -375,7 +375,7 @@ lemma thetaD_sharp_cinv : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c 
     exact inv_mul_cancel₀ hc.ne'
   have hcinv : c⁻¹ = τ₁ ^ 4 := (eq_inv_of_mul_eq_one_left hcτ).symm
   rw [hcinv]
-  calc τ₁ ^ 4 * |iteratedDeriv k (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) t|
+  calc τ₁ ^ 4 * |iteratedDeriv k (fctThetaD (vTotal kind K4 c α τ₁)) t|
       ≤ τ₁ ^ 4 * (M k * (1 + K4) * τ₁ ^ 2 * (t ^ k)⁻¹) := mul_le_mul_of_nonneg_left h (by positivity)
     _ = M k * (1 + K4) * τ₁ ^ 6 * (t ^ k)⁻¹ := by ring
 

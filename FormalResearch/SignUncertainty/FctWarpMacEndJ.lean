@@ -78,28 +78,28 @@ lemma model_pow_le {c u : ℝ} (hc : 1 ≤ c) (hu : 2 * c ^ (-(1 / 2 : ℝ)) ≤
 
 set_option maxHeartbeats 3200000 in
 /-- **Endpoint comparison for the macroscopic band, `u ≤ 1`.** -/
-theorem macEnd_cut_estimate {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k) :
+theorem macEnd_cut_estimate (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 1048576 ≤ c₀ ∧
       ∀ {K4 ε c L1 α L u A T Et : ℝ} {a : ℝ → ℂ} {Φh : ℝ → ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-        c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+        c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
         u = L - ctTheta1 ε / c → 2 * c ^ (-(1 / 2 : ℝ)) ≤ u → u ≤ 1 → 0 ≤ A → 0 ≤ T → 0 ≤ Et →
         ContDiffOn ℝ ((81 : ℕ) : ℕ) a (Ioi 0) →
         (∀ k ≤ 81, ∀ τ : ℝ, 0 < τ →
           ‖iteratedDeriv k a τ‖ ≤ A * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) →
-        (∀ τ : ℝ, 0 < τ → τ ≤ 2 * (c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ))) → a τ = concreteEdgeAmp K4 c L1 α τ) →
+        (∀ τ : ℝ, 0 < τ → τ ≤ 2 * (c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ))) → a τ = concreteEdgeAmpK kind K4 c L1 α τ) →
         ContDiffOn ℝ ((81 + 1 : ℕ) : WithTop ℕ∞) Φh {τ : ℝ | c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ)) < |τ|} →
         (∀ τ : ℝ, c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ)) < |τ| → (1 / 4) * u ≤ |deriv Φh τ|) →
         (∀ k, 1 ≤ k → k ≤ 81 → ∀ τ : ℝ, c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ)) < |τ| →
           |iteratedDeriv (k + 1) Φh τ| ≤ Kφ k * edgeW τ ^ (-(k : ℤ)) * |deriv Φh τ|) →
-        (∀ t : ℝ, 0 < t → t ≤ T → Φh t = concretePhiTilde K4 ε c t (L1, α) + (L - L1) * t) →
+        (∀ t : ℝ, 0 < t → t ≤ T → Φh t = concretePhiTildeK kind K4 ε c t (L1, α) + (L - L1) * t) →
         ∫ τ in Ioi T, ‖a τ‖ ≤ Et →
-        ‖(∫ τ in Ioi (0 : ℝ), a τ * Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))) -
+        ‖(∫ τ in Ioi (0 : ℝ), a τ * Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))) -
             ((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) * (Real.sqrt (π / (c * u)) : ℂ)) *
               (1 - ((5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ) : ℝ) : ℂ))‖ ≤
           C * (1 + K4) * (1 + A) * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹)) + 2 * Et := by
   obtain ⟨AGm, hAGm0, hGm⟩ := macEndAmp_symbol 81
-  obtain ⟨Cp, c0p, hCp0, hc0p, hpt⟩ := macEnd_pointwise
+  obtain ⟨Cp, c0p, hCp0, hc0p, hpt⟩ := macEnd_pointwise kind
   obtain ⟨Km, hKm0, hmod⟩ := macEndAmp_integral_close
   obtain ⟨Cs, hCs0, hcusp⟩ := cusp_halfline_estimate_gen (n := 81) (by norm_num) hKφ
   refine ⟨10240 * Cp + Cs * (AGm + 1) * 2 + 3 * Km + 2, max 1048576 c0p, by positivity, le_max_left _ _, ?_⟩
@@ -131,14 +131,14 @@ theorem macEnd_cut_estimate {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k) :
     have : 0 ≤ c ^ (-(9 / 20 : ℝ)) := Real.rpow_nonneg hc0.le _
     nlinarith only [hr9, hc20, this]
   have hr1 : r ≤ 1 := hr9.trans (Real.rpow_le_one_of_one_le_of_nonpos hc1' (by norm_num))
-  have hΦc := farPhi_continuousOn (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hc0 hτD
+  have hΦc := farPhi_continuousOnK kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hc0 hτD
   -- the endpoint bound
   set R : ℝ := 2 * r with hRdef
   set Ke : ℝ := Cp * ((1 + K4) * R ^ 3 + c * R ^ 5 + c ^ 3 * R ^ 9 + R / c + c ^ (-(1 / 4 : ℝ)) * R ^ 2) with hKe
   have hR0 : 0 < R := by positivity
   have hKe0 : 0 ≤ Ke := by rw [hKe]; positivity
   have hend : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r →
-      ‖a τ * Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
+      ‖a τ * Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
           macEndAmp c τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ))‖ ≤ τ ^ (-(1 / 2 : ℝ)) * Ke := by
     intro τ hτ0 hτR
     have hτc : τ ≤ c ^ (-(2 / 5 : ℝ)) := hτR.trans h2r
@@ -165,7 +165,7 @@ theorem macEnd_cut_estimate {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k) :
   -- the cusp comparison
   have hmain := hcusp (c := c) (u := u) (u' := u) (r := r) (T := T) (A := A) (AG := AGm * (1 + c ^ 2)) (Ke := Ke)
     (Et := Et) (a := a) (G := macEndAmp c)
-    (Φ := fun τ => concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) (Φh := Φh)
+    (Φ := fun τ => concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) (Φh := Φh)
     hc0 hu0 hu0 hr0 hr1 hT hA (by positivity) hKe0 ha_cd ha_bd (hGm c).1
     (fun k hk τ hτ => (hGm c).2 k hk τ hτ) hΦc hΦh_cd hΦh_lb hΦh_bd hΦeq hend htail
   -- the model transform
@@ -175,7 +175,7 @@ theorem macEnd_cut_estimate {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k) :
       ∫ τ in Ioi (0 : ℝ), macEndAmp c τ * Complex.exp (Complex.I * (((c * u) * τ : ℝ) : ℂ)) := by
     congr 1; ext τ; rw [mul_assoc]
   rw [hI] at hmain
-  set P := ∫ τ in Ioi (0 : ℝ), a τ * Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))
+  set P := ∫ τ in Ioi (0 : ℝ), a τ * Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))
     with hP
   set N := ∫ τ in Ioi (0 : ℝ), macEndAmp c τ * Complex.exp (Complex.I * (((c * u) * τ : ℝ) : ℂ)) with hN
   set Mn := ((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) * (Real.sqrt (π / (c * u)) : ℂ)) *
