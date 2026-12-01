@@ -298,6 +298,8 @@ public import FormalResearch.SignUncertainty.FctWarpMacBGeo2
 public import FormalResearch.SignUncertainty.FctWarpMacBLeft
 public import FormalResearch.SignUncertainty.FctWarpMacBRight
 public import FormalResearch.SignUncertainty.FctWarpMacBCore
+public import FormalResearch.SignUncertainty.FctWarpMacBId1
+public import FormalResearch.SignUncertainty.FctWarpMacBId2
 public import FormalResearch.SignUncertainty.CtCfuSeries
 public import FormalResearch.SignUncertainty.CtCfuGerm
 public import FormalResearch.SignUncertainty.CtCfuEven
