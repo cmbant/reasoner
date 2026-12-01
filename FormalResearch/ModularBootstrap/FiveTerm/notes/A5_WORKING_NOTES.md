@@ -152,6 +152,16 @@ Write `U t = envProfile c (h0Vir P c d) t`,
   `window_variation_of_deriv` (Lipschitz variation of `H + Esm` from derivative bounds; feeds the
   `hvar` input of `window_physical_comb_freeze` with `l = K/c + C/c`).
 
+- `UpperA5WindowSigned` (run 4): `window_mass_split`, `window_signed_raw`, `window_signed_rate` and the shell
+  `window_signed_bound_of (h8 : E8) (h10 : E10) : UniformEstBuf fun rs _ C P c d =>
+  |∫ x in (ξ*-rs)..(xsplit), windowCombWeight x * (Wtip P c d (-(κ σ̂ x))).re * (κ * deriv σ̂ x)| ≤ C * c^(-1/3)`.
+  **Shorter route for S** (recorded because the earlier plan said S needs steps (2)-(4)): freeze the weight at `u = 0`
+  with the E10 jet, read the frozen mass `∫_{a_N}^{L} W` off E8 (ii) minus E8 (v) (the `Σ_{N+1}^{2N} Pi0` cancel),
+  use `window_samples_mass_bound` for `Σ_{2}^{N} Pi0` and bound the variation by `window_wtip_weighted_bound`
+  (weight `a|u| + b`, `λ R'` = const). So S needs neither the midpoint sums nor the transform side.
+  `window_multiplier_bounds` now also exports `DifferentiableAt psiDelta (langerTau x)`,
+  `DifferentiableAt langerTau x` and `1 + c⁻¹ psiDelta' ≠ 0` (the `hψ`, `hτ`, `hden` inputs of the freeze).
+
 Remaining work for `c14_window_of`: see below.
 
 ## Outstanding theorem
@@ -184,9 +194,8 @@ Status of the proof order (what is proved, what is open):
   needed), `hH` continuity from differentiability); still to instantiate with the chart facts
   (`window_chart_bounds`, `|sigma-hat(xi*)| <= C/(c lam)` from E0's `Psi_c` bound, `xsplit <= xi* + 1`)
   and `Esm` differentiability (E7 gives `ContDiff 1`) -- bookkeeping, no new analysis;
-  (b) T and V from `UpperA5WindowMoments` (done), X from E7 (integral clause, directly); (c) **S**, the signed integral `|int A W J| <= C c^(-1/3)`, which comes only out of
-  steps (2)-(4) (it is the main evaluation), so (1) must be run after them, with `r^2*T` and
-  `l*V` absorbed in `c^(-4/3)`.
+  (b) T and V from `UpperA5WindowMoments` (done), X from E7 (integral clause, directly); (c) **S** is now proved (`window_signed_bound_of`, independent of (2)-(4)); `r^2*T` and `l*V` are absorbed in
+  `c^(-4/3)` with `r = O(c^(-2/3))`, `l = O(1/c)`.
 - Steps (2)-(4): none assembled. The Lean-level pieces that exist: comb quadrature, mass bound,
   midpoint sums, Airy primitives, finite part (now compiled), Laplace/Pprim IBP, J32 comparator,
   transform remainder, slit dipole finite part. Missing glue (each needs its own leaf module):
@@ -196,6 +205,73 @@ Status of the proof order (what is proved, what is open):
   turned into the `X^(-1/2)` finite part; (4a) evaluating `weighted_window_finite_part` at
   `A0, A1` from the Cpre/Csub Taylor data at the shifted origin, and the change to the
   unshifted coordinate; (4b) `slit_dipole_finite_part_bound` against `slitVacuumMain`.
+
+### Interfaces for the remaining steps (run 4; exact Lean shape, in proof order)
+
+Notation: `P0 = P.toCutoffParams`, `N = Nsplit P0 c`, `lo = xiStar - rs`, `hi = xsplit P0 c`,
+`wCW = windowCombWeight P0 c`, `u x = -(kappaComb * sigmaHat P0 c x)`, `J x = kappaComb * deriv (sigmaHat P0 c) x`,
+`pw = windowPhysicalWeight c`, `err = c^(-(4/3)) * Real.log c`.
+
+**(1') `window_comb_side_of`** (UpperA5WindowCombSide, NOT yet written; all inputs proved):
+```lean
+theorem window_comb_side_of (h7 : E7) (h8 : E8) (h8vi : E8vi) (h10 : E10) :
+  UniformEstBuf fun rs _ C P c d =>
+    |(∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) + d -
+      ((∑ n ∈ Finset.Icc 2 N, wCW (chiTilde P0 c n) * Pi0 P c n) +
+        ∫ x in lo..hi, wCW x * (fAiry (u x : ℂ)).re * J x)| ≤ C * err
+```
+Proof: `window_comb_quadrature_of h8 h8vi h10` (comb defect: `∫ wCW (W - fAiry) J + d = Σ + O(err)`) plus
+`window_physical_comb_freeze` at `x0 = xiStar`, `A = wCW`, with: `S` from `window_signed_bound_of`; `T <= 4*C8` and
+`V` from `window_wtip_weighted_bound`/`window_first_moment_bound` (`R = kappaComb*tau0/(2*lam c)` from E10, `s0 = C/(c*lam c)` from
+`langerTau_xiStar` and `UpperE10TipWin.psiDelta_zero_uniform`: `sigmaHat xi* = c^-1 psiDelta 0 / lam`); `X` from E7's last clause
+(`‖W‖ >= |Re W|`, factor `kappaComb`); `Esm, Xi` from E7; `H` from `window_multiplier_bounds` on `[lo, hi] ⊆ [xi*-rs, xi*+1]`
+(`xsplit <= xi* + 1` is `UpperE7Unif.sigmaHat_window_unif`); `hvar` from `window_variation_of_deriv` with `l = (K+C7)/c`;
+`r = (K + C7 + C7*l0) * c^(-2/3)` (needs `r <= 1`: an extra `c` large), so `3 r^2 T = O(c^(-4/3))`, `l*V = O(c^(-4/3))`
+(`lam*(1+R')^(1/2) <= sqrt(l0*(l0+kappa*tau0/2)) * c^(-1/3)`, see `window_signed_rate.hvar1` for the same computation),
+`|H x0 + Esm x0 + Xi x0| * S = O(c^(-1) * c^(-1/3))`. Regularity of `wCW` (continuity, `|wCW| <= C`) is the E10 data used inside
+`window_signed_raw` (`hwc`); export it as a `UniformEstBuf` conjunct of `window_signed_bound_of` or re-derive from `A`.
+Suggested shape of the merge: sources E7, E8, E10, `window_comb_quadrature_of`, `window_signed_bound_of`, chart (`window_chart_bounds`),
+multiplier (`window_multiplier_bounds`), `sigmaHat_window_unif`; merge by hand as in `window_comb_quadrature_of`.
+
+**(1'') hat side** `window_hat_side_of (h4 ...)`: `|∫ pw * (-(hhatProf P c d x) * exp (c * Lfun x)) - ∫ pw * [Cpre c^(1/3) Ihalf(-v, tau_v) + CsubUp c^(-1/3) J32 v tau_v + E_odd + Etilde]| = 0`
+is an identity of integrands by the definition of `Etilde` in E4 (so only integrability is needed), with `pw` the exact physical weight;
+`windowPhysicalWeight = windowCardyDensity * (1 + windowCardyRelative)` and `windowCardyDensity * PrefA4 = ...` (`window_comb_normalization`).
+The split `∫ (u - ĥ) = ∫ u - ∫ ĥ` needs integrability of `pw*u*e^{cL}` (E7 + continuity) and of `pw*ĥ*e^{cL}` (E4 pieces).
+
+**(2) site sum -> midpoint sums** (`UpperA5WindowSiteSum`, NOT written).
+```lean
+-- model summand in the Airy index t (real, t in [n0+1, N]), airySite t = |a_t|/kappa interpolates the zeros:
+-- μ t := (1/Ai'(a_t)^2)^2 / (2π²(|a_t| - |a_1|)) is NOT smooth in t: replace Ai'(a_n)^(-4) by π²/|a_n| (relative error O(n^-3)·... ) first
+theorem window_site_sum_model (h8 h4 hτ hcs ...) : UniformEstBuf fun rs _ C P c d =>
+  |∑ n ∈ Finset.Icc 2 N, wCW (chiTilde P0 c n) * Pi0 P c n - ∫ t in (n0+1..N), F P c t| ≤ C * err
+```
+with `F t = wCW(χ̃ t) * (π²/|a_t|)/(2π²(|a_t|-|a_1|)) * coshm1(t)` interpolated through `airySite`, i.e. F is the composite of the
+`D_c * combAmp * Rdel * (1 - exp (-tau_v X_v))` and `D_c * CsubUp * c^(-1/3) * X_v^(1/2) * exp(-tau_v X_v)` integrands with `v = kappa*sigmaHat`.
+`window_midpoint_sum` needs `|F| <= B`, `|F''| <= B/t^2` on `[1, N]` (shifted to start at `n0`).
+**CONCERN (E8(iii) may be too weak; check before investing).** The relative error of E8(iii) contains `n^(-2)`, `lam c * n^(2/3)/(n-n0)` and
+`c^-1 log c`. Summing `n^(-2) * Pi0 n` over `n0 < n <= N` needs a pointwise size of `Pi0`; E8 only gives the mass `Σ Pi0 <= C c^(-1/3)`
+and (`window_samples_mass_bound`) `Pi0 n <= A lam n^(-2/3)`; then `Σ n^(-2) Pi0 n <= A lam Σ n^(-8/3) ≍ c^(-2/3)` which is larger than
+the target `c^(-4/3) log c` by `c^(2/3)/log c` (the relative `c^-1 log c` term is fine: `c^-1 log c * c^(-1/3)`). It closes only if `Pi0 n <= C c^(-4/3) log c * n^b`
+with `b <= 1/3`-ish (heuristically `Pi0 n ≍ n^(-4/3) coshm1 n` and `coshm1 n ≲ c^(-4/3) log c * n^(4/3)` at small `n`, because `combAmp ≍ (x-xi*)^(-3/2)` makes
+`qSub ≍ c^(-4/3) n^(4/3)`). That size is not an E-statement and is not derivable from E8 alone. Proposed amendment (to be checked
+numerically first): add to `E8` (or a new `E8Size`) the clause
+`∀ n, P.n0 < n → n <= N → Pi0 P c n <= C * (c^(-(4/3)) * Real.log c) * n^(1/3 : ℝ)`  (equivalently the model size `coshm1 P c n <= C c^(-4/3) log c n^(5/3)`).
+Same for the `lam c * n^(2/3)/(n - n0)` term.
+
+**(3) `window_hat_decomp` + B0ev + band_identity** (`UpperA5WindowTransformSum`, NOT written): exact statement
+`window_hat_decomp` (UpperA5Skeleton) with `L = D_c*Cpre*c^(1/3)`, `M = Mker`, `comp = (2^(2/3) v)^(1/2) e^{-2^(2/3) tau_v v}`,
+`main = sqrt π (2^(2/3) v)^(-1/2) e^{-...}`, `g = sqrt π (2^(2/3) v)^(-1/2)`, `Eo = E_odd`, `Et = Etilde`; set `s = [v_lo, v_hi]`
+(the chart image). Inputs: E4b `DeltaI`/`J32` comparators, E4bLobe, E4cAll + `window_variable_pprim_ibp`, `window_j32_comparator_bound`,
+`window_transform_remainder_raw`. Leading density: `window_transform_slit_density`, `window_transform_slit_integral` (undetuned model
+`(c^(-1/3)/cStar*alphaC)*(4y/(1+y²))`), `B0ev` comparison of E4 with relative error `C(δ + c^-1)` and `band_identity`.
+**(3b)** the `J32`/`Pprim` integrals reduce to `∫ L sqrt π X^(-1/2)` (finite part) via `window_variable_pprim_ibp`.
+
+**(4a)** `weighted_window_finite_part` with `A0 = Cpre(ξ*)-type`, `A1` from the `Cpre'`/`CsubUp` data (E4 gives `|Cpre'| <= C`,
+ECsubReg `CsubUp ∈ C²`), then change of coordinate shifted -> unshifted at the integrated error scale (`window_density_unshifted`).
+**(4b)** `slit_dipole_finite_part_bound` against `slitVacuumMain c (yOfX hi)` via `UpperA5Slit.c14_slit_band_mean` and the primitives
+`bandRegularPrimitive`, `bandTipPrimitive`.
+
+**Final assembly**: `c14_window_of` = (1') + (1'') + (2) + (3) + (4); `c14_vacuum_of := c14_vacuum_of_window` (UpperA5Assemble).
 
 Original suggested proof order for that statement:
 
