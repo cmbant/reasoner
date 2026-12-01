@@ -873,4 +873,33 @@ lemma fctPsi_imag_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.fctRightK_eq
 
+/-- **`1/2 ≤ n_c ≤ 2` for large `c`** (`n_c = R(1)/N_c = fctNinvK`): from `N_c = 1 + O(c⁻¹)` (`FctSplittingNormStmtK`, `fct:splitting` (2)) and `R(1) ∈ [1/2, 1]`,
+`1 - R(1) ≤ 1/c`.  This is the hypothesis `hn` of `physBump_decompK` with `nf = fctNinvK kind h`. -/
+lemma fctNinvK_half_two (kind : StripKernelChoice) {K4 : ℝ} {h : FctWarpSolveStmtK kind K4}
+    (hD : FctDescentStmtK kind h) :
+    ∃ c₁ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₁ ≤ c →
+      1 / 2 ≤ fctNinvK kind h ε c ∧ fctNinvK kind h ε c ≤ 2 := by
+  obtain ⟨C, c₀, hC⟩ := fctSplittingNorm_of_descentK kind hD
+  refine ⟨max c₀ (max 4 (4 * |C| + 4)), fun ε c hε hc => ?_⟩
+  simp only [max_le_iff] at hc
+  obtain ⟨hc0, hc4, hcC⟩ := hc
+  have hc1 : 1 ≤ c := by linarith only [hc4]
+  have hcpos : 0 < c := by linarith only [hc4]
+  obtain ⟨hR1, hR2, hR3⟩ := fctRightConstK_facts kind hc1
+  have hN : |fctNcK kind h ε c - 1| ≤ C * c⁻¹ := hC ε c hε hc0
+  have hCc : |C| * c⁻¹ ≤ 1 / 4 := by
+    rw [← div_eq_mul_inv, div_le_iff₀ hcpos]; linarith only [hcC, abs_nonneg C]
+  have hCc' : C * c⁻¹ ≤ 1 / 4 := (mul_le_mul_of_nonneg_right (le_abs_self C) (inv_nonneg.mpr hcpos.le)).trans hCc
+  have hinv : 1 / c ≤ 1 / 4 := by
+    rw [div_le_div_iff₀ hcpos (by norm_num)]; linarith only [hc4]
+  have hNlo : 3 / 4 ≤ fctNcK kind h ε c := by linarith only [(abs_le.mp hN).1, hCc']
+  have hNhi : fctNcK kind h ε c ≤ 5 / 4 := by linarith only [(abs_le.mp hN).2, hCc']
+  have hNpos : 0 < fctNcK kind h ε c := by linarith only [hNlo]
+  unfold fctNinvK
+  refine ⟨(le_div_iff₀ hNpos).mpr (by linarith only [hR3, hinv, hNhi]), (div_le_iff₀ hNpos).mpr (by linarith only [hR2, hNlo])⟩
+
+/-- info: 'FormalResearch.SignUncertainty.fctNinvK_half_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctNinvK_half_two
+
 end FormalResearch.SignUncertainty
