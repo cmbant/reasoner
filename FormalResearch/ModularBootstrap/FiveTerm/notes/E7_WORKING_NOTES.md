@@ -11,6 +11,28 @@ Statement: `def E7` (`UpperEstimates.lean` l.365-396).  Window `I = [x_-, x_spli
 | E7.2a | `UpperE7Chart` | `firstFac`, `uProf_eq_all` (`B_D = t·r`, `u = Re Ee · t · r` for every real x, incl. x ≤ χ'_1) | DONE (built, guard ok) |
 | E7.2b-E7.10 | below | everything else (E7.2b: `σ̂` strictly increasing on I incl. lobe, `Tred` continuity/positivity) | planned |
 
+## 0b. Run 2 (commits 30e50523, fec1f064, f6e6b393, 16bcd67b on `lean-fiveu-e7`, all modules built singly, guards ok)
+| step | module | content |
+|---|---|---|
+| E7.2b | `UpperE7ChartPsi` | `psiDelta_near_zero` (Psi continuous on (-tau0,inf); HasDerivAt with |d|<=M on |tau|<tau0/2, from E0(ii)+Cauchy), `langerTau_near_tip`, `tauHat_deriv_quarter` (HasDerivAt tauHat d, d>=1/4 on [xi*-r1, xi*+1], lobe included) |
+| E7.2b | `UpperE7Tred` | `sigmaHat_window` (xsplit<=xi*+1, sigmaHat'>0 on [xi*-r1,xsplit]), `sigmaHat_strictMonoOn` (any lo>=xi*-r1), `Tred` (dslope form), `tred_spec`: ContinuousOn, >0, `firstFac = (sigmaHat x - sigmaHat chi1) * Tred` on `Icc lo xsplit`, needs lo<=xi*, |d|<=1/100, c>=c1 |
+| E7.3 | `UpperE7Lobe` | `tendsto_Estripped_real_lt`, `EeBdry_modulus_identity_lobe`, `EeExt_modulus_identity_lobe`: ‖Ee(x)‖e^{ReDPhi}=‖F(zetaDReal x)‖, |x|<xi* |
+| E7.4 | `UpperE7Pot` | `zetaD_real_lt/zetaD_ge/zetaD_le`, `majorantReal_eq_chart`, `thetaPot_unified` (x>0: Theta=-cL-c*2pi k (max(-tau,0))^{3/2}+ReDPhi), `EeExt_modulus_all`, `uProf_potential_all`: u e^{cL} = ‖F(zetaD x)‖ (firstFac*r) exp(-Theta - c*2pi k m^{3/2}), r>=0 |
+| E7.2c | `UpperE7Fexact` | `fexact_window`: Fexact continuous and >0 on `Icc lo hi`, lo>=xi*-r1; `fnorm_pos`, `continuousOn_fnorm`, `zetaD_mem_diff` |
+
+**Item 4 verdict (Paper I `CombToAiryAsm1` generalisation): NOT clean.**  It uses `realLogT_eq_log_add_langerK` (the kernel decomposition
+`log|T_y(x)| = log|tau(x)-tau(y)| + K(x,y)`, which *defines* the Langer kernel), `langerTau_chiQuantile`, `langerTau_siteX`, `kernelHyp_langerK`,
+not just monotonicity/bijectivity; the sigmaHat chart has `log|T_y(x)| = log|sigmaHat x - sigmaHat y| + K(x,y) + log|(tau x - tau y)/(lam(sigmaHat x-sigmaHat y))|`,
+the last term being exactly what the TeX puts into Xi_k.  Do not generalise; write E7.5 directly (the pair algebra is ~40 lines: copy `pair_log_split` from Asm1 lines 105-135).
+Paper I was not modified; nothing to rebuild.
+
+**Precise next steps (after Run 2).**
+1. Pair product `r(x)`: real, `r = Re(prod' pairT)` is continuous (`comb_pairProd_differentiableOn`) and >0 on reals when all `epsPrime k>0` (k>=2):
+   use `tprod_one_add_ne_zero_of_summable` with `blaschkeT_pair_sub_one_le` (eventually `<= 32 e^{pi R} e^{-pi chi}`) and `blaschkePairQ>0`.  Needs `0<epsPrime P c k` (from E1 heights `0<cosh(2 pi eta_k)-1`, `epsPrime = eta/Mc'`): extract from `UpperE1Final`.
+2. Window side `Wred`: `Re Wtip(-kappa sigmaHat x) = -kappa (sigmaHat x - sigmaHat chi1) * Wred x` (`airyWindowProd` real, `-Ai^2 (u-u_1) prod/prod`), `Wred` continuous >0; then `G := (‖F‖ Tred r e^{-Theta-cA})/(prefE7' Wred ...)` is a ratio of positive continuous functions, so `E := log G` is continuous (`e7_log_ratio_continuous`) and (I) holds *by definition of E* on the window (tautology; the content is B1-B3).
+3. E7.5 exact splitting of `E` = (first-zero/Hadamard `Ai^2` part) + `Sm` + `sum Xi_k` (copy `combEK` algebra of Paper I Asm1, chart sigmaHat; `Xi_k := log Q_k - log((sigmaHat x - sigmaHat chi_k)^2 + epshat_k^2) - 2K(x,chi_k)`), then E7.7 pointwise pair estimates.
+   Remark for the identity: after E7.4 the lobe/slit cases are uniform (`m = max(-tau,0)`); the factor `exp(-c 2 pi k m^{3/2})` must be matched with `tipE7`, `exp(-3/2 Ks)`, the Airy `Ai^2` exponent for `u=-kappa sigmaHat<0` hmm for lobe `u>0`: `Ai(u)^2 ~ exp(-4/3 u^{3/2})` equals `exp(-2 pi k c m^{3/2})`-type (tip identity `UpperA5Skeleton.tip_exponent_eq`).
+
 ## 1. KEY REDUCTION (done, E7.0): E7 is a statement about ONE function `E_win`
 Only `Esm + Xi` enters the identity; the other clauses are bounds on `Esm`, `Xi`.  Take `Esm := E_win(ξ_*)` (a constant) and
 `Xi := E_win - E_win(ξ_*)`.  Then E7 at a point `(P,c,d,r_*)` follows from a *continuous* `E : ℝ → ℝ` with
