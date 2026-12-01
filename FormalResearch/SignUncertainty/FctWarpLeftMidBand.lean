@@ -464,7 +464,7 @@ theorem warpLeftTailDensity_mid_boundK (kind : StripKernelChoice) [KernelBandFac
   set f_full : ℝ → ℂ := fun τ =>
     mellinK0 c ((τ : ℂ) * Complex.I) ξ *
       ((fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) τ *
-        (fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I) *
+        (fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I) *
         (fctDcompAtK kind) K4 c ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I) *
         (ctHGk kind) ε ((τ : ℂ) * Complex.I))
   have hf_eq : ∀ τ : ℝ, f_full τ =

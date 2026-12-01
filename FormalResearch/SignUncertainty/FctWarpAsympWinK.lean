@@ -319,7 +319,7 @@ theorem win_uhat_slope_approxK (kind : StripKernelChoice) [KernelBandFacts kind]
       kindEps kind ε → c₀ ≤ c → (fctWarpL1K kind) h ε c < L → L ≤ Sw * c ^ (-(2 / 3 : ℝ)) →
       let L1 := (fctWarpL1K kind) h ε c
       let α := (fctWarpAlphaK kind) h ε c
-      let κL := (1 / (fctNcK kind) h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * (winP0K kind) K4 ε c L α *
+      let κL := ((fctNinvK kind) h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * (winP0K kind) K4 ε c L α *
         (((winUhatK kind) K4 ε c α L1 - (winUhatK kind) K4 ε c α L) / (L - L1))
       |κL - ceK / ceCs| ≤ C_κ * c ^ (-(1 / 2 : ℝ)) ∧
       (3 / 4 : ℝ) * (ceK / ceCs) ≤ κL ∧ κL ≤ 2 * (ceK / ceCs) ∧
@@ -330,7 +330,7 @@ theorem win_uhat_slope_approxK (kind : StripKernelChoice) [KernelBandFacts kind]
   obtain ⟨c_Nc, _, hNc⟩ := fctNcK_facts kind hK4 h
   obtain ⟨C_N, c_N, hCN⟩ := (fctSplittingNorm_of_descentK kind) ((fctDescent_uncondK kind) hK4 h)
   let C_V : ℝ := 2 * (pbcVK kind) * (pbC0K kind)
-  let C_N' : ℝ := 2 * |C_N|
+  let C_N' : ℝ := 2 + 2 * |C_N|
   let K_P : ℝ := (2 * (pbcVK kind) * (pbC0K kind) + (pbcVK kind) * (pbC0K kind) / warpTauStar) * (ceK / ceCs)
   let K_slope : ℝ := K_P + (2 * ceK / ceCs) * (C_V / (warpTauStar / 2))
   let C_κ : ℝ := 2 * K_slope + C_N' * (ceK / ceCs)
@@ -428,7 +428,7 @@ theorem win_uhat_slope_approxK (kind : StripKernelChoice) [KernelBandFacts kind]
       unfold fctKappa; positivity
     rw [abs_of_nonneg h0]; linarith only [h1, hK_sl]
   have hNc_lo : 1 / 2 ≤ (fctNcK kind) h ε c := hNc_b.2.1
-  have hNc_inv : |1 / (fctNcK kind) h ε c - 1| ≤ C_N' * c ^ (-(1 / 2 : ℝ)) := by
+  have hNc_inv0 : |1 / (fctNcK kind) h ε c - 1| ≤ (2 * |C_N|) * c ^ (-(1 / 2 : ℝ)) := by
     rw [show 1 / (fctNcK kind) h ε c - 1 = -((fctNcK kind) h ε c - 1) / (fctNcK kind) h ε c by
       field_simp [show (fctNcK kind) h ε c ≠ 0 by linarith only [hNc_lo]]; ring]
     rw [abs_div, abs_neg, abs_of_pos (show 0 < (fctNcK kind) h ε c by linarith only [hNc_lo])]
@@ -436,27 +436,50 @@ theorem win_uhat_slope_approxK (kind : StripKernelChoice) [KernelBandFacts kind]
       rw [← Real.rpow_neg_one]; exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
     calc |(fctNcK kind) h ε c - 1| / (fctNcK kind) h ε c ≤ (|C_N| * c⁻¹) / (1 / 2) := by
           gcongr; exact hN_b.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
-      _ = C_N' * c⁻¹ := by dsimp [C_N']; ring
-      _ ≤ C_N' * c ^ (-(1 / 2 : ℝ)) := mul_le_mul_of_nonneg_left hc_inv (by positivity)
-  have hκ_sub : |(1 / (fctNcK kind) h ε c) * raw - ceK / ceCs| ≤ C_κ * c ^ (-(1 / 2 : ℝ)) := by
-    have heq : (1 / (fctNcK kind) h ε c) * raw - ceK / ceCs = (1 / (fctNcK kind) h ε c) * (raw - ceK / ceCs) +
-        (1 / (fctNcK kind) h ε c - 1) * (ceK / ceCs) := by ring
-    have h1Nc_bd : |1 / (fctNcK kind) h ε c| ≤ 2 := by
-      rw [abs_of_pos (by positivity)]; exact div_le_of_le_mul₀ (by positivity) (by positivity) (by linarith)
+      _ = (2 * |C_N|) * c⁻¹ := by ring
+      _ ≤ (2 * |C_N|) * c ^ (-(1 / 2 : ℝ)) := mul_le_mul_of_nonneg_left hc_inv (by positivity)
+  obtain ⟨hrc1, hrc2, hrc3⟩ := fctRightConstK_facts kind hc1
+  have hc_inv' : c⁻¹ ≤ c ^ (-(1 / 2 : ℝ)) := by
+    rw [← Real.rpow_neg_one]; exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
+  have hNc_inv : |(fctNinvK kind) h ε c - 1| ≤ C_N' * c ^ (-(1 / 2 : ℝ)) := by
+    have hNpos : 0 < (fctNcK kind) h ε c := by linarith only [hNc_lo]
+    have e : (fctNinvK kind) h ε c - 1 =
+        (fctRightConstK kind c - 1) * (1 / (fctNcK kind) h ε c) + (1 / (fctNcK kind) h ε c - 1) := by
+      unfold fctNinvK; field_simp [hNpos.ne']; ring
+    have hinv2 : 1 / (fctNcK kind) h ε c ≤ 2 := by
+      rw [div_le_iff₀ hNpos]; linarith only [hNc_lo]
+    have hinv0 : 0 ≤ 1 / (fctNcK kind) h ε c := by positivity
+    have hrcc : |fctRightConstK kind c - 1| ≤ c ^ (-(1 / 2 : ℝ)) := by
+      rw [abs_sub_comm, abs_of_nonneg (by linarith only [hrc2])]
+      linarith only [hrc3, hc_inv', (one_div c : 1 / c = c⁻¹)]
+    rw [e]
+    calc |(fctRightConstK kind c - 1) * (1 / (fctNcK kind) h ε c) + (1 / (fctNcK kind) h ε c - 1)|
+        ≤ |(fctRightConstK kind c - 1) * (1 / (fctNcK kind) h ε c)| + |1 / (fctNcK kind) h ε c - 1| := abs_add_le _ _
+      _ ≤ (c ^ (-(1 / 2 : ℝ)) * 2) + (2 * |C_N|) * c ^ (-(1 / 2 : ℝ)) := by
+          rw [abs_mul, abs_of_nonneg hinv0]
+          exact add_le_add (mul_le_mul hrcc hinv2 hinv0 (by positivity)) hNc_inv0
+      _ = C_N' * c ^ (-(1 / 2 : ℝ)) := by dsimp [C_N']; ring
+  have hκ_sub : |((fctNinvK kind) h ε c) * raw - ceK / ceCs| ≤ C_κ * c ^ (-(1 / 2 : ℝ)) := by
+    have heq : ((fctNinvK kind) h ε c) * raw - ceK / ceCs = ((fctNinvK kind) h ε c) * (raw - ceK / ceCs) +
+        ((fctNinvK kind) h ε c - 1) * (ceK / ceCs) := by ring
+    have h1Nc_bd : |(fctNinvK kind) h ε c| ≤ 2 := by
+      have hNpos : 0 < (fctNcK kind) h ε c := by linarith only [hNc_lo]
+      have hn0 : 0 < (fctNinvK kind) h ε c := by unfold fctNinvK; exact div_pos (by linarith only [hrc1]) hNpos
+      rw [abs_of_pos hn0]; unfold fctNinvK; rw [div_le_iff₀ hNpos]; linarith only [hNc_lo, hrc1, hrc2]
     rw [heq]
-    calc |(1 / (fctNcK kind) h ε c) * (raw - ceK / ceCs) + (1 / (fctNcK kind) h ε c - 1) * (ceK / ceCs)|
-        ≤ |(1 / (fctNcK kind) h ε c) * (raw - ceK / ceCs)| + |(1 / (fctNcK kind) h ε c - 1) * (ceK / ceCs)| :=
+    calc |((fctNinvK kind) h ε c) * (raw - ceK / ceCs) + ((fctNinvK kind) h ε c - 1) * (ceK / ceCs)|
+        ≤ |((fctNinvK kind) h ε c) * (raw - ceK / ceCs)| + |((fctNinvK kind) h ε c - 1) * (ceK / ceCs)| :=
           abs_add_le _ _
-      _ = |1 / (fctNcK kind) h ε c| * |raw - ceK / ceCs| + |1 / (fctNcK kind) h ε c - 1| * |ceK / ceCs| := by
+      _ = |(fctNinvK kind) h ε c| * |raw - ceK / ceCs| + |(fctNinvK kind) h ε c - 1| * |ceK / ceCs| := by
           rw [abs_mul, abs_mul]
       _ ≤ 2 * (K_slope * c ^ (-(1 / 2 : ℝ))) + (C_N' * c ^ (-(1 / 2 : ℝ))) * (ceK / ceCs) := by
           rw [abs_of_pos (div_pos ceK_pos ceCs_pos)]
           exact add_le_add (mul_le_mul h1Nc_bd hraw_sub (by positivity) (by positivity))
             (mul_le_mul_of_nonneg_right hNc_inv (by have := ceK_pos; have := ceCs_pos; positivity))
       _ = C_κ * c ^ (-(1 / 2 : ℝ)) := by dsimp [C_κ]; ring
-  have hκ_lo : (3 / 4 : ℝ) * (ceK / ceCs) ≤ (1 / (fctNcK kind) h ε c) * raw := by
+  have hκ_lo : (3 / 4 : ℝ) * (ceK / ceCs) ≤ ((fctNinvK kind) h ε c) * raw := by
     linarith only [(abs_le.mp hκ_sub).1, hκ_quart]
-  have hκ_hi : (1 / (fctNcK kind) h ε c) * raw ≤ 2 * (ceK / ceCs) := by
+  have hκ_hi : ((fctNinvK kind) h ε c) * raw ≤ 2 * (ceK / ceCs) := by
     have hdiv_nn : 0 ≤ ceK / ceCs := div_nonneg ceK_pos.le ceCs_pos.le
     linarith only [(abs_le.mp hκ_sub).2, hκ_quart, hdiv_nn]
   have hslope_diff : |((winUhatK kind) K4 ε c α L1 - (winUhatK kind) K4 ε c α L) - (c ^ (2 / 3 : ℝ) / ceCs) * (L - L1)| ≤
@@ -473,9 +496,9 @@ theorem win_uhat_slope_approxK (kind : StripKernelChoice) [KernelBandFacts kind]
           have := (pbcV_nonnegK kind); have := (pbC0_nonnegK kind); gcongr
       _ = C_s * (c ^ (2 / 3 : ℝ) * c ^ (-(1 / 2 : ℝ))) * (L - L1) := by dsimp [C_s]; ring
       _ = C_s * c ^ (1 / 6 : ℝ) * (L - L1) := by rw [hc23_12]
-  change |1 / (fctNcK kind) h ε c * raw - ceK / ceCs| ≤ C_κ * c ^ (-(1 / 2 : ℝ)) at hκ_sub
-  change (3 / 4 : ℝ) * (ceK / ceCs) ≤ 1 / (fctNcK kind) h ε c * raw at hκ_lo
-  change 1 / (fctNcK kind) h ε c * raw ≤ 2 * (ceK / ceCs) at hκ_hi
+  change |(fctNinvK kind) h ε c * raw - ceK / ceCs| ≤ C_κ * c ^ (-(1 / 2 : ℝ)) at hκ_sub
+  change (3 / 4 : ℝ) * (ceK / ceCs) ≤ (fctNinvK kind) h ε c * raw at hκ_lo
+  change (fctNinvK kind) h ε c * raw ≤ 2 * (ceK / ceCs) at hκ_hi
   exact ⟨by dsimp [raw] at hκ_sub; simpa only [mul_assoc] using hκ_sub,
     by dsimp [raw] at hκ_lo; simpa only [mul_assoc] using hκ_lo,
     by dsimp [raw] at hκ_hi; simpa only [mul_assoc] using hκ_hi, hslope_diff⟩
@@ -583,14 +606,16 @@ theorem fct_warp_win_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K
     exact sub_pos.mp (lt_of_lt_of_le hpos hg_L.hv_diff_lo)
   have hDD_L := hDD hû_L_M hû_1_M hû_ne
   have hL10 : 0 < L - L1 := sub_pos.mpr hL1_lt
-  have hNc_inv_pos : 0 < 1 / (fctNcK kind) h ε c := div_pos one_pos (by linarith only [hNc_b.2.1])
-  have hNc_inv_2 : 1 / (fctNcK kind) h ε c ≤ 2 :=
-    div_le_of_le_mul₀ (by linarith only [hNc_b.2.1]) (by positivity) (by linarith only [hNc_b.2.1])
+  obtain ⟨hrc1, hrc2, -⟩ := fctRightConstK_facts kind hc1
+  have hNc_inv_pos : 0 < (fctNinvK kind) h ε c := by
+    unfold fctNinvK; exact div_pos (by linarith only [hrc1]) (by linarith only [hNc_b.2.1])
+  have hNc_inv_2 : (fctNinvK kind) h ε c ≤ 2 := by
+    unfold fctNinvK; rw [div_le_iff₀ (by linarith only [hNc_b.2.1])]; linarith only [hNc_b.2.1, hrc1, hrc2]
   -- Rewrite the IBP formula cleanly
-  let pref : ℝ := (1 / (fctNcK kind) h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1))
-  have hpref_pos : 0 ≤ pref := by positivity
+  let pref : ℝ := ((fctNinvK kind) h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1))
+  have hpref_pos : 0 ≤ pref := mul_nonneg hNc_inv_pos.le (by positivity)
   let Dq : ℝ := (airyAi û_L ^ 2 - airyAi û_1 ^ 2) / (û_1 - û_L)
-  let κL : ℝ := (1 / (fctNcK kind) h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * (winP0K kind) K4 ε c L α * ((û_1 - û_L) / (L - L1))
+  let κL : ℝ := ((fctNinvK kind) h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * (winP0K kind) K4 ε c L α * ((û_1 - û_L) / (L - L1))
   let E_P0 : ℝ := pref * (((winP0K kind) K4 ε c L α - (winP0K kind) K4 ε c L1 α) * airyAi û_1 ^ 2)
   let E_Rin : ℝ := pref * ((winRSqInK kind) K4 ε c L1 α L - (winRSqInK kind) K4 ε c L1 α L1)
   let E_out : ℝ := pref * ((warpSqOutK kind) K4 ε c L1 α L - (warpSqOutK kind) K4 ε c L1 α L1)

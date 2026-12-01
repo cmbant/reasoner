@@ -49,9 +49,10 @@ private lemma integrable_pow_mul_exp_neg_pi (N : ℕ) :
       _ ≤ K := hb
 
 set_option maxHeartbeats 400000 in
-lemma fctPhiHat_right_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4) :
+/-- `‖R(1 - iτ)‖ ≤ 1 + |τ|` for the right factor `R` of the kernel `kind` (`R(1-iτ) = R(1)(1 + r(τ))`, `R(1) ≤ 1`). -/
+lemma fctRight_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4) :
     ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → ∀ τ : ℝ,
-      ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ 1 + |τ| := by
+      ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ 1 + |τ| := by
   obtain ⟨CR, c0R, _, _, hRT⟩ := fctRightTail_boundsK kind hK4 h
   refine ⟨max c0R (max CR 1), le_max_of_le_right (le_max_right _ _), fun ε c hε hc τ => ?_⟩
   have h1c : max CR 1 ≤ c := (le_max_right _ _).trans hc
@@ -60,11 +61,14 @@ lemma fctPhiHat_right_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {
   have hbd := ((hRT ε c hε ((le_max_left _ _).trans hc)).2 τ).1
   have hcr : CR * c⁻¹ ≤ 1 := by
     rw [mul_inv_le_iff₀ (by linarith)]; linarith
-  have heq : fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) = 1 + fctRightTailK kind h ε c τ := by
-    unfold fctRightTailK; ring
-  rw [heq]
-  calc ‖(1 : ℂ) + fctRightTailK kind h ε c τ‖ ≤ ‖(1 : ℂ)‖ + ‖fctRightTailK kind h ε c τ‖ := norm_add_le _ _
-    _ ≤ 1 + CR * c⁻¹ * |τ| := by rw [norm_one]; exact add_le_add le_rfl hbd
+  obtain ⟨hr0, hr1, _⟩ := fctRightConstK_facts kind hc1
+  rw [fctRightK_eq kind h hc1 ε τ, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+  calc fctRightConstK kind c * ‖(1 : ℂ) + fctRightTailK kind h ε c τ‖
+      ≤ 1 * (1 + CR * c⁻¹ * |τ|) := by
+        refine mul_le_mul hr1 ?_ (norm_nonneg _) zero_le_one
+        calc ‖(1 : ℂ) + fctRightTailK kind h ε c τ‖ ≤ ‖(1 : ℂ)‖ + ‖fctRightTailK kind h ε c τ‖ := norm_add_le _ _
+          _ ≤ 1 + CR * c⁻¹ * |τ| := by rw [norm_one]; exact add_le_add le_rfl hbd
+    _ = 1 + CR * c⁻¹ * |τ| := one_mul _
     _ ≤ 1 + 1 * |τ| := by gcongr
     _ = 1 + |τ| := by ring
 
@@ -72,7 +76,7 @@ set_option maxHeartbeats 400000 in
 lemma fctPhiHat_right_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ τ : ℝ,
       ‖fctPhiHat h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ 1 + |τ| :=
-  fctPhiHat_right_boundK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
+  fctRight_boundK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
 
 
 private lemma integrand_integrable_piece_near {M : ℝ} (hM : 0 ≤ M) {r : ℝ} (_hr : 0 < r)
@@ -113,21 +117,21 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
     ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, kindEps kind ε → c₀ ≤ c → 0 < ξ →
       Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
         ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
-          (fctNcK kind h ε c : ℂ) * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I))) ∧
+          (fctNcK kind h ε c : ℂ) * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I))) ∧
       Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
         (fctLeftTailK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) τ *
-          fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+          fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
           fctDcompAtK kind K4 c (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) *
           ctHGk kind ε ((τ : ℂ) * Complex.I))) ∧
       Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
         ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
-          (fctNcK kind h ε c : ℂ) * fctRightTailK kind h ε c τ)) ∧
+          (fctNcK kind h ε c : ℂ) * ((fctRightConstK kind c : ℂ) * fctRightTailK kind h ε c τ))) ∧
       Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
         ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
-          (fctNcK kind h ε c : ℂ))) := by
+          (fctNcK kind h ε c : ℂ) * (fctRightConstK kind c : ℂ))) := by
   obtain ⟨c0N, _, hNc⟩ := fctNcK_facts kind hK4 h
   obtain ⟨CR, c0R, hCR0, _, hRT⟩ := fctRightTail_boundsK kind hK4 h
-  obtain ⟨c0PhiR, _, hPhiR⟩ := fctPhiHat_right_boundK kind hK4 h
+  obtain ⟨c0PhiR, _, hPhiR⟩ := fctRight_boundK kind hK4 h
   obtain ⟨ML, c0L, hML0, _, hLT⟩ := fctLeftTail_deriv_boundsK kind hK4 h
   obtain ⟨MD, c0D, hMD0, _, hDHG⟩ := dcomp_ctHG_EJK kind hK4 h
   obtain ⟨Ms, c0s, hMs0, _, hPsi_s⟩ := fctPsi_imag_small_boundK kind hK4 h
@@ -171,10 +175,11 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
   have hm_le : ∀ τ : ℝ, ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ‖ ≤ 1 := fun τ =>
     (norm_mellinK0_imag_le hcpos hξ τ).2.trans
       (Real.rpow_le_one_of_one_le_of_nonpos (by nlinarith [sq_nonneg τ]) (by norm_num))
-  have hPR_cont : Continuous (fun τ : ℝ => fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)) := by
-    have : (fun τ : ℝ => fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)) = fun τ => 1 + fctRightTailK kind h ε c τ := by
-      funext τ; unfold fctRightTailK; ring
-    rw [this]; exact continuous_const.add hRT_cd.continuous
+  have hPR_cont : Continuous (fun τ : ℝ => fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)) := by
+    have : (fun τ : ℝ => fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)) =
+        fun τ => (fctRightConstK kind c : ℂ) * (1 + fctRightTailK kind h ε c τ) := by
+      funext τ; exact fctRightK_eq kind h (by linarith) ε τ
+    rw [this]; exact continuous_const.mul (continuous_const.add hRT_cd.continuous)
   have hDHG_cont : ContinuousOn (fun τ : ℝ => fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))
       {τ : ℝ | τ ≠ 0} := hEJ.c2.continuousOn
   have hPhiL_cont : ContinuousOn (fun τ : ℝ => fctPhiHatK kind h ε c ((τ : ℂ) * Complex.I)) {τ : ℝ | τ ≠ 0} :=
@@ -198,9 +203,9 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
   have hr_pos : 0 < r := Real.rpow_pos_of_pos hcpos _
   have hr_le1 : r ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
   have hI_main : Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-      ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I))) := by
+      ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I))) := by
     have hcont : ContinuousOn (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-        ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)))
+        ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)))
         {τ : ℝ | τ ≠ 0} := by
       refine ContinuousOn.congr
         (hm_cont.continuousOn.mul
@@ -211,18 +216,18 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
     have hM0 : 0 ≤ M := by positivity
     refine integrand_integrable_piece_near hM0 (r := r) hr_pos hcont (fun τ hτ hτr => ?_) (fun τ hτr => ?_)
     · have hτ1 : 1 + |τ| ≤ 2 := by linarith
-      have hPR2 : ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ 2 := (hPR τ).trans hτ1
+      have hPR2 : ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ 2 := (hPR τ).trans hτ1
       have hPs' := hPs τ hτ hτr
       have hrp1 : |τ| ^ (1 / 2 : ℝ) ≤ 1 := Real.rpow_le_one (abs_nonneg τ) (hτr.trans hr_le1) (by norm_num)
       have hnm : ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I))‖ =
+          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I))‖ =
           ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ *
-          (‖Nc⁻¹‖ * ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖) := by
+          (‖Nc⁻¹‖ * ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖) := by
         rw [div_eq_mul_inv]; simp only [norm_mul]; ring
       rw [hnm]
       have hnn2 : 0 ≤ 2 * Mlg * 2 ^ 10 * (r ^ (-(5 / 2 : ℝ))) := by positivity
       calc ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ *
-            (‖Nc⁻¹‖ * ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖)
+            (‖Nc⁻¹‖ * ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖)
           ≤ (Ms * c * |τ| ^ (1 / 2 : ℝ)) * (2 * 2) :=
             mul_le_mul hPs' (mul_le_mul hNc_inv hPR2 (norm_nonneg _) (by positivity)) (by positivity) (by positivity)
         _ ≤ (Ms * c * 1) * (2 * 2) := by gcongr
@@ -240,23 +245,23 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
         exact pow_le_pow_right₀ (by linarith [abs_nonneg τ]) (by norm_num)
       have hexp0 : 0 ≤ Real.exp (-(π * |τ|)) := (Real.exp_pos _).le
       have hnm : ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I))‖ =
+          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I))‖ =
           ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ *
-          (‖Nc⁻¹‖ * ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖) := by
+          (‖Nc⁻¹‖ * ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖) := by
         rw [div_eq_mul_inv]; simp only [norm_mul]; ring
       rw [hnm]
       calc ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ *
-            (‖Nc⁻¹‖ * ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖)
+            (‖Nc⁻¹‖ * ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖)
           ≤ (Mlg * |τ| ^ (-(5 / 2 : ℝ)) * (1 + |τ|) ^ 10 * Real.exp (-(π * |τ|))) * (2 * (1 + |τ|)) :=
             mul_le_mul hPl (mul_le_mul hNc_inv (hPR τ) (norm_nonneg _) (by positivity)) (by positivity) (by positivity)
         _ = (2 * Mlg * |τ| ^ (-(5 / 2 : ℝ))) * ((1 + |τ|) ^ 10 * (1 + |τ|)) * Real.exp (-(π * |τ|)) := by ring
         _ ≤ (2 * Mlg * (max r⁻¹ 1) ^ (5 / 2 : ℝ)) * (1 + |τ|) ^ 12 * Real.exp (-(π * |τ|)) := by gcongr
         _ ≤ M * (1 + |τ|) ^ 12 * Real.exp (-(π * |τ|)) := by gcongr; exact le_max_right _ _
   have hI_left : Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-      (fctLeftTailK kind K4 ε c L1 α τ * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+      (fctLeftTailK kind K4 ε c L1 α τ * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
         fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))) := by
     have hcont : ContinuousOn (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-        (fctLeftTailK kind K4 ε c L1 α τ * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+        (fctLeftTailK kind K4 ε c L1 α τ * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
           fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))) {τ : ℝ | τ ≠ 0} := by
       refine (hm_cont.continuousOn.mul ((hLT_cd.continuous.continuousOn.mul hPR_cont.continuousOn).mul hDHG_cont)).congr
         fun τ _ => by simp only [Pi.mul_apply]; ring
@@ -265,7 +270,7 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
     refine integrand_integrable_piece_near hM0 (r := (1 / 8 : ℝ)) (by norm_num) hcont (fun τ hτ hτ8 => ?_) (fun τ hτ8 => ?_)
     · have hc1 : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
       have hL := (hLT_sm τ hτ8).1
-      have hPR2 : ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ 2 := (hPR τ).trans (by linarith)
+      have hPR2 : ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ 2 := (hPR τ).trans (by linarith)
       have hD0 := hEJ.b0 τ hτ
       unfold ejW at hD0
       have hp1 : (1 + |τ|) ^ (10 + 0) ≤ 2 ^ 10 := pow_le_pow_left₀ (by positivity) (by linarith) 10
@@ -276,15 +281,15 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
         rw [← Real.rpow_natCast |τ| 3, ← Real.rpow_add (abs_pos.mpr hτ)]
         congr 1; norm_num
       have hre : ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          (fctLeftTailK kind K4 ε c L1 α τ * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+          (fctLeftTailK kind K4 ε c L1 α τ * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
             fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))‖ =
           ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ‖ *
-            (‖fctLeftTailK kind K4 ε c L1 α τ‖ * ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ *
+            (‖fctLeftTailK kind K4 ε c L1 α τ‖ * ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ *
               ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)‖) := by
         simp only [norm_mul, mul_assoc]
       rw [hre]
       calc ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ‖ *
-            (‖fctLeftTailK kind K4 ε c L1 α τ‖ * ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ *
+            (‖fctLeftTailK kind K4 ε c L1 α τ‖ * ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ *
               ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)‖)
           ≤ 1 * ((ML * 1 * |τ| ^ 3) * 2 * (MD * (|τ| ^ (-(5 / 2 : ℝ)) * 2 ^ 10 * 1))) := by
             refine mul_le_mul (hm_le τ) (mul_le_mul (mul_le_mul (hL.trans (by gcongr)) hPR2
@@ -310,16 +315,16 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
         exact Real.rpow_le_rpow (by positivity) (inv_le_of_inv_le₀ (by norm_num) (by linarith)) (by norm_num)
       have hpoly : (1 + |τ|) * (1 + |τ|) * (1 + |τ|) ^ (10 + 0) = (1 + |τ|) ^ 12 := by ring
       have hre : ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          (fctLeftTailK kind K4 ε c L1 α τ * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+          (fctLeftTailK kind K4 ε c L1 α τ * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
             fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))‖ =
           ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ‖ *
-            (‖fctLeftTailK kind K4 ε c L1 α τ‖ * ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ *
+            (‖fctLeftTailK kind K4 ε c L1 α τ‖ * ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ *
               ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)‖) := by
         simp only [norm_mul, mul_assoc]
       rw [hre]
       have hexp0 : 0 ≤ Real.exp (-(π * 1 * |τ|)) := (Real.exp_pos _).le
       calc ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ‖ *
-            (‖fctLeftTailK kind K4 ε c L1 α τ‖ * ‖fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ *
+            (‖fctLeftTailK kind K4 ε c L1 α τ‖ * ‖fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)‖ *
               ‖fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)‖)
           ≤ 1 * ((ML * 1 * (1 + |τ|)) * (1 + |τ|) * (MD * (8 ^ (5 / 2 : ℝ) * (1 + |τ|) ^ (10 + 0) * Real.exp (-(π * |τ|))))) := by
             refine mul_le_mul (hm_le τ) (mul_le_mul (mul_le_mul (hL.trans (by gcongr)) (hPR τ)
@@ -332,7 +337,7 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
             rw [hpoly]; gcongr; norm_num
         _ = (ML * 2 * (8 ^ (5 / 2 : ℝ) * MD)) * (1 + |τ|) ^ 12 * Real.exp (-(π * |τ|)) := by ring
         _ ≤ M * (1 + |τ|) ^ 12 * Real.exp (-(π * |τ|)) := by gcongr; exact le_max_right _ _
-  have hI_right : Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
+  have hI_right0 : Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
       ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightTailK kind h ε c τ)) := by
     have hcont : ContinuousOn (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
         ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightTailK kind h ε c τ)) {τ : ℝ | τ ≠ 0} := by
@@ -389,15 +394,21 @@ lemma warp_integrands_integrableK (kind : StripKernelChoice) [KernelBandFacts ki
         _ = (2 * Mlg * CR * c⁻¹ * |τ| ^ (-(5 / 2 : ℝ))) * ((1 + |τ|) ^ 10 * |τ|) * Real.exp (-(π * |τ|)) := by ring
         _ ≤ (2 * Mlg * CR * c⁻¹ * (max r⁻¹ 1) ^ (5 / 2 : ℝ)) * (1 + |τ|) ^ 12 * Real.exp (-(π * |τ|)) := by gcongr
         _ ≤ M * (1 + |τ|) ^ 12 * Real.exp (-(π * |τ|)) := by gcongr; exact le_max_right _ _
+  have hc1' : 1 ≤ c := by linarith
+  have hI_right : Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
+      ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * ((fctRightConstK kind c : ℂ) * fctRightTailK kind h ε c τ))) :=
+    (hI_right0.const_mul (fctRightConstK kind c : ℂ)).congr (Filter.Eventually.of_forall fun τ => by
+      simp only []; ring)
   have hI_noR : Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-      ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc)) := by
+      ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * (fctRightConstK kind c : ℂ))) := by
     have hsub_eq : (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-        ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc)) =
+        ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * (fctRightConstK kind c : ℂ))) =
         fun τ : ℝ => (mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I))) -
+          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I))) -
           (mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightTailK kind h ε c τ)) := by
-      funext τ; dsimp only [fctRightTailK]; ring
+          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc *
+            ((fctRightConstK kind c : ℂ) * fctRightTailK kind h ε c τ))) := by
+      funext τ; rw [fctRightK_eq kind h hc1' ε τ]; ring
     rw [hsub_eq]
     exact hI_main.sub hI_right
   exact ⟨hI_main, hI_left, hI_right, hI_noR⟩
@@ -419,8 +430,17 @@ lemma warp_integrands_integrable {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
           (fctNc h ε c : ℂ) * fctRightTail h ε c τ)) ∧
       Integrable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
         ((c : ℂ) * fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) /
-          (fctNc h ε c : ℂ))) :=
-  warp_integrands_integrableK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
+          (fctNc h ε c : ℂ))) := by
+  obtain ⟨c₀, hc₀, H⟩ := warp_integrands_integrableK StripKernelChoice.star hK4 h
+  refine ⟨c₀, hc₀, fun ε c ξ hε hc hξ => ?_⟩
+  obtain ⟨a, b, c', d⟩ := H ε c ξ hε hc hξ
+  refine ⟨a, b, ?_, ?_⟩
+  · refine c'.congr (Filter.Eventually.of_forall fun τ => ?_)
+    simp only [fctRightConstK, Complex.ofReal_one, one_mul]
+    rfl
+  · refine d.congr (Filter.Eventually.of_forall fun τ => ?_)
+    simp only [fctRightConstK, Complex.ofReal_one, mul_one]
+    rfl
 
 set_option maxHeartbeats 400000 in
 /-- Splitting `normDensity (ctWwarp ...)` into main (`Φ_c/N_c`), left tail (`E_L`), and right tail (`E_R`). -/
@@ -447,12 +467,12 @@ lemma normDensity_ctWwarp_splitK (kind : StripKernelChoice) [KernelBandFacts kin
         = uctCAi * (c ^ (1 / 3 : ℝ) * c ^ (-(5 / 6 : ℝ))) / (2 * π) := by ring
       _ = uctCAi * c ^ (-(1 / 2 : ℝ)) / (2 * π) := by rw [hpow]
   have hpt_ae : (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-      ((fctPhiHatK kind h ε c ((τ : ℂ) * Complex.I) * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+      ((fctPhiHatK kind h ε c ((τ : ℂ) * Complex.I) * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
         fctDcompK kind K4 (fctWarpAlphaK kind h) ε c ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)))) =ᶠ[ae volume]
       fun τ : ℝ => (mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I))) +
+          ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I))) +
         (mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          (fctLeftTailK kind K4 ε c L1 α τ * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+          (fctLeftTailK kind K4 ε c L1 α τ * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
             fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))) := by
     have hae0 : ∀ᵐ τ : ℝ ∂volume, τ ≠ 0 := by rw [ae_iff]; simp
     filter_upwards [hae0] with τ hτ
@@ -465,49 +485,51 @@ lemma normDensity_ctWwarp_splitK (kind : StripKernelChoice) [KernelBandFacts kin
     have hD_at : fctDcompK kind K4 (fctWarpAlphaK kind h) ε c ((τ : ℂ) * Complex.I) =
         fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) := rfl
     rw [hhat, hD_at]
-    have hlhs : fctPhiCK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+    have hlhs : fctPhiCK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
         fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I) =
-        (c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) := by
+        (c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) := by
       unfold fctPhiCK
       calc ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) /
             (fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)) / Nc) *
-            fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+            fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
             fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)
           = ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc *
-              fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I)) *
+              fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I)) *
               ((fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)) /
                (fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))) := by ring
         _ = _ := by rw [div_self hden, mul_one]
     calc mellinK0 c ((τ : ℂ) * Complex.I) ξ *
           ((fctPhiCK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc + fctLeftTailK kind K4 ε c L1 α τ) *
-            fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+            fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
             fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))
         = mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-            (fctPhiCK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+            (fctPhiCK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
               fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)) +
           mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-            (fctLeftTailK kind K4 ε c L1 α τ * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+            (fctLeftTailK kind K4 ε c L1 α τ * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
               fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)) := by ring
       _ = _ := by rw [hlhs]
+  have hc1' : 1 ≤ c := by linarith [hc0I.trans ((le_max_right c0N c0I).trans hc)]
   refine ⟨?_, ?_⟩
   · unfold normDensity warpMainDensityK warpLeftTailDensityK
     have hcongr_w : (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
         ctWwarpK kind (fctPhiHatK kind h) (fctDcompK kind K4 (fctWarpAlphaK kind h)) ε c ((τ : ℂ) * Complex.I)) =
         fun τ : ℝ => ((uctCAi * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) *
           (mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-            (fctPhiHatK kind h ε c ((τ : ℂ) * Complex.I) * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+            (fctPhiHatK kind h ε c ((τ : ℂ) * Complex.I) * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
               fctDcompK kind K4 (fctWarpAlphaK kind h) ε c ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))) := by
-      funext τ; unfold ctWwarpK; ring
+      funext τ; unfold ctWwarpK fctRightK; ring
     rw [hcongr_w, integral_const_mul, Complex.re_ofReal_mul, ← mul_assoc, hpre]
     rw [integral_congr_ae hpt_ae, integral_add hI_main hI_left, Complex.add_re, mul_add]
   · unfold warpMainDensityK warpMainNoRightDensityK warpRightTailDensityK
     have hsplit_r : (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-        ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I))) =
+        ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I))) =
         fun τ : ℝ => (mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-            ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc)) +
+            ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * (fctRightConstK kind c : ℂ))) +
           (mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-            ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightTailK kind h ε c τ)) := by
-      funext τ; unfold fctRightTailK; ring
+            ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc *
+              ((fctRightConstK kind c : ℂ) * fctRightTailK kind h ε c τ))) := by
+      funext τ; rw [fctRightK_eq kind h hc1' ε τ]; ring
     rw [hsplit_r, integral_add hI_noR hI_right, Complex.add_re, mul_add]
 
 set_option maxHeartbeats 800000 in
@@ -517,7 +539,11 @@ theorem normDensity_ctWwarp_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveS
         warpMainDensity h ε c ξ + warpLeftTailDensity h ε c ξ ∧
       warpMainDensity h ε c ξ =
         warpMainNoRightDensity h ε c ξ + warpRightTailDensity h ε c ξ :=
-  normDensity_ctWwarp_splitK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
+  by
+  obtain ⟨c₀, hc₀, H⟩ := normDensity_ctWwarp_splitK StripKernelChoice.star hK4 h
+  refine ⟨c₀, hc₀, fun ε c ξ hε hc hξ => ?_⟩
+  have := H ε c ξ hε hc hξ
+  rwa [warpMainNoRightDensityK_star, warpRightTailDensityK_star] at this
 
 
 /-- Kind-indexed form of `warpRightTailDensity_bound` (star: `warpRightTailDensity_bound`, the `StripKernelChoice.star` instance). -/
@@ -757,11 +783,22 @@ theorem warpRightTailDensity_boundK (kind : StripKernelChoice) [KernelBandFacts 
   have hc_pow : c ^ (-(1 / 2 : ℝ)) * c ^ (-(5 / 6 : ℝ)) = c ^ (-(4 / 3 : ℝ)) := by
     rw [← Real.rpow_add hcpos]; congr 1; norm_num
   unfold warpRightTailDensityK
-  rw [abs_mul, abs_div, abs_mul, abs_of_pos (by positivity : 0 < 2 * π),
+  have hI : (∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ *
+      ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
+        (fctNcK kind h ε c : ℂ) * ((fctRightConstK kind c : ℂ) * fctRightTailK kind h ε c τ))) =
+      (fctRightConstK kind c : ℂ) * ∫ τ : ℝ, g_right τ := by
+    rw [← integral_const_mul]; congr 1; funext τ; simp only [g_right]; ring
+  obtain ⟨hr0, hr1, _⟩ := fctRightConstK_facts kind (by linarith : (1 : ℝ) ≤ c)
+  have hz : |fctRightConstK kind c * (∫ τ : ℝ, g_right τ).re| ≤ ‖∫ τ : ℝ, g_right τ‖ := by
+    rw [abs_mul, abs_of_nonneg (by linarith)]
+    calc fctRightConstK kind c * |(∫ τ : ℝ, g_right τ).re| ≤ 1 * ‖∫ τ : ℝ, g_right τ‖ :=
+          mul_le_mul hr1 (Complex.abs_re_le_norm _) (abs_nonneg _) zero_le_one
+      _ = _ := one_mul _
+  rw [hI, Complex.re_ofReal_mul, abs_mul, abs_div, abs_mul uctCAi, abs_of_pos (by positivity : 0 < 2 * π),
     abs_of_pos (Real.rpow_pos_of_pos hcpos _)]
-  calc |uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π) * |(∫ τ : ℝ, g_right τ).re|
+  calc |uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π) * |fctRightConstK kind c * (∫ τ : ℝ, g_right τ).re|
       ≤ |uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π) * ‖∫ τ : ℝ, g_right τ‖ :=
-        mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+        mul_le_mul_of_nonneg_left hz (by positivity)
     _ ≤ |uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π) * (K_int * c ^ (-(5 / 6 : ℝ))) :=
         mul_le_mul_of_nonneg_left hint_le (by positivity)
     _ = C * (c ^ (-(1 / 2 : ℝ)) * c ^ (-(5 / 6 : ℝ))) := by simp only [C]; ring
@@ -771,7 +808,10 @@ theorem warpRightTailDensity_boundK (kind : StripKernelChoice) [KernelBandFacts 
 theorem warpRightTailDensity_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
       |warpRightTailDensity h ε c ξ| ≤ C * c ^ (-(4 / 3 : ℝ)) :=
-  warpRightTailDensity_boundK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
+  by
+  obtain ⟨C, c₀, hC, hc₀, H⟩ := warpRightTailDensity_boundK StripKernelChoice.star hK4 h
+  exact ⟨C, c₀, hC, hc₀, fun ε c ξ hε hc hξ => by
+    rw [← warpRightTailDensityK_star h]; exact H ε c ξ hε hc hξ⟩
 
 /-- Global left-tail error bound: `|warpLeftTailDensity h ε c ξ| ≤ C c^{-3/2}` for all `ξ > 0`. -/
 theorem warpLeftTailDensity_global_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :

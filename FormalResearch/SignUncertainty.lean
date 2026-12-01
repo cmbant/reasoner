@@ -721,6 +721,7 @@ public import FormalResearch.SignUncertainty.FctHhatRatioNorm
 public import FormalResearch.SignUncertainty.FctHhatRatioA
 public import FormalResearch.SignUncertainty.FctHhatStmtA
 public import FormalResearch.SignUncertainty.FctCEPairWarp
+public import FormalResearch.SignUncertainty.FctQLam
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKernelBandClass
 public import FormalResearch.SignUncertainty.FctKernelBandStar

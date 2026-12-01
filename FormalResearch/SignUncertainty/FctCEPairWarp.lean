@@ -6,6 +6,8 @@ module
 
 public import FormalResearch.SignUncertainty.FctHhatDefs
 public import FormalResearch.SignUncertainty.FctKernelBandClass
+public import FormalResearch.SignUncertainty.FctQLam
+public import FormalResearch.SignUncertainty.FctWinDefsK
 
 /-!
 # The Langer-warped Cohn--Elkies seed pair `W̃_{-h}^{warp}`, `W̃_ĥ^{warp}` (`(fct:Wce-warp)`, `fct:sec5`)
@@ -28,9 +30,6 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
-/-- `q_λ(w) = √(w/(λ+w))`, `λ = 1/c` (principal branch). -/
-noncomputable def qLam (c : ℝ) (w : ℂ) : ℂ := (w / ((1 / c : ℝ) + w)) ^ (1 / 2 : ℂ)
-
 /-- `W̃_{-h}^{warp}` of `(fct:Wce-warp)` for the CE datum (`ε = -1`). -/
 noncomputable def ceWwarpNegh {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) (c : ℝ) (ζ : ℂ) : ℂ :=
   -((|uctCAi| * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * fctPhiHatK .ce h (-1) c ζ *
@@ -39,5 +38,27 @@ noncomputable def ceWwarpNegh {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) (c : ℝ
 /-- `W̃_ĥ^{warp}(ζ) = -W̃_{-h}^{warp}(1-ζ)` of `(fct:Wce-warp)`. -/
 noncomputable def ceWwarpHat {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) (c : ℝ) (ζ : ℂ) : ℂ :=
   -ceWwarpNegh h c (1 - ζ)
+
+/-- `C_Ai = -|C_Ai|`. -/
+lemma uctCAi_eq_neg_abs : uctCAi = -|uctCAi| := by
+  have hneg : uctCAi < 0 := by
+    unfold uctCAi
+    have hs : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
+    have hc : 0 < ceCs ^ (5 / 2 : ℝ) := Real.rpow_pos_of_pos ceCs_pos _
+    have : 0 < (2 : ℝ) ^ (5 / 3 : ℝ) := by positivity
+    exact div_neg_of_neg_of_pos (neg_neg_of_pos this) (by positivity)
+  rw [abs_of_neg hneg, neg_neg]
+
+/-- **The CE object is the paper's.** `ctWwarpK .ce` (right factor `q_λ(1-ζ)`) is `W̃_{-h}^{warp}` of `(fct:Wce-warp)`. -/
+theorem ctWwarpK_ce {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) (c : ℝ) (ζ : ℂ) :
+    ctWwarpK .ce (fctPhiHatK .ce h) (fctDcompK .ce K4 (fctWarpAlphaK .ce h)) (-1) c ζ = ceWwarpNegh h c ζ := by
+  unfold ctWwarpK ceWwarpNegh ctRightK fctDcompK
+  rw [show uctCAi * c ^ (-(5 / 6 : ℝ)) = -(|uctCAi| * c ^ (-(5 / 6 : ℝ))) by rw [← neg_mul, ← uctCAi_eq_neg_abs]]
+  push_cast
+  ring
+
+/-- info: 'FormalResearch.SignUncertainty.ctWwarpK_ce' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.ctWwarpK_ce
 
 end FormalResearch.SignUncertainty

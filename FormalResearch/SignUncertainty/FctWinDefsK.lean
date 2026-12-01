@@ -26,18 +26,25 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalRese
 
 namespace FormalResearch.SignUncertainty
 
-/-- `W̃_c^{warp,(kind),ε}` (`(fct:Wwarp-hankel)`) for the splitting function `PhiHat` and the compensator `D`; the star case is
-`ctWwarp`. -/
+/-- `W̃_c^{warp,(kind),ε}` for the splitting function `PhiHat` and the compensator `D`: `-|C_Ai| c^{-5/6} Φ̂(ζ) R(1-ζ) D(ζ) H_0(ζ)/G_-(ζ)`
+with the right factor `R = Φ̂` for `.star` (`(fct:Wwarp-hankel)`, the star case is `ctWwarp`) and `R = q_λ` for `.ce`
+(`(fct:Wce-warp)`; `ctWwarpK_ce` identifies it with `ceWwarpNegh`). -/
 noncomputable def ctWwarpK (kind : StripKernelChoice) (PhiHat D : ℝ → ℝ → ℂ → ℂ) (ε c : ℝ) (ζ : ℂ) : ℂ :=
-  ((uctCAi * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * (PhiHat ε c ζ * PhiHat ε c (1 - ζ) * D ε c ζ * ctHGk kind ε ζ)
+  ((uctCAi * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * (PhiHat ε c ζ * ctRightK kind PhiHat ε c (1 - ζ) * D ε c ζ * ctHGk kind ε ζ)
 
-/-- The `g̃_1` correction of `(fct:Wtot-hankel)` for the kernel `kind` (`ctZK kind ε` in place of `uctSeedZ ε`); the star case is
-`ctWg1`. -/
+/-- The `g̃_1` correction of `(fct:Wtot-hankel)` for the kernel `kind`. `.star`: the symmetric two-profile `(fct:Wg1-exact)` (`ctWg1`,
+`ctZK .star ε = uctSeedZ ε`). `.ce`: the single-profile `(fct:Wce-g1)`,
+`g̃_1(i c_s c^{1/3} ζ) ζ² H_CE(ζ)/(e^{h(ζ)}(λ+1-ζ)^{1/2})` with `λ = 1/c`. -/
 noncomputable def ctWg1K (kind : StripKernelChoice) (ε c : ℝ) (ζ : ℂ) : ℂ :=
-  (seedT 0 (seedScale c : ℂ))⁻¹ *
-    (ctZK kind ε ζ * Complex.exp (-outerHbar ζ) *
-      (ctTg1 ((seedScale c : ℂ) * ζ) * seedT 0 ((seedScale c : ℂ) * (1 - ζ)) +
-        seedT 0 ((seedScale c : ℂ) * ζ) * ctTg1 ((seedScale c : ℂ) * (1 - ζ))))
+  match kind with
+  | .star =>
+    (seedT 0 (seedScale c : ℂ))⁻¹ *
+      (ctZK kind ε ζ * Complex.exp (-outerHbar ζ) *
+        (ctTg1 ((seedScale c : ℂ) * ζ) * seedT 0 ((seedScale c : ℂ) * (1 - ζ)) +
+          seedT 0 ((seedScale c : ℂ) * ζ) * ctTg1 ((seedScale c : ℂ) * (1 - ζ))))
+  | .ce =>
+    ctTg1 ((seedScale c : ℂ) * ζ) * (ζ ^ 2 * uctHCE ζ) /
+      (Complex.exp (outerHbar ζ) * (((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (1 / 2 : ℂ))
 
 /-- The total multiplier `W̃_c^{(kind),ε}` of `(fct:Wtot-hankel)` (`warp - d g₁ + η₀ fl + bump`); the star case is `ctWtot`. -/
 noncomputable def ctWtotK (kind : StripKernelChoice) (PhiHat D : ℝ → ℝ → ℂ → ℂ) (B : ℝ → ℝ → ℝ → ℝ → ℝ)
@@ -50,14 +57,14 @@ noncomputable def warpMainDensityK (kind : StripKernelChoice) {K4 : ℝ} (h : Fc
   (uctCAi * c ^ (-(1 / 2 : ℝ)) / (2 * π)) *
     (∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ *
       ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
-        (fctNcK kind h ε c : ℂ) * fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I))).re
+        (fctNcK kind h ε c : ℂ) * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I))).re
 
 /-- The kind-indexed `warpLeftTailDensity` (star: `warpLeftTailDensity`). -/
 noncomputable def warpLeftTailDensityK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c ξ : ℝ) : ℝ :=
   (uctCAi * c ^ (-(1 / 2 : ℝ)) / (2 * π)) *
     (∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ *
       (fctLeftTailK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) τ *
-        fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) *
+        fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
         fctDcompAtK kind K4 c (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) *
         ctHGk kind ε ((τ : ℂ) * Complex.I))).re
 
@@ -66,6 +73,20 @@ noncomputable def warpRightTailDensityK (kind : StripKernelChoice) {K4 : ℝ} (h
   (uctCAi * c ^ (-(1 / 2 : ℝ)) / (2 * π)) *
     (∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ *
       ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
-        (fctNcK kind h ε c : ℂ) * fctRightTailK kind h ε c τ)).re
+        (fctNcK kind h ε c : ℂ) * ((fctRightConstK kind c : ℂ) * fctRightTailK kind h ε c τ))).re
+
+/-- The star case of `warpMainNoRightDensityK` is `warpMainNoRightDensity` (`R(1) = 1`). -/
+lemma warpMainNoRightDensityK_star {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c ξ : ℝ) :
+    warpMainNoRightDensityK StripKernelChoice.star h ε c ξ = warpMainNoRightDensity h ε c ξ := by
+  unfold warpMainNoRightDensityK warpMainNoRightDensity
+  simp only [fctRightConstK, Complex.ofReal_one, mul_one]
+  rfl
+
+/-- The star case of `warpRightTailDensityK` is `warpRightTailDensity` (`R(1) = 1`). -/
+lemma warpRightTailDensityK_star {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c ξ : ℝ) :
+    warpRightTailDensityK StripKernelChoice.star h ε c ξ = warpRightTailDensity h ε c ξ := by
+  unfold warpRightTailDensityK warpRightTailDensity
+  simp only [fctRightConstK, Complex.ofReal_one, one_mul]
+  rfl
 
 end FormalResearch.SignUncertainty

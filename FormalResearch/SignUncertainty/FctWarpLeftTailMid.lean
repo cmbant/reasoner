@@ -333,7 +333,7 @@ noncomputable def warpAmpLeftK (kind : StripKernelChoice) {K4 : ℝ} (h : (FctWa
   let _ := ξ
   oneSubITauInvSqrt τ * expBinetImag c τ *
     ((fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) τ *
-      (fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I) *
+      (fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I) *
       (fctDcompAtK kind) K4 c ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I) *
       (ctHGk kind) ε ((τ : ℂ) * Complex.I))
 
@@ -346,7 +346,7 @@ noncomputable def warpAmpLeft {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c ξ : �
 lemma warpAmpLeft_eq_integrandK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (h : (FctWarpSolveStmtK kind) K4) (ε c ξ τ : ℝ) (hξ : 0 < ξ) :
     mellinK0 c ((τ : ℂ) * Complex.I) ξ *
       ((fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) τ *
-        (fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I) *
+        (fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I) *
         (fctDcompAtK kind) K4 c ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I) *
         (ctHGk kind) ε ((τ : ℂ) * Complex.I)) =
       Complex.exp (Complex.I * (c : ℂ) * (edgePhi (Real.log (π ^ 2 * ξ)) τ : ℂ)) *
@@ -386,33 +386,90 @@ lemma warpAmpLeft_eq_integrand {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c ξ τ 
         warpAmpLeft h ε c ξ τ :=
   warpAmpLeft_eq_integrandK StripKernelChoice.star ((FctWarpSolveStmtK_star K4).mpr h) ε c ξ τ hξ
 
+/-- Edge bounds on the right factor `R(1 - iτ) = R(1)(1 + r(τ))` from the bounds on `r`: `C²` and `‖R‖ ≤ C(1+|τ|)`,
+`‖R'‖, ‖R''‖ ≤ C`, `C = max 1 CR`. -/
+lemma fctRight_edgeK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) {CR c0R : ℝ} (hCR0 : 0 ≤ CR)
+    (hRT : ∀ ε c : ℝ, kindEps kind ε → c0R ≤ c →
+      ContDiff ℝ 2 (fctRightTailK kind h ε c) ∧ ∀ τ : ℝ,
+        ‖fctRightTailK kind h ε c τ‖ ≤ CR * c⁻¹ * |τ| ∧ ‖deriv (fctRightTailK kind h ε c) τ‖ ≤ CR * c⁻¹ ∧
+          ‖deriv (deriv (fctRightTailK kind h ε c)) τ‖ ≤ CR * c⁻¹)
+    (ε c : ℝ) (hε : kindEps kind ε) (hcR : c0R ≤ c) (hc1 : 1 ≤ c) :
+    ContDiff ℝ 2 (fun τ : ℝ => (fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I)) ∧
+      ∀ τ : ℝ,
+      ‖(fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ max 1 CR * (1 + |τ|) ∧
+      ‖deriv (fun t : ℝ => (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I)) τ‖ ≤ max 1 CR ∧
+      ‖deriv (deriv (fun t : ℝ => (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I))) τ‖ ≤ max 1 CR := by
+  obtain ⟨hRT_cd, hRT_bd⟩ := hRT ε c hε hcR
+  obtain ⟨hr0, hr1, _⟩ := fctRightConstK_facts kind hc1
+  have hrn : ‖(fctRightConstK kind c : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]; exact hr1
+  have heq : (fun t : ℝ => (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I)) =
+      fun t => (fctRightConstK kind c : ℂ) * (1 + (fctRightTailK kind) h ε c t) := by
+    ext t; exact fctRightK_eq kind h hc1 ε t
+  refine ⟨by rw [heq]; exact contDiff_const.mul (contDiff_const.add hRT_cd), ?_⟩
+  have hPhiR_bd : ∀ τ : ℝ,
+      ‖(fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ max 1 CR * (1 + |τ|) ∧
+      ‖deriv (fun t : ℝ => (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I)) τ‖ ≤ max 1 CR ∧
+      ‖deriv (deriv (fun t : ℝ => (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I))) τ‖ ≤ max 1 CR := by
+    intro τ
+    have hd1 : deriv (fun t : ℝ => (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I)) =
+        fun t => (fctRightConstK kind c : ℂ) * deriv ((fctRightTailK kind) h ε c) t := by
+      rw [heq]; funext t; simp only [deriv_const_mul_field', deriv_const_add]
+    have hd2 : deriv (deriv (fun t : ℝ => (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I))) =
+        fun t => (fctRightConstK kind c : ℂ) * deriv (deriv ((fctRightTailK kind) h ε c)) t := by
+      rw [hd1]; funext t; simp only [deriv_const_mul_field']
+    have hCRc : CR * c⁻¹ ≤ CR := by
+      have : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
+      calc CR * c⁻¹ ≤ CR * 1 := mul_le_mul_of_nonneg_left this hCR0
+        _ = CR := mul_one _
+    refine ⟨?_, ?_, ?_⟩
+    · rw [congrFun heq τ, norm_mul]
+      calc ‖(fctRightConstK kind c : ℂ)‖ * ‖(1 : ℂ) + (fctRightTailK kind) h ε c τ‖
+          ≤ 1 * (1 + ‖(fctRightTailK kind) h ε c τ‖) :=
+            mul_le_mul hrn (by simpa [norm_one] using norm_add_le (1 : ℂ) ((fctRightTailK kind) h ε c τ))
+              (norm_nonneg _) zero_le_one
+        _ ≤ 1 * (1 + CR * c⁻¹ * |τ|) := by gcongr; exact (hRT_bd τ).1
+        _ ≤ 1 + CR * |τ| := by rw [one_mul]; gcongr
+        _ ≤ max 1 CR + max 1 CR * |τ| := add_le_add (le_max_left _ _) (mul_le_mul_of_nonneg_right (le_max_right _ _) (abs_nonneg τ))
+        _ = max 1 CR * (1 + |τ|) := by ring
+    · rw [hd1, norm_mul]
+      calc ‖(fctRightConstK kind c : ℂ)‖ * ‖deriv ((fctRightTailK kind) h ε c) τ‖ ≤ 1 * (CR * c⁻¹) :=
+            mul_le_mul hrn (hRT_bd τ).2.1 (norm_nonneg _) zero_le_one
+        _ ≤ max 1 CR := by rw [one_mul]; exact hCRc.trans (le_max_right _ _)
+    · rw [hd2, norm_mul]
+      calc ‖(fctRightConstK kind c : ℂ)‖ * ‖deriv (deriv ((fctRightTailK kind) h ε c)) τ‖ ≤ 1 * (CR * c⁻¹) :=
+            mul_le_mul hrn (hRT_bd τ).2.2 (norm_nonneg _) zero_le_one
+        _ ≤ max 1 CR := by rw [one_mul]; exact hCRc.trans (le_max_right _ _)
+  exact hPhiR_bd
+
+
 /-- Kind-indexed form of `baseLeft_bounds` (star: `baseLeft_bounds`). -/
 private lemma baseLeft_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : (FctWarpSolveStmtK kind) K4) :
     ∃ C_mid1 C_gl1 c₀ : ℝ, 0 ≤ C_mid1 ∧ 0 ≤ C_gl1 ∧ 1 ≤ c₀ ∧
       ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
         ContDiffOn ℝ 2 (fun τ => oneSubITauInvSqrt τ * expBinetImag c τ *
             (fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) τ *
-            (fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I)) {τ : ℝ | τ ≠ 0} ∧
+            (fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I)) {τ : ℝ | τ ≠ 0} ∧
         (∀ τ : ℝ, τ ≠ 0 →
           ‖oneSubITauInvSqrt τ * expBinetImag c τ *
               (fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) τ *
-              (fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ C_gl1 * c⁻¹ * (1 + |τ|) ^ 2 ∧
+              (fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ C_gl1 * c⁻¹ * (1 + |τ|) ^ 2 ∧
           ‖deriv (fun t => oneSubITauInvSqrt t * expBinetImag c t *
               (fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) t *
-              (fctPhiHatK kind) h ε c (1 - (t : ℂ) * Complex.I)) τ‖ ≤ C_gl1 * c⁻¹ * (1 + |τ|) ^ 2 ∧
+              (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I)) τ‖ ≤ C_gl1 * c⁻¹ * (1 + |τ|) ^ 2 ∧
           ‖deriv (deriv (fun t => oneSubITauInvSqrt t * expBinetImag c t *
               (fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) t *
-              (fctPhiHatK kind) h ε c (1 - (t : ℂ) * Complex.I))) τ‖ ≤ C_gl1 * c⁻¹ * (1 + |τ|) ^ 2) ∧
+              (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I))) τ‖ ≤ C_gl1 * c⁻¹ * (1 + |τ|) ^ 2) ∧
         (∀ τ : ℝ, τ ≠ 0 → |τ| < 1 / 8 →
           ‖oneSubITauInvSqrt τ * expBinetImag c τ *
               (fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) τ *
-              (fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ C_mid1 * c⁻¹ * |τ| ^ 3 ∧
+              (fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ C_mid1 * c⁻¹ * |τ| ^ 3 ∧
           ‖deriv (fun t => oneSubITauInvSqrt t * expBinetImag c t *
               (fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) t *
-              (fctPhiHatK kind) h ε c (1 - (t : ℂ) * Complex.I)) τ‖ ≤ C_mid1 * c⁻¹ * |τ| ^ 2 ∧
+              (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I)) τ‖ ≤ C_mid1 * c⁻¹ * |τ| ^ 2 ∧
           ‖deriv (deriv (fun t => oneSubITauInvSqrt t * expBinetImag c t *
               (fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) t *
-              (fctPhiHatK kind) h ε c (1 - (t : ℂ) * Complex.I))) τ‖ ≤ C_mid1 * c⁻¹ * |τ|) := by
+              (fctRightK kind) h ε c (1 - (t : ℂ) * Complex.I))) τ‖ ≤ C_mid1 * c⁻¹ * |τ|) := by
   obtain ⟨ML, c0L, hML0, _, hLT⟩ := (fctLeftTail_deriv_boundsK kind) hK4 h
   obtain ⟨CR, c0R, hCR0, _, hRT⟩ := (fctRightTail_boundsK kind) hK4 h
   set c₀ := max c0L (max c0R 1)
@@ -435,36 +492,7 @@ private lemma baseLeft_boundsK (kind : StripKernelChoice) [KernelBandFacts kind]
     (fun _ _ => zero_le_one) (fun _ _ => zero_le_one) (fun _ _ => zero_le_one)
     (fun _ _ => by norm_num) (fun _ _ => by norm_num) (fun _ _ => by norm_num)
     (fun τ _ => h1S.2 τ) (fun τ _ => hEB.2 τ)
-  have hPhiR_cd : ContDiff ℝ 2 (fun τ : ℝ => (fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I)) := by
-    have : (fun τ : ℝ => (fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I)) = fun τ => 1 + (fctRightTailK kind) h ε c τ := by
-      ext τ; unfold fctRightTailK; ring
-    rw [this]; exact contDiff_const.add hRT_cd
-  have hPhiR_bd : ∀ τ : ℝ,
-      ‖(fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I)‖ ≤ C_phi * (1 + |τ|) ∧
-      ‖deriv (fun t : ℝ => (fctPhiHatK kind) h ε c (1 - (t : ℂ) * Complex.I)) τ‖ ≤ C_phi ∧
-      ‖deriv (deriv (fun t : ℝ => (fctPhiHatK kind) h ε c (1 - (t : ℂ) * Complex.I))) τ‖ ≤ C_phi := by
-    intro τ
-    have heq : (fun t : ℝ => (fctPhiHatK kind) h ε c (1 - (t : ℂ) * Complex.I)) = fun t => 1 + (fctRightTailK kind) h ε c t := by
-      ext t; unfold fctRightTailK; ring
-    have hd1 : deriv (fun t : ℝ => (fctPhiHatK kind) h ε c (1 - (t : ℂ) * Complex.I)) = deriv ((fctRightTailK kind) h ε c) := by
-      ext t; rw [heq]; exact deriv_const_add 1
-    have hd2 : deriv (deriv (fun t : ℝ => (fctPhiHatK kind) h ε c (1 - (t : ℂ) * Complex.I))) =
-        deriv (deriv ((fctRightTailK kind) h ε c)) := by
-      rw [hd1]
-    have hCRc : CR * c⁻¹ ≤ CR := by
-      have : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
-      calc CR * c⁻¹ ≤ CR * 1 := mul_le_mul_of_nonneg_left this hCR0
-        _ = CR := mul_one _
-    refine ⟨?_, ?_, ?_⟩
-    · rw [congrFun heq τ]
-      calc ‖(1 : ℂ) + (fctRightTailK kind) h ε c τ‖ ≤ 1 + ‖(fctRightTailK kind) h ε c τ‖ := by
-            simpa [norm_one] using norm_add_le (1 : ℂ) ((fctRightTailK kind) h ε c τ)
-        _ ≤ 1 + CR * c⁻¹ * |τ| := by linarith [(hRT_bd τ).1]
-        _ ≤ 1 + CR * |τ| := by gcongr
-        _ ≤ C_phi + C_phi * |τ| := add_le_add (le_max_left _ _) (mul_le_mul_of_nonneg_right (le_max_right _ _) (abs_nonneg τ))
-        _ = C_phi * (1 + |τ|) := by ring
-    · rw [hd1]; exact (hRT_bd τ).2.1.trans (hCRc.trans (le_max_right _ _))
-    · rw [hd2]; exact (hRT_bd τ).2.2.trans (hCRc.trans (le_max_right _ _))
+  obtain ⟨hPhiR_cd, hPhiR_bd⟩ := fctRight_edgeK kind h hCR0 hRT ε c hε hcR hc1
   have hp1_LT := mul_c2_on_bounds (bf0 := fun _ => 2) (bf1 := fun _ => 4) (bf2 := fun _ => 9)
     hS hp1.1 hLT_cd.contDiffOn
     (fun _ _ => by norm_num) (fun _ _ => by norm_num) (fun _ _ => by norm_num)
@@ -644,7 +672,7 @@ lemma warpAmpLeft_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 
           _ = MD * 2 ^ 12 * |t| ^ (-(9 / 2 : ℝ)) := by ring)
   have hMain_fn : (fun τ : ℝ => (oneSubITauInvSqrt τ * expBinetImag c τ *
       (fctLeftTailK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) τ *
-      (fctPhiHatK kind) h ε c (1 - (τ : ℂ) * Complex.I)) *
+      (fctRightK kind) h ε c (1 - (τ : ℂ) * Complex.I)) *
       ((fctDcompAtK kind) K4 c ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I))) =
       (warpAmpLeftK kind) h ε c ξ := by
     ext τ; unfold warpAmpLeftK; ring
