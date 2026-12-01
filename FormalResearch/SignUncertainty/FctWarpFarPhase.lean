@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctWarpOuterPhi
+public import FormalResearch.SignUncertainty.FctWarpOuterPhiK
 public import FormalResearch.SignUncertainty.FctWarpFarAmp
 public import FormalResearch.SignUncertainty.FctMainHankel
 
@@ -111,19 +112,19 @@ lemma farTheta_deriv_bounds (n : ℕ) : ∃ Cθ : ℕ → ℝ, (∀ k, 0 ≤ Cθ
     exact hCθs m ε hε τ⟩
 
 /-- `R(t) = m(t) + c⁻¹ θ_ε'(t) - c⁻¹ ϑ_D'(t)`, so that `Φ_L' = L - R`. -/
-noncomputable def farR (K4 ε c α : ℝ) (t : ℝ) : ℝ :=
+noncomputable def farRK (kind : StripKernelChoice) (K4 ε c α : ℝ) (t : ℝ) : ℝ :=
   uctM t + c⁻¹ * deriv (outerTheta ε) t -
-    c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) t
+    c⁻¹ * deriv (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))))) t
 
 /-- Smoothness and symbol bounds of `R` on `(0, ∞)`. -/
-lemma farR_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ K k) ∧ 16 ≤ c₀ ∧
+lemma farR_boundsK (kind : StripKernelChoice) (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ K k) ∧ 16 ≤ c₀ ∧
     ∀ {K4 ε c α : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-      ContDiffOn ℝ ∞ (farR K4 ε c α) (Ioi 0) ∧
-      (∀ t : ℝ, 0 < t → |farR K4 ε c α t| ≤ uctM t + 1) ∧
-      ∀ i, 1 ≤ i → i ≤ n → ∀ t : ℝ, 0 < t → |iteratedDeriv i (farR K4 ε c α) t| ≤ K i * edgeW t ^ (-(i : ℤ)) := by
-  obtain ⟨_, _, _, _, C_th_c, _, _, _, _, _, hCthc0, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos n
+      ContDiffOn ℝ ∞ ((farRK kind) K4 ε c α) (Ioi 0) ∧
+      (∀ t : ℝ, 0 < t → |(farRK kind) K4 ε c α t| ≤ uctM t + 1) ∧
+      ∀ i, 1 ≤ i → i ≤ n → ∀ t : ℝ, 0 < t → |iteratedDeriv i ((farRK kind) K4 ε c α) t| ≤ K i * edgeW t ^ (-(i : ℤ)) := by
+  obtain ⟨_, _, _, _, C_th_c, _, _, _, _, _, hCthc0, _, hv_th⟩ := (vTotal_thetaD_edge_bounds_posK kind) n
   obtain ⟨Cm, hCm0, hm_bd⟩ := uctM_deriv_edgeW_large
   obtain ⟨Cθ1, hCθ10, hθ1⟩ := ct_outer_theta_deriv_bound
   obtain ⟨Cθk, hCθk0, hθk⟩ := farTheta_deriv_bounds (n + 1)
@@ -149,15 +150,15 @@ lemma farR_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
     exact mul_le_of_le_one_right (Real.rpow_nonneg hc0.le _)
       (Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num))
   obtain ⟨hv_cd, hth_cd, _, _, hv_pt⟩ := hv_th hK4 hc1 hτD hK4τ hα
-  set v := vTotal StripKernelChoice.star K4 c α τ₁ with hvdef
+  set v := vTotal kind K4 c α τ₁ with hvdef
   have hϑ_cd : ContDiff ℝ ∞ (fctThetaD v) := hth_cd
   have hθ_cd : ContDiff ℝ ∞ (outerTheta ε) := (contDiff_outerTheta ε).of_le le_top
   have hdθ_cd : ContDiff ℝ ∞ (deriv (outerTheta ε)) := (contDiff_infty_iff_deriv.mp hθ_cd).2
   have hdϑ_cd : ContDiff ℝ ∞ (deriv (fctThetaD v)) := (contDiff_infty_iff_deriv.mp hϑ_cd).2
   have hm_cd : ContDiffOn ℝ ∞ uctM (Ioi 0) := CtMDeriv.contDiffOn_hankelEdgeM
-  have hR_eq : farR K4 ε c α = (uctM + fun t => c⁻¹ * deriv (outerTheta ε) t) -
+  have hR_eq : (farRK kind) K4 ε c α = (uctM + fun t => c⁻¹ * deriv (outerTheta ε) t) -
       fun t => c⁻¹ * deriv (fctThetaD v) t := rfl
-  have hR_cd : ContDiffOn ℝ ∞ (farR K4 ε c α) (Ioi 0) := by
+  have hR_cd : ContDiffOn ℝ ∞ ((farRK kind) K4 ε c α) (Ioi 0) := by
     rw [hR_eq]
     exact (hm_cd.add ((contDiff_const.mul hdθ_cd).contDiffOn)).sub ((contDiff_const.mul hdϑ_cd).contDiffOn)
   refine ⟨hR_cd, ?_, ?_⟩
@@ -186,7 +187,7 @@ lemma farR_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
         _ ≤ (c ^ (1 / 2 : ℝ) / 2) * c ^ (-(1 / 2 : ℝ)) :=
             by rw [mul_one]; exact mul_le_mul_of_nonneg_right hC (Real.rpow_nonneg hc0.le _)
         _ = 1 / 2 := by rw [div_mul_eq_mul_div, mul_comm, hc12]
-    have hRt : farR K4 ε c α t = uctM t + c⁻¹ * deriv (outerTheta ε) t - c⁻¹ * deriv (fctThetaD v) t := rfl
+    have hRt : (farRK kind) K4 ε c α t = uctM t + c⁻¹ * deriv (outerTheta ε) t - c⁻¹ * deriv (fctThetaD v) t := rfl
     rw [hRt]
     have hm0 : 0 ≤ uctM t := (uctM_pos ht).le
     calc |uctM t + c⁻¹ * deriv (outerTheta ε) t - c⁻¹ * deriv (fctThetaD v) t|
@@ -243,8 +244,8 @@ lemma farR_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
 noncomputable def farLam (T s : ℝ) : ℝ := fctChi (s / (2 * T))
 
 /-- The modified phase on `t ≥ 0`: `P = Φ̃ + (L - L₁) t + ∫₀^t Λ_T R`, so that `P' = L - (1 - Λ_T) R`. -/
-noncomputable def farP (K4 ε c L1 α L T : ℝ) (t : ℝ) : ℝ :=
-  concretePhiTilde K4 ε c t (L1, α) + (L - L1) * t + ∫ s in (0 : ℝ)..t, farLam T s * farR K4 ε c α s
+noncomputable def farPK (kind : StripKernelChoice) (K4 ε c L1 α L T : ℝ) (t : ℝ) : ℝ :=
+  (concretePhiTildeK kind) K4 ε c t (L1, α) + (L - L1) * t + ∫ s in (0 : ℝ)..t, farLam T s * (farRK kind) K4 ε c α s
 
 lemma farLam_zero {T s : ℝ} (hT : 0 < T) (hs : s ≤ T) : farLam T s = 0 := by
   unfold farLam
@@ -256,49 +257,50 @@ lemma farLam_one {T s : ℝ} (hT : 0 < T) (hs : 2 * T ≤ s) : farLam T s = 1 :=
   refine fctChi_isCutoff.one _ ?_
   rw [le_div_iff₀ (by positivity)]; linarith
 
+set_option maxHeartbeats 800000 in
 /-- Properties of `P` on `(0, ∞)`. -/
-lemma farP_deriv {K4 ε c L1 α L T : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
-    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (hT : 0 < T)
-    (hR : ContDiffOn ℝ ∞ (farR K4 ε c α) (Ioi 0)) :
-    ContDiffOn ℝ ∞ (farP K4 ε c L1 α L T) (Ioi 0) ∧
-    ∀ t : ℝ, 0 < t → deriv (farP K4 ε c L1 α L T) t = L - (1 - farLam T t) * farR K4 ε c α t := by
+lemma farP_derivK (kind : StripKernelChoice) {K4 ε c L1 α L T : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (hT : 0 < T)
+    (hR : ContDiffOn ℝ ∞ ((farRK kind) K4 ε c α) (Ioi 0)) :
+    ContDiffOn ℝ ∞ ((farPK kind) K4 ε c L1 α L T) (Ioi 0) ∧
+    ∀ t : ℝ, 0 < t → deriv ((farPK kind) K4 ε c L1 α L T) t = L - (1 - farLam T t) * (farRK kind) K4 ε c α t := by
   have hΛ_cd : ContDiff ℝ ∞ (farLam T) :=
     fctChi_isCutoff.smooth.comp (contDiff_id.div_const (2 * T))
   -- the integrand `h = Λ_T R` is smooth on all of `ℝ`
-  have hh_cd : ContDiff ℝ ∞ (fun s => farLam T s * farR K4 ε c α s) := by
+  have hh_cd : ContDiff ℝ ∞ (fun s => farLam T s * (farRK kind) K4 ε c α s) := by
     rw [contDiff_iff_contDiffAt]
     intro s
     rcases lt_or_ge s T with hs | hs
-    · have hev : (fun s => farLam T s * farR K4 ε c α s) =ᶠ[𝓝 s] fun _ => (0 : ℝ) := by
+    · have hev : (fun s => farLam T s * (farRK kind) K4 ε c α s) =ᶠ[𝓝 s] fun _ => (0 : ℝ) := by
         filter_upwards [isOpen_Iio.mem_nhds hs] with u hu
         rw [farLam_zero hT hu.le, zero_mul]
       exact (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq hev
     · have hs0 : 0 < s := lt_of_lt_of_le hT hs
       exact hΛ_cd.contDiffAt.mul (hR.contDiffAt (isOpen_Ioi.mem_nhds hs0))
-  have hE_hd : ∀ t : ℝ, HasDerivAt (fun u => ∫ s in (0 : ℝ)..u, farLam T s * farR K4 ε c α s)
-      (farLam T t * farR K4 ε c α t) t := fun t =>
+  have hE_hd : ∀ t : ℝ, HasDerivAt (fun u => ∫ s in (0 : ℝ)..u, farLam T s * (farRK kind) K4 ε c α s)
+      (farLam T t * (farRK kind) K4 ε c α t) t := fun t =>
     (hh_cd.continuous.integral_hasStrictDerivAt 0 t).hasDerivAt
-  have hE_cd : ContDiff ℝ ∞ (fun u => ∫ s in (0 : ℝ)..u, farLam T s * farR K4 ε c α s) := by
+  have hE_cd : ContDiff ℝ ∞ (fun u => ∫ s in (0 : ℝ)..u, farLam T s * (farRK kind) K4 ε c α s) := by
     rw [contDiff_infty_iff_deriv]
     refine ⟨fun t => (hE_hd t).differentiableAt, ?_⟩
-    have : deriv (fun u => ∫ s in (0 : ℝ)..u, farLam T s * farR K4 ε c α s) =
-        fun s => farLam T s * farR K4 ε c α s := funext fun t => (hE_hd t).deriv
+    have : deriv (fun u => ∫ s in (0 : ℝ)..u, farLam T s * (farRK kind) K4 ε c α s) =
+        fun s => farLam T s * (farRK kind) K4 ε c α s := funext fun t => (hE_hd t).deriv
     rw [this]; exact hh_cd
-  have hΦ_cd : ContDiffOn ℝ ∞ (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) (Ioi 0) :=
-    concretePhiTilde_contDiffOn hK4 hc hτD
+  have hΦ_cd : ContDiffOn ℝ ∞ (fun t : ℝ => (concretePhiTildeK kind) K4 ε c t (L1, α)) (Ioi 0) :=
+    (concretePhiTilde_contDiffOnK kind) hK4 hc hτD
   refine ⟨?_, fun t ht => ?_⟩
   · exact (hΦ_cd.add ((contDiff_const.mul contDiff_id).contDiffOn)).add hE_cd.contDiffOn
-  · have hΦ_hd : HasDerivAt (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α))
-        (deriv (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) t) t :=
+  · have hΦ_hd : HasDerivAt (fun t : ℝ => (concretePhiTildeK kind) K4 ε c t (L1, α))
+        (deriv (fun t : ℝ => (concretePhiTildeK kind) K4 ε c t (L1, α)) t) t :=
       ((hΦ_cd.contDiffAt (isOpen_Ioi.mem_nhds ht)).differentiableAt (by simp)).hasDerivAt
     have hlin : HasDerivAt (fun t : ℝ => (L - L1) * t) (L - L1) t := by
       simpa using (hasDerivAt_id t).const_mul (L - L1)
-    have htot : HasDerivAt (farP K4 ε c L1 α L T)
-        (deriv (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) t + (L - L1) +
-          farLam T t * farR K4 ε c α t) t :=
+    have htot : HasDerivAt ((farPK kind) K4 ε c L1 α L T)
+        (deriv (fun t : ℝ => (concretePhiTildeK kind) K4 ε c t (L1, α)) t + (L - L1) +
+          farLam T t * (farRK kind) K4 ε c α t) t :=
       (hΦ_hd.add hlin).add (hE_hd t)
-    rw [htot.deriv, concretePhiTilde_deriv_eq hK4 hc hτD ht]
-    unfold farR
+    rw [htot.deriv, (concretePhiTilde_deriv_eqK kind) hK4 hc hτD ht]
+    unfold farRK
     ring
 
 /-- For `L ≥ 12` and `T = e^{L/4}`: `log(1 + πT) ≤ L/2`. -/
@@ -320,18 +322,18 @@ lemma farT_log_le {L : ℝ} (hL : 12 ≤ L) : Real.log (1 + π * Real.exp (L / 4
 
 /-- Phase bounds for `P` on `(0, ∞)`:
 `P = Φ̃ + (L - L₁) t` on `(0, T]`, `L/4 ≤ P'`, and `|P^{(k+1)}| ≤ K_k edgeW^{-k} |P'|` for `1 ≤ k ≤ n`. -/
-lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ K k) ∧ 16 ≤ c₀ ∧
+lemma farP_boundsK (kind : StripKernelChoice) (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ K k) ∧ 16 ≤ c₀ ∧
     ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 → 12 ≤ L →
-      ContDiffOn ℝ ∞ (farP K4 ε c L1 α L (Real.exp (L / 4))) (Ioi 0) ∧
+      ContDiffOn ℝ ∞ ((farPK kind) K4 ε c L1 α L (Real.exp (L / 4))) (Ioi 0) ∧
       (∀ t : ℝ, 0 < t → t ≤ Real.exp (L / 4) →
-        farP K4 ε c L1 α L (Real.exp (L / 4)) t = concretePhiTilde K4 ε c t (L1, α) + (L - L1) * t) ∧
-      (∀ t : ℝ, 0 < t → L / 4 ≤ deriv (farP K4 ε c L1 α L (Real.exp (L / 4))) t) ∧
+        (farPK kind) K4 ε c L1 α L (Real.exp (L / 4)) t = (concretePhiTildeK kind) K4 ε c t (L1, α) + (L - L1) * t) ∧
+      (∀ t : ℝ, 0 < t → L / 4 ≤ deriv ((farPK kind) K4 ε c L1 α L (Real.exp (L / 4))) t) ∧
       ∀ k, 1 ≤ k → k ≤ n → ∀ t : ℝ, 0 < t →
-        |iteratedDeriv (k + 1) (farP K4 ε c L1 α L (Real.exp (L / 4))) t| ≤
-          K k * edgeW t ^ (-(k : ℤ)) * |deriv (farP K4 ε c L1 α L (Real.exp (L / 4))) t| := by
-  obtain ⟨KR, c₀, hKR0, hc₀, hR⟩ := farR_bounds n
+        |iteratedDeriv (k + 1) ((farPK kind) K4 ε c L1 α L (Real.exp (L / 4))) t| ≤
+          K k * edgeW t ^ (-(k : ℤ)) * |deriv ((farPK kind) K4 ε c L1 α L (Real.exp (L / 4))) t| := by
+  obtain ⟨KR, c₀, hKR0, hc₀, hR⟩ := (farR_boundsK kind) n
   obtain ⟨B, hB0, hcut⟩ := farCut_bounds n
   let S : ℕ → ℝ := fun k => ∑ j ∈ range (k + 1), (Nat.choose k j : ℝ) * (B j + 1) * (KR (k - j) + 1)
   have hS0 : ∀ k, 0 ≤ S k := fun k => Finset.sum_nonneg fun j _ =>
@@ -345,13 +347,13 @@ lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
     linarith only [this, hL]
   have hT0 : 0 < T := by linarith only [hT4]
   obtain ⟨hR_cd, hR0, hRi⟩ := hR hK4 hε hc hτD hK4τ hα
-  obtain ⟨hP_cd, hP_der⟩ := farP_deriv (L1 := L1) (L := L) hK4 hc0 hτD hT0 hR_cd
+  obtain ⟨hP_cd, hP_der⟩ := farP_derivK kind (L1 := L1) (L := L) hK4 hc0 hτD hT0 hR_cd
   -- values for `t ≤ T`
   have hP_eq : ∀ t : ℝ, 0 < t → t ≤ T →
-      farP K4 ε c L1 α L T t = concretePhiTilde K4 ε c t (L1, α) + (L - L1) * t := by
+      (farPK kind) K4 ε c L1 α L T t = (concretePhiTildeK kind) K4 ε c t (L1, α) + (L - L1) * t := by
     intro t ht htT
-    unfold farP
-    have : ∫ s in (0 : ℝ)..t, farLam T s * farR K4 ε c α s = 0 := by
+    unfold farPK
+    have : ∫ s in (0 : ℝ)..t, farLam T s * (farRK kind) K4 ε c α s = 0 := by
       rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ))]
       · simp
       · intro s hs
@@ -365,11 +367,11 @@ lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
   have hΛ_cd' : ContDiff ℝ ∞ (farLam T) := hΛ_cd
   have hν_cd : ContDiff ℝ ∞ (fun s => 1 - farLam T s) := contDiff_const.sub hΛ_cd'
   -- `W = ν R`, `|W| ≤ L/2 + 1` and `W = 0` for `t > 2T`
-  have hW_zero : ∀ t : ℝ, 2 * T < t → (fun s => (1 - farLam T s) * farR K4 ε c α s) =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+  have hW_zero : ∀ t : ℝ, 2 * T < t → (fun s => (1 - farLam T s) * (farRK kind) K4 ε c α s) =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
     intro t ht
     filter_upwards [isOpen_Ioi.mem_nhds ht] with u hu
     rw [farLam_one hT0 (le_of_lt hu), sub_self, zero_mul]
-  have hR_le : ∀ t : ℝ, 0 < t → t ≤ 2 * T → |farR K4 ε c α t| ≤ L := by
+  have hR_le : ∀ t : ℝ, 0 < t → t ≤ 2 * T → |(farRK kind) K4 ε c α t| ≤ L := by
     intro t ht htT
     have h1 := hR0 t ht
     have h2 := uctM_le_log_one_add ht
@@ -377,7 +379,7 @@ lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
       Real.log_le_log (by positivity) (by nlinarith only [htT, Real.pi_pos])
     have h4 := farT_log_le hL
     linarith only [h1, h2, h3, h4, hL]
-  have hWbd0 : ∀ t : ℝ, 0 < t → |(1 - farLam T t) * farR K4 ε c α t| ≤ L / 2 + 1 := by
+  have hWbd0 : ∀ t : ℝ, 0 < t → |(1 - farLam T t) * (farRK kind) K4 ε c α t| ≤ L / 2 + 1 := by
     intro t ht
     rcases le_or_gt t (2 * T) with h | h
     · have hν : |1 - farLam T t| ≤ 1 := by
@@ -389,7 +391,7 @@ lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
         Real.log_le_log (by positivity) (by nlinarith only [h, Real.pi_pos])
       have h4 := farT_log_le hL
       rw [abs_mul]
-      calc |1 - farLam T t| * |farR K4 ε c α t| ≤ 1 * (L / 2 + 1) :=
+      calc |1 - farLam T t| * |(farRK kind) K4 ε c α t| ≤ 1 * (L / 2 + 1) :=
             mul_le_mul hν (by linarith only [h1, h2, h3, h4]) (abs_nonneg _) zero_le_one
         _ = L / 2 + 1 := one_mul _
     · rw [farLam_one hT0 h.le, sub_self, zero_mul, abs_zero]; linarith only [hL]
@@ -402,28 +404,28 @@ lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
     have hτ0 : t ≠ 0 := ht.ne'
     have hw_nn : 0 ≤ edgeW t ^ (-(k : ℤ)) := zpow_nonneg (edgeW_pos hτ0).le _
     -- `P^{(k+1)} = - W^{(k)}`
-    have hderiv_ev : deriv (farP K4 ε c L1 α L T) =ᶠ[𝓝 t] fun s => L - (1 - farLam T s) * farR K4 ε c α s := by
+    have hderiv_ev : deriv ((farPK kind) K4 ε c L1 α L T) =ᶠ[𝓝 t] fun s => L - (1 - farLam T s) * (farRK kind) K4 ε c α s := by
       filter_upwards [isOpen_Ioi.mem_nhds ht] with s hs
       exact hP_der s hs
-    have hWcd : ContDiffAt ℝ k (fun s => (1 - farLam T s) * farR K4 ε c α s) t :=
+    have hWcd : ContDiffAt ℝ k (fun s => (1 - farLam T s) * (farRK kind) K4 ε c α s) t :=
       (hν_cd.contDiffAt.mul (hR_cd.contDiffAt (isOpen_Ioi.mem_nhds ht))).of_le (WithTop.coe_le_coe.mpr le_top)
-    have hPk : iteratedDeriv (k + 1) (farP K4 ε c L1 α L T) t =
-        -iteratedDeriv k (fun s => (1 - farLam T s) * farR K4 ε c α s) t := by
+    have hPk : iteratedDeriv (k + 1) ((farPK kind) K4 ε c L1 α L T) t =
+        -iteratedDeriv k (fun s => (1 - farLam T s) * (farRK kind) K4 ε c α s) t := by
       rw [iteratedDeriv_succ', hderiv_ev.iteratedDeriv_eq k]
       have hcd0 : ContDiffAt ℝ k (fun _ : ℝ => L) t := contDiffAt_const
-      change iteratedDeriv k ((fun _ : ℝ => L) - fun s => (1 - farLam T s) * farR K4 ε c α s) t = _
+      change iteratedDeriv k ((fun _ : ℝ => L) - fun s => (1 - farLam T s) * (farRK kind) K4 ε c α s) t = _
       rw [iteratedDeriv_sub hcd0 hWcd, iteratedDeriv_const]
       simp [show k ≠ 0 by omega]
-    have hWk : |iteratedDeriv k (fun s => (1 - farLam T s) * farR K4 ε c α s) t| ≤
+    have hWk : |iteratedDeriv k (fun s => (1 - farLam T s) * (farRK kind) K4 ε c α s) t| ≤
         L * S k * edgeW t ^ (-(k : ℤ)) := by
       rcases le_or_gt t (2 * T) with h | h
       · -- Leibniz
-        have hRcd : ContDiffAt ℝ k (farR K4 ε c α) t :=
+        have hRcd : ContDiffAt ℝ k ((farRK kind) K4 ε c α) t :=
           (hR_cd.contDiffAt (isOpen_Ioi.mem_nhds ht)).of_le (WithTop.coe_le_coe.mpr le_top)
         have hνcd : ContDiffAt ℝ k (fun s => 1 - farLam T s) t :=
           hν_cd.contDiffAt.of_le (WithTop.coe_le_coe.mpr le_top)
-        rw [show (fun s => (1 - farLam T s) * farR K4 ε c α s) =
-          (fun s => 1 - farLam T s) * farR K4 ε c α from rfl, iteratedDeriv_mul hνcd hRcd]
+        rw [show (fun s => (1 - farLam T s) * (farRK kind) K4 ε c α s) =
+          (fun s => 1 - farLam T s) * (farRK kind) K4 ε c α from rfl, iteratedDeriv_mul hνcd hRcd]
         refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
         rw [Finset.mul_sum, Finset.sum_mul]
         refine Finset.sum_le_sum fun j hj => ?_
@@ -446,7 +448,7 @@ lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
               _ ≤ (B j + 1) * edgeW t ^ (-(j : ℤ)) :=
                   mul_le_mul_of_nonneg_right (by linarith only [hB0 j]) (zpow_nonneg (edgeW_pos hτ0).le _)
         -- bound for `R^{(k-j)}`
-        have hRj : |iteratedDeriv (k - j) (farR K4 ε c α) t| ≤ L * (KR (k - j) + 1) * edgeW t ^ (-((k - j : ℕ) : ℤ)) := by
+        have hRj : |iteratedDeriv (k - j) ((farRK kind) K4 ε c α) t| ≤ L * (KR (k - j) + 1) * edgeW t ^ (-((k - j : ℕ) : ℤ)) := by
           have hwj : 0 ≤ edgeW t ^ (-((k - j : ℕ) : ℤ)) := zpow_nonneg (edgeW_pos hτ0).le _
           have hwj1 : 1 ≤ edgeW t ^ (-((k - j : ℕ) : ℤ)) := one_le_edgeW_inv hτ0 _
           rcases Nat.eq_zero_or_pos (k - j) with h0 | hpos
@@ -454,7 +456,7 @@ lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
             have := hR_le t ht h
             nlinarith only [this, hKR0 0, hL]
           · have hb := hRi (k - j) hpos (by omega) t ht
-            calc |iteratedDeriv (k - j) (farR K4 ε c α) t| ≤ KR (k - j) * edgeW t ^ (-((k - j : ℕ) : ℤ)) := hb
+            calc |iteratedDeriv (k - j) ((farRK kind) K4 ε c α) t| ≤ KR (k - j) * edgeW t ^ (-((k - j : ℕ) : ℤ)) := hb
               _ ≤ L * (KR (k - j) + 1) * edgeW t ^ (-((k - j : ℕ) : ℤ)) := by
                   refine mul_le_mul_of_nonneg_right ?_ hwj
                   nlinarith only [hKR0 (k - j), hL]
@@ -463,7 +465,7 @@ lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
         rw [abs_mul, abs_mul, Nat.abs_cast]
         have hch : (0 : ℝ) ≤ (Nat.choose k j : ℝ) := Nat.cast_nonneg _
         calc (Nat.choose k j : ℝ) * |iteratedDeriv j (fun s => 1 - farLam T s) t| *
-              |iteratedDeriv (k - j) (farR K4 ε c α) t|
+              |iteratedDeriv (k - j) ((farRK kind) K4 ε c α) t|
             ≤ (Nat.choose k j : ℝ) * ((B j + 1) * edgeW t ^ (-(j : ℤ))) *
                 (L * (KR (k - j) + 1) * edgeW t ^ (-((k - j : ℕ) : ℤ))) :=
               mul_le_mul (mul_le_mul_of_nonneg_left hνj hch) hRj (abs_nonneg _)
@@ -476,21 +478,21 @@ lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ 
         rw [h00, abs_zero]
         exact mul_nonneg (mul_nonneg (by linarith only [hL]) (hS0 k)) hw_nn
     rw [hPk, abs_neg]
-    have hP'_ge : L / 4 ≤ |deriv (farP K4 ε c L1 α L T) t| := by
+    have hP'_ge : L / 4 ≤ |deriv ((farPK kind) K4 ε c L1 α L T) t| := by
       rw [hP_der t ht]
       have h2 := (abs_le.mp (hWbd0 t ht)).2
-      have : L - (1 - farLam T t) * farR K4 ε c α t ≥ L / 4 := by linarith only [h2, hL]
+      have : L - (1 - farLam T t) * (farRK kind) K4 ε c α t ≥ L / 4 := by linarith only [h2, hL]
       exact (this).trans (le_abs_self _)
-    calc |iteratedDeriv k (fun s => (1 - farLam T s) * farR K4 ε c α s) t| ≤ L * S k * edgeW t ^ (-(k : ℤ)) := hWk
+    calc |iteratedDeriv k (fun s => (1 - farLam T s) * (farRK kind) K4 ε c α s) t| ≤ L * S k * edgeW t ^ (-(k : ℤ)) := hWk
       _ = (4 * S k) * edgeW t ^ (-(k : ℤ)) * (L / 4) := by ring
-      _ ≤ (4 * S k) * edgeW t ^ (-(k : ℤ)) * |deriv (farP K4 ε c L1 α L T) t| :=
+      _ ≤ (4 * S k) * edgeW t ^ (-(k : ℤ)) * |deriv ((farPK kind) K4 ε c L1 α L T) t| :=
           mul_le_mul_of_nonneg_left hP'_ge (mul_nonneg (mul_nonneg (by norm_num) (hS0 k)) hw_nn)
 
 /-! ### 5. Even extension and the shoulder-IBP phase hypotheses -/
 
 /-- The even extension `Φ̂(τ) = P(|τ|)`. -/
-noncomputable def farPhat (K4 ε c L1 α L T : ℝ) (τ : ℝ) : ℝ :=
-  if 0 ≤ τ then farP K4 ε c L1 α L T τ else farP K4 ε c L1 α L T (-τ)
+noncomputable def farPhatK (kind : StripKernelChoice) (K4 ε c L1 α L T : ℝ) (τ : ℝ) : ℝ :=
+  if 0 ≤ τ then (farPK kind) K4 ε c L1 α L T τ else (farPK kind) K4 ε c L1 α L T (-τ)
 
 /-- Derivatives of an even extension: `|Φ̂^{(m)}(τ)| = |P^{(m)}(|τ|)|` for `τ ≠ 0`. -/
 lemma farEven_deriv_abs {P : ℝ → ℝ} (m : ℕ) {τ : ℝ} (hτ : τ ≠ 0) :
@@ -506,7 +508,7 @@ lemma farEven_deriv_abs {P : ℝ → ℝ} (m : ℕ) {τ : ℝ} (hτ : τ ≠ 0) 
       exact ite_eq_left_iff.mpr fun h => absurd (mem_Ioi.mp hs).le h
     rw [hev.iteratedDeriv_eq m, abs_of_pos hpos]
 
-lemma farEven_contDiffOn {P : ℝ → ℝ} {N : WithTop ℕ∞} (hP : ContDiffOn ℝ N P (Ioi 0)) :
+lemma farEven_contDiffOnK (kind : StripKernelChoice) {P : ℝ → ℝ} {N : WithTop ℕ∞} (hP : ContDiffOn ℝ N P (Ioi 0)) :
     ContDiffOn ℝ N (fun s : ℝ => if 0 ≤ s then P s else P (-s)) {τ : ℝ | τ ≠ 0} := by
   intro τ hτ
   rcases lt_or_gt_of_ne (show τ ≠ 0 from hτ) with hneg | hpos
@@ -522,8 +524,103 @@ lemma farEven_contDiffOn {P : ℝ → ℝ} {N : WithTop ℕ∞} (hP : ContDiffOn
     exact ((hP.contDiffAt (isOpen_Ioi.mem_nhds hpos)).congr_of_eventuallyEq hev).contDiffWithinAt
 
 /-- **Phase hypotheses of the shoulder IBP lemma for the far band.**  For `L ≥ 12`, `T = e^{L/4}`, the even phase
-`Φ̂ = farPhat` equals `Φ̃(·; L₁, α) + (L - L₁) t` on `(0, T]` and satisfies, on `{τ ≠ 0}`: `ContDiffOn (n+1)`,
+`Φ̂ = (farPhatK kind)` equals `Φ̃(·; L₁, α) + (L - L₁) t` on `(0, T]` and satisfies, on `{τ ≠ 0}`: `ContDiffOn (n+1)`,
 `L/4 ≤ |Φ̂'|`, and `|Φ̂^{(k+1)}| ≤ K_k edgeW^{-k} |Φ̂'|` (`1 ≤ k ≤ n`). -/
+theorem farPhase_boundsK (kind : StripKernelChoice) (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ K k) ∧ 16 ≤ c₀ ∧
+    ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
+      K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 → 12 ≤ L →
+      ContDiffOn ℝ ((n + 1 : ℕ) : WithTop ℕ∞) ((farPhatK kind) K4 ε c L1 α L (Real.exp (L / 4))) {τ : ℝ | τ ≠ 0} ∧
+      (∀ t : ℝ, 0 < t → t ≤ Real.exp (L / 4) →
+        (farPhatK kind) K4 ε c L1 α L (Real.exp (L / 4)) t = (concretePhiTildeK kind) K4 ε c t (L1, α) + (L - L1) * t) ∧
+      (∀ τ : ℝ, τ ≠ 0 → L / 4 ≤ |deriv ((farPhatK kind) K4 ε c L1 α L (Real.exp (L / 4))) τ|) ∧
+      ∀ k, 1 ≤ k → k ≤ n → ∀ τ : ℝ, τ ≠ 0 →
+        |iteratedDeriv (k + 1) ((farPhatK kind) K4 ε c L1 α L (Real.exp (L / 4))) τ| ≤
+          K k * edgeW τ ^ (-(k : ℤ)) * |deriv ((farPhatK kind) K4 ε c L1 α L (Real.exp (L / 4))) τ| := by
+  obtain ⟨K, c₀, hK0, hc₀, hP⟩ := (farP_boundsK kind) n
+  refine ⟨K, c₀, hK0, hc₀, fun {K4 ε c L1 α L} hK4 hε hc hτD hK4τ hα hL => ?_⟩
+  obtain ⟨hP_cd, hP_eq, hP_lb, hP_rel⟩ := hP hK4 hε hc hτD hK4τ hα hL
+  set P := (farPK kind) K4 ε c L1 α L (Real.exp (L / 4)) with hPdef
+  have hΦ : (farPhatK kind) K4 ε c L1 α L (Real.exp (L / 4)) = fun s : ℝ => if 0 ≤ s then P s else P (-s) := rfl
+  have hw_abs : ∀ τ : ℝ, edgeW |τ| = edgeW τ := fun τ => by
+    rcases le_or_gt 0 τ with h | h
+    · rw [abs_of_nonneg h]
+    · rw [abs_of_neg h, edgeW_neg]
+  have habs_pos : ∀ τ : ℝ, τ ≠ 0 → 0 < |τ| := fun τ hτ => abs_pos.mpr hτ
+  have hd1 : ∀ τ : ℝ, τ ≠ 0 → |deriv ((farPhatK kind) K4 ε c L1 α L (Real.exp (L / 4))) τ| = |deriv P (|τ|)| := by
+    intro τ hτ
+    have := farEven_deriv_abs (P := P) 1 hτ
+    rw [iteratedDeriv_one, iteratedDeriv_one] at this
+    rw [hΦ]; exact this
+  refine ⟨?_, ?_, fun τ hτ => ?_, fun k hk1 hkn τ hτ => ?_⟩
+  · rw [hΦ]
+    exact ((farEven_contDiffOnK kind) (hP_cd.of_le (WithTop.coe_le_coe.mpr le_top)))
+  · intro t ht htT
+    rw [hΦ]
+    simp only [ht.le, ite_true]
+    exact hP_eq t ht htT
+  · rw [hd1 τ hτ]
+    exact (hP_lb |τ| (habs_pos τ hτ)).trans (le_abs_self _)
+  · rw [hΦ, farEven_deriv_abs (P := P) (k + 1) hτ, ← hΦ, hd1 τ hτ, ← hw_abs τ]
+    exact hP_rel k hk1 hkn |τ| (habs_pos τ hτ)
+
+
+
+
+/-- `R(t) = m(t) + c⁻¹ θ_ε'(t) - c⁻¹ ϑ_D'(t)`, so that `Φ_L' = L - R`. -/
+noncomputable def farR (K4 ε c α : ℝ) (t : ℝ) : ℝ :=
+  farRK StripKernelChoice.star K4 ε c α t
+
+
+/-- Smoothness and symbol bounds of `R` on `(0, ∞)`. -/
+lemma farR_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ K k) ∧ 16 ≤ c₀ ∧
+    ∀ {K4 ε c α : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 →
+      ContDiffOn ℝ ∞ (farR K4 ε c α) (Ioi 0) ∧
+      (∀ t : ℝ, 0 < t → |farR K4 ε c α t| ≤ uctM t + 1) ∧
+      ∀ i, 1 ≤ i → i ≤ n → ∀ t : ℝ, 0 < t → |iteratedDeriv i (farR K4 ε c α) t| ≤ K i * edgeW t ^ (-(i : ℤ)) :=
+  farR_boundsK StripKernelChoice.star n
+
+
+/-- The modified phase on `t ≥ 0`: `P = Φ̃ + (L - L₁) t + ∫₀^t Λ_T R`, so that `P' = L - (1 - Λ_T) R`. -/
+noncomputable def farP (K4 ε c L1 α L T : ℝ) (t : ℝ) : ℝ :=
+  farPK StripKernelChoice.star K4 ε c L1 α L T t
+
+
+/-- Properties of `P` on `(0, ∞)`. -/
+lemma farP_deriv {K4 ε c L1 α L T : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (hT : 0 < T)
+    (hR : ContDiffOn ℝ ∞ (farR K4 ε c α) (Ioi 0)) :
+    ContDiffOn ℝ ∞ (farP K4 ε c L1 α L T) (Ioi 0) ∧
+    ∀ t : ℝ, 0 < t → deriv (farP K4 ε c L1 α L T) t = L - (1 - farLam T t) * farR K4 ε c α t :=
+  farP_derivK StripKernelChoice.star hK4 hc hτD hT hR
+
+
+lemma farP_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ K k) ∧ 16 ≤ c₀ ∧
+    ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 → 12 ≤ L →
+      ContDiffOn ℝ ∞ (farP K4 ε c L1 α L (Real.exp (L / 4))) (Ioi 0) ∧
+      (∀ t : ℝ, 0 < t → t ≤ Real.exp (L / 4) →
+        farP K4 ε c L1 α L (Real.exp (L / 4)) t = concretePhiTilde K4 ε c t (L1, α) + (L - L1) * t) ∧
+      (∀ t : ℝ, 0 < t → L / 4 ≤ deriv (farP K4 ε c L1 α L (Real.exp (L / 4))) t) ∧
+      ∀ k, 1 ≤ k → k ≤ n → ∀ t : ℝ, 0 < t →
+        |iteratedDeriv (k + 1) (farP K4 ε c L1 α L (Real.exp (L / 4))) t| ≤
+          K k * edgeW t ^ (-(k : ℤ)) * |deriv (farP K4 ε c L1 α L (Real.exp (L / 4))) t| :=
+  farP_boundsK StripKernelChoice.star n
+
+
+/-- The even extension `Φ̂(τ) = P(|τ|)`. -/
+noncomputable def farPhat (K4 ε c L1 α L T : ℝ) (τ : ℝ) : ℝ :=
+  farPhatK StripKernelChoice.star K4 ε c L1 α L T τ
+
+
+lemma farEven_contDiffOn {P : ℝ → ℝ} {N : WithTop ℕ∞} (hP : ContDiffOn ℝ N P (Ioi 0)) :
+    ContDiffOn ℝ N (fun s : ℝ => if 0 ≤ s then P s else P (-s)) {τ : ℝ | τ ≠ 0} :=
+  farEven_contDiffOnK StripKernelChoice.star hP
+
+
 theorem farPhase_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 0 ≤ K k) ∧ 16 ≤ c₀ ∧
     ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
@@ -534,36 +631,11 @@ theorem farPhase_bounds (n : ℕ) : ∃ (K : ℕ → ℝ) (c₀ : ℝ), (∀ k, 
       (∀ τ : ℝ, τ ≠ 0 → L / 4 ≤ |deriv (farPhat K4 ε c L1 α L (Real.exp (L / 4))) τ|) ∧
       ∀ k, 1 ≤ k → k ≤ n → ∀ τ : ℝ, τ ≠ 0 →
         |iteratedDeriv (k + 1) (farPhat K4 ε c L1 α L (Real.exp (L / 4))) τ| ≤
-          K k * edgeW τ ^ (-(k : ℤ)) * |deriv (farPhat K4 ε c L1 α L (Real.exp (L / 4))) τ| := by
-  obtain ⟨K, c₀, hK0, hc₀, hP⟩ := farP_bounds n
-  refine ⟨K, c₀, hK0, hc₀, fun {K4 ε c L1 α L} hK4 hε hc hτD hK4τ hα hL => ?_⟩
-  obtain ⟨hP_cd, hP_eq, hP_lb, hP_rel⟩ := hP hK4 hε hc hτD hK4τ hα hL
-  set P := farP K4 ε c L1 α L (Real.exp (L / 4)) with hPdef
-  have hΦ : farPhat K4 ε c L1 α L (Real.exp (L / 4)) = fun s : ℝ => if 0 ≤ s then P s else P (-s) := rfl
-  have hw_abs : ∀ τ : ℝ, edgeW |τ| = edgeW τ := fun τ => by
-    rcases le_or_gt 0 τ with h | h
-    · rw [abs_of_nonneg h]
-    · rw [abs_of_neg h, edgeW_neg]
-  have habs_pos : ∀ τ : ℝ, τ ≠ 0 → 0 < |τ| := fun τ hτ => abs_pos.mpr hτ
-  have hd1 : ∀ τ : ℝ, τ ≠ 0 → |deriv (farPhat K4 ε c L1 α L (Real.exp (L / 4))) τ| = |deriv P (|τ|)| := by
-    intro τ hτ
-    have := farEven_deriv_abs (P := P) 1 hτ
-    rw [iteratedDeriv_one, iteratedDeriv_one] at this
-    rw [hΦ]; exact this
-  refine ⟨?_, ?_, fun τ hτ => ?_, fun k hk1 hkn τ hτ => ?_⟩
-  · rw [hΦ]
-    exact (farEven_contDiffOn (hP_cd.of_le (WithTop.coe_le_coe.mpr le_top)))
-  · intro t ht htT
-    rw [hΦ]
-    simp only [ht.le, ite_true]
-    exact hP_eq t ht htT
-  · rw [hd1 τ hτ]
-    exact (hP_lb |τ| (habs_pos τ hτ)).trans (le_abs_self _)
-  · rw [hΦ, farEven_deriv_abs (P := P) (k + 1) hτ, ← hΦ, hd1 τ hτ, ← hw_abs τ]
-    exact hP_rel k hk1 hkn |τ| (habs_pos τ hτ)
+          K k * edgeW τ ^ (-(k : ℤ)) * |deriv (farPhat K4 ε c L1 α L (Real.exp (L / 4))) τ| :=
+  farPhase_boundsK StripKernelChoice.star n
+
 
 /-- info: 'FormalResearch.SignUncertainty.farPhase_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms farPhase_bounds
-
 end FormalResearch.SignUncertainty
