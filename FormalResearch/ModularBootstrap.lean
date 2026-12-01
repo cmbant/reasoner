@@ -794,6 +794,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPJet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPPair
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5TipE
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
