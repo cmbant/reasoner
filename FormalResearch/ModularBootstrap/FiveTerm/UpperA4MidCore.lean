@@ -104,7 +104,6 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
           B0 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) ≤ 1 / 2 →
         AiryCell n v → v ≠ |airyZero n| → 0 ≤ v - |airyZero 1| - d →
         airySite ((n : ℝ) - 1 / 2) ≤ v / kappaComb → v / kappaComb ≤ airySite ((n : ℝ) + 1 / 2) →
-        |(|airyZero n| - v) / (kappaComb * airySite1 n)| ≤ 3 / 4 →
         (1 - (A * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c) +
             Ea * (abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) +
             B * Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) /
@@ -124,14 +123,14 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
   have hα0 : 0 ≤ α := by rw [hα]; positivity
   have hβ0 : 0 ≤ β := by rw [hβ]; positivity
   have hB00 : 0 ≤ 128 * Cc * (1 + Real.exp C0) * Cs / kappaComb ^ 2 := by positivity
-  refine ⟨max (max (max n1c (8 / 3 * C0 * Real.exp C0 + 4)) (max (3 * a0) na)) (max na2 10),
+  refine ⟨max (max (max n1c (8 / 3 * C0 * Real.exp C0 + 4)) (max (3 * a0) na)) (max na2 (3 * C0 + 2)),
     max α (max β (8 * K)), 8 * Cc * Real.exp (2 * C0), 128 * Cc * (1 + Real.exp C0) * Cs / kappaComb ^ 2, Ea,
     le_trans hα0 (le_max_left _ _), by positivity, hB00, hEa, ?_⟩
   intro P c Cθ t t1 t2 t3 w w1 w2 n d v hCθ hν hc h3a hS hnode hW hwex hwbr hxd hdisp hAe hS5 hS1 hinv hn hnN hnn0
-    hcosh hη4 hη2 hxj hq hΛ hcell hvne hpref hx1 hx2 hςb
+    hcosh hη4 hη2 hxj hq hΛ hcell hvne hpref hx1 hx2
   have hc0 : 0 < c := by linarith only [hc]
   simp only [max_le_iff] at hn
-  obtain ⟨⟨⟨hn1c, hn8⟩, hn3a, hnna⟩, hnna2, hn10⟩ := hn
+  obtain ⟨⟨⟨hn1c, hn8⟩, hn3a, hnna⟩, hnna2, hn3C⟩ := hn
   have hn4 : (4 : ℝ) ≤ n := by
     have : 0 ≤ 8 / 3 * C0 * Real.exp C0 := by positivity
     linarith only [hn8, this]
@@ -351,6 +350,14 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     have : 3 * C1 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ≤ 3 * C1 := by nlinarith only [h1, hC1]
     exact this.trans (le_max_right _ _)
   -- the comb against the Euler product
+  have hςb : |(|airyZero n| - v) / (kappaComb * airySite1 n)| ≤ 3 / 4 := by
+    have hs := scaleHyp_mono airySite_scaleHyp hC0
+    have h := hs.varsigma_le (n := (n : ℝ)) (x := v / kappaComb) hn3C hx1 hx2
+    have hsn : airySite n = |airyZero n| / kappaComb := airySite_nodes (by omega)
+    have hne1 : airySite1 n ≠ 0 := (hs.pos n (by linarith only [hn4])).ne'
+    have e : (airySite n - v / kappaComb) / airySite1 n = (|airyZero n| - v) / (kappaComb * airySite1 n) := by
+      rw [hsn]; field_simp
+    rwa [e] at h
   have hςn : ∀ m : ℤ, (|airyZero n| - v) / (kappaComb * airySite1 n) ≠ m := by
     intro m hm
     rw [← hσdef] at hm hςb
