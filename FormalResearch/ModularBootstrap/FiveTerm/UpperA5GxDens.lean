@@ -4,7 +4,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxAlg
 
 /-! # A5 step (3.2a): the size of the Cardy density
 
-`windowCardyDensity c x <= A c^{-1/3}` for `ξ_* <= x <= X`, `c >= 1`, with `A = 2 X / (3 √(2π L(ξ_*)) F_const)`.  Class: proved. -/
+`windowCardyDensity c x <= A c^{-1/3}` for `0 < x0 <= x <= X`, `c >= 1`, with `A = 2 X / (3 √(2π L(x0)) F_const)`.  Class: proved. -/
 
 @[expose] public section
 
@@ -15,11 +15,11 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxDens
 
 open UpperDesign UpperA5WindowDensity UpperE3
 
-theorem cd_le {X : ℝ} (hX : xiStar ≤ X) : ∃ A : ℝ, 0 ≤ A ∧ ∀ c : ℝ, 1 ≤ c → ∀ x : ℝ, xiStar ≤ x → x ≤ X →
+theorem cd_le {x0 X : ℝ} (hx0 : 0 < x0) (hX : x0 ≤ X) : ∃ A : ℝ, 0 ≤ A ∧ ∀ c : ℝ, 1 ≤ c → ∀ x : ℝ, x0 ≤ x → x ≤ X →
     windowCardyDensity c x ≤ A * c ^ (-(1 / 3) : ℝ) := by
-  have hξ := xiStar_pos
+  have hξ := hx0
   have hpi := Real.pi_pos
-  set L0 : ℝ := Lfun xiStar with hL0
+  set L0 : ℝ := Lfun x0 with hL0
   have hL0p : 0 < L0 := by rw [hL0]; unfold Lfun; positivity
   have hFc := FcConst_pos
   set A : ℝ := 2 * X / (3 * Real.sqrt (2 * π * L0) * FcConst) with hA

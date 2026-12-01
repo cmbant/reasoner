@@ -58,7 +58,7 @@ theorem gx_T_window (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) {r0 : ℝ} (hr
   obtain ⟨c1a, hc1a, hch⟩ := chart_deriv P.toCutoffParams hν
   obtain ⟨CΨ, M, c1s, hCΨ, hM, hc1s, hsh⟩ := shift_bounds P.toCutoffParams
   obtain ⟨c1x, hc1x, hxs⟩ := xsplit_lt P.toCutoffParams hν hr0 hνr
-  obtain ⟨A, hA, hcd⟩ := cd_le (X := xiStar + r0) (by linarith only [hr0])
+  obtain ⟨A, hA, hcd⟩ := cd_le xiStar_pos (X := xiStar + r0) (by linarith only [hr0])
   obtain ⟨KR, hKR, hRd⟩ := Rdel_le_lin
   obtain ⟨Cr, c1r, hCr, hc1r, hcr⟩ := window_cardy_c1 xiStar_pos (show xiStar ≤ xiStar + r0 by linarith only [hr0])
   obtain ⟨c2, hc2, hcl⟩ := c_lam_large (2 * kappaComb * CΨ)
