@@ -795,7 +795,6 @@ public import FormalResearch.SignUncertainty.FctWarpFarCore
 public import FormalResearch.SignUncertainty.FctWarpFarFinal
 public import FormalResearch.SignUncertainty.FctNcBoundsK
 public import FormalResearch.SignUncertainty.FctNcCK
-public import FormalResearch.SignUncertainty.FctLeftTailK
 public import FormalResearch.SignUncertainty.FctLeftTailDerivK
 public import FormalResearch.SignUncertainty.FctPhysMacPos
 public import FormalResearch.SignUncertainty.FctPhysFarPos

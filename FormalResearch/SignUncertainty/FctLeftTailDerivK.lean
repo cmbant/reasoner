@@ -10,7 +10,7 @@ public import FormalResearch.SignUncertainty.FctInnerEdgeK
 public import FormalResearch.SignUncertainty.FctSplittingRest
 public import FormalResearch.SignUncertainty.FctSplittingLogLog
 public import FormalResearch.SignUncertainty.FctLeftEdgeBound
-public import FormalResearch.SignUncertainty.FctLeftTailK
+public import FormalResearch.SignUncertainty.FctSplittingEdgeDeriv
 public import FormalResearch.SignUncertainty.FctNcCK
 
 /-!
