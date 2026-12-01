@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Factor
 # FIVE-U package E7, part 46: the near-site upper bound for `W_D^tip` (E7.9b)
 
 The upper analogue of A4's point factorisation (`UpperA4Wpt.wtip_pt_factor`): at a real point `-v` of the Airy cell of `a_n`
-(`n ≥ 6`), off the zero `a_n`,
+(`n ≥ 2`), off the zero `a_n`,
 `‖W_D^tip(-v; d)‖ ≤ K e^{4B + S} n^{-1/3} ((v - |a_n|)² + ε_n²)`  (`wtip_near_site`),
 where `B` bounds `∑_{k ≠ n} ε_k²/(a_n - a_k)²` and `S` the point displacement sum (`pt_defect_le`).
 Ingredients: `W` is real on the real axis (`wtip_pt_real`, the complex form of `wtip_pt_factor`); the cell
@@ -139,72 +139,43 @@ lemma airyAi_sq_le_cell : ∃ K : ℝ, 0 ≤ K ∧ ∀ n : ℕ, 2 ≤ n → ∀ 
     _ = 3 * K0 * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 := by
       rw [mul_pow, hC2, hs, sq_abs]
 
-/-- `v - |a_1| ≥ (9/20) n^{2/3}` in the cell of `a_n`, `n ≥ 6`, and the prefactor bound `0 ≤ pref ≤ 5 n^{-2/3}` (`|d| ≤ 1/100`). -/
-lemma pref_le {n : ℕ} (hn : 9 ≤ n) {v : ℝ} (hc : AiryCell n v) {d : ℝ} (hd : |d| ≤ 1 / 100) :
+/-- `v - |a_1| ≥ (9/20) n^{2/3}` in the cell of `a_n`, `n ≥ 2`, and the prefactor bound `0 ≤ pref ≤ 5 n^{-2/3}` (`|d| ≤ 1/100`). -/
+lemma pref_le {n : ℕ} (hn : 2 ≤ n) {v : ℝ} (hc : AiryCell n v) {d : ℝ} (hd : |d| ≤ 1 / 100) :
     0 ≤ (v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2 ∧
       (v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2 ≤ 5 * (n : ℝ) ^ (-(2 / 3) : ℝ) := by
   obtain ⟨hc1, -⟩ := hc
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hn6 : (9 : ℝ) ≤ n := by exact_mod_cast hn
-  have hm : 2 ≤ n - 1 := by omega
-  have hm0 : (0 : ℝ) < ((n - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < n - 1)
-  have hmn : (n : ℝ) / 2 ≤ ((n - 1 : ℕ) : ℝ) := by
-    have : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; simp
-    rw [this]; linarith
-  have hs := sep_first hm
-  have e1 : ((n - 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) * ((n - 1 : ℕ) : ℝ) ^ (-(2 / 3) : ℝ) = 1 := by
-    rw [← Real.rpow_add hm0]; norm_num
-  have hpos : 0 < ((n - 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hm0 _
-  have hsep : (9 / 10) * ((n - 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) ≤ |airyZero 1 - airyZero (n - 1)| := by
+  have hs := sep_first hn
+  have hpos : 0 < (n : ℝ) ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hn0 _
+  have e1 : (n : ℝ) ^ (2 / 3 : ℝ) * (n : ℝ) ^ (-(2 / 3) : ℝ) = 1 := by
+    rw [← Real.rpow_add hn0]; norm_num
+  have hsep : (9 / 10) * (n : ℝ) ^ (2 / 3 : ℝ) ≤ |airyZero 1 - airyZero n| := by
     have := mul_le_mul_of_nonneg_left hs hpos.le
-    nlinarith only [this, e1, abs_nonneg (airyZero 1 - airyZero (n - 1))]
-  have hhalf : (n : ℝ) ^ (2 / 3 : ℝ) / 2 ≤ ((n - 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) := by
-    have h1 : ((n : ℝ) / 2) ^ (2 / 3 : ℝ) ≤ ((n - 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) :=
-      Real.rpow_le_rpow (by positivity) hmn (by norm_num)
-    rw [Real.div_rpow hn0.le (by norm_num)] at h1
-    have h2 : (2 : ℝ) ^ (2 / 3 : ℝ) ≤ 2 := by
-      calc (2 : ℝ) ^ (2 / 3 : ℝ) ≤ (2 : ℝ) ^ (1 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
-        _ = 2 := by simp
-    have h3 : (0 : ℝ) < (2 : ℝ) ^ (2 / 3 : ℝ) := by positivity
-    have hnp : 0 < (n : ℝ) ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hn0 _
-    calc (n : ℝ) ^ (2 / 3 : ℝ) / 2 ≤ (n : ℝ) ^ (2 / 3 : ℝ) / (2 : ℝ) ^ (2 / 3 : ℝ) :=
-          div_le_div_of_nonneg_left hnp.le h3 h2
-      _ ≤ _ := h1
-  have hz : airyZero (n - 1) < airyZero 1 := airyZero_lt_of_lt le_rfl (by omega)
-  have han1 : |airyZero (n - 1)| = -airyZero (n - 1) := abs_of_neg (airyZero_neg _)
+    nlinarith only [this, e1, abs_nonneg (airyZero 1 - airyZero n)]
   have han : |airyZero n| = -airyZero n := abs_of_neg (airyZero_neg _)
+  have han1 : |airyZero (n - 1)| = -airyZero (n - 1) := abs_of_neg (airyZero_neg _)
   have ha1 : |airyZero 1| = -airyZero 1 := abs_of_neg (airyZero_neg _)
-  have hmono : -airyZero (n - 1) ≤ -airyZero n := by
-    have := airyZero_lt_of_lt (by omega : 1 ≤ n - 1) (by omega : n - 1 < n)
-    linarith
-  rw [abs_of_pos (by linarith : 0 < airyZero 1 - airyZero (n - 1))] at hsep
+  have hz : airyZero n < airyZero 1 := airyZero_lt_of_lt le_rfl (by omega)
+  have hz1 : airyZero (n - 1) ≤ airyZero 1 := airyZero_anti le_rfl (by omega)
+  rw [abs_of_pos (by linarith : 0 < airyZero 1 - airyZero n)] at hsep
   have hq : (9 / 20) * (n : ℝ) ^ (2 / 3 : ℝ) ≤ v - |airyZero 1| := by
     rw [han1, han] at hc1; rw [ha1]; linarith
-  have hn23 : (1 : ℝ) ≤ (n : ℝ) ^ (2 / 3 : ℝ) := Real.one_le_rpow (by linarith) (by norm_num)
-  have hn23' : (3 : ℝ) ≤ (n : ℝ) ^ (2 / 3 : ℝ) := by
-    have : (3 : ℝ) ^ (3 / 2 : ℝ) ≤ (n : ℝ) := by
-      calc (3 : ℝ) ^ (3 / 2 : ℝ) ≤ (3 : ℝ) ^ (2 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
-        _ = 9 := by norm_num
-        _ ≤ n := by linarith
-    have h := Real.rpow_le_rpow (by positivity) this (by norm_num : (0 : ℝ) ≤ 2 / 3)
-    rw [← Real.rpow_mul (by norm_num)] at h
-    norm_num at h
-    exact h
+  have hn23 : (1 : ℝ) ≤ (n : ℝ) ^ (2 / 3 : ℝ) := Real.one_le_rpow (by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    linarith) (by norm_num)
   set q : ℝ := v - |airyZero 1| with hqd
-  have hq1 : 1 < q := by linarith
   have hd' := abs_le.1 hd
   refine ⟨div_nonneg (by linarith) (sq_nonneg _), ?_⟩
   have hnn : (n : ℝ) ^ (-(2 / 3) : ℝ) = ((n : ℝ) ^ (2 / 3 : ℝ))⁻¹ := Real.rpow_neg hn0.le _
-  rw [hnn, div_le_iff₀ (by positivity)]
+  rw [hnn, div_le_iff₀ (by nlinarith only [hq, hn23])]
+  have hqp : 0 < q := by nlinarith only [hq, hn23]
   have hinv : 5 * ((n : ℝ) ^ (2 / 3 : ℝ))⁻¹ * q ^ 2 ≥ 5 * ((n : ℝ) ^ (2 / 3 : ℝ))⁻¹ * (9 / 20 * (n : ℝ) ^ (2 / 3 : ℝ)) * q := by
     have : 0 ≤ ((n : ℝ) ^ (2 / 3 : ℝ))⁻¹ := by positivity
     nlinarith only [mul_le_mul_of_nonneg_left hq (by positivity : 0 ≤ 5 * ((n : ℝ) ^ (2 / 3 : ℝ))⁻¹ * q), this]
   have e : 5 * ((n : ℝ) ^ (2 / 3 : ℝ))⁻¹ * (9 / 20 * (n : ℝ) ^ (2 / 3 : ℝ)) = 9 / 4 := by
     field_simp; ring
   rw [e] at hinv
-  linarith only [hinv, hq1, hd'.1]
+  linarith only [hinv, hq, hn23, hd'.1]
 
 /-- The comb off the cell centre: `∏_{k ≠ n} (1 + ε_k²/(-v - a_k)²) ≤ e^{4B}` when `∑_{k ≠ n} ε_k²/(a_n - a_k)² ≤ B`. -/
 lemma comb_erase_le {n L : ℕ} (hn : 2 ≤ n) {v : ℝ} (hc : AiryCell n v) (e : ℕ → ℝ) {B : ℝ}
@@ -239,10 +210,10 @@ lemma comb_erase_le {n L : ℕ} (hn : 2 ≤ n) {v : ℝ} (hc : AiryCell n v) (e 
         apply Real.exp_le_exp.2
         rw [← Finset.mul_sum]; linarith
 
-/-- **`wtip_near_site`: the near-site upper bound.**  For `n ≥ 9`, `|d| ≤ 1/100`, `v` in the Airy cell of `a_n` with `-v` off the
+/-- **`wtip_near_site`: the near-site upper bound.**  For `n ≥ 2`, `|d| ≤ 1/100`, `v` in the Airy cell of `a_n` with `-v` off the
 zeros, `S` bounding the point displacement sum and `B` bounding `∑_{k ≠ n} ε_k²/(a_n - a_k)²` (`k ∈ [2, L]`, `n ≤ L`):
 `‖W_D^tip(-v; d)‖ ≤ 5 K e^{4B + S} n^{-1/3} ((v - |a_n|)² + ε_n²)` with `K` absolute. -/
-theorem wtip_near_site : ∃ K : ℝ, 0 ≤ K ∧ ∀ (P : UpperParams) (c d : ℝ), |d| ≤ 1 / 100 → ∀ {n L : ℕ}, 9 ≤ n → n ≤ L →
+theorem wtip_near_site : ∃ K : ℝ, 0 ≤ K ∧ ∀ (P : UpperParams) (c d : ℝ), |d| ≤ 1 / 100 → ∀ {n L : ℕ}, 2 ≤ n → n ≤ L →
     (∀ k : ℕ, L < k → epsU P c k = 0) → ∀ {v : ℝ}, AiryCell n v → (∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) →
     ∀ {S B : ℝ}, Summable (defectPt (uSite P.toCutoffParams c) (-v)) →
       ∑' k, defectPt (uSite P.toCutoffParams c) (-v) k ≤ S →
