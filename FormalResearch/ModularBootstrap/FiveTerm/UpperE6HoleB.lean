@@ -29,29 +29,31 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1 OuterStrip FormalResearch.Special
 
 set_option maxHeartbeats 1000000 in
-theorem hole_bracket (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x → ∀ (a : ℝ) (n : ℕ),
       (Nsplit P.toCutoffParams c : ℝ) ≤ n → chiTilde P.toCutoffParams c a = x → |a - n| ≤ 1 / 2 →
       |(Real.cosh (2 * π * Real.sqrt (cmbW P c n / deriv (chiTilde P.toCutoffParams c) n ^ 2)) -
           Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n))) -
         (1 + coshm1II P c x - Real.cos (2 * π * (a - ⌊a⌋)))| ≤ K / c := by
-  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P.toCutoffParams hν
-  obtain ⟨Cr, c1r, hCr, hc1r, hrat⟩ := tilde_ratio_sharp P.toCutoffParams hν
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P.toCutoffParams hν
-  obtain ⟨c1e, hc1e, heta⟩ := etaSharp_le P
-  obtain ⟨c1m, hc1m, hm⟩ := UpperE8.chiTilde_mono P.toCutoffParams hν
-  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P.toCutoffParams hν
+  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P0 hν
+  obtain ⟨Cr, c1r, hCr, hc1r, hrat⟩ := tilde_ratio_sharp P0 hν
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
+  obtain ⟨c1m, hc1m, hm⟩ := UpperE8.chiTilde_mono P0 hν
+  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P0 hν
   obtain ⟨cA, hAc⟩ := Acoef_le_one
-  have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
+  have hν0 : 0 < P0.ν0 := P0.ν0_pos
+  set E0 : ℝ := C0 * (1 + Real.exp C0) with hE0
+  have hE00 : 0 ≤ E0 := by positivity
+  refine ⟨Real.sinh (6 * π) * (2 * π * (4 * Cr)) + 18 / rx * A + π * E0 / P0.ν0, by positivity, fun P hP => ?_⟩
+  subst hP
+  obtain ⟨c1e, hc1e, heta⟩ := etaSharp_le P
   have hKd := P.Kδ_pos
   have hCb1 := P.one_le_Cbuf
   obtain ⟨cb, hcb, hb⟩ := UpperE8.ell_le_eps (show 0 < 1 / (4 * P.Cbuf) by positivity)
-  set E0 : ℝ := C0 * (1 + Real.exp C0) with hE0
-  have hE00 : 0 ≤ E0 := by positivity
-  refine ⟨Real.sinh (6 * π) * (2 * π * (4 * Cr)) + 18 / rx * A + π * E0 / P.ν0,
-    max (max (max c1h c1r) (max c1z c1e)) (max (max c1m c1x) (max (max cA cb) (max ((16 * P.Kδ) ^ 2 + 1)
+  refine ⟨max (max (max c1h c1r) (max c1z c1e)) (max (max c1m c1x) (max (max cA cb) (max ((16 * P.Kδ) ^ 2 + 1)
       (max (4 * Cr + 2) ((E0 + 4) / P.ν0 + 2 / P.ν0))))),
-    by positivity, le_trans hc1h (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_max_left _ _)), ?_⟩
+    le_trans hc1h (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_max_left _ _)), ?_⟩
   intro c hc x hx a n hnN hax han
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hch, hcr⟩, hcz, hce⟩, ⟨hcm, hcx⟩, ⟨hcA, hcb'⟩, hcd, hcCr, hcE⟩ := hc

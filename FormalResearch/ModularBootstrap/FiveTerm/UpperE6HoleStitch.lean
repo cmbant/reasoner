@@ -58,7 +58,8 @@ noncomputable def holeEuler (P : UpperParams) (c x : ℝ) (n : ℕ) : ℝ :=
 
 
 set_option maxHeartbeats 1000000 in
-theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K Cθ c1 : ℝ, 0 ≤ K ∧ 0 ≤ Cθ ∧ 1 ≤ c1 ∧
+theorem hole_stitch (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Cθ : ℝ, 0 ≤ K ∧ 0 ≤ Cθ ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ θ : ℝ → ℝ, ∀ x : ℝ, xiStar < x → ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
       chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
       Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n)) ≠ 1 →
@@ -70,23 +71,24 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K Cθ c1
           2 * (∫ t in Ioi ((k0 : ℝ) - 1 / 2), realLogT x (chiTilde P.toCutoffParams c t)) +
         holePair P c x n ⌊c / Real.log c⌋₊ θ - holeEuler P c x n| ≤
         K * (Real.log c / c) + Cθ * thetaCost P c n ⌊c / Real.log c⌋₊ θ := by
-  obtain ⟨Ks, amin, c1s, hKs, hamin, hc1s, hstitch⟩ := stitch_chiTilde P.toCutoffParams hν
-  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P.toCutoffParams hν
+  obtain ⟨Ks, amin, c1s, hKs, hamin, hc1s, hstitch⟩ := stitch_chiTilde P0 hν
+  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P0 hν
   obtain ⟨Kh, Ch, n1, hKh, hCh, hglue⟩ := hole_glue (C0 := C0) (c0 := 16) hC0 (by norm_num)
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size P.toCutoffParams hν
-  obtain ⟨c1e, hc1e, heta⟩ := etaSharp_le P
-  obtain ⟨Cx, c1l, hCx, hc1l, hlog⟩ := tilde_log_deriv P.toCutoffParams hν
-  obtain ⟨c1ft, hc1ft, hft⟩ := F_tail_integrable P.toCutoffParams
-  have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
-  set Λ : ℝ := Real.log (max 1 (P.ν0 / 2)) with hΛ
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size P0 hν
+  obtain ⟨Cx, c1l, hCx, hc1l, hlog⟩ := tilde_log_deriv P0 hν
+  obtain ⟨c1ft, hc1ft, hft⟩ := F_tail_integrable P0
+  have hν0 : 0 < P0.ν0 := P0.ν0_pos
+  set Λ : ℝ := Real.log (max 1 (P0.ν0 / 2)) with hΛ
   have hΛ0 : 0 ≤ Λ := Real.log_nonneg (le_max_left _ _)
-  set Z : ℝ := 2 / P.ν0 * (2 + Λ) with hZ
+  set Z : ℝ := 2 / P0.ν0 * (2 + Λ) with hZ
   have hZ0 : 0 ≤ Z := by positivity
   set nlow : ℝ := max (max 6 (2 * amin)) (max n1 (max (C0 * (1 + Real.exp C0)) (Real.exp 1))) with hnlow
-  refine ⟨2 * Ks + 2 * Ks * (2 + Z + A + A) + 2 * Ks * (2 / P.ν0) + 24 + Kh * Z + Kh * (A ^ 2 + 2 * A / P.ν0 + A) +
-      Ch * 16 * (2 / P.ν0) + 272, Ch,
-    max (max (max c1s c1h) (max c1z c1e)) (max (max (max c1l c1ft) (2 / P.ν0)) (max (2 * nlow / P.ν0) (max (4 * 68 ^ 2 + 2)
-      (max (Real.exp (8 / P.ν0)) (max (4 / P.ν0) 3))))), by positivity, hCh,
+  refine ⟨2 * Ks + 2 * Ks * (2 + Z + A + A) + 2 * Ks * (2 / P0.ν0) + 24 + Kh * Z + Kh * (A ^ 2 + 2 * A / P0.ν0 + A) +
+      Ch * 16 * (2 / P0.ν0) + 272, Ch, by positivity, hCh, fun P hP => ?_⟩
+  subst hP
+  obtain ⟨c1e, hc1e, heta⟩ := etaSharp_le P
+  refine ⟨max (max (max c1s c1h) (max c1z c1e)) (max (max (max c1l c1ft) (2 / P.ν0)) (max (2 * nlow / P.ν0) (max (4 * 68 ^ 2 + 2)
+      (max (Real.exp (8 / P.ν0)) (max (4 / P.ν0) 3))))),
     le_trans hc1s (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))), ?_⟩
   intro c hc θ x hx n hnN hx1 hx2 hcos hθ k0 hk0 hk0c hk0n
   simp only [max_le_iff] at hc

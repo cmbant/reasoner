@@ -214,7 +214,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6WidthCorr
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6AsmIdx
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6LogAssembly
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ThetaSize
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HighUnif
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorComb
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorLe
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorPt
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Cont
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6RatioSharp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ExpAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleB

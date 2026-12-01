@@ -95,16 +95,19 @@ lemma epsTip_le_one_far {ρ0 : ℝ} (hρ : 0 < ρ0) :
     _ = 1 := by field_simp
 
 /-- `η♯² ≥ w₀ > 0` for `a ≥ N_split` (`x ≥ x_split ≥ ξ_* + r`, `coshm1II ≥ y₁`, `arcosh²(1+X) ≥ 2X/(1+X)`). -/
-theorem etaSharp_sq_lower (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ w0 c1 : ℝ, 0 < w0 ∧ 1 ≤ c1 ∧
+theorem etaSharp_sq_lower (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ w0 : ℝ, 0 < w0 ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, (Nsplit P.toCutoffParams c : ℝ) ≤ a → w0 ≤ etaSharp P c a ^ 2 := by
-  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P.toCutoffParams hν
+  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P0 hν
   obtain ⟨y1, hy1, hy1c⟩ := UpperE8.coshm1II_lower hrx
   obtain ⟨ce, hce1, hce⟩ := epsTip_le_one_far hrx
-  obtain ⟨c1m, hc1m, hm⟩ := UpperE8.chiTilde_mono P.toCutoffParams hν
-  have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
-  have hKd := P.Kδ_pos
-  refine ⟨y1 / ((1 + y1) * (2 * π ^ 2)), max (max (max c1x c1m) (max ce ((16 * P.Kδ) ^ 2 + 1))) (max 2 (2 / P.ν0)),
-    by positivity, le_trans hc1x (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))), ?_⟩
+  obtain ⟨c1m, hc1m, hm⟩ := UpperE8.chiTilde_mono P0 hν
+  have hν0 : 0 < P0.ν0 := P0.ν0_pos
+  have hKd := P0.Kδ_pos
+  refine ⟨y1 / ((1 + y1) * (2 * π ^ 2)), by positivity, fun P hP => ?_⟩
+  subst hP
+  refine ⟨max (max (max c1x c1m) (max ce ((16 * P.Kδ) ^ 2 + 1))) (max 2 (2 / P.ν0)),
+    le_trans hc1x (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))), ?_⟩
   intro c hc a ha
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcx, hcm⟩, hcee, hcd⟩, hc2, hcn⟩ := hc
@@ -166,7 +169,8 @@ theorem cmbW_pos (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1
   positivity
 
 set_option maxHeartbeats 1000000 in
-theorem theta_size (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Kθ Kn c1 : ℝ, 0 ≤ Kθ ∧ 0 ≤ Kn ∧ 1 ≤ c1 ∧
+theorem theta_size (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ Kθ Kn : ℝ, 0 ≤ Kθ ∧ 0 ≤ Kn ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n → ∀ (η : ℝ) (e : ℕ → ℝ), 0 ≤ η →
       (∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
         |e k ^ 2 - cmbW P c (k : ℝ)| ≤ η * (Real.log c / c) * xj1 P.toCutoffParams c (k : ℝ) ^ 2) →
@@ -176,13 +180,16 @@ theorem theta_size (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Kθ Kn c1
         0 ≤ 1 + thetaOf P c e ((n : ℝ) + m) ∧ 0 ≤ 1 + thetaOf P c e ((n : ℝ) - m)) ∧
       |thetaOf P c e (n : ℝ)| ≤ Kn * (η * (Real.log c / c)) ∧
       thetaCost P c n ⌊c / Real.log c⌋₊ (thetaOf P c e) ≤ Kθ * (η * (Real.log c / c)) := by
-  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P.toCutoffParams hν
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P.toCutoffParams hν
-  obtain ⟨w0, c1e, hw0, hc1e, hweta⟩ := etaSharp_sq_lower P hν
+  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P0 hν
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
+  obtain ⟨w0, hw0, hweta'⟩ := etaSharp_sq_lower P0 hν
+  refine ⟨16 * Real.exp (2 * C0), 1 / w0, by positivity, by positivity, fun P hP => ?_⟩
+  subst hP
+  obtain ⟨c1e, hc1e, hweta⟩ := hweta' P rfl
   obtain ⟨c1p, hc1p, hpos⟩ := cmbW_pos P hν
   have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
-  refine ⟨16 * Real.exp (2 * C0), 1 / w0, max (max (max c1h c1z) (max c1e c1p))
-    (max (max (20 / P.ν0) (Real.exp (8 / P.ν0))) (max (4 * 68 ^ 2 + 2) 3)), by positivity, by positivity,
+  refine ⟨max (max (max c1h c1z) (max c1e c1p))
+    (max (max (20 / P.ν0) (Real.exp (8 / P.ν0))) (max (4 * 68 ^ 2 + 2) 3)),
     le_trans hc1h (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_max_left _ _)), ?_⟩
   intro c hc n hnN η e hη hH
   simp only [max_le_iff] at hc

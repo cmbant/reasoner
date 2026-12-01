@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ThetaSize
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5HiClose
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HighUnif
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Bound
 
 /-!
@@ -68,18 +69,22 @@ theorem eta_far (P : UpperParams) (_hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1
   rw [hcosh, max_eq_left hX.le]
 
 set_option maxHeartbeats 1000000 in
-theorem floorComb_close (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cη c1 : ℝ, 0 ≤ Cη ∧ 1 ≤ c1 ∧
+theorem floorComb_close (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ Cη : ℝ, 0 ≤ Cη ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c →
       (∀ k : ℕ, k < Nsplit P.toCutoffParams c / 2 + 1 → floorComb P c k = 0) ∧
       (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k →
         floorComb P c k ^ 2 ≤ 4 * xj1 P.toCutoffParams c (k : ℝ) ^ 2) ∧
       (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k →
         |floorComb P c k ^ 2 - cmbW P c (k : ℝ)| ≤ Cη * (Real.log c / c) * xj1 P.toCutoffParams c (k : ℝ) ^ 2) := by
+  obtain ⟨C, hC, hhi'⟩ := high_close_unif P0 hν
+  refine ⟨C, hC, fun P hP => ?_⟩
+  subst hP
   obtain ⟨c1f, hc1f, hfar⟩ := eta_far P hν
-  obtain ⟨C, c1h, hC, hc1h, hhi⟩ := UpperE8.high_close P hν
+  obtain ⟨c1h, hc1h, hhi⟩ := hhi' P rfl
   obtain ⟨c1e, hc1e, heta⟩ := etaSharp_le P
   obtain ⟨c1m, hc1m, hm⟩ := UpperE8.chiTilde_mono P.toCutoffParams hν
-  refine ⟨C, max (max c1f c1h) (max c1e c1m), hC, le_trans hc1f (le_trans (le_max_left _ _) (le_max_left _ _)), ?_⟩
+  refine ⟨max (max c1f c1h) (max c1e c1m), le_trans hc1f (le_trans (le_max_left _ _) (le_max_left _ _)), ?_⟩
   intro c hc
   simp only [max_le_iff] at hc
   obtain ⟨⟨hcf, hch⟩, hce, hcm⟩ := hc
@@ -144,7 +149,8 @@ theorem floorComb_close (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cη 
 set_option maxHeartbeats 1000000 in
 /-- **The width data of the floor comb**: for `n ≥ N_split` the relative corrections `θ = thetaOf (floorComb)` satisfy
 `(E3)`, `1 + θ ≥ 0` on the window, `|θ_n| ≤ 1/2`, and `|θ_n| + thetaCost ≤ K log c/c`. -/
-theorem floorComb_theta (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+theorem floorComb_theta (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
       (∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
         floorComb P c k ^ 2 = cmbW P c (k : ℝ) * (1 + thetaOf P c (floorComb P c) (k : ℝ))) ∧
@@ -153,12 +159,16 @@ theorem floorComb_theta (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1
       |thetaOf P c (floorComb P c) (n : ℝ)| ≤ 1 / 2 ∧
       |thetaOf P c (floorComb P c) (n : ℝ)| ≤ K * (Real.log c / c) ∧
       thetaCost P c n ⌊c / Real.log c⌋₊ (thetaOf P c (floorComb P c)) ≤ K * (Real.log c / c) := by
-  obtain ⟨Cη, c1f, hCη, hc1f, hfc⟩ := floorComb_close P hν
-  obtain ⟨Kθ, Kn, c1t, hKθ, hKn, hc1t, htheta⟩ := theta_size P hν
-  have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
+  obtain ⟨Cη, hCη, hfc'⟩ := floorComb_close P0 hν
+  obtain ⟨Kθ, Kn, hKθ, hKn, htheta'⟩ := theta_size P0 hν
   set K : ℝ := Kθ * Cη + Kn * Cη with hK
   have hK0 : 0 ≤ K := by positivity
-  refine ⟨K, max (max c1f c1t) (max (max (20 / P.ν0) (Real.exp (8 / P.ν0))) (max (16 * (K + 1) ^ 2) 3)), hK0,
+  refine ⟨K, hK0, fun P hP => ?_⟩
+  subst hP
+  obtain ⟨c1f, hc1f, hfc⟩ := hfc' P rfl
+  obtain ⟨c1t, hc1t, htheta⟩ := htheta' P rfl
+  have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
+  refine ⟨max (max c1f c1t) (max (max (20 / P.ν0) (Real.exp (8 / P.ν0))) (max (16 * (K + 1) ^ 2) 3)),
     le_trans hc1f (le_trans (le_max_left _ _) (le_max_left _ _)), ?_⟩
   intro c hc n hnN
   simp only [max_le_iff] at hc

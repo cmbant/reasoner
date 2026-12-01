@@ -59,8 +59,8 @@ lemma int_Ioi_split {G : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hG : Integrab
     (hG.mono_set Ioc_subset_Ioi_self) (hG.mono_set (Ioi_subset_Ioi hab)), hs]
 
 set_option maxHeartbeats 1000000 in
-theorem log_assembly (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Dd : ℝ) (hDd : 0 ≤ Dd) :
-    ∃ K Cθ c1 : ℝ, 0 ≤ K ∧ 0 ≤ Cθ ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ) (hDd : 0 ≤ Dd) :
+    ∃ K Cθ : ℝ, 0 ≤ K ∧ 0 ≤ Cθ ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
     |d| ≤ Dd * c ^ (-(1 / 3) : ℝ) → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
     ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
       chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
@@ -77,26 +77,30 @@ theorem log_assembly (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Dd : ℝ) (h
           |Real.log r - thetaPot P.toCutoffParams c x -
               (-(3 / 2) * realLogT x xiStar + epsTip c x + holeEuler P c x n)| ≤
             K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Cθ * thetaCost P c n ⌊c / Real.log c⌋₊ θ := by
-  have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
-  obtain ⟨R, r0, c1w, hR1, hr0, hc1w, hwin⟩ := tip_window P.toCutoffParams hν
+  have hν0 : 0 < P0.ν0 := P0.ν0_pos
+  obtain ⟨R, r0, c1w, hR1, hr0, hc1w, hwin⟩ := tip_window P0 hν
   set R' : ℝ := max R 4 with hR'
   have hR'4 : 4 ≤ R' := le_max_right _ _
   have hRR' : R ≤ R' := le_max_left _ _
-  set M : ℝ := max 1 (2 * R' / P.ν0) with hM
+  set M : ℝ := max 1 (2 * R' / P0.ν0) with hM
   have hM1 : 1 ≤ M := le_max_left _ _
-  have hMR : 2 * R' ≤ M * P.ν0 := by
-    have : 2 * R' / P.ν0 ≤ M := le_max_right _ _
+  have hMR : 2 * R' ≤ M * P0.ν0 := by
+    have : 2 * R' / P0.ν0 ≤ M := le_max_right _ _
     rwa [div_le_iff₀ hν0] at this
-  obtain ⟨Ct, c1t, hCt, hc1t, hcore⟩ := tip_sum_core P.toCutoffParams hν M hM1 Dd r0 hDd hr0
-  obtain ⟨c1k, hc1k, hk1⟩ := k1_params P.ν0 R' M hν0 hR'4 hM1 hMR
-  obtain ⟨Ks, c1s, hKs, hc1s, hs5⟩ := s5_chiTilde P.toCutoffParams hν (2 * R') (by linarith)
-  obtain ⟨Kh, Cθ, c1h, hKh, hCθ, hc1h, hhole⟩ := hole_stitch P hν
-  obtain ⟨Kw, c1wc, hKw, hc1wc, hwc⟩ := width_corr P hν
-  obtain ⟨c1q, hc1q, hq⟩ := thetaPot_split P.toCutoffParams
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P.toCutoffParams hν
-  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P.toCutoffParams hν
-  refine ⟨Ct + 2 * Ks + Kh + Kw, Cθ, max (max (max (max c1w c1t) (max c1k c1s)) (max (max c1h c1wc) (max c1q c1z)))
-    (max c1x (max (32 * A + 1) (max (2 / P.ν0) 3))), by positivity, hCθ, ?_, ?_⟩
+  obtain ⟨Ct, c1t, hCt, hc1t, hcore⟩ := tip_sum_core P0 hν M hM1 Dd r0 hDd hr0
+  obtain ⟨c1k, hc1k, hk1⟩ := k1_params P0.ν0 R' M hν0 hR'4 hM1 hMR
+  obtain ⟨Ks, c1s, hKs, hc1s, hs5⟩ := s5_chiTilde P0 hν (2 * R') (by linarith)
+  obtain ⟨Kh, Cθ, hKh, hCθ, hhole'⟩ := hole_stitch P0 hν
+  obtain ⟨Kw, hKw, hwc'⟩ := width_corr P0 hν
+  obtain ⟨c1q, hc1q, hq⟩ := thetaPot_split P0
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
+  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P0 hν
+  refine ⟨Ct + 2 * Ks + Kh + Kw, Cθ, by positivity, hCθ, fun P hP => ?_⟩
+  subst hP
+  obtain ⟨c1h, hc1h, hhole⟩ := hhole' P rfl
+  obtain ⟨c1wc, hc1wc, hwc⟩ := hwc' P rfl
+  refine ⟨max (max (max (max c1w c1t) (max c1k c1s)) (max (max c1h c1wc) (max c1q c1z)))
+    (max c1x (max (32 * A + 1) (max (2 / P.ν0) 3))), ?_, ?_⟩
   · exact le_trans hc1w (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))))
   intro c hc d hd hdD x hx n hnN hx1 hx2 hcos e θ hE0 hE1 hE3 hθn hθpos hne
   simp only [max_le_iff] at hc
