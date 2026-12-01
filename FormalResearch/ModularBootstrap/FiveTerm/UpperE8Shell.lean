@@ -13,8 +13,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Delta
 * `E8Cl1 … E8Cl7`: the seven clauses of `E8` (verbatim from `UpperEstimates.lean`: (i) envelope; (ii) vacuum integral;
   (iii-sign) `Π_n(0) ≥ 0`; (ii-`n_0`) `∑_{n ≤ n_0} Π_n(0) ≤ C' c^{-1/3} δ`; (iii) cell asymptotics; (iv) local quadrature;
   (v) tail), each with its monotonicity in `(C, C')`;
-* `e8_of_clauses`: `E8` from the seven clause estimates (the monotonicity of the cell-asymptotics clause (iii) is a hypothesis,
-  since it needs `coshm1 ≥ 0`, which belongs to that clause's proof).
+* `e8_of_clauses`: `E8` from the seven clause estimates (clause (iii) enters as `E8Cl5P = E8Cl5 ∧ E8Cl5Pos`,
+  carrying `coshm1 ≥ 0` on `n_0 < n ≤ 2N`, which makes it monotone in the constants for `c ≥ 1`).
 
 Class: proved (assembly).
 -/
@@ -224,33 +224,77 @@ lemma E8Cl7_mono : ∀ rs C C' D D' P c d, 1 ≤ c → 1 ≤ C → C ≤ D → 0
   · exact Real.rpow_nonneg (by linarith) _
   · exact Real.log_nonneg hc
 
+/-- Positivity of the heights `cosh(2π η_n) - 1` on the cell range of clause (iii) (a consequence of `E1` for `c` large, but false
+for arbitrary `c ≥ 1`; it is what makes `E8Cl5` monotone in `C`). -/
+def E8Cl5Pos (P : UpperParams) (c : ℝ) : Prop :=
+  ∀ n : ℕ, P.n0 < n → n ≤ 2 * Nsplit P.toCutoffParams c → 0 ≤ coshm1 P c n
+
+/-- Clause (iii) together with the positivity of its main term (the form in which it enters `e8_of_clauses`). -/
+def E8Cl5P (rs C C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop := E8Cl5 rs C C' P c d ∧ E8Cl5Pos P c
+
+lemma E8Cl5P_mono : ∀ rs C C' D D' P c d, 1 ≤ c → 1 ≤ C → C ≤ D → 0 ≤ C' → C' ≤ D' →
+    E8Cl5P rs C C' P c d → E8Cl5P rs D D' P c d := by
+  intro rs C C' D D' P c d hc _ hCD _ _ ⟨h, hpos⟩
+  refine ⟨fun n hn hn2 => ?_, hpos⟩
+  have hn1 : 1 ≤ n := by omega
+  have h1 := h n hn hn2
+  have hlam := lam_nonneg' hc
+  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg _
+  have hlt : |airyZero 1| ≤ |airyZero n| := by
+    rw [abs_of_neg (airyZero_neg 1), abs_of_neg (airyZero_neg n)]
+    rcases Nat.eq_or_lt_of_le hn1 with h' | h'
+    · rw [← h']
+    · have := airyZero_lt_of_lt (n := 1) (m := n) le_rfl h'
+      linarith
+  have hM : 0 ≤ (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n :=
+    mul_nonneg (div_nonneg (sq_nonneg _) (mul_nonneg (by positivity) (by linarith))) (hpos n hn hn2)
+  have hrel : 0 ≤ ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
+      (if n ≤ 2 * P.n0 then lam c else 0) + (if Nsplit P.toCutoffParams c < n then 1 / ((2 * (Nsplit P.toCutoffParams c : ℝ) - n : ℝ) + 1) else 0)) := by
+    have h1 : 0 ≤ (n : ℝ) ^ (-2 : ℝ) := Real.rpow_nonneg hn0 _
+    have h2 : 0 ≤ lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) := mul_nonneg hlam (Real.rpow_nonneg hn0 _)
+    have h3 : 0 ≤ c⁻¹ * Real.log c := mul_nonneg (inv_nonneg.mpr (by linarith)) (Real.log_nonneg hc)
+    have h4 : 0 ≤ (if n ≤ 2 * P.n0 then lam c else 0) := by split_ifs <;> linarith
+    have h5 : 0 ≤ (if Nsplit P.toCutoffParams c < n then 1 / ((2 * (Nsplit P.toCutoffParams c : ℝ) - n : ℝ) + 1) else 0) := by
+      split_ifs with hN
+      · have : (n : ℝ) ≤ 2 * (Nsplit P.toCutoffParams c : ℝ) := by exact_mod_cast (by omega : n ≤ 2 * Nsplit P.toCutoffParams c)
+        exact div_nonneg zero_le_one (by linarith)
+      · exact le_rfl
+    linarith
+  refine h1.trans ?_
+  have hn10 : 0 ≤ (n : ℝ) ^ (-(10 / 3) : ℝ) := Real.rpow_nonneg hn0 _
+  have e1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCD hrel) hM
+  have e2 : (if Nsplit P.toCutoffParams c < n then C * (n : ℝ) ^ (-(10 / 3) : ℝ) else 0) ≤
+      (if Nsplit P.toCutoffParams c < n then D * (n : ℝ) ^ (-(10 / 3) : ℝ) else 0) := by
+    split_ifs
+    · exact mul_le_mul_of_nonneg_right hCD hn10
+    · exact le_rfl
+  exact add_le_add e1 e2
+
 /-! ### 4. Assembly -/
 
-/-- **`E8` from its clauses.**  `h5mono` is the monotonicity in the constant `C` of the cell-asymptotics clause. -/
+/-- **`E8` from its clauses.**  Clause (iii) enters together with the positivity of its heights (`E8Cl5P`), which makes it monotone in `C`. -/
 theorem e8_of_clauses (h1 : UniformEstBuf E8Cl1) (h2 : UniformEstBuf E8Cl2) (h3 : UniformEstBuf E8Cl3)
-    (h4 : UniformEstBuf E8Cl4) (h5 : UniformEstBuf E8Cl5)
-    (h5mono : ∀ rs C C' D D' P c d, 1 ≤ c → 1 ≤ C → C ≤ D → 0 ≤ C' → C' ≤ D' →
-      E8Cl5 rs C C' P c d → E8Cl5 rs D D' P c d)
+    (h4 : UniformEstBuf E8Cl4) (h5 : UniformEstBuf E8Cl5P)
     (h6 : UniformEstBuf E8Cl6) (h7 : UniformEstBuf E8Cl7) : E8 := by
   have a67 := UniformEstBuf.and h6 h7 E8Cl6_mono E8Cl7_mono
-  have a567 := UniformEstBuf.and h5 a67 h5mono
+  have a567 := UniformEstBuf.and h5 a67 E8Cl5P_mono
     (fun rs C C' D D' P c d hc hC hCD hC' hCD' h =>
       ⟨E8Cl6_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.1, E8Cl7_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2⟩)
   have a4567 := UniformEstBuf.and h4 a567 E8Cl4_mono
     (fun rs C C' D D' P c d hc hC hCD hC' hCD' h =>
-      ⟨h5mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.1,
+      ⟨E8Cl5P_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.1,
         E8Cl6_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.1, E8Cl7_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2⟩)
   have a34567 := UniformEstBuf.and h3 a4567 E8Cl3_mono
     (fun rs C C' D D' P c d hc hC hCD hC' hCD' h =>
       ⟨E8Cl4_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.1,
-        h5mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.1,
+        E8Cl5P_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.1,
         E8Cl6_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.1,
         E8Cl7_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.2⟩)
   have a234567 := UniformEstBuf.and h2 a34567 E8Cl2_mono
     (fun rs C C' D D' P c d hc hC hCD hC' hCD' h =>
       ⟨E8Cl3_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.1,
         E8Cl4_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.1,
-        h5mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.1,
+        E8Cl5P_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.1,
         E8Cl6_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.2.1,
         E8Cl7_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.2.2⟩)
   have all := UniformEstBuf.and h1 a234567 E8Cl1_mono
@@ -258,10 +302,11 @@ theorem e8_of_clauses (h1 : UniformEstBuf E8Cl1) (h2 : UniformEstBuf E8Cl2) (h3 
       ⟨E8Cl2_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.1,
         E8Cl3_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.1,
         E8Cl4_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.1,
-        h5mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.2.1,
+        E8Cl5P_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.2.1,
         E8Cl6_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.2.2.1,
         E8Cl7_mono _ _ _ _ _ _ _ _ hc hC hCD hC' hCD' h.2.2.2.2.2⟩)
-  exact all
+  refine UniformEstBuf.imp all ⟨0, fun rs C C' P c d _ h => ?_⟩
+  exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2⟩
 
 /-- A statement true for all parameters is a `UniformEst`. -/
 theorem UniformEst.of_forall {S : ℝ → ℝ → UpperParams → ℝ → ℝ → Prop} (h : ∀ rs C P c d, S rs C P c d) :
