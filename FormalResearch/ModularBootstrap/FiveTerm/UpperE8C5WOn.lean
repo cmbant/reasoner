@@ -79,7 +79,7 @@ lemma WOn.pow {A : ℝ} {f : ℝ → ℝ} {C : ℝ} (hf : WOn A f C) (n : ℕ) :
   (hf.rpow (n : ℝ)).congr_pos fun s _ => by simp
 
 /-- `v(ξ_* + r/s)` is a `WeightOn` function of `s`. -/
-theorem vx_wOn {r : ℝ} (hr : 0 < r) (A : ℝ) : ∃ C : ℝ, WOn A (fun s => UpperE6.vx (xiStar + r / s)) C := by
+theorem vx_wOn {r : ℝ} (hr : 0 < r) : ∃ C : ℝ, ∀ A : ℝ, WOn A (fun s => UpperE6.vx (xiStar + r / s)) C := by
   have hs : (0 : ℝ) < √2 := Real.sqrt_pos.mpr (by norm_num)
   obtain ⟨Ch, hCh, hh⟩ := regX_of_C2 (x0 := xiStar) (r := r) (D := {(0 : ℝ)}) hr isCompact_singleton
     ⟨0, rfl⟩ (G := fun p : ℝ × ℝ => 1 / (Real.cosh (π * p.1) + √2))
@@ -89,10 +89,12 @@ theorem vx_wOn {r : ℝ} (hr : 0 < r) (A : ℝ) : ∃ C : ℝ, WOn A (fun s => U
       have h := invCosh_contDiffAt (x := p.1)
       rwa [← this] at h)
     (fun p _ => by have := Real.cosh_pos (π * p.1); positivity)
+  refine ⟨(3 * (Real.sinh (π * (xiStar + r)) + π * Real.cosh (π * (xiStar + r)) * r)) + 3 * Ch +
+    2 * (3 * (Real.sinh (π * (xiStar + r)) + π * Real.cosh (π * (xiStar + r)) * r)) * (3 * Ch), fun A => ?_⟩
   have hN := (N_regX hr).toWeightOn hr A
   have hWh := (hh 0 rfl).toWeightOn hr A
   have hv := hN.mul hWh
-  refine ⟨_, _, _, hv.congr_pos fun s hs0 => ?_⟩
+  refine ⟨_, _, hv.congr_pos fun s hs0 => ?_⟩
   unfold UpperE6.vx
   show (Real.cosh (π * (xiStar + r / s)) - √2) * (1 / (Real.cosh (π * (xiStar + r / s)) + √2)) = _
   ring
