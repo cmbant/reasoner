@@ -325,3 +325,13 @@ LEFT (next steps, in order): (1) `UpperA4MidIn`: the pointwise inputs of `mid_fi
  No contract change needed so far; one note: E4's `Ẽ` third term has `log c`; it is harmless only because of the lower bound τ ≳ c^{-2/3} log c (ETauReg) and the Z2 buffer; if the buffer `Z2` is ever dropped from `coshm1` the Mid comparison fails by a log c at n ≪ c.
 * (run 14, late) `UpperA4MidIn` (built): `P1_bound` (`(1+ε4)R_x(1−E_x) ≤ rn(1+4(ε4+3u_R+η_A))`, from `R_x ≤ R_n e^{u_R}`, `|A_x−A_n| ≤ η_A A_n`), `qdiff_le` (`|q_x−q_n| ≤ |N_x−N_n|/amp_x + |q_n||amp_n/amp_x−1|`), `amp_ratio_close` (`|an/ax−1| ≤ 4(b1+b2+εx+εn)` from the band clause at x and node).
   So the abstract glue for `mid_final` hypotheses `P1`, `|qn−qx|`, `amp` ratio is in place; what remains in (1) is instantiating them with the concrete E-clause data (Lipschitz constants, window membership, orders).
+
+## Run 15 (commits 0038d564, bd14cf34 on `lean-fiveu-a4`; built, guards ok, no sorry)
+DONE
+* `UpperA4Core` (imported after `UpperA4MidIn`): `MidCore` (shape: `∃ R, 0<ν0max ∧ ∀ P0 ok0, ∀ nmin, ∃ n0s Cb CImid, nmin ≤ n0s ∧ 2 ≤ n0s ∧ R.n0min ≤ n0s ∧ 1 ≤ Cb ∧ ∀ P over P0, R.ok P → P.n0 = n0s → Cb ≤ Cbuf → CImid ≤ CI →
+  ∀ D, ∃ cmin, ∀ c ≥ cmin, ∀ d (|d| bound), ∀ x, chi1 ≤ x → x ≤ xsplit → (|a_{n0s}|+|a_{n0s+1}|)/2 ≤ κσ̂ x → ĥ ≤ u`; `nmin` is needed because the merged range has `n0min = max`), `a4_core_of_parts (Cell1Core) (LowCore) (MidCore) : A4Core`
+  (mergeR of the three ranges, CIlow := max CImid CIlow(n0s), split on κσ̂ x), `a4_regionI (h4 : E4) (h7 : E7) (hm : MidCore) : A4Concl`.  So the ONLY open piece of A4 is `MidCore`.
+* `UpperA4MidCmp`: `mid_wire` (scalar form: pos_side + mid_final + factor_theta ⇒ `0 ≤ U + H`; hypotheses: pos-side inputs, `E1 = e+err+ρ+|Ups/Upx-1|` bounds, `P1`, `|qn-qx|`, `|qn|`, `Gt δ² ≤ gA Ai²`, H1-H3, and `gA Ai² - amp P1 + amp qx - Erem ≤ H`), `le_of_UH`, `factor_theta`.
+LEFT (`MidCore`, unchanged from run 14 plan): (1) discharge the scalar inputs of `mid_wire` from E-clauses: negative-side `gA Ai² - amp P1 + amp qx - Erem ≤ H` = `neg_mid_pt` + `cpre_mker_two_sided`/`csub_term_eq` (P1 := (1+ε)R_x(1-E_x), Erem := Cpre c^{1/3} e_I + Cs C4 c^{-1/3}/v + AM-GM term + Ẽ envelope);
+  positive-side E1 pieces (e7 `Esm+Xi`, cellRelErr, bridge_mid_lower ρ, ϑ via derivK_lip); constants m0,m1,s0,s1,kq,e0,e1 via P1_bound/qdiff_le/amp_ratio_close/node_dist/tauReg_lip/Rdel_*_mul_exp; H1-H3 as order statements with C_I ≥ C(P0) (far) / C_buf ≥ C(P0) (near).
+  (2) far/near split at 3N/4 (far: e8cellMid, `C'` term absorbed since |n-N|+1 ≥ N/4; near: e8cellMidNear + mid0_le_II), cell selection by `window_cell`, then `mid_core (h4 : E4) (h7 : E7) : MidCore`.
