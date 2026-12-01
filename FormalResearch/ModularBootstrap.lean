@@ -454,6 +454,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceMomB
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKBound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7LangerJoint
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKDeriv
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
