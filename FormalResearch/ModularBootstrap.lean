@@ -452,6 +452,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKTaylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceMomA
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceMomB
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKBound
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7LangerJoint
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
