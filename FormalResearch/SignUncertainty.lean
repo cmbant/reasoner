@@ -693,6 +693,15 @@ public import FormalResearch.SignUncertainty.FctHhatEndTaylor
 public import FormalResearch.SignUncertainty.FctHhatEndDecomp
 public import FormalResearch.SignUncertainty.FctHhatEndAlg
 public import FormalResearch.SignUncertainty.FctHhatEndPt
+public import FormalResearch.SignUncertainty.FctHhatModel
+public import FormalResearch.SignUncertainty.FctHhatCutModel
+public import FormalResearch.SignUncertainty.FctHhatLeftModel
+public import FormalResearch.SignUncertainty.FctWarpMacEndAbs
+public import FormalResearch.SignUncertainty.FctWarpMacLeftGeom
+public import FormalResearch.SignUncertainty.FctHhatFExp
+public import FormalResearch.SignUncertainty.FctHhatLeftEst
+public import FormalResearch.SignUncertainty.FctHhatLeft
+public import FormalResearch.SignUncertainty.FctHhatRight
 public import FormalResearch.SignUncertainty.FctCEPairWarp
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKernelBandClass

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FormalResearch.SignUncertainty.FctWarpMacEndJ
+public import FormalResearch.SignUncertainty.FctWarpMacEndAbs
 
 /-!
 # Macroscopic band `fct:warp-asymp` (3): the endpoint comparison with a weak phase lower bound
@@ -51,7 +51,7 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
   obtain ⟨AGm, hAGm0, hGm⟩ := macEndAmp_symbol 81
   obtain ⟨Cp, c0p, hCp0, hc0p, hpt⟩ := macEnd_pointwise kind
   obtain ⟨Km, hKm0, hmod⟩ := macEndAmp_integral_close
-  obtain ⟨Cs, hCs0, hcusp⟩ := cusp_halfline_estimate_gen (n := 81) (by norm_num) hKφ
+  obtain ⟨Cs, hCs0, habs⟩ := macEnd_cut_abstract kind hKφ
   refine ⟨10240 * Cp + Cs * (AGm + 1) * 2 + 3 * Km + 2, max 1048576 c0p, by positivity, le_max_left _ _, ?_⟩
   intro K4 ε c L1 α L u lam A T Et a Φh hK4 hε hc hτD hK4τ hL1 hα hu hu2 hu1 hlam0 hlam1 hA hT hEt ha_cd ha_bd ha_eq hΦh_cd hΦh_lb hΦh_bd
     hΦeq htail
@@ -81,44 +81,18 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
     have : 0 ≤ c ^ (-(9 / 20 : ℝ)) := Real.rpow_nonneg hc0.le _
     nlinarith only [hr9, hc20, this]
   have hr1 : r ≤ 1 := hr9.trans (Real.rpow_le_one_of_one_le_of_nonpos hc1' (by norm_num))
-  have hΦc := farPhi_continuousOnK kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hc0 hτD
-  -- the endpoint bound
-  set R : ℝ := 2 * r with hRdef
-  set Ke : ℝ := Cp * ((1 + K4) * R ^ 3 + c * R ^ 5 + c ^ 3 * R ^ 9 + R / c + c ^ (-(1 / 4 : ℝ)) * R ^ 2) with hKe
-  have hR0 : 0 < R := by positivity
-  have hKe0 : 0 ≤ Ke := by rw [hKe]; positivity
-  have hend : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r →
+  have hpt' : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r →
       ‖a τ * Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
-          macEndAmp c τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ))‖ ≤ τ ^ (-(1 / 2 : ℝ)) * Ke := by
+          macEndAmp c τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ))‖ ≤
+        τ ^ (-(1 / 2 : ℝ)) * (Cp * ((1 + K4) * τ ^ 3 + c * τ ^ 5 + c ^ 3 * τ ^ 9 + τ / c + c ^ (-(1 / 4 : ℝ)) * τ ^ 2)) := by
     intro τ hτ0 hτR
     have hτc : τ ≤ c ^ (-(2 / 5 : ℝ)) := hτR.trans h2r
     have h := hpt hK4 hε hcp hτD hK4τ hL1 hα τ hτ0 hτc (L := L)
     rw [← hu] at h
     rw [ha_eq τ hτ0 hτR]
-    refine h.trans ?_
-    refine mul_le_mul_of_nonneg_left ?_ (Real.rpow_nonneg hτ0.le _)
-    rw [hKe]
-    refine mul_le_mul_of_nonneg_left ?_ hCp0
-    have h3 : τ ^ 3 ≤ R ^ 3 := pow_le_pow_left₀ hτ0.le hτR 3
-    have h5 : τ ^ 5 ≤ R ^ 5 := pow_le_pow_left₀ hτ0.le hτR 5
-    have h9 : τ ^ 9 ≤ R ^ 9 := pow_le_pow_left₀ hτ0.le hτR 9
-    have h2' : τ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ hτ0.le hτR 2
-    have hτR' : τ / c ≤ R / c := div_le_div_of_nonneg_right hτR hc0.le
-    have hK0 : 0 ≤ 1 + K4 := by linarith only [hK4]
-    have hq : 0 ≤ c ^ (-(1 / 4 : ℝ)) := Real.rpow_nonneg hc0.le _
-    have := mul_le_mul_of_nonneg_left h3 hK0
-    have := mul_le_mul_of_nonneg_left h5 hc0.le
-    have := mul_le_mul_of_nonneg_left h9 (by positivity : (0 : ℝ) ≤ c ^ 3)
-    have := mul_le_mul_of_nonneg_left h2' hq
-    linarith only [this, ‹(1 + K4) * τ ^ 3 ≤ (1 + K4) * R ^ 3›, ‹c * τ ^ 5 ≤ c * R ^ 5›,
-      ‹c ^ 3 * τ ^ 9 ≤ c ^ 3 * R ^ 9›, hτR']
-  -- the cusp comparison
-  have hmain := hcusp (c := c) (u := u) (u' := lam * u) (r := r) (T := T) (A := A) (AG := AGm * (1 + c ^ 2)) (Ke := Ke)
-    (Et := Et) (a := a) (G := macEndAmp c)
-    (Φ := fun τ => concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) (Φh := Φh)
-    hc0 hu0 (mul_pos hlam0 hu0) hr0 hr1 hT hA (by positivity) hKe0 ha_cd ha_bd (hGm c).1
-    (fun k hk τ hτ => (hGm c).2 k hk τ hτ) hΦc hΦh_cd hΦh_lb hΦh_bd hΦeq hend htail
-  -- the model transform
+    exact h
+  have hmain := habs (G := macEndAmp c) (ε := ε) hK4 hc1 hτD hu2 hu1 hlam0 hlam1 hA hT hEt hCp0 hAGm0 ha_cd ha_bd (hGm c).1
+    (fun k hk τ hτ => (hGm c).2 k hk τ hτ) hpt' hΦh_cd hΦh_lb hΦh_bd hΦeq htail
   have hy : 0 < c * u := by positivity
   have hmod' := hmod (c := c) hy
   have hI : (∫ τ in Ioi (0 : ℝ), macEndAmp c τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ))) =
@@ -145,90 +119,10 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
   have hK0 : 1 ≤ 1 + K4 := by linarith only [hK4]
   have hA1 : 1 ≤ 1 + A := by linarith only [hA]
   have hQ0 : 0 ≤ Q := by rw [hQ]; positivity
-  -- (E1) the endpoint zone
-  have hE1 : Ke * (2 * (2 * r) ^ (1 / 2 : ℝ)) ≤ 10240 * Cp * Q := by
-    have h := endzone_bound hc1' hu2 (K4 := K4) (Cp := Cp) (by linarith only [hK4]) hCp0
-    rw [← hr] at h
-    have h' : Ke * (2 * (2 * r) ^ (1 / 2 : ℝ)) * y2 ≤ 10240 * Cp * (1 + K4) * c⁻¹ := by
-      simpa only [hKe, hRdef] using h
-    have h'' : Ke * (2 * (2 * r) ^ (1 / 2 : ℝ)) ≤ 10240 * Cp * (1 + K4) * c⁻¹ * ym := by
-      calc Ke * (2 * (2 * r) ^ (1 / 2 : ℝ)) = Ke * (2 * (2 * r) ^ (1 / 2 : ℝ)) * (y2 * ym) := by
-            rw [mul_comm y2 ym, hymy, mul_one]
-        _ = (Ke * (2 * (2 * r) ^ (1 / 2 : ℝ)) * y2) * ym := by ring
-        _ ≤ 10240 * Cp * (1 + K4) * c⁻¹ * ym := mul_le_mul_of_nonneg_right h' hym0.le
-    refine h''.trans ?_
-    have : (1 + K4) * c⁻¹ * ym ≤ Q := by
-      rw [hQ]
-      have hh : c⁻¹ ≤ c⁻¹ + (y ^ 2)⁻¹ := by linarith only [hy2i]
-      calc (1 + K4) * c⁻¹ * ym = (1 + K4) * 1 * (ym * c⁻¹) := by ring
-        _ ≤ (1 + K4) * (1 + A) * (ym * (c⁻¹ + (y ^ 2)⁻¹)) := by
-            refine mul_le_mul (mul_le_mul_of_nonneg_left hA1 (by linarith only [hK4])) ?_ (by positivity) (by positivity)
-            exact mul_le_mul_of_nonneg_left hh hym0.le
-    calc 10240 * Cp * (1 + K4) * c⁻¹ * ym = 10240 * Cp * ((1 + K4) * c⁻¹ * ym) := by ring
-      _ ≤ 10240 * Cp * Q := mul_le_mul_of_nonneg_left this (by positivity)
-  -- (E2) the shoulder remainder
-  have hE20 : Cs * (A * ((c * u) ^ 81)⁻¹ + AGm * (1 + c ^ 2) * ((c * u) ^ 81)⁻¹) * r ^ (1 / 2 - ((81 : ℕ) : ℝ)) ≤
-      2 * Cs * (AGm + 1) * Q := by
-    have hib := ibp_bound hc1' hu2
-    rw [← hr] at hib
-    set Y : ℝ := ((c * u) ^ 81)⁻¹ with hY
-    have hY0 : 0 < Y := by positivity
-    set rp : ℝ := r ^ (1 / 2 - ((81 : ℕ) : ℝ)) with hrp
-    have hrp0 : 0 < rp := by positivity
-    have hsum : A + AGm * (1 + c ^ 2) ≤ (AGm + 1) * (1 + A) * (1 + c ^ 2) := by
-      have hc2 : 1 ≤ 1 + c ^ 2 := by nlinarith only [sq_nonneg c]
-      nlinarith only [hA, hAGm0, hc2, mul_nonneg hA hAGm0, mul_nonneg (mul_nonneg hA hAGm0) (sq_nonneg c),
-        mul_nonneg hA (sq_nonneg c), mul_nonneg hAGm0 (sq_nonneg c)]
-    have hmid : Y * rp * (1 + c ^ 2) * y2 ≤ 2 * c⁻¹ := hib
-    have h1 : (A * Y + AGm * (1 + c ^ 2) * Y) * rp ≤ (AGm + 1) * (1 + A) * ((Y * rp * (1 + c ^ 2)) ) := by
-      have : (A * Y + AGm * (1 + c ^ 2) * Y) * rp = (A + AGm * (1 + c ^ 2)) * (Y * rp) := by ring
-      rw [this]
-      calc (A + AGm * (1 + c ^ 2)) * (Y * rp) ≤ ((AGm + 1) * (1 + A) * (1 + c ^ 2)) * (Y * rp) :=
-            mul_le_mul_of_nonneg_right hsum (by positivity)
-        _ = _ := by ring
-    have h2 : (A * Y + AGm * (1 + c ^ 2) * Y) * rp * y2 ≤ (AGm + 1) * (1 + A) * (2 * c⁻¹) := by
-      calc (A * Y + AGm * (1 + c ^ 2) * Y) * rp * y2 ≤ (AGm + 1) * (1 + A) * (Y * rp * (1 + c ^ 2)) * y2 :=
-            mul_le_mul_of_nonneg_right h1 hy20.le
-        _ = (AGm + 1) * (1 + A) * (Y * rp * (1 + c ^ 2) * y2) := by ring
-        _ ≤ (AGm + 1) * (1 + A) * (2 * c⁻¹) := mul_le_mul_of_nonneg_left hmid (by positivity)
-    have h3 : (A * Y + AGm * (1 + c ^ 2) * Y) * rp ≤ (AGm + 1) * (1 + A) * (2 * c⁻¹) * ym := by
-      calc (A * Y + AGm * (1 + c ^ 2) * Y) * rp = (A * Y + AGm * (1 + c ^ 2) * Y) * rp * (y2 * ym) := by
-            rw [mul_comm y2 ym, hymy, mul_one]
-        _ = ((A * Y + AGm * (1 + c ^ 2) * Y) * rp * y2) * ym := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_right h2 hym0.le
-    have h4 : (1 + A) * (c⁻¹ * ym) ≤ Q := by
-      rw [hQ]
-      have hh : c⁻¹ ≤ c⁻¹ + (y ^ 2)⁻¹ := by linarith only [hy2i]
-      calc (1 + A) * (c⁻¹ * ym) = 1 * (1 + A) * (ym * c⁻¹) := by ring
-        _ ≤ (1 + K4) * (1 + A) * (ym * (c⁻¹ + (y ^ 2)⁻¹)) := by
-            refine mul_le_mul (mul_le_mul_of_nonneg_right hK0 (by linarith only [hA])) ?_ (by positivity) (by positivity)
-            exact mul_le_mul_of_nonneg_left hh hym0.le
-    calc Cs * (A * Y + AGm * (1 + c ^ 2) * Y) * rp = Cs * ((A * Y + AGm * (1 + c ^ 2) * Y) * rp) := by ring
-      _ ≤ Cs * ((AGm + 1) * (1 + A) * (2 * c⁻¹) * ym) := mul_le_mul_of_nonneg_left h3 hCs0
-      _ = 2 * Cs * (AGm + 1) * ((1 + A) * (c⁻¹ * ym)) := by ring
-      _ ≤ 2 * Cs * (AGm + 1) * Q := mul_le_mul_of_nonneg_left h4 (by positivity)
-  -- (E2') the weak non-stationarity bound costs `λ^{-81}`
   set ℓ : ℝ := (lam ^ 81)⁻¹ with hℓ
   have hℓ1 : 1 ≤ ℓ := by
     rw [hℓ]; exact (one_le_inv₀ (pow_pos hlam0 81)).mpr (pow_le_one₀ hlam0.le hlam1)
   have hℓ0 : 0 ≤ ℓ := by linarith only [hℓ1]
-  have hYl : ((c * (lam * u)) ^ 81)⁻¹ = ℓ * ((c * u) ^ 81)⁻¹ := by
-    rw [hℓ, show c * (lam * u) = lam * (c * u) by ring, mul_pow, mul_inv]
-  have hE2 : Cs * (A * ((c * (lam * u)) ^ 81)⁻¹ + AGm * (1 + c ^ 2) * ((c * u) ^ 81)⁻¹) *
-      r ^ (1 / 2 - ((81 : ℕ) : ℝ)) ≤ ℓ * (2 * Cs * (AGm + 1) * Q) := by
-    rw [hYl]
-    set Y : ℝ := ((c * u) ^ 81)⁻¹ with hY
-    set rp : ℝ := r ^ (1 / 2 - ((81 : ℕ) : ℝ)) with hrp
-    have hY0 : 0 ≤ Y := by positivity
-    have hrp0 : 0 ≤ rp := by positivity
-    have h1 : A * (ℓ * Y) + AGm * (1 + c ^ 2) * Y ≤ ℓ * (A * Y + AGm * (1 + c ^ 2) * Y) := by
-      have : 0 ≤ AGm * (1 + c ^ 2) * Y := by positivity
-      nlinarith only [this, hℓ1]
-    calc Cs * (A * (ℓ * Y) + AGm * (1 + c ^ 2) * Y) * rp
-        ≤ Cs * (ℓ * (A * Y + AGm * (1 + c ^ 2) * Y)) * rp :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h1 hCs0) hrp0
-      _ = ℓ * (Cs * (A * Y + AGm * (1 + c ^ 2) * Y) * rp) := by ring
-      _ ≤ ℓ * (2 * Cs * (AGm + 1) * Q) := mul_le_mul_of_nonneg_left hE20 hℓ0
   -- (E3) the model transform
   have hE3 : ‖N - Mn‖ ≤ 2 * Km * Q := by
     refine hmod'.trans ?_
@@ -260,7 +154,7 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
       _ = 2 * Km * Q := by ring
   have hfin : ‖P - Mn‖ ≤ (10240 * Cp + 2 * Cs * (AGm + 1) * ℓ + 2 * Km) * Q + 2 * Et := by
     have := hmain
-    nlinarith only [htri, hE1, hE2, hE3, this]
+    nlinarith only [htri, hE3, this]
   refine hfin.trans ?_
   have hC : (10240 * Cp + 2 * Cs * (AGm + 1) * ℓ + 2 * Km) * Q ≤
       (10240 * Cp + Cs * (AGm + 1) * 2 + 3 * Km + 2) * (1 + K4) * (1 + A) * (ℓ * (ym * (c⁻¹ + (y ^ 2)⁻¹))) := by
