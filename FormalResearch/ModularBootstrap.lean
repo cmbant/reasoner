@@ -801,6 +801,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPExt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPShift2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPShift3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPShift4
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPLaurent
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPLaurentTip
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPLaurentChart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
