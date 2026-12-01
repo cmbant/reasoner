@@ -141,12 +141,11 @@ lemma no_zero_between {k : ℕ} (hk : 1 ≤ k) {x : ℝ} (h1 : airyZero (k + 1) 
   · have := airyZero_anti (by omega : 1 ≤ k + 1) (by omega : k + 1 ≤ m)
     linarith
 
-/-- `1/(6π)² ≤ Ai'(a_n)²`. -/
-lemma deriv_sq_lower (n : ℕ) : 1 / (6 * π) ^ 2 ≤ airyAi' (airyZero n) ^ 2 := by
+/-- `n^{1/3}/(36 π²) ≤ Ai'(a_n)²` for `n ≥ 2` (`1/Ai'² ≤ 36π²(1+|a_n|)^{-1/2}`, `|a_n| ≥ n^{2/3}`). -/
+lemma deriv_sq_lower {n : ℕ} (hn : 2 ≤ n) :
+    (n : ℝ) ^ (1 / 3 : ℝ) / (36 * π ^ 2) ≤ airyAi' (airyZero n) ^ 2 := by
   have hderiv := airyZero_inv_deriv_sq_le n
   have hneg : airyZero n < 0 := airyZero_neg n
-  have hrp : (1 + (-airyZero n)) ^ (-(1 / 2 : ℝ)) ≤ 1 :=
-    Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
   have hD : ‖((deriv airyAiC (airyZero n : ℂ)) ^ 2)⁻¹‖ = (airyAi' (airyZero n) ^ 2)⁻¹ := by
     rw [deriv_airyAiC_ofReal, ← Complex.ofReal_pow, ← Complex.ofReal_inv, Complex.norm_real,
       Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (sq_nonneg _))]
@@ -157,15 +156,29 @@ lemma deriv_sq_lower (n : ℕ) : 1 / (6 * π) ^ 2 ≤ airyAi' (airyZero n) ^ 2 :
       intro h; apply this; rw [deriv_airyAiC_ofReal, h]; simp
     positivity
   have hpi := Real.pi_pos
-  have h3 : (airyAi' (airyZero n) ^ 2)⁻¹ ≤ (6 * π) ^ 2 := by nlinarith [mul_le_mul_of_nonneg_left hrp (by positivity : (0:ℝ) ≤ 36 * π ^ 2)]
-  rw [one_div]
-  exact (inv_le_comm₀ (by positivity) hpos).2 h3
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  set r : ℝ := (n : ℝ) ^ (1 / 3 : ℝ) with hr
+  have hr0 : 0 < r := Real.rpow_pos_of_pos hn0 _
+  have hr2 : r ^ 2 = (n : ℝ) ^ (2 / 3 : ℝ) := by
+    rw [hr, ← Real.rpow_natCast, ← Real.rpow_mul hn0.le]; norm_num
+  have hz : r ^ 2 ≤ -airyZero n := by rw [hr2]; exact (airyZero_abs_bounds hn).1.trans' (by nlinarith [Real.rpow_pos_of_pos hn0 (2/3:ℝ)])
+  have hrp : (1 + (-airyZero n)) ^ (-(1 / 2 : ℝ)) ≤ 1 / r := by
+    rw [Real.rpow_neg (by linarith), ← Real.sqrt_eq_rpow, one_div]
+    apply inv_anti₀ hr0
+    calc r = Real.sqrt (r ^ 2) := (Real.sqrt_sq hr0.le).symm
+      _ ≤ _ := Real.sqrt_le_sqrt (by linarith)
+  have h3 : (airyAi' (airyZero n) ^ 2)⁻¹ ≤ 36 * π ^ 2 / r := by
+    calc _ ≤ 36 * π ^ 2 * (1 + (-airyZero n)) ^ (-(1 / 2 : ℝ)) := hderiv
+      _ ≤ 36 * π ^ 2 * (1 / r) := by gcongr
+      _ = _ := by ring
+  have := (inv_le_comm₀ hpos (by positivity)).1 h3
+  calc r / (36 * π ^ 2) = (36 * π ^ 2 / r)⁻¹ := by rw [inv_div]
+    _ ≤ _ := this
 
 theorem airy_cell_lower : ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 2 ≤ n → ∀ v : ℝ, UpperDesign.AiryCell n v →
-    c * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2 := by
+    c * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2 := by
   have hpi := Real.pi_pos
-  have hc0 : 0 < 1 / (6 * π) ^ 2 := by positivity
-  refine ⟨1 / (6 * π) ^ 2 / (16 * 36), by positivity, fun n hn v hv => ?_⟩
+  refine ⟨1 / (36 * π ^ 2) / (16 * 36), by positivity, fun n hn v hv => ?_⟩
   obtain ⟨p, rfl⟩ : ∃ p, n = p + 1 := ⟨n - 1, by omega⟩
   have hp1 : 1 ≤ p := by omega
   have hn0 : (0 : ℝ) < ((p + 1 : ℕ) : ℝ) := by positivity
@@ -232,11 +245,11 @@ theorem airy_cell_lower : ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 2 ≤ n → ∀ v 
     refine le_min (by linarith) ?_
     rw [div_le_div_iff₀ (by norm_num) (by positivity)]
     nlinarith
-  have hfin : ∀ u : ℝ, 0 ≤ u → ∀ x : ℝ, airyAi' (airyZero (p + 1)) ^ 2 / 16 * (u / 6) ^ 2 ≤ x → 
-      1 / (6 * π) ^ 2 / (16 * 36) * u ^ 2 ≤ x := by
+  have hfin : ∀ u : ℝ, 0 ≤ u → ∀ x : ℝ, airyAi' (airyZero (p + 1)) ^ 2 / 16 * (u / 6) ^ 2 ≤ x →
+      1 / (36 * π ^ 2) / (16 * 36) * r * u ^ 2 ≤ x := by
     intro u hu x hx
-    have := deriv_sq_lower (p + 1)
-    have h1 : 1 / (6 * π) ^ 2 / 16 * (u / 6) ^ 2 ≤ airyAi' (airyZero (p + 1)) ^ 2 / 16 * (u / 6) ^ 2 := by gcongr
+    have := deriv_sq_lower hn
+    have h1 : r / (36 * π ^ 2) / 16 * (u / 6) ^ 2 ≤ airyAi' (airyZero (p + 1)) ^ 2 / 16 * (u / 6) ^ 2 := by gcongr
     refine le_trans (le_of_eq ?_) (h1.trans hx)
     ring
   have hh : (0 : ℝ) < 1 / (2 * r) := by positivity
