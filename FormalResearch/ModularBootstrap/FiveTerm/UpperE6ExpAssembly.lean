@@ -24,7 +24,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 
 open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1 OuterStrip FormalResearch.Special
 
-lemma lam_sq_le {c : ℝ} (hc : 1 / kTip ≤ c) (hc0 : 0 < c) : lam c ^ 2 ≤ (kTip * c)⁻¹ := by
+lemma lam_sq_le_inv {c : ℝ} (hc : 1 / kTip ≤ c) (hc0 : 0 < c) : lam c ^ 2 ≤ (kTip * c)⁻¹ := by
   have hk := kTip_pos
   have h1 : 1 ≤ kTip * c := by rw [div_le_iff₀ hk] at hc; linarith
   have : lam c ^ 2 = (kTip * c) ^ (-(4 / 3) : ℝ) := by
@@ -82,7 +82,7 @@ theorem exp_assembly (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : 
   have hlam0 : 0 < lam c := by unfold lam lambdaComb; positivity
   have hsq : eps ^ 2 ≤ Q ^ 2 / kTip * T := by
     have h1 : eps ^ 2 ≤ (Q * lam c) ^ 2 := pow_le_pow_left₀ he0 heQ 2
-    have h2 := lam_sq_le hck hc0
+    have h2 := lam_sq_le_inv hck hc0
     calc eps ^ 2 ≤ (Q * lam c) ^ 2 := h1
       _ = Q ^ 2 * lam c ^ 2 := by ring
       _ ≤ Q ^ 2 * (kTip * c)⁻¹ := mul_le_mul_of_nonneg_left h2 (by positivity)
