@@ -522,6 +522,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauChart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Skeleton
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpLimit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpLimitB0
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpOdd
