@@ -32,8 +32,8 @@ lemma abs_mul2_le {x y X Y : ℝ} (hx : |x| ≤ X) (hy : |y| ≤ Y) (hX : 0 ≤ 
   rw [abs_mul]; exact mul_le_mul hx hy (abs_nonneg _) hX
 
 theorem tauHat_lip2 (P : CutoffParams) : ∃ ρ M c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 < M ∧ 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1), DifferentiableAt ℝ (deriv (deriv (tauHat P c))) t ∧
-      |deriv (deriv (tauHat P c)) t| ≤ M ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1), DifferentiableAt ℝ (deriv (tauHat P c)) t ∧
+      DifferentiableAt ℝ (deriv (deriv (tauHat P c))) t ∧ |deriv (deriv (tauHat P c)) t| ≤ M ∧
       ∀ s ∈ Icc (xiStar - ρ) (xiStar + 1),
         |deriv (deriv (tauHat P c)) t - deriv (deriv (tauHat P c)) s| ≤ M * |t - s| := by
   have hxs := xiStar_pos
@@ -71,7 +71,7 @@ theorem tauHat_lip2 (P : CutoffParams) : ∃ ρ M c1 : ℝ, 0 < ρ ∧ ρ < xiSt
   have hδ1 := delta_lt_quarter P hcD
   obtain ⟨T1, T2, T3, hch, hbj⟩ := hj c hcj
   set F := deriv (deriv (tauHat P c)) with hF
-  have hcore : ∀ y ∈ Icc (xiStar - ρ) (xiStar + 1), ∃ G : ℝ, HasDerivAt F G y ∧ |G| ≤ M3 ∧ |F y| ≤ max M3 M2 := by
+  have hcore : ∀ y ∈ Icc (xiStar - ρ) (xiStar + 1), ∃ G : ℝ, HasDerivAt F G y ∧ DifferentiableAt ℝ (deriv (tauHat P c)) y ∧ |G| ≤ M3 ∧ |F y| ≤ max M3 M2 := by
     intro y hy
     have hy0 : 0 < y := by linarith [hy.1]
     rcases lt_or_ge (y - xiStar) ρ1 with hA | hBr
@@ -131,7 +131,9 @@ theorem tauHat_lip2 (P : CutoffParams) : ∃ ρ M c1 : ℝ, 0 < ρ ∧ ρ < xiSt
       have hGd : HasDerivAt g2 (a3 + c⁻¹ * ((((p3 * a1) * a1 + p2 * a2) * a1 + (p2 * a1) * a2) +
           ((p2 * a1) * a2 + p1 * a3))) y :=
         (hasDerivAt_deriv2_langerTau hy0).add ((hmul1.add hmul2).const_mul c⁻¹)
-      refine ⟨_, hGd.congr_of_eventuallyEq hFev, ?_, ?_⟩
+      have hdev : deriv (tauHat P c) =ᶠ[𝓝 y] g := by
+        filter_upwards [hNo.mem_nhds hyN] with w hw using (hTd w hw).deriv
+      refine ⟨_, hGd.congr_of_eventuallyEq hFev, ((hgd y hyN).congr_of_eventuallyEq hdev).differentiableAt, ?_, ?_⟩
       · have t1 : |p3 * a1 * a1 * a1| ≤ M0 * B * B * B := by simp only [abs_mul]; gcongr
         have t2 : |p2 * a2 * a1| ≤ M0 * B * B := by simp only [abs_mul]; gcongr
         have t3 : |p2 * a1 * a2| ≤ M0 * B * B := by simp only [abs_mul]; gcongr
@@ -189,7 +191,10 @@ theorem tauHat_lip2 (P : CutoffParams) : ∃ ρ M c1 : ℝ, 0 < ρ ∧ ρ < xiSt
         obtain ⟨-, -, -, -, -, -, h⟩ := hbj y hyx hy1; exact h
       have hτ2 : |deriv (deriv langerTau) y| ≤ Bτ := by
         obtain ⟨-, -, -, -, -, h, -⟩ := hbj y hyx hy1; exact h
-      refine ⟨T3 y, ((hch y hyx).2.2).congr_of_eventuallyEq hFev, ?_, ?_⟩
+      have hdev : deriv (tauHat P c) =ᶠ[𝓝 y] T1 := by
+        filter_upwards [Ioi_mem_nhds hyx] with v hv using (hch v hv).1.deriv
+      refine ⟨T3 y, ((hch y hyx).2.2).congr_of_eventuallyEq hFev,
+        ((hch y hyx).2.1.congr_of_eventuallyEq hdev).differentiableAt, ?_, ?_⟩
       · have h1 : |T3 y| ≤ |T3 y - deriv (deriv (deriv langerTau)) y| + |deriv (deriv (deriv langerTau)) y| := by
           have := abs_add_le (T3 y - deriv (deriv (deriv langerTau)) y) (deriv (deriv (deriv langerTau)) y)
           simpa using this
@@ -211,9 +216,9 @@ theorem tauHat_lip2 (P : CutoffParams) : ∃ ρ M c1 : ℝ, 0 < ρ ∧ ρ < xiSt
             _ = _ := one_mul _
         refine le_trans ?_ (le_max_right _ _)
         rw [hM2]; linarith
-  choose! G hGd hGb hFb using hcore
+  choose! G hGd hGdf hGb hFb using hcore
   intro t ht
-  refine ⟨(hGd t ht).differentiableAt, ?_, fun s hs => ?_⟩
+  refine ⟨hGdf t ht, (hGd t ht).differentiableAt, ?_, fun s hs => ?_⟩
   · have := hFb t ht
     linarith
   · have key := (convex_Icc (xiStar - ρ) (xiStar + 1)).norm_image_sub_le_of_norm_hasDerivWithin_le
