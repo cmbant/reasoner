@@ -154,7 +154,7 @@ Proved (guards [propext, Classical.choice, Quot.sound]; all modules build):
   The statement is monotone in `C` for `v ≥ |a_1|+d`, so `UniformEstBuf.and` (UpperE8Shell) applies for the final `E8cell`.
 * `UpperA4Cell.lean` (δ): `cell_exists`, `kappa_sigmaHat_xsplit` (`κσ̂(x_split)=|a_N|`, from `UpperE1.mid_point`), `window_cell` (every `v ∈ [(|a_1|+|a_2|)/2, κσ̂(x_split)]` is in `AiryCell n`, `2 ≤ n ≤ N`).
 * `UpperA4Pref.lean` (β): `PrefA4` (E7 prefactor), `ewin_small` (`|E_sm+Ξ| ≤ C(c⁻¹+λ(1+|σ̂|)^{-1/2}) ⇒ ≤ log 2`), `e7_window_lower` (E7 identity ⇒ `½ PrefA4 Re W ≤ u e^{cL}` when `Re W ≥ 0`), `A4PrefLower` (statement only; open).
-NOT done: `E8cellLow`, `Pref/c ≥ c_*` (`A4PrefLower`), (γ).
+NOT done at end of run 3: `E8cellLow`, `Pref/c ≥ c_*` (`A4PrefLower`), (γ); the first and third are done in run 4 (below).
 ## Why `E8cellLow` is not elementary (for the lead)
 Statement: `C⁻¹/n0 · C_I² c^{-1/3} δ ≤ Re W(-v)`, `v` in cell `n`, `2 ≤ n ≤ n0`, `C` absolute (before `P`, i.e. independent of `n0`).  The proof needs
  (L1) a *uniform in n* Airy cell bound `Ai(-v)² ≥ c n^{-1/3} (v-|a_n|)²` (true size `n^{1/3}`; only `n^{-1/3}` is needed since `ε_n² ≍ η_n² n^{-2/3}`).
@@ -169,3 +169,25 @@ Statement: `C⁻¹/n0 · C_I² c^{-1/3} δ ≤ Re W(-v)`, `v` in cell `n`, `2 �
 `Pref/c ≥ c_*` needs `Fexact ≥ c`, `e^{-3Ks/2} ≥ c`, `exp(-(|a_1|λ/κ)∂_y𝒦) ≥ c` on `[χ'_1, ξ_*+1]` uniformly in `δ=δ(c)`: only fixed-`δ` positivity/continuity is in `UpperE7Fexact`; `δ`-uniformity is not an E-clause (needs `F_δ → F_0` locally uniformly, i.e. a new input or the E4 band-ratio line).
 ## Paper note
 C13 (3) cell-1 bullet: `v ≥ |a_1|+d` can be `< |a_1|` (for `d<0`); then `W(-v)` is at/left of the zero `a_1`, still `≥ c_0 (v-|a_1|-d)` (`Ai(-v)²/(v-|a_1|)² ≥ c_A` on `[|a_1|/2, mid]`, and `Ai'(a_1)² ≥ c_A` at the node): the TeX's interval `[|a_1|-1, ..]` should read `[|a_1|/2, ..]` or `|d|≤1` with `|a_1|>2`.
+
+# Run 4 (A4PrefLower, (γ), cell 1): branch `lean-fiveu-a4`, commits a5882ee0, a6a435e9, (cpre), 072fb0a9
+Proved, all guarded `[propext, Classical.choice, Quot.sound]`, all modules build and are imported in `ModularBootstrap.lean`:
+* `UpperA4PrefLower.a4PrefLower : A4PrefLower` with the statement CHANGED (in `UpperA4Pref`): `∀ lo hi, ξ_* < lo → ∃ cStar > 0, ∀ P0, ∃ c1, ∀ c ≥ c1, ∀ x ∈ [lo,hi], cStar c ≤ PrefA4 P0 c x`.
+  Window is in `[ξ_*, ∞)` (all cells have `x ≥ χ'_1 > ξ_*`), so `τ ≥ 0` and the `Ψ_δ` factor of `Fexact` is `exp 0`.  Route: `phi δ z = ‖F_δ z‖ √‖1-(1-δ)z‖` is `δ`-independent on the
+  half-disc (`fDelta_factor`) and, by density + continuity of `fDelta`, on the slit `z = iy`; `‖1-(1-δ)iy‖ ∈ [1,2]` so `‖F_δ(iy)‖ ≥ ½‖F_{1/8}(iy)‖`, which is continuous, positive on the compact window.
+  `K_s` is continuous on `[lo,hi]`, `|∂_y 𝒦(x,ξ_*)| ≤ C/(1+ξ_*)` (`langerK_deriv_bounds`); `exp(-|a_1|λ ∂_y𝒦/κ) ≥ e^{-1}` for `c` large.
+* `UpperA4Neg` ((γ), pointwise): `neg_bdd_pt`: `-ĥ e^{cL} ≥ -K(1+V)(c^{1/3}τ_reg + c^{-1/3})` for `1 ≤ v ≤ V`, `0<τ<1` from the E4 identity (hypothesis `hid`, instance of E4's `Ẽ` definition), E4b lines 3-4, bounds on `Cpre`, `CsubUp`,
+  `|B1|`, `Ẽ`; Airy envelope `|Ai(-v)Ai'(-v)| ≤ 15` (no `V`-dependence; `K` has no `V`-dependence either, so `V` may be chosen after `P0` and `C`).
+  `cpre_upper`: `Cpre ≤ (1+2C)·cpreScale(ξ_*)·L + C X` on `[ξ_*, ξ_*+X]` from E4 (`|Cpre'| ≤ C`, closeness at `x = ξ_*`: `a(ξ_*)=0` (`aOfX_xiStar`), `B0ev 0 0 = L`).  No `B0ev` regularity needed.
+  `CsubUp` bound: `UpperE1.window_const` (`|CsubUp| ≤ Cs` for `ξ_* < x < ξ_*+r_W`, with `xsplit < ξ_* + r` from `UpperE1.xsplit_lt`).
+* `UpperA4Slope.sigma_slope`: `κσ̂(x) - (|a_1|+d) ≥ κ(x-χ'_1)/(4λ)` for `χ'_1 ≤ x ≤ ξ_*+1` (from `τ̂' ≥ 1/4`).
+* `UpperA4Cell1`: `cell1_arith` (pure arithmetic), `cell1_pt`: `ĥ_0(x) ≤ u(x)` from (E7 identity instance, `|E_sm+Ξ| ≤ log 2`, `Pref ≥ cS c`, `Re W ≥ Cw⁻¹(v-|a_1|-d)` [E8cellFirst],
+  slope bound, `H ≥ -K(1+V)(c^{1/3}τ+c^{-1/3})`, `τ ≤ Cτ c^{1/3} δ` [ETauReg], `x ≥ χ'_1 + c1x · c^{-2}log c`, `c ≥ 3`).  `c1x = K(1+V)(CτKδ+1)/(cS κ kTip^{2/3}/(8Cw))`.
+## What is left (precise)
+1. Shell instantiation of cell 1 (not done): from `E1, E4, E4b, E7, E8cellFirst, ETauReg, A4PrefLower` build `∀ x ∈ [χ'_1 + C1x c^{-2}log c, x_split ∩ cell 1]` statement: needs
+   (a) `UniformEst.and` of E4 (monotone in C: easy but long body), ETauReg (`etauReg_of_E1`), E7, E8cellFirst (UniformEstBuf) -- via `UniformEst.toBuf`/`UniformEstBuf.and`;
+   (b) instantiate E4 at `x` (x ≥ ξ_*, `x ≤ xsplit ≤ ξ_*+1`, `1 ≤ v`, `v ≤ (|a_1|+|a_2|)/2`), E4b at `τ = tauReg` with `0<τ<1` (`τ = c^{1/3}σ_δ ≥ c^{1/3}δ/Cσ > 0`, `< 1` since `c^{1/3}δ → 0`), E7 identity at `x`, `ewin_small`;
+   (c) `Cpre` bound via `cpre_upper` (derivative bound on `[ξ_*, x]` is inside E4's range `[ξ_*-rs, xsplit]`), `CsubUp` via `window_const`, `a4PrefLower` on `[ξ_*, ξ_*+1]`.
+2. (resolved in the same run) `a4PrefLower` holds on `[lo, hi]` with `lo ≥ ξ_*` (so also on the shrinking cell-1 window): at `x = ξ_*` `Fexact = ‖F_δ(0)‖ = 1`, and `∂_y 𝒦(x, ξ_*)` is bounded by `langerK_deriv_bounds`.
+3. Low cells (`E8cellLow`, contract unchanged): needs (L1) uniform Airy lower bound, (L2) `ε_n ≥ c η_n n^{-1/3}`, (L3) generic-branch product (`wtip_pt_factor`); then the comparison is `cell1_arith` with `U ≥ c c^{-1/3}δ C_I² ...` vs the same `neg_bdd_pt` (with `V = (|a_{n0}|+|a_{n0+1}|)/2`, `K` independent of `V`).
+4. Mid cells: `wtip_pt_factor`, `euler_shift` (`Σ_m log(1+W/(m+ς)²) = log((sin²πς+sinh²π√W)/sin²πς)` via `Complex.tendsto_euler_sin_prod`; not started), prefactor bridge (α), `E8cellMid` proof; the Mid negative side needs a lower bound `Cpre ≥ c_0` to complete the square against `E_odd` (not in E4; follows from the band-ratio clause + `combAmp Rdel` lower bounds, or from `B0ev_saddle_norm_lower` + closeness clause: `Cpre ≥ (1 - C(δ+1/c)) cpreScale b_0`).
