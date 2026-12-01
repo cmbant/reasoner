@@ -21,7 +21,7 @@ public import FormalResearch.SignUncertainty.FctSplittingLogLog
 Paper I, Theorem FCT.1 (`constant_terms_five.tex`, label `fct:main-hankel`; part of `thm:ct-upper` (i)):
 there are `c₀, C₊ > 0` with `T_c^ε ≤ Δ₅^ε(c) + C₊ c^{-3/4}` for `ε = ±1` and all real `c ≥ c₀`.
 
-**Statement.** `fct_main_hankel_of_positive` (given `FctMainHankelInputs.PhysicalPositive`, proved for a suitable `K4` from `FctWarpMacInputs` in `FctPhysicalPositive`), with `hankelT ε c = T_c^ε` (`Radii.lean`) and the five-term expansion `ctDelta5`
+**Statement.** `fct_main_hankel_of_positive` (given `FctMainHankelInputs.PhysicalPositive`, proved unconditionally for a suitable `K4` in `FctPhysicalPositive`), with `hankelT ε c = T_c^ε` (`Radii.lean`) and the five-term expansion `ctDelta5`
 (`CtLower.lean`, `(eq:ct-delta5)` of `general_theorems.tex`; the constants `c₀^ε`, `c₁^Langer`, `d₂^{*,ε}` are `CtLower`'s).
 
 **Proof (the deliverable).** The paper's proof of `fct:main-hankel` (`fct:s4-proof`) in four steps, all proved here from the fields of
@@ -51,7 +51,7 @@ with it because the limit is `0`.)
 `K4 ≥ 1` (`fct:comp-D`).  The physical bump `Bphys` is **not** data: `fctBphys` is the definition `(fct:B-physical)` with `H₀ = H_*`, `n_c = 1/N_c`
 (`(fct:B-five-def)`).  Likewise the compensator `D_{τ₁}` is the definition `fctDcomp K4 alpha` (`FctDcomp.lean`).
 
-**Conditional on the hypothesis `FctMainHankelInputs.PhysicalPositive`** (`fct:physical-positive` for the concrete multipliers; proved for a suitable `K4` from the stationary-phase lower bounds of `fct:warp-asymp` (3)-(4), `FctWarpMacInputs`).  The former field `physical_positive` is now this `def`; the former fields `bump_profile` and `physical_budget` are
+**Conditional on the hypothesis `FctMainHankelInputs.PhysicalPositive`** (`fct:physical-positive` for the concrete multipliers; proved for a suitable `K4` from the stationary-phase lower bounds of `fct:warp-asymp` (3)-(4), `fctWarpMacStmt_proved`, `fctWarpFar_proved`).  The former field `physical_positive` is now this `def`; the former fields `bump_profile` and `physical_budget` are
 **proved** for `fctBphys` (`fctBphys_bumpProfile`, `fctBphys_physicalBudget`, from `fctMainHankel_bump_fields_concrete_of_factors`), the former field `warp_admissible` is
 **proved** (`fctWarp_admissible`, `FctWarpAdmiss.lean`: Step 1 of `fct:s4-proof` for the warp summand, from `fct:comp-D`, `uct:outer-growth` and `splitting`), and the former fields
 `descent_ray` (`fctRayStmt_uncond` in `FctRayShift.lean`) and `splitting_rest` (`fctSplittingRest_uncond` in `FctSplittingLogLog.lean`) are **proved** unconditionally from `FctWarpSolveStmt K4` (`fctDescent_uncond`, `fctSplitting_uncond`).  Proved lemmas
@@ -61,11 +61,11 @@ discharge of a field, not as fields.
 
 **Satisfiability.** `Φ̂_c`, `N_c` are definitions (`fctPhiHat`, `fctNc`), as are `T₁`, `α` (chosen from `warp_solve`, whose zero condition `I_ε(L₁, α) = 0` is the paper's, `FctWarpZero.lean`);
 no field has been shown consistent in Lean.  Doubtful points: `warp_solve` is `fct:warp-asymp` (1), which hides `fct:comp-D`/`fct:comp-cfu`/
-`fct:inner-symbols`, and `splitting` is `fct:splitting` (1)-(2) read as in `FctSplittingStmt` (including edge-trace derivative bounds for `Φ̂_c(iτ)`); `PhysicalPositive` is `fct:physical-positive`, proved (`physical_positive_exists`) except for the macroscopic and far warp bounds.  The `T_c^ε` set is bounded below by
+`fct:inner-symbols`, and `splitting` is `fct:splitting` (1)-(2) read as in `FctSplittingStmt` (including edge-trace derivative bounds for `Φ̂_c(iτ)`); `PhysicalPositive` is `fct:physical-positive`, proved (`physical_positive_exists`).  The `T_c^ε` set is bounded below by
 `hb_thresholds_lower`, so no field is needed for that.  The `ctWg1`, floor and bump parts of the admissibility of the total are proved (`ctWg1_stripAdmissFull`, a real combination of three
 `seedW_stripAdmissFull` by polarisation; `ctWfl_stripAdmissFull`; `ctWbump_stripAdmissFull`; assembled in `ctWtot_admissible`).
 
-Class: proved under the explicit hypothesis `FctMainHankelInputs.PhysicalPositive` (discharged in `FctPhysicalPositive` under `FctWarpMacInputs`).
+Class: proved under the explicit hypothesis `FctMainHankelInputs.PhysicalPositive` (discharged unconditionally in `FctPhysicalPositive`).
 -/
 @[expose] public section
 
@@ -128,8 +128,8 @@ structure FctMainHankelInputs where
   K4_ge_one : 1 ≤ K4
 
 /-- **`fct:physical-positive`** (iii)-(iv) for the data `K₄`: `K₀, K₁` (and `K_fl`) can be chosen independently of `K_d` so that
-the density of `W̃_c^ε` is positive on `L ≥ L_T`, i.e. `f ≥ 0` on `Δ ≥ T₁ + (2K_d/β₁) c^{-3/4}`.  Proved for a suitable `K₄` from
-`FctWarpMacInputs` in `FctPhysicalPositive` (`physical_positive_exists`). -/
+the density of `W̃_c^ε` is positive on `L ≥ L_T`, i.e. `f ≥ 0` on `Δ ≥ T₁ + (2K_d/β₁) c^{-3/4}`.  Proved for a suitable `K₄` in
+`FctPhysicalPositive` (`physical_positive_exists`). -/
 def FctMainHankelInputs.PhysicalPositive (I : FctMainHankelInputs) : Prop :=
   ∃ Kfl K0 K1 : ℝ, 1 ≤ Kfl ∧ 0 < K0 ∧ 0 < K1 ∧ ∀ Kd : ℝ, 0 < Kd → ∃ c₀ : ℝ,
     ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →

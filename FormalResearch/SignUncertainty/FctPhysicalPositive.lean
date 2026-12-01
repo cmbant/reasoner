@@ -12,6 +12,7 @@ public import FormalResearch.SignUncertainty.FctPhysFarPos
 public import FormalResearch.SignUncertainty.FctPhysSplit
 public import FormalResearch.SignUncertainty.FctTotSplit
 public import FormalResearch.SignUncertainty.FctWarpFarFinal
+public import FormalResearch.SignUncertainty.FctWarpMacGlue
 
 /-!
 # `fct:physical-positive`: assembly over the four bands
@@ -23,13 +24,12 @@ Paper I, `fct:physical-positive`.  For `K₄ = K4z` (the constant of `fct_physic
 * Airy window `L ≤ S_w c^{-2/3}` (`fct_physical_win_pos`, proved);
 * middle band `S_w c^{-2/3} ≤ L ≤ 3δ_L` (`fct_physical_mid_pos`, proved);
 * macroscopic band `3δ_L ≤ L ≤ ¼ log c` (`fct_physical_mac_pos`) and far band `L ≥ ¼ log c` (`fct_physical_far_pos`),
-  proved from the stationary-phase lower bounds `FctWarpMacStmt` (open input) and `FctWarpFarStmt` (proved, `fctWarpFar_proved`) of `fct:warp-asymp` (3)-(4).
+  proved from the stationary-phase lower bounds `FctWarpMacStmt` (proved, `fctWarpMacStmt_proved`) and `FctWarpFarStmt` (proved,
+  `fctWarpFar_proved`) of `fct:warp-asymp` (3)-(4) for the pure warp main density `h_warp / N_c = warpMainNoRightDensity`; the edge tails
+  are the proved `warpRightTailDensity_large_bound`, `warpLeftTailDensity_far_bound`; `K₁` is taken above the far-band threshold, which
+  absorbs the floor-scale left tail.
 
-The only open mathematics is `FctWarpMacInputs` (the macroscopic lower bound for the pure warp main density
-`h_warp / N_c = warpMainNoRightDensity`; the edge tails are the proved `warpRightTailDensity_large_bound`,
-`warpLeftTailDensity_far_bound`; `K₁` is taken above the far-band threshold, which absorbs the floor-scale left tail).
-
-Class: proved under explicit hypothesis (`FctWarpMacInputs`).
+Class: proved (unconditional).
 -/
 
 @[expose] public section
@@ -41,15 +41,9 @@ open FormalResearch.SignUncertainty.FctSym FormalResearch.SignUncertainty.FctCom
 
 namespace FormalResearch.SignUncertainty
 
-/-- The open input of `fct:physical-positive`: the lower stationary-phase bound `fct:warp-asymp` (3) (macroscopic band) for the
-warp main density `warpMainNoRightDensity` (`= h_warp / N_c`), for every `K₄ ≥ 1` and its zero pair `fctWarpSolve_uncond`.
-The far band (4) is proved (`fctWarpFar_proved`). -/
-def FctWarpMacInputs : Prop :=
-  ∀ {K4 : ℝ} (hK4 : 1 ≤ K4), FctWarpMacStmt (fctWarpSolve_uncond hK4)
-
-/-- **`fct:physical-positive`** under `FctWarpMacInputs`: there is a datum `K₄` for which the five-term density is positive
+/-- **`fct:physical-positive`**: there is a datum `K₄` for which the five-term density is positive
 on `L ≥ L_T`. -/
-theorem physical_positive_exists (H : FctWarpMacInputs) :
+theorem physical_positive_exists :
     ∃ I : FctMainHankelInputs, I.PhysicalPositive := by
   obtain ⟨K4z, hK4z1, hz⟩ := fct_physical_mid_pos fctChi_isCutoff
   let I : FctMainHankelInputs := ⟨K4z, hK4z1⟩
@@ -62,7 +56,7 @@ theorem physical_positive_exists (H : FctWarpMacInputs) :
         1 / 2 * cfl * (1 + max (hbS c ξ) 0) ^ (-(3 / 2 : ℝ)) ≤ normDensity (ctWfl Kfl ε c) c ξ :=
     ⟨cfl, c_fl, hcfl, hc8, fun ε c hε hc ξ hξ hU => (hfl ε c hε hc ξ hξ hU).1⟩
   obtain ⟨Sw_mid, hSwm, K0_mid, hK0m1, hmid⟩ := hz le_rfl h hKfl hfl_floor
-  have Hmac := H hK4z1
+  have Hmac : FctWarpMacStmt h := fctWarpMacStmt_proved hK4z1 h
   have Hfar : FctWarpFarStmt h := fctWarpFar_proved hK4z1 h
   obtain ⟨K1mac, hK1mac, hmac⟩ := fct_physical_mac_pos fctChi_isCutoff hK4z1 h Hmac hKfl hfl_floor
   obtain ⟨K0_win, hK0w, hwin⟩ := fct_physical_win_pos fctChi_isCutoff hK4z1 h
