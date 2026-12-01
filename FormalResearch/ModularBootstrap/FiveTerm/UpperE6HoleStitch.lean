@@ -11,7 +11,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FInt
 /-!
 # FIVE-U package E6, step S8 (D2-D4): the stitched sum and the hole against the Euler product
 
-`hole_stitch` instantiates `hole_glue` (`s = χ̃`, `w = (η♯ xj1)²`, `θ = 0`, `M = j = ⌊c/log c⌋`) and `stitch_chiTilde`.
+`hole_stitch` instantiates `hole_glue` (`s = χ̃`, `w = (η♯ xj1)²`, an arbitrary relative width correction `θ` with `1 + θ ≥ 0`
+on the window, `M = j = ⌊c/log c⌋`) and `stitch_chiTilde`.  The pair weights of the window are `w (1 + θ)`; the cost of `θ`
+is the explicit term `C ∑ w|θ|/(χ̃'(n)² m²)` of `hole_glue`.
 For `c` large, `x > ξ_*` in the cell `n ≥ N_split` of `χ̃`, `cos 2πς ≠ 1`, `c/log c ≤ k₀ - 1` and `k₀ + L + 1 ≤ n`
 (`L = (n-1)/2`) (the integrability of `F = realLogT x ∘ χ̃` on `[k₀ - 1/2, ∞)` is proved inside, `integrableOn_F`):
 
@@ -33,13 +35,21 @@ open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1
 /-- The pair weight `w_a = (η♯_a xj1_a)²` of the comparison comb at the (real) index `a`. -/
 noncomputable def cmbW (P : UpperParams) (c a : ℝ) : ℝ := (etaSharp P c a * xj1 P.toCutoffParams c a) ^ 2
 
-/-- The pair-weight sum of the hole: `∑_{m=1}^{M} (log(1 + w_{n+m}/(χ̃_{n+m}-x)²) + log(1 + w_{n-m}/(χ̃_{n-m}-x)²))
+/-- The pair-weight sum of the hole with relative width corrections `θ`:
+`∑_{m=1}^{M} (log(1 + w_{n+m}(1+θ_{n+m})/(χ̃_{n+m}-x)²) + log(1 + w_{n-m}(1+θ_{n-m})/(χ̃_{n-m}-x)²))
  + log(1 + w_n/(χ̃_n - x)²)`. -/
-noncomputable def holePair (P : UpperParams) (c x : ℝ) (n M : ℕ) : ℝ :=
+noncomputable def holePair (P : UpperParams) (c x : ℝ) (n M : ℕ) (θ : ℝ → ℝ) : ℝ :=
   (∑ m ∈ Finset.Icc 1 M,
-      (Real.log (1 + cmbW P c ((n : ℝ) + m) / (chiTilde P.toCutoffParams c ((n : ℝ) + m) - x) ^ 2) +
-        Real.log (1 + cmbW P c ((n : ℝ) - m) / (chiTilde P.toCutoffParams c ((n : ℝ) - m) - x) ^ 2))) +
+      (Real.log (1 + cmbW P c ((n : ℝ) + m) * (1 + θ ((n : ℝ) + m)) /
+          (chiTilde P.toCutoffParams c ((n : ℝ) + m) - x) ^ 2) +
+        Real.log (1 + cmbW P c ((n : ℝ) - m) * (1 + θ ((n : ℝ) - m)) /
+          (chiTilde P.toCutoffParams c ((n : ℝ) - m) - x) ^ 2))) +
     Real.log (1 + cmbW P c n / (chiTilde P.toCutoffParams c n - x) ^ 2)
+
+/-- The cost of the width corrections: `∑_{m=1}^{M} (w_{n+m}|θ_{n+m}| + w_{n-m}|θ_{n-m}|)/(χ̃'(n)² m²)`. -/
+noncomputable def thetaCost (P : UpperParams) (c : ℝ) (n M : ℕ) (θ : ℝ → ℝ) : ℝ :=
+  ∑ m ∈ Finset.Icc 1 M, (cmbW P c ((n : ℝ) + m) * |θ ((n : ℝ) + m)| + cmbW P c ((n : ℝ) - m) * |θ ((n : ℝ) - m)|) /
+    (deriv (chiTilde P.toCutoffParams c) n ^ 2 * (m : ℝ) ^ 2)
 
 /-- The Euler-product value `log 2 + log(cosh(2π√W) - cos 2πς)`, `W = w_n/χ̃'(n)²`, `ς = (χ̃_n - x)/χ̃'(n)`. -/
 noncomputable def holeEuler (P : UpperParams) (c x : ℝ) (n : ℕ) : ℝ :=
@@ -48,15 +58,17 @@ noncomputable def holeEuler (P : UpperParams) (c x : ℝ) (n : ℕ) : ℝ :=
 
 
 set_option maxHeartbeats 1000000 in
-theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x → ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
+theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K Cθ c1 : ℝ, 0 ≤ K ∧ 0 ≤ Cθ ∧ 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ θ : ℝ → ℝ, ∀ x : ℝ, xiStar < x → ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
       chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
       Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n)) ≠ 1 →
+      (∀ m ∈ Finset.Icc 1 ⌊c / Real.log c⌋₊, 0 ≤ 1 + θ ((n : ℝ) + m) ∧ 0 ≤ 1 + θ ((n : ℝ) - m)) →
       ∀ k0 : ℕ, 2 ≤ k0 → c / Real.log c ≤ (k0 : ℝ) - 1 → k0 + (n - 1) / 2 + 1 ≤ n →
       |2 * (∑ k ∈ Finset.Icc k0 (n + (n - 1) / 2), realLogT x (chiTilde P.toCutoffParams c (k : ℝ)) +
             ∑' m : ℕ, realLogT x (chiTilde P.toCutoffParams c (((n + (n - 1) / 2 + 1 : ℕ) : ℝ) + m))) -
           2 * (∫ t in Ioi ((k0 : ℝ) - 1 / 2), realLogT x (chiTilde P.toCutoffParams c t)) +
-        holePair P c x n ⌊c / Real.log c⌋₊ - holeEuler P c x n| ≤ K * (Real.log c / c) := by
+        holePair P c x n ⌊c / Real.log c⌋₊ θ - holeEuler P c x n| ≤
+        K * (Real.log c / c) + Cθ * thetaCost P c n ⌊c / Real.log c⌋₊ θ := by
   obtain ⟨Ks, amin, c1s, hKs, hamin, hc1s, hstitch⟩ := stitch_chiTilde P.toCutoffParams hν
   obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P.toCutoffParams hν
   obtain ⟨Kh, Ch, n1, hKh, hCh, hglue⟩ := hole_glue (C0 := C0) (c0 := 16) hC0 (by norm_num)
@@ -71,11 +83,11 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
   have hZ0 : 0 ≤ Z := by positivity
   set nlow : ℝ := max (max 6 (2 * amin)) (max n1 (max (C0 * (1 + Real.exp C0)) (Real.exp 1))) with hnlow
   refine ⟨2 * Ks + 2 * Ks * (2 + Z + A + A) + 2 * Ks * (2 / P.ν0) + 24 + Kh * Z + Kh * (A ^ 2 + 2 * A / P.ν0 + A) +
-      Ch * 16 * (2 / P.ν0) + 272,
+      Ch * 16 * (2 / P.ν0) + 272, Ch,
     max (max (max c1s c1h) (max c1z c1e)) (max (max (max c1l c1ft) (2 / P.ν0)) (max (2 * nlow / P.ν0) (max (4 * 68 ^ 2 + 2)
-      (max (Real.exp (8 / P.ν0)) (max (4 / P.ν0) 3))))), by positivity,
+      (max (Real.exp (8 / P.ν0)) (max (4 / P.ν0) 3))))), by positivity, hCh,
     le_trans hc1s (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))), ?_⟩
-  intro c hc x hx n hnN hx1 hx2 hcos k0 hk0 hk0c hk0n
+  intro c hc θ x hx n hnN hx1 hx2 hcos hθ k0 hk0 hk0c hk0n
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcs, hch⟩, hcz, hce⟩, ⟨⟨hcl, hcft⟩, hcN⟩, hcn, hc68, hcexp, hc4, hc3⟩ := hc
   set P0 := P.toCutoffParams with hP0
@@ -169,8 +181,8 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
   have hu : (ς ^ 2 + w n / s1 ^ 2) / (j : ℝ) ≤ 1 / 4 := by
     rw [div_le_iff₀ hj0]; nlinarith only [hςsq, hW16, hj68]
   have hglue' := hglue (chiTilde P0 c) (deriv (chiTilde P0 c)) (deriv (deriv (chiTilde P0 c)))
-    (deriv (deriv (deriv (chiTilde P0 c)))) w w1 w2 (fun _ => 0) hscale hw hs0 n j x (w n / s1 ^ 2) hx.le hnn1
-    (by exact_mod_cast (by linarith : (3 : ℝ) ≤ j)) hjn hx1 hx2 le_rfl hW16 (fun m _ => ⟨by simp, by simp⟩) hcos hu
+    (deriv (deriv (deriv (chiTilde P0 c)))) w w1 w2 θ hscale hw hs0 n j x (w n / s1 ^ 2) hx.le hnn1
+    (by exact_mod_cast (by linarith : (3 : ℝ) ≤ j)) hjn hx1 hx2 le_rfl hW16 hθ hcos hu
   obtain ⟨hhole, hg⟩ := hglue'
   have hF : IntegrableOn (fun t : ℝ => realLogT x (chiTilde P0 c t)) (Ici ((k0 : ℝ) - 1 / 2)) := by
     have hj1r : (1 : ℝ) ≤ j := by linarith
@@ -188,7 +200,6 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
         (by linarith : (n : ℝ) + 1 / 2 < (n : ℝ) + j + 1 / 2))
   have hst := hstitch c hcs x hx n hn6' hnamin hx1 hx2 j k0 (by exact_mod_cast (by linarith : (1 : ℝ) ≤ j))
     hjL hk0 hk0n hF
-  simp only [add_zero, mul_one, abs_zero, mul_zero, zero_div, Finset.sum_const_zero] at hg
   -- identification of the pair sum and the Euler value
   have hsn : chiTilde P0 c n - x ≠ 0 := by
     intro h
@@ -196,16 +207,16 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
     show Real.cos (2 * π * ς) = 1
     rw [hς, h, zero_div]; simp
   have hPh : (∑ m ∈ Finset.Icc 1 j,
-        (Real.log (1 + w ((n : ℝ) + m) / (chiTilde P0 c ((n : ℝ) + m) - x) ^ 2) +
-          Real.log (1 + w ((n : ℝ) - m) / (chiTilde P0 c ((n : ℝ) - m) - x) ^ 2))) +
-      Real.log (1 + w n / s1 ^ 2 / ς ^ 2) = holePair P c x n j := by
+        (Real.log (1 + w ((n : ℝ) + m) * (1 + θ ((n : ℝ) + m)) / (chiTilde P0 c ((n : ℝ) + m) - x) ^ 2) +
+          Real.log (1 + w ((n : ℝ) - m) * (1 + θ ((n : ℝ) - m)) / (chiTilde P0 c ((n : ℝ) - m) - x) ^ 2))) +
+      Real.log (1 + w n / s1 ^ 2 / ς ^ 2) = holePair P c x n j θ := by
     unfold holePair
     rw [← hP0]
     have e1 : ∀ m ∈ Finset.Icc 1 j,
-        (Real.log (1 + w ((n : ℝ) + m) / (chiTilde P0 c ((n : ℝ) + m) - x) ^ 2) +
-          Real.log (1 + w ((n : ℝ) - m) / (chiTilde P0 c ((n : ℝ) - m) - x) ^ 2)) =
-        (Real.log (1 + cmbW P c ((n : ℝ) + m) / (chiTilde P0 c ((n : ℝ) + m) - x) ^ 2) +
-          Real.log (1 + cmbW P c ((n : ℝ) - m) / (chiTilde P0 c ((n : ℝ) - m) - x) ^ 2)) := by
+        (Real.log (1 + w ((n : ℝ) + m) * (1 + θ ((n : ℝ) + m)) / (chiTilde P0 c ((n : ℝ) + m) - x) ^ 2) +
+          Real.log (1 + w ((n : ℝ) - m) * (1 + θ ((n : ℝ) - m)) / (chiTilde P0 c ((n : ℝ) - m) - x) ^ 2)) =
+        (Real.log (1 + cmbW P c ((n : ℝ) + m) * (1 + θ ((n : ℝ) + m)) / (chiTilde P0 c ((n : ℝ) + m) - x) ^ 2) +
+          Real.log (1 + cmbW P c ((n : ℝ) - m) * (1 + θ ((n : ℝ) - m)) / (chiTilde P0 c ((n : ℝ) - m) - x) ^ 2)) := by
       intro m hm
       have hm' := Finset.mem_Icc.mp hm
       have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm'.1
@@ -215,11 +226,22 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
     congr 2
     rw [hς]
     field_simp
+  have hTh : (∑ m ∈ Finset.Icc 1 j,
+      (w ((n : ℝ) + m) * |θ ((n : ℝ) + m)| + w ((n : ℝ) - m) * |θ ((n : ℝ) - m)|) /
+        (s1 ^ 2 * (m : ℝ) ^ 2)) = thetaCost P c n j θ := by
+    unfold thetaCost
+    rw [← hP0]
+    refine Finset.sum_congr rfl (fun m hm => ?_)
+    have hm' := Finset.mem_Icc.mp hm
+    have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm'.1
+    have hmj : (m : ℝ) ≤ j := by exact_mod_cast hm'.2
+    rw [hw1 _ (by linarith), hw1 _ (by linarith)]
   have hR : Real.log 2 + Real.log (Real.cosh (2 * π * Real.sqrt (w n / s1 ^ 2)) - Real.cos (2 * π * ς)) =
       holeEuler P c x n := by
     unfold holeEuler
     rw [← hP0, hw1 n hn1']
-  rw [hPh, hR] at hg
+  rw [← hs1] at hg
+  rw [hPh, hR, hTh] at hg
   -- numerical bounds
   have b1 : 1 / ((k0 : ℝ) - 1) ≤ T := by
     have hpos : 0 < c / Real.log c := by positivity
