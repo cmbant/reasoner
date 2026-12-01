@@ -407,6 +407,9 @@ to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` 
 
 ## 5. Findings on the paper
 
+* **Amendment 3 (E7 shell).** `E7` now uses `UniformEstBuf`, with every bound carrying the second constant `C'` (after `P`). Reason (E7 runs 10-11): the site heights `η_k` depend on `(C_buf, C_I, n_0)` (`E1`'s height constant is chosen after `P`), and on cells `n ≤ n_1(n_0)`, where the E8 bridge weight is not exact, `|Ξ|` is bounded absolutely by `C λ n_0^{1/3}`. Consumers need only `c ≥ c_0(P)` (A4: `|E_win| ≤ log 2` and relative errors `→ 0`; A5: `CV` at a fixed `P`). TeX `cts:sh-langer` writes `C` without saying which parameters it depends on; it should read `O_{C_I,C_buf,n_0}` (suspicion, to be confirmed when the integral clause is done).
+
+
 * **`cts:Pin-asymp` (C13 (2)), the jump at `n_0` (statement corrected, 2026-12).** The low sites `k ≤ n_0` have heights
   `≍ c'^{-4/3} log c'`, while the mid-band weight at a cell `n > n_0` is `W_n ≍ λ n^{2/3}`. Through the pair sum the missing left
   factors move `Π_n(0)` relatively by `≍ W_n Σ_{k ≤ n_0} (n-k)^{-2} ≍ λ n^{2/3}/(n - n_0)`, which at `n = n_0 + 1` is `≍ λ n_0^{2/3}`:

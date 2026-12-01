@@ -370,8 +370,12 @@ exp(-(|a_1|λ/κ) ∂_y𝒦(x, ξ_*) + E_win(x))` with `E_win = E_sm + Ξ`, `|E_
 `C_* = 4π√κ_comb`.  Deviation: `E_win`, `E_sm`, `Ξ` are existentially quantified (`E_sm` is `C^1`, `Ξ` continuous, and the integrand of the last bound is
 interval integrable: otherwise `deriv`/`∫` would be junk `0`), and the identity is stated as an
 identity of positive-free products (no `log`, `W` vanishes at `u_1`); the `dσ̂` integral is `dx` with the
-Jacobian `σ̂'(x)`. -/
-def E7 : Prop := UniformEst fun rs C P c d =>
+Jacobian `σ̂'(x)`.
+*Shell (amendment 3).* `E7` uses `UniformEstBuf` and all its bounds carry the second constant (chosen after `P`): the site
+heights `η_k` of the design depend on `(C_buf, C_I, n_0)` (`E1`'s height constant is chosen after `P`), and the cells
+`n ≤ n_0` (where the E8 bridge weight is not exact) need absolute bounds of size `λ n_0^{1/3}`.  All consumers (A4: `|E_win| ≤ log 2`
+and relative errors `→ 0`; A5: the vacuum constant `CV` at a fixed `P`) only need `c ≥ c_0(P)`. -/
+def E7 : Prop := UniformEstBuf fun rs _C C P c d =>
   let P0 := P.toCutoffParams
   ∃ Esm Xi : ℝ → ℝ, ContDiff ℝ 1 Esm ∧ Continuous Xi ∧
     IntervalIntegrable (fun x => ‖Wtip P c d ((-(kappaComb * sigmaHat P0 c x) : ℝ) : ℂ)‖ * |Xi x - Xi xiStar| *

@@ -15,7 +15,7 @@ and the other clauses are bounds on `E_win` and on its variation from `E_win(ξ_
 * the pointwise bound `|E| ≤ C(c'^{-1} + λ (1+|σ̂|)^{-1/2})`,
 * `∫ |W| |E - E(ξ_*)| σ̂' dx ≤ C c'^{-4/3} log c'` (with interval integrability).
 
-`E7Body` is the body of `E7` after the shell `UniformEst` (`e7_iff`).  Class: proved (pure reduction; no analysis).
+`E7Body` is the body of `E7` after the shell `UniformEstBuf` (second constant; `e7_iff`).  Class: proved (pure reduction; no analysis).
 -/
 
 @[expose] public section
@@ -60,8 +60,8 @@ def E7Body (rs C : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
         ‖Wtip P c d ((-(kappaComb * sigmaHat P0 c x) : ℝ) : ℂ)‖ * |Xi x - Xi xiStar| * deriv (sigmaHat P0 c) x ≤
       C * c ^ (-(4 / 3) : ℝ) * Real.log c
 
-/-- `E7` is `UniformEst E7Body` (definitional). -/
-theorem e7_iff : E7 ↔ UniformEst E7Body := Iff.rfl
+/-- `E7` is `UniformEstBuf` of `E7Body` with the second constant (definitional). -/
+theorem e7_iff : E7 ↔ UniformEstBuf (fun rs _C C P c d => E7Body rs C P c d) := Iff.rfl
 
 /-- **Single-function reduction of `E7`.**  Given a continuous `E` with the identity on the window and the three bounds
 (constant `C₁`), `E7Body` holds with `C = 2 C₁` (any `C ≥ 2 C₁`), for `c > 1`. -/
