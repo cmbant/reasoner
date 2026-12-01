@@ -30,6 +30,8 @@ theorem near_weight : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 �
           (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → t k = -uSite P0 c k) ∧
           (∀ a : ℝ, 1 ≤ a → 0 < deriv (chiTilde P0 c) a) ∧
           (∀ a : ℝ, 1 ≤ a → 0 < coshm1II P c (chiTilde P0 c a)) ∧
+          (∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P0 c → epsU P c k = t1 (k : ℝ) / deriv (chiTilde P0 c) (k : ℝ) *
+            (eta P c k * xj1 P0 c (k : ℝ))) ∧
           ∃ ws ws1 ws2 : ℝ → ℝ, WeightHyp ws ws1 ws2 C0 ∧
             (∀ k : ℕ, 1 ≤ k → ws (k : ℝ) =
               (t1 (k : ℝ) / deriv (chiTilde P0 c) (k : ℝ)) ^ 2 * xj1 P0 c (k : ℝ) ^ 2 * etaSharp P c (k : ℝ) ^ 2) ∧
@@ -119,7 +121,8 @@ theorem near_weight : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 �
     have : 0 < c ^ (-1 : ℝ) := Real.rpow_pos_of_pos hc0 _
     positivity
   refine ⟨t, t1, t2, t3, scaleHyp_mono hS (le_max_left _ _), hts2, fun a ha => hsc.pos a ha,
-    fun a ha => (coshm1II_facts P hc1 ((hl c hcl' a ha).1) hδ0 hδ1).1, ws, ws1, ws2,
+    fun a ha => (coshm1II_facts P hc1 ((hl c hcl' a ha).1) hδ0 hδ1).1,
+    fun k hk2 hk => he c hce' t t1 t2 t3 Cm hS hts1 P rfl k hk2 hk, ws, ws1, ws2,
     weightHyp_mono hWs hCb, fun k hk => ?_, fun k hk hk2N => ?_⟩
   · rw [hwsk k hk, hρdef]
   · have hk' : Nsplit P.toCutoffParams c < 2 * k := by omega
