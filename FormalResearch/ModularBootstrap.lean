@@ -333,6 +333,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SiteData
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7UnpairedArith
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unpaired
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Central
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7S1Bound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
