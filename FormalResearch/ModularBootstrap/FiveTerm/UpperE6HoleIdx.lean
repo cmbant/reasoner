@@ -48,6 +48,15 @@ lemma tau_split {τ : ℕ → ℝ} (hτ : Summable fun k : ℕ => τ (k + 2)) {n
     Finset.sum_eq_zero (fun k hk => hz k (by simp only [Finset.mem_Icc] at hk; omega) (by simp only [Finset.mem_Icc] at hk; omega))
   rw [h1, h2, h4, zero_add, h3]
 
+lemma tau_split' {τ : ℕ → ℝ} (hτ : Summable fun k : ℕ => τ (k + 2)) {n j klow : ℕ} (hk2 : 2 ≤ klow)
+    (hkn : klow ≤ n - j) (hjn : j + 1 ≤ n) :
+    ∑' k : ℕ, τ (k + 2) = ∑ k ∈ Finset.Icc 2 (klow - 1), τ k + ∑ k ∈ Finset.Icc klow (n - j - 1), τ k +
+      ∑ k ∈ Finset.Icc (n - j) (n + j), τ k + ∑' m : ℕ, τ (n + j + 1 + m) := by
+  have h1 := tsum_shift_split hτ (M := n + j) (by omega)
+  have h2 := Icc_split3 τ (a := 2) (b := klow) (c := n + j) hk2 (by omega) (by omega)
+  have h3 := Icc_split3 τ (a := klow) (b := n - j) (c := n + j) hkn (by omega) (by omega)
+  rw [h1, h2, h3]; ring
+
 lemma log_ratio_close {a b δ : ℝ} (ha : 0 < a) (hb : 0 < b) (h : |a - b| ≤ δ * b) (hδ : δ ≤ 1 / 2) :
     |Real.log a - Real.log b| ≤ 2 * δ := by
   have hδ0 : 0 ≤ δ := by

@@ -26,12 +26,16 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 
 open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1
 
-theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
+theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq : ℝ, 0 ≤ K ∧ 0 ≤ Kq ∧
     ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x → ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
       chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
-      ∀ (e : ℕ → ℝ) (θ : ℝ → ℝ),
-        (∀ k : ℕ, k < Nsplit P.toCutoffParams c / 2 + 1 → e k = 0) →
+      ∀ (e : ℕ → ℝ) (θ : ℝ → ℝ) (S : ℝ),
+        (∀ k : ℕ, k < Nsplit P.toCutoffParams c / 2 + 1 → |e k| ≤ 1 / 8) →
+        ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
+          e k ^ 2 / (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2 ≤ S →
+        ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
+          e k ^ 2 / (1 + (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2) ≤ S →
         (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k → e k ^ 2 ≤ 4 * xj1 P.toCutoffParams c (k : ℝ) ^ 2) →
         (∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
           e k ^ 2 = cmbW P c (k : ℝ) * (1 + θ (k : ℝ))) →
@@ -40,7 +44,7 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : �
         Summable (fun k : ℕ => e (k + 2) ^ 2 / (1 + (x - chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) ^ 2)) ∧
         |∑' k : ℕ, (Real.log (blaschkePairQ (chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) (e (k + 2)) x) -
             2 * realLogT x (chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ))) -
-          holePair P c x n ⌊c / Real.log c⌋₊ θ| ≤ K * (Real.log c / c) + 2 * |θ (n : ℝ)| := by
+          holePair P c x n ⌊c / Real.log c⌋₊ θ| ≤ K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Kq * S := by
   obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P0 hν
   obtain ⟨B, c1t, hB, hc1t, htail⟩ := tailHyp_chiTilde P0 hν
   obtain ⟨b, amin, c1l, hb, ha, hc1l, hlow⟩ := lowerHyp_chiTilde P0 hν
@@ -51,12 +55,12 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : �
   have hKO0 : 0 ≤ KO := outK_nonneg _ _ _
   set Kc : ℝ := (1 + Cq) * 16 * KO * (4 + 10 / P0.ν0) + 48 * Cq * A ^ 2 with hKc
   have hKc0 : 0 ≤ Kc := by positivity
-  refine ⟨Kc, hKc0, fun P hP => ?_⟩
+  refine ⟨Kc, 1 + Cq, hKc0, by positivity, fun P hP => ?_⟩
   subst hP
   refine ⟨max (max (max c1h c1t) (max c1l c1z)) (max (max (20 / P.ν0) (4 * amin / P.ν0))
     (max (4 * 68 ^ 2 + 2) (max (Real.exp (8 / P.ν0)) (max (32 * A + 1) 3)))),
     le_trans hc1h (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_max_left _ _)), ?_⟩
-  intro c hc x hx n hnN hx1 hx2 e θ hE0 hE1 hE3 hθn hne
+  intro c hc x hx n hnN hx1 hx2 e θ S hE0 hS1 hS2 hE1 hE3 hθn hne
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hch, hct⟩, hcl, hcz⟩, ⟨hc12, hcam⟩, hc68, hcexp, hcA, hc3⟩ := hc
   set P0 := P.toCutoffParams with hP0
@@ -143,7 +147,7 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : �
   have he8 : ∀ k : ℕ, |e k| ≤ 1 / 8 := by
     intro k
     by_cases hk : k < klow
-    · rw [hE0 k hk]; simp
+    · exact hE0 k hk
     · have hk' := not_lt.mp hk
       obtain ⟨h1, h2, h0⟩ := hsz k hk'
       have hs1p : 0 ≤ s1 (k : ℝ) := by linarith
@@ -193,13 +197,27 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : �
   have hbd : ∀ k : ℕ, 2 ≤ k → |τ k - Real.log (1 + e k ^ 2 / (x - s (k : ℝ)) ^ 2)| ≤
       Cq * (e k ^ 2 / (1 + (x - s (k : ℝ)) ^ 2)) := fun k hk =>
     (hQ (s (k : ℝ)) (e k) x (chiTilde_nn P0 c _) hx.le (hne' k hk) (he8 k)).2
-  have hz : ∀ k, 2 ≤ k → k < klow → τ k = 0 := by
-    intro k hk hkl
-    have := hbd k hk
-    rw [hE0 k hkl] at this
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, add_zero, Real.log_one, sub_zero,
-      mul_zero] at this
-    exact abs_nonpos_iff.mp this
+  have hsmall : |∑ k ∈ Finset.Icc 2 (klow - 1), τ k| ≤ (1 + Cq) * S := by
+    have hIcc : Finset.Icc 2 (klow - 1) = Finset.Icc 2 (N / 2) := by rw [hklow]; rfl
+    rw [hIcc]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    have hpt : ∀ k ∈ Finset.Icc 2 (N / 2), |τ k| ≤ e k ^ 2 / (x - s (k : ℝ)) ^ 2 +
+        Cq * (e k ^ 2 / (1 + (x - s (k : ℝ)) ^ 2)) := by
+      intro k hk
+      have hk2' : 2 ≤ k := (Finset.mem_Icc.mp hk).1
+      have h := hbd k hk2'
+      have hy : 0 ≤ e k ^ 2 / (x - s (k : ℝ)) ^ 2 := by positivity
+      have hl1 : Real.log (1 + e k ^ 2 / (x - s (k : ℝ)) ^ 2) ≤ e k ^ 2 / (x - s (k : ℝ)) ^ 2 := by
+        have := Real.log_le_sub_one_of_pos (show 0 < 1 + e k ^ 2 / (x - s (k : ℝ)) ^ 2 by positivity)
+        linarith
+      have hl0 : 0 ≤ Real.log (1 + e k ^ 2 / (x - s (k : ℝ)) ^ 2) := Real.log_nonneg (by linarith)
+      have h' := abs_le.mp h
+      rw [abs_le]
+      constructor <;> linarith only [h'.1, h'.2, hl1, hl0]
+    refine (Finset.sum_le_sum hpt).trans ?_
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+    have := mul_le_mul_of_nonneg_left hS2 hCq
+    nlinarith only [hS1, this]
   have htau_out : ∀ k : ℕ, klow ≤ k → |τ k| ≤ (1 + Cq) * 16 * g k := by
     intro k hk
     have hk2' := le_trans hk2 hk
@@ -209,7 +227,7 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : �
       hCq (sub_ne_zero.mpr (hne' k hk2')) h (he16 k hk)
     rw [e1] at this
     exact this
-  have hsplit := tau_split hτ (n := n) (j := j) (klow := klow) hk2 hkn hjn1 hz
+  have hsplit := tau_split' hτ (n := n) (j := j) (klow := klow) hk2 hkn hjn1
   have hCc : 0 ≤ (1 + Cq) * 16 := by positivity
   -- the left block
   have hLabs : |∑ k ∈ Finset.Icc klow (n - j - 1), τ k| ≤
@@ -336,20 +354,21 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : �
     unfold holePair
     rw [hpair]
   have hEq : ∑' k : ℕ, τ (k + 2) - holePair P c x n j θ =
-      ∑ k ∈ Finset.Icc klow (n - j - 1), τ k + ∑' m : ℕ, τ (n + j + 1 + m) +
-        ∑ k ∈ Finset.Icc (n - j) (n + j), (τ k - Ak k) +
+      ∑ k ∈ Finset.Icc 2 (klow - 1), τ k + ∑ k ∈ Finset.Icc klow (n - j - 1), τ k +
+        ∑' m : ℕ, τ (n + j + 1 + m) + ∑ k ∈ Finset.Icc (n - j) (n + j), (τ k - Ak k) +
         (Ak n - Real.log (1 + cmbW P c n / (s n - x) ^ 2)) := by
     rw [hsplit, hH, hHP]; ring
   have h2 := abs_le.mp hHrem
   have h3 := abs_le.mp hcen
-  show |∑' k : ℕ, τ (k + 2) - holePair P c x n j θ| ≤ Kc * T + 2 * |θ (n : ℝ)|
+  show |∑' k : ℕ, τ (k + 2) - holePair P c x n j θ| ≤ Kc * T + 2 * |θ (n : ℝ)| + (1 + Cq) * S
   rw [hEq, abs_le]
   have hKcT : Kc * T = (1 + Cq) * 16 * KO * (4 + 10 / P.ν0) * T + 48 * Cq * A ^ 2 * T := by rw [hKc]; ring
   have l1 := neg_abs_le (∑ k ∈ Finset.Icc klow (n - j - 1), τ k)
   have l2 := le_abs_self (∑ k ∈ Finset.Icc klow (n - j - 1), τ k)
   have r1 := neg_abs_le (∑' m : ℕ, τ (n + j + 1 + m))
   have r2 := le_abs_self (∑' m : ℕ, τ (n + j + 1 + m))
-  constructor <;> linarith only [hLR, hhole, hKcT, l1, l2, r1, r2, h2.1, h2.2, h3.1, h3.2]
+  have s1 := abs_le.mp hsmall
+  constructor <;> linarith only [hLR, hhole, hKcT, l1, l2, r1, r2, h2.1, h2.2, h3.1, h3.2, s1.1, s1.2]
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.width_corr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

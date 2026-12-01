@@ -43,7 +43,7 @@ theorem floor_point (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C : �
         combAmp (delta P.toCutoffParams c) x * (1 + epsTip c x) *
           (1 + coshm1II P c x - Real.cos (2 * π * (aTilde P.toCutoffParams c x - ⌊aTilde P.toCutoffParams c x⌋))) *
           (1 - C * c⁻¹ * Real.log c) := by
-  obtain ⟨K, Cθ, hK, hCθ, hA'⟩ := log_assembly P0 hν 1 zero_le_one
+  obtain ⟨K, Cθ, Kq, hK, hCθ, hKq, hA'⟩ := log_assembly P0 hν 1 zero_le_one
   obtain ⟨Kt, hKt, hth'⟩ := floorComb_theta P0 hν
   obtain ⟨Ke, hKe, hex'⟩ := exp_assembly P0 hν
   obtain ⟨Cη, hCη, hfc'⟩ := floorComb_close P0 hν
@@ -148,9 +148,12 @@ theorem floor_point (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C : �
   have hxξ : xiStar + rx ≤ x := le_trans (hxs c hcx) hx
   -- the log assembly
   obtain ⟨r, hr0, hBD, hlog⟩ := hA c hcA d hd100 (by simpa using hdc) x hx n hnN hx1 hx2 hcosn (floorComb P c)
-    (thetaOf P c (floorComb P c)) hE0' hE1' hE3 hθh hpos hne
+    (thetaOf P c (floorComb P c)) 0 (fun k hk => by rw [hE0' k hk]; norm_num)
+    (Finset.sum_nonpos (fun k hk => by rw [hE0' k (by have := (Finset.mem_Icc.mp hk).2; omega)]; norm_num))
+    (Finset.sum_nonpos (fun k hk => by rw [hE0' k (by have := (Finset.mem_Icc.mp hk).2; omega)]; norm_num))
+    hE1' hE3 hθh hpos hne
   have hεle : K * T + 2 * |thetaOf P c (floorComb P c) (n : ℝ)| + Cθ * thetaCost P c n ⌊c / Real.log c⌋₊
-      (thetaOf P c (floorComb P c)) ≤ E * T := by
+      (thetaOf P c (floorComb P c)) + Kq * 0 ≤ E * T := by
     rw [hE]
     nlinarith only [hθT, hcost, hCθ, hT0, mul_le_mul_of_nonneg_left hcost hCθ]
   have hε0 : 0 ≤ E * T := by positivity
