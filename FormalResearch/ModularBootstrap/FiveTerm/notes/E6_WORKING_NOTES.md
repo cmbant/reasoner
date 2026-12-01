@@ -302,3 +302,75 @@ Commits on lean-fiveu-e6 (all `lake build` OK, guards [propext, Classical.choice
  1. S1h/S1t glue already in floor_of_comparison; remaining analytic pieces: S2 (above), S6 boundary bookkeeping (cell k=1/2-cell vs tip integral is exactly S2), S7 (vs -> frac a~; cos(2 pi frac a~)=cos(2 pi Mc + pi/2)), S8 assembly with the continuity-in-x step.
  2. Assembly of S3 (s3_chiTilde, k0 = K1+1, n >= N_split) + hole_glue (M=j) + S5 + S2: choose L = (n-1)/2 in s3_chiTilde vs j in hole: the S3 near sum covers j<|m|<=L, hole_glue covers |m|<=M=j; consistent.
  3. combAmp normalisation: product of combAmp pieces already checked (Goal 3).
+
+# ===== Run 8 (S2 tip sum rule) =====
+## Paper verification of the two Run-7 items (TeX l.1034 checked: S2L moment statement matches; TeX route there is chi-coordinate with int|chi''|=O(lam), ours is tau-hat coordinate)
+ 1. tau-hat slope: tauHat' = tau'(1 + c^-1 Psi'(tau)), at tip 1 + O(1/c), NOT 1 (tau'(xi*)=1 exactly: hasDerivAt_langerTau_xiStar).  Harmless: never invert tau-hat; use
+    f = f(xi*) + f'(xi*) tauHat + gt, gt := f - f(xi*) - f'(xi*) tauHat, whose derivs: gt' = f' - f'(xi*) T1, gt'' = f'' - f'(xi*) T2 with |T1-1|<=B(r+1/c), |T2|<=B (E0 (iii): |Psi'|,|Psi''|<=C
+    uniformly on tau>0, so NO c^{1/3} loss; the crude WJet tauHat_jet2 weights c^-1 r^-2 would give |T2|<=c^{1/3}: do not use).  gt bounds: |gt|<=A(r^2+1/c), |gt'|<=A(r+1/c), |gt''|<=A.
+ 2. psi_2 midpoint accounting: (gt o chiSh)'' = gt'' xj1^2 + gt' xj2, |.| <= A K^2 lam^2 (k^{-2/3}) + A(r+1/c) K lam k^{-4/3} => sum_{k<=K} = O(lam^2 K^{1/3} + lam/c) = O(1/c) (K<=nu0 c).  No O(lam) loss.
+ Tip piece in Y-FORM (thetaPot_split gives int_{xi*}^{chiSh_1} 2 Mc' f dy, NOT the a-form [1/4,1]; chiSh_calculus only for a>3/4, so a<1 substitution is unavailable):
+   S2 statement used:  | [f(s_1) + 2 sum_{k=2}^K f(s_k)] - int_{Ioc xi* chiSh_1} 2 Mc' f - 2 int_1^{K+1/2} f(chiSh_a) da + (3/2) f(xi*) - epsTip c x | <= C/c.
+   tip linear part: int 2Mc' tau = 2[Mc(Y)tau(Y) - (2/5) c k tau(Y)^{5/2}] - 2 int (dphi/2pi) tau'  (FTC on Mc*tau, N = k tau^{3/2} = cumulN_eq_kTip_mul_langerTau), Y-xi* <= 5 lam/2, |dphi|<=C sqrt r,
+   result 2 lam (3/5)(3/4)^{5/3} + O(1/c) (= lam * int_{1/4}^1 Phi * 2: matches airyLinearMoment's int_{1/4}^{K+1/2}); tauHat - tau = O(1/c) times int|2Mc'| (bounded: UpperE2Tip.tip_bound domination).
+## Done this run: UpperE6TipCell (cell_G, site_G, rpow_step, sum_rpow_neg_two_thirds), UpperE6TipChart (tau_c2, tauHat_tip_chart).
+
+# ===== Run 9 (S2 DONE, S7 DONE; S8 assembly plan) =====
+Commits on lean-fiveu-e6 (all `lake build` OK, guards [propext, Classical.choice, Quot.sound], umbrella imports added, umbrella not built):
+- UpperE6TipFjet: `fjet_bounds r0` (F1 F2: for xiStar <= W, W + r0 <= x: HasDerivAt of realLogT x / realLogTDeriv x on Icc xiStar W, |realLogTSecond| <= F2, |realLogTDeriv x xiStar| <= F1),
+  `tip_f1_eps` (realLogTDeriv x xiStar * (-(|a1| lam/kappa)) = epsTip c x; sinh_tip_identity + betaTip_mul_rpow).
+- UpperE6TipClose: `chi1_close` (xiStar < chi1 d <= xiStar + Q lam for |d|<=1/100), `lam_inv_le` (c^-1 <= kTip^(2/3) lam), `lam_sq_le` (lam^2 <= kTip^(-4/3) c^-1), `integral_cells`.
+- UpperE6TipSum: `tip_sum_core` (window form): hyps r0>0, c<=M K, 2<=K<=Nsplit, |d|<=1/100, |d|<=Dd c^(-1/3), x, Wt with Wt + r0 <= x, Wt <= xiStar+1, chiSh t <= Wt (t in [1,K+1/2]),
+  chiTilde k <= Wt (k in Icc 2 K), chi1 d <= Wt  ==>  |S| <= C c^-1,
+  S = [f(chi1 d) + 2 sum_{Icc 2 K} f(chiTilde k)] - int_{Ioc xiStar (chiSh 1)} 2 Mc' f - 2 int_1^{K+1/2} f(chiSh a) da + (3/2) f(xiStar) - epsTip c x,  f = realLogT x.
+  Proof: f = f(xi*) + f'(xi*) tauHat + G (gtilde_bounds); constants cancel EXACTLY; tau-hat part = tip_linear_moment + tip_f1_eps; G part = tip_sites + O(lam^2 + 1/c) tip/first-cell terms.
+- UpperE6TipRule: `tip_window` (R r0 c1: for R(K+1) <= Nsplit, x >= xsplit: Wt := xiStar + Qw lam (K+1)^(2/3) satisfies all window hyps and Wt + r0 <= x; uses chiSh_sizes + taper_zeroth at N:
+  chiTilde_N - xi* >= lam N^(2/3)/(2 K0), R = (4 K0 Qw)^(3/2), r0 = (4K0)^-1 (nu0/(2kTip))^(2/3)); `tip_sum_rule` = S2 HEADLINE:
+  forall M>=1 Dd>=0 exists R>=1 C c1, forall c>=c1, K>=2 with R*(K+1) <= Nsplit, c <= M*K, |d|<=1/100, |d|<=Dd c^(-1/3), x >= xsplit: |S| <= C c^-1.
+  (maxHeartbeats 1000000 on tip_window only; 24 s.)
+- UpperE6S7: `cos_frac_sub` (|cos(2 pi (a - floor a)) - cos(2 pi m + pi/2)| <= 2 pi |a - 1/4 - m|), `aTilde_spec` (c>=c1, x >= xsplit: 1 <= aTilde, chiTilde(aTilde x) = x, Nsplit <= aTilde x;
+  via chiTilde_scaleHyp strict mono + continuity + tendsto atTop).
+- UpperE6S7Mc: `mc_chiTilde` (a >= Nsplit => |Mc(chiTilde a) - (a - 1/4)| <= C/c; IVT between chiSh(a +- delta), delta = Cd/c).  With aTilde_spec: |Mc x - (aTilde x - 1/4)| <= C/c for x >= xsplit,
+  hence |cos(2 pi frac aTilde) - cos(2 pi Mc x + pi/2)| <= 2 pi C/c (the form the E6 two-sided clause needs).
+
+STATEMENT ISSUES / NOTES
+ * S2 needs K with R(K+1) <= Nsplit for an R depending on P only (R ~ (4 K0 Qw)^(3/2)), NOT K = Nsplit/2: the separation x - chiTilde_K >= r0 > 0 is relative (K0 vs 5/2 constants in chiSh_sizes).
+   In the assembly take K1 := floor(Nsplit/R) - 1 (>=2 for c large) and M := 2R/nu0 (so c <= M K1).  S3 (3) then gives O(1/(k0-1)) = O(R/(nu0 c)) with k0 = K1+1, still O(1/c).  S1t (tiny sites k <= K1) only gets smaller.
+ * d: E6 supplies |d| <= D c^(-4/3) log c; tip_sum_rule needs |d| <= Dd c^(-1/3): take Dd = D (c^(-4/3) log c <= c^(-1/3) for c large).
+ * E6 constants: floor constant C is chosen after P0 (before P, C_buf, d, D): all our constants depend on P only (via K0, Cz, Q, ...), fine.
+
+# S8 ASSEMBLY PLAN (exact statements, in order)  [NOT started; est 1500-2500 lines, 6-10 modules]
+ Fixed: P (UpperParams), c >= c1, d with |d| <= D c^-4/3 log c, x >= xsplit; N = Nsplit; a~ = aTilde x (aTilde_spec: chiTilde a~ = x, a~ >= N); n := round(a~) (so x in cell n: chiTilde(n-1/2) <= x <= chiTilde(n+1/2),
+ by strict mono); n >= N >= 6, 2 amin <= n for c large; j := floor(c/log c) (3 <= j, j+1/2 <= n/2); K1 as above.
+ Excluded set: x = chiTilde n (cos(2 pi vs) = 1) -- handled by continuity (Step G).
+ A. uProf_potential (UpperE6Pot): u e^{cL} = ||F_delta(iy)|| r e^{-Theta(x)}, r = BD(x) >= 0 real.  [DONE]
+ B. thetaPot_split (UpperE6Quant): Theta = Ttip + 2 int_{Ioi 1} f(chiSh a) da,  Ttip = int_{Ioc xi* (chiSh 1)} 2 Mc' f.  [DONE]
+ C. log r:  r = T_{chi1}(x) prod_{k>=2} Q(chiTilde_k, eps'_k, x)  (BD def; blaschkePairQ).  NEED a lemma  `log_BD`:  log r = f(chi1) + sum'_{k>=2} log Q_k  with Q_k = real pair factor; for the FLOOR only the comparison
+    r >= BDw(e) (bd_ge_comparison [DONE]) with e_k := widths of the comparison comb (e_k = eps_{II,k}); for the TWO-SIDED clause need both directions, i.e. e_k = eps'_k.
+    Each log Q_k = 2 f(chiTilde_k) + log(1 + e_k'^2 / (x - chiTilde_k)^2 ...)-type correction (blaschkePairQ real-axis formula, UpperE6Euler/hole_sum_asymp use it).  [pair-factor formula: check blaschkePairQ_real in UpperE6Real/Euler]
+ D. split the index set:  {1} | 2..K1 | K1+1..n-j-1 | hole |m|<=j | n+j+1..inf.
+    D1. {1}+{2..K1}: tip_sum_rule (S2) [DONE]: f(chi1)+2 sum_{2..K1} f(chiTilde_k) = Ttip + 2 int_1^{K1+1/2} f(chiSh) - (3/2) f(xi*) + epsTip + O(1/c).
+    D2. {K1+1..n-j-1}: s3_chiTilde (3) with k0 = K1+1, gives |sum cellR| <= K/K1; cellR x s k = f(s k) - int_{k-1/2}^{k+1/2} f(s a) da (check cellR def): so 2 sum_{K1+1}^{n-j-1} f(chiTilde_k) = 2 int_{K1+1/2}^{n-j-1/2} f(chiTilde_a) da + O(1/c).
+        (the middle block j<|m|<=L=(n-1)/2 of s3_chiTilde (1) with M=j: K(1/j + (1+log n)/n + n s1n^2 + s1n) = O(log c / c) -- this covers n-L..n-j-1 and n+j+1..n+L; (3) covers K1+1..n-L-1.  NOTE the two ranges must be stitched: (3) up to n-L-1, (1) from j+1..L.)
+    D3. hole: hole_glue (UpperE6HoleGlue) with M = j, Wb = w_n/s1n^2 <= c0:  2(F n + sum_{m<=j}(F(n+m)+F(n-m))) - 2 int_{n-j-1/2}^{n+j+1/2} F + pair sum + log(1+ (w_n/s1n^2)/vs^2) = log 2 + log(cosh(2 pi sqrt W) - cos(2 pi vs)) + O(log c / c),
+        W = w_n/s1n^2, vs = (chiTilde n - x)/s1n.  The 'pair sum' and heights: need eps'_k = sqrt(w_k)/... relation; see hole_glue docstring (theta-hyps of hole_sum_asymp, the S1h-vs-wSharp mismatch (theta) is 0 for k>2N or theta == 0).
+    D4. right tail k >= n+L+1: s3_chiTilde (2): summable, |tsum cellR| <= K/n;  sum_{k>=n+L+1} f(chiTilde_k) = int_{n+L+1/2}^inf f(chiTilde_a) da + O(1/n).
+    D5. glue the integrals: 2 int_{K1+1/2}^inf f(chiTilde_a) da  (the three blocks of D2-D4 + the hole integral combine to exactly this)  and
+        s5_chiTilde (S5): | int_{K1+1/2}^{2N} (f(chiTilde) - f(chiSh)) | <= K log c / c  (a0 = K1+1/2 >= nu0 c/4 needs K1 >= nu0 c /4 - 1/2: with K1 ~ N/R this FAILS for R > 4: S5 hypothesis is a0 >= nu0 c/4.
+        => FIX NEEDED: either re-run s5_chiTilde with a0 >= nu0 c / (2R) (its proof uses a >= nu0 c/4 only through rate_num/rate_den constants B1 = 4/nu0 + (nu0/4)^(-1/3): replace 1/4 by 1/(2R) -- constants change, proof unchanged), or choose R <= 2 (not possible in general).  This is the FIRST thing to do in S8.
+        For a > 2N chiTilde = chiSh exactly.
+ E. total:  log(r e^{-Theta}) = [-(3/2) f(xi*) + epsTip] + log 2 + log(cosh(2 pi sqrt W) - cos(2 pi vs)) + O(c^-1 log c)  [+ S1t/S1h height-correction terms, see G'].
+    exp: r e^{-Theta} = 2 T_{xi*}(x)^{-3/2} e^{epsTip} (cosh - cos)(1 + O(c^-1 log c)),  e^{epsTip} = (1+epsTip)(1 + O(c^{-4/3})) (|epsTip| <= C c^{-2/3}).
+    combAmp = 2 ||F_delta(iy)|| T^{-3/2} (Goal 3 normalisation): u e^{cL} = combAmp (1+epsTip) (cosh(2 pi sqrt W) - cos(2 pi vs)) (1 + O(.)).
+ F. phase: vs vs a~: NEW small lemma `vs_phase`: |cos(2 pi vs) - cos(2 pi a~)| <= C/c: x = chiTilde(a~), a~ in [n-1/2, n+1/2], Taylor of chiTilde at n with ScaleHyp.b2 (|s2| <= C0 s1/n):
+    |vs + (a~ - n)| = |(chiTilde n - chiTilde a~)/s1n + (a~ - n)| <= C0 (a~-n)^2/(2n) <= C0/(8 n);  and n >= N >= nu0 c/2.  Then cos_frac_sub + mc_chiTilde/aTilde_spec: cos(2 pi vs) = cos(2 pi Mc x + pi/2) + O(1/c);
+    for the floor: cos(2 pi (a~ - floor a~)) = cos(2 pi a~) exactly (cos_frac_sub's first step).
+ G. heights: cosh(2 pi sqrt W) with W = pair weight at n  vs  1 + coshm1II P c x = 1 + Rdel/(1+epsTip) + Cbuf Rdel c^-1 log c: this is S1h (heights comparison eta_k^2 - eta_II,k^2 in [0, C c^-1 log c], k in (K1, N]) -- NOT IN TREE:
+    needs  Ups_k = 1/(1+epsTip(chiTilde_k)) (1 + O(c^-4/3)), q_sub bound, R(chiTilde_k) vs R(chiSh_k), R lower bound, CIlin absolute.  This is the largest remaining analytic input after S8's glue; it also enters the FLOOR
+    (monotone comparison needs eps'_k >= eps_{II,k}).  For k > N (continuum heights) eps'_k = eps_{II,k} exactly (design); for K1<k<=N the Cbuf term supplies the sign.
+ H. continuity step (excluded x = chiTilde_n): both sides continuous in x (u e^{cL} real analytic on [xi*, inf); RHS: epsTip, coshm1II, Mc, cos(2 pi frac a~) = cos(2 pi a~) with a~ = chiTilde^{-1}(x) continuous
+    (inverse of a continuous strictly increasing function: aTilde_spec + strictMono)); the error bound is uniform in x => passes to the limit on the discrete excluded set (closure of the complement).
+ I. floor_of_comparison (UpperE6Floor) with X := combAmp-type RHS lower bound gives the floor clause with the same ingredients (only 'lower' direction of D3/D2/D4 needed: all two-sided here).
+ ORDER OF WORK: (1) generalise s5_chiTilde to a0 >= nu0 c/(2R) [small]; (2) vs_phase [small]; (3) log_BD / pair-factor lemma (C) [medium; check UpperE6Euler/Real for the exact pair formula];
+ (4) the stitching D2-D4 (cellR sums to integrals; ranges K1+1..n-L-1 | n-L..n-j-1 | hole | n+j+1..n+L | n+L+1..inf) [medium-large];
+ (5) S1h heights (G) [large]; (6) assembly E + exp/log + normalisation [medium]; (7) continuity H [medium].
