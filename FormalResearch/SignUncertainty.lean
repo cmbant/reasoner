@@ -292,6 +292,10 @@ public import FormalResearch.SignUncertainty.FctWarpMacBIbp
 public import FormalResearch.SignUncertainty.FctWarpMacBSad1
 public import FormalResearch.SignUncertainty.FctWarpMacBSaddle
 public import FormalResearch.SignUncertainty.FctWarpMacBSad2
+public import FormalResearch.SignUncertainty.FctWarpMacBCut
+public import FormalResearch.SignUncertainty.FctWarpMacBSurg
+public import FormalResearch.SignUncertainty.FctWarpMacBGeo2
+public import FormalResearch.SignUncertainty.FctWarpMacBLeft
 public import FormalResearch.SignUncertainty.CtCfuSeries
 public import FormalResearch.SignUncertainty.CtCfuGerm
 public import FormalResearch.SignUncertainty.CtCfuEven
