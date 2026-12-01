@@ -187,7 +187,7 @@ private lemma airyEnv_on_gap_disc_bounds :
     linarith
   exact ⟨h_env_ge, h_env_le⟩
 
-private lemma gap_disc_disjoint {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) (hkn : k ≠ n) :
+lemma gap_disc_disjoint {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) (hkn : k ≠ n) :
     airyGap k / 4 + airyGap n / 4 < |airyZero k - airyZero n| := by
   have h_ordered : ∀ a b : ℕ, 1 ≤ a → a < b →
       airyGap a / 4 + airyGap b / 4 < airyZero a - airyZero b := by

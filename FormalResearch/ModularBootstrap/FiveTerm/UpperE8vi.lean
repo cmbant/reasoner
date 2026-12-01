@@ -21,6 +21,44 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.Upper.Window
   FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.ModularBootstrap.Upper.Comb
 
+/-- **The first sample, deterministic form**: from the site data (`Cs`) and `λ ≤ 1/(2(C_p Z + 1))`,
+`|Re W(a_1; d)/Ai'(a_1)² + d| ≤ 2 C_p Z |d| λ` (`C_p = 3 C_s + 2(C_s² + C_s)`, `Z` a bound for the partial sums of `k^{-4/3}`). -/
+theorem x1_close (P : UpperParams) {c d Cs Z : ℝ} (hCs0 : 0 ≤ Cs) (hZ0 : 0 ≤ Z)
+    (hZ : ∀ s : Finset ℕ, ∑ m ∈ s, ((1 + 1 + m : ℕ) : ℝ) ^ (-(4 / 3) : ℝ) ≤ Z) (hlam0 : 0 < lam c)
+    (hlam : lam c ≤ 1 / (2 * ((3 * Cs + 2 * (Cs ^ 2 + Cs)) * Z + 1)))
+    (hδ : ∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hε : ∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) :
+    |(Wtip P c d (airyZero 1 : ℂ)).re / airyAi' (airyZero 1) ^ 2 + d| ≤
+      (2 * (3 * Cs + 2 * (Cs ^ 2 + Cs)) * Z) * (|d| * lam c) := by
+  set Cp : ℝ := 3 * Cs + 2 * (Cs ^ 2 + Cs) with hCp
+  have hCp0 : 0 ≤ Cp := by positivity
+  have hlam1 : lam c ≤ 1 := by
+    refine hlam.trans ?_
+    rw [div_le_one (by positivity)]
+    nlinarith only [mul_nonneg hCp0 hZ0]
+  have hfac : ∀ s : Finset ℕ, ∑ m ∈ s,
+      |((airyZero 1 - uSite P.toCutoffParams c (1 + 1 + m)) ^ 2 + epsU P c (1 + 1 + m) ^ 2) /
+        (airyZero 1 - airyZero (1 + 1 + m)) ^ 2 - 1| ≤ Cp * Z * lam c := by
+    intro s
+    calc _ ≤ ∑ m ∈ s, Cp * lam c * ((1 + 1 + m : ℕ) : ℝ) ^ (-(4 / 3) : ℝ) :=
+          Finset.sum_le_sum fun m _ => factor_close (k := 1 + 1 + m) (by omega) hlam0.le hlam1 hCs0 hCs0
+            (hδ (1 + 1 + m) (by omega)) (hε (1 + 1 + m) (by omega))
+      _ = Cp * lam c * ∑ m ∈ s, ((1 + 1 + m : ℕ) : ℝ) ^ (-(4 / 3) : ℝ) := by rw [Finset.mul_sum]
+      _ ≤ Cp * lam c * Z := mul_le_mul_of_nonneg_left (hZ s) (mul_nonneg hCp0 hlam0.le)
+      _ = Cp * Z * lam c := by ring
+  have hmain := first_sample_close (wtip_tail_hyp P c) d (Cp * Z * lam c) hfac
+  have hCZ : 0 ≤ Cp * Z := mul_nonneg hCp0 hZ0
+  have hSle : Cp * Z * lam c ≤ 1 / 2 := by
+    have h1 : Cp * Z * lam c ≤ Cp * Z * (1 / (2 * (Cp * Z + 1))) := mul_le_mul_of_nonneg_left hlam hCZ
+    have h2 : Cp * Z * (1 / (2 * (Cp * Z + 1))) ≤ 1 / 2 := by
+      rw [mul_one_div, div_le_iff₀ (by positivity)]
+      nlinarith only [hCZ]
+    exact h1.trans h2
+  have hexp := exp_sub_one_le (mul_nonneg hCZ hlam0.le) hSle
+  calc |(Wtip P c d (airyZero 1 : ℂ)).re / airyAi' (airyZero 1) ^ 2 + d| ≤ |d| * (Real.exp (Cp * Z * lam c) - 1) := hmain
+    _ ≤ |d| * (2 * (Cp * Z * lam c)) := mul_le_mul_of_nonneg_left hexp (abs_nonneg d)
+    _ = (2 * Cp * Z) * (|d| * lam c) := by ring
+
 /-- **`E8vi`: the first sample of the tapered Airy product** (`|W_D^tip(a_1; d)/Ai'(a_1)² + d| ≤ C |d| (λ + c'^{-1} log c')`). -/
 theorem e8vi : E8vi := by
   obtain ⟨r0, hr0, hS⟩ := site_data
@@ -42,43 +80,22 @@ theorem e8vi : E8vi := by
   have hc1 : 1 ≤ c := hcl1.trans hcl'
   have hc0 : 0 < c := by linarith
   have hlam0 := lam_pos' hc0
-  have hlam : lam c ≤ 1 / (2 * (Cp * Z + 1)) := hcl c hcl'
-  have hlam1 : lam c ≤ 1 := by
-    refine hlam.trans ?_
-    rw [div_le_one (by positivity)]
-    nlinarith only [mul_nonneg hCp0 hZ0]
   obtain ⟨hδ, hε⟩ := hP1c c hcc0 d hd
-  have hfac : ∀ s : Finset ℕ, ∑ m ∈ s,
-      |((airyZero 1 - uSite P.toCutoffParams c (1 + 1 + m)) ^ 2 + epsU P c (1 + 1 + m) ^ 2) /
-        (airyZero 1 - airyZero (1 + 1 + m)) ^ 2 - 1| ≤ Cp * Z * lam c := by
-    intro s
-    calc _ ≤ ∑ m ∈ s, Cp * lam c * ((1 + 1 + m : ℕ) : ℝ) ^ (-(4 / 3) : ℝ) :=
-          Finset.sum_le_sum fun m _ => factor_close (k := 1 + 1 + m) (by omega) hlam0.le hlam1 hCs0 hCs0
-            (hδ (1 + 1 + m) (by omega)) (hε (1 + 1 + m) (by omega))
-      _ = Cp * lam c * ∑ m ∈ s, ((1 + 1 + m : ℕ) : ℝ) ^ (-(4 / 3) : ℝ) := by rw [Finset.mul_sum]
-      _ ≤ Cp * lam c * Z := mul_le_mul_of_nonneg_left (hZ s) (mul_nonneg hCp0 hlam0.le)
-      _ = Cp * Z * lam c := by ring
-  have hmain := first_sample_close (wtip_tail_hyp P c) d (Cp * Z * lam c) hfac
-  have hCZ : 0 ≤ Cp * Z := mul_nonneg hCp0 hZ0
-  have hSle : Cp * Z * lam c ≤ 1 / 2 := by
-    have h1 : Cp * Z * lam c ≤ Cp * Z * (1 / (2 * (Cp * Z + 1))) := mul_le_mul_of_nonneg_left hlam hCZ
-    have h2 : Cp * Z * (1 / (2 * (Cp * Z + 1))) ≤ 1 / 2 := by
-      rw [mul_one_div, div_le_iff₀ (by positivity)]
-      nlinarith only [hCZ]
-    exact h1.trans h2
-  have hexp := exp_sub_one_le (mul_nonneg hCZ hlam0.le) hSle
+  have hmain := x1_close P (d := d) hCs0 hZ0 hZ hlam0 (hcl c hcl') hδ hε
   have ht : 0 ≤ c⁻¹ * Real.log c := mul_nonneg (inv_nonneg.mpr hc0.le) (Real.log_nonneg hc1)
   show |(Wtip P c d (airyZero 1 : ℂ)).re / airyAi' (airyZero 1) ^ 2 + d| ≤ _
   have hM : 2 * Cp * Z ≤ max 1 (2 * Cp * Z) := le_max_right _ _
   have hM0 : 0 ≤ max 1 (2 * Cp * Z) := le_trans zero_le_one (le_max_left _ _)
-  calc |(Wtip P c d (airyZero 1 : ℂ)).re / airyAi' (airyZero 1) ^ 2 + d| ≤ |d| * (Real.exp (Cp * Z * lam c) - 1) := hmain
-    _ ≤ |d| * (2 * (Cp * Z * lam c)) := mul_le_mul_of_nonneg_left hexp (abs_nonneg d)
-    _ = (2 * Cp * Z) * (|d| * lam c) := by ring
+  calc |(Wtip P c d (airyZero 1 : ℂ)).re / airyAi' (airyZero 1) ^ 2 + d| ≤ (2 * Cp * Z) * (|d| * lam c) := hmain
     _ ≤ max 1 (2 * Cp * Z) * (|d| * lam c) := mul_le_mul_of_nonneg_right hM (mul_nonneg (abs_nonneg d) hlam0.le)
     _ ≤ max 1 (2 * Cp * Z) * (|d| * (lam c + c⁻¹ * Real.log c)) := by
         apply mul_le_mul_of_nonneg_left _ hM0
         exact mul_le_mul_of_nonneg_left (by linarith only [ht]) (abs_nonneg d)
     _ = _ := by ring
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.x1_close' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms x1_close
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8vi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
