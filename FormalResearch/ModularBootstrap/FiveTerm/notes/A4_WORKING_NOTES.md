@@ -216,21 +216,17 @@ Proved, all guarded `[propext, Classical.choice, Quot.sound]`, no sorry, modules
   `LowCore := ∃ R, 0<ν0max ∧ ∀ P0 ok0, ∀ n0s ≥ 2, ∃ CIlow, ∀ P over P0, R.ok P → P.n0 = n0s → CIlow ≤ P.CI → ∀ D>0, ∃ cmin, ∀ c ≥ cmin, ∀ d, |d|≤…, ∀ x, chi1 ≤ x → x ≤ xsplit → (|a1|+|a2|)/2 ≤ κσ̂ x → κσ̂ x ≤ (|a_{n0s}|+|a_{n0s+1}|)/2 → ĥ ≤ u`.
   Quantifier order vs A4Core: C (E8cellLow), K, Cτ, cS, C_E4 depend on P0 only; CIlow on n0s; commits 78efea93 + this.  CIlow is a function of n0s chosen AFTER the Mid n0^* (so C_I^{low} := max(ciLow(n0^*), Mid's C_I)); no circularity because K, C, cS, Cτ do not depend on C_I.
 
-## Status after run 9 / next steps (rewritten in place)
-Run 9 (branch `lean-fiveu-a4`; commits 6fe924c0 .. bce27ee2).  All guarded `[propext, Classical.choice, Quot.sound]`, built, imported in `ModularBootstrap.lean`.
-* `UpperA4MidShift` (`prod_shift_airy`): `∏_{[2,L]}(1+e_k/(-v'-a_k)²) ≤ exp(2δe_n/ρ³ + 128 E_b δ (n+1)) ∏(1+e_k/(-v-a_k)²)` given `|v-v'| ≤ δ`, both `≥ ρ` from `|a_n|`, both
-  `≥ Δ_k/4` from `|a_k|`; far sum from `airyZero_abs_sub_ge` (`1.8|n-k| max^{-1/3}`) and `sum_Ioo_inv_sq_le`.
-* `UpperA4MidGeom`: `site_dev` (Taylor of `κ s` at `n+m`, `K0g = 400000(1+e^{400000})`), `vor_gap`, `cell_near` (Voronoi cell within `5σ/8` of `|a_n|`), `curve_ends`,
-  `overflow_geom` (clamp `v'`, `|v-v'| ≤ 2K0gσ/n`, both `≥ 3σ/8` from `|a_n|`), `far_dist`, `eul_shift` (Euler factor changes by `≤ exp(4πτ)`).
-* `UpperA4MidOv.mid_pt_ov` (whole Voronoi cell, `v ≠ |a_n|`; `Eov` absorbed in `λ n^{-1/3}` and `|v-|a_n|| n^{-2/3}`; outputs `(n1, A+Cov, B, B0, Ea+Cov3)`),
-  `UpperA4MidAll.mid_pt_all` (node by `mid_node`; `n1 := max n1o 2`).
-* `UpperA4MidAux` (`slot_mid`, `wtip_re_nonneg_cell`), `UpperA4MidShell.e8cellMid : UniformEstBuf E8cellMid` (`C = 1 + 2(A+B0+Ea) + n1²`, `C' = 2BCθ(1+Kn)`; gate failure and `n < n1` both give
-  `cellRelErr ≥ 1`, closed by `X ≥ 0`, `Re W ≥ 0`), `UpperA4Cell8.e8cell : E8cell` (`UniformEstBuf.and` + monotonicity lemmas `first_mono, low_mono, mid_mono`).
-No contract or paper issue found in run 9.  Shell note: `e8cellMid` needs `c ≥ c(ε ≤ 1/(16(K+1)))` (`Kε ≤ 1/16`) for `Re W ≥ 0` (`low_pt` gate `4(...) ≤ 1/4`).
-STILL TO DO:
- (α) prefactor bridge (Mid cells): `PrefA4(x) · AbaseWtip d v · coshm1_n/2` against the E4 negative part `Cpre c^{1/3} M(v,τ)` (`coshm1_n = Υ_n[R(1-e^{-2^{2/3}τ|a_n|}) - q_sub + C_I(...)]`),
-   with `Ks = langerK x ξ_* - log(π/(2√2))`, `Fexact`, `σ/σ̂ = 1+O(c^{-1}/τ̂)`, `Υ_n exp(-tip)|a_n|/(|a_n|-|a_1|) ≡ 1`; plus `Cpre ≥ c_0` (`UpperA4CpreLower.cpre_lower`).
-   Then the Mid comparison `½ PrefA4 · X(1-cellRelErr) ≥ negative side` on `n0 < n ≤ N` (complete the square, `Ai²` term from E4b line 3), and the assembly `A4Core`
-   from cell 1 (`cell1_core`), Low (`low_core`), Mid, merging ranges with `mergeR`, `n0s := n0^*`, `CIlow := max(ciLow(n0^*), Mid's CI)`.
- Next concrete step: state `MidBridge` as a Prop (explicit identity/inequality `PrefA4 x * (v^{-1/2}/π * pref d v) ≥ (1-err) Cpre c^{1/3} 2^{-1/3} √π v^{-1/2}/Υ_n`) from the definitions of
-   `PrefA4`, `Cpre`, `Upsilon`, `coshm1` (UpperDesign) and prove it by the tip-exponent identity (`UpperA5Skeleton.tip_exponent_eq`-type), before the Mid comparison.
+## Status after run 10 / next steps (rewritten in place)
+Runs 1-9: see above (cell 1, Low, `E8cell` proved).  Run 10 (commit 26fcf232): `UpperA4MidBridge` (built, imported after `UpperA4Cell8`), guards ok:
+* `prefA4_eq`: `PrefA4 x = 2π (κ τ(x)/λ)^{3/2} · combAmp δ x · exp(-D(x))`, `D = (|a_1|λ/κ) ∂_y𝒦(x,ξ_*)` (exact; `Fexact = ‖F_δ(iy)‖` for x>ξ_*, `ks_factor`, `TXi_eq_tanh`).
+* `prefA4_mul_upsilon`: `PrefA4 x · Υ_k(x) = 2π(κσ)^{3/2} combAmp (1-|a_1|/|a_k|)` (tip exponent cancels exactly, via `upsilon_cancel`).
+* `bridge_mid`: `PrefA4 · AbaseWtip d v · Υ_n = 2 combAmp · ρ`, `v = κσ̂`, `ρ = (σ/σ̂)^{3/2} v(1-|a_1|/|a_n|)(v-|a_1|-d)/(v-|a_1|)²` (exact; NB `½ PrefA4·Abase·coshm1 = combAmp·ρ·[bracket]`, factor 2 matches E4's band clause).
+* `bridge_mid_lower`: `2 combAmp (1 - 3η/2 - e1 - e2) ≤ PrefA4·Abase·Υ_n`, `η = |σ̂-σ|/σ̂ (= |Ψ_δ|/(cτ̂), sigmaHat_sub)`, `e1 = |a_1||v-|a_n||/(|a_n|(v-|a_1|))`, `e2 = |d|/(v-|a_1|)`; `rho_lower`, `ratio_pow_lower`.
+NOT in the bridge (still to do for the Mid comparison): (i) `combAmp(x)Rdel(x)` at the point `x` vs `Rdel(χ̃_n)` (heights are at `χ̃_n`, band clause is at `x`): use the band clause at `x_n = χ̃_n` (there `κσ̂(x_n) = |a_n|` exactly, θ=1 for n ≤ N) + `|Cpre'| ≤ C` (E4) + combAmp(x)/combAmp(x_n) = 1+O(cell) (needs a derivative bound for ‖F_δ(iy)‖T^{-3/2}; not in any E-clause, not found);
+(ii) `Υ_n` is at `χ̃_n`, `PrefA4` at `x`: `D(x)-D(χ̃_n)` (derivative of `1/τ + sinh` terms); (iii) `τ_reg(a(x))` vs `τ_reg(a(χ̃_n))` in `1-e^{-2^{2/3}τ|a_n|}` vs `M`'s `1-e^{-2^{2/3}τ v}`.
+## BLOCKER for the Mid comparison (reported to lead): `C'` of `E8cellMid` is circular in `C_I`
+The Mid deficit is `cellRelErr·X`, containing `C' c^{-1}log c/(|n-N|+1)·X`, `X ≈ combAmp·Υ... R(1-e)` (n=N: no decay).  The gain is the buffer term of `coshm1`, `C_I R(1-e) c^{-1}log c` (times the same prefactor), so one needs `C_I ≥ C + C'(P)`.
+But `C'` is quantified AFTER `P` (UniformEstBuf) and in the proof `C' = 2 B Cθ (1+K_n)`, `Cθ = 4 bridgeK(Cb) e^{2Cm}(Q+1) + Cwm`, `Cwm = 4 max(Cmc(P), Chc(P))`, with `Cmc(P)` the constant of `mid_close` (`|η_k²-η♯_k²| ≤ Cmc c^{-1}log c`), which is after `P` and grows with `C_I` (the C_I-buffered mid heights vs the C_buf-buffered sharp ones differ by `≍ (C_I-C_buf) c^{-1}log c`).  So `C' ≥ (const ≫ 1)·Cmc(P) = Θ(C_I)`: `C_I ≥ C'(P)` is not achievable by taking `C_I` large; the contract alone gives no bound.  Not a Lean issue: the A4Core order (CIlow before P, all `P.CI ≥ CIlow`) cannot be met.
+All other Mid error terms are fine: `C(n^{-2}+λn^{-1/3}+c^{-1}log c+|v-|a_n||n^{-2/3})` are `P0`-constants absorbed by `C_I R(1-e)(k^{-2}+c^{-1/3}k^{-2/3}+λk^{-1/3}+c^{-1}log c)`; `Cλ n^{2/3}/(n-n0)` needs `C_I ≥ C n0` (fine, C_I after n0*, `C` is P0-only).
+SUGGESTED REPAIR (lead's decision; contract file): the intended TeX mechanism is `C_buf ≥ C_b` (A4Core already has `Cb`): state `E8cellMid`'s bracket with the buffer constant `C_buf` in place of `C_I` in `coshm1` (heights are monotone in the buffer, `C_buf < C_I`, so the lower bound for W stays true) and without the `C'/(|n-N|+1)` term (the interpolation weight is then the C_buf formula on both sides of N, constants `P0`-only); the comparison then uses `C_buf ≥ Cb(P0) ≥ C + ...` and `C_I` only for `n ≤ n0` cells and `n0 < n` near n0 (`C_I ≥ C n0`).  Needs re-running `e8cellMid` (UpperA4MidShell, `mid_pt_all` with a `C_buf`-weight) and `bridge_global`/`mid_close` with the lower-buffer comparison.
+Remaining plan after the repair: (1) points (i)-(iii) above; (2) Mid comparison (`cellRelErr` vs E4 negative part, `Ai²` term from E4b line 3, `cpre_lower`); (3) `A4Core` assembly (`mergeR`, `n0s := n0*`, `CIlow := max(ciLow n0*, Mid's C_I)`, cells ≥2 by `window_cell`), `a4_regionI`.
