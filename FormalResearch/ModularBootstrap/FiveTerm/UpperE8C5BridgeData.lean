@@ -170,4 +170,89 @@ theorem etaSharp_N_bounds (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃
 #guard_msgs (whitespace := lax) in
 #print axioms etaSharp_N_bounds
 
+/-- `g ≤ η♯_k²` for `N_split ≤ k ≤ 2 N_split`, with `g` depending on `P_0` only (and `η♯_k² ≤ 1`). -/
+theorem etaSharp_high_bounds (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ g : ℝ, 0 < g ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+      ∀ k : ℕ, Nsplit P0 c ≤ k → k ≤ 2 * Nsplit P0 c → g ≤ etaSharp P c (k : ℝ) ^ 2 ∧ etaSharp P c (k : ℝ) ^ 2 ≤ 1 := by
+  obtain ⟨Kw, c1w, hKw, hc1w, hw⟩ := chiTilde_eps_lower P0 hν
+  have hν0 := P0.ν0_pos
+  set e0 : ℝ := (P0.ν0 / (2 * kTip)) ^ (2 / 3 : ℝ) with he0
+  have he00 : 0 < e0 := by have := kTip_pos; positivity
+  set ρ0 : ℝ := e0 / Kw with hρ0
+  have hKw0 : 0 < Kw := by linarith
+  have hρ00 : 0 < ρ0 := by positivity
+  obtain ⟨y1, hy1, hy1c⟩ := coshm1II_lower hρ00
+  obtain ⟨KA, hKA, hepsT⟩ := epsTip_le
+  obtain ⟨B, Kw', hB, hKw', c1t, hc1t, htd⟩ := tilde_derivs P0 hν
+  obtain ⟨cl, hcl, hlam⟩ := lam_le_of_large (show 0 < ρ0 / KA by positivity)
+  refine ⟨2 * (y1 / (1 + y1)) / (4 * π ^ 2), by positivity, fun P hP => ?_⟩
+  subst hP
+  obtain ⟨cb, hcb, hb⟩ := ell_le_eps (show 0 < 1 / (4 * P.Cbuf) by have := P.one_le_Cbuf; positivity)
+  have hKp := P.Kδ_pos
+  refine ⟨max (max (max c1w c1t) (max cb (2 / P.ν0))) (max cl ((8 * P.Kδ) ^ 2 + 1)), le_trans hc1w
+    ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))), fun c hc k hkN hk2N => ?_⟩
+  simp only [max_le_iff] at hc
+  obtain ⟨⟨⟨hcw, hct⟩, hcb', hcN⟩, hccl, hc8⟩ := hc
+  have hc1 : 1 < c := lt_of_lt_of_le (lt_add_of_pos_left 1 (by positivity)) hc8
+  have hc0 : 0 < c := by linarith
+  have hδ0 := delta_pos P.toCutoffParams hc1
+  have hδ4 := delta_le_quarter P.toCutoffParams hc8
+  have hNge := nsplit_ge P.toCutoffParams hcN
+  have hkNr : (Nsplit P.toCutoffParams c : ℝ) ≤ k := by exact_mod_cast hkN
+  have hk2Nr : (k : ℝ) ≤ 2 * (Nsplit P.toCutoffParams c : ℝ) := by exact_mod_cast hk2N
+  have hN1 : (1 : ℝ) ≤ (k : ℝ) := le_trans hNge.1 hkNr
+  have hNk : (k : ℝ) ≤ kTip / 4 * c := by
+    have : (Nsplit P.toCutoffParams c : ℝ) ≤ P.ν0 * c := Nat.floor_le (by positivity)
+    nlinarith only [this, hν, hc0, hk2Nr, kTip_pos]
+  have hρN : ρ0 ≤ chiTilde P.toCutoffParams c k - xiStar := by
+    rw [hρ0, div_le_iff₀ (by linarith : 0 < Kw)]
+    have h1 := hw c hcw _ hN1 hNk
+    have h2 := lam_mul_pow_ge P.toCutoffParams hcN
+    have h3 : (Nsplit P.toCutoffParams c : ℝ) ^ (2 / 3 : ℝ) ≤ (k : ℝ) ^ (2 / 3 : ℝ) :=
+      Real.rpow_le_rpow (by positivity) hkNr (by norm_num)
+    have h4 : lam c * (Nsplit P.toCutoffParams c : ℝ) ^ (2 / 3 : ℝ) ≤ lam c * (k : ℝ) ^ (2 / 3 : ℝ) :=
+      mul_le_mul_of_nonneg_left h3 (by unfold lam lambdaComb; have := kTip_pos; positivity)
+    unfold epsA at h1
+    nlinarith only [h1, h2, h4, he0]
+  have hℓ : P.Cbuf * (c ^ (-1 : ℝ) * Real.log c) ≤ 1 / 4 := by
+    have h := hb c hcb'
+    rw [le_div_iff₀ (by have := P.one_le_Cbuf; positivity)] at h
+    linarith only [h]
+  have hx : xiStar < chiTilde P.toCutoffParams c k := by linarith only [hρN, hρ00]
+  have hYp := (coshm1II_facts P hc1 hx hδ0 hδ4).1
+  obtain ⟨t1, t2, t3, -, -, hav⟩ := htd c hct
+  have hxle : chiTilde P.toCutoffParams c k ≤ xiStar + 1 :=
+    (hav _ hN1 (by linarith)).2.1
+  have heps : epsTip c (chiTilde P.toCutoffParams c k) ≤ 1 := by
+    have h1 := hepsT c hc0 _ hx (by linarith)
+    refine h1.trans ?_
+    have h2 := hlam c hccl
+    have h3 : KA * lam c / (chiTilde P.toCutoffParams c k - xiStar) ≤ 1 := by
+      rw [div_le_one (by linarith)]
+      have e : KA * (ρ0 / KA) = ρ0 := by field_simp
+      have := mul_le_mul_of_nonneg_left h2 hKA.le
+      linarith only [this, e, hρN]
+    exact h3
+  have hYl := hy1c P c _ hc1 hδ0 hδ4 (by linarith only [hρN]) heps
+  have hY2 := coshm1II_le_two P hc1 hx hδ0 hδ4 hℓ
+  set Y := coshm1II P c (chiTilde P.toCutoffParams c k) with hYdef
+  have hes : etaSharp P c (k : ℝ) ^ 2 = Real.arcosh (1 + Y) ^ 2 / (4 * π ^ 2) := by
+    unfold etaSharp; rw [div_pow, mul_pow]; ring
+  have hpi := Real.pi_gt_three
+  refine ⟨?_, ?_⟩
+  · rw [hes]
+    refine div_le_div_of_nonneg_right ?_ (by positivity)
+    refine le_trans ?_ (arcosh_sq_ge hYp)
+    rw [mul_div_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+    rw [div_le_div_iff₀ (by linarith) (by linarith)]
+    nlinarith only [hYl, hy1]
+  · rw [hes, div_le_one (by positivity)]
+    have := arcosh_sq_le_25 hYp hY2
+    nlinarith only [this, hpi]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.etaSharp_high_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms etaSharp_high_bounds
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE8
