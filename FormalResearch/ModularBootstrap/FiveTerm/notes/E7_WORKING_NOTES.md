@@ -8,7 +8,8 @@ Statement: `def E7` (`UpperEstimates.lean` l.365-396).  Window `I = [x_-, x_spli
 |---|---|---|---|
 | E7.0 | `UpperE7Shell` | `E7Body`, `e7_iff`, `e7Body_of_log_ratio` | DONE (built, guard ok) |
 | E7.1 | `UpperE7Sites` | `uSite_eq_chart` (`u_k = -κσ̂(χ̃_k)`, 2≤k≤2N), `u1_eq_chart` (`a_1-d = -κσ̂(χ'_1)`), `Sfun_eq_of_le` | DONE (built, guard ok) |
-| E7.2-E7.10 | below | everything analytic | planned |
+| E7.2a | `UpperE7Chart` | `firstFac`, `uProf_eq_all` (`B_D = t·r`, `u = Re Ee · t · r` for every real x, incl. x ≤ χ'_1) | DONE (built, guard ok) |
+| E7.2b-E7.10 | below | everything else (E7.2b: `σ̂` strictly increasing on I incl. lobe, `Tred` continuity/positivity) | planned |
 
 ## 1. KEY REDUCTION (done, E7.0): E7 is a statement about ONE function `E_win`
 Only `Esm + Xi` enters the identity; the other clauses are bounds on `Esm`, `Xi`.  Take `Esm := E_win(ξ_*)` (a constant) and
