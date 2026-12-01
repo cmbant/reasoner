@@ -205,3 +205,25 @@ UpperE6Smooth: combHt_deriv_bound (|combHDeriv z - 1/z| <= pi), combHt_second_bo
  (ii) cells k with s != x on the cell: cell_remainder-type bound |cellR_h| <= (C s1_max^2 + C s1/a)/12 (use `cell_remainder` with f=h_x; HasDerivAt of
  h_x∘s from realLogT_hasDerivAt and d/dy log|x-y| = 1/(y-x)); (iii) the (<=1) cell containing a* (s a*=x): h continuous at x (H(z)->log(pi/2),
  tanh w/w -> 1) + piecewise MVT => |h(s_k) - int_cell h∘s| <= 2 sup|h'| * s1_max; total over the 2M+1 hole cells O(M s1^2 + M s1/n + s1).
+
+# ===== Run 6 (LowerHyp for chiTilde; S3 headline; h-part over the hole) =====
+Commits on lean-fiveu-e6 (all `lake build` OK, guards OK, umbrella imports added, umbrella not built):
+- UpperE6Low: `lower_small` (a in [amin,2N]: ratio clause of taper_deriv once a>=4Cd+1 gives chi~'>=xj1/2; chiSh_sizes a*xj1>=eps/K; taper_zeroth
+  gives chi~-xi*<=(5/2+2Cz)eps), `mc_growth` (Mc(v)-Mc(u)>=C^-1 c(1+u)(v-u) from deriv>0 => differentiable, Convex.mul_sub_le_image_sub_of_le_deriv),
+  `lower_large` (a>2N: chi~=chiSh near a, y0=chiSh(2N)<=y by minimality, y0-xi*>=K^-1 min 1 (nu0/kTip)^2 via epsA_ge so ray_bounds apply;
+  D<=2: a>=2N>=nu0 c; D>2: two mc_growth steps through z=(y+y0)/2), headline `lowerHyp_chiTilde` : exists b amin c1, forall c>=c1, LowerHyp chiTilde chiTilde' b amin.
+- UpperE6S3: `s3_chiTilde` (K amin c1; for c>=c1, x>xi*, n>=6, 2amin<=n, x in cell n): (1) mid_near bound K(1/j+(1+log n)/n+n s1n^2+s1n) for 1<=j<=L=(n-1)/2;
+  (2) right tail summable, |tsum| <= K/n; (3) forall k0>=2, |sum_{k0..n-L-1} cellR| <= K/(k0-1).  NO left split was needed: TeX K1 = floor(N_split/2) ~ nu0 c/2, so
+  k0=K1+1 gives O(1/c) directly from s3_far (the doubling split in Run 5 is moot; it would only give n^-2/3 k0^-1/3 anyway since f' s'' does not telescope better).
+  Use with k0=K1+1 and n>=N_split-ish (then n-L-1 ~ n/2 >= K1 so the left sum is (nearly) empty/small; if n-L-1<k0 the Icc is empty).
+- UpperE6HFun: hfun x y = realLogT x y - log|x-y| (= Hf|x-y|+combH(x+y), Hf z=combH z-log z), Dh, D2h, hfun_hasDerivAt (y!=x), dh_bounds
+  (|Dh|<=pi+1/(x+y), |D2h|<=CH+C/(x+y)^2), Hf_lip, combH_lip, hfun_lip (Lipschitz pi+1/xi* ACROSS y=x, x>=xi*), hfun_ext (Lipschitz extension G on R via LipschitzOnWith.extend_real).
+- UpperE6HHole: cellRG, lipG_continuous, GS_intervalIntegrable, s_lip_near, cellRG_lip (central cells), cellRG_outer (s!=x on cell: Peano, KA(s1n^2+s1n/n)),
+  hole_identity (hole sum of G∘s = sum of cell remainders), headline `h_hole C0` : exists K, forall ScaleHyp, s>0, x>=xi*, n>=3, M+1/2<=n/2, x in cell n:
+  exists G continuous, G=hfun x off x, IntervalIntegrable G∘s, |G(s n)+sum_{m=1}^M(G(s(n+m))+G(s(n-m))) - int_{n-M-1/2}^{n+M+1/2} G∘s| <= K(M s1n^2+M s1n/n+s1n).
+  Also s_strictMono, int_hfun_eq (int hfun∘s = int G∘s on any [a,b]⊂[1,∞)), hfun_s_intervalIntegrable.
+ASSEMBLY NOTE for the hole: realLogT x (s k) = log|x - s k| + hfun x (s k); at nodes with s k = x hfun is junk (0) while G(x) is the Lipschitz limit.  Nodes are assumed
+ != x in the final theorem (zero_hole assumes cos(2 pi vs)!=1; additionally need s(n±1)!=x or treat via G with log|.| factor exact).  Then
+ sum realLogT - int realLogT = (1/2)(zero_hole g-sum - int g) + (h_hole sum - int G∘s) where g=log((s-x)^2).  Constant: 1/2 * log(4 sin^2 pi vs) + log... see Goal 3 section.
+NEXT: (a) glue lemma: hole total = zero_hole + h_hole + hole_sum_asymp (pairs) giving O(M s1^2+M s1/n+s1+ 1/M + K(1+log n)/n) with M=j=c/log c, s1n=O(1/c): total O(c^-1 log c);
+ (b) S5 (not started; plan in Run 2 table: split at |a-a~|=2, f'-weighted); (c) S2, S6.
