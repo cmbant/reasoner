@@ -113,7 +113,8 @@ theorem width_weight : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∃
   refine ⟨max Cm (K + K ^ 2), le_trans hCm (le_max_left _ _), fun P hP hKδ hCI => ?_⟩
   subst hP
   obtain ⟨Cmc, c1mc, hCmc, hc1mc, hmcc⟩ := hmc P hνc' hKδ hCI
-  obtain ⟨Chc, c1hc, hChc, hc1hc, hhc⟩ := high_close P hν10
+  obtain ⟨Chc, hChc, hhcu⟩ := high_close P.toCutoffParams hν10
+  obtain ⟨c1hc, hc1hc, hhc⟩ := hhcu P rfl
   refine ⟨4 * max Cmc Chc, max (max (max (max c1m c1s) (max c1c c1e)) (max c1x c1mc))
     (max (max c1hc (4 / P.ν0)) (max (4 * a0 / P.ν0) (2 * ((P.n0 : ℝ) + 1) / P.ν0 + 1))),
     by positivity, le_trans hc1m (le_trans ((le_max_left _ _).trans (le_max_left _ _)) ((le_max_left _ _).trans (le_max_left _ _))), fun c hc => ?_⟩
