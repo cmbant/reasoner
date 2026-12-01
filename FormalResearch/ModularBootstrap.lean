@@ -312,6 +312,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiDet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiBound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartD2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauLip
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartD3
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauLip2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
