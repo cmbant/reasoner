@@ -450,4 +450,61 @@ theorem budget_H1 (K0 Kp Kn M CI : ℝ) (hCI : 16 * K0 ≤ CI) (hCIp : 0 < CI) :
   have b0 : K0 * eb ≤ CI / 16 * eb := mul_le_mul_of_nonneg_right (by linarith only [hCI]) eb0
   nlinarith only [hT, b0, b1, b2, b3, eb0]
 
+
+/-- **`amp ≥ K_amp c/n`**: from the band clause `Φ ≤ (1+ε) amp R` (`ε ≤ 1/2`), `Φ ≥ K_c c^{1/3} v^{-1/2}`, `v ≤ K_v n^{2/3}` and
+`R ≤ K_R c^{-2/3} n^{2/3}`. -/
+theorem amp_lower {amp R Φ ε Kc c v nr Kv KR : ℝ} (hc : 0 < c) (hnr : 0 < nr) (hε : ε ≤ 1 / 2) (hε0 : 0 ≤ ε)
+    (hΦ : Φ ≤ (1 + ε) * (amp * R)) (hΦ0 : Kc * (c ^ (1 / 3 : ℝ) * v ^ (-(1 / 2) : ℝ)) ≤ Φ)
+    (hv : v ≤ Kv * nr ^ (2 / 3 : ℝ)) (hv0 : 0 < v) (hKv : 0 < Kv) (hR : R ≤ KR * (c ^ (-(2 / 3) : ℝ) * nr ^ (2 / 3 : ℝ)))
+    (hR0 : 0 < R) (hKR : 0 < KR) (hKc : 0 < Kc) :
+    (2 / 3 * Kc / (Kv ^ (1 / 2 : ℝ) * KR)) * (c / nr) ≤ amp := by
+  set a : ℝ := nr ^ (1 / 3 : ℝ) with ha
+  set b : ℝ := c ^ (1 / 3 : ℝ) with hb
+  have ha0 : 0 < a := Real.rpow_pos_of_pos hnr _
+  have hb0 : 0 < b := Real.rpow_pos_of_pos hc _
+  have ea3 : nr = a ^ 3 := by rw [ha, ← Real.rpow_natCast, ← Real.rpow_mul hnr.le]; norm_num
+  have eb3 : c = b ^ 3 := by rw [hb, ← Real.rpow_natCast, ← Real.rpow_mul hc.le]; norm_num
+  have ea2 : nr ^ (2 / 3 : ℝ) = a ^ 2 := by
+    have := rp_pos hnr 2; norm_num at this; exact this
+  have eb2 : c ^ (-(2 / 3) : ℝ) = b⁻¹ ^ 2 := by
+    have := rp_inv hc 2; norm_num at this; rw [inv_pow]; exact this
+  have hKs : 0 < Kv ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos hKv _
+  -- v^{-1/2} ≥ Kv^{-1/2} a⁻¹
+  have hv12 : Kv ^ (-(1 / 2) : ℝ) * a⁻¹ ≤ v ^ (-(1 / 2) : ℝ) := by
+    have h1 : (Kv * a ^ 2) ^ (-(1 / 2) : ℝ) ≤ v ^ (-(1 / 2) : ℝ) :=
+      Real.rpow_le_rpow_of_nonpos hv0 (by rw [← ea2]; exact hv) (by norm_num)
+    refine le_trans (le_of_eq ?_) h1
+    rw [Real.mul_rpow hKv.le (by positivity)]
+    congr 1
+    rw [← Real.rpow_natCast a 2, ← Real.rpow_mul ha0.le]
+    have e : ((2 : ℕ) : ℝ) * (-(1 / 2)) = -1 := by norm_num
+    rw [e, Real.rpow_neg_one]
+  have hKneg : Kv ^ (-(1 / 2) : ℝ) = (Kv ^ (1 / 2 : ℝ))⁻¹ := Real.rpow_neg hKv.le _
+  have hR' : R ≤ KR * (b⁻¹ ^ 2 * a ^ 2) := by rw [← eb2, ← ea2]; exact hR
+  have hΦ1 : Kc * (b * ((Kv ^ (1 / 2 : ℝ))⁻¹ * a⁻¹)) ≤ Φ := by
+    refine le_trans ?_ hΦ0
+    apply mul_le_mul_of_nonneg_left _ hKc.le
+    apply mul_le_mul_of_nonneg_left _ hb0.le
+    rw [← hKneg]; exact hv12
+  have hΦpos : 0 < Φ := lt_of_lt_of_le (by positivity) hΦ1
+  have hamRpos : 0 < amp * R := by
+    by_contra h; push Not at h
+    have : (1 + ε) * (amp * R) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) h
+    linarith only [hΦ, this, hΦpos]
+  have hamR : 2 / 3 * Φ ≤ amp * R := by nlinarith only [hΦ, hε, hε0, hamRpos]
+  have hamp0 : 0 < amp := pos_of_mul_pos_left hamRpos hR0.le
+  have h1 : 2 / 3 * (Kc * (b * ((Kv ^ (1 / 2 : ℝ))⁻¹ * a⁻¹))) ≤ amp * (KR * (b⁻¹ ^ 2 * a ^ 2)) := by
+    calc 2 / 3 * (Kc * (b * ((Kv ^ (1 / 2 : ℝ))⁻¹ * a⁻¹))) ≤ 2 / 3 * Φ := by linarith only [hΦ1]
+      _ ≤ amp * R := hamR
+      _ ≤ amp * (KR * (b⁻¹ ^ 2 * a ^ 2)) := mul_le_mul_of_nonneg_left hR' hamp0.le
+  have e : c / nr = b ^ 3 * a⁻¹ ^ 3 := by rw [eb3, ea3, inv_pow]; field_simp
+  rw [e, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  have h2 := mul_le_mul_of_nonneg_right h1 (show 0 ≤ Kv ^ (1 / 2 : ℝ) * (b ^ 2 * a⁻¹ ^ 2) by positivity)
+  have e1 : 2 / 3 * (Kc * (b * ((Kv ^ (1 / 2 : ℝ))⁻¹ * a⁻¹))) * (Kv ^ (1 / 2 : ℝ) * (b ^ 2 * a⁻¹ ^ 2)) =
+      2 / 3 * Kc * (b ^ 3 * a⁻¹ ^ 3) := by field_simp
+  have e2 : amp * (KR * (b⁻¹ ^ 2 * a ^ 2)) * (Kv ^ (1 / 2 : ℝ) * (b ^ 2 * a⁻¹ ^ 2)) = amp * (Kv ^ (1 / 2 : ℝ) * KR) := by
+    field_simp
+  rw [e1, e2] at h2
+  exact h2
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBud
