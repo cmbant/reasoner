@@ -76,4 +76,8 @@ theorem node_mem (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr 
     have := (abs_le.mp hd).2
     linarith only [‹_ ≤ _ - _›, h2n, h12', this, hp]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidMono.node_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms node_mem
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidMono

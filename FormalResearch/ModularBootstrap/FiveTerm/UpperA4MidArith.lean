@@ -102,4 +102,12 @@ lemma phi_ratio {Cx Cn vx vn c L d c0 η : ℝ} (hc : 0 < c) (hc0 : 0 < c0) (hCx
   rw [abs_le]
   constructor <;> nlinarith only [hs'.1, hs'.2, hCr'.1, hCr'.2, hb2, hb0, hLd, mul_nonneg hLd hb0]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidArith.R_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms R_ratio
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidArith.phi_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms phi_ratio
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidArith

@@ -63,4 +63,8 @@ lemma inv_sqrt_le {σ P : ℝ} (hP : 0 < P) (hσ : P ≤ kappaComb * σ) :
   rw [Real.div_rpow hP.le hκ.le, Real.rpow_neg hκ.le, Real.rpow_neg hP.le]
   field_simp
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta.eta_abs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms eta_abs
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta

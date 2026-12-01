@@ -154,4 +154,16 @@ theorem theta_bound : ∃ r Kθ : ℝ, 0 < r ∧ 0 ≤ Kθ ∧ ∃ c1 : ℝ, 1 �
   refine h3.trans ?_
   nlinarith only [ht1, hlam1, mul_nonneg (show 0 ≤ |airyZero 1| / kappaComb * C by positivity) (abs_nonneg (x - y)), hlam0]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk.near_Bk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms near_Bk
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk.ups_le_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ups_le_two
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk.theta_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms theta_bound
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk

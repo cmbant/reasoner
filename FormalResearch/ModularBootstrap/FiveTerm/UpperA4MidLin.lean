@@ -163,4 +163,12 @@ theorem x_lin (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4
       rw [mul_assoc, ← Real.exp_add, hu]; simp
     linarith only [h2, e]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin.mid_geo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_geo
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin.x_lin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms x_lin
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin

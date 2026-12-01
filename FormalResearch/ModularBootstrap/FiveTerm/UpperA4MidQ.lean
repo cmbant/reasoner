@@ -160,4 +160,8 @@ theorem kq0_bound {c τ v R amp Cp c0 : ℝ} (hc : 0 < c) (hτ : 0 < τ) (hv : 0
         mul_le_mul_of_nonneg_left hkey h1E
     _ = _ := by ring
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidQ.kq0_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms kq0_bound
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidQ

@@ -200,4 +200,24 @@ lemma absorb_n0 (K C M : ℝ) (hC : 0 < C) : ∃ c0 : ℝ, 1 ≤ c0 ∧ ∀ c : 
   rw [e, e']
   exact div_le_div_of_nonneg_right hK (by positivity)
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidOrd.absorb_ab' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms absorb_ab
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidOrd.exp_pow_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exp_pow_le
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidOrd.absorb_lam' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms absorb_lam
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidOrd.absorb_c' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms absorb_c
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidOrd.absorb_n0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms absorb_n0
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidOrd

@@ -662,4 +662,24 @@ theorem erem_near {Cs CB CE C4 c0 S Cp Cpre c v τ nr Kv Kt μ : ℝ}
   rw [e', e'']
   nlinarith only [A1, A2, A3, A4, A5, A6, A7]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBud.erem_far' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms erem_far
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBud.erem_near' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms erem_near
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBud.budget_H1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms budget_H1
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBud.budget_H2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms budget_H2
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBud.amp_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms amp_lower
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBud

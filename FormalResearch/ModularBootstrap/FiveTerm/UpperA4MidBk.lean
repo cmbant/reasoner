@@ -34,4 +34,8 @@ theorem coshm1_far_eq (P : UpperParams) (c : ℝ) (k : ℕ) (h1 : P.n0 < k) (h2 
   rw [if_neg (by omega), if_pos h2]
   ring
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBk.coshm1_far_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms coshm1_far_eq
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBk

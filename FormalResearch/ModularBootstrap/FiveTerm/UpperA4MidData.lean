@@ -46,4 +46,12 @@ lemma lip_of_deriv {f : ℝ → ℝ} {a b M : ℝ} (hf : ContDiff ℝ 1 f) (hd :
     (convex_Icc a b) hy hx
   simpa [Real.norm_eq_abs, abs_sub_comm] using this
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidData.Rdel_upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Rdel_upper
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidData.csub_lip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms csub_lip
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidData
