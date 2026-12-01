@@ -259,4 +259,12 @@ theorem piece1_loc (cl C0 : ℝ) (hcl : 0 < cl) (hC0 : 0 < C0) :
 
 end
 
+/-- info: 'FormalResearch.SignUncertainty.CtOsc.phase_data_loc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms phase_data_loc
+
+/-- info: 'FormalResearch.SignUncertainty.CtOsc.piece1_loc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms piece1_loc
+
 end FormalResearch.SignUncertainty.CtOsc

@@ -136,4 +136,8 @@ theorem R_saddle {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {K4 : ℝ}
   have := (abs_le.mp h3).1
   linarith only [h1, hmY, this, h4, h5, hL]
 
+/-- info: 'FormalResearch.SignUncertainty.R_saddle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms R_saddle
+
 end FormalResearch.SignUncertainty
