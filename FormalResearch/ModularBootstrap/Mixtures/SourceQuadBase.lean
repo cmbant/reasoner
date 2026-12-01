@@ -272,9 +272,9 @@ noncomputable def bandB1kSrc (src : ShiftSource) (c' R T : ℝ) (g : ℝ → ℝ
   ∫ u in (-R)..(virasoroUT c' T),
     min 1 (((k : ℝ) + 1) * (-u) / R) * (psiTildeSrc src c' g (u : ℂ)).re
 
-lemma bandB1kSrc_nonneg {C : CommonSource} (Q : LemmaQSrcData C) {c' R T : ℝ}
+lemma bandB1kSrc_nonneg {C : CommonSource} (Q : LemmaQSrcData C) {c' R T η : ℝ}
     (hc' : Q.cQ ≤ c') (hR_nn : 0 ≤ R) (hR_ub : R ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_lo : virasoroDeltaChart c' (Q.AC c' ^ 2) ≤ T)
     (hT_hi : T ≤ virasoroDeltaChart c' (-R)) (huT_hi : virasoroUT c' T ≤ 0) (k : ℕ) :
     0 ≤ bandB1kSrc C.src c' R T g k := by
@@ -293,9 +293,9 @@ lemma bandB1kSrc_nonneg {C : CommonSource} (Q : LemmaQSrcData C) {c' R T : ℝ}
     le_min zero_le_one (div_nonneg (mul_nonneg (by positivity) (by linarith [hu.2, huT_hi])) hR_nn)
   exact mul_nonneg hmin_nn hΨ_nn
 
-lemma bandB1Src_le_B1k {C : CommonSource} (Q : LemmaQSrcData C) {c' R T : ℝ}
+lemma bandB1Src_le_B1k {C : CommonSource} (Q : LemmaQSrcData C) {c' R T η : ℝ}
     (hc' : Q.cQ ≤ c') (hR_pos : 0 < R) (hR_ub : R ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_lo : virasoroDeltaChart c' 0 ≤ T)
     (hT_hi : T ≤ virasoroDeltaChart c' (-R)) (k : ℕ) :
     bandB1Src C.src c' R T g ≤ bandB1kSrc C.src c' R T g k := by

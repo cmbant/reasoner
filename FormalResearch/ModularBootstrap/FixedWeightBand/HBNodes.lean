@@ -38,7 +38,7 @@ noncomputable def hbNodeSum (D : ShellHBData) (Ψ : ℂ → ℂ) (R ℓ : ℝ) (
     ((Ψ (z + (ℓ : ℂ)) * (1 + z / (R : ℂ)) ^ (k + 1)) *
       (airyPQD D.P D.Q z / airyPQN' D.P D.Q z ^ 2)).re
 
-private lemma hb_zeros_re_abs_le' (D : ShellHBData) {R : ℝ} {z : ℂ}
+lemma hb_zeros_re_abs_le' (D : ShellHBData) {R : ℝ} {z : ℂ}
     (hz0 : airyPQN D.P D.Q z = 0) (hzR : ‖z‖ ≤ R) : |z.re| ≤ R := by
   have hzr := airyPQ_zero_eq_ofReal D.hHB hz0
   calc |z.re| = ‖(z.re : ℂ)‖ := by rw [Complex.norm_real, Real.norm_eq_abs]
@@ -113,7 +113,7 @@ lemma re_secant_lower {Ψ : ℂ → ℂ} {R_dom a b κ : ℝ}
   linarith
 
 /-- The threshold `u_T` of a violator lies in `(t_{m₀}, t_{m₀} + 1/4] ⊂ [-M_S, 0)`. -/
-private lemma hb_uT_range (D : ShellHBData) {u_T : ℝ} (htm_uT : D.tm < u_T)
+lemma hb_uT_range (D : ShellHBData) {u_T : ℝ} (htm_uT : D.tm < u_T)
     (hB2 : QuantC1MultilevelB2Holds D (shellHBQuantData D).1.1 (shellHBQuantData D).1.2.1
       (shellHBQuantData D).1.2.2 (hbZeroGapBelow D) Ψ u_T) :
     u_T < 0 ∧ |u_T| ≤ |D.tm| := by

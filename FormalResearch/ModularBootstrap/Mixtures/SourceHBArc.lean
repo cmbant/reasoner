@@ -44,7 +44,7 @@ theorem quad_arc_boundHBSrc {C : CommonSource} (Q : LemmaQSrcData C) (D : ShellH
     (hς_arc : Q.sigma c' * (3 * π * √R * c' ^ (-(1 / 12 : ℝ)) + 1) ≤ 1)
     (hR_10 : 10 ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
     (hL'_nn : 0 ≤ L') (hℓ_nn : 0 ≤ ℓ) (hℓ_half : ℓ ≤ 1 / 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {η : ℝ} {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hYV : YVEnvBound (psiTildeSrc C.src c' g) c' R L')
     (hR_low : HBGoodCircle D R)
     {k : ℕ} (hk5 : 5 ≤ k) :

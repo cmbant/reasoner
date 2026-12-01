@@ -50,8 +50,8 @@ def YVInputAtForSrcThr (src : ShiftSource) (A_thr b : ℝ)
       A_thr ≤ R →
       b ^ 2 * c' ^ (2 / 3 : ℝ) ≤ R →
       R + 1 ≤ chartACAt b c' ^ 2 →
-      ∀ ⦃g : ℝ → ℝ⦄,
-        src.IsWeaklyFeasible (c' / 12) T g →
+      ∀ ⦃η : ℝ⦄ ⦃g : ℝ → ℝ⦄,
+        src.IsSlackFeasible (c' / 12) T η g →
         virasoroDeltaChart c' 0 ≤ T →
         T ≤ virasoroDeltaChart c' (-A_thr) →
         YVEnvBound (Ψ c' g) c' R
@@ -106,15 +106,15 @@ lemma LemmaQSrcData.bvChoice_scaleCompat : 2 * Q.bvChoice ^ 2 ≤ Q.scaleThresh 
       _ = Q.scaleThresh / 4 := Real.sq_sqrt (div_nonneg hpos.le (by norm_num))
   linarith only [hsq, hpos]
 
-lemma bandB1Src_nonneg_thr {A_thr c' R T : ℝ} (hA : 0 ≤ A_thr) (hc' : Q.cQ ≤ c')
+lemma bandB1Src_nonneg_thr {A_thr c' R T η : ℝ} (hA : 0 ≤ A_thr) (hc' : Q.cQ ≤ c')
     (hR_thr : A_thr ≤ R) (hR_ub : R ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_lo : virasoroDeltaChart c' 0 ≤ T)
     (hT_hi : T ≤ virasoroDeltaChart c' (-R)) :
     0 ≤ bandB1Src C.src c' R T g := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have ha := Q.a0_le hc'
-  have hM_pos := Q.cardyNorm_pos hc' hg
+  have hM_pos := hg.2.1
   have hR_nn : 0 ≤ R := hA.trans hR_thr
   have hA2_nn : 0 ≤ Q.AC c' ^ 2 := sq_nonneg _
   have hu_mem := Q.UT_between hc'_pos (by linarith : -(Q.AC c' ^ 2) ≤ -R) hA2_nn
@@ -130,14 +130,14 @@ lemma bandB1Src_nonneg_thr {A_thr c' R T : ℝ} (hA : 0 ≤ A_thr) (hc' : Q.cQ �
   have hV_nn := (C.at_ ha).nonneg_V hΔ_pos
   exact mul_nonneg (by linarith [hu_t.1.2]) (mul_nonneg (hg.2.2.2 t ht.1) hV_nn)
 
-lemma bandB2Src_nonneg_thr {A_thr c' R T : ℝ} (hA : 0 < A_thr) (hc' : Q.cQ ≤ c')
+lemma bandB2Src_nonneg_thr {A_thr c' R T η : ℝ} (hA : 0 < A_thr) (hc' : Q.cQ ≤ c')
     (hR_thr : A_thr ≤ R) (hR_ub : R ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_hi : T ≤ virasoroDeltaChart c' (-R)) :
     0 ≤ bandB2Src C.src c' R g := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have ha := Q.a0_le hc'
-  have hM_pos := Q.cardyNorm_pos hc' hg
+  have hM_pos := hg.2.1
   have hR_pos : 0 < R := lt_of_lt_of_le hA hR_thr
   have hΔR_pos : 0 ≤ virasoroDeltaChart c' (-R) :=
     (Q.deltaChart_pos hc'_pos (by rw [abs_neg, abs_of_pos hR_pos]; exact hR_ub)).le
@@ -224,7 +224,7 @@ lemma uniform_band_boundFor_src_thr {C : CommonSource} (Q : LemmaQSrcData C)
     (hR_thr : A_thr ≤ R)
     (hR_lo : b ^ 2 * c' ^ (2 / 3 : ℝ) ≤ R)
     (hR_hi : R + 1 ≤ chartACAt b c' ^ 2)
-    {g : ℝ → ℝ} (hg_wf : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {η : ℝ} {g : ℝ → ℝ} (hg_wf : C.src.IsSlackFeasible (c' / 12) T η g)
     (hT_lo : virasoroDeltaChart c' 0 ≤ T)
     (hT_hi : T ≤ virasoroDeltaChart c' (-A_thr)) :
     let M := C.src.cardyNorm (c' / 12) g
@@ -247,7 +247,7 @@ lemma uniform_band_boundFor_src_thr {C : CommonSource} (Q : LemmaQSrcData C)
   have hc'_yv_base : yvThresh pg A_thr ≤ c' :=
     ywThresh_ge_yv ((le_max_left _ _).trans hc'_yv)
   have hg : TestClass C.src (c' / 12) g := hg_wf.1
-  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := Q.cardyNorm_pos hc'_cq hg_wf
+  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := hg_wf.2.1
   have hg_nn : ∀ t ∈ Ici T, 0 ≤ g t := hg_wf.2.2.2
   have h2bV_c0 : 2 * b ^ 2 ≤ w.c₀ / 2 := hScale.trans (min_le_left _ _)
   have hACb_sq : chartACAt b c' ^ 2 = 2 * b ^ 2 * c' ^ (2 / 3 : ℝ) := chartACAt_sq b c' hc'_pos.le
@@ -458,7 +458,7 @@ theorem yvInputForSrc_of_scaleCompat_thr {C : CommonSource} (Q : LemmaQSrcData C
   let C_fac : ℝ := max 1 C.F.d⁻¹ * Q.C_rat
   let C_fb : ℝ := max 1 (C_fac * C_B * C_band)
   let c_YV : ℝ := max 10000 (max Q.cQ (max (ywThreshSrc C langerChartSpec_virasoro A_thr) c_Z))
-  refine ⟨C_fb, c_YV, le_max_left _ _, le_max_left _ _, fun {c' T R} hc' hR_thr hR_lo hR_hi {g} hg hT_lo hT_hi => ?_⟩
+  refine ⟨C_fb, c_YV, le_max_left _ _, le_max_left _ _, fun {c' T R} hc' hR_thr hR_lo hR_hi {η g} hg hT_lo hT_hi => ?_⟩
   have hc'_10000 : 10000 ≤ c' := (le_max_left _ _).trans hc'
   have hc'_cQ : Q.cQ ≤ c' := ((le_max_left _ _).trans (le_max_right _ _)).trans hc'
   have hc'_yv : ywThreshSrc C langerChartSpec_virasoro A_thr ≤ c' :=
@@ -469,7 +469,7 @@ theorem yvInputForSrc_of_scaleCompat_thr {C : CommonSource} (Q : LemmaQSrcData C
   have ha := Q.a0_le hc'_cQ
   have hAt := C.at_ ha
   have hg0 := hAt.testClass_prob hg.1
-  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := Q.cardyNorm_pos hc'_cQ hg
+  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := hg.2.1
   have hc'_prob : max 1 (max (24 * C.F.prob.totalShift) (24 * C.a₀)) ≤ c' :=
     max_le (by linarith) (max_le (Q.hcQ_prob_shift.trans hc'_cQ) (Q.hcQ_src_shift.trans hc'_cQ))
   have hM0_pos : 0 < C.F.prob.cardyNorm (c' / 12) g :=

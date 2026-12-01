@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
+public import FormalResearch.ModularBootstrap.Mixtures.SourceVacSlack
 
 /-!
 # Far-Lobe Exponential Decay for Signed Common Sources (`pmix:o1`, `deltaLobeSrc`)
@@ -349,40 +350,39 @@ lemma deltaLobeSrc_bound_of_common (C : CommonSource) (D : UniformPropositionPDa
     _ = C_gap * Real.exp (-κ_gap * c') := by field_simp [hM_pos.ne']
 
 
-lemma deltaLobeSrc_gap_of_common (C : CommonSource) (D : UniformPropositionPData C.F.prob)
+lemma deltaLobeSrc_gap_of_common_slack (C : CommonSource) (D : UniformPropositionPData C.F.prob)
     {r_1 : ℝ} (hr1_pos : 0 < r_1) (_hr1_le : r_1 ≤ D.r_1) :
     ∃ c_gap C_gap κ_gap : ℝ,
       24 * C.a₀ ≤ c_gap ∧ 24 * C.F.prob.totalShift ≤ c_gap ∧ D.c₀ ≤ c_gap ∧ 1 ≤ c_gap ∧ 0 < C_gap ∧ 0 < κ_gap ∧
-      ∀ {c' T : ℝ} {g : ℝ → ℝ}, c_gap ≤ c' →
-        C.src.IsWeaklyFeasible (c' / 12) T g →
+      ∀ {c' T η : ℝ} {g : ℝ → ℝ}, c_gap ≤ c' → η ≤ 1 / 4 →
+        C.src.IsSlackFeasible (c' / 12) T η g →
           0 < C.src.cardyNorm (c' / 12) g ∧
           deltaLobeSrc C.src r_1 c' g ≤ C_gap * Real.exp (-κ_gap * c') ∧
           deltaLobeSrc C.src r_1 c' g < 1 / 2 ∧
           virasoroDeltaChart c' (chartAC r_1 c' ^ 2) < T := by
   obtain ⟨c_deep, C_gap, κ_gap, hc_a0, hc_S, hc_D, hc_deep1, hC_pos, hκ_pos, hbound⟩ :=
     deltaLobeSrc_bound_of_common C D hr1_pos _hr1_le
-  let c_gap : ℝ := max c_deep ((Real.log (2 * C_gap) + 1) / κ_gap)
+  let c_gap : ℝ := max c_deep ((Real.log (4 * C_gap) + 1) / κ_gap)
   refine ⟨c_gap, C_gap, κ_gap, hc_a0.trans (le_max_left _ _), hc_S.trans (le_max_left _ _), hc_D.trans (le_max_left _ _),
-    hc_deep1.trans (le_max_left _ _), hC_pos, hκ_pos, fun {c' T g} hc' hwf => ?_⟩
+    hc_deep1.trans (le_max_left _ _), hC_pos, hκ_pos, fun {c' T η g} hc' hη hwf => ?_⟩
   have hc'_deep : c_deep ≤ c' := (le_max_left _ _).trans hc'
-  have hlog_bd : (Real.log (2 * C_gap) + 1) / κ_gap ≤ c' := (le_max_right _ _).trans hc'
+  have hlog_bd : (Real.log (4 * C_gap) + 1) / κ_gap ≤ c' := (le_max_right _ _).trans hc'
   have hc'_pos : 0 < c' := lt_of_lt_of_le (zero_lt_one.trans_le hc_deep1) hc'_deep
   have ha : C.a₀ ≤ c' / 12 := by have : 24 * C.a₀ ≤ c' := hc_a0.trans hc'_deep; linarith
-  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g :=
-    cardyNorm_pos_of_nonzero_src C ha hwf.1 hwf.2.1
+  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := hwf.2.1
   have hbd_self : deltaLobeSrc C.src r_1 c' g ≤ C_gap * Real.exp (-κ_gap * c') :=
     hbound hc'_deep hwf.1 hM_pos
-  have hexp_half : C_gap * Real.exp (-κ_gap * c') < 1 / 2 := by
-    have hmul : Real.log (2 * C_gap) + 1 ≤ κ_gap * c' := by
+  have hexp_quarter : C_gap * Real.exp (-κ_gap * c') < 1 / 4 := by
+    have hmul : Real.log (4 * C_gap) + 1 ≤ κ_gap * c' := by
       linarith [(div_le_iff₀ hκ_pos).mp hlog_bd]
-    have hneg : -κ_gap * c' < -Real.log (2 * C_gap) := by linarith
-    have hexp : Real.exp (-κ_gap * c') < (2 * C_gap)⁻¹ := by
-      calc Real.exp (-κ_gap * c') < Real.exp (-Real.log (2 * C_gap)) := Real.exp_lt_exp.mpr hneg
-        _ = (2 * C_gap)⁻¹ := by rw [Real.exp_neg, Real.exp_log (by positivity)]
-    calc C_gap * Real.exp (-κ_gap * c') < C_gap * (2 * C_gap)⁻¹ :=
+    have hneg : -κ_gap * c' < -Real.log (4 * C_gap) := by linarith
+    have hexp : Real.exp (-κ_gap * c') < (4 * C_gap)⁻¹ := by
+      calc Real.exp (-κ_gap * c') < Real.exp (-Real.log (4 * C_gap)) := Real.exp_lt_exp.mpr hneg
+        _ = (4 * C_gap)⁻¹ := by rw [Real.exp_neg, Real.exp_log (by positivity)]
+    calc C_gap * Real.exp (-κ_gap * c') < C_gap * (4 * C_gap)⁻¹ :=
           mul_lt_mul_of_pos_left hexp hC_pos
-      _ = 1 / 2 := by field_simp [hC_pos.ne']
-  have hdl_half : deltaLobeSrc C.src r_1 c' g < 1 / 2 := hbd_self.trans_lt hexp_half
+      _ = 1 / 4 := by field_simp [hC_pos.ne']
+  have hdl_half : deltaLobeSrc C.src r_1 c' g < 1 / 2 := by linarith [hbd_self, hexp_quarter]
   have hT_gt : virasoroDeltaChart c' (chartAC r_1 c' ^ 2) < T := by
     by_contra hle
     push Not at hle
@@ -394,15 +394,15 @@ lemma deltaLobeSrc_gap_of_common (C : CommonSource) (D : UniformPropositionPData
     have hT'_le : T' ≤ virasoroDeltaChart c' (chartAC r_1 c' ^ 2) := max_le hΔ_pos.le hle
     have htail' : ∀ t ≥ T', 0 ≤ g t := fun t ht => hwf.2.2.2 t ((le_max_right 0 T).trans ht)
     have hV_nonneg : ∀ {t : ℝ}, 0 ≤ t → 0 ≤ C.src.cardyV (c' / 12) t := (C.at_ ha).nonneg_V
-    have hhalf : C.src.cardyNorm (c' / 12) g / 2 ≤
+    have hhalf : (C.src.cardyNorm (c' / 12) g - η * C.src.cardyNorm (c' / 12) g) / 2 ≤
         ∫ t in (0 : ℝ)..T', |g t| * C.src.cardyV (c' / 12) t := by
       have hint_gV : IntegrableOn (fun t => g t * C.src.cardyV (c' / 12) t) (Ioi 0) :=
         hwf.1.int_cardy.norm.mono'
           (((hwf.1.cont.mul (C.src.continuous_cardyV (c' / 12)).continuousOn).mono
             Ioi_subset_Ici_self).aestronglyMeasurable measurableSet_Ioi)
           (Eventually.of_forall fun t => by simp [Real.norm_eq_abs])
-      have h1 : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤ 0 := by
-        have := hwf.2.2.1; unfold ShiftSource.gVac at this; nlinarith [Real.pi_pos]
+      have h1 : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤ η * C.src.cardyNorm (c' / 12) g :=
+        hwf.2.2.1
       have hunion : Ioc (0 : ℝ) T' ∪ Ioi T' = Ioi (0 : ℝ) := Ioc_union_Ioi_eq_Ioi hT'_nn
       have hdisj := Ioc_disjoint_Ioi_same (a := (0 : ℝ)) (b := T')
       have hM_split : C.src.cardyNorm (c' / 12) g =
@@ -443,13 +443,40 @@ lemma deltaLobeSrc_gap_of_common (C : CommonSource) (D : UniformPropositionPData
         (Eventually.of_forall fun t ht => ⟨ht.1, ht.2.trans hT'_le⟩)
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
       exact mul_nonneg (abs_nonneg _) (hV_nonneg ht.1.le)
-    have hdiv_le : (1 / 2 : ℝ) ≤ deltaLobeSrc C.src r_1 c' g := by
+    have hdiv_le : (1 - η) / 2 ≤ deltaLobeSrc C.src r_1 c' g := by
       unfold deltaLobeSrc
       have h1 := mul_le_mul_of_nonneg_left (hhalf.trans hint_le) (inv_nonneg.mpr hM_pos.le)
-      have h2 : (C.src.cardyNorm (c' / 12) g)⁻¹ * (C.src.cardyNorm (c' / 12) g / 2) = 1 / 2 := by
+      have h2 : (C.src.cardyNorm (c' / 12) g)⁻¹ *
+          ((C.src.cardyNorm (c' / 12) g - η * C.src.cardyNorm (c' / 12) g) / 2) = (1 - η) / 2 := by
         field_simp [hM_pos.ne']
       linarith
-    linarith
+    linarith [hbd_self, hexp_quarter, hdiv_le, hη]
   exact ⟨hM_pos, hbd_self, hdl_half, hT_gt⟩
+
+/-- **Far-lobe gap, zero slack**: `deltaLobeSrc_gap_of_common` is the case `η = 0` of the slack form
+`deltaLobeSrc_gap_of_common_slack`. -/
+lemma deltaLobeSrc_gap_of_common (C : CommonSource) (D : UniformPropositionPData C.F.prob)
+    {r_1 : ℝ} (hr1_pos : 0 < r_1) (_hr1_le : r_1 ≤ D.r_1) :
+    ∃ c_gap C_gap κ_gap : ℝ,
+      24 * C.a₀ ≤ c_gap ∧ 24 * C.F.prob.totalShift ≤ c_gap ∧ D.c₀ ≤ c_gap ∧ 1 ≤ c_gap ∧ 0 < C_gap ∧ 0 < κ_gap ∧
+      ∀ {c' T : ℝ} {g : ℝ → ℝ}, c_gap ≤ c' →
+        C.src.IsWeaklyFeasible (c' / 12) T g →
+          0 < C.src.cardyNorm (c' / 12) g ∧
+          deltaLobeSrc C.src r_1 c' g ≤ C_gap * Real.exp (-κ_gap * c') ∧
+          deltaLobeSrc C.src r_1 c' g < 1 / 2 ∧
+          virasoroDeltaChart c' (chartAC r_1 c' ^ 2) < T := by
+  obtain ⟨c_gap, C_gap, κ_gap, h1, h2, h3, h4, hC, hκ, hs⟩ :=
+    deltaLobeSrc_gap_of_common_slack C D hr1_pos _hr1_le
+  refine ⟨c_gap, C_gap, κ_gap, h1, h2, h3, h4, hC, hκ, fun {c' T g} hc' hwf => ?_⟩
+  have ha : C.a₀ ≤ c' / 12 := by linarith [h1, hc']
+  exact hs hc' (by norm_num) (hwf.toSlackZero (cardyNorm_pos_of_nonzero_src C ha hwf.1 hwf.2.1))
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.deltaLobeSrc_gap_of_common_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.deltaLobeSrc_gap_of_common_slack
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.deltaLobeSrc_gap_of_common' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.deltaLobeSrc_gap_of_common
 
 end FormalResearch.ModularBootstrap.Mixtures

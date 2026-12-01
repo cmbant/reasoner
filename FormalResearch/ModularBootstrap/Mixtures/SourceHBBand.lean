@@ -22,19 +22,17 @@ open FormalResearch.ModularBootstrap FormalResearch.Special FormalResearch.TwoEd
 open Crossing PoissonJensen TipFront ConcreteBootstrap FixedWeightTip FixedWeightBand WeightAxioms
 open FormalResearch.ModularBootstrap.Chart
 
-/-- Unconditional band bounds `B₁ ≤ 1` and `B₂ ≤ 2` (hence `B₁ + B₂ ≤ 3`) for a weakly feasible `g` of `C.src` and every
-cutoff radius `A_thr > 0` (`band_sums_le_src` is the case `A_thr = virasoroAThr`), for `T ∈ [Δ(-R), Δ(-A_thr)]` and
-`deltaLobeSrc C.src Q.r_1 c' g < 1 / 2` (from Lemma `Q(3)`). -/
-lemma band_sums_le_src_thr {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T : ℝ} (hA : 0 < A_thr)
+/-- **Band bounds with vacuum slack** (`wone:slack`, Step 1 of `wone:ftlfw`): `B₁ ≤ 1` and `B₂ ≤ 2 + η` for a test with normalised vacuum slack `η`. Zero slack is `band_sums_le_src_thr`. -/
+lemma band_sums_le_src_thr_slack {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T η : ℝ} (hA : 0 < A_thr)
     (hc' : Q.cQ ≤ c') (hR_thr : A_thr ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
-    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    {g : ℝ → ℝ} (hg : C.src.IsSlackFeasible (c' / 12) T η g)
     (hdl : deltaLobeSrc C.src Q.r_1 c' g < 1 / 2)
     (hT_lo : virasoroDeltaChart c' 0 ≤ T)
     (hT_hi : T ≤ virasoroDeltaChart c' (-A_thr)) :
-    bandB1Src C.src c' R T g ≤ 1 ∧ bandB2Src C.src c' R g ≤ 2 := by
+    bandB1Src C.src c' R T g ≤ 1 ∧ bandB2Src C.src c' R g ≤ 2 + η := by
   have hc'_pos : 0 < c' := lt_of_lt_of_le (by have := Q.hcQ_10000; linarith) hc'
   have ha : C.a₀ ≤ c' / 12 := Q.a0_le hc'
-  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := Q.cardyNorm_pos hc' hg
+  have hM_pos : 0 < C.src.cardyNorm (c' / 12) g := hg.2.1
   have hM_nn : 0 ≤ (C.src.cardyNorm (c' / 12) g)⁻¹ := inv_nonneg.mpr hM_pos.le
   have hR_pos : 0 < R := lt_of_lt_of_le hA hR_thr
   have hA2_nn : 0 ≤ Q.AC c' ^ 2 := sq_nonneg _
@@ -156,14 +154,14 @@ lemma band_sums_le_src_thr {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R 
           rw [intervalIntegral.integral_const_mul]; field_simp [hR_pos.ne']
       _ = ∫ u in (-R)..u_T, (psiTildeSrc C.src c' g (u : ℂ)).re := h_cov.symm
       _ ≤ 1 := h_abs
-  have hB2 : bandB2Src C.src c' R g ≤ 2 := by
+  have hB2 : bandB2Src C.src c' R g ≤ 2 + η := by
     have hgv_int : IntegrableOn (fun t => g t * C.src.cardyV (c' / 12) t) (Ioi 0) :=
       hg.1.int_cardy.norm.mono'
         (((hg.1.cont.mul (C.src.continuous_cardyV (c' / 12)).continuousOn).mono
           Ioi_subset_Ici_self).aestronglyMeasurable measurableSet_Ioi)
         (Eventually.of_forall fun t => by rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul, abs_abs])
-    have h_vac_le : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤ 0 := by
-      have hv := hg.2.2.1; unfold ShiftSource.gVac at hv; nlinarith [Real.pi_pos]
+    have h_vac_le : ∫ t in Ioi (0 : ℝ), g t * C.src.cardyV (c' / 12) t ≤
+        η * C.src.cardyNorm (c' / 12) g := hg.2.2.1
     set t_lo := virasoroDeltaChart c' (Q.AC c' ^ 2)
     set t_hi := virasoroDeltaChart c' (-R)
     have ht_lo_pos : 0 < t_lo := Q.deltaChart_pos hc'_pos (abs_of_nonneg hA2_nn).le
@@ -198,7 +196,7 @@ lemma band_sums_le_src_thr {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R 
       setIntegral_congr_set Ioi_ae_eq_Ici.symm
     have h_sum_t : ∫ t in Ici t_hi, g t * C.src.cardyV (c' / 12) t ≤
         -(∫ t in t_lo..t_hi, g t * C.src.cardyV (c' / 12) t) +
-          ∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t := by
+          (∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t) + η * C.src.cardyNorm (c' / 12) g := by
       rw [intervalIntegral.integral_of_le ht_lo_hi, hIci_Ioi]
       linarith only [h_vac_le, hsp1, h_lobe_eq]
     have hmul := mul_le_mul_of_nonneg_left h_sum_t hM_nn
@@ -207,13 +205,32 @@ lemma band_sums_le_src_thr {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R 
       (Q.AC_sq_le_virasoro hc'_pos.le) (by linarith)
     have h_abs := (abs_le.mp (h_abs_int_le (a := -R) (b := Q.AC c' ^ 2)
       (by linarith) (by linarith) le_rfl)).1
+    have hηM : (C.src.cardyNorm (c' / 12) g)⁻¹ * (η * C.src.cardyNorm (c' / 12) g) = η := by
+      field_simp [hM_pos.ne']
     unfold bandB2Src
-    rw [mul_add, mul_neg] at hmul
+    simp only [mul_add, mul_neg] at hmul
     have hdl_eq : (C.src.cardyNorm (c' / 12) g)⁻¹ *
         ∫ t in (0 : ℝ)..t_lo, |g t| * C.src.cardyV (c' / 12) t =
         deltaLobeSrc C.src Q.r_1 c' g := rfl
-    linarith [hmul, h_cov, h_abs, hdl_eq, hdl]
+    linarith [hmul, h_cov, h_abs, hdl_eq, hdl, hηM]
   exact ⟨hB1, hB2⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.band_sums_le_src_thr_slack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms band_sums_le_src_thr_slack
+
+/-- Unconditional band bounds `B₁ ≤ 1` and `B₂ ≤ 2` (hence `B₁ + B₂ ≤ 3`) for a weakly feasible `g` of `C.src` and every
+cutoff radius `A_thr > 0` (`band_sums_le_src` is the case `A_thr = virasoroAThr`), for `T ∈ [Δ(-R), Δ(-A_thr)]` and
+`deltaLobeSrc C.src Q.r_1 c' g < 1 / 2` (from Lemma `Q(3)`). -/
+lemma band_sums_le_src_thr {C : CommonSource} (Q : LemmaQSrcData C) {A_thr c' R T : ℝ} (hA : 0 < A_thr)
+    (hc' : Q.cQ ≤ c') (hR_thr : A_thr ≤ R) (hR_ub : R + 1 ≤ Q.AC c' ^ 2)
+    {g : ℝ → ℝ} (hg : C.src.IsWeaklyFeasible (c' / 12) T g)
+    (hdl : deltaLobeSrc C.src Q.r_1 c' g < 1 / 2)
+    (hT_lo : virasoroDeltaChart c' 0 ≤ T)
+    (hT_hi : T ≤ virasoroDeltaChart c' (-A_thr)) :
+    bandB1Src C.src c' R T g ≤ 1 ∧ bandB2Src C.src c' R g ≤ 2 := by
+  obtain ⟨h1, h2⟩ := band_sums_le_src_thr_slack Q hA hc' hR_thr hR_ub (Q.isSlackZero hc' hg) hdl hT_lo hT_hi
+  exact ⟨h1, by linarith [h2]⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.band_sums_le_src_thr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
