@@ -297,6 +297,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Euler
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4AiryHalf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4AiryCell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowShell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
