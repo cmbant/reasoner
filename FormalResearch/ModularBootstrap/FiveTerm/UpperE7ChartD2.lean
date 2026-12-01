@@ -21,7 +21,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
 
 /-- Cauchy's estimate on a disc contained in a ball where `f` is holomorphic and bounded. -/
-lemma cauchy_deriv_bound {f : ℂ → ℂ} {r R C : ℝ} {z : ℂ} (hR : 0 < R) (hf : DifferentiableOn ℂ f (ball (0 : ℂ) r))
+lemma e7_cauchy_deriv_bound {f : ℂ → ℂ} {r R C : ℝ} {z : ℂ} (hR : 0 < R) (hf : DifferentiableOn ℂ f (ball (0 : ℂ) r))
     (hz : ‖z‖ + R < r) (hb : ∀ w ∈ ball (0 : ℂ) r, ‖f w‖ ≤ C) : ‖deriv f z‖ ≤ C / R := by
   have hsub : closedBall z R ⊆ ball (0 : ℂ) r := by
     intro w hw
@@ -62,12 +62,12 @@ theorem psiDelta_d2 : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < �
     have hb1 : ∀ w ∈ ball (0 : ℂ) (τ0 / 2), ‖deriv Ψc w‖ ≤ C / (τ0 / 2) := by
       intro w hw
       rw [mem_ball, dist_zero_right] at hw
-      exact cauchy_deriv_bound (R := τ0 / 2) (by positivity) hdiff (by linarith) hbd
+      exact e7_cauchy_deriv_bound (R := τ0 / 2) (by positivity) hdiff (by linarith) hbd
     have hdiff2 : DifferentiableOn ℂ (deriv Ψc) (ball (0 : ℂ) (τ0 / 2)) :=
       h1diff.mono (ball_subset_ball (by linarith))
     have hz : ‖(τ : ℂ)‖ < τ0 / 4 := by rw [Complex.norm_real, Real.norm_eq_abs]; exact hτ'
     have hb2 : ‖deriv (deriv Ψc) (τ : ℂ)‖ ≤ C / (τ0 / 2) / (τ0 / 4) :=
-      cauchy_deriv_bound (R := τ0 / 4) (by positivity) hdiff2 (by linarith)
+      e7_cauchy_deriv_bound (R := τ0 / 4) (by positivity) hdiff2 (by linarith)
         (fun w hw => hb1 w hw)
     have hb1' : ‖deriv Ψc (τ : ℂ)‖ ≤ C / (τ0 / 2) := hb1 _ (by rw [mem_ball, dist_zero_right]; linarith)
     have hψ : ∀ s : ℝ, |s| < τ0 → HasDerivAt (psiDelta δ) (deriv Ψc (s : ℂ)).re s := by
