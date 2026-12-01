@@ -398,6 +398,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DiffCell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DiffSigma
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7LobeInt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearEnv
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearTau
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearW
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7AiryGeom
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7UnpairedRef
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
