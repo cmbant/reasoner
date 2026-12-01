@@ -208,6 +208,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FInt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleStitch
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6LogSplit
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6OutSum
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleIdx
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6WidthCorr
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis
