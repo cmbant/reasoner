@@ -26,26 +26,54 @@ open UpperDesign UpperA5WindowCombQuad UpperA5WindowChart UpperE8 UpperE1 Formal
 noncomputable def modelWt (n : ℕ) : ℝ :=
   (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|))
 
+/-- The exported package of the site model: the E10 weight `A` (holomorphic on `B(0, R')`, `R' = κ τ0/(2λ)`, bound `Mw`, identity with the
+comb weight, Taylor clause), the continuous model weight `mt` and the buffer-free height `W` (both `WOn (3N)`, with their real-index formulas for
+`a ≥ 2 a0`, resp. `2 a0 ≤ a ≤ N`), the flat bound of `mt * W`, and the comparison of the weighted site sum with `∫_1^N Re A(-κ s_Ai) mt W`. -/
+def SiteModelOut (τ0 a0 : ℝ) (rs C C' : ℝ) (P : UpperParams) (c _d : ℝ) : Prop :=
+  ∃ (A : ℂ → ℂ) (g1 Mw Km Kw : ℝ) (mt W : ℝ → ℝ),
+    0 ≤ Mw ∧ Mw ≤ C ∧ 0 ≤ Km ∧ 0 ≤ Kw ∧
+    |airyZero (Nsplit P.toCutoffParams c + 1)| < kappaComb * τ0 / (2 * lam c) ∧
+    (∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P.toCutoffParams c →
+      |kappaComb * sigmaHat P.toCutoffParams c x| < kappaComb * τ0 / (2 * lam c)) ∧
+    DifferentiableOn ℂ A (Metric.ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c))) ∧
+    (∀ u ∈ Metric.ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)), ‖A u‖ ≤ Mw) ∧
+    (∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P.toCutoffParams c →
+      A ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ) =
+        ((windowCombWeight P.toCutoffParams c x : ℝ) : ℂ)) ∧
+    |g1 - g1GeoZero| ≤ Mw * delta P.toCutoffParams c ∧
+    (∀ u ∈ Metric.ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)),
+      ‖A u - 1 - (lam c : ℂ) * ((cSmTip : ℂ) - (g1 : ℂ) * u / (kappaComb : ℂ))‖ ≤
+        Mw * (lam c ^ 2 * (1 + ‖u‖ ^ 2) + c⁻¹)) ∧
+    WOn (3 * (Nsplit P.toCutoffParams c : ℝ)) mt Km ∧ WOn (3 * (Nsplit P.toCutoffParams c : ℝ)) W Kw ∧
+    (∀ a : ℝ, 2 * a0 ≤ a → mt a = kappaComb * airySite1 a ^ 2 / (2 * π ^ 2) / (airySite a - airySite 1)) ∧
+    (∀ a : ℝ, 2 * a0 ≤ a → a ≤ (Nsplit P.toCutoffParams c : ℝ) →
+      W a = (1 - airySite 1 / airySite a) *
+        Real.exp (|airyZero 1| * lam c / kappaComb *
+          deriv (fun y => langerK (chiTilde P.toCutoffParams c a) y) xiStar) *
+        (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c a) *
+            (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c (aOfX (chiTilde P.toCutoffParams c a)) *
+              (kappaComb * airySite a)))) -
+          qsAmp P.toCutoffParams c a)) ∧
+    (∀ t : ℝ, 1 ≤ t → t ≤ (Nsplit P.toCutoffParams c : ℝ) →
+      mt t * W t ≤ C' * (c ^ (-(4 / 3) : ℝ) * Real.log c)) ∧
+    |∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c),
+        windowCombWeight P.toCutoffParams c (chiTilde P.toCutoffParams c n) * Pi0 P c n -
+      ∫ t in (1 : ℝ)..(Nsplit P.toCutoffParams c : ℝ),
+        (A ((-(kappaComb * airySite t) : ℝ) : ℂ)).re * (mt t * W t)| ≤
+      C' * (c ^ (-(4 / 3) : ℝ) * Real.log c)
+
 theorem window_site_model_of (h10 : E10) :
-    UniformEstBuf fun rs _ C P c _d =>
-      ∃ (A : ℂ → ℂ) (mt W : ℝ → ℝ),
-        (∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P.toCutoffParams c →
-          A ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ) =
-            ((windowCombWeight P.toCutoffParams c x : ℝ) : ℂ)) ∧
-        |∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c),
-            windowCombWeight P.toCutoffParams c (chiTilde P.toCutoffParams c n) * Pi0 P c n -
-          ∫ t in (1 : ℝ)..(Nsplit P.toCutoffParams c : ℝ),
-            (A ((-(kappaComb * airySite t) : ℝ) : ℂ)).re * (mt t * W t)| ≤
-          C * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by
+    ∃ τ0 : ℝ, 0 < τ0 ∧ ∃ a0 : ℝ, 1 ≤ a0 ∧ UniformEstBuf (SiteModelOut τ0 a0) := by
   have hse := window_site_error_of h10
   obtain ⟨τ0, hτ0, h10u⟩ := h10
+  obtain ⟨a0m, Km, ha0m, hKm, hmtw⟩ := mt_wOn
+  obtain ⟨a0c, ha0c, νs, hνs, hclean⟩ := midClean_wOn
+  refine ⟨τ0, hτ0, max a0m a0c, le_max_of_le_left ha0m, ?_⟩
   have A1 := UniformEstBuf.plus hse
   have A5 := UniformEstBuf.plus (UniformEst.toBuf h10u)
   have hall := UniformEstBuf.and A1 A5 MonoSt.plus MonoSt.plus
   refine UniformEstBuf.bind' hall ?_
   obtain ⟨rg, hrg, hrgξ, hgeo⟩ := window_chart_bounds
-  obtain ⟨a0m, Km, ha0m, hKm, hmtw⟩ := mt_wOn
-  obtain ⟨a0c, ha0c, νs, hνs, hclean⟩ := midClean_wOn
   obtain ⟨Cm, hCm, nb, hnb2, hclose⟩ := model_close
   obtain ⟨νM, hνM, hbufall⟩ := coshm1_mid_size
   obtain ⟨νp, hνp, hpiall⟩ := pi_model_size
@@ -53,7 +81,7 @@ theorem window_site_model_of (h10 : E10) :
   have hk10 : 0 < kTip / 10 := by have := kTip_pos; positivity
   refine ⟨rg, hrg, fun rs hrs hrsr => ⟨⟨min (min νs νM) (min (min νp ν1) (kTip / 10)), fun _ => 0, 0, 0⟩,
     lt_min (lt_min hνs hνM) (lt_min (lt_min hνp hν1) hk10), fun P₀ hP₀ C₁ hC₁ =>
-    ⟨1, le_rfl, fun P hP hPR C₁' hC₁' => ?_⟩⟩⟩
+    ⟨C₁, hC₁, fun P hP hPR C₁' hC₁' => ?_⟩⟩⟩
   have hν0 : P.toCutoffParams.ν0 ≤ min (min νs νM) (min (min νp ν1) (kTip / 10)) := hP ▸ hP₀.1
   have hνs' : P.toCutoffParams.ν0 ≤ νs := hν0.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hνM' : P.ν0 ≤ νM := hν0.trans ((min_le_left _ _).trans (min_le_right _ _))
@@ -107,7 +135,7 @@ theorem window_site_model_of (h10 : E10) :
   have hNK : K0 + 1 ≤ N := by
     have : ((K0 + 1 : ℕ) : ℝ) ≤ N := by push_cast; linarith only [hNbig, ha0m]
     exact_mod_cast this
-  obtain ⟨W, hW, hWk⟩ := hcl c hcc1
+  obtain ⟨W, hW, hWk, hWr⟩ := hcl c hcc1
   obtain ⟨mt, hmt, hmtf⟩ := hmtw (3 * (N : ℝ)) (by linarith only [hNbig, hKk0, ha0c, hNlo])
   have hNA : (N : ℝ) ≤ 3 * (N : ℝ) := by linarith only [Nat.cast_nonneg (α := ℝ) N]
   have hR : 0 < kappaComb * τ0 / (2 * lam c) := by
@@ -265,7 +293,24 @@ theorem window_site_model_of (h10 : E10) :
     nlinarith only [this]
   rw [← hKk, ← hFk] at hmid
   -- assemble
-  refine ⟨A, mt, W, fun x h1 h2 => hident x h1 h2, ?_⟩
+  have hK0n : (1 : ℝ) ≤ (K0 : ℝ) + 1 := by have := Nat.cast_nonneg (α := ℝ) K0; linarith only [this]
+  have hFT : Fk * (2 * |Cp0| * ε) ≤ (C₁' + C₁ * Θ) * ε := by
+    have h1 : Fk * (2 * |Cp0|) ≤ Θ := by
+      rw [hΘ]
+      have h2 : 0 ≤ Fk * (2 * |Cp0|) := by positivity
+      have h3 : 0 ≤ (K0 + 1) * |Cp0| := by positivity
+      have h4 : 0 ≤ Cm0 * |Cb| * Kbuf := by positivity
+      have h5 : 0 ≤ 4 * Cm * |Cp0| := by positivity
+      have h6 : 0 ≤ 3 * max 1 (600000000000000 * (1 + 2 * Kk) + Kk) * Fk * (2 * |Cp0|) := by positivity
+      nlinarith only [h2, h3, h4, h5, h6, hK0n, mul_le_mul_of_nonneg_right hK0n h2]
+    have h7 : Θ ≤ C₁ * Θ := by nlinarith only [hΘ0, hC₁]
+    have h8 : 0 ≤ C₁' := hC₁'
+    nlinarith only [h1, h7, h8, hε0]
+  refine ⟨A, g1, Mw, Km, Kc, mt, W, hMw0, hMwle, hKm, hKc, hRad, hchart, hA, hAb, fun x h1 h2 => hident x h1 h2,
+    hg, hjet, hmt, hW,
+    fun a ha => hmtf a (le_trans (by have := le_max_left a0m a0c; linarith only [this]) ha),
+    fun a ha haN => hWr a (le_trans (by have := le_max_right a0m a0c; linarith only [this]) ha) haN,
+    fun t ht1 htN => (hflat t ht1 htN).trans (by rw [← hε]; exact hFT), ?_⟩
   have hI : ∫ t in (1 : ℝ)..(N : ℝ), (A ((-(kappaComb * airySite t) : ℝ) : ℂ)).re * (mt t * W t) =
       ∫ t in (1 : ℝ)..(N : ℝ), g t * (mt t * W t) := by
     refine intervalIntegral.integral_congr fun t ht => ?_

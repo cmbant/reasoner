@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Height
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5UpsReal
 
 /-! # A5 step (2): the buffer-free mid-band height is a `WOn` function
 
@@ -20,12 +21,18 @@ open FormalResearch.ModularBootstrap.Upper.Ramped
 
 theorem midClean_wOn : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∃ W : ℝ → ℝ, WOn (3 * (Nsplit P c : ℝ)) W K ∧
-      ∀ k : ℕ, 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P c : ℝ) →
+      (∀ k : ℕ, 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P c : ℝ) →
         W k = Upsilon c (chiTilde P c (k : ℝ)) k *
           (Rdel (delta P c) (chiTilde P c (k : ℝ)) *
               (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c (k : ℝ))) * |airyZero k|))) -
-            qSub P c (chiTilde P c (k : ℝ))) := by
-  obtain ⟨a0, ha0, νu, hνu, hU⟩ := upsilon_wOn
+            qSub P c (chiTilde P c (k : ℝ))) ) ∧
+      ∀ a : ℝ, 2 * a0 ≤ a → a ≤ (Nsplit P c : ℝ) →
+        W a = (1 - airySite 1 / airySite a) *
+          Real.exp (|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK (chiTilde P c a) y) xiStar) *
+          (Rdel (delta P c) (chiTilde P c a) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c a)) * (kappaComb * airySite a)))) -
+            qsAmp P c a) := by
+  obtain ⟨a0, ha0, νu, hνu, hU⟩ := upsilon_wOn_real
   obtain ⟨νr, hνr, hR⟩ := rdelA_wOn
   obtain ⟨νθ, hνθ, hθ⟩ := thetaA_wOn
   obtain ⟨νq, hνq, hq⟩ := qsub_reg
@@ -64,14 +71,36 @@ theorem midClean_wOn : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀
     (fun a ha haA => (hqd a ha haA).1) (fun a ha haA => (hqd a ha haA).2.1)
     (fun a ha haA => (hqd a ha haA).2.2.1) (fun a ha haA => (hqd a ha haA).2.2.2.1)
     (fun a ha haA => (hqd a ha haA).2.2.2.2)
-  refine ⟨_, hfin, fun k hk2 hkN => ?_⟩
+  have hWreal : ∀ a : ℝ, 2 * a0 ≤ a → a ≤ (Nsplit P c : ℝ) →
+      U a * (Rdel (delta P c) (chiTilde P c a) * thAmp P c a) + -(U a * qsAmp P c a) =
+        (1 - airySite 1 / airySite a) *
+          Real.exp (|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK (chiTilde P c a) y) xiStar) *
+          (Rdel (delta P c) (chiTilde P c a) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c a)) * (kappaComb * airySite a)))) -
+            qsAmp P c a) := by
+    intro a ha2 haN
+    have hN0 : (0 : ℝ) ≤ (Nsplit P c : ℝ) := Nat.cast_nonneg _
+    rw [hUk a ha2 (by linarith only [haN, hN0])]
+    unfold thAmp eAmp ampAv
+    ring
+  refine ⟨_, hfin, fun k hk2 hkN => ?_, fun a ha2 haN => hWreal a ha2 haN⟩
   have hk2' : (2 : ℝ) ≤ k := by linarith only [ha0, hk2]
   have hN0 : (0 : ℝ) ≤ (Nsplit P c : ℝ) := Nat.cast_nonneg _
-  have hUk' := hUk k hk2 (by linarith only [hkN, hN0])
   have hk2n : 2 ≤ k := by exact_mod_cast hk2'
   have hkNn : k ≤ Nsplit P c := by exact_mod_cast hkN
   have hqe := hqeq c hcm k hk2n hkNn
   have habs := abs_airyZero_eq k (by omega)
+  have hUk' : U k = Upsilon c (chiTilde P c (k : ℝ)) k := by
+    rw [hUk k hk2 (by linarith only [hkN, hN0])]
+    have hs1 := airySite_nodes (k := 1) le_rfl
+    simp only [Nat.cast_one] at hs1
+    unfold Upsilon
+    rw [airySite_nodes (by omega), hs1]
+    have hκ := kappaComb_pos
+    have hz : 0 < |airyZero k| := abs_pos.2 (airyZero_neg k).ne
+    have e1 : (1 - |airyZero 1| / kappaComb / (|airyZero k| / kappaComb)) = 1 - |airyZero 1| / |airyZero k| := by
+      field_simp
+    rw [e1]
   show U k * (Rdel (delta P c) (chiTilde P c (k : ℝ)) * (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) *
         tauReg P c (aOfX (chiTilde P c (k : ℝ))) * (kappaComb * airySite (k : ℝ))))))
       + -(U k * qsAmp P c (k : ℝ)) = _
