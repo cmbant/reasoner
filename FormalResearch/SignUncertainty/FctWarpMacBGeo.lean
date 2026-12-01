@@ -286,4 +286,12 @@ theorem R_glob (n : ℕ) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     have := hKR0 i
     linarith only [hab, herr2, hm, hmi, hsum, this, ‹f i = 3 * KR i + A i + 2 * D' i * (1 + K4)›]
 
+/-- info: 'FormalResearch.SignUncertainty.R_window' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms R_window
+
+/-- info: 'FormalResearch.SignUncertainty.R_glob' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms R_glob
+
 end FormalResearch.SignUncertainty

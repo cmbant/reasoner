@@ -184,4 +184,12 @@ theorem halfline_ibp_ge1 {n : ℕ} (hn : 1 ≤ n) {κ : ℝ} (hκ : 0 < κ) {K :
   rw [← hint]
   simpa using hbd
 
+/-- info: 'FormalResearch.SignUncertainty.halfline_ibp_le1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms halfline_ibp_le1
+
+/-- info: 'FormalResearch.SignUncertainty.halfline_ibp_ge1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms halfline_ibp_ge1
+
 end FormalResearch.SignUncertainty
