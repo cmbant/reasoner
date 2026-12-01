@@ -104,6 +104,46 @@ theorem wOn_down {A K : ℝ} {w : ℝ → ℝ} (hw : WOn A w K) {s t : ℝ} (hs 
     _ ≤ (w t * t ^ K) * s ^ (-K) := mul_le_mul_of_nonneg_right this (Real.rpow_nonneg hs0.le _)
     _ = w t * (t ^ K * s ^ (-K)) := by ring
 
+/-- **Flat bound at real index from flat integer samples.** If `V` is `WOn A K` and `V k ≤ Bi` at every integer
+`k0 ≤ k ≤ N`, then `V t ≤ (2 k0)^K Bi` for every real `1 ≤ t ≤ N` (`1 ≤ k0 ≤ N ≤ A`). -/
+theorem wOn_flat {A K Bi : ℝ} {V : ℝ → ℝ} (hV : WOn A V K) {k0 N : ℕ} (hk0 : 1 ≤ k0) (hkN : k0 ≤ N)
+    (hNA : (N : ℝ) ≤ A) (hBi : 0 ≤ Bi) (hint : ∀ k : ℕ, k0 ≤ k → k ≤ N → V k ≤ Bi) {t : ℝ} (ht : 1 ≤ t)
+    (htN : t ≤ N) : V t ≤ (2 * k0) ^ K * Bi := by
+  have hK := hV.c0
+  have hk01 : (1 : ℝ) ≤ k0 := by exact_mod_cast hk0
+  have hk0N : (k0 : ℝ) ≤ N := by exact_mod_cast hkN
+  have hbase : (1 : ℝ) ≤ 2 * k0 := by linarith
+  rcases lt_or_ge t k0 with h | h
+  · have h1 := wOn_down hV ht h.le (hk0N.trans hNA)
+    have h2 := hint k0 le_rfl hkN
+    have h3 : ((k0 : ℝ) / t) ^ K ≤ (2 * k0) ^ K := by
+      refine Real.rpow_le_rpow (by positivity) ?_ hK
+      rw [div_le_iff₀ (by linarith)]
+      nlinarith only [ht, hk01]
+    have hVk : 0 ≤ V k0 := (hV.pos hk01 (hk0N.trans hNA)).le
+    calc V t ≤ V k0 * ((k0 : ℝ) / t) ^ K := h1
+      _ ≤ Bi * (2 * k0) ^ K := mul_le_mul h2 h3 (Real.rpow_nonneg (by positivity) _) hBi
+      _ = _ := by ring
+  · set k := ⌊t⌋₊ with hk
+    have hkt : (k : ℝ) ≤ t := Nat.floor_le (by linarith)
+    have htk : t < k + 1 := Nat.lt_floor_add_one t
+    have hk0k : k0 ≤ k := by
+      rw [hk]; exact Nat.le_floor h
+    have hkN' : k ≤ N := by
+      rw [hk]; exact Nat.floor_le_of_le htN
+    have hkk0 : (k0 : ℝ) ≤ k := by exact_mod_cast hk0k
+    have hk1 : (1 : ℝ) ≤ k := by linarith
+    have h1 := wOn_up hV hk1 hkt (htN.trans hNA)
+    have h2 := hint k hk0k hkN'
+    have h3 : (t / k) ^ K ≤ (2 * k0) ^ K := by
+      refine Real.rpow_le_rpow (by positivity) ?_ hK
+      rw [div_le_iff₀ (by linarith)]
+      nlinarith only [htk, hkk0, hk01]
+    have hVk : 0 ≤ V k := (hV.pos hk1 ((Nat.cast_le.mpr hkN').trans hNA)).le
+    calc V t ≤ V k * (t / k) ^ K := h1
+      _ ≤ Bi * (2 * k0) ^ K := mul_le_mul h2 h3 (Real.rpow_nonneg (by positivity) _) hBi
+      _ = _ := by ring
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidGronwall.wOn_up' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms wOn_up
@@ -111,5 +151,9 @@ theorem wOn_down {A K : ℝ} {w : ℝ → ℝ} (hw : WOn A w K) {s t : ℝ} (hs 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidGronwall.wOn_down' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms wOn_down
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidGronwall.wOn_flat' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms wOn_flat
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidGronwall
