@@ -70,7 +70,7 @@ lemma contDiffOn_hhatSfun : ContDiffOn ℝ (⊤ : ℕ∞) hhatSfun (Ioo (-1 / 4)
 lemma hhatSfun_eq {τ : ℝ} (hτ : 0 < τ) (hτ4 : τ < 1 / 4) :
     hhatSfun τ = (Real.cosh (π * τ / 2) ^ 2)⁻¹ * hhatSqrtProfile τ * (r0Smooth StripKernelChoice.ce τ)⁻¹ := by
   unfold hhatSfun hhatSqrtProfile
-  rw [if_neg hτ.ne', abs_of_pos hτ, uctMderiv_eq_mul_mD hτ hτ4]
+  rw [ite_eq_right_iff.mpr (fun h => absurd h hτ.ne'), abs_of_pos hτ, uctMderiv_eq_mul_mD hτ hτ4]
   have hD := mD_pos_of_mem (abs_lt.mpr ⟨by linarith, hτ4⟩ : |τ| < 1 / 4)
   have hpi := Real.pi_pos
   congr 2
@@ -242,5 +242,13 @@ lemma hhatF_expansion {F : ℝ → ℂ} {M : ℝ} (hcd : ContDiff ℝ 3 F) (h0 :
       rw [hbc, norm_div]; simp only [Complex.norm_ofNat]; linarith
     linarith
   · rw [← hbcr]; exact hR τ hτ
+
+/-- info: 'FormalResearch.SignUncertainty.hhatF_expansion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hhatF_expansion
+
+/-- info: 'FormalResearch.SignUncertainty.hhatSfun_expansion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hhatSfun_expansion
 
 end FormalResearch.SignUncertainty
