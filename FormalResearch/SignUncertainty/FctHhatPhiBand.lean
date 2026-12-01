@@ -49,16 +49,31 @@ theorem fctPhiHat_band_taylorK (kind : StripKernelChoice) [KernelBandFacts kind]
     ∃ M c₀ : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       DifferentiableOn ℂ (fctPhiHatK kind h ε c) {z : ℂ | 7 / 16 < z.re} ∧ fctPhiHatK kind h ε c 1 = 1 ∧
       deriv (fctPhiHatK kind h ε c) 1 = 0 ∧
-      ∀ w : ℂ, ‖w‖ ≤ 1 / 4 → ‖fctPhiHatK kind h ε c (1 + w) - 1‖ ≤ M * ‖w‖ ^ 2 := by
-  obtain ⟨c0s, B, hSetup⟩ := fctSplitting_setupK kind hK4 hD
+      ∀ w : ℂ, ‖w‖ ≤ 1 / 4 → ‖fctPhiHatK kind h ε c (1 + w) - 1‖ ≤ M * c⁻¹ * ‖w‖ ^ 2 := by
+  have hD' := hD
+  obtain ⟨Cd, cd, hDd⟩ := hD'
+  obtain ⟨c0s, B0, hSetup⟩ := fctSplitting_setupK kind hK4 hD
   obtain ⟨Kβ, c0b, hKβ, hNb⟩ := fct_Nc_beta_boundsK kind hK4 hD
   obtain ⟨K0, K1, K2, hK0, hK1, hK2, hCau⟩ := fctCauchy_line_deriv_bounds_unifK kind
-  refine ⟨2 * K2 * |B| + 4000 * Kβ, max c0s c0b, by positivity, fun ε c hε hc => ?_⟩
-  obtain ⟨hcpos, _, hDc, _, hF, _⟩ := hSetup ε c hε ((le_max_left _ _).trans hc)
-  obtain ⟨hNc_inv, _, hβ_ub, hNlb⟩ := hNb ε c hε ((le_max_right _ _).trans hc)
-  have hB : 0 ≤ B := (norm_nonneg _).trans (hF (3 / 8) 0 le_rfl (by norm_num))
-  have hF38 : ∀ y : ℝ, ‖fctFintK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (((3 / 8 : ℝ) : ℂ) + y * Complex.I)‖ ≤ B :=
-    fun y => hF (3 / 8) y le_rfl (by norm_num)
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  refine ⟨2 * K2 * (|Cd| / Real.log 2) + 4000 * Kβ, max (max c0s c0b) (max cd 1), by positivity, fun ε c hε hc => ?_⟩
+  have hc0s' : c0s ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
+  have hc0b' : c0b ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
+  have hcd' : cd ≤ c := (le_max_left _ _).trans ((le_max_right _ _).trans hc)
+  have hc1' : 1 ≤ c := (le_max_right _ _).trans ((le_max_right _ _).trans hc)
+  obtain ⟨hcpos, _, hDc, _, hF, _⟩ := hSetup ε c hε hc0s'
+  obtain ⟨hNc_inv, hβ_c, hβ_ub, hNlb⟩ := hNb ε c hε hc0b'
+  set B : ℝ := |Cd| / Real.log 2 * c⁻¹ with hBdef
+  have hB : 0 ≤ B := by positivity
+  have hF38 : ∀ y : ℝ, ‖fctFintK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (((3 / 8 : ℝ) : ℂ) + y * Complex.I)‖ ≤ B := by
+    intro y
+    refine (hDd ε c hε hcd' (3 / 8) y (by norm_num) (by norm_num)).trans ?_
+    have hl : Real.log 2 ≤ Real.log (2 + |y|) := Real.log_le_log (by norm_num) (by linarith [abs_nonneg y])
+    have hcinv : 0 ≤ c⁻¹ := inv_nonneg.mpr hcpos.le
+    rw [hBdef, div_mul_eq_mul_div, div_le_div_iff₀ (Real.log_pos (by linarith [abs_nonneg y])) hlog2]
+    have h1 : Cd * c⁻¹ ≤ |Cd| * c⁻¹ := mul_le_mul_of_nonneg_right (le_abs_self _) hcinv
+    have h2 : 0 ≤ |Cd| * c⁻¹ := by positivity
+    nlinarith [mul_le_mul h1 hl hlog2.le h2]
   set L1 := fctWarpL1K kind h ε c
   set α := fctWarpAlphaK kind h ε c
   set Nc := fctNcCK kind K4 ε c L1 α with hNc
@@ -116,7 +131,7 @@ theorem fctPhiHat_band_taylorK (kind : StripKernelChoice) [KernelBandFacts kind]
     field_simp
     ring
   have hsec : ∀ ζ : ℂ, 3 / 4 ≤ ζ.re → ζ.re ≤ 2 →
-      ‖deriv (deriv (fctPhiHatK kind h ε c)) ζ‖ ≤ 2 * K2 * |B| + 4000 * Kβ := by
+      ‖deriv (deriv (fctPhiHatK kind h ε c)) ζ‖ ≤ (2 * K2 * (|Cd| / Real.log 2) + 4000 * Kβ) * c⁻¹ := by
     intro ζ h1 h2
     have hζU : ζ ∈ {z : ℂ | 7 / 16 < z.re} := by change 7 / 16 < ζ.re; linarith
     have heq : deriv (fctPhiHatK kind h ε c) =ᶠ[𝓝 ζ] deriv Ψ := by
@@ -129,12 +144,11 @@ theorem fctPhiHat_band_taylorK (kind : StripKernelChoice) [KernelBandFacts kind]
     have hQ2 := (fctQ1_deriv_bounds (ζ := ζ) (by linarith)).2.2
     refine (norm_add_le _ _).trans ?_
     rw [norm_neg, norm_mul, norm_mul]
-    have hBa : B ≤ |B| := le_abs_self B
     calc ‖Nc⁻¹‖ * ‖deriv (deriv C) ζ‖ + ‖β‖ * ‖deriv (deriv fctQ1) ζ‖
-        ≤ 2 * (K2 * B) + Kβ * 4000 :=
+        ≤ 2 * (K2 * B) + (Kβ * c⁻¹) * 4000 :=
           add_le_add (mul_le_mul hNc_inv hC2.2.2 (norm_nonneg _) (by positivity))
-            (mul_le_mul hβ_ub hQ2 (norm_nonneg _) (by positivity))
-      _ ≤ 2 * K2 * |B| + 4000 * Kβ := by nlinarith [mul_le_mul_of_nonneg_left hBa (by positivity : (0:ℝ) ≤ 2 * K2)]
+            (mul_le_mul hβ_c hQ2 (norm_nonneg _) (by positivity))
+      _ = (2 * K2 * (|Cd| / Real.log 2) + 4000 * Kβ) * c⁻¹ := by rw [hBdef]; ring
   refine ⟨hΦd, hΦ1, hΦ'1, fun w hw => ?_⟩
   have hsub : closedBall (1 : ℂ) (1 / 4) ⊆ {z : ℂ | 7 / 16 < z.re} := fun z hz => by
     have h1 : ‖z - 1‖ ≤ 1 / 4 := by simpa [dist_eq_norm] using mem_closedBall.mp hz
@@ -143,7 +157,7 @@ theorem fctPhiHat_band_taylorK (kind : StripKernelChoice) [KernelBandFacts kind]
     change 7 / 16 < z.re
     simp only [Complex.sub_re, Complex.one_re] at h3
     linarith
-  have hq := quad_of_second_bound hU hsub hΦd hΦ'1 (M := 2 * K2 * |B| + 4000 * Kβ) (fun z hz => by
+  have hq := quad_of_second_bound hU hsub hΦd hΦ'1 (M := (2 * K2 * (|Cd| / Real.log 2) + 4000 * Kβ) * c⁻¹) (fun z hz => by
     have h1 : ‖z - 1‖ ≤ 1 / 4 := by simpa [dist_eq_norm] using mem_closedBall.mp hz
     have h2 := Complex.abs_re_le_norm (z - 1)
     have h3 := abs_le.mp (h2.trans h1)

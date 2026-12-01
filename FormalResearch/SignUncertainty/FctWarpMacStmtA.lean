@@ -57,7 +57,7 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelC
   obtain ⟨C1, sm, cC, Kk, Kk', Kk'', hC10, hsm0, hsm1, hcC, hKk0, hKk'0, hKk''0, hcore⟩ :=
     macCoreA K4 hK4 KL hKL0
   obtain ⟨Cr, sR, cR, hCr0, hsR0, hsR1, hcR16, hratio⟩ := macRatioA K4 hK4 KL hKL0
-  obtain ⟨Kc, cK, hKc0, hcK16, hcancel⟩ := macCancel K4 hK4
+  obtain ⟨Kc, cK, hKc0, hcK16, hcancel⟩ := macCancel StripKernelChoice.star K4 hK4
   obtain ⟨sZ, Kz, cZ, hsZ0, hsZ1, hKz0, hcZ1, hzeta⟩ := zeta_ratio KL hKL0
   obtain ⟨Kq, hKq0, hquad⟩ := quad_rel
   obtain ⟨z0, Zmax, hz0, hzb⟩ := zBar_bounds

@@ -33,31 +33,31 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.CtO
 namespace FormalResearch.SignUncertainty
 
 set_option maxHeartbeats 1600000 in
-lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 ≤ c₀ ∧
-    ∀ {ε c α s u τ R' : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma macCancel (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 ≤ c₀ ∧
+    ∀ {ε c α s u τ R' : ℝ}, kindEps kind ε → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
       c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ 1 / 10 →
-      u = farRt StripKernelChoice.star K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt StripKernelChoice.star K4 ε c α) s →
+      u = farRt kind K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt kind K4 ε c α) s →
       (3 * s / 4 < τ ∧ τ < 5 * s / 4 ∧
         |s - τ| ≤ K * (c ^ (-(1 / 4 : ℝ))) ^ 4 * (s + (c ^ (-(1 / 4 : ℝ))) ^ 2 / s ^ 2)) ∧
       (|u - uctM s| ≤ uctM s / 2 ∧ |R' - uctMderiv s| ≤ uctMderiv s / 2 ∧
         |(u - uctM s) / uctM s| ≤ K * (c ^ (-(1 / 4 : ℝ))) ^ 3 ∧
         |(R' - uctMderiv s) / uctMderiv s| ≤ K * (c ^ (-(1 / 4 : ℝ))) ^ 3 ∧
-        |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ| ≤
+        |stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) τ| ≤
           K * (c ^ (-(1 / 4 : ℝ))) ^ 3) ∧
       |((u - uctM s) / uctM s - (R' - uctMderiv s) / uctMderiv s) / 2 -
-        stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ| ≤
+        stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) τ| ≤
           K * (c ^ (-(1 / 4 : ℝ))) ^ 4 := by
-  obtain ⟨C1, c1, hC10, hc116, hest⟩ := sad_est1 StripKernelChoice.star K4 hK4
+  obtain ⟨C1, c1, hC10, hc116, hest⟩ := sad_est1 kind K4 hK4
   obtain ⟨m0t, hm0t, htau⟩ := tau_close
   obtain ⟨m0p, Bp, hm0p, hmB, hpb⟩ := prof_bounds
   obtain ⟨Lm, hLm0, hLm⟩ := lip_mprime
   obtain ⟨Bs, hBs0, hBs⟩ := mid_outerTheta_small
-  obtain ⟨M0, hM00, hM0⟩ := thetaD0_sharp StripKernelChoice.star
-  obtain ⟨Mr, hMr0, hMr⟩ := thetaD_rest_sharp StripKernelChoice.star
-  obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth StripKernelChoice.star
-  obtain ⟨c0s, hc0s1, hc0s⟩ := sad_rel StripKernelChoice.star
+  obtain ⟨M0, hM00, hM0⟩ := thetaD0_sharp kind
+  obtain ⟨Mr, hMr0, hMr⟩ := thetaD_rest_sharp kind
+  obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth kind
+  obtain ⟨c0s, hc0s1, hc0s⟩ := sad_rel kind
   set m0 : ℝ := min m0t m0p with hm0def
   have hm0 : 0 < m0 := lt_min hm0t hm0p
   have hm0t' : m0 ≤ m0t := min_le_left _ _
@@ -109,10 +109,10 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
   have hs0 : 0 < s := lt_of_lt_of_le ht0 hτs
   have hs8 : s ∈ Ioc (0 : ℝ) (1 / 8) := ⟨hs0, by linarith⟩
   -- the estimates at the saddle
-  obtain ⟨he1, he2⟩ := hest hε hcc1 hτD hK4τ hα hτs hs
+  obtain ⟨he1, he2⟩ := hest (kindEps_disj kind hε) hcc1 hτD hK4τ hα hτs hs
   rw [← hu, hcinv] at he1
   rw [← hR', hcinv] at he2
-  obtain ⟨hr0, hr1⟩ := hc0s hK4 hε hcc0 hτD hK4τ hα hs0
+  obtain ⟨hr0, hr1⟩ := hc0s hK4 (kindEps_disj kind hε) hcc0 hτD hK4τ hα hs0
   -- lower bounds of `m`, `m'`
   obtain ⟨hq1, -, hd1, -, -⟩ := hpb hs8
   have hM : m0 * s ^ 2 ≤ uctM s := by
@@ -202,7 +202,7 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
   have hqq1 := rel_small2 ht0 hτs ht1 hm0 hC10 hM' he2
   -- the phase `ϑ_{D₀}`
   obtain ⟨hθcd, -, -⟩ := hsmooth hK4 hc0 hτD hK4τ hα
-  set θ : ℝ → ℝ := fctThetaD (v0 StripKernelChoice.star K4 t) with hθdef
+  set θ : ℝ → ℝ := fctThetaD (v0 kind K4 t) with hθdef
   have hθk : ∀ k : ℕ, ∀ x : ℝ, 0 < x → |iteratedDeriv k θ x| ≤ M0 k * (1 + K4) * t ^ 2 * (x ^ k)⁻¹ :=
     fun k x hx => hM0 hK4 hc0 hτD hK4τ hα k x hx
   have hX1 : 0 ≤ (1 + K4) * M0 1 := mul_nonneg (by linarith only [hK4n]) (hM00 1)
@@ -249,18 +249,18 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
   -- phase and Binet pieces at the saddle
   rw [← ht] at hr0 hr1
   have hB1 : |deriv (binetPhase c) s| ≤ t ^ 4 / 12 := by
-    have := iteratedDeriv_binetPhase_le StripKernelChoice.star hc1 (k := 1) le_rfl s
+    have := iteratedDeriv_binetPhase_le kind hc1 (k := 1) le_rfl s
     rw [iteratedDeriv_one] at this
     have e : ((Nat.factorial 1 : ℕ) : ℝ) / (12 * c) = t ^ 4 / 12 := by
       rw [← hcinv]; norm_num [Nat.factorial]; field_simp
     rwa [e] at this
   have hB2 : |iteratedDeriv 2 (binetPhase c) s| ≤ t ^ 4 / 6 := by
-    have := iteratedDeriv_binetPhase_le StripKernelChoice.star hc1 (k := 2) (by norm_num) s
+    have := iteratedDeriv_binetPhase_le kind hc1 (k := 2) (by norm_num) s
     have e : ((Nat.factorial 2 : ℕ) : ℝ) / (12 * c) = t ^ 4 / 6 := by
       rw [← hcinv]; norm_num [Nat.factorial]; field_simp; ring
     rwa [e] at this
-  obtain ⟨hp1, hp2⟩ := hBs hε hs0 (by linarith only [hs])
-  have hw1 : |iteratedDeriv 1 (fctThetaD (vTotal StripKernelChoice.star K4 c α t)) s - iteratedDeriv 1 θ s| ≤
+  obtain ⟨hp1, hp2⟩ := hBs (kindEps_disj kind hε) hs0 (by linarith only [hs])
+  have hw1 : |iteratedDeriv 1 (fctThetaD (vTotal kind K4 c α t)) s - iteratedDeriv 1 θ s| ≤
       Aw * t ^ 3 / s := by
     have := hMr hK4 hc0 hτD hK4τ hα 1 s hs0
     refine this.trans ?_
@@ -269,7 +269,7 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
     calc Mr 1 * (1 + K4) * t ^ 3 * (s ^ 1)⁻¹ = (Mr 1 * (1 + K4)) * (t ^ 3 / s) := by rw [pow_one]; ring
       _ ≤ Aw * (t ^ 3 / s) := mul_le_mul_of_nonneg_right h5 (by positivity)
       _ = _ := by ring
-  have hw2 : |iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α t)) s - iteratedDeriv 2 θ s| ≤
+  have hw2 : |iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α t)) s - iteratedDeriv 2 θ s| ≤
       Aw * t ^ 3 / s ^ 2 := by
     have := hMr hK4 hc0 hτD hK4τ hα 2 s hs0
     refine this.trans ?_
@@ -279,13 +279,13 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
       _ ≤ Aw * (t ^ 3 / s ^ 2) := mul_le_mul_of_nonneg_right h5 (by positivity)
       _ = _ := by ring
   have hpp : u - uctM s = t ^ 4 * ((deriv (outerTheta ε) s - ctTheta1 ε) -
-      deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α t)) s - deriv (binetPhase c) s) := by
+      deriv (fctThetaD (vTotal kind K4 c α t)) s - deriv (binetPhase c) s) := by
     rw [hu, hr0, ← hcinv]; ring
   have hqq : R' - uctMderiv s = t ^ 4 * (iteratedDeriv 2 (outerTheta ε) s -
-      iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α t)) s -
+      iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α t)) s -
       iteratedDeriv 2 (binetPhase c) s) := by
     rw [hR', hr1, ← hcinv]; ring
-  rw [← iteratedDeriv_one (f := fctThetaD (vTotal StripKernelChoice.star K4 c α t))] at hpp
+  rw [← iteratedDeriv_one (f := fctThetaD (vTotal kind K4 c α t))] at hpp
   have hX1b := xbound1 ht0 hτs ht1 hm0 hBs0 hAw0 hM hp1 hB1 hw1
   have hX2b := xbound2 ht0 hτs ht1 hm0 hBs0 hAw0 hM' hp2 hB2 hw2
   have hdleC : |s - τ| ≤ Cx * t ^ 4 * (s + t ^ 2 / s ^ 2) := by
@@ -301,9 +301,9 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
   have hNpos : 0 < uctMderiv τ := lt_of_lt_of_le (by positivity) hMτ'
   have hid : ((u - uctM s) / uctM s - (R' - uctMderiv s) / uctMderiv s) / 2 - stripDeltaCurv c θ τ =
       t ^ 4 / 2 * ((((deriv (outerTheta ε) s - ctTheta1 ε) - deriv (binetPhase c) s -
-          (iteratedDeriv 1 (fctThetaD (vTotal StripKernelChoice.star K4 c α t)) s - iteratedDeriv 1 θ s)) / uctM s -
+          (iteratedDeriv 1 (fctThetaD (vTotal kind K4 c α t)) s - iteratedDeriv 1 θ s)) / uctM s -
         (iteratedDeriv 2 (outerTheta ε) s - iteratedDeriv 2 (binetPhase c) s -
-          (iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α t)) s - iteratedDeriv 2 θ s)) / uctMderiv s) -
+          (iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α t)) s - iteratedDeriv 2 θ s)) / uctMderiv s) -
         (iteratedDeriv 1 θ s / uctM s - iteratedDeriv 1 θ τ / u) +
         (iteratedDeriv 2 θ s / uctMderiv s - iteratedDeriv 2 θ τ / uctMderiv τ)) := by
     rw [hpp, hqq, hΔeq]
@@ -311,9 +311,9 @@ lemma macCancel (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 �
     ring
   rw [hid]
   have hZ : |(((deriv (outerTheta ε) s - ctTheta1 ε) - deriv (binetPhase c) s -
-          (iteratedDeriv 1 (fctThetaD (vTotal StripKernelChoice.star K4 c α t)) s - iteratedDeriv 1 θ s)) / uctM s -
+          (iteratedDeriv 1 (fctThetaD (vTotal kind K4 c α t)) s - iteratedDeriv 1 θ s)) / uctM s -
         (iteratedDeriv 2 (outerTheta ε) s - iteratedDeriv 2 (binetPhase c) s -
-          (iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α t)) s - iteratedDeriv 2 θ s)) / uctMderiv s) -
+          (iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α t)) s - iteratedDeriv 2 θ s)) / uctMderiv s) -
         (iteratedDeriv 1 θ s / uctM s - iteratedDeriv 1 θ τ / u) +
         (iteratedDeriv 2 θ s / uctMderiv s - iteratedDeriv 2 θ τ / uctMderiv τ)| ≤ K1 + K2 + K3 + K4' := by
     have key : ∀ x1 x2 c3 c4 : ℝ, |x1| ≤ K1 → |x2| ≤ K2 → |c3| ≤ K3 → |c4| ≤ K4' →

@@ -153,7 +153,13 @@ theorem fctHhatHalfDisc_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .c
     rw [norm_neg, norm_mul, Complex.norm_I, mul_one] at hX3
     have hX3' : ‖Φ (1 - z * Complex.I) - 1‖ ≤ MΦ * ‖z‖ ^ 2 := by
       have e : (1 : ℂ) - z * Complex.I = 1 + -(z * Complex.I) := by ring
-      rw [e]; exact hX3
+      rw [e]
+      refine hX3.trans ?_
+      have hci : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
+      have h0 : 0 ≤ MΦ * ‖z‖ ^ 2 := by positivity
+      calc MΦ * c⁻¹ * ‖z‖ ^ 2 = (MΦ * ‖z‖ ^ 2) * c⁻¹ := by ring
+        _ ≤ (MΦ * ‖z‖ ^ 2) * 1 := mul_le_mul_of_nonneg_left hci h0
+        _ = MΦ * ‖z‖ ^ 2 := mul_one _
     have hX4 := hEq z (by rw [mem_closedBall, dist_zero_right]; exact hz)
     have hn2 : ‖z‖ ^ 2 ≤ 1 / 64 := by nlinarith [norm_nonneg z]
     have hzn : 0 ≤ ‖z‖ := norm_nonneg z

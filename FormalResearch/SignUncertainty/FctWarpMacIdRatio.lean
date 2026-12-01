@@ -75,7 +75,7 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
             Real.exp (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
             (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
             ‖1 + zetaM c L1 τ‖) := by
-  obtain ⟨Kc, cc, hKc0, hcc16, hcancel⟩ := macCancel K4 hK4
+  obtain ⟨Kc, cc, hKc0, hcc16, hcancel⟩ := macCancel StripKernelChoice.star K4 hK4
   obtain ⟨s₀, Kz, cz, hs₀0, hs₀1, hKz0, hcz1, hzeta⟩ := zeta_ratio KL hKL
   obtain ⟨z0, Zmax, hz0, hzb⟩ := zBar_bounds
   obtain ⟨Kzb, hKzb0, hlipz⟩ := lip_zBar
@@ -245,7 +245,7 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     have e : ampX K4 c α s - vTotal StripKernelChoice.star K4 c α t τ =
         (binetDiff c (Complex.I * (s : ℂ))).re + (vTotal StripKernelChoice.star K4 c α t s -
           vTotal StripKernelChoice.star K4 c α t τ) := by
-      unfold ampX; rw [← ht]; ring
+      unfold ampX ampXK; rw [← ht]; ring
     rw [e]
     refine (abs_add_le _ _).trans ?_
     have h5 : Kv * t * |s - τ| ≤ 2 * Kv * Kc * t ^ 4 := by
