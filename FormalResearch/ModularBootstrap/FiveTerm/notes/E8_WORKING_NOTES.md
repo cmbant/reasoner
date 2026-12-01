@@ -29,13 +29,33 @@ Proved + guarded, `lake build` OK per module, branch lean-fiveu-e8 (not pushed).
   `R_N` with `N^{-1/3}/3` clearance, `CftCircleData`, `|Ai|^2 >= (25 pi)^{-1}(1+R)^{-1/2} e`, `||R_+-||e <= 30 sqrt pi`), `UpperE8Local`
   (`wtip_local_of_circle`: `E8Cl6`'s quadrature bound `<= (R/2) 30 sqrt(pi) M (I_+ + I_-)` from the angular integrals `I_+-` of `G = ||W - f_*||/e`).
 
-# NEXT: finish (iv) = bound `I_+- <= C N^{-4/3} log(2N)/R` on the circle of `good_circle_N` (then `E8Cl6` follows with `A`-sup `M`)
-`W - f_* = f_* [(1 - d/(a_1-u)) T(u) - 1]`, `T = airyProdTail 1 ..`; `||f_*||/e <= 9 R^{-3/2}/(R-|a_1|)*R ~ C R^{-3/2}` (`airyAiC_norm_sq_le`).
-1. `||T - 1|| <= e^S - 1 <= S e^{S_max}`, `S = sum_k (2|delta_k|/D_k + (delta_k^2+eps_k^2)/D_k^2)`, `D_k = |u - a_k|` (complex version of `abs_prod_one_add_sub_one_le`;
-   `hasProd_airyProdTail`; `S_max` uniform from the kernel sum `airyGap_kernel_sum` since the circle avoids `gap_k/c0`-discs).
-2. Geometry on `|u| = R`, `u = -R e^{i phi}`: `D_k^2 >= (R-|a_k|)^2 + (4/pi^2) R |a_k| phi^2`.  Swap `sum_k` and `int dphi` (Tonelli on finite truncations):
-   `int_0^pi dphi/(A^2 + B phi^2) <= pi/(2 A sqrt B)`, `int_0^pi dphi/sqrt(A^2+B phi^2) <= (sqrt2/sqrt B) log(1 + sqrt B pi/A)`.
-3. `A_k = |R - |a_k||`: `>= N^{-1/3}(1+|k-N|)/C` for `N/2 <= k <= 2N` (`radius_cell`, `airyZero_separation`), `>= c R` otherwise; `delta_k` (`site_data`: `<= C lam k^{-2/3}`, `0` for `k <= N`),
-   `eps_k^2 <= C lam` (`k <= 2N`, `0` beyond), `lam N^{2/3} <= nu_0/k_tip`; harmonic sum `sum 1/(1+|m|) <= 2(1+log 2N)`.  Expected total: `I_+- <= C N^{-1} log(2N) * R^{-3/2}`.
-4. First node factor: `|d|/|a_1 - u| <= 2|d|/R`, `|d| <= D c^{-4/3} log c` (`d_le_one`).
-Then (iii) cell asymptotics (needs the per-cell Airy phase asymptotics of `T_n`), (v) tail beyond `sigma_split` (DLMF 9.7.9 for `f_*`, quadrature on `(-inf, -R_N]` via (iv) with `A = 1`).
+# STATUS (end of run 3): (iv) DONE
+`e8cl6 : UniformEstBuf E8Cl6` proved + guarded (`UpperE8Cl6`), via `circle_main` (`UpperE8Circ3`).  New modules (all built):
+`UpperE8Arc` (complex `norm_prod_sub_one_le`, `airyProdTail_sub_one_le`, `arc_integral`, `circle_dist_sq`, `factor_sub_one_norm`),
+`UpperE8Sums` (node sums, `sum_weighted`, `sum_tail_four_thirds`), `UpperE8Dist` (`dist_lower`: `A_k >= N^{-1/3}(1+|k-N|)/6`, `dist_tail`),
+`UpperE8Circ1` (`CircHyp`, `factor_bound`, `tail_sub_one_le`), `UpperE8Circ2` (`Sb_le`, `Sb_integral`), `UpperE8Circ3` (`G_le`, `circle_main`),
+`UpperE8Cl6` (`lam_le_Kl`, `d_le_Ninv`, `e8cl6`).  Remaining clauses of `E8`: `E8Cl5` (iii) and `E8Cl7` (v); `e8_of_clauses` needs
+`h5mono` (monotonicity of Cl5 in (C,C'), i.e. `coshm1 >= 0`).
+
+# NEXT: (v) = `E8Cl7` (smaller than (iii)); plan (no oscillatory asymptotics needed)
+Target: `int_{sigma_s}^inf kappa Re W(-kappa s) ds = (1/(pi sqrt kappa)) sigma_s^{-1/2} + |a_1|/(3 pi kappa^{3/2}) sigma_s^{-3/2} + sum_{N<n<=2N} Pi0 n + O(c^{-4/3} log c)`.
+With `R := R_N` (good circle) and `u = -kappa s`, the integral is `int_{-inf}^{-kappa sigma_s} Re W du`.
+* V1 (exact reduction). `int_R W = sum_{n>=1} Pi_n(d)` (`wtip_quadrature`); `int_{-R}^R W = int_{-R}^R f_* + sum_{k<=N} Pi_k(d) + err`,
+  `|err| <= C N^{-4/3} log 2N` (`e8cl6` with `A = 1`, `M = 1`; note the conclusion of `E8Cl6` already contains this bound, and
+  `A = 1` is holomorphic); `int_R f_* = sum_n f_*(a_n)/Ai'(a_n)^2 = 0` (`airy_quadrature` for the entire `f_*`, `fAiry_at_zero`,
+  `fAiry_differentiable`; envelope `|f_*| <= 9 e (1+|u|)^{-1/2}/|a_1-u|`, bounded near `a_1` because entire); `int_R^inf |W|, |f_*| <= C e^{-cN}` (envelope `e8i` and `e(u) = exp(-4/3 u^{3/2})` for `u>0`).
+  Hence `int_{-inf}^{-R} Re W = sum_{k>N} Re Pi_k(d) + int_{-inf}^{-R} f_* + O(N^{-4/3} log N)`.
+* V2 (d and the far nodes). `Pi_n(d) = Pi0 n (1 - d/(a_1-a_n))` for `n >= 2`; `sum_{n>2N} Pi0 n = O(N^{-7/3})` (`pi0_tail_sum`);
+  `|d| sum_{n>N} Pi0 n/(a_1-a_n) <= C |d| lambda` (tail version of `pi0_div_sum`).  So `sum_{k>N} Pi_k(d) = sum_{N<n<=2N} Pi0 n + O(c^{-4/3} log c)`.
+* V3 DONE (`UpperE8FTail.fstar_tail`, guarded; also `energy_close/le`, `h_close`, `boundary_close`).  Statement: for `R >= 10`, `int_{Ioi R} Ai(-t)^2/(t-alpha) dt = R^{-1/2}/pi + alpha/(3 pi) R^{-3/2} + O(R^{-2})`, `alpha = -airyZero 1`.  Original plan text:
+* V3 (the Airy tail, exact). `E(t) = Ai'(-t)^2 + t Ai(-t)^2` has `E' = Ai(-t)^2` (`Special.AiryEnergyAsym.hasDerivAt_airyEnergy`) and
+  `|pi E(t) - sqrt t| <= C (t^{-3/4}|Ai(-t)| + t^{-5/2}) <= C' t^{-1}` (`airy_energy_asymptotic`, `airyAi_neg_sq` envelope).
+  With `alpha = |a_1|`: `int_R^inf Ai(-t)^2/(t-alpha) dt = -E(R)/(R-alpha) + int_R^inf E/(t-alpha)^2` (parts; boundary term at infinity
+  vanishes since `E = O(sqrt t)`) `= R^{-1/2}/pi + alpha R^{-3/2}/(3 pi) + O(R^{-2})`; `R^{-2} = O(N^{-4/3})`.
+* V4 (matching the radius). `|R_N - kappa sigma_s| = O(N^{-1/3})` (`sigmaHat_site_error` at `k = N`, `|a_N| < R_N <= |a_N| + 3`-type bound from `radius_cell`/`dist` data); the middle piece
+  `int_{-R_N}^{-kappa sigma_s} |W| <= N^{-1/3} sup|W| <= C N^{-1/3} (1+R)^{-3/2} = O(N^{-4/3})` (`e8i`), and `R^{-1/2}, R^{-3/2}` change by `O(N^{-4/3})`, `O(N^{-8/3})`.
+* V5. change of variables `s -> u = -kappa s` on `Ioi sigma_s` (`integral_comp_mul_left_Ioi`/neg), integrability from `e8i` + `lemma_G`-type `airy_integrable_real`.
+Est. 800-1200 lines: V3 (~250) and V1 (~250) are the new analysis; V2, V4, V5 are bookkeeping from existing lemmas.
+Note: `E8Cl6` has `C` uniform and `N^{-1/3}/C` clearance; for V4 one wants R_N itself, so re-derive `R_N` from `good_circle_N` (not from the existential in `E8Cl6`) or add `R_N <= |a_N| + 3`-type output.
+
+# THEN (iii) = `E8Cl5` cell asymptotics (2000+ lines): per-cell Airy asymptotics of `T_n`; also prove `h5mono` (`coshm1 >= 0` on `n_0 < n <= 2N`).
