@@ -27,13 +27,13 @@ envelope `Of`; `vacuum_integral_concrete` (`FctVacuumConcrete`) proves it for th
 
 **Size reconciliation.**  `|L₁| ≲ c^{-2/3} = a⁸` (not `c^{-1/2}`): the paper's `fct:warp-asymp` (1) gives `T₁ = Δ₅^ε(c) + O(c^{-1})` and
 `Δ₅ = c/π² + A c^{1/3} + O(1)`, hence `π² T₁/c = 1 + O(c^{-2/3})` and `L₁ = O(c^{-2/3})`.  This is **proved here** from the `warp_zero` clause
-of the warp-zero statement (`physL1_le`); `L₁ ≍ δ_L ≍ c^{-1/2}` is not what the paper says (the paper has `|L₁| ≪ δ_L`).  `|s| ≲ c^{-1}`
+of the warp-zero statement (`physL1_leK kind`); `L₁ ≍ δ_L ≍ c^{-1/2}` is not what the paper says (the paper has `|L₁| ≪ δ_L`).  `|s| ≲ c^{-1}`
 (`ctTheta1_bound`), `δ_L ≍ c^{-1/2}` and the six scale inequalities of `physical_budget_field`'s `hsize` are likewise proved
-(`physDatum_scales`).
+(`physDatum_scalesK kind`).
 
 **Remaining named inputs.**  `T₁`, `α` come with `|T₁ - Δ₅| ≤ C c⁻¹`, `|α| ≤ C c^{-2/3}`
-(`FctWarpZeroStmt`, `fct:warp-asymp` (1)) and `n_c = 1/N_c` with `N_c = 1 + O(c⁻¹)` (`FctSplittingNormStmt`, `fct:splitting` (2); `nc_inv_bound`).
-Left: `hdef` (`B = (fct:B-physical)`) and the symbol-class input `hR` of Lemma FCT.7b (b); `hT` is proved (`physT_symW`).
+(`FctWarpZeroStmt`, `fct:warp-asymp` (1)) and `n_c = 1/N_c` with `N_c = 1 + O(c⁻¹)` (`FctSplittingNormStmt`, `fct:splitting` (2); `nc_inv_boundK kind`).
+Left: `hdef` (`B = (fct:B-physical)`) and the symbol-class input `hR` of Lemma FCT.7b (b); `hT` is proved (`physT_symWK kind`).
 
 Class: proved under the explicit hypotheses `hdef`, `hR` (and the fields of `I`); `hvac`, `hsize` (scales), `hα`, `hn` and `hO` are proved.
 -/
@@ -107,9 +107,9 @@ lemma abs_log_le_two {y : ℝ} (h : |y - 1| ≤ 1 / 2) : |Real.log y| ≤ 2 * |y
   · have := le_abs_self (y - 1); linarith [abs_nonneg (y - 1)]
 
 /-- `L₁ = O(c^{-2/3})` (`fct:warp-asymp` (1)): from `|T₁ - Δ₅^ε(c)| ≤ C c⁻¹` and `Δ₅ = c/π² + A c^{1/3} + O(1)`. -/
-lemma physL1_le (T1 : ℝ → ℝ → ℝ)
-    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹) :
-    ∃ K c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+lemma physL1_leK (kind : StripKernelChoice) (T1 : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹) :
+    ∃ K c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       |physL1 T1 ε c| ≤ K * c ^ (-(2 / 3 : ℝ)) := by
   obtain ⟨C, c₁, hC⟩ := hT1
   set Kk : ℝ := |ctKappa 1| + |ctKappa (-1)| with hKk
@@ -136,8 +136,8 @@ lemma physL1_le (T1 : ℝ → ℝ → ℝ)
   have e3 : c⁻¹ * c ^ (-(2 / 3) : ℝ) ≤ c ^ (-(2 / 3 : ℝ)) := by
     rw [hmul]; exact hq _ (by norm_num)
   have hTe := hC ε c hε hcc₁
-  have hk : |ctKappa ε| ≤ Kk := abs_le_pm_pm ctKappa hε
-  have hd : |ctD2star ε| ≤ Kd := abs_le_pm_pm ctD2star hε
+  have hk : |ctKappa ε| ≤ Kk := abs_le_pm_pm ctKappa (kindEps_disj kind hε)
+  have hd : |ctD2star ε| ≤ Kd := abs_le_pm_pm ctD2star (kindEps_disj kind hε)
   -- `π² T₁ / c - 1`
   have hy : π ^ 2 * T1 ε c / c - 1 = π ^ 2 * c⁻¹ * (T1 ε c - ctDelta5 ε c) +
       π ^ 2 * (airyOrderCoeff * (c⁻¹ * c ^ (1 / 3 : ℝ)) + ctKappa ε * c⁻¹ +
@@ -207,6 +207,14 @@ lemma physL1_le (T1 : ℝ → ℝ → ℝ)
     _ ≤ 2 * (Ky * c ^ (-(2 / 3 : ℝ))) := by linarith
     _ = _ := by ring
 
+/-- The star case of `physL1_leK`: the original statement, with `kind = StripKernelChoice.star`. -/
+lemma physL1_le (T1 : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹) :
+    ∃ K c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      |physL1 T1 ε c| ≤ K * c ^ (-(2 / 3 : ℝ))
+  := physL1_leK StripKernelChoice.star T1 hT1
+
+
 /-- `δ_L = m(c^{-1/4}) ≍ c^{-1/2}` (`m(t) ≍ t²`, `uct_m_lower_small`, `uct_m_upper_small`). -/
 lemma physDelta_bounds : ∃ a₀ a₁ c₀ : ℝ, 0 < a₀ ∧ 0 < a₁ ∧ 1 ≤ c₀ ∧ ∀ c : ℝ, c₀ ≤ c →
     a₀ * c ^ (-(1 / 2 : ℝ)) ≤ physDelta c ∧ physDelta c ≤ a₁ * c ^ (-(1 / 2 : ℝ)) := by
@@ -225,23 +233,24 @@ lemma physDelta_bounds : ∃ a₀ a₁ c₀ : ℝ, 0 < a₀ ∧ 0 < a₁ ∧ 1 �
   exact ⟨h1, h2⟩
 
 /-- The scale inequalities of `physical_budget_field`'s `hsize`, for the physical datum, for all large `c` (all proved). -/
-lemma physDatum_scales (T1 : ℝ → ℝ → ℝ)
-    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹) :
-    ∃ c₀ a₀ a₁ : ℝ, 1 ≤ c₀ ∧ 0 < a₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+lemma physDatum_scalesK (kind : StripKernelChoice) (T1 : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹) :
+    ∃ c₀ a₀ a₁ : ℝ, 1 ≤ c₀ ∧ 0 < a₀ ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       0 < physDelta c ∧ 3 / 2 * physDelta c ≤ 1 ∧ |physShift ε c| ≤ 3 / 2 * physDelta c / 2 ∧
         |physL1 T1 ε c| ≤ 3 / 2 * physDelta c / 2 ∧ |physL1 T1 ε c - physShift ε c| ≤ 3 / 2 * physDelta c ∧
         (5 * π ^ 2 / 96) * c⁻¹ ^ 2 * (3 / 2 * physDelta c) ^ (-3 : ℝ) ≤ 1 ∧
         a₀ * c ^ (-(1 / 2 : ℝ)) ≤ physDelta c ∧ physDelta c ≤ a₁ * c ^ (-(1 / 2 : ℝ)) ∧ 6 * physDelta c ≤ 1 := by
   obtain ⟨a₀, a₁, cδ, ha₀, ha₁, hcδ1, hδ⟩ := physDelta_bounds
-  obtain ⟨KL, cL, hcL1, hL⟩ := physL1_le T1 hT1
+  obtain ⟨ε₀, hε₀⟩ := kindEps_wit kind
+  obtain ⟨KL, cL, hcL1, hL⟩ := physL1_leK kind T1 hT1
   obtain ⟨Kθ, hKθ⟩ := ctTheta1_bound
   have hKθ0 : 0 ≤ Kθ := (abs_nonneg _).trans (hKθ 0)
   have hKL0 : 0 ≤ KL := by
-    have := hL 1 (max cL 1) (Or.inl rfl) (le_max_left _ _)
+    have := hL ε₀ (max cL 1) hε₀ (le_max_left _ _)
     have h0 : 0 < (max cL 1) ^ (-(2 / 3 : ℝ)) := Real.rpow_pos_of_pos (by positivity) _
     by_contra hneg
     have := mul_neg_of_neg_of_pos (not_le.mp hneg) h0
-    linarith [abs_nonneg (physL1 T1 1 (max cL 1))]
+    linarith [abs_nonneg (physL1 T1 ε₀ (max cL 1))]
   -- smallness thresholds
   obtain ⟨c₁, hc₁1, hc₁⟩ := exists_rpow_neg_le (p := 1 / 2) (η := 3 * a₀ / (8 * (Kθ + 1))) (by norm_num) (by positivity)
   obtain ⟨c₂, hc₂1, hc₂⟩ := exists_rpow_neg_le (p := 1 / 6) (η := 3 * a₀ / (4 * (KL + 1))) (by norm_num) (by positivity)
@@ -323,17 +332,29 @@ lemma physDatum_scales (T1 : ℝ → ℝ → ℝ)
       _ ≤ Z * (1 / (Z + 1)) := mul_le_mul_of_nonneg_left h3 hZ0
       _ ≤ 1 := by rw [mul_one_div, div_le_one (by positivity)]; linarith
 
+/-- The star case of `physDatum_scalesK`: the original statement, with `kind = StripKernelChoice.star`. -/
+lemma physDatum_scales (T1 : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹) :
+    ∃ c₀ a₀ a₁ : ℝ, 1 ≤ c₀ ∧ 0 < a₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      0 < physDelta c ∧ 3 / 2 * physDelta c ≤ 1 ∧ |physShift ε c| ≤ 3 / 2 * physDelta c / 2 ∧
+        |physL1 T1 ε c| ≤ 3 / 2 * physDelta c / 2 ∧ |physL1 T1 ε c - physShift ε c| ≤ 3 / 2 * physDelta c ∧
+        (5 * π ^ 2 / 96) * c⁻¹ ^ 2 * (3 / 2 * physDelta c) ^ (-3 : ℝ) ≤ 1 ∧
+        a₀ * c ^ (-(1 / 2 : ℝ)) ≤ physDelta c ∧ physDelta c ≤ a₁ * c ^ (-(1 / 2 : ℝ)) ∧ 6 * physDelta c ≤ 1
+  := physDatum_scalesK StripKernelChoice.star T1 hT1
+
+
 lemma rpow_a_pow {c : ℝ} (hc : 0 < c) (n : ℕ) : (c ^ (-(1 / 12 : ℝ))) ^ n = c ^ (-((n : ℝ) / 12)) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]; congr 1; ring
 
 /-- The size bounds `|s| ≲ a¹²`, `|L₁|, |α| ≲ a⁸` (`a = c^{-1/12}`) that `vacuum_integral_concrete` assumes, for the physical datum. -/
-lemma physDatum_vacsize (T1 αf : ℝ → ℝ → ℝ)
-    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
-    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
-    ∃ K c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+lemma physDatum_vacsizeK (kind : StripKernelChoice) (T1 αf : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ K c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       |physShift ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 12 ∧ |physL1 T1 ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 8 ∧
         |αf ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 8 := by
-  obtain ⟨KL, cL, hcL1, hL⟩ := physL1_le T1 hT1
+  obtain ⟨ε₀, hε₀⟩ := kindEps_wit kind
+  obtain ⟨KL, cL, hcL1, hL⟩ := physL1_leK kind T1 hT1
   obtain ⟨Kα, cα, hα'⟩ := hα
   obtain ⟨Kθ, hKθ⟩ := ctTheta1_bound
   refine ⟨max Kθ (max KL Kα), max cL cα, fun ε c hε hc => ?_⟩
@@ -357,12 +378,22 @@ lemma physDatum_vacsize (T1 αf : ℝ → ℝ → ℝ)
     exact (hα' ε c hε ((le_max_right _ _).trans hc)).trans
       (mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) hp8)
 
+/-- The star case of `physDatum_vacsizeK`: the original statement, with `kind = StripKernelChoice.star`. -/
+lemma physDatum_vacsize (T1 αf : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ K c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      |physShift ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 12 ∧ |physL1 T1 ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 8 ∧
+        |αf ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 8
+  := physDatum_vacsizeK StripKernelChoice.star T1 αf hT1 hα
+
+
 /-! ### `hT`: the transition-bump symbol class -/
 
 /-- **`hT` of Lemma FCT.7b (c), proved**: `τ₀⁴ I_fl ∈ (M_T, -1/2, 3/2)` on `[3δ_L/2, 6δ_L]`, `δ_L = physDelta c`, for all large `c`
 (`m(t) = t² mQ(t)`, `τ₀(L) = ψ(√L)` with `ψ` the smooth inverse of `t√mQ(t)` (`tau0_symW`), `I_fl = α_fl L^{-3/2}`;
 `6δ_L ≤ L₀` for `c ≥ c₀` since `δ_L ≍ c^{-1/2}`).  The constants `M_T = |α_fl|`, `K_T` do not depend on `c`. -/
-theorem physT_symW : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+theorem physT_symWK (kind : StripKernelChoice) : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
     SymW (Icc (3 / 2 * physDelta c) (6 * physDelta c)) (pw MT (-(1 / 2)) (3 / 2)) KT
       (fun L => tau0 L ^ 4 * uctIfl L) := by
   obtain ⟨L₀, K, hL₀, hL₀1, h⟩ := tauT_symW
@@ -391,6 +422,13 @@ theorem physT_symW : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε
   simp only [pw, hx1, ite_true, neg_neg]
   exact le_rfl
 
+/-- The star case of `physT_symWK`: the original statement, with `kind = StripKernelChoice.star`. -/
+theorem physT_symW : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    SymW (Icc (3 / 2 * physDelta c) (6 * physDelta c)) (pw MT (-(1 / 2)) (3 / 2)) KT
+      (fun L => tau0 L ^ 4 * uctIfl L)
+  := physT_symWK StripKernelChoice.star
+
+
 /-! ### `hvac` and `hsize` for the physical datum -/
 
 /-- **`hvac` for the physical datum** (`fct:physical-budget` (a)-(d), `vacuum_integral_concrete` with `hO` and `hsize` discharged): for
@@ -398,15 +436,32 @@ theorem physT_symW : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε
 Inputs: `hT1` (`T₁ = Δ₅ + O(c⁻¹)`, `fct:warp-asymp` (1)) and `hα` (`|α| ≲ c^{-2/3}`, `fct:warp-asymp` (1)). -/
 theorem physDatum_hvac {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4)
     (T1 αf : ℝ → ℝ → ℝ)
-    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
-    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
-    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       (∫ x, χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x *
         (physOscDatum kind K4 T1 αf ε c x - physF (physShift ε c) (physL1 T1 ε c) x)) ≤ A * c ^ (-(3 / 4 : ℝ)) :=
   vacuum_integral_concrete hχ kind hK4 (fun ε c => physShift ε c) (fun ε c => physL1 T1 ε c) αf
-    (physOscDatum kind K4 T1 αf) ⟨0, fun _ _ _ _ _ _ => rfl⟩ (physDatum_vacsize T1 αf hT1 hα)
+    (physOscDatum kind K4 T1 αf) ⟨0, fun _ _ _ _ _ _ => rfl⟩ (physDatum_vacsizeK kind T1 αf hT1 hα)
 
 /-- The `hsize` input of `physical_budget_field` for the physical datum: all scale inequalities proved, `n_c` bounded by `hn`. -/
+lemma physDatum_hsizeK (kind : StripKernelChoice) (T1 nf : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
+    (hn : ∃ nmax c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → 0 ≤ nf ε c ∧ |nf ε c| ≤ nmax) :
+    ∃ c₀ a₀ a₁ nmax : ℝ, 1 ≤ c₀ ∧ 0 < a₀ ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      0 < physDelta c ∧ 3 / 2 * physDelta c ≤ 1 ∧ |physShift ε c| ≤ 3 / 2 * physDelta c / 2 ∧
+        |physL1 T1 ε c| ≤ 3 / 2 * physDelta c / 2 ∧ |physL1 T1 ε c - physShift ε c| ≤ 3 / 2 * physDelta c ∧
+        (5 * π ^ 2 / 96) * c⁻¹ ^ 2 * (3 / 2 * physDelta c) ^ (-3 : ℝ) ≤ 1 ∧
+        a₀ * c ^ (-(1 / 2 : ℝ)) ≤ physDelta c ∧ physDelta c ≤ a₁ * c ^ (-(1 / 2 : ℝ)) ∧ 6 * physDelta c ≤ 1 ∧
+        0 ≤ nf ε c ∧ |nf ε c| ≤ nmax := by
+  obtain ⟨c₁, a₀, a₁, hc₁, ha₀, hsc⟩ := physDatum_scalesK kind T1 hT1
+  obtain ⟨nmax, c₂, hn'⟩ := hn
+  refine ⟨max c₁ c₂, a₀, a₁, nmax, hc₁.trans (le_max_left _ _), ha₀, fun ε c hε hc => ?_⟩
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hsc ε c hε ((le_max_left _ _).trans hc)
+  obtain ⟨h10, h11⟩ := hn' ε c hε ((le_max_right _ _).trans hc)
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
+
+/-- The star case of `physDatum_hsizeK`: the original statement, with `kind = StripKernelChoice.star`. -/
 lemma physDatum_hsize (T1 nf : ℝ → ℝ → ℝ)
     (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
     (hn : ∃ nmax c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 ≤ nf ε c ∧ |nf ε c| ≤ nmax) :
@@ -415,41 +470,37 @@ lemma physDatum_hsize (T1 nf : ℝ → ℝ → ℝ)
         |physL1 T1 ε c| ≤ 3 / 2 * physDelta c / 2 ∧ |physL1 T1 ε c - physShift ε c| ≤ 3 / 2 * physDelta c ∧
         (5 * π ^ 2 / 96) * c⁻¹ ^ 2 * (3 / 2 * physDelta c) ^ (-3 : ℝ) ≤ 1 ∧
         a₀ * c ^ (-(1 / 2 : ℝ)) ≤ physDelta c ∧ physDelta c ≤ a₁ * c ^ (-(1 / 2 : ℝ)) ∧ 6 * physDelta c ≤ 1 ∧
-        0 ≤ nf ε c ∧ |nf ε c| ≤ nmax := by
-  obtain ⟨c₁, a₀, a₁, hc₁, ha₀, hsc⟩ := physDatum_scales T1 hT1
-  obtain ⟨nmax, c₂, hn'⟩ := hn
-  refine ⟨max c₁ c₂, a₀, a₁, nmax, hc₁.trans (le_max_left _ _), ha₀, fun ε c hε hc => ?_⟩
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hsc ε c hε ((le_max_left _ _).trans hc)
-  obtain ⟨h10, h11⟩ := hn' ε c hε ((le_max_right _ _).trans hc)
-  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
+        0 ≤ nf ε c ∧ |nf ε c| ≤ nmax
+  := physDatum_hsizeK StripKernelChoice.star T1 nf hT1 hn
+
 
 /-! ### The corollaries without `hvac` -/
 
 /-- **`physical_budget` of `FctMainHankelInputs` for the concrete physical datum** (Lemma `fct:physical-budget`): `physical_budget_field`
 with `δf = m(c^{-1/4})`, `sf = θ₁^ε/c`, `L1f = log(π² T₁/c)`, `Of = I_osc^{warp}` (`physOscDatum`), the hypothesis `hvac` **removed** (proved by
 `physDatum_hvac`) and the scale part of `hsize` proved.  Remaining inputs: `hT1`, `hα` (`fct:warp-asymp` (1)), `hn` (`n_c = 1 + O(c⁻¹)`),
-`hdef` (the definition `(fct:B-physical)`), and `hR` (the symbol class of Lemma FCT.7b (b)); `hT` is `physT_symW`. -/
+`hdef` (the definition `(fct:B-physical)`), and `hR` (the symbol class of Lemma FCT.7b (b)); `hT` is `physT_symWK kind`. -/
 theorem physical_budget_field_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4)
     {Bphys : ℝ → ℝ → ℝ → ℝ → ℝ} (T1 αf nf : ℝ → ℝ → ℝ)
-    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
-    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)))
-    (hn : ∃ nmax c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 ≤ nf ε c ∧ |nf ε c| ≤ nmax)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)))
+    (hn : ∃ nmax c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → 0 ≤ nf ε c ∧ |nf ε c| ≤ nmax)
     (hdef : ∀ ε c K1 : ℝ, Bphys ε c K1 = physBump χ (nf ε c) c (physDelta c) (physShift ε c) K1 K4
       (physOscDatum kind K4 T1 αf ε c) (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
-    (hR : ∃ (c₀ MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hR : ∃ (c₀ MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       SymW (Ici (3 / 2 * physDelta c)) (pw MR (-1) 0) KR
         (fun x => physOscDatum kind K4 T1 αf ε c x / physF (physShift ε c) (physL1 T1 ε c) x - 1))
     :
-    ∃ C0 b2 : ℝ, ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    ∃ C0 b2 : ℝ, ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       (ctWbump (Bphys ε c K1) ε c 0).re ≤ (C0 + b2 * K1) * c ^ (-(13 / 12 : ℝ)) :=
-  physical_budget_field hχ (fun _ c => physDelta c) (fun ε c => physShift ε c) (fun ε c => physL1 T1 ε c) nf K4
-    (physOscDatum kind K4 T1 αf) hdef (physDatum_hsize T1 nf hT1 hn) hR physT_symW
+  physical_budget_fieldK hχ kind (fun _ c => physDelta c) (fun ε c => physShift ε c) (fun ε c => physL1 T1 ε c) nf K4
+    (physOscDatum kind K4 T1 αf) hdef (physDatum_hsizeK kind T1 nf hT1 hn) hR (physT_symWK kind)
     (physDatum_hvac hχ kind hK4 T1 αf hT1 hα)
 
 /-- `n_c = 1/N_c` with `N_c = 1 + O(c⁻¹)` (`fct:splitting` (2)) satisfies `0 ≤ n_c ≤ 2` for large `c`: the `hn` input. -/
-lemma nc_inv_bound (Nc : ℝ → ℝ → ℝ)
-    (hN : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |Nc ε c - 1| ≤ C * c⁻¹) :
-    ∃ nmax c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 ≤ (fun ε c => 1 / Nc ε c) ε c ∧ |(fun ε c => 1 / Nc ε c) ε c| ≤ nmax := by
+lemma nc_inv_boundK (kind : StripKernelChoice) (Nc : ℝ → ℝ → ℝ)
+    (hN : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |Nc ε c - 1| ≤ C * c⁻¹) :
+    ∃ nmax c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → 0 ≤ (fun ε c => 1 / Nc ε c) ε c ∧ |(fun ε c => 1 / Nc ε c) ε c| ≤ nmax := by
   obtain ⟨C, c₀, h⟩ := hN
   refine ⟨2, max c₀ (2 * |C| + 1), fun ε c hε hc => ?_⟩
   have hc0 : c₀ ≤ c := (le_max_left _ _).trans hc
@@ -467,27 +518,34 @@ lemma nc_inv_bound (Nc : ℝ → ℝ → ℝ)
   rw [abs_of_pos (by positivity), div_le_iff₀ hNpos]
   linarith
 
+/-- The star case of `nc_inv_boundK`: the original statement, with `kind = StripKernelChoice.star`. -/
+lemma nc_inv_bound (Nc : ℝ → ℝ → ℝ)
+    (hN : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |Nc ε c - 1| ≤ C * c⁻¹) :
+    ∃ nmax c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 ≤ (fun ε c => 1 / Nc ε c) ε c ∧ |(fun ε c => 1 / Nc ε c) ε c| ≤ nmax
+  := nc_inv_boundK StripKernelChoice.star Nc hN
+
+
 /-- **`FctBumpProfileStmt` and `FctPhysicalBudgetStmt` (the former fields `bump_profile`, `physical_budget`) for the concrete physical datum**:
 `fctMainHankel_bump_fields` with `hvac`, `hα` and `hn` removed and the scale part of `hsize` proved.  `T₁`, `α` satisfy `hwarp`
 (`fct:warp-asymp` (1): `|T₁ - Δ₅| ≤ C c⁻¹`, `|α| ≤ C c^{-2/3}`) and `n_c = 1/N_c` with `hNc` (`fct:splitting` (2)). -/
 theorem fctMainHankel_bump_fields_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4)
     (T1 alpha Nc : ℝ → ℝ → ℝ) (Bphys : ℝ → ℝ → ℝ → ℝ → ℝ)
-    (hwarp : FctWarpZeroStmt T1 alpha) (hNc : FctSplittingNormStmt Nc)
+    (hwarp : FctWarpZeroStmtK kind T1 alpha) (hNc : FctSplittingNormStmtK kind Nc)
     (hdef : ∀ ε c K1 : ℝ, Bphys ε c K1 = physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
       (physOscDatum kind K4 T1 alpha ε c) (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
-    (hR : ∃ (c₀ MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hR : ∃ (c₀ MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       SymW (Ici (3 / 2 * physDelta c)) (pw MR (-1) 0) KR
         (fun x => physOscDatum kind K4 T1 alpha ε c x / physF (physShift ε c) (physL1 T1 ε c) x - 1))
     :
-    FctBumpProfileStmt Bphys ∧ FctPhysicalBudgetStmt Bphys := by
+    FctBumpProfileStmtK kind Bphys ∧ FctPhysicalBudgetStmtK kind Bphys := by
   obtain ⟨C, c₀, hw⟩ := hwarp
-  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
+  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
     ⟨C, c₀, fun ε c hε hc => (hw ε c hε hc).1⟩
-  have hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
+  have hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
     ⟨C, c₀, fun ε c hε hc => (hw ε c hε hc).2⟩
-  exact fctMainHankel_bump_fields hχ Bphys (fun _ c => physDelta c) (fun ε c => physShift ε c) (fun ε c => physL1 T1 ε c)
+  exact fctMainHankel_bump_fieldsK hχ kind Bphys (fun _ c => physDelta c) (fun ε c => physShift ε c) (fun ε c => physL1 T1 ε c)
     (fun ε c => 1 / Nc ε c) K4 (physOscDatum kind K4 T1 alpha) hdef
-    (physDatum_hsize T1 _ hT1 (nc_inv_bound Nc hNc)) hR physT_symW
+    (physDatum_hsizeK kind T1 _ hT1 (nc_inv_boundK kind Nc hNc)) hR (physT_symWK kind)
     (physDatum_hvac hχ kind hK4 T1 alpha hT1 hα)
 
 /-- info: 'FormalResearch.SignUncertainty.FctSym.physT_symW' depends on axioms: [propext, Classical.choice, Quot.sound] -/

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import FormalResearch.SignUncertainty.FctKindEps
 public import FormalResearch.SignUncertainty.StripAdmiss
 public import FormalResearch.SignUncertainty.CtLower
 public import FormalResearch.SignUncertainty.UctSeedW
@@ -23,12 +24,13 @@ public import FormalResearch.SignUncertainty.HankelThresholds
 The concrete multipliers `ctWg1`, `ctWfl`, `ctWbump`, `ctWwarp`, `ctWtot` of the five-term Hankel witness `(fct:Wtot-hankel)`, the lift
 `hankel_feasible_of_strip`, their admissibility and symmetry (`ctWtot_admissible`), the corner value `ctWtot_zero_eq`, and the statements of
 the fields of `FctMainHankelInputs` that are about one datum only (`FctWarpZeroStmt`, `FctSplittingNormStmt`, `FctBumpProfileStmt`,
-`FctPhysicalBudgetStmt`).  The hypothesis structure and the headline `fct_main_hankel` are in `FctMainHankel` (they need the proofs of the
+`FctPhysicalBudgetStmt`).  The hypothesis structure and the headline `fct_main_hankel_of_positive` are in `FctMainHankel` (they need the proofs of the
 bump fields, which import this file).
 -/
 
 @[expose] public section
 
+open FormalResearch.SignUncertainty.FctCompD
 open Set Filter Topology MeasureTheory
 open scoped Real
 open FormalResearch.CohnElkies FormalResearch.Special FormalResearch.SignUncertainty.CtOuter
@@ -499,28 +501,43 @@ theorem ctWtot_admissible (PhiHat D : ℝ → ℝ → ℂ → ℂ) (B : ℝ → 
 
 /-! ### Statements of the data fields -/
 
-/-- `fct:warp-asymp` (1) (with `fct:comp-D`, `fct:comp-cfu`, `fct:inner-symbols`, `ct:langer-inv`, `ct:five-term-node`): the zero solve
-gives `(L₁, α)` with `T₁ = Δ₅^ε(c) + O(c^{-1})` and `|α| ≤ C c^{-2/3}` (`K₄` fixed).  The zero condition `I_ε(L₁, α) = 0` itself is not
-stated (no Lean definition of `I_ε`). -/
-def FctWarpZeroStmt (T1 alpha : ℝ → ℝ → ℝ) : Prop :=
-  ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+/-- The size statement of a pair `T₁, α` for the kernel `kind`, on the sign set `kindEps kind` (`fct:warp-asymp` (1) with `fct:s3-warp`):
+`T₁ = Δ₅^ε(c) + O(c⁻¹)` and `|α| ≤ C c^{-2/3}`.  (The zero condition `I_ε(L₁, α) = 0` is not stated; no Lean definition of `I_ε`.) -/
+def FctWarpZeroStmtK (kind : StripKernelChoice) (T1 alpha : ℝ → ℝ → ℝ) : Prop :=
+  ∃ C c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
     |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ ∧ |alpha ε c| ≤ C * c ^ (-(2 / 3 : ℝ))
 
-/-- `fct:splitting` (2): `N_c = 1 + O_{K₄}(c⁻¹)`. -/
-def FctSplittingNormStmt (Nc : ℝ → ℝ → ℝ) : Prop :=
-  ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |Nc ε c - 1| ≤ C * c⁻¹
+/-- `FctWarpZeroStmtK` for the star kernel (signs `ε = ±1`): `fct:warp-asymp` (1), see `FctWarpZeroStmtK`. -/
+def FctWarpZeroStmt (T1 alpha : ℝ → ℝ → ℝ) : Prop :=
+  FctWarpZeroStmtK StripKernelChoice.star T1 alpha
 
-/-- `fct:bump-5` (1) with `fct:bump-sym-check`: the physical bump is a `BumpProfile` (`uct:bump-symbol`: smooth, supported in
-`[3δ_L/2, ∞)`, symbol bounds), so that its Laplace transform is continuous on the closed strip. -/
-def FctBumpProfileStmt (Bphys : ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
-  ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+/-- `fct:splitting` (2) for the kernel `kind`: `N_c = 1 + O_{K₄}(c⁻¹)` on the sign set `kindEps kind`. -/
+def FctSplittingNormStmtK (kind : StripKernelChoice) (Nc : ℝ → ℝ → ℝ) : Prop :=
+  ∃ C c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |Nc ε c - 1| ≤ C * c⁻¹
+
+/-- `fct:splitting` (2) for the star kernel (`FctSplittingNormStmtK .star`). -/
+def FctSplittingNormStmt (Nc : ℝ → ℝ → ℝ) : Prop :=
+  FctSplittingNormStmtK StripKernelChoice.star Nc
+
+/-- `fct:bump-5` (1) with `fct:bump-sym-check`, for the kernel `kind`: the physical bump is a `BumpProfile` (`uct:bump-symbol`: smooth,
+supported in `[3δ_L/2, ∞)`, symbol bounds) for every sign `ε` in `kindEps kind`. -/
+def FctBumpProfileStmtK (kind : StripKernelChoice) (Bphys : ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
+  ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
     ∃ (δ M α β : ℝ) (K : ℕ → ℝ), 0 < δ ∧ 3 / 2 * δ ≤ 1 ∧ 3 / 2 ≤ β ∧ 0 ≤ M ∧ BumpProfile (3 / 2) δ M α β K (Bphys ε c K1)
 
-/-- `fct:physical-budget`: `Re W̃^bump(0) = c^{-1/3}∫B + O(e^{-c' c^{1/2}}) ≤ (C₀(K₄) + b₂ K₁) c^{-13/12}`, with `C₀, b₂`
-independent of `K₁` and of the later `K_d`. -/
-def FctPhysicalBudgetStmt (Bphys : ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
-  ∃ C0 b2 : ℝ, ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+/-- `FctBumpProfileStmtK` for the star kernel (signs `ε = ±1`): `fct:bump-5` (1). -/
+def FctBumpProfileStmt (Bphys : ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
+  FctBumpProfileStmtK StripKernelChoice.star Bphys
+
+/-- `fct:physical-budget` for the kernel `kind`: `Re W̃^bump(0) = c^{-1/3}∫B + O(e^{-c' c^{1/2}}) ≤ (C₀(K₄) + b₂ K₁) c^{-13/12}`, with `C₀, b₂`
+independent of `K₁` and of the later `K_d`, for every sign `ε` in `kindEps kind`. -/
+def FctPhysicalBudgetStmtK (kind : StripKernelChoice) (Bphys : ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
+  ∃ C0 b2 : ℝ, ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
     (ctWbump (Bphys ε c K1) ε c 0).re ≤ (C0 + b2 * K1) * c ^ (-(13 / 12 : ℝ))
+
+/-- `FctPhysicalBudgetStmtK` for the star kernel (signs `ε = ±1`): `fct:physical-budget`. -/
+def FctPhysicalBudgetStmt (Bphys : ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
+  FctPhysicalBudgetStmtK StripKernelChoice.star Bphys
 
 /-! ### The assembly -/
 

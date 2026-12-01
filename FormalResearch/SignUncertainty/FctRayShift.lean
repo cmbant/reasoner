@@ -9,6 +9,8 @@ public import FormalResearch.SignUncertainty.FctRayHG
 public import FormalResearch.SignUncertainty.FctRayAmp
 public import FormalResearch.SignUncertainty.FctSplittingHorizFTC
 public import FormalResearch.SignUncertainty.FctDescentOfRay
+public import FormalResearch.SignUncertainty.FctWarpZeroKSize
+public import FormalResearch.SignUncertainty.FctKernelBandStar
 
 /-!
 # Ray closing `(b)` and full `FctRayStmt` / `FctDescentStmt` (`fct:splitting` (1))
@@ -28,7 +30,7 @@ Combines this with `fctRayP_lower_interior` (`FctRayTanLower`) and
 
 open Complex MeasureTheory Set Filter Topology Metric
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.Asymptotics
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.Asymptotics FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -627,21 +629,32 @@ theorem vert_ftc_gen_pt {f : ℂ → ℂ}
   refine intervalIntegral.integral_congr fun s _ => ?_
   congr 1; push_cast; ring
 
+/-- The eventual `ζ → 0` form of the kernel bound `‖H_0/G_ε(ζ)‖ ≤ M ‖ζ‖^{-5/2}` (from the uniform near bound of `KernelBandFacts`). -/
+lemma kernelBand_hHb (kind : StripKernelChoice) [KernelBandFacts kind] (ε : ℝ) :
+    ∃ M : ℝ, ∀ᶠ ζ in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ)) := by
+  obtain ⟨MH, -, hMH⟩ := KernelBandFacts.near (kind := kind) ε
+  refine ⟨MH, ?_⟩
+  have hball : ∀ᶠ ζ in 𝓝 (0 : ℂ), ‖ζ‖ ≤ 1 / 2 := by
+    filter_upwards [Metric.closedBall_mem_nhds (0 : ℂ) (by norm_num : (0 : ℝ) < 1 / 2)] with ζ hζ
+    simpa using hζ
+  filter_upwards [eventually_nhdsWithin_of_eventually_nhds hball, self_mem_nhdsWithin] with ζ h1 h2
+  exact hMH ζ h2.1 h2.2 h1
+
 /-- **`(b)` of `fct:splitting` (1)** (`FctRayData.shift`): for `h : FctWarpSolveStmt K4`,
 `ζ ∫₀¹ K₀A_ε(sζ) ds = -i ∫₀^∞ K₀A_ε(ζ + is) ds` on `0 < ζ.re ≤ 7/16`, `0 ≤ ζ.im`, `c ≥ c₀`. -/
-theorem fctRay_shift_of_solve {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+theorem fctRay_shift_of_solveK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) :
+    ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       ∀ σ y : ℝ, 0 < σ → σ ≤ 7 / 16 → 0 ≤ y →
         ((σ : ℂ) + (y : ℂ) * Complex.I) *
-            ∫ s in (0 : ℝ)..1, mellinK0 c ((s : ℂ) * ((σ : ℂ) + (y : ℂ) * Complex.I)) (fctXi1 (fctWarpL1 h ε c)) *
-              fctWarpA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((s : ℂ) * ((σ : ℂ) + (y : ℂ) * Complex.I)) =
+            ∫ s in (0 : ℝ)..1, mellinK0 c ((s : ℂ) * ((σ : ℂ) + (y : ℂ) * Complex.I)) (fctXi1 (fctWarpL1K kind h ε c)) *
+              fctWarpAK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((s : ℂ) * ((σ : ℂ) + (y : ℂ) * Complex.I)) =
           -(Complex.I * ∫ s in Ioi (0 : ℝ),
-            fctWarpKA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)
+            fctWarpKAK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)
               (((σ : ℂ) + (y : ℂ) * Complex.I) + (s : ℂ) * Complex.I)) := by
   set c0_pair : ℝ := h.choose_spec.choose
-  obtain ⟨Cz, c0z, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨c0D, hcD⟩ := fctDcomp_compData hK4 ⟨Cz, c0z, fun ε c hε hc => (hz ε c hε hc).2⟩
-  obtain ⟨C_l, c0_left, hCl0, hc0_left, hleft_bd⟩ := fctWarpKA_left_ray_bound hK4 h
+  obtain ⟨c0D, hcD⟩ := fctDcomp_compDataK kind hK4 (zeroPairBoundsK kind h).alpha_le
+  obtain ⟨C_l, c0_left, hCl0, hc0_left, hleft_bd⟩ := fctWarpKA_left_ray_boundK kind hK4 (zeroPairBoundsK kind h)
   set c₀ : ℝ := max (max c0_pair c0D) (max c0_left 1)
   have hc01 : 1 ≤ c₀ := (le_max_right _ _).trans (le_max_right _ _)
   refine ⟨c₀, hc01, fun ε c hε hc σ y hσ0 hσ1 hy => ?_⟩
@@ -650,21 +663,22 @@ theorem fctRay_shift_of_solve {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
   have hc_pair : h.choose_spec.choose ≤ c := hc.trans' ((le_max_left _ _).trans (le_max_left _ _))
   have hcD' := hcD ε c hε (hc.trans' ((le_max_right _ _).trans (le_max_left _ _)))
   have hc_left : c0_left ≤ c := hc.trans' ((le_max_left _ _).trans (le_max_right _ _))
-  set L1 : ℝ := fctWarpL1 h ε c
-  set α : ℝ := fctWarpAlpha h ε c
-  set f : ℂ → ℂ := fctWarpKA K4 ε c L1 α
+  set L1 : ℝ := fctWarpL1K kind h ε c
+  set α : ℝ := fctWarpAlphaK kind h ε c
+  set f : ℂ → ℂ := fctWarpKAK kind K4 ε c L1 α
   set ζ : ℂ := (σ : ℂ) + (y : ℂ) * Complex.I
-  have hf_hol : DifferentiableOn ℂ f strip := fctWarpKA_differentiableOn hcpos hcD'.hol
+  have hf_hol : DifferentiableOn ℂ f strip := fctWarpKAK_differentiableOn kind hcpos hcD'.hol (KernelBandFacts.diff ε)
   have hf_cont : ContinuousOn f {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
-    fctWarpKA_continuousOn hcpos hcD'.cont
+    fctWarpKAK_continuousOn kind hcpos hcD'.cont (KernelBandFacts.cont ε)
   have hf_near : ∃ r₀ M₀ : ℝ, 0 < r₀ ∧ 0 ≤ M₀ ∧ ∀ t : ℂ, 0 ≤ t.re → t.re < 1 → t ≠ 0 →
       ‖t‖ ≤ r₀ → ‖f t‖ ≤ M₀ * ‖t‖ ^ (-(1 / 2 : ℝ)) :=
-    fctWarpKA_near_zero hcpos hcD'.bd
+    fctWarpKAK_near_zero kind hcpos hcD'.bd (kernelBand_hHb kind ε)
   have hf_seg : ∀ z : ℂ, 0 ≤ z.re → z.re < 1 → z ≠ 0 →
       IntervalIntegrable (fun s : ℝ => f ((s : ℂ) * z)) volume 0 1 := fun _ hz0 hz1 _ =>
-    fctWarpKA_segment_integrable (K4 := K4) (ε := ε) (L1 := L1) (α := α) hcpos hcD'.cont hcD'.bd hz0 hz1
+    fctWarpKAK_segment_integrable kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hcpos hcD'.cont hcD'.bd
+      (KernelBandFacts.cont ε) (kernelBand_hHb kind ε) hz0 hz1
   have hf_psi_cont : ContinuousOn (fun z : ℂ => ∫ s in (0 : ℝ)..1, f ((s : ℂ) * z)) psiDom :=
-    fctPsi_integral_continuousOn hcpos hcD'.cont hcD'.bd
+    fctPsiK_integral_continuousOn kind hcpos hcD'.cont hcD'.bd (KernelBandFacts.cont ε) (kernelBand_hHb kind ε)
   have hrel : ∀ T : ℝ, 1 ≤ T →
       ζ * (∫ s in (0 : ℝ)..1, f ((s : ℂ) * ζ)) =
         ((y + T : ℝ) : ℂ) * Complex.I * (∫ s in (0 : ℝ)..1, f ((s : ℂ) * (((y + T : ℝ) : ℂ) * Complex.I))) +
@@ -676,42 +690,42 @@ theorem fctRay_shift_of_solve {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
       (by linarith) (by linarith) (by linarith : 0 < y + T)
     linear_combination -hV + hH
   -- 1. `G(i(y+T)) → fctWarpI = 0`
-  have hI_pair : FctWarpZero K4 ε c L1 α := (fctWarpPair_spec h hε hc_pair).2
+  have hI_pair : FctWarpZeroK kind K4 ε c L1 α := (fctWarpPairK_spec kind h hε hc_pair).2
   have hG0_lim : Tendsto (fun T : ℝ =>
       ((y + T : ℝ) : ℂ) * Complex.I * (∫ s in (0 : ℝ)..1, f ((s : ℂ) * (((y + T : ℝ) : ℂ) * Complex.I))))
       atTop (𝓝 0) := by
     have hEq : ∀ T : ℝ, 1 ≤ T →
         ((y + T : ℝ) : ℂ) * Complex.I * (∫ s in (0 : ℝ)..1, f ((s : ℂ) * (((y + T : ℝ) : ℂ) * Complex.I))) =
-          Complex.I * ∫ u in (0 : ℝ)..(y + T), fctWarpIntegrand K4 ε c L1 α u := by
+          Complex.I * ∫ u in (0 : ℝ)..(y + T), fctWarpIntegrandK kind K4 ε c L1 α u := by
       intro T hT
-      have hsub := intervalIntegral.integral_comp_mul_right (fun u : ℝ => fctWarpIntegrand K4 ε c L1 α u)
+      have hsub := intervalIntegral.integral_comp_mul_right (fun u : ℝ => fctWarpIntegrandK kind K4 ε c L1 α u)
         (show y + T ≠ 0 by linarith) (a := (0 : ℝ)) (b := (1 : ℝ))
       rw [zero_mul, one_mul, Complex.real_smul, Complex.ofReal_inv] at hsub
-      have hsub' : ((y + T : ℝ) : ℂ) * ∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * (y + T)) =
-          ∫ u in (0 : ℝ)..(y + T), fctWarpIntegrand K4 ε c L1 α u := by
+      have hsub' : ((y + T : ℝ) : ℂ) * ∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * (y + T)) =
+          ∫ u in (0 : ℝ)..(y + T), fctWarpIntegrandK kind K4 ε c L1 α u := by
         rw [hsub]
         have hne : ((y + T : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith)
         field_simp [hne]
       have harg : (∫ s in (0 : ℝ)..1, f ((s : ℂ) * (((y + T : ℝ) : ℂ) * Complex.I))) =
-          ∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * (y + T)) := by
+          ∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * (y + T)) := by
         refine intervalIntegral.integral_congr fun s _ => ?_
-        simp only [f, fctWarpKA, fctWarpIntegrand]
+        simp only [f, fctWarpKAK, fctWarpIntegrandK]
         rw [show (s : ℂ) * (((y + T : ℝ) : ℂ) * Complex.I) = ((s * (y + T) : ℝ) : ℂ) * Complex.I by
           rw [Complex.ofReal_mul, mul_assoc]]
       rw [harg]
-      calc ((y + T : ℝ) : ℂ) * Complex.I * (∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * (y + T)))
-          = Complex.I * (((y + T : ℝ) : ℂ) * ∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * (y + T))) := by ring
-        _ = Complex.I * ∫ u in (0 : ℝ)..(y + T), fctWarpIntegrand K4 ε c L1 α u := congr_arg (Complex.I * ·) hsub'
+      calc ((y + T : ℝ) : ℂ) * Complex.I * (∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * (y + T)))
+          = Complex.I * (((y + T : ℝ) : ℂ) * ∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * (y + T))) := by ring
+        _ = Complex.I * ∫ u in (0 : ℝ)..(y + T), fctWarpIntegrandK kind K4 ε c L1 α u := congr_arg (Complex.I * ·) hsub'
     have htend_Ioi := intervalIntegral_tendsto_integral_Ioi (a := (0 : ℝ)) hI_pair.1
       (tendsto_atTop_add_const_left atTop y tendsto_id)
-    have htend0 : Tendsto (fun T : ℝ => Complex.I * ∫ u in (0 : ℝ)..(y + T), fctWarpIntegrand K4 ε c L1 α u)
+    have htend0 : Tendsto (fun T : ℝ => Complex.I * ∫ u in (0 : ℝ)..(y + T), fctWarpIntegrandK kind K4 ε c L1 α u)
         atTop (𝓝 0) := by
       have := (tendsto_const_nhds (x := Complex.I)).mul htend_Ioi
-      rwa [← show fctWarpI K4 ε c L1 α = Complex.I * ∫ u in Ioi (0 : ℝ), fctWarpIntegrand K4 ε c L1 α u from rfl,
+      rwa [← show fctWarpIK kind K4 ε c L1 α = Complex.I * ∫ u in Ioi (0 : ℝ), fctWarpIntegrandK kind K4 ε c L1 α u from rfl,
         hI_pair.2] at this
     exact htend0.congr' (by filter_upwards [eventually_ge_atTop (1 : ℝ)] with T hT; exact (hEq T hT).symm)
   -- 2. Horizontal top side `∫ r in 0..σ, f(r + i(y+T)) → 0`
-  have hN_comp : ContinuousOn (fun r : ℝ => fctRayN K4 ε c L1 α ((r : ℂ) + Complex.I)) (Icc 0 (7 / 16)) := by
+  have hN_comp : ContinuousOn (fun r : ℝ => fctRayNK kind K4 ε c L1 α ((r : ℂ) + Complex.I)) (Icc 0 (7 / 16)) := by
     have hmap : MapsTo (fun r : ℝ => (r : ℂ) + Complex.I) (Icc (0 : ℝ) (7 / 16))
         {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} := fun r hr =>
       ⟨by simpa using hr.1, by simp; linarith [hr.2], fun h => by
@@ -719,13 +733,13 @@ theorem fctRay_shift_of_solve {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     have hK0 : ContinuousOn (fun t : ℂ => mellinK0 c t (fctXi1 L1)) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
       (differentiableOn_mellinK0 hcpos _).continuousOn.mono fun t ht => by
         show |t.re| < 1; rw [abs_lt]; constructor <;> linarith [ht.1, ht.2.1]
-    have hD : ContinuousOn (fctDcompAt K4 c α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
+    have hD : ContinuousOn (fctDcompAtK kind K4 c α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
       hcD'.cont.mono fun t ht => ⟨ht.1, ht.2.1.le⟩
-    have hH : ContinuousOn (ctHG ε) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
-      (ctHG_continuousOn ε).mono fun t ht => ⟨⟨ht.1, ht.2.1.le⟩, ht.2.2, fun h => by
+    have hH : ContinuousOn (ctHGk kind ε) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
+      (KernelBandFacts.cont ε).mono fun t ht => ⟨⟨ht.1, ht.2.1.le⟩, ht.2.2, fun h => by
         have := ht.2.1; rw [h] at this; simp at this⟩
-    have hN : ContinuousOn (fctRayN K4 ε c L1 α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} := by
-      unfold fctRayN; exact (hK0.mul hD).mul hH
+    have hN : ContinuousOn (fctRayNK kind K4 ε c L1 α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} := by
+      unfold fctRayNK; exact (hK0.mul hD).mul hH
     exact hN.comp (by fun_prop) hmap
   obtain ⟨MN, hMN⟩ := isCompact_Icc.exists_bound_of_continuousOn hN_comp
   have hHoriz_lim : Tendsto (fun T : ℝ => ∫ r in (0 : ℝ)..σ, f ((r : ℂ) + ((y + T : ℝ) : ℂ) * Complex.I))
@@ -745,12 +759,12 @@ theorem fctRay_shift_of_solve {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
             (r : ℂ) + ((y + T : ℝ) : ℂ) * Complex.I := by
           apply Complex.ext <;> simp
         rw [heqpt] at hleft
-        have hnr : ‖fctRayN K4 ε c L1 α ((r : ℂ) + Complex.I)‖ ≤ |MN| :=
+        have hnr : ‖fctRayNK kind K4 ε c L1 α ((r : ℂ) + Complex.I)‖ ≤ |MN| :=
           (hMN r ⟨hr.1.le, hr.2.trans hσ1⟩).trans (le_abs_self MN)
         have him_sum : (1 + ((r : ℂ) + Complex.I).im + (y + T - 1)) = 1 + y + T := by simp; ring
         rw [him_sum] at hleft
         calc ‖f ((r : ℂ) + ((y + T : ℝ) : ℂ) * Complex.I)‖
-            ≤ C_l * (1 + y + T) * Real.exp (-2 * (y + T - 1)) * ‖fctRayN K4 ε c L1 α ((r : ℂ) + Complex.I)‖ := hleft
+            ≤ C_l * (1 + y + T) * Real.exp (-2 * (y + T - 1)) * ‖fctRayNK kind K4 ε c L1 α ((r : ℂ) + Complex.I)‖ := hleft
           _ ≤ C_l * (1 + y + T) * Real.exp (-2 * (y + T - 1)) * |MN| := by gcongr
           _ = C_l * |MN| * (1 + y + T) * Real.exp (-2 * (y + T - 1)) := by ring
       have hint := intervalIntegral.norm_integral_le_of_norm_le_const hconst
@@ -784,7 +798,7 @@ theorem fctRay_shift_of_solve {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     have hIoc : IntegrableOn (fun s : ℝ => f (ζ + (s : ℂ) * Complex.I)) (Ioc 0 1) :=
       ((hcont_ray.mono (fun _ (hx : _ ∈ Icc (0 : ℝ) 1) => hx.1)).integrableOn_Icc).mono_set Ioc_subset_Icc_self
     have hIoi1 : IntegrableOn (fun s : ℝ => f (ζ + (s : ℂ) * Complex.I)) (Ioi 1) := by
-      set B_r : ℝ := C_l * (2 + y) * ‖fctRayN K4 ε c L1 α (ζ + Complex.I)‖ * Real.exp 1
+      set B_r : ℝ := C_l * (2 + y) * ‖fctRayNK kind K4 ε c L1 α (ζ + Complex.I)‖ * Real.exp 1
       have hdom_int : IntegrableOn (fun s : ℝ => B_r * Real.exp (-s)) (Ioi 1) :=
         ((integrableOn_exp_mul_Ioi (by norm_num : (-1 : ℝ) < 0) 1).congr_fun
           (fun x _ => by simp) measurableSet_Ioi).const_mul B_r
@@ -810,8 +824,8 @@ theorem fctRay_shift_of_solve {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
       refine hmul.trans_eq ?_
       have hexp2 : Real.exp (s - 1) * Real.exp (-2 * (s - 1)) = Real.exp 1 * Real.exp (-s) := by
         rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
-      calc C_l * ((2 + y) * Real.exp (s - 1)) * Real.exp (-2 * (s - 1)) * ‖fctRayN K4 ε c L1 α (ζ + Complex.I)‖
-          = C_l * (2 + y) * ‖fctRayN K4 ε c L1 α (ζ + Complex.I)‖ *
+      calc C_l * ((2 + y) * Real.exp (s - 1)) * Real.exp (-2 * (s - 1)) * ‖fctRayNK kind K4 ε c L1 α (ζ + Complex.I)‖
+          = C_l * (2 + y) * ‖fctRayNK kind K4 ε c L1 α (ζ + Complex.I)‖ *
               (Real.exp (s - 1) * Real.exp (-2 * (s - 1))) := by ring
         _ = B_r * Real.exp (-s) := by rw [hexp2]; simp only [B_r]; ring
     simpa [Ioc_union_Ioi_eq_Ioi (zero_le_one : (0 : ℝ) ≤ 1)] using hIoc.union hIoi1
@@ -835,14 +849,15 @@ theorem fctRay_shift_of_solve {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     filter_upwards [eventually_ge_atTop (1 : ℝ)] with T hT
     exact hrel T hT
   have heq := tendsto_nhds_unique tendsto_const_nhds (hRHS_lim.congr' hev_const.symm)
-  simpa [ζ, f, fctWarpKA] using heq
+  simpa [ζ, f, fctWarpKAK] using heq
 
-/-- **`FctRayStmt h` unconditionally** (`fct:splitting` (1), steps (a)-(e)) for any `h : FctWarpSolveStmt K4`. -/
-theorem fctRayStmt_uncond {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) : FctRayStmt h := by
-  obtain ⟨c0s, hc0s1, hshift⟩ := fctRay_shift_of_solve hK4 h
+/-- **`FctRayStmtK kind h` unconditionally** (`fct:splitting` (1), steps (a)-(e)) for any solve `h : FctWarpSolveStmtK kind K4`. -/
+theorem fctRayStmt_uncondK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) : FctRayStmtK kind h := by
+  obtain ⟨c0s, hc0s1, hshift⟩ := fctRay_shift_of_solveK kind hK4 h
   obtain ⟨q0, Lmax, hq0, hLmax, hphase⟩ := fctRayP_lower_interior
-  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := abs_fctWarpL1_le h
-  obtain ⟨B0, c0w, hBw0, hc0w1, hW⟩ := fctRayW_interior_derivs_and_near_one hK4 h
+  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := (zeroPairBoundsK kind h).L1_le
+  obtain ⟨B0, c0w, hBw0, hc0w1, hW⟩ := fctRayW_interior_derivs_and_near_oneK kind hK4 (zeroPairBoundsK kind h)
   set c_L_th : ℝ := (|CL1| / Lmax + 1) ^ 2
   set c₀ : ℝ := max (max c0s (max c0L1 c_L_th)) (max c0w 1)
   have hc01 : 1 ≤ c₀ := (le_max_right _ _).trans (le_max_right _ _)
@@ -851,7 +866,7 @@ theorem fctRayStmt_uncond {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) 
   have hcpos : 0 < c := by linarith
   have hsh := hshift ε c hε (hc.trans' ((le_max_left _ _).trans (le_max_left _ _))) σ y (by linarith) hσ1 hy
   have hL1c := hL1_bd ε c hε (hc.trans' (((le_max_left _ _).trans (le_max_right _ _)).trans (le_max_left _ _)))
-  have hL1_le : |fctWarpL1 h ε c| ≤ Lmax := by
+  have hL1_le : |fctWarpL1K kind h ε c| ≤ Lmax := by
     have hsq : (|CL1| / Lmax + 1) ^ 2 ≤ c :=
       hc.trans' (((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_left _ _))
     have hsqrt : |CL1| / Lmax + 1 ≤ c ^ (2 / 3 : ℝ) := by
@@ -880,14 +895,35 @@ theorem fctRayStmt_uncond {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) 
     Real.log_le_log (by linarith) (by linarith)
   rw [him_eq]
   calc q0 * Real.log (2 + y) ≤ q0 * Real.log (2 + (y + s)) := by gcongr
-    _ ≤ ‖fctRayP (fctWarpL1 h ε c) ((σ : ℂ) + ((y + s : ℝ) : ℂ) * Complex.I)‖ :=
-        hphase (fctWarpL1 h ε c) hL1_le σ (y + s) hσ0 hσ1 (by linarith)
-    _ = ‖fctRayP (fctWarpL1 h ε c) (((σ : ℂ) + (y : ℂ) * Complex.I) + (s : ℂ) * Complex.I)‖ := by
+    _ ≤ ‖fctRayP (fctWarpL1K kind h ε c) ((σ : ℂ) + ((y + s : ℝ) : ℂ) * Complex.I)‖ :=
+        hphase (fctWarpL1K kind h ε c) hL1_le σ (y + s) hσ0 hσ1 (by linarith)
+    _ = ‖fctRayP (fctWarpL1K kind h ε c) (((σ : ℂ) + (y : ℂ) * Complex.I) + (s : ℂ) * Complex.I)‖ := by
         rw [hz_eq]
 
-/-- **Unconditional `(fct:F-38-bnd)`** (`FctDescentStmt h`) from `fct:warp-asymp` (1) (`K₄ ≥ 1`). -/
+/-- **Unconditional `(fct:F-38-bnd)`** for the kernel `kind` (`FctDescentStmtP`) from the solve `h` (`K₄ ≥ 1`). -/
+theorem fctDescent_uncondK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) : FctDescentStmtP kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h) :=
+  fctDescent_of_rayK kind hK4 (fctRayStmt_uncondK kind hK4 h)
+
+/-- The star case of `fctRayStmt_uncondK` (`FctRayStmt h` for `H_*`, `fct:splitting` (1)). -/
+theorem fctRayStmt_uncond {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) : FctRayStmt h :=
+  fctRayStmt_uncondK StripKernelChoice.star hK4 h
+
+/-- The star case of `fctDescent_uncondK` (the unconditional `(fct:F-38-bnd)` for `H_*`). -/
 theorem fctDescent_uncond {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) : FctDescentStmt h :=
-  fctDescent_of_ray hK4 (fctRayStmt_uncond hK4 h)
+  fctDescent_uncondK StripKernelChoice.star hK4 h
+
+/-- The star case of `fctRay_shift_of_solveK` (`fct:splitting` (1) (b), the ray representation for `H_*`). -/
+theorem fctRay_shift_of_solve {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ σ y : ℝ, 0 < σ → σ ≤ 7 / 16 → 0 ≤ y →
+        ((σ : ℂ) + (y : ℂ) * Complex.I) *
+            ∫ s in (0 : ℝ)..1, mellinK0 c ((s : ℂ) * ((σ : ℂ) + (y : ℂ) * Complex.I)) (fctXi1 (fctWarpL1 h ε c)) *
+              fctWarpA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((s : ℂ) * ((σ : ℂ) + (y : ℂ) * Complex.I)) =
+          -(Complex.I * ∫ s in Ioi (0 : ℝ),
+            fctWarpKA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)
+              (((σ : ℂ) + (y : ℂ) * Complex.I) + (s : ℂ) * Complex.I)) :=
+  fctRay_shift_of_solveK StripKernelChoice.star hK4 h
 
 /-- info: 'FormalResearch.SignUncertainty.fctRay_shift_of_solve' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -23,7 +23,7 @@ Class: proved from `FctDescentStmt` (named input).
 
 open Set Filter Topology MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -102,25 +102,27 @@ lemma mellinK0_conj (c : ℝ) {ξ : ℝ} (hξ : 0 < ξ) {ζ : ℂ} (h1 : |ζ.re|
 lemma fctXi1_pos (L1 : ℝ) : 0 < fctXi1 L1 := by unfold fctXi1; positivity
 
 /-- **`A_ε` is real-symmetric** on `{0 ≤ Re t < 1}` when `D_{τ₁}` is real-symmetric on `S̄`. -/
-lemma fctWarpA_conj {K4 ε c L1 α : ℝ}
-    (hD : ∀ ζ ∈ closedStrip, fctDcompAt K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAt K4 c α ζ))
+lemma fctWarpAK_conj (kind : StripKernelChoice) {K4 ε c L1 α : ℝ}
+    (hD : ∀ ζ ∈ closedStrip, fctDcompAtK kind K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAtK kind K4 c α ζ))
+    (hcj : ∀ ζ ∈ closedStrip, ctHGk kind ε (starRingEnd ℂ ζ) = starRingEnd ℂ (ctHGk kind ε ζ))
     {t : ℂ} (h0 : 0 ≤ t.re) (h1 : t.re < 1) :
-    fctWarpA K4 ε c L1 α (starRingEnd ℂ t) = starRingEnd ℂ (fctWarpA K4 ε c L1 α t) := by
+    fctWarpAK kind K4 ε c L1 α (starRingEnd ℂ t) = starRingEnd ℂ (fctWarpAK kind K4 ε c L1 α t) := by
   have hre : |t.re| < 1 := by rw [abs_lt]; constructor <;> linarith
   have htS : t ∈ closedStrip := ⟨h0, h1.le⟩
-  unfold fctWarpA
-  rw [stripG_conj hre, ctHG_conj ε htS, hD t htS]
+  unfold fctWarpAK
+  rw [stripG_conj hre, hcj t htS, hD t htS]
   unfold FctPhiKill.phiKill
   rw [FctPhiKill.phiPQ_conj]
   simp only [map_mul, map_add, Complex.conj_ofReal]
 
 /-- **`Ψ_c` is real-symmetric** on `{0 ≤ Re ζ < 1}`. -/
-lemma fctPsi_conj {K4 ε c L1 α : ℝ}
-    (hD : ∀ ζ ∈ closedStrip, fctDcompAt K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAt K4 c α ζ))
+lemma fctPsiK_conj (kind : StripKernelChoice) {K4 ε c L1 α : ℝ}
+    (hD : ∀ ζ ∈ closedStrip, fctDcompAtK kind K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAtK kind K4 c α ζ))
+    (hcj : ∀ ζ ∈ closedStrip, ctHGk kind ε (starRingEnd ℂ ζ) = starRingEnd ℂ (ctHGk kind ε ζ))
     {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
-    fctPsi K4 ε c L1 α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctPsi K4 ε c L1 α ζ) := by
+    fctPsiK kind K4 ε c L1 α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctPsiK kind K4 ε c L1 α ζ) := by
   have hre : |ζ.re| ≤ 1 := by rw [abs_le]; constructor <;> linarith
-  unfold fctPsi
+  unfold fctPsiK
   rw [mellinK0_conj c (fctXi1_pos L1) hre, map_mul, map_inv₀, map_mul, ← intervalIntegral_conj01]
   congr 2
   refine intervalIntegral.integral_congr fun s hs => ?_
@@ -130,17 +132,39 @@ lemma fctPsi_conj {K4 ε c L1 α : ℝ}
   have h0' : 0 ≤ ((s : ℂ) * ζ).re := by rw [hsre]; exact mul_nonneg hs.1 h0
   have h1' : ((s : ℂ) * ζ).re < 1 := by rw [hsre]; nlinarith [hs.1, hs.2]
   have hK : |((s : ℂ) * ζ).re| ≤ 1 := by rw [abs_le]; constructor <;> linarith
-  rw [hsc, mellinK0_conj c (fctXi1_pos L1) hK, fctWarpA_conj hD h0' h1', map_mul]
+  rw [hsc, mellinK0_conj c (fctXi1_pos L1) hK, fctWarpAK_conj kind hD hcj h0' h1', map_mul]
 
 /-- **`F` is real-symmetric** on `{0 ≤ Re ζ < 1}`. -/
+lemma fctFintK_conj (kind : StripKernelChoice) {K4 ε c L1 α : ℝ}
+    (hD : ∀ ζ ∈ closedStrip, fctDcompAtK kind K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAtK kind K4 c α ζ))
+    (hcj : ∀ ζ ∈ closedStrip, ctHGk kind ε (starRingEnd ℂ ζ) = starRingEnd ℂ (ctHGk kind ε ζ))
+    {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
+    fctFintK kind K4 ε c L1 α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctFintK kind K4 ε c L1 α ζ) := by
+  have htS : ζ ∈ closedStrip := ⟨h0, h1.le⟩
+  unfold fctFintK fctPhiCK
+  rw [fctPsiK_conj kind hD hcj h0 h1, hD ζ htS, hcj ζ htS]
+  simp only [map_sub, map_div₀, map_mul, Complex.conj_ofReal, map_one]
+
+/-- The star case of `fctWarpAK_conj` (`A_ε` commutes with conjugation). -/
+lemma fctWarpA_conj {K4 ε c L1 α : ℝ}
+    (hD : ∀ ζ ∈ closedStrip, fctDcompAt K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAt K4 c α ζ))
+    {t : ℂ} (h0 : 0 ≤ t.re) (h1 : t.re < 1) :
+    fctWarpA K4 ε c L1 α (starRingEnd ℂ t) = starRingEnd ℂ (fctWarpA K4 ε c L1 α t) :=
+  fctWarpAK_conj .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hD (fun _ hζ => ctHG_conj ε hζ) h0 h1
+
+/-- The star case of `fctPsiK_conj` (`Ψ_c` is real-symmetric). -/
+lemma fctPsi_conj {K4 ε c L1 α : ℝ}
+    (hD : ∀ ζ ∈ closedStrip, fctDcompAt K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAt K4 c α ζ))
+    {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
+    fctPsi K4 ε c L1 α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctPsi K4 ε c L1 α ζ) :=
+  fctPsiK_conj .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hD (fun _ hζ => ctHG_conj ε hζ) h0 h1
+
+/-- The star case of `fctFintK_conj` (`F` is real-symmetric). -/
 lemma fctFint_conj {K4 ε c L1 α : ℝ}
     (hD : ∀ ζ ∈ closedStrip, fctDcompAt K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAt K4 c α ζ))
     {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
-    fctFint K4 ε c L1 α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctFint K4 ε c L1 α ζ) := by
-  have htS : ζ ∈ closedStrip := ⟨h0, h1.le⟩
-  unfold fctFint fctPhiC
-  rw [fctPsi_conj hD h0 h1, hD ζ htS, ctHG_conj ε htS]
-  simp only [map_sub, map_div₀, map_mul, Complex.conj_ofReal, map_one]
+    fctFint K4 ε c L1 α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctFint K4 ε c L1 α ζ) :=
+  fctFintK_conj .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hD (fun _ hζ => ctHG_conj ε hζ) h0 h1
 
 /-- **`K_sp` is real-symmetric**: `K_sp(t̄, ζ̄) = conj K_sp(t, ζ)`. -/
 lemma fctKsp_conj (t ζ : ℂ) : fctKsp (starRingEnd ℂ t) (starRingEnd ℂ ζ) = starRingEnd ℂ (fctKsp t ζ) := by

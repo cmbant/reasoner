@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctDescentRay
+public import FormalResearch.SignUncertainty.FctKindEps
 public import FormalResearch.CohnElkies.MellinT3Complete
 public import FormalResearch.CohnElkies.MellinAiryToolkit
 public import FormalResearch.CohnElkies.MellinT3Taylor
@@ -29,18 +30,20 @@ bound `Re g_tan(σ + iu) ≤ -log((π/2) u)` for `0 ≤ σ ≤ 1/2`, `u ≥ 1`.
 
 open Complex MeasureTheory Set Filter Topology
 open scoped Real
-open FormalResearch.CohnElkies
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
 /-! ### `L₁ = O(c^{-2/3})` from `FctWarpSolveStmt` -/
 
-/-- From `FctWarpSolveStmt K4` (`|T₁ - Δ₅^ε(c)| ≤ C c⁻¹` with `T₁ = (c/π²) e^{L₁}`),
-`|L₁| ≤ C₁ c^{-2/3}` for all `ε = ±1` and large `c`. -/
-theorem abs_fctWarpL1_le {K4 : ℝ} (h : FctWarpSolveStmt K4) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      |fctWarpL1 h ε c| ≤ C * c ^ (-(2 / 3 : ℝ)) := by
-  obtain ⟨Cz, c0z, hz⟩ := fctWarpZero_of_solve h
+/-- **`|L₁| ≤ C c^{-2/3}` from a zero-size datum** (kind-generic): if `T₁ = (c/π²) e^{L₁}` and `|T₁ - Δ₅^ε(c)| ≤ C c⁻¹` on the sign set
+`kindEps kind`, then `|L₁| ≤ C₁ c^{-2/3}` there. The two inputs are hypotheses, so this lemma sits below the kind-indexed zero solve. -/
+theorem abs_L1_of_T1 (kind : StripKernelChoice) (T1 L1 : ℝ → ℝ → ℝ)
+    (hT : ∀ ε c : ℝ, T1 ε c = c / π ^ 2 * Real.exp (L1 ε c))
+    (hsize : ∃ Cz cz : ℝ, ∀ ε c : ℝ, kindEps kind ε → cz ≤ c → |T1 ε c - ctDelta5 ε c| ≤ Cz * c⁻¹) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
+      |L1 ε c| ≤ C * c ^ (-(2 / 3 : ℝ)) := by
+  obtain ⟨Cz, c0z, hz⟩ := hsize
   set K_delta : ℝ := |airyOrderCoeff| + max |ctKappa 1| |ctKappa (-1)| + |ctC1Langer| +
     max |ctD2star 1| |ctD2star (-1)|
   set C_rat : ℝ := π ^ 2 * (|Cz| + K_delta)
@@ -52,11 +55,11 @@ theorem abs_fctWarpL1_le {K4 : ℝ} (h : FctWarpSolveStmt K4) :
   have hcz : c0z ≤ c := hc.trans' ((le_max_left _ _).trans (le_max_left _ _))
   have hc1 : 1 ≤ c := hc.trans' hc01
   have hcpos : 0 < c := by linarith
-  have hT1 := (hz ε c hε hcz).1
+  have hT1 := hz ε c hε hcz
   have hκ : |ctKappa ε| ≤ max |ctKappa 1| |ctKappa (-1)| :=
-    hε.elim (fun h1 => h1 ▸ le_max_left _ _) (fun h1 => h1 ▸ le_max_right _ _)
+    (kindEps_disj kind hε).elim (fun h1 => h1 ▸ le_max_left _ _) (fun h1 => h1 ▸ le_max_right _ _)
   have hd2 : |ctD2star ε| ≤ max |ctD2star 1| |ctD2star (-1)| :=
-    hε.elim (fun h1 => h1 ▸ le_max_left _ _) (fun h1 => h1 ▸ le_max_right _ _)
+    (kindEps_disj kind hε).elim (fun h1 => h1 ▸ le_max_left _ _) (fun h1 => h1 ▸ le_max_right _ _)
   have hc_p13 : (1 : ℝ) ≤ c ^ (1 / 3 : ℝ) := Real.one_le_rpow hc1 (by norm_num)
   have hc_m13 : c ^ (-(1 / 3 : ℝ)) ≤ c ^ (1 / 3 : ℝ) := Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
   have hc_m23 : c ^ (-(2 / 3 : ℝ)) ≤ c ^ (1 / 3 : ℝ) := Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
@@ -89,24 +92,24 @@ theorem abs_fctWarpL1_le {K4 : ℝ} (h : FctWarpSolveStmt K4) :
             hκ.trans (le_mul_of_one_le_right (by positivity) hc_p13)
           gcongr
       _ = K_delta * c ^ (1 / 3 : ℝ) := by simp only [K_delta]; ring
-  have hT1_sub : |fctWarpT1 h ε c - c / π ^ 2| ≤ (|Cz| + K_delta) * c ^ (1 / 3 : ℝ) := by
-    have heq : fctWarpT1 h ε c - c / π ^ 2 = (fctWarpT1 h ε c - ctDelta5 ε c) + (ctDelta5 ε c - c / π ^ 2) := by ring
+  have hT1_sub : |T1 ε c - c / π ^ 2| ≤ (|Cz| + K_delta) * c ^ (1 / 3 : ℝ) := by
+    have heq : T1 ε c - c / π ^ 2 = (T1 ε c - ctDelta5 ε c) + (ctDelta5 ε c - c / π ^ 2) := by ring
     rw [heq]
-    calc |(fctWarpT1 h ε c - ctDelta5 ε c) + (ctDelta5 ε c - c / π ^ 2)|
-        ≤ |fctWarpT1 h ε c - ctDelta5 ε c| + |ctDelta5 ε c - c / π ^ 2| := abs_add_le _ _
+    calc |(T1 ε c - ctDelta5 ε c) + (ctDelta5 ε c - c / π ^ 2)|
+        ≤ |T1 ε c - ctDelta5 ε c| + |ctDelta5 ε c - c / π ^ 2| := abs_add_le _ _
       _ ≤ |Cz| * c⁻¹ + K_delta * c ^ (1 / 3 : ℝ) := by
           exact add_le_add (hT1.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))) hDelta_bd
       _ ≤ |Cz| * c ^ (1 / 3 : ℝ) + K_delta * c ^ (1 / 3 : ℝ) := by gcongr
       _ = (|Cz| + K_delta) * c ^ (1 / 3 : ℝ) := by ring
-  set u : ℝ := π ^ 2 * fctWarpT1 h ε c / c - 1
-  have hu_eq : u = (π ^ 2 / c) * (fctWarpT1 h ε c - c / π ^ 2) := by
+  set u : ℝ := π ^ 2 * T1 ε c / c - 1
+  have hu_eq : u = (π ^ 2 / c) * (T1 ε c - c / π ^ 2) := by
     dsimp [u]; field_simp [hcpos.ne', Real.pi_ne_zero]
   have hpow_mul : c ^ (-(2 / 3 : ℝ)) = c⁻¹ * c ^ (1 / 3 : ℝ) := by
     rw [← Real.rpow_neg_one c, ← Real.rpow_add hcpos]
     norm_num
   have hu_bd : |u| ≤ C_rat * c ^ (-(2 / 3 : ℝ)) := by
     rw [hu_eq, abs_mul, abs_of_pos (by positivity : 0 < π ^ 2 / c)]
-    calc (π ^ 2 / c) * |fctWarpT1 h ε c - c / π ^ 2|
+    calc (π ^ 2 / c) * |T1 ε c - c / π ^ 2|
         ≤ (π ^ 2 / c) * ((|Cz| + K_delta) * c ^ (1 / 3 : ℝ)) := by gcongr
       _ = C_rat * (c⁻¹ * c ^ (1 / 3 : ℝ)) := by simp only [C_rat]; ring
       _ = C_rat * c ^ (-(2 / 3 : ℝ)) := by rw [hpow_mul]
@@ -124,9 +127,13 @@ theorem abs_fctWarpL1_le {K4 : ℝ} (h : FctWarpSolveStmt K4) :
     exact hu_bd.trans hinv23
   have h1u_ge : 1 / 2 ≤ 1 + u := by linarith [(abs_le.mp hu_half).1]
   have h1u_pos : 0 < 1 + u := by linarith
-  have hL1_eq : fctWarpL1 h ε c = Real.log (1 + u) := by
-    rw [← physL1_fctWarpT1 h hcpos]
-    simp [u]
+  have hexp : 1 + u = Real.exp (L1 ε c) := by
+    simp only [u]
+    rw [hT ε c]
+    field_simp
+    ring
+  have hL1_eq : L1 ε c = Real.log (1 + u) := by
+    rw [hexp, Real.log_exp]
   have hlog_bd : |Real.log (1 + u)| ≤ 2 * |u| := by
     rw [abs_le]
     constructor
@@ -142,6 +149,30 @@ theorem abs_fctWarpL1_le {K4 : ℝ} (h : FctWarpSolveStmt K4) :
       linarith [abs_nonneg u]
   rw [hL1_eq]
   exact hlog_bd.trans ((mul_le_mul_of_nonneg_left hu_bd (by norm_num)).trans_eq (by ring))
+
+/-- The **zero-pair size data** of the kernel `kind` used by the ray estimates: `|L₁| ≤ C c^{-2/3}` and `|α| ≤ K c^{-2/3}` on the sign set
+`kindEps kind`. The star instance is `zeroPairBounds_of_solve`; the CE instance is built from the kind-indexed zero solve. -/
+structure ZeroPairBounds (kind : StripKernelChoice) (L1 α : ℝ → ℝ → ℝ) : Prop where
+  /-- `|L₁(ε, c)| ≤ C c^{-2/3}` for large `c`. -/
+  L1_le : ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |L1 ε c| ≤ C * c ^ (-(2 / 3 : ℝ))
+  /-- `|α(ε, c)| ≤ K c^{-2/3}` for large `c`. -/
+  alpha_le : ∃ K c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |α ε c| ≤ K * c ^ (-(2 / 3 : ℝ))
+
+/-- The star zero-pair size data of a solve `h` (`fct:warp-asymp` (1)). -/
+theorem zeroPairBounds_of_solve {K4 : ℝ} (h : FctWarpSolveStmt K4) :
+    ZeroPairBounds StripKernelChoice.star (fctWarpL1 h) (fctWarpAlpha h) := by
+  obtain ⟨C, c₀, hz⟩ := fctWarpZero_of_solve h
+  refine ⟨?_, ⟨C, c₀, fun ε c hε hc => (hz ε c hε hc).2⟩⟩
+  exact abs_L1_of_T1 StripKernelChoice.star (fctWarpT1 h) (fctWarpL1 h) (fun _ _ => rfl)
+    ⟨C, c₀, fun ε c hε hc => (hz ε c hε hc).1⟩
+
+/-- From `FctWarpSolveStmt K4` (`|T₁ - Δ₅^ε(c)| ≤ C c⁻¹` with `T₁ = (c/π²) e^{L₁}`),
+`|L₁| ≤ C₁ c^{-2/3}` for all `ε = ±1` and large `c` (the star case of `abs_L1_of_T1`). -/
+theorem abs_fctWarpL1_le {K4 : ℝ} (h : FctWarpSolveStmt K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      |fctWarpL1 h ε c| ≤ C * c ^ (-(2 / 3 : ℝ)) :=
+  (zeroPairBounds_of_solve h).L1_le
+
 
 /-! ### Complex `tan` modulus and `Re g_tan(σ + iu)` on `{0 ≤ σ ≤ 1/2, u ≥ 1}` -/
 

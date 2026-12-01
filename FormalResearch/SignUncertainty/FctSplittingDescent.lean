@@ -29,7 +29,7 @@ Class: `FctDescentStmt` is a named input (open); the rest is proved from it.
 
 open Set Filter Topology MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -38,6 +38,12 @@ namespace FormalResearch.SignUncertainty
 def FctDescentStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop :=
   ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 →
     ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤ C * c⁻¹ / Real.log (2 + |y|)
+
+/-- **`(fct:F-38-bnd)` for the kernel `kind`, zero functions `L1, α`** (`FctDescentStmt` is the star case with `L1 = fctWarpL1 h`):
+`|F(σ+iy)| ≤ C c⁻¹/log(2+|y|)` on `5/16 ≤ σ ≤ 7/16` for the signs `kindEps kind`. -/
+def FctDescentStmtP (kind : StripKernelChoice) (K4 : ℝ) (L1 α : ℝ → ℝ → ℝ) : Prop :=
+  ∃ C c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 →
+    ‖fctFintK kind K4 ε c (L1 ε c) (α ε c) ((σ : ℂ) + y * Complex.I)‖ ≤ C * c⁻¹ / Real.log (2 + |y|)
 
 /-- A lower bound `‖σ + iy‖ ≥ (3/16)(1+|y|)` for `σ ≥ 3/8`. -/
 lemma norm_line_ge {σ : ℝ} (hσ : 3 / 8 ≤ σ) (y : ℝ) : 3 / 16 * (1 + |y|) ≤ ‖(σ : ℂ) + y * Complex.I‖ := by
@@ -175,27 +181,34 @@ lemma integrable_inv_one_add_abs_sq : Integrable (fun y : ℝ => 1 / (1 + |y|) ^
 
 /-- **The Cauchy integral is bounded by the sup of `|F|` on the contour.**  For `3/8 ≤ σ ≤ 7/16`, `Re ζ ≠ σ`, there is `K ≥ 0` (depending only on `σ, ζ`) with
 `‖C_σ(ζ)‖ ≤ K B` whenever `|F(σ+iy)| ≤ B` for all `y`. -/
-lemma fctCauchy_norm_le {σ : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16) {ζ : ℂ} (hd : ζ.re ≠ σ) :
+lemma fctCauchy_norm_leK (kind : StripKernelChoice) {σ : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16) {ζ : ℂ} (hd : ζ.re ≠ σ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ K4 ε c L1 α B : ℝ, 0 ≤ B →
-      (∀ y : ℝ, ‖fctFint K4 ε c L1 α ((σ : ℂ) + y * Complex.I)‖ ≤ B) →
-        ‖fctCauchy K4 ε c L1 α σ ζ‖ ≤ K * B := by
+      (∀ y : ℝ, ‖fctFintK kind K4 ε c L1 α ((σ : ℂ) + y * Complex.I)‖ ≤ B) →
+        ‖fctCauchyK kind K4 ε c L1 α σ ζ‖ ≤ K * B := by
   obtain ⟨K, hK0, hK⟩ := fctKsp_div_le hσ hσ' hd
   refine ⟨(1 / (2 * π)) * K * ∫ y : ℝ, 1 / (1 + |y|) ^ 2, ?_, fun K4 ε c L1 α B hB hF => ?_⟩
   · have : 0 ≤ ∫ y : ℝ, 1 / (1 + |y|) ^ 2 := integral_nonneg fun y => by positivity
     positivity
-  unfold fctCauchy
+  unfold fctCauchyK
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  have hint : ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖ ≤ ∫ y : ℝ, K * B * (1 / (1 + |y|) ^ 2) := by
+  have hint : ‖∫ y : ℝ, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖ ≤ ∫ y : ℝ, K * B * (1 / (1 + |y|) ^ 2) := by
     refine norm_integral_le_of_norm_le (integrable_inv_one_add_abs_sq.const_mul (K * B)) (Filter.Eventually.of_forall fun y => ?_)
-    unfold fctCauchyIntegrand
+    unfold fctCauchyIntegrandK
     rw [mul_div_right_comm, norm_mul]
     calc _ ≤ (K / (1 + |y|) ^ 2) * B := by
           exact mul_le_mul (hK y) (hF y) (norm_nonneg _) (by positivity)
       _ = _ := by ring
   rw [integral_const_mul] at hint
-  calc 1 / (2 * π) * ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α σ ζ y‖
+  calc 1 / (2 * π) * ‖∫ y : ℝ, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y‖
       ≤ 1 / (2 * π) * (K * B * ∫ y : ℝ, 1 / (1 + |y|) ^ 2) := by gcongr
     _ = _ := by ring
+
+/-- The star case of `fctCauchy_norm_leK` (the Cauchy integral of `F` on `Re t = σ`, `fct:splitting`). -/
+lemma fctCauchy_norm_le {σ : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16) {ζ : ℂ} (hd : ζ.re ≠ σ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ K4 ε c L1 α B : ℝ, 0 ≤ B →
+      (∀ y : ℝ, ‖fctFint K4 ε c L1 α ((σ : ℂ) + y * Complex.I)‖ ≤ B) →
+        ‖fctCauchy K4 ε c L1 α σ ζ‖ ≤ K * B :=
+  fctCauchy_norm_leK .star hσ hσ' hd
 
 /-- **The Cauchy integral near `ζ = 0` is `O(|ζ|³)`** (the factor `ζ³` of `K_sp`): for `3/8 ≤ σ ≤ 7/16`, `K ≥ 0` (depending only on `σ`) with
 `‖C_σ(ζ)‖ ≤ K B ‖ζ‖³` for `‖ζ‖ ≤ 1/4` whenever `|F(σ+iy)| ≤ B` for all `y`. -/
@@ -231,15 +244,16 @@ lemma fctCauchy_norm_le_cubic {σ : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 /
 
 /-- **`fct:splitting` (2), `N_c = 1 + O_{K₄}(c⁻¹)`** (the former field `splitting_norm`), from the descent bound `(fct:F-38-bnd)`: `N_c = Re(1 - F₊(1))`,
 `F₊(1)` the Cauchy integral on `Re t = 3/8` at `ζ = 1`. -/
-theorem fctSplittingNorm_of_descent {K4 : ℝ} {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
-    FctSplittingNormStmt (fctNc h) := by
+theorem fctSplittingNorm_of_descentK (kind : StripKernelChoice) {K4 : ℝ} {L1 α : ℝ → ℝ → ℝ}
+    (hD : FctDescentStmtP kind K4 L1 α) :
+    FctSplittingNormStmtK kind (fctNcRealK kind K4 L1 α) := by
   obtain ⟨C, c₀, hC⟩ := hD
-  obtain ⟨K, hK0, hK⟩ := fctCauchy_norm_le (σ := 3 / 8) le_rfl (by norm_num) (ζ := 1) (by norm_num)
+  obtain ⟨K, hK0, hK⟩ := fctCauchy_norm_leK kind (σ := 3 / 8) le_rfl (by norm_num) (ζ := 1) (by norm_num)
   have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
   refine ⟨|C| / Real.log 2 * K, max c₀ 1, fun ε c hε hc => ?_⟩
   have hc1 : 1 ≤ c := (le_max_right _ _).trans hc
   have hcpos : 0 < c := by linarith
-  have hB : ∀ y : ℝ, ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (((3 / 8 : ℝ) : ℂ) + y * Complex.I)‖ ≤
+  have hB : ∀ y : ℝ, ‖fctFintK kind K4 ε c (L1 ε c) (α ε c) (((3 / 8 : ℝ) : ℂ) + y * Complex.I)‖ ≤
       |C| / Real.log 2 * c⁻¹ := by
     intro y
     refine (hC ε c hε ((le_max_left _ _).trans hc) (3 / 8) y (by norm_num) (by norm_num)).trans ?_
@@ -250,15 +264,20 @@ theorem fctSplittingNorm_of_descent {K4 : ℝ} {h : FctWarpSolveStmt K4} (hD : F
           · exact le_abs_self C
       _ ≤ |C| * c⁻¹ / Real.log 2 := by gcongr
       _ = _ := by ring
-  have hnorm := hK K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) _ (by positivity) hB
-  have hNc : fctNc h ε c - 1 = -(fctCauchy K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (3 / 8) 1).re := by
-    unfold fctNc fctNcC fctPhiWarp
+  have hnorm := hK K4 ε c (L1 ε c) (α ε c) _ (by positivity) hB
+  have hNc : fctNcRealK kind K4 L1 α ε c - 1 = -(fctCauchyK kind K4 ε c (L1 ε c) (α ε c) (3 / 8) 1).re := by
+    unfold fctNcRealK fctPhiWarpK
     have h1 : ¬ ((1 : ℂ).re < 7 / 16) := by norm_num
     simp only [h1, ite_false]
     simp
   rw [hNc, abs_neg]
   refine (Complex.abs_re_le_norm _).trans (hnorm.trans (le_of_eq ?_))
   ring
+
+/-- The star case of `fctSplittingNorm_of_descentK` (`fct:splitting` (2), `N_c = 1 + O_{K₄}(c⁻¹)`, from `FctDescentStmt`). -/
+theorem fctSplittingNorm_of_descent {K4 : ℝ} {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
+    FctSplittingNormStmt (fctNc h) :=
+  fctSplittingNorm_of_descentK .star (L1 := fctWarpL1 h) (α := fctWarpAlpha h) hD
 
 /-- info: 'FormalResearch.SignUncertainty.fctSplittingNorm_of_descent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

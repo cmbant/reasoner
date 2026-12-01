@@ -7,6 +7,8 @@ module
 public import FormalResearch.SignUncertainty.FctRayHG
 public import FormalResearch.SignUncertainty.UctEnvHolo
 public import FormalResearch.SignUncertainty.FctSplittingPsiFarBase
+public import FormalResearch.SignUncertainty.FctKernelBandStar
+public import FormalResearch.SignUncertainty.FctDescentRay
 
 /-!
 # Interior-strip amplitude estimates `(d)` and `W(ζ)/A₀(ζ) - 1` (`fct:splitting` (1))
@@ -14,21 +16,21 @@ public import FormalResearch.SignUncertainty.FctSplittingPsiFarBase
 Paper I (`constant_terms_five.tex`), Lemma FCT.6 (`fct:splitting`), proof step (d) and the
 boundary-factor ratio `W(ζ)/A₀(ζ) - 1 = O(c⁻¹ / log(2 + y))`.
 
-* `fctRayW_eq_factor`: `fctRayW K4 ε c L1 α t = (1 - t)^{-1/2} exp(B_c(t)) D(t) (H_*/G_ε)(t) (1 - L₁(1 - φ_kill(t; a)) / fctRayP L₁ t)`
+* `fctRayW_eq_factor`: `fctRayWK kind K4 ε c L1 α t = (1 - t)^{-1/2} exp(B_c(t)) D(t) (H_*/G_ε)(t) (1 - L₁(1 - φ_kill(t; a)) / fctRayP L₁ t)`
   on `|Re t| < 1`, `fctRayP L₁ t ≠ 0`.
 * `fctRayP_lower_disc`: on `w ∈ closedBall (ζ + i s) (1 / 2000000)` (`5/16 ≤ ζ.re ≤ 7/16`, `0 ≤ ζ.im`, `0 ≤ s`),
   `7 / 1000000 ≤ ‖fctRayP L₁ w‖`.
 * `fctRayW_interior_derivs_and_near_one`: uniform bounds `W0`, `W1`, `W2` and `W_near_one` for `FctRayData` (`(d)`),
   using `cauchy_deriv_two` on `closedBall (ζ + i s) (1 / 2000000)`.
 * `fctWarpKA_left_ray_bound`: on `0 ≤ ζ.re ≤ 5/16`, `1 ≤ ζ.im`, `0 ≤ s`,
-  `‖fctWarpKA K4 ε c L1 α (ζ + i s)‖ ≤ C_l * (1 + ζ.im + s) * Real.exp (-2 * s) * ‖fctRayN K4 ε c L1 α ζ‖`.
+  `‖fctWarpKAK kind K4 ε c L1 α (ζ + i s)‖ ≤ C_l * (1 + ζ.im + s) * Real.exp (-2 * s) * ‖fctRayNK kind K4 ε c L1 α ζ‖`.
 -/
 
 @[expose] public section
 
 open Complex MeasureTheory Set Filter Topology Metric
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.Asymptotics
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.Asymptotics FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -42,11 +44,11 @@ private lemma mellinK0_eq_factor (c : ℝ) {t : ℂ} (_ht : t.re < 1) (ξ : ℝ)
 
 /-- Factorisation `W(t) = (1 - t)^{-1/2} exp(B_c(t)) D(t) (H_*/G_ε)(t) (1 - L₁ (1 - φ_kill)/(g_tan+L₁))`
 where `fctRayP L₁ t ≠ 0` and `t.re < 1`. -/
-lemma fctRayW_eq_factor {K4 ε c L1 α : ℝ} {t : ℂ} (ht : t.re < 1) (hP : fctRayP L1 t ≠ 0) :
-    fctRayW K4 ε c L1 α t =
-      (1 - t) ^ (-(1 / 2 : ℂ)) * Complex.exp (binetDiff c t) * fctDcompAt K4 c α t * ctHG ε t *
+lemma fctRayW_eq_factorK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α : ℝ} {t : ℂ} (ht : t.re < 1) (hP : fctRayP L1 t ≠ 0) :
+    fctRayWK kind K4 ε c L1 α t =
+      (1 - t) ^ (-(1 / 2 : ℂ)) * Complex.exp (binetDiff c t) * fctDcompAtK kind K4 c α t * ctHGk kind ε t *
         (1 - (L1 : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t) / fctRayP L1 t) := by
-  unfold fctRayW fctWarpKA fctWarpA fctRayE
+  unfold fctRayWK fctWarpKAK fctWarpAK fctRayE
   rw [mellinK0_eq_factor c ht (fctXi1 L1)]
   have hE : Complex.exp ((c : ℂ) * mellinPhi t (fctXi1 L1)) ≠ 0 := Complex.exp_ne_zero _
   have hP' : stripG t + (L1 : ℂ) ≠ 0 := hP
@@ -58,21 +60,22 @@ lemma fctRayW_eq_factor {K4 ε c L1 α : ℝ} {t : ℂ} (ht : t.re < 1) (hP : fc
   rw [hlin]
   field_simp [hE, hP]
 
+set_option maxHeartbeats 400000 in
 /-- `W_near_one` identity: `fctRayE * fctRayW / fctRayN - 1 = - L₁ (1 - φ_kill) / fctRayP`. -/
-lemma fctRayW_ratio_sub_one {K4 ε c L1 α : ℝ} {ζ : ℂ} (h0 : 0 < ζ.re) (h1 : ζ.re < 1 / 2)
+lemma fctRayW_ratio_sub_oneK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α : ℝ} {ζ : ℂ} (h0 : 0 < ζ.re) (h1 : ζ.re < 1 / 2)
     (hP : fctRayP L1 ζ ≠ 0) :
-    fctRayE c L1 ζ * fctRayW K4 ε c L1 α ζ / fctRayN K4 ε c L1 α ζ - 1 =
+    fctRayE c L1 ζ * fctRayWK kind K4 ε c L1 α ζ / fctRayNK kind K4 ε c L1 α ζ - 1 =
       -((L1 : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ζ) / fctRayP L1 ζ) := by
-  rw [fctRayW_eq_factor (by linarith) hP]
-  unfold fctRayN fctRayE
+  rw [fctRayW_eq_factorK kind (by linarith) hP]
+  unfold fctRayNK fctRayE
   rw [mellinK0_eq_factor c (by linarith) (fctXi1 L1)]
   have h1z : (1 - ζ) ≠ 0 := fun h => by
     have := congrArg Complex.re h; simp at this; linarith
   have hcp : (1 - ζ) ^ (-(1 / 2 : ℂ)) ≠ 0 := by rw [Ne, Complex.cpow_eq_zero_iff]; tauto
   have he1 : Complex.exp (binetDiff c ζ) ≠ 0 := Complex.exp_ne_zero _
   have he2 : Complex.exp ((c : ℂ) * mellinPhi ζ (fctXi1 L1)) ≠ 0 := Complex.exp_ne_zero _
-  have hD : fctDcompAt K4 c α ζ ≠ 0 := fctDcompAt_ne_zero _
-  have hHG : ctHG ε ζ ≠ 0 := ctHG_ne_zero_of_band ε h0 h1
+  have hD : fctDcompAtK kind K4 c α ζ ≠ 0 := by unfold fctDcompAtK; exact Complex.exp_ne_zero _
+  have hHG : ctHGk kind ε ζ ≠ 0 := KernelBandFacts.ne_band ε h0 h1
   field_simp [hcp, he1, he2, hD, hHG, hP]
   ring
 
@@ -199,18 +202,17 @@ private lemma poly_exp_decay_bound {s : ℝ} (hs : 0 ≤ s) :
 
 /-- Uniform bound on `fctRayW` on `closedBall (ζ + i s) (1 / 2000000)` for `5/16 ≤ ζ.re ≤ 7/16`,
 `0 ≤ ζ.im`, `0 ≤ s`, `c ≥ c₀`, `ε = ±1`. -/
-lemma fctRayW_closedBall_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ B_disc c₀ : ℝ, 0 ≤ B_disc ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+lemma fctRayW_closedBall_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {L1 α : ℝ → ℝ → ℝ} (hZ : ZeroPairBounds kind L1 α) :
+    ∃ B_disc c₀ : ℝ, 0 ≤ B_disc ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       ∀ ζ : ℂ, 5 / 16 ≤ ζ.re → ζ.re ≤ 7 / 16 → 0 ≤ ζ.im →
         ∀ s : ℝ, 0 ≤ s → ∀ w ∈ closedBall (ζ + (s : ℂ) * Complex.I) (1 / 2000000),
-          ‖fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) w‖ ≤
-            B_disc * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-              ‖fctRayE c (fctWarpL1 h ε c) ζ‖) * Real.exp (-3 * s) := by
-  obtain ⟨Cz, c0z, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := abs_fctWarpL1_le h
-  obtain ⟨B_D, c0D, hD_data⟩ := fctDcomp_vdata hK4
-    ⟨Cz, c0z, fun ε c hε hc => (hz ε c hε hc).2⟩
-  obtain ⟨cHG, CHG, hcHG, hCHG, hHG_band, -⟩ := ctHG_band_two_sided
+          ‖fctRayWK kind K4 ε c (L1 ε c) (α ε c) w‖ ≤
+            B_disc * (‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+              ‖fctRayE c (L1 ε c) ζ‖) * Real.exp (-3 * s) := by
+  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := hZ.L1_le
+  obtain ⟨B_D, c0D, hD_data⟩ := fctDcomp_vdataK kind hK4 hZ.alpha_le
+  obtain ⟨cHG, CHG, hcHG, hCHG, hHG_band, -⟩ := KernelBandFacts.band (kind := kind)
   obtain ⟨Cpk, hCpk0, hCpk⟩ := FctPhiKill.norm_one_sub_phiPQ_le_one_and_tail 8 8 (by norm_num)
   set C1 : ℝ := 1 + |CL1| * Cpk * (1000000 / 7)
   set c_L_th : ℝ := (100 * |CL1| + 1) ^ 2
@@ -222,7 +224,7 @@ lemma fctRayW_closedBall_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
   have hcpos : 0 < c := by linarith
   have hL1c := hL1_bd ε c hε (hc.trans' ((le_max_left _ _).trans (le_max_left _ _)))
   have hc_m23 : c ^ (-(2 / 3 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
-  have hL1_sm : |fctWarpL1 h ε c| ≤ 1 / 100 := by
+  have hL1_sm : |L1 ε c| ≤ 1 / 100 := by
     have hsq : (100 * |CL1| + 1) ^ 2 ≤ c := hc.trans' (le_max_right _ _)
     have hsqrt : 100 * |CL1| + 1 ≤ c ^ (2 / 3 : ℝ) := by
       have := Real.le_sqrt_of_sq_le hsq
@@ -234,21 +236,21 @@ lemma fctRayW_closedBall_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
       have : CL1 ≤ |CL1| := le_abs_self _
       nlinarith
     exact hL1c.trans hinv
-  have hL1_le_CL1 : |fctWarpL1 h ε c| ≤ |CL1| :=
+  have hL1_le_CL1 : |L1 ε c| ≤ |CL1| :=
     hL1c.trans ((mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)).trans
       (mul_le_of_le_one_right (abs_nonneg _) hc_m23))
   obtain ⟨hP_lb, hw0, hw1⟩ := fctRayP_lower_disc hL1_sm h0 h1 him hs hw
-  have hP_ne : fctRayP (fctWarpL1 h ε c) w ≠ 0 := norm_pos_iff.mp (by linarith)
+  have hP_ne : fctRayP (L1 ε c) w ≠ 0 := norm_pos_iff.mp (by linarith)
   have hw_cl : w ∈ closedStrip := ⟨by linarith, by linarith⟩
   have hζ_cl : ζ ∈ closedStrip := ⟨by linarith, by linarith⟩
-  rw [fctRayW_eq_factor (by linarith) hP_ne]
-  have hNE_eq : ‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-      ‖fctRayE c (fctWarpL1 h ε c) ζ‖ =
+  rw [fctRayW_eq_factorK kind (by linarith) hP_ne]
+  have hNE_eq : ‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+      ‖fctRayE c (L1 ε c) ζ‖ =
       ‖(1 - ζ) ^ (-(1 / 2 : ℂ))‖ * ‖Complex.exp (binetDiff c ζ)‖ *
-        ‖fctDcompAt K4 c (fctWarpAlpha h ε c) ζ‖ * ‖ctHG ε ζ‖ := by
-    unfold fctRayN fctRayE
-    rw [mellinK0_eq_factor c (by linarith) (fctXi1 (fctWarpL1 h ε c))]
-    have hEne : ‖Complex.exp ((c : ℂ) * mellinPhi ζ (fctXi1 (fctWarpL1 h ε c)))‖ ≠ 0 :=
+        ‖fctDcompAtK kind K4 c (α ε c) ζ‖ * ‖ctHGk kind ε ζ‖ := by
+    unfold fctRayNK fctRayE
+    rw [mellinK0_eq_factor c (by linarith) (fctXi1 (L1 ε c))]
+    have hEne : ‖Complex.exp ((c : ℂ) * mellinPhi ζ (fctXi1 (L1 ε c)))‖ ≠ 0 :=
       norm_ne_zero_iff.mpr (Complex.exp_ne_zero _)
     rw [norm_mul, norm_mul, norm_mul, norm_mul]
     field_simp [hEne]
@@ -307,23 +309,23 @@ lemma fctRayW_closedBall_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
     rw [Complex.norm_exp, Complex.norm_exp, ← Real.exp_add]
     exact Real.exp_le_exp.mpr (by linarith [(abs_le.mp ((Complex.abs_re_le_norm _).trans hbw)).2,
       (abs_le.mp ((Complex.abs_re_le_norm _).trans hbz)).1])
-  have hD_ratio : ‖fctDcompAt K4 c (fctWarpAlpha h ε c) w‖ ≤
-      Real.exp (2 * |B_D 0|) * ‖fctDcompAt K4 c (fctWarpAlpha h ε c) ζ‖ := by
+  have hD_ratio : ‖fctDcompAtK kind K4 c (α ε c) w‖ ≤
+      Real.exp (2 * |B_D 0|) * ‖fctDcompAtK kind K4 c (α ε c) ζ‖ := by
     obtain ⟨v, -, -, -, hvB, hvD⟩ := hD_data ε c hε (hc.trans' (by simp only [c₀, le_max_iff]; left; right; left; exact le_rfl))
-    have hDw : fctDcompAt K4 c (fctWarpAlpha h ε c) w = Complex.exp (FctCompD.stripCompGExt v w) := hvD w
-    have hDζ : fctDcompAt K4 c (fctWarpAlpha h ε c) ζ = Complex.exp (FctCompD.stripCompGExt v ζ) := hvD ζ
+    have hDw : fctDcompAtK kind K4 c (α ε c) w = Complex.exp (FctCompD.stripCompGExt v w) := hvD w
+    have hDζ : fctDcompAtK kind K4 c (α ε c) ζ = Complex.exp (FctCompD.stripCompGExt v ζ) := hvD ζ
     have hgw := hvB 0 (by omega) w hw_cl
     have hgζ := hvB 0 (by omega) ζ hζ_cl
     simp only [iteratedDeriv_zero] at hgw hgζ
-    change ‖fctDcompAt K4 c (fctWarpAlpha h ε c) w‖ ≤ _
-    rw [show fctDcompAt K4 c (fctWarpAlpha h ε c) w = Complex.exp (FctCompD.stripCompGExt v w) from hDw,
-      show fctDcompAt K4 c (fctWarpAlpha h ε c) ζ = Complex.exp (FctCompD.stripCompGExt v ζ) from hDζ,
+    change ‖fctDcompAtK kind K4 c (α ε c) w‖ ≤ _
+    rw [show fctDcompAtK kind K4 c (α ε c) w = Complex.exp (FctCompD.stripCompGExt v w) from hDw,
+      show fctDcompAtK kind K4 c (α ε c) ζ = Complex.exp (FctCompD.stripCompGExt v ζ) from hDζ,
       Complex.norm_exp, Complex.norm_exp, ← Real.exp_add]
     exact Real.exp_le_exp.mpr (by
       have h1' := (abs_le.mp ((Complex.abs_re_le_norm (FctCompD.stripCompGExt v w)).trans hgw)).2
       have h2' := (abs_le.mp ((Complex.abs_re_le_norm (FctCompD.stripCompGExt v ζ)).trans hgζ)).1
       linarith [le_abs_self (B_D 0)])
-  have hHG_ratio : ‖ctHG ε w‖ ≤ (CHG / cHG) * (12 * Real.exp π) * Real.exp (-3 * s) * ‖ctHG ε ζ‖ := by
+  have hHG_ratio : ‖ctHGk kind ε w‖ ≤ (CHG / cHG) * (12 * Real.exp π) * Real.exp (-3 * s) * ‖ctHGk kind ε ζ‖ := by
     have hwb := (hHG_band ε w hw_cl hw0 hw1).2
     have hζb := (hHG_band ε ζ hζ_cl (by linarith) (by linarith)).1
     rw [mem_closedBall, dist_eq_norm] at hw
@@ -364,61 +366,61 @@ lemma fctRayW_closedBall_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
         _ ≤ (Real.exp π * 12) * Real.exp (-3 * s) * ((1 + |ζ.im|) * Real.exp (-(π * |ζ.im|))) := by
             gcongr
         _ = _ := by ring
-    calc ‖ctHG ε w‖ ≤ CHG * (1 + |w.im|) * Real.exp (-(π * |w.im|)) := hwb
+    calc ‖ctHGk kind ε w‖ ≤ CHG * (1 + |w.im|) * Real.exp (-(π * |w.im|)) := hwb
       _ = CHG * ((1 + |w.im|) * Real.exp (-(π * |w.im|))) := by ring
       _ ≤ CHG * ((12 * Real.exp π) * Real.exp (-3 * s) * ((1 + |ζ.im|) * Real.exp (-(π * |ζ.im|)))) := by
           gcongr
       _ = (CHG / cHG) * (12 * Real.exp π) * Real.exp (-3 * s) * (cHG * (1 + |ζ.im|) * Real.exp (-(π * |ζ.im|))) := by
           field_simp [hcHG.ne']
-      _ ≤ (CHG / cHG) * (12 * Real.exp π) * Real.exp (-3 * s) * ‖ctHG ε ζ‖ := by gcongr
-  have hcut_bd : ‖1 - (fctWarpL1 h ε c : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w) /
-      fctRayP (fctWarpL1 h ε c) w‖ ≤ C1 := by
+      _ ≤ (CHG / cHG) * (12 * Real.exp π) * Real.exp (-3 * s) * ‖ctHGk kind ε ζ‖ := by gcongr
+  have hcut_bd : ‖1 - (L1 ε c : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w) /
+      fctRayP (L1 ε c) w‖ ≤ C1 := by
     have ha : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hcpos _
     have hpk := (hCpk ha (by linarith : 0 ≤ w.re)).1
     have hpk' : ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w‖ ≤ Cpk := by
       simpa only [FctPhiKill.phiKill] using hpk
-    calc ‖1 - (fctWarpL1 h ε c : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w) /
-            fctRayP (fctWarpL1 h ε c) w‖
-        ≤ ‖(1 : ℂ)‖ + ‖(fctWarpL1 h ε c : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w) /
-            fctRayP (fctWarpL1 h ε c) w‖ := norm_sub_le _ _
-      _ = 1 + |fctWarpL1 h ε c| * ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w‖ /
-            ‖fctRayP (fctWarpL1 h ε c) w‖ := by
+    calc ‖1 - (L1 ε c : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w) /
+            fctRayP (L1 ε c) w‖
+        ≤ ‖(1 : ℂ)‖ + ‖(L1 ε c : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w) /
+            fctRayP (L1 ε c) w‖ := norm_sub_le _ _
+      _ = 1 + |L1 ε c| * ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w‖ /
+            ‖fctRayP (L1 ε c) w‖ := by
           rw [norm_one, norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs]
       _ ≤ 1 + |CL1| * Cpk / (7 / 1000000) := by gcongr
       _ = C1 := by simp only [C1]; ring
   calc ‖(1 - w) ^ (-(1 / 2 : ℂ))‖ * ‖Complex.exp (binetDiff c w)‖ *
-        ‖fctDcompAt K4 c (fctWarpAlpha h ε c) w‖ * ‖ctHG ε w‖ *
-        ‖1 - (fctWarpL1 h ε c : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w) /
-          fctRayP (fctWarpL1 h ε c) w‖
+        ‖fctDcompAtK kind K4 c (α ε c) w‖ * ‖ctHGk kind ε w‖ *
+        ‖1 - (L1 ε c : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) w) /
+          fctRayP (L1 ε c) w‖
       ≤ (2 * ‖(1 - ζ) ^ (-(1 / 2 : ℂ))‖) * (Real.exp (1 / 2) * ‖Complex.exp (binetDiff c ζ)‖) *
-          (Real.exp (2 * |B_D 0|) * ‖fctDcompAt K4 c (fctWarpAlpha h ε c) ζ‖) *
-          ((CHG / cHG) * (12 * Real.exp π) * Real.exp (-3 * s) * ‖ctHG ε ζ‖) * C1 := by
+          (Real.exp (2 * |B_D 0|) * ‖fctDcompAtK kind K4 c (α ε c) ζ‖) *
+          ((CHG / cHG) * (12 * Real.exp π) * Real.exp (-3 * s) * ‖ctHGk kind ε ζ‖) * C1 := by
         gcongr
     _ = B_disc * (‖(1 - ζ) ^ (-(1 / 2 : ℂ))‖ * ‖Complex.exp (binetDiff c ζ)‖ *
-          ‖fctDcompAt K4 c (fctWarpAlpha h ε c) ζ‖ * ‖ctHG ε ζ‖) * Real.exp (-3 * s) := by
+          ‖fctDcompAtK kind K4 c (α ε c) ζ‖ * ‖ctHGk kind ε ζ‖) * Real.exp (-3 * s) := by
         simp only [B_disc]; ring
 
 /-- **Steps `(d)` and `W_near_one` of `FctRayData`** (`fct:splitting` (1)) for `5/16 ≤ ζ.re ≤ 7/16`, `0 ≤ ζ.im`. -/
-theorem fctRayW_interior_derivs_and_near_one {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ B0 c₀ : ℝ, 0 ≤ B0 ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+theorem fctRayW_interior_derivs_and_near_oneK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {L1 α : ℝ → ℝ → ℝ} (hZ : ZeroPairBounds kind L1 α) :
+    ∃ B0 c₀ : ℝ, 0 ≤ B0 ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       ∀ ζ : ℂ, 5 / 16 ≤ ζ.re → ζ.re ≤ 7 / 16 → 0 ≤ ζ.im →
         (∀ s : ℝ, 0 ≤ s →
-          ‖fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (ζ + (s : ℂ) * Complex.I)‖ ≤
-            B0 * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-              ‖fctRayE c (fctWarpL1 h ε c) ζ‖) * Real.exp (-3 * s) ∧
-          ‖deriv (fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)) (ζ + (s : ℂ) * Complex.I)‖ ≤
-            B0 * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-              ‖fctRayE c (fctWarpL1 h ε c) ζ‖) * Real.exp (-3 * s) ∧
-          ‖deriv (deriv (fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c))) (ζ + (s : ℂ) * Complex.I)‖ ≤
-            B0 * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-              ‖fctRayE c (fctWarpL1 h ε c) ζ‖) * Real.exp (-3 * s)) ∧
-        ‖fctRayE c (fctWarpL1 h ε c) ζ * fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ /
-            fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ - 1‖ ≤
+          ‖fctRayWK kind K4 ε c (L1 ε c) (α ε c) (ζ + (s : ℂ) * Complex.I)‖ ≤
+            B0 * (‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+              ‖fctRayE c (L1 ε c) ζ‖) * Real.exp (-3 * s) ∧
+          ‖deriv (fctRayWK kind K4 ε c (L1 ε c) (α ε c)) (ζ + (s : ℂ) * Complex.I)‖ ≤
+            B0 * (‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+              ‖fctRayE c (L1 ε c) ζ‖) * Real.exp (-3 * s) ∧
+          ‖deriv (deriv (fctRayWK kind K4 ε c (L1 ε c) (α ε c))) (ζ + (s : ℂ) * Complex.I)‖ ≤
+            B0 * (‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+              ‖fctRayE c (L1 ε c) ζ‖) * Real.exp (-3 * s)) ∧
+        ‖fctRayE c (L1 ε c) ζ * fctRayWK kind K4 ε c (L1 ε c) (α ε c) ζ /
+            fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ - 1‖ ≤
           B0 / (c * Real.log (2 + ζ.im)) := by
-  obtain ⟨B_disc, c0w, hBw0, hc0w, hWdisc⟩ := fctRayW_closedBall_bound hK4 h
-  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := abs_fctWarpL1_le h
-  obtain ⟨Cz, c0z, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨c0D, hcD⟩ := fctDcomp_compData hK4 ⟨Cz, c0z, fun ε c hε hc => (hz ε c hε hc).2⟩
+  obtain ⟨B_disc, c0w, hBw0, hc0w, hWdisc⟩ := fctRayW_closedBall_boundK kind hK4 hZ
+  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := hZ.L1_le
+  obtain ⟨c0D, hcD⟩ := fctDcomp_compDataK kind hK4 hZ.alpha_le
   obtain ⟨Cpk, hCpk0, hCpk⟩ := FctPhiKill.norm_one_sub_phiPQ_le_one_and_tail 8 8 (by norm_num)
   set r : ℝ := 1 / 2000000
   have hr : 0 < r := by norm_num
@@ -433,7 +435,7 @@ theorem fctRayW_interior_derivs_and_near_one {K4 : ℝ} (hK4 : 1 ≤ K4) (h : Fc
   have hcpos : 0 < c := by linarith
   have hcD' := hcD ε c hε (hc.trans' ((le_max_right _ _).trans (le_max_left _ _)))
   have hL1c := hL1_bd ε c hε (hc.trans' ((le_max_right _ _).trans ((le_max_left _ _).trans (le_max_left _ _))))
-  have hL1_sm : |fctWarpL1 h ε c| ≤ 1 / 100 := by
+  have hL1_sm : |L1 ε c| ≤ 1 / 100 := by
     have hsq : (100 * |CL1| + 1) ^ 2 ≤ c := hc.trans' ((le_max_left _ _).trans (le_max_right _ _))
     have hsqrt : 100 * |CL1| + 1 ≤ c ^ (2 / 3 : ℝ) := by
       have := Real.le_sqrt_of_sq_le hsq
@@ -445,37 +447,37 @@ theorem fctRayW_interior_derivs_and_near_one {K4 : ℝ} (hK4 : 1 ≤ K4) (h : Fc
       have : CL1 ≤ |CL1| := le_abs_self _
       nlinarith
     exact hL1c.trans hinv
-  have hW_diff := differentiableOn_fctRayW (K4 := K4) (ε := ε) (L1 := fctWarpL1 h ε c)
-    (α := fctWarpAlpha h ε c) hcpos hcD'.hol
+  have hW_diff := differentiableOn_fctRayWK kind (K4 := K4) (ε := ε) (L1 := L1 ε c)
+    (α := α ε c) hcpos hcD'.hol (KernelBandFacts.diff ε)
   constructor
   · intro s hs
     set z0 : ℂ := ζ + (s : ℂ) * Complex.I
-    have hball_sub : closedBall z0 r ⊆ strip ∩ fctRayP (fctWarpL1 h ε c) ⁻¹' {0}ᶜ := by
+    have hball_sub : closedBall z0 r ⊆ strip ∩ fctRayP (L1 ε c) ⁻¹' {0}ᶜ := by
       intro w hw
       obtain ⟨hP, hw0, hw1⟩ := fctRayP_lower_disc hL1_sm h0 h1 him hs hw
       exact ⟨⟨by linarith, by linarith⟩, fun hzero => by
-        change fctRayP (fctWarpL1 h ε c) w = 0 at hzero
+        change fctRayP (L1 ε c) w = 0 at hzero
         rw [hzero, norm_zero] at hP; linarith⟩
     have hW_ball := hW_diff.mono hball_sub
-    set M_ray : ℝ := B_disc * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-      ‖fctRayE c (fctWarpL1 h ε c) ζ‖) * Real.exp (-3 * s)
+    set M_ray : ℝ := B_disc * (‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+      ‖fctRayE c (L1 ε c) ζ‖) * Real.exp (-3 * s)
     have hM_ball : ∀ w ∈ sphere z0 r,
-        ‖fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) w‖ ≤ M_ray := fun w hw =>
+        ‖fctRayWK kind K4 ε c (L1 ε c) (α ε c) w‖ ≤ M_ray := fun w hw =>
       hWdisc ε c hε (hc.trans' ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))))
         ζ h0 h1 him s hs w (sphere_subset_closedBall hw)
     obtain ⟨hc1', hc2'⟩ := cauchy_deriv_two hr hW_ball hM_ball
     have hW0_ball := hWdisc ε c hε (hc.trans' ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))))
       ζ h0 h1 him s hs z0 (mem_closedBall_self hr.le)
     have hB_disc_le : B_disc ≤ B0 := (le_max_left _ _).trans (le_max_left _ _)
-    have hAE_nn : 0 ≤ ‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-        ‖fctRayE c (fctWarpL1 h ε c) ζ‖ * Real.exp (-3 * s) := by positivity
+    have hAE_nn : 0 ≤ ‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+        ‖fctRayE c (L1 ε c) ζ‖ * Real.exp (-3 * s) := by positivity
     refine ⟨hW0_ball.trans ?_, hc1'.trans ?_, hc2'.trans ?_⟩
-    · calc M_ray = B_disc * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-            ‖fctRayE c (fctWarpL1 h ε c) ζ‖ * Real.exp (-3 * s)) := by simp only [M_ray]; ring
+    · calc M_ray = B_disc * (‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+            ‖fctRayE c (L1 ε c) ζ‖ * Real.exp (-3 * s)) := by simp only [M_ray]; ring
         _ ≤ B0 * _ := by gcongr
         _ = _ := by ring
-    · calc M_ray / r = (B_disc / r) * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-            ‖fctRayE c (fctWarpL1 h ε c) ζ‖ * Real.exp (-3 * s)) := by simp only [M_ray]; ring
+    · calc M_ray / r = (B_disc / r) * (‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+            ‖fctRayE c (L1 ε c) ζ‖ * Real.exp (-3 * s)) := by simp only [M_ray]; ring
         _ ≤ B_cau * _ := by
             have hle : B_disc / r ≤ B_cau := by
               have hdiv : 1 / r ≤ 2 / r ^ 2 := by norm_num [r]
@@ -484,17 +486,17 @@ theorem fctRayW_interior_derivs_and_near_one {K4 : ℝ} (hK4 : 1 ≤ K4) (h : Fc
             gcongr
         _ ≤ B0 * _ := by gcongr; exact (le_max_right _ _).trans (le_max_left _ _)
         _ = _ := by ring
-    · calc 2 * M_ray / r ^ 2 = B_cau * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
-            ‖fctRayE c (fctWarpL1 h ε c) ζ‖ * Real.exp (-3 * s)) := by simp only [M_ray, B_cau]; ring
+    · calc 2 * M_ray / r ^ 2 = B_cau * (‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ /
+            ‖fctRayE c (L1 ε c) ζ‖ * Real.exp (-3 * s)) := by simp only [M_ray, B_cau]; ring
         _ ≤ B0 * _ := by gcongr; exact (le_max_right _ _).trans (le_max_left _ _)
         _ = _ := by ring
   · have hP_lb := fctRayP_lower_interior_const hL1_sm h0 h1 him
     have hz_eq : ((ζ.re : ℂ) + (ζ.im : ℂ) * Complex.I) = ζ := by apply Complex.ext <;> simp
     rw [hz_eq] at hP_lb
     have hlog2_pos : 0 < Real.log (2 + ζ.im) := Real.log_pos (by linarith)
-    have hP_ne : fctRayP (fctWarpL1 h ε c) ζ ≠ 0 :=
+    have hP_ne : fctRayP (L1 ε c) ζ ≠ 0 :=
       norm_pos_iff.mp (lt_of_lt_of_le (by positivity) hP_lb)
-    rw [fctRayW_ratio_sub_one (by linarith) (by linarith) hP_ne, norm_neg, norm_div, norm_mul,
+    rw [fctRayW_ratio_sub_oneK kind (by linarith) (by linarith) hP_ne, norm_neg, norm_div, norm_mul,
       Complex.norm_real, Real.norm_eq_abs]
     have ha : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hcpos _
     have hζ_ne : ζ ≠ 0 := fun h0' => by rw [h0'] at h0; simp at h0; norm_num at h0
@@ -513,18 +515,18 @@ theorem fctRayW_interior_derivs_and_near_one {K4 : ℝ} (hK4 : 1 ≤ K4) (h : Fc
     have hcc : c ^ (-(2 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) ≤ c⁻¹ := by
       rw [← Real.rpow_add hcpos, ← Real.rpow_neg_one c]
       exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
-    have hnum_bd : |fctWarpL1 h ε c| * ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ζ‖ ≤
+    have hnum_bd : |L1 ε c| * ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ζ‖ ≤
         (|CL1| * Cpk * (16 / 5 : ℝ) ^ 8) * c⁻¹ := by
       have hpk' : ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ζ‖ ≤ Cpk * (c ^ (-(1 / 12 : ℝ)) / ‖ζ‖) ^ 8 := by
         simpa only [FctPhiKill.phiKill] using hpk
-      calc |fctWarpL1 h ε c| * ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ζ‖
+      calc |L1 ε c| * ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ζ‖
           ≤ (|CL1| * c ^ (-(2 / 3 : ℝ))) * (Cpk * ((16 / 5 : ℝ) ^ 8 * c ^ (-(2 / 3 : ℝ)))) := by
             gcongr
             · exact hL1c.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
             · exact hpk'.trans (mul_le_mul_of_nonneg_left hrat hCpk0)
         _ = (|CL1| * Cpk * (16 / 5 : ℝ) ^ 8) * (c ^ (-(2 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ))) := by ring
         _ ≤ (|CL1| * Cpk * (16 / 5 : ℝ) ^ 8) * c⁻¹ := by gcongr
-    calc |fctWarpL1 h ε c| * ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ζ‖ / ‖fctRayP (fctWarpL1 h ε c) ζ‖
+    calc |L1 ε c| * ‖1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ζ‖ / ‖fctRayP (L1 ε c) ζ‖
         ≤ ((|CL1| * Cpk * (16 / 5 : ℝ) ^ 8) * c⁻¹) / ((1 / 40000 : ℝ) * Real.log (2 + ζ.im)) :=
           div_le_div₀ (by positivity) hnum_bd (by positivity) hP_lb
       _ = B_near / (c * Real.log (2 + ζ.im)) := by
@@ -535,18 +537,17 @@ theorem fctRayW_interior_derivs_and_near_one {K4 : ℝ} (hK4 : 1 ≤ K4) (h : Fc
 /-- Polynomial-times-exponential vertical ray bound on `{0 ≤ ζ.re ≤ 7/16, 1 ≤ ζ.im}`
 (used both for horizontal tail decay `0 ≤ r ≤ 7/16` in Cauchy closing and for fixed-`c` linear
 growth in Phragmén–Lindelöf on `[0, 5/16] × ℝ`). -/
-lemma fctWarpKA_left_ray_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ C_l c₀ : ℝ, 0 ≤ C_l ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+lemma fctWarpKA_left_ray_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {L1 α : ℝ → ℝ → ℝ} (hZ : ZeroPairBounds kind L1 α) :
+    ∃ C_l c₀ : ℝ, 0 ≤ C_l ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       ∀ ζ : ℂ, 0 ≤ ζ.re → ζ.re ≤ 7 / 16 → 1 ≤ ζ.im →
         ∀ s : ℝ, 0 ≤ s →
-          ‖fctWarpKA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (ζ + (s : ℂ) * Complex.I)‖ ≤
+          ‖fctWarpKAK kind K4 ε c (L1 ε c) (α ε c) (ζ + (s : ℂ) * Complex.I)‖ ≤
             C_l * (1 + ζ.im + s) * Real.exp (-2 * s) *
-              ‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ := by
-  obtain ⟨Cz, c0z, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := abs_fctWarpL1_le h
-  obtain ⟨B_D, c0D, hD_data⟩ := fctDcomp_vdata hK4
-    ⟨Cz, c0z, fun ε c hε hc => (hz ε c hε hc).2⟩
-  obtain ⟨cHG, CHG, hcHG, hCHG, -, hHG_left⟩ := ctHG_band_two_sided
+              ‖fctRayNK kind K4 ε c (L1 ε c) (α ε c) ζ‖ := by
+  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := hZ.L1_le
+  obtain ⟨B_D, c0D, hD_data⟩ := fctDcomp_vdataK kind hK4 hZ.alpha_le
+  obtain ⟨cHG, CHG, hcHG, hCHG, -, hHG_left⟩ := KernelBandFacts.band (kind := kind)
   obtain ⟨Cg, hCg0, hCg⟩ := stripG_far_bound
   obtain ⟨Cpk, hCpk0, hCpk⟩ := FctPhiKill.norm_phiPQ_le 8 8
   set c₀ : ℝ := max (max c0L1 c0D) 1
@@ -557,7 +558,7 @@ lemma fctWarpKA_left_ray_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
   have hc1 : 1 ≤ c := hc.trans' hc01
   have hcpos : 0 < c := by linarith
   have hL1c := hL1_bd ε c hε (hc.trans' ((le_max_left _ _).trans (le_max_left _ _)))
-  have hL1_le : |fctWarpL1 h ε c| ≤ |CL1| :=
+  have hL1_le : |L1 ε c| ≤ |CL1| :=
     hL1c.trans ((mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)).trans
       (mul_le_of_le_one_right (abs_nonneg _) (Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num))))
   set t : ℂ := ζ + (s : ℂ) * Complex.I
@@ -567,10 +568,10 @@ lemma fctWarpKA_left_ray_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
   have hζ_cl : ζ ∈ closedStrip := ⟨h0, by linarith⟩
   have him_t : 1 ≤ |t.im| := by rw [ht_im, abs_of_nonneg (by linarith)]; linarith
   have him_ζ : 1 ≤ |ζ.im| := by rw [abs_of_nonneg (by linarith)]; linarith
-  unfold fctWarpKA fctWarpA fctRayN
-  rw [mellinK0_eq_factor c (by rw [ht_re]; linarith : t.re < 1) (fctXi1 (fctWarpL1 h ε c)),
-    mellinK0_eq_factor c (by linarith : ζ.re < 1) (fctXi1 (fctWarpL1 h ε c))]
-  have hE_le : ‖fctRayE c (fctWarpL1 h ε c) t‖ ≤ ‖fctRayE c (fctWarpL1 h ε c) ζ‖ := by
+  unfold fctWarpKAK fctWarpAK fctRayNK
+  rw [mellinK0_eq_factor c (by rw [ht_re]; linarith : t.re < 1) (fctXi1 (L1 ε c)),
+    mellinK0_eq_factor c (by linarith : ζ.re < 1) (fctXi1 (L1 ε c))]
+  have hE_le : ‖fctRayE c (L1 ε c) t‖ ≤ ‖fctRayE c (L1 ε c) ζ‖ := by
     refine fctRayE_norm_le hcpos (by rw [abs_lt]; constructor <;> linarith) (fun v hv => ?_) s hs
     by_cases hv0 : ζ.re = 0
     · have hτpos : 0 < ζ.im + v := by linarith
@@ -642,22 +643,22 @@ lemma fctWarpKA_left_ray_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
     rw [Complex.norm_exp, Complex.norm_exp, ← Real.exp_add]
     exact Real.exp_le_exp.mpr (by linarith [(abs_le.mp ((Complex.abs_re_le_norm _).trans hbw)).2,
       (abs_le.mp ((Complex.abs_re_le_norm _).trans hbz)).1])
-  have hD_ratio : ‖fctDcompAt K4 c (fctWarpAlpha h ε c) t‖ ≤
-      Real.exp (2 * |B_D 0|) * ‖fctDcompAt K4 c (fctWarpAlpha h ε c) ζ‖ := by
+  have hD_ratio : ‖fctDcompAtK kind K4 c (α ε c) t‖ ≤
+      Real.exp (2 * |B_D 0|) * ‖fctDcompAtK kind K4 c (α ε c) ζ‖ := by
     obtain ⟨v, -, -, -, hvB, hvD⟩ := hD_data ε c hε (hc.trans' ((le_max_right _ _).trans (le_max_left _ _)))
-    have hDt : fctDcompAt K4 c (fctWarpAlpha h ε c) t = Complex.exp (FctCompD.stripCompGExt v t) := hvD t
-    have hDζ : fctDcompAt K4 c (fctWarpAlpha h ε c) ζ = Complex.exp (FctCompD.stripCompGExt v ζ) := hvD ζ
+    have hDt : fctDcompAtK kind K4 c (α ε c) t = Complex.exp (FctCompD.stripCompGExt v t) := hvD t
+    have hDζ : fctDcompAtK kind K4 c (α ε c) ζ = Complex.exp (FctCompD.stripCompGExt v ζ) := hvD ζ
     have hgt := hvB 0 (by omega) t ht_cl
     have hgζ := hvB 0 (by omega) ζ hζ_cl
     simp only [iteratedDeriv_zero] at hgt hgζ
-    rw [show fctDcompAt K4 c (fctWarpAlpha h ε c) t = Complex.exp (FctCompD.stripCompGExt v t) from hDt,
-      show fctDcompAt K4 c (fctWarpAlpha h ε c) ζ = Complex.exp (FctCompD.stripCompGExt v ζ) from hDζ,
+    rw [show fctDcompAtK kind K4 c (α ε c) t = Complex.exp (FctCompD.stripCompGExt v t) from hDt,
+      show fctDcompAtK kind K4 c (α ε c) ζ = Complex.exp (FctCompD.stripCompGExt v ζ) from hDζ,
       Complex.norm_exp, Complex.norm_exp, ← Real.exp_add]
     exact Real.exp_le_exp.mpr (by
       have h1' := (abs_le.mp ((Complex.abs_re_le_norm (FctCompD.stripCompGExt v t)).trans hgt)).2
       have h2' := (abs_le.mp ((Complex.abs_re_le_norm (FctCompD.stripCompGExt v ζ)).trans hgζ)).1
       linarith [le_abs_self (B_D 0)])
-  have htan_bd : ‖stripG t + (fctWarpL1 h ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t‖ ≤
+  have htan_bd : ‖stripG t + (L1 ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t‖ ≤
       C_tan * (1 + ζ.im + s) := by
     have hgt := hCg t (by rw [abs_le, ht_re]; constructor <;> linarith) (by linarith)
     have hpk0 := hCpk (a := c ^ (-(1 / 12 : ℝ))) (Real.rpow_pos_of_pos hcpos _) (by rw [ht_re]; exact h0)
@@ -666,17 +667,17 @@ lemma fctWarpKA_left_ray_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
     have hgt' : ‖stripG t‖ ≤ Cg * (1 + ζ.im + s) := by
       simpa [ht_im, abs_of_nonneg (by linarith : 0 ≤ ζ.im + s), add_assoc] using hgt
     have h1y : (1 : ℝ) ≤ 1 + ζ.im + s := by linarith
-    calc ‖stripG t + (fctWarpL1 h ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t‖
-        ≤ ‖stripG t‖ + |fctWarpL1 h ε c| * ‖FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t‖ := by
+    calc ‖stripG t + (L1 ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t‖
+        ≤ ‖stripG t‖ + |L1 ε c| * ‖FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t‖ := by
           simpa [norm_mul, Complex.norm_real, Real.norm_eq_abs] using
-            norm_add_le (stripG t) ((fctWarpL1 h ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t)
+            norm_add_le (stripG t) ((L1 ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t)
       _ ≤ Cg * (1 + ζ.im + s) + |CL1| * Cpk * (1 + ζ.im + s) := by
           have h12 := mul_le_mul hL1_le hpk (norm_nonneg _) (abs_nonneg _)
           have h3 : |CL1| * Cpk ≤ |CL1| * Cpk * (1 + ζ.im + s) :=
             le_mul_of_one_le_right (by positivity) h1y
           linarith
       _ = C_tan * (1 + ζ.im + s) := by simp only [C_tan]; ring
-  have hHG_ratio : ‖ctHG ε t‖ ≤ (CHG / cHG) * 12 * Real.exp (-2 * s) * ‖ctHG ε ζ‖ := by
+  have hHG_ratio : ‖ctHGk kind ε t‖ ≤ (CHG / cHG) * 12 * Real.exp (-2 * s) * ‖ctHGk kind ε ζ‖ := by
     have htb := (hHG_left ε t ht_cl (by rw [ht_re]; linarith) him_t).2
     have hζb := (hHG_left ε ζ hζ_cl (by linarith) him_ζ).1
     have hpoly : 1 + |t.im| ≤ (1 + |ζ.im|) * (2 + s) := by
@@ -702,27 +703,27 @@ lemma fctWarpKA_left_ray_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
           ((2 + s) * Real.exp (-(π - 2) * s)) * Real.exp (-2 * s) * ((1 + |ζ.im|) * Real.exp (-(π * |ζ.im|))) := by
         rw [hexp_split]; ring
       linarith [hm1, hm2, heq1]
-    calc ‖ctHG ε t‖ ≤ CHG * ((1 + |t.im|) * Real.exp (-(π * |t.im|))) := by linarith
+    calc ‖ctHGk kind ε t‖ ≤ CHG * ((1 + |t.im|) * Real.exp (-(π * |t.im|))) := by linarith
       _ ≤ CHG * (12 * Real.exp (-2 * s) * ((1 + |ζ.im|) * Real.exp (-(π * |ζ.im|)))) :=
           mul_le_mul_of_nonneg_left hrat hCHG.le
       _ = (CHG / cHG) * 12 * Real.exp (-2 * s) * (cHG * (1 + |ζ.im|) * Real.exp (-(π * |ζ.im|))) := by
           field_simp [hcHG.ne']
-      _ ≤ (CHG / cHG) * 12 * Real.exp (-2 * s) * ‖ctHG ε ζ‖ :=
+      _ ≤ (CHG / cHG) * 12 * Real.exp (-2 * s) * ‖ctHGk kind ε ζ‖ :=
           mul_le_mul_of_nonneg_left hζb (by positivity)
-  change ‖(1 - t) ^ (-(1 / 2 : ℂ)) * Complex.exp (binetDiff c t) * fctRayE c (fctWarpL1 h ε c) t *
-      ((stripG t + (fctWarpL1 h ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t) *
-        fctDcompAt K4 c (fctWarpAlpha h ε c) t * ctHG ε t)‖ ≤
+  change ‖(1 - t) ^ (-(1 / 2 : ℂ)) * Complex.exp (binetDiff c t) * fctRayE c (L1 ε c) t *
+      ((stripG t + (L1 ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t) *
+        fctDcompAtK kind K4 c (α ε c) t * ctHGk kind ε t)‖ ≤
     C_l * (1 + ζ.im + s) * Real.exp (-2 * s) *
-      ‖(1 - ζ) ^ (-(1 / 2 : ℂ)) * Complex.exp (binetDiff c ζ) * fctRayE c (fctWarpL1 h ε c) ζ *
-        fctDcompAt K4 c (fctWarpAlpha h ε c) ζ * ctHG ε ζ‖
+      ‖(1 - ζ) ^ (-(1 / 2 : ℂ)) * Complex.exp (binetDiff c ζ) * fctRayE c (L1 ε c) ζ *
+        fctDcompAtK kind K4 c (α ε c) ζ * ctHGk kind ε ζ‖
   simp only [norm_mul]
-  calc ‖(1 - t) ^ (-(1 / 2 : ℂ))‖ * ‖Complex.exp (binetDiff c t)‖ * ‖fctRayE c (fctWarpL1 h ε c) t‖ *
-        (‖stripG t + (fctWarpL1 h ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t‖ *
-          ‖fctDcompAt K4 c (fctWarpAlpha h ε c) t‖ * ‖ctHG ε t‖)
+  calc ‖(1 - t) ^ (-(1 / 2 : ℂ))‖ * ‖Complex.exp (binetDiff c t)‖ * ‖fctRayE c (L1 ε c) t‖ *
+        (‖stripG t + (L1 ε c : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t‖ *
+          ‖fctDcompAtK kind K4 c (α ε c) t‖ * ‖ctHGk kind ε t‖)
       ≤ (2 * ‖(1 - ζ) ^ (-(1 / 2 : ℂ))‖) * (Real.exp (1 / 2) * ‖Complex.exp (binetDiff c ζ)‖) *
-          ‖fctRayE c (fctWarpL1 h ε c) ζ‖ *
-          ((C_tan * (1 + ζ.im + s)) * (Real.exp (2 * |B_D 0|) * ‖fctDcompAt K4 c (fctWarpAlpha h ε c) ζ‖) *
-            ((CHG / cHG) * 12 * Real.exp (-2 * s) * ‖ctHG ε ζ‖)) :=
+          ‖fctRayE c (L1 ε c) ζ‖ *
+          ((C_tan * (1 + ζ.im + s)) * (Real.exp (2 * |B_D 0|) * ‖fctDcompAtK kind K4 c (α ε c) ζ‖) *
+            ((CHG / cHG) * 12 * Real.exp (-2 * s) * ‖ctHGk kind ε ζ‖)) :=
           mul_le_mul
             (mul_le_mul (mul_le_mul hcp_ratio hB_ratio (by positivity) (by positivity))
               hE_le (by positivity) (by positivity))
@@ -730,16 +731,69 @@ lemma fctWarpKA_left_ray_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt
               hHG_ratio (by positivity) (by positivity))
             (by positivity) (by positivity)
     _ = C_l * (1 + ζ.im + s) * Real.exp (-2 * s) *
-          (‖(1 - ζ) ^ (-(1 / 2 : ℂ))‖ * ‖Complex.exp (binetDiff c ζ)‖ * ‖fctRayE c (fctWarpL1 h ε c) ζ‖ *
-            ‖fctDcompAt K4 c (fctWarpAlpha h ε c) ζ‖ * ‖ctHG ε ζ‖) := by
+          (‖(1 - ζ) ^ (-(1 / 2 : ℂ))‖ * ‖Complex.exp (binetDiff c ζ)‖ * ‖fctRayE c (L1 ε c) ζ‖ *
+            ‖fctDcompAtK kind K4 c (α ε c) ζ‖ * ‖ctHGk kind ε ζ‖) := by
         simp only [C_l]; ring
 
-/-- info: 'FormalResearch.SignUncertainty.fctRayW_interior_derivs_and_near_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.SignUncertainty.fctRayW_interior_derivs_and_near_oneK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms fctRayW_interior_derivs_and_near_one
+#print axioms fctRayW_interior_derivs_and_near_oneK
 
-/-- info: 'FormalResearch.SignUncertainty.fctWarpKA_left_ray_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.SignUncertainty.fctWarpKA_left_ray_boundK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms fctWarpKA_left_ray_bound
+#print axioms fctWarpKA_left_ray_boundK
+
+/-- The star case of `fctRayW_eq_factorK` (`H_*`, the star zero pair of `fct:warp-asymp` (1)). -/
+lemma fctRayW_eq_factor {K4 ε c L1 α : ℝ} {t : ℂ} (ht : t.re < 1) (hP : fctRayP L1 t ≠ 0) :
+    fctRayW K4 ε c L1 α t =
+      (1 - t) ^ (-(1 / 2 : ℂ)) * Complex.exp (binetDiff c t) * fctDcompAt K4 c α t * ctHG ε t *
+        (1 - (L1 : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t) / fctRayP L1 t) :=
+  fctRayW_eq_factorK .star ht hP
+
+/-- The star case of `fctRayW_ratio_sub_oneK` (`H_*`, the star zero pair of `fct:warp-asymp` (1)). -/
+lemma fctRayW_ratio_sub_one {K4 ε c L1 α : ℝ} {ζ : ℂ} (h0 : 0 < ζ.re) (h1 : ζ.re < 1 / 2)
+    (hP : fctRayP L1 ζ ≠ 0) :
+    fctRayE c L1 ζ * fctRayW K4 ε c L1 α ζ / fctRayN K4 ε c L1 α ζ - 1 =
+      -((L1 : ℂ) * (1 - FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ζ) / fctRayP L1 ζ) :=
+  fctRayW_ratio_sub_oneK .star h0 h1 hP
+
+/-- The star case of `fctRayW_closedBall_boundK` (`H_*`, the star zero pair of `fct:warp-asymp` (1)). -/
+lemma fctRayW_closedBall_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ B_disc c₀ : ℝ, 0 ≤ B_disc ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ ζ : ℂ, 5 / 16 ≤ ζ.re → ζ.re ≤ 7 / 16 → 0 ≤ ζ.im →
+        ∀ s : ℝ, 0 ≤ s → ∀ w ∈ closedBall (ζ + (s : ℂ) * Complex.I) (1 / 2000000),
+          ‖fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) w‖ ≤
+            B_disc * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
+              ‖fctRayE c (fctWarpL1 h ε c) ζ‖) * Real.exp (-3 * s) :=
+  fctRayW_closedBall_boundK .star hK4 (zeroPairBounds_of_solve h)
+
+/-- The star case of `fctRayW_interior_derivs_and_near_oneK` (`H_*`, the star zero pair of `fct:warp-asymp` (1)). -/
+theorem fctRayW_interior_derivs_and_near_one {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ B0 c₀ : ℝ, 0 ≤ B0 ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ ζ : ℂ, 5 / 16 ≤ ζ.re → ζ.re ≤ 7 / 16 → 0 ≤ ζ.im →
+        (∀ s : ℝ, 0 ≤ s →
+          ‖fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (ζ + (s : ℂ) * Complex.I)‖ ≤
+            B0 * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
+              ‖fctRayE c (fctWarpL1 h ε c) ζ‖) * Real.exp (-3 * s) ∧
+          ‖deriv (fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)) (ζ + (s : ℂ) * Complex.I)‖ ≤
+            B0 * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
+              ‖fctRayE c (fctWarpL1 h ε c) ζ‖) * Real.exp (-3 * s) ∧
+          ‖deriv (deriv (fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c))) (ζ + (s : ℂ) * Complex.I)‖ ≤
+            B0 * (‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ /
+              ‖fctRayE c (fctWarpL1 h ε c) ζ‖) * Real.exp (-3 * s)) ∧
+        ‖fctRayE c (fctWarpL1 h ε c) ζ * fctRayW K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ /
+            fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ - 1‖ ≤
+          B0 / (c * Real.log (2 + ζ.im)) :=
+  fctRayW_interior_derivs_and_near_oneK .star hK4 (zeroPairBounds_of_solve h)
+
+/-- The star case of `fctWarpKA_left_ray_boundK` (`H_*`, the star zero pair of `fct:warp-asymp` (1)). -/
+lemma fctWarpKA_left_ray_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ C_l c₀ : ℝ, 0 ≤ C_l ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ ζ : ℂ, 0 ≤ ζ.re → ζ.re ≤ 7 / 16 → 1 ≤ ζ.im →
+        ∀ s : ℝ, 0 ≤ s →
+          ‖fctWarpKA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (ζ + (s : ℂ) * Complex.I)‖ ≤
+            C_l * (1 + ζ.im + s) * Real.exp (-2 * s) *
+              ‖fctRayN K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ :=
+  fctWarpKA_left_ray_boundK .star hK4 (zeroPairBounds_of_solve h)
 
 end FormalResearch.SignUncertainty

@@ -26,7 +26,7 @@ Class: proved.
 
 open Set Filter Topology MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -34,9 +34,15 @@ namespace FormalResearch.SignUncertainty
 noncomputable def fctWarpKA (K4 ε c L1 α : ℝ) (t : ℂ) : ℂ :=
   mellinK0 c t (fctXi1 L1) * fctWarpA K4 ε c L1 α t
 
+/-- `f(t) = K₀(t, ξ₁) A^{(kind)}_ε(t)`, the kind-generic integrand (`fctWarpKA` is the case `kind = .star`). -/
+noncomputable def fctWarpKAK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (t : ℂ) : ℂ :=
+  mellinK0 c t (fctXi1 L1) * fctWarpAK kind K4 ε c L1 α t
+
 /-- `f` is continuous on `{0 ≤ Re t < 1, t ≠ 0}`. -/
-lemma fctWarpKA_continuousOn {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ContinuousOn (fctDcompAt K4 c α) closedStrip) :
-    ContinuousOn (fctWarpKA K4 ε c L1 α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} := by
+lemma fctWarpKAK_continuousOn (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c)
+    (hD : ContinuousOn (fctDcompAtK kind K4 c α) closedStrip)
+    (hH : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1}) :
+    ContinuousOn (fctWarpKAK kind K4 ε c L1 α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} := by
   set S : Set ℂ := {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} with hS
   have hSe : S ⊆ edgeStrip := fun t ht => by
     show |t.re| < 1
@@ -52,15 +58,17 @@ lemma fctWarpKA_continuousOn {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : Continuous
     have := congrArg Complex.re h
     simp only [Complex.neg_re, Complex.ofReal_re] at this
     linarith [ht.1]
-  have hH : ContinuousOn (ctHG ε) S := (ctHG_continuousOn ε).mono fun t ht =>
+  have hHs : ContinuousOn (ctHGk kind ε) S := hH.mono fun t ht =>
     ⟨hSc ht, ht.2.2, fun h => by have := ht.2.1; rw [h] at this; simp at this⟩
-  unfold fctWarpKA fctWarpA
-  exact hK0.mul (((hG.add (continuousOn_const.mul hP)).mul (hD.mono hSc)).mul hH)
+  unfold fctWarpKAK fctWarpAK
+  exact hK0.mul (((hG.add (continuousOn_const.mul hP)).mul (hD.mono hSc)).mul hHs)
 
 /-- **The corner bound `‖K₀A_ε(t)‖ ≤ M‖t‖^{-1/2}`** (`fct:splitting` (3)): for `c > 0`, `D_{τ₁}` bounded on the closed strip. -/
-lemma fctWarpKA_near_zero {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) :
+lemma fctWarpKAK_near_zero (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c)
+    (hD : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAtK kind K4 c α ζ‖ ≤ B)
+    (hHb : ∃ M : ℝ, ∀ᶠ ζ in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ))) :
     ∃ r M : ℝ, 0 < r ∧ 0 ≤ M ∧ ∀ t : ℂ, 0 ≤ t.re → t.re < 1 → t ≠ 0 → ‖t‖ ≤ r →
-      ‖fctWarpKA K4 ε c L1 α t‖ ≤ M * ‖t‖ ^ (-(1 / 2 : ℝ)) := by
+      ‖fctWarpKAK kind K4 ε c L1 α t‖ ≤ M * ‖t‖ ^ (-(1 / 2 : ℝ)) := by
   obtain ⟨B, hB⟩ := hD
   set a : ℝ := c ^ (-(1 / 12 : ℝ)) with ha
   have hapos : 0 < a := Real.rpow_pos_of_pos hc _
@@ -78,9 +86,9 @@ lemma fctWarpKA_near_zero {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ∃ B : ℝ, 
   -- `φ_kill` bound
   obtain ⟨Cφ, hCφ0, hCφ⟩ := FctPhiKill.phiKill_near_zero
   -- `H_*/G_ε` bound
-  obtain ⟨MH, hMH⟩ := ctHG_bound ε
+  obtain ⟨MH, hMH⟩ := hHb
   obtain ⟨rH, hrH, hHb⟩ : ∃ rH : ℝ, 0 < rH ∧ ∀ ζ ∈ closedStrip, ζ ≠ 0 → ‖ζ‖ < rH →
-      ‖ctHG ε ζ‖ ≤ MH * ‖ζ‖ ^ (-(5 / 2 : ℝ)) := by
+      ‖ctHGk kind ε ζ‖ ≤ MH * ‖ζ‖ ^ (-(5 / 2 : ℝ)) := by
     rw [Filter.Eventually, Metric.mem_nhdsWithin_iff] at hMH
     obtain ⟨r, hr, hsub⟩ := hMH
     exact ⟨r, hr, fun ζ h1 h2 h3 => hsub ⟨by simpa using h3, h1, h2⟩⟩
@@ -135,8 +143,8 @@ lemma fctWarpKA_near_zero {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ∃ B : ℝ, 
     calc ((Nat.choose 15 8 : ℝ) + Cφ) * (‖t‖ / a) ^ 8 ≤ ((Nat.choose 15 8 : ℝ) + Cφ) * (‖t‖ ^ 2 / a ^ 8) := by gcongr
       _ = _ := by ring
   have htS : t ∈ closedStrip := ⟨ht0, ht1.le⟩
-  have hDb : ‖fctDcompAt K4 c α t‖ ≤ B := hB t htS
-  have hHG : ‖ctHG ε t‖ ≤ |MH| * ‖t‖ ^ (-(5 / 2 : ℝ)) :=
+  have hDb : ‖fctDcompAtK kind K4 c α t‖ ≤ B := hB t htS
+  have hHG : ‖ctHGk kind ε t‖ ≤ |MH| * ‖t‖ ^ (-(5 / 2 : ℝ)) :=
     (hHb t htS ht (hrt.trans_lt hrH')).trans (by gcongr; exact le_abs_self _)
   have hsum : ‖stripG t + (L1 : ℂ) * FctPhiKill.phiKill a t‖ ≤ (2 + |L1| * P) * ‖t‖ ^ 2 := by
     refine (norm_add_le _ _).trans ?_
@@ -144,10 +152,10 @@ lemma fctWarpKA_near_zero {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ∃ B : ℝ, 
     nlinarith [mul_le_mul_of_nonneg_left hφ (abs_nonneg L1)]
   have hpow : ‖t‖ ^ 2 * ‖t‖ ^ (-(5 / 2 : ℝ)) = ‖t‖ ^ (-(1 / 2 : ℝ)) := by
     rw [show ‖t‖ ^ 2 = ‖t‖ ^ (2 : ℝ) by norm_cast, ← Real.rpow_add htpos]; norm_num
-  unfold fctWarpKA fctWarpA
+  unfold fctWarpKAK fctWarpAK
   rw [norm_mul, norm_mul, norm_mul]
   calc ‖mellinK0 c t (fctXi1 L1)‖ * (‖stripG t + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t‖ *
-        ‖fctDcompAt K4 c α t‖ * ‖ctHG ε t‖)
+        ‖fctDcompAtK kind K4 c α t‖ * ‖ctHGk kind ε t‖)
       ≤ |B1| * (((2 + |L1| * P) * ‖t‖ ^ 2) * B * (|MH| * ‖t‖ ^ (-(5 / 2 : ℝ)))) := by
         gcongr
     _ = |B1| * (2 + |L1| * P) * B * |MH| * (‖t‖ ^ 2 * ‖t‖ ^ (-(5 / 2 : ℝ))) := by ring
@@ -176,17 +184,21 @@ lemma intervalIntegrable_of_rpow_bound {g : ℝ → ℂ} (hg : ContinuousOn g (I
 
 /-- **The segment integrand of `Ψ_c` is integrable** (`(fct:A-Psi-def)`): for `c > 0`, `D_{τ₁}` a `CompData`-type factor (continuous and bounded on the
 closed strip) and `0 ≤ Re ζ < 1`, `s ↦ K₀(sζ, ξ₁) A_ε(sζ)` is interval integrable on `[0, 1]`. -/
-lemma fctWarpKA_segment_integrable {K4 ε c L1 α : ℝ} (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
-    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
-    IntervalIntegrable (fun s : ℝ => fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ)) volume 0 1 := by
+lemma fctWarpKAK_segment_integrable (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c)
+    (hDc : ContinuousOn (fctDcompAtK kind K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAtK kind K4 c α ζ‖ ≤ B)
+    (hH : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1})
+    (hHb : ∃ M : ℝ, ∀ᶠ ζ in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ)))
+    {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
+    IntervalIntegrable (fun s : ℝ => fctWarpKAK kind K4 ε c L1 α ((s : ℂ) * ζ)) volume 0 1 := by
   by_cases hζ : ζ = 0
   · subst hζ
     simp only [mul_zero]
     exact intervalIntegrable_const
   have hζn : 0 < ‖ζ‖ := norm_pos_iff.mpr hζ
-  obtain ⟨r, M, hr, hM, hbd⟩ := fctWarpKA_near_zero (K4 := K4) (ε := ε) (L1 := L1) hc hDb
+  obtain ⟨r, M, hr, hM, hbd⟩ := fctWarpKAK_near_zero kind (K4 := K4) (ε := ε) (L1 := L1) hc hDb hHb
   refine intervalIntegrable_of_rpow_bound (r := min 1 (r / ‖ζ‖)) (M := M * ‖ζ‖ ^ (-(1 / 2 : ℝ))) ?_ (lt_min one_pos (by positivity)) ?_
-  · refine (fctWarpKA_continuousOn (ε := ε) (L1 := L1) hc hDc).comp (by fun_prop) fun s hs => ?_
+  · refine (fctWarpKAK_continuousOn kind (ε := ε) (L1 := L1) hc hDc hH).comp (by fun_prop) fun s hs => ?_
     refine ⟨?_, ?_, ?_⟩
     · simpa using mul_nonneg hs.1.le h0
     · have : ((s : ℂ) * ζ).re = s * ζ.re := by simp
@@ -206,6 +218,24 @@ lemma fctWarpKA_segment_integrable {K4 ε c L1 α : ℝ} (hc : 0 < c) (hDc : Con
     refine hb.trans (le_of_eq ?_)
     rw [hsn, Real.mul_rpow hs.1.le hζn.le]
     ring
+
+/-- The star case of `fctWarpKAK_continuousOn` (`f` continuous on `{0 ≤ Re t < 1, t ≠ 0}`). -/
+lemma fctWarpKA_continuousOn {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ContinuousOn (fctDcompAt K4 c α) closedStrip) :
+    ContinuousOn (fctWarpKA K4 ε c L1 α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
+  fctWarpKAK_continuousOn .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD (ctHG_continuousOn ε)
+
+/-- The star case of `fctWarpKAK_near_zero` (the corner bound `‖K₀A_ε(t)‖ ≤ M‖t‖^{-1/2}`, `fct:splitting` (3)). -/
+lemma fctWarpKA_near_zero {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) :
+    ∃ r M : ℝ, 0 < r ∧ 0 ≤ M ∧ ∀ t : ℂ, 0 ≤ t.re → t.re < 1 → t ≠ 0 → ‖t‖ ≤ r →
+      ‖fctWarpKA K4 ε c L1 α t‖ ≤ M * ‖t‖ ^ (-(1 / 2 : ℝ)) :=
+  fctWarpKAK_near_zero .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD (ctHG_bound ε)
+
+/-- The star case of `fctWarpKAK_segment_integrable` (the segment integrand of `Ψ_c` is interval integrable). -/
+lemma fctWarpKA_segment_integrable {K4 ε c L1 α : ℝ} (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
+    IntervalIntegrable (fun s : ℝ => fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ)) volume 0 1 :=
+  fctWarpKAK_segment_integrable .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hDc hDb
+    (ctHG_continuousOn ε) (ctHG_bound ε) h0 h1
 
 /-- **Measurability of `F` along a vertical line `Re t = σ`, `0 < σ < 1`** (so that the Cauchy integrands of `(fct:Fpm-def)` are measurable): the
 segment integral `ζ ↦ ∫₀¹ f(sζ) ds` is measurable (parametric integral of the measurable extension of `f` by `0`), and `K₀`, `D_{τ₁}`, `H_*/G_ε` are continuous. -/

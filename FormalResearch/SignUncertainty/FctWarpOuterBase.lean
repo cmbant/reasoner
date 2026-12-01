@@ -95,7 +95,8 @@ lemma iteratedDeriv_mul_edgeW {S : Set ℝ} (hS : IsOpen S) (hS0 : ∀ τ ∈ S,
           (edgeW τ ^ (-(j : ℤ)) * edgeW τ ^ (-((k - j : ℕ) : ℤ))) := by ring
     _ = _ := by rw [hw_eq]
 
-private noncomputable def expDerivCoeff (Cf : ℕ → ℝ) (k : ℕ) : ℝ :=
+/-- The Leibniz/Faà di Bruno coefficients of `exp ∘ f` for `f` with `‖f^{(k)}‖ ≤ Cf k · edgeW^{-k}`. -/
+noncomputable def expDerivCoeff (Cf : ℕ → ℝ) (k : ℕ) : ℝ :=
   match k with
   | 0 => 1
   | m + 1 => (range (m + 1)).attach.sum fun p =>
@@ -114,7 +115,7 @@ private lemma expDerivCoeff_succ (Cf : ℕ → ℝ) (m : ℕ) :
   conv_lhs => rw [expDerivCoeff]
   exact Finset.sum_attach (range (m + 1)) fun j => (Nat.choose m j : ℝ) * expDerivCoeff Cf j * Cf (m + 1 - j)
 
-private lemma expDerivCoeff_nonneg {Cf : ℕ → ℝ} (hCf : ∀ k, 0 ≤ Cf k) (m : ℕ) :
+lemma expDerivCoeff_nonneg {Cf : ℕ → ℝ} (hCf : ∀ k, 0 ≤ Cf k) (m : ℕ) :
     0 ≤ expDerivCoeff Cf m := by
   induction m using Nat.strong_induction_on with
   | ind m ih =>
@@ -131,11 +132,10 @@ lemma cexp_iteratedDeriv_bound {S : Set ℝ} (hS : IsOpen S) (hS0 : ∀ τ ∈ S
     (hCf : ∀ k, 0 ≤ Cf k)
     (hexp : ∀ τ ∈ S, ‖Complex.exp (f τ)‖ ≤ B)
     (hf_bd : ∀ k, 1 ≤ k → k ≤ n → ∀ τ ∈ S, ‖iteratedDeriv k f τ‖ ≤ Cf k * edgeW τ ^ (-(k : ℤ))) :
-    ∃ D : ℕ → ℝ, (∀ k, 0 ≤ D k) ∧ ∀ k ≤ n, ∀ τ ∈ S,
-      ‖iteratedDeriv k (fun t => Complex.exp (f t)) τ‖ ≤ D k * B * edgeW τ ^ (-(k : ℤ)) := by
-  let D : ℕ → ℝ := expDerivCoeff Cf
+    ∀ k ≤ n, ∀ τ ∈ S,
+      ‖iteratedDeriv k (fun t => Complex.exp (f t)) τ‖ ≤ expDerivCoeff Cf k * B * edgeW τ ^ (-(k : ℤ)) := by
+  set D : ℕ → ℝ := expDerivCoeff Cf with hDdef
   have hD_nn : ∀ m : ℕ, 0 ≤ D m := expDerivCoeff_nonneg hCf
-  refine ⟨D, hD_nn, ?_⟩
   intro k hk
   induction k using Nat.strong_induction_on with
   | ind k ih =>

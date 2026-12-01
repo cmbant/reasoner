@@ -6,6 +6,7 @@ module
 
 public import FormalResearch.SignUncertainty.FctBumpSymCheck
 public import FormalResearch.SignUncertainty.FctMainHankelDefs
+public import FormalResearch.SignUncertainty.FctKindEps
 
 /-!
 # The field `bump_profile` of `FctMainHankelInputs` from `fct:bump-sym-check` (F2a)
@@ -34,7 +35,7 @@ Class: proved under the explicit hypotheses `hsize`, `hR`, `hT` (the instantiate
 
 open Set
 open scoped ContDiff Real
-open FormalResearch.CohnElkies
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty.FctSym
 
@@ -52,20 +53,20 @@ lemma physF_pos {s L1 x x₀ : ℝ} (hx₀ : 0 < x₀) (hs : |s| ≤ x₀ / 2) (
 /-- **`bump_profile` of `FctMainHankelInputs`** from Lemma FCT.7b (`fct:bump-sym-check`): if `Bphys ε c K₁` is the bump
 `(fct:B-physical)` (`physBump`, `H₀ = H_*`) built from the warp envelope `O`, then for every `K₁ > 0` and all large `c` it is a
 `BumpProfile (3/2) δ M α β K` with `3δ ≤ 2` and `3/2 ≤ β`.  The inputs `hsize`, `hR`, `hT` are described in the module docstring. -/
-theorem bump_profile_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Bphys : ℝ → ℝ → ℝ → ℝ → ℝ} (δf sf L1f nf : ℝ → ℝ → ℝ) (K4 : ℝ)
+theorem bump_profile_fieldK {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {Bphys : ℝ → ℝ → ℝ → ℝ → ℝ} (δf sf L1f nf : ℝ → ℝ → ℝ) (K4 : ℝ)
     (Of : ℝ → ℝ → ℝ → ℝ)
     (hdef : ∀ ε c K1 : ℝ, Bphys ε c K1 = physBump χ (nf ε c) c (δf ε c) (sf ε c) K1 K4 (Of ε c)
       (physF (sf ε c) (L1f ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
-    (hsize : ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hsize : ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       0 < δf ε c ∧ 3 / 2 * δf ε c ≤ 1 ∧ |sf ε c| ≤ 3 / 2 * δf ε c / 2 ∧ |L1f ε c| ≤ 3 / 2 * δf ε c / 2 ∧
         |L1f ε c - sf ε c| ≤ 3 / 2 * δf ε c ∧
         (5 * π ^ 2 / 96) * c⁻¹ ^ 2 * (3 / 2 * δf ε c) ^ (-3 : ℝ) ≤ 1)
-    (hR : ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∃ (MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧
+    (hR : ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∃ (MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧
       SymW (Ici (3 / 2 * δf ε c)) (pw MR (-1) 0) KR
         (fun x => Of ε c x / physF (sf ε c) (L1f ε c) x - 1))
-    (hT : ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∃ (MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧
+    (hT : ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∃ (MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧
       SymW (Icc (3 / 2 * δf ε c) (6 * δf ε c)) (pw MT (-(1 / 2)) (3 / 2)) KT (fun L => tau0 L ^ 4 * uctIfl L)) :
-    ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       ∃ (δ M α β : ℝ) (K : ℕ → ℝ), 0 < δ ∧ 3 / 2 * δ ≤ 1 ∧ 3 / 2 ≤ β ∧ 0 ≤ M ∧
         BumpProfile (3 / 2) δ M α β K (Bphys ε c K1) := by
   intro K1 _
@@ -107,5 +108,25 @@ theorem bump_profile_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Bphys : ℝ �
     mul_nonneg (abs_nonneg _) (by
       have := abs_nonneg K1
       positivity), hprof⟩
+
+/-- The star case of `bump_profile_fieldK`: the original statement, with `kind = StripKernelChoice.star`. -/
+theorem bump_profile_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Bphys : ℝ → ℝ → ℝ → ℝ → ℝ} (δf sf L1f nf : ℝ → ℝ → ℝ) (K4 : ℝ)
+    (Of : ℝ → ℝ → ℝ → ℝ)
+    (hdef : ∀ ε c K1 : ℝ, Bphys ε c K1 = physBump χ (nf ε c) c (δf ε c) (sf ε c) K1 K4 (Of ε c)
+      (physF (sf ε c) (L1f ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
+    (hsize : ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      0 < δf ε c ∧ 3 / 2 * δf ε c ≤ 1 ∧ |sf ε c| ≤ 3 / 2 * δf ε c / 2 ∧ |L1f ε c| ≤ 3 / 2 * δf ε c / 2 ∧
+        |L1f ε c - sf ε c| ≤ 3 / 2 * δf ε c ∧
+        (5 * π ^ 2 / 96) * c⁻¹ ^ 2 * (3 / 2 * δf ε c) ^ (-3 : ℝ) ≤ 1)
+    (hR : ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∃ (MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧
+      SymW (Ici (3 / 2 * δf ε c)) (pw MR (-1) 0) KR
+        (fun x => Of ε c x / physF (sf ε c) (L1f ε c) x - 1))
+    (hT : ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∃ (MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧
+      SymW (Icc (3 / 2 * δf ε c) (6 * δf ε c)) (pw MT (-(1 / 2)) (3 / 2)) KT (fun L => tau0 L ^ 4 * uctIfl L)) :
+    ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∃ (δ M α β : ℝ) (K : ℕ → ℝ), 0 < δ ∧ 3 / 2 * δ ≤ 1 ∧ 3 / 2 ≤ β ∧ 0 ≤ M ∧
+        BumpProfile (3 / 2) δ M α β K (Bphys ε c K1)
+  := bump_profile_fieldK hχ StripKernelChoice.star δf sf L1f nf K4 Of hdef hsize hR hT
+
 
 end FormalResearch.SignUncertainty.FctSym

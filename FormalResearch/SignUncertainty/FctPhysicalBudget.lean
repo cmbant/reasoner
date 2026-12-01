@@ -37,7 +37,7 @@ Class: proved under the explicit hypotheses `hsize` (scales `δ_L ≍ c^{-1/2}`,
 
 open Set MeasureTheory Filter Topology
 open scoped ContDiff Real
-open FormalResearch.CohnElkies
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty.FctSym
 
@@ -381,25 +381,26 @@ lemma lambda_le {a₀ c δ : ℝ} (ha₀ : 0 < a₀) (hc : 0 < c) (hδa : a₀ *
 Inputs (module docstring): `hsize` (the scales and `δ_L ≥ a₀ c^{-1/2}`, `|n_c| ≤ n_max`), `hR`, `hT` (the symbol-class facts of
 Lemma 7b (b), with constants uniform in `(ε, c)`) and `hvac` (the vacuum integral `∫ χγ(O − F) ≤ A c^{-3/4}`: parts (a)-(c)
 of `fct:physical-budget`, from `fct:comp-D` (2) and `fct:phikill` (3)).  Proved: the margin (e), the reflected term, the assembly. -/
-theorem physical_budget_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Bphys : ℝ → ℝ → ℝ → ℝ → ℝ}
+theorem physical_budget_fieldK {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {Bphys : ℝ → ℝ → ℝ → ℝ → ℝ}
     (δf sf L1f nf : ℝ → ℝ → ℝ) (K4 : ℝ) (Of : ℝ → ℝ → ℝ → ℝ)
     (hdef : ∀ ε c K1 : ℝ, Bphys ε c K1 = physBump χ (nf ε c) c (δf ε c) (sf ε c) K1 K4 (Of ε c)
       (physF (sf ε c) (L1f ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
-    (hsize : ∃ c₀ a₀ a₁ nmax : ℝ, 1 ≤ c₀ ∧ 0 < a₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hsize : ∃ c₀ a₀ a₁ nmax : ℝ, 1 ≤ c₀ ∧ 0 < a₀ ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       0 < δf ε c ∧ 3 / 2 * δf ε c ≤ 1 ∧ |sf ε c| ≤ 3 / 2 * δf ε c / 2 ∧ |L1f ε c| ≤ 3 / 2 * δf ε c / 2 ∧
         |L1f ε c - sf ε c| ≤ 3 / 2 * δf ε c ∧ (5 * π ^ 2 / 96) * c⁻¹ ^ 2 * (3 / 2 * δf ε c) ^ (-3 : ℝ) ≤ 1 ∧
         a₀ * c ^ (-(1 / 2 : ℝ)) ≤ δf ε c ∧ δf ε c ≤ a₁ * c ^ (-(1 / 2 : ℝ)) ∧ 6 * δf ε c ≤ 1 ∧ 0 ≤ nf ε c ∧
         |nf ε c| ≤ nmax)
-    (hR : ∃ (c₀ MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hR : ∃ (c₀ MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       SymW (Ici (3 / 2 * δf ε c)) (pw MR (-1) 0) KR (fun x => Of ε c x / physF (sf ε c) (L1f ε c) x - 1))
-    (hT : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hT : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       SymW (Icc (3 / 2 * δf ε c) (6 * δf ε c)) (pw MT (-(1 / 2)) (3 / 2)) KT (fun L => tau0 L ^ 4 * uctIfl L))
-    (hvac : ∃ A c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hvac : ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       (∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤
         A * c ^ (-(3 / 4 : ℝ))) :
-    ∃ C0 b2 : ℝ, ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    ∃ C0 b2 : ℝ, ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       (ctWbump (Bphys ε c K1) ε c 0).re ≤ (C0 + b2 * K1) * c ^ (-(13 / 12 : ℝ)) := by
   obtain ⟨c₁, a₀, a₁, nmax, hc₁, ha₀, hsz⟩ := hsize
+  obtain ⟨ε₀, hε₀⟩ := kindEps_wit kind
   obtain ⟨c₂, MR, KR, hMR, hRu⟩ := hR
   obtain ⟨c₃, MT, KT, hMT, hTu⟩ := hT
   obtain ⟨A, c₄, hvac'⟩ := hvac
@@ -407,7 +408,7 @@ theorem physical_budget_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Bphys : �
   have hKχ0 : ∀ r, 0 ≤ Kχ r := fun r => (abs_nonneg _).trans (hKχ r 0)
   set KΦ : ℕ → ℝ := Kmul (fun r => Kone r + Kpow (-1) r) (Kpow (-(3 / 2))) with hKΦ
   have hKΦ0 : ∀ r, 0 ≤ KΦ r := Kmul_nonneg (fun r => add_nonneg (Kone_nonneg r) (Kpow_nonneg _ r)) (Kpow_nonneg _)
-  have hKR0 : ∀ r, 0 ≤ KR r := fun r => (hRu 1 (max c₂ 1) (Or.inl rfl) (le_max_left _ _)).K_nonneg r
+  have hKR0 : ∀ r, 0 ≤ KR r := fun r => (hRu ε₀ (max c₂ 1) hε₀ (le_max_left _ _)).K_nonneg r
   set MΦ : ℝ := |uctAlphaFl| with hMΦ
   set X : ℝ := MΦ * (MR + 2) with hX
   have hX0 : 0 ≤ X := mul_nonneg (abs_nonneg _) (by linarith)
@@ -418,12 +419,12 @@ theorem physical_budget_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Bphys : �
   obtain ⟨Cl, hCl0, hCl⟩ := bump_laplace_decay (b := 3 / 2) (α := 7 / 2) (β := 3 / 2) (by norm_num) (by norm_num)
     (KpTot Kχ KΦ KR KT) 0
   have hn0 : 0 ≤ nmax := by
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, hn⟩ := hsz 1 (max c₁ 1) (Or.inl rfl) (le_max_left _ _)
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, hn⟩ := hsz ε₀ (max c₁ 1) hε₀ (le_max_left _ _)
     exact (abs_nonneg _).trans hn
   set Ap : ℝ := max A 0 with hAp
   set Ktr : ℝ := KpTr Kχ KT 0 * (|2 * K4| * MT) * (2 / 3) with hKtr
   have hKtr0 : 0 ≤ Ktr := by
-    have hKT0 : ∀ r, 0 ≤ KT r := fun r => (hTu 1 (max c₃ 1) (Or.inl rfl) (le_max_left _ _)).K_nonneg r
+    have hKT0 : ∀ r, 0 ≤ KT r := fun r => (hTu ε₀ (max c₃ 1) hε₀ (le_max_left _ _)).K_nonneg r
     have : 0 ≤ KpTr Kχ KT 0 := Kmul_nonneg hKχ0 (Kmul_nonneg (fun r => add_nonneg (Kone_nonneg r) (hKχ0 r)) hKT0) 0
     rw [hKtr]; positivity
   set Atot : ℝ := nmax * (Ap + Ktr * (6 * a₁) ^ (3 / 2 : ℝ)) with hAtot
@@ -617,7 +618,7 @@ theorem physical_budget_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Bphys : �
           rw [e3]; exact mul_le_mul_of_nonneg_left hcs hpos.le
       _ = _ := mul_one _
   -- assembly
-  have hre := ctWbump_zero_re_le (B := Bphys ε c K1) (c := c) (ε := ε) hc0 hε
+  have hre := ctWbump_zero_re_le (B := Bphys ε c K1) (c := c) (ε := ε) hc0 (kindEps_disj kind hε)
   rw [hBeq K1] at hre ⊢
   have hcm : c ^ (-(1 / 3 : ℝ)) * c ^ (-(3 / 4 : ℝ)) = c ^ (-(13 / 12 : ℝ)) := by
     rw [← Real.rpow_add hc0]; norm_num
@@ -630,10 +631,59 @@ theorem physical_budget_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Bphys : �
         linarith
     _ = _ := by rw [hcm.symm]; ring
 
+/-- The star case of `physical_budget_fieldK`: the original statement, with `kind = StripKernelChoice.star`. -/
+theorem physical_budget_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Bphys : ℝ → ℝ → ℝ → ℝ → ℝ}
+    (δf sf L1f nf : ℝ → ℝ → ℝ) (K4 : ℝ) (Of : ℝ → ℝ → ℝ → ℝ)
+    (hdef : ∀ ε c K1 : ℝ, Bphys ε c K1 = physBump χ (nf ε c) c (δf ε c) (sf ε c) K1 K4 (Of ε c)
+      (physF (sf ε c) (L1f ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
+    (hsize : ∃ c₀ a₀ a₁ nmax : ℝ, 1 ≤ c₀ ∧ 0 < a₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      0 < δf ε c ∧ 3 / 2 * δf ε c ≤ 1 ∧ |sf ε c| ≤ 3 / 2 * δf ε c / 2 ∧ |L1f ε c| ≤ 3 / 2 * δf ε c / 2 ∧
+        |L1f ε c - sf ε c| ≤ 3 / 2 * δf ε c ∧ (5 * π ^ 2 / 96) * c⁻¹ ^ 2 * (3 / 2 * δf ε c) ^ (-3 : ℝ) ≤ 1 ∧
+        a₀ * c ^ (-(1 / 2 : ℝ)) ≤ δf ε c ∧ δf ε c ≤ a₁ * c ^ (-(1 / 2 : ℝ)) ∧ 6 * δf ε c ≤ 1 ∧ 0 ≤ nf ε c ∧
+        |nf ε c| ≤ nmax)
+    (hR : ∃ (c₀ MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      SymW (Ici (3 / 2 * δf ε c)) (pw MR (-1) 0) KR (fun x => Of ε c x / physF (sf ε c) (L1f ε c) x - 1))
+    (hT : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      SymW (Icc (3 / 2 * δf ε c) (6 * δf ε c)) (pw MT (-(1 / 2)) (3 / 2)) KT (fun L => tau0 L ^ 4 * uctIfl L))
+    (hvac : ∃ A c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      (∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤
+        A * c ^ (-(3 / 4 : ℝ))) :
+    ∃ C0 b2 : ℝ, ∀ K1 : ℝ, 0 < K1 → ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      (ctWbump (Bphys ε c K1) ε c 0).re ≤ (C0 + b2 * K1) * c ^ (-(13 / 12 : ℝ))
+  := physical_budget_fieldK hχ StripKernelChoice.star δf sf L1f nf K4 Of hdef hsize hR hT hvac
+
+
 /-- **The statements `FctBumpProfileStmt` and `FctPhysicalBudgetStmt` (the former fields `bump_profile`, `physical_budget`)**, for a `Bphys`
 that is the bump `(fct:B-physical)` (`hdef`), from `fct:bump-sym-check` and `fct:physical-budget`.
 Inputs: `hsize`, `hR`, `hT` (the instantiated `fct:comp-D` / warp datum, uniform in `(ε, c)`) and `hvac` (the vacuum integral
 `∫ χγ(O − F) ≤ A c^{-3/4}`, `fct:physical-budget` (a)-(c)). -/
+theorem fctMainHankel_bump_fieldsK {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) (Bphys : ℝ → ℝ → ℝ → ℝ → ℝ)
+    (δf sf L1f nf : ℝ → ℝ → ℝ) (K4 : ℝ) (Of : ℝ → ℝ → ℝ → ℝ)
+    (hdef : ∀ ε c K1 : ℝ, Bphys ε c K1 = physBump χ (nf ε c) c (δf ε c) (sf ε c) K1 K4 (Of ε c)
+      (physF (sf ε c) (L1f ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
+    (hsize : ∃ c₀ a₀ a₁ nmax : ℝ, 1 ≤ c₀ ∧ 0 < a₀ ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      0 < δf ε c ∧ 3 / 2 * δf ε c ≤ 1 ∧ |sf ε c| ≤ 3 / 2 * δf ε c / 2 ∧ |L1f ε c| ≤ 3 / 2 * δf ε c / 2 ∧
+        |L1f ε c - sf ε c| ≤ 3 / 2 * δf ε c ∧ (5 * π ^ 2 / 96) * c⁻¹ ^ 2 * (3 / 2 * δf ε c) ^ (-3 : ℝ) ≤ 1 ∧
+        a₀ * c ^ (-(1 / 2 : ℝ)) ≤ δf ε c ∧ δf ε c ≤ a₁ * c ^ (-(1 / 2 : ℝ)) ∧ 6 * δf ε c ≤ 1 ∧ 0 ≤ nf ε c ∧
+        |nf ε c| ≤ nmax)
+    (hR : ∃ (c₀ MR : ℝ) (KR : ℕ → ℝ), 0 ≤ MR ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      SymW (Ici (3 / 2 * δf ε c)) (pw MR (-1) 0) KR (fun x => Of ε c x / physF (sf ε c) (L1f ε c) x - 1))
+    (hT : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      SymW (Icc (3 / 2 * δf ε c) (6 * δf ε c)) (pw MT (-(1 / 2)) (3 / 2)) KT (fun L => tau0 L ^ 4 * uctIfl L))
+    (hvac : ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      (∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤
+        A * c ^ (-(3 / 4 : ℝ))) :
+    FctBumpProfileStmtK kind Bphys ∧ FctPhysicalBudgetStmtK kind Bphys := by
+  refine ⟨?_, physical_budget_fieldK hχ kind δf sf L1f nf K4 Of hdef hsize hR hT hvac⟩
+  obtain ⟨c₁, a₀, a₁, nmax, _, _, hsz⟩ := hsize
+  obtain ⟨c₂, MR, KR, hMR, hRu⟩ := hR
+  obtain ⟨c₃, MT, KT, hMT, hTu⟩ := hT
+  refine bump_profile_fieldK hχ kind δf sf L1f nf K4 Of hdef ⟨c₁, fun ε c hε hc => ?_⟩ ⟨c₂, fun ε c hε hc => ⟨MR, KR, hMR, hRu ε c hε hc⟩⟩
+    ⟨c₃, fun ε c hε hc => ⟨MT, KT, hMT, hTu ε c hε hc⟩⟩
+  obtain ⟨h1, h2, h3, h4, h5, h6, _, _, _, _, _⟩ := hsz ε c hε hc
+  exact ⟨h1, h2, h3, h4, h5, h6⟩
+
+/-- The star case of `fctMainHankel_bump_fieldsK`: the original statement, with `kind = StripKernelChoice.star`. -/
 theorem fctMainHankel_bump_fields {χ : ℝ → ℝ} (hχ : IsCutoff χ) (Bphys : ℝ → ℝ → ℝ → ℝ → ℝ)
     (δf sf L1f nf : ℝ → ℝ → ℝ) (K4 : ℝ) (Of : ℝ → ℝ → ℝ → ℝ)
     (hdef : ∀ ε c K1 : ℝ, Bphys ε c K1 = physBump χ (nf ε c) c (δf ε c) (sf ε c) K1 K4 (Of ε c)
@@ -650,15 +700,9 @@ theorem fctMainHankel_bump_fields {χ : ℝ → ℝ} (hχ : IsCutoff χ) (Bphys 
     (hvac : ∃ A c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       (∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤
         A * c ^ (-(3 / 4 : ℝ))) :
-    FctBumpProfileStmt Bphys ∧ FctPhysicalBudgetStmt Bphys := by
-  refine ⟨?_, physical_budget_field hχ δf sf L1f nf K4 Of hdef hsize hR hT hvac⟩
-  obtain ⟨c₁, a₀, a₁, nmax, _, _, hsz⟩ := hsize
-  obtain ⟨c₂, MR, KR, hMR, hRu⟩ := hR
-  obtain ⟨c₃, MT, KT, hMT, hTu⟩ := hT
-  refine bump_profile_field hχ δf sf L1f nf K4 Of hdef ⟨c₁, fun ε c hε hc => ?_⟩ ⟨c₂, fun ε c hε hc => ⟨MR, KR, hMR, hRu ε c hε hc⟩⟩
-    ⟨c₃, fun ε c hε hc => ⟨MT, KT, hMT, hTu ε c hε hc⟩⟩
-  obtain ⟨h1, h2, h3, h4, h5, h6, _, _, _, _, _⟩ := hsz ε c hε hc
-  exact ⟨h1, h2, h3, h4, h5, h6⟩
+    FctBumpProfileStmt Bphys ∧ FctPhysicalBudgetStmt Bphys
+  := fctMainHankel_bump_fieldsK hχ StripKernelChoice.star Bphys δf sf L1f nf K4 Of hdef hsize hR hT hvac
+
 
 /-- info: 'FormalResearch.SignUncertainty.FctSym.bump_profile_field' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

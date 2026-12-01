@@ -6,6 +6,7 @@ module
 
 public import FormalResearch.SignUncertainty.FctWarpZero
 public import FormalResearch.SignUncertainty.FctWarpAdmiss
+public import FormalResearch.SignUncertainty.FctWarpZeroK
 
 /-!
 # The splitting function `Φ̂_c` and the normalisation `N_c` as definitions (`fct:splitting`, `(fct:Phihat-def)`)
@@ -36,7 +37,7 @@ The zero pair is the chosen one of `fct:warp-asymp` (1) (`fctWarpL1`, `fctWarpAl
 
 open Set Filter Topology MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -52,8 +53,46 @@ noncomputable def fctPhiC (K4 ε c L1 α : ℝ) (ζ : ℂ) : ℂ :=
 /-- `F = Φ_c - 1` (`(fct:F-def)`). -/
 noncomputable def fctFint (K4 ε c L1 α : ℝ) (ζ : ℂ) : ℂ := fctPhiC K4 ε c L1 α ζ - 1
 
+/-- `Ψ_c` of the kernel `kind` (`(fct:A-Psi-def)`), the kind-generic form of `fctPsi` (`kind = .star`). -/
+noncomputable def fctPsiK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (ζ : ℂ) : ℂ :=
+  (mellinK0 c ζ (fctXi1 L1))⁻¹ *
+    (ζ * ∫ s in (0 : ℝ)..1, mellinK0 c ((s : ℂ) * ζ) (fctXi1 L1) * fctWarpAK kind K4 ε c L1 α ((s : ℂ) * ζ))
+
+/-- `Φ_c = c G_ε Ψ_c / (D_{τ₁} H_0)` of the kernel `kind` (`(fct:F-def)`); `fctPhiC` is the case `kind = .star`. -/
+noncomputable def fctPhiCK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (ζ : ℂ) : ℂ :=
+  (c : ℂ) * fctPsiK kind K4 ε c L1 α ζ / (fctDcompAtK kind K4 c α ζ * ctHGk kind ε ζ)
+
+/-- `F = Φ_c - 1` of the kernel `kind` (`(fct:F-def)`); `fctFint` is the case `kind = .star`. -/
+noncomputable def fctFintK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (ζ : ℂ) : ℂ :=
+  fctPhiCK kind K4 ε c L1 α ζ - 1
+
+/-- The star case of `fctPhiCK` is `fctPhiC` (definitional). -/
+theorem fctPhiCK_star (K4 ε c L1 α : ℝ) (ζ : ℂ) : fctPhiCK .star K4 ε c L1 α ζ = fctPhiC K4 ε c L1 α ζ := rfl
+
+/-- The star case of `fctFintK` is `fctFint` (definitional). -/
+theorem fctFintK_star (K4 ε c L1 α : ℝ) (ζ : ℂ) : fctFintK .star K4 ε c L1 α ζ = fctFint K4 ε c L1 α ζ := rfl
+
 /-- `K_sp(t, ζ) = (ζ/t)³ ((t+1)/(ζ+1))²` (`(fct:Fpm-def)`). -/
 noncomputable def fctKsp (t ζ : ℂ) : ℂ := (ζ / t) ^ 3 * ((t + 1) / (ζ + 1)) ^ 2
+
+/-- The kind-generic Cauchy integrand `K_sp(·, ζ) F^{(kind)}/(· - ζ)` on `Re t = σ`; `fctCauchyIntegrand` is the case `kind = .star`. -/
+noncomputable def fctCauchyIntegrandK (kind : StripKernelChoice) (K4 ε c L1 α σ : ℝ) (ζ : ℂ) (y : ℝ) : ℂ :=
+  fctKsp ((σ : ℂ) + y * Complex.I) ζ * fctFintK kind K4 ε c L1 α ((σ : ℂ) + y * Complex.I) /
+    ((σ : ℂ) + y * Complex.I - ζ)
+
+/-- The kind-generic Cauchy integral `(1/2πi) ∫_{Re t = σ} K_sp F^{(kind)}/(t - ζ) dt`; `fctCauchy` is the case `kind = .star`. -/
+noncomputable def fctCauchyK (kind : StripKernelChoice) (K4 ε c L1 α σ : ℝ) (ζ : ℂ) : ℂ :=
+  ((1 / (2 * π) : ℝ) : ℂ) * ∫ y : ℝ, fctCauchyIntegrandK kind K4 ε c L1 α σ ζ y
+
+/-- The kind-generic `Φ^warp_c` (`(fct:Phiwarp-def)`); `fctPhiWarp` is the case `kind = .star`. -/
+noncomputable def fctPhiWarpK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (ζ : ℂ) : ℂ :=
+  if ζ.re < 7 / 16 then fctPhiCK kind K4 ε c L1 α ζ - fctCauchyK kind K4 ε c L1 α (7 / 16) ζ
+  else 1 - fctCauchyK kind K4 ε c L1 α (3 / 8) ζ
+
+/-- The kind-generic real normalisation `N_c = Re Φ^warp_c(1)` for zero functions `L1, α` (`fctNc h` is the star case with
+`L1 = fctWarpL1 h`, `α = fctWarpAlpha h`). -/
+noncomputable def fctNcRealK (kind : StripKernelChoice) (K4 : ℝ) (L1 α : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ :=
+  fun ε c => (fctPhiWarpK kind K4 ε c (L1 ε c) (α ε c) 1).re
 
 /-- The Cauchy splitting integrand along `Re t = σ`, `t = σ + iy`. -/
 noncomputable def fctCauchyIntegrand (K4 ε c L1 α σ : ℝ) (ζ : ℂ) (y : ℝ) : ℂ :=

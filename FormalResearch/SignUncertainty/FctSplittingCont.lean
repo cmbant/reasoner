@@ -29,7 +29,7 @@ Class: proved from `FctDescentStmt` (named input).
 
 open Set Filter Topology MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -39,19 +39,23 @@ variable {K4 ε c L1 α : ℝ}
 
 /-- A uniform corner bound `‖K₀A_ε(t)‖ ≤ C ‖t‖^{-1/2}` on `{0 ≤ Re t ≤ ρ, ‖t‖ ≤ R, t ≠ 0}` (`ρ < 1`): the corner bound `fctWarpKA_near_zero` near `0` and
 continuity on the compact remainder. -/
-lemma fctWarpKA_bound_loc (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
-    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) {ρ R : ℝ} (hρ : ρ < 1) :
+lemma fctWarpKAK_bound_loc (kind : StripKernelChoice) (hc : 0 < c)
+    (hDc : ContinuousOn (fctDcompAtK kind K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAtK kind K4 c α ζ‖ ≤ B)
+    (hHc : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1})
+    (hHb : ∃ M : ℝ, ∀ᶠ ζ in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ)))
+    {ρ R : ℝ} (hρ : ρ < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℂ, 0 ≤ t.re → t.re ≤ ρ → ‖t‖ ≤ R → t ≠ 0 →
-      ‖fctWarpKA K4 ε c L1 α t‖ ≤ C * ‖t‖ ^ (-(1 / 2 : ℝ)) := by
-  obtain ⟨r, M, hr, hM, hnear⟩ := fctWarpKA_near_zero (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDb
+      ‖fctWarpKAK kind K4 ε c L1 α t‖ ≤ C * ‖t‖ ^ (-(1 / 2 : ℝ)) := by
+  obtain ⟨r, M, hr, hM, hnear⟩ := fctWarpKAK_near_zero kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDb hHb
   set K : Set ℂ := (({t : ℂ | 0 ≤ t.re} ∩ {t : ℂ | t.re ≤ ρ}) ∩ Metric.closedBall (0 : ℂ) R) ∩ {t : ℂ | r ≤ ‖t‖} with hK
   have hKcl : IsClosed K :=
     (((isClosed_le continuous_const Complex.continuous_re).inter (isClosed_le Complex.continuous_re continuous_const)).inter
       Metric.isClosed_closedBall).inter (isClosed_le continuous_const continuous_norm)
   have hKc : IsCompact K :=
     (isCompact_closedBall (0 : ℂ) R).of_isClosed_subset hKcl (fun t ht => ht.1.2)
-  have hcont : ContinuousOn (fctWarpKA K4 ε c L1 α) K :=
-    (fctWarpKA_continuousOn hc hDc).mono fun t ht =>
+  have hcont : ContinuousOn (fctWarpKAK kind K4 ε c L1 α) K :=
+    (fctWarpKAK_continuousOn kind hc hDc hHc).mono fun t ht =>
       ⟨ht.1.1.1, by linarith [(show t.re ≤ ρ from ht.1.1.2)], fun h => by have := ht.2; rw [h] at this; simp at this; linarith⟩
   obtain ⟨B1, hB1⟩ := hKc.exists_bound_of_continuousOn hcont
   refine ⟨max M (|B1| * R ^ (1 / 2 : ℝ)), le_max_of_le_left hM, fun t h0 h1 h2 ht => ?_⟩
@@ -82,15 +86,18 @@ lemma smul_mem_psiDom {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) {ζ : ℂ} (hζ : 
   · simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]; nlinarith
 
 /-- **Continuity of the segment integral of `Ψ_c` up to the left edge** (`ζ ≠ 0`): dominated convergence with the dominating function `C s^{-1/2}`. -/
-lemma fctPsi_integral_continuousOn (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
-    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) :
-    ContinuousOn (fun ζ : ℂ => ∫ s in (0 : ℝ)..1, fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ)) psiDom := by
+lemma fctPsiK_integral_continuousOn (kind : StripKernelChoice) (hc : 0 < c)
+    (hDc : ContinuousOn (fctDcompAtK kind K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAtK kind K4 c α ζ‖ ≤ B)
+    (hHc : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1})
+    (hHb : ∃ M : ℝ, ∀ᶠ ζ in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ))) :
+    ContinuousOn (fun ζ : ℂ => ∫ s in (0 : ℝ)..1, fctWarpKAK kind K4 ε c L1 α ((s : ℂ) * ζ)) psiDom := by
   intro ζ0 hζ0
   obtain ⟨h00, h01, h02⟩ := hζ0
   have hn0 : 0 < ‖ζ0‖ := norm_pos_iff.mpr h02
-  obtain ⟨C, hC0, hC⟩ := fctWarpKA_bound_loc (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hDb
+  obtain ⟨C, hC0, hC⟩ := fctWarpKAK_bound_loc kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hDb hHc hHb
     (ρ := (1 + ζ0.re) / 2) (R := ‖ζ0‖ + 1) (by linarith)
-  have hKA := fctWarpKA_continuousOn (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc
+  have hKA := fctWarpKAK_continuousOn kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hHc
   have hev : ∀ᶠ ζ in 𝓝[psiDom] ζ0, ‖ζ0‖ / 2 < ‖ζ‖ ∧ ‖ζ‖ < ‖ζ0‖ + 1 ∧ ζ.re < (1 + ζ0.re) / 2 := by
     refine eventually_nhdsWithin_of_eventually_nhds ?_
     have h1 : ∀ᶠ ζ in 𝓝 ζ0, ‖ζ0‖ / 2 < ‖ζ‖ :=
@@ -130,6 +137,19 @@ lemma fctPsi_integral_continuousOn (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt 
     exact (hKA (s * ζ0) (smul_mem_psiDom hs.1 hs.2 ⟨h00, h01, h02⟩)).comp
       (by fun_prop : Continuous fun ζ : ℂ => (s : ℂ) * ζ).continuousWithinAt
       (fun ζ hζ => smul_mem_psiDom hs.1 hs.2 hζ)
+
+/-- The star case of `fctWarpKAK_bound_loc` (a uniform corner bound on `{0 ≤ Re t ≤ ρ, ‖t‖ ≤ R, t ≠ 0}`). -/
+lemma fctWarpKA_bound_loc (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) {ρ R : ℝ} (hρ : ρ < 1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℂ, 0 ≤ t.re → t.re ≤ ρ → ‖t‖ ≤ R → t ≠ 0 →
+      ‖fctWarpKA K4 ε c L1 α t‖ ≤ C * ‖t‖ ^ (-(1 / 2 : ℝ)) :=
+  fctWarpKAK_bound_loc .star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε) hρ
+
+/-- The star case of `fctPsiK_integral_continuousOn`. -/
+lemma fctPsi_integral_continuousOn (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) :
+    ContinuousOn (fun ζ : ℂ => ∫ s in (0 : ℝ)..1, fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ)) psiDom :=
+  fctPsiK_integral_continuousOn .star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε)
 
 /-- **`Ψ_c` is continuous on `{0 ≤ Re ζ < 1, ζ ≠ 0}`** (up to the left edge). -/
 theorem fctPsi_continuousOn (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)

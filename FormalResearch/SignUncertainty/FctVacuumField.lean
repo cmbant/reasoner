@@ -6,6 +6,7 @@ module
 
 public import FormalResearch.SignUncertainty.FctVacuumBudget
 public import FormalResearch.SignUncertainty.FctPhiKill
+public import FormalResearch.SignUncertainty.FctKindEps
 public import FormalResearch.SignUncertainty.CtBoasBlocks
 
 /-!
@@ -35,7 +36,7 @@ open scoped Real
 
 namespace FormalResearch.SignUncertainty.FctSym
 
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctPhiKill
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctPhiKill FormalResearch.SignUncertainty.FctCompD
 
 /-- `Φ(u) = φ_kill(i τ₀(u); a)`. -/
 noncomputable def vacPhi (a u : ℝ) : ℂ := phiKill a (((tau0 u : ℝ) : ℂ) * Complex.I)
@@ -149,24 +150,23 @@ lemma VacDisp.mono {K K' a0 a1 a δ s L1 α Cfl I0 : ℝ} {P : ℝ → ℝ} {Φ 
 `∫ χ(L/3δ) γ(L̃)(O − F) dL ≤ A c^{-3/4}` for the physical envelope `O = I_osc^{warp}` (`physOsc`, with `Φ = φ_kill(iτ₀(·); c^{-1/12})`),
 from the named displays `VacDisp` of `fct:comp-D` (1), (2) and `fct:phikill` (3) at `a = c^{-1/12}`.  `O` is only used on the support
 `L ≥ 3δ/2` of the cutoff (`hO`). -/
-theorem vacuum_integral_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) (δf sf L1f : ℝ → ℝ → ℝ) (Of Pf : ℝ → ℝ → ℝ → ℝ)
+theorem vacuum_integral_fieldK {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) (δf sf L1f : ℝ → ℝ → ℝ) (Of Pf : ℝ → ℝ → ℝ → ℝ)
     (αf Cflf I0f : ℝ → ℝ → ℝ)
-    (hO : ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ x : ℝ, 3 / 2 * δf ε c ≤ x →
+    (hO : ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∀ x : ℝ, 3 / 2 * δf ε c ≤ x →
       Of ε c x = physOsc (Pf ε c) (vacPhi (c ^ (-(1 / 12 : ℝ)))) (sf ε c) (L1f ε c) x)
-    (hdisp : ∃ K a0 a1 c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hdisp : ∃ K a0 a1 c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       VacDisp K a0 a1 (c ^ (-(1 / 12 : ℝ))) (δf ε c) (sf ε c) (L1f ε c) (αf ε c) (Cflf ε c) (I0f ε c) (Pf ε c)
         (vacPhi (c ^ (-(1 / 12 : ℝ))))) :
-    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       (∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤
         A * c ^ (-(3 / 4 : ℝ)) := by
   obtain ⟨cO, hO⟩ := hO
   obtain ⟨K, a0, a1, cD, hD⟩ := hdisp
   obtain ⟨Kφ, hKφ1, hΦ⟩ := vacPhi_norm_le
-  have hK1 : 1 ≤ K := (hD 1 (max cD 1) (Or.inl rfl) (le_max_left _ _)).hK
-  set K' : ℝ := max K (Kφ ^ 2) with hK'
+  set K' : ℝ := max K (max 1 (Kφ ^ 2)) with hK'
   have hKK' : K ≤ K' := le_max_left _ _
-  have hK'1 : 1 ≤ K' := hK1.trans hKK'
-  have hφK' : Kφ ^ 2 ≤ K' := le_max_right _ _
+  have hK'1 : 1 ≤ K' := (le_max_left _ _).trans (le_max_right _ _)
+  have hφK' : Kφ ^ 2 ≤ K' := (le_max_right _ _).trans (le_max_right _ _)
   have hφ2 : Kφ ≤ Kφ ^ 2 := by nlinarith
   set M : ℝ := 10 * K' ^ 3 with hM
   have hM1 : 1 ≤ M := by nlinarith [pow_pos (by linarith : (0 : ℝ) < K') 3, one_le_pow₀ hK'1 (n := 3)]
@@ -230,6 +230,19 @@ theorem vacuum_integral_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) (δf sf L1f
       rw [hz]; simp
   rw [hcongr, ← h9]
   exact hcore
+
+/-- The star case of `vacuum_integral_fieldK` (the statement of the original Paper I `vac` bound). -/
+theorem vacuum_integral_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) (δf sf L1f : ℝ → ℝ → ℝ) (Of Pf : ℝ → ℝ → ℝ → ℝ)
+    (αf Cflf I0f : ℝ → ℝ → ℝ)
+    (hO : ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ x : ℝ, 3 / 2 * δf ε c ≤ x →
+      Of ε c x = physOsc (Pf ε c) (vacPhi (c ^ (-(1 / 12 : ℝ)))) (sf ε c) (L1f ε c) x)
+    (hdisp : ∃ K a0 a1 c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      VacDisp K a0 a1 (c ^ (-(1 / 12 : ℝ))) (δf ε c) (sf ε c) (L1f ε c) (αf ε c) (Cflf ε c) (I0f ε c) (Pf ε c)
+        (vacPhi (c ^ (-(1 / 12 : ℝ))))) :
+    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      (∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤
+        A * c ^ (-(3 / 4 : ℝ))
+  := vacuum_integral_fieldK hχ StripKernelChoice.star δf sf L1f Of Pf αf Cflf I0f hO hdisp
 
 /-- info: 'FormalResearch.SignUncertainty.FctSym.vacuum_integral_field' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
