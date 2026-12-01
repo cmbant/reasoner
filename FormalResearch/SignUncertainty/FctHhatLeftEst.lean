@@ -41,7 +41,7 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
       ∀ {K4 c L1 α L u lam A T Et bF : ℝ} {a : ℝ → ℂ} {Φh : ℝ → ℝ}, 1 ≤ K4 → c₀ ≤ c →
         c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.ce).choose →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → |bF| ≤ M →
-        u = L - ctTheta1 (-1) / c → 2 * c ^ (-(1 / 2 : ℝ)) ≤ u → u ≤ 1 → 0 < lam → lam ≤ 1 → 0 ≤ A → 0 ≤ T → 0 ≤ Et →
+        u = L - ctTheta1 (-1) / c → c ^ (-(1 / 2 : ℝ)) / 2 ≤ u → u ≤ 1 → 0 < lam → lam ≤ 1 → 0 ≤ A → 0 ≤ T → 0 ≤ Et →
         (∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(2 / 5 : ℝ)) →
           ‖fctPhiHatAtK StripKernelChoice.ce K4 (-1) c L1 α (1 - (τ : ℂ) * Complex.I) - (1 + ((bF * τ ^ 2 : ℝ) : ℂ))‖ ≤ M * τ ^ 3) →
         ContDiffOn ℝ ((81 : ℕ) : ℕ) a (Ioi 0) →
@@ -69,28 +69,32 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
   set Kb : ℝ := 1 + M + |hhatBS| with hKb
   have hKb1 : 1 ≤ Kb := by rw [hKb]; linarith only [abs_nonneg hhatBS, hM0]
   have hKb0 : 0 ≤ Kb := by linarith only [hKb1]
-  refine ⟨10240 * Cp + 2 * Cs * (Ah * Kb + 1) + 2 * Ch * Kb + Km * Kb + 1, max (max 1048576 c0p) c1, by positivity,
-    le_trans (le_max_left _ _) (le_max_left _ _), ?_⟩
+  refine ⟨1310720 * Cp + 67108864 * Cs * (Ah * Kb + 1) + 67108864 * Ch * Kb + Km * Kb + 1, max (max 1099511627776 c0p) c1, by positivity,
+    le_trans (by norm_num) (le_trans (le_max_left _ _) (le_max_left _ _)), ?_⟩
   intro K4 c L1 α L u lam A T Et bF a Φh hK4 hc hτD hK4τ hα hbF hu hu2 hu1 hlam0 hlam1 hA hT hEt hF ha_cd ha_bd ha_eq hΦh_cd hΦh_lb hΦh_bd
     hΦeq htail
   simp only [max_le_iff] at hc
   obtain ⟨⟨hc1m, hcp⟩, hcc1⟩ := hc
-  have hc1 : 1048576 ≤ c := hc1m
+  have hc1 : 1099511627776 ≤ c := hc1m
   have hc0 : 0 < c := by linarith only [hc1m]
   have hc1' : 1 ≤ c := by linarith only [hc1m]
   have hu0 : 0 < u := lt_of_lt_of_le (by positivity) hu2
   set r : ℝ := c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ)) with hr
   have hr0 : 0 < r := by positivity
-  have hr9 : r ≤ c ^ (-(9 / 20 : ℝ)) := by
+  have hr9 : r ≤ 2 * c ^ (-(9 / 20 : ℝ)) := by
     have h1 := upow_le hc1' hu2 (b := -(7 / 10 : ℝ)) (by norm_num)
-    calc r ≤ c ^ (-(4 / 5 : ℝ)) * c ^ (-(-(7 / 10 : ℝ)) / 2) :=
-          mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg hc0.le _)
-      _ = c ^ (-(4 / 5 : ℝ) + -(-(7 / 10 : ℝ)) / 2) := (Real.rpow_add hc0 _ _).symm
-      _ = c ^ (-(9 / 20 : ℝ)) := by congr 1; norm_num
-  have hc20 : 2 ≤ c ^ (1 / 20 : ℝ) := by
-    have h1 : ((2 : ℝ) ^ (20 : ℕ)) ^ (1 / 20 : ℝ) ≤ c ^ (1 / 20 : ℝ) :=
+    have h2p : (2 : ℝ) ^ (-(-(7 / 10 : ℝ))) ≤ 2 := by
+      calc (2 : ℝ) ^ (-(-(7 / 10 : ℝ))) ≤ 2 ^ (1 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+        _ = 2 := Real.rpow_one 2
+    calc r ≤ c ^ (-(4 / 5 : ℝ)) * (2 * c ^ (-(-(7 / 10 : ℝ)) / 2)) :=
+          mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_right h2p (Real.rpow_nonneg hc0.le _))) (Real.rpow_nonneg hc0.le _)
+      _ = 2 * c ^ (-(4 / 5 : ℝ) + -(-(7 / 10 : ℝ)) / 2) := by rw [Real.rpow_add hc0]; ring
+      _ = 2 * c ^ (-(9 / 20 : ℝ)) := by congr 2; norm_num
+  have hc20 : 4 ≤ c ^ (1 / 20 : ℝ) := by
+    have h1 : ((4 : ℝ) ^ (20 : ℕ)) ^ (1 / 20 : ℝ) ≤ c ^ (1 / 20 : ℝ) :=
       Real.rpow_le_rpow (by positivity) (by norm_num; linarith only [hc1]) (by norm_num)
-    have h2 : ((2 : ℝ) ^ (20 : ℕ)) ^ (1 / 20 : ℝ) = 2 := by
+    have h2 : ((4 : ℝ) ^ (20 : ℕ)) ^ (1 / 20 : ℝ) = 4 := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
     linarith only [h1, h2]
   have h2r : 2 * r ≤ c ^ (-(2 / 5 : ℝ)) := by
@@ -99,7 +103,9 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
     rw [e]
     have : 0 ≤ c ^ (-(9 / 20 : ℝ)) := Real.rpow_nonneg hc0.le _
     nlinarith only [hr9, hc20, this]
-  have hr1 : r ≤ 1 := hr9.trans (Real.rpow_le_one_of_one_le_of_nonpos hc1' (by norm_num))
+  have hr1 : r ≤ 1 := by
+    have := Real.rpow_le_one_of_one_le_of_nonpos hc1' (show -(2 / 5 : ℝ) ≤ 0 by norm_num)
+    linarith only [h2r, this, hr0]
   have h4r : 4 * r ≤ 1 := by
     have := hcpow c hcc1
     linarith only [h2r, this]
@@ -110,7 +116,7 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
     rw [hKb]; linarith only [this, hbF]
   set G : ℝ → ℂ := hhatModelAmp c b (2 * r) with hG
   have hcr : c * (2 * r) ^ 3 ≤ 1 := by
-    have e1 : c * r ^ 3 ≤ c * (c ^ (-(9 / 20 : ℝ))) ^ 3 :=
+    have e1 : c * r ^ 3 ≤ c * (2 * c ^ (-(9 / 20 : ℝ))) ^ 3 :=
       mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr0.le hr9 3) hc0.le
     have e2 : c * (c ^ (-(9 / 20 : ℝ))) ^ 3 = (c ^ (1 / 20 : ℝ))⁻¹ ^ 7 := by
       have a1 : (c ^ (-(9 / 20 : ℝ))) ^ 3 = c ^ (-(27 / 20 : ℝ)) := by
@@ -121,13 +127,14 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
       have a3 : c * c ^ (-(27 / 20 : ℝ)) = c ^ (1 + -(27 / 20 : ℝ)) := by
         rw [Real.rpow_add hc0, Real.rpow_one]
       rw [a3]; congr 1; norm_num
-    have e3 : (2 : ℝ) ^ 7 ≤ (c ^ (1 / 20 : ℝ)) ^ 7 := pow_le_pow_left₀ (by norm_num) hc20 7
+    have e3 : (4 : ℝ) ^ 7 ≤ (c ^ (1 / 20 : ℝ)) ^ 7 := pow_le_pow_left₀ (by norm_num) hc20 7
     have e4 : (c ^ (1 / 20 : ℝ))⁻¹ ^ 7 = ((c ^ (1 / 20 : ℝ)) ^ 7)⁻¹ := inv_pow _ _
-    have e5 : (((c ^ (1 / 20 : ℝ)) ^ 7)⁻¹) ≤ ((2 : ℝ) ^ 7)⁻¹ := inv_anti₀ (by positivity) e3
+    have e5 : (((c ^ (1 / 20 : ℝ)) ^ 7)⁻¹) ≤ ((4 : ℝ) ^ 7)⁻¹ := inv_anti₀ (by positivity) e3
+    have e1' : c * (2 * c ^ (-(9 / 20 : ℝ))) ^ 3 = 8 * (c * (c ^ (-(9 / 20 : ℝ))) ^ 3) := by ring
     have : c * (2 * r) ^ 3 = 8 * (c * r ^ 3) := by ring
     rw [this]
     norm_num at e5
-    linarith only [e1, e2, e4, e5]
+    linarith only [e1, e1', e2, e4, e5]
   have hsymG := hsym (c := c) (b := b) hc0 (by positivity : 0 < 2 * r) (by linarith only [h4r]) hcr
   have hG_bd : ∀ k ≤ 81, ∀ τ : ℝ, 0 < τ →
       ‖iteratedDeriv k G τ‖ ≤ Ah * Kb * (1 + c ^ 2) * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := by
@@ -207,7 +214,7 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
     simp only [hN, hG]; congr 1; ext τ; rw [mul_assoc]
   have hh := hhalf (c := c) (b := b) (ρ := 2 * r) hc0 (by positivity) (by linarith only [h4r]) hy
   rw [← hNeq] at hh
-  have hm := hmod (c := c) (u := u) (b := b) hc1' hu2 hu1
+  have hm := hmod (c := c) (u := u) (b := b) (by linarith only [hc1]) hu2 hu1
   set mm : ℂ := hhatLim 0 (1 / c) (c * u) - Complex.I * ((π ^ 2 / 36 * c : ℝ) : ℂ) * hhatLim 3 (1 / c) (c * u) -
     ((π ^ 4 / 2592 * c ^ 2 : ℝ) : ℂ) * hhatLim 6 (1 / c) (c * u) + (b : ℂ) * hhatLim 2 (1 / c) (c * u) with hmm
   set M0 : ℝ := Real.sqrt π * (ym * Real.exp (-u)) * (1 - 5 * π ^ 2 / 96 * c * y ^ (-3 : ℝ)) with hM0def
@@ -228,7 +235,7 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
       mul_le_mul (mul_le_mul_of_nonneg_left hbm hKm0) hq (by positivity) (by positivity)
     exact this
   -- the cut errors
-  have hcut : Ch * ((1 + |b|) * (1 + c ^ 2)) * ((y ^ 81)⁻¹ * (2 * r) ^ (1 / 2 - ((81 : ℕ) : ℝ))) ≤ 2 * Ch * Kb * Q := by
+  have hcut : Ch * ((1 + |b|) * (1 + c ^ 2)) * ((y ^ 81)⁻¹ * (2 * r) ^ (1 / 2 - ((81 : ℕ) : ℝ))) ≤ 67108864 * Ch * Kb * Q := by
     have hib := ibp_bound hc1' hu2
     rw [← hr] at hib
     set Y : ℝ := ((c * u) ^ 81)⁻¹ with hY
@@ -242,7 +249,7 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
       calc (2 : ℝ) ^ (1 / 2 - ((81 : ℕ) : ℝ)) * r ^ (1 / 2 - ((81 : ℕ) : ℝ)) ≤ 1 * r ^ (1 / 2 - ((81 : ℕ) : ℝ)) :=
             mul_le_mul_of_nonneg_right this hrp0.le
         _ = rp := one_mul _
-    have hib' : Y * rp * (1 + c ^ 2) ≤ 2 * c⁻¹ * ym := by
+    have hib' : Y * rp * (1 + c ^ 2) ≤ 67108864 * c⁻¹ * ym := by
       have : Y * rp * (1 + c ^ 2) = (Y * rp * (1 + c ^ 2) * y2) * ym := by
         calc Y * rp * (1 + c ^ 2) = Y * rp * (1 + c ^ 2) * (y2 * ym) := by rw [mul_comm y2 ym, hymy, mul_one]
           _ = _ := by ring
@@ -258,7 +265,7 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
         _ ≤ Ch * Kb * (1 + c ^ 2) * (Y * rp) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2p hY0.le) (by positivity)
         _ = Ch * Kb * ((1 + c ^ 2) * (Y * rp)) := by ring
     refine hKb'.trans ?_
-    have h3 : (1 + c ^ 2) * (Y * rp) ≤ 2 * c⁻¹ * ym := by nlinarith only [hib']
+    have h3 : (1 + c ^ 2) * (Y * rp) ≤ 67108864 * c⁻¹ * ym := by nlinarith only [hib']
     have h4 : c⁻¹ * ym ≤ Q := by
       refine le_trans ?_ hQ2
       have : c⁻¹ * ym ≤ ym * (c⁻¹ + (y ^ 2)⁻¹) := by nlinarith only [hym0, hy2i, hci, mul_nonneg hym0.le hy2i.le]
@@ -269,20 +276,20 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
   have hPN : |P.re - N.re| ≤ ‖P - N‖ := by
     have := Complex.abs_re_le_norm (P - N)
     simpa using this
-  have hmain' : ‖P - N‖ ≤ (10240 * Cp + 2 * Cs * (Ah * Kb + 1) * ℓ) * Q + 2 * Et := hmain
+  have hmain' : ‖P - N‖ ≤ (1310720 * Cp + 67108864 * Cs * (Ah * Kb + 1) * ℓ) * Q + 2 * Et := hmain
   have htri : |P.re - M0| ≤ |P.re - N.re| + |N.re - 1 / 2 * mm.re| + |1 / 2 * mm.re - M0| := by
     calc |P.re - M0| = |(P.re - N.re) + (N.re - 1 / 2 * mm.re) + (1 / 2 * mm.re - M0)| := by ring_nf
       _ ≤ _ := by
           refine (abs_add_le _ _).trans ?_
           gcongr
           exact abs_add_le _ _
-  have hhh : |N.re - 1 / 2 * mm.re| ≤ 2 * Ch * Kb * Q := hh.trans hcut
-  have hCQ : (10240 * Cp + 2 * Cs * (Ah * Kb + 1) * ℓ + 2 * Ch * Kb + Km * Kb) * Q ≤
-      (10240 * Cp + 2 * Cs * (Ah * Kb + 1) + 2 * Ch * Kb + Km * Kb + 1) * (1 + K4) * (1 + A) *
+  have hhh : |N.re - 1 / 2 * mm.re| ≤ 67108864 * Ch * Kb * Q := hh.trans hcut
+  have hCQ : (1310720 * Cp + 67108864 * Cs * (Ah * Kb + 1) * ℓ + 67108864 * Ch * Kb + Km * Kb) * Q ≤
+      (1310720 * Cp + 67108864 * Cs * (Ah * Kb + 1) + 67108864 * Ch * Kb + Km * Kb + 1) * (1 + K4) * (1 + A) *
         (ℓ * (ym * (c⁻¹ + (y ^ 2)⁻¹))) := by
-    have h1 : (10240 * Cp + 2 * Cs * (Ah * Kb + 1) + 2 * Ch * Kb + Km * Kb + 1) * (1 + K4) * (1 + A) *
+    have h1 : (1310720 * Cp + 67108864 * Cs * (Ah * Kb + 1) + 67108864 * Ch * Kb + Km * Kb + 1) * (1 + K4) * (1 + A) *
         (ℓ * (ym * (c⁻¹ + (y ^ 2)⁻¹))) =
-        ((10240 * Cp + 2 * Cs * (Ah * Kb + 1) + 2 * Ch * Kb + Km * Kb + 1) * ℓ) * Q := by rw [hQ]; ring
+        ((1310720 * Cp + 67108864 * Cs * (Ah * Kb + 1) + 67108864 * Ch * Kb + Km * Kb + 1) * ℓ) * Q := by rw [hQ]; ring
     rw [h1]
     refine mul_le_mul_of_nonneg_right ?_ hQ0
     have hCs' : 0 ≤ Cs * (Ah * Kb + 1) := mul_nonneg hCs0 (by positivity)
@@ -290,7 +297,7 @@ theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k)
     have hKm' : 0 ≤ Km * Kb := mul_nonneg hKm0 hKb0
     nlinarith only [hCp0, hCs', hCh', hKm', hℓ1, mul_nonneg hCp0 (sub_nonneg.mpr hℓ1), mul_nonneg hCs' (sub_nonneg.mpr hℓ1),
       mul_nonneg hCh' (sub_nonneg.mpr hℓ1), mul_nonneg hKm' (sub_nonneg.mpr hℓ1)]
-  have hfin : |P.re - M0| ≤ (10240 * Cp + 2 * Cs * (Ah * Kb + 1) * ℓ + 2 * Ch * Kb + Km * Kb) * Q + 2 * Et := by
+  have hfin : |P.re - M0| ≤ (1310720 * Cp + 67108864 * Cs * (Ah * Kb + 1) * ℓ + 67108864 * Ch * Kb + Km * Kb) * Q + 2 * Et := by
     have := htri
     nlinarith only [this, hPN, hmain', hhh, hmodel, hQ0, hKm0, hKb0, mul_nonneg hKm0 hKb0]
   exact hfin.trans (by linarith only [hCQ])

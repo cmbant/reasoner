@@ -92,15 +92,16 @@ lemma hhatLim_succ_eq {c u : ℝ} (hc : 0 < c) (hu : 0 < u) (k : ℕ) :
     _ = _ := by rw [mul_assoc, hr]
 
 /-- **The exact model transform for `ĥ`.** -/
-theorem hhatModel_close : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c u b : ℝ}, 1 ≤ c → 2 * c ^ (-(1 / 2 : ℝ)) ≤ u → u ≤ 1 →
+theorem hhatModel_close : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c u b : ℝ}, 4 ≤ c → c ^ (-(1 / 2 : ℝ)) / 2 ≤ u → u ≤ 1 →
     ‖(hhatLim 0 (1 / c) (c * u) - Complex.I * ((π ^ 2 / 36 * c : ℝ) : ℂ) * hhatLim 3 (1 / c) (c * u) -
           ((π ^ 4 / 2592 * c ^ 2 : ℝ) : ℂ) * hhatLim 6 (1 / c) (c * u) + (b : ℂ) * hhatLim 2 (1 / c) (c * u)) -
         ((2 * Real.sqrt π * ((c * u) ^ (-(1 / 2 : ℝ)) * Real.exp (-u)) * (1 - 5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ)) : ℝ) : ℂ)‖ ≤
       K * (1 + |b|) * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹)) := by
   have hB60 := hhatB_nonneg 6
-  refine ⟨2 * Real.sqrt π * (π ^ 2 / 36 * 19 + 4 + 1) + 64 * (π ^ 4 / 2592) * hhatB 6 + 1, by positivity, ?_⟩
+  refine ⟨2 * Real.sqrt π * (π ^ 2 / 36 * 19 + 4 + 1) + 4096 * (π ^ 4 / 2592) * hhatB 6 + 1, by positivity, ?_⟩
   intro c u b hc1 hu2 hu1
   have hc0 : 0 < c := by linarith only [hc1]
+  have hc1' : 1 ≤ c := by linarith only [hc1]
   have hu0 : 0 < u := lt_of_lt_of_le (by positivity) hu2
   have hl : 0 < 1 / c := by positivity
   have hy : 0 < c * u := by positivity
@@ -108,12 +109,16 @@ theorem hhatModel_close : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c u b : ℝ}, 1 ≤ c �
   set x : ℝ := y⁻¹ with hxdef
   have hx0 : 0 < x := inv_pos.mpr hy
   have hxy : c * u * x = 1 := by rw [hxdef, ← hydef, mul_inv_cancel₀ hy.ne']
-  obtain ⟨m4, m6⟩ := model_pow_le hc1 hu2
+  obtain ⟨m4, m6⟩ := model_pow_le hc1' hu2
   have hy1 : 1 ≤ y := by
-    have h1 : 2 * c ^ (-(1 / 2 : ℝ)) * c ≤ u * c := mul_le_mul_of_nonneg_right hu2 hc0.le
+    have h1 : c ^ (-(1 / 2 : ℝ)) / 2 * c ≤ u * c := mul_le_mul_of_nonneg_right hu2 hc0.le
     have h2 : c ^ (-(1 / 2 : ℝ)) * c = c ^ (1 / 2 : ℝ) := by
       rw [← Real.rpow_add_one hc0.ne']; norm_num
-    have h3 : 1 ≤ c ^ (1 / 2 : ℝ) := Real.one_le_rpow hc1 (by norm_num)
+    have h3 : 2 ≤ c ^ (1 / 2 : ℝ) := by
+      have := Real.rpow_le_rpow (by norm_num) hc1 (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      have e : (4 : ℝ) ^ (1 / 2 : ℝ) = 2 := by
+        rw [show (4 : ℝ) = 2 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]; norm_num
+      linarith only [this, e]
     rw [hydef]; nlinarith only [h1, h2, h3]
   have hx1 : x ≤ 1 := by rw [hxdef]; exact inv_le_one_of_one_le₀ hy1
   set ℓ : ℝ := 2 * Real.sqrt π * (y ^ (-(1 / 2 : ℝ)) * Real.exp (-u)) with hℓ
@@ -190,14 +195,14 @@ theorem hhatModel_close : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c u b : ℝ}, 1 ≤ c �
     · rw [abs_mul]; exact mul_le_mul_of_nonneg_left h2 (abs_nonneg _)
   have hL6b : ‖L6‖ ≤ hhatB 6 * (64 * (y ^ (-(1 / 2 : ℝ)) * (y ^ 6)⁻¹)) :=
     hB.trans (mul_le_mul_of_nonneg_left hW6 (hhatB_nonneg 6))
-  have hm6 : c ^ 2 * (y ^ 6)⁻¹ ≤ c⁻¹ := by
+  have hm6 : c ^ 2 * (y ^ 6)⁻¹ ≤ 64 * c⁻¹ := by
     have : y ^ (-6 : ℝ) = (y ^ 6)⁻¹ := by
       rw [← Real.rpow_natCast, ← Real.rpow_neg hy.le]; norm_num
     rw [← this]; exact m6
   have hA0 : 0 ≤ y ^ (-(1 / 2 : ℝ)) := by positivity
   have hs : (y ^ 2)⁻¹ = x ^ 2 := by rw [hxdef, inv_pow]
   have hci : 0 < c⁻¹ := inv_pos.mpr hc0
-  have hκ : ‖((π ^ 4 / 2592 * c ^ 2 : ℝ) : ℂ) * L6‖ ≤ 64 * (π ^ 4 / 2592) * hhatB 6 * (y ^ (-(1 / 2 : ℝ)) * c⁻¹) := by
+  have hκ : ‖((π ^ 4 / 2592 * c ^ 2 : ℝ) : ℂ) * L6‖ ≤ 4096 * (π ^ 4 / 2592) * hhatB 6 * (y ^ (-(1 / 2 : ℝ)) * c⁻¹) := by
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
     have h6 := mul_le_mul_of_nonneg_left hL6b (by positivity : (0 : ℝ) ≤ π ^ 4 / 2592 * c ^ 2)
     refine h6.trans ?_
@@ -206,7 +211,10 @@ theorem hhatModel_close : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c u b : ℝ}, 1 ≤ c �
         64 * (π ^ 4 / 2592) * hhatB 6 * (y ^ (-(1 / 2 : ℝ)) * (c ^ 2 * (y ^ 6)⁻¹)) := by ring
     rw [this]
     have hp : 0 ≤ 64 * (π ^ 4 / 2592) * hhatB 6 := by positivity
-    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hm6 hA0) hp
+    calc 64 * (π ^ 4 / 2592) * hhatB 6 * (y ^ (-(1 / 2 : ℝ)) * (c ^ 2 * (y ^ 6)⁻¹))
+        ≤ 64 * (π ^ 4 / 2592) * hhatB 6 * (y ^ (-(1 / 2 : ℝ)) * (64 * c⁻¹)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hm6 hA0) hp
+      _ = 4096 * (π ^ 4 / 2592) * hhatB 6 * (y ^ (-(1 / 2 : ℝ)) * c⁻¹) := by ring
   have hD1 : ‖(D : ℂ) * (ℓ : ℂ)‖ ≤ (π ^ 2 / 36 * (19 * x ^ 2) + |b| * (4 * x ^ 2 + c⁻¹)) *
       (2 * Real.sqrt π * y ^ (-(1 / 2 : ℝ))) := by
     rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_of_nonneg hℓ0]
@@ -216,12 +224,12 @@ theorem hhatModel_close : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c u b : ℝ}, 1 ≤ c �
   have hsq : 0 ≤ Real.sqrt π := Real.sqrt_nonneg _
   have hb0 := abs_nonneg b
   have hx2 : 0 ≤ x ^ 2 := sq_nonneg x
-  have hpp : 0 ≤ 64 * (π ^ 4 / 2592) * hhatB 6 := by positivity
+  have hpp : 0 ≤ 4096 * (π ^ 4 / 2592) * hhatB 6 := by positivity
   set s : ℝ := x ^ 2 with hsdef
   set t : ℝ := c⁻¹ with htdef
   set A : ℝ := y ^ (-(1 / 2 : ℝ)) with hAdef
   set P : ℝ := π ^ 2 / 36 with hPdef
-  set Q : ℝ := 64 * (π ^ 4 / 2592) * hhatB 6 with hQdef
+  set Q : ℝ := 4096 * (π ^ 4 / 2592) * hhatB 6 with hQdef
   set W : ℝ := A * ((1 + |b|) * (s + t)) with hWdef
   have hW0 : 0 ≤ W := by positivity
   have key : P * (19 * s) + |b| * (4 * s + t) ≤ (19 * P + 4) * ((1 + |b|) * (s + t)) := by
@@ -239,7 +247,7 @@ theorem hhatModel_close : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c u b : ℝ}, 1 ≤ c �
     nlinarith only [hb0, hx2, hci.le, mul_nonneg hb0 hx2, mul_nonneg hb0 hci.le]
   have e3 : (19 * P + 4) * ((1 + |b|) * (s + t)) * (2 * Real.sqrt π * A) = 2 * Real.sqrt π * (19 * P + 4) * W := by
     rw [hWdef]; ring
-  have e4 : (2 * Real.sqrt π * (π ^ 2 / 36 * 19 + 4 + 1) + 64 * (π ^ 4 / 2592) * hhatB 6 + 1) * (1 + |b|) * (A * (t + s)) =
+  have e4 : (2 * Real.sqrt π * (π ^ 2 / 36 * 19 + 4 + 1) + 4096 * (π ^ 4 / 2592) * hhatB 6 + 1) * (1 + |b|) * (A * (t + s)) =
       (2 * Real.sqrt π * (19 * P + 4 + 1) + Q + 1) * W := by
     rw [hWdef, hPdef, hQdef]; ring
   rw [e4]

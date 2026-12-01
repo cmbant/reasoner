@@ -46,7 +46,7 @@ theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w :
         (∀ τ, s / 8 < |τ - s| → ρ τ = 0) → (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
         c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose ∧ K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 ∧
         |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) ∧ |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ∧
-        2 * c ^ (-(1 / 2 : ℝ)) ≤ u ∧ u ≤ 1 ∧ 2 * (c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ))) ≤ s / 2 ∧
+        c ^ (-(1 / 2 : ℝ)) / 2 ≤ u ∧ u ≤ 1 ∧ 2 * (c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ))) ≤ s / 2 ∧
         ∃ Φh : ℝ → ℝ,
           ContDiffOn ℝ ((81 + 1 : ℕ) : WithTop ℕ∞) Φh {τ : ℝ | c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ)) < |τ|} ∧
           (∀ τ : ℝ, c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ)) < |τ| → (1 / 4) * ((8 * w ^ 2) * u) ≤ |deriv Φh τ|) ∧
@@ -74,7 +74,7 @@ theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w :
   obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (1 / 6 : ℝ)) (η := 3 / (|KL| + 1)) (by norm_num) (by positivity)
   obtain ⟨M4, -, hM4⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / 100 / (|Kq 0| + 1)) (by norm_num) (by positivity)
   obtain ⟨M5, -, hM5⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 2 / 5 / (|Kθ| + 1)) (by norm_num) (by positivity)
-  obtain ⟨M6, -, hM6⟩ := FctSym.exists_rpow_neg_le (p := (1 / 5 : ℝ)) (η := 1 / 4) (by norm_num) (by norm_num)
+  obtain ⟨M6, -, hM6⟩ := FctSym.exists_rpow_neg_le (p := (1 / 5 : ℝ)) (η := 1 / 16) (by norm_num) (by norm_num)
   refine ⟨Ks, hKs0, sB, max 1048576 (max (max cD cR) (max cG (max (max M1 M2) (max (max M3 M4) (max M5 M6))))),
     hsB0, hsB1, le_max_left _ _, ?_⟩
   intro ε c L1 α s L u ρ hε hc hL1 hα hτs hsB' hL hL3 hu hρcd hρ01 hρ1 hρ0 hρb
@@ -151,7 +151,7 @@ theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w :
     exact h3
   have hθ' := abs_le.mp hθ
   have hLpos : 0 < L := by nlinarith only [hL3, hδ, sq_nonneg τ₁, hτ₁0]
-  have hu2 : 2 * c ^ (-(1 / 2 : ℝ)) ≤ u := by
+  have hu2 : c ^ (-(1 / 2 : ℝ)) / 2 ≤ u := by
     rw [← hτ₁2, hu]; nlinarith only [hL3, hδ, hθ'.2, sq_nonneg τ₁]
   have hu1 : u ≤ 1 := by
     rw [hu]
@@ -190,19 +190,23 @@ theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w :
   set Φh : ℝ → ℝ := fun τ => if 0 ≤ τ then P τ else P (-τ) with hΦh
   set r : ℝ := c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ)) with hr
   have hr0 : 0 < r := by positivity
-  have hr9 : r ≤ c ^ (-(9 / 20 : ℝ)) := by
+  have hr9 : r ≤ 2 * c ^ (-(9 / 20 : ℝ)) := by
     have h1 := upow_le hc1' hu2 (b := -(7 / 10 : ℝ)) (by norm_num)
-    calc r ≤ c ^ (-(4 / 5 : ℝ)) * c ^ (-(-(7 / 10 : ℝ)) / 2) :=
-          mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg hc0'.le _)
-      _ = c ^ (-(4 / 5 : ℝ) + -(-(7 / 10 : ℝ)) / 2) := (Real.rpow_add hc0' _ _).symm
-      _ = c ^ (-(9 / 20 : ℝ)) := by congr 1; norm_num
+    have h2p : (2 : ℝ) ^ (-(-(7 / 10 : ℝ))) ≤ 2 := by
+      calc (2 : ℝ) ^ (-(-(7 / 10 : ℝ))) ≤ 2 ^ (1 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+        _ = 2 := Real.rpow_one 2
+    calc r ≤ c ^ (-(4 / 5 : ℝ)) * (2 * c ^ (-(-(7 / 10 : ℝ)) / 2)) :=
+          mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_right h2p (Real.rpow_nonneg hc0'.le _))) (Real.rpow_nonneg hc0'.le _)
+      _ = 2 * c ^ (-(4 / 5 : ℝ) + -(-(7 / 10 : ℝ)) / 2) := by rw [Real.rpow_add hc0']; ring
+      _ = 2 * c ^ (-(9 / 20 : ℝ)) := by congr 2; norm_num
   have h2r : 2 * r ≤ s / 2 := by
     have e : c ^ (-(9 / 20 : ℝ)) = c ^ (-(1 / 4 : ℝ)) * c ^ (-(1 / 5 : ℝ)) := by
       rw [← Real.rpow_add hc0']; norm_num
     have h6 := hM6 c hM6c
-    have : c ^ (-(9 / 20 : ℝ)) ≤ τ₁ * (1 / 4) := by
+    have : c ^ (-(9 / 20 : ℝ)) ≤ τ₁ * (1 / 16) := by
       rw [e]; exact mul_le_mul_of_nonneg_left h6 hτ₁0.le
-    nlinarith only [hr9, this, hτs]
+    linarith only [hr9, this, hτs, hs0]
   have hP_deriv_abs : ∀ τ : ℝ, τ ≠ 0 → |deriv Φh τ| = |deriv P (|τ|)| := by
     intro τ hτ
     have := farEven_deriv_abs (P := P) 1 hτ

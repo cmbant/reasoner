@@ -33,7 +33,7 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
       ∀ {K4 ε c L1 α L u lam A T Et : ℝ} {a : ℝ → ℂ} {Φh : ℝ → ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
         c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        u = L - ctTheta1 ε / c → 2 * c ^ (-(1 / 2 : ℝ)) ≤ u → u ≤ 1 → 0 < lam → lam ≤ 1 → 0 ≤ A → 0 ≤ T → 0 ≤ Et →
+        u = L - ctTheta1 ε / c → c ^ (-(1 / 2 : ℝ)) / 2 ≤ u → u ≤ 1 → 0 < lam → lam ≤ 1 → 0 ≤ A → 0 ≤ T → 0 ≤ Et →
         ContDiffOn ℝ ((81 : ℕ) : ℕ) a (Ioi 0) →
         (∀ k ≤ 81, ∀ τ : ℝ, 0 < τ →
           ‖iteratedDeriv k a τ‖ ≤ A * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) →
@@ -52,26 +52,30 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
   obtain ⟨Cp, c0p, hCp0, hc0p, hpt⟩ := macEnd_pointwise kind
   obtain ⟨Km, hKm0, hmod⟩ := macEndAmp_integral_close
   obtain ⟨Cs, hCs0, habs⟩ := macEnd_cut_abstract kind hKφ
-  refine ⟨10240 * Cp + Cs * (AGm + 1) * 2 + 3 * Km + 2, max 1048576 c0p, by positivity, le_max_left _ _, ?_⟩
+  refine ⟨1310720 * Cp + Cs * (AGm + 1) * 67108864 + 129 * Km + 2, max 1099511627776 c0p, by positivity, le_trans (by norm_num) (le_max_left _ _), ?_⟩
   intro K4 ε c L1 α L u lam A T Et a Φh hK4 hε hc hτD hK4τ hL1 hα hu hu2 hu1 hlam0 hlam1 hA hT hEt ha_cd ha_bd ha_eq hΦh_cd hΦh_lb hΦh_bd
     hΦeq htail
-  have hc1 : 1048576 ≤ c := (le_max_left _ _).trans hc
+  have hc1 : 1099511627776 ≤ c := (le_max_left _ _).trans hc
   have hcp : c0p ≤ c := (le_max_right _ _).trans hc
   have hc0 : 0 < c := by linarith only [hc1]
   have hc1' : 1 ≤ c := by linarith only [hc1]
   have hu0 : 0 < u := lt_of_lt_of_le (by positivity) hu2
   set r : ℝ := c ^ (-(4 / 5 : ℝ)) * u ^ (-(7 / 10 : ℝ)) with hr
   have hr0 : 0 < r := by positivity
-  have hr9 : r ≤ c ^ (-(9 / 20 : ℝ)) := by
+  have hr9 : r ≤ 2 * c ^ (-(9 / 20 : ℝ)) := by
     have h1 := upow_le hc1' hu2 (b := -(7 / 10 : ℝ)) (by norm_num)
-    calc r ≤ c ^ (-(4 / 5 : ℝ)) * c ^ (-(-(7 / 10 : ℝ)) / 2) :=
-          mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg hc0.le _)
-      _ = c ^ (-(4 / 5 : ℝ) + -(-(7 / 10 : ℝ)) / 2) := (Real.rpow_add hc0 _ _).symm
-      _ = c ^ (-(9 / 20 : ℝ)) := by congr 1; norm_num
-  have hc20 : 2 ≤ c ^ (1 / 20 : ℝ) := by
-    have h1 : ((2 : ℝ) ^ (20 : ℕ)) ^ (1 / 20 : ℝ) ≤ c ^ (1 / 20 : ℝ) :=
+    have h2p : (2 : ℝ) ^ (-(-(7 / 10 : ℝ))) ≤ 2 := by
+      calc (2 : ℝ) ^ (-(-(7 / 10 : ℝ))) ≤ 2 ^ (1 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+        _ = 2 := Real.rpow_one 2
+    calc r ≤ c ^ (-(4 / 5 : ℝ)) * (2 * c ^ (-(-(7 / 10 : ℝ)) / 2)) :=
+          mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_right h2p (Real.rpow_nonneg hc0.le _))) (Real.rpow_nonneg hc0.le _)
+      _ = 2 * c ^ (-(4 / 5 : ℝ) + -(-(7 / 10 : ℝ)) / 2) := by rw [Real.rpow_add hc0]; ring
+      _ = 2 * c ^ (-(9 / 20 : ℝ)) := by congr 2; norm_num
+  have hc20 : 4 ≤ c ^ (1 / 20 : ℝ) := by
+    have h1 : ((4 : ℝ) ^ (20 : ℕ)) ^ (1 / 20 : ℝ) ≤ c ^ (1 / 20 : ℝ) :=
       Real.rpow_le_rpow (by positivity) (by norm_num; linarith only [hc1]) (by norm_num)
-    have h2 : ((2 : ℝ) ^ (20 : ℕ)) ^ (1 / 20 : ℝ) = 2 := by
+    have h2 : ((4 : ℝ) ^ (20 : ℕ)) ^ (1 / 20 : ℝ) = 4 := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
     linarith only [h1, h2]
   have h2r : 2 * r ≤ c ^ (-(2 / 5 : ℝ)) := by
@@ -80,7 +84,9 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
     rw [e]
     have : 0 ≤ c ^ (-(9 / 20 : ℝ)) := Real.rpow_nonneg hc0.le _
     nlinarith only [hr9, hc20, this]
-  have hr1 : r ≤ 1 := hr9.trans (Real.rpow_le_one_of_one_le_of_nonpos hc1' (by norm_num))
+  have hr1 : r ≤ 1 := by
+    have := Real.rpow_le_one_of_one_le_of_nonpos hc1' (show -(2 / 5 : ℝ) ≤ 0 by norm_num)
+    linarith only [h2r, this, hr0]
   have hpt' : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r →
       ‖a τ * Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
           macEndAmp c τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ))‖ ≤
@@ -124,7 +130,7 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
     rw [hℓ]; exact (one_le_inv₀ (pow_pos hlam0 81)).mpr (pow_le_one₀ hlam0.le hlam1)
   have hℓ0 : 0 ≤ ℓ := by linarith only [hℓ1]
   -- (E3) the model transform
-  have hE3 : ‖N - Mn‖ ≤ 2 * Km * Q := by
+  have hE3 : ‖N - Mn‖ ≤ 128 * Km * Q := by
     refine hmod'.trans ?_
     obtain ⟨m4, m6⟩ := model_pow_le hc1' hu2
     rw [← hydef] at m4 m6
@@ -135,13 +141,15 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
     have y132 : y ^ (-(13 / 2 : ℝ)) = ym * y ^ (-6 : ℝ) := by
       rw [hym, ← Real.rpow_add hy]; norm_num
     rw [y52, y92, y132, abs_of_pos hc0]
-    have a1 : c * (ym * y ^ (-4 : ℝ)) ≤ ym * c⁻¹ := by
+    have a1 : c * (ym * y ^ (-4 : ℝ)) ≤ 64 * (ym * c⁻¹) := by
       calc c * (ym * y ^ (-4 : ℝ)) = ym * (c * y ^ (-4 : ℝ)) := by ring
-        _ ≤ ym * c⁻¹ := mul_le_mul_of_nonneg_left m4 hym0.le
-    have a2 : c ^ 2 * (ym * y ^ (-6 : ℝ)) ≤ ym * c⁻¹ := by
+        _ ≤ ym * (64 * c⁻¹) := mul_le_mul_of_nonneg_left m4 hym0.le
+        _ = 64 * (ym * c⁻¹) := by ring
+    have a2 : c ^ 2 * (ym * y ^ (-6 : ℝ)) ≤ 64 * (ym * c⁻¹) := by
       calc c ^ 2 * (ym * y ^ (-6 : ℝ)) = ym * (c ^ 2 * y ^ (-6 : ℝ)) := by ring
-        _ ≤ ym * c⁻¹ := mul_le_mul_of_nonneg_left m6 hym0.le
-    have hsum : ym * (y ^ 2)⁻¹ + c * (ym * y ^ (-4 : ℝ)) + c ^ 2 * (ym * y ^ (-6 : ℝ)) ≤ 2 * (ym * (c⁻¹ + (y ^ 2)⁻¹)) := by
+        _ ≤ ym * (64 * c⁻¹) := mul_le_mul_of_nonneg_left m6 hym0.le
+        _ = 64 * (ym * c⁻¹) := by ring
+    have hsum : ym * (y ^ 2)⁻¹ + c * (ym * y ^ (-4 : ℝ)) + c ^ 2 * (ym * y ^ (-6 : ℝ)) ≤ 128 * (ym * (c⁻¹ + (y ^ 2)⁻¹)) := by
       nlinarith only [a1, a2, mul_nonneg hym0.le hci.le, mul_nonneg hym0.le hy2i.le]
     have hQ2 : ym * (c⁻¹ + (y ^ 2)⁻¹) ≤ Q := by
       rw [hQ]
@@ -149,17 +157,17 @@ theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (
       have h11 : 1 ≤ (1 + K4) * (1 + A) := by nlinarith only [hK0, hA1]
       nlinarith only [h0, h11]
     calc Km * (ym * (y ^ 2)⁻¹ + c * (ym * y ^ (-4 : ℝ)) + c ^ 2 * (ym * y ^ (-6 : ℝ)))
-        ≤ Km * (2 * (ym * (c⁻¹ + (y ^ 2)⁻¹))) := mul_le_mul_of_nonneg_left hsum hKm0
-      _ ≤ Km * (2 * Q) := mul_le_mul_of_nonneg_left (by linarith only [hQ2]) hKm0
-      _ = 2 * Km * Q := by ring
-  have hfin : ‖P - Mn‖ ≤ (10240 * Cp + 2 * Cs * (AGm + 1) * ℓ + 2 * Km) * Q + 2 * Et := by
+        ≤ Km * (128 * (ym * (c⁻¹ + (y ^ 2)⁻¹))) := mul_le_mul_of_nonneg_left hsum hKm0
+      _ ≤ Km * (128 * Q) := mul_le_mul_of_nonneg_left (by linarith only [hQ2]) hKm0
+      _ = 128 * Km * Q := by ring
+  have hfin : ‖P - Mn‖ ≤ (1310720 * Cp + 67108864 * Cs * (AGm + 1) * ℓ + 128 * Km) * Q + 2 * Et := by
     have := hmain
     nlinarith only [htri, hE3, this]
   refine hfin.trans ?_
-  have hC : (10240 * Cp + 2 * Cs * (AGm + 1) * ℓ + 2 * Km) * Q ≤
-      (10240 * Cp + Cs * (AGm + 1) * 2 + 3 * Km + 2) * (1 + K4) * (1 + A) * (ℓ * (ym * (c⁻¹ + (y ^ 2)⁻¹))) := by
-    have h1 : (10240 * Cp + Cs * (AGm + 1) * 2 + 3 * Km + 2) * (1 + K4) * (1 + A) * (ℓ * (ym * (c⁻¹ + (y ^ 2)⁻¹))) =
-        ((10240 * Cp + Cs * (AGm + 1) * 2 + 3 * Km + 2) * ℓ) * Q := by rw [hQ]; ring
+  have hC : (1310720 * Cp + 67108864 * Cs * (AGm + 1) * ℓ + 128 * Km) * Q ≤
+      (1310720 * Cp + Cs * (AGm + 1) * 67108864 + 129 * Km + 2) * (1 + K4) * (1 + A) * (ℓ * (ym * (c⁻¹ + (y ^ 2)⁻¹))) := by
+    have h1 : (1310720 * Cp + Cs * (AGm + 1) * 67108864 + 129 * Km + 2) * (1 + K4) * (1 + A) * (ℓ * (ym * (c⁻¹ + (y ^ 2)⁻¹))) =
+        ((1310720 * Cp + Cs * (AGm + 1) * 67108864 + 129 * Km + 2) * ℓ) * Q := by rw [hQ]; ring
     rw [h1]
     refine mul_le_mul_of_nonneg_right ?_ hQ0
     have hCs' : 0 ≤ Cs * (AGm + 1) := mul_nonneg hCs0 (by linarith only [hAGm0])
