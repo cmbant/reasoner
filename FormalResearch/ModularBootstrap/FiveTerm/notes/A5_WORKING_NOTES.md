@@ -65,6 +65,76 @@ Write `U t = envProfile c (h0Vir P c d) t`,
    `c14_assembly`. The primitives, functional bound and pointwise assembly
    occupy about 300 lines.
 
+## Airy-window implementation
+
+- `UpperA5WindowQuad` proves `real_window_quadrature` and
+  `real_window_comb_samples`. The negative endpoint uses
+  `UpperE8.zero_geom` and `UpperE8.geom_err`. The positive segment is
+  bounded in either orientation by the integral over the ray from the
+  smaller endpoint. For `weighted_samples_detuning`, subtract the exact
+  `UpperE8.vac_decomp` identities at `d` and `0`. The tails cancel and
+  the E8(ii) and E8vi bounds then control `|d| * ∑ Πₙ(0)/(a₁-aₙ)`.
+  This avoids repeating the product tail estimates.
+- `UpperA5WindowCombQuad.comb_defect_in_x` pulls the same estimate back
+  by `u = -κ σ̂(x)`. The intermediate value theorem extends the real-valued
+  trace in E10 to the entire real integration interval.
+- `UpperA5WindowChart.window_chart_bounds` makes the left gap and the exact
+  locations of the right endpoint and middle sites available eventually at
+  fixed `P`. `UpperA5WindowRate.window_comb_error_budget` absorbs all errors
+  in `c ^ (-(4 / 3) : ℝ) * Real.log c` with the constant chosen before `D`.
+  `UpperA5WindowCombEstimate.window_comb_quadrature_of h8 h8vi h10` packages
+  these as `UniformEstBuf fun rs _ C P c d => C14CombDefect rs C P c d`.
+  `UpperA5WindowMass.window_samples_mass_bound` gives
+  `∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c), Pi0 P c n ≤ C * c ^ (-(1 / 3) : ℝ)`.
+- `UpperA5WindowAiry` defines the reflected Airy kernel, its mass primitive,
+  and its linear-moment primitive. The latter is `airyEnergy` plus
+  `(-airyZero 1) * airyWindowMass`. `airy_window_primitive_estimates`
+  proves the mass through the dipole term and the first moment through
+  its inverse-square-root term. `weighted_remainder_at_positive_cutoff`
+  bounds the difference between the Airy and finite-part densities
+  against a quadratic Taylor remainder by `K * B * (1 + Real.log S)`.
+  The integration by parts is on `[10,S]`. On `[0,10]` the remainder
+  times the model density is integrable by domination by `v^(-1/2)`.
+- `UpperA5WindowDensity` proves the exact normalizations
+  `window_comb_normalization`, `window_density_unshifted`, and
+  `window_transform_slit_density`. The transform uses `band_identity`
+  and `B0ev_eq_B0raw_saddle` in the same unshifted chart. The scale
+  identity is `scale_identity` with equal phase arguments. The undetuned
+  leading transform model integrates exactly to
+  `(c ^ (-(1 / 3) : ℝ) / cStar * alphaC) * (4 * y / (1 + y ^ 2))`
+  by `window_transform_slit_integral`.
+- `UpperA5WindowCardy.window_cardy_c1` obtains the value and derivative
+  bounds on the relative Cardy error from `cardyComplexExpansion`.
+  `UpperA5WindowPhysical.window_physical_pairing` uses the monotone
+  Jacobian formula for set integrals to obtain the exact pairing in `x`.
+  This substitution needs neither E5 nor continuity of the physical
+  profiles. `window_e7_physical_pointwise` exposes the Cardy and shifted
+  Jacobian factors in the E7 comb. `UpperA5WindowFreeze.freeze_signed_window`
+  bounds the prefactor error via an abstract signed pairing and absolute moments.
+- `UpperA5WindowMidpoint.window_midpoint_sum` uses Peano kernels on the
+  whole interior cells and direct bounds at the ends. It only needs the
+  derivative estimates on the closed index interval `[1,N]`.
+- `UpperA5WindowLaplace.window_variable_pprim_ibp` proves the variable-damping
+  primitive identity across zero. The chain rule off zero uses a Lipschitz
+  estimate for the Laplace kernel uniform in its Airy argument on any
+  positive damping range. `UpperA5WindowJ32.window_j32_comparator_bound`
+  integrates the E4b and E4bLobe comparator errors with variable damping.
+  `UpperA5WindowTransformBound.window_transform_remainder_raw` integrates
+  the explicit two-sided envelopes for the non-odd part of the E4 remainder.
+- `UpperA5WindowSlit` proves `slit_dipole_quartic_remainder` and
+  `slit_dipole_finite_part_bound`. The elementary identity
+  `w^4 - 1 - 4*(w-1) = (w-1)^2*(w^2 + 2*w + 3)`, where
+  `w = ‖mEps δ (I*y)‖`, bounds the subtracted density without a
+  mixed-derivative argument. The difference of finite parts at
+  `0 < s ≤ 1` is bounded by `δ/(2*s) + 4*δ`.
+
+The uniform quadrature applies to the weighted comb after removal of its
+continuous Airy profile. Remaining work includes applying the signed
+prefactor bound to E7, converting the actual E8(iii) site sum into the two
+transform integrals, inserting the charge and chart estimates into the
+E4 integral bounds, and identifying the Airy finite part at the physical
+split. The exact final declarations remain below.
+
 ## Outstanding theorem
 
 ```lean
@@ -89,13 +159,18 @@ let s := xsplit P.toCutoffParams c
 
 Suggested proof order for that statement:
 
-- Reduce the comb window via E7 and the leading Cardy weight. Freeze the
-  `O(c^(-1))` smooth factors against the signed integrated `O(c^(-1/3))`
-  Airy window. Use E8(i) and E7's weighted variation for the residuals.
-  Apply E8(iv) to the holomorphic E10 amplitude. Adjust the contour endpoints
-  using the E8 bounds. E8vi gives the first sample and E10 bounds its weight
-  relative to one. The exact `d`-dependence at the other sites costs
-  `O(|d| * λ)`.
+- In the physical window put `W x = (Wtip P c d (windowChartU P0 c x : ℂ)).re`
+  and `J x = kappaComb * deriv (sigmaHat P0 c) x`. The next comb estimate is
+  ```lean
+  |(∫ x in (xiStar - rs)..(xsplit P0 c),
+      windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) -
+    (∫ x in (xiStar - rs)..(xsplit P0 c), windowCombWeight P0 c x * W x * J x)| ≤
+    C * (c ^ (-(4 / 3) : ℝ) * Real.log c)
+  ```
+  Freeze the `O(c^(-1))` smooth factors against the signed integrated
+  `O(c^(-1/3))` Airy window. Use E8(i) and E7's weighted variation for the
+  residuals. The uniform contour quadrature, endpoint changes, and removal
+  of the first sample are proved in `window_comb_quadrature_of`.
 - Turn the remaining Airy sums into the explicit detuning and secant integrals.
   Apply the midpoint rule to `D_c * combAmp * Rδ * (1 - exp (-τ_v * X_v))`
   and `D_c * Csub * c^(-1/3) * X_v^(1/2) * exp (-τ_v * X_v)`. Replacing the first
@@ -115,12 +190,13 @@ Suggested proof order for that statement:
   coordinate. Use `tip_match` only as the small-cutoff limit, never at the
   macroscopic split where its error is `O(c^(-1))`. In the regular integral,
   `norm_mEps_slit_near_one` gives `bδ - b0 = O(δ * y^2)`. For the dipole,
-  subtract the constant and linear terms in `z = y^2` from the explicit
-  `bδ y = (1 - y^2) * ((1 + y^2) / (1 + (1 - δ)^2 * y^2))^(1/4)`. The mixed derivative
-  `∂δ ∂z²` is bounded on the compact rectangle, yielding
-  `O(δ * y^4)` in the subtracted density. This replaces the detuned finite
-  part by the undetuned one at cost `O(c^(-1) * δ)`. The surviving transform
-  density already has the undetuned factor `(1 - y^2) * qSlit y`.
+  `slit_dipole_quartic_remainder` already subtracts the constant and linear
+  terms in `z = y^2` from the explicit `bδ`, with error `O(δ * y^4)`.
+  `slit_dipole_finite_part_bound` then controls replacement at positive
+  cutoffs. An alternative is to remove detuning from the continuous
+  geometric amplitude first, using the real trace in `tipEnvelope` to get
+  a pointwise difference of `O(δ * |τ|)` even on the lobe. The surviving
+  transform density already has the undetuned factor `(1 - y^2) * qSlit y`.
 
 The checked `UpperA5Assemble.c14_vacuum_of_window h1 h3 h5 h6 h9`
 accepts exactly this window estimate and returns
