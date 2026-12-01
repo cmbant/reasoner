@@ -420,6 +420,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7LobeInt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Hb3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7BodyEsm
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearEnv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearTau
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearW
