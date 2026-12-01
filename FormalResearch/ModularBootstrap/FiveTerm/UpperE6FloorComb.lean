@@ -3,7 +3,6 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ThetaSize
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5HiClose
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HighUnif
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Bound
 
 /-!
@@ -77,7 +76,7 @@ theorem floorComb_close (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C
         floorComb P c k ^ 2 ≤ 4 * xj1 P.toCutoffParams c (k : ℝ) ^ 2) ∧
       (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k →
         |floorComb P c k ^ 2 - cmbW P c (k : ℝ)| ≤ Cη * (Real.log c / c) * xj1 P.toCutoffParams c (k : ℝ) ^ 2) := by
-  obtain ⟨C, hC, hhi'⟩ := high_close_unif P0 hν
+  obtain ⟨C, hC, hhi'⟩ := UpperE8.high_close P0 hν
   refine ⟨C, hC, fun P hP => ?_⟩
   subst hP
   obtain ⟨c1f, hc1f, hfar⟩ := eta_far P hν
