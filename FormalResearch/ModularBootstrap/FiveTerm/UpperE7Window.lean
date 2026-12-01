@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Wred
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Fexact
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tip
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Quantile
 public import FormalResearch.ModularBootstrap.Upper.Ramped.CombToAiryCont
@@ -14,8 +15,7 @@ On the window `[lo, x_split]` (`lo ≥ ξ_* - r_1`) put
 `Num = Re ℰ_δ · T_red · r · e^{cL}`, `Den = A e^{-3K_s/2} B κ κ S_red(-κσ̂) F_exact` (`A, B` the constants of `prefE7`).
 Both are continuous and strictly positive; the profile identity of `E7` then holds **by definition** for
 `E := log(Num/Den) - tipE7` (`e7_E_window`), and `E` extends to a continuous function on `ℝ`.
-The only input not proved here is the continuity of the tip exponent `tipE7 c` on the window (`htip`, the mixed
-second derivative of the Langer kernel through `x = ξ_*`).  Class: proved (conditional on `htip`).
+The continuity of the tip exponent `tipE7 c` on the window is `UpperE7Tip.continuousOn_tipE7`.  Class: proved.
 -/
 
 @[expose] public section
@@ -48,7 +48,6 @@ theorem e7_E_window (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10)
     ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
       (∀ k : ℕ, 2 ≤ k → 0 < epsPrime P c k) → (∀ k : ℕ, 2 ≤ k → epsPrime P c k ≤ 1 / 8) → ∀ d : ℝ, |d| ≤ 1 / 100 →
       ∀ lo : ℝ, xiStar - r1 ≤ lo → lo ≤ xiStar →
-      ContinuousOn (tipE7 c) (Icc lo (xsplit P.toCutoffParams c)) →
       ∃ E : ℝ → ℝ, Continuous E ∧ ∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c →
         uProf P c d x * Real.exp (c * Lfun x) = prefE7 P c d x * Real.exp (tipE7 c x + E x) := by
   obtain ⟨r1a, hr1a, hr1aξ, c1a, hc1a, hT⟩ := tred_spec P.toCutoffParams hν
@@ -61,20 +60,27 @@ theorem e7_E_window (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10)
   obtain ⟨c1v, hc1v, hV⟩ := u1_eq_chart P.toCutoffParams
   obtain ⟨rg, hrg, c1g, hc1g, hg⟩ := UpperE1.xsplit_ge P.toCutoffParams hν
   have hKd := P.Kδ_pos
-  refine ⟨min (min r1a r1b) (min r1c r1m), lt_min (lt_min hr1a hr1b) (lt_min hr1c hr1m),
-    lt_of_le_of_lt ((min_le_left _ _).trans (min_le_left _ _)) hr1aξ,
+  have hξ := xiStar_pos
+  refine ⟨min (min (min r1a r1b) (min r1c r1m)) (xiStar / 8), lt_min (lt_min (lt_min hr1a hr1b) (lt_min hr1c hr1m)) (by linarith),
+    lt_of_le_of_lt (min_le_right _ _) (by linarith),
     max (max (max (max c1a c1b) (max c1c c1m)) (max c1s c1n)) (max (max c1u c1v) (max c1g ((21 * P.Kδ) ^ 2 + 1))),
-    ?_, fun c hc hpos h8 d hd lo hlo hloξ htip => ?_⟩
+    ?_, fun c hc hpos h8 d hd lo hlo hloξ => ?_⟩
   · have := le_max_left c1a c1b
     have := le_max_left (max c1a c1b) (max c1c c1m)
     have := le_max_left (max (max c1a c1b) (max c1c c1m)) (max c1s c1n)
     linarith [le_max_left (max (max (max c1a c1b) (max c1c c1m)) (max c1s c1n)) (max (max c1u c1v) (max c1g ((21 * P.Kδ) ^ 2 + 1))), hc1a]
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨⟨hca, hcb⟩, hcc, hcm⟩, hcs, hcn⟩, ⟨hcu, hcv⟩, hcg, hcK⟩ := hc
+  have hm0 := min_le_left (min (min r1a r1b) (min r1c r1m)) (xiStar / 8)
+  have hm8 := min_le_right (min (min r1a r1b) (min r1c r1m)) (xiStar / 8)
   have hlo_a : xiStar - r1a ≤ lo := le_trans (by linarith [min_le_left (min r1a r1b) (min r1c r1m), min_le_left r1a r1b]) hlo
   have hlo_b : xiStar - r1b ≤ lo := le_trans (by linarith [min_le_left (min r1a r1b) (min r1c r1m), min_le_right r1a r1b]) hlo
   have hlo_c : xiStar - r1c ≤ lo := le_trans (by linarith [min_le_right (min r1a r1b) (min r1c r1m), min_le_left r1c r1m]) hlo
   have hlo_m : xiStar - r1m ≤ lo := le_trans (by linarith [min_le_right (min r1a r1b) (min r1c r1m), min_le_right r1c r1m]) hlo
+  have htip : ContinuousOn (tipE7 c) (Icc lo (xsplit P.toCutoffParams c)) :=
+    (continuousOn_tipE7 c).mono fun x hx => by
+      show 3 * xiStar / 4 < x
+      linarith [hx.1]
   have hc1 : 1 < c := by nlinarith [sq_nonneg (21 * P.Kδ)]
   have hc0 : 0 < c := by linarith
   set P0 := P.toCutoffParams with hP0
