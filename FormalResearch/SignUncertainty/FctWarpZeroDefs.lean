@@ -74,4 +74,19 @@ noncomputable def fctWarpL1K (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpS
 noncomputable def fctWarpAlphaK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) : ℝ :=
   (fctWarpPairK kind h ε c).2
 
+/-- For an admitted sign and `c ≥ c₀` the chosen pair is in the class and is a zero. -/
+theorem fctWarpPairK_spec (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) {ε c : ℝ}
+    (hε : kindEps kind ε) (hc : h.choose_spec.choose ≤ c) :
+    FctWarpClass h.choose ε c (fctWarpPairK kind h ε c).1 (fctWarpPairK kind h ε c).2 ∧
+      FctWarpZeroK kind K4 ε c (fctWarpPairK kind h ε c).1 (fctWarpPairK kind h ε c).2 := by
+  obtain ⟨p, hp, -⟩ := h.choose_spec.choose_spec ε c hε hc
+  exact Classical.epsilon_spec (p := fun p : ℝ × ℝ => FctWarpClass h.choose ε c p.1 p.2 ∧
+    FctWarpZeroK kind K4 ε c p.1 p.2) ⟨p, hp⟩
+
+/-- The size statement for the chosen zero pair of any kind (the kind-indexed `fctWarpZero_of_solve`). -/
+theorem fctWarpZeroK_of_solve (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) :
+    FctWarpZeroStmtK kind (fctWarpT1K kind h) (fctWarpAlphaK kind h) :=
+  ⟨h.choose, h.choose_spec.choose, fun _ _ hε hc =>
+    ⟨(fctWarpPairK_spec kind h hε hc).1.2.1, (fctWarpPairK_spec kind h hε hc).1.2.2⟩⟩
+
 end FormalResearch.SignUncertainty

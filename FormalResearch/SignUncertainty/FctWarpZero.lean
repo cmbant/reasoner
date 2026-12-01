@@ -37,7 +37,7 @@ Class: definitions; `FctWarpSolveStmt` is a named input (open).
 
 open Set Filter Topology MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -99,8 +99,7 @@ theorem fctWarpPair_unique {K4 : ℝ} (h : FctWarpSolveStmt K4) {ε c : ℝ} (h�
 
 /-- The size statement `FctWarpZeroStmt` (`|T₁ − Δ₅| ≤ C c⁻¹`, `|α| ≤ C c^{-2/3}`) for the chosen zero pair: a consequence of `fct:warp-asymp` (1). -/
 theorem fctWarpZero_of_solve {K4 : ℝ} (h : FctWarpSolveStmt K4) : FctWarpZeroStmt (fctWarpT1 h) (fctWarpAlpha h) :=
-  ⟨h.choose, h.choose_spec.choose, fun _ _ hε hc =>
-    ⟨(fctWarpPair_spec h hε hc).1.2.1, (fctWarpPair_spec h hε hc).1.2.2⟩⟩
+  fctWarpZeroK_of_solve StripKernelChoice.star h
 
 /-- The pair is a zero of `I_ε`. -/
 theorem fctWarpI_pair {K4 : ℝ} (h : FctWarpSolveStmt K4) {ε c : ℝ} (hε : ε = 1 ∨ ε = -1) (hc : h.choose_spec.choose ≤ c) :
