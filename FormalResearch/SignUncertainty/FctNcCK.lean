@@ -48,6 +48,15 @@ theorem fctNcCK_eq_real (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : 
   · simp only [Complex.ofReal_im]
     exact Complex.conj_eq_iff_im.mp hconj.symm
 
+/-- The kind-indexed real normalisation `N_c` of the zero pair (star: `fctNc h`). -/
+noncomputable def fctNcK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : ℝ → ℝ → ℝ :=
+  fctNcRealK kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h)
+
+/-- **Named input (normalisation).** For `c` large, `1/2 ≤ N_c ≤ 3/2` for the kind `kind` (star: `fctNcC_eq_fctNc`). -/
+def FctNcBoundsStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
+  ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → 1 / 2 ≤ fctNcK kind h ε c ∧ fctNcK kind h ε c ≤ 3 / 2
+
+
 end FormalResearch.SignUncertainty
 
 /-- info: 'FormalResearch.SignUncertainty.fctNcCK_eq_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/

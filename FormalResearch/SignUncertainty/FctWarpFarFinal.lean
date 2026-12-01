@@ -5,6 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctWarpFarCore
+public import FormalResearch.SignUncertainty.FctNcBoundsK
+public import FormalResearch.SignUncertainty.FctWinDefsK
 public import FormalResearch.SignUncertainty.FctWarpFarConst
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
 public import FormalResearch.SignUncertainty.FctWarpSplitErrors
@@ -169,22 +171,6 @@ The splitting-layer facts used by the far headline are stated as kind-indexed `P
 proved at `.star` from the star lemmas, so the star headline stays unconditional. `fctWarpFar_providedK` takes them as hypotheses. -/
 
 open FormalResearch.SignUncertainty.FctCompD
-
-/-- The kind-indexed real normalisation `N_c` of the zero pair (star: `fctNc h`). -/
-noncomputable def fctNcK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : ℝ → ℝ → ℝ :=
-  fctNcRealK kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h)
-
-/-- The kind-indexed normalised density (star: `warpMainNoRightDensity h`). -/
-noncomputable def warpMainNoRightDensityK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4)
-    (ε c ξ : ℝ) : ℝ :=
-  (uctCAi * c ^ (-(1 / 2 : ℝ)) / (2 * π)) *
-    (∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-      ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
-        (fctNcK kind h ε c : ℂ))).re
-
-/-- **Named input (normalisation).** For `c` large, `1/2 ≤ N_c ≤ 3/2` for the kind `kind` (star: `fctNcC_eq_fctNc`). -/
-def FctNcBoundsStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
-  ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → 1 / 2 ≤ fctNcK kind h ε c ∧ fctNcK kind h ε c ≤ 3 / 2
 
 /-- **Named input (reduction).** The normalised density is the phase integral (star: `warpMainNoRight_eq_phaseIntegral`). -/
 def FctWarpMainStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
