@@ -64,6 +64,7 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K Cθ c1
       Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n)) ≠ 1 →
       (∀ m ∈ Finset.Icc 1 ⌊c / Real.log c⌋₊, 0 ≤ 1 + θ ((n : ℝ) + m) ∧ 0 ≤ 1 + θ ((n : ℝ) - m)) →
       ∀ k0 : ℕ, 2 ≤ k0 → c / Real.log c ≤ (k0 : ℝ) - 1 → k0 + (n - 1) / 2 + 1 ≤ n →
+      IntegrableOn (fun t : ℝ => realLogT x (chiTilde P.toCutoffParams c t)) (Ici ((k0 : ℝ) - 1 / 2)) ∧
       |2 * (∑ k ∈ Finset.Icc k0 (n + (n - 1) / 2), realLogT x (chiTilde P.toCutoffParams c (k : ℝ)) +
             ∑' m : ℕ, realLogT x (chiTilde P.toCutoffParams c (((n + (n - 1) / 2 + 1 : ℕ) : ℝ) + m))) -
           2 * (∫ t in Ioi ((k0 : ℝ) - 1 / 2), realLogT x (chiTilde P.toCutoffParams c t)) +
@@ -314,6 +315,7 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K Cθ c1
     mul_le_mul_of_nonneg_left (by linarith) hKh
   have q3 : 12 / (j : ℝ) ≤ 24 * T := by
     rw [div_eq_mul_one_div]; linarith only [hj1]
+  refine ⟨hF, ?_⟩
   have hst' := abs_le.mp hst
   have hg' := abs_le.mp hg
   rw [abs_le]
