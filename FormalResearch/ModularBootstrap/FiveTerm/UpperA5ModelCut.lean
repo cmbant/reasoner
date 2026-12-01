@@ -65,19 +65,17 @@ noncomputable def Gmodel (P : CutoffParams) (c t : ℝ) : ℝ :=
       qsAmp P c t)
 
 theorem model_cut {τ0 a0 rs C C' : ℝ} {P : UpperParams} {c d : ℝ}
-    (hout : SiteModelOut τ0 a0 rs C C' P c d)
-    (hN : max 2 (2 * a0) ≤ (Nsplit P.toCutoffParams c : ℝ)) :
+    (hout : SiteModelOut τ0 a0 rs C C' P c d) {T : ℝ} (hT2 : 2 ≤ T) (hTa : 2 * a0 ≤ T)
+    (hN : T ≤ (Nsplit P.toCutoffParams c : ℝ)) :
     |∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c),
         windowCombWeight P.toCutoffParams c (chiTilde P.toCutoffParams c n) * Pi0 P c n -
-      ∫ t in (max 2 (2 * a0))..(Nsplit P.toCutoffParams c : ℝ), Gmodel P.toCutoffParams c t| ≤
-    (C' + (max 2 (2 * a0) - 1) * (C * C')) * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by
+      ∫ t in T..(Nsplit P.toCutoffParams c : ℝ), Gmodel P.toCutoffParams c t| ≤
+    (C' + (T - 1) * (C * C')) * (c ^ (-(4 / 3) : ℝ) * Real.log c) ∧
+    (∀ t ∈ Icc T (Nsplit P.toCutoffParams c : ℝ), |Gmodel P.toCutoffParams c t| ≤ C * (C' * (c ^ (-(4 / 3) : ℝ) * Real.log c))) := by
   obtain ⟨A, g1, Mw, Km, Kw, mt, W, hMw0, hMwC, -, -, hR1, -, hAd, hAb, -, -, -, hmtW, hWW, hmt, hW, hflat, hwin,
     hsum⟩ := hout
   set N : ℝ := (Nsplit P.toCutoffParams c : ℝ) with hNdef
-  set T : ℝ := max 2 (2 * a0) with hT
   set ε : ℝ := c ^ (-(4 / 3) : ℝ) * Real.log c with hε
-  have hT2 : 2 ≤ T := le_max_left _ _
-  have hTa : 2 * a0 ≤ T := le_max_right _ _
   have hN0 : 0 ≤ N := by linarith only [hT2, hN]
   set f : ℝ → ℝ := fun t => (A ((-(kappaComb * airySite t) : ℝ) : ℂ)).re * (mt t * W t) with hf
   have hcont : ContinuousOn f (Icc 1 N) := integrand_continuousOn (n := Nsplit P.toCutoffParams c) rfl hR1 hAd hmtW hWW
@@ -112,9 +110,8 @@ theorem model_cut {τ0 a0 rs C C' : ℝ} {P : UpperParams} {c d : ℝ}
         exact hpt t ht.1.le (ht.2.trans hN))
     rwa [Real.norm_eq_abs, abs_of_nonneg (by linarith only [hT2] : (0 : ℝ) ≤ T - 1)] at this
   -- the real formula on [T, N]
-  have hG : ∫ t in T..N, f t = ∫ t in T..N, Gmodel P.toCutoffParams c t := by
-    refine intervalIntegral.integral_congr (fun t ht => ?_)
-    rw [uIcc_of_le hN] at ht
+  have hGpt : ∀ t ∈ Icc T N, f t = Gmodel P.toCutoffParams c t := by
+    intro t ht
     have ht2 : 2 ≤ t := hT2.trans ht.1
     have hta : 2 * a0 ≤ t := hTa.trans ht.1
     simp only [hf, Gmodel]
@@ -126,6 +123,15 @@ theorem model_cut {τ0 a0 rs C C' : ℝ} {P : UpperParams} {c d : ℝ}
     have hne : airySite t - airySite 1 ≠ 0 := by linarith only [hgt]
     unfold windowCombWeight
     exact alg_cancel _ _ _ _ _ _ _ hs.ne' hne
+  have hG : ∫ t in T..N, f t = ∫ t in T..N, Gmodel P.toCutoffParams c t :=
+    intervalIntegral.integral_congr (fun t ht => hGpt t (by rwa [uIcc_of_le hN] at ht))
+  refine ⟨?_, fun t ht => ?_⟩
+  swap
+  · rw [← hGpt t ht]
+    have := hpt t (by linarith only [hT2, ht.1]) ht.2
+    have hMC : Mw * (C' * ε) ≤ C * (C' * ε) := mul_le_mul_of_nonneg_right hMwC hε0
+    rw [Real.norm_eq_abs] at this
+    exact this.trans hMC
   rw [← hG]
   have hE : ∫ t in T..N, f t = (∫ t in (1 : ℝ)..N, f t) - ∫ t in (1 : ℝ)..T, f t := by linarith only [hsplit]
   rw [hE]

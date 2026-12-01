@@ -735,6 +735,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelIntegrand
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5AiryJacobian
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelCut
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelJac
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5JrawBound
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ChartDeriv
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ShiftBound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
