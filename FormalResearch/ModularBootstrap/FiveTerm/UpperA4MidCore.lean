@@ -57,6 +57,45 @@ lemma cell_ne {n : ℕ} (hn : 2 ≤ n) {v : ℝ} (hc : AiryCell n v) (hv : v ≠
       rw [hneg, hneg]; linarith only [this]
     linarith only [hmono, hs, h2, hvk]
 
+/-- No integer offset: `ς = (a - v)/σ`, `v ≠ a`, `|ς| ≤ 3/4`. -/
+lemma varsigma_not_int {a v σ : ℝ} (hσ : 0 < σ) (hne : v ≠ a) (hb : |(a - v) / σ| ≤ 3 / 4) :
+    ∀ m : ℤ, (a - v) / σ ≠ m := by
+  intro m hm
+  have hm34 : |(m : ℝ)| ≤ 3 / 4 := hm ▸ hb
+  have hm0 : m = 0 := by
+    have h1 := abs_lt.1 (show |(m : ℝ)| < 1 by linarith only [hm34])
+    have h2 : (-1 : ℤ) < m := by exact_mod_cast h1.1
+    have h3 : m < 1 := by exact_mod_cast h1.2
+    omega
+  subst hm0
+  have h0 : (a - v) / σ = 0 := by rw [hm]; simp
+  have : a - v = 0 := by
+    rcases div_eq_zero_iff.1 h0 with h | h
+    · exact h
+    · exact absurd h hσ.ne'
+  exact hne (by linarith only [this])
+
+/-- `sin(π ς) ≠ 0` for a non-integer `ς`. -/
+lemma sin_ne_zero_of_not_int {ς : ℝ} (h : ∀ m : ℤ, ς ≠ m) : Real.sin (π * ς) ≠ 0 := by
+  intro h0
+  obtain ⟨m, hm⟩ := Real.sin_eq_zero_iff.1 h0
+  apply h m
+  have : (m : ℝ) * π = π * ς := hm
+  exact mul_right_cancel₀ Real.pi_pos.ne' (by linarith only [this] : ς * π = (m : ℝ) * π)
+
+/-- Transfer of the comb inequality from `v'` to `v`. -/
+lemma comb_shift {Eu Eu' E1 Pr Pr' Eov : ℝ} (hEu : 0 ≤ Eu) (hEu' : 0 < Eu')
+    (hcb : Eu' * Real.exp (-E1) ≤ Pr') (hsh : Eu * Pr' ≤ Real.exp Eov * Eu' * Pr) :
+    Eu * Real.exp (-(E1 + Eov)) ≤ Pr := by
+  have h1 : Eu * (Eu' * Real.exp (-E1)) ≤ Eu * Pr' := mul_le_mul_of_nonneg_left hcb hEu
+  have h2 : Eu' * (Eu * Real.exp (-E1)) ≤ Eu' * (Real.exp Eov * Pr) := by nlinarith only [h1, hsh]
+  have h3 : Eu * Real.exp (-E1) ≤ Real.exp Eov * Pr := le_of_mul_le_mul_left h2 hEu'
+  have e : Real.exp (-(E1 + Eov)) = Real.exp (-E1) * Real.exp (-Eov) := by rw [neg_add, Real.exp_add]
+  have e2 : Real.exp Eov * Real.exp (-Eov) = 1 := by rw [← Real.exp_add]; simp
+  calc Eu * Real.exp (-(E1 + Eov)) = (Eu * Real.exp (-E1)) * Real.exp (-Eov) := by rw [e]; ring
+    _ ≤ (Real.exp Eov * Pr) * Real.exp (-Eov) := mul_le_mul_of_nonneg_right h3 (Real.exp_pos _).le
+    _ = Pr := by linear_combination Pr * e2
+
 /-- `2 sinh²(π η) = cosh(2π η) - 1`, in the form used by `mid_chain`. -/
 lemma coshm1_eq_sinh {P : UpperParams} {c : ℝ} {n : ℕ} (h : 0 < coshm1 P c n) :
     coshm1 P c n = 2 * Real.sinh (π * eta P c n) ^ 2 := by
@@ -70,7 +109,7 @@ set_option maxHeartbeats 1600000 in
 theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (ha0 : 0 ≤ a0) (hC1 : 0 ≤ C1)
     (hCs : 0 ≤ Cs) (hCT : 0 ≤ CT) (hCa : 0 ≤ Ca) (hK : 0 ≤ K) :
     ∃ n1 A B B0 Ea : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ 0 ≤ B0 ∧ 0 ≤ Ea ∧
-      ∀ (P : UpperParams) (c Cθ : ℝ) (t t1 t2 t3 w w1 w2 : ℝ → ℝ) (n : ℕ) (d v : ℝ),
+      ∀ (P : UpperParams) (c Cθ : ℝ) (t t1 t2 t3 w w1 w2 : ℝ → ℝ) (n : ℕ) (d v v' Eov : ℝ),
         0 ≤ Cθ → P.toCutoffParams.ν0 ≤ kTip → 1 ≤ c → 3 * a0 ≤ (P.n0 : ℝ) →
         ScaleHyp t t1 t2 t3 C0 →
         (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c → t k = -uSite P.toCutoffParams c k) →
@@ -103,12 +142,23 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
             ((Nsplit P.toCutoffParams c : ℝ) - n + 1) +
           B0 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) ≤ 1 / 2 →
         AiryCell n v → v ≠ |airyZero n| → 0 ≤ v - |airyZero 1| - d →
-        airySite ((n : ℝ) - 1 / 2) ≤ v / kappaComb → v / kappaComb ≤ airySite ((n : ℝ) + 1 / 2) →
+        0 ≤ Eov → v' ≠ |airyZero n| → airySite ((n : ℝ) - 1 / 2) ≤ v' / kappaComb →
+        v' / kappaComb ≤ airySite ((n : ℝ) + 1 / 2) →
+        |(|airyZero n| - v) / (kappaComb * airySite1 n)| ≤ 3 / 4 →
+        (Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ^ 2 +
+            Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) ^ 2) /
+            Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ^ 2 *
+          ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + epsU P c k ^ 2 / (-v' - airyZero k) ^ 2) ≤
+        Real.exp Eov *
+          ((Real.sin (π * ((|airyZero n| - v') / (kappaComb * airySite1 n))) ^ 2 +
+            Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) ^ 2) /
+            Real.sin (π * ((|airyZero n| - v') / (kappaComb * airySite1 n))) ^ 2) *
+          ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2) →
         (1 - (A * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c) +
             Ea * (abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) +
             B * Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) /
               ((Nsplit P.toCutoffParams c : ℝ) - n + 1) +
-            B0 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)))) *
+            B0 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) + Eov)) *
           (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
             1 / 2 * AbaseWtip d v * coshm1 P c n) ≤
         (Wtip P c d ((-v : ℝ) : ℂ)).re := by
@@ -126,8 +176,8 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
   refine ⟨max (max (max n1c (8 / 3 * C0 * Real.exp C0 + 4)) (max (3 * a0) na)) (max na2 (3 * C0 + 2)),
     max α (max β (8 * K)), 8 * Cc * Real.exp (2 * C0), 128 * Cc * (1 + Real.exp C0) * Cs / kappaComb ^ 2, Ea,
     le_trans hα0 (le_max_left _ _), by positivity, hB00, hEa, ?_⟩
-  intro P c Cθ t t1 t2 t3 w w1 w2 n d v hCθ hν hc h3a hS hnode hW hwex hwbr hxd hdisp hAe hS5 hS1 hinv hn hnN hnn0
-    hcosh hη4 hη2 hxj hq hΛ hcell hvne hpref hx1 hx2
+  intro P c Cθ t t1 t2 t3 w w1 w2 n d v v' Eov hCθ hν hc h3a hS hnode hW hwex hwbr hxd hdisp hAe hS5 hS1 hinv hn hnN hnn0
+    hcosh hη4 hη2 hxj hq hΛ hcell hvne hpref hEov hv'ne hx1 hx2 hςb hshift
   have hc0 : 0 < c := by linarith only [hc]
   simp only [max_le_iff] at hn
   obtain ⟨⟨⟨hn1c, hn8⟩, hn3a, hnna⟩, hnna2, hn3C⟩ := hn
@@ -350,32 +400,20 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     have : 3 * C1 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ≤ 3 * C1 := by nlinarith only [h1, hC1]
     exact this.trans (le_max_right _ _)
   -- the comb against the Euler product
-  have hςb : |(|airyZero n| - v) / (kappaComb * airySite1 n)| ≤ 3 / 4 := by
+  have hςb' : |(|airyZero n| - v') / (kappaComb * airySite1 n)| ≤ 3 / 4 := by
     have hs := scaleHyp_mono airySite_scaleHyp hC0
-    have h := hs.varsigma_le (n := (n : ℝ)) (x := v / kappaComb) hn3C hx1 hx2
+    have h := hs.varsigma_le (n := (n : ℝ)) (x := v' / kappaComb) hn3C hx1 hx2
     have hsn : airySite n = |airyZero n| / kappaComb := airySite_nodes (by omega)
     have hne1 : airySite1 n ≠ 0 := (hs.pos n (by linarith only [hn4])).ne'
-    have e : (airySite n - v / kappaComb) / airySite1 n = (|airyZero n| - v) / (kappaComb * airySite1 n) := by
+    have e : (airySite n - v' / kappaComb) / airySite1 n = (|airyZero n| - v') / (kappaComb * airySite1 n) := by
       rw [hsn]; field_simp
     rwa [e] at h
-  have hςn : ∀ m : ℤ, (|airyZero n| - v) / (kappaComb * airySite1 n) ≠ m := by
-    intro m hm
-    rw [← hσdef] at hm hςb
-    have hm34 : |(m : ℝ)| ≤ 3 / 4 := hm ▸ hςb
-    have hm0 : m = 0 := by
-      have h1 := abs_lt.1 (show |(m : ℝ)| < 1 by linarith only [hm34])
-      have h2 : (-1 : ℤ) < m := by exact_mod_cast h1.1
-      have h3 : m < 1 := by exact_mod_cast h1.2
-      omega
-    subst hm0
-    have h0 : (|airyZero n| - v) / σ = 0 := by rw [hm]; simp
-    have : |airyZero n| - v = 0 := by
-      rcases div_eq_zero_iff.1 h0 with h | h
-      · exact h
-      · exact absurd h hσ.ne'
-    exact hvne (by linarith only [this])
-  have hcb := hcomb w w1 w2 (epsU P c) hW n (Nsplit P.toCutoffParams c) P.n0 Wb Jb J0 v hn1c hnN hnn0 hJb0 hJ00 hW3
-    hWc hx1 hx2 hex hex0 hJ hwn.symm hςn hςb
+  have hςn : ∀ m : ℤ, (|airyZero n| - v) / (kappaComb * airySite1 n) ≠ m :=
+    varsigma_not_int (hσdef ▸ hσ) hvne hςb
+  have hςn' : ∀ m : ℤ, (|airyZero n| - v') / (kappaComb * airySite1 n) ≠ m :=
+    varsigma_not_int (hσdef ▸ hσ) hv'ne hςb'
+  have hcb := hcomb w w1 w2 (epsU P c) hW n (Nsplit P.toCutoffParams c) P.n0 Wb Jb J0 v' hn1c hnN hnn0 hJb0 hJ00 hW3
+    hWc hx1 hx2 hex hex0 hJ hwn.symm hςn' hςb'
   -- the factorisation of `Re W`
   have hne := cell_ne (by omega) hcell hvne
   have hL : ∀ k : ℕ, 2 * Nsplit P.toCutoffParams c < k → epsU P c k = 0 := fun k hk => by
@@ -432,13 +470,17 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     rw [e]
     have := (abs_le.mp hu).1
     nlinarith only [this, sq_nonneg (eta P c n)]
-  have hsin : Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ≠ 0 := by
-    intro h0
-    obtain ⟨m, hm⟩ := Real.sin_eq_zero_iff.1 h0
-    apply hςn m
-    have : (m : ℝ) * π = π * ((|airyZero n| - v) / (kappaComb * airySite1 n)) := hm
-    exact mul_right_cancel₀ hpi.ne' (by linarith only [this] :
-      (|airyZero n| - v) / (kappaComb * airySite1 n) * π = (m : ℝ) * π)
+  have hsin := sin_ne_zero_of_not_int hςn
+  have hsin' := sin_ne_zero_of_not_int hςn'
+  have hEulv0 : 0 ≤ (Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ^ 2 +
+            Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) ^ 2) /
+            Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ^ 2 := by positivity
+  have hEul'p : 0 < (Real.sin (π * ((|airyZero n| - v') / (kappaComb * airySite1 n))) ^ 2 +
+            Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) ^ 2) /
+            Real.sin (π * ((|airyZero n| - v') / (kappaComb * airySite1 n))) ^ 2 := by
+    have : 0 < Real.sin (π * ((|airyZero n| - v') / (kappaComb * airySite1 n))) ^ 2 := by positivity
+    positivity
+  have hcb2 := comb_shift hEulv0 hEul'p hcb hshift
   have hEc0 : 0 ≤ Ecb := hEcb0
   have hchain := mid_chain (Rw := (Wtip P c d ((-v : ℝ) : ℂ)).re) (A2 := airyAi (-v) ^ 2)
     (pref := (v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) (v := v)
@@ -446,11 +488,11 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     (η := eta P c n) (δ := 8 * (Ax + Ay)) (Pr := ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c),
       (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2)) (R := R)
     (ea := Ea * ((n : ℝ) ^ (-2 : ℝ) + abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ) + 2 * Az))
-    (Ec := Ecb) (ρ := 8 * (K * (c⁻¹ * Real.log c))) (cm := coshm1 P c n) hvpos hpref0 (sq_nonneg _) hsin
+    (Ec := Ecb + Eov) (ρ := 8 * (K * (c⁻¹ * Real.log c))) (cm := coshm1 P c n) hvpos hpref0 (sq_nonneg _) hsin
     (div_nonneg (hW.pos n (by linarith only [hn4])).le (sq_nonneg _)) hηp (by linarith only [hη4])
-    (by linarith only [hAx0, hAy0]) hδ1 hWη (mul_nonneg hEa (by positivity)) hEc0
+    (by linarith only [hAx0, hAy0]) hδ1 hWη (mul_nonneg hEa (by positivity)) (by linarith only [hEc0, hEov])
     (by linarith only [hKε0]) hρ hT0 hRe
-    (by rw [hEcb]; exact hcb) (by rw [← hσdef]; exact hamp') hcm
+    (by rw [hEcb]; exact hcb2) (by rw [← hσdef]; exact hamp') hcm
   have hB0 : 0 ≤ airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
       1 / 2 * AbaseWtip d v * coshm1 P c n := by
     have : 0 ≤ AbaseWtip d v := by
