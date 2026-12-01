@@ -188,9 +188,9 @@ the assembly vacuous or false, and that is the main risk of this split.
 | E6 | C12 (1) (`Upper/Holes` K4-K6, `pair_drift`, `blaschkePairQ_mono_eps`) | E1 | 3-5k | estimate |
 | E7 | C13 (1) (Prop. 1.2 kernel, Lemma ID, `pair_drift_gamma`) | E1 | 3-5k | estimate |
 | E8 | C13 (2) (Lemma V/G/E of `Upper/Window`, `ap:thmD` good-circle quadrature, DLMF 9.7.9 tail) | E1 | 2-4k | estimate |
-| E0 | tip chart `a(x)`, holomorphic `Ψ_δ` on `|τ| < τ_0` (E0 (ii)), `Ψ_δ` bounds (E0 (iii)); 4.7 "E-packages must add" | U-S | 1-2k (est.) | estimate; **no owner**; (i) done (`upperTip_E0_chart`) |
-| E9 | C14 fixed-gap lobe | E2 | 0.5-1k (est.) | estimate; **no owner** |
-| E10 | holomorphic `G_geo^full ∘ x(u)` for A5 (4.7 remaining issue 2) | U-S | ? | **statement to add** |
+| E0 | tip chart `a(x)`, holomorphic `Ψ_δ` on `|τ| < τ_0` (E0 (ii)), `Ψ_δ` bounds (E0 (iii)); 4.7 "E-packages must add" | U-S | 1-2k (est.) | estimate; proved |
+| E9 | C14 fixed-gap lobe | E2 | 0.5-1k (est.) | estimate; proved |
+| E10 | holomorphic `G_geo^full ∘ x(u)` for A5 (4.7 remaining issue 2) | U-S | 1.5-3k (est.) | statement `UpperEstimatesA5.E10`; not started |
 | close | `upperMainInputs_virasoro`, hence `spinless_upper_of_inputs` unconditional | all | S | assembly |
 
 Order: U-S and U-Ai in parallel first (one agent each). Before U-S is frozen, prototype the two highest-risk consumers
