@@ -245,4 +245,54 @@ lemma boundary_close : ∃ K : ℝ, 0 < K ∧ ∀ R : ℝ, 10 ≤ R →
   have hq : 0 < ((s ^ 2) ^ 2)⁻¹ := by positivity
   nlinarith only [f2, f3, mul_le_mul_of_nonneg_right g1 hq.le]
 
+/-! ### The tail integral of `f_*` on the negative axis -/
+
+lemma energy_continuous : Continuous airyEnergy :=
+  continuous_iff_continuousAt.2 fun t => (hasDerivAt_airyEnergy t).continuousAt
+
+/-- A continuous function with a `t^{-3/2}` bound is integrable on `(R, ∞)`. -/
+lemma integrableOn_of_bound {f : ℝ → ℝ} {R K : ℝ} (hR : 0 < R) (hf : ContinuousOn f (Ioi R))
+    (hb : ∀ t : ℝ, R < t → |f t| ≤ K * t ^ (-(3 / 2) : ℝ)) : IntegrableOn f (Ioi R) := by
+  have hint : IntegrableOn (fun t : ℝ => K * t ^ (-(3 / 2) : ℝ)) (Ioi R) :=
+    (integrableOn_Ioi_rpow_of_lt (by norm_num) hR).const_mul K
+  refine Integrable.mono' hint (hf.aestronglyMeasurable measurableSet_Ioi) ?_
+  exact ae_restrict_of_forall_mem measurableSet_Ioi fun t ht => by
+    rw [Real.norm_eq_abs]; exact hb t ht
+
+lemma g_bound {t : ℝ} (ht : 10 ≤ t) :
+    |airyAi (-t) ^ 2 / (t - -airyZero 1)| ≤ 12 * t ^ (-(3 / 2) : ℝ) := by
+  obtain ⟨hα0, hα⟩ := alpha_bounds
+  have ht0 : 0 < t := by linarith
+  have hD : 3 / 4 * t ≤ t - -airyZero 1 := by linarith
+  have hD0 : 0 < t - -airyZero 1 := by linarith
+  rw [abs_of_nonneg (div_nonneg (sq_nonneg _) hD0.le)]
+  have h1 := airyAi_neg_sq_le ht0
+  have e : t ^ (-(3 / 2) : ℝ) = t ^ (-(1 / 2) : ℝ) * t⁻¹ := by
+    rw [← Real.rpow_neg_one, ← Real.rpow_add ht0]; norm_num
+  rw [e, div_le_iff₀ hD0]
+  have h2 : 12 * (t ^ (-(1 / 2) : ℝ) * t⁻¹) * (t - -airyZero 1) ≥ 12 * (t ^ (-(1 / 2) : ℝ) * t⁻¹) * (3 / 4 * t) :=
+    mul_le_mul_of_nonneg_left hD (by positivity)
+  have h3 : 12 * (t ^ (-(1 / 2) : ℝ) * t⁻¹) * (3 / 4 * t) = 9 * t ^ (-(1 / 2) : ℝ) := by field_simp; ring
+  linarith
+
+lemma h_bound : ∃ K : ℝ, 0 < K ∧ ∀ t : ℝ, 10 ≤ t →
+    |airyEnergy t / (t - -airyZero 1) ^ 2| ≤ K * t ^ (-(3 / 2) : ℝ) := by
+  obtain ⟨C, hC, hE⟩ := energy_le
+  obtain ⟨hα0, hα⟩ := alpha_bounds
+  refine ⟨2 * C, by positivity, fun t ht => ?_⟩
+  have ht0 : 0 < t := by linarith
+  have hD : 3 / 4 * t ≤ t - -airyZero 1 := by linarith
+  have hD0 : 0 < t - -airyZero 1 := by linarith
+  have hD2 : 9 / 16 * t ^ 2 ≤ (t - -airyZero 1) ^ 2 := by nlinarith only [hD, ht0]
+  rw [abs_of_nonneg (div_nonneg (energy_nonneg t ht0.le) (by positivity))]
+  have h1 := hE t (by linarith)
+  have e : t ^ (-(3 / 2) : ℝ) = √t * (t ^ 2)⁻¹ := by
+    rw [Real.sqrt_eq_rpow, show t ^ 2 = t ^ (2 : ℝ) by norm_cast, ← Real.rpow_neg ht0.le, ← Real.rpow_add ht0]
+    norm_num
+  rw [e, div_le_iff₀ (by positivity)]
+  have h2 : 2 * C * (√t * (t ^ 2)⁻¹) * (t - -airyZero 1) ^ 2 ≥ 2 * C * (√t * (t ^ 2)⁻¹) * (9 / 16 * t ^ 2) :=
+    mul_le_mul_of_nonneg_left hD2 (by positivity)
+  have h3 : 2 * C * (√t * (t ^ 2)⁻¹) * (9 / 16 * t ^ 2) = 9 / 8 * C * √t := by field_simp; norm_num
+  nlinarith only [h1, h2, h3, hC, Real.sqrt_nonneg t]
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE8
