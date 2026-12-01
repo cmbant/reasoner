@@ -242,6 +242,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Sums
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Dist
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Circ1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Circ2
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Circ3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo

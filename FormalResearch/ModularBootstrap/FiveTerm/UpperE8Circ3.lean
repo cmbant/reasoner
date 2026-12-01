@@ -188,6 +188,159 @@ lemma G_le (h : CircHyp N R us es Kd Ke Kl lam) (d : ℝ) {θ : ℝ} (hθ0 : 0 �
         field_simp
         ring
 
+/-- The majorant `B` of `G`. -/
+noncomputable def Bfun (N : ℕ) (R Kd Ke Kl lam d : ℝ) (θ : ℝ) : ℝ :=
+  54 * (((N : ℝ) ^ (1 / 3 : ℝ)) ^ 3)⁻¹ *
+      (Real.exp (Smax Kd Ke Kl) * Sb N R Kd Ke lam θ +
+        6 * (((N : ℝ) ^ (1 / 3 : ℝ)) ^ 2)⁻¹ * |d| * Real.exp (Smax Kd Ke Kl))
+
+lemma Bfun_continuous (h : CircHyp N R us es Kd Ke Kl lam) (d : ℝ) :
+    Continuous (Bfun N R Kd Ke Kl lam d) := by
+  unfold Bfun
+  have := h.Sb_continuous
+  fun_prop
+
+lemma Gfun_measurable (h : CircHyp N R us es Kd Ke Kl lam) (d : ℝ) : Measurable (Gfun us es R d) := by
+  have hW : Differentiable ℂ (airyWindowProd 1 (airyZero 1 - d) us es) :=
+    airyWindowProd_differentiable 1 le_rfl (airyZero 1 - d) us es h.hH
+  have hcm : Continuous (circleMap (0 : ℂ) R) := continuous_circleMap 0 R
+  have h1 : Continuous fun θ : ℝ => airyWindowProd 1 (airyZero 1 - d) us es (circleMap 0 R θ) - fAiry (circleMap 0 R θ) :=
+    (hW.continuous.comp hcm).sub (fAiry_differentiable.continuous.comp hcm)
+  have h2 : Measurable fun θ : ℝ => airyEnv (circleMap 0 R θ) := by
+    have : Measurable airyEnv := by unfold airyEnv; fun_prop
+    exact this.comp hcm.measurable
+  unfold Gfun
+  exact h1.norm.measurable.div h2
+
+lemma Gfun_nonneg (us es : ℕ → ℝ) (R d θ : ℝ) : 0 ≤ Gfun us es R d θ :=
+  div_nonneg (norm_nonneg _) (airyEnv_pos _).le
+
+lemma G_integrable (h : CircHyp N R us es Kd Ke Kl lam) (d : ℝ) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hb : b ≤ 2 * π) : IntervalIntegrable (Gfun us es R d) volume a b := by
+  refine IntervalIntegrable.mono_fun ((h.Bfun_continuous d).intervalIntegrable a b)
+    (h.Gfun_measurable d).aestronglyMeasurable ?_
+  refine ae_restrict_of_forall_mem measurableSet_uIoc fun θ hθ => ?_
+  rw [Set.uIoc_of_le hab] at hθ
+  have h1 := h.G_le d (θ := θ) (by linarith [hθ.1]) (by linarith [hθ.2])
+  calc ‖Gfun us es R d θ‖ = Gfun us es R d θ := Real.norm_of_nonneg (Gfun_nonneg _ _ _ _ _)
+    _ ≤ Bfun N R Kd Ke Kl lam d θ := h1
+    _ ≤ ‖Bfun N R Kd Ke Kl lam d θ‖ := by rw [Real.norm_eq_abs]; exact le_abs_self _
+
+/-- The integral of `G` over a subinterval of `[0, 2π]` of length `≤ π`. -/
+lemma G_integral_le (h : CircHyp N R us es Kd Ke Kl lam) {d : ℝ} (hd : |d| ≤ (N : ℝ) ^ (-(1 / 3) : ℝ)) {a b : ℝ}
+    (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 2 * π) (hba : b - a ≤ π) :
+    ∫ θ in a..b, Gfun us es R d θ ≤
+      54 * Real.exp (Smax Kd Ke Kl) *
+        ((π * (120 * Kd * Kl + 12 * (Kd + (Kd ^ 2 + Ke)) * Kl) + 42 * π ^ 2 / 5 * (Kd ^ 2 + Ke) * Kl) + 6 * π) *
+        ((N : ℝ)⁻¹ ^ 2 * (1 + Real.log (2 * N))) := by
+  have hN1 : 1 ≤ N := by have := h.hN; omega
+  obtain ⟨ha3, h3, h2', hq, -⟩ := cube_facts hN1
+  set a' := (N : ℝ) ^ (1 / 3 : ℝ) with hadef
+  have hN0 : (0 : ℝ) < N := by exact_mod_cast hN1
+  have hN1' : (1 : ℝ) ≤ N := by exact_mod_cast hN1
+  set E := Real.exp (Smax Kd Ke Kl) with hE
+  have hE0 : 0 < E := Real.exp_pos _
+  have hL1 : 1 ≤ 1 + Real.log (2 * N) := by
+    have := Real.log_nonneg (x := 2 * N) (by linarith)
+    linarith
+  have hmono : ∫ θ in a..b, Gfun us es R d θ ≤ ∫ θ in a..b, Bfun N R Kd Ke Kl lam d θ :=
+    intervalIntegral.integral_mono_on hab (h.G_integrable d ha hab hb) ((h.Bfun_continuous d).intervalIntegrable a b)
+      fun θ hθ => h.G_le d (θ := θ) (by linarith [hθ.1]) (by linarith [hθ.2])
+  refine hmono.trans ?_
+  have hSbint := h.Sb_integral hab hba
+  have hSbc : IntervalIntegrable (fun θ => Sb N R Kd Ke lam θ) volume a b := (h.Sb_continuous).intervalIntegrable a b
+  have e : ∫ θ in a..b, Bfun N R Kd Ke Kl lam d θ =
+      54 * (a' ^ 3)⁻¹ * (E * (∫ θ in a..b, Sb N R Kd Ke lam θ) + (b - a) * (6 * (a' ^ 2)⁻¹ * |d| * E)) := by
+    unfold Bfun
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add (hSbc.const_mul E)
+      (intervalIntegrable_const : IntervalIntegrable (fun _ : ℝ => 6 * (a' ^ 2)⁻¹ * |d| * E) volume a b),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul]
+  rw [e]
+  set Kj := π * (120 * Kd * Kl + 12 * (Kd + (Kd ^ 2 + Ke)) * Kl) + 42 * π ^ 2 / 5 * (Kd ^ 2 + Ke) * Kl with hKj
+  have hKj0 : 0 ≤ Kj := by have := h.hKd; have := h.hKe; have := h.hKl; positivity
+  have hdN : |d| ≤ a'⁻¹ := by rw [← hq]; exact hd
+  have hinvN : (N : ℝ)⁻¹ = (a' ^ 3)⁻¹ := by rw [h3]
+  have hd2 : (a' ^ 2)⁻¹ * |d| ≤ (N : ℝ)⁻¹ := by
+    calc (a' ^ 2)⁻¹ * |d| ≤ (a' ^ 2)⁻¹ * a'⁻¹ := mul_le_mul_of_nonneg_left hdN (by positivity)
+      _ = (N : ℝ)⁻¹ := by rw [hinvN]; field_simp
+  have hbpos : 0 ≤ b - a := by linarith
+  have t1 : (b - a) * (6 * (a' ^ 2)⁻¹ * |d| * E) ≤ π * (6 * (N : ℝ)⁻¹ * E) := by
+    calc (b - a) * (6 * (a' ^ 2)⁻¹ * |d| * E) = (b - a) * (6 * ((a' ^ 2)⁻¹ * |d|) * E) := by ring
+      _ ≤ π * (6 * (N : ℝ)⁻¹ * E) := mul_le_mul hba (by gcongr) (by positivity) Real.pi_pos.le
+  have t2 : E * (∫ θ in a..b, Sb N R Kd Ke lam θ) ≤ E * (Kj * ((N : ℝ)⁻¹ * (1 + Real.log (2 * N)))) :=
+    mul_le_mul_of_nonneg_left hSbint hE0.le
+  have hNi : 0 ≤ (N : ℝ)⁻¹ := by positivity
+  have t3 : π * (6 * (N : ℝ)⁻¹ * E) ≤ 6 * π * E * ((N : ℝ)⁻¹ * (1 + Real.log (2 * N))) := by
+    have : (N : ℝ)⁻¹ ≤ (N : ℝ)⁻¹ * (1 + Real.log (2 * N)) := by nlinarith only [hL1, hNi]
+    have h6 : 0 ≤ 6 * π * E := by positivity
+    nlinarith only [mul_le_mul_of_nonneg_left this h6]
+  have hfin : E * (∫ θ in a..b, Sb N R Kd Ke lam θ) + (b - a) * (6 * (a' ^ 2)⁻¹ * |d| * E) ≤
+      E * (Kj + 6 * π) * ((N : ℝ)⁻¹ * (1 + Real.log (2 * N))) := by
+    nlinarith only [t1, t2, t3]
+  rw [hinvN] at hfin ⊢
+  calc 54 * (a' ^ 3)⁻¹ * (E * (∫ θ in a..b, Sb N R Kd Ke lam θ) + (b - a) * (6 * (a' ^ 2)⁻¹ * |d| * E))
+      ≤ 54 * (a' ^ 3)⁻¹ * (E * (Kj + 6 * π) * ((a' ^ 3)⁻¹ * (1 + Real.log (2 * N)))) :=
+        mul_le_mul_of_nonneg_left hfin (by positivity)
+    _ = _ := by ring
+
 end CircHyp
+
+open CircHyp in
+/-- **The circle estimate of `E8 (iv)`**: `∫_0^π G` and `∫_π^{2π} G` are `≤ K N^{-4/3} log (2N)/R`, with `K` depending only
+on `K_d, K_e, K_l`, for `|d| ≤ N^{-1/3}`; `G` is interval integrable on both halves. -/
+theorem circle_main (Kd Ke Kl : ℝ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {N : ℕ} {R : ℝ} {us es : ℕ → ℝ} {lam : ℝ},
+    CircHyp N R us es Kd Ke Kl lam → ∀ d : ℝ, |d| ≤ (N : ℝ) ^ (-(1 / 3) : ℝ) →
+      IntervalIntegrable (Gfun us es R d) volume 0 π ∧ IntervalIntegrable (Gfun us es R d) volume π (2 * π) ∧
+      (∫ θ in (0 : ℝ)..π, Gfun us es R d θ) ≤ K * ((N : ℝ) ^ (-(4 / 3) : ℝ) * Real.log (2 * N) / R) ∧
+      (∫ θ in π..(2 * π), Gfun us es R d θ) ≤ K * ((N : ℝ) ^ (-(4 / 3) : ℝ) * Real.log (2 * N) / R) := by
+  set Kj := π * (120 * Kd * Kl + 12 * (Kd + (Kd ^ 2 + Ke)) * Kl) + 42 * π ^ 2 / 5 * (Kd ^ 2 + Ke) * Kl with hKj
+  refine ⟨648 * Real.exp (Smax Kd Ke Kl) * (|Kj| + 6 * π), by positivity, fun {N R us es lam} h d hd => ?_⟩
+  have hpi := Real.pi_pos
+  have hN1 : 1 ≤ N := by have := h.hN; omega
+  obtain ⟨ha3, h3, h2', hq, -⟩ := cube_facts hN1
+  have hN0 : (0 : ℝ) < N := by exact_mod_cast hN1
+  have hN10 : (10 : ℝ) ≤ N := by exact_mod_cast h.hN
+  have hR := h.R_pos
+  have hlog1 : 1 ≤ Real.log (2 * N) := by
+    rw [Real.le_log_iff_exp_le (by positivity)]
+    have := Real.exp_one_lt_d9
+    nlinarith only [this, hN10]
+  have hE0 : 0 < Real.exp (Smax Kd Ke Kl) := Real.exp_pos _
+  -- conversion of the common bound
+  have hconv : 54 * Real.exp (Smax Kd Ke Kl) * (Kj + 6 * π) * ((N : ℝ)⁻¹ ^ 2 * (1 + Real.log (2 * N))) ≤
+      648 * Real.exp (Smax Kd Ke Kl) * (|Kj| + 6 * π) * ((N : ℝ) ^ (-(4 / 3) : ℝ) * Real.log (2 * N) / R) := by
+    have e1 : (N : ℝ)⁻¹ ^ 2 = (N : ℝ) ^ (-(4 / 3) : ℝ) * (N : ℝ) ^ (-(2 / 3) : ℝ) := by
+      rw [← Real.rpow_add hN0, show (-(4 / 3) : ℝ) + -(2 / 3) = -2 by norm_num, Real.rpow_neg hN0.le]
+      rw [show ((2 : ℝ)) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, inv_pow]
+    have e2 : (N : ℝ) ^ (-(2 / 3) : ℝ) ≤ 6 / R := by
+      rw [Real.rpow_neg hN0.le, ← one_div, div_le_div_iff₀ (by positivity) hR]
+      linarith [h.R_upper]
+    have hp : 0 ≤ (N : ℝ) ^ (-(4 / 3) : ℝ) := Real.rpow_nonneg hN0.le _
+    have hL2 : 1 + Real.log (2 * N) ≤ 2 * Real.log (2 * N) := by linarith
+    have hKj' : Kj + 6 * π ≤ |Kj| + 6 * π := by linarith [le_abs_self Kj]
+    have hlg0 : 0 ≤ Real.log (2 * N) := by linarith
+    have hA : (N : ℝ)⁻¹ ^ 2 * (1 + Real.log (2 * N)) ≤
+        (N : ℝ) ^ (-(4 / 3) : ℝ) * (6 / R) * (2 * Real.log (2 * N)) := by
+      rw [e1]
+      gcongr
+    have hB : 0 ≤ 54 * Real.exp (Smax Kd Ke Kl) * (Kj + 6 * π) := by
+      have : 0 ≤ Kj := by have := h.hKd; have := h.hKe; have := h.hKl; positivity
+      positivity
+    calc 54 * Real.exp (Smax Kd Ke Kl) * (Kj + 6 * π) * ((N : ℝ)⁻¹ ^ 2 * (1 + Real.log (2 * N)))
+        ≤ 54 * Real.exp (Smax Kd Ke Kl) * (Kj + 6 * π) *
+            ((N : ℝ) ^ (-(4 / 3) : ℝ) * (6 / R) * (2 * Real.log (2 * N))) := mul_le_mul_of_nonneg_left hA hB
+      _ ≤ 54 * Real.exp (Smax Kd Ke Kl) * (|Kj| + 6 * π) *
+            ((N : ℝ) ^ (-(4 / 3) : ℝ) * (6 / R) * (2 * Real.log (2 * N))) := by
+          gcongr
+      _ = _ := by field_simp; ring
+  have i1 := h.G_integral_le hd (a := 0) (b := π) le_rfl hpi.le (by linarith) (by linarith)
+  have i2 := h.G_integral_le hd (a := π) (b := 2 * π) hpi.le (by linarith) le_rfl (by linarith)
+  refine ⟨h.G_integrable d le_rfl hpi.le (by linarith), h.G_integrable d hpi.le (by linarith) le_rfl, ?_, ?_⟩
+  · exact i1.trans hconv
+  · exact i2.trans hconv
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.circle_main' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms circle_main
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE8
