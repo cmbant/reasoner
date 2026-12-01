@@ -175,17 +175,22 @@ lemma refl_sum (n j a : ℕ) (hj : 1 ≤ j) (hjn : j + 1 ≤ n) :
       ext k; simp only [Finset.mem_Icc, Finset.notMem_empty, iff_false]; omega
     rw [this]; simp only [Finset.sum_empty]; positivity
 
+/-- The constant of `out_sum`. -/
+noncomputable def outK (C0 B b : ℝ) : ℝ :=
+  4 * Real.exp (4 * C0) + (B ^ 2 / ((1 - 1 / (5 / 4 : ℝ) ^ b) ^ 2) + B ^ 2 / (((4 / 3 : ℝ) ^ b - 1) ^ 2))
+
+lemma outK_nonneg (C0 B b : ℝ) : 0 ≤ outK C0 B b := by unfold outK; positivity
+
 /-- **N1.**  The squared-width series outside the hole (see the module docstring). -/
 theorem out_sum {s s1 s2 s3 : ℝ → ℝ} {C0 B b amin x : ℝ} (hs : ScaleHyp s s1 s2 s3 C0) (ht : TailHyp s s1 B)
     (hl : LowerHyp s s1 b amin) (hb : 0 < b) (ha : 1 ≤ amin) (hx : xiStar < x) (n j : ℕ) (hn6 : 6 ≤ (n : ℝ))
     (hna : 2 * amin ≤ n) (hx1 : s ((n : ℝ) - 1 / 2) ≤ x) (hx2 : x ≤ s ((n : ℝ) + 1 / 2)) (hj : 1 ≤ j) :
-    ∃ K : ℝ, 0 ≤ K ∧
-      (∀ klow : ℕ, 2 ≤ klow → amin ≤ klow → j + 1 ≤ n →
+    (∀ klow : ℕ, 2 ≤ klow → amin ≤ klow → j + 1 ≤ n →
         ∑ k ∈ Finset.Icc klow (n - j - 1), s1 (k : ℝ) ^ 2 / (s (k : ℝ) - x) ^ 2 ≤
-          K * (1 / (j : ℝ) + 1 / ((klow : ℝ) - 1))) ∧
+          outK C0 B b * (1 / (j : ℝ) + 1 / ((klow : ℝ) - 1))) ∧
       Summable (fun m : ℕ => s1 ((n : ℝ) + j + 1 + m) ^ 2 / (s ((n : ℝ) + j + 1 + m) - x) ^ 2) ∧
       ∑' m : ℕ, s1 ((n : ℝ) + j + 1 + m) ^ 2 / (s ((n : ℝ) + j + 1 + m) - x) ^ 2 ≤
-        K * (1 / (j : ℝ) + 1 / (n : ℝ)) := by
+        outK C0 B b * (1 / (j : ℝ) + 1 / (n : ℝ)) := by
   have h54 : (1 : ℝ) < (5 / 4 : ℝ) ^ b := Real.one_lt_rpow (by norm_num) hb
   have h43 : (1 : ℝ) < (4 / 3 : ℝ) ^ b := Real.one_lt_rpow (by norm_num) hb
   set G1 : ℝ := 4 * Real.exp (4 * C0) with hG1
@@ -195,7 +200,9 @@ theorem out_sum {s s1 s2 s3 : ℝ → ℝ} {C0 B b amin x : ℝ} (hs : ScaleHyp 
   have hj0 : (0 : ℝ) < j := by exact_mod_cast hj
   have hn0 : (0 : ℝ) < n := by linarith
   have hn2 : (2 : ℝ) ≤ n := by linarith
-  refine ⟨G1 + Gf, by positivity, ?_, ?_⟩
+  have hK : outK C0 B b = G1 + Gf := rfl
+  rw [hK]
+  refine ⟨?_, ?_⟩
   · intro klow hk2 hkam hjn
     have hk2r : (2 : ℝ) ≤ klow := by exact_mod_cast hk2
     have hpt : ∀ k ∈ Finset.Icc klow (n - j - 1),
