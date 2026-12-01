@@ -330,6 +330,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Mid0
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4DerivK
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefSharp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNeg
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCancel
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidX
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
