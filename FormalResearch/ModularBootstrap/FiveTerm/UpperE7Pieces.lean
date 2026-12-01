@@ -18,11 +18,14 @@ open Set Filter Topology
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 
-open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.Special
 
 /-- `Esm2Reg` for a general family of functions (the quantitative content off a finite junk set containing `Bad7`). -/
-def PieceReg (ρ₂ : ℝ) (P : UpperParams) (Ce : ℝ) (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
-  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c → |d| ≤ 1 / 100 →
+def PieceReg (ρ₂ : ℝ) (P : UpperParams) (Ce Cs : ℝ) (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
+  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c →
+    (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
+    (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) →
+    |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
     ∀ lo : ℝ, xiStar - ρ₂ ≤ lo → lo ≤ xiStar → ∃ G D : ℝ → ℝ, ∃ B : Set ℝ, B.Finite ∧
       (∀ x ∈ Icc lo (xsplit P.toCutoffParams c), Bad7 P c x → x ∈ B) ∧
       (∀ x ∈ Icc lo (xsplit P.toCutoffParams c), HasDerivWithinAt G (D x) (Icc lo (xsplit P.toCutoffParams c)) x) ∧
@@ -30,20 +33,20 @@ def PieceReg (ρ₂ : ℝ) (P : UpperParams) (Ce : ℝ) (F : ℝ → ℝ → ℝ
       (∀ x ∈ Icc lo (xsplit P.toCutoffParams c), ¬ Bad7 P c x → G x = F c d x) ∧
       ∀ x ∈ Ioo lo (xsplit P.toCutoffParams c), x ∉ B → |F c d x| + |deriv (F c d) x| ≤ C₂ / c
 
-theorem esm2Reg_of_pieces {ρ₂ : ℝ} {P : UpperParams} {Ce : ℝ} (F₁ F₂ F₃ : ℝ → ℝ → ℝ → ℝ)
+theorem esm2Reg_of_pieces {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : ℝ} (F₁ F₂ F₃ : ℝ → ℝ → ℝ → ℝ)
     (hsplit : ∀ c d x : ℝ, ¬ Bad7 P c x → Esm2 P c d x = F₁ c d x + F₂ c d x + F₃ c d x)
-    (h₁ : PieceReg ρ₂ P Ce F₁) (h₂ : PieceReg ρ₂ P Ce F₂) (h₃ : PieceReg ρ₂ P Ce F₃) : Esm2Reg ρ₂ P Ce := by
+    (h₁ : PieceReg ρ₂ P Ce Cs F₁) (h₂ : PieceReg ρ₂ P Ce Cs F₂) (h₃ : PieceReg ρ₂ P Ce Cs F₃) : Esm2Reg ρ₂ P Ce Cs := by
   obtain ⟨C₁, c₁, hC₁, hc₁, H₁⟩ := h₁
   obtain ⟨C₂, c₂, hC₂, hc₂, H₂⟩ := h₂
   obtain ⟨C₃, c₃, hC₃, hc₃, H₃⟩ := h₃
   refine ⟨C₁ + C₂ + C₃, max (max c₁ c₂) c₃, by positivity,
-    le_trans hc₁ ((le_max_left _ _).trans (le_max_left _ _)), fun c d hc hH hd lo hlo1 hlo2 => ?_⟩
+    le_trans hc₁ ((le_max_left _ _).trans (le_max_left _ _)), fun c d hc hH hdisp heps hd hd3 lo hlo1 hlo2 => ?_⟩
   have hc1 : c₁ ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans hc
   have hc2 : c₂ ≤ c := ((le_max_right _ _).trans (le_max_left _ _)).trans hc
   have hc3 : c₃ ≤ c := (le_max_right _ _).trans hc
-  obtain ⟨G₁, D₁, B₁, hf₁, hB₁, hGD₁, hDc₁, hGE₁, hb₁⟩ := H₁ c d hc1 hH hd lo hlo1 hlo2
-  obtain ⟨G₂, D₂, B₂, hf₂, hB₂, hGD₂, hDc₂, hGE₂, hb₂⟩ := H₂ c d hc2 hH hd lo hlo1 hlo2
-  obtain ⟨G₃, D₃, B₃, hf₃, hB₃, hGD₃, hDc₃, hGE₃, hb₃⟩ := H₃ c d hc3 hH hd lo hlo1 hlo2
+  obtain ⟨G₁, D₁, B₁, hf₁, hB₁, hGD₁, hDc₁, hGE₁, hb₁⟩ := H₁ c d hc1 hH hdisp heps hd hd3 lo hlo1 hlo2
+  obtain ⟨G₂, D₂, B₂, hf₂, hB₂, hGD₂, hDc₂, hGE₂, hb₂⟩ := H₂ c d hc2 hH hdisp heps hd hd3 lo hlo1 hlo2
+  obtain ⟨G₃, D₃, B₃, hf₃, hB₃, hGD₃, hDc₃, hGE₃, hb₃⟩ := H₃ c d hc3 hH hdisp heps hd hd3 lo hlo1 hlo2
   set xs := xsplit P.toCutoffParams c with hxs
   have hBf : (B₁ ∪ B₂ ∪ B₃).Finite := (hf₁.union hf₂).union hf₃
   refine ⟨fun x => G₁ x + G₂ x + G₃ x, fun x => D₁ x + D₂ x + D₃ x, B₁ ∪ B₂ ∪ B₃, hBf, ?_, ?_, ?_, ?_, ?_⟩

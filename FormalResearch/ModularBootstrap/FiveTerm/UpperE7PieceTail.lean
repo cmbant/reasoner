@@ -196,13 +196,11 @@ lemma tail_D_bound {κ B l T0 S N nu c q g : ℝ} (hκ : 0 < κ) (hl : 0 < l) (h
   linarith
 
 /-- **`PieceReg` for `F_tail`** (given the site data; the radius `r` depends on `P`). -/
-theorem pieceReg_tail (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) (Ce : ℝ)
-    (hsite : ∃ Cs Cep c1 : ℝ, 0 ≤ Cs ∧ 0 ≤ Cep ∧ ∀ c : ℝ, c1 ≤ c → HeightHyps P Ce c →
-      (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3 : ℝ))) ∧
-      (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cep * lam c)) :
-    ∃ r : ℝ, 0 < r ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → PieceReg ρ₂ P Ce (pieceFTail P) := by
+theorem pieceReg_tail (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) (Ce Cs : ℝ) (hCs : 0 ≤ Cs) :
+    ∃ r : ℝ, 0 < r ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → PieceReg ρ₂ P Ce Cs (pieceFTail P) := by
   obtain ⟨r, hr0, hrξ, B, c1g, hB, hc1g, hgeo⟩ := window_geo P hν
-  obtain ⟨Cs, Cep, c1s, hCs, hCep, hsite'⟩ := hsite
+  obtain ⟨Cep, hCepdef⟩ : ∃ Cep : ℝ, Cep = Cs := ⟨Cs, rfl⟩
+  have hCep : 0 ≤ Cep := hCepdef ▸ hCs
   obtain ⟨c1l, hc1l, hlams⟩ := UpperE1.lam_le_of_large (ε := 1) (by norm_num)
   have hν0 := P.toCutoffParams.ν0_pos
   have hk := kTip_pos
@@ -212,15 +210,15 @@ theorem pieceReg_tail (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 1
   have hA00 : 0 ≤ A0 := by positivity
   refine ⟨r, hr0, fun ρ₂ hρ₂ => ?_⟩
   refine ⟨72 * T0 * A0 + 120 * kappaComb * B * T0 / P.toCutoffParams.ν0,
-    max (max (max 1 c1g) (max c1s c1l)) (max (2 / P.toCutoffParams.ν0) (12 * T0 * A0 + 1)),
+    max (max (max 1 c1g) c1l) (max (2 / P.toCutoffParams.ν0) (12 * T0 * A0 + 1)),
     by have := kappaComb_pos; positivity, (le_max_left (1 : ℝ) c1g).trans ((le_max_left _ _).trans (le_max_left _ _)), ?_⟩
-  intro c d hc hH hd lo hlo1 hlo2
+  intro c d hc hH hdisp heps0 hd hd3 lo hlo1 hlo2
   simp only [max_le_iff] at hc
-  obtain ⟨⟨⟨hc1, hcg⟩, hcs, hcl⟩, hcN, hcS⟩ := hc
+  obtain ⟨⟨⟨hc1, hcg⟩, hcl⟩, hcN, hcS⟩ := hc
   have hc0 : 0 < c := by linarith
   have hlam0 := lam_pos7 hc0
   have hlam1 : lam c ≤ 1 := hlams c hcl
-  obtain ⟨hdisp, heps⟩ := hsite' c hcs hH
+  have heps : ∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cep * lam c := hCepdef ▸ heps0
   obtain ⟨hN2, hgeo'⟩ := hgeo c hcg
   obtain ⟨hmono, hder, hcont, hge⟩ := hgeo' lo (by linarith) hlo2
   set N := Nsplit P.toCutoffParams c with hNdef
@@ -235,7 +233,7 @@ theorem pieceReg_tail (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 1
     rw [htc]; unfold tailConst
     have := mul_nonneg hCs hlam0.le
     have h2 : 0 ≤ (Cs * lam c) ^ 2 + Cep * lam c := by
-      have := mul_nonneg (by linarith [hsite'] : (0:ℝ) ≤ Cep) hlam0.le; positivity
+      have := mul_nonneg hCep hlam0.le; positivity
     positivity
   set S := tailBoundS (1 + K) Cs (lam c) Cep (2 / 5) with hSdef
   have h1K : (N : ℝ) ≤ ((1 + K : ℕ) : ℝ) := by

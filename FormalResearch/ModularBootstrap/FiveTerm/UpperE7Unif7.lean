@@ -37,9 +37,10 @@ set_option maxHeartbeats 1600000 in
 body holds for every `rs ∈ (0, r0]` for which some radius `ρ₂ ≥ rs` works for `Esm6` (`E7.6`).  Class: proved (modulo that hypothesis and `hdisp`, `hWenv` as in `e7Body_of_esm`). -/
 theorem e7Body_of_esm_unif : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : ℝ → ℝ, ∃ r0 : ℝ, 0 < r0 ∧ r0 < xiStar ∧
     ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ Ce Cs Cwe : ℝ, 0 ≤ Cs → 0 ≤ Cwe →
-    ∀ rs : ℝ, 0 < rs → rs ≤ r0 → (∃ ρ₂ : ℝ, rs ≤ ρ₂ ∧ Esm6 ρ₂ P Ce) → ∃ C c0 : ℝ, 0 ≤ C ∧ 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → HeightHyps P Ce c →
+    ∀ rs : ℝ, 0 < rs → rs ≤ r0 → (∃ ρ₂ : ℝ, rs ≤ ρ₂ ∧ Esm6 ρ₂ P Ce Cs) → ∃ C c0 : ℝ, 0 ≤ C ∧ 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → HeightHyps P Ce c →
       (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
-      ∀ d : ℝ, |d| ≤ 1 / 100 →
+      (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) →
+      ∀ d : ℝ, |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
       (∀ u : ℂ, ‖Wtip P c d u‖ ≤ Cwe * (1 + ‖u‖) ^ (-(3 / 2) : ℝ) * airyEnv u) → E7Body rs C P c d := by
   obtain ⟨νa, hνa, hνa10, Ka, ρa, hρa, hρaξ, hA⟩ := e7_assembly_unif
   obtain ⟨νb, hνb, hνb10, Kb, ρb, hρb, hρbξ, hB⟩ := e7_hb3_unif
@@ -67,7 +68,7 @@ theorem e7Body_of_esm_unif : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ �
   have hrsξ : rs < xiStar := lt_of_le_of_lt hrsa hρaξ
   refine ⟨max Ca C₁ + C₂, max (max (max c1a c1b) (max c₂ c1h)) (max (max c1w c1g) 2), by positivity, ?_, ?_⟩
   · exact le_max_of_le_right (le_max_right _ _) |>.trans' (by norm_num)
-  intro c hc hH hdisp d hd hWenv
+  intro c hc hH hdisp heps d hd hd3 hWenv
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hca, hcb⟩, ⟨hc2, hch⟩⟩, ⟨hcw, hcg⟩, hc2'⟩ := hc
   have hlo1 : xiStar - ρa ≤ xiStar - rs := by linarith
@@ -75,7 +76,7 @@ theorem e7Body_of_esm_unif : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ �
   have hXge : xiStar ≤ xsplit P.toCutoffParams c := by linarith [hxge c hcg]
   obtain ⟨E, hEc, hid, Z, hZfin, hξZ, hZd, hZsum, hnbZ, hEsmall⟩ :=
     hasm c hca hH d hd (xiStar - rs) (by linarith) (by linarith)
-  obtain ⟨Esm, hEsmC1, hEsmEq, hEsmB⟩ := hE6' c d hc2 hH hd (xiStar - rs) (by linarith) (by linarith)
+  obtain ⟨Esm, hEsmC1, hEsmEq, hEsmB⟩ := hE6' c d hc2 hH hdisp heps hd hd3 (xiStar - rs) (by linarith) (by linarith)
   obtain ⟨hb1, hb2⟩ := hEsmall Esm hEsmC1.continuous hEsmEq
   have hXiZ : ∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P.toCutoffParams c → x ∉ Z →
       (fun y => E y - Esm y) x = ∑ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), XiDet P c k x := fun x h1 h2 h3 => by

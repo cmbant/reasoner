@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Hb3
 /-!
 # FIVE-U package E7, part 71: `E7Body` from the smooth part `Esm`
 
-`Esm6 P Ce` is the E7.6 statement in the form `E7Body` needs: for `c` large, `|d| ≤ 1/100` and the window `[ξ_* - ρ₂, x_split]`
+`Esm6 P Ce` is the E7.6 statement in the form `E7Body` needs: for `c` large, `|d| ≤ 1/100`, `|d| ≤ c^{-1/3}`, the site data (displacement and `ε_u² ≤ C_s λ`) and the window `[ξ_* - ρ₂, x_split]`
 there is a `C¹` function `Esm` equal to `Esm2` on the window with `|Esm| + |Esm'| ≤ C₂/c`.  `e7Body_of_esm` combines `e7_assembly`
 (pointwise clauses and the exceptional set `Z`), `e7_hb3` (the integral clause) and `e7Body_of_split`.  The two remaining inputs
 are the displacement bound `site_data3` (`hdisp`) and the envelope of `W` (`E8` (i), `hWenv`), supplied as hypotheses.  Class: proved
@@ -25,18 +25,22 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Modular
 /-- **E7.6 in the form used by `E7Body`**: for `lo ≥ ξ_* - ρ₂` (the radius `ρ₂` is fixed before `P`), a `C¹` function equal to `Esm2` on the window
 off the junk set `Bad7` (Airy-zero points and sites, where `Esm2` takes `log 0 = 0` values and has a removable jump), with
 `|Esm| + |Esm'| ≤ C₂/c` on the window.  (Equality at every window point is false: `Esm2` is discontinuous at `-κσ̂ = a_k`.) -/
-def Esm6 (ρ₂ : ℝ) (P : UpperParams) (Ce : ℝ) : Prop :=
-  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c → |d| ≤ 1 / 100 →
+def Esm6 (ρ₂ : ℝ) (P : UpperParams) (Ce Cs : ℝ) : Prop :=
+  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c →
+    (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
+    (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) →
+    |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
     ∀ lo : ℝ, xiStar - ρ₂ ≤ lo → lo ≤ xiStar →
       ∃ Esm : ℝ → ℝ, ContDiff ℝ 1 Esm ∧
         (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → ¬ Bad7 P c x → Esm x = Esm2 P c d x) ∧
         ∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → |Esm x| + |deriv Esm x| ≤ C₂ / c
 
 theorem e7Body_of_esm : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs →
-    Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ ρ₂ Ce Cs Cwe : ℝ, 0 < ρ₂ → 0 ≤ Cs → 0 ≤ Cwe → Esm6 ρ₂ P Ce →
+    Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ ρ₂ Ce Cs Cwe : ℝ, 0 < ρ₂ → 0 ≤ Cs → 0 ≤ Cwe → Esm6 ρ₂ P Ce Cs →
     ∃ rs C c0 : ℝ, 0 < rs ∧ rs < xiStar ∧ 0 ≤ C ∧ 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → HeightHyps P Ce c →
       (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
-      ∀ d : ℝ, |d| ≤ 1 / 100 →
+      (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) →
+      ∀ d : ℝ, |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
       (∀ u : ℂ, ‖Wtip P c d u‖ ≤ Cwe * (1 + ‖u‖) ^ (-(3 / 2) : ℝ) * airyEnv u) → E7Body rs C P c d := by
   obtain ⟨νa, hνa, hνa10, Ka, hA⟩ := e7_assembly
   obtain ⟨νb, hνb, hνb10, Kb, hB⟩ := e7_hb3
@@ -62,7 +66,7 @@ theorem e7Body_of_esm : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km 
   refine ⟨rs, max Ca C₁ + C₂, max (max (max c1a c1b) (max c₂ c1h)) (max (max c1w c1g) 2), hrs0, hrsξ,
     by positivity, ?_, ?_⟩
   · exact le_max_of_le_right (le_max_right _ _) |>.trans' (by norm_num)
-  intro c hc hH hdisp d hd hWenv
+  intro c hc hH hdisp heps d hd hd3 hWenv
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hca, hcb⟩, ⟨hc2, hch⟩⟩, ⟨hcw, hcg⟩, hc2'⟩ := hc
   have hlo1 : xiStar - ρa ≤ xiStar - rs := by linarith
@@ -70,7 +74,7 @@ theorem e7Body_of_esm : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km 
   have hXge : xiStar ≤ xsplit P.toCutoffParams c := by linarith [hxge c hcg]
   obtain ⟨E, hEc, hid, Z, hZfin, hξZ, hZd, hZsum, hnbZ, hEsmall⟩ :=
     hasm c hca hH d hd (xiStar - rs) (by linarith) (by linarith)
-  obtain ⟨Esm, hEsmC1, hEsmEq, hEsmB⟩ := hE6' c d hc2 hH hd (xiStar - rs) (by linarith) (by linarith)
+  obtain ⟨Esm, hEsmC1, hEsmEq, hEsmB⟩ := hE6' c d hc2 hH hdisp heps hd hd3 (xiStar - rs) (by linarith) (by linarith)
   obtain ⟨hb1, hb2⟩ := hEsmall Esm hEsmC1.continuous hEsmEq
   have hXiZ : ∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P.toCutoffParams c → x ∉ Z →
       (fun y => E y - Esm y) x = ∑ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), XiDet P c k x := fun x h1 h2 h3 => by

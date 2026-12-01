@@ -17,7 +17,7 @@ open Set Filter Topology
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 
-open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.Special
 
 /-- A bound off a finite set propagates to a continuous extension. -/
 theorem win_bound_of_offB {a b K : ℝ} {G D Es : ℝ → ℝ} {B : Set ℝ} (hab : a < b) (hB : B.Finite)
@@ -43,8 +43,11 @@ theorem win_bound_of_offB {a b K : ℝ} {G D Es : ℝ → ℝ} {B : Set ℝ} (ha
   exact this
 
 /-- `Esm2Win` with the quantitative content stated off the (finite) junk set. -/
-def Esm2Reg (ρ₂ : ℝ) (P : UpperParams) (Ce : ℝ) : Prop :=
-  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c → |d| ≤ 1 / 100 →
+def Esm2Reg (ρ₂ : ℝ) (P : UpperParams) (Ce Cs : ℝ) : Prop :=
+  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c →
+    (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
+    (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) →
+    |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
     ∀ lo : ℝ, xiStar - ρ₂ ≤ lo → lo ≤ xiStar → ∃ G D : ℝ → ℝ, ∃ B : Set ℝ, B.Finite ∧
       (∀ x ∈ Icc lo (xsplit P.toCutoffParams c), Bad7 P c x → x ∈ B) ∧
       (∀ x ∈ Icc lo (xsplit P.toCutoffParams c), HasDerivWithinAt G (D x) (Icc lo (xsplit P.toCutoffParams c)) x) ∧
@@ -52,12 +55,12 @@ def Esm2Reg (ρ₂ : ℝ) (P : UpperParams) (Ce : ℝ) : Prop :=
       (∀ x ∈ Icc lo (xsplit P.toCutoffParams c), ¬ Bad7 P c x → G x = Esm2 P c d x) ∧
       ∀ x ∈ Ioo lo (xsplit P.toCutoffParams c), x ∉ B → |Esm2 P c d x| + |deriv (Esm2 P c d) x| ≤ C₂ / c
 
-theorem esm2Win_of_reg {ρ₂ : ℝ} {P : UpperParams} {Ce : ℝ} (hν : P.toCutoffParams.ν0 ≤ kTip / 10)
-    (h : Esm2Reg ρ₂ P Ce) : Esm2Win ρ₂ P Ce := by
+theorem esm2Win_of_reg {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : ℝ} (hν : P.toCutoffParams.ν0 ≤ kTip / 10)
+    (h : Esm2Reg ρ₂ P Ce Cs) : Esm2Win ρ₂ P Ce Cs := by
   obtain ⟨C₂, c₂, hC, hc₂, h⟩ := h
   obtain ⟨rg, hrg, c1g, hc1g, hg⟩ := UpperE1.xsplit_ge P.toCutoffParams hν
-  refine ⟨C₂, max c₂ c1g, hC, le_trans hc₂ (le_max_left _ _), fun c d hc hH hd lo hlo1 hlo2 => ?_⟩
-  obtain ⟨G, D, B, hBf, hBad, hGD, hDc, hGE, hbd⟩ := h c d ((le_max_left _ _).trans hc) hH hd lo hlo1 hlo2
+  refine ⟨C₂, max c₂ c1g, hC, le_trans hc₂ (le_max_left _ _), fun c d hc hH hdisp heps hd hd3 lo hlo1 hlo2 => ?_⟩
+  obtain ⟨G, D, B, hBf, hBad, hGD, hDc, hGE, hbd⟩ := h c d ((le_max_left _ _).trans hc) hH hdisp heps hd hd3 lo hlo1 hlo2
   have hX := hg c ((le_max_right _ _).trans hc)
   have hab : lo < xsplit P.toCutoffParams c := by linarith
   refine ⟨G, D, hGD, hDc, hGE, ?_⟩

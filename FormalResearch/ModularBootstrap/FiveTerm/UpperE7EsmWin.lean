@@ -23,18 +23,21 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Modular
 
 /-- **E7.6, window form** (radius `ρ₂` fixed before `P`): a function `G` (the continuous extension of `Esm2` over the junk set `Bad7`) with a
 one-sided derivative `D` continuous on the window, equal to `Esm2` off `Bad7`, and `|G| + |D| ≤ C₂/c`. -/
-def Esm2Win (ρ₂ : ℝ) (P : UpperParams) (Ce : ℝ) : Prop :=
-  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c → |d| ≤ 1 / 100 →
+def Esm2Win (ρ₂ : ℝ) (P : UpperParams) (Ce Cs : ℝ) : Prop :=
+  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHyps P Ce c →
+    (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
+    (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) →
+    |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
     ∀ lo : ℝ, xiStar - ρ₂ ≤ lo → lo ≤ xiStar → ∃ G D : ℝ → ℝ,
       (∀ x ∈ Icc lo (xsplit P.toCutoffParams c), HasDerivWithinAt G (D x) (Icc lo (xsplit P.toCutoffParams c)) x) ∧
       ContinuousOn D (Icc lo (xsplit P.toCutoffParams c)) ∧
       (∀ x ∈ Icc lo (xsplit P.toCutoffParams c), ¬ Bad7 P c x → G x = Esm2 P c d x) ∧
       ∀ x ∈ Icc lo (xsplit P.toCutoffParams c), |G x| + |D x| ≤ C₂ / c
 
-theorem esm6_of_win {ρ₂ : ℝ} {P : UpperParams} {Ce : ℝ} (h : Esm2Win ρ₂ P Ce) : Esm6 ρ₂ P Ce := by
+theorem esm6_of_win {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : ℝ} (h : Esm2Win ρ₂ P Ce Cs) : Esm6 ρ₂ P Ce Cs := by
   obtain ⟨C₂, c₂, hC, hc₂, h⟩ := h
-  refine ⟨C₂, c₂, hC, hc₂, fun c d hc hH hd lo hlo1 hlo2 => ?_⟩
-  obtain ⟨G, D, hD, hDc, hGe, hB⟩ := h c d hc hH hd lo hlo1 hlo2
+  refine ⟨C₂, c₂, hC, hc₂, fun c d hc hH hdisp heps hd hd3 lo hlo1 hlo2 => ?_⟩
+  obtain ⟨G, D, hD, hDc, hGe, hB⟩ := h c d hc hH hdisp heps hd hd3 lo hlo1 hlo2
   by_cases hle : lo ≤ xsplit P.toCutoffParams c
   · obtain ⟨g, hg, hgf, hgd⟩ := exists_contDiff_one_of_hasDerivWithinAt_Icc hle hD hDc
     refine ⟨g, hg, fun x h1 h2 hb => ?_, fun x h1 h2 => ?_⟩
@@ -46,10 +49,11 @@ theorem esm6_of_win {ρ₂ : ℝ} {P : UpperParams} {Ce : ℝ} (h : Esm2Win ρ�
 
 /-- **`e7Body_of_esm` with the window form of E7.6.** -/
 theorem e7Body_of_win : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs →
-    Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ ρ₂ Ce Cs Cwe : ℝ, 0 < ρ₂ → 0 ≤ Cs → 0 ≤ Cwe → Esm2Win ρ₂ P Ce →
+    Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ ρ₂ Ce Cs Cwe : ℝ, 0 < ρ₂ → 0 ≤ Cs → 0 ≤ Cwe → Esm2Win ρ₂ P Ce Cs →
     ∃ rs C c0 : ℝ, 0 < rs ∧ rs < xiStar ∧ 0 ≤ C ∧ 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → HeightHyps P Ce c →
       (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
-      ∀ d : ℝ, |d| ≤ 1 / 100 →
+      (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) →
+      ∀ d : ℝ, |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
       (∀ u : ℂ, ‖Wtip P c d u‖ ≤ Cwe * (1 + ‖u‖) ^ (-(3 / 2) : ℝ) * airyEnv u) → E7Body rs C P c d := by
   obtain ⟨νs, hνs, hν10, Km, h⟩ := e7Body_of_esm
   exact ⟨νs, hνs, hν10, Km, fun P hP hK hCI ρ₂ Ce Cs Cwe hρ hCs hCwe hW =>

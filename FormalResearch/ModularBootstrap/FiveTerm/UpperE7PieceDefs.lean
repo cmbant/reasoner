@@ -69,8 +69,8 @@ theorem pieceSplit (P : UpperParams) (c d x : ℝ) :
 
 
 /-- `Esm2Reg` from the three `PieceReg`s of the concrete pieces. -/
-theorem esm2Reg_of_concrete {ρ₂ : ℝ} {P : UpperParams} {Ce : ℝ} (h₁ : PieceReg ρ₂ P Ce (pieceFK P))
-    (h₂ : PieceReg ρ₂ P Ce (pieceFTau P)) (h₃ : PieceReg ρ₂ P Ce (pieceFTail P)) : Esm2Reg ρ₂ P Ce :=
+theorem esm2Reg_of_concrete {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : ℝ} (h₁ : PieceReg ρ₂ P Ce Cs (pieceFK P))
+    (h₂ : PieceReg ρ₂ P Ce Cs (pieceFTau P)) (h₃ : PieceReg ρ₂ P Ce Cs (pieceFTail P)) : Esm2Reg ρ₂ P Ce Cs :=
   esm2Reg_of_pieces _ _ _ (fun c d x _ => pieceSplit P c d x) h₁ h₂ h₃
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.esm2Reg_of_concrete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
