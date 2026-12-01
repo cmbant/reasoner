@@ -1,3 +1,11 @@
+### Run 20 (commits dbf51de4 + follow-up on `lean-fiveu-e7`; modules checked singly with `lake env lean`, guards ok; umbrella imports added; master 922cdd7b merged)
+| module | content |
+|---|---|
+| `UpperE7LogFexact` | `logFexact_c1`: absolute `rho, M`: for all P, c with 0<delta<1/4, |x-xi*|<rho: `log Fexact P c` is ContDiffAt 1 at x and |deriv| <= M (from `tipEnvelope`; `qTip`, `lgTip`, `yr_contDiffAt`, `continuousAt_deriv_of_contDiffAt`). Resolves run-19 blocker 1. |
+| `UpperE7AiryC1` | `airyPartK`, `airyPart_c1_zero` (u C1 at x0, u x0 = a_m, 1<=m<=K+1: C1 extension G equal to airyPartK K (u y) wherever u y is not a_1..a_{K+1}), `airyPart_c1_off`. |
+**Blocker 2 numerics (scripts `/home/user/scratch/e7num/esm_model.py`, `deriv.py`): Esm2 is NOT O(c^{-2/3}).** Model: delta->0 (Mc = c N exactly, tauHat = tau, hence sigmaHat = (cN)^{2/3}; heights 0 for k>2N; d=0; nu0=0.04), x>xi*, sigma-hat in {1.5, mid, 0.9 N^{2/3}}, c=100..1600. Esm2 ~ 1.3e-4 at c=1600, decays like c^{-5/3} (E(800)/E(1600)=3.13); dEsm2/dx ~ c^{-4/3} (c*|dE/dx| = 1.45, 1.17, 0.88, 0.60 for c=200,400,800,1600). tipE7 itself is ~ -1.4 c^{-2/3} (-0.0108 at c=1600), so the tip term cancels against the rest to O(c^{-5/3}) in the model; the transcription of Esm2 is consistent (an error would give O(1)). Caveat: delta-terms (dphi, R_delta, Psi) not modelled.
+**Next:** (3) derivative formulas for thetaPot/pairTail/wTail/Tred/Ks/tipE7 off Bad7; (4) em_sum_C1 with F(x,a)=langerK(x,chiTilde(a)); tail K->inf; (5) Airy part vs tip cancellation: in the model the cancelling object is Euler-Maclaurin of `sum_k 2 logT` vs the integral including the half-integer shifts and the Airy zero sum (`tip_exponent_eq`, `airyZero_linear_moment`); (6) assemble Esm2Reg, hence Esm2Win, esm2Win_of_reg; deliverable for `e7_of_win`: absolute rho2>0, nuS in (0,kTip/10].
+
 # FIVE-U E7 plan (Lemma C13 (1), `cts:sh-langer`): worktree reasoner-fiveu-e1, branch `lean-fiveu-e7`, files `FiveTerm/UpperE7*.lean`
 
 Statement: `def E7` (`UpperEstimates.lean` l.365-396).  Window `I = [x_-, x_split]`, `x_- = ξ_* - r_*`, `N = N_split`, `s = σ̂(x)`,
