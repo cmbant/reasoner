@@ -195,10 +195,10 @@ lemma tail_D_bound {κ B l T0 S N nu c q g : ℝ} (hκ : 0 < κ) (hl : 0 < l) (h
   have : 60 * κ * B * T0 * (2 / nu / c) = 120 * κ * B * T0 / nu / c := by ring
   linarith
 
-/-- **`PieceReg` for `F_tail`** (given the site data; the radius `r` depends on `P`). -/
-theorem pieceReg_tail (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) (Ce Cs : ℝ) (hCs : 0 ≤ Cs) :
-    ∃ r : ℝ, 0 < r ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → PieceReg ρ₂ P Ce Cs (pieceFTail P) := by
-  obtain ⟨r, hr0, hrξ, B, c1g, hB, hc1g, hgeo⟩ := window_geo P hν
+/-- **`PieceReg` for `F_tail`** on a window of radius `r` for which the window geometry holds (`WindowGeo P r B c1g`). -/
+theorem pieceReg_tail_of_geo (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) (Ce Cs : ℝ) (hCs : 0 ≤ Cs)
+    (r B c1g : ℝ) (hr0 : 0 < r) (hB : 0 < B) (hc1g : 1 ≤ c1g) (hgeo : WindowGeo P r B c1g) :
+    ∀ ρ₂ : ℝ, ρ₂ ≤ r → PieceReg ρ₂ P Ce Cs (pieceFTail P) := by
   obtain ⟨Cep, hCepdef⟩ : ∃ Cep : ℝ, Cep = Cs := ⟨Cs, rfl⟩
   have hCep : 0 ≤ Cep := hCepdef ▸ hCs
   obtain ⟨c1l, hc1l, hlams⟩ := UpperE1.lam_le_of_large (ε := 1) (by norm_num)
@@ -208,7 +208,7 @@ theorem pieceReg_tail (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 1
   have hT00 : 0 ≤ T0 := by positivity
   set A0 : ℝ := kTip ^ (-(2 / 3) : ℝ) * (2 / P.toCutoffParams.ν0) ^ (1 / 3 : ℝ) with hA0
   have hA00 : 0 ≤ A0 := by positivity
-  refine ⟨r, hr0, fun ρ₂ hρ₂ => ?_⟩
+  refine fun ρ₂ hρ₂ => ?_
   refine ⟨72 * T0 * A0 + 120 * kappaComb * B * T0 / P.toCutoffParams.ν0,
     max (max (max 1 c1g) c1l) (max (2 / P.toCutoffParams.ν0) (12 * T0 * A0 + 1)),
     by have := kappaComb_pos; positivity, (le_max_left (1 : ℝ) c1g).trans ((le_max_left _ _).trans (le_max_left _ _)), ?_⟩
@@ -341,6 +341,19 @@ theorem pieceReg_tail (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 1
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tail_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms tail_pointwise
+
+/-- **`PieceReg` for `F_tail`, uniform**: an absolute radius `r` and range `ν₀ ≤ ν_s`, for all `Ce` and `Cs ≥ 0` (the site data
+enters through the hypotheses of `PieceReg`). -/
+theorem pieceReg_tail : ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
+    ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceReg ρ₂ P Ce Cs (pieceFTail P) := by
+  obtain ⟨r, hr0, -, hU⟩ := window_geo_unif
+  refine ⟨r, hr0, kTip / 10, by have := kTip_pos; positivity, fun ρ₂ hρ₂ P hP Ce Cs hCs => ?_⟩
+  obtain ⟨B, c1g, hB, hc1g, hgeo⟩ := hU P hP
+  exact pieceReg_tail_of_geo P hP Ce Cs hCs r B c1g hr0 hB hc1g hgeo ρ₂ hρ₂
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.pieceReg_tail_of_geo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pieceReg_tail_of_geo
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.pieceReg_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
