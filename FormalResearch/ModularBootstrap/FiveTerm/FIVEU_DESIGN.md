@@ -407,6 +407,9 @@ to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` 
 
 ## 5. Findings on the paper
 
+* **C13 (3), Mid cells near `N_split` (proof gap, repair adopted; A4 runs 10-11).** The `C_I`-buffer argument ("`C_I` sufficiently large gives `g(t) > 0`") does not close on cells `n` near `N`: the buffer jump at `N` (bullet below) costs `O_{C_I,C_buf}(c'^{-1}log c'/(|n-N|+1))` relatively, with a constant affine in `C_I` (Lean: `C' = a(P_0) C_I + b(P_0)`, slope not small), so `C_I ≥ C + C'` is circular. Mathematically the slope is `≍ W_N ≍ (ν_0/k_tip)^{2/3}` (small for `ν_0` small), but extracting that needs tracked constants through E8. Adopted repair: for `3N/4 < n ≤ N` compare instead with the **sharp (`C_buf`) comb**: the window product is monotone in the heights and `η♯_k² ≤ η_k²` for `k ≤ N` (`coshm1_ge_II`), so `W` is bounded below by the comb with weight `ρη♯²` on both sides of `N` (no jump), whose bracket is `coshm1II` with gain `C_buf R c'^{-1}log c'`; the comparison then needs only `C_buf ≥ C_b(P_0)` (as in Region II). Cells `n ≤ 3N/4` keep the `C_I` argument, where the jump term is `O(C'/(ν_0 c'))·c'^{-1}log c'`, negligible. TeX C13 (3) should state this split (paper fix pending).
+
+
 * **Amendment 3 (E7 shell).** `E7` now uses `UniformEstBuf`, with every bound carrying the second constant `C'` (after `P`). Reason (E7 runs 10-11): the site heights `η_k` depend on `(C_buf, C_I, n_0)` (`E1`'s height constant is chosen after `P`), and on cells `n ≤ n_1(n_0)`, where the E8 bridge weight is not exact, `|Ξ|` is bounded absolutely by `C λ n_0^{1/3}`. Consumers need only `c ≥ c_0(P)` (A4: `|E_win| ≤ log 2` and relative errors `→ 0`; A5: `CV` at a fixed `P`). TeX `cts:sh-langer` writes `C` without saying which parameters it depends on; it should read `O_{C_I,C_buf,n_0}` (suspicion, to be confirmed when the integral clause is done).
 
 
