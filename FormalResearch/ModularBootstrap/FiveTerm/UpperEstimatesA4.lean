@@ -104,9 +104,13 @@ the cell instead of the node (`ς = ξ`); C13 (3), bullet 2, the displayed `h_0 
 in the `W`-variable, line 1140).  For `v` in cell `n`, `n_0 < n ≤ N_split`, `d` in the shell range:
 `Re W_D^tip(-v; d) ≥ (Ai(-v)² (v - |a_1| - d)/(v - |a_1|)² + ½ AbaseWtip d v · coshm1_n) (1 - cellRelErr)`,
 that is `A_base(v) [sin²(πξ) + ½ (cosh(2πη_n) - 1)] (1 - err)` (`AbaseWtip`, `cellRelErr`).
-`C` absolute, `C'` after `P`.  Deviations: see the module docstring (cells, `sin²` replaced by `Ai²`, `|ξ|/n`, lower bound only). -/
+`C` absolute, `C'` after `P`.  Deviations: see the module docstring (cells, `sin²` replaced by `Ai²`, `|ξ|/n`, lower bound only). 
+The guards `|a_1| + d ≤ v` and `0 ≤ coshm1` (both true on the Mid cells, where A4 consumes the floor) make the statement
+monotone in `(C, C')`, which `UniformEstBuf.and` needs (A4 run 8).
+-/
 def E8cellMid (_rs C C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
   ∀ n : ℕ, P.n0 < n → n ≤ Nsplit P.toCutoffParams c → ∀ v : ℝ, AiryCell n v →
+    |airyZero 1| + d ≤ v → 0 ≤ coshm1 P c n →
     (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
         1 / 2 * AbaseWtip d v * coshm1 P c n) * (1 - cellRelErr C C' P c n v) ≤
       (Wtip P c d ((-v : ℝ) : ℂ)).re

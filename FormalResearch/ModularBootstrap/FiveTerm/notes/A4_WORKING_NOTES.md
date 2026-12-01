@@ -216,31 +216,31 @@ Proved, all guarded `[propext, Classical.choice, Quot.sound]`, no sorry, modules
   `LowCore := ∃ R, 0<ν0max ∧ ∀ P0 ok0, ∀ n0s ≥ 2, ∃ CIlow, ∀ P over P0, R.ok P → P.n0 = n0s → CIlow ≤ P.CI → ∀ D>0, ∃ cmin, ∀ c ≥ cmin, ∀ d, |d|≤…, ∀ x, chi1 ≤ x → x ≤ xsplit → (|a1|+|a2|)/2 ≤ κσ̂ x → κσ̂ x ≤ (|a_{n0s}|+|a_{n0s+1}|)/2 → ĥ ≤ u`.
   Quantifier order vs A4Core: C (E8cellLow), K, Cτ, cS, C_E4 depend on P0 only; CIlow on n0s; commits 78efea93 + this.  CIlow is a function of n0s chosen AFTER the Mid n0^* (so C_I^{low} := max(ciLow(n0^*), Mid's C_I)); no circularity because K, C, cS, Cτ do not depend on C_I.
 
-## Status after run 7 / next steps (rewritten in place)
-Run 7 (branch `lean-fiveu-a4`; commits 046cebc7, 9ec03897, 719a4d6b and the one after): the building blocks of `E8cellMid`.  All guarded, built.
-* ROUTE DECISION (phase-free, no `p_Ai`, no `Bi`): `Ai(-v)²/sin²(πς) ≥ (1-err)/(π√v)` with `ς = (|a_n|-v)/σ`, `σ = κ s'(n)`:
-  `UpperA4AiryPt.airy_pt_lower` (`t0 = r²` a zero, `h = v - t0`, `|h| r ≤ 2`): `(1 - C(r^-6 + |h|/r²)) sin²(π h Ai'(a_n)²)/(π√v) ≤ Ai(-v)²`.
-  Proof: variation of constants `D(c) = f(c) - f'(0) sin(rc)/r = ∫_0^c -s f(s) sin(r(c-s))/r ds` (`dev_eq`, `dev_bound`: `|D| ≤ L c⁴`, `|f(s)| ≤ L|s|` by MVT and
-  the envelope `Ai'(-v)² ≤ K√v` from the energy asymptotic), `|sin x| ≥ |x|/5` on `|x| ≤ 2`, and `|π Ai'(a_n)² - r| ≤ Ce r^-5` (energy at the zero).
-  `UpperA4MidAiry.airy_cell_amp` (n ≥ n1, `v ∈ AiryCell n`, `σ>0`, `|σ Ai'(a_n)² - 1| ≤ θ ≤ 1/4`): `(1 - C(n^-2 + |v-|a_n|| n^{-2/3} + θ)) sin²(π(|a_n|-v)/σ)/(π√v) ≤ Ai(-v)²`;
-  `cell_hr` (|v-|a_n|| √|a_n| ≤ 1.81 on the Voronoi cell, n ≥ 10).  With `θ = Ca n^-2` from `inv_airyAi'_sq_close` (hinv).
-* `UpperA4MidComb.comb_pt_lower`: `pair_drift` at a point x of the CURVE cell `s(n-1/2) ≤ x ≤ s(n+1/2)` (one-sided: comb pair-sum ≤ log-sum over k≠n + C(Wb/n + ΣJ/m²));
-  `UpperA4MidCombAiry.comb_pt_airy` same for `s = airySite`, `x = v/κ`, `σ = κ airySite1 n`, `W = w n/σ²`, `ς = (|a_n|-v)/σ`, terms `ε_k²/(-v - a_k)²`.
-* `UpperA4MidEuler.pairProd_gap`: `Eul(ς,W) ≤ pairProd ς W M · exp(2W/(M-3/4))` (|ς| ≤ 3/4, ς ∉ ℤ, M ≥ 1);
-  `UpperA4MidGlue`: `prod_erase_exp` (`∏_{[2,L]}(1+a_k) = (1+a_n) exp(Σ_{k≠n} log)`), `exp_sum_pair`, `euler_glue` (`Eul · exp(-2W/(M-3/4)) ≤ (1+W/ς²) exp P`).
-* `UpperA4MidSinh.sinh_sq_cmp`: `(1-4δ) sinh²(πη) ≤ sinh²(π√W)` if `W ≥ (1-δ)η²`, `0<η≤1/4`; `UpperA4MidAlg.mid_alg`: the final combination of the four relative errors
-  (Airy `ea`, width `ew`, comb `Ec`, defect `ρ`): `(1 - (ea+ew+Ec+ρ))(Q+Y') ≤ Rw` from `Rw = Q Pr(1+R)`, `Eul e^{-Ec} ≤ Pr`, `Q + (1-ea)Y ≤ Eul Q`, `(1-ew)Y' ≤ Y`.
-* `UpperA4MidProd.comb_prod_pt`: `Eul · exp(-Ec) ≤ ∏_{k∈[2,L]}(1+ε_k²/(-v-a_k)²)` (comb_pt_airy + prod_erase_exp + euler_glue; hyps: curve-cell, `ε_n² = w n`, `ς∉ℤ`, `|ς|≤3/4`, jump data as `cell_low`).
-* `UpperA4MidChain.mid_chain`: data-free chain from `Re W = A2·pref·(Pr(1+R))`, `Eul e^{-Ec} ≤ Pr`, `(1-ea) sin²πς/(π√v) ≤ A2`, `W ≥ (1-δ)η²`, `coshm1 = 2sinh²πη` to `(1-(ea+4δ+Ec+ρ))(Ai² pref + ½(v^{-1/2}/π pref) coshm1) ≤ Re W`.
-STILL TO DO for `E8cellMid` (in this order; items 1 is now only PLUMBING: the data lemmas of `cell_low` (hJ, hex0, hW3, hWc, hrho) copied, then `wtip_pt_factor`+`pt_defect_le` → `comb_prod_pt` → `airy_cell_amp` → `mid_chain`):
- 1. `mid_pt_core` (analogue of `cell_low` at a point; hypotheses = `cell_low`'s data list, plus `v`): chain
-    `wtip_pt_factor` (L=2N, S from `pt_defect_le`; `Re W = Q·(Pr(1+R))`, `Q = Ai² pref`) → `prod_erase_exp` with `a_k = ε_k²/(-v-a_k)²` → `comb_pt_airy` (M = n/3, J from hJ/hex0 exactly as in `cell_low`) →
-    `euler_glue` (center term `1 + ε_n²/(v-|a_n|)² = 1 + W/ς²` since `w n = ε_n²`) → `Pr ≥ Eul exp(-Ec)`, `Ec = Cc(Wb/n + ΣJ/m²) + 2W/(M-3/4)`;
-    `Q + (1-ea)Y ≤ Eul Q` from `airy_cell_amp` (needs `ς ∉ ℤ` i.e. v ≠ |a_n|, `|ς| ≤ 3/4`, `pref ≥ 0`); `Y' ≥ ...` from `sinh_sq_cmp` with `W ≥ (1-δ)η²` (`rho_alg`: `W/η² = t1²/(q²σ²)`);
-    `½ coshm1 = sinh²(πη)` (`cosh_two_pi_eta`, `cosh_sub_one_eq`).  Errors: `Ec ≤ C(λ n^{-1/3} + ε + λ n^{2/3}/(n-n0) + C'ε/(N-n+1))`, `W/(M-3/4) ≤ C λ n^{-1/3}` (Wb ≤ 3C1 λ n^{2/3}).
- 2. CELL MISMATCH (new, real): the Voronoi cell of `AiryCell n` is not inside the curve cell `[s(n-1/2), s(n+1/2)]` of `pair_drift`; `|s(n+1/2) - (s n + s(n+1))/2| ≤ C0 s1/(8n)` (from `|s2| ≤ C0 s1/a`), so `ς_n ∈ [-1/2-C0/(8n), 1/2+C0/(8n)]`.
-    Fix: split on `x ≤ s(n+1/2)` / `x ≥ s(n-1/2)`; in the overflow region apply the point lemma with centre `n±1` (then `|v-|a_{n±1}|| ≳ gap/2 ≥ c n^{-1/3}`, so `O(1/n)` changes of `W_n`, `ς` are absorbed by `|v-|a_n|| n^{-2/3}` in `cellRelErr`; `W_{n±1}/W_n = 1+O(1/n)` by `WeightHyp`+`ScaleHyp` `ratio_bounds`).
- 3. node `v = |a_n|` by continuity (as `UpperA4Low.low_floor`), `v` in no-zero case only above (`wtip_pt_factor` needs `-v ≠ a_k`).
- 4. shell `e8cellMid : UniformEstBuf E8cellMid` (as `UpperA4LowShell.e8cellLow`, data from `site_data3`, `bridge_global`, `epsU_eq`, `chiTilde_scaleHyp`, `taper_deriv`, `E1` per-k bounds `hper` as in the E8 shell that calls `cl5_core`), constants: `C` absolute, `C'` as `cl5_core`.
- 5. `e8cell : E8cell` from the three via `UniformEstBuf.and` (First, Low, Mid are monotone in C: First needs `C ≥` const; Low is `C⁻¹`-form, monotone; Mid `(1 - cellRelErr)`-form is antitone in C (a larger `C` weakens the claim), so all three are monotone in the right direction: check `UniformEstBuf.and` hypotheses).
-Lead note: `Cpre ≥ c_0` (`UpperA4CpreLower.cpre_lower`) is done by another agent; not in this run.
+## Status after run 8 / next steps (rewritten in place)
+Run 8 (branch `lean-fiveu-a4`; commits 7a16a4f3, then the |ς| and overflow-interface commits, cabe3929 = mid_node).  All guarded, built, imported after `UpperA4MidProd`.
+* `UpperA4MidCellComb.comb_prod_cell`: `comb_prod_pt` with the jump bookkeeping of `comb_cell_low` (hex, hex0, hJ; `J_f` piecewise):
+  `Eul(ς,W) exp(-(Cc(Wb/n + 2Jb/(N-n+1) + 2J0/(n-n0)) + 12Wb/n)) ≤ ∏_{k∈[2,2N]}(1+ε_k²/(-v-a_k)²)` (n ≥ max n1 11).
+* `UpperA4MidCore.mid_pt_core` (hypotheses = `cell_low`'s data list, `hΛ` gate now `≤ 1/2`, plus `AiryCell n v`, `v ≠ |a_n|`, `0 ≤ v-|a_1|-d`):
+  `∃ n1 A B B0 Ea ≥ 0, ∀ ..., (1 - (A(n^-2+λn^{-1/3}+ε) + Ea|v-|a_n||n^{-2/3} + B Cθ(ε+N^-2)/(N-n+1) + B0 λn^{2/3}/(n-n0) + Eov)) ·
+  (Ai(-v)² pref + ½ AbaseWtip d v · coshm1 P c n) ≤ Re Wtip(-v)`.  Chain: `pt_defect_le` → `wtip_pt_factor` (S = 4Kε, ρ = 8Kε) →
+  `comb_prod_cell` → `airy_cell_amp` (θ = 2Cₐn^-2) → `rho_alg` (δ = 8(Ax+Ay)) → `mid_chain`.  Helpers: `cell_ne`, `coshm1_eq_sinh`, `varsigma_not_int`,
+  `sin_ne_zero_of_not_int`, `comb_shift`.  |ς| ≤ 3/4 is DERIVED (`ScaleHyp.varsigma_le`, n ≥ 3C0+2 inside n1) for the clamped point.
+  **Overflow interface (new)**: the comb is taken at a point `v'` of the CURVE cell (`hx1 hx2`, `v' ≠ |a_n|`) with
+  `hshift : Eul(ς_v)·Pr(v') ≤ e^{Eov}·Eul(ς_{v'})·Pr(v)` and `|ς_v| ≤ 3/4`; the error gains `+ Eov`.  In-cell: `v' = v`, `Eov = 0`, `hshift` is `le_of_eq`.
+* `UpperA4MidNode.mid_node`: the node `z=|a_n|` from the floor on `(z, z+g)` (continuity of both sides), any `E0 Ea q K`.
+CELL MISMATCH — what the library actually gives (task 2, NOT done): `ScaleHyp` has only `|s2| ≤ C0 s1/a` (no sign), so Voronoi `AiryCell n` and the curve cell
+`[κ s(n-½), κ s(n+½)]` differ by `≤ C σ/n` on BOTH sides in general.  Plan (cheaper than centre shift `n±1`, no `coshm1(n±1)/coshm1(n)` ratio, no change to `airy_cell_amp`,
+which keeps centre `n`, `v ∈ AiryCell n`): clamp `v' = clamp(v, κ s(n-½), κ s(n+½))`, `|v - v'| ≤ Cσ/n`.  Needed new lemma `prod_shift`:
+`Pr(v') ≤ exp(C(W_b/n + A_far...))·Pr(v)`: per factor `log((1+u)/(1+u')) ≥ -|u-u'|`, `u = ε_k²/(v-a_k)²`, `|u-u'| ≤ u·(2|v-v'|/dist_k+...)`, `dist_k ≥ c|k-n|σ` (`ScaleHyp.dist_left/right` at the clamped
+point, `|v-a_n|≥ ~σ/2` for k=n since the overflow is near `ς=±1/2`), sum `Σ ε_k²/dist_k³` bounded by `C(W_b/σ + far)`; plus `|sin²πς_v - sin²πς_{v'}| ≤ π|ς_v-ς_{v'}| ≤ C/n` with `sin² ≥ 1/2`
+(so `Eul(ς_v) ≤ (1+C/n)Eul(ς_{v'})`).  `Eov = C/n` is absorbed by `Ea|v-|a_n||n^{-2/3}` only if the overflow region has `|v-|a_n|| ≥ cσ` (true: `ς≈±1/2`) — use `n^{-1} ≲ |v-|a_n|| n^{-2/3}` there (σ ≍ n^{-1/3}), or put it in `C n^{-2}`... NOTE `C/n` is NOT in `C n^{-2}`; it must go to the `δv` term.
+The node itself is interior to the curve cell (`κ s(n)`), so `mid_node` + `mid_pt_core` with `v'=v` cover a right neighbourhood of the node.
+STILL TO DO (in order): (2) `prod_shift` + overflow lemma `mid_pt_ov` (clamped), geometry `|κ s(n±½) - m_{n}|`, `|ς_v|≤3/4` on the Voronoi cell;
+(4) shell `e8cellMid`: copy `UpperE8Cl5.e8cl5P` (same data list as `cl5_core`: `hdat, hdisp, hAe, hS5, hS1, hper, ...`; `slot_low` with `a=n^-2, b=λn^{-1/3}, e=ε, J, H=0, q=N^-2 ≤ Kn ε`; `Ea|v-|a_n||n^{-2/3}` into `C δv`), cells `n < n1` crude (`C ≥ n1²`, then `1 - cellRelErr ≤ 0`, needs `Re W ≥ 0`: `wtip_pt_factor` off-nodes + continuity);
+(5) `e8cell` via `UniformEstBuf.and` (monotonicity in C: First needs `C ≥`, Low is `C⁻¹`-form, Mid `(1-cellRelErr)` antitone in C) — not checked yet;
+(6) prefactor bridge (α).
+Lead note: `Cpre ≥ c_0` (`UpperA4CpreLower.cpre_lower`) is done by another agent.
+CONTRACT ISSUE for `e8cell` (task 5, checked in run 8): `UniformEstBuf.and` needs each conjunct monotone in `(C, C')` for ALL `d`, `P`, `c ≥ 1`.  `E8cellFirst` (guard `|a_1|+d ≤ v`) and `E8cellLow` are monotone.
+`E8cellMid` is NOT: `(B)(1 - cellRelErr C C')` with `B = Ai² pref + ½ AbaseWtip coshm1` is antitone in `C` only if `B ≥ 0`, which fails for `pref < 0` (`v < |a_1| + d`, `d` unrestricted in the `_mono` lemma)
+or `coshm1 < 0` (no hypothesis).  Either (a) lead adds guards `|airyZero 1| + d ≤ v → 0 ≤ coshm1 P c n →` to `E8cellMid` (consumer has both; then monotone), or (b) the Mid shell is proved in a
+"`∀ C ≥ C_min`" form (my proof has `B ≥ 0` from the shell data `|d| ≤ D`, `hper`) and merged by a custom `and`.  Option (a) is one line in `UpperEstimatesA4.lean` (lead-only).
