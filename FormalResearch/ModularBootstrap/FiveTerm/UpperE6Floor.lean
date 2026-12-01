@@ -24,10 +24,10 @@ open FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 /-- **The pointwise floor** `u(x) e^{cL(x)} ≥ ‖F_δ(iy(x))‖ · X` from `X ≤ r_e e^{-Θ(x)}`, `r_e = B_{D,e}(x) ≥ 0`. -/
-theorem floor_of_comparison (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 0 ≤ epsPrime P c k)
-    (h8 : ∀ k, epsPrime P c k ≤ 1 / 8) (hδ0 : 0 < delta P.toCutoffParams c) (hδ1 : delta P.toCutoffParams c < 1 / 4)
-    {x : ℝ} (hxi : xiStar ≤ x) (hx : chi1 P.toCutoffParams c d < x) (e : ℕ → ℝ) (he0 : ∀ k, 0 ≤ e k)
-    (hele : ∀ k, e k ≤ epsPrime P c k) {X : ℝ}
+theorem floor_of_comparison (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrime P c k)
+    (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) (hδ0 : 0 < delta P.toCutoffParams c) (hδ1 : delta P.toCutoffParams c < 1 / 4)
+    {x : ℝ} (hxi : xiStar ≤ x) (hx : chi1 P.toCutoffParams c d < x) (e : ℕ → ℝ) (he0 : ∀ k, 2 ≤ k → 0 ≤ e k)
+    (hele : ∀ k, 2 ≤ k → e k ≤ epsPrime P c k) {X : ℝ}
     (hcore : ∀ r : ℝ, BDw P c d e (x : ℂ) = (r : ℂ) → X ≤ r * Real.exp (-thetaPot P.toCutoffParams c x)) :
     ‖fDelta Gout (delta P.toCutoffParams c) (Complex.I * (yOfX x : ℂ))‖ * X ≤
       uProf P c d x * Real.exp (c * Lfun x) := by

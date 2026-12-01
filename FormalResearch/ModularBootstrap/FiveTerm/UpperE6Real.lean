@@ -101,12 +101,12 @@ lemma chi1_nn (P : CutoffParams) (c d : ℝ) : 0 ≤ chi1 P c d := by
 /-- On `x > χ'_1` the value of the comb is a real number `T_{χ'_1}(x) · r ≥ 0`, and it is monotone in the widths:
 `e ≤ e'` (both in `[0, 1/8]`) gives `BDw e (x) ≤ BDw e' (x)`. -/
 theorem bdw_real_mono (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (e e' : ℕ → ℝ)
-    (h0 : ∀ k, 0 ≤ e k) (hee : ∀ k, e k ≤ e' k) (h8 : ∀ k, e' k ≤ 1 / 8) {x : ℝ}
+    (h0 : ∀ k, 2 ≤ k → 0 ≤ e k) (hee : ∀ k, 2 ≤ k → e k ≤ e' k) (h8 : ∀ k, 2 ≤ k → e' k ≤ 1 / 8) {x : ℝ}
     (hx : chi1 P.toCutoffParams c d < x) :
     ∃ r r' : ℝ, 0 ≤ r ∧ r ≤ r' ∧ BDw P c d e (x : ℂ) = (r : ℂ) ∧ BDw P c d e' (x : ℂ) = (r' : ℂ) := by
   obtain ⟨p, p', hp0, hpp, hp, hp'⟩ := pairProd_real_mono
     (fun j => chiTilde P.toCutoffParams c ((j + 2 : ℕ) : ℝ)) (fun j => e (j + 2)) (fun j => e' (j + 2))
-    (fun _ => chiTilde_nn ..) (fun j => h0 _) (fun j => hee _) (fun j => h8 _)
+    (fun _ => chiTilde_nn ..) (fun j => h0 _ (by omega)) (fun j => hee _ (by omega)) (fun j => h8 _ (by omega))
     (by simpa only [neg_mul] using summable_exp_neg_pi_chiTilde P.toCutoffParams hc) x
   set t : ℝ := Real.tanh (π * (x - chi1 P.toCutoffParams c d) / 2) *
     Real.tanh (π * (x + chi1 P.toCutoffParams c d) / 2) with ht
@@ -119,7 +119,7 @@ theorem bdw_real_mono (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (e e' :
 /-- **Comparison of `B_D` with a comb of smaller widths** (the step "replacing the heights can only decrease `B_D(x)`" of
 the proof of C12 (1)): if `0 ≤ e_k ≤ ε'_k ≤ 1/8` then on `x > χ'_1` both values are real and `BDw e (x) ≤ B_D(x)`. -/
 theorem bd_ge_comparison (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (e : ℕ → ℝ)
-    (h0 : ∀ k, 0 ≤ e k) (hle : ∀ k, e k ≤ epsPrime P c k) (h8 : ∀ k, epsPrime P c k ≤ 1 / 8) {x : ℝ}
+    (h0 : ∀ k, 2 ≤ k → 0 ≤ e k) (hle : ∀ k, 2 ≤ k → e k ≤ epsPrime P c k) (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) {x : ℝ}
     (hx : chi1 P.toCutoffParams c d < x) :
     ∃ r r' : ℝ, 0 ≤ r ∧ r ≤ r' ∧ BDw P c d e (x : ℂ) = (r : ℂ) ∧ BD P c d (x : ℂ) = (r' : ℂ) :=
   bdw_real_mono P hc d e (epsPrime P c) h0 hle h8 hx
@@ -127,11 +127,11 @@ theorem bd_ge_comparison (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (e :
 /-- **The profile on the real axis** (`S0`): for `x > χ'_1` (and `0 ≤ ε' ≤ 1/8`) `B_D(x) = r' ≥ 0` is real and
 `u(x) = Re(ℰ_δ(x)) · r'`, `u = uProf = Re h_0`, so `u e^{c'L}` is `Re ℰ_δ(x) e^{c'L(x)}` times the nonnegative real
 comb value. -/
-theorem uProf_eq (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 0 ≤ epsPrime P c k)
-    (h8 : ∀ k, epsPrime P c k ≤ 1 / 8) {x : ℝ} (hx : chi1 P.toCutoffParams c d < x) :
+theorem uProf_eq (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrime P c k)
+    (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) {x : ℝ} (hx : chi1 P.toCutoffParams c d < x) :
     ∃ r : ℝ, 0 ≤ r ∧ BD P c d (x : ℂ) = (r : ℂ) ∧
       uProf P c d x = (EeExt (delta P.toCutoffParams c) (x : ℂ)).re * r := by
-  obtain ⟨r, r', hr0, hrr, -, hr'⟩ := bdw_real_mono P hc d (epsPrime P c) (epsPrime P c) h0 (fun _ => le_rfl) h8 hx
+  obtain ⟨r, r', hr0, hrr, -, hr'⟩ := bdw_real_mono P hc d (epsPrime P c) (epsPrime P c) h0 (fun _ _ => le_rfl) h8 hx
   have hBD : BD P c d (x : ℂ) = (r' : ℂ) := hr'
   refine ⟨r', hr0.trans hrr, hBD, ?_⟩
   unfold uProf h0Vir
