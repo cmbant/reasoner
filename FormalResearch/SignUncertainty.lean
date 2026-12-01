@@ -707,6 +707,7 @@ public import FormalResearch.SignUncertainty.FctHhatSaddleReal
 public import FormalResearch.SignUncertainty.FctHhatSaddleRg
 public import FormalResearch.SignUncertainty.FctHhatSaddleCplx
 public import FormalResearch.SignUncertainty.FctHhatSaddle
+public import FormalResearch.SignUncertainty.FctHhatCoreA
 public import FormalResearch.SignUncertainty.FctCEPairWarp
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKernelBandClass
