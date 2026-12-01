@@ -146,3 +146,35 @@ plus the `Upsilon` cancellation (`(1-|a_1/a_k|) e^{|a_1|/|a_k|(1+..)} = 1 - O(a_
 * C5.3 `pair_drift` with `M = min(n/3, 2N-n)` (note `n = 2N` gives `M = 0`: there the claim is `rel >= 1`, so only `Pi0 <= C M_n` is needed); needs `n >= n_1(C0,c0)` = `R.n0min`;
   Euler product at imaginary argument; far sites `sum_weighted`.
 * C5.4/C5.5 as planned (`airy_energy_asymptotic` for `v'(n)`; `|exp x - 1| <= 2|x|`).
+
+# STATUS (end of run 6): C5.2d partially done (calculus + the elementary `q_sub` factor), C5.3 Euler product done
+New modules (all built, guarded, in the umbrella after `UpperE8C5Reg` in this order; commits on `lean-fiveu-e8`, not pushed; umbrella NOT built):
+* `UpperE8C5Pw`: `WeightOn.rpow` (`f^p`, derivs `p f^p (f1/f)`, `p f^p ((p-1)(f1/f)^2+f2/f)`, const `|p|C+|p||p-1|C^2+|p|C`), `WeightOn.perturb`
+  (`P+q`, `|q|<=P/2`, `|q^(j)|<=D P/a^j`, const `2(C+D)`).
+* `UpperE8C5Gauge`: `RegX x0 r f f1 f2 C` (tip-gauge regularity on `(x0,x0+r]`, `|f'|<=C f/(x-x0)`, `|f''|<=C f/(x-x0)^2`) and `RegX.toWeightOn`:
+  the same function is a `WeightOn A` function of `s = r/(x-x0)` (`f(x0+r/s)`, const `3C`).  DESIGN DECISION: do all of the x-calculus as `WeightOn` in `s`
+  (so mul/add/rpow/perturb are free), convert each x-factor once by `RegX.toWeightOn`, and compose with the site curve by `weightOn_comp` with gauge `rho(s)=s`
+  and curve `s(a) = r/(chiTilde a - xi_*)` (needs `|s'| <= Cx s/a`, `|s''| <= Cx s/a^2`, i.e. from `tilde_log_deriv`/`chiTilde` jets).
+* `UpperE8C5Euler`: `eulerP t n = prod_{j<n}(1+t^2/(j+1)^2)`, `euler_sinh_tendsto` (-> `sinh(pi t)/(pi t)`), `euler_sinh_bounds` (`M>=1`: `P_M <= sinh(pi t)/(pi t) <= P_M exp(t^2/M)`),
+  from `Complex.tendsto_euler_sin_prod` at `z = i t`.  Use in C5.3 with `t = sqrt W`: `sum_{m=1}^M log(1+W/m^2)` vs `log(sinh(pi sqrt W)/(pi sqrt W))`, tail in `[0, W/M]`.
+* `UpperE8C5Phi`: `phiF delta x = 1/(2 ||F_delta(i y(x))|| T_xi(x)^(-3/2))` (the `q_sub` denominator), `xOf_yOfX` (`x(y(x)) = x`), `uSlit_yOfX`, `phiF_eq`, `phiF_closed`.
+* `UpperE8C5Cpt`: `exists_C2_bounds`, `regX_of_C2`: jointly C^2 positive `G(x,delta)` near `[x0,x0+r] x D` (D compact) is `RegX` with ONE constant for all `delta in D`
+  (derivatives = `fderiv G (x,delta) (1,0)`, `fderiv (fderiv G) (x,delta) (1,0) (1,0)`); constant `B(r+r^2)/min G`.  Handles every factor smooth through the tip.
+* `UpperE8C5PhiReg`: `vv`, `gS (x,delta)` (smooth part of `phiF`), `gS_pos`, `gS_contDiffAt`, `phiF_eq_gS` (`phiF = y^3 gS`), `gS_regX` (RegX, uniform for `delta in [0,1/4]`).
+* `UpperE8C5VReg`: `sinh_pi_xiStar`, `cosh_sub_ge` (`cosh(pi x)-sqrt2 >= pi(x-xi_*)`), `N_regX` (`N = cosh(pi x) - sqrt 2` is RegX).
+* `UpperE8C5PhiW`: `WeightOn.congr_pos`, `phiF_weightOn`: `exists C>=0, forall delta in (0,1/4], exists w1 w2, WeightOn A (s |-> phiF delta (xi_* + r/s)) w1 w2 C`.
+  This was the "one missing analytic input" of the mid-band audit (row `1/(2||F_delta(iy)|| T^{-3/2})`).
+
+Template for the remaining factors (do each as `RegX` then `toWeightOn`, or directly `WeightOn` in `a`):
+* smooth through the tip and uniform in a compact parameter: `regX_of_C2` (needs `ContDiffAt` + positivity at each point of `[xi_*,xi_*+r] x D`, via `ContDiffAt.div/.mul/.rpow_const_of_ne/.pow`, see `gS_contDiffAt`);
+* vanishing at the tip like a power (`v`, `y^3`): `N_regX` times a smooth positive factor, then `WeightOn.rpow`.
+Remaining in C5.2d (nothing of this is started):
+ (a) `Rdel` (NOT via compactness: the factor `1/(delta^2+(2-delta)^2 v)` is not smooth uniformly as `delta -> 0`): `Rdel^4 = 1024 v^5(1+(1-delta)^2 v)/((1+v)^9(delta^2+(2-delta)^2 v))`
+     (`UpperE6Rder.Rdel_pow4`; that module is NOT built in this worktree, `lake build ...UpperE6Rder` first) is `v^5 (smooth) (delta^2+(2-delta)^2 v)^(-1)`; write `delta^2+(2-delta)^2 v` as `N-regular + const`
+     via `WeightOn.add` (const is WeightOn with C=0) with `v` = `N/(cosh+sqrt2)`, then `WeightOn.rpow (1/4)`.  The tree's `logRdel_deriv_bound/deriv2_bound` give the same facts as `|d log R|<=3/rho`.
+ (b) `A = 2^(2/3) tauReg(aOfX x) kappa airySite(a)`, `Theta = 1-e^{-A}` (`UpperTauWindow.tau_window`, two-sided `ContDiffAt`, `delta/C <= sigmaDelta <= C delta`; `Theta >= min(1/2,A/2)`; `|Theta'| <= A' e^{-A}`, `A e^{-A}/(1-e^{-A}) <= 1`);
+ (c) `Upsilon` (`tip_exponent_eq`, `epsTip_eq`, `airySite_scaleHyp`), `q_sub = CsubUp(x) c^(-1/3) (2^(2/3) kappa sigmaHat)^(1/2) e^{-A'} * phiF` (`ecsubReg`, `phiF_weightOn`), `S1,S2` (`WeightOn.rpow/add`), then
+     `WeightOn.perturb` with `P = Upsilon R Theta (...)` and `q = -Upsilon q_sub` (`|q| <= P/2` from `mid_facts`/`qTheta`);
+ (d) composition with `s(a) = r/(chiTilde a - xi_*)` (`weightOn_comp`), `W = (eta xj1/chiTilde')^2`, `w = s'^2 W`, high band `a > N` via `T_jets`∘`chiSh`, global `WeightHyp` by `weightOn_extend`.
+C5.3 remaining: `pair_drift` with `M = min(n/3, 2N-n)`, relative weight perturbation `theta`, the matching jump at `k = N`, far sites via `sum_weighted`; the Euler product input is now available.
+Operational: after a container restart the first `lake env lean` takes ~8 min (cold page cache, CPU idle); subsequent runs take 3 s.  `lake env lean` needs cwd = the worktree.
