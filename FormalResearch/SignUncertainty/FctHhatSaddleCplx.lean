@@ -58,7 +58,7 @@ theorem hhatZeta_dev {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKer
   have hc16 : 16 ≤ c := (le_max_left _ _).trans hc
   have hcΦ : cΦ ≤ c := (le_max_right _ _).trans hc
   have hc0 : 0 < c := by linarith only [hc16]
-  obtain ⟨hhol, hΦ1, -, hq⟩ := hΦ (-1) c rfl hcΦ
+  obtain ⟨hhol, hΦ1, -, hq, -⟩ := hΦ (-1) c rfl hcΦ
   set Φ : ℂ → ℂ := fctPhiHatK StripKernelChoice.ce h (-1) c with hΦdef
   have hΦeq : ∀ z : ℂ, fctPhiHatAtK StripKernelChoice.ce K4 (-1) c (fctWarpL1K StripKernelChoice.ce h (-1) c)
       (fctWarpAlphaK StripKernelChoice.ce h (-1) c) z = Φ z := fun z => rfl

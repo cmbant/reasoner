@@ -194,7 +194,7 @@ theorem hhatEvenExt_data :
       (hd.deriv Metric.isOpen_ball).deriv Metric.isOpen_ball
     exact h2.continuousOn.mono hsub
   obtain ⟨M0, hM0⟩ := (isCompact_closedBall (0 : ℂ) r).exists_bound_of_continuousOn hcont2
-  have hq := quad_of_second_bound Metric.isOpen_ball hsub hd hd0 (M := max M0 0) (fun z hz => (hM0 z hz).trans (le_max_left _ _))
+  have hq := quad_of_second_bound Metric.isOpen_ball (convex_closedBall (0 : ℂ) r) (mem_closedBall_self hrpos.le) hsub hd hd0 (M := max M0 0) (fun z hz => (hM0 z hz).trans (le_max_left _ _))
   have hF0 : hhatEvenExt 0 = 1 := by
     unfold hhatEvenExt hhatFz
     have : G 0 = 1 := hG0

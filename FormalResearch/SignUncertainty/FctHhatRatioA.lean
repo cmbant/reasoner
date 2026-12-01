@@ -153,7 +153,7 @@ theorem hhatRatioA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
     nlinarith only [h7, h8, h5]
   -- (b) the modulus of `Φ̂`
   have hPhiN : ‖fctPhiHatAtK StripKernelChoice.ce K4 (-1) c L1 α (1 - (s : ℂ) * Complex.I)‖ ≤ 1 + M * t ^ 4 := by
-    refine (hPhi hcM hadm hs0 (by linarith only [hs10])).trans ?_
+    refine (hPhi hcM hadm (s := s)).trans ?_
     rw [hcinv]
     have : M * t ^ 4 * s ^ 2 ≤ M * t ^ 4 * 1 := mul_le_mul_of_nonneg_left (by nlinarith only [hs0, hs10]) (by positivity)
     linarith only [this]

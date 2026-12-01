@@ -48,25 +48,20 @@ lemma hhatSqrtProfile_sq {s : ℝ} (hs : 0 < s) :
   · field_simp
   · exact div_nonneg hs.le (mul_nonneg (by positivity) (uctMderiv_pos hs).le)
 
-/-- **`‖Φ̂(1 - is)‖ ≤ 1 + M c⁻¹ s²`** on the saddle window. -/
+/-- **`‖Φ̂(1 - is)‖ ≤ 1 + M c⁻¹ s²`** for every `s` (vertical-segment Taylor bound, `‖Φ̂''‖ ≤ M c⁻¹` on `Re ζ = 1`). -/
 theorem hhatPhi_norm_le {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) :
-    ∃ M c₀ : ℝ, 0 ≤ M ∧ 16 ≤ c₀ ∧ ∀ {c L1 α s : ℝ}, c₀ ≤ c → hhatAdm h K4 c L1 α → 0 < s → s ≤ 1 / 4 →
+    ∃ M c₀ : ℝ, 0 ≤ M ∧ 16 ≤ c₀ ∧ ∀ {c L1 α s : ℝ}, c₀ ≤ c → hhatAdm h K4 c L1 α →
       ‖fctPhiHatAtK StripKernelChoice.ce K4 (-1) c L1 α (1 - (s : ℂ) * Complex.I)‖ ≤ 1 + M * c⁻¹ * s ^ 2 := by
   have hD := fctDescent_uncondK StripKernelChoice.ce hK4 h
   obtain ⟨M, cΦ, hM, hΦ⟩ := fctPhiHat_band_taylorK StripKernelChoice.ce hK4 hD
   refine ⟨M, max 16 cΦ, hM, le_max_left _ _, ?_⟩
-  intro c L1 α s hc hadm hs hs4
+  intro c L1 α s hc hadm
   obtain ⟨-, rfl, rfl⟩ := hadm
   have hcΦ : cΦ ≤ c := (le_max_right _ _).trans hc
-  obtain ⟨-, -, -, hq⟩ := hΦ (-1) c rfl hcΦ
-  have hw : ‖-((s : ℂ) * Complex.I)‖ ≤ 1 / 4 := by
-    rw [norm_neg, norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs, abs_of_pos hs]; exact hs4
-  have := hq _ hw
-  rw [norm_neg, norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs, abs_of_pos hs] at this
-  have e : (1 : ℂ) - (s : ℂ) * Complex.I = 1 + -((s : ℂ) * Complex.I) := by ring
+  obtain ⟨-, -, -, -, hq⟩ := hΦ (-1) c rfl hcΦ
+  have := hq s
   show ‖fctPhiHatK StripKernelChoice.ce h (-1) c (1 - (s : ℂ) * Complex.I)‖ ≤ _
-  rw [e]
-  have h3 := norm_le_norm_add_norm_sub' (fctPhiHatK StripKernelChoice.ce h (-1) c (1 + -((s : ℂ) * Complex.I))) 1
+  have h3 := norm_le_norm_add_norm_sub' (fctPhiHatK StripKernelChoice.ce h (-1) c (1 - (s : ℂ) * Complex.I)) 1
   simp only [norm_one] at h3
   linarith only [h3, this]
 

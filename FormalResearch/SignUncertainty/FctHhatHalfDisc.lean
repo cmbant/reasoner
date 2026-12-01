@@ -86,7 +86,7 @@ theorem fctHhatHalfDisc_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .c
   have hc1 : 1 ≤ c := (le_max_right _ _).trans ((le_max_right _ _).trans hc)
   have hc0 : 0 < c := by linarith
   have hε : kindEps .ce (-1 : ℝ) := by simp [kindEps]
-  obtain ⟨hΦd, -, -, hΦq⟩ := hΦ (-1) c hε hcΦ
+  obtain ⟨hΦd, -, -, hΦq, -⟩ := hΦ (-1) c hε hcΦ
   obtain ⟨-, hDhol, hDcont, -, -, -⟩ := hSetup (-1) c hε hc0s
   have hDq' := hDq (-1) c hε hcD
   set Df : ℂ → ℂ := fctDcompAtK .ce K4 c (fctWarpAlphaK .ce h (-1) c) with hDf

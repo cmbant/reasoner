@@ -49,7 +49,8 @@ theorem fctPhiHat_band_taylorK (kind : StripKernelChoice) [KernelBandFacts kind]
     ∃ M c₀ : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
       DifferentiableOn ℂ (fctPhiHatK kind h ε c) {z : ℂ | 7 / 16 < z.re} ∧ fctPhiHatK kind h ε c 1 = 1 ∧
       deriv (fctPhiHatK kind h ε c) 1 = 0 ∧
-      ∀ w : ℂ, ‖w‖ ≤ 1 / 4 → ‖fctPhiHatK kind h ε c (1 + w) - 1‖ ≤ M * c⁻¹ * ‖w‖ ^ 2 := by
+      (∀ w : ℂ, ‖w‖ ≤ 1 / 4 → ‖fctPhiHatK kind h ε c (1 + w) - 1‖ ≤ M * c⁻¹ * ‖w‖ ^ 2) ∧
+      ∀ s : ℝ, ‖fctPhiHatK kind h ε c (1 - (s : ℂ) * Complex.I) - 1‖ ≤ M * c⁻¹ * s ^ 2 := by
   have hD' := hD
   obtain ⟨Cd, cd, hDd⟩ := hD'
   obtain ⟨c0s, B0, hSetup⟩ := fctSplitting_setupK kind hK4 hD
@@ -149,7 +150,6 @@ theorem fctPhiHat_band_taylorK (kind : StripKernelChoice) [KernelBandFacts kind]
           add_le_add (mul_le_mul hNc_inv hC2.2.2 (norm_nonneg _) (by positivity))
             (mul_le_mul hβ_c hQ2 (norm_nonneg _) (by positivity))
       _ = (2 * K2 * (|Cd| / Real.log 2) + 4000 * Kβ) * c⁻¹ := by rw [hBdef]; ring
-  refine ⟨hΦd, hΦ1, hΦ'1, fun w hw => ?_⟩
   have hsub : closedBall (1 : ℂ) (1 / 4) ⊆ {z : ℂ | 7 / 16 < z.re} := fun z hz => by
     have h1 : ‖z - 1‖ ≤ 1 / 4 := by simpa [dist_eq_norm] using mem_closedBall.mp hz
     have h2 := Complex.abs_re_le_norm (z - 1)
@@ -157,14 +157,32 @@ theorem fctPhiHat_band_taylorK (kind : StripKernelChoice) [KernelBandFacts kind]
     change 7 / 16 < z.re
     simp only [Complex.sub_re, Complex.one_re] at h3
     linarith
-  have hq := quad_of_second_bound hU hsub hΦd hΦ'1 (M := (2 * K2 * (|Cd| / Real.log 2) + 4000 * Kβ) * c⁻¹) (fun z hz => by
-    have h1 : ‖z - 1‖ ≤ 1 / 4 := by simpa [dist_eq_norm] using mem_closedBall.mp hz
-    have h2 := Complex.abs_re_le_norm (z - 1)
-    have h3 := abs_le.mp (h2.trans h1)
-    simp only [Complex.sub_re, Complex.one_re] at h3
-    exact hsec z (by linarith [h3.1]) (by linarith [h3.2])) (1 + w) (by simpa [dist_eq_norm] using hw)
-  rw [hΦ1, add_sub_cancel_left] at hq
-  exact hq
+  refine ⟨hΦd, hΦ1, hΦ'1, fun w hw => ?_, fun s => ?_⟩
+  · have hq := quad_of_second_bound hU (convex_closedBall (1 : ℂ) (1 / 4)) (mem_closedBall_self (by norm_num)) hsub hΦd
+      hΦ'1 (M := (2 * K2 * (|Cd| / Real.log 2) + 4000 * Kβ) * c⁻¹) (fun z hz => by
+        have h1 : ‖z - 1‖ ≤ 1 / 4 := by simpa [dist_eq_norm] using mem_closedBall.mp hz
+        have h2 := Complex.abs_re_le_norm (z - 1)
+        have h3 := abs_le.mp (h2.trans h1)
+        simp only [Complex.sub_re, Complex.one_re] at h3
+        exact hsec z (by linarith [h3.1]) (by linarith [h3.2])) (1 + w) (by simpa [dist_eq_norm] using hw)
+    rw [hΦ1, add_sub_cancel_left] at hq
+    exact hq
+  · have hlsub : {z : ℂ | z.re = 1} ⊆ {z : ℂ | 7 / 16 < z.re} := fun z hz => by
+      have : z.re = 1 := hz
+      change 7 / 16 < z.re; rw [this]; norm_num
+    have hlconv : Convex ℝ {z : ℂ | z.re = 1} := by
+      intro x hx y hy a b _ _ hab
+      simp only [Set.mem_setOf_eq, Complex.add_re, Complex.smul_re, smul_eq_mul] at hx hy ⊢
+      rw [hx, hy]; linarith only [hab]
+    have hq := quad_of_second_bound hU hlconv (show (1 : ℂ) ∈ {z : ℂ | z.re = 1} by simp) hlsub hΦd hΦ'1
+      (M := (2 * K2 * (|Cd| / Real.log 2) + 4000 * Kβ) * c⁻¹) (fun z hz => by
+        have : z.re = 1 := hz
+        exact hsec z (by linarith only [this]) (by linarith only [this])) (1 - (s : ℂ) * Complex.I)
+      (by simp)
+    rw [hΦ1] at hq
+    have e : (1 : ℂ) - (s : ℂ) * Complex.I - 1 = -((s : ℂ) * Complex.I) := by ring
+    rw [e, norm_neg, norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs, sq_abs] at hq
+    exact hq
 
 /-- info: 'FormalResearch.SignUncertainty.fctPhiHat_band_taylorK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
