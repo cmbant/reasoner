@@ -91,6 +91,67 @@ theorem ewin_potential (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : 
   rw [this]
   ring
 
+/-! ### The pair product splits as a finite product times a positive tail -/
+
+open FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Positivity FormalResearch.ModularBootstrap.Upper.Design
+  FormalResearch.ModularBootstrap.FiveTerm.UpperE6
+
+lemma pairR_split (χ ε : ℕ → ℝ) (hχ : ∀ k, 0 ≤ χ k) (hε : ∀ k, |ε k| ≤ 1 / 8)
+    (hsum : Summable fun k => Real.exp (-π * χ k)) (x : ℝ) (K : ℕ) :
+    pairR χ ε x = (∏ j ∈ Finset.range K, blaschkePairQ (χ j) (ε j) x) *
+      pairR (fun j => χ (j + K)) (fun j => ε (j + K)) x := by
+  have hsum' : Summable fun j => Real.exp (-π * χ (j + K)) := (summable_nat_add_iff K).2 hsum
+  have hmul : Multipliable (fun j => pairT (χ (j + K)) (ε (j + K)) (x : ℂ)) :=
+    ((comb_pairProd_hasProdLocallyUniformlyOn (fun j => χ (j + K)) (fun j => ε (j + K))
+      (fun j => hχ _) (fun j => hε _) hsum').hasProd
+      (by simp : (x : ℂ) ∈ {b : ℂ | |b.im| < 7 / 8})).multipliable
+  have h := hmul.prod_mul_tprod_nat_mul' (f := fun j => pairT (χ j) (ε j) (x : ℂ)) (k := K)
+  obtain ⟨r', hr'0, hr', -⟩ := pairProd_real (fun j => χ (j + K)) (fun j => ε (j + K))
+    (fun j => hχ _) (fun j => hε _) hsum' x
+  unfold pairR
+  rw [← h]
+  rw [hr', Finset.prod_congr rfl (fun j _ => pairT_ofReal (χ j) (ε j) x), ← Complex.ofReal_prod,
+    ← Complex.ofReal_mul, Complex.ofReal_re]
+  simp
+
+/-- The comb's pair factor `Q_k(x) = |T_{χ̃_k + iε'_k}(x) T_{χ̃_k - iε'_k}(x)|`. -/
+noncomputable def pairQ (P : UpperParams) (c : ℝ) (k : ℕ) (x : ℝ) : ℝ :=
+  blaschkePairQ (chiTilde P.toCutoffParams c (k : ℝ)) (epsPrime P c k) x
+
+/-- The tail `∏_{k > K+1} Q_k` of the real pair product (`K` pairs `k = 2, …, K+1` split off). -/
+noncomputable def pairTail (P : UpperParams) (c : ℝ) (K : ℕ) : ℝ → ℝ :=
+  pairR (fun j => chiTilde P.toCutoffParams c (((j + K) + 2 : ℕ) : ℝ)) (fun j => epsPrime P c ((j + K) + 2))
+
+lemma pairQ_pos (P : UpperParams) {c : ℝ} {k : ℕ} (_hk : 2 ≤ k) (h0 : 0 < epsPrime P c k)
+    (h8 : epsPrime P c k ≤ 1 / 8) (x : ℝ) : 0 < pairQ P c k x :=
+  Upper.Bump.blaschkePairQ_pos_of_eps h0 (h8.trans (by norm_num))
+
+/-- **Exact splitting of the pair product**: `r = (∏_{k=2}^{K+1} Q_k) · tail_K`, with `tail_K > 0`. -/
+theorem pairProdR_split (P : UpperParams) {c : ℝ} (hc : 0 < c) (h0 : ∀ k, 2 ≤ k → 0 < epsPrime P c k)
+    (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) (K : ℕ) (x : ℝ) :
+    pairProdR P c x = (∏ j ∈ Finset.range K, pairQ P c (j + 2) x) * pairTail P c K x ∧ 0 < pairTail P c K x := by
+  have hχ : ∀ j : ℕ, 0 ≤ chiTilde P.toCutoffParams c (((j + 2 : ℕ)) : ℝ) := fun _ => chiTilde_nn ..
+  have hsum : Summable fun j : ℕ => Real.exp (-π * chiTilde P.toCutoffParams c (((j + 2 : ℕ)) : ℝ)) := by
+    simpa only [neg_mul] using summable_exp_neg_pi_chiTilde P.toCutoffParams hc
+  have hb : ∀ j : ℕ, |epsPrime P c (j + 2)| ≤ 1 / 8 := fun j => by
+    rw [abs_of_pos (h0 _ (by omega))]; exact h8 _ (by omega)
+  refine ⟨pairR_split _ _ hχ hb hsum x K, ?_⟩
+  exact pairR_pos _ _ (fun j => hχ _) (fun j => h0 _ (by omega)) (fun j => h8 _ (by omega))
+    ((summable_nat_add_iff K).2 hsum) x
+
+/-- Logarithmic form: `log r = ∑_{k=2}^{K+1} log Q_k + log tail_K`. -/
+theorem log_pairProdR_split (P : UpperParams) {c : ℝ} (hc : 0 < c) (h0 : ∀ k, 2 ≤ k → 0 < epsPrime P c k)
+    (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) (K : ℕ) (x : ℝ) :
+    Real.log (pairProdR P c x) = (∑ j ∈ Finset.range K, Real.log (pairQ P c (j + 2) x)) +
+      Real.log (pairTail P c K x) := by
+  obtain ⟨h, hpos⟩ := pairProdR_split P hc h0 h8 K x
+  rw [h, Real.log_mul (Finset.prod_pos fun j _ => pairQ_pos P (by omega) (h0 _ (by omega)) (h8 _ (by omega)) x).ne'
+    hpos.ne', Real.log_prod fun j _ => (pairQ_pos P (by omega) (h0 _ (by omega)) (h8 _ (by omega)) x).ne']
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.log_pairProdR_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms log_pairProdR_split
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.ewin_potential' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ewin_potential
