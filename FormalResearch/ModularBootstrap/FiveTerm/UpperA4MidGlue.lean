@@ -54,4 +54,8 @@ lemma euler_glue {ς W : ℝ} (hς : ∀ m : ℤ, ς ≠ m) (hςb : |ς| ≤ 3 /
   rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ h1]
   linarith
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidGlue.euler_glue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms euler_glue
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidGlue

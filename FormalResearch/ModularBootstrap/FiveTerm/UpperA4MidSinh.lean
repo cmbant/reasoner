@@ -70,4 +70,8 @@ lemma sinh_sq_cmp {η W δ : ℝ} (hη : 0 < η) (hη1 : η ≤ 1 / 4) (hW : (1 
   have h4 := pow_le_pow_left₀ h3 h2 2
   nlinarith [mul_nonneg (mul_nonneg hδ0 hδ0) (sq_nonneg (Real.sinh (π * η)))]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidSinh.sinh_sq_cmp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms sinh_sq_cmp
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidSinh

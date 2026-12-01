@@ -67,4 +67,8 @@ lemma mid_alg {Rw Q Y Y' Eul Pr R ea ew Ec ρ : ℝ} (hQ : 0 ≤ Q) (hY' : 0 ≤
       _ ≤ _ := mul_le_mul_of_nonneg_right hZ (mul_nonneg (by linarith) (by linarith))
   linarith [hRw, ha, hb, hd, he]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAlg.mid_alg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_alg
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAlg
