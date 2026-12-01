@@ -188,6 +188,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipG
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipSites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipInt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipLin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipFjet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis
