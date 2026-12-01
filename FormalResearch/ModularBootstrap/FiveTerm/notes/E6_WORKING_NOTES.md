@@ -197,3 +197,11 @@ The hole gives: zeros squared (g=log (s a-x)^2): sum_{|m|<=M} g - int g = log(4 
  f(s_1)+2 sum_{k>=2} f(s_k) and thetaPot_split's 2 int_1^inf is exactly the S2 quantity).  W is vs=(s_n - x)/s1_n and u' = frac(aTilde): vs = -(aTilde - n) up to O(s2/s1^2...) cost (S7).
  Also 'cos(2 pi M_c + pi/2)' of the 2-sided clause: cos(2 pi vs) with vs=(M_c-n)+1/4 : -> 1 - cos(2pi u') <-> 1 + cos(2 pi Mc + pi/2)?? CHECK in S7: Mc(chiSh a)=a-1/4, so frac(aTilde)=frac(Mc+1/4), and
  -cos(2 pi Mc + pi/2) = sin(2 pi Mc) ≠ -cos(2 pi frac(Mc+1/4)) = -cos(2 pi Mc + pi/2) OK equal: cos(2 pi frac(aTilde)) = cos(2 pi (Mc+1/4)) = cos(2 pi Mc + pi/2). Consistent with the 2-sided clause.
+## Goal 2 (smooth part h of realLogT): first brick DONE, assembly OPEN
+UpperE6Smooth: combHt_deriv_bound (|combHDeriv z - 1/z| <= pi), combHt_second_bound (|combHSecond z + 1/z^2| <= CH absolute), via cosh t<=1+t^2,
+ sinh t - t <= t^3/3 on [0,1] (guards OK).  These bound H(z)=log(tanh(pi z/2)/z): h_x(y)=H(|x-y|)+combH(x+y), so for y != x
+ |h_x'| <= pi + 1/(x+y) <= pi+1/xi*, |h_x''| <= CH + C/(x+y)^2 <= CH + C/xi*^2 (x>=xi*).  [h' = realLogTDeriv - 1/(y-x), h'' = realLogTSecond + 1/(y-x)^2.]
+ Assembly TODO (~200 lines): (i) lemma h_second_bound/h_deriv_bound in terms of realLogTSecond/Deriv (unfold, case y<x / y>x);
+ (ii) cells k with s != x on the cell: cell_remainder-type bound |cellR_h| <= (C s1_max^2 + C s1/a)/12 (use `cell_remainder` with f=h_x; HasDerivAt of
+ h_x∘s from realLogT_hasDerivAt and d/dy log|x-y| = 1/(y-x)); (iii) the (<=1) cell containing a* (s a*=x): h continuous at x (H(z)->log(pi/2),
+ tanh w/w -> 1) + piecewise MVT => |h(s_k) - int_cell h∘s| <= 2 sup|h'| * s1_max; total over the 2M+1 hole cells O(M s1^2 + M s1/n + s1).

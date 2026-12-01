@@ -159,6 +159,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Real
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Reg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Scale
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Sig
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Smooth
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TildeCh
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Tjet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Weight
