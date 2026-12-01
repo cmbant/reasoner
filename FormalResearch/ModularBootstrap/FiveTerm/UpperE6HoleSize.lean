@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Low
 /-!
 # FIVE-U package E6, step S8 (D3): sizes of `χ̃'` at the hole
 
-`s1_size`: for `a ≥ N_split` and `c` large, `xj1 a / 2 ≤ χ̃'(a) ≤ (3/2) xj1 a`, `χ̃'(a) ≤ A/c` and `a χ̃'(a)² ≤ A/c`.
+`s1_size_low`: for `a ≥ ν₀ c/4` (`s1_size`: `a ≥ N_split`) and `c` large, `xj1 a / 2 ≤ χ̃'(a) ≤ (3/2) xj1 a`, `χ̃'(a) ≤ A/c` and `a χ̃'(a)² ≤ A/c`.
 Inputs: `ray_bounds` (`C⁻¹ c (1+x) ≤ M_c' ≤ C c (1+x)` for `x ≥ ξ_* + r₀`), `chiSh_sizes`/`epsA_ge` (`χ^sh_a ≥ ξ_* + r₀`
 for `a ≥ ν₀ c/2`) and the mean-value growth `a ≤ (2ν₀ + C) c (1+χ^sh_a)²` (from `M_c(χ^sh_a) = a - 1/4`).
 These are the `n σ²` and `σ` terms of `s3_chiTilde`/`hole_glue`.  Class: proved.
@@ -42,8 +42,8 @@ lemma mc_growth_up (P : CutoffParams) {c C y0 : ℝ} (hC : 0 < C) (hc : 0 < c) (
     have : 0 ≤ C * c := by positivity
     nlinarith only [this, hx.2]
 
-theorem s1_size (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ A c1 : ℝ, 0 ≤ A ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ a : ℝ, (Nsplit P c : ℝ) ≤ a →
+theorem s1_size_low (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ A c1 : ℝ, 0 ≤ A ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, P.ν0 * c / 4 ≤ a →
       0 < xj1 P c a ∧ xj1 P c a / 2 ≤ deriv (chiTilde P c) a ∧ deriv (chiTilde P c) a ≤ 3 / 2 * xj1 P c a ∧
       deriv (chiTilde P c) a ≤ A / c ∧ a * deriv (chiTilde P c) a ^ 2 ≤ A / c := by
   obtain ⟨Cr, c1r', hCr, hc1r', hrat⟩ := tilde_ratio P hν
@@ -51,42 +51,45 @@ theorem s1_size (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ A c1 : ℝ,
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   have hxi := xiStar_pos
-  have hνh : 0 < P.ν0 / 2 := by positivity
-  set r0 : ℝ := K⁻¹ * min 1 ((P.ν0 / 2 / kTip) ^ 2) with hr0
+  have hνh : 0 < P.ν0 / 4 := by positivity
+  set r0 : ℝ := K⁻¹ * min 1 ((P.ν0 / 4 / kTip) ^ 2) with hr0
   have hr00 : 0 < r0 := by
-    have : 0 < min 1 ((P.ν0 / 2 / kTip) ^ 2) := lt_min one_pos (by positivity)
+    have : 0 < min 1 ((P.ν0 / 4 / kTip) ^ 2) := lt_min one_pos (by positivity)
     positivity
   obtain ⟨C, hC, c1r, hc1r, hray⟩ := ray_bounds P hr00
   have hC0 : 0 < C := by linarith
   refine ⟨3 * ((2 * P.ν0 + C) * C ^ 2) + 3 * C,
-    max (max (max c1r' c1x) c1r) (max (2 / P.ν0) (2 * Cr / P.ν0)), by positivity,
+    max (max (max c1r' c1x) c1r) (max (4 / P.ν0) (4 * Cr / P.ν0)), by positivity,
     le_trans hc1x (le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_max_left _ _))),
     fun c hc a haN => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcr', hcx⟩, hcr⟩, hcN, hcCr⟩ := hc
   have hc0 : 0 < c := by linarith [hc1x]
-  have hNge := nsplit_ge P hcN
+  have hNge := nsplit_ge P (le_trans (div_le_div_of_nonneg_right (by norm_num) hν0.le) hcN)
   have hNle : (Nsplit P c : ℝ) ≤ P.ν0 * c := Nat.floor_le (by positivity)
   set N : ℝ := (Nsplit P c : ℝ) with hN
   have h2N : 2 * N ≤ kTip / 5 * c := by nlinarith only [hNle, hν, hc0]
   have hCra : Cr ≤ a := by
     have := (div_le_iff₀ hν0).mp hcCr
-    nlinarith only [this, hNge.2, haN]
-  have ha1 : 1 ≤ a := le_trans hNge.1 haN
+    nlinarith only [this, haN]
+  have hc4 : 1 ≤ P.ν0 * c / 4 := by
+    have := (div_le_iff₀ hν0).mp hcN
+    linarith
+  have ha1 : 1 ≤ a := le_trans hc4 haN
   have ha0 : 0 < a := by linarith
   have h2N1 : 1 ≤ 2 * N := by linarith [hNge.1]
   -- `χ^sh_b ≥ ξ_* + r₀` for N ≤ b ≤ 2N
-  have hlow : ∀ b : ℝ, N ≤ b → b ≤ 2 * N → xiStar + r0 ≤ chiSh P c b := by
+  have hlow : ∀ b : ℝ, P.ν0 * c / 4 ≤ b → b ≤ 2 * N → xiStar + r0 ≤ chiSh P c b := by
     intro b hb1 hb2
-    have hb1' : 1 ≤ b := le_trans hNge.1 hb1
+    have hb1' : 1 ≤ b := le_trans hc4 hb1
     obtain ⟨-, hlo, -⟩ := hsz c hcx b hb1' (by nlinarith only [hb2, h2N, hk, hc0])
-    have heps := epsA_ge hνh hc0 (show P.ν0 / 2 * c ≤ b by nlinarith only [hb1, hNge.2])
-    have : K⁻¹ * min 1 ((P.ν0 / 2 / kTip) ^ 2) ≤ K⁻¹ * epsA c b :=
+    have heps := epsA_ge hνh hc0 (show P.ν0 / 4 * c ≤ b by nlinarith only [hb1])
+    have : K⁻¹ * min 1 ((P.ν0 / 4 / kTip) ^ 2) ≤ K⁻¹ * epsA c b :=
       mul_le_mul_of_nonneg_left heps (by positivity)
     linarith
   obtain ⟨hy0sp, hy0M, hy0min⟩ := chiSh_spec P hc0 h2N1
   set y0 := chiSh P c (2 * N) with hy0
-  have hy0r : xiStar + r0 ≤ y0 := hlow (2 * N) (by linarith [hNge.1]) le_rfl
+  have hy0r : xiStar + r0 ≤ y0 := hlow (2 * N) (by linarith [hNge.2]) le_rfl
   obtain ⟨hysp, hyM, hymin⟩ := chiSh_spec P hc0 ha1
   set y := chiSh P c a with hy
   have hyr : xiStar + r0 ≤ y := by
@@ -181,6 +184,21 @@ theorem s1_size (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ A c1 : ℝ,
         div_le_div_of_nonneg_right (by nlinarith only [mul_nonneg (by positivity : (0:ℝ) ≤ 2 * P.ν0 + C) (sq_nonneg C)]) hc0.le
       linarith
     linarith
+
+theorem s1_size (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ A c1 : ℝ, 0 ≤ A ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, (Nsplit P c : ℝ) ≤ a →
+      0 < xj1 P c a ∧ xj1 P c a / 2 ≤ deriv (chiTilde P c) a ∧ deriv (chiTilde P c) a ≤ 3 / 2 * xj1 P c a ∧
+      deriv (chiTilde P c) a ≤ A / c ∧ a * deriv (chiTilde P c) a ^ 2 ≤ A / c := by
+  obtain ⟨A, c1, hA, hc1, h⟩ := s1_size_low P hν
+  have hν0 := P.ν0_pos
+  refine ⟨A, max c1 (2 / P.ν0), hA, le_trans hc1 (le_max_left _ _), fun c hc a ha => ?_⟩
+  have hc' := max_le_iff.mp hc
+  have := nsplit_ge P hc'.2
+  exact h c hc'.1 a (by linarith [this.2])
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.s1_size_low' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms s1_size_low
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.s1_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
