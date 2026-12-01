@@ -37,7 +37,7 @@ Class: `fctSplitting_of_rest` is proved from `FctDescentStmt` and `FctSplittingR
 
 open Set Filter Topology MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -49,9 +49,13 @@ derivative bounds are **proved** from `FctDescentStmt`.) -/
 structure SplittingRest (Φ : ℂ → ℂ) : Prop where
   loglog : ∃ M : ℝ, 0 ≤ M ∧ ∀ ζ ∈ closedStrip, ‖Φ ζ‖ ≤ M * Real.log (Real.log (4 + |ζ.im|))
 
+/-- Kind-indexed form of `FctSplittingRestStmt` (star: `FctSplittingRestStmt`). -/
+def FctSplittingRestStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : (FctWarpSolveStmtK kind) K4) : Prop :=
+  ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → SplittingRest ((fctPhiHatK kind) h ε c)
+
 /-- The remaining open clause of `fct:splitting` (2) for `fctPhiHat h` (`log log` growth on `S̄`). -/
 def FctSplittingRestStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop :=
-  ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → SplittingRest (fctPhiHat h ε c)
+  FctSplittingRestStmtK StripKernelChoice.star ((FctWarpSolveStmtK_star K4).mpr h)
 
 /-- **`FctSplittingStmt` from the remaining clause**: holomorphy, real symmetry, continuity on `S̄`,
 `Φ̂_c = O(ζ³)`, and right-edge derivatives `(fct:Eminus-edge)` are proved from `FctDescentStmt` (`K₄ ≥ 1`). -/
