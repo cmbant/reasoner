@@ -685,7 +685,6 @@ public import FormalResearch.SignUncertainty.FctWarpInnerBridgeK
 public import FormalResearch.SignUncertainty.FctWarpInnerIntsK
 public import FormalResearch.SignUncertainty.FctWarpOuterPhiK
 public import FormalResearch.SignUncertainty.FctWarpOuterPhaseK
-public import FormalResearch.SignUncertainty.FctKernelInterface
 public import FormalResearch.SignUncertainty.FctWarpCEIntegrable
 public import FormalResearch.SignUncertainty.FctSymCal
 public import FormalResearch.SignUncertainty.FctSymChain

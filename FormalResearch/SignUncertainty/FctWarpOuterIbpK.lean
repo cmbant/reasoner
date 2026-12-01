@@ -530,7 +530,7 @@ private lemma cexp_iteratedDeriv_uniform {Cf : ℕ → ℝ} (hCf : ∀ k, 0 ≤ 
 /-- Uniform outer shoulder IBP bounds for `fctWarpIntegrand`, `fctWarpIntegrandDerivL`, and
 `fctWarpIntegrandDerivAlpha` on `(0, ∞)` using `outerChiOut c`. -/
 
-theorem fctWarpOuter_shoulder_boundsK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] :
+theorem fctWarpOuter_shoulder_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] :
     ∃ (C c₀ : ℝ), 0 ≤ C ∧ 16 ≤ c₀ ∧
       ∀ {K4 ε c L1 α : ℝ}, 1 ≤ K4 → (kindEps kind ε) → c₀ ≤ c →
         c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →

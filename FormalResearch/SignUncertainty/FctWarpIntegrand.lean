@@ -9,9 +9,9 @@ public import FormalResearch.SignUncertainty.FctLeftEdgeBound
 public import FormalResearch.SignUncertainty.FctWarpAdmiss
 public import FormalResearch.SignUncertainty.FctVacuumPointwise
 public import FormalResearch.SignUncertainty.FctWarpZeroK
-public import FormalResearch.SignUncertainty.FctKernelInterface
+public import FormalResearch.SignUncertainty.FctKernelBandStar
+public import FormalResearch.SignUncertainty.FctKernelCEBand
 public import FormalResearch.SignUncertainty.FctWarpZeroK
-public import FormalResearch.SignUncertainty.FctKernelInterface
 
 /-!
 # Integrability and parametric derivatives of `fctWarpI` (`fct:warp-asymp` (1))
@@ -330,7 +330,7 @@ noncomputable def fctWarpIntegrandDerivAlphaK (kind : StripKernelChoice) (K4 ε 
     (((vAlpha 1 (c ^ (-(1 / 4 : ℝ))) τ : ℝ) : ℂ) +
       Complex.I * ((fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ)))) τ : ℝ) : ℂ))
 
-lemma fctWarpIntegrand_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hc : 0 < c)
+lemma fctWarpIntegrand_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} [KernelBandFacts kind] (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
     ContinuousOn (fctWarpIntegrandK kind K4 ε c L1 α) (Ioi 0) := by
   have hξ : 0 < fctXi1 L1 := by unfold fctXi1; positivity
@@ -359,7 +359,7 @@ lemma fctWarpIntegrand_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α :
       rfl
     exact ((Complex.continuous_ofReal.comp_continuousOn CtMDeriv.contDiffOn_hankelEdgeM.continuousOn).neg).congr heq
   have hHG : ContinuousOn (fun τ : ℝ => ctHGk kind ε ((τ : ℂ) * Complex.I)) (Ioi 0) := by
-    refine (KernelHBounds.cont (kind := kind) (ε := ε)).comp (by fun_prop) fun τ hτ => ?_
+    refine (KernelBandFacts.cont (kind := kind) ε).comp (by fun_prop) fun τ hτ => ?_
     have hτ0 : (0 : ℝ) < τ := hτ
     refine ⟨⟨by simp, by simp⟩, ?_, ?_⟩
     · intro h0; have := congrArg Complex.im h0; simp at this; linarith
@@ -372,7 +372,7 @@ lemma fctWarpIntegrand_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4) (hc :
     ContinuousOn (fctWarpIntegrand K4 ε c L1 α) (Ioi 0) := by
   exact fctWarpIntegrand_continuousOnK StripKernelChoice.star hK4 hc hτ₁
 
-lemma fctWarpIntegrandDerivL_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hc : 0 < c)
+lemma fctWarpIntegrandDerivL_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} [KernelBandFacts kind] (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
     ContinuousOn (fctWarpIntegrandDerivLK kind K4 ε c L1 α) (Ioi 0) := by
   have hξ : 0 < fctXi1 L1 := by unfold fctXi1; positivity
@@ -392,7 +392,7 @@ lemma fctWarpIntegrandDerivL_continuousOnK (kind : StripKernelChoice) {K4 ε c L
       ((Complex.continuous_ofReal.comp hvd.1.continuous).add
         (continuous_const.mul (Complex.continuous_ofReal.comp (contDiff_fctThetaD hvd.1 hvd.2.1).continuous)))
   have hHG : ContinuousOn (fun τ : ℝ => ctHGk kind ε ((τ : ℂ) * Complex.I)) (Ioi 0) := by
-    refine (KernelHBounds.cont (kind := kind) (ε := ε)).comp (by fun_prop) fun τ hτ => ?_
+    refine (KernelBandFacts.cont (kind := kind) ε).comp (by fun_prop) fun τ hτ => ?_
     have hτ0 : (0 : ℝ) < τ := hτ
     refine ⟨⟨by simp, by simp⟩, ?_, ?_⟩
     · intro h0; have := congrArg Complex.im h0; simp at this; linarith
@@ -411,7 +411,7 @@ lemma fctWarpIntegrandDerivL_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤ K4)
     ContinuousOn (fctWarpIntegrandDerivL K4 ε c L1 α) (Ioi 0) := by
   exact fctWarpIntegrandDerivL_continuousOnK StripKernelChoice.star hK4 hc hτ₁
 
-lemma fctWarpIntegrandDerivAlpha_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hc : 0 < c)
+lemma fctWarpIntegrandDerivAlpha_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} [KernelBandFacts kind] (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
     ContinuousOn (fctWarpIntegrandDerivAlphaK kind K4 ε c L1 α) (Ioi 0) := by
   have hτ₁_pos : 0 < c ^ (-(1 / 4 : ℝ)) := Real.rpow_pos_of_pos hc _
@@ -431,7 +431,7 @@ lemma fctWarpIntegrandDerivAlpha_continuousOn {K4 ε c L1 α : ℝ} (hK4 : 1 ≤
     ContinuousOn (fctWarpIntegrandDerivAlpha K4 ε c L1 α) (Ioi 0) := by
   exact fctWarpIntegrandDerivAlpha_continuousOnK StripKernelChoice.star hK4 hc hτ₁
 
-lemma fctWarpIntegrand_domK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+lemma fctWarpIntegrand_domK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelBandFacts kind] (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose)
     {L_max α_max : ℝ} (hLm : 0 ≤ L_max) (hαm : 0 ≤ α_max) :
     ∃ g : ℝ → ℝ, IntegrableOn g (Ioi 0) ∧ (∀ τ, 0 ≤ g τ) ∧
@@ -443,8 +443,8 @@ lemma fctWarpIntegrand_domK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelHB
   have ha_pos : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hc0 _
   obtain ⟨PD, Bα0, hPD_nn, hBα_nn, hD_bd, hA1_bd⟩ := fctDcompAt_uniform_boundK kind hK4 hc0 hτ₁ hαm
   obtain ⟨Cpk, hCpk_nn, hCpk⟩ := FctSym.phiKill_tsymbol
-  obtain ⟨Cn, hCn_nn, hHG_near⟩ := KernelHBounds.imag_near (kind := kind) (ε := ε)
-  obtain ⟨Khg, hKhg_nn, hHG_far⟩ := KernelHBounds.far (kind := kind) (ε := ε)
+  obtain ⟨Cn, hCn_nn, hHG_near⟩ := KernelBandFacts.imag_near_axis kind ε
+  obtain ⟨Khg, hKhg_nn, hHG_far⟩ := KernelBandFacts.far (kind := kind) ε
   obtain ⟨M10, hM10_nn, hM10⟩ := poly_exp_le_n 10
   set C_pk := 2 * Cpk 0
   have hCpk0 : 0 ≤ C_pk := by have := hCpk_nn 0; positivity
@@ -797,7 +797,7 @@ lemma fctWarpIntegrand_dom {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ �
 
 /-! ### Integrability and parametric differentiation of `fctWarpI` -/
 
-theorem integrableOn_fctWarpIntegrandK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+theorem integrableOn_fctWarpIntegrandK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelBandFacts kind] (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (L1 α : ℝ) :
     IntegrableOn (fctWarpIntegrandK kind K4 ε c L1 α) (Ioi (0 : ℝ)) := by
   have hc0 : 0 < c := by linarith
@@ -810,7 +810,7 @@ theorem integrableOn_fctWarpIntegrand {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : ε
     IntegrableOn (fctWarpIntegrand K4 ε c L1 α) (Ioi (0 : ℝ)) := by
   exact integrableOn_fctWarpIntegrandK StripKernelChoice.star hK4 hε hc1 hτ₁ L1 α
 
-theorem integrableOn_fctWarpIntegrandDerivLK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+theorem integrableOn_fctWarpIntegrandDerivLK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelBandFacts kind] (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (L1 α : ℝ) :
     IntegrableOn (fctWarpIntegrandDerivLK kind K4 ε c L1 α) (Ioi (0 : ℝ)) := by
   have hc0 : 0 < c := by linarith
@@ -823,7 +823,7 @@ theorem integrableOn_fctWarpIntegrandDerivL {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (h�
     IntegrableOn (fctWarpIntegrandDerivL K4 ε c L1 α) (Ioi (0 : ℝ)) := by
   exact integrableOn_fctWarpIntegrandDerivLK StripKernelChoice.star hK4 hε hc1 hτ₁ L1 α
 
-theorem integrableOn_fctWarpIntegrandDerivAlphaK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelHBounds kind ε] (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+theorem integrableOn_fctWarpIntegrandDerivAlphaK (kind : StripKernelChoice) {K4 ε c : ℝ} [KernelBandFacts kind] (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (L1 α : ℝ) :
     IntegrableOn (fctWarpIntegrandDerivAlphaK kind K4 ε c L1 α) (Ioi (0 : ℝ)) := by
   have hc0 : 0 < c := by linarith

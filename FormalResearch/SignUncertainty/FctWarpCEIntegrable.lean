@@ -11,7 +11,7 @@ public import FormalResearch.SignUncertainty.FctWarpIntegrand
 
 Paper I, `constant_terms_five.tex`, Section 3: the integrand `τ ↦ K₀(iτ, ξ₁) A^{CE}_{-1}(iτ)` of `I_{-1}(L₁, α)` for `H_0 = H_CE`.
 This is the kind-instance of `integrableOn_fctWarpIntegrandK` (`FctWarpIntegrand`, generalised over `kind` in place) with the
-`.ce` kernel facts `KernelHBounds .ce (-1)` (`FctKernelInterface`, from `FctKernelCEBounds`). The star statement is the wrapper
+`.ce` kernel facts `KernelBandFacts .ce` (`FctKernelCEBand`, from `FctKernelCEBounds`). The star statement is the wrapper
 `integrableOn_fctWarpIntegrand`.
 
 Class: proved, unconditional, under the compensator hypothesis `hτ₁` for the CE data (`(fct_comp_D_part1 .ce).choose`, `fct_comp_D_part1`

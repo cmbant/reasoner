@@ -520,7 +520,7 @@ lemma fctS_pow_chi_mu_errK (kind : StripKernelChoice) {K4 ε : ℝ} (hK4 : 1 ≤
 
 /-! ### 3. Full-axis residual bounds `(fct:RI-bounds)` -/
 
-lemma fctWarpI_zero_residualK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
+lemma fctWarpI_zero_residualK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
     ∃ (C_R c₀ : ℝ), 0 ≤ C_R ∧ max 100 ((30 * (pbC0K kind) + 1) ^ 2) ≤ c₀ ∧
       ∀ {c L1 : ℝ}, c₀ ≤ c → ((concreteInnerFamilyK kind) K4 ε).adm c L1 0 →
         let S := (concreteBoxSK kind) K4 ε c
