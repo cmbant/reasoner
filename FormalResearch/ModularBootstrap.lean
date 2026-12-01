@@ -362,6 +362,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CombAiry
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellCore
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellR
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
