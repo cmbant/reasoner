@@ -5,9 +5,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S5Abs
 /-!
 # FIVE-U package E6, S5: distance of a site curve to a point
 
-For a curve `s` with `s' ≥ κ m(a)` on `[a - ρ₀, a + ρ₀]` for every `a ∈ [a₀, a₁]`, and a point `x ≥ s(a₀ - ρ₀)`,
-`curve_dist_cases` produces `ã` (a zero of `s - x` if `s - x` has one in `[a₀-ρ₀, a₁+ρ₀]`, otherwise a point to the
-right of `[a₀,a₁]`) with `κ m(a) min(|a - ã|, ρ₀) ≤ |s(a) - x|` on `[a₀,a₁]`; this is the distance hypothesis of
+For a curve `s` with `s' ≥ κ m(a)` on `[a - ρ₀, a + ρ₀]` for every `a ∈ [a₀, a₁]`, and a point `x`,
+`curve_dist_cases` produces `ã` (a zero of `s - x` if `s - x` has one in `[a₀-ρ₀, a₁+ρ₀]`, otherwise a point
+outside `[a₀,a₁]`) with `κ m(a) min(|a - ã|, ρ₀) ≤ |s(a) - x|` on `[a₀,a₁]`; this is the distance hypothesis of
 `log_shift`.  Class: proved.
 -/
 
@@ -35,8 +35,7 @@ lemma slope_ge {s s1 : ℝ → ℝ} {lo hi u v c : ℝ} (hd : ∀ ξ, lo ≤ ξ 
 theorem curve_dist_cases {s s1 m : ℝ → ℝ} {a0 a1 ρ0 κ x : ℝ} (hρ0 : 0 < ρ0) (hab : a0 ≤ a1) (hκ : 0 ≤ κ)
     (hm0 : ∀ a ∈ Icc a0 a1, 0 ≤ m a)
     (hd : ∀ ξ, a0 - ρ0 ≤ ξ → ξ ≤ a1 + ρ0 → HasDerivAt s (s1 ξ) ξ)
-    (hslope : ∀ a ∈ Icc a0 a1, ∀ ξ ∈ Icc (a - ρ0) (a + ρ0), κ * m a ≤ s1 ξ)
-    (hxlo : s (a0 - ρ0) ≤ x) :
+    (hslope : ∀ a ∈ Icc a0 a1, ∀ ξ ∈ Icc (a - ρ0) (a + ρ0), κ * m a ≤ s1 ξ) :
     ∃ ã, (ã ∈ Icc a0 a1 → s ã = x) ∧ ∀ a ∈ Icc a0 a1, κ * m a * min |a - ã| ρ0 ≤ |s a - x| := by
   have hnn : ∀ ξ ∈ Icc (a0 - ρ0) (a1 + ρ0), 0 ≤ s1 ξ := by
     intro ξ hξ
@@ -103,20 +102,30 @@ theorem curve_dist_cases {s s1 m : ℝ → ℝ} {a0 a1 ρ0 κ x : ℝ} (hρ0 : 0
         rw [abs_of_nonneg (by linarith : 0 ≤ s a - s y)]
         linarith
   · push Not at hr
-    have hxs : s (a1 + ρ0) < x := by
-      by_contra hcon
-      push Not at hcon
-      have hx : x ∈ Icc (s (a0 - ρ0)) (s (a1 + ρ0)) := ⟨hxlo, hcon⟩
-      obtain ⟨y, hy, hyx⟩ := intermediate_value_Icc hb hcont hx
-      exact hr y hy hyx
-    refine ⟨a1 + ρ0 + 1, fun h => by linarith [h.2], fun a ha => ?_⟩
-    have hma : 0 ≤ κ * m a := mul_nonneg hκ (hm0 a ha)
-    have h1 : min |a - (a1 + ρ0 + 1)| ρ0 ≤ ρ0 := min_le_right _ _
-    have h2 := step a ha
-    have h3 := hmono (a + ρ0) (a1 + ρ0) (by linarith [ha.1]) (by linarith [ha.2]) le_rfl
-    have h4 := hmono a (a + ρ0) (by linarith [ha.1]) (by linarith) (by linarith [ha.2])
-    rw [abs_of_nonpos (by linarith : s a - x ≤ 0)]
-    nlinarith only [mul_le_mul_of_nonneg_left h1 hma, h2, h3, hxs]
+    by_cases h1 : s (a0 - ρ0) ≤ x
+    · have hxs : s (a1 + ρ0) < x := by
+        by_contra hcon
+        push Not at hcon
+        have hx : x ∈ Icc (s (a0 - ρ0)) (s (a1 + ρ0)) := ⟨h1, hcon⟩
+        obtain ⟨y, hy, hyx⟩ := intermediate_value_Icc hb hcont hx
+        exact hr y hy hyx
+      refine ⟨a1 + ρ0 + 1, fun h => by linarith [h.2], fun a ha => ?_⟩
+      have hma : 0 ≤ κ * m a := mul_nonneg hκ (hm0 a ha)
+      have h1' : min |a - (a1 + ρ0 + 1)| ρ0 ≤ ρ0 := min_le_right _ _
+      have h2 := step a ha
+      have h3 := hmono (a + ρ0) (a1 + ρ0) (by linarith [ha.1]) (by linarith [ha.2]) le_rfl
+      have h4 := hmono a (a + ρ0) (by linarith [ha.1]) (by linarith) (by linarith [ha.2])
+      rw [abs_of_nonpos (by linarith : s a - x ≤ 0)]
+      nlinarith only [mul_le_mul_of_nonneg_left h1' hma, h2, h3, hxs]
+    · push Not at h1
+      refine ⟨a0 - ρ0 - 1, fun h => by linarith [h.1], fun a ha => ?_⟩
+      have hma : 0 ≤ κ * m a := mul_nonneg hκ (hm0 a ha)
+      have h1' : min |a - (a0 - ρ0 - 1)| ρ0 ≤ ρ0 := min_le_right _ _
+      have h2 := stepl a ha
+      have h3 := hmono (a0 - ρ0) (a - ρ0) le_rfl (by linarith [ha.1]) (by linarith [ha.2])
+      have hp0 : 0 ≤ κ * m a * ρ0 := mul_nonneg hma hρ0.le
+      rw [abs_of_nonneg (by linarith : 0 ≤ s a - x)]
+      nlinarith only [mul_le_mul_of_nonneg_left h1' hma, h2, h3, h1]
 
 lemma strictMonoOn_of_slope {s s1 m : ℝ → ℝ} {a0 a1 ρ0 κ m0 : ℝ} (hρ0 : 0 < ρ0) (hκ : 0 < κ) (hm0 : 0 < m0)
     (hm : ∀ a ∈ Icc a0 a1, m0 ≤ m a)
@@ -215,7 +224,7 @@ lemma intervalIntegrable_realLogT {p : ℝ → ℝ} {x a0 a1 : ℝ} (hx : xiStar
 
 /-- **S5 for two site curves with slope control** (assembly of `s5_abstract` with `curve_dist_cases`).
 `p, q` have derivatives `p1, q1 ≥ κ m(a)` on `[a - ρ₀, a + ρ₀]` for each `a ∈ [a₀, a₁]`; `m₀ ≤ m ≤ 1`;
-`|p - q| ≤ e m` on `[a₀, a₁]` with `3e ≤ κρ₀`, `3e ≤ κ`, `e ≤ 1/4`; `x ≥ ξ_*` lies above `p, q` at `a₀ - ρ₀`.
+`|p - q| ≤ e m` on `[a₀, a₁]` with `3e ≤ κρ₀`, `3e ≤ κ`, `e ≤ 1/4`; `x ≥ ξ_*` is arbitrary.
 Integrability of the potentials is derived (no hypothesis). -/
 theorem s5_curves {p q p1 q1 m : ℝ → ℝ} {x a0 a1 ρ0 κ e m0 D : ℝ} (hx : xiStar ≤ x)
     (hρ0 : 0 < ρ0) (hκ : 0 < κ) (he : 0 < e) (he4 : e ≤ 1 / 4) (he3 : 3 * e ≤ κ * ρ0) (he3' : 3 * e ≤ κ)
@@ -224,7 +233,6 @@ theorem s5_curves {p q p1 q1 m : ℝ → ℝ} {x a0 a1 ρ0 κ e m0 D : ℝ} (hx 
     (hm : ∀ a ∈ Icc a0 a1, m0 ≤ m a ∧ m a ≤ 1)
     (hslope : ∀ a ∈ Icc a0 a1, ∀ ξ ∈ Icc (a - ρ0) (a + ρ0), κ * m a ≤ p1 ξ ∧ κ * m a ≤ q1 ξ)
     (hpq : ∀ a ∈ Icc a0 a1, |p a - q a| ≤ e * m a)
-    (hxp : p (a0 - ρ0) ≤ x) (hxq : q (a0 - ρ0) ≤ x)
     (hp0 : ∀ a ∈ Icc a0 a1, 0 ≤ p a) (hq0 : ∀ a ∈ Icc a0 a1, 0 ≤ q a)
     (hD : ∫ a in a0..a1, |p a - q a| ≤ D) :
     |∫ a in a0..a1, (realLogT x (p a) - realLogT x (q a))| ≤
@@ -233,9 +241,9 @@ theorem s5_curves {p q p1 q1 m : ℝ → ℝ} {x a0 a1 ρ0 κ e m0 D : ℝ} (hx 
       2 * (3 * e / κ) * (|Real.log (κ * m0)| + 1 + |Real.log (3 * e / κ)|) + (π + xiStar⁻¹) * D := by
   have hm0' : ∀ a ∈ Icc a0 a1, 0 ≤ m a := fun a ha => (hm0.le.trans (hm a ha).1)
   obtain ⟨ã, hr1, hpd⟩ := curve_dist_cases (s := p) (s1 := p1) (m := m) hρ0 hab hκ.le hm0'
-    (fun ξ h1 h2 => (hd ξ h1 h2).1) (fun a ha ξ hξ => (hslope a ha ξ hξ).1) hxp
+    (fun ξ h1 h2 => (hd ξ h1 h2).1) (fun a ha ξ hξ => (hslope a ha ξ hξ).1)
   obtain ⟨ã', hr2, hqd⟩ := curve_dist_cases (s := q) (s1 := q1) (m := m) hρ0 hab hκ.le hm0'
-    (fun ξ h1 h2 => (hd ξ h1 h2).2) (fun a ha ξ hξ => (hslope a ha ξ hξ).2) hxq
+    (fun ξ h1 h2 => (hd ξ h1 h2).2) (fun a ha ξ hξ => (hslope a ha ξ hξ).2)
   have hpm := strictMonoOn_of_slope (s := p) (s1 := p1) (m := m) (m0 := m0) hρ0 hκ hm0 (fun a ha => (hm a ha).1)
     (fun ξ h1 h2 => (hd ξ h1 h2).1) (fun a ha ξ hξ => (hslope a ha ξ hξ).1)
   have hqm := strictMonoOn_of_slope (s := q) (s1 := q1) (m := m) (m0 := m0) hρ0 hκ hm0 (fun a ha => (hm a ha).1)
