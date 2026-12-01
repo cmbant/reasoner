@@ -128,12 +128,25 @@ Write `U t = envProfile c (h0Vir P c d) t`,
   mixed-derivative argument. The difference of finite parts at
   `0 < s ≤ 1` is bounded by `δ/(2*s) + 4*δ`.
 
-The uniform quadrature applies to the weighted comb after removal of its
-continuous Airy profile. Remaining work includes applying the signed
-prefactor bound to E7, converting the actual E8(iii) site sum into the two
-transform integrals, inserting the charge and chart estimates into the
-E4 integral bounds, and identifying the Airy finite part at the physical
-split. The exact final declarations remain below.
+- `UpperA5WindowFinitePart` (repaired from the Codex WIP): `airyWindowFinitePart`,
+  `windowAffinePrimitive`, `airy_window_finite_part_is_limit` (finite part is the small-cutoff limit of
+  the regularized integral plus the affine primitive) and `weighted_window_finite_part` (pairing of the
+  Airy kernel with a smooth amplitude with Taylor data `A0, A1`; error
+  `K*(B*(1+log S) + |A0|*S^(-2) + |A1|/S)`).
+- `UpperA5WindowPhysComb.window_physical_comb_freeze`: step (1) of the proof order, conditional. It
+  combines `window_e7_physical_pointwise` with `freeze_signed_window` (`A = windowCombWeight`,
+  `H = windowPhysicalMultiplier = (1 + Cardy rel)/(1 + c^-1 psi') - 1`) and returns
+  `|phys comb - undetuned comb| <= |H x0 + Esm x0 + Xi x0| * S + M*(l*V + X + 3 r^2 T)`.
+  Inputs still to be supplied: S (signed integral of `A W J`), T, V, X and the multiplier bounds.
+- `UpperA5WindowMoments`: `airyEnv_real_le_one`, `window_change_of_variables` (u = -kappa sigma(x)),
+  `integral_one_add_abs_rpow_le`, `window_weighted_abs_bound`, `wtip_re_abs_le` (E8(i) on the real
+  line), `window_wtip_weighted_bound`, `window_chart_expanding`, and
+  `window_first_moment_bound`: T <= 4C (weight 1) and
+  V <= C*((4 lam/kappa)*4*(1+R)^(1/2) + 4 lam s0 * 4) for `|x - x0|`, given
+  `sigma-hat' >= 1/(4 lam)` and `|sigma-hat(x0)| <= s0`, `R >= max |u(lo)|, |u(hi)|`.
+  With `R ~ c^(2/3)`, `lam ~ c^(-2/3)`, `s0 ~ 1/(c lam)` this gives `l*V = O(c^(-4/3))` for `l = O(1/c)`.
+
+Remaining work for `c14_window_of`: see below.
 
 ## Outstanding theorem
 
@@ -157,7 +170,27 @@ let s := xsplit P.toCutoffParams c
   C * (c ^ (-(4 / 3) : ℝ) * Real.log c)
 ```
 
-Suggested proof order for that statement:
+Status of the proof order (what is proved, what is open):
+
+- Step (1), physical comb: `window_physical_comb_freeze` is proved but needs (a) the multiplier
+  bounds `|H| <= r`, `|H x + Esm x - (H x0 + Esm x0)| <= l|x - x0|` with `r, l = O(1/c)`
+  (Cardy `window_cardy_c1` plus `psiDelta` regularity for `tau >= -tau0/4`, E0 and `UpperE7Chart*`;
+  `|Esm| + |Esm'| <= C/c` from E7), continuity of `H` (needs `deriv psiDelta` continuous), and
+  `1 + c^-1 psi' != 0`; (b) T and V from `UpperA5WindowMoments` (done), X from E7 (integral clause,
+  directly); (c) **S**, the signed integral `|int A W J| <= C c^(-1/3)`, which comes only out of
+  steps (2)-(4) (it is the main evaluation), so (1) must be run after them, with `r^2*T` and
+  `l*V` absorbed in `c^(-4/3)`.
+- Steps (2)-(4): none assembled. The Lean-level pieces that exist: comb quadrature, mass bound,
+  midpoint sums, Airy primitives, finite part (now compiled), Laplace/Pprim IBP, J32 comparator,
+  transform remainder, slit dipole finite part. Missing glue (each needs its own leaf module):
+  (2a) E8(iii) site sum -> `D_c * combAmp * Rdelta * (1 - exp(-tau_v X_v))`-type midpoint sum
+  with `window_midpoint_sum` (needs C^2 of the summand in the Airy index: ETauReg, ECsubReg, E4);
+  (3a) `window_hat_decomp` cancellation and the E4 `B0ev` comparison; (3b) the J32/Pprim pieces
+  turned into the `X^(-1/2)` finite part; (4a) evaluating `weighted_window_finite_part` at
+  `A0, A1` from the Cpre/Csub Taylor data at the shifted origin, and the change to the
+  unshifted coordinate; (4b) `slit_dipole_finite_part_bound` against `slitVacuumMain`.
+
+Original suggested proof order for that statement:
 
 - In the physical window put `W x = (Wtip P c d (windowChartU P0 c x : ℂ)).re`
   and `J x = kappaComb * deriv (sigmaHat P0 c) x`. The next comb estimate is
