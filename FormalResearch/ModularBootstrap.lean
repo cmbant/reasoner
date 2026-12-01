@@ -217,6 +217,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ThetaSize
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6NodeAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6NodeCont
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorAll
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorLe
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Cont
