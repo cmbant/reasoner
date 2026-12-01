@@ -5,6 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceL2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceTail
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauCoreChart
 
 /-!
 # FIVE-U package E7: `E7` modulo the comparison core `TauCoreReg`
@@ -13,7 +14,9 @@ E7.6 is the regularity of `Esm2 = pieceFK + pieceFTau + pieceFTail` (`UpperE7Pie
 inputs are proved: `pieceReg_FK_unconditional`, `pieceReg_tail`, and `tauTailReg` (the tail half of `pieceFTau`); the
 remaining input is `TauCoreReg` (`UpperE7PieceTau`, the lobe/continuum versus Airy comparison, `ctu:tip-kernel` (1)).
 `e7_of_tauCore` chains them through `esm2Reg_of_concrete`, `esm2Win_of_reg` and `e7_of_win`; `a4_of_tauCore` then gives
-the Region I conclusion of A4.  Class: proved modulo `TauCoreReg`.
+the Region I conclusion of A4.  `TauCoreReg` itself reduces to the chart comparison `TauCoreChart`
+(`UpperE7TauCoreChart.tauCoreReg_of_chart`; the Airy half is proved), giving `e7_of_tauCoreChart`.
+Class: proved modulo `TauCoreReg` (resp. `TauCoreChart`).
 -/
 
 @[expose] public section
@@ -51,5 +54,12 @@ theorem a4_of_tauCore (hC : TauCoreReg) : UpperA4.A4Concl :=
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.a4_of_tauCore' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms a4_of_tauCore
+
+/-- **`E7` modulo the chart comparison `TauCoreChart`.** -/
+theorem e7_of_tauCoreChart (h : TauCoreChart) : E7 := e7_of_tauCore (tauCoreReg_of_chart h)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.e7_of_tauCoreChart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e7_of_tauCoreChart
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
