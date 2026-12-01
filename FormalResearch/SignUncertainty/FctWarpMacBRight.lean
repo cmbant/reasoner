@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import FormalResearch.SignUncertainty.FctWarpMacAmpFam
 public import FormalResearch.SignUncertainty.FctWarpMacBIbp
 public import FormalResearch.SignUncertainty.FctWarpMacBLeft
 
@@ -54,18 +55,18 @@ lemma cutR_zero_of_lt {ρ : ℝ → ℝ} {s w : ℝ} (h1 : ∀ τ, |τ - s| ≤ 
 
 set_option maxHeartbeats 800000 in
 /-- **The right piece** (see the module docstring). -/
-theorem rightPiece (kind : StripKernelChoice) {K4 τa q w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q)
+theorem rightPiece (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (hamp : EdgeAmpFamily kind 2 amp) {K4 τa q w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q)
     (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :
     ∃ Cr c₀ : ℝ, 0 ≤ Cr ∧ 16 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp kind K4 ε c α → c₀ ≤ c →
       |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) →
       (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) → (∀ τ, κ * s < |τ - s| → ρ τ = 0) →
       (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
       (∀ t : ℝ, s ≤ t → min (q * (t - s) / t) (1 / 2) ≤ farRK kind K4 ε c α t - L) →
-      ‖∫ τ in Ioi (0 : ℝ), ((cutR s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ *
+      ‖∫ τ in Ioi (0 : ℝ), ((cutR s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ *
             Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))‖ ≤
         Cr * (c ^ 2)⁻¹ := by
   obtain ⟨Kg, cg, hKg0, hcg16, hglob⟩ := R_glob kind 2 hK4
-  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := warpEdgeAmp_symbolK kind 2
+  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := hamp
   obtain ⟨Kb, cb, hKb0, hcb, hbd⟩ := farR_boundsK kind 0
   set g : ℝ := min (q * w / 2) (1 / 2) with hg
   have hg0 : 0 < g := lt_min (by positivity) (by norm_num)
@@ -97,7 +98,7 @@ theorem rightPiece (kind : StripKernelChoice) {K4 τa q w κ : ℝ} {Kρ : ℕ �
   set r : ℝ := s * (1 + w) with hr
   have hr0 : 0 < r := by positivity
   have hτar : τa ≤ r := by nlinarith only [hτas, hs0, hw]
-  have ha_zero : ∀ τ : ℝ, 0 < τ → τ < r → ((cutR s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ = 0 := by
+  have ha_zero : ∀ τ : ℝ, 0 < τ → τ < r → ((cutR s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ = 0 := by
     intro τ _ hτ
     rw [cutR_zero_of_lt h1 (by rw [hr] at hτ; nlinarith only [hτ]) hs0 hw]; simp
   -- the phase
@@ -158,7 +159,7 @@ theorem rightPiece (kind : StripKernelChoice) {K4 τa q w κ : ℝ} {Kρ : ℕ �
   have hK0 : ∀ k, 0 ≤ (fun _ : ℕ => Kg / g) k := fun _ => div_nonneg hKg0 hg0.le
   have hcc : 0 < ((c * g) ^ 2)⁻¹ := by positivity
   rcases le_or_gt r 1 with hr1 | hr1
-  · have := hle (c := c) (u := g) (r := r) (A := A2) (a := fun τ : ℝ => ((cutR s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ)
+  · have := hle (c := c) (u := g) (r := r) (A := A2) (a := fun τ : ℝ => ((cutR s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ)
       (P := fun τ => concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) hc0 hg0 hr0 hr1 hA20 ha2cd ha_zero
       (fun k hk τ _ => ha2bd k hk τ (by linarith only [hr0, ‹r < τ›])) hΦcd hlb hbdK
     refine this.trans ?_
@@ -171,7 +172,7 @@ theorem rightPiece (kind : StripKernelChoice) {K4 τa q w κ : ℝ} {Kρ : ℕ �
           apply mul_le_mul _ hrp (Real.rpow_nonneg hr0.le _) (by positivity)
           exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC hA20) (by positivity)
       _ = (max C1 C2) * A2 * (g ^ 2)⁻¹ * M * (c ^ 2)⁻¹ := by ring
-  · have := hge (c := c) (u := g) (r := r) (A := A2) (a := fun τ : ℝ => ((cutR s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ)
+  · have := hge (c := c) (u := g) (r := r) (A := A2) (a := fun τ : ℝ => ((cutR s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ)
       (P := fun τ => concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) hc0 hg0 hr1.le hA20 ha2cd ha_zero
       (fun k hk τ _ => ha2bd k hk τ (by linarith only [hr0, ‹r < τ›])) hΦcd hlb hbdK
     refine this.trans ?_

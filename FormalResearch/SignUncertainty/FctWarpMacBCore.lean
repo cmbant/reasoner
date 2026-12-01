@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import FormalResearch.SignUncertainty.FctWarpMacAmpFam
 public import FormalResearch.SignUncertainty.FctWarpMacBRight
 public import FormalResearch.SignUncertainty.FctWarpMacBGeo2
 public import FormalResearch.SignUncertainty.FctWarpMacBSad2
@@ -132,7 +133,7 @@ theorem bCore (kind : StripKernelChoice) {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa :
   have hw8 : w ≤ 1 / 8 := by rw [hwdef]; linarith only [hκ8]
   obtain ⟨Kρ, hKρ0, hbump⟩ := bump_scaled hw0 hwκ (hκ8.trans (by norm_num))
   obtain ⟨Cl, cl, hCl0, hcl64, hleft⟩ := leftPiece kind hK4 hτa hq hD hw0 hw8 hκ8 hKρ0
-  obtain ⟨Cr, cr, hCr0, hcr16, hright⟩ := rightPiece kind hK4 hτa hq hw0 hw8 hκ8 hKρ0
+  obtain ⟨Cr, cr, hCr0, hcr16, hright⟩ := rightPiece kind (concreteEdgeAmpK kind) (edgeAmpFamily_concrete kind 2) hK4 hτa hq hw0 hw8 hκ8 hKρ0
   obtain ⟨Aa, cA, hAa0, hcA16, hAmp⟩ := warpEdgeAmp_symbolK kind 2
   obtain ⟨Kb, cb, hKb0, hcb, hbd⟩ := farR_boundsK kind 0
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound

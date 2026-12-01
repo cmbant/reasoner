@@ -8,6 +8,7 @@ public import FormalResearch.SignUncertainty.FctWarpMacGeo
 public import FormalResearch.SignUncertainty.FctWarpMacSplit
 public import FormalResearch.SignUncertainty.FctWarpMacSurgeryGen
 public import FormalResearch.SignUncertainty.FctWarpFarAmp
+public import FormalResearch.SignUncertainty.FctWarpMacAmpFam
 public import FormalResearch.SignUncertainty.FctWarpFarShoulder
 public import FormalResearch.SignUncertainty.FctWarpFarReduce
 
@@ -76,7 +77,7 @@ lemma macRight_arith {c s L r : ℝ} (hc : 1 ≤ c) (hτs : c ^ (-(1 / 4 : ℝ))
         exact mul_le_mul h8 h7 (by positivity) (by positivity)
 
 set_option maxHeartbeats 3200000 in
-theorem macRight (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 48) (Kρ : ℕ → ℝ)
+theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (hamp : EdgeAmpFamily kind 81 amp) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 48) (Kρ : ℕ → ℝ)
     (hKρ : ∀ j, 0 ≤ Kρ j) (KL : ℝ) :
     ∃ C sB c₀ : ℝ, 0 ≤ C ∧ 0 < sB ∧ sB ≤ 1 / 10 ∧ 16 ≤ c₀ ∧
       ∀ {ε c L1 α s L : ℝ} {ρ : ℝ → ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
@@ -86,8 +87,8 @@ theorem macRight (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ
         (∀ τ, s / 8 < |τ - s| → ρ τ = 0) → (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
         ‖∫ τ in Ioi (0 : ℝ), ((cutR s ρ τ : ℝ) : ℂ) *
               (Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
-                concreteEdgeAmpK kind K4 c L1 α τ)‖ ≤ C * c ^ (-(3 / 2 : ℝ)) := by
-  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := warpEdgeAmp_symbolK kind 81
+                amp K4 c L1 α τ)‖ ≤ C * c ^ (-(3 / 2 : ℝ)) := by
+  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := hamp
   obtain ⟨KR, D, cD, hKR0, hD0, hcD16, hRrel⟩ := farR_rel_bounds kind 81
   obtain ⟨KRb, cR, hKRb0, hcR16, hRb⟩ := farR_boundsK kind 81
   have hwg0 : 0 < 8 * w ^ 2 := by positivity
@@ -162,7 +163,7 @@ theorem macRight (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ
   obtain ⟨haCd, haBd⟩ := hAmp (K4 := K4) (c := c) (L1 := L1) (α := α) hK4 hcAc hτD hK4τ hL1' hα2
   have hcutcd := cutR_contDiff hρcd hw0 hs0 hρ1
   obtain ⟨hacd, habd⟩ := shoulder_class_mul (n := 81) (f := cutR s ρ) (Bf := fun j => (9 / 8 : ℝ) ^ j * (Kρ j + 1))
-    (a := concreteEdgeAmpK kind K4 c L1 α) (A := A) hcutcd (fun k => by have := hKρ k; positivity)
+    (a := amp K4 c L1 α) (A := A) hcutcd (fun k => by have := hKρ k; positivity)
     (fun k _ t ht => cutR_bounds hs0 hw0 hKρ hρ01 hρ1 hρ0 hρb k ht) haCd hA0 haBd
   have hP_deriv_abs : ∀ τ : ℝ, τ ≠ 0 → |deriv Φe τ| = |deriv Q (|τ|)| := by
     intro τ hτ
@@ -178,7 +179,7 @@ theorem macRight (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ
       uctM t + τ₁ ^ 3 ≤ 3 / (8 * w ^ 2) * (farRK kind K4 ε c α t - L) := fun t ht =>
     hright t (hrg.trans ht.le)
   have hhs' := hhs (c := c) (u := L) (r := s * (1 + w)) (A := A')
-    (a := fun τ => ((cutR s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ) (Φ := Φe)
+    (a := fun τ => ((cutR s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ) (Φ := Φe)
     hc0' hLpos hr0 hr1 hA'0 hacd
     (fun τ hτ hτr => by
       have : cutR s ρ τ = 0 := by
@@ -228,8 +229,8 @@ theorem macRight (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ
   have hunit : ‖E‖ = 1 := by rw [hE, Complex.norm_exp]; simp
   have hJ : (∫ τ in Ioi (0 : ℝ), ((cutR s ρ τ : ℝ) : ℂ) *
               (Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
-                concreteEdgeAmpK kind K4 c L1 α τ)) =
-      E * ∫ τ in Ioi (0 : ℝ), ((cutR s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ *
+                amp K4 c L1 α τ)) =
+      E * ∫ τ in Ioi (0 : ℝ), ((cutR s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ *
         Complex.exp (Complex.I * ((c * Φe τ : ℝ) : ℂ)) := by
     rw [← integral_const_mul]
     refine setIntegral_congr_fun measurableSet_Ioi fun τ hτ => ?_
