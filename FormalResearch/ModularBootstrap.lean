@@ -713,6 +713,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowPhysComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMoments
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMultiplier
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowSigned
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowShell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowCombSide
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Pi0Pointwise
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowHatSide
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
