@@ -312,6 +312,13 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5S12
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Height
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Vmid
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Wmid
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Close
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Lower
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5MidClose
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5HiClose
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Interp
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5WidthAlg
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Width
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo

@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Cut
 # FIVE-U package E8, part 69: logarithmic interpolation of two `LogReg` functions with a scaled cutoff
 
 `logReg_interp`: if `L_m`, `L_s` are `LogReg` (constant `C`) and `|L_m - L_s| ≤ B_D` on `[M, 2M]`, then
-`L = L_s + θ(a/M)(L_m - L_s)` (`θ = thetaCut`, `= 1` for `a ≤ M`, `= 0` for `a ≥ 2M`) is `LogReg` with constant `3C + B B_D + 4 B C`
+`L = L_s + θ(a/M)(L_m - L_s)` (`θ = thetaCut`, `= 1` for `a ≤ M`, `= 0` for `a ≥ 2M`; `L` is a convex combination of `L_m`, `L_s` pointwise) is `LogReg` with constant `3C + B B_D + 4 B C`
 (`B` an absolute constant from `thetaScale_jet`), equal to `L_m` on `a ≤ M` and to `L_s` on `a ≥ 2M`.
 The log-ratio is only needed on the join region, as a bound (not a smallness).  Class: proved.
 -/
@@ -35,7 +35,8 @@ lemma thS1_eq_zero {N : ℝ} (hN : 0 < N) {a : ℝ} (h : a < N ∨ 2 * N < a)
 theorem logReg_interp : ∃ B : ℝ, 0 < B ∧ ∀ (Lm Lm1 Lm2 Ls Ls1 Ls2 : ℝ → ℝ) (C BD M : ℝ), LogReg Lm Lm1 Lm2 C →
     LogReg Ls Ls1 Ls2 C → 0 < M → (∀ a : ℝ, M ≤ a → a ≤ 2 * M → |Lm a - Ls a| ≤ BD) →
       ∃ L L1 L2 : ℝ → ℝ, LogReg L L1 L2 (3 * C + B * BD + 4 * B * C) ∧ (∀ a : ℝ, a ≤ M → L a = Lm a) ∧
-        (∀ a : ℝ, 2 * M ≤ a → L a = Ls a) := by
+        (∀ a : ℝ, 2 * M ≤ a → L a = Ls a) ∧
+        (∀ a : ℝ, ∃ α : ℝ, 0 ≤ α ∧ α ≤ 1 ∧ L a = Ls a + α * (Lm a - Ls a)) := by
   obtain ⟨B, hB, hj⟩ := UpperE1.thetaScale_jet
   refine ⟨B, hB, fun Lm Lm1 Lm2 Ls Ls1 Ls2 C BD M hm hs hM hD => ?_⟩
   obtain ⟨hd, hmem, hb, hone, hzero⟩ := hj M hM
@@ -88,7 +89,7 @@ theorem logReg_interp : ∃ B : ℝ, 0 < B ∧ ∀ (Lm Lm1 Lm2 Ls Ls1 Ls2 : ℝ 
     fun a => Ls1 a + (UpperE1.thS1 M a * D a + UpperE1.thS M a * D1 a),
     fun a => Ls2 a + ((UpperE1.thS2 M a * D a + UpperE1.thS1 M a * D1 a) +
       (UpperE1.thS1 M a * D1 a + UpperE1.thS M a * D2 a)), ⟨fun a ha => ?_, fun a ha => ?_, fun a ha => ?_, fun a ha => ?_⟩,
-    fun a ha => ?_, fun a ha => ?_⟩
+    fun a ha => ?_, fun a ha => ?_, fun a => ⟨UpperE1.thS M a, (hmem a).1, (hmem a).2, rfl⟩⟩
   · exact (hs.d0 a ha).add (((hd a).1).mul (hDd a ha))
   · exact (hs.d1 a ha).add ((((hd a).2.1).mul (hDd a ha)).add (((hd a).1).mul (hD1d a ha)))
   · have ha0 : 0 < a := by linarith
