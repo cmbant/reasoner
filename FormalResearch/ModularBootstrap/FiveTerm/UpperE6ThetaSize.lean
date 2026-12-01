@@ -53,8 +53,9 @@ lemma sum_Icc1_inv_sq_le2 (j : ℕ) : ∑ m ∈ Finset.Icc 1 j, 1 / ((m : ℝ) ^
     have : 0 ≤ 1 / (j : ℝ) := by positivity
     linarith
 
-lemma epsTip_le_one_far {ρ0 : ℝ} (hρ : 0 < ρ0) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar + ρ0 ≤ x → epsTip c x ≤ 1 := by
+/-- `ε_tip(x) ≤ Q λ` for `x ≥ ξ_* + ρ₀` (`y(x) ≥ y₀`, `β c^{2/3} = κ/λ`). -/
+lemma epsTip_le_lam {ρ0 : ℝ} (hρ : 0 < ρ0) :
+    ∃ Q : ℝ, 0 < Q ∧ ∀ c : ℝ, 0 < c → ∀ x : ℝ, xiStar + ρ0 ≤ x → epsTip c x ≤ Q * lam c := by
   obtain ⟨y0, hy0, hy⟩ := UpperE8.yOfX_lower hρ
   have hκ : 0 < kappaComb := by unfold kappaComb; positivity
   have hs2 : (0 : ℝ) < √2 := Real.sqrt_pos.mpr (by norm_num)
@@ -62,10 +63,7 @@ lemma epsTip_le_one_far {ρ0 : ℝ} (hρ : 0 < ρ0) :
   have ha1 : 0 < |airyZero 1| := abs_pos.mpr (airyZero_neg 1).ne
   set Q : ℝ := |airyZero 1| * (π / (2 * √2)) / kappaComb * (y0 ^ 2)⁻¹ with hQ
   have hQ0 : 0 < Q := by positivity
-  obtain ⟨cl, hcl1, hcl⟩ := lam_le_of_large (show 0 < 1 / Q by positivity)
-  refine ⟨cl, hcl1, fun c hc x hx => ?_⟩
-  have hc0 : 0 < c := by linarith
-  have hlam := hcl c hc
+  refine ⟨Q, hQ0, fun c hc0 x hx => ?_⟩
   have hlam0 : 0 < lam c := by unfold lam lambdaComb; have := kTip_pos; positivity
   have hxi : xiStar < x := by linarith
   obtain ⟨hyp, hy1⟩ := UpperE1.yOfX_mem hxi
@@ -83,11 +81,17 @@ lemma epsTip_le_one_far {ρ0 : ℝ} (hρ : 0 < ρ0) :
   have h3 : |airyZero 1| / (betaTip * c ^ (2 / 3 : ℝ)) * (π / (2 * √2)) * ((yOfX x ^ 2)⁻¹ - yOfX x ^ 2) ≤
       |airyZero 1| / (betaTip * c ^ (2 / 3 : ℝ)) * (π / (2 * √2)) * (y0 ^ 2)⁻¹ := by
     gcongr
-  refine h3.trans ?_
-  have e1 : |airyZero 1| / (betaTip * c ^ (2 / 3 : ℝ)) * (π / (2 * √2)) * (y0 ^ 2)⁻¹ = lam c * Q := by
-    rw [hb, hQ]; field_simp
-  rw [e1]
-  calc lam c * Q ≤ 1 / Q * Q := mul_le_mul_of_nonneg_right hlam hQ0.le
+  refine h3.trans (le_of_eq ?_)
+  rw [hb, hQ]; field_simp
+
+lemma epsTip_le_one_far {ρ0 : ℝ} (hρ : 0 < ρ0) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar + ρ0 ≤ x → epsTip c x ≤ 1 := by
+  obtain ⟨Q, hQ0, hQ⟩ := epsTip_le_lam hρ
+  obtain ⟨cl, hcl1, hcl⟩ := lam_le_of_large (show 0 < 1 / Q by positivity)
+  refine ⟨cl, hcl1, fun c hc x hx => ?_⟩
+  have hc0 : 0 < c := by linarith
+  refine (hQ c hc0 x hx).trans ?_
+  calc Q * lam c ≤ Q * (1 / Q) := mul_le_mul_of_nonneg_left (hcl c hc) hQ0.le
     _ = 1 := by field_simp
 
 /-- `η♯² ≥ w₀ > 0` for `a ≥ N_split` (`x ≥ x_split ≥ ξ_* + r`, `coshm1II ≥ y₁`, `arcosh²(1+X) ≥ 2X/(1+X)`). -/
