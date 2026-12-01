@@ -21,7 +21,7 @@ for `c` large (`e7_dlim`).
 
 Two inputs are explicit hypotheses:
 
-* `hS : ∀ P Ce, Esm6 P Ce` (E7.6, in the shape of `Esm6`, quantified over all `P` and `Ce`; the E7.6 agent may restrict it to the range);
+* `hS : ∀ P Ce, Esm6 ρ₂ P Ce` (E7.6, in the shape of `Esm6`, quantified over all `P` and `Ce`; the E7.6 agent may restrict it to the range);
 * `hBody` (an `e7Body_of_esm` with the radius `rs` prescribed).  `e7Body_of_esm` gives `∃ rs` for each `P`, and the window radius
   `rs` it returns depends on `P` through the sub-lemmas' radii `ρ_i(P)`; the shell `E7` needs `E7Body rs` at the `rs` it is given,
   for all `rs ≤ r0`.  That uniformity in `P` is not in `e7Body_of_esm` and is stated here as `hBody`.
@@ -75,11 +75,11 @@ lemma e7_dlim {D : ℝ} (hD : 0 < D) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c
 
 /-- **`E7` from `Esm6`.**  `hS` is the E7.6 input in the shape of `Esm6`; `hBody` is `e7Body_of_esm` with the window radius
 prescribed (see the module docstring). -/
-theorem e7_of_esm6
-    (hS : ∀ (P : UpperParams) (Ce : ℝ), Esm6 P Ce)
+theorem e7_of_esm6 (ρ₂ : ℝ)
+    (hS : ∀ (P : UpperParams) (Ce : ℝ), Esm6 ρ₂ P Ce)
     (hBody : ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∃ r0' : ℝ, 0 < r0' ∧
       ∀ rs : ℝ, 0 < rs → rs ≤ r0' → ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI →
-        ∀ Ce Cs Cwe : ℝ, 0 ≤ Cs → 0 ≤ Cwe → Esm6 P Ce →
+        ∀ Ce Cs Cwe : ℝ, 0 ≤ Cs → 0 ≤ Cwe → Esm6 ρ₂ P Ce →
           ∃ C c0 : ℝ, 0 ≤ C ∧ 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → HeightHyps P Ce c →
             (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
             ∀ d : ℝ, |d| ≤ 1 / 100 →
