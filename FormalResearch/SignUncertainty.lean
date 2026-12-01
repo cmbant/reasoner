@@ -713,6 +713,14 @@ public import FormalResearch.SignUncertainty.FctHhatMidDual
 public import FormalResearch.SignUncertainty.FctHhatMidChartOuter
 public import FormalResearch.SignUncertainty.FctHhatMidChartGeom
 public import FormalResearch.SignUncertainty.FctHhatMidChart
+public import FormalResearch.SignUncertainty.FctHhatMidCoeffSaddle
+public import FormalResearch.SignUncertainty.FctHhatMidCoeffBounds
+public import FormalResearch.SignUncertainty.FctHhatMidCoeff
+public import FormalResearch.SignUncertainty.FctHhatMidCutTail
+public import FormalResearch.SignUncertainty.FctHhatMidRemCore
+public import FormalResearch.SignUncertainty.FctHhatMidRemChart
+public import FormalResearch.SignUncertainty.FctHhatMidRemAmp
+public import FormalResearch.SignUncertainty.FctHhatMidRem
 public import FormalResearch.SignUncertainty.FctHhatRight
 public import FormalResearch.SignUncertainty.FctWarpMacSaddleGen
 public import FormalResearch.SignUncertainty.FctHhatSaddleReal
