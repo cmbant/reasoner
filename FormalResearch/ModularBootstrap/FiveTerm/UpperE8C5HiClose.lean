@@ -92,23 +92,27 @@ lemma coshm1II_lip (P : UpperParams) {c ρ0 x y : ℝ} (hc : 1 < c) (hρ : 0 < �
   have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hb (convex_Ici (xiStar + ρ0)) (mem_Ici.mpr hy) (mem_Ici.mpr hx)
   simpa only [Real.norm_eq_abs] using this
 
-theorem high_close (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ k : ℕ, Nsplit P.toCutoffParams c < k → k ≤ 2 * Nsplit P.toCutoffParams c →
+theorem high_close (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C : ℝ, 0 ≤ C ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ k : ℕ, Nsplit P0 c < k → k ≤ 2 * Nsplit P0 c →
       |eta P c k ^ 2 - etaSharp P c k ^ 2| ≤ C * (c ^ (-1 : ℝ) * Real.log c) := by
-  obtain ⟨Cz, hCz, c1z, hc1z, hz⟩ := taper_zeroth P.toCutoffParams hν
-  obtain ⟨Ks, hKs, c1s, hc1s, hsz⟩ := chiSh_sizes P.toCutoffParams
-  obtain ⟨Kw, c1w, hKw, hc1w, hw⟩ := chiTilde_eps_lower P.toCutoffParams hν
-  obtain ⟨B, Kw', hB, hKw', c1t, hc1t, htd⟩ := tilde_derivs P.toCutoffParams hν
+  obtain ⟨Cz, hCz, c1z, hc1z, hz⟩ := taper_zeroth P0 hν
+  obtain ⟨Ks, hKs, c1s, hc1s, hsz⟩ := chiSh_sizes P0
+  obtain ⟨Kw, c1w, hKw, hc1w, hw⟩ := chiTilde_eps_lower P0 hν
+  obtain ⟨B, Kw', hB, hKw', c1t, hc1t, htd⟩ := tilde_derivs P0 hν
   obtain ⟨cA, hcA⟩ := Acoef_le_one
+  have hν0' := P0.ν0_pos
+  set Km : ℝ := max Ks Kw with hKm
+  have hKm0 : 0 < Km := lt_of_lt_of_le (by linarith) (le_max_left _ _)
+  refine ⟨72 * Km * Cz / P0.ν0, by positivity, fun P hP => ?_⟩
+  subst hP
   have hCb1 := P.one_le_Cbuf
   obtain ⟨cb, hcb, hb⟩ := ell_le_eps (show 0 < 1 / (4 * P.Cbuf) by positivity)
   have hν0 := P.ν0_pos
   have hKp := P.Kδ_pos
-  set Km : ℝ := max Ks Kw with hKm
-  have hKm0 : 0 < Km := lt_of_lt_of_le (by linarith) (le_max_left _ _)
-  refine ⟨72 * Km * Cz / P.ν0, max (max (max c1z c1s) (max c1w c1t)) (max (max cA cb)
+  refine ⟨max (max (max c1z c1s) (max c1w c1t)) (max (max cA cb)
     (max (max (2 / P.ν0) ((8 * P.Kδ) ^ 2 + 1)) (max (2 * ((P.n0 : ℝ) + 1) / P.ν0) (Real.exp 1 + 1)))),
-    by positivity, le_trans hc1z ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))), fun c hc k hkN hk2N => ?_⟩
+    le_trans hc1z ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))), fun c hc k hkN hk2N => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcz, hcs⟩, hcw, hct⟩, ⟨hcA', hcb'⟩, ⟨hcN, hc8⟩, hcn, hce⟩ := hc
   have hc1 : 1 < c := lt_of_lt_of_le (lt_add_of_pos_left 1 (by positivity)) hc8
