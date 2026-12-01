@@ -294,6 +294,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Tau
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Eps
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Exp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Eb
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Ups
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
