@@ -25,17 +25,19 @@ open FormalResearch.ModularBootstrap.FiveTerm FormalResearch.Special
 
 theorem comb_cell_low {C0 c0 : ℝ} (hC0 : 400000 ≤ C0) (hc0 : 1 ≤ c0) :
     ∃ C n1 : ℝ, 0 ≤ C ∧ ∀ (w w1 w2 : ℝ → ℝ) (ε : ℕ → ℝ), WeightHyp w w1 w2 C0 →
-      ∀ (n N : ℕ) (Wb Jb A : ℝ), n1 ≤ (n : ℝ) → n ≤ N → 0 ≤ Jb →
+      ∀ (n N n0 : ℕ) (Wb Jb J0 A : ℝ), n1 ≤ (n : ℝ) → n ≤ N → n0 < n → 0 ≤ Jb → 0 ≤ J0 →
         w n / (kappaComb * airySite1 n) ^ 2 ≤ Wb → Wb ≤ c0 →
-        (∀ k : ℕ, n - n / 3 ≤ k → k ≤ N → w k = ε k ^ 2) →
+        (∀ k : ℕ, n0 < k → n - n / 3 ≤ k → k ≤ N → w k = ε k ^ 2) →
+        (∀ k : ℕ, k ≤ n0 → n - n / 3 ≤ k → |ε k ^ 2 - w k| ≤ J0 * (kappaComb * airySite1 n) ^ 2) →
         (∀ k : ℕ, N < k → k ≤ n + n / 3 → |ε k ^ 2 - w k| ≤ Jb * (kappaComb * airySite1 n) ^ 2) →
         (∀ k : ℕ, ε k ^ 2 ≤ A) →
         |∑ k ∈ (Icc 2 (2 * N)).erase n, Real.log (1 + ε k ^ 2 / (airyZero n - airyZero k) ^ 2) -
             2 * Real.log (Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) /
               (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)))| ≤
-          C * (Wb / n + 2 * Jb / ((N : ℝ) - n + 1)) + 12 * Wb / n + 11 * A * (n : ℝ) ^ (-(1 / 3) : ℝ) := by
+          C * (Wb / n + 2 * Jb / ((N : ℝ) - n + 1) + 2 * J0 / ((n : ℝ) - n0)) + 12 * Wb / n +
+            11 * A * (n : ℝ) ^ (-(1 / 3) : ℝ) := by
   obtain ⟨C, n1, hC, h⟩ := comb_airy (C0 := C0) (c0 := c0) hC0 hc0
-  refine ⟨C, max n1 4, hC, fun w w1 w2 ε hw n N Wb Jb A hn hnN hJb hW hWc hex hJ hA => ?_⟩
+  refine ⟨C, max n1 4, hC, fun w w1 w2 ε hw n N n0 Wb Jb J0 A hn hnN hnn0 hJb hJ0 hW hWc hex hex0 hJ hA => ?_⟩
   have hn1 : n1 ≤ (n : ℝ) := (le_max_left _ _).trans hn
   have hn4 : (4 : ℝ) ≤ n := (le_max_right _ _).trans hn
   have hn0 : (0 : ℝ) < n := by linarith only [hn4]
@@ -47,45 +49,94 @@ theorem comb_cell_low {C0 c0 : ℝ} (hC0 : 400000 ≤ C0) (hc0 : 1 ≤ c0) :
     have : (n : ℝ) < 3 * ((M : ℝ) + 1) := by exact_mod_cast hMn'
     linarith only [this]
   have hWb0 : 0 ≤ Wb := le_trans (div_nonneg (hw.pos n (by linarith only [hn4])).le (sq_nonneg _)) hW
-  set Jf : ℕ → ℝ := fun m => if N < n + m then Jb else 0 with hJf
+  set Jf : ℕ → ℝ := fun m => (if N < n + m then Jb else 0) + (if n - m ≤ n0 then J0 else 0) with hJf
   have hJf0 : ∀ m ∈ Icc 1 M, 0 ≤ Jf m := fun m _ => by
-    simp only [hJf]; split_ifs <;> linarith only [hJb]
+    simp only [hJf]
+    have h1 : 0 ≤ (if N < n + m then Jb else 0) := by split_ifs <;> linarith only [hJb]
+    have h2 : 0 ≤ (if n - m ≤ n0 then J0 else 0) := by split_ifs <;> linarith only [hJ0]
+    linarith only [h1, h2]
+  have hσ2 : 0 ≤ (kappaComb * airySite1 n) ^ 2 := sq_nonneg _
   have hcomb := h w w1 w2 ε hw n M (2 * N) Wb Jf hn1 (by omega) (by omega) hW hWc hJf0 (fun m hm => by
     simp only [mem_Icc] at hm
+    have hiL : (if n - m ≤ n0 then J0 else 0) * (kappaComb * airySite1 n) ^ 2 ≥ 0 := by
+      split_ifs <;> [exact mul_nonneg hJ0 hσ2; simp]
+    have hiR : (if N < n + m then Jb else 0) * (kappaComb * airySite1 n) ^ 2 ≥ 0 := by
+      split_ifs <;> [exact mul_nonneg hJb hσ2; simp]
+    have hsplit : Jf m * (kappaComb * airySite1 n) ^ 2 =
+        (if N < n + m then Jb else 0) * (kappaComb * airySite1 n) ^ 2 +
+          (if n - m ≤ n0 then J0 else 0) * (kappaComb * airySite1 n) ^ 2 := by
+      simp only [hJf]; ring
+    rw [hsplit]
     constructor
     · by_cases hm' : N < n + m
-      · simp only [hJf, hm', ite_true]; exact hJ (n + m) hm' (by omega)
-      · simp only [hJf, hm', ite_false, zero_mul]
-        have := hex (n + m) (by omega) (by omega)
-        rw [show ((n + m : ℕ) : ℝ) = ((n + m : ℕ) : ℝ) from rfl, this]; simp
-    · have := hex (n - m) (by omega) (by omega)
-      by_cases hm' : N < n + m
-      · simp only [hJf, hm', ite_true]
-        rw [this]; simp only [sub_self, abs_zero]; positivity
-      · simp only [hJf, hm', ite_false, zero_mul]
-        rw [this]; simp)
+      · have := hJ (n + m) hm' (by omega)
+        simp only [hm', ite_true] at hiR ⊢
+        linarith only [this, hiL]
+      · have := hex (n + m) (by omega) (by omega) (by omega)
+        rw [show ((n + m : ℕ) : ℝ) = ((n + m : ℕ) : ℝ) from rfl, this]; simp only [sub_self, abs_zero]
+        linarith only [hiL, hiR]
+    · by_cases hm' : n - m ≤ n0
+      · have := hex0 (n - m) hm' (by omega)
+        simp only [hm', ite_true] at hiL ⊢
+        linarith only [this, hiR]
+      · have := hex (n - m) (by omega) (by omega) (by omega)
+        rw [this]; simp only [sub_self, abs_zero]
+        linarith only [hiL, hiR])
   -- the jump sum
-  have hsumJ : ∑ m ∈ Icc 1 M, Jf m / (m : ℝ) ^ 2 ≤ 2 * Jb / ((N : ℝ) - n + 1) := by
-    have hsub : ∑ m ∈ Icc 1 M, Jf m / (m : ℝ) ^ 2 ≤ ∑ m ∈ Icc (N - n + 1) M, Jb * (1 / (m : ℝ) ^ 2) := by
-      calc ∑ m ∈ Icc 1 M, Jf m / (m : ℝ) ^ 2
-          = ∑ m ∈ (Icc 1 M).filter (fun m => N < n + m), Jb * (1 / (m : ℝ) ^ 2) := by
-            rw [sum_filter]
-            refine sum_congr rfl fun m _ => ?_
-            simp only [hJf]; split_ifs <;> ring
-        _ ≤ _ := by
-            refine sum_le_sum_of_subset_of_nonneg ?_ (fun m _ _ => by positivity)
-            intro m hm
-            simp only [mem_filter, mem_Icc] at hm ⊢
-            omega
-    refine hsub.trans ?_
-    rw [← mul_sum]
-    have h1 := inv_sq_tail_le (a := N - n + 1) (b := M) (by omega)
-    have hcast : ((N - n + 1 : ℕ) : ℝ) = (N : ℝ) - n + 1 := by
-      rw [Nat.cast_add, Nat.cast_sub hnN]; push_cast; ring
-    rw [hcast] at h1
-    calc Jb * ∑ m ∈ Icc (N - n + 1) M, 1 / (m : ℝ) ^ 2 ≤ Jb * (2 / ((N : ℝ) - n + 1)) :=
-          mul_le_mul_of_nonneg_left h1 hJb
-      _ = _ := by ring
+  have hsumJ : ∑ m ∈ Icc 1 M, Jf m / (m : ℝ) ^ 2 ≤
+      2 * Jb / ((N : ℝ) - n + 1) + 2 * J0 / ((n : ℝ) - n0) := by
+    have hsplit : ∑ m ∈ Icc 1 M, Jf m / (m : ℝ) ^ 2 =
+        ∑ m ∈ Icc 1 M, (if N < n + m then Jb else 0) / (m : ℝ) ^ 2 +
+          ∑ m ∈ Icc 1 M, (if n - m ≤ n0 then J0 else 0) / (m : ℝ) ^ 2 := by
+      rw [← sum_add_distrib]; refine sum_congr rfl fun m _ => ?_
+      simp only [hJf]; ring
+    have hR : ∑ m ∈ Icc 1 M, (if N < n + m then Jb else 0) / (m : ℝ) ^ 2 ≤
+        2 * Jb / ((N : ℝ) - n + 1) := by
+      have hsub : ∑ m ∈ Icc 1 M, (if N < n + m then Jb else 0) / (m : ℝ) ^ 2 ≤
+          ∑ m ∈ Icc (N - n + 1) M, Jb * (1 / (m : ℝ) ^ 2) := by
+        calc ∑ m ∈ Icc 1 M, (if N < n + m then Jb else 0) / (m : ℝ) ^ 2
+            = ∑ m ∈ (Icc 1 M).filter (fun m => N < n + m), Jb * (1 / (m : ℝ) ^ 2) := by
+              rw [sum_filter]
+              refine sum_congr rfl fun m _ => ?_
+              split_ifs <;> ring
+          _ ≤ _ := by
+              refine sum_le_sum_of_subset_of_nonneg ?_ (fun m _ _ => by positivity)
+              intro m hm
+              simp only [mem_filter, mem_Icc] at hm ⊢
+              omega
+      refine hsub.trans ?_
+      rw [← mul_sum]
+      have h1 := inv_sq_tail_le (a := N - n + 1) (b := M) (by omega)
+      have hcast : ((N - n + 1 : ℕ) : ℝ) = (N : ℝ) - n + 1 := by
+        rw [Nat.cast_add, Nat.cast_sub hnN]; push_cast; ring
+      rw [hcast] at h1
+      calc Jb * ∑ m ∈ Icc (N - n + 1) M, 1 / (m : ℝ) ^ 2 ≤ Jb * (2 / ((N : ℝ) - n + 1)) :=
+            mul_le_mul_of_nonneg_left h1 hJb
+        _ = _ := by ring
+    have hL : ∑ m ∈ Icc 1 M, (if n - m ≤ n0 then J0 else 0) / (m : ℝ) ^ 2 ≤
+        2 * J0 / ((n : ℝ) - n0) := by
+      have hsub : ∑ m ∈ Icc 1 M, (if n - m ≤ n0 then J0 else 0) / (m : ℝ) ^ 2 ≤
+          ∑ m ∈ Icc (n - n0) M, J0 * (1 / (m : ℝ) ^ 2) := by
+        calc ∑ m ∈ Icc 1 M, (if n - m ≤ n0 then J0 else 0) / (m : ℝ) ^ 2
+            = ∑ m ∈ (Icc 1 M).filter (fun m => n - m ≤ n0), J0 * (1 / (m : ℝ) ^ 2) := by
+              rw [sum_filter]
+              refine sum_congr rfl fun m _ => ?_
+              split_ifs <;> ring
+          _ ≤ _ := by
+              refine sum_le_sum_of_subset_of_nonneg ?_ (fun m _ _ => by positivity)
+              intro m hm
+              simp only [mem_filter, mem_Icc] at hm ⊢
+              omega
+      refine hsub.trans ?_
+      rw [← mul_sum]
+      have h1 := inv_sq_tail_le (a := n - n0) (b := M) (by omega)
+      have hcast : ((n - n0 : ℕ) : ℝ) = (n : ℝ) - n0 := by
+        rw [Nat.cast_sub hnn0.le]
+      rw [hcast] at h1
+      calc J0 * ∑ m ∈ Icc (n - n0) M, 1 / (m : ℝ) ^ 2 ≤ J0 * (2 / ((n : ℝ) - n0)) :=
+            mul_le_mul_of_nonneg_left h1 hJ0
+        _ = _ := by ring
+    rw [hsplit]; linarith only [hR, hL]
   -- the far sum
   have hfar := far_airy_sum_le n M (2 * N) (by omega) (f := fun k => ε k ^ 2) (A := A)
     (fun k => sq_nonneg _) hA
@@ -125,7 +176,7 @@ theorem comb_cell_low {C0 c0 : ℝ} (hC0 : 400000 ≤ C0) (hc0 : 1 ≤ c0) :
     rw [div_le_div_iff₀ (by positivity) hn0]
     nlinarith only [hM1, hWb0]
   have hCs : C * (Wb / n + ∑ m ∈ Icc 1 M, Jf m / (m : ℝ) ^ 2) ≤
-      C * (Wb / n + 2 * Jb / ((N : ℝ) - n + 1)) :=
+      C * (Wb / n + 2 * Jb / ((N : ℝ) - n + 1) + 2 * J0 / ((n : ℝ) - n0)) :=
     mul_le_mul_of_nonneg_left (by linarith only [hsumJ]) hC
   linarith only [hcomb, hfar', h4, hCs]
 

@@ -42,11 +42,11 @@ lemma eta_pos_of {P : UpperParams} {c : ℝ} {n : ℕ} (h : 0 < coshm1 P c n) : 
   linarith only [h1, h]
 
 
-theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (hC1 : 0 ≤ C1)
+theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (ha0 : 0 ≤ a0) (hC1 : 0 ≤ C1)
     (hCs : 0 ≤ Cs) (hCT : 0 ≤ CT) (hCa : 0 ≤ Ca) (hK : 0 ≤ K) :
-    ∃ n1 A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
+    ∃ n1 A B B0 : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ 0 ≤ B0 ∧
       ∀ (P : UpperParams) (c Cθ : ℝ) (t t1 t2 t3 w w1 w2 : ℝ → ℝ) (n : ℕ),
-        0 ≤ Cθ → P.toCutoffParams.ν0 ≤ kTip → 1 ≤ c →
+        0 ≤ Cθ → P.toCutoffParams.ν0 ≤ kTip → 1 ≤ c → 3 * a0 ≤ (P.n0 : ℝ) →
         ScaleHyp t t1 t2 t3 C0 →
         (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c → t k = -uSite P.toCutoffParams c k) →
         WeightHyp w w1 w2 C0 →
@@ -67,7 +67,7 @@ theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (h
         K * (c⁻¹ * Real.log c) ≤ 1 →
         (∀ m : ℕ, na ≤ m → |1 / airyAi' (airyZero m) ^ 2 - kappaComb * airySite1 m| ≤
           Ca * (m : ℝ) ^ (-2 : ℝ) * (kappaComb * airySite1 m)) →
-        n1 ≤ (n : ℝ) → n ≤ Nsplit P.toCutoffParams c → 3 * P.n0 < 2 * n →
+        n1 ≤ (n : ℝ) → n ≤ Nsplit P.toCutoffParams c → P.n0 < n →
         0 < coshm1 P c n → eta P c n < 1 / 4 →
         eta P c n ^ 2 ≤ C1 * lam c * (n : ℝ) ^ (2 / 3 : ℝ) →
         0 < xj1 P.toCutoffParams c n →
@@ -75,12 +75,14 @@ theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (h
           CT * (n : ℝ) ^ (-2 : ℝ) →
         A * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c) +
           B * Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) /
-            ((Nsplit P.toCutoffParams c : ℝ) - n + 1) ≤ 1 →
+            ((Nsplit P.toCutoffParams c : ℝ) - n + 1) +
+          B0 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) ≤ 1 →
         |Pi0 P c n - (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) *
             coshm1 P c n| ≤
           2 * (A * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c) +
             B * Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) /
-              ((Nsplit P.toCutoffParams c : ℝ) - n + 1)) *
+              ((Nsplit P.toCutoffParams c : ℝ) - n + 1) +
+            B0 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0))) *
           ((1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) *
             coshm1 P c n) := by
   have hκ : 0 < kappaComb := kappaComb_pos
@@ -93,9 +95,11 @@ theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (h
   have hα0 : 0 ≤ α := by rw [hα]; positivity
   have hβ0 : 0 ≤ β := by rw [hβ]; positivity
   have hγ0 : 0 ≤ 4 * K := by positivity
+  have hB00 : 0 ≤ 128 * Cc * (1 + Real.exp C0) * Cs / kappaComb ^ 2 := by positivity
   refine ⟨max (max n1c (8 / 3 * C0 * Real.exp C0 + 4)) (max (3 * a0) na), max α (max β (4 * K)),
-    8 * Cc * Real.exp (2 * C0), le_trans hα0 (le_max_left _ _), by positivity, ?_⟩
-  intro P c Cθ t t1 t2 t3 w w1 w2 n hCθ hν hc hS hnode hW hwex hwbr hxd hdisp hAe hS5 hS1 hinv hn hnN hn0
+    8 * Cc * Real.exp (2 * C0), 128 * Cc * (1 + Real.exp C0) * Cs / kappaComb ^ 2,
+    le_trans hα0 (le_max_left _ _), by positivity, hB00, ?_⟩
+  intro P c Cθ t t1 t2 t3 w w1 w2 n hCθ hν hc h3a hS hnode hW hwex hwbr hxd hdisp hAe hS5 hS1 hinv hn hnN hnn0
     hcosh hη4 hη2 hxj hq hΛ
   have hc0 : 0 < c := by linarith only [hc]
   simp only [max_le_iff] at hn
@@ -105,7 +109,6 @@ theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (h
     linarith only [hn8, this]
   have hn0r : (0 : ℝ) < n := by linarith only [hn4]
   have hn4' : 4 ≤ n := by exact_mod_cast hn4
-  have hnn0 : P.n0 < n := by omega
   have hnaN : na ≤ n := by exact_mod_cast hnna
   have hnN' : (n : ℝ) ≤ (Nsplit P.toCutoffParams c : ℝ) := by exact_mod_cast hnN
   have hN1 : 1 ≤ Nsplit P.toCutoffParams c := by omega
@@ -130,7 +133,12 @@ theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (h
   obtain ⟨Wb, hWb⟩ : ∃ x : ℝ, x = 3 * C1 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) := ⟨_, rfl⟩
   obtain ⟨Jb, hJb⟩ : ∃ x : ℝ, x = 4 * Real.exp (2 * C0) * Cθ *
       (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) := ⟨_, rfl⟩
-  obtain ⟨Ec, hEc⟩ : ∃ x : ℝ, x = Cc * (Wb / n + 2 * Jb / ((Nsplit P.toCutoffParams c : ℝ) - n + 1)) +
+  obtain ⟨J0, hJ0d⟩ : ∃ x : ℝ, x = (1 + Real.exp C0) * Cs * lam c / σ ^ 2 := ⟨_, rfl⟩
+  have hJ00 : 0 ≤ J0 := by rw [hJ0d]; positivity
+  have hnn0r : (P.n0 : ℝ) < n := by exact_mod_cast hnn0
+  have hnn0p : 0 < (n : ℝ) - P.n0 := by linarith only [hnn0r]
+  obtain ⟨Ec, hEc⟩ : ∃ x : ℝ, x = Cc * (Wb / n + 2 * Jb / ((Nsplit P.toCutoffParams c : ℝ) - n + 1) +
+        2 * J0 / ((n : ℝ) - P.n0)) +
       12 * Wb / n + 11 * (Cs * lam c) * (n : ℝ) ^ (-(1 / 3) : ℝ) := ⟨_, rfl⟩
   have hAx0 : 0 ≤ Ax := by rw [hAx]; positivity
   have hAy0 : 0 ≤ Ay := by rw [hAy]; positivity
@@ -142,11 +150,38 @@ theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (h
   have hWn : Wb / n = 3 * C1 * (lam c * (n : ℝ) ^ (-(1 / 3) : ℝ)) := by
     have : Wb / n = 3 * C1 * lam c * ((n : ℝ) ^ (2 / 3 : ℝ) / n) := by rw [hWb]; ring
     rw [this, rpow_two_thirds_div hn0r]; ring
+  -- `1/σ² ≤ 64 n^{2/3}/κ²`
+  have hs3sq : ((n : ℝ) ^ (-(1 / 3) : ℝ)) ^ 2 * (n : ℝ) ^ (2 / 3 : ℝ) = 1 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hn0r.le, ← Real.rpow_add hn0r]; norm_num
+  have hinvσ : 1 / σ ^ 2 ≤ 64 * (n : ℝ) ^ (2 / 3 : ℝ) / kappaComb ^ 2 := by
+    have h1 : kappaComb * (n : ℝ) ^ (-(1 / 3) : ℝ) / 8 ≤ σ := by
+      rw [hσdef]; have := mul_le_mul_of_nonneg_left hs1 hκ.le; linarith only [this]
+    have h2 : 0 < kappaComb * (n : ℝ) ^ (-(1 / 3) : ℝ) / 8 := by positivity
+    have h3 : (kappaComb * (n : ℝ) ^ (-(1 / 3) : ℝ) / 8) ^ 2 ≤ σ ^ 2 := pow_le_pow_left₀ h2.le h1 2
+    calc 1 / σ ^ 2 ≤ 1 / (kappaComb * (n : ℝ) ^ (-(1 / 3) : ℝ) / 8) ^ 2 :=
+          one_div_le_one_div_of_le (by positivity) h3
+      _ = 64 * (n : ℝ) ^ (2 / 3 : ℝ) / kappaComb ^ 2 := by
+          rw [div_eq_div_iff (by positivity) (by positivity)]
+          linear_combination (-(kappaComb ^ 2)) * hs3sq
+  have hJ0le : 2 * J0 / ((n : ℝ) - P.n0) ≤
+      (128 * (1 + Real.exp C0) * Cs / kappaComb ^ 2) * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) := by
+    have h1 : J0 ≤ (1 + Real.exp C0) * Cs * lam c * (64 * (n : ℝ) ^ (2 / 3 : ℝ) / kappaComb ^ 2) := by
+      rw [hJ0d, div_eq_mul_one_div]
+      exact mul_le_mul_of_nonneg_left hinvσ (by positivity)
+    rw [mul_div_assoc', div_le_div_iff_of_pos_right hnn0p]
+    calc 2 * J0 ≤ 2 * ((1 + Real.exp C0) * Cs * lam c * (64 * (n : ℝ) ^ (2 / 3 : ℝ) / kappaComb ^ 2)) := by
+          linarith only [h1]
+      _ = _ := by ring
   -- the master identity and bound
+  have hB0t : Cc * (2 * J0 / ((n : ℝ) - P.n0)) ≤ (128 * Cc * (1 + Real.exp C0) * Cs / kappaComb ^ 2) *
+      (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) := by
+    have := mul_le_mul_of_nonneg_left hJ0le hCc
+    calc _ ≤ _ := this
+      _ = _ := by ring
   have hid : 4 * (Ax + Ay + Az) + 16 * π * (Ax + Ay) + Ec + 2 * Ar =
       α * (n : ℝ) ^ (-2 : ℝ) + β * (lam c * (n : ℝ) ^ (-(1 / 3) : ℝ)) + 4 * K * (c⁻¹ * Real.log c) +
         8 * Cc * Real.exp (2 * C0) * Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) /
-          ((Nsplit P.toCutoffParams c : ℝ) - n + 1) := by
+          ((Nsplit P.toCutoffParams c : ℝ) - n + 1) + Cc * (2 * J0 / ((n : ℝ) - P.n0)) := by
     rw [hEc, hWn, hAx, hAy, hAz, hAr, hJb, hα, hβ]
     have e12 : 12 * Wb / n = 12 * (Wb / n) := by ring
     rw [e12, hWn]
@@ -154,14 +189,16 @@ theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (h
   have hle : 4 * (Ax + Ay + Az) + 16 * π * (Ax + Ay) + Ec + 2 * Ar ≤
       max α (max β (4 * K)) * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c) +
         8 * Cc * Real.exp (2 * C0) * Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) /
-          ((Nsplit P.toCutoffParams c : ℝ) - n + 1) := by
+          ((Nsplit P.toCutoffParams c : ℝ) - n + 1) +
+        (128 * Cc * (1 + Real.exp C0) * Cs / kappaComb ^ 2) *
+          (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) := by
     rw [hid]
     have h1 : α ≤ max α (max β (4 * K)) := le_max_left _ _
     have h2 : β ≤ max α (max β (4 * K)) := (le_max_left _ _).trans (le_max_right _ _)
     have h3 : 4 * K ≤ max α (max β (4 * K)) := (le_max_right _ _).trans (le_max_right _ _)
     have q1 : 0 ≤ lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) := by positivity
     nlinarith only [mul_le_mul_of_nonneg_right h1 hp0.le, mul_le_mul_of_nonneg_right h2 q1,
-      mul_le_mul_of_nonneg_right h3 hε0]
+      mul_le_mul_of_nonneg_right h3 hε0, hB0t]
   have hΛ1 : 4 * (Ax + Ay + Az) + 16 * π * (Ax + Ay) + Ec + 2 * Ar ≤ 1 := hle.trans hΛ
   have h16 : 0 ≤ 16 * π * (Ax + Ay) := by positivity
   have hxy : 4 * (Ax + Ay) ≤ 1 := by linarith only [hΛ1, hAx0, hAy0, hAz0, hEc0, hAr0, h16]
@@ -256,11 +293,31 @@ theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (h
   have hlogPr : Real.log Pr = ∑ k ∈ (Icc 2 (2 * Nsplit P.toCutoffParams c)).erase n,
       Real.log (1 + epsU P c k ^ 2 / (airyZero n - airyZero k) ^ 2) := by
     rw [hPr]; exact Real.log_prod fun k _ => by positivity
-  have hex : ∀ k : ℕ, n - n / 3 ≤ k → k ≤ Nsplit P.toCutoffParams c → w (k : ℝ) = epsU P c k ^ 2 :=
-    fun k hk1 hk2 => by
-      refine hwex k (by omega) ?_ hk2
-      have h3 : (2 * n : ℝ) ≤ 3 * k := by exact_mod_cast (by omega : 2 * n ≤ 3 * k)
-      linarith only [h3, hn3a]
+  have hex : ∀ k : ℕ, P.n0 < k → n - n / 3 ≤ k → k ≤ Nsplit P.toCutoffParams c →
+      w (k : ℝ) = epsU P c k ^ 2 :=
+    fun k hk0 hk1 hk2 => by
+      refine hwex k hk0 ?_ hk2
+      have h3 : (P.n0 : ℝ) < k := by exact_mod_cast hk0
+      linarith only [h3, h3a, ha0]
+  have hex0 : ∀ k : ℕ, k ≤ P.n0 → n - n / 3 ≤ k →
+      |epsU P c k ^ 2 - w (k : ℝ)| ≤ J0 * (kappaComb * airySite1 n) ^ 2 := fun k hk0 hk1 => by
+    rw [← hσdef, hJ0d, div_mul_cancel₀ _ (by positivity)]
+    have h3 : 3 * (n / 3) ≤ n := Nat.mul_div_le n 3
+    have hk1' : (n : ℝ) - n / 3 ≤ k := by
+      have : ((3 * (n / 3) : ℕ) : ℝ) ≤ n := by exact_mod_cast h3
+      push_cast at this
+      have h4 : ((n - n / 3 : ℕ) : ℝ) = (n : ℝ) - ((n / 3 : ℕ) : ℝ) := by
+        rw [Nat.cast_sub (by omega)]
+      have h5 : ((n - n / 3 : ℕ) : ℝ) ≤ k := by exact_mod_cast hk1
+      linarith only [this, h4, h5]
+    have hkn : (k : ℝ) ≤ n := by exact_mod_cast (by omega : k ≤ n)
+    have hr := ratio_bounds hW.c0 hW.d0 hW.pos hW.b1 (n := (n : ℝ)) (ξ := (k : ℝ))
+      (by linarith only [hn4]) (by rw [abs_le]; constructor <;> linarith only [hk1', hkn, hn0r])
+    have hwk0 := hW.pos (k : ℝ) (by linarith only [hk1', hn4])
+    have e1 := hAk k
+    have hwle : w (k : ℝ) ≤ Real.exp C0 * (Cs * lam c) :=
+      hr.2.trans (mul_le_mul_of_nonneg_left (by rw [hwn]; exact hAk n) (Real.exp_pos _).le)
+    rw [abs_le]; constructor <;> nlinarith only [e1, hwle, hwk0, sq_nonneg (epsU P c k), Real.exp_pos C0, hCs, hlam]
   have hW3 : w (n : ℝ) / (kappaComb * airySite1 n) ^ 2 ≤ Wb := by
     rw [← hσdef, hwn, hQ, hWb]
     have e : eta P c n ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2) / σ ^ 2 =
@@ -274,8 +331,8 @@ theorem cell_low {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (h
     rw [hWb]
     have : 3 * C1 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ≤ 3 * C1 := by nlinarith only [h1, hC1]
     exact this.trans (le_max_right _ _)
-  have hc' := hcomb w w1 w2 (epsU P c) hW n (Nsplit P.toCutoffParams c) Wb Jb (Cs * lam c) hn1c hnN
-    hJb0 hW3 hWc hex hJ hAk
+  have hc' := hcomb w w1 w2 (epsU P c) hW n (Nsplit P.toCutoffParams c) P.n0 Wb Jb J0 (Cs * lam c) hn1c hnN
+    hnn0 hJb0 hJ00 hW3 hWc hex hex0 hJ hAk
   rw [hwn, ← hσdef] at hc'
   have hProd : |Real.log Pr - 2 * Real.log (Real.sinh (π * Real.sqrt (epsU P c n ^ 2 / σ ^ 2)) /
       (π * Real.sqrt (epsU P c n ^ 2 / σ ^ 2)))| ≤ Ec := by
