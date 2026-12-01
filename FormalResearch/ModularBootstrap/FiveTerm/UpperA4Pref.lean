@@ -11,11 +11,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tred
 
 * `ewin_small`: from the `E7` bound `|E_sm + Ξ| ≤ C(c'^{-1} + λ (1 + |σ̂|)^{-1/2})`: `|E_sm + Ξ| ≤ log 2` for `c' ≥ c_1(C)`.
 * `e7_window_lower`: if `|E_sm + Ξ| ≤ log 2` and `Re W ≥ 0` then `u e^{c'L} ≥ (1/2) PrefA4 Re W`.
-* `A4PrefLower`: the remaining window input (not an `E`-clause): `PrefA4 ≥ c_* c'` on the first cells,
-  i.e. `F_even^exact`, `e^{-3K_s/2}` and `exp(-(|a_1|λ/κ) ∂_y 𝒦)` are bounded below on `[χ'_1, ξ_* + 1]` uniformly in `δ`.
-  (Positivity and continuity of `Fexact` for fixed `δ` are in `UpperE7Fexact`; the `δ`-uniform lower bound is not an `E7` clause.)
+* `A4PrefLower` (statement; proved in `UpperA4PrefLower`): `PrefA4 ≥ c_* c'` on compact windows in `(ξ_*, ∞)`.
 
-Class: proved (`ewin_small`, `e7_window_lower`); `A4PrefLower` is a statement only.
+Class: proved.
 -/
 
 @[expose] public section
@@ -100,10 +98,11 @@ theorem e7_window_lower {P : UpperParams} {c d x Esm Xi : ℝ} (hc : 0 < c)
   have := mul_nonneg hpref hW
   nlinarith only [mul_le_mul_of_nonneg_left hexp this]
 
-/-- **The remaining window input**: `Pref/c' ≥ c_* > 0` on the first cells (`x ∈ [χ'_1, ξ_* + 1]`), uniformly in `δ`. -/
+/-- **The window prefactor is `≳ c'`** on every compact window `[lo, hi] ⊂ (ξ_*, ∞)` (this is where the cells
+`n ≤ n_0` live: `x ≥ χ'_1 > ξ_*`), uniformly in `δ`.  Proved in `UpperA4PrefLower.a4PrefLower`. -/
 def A4PrefLower : Prop :=
-  ∃ cStar : ℝ, 0 < cStar ∧ ∀ P0 : CutoffParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ x : ℝ, xiStar - 1 ≤ x → x ≤ xiStar + 1 → cStar * c ≤ PrefA4 P0 c x
+  ∀ lo hi : ℝ, xiStar < lo → ∃ cStar : ℝ, 0 < cStar ∧ ∀ P0 : CutoffParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ x : ℝ, lo ≤ x → x ≤ hi → cStar * c ≤ PrefA4 P0 c x
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.ewin_small' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

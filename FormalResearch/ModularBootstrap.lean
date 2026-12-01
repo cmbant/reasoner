@@ -288,6 +288,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Prod
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4First
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
