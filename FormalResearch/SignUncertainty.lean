@@ -675,6 +675,9 @@ public import FormalResearch.SignUncertainty.FctWarpSqOuterK
 public import FormalResearch.SignUncertainty.FctWarpWinNodeK
 public import FormalResearch.SignUncertainty.FctWarpWinJ0K
 public import FormalResearch.SignUncertainty.FctWarpWinJ1K
+public import FormalResearch.SignUncertainty.FctWarpWinSK
+public import FormalResearch.SignUncertainty.FctWarpWinDiffK
+public import FormalResearch.SignUncertainty.FctWarpWinEK
 public import FormalResearch.SignUncertainty.FctWarpZeroKSize
 public import FormalResearch.SignUncertainty.FctKernelEdge
 public import FormalResearch.SignUncertainty.FctInnerEdgeK
