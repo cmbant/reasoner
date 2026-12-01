@@ -10,7 +10,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Smooth
 
 `ddDetune_main`: for `0 < |u| ≤ 1/7`, `0 ≤ s ≤ 1/2`,
 `|ddDetune s u + 2 s/(u (u² + s))| ≤ 12 s |u|/(u² + s)`.  The leading term `-2s/(u(u²+s))` is exactly matched by the
-`log(1 + ε̃²/D̂²)` side (see `UpperE7XiCancel2`).  Class: proved.
+`log(1 + ε̃²/D̂²)` side (see `UpperE7XiEnv`).  `env_core`: with `D̂ = T₀ d (1+θ)`, `T = T₀ (1+φ)`, `|θ|,|φ| ≤ K|d|`, `|d| ≤ 1/12`, `0 < e ≤ 1/8`,
+`s = sin²(π e/2)` (two-sided bound): `|π/2 dd(s, πd/2) + 2e²(1+φ)/(d(1+θ)(d²(1+θ)²+e²))| ≤ (3+192K) e²/(d²+e²)`.
+Class: proved.
 -/
 
 @[expose] public section
@@ -182,5 +184,151 @@ lemma P_close {d e θ φ : ℝ} (hd : d ≠ 0) (hθ : |θ| ≤ 1 / 2) (hφ : |φ
     _ ≤ (d ^ 2 + e ^ 2) * (6 * (|φ| + |θ|)) * (d ^ 2 + e ^ 2) := by gcongr
     _ = 48 * (|φ| + |θ|) * ((d ^ 2 + e ^ 2) / 8 * (d ^ 2 + e ^ 2)) := by ring
     _ ≤ _ := by gcongr
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.ddDetune_main' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ddDetune_main
+
+lemma s_bounds {e : ℝ} (he0 : 0 < e) (he : e ≤ 1 / 8) :
+    (π * e / 2) ^ 2 * (1 - (π * e / 2) ^ 2 / 2) ≤ sin (π * e / 2) ^ 2 ∧
+      sin (π * e / 2) ^ 2 ≤ (π * e / 2) ^ 2 ∧ (π * e / 2) ^ 2 ≤ 1 / 20 := by
+  have hx0 : 0 < π * e / 2 := by positivity
+  have hpi := Real.pi_lt_d2
+  have hx1 : π * e / 2 ≤ 1 / 5 := by nlinarith [Real.pi_pos]
+  have hxx : (π * e / 2) ^ 2 ≤ 1 / 20 := by nlinarith
+  refine ⟨?_, ?_, hxx⟩
+  · set x := π * e / 2
+    have h1 := Real.sin_gt_sub_cube hx0
+    have h2 : 0 ≤ x - x ^ 3 / 6 := by nlinarith [sq_nonneg x]
+    have h3 : (x - x ^ 3 / 6) ^ 2 ≤ sin x ^ 2 := by gcongr
+    nlinarith [sq_nonneg x, mul_nonneg (sq_nonneg x) (sq_nonneg x)]
+  · exact Real.sin_sq_le_sq
+
+lemma G_close {d e s : ℝ} (hd : d ≠ 0) (he0 : 0 < e) (he : e ≤ 1 / 8)
+    (hs1 : (π * e / 2) ^ 2 * (1 - (π * e / 2) ^ 2 / 2) ≤ s) (hs2 : s ≤ (π * e / 2) ^ 2) :
+    |2 * s / (d * (π ^ 2 * d ^ 2 / 4 + s)) - 2 * e ^ 2 / (d * (d ^ 2 + e ^ 2))| ≤
+      3 * e ^ 2 * |d| / (d ^ 2 + e ^ 2) := by
+  have hpi := Real.pi_lt_d2
+  have hX : (π * e / 2) ^ 2 = π ^ 2 / 4 * e ^ 2 := by ring
+  have hxx : (π * e / 2) ^ 2 ≤ 1 / 20 := (s_bounds he0 he).2.2
+  set q := π ^ 2 / 4 with hq
+  have hq0 : 0 < q := by positivity
+  have hq1 : q ≤ 2.5 := by nlinarith [Real.pi_pos]
+  rw [hX] at hs1 hs2 hxx
+  have hd2 : 0 < d ^ 2 := by positivity
+  have he2 : 0 < e ^ 2 := by positivity
+  have hS : 0 < q * d ^ 2 + s := by
+    nlinarith [mul_pos hq0 hd2, mul_pos hq0 he2]
+  have hden : 0 < d ^ 2 + e ^ 2 := by positivity
+  have e1 : π ^ 2 * d ^ 2 / 4 + s = q * d ^ 2 + s := by rw [hq]; ring
+  rw [e1]
+  have hS' : q * d ^ 2 + s ≠ 0 := hS.ne'
+  have hS'' : s + d ^ 2 * q ≠ 0 := by intro h; apply hS'; linarith
+  have hden' : d ^ 2 + e ^ 2 ≠ 0 := hden.ne'
+  have key : 2 * s / (d * (q * d ^ 2 + s)) - 2 * e ^ 2 / (d * (d ^ 2 + e ^ 2)) =
+      2 * d * (s - q * e ^ 2) / ((q * d ^ 2 + s) * (d ^ 2 + e ^ 2)) := by
+    rw [div_sub_div _ _ (mul_ne_zero hd hS') (mul_ne_zero hd hden'),
+      div_eq_div_iff (mul_ne_zero (mul_ne_zero hd hS') (mul_ne_zero hd hden')) (mul_ne_zero hS' hden')]
+    ring
+  rw [key, abs_div, abs_of_pos (mul_pos hS hden), div_le_div_iff₀ (mul_pos hS hden) hden]
+  have hsm : |s - q * e ^ 2| ≤ (q * e ^ 2) ^ 2 / 2 := by
+    rw [abs_le]; constructor <;> nlinarith [sq_nonneg (q * e ^ 2)]
+  have hlow : 0.97 * q * (d ^ 2 + e ^ 2) ≤ q * d ^ 2 + s := by
+    nlinarith [mul_nonneg hq0.le hd2.le, mul_nonneg (mul_nonneg hq0.le he2.le) (sub_nonneg.mpr hxx)]
+  have h1 : |2 * d * (s - q * e ^ 2)| ≤ 2 * |d| * ((q * e ^ 2) ^ 2 / 2) := by
+    rw [abs_mul, abs_mul, abs_two]; gcongr
+  have he4 : e ^ 2 ≤ d ^ 2 + e ^ 2 := by linarith
+  calc |2 * d * (s - q * e ^ 2)| * (d ^ 2 + e ^ 2) ≤ 2 * |d| * ((q * e ^ 2) ^ 2 / 2) * (d ^ 2 + e ^ 2) := by gcongr
+    _ = |d| * q ^ 2 * e ^ 2 * e ^ 2 * (d ^ 2 + e ^ 2) := by ring
+    _ ≤ |d| * q ^ 2 * e ^ 2 * (d ^ 2 + e ^ 2) * (d ^ 2 + e ^ 2) := by
+        have : 0 ≤ |d| * q ^ 2 * e ^ 2 * (d ^ 2 + e ^ 2) := by positivity
+        nlinarith
+    _ ≤ 3 * e ^ 2 * |d| * ((q * d ^ 2 + s) * (d ^ 2 + e ^ 2)) := by
+        have hfin : q ^ 2 * (d ^ 2 + e ^ 2) ≤ 3 * (q * d ^ 2 + s) := by
+          nlinarith [mul_pos hq0 hden, mul_nonneg (sub_nonneg.mpr hq1) (mul_pos hq0 hden).le]
+        have h0 : 0 ≤ |d| * e ^ 2 * (d ^ 2 + e ^ 2) := by positivity
+        calc |d| * q ^ 2 * e ^ 2 * (d ^ 2 + e ^ 2) * (d ^ 2 + e ^ 2)
+            = (|d| * e ^ 2 * (d ^ 2 + e ^ 2)) * (q ^ 2 * (d ^ 2 + e ^ 2)) := by ring
+          _ ≤ (|d| * e ^ 2 * (d ^ 2 + e ^ 2)) * (3 * (q * d ^ 2 + s)) := by gcongr
+          _ = _ := by ring
+
+lemma abs_comb {A G G0 P a b c : ℝ} (t1 : |A + G| ≤ a) (t2 : |G - G0| ≤ b) (t3 : |P - G0| ≤ c) :
+    |A + P| ≤ a + b + c := by
+  have e1 : A + P = (A + G) - (G - G0) + (P - G0) := by ring
+  rw [e1]
+  calc _ ≤ |(A + G) - (G - G0)| + |P - G0| := abs_add_le _ _
+    _ ≤ (|A + G| + |G - G0|) + |P - G0| := by gcongr; exact abs_sub _ _
+    _ ≤ _ := by linarith
+
+lemma env_core {d e s θ φ K : ℝ} (he0 : 0 < e) (he : e ≤ 1 / 8) (hd : d ≠ 0) (hd1 : |d| ≤ 1 / 12)
+    (hs1 : (π * e / 2) ^ 2 * (1 - (π * e / 2) ^ 2 / 2) ≤ s) (hs2 : s ≤ (π * e / 2) ^ 2)
+    (hθ : |θ| ≤ 1 / 2) (hφ : |φ| ≤ 1 / 2) (hθd : |θ| ≤ K * |d|) (hφd : |φ| ≤ K * |d|) :
+    |π / 2 * ddDetune s (π * d / 2) +
+        2 * e ^ 2 * (1 + φ) / (d * (1 + θ) * (d ^ 2 * (1 + θ) ^ 2 + e ^ 2))| ≤
+      (3 + 192 * K) * (e ^ 2 / (d ^ 2 + e ^ 2)) := by
+  have hpi := Real.pi_lt_d2
+  have hpi0 := Real.pi_pos
+  have hden : 0 < d ^ 2 + e ^ 2 := by positivity
+  have hd2 : 0 < d ^ 2 := by positivity
+  have he2 : 0 < e ^ 2 := by positivity
+  have hxx : (π * e / 2) ^ 2 ≤ 1 / 20 := (s_bounds he0 he).2.2
+  have hs0 : 0 ≤ s := le_trans (by nlinarith [mul_nonneg (sq_nonneg (π * e / 2)) (sub_nonneg.mpr hxx)]) hs1
+  have hsh : s ≤ 1 / 2 := by linarith
+  have hdd : |π * d / 2| ≤ 1 / 7 := by
+    rw [abs_div, abs_mul, abs_of_pos hpi0]
+    have : |(2 : ℝ)| = 2 := abs_two
+    rw [this]; nlinarith
+  have hne : π * d / 2 ≠ 0 := by positivity
+  have hmain := ddDetune_main hs0 hsh hne hdd
+  set q := π ^ 2 / 4 with hq
+  have hq0 : 0 < q := by positivity
+  have hq1 : q ≤ 2.5 := by nlinarith
+  have hX : (π * e / 2) ^ 2 = q * e ^ 2 := by rw [hq]; ring
+  rw [hX] at hs2
+  have hS : 0 < q * d ^ 2 + s := by nlinarith [mul_pos hq0 hd2]
+  -- the sinh-side
+  have hGeq : π / 2 * (2 * s / (π * d / 2 * ((π * d / 2) ^ 2 + s))) =
+      2 * s / (d * (π ^ 2 * d ^ 2 / 4 + s)) := by
+    have : (π * d / 2) ^ 2 = q * d ^ 2 := by rw [hq]; ring
+    rw [this]; rw [hq]; field_simp
+  have hratio : s / (q * d ^ 2 + s) ≤ e ^ 2 / (d ^ 2 + e ^ 2) := by
+    rw [div_le_div_iff₀ hS hden]; nlinarith [mul_nonneg hd2.le (sub_nonneg.mpr hs2)]
+  have t1 : |π / 2 * ddDetune s (π * d / 2) + 2 * s / (d * (π ^ 2 * d ^ 2 / 4 + s))| ≤
+      (5 / 2) * (e ^ 2 / (d ^ 2 + e ^ 2)) := by
+    rw [← hGeq, ← mul_add, abs_mul, abs_of_pos (by positivity : 0 < π / 2)]
+    have h := mul_le_mul_of_nonneg_left hmain (by positivity : 0 ≤ π / 2)
+    refine h.trans ?_
+    have ha : |π * d / 2| = π / 2 * |d| := by
+      rw [abs_div, abs_mul, abs_of_pos hpi0]; norm_num; ring
+    have ha2 : (π * d / 2) ^ 2 = q * d ^ 2 := by rw [hq]; ring
+    rw [ha, ha2]
+    have e1 : π / 2 * (12 * s * (π / 2 * |d|) / (q * d ^ 2 + s)) = 12 * q * |d| * (s / (q * d ^ 2 + s)) := by
+      rw [hq]; ring
+    rw [e1]
+    have hd3 : 12 * q * |d| ≤ 5 / 2 := by nlinarith [abs_nonneg d]
+    calc 12 * q * |d| * (s / (q * d ^ 2 + s)) ≤ (5 / 2) * (s / (q * d ^ 2 + s)) := by
+          gcongr
+      _ ≤ _ := by gcongr
+  have t2 := G_close hd he0 he hs1 (by rw [hX]; exact hs2)
+  have t3 := P_close (e := e) hd hθ hφ
+  have hd12 : |d| ≤ 1 / 12 := hd1
+  have t2' : 3 * e ^ 2 * |d| / (d ^ 2 + e ^ 2) ≤ (1 / 4) * (e ^ 2 / (d ^ 2 + e ^ 2)) := by
+    rw [mul_div_assoc', div_le_div_iff_of_pos_right hden]
+    nlinarith [mul_nonneg he2.le (sub_nonneg.mpr hd12)]
+  have t3' : 2 * e ^ 2 / |d| * (48 * (|φ| + |θ|) / (d ^ 2 + e ^ 2)) ≤ 192 * K * (e ^ 2 / (d ^ 2 + e ^ 2)) := by
+    have hdp : 0 < |d| := abs_pos.mpr hd
+    have : 48 * (|φ| + |θ|) ≤ 96 * K * |d| := by nlinarith
+    calc 2 * e ^ 2 / |d| * (48 * (|φ| + |θ|) / (d ^ 2 + e ^ 2)) ≤ 2 * e ^ 2 / |d| * (96 * K * |d| / (d ^ 2 + e ^ 2)) := by
+          gcongr
+      _ = 192 * K * (e ^ 2 / (d ^ 2 + e ^ 2)) := by field_simp; ring
+  have hh : (3 + 192 * K) * (e ^ 2 / (d ^ 2 + e ^ 2)) = 5 / 2 * (e ^ 2 / (d ^ 2 + e ^ 2)) +
+      1 / 4 * (e ^ 2 / (d ^ 2 + e ^ 2)) + 192 * K * (e ^ 2 / (d ^ 2 + e ^ 2)) + 1 / 4 * (e ^ 2 / (d ^ 2 + e ^ 2)) := by ring
+  rw [hh]
+  have := abs_comb t1 (t2.trans t2') (t3.trans t3')
+  exact le_add_of_le_of_nonneg this (by positivity)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.env_core' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms env_core
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
