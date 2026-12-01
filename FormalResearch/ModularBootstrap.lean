@@ -221,6 +221,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Eps
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Exc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Factor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8I
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Local
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Pos
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Radius
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Shell
