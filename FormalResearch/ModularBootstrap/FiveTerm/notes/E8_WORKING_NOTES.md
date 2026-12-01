@@ -201,3 +201,34 @@ Remaining C5.2d (in order; nothing below is started):
  (5) `WeightOn.perturb` with `q = -Upsilon q_sub`; (6) composition for `R, sigma, phiF, vx` with the curve (WOn.comp done; remaining the CURVE jets: `|s'| <= Cx s/a`, `|s''| <= Cx s/a^2` for `s = r/(chiTilde a - xi_*)` from `tilde_log_deriv`/`chiTilde_scaleHyp`, and `1 <= s <= B` i.e. `chiTilde a - xi_* <= r`, `a <= A'`); `W = (eta xj1/chiTilde')^2`, `w = s'^2 W` (the `ScaleHyp` of `UpperE8C5Scale`);
  (7) high band `a > N`: `UpperE6Weight.weightHyp_wSharp` already gives the WeightHyp of `(etaSharp * xj1)^2` on the chiTilde (height `coshm1II`) for ALL `a >= 1`; so only the matching between `coshm1II(chiTilde a)` and `coshm1II(chiSh a)` (rel. `C c^{-1}`) and the join at `a = N` remain; use `weightOn_extend`.
 C5.3 not started.
+
+# STATUS (end of run 8): C5.2d: curve jets, A, Theta, Upsilon DONE (all built, guarded; in the umbrella after `UpperE8C5Site`; commits on `lean-fiveu-e8`, not pushed; umbrella NOT built)
+New modules (each `lake build`-ed; 6 olean prerequisites `UpperE6Reg`, `UpperE6Weight` built in this worktree):
+* `UpperE8C5Curve`: `wOn_comp_inv` (f WOn on [1,B] in s, `u>0`, `0<=u'<=Cx u/a`, `|u''|<=C0 u'/a`, `r/B<=u<=r` on [1,A]  =>  `a |-> f(r/u a)` is `WOn A`, const `Cf K+Cf K^2+Cf K`,
+  `K = Cx + C0 Cx + 2 Cx^2`); `chiTilde_comp` (u = chiTilde - xi_*: `exists K c1, forall c>=c1 r B A Cf f, 0<r -> 0<B -> WOn B f Cf -> (range r/B <= chiTilde-xi <= r on [1,A]) -> WOn A (f(r/(chiTilde-xi)))`).
+  This is the step-6 composition for EVERY s-factor (R, sigma, phiF, vx, eps, 1/tau).
+* `UpperE8C5Amp`: `lam_rpow_le`, `chiTilde_window` (`chiTilde a - xi_* <= 5/2 (3 nu0/kTip)^(2/3)` for `1<=a<=3N`: smallness of nu0 puts the mid band in the tip window), `chiTilde_mono`
+  (monotone, `> xi_*`), `ampA_wOn` (`exists nus>0, forall P, nu0<=nus -> exists K c1 ..., WOn (3N) (2^(2/3) tauReg(aOfX(chiTilde a)) kappa airySite a) K`), `thetaA_wOn` (`1-e^{-A}`).
+  Statement note: `nus` is universal, from `sigma_regX`'s window `r` (the tip window of `tau_window` is a fixed number, so the mid band REQUIRES nu0 small: `R.nu0 <= nus`; must be a ParamRange field or hypothesis of C5.3/C5.5).
+* `UpperE8C5Low` (the LOWER-END DESIGN, decided): `WeightFrom a0 A w w1 w2 C` (WeightOn on [a0,A]), `WeightFrom.scale`, `hCut(t)=t+thetaCut(t)(1-t)` (`hCut_jets`: C^2, `1<=h<=max(1,t)`, `h=t` for `t>=2`),
+  `wOn_extend_below` (ABSOLUTE `K`: any `WeightFrom a0 A` fn, `0<a0<=A`, has a `WOn A` extension `w~(a)=w(a0 h(a/a0))`, const `C K+C K^2+C K`, equal to `w` for `a>=2 a0`),
+  `upsFactor_from` (`1 - airySite 1/airySite a` is `WeightFrom a0` for an absolute `a0>=1`, from `airySite_wOn`/`airySite_lower`), `upsFactor_wOn` (its extension is `WOn A`, `A>=a0`).
+  CHECK against C5.3 (done): `pair_drift` needs `WeightHyp w ..` on [1,inf) but only evaluates w on [n/2,3n/2] for `n>n0`; with `n0 >= 4 a0` (put `a0` into `R.n0min`) the extension equals the true mid formula on all evaluated points,
+  so no cutoff construction is needed, and the extension is scale invariant (constant independent of `a0`, `n0`).  The jump to the true heights of sites `k<=n0` is the existing theta slot.
+* `UpperE8C5Tau`: `tau_regX` (`RegX xi_* r langerTau ..` for r<=1, const 5B/4, from `tau_jet` + `langerTau_ge_lin`), `tau_wOn`, `tauInv_wOn` (s-variable, absolute constants).  (The "tip-gauge bound on 1/langerTau" of the notes: LOCATED+PROVED.)
+* `UpperE8C5Eps`: `Acoef_pos`, `W1_wOn` (`1-v^2 = 4 sqrt2 cosh/(cosh+sqrt2)^2` smooth positive: `regX_of_C2`), `epsTip_wOn` (`eps_tip(xi_*+r/s)` WOn, const independent of c, A: `eps = Acoef v^-1 (1-v^2)`).
+* `UpperE8C5Exp`: `WOn.exp_sub` (`f,g` WOn with const C, `f,g<=M` on [1,A], `0<=M`  =>  `exp(g-f)` WOn, const `2CM+(2CM)^2`).
+* `UpperE8C5Eb`: `chiTilde_eps_lower` (`lam c a^(2/3) <= K (chiTilde a - xi_*)` for `1<=a<=kTip c/4`; from `tilde_derivs`/`S_range`/`rtilde_lower` and `chiSh_sizes`), `Acoef_eq_mul_lam`, `epsTip_le` (`eps_tip(x) <= KA lam/(x-xi_*)` on `x-xi_*<=1`),
+  `expo_bound` (`eps_tip(chiTilde a)` and `|a_1| lam/(kappa tau(chiTilde a))` both `<= M` for `1<=a<=kTip c/4` with `chiTilde a - xi_* <= 1`).
+* `UpperE8C5Ups`: `upsilon_wOn` (HEADLINE: `exists nus>0, forall P (nu0<=nus), exists a0 K c1, forall c>=c1, exists U, WOn (3N) U K` and `U k = Upsilon c (chiTilde k) k` for every integer `2 a0 <= k <= 3N`;
+  `U = gt * exp(|a1| lam/(kappa tau) - eps_tip)`, via `tip_exponent_eq`, `airySite_nodes`).
+Remaining C5.2d (nothing below started):
+ (3') `q_sub` (signed): `qSub P c x = CsubUp x c^(-1/3) (2^(2/3) kappa sigmaHat)^(1/2) exp(-A') / (2||F_delta(iy)|| TXi^(-3/2))`: positive WOn factors (`c^(-1/3)`, `sigmaHat^(1/2)`, `exp(-A')` with `A' = 2^(2/3) tauReg kappa sigmaHat`
+     (WOn by `sigma_regX` + `sigmaHat`; `exp(-A')` is `WOn.exp_sub` with f=A', g=0 or `1-Theta`-type), `phiF_weightOn` (REORDER to `exists C` before `forall A` and `forall delta`; its proof constants don't depend on A)) times `CsubUp(chiTilde a)` (signed; `ecsubReg`, C^2 on `[xi_*-r0, xi_*+r0]`);
+     show `|q^{(j)}| <= D P/a^j` by Leibniz and `|q| <= P/2` from `mid_facts`/`qTheta` (E1MidBand).
+ (4) `S1`, `S2` as sums of `a^p` (`WOn.rpow` of id) and `tauReg` (WOn by `sigma_regX`+`WOn.comp`, as in `ampA_wOn`).
+ (5) `WeightOn.perturb` with `P = Upsilon (R Theta (1 + CI S1) + CI S2)`, `q = -Upsilon q_sub`; `R = Rdel` WOn from `rdel_wOn` + `chiTilde_comp` (r from `rdel_wOn`, window as in `ampA_wOn`).
+ (6) `W = (eta xj1/chiTilde')^2`, `w = s'^2 W`, high band (`weightHyp_wSharp`), join at `a=N`, `weightOn_extend`.  Pointwise the mid formula at integers `2a0<=k` must equal `coshm1 P c k` for `n0<k<=N` (check `Upsilon`, `Rdel`, `qSub` unfold literally).
+C5.3 not started.
+* `UpperE8C5Mid` (run 8, later): `comp_all` (for `r>0`, `5/2 (3 nu0/kTip)^(2/3) <= r`, `nu0<=kTip/16`: every `f` with `forall B, WOn B f C` gives `WOn (3N) (a |-> f(r/(chiTilde a - xi_*)))`, const `C K+C K^2+C K`; USE THIS for sigma, phiF, vx ... instead of
+  repeating `chiTilde_comp` bookkeeping) and `rdelA_wOn` (`exists nus>0, ... WOn (3N) (Rdel (delta P c) (chiTilde a)) K`, template for the other factors incl. `delta P c in (0,1/4]` from `delta_lt_quarter`).  (5) R is DONE.
