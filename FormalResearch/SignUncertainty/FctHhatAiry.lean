@@ -10,14 +10,15 @@ public import FormalResearch.SignUncertainty.FctSplittingLogLog
 public import FormalResearch.SignUncertainty.FctHhatFarWin
 public import FormalResearch.SignUncertainty.FctHhatAmpReg
 public import FormalResearch.SignUncertainty.UctOuterGrowth
+public import FormalResearch.SignUncertainty.FctLeftEdgeCE
 
 /-!
-# The Airy-window input `FctHhatAiryInputStmt` for the CE datum, under the left-edge hypothesis (`fct:ce-band`, component (D))
+# The Airy-window input `FctHhatAiryInputStmt` for the CE datum (`fct:ce-band`, component (D))
 
-`fctHhatAiryInput_ce`: `FctHhatLeftEdgeStmt h → FctHhatAiryInputStmt h`.  The multiplier is `W = whatMul c Φ̂_c^{CE} D^{CE}` (`FctHhatW`: `StripM1`, hence
+`fctHhatAiryInput_ce`: `FctHhatAiryInputStmt h`, unconditionally (the left-edge bound is `fctPhiC_left_edge_bound_ce`).  The multiplier is `W = whatMul c Φ̂_c^{CE} D^{CE}` (`FctHhatW`: `StripM1`, hence
 `StripW1 (3/2)`, from `HatSplitData` of `Φ̂_c^{CE}` and the compensator data); the edge factorization is `whatMul_edge`; the half-disc extension is
-`fctHhatHalfDisc_ce`; the shifted-line bound uses the `log log` bound of `fct:splitting` (2) (`fctPhiHat_loglogK`, from the left-edge hypothesis) and the exponential
-decay of `H_CE/G_-`.  Class: proved under `FctHhatLeftEdgeStmt`.
+`fctHhatHalfDisc_ce`; the shifted-line bound uses the `log log` bound of `fct:splitting` (2) (`fctPhiHat_loglogK`, from the CE left-edge bound) and the exponential
+decay of `H_CE/G_-`.  Class: proved.
 -/
 
 @[expose] public section
@@ -40,12 +41,13 @@ theorem fctDcomp_boundK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {
   simp only [iteratedDeriv_zero] at this
   exact Real.exp_le_exp.mpr ((Complex.re_le_norm _).trans this)
 
-/-- **The Airy-window input `FctHhatAiryInputStmt` for the CE datum, under the left-edge hypothesis** (`fct:ce-band`, "Band and Airy-window positivity of `ĥ_c`").
+/-- **The Airy-window input `FctHhatAiryInputStmt` for the CE datum, ** (`fct:ce-band`, "Band and Airy-window positivity of `ĥ_c`").
 The multiplier is `W = whatMul c Φ̂_c D` (`StripW1 (3/2)`), the half-disc extension is `fctHhatHalfDisc_ce`, the imaginary-edge factorization is `whatMul_edge`
 (with `ξ = e^L/π²`), the continuity/decay of `A` is `fctHhatAmpReg_ce`, and the shifted-line bound (`N = 3`) is `whatMul_line_bound`.
-Class: proved under `FctHhatLeftEdgeStmt h`. -/
-theorem fctHhatAiryInput_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) (hLE : FctHhatLeftEdgeStmt h) :
+Class: proved. -/
+theorem fctHhatAiryInput_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) :
     FctHhatAiryInputStmt h := by
+  have hLE := fctPhiC_left_edge_bound_ce hK4 h
   have hD := fctDescent_uncondK .ce hK4 h
   obtain ⟨cO, hΦol⟩ := fctPhiHat_differentiableOnK .ce hK4 hD
   obtain ⟨cC, hΦcc⟩ := fctPhiHat_cont_cubicK .ce hK4 hD
@@ -110,10 +112,10 @@ theorem fctHhatAiryInput_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .
 #guard_msgs (whitespace := lax) in
 #print axioms fctHhatAiryInput_ce
 
-/-- **Airy window of `h_norm^{ĥ,warp}`** (`fct:ce-band`, "Band and Airy-window positivity of `ĥ_c`"), under the single named left-edge hypothesis `FctHhatLeftEdgeStmt h`. -/
-theorem fctHhatWin_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) (hLE : FctHhatLeftEdgeStmt h) :
+/-- **Airy window of `h_norm^{ĥ,warp}`** (`fct:ce-band`, "Band and Airy-window positivity of `ĥ_c`"), unconditional. -/
+theorem fctHhatWin_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) :
     FctHhatWinStmt h :=
-  fctHhatWin_of_airy_input (fctHhatAiryInput_ce hK4 h hLE)
+  fctHhatWin_of_airy_input (fctHhatAiryInput_ce hK4 h)
 
 /-- info: 'FormalResearch.SignUncertainty.fctHhatWin_ce' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
