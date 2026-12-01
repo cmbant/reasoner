@@ -323,6 +323,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell8
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBridge
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
