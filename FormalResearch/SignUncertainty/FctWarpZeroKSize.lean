@@ -40,6 +40,10 @@ noncomputable def fctWarpPairK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWar
 noncomputable def fctWarpT1K (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) : ℝ :=
   c / π ^ 2 * Real.exp (fctWarpPairK kind h ε c).1
 
+/-- `L₁(c)` of the zero pair of the kernel `kind` (`T₁ = (c/π²) e^{L₁}`). -/
+noncomputable def fctWarpL1K (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) : ℝ :=
+  (fctWarpPairK kind h ε c).1
+
 /-- `α(c)` of the zero pair of the kernel `kind`. -/
 noncomputable def fctWarpAlphaK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) : ℝ :=
   (fctWarpPairK kind h ε c).2

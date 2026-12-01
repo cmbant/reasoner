@@ -591,6 +591,9 @@ public import FormalResearch.SignUncertainty.FctSplittingLogLog
 public import FormalResearch.SignUncertainty.FctMainHankel
 public import FormalResearch.SignUncertainty.FctMainCEBump
 public import FormalResearch.SignUncertainty.FctKernelCE
+public import FormalResearch.SignUncertainty.FctKernelBandClass
+public import FormalResearch.SignUncertainty.FctKernelBandStar
+public import FormalResearch.SignUncertainty.FctKernelCEBand
 public import FormalResearch.SignUncertainty.FctWarpZeroK
 public import FormalResearch.SignUncertainty.FctKernelCEBounds
 public import FormalResearch.SignUncertainty.FctKernelRho

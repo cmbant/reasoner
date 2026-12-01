@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctKernelCEBounds
+public import FormalResearch.SignUncertainty.FctKernelBandClass
 
 /-!
 # Band facts of the Cohn--Elkies kernel factor `ctHGk .ce ε` (splitting layer)
@@ -473,5 +474,166 @@ lemma ctHGk_ce_band_two_sided :
         _ ≤ max CB (M * Real.exp π) * ((1 + |t.im|) * Real.exp (-(π * |t.im|))) :=
             mul_le_mul_of_nonneg_right (le_max_left _ _) hw0
         _ = max CB (M * Real.exp π) * (1 + |t.im|) * Real.exp (-(π * |t.im|)) := by ring
+
+/-- `sincInv` has a positive lower bound on the disk of radius `π/8` (it is holomorphic there and equals `1` at `0`). -/
+lemma sincInv_norm_lower_small : ∃ c : ℝ, 0 < c ∧ ∀ w : ℂ, ‖w‖ ≤ π / 8 → c ≤ ‖sincInv w‖ := by
+  have hpi3 : 3 < π := Real.pi_gt_three
+  have hdiff : ∀ w ∈ Metric.closedBall (0 : ℂ) (π / 8), DifferentiableAt ℂ sincInv w := by
+    intro w hw
+    apply differentiableAt_sincInv
+    intro n hn hwn
+    have hw' : ‖w‖ ≤ π / 8 := by simpa using hw
+    have hnorm : ‖w‖ = |(n : ℝ)| * π := by
+      rw [hwn]; simp [abs_of_pos Real.pi_pos, Complex.norm_real, Real.norm_eq_abs]
+    have h1 : (1 : ℝ) ≤ |(n : ℝ)| := by
+      have : (1 : ℤ) ≤ |n| := Int.one_le_abs hn
+      have : ((1 : ℤ) : ℝ) ≤ ((|n| : ℤ) : ℝ) := by exact_mod_cast this
+      simpa [Int.cast_abs] using this
+    nlinarith [Real.pi_pos]
+  have hne : ∀ w ∈ Metric.closedBall (0 : ℂ) (π / 8), sincInv w ≠ 0 := by
+    intro w hw
+    have hw' : ‖w‖ ≤ π / 8 := by simpa using hw
+    by_cases h0 : w = 0
+    · rw [h0, sincInv_zero]; norm_num
+    · rw [sincInv_of_ne h0]
+      have hs : Complex.sin w ≠ 0 := by
+        intro hs
+        obtain ⟨n, hn⟩ := Complex.sin_eq_zero_iff.mp hs
+        have hn0 : n ≠ 0 := by
+          rintro rfl; apply h0; rw [hn]; simp
+        have : ‖w‖ = |(n : ℝ)| * π := by
+          rw [hn]; simp [abs_of_pos Real.pi_pos, Complex.norm_real, Real.norm_eq_abs]
+        have h1 : (1 : ℝ) ≤ |(n : ℝ)| := by
+          have : (1 : ℤ) ≤ |n| := Int.one_le_abs hn0
+          have : ((1 : ℤ) : ℝ) ≤ ((|n| : ℤ) : ℝ) := by exact_mod_cast this
+          simpa [Int.cast_abs] using this
+        nlinarith [Real.pi_pos]
+      exact div_ne_zero h0 hs
+  have hcont : ContinuousOn sincInv (Metric.closedBall (0 : ℂ) (π / 8)) :=
+    fun w hw => (hdiff w hw).continuousAt.continuousWithinAt
+  have hK : IsCompact (Metric.closedBall (0 : ℂ) (π / 8)) := isCompact_closedBall _ _
+  obtain ⟨w0, hw0, hmin⟩ := hK.exists_isMinOn ⟨0, Metric.mem_closedBall_self (by positivity)⟩ hcont.norm
+  refine ⟨‖sincInv w0‖, norm_pos_iff.mpr (hne w0 hw0), fun w hw => ?_⟩
+  exact hmin (show w ∈ Metric.closedBall (0 : ℂ) (π / 8) by simpa using hw)
+
+/-- `|sin(πζ/2)|² ≤ C ‖ζ‖²` for `‖ζ‖ ≤ 1/4`. -/
+lemma norm_sin_half_sq_le_small : ∃ C : ℝ, 0 < C ∧ ∀ ζ : ℂ, ‖ζ‖ ≤ 1 / 4 →
+    ‖Complex.sin (π * ζ / 2)‖ ^ 2 ≤ C * ‖ζ‖ ^ 2 := by
+  obtain ⟨c, hc, hlow⟩ := sincInv_norm_lower_small
+  refine ⟨(π ^ 2 / 4) / c ^ 2, by positivity, fun ζ hζ => ?_⟩
+  set w : ℂ := π * ζ / 2 with hw
+  have hw8 : ‖w‖ ≤ π / 8 := by
+    rw [hw, norm_div, norm_mul]
+    simp only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
+    norm_num
+    nlinarith [Real.pi_pos]
+  by_cases h0 : ζ = 0
+  · subst h0; rw [hw]; simp
+  have hwne : w ≠ 0 := by
+    intro h
+    have : π * ζ = 0 := by rw [hw] at h; linear_combination 2 * h
+    rcases mul_eq_zero.mp this with h' | h'
+    · exact Real.pi_ne_zero (by exact_mod_cast h')
+    · exact h0 h'
+  have hsi : sincInv w = w / Complex.sin w := sincInv_of_ne hwne
+  have hlw := hlow w hw8
+  rw [hsi, norm_div] at hlw
+  -- `‖sin w‖ ≤ ‖w‖ / c`
+  have hsin : ‖Complex.sin w‖ ≤ ‖w‖ / c := by
+    have hpos : 0 < ‖Complex.sin w‖ := by
+      rcases eq_or_lt_of_le (norm_nonneg (Complex.sin w)) with h | h
+      · exfalso; rw [← h, div_zero] at hlw; linarith
+      · exact h
+    rw [le_div_iff₀ hc]
+    have : c * ‖Complex.sin w‖ ≤ ‖w‖ := by
+      have := (le_div_iff₀ hpos).mp hlw
+      linarith
+    linarith
+  have hsq : ‖Complex.sin w‖ ^ 2 ≤ (‖w‖ / c) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hsin 2
+  have hwn : ‖w‖ = π / 2 * ‖ζ‖ := by
+    rw [hw, norm_div, norm_mul]; simp [abs_of_pos Real.pi_pos]; ring
+  have hsin_eq : ‖Complex.sin (π * ζ / 2)‖ = ‖Complex.sin w‖ := rfl
+  rw [hsin_eq]
+  calc ‖Complex.sin w‖ ^ 2 ≤ (‖w‖ / c) ^ 2 := hsq
+    _ = (π ^ 2 / 4) / c ^ 2 * ‖ζ‖ ^ 2 := by rw [div_pow, hwn]; ring
+
+/-- **Inverse near-zero bound of the CE factor** (the CE analogue of `ctHG_inv_near_zero`, for every `ε`). -/
+lemma ctHGk_ce_inv_near (ε : ℝ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ ζ ∈ closedStrip, ζ ≠ 0 → ‖ζ‖ ≤ 1 / 4 →
+    ‖(ctHGk .ce ε ζ)⁻¹‖ ≤ M * ‖ζ‖ ^ (5 / 2 : ℝ) := by
+  obtain ⟨C, hC, hsin⟩ := norm_sin_half_sq_le_small
+  obtain ⟨Cbd, hCbd⟩ := re_outerHbar_bound
+  refine ⟨8 * C * Real.exp Cbd / π ^ 2, by positivity, fun ζ hζ h0 hζn => ?_⟩
+  have hA0 : 0 < ‖ζ‖ := norm_pos_iff.mpr h0
+  have h1 : 1 - ζ ≠ 0 := by
+    intro h; have : ζ = 1 := by linear_combination -h
+    rw [this] at hζn; norm_num at hζn
+  have hB : ‖1 - ζ‖ ≤ 2 := by
+    have := norm_sub_le (1 : ℂ) ζ
+    simp only [norm_one] at this
+    linarith
+  have hB0 : 0 < ‖1 - ζ‖ := norm_pos_iff.mpr h1
+  have hnorm := ctHGk_ce_norm_eq ε h0 h1
+  have hZn : ‖ctZK .ce ε ζ * Complex.exp (-outerHbar ζ)‖ =
+      ‖ζ‖ ^ 2 * ‖1 - ζ‖ ^ 2 * (π ^ 2 / (4 * ‖Complex.sin (π * ζ / 2)‖ ^ 2)) * Real.exp (-(outerHbar ζ).re) := by
+    show ‖ζ ^ 2 * (1 - ζ) ^ 2 * uctHCE ζ * Complex.exp (-outerHbar ζ)‖ = _
+    rw [norm_mul, norm_mul, norm_mul, norm_pow, norm_pow, norm_uctHCE, Complex.norm_exp, Complex.neg_re]
+  -- `e^{Cbd} E ≥ 1` for `E = exp(-Re h)`
+  have hQ : 1 ≤ Real.exp Cbd * Real.exp (-(outerHbar ζ).re) := by
+    have hv := hCbd ζ hζ
+    have hlog : 0 ≤ Real.log (1 + |ζ.im|) := Real.log_nonneg (by linarith [abs_nonneg ζ.im])
+    rw [← Real.exp_add]
+    apply Real.one_le_exp
+    linarith
+  have hEpos : 0 < Real.exp (-(outerHbar ζ).re) := Real.exp_pos _
+  -- the main computation: `‖(ctHGk)⁻¹‖ = u v (4S) / (π² E)`, with `u = A^{1/2}`, `v = B^{1/2}`, `S = |sin(πζ/2)|²`
+  rw [norm_inv, hnorm, hZn, inv_div, rpow_five_halves hA0, rpow_five_halves hB0]
+  set u : ℝ := ‖ζ‖ ^ (1 / 2 : ℝ) with hu_def
+  set v : ℝ := ‖1 - ζ‖ ^ (1 / 2 : ℝ) with hv_def
+  set S : ℝ := ‖Complex.sin (π * ζ / 2)‖ ^ 2 with hS_def
+  set E : ℝ := Real.exp (-(outerHbar ζ).re) with hE_def
+  have hu0 : 0 ≤ u := Real.rpow_nonneg hA0.le _
+  have hv0 : 0 ≤ v := Real.rpow_nonneg hB0.le _
+  have hv2 : v ≤ 2 := by
+    have hsq : v ^ 2 = ‖1 - ζ‖ := rpow_half_sq hB0.le
+    exact le_of_pow_le_pow_left₀ two_ne_zero (by norm_num) (by rw [hsq]; linarith)
+  have hSle : S ≤ C * ‖ζ‖ ^ 2 := hsin ζ hζn
+  have hpi2 : 0 < π ^ 2 := by positivity
+  have hEpos' : 0 < E := hEpos
+  have hL : ‖ζ‖ ^ 2 * u * (‖1 - ζ‖ ^ 2 * v) / (‖ζ‖ ^ 2 * ‖1 - ζ‖ ^ 2 * (π ^ 2 / (4 * S)) * E) =
+      u * v * (4 * S) / (π ^ 2 * E) := by
+    have hS0 : S ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr (ce_sin_half_ne_zero_strip hζ h0))
+    have hB2 : ‖1 - ζ‖ ^ 2 ≠ 0 := pow_ne_zero 2 hB0.ne'
+    have hA2 : ‖ζ‖ ^ 2 ≠ 0 := pow_ne_zero 2 hA0.ne'
+    field_simp
+  rw [hL, div_le_iff₀ (by positivity : (0 : ℝ) < π ^ 2 * E)]
+  have hM : (8 * C * Real.exp Cbd / π ^ 2) * (‖ζ‖ ^ 2 * u) * (π ^ 2 * E) = 8 * C * ‖ζ‖ ^ 2 * u * (Real.exp Cbd * E) := by
+    field_simp
+  have hQ' : 1 ≤ Real.exp Cbd * E := hQ
+  calc u * v * (4 * S) ≤ u * 2 * (4 * S) := by
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        exact mul_le_mul_of_nonneg_left hv2 hu0
+    _ = 8 * (u * S) := by ring
+    _ ≤ 8 * (u * (C * ‖ζ‖ ^ 2)) := by
+        apply mul_le_mul_of_nonneg_left _ (by norm_num)
+        exact mul_le_mul_of_nonneg_left hSle hu0
+    _ = 8 * C * ‖ζ‖ ^ 2 * u := by ring
+    _ ≤ 8 * C * ‖ζ‖ ^ 2 * u * (Real.exp Cbd * E) := by
+        apply le_mul_of_one_le_right (by positivity) hQ'
+    _ = (8 * C * Real.exp Cbd / π ^ 2) * (‖ζ‖ ^ 2 * u) * (π ^ 2 * E) := hM.symm
+
+/-- **The CE kernel-factor facts** (`KernelBandFacts .ce`), for every `ε` (`ctZK .ce` does not depend on `ε`). -/
+theorem ceBandFacts : KernelBandFacts .ce :=
+  { cont := fun _ => ctHGk_ce_continuousOn
+    diff := fun ε => ctHGk_ce_differentiableOn ε
+    conj := fun ε _ hζ => ctHGk_ce_conj ε hζ
+    norm_eq := fun ε _ h0 h1 => ctHGk_ce_norm_eq ε h0 h1
+    ne_band := fun ε _ h0 h1 => ctHGk_ce_ne_zero ε ⟨h0.le, by linarith⟩
+      (fun h => by rw [h] at h0; simp at h0) (fun h => by rw [h] at h1; norm_num at h1)
+    ne_closed := fun ε _ h0 h1 h2 => ctHGk_ce_ne_zero ε ⟨h0, by linarith⟩ h2
+      (fun h => by rw [h] at h1; norm_num at h1)
+    near := fun _ => ctHGk_ce_near
+    far := fun _ => ctHGk_ce_far
+    band := ctHGk_ce_band_two_sided
+    inv_near := fun ε => ctHGk_ce_inv_near ε }
 
 end FormalResearch.SignUncertainty
