@@ -652,6 +652,8 @@ public import FormalResearch.SignUncertainty.FctRayHG
 public import FormalResearch.SignUncertainty.FctRayAmp
 public import FormalResearch.SignUncertainty.FctRayShift
 public import FormalResearch.SignUncertainty.FctLeftEdgeBound
+public import FormalResearch.SignUncertainty.FctLeftEdgeAxis
+public import FormalResearch.SignUncertainty.FctLeftEdgeCE
 public import FormalResearch.SignUncertainty.FctSplittingLogLog
 public import FormalResearch.SignUncertainty.FctMainHankel
 public import FormalResearch.SignUncertainty.FctMainCEBump
@@ -795,6 +797,10 @@ public import FormalResearch.SignUncertainty.FctWarpFarArith
 public import FormalResearch.SignUncertainty.FctWarpFarConst
 public import FormalResearch.SignUncertainty.FctWarpFarCore
 public import FormalResearch.SignUncertainty.FctWarpFarFinal
+public import FormalResearch.SignUncertainty.FctNcBoundsK
+public import FormalResearch.SignUncertainty.FctNcCK
+public import FormalResearch.SignUncertainty.FctLeftTailK
+public import FormalResearch.SignUncertainty.FctLeftTailDerivK
 public import FormalResearch.SignUncertainty.FctPhysMacPos
 public import FormalResearch.SignUncertainty.FctPhysFarPos
 public import FormalResearch.SignUncertainty.FctPhysicalPositive
