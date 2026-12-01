@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5VReg
 /-!
 # FIVE-U package E8, part 44: `phiF` is a `WeightOn` function of `s = r/(x - ξ_*)` (step C5.2d)
 
-`phiF_weightOn`: for `r > 0` and `A` there is `C` such that for every `δ ∈ (0, 1/4]`, `s ↦ phiF δ (ξ_* + r/s)` is a `WeightOn A` function of constant `C`.
+`phiF_weightOn`: for `r > 0` there is `C` such that for every `A` and `δ ∈ (0, 1/4]`, `s ↦ phiF δ (ξ_* + r/s)` is a `WeightOn A` function of constant `C`.
 Assembled from `N_regX` (`cosh πx - √2`), the smooth factor `1/(cosh πx + √2)` (`regX_of_C2`), `v = N/(cosh πx + √2)`, `y³ = v^{3/2}`
 (`WeightOn.rpow`), `phiF δ = y³ gS(·, δ)` (`phiF_eq_gS`, `gS_regX`).  Class: proved.
 -/
@@ -35,7 +35,7 @@ lemma invCosh_contDiffAt {x : ℝ} : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => 1 /
   exact ((Real.contDiff_cosh.comp (contDiff_const.mul contDiff_fst)).add contDiff_const).contDiffAt
 
 /-- **`phiF` is a `WeightOn` function of `s = r/(x - ξ_*)`.** -/
-theorem phiF_weightOn {r : ℝ} (hr : 0 < r) (A : ℝ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ δ ∈ Ioc (0 : ℝ) (1 / 4),
+theorem phiF_weightOn {r : ℝ} (hr : 0 < r) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (A : ℝ), ∀ δ ∈ Ioc (0 : ℝ) (1 / 4),
     ∃ w1 w2 : ℝ → ℝ, WeightOn A (fun s => phiF δ (xiStar + r / s)) w1 w2 C := by
   have hs : (0 : ℝ) < √2 := Real.sqrt_pos.mpr (by norm_num)
   obtain ⟨Cg, hCg, hg⟩ := gS_regX hr
@@ -48,8 +48,8 @@ theorem phiF_weightOn {r : ℝ} (hr : 0 < r) (A : ℝ) : ∃ C : ℝ, 0 ≤ C �
       rwa [← this] at h)
     (fun p _ => by have := Real.cosh_pos (π * p.1); positivity)
   have hN := N_regX hr
-  have hWN := hN.toWeightOn hr A
-  have hWh := (hh 0 rfl).toWeightOn hr A
+  have hWN := hN.toWeightOn hr 0
+  have hWh := (hh 0 rfl).toWeightOn hr 0
   have hv := hWN.mul hWh
   have hy := hv.rpow (3 / 2 : ℝ)
   set C1 : ℝ := 3 * (Real.sinh (π * (xiStar + r)) + π * Real.cosh (π * (xiStar + r)) * r) with hC1
@@ -60,7 +60,10 @@ theorem phiF_weightOn {r : ℝ} (hr : 0 < r) (A : ℝ) : ∃ C : ℝ, 0 ≤ C �
   have hC10 : 0 ≤ C1 := hWN.c0
   have hCv0 : 0 ≤ Cv := hv.c0
   have hCy0 : 0 ≤ Cy := hy.c0
-  refine ⟨Cy + Cg' + 2 * Cy * Cg', by positivity, fun δ hδ => ?_⟩
+  refine ⟨Cy + Cg' + 2 * Cy * Cg', by positivity, fun A δ hδ => ?_⟩
+  have hWN := hN.toWeightOn hr A
+  have hWh := (hh 0 rfl).toWeightOn hr A
+  have hy := (hWN.mul hWh).rpow (3 / 2 : ℝ)
   have hgδ := (hg δ ⟨hδ.1.le, hδ.2⟩).toWeightOn hr A
   have hP := hy.mul hgδ
   refine ⟨_, _, hP.congr_pos fun s hs => ?_⟩

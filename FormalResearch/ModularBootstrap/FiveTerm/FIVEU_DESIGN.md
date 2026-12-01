@@ -188,9 +188,9 @@ the assembly vacuous or false, and that is the main risk of this split.
 | E6 | C12 (1) (`Upper/Holes` K4-K6, `pair_drift`, `blaschkePairQ_mono_eps`) | E1 | 3-5k | estimate |
 | E7 | C13 (1) (Prop. 1.2 kernel, Lemma ID, `pair_drift_gamma`) | E1 | 3-5k | estimate |
 | E8 | C13 (2) (Lemma V/G/E of `Upper/Window`, `ap:thmD` good-circle quadrature, DLMF 9.7.9 tail) | E1 | 2-4k | estimate |
-| E0 | tip chart `a(x)`, holomorphic `Ψ_δ` on `|τ| < τ_0` (E0 (ii)), `Ψ_δ` bounds (E0 (iii)); 4.7 "E-packages must add" | U-S | 1-2k (est.) | estimate; **no owner**; (i) done (`upperTip_E0_chart`) |
-| E9 | C14 fixed-gap lobe | E2 | 0.5-1k (est.) | estimate; **no owner** |
-| E10 | holomorphic `G_geo^full ∘ x(u)` for A5 (4.7 remaining issue 2) | U-S | ? | **statement to add** |
+| E0 | tip chart `a(x)`, holomorphic `Ψ_δ` on `|τ| < τ_0` (E0 (ii)), `Ψ_δ` bounds (E0 (iii)); 4.7 "E-packages must add" | U-S | 1-2k (est.) | estimate; proved |
+| E9 | C14 fixed-gap lobe | E2 | 0.5-1k (est.) | estimate; proved |
+| E10 | holomorphic `G_geo^full ∘ x(u)` for A5 (4.7 remaining issue 2) | U-S | 1.7k | estimate; proved (`UpperE10Final.e10`) |
 | close | `upperMainInputs_virasoro`, hence `spinless_upper_of_inputs` unconditional | all | S | assembly |
 
 Order: U-S and U-Ai in parallel first (one agent each). Before U-S is frozen, prototype the two highest-risk consumers
@@ -211,7 +211,7 @@ rewrite (section 7) would cost 1-3k more. This refines the PLAN.md section 6 rul
 * Critical-path risk: all E4 work is conditional on `E0`, `E1`, `E2`, which have no owner. `E1` is upstream of `E2, E6, E7, E8`: start it next.
 * Shape risk: the order above asked for A4/A5 prototypes against draft `E4` before freezing. A4's need (one-sided `ΔI − M`) was adopted;
   A5's (`q_sub` against the `J_{3/2}` term, C14 (d)) has not been tested against the `Ẽ` clauses now being proved. Prototype A5 first.
-* Statement gaps: A4 cellwise floor (4.7 issue 1), A5 `E10` (issue 2), E1 should state `xsplit − ξ* → 0` (Lean derives it,
+* Statement gaps: A4 cellwise floor (4.7 issue 1, resolved by `E8cell`), A5 `E10` (issue 2), E1 should state `xsplit − ξ* → 0` (Lean derives it,
   `xsplit_lt_of_E1`, under `ν_0max ≤ r²/24`). The S3 boundary terms `F(P_0)` at the `Γ_Ai` junction are `O(c'^{-1}e^{-c' Im φ(P_0)})` and
   must be absorbed when the arcs are replaced by the full Airy line (S6); the TeX's `O(c'^{-3/2})` does not mention them.
 * Size: E4 with E4b/E4c is about 15k lines against the 3-5k estimate; scale the remaining estimates accordingly.
@@ -354,7 +354,9 @@ before `D`.
    product on every cell, `W(-v;d) = A_base(v)[sin²(πξ) + ½(cosh 2πη_n - 1)] e^{E_off(v)}` with `|E_off| ≤ C(λ n^{-1/3} + λ 1_{n ≤ 2n_0} + c'^{-1}log c')`
    (`ξ = p(v) - n` the Airy phase offset, `A_base` the equispaced-comb amplitude; proof of C13 (2)), for `n_0 < n ≤ N`, the cell-`n ≤ n_0` lower bounds
    `h_0e^{c'L} ≥ (c_dip/n_0) C_I² c'^{2/3} δ`, and the first-cell slope `h_0 e^{c'L} ≥ c_0 c'(u_1 - û)`. These are not derivable from `E7 + E8` as stated.
-   Statement to add (needs `A_base` defined through Lemma V/E of `Upper/Window`, not done: a judgement call on the form).
+   **Resolved** by the contract `UpperEstimatesA4.E8cell` (`E8cellFirst`, `E8cellLow`, `E8cellMid`; lead-reviewed). Cells are the intervals between
+   consecutive Airy-zero midpoints, `sin²(πξ)` is replaced exactly by `Ai(-v)²` and `A_base` by `v^{-1/2}/π` (the `M²` error `O(v^{-3})` is absorbed by
+   `n^{-2}`); the relative error carries the amended `n_0` and `N` terms and `|v-|a_n||n^{-2/3}`, which only weaken a lower bound.
 2. *(A5 blocker, missing)* C14 step (a) applies `cts:Wtip-local` with `A(u) = G_geo^full(x(u))`, `x(u) = τ̂^{-1}(-λu/κ)`, which needs a holomorphic extension of
    `G_geo^full = G_geo exp(-(|a_1|λ/κ)∂_y𝒦)` to `|u| ≤ R'` (`R' ≈ 4κ N^{2/3}`, i.e. `|τ| ≲ τ_0/2`), uniformly bounded, for **both signs of `u`**. `E0` exports
    only `Ψ_δ`; the extension of `F_even^exact` (even part of the analytic `log F_δ ∘ ζ_D`), of the kernel `𝒦(·, ξ_*)` (removable diagonal) and of the inverse of
@@ -403,7 +405,30 @@ to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` 
 * *`E8vi`* uses `UniformEst`, not `UniformEstBuf`: `ε_{k,u}² ≲ η_k²k^{-2/3} ≲ λ` is independent of the buffers (`η_k² ≤ λ` for `k ≤ n_0`).
 * Not changed: `E3, E6, E7, E9`, `E1`, the `Ẽ` and band clauses of `E4`, `E4b` lines 1-6, `B_1` accuracy (kept at `c'^{-2/3}` given `E0ii'`; without it relax to `C(c'^{-2/3} + δ)` as in `regI-vdC-gen`).
 
-## 5. Findings on the paper (no statement found false)
+## 5. Findings on the paper
+
+* **C13 (3), Mid cells near `N_split` (proof gap, repair adopted; A4 runs 10-11).** The `C_I`-buffer argument ("`C_I` sufficiently large gives `g(t) > 0`") does not close on cells `n` near `N`: the buffer jump at `N` (bullet below) costs `O_{C_I,C_buf}(c'^{-1}log c'/(|n-N|+1))` relatively, with a constant affine in `C_I` (Lean: `C' = a(P_0) C_I + b(P_0)`, slope not small), so `C_I ≥ C + C'` is circular. Mathematically the slope is `≍ W_N ≍ (ν_0/k_tip)^{2/3}` (small for `ν_0` small), but extracting that needs tracked constants through E8. Adopted repair: for `3N/4 < n ≤ N` compare instead with the **sharp (`C_buf`) comb**: the window product is monotone in the heights and `η♯_k² ≤ η_k²` for `k ≤ N` (`coshm1_ge_II`), so `W` is bounded below by the comb with weight `ρη♯²` on both sides of `N` (no jump), whose bracket is `coshm1II` with gain `C_buf R c'^{-1}log c'`; the comparison then needs only `C_buf ≥ C_b(P_0)` (as in Region II). Cells `n ≤ 3N/4` keep the `C_I` argument, where the jump term is `O(C'/(ν_0 c'))·c'^{-1}log c'`, negligible. TeX C13 (3) should state this split (paper fix pending).
+
+
+* **Amendment 3 (E7 shell).** `E7` now uses `UniformEstBuf`, with every bound carrying the second constant `C'` (after `P`). Reason (E7 runs 10-11): the site heights `η_k` depend on `(C_buf, C_I, n_0)` (`E1`'s height constant is chosen after `P`), and on cells `n ≤ n_1(n_0)`, where the E8 bridge weight is not exact, `|Ξ|` is bounded absolutely by `C λ n_0^{1/3}`. Consumers need only `c ≥ c_0(P)` (A4: `|E_win| ≤ log 2` and relative errors `→ 0`; A5: `CV` at a fixed `P`). TeX `cts:sh-langer` writes `C` without saying which parameters it depends on; it should read `O_{C_I,C_buf,n_0}` (suspicion, to be confirmed when the integral clause is done).
+
+
+* **`cts:Pin-asymp` (C13 (2)), the jump at `n_0` (statement corrected, 2026-12).** The low sites `k ≤ n_0` have heights
+  `≍ c'^{-4/3} log c'`, while the mid-band weight at a cell `n > n_0` is `W_n ≍ λ n^{2/3}`. Through the pair sum the missing left
+  factors move `Π_n(0)` relatively by `≍ W_n Σ_{k ≤ n_0} (n-k)^{-2} ≍ λ n^{2/3}/(n - n_0)`, which at `n = n_0 + 1` is `≍ λ n_0^{2/3}`:
+  the stated `O(λ 1_{n ≤ 2n_0})` with an absolute constant is false for large `n_0`. The corrected term `C λ n^{2/3}/(n - n_0)`
+  (absolute `C`; `≤ 2λ n^{-1/3}` for `n > 2n_0`) is what Lean `E8` (iii) now states. Found by the E8 agent (run 15).
+
+* **`cts:Pin-asymp` (C13 (2)), implied-constant dependence (statement made precise, 2026-12).** At `k = N_split` the heights
+  switch from the mid formula (buffer `C_I`) to `coshm1II` (buffer `C_buf`): an additive jump `≍ (C_I - C_buf) R c'^{-1} log c'`,
+  i.e. relative `θ ≍ (C_I - C_buf) c'^{-1} log c'` for all `k > N`, with `C_I ≥ 2C_buf + 8`. Through the pair sum (`cts:tip-shared` (b1),
+  term `Σ w|θ|/(s'^2 m^2)`) this moves `Π_n(0)` relatively by `≍ θ W_n/(|n-N|+1)`, with `W_N ≍ (ν_0/k_tip)^{2/3}` fixed. So the
+  `O(c'^{-1} log c')` of `Pin-asymp` cannot be absolute (independent of `C_I`); what the proof gives is an absolute
+  `O(c'^{-1} log c')` plus `O_{C_I,C_buf}(c'^{-1} log c'/(|n-N|+1))`. Lean `E8` (iii) carries the second term with the second
+  (`C_I`-dependent) constant `C'`. **Consumers to check:** A4 (C13 (3), needs the absolute part only for small `n`, where the new term
+  is `O_{C_I}(c'^{-2} log c')`) and A5 (C14, summed error `O_{C_I}(c'^{-1} log c')`, harmless since `C_I` is fixed absolute there).
+  The TeX statement should add the localized buffer term (paper fix pending).
+
 
 * `cts:airy-sum-zero` (proof of `cts:tip-shared` (a)): the proof writes the Hadamard sum rule as `sum_k f(b_k)` with the
   smooth sites `b_k = b(k)`, but the sum rule is over the true zeros `|a_k|/kappa_comb = b_k + eta_k`,

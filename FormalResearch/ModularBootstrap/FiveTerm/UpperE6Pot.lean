@@ -90,8 +90,8 @@ theorem thetaPot_eq (P : CutoffParams) {c : ℝ} (hc : 0 < c) (hδ0 : 0 < delta 
 
 /-- **S6, the real-axis identification**: for `x ≥ ξ_*`, `x > χ'_1`,
 `u(x) e^{cL(x)} = ‖F_δ(iy(x))‖ · B_D(x) · e^{-Θ(x)}` with `B_D(x) = r ≥ 0` real. -/
-theorem uProf_potential (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 0 ≤ epsPrime P c k)
-    (h8 : ∀ k, epsPrime P c k ≤ 1 / 8) (hδ0 : 0 < delta P.toCutoffParams c) (hδ1 : delta P.toCutoffParams c < 1 / 4)
+theorem uProf_potential (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrime P c k)
+    (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) (hδ0 : 0 < delta P.toCutoffParams c) (hδ1 : delta P.toCutoffParams c < 1 / 4)
     {x : ℝ} (hxi : xiStar ≤ x) (hx : chi1 P.toCutoffParams c d < x) :
     ∃ r : ℝ, 0 ≤ r ∧ BD P c d (x : ℂ) = (r : ℂ) ∧
       uProf P c d x * Real.exp (c * Lfun x) =

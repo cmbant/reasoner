@@ -149,14 +149,15 @@ lemma cinv_rpow {c : ℝ} (hc : 0 < c) : c ^ (-(2 / 3) : ℝ) * c ^ (2 / 3 : ℝ
   rw [← Real.rpow_add hc]; norm_num
 
 /-- **The size inputs of the height comparison**: for `N_split < 2k`, `k ≤ N_split`, `x = χ̃_k`, `s = |a_k|/κ`:
-`k ≥ ν_0 c/3`, `u = |a_1|/|a_k| ≤ U_0 c^{-2/3}`, `τ(x) ≤ λ s (1 + T_0 c^{-1})` and `ε_tip(x) ≤ E_1 c^{-2/3}`. -/
+`k ≥ ν_0 c/3`, `u = |a_1|/|a_k| ≤ U_0 c^{-2/3}`, `λ s (1 - T_0 c^{-1}) ≤ τ(x) ≤ λ s (1 + T_0 c^{-1})` and `ε_tip(x) ≤ E_1 c^{-2/3}`. -/
 theorem site_inputs (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) (hν2 : (P.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ 1 / 8) :
     ∃ U0 T0 E1 c1 : ℝ, 0 < U0 ∧ 0 < T0 ∧ 0 < E1 ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,
       Nsplit P c < 2 * k → k ≤ Nsplit P c →
       2 ≤ k ∧ P.ν0 / 3 * c ≤ k ∧ xiStar < chiTilde P c k ∧ chiTilde P c k - xiStar ≤ 1 / 2 ∧
       |airyZero 1| / |airyZero k| ≤ U0 * c ^ (-(2 / 3) : ℝ) ∧
       langerTau (chiTilde P c k) ≤ lam c * (|airyZero k| / kappaComb) * (1 + T0 * c⁻¹) ∧
-      epsTip c (chiTilde P c k) ≤ E1 * c ^ (-(2 / 3) : ℝ) := by
+      epsTip c (chiTilde P c k) ≤ E1 * c ^ (-(2 / 3) : ℝ) ∧
+      lam c * (|airyZero k| / kappaComb) * (1 - T0 * c⁻¹) ≤ langerTau (chiTilde P c k) := by
   obtain ⟨cs, Cs', hcs, hCs', hsite⟩ := airySite_two_sided
   obtain ⟨CΨ, hCΨ, hΨ⟩ := psi_bound
   obtain ⟨c1m, hc1m, hm⟩ := mid_point P hν
@@ -210,7 +211,24 @@ theorem site_inputs (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) (hν2 : (P.ν
   have hcc := cinv_rpow hc0
   have hs_pos : 0 < airySite k := by have := mul_pos hs00 hcp; linarith
   have hak : |airyZero k| = kappaComb * airySite k := by rw [hnode]; field_simp
-  refine ⟨hk2, by rw [← ht0]; exact hkc, hxi, ?_, ?_, ?_, ?_⟩
+  have hdiff := UpperE1.tauHat_sub_tau_le P hc0 hΨ (delta_pos P hc1').le (by
+    have := delta_lt_quarter P (by linarith : (16 * P.Kδ) ^ 2 + 1 ≤ c); linarith) hxi
+  have hlamL : L0 ≤ lam c * airySite k := by
+    have h2 := mul_le_mul_of_nonneg_left hsk hlam0.le
+    have e : lam c * (s0 * c ^ (2 / 3 : ℝ)) = L0 := by
+      rw [lam_eq hc0, hL0]
+      calc kTip ^ (-(2 / 3) : ℝ) * c ^ (-(2 / 3) : ℝ) * (s0 * c ^ (2 / 3 : ℝ)) =
+          kTip ^ (-(2 / 3) : ℝ) * s0 * (c ^ (-(2 / 3) : ℝ) * c ^ (2 / 3 : ℝ)) := by ring
+        _ = _ := by rw [hcc, mul_one]
+    linarith only [h2, e]
+  have h3 : CΨ / c ≤ lam c * airySite k * (CΨ / L0 * c⁻¹) := by
+    have : CΨ / c = CΨ * c⁻¹ := by ring
+    rw [this]
+    have : CΨ / L0 * L0 ≤ CΨ / L0 * (lam c * airySite k) := mul_le_mul_of_nonneg_left hlamL (by positivity)
+    have e3 : CΨ / L0 * L0 = CΨ := by field_simp
+    have hci : 0 ≤ c⁻¹ := inv_nonneg.mpr hc0.le
+    nlinarith only [this, e3, hci, mul_le_mul_of_nonneg_right this hci]
+  refine ⟨hk2, by rw [← ht0]; exact hkc, hxi, ?_, ?_, ?_, ?_, ?_⟩
   · -- x - ξ* ≤ 1/2
     have : lam c * airySite k ≤ 2 * (P.ν0 / kTip) ^ (2 / 3 : ℝ) := hlams
     linarith only [hx2, this, hν2]
@@ -221,31 +239,12 @@ theorem site_inputs (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) (hν2 : (P.ν
     refine e.trans (le_of_eq ?_)
     rw [Real.rpow_neg hc0.le]; field_simp
   · -- τ ≤ λ s (1 + T0/c)
-    have hdiff := UpperE1.tauHat_sub_tau_le P hc0 hΨ (delta_pos P hc1').le (by
-      have := delta_lt_quarter P (by linarith : (16 * P.Kδ) ^ 2 + 1 ≤ c); linarith) hxi
     have h1 : langerTau x ≤ lam c * airySite k + CΨ / c := by
       have := (abs_le.mp hdiff).1
       linarith only [this, htau]
-    have hlamL : L0 ≤ lam c * airySite k := by
-      have h2 := mul_le_mul_of_nonneg_left hsk hlam0.le
-      have e : lam c * (s0 * c ^ (2 / 3 : ℝ)) = L0 := by
-        rw [lam_eq hc0, hL0]
-        calc kTip ^ (-(2 / 3) : ℝ) * c ^ (-(2 / 3) : ℝ) * (s0 * c ^ (2 / 3 : ℝ)) =
-            kTip ^ (-(2 / 3) : ℝ) * s0 * (c ^ (-(2 / 3) : ℝ) * c ^ (2 / 3 : ℝ)) := by ring
-          _ = _ := by rw [hcc, mul_one]
-      linarith only [h2, e]
     rw [hak]
     have e2 : kappaComb * airySite k / kappaComb = airySite k := by field_simp
     rw [e2]
-    have h3 : CΨ / c ≤ lam c * airySite k * (CΨ / L0 * c⁻¹) := by
-      have : CΨ / c = CΨ * c⁻¹ := by ring
-      rw [this]
-      have h4 : CΨ * c⁻¹ ≤ (lam c * airySite k) * (CΨ / L0 * c⁻¹) := by
-        have : CΨ / L0 * L0 ≤ CΨ / L0 * (lam c * airySite k) := mul_le_mul_of_nonneg_left hlamL (by positivity)
-        have e3 : CΨ / L0 * L0 = CΨ := by field_simp
-        have hci : 0 ≤ c⁻¹ := inv_nonneg.mpr hc0.le
-        nlinarith only [this, e3, hci, mul_le_mul_of_nonneg_right this hci]
-      exact h4
     nlinarith only [h1, h3]
   · -- ε_tip
     have hr0 : 0 < lam c * airySite k / (2 * (1 + c1K0)) := by positivity
@@ -261,7 +260,14 @@ theorem site_inputs (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) (hν2 : (P.ν
       div_le_div_of_nonneg_left (by positivity) (by positivity) (mul_le_mul_of_nonneg_left hsk (by positivity))
     refine this.trans (le_of_eq ?_)
     rw [Real.rpow_neg hc0.le]; field_simp
-
+  · -- τ ≥ λ s (1 - T0/c)
+    have h1 : lam c * airySite k - CΨ / c ≤ langerTau x := by
+      have := (abs_le.mp hdiff).2
+      linarith only [this, htau]
+    rw [hak]
+    have e2 : kappaComb * airySite k / kappaComb = airySite k := by field_simp
+    rw [e2]
+    nlinarith only [h1, h3]
 
 lemma log_zc_le {c : ℝ} (hc0 : 0 < c) :
     Real.log c * (c ^ (-(1 / 3) : ℝ)) ^ 2 ≤ 3 * c ^ (-(1 / 3) : ℝ) := by
@@ -319,7 +325,7 @@ theorem coshm1_ge_II :
   obtain ⟨⟨⟨hcs, hca⟩, hcz, hc8⟩, hcE, hcn⟩ := hc
   have hc1' : 1 < c := by nlinarith [sq_nonneg (8 * P.Kδ)]
   have hc0 : 0 < c := by linarith
-  obtain ⟨hk2, hkc, hxi, hxr, hu1, hτ, hε⟩ := hsite c hcs k h2k hkN
+  obtain ⟨hk2, hkc, hxi, hxr, hu1, hτ, hε, -⟩ := hsite c hcs k h2k hkN
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
   have hk0 : (0 : ℝ) < k := by linarith
   have hn0 : ¬ k ≤ P.n0 := by
