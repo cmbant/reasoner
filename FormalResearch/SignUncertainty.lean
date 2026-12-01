@@ -682,6 +682,7 @@ public import FormalResearch.SignUncertainty.FctHhatEdgeSymDef
 public import FormalResearch.SignUncertainty.FctHhatEdgeSym
 public import FormalResearch.SignUncertainty.FctHhatMacAmp
 public import FormalResearch.SignUncertainty.FctHhatMacAmpSym
+public import FormalResearch.SignUncertainty.FctHhatConj
 public import FormalResearch.SignUncertainty.FctCEPairWarp
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKernelBandClass
