@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TailAmp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Final
 
 /-!
 # FIVE-U package E6, step 6: `E5Tail` from `E6`
@@ -127,5 +128,14 @@ theorem membership_of_e6 (h1 : E1) (h2 : E2) (h6 : E6) :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.membership_of_e6' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms membership_of_e6
+
+/-- **A3 (class membership of the comb)**, from the proved packages `E1`, `E2`, `E6`. -/
+theorem membership_final :
+    UniformEst fun _ _ P c d => TestClass srcVir (c / 12) (upperTest srcVir (h0Vir P c d) c) :=
+  membership_of_e6 UpperE1.e1 UpperE2.e2 UpperE6.e6
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.membership_final' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms membership_final
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
