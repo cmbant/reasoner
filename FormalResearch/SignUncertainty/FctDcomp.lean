@@ -47,18 +47,22 @@ depend on `ε`). -/
 noncomputable def fctDcomp (K4 : ℝ) (alpha : ℝ → ℝ → ℝ) : ℝ → ℝ → ℂ → ℂ :=
   fun ε c => fctDcompAt K4 c (alpha ε c)
 
+/-- `D_{τ₁}` of the kernel `kind` with the zero-solve value `α = alpha ε c` (`fctDcompAtK`); `fctDcomp` is the case `kind = .star`. -/
+noncomputable def fctDcompK (kind : StripKernelChoice) (K4 : ℝ) (alpha : ℝ → ℝ → ℝ) : ℝ → ℝ → ℂ → ℂ :=
+  fun ε c => fctDcompAtK kind K4 c (alpha ε c)
+
 /-- **The smooth data behind `D_{τ₁}`** (`fct:comp-D`): for large `c`, `D_{τ₁} = exp (g_D[v])` on the closed strip, with `v = vTotal` even,
 smooth and compactly supported, and `‖g_D[v^{(r)}]‖ ≤ B_r` on the closed strip for `r = 0, 1, 2`, uniformly in `(ε, c)`
 (the global closed-strip bound of `fct_comp_D_part1`, `τ₁ ≤ 1`). -/
-theorem fctDcomp_vdata {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
+theorem fctDcomp_vdataK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
     (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
     ∃ (B : ℕ → ℝ) (c₀ : ℝ), ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∃ v : ℝ → ℝ,
       ContDiff ℝ (⊤ : ℕ∞) v ∧ HasCompactSupport v ∧ (∀ t, v (-t) = v t) ∧
       (∀ r : ℕ, r ≤ 2 → ∀ ζ ∈ closedStrip, ‖stripCompGExt (iteratedDeriv r v) ζ‖ ≤ B r) ∧
-      ∀ ζ, fctDcomp K4 alpha ε c ζ = Complex.exp (stripCompGExt v ζ) := by
+      ∀ ζ, fctDcompK kind K4 alpha ε c ζ = Complex.exp (stripCompGExt v ζ) := by
   obtain ⟨Kα, cα, hαb⟩ := hα
   obtain ⟨τ₀, hτ₀, -, Cv0b, Cv0m, Cva, Cv1b, Cv1m, Cth0b, Cth0m, Ctha, Cth1b, Cth1m, CL0b, CL0m, CLa, CL1b, CL1m,
-    Ctail, Cint, -, -, -, -, hmain⟩ := fct_comp_D_part1 StripKernelChoice.star
+    Ctail, Cint, -, -, -, -, hmain⟩ := fct_comp_D_part1 kind
   set B : ℕ → ℝ := fun r => |(Cv0b r + K4 * Cv0m r + Cv1b r + K4 * Cv1m r + Cva r) +
     max (Cth0b r + K4 * Cth0m r + Cth1b r + K4 * Cth1m r + Ctha r)
       (Ctail r * ((CL0b + K4 * CL0m) + (CL1b + K4 * CL1m) + CLa) * (12 : ℝ) ^ (-(1 + (r : ℤ))))| with hB
@@ -119,6 +123,15 @@ theorem fctDcomp_vdata {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
   calc _ ≤ |_| * τ₁ ^ ((2 : ℤ) - (r : ℤ)) := mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
     _ ≤ |_| * 1 := mul_le_mul_of_nonneg_left hτ2 (abs_nonneg _)
     _ = B r := by rw [mul_one]
+
+/-- The star case of `fctDcomp_vdataK` (the smooth data behind `D_{τ₁}` for `H_*`). -/
+theorem fctDcomp_vdata {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ (B : ℕ → ℝ) (c₀ : ℝ), ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∃ v : ℝ → ℝ,
+      ContDiff ℝ (⊤ : ℕ∞) v ∧ HasCompactSupport v ∧ (∀ t, v (-t) = v t) ∧
+      (∀ r : ℕ, r ≤ 2 → ∀ ζ ∈ closedStrip, ‖stripCompGExt (iteratedDeriv r v) ζ‖ ≤ B r) ∧
+      ∀ ζ, fctDcomp K4 alpha ε c ζ = Complex.exp (stripCompGExt v ζ) :=
+  fctDcomp_vdataK .star hK4 hα
 
 /-- `D_{τ₁}` is bounded on the closed strip, uniformly for large `c` (`fct:comp-D`, global bound with `r = 0`). -/
 theorem fctDcomp_bound {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}

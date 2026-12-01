@@ -27,7 +27,7 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalRese
 namespace FormalResearch.SignUncertainty
 
 /-- **The star kernel-factor facts** (`KernelBandFacts .star`), for every `ε`. -/
-theorem starBandFacts : KernelBandFacts .star :=
+instance starBandFacts : KernelBandFacts .star :=
   { cont := fun ε => ctHG_continuousOn ε
     diff := fun ε => ctHG_differentiableOn ε
     conj := fun ε _ hζ => ctHG_conj ε hζ
