@@ -369,6 +369,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Integrable
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearSite
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7IntMajorant
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7IntClause
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DeltaDeriv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
