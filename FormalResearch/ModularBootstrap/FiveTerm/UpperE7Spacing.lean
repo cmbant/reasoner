@@ -126,4 +126,16 @@ theorem tail_rpow43 (M T : ℕ) :
     linarith only [this, h1]
   · rw [Finset.Icc_eq_empty (by omega), Finset.sum_empty]; linarith only [h2]
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.chiTilde_deriv_two_sided' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms chiTilde_deriv_two_sided
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.chiTilde_gap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms chiTilde_gap
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tail_rpow43' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tail_rpow43
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

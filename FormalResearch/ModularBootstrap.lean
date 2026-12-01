@@ -328,6 +328,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Gamma
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7GammaSites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PairGlueW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DriftRem
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Spacing
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SiteData
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7UnpairedArith
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unpaired
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
