@@ -710,6 +710,9 @@ public import FormalResearch.SignUncertainty.FctHhatMacAssemble
 public import FormalResearch.SignUncertainty.FctHhatCurvAbsorb
 public import FormalResearch.SignUncertainty.FctHhatMidReg
 public import FormalResearch.SignUncertainty.FctHhatMidDual
+public import FormalResearch.SignUncertainty.FctHhatMidChartOuter
+public import FormalResearch.SignUncertainty.FctHhatMidChartGeom
+public import FormalResearch.SignUncertainty.FctHhatMidChart
 public import FormalResearch.SignUncertainty.FctHhatRight
 public import FormalResearch.SignUncertainty.FctWarpMacSaddleGen
 public import FormalResearch.SignUncertainty.FctHhatSaddleReal
