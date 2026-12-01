@@ -37,7 +37,8 @@ theorem far_point (Kv K1 K2 Kθ Lc Cs C4 CF c0p Cτ kt Kt Kl κh Kη Ke1 G0 : �
       l = Kl * c ^ (-(2 / 3) : ℝ) →
       -- positive side
       0 ≤ Ps → 0 ≤ e → 0 ≤ err → 0 ≤ ρ → 0 ≤ AiT → 0 ≤ Abase → 0 ≤ Ups → 0 < Upx →
-      (0 ≤ ReW → (1 - e) * Ps * ReW ≤ U) → (AiT + 1 / 2 * Abase * (Ups * Bk)) * (1 - err) ≤ ReW →
+      (0 ≤ ReW → (1 - e) * Ps * ReW ≤ U) →
+      (0 ≤ Ups * Bk → (AiT + 1 / 2 * Abase * (Ups * Bk)) * (1 - err) ≤ ReW) →
       2 * amp * (1 - ρ) ≤ Ps * Abase * Upx →
       e ≤ C7 * (c ^ (-1 : ℝ) + κh * l * nr ^ (-(1 / 3) : ℝ)) →
       err ≤ CF * (nr ^ (-2 : ℝ) + l * nr ^ (-(1 / 3) : ℝ) + c ^ (-1 : ℝ) * Real.log c +
@@ -347,8 +348,9 @@ theorem far_point (Kv K1 K2 Kθ Lc Cs C4 CF c0p Cτ kt Kt Kl κh Kη Ke1 G0 : �
     have h4 : 0 ≤ CI * Z := mul_nonneg (by linarith) hZ
     rw [hBk]
     nlinarith only [mul_nonneg hrn0 h1, h2, h3, h4, hrn0]
+  have hW' := hW (mul_nonneg hUps hBk0)
   have hReW : 0 ≤ ReW := le_trans (mul_nonneg (add_nonneg hAiT (mul_nonneg (mul_nonneg (by norm_num) hAbase)
-      (mul_nonneg hUps hBk0))) (by linarith only [hee, he])) hW
+      (mul_nonneg hUps hBk0))) (by linarith only [hee, he])) hW'
   have hΦ0 : 0 < Φ := by
     rw [hΦd]
     have : 0 < Cx := lt_of_lt_of_le hc0p hCx
@@ -411,7 +413,7 @@ theorem far_point (Kv K1 K2 Kθ Lc Cs C4 CF c0p Cτ kt Kt Kl κh Kη Ke1 G0 : �
       (if nr ≤ 2 * n0f then Kn * (c ^ (-(2 / 3) : ℝ) * nr ^ (2 / 3 : ℝ)) else 0))
     (e1 := Ke * nr ^ (-(2 / 3) : ℝ)) (m0 := 4 * εx) (m1 := (12 * K2 + 4 * KA) * nr ^ (-(2 / 3) : ℝ))
     (s0 := 4 * Cs * Kq * (εx + εn)) (s1 := Kw * nr ^ (-(2 / 3) : ℝ)) (kq := Cs * Kq) (Φ := Φ)
-    hPs he herr hρ hρ1 hee hAiT hAbase hUps hUpx (hU hReW) hW hPA hax.le hrn0 hZ hδ0 hGt he0nn
+    hPs he herr hρ hρ1 hee hAiT hAbase hUps hUpx (hU hReW) hW' hPA hax.le hrn0 hZ hδ0 hGt he0nn
     (by positivity) (by positivity) (by positivity) (by positivity) hBk hBk0 hE1 (by simpa [hKe] using hEb)
     (by simpa [hεxd] using hP1b) (by simpa [hKw] using hq) (by simpa using hqn') (by simpa using hAi) hepsb hεb2 hs0 hm0e hkq
     rfl (by simpa using ha1) hΦ0 hamprn hGtd (by positivity) hErem hH
