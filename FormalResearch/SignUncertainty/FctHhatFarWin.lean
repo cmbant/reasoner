@@ -74,6 +74,14 @@ theorem fctHhatFar_of_amp {K4 : ℝ} {h : FctWarpSolveStmtK .ce K4} (hA : FctHha
   rw [hshift]
   linarith
 
+/-- **The one named left-edge hypothesis of the Airy window** (`fct:ce-band`, "Band and Airy-window positivity of `ĥ_c`"): the uniform
+imaginary-axis (left-edge) bound `‖Φ_c^{CE}(iτ)‖ ≤ M` of the CE splitting function, in the form `fctPhiC_left_edge_bound` gives for the star kernel
+(`FctLeftEdgeBound`).  Its kind-generalisation (with the log log bound it uses) is the left-edge/log log `K`-generalisation reserved for the
+later lane; the Airy window's half-disc extension and `StripW1` bound for `W̃_ĥ^{warp}` need it for the whole-strip bound of `Φ̂_c^{CE}`. -/
+def FctHhatLeftEdgeStmt {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) : Prop :=
+  ∃ c₀ M : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, kindEps .ce ε → c₀ ≤ c →
+    ∀ τ : ℝ, ‖fctPhiCK .ce K4 ε c (fctWarpL1K .ce h ε c) (fctWarpAlphaK .ce h ε c) ((τ : ℂ) * Complex.I)‖ ≤ M
+
 /-- The analytic input of the Airy window for the actual `W̃_ĥ^{warp}`: the half-disc extension of `A = hhatAmpCE h c`
 (`‖A_ext - 1‖ ≤ C_A(c^{-2/3}|z| + |z|²)`, `A(τ) = A_ext(τ)` for `|τ| ≤ r₀`), an admissible multiplier `W` with the shifted-line polynomial bound, and
 the imaginary-edge factorization `(uct:KW-hhat-edge)` for every `L`, with `A` continuous and exponentially decaying. -/
