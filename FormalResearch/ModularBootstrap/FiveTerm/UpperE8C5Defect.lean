@@ -133,7 +133,7 @@ lemma sum_h_le {D a : ℝ} (hD : 0 ≤ D) (ha : 0 ≤ a) (n : ℕ) :
   have h4 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 2 * D ^ 2)
   linarith only [h3, h4]
 
-lemma sum_shift_le {n : ℕ} (S : Finset ℕ) (φ : ℕ → ℕ) (hinj : Set.InjOn φ S) (hsub : ∀ k ∈ S, φ k ∈ Icc 1 n)
+lemma sum_shift_le_inj {n : ℕ} (S : Finset ℕ) (φ : ℕ → ℕ) (hinj : Set.InjOn φ S) (hsub : ∀ k ∈ S, φ k ∈ Icc 1 n)
     (h F : ℕ → ℝ) (hh0 : ∀ m, 0 ≤ h m) (hF : ∀ k ∈ S, F k ≤ h (φ k)) :
     ∑ k ∈ S, F k ≤ ∑ m ∈ Icc 1 n, h m := by
   calc ∑ k ∈ S, F k ≤ ∑ k ∈ S, h (φ k) := sum_le_sum hF
@@ -206,7 +206,7 @@ theorem defect_sum_le {N n : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (hN
     -- left of `n`
     have hL : ∑ k ∈ A.filter (fun k => k < n), g k ≤
         5 / 2 * D * a * (1 + Real.log n) + 4 * D ^ 2 := by
-      refine le_trans (sum_shift_le (n := n) _ (fun k => n - k) ?_ ?_ h g hh0 ?_) hsh
+      refine le_trans (sum_shift_le_inj (n := n) _ (fun k => n - k) ?_ ?_ h g hh0 ?_) hsh
       · intro k hk k' hk' hkk
         simp only [coe_filter, mem_filter, Set.mem_setOf_eq, hA, mem_range] at hk hk'
         simp only at hkk
@@ -231,7 +231,7 @@ theorem defect_sum_le {N n : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (hN
     -- right of `n`, near
     have hR1 : ∑ k ∈ (A.filter (fun k => ¬ k < n)).filter (fun k => k ≤ 2 * n), g k ≤
         5 / 2 * D * a * (1 + Real.log n) + 4 * D ^ 2 := by
-      refine le_trans (sum_shift_le (n := n) _ (fun k => k - n) ?_ ?_ h g hh0 ?_) hsh
+      refine le_trans (sum_shift_le_inj (n := n) _ (fun k => k - n) ?_ ?_ h g hh0 ?_) hsh
       · intro k hk k' hk' hkk
         simp only [coe_filter, mem_filter, Set.mem_setOf_eq, hA, mem_range] at hk hk'
         simp only at hkk
