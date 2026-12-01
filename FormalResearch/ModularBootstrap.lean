@@ -314,6 +314,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidChain
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidProd
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCellComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCore
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNode
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
