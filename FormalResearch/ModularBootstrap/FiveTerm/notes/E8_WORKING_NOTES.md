@@ -232,3 +232,36 @@ Remaining C5.2d (nothing below started):
 C5.3 not started.
 * `UpperE8C5Mid` (run 8, later): `comp_all` (for `r>0`, `5/2 (3 nu0/kTip)^(2/3) <= r`, `nu0<=kTip/16`: every `f` with `forall B, WOn B f C` gives `WOn (3N) (a |-> f(r/(chiTilde a - xi_*)))`, const `C K+C K^2+C K`; USE THIS for sigma, phiF, vx ... instead of
   repeating `chiTilde_comp` bookkeeping) and `rdelA_wOn` (`exists nus>0, ... WOn (3N) (Rdel (delta P c) (chiTilde a)) K`, template for the other factors incl. `delta P c in (0,1/4]` from `delta_lt_quarter`).  (5) R is DONE.
+
+# STATUS (end of run 9): C5.2d mid band DONE (q_sub, S1, S2, midH, mid weight, `width_weight_mid`); high band + join OPEN
+All new modules built (`lake build` each), guarded, in the umbrella after `UpperE8C5Mid` (order: Csub, QAmp, QSig, S12, Height, Vmid, Wmid), commits on `lean-fiveu-e8`, NOT pushed, umbrella NOT built.
+* `UpperE8C5PhiW`: `phiF_weightOn` REORDERED in place: `exists C >= 0, forall A, forall delta in (0,1/4], exists w1 w2, WeightOn A ...` (no other user).
+* `UpperE8C5Csub`: `csub_jets` (`exists r0 Cb`, on the open window `(xi_*, xi_*+r0)`: `HasDerivAt CsubUp (deriv CsubUp x)`, `HasDerivAt (deriv CsubUp) (deriv deriv ..)`, `|C|,|C'|,|C''| <= Cb`, from `ecsubReg`),
+  `signed_bounds` (Leibniz bounds for `C(x(a)) H(a)`), `signed_hasDeriv`.
+* `UpperE8C5QAmp`: `gAmp P c a = c^(-1/3) (2^(2/3) kappa airySite a)^(1/2) phiF delta (chiTilde a)`, `ampAv` (= `A(a)`), `eAmp = exp(-A)`; `chi_upper` (`chiTilde a - xi_* <= K epsA c a`, `1<=a<=3N`: `taper_zeroth` + `chiSh_sizes`; NO real-index `mid_point` needed);
+  `gAmp_bounds` (REAL index `1<=a<=3N`: `0 < g <= Q0 g2 R`, `B3 L g2 <= A`, `g2 = c^(-2/3) a^(2/3) <= (3 nu0)^(2/3)`, `chiTilde a - xi_* < 1`; `Q0,B3,c1` depend on P; `nu_s` universal).
+* `UpperE8C5QSig`: `thAmp = 1 - eAmp`, `qsAmp = CsubUp(chiTilde a) g e^{-A}`, `nu_window`, `qTheta2` (`Q g2 e^{-A} <= 1 - e^{-A}` from `B g2 <= A`, `2Q <= B`: NO smallness `Q g2 <= 1/2` needed, only `K_delta log c` large, i.e. c large),
+  `H_bounds`, `gAmp_wOn` (`WOn (3N)`), `qs_eq_qSub` (`qsAmp k = qSub P c (chiTilde k)`, `2<=k<=N`, via `mid_point`), `qsub_reg` (signed `q`: `|q|<=T/2`, `|q'|<=D T/a`, `|q''|<=D T/a^2`, `T = R Theta`; the jets of `e^{-A} = 1 - Theta` come from `Theta` WOn).
+* `UpperE8C5S12`: `wOn_id`, `wOn_rpow_id`, `S1v`, `S2v` (the literal `coshm1` brackets at real index), `s1_wOn` (const independent of c, A, CI), `tauA_wOn`, `s2_wOn`.
+* `UpperE8C5Height`: `prod_jets`, `perturb_prod` (`U P0 - U q` is WOn, explicit constant), `midH_wOn` (`W = U (R Theta (1 + CI S1) + CI S2) - U qsAmp` is `WOn (3N)`, constant K independent of `CI`, equals the bracket of `coshm1_mid_eq` at integers `2a0<=k<=N`),
+  `midH_coshm1` (for `P : UpperParams` over `P0`: `W k = coshm1 P c k` for `n0 < k`, `2a0 <= k <= N`; `a0,K,c1` depend on `P0` only).
+* `UpperE8C5Vmid`: `vMid_weightHyp` (global WeightHyp `V` with `V k = (eta P c k * xj1 P0 c k)^2` for `n0<k`, `2a0<=k<=N`; `logRegOn_log` -> `logRegOn_extend` (agrees on `[1,3N/2]`) -> `LogReg.arcosh` -> `+log xj1` -> `exp_weight`).
+* `UpperE8C5Wmid`: `scaleHyp_mono`, `weightHyp_mono`, `wMid_weightHyp` (`w = (t'/chiTilde')^2 V`, common const `C0` for `t` and `w`), `epsU_eq` (`epsU P c k = (t1 k/chiTilde'(k)) (eta xj1)`, `2<=k<=N`, chain rule via `tilde_derivs`/`Ch`),
+  `width_weight_mid` (HEADLINE of the mid band: global `ScaleHyp t`, `t k = -uSite k` (`1<=k<=2N`), and for every `P` over `P0` a global `WeightHyp w` with the same `C0` and `w k = epsU P c k ^ 2` for `n0 < k`, `2a0 <= k <= N`).
+Consequence (IMPORTANT for C5.3/C5.4): on the mid band the interpolation is EXACT at the integer sites, so `theta_k = 0` for `n0 < k <= N`; `theta` is only needed for `k <= n0` (jump, the `[n<=2n0] lam` slot) and for `k > N`.
+
+## Parameter requirements (for C5.5; NOT contract issues, the prover chooses the ParamRange)
+* `nu_0max := min _ nu_s`, `nu_s` = the min of the (universal) `nu_s` of `gAmp_bounds, gAmp_wOn, thetaA_wOn, qsub_reg, upsilon_wOn, rdelA_wOn, s2_wOn, vMid_weightHyp/midH_coshm1` (each is of the form `exists nu_s>0, forall P, nu0<=nu_s -> ...`; all contain `nu0 <= k_tip/16`); then `delta<1/4`, windows `chiTilde-xi_* <= r` all hold for `c >= c_1(P)`.
+* `Kmin(nu)`: needed ONLY for the join (`e^{-A} <= c^{-1}` on `[N/2, N]`, `A >= B3 Kdelta log c g2`, `g2 >= (nu0/2)^(2/3)`), see below.
+* `n0min`: `R` is chosen BEFORE `P0`, so `n0min` cannot depend on `C0(P0)`, `n_1(C0,c0)`, `a0(P0)`.  (i) `a0` is absolute (it comes from `upsFactor_wOn`; `upsilon_wOn/midH_*` merely state it after `P`: restate with `a0` before `forall P` -- TODO, trivial); take `n0min >= 3 a0` so that integers `k >= 2n/3 > 2 n0/3 >= 2 a0`.
+  (ii) the threshold `n >= n_1(C0(P0), c0(P0))` of `pair_drift` is handled WITHOUT `n0min`: the finitely many `n0 < n < n_1(P0)` are absorbed in the constant `C = C(P0)` of `E8Cl5` (it has no buffer dependence but may depend on `P0`):
+  there `rel_n >= n^{-2} >= n_1^{-2}`, and `|Pi0 n - M_n| <= Pi0 n + M_n <= (C_T + 1) M_n` using `Pi0 n = eps_n^2 T_n/g_n`, `T_n <= C_T` (`airyProdTailExcept_le_unif`) and `eps_n^2 <= v'(n)^2 coshm1_n/(2 pi^2)` (from `cosh t - 1 >= t^2/2`); so `C >= (C_T+1) n_1^2` works.  (iii) `n0 >= 4 a0` is NOT needed.
+* `C_I`: all WOn constants are independent of `C_I` (`const_mul` keeps the constant), so `C0` depends on `P0` only; `c_1` too.
+
+## Remaining for C5.2 (precise)
+1. High band `N < k <= 2N` (and `k` near `2N`): `epsU_eq` for `N<k<2N` (interior; at `k = 2N` only a one-sided derivative: `HasDerivWithinAt.unique`, or restrict to `k <= 2N-1`) gives `epsU k = (t1/chiTilde') eta_k xj1(k)` with `eta_k = arcosh(1 + coshm1II(chiSh k))/(2 pi)` (`coshm1` third case);
+   `weightHyp_wSharp` (global `WeightHyp` for `(etaSharp a xj1 a)^2`, `etaSharp` uses `chiTilde a`) -> need `|log(eta_k/etaSharp k)| <= C c^{-1} log c`-type from `T_jets` (`|T'| <= 9/rho`) and `taper_zeroth` (`|chiTilde - chiSh| <= C lam (a^{-4/3} + c^{-2/3} a^{-2/3})`, `rho >= lam a^{2/3}/K`): relative `O(a^{-2} + c^{-2/3} a^{-4/3}) = O(c^{-2})` for `a >= N/2`.
+2. Join: `w = V_mid` on `a <= N/2`-ish, `V_sharp` for `a >= N`, log-interpolated in `[N/2, N]` with a `thetaCut(a/N)`-type cutoff (`hCut_jets`/`thetaCut_jet`: `LogReg` of `(1-psi) L_mid + psi L_sharp`); requires the TWO-SIDED closeness `|log(coshm1 P c k / coshm1II(chiTilde k))| <= C c^{-1} log c` for integers `N/2 <= k <= N`
+   (E6 `coshm1_ge_II` is only the lower half, for `C_I >= 2 C_buf + 8`, `K_delta >= Kmin`; the upper half needs `Upsilon <= (1 + O(a^{-4/3}))/(1+eps_tip)` (`upsilon_lower`'s companion), `1 - Theta <= c^{-3}`, `|q_sub| <= Q c^{-3} R`, `C_I S1 R` vs `C_buf R c^{-1} log c`).  This is the `theta` of `pair_drift` for `N/2 <= k <= N` and is the one genuinely new estimate left in C5.2.
+   ALTERNATIVE avoiding the join: use `V_mid` (WOn on `[1,3N]`, agrees with the extension on `[1,3N/2]`) for sites up to `3N/2` and `V_sharp` beyond; any single global `w` needs closeness on the overlap anyway.
+3. C5.3 (not started): `pair_drift` with `M = min(n/3, 2N-n)`; weights are exact on `(n0, N]` (no theta), theta only for `k <= n0` and `k > N`.
