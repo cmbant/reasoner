@@ -1,5 +1,27 @@
 # E7 piece F_tau (branch lean-fiveu-e7tau) -- notes
 
+## RUN 5 BLOCK
+STEP 1 DONE (numerics with model chart shift; scripts /home/user/scratch/e7tau/psi_model.py, psi_tab.py, output psi_tab.out):
+ Model: tau-hat = tau + Psi(tau)/c, Psi=p0+p1 tau+p2 tau^2; Mc = kTip(c tau^{3/2} + (3/2) tau^{1/2} Psi) (exact Lean form, N=k tau^{3/2});
+ sites tau-hat(chi~_k)=theta*lam*|a_k|/kappa+(1-theta)*tau-hat(chi^sh_k) (Mc(chi^sh_k)=k-1/4 solved exactly); Pot,Site,First computed from the Lean definitions
+ (only tau(x) enters: log t cancels).  Delta->0 baseline: all three = 0 to 1e-12.
+ RESULT (c=200..3200, tx=-2/c..0.5N^{2/3}lam, p=(+-0.3,0.5,0 / 0.4)): c*SUM = 0.72..0.95 (c-independent, smooth across tau=0 and the lobe side),
+  c*d/dtau SUM = 0.3..1.1 (bounded).  So Pot+Site+First = O_C1(1/c): the E7 contract is FINE, no Xi move needed.
+  Individually: Site, Pot are O(1) (c*Pot = 16.2..256 ~ c*0.08, cancels Site -c*0.0797 to 1/c); First = -0.5/c (value), const.
+  Tip: lobe+(4/3)u_+^{3/2} alone = 0.064 c^{-1/2} (0.435 c^{-1/2} at p0=-0.3 near tau=0), deriv ~ 17 c^{1/2}: sizing confirmed; cancelled in C1 by continuum.
+ Structure: Pot = int_0^cut 2log|tauHat(x)-lam nu^{2/3}|dnu - int 2 dMc log|tau(x)-tau(y)| + lobe + (4/3)u_+^{3/2}  [G - (4N+1/2)log(kappa/lam) = first integral].
+ Site = sum_{k=2}^{2N} log(D_k^2/Dhat_k^2) = -2 sum log(1+slope_Psi(x,chi_k)/c); First = -log(1+slope_Psi(x,chi_1)/c).
+
+STEP 2 (Lean, branch lean-fiveu-e7tau; commits cd84e17c, 707d0356; all axiom-clean, modules build):
+ * FiveTerm/UpperE7TauChartRatio.lean: abs_dslope_le, taylor_remainder_le, abs_deriv_dslope_le, le_dslope_of_deriv_ge, dslope_ratio (log dslope f - log dslope (f+h): C1, value<=2eps/m, deriv<=2(M1+M2)eps/m^2).
+ * FiveTerm/UpperE7TauChartFirst.lean: tauChartFirst_eq_log_dslope (exact), tauHat_ratio_tip (uniform in base point a), tauChartFirst_reg : TauChartFirst  PROVED.
+ * FiveTerm/UpperE7TauChartKernel.lean: chartKer g_x(y)=log dslope tau y x - log dslope tauHat y x; site_first_eq_pieceL; core_sub_airy_eq_pieceL_add_cont
+   (pieceTauCore - airyCoreE = pieceL g_x + tauChartCont, off sites, positive slopes); named Props TauChartKernel (PieceReg of pieceL g_x), TauChartCont.
+ NUMERICS (kern_check.py): c*pieceL[g_x] = -1.5e-4,-3e-5,-1e-5 (c=200,800,3200) ~ c^-2; ALL of the 0.72/c is in tauChartCont. So Kernel is lower order;
+ TauChartCont = PV int E(T)/(tauHat(x)-T) dT, E = Mc o tauHat^{-1} - lam^{-3/2}T_+^{3/2} ~ (3k/8)Psi^2/(c T^{1/2}) (Hilbert transform of T^{-1/2} on T>0 vanishes) + tip layer.
+ BLOCKERS for Kernel: pieceL_hasDerivAt needs joint ContDiffOn 2 of the kernel = tauHat C^3 on (0,xi*+2); tree has only HasDerivAt up to 3rd derivative (psiDelta_d3, tauHat_jet), no ContDiff 3 of psiDelta for tau>0.
+ For the assembly TauCoreChart <= Kernel+Cont need window-level congr (equality only off Bad7 on the window, x != chiTilde_m for N<m<=2N: needs site monotonicity) not pieceReg_congr.
+
 ## RUN 4 BLOCK (rewritten in place)
 Commit 1b3680d3: FiveTerm/UpperE7TauChartDecomp.lean (imported after UpperE7TauCoreChart).  PROVED (axiom-clean, module builds):
  `pieceTauCore_sub_airy` (c>0, N_split>=1, all d,x): pieceTauCore - airyCoreE = tauChartPot + tauChartSite + tauChartFirst, pure algebra:
