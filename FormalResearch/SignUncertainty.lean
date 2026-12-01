@@ -656,6 +656,7 @@ public import FormalResearch.SignUncertainty.FctLeftEdgeAxis
 public import FormalResearch.SignUncertainty.FctLeftEdgeCE
 public import FormalResearch.SignUncertainty.FctWarpMainK
 public import FormalResearch.SignUncertainty.FctWinDefsK
+public import FormalResearch.SignUncertainty.FctTotSplitK
 public import FormalResearch.SignUncertainty.FctWarpWinWindowK
 public import FormalResearch.SignUncertainty.FctWarpWinRSqK
 public import FormalResearch.SignUncertainty.FctWarpAsympWinK

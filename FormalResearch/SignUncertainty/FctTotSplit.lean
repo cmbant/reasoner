@@ -106,6 +106,27 @@ lemma normDensity_smul_real (a : ℝ) (W : ℂ → ℂ) (c ξ : ℝ) :
   rw [hpt, integral_const_mul, Complex.re_ofReal_mul]
   ring
 
+/-- **The density of a four-term multiplier splits** (kind-free core of `normDensity_ctWtot`, `normDensity_ctWtotK`): if `W = Ww - a₁ Wg + a₀ Wf + Wb`
+pointwise and each summand is admissible, `normDensity W c ξ` is the same combination of the summand densities. -/
+lemma normDensity_split4 {W Ww Wg Wf Wb : ℂ → ℂ} {a1 a0 c ξ : ℝ}
+    (hc : 1 ≤ c) (hξ : 0 < ξ)
+    (hwarp : StripAdmissFullData (1 / 2) Ww) (hg : StripAdmissFullData (1 / 2) Wg)
+    (hfl : StripAdmissFullData (1 / 2) Wf) (hb : StripAdmissFullData (1 / 2) Wb)
+    (hW : ∀ ζ, W ζ = Ww ζ - (a1 : ℂ) * Wg ζ + (a0 : ℂ) * Wf ζ + Wb ζ) :
+    normDensity W c ξ = normDensity Ww c ξ - a1 * normDensity Wg c ξ + a0 * normDensity Wf c ξ + normDensity Wb c ξ := by
+  have hg' := hg.smul_real (-a1)
+  have hfl' := hfl.smul_real a0
+  have h12 := hwarp.add hg'
+  have h123 := h12.add hfl'
+  have hcongr : W = fun ζ => ((Ww ζ + ((-a1 : ℝ) : ℂ) * Wg ζ) + ((a0 : ℝ) : ℂ) * Wf ζ) + Wb ζ := by
+    funext ζ
+    rw [hW ζ]
+    push_cast
+    ring
+  rw [hcongr, normDensity_add hc hξ h123 hb, normDensity_add hc hξ h12 hfl', normDensity_add hc hξ hwarp hg',
+    normDensity_smul_real, normDensity_smul_real]
+  ring
+
 lemma normDensity_ctWtot (PhiHat D : ℝ → ℝ → ℂ → ℂ) (B : ℝ → ℝ → ℝ → ℝ → ℝ) {ε c Kfl K0 K1 Kd ξ : ℝ}
     (hc : 1 ≤ c) (hξ : 0 < ξ)
     (hwarp : StripAdmissFullData (1 / 2) (ctWwarp PhiHat D ε c))
@@ -116,21 +137,8 @@ lemma normDensity_ctWtot (PhiHat D : ℝ → ℝ → ℂ → ℂ) (B : ℝ → �
       normDensity (ctWwarp PhiHat D ε c) c ξ -
         Kd * c ^ (-(13 / 12 : ℝ)) * normDensity (ctWg1 ε c) c ξ +
         K0 * c ^ (-(4 / 3 : ℝ)) * normDensity (ctWfl Kfl ε c) c ξ +
-        normDensity (ctWbump (B ε c K1) ε c) c ξ := by
-  have hg' := hg.smul_real (-(Kd * c ^ (-(13 / 12 : ℝ))))
-  have hfl' := hfl.smul_real (K0 * c ^ (-(4 / 3 : ℝ)))
-  have h12 := hwarp.add hg'
-  have h123 := h12.add hfl'
-  have hcongr : ctWtot PhiHat D B ε c Kfl K0 K1 Kd = fun ζ =>
-      ((ctWwarp PhiHat D ε c ζ + ((-(Kd * c ^ (-(13 / 12 : ℝ))) : ℝ) : ℂ) * ctWg1 ε c ζ) +
-        ((K0 * c ^ (-(4 / 3 : ℝ)) : ℝ) : ℂ) * ctWfl Kfl ε c ζ) + ctWbump (B ε c K1) ε c ζ := by
-    funext ζ
-    unfold ctWtot
-    push_cast
-    ring
-  rw [hcongr, normDensity_add hc hξ h123 hb, normDensity_add hc hξ h12 hfl', normDensity_add hc hξ hwarp hg',
-    normDensity_smul_real, normDensity_smul_real]
-  ring
+        normDensity (ctWbump (B ε c K1) ε c) c ξ :=
+  normDensity_split4 hc hξ hwarp hg hfl hb fun ζ => rfl
 
 end Basic
 

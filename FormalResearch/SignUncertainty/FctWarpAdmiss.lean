@@ -3,6 +3,7 @@ module
 public import FormalResearch.SignUncertainty.FctDcomp
 public import FormalResearch.SignUncertainty.FctCompDPart2a
 public import FormalResearch.SignUncertainty.FctWarpEdge
+public import FormalResearch.SignUncertainty.FctKernelCE
 
 /-!
 # Step 1 of `fct:s4-proof` for the warp summand (`fct:main-hankel`)
@@ -629,13 +630,16 @@ lemma ejZE (ε : ℝ) : ∃ M : ℝ, EJ (fun τ : ℝ => uctSeedZ ε ((τ : ℂ)
     simp
   exact ⟨_, (h1.mul h2).cast (by norm_num) (by norm_num)⟩
 
-/-- Far-edge trace decay for `Φ(iτ) D(iτ) (H_*/G_ε)(iτ)` on `|τ| ≥ 1/2` (`fct:s4-proof` Step 1, via `fct:splitting` (3)). -/
-def WarpLeftFar (ε : ℝ) (Φ Dd : ℂ → ℂ) : Prop :=
-  let g := fun τ : ℝ => Φ ((τ : ℂ) * Complex.I) * Dd ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)
+/-- Far-edge trace decay for `Φ(iτ) D(iτ) (H_0/G_ε)(iτ)` on `|τ| ≥ 1/2` for the kernel `kind` (`fct:s4-proof` Step 1, via `fct:splitting` (3)). -/
+def WarpLeftFarK (kind : StripKernelChoice) (ε : ℝ) (Φ Dd : ℂ → ℂ) : Prop :=
+  let g := fun τ : ℝ => Φ ((τ : ℂ) * Complex.I) * Dd ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)
   ∃ (N : ℕ) (M : ℝ), 0 ≤ M ∧ ∀ τ : ℝ, 1 / 2 ≤ |τ| →
     ‖g τ‖ ≤ M * (1 + |τ|) ^ N * Real.exp (-(π * |τ|)) ∧
     ‖deriv g τ‖ ≤ M * (1 + |τ|) ^ N * Real.exp (-(π * |τ|)) ∧
     ‖deriv (deriv g) τ‖ ≤ M * (1 + |τ|) ^ N * Real.exp (-(π * |τ|))
+
+/-- Far-edge trace decay for `Φ(iτ) D(iτ) (H_*/G_ε)(iτ)` on `|τ| ≥ 1/2` (`fct:s4-proof` Step 1, via `fct:splitting` (3)); the star case of `WarpLeftFarK`. -/
+def WarpLeftFar (ε : ℝ) (Φ Dd : ℂ → ℂ) : Prop := WarpLeftFarK StripKernelChoice.star ε Φ Dd
 
 theorem warpMul_stripEdge0 (hΦ : SplittingData Φ) (hD : CompData Dd) (hfar : WarpLeftFar ε Φ Dd) :
     StripEdge0 (1 / 2 : ℝ) (warpMul Cc ε Φ Dd) := by
@@ -717,15 +721,18 @@ end Warp
 
 /-! ### The inputs and the field `warp_admissible` as a theorem -/
 
-/-- **`fct:splitting` (1)-(2) for the splitting function `Φ̂_c`** (`constant_terms_five.tex`, Lemma FCT.6), as consumed by Step 1 of `fct:s4-proof`
+/-- **`fct:splitting` (1)-(2) for the splitting function `Φ̂_c` of the kernel `kind`** (`FctSplittingStmt` is the star case) (`constant_terms_five.tex`, Lemma FCT.6), as consumed by Step 1 of `fct:s4-proof`
 (for large `c` and `ε = ±1`; `Φ̂_c` is the abstract datum `FctMainHankelInputs.PhiHat`): `Φ̂_c` is holomorphic on `Re ζ > 0`,
 real-symmetric (on `S̄`, the edge values being the continuous extension), continuous on `S̄`, `Φ̂_c = O(ζ³)` at `ζ = 0`, `|Φ̂_c| ≤ M log log (4 + |τ|)`
 on `S̄`, and the edge traces `τ ↦ Φ̂_c(iτ)` (`C²` off `0`) and `τ ↦ Φ̂_c(1 - iτ)` have first and second derivatives bounded as in
 `(fct:Fminus-edge)`/`(fct:Eminus-edge)` (`≤ M min(1, |τ|²)`, `≤ M min(1, |τ|)` at the left edge, `≤ M` at the right edge).  The constants may depend on `(ε, c)`
 (the paper's are uniform in `c`).  `Φ̂_c` carries no `ε`-symmetry of its own: `Φ̂_c(ζ) Φ̂_c(1 - ζ)` is symmetric, and the `ε` in
 `W(1 - ζ) = ε W(ζ)` comes from `H_*/G_ε`.  This is the only part of the former field `warp_admissible` that is not proved. -/
-def FctSplittingStmt (PhiHat : ℝ → ℝ → ℂ → ℂ) : Prop :=
-  ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → SplittingData (PhiHat ε c)
+def FctSplittingStmtK (kind : StripKernelChoice) (PhiHat : ℝ → ℝ → ℂ → ℂ) : Prop :=
+  ∃ c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → SplittingData (PhiHat ε c)
+
+/-- `fct:splitting` (1)-(2) for `Φ̂_c`, the star case of `FctSplittingStmtK`. -/
+def FctSplittingStmt (PhiHat : ℝ → ℝ → ℂ → ℂ) : Prop := FctSplittingStmtK StripKernelChoice.star PhiHat
 
 /-- The corner bounds `Φ̂_c = O(ζ³)`, `Φ̂_c(1 - ζ) = O(1)` near `ζ = 0` that make `ctWwarp → 0` at the corner. -/
 lemma SplittingData.corner {Φ : ℂ → ℂ} (hΦ : SplittingData Φ) :

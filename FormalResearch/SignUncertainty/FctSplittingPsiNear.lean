@@ -26,7 +26,7 @@ Class: proved from `CompData` + `D_{τ₁}` hypotheses (`fctPhiC_near_ejOn`).
 
 open Set Filter Topology Metric
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -188,10 +188,84 @@ private lemma deriv_zero_of_sq_bound {f : ℝ → ℂ} {r C : ℝ} (hr : 0 < r)
   have := le_of_tendsto htend hbd
   linarith
 
-private lemma fctWarpA_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
-    (hEnv : Env2 (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) P) :
+/-- Congruence of `EJOn` on the punctured line (both traces are `C²` and agree there). -/
+lemma EJOn.congr_ne0 {S : Set ℝ} {f g : ℝ → ℂ} {a : ℝ} {N : ℕ} {b M : ℝ} (hg : EJOn S g a N b M)
+    (hfg : ∀ τ : ℝ, τ ≠ 0 → f τ = g τ) : EJOn S f a N b M where
+  hM := hg.hM
+  c2 := hg.c2.congr (fun x hx => hfg x hx)
+  b0 τ hS hτ := by rw [hfg τ hτ]; exact hg.b0 τ hS hτ
+  b1 τ hS hτ := by
+    have hev : f =ᶠ[𝓝 τ] g := Filter.eventually_of_mem (isOpen_ne.mem_nhds hτ) (fun x hx => hfg x hx)
+    rw [hev.deriv_eq]; exact hg.b1 τ hS hτ
+  b2 τ hS hτ := by
+    have hev : f =ᶠ[𝓝 τ] g := Filter.eventually_of_mem (isOpen_ne.mem_nhds hτ) (fun x hx => hfg x hx)
+    rw [hev.deriv.deriv_eq]; exact hg.b2 τ hS hτ
+
+/-- `τ ↦ e^{-h(iτ)}` is `C²` on the imaginary axis (`env2_outerE`). -/
+lemma contDiff_exp_neg_outerHbar_edge : ContDiff ℝ 2 (fun τ : ℝ => Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) := by
+  obtain ⟨aE, haE0, hE_env⟩ := env2_outerE
+  have heq : (fun τ : ℝ => Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) =
+      fun τ : ℝ => Complex.exp (-outerHbar (Complex.I * (τ : ℂ))) := by
+    funext τ; rw [mul_comm]
+  rw [heq]; exact hE_env.1
+
+/-- The reciprocal of the edge numerator `Z^{(kind)}_ε(iτ) e^{-h(iτ)}` of `H_0/G_ε` is, for `τ ≠ 0`, a globally `C²` function of `τ`
+(`.star`: `uctSeedZ` is `C²` and zero-free on the band; `.ce`: `Z = (1-ζ)² sincInv(πζ/2)²`, so the reciprocal is built from the entire `dslope sin 0`;
+the Lean value `ctZK .ce ε 0 = 0` is not the analytic extension, which is why only `τ ≠ 0` is asserted). -/
+lemma ctZKEinv_edge (kind : StripKernelChoice) (ε : ℝ) : ∃ g : ℝ → ℂ, ContDiff ℝ 2 g ∧ ∀ τ : ℝ, τ ≠ 0 →
+    g τ = (ctZK kind ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)))⁻¹ := by
+  have hE := contDiff_exp_neg_outerHbar_edge
+  have hofr : ContDiff ℝ 2 (fun τ : ℝ => (τ : ℂ)) := Complex.ofRealCLM.contDiff
+  have hτI : ContDiff ℝ 2 (fun τ : ℝ => (τ : ℂ) * Complex.I) := hofr.mul contDiff_const
+  cases kind with
+  | star =>
+    obtain ⟨CZ, hZ0, hZ_env⟩ := env2_seedZi ε
+    have hZ_cd : ContDiff ℝ 2 (fun τ : ℝ => uctSeedZ ε ((τ : ℂ) * Complex.I)) := by
+      have heq : (fun τ : ℝ => uctSeedZ ε ((τ : ℂ) * Complex.I)) = fun τ : ℝ => uctSeedZ ε (0 + Complex.I * (τ : ℂ)) := by
+        funext τ; congr 1; ring
+      rw [heq]; exact hZ_env.1
+    exact ⟨_, (hZ_cd.mul hE).inv fun τ => uctSeedZ_mul_exp_ne_zero ε (by simp) (by simp), fun τ _ => rfl⟩
+  | ce =>
+    have hD : ContDiff ℝ 2 (fun τ : ℝ => dslope Complex.sin 0 ((π : ℂ) * ((τ : ℂ) * Complex.I) / 2)) :=
+      ((differentiable_dslope_sin.contDiff (n := 2)).restrict_scalars ℝ).comp ((contDiff_const.mul hτI).div_const 2)
+    have hR : ContDiff ℝ 2 (fun τ : ℝ => ((1 - (τ : ℂ) * Complex.I) ^ 2)⁻¹) := by
+      refine ContDiff.inv ((contDiff_const.sub hτI).pow 2) fun τ => ?_
+      intro h
+      have h1 : 1 - (τ : ℂ) * Complex.I = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp h
+      have := congr_arg Complex.re h1; simp at this
+    have hX : ContDiff ℝ 2 (fun τ : ℝ => (Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)))⁻¹) :=
+      hE.inv fun τ => Complex.exp_ne_zero _
+    refine ⟨fun τ => ((1 - (τ : ℂ) * Complex.I) ^ 2)⁻¹ * dslope Complex.sin 0 ((π : ℂ) * ((τ : ℂ) * Complex.I) / 2) ^ 2 *
+      (Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)))⁻¹, (hR.mul (hD.pow 2)).mul hX, fun τ hτ => ?_⟩
+    have hz : (τ : ℂ) * Complex.I ≠ 0 := mul_ne_zero (Complex.ofReal_ne_zero.mpr hτ) Complex.I_ne_zero
+    have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+    have hw : (π : ℂ) * ((τ : ℂ) * Complex.I) / 2 ≠ 0 := div_ne_zero (mul_ne_zero hπ hz) two_ne_zero
+    have hs : Complex.sin ((π : ℂ) * ((τ : ℂ) * Complex.I) / 2) ≠ 0 := by
+      have : (π : ℂ) * ((τ : ℂ) * Complex.I) / 2 = ((π * τ / 2 : ℝ) : ℂ) * Complex.I := by push_cast; ring
+      rw [this, Complex.sin_mul_I]
+      refine mul_ne_zero ?_ Complex.I_ne_zero
+      rw [← Complex.ofReal_sinh]
+      exact Complex.ofReal_ne_zero.mpr (fun h0 => by
+        have := Real.sinh_eq_zero.mp h0
+        have : π * τ / 2 ≠ 0 := by positivity
+        exact this (by linarith))
+    have h1 : (1 - (τ : ℂ) * Complex.I) ≠ 0 := fun h => by
+      have := congr_arg Complex.re h; simp at this
+    show ((1 - (τ : ℂ) * Complex.I) ^ 2)⁻¹ * dslope Complex.sin 0 ((π : ℂ) * ((τ : ℂ) * Complex.I) / 2) ^ 2 *
+      (Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)))⁻¹ = (((τ : ℂ) * Complex.I) ^ 2 * (1 - (τ : ℂ) * Complex.I) ^ 2 *
+        uctHCE ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)))⁻¹
+    rw [dslope_sin_of_ne hw]
+    unfold uctHCE
+    have hz2 : ((τ : ℂ) * Complex.I) ^ 2 * (π : ℂ) ^ 2 ≠ 0 := by positivity
+    have hexp := Complex.exp_ne_zero (-outerHbar ((τ : ℂ) * Complex.I))
+    field_simp
+    ring
+
+/-- Kind-indexed form of `fctWarpA_near_ejOn` (star: `fctWarpA_near_ejOn`). -/
+private lemma fctWarpA_near_ejOnK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
+    (hEnv : Env2 (fun τ : ℝ => (fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I)) P) :
     ∃ M : ℝ, EJOn (Ioo (0 : ℝ) (3 / 2))
-      (fun τ : ℝ => fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) (-(1 / 2)) 0 0 M := by
+      (fun τ : ℝ => (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) (-(1 / 2)) 0 0 M := by
   set S : Set ℝ := Ioo (-(3 / 2 : ℝ)) (3 / 2)
   set Spos : Set ℝ := Ioo (0 : ℝ) (3 / 2)
   have hSsub : S ⊆ Icc (-(3 / 2 : ℝ)) (3 / 2) := fun _ h => ⟨h.1.le, h.2.le⟩
@@ -266,15 +340,15 @@ private lemma fctWarpA_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0
   obtain ⟨hg0, hgd0⟩ := deriv_zero_of_sq_bound hr0 (hg_cd.differentiable (by norm_num) 0) hgsq
   obtain ⟨Mg, hgEJ⟩ := ejOn_quad_of_contDiff hg_cd hg0 hgd0
   obtain ⟨MD, hDEJ⟩ := ejOn_of_contDiff hSsub hEnv.1
-  obtain ⟨MZ, hZE⟩ := ejZE ε
-  have hHG_EJ : EJ (fun τ : ℝ => ctHG ε ((τ : ℂ) * Complex.I)) (-(5 / 2)) 10 1 (4 * (4 * MZ * 9) * 9) := by
+  obtain ⟨MZ, hZE⟩ := ejZK kind ε
+  have hHG_EJ : EJ (fun τ : ℝ => (ctHGk kind) ε ((τ : ℂ) * Complex.I)) (-(5 / 2)) 10 1 (4 * (4 * MZ * 9) * 9) := by
     have hbase := ((hZE.mul edgeR_EJ).mul edgeS_EJ).cast (a' := -(5 / 2)) (b' := 1) (by norm_num) (by norm_num)
-    have hEq : (fun τ : ℝ => ctHG ε ((τ : ℂ) * Complex.I)) =
-        fun τ : ℝ => (uctSeedZ ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) *
-          edgeR τ * edgeS τ := funext fun τ => ctHG_edge ε τ
+    have hEq : (fun τ : ℝ => (ctHGk kind) ε ((τ : ℂ) * Complex.I)) =
+        fun τ : ℝ => (ctZK kind ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) *
+          edgeR τ * edgeS τ := funext fun τ => ctHGk_edge kind ε τ
     rw [hEq]
     exact hbase
-  have hmul : EJOn S (fun τ : ℝ => fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))
+  have hmul : EJOn S (fun τ : ℝ => (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))
       (-(1 / 2)) 10 1 (4 * (4 * Mg * MD) * (4 * (4 * MZ * 9) * 9)) :=
     ((hgEJ.mul hDEJ).mul (hHG_EJ.to_on (S := S))).cast (a' := -(1 / 2)) (b' := 1) (by norm_num) (by norm_num)
   set MA := 4 * (4 * Mg * MD) * (4 * (4 * MZ * 9) * 9)
@@ -311,24 +385,152 @@ private lemma fctWarpA_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0
             mul_le_mul_of_nonneg_left (hstrip 2 le_rfl τ hS hτ) hMA
         _ = _ := by ring)
 
-private lemma fctPsi_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
-    (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
-    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B)
-    (hDconj : ∀ ζ ∈ closedStrip, fctDcompAt K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAt K4 c α ζ))
+private lemma fctWarpA_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
     (hEnv : Env2 (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) P) :
     ∃ M : ℝ, EJOn (Ioo (0 : ℝ) (3 / 2))
-      (fun τ : ℝ => fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)) (1 / 2) 0 0 M := by
+      (fun τ : ℝ => fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) (-(1 / 2)) 0 0 M :=
+  fctWarpA_near_ejOnK StripKernelChoice.star hc hEnv
+
+/-- The `ψ' = i (A - R ψ)` bootstrap on `(0, 3/2)`: from the `√τ` bound of `ψ`, the `EJOn` bound of `A` and a `C²` coefficient `R`, `ψ ∈ EJOn (0,3/2) (1/2) 0 0`
+(kind-free part of `fctPsi_near_ejOnK`). -/
+private lemma ejOn_psi_near_of_ode {ψ A Rk : ℝ → ℂ} {MA0 MP0 : ℝ}
+    (hA_on : EJOn (Ioo (0 : ℝ) (3 / 2)) A (-(1 / 2)) 0 0 MA0) (hPsi_c2 : ContDiffOn ℝ 2 ψ {τ : ℝ | τ ≠ 0})
+    (hMP0nn : 0 ≤ MP0) (hbψ0 : ∀ τ ∈ Ioo (0 : ℝ) (3 / 2), ‖ψ τ‖ ≤ MP0 * τ ^ (1 / 2 : ℝ))
+    (hRk_cd : ContDiff ℝ 2 Rk) (hode : ∀ τ : ℝ, 0 < τ → deriv ψ τ = Complex.I * (A τ - Rk τ * ψ τ)) :
+    ∃ M : ℝ, EJOn (Ioo (0 : ℝ) (3 / 2)) ψ (1 / 2) 0 0 M := by
   set Spos : Set ℝ := Ioo (0 : ℝ) (3 / 2)
   have hSpsub : Spos ⊆ Icc (-(3 / 2 : ℝ)) (3 / 2) := fun _ h => ⟨by linarith [h.1], h.2.le⟩
-  obtain ⟨MA0, hA_on⟩ := fctWarpA_near_ejOn (K4 := K4) (ε := ε) (L1 := L1) hc hEnv
-  set ψ : ℝ → ℂ := fun t => fctPsi K4 ε c L1 α ((t : ℂ) * Complex.I)
+  have hRk_cont0 : ContinuousOn Rk (Icc (-(3 / 2 : ℝ)) (3 / 2)) := hRk_cd.continuous.continuousOn
+  have hRk_d1 : ContDiff ℝ 1 (deriv Rk) := by
+    have h2 : ContDiff ℝ ((1 : ℕ) + 1) Rk := by simpa [one_add_one_eq_two] using hRk_cd
+    exact ((contDiff_succ_iff_deriv (𝕜 := ℝ)).mp h2).2.2
+  have hRk_cont1 : ContinuousOn (deriv Rk) (Icc (-(3 / 2 : ℝ)) (3 / 2)) := hRk_d1.continuous.continuousOn
+  obtain ⟨MR0, hMR0⟩ := isCompact_Icc.exists_bound_of_continuousOn hRk_cont0
+  obtain ⟨MR1, hMR1⟩ := isCompact_Icc.exists_bound_of_continuousOn hRk_cont1
+  set MR : ℝ := max |MR0| |MR1|
+  have hMRnn : 0 ≤ MR := by positivity
+  set MP1 : ℝ := MA0 + MR * (3 / 2) * MP0
+  set MP2 : ℝ := (5 / 2) * MA0 + MR * (9 / 4) * MP0 + MR * (3 / 2) * MP1
+  set MP := max MP0 (max MP1 MP2)
+  have hMPnn : 0 ≤ MP := le_trans hMP0nn (le_max_left _ _)
+  have hMAnn : 0 ≤ MA0 := hA_on.hM
+  have hMP1nn : 0 ≤ MP1 := by positivity
+  have hd_psi1 := hode
+  have hbψ1 : ∀ τ ∈ Spos, ‖deriv ψ τ‖ ≤ MP1 * τ ^ (-(1 / 2 : ℝ)) := fun τ hτ => by
+    have hτ0 : 0 < τ := hτ.1
+    have hτ3 : τ < 3 / 2 := hτ.2
+    rw [hd_psi1 τ hτ0, norm_mul, Complex.norm_I, one_mul]
+    have hA_b := hA_on.b0 τ hτ hτ0.ne'
+    have hAw : ejW (-(1 / 2)) 0 0 0 τ = τ ^ (-(1 / 2 : ℝ)) := by unfold ejW; simp [abs_of_pos hτ0]
+    rw [hAw] at hA_b
+    have hRk_b : ‖Rk τ‖ ≤ MR := (hMR0 τ (hSpsub hτ)).trans ((le_abs_self _).trans (le_max_left _ _))
+    have hpow : τ ^ (1 / 2 : ℝ) ≤ (3 / 2) * τ ^ (-(1 / 2 : ℝ)) := by
+      have hsub : τ ^ (1 / 2 : ℝ) = τ * τ ^ (-(1 / 2 : ℝ)) := by
+        rw [← Real.rpow_one_add' hτ0.le (by norm_num)]
+        congr 1; norm_num
+      rw [hsub]
+      exact mul_le_mul_of_nonneg_right hτ3.le (by positivity)
+    calc ‖A τ - Rk τ * ψ τ‖
+        ≤ ‖A τ‖ + ‖Rk τ‖ * ‖ψ τ‖ :=
+          (norm_sub_le _ _).trans (by rw [norm_mul])
+      _ ≤ MA0 * τ ^ (-(1 / 2 : ℝ)) + MR * (MP0 * ((3 / 2) * τ ^ (-(1 / 2 : ℝ)))) :=
+          add_le_add hA_b (mul_le_mul hRk_b ((hbψ0 τ hτ).trans (mul_le_mul_of_nonneg_left hpow hMP0nn))
+            (norm_nonneg _) hMRnn)
+      _ = _ := by ring
+  refine ⟨MP, hMPnn, hPsi_c2, ?_, ?_, ?_⟩
+  · intro τ hτ _
+    have hτ0 : 0 < τ := hτ.1
+    have hw : ejW (1 / 2) 0 0 0 τ = τ ^ (1 / 2 : ℝ) := by unfold ejW; simp [abs_of_pos hτ0]
+    rw [hw]
+    exact (hbψ0 τ hτ).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+  · intro τ hτ _
+    have hτ0 : 0 < τ := hτ.1
+    have h1 : τ ^ (-(1 / 2 : ℝ)) ≤ ejW (1 / 2) 0 0 1 τ := by
+      have htmp := ejW_ge_rpow (a := 1 / 2) (N := 0) 1 hτ0.ne'
+      rw [abs_of_pos hτ0, show (1 / 2 : ℝ) - ((1 : ℕ) : ℝ) = -(1 / 2) by norm_num] at htmp
+      exact htmp
+    exact (hbψ1 τ hτ).trans (calc MP1 * τ ^ (-(1 / 2 : ℝ)) ≤ MP * τ ^ (-(1 / 2 : ℝ)) :=
+          mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) (by positivity)
+      _ ≤ MP * ejW (1 / 2) 0 0 1 τ := mul_le_mul_of_nonneg_left h1 hMPnn)
+  · intro τ hτ _
+    have hτ0 : 0 < τ := hτ.1
+    have hτ3 : τ < 3 / 2 := hτ.2
+    have hev : deriv ψ =ᶠ[𝓝 τ] fun t => Complex.I * (A t - Rk t * ψ t) := by
+      filter_upwards [isOpen_Ioi.mem_nhds hτ0] with t ht using hd_psi1 t ht
+    have hAd : DifferentiableAt ℝ A τ :=
+      (hA_on.c2.differentiableOn (by norm_num) τ hτ0.ne').differentiableAt (isOpen_ne.mem_nhds hτ0.ne')
+    have hRd : DifferentiableAt ℝ Rk τ := (hRk_cd.differentiable (by norm_num)) τ
+    have hpd : DifferentiableAt ℝ ψ τ := (hPsi_c2.differentiableOn (by norm_num) τ hτ0.ne').differentiableAt (isOpen_ne.mem_nhds hτ0.ne')
+    have hd2_eq : deriv (deriv ψ) τ = Complex.I * (deriv A τ -
+        (deriv Rk τ * ψ τ + Rk τ * deriv ψ τ)) := by
+      rw [hev.deriv_eq]
+      exact ((hAd.hasDerivAt.sub (hRd.hasDerivAt.mul hpd.hasDerivAt)).const_mul Complex.I).deriv
+    rw [hd2_eq, norm_mul, Complex.norm_I, one_mul]
+    have hA1 := hA_on.b1 τ hτ hτ0.ne'
+    have hAw1 : ejW (-(1 / 2)) 0 0 1 τ = τ ^ (-(3 / 2 : ℝ)) * (1 + τ) := by
+      unfold ejW
+      rw [abs_of_pos hτ0, show -(1 / 2 : ℝ) - ((1 : ℕ) : ℝ) = -(3 / 2) by norm_num]
+      simp
+    have hA1' : ‖deriv A τ‖ ≤
+        ((5 / 2 : ℝ) * MA0) * τ ^ (-(3 / 2 : ℝ)) := by
+      have : ejW (-(1 / 2)) 0 0 1 τ ≤ (5 / 2) * τ ^ (-(3 / 2 : ℝ)) := by
+        rw [hAw1]
+        nlinarith [show 1 + τ ≤ 5 / 2 by linarith, show (0 : ℝ) ≤ τ ^ (-(3 / 2 : ℝ)) by positivity]
+      exact hA1.trans (by calc MA0 * ejW (-(1 / 2)) 0 0 1 τ ≤ MA0 * ((5 / 2) * τ ^ (-(3 / 2 : ℝ))) :=
+            mul_le_mul_of_nonneg_left this hMAnn
+        _ = _ := by ring)
+    have hR0 : ‖Rk τ‖ ≤ MR := (hMR0 τ (hSpsub hτ)).trans ((le_abs_self _).trans (le_max_left _ _))
+    have hR1 : ‖deriv Rk τ‖ ≤ MR := (hMR1 τ (hSpsub hτ)).trans ((le_abs_self _).trans (le_max_right _ _))
+    have hpow0 : τ ^ (1 / 2 : ℝ) ≤ (9 / 4 : ℝ) * τ ^ (-(3 / 2 : ℝ)) := by
+      have hs : τ ^ (1 / 2 : ℝ) = τ ^ (2 : ℝ) * τ ^ (-(3 / 2 : ℝ)) := by
+        rw [← Real.rpow_add hτ0]; congr 1; norm_num
+      rw [hs, Real.rpow_two]
+      nlinarith [show τ ^ 2 ≤ 9 / 4 by nlinarith, show (0 : ℝ) ≤ τ ^ (-(3 / 2 : ℝ)) by positivity]
+    have hpow1 : τ ^ (-(1 / 2 : ℝ)) ≤ (3 / 2 : ℝ) * τ ^ (-(3 / 2 : ℝ)) := by
+      have hs : τ ^ (-(1 / 2 : ℝ)) = τ * τ ^ (-(3 / 2 : ℝ)) := by
+        rw [← Real.rpow_one_add' hτ0.le (by norm_num)]
+        congr 1; norm_num
+      rw [hs]
+      exact mul_le_mul_of_nonneg_right hτ3.le (by positivity)
+    have h2 : τ ^ (-(3 / 2 : ℝ)) ≤ ejW (1 / 2) 0 0 2 τ := by
+      have htmp := ejW_ge_rpow (a := 1 / 2) (N := 0) 2 hτ0.ne'
+      rw [abs_of_pos hτ0, show (1 / 2 : ℝ) - ((2 : ℕ) : ℝ) = -(3 / 2) by norm_num] at htmp
+      exact htmp
+    have hb_all : ‖deriv A τ - (deriv Rk τ * ψ τ + Rk τ * deriv ψ τ)‖ ≤
+        MP2 * τ ^ (-(3 / 2 : ℝ)) := by
+      calc _ ≤ ‖deriv A τ‖ +
+            (‖deriv Rk τ‖ * ‖ψ τ‖ + ‖Rk τ‖ * ‖deriv ψ τ‖) :=
+            (norm_sub_le _ _).trans (add_le_add le_rfl
+              ((norm_add_le _ _).trans (add_le_add (by rw [norm_mul]) (by rw [norm_mul]))))
+        _ ≤ ((5 / 2 : ℝ) * MA0) * τ ^ (-(3 / 2 : ℝ)) +
+            (MR * (MP0 * ((9 / 4 : ℝ) * τ ^ (-(3 / 2 : ℝ)))) + MR * (MP1 * ((3 / 2 : ℝ) * τ ^ (-(3 / 2 : ℝ))))) := by
+            refine add_le_add hA1' (add_le_add ?_ ?_)
+            · exact mul_le_mul hR1 ((hbψ0 τ hτ).trans (mul_le_mul_of_nonneg_left hpow0 hMP0nn)) (norm_nonneg _) hMRnn
+            · exact mul_le_mul hR0 ((hbψ1 τ hτ).trans (mul_le_mul_of_nonneg_left hpow1 hMP1nn)) (norm_nonneg _) hMRnn
+        _ = MP2 * τ ^ (-(3 / 2 : ℝ)) := by ring
+    exact hb_all.trans (calc MP2 * τ ^ (-(3 / 2 : ℝ)) ≤ MP * τ ^ (-(3 / 2 : ℝ)) :=
+          mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) (by positivity)
+      _ ≤ MP * ejW (1 / 2) 0 0 2 τ := mul_le_mul_of_nonneg_left h2 hMPnn)
+
+/-- Kind-indexed form of `fctPsi_near_ejOn` (star: `fctPsi_near_ejOn`). -/
+private lemma fctPsi_near_ejOnK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
+    (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B)
+    (hDconj : ∀ ζ ∈ closedStrip, (fctDcompAtK kind) K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ ((fctDcompAtK kind) K4 c α ζ))
+    (hEnv : Env2 (fun τ : ℝ => (fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I)) P) :
+    ∃ M : ℝ, EJOn (Ioo (0 : ℝ) (3 / 2))
+      (fun τ : ℝ => (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) (1 / 2) 0 0 M := by
+  set Spos : Set ℝ := Ioo (0 : ℝ) (3 / 2)
+  have hSpsub : Spos ⊆ Icc (-(3 / 2 : ℝ)) (3 / 2) := fun _ h => ⟨by linarith [h.1], h.2.le⟩
+  obtain ⟨MA0, hA_on⟩ := fctWarpA_near_ejOnK kind (K4 := K4) (ε := ε) (L1 := L1) hc hEnv
+  set ψ : ℝ → ℂ := fun t => (fctPsiK kind) K4 ε c L1 α ((t : ℂ) * Complex.I)
   have hPsi_c2 : ContDiffOn ℝ 2 ψ {τ : ℝ | τ ≠ 0} :=
-    fctPsi_contDiffOn_left hc hDc hDb hDconj hEnv
-  obtain ⟨rψ, Mψ, hrψ, hMψ, hψ_near⟩ := fctPsi_near_zero (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDb
+    (fctPsi_contDiffOn_leftK kind) hc hDc hDb hDconj hEnv
+  obtain ⟨rψ, Mψ, hrψ, hMψ, hψ_near⟩ := fctPsi_near_zeroK kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDb
   set r1 : ℝ := min rψ 1
   have hr1pos : 0 < r1 := lt_min hrψ zero_lt_one
   have hPsi_cont_mid : ContinuousOn ψ (Icc r1 (3 / 2)) := by
-    refine (fctPsi_continuousOn (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hDb).comp
+    refine (fctPsi_continuousOnK kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hDb).comp
       (by fun_prop) fun t ht => ⟨by simp, by simp, fun h => by
         have := congrArg Complex.im h; simp at this; linarith [ht.1, hr1pos]⟩
   obtain ⟨Mmid, hMmid⟩ := isCompact_Icc.exists_bound_of_continuousOn hPsi_cont_mid
@@ -367,148 +569,35 @@ private lemma fctPsi_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 <
     exact (hdhol.contDiffOn isOpen_edgeStrip |>.restrict_scalars ℝ).comp
       hline.contDiffOn fun t _ => hmemE t
   have hRk_cd : ContDiff ℝ 2 Rk := hK0_deriv_cd.mul (hK0_cd.inv hK0ne)
-  have hRk_cont0 : ContinuousOn Rk (Icc (-(3 / 2 : ℝ)) (3 / 2)) := hRk_cd.continuous.continuousOn
-  have hRk_d1 : ContDiff ℝ 1 (deriv Rk) := by
-    have h2 : ContDiff ℝ ((1 : ℕ) + 1) Rk := by simpa [one_add_one_eq_two] using hRk_cd
-    exact ((contDiff_succ_iff_deriv (𝕜 := ℝ)).mp h2).2.2
-  have hRk_cont1 : ContinuousOn (deriv Rk) (Icc (-(3 / 2 : ℝ)) (3 / 2)) := hRk_d1.continuous.continuousOn
-  obtain ⟨MR0, hMR0⟩ := isCompact_Icc.exists_bound_of_continuousOn hRk_cont0
-  obtain ⟨MR1, hMR1⟩ := isCompact_Icc.exists_bound_of_continuousOn hRk_cont1
-  set MR : ℝ := max |MR0| |MR1|
-  have hMRnn : 0 ≤ MR := by positivity
-  set MP1 : ℝ := MA0 + MR * (3 / 2) * MP0
-  set MP2 : ℝ := (5 / 2) * MA0 + MR * (9 / 4) * MP0 + MR * (3 / 2) * MP1
-  set MP := max MP0 (max MP1 MP2)
-  have hMPnn : 0 ≤ MP := le_trans hMP0nn (le_max_left _ _)
-  have hMAnn : 0 ≤ MA0 := hA_on.hM
-  have hMP1nn : 0 ≤ MP1 := by positivity
-  have hd_psi1 : ∀ τ : ℝ, 0 < τ → deriv ψ τ = Complex.I * (fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) - Rk τ * ψ τ) :=
-    fun τ hτ => (fctPsi_hasDerivAt_pos hc hDc hDb hEnv hτ).deriv
-  have hbψ1 : ∀ τ ∈ Spos, ‖deriv ψ τ‖ ≤ MP1 * τ ^ (-(1 / 2 : ℝ)) := fun τ hτ => by
-    have hτ0 : 0 < τ := hτ.1
-    have hτ3 : τ < 3 / 2 := hτ.2
-    rw [hd_psi1 τ hτ0, norm_mul, Complex.norm_I, one_mul]
-    have hA_b := hA_on.b0 τ hτ hτ0.ne'
-    have hAw : ejW (-(1 / 2)) 0 0 0 τ = τ ^ (-(1 / 2 : ℝ)) := by unfold ejW; simp [abs_of_pos hτ0]
-    rw [hAw] at hA_b
-    have hRk_b : ‖Rk τ‖ ≤ MR := (hMR0 τ (hSpsub hτ)).trans ((le_abs_self _).trans (le_max_left _ _))
-    have hpow : τ ^ (1 / 2 : ℝ) ≤ (3 / 2) * τ ^ (-(1 / 2 : ℝ)) := by
-      have hsub : τ ^ (1 / 2 : ℝ) = τ * τ ^ (-(1 / 2 : ℝ)) := by
-        rw [← Real.rpow_one_add' hτ0.le (by norm_num)]
-        congr 1; norm_num
-      rw [hsub]
-      exact mul_le_mul_of_nonneg_right hτ3.le (by positivity)
-    calc ‖fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) - Rk τ * ψ τ‖
-        ≤ ‖fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)‖ + ‖Rk τ‖ * ‖ψ τ‖ :=
-          (norm_sub_le _ _).trans (by rw [norm_mul])
-      _ ≤ MA0 * τ ^ (-(1 / 2 : ℝ)) + MR * (MP0 * ((3 / 2) * τ ^ (-(1 / 2 : ℝ)))) :=
-          add_le_add hA_b (mul_le_mul hRk_b ((hbψ0 τ hτ).trans (mul_le_mul_of_nonneg_left hpow hMP0nn))
-            (norm_nonneg _) hMRnn)
-      _ = _ := by ring
-  refine ⟨MP, hMPnn, hPsi_c2, ?_, ?_, ?_⟩
-  · intro τ hτ _
-    have hτ0 : 0 < τ := hτ.1
-    have hw : ejW (1 / 2) 0 0 0 τ = τ ^ (1 / 2 : ℝ) := by unfold ejW; simp [abs_of_pos hτ0]
-    rw [hw]
-    exact (hbψ0 τ hτ).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
-  · intro τ hτ _
-    have hτ0 : 0 < τ := hτ.1
-    have h1 : τ ^ (-(1 / 2 : ℝ)) ≤ ejW (1 / 2) 0 0 1 τ := by
-      have htmp := ejW_ge_rpow (a := 1 / 2) (N := 0) 1 hτ0.ne'
-      rw [abs_of_pos hτ0, show (1 / 2 : ℝ) - ((1 : ℕ) : ℝ) = -(1 / 2) by norm_num] at htmp
-      exact htmp
-    exact (hbψ1 τ hτ).trans (calc MP1 * τ ^ (-(1 / 2 : ℝ)) ≤ MP * τ ^ (-(1 / 2 : ℝ)) :=
-          mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) (by positivity)
-      _ ≤ MP * ejW (1 / 2) 0 0 1 τ := mul_le_mul_of_nonneg_left h1 hMPnn)
-  · intro τ hτ _
-    have hτ0 : 0 < τ := hτ.1
-    have hτ3 : τ < 3 / 2 := hτ.2
-    have hev : deriv ψ =ᶠ[𝓝 τ] fun t => Complex.I * (fctWarpA K4 ε c L1 α ((t : ℂ) * Complex.I) - Rk t * ψ t) := by
-      filter_upwards [isOpen_Ioi.mem_nhds hτ0] with t ht using hd_psi1 t ht
-    have hAd : DifferentiableAt ℝ (fun t : ℝ => fctWarpA K4 ε c L1 α ((t : ℂ) * Complex.I)) τ :=
-      (hA_on.c2.differentiableOn (by norm_num) τ hτ0.ne').differentiableAt (isOpen_ne.mem_nhds hτ0.ne')
-    have hRd : DifferentiableAt ℝ Rk τ := (hRk_cd.differentiable (by norm_num)) τ
-    have hpd : DifferentiableAt ℝ ψ τ := (hPsi_c2.differentiableOn (by norm_num) τ hτ0.ne').differentiableAt (isOpen_ne.mem_nhds hτ0.ne')
-    have hd2_eq : deriv (deriv ψ) τ = Complex.I * (deriv (fun t : ℝ => fctWarpA K4 ε c L1 α ((t : ℂ) * Complex.I)) τ -
-        (deriv Rk τ * ψ τ + Rk τ * deriv ψ τ)) := by
-      rw [hev.deriv_eq]
-      exact ((hAd.hasDerivAt.sub (hRd.hasDerivAt.mul hpd.hasDerivAt)).const_mul Complex.I).deriv
-    rw [hd2_eq, norm_mul, Complex.norm_I, one_mul]
-    have hA1 := hA_on.b1 τ hτ hτ0.ne'
-    have hAw1 : ejW (-(1 / 2)) 0 0 1 τ = τ ^ (-(3 / 2 : ℝ)) * (1 + τ) := by
-      unfold ejW
-      rw [abs_of_pos hτ0, show -(1 / 2 : ℝ) - ((1 : ℕ) : ℝ) = -(3 / 2) by norm_num]
-      simp
-    have hA1' : ‖deriv (fun t : ℝ => fctWarpA K4 ε c L1 α ((t : ℂ) * Complex.I)) τ‖ ≤
-        ((5 / 2 : ℝ) * MA0) * τ ^ (-(3 / 2 : ℝ)) := by
-      have : ejW (-(1 / 2)) 0 0 1 τ ≤ (5 / 2) * τ ^ (-(3 / 2 : ℝ)) := by
-        rw [hAw1]
-        nlinarith [show 1 + τ ≤ 5 / 2 by linarith, show (0 : ℝ) ≤ τ ^ (-(3 / 2 : ℝ)) by positivity]
-      exact hA1.trans (by calc MA0 * ejW (-(1 / 2)) 0 0 1 τ ≤ MA0 * ((5 / 2) * τ ^ (-(3 / 2 : ℝ))) :=
-            mul_le_mul_of_nonneg_left this hMAnn
-        _ = _ := by ring)
-    have hR0 : ‖Rk τ‖ ≤ MR := (hMR0 τ (hSpsub hτ)).trans ((le_abs_self _).trans (le_max_left _ _))
-    have hR1 : ‖deriv Rk τ‖ ≤ MR := (hMR1 τ (hSpsub hτ)).trans ((le_abs_self _).trans (le_max_right _ _))
-    have hpow0 : τ ^ (1 / 2 : ℝ) ≤ (9 / 4 : ℝ) * τ ^ (-(3 / 2 : ℝ)) := by
-      have hs : τ ^ (1 / 2 : ℝ) = τ ^ (2 : ℝ) * τ ^ (-(3 / 2 : ℝ)) := by
-        rw [← Real.rpow_add hτ0]; congr 1; norm_num
-      rw [hs, Real.rpow_two]
-      nlinarith [show τ ^ 2 ≤ 9 / 4 by nlinarith, show (0 : ℝ) ≤ τ ^ (-(3 / 2 : ℝ)) by positivity]
-    have hpow1 : τ ^ (-(1 / 2 : ℝ)) ≤ (3 / 2 : ℝ) * τ ^ (-(3 / 2 : ℝ)) := by
-      have hs : τ ^ (-(1 / 2 : ℝ)) = τ * τ ^ (-(3 / 2 : ℝ)) := by
-        rw [← Real.rpow_one_add' hτ0.le (by norm_num)]
-        congr 1; norm_num
-      rw [hs]
-      exact mul_le_mul_of_nonneg_right hτ3.le (by positivity)
-    have h2 : τ ^ (-(3 / 2 : ℝ)) ≤ ejW (1 / 2) 0 0 2 τ := by
-      have htmp := ejW_ge_rpow (a := 1 / 2) (N := 0) 2 hτ0.ne'
-      rw [abs_of_pos hτ0, show (1 / 2 : ℝ) - ((2 : ℕ) : ℝ) = -(3 / 2) by norm_num] at htmp
-      exact htmp
-    have hb_all : ‖deriv (fun t : ℝ => fctWarpA K4 ε c L1 α ((t : ℂ) * Complex.I)) τ - (deriv Rk τ * ψ τ + Rk τ * deriv ψ τ)‖ ≤
-        MP2 * τ ^ (-(3 / 2 : ℝ)) := by
-      calc _ ≤ ‖deriv (fun t : ℝ => fctWarpA K4 ε c L1 α ((t : ℂ) * Complex.I)) τ‖ +
-            (‖deriv Rk τ‖ * ‖ψ τ‖ + ‖Rk τ‖ * ‖deriv ψ τ‖) :=
-            (norm_sub_le _ _).trans (add_le_add le_rfl
-              ((norm_add_le _ _).trans (add_le_add (by rw [norm_mul]) (by rw [norm_mul]))))
-        _ ≤ ((5 / 2 : ℝ) * MA0) * τ ^ (-(3 / 2 : ℝ)) +
-            (MR * (MP0 * ((9 / 4 : ℝ) * τ ^ (-(3 / 2 : ℝ)))) + MR * (MP1 * ((3 / 2 : ℝ) * τ ^ (-(3 / 2 : ℝ))))) := by
-            refine add_le_add hA1' (add_le_add ?_ ?_)
-            · exact mul_le_mul hR1 ((hbψ0 τ hτ).trans (mul_le_mul_of_nonneg_left hpow0 hMP0nn)) (norm_nonneg _) hMRnn
-            · exact mul_le_mul hR0 ((hbψ1 τ hτ).trans (mul_le_mul_of_nonneg_left hpow1 hMP1nn)) (norm_nonneg _) hMRnn
-        _ = MP2 * τ ^ (-(3 / 2 : ℝ)) := by ring
-    exact hb_all.trans (calc MP2 * τ ^ (-(3 / 2 : ℝ)) ≤ MP * τ ^ (-(3 / 2 : ℝ)) :=
-          mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) (by positivity)
-      _ ≤ MP * ejW (1 / 2) 0 0 2 τ := mul_le_mul_of_nonneg_left h2 hMPnn)
+  exact ejOn_psi_near_of_ode hA_on hPsi_c2 hMP0nn hbψ0 hRk_cd fun τ hτ => by
+    have h := (fctPsiK_hasDerivAt_pos kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hDb hEnv hτ).deriv
+    exact h
 
-/-- **`Φ_c(iτ)` belongs to `EJOn (Ioo 0 (3/2)) · 3 0 0`** (`fct:splitting` (3), `(fct:Psi-edge)`). -/
-theorem fctPhiC_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
+private lemma fctPsi_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
     (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
     (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B)
     (hDconj : ∀ ζ ∈ closedStrip, fctDcompAt K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAt K4 c α ζ))
     (hEnv : Env2 (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) P) :
     ∃ M : ℝ, EJOn (Ioo (0 : ℝ) (3 / 2))
-      (fun τ : ℝ => fctPhiC K4 ε c L1 α ((τ : ℂ) * Complex.I)) 3 0 0 M := by
+      (fun τ : ℝ => fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)) (1 / 2) 0 0 M :=
+  fctPsi_near_ejOnK StripKernelChoice.star hc hDc hDb hDconj hEnv
+
+/-- Kind-indexed form of `fctPhiC_near_ejOn` (star: `fctPhiC_near_ejOn`). -/
+theorem fctPhiC_near_ejOnK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
+    (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B)
+    (hDconj : ∀ ζ ∈ closedStrip, (fctDcompAtK kind) K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ ((fctDcompAtK kind) K4 c α ζ))
+    (hEnv : Env2 (fun τ : ℝ => (fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I)) P) :
+    ∃ M : ℝ, EJOn (Ioo (0 : ℝ) (3 / 2))
+      (fun τ : ℝ => (fctPhiCK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) 3 0 0 M := by
   set Spos : Set ℝ := Ioo (0 : ℝ) (3 / 2)
   have hSpsub : Spos ⊆ Icc (-(3 / 2 : ℝ)) (3 / 2) := fun _ h => ⟨by linarith [h.1], h.2.le⟩
-  obtain ⟨MP, hPsi_ej⟩ := fctPsi_near_ejOn (K4 := K4) (ε := ε) (L1 := L1) hc hDc hDb hDconj hEnv
-  have hDinv_cd : ContDiff ℝ 2 (fun τ : ℝ => (fctDcompAt K4 c α ((τ : ℂ) * Complex.I))⁻¹) :=
-    hEnv.1.inv fun τ => fctDcompAt_ne_zero _
+  obtain ⟨MP, hPsi_ej⟩ := fctPsi_near_ejOnK kind (K4 := K4) (ε := ε) (L1 := L1) hc hDc hDb hDconj hEnv
+  have hDinv_cd : ContDiff ℝ 2 (fun τ : ℝ => ((fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I))⁻¹) :=
+    hEnv.1.inv fun τ => (fctDcompAt_ne_zeroK kind) _
   obtain ⟨MDinv, hDinv_EJ⟩ := ejOn_of_contDiff hSpsub hDinv_cd
-  obtain ⟨CZ, hZ0, hZ_env⟩ := env2_seedZi ε
-  obtain ⟨aE, haE0, hE_env⟩ := env2_outerE
-  have hZ_cd : ContDiff ℝ 2 (fun τ : ℝ => uctSeedZ ε ((τ : ℂ) * Complex.I)) := by
-    have heq : (fun τ : ℝ => uctSeedZ ε ((τ : ℂ) * Complex.I)) = fun τ : ℝ => uctSeedZ ε (0 + Complex.I * (τ : ℂ)) := by
-      funext τ; congr 1; ring
-    rw [heq]; exact hZ_env.1
-  have hE_cd : ContDiff ℝ 2 (fun τ : ℝ => Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) := by
-    have heq : (fun τ : ℝ => Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) =
-        fun τ : ℝ => Complex.exp (-outerHbar (Complex.I * (τ : ℂ))) := by
-      funext τ; rw [mul_comm]
-    rw [heq]; exact hE_env.1
-  have hZEinv_cd : ContDiff ℝ 2 (fun τ : ℝ => (uctSeedZ ε ((τ : ℂ) * Complex.I) *
-      Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)))⁻¹) :=
-    (hZ_cd.mul hE_cd).inv fun τ => uctSeedZ_mul_exp_ne_zero ε (by simp) (by simp)
-  obtain ⟨MZEinv, hZEinv_EJ⟩ := ejOn_of_contDiff hSpsub hZEinv_cd
+  obtain ⟨gZ, hgZ_cd, hgZ⟩ := ctZKEinv_edge kind ε
+  obtain ⟨MZEinv, hgZ_EJ⟩ := ejOn_of_contDiff hSpsub hgZ_cd
   have hRinv_eq : (fun τ : ℝ => (edgeR τ)⁻¹) = fun τ : ℝ => ((1 : ℂ) + (-Complex.I) * (τ : ℂ)) ^ (((5 / 2 : ℝ)) : ℂ) := by
     funext τ; unfold edgeR
     rw [show (((-(5 / 2) : ℝ)) : ℂ) = -(((5 / 2 : ℝ)) : ℂ) by push_cast; ring, Complex.cpow_neg]
@@ -518,25 +607,38 @@ theorem fctPhiC_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
     exact cpow_line_contDiffOn _ _ _ (fun τ _ => slit_one_sub τ)
   obtain ⟨MRinv, hRinv_EJ⟩ := ejOn_of_contDiff hSpsub hRinv_cd
   have hSinv_EJ : EJOn Spos (fun τ : ℝ => (edgeS τ)⁻¹) (5 / 2) 0 0 16 := inv_edgeS_ej.to_on
-  have hPhi_eq : (fun τ : ℝ => fctPhiC K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
-      fun τ : ℝ => (c : ℂ) * (fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) *
-        ((fctDcompAt K4 c α ((τ : ℂ) * Complex.I))⁻¹ *
-          ((uctSeedZ ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)))⁻¹ *
-            ((edgeR τ)⁻¹ * (edgeS τ)⁻¹)))) := by
-    funext τ
-    have hH : ctHG ε ((τ : ℂ) * Complex.I) =
-        (uctSeedZ ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) *
-          edgeR τ * edgeS τ := ctHG_edge ε τ
-    unfold fctPhiC
-    rw [hH, div_eq_mul_inv]
+  have hPhi_eq : ∀ τ : ℝ, τ ≠ 0 → (fctPhiCK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) =
+      (fun τ : ℝ => (c : ℂ) * ((fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) *
+        (((fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I))⁻¹ *
+          (gZ τ * ((edgeR τ)⁻¹ * (edgeS τ)⁻¹))))) τ := by
+    intro τ hτ
+    have hH : (ctHGk kind) ε ((τ : ℂ) * Complex.I) =
+        (ctZK kind ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) *
+          edgeR τ * edgeS τ := ctHGk_edge kind ε τ
+    show _ = (c : ℂ) * _
+    unfold fctPhiCK
+    rw [hgZ τ hτ, hH, div_eq_mul_inv]
     simp only [mul_inv_rev]
     ring
-  have hprod := (hPsi_ej.mul (hDinv_EJ.mul (hZEinv_EJ.mul (hRinv_EJ.mul hSinv_EJ)))).const_mul (c : ℂ)
+  have hprod := (hPsi_ej.mul (hDinv_EJ.mul (hgZ_EJ.mul (hRinv_EJ.mul hSinv_EJ)))).const_mul (c : ℂ)
   have hcast := hprod.cast (a' := 3) (b' := 0) (by norm_num) (by norm_num)
   simp only [add_zero] at hcast
   refine ⟨‖(c : ℂ)‖ * (4 * MP * (4 * MDinv * (4 * MZEinv * (4 * MRinv * 16)))), ?_⟩
-  rw [hPhi_eq]
-  exact hcast
+  exact hcast.congr_ne0 hPhi_eq
+
+/-- **`Φ_c(iτ)` belongs to `EJOn (Ioo 0 (3/2)) · 3 0 0`** (`fct:splitting` (3), `(fct:Psi-edge)`). -/
+theorem fctPhiC_near_ejOn {K4 ε c L1 α : ℝ} {P : ℝ → ℝ} (hc : 0 < c)
+    (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B)
+    (hDconj : ∀ ζ ∈ closedStrip, fctDcompAt K4 c α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctDcompAt K4 c α ζ))
+    (hEnv : Env2 (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) P) :
+    ∃ M : ℝ, EJOn (Ioo (0 : ℝ) (3 / 2))
+      (fun τ : ℝ => fctPhiC K4 ε c L1 α ((τ : ℂ) * Complex.I)) 3 0 0 M :=
+  fctPhiC_near_ejOnK StripKernelChoice.star hc hDc hDb hDconj hEnv
+
+/-- info: 'FormalResearch.SignUncertainty.fctPhiC_near_ejOnK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctPhiC_near_ejOnK
 
 /-- info: 'FormalResearch.SignUncertainty.fctPhiC_near_ejOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

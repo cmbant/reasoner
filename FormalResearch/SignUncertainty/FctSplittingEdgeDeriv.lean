@@ -354,12 +354,18 @@ theorem fctPhiHat_right_deriv {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt 
   obtain ⟨M, c₀, hM, hb⟩ := fctPhiHat_right_derivK .star hK4 hD
   exact ⟨c₀, fun ε c hε hc => ⟨M, hM, (hb ε c hε hc).2⟩⟩
 
+/-- Kind-indexed form of `fctNcC_inv_bound` (star: `fctNcC_inv_bound`). -/
+lemma fctNcC_inv_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) {h : (FctWarpSolveStmtK kind) K4} (hD : (FctDescentStmtK kind) h) :
+    ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      ‖((fctNcCK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c))⁻¹‖ ≤ 2 := by
+  obtain ⟨_, c₀, _, hNb⟩ := (fct_Nc_beta_boundsK kind) hK4 hD
+  exact ⟨c₀, fun ε c hε hc => (hNb ε c hε hc).1⟩
+
 /-- Uniform bound `‖N_c⁻¹‖ ≤ 2` for large `c` and `ε = ±1` (from `FctDescentStmt`). -/
 lemma fctNcC_inv_bound {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
     ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      ‖(fctNcC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c))⁻¹‖ ≤ 2 := by
-  obtain ⟨_, c₀, _, hNb⟩ := fct_Nc_beta_bounds hK4 hD
-  exact ⟨c₀, fun ε c hε hc => (hNb ε c hε hc).1⟩
+      ‖(fctNcC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c))⁻¹‖ ≤ 2 :=
+  fctNcC_inv_boundK StripKernelChoice.star hK4 hD
 
 /-- **The `F_-`/`q₁` left-edge tail lies in `EJ · 0 1 0`** (`(fct:Fminus-edge)` on `ℝ`, used by `fct:s4-proof` Step 1 for `|τ| ≥ 1/2`),
 proved unconditionally from `FctDescentStmt`. -/
