@@ -317,6 +317,60 @@ theorem h_hole (C0 : ℝ) (hC0 : 0 ≤ C0) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {s s1 
         have : 0 ≤ 2 * KA * σ + 3 * L * E / 2 * (M * σ ^ 2 + M * σ / n) := by positivity
         linarith
 
+lemma s_strictMono {s s1 s2 s3 : ℝ → ℝ} {C0 : ℝ} (hs : ScaleHyp s s1 s2 s3 C0) : StrictMonoOn s (Ici 1) := by
+  refine strictMonoOn_of_deriv_pos (convex_Ici 1) (s_contOn hs) ?_
+  intro t ht
+  rw [interior_Ici] at ht
+  rw [(hs.d0 t (le_of_lt ht)).deriv]
+  exact hs.pos t (le_of_lt ht)
+
+/-- The extension `G` and `hfun x` have the same cell integrals (they differ at most at the single point `s t = x`). -/
+lemma int_hfun_eq {s s1 s2 s3 : ℝ → ℝ} {C0 x : ℝ} (hs : ScaleHyp s s1 s2 s3 C0) (hs0 : ∀ a, 1 ≤ a → 0 < s a)
+    {G : ℝ → ℝ} (hGe : ∀ y, 0 ≤ y → y ≠ x → G y = hfun x y) {a b : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    ∫ t in a..b, hfun x (s t) = ∫ t in a..b, G (s t) := by
+  have hnull : volume {t : ℝ | 1 ≤ t ∧ s t = x} = 0 := by
+    refine Set.Subsingleton.measure_zero ?_ _
+    intro t1 h1 t2 h2
+    exact (s_strictMono hs).injOn (mem_Ici.mpr h1.1) (mem_Ici.mpr h2.1) (h1.2.trans h2.2.symm)
+  refine intervalIntegral.integral_congr_ae ?_
+  rw [ae_iff]
+  refine measure_mono_null ?_ hnull
+  intro t ht
+  simp only [mem_setOf_eq, not_imp, not_forall] at ht
+  obtain ⟨hmem, hne⟩ := ht
+  have h1 : 1 ≤ t := by
+    rw [uIoc_eq_union] at hmem
+    rcases hmem with h | h
+    · exact le_trans ha h.1.le
+    · exact le_trans hb h.1.le
+  refine ⟨h1, ?_⟩
+  by_contra hx
+  exact hne (hGe _ (hs0 t h1).le hx).symm
+
+lemma hfun_s_intervalIntegrable {s s1 s2 s3 : ℝ → ℝ} {C0 x : ℝ} (hs : ScaleHyp s s1 s2 s3 C0)
+    (hs0 : ∀ a, 1 ≤ a → 0 < s a) {G : ℝ → ℝ} (hGc : Continuous G) (hGe : ∀ y, 0 ≤ y → y ≠ x → G y = hfun x y)
+    {a b : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    IntervalIntegrable (fun t => hfun x (s t)) volume a b := by
+  have hnull : volume {t : ℝ | 1 ≤ t ∧ s t = x} = 0 := by
+    refine Set.Subsingleton.measure_zero ?_ _
+    intro t1 h1 t2 h2
+    exact (s_strictMono hs).injOn (mem_Ici.mpr h1.1) (mem_Ici.mpr h2.1) (h1.2.trans h2.2.symm)
+  refine (GS_intervalIntegrable hs hGc (G := G) ha hb).congr_ae ?_
+  refine (ae_restrict_iff' (measurableSet_uIoc (a := a) (b := b))).mpr ?_
+  rw [ae_iff]
+  refine measure_mono_null ?_ hnull
+  intro t ht
+  simp only [mem_setOf_eq, not_imp] at ht
+  obtain ⟨hmem, hne⟩ := ht
+  have h1 : 1 ≤ t := by
+    rw [uIoc_eq_union] at hmem
+    rcases hmem with h | h
+    · exact le_trans ha h.1.le
+    · exact le_trans hb h.1.le
+  refine ⟨h1, ?_⟩
+  by_contra hx
+  exact hne (hGe _ (hs0 t h1).le hx)
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.h_hole' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms h_hole
