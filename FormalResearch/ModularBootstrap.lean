@@ -429,6 +429,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearInt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7UnpairedRef
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7C1Ext
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EsmWin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EulerMac
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4

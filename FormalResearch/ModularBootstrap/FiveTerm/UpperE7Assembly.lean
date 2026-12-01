@@ -35,6 +35,13 @@ noncomputable def Esm2 (P : UpperParams) (c d x : ℝ) : ℝ :=
   EsmK P c d (2 * Nsplit P.toCutoffParams c - 1) x +
     ∑ j ∈ Finset.range (2 * Nsplit P.toCutoffParams c - 1), GPair P c (j + 2) x
 
+/-- The points of the window where `Esm2` has junk (`log 0 = 0`) values: `-κσ̂(x)` an Airy zero (the terms `2 log Ai(u)`, `2 log(u - a_k)` are
+both junk there, so `Esm2` has a removable jump of `2 log |Ai'(a_k)|`) or `x` a chart site (`GPair`).  `Esm2` is only the smooth function
+`Esm` OFF this set. -/
+def Bad7 (P : UpperParams) (c x : ℝ) : Prop :=
+  (∃ k : ℕ, 1 ≤ k ∧ -(kappaComb * sigmaHat P.toCutoffParams c x) = airyZero k) ∨
+    ∃ m : ℕ, 2 ≤ m ∧ m ≤ Nsplit P.toCutoffParams c ∧ x = chiTilde P.toCutoffParams c (m : ℝ)
+
 set_option maxHeartbeats 600000 in
 theorem e7_assembly : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs →
     Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ Ce : ℝ, ∃ ρ C c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ C ∧ 1 ≤ c1 ∧
@@ -48,7 +55,9 @@ theorem e7_assembly : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : 
             ∀ m : ℕ, 2 ≤ m → m ≤ Nsplit P.toCutoffParams c → x ≠ chiTilde P.toCutoffParams c (m : ℝ)) ∧
           (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → x ∉ Z →
             E x - Esm2 P c d x = ∑ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), XiDet P c k x) ∧
-          ∀ Esm : ℝ → ℝ, Continuous Esm → (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → Esm x = Esm2 P c d x) →
+          (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → x ∉ Z → ¬ Bad7 P c x) ∧
+          ∀ Esm : ℝ → ℝ, Continuous Esm →
+            (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → ¬ Bad7 P c x → Esm x = Esm2 P c d x) →
             |E xiStar - Esm xiStar| ≤ C / c ∧
             ∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c →
               |E x - Esm x| ≤ C * (lam c * (1 + |sigmaHat P.toCutoffParams c x|) ^ (-(1 / 2) : ℝ) + c⁻¹) := by
@@ -241,10 +250,27 @@ theorem e7_assembly : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : 
         linarith
     · simp only [Finset.coe_image, Finset.coe_Icc, mem_image, mem_Icc]
       exact ⟨m, ⟨hm, by omega⟩, hxm.symm⟩
-  refine ⟨Z, hZfin, hξZ, hZdesc, hid, fun Esm hEsmc hEsm => ?_⟩
+  have hnb : ∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → x ∉ Z → ¬ Bad7 P c x := by
+    intro x hx1 hx2 hxZ hB
+    have hxI : x ∈ Icc lo (xsplit P.toCutoffParams c) := ⟨hx1, hx2⟩
+    rcases hB with ⟨k, hk, heq⟩ | ⟨m, hm, hmN, hxm⟩
+    · by_cases hkN : k ≤ Nsplit P.toCutoffParams c
+      · refine hxZ (Or.inl (Or.inr ?_))
+        simp only [mem_iUnion, Finset.coe_Icc, mem_Icc]
+        refine ⟨k, ⟨hk, hkN⟩, hxI, ?_⟩
+        rw [eq_div_iff hκ.ne']
+        linarith [mul_comm kappaComb (sigmaHat P.toCutoffParams c x)]
+      · push Not at hkN
+        have h1 := hgeU x hxI
+        have h2 := airyZero_lt_of_lt (by omega : 1 ≤ Nsplit P.toCutoffParams c) hkN
+        linarith
+    · refine hxZ (Or.inl (Or.inl ?_))
+      simp only [Finset.coe_image, Finset.coe_Icc, mem_image, mem_Icc]
+      exact ⟨m, ⟨hm, by omega⟩, hxm.symm⟩
+  refine ⟨Z, hZfin, hξZ, hZdesc, hid, hnb, fun Esm hEsmc hEsm => ?_⟩
   have hXi : ∀ x : ℝ, lo ≤ x → x ≤ (xsplit P.toCutoffParams c) → x ∉ Z →
       E x - Esm x = ∑ k ∈ Finset.Icc 2 (2 * (Nsplit P.toCutoffParams c)), XiDet P c k x := fun x h1 h2 h3 => by
-    rw [hEsm x h1 h2]; exact hid x h1 h2 h3
+    rw [hEsm x h1 h2 (hnb x h1 h2 h3)]; exact hid x h1 h2 h3
   constructor
   · rw [hXi xiStar hlo2 (by linarith) hξZ]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ((h2N c hc12' hH.1 hH.2.1 hH.2.2).trans ?_)
