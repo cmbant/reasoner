@@ -146,6 +146,12 @@ Write `U t = envProfile c (h0Vir P c d) t`,
   `sigma-hat' >= 1/(4 lam)` and `|sigma-hat(x0)| <= s0`, `R >= max |u(lo)|, |u(hi)|`.
   With `R ~ c^(2/3)`, `lam ~ c^(-2/3)`, `s0 ~ 1/(c lam)` this gives `l*V = O(c^(-4/3))` for `l = O(1/c)`.
 
+- `UpperA5WindowMultiplier`: `window_multiplier_bounds` (for `rs <= rho`, `c >= c0`,
+  `0 < delta < 1/4`, `x in [xi* - rs, xi* + 1]`: `windowPhysicalMultiplier` is differentiable with
+  `|H| + |H'| <= K/c`; uses `psiDelta_d2`, `langerTau_near_tip`, `window_cardy_c1`) and
+  `window_variation_of_deriv` (Lipschitz variation of `H + Esm` from derivative bounds; feeds the
+  `hvar` input of `window_physical_comb_freeze` with `l = K/c + C/c`).
+
 Remaining work for `c14_window_of`: see below.
 
 ## Outstanding theorem
@@ -172,12 +178,13 @@ let s := xsplit P.toCutoffParams c
 
 Status of the proof order (what is proved, what is open):
 
-- Step (1), physical comb: `window_physical_comb_freeze` is proved but needs (a) the multiplier
-  bounds `|H| <= r`, `|H x + Esm x - (H x0 + Esm x0)| <= l|x - x0|` with `r, l = O(1/c)`
-  (Cardy `window_cardy_c1` plus `psiDelta` regularity for `tau >= -tau0/4`, E0 and `UpperE7Chart*`;
-  `|Esm| + |Esm'| <= C/c` from E7), continuity of `H` (needs `deriv psiDelta` continuous), and
-  `1 + c^-1 psi' != 0`; (b) T and V from `UpperA5WindowMoments` (done), X from E7 (integral clause,
-  directly); (c) **S**, the signed integral `|int A W J| <= C c^(-1/3)`, which comes only out of
+- Step (1), physical comb: `window_physical_comb_freeze` is proved. Its multiplier inputs are now
+  available from `window_multiplier_bounds` + `window_variation_of_deriv` (`|H| <= K/c`, `hvar` with
+  `l = (K + C)/c`, `hden` from `|c^-1 psi'| <= M/c <= 1/2` (inside the bound's proof; export if
+  needed), `hH` continuity from differentiability); still to instantiate with the chart facts
+  (`window_chart_bounds`, `|sigma-hat(xi*)| <= C/(c lam)` from E0's `Psi_c` bound, `xsplit <= xi* + 1`)
+  and `Esm` differentiability (E7 gives `ContDiff 1`) -- bookkeeping, no new analysis;
+  (b) T and V from `UpperA5WindowMoments` (done), X from E7 (integral clause, directly); (c) **S**, the signed integral `|int A W J| <= C c^(-1/3)`, which comes only out of
   steps (2)-(4) (it is the main evaluation), so (1) must be run after them, with `r^2*T` and
   `l*V` absorbed in `c^(-4/3)`.
 - Steps (2)-(4): none assembled. The Lean-level pieces that exist: comb quadrature, mass bound,
