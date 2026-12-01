@@ -118,4 +118,68 @@ lemma alg_core {s α : ℝ} (hα0 : 0 < α) (hs0 : 0 < s) (hs : 10 ≤ s ^ 2) (h
       ring
     linarith
 
+/-- `α = |a_1|`. -/
+lemma alpha_bounds : 0 < -airyZero 1 ∧ -airyZero 1 ≤ 5 / 2 := by
+  have := airyZero_one
+  constructor <;> linarith [this.1, this.2]
+
+lemma h_close : ∃ K : ℝ, 0 < K ∧ ∀ t : ℝ, 10 ≤ t →
+    |airyEnergy t / (t - -airyZero 1) ^ 2 -
+        1 / π * (t ^ (-(3 / 2) : ℝ) + 2 * -airyZero 1 * t ^ (-(5 / 2) : ℝ))| ≤ K * t ^ (-3 : ℝ) := by
+  obtain ⟨C, hC, hE⟩ := energy_close
+  refine ⟨C + 12, by positivity, fun t ht => ?_⟩
+  obtain ⟨hα0, hα⟩ := alpha_bounds
+  set α := -airyZero 1 with hαdef
+  have ht0 : 0 < t := by linarith
+  obtain ⟨s, hs0, rfl⟩ : ∃ s : ℝ, 0 < s ∧ t = s ^ 2 := ⟨√t, Real.sqrt_pos.mpr ht0, (Real.sq_sqrt ht0.le).symm⟩
+  obtain ⟨c1, c2, c3, c4⟩ := rpow_conv ht0
+  rw [Real.sqrt_sq hs0.le] at c1 c2 c3 c4
+  rw [c1, c2, c4]
+  have hpi := Real.pi_pos
+  have hE1 := hE (s ^ 2) (by linarith)
+  rw [Real.sqrt_sq hs0.le] at hE1
+  obtain ⟨hB0, hB1⟩ := alg_core hα0 hs0 ht hα
+  have hD : 3 / 4 * s ^ 2 ≤ s ^ 2 - α := by nlinarith only [ht, hα]
+  have hD0 : 0 < s ^ 2 - α := by nlinarith only [hD, ht]
+  have hD2 : 9 / 16 * (s ^ 2) ^ 2 ≤ (s ^ 2 - α) ^ 2 := by nlinarith only [hD, ht]
+  have e : airyEnergy (s ^ 2) / (s ^ 2 - α) ^ 2 - 1 / π * ((s ^ 3)⁻¹ + 2 * α * (s ^ 5)⁻¹) =
+      (airyEnergy (s ^ 2) - s / π) / (s ^ 2 - α) ^ 2 +
+        1 / π * (s / (s ^ 2 - α) ^ 2 - (s ^ 3)⁻¹ - 2 * α * (s ^ 5)⁻¹) := by
+    field_simp
+    ring
+  rw [e]
+  have f1 : |airyEnergy (s ^ 2) - s / π| ≤ C / (π * s ^ 2) := by
+    have : airyEnergy (s ^ 2) - s / π = (π * airyEnergy (s ^ 2) - s) / π := by field_simp
+    rw [this, abs_div, abs_of_pos hpi, div_le_div_iff₀ hpi (by positivity)]
+    calc |π * airyEnergy (s ^ 2) - s| * (π * s ^ 2) ≤ C / s ^ 2 * (π * s ^ 2) :=
+          mul_le_mul_of_nonneg_right hE1 (by positivity)
+      _ = C * π := by field_simp
+  have f2 : |(airyEnergy (s ^ 2) - s / π) / (s ^ 2 - α) ^ 2| ≤ 16 / 9 * C / π * (s ^ 6)⁻¹ := by
+    rw [abs_div, abs_of_pos (by positivity : 0 < (s ^ 2 - α) ^ 2)]
+    calc |airyEnergy (s ^ 2) - s / π| / (s ^ 2 - α) ^ 2 ≤ (C / (π * s ^ 2)) / (9 / 16 * (s ^ 2) ^ 2) :=
+          div_le_div₀ (by positivity) f1 (by positivity) hD2
+      _ = 16 / 9 * C / π * (s ^ 6)⁻¹ := by field_simp
+  have f3 : |1 / π * (s / (s ^ 2 - α) ^ 2 - (s ^ 3)⁻¹ - 2 * α * (s ^ 5)⁻¹)| ≤ 12 * (s ^ 6)⁻¹ := by
+    rw [abs_mul, abs_of_pos (by positivity : 0 < 1 / π), abs_of_nonneg hB0]
+    have h7 : (s ^ 7)⁻¹ ≤ (s ^ 6)⁻¹ := by
+      have hs1 : 1 ≤ s := by nlinarith only [ht, hs0]
+      exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hs1 (by norm_num))
+    have hα2 : α ^ 2 ≤ 25 / 4 := by nlinarith only [hα, hα0]
+    have : 1 / π * (16 / 3 * α ^ 2 * (s ^ 7)⁻¹) ≤ 1 / π * (16 / 3 * (25 / 4) * (s ^ 6)⁻¹) := by
+      gcongr
+    refine (mul_le_mul_of_nonneg_left hB1 (by positivity)).trans (this.trans ?_)
+    have hpi3 : 3.14 < π := Real.pi_gt_d2
+    have hs6 : 0 < (s ^ 6)⁻¹ := by positivity
+    rw [show 1 / π * (16 / 3 * (25 / 4) * (s ^ 6)⁻¹) = (400 / 12) / π * (s ^ 6)⁻¹ by field_simp; ring]
+    have : (400 / 12 : ℝ) / π ≤ 12 := by
+      rw [div_le_iff₀ hpi]; nlinarith only [hpi3]
+    nlinarith only [mul_le_mul_of_nonneg_right this hs6.le]
+  refine (abs_add_le _ _).trans ?_
+  have g1 : 16 / 9 * C / π ≤ C := by
+    rw [div_le_iff₀ hpi]
+    have hpi3 : 3.14 < π := Real.pi_gt_d2
+    nlinarith only [hC, hpi3]
+  have hs6 : 0 < (s ^ 6)⁻¹ := by positivity
+  nlinarith only [f2, f3, mul_le_mul_of_nonneg_right g1 hs6.le]
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE8
