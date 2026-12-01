@@ -334,6 +334,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5T1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5T1Rel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5VPrime
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Far
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5BridgeD
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5BridgeCut
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Bridge
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
