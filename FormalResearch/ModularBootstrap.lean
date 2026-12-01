@@ -496,6 +496,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailDeriv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailId
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailCore
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailReg
+public import FormalResearch.Special.AiryGclClosed
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauCoreAiry
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
