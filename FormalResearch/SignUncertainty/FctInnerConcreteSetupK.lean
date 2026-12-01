@@ -102,11 +102,6 @@ lemma pbTauLim_posK (kind : StripKernelChoice) : 0 < (pbTauLimK kind) := (pbTupl
 
 lemma pbTauLim_leK (kind : StripKernelChoice) : (pbTauLimK kind) ≤ 1 / 20 := (pbTuple_existK kind).choose_spec.2.2.2.2.2.1
 
-/-- `kindEps` gives the disjunction used by the box existence lemma. -/
-lemma kindEps_disj (kind : StripKernelChoice) {ε : ℝ} (h : kindEps kind ε) : ε = 1 ∨ ε = -1 := by
-  cases kind
-  · exact h
-  · exact Or.inr h
 
 /-- The witness sign of each kernel (`ε = 1` for `H_*`, `ε = -1` for `H_CE`). -/
 def kindWitness : StripKernelChoice → ℝ

@@ -120,13 +120,13 @@ datum `(s, L₁, α)` (`hsize`) and the definition of `O` on the support of the 
 bounds, `P ≥ 0`, measurability) are now proved (`vacPointwise_concrete`). -/
 theorem vacuum_integral_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4)
     (sf L1f αf : ℝ → ℝ → ℝ) (Of : ℝ → ℝ → ℝ → ℝ)
-    (hO : ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ x : ℝ, 3 / 2 * uctM (c ^ (-(1 / 4 : ℝ))) ≤ x →
+    (hO : ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∀ x : ℝ, 3 / 2 * uctM (c ^ (-(1 / 4 : ℝ))) ≤ x →
       Of ε c x = physOsc (vacP kind K4 c (αf ε c) (c ^ (-(1 / 4 : ℝ)))) (vacPhi (c ^ (-(1 / 12 : ℝ)))) (sf ε c) (L1f ε c) x)
-    (hsize : ∃ K c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hsize : ∃ K c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       |sf ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 12 ∧ |L1f ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 8 ∧
         |αf ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 8)
     :
-    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       (∫ x, χ (x / (3 * uctM (c ^ (-(1 / 4 : ℝ))))) * physGamma c (sf ε c) x *
         (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤ A * c ^ (-(3 / 4 : ℝ)) := by
   obtain ⟨τ₀, hτ₀, hτ₀100, a0, a1, ha0, hK⟩ := vacDisp_concrete kind
@@ -140,7 +140,7 @@ theorem vacuum_integral_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : 
   have hM1 : 1 ≤ M := le_max_right _ _
   have hK'M : K' ≤ M := le_max_left _ _
   have hM0 : 0 < M := by linarith
-  refine vacuum_integral_field hχ (fun _ c => uctM (c ^ (-(1 / 4 : ℝ)))) sf L1f Of
+  refine vacuum_integral_fieldK hχ kind (fun _ c => uctM (c ^ (-(1 / 4 : ℝ)))) sf L1f Of
     (fun ε c => vacP kind K4 c (αf ε c) (c ^ (-(1 / 4 : ℝ)))) αf (fun _ _ => stripCfl kind) (fun _ _ => stripFp1 kind) hO
     ⟨max K K', a0, a1, max (max cs (τp⁻¹ ^ 4)) (max (τ₀⁻¹ ^ 4) (M ^ 6)), fun ε c hε hc => ?_⟩
   have hcs : cs ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans hc

@@ -27,18 +27,18 @@ open scoped ContDiff Real
 
 namespace FormalResearch.SignUncertainty.FctSym
 
-open FormalResearch.SignUncertainty FormalResearch.CohnElkies
+open FormalResearch.SignUncertainty FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 /-- **`hN` of Lemma FCT.7b for the physical datum.** -/
-theorem hN_physical (T1 : ℝ → ℝ → ℝ)
-    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹) :
-    ∃ (c₀ MN : ℝ) (KN : ℕ → ℝ), 0 ≤ MN ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+theorem hN_physicalK (kind : StripKernelChoice) (T1 : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹) :
+    ∃ (c₀ MN : ℝ) (KN : ℕ → ℝ), 0 ≤ MN ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       SymW (Ici (3 / 2 * physDelta c)) (pw MN (-1) 0) KN
         (fun x => ‖((x - physShift ε c : ℝ) : ℂ) - (physL1 T1 ε c : ℂ) * vacPhi (c ^ (-(1 / 12 : ℝ))) (x - physShift ε c)‖ /
           (x - physShift ε c) - 1) := by
   obtain ⟨η, hη, hN⟩ := N_symW_abstract
-  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scales T1 hT1
-  obtain ⟨KL, cL, hcL1, hL⟩ := physL1_le T1 hT1
+  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scalesK kind T1 hT1
+  obtain ⟨KL, cL, hcL1, hL⟩ := physL1_leK kind T1 hT1
   set κ : ℝ := max KL 0 with hκ
   have hκ0 : 0 ≤ κ := le_max_right _ _
   obtain ⟨M, K, hM0, hMK⟩ := hN κ hκ0
@@ -77,6 +77,16 @@ theorem hN_physical (T1 : ℝ → ℝ → ℝ)
   refine hMK _ _ _ _ ha ha1 hδ0 (by linarith) ?_ hL1 hL2
   · have : |physShift ε c| ≤ 3 / 2 * physDelta c / 2 := hs
     linarith
+
+/-- The star case of `hN_physicalK`: the original statement, with `kind = StripKernelChoice.star`. -/
+theorem hN_physical (T1 : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹) :
+    ∃ (c₀ MN : ℝ) (KN : ℕ → ℝ), 0 ≤ MN ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      SymW (Ici (3 / 2 * physDelta c)) (pw MN (-1) 0) KN
+        (fun x => ‖((x - physShift ε c : ℝ) : ℂ) - (physL1 T1 ε c : ℂ) * vacPhi (c ^ (-(1 / 12 : ℝ))) (x - physShift ε c)‖ /
+          (x - physShift ε c) - 1)
+  := hN_physicalK StripKernelChoice.star T1 hT1
+
 
 /-- info: 'FormalResearch.SignUncertainty.FctSym.hN_physical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

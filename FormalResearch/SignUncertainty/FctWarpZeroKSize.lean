@@ -31,11 +31,6 @@ open FormalResearch.SignUncertainty.FctSym FormalResearch.SignUncertainty.FctCom
 
 namespace FormalResearch.SignUncertainty
 
-/-- The size statement of a pair of functions `T₁, α` for the kernel `kind` (signs `kindEps kind`). -/
-def FctWarpZeroStmtK (kind : StripKernelChoice) (T1 alpha : ℝ → ℝ → ℝ) : Prop :=
-  ∃ C c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
-    |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ ∧ |alpha ε c| ≤ C * c ^ (-(2 / 3 : ℝ))
-
 /-- The zero pair `(L₁, α)(ε, c)` chosen from `FctWarpSolveStmtK` (junk value outside `c ≥ c₀`, never used). -/
 noncomputable def fctWarpPairK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) :
     ℝ × ℝ :=
