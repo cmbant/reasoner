@@ -742,6 +742,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelX
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelErr
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelCov
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxAlg
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxCalc
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxErr
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxSize
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
