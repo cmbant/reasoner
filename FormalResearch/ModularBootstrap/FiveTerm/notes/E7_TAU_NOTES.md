@@ -1,5 +1,57 @@
 # E7 piece F_tau (branch lean-fiveu-e7tau) -- notes
 
+## RUN 6 BLOCK
+DONE (commits 7bbd4d4e, ac9cf880; all axiom-clean, modules build):
+ * FiveTerm/UpperE7TauChartCongr.lean: pieceReg_congr_window (PieceReg transfers across equality off Bad7 on the window, c>=c0, under the PieceReg hyps;
+   proof: B finite closed => F' =^f F near x).
+ * FiveTerm/UpperE7TauChartAssembly.lean: tauCoreChart_of_kernel_cont : TauChartKernel -> TauChartCont -> TauCoreChart.  Window facts used: Bad7 contains
+   sites m in [2,N] only; sites m in (N,2N] strictly right of xsplit by chiTilde_gap; all sites in (xi*, xi*+rho] (chiTilde_mono, chiTilde_window with
+   nu0 <= kTip/3 (2rho/5)^{3/2}); positivity of dslope tau, dslope tauHat at (site, x) and (chi1, x) from tauHat_ratio_tip (base point a, window [lo, xi*+rho]).
+   Radius r = min(rK, rC, rho, rg); nu_* = min(nuK, nuC, kTip/16, rho^2/24, kTip/3 (2rho/5)^{3/2}).
+ * FiveTerm/UpperE7ChartDslopeJoint.lean: contDiffOn_dslope_joint : f C^{m+1} on open convex U => (x,y) |-> dslope f y x is C^m on UxU (Hadamard integral).
+ * FiveTerm/UpperE7ChartD4.lean: psiDelta_smooth: ContDiffOn R top (psiDelta delta) on (-tau0,tau0) and |iteratedDeriv n psiDelta| <= cauchyConst C tau0 n
+   on |tau|<tau0/2^n, uniform in delta in (0,1/4) (Cauchy n times on E0(ii) holomorphic extension).
+ So E7 chain: tauCoreChart_of_kernel_cont + tauChartKernel_reg + tauChartCont_reg  => TauCoreChart => e7_of_tauCoreChart.
+
+## TauChartKernel: what is left (plan, ~600-900 lines; psiDelta smoothness near tau=0 is now available)
+ Needed regularity was MISCOUNTED in Run 5: pieceReg_FK shows the pattern.  pieceL_hasDerivAt needs the kernel Psi(x,y)=chartKer jointly C^2 on (0,oo)^2 and
+ the bound of the derivative pieceL(d_x Psi) uses pieceL_bound on d_x Psi(x,.), i.e. C^2 in y of d_x Psi with |d_y d_xPsi|,|d_y^2 d_x Psi| <= Cg: so Psi is C^3 jointly,
+ hence dslope tauHat jointly C^3, hence tauHat in C^4 (contDiffOn_dslope_joint with m=3).  tauHat = tau + c^-1 psiDelta o tau: C^4 on |tau|<tau0/16 fine (psiDelta_smooth).
+ STEPS
+ K1 (cutoff, ~120 l): pieceL only sees g on [xi*-small, Y_c] (sites, chi1, xi*, deriv at xi*, integral on (xi*,Y_c], Y_c-xi*<=pieceYc_le small).  pieceL_hasDerivAt wants
+    Psi in C^2 on ALL (0,oo)^2, so use Psi~(x,y)=chi(x) chi(y) chartKer with chi smooth bump =1 on [xi*-rho',xi*+rho'], supp in the tau-window (|tau|<tau0/16)
+    (Real.smoothTransition / exists_contDiff_zero_one_nhds...).  pieceL P c d (Psi~ x) = pieceL P c d (chartKer x) for x in window (need Y_c<=xi*+rho' and sites<=xi*+rho':
+    already used in the Assembly file).  Alternatively state pieceL_hasDerivAt/pieceL_bound with kernels defined on a nbhd only (re-prove, ~150 l): not recommended.
+ K2 (C^3 joint of chartKer on U x U, U=(xi*-rho',xi*+rho'), ~120 l): tauHat in C^4(U); dslope tau, dslope tauHat jointly C^3 (contDiffOn_dslope_joint, U convex open);
+    positive on UxU for c>=c0 (strictly increasing tau, tauHat there: tauHat_deriv_quarter_unif or tauHat_ratio_tip positivity) => log is C^3.
+ K3 (UNIFORM-in-c bounds, the real work, ~350 l): pieceL_bound needs Cg with |d_y g|,|d_y^2 g|<=Cg and (for the derivative) |d_y^j d_x g|<=Cg (j=1,2), uniform in c.  g=log dslope tau - log dslope tauHat,
+    tauHat=tau+eps H, eps=1/c, H=psiDelta o tau, |H^{(j)}|<=M (j<=4, from psiDelta_smooth + tau jets on compact).  Cheapest route: Hadamard integral derivative formulas
+    d_x^a d_y^b dslope F = int_0^1 (1-t)^a t^b F^{(a+b+1)}(x+t(y-x)) dt (|.|<= sup|F^{(a+b+1)}|, a+b<=3) -- prove by induction using hasDerivAt_hadInt-style differentiation under the integral
+    (Special/LangerHadamard.lean has hadInt with weights w; extend to joint x,y), then log chain rule: derivatives of log S up to order 3 are polynomials in (d^alpha S)/S with
+    S>=1/4 (slope lower bound).  Constants only O(1) (g itself is O(eps) but the Euler-Maclaurin gain 1/c from pieceL_bound is all that is needed).
+    Alternative for K3: use norm_iteratedFDeriv_comp_le (Faa di Bruno) for log o S on the compact UxU -- bounds on iteratedFDeriv of S=dslope F needs the same integral formula.
+ K4 (assembly, ~100 l): copy pieceReg_FK (UpperE7PieceFKReg.lean) with Theta=Psi~(c) ; value: pieceL_bound; derivative: pieceL_hasDerivAt + pieceL_bound on d_xPsi~; G=pieceL(Psi~ x), D=pieceL(d_xPsi~).
+    The kernel depends on (P,c): hypotheses of pieceL_hasDerivAt/pieceL_bound are per c with explicit c1 thresholds, so uniformity only enters through Cg (K3) and the window rho'.
+ Class: all proved statements, no new inputs.  Risk: K3 is the bulk; psiDelta far zone (tau>tau0/16, i.e. y up to xi*+1) is avoided by the cutoff (K1), which is why tau-window smallness (rho') matters.
+
+## TauChartCont: precise proof plan (not started; ~900-1300 lines)
+ Statement: PieceReg (rate 1/c) of tauChartCont = tauChartPot + [int_{xi*}^{Y_c} 2 Mc' g_x - 3/2 g_x(xi*) - (|a_1| lam/kappa) g_x'(xi*)], g_x=chartKer.
+ Ingredients and Lean lemmas needed:
+ C1 (Mc vs cumulN, ~80 l): Mc = c*cumulN + dphi/(2 pi) (UpperDesign.Mc, def).  cumulN(xi*+r)=kTip r^{3/2}(1+O(r)) (Langer.cumulN_tip_expansion) and the Langer chart
+    (kTip^{-1} cumulN)^{2/3} = tau (Langer.lean ~l.416: |(cumulN/kTip)^{2/3} - r - pi r^2/(30 sqrt2)| <= 2 r^3; the exact identity is cumulN(x)=kTip tau(x)^{3/2}: find/prove tau_three_halves).
+    So Mc o tauHat^{-1}(T) = c kTip (tau o tauHat^{-1}(T))^{3/2} + dphi o ../(2pi); with tauHat = tau + Psi(tau)/c and dphi(x)=3 pi kTip sqrt(tau) Psi(tau) (psiDelta def, tau>0):
+    Mc = c kTip tau^{3/2} + (3/2) kTip tau^{1/2} Psi(tau) = kTip[(tau+Psi/c)^{3/2} c - (3/2)... ] i.e. Mc = c kTip tauHat^{3/2} + O(Psi^2 tau^{-1/2}/c): Taylor of s^{3/2}.
+    Exact: E(T)=Mc(tauHat^{-1}T)-c kTip... leading E ~ (3 kTip/8) Psi^2/(c T^{1/2}) as in Run 5 numerics.
+ C2 (the PV identity, ~250 l): PV int_0^oo T^{-1/2}/(T0 - T) dT = 0 for T0>0 (Hilbert transform of T^{-1/2} on T>0 vanishes; =pi cot(pi/2)... Beta-function/contour; Lean: substitute T=s^2,
+    PV int_0^oo 2/(T0 - s^2) ds = 0 by partial fractions 1/(a-s)+1/(a+s) over (0,oo) = log|(a+s)/(a-s)| -> 0).  Gives that the Psi(0)^2 term of the leading power drops; remainder
+    is Psi(tau)^2-Psi(0)^2 = O(tau), integrable against T^{-1/2}, with the (x-dependent) singular kernel handled by dslope smoothness (C^1-in-x bound by dslope_ratio style).
+ C3 (tip layer |tau|<~1/c, ~350 l): Mc(xi*)=0 but (tauHat/lam)^{3/2}(xi*) = O(c^{-1/2}) (Psi(0)!=0): lobeTerm + (4/3) u_+^{3/2} alone is c^{-1/2} (derivative c^{1/2}) and cancels
+    against the continuum Theta by tau_potential_closed (UpperE7PieceTau): -Theta+lobe = c L - Re DeltaPhi + 3 pi kTip m^{1/2} Psi.  Needs Cauchy/analytic estimate of DeltaPhi on the
+    holomorphic extension near xi* (psiHol, E0(ii)); bounds |DeltaPhi| ... in the tip layer; TeX ctu:tip-kernel (1) Step 3 (Cauchy on D_T^+).
+ C4 (C^1 in x: ~150 l): derivative of each piece in x: potentials are Hilbert transforms => derivative = Hilbert transform of E'(T)-type; uses E in C^1 off tip layer.
+ Dependencies not in tree: Hilbert transform (PV) calculus; an exact statement tau^{3/2}=cumulN/kTip; second-order Taylor of s^{3/2} with Psi uniform bounds (psiDelta_d2/psiDelta_smooth).
+ Recommendation: Cont is the hardest input; the numerics say c*Cont = 0.72..0.95 (all of the O(1/c)), so there is NO slack: the leading 1/c coefficient must be computed exactly (the Hilbert-transform vanishing in C2 is what makes it O(1/c) rather than O(1)).
+
 ## RUN 5 BLOCK
 STEP 1 DONE (numerics with model chart shift; scripts /home/user/scratch/e7tau/psi_model.py, psi_tab.py, output psi_tab.out):
  Model: tau-hat = tau + Psi(tau)/c, Psi=p0+p1 tau+p2 tau^2; Mc = kTip(c tau^{3/2} + (3/2) tau^{1/2} Psi) (exact Lean form, N=k tau^{3/2});

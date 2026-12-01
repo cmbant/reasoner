@@ -503,6 +503,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartDecomp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartRatio
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartFirst
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartKernel
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartCongr
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartAssembly
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartDslopeJoint
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartD4
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Main
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
