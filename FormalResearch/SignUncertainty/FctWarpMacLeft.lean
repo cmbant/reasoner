@@ -39,7 +39,7 @@ theorem macLeft (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ)
     ∃ C sB c₀ : ℝ, 0 ≤ C ∧ 0 < sB ∧ sB ≤ 1 / 10 ∧ 1048576 ≤ c₀ ∧
       ∀ {ε c L1 α s L u : ℝ} {ρ : ℝ → ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
         |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sB → L = farRt kind K4 ε c α s → 3 * physDelta c ≤ L →
+        c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ sB → L = farRt kind K4 ε c α s → 3 / 4 * physDelta c ≤ L →
         u = L - ctTheta1 ε / c →
         ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) → (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) →
         (∀ τ, s / 8 < |τ - s| → ρ τ = 0) → (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
@@ -67,7 +67,7 @@ theorem macLeft (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ)
   have hc1 : 1048576 ≤ c := le_trans hc0 hc0c
   have hc0' : 0 < c := by linarith only [hc1]
   have hτ₁0 : 0 < c ^ (-(1 / 4 : ℝ)) := Real.rpow_pos_of_pos hc0' _
-  have hs0 : 0 < s := lt_of_lt_of_le hτ₁0 hτs
+  have hs0 : 0 < s := by linarith only [hτ₁0, hτs]
   have hs34 : 0 < s * (1 - 3 * w / 4) := by
     have : 0 < 1 - 3 * w / 4 := by linarith only [hw1]
     positivity

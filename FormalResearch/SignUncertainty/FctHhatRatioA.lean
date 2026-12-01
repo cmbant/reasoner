@@ -61,14 +61,17 @@ theorem hhatRatioA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
       ∀ {c L1 α s u τ R' μ : ℝ}, c₀ ≤ c → hhatAdm h K4 c L1 α →
         c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.ce).choose →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ 1 / 10 →
+        c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ 1 / 10 →
         u = farRt StripKernelChoice.ce K4 (-1) c α s - ctTheta1 (-1) / c → τ = tau0 u →
         R' = deriv (farRt StripKernelChoice.ce K4 (-1) c α) s → μ = c * s ^ 2 * R' →
         0 < u ∧ 0 < R' ∧
         π * |uctCAi| / 4 * c ^ (-(1 / 2 : ℝ)) * (s * ‖hhatMacAmp K4 c L1 α s‖ * Real.sqrt (2 * π / μ)) ≤
           (1 + C * (c ^ (-(1 / 4 : ℝ))) ^ 3) *
             (c⁻¹ * (Real.exp (vTotal StripKernelChoice.ce K4 c α (c ^ (-(1 / 4 : ℝ))) τ) * uctIoscH u)) := by
-  obtain ⟨Kc, cc, hKc0, hcc16, hcancel⟩ := macCancel StripKernelChoice.ce K4 hK4
+  obtain ⟨Kc0, cc, hKc00, hcc16, hcancel⟩ := macCancel StripKernelChoice.ce K4 hK4
+  set Kc : ℝ := 5 * Kc0 with hKcdef
+  have hKc0 : 0 ≤ Kc := by rw [hKcdef]; positivity
+  have hKcle : Kc0 ≤ Kc := by rw [hKcdef]; linarith only [hKc00]
   obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth StripKernelChoice.ce
   obtain ⟨Kl, hKl0, hlipD⟩ := lip_mD
   obtain ⟨m0, hm0, hmD⟩ := mD_ge
@@ -105,7 +108,7 @@ theorem hhatRatioA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
     have : Sg * η0 ≤ 1 / 2 := by
       rw [hη0, mul_one_div, div_le_iff₀ (by positivity)]; nlinarith only [hSg0]
     nlinarith only [mul_le_mul_of_nonneg_left (ht3.trans htη) hSg0, this]
-  have hs0 : 0 < s := lt_of_lt_of_le ht0 hτs
+  have hs0 : 0 < s := by linarith only [ht0, hτs]
   have hs8 : s ∈ Ioc (0 : ℝ) (1 / 8) := ⟨hs0, by linarith only [hs10]⟩
   obtain ⟨⟨hτ1, hτ2, hd⟩, ⟨hu_half, hR_half, hpM, hqM, hΔ⟩, hcan⟩ :=
     hcancel rfl hcc hτD hK4τ hα hτs hs10 hu hτ hR'
@@ -118,13 +121,24 @@ theorem hhatRatioA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
   have hτ0 : 0 < τ := by linarith only [hτ1, hs0]
   have hτ8 : τ ∈ Ioc (0 : ℝ) (1 / 8) := ⟨hτ0, by linarith only [hτ2, hs10]⟩
   have hMτ : 0 < uctMderiv τ := uctMderiv_pos hτ0
-  have hd2 : |s - τ| ≤ 2 * Kc * t ^ 4 := by
+  have hd5 : |s - τ| ≤ 5 * Kc0 * t ^ 4 := by
     refine hd.trans ?_
-    have h1 : s + t ^ 2 / s ^ 2 ≤ 2 := by
-      have : t ^ 2 / s ^ 2 ≤ 1 := by
-        rw [div_le_one (by positivity)]; exact pow_le_pow_left₀ ht0.le hτs 2
+    have h1 : s + t ^ 2 / s ^ 2 ≤ 5 := by
+      have : t ^ 2 / s ^ 2 ≤ 4 := by
+        rw [div_le_iff₀ (by positivity)]; nlinarith only [pow_le_pow_left₀ ht0.le hτs 2]
       linarith only [this, hs10]
-    nlinarith only [mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ Kc * t ^ 4)]
+    nlinarith only [mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ Kc0 * t ^ 4)]
+  have hd2 : |s - τ| ≤ 2 * Kc * t ^ 4 := by
+    rw [hKcdef]; nlinarith only [hd5, mul_nonneg hKc00 (pow_nonneg ht0.le 4)]
+  have hd3 : |s - τ| ≤ 2 * Kc * t ^ 3 * s := by
+    have h1 : t ^ 4 ≤ 2 * t ^ 3 * s := by
+      have := mul_le_mul_of_nonneg_left hτs (pow_nonneg ht0.le 3)
+      nlinarith only [this]
+    rw [hKcdef]; nlinarith only [hd5, mul_le_mul_of_nonneg_left h1 hKc00]
+  replace hpM := hpM.trans (mul_le_mul_of_nonneg_right hKcle (by positivity))
+  replace hqM := hqM.trans (mul_le_mul_of_nonneg_right hKcle (by positivity))
+  replace hΔ := hΔ.trans (mul_le_mul_of_nonneg_right hKcle (by positivity))
+  replace hcan := hcan.trans (mul_le_mul_of_nonneg_right hKcle (by positivity))
   -- (a) the exponent `Re B(is) + v(s) - v(τ)`
   set Λ : ℝ := (binetDiff c (Complex.I * (s : ℂ))).re + vTotal StripKernelChoice.ce K4 c α t s -
     vTotal StripKernelChoice.ce K4 c α t τ with hΛdef
@@ -190,12 +204,8 @@ theorem hhatRatioA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
     rw [uctMderiv_eq_mul_mD hτ0 hτ4, uctMderiv_eq_mul_mD hs0 hs4]
     have hmDs : m0 ≤ mD s := hmD s hs8
     have hτle : τ ≤ s * (1 + 2 * Kc * t ^ 3) := by
-      have h1 : t ^ 4 ≤ t ^ 3 * s := by
-        have := mul_le_mul_of_nonneg_left hτs (pow_nonneg ht0.le 3)
-        calc t ^ 4 = t ^ 3 * t := by ring
-          _ ≤ t ^ 3 * s := this
-      have h2 := (abs_le.mp hd2).1
-      nlinarith only [h1, h2, hKc0]
+      have h2 := (abs_le.mp hd3).1
+      nlinarith only [h2, hKc0]
     have hlip : |mD τ - mD s| ≤ Kl * Kc * t ^ 4 / 4 := by
       have hbound : |mD τ - mD s| ≤ Kl * (1 / 8) * |s - τ| := by
         rcases le_total s τ with hst | hts

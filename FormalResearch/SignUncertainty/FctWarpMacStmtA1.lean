@@ -113,7 +113,7 @@ lemma gam_lb {c s u R' M M' e : ℝ} (hc : 0 < c) (hs : 0 < s) (hu : 0 < u) (hR 
 /-- **The `macCoreA` bracket against `γ(u)`** (module docstring). -/
 lemma muB_bound (K K' K'' K4 KW Ke : ℝ) (hK : 0 ≤ K) (hK' : 0 ≤ K') (hK'' : 0 ≤ K'') (hK4 : 1 ≤ K4)
     (hKW : 0 ≤ KW) (hKe : 0 ≤ Ke) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ {c s t L u R' M M' μ e W : ℝ}, 0 < c → 0 < t → t ^ 4 * c = 1 → t ≤ s → s ≤ 1 / 10 →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {c s t L u R' M M' μ e W : ℝ}, 0 < c → 0 < t → t ^ 4 * c = 1 → t ≤ 2 * s → s ≤ 1 / 10 →
       π ^ 2 * s ^ 2 / 24 ≤ L → L ≤ π ^ 2 * s ^ 2 / 8 → μ = c * s ^ 2 * R' → π ^ 2 * c * s ^ 3 / 16 ≤ μ →
       0 < u → 0 < R' → 0 < M → 0 < M' → 0 ≤ e → e ≤ 1 / 40 → e ≤ Ke * s ^ 2 →
       |u / M - 1| ≤ e → |M / (π ^ 2 / 12 * s ^ 2) - 1| ≤ e → |R' / M' - 1| ≤ e →
@@ -121,12 +121,12 @@ lemma muB_bound (K K' K'' K4 KW Ke : ℝ) (hK : 0 ≤ K) (hK' : 0 ≤ K') (hK'' 
       1 - 5 / (2 * μ ^ 2) + K * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) / μ ^ 2 +
           K' / μ ^ 4 + K'' * W / μ ≤
         (1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹) + C * (c⁻¹ + (c⁻¹) ^ 2 * (L ^ 2)⁻¹) := by
-  refine ⟨2 * (55 * Ke + 80 * K * (1 + K4) + 16 * K') + 8 * K'' * KW, by positivity, ?_⟩
+  refine ⟨2 * (55 * Ke + 280 * K * (1 + K4) + 4096 * K') + 8 * K'' * KW, by positivity, ?_⟩
   intro c s t L u R' M M' μ e W hc ht hct hts hs10 hL1 hL2 hμ hμ16 hu hR hM hM' he he' heK h1 h2 h3 h4 hW0 hW
   have hpi := Real.pi_pos
   have hpi9 : 9 < π ^ 2 := by nlinarith only [Real.pi_gt_three]
   have hpi10 : π ^ 2 < 10 := by nlinarith only [Real.pi_lt_d2, Real.pi_pos]
-  have hs0 : 0 < s := lt_of_lt_of_le ht hts
+  have hs0 : 0 < s := by linarith only [ht, hts]
   have hcinv : c⁻¹ = t ^ 4 := (eq_inv_of_mul_eq_one_left hct).symm
   have hL0 : 0 < L := lt_of_lt_of_le (by positivity) hL1
   have hLs : 3 * s ^ 2 / 8 ≤ L := by nlinarith only [hL1, hpi9, sq_nonneg s]
@@ -153,9 +153,9 @@ lemma muB_bound (K K' K'' K4 KW Ke : ℝ) (hK : 0 ≤ K) (hK' : 0 ≤ K') (hK'' 
     field_simp
     ring
   -- the size of `E`
-  have hA : s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s) ≤ 2 * (1 + K4) * s ^ 4 := by
-    have h4 : t ^ 4 ≤ s ^ 4 := pow_le_pow_left₀ ht.le hts 4
-    have h6 : t ^ 6 / s ≤ s ^ 5 := by
+  have hA : s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s) ≤ 24 * (1 + K4) * s ^ 4 := by
+    have h4 : t ^ 4 ≤ 16 * s ^ 4 := by nlinarith only [pow_le_pow_left₀ ht.le hts 4]
+    have h6 : t ^ 6 / s ≤ 64 * s ^ 5 := by
       rw [div_le_iff₀ hs0]
       have := pow_le_pow_left₀ ht.le hts 6
       nlinarith only [this]
@@ -163,41 +163,42 @@ lemma muB_bound (K K' K'' K4 KW Ke : ℝ) (hK : 0 ≤ K) (hK' : 0 ≤ K') (hK'' 
       have : s ^ 5 = s ^ 4 * s := by ring
       rw [this]; nlinarith only [pow_pos hs0 4, hs10]
     have h44 : 0 < s ^ 4 := pow_pos hs0 4
-    nlinarith only [mul_le_mul_of_nonneg_left (add_le_add h4 (h6.trans h5)) (by linarith only [hK4] : (0 : ℝ) ≤ 1 + K4), h44, hK4]
-  have hAL : (s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L ≤ 6 * (1 + K4) * s ^ 2 := by
+    nlinarith only [mul_le_mul_of_nonneg_left (add_le_add h4 h6) (by linarith only [hK4] : (0 : ℝ) ≤ 1 + K4), h44, hK4, h5]
+  have hAL : (s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L ≤ 64 * (1 + K4) * s ^ 2 := by
     rw [div_le_iff₀ hL0]
     have h44 : 0 < s ^ 4 := pow_pos hs0 4
-    have : 6 * (1 + K4) * s ^ 2 * (3 * s ^ 2 / 8) ≤ 6 * (1 + K4) * s ^ 2 * L :=
+    have : 64 * (1 + K4) * s ^ 2 * (3 * s ^ 2 / 8) ≤ 64 * (1 + K4) * s ^ 2 * L :=
       mul_le_mul_of_nonneg_left hLs (by positivity)
     nlinarith only [hA, this, h44, hK4]
-  have hE : (s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹) ≤ 10 * (1 + K4) * s ^ 2 := by
-    have h2s : t ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ ht.le hts 2
+  have hE : (s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹) ≤ 70 * (1 + K4) * s ^ 2 := by
+    have h2s : t ^ 2 ≤ 4 * s ^ 2 := by nlinarith only [pow_le_pow_left₀ ht.le hts 2]
     have h4s : t ^ 4 ≤ s ^ 2 := by
-      have : t ^ 4 ≤ s ^ 4 := pow_le_pow_left₀ ht.le hts 4
-      have hs2le : s ^ 2 ≤ 1 := by nlinarith only [hs0, hs10]
+      have : t ^ 4 ≤ 16 * s ^ 4 := by nlinarith only [pow_le_pow_left₀ ht.le hts 4]
+      have hs2le : s ^ 2 ≤ 1 / 100 := by nlinarith only [hs0, hs10]
       have e4 : s ^ 4 = s ^ 2 * s ^ 2 := by ring
       nlinarith only [this, hs2le, e4, pow_pos hs0 2]
     rw [hcinv]
     nlinarith only [hAL, h2s, h4s, hK4, pow_pos hs0 2]
   -- `T3, T4, T5`
   have hT3 : K * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) / μ ^ 2 ≤
-      40 * K * (1 + K4) * (t ^ 8 / s ^ 4) := by
+      280 * K * (1 + K4) * (t ^ 8 / s ^ 4) := by
     rw [div_eq_mul_inv]
     have h1' : K * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) ≤
-        K * (10 * (1 + K4) * s ^ 2) := mul_le_mul_of_nonneg_left hE hK
+        K * (70 * (1 + K4) * s ^ 2) := mul_le_mul_of_nonneg_left hE hK
     calc K * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) * (μ ^ 2)⁻¹
-        ≤ K * (10 * (1 + K4) * s ^ 2) * (4 * t ^ 8 / s ^ 6) :=
+        ≤ K * (70 * (1 + K4) * s ^ 2) * (4 * t ^ 8 / s ^ 6) :=
           mul_le_mul h1' hμ2 (inv_nonneg.mpr (by positivity)) (by positivity)
-      _ = 40 * K * (1 + K4) * (t ^ 8 / s ^ 4) := by field_simp; ring
-  have hT4 : K' / μ ^ 4 ≤ 16 * K' * (t ^ 8 / s ^ 4) := by
+      _ = 280 * K * (1 + K4) * (t ^ 8 / s ^ 4) := by field_simp; ring
+  have hT4 : K' / μ ^ 4 ≤ 4096 * K' * (t ^ 8 / s ^ 4) := by
     rw [div_eq_mul_inv]
     calc K' * (μ ^ 4)⁻¹ ≤ K' * (16 * t ^ 16 / s ^ 12) := mul_le_mul_of_nonneg_left hμ4 hK'
       _ = 16 * K' * (t ^ 8 / s ^ 4) * (t ^ 8 / s ^ 8) := by field_simp
-      _ ≤ 16 * K' * (t ^ 8 / s ^ 4) * 1 := by
+      _ ≤ 16 * K' * (t ^ 8 / s ^ 4) * 256 := by
           refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          rw [div_le_one (by positivity)]
-          exact pow_le_pow_left₀ ht.le hts 8
-      _ = _ := mul_one _
+          rw [div_le_iff₀ (by positivity)]
+          have := pow_le_pow_left₀ ht.le hts 8
+          nlinarith only [this]
+      _ = _ := by ring
   have hT5 : K'' * W / μ ≤ K'' * KW * (t ^ 4 + 4 * (t ^ 8 / s ^ 4)) := by
     rw [div_eq_mul_inv]
     have h3 : s ^ 3 ≤ 1 / 2 := by
@@ -268,7 +269,7 @@ lemma muB_bound (K K' K'' K4 KW Ke : ℝ) (hK : 0 ≤ K) (hK' : 0 ≤ K') (hK'' 
   have hYn : 0 ≤ t ^ 8 * (L ^ 2)⁻¹ := by positivity
   have hc8 : (t ^ 4) ^ 2 = t ^ 8 := by ring
   simp only [hcinv, hc8] at hmain h11 hT3 ⊢
-  have hC1 : 0 ≤ 55 * Ke + 80 * K * (1 + K4) + 16 * K' := by positivity
+  have hC1 : 0 ≤ 55 * Ke + 280 * K * (1 + K4) + 4096 * K' := by positivity
   have hKK : 0 ≤ K'' * KW := mul_nonneg hK'' hKW
   nlinarith only [hmain, hT3, hT4, hT5, h11, hX, hXn, hYn, hC1, mul_nonneg hC1 hYn, mul_le_mul_of_nonneg_left hX hC1,
     mul_le_mul_of_nonneg_left hX hKK, mul_nonneg hKK hYn, hKK, pow_pos ht 4, mul_nonneg hK (by linarith only [hK4] : (0 : ℝ) ≤ 1 + K4)]

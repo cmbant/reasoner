@@ -83,7 +83,7 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
     rw [le_div_iff₀ hK40] at h
     linarith only [h]
   obtain ⟨h1, h2, h3, ρ, μ, hρcd, hρ01, hρ0, hρ1, hρd, hμ, hμl, hamp⟩ :=
-    hgen hε hcGc hα hτs hsG (L1 := L1)
+    hgen hε hcGc hα (by linarith only [hτs, hs0]) hsG (L1 := L1)
   obtain ⟨hψcd, hψb⟩ := hψ hK4 hcAc hτD hK4τ hα hs0 hs10
   obtain ⟨hζcd, hζb⟩ := hζ hczc hKL hL1 hs0 hs10
   have hθW : 0 < (KL + 1) * s ^ 6 := by positivity

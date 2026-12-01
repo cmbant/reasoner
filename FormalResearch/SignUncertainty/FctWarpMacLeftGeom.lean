@@ -40,7 +40,7 @@ theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w :
     ∃ Kφ : ℕ → ℝ, (∀ k, 0 ≤ Kφ k) ∧ ∃ sB c₀ : ℝ, 0 < sB ∧ sB ≤ 1 / 10 ∧ 1048576 ≤ c₀ ∧
       ∀ {ε c L1 α s L u : ℝ} {ρ : ℝ → ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
         |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sB → L = farRt kind K4 ε c α s → 3 * physDelta c ≤ L →
+        c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ sB → L = farRt kind K4 ε c α s → 3 / 4 * physDelta c ≤ L →
         u = L - ctTheta1 ε / c →
         ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) → (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) →
         (∀ τ, s / 8 < |τ - s| → ρ τ = 0) → (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
@@ -73,7 +73,7 @@ theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w :
   obtain ⟨M2, -, hM2⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / K4) (by norm_num) (by positivity)
   obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (1 / 6 : ℝ)) (η := 3 / (|KL| + 1)) (by norm_num) (by positivity)
   obtain ⟨M4, -, hM4⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / 100 / (|Kq 0| + 1)) (by norm_num) (by positivity)
-  obtain ⟨M5, -, hM5⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 2 / 5 / (|Kθ| + 1)) (by norm_num) (by positivity)
+  obtain ⟨M5, -, hM5⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / 20 / (|Kθ| + 1)) (by norm_num) (by positivity)
   obtain ⟨M6, -, hM6⟩ := FctSym.exists_rpow_neg_le (p := (1 / 5 : ℝ)) (η := 1 / 16) (by norm_num) (by norm_num)
   refine ⟨Ks, hKs0, sB, max 1048576 (max (max cD cR) (max cG (max (max M1 M2) (max (max M3 M4) (max M5 M6))))),
     hsB0, hsB1, le_max_left _ _, ?_⟩
@@ -107,9 +107,17 @@ theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w :
     rw [e] at h3
     have hp : 0 ≤ c ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hc0'.le _
     nlinarith only [h3, h2, hp, mul_nonneg hp (sub_nonneg.mpr h2)]
-  have hs0 : 0 < s := lt_of_lt_of_le hτ₁0 hτs
+  have hs0 : 0 < s := by linarith only [hτ₁0, hτs]
   have hs1 : s ≤ 1 / 10 := hsB'.trans hsB1
-  have hτ₁1 : τ₁ ≤ 1 / 10 := hτs.trans hs1
+  have hτ₁1 : τ₁ ≤ 1 / 10 := by
+    by_contra hcon
+    push_neg at hcon
+    have h4 : τ₁ ^ 4 = c⁻¹ := by
+      rw [hτ₁, ← Real.rpow_natCast, ← Real.rpow_mul hc0'.le, ← Real.rpow_neg_one]; norm_num
+    have h5 : (1 / 10 : ℝ) ^ 4 < τ₁ ^ 4 := pow_lt_pow_left₀ hcon (by norm_num) (by norm_num)
+    have h6 : c⁻¹ ≤ 1 / 1048576 := by
+      rw [inv_eq_one_div]; exact one_div_le_one_div_of_le (by norm_num) hc1
+    linarith only [h4, h5, h6]
   obtain ⟨⟨hL08, hL084⟩, hleft, hright⟩ := hgeo hε hcGc hα hτs hsB'
   rw [← hL] at hL08 hL084 hleft hright
   -- size of `u`
@@ -135,18 +143,18 @@ theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w :
     nlinarith only [h1, h4, ha, sq_nonneg τ₁]
   have hθc : c⁻¹ = (τ₁ ^ 2) ^ 2 := by
     rw [hτ₁2, ← Real.rpow_natCast, ← Real.rpow_mul hc0'.le, ← Real.rpow_neg_one]; norm_num
-  have hθ : |ctTheta1 ε / c| ≤ 2 / 5 * τ₁ ^ 2 := by
+  have hθ : |ctTheta1 ε / c| ≤ 1 / 20 * τ₁ ^ 2 := by
     rw [div_eq_mul_inv, abs_mul, abs_of_pos (inv_pos.mpr hc0'), hθc]
     have h := hM5 c hM5c
     rw [← hτ₁2] at h
     have hKθ' : |ctTheta1 ε| ≤ |Kθ| := (hKθ ε).trans (le_abs_self _)
-    have h2 : |Kθ| * τ₁ ^ 2 ≤ 2 / 5 := by
-      calc |Kθ| * τ₁ ^ 2 ≤ |Kθ| * (2 / 5 / (|Kθ| + 1)) := mul_le_mul_of_nonneg_left h (abs_nonneg _)
-        _ ≤ 2 / 5 := by
+    have h2 : |Kθ| * τ₁ ^ 2 ≤ 1 / 20 := by
+      calc |Kθ| * τ₁ ^ 2 ≤ |Kθ| * (1 / 20 / (|Kθ| + 1)) := mul_le_mul_of_nonneg_left h (abs_nonneg _)
+        _ ≤ 1 / 20 := by
           rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
           nlinarith only [abs_nonneg Kθ]
-    have h3 : |ctTheta1 ε| * (τ₁ ^ 2) ^ 2 ≤ 2 / 5 * τ₁ ^ 2 := by
-      have : |ctTheta1 ε| * τ₁ ^ 2 ≤ 2 / 5 := (mul_le_mul_of_nonneg_right hKθ' (sq_nonneg _)).trans h2
+    have h3 : |ctTheta1 ε| * (τ₁ ^ 2) ^ 2 ≤ 1 / 20 * τ₁ ^ 2 := by
+      have : |ctTheta1 ε| * τ₁ ^ 2 ≤ 1 / 20 := (mul_le_mul_of_nonneg_right hKθ' (sq_nonneg _)).trans h2
       nlinarith only [this, sq_nonneg τ₁]
     exact h3
   have hθ' := abs_le.mp hθ

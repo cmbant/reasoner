@@ -66,7 +66,7 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
       ∀ {ε c α L1 s u τ R' : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
         c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ s₀ →
+        c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ s₀ →
         u = farRt StripKernelChoice.star K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt StripKernelChoice.star K4 ε c α) s →
         0 < u ∧ 0 < R' ∧
         Real.sqrt (2 * π / c) * zBar s * (Real.sqrt (uctM s))⁻¹ * Real.sqrt (uctMderiv s / R') *
@@ -80,10 +80,10 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   obtain ⟨z0, Zmax, hz0, hzb⟩ := zBar_bounds
   obtain ⟨Kzb, hKzb0, hlipz⟩ := lip_zBar
   obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth StripKernelChoice.star
-  set E1 : ℝ := Kzb * Kc / (4 * z0) with hE1
+  set E1 : ℝ := 5 * Kzb * Kc / (8 * z0) with hE1
   set E2 : ℝ := Kc + 4 * Kc ^ 2 with hE2
-  set E3 : ℝ := 1 / 12 + 2 * Kv * Kc with hE3
-  set E4 : ℝ := 4 * Kz * Kc with hE4
+  set E3 : ℝ := 1 / 12 + 5 * Kv * Kc with hE3
+  set E4 : ℝ := 10 * Kz * Kc with hE4
   set Etot : ℝ := 2 * E1 + E2 + E3 + E4 with hEtot
   have hE10 : 0 ≤ E1 := by positivity
   have hEtot0 : 0 ≤ Etot := by positivity
@@ -111,7 +111,7 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   have hcinv : c⁻¹ = t ^ 4 := (eq_inv_of_mul_eq_one_left hcτ).symm
   have htη : t ≤ η0 := hc3 c hc3'
   have hs10 : s ≤ 1 / 10 := hs.trans hs₀1
-  have hs0 : 0 < s := lt_of_lt_of_le ht0 hτs
+  have hs0 : 0 < s := by linarith only [ht0, hτs]
   have hs8 : s ∈ Ioc (0 : ℝ) (1 / 8) := ⟨hs0, by linarith⟩
   obtain ⟨⟨hτ1, hτ2, hd⟩, ⟨hu_half, hR_half, hpM, hqM, hΔ⟩, hcan⟩ :=
     hcancel hε hcc hτD hK4τ hα hτs hs10 hu hτ hR'
@@ -131,17 +131,22 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   refine ⟨hupos, hRpos, ?_⟩
   have hτ0 : 0 < τ := by linarith only [hτ1, hs0]
   have hτ8 : τ ∈ Ioc (0 : ℝ) (1 / 8) := ⟨hτ0, by linarith only [hτ2, hs10]⟩
-  have hd2 : |s - τ| ≤ 2 * Kc * t ^ 4 := by
+  have hd2 : |s - τ| ≤ 5 * Kc * t ^ 4 := by
     refine hd.trans ?_
-    have h1 : s + t ^ 2 / s ^ 2 ≤ 2 := by
-      have : t ^ 2 / s ^ 2 ≤ 1 := by
-        rw [div_le_one (by positivity)]; exact pow_le_pow_left₀ ht0.le hτs 2
+    have h1 : s + t ^ 2 / s ^ 2 ≤ 5 := by
+      have : t ^ 2 / s ^ 2 ≤ 4 := by
+        rw [div_le_iff₀ (by positivity)]; nlinarith only [pow_le_pow_left₀ ht0.le hτs 2]
       linarith only [this, hs10]
     nlinarith only [mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ Kc * t ^ 4)]
   have hSgE1 : E1 ≤ Sg := by linarith only [hSg, hKc0, hEtot0, mul_nonneg hKz0 hKc0]
   have hSgKc : Kc ≤ Sg := by linarith only [hSg, hE10, hEtot0, mul_nonneg hKz0 hKc0]
   have hSgEt : Etot ≤ Sg := by linarith only [hSg, hE10, hKc0, mul_nonneg hKz0 hKc0]
-  have hSgKz : 2 * Kz * Kc ≤ Sg := by linarith only [hSg, hE10, hEtot0, hKc0]
+  have hSgKz : 5 * Kz * Kc ≤ Sg := by
+    have hE20 : 0 ≤ E2 := by rw [hE2]; positivity
+    have hE30 : 0 ≤ E3 := by rw [hE3]; positivity
+    have hzk := mul_nonneg hKz0 hKc0
+    rw [hSg, hEtot, hE4]
+    nlinarith only [hE10, hE20, hE30, hKc0, hzk]
   have hΔ' : |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 t)) τ| ≤ 1 / 2 := by
     refine hΔ.trans ?_
     nlinarith only [mul_le_mul_of_nonneg_left ht3 hKc0, hSgt, hKc0, hE10, hKz0, hEtot0, ht0, hSgKc]
@@ -167,11 +172,11 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   have hrat1 : |zBar s / zBar τ - 1| ≤ E1 * t ^ 4 := by
     have e : zBar s / zBar τ - 1 = (zBar s - zBar τ) / zBar τ := by field_simp
     rw [e, abs_div, abs_of_pos hZt, div_le_iff₀ hZt]
-    have h1 : |zBar s - zBar τ| ≤ Kzb * Kc * t ^ 4 / 4 := by
+    have h1 : |zBar s - zBar τ| ≤ 5 * Kzb * Kc * t ^ 4 / 8 := by
       refine hlz.trans ?_
       nlinarith only [mul_le_mul_of_nonneg_left hd2 hKzb0]
     have h2 : E1 * t ^ 4 * zBar τ ≥ E1 * t ^ 4 * z0 := mul_le_mul_of_nonneg_left hzt (by positivity)
-    have h3 : E1 * t ^ 4 * z0 = Kzb * Kc * t ^ 4 / 4 := by rw [hE1]; field_simp
+    have h3 : E1 * t ^ 4 * z0 = 5 * Kzb * Kc * t ^ 4 / 8 := by rw [hE1]; field_simp
     linarith only [h1, h2, h3]
   have hrat1' : |zBar s / zBar τ - 1| ≤ 1 / 2 := by
     refine hrat1.trans ?_
@@ -248,9 +253,9 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
       unfold ampX ampXK; rw [← ht]; ring
     rw [e]
     refine (abs_add_le _ _).trans ?_
-    have h5 : Kv * t * |s - τ| ≤ 2 * Kv * Kc * t ^ 4 := by
+    have h5 : Kv * t * |s - τ| ≤ 5 * Kv * Kc * t ^ 4 := by
       have := mul_le_mul_of_nonneg_left hd2 (mul_nonneg hKv0 ht0.le)
-      have h6 : Kv * t * (2 * Kc * t ^ 4) ≤ 2 * Kv * Kc * t ^ 4 := by
+      have h6 : Kv * t * (5 * Kc * t ^ 4) ≤ 5 * Kv * Kc * t ^ 4 := by
         have : Kv * Kc * t ^ 4 * t ≤ Kv * Kc * t ^ 4 * 1 := mul_le_mul_of_nonneg_left ht1 (by positivity)
         nlinarith only [this]
       linarith only [this, h6]
@@ -258,10 +263,10 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     nlinarith only [hre, hv, h5]
   -- (4) the `ζ`-factor
   obtain ⟨hN1, -, hN2⟩ := hzeta hcz' hL1 hs0 hs hτ1 hτ2
-  have hKzd : Kz * |s - τ| ≤ 2 * Kz * Kc * t ^ 4 := by
+  have hKzd : Kz * |s - τ| ≤ 5 * Kz * Kc * t ^ 4 := by
     nlinarith only [mul_le_mul_of_nonneg_left hd2 hKz0]
-  have hKzd2 : 2 * Kz * Kc * t ^ 4 ≤ 1 / 2 := by
-    nlinarith only [mul_le_mul_of_nonneg_left ht4 (by positivity : 0 ≤ 2 * Kz * Kc), mul_le_mul_of_nonneg_right hSgKz ht0.le, hSgt]
+  have hKzd2 : 5 * Kz * Kc * t ^ 4 ≤ 1 / 2 := by
+    nlinarith only [mul_le_mul_of_nonneg_left ht4 (by positivity : 0 ≤ 5 * Kz * Kc), mul_le_mul_of_nonneg_right hSgKz ht0.le, hSgt]
   have hN2' : |‖1 + zetaM c L1 s‖ / ‖1 + zetaM c L1 τ‖ - 1| ≤ 1 / 2 := hN2.trans (by linarith only [hKzd, hKzd2])
   have hNt : 0 < ‖1 + zetaM c L1 τ‖ := lt_of_lt_of_le (by norm_num) hN1
   have hNs : 0 < ‖1 + zetaM c L1 s‖ := by

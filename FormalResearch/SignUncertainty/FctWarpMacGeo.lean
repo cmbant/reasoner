@@ -31,7 +31,7 @@ namespace FormalResearch.SignUncertainty
 theorem saddle_geo (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw : 0 < w) (hw1 : w ≤ 1 / 48) :
     ∃ sB c₀ : ℝ, 0 < sB ∧ sB ≤ 1 / 10 ∧ 16 ≤ c₀ ∧
       ∀ {ε c α s : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sB →
+        c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ sB →
         (0.8 * s ^ 2 ≤ farRt kind K4 ε c α s ∧ farRt kind K4 ε c α s ≤ 0.84 * s ^ 2) ∧
         (∀ t : ℝ, 0 < t → t ≤ s * (1 - w / 2) →
           farRK kind K4 ε c α t ≤ farRt kind K4 ε c α s - w * farRt kind K4 ε c α s / 2 ∧
@@ -52,7 +52,7 @@ theorem saddle_geo (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : �
   obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := (fct_comp_D_part1 kind).choose)
     (by norm_num) hτD0
   obtain ⟨M2, -, hM2⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / K4) (by norm_num) (by positivity)
-  obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := min 1 (min (ε2 / (D + 1)) (12 * ε2)))
+  obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := min 1 (min (ε2 / (4 * (D + 1))) (3 * ε2)))
     (by norm_num) (lt_min one_pos (lt_min (by positivity) (by positivity)))
   have hsB : 0 < min (1 / 10 : ℝ) (ε2 / (2 * (K0 + 1))) := lt_min (by norm_num) (by positivity)
   refine ⟨min (1 / 10 : ℝ) (ε2 / (2 * (K0 + 1))), max (max 16 cD) (max M1 (max M2 M3)), hsB, min_le_left _ _,
@@ -81,8 +81,8 @@ theorem saddle_geo (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : �
   have hα2 : |α| ≤ 2 * τ₁ ^ 2 := by nlinarith only [hα, sq_nonneg τ₁]
   have hτ₁sm := hM3 c hM3c
   have hτ₁1 : τ₁ ≤ 1 := hτ₁sm.trans (min_le_left _ _)
-  have hτ₁a : τ₁ ≤ ε2 / (D + 1) := hτ₁sm.trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hτ₁b : τ₁ ≤ 12 * ε2 := hτ₁sm.trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hτ₁a : τ₁ ≤ ε2 / (4 * (D + 1)) := hτ₁sm.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hτ₁b : τ₁ ≤ 3 * ε2 := hτ₁sm.trans ((min_le_right _ _).trans (min_le_right _ _))
   obtain ⟨hRm0, -⟩ := hRrel hK4 hε hcDc hτD hK4τ hα2
   have hRm : ∀ t : ℝ, 0 < t → |farRK kind K4 ε c α t - uctM t| ≤ D * τ₁ ^ 3 := hRm0
   have hB : ∀ t : ℝ, |c⁻¹ * deriv (binetPhase c) t| ≤ τ₁ ^ 8 / 12 := by
@@ -96,30 +96,34 @@ theorem saddle_geo (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : �
       _ = (c⁻¹) ^ 2 / 12 := by field_simp
   -- the basic smallness facts, with `x = s²`
   set x : ℝ := s ^ 2 with hx
-  have hs0 : 0 < s := lt_of_lt_of_le hτ₁0 hτs
+  have hs0 : 0 < s := by linarith only [hτ₁0, hτs]
   have hx0 : 0 < x := by positivity
-  have hτ₁sq : τ₁ ^ 2 ≤ x := by rw [hx]; exact pow_le_pow_left₀ hτ₁0.le hτs 2
-  have hDτ : D * τ₁ ≤ ε2 := by
-    rw [le_div_iff₀ (by linarith only [hD0] : (0 : ℝ) < D + 1)] at hτ₁a
+  have hτ₁sq : τ₁ ^ 2 ≤ 4 * x := by
+    rw [hx]; nlinarith only [pow_le_pow_left₀ hτ₁0.le hτs 2]
+  have hDτ : D * τ₁ ≤ ε2 / 4 := by
+    rw [le_div_iff₀ (by linarith only [hD0] : (0 : ℝ) < 4 * (D + 1))] at hτ₁a
     nlinarith only [hτ₁a, hτ₁0]
   have h1 : D * τ₁ ^ 3 ≤ ε2 * x := by
     have : D * τ₁ ^ 3 = (D * τ₁) * τ₁ ^ 2 := by ring
     rw [this]
-    exact mul_le_mul hDτ hτ₁sq (sq_nonneg _) hε20.le
-  have hτ₁ε : τ₁ ≤ ε2 := by
-    have : ε2 / (D + 1) ≤ ε2 := div_le_self hε20.le (by linarith only [hD0])
+    have := mul_le_mul hDτ hτ₁sq (sq_nonneg _) (by positivity)
+    linarith only [this]
+  have hτ₁ε : τ₁ ≤ ε2 / 4 := by
+    have : ε2 / (4 * (D + 1)) ≤ ε2 / 4 :=
+      div_le_div_of_nonneg_left hε20.le (by norm_num) (by linarith only [hD0])
     exact hτ₁a.trans this
   have h2 : τ₁ ^ 3 ≤ ε2 * x := by
     have : τ₁ ^ 3 = τ₁ * τ₁ ^ 2 := by ring
     rw [this]
-    exact mul_le_mul hτ₁ε hτ₁sq (sq_nonneg _) hε20.le
+    have := mul_le_mul hτ₁ε hτ₁sq (sq_nonneg _) (by positivity)
+    linarith only [this]
   have h3 : τ₁ ^ 8 / 12 ≤ ε2 * x := by
     have h6 : τ₁ ^ 6 ≤ τ₁ := by
       calc τ₁ ^ 6 ≤ τ₁ ^ 1 := pow_le_pow_of_le_one hτ₁0.le hτ₁1 (by norm_num)
         _ = τ₁ := pow_one _
     have : τ₁ ^ 8 = τ₁ ^ 6 * τ₁ ^ 2 := by ring
     rw [this]
-    nlinarith only [h6, hτ₁b, hτ₁sq, sq_nonneg τ₁, pow_nonneg hτ₁0.le 6]
+    nlinarith only [h6, hτ₁b, hτ₁sq, sq_nonneg τ₁, pow_nonneg hτ₁0.le 6, mul_le_mul hτ₁b hτ₁sq (sq_nonneg _) (by positivity : (0:ℝ) ≤ 3 * ε2)]
   have hs1 : s ≤ 1 / 10 := hsB'.trans (min_le_left _ _)
   have hK0s : K0 * s ^ 2 ≤ ε2 / 2 := by
     have h4 : s ≤ ε2 / (2 * (K0 + 1)) := hsB'.trans (min_le_right _ _)

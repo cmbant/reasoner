@@ -249,7 +249,7 @@ set_option maxHeartbeats 6400000 in
 /-- **Regime A of the `ĥ` macroscopic band in the statement's form** (see the module docstring). -/
 theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) :
     ∃ C c₀ sa : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ 0 < sa ∧ sa ≤ 1 / 10 ∧
-      ∀ {c L : ℝ}, c₀ ≤ c → 3 * physDelta c ≤ L →
+      ∀ {c L : ℝ}, c₀ ≤ c → 3 / 4 * physDelta c ≤ L →
         L ≤ farRt StripKernelChoice.ce K4 (-1) c (fctWarpAlphaK StripKernelChoice.ce h (-1) c) sa →
         c⁻¹ * physGamma c (physShift (-1) c) L *
             (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
@@ -267,7 +267,7 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   obtain ⟨K0, hK00, hK0⟩ := uctIoscH_le
   obtain ⟨cW, hcW60, hW⟩ := hhatWarpC_eq_phaseInt hK4 h
   have hKq1 : 0 < Kq + 1 := by linarith only [hKq0]
-  obtain ⟨Cb, hCb0, hmuB⟩ := muB_bound Kk Kk' Kk'' K4 1 (Kc + 2 * Kq) hKk0 hKk'0 hKk''0 hK4 zero_le_one (by positivity)
+  obtain ⟨Cb, hCb0, hmuB⟩ := muB_bound Kk Kk' Kk'' K4 1 (4 * Kc + 2 * Kq) hKk0 hKk'0 hKk''0 hK4 zero_le_one (by positivity)
   have hα0 := uctAlphaHhat_pos
   set sa : ℝ := min sm (1 / (160 * (Kq + 1))) with hsadef
   have hsa0 : 0 < sa := lt_min hsm0 (by positivity)
@@ -278,10 +278,10 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   have ev : ∀ {p η : ℝ}, 0 < p → 0 < η → ∃ M : ℝ, ∀ c : ℝ, M ≤ c → c ^ (-p) ≤ η := fun {p η} hp hη => by
     obtain ⟨M, -, hM⟩ := FctSym.exists_rpow_neg_le hp hη
     exact ⟨M, hM⟩
-  obtain ⟨M1, hM1⟩ := ev (p := 1 / 4) (η := min τv (1 / 20)) (by norm_num) (lt_min hτv0 (by norm_num))
+  obtain ⟨M1, hM1⟩ := ev (p := 1 / 4) (η := min τv (1 / 100)) (by norm_num) (lt_min hτv0 (by norm_num))
   obtain ⟨M2, hM2⟩ := ev (p := 1 / 4) (η := sa) (by norm_num) hsa0
   obtain ⟨M3, hM3⟩ := ev (p := 1 / 4) (η := 1 / (80 * (Kc + 1))) (by norm_num) (by positivity)
-  obtain ⟨M4, hM4⟩ := ev (p := 1 / 2) (η := min (1 / 100) (3 / (16 * (|Kθ| + 1)))) (by norm_num)
+  obtain ⟨M4, hM4⟩ := ev (p := 1 / 2) (η := min (1 / 10000) (3 / (64 * (|Kθ| + 1)))) (by norm_num)
     (lt_min (by norm_num) (by positivity))
   obtain ⟨M5, hM5⟩ := ev (p := 1 / 6) (η := 3 / (16 * (KL + 1))) (by norm_num) (by positivity)
   obtain ⟨M6, hM6⟩ := ev (p := 1 / 4) (η := 1 / (Cr + 1)) (by norm_num) (by positivity)
@@ -308,12 +308,12 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   set L1 : ℝ := fctWarpL1K StripKernelChoice.ce h (-1) c with hL1def
   set α : ℝ := fctWarpAlphaK StripKernelChoice.ce h (-1) c with hαdef
   obtain ⟨hτD, hK4t, hL13, hα2⟩ := hbasic hcB hL1b hαb
-  have hτsa : t ≤ sa := hM2 c hM2c
+  have hτsa : t ≤ 2 * sa := by linarith only [hM2 c hM2c, hsa0]
   have hadm : hhatAdm h K4 c L1 α := ⟨rfl, rfl, rfl⟩
   obtain ⟨s, μ, hτs, hssa, hLs', hμ, hμ16, hL24, hL8, hL12, hcore'⟩ :=
     hcore (u := L - ctTheta1 (-1) / c) hcC' hadm hL1b hαb hL3 hτsa hsa_sm hLs rfl
   set u : ℝ := L - ctTheta1 (-1) / c with hu
-  have hs0 : 0 < s := lt_of_lt_of_le ht0 hτs
+  have hs0 : 0 < s := by linarith only [ht0, hτs]
   have hs10 : s ≤ 1 / 10 := hssa.trans hsa10
   have hudef : u = farRt StripKernelChoice.ce K4 (-1) c α s - ctTheta1 (-1) / c := by rw [hu, hLs']
   set R' : ℝ := deriv (farRt StripKernelChoice.ce K4 (-1) c α) s with hR'
@@ -347,11 +347,11 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   have hK20 : 0 ≤ 2 * Kq * s ^ 2 := by positivity
   have he0 : 0 ≤ e := by linarith only [hKt0, hK20]
   have he40 : e ≤ 1 / 40 := by linarith only [hKt3, hKs2]
-  have hts2 : t ^ 3 ≤ s ^ 2 := by
+  have hts2 : t ^ 3 ≤ 4 * s ^ 2 := by
     have h1 : t ^ 3 ≤ t ^ 2 := pow_le_pow_of_le_one ht0.le ht1 (by norm_num)
-    have h2 : t ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ ht0.le hτs 2
+    have h2 : t ^ 2 ≤ 4 * s ^ 2 := by nlinarith only [pow_le_pow_left₀ ht0.le hτs 2]
     linarith only [h1, h2]
-  have heK : e ≤ (Kc + 2 * Kq) * s ^ 2 := by
+  have heK : e ≤ (4 * Kc + 2 * Kq) * s ^ 2 := by
     have := mul_le_mul_of_nonneg_left hts2 hKc0
     nlinarith only [this]
   have hpi := Real.pi_pos
@@ -394,17 +394,17 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   have hLpos : 0 < L := by nlinarith only [hL24, hpi9, sq_nonneg s, hs0, hs2]
   have hL1le : L ≤ 1 := by nlinarith only [hL8, hpi10, hs160, hs0, hs2]
   have hLs38 : 3 / 8 * s ^ 2 ≤ L := by nlinarith only [hL24, hpi9, hs2]
-  have ht2s : t ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ ht0.le hτs 2
-  have hLt : 3 / 8 * t ^ 2 ≤ L := by nlinarith only [hLs38, ht2s]
-  have ht2le : t ^ 2 ≤ min (1 / 100) (3 / (16 * (|Kθ| + 1))) := by rw [← hr2]; exact hM4 c hM4c
-  have ht2a : t ^ 2 ≤ 1 / 100 := ht2le.trans (min_le_left _ _)
-  have ht2b : t ^ 2 ≤ 3 / (16 * (|Kθ| + 1)) := ht2le.trans (min_le_right _ _)
-  have hθc : |ctTheta1 (-1) / c| ≤ 3 / 16 * t ^ 2 := by
+  have ht2s : t ^ 2 ≤ 4 * s ^ 2 := by nlinarith only [pow_le_pow_left₀ ht0.le hτs 2]
+  have hLt : 3 / 32 * t ^ 2 ≤ L := by nlinarith only [hLs38, ht2s]
+  have ht2le : t ^ 2 ≤ min (1 / 10000) (3 / (64 * (|Kθ| + 1))) := by rw [← hr2]; exact hM4 c hM4c
+  have ht2a : t ^ 2 ≤ 1 / 10000 := ht2le.trans (min_le_left _ _)
+  have ht2b : t ^ 2 ≤ 3 / (64 * (|Kθ| + 1)) := ht2le.trans (min_le_right _ _)
+  have hθc : |ctTheta1 (-1) / c| ≤ 3 / 64 * t ^ 2 := by
     rw [abs_div, abs_of_pos hc0, div_eq_mul_inv, hci]
     have h1 : |ctTheta1 (-1)| ≤ |Kθ| := (hKθ (-1)).trans (le_abs_self _)
-    have h2 : |Kθ| * t ^ 2 ≤ 3 / 16 := by
-      calc |Kθ| * t ^ 2 ≤ |Kθ| * (3 / (16 * (|Kθ| + 1))) := mul_le_mul_of_nonneg_left ht2b (abs_nonneg _)
-        _ ≤ 3 / 16 := by
+    have h2 : |Kθ| * t ^ 2 ≤ 3 / 64 := by
+      calc |Kθ| * t ^ 2 ≤ |Kθ| * (3 / (64 * (|Kθ| + 1))) := mul_le_mul_of_nonneg_left ht2b (abs_nonneg _)
+        _ ≤ 3 / 64 := by
           rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith only [abs_nonneg Kθ]
     have h3 : |ctTheta1 (-1)| * t ^ 4 ≤ |Kθ| * t ^ 4 := mul_le_mul_of_nonneg_right h1 (by positivity)
     have h4 : |Kθ| * t ^ 4 = (|Kθ| * t ^ 2) * t ^ 2 := by ring
@@ -412,17 +412,17 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   have hu2 : L / 2 ≤ u := by
     have := (abs_le.mp hθc).2
     rw [hu]; linarith only [this, hLt]
-  have hu4 : 3 * t ^ 2 / 16 ≤ u := by linarith only [hu2, hLt]
+  have hu4 : 3 * t ^ 2 / 64 ≤ u := by linarith only [hu2, hLt]
   have hγ0 : 0 ≤ 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹ := by
-    have hu3 : 27 * t ^ 6 / 4096 ≤ u ^ 3 := by
+    have hu3 : 27 * t ^ 6 / 262144 ≤ u ^ 3 := by
       have := pow_le_pow_left₀ (by positivity) hu4 3
       nlinarith only [this]
-    have h5 : (u ^ 3)⁻¹ ≤ (27 * t ^ 6 / 4096)⁻¹ := inv_anti₀ (by positivity) hu3
-    have h6 : (c⁻¹) ^ 2 * (u ^ 3)⁻¹ ≤ (4096 / 27) * t ^ 2 := by
-      calc (c⁻¹) ^ 2 * (u ^ 3)⁻¹ ≤ (c⁻¹) ^ 2 * (27 * t ^ 6 / 4096)⁻¹ :=
+    have h5 : (u ^ 3)⁻¹ ≤ (27 * t ^ 6 / 262144)⁻¹ := inv_anti₀ (by positivity) hu3
+    have h6 : (c⁻¹) ^ 2 * (u ^ 3)⁻¹ ≤ (262144 / 27) * t ^ 2 := by
+      calc (c⁻¹) ^ 2 * (u ^ 3)⁻¹ ≤ (c⁻¹) ^ 2 * (27 * t ^ 6 / 262144)⁻¹ :=
             mul_le_mul_of_nonneg_left h5 (by positivity)
-        _ = (4096 / 27) * t ^ 2 := by rw [hci]; field_simp
-    have h7 : 5 * π ^ 2 / 96 * ((c⁻¹) ^ 2 * (u ^ 3)⁻¹) ≤ 5 * π ^ 2 / 96 * ((4096 / 27) * t ^ 2) :=
+        _ = (262144 / 27) * t ^ 2 := by rw [hci]; field_simp
+    have h7 : 5 * π ^ 2 / 96 * ((c⁻¹) ^ 2 * (u ^ 3)⁻¹) ≤ 5 * π ^ 2 / 96 * ((262144 / 27) * t ^ 2) :=
       mul_le_mul_of_nonneg_left h6 (by positivity)
     nlinarith only [h7, hpi10, ht2a, sq_nonneg t]
   have hγ1 : 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹ ≤ 1 := by
@@ -430,6 +430,7 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
     linarith only [this]
   have hτ8 : tau0 u ≤ 1 / 8 := by rw [← hτdef]; linarith only [hτ2, hs160]
   have ht10 : t ≤ 1 / 10 := by nlinarith only [ht2a, ht0]
+  have ht100 : t ≤ 1 / 100 := (hM1 c hM1c).trans (min_le_right _ _)
   -- the datum
   have hDdef : hhatIoscD h c u = Real.exp (vTotal StripKernelChoice.ce K4 c α t τ) * uctIoscH u := rfl
   have hD0 : 0 ≤ hhatIoscD h c u := by
@@ -463,12 +464,12 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   -- the bracket and the assembly
   have hμ0 : 0 < μ := lt_of_lt_of_le (by positivity) hμ16
   have hμbig : 5 ≤ μ := by
-    have h1 : 10 ≤ c * t ^ 3 := by
+    have h1 : 100 ≤ c * t ^ 3 := by
       have hpos : 0 < c * t ^ 3 := by positivity
       have e : (c * t ^ 3) * t = 1 := by rw [← hct]; ring
-      nlinarith only [e, ht10, hpos, ht0]
-    have h2 : t ^ 3 ≤ s ^ 3 := pow_le_pow_left₀ ht0.le hτs 3
-    have h3 : c * t ^ 3 ≤ c * s ^ 3 := mul_le_mul_of_nonneg_left h2 hc0.le
+      nlinarith only [e, ht100, hpos, ht0]
+    have h2 : t ^ 3 ≤ 8 * s ^ 3 := by nlinarith only [pow_le_pow_left₀ ht0.le hτs 3]
+    have h3 : c * t ^ 3 ≤ 8 * (c * s ^ 3) := by nlinarith only [mul_le_mul_of_nonneg_left h2 hc0.le]
     nlinarith only [hμ16, h1, h3, hpi9, mul_le_mul_of_nonneg_right h3 (sq_nonneg π)]
   set Bk : ℝ := 1 - 5 / (2 * μ ^ 2) +
       Kk * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) / μ ^ 2 +

@@ -37,7 +37,7 @@ lemma macCancel (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK
     ∀ {ε c α s u τ R' : ℝ}, kindEps kind ε → c₀ ≤ c →
       c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-      c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ 1 / 10 →
+      c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ 1 / 10 →
       u = farRt kind K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt kind K4 ε c α) s →
       (3 * s / 4 < τ ∧ τ < 5 * s / 4 ∧
         |s - τ| ≤ K * (c ^ (-(1 / 4 : ℝ))) ^ 4 * (s + (c ^ (-(1 / 4 : ℝ))) ^ 2 / s ^ 2)) ∧
@@ -71,18 +71,18 @@ lemma macCancel (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK
   have hKd0 : 0 ≤ Kd := by positivity
   set Cx : ℝ := C1 + Kd with hCx
   have hCx0 : 0 ≤ Cx := by positivity
-  set K1 : ℝ := (Bs + 1 / 12 + Aw) / m0 with hK1
-  set K2 : ℝ := (Bs + 1 / 6 + Aw) / m0 with hK2
-  set K3 : ℝ := 4 * A * Cx / m0 ^ 2 + 4 * A * Cx / m0 with hK3
-  set K4' : ℝ := 4 * A * Lm * Cx / m0 ^ 2 + 4 * A * Cx / m0 with hK4'
+  set K1 : ℝ := (Bs + 1 / 3 + 8 * Aw) / m0 with hK1
+  set K2 : ℝ := (Bs + 1 / 3 + 8 * Aw) / m0 with hK2
+  set K3 : ℝ := 144 * A * Cx / m0 ^ 2 + 144 * A * Cx / m0 with hK3
+  set K4' : ℝ := 144 * A * Lm * Cx / m0 ^ 2 + 144 * A * Cx / m0 with hK4'
   set Kfin : ℝ := (K1 + K2 + K3 + K4') / 2 with hKfin
   have hKfin0 : 0 ≤ Kfin := by positivity
-  set η : ℝ := min (min (3 * m0 / (64 * (C1 + 1))) (m0 / (4 * (C1 + 1)))) (m0 / (4 * (Lm * Kd + 1))) with hη
+  set η : ℝ := min (min (m0 / (96 * (C1 + 1))) (m0 / (18 * (C1 + 1)))) (m0 / (18 * (Lm * Kd + 1))) with hη
   have hη0 : 0 < η := by
     have : 0 < Lm * Kd + 1 := by positivity
     exact lt_min (lt_min (by positivity) (by positivity)) (by positivity)
   obtain ⟨c2, hc2_1, hc2⟩ := FctSym.exists_rpow_neg_le (p := 3 / 4) (η := η) (by norm_num) hη0
-  refine ⟨2 * C1 / m0 + 3 * A / m0 + Kd + Kfin, max (max c1 c0s) (max 16 c2), by positivity, ?_, ?_⟩
+  refine ⟨9 * C1 / m0 + 19 * A / m0 + Kd + Kfin, max (max c1 c0s) (max 16 c2), by positivity, ?_, ?_⟩
   · exact (le_max_left 16 c2).trans (le_max_right _ _)
   intro ε c α s u τ R' hε hc hτD hK4τ hα hτs hs hu hτ hR'
   have hcc1 : c1 ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
@@ -103,10 +103,10 @@ lemma macCancel (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK
     have : t ^ 3 = c ^ (-(3 / 4 : ℝ)) := by
       rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
     rw [this]; exact hc2 c hcc2
-  have hη1 : η ≤ 3 * m0 / (64 * (C1 + 1)) := (min_le_left _ _).trans (min_le_left _ _)
-  have hη2 : η ≤ m0 / (4 * (C1 + 1)) := (min_le_left _ _).trans (min_le_right _ _)
-  have hη3 : η ≤ m0 / (4 * (Lm * Kd + 1)) := min_le_right _ _
-  have hs0 : 0 < s := lt_of_lt_of_le ht0 hτs
+  have hη1 : η ≤ m0 / (96 * (C1 + 1)) := (min_le_left _ _).trans (min_le_left _ _)
+  have hη2 : η ≤ m0 / (18 * (C1 + 1)) := (min_le_left _ _).trans (min_le_right _ _)
+  have hη3 : η ≤ m0 / (18 * (Lm * Kd + 1)) := min_le_right _ _
+  have hs0 : 0 < s := by linarith only [ht0, hτs]
   have hs8 : s ∈ Ioc (0 : ℝ) (1 / 8) := ⟨hs0, by linarith⟩
   -- the estimates at the saddle
   obtain ⟨he1, he2⟩ := hest (kindEps_disj kind hε) hcc1 hτD hK4τ hα hτs hs
@@ -127,27 +127,27 @@ lemma macCancel (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK
   have hM'pos : 0 < uctMderiv s := lt_of_lt_of_le (by positivity) hM'
   -- smallness constants
   have hC1p : 0 < C1 + 1 := by linarith
-  have k1 : 2 * C1 * t ^ 3 ≤ 3 / 32 * m0 := by
-    have h1 : t ^ 3 * (64 * (C1 + 1)) ≤ 3 * m0 := by
+  have k1 : 9 * C1 * t ^ 3 ≤ 3 / 32 * m0 := by
+    have h1 : t ^ 3 * (96 * (C1 + 1)) ≤ m0 := by
       have := ht3.trans hη1
       rwa [le_div_iff₀ (by positivity)] at this
     nlinarith only [h1, pow_pos ht0 3, hC10, hm0]
-  have k2 : 4 * C1 * t ^ 3 ≤ m0 := by
-    have h1 : t ^ 3 * (4 * (C1 + 1)) ≤ m0 := by
+  have k2 : 18 * C1 * t ^ 3 ≤ m0 := by
+    have h1 : t ^ 3 * (18 * (C1 + 1)) ≤ m0 := by
       have := ht3.trans hη2
       rwa [le_div_iff₀ (by positivity)] at this
     nlinarith only [h1, pow_pos ht0 3, hC10]
-  have k3 : 4 * Lm * Kd * t ^ 3 ≤ m0 := by
-    have h1 : t ^ 3 * (4 * (Lm * Kd + 1)) ≤ m0 := by
+  have k3 : 18 * Lm * Kd * t ^ 3 ≤ m0 := by
+    have h1 : t ^ 3 * (18 * (Lm * Kd + 1)) ≤ m0 := by
       have := ht3.trans hη3
       rwa [le_div_iff₀ (by positivity)] at this
     nlinarith only [h1, pow_pos ht0 3, mul_nonneg hLm0 hKd0]
-  have hDle : C1 * t ^ 4 * (s ^ 2 + t ^ 2 / s) ≤ 2 * C1 * t ^ 3 * s ^ 2 := by
+  have hDle : C1 * t ^ 4 * (s ^ 2 + t ^ 2 / s) ≤ 9 * C1 * t ^ 3 * s ^ 2 := by
     nlinarith only [mul_le_mul_of_nonneg_left (mono1 ht0 hτs ht1) hC10]
-  have hDle' : C1 * t ^ 4 * (s + t ^ 2 / s ^ 2) ≤ 2 * C1 * t ^ 3 * s := by
+  have hDle' : C1 * t ^ 4 * (s + t ^ 2 / s ^ 2) ≤ 9 * C1 * t ^ 3 * s := by
     nlinarith only [mul_le_mul_of_nonneg_left (mono2 ht0 hτs ht1) hC10]
   have hD32 : C1 * t ^ 4 * (s ^ 2 + t ^ 2 / s) ≤ 3 / 32 * m0t * s ^ 2 := by
-    have : 2 * C1 * t ^ 3 * s ^ 2 ≤ 3 / 32 * m0 * s ^ 2 := mul_le_mul_of_nonneg_right k1 (sq_nonneg s)
+    have : 9 * C1 * t ^ 3 * s ^ 2 ≤ 3 / 32 * m0 * s ^ 2 := mul_le_mul_of_nonneg_right k1 (sq_nonneg s)
     nlinarith only [mul_le_mul_of_nonneg_right hm0t' (by positivity : (0 : ℝ) ≤ 3 / 32 * s ^ 2), hDle, this]
   obtain ⟨hτ1, hτ2, hτd⟩ := htau hs0 hs he1 hD32
   rw [← hτ] at hτ1 hτ2 hτd
@@ -188,7 +188,7 @@ lemma macCancel (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK
       rwa [abs_sub_comm] at this
     · have := hLm hs8 hτ8 h
       rwa [abs_sub_comm τ s] at this
-  have hdle2 : |s - τ| ≤ 2 * Kd * t ^ 3 * s := by
+  have hdle2 : |s - τ| ≤ 9 * Kd * t ^ 3 * s := by
     refine hdle.trans ?_
     nlinarith only [mul_le_mul_of_nonneg_left (mono2 ht0 hτs ht1) hKd0]
   have hN_half : uctMderiv s / 2 ≤ uctMderiv τ := by
@@ -243,7 +243,7 @@ lemma macCancel (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK
   have hΔeq : stripDeltaCurv c θ τ = t ^ 4 / 2 * (iteratedDeriv 2 θ τ / uctMderiv τ - iteratedDeriv 1 θ τ / u) := by
     unfold stripDeltaCurv
     rw [← iteratedDeriv_one, hmτ, show 1 / (2 * c) = t ^ 4 / 2 by rw [← hcinv]; field_simp]
-  have hΔ : |stripDeltaCurv c θ τ| ≤ 3 * A / m0 * t ^ 3 := by
+  have hΔ : |stripDeltaCurv c θ τ| ≤ 19 * A / m0 * t ^ 3 := by
     rw [hΔeq]
     exact delta_size ht0 (by linarith only [hτ1, hτs]) hm0 hA0 hMτ' hMτ ha1τ ha2τ
   -- phase and Binet pieces at the saddle
@@ -326,29 +326,29 @@ lemma macCancel (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK
       rw [abs_le]; constructor <;> linarith
     exact key _ _ _ _ hX1b hX2b hc1b hc2b
   have hfin : t ^ 4 / 2 * (K1 + K2 + K3 + K4') = Kfin * t ^ 4 := by rw [hKfin]; ring
-  have hKle : Kfin ≤ 2 * C1 / m0 + 3 * A / m0 + Kd + Kfin := by
-    have : 0 ≤ 2 * C1 / m0 + 3 * A / m0 + Kd := by positivity
+  have hKle : Kfin ≤ 9 * C1 / m0 + 19 * A / m0 + Kd + Kfin := by
+    have : 0 ≤ 9 * C1 / m0 + 19 * A / m0 + Kd := by positivity
     linarith only [this]
   refine ⟨⟨hτ1, hτ2, ?_⟩, ⟨hu_half, hR_half, ?_, ?_, ?_⟩, ?_⟩
   · refine hdle.trans ?_
     have h5 : 0 ≤ t ^ 4 * (s + t ^ 2 / s ^ 2) := by positivity
-    have : Kd ≤ 2 * C1 / m0 + 3 * A / m0 + Kd + Kfin := by
-      have : 0 ≤ 2 * C1 / m0 + 3 * A / m0 + Kfin := by positivity
+    have : Kd ≤ 9 * C1 / m0 + 19 * A / m0 + Kd + Kfin := by
+      have : 0 ≤ 9 * C1 / m0 + 19 * A / m0 + Kfin := by positivity
       linarith only [this]
     nlinarith only [mul_le_mul_of_nonneg_right this h5]
   · refine hpp1.trans ?_
-    have : 2 * C1 / m0 ≤ 2 * C1 / m0 + 3 * A / m0 + Kd + Kfin := by
-      have : 0 ≤ 3 * A / m0 + Kd + Kfin := by positivity
+    have : 9 * C1 / m0 ≤ 9 * C1 / m0 + 19 * A / m0 + Kd + Kfin := by
+      have : 0 ≤ 19 * A / m0 + Kd + Kfin := by positivity
       linarith only [this]
     exact mul_le_mul_of_nonneg_right this (by positivity)
   · refine hqq1.trans ?_
-    have : 2 * C1 / m0 ≤ 2 * C1 / m0 + 3 * A / m0 + Kd + Kfin := by
-      have : 0 ≤ 3 * A / m0 + Kd + Kfin := by positivity
+    have : 9 * C1 / m0 ≤ 9 * C1 / m0 + 19 * A / m0 + Kd + Kfin := by
+      have : 0 ≤ 19 * A / m0 + Kd + Kfin := by positivity
       linarith only [this]
     exact mul_le_mul_of_nonneg_right this (by positivity)
   · refine hΔ.trans ?_
-    have : 3 * A / m0 ≤ 2 * C1 / m0 + 3 * A / m0 + Kd + Kfin := by
-      have : 0 ≤ 2 * C1 / m0 + Kd + Kfin := by positivity
+    have : 19 * A / m0 ≤ 9 * C1 / m0 + 19 * A / m0 + Kd + Kfin := by
+      have : 0 ≤ 9 * C1 / m0 + Kd + Kfin := by positivity
       linarith only [this]
     exact mul_le_mul_of_nonneg_right this (by positivity)
   · rw [abs_mul, abs_of_pos (by positivity : 0 < t ^ 4 / 2)]

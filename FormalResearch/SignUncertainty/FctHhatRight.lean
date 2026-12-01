@@ -31,7 +31,7 @@ theorem hhatRight {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) (w 
     ∃ C sB c₀ : ℝ, 0 ≤ C ∧ 0 < sB ∧ sB ≤ 1 / 10 ∧ 16 ≤ c₀ ∧
       ∀ {c L1 α s L : ℝ} {ρ : ℝ → ℝ}, c₀ ≤ c → hhatAdm h K4 c L1 α →
         |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sB → L = farRt .ce K4 (-1) c α s →
+        c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ sB → L = farRt .ce K4 (-1) c α s →
         ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) → (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) →
         (∀ τ, s / 8 < |τ - s| → ρ τ = 0) → (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
         ‖∫ τ in Ioi (0 : ℝ), ((cutR s ρ τ : ℝ) : ℂ) *

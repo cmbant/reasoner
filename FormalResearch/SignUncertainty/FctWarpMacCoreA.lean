@@ -130,10 +130,10 @@ lemma phaseInt_integrable (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ 
   rw [← mul_assoc]; exact this
 
 /-- `u = L - θ₁^ε/c > 0` for `L ≥ 3 δ_L`. -/
-lemma mac_u_pos : ∃ c₀ : ℝ, 32 ^ 4 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 3 * physDelta c ≤ L →
+lemma mac_u_pos : ∃ c₀ : ℝ, 32 ^ 4 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 3 / 4 * physDelta c ≤ L →
     0 < L - ctTheta1 ε / c := by
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound
-  obtain ⟨M, -, hM⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / (|Kθ| + 1)) (by norm_num) (by positivity)
+  obtain ⟨M, -, hM⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / (10 * (|Kθ| + 1))) (by norm_num) (by positivity)
   refine ⟨max (32 ^ 4) M, le_max_left _ _, fun {ε c L} hε hc hL => ?_⟩
   have hc32 : (32 : ℝ) ^ 4 ≤ c := (le_max_left _ _).trans hc
   have hMc : M ≤ c := (le_max_right _ _).trans hc
@@ -143,13 +143,13 @@ lemma mac_u_pos : ∃ c₀ : ℝ, 32 ^ 4 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 
   have hcq : 0 < c ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hc0 _
   have e : c⁻¹ = c ^ (-(1 / 2 : ℝ)) * c ^ (-(1 / 2 : ℝ)) := by
     rw [← Real.rpow_add hc0, ← Real.rpow_neg_one]; norm_num
-  have h1 : |ctTheta1 ε / c| ≤ c ^ (-(1 / 2 : ℝ)) := by
+  have h1 : |ctTheta1 ε / c| ≤ c ^ (-(1 / 2 : ℝ)) / 10 := by
     rw [div_eq_mul_inv, abs_mul, abs_of_pos (inv_pos.mpr hc0), e]
     have hK' : |ctTheta1 ε| ≤ |Kθ| := (hKθ ε).trans (le_abs_self _)
-    have h2 : |Kθ| * c ^ (-(1 / 2 : ℝ)) ≤ 1 := by
-      calc |Kθ| * c ^ (-(1 / 2 : ℝ)) ≤ |Kθ| * (1 / (|Kθ| + 1)) := mul_le_mul_of_nonneg_left hq (abs_nonneg _)
-        _ ≤ 1 := by
-          rw [← mul_div_assoc, div_le_one (by positivity)]; linarith only [abs_nonneg Kθ]
+    have h2 : |Kθ| * c ^ (-(1 / 2 : ℝ)) ≤ 1 / 10 := by
+      calc |Kθ| * c ^ (-(1 / 2 : ℝ)) ≤ |Kθ| * (1 / (10 * (|Kθ| + 1))) := mul_le_mul_of_nonneg_left hq (abs_nonneg _)
+        _ ≤ 1 / 10 := by
+          rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith only [abs_nonneg Kθ]
     nlinarith only [hK', h2, hcq, mul_le_mul_of_nonneg_right hK' hcq.le,
       mul_le_mul_of_nonneg_right h2 hcq.le, abs_nonneg (ctTheta1 ε)]
   have := (abs_le.mp h1).2
@@ -194,7 +194,11 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   have hc0 : 0 < c := by linarith only [hcA16, hcAc]
   set sm : ℝ := min sA (min sBL sBR) with hsmdef
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ)) with hτ₁
-  obtain ⟨s, ⟨hτs, hssa⟩, hsL⟩ := hexist hε hcSc hα hτsa hLs hL3
+  have hδ0' : 0 ≤ physDelta c := (uctM_pos (Real.rpow_pos_of_pos hc0 _)).le
+  obtain ⟨s, ⟨-, hssa⟩, hsL, himp⟩ := hexist hε hcSc hα
+    (by have := Real.rpow_pos_of_pos hc0 (-(1 / 4 : ℝ)); linarith only [hτsa, this]) hLs
+    (by linarith only [hL3, hδ0'])
+  have hτs : c ^ (-(1 / 4 : ℝ)) ≤ s := himp hL3
   have hssm : s ≤ sm := hssa.trans hsasm
   have hsA : s ≤ sA := hssm.trans (min_le_left _ _)
   have hsBL : s ≤ sBL := hssm.trans ((min_le_right _ _).trans (min_le_left _ _))
@@ -208,8 +212,12 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     apply hρ1
     have hs0 : 0 ≤ s := (lt_of_lt_of_le (Real.rpow_pos_of_pos hc0 _) hτs).le
     exact hτ.trans (mul_le_mul_of_nonneg_right hww hs0)
-  have hhL := hleft hε hcLc hL1 hα hτs hsBL hL' hL3 hu hρcd hρ01 hρw hρ0 hρb
-  have hhR := hright hε hcRc trivial hL1 hα hτs hsBR hL' hρcd hρ01 hρw hρ0 hρb
+  have hτs2 : c ^ (-(1 / 4 : ℝ)) ≤ 2 * s := by
+    have := Real.rpow_pos_of_pos hc0 (-(1 / 4 : ℝ))
+    linarith only [hτs, this]
+  have hδ0 : 0 ≤ physDelta c := (uctM_pos (Real.rpow_pos_of_pos hc0 _)).le
+  have hhL := hleft hε hcLc hL1 hα hτs2 hsBL hL' (by linarith only [hL3, hδ0]) hu hρcd hρ01 hρw hρ0 hρb
+  have hhR := hright hε hcRc trivial hL1 hα hτs2 hsBR hL' hρcd hρ01 hρw hρ0 hρb
   have hs0 : 0 < s := lt_of_lt_of_le (Real.rpow_pos_of_pos hc0 _) hτs
   have hfint := hint (L := L) hε hcIc trivial hL1 hα
   have hcLc' := cutL_contDiff hρcd hw0 hs0 hρw
@@ -257,7 +265,7 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   refine ⟨s, μ, hτs, hssa, hL', hμ, hμ16, hL24, hL8, ?_, ?_⟩
   · exact hL12
   · rw [hre]
-    have hu0 : 0 < u := by rw [hu]; exact hupos hε hcUc hL3
+    have hu0 : 0 < u := by rw [hu]; exact hupos hε hcUc (by linarith only [hL3, hδ0])
     have h3 : (CL + CR) * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹) + c ^ (-(3 / 2 : ℝ))) =
         CL * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹)) + CR * c ^ (-(3 / 2 : ℝ)) +
           (CR * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹)) + CL * c ^ (-(3 / 2 : ℝ))) := by ring

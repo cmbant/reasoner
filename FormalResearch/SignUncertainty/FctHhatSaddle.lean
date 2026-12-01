@@ -66,7 +66,7 @@ theorem hhatSaddle {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
     ∃ (sA c₀ w₁ K K' K'' : ℝ) (Kρ : ℕ → ℝ), 0 < sA ∧ sA ≤ 1 / 10 ∧ 16 ≤ c₀ ∧ 0 < w₁ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
       (∀ j, 0 ≤ Kρ j) ∧
       ∀ {c L1 α s : ℝ}, c₀ ≤ c → hhatAdm h K4 c L1 α → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sA →
+        c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ sA →
         π ^ 2 * s ^ 2 / 24 ≤ farRt StripKernelChoice.ce K4 (-1) c α s ∧ farRt StripKernelChoice.ce K4 (-1) c α s ≤ π ^ 2 * s ^ 2 / 8 ∧
         |farRt StripKernelChoice.ce K4 (-1) c α s - π ^ 2 * s ^ 2 / 12| ≤ θ0 * s ^ 2 ∧
         ∃ (ρ : ℝ → ℝ) (μ : ℝ), ContDiff ℝ ∞ ρ ∧ (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) ∧ (∀ τ, s / 8 < |τ - s| → ρ τ = 0) ∧
@@ -90,8 +90,8 @@ theorem hhatSaddle {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
   obtain ⟨M2, -, hM2⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / K4) (by norm_num)
     (by have : 0 < K4 := by linarith only [hK4]
         positivity)
-  have hη3 : 0 < min (1 / 4 : ℝ) (1 / (4 * (Az 0 + 1))) := lt_min (by norm_num) (by have := hAz0 0; positivity)
-  obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (3 / 4 : ℝ)) (η := min (1 / 4 : ℝ) (1 / (4 * (Az 0 + 1)))) (by norm_num) hη3
+  have hη3 : 0 < min (1 / 8 : ℝ) (1 / (8 * (Az 0 + 1))) := lt_min (by norm_num) (by have := hAz0 0; positivity)
+  obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (3 / 4 : ℝ)) (η := min (1 / 8 : ℝ) (1 / (8 * (Az 0 + 1)))) (by norm_num) hη3
   refine ⟨sG, max (max cG cA) (max cz (max M1 (max M2 M3))), w₁, K, K', K'', Kρ, hsG0, hsG1,
     hcG.trans ((le_max_left _ _).trans (le_max_left _ _)), hw₁, hK0, hK'0, hK''0, hKρ0, ?_⟩
   intro c L1 α s hc hadm hα hτs hs
@@ -101,7 +101,7 @@ theorem hhatSaddle {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
   have hc0 : 0 < c := by linarith only [hc16]
   have hc1 : 1 ≤ c := by linarith only [hc16]
   have hτ₁0 : 0 < c ^ (-(1 / 4 : ℝ)) := Real.rpow_pos_of_pos hc0 _
-  have hs0 : 0 < s := lt_of_lt_of_le hτ₁0 hτs
+  have hs0 : 0 < s := by linarith only [hτ₁0, hτs]
   have hsG : s ≤ sG := hs
   have hs10 : s ≤ 1 / 10 := hsG.trans hsG1
   have hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.ce).choose := hM1 c hM1c
@@ -117,22 +117,24 @@ theorem hhatSaddle {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
   set q : ℝ := c ^ (-(3 / 4 : ℝ)) with hq
   have hq0 : 0 < q := Real.rpow_pos_of_pos hc0 _
   have hqle := hM3 c hM3c
-  have hq4 : q ≤ 1 / 4 := hqle.trans (min_le_left _ _)
-  have hqA : q ≤ 1 / (4 * (Az 0 + 1)) := hqle.trans (min_le_right _ _)
+  have hq4 : q ≤ 1 / 8 := hqle.trans (min_le_left _ _)
+  have hqA : q ≤ 1 / (8 * (Az 0 + 1)) := hqle.trans (min_le_right _ _)
   have hcτ : c * c ^ (-(1 / 4 : ℝ)) * q = 1 := by
     rw [hq, ← Real.rpow_one_add' hc0.le (by norm_num), ← Real.rpow_add hc0]; norm_num
-  have hcs : q⁻¹ ≤ c * s := by
-    have h1 : c * c ^ (-(1 / 4 : ℝ)) ≤ c * s := mul_le_mul_of_nonneg_left hτs hc0.le
+  have hcs : q⁻¹ ≤ 2 * (c * s) := by
+    have h1 : c * c ^ (-(1 / 4 : ℝ)) ≤ c * (2 * s) := mul_le_mul_of_nonneg_left hτs hc0.le
     have h2 : c * c ^ (-(1 / 4 : ℝ)) = q⁻¹ := by
       exact eq_inv_of_mul_eq_one_left hcτ
     linarith only [h1, h2]
   have hcs4 : 4 ≤ c * s := by
-    have : 4 ≤ q⁻¹ := by
+    have : 8 ≤ q⁻¹ := by
       rw [le_inv_comm₀ (by norm_num) hq0]; linarith only [hq4]
     linarith only [this, hcs]
-  have hcsq : (c * s)⁻¹ ≤ q := by
+  have hcsq : (c * s)⁻¹ ≤ 2 * q := by
     have := inv_anti₀ (inv_pos.mpr hq0) hcs
-    simpa using this
+    have e : (2 * (c * s))⁻¹ = 2⁻¹ * (c * s)⁻¹ := by rw [mul_inv]
+    rw [e, inv_inv] at this
+    linarith only [this]
   have hcq : c⁻¹ ≤ q := by
     rw [hq, ← Real.rpow_neg_one]
     exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
@@ -142,14 +144,14 @@ theorem hhatSaddle {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKerne
     have h1 : c⁻¹ * s ^ 2 ≤ q := by
       calc c⁻¹ * s ^ 2 ≤ c⁻¹ * 1 := mul_le_mul_of_nonneg_left hs2 (inv_nonneg.mpr hc0.le)
         _ ≤ q := by rw [mul_one]; exact hcq
-    have h2 : c⁻¹ * s ^ 2 + (c * s)⁻¹ ≤ 2 * q := by linarith only [h1, hcsq]
+    have h2 : c⁻¹ * s ^ 2 + (c * s)⁻¹ ≤ 3 * q := by linarith only [h1, hcsq]
     have hA0' := hAz0 0
-    calc (c⁻¹ * s ^ 2 + (c * s)⁻¹) * Az 0 ≤ (2 * q) * Az 0 := mul_le_mul_of_nonneg_right h2 hA0'
-      _ ≤ 2 * (1 / (4 * (Az 0 + 1))) * Az 0 := by
+    calc (c⁻¹ * s ^ 2 + (c * s)⁻¹) * Az 0 ≤ (3 * q) * Az 0 := mul_le_mul_of_nonneg_right h2 hA0'
+      _ ≤ 3 * (1 / (8 * (Az 0 + 1))) * Az 0 := by
           have := mul_le_mul_of_nonneg_right hqA hA0'
           nlinarith only [this]
       _ ≤ 1 / 2 := by
-          rw [show 2 * (1 / (4 * (Az 0 + 1))) * Az 0 = Az 0 / (2 * (Az 0 + 1)) by field_simp; ring,
+          rw [show 3 * (1 / (8 * (Az 0 + 1))) * Az 0 = 3 * Az 0 / (8 * (Az 0 + 1)) by field_simp,
             div_le_iff₀ (by positivity)]
           nlinarith only [hA0']
   obtain ⟨h1, h2, h3, ρ, μ, hρcd, hρ01, hρ0, hρ1, hρd, hμ, hμl, hamp⟩ :=

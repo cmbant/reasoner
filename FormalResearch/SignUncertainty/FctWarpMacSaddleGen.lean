@@ -34,16 +34,17 @@ open FormalResearch.SignUncertainty.FctSym
 namespace FormalResearch.SignUncertainty
 
 /-- Arithmetic: `η = s⁴ + (1+K₄)(τ₁⁴ + τ₁⁶/s) ≤ 2 ε₁ s²`. -/
-lemma eta_le_aux {K4 τ₁ s ε₁ : ℝ} (hK4 : 1 ≤ K4) (hτ₁0 : 0 < τ₁) (hτs : τ₁ ≤ s) (hs10 : s ≤ 1 / 10)
-    (hs2 : s ^ 2 ≤ ε₁) (hτ₁sq : 2 * (1 + K4) * τ₁ ^ 2 ≤ ε₁) :
+lemma eta_le_aux {K4 τ₁ s ε₁ : ℝ} (hK4 : 1 ≤ K4) (hτ₁0 : 0 < τ₁) (hτs : τ₁ ≤ 2 * s) (hs10 : s ≤ 1 / 10)
+    (hs2 : s ^ 2 ≤ ε₁) (hτ₁sq : 20 * (1 + K4) * τ₁ ^ 2 ≤ ε₁) :
     s ^ 4 + (1 + K4) * (τ₁ ^ 4 + τ₁ ^ 6 / s) ≤ 2 * ε₁ * s ^ 2 := by
-  have hs0 : 0 < s := lt_of_lt_of_le hτ₁0 hτs
-  have hτs2 : τ₁ ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ hτ₁0.le hτs 2
-  have hτs4 : τ₁ ^ 4 ≤ s ^ 4 := pow_le_pow_left₀ hτ₁0.le hτs 4
-  have h1 : τ₁ ^ 4 ≤ τ₁ ^ 2 * s ^ 2 := by
+  have hs0 : 0 < s := by linarith only [hτ₁0, hτs]
+  have hτs2 : τ₁ ^ 2 ≤ 4 * s ^ 2 := by nlinarith only [pow_le_pow_left₀ hτ₁0.le hτs 2]
+  have hτs4 : τ₁ ^ 4 ≤ 16 * s ^ 4 := by nlinarith only [pow_le_pow_left₀ hτ₁0.le hτs 4]
+  have h1 : τ₁ ^ 4 ≤ 4 * (τ₁ ^ 2 * s ^ 2) := by
     calc τ₁ ^ 4 = τ₁ ^ 2 * τ₁ ^ 2 := by ring
-      _ ≤ τ₁ ^ 2 * s ^ 2 := mul_le_mul_of_nonneg_left hτs2 (sq_nonneg _)
-  have h2 : τ₁ ^ 6 / s ≤ τ₁ ^ 2 * s ^ 2 := by
+      _ ≤ τ₁ ^ 2 * (4 * s ^ 2) := mul_le_mul_of_nonneg_left hτs2 (sq_nonneg _)
+      _ = 4 * (τ₁ ^ 2 * s ^ 2) := by ring
+  have h2 : τ₁ ^ 6 / s ≤ 16 * (τ₁ ^ 2 * s ^ 2) := by
     rw [div_le_iff₀ hs0]
     have hs1 : s ≤ 1 := by linarith only [hs10]
     have hs4 : s ^ 4 ≤ s ^ 2 * s := by
@@ -51,16 +52,16 @@ lemma eta_le_aux {K4 τ₁ s ε₁ : ℝ} (hK4 : 1 ≤ K4) (hτ₁0 : 0 < τ₁)
       calc s ^ 4 = s ^ 2 * s ^ 2 := by ring
         _ ≤ s ^ 2 * s := mul_le_mul_of_nonneg_left this (sq_nonneg _)
     calc τ₁ ^ 6 = τ₁ ^ 2 * τ₁ ^ 4 := by ring
-      _ ≤ τ₁ ^ 2 * s ^ 4 := mul_le_mul_of_nonneg_left hτs4 (sq_nonneg _)
-      _ ≤ τ₁ ^ 2 * (s ^ 2 * s) := mul_le_mul_of_nonneg_left hs4 (sq_nonneg _)
-      _ = τ₁ ^ 2 * s ^ 2 * s := by ring
-  have h3 : (1 + K4) * (τ₁ ^ 4 + τ₁ ^ 6 / s) ≤ (1 + K4) * (2 * τ₁ ^ 2 * s ^ 2) :=
+      _ ≤ τ₁ ^ 2 * (16 * s ^ 4) := mul_le_mul_of_nonneg_left hτs4 (sq_nonneg _)
+      _ ≤ τ₁ ^ 2 * (16 * (s ^ 2 * s)) := mul_le_mul_of_nonneg_left (by linarith only [hs4]) (sq_nonneg _)
+      _ = 16 * (τ₁ ^ 2 * s ^ 2) * s := by ring
+  have h3 : (1 + K4) * (τ₁ ^ 4 + τ₁ ^ 6 / s) ≤ (1 + K4) * (20 * τ₁ ^ 2 * s ^ 2) :=
     mul_le_mul_of_nonneg_left (by linarith only [h1, h2]) (by linarith only [hK4])
   have h4 : s ^ 4 ≤ ε₁ * s ^ 2 := by
     calc s ^ 4 = s ^ 2 * s ^ 2 := by ring
       _ ≤ ε₁ * s ^ 2 := mul_le_mul_of_nonneg_right hs2 (sq_nonneg _)
-  have h5 : (1 + K4) * (2 * τ₁ ^ 2 * s ^ 2) ≤ ε₁ * s ^ 2 := by
-    have : (1 + K4) * (2 * τ₁ ^ 2 * s ^ 2) = (2 * (1 + K4) * τ₁ ^ 2) * s ^ 2 := by ring
+  have h5 : (1 + K4) * (20 * τ₁ ^ 2 * s ^ 2) ≤ ε₁ * s ^ 2 := by
+    have : (1 + K4) * (20 * τ₁ ^ 2 * s ^ 2) = (20 * (1 + K4) * τ₁ ^ 2) * s ^ 2 := by ring
     rw [this]
     exact mul_le_mul_of_nonneg_right hτ₁sq (sq_nonneg _)
   linarith only [h3, h4, h5]
@@ -71,7 +72,7 @@ theorem saddle_piece_gen (kind : StripKernelChoice) [KernelBandFacts kind] (K4 �
     ∃ (sA c₀ w₁ K K' K'' : ℝ) (Kρ : ℕ → ℝ), 0 < sA ∧ sA ≤ 1 / 10 ∧ 16 ≤ c₀ ∧ 0 < w₁ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
       (∀ j, 0 ≤ Kρ j) ∧
       ∀ {ε c α L1 s : ℝ}, kindEps kind ε → c₀ ≤ c → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sA →
+        c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ sA →
         π ^ 2 * s ^ 2 / 24 ≤ farRt kind K4 ε c α s ∧ farRt kind K4 ε c α s ≤ π ^ 2 * s ^ 2 / 8 ∧
         |farRt kind K4 ε c α s - π ^ 2 * s ^ 2 / 12| ≤ θ0 * s ^ 2 ∧
         ∃ (ρ : ℝ → ℝ) (μ : ℝ), ContDiff ℝ ∞ ρ ∧ (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) ∧ (∀ τ, s / 8 < |τ - s| → ρ τ = 0) ∧
@@ -129,10 +130,10 @@ theorem saddle_piece_gen (kind : StripKernelChoice) [KernelBandFacts kind] (K4 �
     (fct_comp_D_part1 kind).choose_spec.1
   obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := (fct_comp_D_part1 kind).choose)
     (by norm_num) hτD0
-  obtain ⟨M2, -, hM2⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := ε₁ / (2 * (1 + K4))) (by norm_num)
+  obtain ⟨M2, -, hM2⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := ε₁ / (20 * (1 + K4))) (by norm_num)
     (by positivity)
   have hμ₀0 : 0 < μ₀ := by linarith only [hμ₀]
-  obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := π ^ 2 / (16 * μ₀)) (by norm_num)
+  obtain ⟨M3, -, hM3⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := π ^ 2 / (128 * μ₀)) (by norm_num)
     (by positivity)
   refine ⟨sA, max (max 16 cH) (max M1 (max M2 M3)), w / 12, K, K', K'', Kρ, hsA0, hsA10,
     (le_max_left 16 cH).trans ((le_max_left _ _).trans (le_refl _)), by positivity, hK0, hK'0, hK''0, hKρ0, ?_⟩
@@ -148,20 +149,19 @@ theorem saddle_piece_gen (kind : StripKernelChoice) [KernelBandFacts kind] (K4 �
   have hτ₁2 : τ₁ ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     rw [hτ₁, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   have hτD : τ₁ ≤ (fct_comp_D_part1 kind).choose := hM1 c hM1c
-  have hτ₁sq : 2 * (1 + K4) * τ₁ ^ 2 ≤ ε₁ := by
+  have hτ₁sq : 20 * (1 + K4) * τ₁ ^ 2 ≤ ε₁ := by
     have := hM2 c hM2c
     rw [← hτ₁2] at this
-    have h1K : 0 < 2 * (1 + K4) := by linarith only [hK4]
+    have h1K : 0 < 20 * (1 + K4) := by linarith only [hK4]
     rw [le_div_iff₀ h1K] at this
     linarith only [this]
   have hK4τ : K4 * τ₁ ^ 2 ≤ 1 := by
     have h1 : 0 ≤ τ₁ ^ 2 := sq_nonneg _
     nlinarith only [hτ₁sq, hε₁1, h1, hK4]
-  have hs0 : 0 < s := lt_of_lt_of_le hτ₁0 hτs
+  have hs0 : 0 < s := by linarith only [hτ₁0, hτs]
   have hs10 : s ≤ 1 / 10 := hs.trans hsA10
   have hs2 : s ^ 2 ≤ ε₁ := by rw [← hsA2]; exact pow_le_pow_left₀ hs0.le hs 2
-  have hτs2 : τ₁ ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ hτ₁0.le hτs 2
-  have hτs4 : τ₁ ^ 4 ≤ s ^ 4 := pow_le_pow_left₀ hτ₁0.le hτs 4
+  have hτs2 : τ₁ ^ 2 ≤ 4 * s ^ 2 := by nlinarith only [pow_le_pow_left₀ hτ₁0.le hτs 2]
   -- the size of `η`
   set η : ℝ := s ^ 4 + (1 + K4) * (τ₁ ^ 4 + τ₁ ^ 6 / s) with hη
   have hη0 : 0 ≤ η := by positivity
@@ -232,7 +232,7 @@ theorem saddle_piece_gen (kind : StripKernelChoice) [KernelBandFacts kind] (K4 �
   have hτ₁1 : τ₁ ≤ 1 := by linarith only [hτs, hs10]
   set θG : ℝ := s ^ 2 + τ₁ ^ 2 + c⁻¹ with hθG
   have hθG0 : 0 ≤ θG := by positivity
-  have hcinv : c⁻¹ ≤ ε₁ := by
+  have hcinv : c⁻¹ ≤ 4 * ε₁ := by
     rw [← hτ₁4]
     have h1 : τ₁ ^ 4 ≤ τ₁ ^ 2 := by
       have : τ₁ ^ 2 ≤ 1 := by nlinarith only [hτ₁0, hτ₁1]
@@ -240,7 +240,7 @@ theorem saddle_piece_gen (kind : StripKernelChoice) [KernelBandFacts kind] (K4 �
         _ ≤ τ₁ ^ 2 * 1 := mul_le_mul_of_nonneg_left this (sq_nonneg _)
         _ = τ₁ ^ 2 := mul_one _
     linarith only [h1, hτs2, hs2]
-  have hθG_le : θG ≤ 3 * ε₁ := by rw [hθG]; linarith only [hs2, hτs2, hcinv]
+  have hθG_le : θG ≤ 9 * ε₁ := by rw [hθG]; linarith only [hs2, hτs2, hcinv]
   have hεA : ε₁ * A 0 ≤ 1 / 100 := by
     have h1 : A 0 ≤ S₀ := by
       have h2 := hH0 0; have h3 := hKf0 1
@@ -249,8 +249,8 @@ theorem saddle_piece_gen (kind : StripKernelChoice) [KernelBandFacts kind] (K4 �
     calc ε₁ * A 0 ≤ ε₁ * S₀ := mul_le_mul_of_nonneg_left h1 hε₁0.le
       _ = 1 / 100 := hε₁S
   have hθGA : θG * A 0 ≤ 1 / 2 := by
-    calc θG * A 0 ≤ (3 * ε₁) * A 0 := mul_le_mul_of_nonneg_right hθG_le (hA0 0)
-      _ = 3 * (ε₁ * A 0) := by ring
+    calc θG * A 0 ≤ (9 * ε₁) * A 0 := mul_le_mul_of_nonneg_right hθG_le (hA0 0)
+      _ = 9 * (ε₁ * A 0) := by ring
       _ ≤ 1 / 2 := by linarith only [hεA]
   have hθG1 : θG ≤ 1 := by linarith only [hθG_le, hε₁1]
   -- smallness for `saddle_normalised`
@@ -270,9 +270,9 @@ theorem saddle_piece_gen (kind : StripKernelChoice) [KernelBandFacts kind] (K4 �
     calc ε₁ * Kf 1 ≤ ε₁ * S₀ := mul_le_mul_of_nonneg_left h1 hε₁0.le
       _ = 1 / 100 := hε₁S
   have hδΛ : (δF + θG) * Λ ≤ 1 := by
-    have h1 : δF + θG ≤ 8 * ε₁ := by linarith only [hδF5, hθG_le]
-    calc (δF + θG) * Λ ≤ (8 * ε₁) * Λ := mul_le_mul_of_nonneg_right h1 (by linarith only [hΛ])
-      _ = 8 * (ε₁ * Λ) := by ring
+    have h1 : δF + θG ≤ 14 * ε₁ := by linarith only [hδF5, hθG_le]
+    calc (δF + θG) * Λ ≤ (14 * ε₁) * Λ := mul_le_mul_of_nonneg_right h1 (by linarith only [hΛ])
+      _ = 14 * (ε₁ * Λ) := by ring
       _ ≤ 1 := by linarith only [hεΛ]
   have hδK : δF * Kf 1 ≤ 1 / 2 := by
     calc δF * Kf 1 ≤ (5 * ε₁) * Kf 1 := mul_le_mul_of_nonneg_right hδF5 (hKf0 1)
@@ -295,20 +295,22 @@ theorem saddle_piece_gen (kind : StripKernelChoice) [KernelBandFacts kind] (K4 �
       _ ≤ c * s * (L * (2 + deriv F 1)) := mul_le_mul_of_nonneg_left h1 h2
       _ = μ := by rw [hμ]; ring
   have hμ₀μ : μ₀ ≤ μ := by
-    have h1 : τ₁ ≤ π ^ 2 / (16 * μ₀) := hM3 c hM3c
-    have h2 : μ₀ * (16 * τ₁) ≤ π ^ 2 := by
+    have h1 : τ₁ ≤ π ^ 2 / (128 * μ₀) := hM3 c hM3c
+    have h2 : μ₀ * (128 * τ₁) ≤ π ^ 2 := by
       rw [le_div_iff₀ (by positivity)] at h1; linarith only [h1]
     have h3 : 1 ≤ c * τ₁ ^ 4 := by rw [hτ₁4]; field_simp; exact le_refl _
     have h4 : c * τ₁ ^ 3 * τ₁ = 1 := by
       have : c * τ₁ ^ 4 = 1 := by rw [hτ₁4]; field_simp
       linarith only [this, show c * τ₁ ^ 3 * τ₁ = c * τ₁ ^ 4 by ring]
-    have h5 : c * τ₁ ^ 3 ≤ c * s ^ 3 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hτ₁0.le hτs 3) hc0.le
-    have h6 : μ₀ * 16 ≤ π ^ 2 * (c * τ₁ ^ 3) := by
-      have h7 : μ₀ * (16 * τ₁) * (c * τ₁ ^ 3) ≤ π ^ 2 * (c * τ₁ ^ 3) :=
+    have h5 : c * τ₁ ^ 3 ≤ 8 * (c * s ^ 3) := by
+      have := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hτ₁0.le hτs 3) hc0.le
+      nlinarith only [this]
+    have h6 : μ₀ * 128 ≤ π ^ 2 * (c * τ₁ ^ 3) := by
+      have h7 : μ₀ * (128 * τ₁) * (c * τ₁ ^ 3) ≤ π ^ 2 * (c * τ₁ ^ 3) :=
         mul_le_mul_of_nonneg_right h2 (by positivity)
-      have : μ₀ * (16 * τ₁) * (c * τ₁ ^ 3) = μ₀ * 16 * (c * τ₁ ^ 3 * τ₁) := by ring
+      have : μ₀ * (128 * τ₁) * (c * τ₁ ^ 3) = μ₀ * 128 * (c * τ₁ ^ 3 * τ₁) := by ring
       rw [this, h4, mul_one] at h7; exact h7
-    have h8 : π ^ 2 * (c * τ₁ ^ 3) ≤ π ^ 2 * (c * s ^ 3) := mul_le_mul_of_nonneg_left h5 (by positivity)
+    have h8 : π ^ 2 * (c * τ₁ ^ 3) ≤ π ^ 2 * (8 * (c * s ^ 3)) := mul_le_mul_of_nonneg_left h5 (by positivity)
     have : μ₀ ≤ π ^ 2 * c * s ^ 3 / 16 := by linarith only [h6, h8]
     linarith only [this, hμlow]
   have hμ0 : 0 < μ := by linarith only [hμ₀μ, hμ₀0]

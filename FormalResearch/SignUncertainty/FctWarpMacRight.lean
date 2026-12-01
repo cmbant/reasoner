@@ -32,8 +32,8 @@ open FormalResearch.SignUncertainty.FctSym FormalResearch.SignUncertainty.FctEdg
 
 namespace FormalResearch.SignUncertainty
 
-lemma macRight_arith {c s L r : ℝ} (hc : 1 ≤ c) (hτs : c ^ (-(1 / 4 : ℝ)) ≤ s) (hL : 0.8 * s ^ 2 ≤ L) (hr : s ≤ r) :
-    ((c * L) ^ 81)⁻¹ * r ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ)) ≤ 2 ^ 81 * c ^ (-(3 / 2 : ℝ)) := by
+lemma macRight_arith {c s L r : ℝ} (hc : 1 ≤ c) (hτs : c ^ (-(1 / 4 : ℝ)) ≤ 2 * s) (hL : 0.8 * s ^ 2 ≤ L) (hr : s ≤ r) :
+    ((c * L) ^ 81)⁻¹ * r ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ)) ≤ 10 ^ 81 * c ^ (-(3 / 2 : ℝ)) := by
   have hc0 : 0 < c := by linarith only [hc]
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ)) with hτ₁
   have hτ₁0 : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
@@ -42,39 +42,47 @@ lemma macRight_arith {c s L r : ℝ} (hc : 1 ≤ c) (hτs : c ^ (-(1 / 4 : ℝ))
   have hS : c * c ^ (-(1 / 2 : ℝ)) = c ^ (1 / 2 : ℝ) := by
     rw [← Real.rpow_one_add' hc0.le (by norm_num)]; norm_num
   have hS0 : 0 < c ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos hc0 _
-  have hs0 : 0 < s := lt_of_lt_of_le hτ₁0 hτs
-  have hcL : 4 / 5 * c ^ (1 / 2 : ℝ) ≤ c * L := by
-    have h1 : τ₁ ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ hτ₁0.le hτs 2
+  have hs0 : 0 < s := by linarith only [hτ₁0, hτs]
+  have hcL : 1 / 5 * c ^ (1 / 2 : ℝ) ≤ c * L := by
+    have h1 : τ₁ ^ 2 ≤ 4 * s ^ 2 := by nlinarith only [pow_le_pow_left₀ hτ₁0.le hτs 2]
     rw [← hS, ← hτ₁2]
     nlinarith only [hL, h1, hc0, mul_le_mul_of_nonneg_left h1 hc0.le]
   have hr0 : 0 < r := lt_of_lt_of_le hs0 hr
-  have h1 : ((c * L) ^ 81)⁻¹ ≤ (5 / 4) ^ 81 * ((c ^ (1 / 2 : ℝ)) ^ 81)⁻¹ := by
-    have h2 : (4 / 5 * c ^ (1 / 2 : ℝ)) ^ 81 ≤ (c * L) ^ 81 := pow_le_pow_left₀ (by positivity) hcL 81
+  have h1 : ((c * L) ^ 81)⁻¹ ≤ 5 ^ 81 * ((c ^ (1 / 2 : ℝ)) ^ 81)⁻¹ := by
+    have h2 : (1 / 5 * c ^ (1 / 2 : ℝ)) ^ 81 ≤ (c * L) ^ 81 := pow_le_pow_left₀ (by positivity) hcL 81
     have h3 := inv_anti₀ (by positivity) h2
     refine h3.trans (le_of_eq ?_)
     rw [mul_pow, mul_inv]
     congr 1
     rw [← inv_pow]; norm_num
-  have h4 : r ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ)) ≤ τ₁ ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ)) :=
-    Real.rpow_le_rpow_of_nonpos hτ₁0 (hτs.trans hr) (by norm_num)
-  have h5 : τ₁ ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ)) = c ^ (161 / 8 : ℝ) := by
-    rw [hτ₁, ← Real.rpow_mul hc0.le]; norm_num
+  have h4 : r ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ)) ≤ (τ₁ / 2) ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ)) :=
+    Real.rpow_le_rpow_of_nonpos (by positivity) (by linarith only [hτs, hr]) (by norm_num)
+  have h5 : (τ₁ / 2) ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ)) ≤ 2 ^ 81 * c ^ (161 / 8 : ℝ) := by
+    rw [Real.div_rpow hτ₁0.le (by norm_num), div_eq_mul_inv, hτ₁, ← Real.rpow_mul hc0.le]
+    have e1 : c ^ (-(1 / 4 : ℝ) * ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ))) = c ^ (161 / 8 : ℝ) := by norm_num
+    rw [e1]
+    have e2 : ((2 : ℝ) ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ)))⁻¹ ≤ 2 ^ 81 := by
+      rw [← Real.rpow_neg (by norm_num)]
+      calc (2 : ℝ) ^ (-((1 / 2 : ℝ) - ((81 : ℕ) : ℝ))) ≤ 2 ^ ((81 : ℕ) : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+        _ = 2 ^ 81 := Real.rpow_natCast 2 81
+    have hp : 0 ≤ c ^ (161 / 8 : ℝ) := Real.rpow_nonneg hc0.le _
+    nlinarith only [e2, hp]
   have h6 : ((c ^ (1 / 2 : ℝ)) ^ 81)⁻¹ = c ^ (-(81 / 2 : ℝ)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le, ← Real.rpow_neg hc0.le]; norm_num
   have h7 : c ^ (-(81 / 2 : ℝ)) * c ^ (161 / 8 : ℝ) ≤ c ^ (-(3 / 2 : ℝ)) := by
     rw [← Real.rpow_add hc0]
     exact Real.rpow_le_rpow_of_exponent_le hc (by norm_num)
-  have h8 : (5 / 4 : ℝ) ^ 81 ≤ 2 ^ 81 := pow_le_pow_left₀ (by norm_num) (by norm_num) 81
+  have h8 : (5 : ℝ) ^ 81 * 2 ^ 81 = 10 ^ 81 := by rw [← mul_pow]; norm_num
   have hn1 : 0 ≤ ((c * L) ^ 81)⁻¹ := by
     have : 0 < L := by nlinarith only [hL, sq_nonneg s, hs0]
     positivity
   calc ((c * L) ^ 81)⁻¹ * r ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ))
-      ≤ ((5 / 4) ^ 81 * ((c ^ (1 / 2 : ℝ)) ^ 81)⁻¹) * c ^ (161 / 8 : ℝ) := by
-        rw [← h5]
-        exact mul_le_mul h1 h4 (Real.rpow_nonneg hr0.le _) (by positivity)
-    _ = (5 / 4) ^ 81 * (c ^ (-(81 / 2 : ℝ)) * c ^ (161 / 8 : ℝ)) := by rw [h6]; ring
-    _ ≤ 2 ^ 81 * c ^ (-(3 / 2 : ℝ)) := by
-        exact mul_le_mul h8 h7 (by positivity) (by positivity)
+      ≤ (5 ^ 81 * ((c ^ (1 / 2 : ℝ)) ^ 81)⁻¹) * (2 ^ 81 * c ^ (161 / 8 : ℝ)) :=
+        mul_le_mul h1 (h4.trans h5) (Real.rpow_nonneg hr0.le _) (by positivity)
+    _ = (5 ^ 81 * 2 ^ 81) * (c ^ (-(81 / 2 : ℝ)) * c ^ (161 / 8 : ℝ)) := by rw [h6]; ring
+    _ ≤ 10 ^ 81 * c ^ (-(3 / 2 : ℝ)) := by
+        rw [h8]; exact mul_le_mul_of_nonneg_left h7 (by positivity)
 
 set_option maxHeartbeats 3200000 in
 theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (adm : ℝ → ℝ → ℝ → ℝ → Prop) (hamp : EdgeAmpFamily kind 81 adm amp) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 48) (Kρ : ℕ → ℝ)
@@ -82,7 +90,7 @@ theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ �
     ∃ C sB c₀ : ℝ, 0 ≤ C ∧ 0 < sB ∧ sB ≤ 1 / 10 ∧ 16 ≤ c₀ ∧
       ∀ {ε c L1 α s L : ℝ} {ρ : ℝ → ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → adm K4 c L1 α →
         |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-        c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sB → L = farRt kind K4 ε c α s →
+        c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ sB → L = farRt kind K4 ε c α s →
         ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) → (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) →
         (∀ τ, s / 8 < |τ - s| → ρ τ = 0) → (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
         ‖∫ τ in Ioi (0 : ℝ), ((cutR s ρ τ : ℝ) : ℂ) *
@@ -108,7 +116,7 @@ theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ �
     have : 0 ≤ ∑ j ∈ range (81 + 1), ((9 / 8 : ℝ) ^ j * (Kρ j + 1)) :=
       Finset.sum_nonneg fun j _ => by have := hKρ j; positivity
     positivity
-  refine ⟨Chs * A' * 2 ^ 81, sB, max (max (max cA cD) (max cR cG)) (max M1 (max M2 M3)), by positivity, hsB0, hsB1,
+  refine ⟨Chs * A' * 10 ^ 81, sB, max (max (max cA cD) (max cR cG)) (max M1 (max M2 M3)), by positivity, hsB0, hsB1,
     le_trans hcA16 (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))), ?_⟩
   intro ε c L1 α s L ρ hε hc hadm hL1 hα hτs hsB' hL hρcd hρ01 hρ1 hρ0 hρb
   simp only [max_le_iff] at hc
@@ -140,7 +148,7 @@ theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ �
     rw [e] at h3
     have hp : 0 ≤ c ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hc0'.le _
     nlinarith only [h3, h2, hp, mul_nonneg hp (sub_nonneg.mpr h2)]
-  have hs0 : 0 < s := lt_of_lt_of_le hτ₁0 hτs
+  have hs0 : 0 < s := by linarith only [hτ₁0, hτs]
   have hs1 : s ≤ 1 / 10 := hsB'.trans hsB1
   obtain ⟨⟨hL08, hL084⟩, -, hright⟩ := hgeo hε hcGc hα hτs hsB'
   rw [← hL] at hL08 hL084 hright
@@ -246,8 +254,8 @@ theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ �
   have hA := macRight_arith (L := L) hc1' hτs hL08 (le_refl s |>.trans (by nlinarith only [hs0, hw0] : s ≤ s * (1 + w)))
   calc Chs * A' * ((c * L) ^ 81)⁻¹ * (s * (1 + w)) ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ))
       = Chs * A' * (((c * L) ^ 81)⁻¹ * (s * (1 + w)) ^ ((1 / 2 : ℝ) - ((81 : ℕ) : ℝ))) := by ring
-    _ ≤ Chs * A' * (2 ^ 81 * c ^ (-(3 / 2 : ℝ))) := mul_le_mul_of_nonneg_left hA (by positivity)
-    _ = Chs * A' * 2 ^ 81 * c ^ (-(3 / 2 : ℝ)) := by ring
+    _ ≤ Chs * A' * (10 ^ 81 * c ^ (-(3 / 2 : ℝ))) := mul_le_mul_of_nonneg_left hA (by positivity)
+    _ = Chs * A' * 10 ^ 81 * c ^ (-(3 / 2 : ℝ)) := by ring
 
 /-- info: 'FormalResearch.SignUncertainty.macRight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

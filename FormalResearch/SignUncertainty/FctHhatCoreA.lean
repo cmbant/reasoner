@@ -34,9 +34,9 @@ set_option maxHeartbeats 3200000 in
 theorem hhatCoreA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     ∃ C sm c₀ K K' K'' : ℝ, 0 ≤ C ∧ 0 < sm ∧ sm ≤ 1 / 10 ∧ 1048576 ≤ c₀ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
       ∀ {c L1 α L u sa : ℝ}, c₀ ≤ c → hhatAdm h K4 c L1 α → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
-        |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 3 * physDelta c ≤ L → c ^ (-(1 / 4 : ℝ)) ≤ sa → sa ≤ sm →
+        |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 3 / 4 * physDelta c ≤ L → c ^ (-(1 / 4 : ℝ)) ≤ 2 * sa → sa ≤ sm →
         L ≤ farRt StripKernelChoice.ce K4 (-1) c α sa → u = L - ctTheta1 (-1) / c →
-        ∃ s μ : ℝ, c ^ (-(1 / 4 : ℝ)) ≤ s ∧ s ≤ sa ∧ L = farRt StripKernelChoice.ce K4 (-1) c α s ∧
+        ∃ s μ : ℝ, c ^ (-(1 / 4 : ℝ)) ≤ 2 * s ∧ s ≤ sa ∧ L = farRt StripKernelChoice.ce K4 (-1) c α s ∧
           μ = c * s ^ 2 * deriv (farRt StripKernelChoice.ce K4 (-1) c α) s ∧ π ^ 2 * c * s ^ 3 / 16 ≤ μ ∧
           π ^ 2 * s ^ 2 / 24 ≤ L ∧ L ≤ π ^ 2 * s ^ 2 / 8 ∧ |L - π ^ 2 * s ^ 2 / 12| ≤ 1 * s ^ 2 ∧
           Real.sqrt π * ((c * u) ^ (-(1 / 2 : ℝ)) * Real.exp (-u)) * (1 - 5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ)) -
@@ -69,7 +69,8 @@ theorem hhatCoreA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   have hc0 : 0 < c := by linarith only [hcA16, hcAc]
   set sm : ℝ := min sA (min sBL sBR) with hsmdef
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ)) with hτ₁
-  obtain ⟨s, ⟨hτs, hssa⟩, hsL⟩ := hexist (Or.inr rfl) hcSc hα hτsa hLs hL3
+  obtain ⟨s, ⟨hτs', hssa⟩, hsL, -⟩ := hexist (Or.inr rfl) hcSc hα hτsa hLs hL3
+  have hτs : c ^ (-(1 / 4 : ℝ)) ≤ 2 * s := by linarith only [hτs']
   have hssm : s ≤ sm := hssa.trans hsasm
   have hsA : s ≤ sA := hssm.trans (min_le_left _ _)
   have hsBL : s ≤ sBL := hssm.trans ((min_le_right _ _).trans (min_le_left _ _))
@@ -81,11 +82,11 @@ theorem hhatCoreA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   have hρw : ∀ τ, |τ - s| ≤ w * s → ρ τ = 1 := by
     intro τ hτ
     apply hρ1
-    have hs0 : 0 ≤ s := (lt_of_lt_of_le (Real.rpow_pos_of_pos hc0 _) hτs).le
+    have hs0 : 0 ≤ s := by have := Real.rpow_pos_of_pos hc0 (-(1 / 4 : ℝ)); linarith only [hτs, this]
     exact hτ.trans (mul_le_mul_of_nonneg_right hww hs0)
   have hhL := hleft hadm hcLc hL1 hα hτs hsBL hL' hL3 hu hρcd hρ01 hρw hρ0 hρb
   have hhR := hright hcRc hadm hL1 hα hτs hsBR hL' hρcd hρ01 hρw hρ0 hρb
-  have hs0 : 0 < s := lt_of_lt_of_le (Real.rpow_pos_of_pos hc0 _) hτs
+  have hs0 : 0 < s := by have := Real.rpow_pos_of_pos hc0 (-(1 / 4 : ℝ)); linarith only [hτs, this]
   have hfint := hint (L := L) hcIc hadm hL1 hα
   have hcLc' := cutL_contDiff hρcd hw0 hs0 hρw
   have hcRc' := cutR_contDiff hρcd hw0 hs0 hρw

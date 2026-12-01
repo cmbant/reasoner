@@ -121,8 +121,8 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelC
   set R' : ℝ := deriv (farRt StripKernelChoice.star K4 ε c α) s with hR'
   set τ : ℝ := tau0 u with hτdef
   obtain ⟨⟨hτ1, hτ2, hd⟩, ⟨hu_half, hR_half, hpM, hqM, hΔ⟩, hcan⟩ :=
-    hcancel hε hcK' hτD hK4t hαb hτs hs10 hudef hτdef hR'
-  obtain ⟨hu0, hR0, hratioA⟩ := hratio hε hcR' hL1b hτD hK4t hαb hτs (hssa.trans hsa_sR) hudef hτdef hR'
+    hcancel hε hcK' hτD hK4t hαb (by linarith only [hτs, hs0]) hs10 hudef hτdef hR'
+  obtain ⟨hu0, hR0, hratioA⟩ := hratio hε hcR' hL1b hτD hK4t hαb (by linarith only [hτs, hs0]) (hssa.trans hsa_sR) hudef hτdef hR'
   obtain ⟨hN1, hN3, -⟩ := hzeta hcZ hL1b hs0 (hssa.trans hsa_sZ) hτ1 hτ2
   have hMpos : 0 < uctM s := uctM_pos hs0
   have hM'pos : 0 < uctMderiv s := uctMderiv_pos hs0
@@ -186,7 +186,7 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelC
       mul_le_mul_of_nonneg_right (by linarith only [hKt0]) hq.le
     nlinarith only [this, hq2, hs3, hpi9]
   have hBk := hmuB (c := c) (s := s) (t := t) (L := L) (u := u) (R' := R') (M := uctM s) (M' := uctMderiv s)
-    (μ := μ) (e := e) (W := (KL + 1) * s ^ 6) hc0 ht0 hct hτs hs10 hL24 hL8 hμ hμ16 hu0 hR0 hMpos hM'pos he0 he40 heK h1 h2 h3 h4
+    (μ := μ) (e := e) (W := (KL + 1) * s ^ 6) hc0 ht0 hct (by linarith only [hτs, hs0]) hs10 hL24 hL8 hμ hμ16 hu0 hR0 hMpos hM'pos he0 he40 heK h1 h2 h3 h4
     (by positivity) (by
       have : 0 ≤ (KL + 1) * (t ^ 4 * s ^ 2 + t ^ 4 / s) := by positivity
       nlinarith only [this])
