@@ -22,7 +22,9 @@ theorem window_multiplier_bounds :
       c₀ ≤ c → 0 < delta P c → delta P c < 1 / 4 →
       ∀ x ∈ Icc (xiStar - rs) (xiStar + 1),
         DifferentiableAt ℝ (windowPhysicalMultiplier P c) x ∧
-        |windowPhysicalMultiplier P c x| ≤ K / c ∧ |deriv (windowPhysicalMultiplier P c) x| ≤ K / c := by
+        |windowPhysicalMultiplier P c x| ≤ K / c ∧ |deriv (windowPhysicalMultiplier P c) x| ≤ K / c ∧
+        DifferentiableAt ℝ (psiDelta (delta P c)) (langerTau x) ∧ DifferentiableAt ℝ langerTau x ∧
+        1 + c⁻¹ * deriv (psiDelta (delta P c)) (langerTau x) ≠ 0 := by
   obtain ⟨τ0, M, hτ0, hM, hψ⟩ := UpperE7.psiDelta_d2
   obtain ⟨ρ, hρ, hρξ, hnear⟩ := UpperE7.langerTau_near_tip (half_pos hτ0)
   have hξ := xiStar_pos
@@ -97,7 +99,7 @@ theorem window_multiplier_bounds :
           deriv langerTau x))) / q x ^ 2) x := by
     unfold windowPhysicalMultiplier
     exact hHd
-  refine ⟨hHd'.differentiableAt, ?_, ?_⟩
+  refine ⟨hHd'.differentiableAt, ?_, ?_, hψ0, hτd.differentiableAt, hqpos.ne'⟩
   · -- value
     have hform : windowPhysicalMultiplier P c x =
         (windowCardyRelative c x - c⁻¹ * deriv (psiDelta (delta P c)) (langerTau x)) / q x := by
