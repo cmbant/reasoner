@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HeightUp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Close
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Tiny
 
 /-!
 # FIVE-U package E6, step 5c(iii): the width data of the true comb `ε'`
@@ -75,10 +76,6 @@ theorem comb_theta (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K0 : �
   refine hcost.trans ?_
   rw [hK]; nlinarith only [hT0, hKθ, hKn, hCη, mul_nonneg hKn hCη, mul_nonneg hKθ hCη, mul_nonneg hT0 (mul_nonneg hKn hCη),
       mul_nonneg hT0 (mul_nonneg hKθ hCη)]
-
-lemma eta_nonneg (P : UpperParams) (c : ℝ) (k : ℕ) : 0 ≤ eta P c k := by
-  unfold eta etaOfCoshm1
-  exact div_nonneg (Real.arcosh_nonneg (by linarith [le_max_right (coshm1 P c k) 0])) (by positivity)
 
 set_option maxHeartbeats 1000000 in
 /-- **The true comb has the comparison widths** (`C = C(P)`): for `k > N_split/2`,
