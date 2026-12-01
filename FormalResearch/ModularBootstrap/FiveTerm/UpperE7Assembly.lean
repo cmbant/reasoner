@@ -42,7 +42,10 @@ theorem e7_assembly : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : 
       ∃ E : ℝ → ℝ, Continuous E ∧
         (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c →
           uProf P c d x * Real.exp (c * Lfun x) = prefE7 P c d x * Real.exp (tipE7 c x + E x)) ∧
-        ∃ Z : Set ℝ, Z.Finite ∧
+        ∃ Z : Set ℝ, Z.Finite ∧ xiStar ∉ Z ∧
+          (∀ x : ℝ, xiStar ≤ x → x ≤ xsplit P.toCutoffParams c → x ∉ Z →
+            (∀ k : ℕ, 1 ≤ k → -(kappaComb * sigmaHat P.toCutoffParams c x) ≠ airyZero k) ∧
+            ∀ m : ℕ, 2 ≤ m → m ≤ Nsplit P.toCutoffParams c → x ≠ chiTilde P.toCutoffParams c (m : ℝ)) ∧
           (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → x ∉ Z →
             E x - Esm2 P c d x = ∑ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), XiDet P c k x) ∧
           ∀ Esm : ℝ → ℝ, Continuous Esm → (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → Esm x = Esm2 P c d x) →
@@ -195,10 +198,6 @@ theorem e7_assembly : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : 
     unfold Esm2
     have hEx := hEw x hx1 hx2
     linarith [key, hEx]
-  refine ⟨Z, hZfin, hid, fun Esm hEsmc hEsm => ?_⟩
-  have hXi : ∀ x : ℝ, lo ≤ x → x ≤ (xsplit P.toCutoffParams c) → x ∉ Z →
-      E x - Esm x = ∑ k ∈ Finset.Icc 2 (2 * (Nsplit P.toCutoffParams c)), XiDet P c k x := fun x h1 h2 h3 => by
-    rw [hEsm x h1 h2]; exact hid x h1 h2 h3
   have hξmem : xiStar ∈ Icc lo (xsplit P.toCutoffParams c) := ⟨hlo2, by linarith⟩
   have hξZ : xiStar ∉ Z := by
     intro hZm
@@ -225,6 +224,27 @@ theorem e7_assembly : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : 
       have hd' := abs_le.mp hd
       rw [abs_of_neg (by linarith [this.2, hd'.1, hd'.2])] at h1
       linarith [this.1, hd'.1, hd'.2]
+  have hZdesc : ∀ x : ℝ, xiStar ≤ x → x ≤ xsplit P.toCutoffParams c → x ∉ Z →
+      (∀ k : ℕ, 1 ≤ k → -(kappaComb * sigmaHat P.toCutoffParams c x) ≠ airyZero k) ∧
+      ∀ m : ℕ, 2 ≤ m → m ≤ Nsplit P.toCutoffParams c → x ≠ chiTilde P.toCutoffParams c (m : ℝ) := by
+    intro x hx1 hx2 hxZ
+    refine ⟨fun k hk heq => ?_, fun m hm hmN hxm => hxZ (Or.inl (Or.inl ?_))⟩
+    · by_cases hkN : k ≤ Nsplit P.toCutoffParams c
+      · refine hxZ (Or.inl (Or.inr ?_))
+        simp only [mem_iUnion, Finset.coe_Icc, mem_Icc]
+        refine ⟨k, ⟨hk, hkN⟩, ⟨by linarith, hx2⟩, ?_⟩
+        rw [eq_div_iff hκ.ne']
+        linarith [mul_comm kappaComb (sigmaHat P.toCutoffParams c x)]
+      · push Not at hkN
+        have h1 := hgeU x ⟨by linarith, hx2⟩
+        have h2 := airyZero_lt_of_lt (by omega : 1 ≤ Nsplit P.toCutoffParams c) hkN
+        linarith
+    · simp only [Finset.coe_image, Finset.coe_Icc, mem_image, mem_Icc]
+      exact ⟨m, ⟨hm, by omega⟩, hxm.symm⟩
+  refine ⟨Z, hZfin, hξZ, hZdesc, hid, fun Esm hEsmc hEsm => ?_⟩
+  have hXi : ∀ x : ℝ, lo ≤ x → x ≤ (xsplit P.toCutoffParams c) → x ∉ Z →
+      E x - Esm x = ∑ k ∈ Finset.Icc 2 (2 * (Nsplit P.toCutoffParams c)), XiDet P c k x := fun x h1 h2 h3 => by
+    rw [hEsm x h1 h2]; exact hid x h1 h2 h3
   constructor
   · rw [hXi xiStar hlo2 (by linarith) hξZ]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ((h2N c hc12' hH.1 hH.2.1 hH.2.2).trans ?_)
