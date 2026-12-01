@@ -219,6 +219,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6RatioSharp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ExpAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleB
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ExpAssembly
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6PhaseMc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis
