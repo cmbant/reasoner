@@ -337,6 +337,26 @@ lemma airyFK_c1_ext {K : ℕ} (hK : 1 ≤ K) {Ω : Set ℝ}
   apply hx
   rw [← hn]; exact airyAi_airyZero n
 
+
+/-- `C¹` extension of `E_K` across the zeros of `Ai` in the window `t > -(5/6) s(K + 1/4)`. -/
+lemma airyEK_c1_ext {Cη : ℝ} (hCη : 0 ≤ Cη)
+    (hη : ∀ k : ℕ, 1 ≤ k → |airyZeroAbs k - airyCell ((k : ℝ) - 1 / 4)| ≤ Cη * (k : ℝ) ^ (-(4 / 3) : ℝ))
+    {K : ℕ} (hK : 1 ≤ K) (hKK : 6 * Cη ≤ airyKap * (K : ℝ) ^ (2 / 3 : ℝ)) :
+    ∃ Et : ℝ → ℝ, (∀ s : ℝ, -(5 / 6) * airyCell ((K : ℝ) + 1 / 4) < s → ContDiffAt ℝ 1 Et s) ∧
+      ∀ s : ℝ, airyAi s ≠ 0 → Et s = airyEK K s := by
+  have hz : ∀ s ∈ Ioi (-(5 / 6) * airyCell ((K : ℝ) + 1 / 4)), airyAi s = 0 →
+      ∃ n : ℕ, 1 ≤ n ∧ n ≤ K ∧ s = airyZero n :=
+    fun s hs h0 => airy_zero_window hCη hη hK hKK hs h0
+  obtain ⟨g, hg1, hg2⟩ := airyFK_c1_ext hK hz
+  have ha0 : 0 < (K : ℝ) + 1 / 4 := by positivity
+  have hKS : airyKap * (K : ℝ) ^ (2 / 3 : ℝ) ≤ airyCell ((K : ℝ) + 1 / 4) :=
+    airyCell_mono (a := (K : ℝ)) (by positivity) (by linarith)
+  have hS0 : 0 < airyCell ((K : ℝ) + 1 / 4) := lt_of_lt_of_le (by have := airyKap_pos; positivity) hKS
+  refine ⟨fun s => g s - airyGcl ((K : ℝ) + 1 / 4) s - airyRp s, fun s hs => ?_, fun s hs => ?_⟩
+  · have hsS : 0 < s + airyCell ((K : ℝ) + 1 / 4) := by linarith
+    exact ((hg1 s hs).sub (contDiffAt_airyGcl ha0 hsS)).sub (contDiffAt_airyRp s)
+  · simp only [airyEK, hg2 s hs]
+
 /-- **Value level of the Airy lemma** (`F_K - G_K = log 4π + (4/3) t₊^{3/2} + E_K`): for `K ≥ K₀` and `t ≥ -(2/3) s(K + 1/4)`
 off the zeros of `Ai`: `|E_K(t)| ≤ C/K` and `|E_K'(t)| ≤ C K^{-5/3}`, with `E_K'` the explicit expression of `airyEK_hasDerivAt`. -/
 theorem airy_FG_value : ∃ C : ℝ, 0 ≤ C ∧ ∃ K0 : ℕ, 1 ≤ K0 ∧ ∀ K : ℕ, K0 ≤ K →
@@ -372,14 +392,7 @@ theorem airy_FG_value : ∃ C : ℝ, 0 ≤ C ∧ ∃ K0 : ℕ, 1 ≤ K0 ∧ ∀ 
   -- zeros
   have hz : ∀ s ∈ Ioi (-(5 / 6) * S), airyAi s = 0 → ∃ n : ℕ, 1 ≤ n ∧ n ≤ K ∧ s = airyZero n :=
     fun s hs h0 => airy_zero_window hCη hη hK1 hKK hs h0
-  obtain ⟨g, hg1, hg2⟩ := airyFK_c1_ext hK1 hz
-  set Et : ℝ → ℝ := fun s => g s - airyGcl a s - airyRp s with hEt
-  have hΩ : ∀ s : ℝ, -(5 / 6) * S < s → ContDiffAt ℝ 1 Et s := by
-    intro s hs
-    have hsS : 0 < s + S := by linarith
-    exact ((hg1 s hs).sub (contDiffAt_airyGcl ha0 hsS)).sub (contDiffAt_airyRp s)
-  have hEeq : ∀ s : ℝ, airyAi s ≠ 0 → Et s = airyEK K s := by
-    intro s hs; simp only [hEt, airyEK, hg2 s hs]; rfl
+  obtain ⟨Et, hΩ, hEeq⟩ := airyEK_c1_ext hCη hη hK1 hKK
   have hoff : ∀ y : ℝ, -(2 / 3) * S ≤ y → airyAi y ≠ 0 → |deriv Et y| ≤ B / (y + S) ^ 2 := by
     intro y hy hAy
     have hyS : 0 < y + S := by linarith
