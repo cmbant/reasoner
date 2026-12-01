@@ -140,6 +140,14 @@ upper side (FIVE-U) and general weight (FIVE-W).
    `virasoroBoas_holds` are built on `virasoroProblem`). First step: a general chart/amplitude interface at the transfer boundary, with the
    `ctu` lower side as FJ (2) with the C9 dictionary plus FS.1 with the analytic weights `a_2^{(w,Q)}`, `1/x'`. Its general-weight weak
    lower bound `T_weak >= T_* + c_0^*(w,Q) - o(1)` is what `pmix:liminf` consumes.
+   Review advice (2026-12-01, external, unchecked): do this weak bound first, with no upper theorem or five-term remainder;
+   port the outer/edge with the exact `Q(e^{-4πξ_*})/Q(e^{-4πx})` ratio, Hankel order `w-1`, decay `min(π, 4πμ_min)`, either chart sign.
+3. *Proposal (TeX, unchecked): `int:hb-integer` (integrality.tex).* Replace the wide-initial-cell grid proof by the formalized
+   Chebyshev-U kernel route (`Integrality/ChebUKernel`, `HBSiteRepair.site_defect_repair`, `HBRoundMeasure.hb_round_measure`,
+   `HBIntegerMeasure`, `Atom.int_atom_lam`): round prescribed masses down, push the U-kernel density forward on `[T, T+n+1]`,
+   repair beyond by Hankel-Sonine, then `int:atom` from `T`. Check the reserve estimate (`poly(n) e^{O(K n^{2/3})}`) before editing.
+   HB leading levels, rigidity and the integer gap need not wait for FIVE-W (`abstract_recovery`, `src_hb_threshold`,
+   `rig_R2_full_src`, `gt_hb_levels`, `int_hb_integer_gap`); INT-7: separate the aggregate reserve from the shell repair.
 
 **Headline 2 (extremal spectrum).**
 1. *PA2 rest (M-L):* `dsl:one-level-clusters` (a), (b) and `dsl:near-opt-mass`/`dsl:D1-exact`/`dsl:d1-asym` are in Lean for `(H_w)` only
