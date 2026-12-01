@@ -756,6 +756,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJ32
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatEodd
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatPprim
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatPw
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJets
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
