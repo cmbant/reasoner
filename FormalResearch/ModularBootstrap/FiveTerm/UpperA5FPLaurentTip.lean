@@ -58,6 +58,7 @@ theorem laurent_abstract {Qt : ℝ → ℝ} {r : ℝ} (hr : 0 < r) (hQ : ContDif
     (h0 : Qt 0 = 0) (hd : 0 < deriv Qt 0) :
     ∃ r' : ℝ, 0 < r' ∧ ∃ Ha Hb : ℝ → ℝ, ContDiff ℝ 2 Ha ∧ ContDiff ℝ 2 Hb ∧
       Ha 0 = 0 ∧ deriv Ha 0 = -(√(deriv Qt 0))⁻¹ ∧ Hb 0 = -(1 / 3) * (√(deriv Qt 0) * deriv Qt 0)⁻¹ ∧
+      deriv Hb 0 = (√(deriv Qt 0) * deriv Qt 0 ^ 2)⁻¹ * deriv (deriv Qt) 0 / 4 + (√(deriv Qt 0))⁻¹ ∧
       ∀ τ ∈ Ioo (0 : ℝ) r', 0 < Qt τ ∧ bandRegularPrimitive (√(Qt τ)) = (τ * √τ)⁻¹ * Ha τ ∧
         bandTipPrimitive (√(Qt τ)) = (τ * √τ)⁻¹ * Hb τ := by
   have hU : IsOpen (Ioo (-r) r) := isOpen_Ioo
@@ -104,7 +105,7 @@ theorem laurent_abstract {Qt : ℝ → ℝ} {r : ℝ} (hr : 0 < r) (hQ : ContDif
   have hnhd : ∀ᶠ τ in 𝓝 (0 : ℝ), |τ| < ε / 2 := by
     have : ContinuousAt (fun τ : ℝ => |τ|) 0 := continuous_abs.continuousAt
     exact this.eventually (gt_mem_nhds (by show |(0 : ℝ)| < ε / 2; rw [abs_zero]; linarith))
-  refine ⟨ε / 2, by linarith, Ha, Hb, hHa, hHb, ?_, ?_, ?_, ?_⟩
+  refine ⟨ε / 2, by linarith, Ha, Hb, hHa, hHb, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hHaeq 0 h00]; simp [profA]
   · have hpos : 0 < dslope Qt 0 0 := by rw [hq0]; exact hd
     have hφ : DifferentiableAt ℝ (fun τ => (√(dslope Qt 0 τ))⁻¹ * Ra (τ * dslope Qt 0 τ)) 0 := by
@@ -119,6 +120,59 @@ theorem laurent_abstract {Qt : ℝ → ℝ} {r : ℝ} (hr : 0 < r) (hQ : ContDif
     rw [this]
     simp [Ra]
   · rw [hHbeq 0 h00]; simp [profB, Rb]; ring
+  · have hpos : 0 < dslope Qt 0 0 := by rw [hq0]; exact hd
+    set h := dslope Qt 0 with hh
+    have hd0 : ContDiffAt ℝ 2 h 0 := hdiff 0 hε0
+    have hh' : HasDerivAt h (deriv h 0) 0 := (hd0.differentiableAt (by norm_num)).hasDerivAt
+    have hd2 : DifferentiableAt ℝ (deriv h) 0 :=
+      (hd0.derivWithin (m := 1) (by norm_num)).differentiableAt (by norm_num)
+    have hevd : ∀ᶠ τ in 𝓝 (0 : ℝ), ContDiffAt ℝ 2 h τ := hd0.eventually (by simp)
+    have hglob : (Qt : ℝ → ℝ) = fun τ => id τ * h τ := by
+      funext τ
+      have := sub_smul_dslope Qt 0 τ
+      simp only [smul_eq_mul, sub_zero, h0] at this
+      simp only [id]; linarith
+    have hderf : (deriv Qt) =ᶠ[𝓝 0] fun τ => h τ + τ * deriv h τ := by
+      filter_upwards [hevd] with τ hτ
+      have : HasDerivAt (fun τ => id τ * h τ) (1 * h τ + id τ * deriv h τ) τ :=
+        (hasDerivAt_id τ).mul (hτ.differentiableAt (by norm_num)).hasDerivAt
+      rw [hglob, this.deriv]; simp
+    have hdd : HasDerivAt (deriv Qt) (deriv h 0 + (1 * deriv h 0 + 0 * deriv (deriv h) 0)) 0 :=
+      (hh'.add ((hasDerivAt_id (0 : ℝ)).mul hd2.hasDerivAt)).congr_of_eventuallyEq hderf
+    have hdd2 : deriv (deriv Qt) 0 = 2 * deriv h 0 := by rw [hdd.deriv]; ring
+    have hsq : HasDerivAt (fun τ => √(h τ)) (deriv h 0 / (2 * √(h 0))) 0 := hh'.sqrt hpos.ne'
+    have hs0 : 0 < √(h 0) := Real.sqrt_pos.2 hpos
+    have hA := hsq.mul hh'
+    have hAne : √(h 0) * h 0 ≠ 0 := (mul_pos hs0 hpos).ne'
+    have hAi := hA.inv hAne
+    have hu := (hasDerivAt_id (0 : ℝ)).mul hh'
+    have hRb : HasDerivAt Rb 1 0 := by
+      have h1 : HasDerivAt (fun u : ℝ => -1 / 3 + u - u ^ 2 + u ^ 3 / 3) 1 0 := by
+        have := ((((hasDerivAt_const (0 : ℝ) (-1 / 3 : ℝ)).add (hasDerivAt_id (0 : ℝ))).sub
+          ((hasDerivAt_id (0 : ℝ)).pow 2)).add (((hasDerivAt_id (0 : ℝ)).pow 3).div_const 3))
+        exact this.congr_deriv (by simp)
+      have h2 : Rb = fun u : ℝ => -1 / 3 + u - u ^ 2 + u ^ 3 / 3 := by funext u; simp [Rb]
+      rw [h2]
+      exact h1
+    have hRc : HasDerivAt (fun τ => Rb (τ * h τ)) (1 * (1 * h 0 + 0 * deriv h 0)) 0 := by
+      have hu0 : (fun τ : ℝ => id τ * h τ) 0 = 0 := by simp
+      have := (hRb.comp_of_eq (x := (0 : ℝ)) hu (by simp))
+      simpa [Function.comp_def, id] using this
+    have hall : HasDerivAt (fun τ => (√(h τ) * h τ)⁻¹ * Rb (τ * h τ))
+        ((-(deriv h 0 / (2 * √(h 0)) * h 0 + √(h 0) * deriv h 0) / (√(h 0) * h 0) ^ 2) * Rb (0 * h 0) +
+          (√(h 0) * h 0)⁻¹ * (1 * (1 * h 0 + 0 * deriv h 0))) 0 := hAi.mul hRc
+    have hev2 : (fun τ => (√(h τ) * h τ)⁻¹ * Rb (τ * h τ)) =ᶠ[𝓝 0] Hb := by
+      filter_upwards [hnhd] with τ hτ
+      rw [hHbeq τ hτ]; rfl
+    have hfin := (hall.congr_of_eventuallyEq hev2.symm).deriv
+    rw [hfin, hdd2, ← hq0]
+    have ha2 : √(h 0) ^ 2 = h 0 := Real.sq_sqrt hpos.le
+    simp only [Rb]
+    generalize √(h 0) = a at *
+    generalize hq : deriv h 0 = q' at *
+    rw [← ha2]
+    field_simp
+    ring
   · intro τ hτ
     have hτ' : τ ∈ Ioo (-ε) ε := ⟨by linarith [hτ.1], by linarith [hτ.2]⟩
     obtain ⟨hUr, hqp, hq1⟩ := hball τ hτ'

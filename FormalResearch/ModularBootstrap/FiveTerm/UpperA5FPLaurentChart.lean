@@ -23,6 +23,7 @@ open FormalResearch.ModularBootstrap.Upper.Ramped FiveTerm.OuterStrip
 
 /-- A `C³` local inverse of `τ` near `ξ_*` that agrees with `langerTauInv` on `[0, ε)`. -/
 theorem local_inverse : ∃ (g : ℝ → ℝ) (ε : ℝ), 0 < ε ∧ ContDiffAt ℝ 3 g 0 ∧ HasDerivAt g 1 0 ∧ g 0 = xiStar ∧
+    (∀ᶠ s in 𝓝 (0 : ℝ), langerTau (g s) = s) ∧
     ∀ s, 0 ≤ s → s < ε → g s = langerTauInv s := by
   have hca : ContDiffAt ℝ ((3 : ℕ) : WithTop ℕ∞) langerTau xiStar :=
     (contDiffOn_langerTau 3).contDiffAt (Ioi_mem_nhds xiStar_pos)
@@ -51,7 +52,7 @@ theorem local_inverse : ∃ (g : ℝ → ℝ) (ε : ℝ), 0 < ε ∧ ContDiffAt 
   have hev : ∀ᶠ s in 𝓝 (0 : ℝ), 0 < hca.localInverse hf' hn s ∧
       langerTau (hca.localInverse hf' hn s) = s := hpos.and hright
   obtain ⟨ε, hε, hεU⟩ := Metric.eventually_nhds_iff.mp hev
-  refine ⟨hca.localInverse hf' hn, ε, hε, hgcd.of_le (by norm_num), hgd, hgimg, ?_⟩
+  refine ⟨hca.localInverse hf' hn, ε, hε, hgcd.of_le (by norm_num), hgd, hgimg, hright, ?_⟩
   intro s hs0 hsε
   have hd : dist s 0 < ε := by rw [Real.dist_eq, sub_zero, abs_of_nonneg hs0]; exact hsε
   obtain ⟨h1, h2⟩ := hεU hd
@@ -66,7 +67,7 @@ theorem tip_primitive_laurent : ∃ r0 : ℝ, 0 < r0 ∧ ∃ Ha Hb : ℝ → ℝ
     ∀ τ ∈ Ioo (0 : ℝ) r0,
       bandRegularPrimitive (yOfX (langerTauInv τ)) = (τ * √τ)⁻¹ * Ha τ ∧
       bandTipPrimitive (yOfX (langerTauInv τ)) = (τ * √τ)⁻¹ * Hb τ := by
-  obtain ⟨g, ε, hε, hgc, hgd, hg0, hgeq⟩ := local_inverse
+  obtain ⟨g, ε, hε, hgc, hgd, hg0, -, hgeq⟩ := local_inverse
   obtain ⟨Q, hQc, hQeq, hQ0, hQd⟩ := yOfX_sq_smooth
   have hQt : ContDiffAt ℝ 3 (Q ∘ g) 0 := (hQc.contDiffAt (x := g 0)).comp 0 hgc
   have hev := hQt.eventually (by simp)
@@ -82,7 +83,7 @@ theorem tip_primitive_laurent : ∃ r0 : ℝ, 0 < r0 ∧ ∃ Ha Hb : ℝ → ℝ
     refine ContDiffAt.contDiffWithinAt (hρU ?_)
     rw [Real.dist_eq, sub_zero]
     exact abs_lt.mpr ⟨by linarith [hτ.1, min_le_left ρ ε], by linarith [hτ.2, min_le_left ρ ε]⟩
-  obtain ⟨r', hr', Ha, Hb, hHa, hHb, hA0, hAd, hB0, hmain⟩ :=
+  obtain ⟨r', hr', Ha, Hb, hHa, hHb, hA0, hAd, hB0, -, hmain⟩ :=
     laurent_abstract (lt_min hρ hε) hon hQt0 hpos
   rw [hder] at hAd hB0
   refine ⟨min r' (min ρ ε), lt_min hr' (lt_min hρ hε), Ha, Hb, hHa, hHb, hA0, hAd, hB0, ?_⟩
