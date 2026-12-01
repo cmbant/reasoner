@@ -558,6 +558,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Skeleton
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Kernel
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Inverse
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpLimit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpLimitB0
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperAmpOdd
