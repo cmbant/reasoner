@@ -49,7 +49,7 @@ lemma BDw_epsW (P : UpperParams) (c d : ℝ) (b : ℂ) : BDw P c d (epsW P c) b 
 
 set_option maxHeartbeats 2000000 in
 theorem two_sided_point :
-    ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
+    ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
       2 * P.Cbuf + 8 ≤ P.CI → ∀ Ce : ℝ, 0 ≤ Ce →
       (∃ c1 : ℝ, ∀ c : ℝ, c1 ≤ c →
         (∀ k : ℕ, 2 ≤ k → eta P c k < 1 / 4 ∧ 0 ≤ epsPrime P c k ∧ epsPrime P c k ≤ 1 / 8) ∧
@@ -67,7 +67,7 @@ theorem two_sided_point :
             (1 + coshm1II P c x - Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2))| ≤ C' * (c⁻¹ * Real.log c) := by
   obtain ⟨νs0, hνs0, Km0, hcl⟩ := epsPrime_close
   have hk := kTip_pos
-  refine ⟨min νs0 (kTip / 10), lt_min hνs0 (by positivity), Km0, fun P hνP hKP hCI Ce hCe hE => ?_⟩
+  refine ⟨min νs0 (kTip / 10), lt_min hνs0 (by positivity), min_le_right _ _, Km0, fun P hνP hKP hCI Ce hCe hE => ?_⟩
   have hν : P.ν0 ≤ kTip / 10 := hνP.trans (min_le_right _ _)
   have hν0' : P.ν0 ≤ νs0 := hνP.trans (min_le_left _ _)
   set P0 := P.toCutoffParams with hP0
