@@ -50,14 +50,17 @@ def FctHhatMidStmt {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) : Prop :=
     π ^ 2 * S_w * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 / 4 * physDelta c →
     cstar * (c⁻¹ * Real.sqrt L) - C * c ^ (-(13 / 8 : ℝ)) ≤ (hhatWarpC h c L).re
 
-/-- `(fct:hhat-mac)`, lower-bound form on the transition and macroscopic band `¾ δ_L ≤ L ≤ ¼ log c` (`sin Θ_c^{ĥ} ≥ -1`). -/
+/-- `(fct:hhat-mac)`, lower-bound form on the transition and macroscopic band `¾ δ_L ≤ L ≤ ¼ log c` (`sin Θ_c^{ĥ} ≥ -1`).  The last error term
+`c^{-3/4} c⁻¹ I_osc^{ĥ,D}(L̃)` (relative `c^{-3/4}`) records that the saddle modulus equals the datum `I_osc^{ĥ,D}` only up to the curvature factor
+`1 + Δ_curv(τ₀) = 1 + O(c^{-3/4})`; it is absorbed by the reserve `η c⁻¹ (I_osc + I_fl)` of the final assembly. -/
 def FctHhatMacStmt {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) : Prop :=
   ∃ C c₀ : ℝ, 0 ≤ C ∧ 60 ≤ c₀ ∧ ∀ {c L : ℝ}, c₀ ≤ c →
     3 / 4 * physDelta c ≤ L → L ≤ 1 / 4 * Real.log c →
     c⁻¹ * physGamma c (physShift (-1) c) L *
         (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
       C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) +
-        c ^ (-(3 / 2 : ℝ)) * (if L ≤ 144 * physDelta c then 1 else 0) + c ^ (-(1 / 4 : ℝ)) * c ^ (-2 : ℝ) * uctIfl L) ≤
+        c ^ (-(3 / 2 : ℝ)) * (if L ≤ 144 * physDelta c then 1 else 0) + c ^ (-(1 / 4 : ℝ)) * c ^ (-2 : ℝ) * uctIfl L +
+        c ^ (-(3 / 4 : ℝ)) * (c⁻¹ * hhatIoscD h c (L - physShift (-1) c))) ≤
       (hhatWarpC h c L).re
 
 /-- Far band `L ≥ ¼ log c`: `Re h_norm^{ĥ,warp}(L) ≥ c^{-1} I_fl^{ĥ}(L̃) - C c^{-2} L^{-2}` (`uct:ce-band` (1)). -/
