@@ -7,6 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauCoreChart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartAssembly
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartNodeLoc
 
 /-!
 # FIVE-U package E7: `E7` modulo the comparison core `TauCoreReg`
@@ -18,7 +19,8 @@ remaining input is `TauCoreReg` (`UpperE7PieceTau`, the lobe/continuum versus Ai
 the Region I conclusion of A4.  `TauCoreReg` itself reduces to the chart comparison `TauCoreChart`
 (`UpperE7TauCoreChart.tauCoreReg_of_chart`; the Airy half is proved), giving `e7_of_tauCoreChart`.
 `TauCoreChart` in turn follows from `TauChartKernel` and `TauChartCont` (`e7_of_kernel_cont`).
-Class: proved modulo `TauCoreReg` (resp. `TauCoreChart`, resp. `TauChartKernel` and `TauChartCont`).
+`TauChartKernel` is proved (`tauChartKernel_reg`), so `e7_of_cont`, `a4_of_cont` need only `TauChartCont`.
+Class: proved modulo `TauChartCont`.
 -/
 
 @[expose] public section
@@ -71,5 +73,19 @@ theorem e7_of_kernel_cont (hK : TauChartKernel) (hC : TauChartCont) : E7 :=
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.e7_of_kernel_cont' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms e7_of_kernel_cont
+
+/-- **`E7` modulo `TauChartCont`** alone (`tauChartKernel_reg` is proved). -/
+theorem e7_of_cont (hC : TauChartCont) : E7 := e7_of_kernel_cont tauChartKernel_reg hC
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.e7_of_cont' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e7_of_cont
+
+/-- **A4 (Region I) modulo `TauChartCont`.** -/
+theorem a4_of_cont (hC : TauChartCont) : UpperA4.A4Concl := UpperA4MidFinal.a4_of_e7 (e7_of_cont hC)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.a4_of_cont' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms a4_of_cont
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
