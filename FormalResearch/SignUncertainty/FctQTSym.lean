@@ -48,7 +48,7 @@ lemma rpow_scales {c : ℝ} (hc : 0 < c) : ∃ x : ℝ, 0 < x ∧ x ^ 12 * c = 1
 
 /-- **`QTSym` from the size bound on `α_f`** (the `t`-level symbol inputs of Lemma FCT.7b (b)). -/
 theorem qtSym_of_alpha (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) (αf : ℝ → ℝ → ℝ)
-    (hα : ∃ Kα c₁ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₁ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    (hα : ∃ Kα c₁ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₁ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
     QTSym kind K4 αf := by
   obtain ⟨PR, hPR0, hRsm, hR2, hR8⟩ := stripR0_t_symbol kind
   obtain ⟨lam, hlam, hlam1, hlamb⟩ := tau0_three_quarter_ge
@@ -147,8 +147,8 @@ theorem qtSym_of_alpha (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) (�
 /-- **`hQ` of Lemma FCT.7b (b) is a theorem** (`fct:bump-sym-check`): `Q̃ = r₀ e^v (1 + Δ_curv)(τ₀(L̃)) - 1 ∈ SymW [3δ_L/2, ∞) (M, -1, 0)`
 uniformly for `ε = ±1`, `c ≥ c₀`, for `K₄ ≥ 1` and `|α_f(ε, c)| ≤ K_α c^{-2/3}` (the form of `FctMainHankelInputs.warp_zero`). -/
 theorem hQ_of_alpha (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) (αf : ℝ → ℝ → ℝ)
-    (hα : ∃ Kα c₁ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₁ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
-    ∃ (c₀ MQ : ℝ) (KQ : ℕ → ℝ), 0 ≤ MQ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    (hα : ∃ Kα c₁ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₁ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ (c₀ MQ : ℝ) (KQ : ℕ → ℝ), 0 ≤ MQ ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       SymW (Ici (3 / 2 * physDelta c)) (pw MQ (-1) 0) KQ
         (fun x => vacP kind K4 c (αf ε c) (c ^ (-(1 / 4 : ℝ))) (x - physShift ε c) /
           uctIfl (x - physShift ε c) - 1) :=

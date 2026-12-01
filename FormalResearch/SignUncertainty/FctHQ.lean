@@ -46,7 +46,7 @@ def QTSym (kind : StripKernelChoice) (K4 : ℝ) (αf : ℝ → ℝ → ℝ) : Pr
     (ContDiffOn ℝ ∞ (stripR0 kind) (Ioi 0) ∧
       (∀ j : ℕ, ∀ t : ℝ, 0 < t → |t ^ j * iteratedDeriv j (fun u => stripR0 kind u - 1) t| ≤ P j * min (t ^ 2) 1) ∧
       (∀ j : ℕ, ∀ t : ℝ, 0 < t → |t ^ j * iteratedDeriv j (fun u => stripR0 kind u - 0) t| ≤ P j * min 1 ((t ^ 8)⁻¹))) ∧
-    ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       (ContDiffOn ℝ ∞ (fun t => Real.exp (vTotal kind K4 c (αf ε c) (c ^ (-(1 / 4 : ℝ))) t)) (Ioi 0) ∧
         (∀ j : ℕ, ∀ t : ℝ, tau0 (3 / 4 * physDelta c) ≤ t →
           |t ^ j * iteratedDeriv j (fun u => Real.exp (vTotal kind K4 c (αf ε c) (c ^ (-(1 / 4 : ℝ))) u) - 1) t| ≤
@@ -84,14 +84,14 @@ structure QPar where
 
 /-- **`hQ` from `QTSym`** (see the module docstring). -/
 theorem hQ_of_QTSym (kind : StripKernelChoice) (K4 : ℝ) (αf : ℝ → ℝ → ℝ) (hQT : QTSym kind K4 αf) :
-    ∃ (c₀ MQ : ℝ) (KQ : ℕ → ℝ), 0 ≤ MQ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    ∃ (c₀ MQ : ℝ) (KQ : ℕ → ℝ), 0 ≤ MQ ∧ ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       SymW (Ici (3 / 2 * physDelta c)) (pw MQ (-1) 0) KQ
         (fun x => vacP kind K4 c (αf ε c) (c ^ (-(1 / 4 : ℝ))) (x - physShift ε c) /
           uctIfl (x - physShift ε c) - 1) := by
   obtain ⟨c₁, P, hP, ⟨hRsm, hRS2, hRL8⟩, hVD⟩ := hQT
-  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scales (fun ε c => ctDelta5 ε c) ⟨0, 0, fun ε c _ _ => by simp⟩
+  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scalesK kind (fun ε c => ctDelta5 ε c) ⟨0, 0, fun ε c _ _ => by simp⟩
   obtain ⟨M, hM0, hT⟩ := tTransfer_usym P hP 1 zero_le_one
-  set H : QPar → Prop := fun q => (q.ε = 1 ∨ q.ε = -1) ∧ max cs c₁ ≤ q.c with hH
+  set H : QPar → Prop := fun q => kindEps kind q.ε ∧ max cs c₁ ≤ q.c with hH
   -- scales
   have hsc' : ∀ q, H q → 0 < physDelta q.c ∧ |physShift q.ε q.c| ≤ 3 / 2 * physDelta q.c / 2 ∧ 6 * physDelta q.c ≤ 1 := by
     intro q hq

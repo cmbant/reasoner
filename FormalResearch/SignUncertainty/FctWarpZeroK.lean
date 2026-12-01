@@ -6,6 +6,7 @@ module
 
 public import FormalResearch.SignUncertainty.FctWarpZero
 public import FormalResearch.SignUncertainty.FctKernelCE
+public import FormalResearch.SignUncertainty.FctKindEps
 
 /-!
 # Kind-indexed warp zero functional `I^{(H_0)}_ε(L₁, α)` (`fct:s3-warp`, `fct:warp-asymp` (1))
@@ -33,11 +34,6 @@ open FormalResearch.CohnElkies
 open FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
-
-/-- The sign convention of each kernel: `ε = ±1` for `H_*`, `ε = -1` for `H_CE` (`fct:s3-warp`). -/
-def kindEps : StripKernelChoice → ℝ → Prop
-  | .star, ε => ε = 1 ∨ ε = -1
-  | .ce, ε => ε = -1
 
 /-- `A^{(H_0)}_ε(t) = (g_tan(t) + L₁ φ_kill(t; a)) D^{(H_0)}_{τ₁}(t) H_0(t)/G_ε(t)` (`(fct:A-Psi-def)`), `.star` case `fctWarpA`. -/
 noncomputable def fctWarpAK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (t : ℂ) : ℂ :=
