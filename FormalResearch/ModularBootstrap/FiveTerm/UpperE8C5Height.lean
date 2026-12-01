@@ -115,7 +115,7 @@ lemma perturb_prod {A KU C0 D : ℝ} {U P0 T qs q1 q2 : ℝ → ℝ} (hU : WOn A
   exact ⟨_, _, hres⟩
 
 /-- **The mid-band height is a `WeightOn` function.** -/
-theorem midH_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ a0 K c1 : ℝ, 1 ≤ a0 ∧ 0 ≤ K ∧ 1 ≤ c1 ∧
+theorem midH_wOn : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ CI : ℝ, 0 < CI → ∃ W : ℝ → ℝ, WOn (3 * (Nsplit P c : ℝ)) W K ∧
       ∀ k : ℕ, 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P c : ℝ) →
         W k = Upsilon c (chiTilde P c (k : ℝ)) k *
@@ -129,14 +129,14 @@ theorem midH_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
             CI * (c ^ (-(2 / 3) : ℝ) * tauReg P c (aOfX (chiTilde P c (k : ℝ))) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
               c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) + c ^ (-(5 / 3) : ℝ) * (k : ℝ) ^ (2 / 3 : ℝ) +
               c ^ (-2 : ℝ) * (k : ℝ))) := by
-  obtain ⟨νu, hνu, hU⟩ := upsilon_wOn
+  obtain ⟨a0, ha0, νu, hνu, hU⟩ := upsilon_wOn
   obtain ⟨νr, hνr, hR⟩ := rdelA_wOn
   obtain ⟨νθ, hνθ, hθ⟩ := thetaA_wOn
   obtain ⟨K1, hK1, hS1⟩ := s1_wOn
   obtain ⟨ν2, hν2, hS2⟩ := s2_wOn
   obtain ⟨νq, hνq, hq⟩ := qsub_reg
   have hk := kTip_pos
-  refine ⟨min (min (min νu νr) (min νθ ν2)) (min νq (kTip / 16)),
+  refine ⟨a0, ha0, min (min (min νu νr) (min νθ ν2)) (min νq (kTip / 16)),
     lt_min (lt_min (lt_min hνu hνr) (lt_min hνθ hν2)) (lt_min hνq (by positivity)), fun P hν => ?_⟩
   have h1 : P.ν0 ≤ νu := hν.trans (((min_le_left _ _).trans (min_le_left _ _)).trans (min_le_left _ _))
   have h2 : P.ν0 ≤ νr := hν.trans (((min_le_left _ _).trans (min_le_left _ _)).trans (min_le_right _ _))
@@ -145,7 +145,7 @@ theorem midH_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
   have h5 : P.ν0 ≤ νq := hν.trans ((min_le_right _ _).trans (min_le_left _ _))
   have h6 : P.ν0 ≤ kTip / 10 := by
     have := hν.trans ((min_le_right _ _).trans (min_le_right _ _)); linarith only [this, hk]
-  obtain ⟨a0, KU, c1u, ha0, hKU, hc1u, hUc⟩ := hU P h1
+  obtain ⟨KU, c1u, hKU, hc1u, hUc⟩ := hU P h1
   obtain ⟨KR, c1r, hKR, hc1r, hRc⟩ := hR P h2
   obtain ⟨Kθ, c1θ, hKθ, hc1θ, hθc⟩ := hθ P h3
   obtain ⟨K2, c1s, hK2, hc1s, hS2c⟩ := hS2 P h4
@@ -156,8 +156,8 @@ theorem midH_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
   set C0 : ℝ := max Kp K2 with hC0
   have hKT0 : 0 ≤ KT := by positivity
   have hKp0 : 0 ≤ Kp := by have := le_max_left 0 K1; positivity
-  refine ⟨a0, 2 * ((KU + C0 + 2 * KU * C0) + (KU / 2 + 2 * KU * D + D)),
-    max (max (max (max c1u c1r) (max c1θ c1s)) (max c1q c1m)) 2, ha0, by have := le_max_left Kp K2; positivity,
+  refine ⟨2 * ((KU + C0 + 2 * KU * C0) + (KU / 2 + 2 * KU * D + D)),
+    max (max (max (max c1u c1r) (max c1θ c1s)) (max c1q c1m)) 2, by have := le_max_left Kp K2; positivity,
     le_trans (by norm_num) (le_max_right _ _), fun c hc CI hCI => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨⟨hcu, hcr⟩, hcθ, hcs⟩, hcq, hcm⟩, hc2⟩ := hc
@@ -206,13 +206,13 @@ theorem midH_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
 
 /-- **The mid-band height at the integer sites is `coshm1`** (the constant `K` and the threshold `c_1` do not depend on the buffers
 `C_I`, `n_0`). -/
-theorem midH_coshm1 : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ a0 K c1 : ℝ, 1 ≤ a0 ∧ 0 ≤ K ∧ 1 ≤ c1 ∧
+theorem midH_coshm1 : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ W : ℝ → ℝ, WOn (3 * (Nsplit P0 c : ℝ)) W K ∧
       ∀ k : ℕ, P.n0 < k → 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P0 c : ℝ) → W k = coshm1 P c k := by
-  obtain ⟨νs, hνs, h⟩ := midH_wOn
-  refine ⟨νs, hνs, fun P0 hν => ?_⟩
-  obtain ⟨a0, K, c1, ha0, hK, hc1, hc⟩ := h P0 hν
-  refine ⟨a0, K, c1, ha0, hK, hc1, fun c hcc P hP => ?_⟩
+  obtain ⟨a0, ha0, νs, hνs, h⟩ := midH_wOn
+  refine ⟨a0, ha0, νs, hνs, fun P0 hν => ?_⟩
+  obtain ⟨K, c1, hK, hc1, hc⟩ := h P0 hν
+  refine ⟨K, c1, hK, hc1, fun c hcc P hP => ?_⟩
   obtain ⟨W, hW, hWk⟩ := hc c hcc P.CI (by linarith [P.one_le_CI])
   subst hP
   refine ⟨W, hW, fun k hk hk2 hkN => ?_⟩

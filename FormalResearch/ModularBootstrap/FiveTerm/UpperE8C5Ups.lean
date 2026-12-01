@@ -24,14 +24,14 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 open UpperDesign UpperE1 UpperE6 FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.Upper.Ramped
 
-theorem upsilon_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ a0 K c1 : ℝ, 1 ≤ a0 ∧ 0 ≤ K ∧ 1 ≤ c1 ∧
+theorem upsilon_wOn : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∃ U : ℝ → ℝ, WOn (3 * (Nsplit P c : ℝ)) U K ∧
       ∀ k : ℕ, 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ 3 * (Nsplit P c : ℝ) → U k = Upsilon c (chiTilde P c k) k := by
   obtain ⟨Ce, hCe, hEps⟩ := epsTip_wOn (r := 1) one_pos
   obtain ⟨Ct, hCt, hTau⟩ := tauInv_wOn
   obtain ⟨a0, Kg, ha0, hKg, hgt⟩ := upsFactor_wOn
   have hk := kTip_pos
-  refine ⟨min (kTip / 16) (kTip / 3 * (2 / 5 : ℝ) ^ (3 / 2 : ℝ)), lt_min (by positivity) (by positivity), fun P hν => ?_⟩
+  refine ⟨a0, ha0, min (kTip / 16) (kTip / 3 * (2 / 5 : ℝ) ^ (3 / 2 : ℝ)), lt_min (by positivity) (by positivity), fun P hν => ?_⟩
   have hν16 : P.ν0 ≤ kTip / 16 := hν.trans (min_le_left _ _)
   have hν0 := P.ν0_pos
   have hνr : 5 / 2 * (3 * P.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ 1 := by
@@ -49,11 +49,11 @@ theorem upsilon_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
   obtain ⟨M, c1b, hM, hc1b, hbd⟩ := expo_bound P (by linarith)
   have hκ := kappaComb_pos
   have ha1 : 0 < |airyZero 1| := abs_pos.2 (airyZero_neg 1).ne
-  refine ⟨a0, Kg + (2 * (max (Ce * K + Ce * K ^ 2 + Ce * K) (Ct * K + Ct * K ^ 2 + Ct * K)) * M +
+  refine ⟨Kg + (2 * (max (Ce * K + Ce * K ^ 2 + Ce * K) (Ct * K + Ct * K ^ 2 + Ct * K)) * M +
       (2 * (max (Ce * K + Ce * K ^ 2 + Ce * K) (Ct * K + Ct * K ^ 2 + Ct * K)) * M) ^ 2) +
     2 * Kg * (2 * (max (Ce * K + Ce * K ^ 2 + Ce * K) (Ct * K + Ct * K ^ 2 + Ct * K)) * M +
       (2 * (max (Ce * K + Ce * K ^ 2 + Ce * K) (Ct * K + Ct * K ^ 2 + Ct * K)) * M) ^ 2), max (max (max c1w c1m) (max c1c c1b))
-    (2 * a0 / P.ν0 + 2 / P.ν0), ha0, ?_, ?_, fun c hcc => ?_⟩
+    (2 * a0 / P.ν0 + 2 / P.ν0), ?_, ?_, fun c hcc => ?_⟩
   · positivity
   · exact le_trans hc1w (le_trans ((le_max_left _ _).trans (le_max_left _ _)) (le_max_left _ _))
   simp only [max_le_iff] at hcc

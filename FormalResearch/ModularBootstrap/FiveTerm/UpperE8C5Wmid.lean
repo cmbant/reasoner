@@ -38,19 +38,19 @@ lemma weightHyp_mono {w w1 w2 : ℝ → ℝ} {C D : ℝ} (h : WeightHyp w w1 w2 
     fun a ha => (h.b2 a ha).trans (div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_right hCD (h.pos a ha).le) (by positivity))⟩
 
-theorem wMid_weightHyp : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ a0 C0 c1 : ℝ, 1 ≤ a0 ∧ 0 ≤ C0 ∧ 1 ≤ c1 ∧
+theorem wMid_weightHyp : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ C0 c1 : ℝ, 0 ≤ C0 ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∃ t t1 t2 t3 : ℝ → ℝ, ScaleHyp t t1 t2 t3 C0 ∧
       (∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) → t a = kappaComb * sigmaHat P0 c (chiTilde P0 c a)) ∧
       (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → t k = -uSite P0 c k) ∧
       ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ w w1 w2 : ℝ → ℝ, WeightHyp w w1 w2 C0 ∧
         ∀ k : ℕ, P.n0 < k → 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P0 c : ℝ) →
           w (k : ℝ) = (t1 (k : ℝ) / deriv (chiTilde P0 c) (k : ℝ)) ^ 2 * (eta P c k * xj1 P0 c (k : ℝ)) ^ 2 := by
-  obtain ⟨νv, hνv, hv⟩ := vMid_weightHyp
+  obtain ⟨a0, ha0, νv, hνv, hv⟩ := vMid_weightHyp
   have hk := kTip_pos
-  refine ⟨min νv (kTip / 16), lt_min hνv (by positivity), fun P0 hν => ?_⟩
+  refine ⟨a0, ha0, min νv (kTip / 16), lt_min hνv (by positivity), fun P0 hν => ?_⟩
   have hν1 : P0.ν0 ≤ νv := hν.trans (min_le_left _ _)
   have hν16 : P0.ν0 ≤ kTip / 16 := hν.trans (min_le_right _ _)
-  obtain ⟨a0, Cv, c1v, ha0, hCv, hc1v, hvc⟩ := hv P0 hν1
+  obtain ⟨Cv, c1v, hCv, hc1v, hvc⟩ := hv P0 hν1
   obtain ⟨C0t, c1t, hc1t, hts⟩ := scale_site P0 hν16
   obtain ⟨C0c, c1c, hc1c, hcs⟩ := chiTilde_scaleHyp P0 (by linarith)
   set LV : ℝ := Cv + Cv ^ 2 with hLV
@@ -62,7 +62,7 @@ theorem wMid_weightHyp : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν
   have hC0c : 0 ≤ C0c := (hcs (max c1t c1c) (le_max_right _ _)).c0
   set L : ℝ := (LV + |(2 : ℝ)| * Lt) + |(-2 : ℝ)| * Lc with hL
   have hL0 : 0 ≤ L := by positivity
-  refine ⟨a0, max C0t (L + L ^ 2), max (max c1v c1t) c1c, ha0, le_trans hC0t (le_max_left _ _),
+  refine ⟨max C0t (L + L ^ 2), max (max c1v c1t) c1c, le_trans hC0t (le_max_left _ _),
     le_trans hc1v ((le_max_left _ _).trans (le_max_left _ _)), fun c hc => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨hcv, hct⟩, hcc⟩ := hc
@@ -131,20 +131,20 @@ theorem epsU_eq (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ c1 : ℝ,
 
 /-- **C5.2 headline (mid band)**: global `ScaleHyp`/`WeightHyp` functions `t`, `w` with a common constant `C_0` (depending on `P_0` only) such that
 `t k = -u_k` and `w k = ε_{k,u}²` for every integer `max(n_0, 2a_0 - 1) < k ≤ N_split`. -/
-theorem width_weight_mid : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ a0 C0 c1 : ℝ, 1 ≤ a0 ∧ 0 ≤ C0 ∧ 1 ≤ c1 ∧
+theorem width_weight_mid : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ C0 c1 : ℝ, 0 ≤ C0 ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∃ t t1 t2 t3 : ℝ → ℝ, ScaleHyp t t1 t2 t3 C0 ∧
       (∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) → t a = kappaComb * sigmaHat P0 c (chiTilde P0 c a)) ∧
       (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → t k = -uSite P0 c k) ∧
       ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ w w1 w2 : ℝ → ℝ, WeightHyp w w1 w2 C0 ∧
         ∀ k : ℕ, P.n0 < k → 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P0 c : ℝ) → w (k : ℝ) = epsU P c k ^ 2 := by
-  obtain ⟨νs, hνs, h⟩ := wMid_weightHyp
+  obtain ⟨a0, ha0, νs, hνs, h⟩ := wMid_weightHyp
   have hk := kTip_pos
-  refine ⟨min νs (kTip / 16), lt_min hνs (by positivity), fun P0 hν => ?_⟩
+  refine ⟨a0, ha0, min νs (kTip / 16), lt_min hνs (by positivity), fun P0 hν => ?_⟩
   have hν1 : P0.ν0 ≤ νs := hν.trans (min_le_left _ _)
   have hν10 : P0.ν0 ≤ kTip / 10 := by have := hν.trans (min_le_right _ _); linarith only [this, hk]
-  obtain ⟨a0, C0, c1, ha0, hC0, hc1, hc⟩ := h P0 hν1
+  obtain ⟨C0, c1, hC0, hc1, hc⟩ := h P0 hν1
   obtain ⟨c1e, hc1e, he⟩ := epsU_eq P0 hν10
-  refine ⟨a0, C0, max c1 c1e, ha0, hC0, le_trans hc1 (le_max_left _ _), fun c hcc => ?_⟩
+  refine ⟨C0, max c1 c1e, hC0, le_trans hc1 (le_max_left _ _), fun c hcc => ?_⟩
   simp only [max_le_iff] at hcc
   obtain ⟨t, t1, t2, t3, hS, hts1, hts2, hw⟩ := hc c hcc.1
   refine ⟨t, t1, t2, t3, hS, hts1, hts2, fun P hP => ?_⟩
