@@ -1,7 +1,6 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimates
-public import FormalResearch.Special.AiryOlver
 
 /-!
 # FIVE-U package U-S, amendment (A4): the pointwise cell floor `E8cell` of the Region-I window
@@ -27,11 +26,13 @@ Conventions common to the three (deviations from the TeX, all of them re-paramet
   The TeX writes `|p_Ai(v) - n| ≤ 1/2` with `p_Ai` the Airy phase (`p_Ai(|a_n|) = n`, `p_Ai' = 1/(π² M²)`); the two partitions of
   `[|a_1|, ∞)` differ by `O(n^{-1/3})`-shifted endpoints and the TeX argument is insensitive to the choice.  The cells of `AiryCell`
   need no definition of `p_Ai` (not in the library) and are what the consumer (`x ↦ n(x)`) can use with only `airyZero` monotonicity.
-* **`sin²(πξ)` is replaced by `Ai(-v)²`.**  `Ai(-v)² = M²(-v) sin²(π ξ)` exactly, `ξ = p_Ai(v) - n`, `M² = Ai² + Bi²`
-  (`airyModSq`), so `A_base sin²(πξ) = Ai(-v)² · (v - |a_1| - d)/(v - |a_1|)²` and the bracket is
-  `Ai(-v)² + ½ M²(-v) coshm1_n` times `pref d v := (v - |a_1| - d)/(v - |a_1|)²`.  This is `AbaseWtip` (below) and avoids the phase.
-  At `v = |a_n|`, `d = 0` it is `E8 (iii)`: `Π_n(0) = W(-|a_n|)/Ai'(a_n)²` and `M²(-|a_n|) = Bi(a_n)² = 1/(π² Ai'(a_n)²)`
-  (Wronskian `Ai Bi' - Ai' Bi = 1/π`).
+* **`sin²(πξ)` is replaced by `Ai(-v)²`, `M²` by `1/(π √v)`.**  `Ai(-v)² = M²(-v) sin²(π ξ)` exactly, `ξ = p_Ai(v) - n`,
+  `M² = Ai² + Bi²`, so `A_base sin²(πξ) = Ai(-v)² · pref` with `pref d v := (v - |a_1| - d)/(v - |a_1|)²`, and the bracket is
+  `Ai(-v)² + ½ M²(-v) coshm1_n` times `pref`.  Since `M²(-v) = (π √v)⁻¹ (1 + O(v^{-3}))` (DLMF 9.8.20; `v^{-3} ≍ n^{-2}`, already in
+  the error) the statement uses the explicit amplitude `(π √v)⁻¹ = v^{-1/2}/π` in the `coshm1` term (`AbaseWtip`), which is the
+  amplitude of the E4 band-ratio line (`Cpre c^{1/3} 2^{-1/3} √π v^{-1/2} ≈ combAmp · Rdel`) and needs no Airy phase and no `Bi`
+  in the consumer.  At `v = |a_n|`, `d = 0` it is `E8 (iii)`: `Π_n(0) = W(-|a_n|)/Ai'(a_n)²`, `M²(-|a_n|) = Bi(a_n)² = 1/(π² Ai'(a_n)²)`
+  (Wronskian `Ai Bi' - Ai' Bi = 1/π`) and `1/Ai'(a_n)² = κ s_Ai'(n)(1 + O(n^{-2}))` (`inv_airyAi'_sq_close`).
 * **The cell variation `|ξ|/n`** of the TeX bullet (3) is `|v - |a_n|| n^{-2/3}` (`|ξ| ≍ |v - |a_n|| n^{1/3}`, since
   `p_Ai' = 1/(π² M²) ≍ n^{1/3}`); it enters the relative error of `E8cellMid`: it is the relative error of
   replacing `ε_n²/(v - |a_n|)²` by `W_n/ξ²` (the comb of (b1) is evaluated at the node width and the curvature of `p_Ai` moves `ξ` by a
@@ -59,15 +60,15 @@ open FormalResearch.Special FormalResearch.ModularBootstrap FormalResearch.Modul
 def AiryCell (n : ℕ) (v : ℝ) : Prop :=
   (|airyZero (n - 1)| + |airyZero n|) / 2 ≤ v ∧ v ≤ (|airyZero n| + |airyZero (n + 1)|) / 2
 
-/-- The equispaced-comb amplitude `A_base` of the cell computation, in the form that needs no Airy phase:
-`A_base(v) sin²(πξ) = Ai(-v)² (v - |a_1| - d)/(v - |a_1|)²`, i.e. `A_base(v) = M²(-v) (v - |a_1| - d)/(v - |a_1|)²`
-(`M² = Ai² + Bi² = airyModSq`).  It comes from `W = -Ai(u)² (u - u_1) ∏_{k ≥ 2}((u - u_k)² + ε_k²)/∏_{k ≥ 1}(u - a_k)²`
+/-- The equispaced-comb amplitude `A_base` of the cell computation, in the form that needs no Airy phase and no `Bi`:
+`A_base(v) = (v - |a_1| - d)/(v - |a_1|)² · v^{-1/2}/π` (the exact amplitude is `M²(-v) = Ai² + Bi² = (π √v)⁻¹ (1 + O(v^{-3}))`,
+and `A_base(v) sin²(πξ) = Ai(-v)² (v - |a_1| - d)/(v - |a_1|)²` exactly with `M²`; see the module docstring).  It comes from `W = -Ai(u)² (u - u_1) ∏_{k ≥ 2}((u - u_k)² + ε_k²)/∏_{k ≥ 1}(u - a_k)²`
 (`airyWindowProd`, `f = 1`, `u_1 = a_1 - d`) at `u = -v`: the factor `-(u - u_1) = v - |a_1| - d` and the first-site
 denominator `(u - a_1)² = (v - |a_1|)²` are the `k = 1` site, the factors `k ≥ 2` are the comb.  At `v = |a_n|`, `d = 0`:
-`A_base(|a_n|) = (1/(π² Ai'(a_n)²))/(|a_n| - |a_1|)`, which with `½ (cosh 2πη_n - 1)` is `Π_n(0) Ai'(a_n)²` of `E8 (iii)`.
+`A_base(|a_n|) = (1/(π² Ai'(a_n)²))/(|a_n| - |a_1|) (1 + O(n^{-2}))`, which with `½ (cosh 2πη_n - 1)` is `Π_n(0) Ai'(a_n)²` of `E8 (iii)`.
 TeX: the unnamed explicit amplitude of line 1101 (`A_base(v)`). -/
 noncomputable def AbaseWtip (d v : ℝ) : ℝ :=
-  airyModSq (-v) * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2)
+  v ^ (-(1 / 2) : ℝ) / π * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2)
 
 /-- The relative error of `E8cellMid` at `(n, v)`:
 `C (n^{-2} + λ n^{-1/3} + c'^{-1} log c' + λ n^{2/3}/(n - n_0) + |v - |a_n|| n^{-2/3}) + C' c'^{-1} log c'/(|n - N_split| + 1)`.
@@ -101,13 +102,13 @@ def E8cellLow (_rs C _C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
 /-- **`E8cellMid`: the pointwise cell floor on `n_0 < n ≤ N_split`** (C13 (2), proof, line 1101, with (b1) at the point `v` of
 the cell instead of the node (`ς = ξ`); C13 (3), bullet 2, the displayed `h_0 e^{c'L} / (2|F_δ(iy)| T_{ξ_*}^{-3/2}) ≥ Υ_n^{-1}[8ξ² + (cosh(2πη_n) - 1)(1 - C_0(…))]`
 in the `W`-variable, line 1140).  For `v` in cell `n`, `n_0 < n ≤ N_split`, `d` in the shell range:
-`Re W_D^tip(-v; d) ≥ (Ai(-v)² + ½ M²(-v) coshm1_n) · (v - |a_1| - d)/(v - |a_1|)² · (1 - cellRelErr)`,
+`Re W_D^tip(-v; d) ≥ (Ai(-v)² (v - |a_1| - d)/(v - |a_1|)² + ½ AbaseWtip d v · coshm1_n) (1 - cellRelErr)`,
 that is `A_base(v) [sin²(πξ) + ½ (cosh(2πη_n) - 1)] (1 - err)` (`AbaseWtip`, `cellRelErr`).
 `C` absolute, `C'` after `P`.  Deviations: see the module docstring (cells, `sin²` replaced by `Ai²`, `|ξ|/n`, lower bound only). -/
 def E8cellMid (_rs C C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
   ∀ n : ℕ, P.n0 < n → n ≤ Nsplit P.toCutoffParams c → ∀ v : ℝ, AiryCell n v →
-    (airyAi (-v) ^ 2 + 1 / 2 * airyModSq (-v) * coshm1 P c n) *
-        ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) * (1 - cellRelErr C C' P c n v) ≤
+    (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
+        1 / 2 * AbaseWtip d v * coshm1 P c n) * (1 - cellRelErr C C' P c n v) ≤
       (Wtip P c d ((-v : ℝ) : ℂ)).re
 
 /-- **`E8cell`: the pointwise cell floor of the Region-I window** (the input of the assembly A4, `c13_regionI`; C13 (2) proof line 1101
