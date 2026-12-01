@@ -74,7 +74,8 @@ lemma edgeAmp_eq {K4 c L1 α t : ℝ} (ht : 0 < t) (ht4 : t < 1 / 4) :
       (((binetDiff c (Complex.I * (t : ℂ))).re : ℝ) : ℂ) + ((binetPhase c t : ℝ) : ℂ) * Complex.I := by
     unfold binetPhase; exact (Complex.re_add_im _).symm
   have hws : warpAmpScal t = t ^ (-(1 / 2 : ℝ)) * warpG t := by rw [hG]; unfold warpG; ring
-  unfold concreteEdgeAmp zetaM
+  simp only [concreteEdgeAmp, concreteEdgeAmpK, stripH0]
+  unfold zetaM
   have hex : Complex.exp (binetDiff c (Complex.I * (t : ℂ)) +
         ((vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) t : ℝ) : ℂ)) =
       ((Real.exp (ampX K4 c α t) : ℝ) : ℂ) * Complex.exp (Complex.I * ((binetPhase c t : ℝ) : ℂ)) := by
@@ -83,7 +84,6 @@ lemma edgeAmp_eq {K4 c L1 α t : ℝ} (ht : 0 < t) (ht4 : t < 1 / 4) :
         ((ampX K4 c α t : ℝ) : ℂ) + Complex.I * ((binetPhase c t : ℝ) : ℂ) by
       unfold ampX; push_cast; ring, Complex.exp_add, Complex.ofReal_exp]
   unfold warpAmpScal at hws
-  simp only []
   rw [hex, hws, hE]
   push_cast
   rw [mul_div_assoc]
