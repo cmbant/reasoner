@@ -124,4 +124,52 @@ theorem tauHat_lip (P : CutoffParams) : ∃ ρ M c1 : ℝ, 0 < ρ ∧ ρ < xiSta
 #guard_msgs (whitespace := lax) in
 #print axioms tauHat_lip
 
+/-- **Near pairs on the window, absolute constants**: for `x ∈ [ξ_* - ρ, ξ_* + 1]`, a site `χ̃_k ∈ [ξ_*, ξ_* + 1]` with
+`|x - χ̃_k| ≤ d_1` and `0 < ε'_k ≤ 1/8`:
+`|XiDet_k(x)| ≤ C_R ε'² e^{-π|x - χ̃_k|} + C_1 (|x - χ̃_k| + ε'²) T_k`, `T_k = ε̃²/(D̂² + ε̃²)`.
+The constants depend only on the cutoff parameters. -/
+theorem xiDet_near_win (P : UpperParams) : ∃ ρ C1 CR d1 c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 < C1 ∧ 0 < CR ∧ 0 < d1 ∧
+    d1 ≤ 1 / 10 ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ {k : ℕ} {x : ℝ}, x ∈ Icc (xiStar - ρ) (xiStar + 1) →
+      chiTilde P.toCutoffParams c (k : ℝ) ∈ Icc xiStar (xiStar + 1) → x ≠ chiTilde P.toCutoffParams c (k : ℝ) →
+      |x - chiTilde P.toCutoffParams c (k : ℝ)| ≤ d1 → 0 < epsPrime P c k → epsPrime P c k ≤ 1 / 8 →
+      |XiDet P c k x| ≤ CR * epsPrime P c k ^ 2 * Real.exp (-π * |x - chiTilde P.toCutoffParams c (k : ℝ)|) +
+        C1 * (|x - chiTilde P.toCutoffParams c (k : ℝ)| + epsPrime P c k ^ 2) *
+          nearT (epsTil P c k) (dHat P c k x) := by
+  have hxs := xiStar_pos
+  obtain ⟨ρ0, M, c1, hρ0, hρξ, hM, hc1, hlip⟩ := tauHat_lip P.toCutoffParams
+  obtain ⟨CR, hCR, hnear⟩ := xiDet_near
+  set ρ := min ρ0 (xiStar / 2) with hρ
+  have hρp : 0 < ρ := lt_min hρ0 (by positivity)
+  set d1 : ℝ := min (1 / 10) (1 / (40 * M)) with hd1
+  have hd1p : 0 < d1 := lt_min (by norm_num) (by positivity)
+  refine ⟨ρ, 24 * M + 4, CR, d1, c1, hρp, lt_of_le_of_lt (min_le_left _ _) hρξ, by positivity, hCR, hd1p,
+    min_le_left _ _, hc1, fun c hc k x hx hy hxy hd he0 he8 => ?_⟩
+  have hρ0' : ρ ≤ ρ0 := min_le_left _ _
+  have hρ2 : ρ ≤ xiStar / 2 := min_le_right _ _
+  have hx' : x ∈ Icc (xiStar - ρ0) (xiStar + 1) := ⟨by linarith [hx.1], hx.2⟩
+  have hy' : chiTilde P.toCutoffParams c (k : ℝ) ∈ Icc (xiStar - ρ0) (xiStar + 1) :=
+    ⟨by linarith [hy.1], hy.2⟩
+  have hdd : |x - chiTilde P.toCutoffParams c (k : ℝ)| ≤ 1 / 10 := hd.trans (min_le_left _ _)
+  have hMd : M * |x - chiTilde P.toCutoffParams c (k : ℝ)| ≤ 1 / 4 / 10 := by
+    have h1 : |x - chiTilde P.toCutoffParams c (k : ℝ)| ≤ 1 / (40 * M) := hd.trans (min_le_right _ _)
+    rw [le_div_iff₀ (by positivity)] at h1
+    linarith
+  have hcT := hnear P (by linarith) (a := xiStar - ρ0) (b := xiStar + 1) (L := M) (cτ := 1 / 4) (by norm_num) hM.le
+    (fun t ht => (hlip c hc t ht).1)
+    (fun t ht s hs => (hlip c hc t ht).2.2 s hs) (fun t ht => (hlip c hc t ht).2.1) hx' hy'
+    (by linarith [hx.1]) hy.1 hxy hdd hMd he0 he8
+  refine hcT.trans ?_
+  have hd0 := abs_nonneg (x - chiTilde P.toCutoffParams c (k : ℝ))
+  have hT0 := nearT_nonneg (epsTil P c k) (dHat P c k x)
+  have hcoef : 2 * (3 * (M * |x - chiTilde P.toCutoffParams c (k : ℝ)| / (1 / 4)) + 2 * epsPrime P c k ^ 2 +
+      |x - chiTilde P.toCutoffParams c (k : ℝ)|) ≤
+      (24 * M + 4) * (|x - chiTilde P.toCutoffParams c (k : ℝ)| + epsPrime P c k ^ 2) := by
+    nlinarith only [hd0, sq_nonneg (epsPrime P c k), hM, mul_nonneg hM.le hd0]
+  have := mul_le_mul_of_nonneg_right hcoef hT0
+  linarith
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_near_win' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xiDet_near_win
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
