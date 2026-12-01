@@ -720,6 +720,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowShell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowCombSide
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Pi0Pointwise
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowHatSide
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5SiteError
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidWeight
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidGronwall
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidCore
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidClean
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5MidModel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
