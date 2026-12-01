@@ -184,6 +184,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S5Rate
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S5Tilde
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipCell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipChart
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipG
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipSites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis
