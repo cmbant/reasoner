@@ -28,7 +28,7 @@ theorem comb_cell_low {C0 c0 : ℝ} (hC0 : 400000 ≤ C0) (hc0 : 1 ≤ c0) :
       ∀ (n N : ℕ) (Wb Jb A : ℝ), n1 ≤ (n : ℝ) → n ≤ N → 0 ≤ Jb →
         w n / (kappaComb * airySite1 n) ^ 2 ≤ Wb → Wb ≤ c0 →
         (∀ k : ℕ, n - n / 3 ≤ k → k ≤ N → w k = ε k ^ 2) →
-        (∀ k : ℕ, N < k → |ε k ^ 2 - w k| ≤ Jb * (kappaComb * airySite1 n) ^ 2) →
+        (∀ k : ℕ, N < k → k ≤ n + n / 3 → |ε k ^ 2 - w k| ≤ Jb * (kappaComb * airySite1 n) ^ 2) →
         (∀ k : ℕ, ε k ^ 2 ≤ A) →
         |∑ k ∈ (Icc 2 (2 * N)).erase n, Real.log (1 + ε k ^ 2 / (airyZero n - airyZero k) ^ 2) -
             2 * Real.log (Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) /
@@ -54,7 +54,7 @@ theorem comb_cell_low {C0 c0 : ℝ} (hC0 : 400000 ≤ C0) (hc0 : 1 ≤ c0) :
     simp only [mem_Icc] at hm
     constructor
     · by_cases hm' : N < n + m
-      · simp only [hJf, hm', ite_true]; exact hJ (n + m) hm'
+      · simp only [hJf, hm', ite_true]; exact hJ (n + m) hm' (by omega)
       · simp only [hJf, hm', ite_false, zero_mul]
         have := hex (n + m) (by omega) (by omega)
         rw [show ((n + m : ℕ) : ℝ) = ((n + m : ℕ) : ℝ) from rfl, this]; simp
