@@ -1,0 +1,121 @@
+module
+
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl6
+public import FormalResearch.Special.AiryEnergyAsym
+
+/-!
+# FIVE-U package E8, part 25: the Airy energy on the negative axis (inputs for `E8 (v)`)
+
+For `t ≥ 1`: `Ai(-t)² ≤ 9 t^{-1/2}` (`airyAi_neg_sq_le`) and, with the energy `E(t) = Ai'(-t)² + t Ai(-t)²`
+(`E' = Ai(-t)²`), `0 ≤ E(t)` and `|π E(t) - √t| ≤ C_E/t` (`energy_close`), `E(t) ≤ C_E' √t` (`energy_le`).
+These are the inputs of the exact tail formula for `∫_R^∞ Ai(-t)²/(t - |a_1|) dt` (plan V3 of the notes).
+
+Class: proved.
+-/
+
+@[expose] public section
+
+open Filter Topology Set MeasureTheory
+open scoped Real
+
+namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
+
+open FormalResearch.Special
+
+/-- `Ai(-t)² ≤ 9 t^{-1/2}` for `t > 0`. -/
+lemma airyAi_neg_sq_le {t : ℝ} (ht : 0 < t) : airyAi (-t) ^ 2 ≤ 9 * t ^ (-(1 / 2) : ℝ) := by
+  have h := airyAiC_norm_sq_le ((-t : ℝ) : ℂ)
+  rw [airyEnv_ofReal_neg (by linarith), airyAiC_ofReal, Complex.norm_real, Real.norm_eq_abs, sq_abs, mul_one,
+    Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_pos ht] at h
+  refine h.trans ?_
+  have : (1 + t) ^ (-(1 / 2) : ℝ) ≤ t ^ (-(1 / 2) : ℝ) :=
+    Real.rpow_le_rpow_of_nonpos ht (by linarith) (by norm_num)
+  linarith
+
+lemma airyAi_neg_abs_le {t : ℝ} (ht : 1 ≤ t) : |airyAi (-t)| ≤ 3 * t ^ (-(1 / 4) : ℝ) := by
+  have ht0 : 0 < t := by linarith
+  have h := airyAi_neg_sq_le ht0
+  have e0 : (t ^ (-(1 / 4) : ℝ)) ^ 2 = t ^ (-(1 / 2) : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul ht0.le]; norm_num
+  have e : (3 * t ^ (-(1 / 4) : ℝ)) ^ 2 = 9 * t ^ (-(1 / 2) : ℝ) := by
+    rw [mul_pow, e0]; norm_num
+  exact abs_le_of_sq_le_sq (by rw [e]; exact h) (by positivity)
+
+/-- The energy is `π^{-1} √t` up to `O(1/t)`. -/
+lemma energy_close : ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 1 ≤ t → |π * airyEnergy t - √t| ≤ C / t := by
+  obtain ⟨C, hC, h⟩ := airy_energy_asymptotic
+  refine ⟨4 * C, by positivity, fun t ht => ?_⟩
+  have ht0 : 0 < t := by linarith
+  have h1 := h t ht
+  have h2 := airyAi_neg_abs_le ht
+  have e1 : t ^ (-(3 / 4) : ℝ) * t ^ (-(1 / 4) : ℝ) = t⁻¹ := by
+    rw [← Real.rpow_add ht0, show (-(3 / 4) : ℝ) + -(1 / 4) = -1 by norm_num, Real.rpow_neg_one]
+  have h3 : t ^ (-(5 / 2) : ℝ) ≤ t⁻¹ := by
+    rw [← Real.rpow_neg_one]
+    exact Real.rpow_le_rpow_of_exponent_le ht (by norm_num)
+  have h4 : t ^ (-(3 / 4) : ℝ) * |airyAi (-t)| ≤ 3 * t⁻¹ := by
+    calc t ^ (-(3 / 4) : ℝ) * |airyAi (-t)| ≤ t ^ (-(3 / 4) : ℝ) * (3 * t ^ (-(1 / 4) : ℝ)) :=
+          mul_le_mul_of_nonneg_left h2 (Real.rpow_nonneg ht0.le _)
+      _ = 3 * t⁻¹ := by rw [← e1]; ring
+  refine h1.trans ?_
+  have : C * (t ^ (-(3 / 4) : ℝ) * |airyAi (-t)| + t ^ (-(5 / 2) : ℝ)) ≤ C * (3 * t⁻¹ + t⁻¹) :=
+    mul_le_mul_of_nonneg_left (by linarith) hC.le
+  calc _ ≤ C * (3 * t⁻¹ + t⁻¹) := this
+    _ = 4 * C / t := by field_simp; ring
+
+lemma energy_nonneg (t : ℝ) (ht : 0 ≤ t) : 0 ≤ airyEnergy t := by
+  unfold airyEnergy; positivity
+
+lemma energy_le : ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 1 ≤ t → airyEnergy t ≤ C * √t := by
+  obtain ⟨C, hC, h⟩ := energy_close
+  refine ⟨(1 + C) / π, by positivity, fun t ht => ?_⟩
+  have ht0 : 0 < t := by linarith
+  have h1 := (abs_le.mp (h t ht)).2
+  have hs : 1 ≤ √t := Real.one_le_sqrt.mpr ht
+  have h2 : C / t ≤ C * √t := by
+    rw [div_le_iff₀ ht0]
+    have : 1 ≤ √t * t := by nlinarith only [hs, ht]
+    have : C * 1 ≤ C * (√t * t) := mul_le_mul_of_nonneg_left this hC.le
+    nlinarith only [this]
+  rw [div_mul_eq_mul_div, le_div_iff₀ Real.pi_pos]
+  nlinarith only [h1, h2, hs, hC]
+
+/-! ### The pointwise comparison with `π^{-1}(t^{-3/2} + 2α t^{-5/2})` -/
+
+lemma rpow_conv {t : ℝ} (ht : 0 < t) :
+    t ^ (-(3 / 2) : ℝ) = (√t ^ 3)⁻¹ ∧ t ^ (-(5 / 2) : ℝ) = (√t ^ 5)⁻¹ ∧ t ^ (-(1 / 2) : ℝ) = (√t)⁻¹ ∧
+      t ^ (-3 : ℝ) = (√t ^ 6)⁻¹ := by
+  have key : ∀ (a : ℝ) (n : ℕ), a = -(n / 2 : ℝ) → t ^ a = (√t ^ n)⁻¹ := by
+    intro a n ha
+    rw [ha, Real.rpow_neg ht.le, Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul ht.le]
+    congr 2
+    ring
+  refine ⟨key _ 3 (by norm_num), key _ 5 (by norm_num), ?_, key _ 6 (by norm_num)⟩
+  have := key (-(1 / 2)) 1 (by norm_num)
+  simpa using this
+
+/-- The algebraic core: `s/(s²-α)² - s^{-3} - 2α s^{-5} ∈ [0, (16/3) α² s^{-7}]`. -/
+lemma alg_core {s α : ℝ} (hα0 : 0 < α) (hs0 : 0 < s) (hs : 10 ≤ s ^ 2) (hα : α ≤ 5 / 2) :
+    0 ≤ s / (s ^ 2 - α) ^ 2 - (s ^ 3)⁻¹ - 2 * α * (s ^ 5)⁻¹ ∧
+      s / (s ^ 2 - α) ^ 2 - (s ^ 3)⁻¹ - 2 * α * (s ^ 5)⁻¹ ≤ 16 / 3 * α ^ 2 * (s ^ 7)⁻¹ := by
+  have hD : 3 / 4 * s ^ 2 ≤ s ^ 2 - α := by nlinarith only [hs, hα]
+  have hD0 : 0 < s ^ 2 - α := by nlinarith only [hD, hs0]
+  have e : s / (s ^ 2 - α) ^ 2 - (s ^ 3)⁻¹ - 2 * α * (s ^ 5)⁻¹ =
+      (3 * α ^ 2 * s ^ 2 - 2 * α ^ 3) / (s ^ 5 * (s ^ 2 - α) ^ 2) := by
+    field_simp
+    ring
+  rw [e]
+  constructor
+  · apply div_nonneg _ (by positivity)
+    nlinarith only [hs, hα, hα0, mul_nonneg (sq_nonneg α) (by nlinarith only [hs, hα] : 0 ≤ s ^ 2 - α), pow_pos hα0 3]
+  · rw [div_le_iff₀ (by positivity)]
+    have h1 : 9 / 16 * s ^ 4 ≤ (s ^ 2 - α) ^ 2 := by nlinarith only [hD, hs0]
+    have h2 : 3 * α ^ 2 * s ^ 2 - 2 * α ^ 3 ≤ 3 * α ^ 2 * s ^ 2 := by nlinarith only [pow_pos hα0 3]
+    have h3 : 16 / 3 * α ^ 2 * (s ^ 7)⁻¹ * (s ^ 5 * (s ^ 2 - α) ^ 2) ≥ 16 / 3 * α ^ 2 * (s ^ 7)⁻¹ * (s ^ 5 * (9 / 16 * s ^ 4)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h1 (by positivity)) (by positivity)
+    have h4 : 16 / 3 * α ^ 2 * (s ^ 7)⁻¹ * (s ^ 5 * (9 / 16 * s ^ 4)) = 3 * α ^ 2 * s ^ 2 := by
+      field_simp
+      ring
+    linarith
+
+end FormalResearch.ModularBootstrap.FiveTerm.UpperE8
