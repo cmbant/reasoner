@@ -445,6 +445,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7LogFexact
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7AiryC1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Pieces
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceDefs
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
