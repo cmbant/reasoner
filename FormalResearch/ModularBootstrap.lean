@@ -283,6 +283,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA1Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Reduce
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimatesA4
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Window
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
