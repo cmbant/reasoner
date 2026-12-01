@@ -162,6 +162,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Sig
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TildeCh
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Tjet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Weight
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Cen
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6CenInt
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Lin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Mid
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Zero
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ZeroHole
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis

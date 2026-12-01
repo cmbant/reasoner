@@ -122,3 +122,38 @@ S2 tip (sum rule, real x): airyZero_linear_moment, tip_exponent_eq, tip_bound (c
 S5 chiTilde vs chiSh continuum: E1 clauses |chi~-chi_sh|<=C lam (a^{-4/3}+c^{-2/3}a^{-2/3}) (a<=2N); sum_k O(lam) is not enough (need c^{-1}log c): must
    use the f'-weighted sum, split at |a-a~|=2 as planned.  ~700 lines.
 S7/S8 + two-sided + shell: ~1.5k.
+
+# ===== Run 4 (S3 near + F4 linear model) =====
+Commits on lean-fiveu-e6: UpperE6Mid (S3a), UpperE6Lin (F4a).
+- UpperE6Mid: gSecond (g''=f''(s)s'^2+f'(s)s''), gcomp_hasDerivAt, cell_remainder (<=B/12), gSecond_pt (|g''|<=K(1/u^2+1/(un)+s1n^2+s1n/n), u=|a-n|),
+  cellR, cell_near, mid_near: |sum_{m=j+1}^{L} cellR(n+m)+cellR(n-m)| <= K(1/j+(1+log n)/n+n s1n^2+s1n), hyps ScaleHyp, s>=0, xiStar<=x, 2<=n, 1<=j<=L, L+1/2<=n/2, x in cell n.
+  Needs only ScaleHyp (no tail). NOT DONE for S3: far cells a>n+L+1/2 and a<n-L-1/2 (see below).
+- UpperE6Lin: stirling_rate (Robbins rate), psi_bound, integral_log_shift, holeD_eq, lin_euler:
+  3<=M, |vs|<=3/4, cos(2 pi vs)!=1: |log holeG M vs 0 - 2 int_{-(M+1/2)}^{M+1/2} log(t+vs) dt - log(4 sin^2(pi vs))| <= 12/M.
+  [log holeG M vs 0 = sum_{|m|<=M} log (m+vs)^2.]  Combined with hole_sum_asymp: log(4 sin^2)+log((cosh-cos)/(1-cos)) = log(2(cosh 2pi sqrt W - cos 2pi vs)) + ... (log 4 sin^2 = log 2 + log(1-cos2pi vs)): constant 2 to be absorbed in combAmp.
+PLAN F4b (not done): g=log((s a-x)^2), g_lin=log(s1n^2 (a-n+vs)^2), Delta=g-g_lin.
+  * outer cells 2<=|m|<=M (t=a-n,|t|>=3/2): phi''/2 = s2/D - (s1/D)^2+1/(t+vs)^2, eps:=s1(a)/D-1/(t+vs) = N/(D T), |N|<=4C0e^{C0}s1n^2 t^2/n via MVT
+    (s(a)-s(n)=s1(xi)t), |D|>=q|t|s1n (dist_right/left), |T|>=s1n|t|/2 => |eps|<=Ceps/n, |phi''|<=K1/(n|t|)+K2/n^2; sum <= K(1+log n)/n.
+  * central cells |m|<=1 (singularities a*, n-vs lie in [n-3/4,n+3/4]): sum side: m=0 exact (D(n)=s1n*vs), m=+-1 via Taylor (needs n>=n1);
+    integral side: a* zero of D (IVT), D=s1(xi)(a-a*): log D^2 = 2 log|a-a*|+2 log s1n+rho, |rho|<=12C0/n; shift delta=(n-vs)-a*, |delta|<=C|vs|/n;
+    int of log|u| explicit (integral_log), difference <= 2|delta| log 3.  Integrability of g on central region via Integrable.mono' (measurable, dominated by |2log|a-a*||+C).
+  * far cells (S3-far): need tail hypotheses on s1 (s1(a)*a in [b,B] for a>=n/2 in application) and an exp-decay sum for the left cells; use the integral
+    form |R|<=(1/8) int_cell |g''| (midpoint_peano_eq) so sums become integrals int |f''(y)| s1 dy <= sup s1 * |f'|.
+
+## Run 4 final status: F4 DONE; S3 near DONE; S3 far OPEN
+Files (FiveTerm/, all `lake build` OK, guards pass): UpperE6Mid (340), UpperE6Lin (257), UpperE6Zero (400), UpperE6Cen (312), UpperE6CenInt (116), UpperE6ZeroHole (~330).
+F4 headline `UpperE6.zero_hole` (UpperE6ZeroHole): C0>=0 => exists K>=0, forall ScaleHyp s.., x, n M : N, 3C0+2<=n, 4 C0 e^{C0}<=n, 3<=n, x in cell n,
+  cos(2 pi vs)!=1 (vs=(s n-x)/s1 n), 3<=M, M+1/2<=n/2:
+  g=log((s a-x)^2) IntervalIntegrable on [n-(M+1/2), n+(M+1/2)] and
+  |(g n + sum_{m in Icc 1 M}(g(n+m)+g(n-m))) - int g - log(4 sin^2(pi vs))| <= 12/M + K (1+log n)/n.
+  Use with hole_sum_asymp (UpperE6Hole): log(4 sin^2) + log((cosh-cos)/(1-cos)) = log 2 + log(cosh 2 pi sqrt W - cos 2 pi vs) + log 2?? -- 1-cos(2 pi vs)=2 sin^2(pi vs), so
+  log(4 sin^2)-log(1-cos)=log 2; constant factor 2 goes into combAmp (S6/S8).
+Sub-results: phi2_pt/cell_phi/outer_sum (outer cells 2<=|m|<=M of phi=g-g_lin, O((1+log n)/n)), central_phi (cells |m|<=1, K=(18e^{C0}+30)C0),
+  phi_range (induction gluing), lin_part (Euler+Stirling), logD_factor, b_sub_varsigma, intP_bound.
+NOT yet connected: the hole sum uses g with the *same* s as ScaleHyp; the full comb also needs the smooth part f_x - log|x-y| (f = realLogT): inside the hole
+  use mid_near-style cell remainder for h(y)=realLogT x y - log|x-y| (|h''|<=C on [xiStar,.) near diagonal? needs combH'' bounds) -- NOT done; sum over 2M cells of
+  |h''|s1^2<=C M s1^2 = O(c^-1/log c).
+S3 FAR (open): cells k>n+L+1/2 and k<n-L-1/2, L+1/2<=n/2.  Plan: use the Peano form |R|<=(1/8)int_cell|g''| (midpoint_peano_eq, needs g'' continuous on cell) so far sums become
+  integrals; |g''|<=|f''(s)|s1^2+|f'(s)||s2|.  Needs tail hypotheses (the generic ScaleHyp does not give them): s1(a) a in [b,B] for a>=n/2 (true for chiTilde/chiSh, a>=N), s1<=sigma_max
+  for all a; for left cells use |f''(y)|<=C e^{-pi(x-y)} (x-y>=1/2) and sum s1(a) e^{pi s(a)} <= C e^{pi s(n/2+1)} via MVT of F=e^{pi s}/pi.
+  Estimated 500-700 lines.  Next after that: S5 (chiTilde vs chiSh continuum), S2 (tip sum rule).
