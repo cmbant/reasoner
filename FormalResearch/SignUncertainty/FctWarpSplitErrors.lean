@@ -494,16 +494,17 @@ lemma dcomp_ctHG_EJ {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   dcomp_ctHG_EJK StripKernelChoice.star hK4 h
 
 
-lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+set_option maxHeartbeats 400000 in
+lemma fctPsi_imag_small_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : (FctWarpSolveStmtK kind) K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, kindEps kind ε → c₀ ≤ c → 0 < ξ →
       ∀ τ : ℝ, τ ≠ 0 → |τ| ≤ c ^ (-(1 / 3 : ℝ)) →
         ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          ((c : ℂ) * fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I))‖ ≤
+          ((c : ℂ) * (fctPsiK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I))‖ ≤
           C * c * |τ| ^ (1 / 2 : ℝ) := by
-  obtain ⟨MD, c0D, hMD0, hc0D, hDHG⟩ := dcomp_ctHG_EJ hK4 h
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨B, c0Dv, hvdata⟩ := fctDcomp_vdata hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
-  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := abs_fctWarpL1_le h
+  obtain ⟨MD, c0D, hMD0, hc0D, hDHG⟩ := (dcomp_ctHG_EJK kind) hK4 h
+  obtain ⟨Cz, cz, hz⟩ := fctWarpZeroK_of_solve kind h
+  obtain ⟨B, c0Dv, hvdata⟩ := (fctDcomp_vdataK kind) hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
+  obtain ⟨CL1, c0L1, hCL10, hc0L1, hL1_bd⟩ := (zeroPairBoundsK kind h).L1_le
   obtain ⟨Cpk, hCpk0, hCpk⟩ := FctPhiKill.norm_phiPQ_le 8 8
   set c₀ : ℝ := max (max c0D (max c0L1 c0Dv)) 8
   set M_A : ℝ := (1 + |CL1| * Cpk) * (2 ^ 10 * MD)
@@ -513,11 +514,11 @@ lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
   have hcpos : 0 < c := by linarith
   have hL1c := hL1_bd ε c hε (((le_max_left _ _).trans (le_max_right _ _)).trans (le_max_left _ _) |>.trans hc)
   have hEJ := hDHG ε c hε (((le_max_left _ _).trans (le_max_left _ _)).trans hc)
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
-  have hK_eq : mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
+  set L1 := (fctWarpL1K kind) h ε c
+  set α := (fctWarpAlphaK kind) h ε c
+  have hK_eq : mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
       (c : ℂ) * Complex.exp ((c : ℂ) * ((τ : ℂ) * Complex.I) * ((Real.log (π ^ 2 * ξ) - L1 : ℝ) : ℂ)) *
-        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)) := by
+        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) := by
     have hphi_dif : (c : ℂ) * mellinPhi ((τ : ℂ) * Complex.I) ξ =
         (c : ℂ) * mellinPhi ((τ : ℂ) * Complex.I) (fctXi1 L1) +
         (c : ℂ) * ((τ : ℂ) * Complex.I) * ((Real.log (π ^ 2 * ξ) - L1 : ℝ) : ℂ) := by
@@ -545,14 +546,14 @@ lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     have hre : ((c : ℂ) * ((τ : ℂ) * Complex.I) * ((Real.log (π ^ 2 * ξ) - L1 : ℝ) : ℂ)).re = 0 := by
       simp [Complex.mul_re]
     rw [hre, Real.exp_zero]
-  have hpsi_eq : mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) =
-      ((τ : ℂ) * Complex.I) * ∫ s in (0 : ℝ)..1, fctWarpKA K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I)) := by
-    unfold fctPsi fctWarpKA
+  have hpsi_eq : mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) =
+      ((τ : ℂ) * Complex.I) * ∫ s in (0 : ℝ)..1, (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I)) := by
+    unfold fctPsiK fctWarpKAK
     have hne := mellinK0_ne_zero c (by simp : ((τ : ℂ) * Complex.I).re < 1) (fctXi1 L1)
     rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul]
   have ha_pos : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hcpos _
   have hKA_bd : ∀ s ∈ uIoc (0 : ℝ) 1,
-      ‖fctWarpKA K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))‖ ≤ M_A * (|τ| ^ (-(1 / 2 : ℝ)) * s ^ (-(1 / 2 : ℝ))) := by
+      ‖(fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))‖ ≤ M_A * (|τ| ^ (-(1 / 2 : ℝ)) * s ^ (-(1 / 2 : ℝ))) := by
     intro s hs
     have hs_mem : s ∈ Ioc (0 : ℝ) 1 := by simpa [uIoc_of_le zero_le_one] using hs
     have hs0 : 0 < s := hs_mem.1
@@ -567,7 +568,7 @@ lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
         _ = |τ| := one_mul _
         _ ≤ _ := hτc
     have ht_le1 : |t| ≤ 1 := ht_abs.trans (Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num))
-    unfold fctWarpKA fctWarpA
+    unfold fctWarpKAK fctWarpAK
     have hm_le : ‖mellinK0 c ((t : ℂ) * Complex.I) (fctXi1 L1)‖ ≤ 1 :=
       (norm_mellinK0_imag_le hcpos (fctXi1_pos L1) t).2.trans
         (Real.rpow_le_one_of_one_le_of_nonpos (by nlinarith [sq_nonneg t]) (by norm_num))
@@ -602,7 +603,7 @@ lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
         _ = |CL1| * Cpk * (c ^ (-(2 / 3 : ℝ)) * (|t| / c ^ (-(1 / 12 : ℝ))) ^ 8) := by ring
         _ = |CL1| * Cpk * |t| ^ 8 := by rw [hdiv]
         _ ≤ |CL1| * Cpk * t ^ 2 := mul_le_mul_of_nonneg_left h82 (by positivity)
-    have hdhg_bd : ‖fctDcompAt K4 c α ((t : ℂ) * Complex.I) * ctHG ε ((t : ℂ) * Complex.I)‖ ≤
+    have hdhg_bd : ‖(fctDcompAtK kind) K4 c α ((t : ℂ) * Complex.I) * (ctHGk kind) ε ((t : ℂ) * Complex.I)‖ ≤
         2 ^ 10 * MD * |t| ^ (-(5 / 2 : ℝ)) := by
       have hb := hEJ.b0 t ht_ne
       unfold ejW at hb
@@ -624,7 +625,7 @@ lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     rw [mul_assoc, norm_mul, norm_mul]
     calc ‖mellinK0 c ((t : ℂ) * Complex.I) (fctXi1 L1)‖ *
           (‖stripG ((t : ℂ) * Complex.I) + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((t : ℂ) * Complex.I)‖ *
-          ‖fctDcompAt K4 c α ((t : ℂ) * Complex.I) * ctHG ε ((t : ℂ) * Complex.I)‖)
+          ‖(fctDcompAtK kind) K4 c α ((t : ℂ) * Complex.I) * (ctHGk kind) ε ((t : ℂ) * Complex.I)‖)
         ≤ 1 * (((1 + |CL1| * Cpk) * t ^ 2) * (2 ^ 10 * MD * |t| ^ (-(5 / 2 : ℝ)))) := by
           refine mul_le_mul hm_le (mul_le_mul ((norm_add_le _ _).trans (by linarith)) hdhg_bd
             (norm_nonneg _) (by positivity)) (by positivity) zero_le_one
@@ -633,28 +634,28 @@ lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
   have hint_s : IntervalIntegrable (fun s : ℝ => M_A * (|τ| ^ (-(1 / 2 : ℝ)) * s ^ (-(1 / 2 : ℝ)))) volume 0 1 :=
     ((intervalIntegral.intervalIntegrable_rpow' (by norm_num : -(1 : ℝ) < -(1 / 2 : ℝ))).const_mul
       (M_A * |τ| ^ (-(1 / 2 : ℝ)))).congr_ae (Filter.Eventually.of_forall fun s => by ring)
-  have hint_KA : IntervalIntegrable (fun s : ℝ => fctWarpKA K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))) volume 0 1 := by
-    have hcont : ContinuousOn (fun s : ℝ => fctWarpKA K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))) (Ioc 0 1) := by
-      have hsub : ContinuousOn (fctWarpKA K4 ε c L1 α) {z : ℂ | 0 ≤ z.re ∧ z.re < 1 ∧ z ≠ 0} :=
-        fctWarpKA_continuousOn hcpos (by
+  have hint_KA : IntervalIntegrable (fun s : ℝ => (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))) volume 0 1 := by
+    have hcont : ContinuousOn (fun s : ℝ => (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))) (Ioc 0 1) := by
+      have hsub : ContinuousOn ((fctWarpKAK kind) K4 ε c L1 α) {z : ℂ | 0 ≤ z.re ∧ z.re < 1 ∧ z ≠ 0} :=
+        fctWarpKAK_continuousOn kind hcpos (by
           obtain ⟨v, hv, hs, -, -, hD_eq⟩ := hvdata ε c hε (((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_left _ _) |>.trans hc)
           exact (stripCompD_cont hv hs).congr fun z _ => by
-            change fctDcomp K4 (fctWarpAlpha h) ε c z = _
-            exact hD_eq z)
+            change (fctDcompK kind) K4 ((fctWarpAlphaK kind) h) ε c z = _
+            exact hD_eq z) (KernelBandFacts.cont ε)
       refine hsub.comp ((Complex.ofRealCLM.continuous.mul continuous_const).continuousOn) fun s hs => ?_
       have hs0 : 0 < s := hs.1
       refine ⟨by simp, by simp, ?_⟩
       simp [hs0.ne', hτ]
-    have hcont' : ContinuousOn (fun s : ℝ => fctWarpKA K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))) (uIoc 0 1) := by
+    have hcont' : ContinuousOn (fun s : ℝ => (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))) (uIoc 0 1) := by
       simpa [uIoc_of_le zero_le_one] using hcont
     exact IntervalIntegrable.mono_fun hint_s (hcont'.aestronglyMeasurable measurableSet_uIoc)
       (ae_restrict_of_forall_mem measurableSet_uIoc fun s hs => by
         have hs_mem : s ∈ Ioc (0 : ℝ) 1 := by simpa [uIoc_of_le zero_le_one] using hs
         have hs0 : 0 ≤ s := hs_mem.1.le
-        calc ‖fctWarpKA K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))‖
+        calc ‖(fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))‖
             ≤ M_A * (|τ| ^ (-(1 / 2 : ℝ)) * s ^ (-(1 / 2 : ℝ))) := hKA_bd s hs
           _ ≤ ‖M_A * (|τ| ^ (-(1 / 2 : ℝ)) * s ^ (-(1 / 2 : ℝ)))‖ := le_abs_self _)
-  have hint_norm : ‖∫ s in (0 : ℝ)..1, fctWarpKA K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))‖ ≤
+  have hint_norm : ‖∫ s in (0 : ℝ)..1, (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))‖ ≤
       C * |τ| ^ (-(1 / 2 : ℝ)) := by
     have hbd := intervalIntegral.norm_integral_le_of_norm_le zero_le_one
       (ae_of_all _ fun s hs => hKA_bd s (by rwa [uIoc_of_le zero_le_one])) hint_s
@@ -667,7 +668,7 @@ lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     exact hbd.trans_eq hcomp
   rw [hK_eq, norm_mul, norm_mul, hexp_norm, mul_one, hpsi_eq, norm_mul,
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos hcpos, show ‖(τ : ℂ) * Complex.I‖ = |τ| by simp]
-  calc c * (|τ| * ‖∫ s in (0 : ℝ)..1, fctWarpKA K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))‖)
+  calc c * (|τ| * ‖∫ s in (0 : ℝ)..1, (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))‖)
       ≤ c * (|τ| * (C * |τ| ^ (-(1 / 2 : ℝ)))) := by gcongr
     _ = C * c * (|τ| * |τ| ^ (-(1 / 2 : ℝ))) := by ring
     _ = C * c * |τ| ^ (1 / 2 : ℝ) := by
@@ -676,30 +677,29 @@ lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
           ← Real.rpow_add (abs_pos.mpr hτ)]
         congr 1; norm_num
 
-
-lemma fctPsi_imag_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+lemma fctPsi_imag_large_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : (FctWarpSolveStmtK kind) K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, kindEps kind ε → c₀ ≤ c → 0 < ξ →
       ∀ τ : ℝ, τ ≠ 0 →
         ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          ((c : ℂ) * fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I))‖ ≤
+          ((c : ℂ) * (fctPsiK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I))‖ ≤
           C * |τ| ^ (-(5 / 2 : ℝ)) * (1 + |τ|) ^ 10 * Real.exp (-(π * |τ|)) := by
-  obtain ⟨MD, c0D, hMD0, hc0D, hDHG⟩ := dcomp_ctHG_EJ hK4 h
-  obtain ⟨c0P, MP, _, hPhiC⟩ := fctPhiC_left_edge_bound hK4 h
+  obtain ⟨MD, c0D, hMD0, hc0D, hDHG⟩ := (dcomp_ctHG_EJK kind) hK4 h
+  obtain ⟨c0P, MP, _, hPhiC⟩ := fctPhiC_left_edge_boundK kind hK4 h
   refine ⟨max MP 0 * MD, max c0D (max c0P 1), by positivity, le_max_of_le_right (le_max_right _ _),
     fun ε c ξ hε hc hξ τ hτ => ?_⟩
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
+  set L1 := (fctWarpL1K kind) h ε c
+  set α := (fctWarpAlphaK kind) h ε c
   have hEJ := hDHG ε c hε ((le_max_left _ _).trans hc)
-  have hPC : ‖fctPhiC K4 ε c L1 α ((τ : ℂ) * Complex.I)‖ ≤ max MP 0 :=
+  have hPC : ‖(fctPhiCK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)‖ ≤ max MP 0 :=
     (hPhiC ε c hε (((le_max_left c0P 1).trans (le_max_right c0D _)).trans hc) τ).trans (le_max_left MP 0)
   have hc1 : 1 ≤ c := ((le_max_right _ _).trans (le_max_right _ _)).trans hc
   have hcpos : 0 < c := by linarith
-  have hden_ne : fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I) ≠ 0 :=
-    mul_ne_zero (fctDcompAt_ne_zero _) (ctHG_ne_zero_of_closed_band ε (by simp) (by simp) (by simp [hτ]))
-  have hpsi_eq : (c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) =
-      fctPhiC K4 ε c L1 α ((τ : ℂ) * Complex.I) *
-        (fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) := by
-    unfold fctPhiC
+  have hden_ne : (fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I) ≠ 0 :=
+    mul_ne_zero ((fctDcompAt_ne_zeroK kind) _) (ctHGk_ne_zero_of_closed_band kind ε (by simp) (by simp) (by simp [hτ]))
+  have hpsi_eq : (c : ℂ) * (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) =
+      (fctPhiCK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) *
+        ((fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I)) := by
+    unfold fctPhiCK
     rw [div_mul_cancel₀ _ hden_ne]
   have hm_le : ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ‖ ≤ 1 :=
     (norm_mellinK0_imag_le hcpos hξ τ).2.trans
@@ -708,27 +708,41 @@ lemma fctPsi_imag_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
   unfold ejW at hb0
   rw [hpsi_eq, norm_mul, norm_mul]
   calc ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ‖ *
-        (‖fctPhiC K4 ε c L1 α ((τ : ℂ) * Complex.I)‖ *
-        ‖fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)‖)
+        (‖(fctPhiCK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)‖ *
+        ‖(fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I)‖)
       ≤ 1 * (max MP 0 * (MD * (|τ| ^ (-(5 / 2 : ℝ) - ((0 : ℕ) : ℝ)) * (1 + |τ|) ^ (10 + 0) * Real.exp (-(π * 1 * |τ|))))) :=
         mul_le_mul hm_le (mul_le_mul hPC hb0 (norm_nonneg _) (le_max_right _ _)) (by positivity) zero_le_one
     _ = max MP 0 * MD * |τ| ^ (-(5 / 2 : ℝ)) * (1 + |τ|) ^ 10 * Real.exp (-(π * |τ|)) := by
         simp only [Nat.cast_zero, sub_zero, add_zero, mul_one]; ring
 
+lemma fctPsi_imag_small_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      ∀ τ : ℝ, τ ≠ 0 → |τ| ≤ c ^ (-(1 / 3 : ℝ)) →
+        ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ *
+          ((c : ℂ) * fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I))‖ ≤
+          C * c * |τ| ^ (1 / 2 : ℝ) :=
+  fctPsi_imag_small_boundK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
 
+lemma fctPsi_imag_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      ∀ τ : ℝ, τ ≠ 0 →
+        ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ *
+          ((c : ℂ) * fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I))‖ ≤
+          C * |τ| ^ (-(5 / 2 : ℝ)) * (1 + |τ|) ^ 10 * Real.exp (-(π * |τ|)) :=
+  fctPsi_imag_large_boundK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
 
-
-
-
-/-- info: 'FormalResearch.SignUncertainty.fctRightTail_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.SignUncertainty.fctPsi_imag_small_boundK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms fctRightTail_bounds
-/-- info: 'FormalResearch.SignUncertainty.fctLeftTail_deriv_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#print axioms fctPsi_imag_small_boundK
+
+/-- info: 'FormalResearch.SignUncertainty.fctPsi_imag_large_boundK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms fctLeftTail_deriv_bounds
+#print axioms fctPsi_imag_large_boundK
+
 /-- info: 'FormalResearch.SignUncertainty.fctPsi_imag_small_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fctPsi_imag_small_bound
+
 /-- info: 'FormalResearch.SignUncertainty.fctPsi_imag_large_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fctPsi_imag_large_bound
