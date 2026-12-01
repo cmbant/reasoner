@@ -505,5 +505,31 @@ theorem pi_model_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 �
 #guard_msgs (whitespace := lax) in
 #print axioms pi_model_size
 
+/-- The flat model bound as a `UniformEstBuf` estimate (second constant in the usual slot). -/
+theorem pi_model_size_buf : UniformEstBuf fun _ _ C' P c _ =>
+    ∀ n : ℕ, P.n0 < n → n ≤ Nsplit P.toCutoffParams c →
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+        C' * (c ^ (-(4 / 3) : ℝ) * Real.log c) ∧
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+        C' * (c ^ (-(2 / 3) : ℝ) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by
+  obtain ⟨νM, hνM, h⟩ := pi_model_size
+  refine ⟨1, one_pos, fun rs _ _ => ⟨⟨νM, fun _ => 0, 0, 0⟩, hνM, fun P₀ hP₀ => ⟨1, le_rfl,
+    fun P hP hPR => ?_⟩⟩⟩
+  obtain ⟨C, c1, hC⟩ := h P (hP ▸ hP₀.1)
+  refine ⟨|C|, abs_nonneg _, fun D hD => ⟨max c1 1, fun c hc d _ n hn hnN => ?_⟩⟩
+  have hc1 : 1 ≤ c := (le_max_right _ _).trans hc
+  have hc0 : 0 < c := by linarith
+  obtain ⟨h1, h2⟩ := hC c ((le_max_left _ _).trans hc) n hn hnN
+  have hn0 : (0 : ℝ) < n := by
+    have := P.two_le_n0; exact_mod_cast (by omega : 0 < n)
+  refine ⟨h1.trans (mul_le_mul_of_nonneg_right (le_abs_self C) ?_),
+    h2.trans (mul_le_mul_of_nonneg_right (le_abs_self C) ?_)⟩
+  · exact mul_nonneg (Real.rpow_nonneg hc0.le _) (Real.log_nonneg hc1)
+  · exact mul_nonneg (Real.rpow_nonneg hc0.le _) (Real.rpow_nonneg hn0.le _)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.pi_model_size_buf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pi_model_size_buf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
