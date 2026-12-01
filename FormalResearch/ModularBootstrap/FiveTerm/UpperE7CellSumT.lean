@@ -89,7 +89,8 @@ theorem xiDet_cell_sumT : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
     Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ Ce : ℝ, ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧
       ∀ c : ℝ, c1 ≤ c → HeightHyps P Ce c →
       ∀ (n T : ℕ) (x : ℝ), 2 ≤ n → n ≤ Nsplit P.toCutoffParams c → 2 * n ≤ T → T ≤ 2 * Nsplit P.toCutoffParams c →
-        chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
+        xiStar ≤ x → (2 < n → chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x) →
+        x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
         |∑ k ∈ Icc 2 T, XiDet P c k x - XiDet P c n x| ≤
           C * (lam c ^ 2 * (n : ℝ) ^ (1 / 3 : ℝ) + lam c ^ 3 * ((n : ℝ) + T) + lam c ^ 2 * (T : ℝ) ^ (1 / 3 : ℝ) +
             lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) * (c⁻¹ * (1 + Real.log c) ^ 2)) := by
@@ -109,7 +110,7 @@ theorem xiDet_cell_sumT : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
   obtain ⟨A, c1a, hA, hc1a, hga⟩ := xiDet_gap_abs_sq P hν (Ce := Ce) hδ
   refine ⟨Cp + a + 3 * b + 2 * N1 * A, max (max (max c1p c1sd) (max c1u c1l)) (max c1a c1T), by positivity,
     le_trans hc1p (le_trans (le_max_left _ _) ((le_max_left _ _).trans (le_max_left _ _))),
-    fun c hc hH n T x hn hnN h2nT hT2N hxL hxR => ?_⟩
+    fun c hc hH n T x hn hnN h2nT hT2N hx0 hxL' hxR => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcp, hcsd⟩, hcu, hcl⟩, hca, hcT⟩ := hc
   have hc1 : 1 ≤ c := le_trans hc1p hcp
@@ -124,9 +125,8 @@ theorem xiDet_cell_sumT : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
   obtain ⟨t1, t2, t3, hCh, hbd, hk'⟩ := htd c hcT
   have hKc : 0 < Kw / c := by positivity
   have hN1' : (1 : ℝ) ≤ N := by linarith
-  obtain ⟨hL1, -, -, -⟩ := hk' ((n : ℝ) - 1 / 2) (by linarith) (by linarith)
   obtain ⟨-, hR2, -, -⟩ := hk' ((n : ℝ) + 1 / 2) (by linarith) (by linarith)
-  have hxw : x ∈ Set.Icc xiStar (xiStar + 1) := ⟨by linarith, by linarith⟩
+  have hxw : x ∈ Set.Icc xiStar (xiStar + 1) := ⟨hx0, by linarith⟩
   have hxu : x ∈ Set.Icc (xiStar - ρu) (xiStar + 1) := ⟨by linarith [hxw.1], hxw.2⟩
   have hdata' : ∀ k : ℕ, 2 ≤ k → k ≤ 2 * N →
       chiTilde P.toCutoffParams c (k : ℝ) ∈ Set.Icc xiStar (xiStar + 1) ∧ 0 < epsPrime P c k ∧
@@ -153,7 +153,8 @@ theorem xiDet_cell_sumT : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
   · -- paired cells
     have hn1p : n1p ≤ n := le_trans (le_max_left _ _) hnh
     have hn16 : 16 ≤ n := le_trans (le_max_right _ _) hnh
-    have hU := hun c hcu hdata' n (n / 4) T hT2N hn hnN (by omega) x hxu hxL hxR
+    have hxL := hxL' (by omega)
+    have hU := hun c hcu hdata' n (n / 4) T hT2N hn hnN (by omega) x hxu (fun _ => hxL) hxR
     have hpp := hpr c hcp hE1 hCe hlow n x hn1p hnN hxL hxR
     have hsplit := sum_split_T (fun k => XiDet P c k x) (n := n) (M := n / 4) (T := T) (by omega) (by omega)
       (by omega)
@@ -179,7 +180,7 @@ theorem xiDet_cell_sumT : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
   · -- finitely many cells
     push Not at hnh
     have hnN1 : n ≤ N1 := hnh.le
-    have hU := hun c hcu hdata' n n T hT2N hn hnN (by omega) x hxu hxL hxR
+    have hU := hun c hcu hdata' n n T hT2N hn hnN (by omega) x hxu (fun h => absurd h (by omega)) hxR
     have hIco : Ico 2 (n - n) = ∅ := by
       rw [Nat.sub_self]; exact Ico_eq_empty (by omega)
     rw [hIco, sum_empty, zero_add] at hU
@@ -196,7 +197,8 @@ theorem xiDet_cell_sumT : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
       have hn1r : (n : ℝ) ≤ N1 := by exact_mod_cast hnN1
       have hkN : (k : ℝ) ≤ 2 * N := by linarith
       rcases Nat.lt_or_gt_of_ne hkn with h | h
-      · have hkn' : (k : ℝ) + 1 ≤ n := by exact_mod_cast h
+      · have hxL := hxL' (by omega)
+        have hkn' : (k : ℝ) + 1 ≤ n := by exact_mod_cast h
         have hg := hgap c hcl (k : ℝ) ((n : ℝ) - 1 / 2) (by linarith) (by linarith) (by linarith)
         have hβ : 0 < ((n : ℝ) - 1 / 2) ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos (by linarith) _
         have hβX : ((n : ℝ) - 1 / 2) ^ (1 / 3 : ℝ) ≤ X :=

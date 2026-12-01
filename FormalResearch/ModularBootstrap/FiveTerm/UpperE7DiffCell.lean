@@ -78,7 +78,8 @@ theorem xiDet_diff_cell : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
     Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ Ce : ℝ, ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧
       ∀ c : ℝ, c1 ≤ c → HeightHyps P Ce c →
       ∀ (n : ℕ) (x : ℝ), 2 ≤ n → n ≤ Nsplit P.toCutoffParams c →
-        chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
+        xiStar ≤ x → (2 < n → chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x) →
+        x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
         |∑ k ∈ Icc 2 (2 * Nsplit P.toCutoffParams c), XiDet P c k x -
             ∑ k ∈ Icc 2 (2 * Nsplit P.toCutoffParams c), XiDet P c k xiStar| ≤
           |XiDet P c n x| + C * (lam c ^ 2 * (n : ℝ) ^ (1 / 3 : ℝ) + lam c ^ 3 * (n : ℝ) +
@@ -96,7 +97,7 @@ theorem xiDet_diff_cell : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
   obtain ⟨Bt, Kw, hBt, hKw, c1T, hc1T, htd⟩ := tilde_derivs P.toCutoffParams hν
   refine ⟨Cs * 3 + Cs * 6 + Cs + 5 * aM + 6 * bM + C2 * Ci + Cf, max (max (max c1s c1f) (max c1M c12)) (max c1i c1T),
     by positivity, le_trans hc1s (le_trans (le_max_left _ _) ((le_max_left _ _).trans (le_max_left _ _))),
-    fun c hc hH n x hn hnN hxL hxR => ?_⟩
+    fun c hc hH n x hn hnN hxs hxL hxR => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcs, hcf⟩, hcM, hc2⟩, hci', hcT⟩ := hc
   have hc1 : 1 ≤ c := le_trans hc1s hcs
@@ -109,15 +110,13 @@ theorem xiDet_diff_cell : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ K
   obtain ⟨t1, t2, t3, hCh, hbd, hk'⟩ := htd c hcT
   have hKc : 0 < Kw / c := by positivity
   have hN1' : (1 : ℝ) ≤ N := by linarith
-  obtain ⟨hL1, -, -, -⟩ := hk' ((n : ℝ) - 1 / 2) (by linarith) (by linarith)
   obtain ⟨-, hR2, -, -⟩ := hk' ((n : ℝ) + 1 / 2) (by linarith) (by linarith)
-  have hxs : xiStar ≤ x := by linarith
   have hxs1 : x ≤ xiStar + 1 := by linarith
   set T : ℕ := min (4 * n + 2) (2 * N) with hT
   have hT1 : 2 * n ≤ T := by omega
   have hT2 : T ≤ 2 * N := min_le_right _ _
   have hT3 : T ≤ 4 * n + 2 := min_le_left _ _
-  have hA := hs c hcs hH n T x hn hnN hT1 hT2 hxL hxR
+  have hA := hs c hcs hH n T x hn hnN hT1 hT2 hxs hxL hxR
   -- exponent arithmetic
   have hTn : (T : ℝ) ≤ 5 * n := by
     have : (T : ℝ) ≤ 4 * n + 2 := by exact_mod_cast hT3
