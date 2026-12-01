@@ -250,6 +250,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8TailRed
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8TailGeom
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl7A
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl7B
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl7
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
