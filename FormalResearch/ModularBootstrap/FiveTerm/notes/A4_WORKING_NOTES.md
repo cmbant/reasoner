@@ -191,3 +191,19 @@ Proved, all guarded `[propext, Classical.choice, Quot.sound]`, all modules build
 2. (resolved in the same run) `a4PrefLower` holds on `[lo, hi]` with `lo ≥ ξ_*` (so also on the shrinking cell-1 window): at `x = ξ_*` `Fexact = ‖F_δ(0)‖ = 1`, and `∂_y 𝒦(x, ξ_*)` is bounded by `langerK_deriv_bounds`.
 3. Low cells (`E8cellLow`, contract unchanged): needs (L1) uniform Airy lower bound, (L2) `ε_n ≥ c η_n n^{-1/3}`, (L3) generic-branch product (`wtip_pt_factor`); then the comparison is `cell1_arith` with `U ≥ c c^{-1/3}δ C_I² ...` vs the same `neg_bdd_pt` (with `V = (|a_{n0}|+|a_{n0+1}|)/2`, `K` independent of `V`).
 4. Mid cells: `wtip_pt_factor`, `euler_shift` (`Σ_m log(1+W/(m+ς)²) = log((sin²πς+sinh²π√W)/sin²πς)` via `Complex.tendsto_euler_sin_prod`; not started), prefactor bridge (α), `E8cellMid` proof; the Mid negative side needs a lower bound `Cpre ≥ c_0` to complete the square against `E_odd` (not in E4; follows from the band-ratio clause + `combAmp Rdel` lower bounds, or from `B0ev_saddle_norm_lower` + closeness clause: `Cpre ≥ (1 - C(δ+1/c)) cpreScale b_0`).
+
+# Run 5 (cell-1 shell, euler_shift, wtip_pt_factor): branch `lean-fiveu-a4`
+Proved, all guarded `[propext, Classical.choice, Quot.sound]`, no sorry, modules built and imported after `UpperA4Cell1`:
+* `UpperA4Cell1Shell.cell1_core (h4 : E4) (h7 : E7) : Cell1Core`.  `Cell1Core := ∃ R, 0<ν0max ∧ ∀ P0 ok0, ∃ C1x ≥ 0, ∀ P over P0, R.ok P → ∀ D>0, ∃ cmin, ∀ c≥cmin, ∀ d, |d|≤…,
+  ∀ x, chi1 + C1x c^-2 log c ≤ x → x ≤ xsplit → κσ̂(x) ≤ (|a1|+|a2|)/2 → hhatProf ≤ uProf`.  Each estimate keeps its own constant (no monotonicity lemma needed, destructure
+  separately; `mergeR` + `mergeR_ok0/ok` merge ranges).  E1 enters only through `etauReg_of_E1 UpperE1.e1`; E4b, window_const, a4PrefLower, cpre_upper, neg_bdd_pt, cell1_pt used as proved.
+  `ν0max` of the merged range includes `kTip/10` and `rW²/24` (for `xsplit_lt`).  No quantifier mismatch with `A4Core`: C1x depends on P0 only (via C_E4, Cτ, Cw, Kδ), chosen before P;
+  the final assembly must combine cell 1 (x with κσ̂ ≤ mid1) with cells ≥ 2 (`window_cell`, `x ≤ xsplit`), merging ranges by `mergeR`, and take C1x := Cell1's.
+* `UpperA4Euler`: `euler_shift_tendsto` (pairProd ς W M → (sin²πς+sinh²π√W)/sin²πς, ς∉ℤ, W≥0), `pairProd_eq_icc` (symmetric window m∈[-M,M]), `pairProd_le_limit` (partial ≤ limit).
+* `UpperA4Wpt`: `defectPt`, `tail_split_pt` (generic-branch tail split), `wtip_pt_factor` (Re W(-v) = Ai(-v)² (v-|a1|-d)/(v-|a1|)² · (∏_{2≤k≤L}(1+ε_k²/(-v-a_k)²))(1+R), |R|≤e^S-1, any S bounding defectPt),
+  `cell_half`, `defectPt_le_node` (≤ 4× node defect), `pt_defect_le` (n ≤ N, u_k=a_k k≤N, |a_k-u_k|≤Dk^{-2/3} k>N: summable, sum ≤ 4(5DN^{-1/3}(5+log 2N)+40D²)).
+## What is left (precise, after run 5)
+1. Low cells: (L1) uniform Airy lower bound `Ai(-v)² ≥ c n^{-1/3}(v-|a_n|)²` or per-n compactness with `C'` (statement change); (L2) `ε_n ≥ c η_n n^{-1/3}`; then `wtip_pt_factor` with
+   `pt_defect_le` (L=2N, S small) and comb ≥ 1·(1+ε_n²/(v-|a_n|)²) gives the floor.  Then compare as `cell1_arith` vs `neg_bdd_pt` with `V = (|a_{n0}|+|a_{n0+1}|)/2`.
+2. Mid cells: Euler at ς = ξ of the cell needs the comb's `ε_k²` in the form `W` const + sums of `(m+ς)` (the `pair_drift` at a point, `UpperPairDrift/Gamma`), then `euler_shift_tendsto`/`pairProd_le_limit`.
+3. Assembly of `A4Core`: cells split, merge ranges, Cb/CIlow/n0s data.
