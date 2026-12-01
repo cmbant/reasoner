@@ -1,5 +1,33 @@
 # E7 piece F_tau (branch lean-fiveu-e7tau) -- notes
 
+## RUN 4 BLOCK (rewritten in place)
+Commit 1b3680d3: FiveTerm/UpperE7TauChartDecomp.lean (imported after UpperE7TauCoreChart).  PROVED (axiom-clean, module builds):
+ `pieceTauCore_sub_airy` (c>0, N_split>=1, all d,x): pieceTauCore - airyCoreE = tauChartPot + tauChartSite + tauChartFirst, pure algebra:
+   F_{2N}(u) (finite Airy product), A, B, kappa, lambda, Ks, log 4pi, the (K+1) weights and the pairTail logs all cancel EXACTLY.
+ `pieceReg_congr`, and `tauCoreChart_of_parts : TauChartPot -> TauChartSite -> TauChartFirst -> TauCoreChart`.
+ Definitions (u=-kappa*sigmaHat(x), N=N_split, cut=2N+1/4):
+  tauChartPot  = airyGcl cut u - (4N+1/2) log(kappa/lam) + (pieceThetaK - thetaPot + int_{Ioi Yc} 2Mc' realLogT) + lobeTerm + (4/3) u_+^{3/2}
+  tauChartSite = sum_{j<2N-1} (GPair(j+2) - 2 log lam)      [= sum_k log(D_k^2/Dhat_k^2)]
+  tauChartFirst= log Tred - langerK x chi1 - log lam         [= log|D_1/Dhat_1|]
+ (D_k = tau(x)-tau(chi~_k), Dhat_k = tauHat(x)-tauHat(chi~_k)).
+KEY FINDING (numerics /home/user/scratch/e7tau/dec.py, dec2.py): in the delta->0 model (tauHat=tau, Mc=cN, tau(y)=lam*Mc^{2/3}) the Lean-faithful
+ Core - E_{2N} vanishes IDENTICALLY (Theta_log = G^tau to 3e-11; Site=0; First=0; constants cancel; lobe cancels (4/3)u_+^{3/2}).  The earlier
+ c*(core - E)=0.04 of red_check.py is the python Core using log|D| kernel in the tail, i.e. c*(core_py - E) = -c*(S - I) = -0.0403,-0.0410,-0.0411
+ (c=200,400,800) where S - I = midpoint sum minus integral over y>Yc of 2*langerK(x,.) (that term lives in pieceTauTail / TauTailReg, not in Core).
+ So TauCoreChart is purely the DELTA>0 CHART SHIFT: all three defects vanish at delta=0 and are O(delta-chart)/c, never O(1) by themselves.
+Why 3 inputs and not more (sizes at delta>0 cannot be computed numerically: Psi_delta needs the outer function):
+ * First = -log(1 + c^{-1} R(x)), R = dslope(Psi o tau)/dslope(tau) at chi1: O_C1(1/c) from |Psi'|,|Psi''| <= C(1+tau)^{-1/2-j} (E0).  Cheapest; not done:
+   no quantitative C^2 estimate of tauHat - tau (Psi o tau) exists in the tree (only sigmaHat_window/strictMono/tred_spec, qualitative).
+ * Site = sum_k 2 log|1 + (Psi_x - Psi_k)/(c D_k)|: for k<=N sites are Airy-exact in tauHat (D_k vs Dhat_k differ only by Psi); NOT O(1/c) termwise sum
+   (sum is O(1)); it cancels the continuum chart shift inside Pot to O(1/c): Pot+Site is the smooth-kernel midpoint sum of log(D/Dhat)
+   against dM_c at nodes M_c(chi~_k)=k-1/4+O(1/k) (site data; tilde_site_defect, PieceFK machinery pieceL_decomp/pieceL2Bound/piece_sites).
+   Taper k in (N,2N]: eta_k=(1-theta)*lam*O(k^{-4/3}), flat at k=N to infinite order => sum eta_k/(spacing) = O(1/N) (needs theta flatness).
+ * Pot: tip-layer (|tau|<~1/c) has an O(c^{-1/2}) mismatch because Mc(xi*)=0 but (tauHat/lam)^{3/2}(xi*)=O(c^{-1/2}) (Psi(0)!=0):
+   lobeTerm + (4/3)u_+^{3/2} alone is c^{-1/2} (derivative c^{1/2}); it cancels against the continuum Theta (closed form tau_potential_closed:
+   -Theta+lobe = cL - Re DeltaPhi + 3 pi k m^{1/2} Psi).  Hence lobe+Theta+G must stay ONE input (= TeX ctu:tip-kernel (1) Step 3, Cauchy on D_T^+).
+Next: (1) First (needs C^2 bounds on Psi o tau: derive from E0 psiDelta bounds); (2) Site+Pot via smooth-kernel midpoint machinery of PieceFK
+ (same shape: pieceL applied to g = log(D/Dhat)); (3) tip layer: Cauchy/analytic estimate of DeltaPhi_delta near xi*.
+
 ## RUN 3 BLOCK (rewritten in place)
 Done (commits 68a2d465, next): value level of (A) is PROVED.
 * Special/AiryGclClosed.lean: airyGcl a u = 2a log(u+S) - 4a/3 + (4/3) u P_u(a) (closed form of G_K by parts: nu s' = (2/3) s),
