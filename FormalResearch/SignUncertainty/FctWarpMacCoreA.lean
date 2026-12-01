@@ -99,19 +99,19 @@ lemma mac_basic (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ
     nlinarith only [h3, h2, hp, mul_nonneg hp (sub_nonneg.mpr h2)]
 
 /-- Integrability of the phase-integral integrand on `(0, ∞)`. -/
-lemma phaseInt_integrable (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (hamp : EdgeAmpFamily kind 0 amp) (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) :
-    ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {ε c L1 α L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
+lemma phaseInt_integrable (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (adm : ℝ → ℝ → ℝ → ℝ → Prop) (hamp : EdgeAmpFamily kind 0 adm amp) (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) :
+    ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {ε c L1 α L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → adm K4 c L1 α → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
       |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
       IntegrableOn (fun τ : ℝ => Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
         amp K4 c L1 α τ) (Ioi 0) := by
   obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := hamp
   obtain ⟨cB, hcB16, hB⟩ := mac_basic kind K4 hK4 KL
-  refine ⟨max cA cB, le_trans hcA16 (le_max_left _ _), fun {ε c L1 α L} hε hc hL1 hα => ?_⟩
+  refine ⟨max cA cB, le_trans hcA16 (le_max_left _ _), fun {ε c L1 α L} hε hc hadm hL1 hα => ?_⟩
   have hcA : cA ≤ c := (le_max_left _ _).trans hc
   have hcB : cB ≤ c := (le_max_right _ _).trans hc
   have hc0' : 0 < c := by linarith only [hcA16, hcA]
   obtain ⟨hτD, hK4τ, hL1', hα2⟩ := hB hcB hL1 hα
-  obtain ⟨hacd, habd⟩ := hAmp (K4 := K4) (c := c) (L1 := L1) (α := α) hK4 hcA hτD hK4τ hL1' hα2
+  obtain ⟨hacd, habd⟩ := hAmp (K4 := K4) (c := c) (L1 := L1) (α := α) hadm hK4 hcA hτD hK4τ hL1' hα2
   have hΦcd := concretePhiTilde_contDiffOnK kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hK4 hc0' hτD
   have hΦc : ContinuousOn (fun τ : ℝ => concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) (Ioi 0) :=
     hΦcd.continuousOn.add (continuous_const.mul continuous_id).continuousOn
@@ -179,9 +179,9 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   have hw1 : w ≤ 1 / 48 := min_le_right _ _
   have hww : w ≤ w₁ := min_le_left _ _
   obtain ⟨CL, sBL, cL, hCL0, hsBL0, hsBL1, hcL, hleft⟩ := macLeft StripKernelChoice.star K4 hK4 w hw0 hw1 Kρ hKρ0 KL
-  obtain ⟨CR, sBR, cR, hCR0, hsBR0, hsBR1, hcR16, hright⟩ := macRight StripKernelChoice.star (concreteEdgeAmpK StripKernelChoice.star) (edgeAmpFamily_concrete StripKernelChoice.star 81) K4 hK4 w hw0 hw1 Kρ hKρ0 KL
+  obtain ⟨CR, sBR, cR, hCR0, hsBR0, hsBR1, hcR16, hright⟩ := macRight StripKernelChoice.star (concreteEdgeAmpK StripKernelChoice.star) (fun _ _ _ _ => True) (edgeAmpFamily_concrete StripKernelChoice.star 81) K4 hK4 w hw0 hw1 Kρ hKρ0 KL
   obtain ⟨cS, hcS16, hexist⟩ := saddle_exists StripKernelChoice.star K4 hK4
-  obtain ⟨cI, hcI16, hint⟩ := phaseInt_integrable StripKernelChoice.star (concreteEdgeAmpK StripKernelChoice.star) (edgeAmpFamily_concrete StripKernelChoice.star 0) K4 hK4 KL
+  obtain ⟨cI, hcI16, hint⟩ := phaseInt_integrable StripKernelChoice.star (concreteEdgeAmpK StripKernelChoice.star) (fun _ _ _ _ => True) (edgeAmpFamily_concrete StripKernelChoice.star 0) K4 hK4 KL
   obtain ⟨cU, hcU, hupos⟩ := mac_u_pos
   have hsm0 : 0 < min sA (min sBL sBR) := lt_min hsA0 (lt_min hsBL0 hsBR0)
   obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := min sA (min sBL sBR)) (by norm_num) hsm0
@@ -209,9 +209,9 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     have hs0 : 0 ≤ s := (lt_of_lt_of_le (Real.rpow_pos_of_pos hc0 _) hτs).le
     exact hτ.trans (mul_le_mul_of_nonneg_right hww hs0)
   have hhL := hleft hε hcLc hL1 hα hτs hsBL hL' hL3 hu hρcd hρ01 hρw hρ0 hρb
-  have hhR := hright hε hcRc hL1 hα hτs hsBR hL' hρcd hρ01 hρw hρ0 hρb
+  have hhR := hright hε hcRc trivial hL1 hα hτs hsBR hL' hρcd hρ01 hρw hρ0 hρb
   have hs0 : 0 < s := lt_of_lt_of_le (Real.rpow_pos_of_pos hc0 _) hτs
-  have hfint := hint (L := L) hε hcIc hL1 hα
+  have hfint := hint (L := L) hε hcIc trivial hL1 hα
   have hcLc' := cutL_contDiff hρcd hw0 hs0 hρw
   have hcRc' := cutR_contDiff hρcd hw0 hs0 hρw
   have hLabs : ∀ τ, |cutL s ρ τ| ≤ 1 := fun τ => by

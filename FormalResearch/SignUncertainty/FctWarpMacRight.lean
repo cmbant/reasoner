@@ -77,10 +77,10 @@ lemma macRight_arith {c s L r : ℝ} (hc : 1 ≤ c) (hτs : c ^ (-(1 / 4 : ℝ))
         exact mul_le_mul h8 h7 (by positivity) (by positivity)
 
 set_option maxHeartbeats 3200000 in
-theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (hamp : EdgeAmpFamily kind 81 amp) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 48) (Kρ : ℕ → ℝ)
+theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (adm : ℝ → ℝ → ℝ → ℝ → Prop) (hamp : EdgeAmpFamily kind 81 adm amp) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 48) (Kρ : ℕ → ℝ)
     (hKρ : ∀ j, 0 ≤ Kρ j) (KL : ℝ) :
     ∃ C sB c₀ : ℝ, 0 ≤ C ∧ 0 < sB ∧ sB ≤ 1 / 10 ∧ 16 ≤ c₀ ∧
-      ∀ {ε c L1 α s L : ℝ} {ρ : ℝ → ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ {ε c L1 α s L : ℝ} {ρ : ℝ → ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → adm K4 c L1 α →
         |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
         c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sB → L = farRt kind K4 ε c α s →
         ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) → (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) →
@@ -110,7 +110,7 @@ theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ �
     positivity
   refine ⟨Chs * A' * 2 ^ 81, sB, max (max (max cA cD) (max cR cG)) (max M1 (max M2 M3)), by positivity, hsB0, hsB1,
     le_trans hcA16 (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))), ?_⟩
-  intro ε c L1 α s L ρ hε hc hL1 hα hτs hsB' hL hρcd hρ01 hρ1 hρ0 hρb
+  intro ε c L1 α s L ρ hε hc hadm hL1 hα hτs hsB' hL hρcd hρ01 hρ1 hρ0 hρb
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hcAc, hcDc⟩, hcRc, hcGc⟩, hM1c, hM2c, hM3c⟩ := hc
   have hc16 : 16 ≤ c := le_trans hcA16 hcAc
@@ -160,7 +160,7 @@ theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ �
   have hrg : s * (1 + 8 * w ^ 2) ≤ s * (1 + w) := by
     nlinarith only [mul_nonneg (mul_nonneg hs0.le hw0.le) (by linarith only [hw1] : (0 : ℝ) ≤ 1 - 8 * w)]
   -- amplitude class
-  obtain ⟨haCd, haBd⟩ := hAmp (K4 := K4) (c := c) (L1 := L1) (α := α) hK4 hcAc hτD hK4τ hL1' hα2
+  obtain ⟨haCd, haBd⟩ := hAmp (K4 := K4) (c := c) (L1 := L1) (α := α) hadm hK4 hcAc hτD hK4τ hL1' hα2
   have hcutcd := cutR_contDiff hρcd hw0 hs0 hρ1
   obtain ⟨hacd, habd⟩ := shoulder_class_mul (n := 81) (f := cutR s ρ) (Bf := fun j => (9 / 8 : ℝ) ^ j * (Kρ j + 1))
     (a := amp K4 c L1 α) (A := A) hcutcd (fun k => by have := hKρ k; positivity)

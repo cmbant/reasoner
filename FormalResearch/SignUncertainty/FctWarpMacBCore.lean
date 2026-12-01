@@ -133,7 +133,7 @@ theorem bCore (kind : StripKernelChoice) {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa :
   have hw8 : w ≤ 1 / 8 := by rw [hwdef]; linarith only [hκ8]
   obtain ⟨Kρ, hKρ0, hbump⟩ := bump_scaled hw0 hwκ (hκ8.trans (by norm_num))
   obtain ⟨Cl, cl, hCl0, hcl64, hleft⟩ := leftPiece kind hK4 hτa hq hD hw0 hw8 hκ8 hKρ0
-  obtain ⟨Cr, cr, hCr0, hcr16, hright⟩ := rightPiece kind (concreteEdgeAmpK kind) (edgeAmpFamily_concrete kind 2) hK4 hτa hq hw0 hw8 hκ8 hKρ0
+  obtain ⟨Cr, cr, hCr0, hcr16, hright⟩ := rightPiece kind (concreteEdgeAmpK kind) (fun _ _ _ _ => True) (edgeAmpFamily_concrete kind 2) hK4 hτa hq hw0 hw8 hκ8 hKρ0
   obtain ⟨Aa, cA, hAa0, hcA16, hAmp⟩ := warpEdgeAmp_symbolK kind 2
   obtain ⟨Kb, cb, hKb0, hcb, hbd⟩ := farR_boundsK kind 0
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound
@@ -191,7 +191,7 @@ theorem bCore (kind : StripKernelChoice) {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa :
   obtain ⟨ρ, hρcd, hρ01, h1, h0, hρb⟩ := hbump hs0
   have hRcd := (hbd hK4 hZ.hε hccb hZ.hτD hZ.hK4τ hα2).1
   have hPl := hleft hZ hccl hL1 hsa hρcd hρ01 h1 h0 hρb hgapL hLq hRabs
-  have hPr := hright hZ hccr hL1 hsa hρcd hρ01 h1 h0 hρb hgapR
+  have hPr := hright hZ hccr trivial hL1 hsa hρcd hρ01 h1 h0 hρb hgapR
   -- the saddle piece
   have hlam : 1 ≤ c * (s ^ 2 * iteratedDeriv 1 (farRK kind K4 ε c α) s / 4) := by
     have h1' : q / s ≤ iteratedDeriv 1 (farRK kind K4 ε c α) s := hw1

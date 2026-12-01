@@ -55,9 +55,9 @@ lemma cutR_zero_of_lt {ρ : ℝ → ℝ} {s w : ℝ} (h1 : ∀ τ, |τ - s| ≤ 
 
 set_option maxHeartbeats 800000 in
 /-- **The right piece** (see the module docstring). -/
-theorem rightPiece (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (hamp : EdgeAmpFamily kind 2 amp) {K4 τa q w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q)
+theorem rightPiece (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (adm : ℝ → ℝ → ℝ → ℝ → Prop) (hamp : EdgeAmpFamily kind 2 adm amp) {K4 τa q w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q)
     (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :
-    ∃ Cr c₀ : ℝ, 0 ≤ Cr ∧ 16 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp kind K4 ε c α → c₀ ≤ c →
+    ∃ Cr c₀ : ℝ, 0 ≤ Cr ∧ 16 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp kind K4 ε c α → c₀ ≤ c → adm K4 c L1 α →
       |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) →
       (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) → (∀ τ, κ * s < |τ - s| → ρ τ = 0) →
       (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
@@ -83,14 +83,14 @@ theorem rightPiece (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ
   set M : ℝ := max 1 (τa ^ (1 / 2 - (2 : ℝ))) with hM
   have hM0 : 0 ≤ M := (zero_le_one).trans (le_max_left _ _)
   refine ⟨(max C1 C2) * A2 * (g ^ 2)⁻¹ * M, max cg (max cA cb), by positivity, le_max_of_le_left hcg16, ?_⟩
-  intro ε c α L L1 s ρ hZ hc hL1 hτas hρcd hρ01 h1 h0 hρb hgapR
+  intro ε c α L L1 s ρ hZ hc hadm hL1 hτas hρcd hρ01 h1 h0 hρb hgapR
   obtain ⟨hccg, hccA, hccb⟩ : cg ≤ c ∧ cA ≤ c ∧ cb ≤ c := by simpa [max_le_iff] using hc
   have hc16 : 16 ≤ c := hZ.hc
   have hc0 : 0 < c := by linarith only [hc16]
   have hs0 : 0 < s := lt_of_lt_of_le hτa hτas
   have hα2 : |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 := by
     have := hZ.hα; nlinarith only [this, sq_nonneg (c ^ (-(1 / 4 : ℝ)))]
-  obtain ⟨haCd, haBd⟩ := hAmp hK4 hccA hZ.hτD hZ.hK4τ hL1 hα2
+  obtain ⟨haCd, haBd⟩ := hAmp hadm hK4 hccA hZ.hτD hZ.hK4τ hL1 hα2
   have hρ0' : ∀ τ, s / 8 < |τ - s| → ρ τ = 0 := fun τ hτ => h0 τ (by nlinarith only [hτ, hs0, hκ])
   obtain ⟨ha2cd, ha2bd⟩ := shoulder_class_mul (n := 2) (f := cutR s ρ) (Bf := Bf)
     (cutR_contDiff hρcd hw hs0 h1) hBf0

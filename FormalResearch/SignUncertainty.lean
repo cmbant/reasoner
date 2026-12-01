@@ -684,6 +684,8 @@ public import FormalResearch.SignUncertainty.FctHhatMacAmp
 public import FormalResearch.SignUncertainty.FctHhatMacAmpSym
 public import FormalResearch.SignUncertainty.FctHhatConj
 public import FormalResearch.SignUncertainty.FctHhatCuspExact
+public import FormalResearch.SignUncertainty.FctWarpMacAmpFam
+public import FormalResearch.SignUncertainty.FctHhatMacFamily
 public import FormalResearch.SignUncertainty.FctCEPairWarp
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKernelBandClass
