@@ -17,7 +17,8 @@ public import FormalResearch.SignUncertainty.FctWarpMainK
 
 `hhat_assemble` (pure algebra) and `hhatStmtA`: there are `C, c₀, s_a` such that for `3 δ_L ≤ L ≤ R̃(s_a)`
 
-`c⁻¹ γ (I_fl^{ĥ}(L̃) - I_osc^{ĥ,D}(L̃)) - C (c⁻¹ I_fl^{ĥ}(L)(c⁻² L⁻² + c⁻¹ e^L) + c^{-3/4} c⁻¹ I_osc^{ĥ,D}(L̃)) ≤ Re h_norm^{ĥ,warp}(L)`.
+`c⁻¹ γ (I_fl^{ĥ}(L̃) - I_osc^{ĥ,D}(L̃)) - C (c⁻¹ I_fl^{ĥ}(L)(c⁻² L⁻² + c⁻¹ e^L) + c⁻¹ I_osc^{ĥ,D}(L̃) |Δ_curv(τ₀(L̃))|) ≤ Re h_norm^{ĥ,warp}(L)`,
+the curvature term being kept explicit (it is the only part not in the paper's error terms; see `FctHhatMacAssemble`).
 
 It combines the saddle estimate `hhatCoreA`, the identification of the saddle modulus with `hhatIoscD` (`hhatRatioA`), the bracket estimate
 `muB_bound` and `hhat_assemble`.
@@ -188,38 +189,51 @@ lemma uctIoscH_le : ∃ K0 : ℝ, 0 ≤ K0 ∧ ∀ {u : ℝ}, 0 < u → tau0 u �
     _ ≤ uctAlphaOsc * (π ^ 2 / 4) / ml * (Real.sqrt Cu * u ^ (-(1 / 2 : ℝ))) := by gcongr
     _ = _ := by ring
 
-/-- **Pure algebra of the `ĥ` regime-A assembly**: from `X - S B - C₁E ≤ Re J` (`κ X = c⁻¹ I γ`), `κ S ≤ (1 + C_r t₃) c⁻¹ D`, `0 ≤ B ≤ γ + C_b Q`,
-`κ C₁ E ≤ C_f c⁻¹ I_L Q'`, `D ≤ C_d I_L`: the lower bound for `κ Re J`. -/
-lemma hhat_assemble {c κ γ I D IL Q Q' t3 Cr Cb Cd Cfl X RJ S B E1 C1 : ℝ}
+/-- **Pure algebra of the `ĥ` regime-A assembly**: from `X - S B - C₁E ≤ Re J` (`κ X = c⁻¹ I γ`), `κ S ≤ (1 + C_r c⁻¹)(1 + Δ) c⁻¹ D`
+(`|Δ| ≤ 1/2`, `C_r c⁻¹ ≤ 1`), `0 ≤ B ≤ γ + C_b Q`, `κ C₁ E ≤ C_f c⁻¹ I_L Q'`, `D ≤ C_d I_L`, `c⁻¹ ≤ Q'`: the lower bound for `κ Re J`,
+with the curvature term `c⁻¹ D |Δ|` kept explicit. -/
+lemma hhat_assemble {c κ γ I D IL Q Q' Δ Cr Cb Cd Cfl X RJ S B E1 C1 : ℝ}
     (hc : 0 < c) (hκ : 0 < κ) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (hD0 : 0 ≤ D) (hB0 : 0 ≤ B)
-    (hB : B ≤ γ + Cb * Q) (hCb : 0 ≤ Cb) (hQ0 : 0 ≤ Q) (hQQ : Q ≤ Q')
+    (hB : B ≤ γ + Cb * Q) (hCb : 0 ≤ Cb) (hQ0 : 0 ≤ Q) (hQQ : Q ≤ Q') (hcQ : c⁻¹ ≤ Q')
     (hcore : X - S * B - C1 * E1 ≤ RJ) (hX : κ * X = c⁻¹ * I * γ)
-    (hS : κ * S ≤ (1 + Cr * t3) * (c⁻¹ * D)) (hCr : 0 ≤ Cr) (ht3 : 0 ≤ t3) (ht3' : Cr * t3 ≤ 1)
+    (hΔ : |Δ| ≤ 1 / 2) (hS : κ * S ≤ (1 + Cr * c⁻¹) * (1 + Δ) * (c⁻¹ * D)) (hCr : 0 ≤ Cr) (hCrc : Cr * c⁻¹ ≤ 1)
     (hE : κ * (C1 * E1) ≤ Cfl * (c⁻¹ * IL * Q')) (hDI : D ≤ Cd * IL) (hIL : 0 ≤ IL) (hCd : 0 ≤ Cd)
     (hCfl : 0 ≤ Cfl) (hQ'0 : 0 ≤ Q') :
-    c⁻¹ * γ * (I - D) - (2 * Cb * Cd + Cfl + Cr) * (c⁻¹ * IL * Q' + t3 * (c⁻¹ * D)) ≤ κ * RJ := by
+    c⁻¹ * γ * (I - D) - (3 * Cb * Cd + Cfl + 2 * Cr * Cd) * (c⁻¹ * IL * Q') - c⁻¹ * D * |Δ| ≤ κ * RJ := by
   have hci : 0 < c⁻¹ := inv_pos.mpr hc
+  obtain ⟨hΔ1, hΔ2⟩ := abs_le.mp hΔ
+  have hΔa : Δ ≤ |Δ| := le_abs_self Δ
+  have hP0 : 0 ≤ c⁻¹ * D := by positivity
+  have hF0 : 0 ≤ (1 + Cr * c⁻¹) * (1 + Δ) := by nlinarith only [hΔ1, mul_nonneg hCr hci.le]
+  have hF3 : (1 + Cr * c⁻¹) * (1 + Δ) ≤ 3 := by nlinarith only [hΔ2, hCrc, mul_nonneg hCr hci.le, hΔ1]
+  have hFe : (1 + Cr * c⁻¹) * (1 + Δ) ≤ 1 + |Δ| + 2 * (Cr * c⁻¹) := by
+    nlinarith only [hΔa, hΔ2, hCrc, mul_nonneg hCr hci.le, hΔ1, abs_nonneg Δ]
   have h1 : κ * (X - S * B - C1 * E1) ≤ κ * RJ := mul_le_mul_of_nonneg_left hcore hκ.le
   have h2 : κ * (X - S * B - C1 * E1) = κ * X - (κ * S) * B - κ * (C1 * E1) := by ring
-  have h3 : (κ * S) * B ≤ ((1 + Cr * t3) * (c⁻¹ * D)) * B := mul_le_mul_of_nonneg_right hS hB0
-  have h4 : ((1 + Cr * t3) * (c⁻¹ * D)) * B ≤ ((1 + Cr * t3) * (c⁻¹ * D)) * (γ + Cb * Q) :=
-    mul_le_mul_of_nonneg_left hB (by positivity)
-  have h5 : ((1 + Cr * t3) * (c⁻¹ * D)) * (γ + Cb * Q) =
-      c⁻¹ * D * γ + Cr * t3 * (c⁻¹ * D) * γ + (1 + Cr * t3) * (c⁻¹ * D) * (Cb * Q) := by ring
-  have h6 : Cr * t3 * (c⁻¹ * D) * γ ≤ Cr * (t3 * (c⁻¹ * D)) := by
-    have : 0 ≤ Cr * t3 * (c⁻¹ * D) := by positivity
-    nlinarith only [mul_le_mul_of_nonneg_left hγ1 this]
-  have h7 : (1 + Cr * t3) * (c⁻¹ * D) * (Cb * Q) ≤ 2 * (c⁻¹ * D) * (Cb * Q') := by
-    have h71 : (1 + Cr * t3) * (c⁻¹ * D) ≤ 2 * (c⁻¹ * D) := by
-      nlinarith only [mul_le_mul_of_nonneg_right ht3' (by positivity : 0 ≤ c⁻¹ * D)]
-    exact mul_le_mul h71 (mul_le_mul_of_nonneg_left hQQ hCb) (by positivity) (by positivity)
+  have h3 : (κ * S) * B ≤ ((1 + Cr * c⁻¹) * (1 + Δ) * (c⁻¹ * D)) * B := mul_le_mul_of_nonneg_right hS hB0
+  have h4 : ((1 + Cr * c⁻¹) * (1 + Δ) * (c⁻¹ * D)) * B ≤
+      ((1 + Cr * c⁻¹) * (1 + Δ) * (c⁻¹ * D)) * (γ + Cb * Q) :=
+    mul_le_mul_of_nonneg_left hB (mul_nonneg hF0 hP0)
+  set F : ℝ := (1 + Cr * c⁻¹) * (1 + Δ) with hF
+  have h5 : F * (c⁻¹ * D) * (γ + Cb * Q) = F * (c⁻¹ * D) * γ + F * (c⁻¹ * D) * (Cb * Q) := by ring
+  have h6 : F * (c⁻¹ * D) * γ ≤ c⁻¹ * D * γ + |Δ| * (c⁻¹ * D) + 2 * (Cr * c⁻¹) * (c⁻¹ * D) := by
+    have a1 : F * (c⁻¹ * D) ≤ (1 + |Δ| + 2 * (Cr * c⁻¹)) * (c⁻¹ * D) := mul_le_mul_of_nonneg_right hFe hP0
+    have a2 : F * (c⁻¹ * D) * γ ≤ (1 + |Δ| + 2 * (Cr * c⁻¹)) * (c⁻¹ * D) * γ := mul_le_mul_of_nonneg_right a1 hγ0
+    have a3 : 0 ≤ (|Δ| + 2 * (Cr * c⁻¹)) * (c⁻¹ * D) := by positivity
+    nlinarith only [a2, a3, mul_le_mul_of_nonneg_left hγ1 a3, mul_nonneg hP0 hγ0]
+  have h7 : F * (c⁻¹ * D) * (Cb * Q) ≤ 3 * (c⁻¹ * D) * (Cb * Q') := by
+    have : F * (c⁻¹ * D) ≤ 3 * (c⁻¹ * D) := mul_le_mul_of_nonneg_right hF3 hP0
+    exact mul_le_mul this (mul_le_mul_of_nonneg_left hQQ hCb) (by positivity) (by positivity)
   have h8 : c⁻¹ * D * (Cb * Q') ≤ Cb * Cd * (c⁻¹ * IL * Q') := by
     have : c⁻¹ * D ≤ c⁻¹ * (Cd * IL) := mul_le_mul_of_nonneg_left hDI hci.le
     nlinarith only [mul_le_mul_of_nonneg_right this (by positivity : 0 ≤ Cb * Q')]
+  have h9 : 2 * (Cr * c⁻¹) * (c⁻¹ * D) ≤ 2 * Cr * Cd * (c⁻¹ * IL * Q') := by
+    have a1 : c⁻¹ * D ≤ c⁻¹ * (Cd * IL) := mul_le_mul_of_nonneg_left hDI hci.le
+    have a2 : (c⁻¹ * D) * c⁻¹ ≤ (c⁻¹ * (Cd * IL)) * Q' := mul_le_mul a1 hcQ hci.le (by positivity)
+    nlinarith only [mul_le_mul_of_nonneg_left a2 (by positivity : 0 ≤ 2 * Cr)]
   have hP1 : 0 ≤ c⁻¹ * IL * Q' := by positivity
-  have hP2 : 0 ≤ t3 * (c⁻¹ * D) := by positivity
-  nlinarith only [h1, h2, h3, h4, h5, h6, h7, h8, hX, hE, mul_nonneg hCb hCd, mul_nonneg (mul_nonneg hCb hCd) hP1,
-    mul_nonneg hCfl hP1, mul_nonneg hCr hP2, mul_nonneg hCfl hP2, mul_nonneg (mul_nonneg hCb hCd) hP2, mul_nonneg hCr hP1]
+  nlinarith only [h1, h2, h3, h4, h5, h6, h7, h8, h9, hX, hE, mul_nonneg hCb hCd, mul_nonneg (mul_nonneg hCb hCd) hP1,
+    mul_nonneg hCfl hP1, mul_nonneg hCr hCd, mul_nonneg (mul_nonneg hCr hCd) hP1]
 
 /-- `u^{-1/2} ≤ 2 L^{-1/2}` when `L/2 ≤ u`. -/
 lemma rpow_neg_half_le {u L : ℝ} (hL : 0 < L) (huL : L / 2 ≤ u) : u ^ (-(1 / 2 : ℝ)) ≤ 2 * L ^ (-(1 / 2 : ℝ)) := by
@@ -254,7 +268,9 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
         c⁻¹ * physGamma c (physShift (-1) c) L *
             (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
           C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) +
-            c ^ (-(3 / 4 : ℝ)) * (c⁻¹ * hhatIoscD h c (L - physShift (-1) c))) ≤ (hhatWarpC h c L).re := by
+            c⁻¹ * hhatIoscD h c (L - physShift (-1) c) *
+              |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 (c ^ (-(1 / 4 : ℝ))))) (tau0 (L - physShift (-1) c))|) ≤
+          (hhatWarpC h c L).re := by
   obtain ⟨KL, cP, hKL0, hcP16, hP⟩ := macPre StripKernelChoice.ce hK4 h (fctNcBoundsK_ce hK4 h) (warpMainStmtK_ce hK4 h)
   obtain ⟨C1, sm, cC, Kk, Kk', Kk'', hC10, hsm0, hsm1, hcC, hKk0, hKk'0, hKk''0, hcore⟩ := hhatCoreA hK4 h KL hKL0
   obtain ⟨Cr, cR, hCr0, hcR16, hratio⟩ := hhatRatioA hK4 h
@@ -289,7 +305,7 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   have hCd0 : 0 ≤ Cd := by positivity
   set Cfl : ℝ := 100 * C1 * (π * |uctCAi| / 4) / uctAlphaHhat with hCfl
   have hCfl0 : 0 ≤ Cfl := by positivity
-  refine ⟨2 * Cb * Cd + Cfl + Cr,
+  refine ⟨3 * Cb * Cd + Cfl + 2 * Cr * Cd + 1,
     max (max (max cP cC) (max cR cK)) (max (max cW cB) (max (max M1 M2) (max (max M3 M6) (max M4 (max M5 2))))), sa,
     by positivity, ?_, hsa0, hsa10, ?_⟩
   · exact le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right
@@ -504,24 +520,45 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
         _ ≤ 1 := by
           rw [← div_eq_mul_one_div, div_le_one (by positivity)]; linarith only
     nlinarith only [mul_le_mul_of_nonneg_left h2 hCr0, h3]
+  have hCrc : Cr * c⁻¹ ≤ 1 := by
+    rw [hcinv]
+    have h4 : t ^ 4 ≤ t ^ 3 := pow_le_pow_of_le_one ht0.le ht1 (by norm_num)
+    nlinarith only [mul_le_mul_of_nonneg_left h4 hCr0, ht3']
+  have hΔh : |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 t)) τ| ≤ 1 / 2 := by
+    refine hΔ.trans ?_
+    linarith only [hKt3]
+  have hS : π * |uctCAi| / 4 * c ^ (-(1 / 2 : ℝ)) * (s * ‖hhatMacAmp K4 c L1 α s‖ * Real.sqrt (2 * π / μ)) ≤
+      (1 + Cr * c⁻¹) * (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 t)) τ) * (c⁻¹ * hhatIoscD h c u) := by
+    refine hratioA.trans_eq ?_
+    rw [hDdef]; ring
+  have hcQ : c⁻¹ ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L := by
+    have : 1 ≤ Real.exp L := Real.one_le_exp hLpos.le
+    have h0 : 0 ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by positivity
+    nlinarith only [mul_le_mul_of_nonneg_left this (inv_pos.mpr hc0).le, h0]
   have hfin := hhat_assemble (c := c) (κ := π * |uctCAi| / 4 * c ^ (-(1 / 2 : ℝ)))
     (γ := 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹) (I := uctIflHhat u) (D := hhatIoscD h c u)
     (IL := uctIflHhat L) (Q := c⁻¹ + (c⁻¹) ^ 2 * (L ^ 2)⁻¹)
-    (Q' := c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) (t3 := t ^ 3) (Cr := Cr) (Cb := Cb) (Cd := Cd) (Cfl := Cfl)
+    (Q' := c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L)
+    (Δ := stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 t)) τ) (Cr := Cr) (Cb := Cb) (Cd := Cd) (Cfl := Cfl)
     (X := Real.sqrt π * ((c * u) ^ (-(1 / 2 : ℝ)) * Real.exp (-u)) * (1 - 5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ)))
     (RJ := (hhatPhaseInt K4 c L1 α L).re) (S := s * ‖hhatMacAmp K4 c L1 α s‖ * Real.sqrt (2 * π / μ)) (B := Bk)
     (E1 := (c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2) ⁻¹) + c ^ (-(3 / 2 : ℝ))) (C1 := C1)
-    hc0 hκ hγ0 hγ1 hD0 hBk0 hBk hCb0 (by positivity) hQQ hcore' (hhat_main_term hc0 hu0) hratioA hCr0 (by positivity) ht3'
+    hc0 hκ hγ0 hγ1 hD0 hBk0 hBk hCb0 (by positivity) hQQ hcQ hcore' (hhat_main_term hc0 hu0) hΔh hS hCr0 hCrc
     (hhat_err_term hc0 hu0 hLpos hL1le hu2 hC10) hDI (by unfold uctIflHhat; positivity) hCd0 hCfl0 (by positivity)
   have eγ : physGamma c (physShift (-1) c) L = 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹ := by
     unfold physGamma physShift
     change 1 - 5 * π ^ 2 / 96 * c⁻¹ ^ 2 * u ^ (-3 : ℝ) = _
     rw [Real.rpow_neg hu0.le, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   have hsh : L - physShift (-1) c = u := rfl
-  have hr34 : c ^ (-(3 / 4 : ℝ)) = t ^ 3 := by
-    rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
-  rw [hre, eγ, hsh, hr34]
-  exact hfin
+  rw [hre, eγ, hsh]
+  have hP1 : 0 ≤ c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) := by
+    have : 0 ≤ uctIflHhat L := by unfold uctIflHhat; positivity
+    positivity
+  have hP2 : 0 ≤ c⁻¹ * hhatIoscD h c u * |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 t)) τ| := by
+    have : 0 ≤ c⁻¹ := inv_pos.mpr hc0 |>.le
+    positivity
+  have hC00 : 0 ≤ 3 * Cb * Cd + Cfl + 2 * Cr * Cd := by positivity
+  nlinarith only [hfin, hP1, hP2, mul_nonneg hC00 hP1, mul_nonneg hC00 hP2]
 
 /-- info: 'FormalResearch.SignUncertainty.hhatStmtA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

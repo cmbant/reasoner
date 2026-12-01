@@ -13,7 +13,7 @@ public import FormalResearch.SignUncertainty.FctHhatRatioB
 
 `hhatStmtB`: there are `C, c₀` such that for `R̃(τ_a) ≤ L ≤ ¼ log c`
 
-`c⁻¹ γ (I_fl^{ĥ}(L̃) - I_osc^{ĥ,D}(L̃)) - C (c⁻¹ I_fl^{ĥ}(L)(c⁻² L⁻² + c⁻¹ e^L) + c^{-3/4} c⁻¹ I_osc^{ĥ,D}(L̃)) ≤ Re h_norm^{ĥ,warp}(L)`.
+`c⁻¹ γ (I_fl^{ĥ}(L̃) - I_osc^{ĥ,D}(L̃)) - C c⁻¹ I_fl^{ĥ}(L)(c⁻² L⁻² + c⁻¹ e^L) ≤ Re h_norm^{ĥ,warp}(L)` (the paper's error).
 
 It combines `hhatBCore` (the saddle estimate with the exact main term `√π (cu)^{-1/2} e^{-u}`), the identification of the saddle modulus with the datum
 (`hhatRatioB`, relative error `(1+s)²/c`) and the pure algebra `hhatB_assemble`; the extra terms are absorbed using `L ≤ log(1+πs/2) + D`
@@ -178,8 +178,7 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
       farRK StripKernelChoice.ce K4 (-1) c (fctWarpAlphaK StripKernelChoice.ce h (-1) c) τa ≤ L → L ≤ 1 / 4 * Real.log c →
       c⁻¹ * physGamma c (physShift (-1) c) L *
           (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
-        C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) +
-          c ^ (-(3 / 4 : ℝ)) * (c⁻¹ * hhatIoscD h c (L - physShift (-1) c))) ≤ (hhatWarpC h c L).re := by
+        C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L)) ≤ (hhatWarpC h c L).re := by
   obtain ⟨KL, cP, hKL0, hcP16, hP⟩ := macPre StripKernelChoice.ce hK4 h (fctNcBoundsK_ce hK4 h) (warpMainStmtK_ce hK4 h)
   obtain ⟨Cb, cb, q, Dg, hCb0, hcb64, hq, hbcore⟩ := hhatBCore hK4 h hτa hτa8
   obtain ⟨Kη, cr, hKη0, hcr16, hratio⟩ := hhatRatioB hK4 h hτa
@@ -204,7 +203,7 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   have hKt0 : 0 ≤ Kt := by rw [hKt]; positivity
   set A3 : ℝ := (π * |uctCAi| / 4) * Cb * Kt / uctAlphaHhat with hA3
   have hA30 : 0 ≤ A3 := by rw [hA3]; positivity
-  refine ⟨A1 + A2 + A3, max (max (max cP cb) (max cr cB)) (max (max cW M1) (max (|Kθ| + 1) 2)), by positivity, ?_, ?_⟩
+  refine ⟨(A1 + A2 + A3) * (1 + AZ / uctAlphaHhat), max (max (max cP cb) (max cr cB)) (max (max cW M1) (max (|Kθ| + 1) 2)), by positivity, ?_, ?_⟩
   · exact le_max_of_le_right (le_max_of_le_right (le_max_right _ _))
   intro c L hc hRτa hL4
   simp only [max_le_iff] at hc
@@ -345,21 +344,19 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
     change 1 - 5 * π ^ 2 / 96 * c⁻¹ ^ 2 * u ^ (-3 : ℝ) = _
     rw [Real.rpow_neg hu0.le, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   have hsh : L - physShift (-1) c = u := rfl
-  have hr34 : c ^ (-(3 / 4 : ℝ)) = t ^ 3 := by
-    rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
-  have h1γ : 1 - (1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹) ≤ A1 * t ^ 3 := by
+  have h1γ : 1 - (1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹) ≤ A1 * c⁻¹ := by
     have hu3 : (q / 8) ^ 3 ≤ u ^ 3 := pow_le_pow_left₀ (by positivity) hu8 3
     have h5 : (u ^ 3)⁻¹ ≤ (8 / q) ^ 3 := by
       have : ((q / 8) ^ 3)⁻¹ = (8 / q) ^ 3 := by rw [← inv_pow, inv_div]
       rw [← this]; exact inv_anti₀ (by positivity) hu3
-    have h6 : (c⁻¹) ^ 2 ≤ t ^ 3 := by
+    have h6 : (c⁻¹) ^ 2 ≤ c⁻¹ := by
       rw [hci]
       calc (t ^ 4) ^ 2 = t ^ 8 := by ring
-        _ ≤ t ^ 3 := pow_le_pow_of_le_one ht0.le ht1 (by norm_num)
+        _ ≤ t ^ 4 := pow_le_pow_of_le_one ht0.le ht1 (by norm_num)
     rw [sub_sub_cancel, hA1]
     have : 0 ≤ 5 * π ^ 2 / 96 := by positivity
     calc 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹ = 5 * π ^ 2 / 96 * ((c⁻¹) ^ 2 * (u ^ 3)⁻¹) := by ring
-      _ ≤ 5 * π ^ 2 / 96 * (t ^ 3 * (8 / q) ^ 3) :=
+      _ ≤ 5 * π ^ 2 / 96 * (c⁻¹ * (8 / q) ^ 3) :=
           mul_le_mul_of_nonneg_left (mul_le_mul h6 h5 (by positivity) (by positivity)) this
       _ = _ := by ring
   have hγ1 : 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹ ≤ 1 := by
@@ -388,10 +385,24 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
     (S := Real.sqrt (2 * π / (c * deriv (farRK StripKernelChoice.ce K4 (-1) c α) s)) * ‖hhatMacAmp K4 c L1 α s‖)
     (X := Real.sqrt π * ((c * u) ^ (-(1 / 2 : ℝ)) * Real.exp (-u)))
     (EB := c ^ (-(8 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + u) ^ 6 + c ^ (-(3 / 2 : ℝ)) / s) (Kη := Kη)
-    (w := (1 + s) ^ 2 / c) (Cb := Cb) (A1 := A1) (A2 := A2) (A3 := A3) (Y := Y) (t3 := t ^ 3)
+    (w := (1 + s) ^ 2 / c) (Cb := Cb) (A1 := A1) (A2 := A2) (A3 := A3) (Y := Y) (t3 := c⁻¹)
     hc0 hκ hγ1 hI0 hD0 hbc hX (by rw [hDdef]; exact hrat) h1γ hP2 hP3 hA10 hA20 hA30 hY00 (by positivity)
-  rw [hre, eγ, hsh, hr34]
-  exact hfin
+  have hDY : c⁻¹ * (c⁻¹ * hhatIoscD h c u) ≤ AZ / uctAlphaHhat * Y := by
+    have h1 : hhatIoscD h c u ≤ AZ * L ^ (-(1 / 2 : ℝ)) := by
+      have : hhatIoscD h c u ≤ (1 + s) ^ 2 * hhatIoscD h c u := by
+        have := mul_le_mul_of_nonneg_right (by nlinarith only [hs0] : (1 : ℝ) ≤ (1 + s) ^ 2) hD0
+        linarith only [this]
+      have h2 : (1 + s) ^ 2 * hhatIoscD h c u ≤ AZ * (1 + L)⁻¹ := by
+        rw [← div_eq_mul_inv, le_div_iff₀ (by linarith only [hLpos])]; exact hZb
+      exact this.trans (h2.trans (mul_le_mul_of_nonneg_left hℓ1 hAZ0))
+    have hαh := uctAlphaHhat_pos
+    calc c⁻¹ * (c⁻¹ * hhatIoscD h c u) ≤ c⁻¹ * (c⁻¹ * (AZ * L ^ (-(1 / 2 : ℝ)))) := by gcongr
+      _ = AZ / uctAlphaHhat * ((c⁻¹) ^ 2 * (uctAlphaHhat * L ^ (-(1 / 2 : ℝ)))) := by field_simp
+      _ ≤ AZ / uctAlphaHhat * Y := mul_le_mul_of_nonneg_left hY0 (by positivity)
+  rw [hre, eγ, hsh]
+  have hA0 : 0 ≤ A1 + A2 + A3 := by positivity
+  have hm := mul_le_mul_of_nonneg_left hDY hA0
+  nlinarith only [hfin, hm, hY00, mul_nonneg hA0 hY00]
 
 /-- info: 'FormalResearch.SignUncertainty.hhatStmtB' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
