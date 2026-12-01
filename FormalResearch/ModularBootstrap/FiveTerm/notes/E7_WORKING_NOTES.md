@@ -1,3 +1,12 @@
+### Run 23 (branch `lean-fiveu-e7`; commits e87fcd36 interface, a1fb36ae uniform tail, + FK modules; master 51dc1072 merged)
+**Interface now:** `Esm6/Esm2Win/Esm2Reg ρ₂ P Ce Cs`, `PieceReg ρ₂ P Ce Cs F`: `∃ C₂ c₂, ... ∀ c d, c₂ ≤ c → HeightHyps P Ce c → (hdisp: |a_k-u_k| ≤ Cs λ k^{-2/3}) → (epsU² ≤ Cs λ) → |d| ≤ 1/100 → |d| ≤ c^{-1/3} → ∀ lo ...`.
+`e7_of_esm6/e7_of_win ρ₂ hρ₂ (∃ νS>0, ∃ KmS, ∀ P, P.ν0 ≤ νS → KmS P.ν0 ≤ P.Kδ → 2Cbuf+8 ≤ CI → ∀ Ce Cs, 0 ≤ Cs → Esm2Win ρ₂ P Ce Cs) : E7`. `e7_dlim3` (D c^{-4/3} log c ≤ c^{-1/3}).
+**Uniform tail:** `window_geo_unif` (`WindowGeo P r B c1`), `pieceReg_tail : ∃ r>0, ∃ νs>0, ∀ ρ₂ ≤ r, ∀ P, P.ν0 ≤ νs → ∀ Ce Cs, 0 ≤ Cs → PieceReg ρ₂ P Ce Cs (pieceFTail P)`.
+**FK:** `UpperE7PieceFKL`: `pieceL` (L g = -∫2Mc'g + 2Σ g(χ̃_{j+2}) + g(chi1) + 3/2 g(ξ*) + (|a1|λ/κ) g'(ξ*)), `pieceFK_eq_pieceL`, `Mc_pieceYc`, `mass_pieceYc`, `pieceL_one` (L 1 = 0), `pieceL_add_const`.
+`UpperE7PieceFKTaylor`: `pieceL_lin`, `pieceL_taylor` (L g = L g₂ + g'(ξ*)/t · L ψ).
+**Left for FK (in order):** (A) L(τ̂)=O(1/c) for K=2N-1 sites: `tip_linear_moment` only covers K ≤ N_split, c ≤ M K; sites N<k≤2N have τ̂(χ̃_k)=θλs_Ai+(1-θ)τ̂(chiSh k), so the extra sum is the Airy-vs-chiSh difference ~λ k^{-4/3}; also relate Ioc ξ* chiSh 1 + ∫_1^{K+1/2} to Ioc ξ* Yc (change of variables, as thetaPot_split), τ̂(ξ*)=Ψ(0)/c, τ̂'(ξ*)=1+O(1/c), λ|d|=O(1/c) from the new d range.
+(B) |L g₂| ≤ B/c ‖g‖_{C^3} for g₂ vanishing to 2nd order in τ̂ (EM em_sum_C1/em_cell_C1, cells k=2..2N, β_k ≲ λ² k^{-2/3}, χ̃ vs chiSh difference, tip piece on (ξ*, chiSh 1]).  (C) F_K'(x)=L(∂_x K_x) interchange; B ⊇ Bad7 from bad7_window_finite.
+
 ### Run 22 (branch `lean-fiveu-e7`; commits dce3d700, 7f7dc7ae, 17957724, 040a92ab; master ac5b935a merged)
 **Modules (each checked singly with `lake env lean`, guards ok, umbrella imports added):** `UpperE7PieceDefs` (pieceFK/pieceFTau/pieceFTail, `pieceSplit : Esm2 = FK+Ftau+Ftail` for ALL c d x by unfolding (+ring), `esm2Reg_of_concrete`),
 `UpperE7PieceGeo` (`chart_xsplit`: -kappa sigmaHat(xsplit)=a_N; `window_geo`: for ν0<=kTip/10 ∃ r B c1: StrictMonoOn sigmaHat, HasDerivAt + |sigmaHat'|<=B/lam, deriv continuous, a_N <= -kappa sigmaHat on window; `bad7_window_finite`),
