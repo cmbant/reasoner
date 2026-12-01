@@ -699,6 +699,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowFreeze
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowLaplace
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowJ32
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowTransformBound
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowFinitePart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
