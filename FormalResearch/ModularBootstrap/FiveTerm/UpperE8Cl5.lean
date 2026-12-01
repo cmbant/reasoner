@@ -55,8 +55,8 @@ lemma eps_le_of_large {ε : ℝ} (hε : 0 < ε) : ∃ c0 : ℝ, 3 ≤ c0 ∧ ∀
 
 
 set_option maxHeartbeats 2000000 in
-/-- **`E8` (iii), the cell asymptotics** (clause (iii) in the `UniformEstBuf` shell). -/
-theorem e8cl5 : UniformEstBuf E8Cl5 := by
+/-- **`E8` (iii), the cell asymptotics with the positivity of the heights** (`E8Cl5P`, the form entering `e8_of_clauses`). -/
+theorem e8cl5P : UniformEstBuf E8Cl5P := by
   obtain ⟨r1, hr1, hE1⟩ := e1
   obtain ⟨r2, hr2, hS3⟩ := site_data3
   obtain ⟨a0, ha0, νs, hνs, Km, hbr⟩ := bridge_global
@@ -149,7 +149,8 @@ theorem e8cl5 : UniformEstBuf E8Cl5 := by
   have hεK : c⁻¹ * Real.log c ≤ 1 / (4 * (K + 1)) := hcK c hcK'
   have hεCh : c⁻¹ * Real.log c ≤ 1 / (2 * (Ch + 1)) := hcCh c hcCh'
   have hεg : c⁻¹ * Real.log c ≤ g0 / (2 * (Chc + 1)) := hcg c hcg'
-  refine hcc rs c d (Nsplit P.toCutoffParams c) hc1 rfl ?_ hdisp hAe hAq ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine ⟨hcc rs c d (Nsplit P.toCutoffParams c) hc1 rfl ?_ hdisp hAe hAq ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_,
+    fun n hn hn2 => (hI n (by have := P.two_le_n0; omega)).1.le⟩
   · -- the global scale and weights
     refine ⟨t, t1, t2, t3, scaleHyp_mono hS (le_max_left _ _), hts2,
       fun k hk2 hk => he c hce t t1 t2 t3 C0 hS hts1 P rfl k hk2 hk,
@@ -231,6 +232,14 @@ theorem e8cl5 : UniformEstBuf E8Cl5 := by
           nlinarith only [hChc, hg0]
     have := (abs_le.mp h2).1
     linarith only [this, h1, h3]
+
+/-- **`E8` (iii), the cell asymptotics** (clause (iii) in the `UniformEstBuf` shell). -/
+theorem e8cl5 : UniformEstBuf E8Cl5 :=
+  UniformEstBuf.imp e8cl5P ⟨0, fun _ _ _ _ _ _ _ h => h.1⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl5P' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e8cl5P
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl5' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
