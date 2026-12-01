@@ -516,6 +516,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK3Bound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK3Bound2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK3MixedAlg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK3Mixed
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK4Cut
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK4Reg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Main
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
