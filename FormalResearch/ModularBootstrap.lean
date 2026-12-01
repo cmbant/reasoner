@@ -376,6 +376,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellCore
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellR
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellComb
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellLow
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellHighComb
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellHigh
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5CellCrude
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
