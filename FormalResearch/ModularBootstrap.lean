@@ -192,6 +192,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipFjet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipClose
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipRule
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S7
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis
