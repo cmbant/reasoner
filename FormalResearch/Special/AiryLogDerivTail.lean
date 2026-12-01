@@ -31,17 +31,17 @@ noncomputable def airyC0 : ℝ := airyAi' 0 / airyAi 0
 
 /-- `β_M = -Ai'(0)/Ai(0) + Σ_{k ≤ M} 1/m_k - P_0(M + 1/4)`. -/
 noncomputable def airyBeta (M : ℕ) : ℝ :=
-  -airyC0 + ∑ i ∈ Finset.range M, 1 / airyM (i + 1) - airyPcl 0 ((M : ℝ) + 1 / 4)
+  -airyC0 + ∑ i ∈ Finset.range M, 1 / airyZeroAbs (i + 1) - airyPcl 0 ((M : ℝ) + 1 / 4)
 
 /-- Mittag-Leffler remainder. -/
 noncomputable def airyMLrem (x : ℝ) (M : ℕ) : ℝ :=
-  ∑ i ∈ Finset.range M, (1 / (x + airyM (i + 1)) - 1 / airyM (i + 1)) - (airyAi' x / airyAi x - airyC0)
+  ∑ i ∈ Finset.range M, (1 / (x + airyZeroAbs (i + 1)) - 1 / airyZeroAbs (i + 1)) - (airyAi' x / airyAi x - airyC0)
 
-lemma airyM_nonneg (k : ℕ) : 0 ≤ airyM k := by
-  unfold airyM; linarith [airyZero_nonpos k]
+lemma airyZeroAbs_nonneg (k : ℕ) : 0 ≤ airyZeroAbs k := by
+  unfold airyZeroAbs; linarith [airyZero_nonpos k]
 
-lemma airyM_pos (k : ℕ) : 0 < airyM k := by
-  unfold airyM
+lemma airyZeroAbs_pos (k : ℕ) : 0 < airyZeroAbs k := by
+  unfold airyZeroAbs
   have h1 : airyZero k ≠ 0 := by
     intro h
     have := airyAi_airyZero k
@@ -52,9 +52,9 @@ lemma airyM_pos (k : ℕ) : 0 < airyM k := by
 lemma airyMLrem_tendsto {x : ℝ} (hx : airyAi x ≠ 0) : Tendsto (airyMLrem x) atTop (𝓝 0) := by
   have h := (airyAi_logDeriv_mittagLeffler_real hx).tendsto_sum_nat
   have e : ∀ i : ℕ, 1 / (x - airyZero (i + 1)) + 1 / airyZero (i + 1) =
-      1 / (x + airyM (i + 1)) - 1 / airyM (i + 1) := by
+      1 / (x + airyZeroAbs (i + 1)) - 1 / airyZeroAbs (i + 1) := by
     intro i
-    simp only [airyM, one_div, inv_neg, sub_neg_eq_add]
+    simp only [airyZeroAbs, one_div, inv_neg, sub_neg_eq_add]
     rw [← sub_eq_add_neg]
   simp only [e] at h
   have h2 := h.sub_const (airyAi' x / airyAi x - airyAi' 0 / airyAi 0)
@@ -63,7 +63,7 @@ lemma airyMLrem_tendsto {x : ℝ} (hx : airyAi x ≠ 0) : Tendsto (airyMLrem x) 
 
 /-- Exact partial identity. -/
 lemma airy_partial_identity (x : ℝ) (M : ℕ) :
-    ∑ i ∈ Finset.range M, 1 / (x + airyM (i + 1)) - airyAi' x / airyAi x =
+    ∑ i ∈ Finset.range M, 1 / (x + airyZeroAbs (i + 1)) - airyAi' x / airyAi x =
       airyBeta M + airyPcl 0 ((M : ℝ) + 1 / 4) + airyMLrem x M := by
   unfold airyBeta airyMLrem
   rw [Finset.sum_sub_distrib]
@@ -71,16 +71,16 @@ lemma airy_partial_identity (x : ℝ) (M : ℕ) :
 
 /-- Exact identity relating the window sum to `P_t`, `β` and the zero-sum tail. -/
 lemma airy_exact_identity {t : ℝ} (K n : ℕ) (hts : 0 < t + airyCell ((K : ℝ) + 1 / 4)) :
-    ∑ i ∈ Finset.range K, 1 / (t + airyM (i + 1)) - airyAi' t / airyAi t -
+    ∑ i ∈ Finset.range K, 1 / (t + airyZeroAbs (i + 1)) - airyAi' t / airyAi t -
         airyPcl t ((K : ℝ) + 1 / 4) - √t =
       (airyPcl 0 ((K : ℝ) + 1 / 4 + n) - airyPcl t ((K : ℝ) + 1 / 4 + n) - √t) +
         airyBeta (K + n) + airyMLrem t (K + n) -
-        (∑ j ∈ Finset.range n, 1 / (t + airyM (K + 1 + j)) -
+        (∑ j ∈ Finset.range n, 1 / (t + airyZeroAbs (K + 1 + j)) -
           ∫ ν in ((K : ℝ) + 1 / 4)..((K : ℝ) + 1 / 4 + n), 1 / (t + airyCell ν)) := by
   have hp := airy_partial_identity t (K + n)
-  have hsplit : ∑ i ∈ Finset.range (K + n), 1 / (t + airyM (i + 1)) =
-      ∑ i ∈ Finset.range K, 1 / (t + airyM (i + 1)) +
-        ∑ j ∈ Finset.range n, 1 / (t + airyM (K + 1 + j)) := by
+  have hsplit : ∑ i ∈ Finset.range (K + n), 1 / (t + airyZeroAbs (i + 1)) =
+      ∑ i ∈ Finset.range K, 1 / (t + airyZeroAbs (i + 1)) +
+        ∑ j ∈ Finset.range n, 1 / (t + airyZeroAbs (K + 1 + j)) := by
     rw [Finset.sum_range_add]
     congr 1
     refine Finset.sum_congr rfl (fun j _ => ?_)
@@ -167,12 +167,12 @@ theorem airyBeta_tendsto : Tendsto airyBeta atTop (𝓝 0) := by
     have := airyCell_nonneg ha0.le; linarith
   have hid := airy_exact_identity (t := U) K n hts
   -- bounds
-  have hterm : ∀ i ∈ Finset.range K, 1 / (U + airyM (i + 1)) ≤ 1 / U := by
+  have hterm : ∀ i ∈ Finset.range K, 1 / (U + airyZeroAbs (i + 1)) ≤ 1 / U := by
     intro i _
-    exact one_div_le_one_div_of_le hUpos (by linarith [airyM_nonneg (i + 1)])
-  have hS0 : 0 ≤ ∑ i ∈ Finset.range K, 1 / (U + airyM (i + 1)) :=
-    Finset.sum_nonneg (fun i _ => by have := airyM_nonneg (i + 1); positivity)
-  have hS1 : ∑ i ∈ Finset.range K, 1 / (U + airyM (i + 1)) ≤ K / U := by
+    exact one_div_le_one_div_of_le hUpos (by linarith [airyZeroAbs_nonneg (i + 1)])
+  have hS0 : 0 ≤ ∑ i ∈ Finset.range K, 1 / (U + airyZeroAbs (i + 1)) :=
+    Finset.sum_nonneg (fun i _ => by have := airyZeroAbs_nonneg (i + 1); positivity)
+  have hS1 : ∑ i ∈ Finset.range K, 1 / (U + airyZeroAbs (i + 1)) ≤ K / U := by
     refine (Finset.sum_le_sum hterm).trans ?_
     simp [div_eq_mul_inv]
   have hric := riccG_sub_sqrt_le (x := U) hU1
@@ -185,16 +185,16 @@ theorem airyBeta_tendsto : Tendsto airyBeta atTop (𝓝 0) := by
   have hD2 : U ≤ (U + airyCell a) ^ 2 := by
     have := airyCell_nonneg ha0.le
     nlinarith
-  have htail' : |∑ j ∈ Finset.range n, 1 / (U + airyM (K + 1 + j)) -
+  have htail' : |∑ j ∈ Finset.range n, 1 / (U + airyZeroAbs (K + 1 + j)) -
       ∫ ν in a..(a + n), 1 / (U + airyCell ν)| ≤ C₁ / U := by
     refine htail.trans ?_
     calc C₁ * (K : ℝ) ^ (-(1 / 3) : ℝ) / (U + airyCell a) ^ 2 ≤ C₁ * 1 / U := by
           apply div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left hKm hC₁0) hUpos hD2
       _ = C₁ / U := by ring
-  set X' : ℝ := ∑ i ∈ Finset.range K, 1 / (U + airyM (i + 1)) - airyAi' U / airyAi U -
+  set X' : ℝ := ∑ i ∈ Finset.range K, 1 / (U + airyZeroAbs (i + 1)) - airyAi' U / airyAi U -
       airyPcl U a - √U with hX'
   have hX'b : |X'| ≤ (K + 1 + a) / U := by
-    have e : X' = (∑ i ∈ Finset.range K, 1 / (U + airyM (i + 1))) + (riccG U - √U) - airyPcl U a := by
+    have e : X' = (∑ i ∈ Finset.range K, 1 / (U + airyZeroAbs (i + 1))) + (riccG U - √U) - airyPcl U a := by
       rw [hX', ← hneg]; ring
     rw [e]
     have h1 : |riccG U - √U| ≤ 1 / U := hric.trans hriccU
@@ -209,7 +209,7 @@ theorem airyBeta_tendsto : Tendsto airyBeta atTop (𝓝 0) := by
     · have : (K + 1 + a) / U = K / U + 1 / U + a / U := by ring
       linarith [h2.2]
   have hbeta : airyBeta (K + n) = X' - (airyPcl 0 (a + n) - airyPcl U (a + n) - √U) - airyMLrem U (K + n) +
-      (∑ j ∈ Finset.range n, 1 / (U + airyM (K + 1 + j)) -
+      (∑ j ∈ Finset.range n, 1 / (U + airyZeroAbs (K + 1 + j)) -
         ∫ ν in a..(a + n), 1 / (U + airyCell ν)) := by
     rw [hX']; linarith [hid]
   rw [Real.dist_eq, sub_zero, hbeta]
@@ -223,10 +223,10 @@ theorem airyBeta_tendsto : Tendsto airyBeta atTop (𝓝 0) := by
 
 /-- **Regularised Mittag-Leffler comparison** (derivative level of the Airy lemma of E7.6). -/
 theorem airy_logderiv_comparison {Cη : ℝ} (hCη : 0 ≤ Cη)
-    (hη : ∀ k : ℕ, 1 ≤ k → |airyM k - airyCell ((k : ℝ) - 1 / 4)| ≤ Cη * (k : ℝ) ^ (-(4 / 3) : ℝ))
+    (hη : ∀ k : ℕ, 1 ≤ k → |airyZeroAbs k - airyCell ((k : ℝ) - 1 / 4)| ≤ Cη * (k : ℝ) ^ (-(4 / 3) : ℝ))
     {K : ℕ} (hK : 1 ≤ K) (hKK : 6 * Cη ≤ airyKap * (K : ℝ) ^ (2 / 3 : ℝ))
     {t : ℝ} (ht : -(2 / 3) * airyCell ((K : ℝ) + 1 / 4) ≤ t) (hAi : airyAi t ≠ 0) :
-    |∑ i ∈ Finset.range K, 1 / (t + airyM (i + 1)) - airyAi' t / airyAi t -
+    |∑ i ∈ Finset.range K, 1 / (t + airyZeroAbs (i + 1)) - airyAi' t / airyAi t -
         airyPcl t ((K : ℝ) + 1 / 4) - √t| ≤
       (airyKap / 6 + 6 * Cη) * (K : ℝ) ^ (-(1 / 3) : ℝ) / (t + airyCell ((K : ℝ) + 1 / 4)) ^ 2 := by
   have hKR : (1 : ℝ) ≤ K := by exact_mod_cast hK
@@ -236,7 +236,7 @@ theorem airy_logderiv_comparison {Cη : ℝ} (hCη : 0 ≤ Cη)
   have hCa : 0 < airyCell a := airyCell_pos ha0
   have hts : 0 < t + airyCell a := by linarith
   set T : ℝ := (airyKap / 6 + 6 * Cη) * (K : ℝ) ^ (-(1 / 3) : ℝ) / (t + airyCell a) ^ 2 with hT
-  set X' : ℝ := ∑ i ∈ Finset.range K, 1 / (t + airyM (i + 1)) - airyAi' t / airyAi t -
+  set X' : ℝ := ∑ i ∈ Finset.range K, 1 / (t + airyZeroAbs (i + 1)) - airyAi' t / airyAi t -
       airyPcl t a - √t with hX'
   have hbound : ∀ n : ℕ, |X'| ≤ |airyPcl 0 (a + n) - airyPcl t (a + n) - √t| +
       |airyBeta (K + n)| + |airyMLrem t (K + n)| + T := by
@@ -246,7 +246,7 @@ theorem airy_logderiv_comparison {Cη : ℝ} (hCη : 0 ≤ Cη)
     rw [← hX'] at hid
     rw [hid]
     have h1 := abs_sub (airyPcl 0 (a + n) - airyPcl t (a + n) - √t + airyBeta (K + n) + airyMLrem t (K + n))
-      (∑ j ∈ Finset.range n, 1 / (t + airyM (K + 1 + j)) -
+      (∑ j ∈ Finset.range n, 1 / (t + airyZeroAbs (K + 1 + j)) -
         ∫ ν in a..(a + n), 1 / (t + airyCell ν))
     have h2 := abs_add_le (airyPcl 0 (a + n) - airyPcl t (a + n) - √t + airyBeta (K + n)) (airyMLrem t (K + n))
     have h3 := abs_add_le (airyPcl 0 (a + n) - airyPcl t (a + n) - √t) (airyBeta (K + n))

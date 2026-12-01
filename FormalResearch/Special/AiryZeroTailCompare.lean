@@ -7,7 +7,7 @@ public import FormalResearch.Special.AiryMomentLimit
 /-!
 # Tail comparison of the Airy zeros with the continuum counting measure (phase-free)
 
-Notation: `m_k = |a_k|` (`airyM`), `κ = (3π/2)^{2/3}` (`airyKap`), `s(ν) = κ ν^{2/3}` (`airyCell`); the zeros sit at
+Notation: `m_k = |a_k|` (`airyZeroAbs`), `κ = (3π/2)^{2/3}` (`airyKap`), `s(ν) = κ ν^{2/3}` (`airyCell`); the zeros sit at
 `s(k - 1/4) + O(k^{-4/3})` (`airyZero_cell`, DLMF 9.9.6).  For `t` in the window `t ≥ -(2/3) s(K + 1/4)`:
 
 `|Σ_{k=K+1}^{K+n} 1/(t + m_k) - ∫_{K+1/4}^{K+1/4+n} dν/(t + s(ν))| ≤ C K^{-1/3} (t + s(K+1/4))^{-2}`  (`airy_tail_h`),
@@ -30,7 +30,7 @@ noncomputable def airyKap : ℝ := (3 * π / 2) ^ (2 / 3 : ℝ)
 noncomputable def airyCell (ν : ℝ) : ℝ := airyKap * ν ^ (2 / 3 : ℝ)
 
 /-- `m_k = |a_k|`. -/
-noncomputable def airyM (k : ℕ) : ℝ := -airyZero k
+noncomputable def airyZeroAbs (k : ℕ) : ℝ := -airyZero k
 
 lemma airyKap_pos : 0 < airyKap := by
   unfold airyKap; have := Real.pi_pos; positivity
@@ -47,7 +47,7 @@ lemma airyCell_pos {ν : ℝ} (hν : 0 < ν) : 0 < airyCell ν := by
 
 /-- Zero positions: `|m_k - s(k - 1/4)| ≤ C k^{-4/3}` for all `k ≥ 1`. -/
 theorem airyZero_cell : ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ, 1 ≤ k →
-    |airyM k - airyCell ((k : ℝ) - 1 / 4)| ≤ C * (k : ℝ) ^ (-(4 / 3) : ℝ) := by
+    |airyZeroAbs k - airyCell ((k : ℝ) - 1 / 4)| ≤ C * (k : ℝ) ^ (-(4 / 3) : ℝ) := by
   obtain ⟨C, hC⟩ := airyZero_delta_exists
   refine ⟨max C 0, le_max_right _ _, fun k hk => ?_⟩
   have h := hC k hk
@@ -56,8 +56,8 @@ theorem airyZero_cell : ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ, 1 ≤ k →
     have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
     rw [Real.mul_rpow (by positivity) (by linarith)]
   rw [e1] at h
-  have e2 : airyM k - airyCell ((k : ℝ) - 1 / 4) = -(airyZero k + airyCell ((k : ℝ) - 1 / 4)) := by
-    unfold airyM; ring
+  have e2 : airyZeroAbs k - airyCell ((k : ℝ) - 1 / 4) = -(airyZero k + airyCell ((k : ℝ) - 1 / 4)) := by
+    unfold airyZeroAbs; ring
   rw [e2, abs_neg]
   refine h.trans ?_
   exact mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
@@ -96,10 +96,10 @@ lemma hasDerivAt_inv_cell {t ν : ℝ} (hν : 0 < ν) (hts : 0 < t + airyCell ν
     rw [this]; field_simp
 
 theorem airy_tail_h {Cη : ℝ} (hCη : 0 ≤ Cη)
-    (hη : ∀ k : ℕ, 1 ≤ k → |airyM k - airyCell ((k : ℝ) - 1 / 4)| ≤ Cη * (k : ℝ) ^ (-(4 / 3) : ℝ))
+    (hη : ∀ k : ℕ, 1 ≤ k → |airyZeroAbs k - airyCell ((k : ℝ) - 1 / 4)| ≤ Cη * (k : ℝ) ^ (-(4 / 3) : ℝ))
     {K : ℕ} (hK : 1 ≤ K) (hsmall : Cη * (K : ℝ) ^ (-(4 / 3) : ℝ) ≤ airyCell ((K : ℝ) + 1 / 4) / 6)
     {t : ℝ} (ht : -(2 / 3) * airyCell ((K : ℝ) + 1 / 4) ≤ t) (n : ℕ) :
-    |∑ j ∈ Finset.range n, 1 / (t + airyM (K + 1 + j)) -
+    |∑ j ∈ Finset.range n, 1 / (t + airyZeroAbs (K + 1 + j)) -
         ∫ ν in ((K : ℝ) + 1 / 4)..((K : ℝ) + 1 / 4 + n), 1 / (t + airyCell ν)| ≤
       (airyKap / 6 + 6 * Cη) * (K : ℝ) ^ (-(1 / 3) : ℝ) / (t + airyCell ((K : ℝ) + 1 / 4)) ^ 2 := by
   have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast hK
@@ -153,7 +153,7 @@ theorem airy_tail_h {Cη : ℝ} (hCη : 0 ≤ Cη)
     refine Finset.sum_congr rfl (fun j _ => ?_)
     simp only [hφ, hcent j]
   -- displacement
-  have hdisp : ∀ j : ℕ, |1 / (t + airyM (K + 1 + j)) - 1 / (t + airyCell ((((K + 1 + j : ℕ) : ℝ)) - 1 / 4))| ≤
+  have hdisp : ∀ j : ℕ, |1 / (t + airyZeroAbs (K + 1 + j)) - 1 / (t + airyCell ((((K + 1 + j : ℕ) : ℝ)) - 1 / 4))| ≤
       2 * Cη * (((K + 1 + j : ℕ) : ℝ)) ^ (-(4 / 3) : ℝ) / D ^ 2 := by
     intro j
     have hk1 : 1 ≤ K + 1 + j := by omega
@@ -169,25 +169,25 @@ theorem airy_tail_h {Cη : ℝ} (hCη : 0 ≤ Cη)
       have : Cη * kk ^ (-(4 / 3) : ℝ) ≤ Cη * (K : ℝ) ^ (-(4 / 3) : ℝ) := mul_le_mul_of_nonneg_left hkp hCη
       linarith
     set s := airyCell (kk - 1 / 4) with hsdef
-    have hm1 : |airyM (K + 1 + j) - s| ≤ D / 2 := hη'.trans hηk
-    have hmge : D / 2 ≤ t + airyM (K + 1 + j) := by
+    have hm1 : |airyZeroAbs (K + 1 + j) - s| ≤ D / 2 := hη'.trans hηk
+    have hmge : D / 2 ≤ t + airyZeroAbs (K + 1 + j) := by
       have := (abs_le.mp hm1).1
       linarith
     have hspos : 0 < t + s := hDpos.trans_le hs
-    have hmpos : 0 < t + airyM (K + 1 + j) := by linarith
+    have hmpos : 0 < t + airyZeroAbs (K + 1 + j) := by linarith
     rw [div_sub_div _ _ hmpos.ne' hspos.ne', abs_div, abs_of_pos (mul_pos hmpos hspos)]
-    have hnum : |1 * (t + s) - (t + airyM (K + 1 + j)) * 1| ≤ Cη * kk ^ (-(4 / 3) : ℝ) := by
-      have : 1 * (t + s) - (t + airyM (K + 1 + j)) * 1 = -(airyM (K + 1 + j) - s) := by ring
+    have hnum : |1 * (t + s) - (t + airyZeroAbs (K + 1 + j)) * 1| ≤ Cη * kk ^ (-(4 / 3) : ℝ) := by
+      have : 1 * (t + s) - (t + airyZeroAbs (K + 1 + j)) * 1 = -(airyZeroAbs (K + 1 + j) - s) := by ring
       rw [this, abs_neg]; exact hη'
-    have hden : D * (D / 2) ≤ (t + airyM (K + 1 + j)) * (t + s) := by
+    have hden : D * (D / 2) ≤ (t + airyZeroAbs (K + 1 + j)) * (t + s) := by
       have : D ≤ t + s := hs
       calc D * (D / 2) = (D / 2) * D := by ring
-        _ ≤ (t + airyM (K + 1 + j)) * (t + s) := mul_le_mul hmge this hDpos.le hmpos.le
-    calc |1 * (t + s) - (t + airyM (K + 1 + j)) * 1| / ((t + airyM (K + 1 + j)) * (t + s))
+        _ ≤ (t + airyZeroAbs (K + 1 + j)) * (t + s) := mul_le_mul hmge this hDpos.le hmpos.le
+    calc |1 * (t + s) - (t + airyZeroAbs (K + 1 + j)) * 1| / ((t + airyZeroAbs (K + 1 + j)) * (t + s))
         ≤ (Cη * kk ^ (-(4 / 3) : ℝ)) / (D * (D / 2)) :=
           div_le_div₀ (by positivity) hnum (by positivity) hden
       _ = 2 * Cη * kk ^ (-(4 / 3) : ℝ) / D ^ 2 := by field_simp
-  have hdisp_sum : |∑ j ∈ Finset.range n, (1 / (t + airyM (K + 1 + j)) -
+  have hdisp_sum : |∑ j ∈ Finset.range n, (1 / (t + airyZeroAbs (K + 1 + j)) -
       1 / (t + airyCell ((((K + 1 + j : ℕ) : ℝ)) - 1 / 4)))| ≤ 6 * Cη * (K : ℝ) ^ (-(1 / 3) : ℝ) / D ^ 2 := by
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     refine (Finset.sum_le_sum (fun j _ => hdisp j)).trans ?_
@@ -195,9 +195,9 @@ theorem airy_tail_h {Cη : ℝ} (hCη : 0 ≤ Cη)
     have := wn_partial hK n
     rw [div_le_div_iff_of_pos_right (by positivity)]
     nlinarith [this]
-  have hsplit : ∑ j ∈ Finset.range n, 1 / (t + airyM (K + 1 + j)) -
+  have hsplit : ∑ j ∈ Finset.range n, 1 / (t + airyZeroAbs (K + 1 + j)) -
       ∫ ν in a..(a + n), 1 / (t + airyCell ν) =
-      ∑ j ∈ Finset.range n, (1 / (t + airyM (K + 1 + j)) -
+      ∑ j ∈ Finset.range n, (1 / (t + airyZeroAbs (K + 1 + j)) -
         1 / (t + airyCell ((((K + 1 + j : ℕ) : ℝ)) - 1 / 4))) +
       (∑ j ∈ Finset.range n, φ (a + 1 / 2 + j) - ∫ ν in a..(a + n), φ ν) := by
     rw [hphi_sum, Finset.sum_sub_distrib]
