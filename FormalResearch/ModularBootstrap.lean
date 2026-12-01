@@ -301,6 +301,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowShell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCore
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4CpreLower
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
@@ -345,6 +346,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellPair
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Below
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellTotal
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiStar2N
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SigmaCell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SigmaCell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
