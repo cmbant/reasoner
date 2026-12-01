@@ -157,3 +157,51 @@ S3 FAR (open): cells k>n+L+1/2 and k<n-L-1/2, L+1/2<=n/2.  Plan: use the Peano f
   integrals; |g''|<=|f''(s)|s1^2+|f'(s)||s2|.  Needs tail hypotheses (the generic ScaleHyp does not give them): s1(a) a in [b,B] for a>=n/2 (true for chiTilde/chiSh, a>=N), s1<=sigma_max
   for all a; for left cells use |f''(y)|<=C e^{-pi(x-y)} (x-y>=1/2) and sum s1(a) e^{pi s(a)} <= C e^{pi s(n/2+1)} via MVT of F=e^{pi s}/pi.
   Estimated 500-700 lines.  Next after that: S5 (chiTilde vs chiSh continuum), S2 (tip sum rule).
+
+# ===== Run 5 (S3 far cells; normalisation check) =====
+Commits on lean-fiveu-e6: f03f2aec (UpperE6Far), + UpperE6FarTilde.
+## S3 far: DONE modulo one hypothesis for chiTilde
+KEY DISCOVERY (changes the plan): the "b <= a s1 <= B" tail hypothesis of Run 4 is FALSE for chiTilde/chiSh far out (chi ~ sqrt(a/c), M_c' ~ c y,
+a s1 ~ chi grows), and the exponential-decay route needs x-distance >= 1/2, false in the tip regime (chi~ <= xi*+1 for a<=2N).  The right
+hypotheses are TIP-RELATIVE: with u(a)=s(a)-xi*,   (U) s1 <= B u/a  (all a>=1)   and   (L) s1 >= b u/a (a>=amin).
+Then (no integrals, no exp-decay, pointwise + 1/k^2 sums):
+  * right cells t>=a0 with s(a0)-xi* >= rho (x-xi*) (rho>1, theta=1-1/rho):  d=s-x >= theta u, x+s >= u, s1 <= B u/t
+    => |g''| <= K/t^2, K=2Cs B^2/theta^2 + 2 C0 B/theta  (uses |f''|<=C/|x-y|^2+C/(x+y)^2, |f'|<=1/|x-y|+1/(x+y) = fpp_bound2, fp_bound2).
+  * left cells t<=a1 with s(a1)-xi* <= (1-theta)(x-xi*): w=X=x-xi*: d>=theta X, x+s>=X, s1<=B X/t, same K.
+  * cell remainder <= K/(6k^2) (cellR_far), sums <= K/(6(k0-1)) (sum_inv_sq_le).
+  * (L) => u/a^b nondecreasing (mono_ratio) => growth_of_lower => separation with rho=(5/4)^b (a0=n+L+1/2 vs n+1/2), theta_L=1-(3/4)^b (a1=n-L-1/2 vs n-1/2),
+    L=(n-1)/2 (so L+1/2<=n/2: matches mid_near).
+UpperE6Far (all guards OK, lake build OK, ~400 lines): TailHyp, LowerHyp structures; fpp_bound2, fp_bound2, far_alg, gSecond_far (pointwise),
+  scaleHyp_mono, cellR_far, sum_inv_sq_le, far_right_sum (summable + tsum bound), far_left_sum (Finset.Icc k0 k1), mono_ratio, growth_of_lower,
+  s3_far (headline: Cr Cl absolute; n>=6, 2 amin<=n, x in cell n; right tsum <= KR/(6(n+L)), left sum_{k0..n-L-1} <= KL/(6(k0-1))).
+UpperE6FarTilde: tailHyp_chiTilde (U for chiTilde from tilde_log_deriv).
+NEAR+FAR TOTAL S3: |sum cellR| <= K(1/j + (1+log n)/n + n s1n^2 + s1n) [mid_near] + KR/(6n) + KL/(6(k0-1)); the left far error is 1/k0 where k0 = first
+  index of the sum (tiny sites k<=K1 are handled separately, so need K1 >~ c/log c for the left error to be O(c^-1 log c); if K1 is smaller, the
+  left sum must be split again using the doubling u(a)<= (a/n)^b u(n) from (L): sum_{a<n/2} (a/n)^{2b}/a^2 ~ n^{-1} if 2b>1: TODO, see below).
+OPEN for chiTilde: LowerHyp (L).  Plan (not started):
+  a<=2N (a>=a0): E1 clause |chi~'/chi_sh' -1|<=C(a^-2+c^-2/3 a^-4/3) <= 1/2 for a>=a0; xj1 = deriv chiSh = 1/Mc'(chiSh a) (chiSh_calculus);
+    chiSh_sizes: a xj1 >= K^-1 eps_A, chi_sh-xi* <= 5/2 eps_A (a<=kTip c/4); taper_zeroth: |chi~-chi_sh| <= C lam(a^-4/3+c^-2/3 a^-2/3) <= C eps_A
+    => a chi~' >= (1/(2K)) eps_A >= b (chi~-xi*), b = 1/(2K(5/2+C)).
+  a>2N: chi~=chi_sh, need a/Mc'(y) >= b (y-xi*), a=Mc(y)+1/4: from ray_bounds (Mc'<=C c(1+y), Mc'>=C^-1 c(1+y) for y>=xi*+r0) and
+    Mc(y) >= Mc(y0)+C^-1 c (y-y0)(1+y)/2 with y0=chi_sh(2N), Mc(y0)=2N-1/4, y0-xi*<=1 (case y<=2y0: Mc(y)>=2N-1/4 vs (y-xi*)(1+y)Cc b; case y>=2y0 integral).
+    Needs Mc differentiable + FTC/MVT (API: deriv bounds only).  Estimated 300-400 lines.
+## Goal 3: normalisation (S6/S8) -- bookkeeping, no statement issue found
+E6 uses combAmp = 2 ||F_delta(iy)|| T^{-3/2} (UpperEstimates l.104, includes the factor 2) and the factor (1 + coshm1II - cos(2 pi u')).
+uProf_potential: u e^{cL} = ||F_delta(iy)|| * B_D(x) * e^{-Theta(x)}.  So E6 <=> B_D e^{-Theta} = 2 T^{-3/2}(1+eps_tip)(cosh 2 pi eta_II - cos 2 pi u')(1+O(c^-1 log c)).
+The hole gives: zeros squared (g=log (s a-x)^2): sum_{|m|<=M} g - int g = log(4 sin^2 pi vs) + O(1/M)   [lin_euler / zero_hole]
+ pairs (eps'=eta_II/..): log((cosh 2 pi sqrt W - cos 2 pi vs)/(1-cos 2 pi vs))                 [hole_sum_asymp]
+ product: 4 sin^2(pi vs)=2(1-cos 2 pi vs) => exp = 2 (cosh 2 pi sqrt W - cos 2 pi vs): the constant 2 IS the 2 of combAmp, nothing else may
+ produce a factor 2.  Consistency check: W=0 gives u e^{cL} ~ ||F|| T^{-3/2}(1+eps_tip) * 2(1-cos 2 pi u') = combAmp(1+eps_tip)(1-cos 2 pi u') = E6 floor with coshm1II=0.
+ So the remaining non-hole factor  exp(sum over outside-hole cells + smooth part + tip/boundary terms - Theta)  must equal T^{-3/2}(1+eps_tip)(1+O(c^-1 log c)) with NO extra constant;
+ that is the content of S2 (tip sum rule) + S5 + S6-boundary (cell k=1 / [1/2,1] half-cell vs tip integral): to be checked there (the 1/2-cell mismatch between
+ f(s_1)+2 sum_{k>=2} f(s_k) and thetaPot_split's 2 int_1^inf is exactly the S2 quantity).  W is vs=(s_n - x)/s1_n and u' = frac(aTilde): vs = -(aTilde - n) up to O(s2/s1^2...) cost (S7).
+ Also 'cos(2 pi M_c + pi/2)' of the 2-sided clause: cos(2 pi vs) with vs=(M_c-n)+1/4 : -> 1 - cos(2pi u') <-> 1 + cos(2 pi Mc + pi/2)?? CHECK in S7: Mc(chiSh a)=a-1/4, so frac(aTilde)=frac(Mc+1/4), and
+ -cos(2 pi Mc + pi/2) = sin(2 pi Mc) ≠ -cos(2 pi frac(Mc+1/4)) = -cos(2 pi Mc + pi/2) OK equal: cos(2 pi frac(aTilde)) = cos(2 pi (Mc+1/4)) = cos(2 pi Mc + pi/2). Consistent with the 2-sided clause.
+## Goal 2 (smooth part h of realLogT): first brick DONE, assembly OPEN
+UpperE6Smooth: combHt_deriv_bound (|combHDeriv z - 1/z| <= pi), combHt_second_bound (|combHSecond z + 1/z^2| <= CH absolute), via cosh t<=1+t^2,
+ sinh t - t <= t^3/3 on [0,1] (guards OK).  These bound H(z)=log(tanh(pi z/2)/z): h_x(y)=H(|x-y|)+combH(x+y), so for y != x
+ |h_x'| <= pi + 1/(x+y) <= pi+1/xi*, |h_x''| <= CH + C/(x+y)^2 <= CH + C/xi*^2 (x>=xi*).  [h' = realLogTDeriv - 1/(y-x), h'' = realLogTSecond + 1/(y-x)^2.]
+ Assembly TODO (~200 lines): (i) lemma h_second_bound/h_deriv_bound in terms of realLogTSecond/Deriv (unfold, case y<x / y>x);
+ (ii) cells k with s != x on the cell: cell_remainder-type bound |cellR_h| <= (C s1_max^2 + C s1/a)/12 (use `cell_remainder` with f=h_x; HasDerivAt of
+ h_x∘s from realLogT_hasDerivAt and d/dy log|x-y| = 1/(y-x)); (iii) the (<=1) cell containing a* (s a*=x): h continuous at x (H(z)->log(pi/2),
+ tanh w/w -> 1) + piecewise MVT => |h(s_k) - int_cell h∘s| <= 2 sup|h'| * s1_max; total over the 2M+1 hole cells O(M s1^2 + M s1/n + s1).
