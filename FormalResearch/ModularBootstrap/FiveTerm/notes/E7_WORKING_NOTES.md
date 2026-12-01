@@ -1,3 +1,10 @@
+### Run 25 (branch `lean-fiveu-e7`; master 7d8682fa merged)
+**PieceL2BoundAll PROVED; `pieceReg_FK_unconditional` (UpperE7PieceL2).** Files: `UpperE7PieceSites` (`piece_sites` = `UpperE6.tip_sites` for K <= 2*Nsplit; uses `tilde_derivs` for xi*<chiTilde, `taper_zeroth`; general cell lemmas `cell_G`, `site_G`, `site_cell_abs` in UpperE6TipG/TipCell are reusable for any cell range),
+`UpperE7PieceDecomp` (`chiSh_window`, `pieceL_decomp`: L g = 2*sum_{k=2}^{2N}(g(chiTilde k) - int_cell g(chiSh)) - I_tip - 2 int_1^{3/2} g(chiSh) + g(chi1) for g(xi*)=g'(xi*)=0),
+`UpperE7PieceL2` (`g2fun/g2d1/g2d2`, `g2_jet` via tauHat_lip/tauHat_lip2 (|tauHat''|<=M bounded!), `pieceL2Bound P hnu`, `pieceL2BoundAll`, `pieceReg_FK_unconditional`).
+Key simplification: no real-a chart bounds for chiTilde needed: compare G(chiTilde k) with the chiSh-cell integral (chiSh_sizes valid for a <= kTip c/4, real a) + taper_zeroth. Real-a chiTilde bounds exist anyway: `taper_deriv` (E1TaperDeriv), `tilde_derivs`.
+For TauTailReg (k > 2N): cells of chiSh via `piece_sites`-style proof (chiTilde = chiSh there, shift 0); `site_cell_abs` with D=0.
+
 ### Run 24 (branch `lean-fiveu-e7`; commits e237e525, a8170eb5, ae551ca6, 067b5dc2, e8e5b2bc, f2ffdd85; master e1fe31a0 merged)
 **(A) DONE, unconditional.** `UpperE7PieceMomA`: `tilde_site_defect` (|tauHat(chiTilde k) - lam*airySite k| <= A lam c^{-4/3}, 2<=k<=2N; theta=1 for k<=N, else sigmaHat_site_error + airySite_close),
 `tip_linear_moment_ext` (S2L for K=2N: tauHat(chi1)+2 sum_{k=2}^{2N} tauHat(chiTilde k) - I_tip - 2 int_1^{2N+1/2} tauHat(chiSh) = -lam|a1|/kappa + lam d/kappa + O(1/c); copy of tip_linear_moment + 2*sum D_k, no mid_point needed), helpers `nsplit_ge_half`, `rpow_neg_le_of_ge`.
