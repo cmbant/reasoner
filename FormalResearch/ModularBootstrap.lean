@@ -707,6 +707,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowFinitePart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowPhysComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMoments
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMultiplier
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowSigned
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart

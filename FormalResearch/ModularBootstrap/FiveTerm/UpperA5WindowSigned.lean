@@ -2,6 +2,9 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMoments
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowCombQuad
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowCombEstimate
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMass
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8VacB
 
 /-! The signed Airy-window integral `S = ∫ A W J` against the geometric weight (raw bound).
 
@@ -60,7 +63,7 @@ theorem window_mass_split {f : ℝ → ℝ} {κ σs a L C8 : ℝ} (hκ : 0 < κ)
 /-- The raw bound on the signed window integral. -/
 theorem window_signed_raw (P : UpperParams) {c d lo hi R' C8 Cj G M3 Sm E2 E7 : ℝ}
     {A : ℂ → ℂ} {g1 : ℝ} (hlam : 0 < lam c) (hlo : lo ≤ hi) (hC8 : 0 ≤ C8) (hCj : 0 ≤ Cj)
-    (hG : 0 ≤ G) (hR' : 0 < R') (hhi : hi = xsplit P.toCutoffParams c)
+    (hG : 0 ≤ G) (hR' : 0 < R')
     (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P.toCutoffParams c)
       (deriv (sigmaHat P.toCutoffParams c) x) x)
     (hσ' : ContinuousOn (deriv (sigmaHat P.toCutoffParams c)) (Icc lo hi))
@@ -246,4 +249,349 @@ theorem window_signed_raw (P : UpperParams) {c d lo hi R' C8 Cj G M3 Sm E2 E7 : 
   refine (abs_add_le _ _).trans (add_le_add ?_ hIΔ)
   rw [abs_mul]
   exact mul_le_mul hK0 hIW (abs_nonneg _) hM3
+/-- Powers of `c ^ (-1/3)`. -/
+theorem cp_facts {c : ℝ} (hc : 1 ≤ c) :
+    let cp := c ^ (-(1 / 3) : ℝ)
+    0 < cp ∧ cp ≤ 1 ∧ c ^ (-(2 / 3) : ℝ) = cp ^ 2 ∧ c ^ (-(4 / 3) : ℝ) = cp ^ 4 ∧
+      c⁻¹ = cp ^ 3 ∧ c ^ (-(7 / 3) : ℝ) = cp ^ 7 ∧ c ^ (-(4 / 3) : ℝ) * Real.log c ≤ cp := by
+  intro cp
+  have hc0 : 0 < c := by linarith only [hc]
+  have hpow : ∀ n : ℕ, ∀ r : ℝ, c ^ (r * n) = (c ^ r) ^ n := fun n r => by
+    rw [Real.rpow_mul hc0.le, Real.rpow_natCast]
+  refine ⟨Real.rpow_pos_of_pos hc0 _, Real.rpow_le_one_of_one_le_of_nonpos hc (by norm_num), ?_, ?_, ?_, ?_, ?_⟩
+  · rw [← hpow 2 (-(1 / 3))]; norm_num
+  · rw [← hpow 4 (-(1 / 3))]; norm_num
+  · rw [← hpow 3 (-(1 / 3))]; norm_num [Real.rpow_neg_one]
+  · rw [← hpow 7 (-(1 / 3))]; norm_num
+  · have h1 : Real.log c ≤ c := (Real.log_le_sub_one_of_pos hc0).trans (by linarith only)
+    have h2 : c ^ (-(4 / 3) : ℝ) * c = cp := by
+      have := Real.rpow_add hc0 (-(4 / 3) : ℝ) 1
+      rw [Real.rpow_one] at this
+      rw [← this]; norm_num [cp]
+    calc c ^ (-(4 / 3) : ℝ) * Real.log c ≤ c ^ (-(4 / 3) : ℝ) * c :=
+        mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg hc0.le _)
+      _ = cp := h2
+
+theorem scale_half {K c : ℝ} (hK : 0 < K) (hc : 0 < c) :
+    (K * c ^ (2 / 3 : ℝ)) ^ (-(1 / 2) : ℝ) = K ^ (-(1 / 2) : ℝ) * c ^ (-(1 / 3) : ℝ) := by
+  rw [Real.mul_rpow hK.le (Real.rpow_nonneg hc.le _), ← Real.rpow_mul hc.le]
+  norm_num
+
+/-- The pointwise rate: every term of the raw bound is `O(c ^ (-1/3))`. -/
+theorem window_signed_rate (P : UpperParams) {c d lo hi τ0 rs C8 Cj G M3 Cm : ℝ} {A : ℂ → ℂ} {g1 : ℝ}
+    (hc : 1 ≤ c) (hd : |d| ≤ c ^ (-(1 / 3) : ℝ)) (hτ0 : 0 < τ0) (hrs : 0 < rs) (hlo : lo ≤ hi)
+    (hC8 : 0 ≤ C8) (hCj : 0 ≤ Cj) (hG : 0 ≤ G) (_hCm : 0 ≤ Cm)
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P.toCutoffParams c)
+      (deriv (sigmaHat P.toCutoffParams c) x) x)
+    (hσ' : ContinuousOn (deriv (sigmaHat P.toCutoffParams c)) (Icc lo hi))
+    (hσ0 : ∀ x ∈ Icc lo hi, 0 ≤ deriv (sigmaHat P.toCutoffParams c) x)
+    (huhi : -(kappaComb * sigmaHat P.toCutoffParams c hi) = airyZero (Nsplit P.toCutoffParams c))
+    (hL : kappaComb * rs / (8 * lam c) ≤ -(kappaComb * sigmaHat P.toCutoffParams c lo))
+    (hσs : (9 / 10 * (P.ν0 / 2) ^ (2 / 3 : ℝ) / kappaComb) * c ^ (2 / 3 : ℝ) ≤
+      sigmaHat P.toCutoffParams c hi)
+    (hch : ∀ x ∈ Icc lo hi, |-(kappaComb * sigmaHat P.toCutoffParams c x)| <
+      kappaComb * τ0 / (2 * lam c))
+    (h8 : ∀ z : ℂ, ‖Wtip P c d z‖ ≤ C8 * (1 + ‖z‖) ^ (-(3 / 2) : ℝ) * airyEnv z)
+    (hint : Integrable (fun u : ℝ => (Wtip P c d (u : ℂ)).re))
+    (hvac : |(∫ u : ℝ, (Wtip P c d (u : ℂ)).re) + d -
+      ∑ n ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), Pi0 P c n| ≤
+        C8 * (|d| * (lam c + c⁻¹ * Real.log c) + c ^ (-(7 / 3) : ℝ)))
+    (htail : |(∫ s in Ioi (sigmaHat P.toCutoffParams c hi),
+        kappaComb * (Wtip P c d ((-(kappaComb * s) : ℝ) : ℂ)).re) -
+      (1 / (π * Real.sqrt kappaComb) * (sigmaHat P.toCutoffParams c hi) ^ (-(1 / 2) : ℝ) +
+        |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) *
+          (sigmaHat P.toCutoffParams c hi) ^ (-(3 / 2) : ℝ) +
+        ∑ n ∈ Finset.Icc (Nsplit P.toCutoffParams c + 1) (2 * Nsplit P.toCutoffParams c), Pi0 P c n)| ≤
+        C8 * c ^ (-(4 / 3) : ℝ) * Real.log c)
+    (hmass : |∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c), Pi0 P c n| ≤ Cm * c ^ (-(1 / 3) : ℝ))
+    (hA : DifferentiableOn ℂ A (ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c))))
+    (hAb : ∀ z ∈ ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)), ‖A z‖ ≤ M3)
+    (hid : ∀ x ∈ Icc lo hi, A (((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)) =
+      (windowCombWeight P.toCutoffParams c x : ℂ))
+    (hjet : ∀ z ∈ ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)),
+      ‖A z - 1 - (lam c : ℂ) * ((cSmTip : ℂ) - (g1 : ℂ) * z / (kappaComb : ℂ))‖ ≤
+        Cj * (lam c ^ 2 * (1 + ‖z‖ ^ 2) + c⁻¹))
+    (hg1 : |g1| ≤ G) (hN : 2 ≤ Nsplit P.toCutoffParams c) :
+    |∫ x in lo..hi, windowCombWeight P.toCutoffParams c x *
+        (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re *
+        (kappaComb * deriv (sigmaHat P.toCutoffParams c) x)| ≤
+      (M3 * (1 + Cm + C8 * (kTip ^ (-(2 / 3) : ℝ) + 2) + C8 +
+          (1 / (π * Real.sqrt kappaComb) *
+              (((9 / 10 * (P.ν0 / 2) ^ (2 / 3 : ℝ) / kappaComb)) ^ (-(1 / 2) : ℝ)) +
+            |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) *
+              (((9 / 10 * (P.ν0 / 2) ^ (2 / 3 : ℝ) / kappaComb)) ^ (-(3 / 2) : ℝ))) +
+          2 * C8 * ((kappaComb * rs / (8 * kTip ^ (-(2 / 3) : ℝ))) ^ (-(1 / 2) : ℝ))) +
+        C8 * (4 * (G / kappaComb + Cj * kappaComb * τ0 / 2) *
+            Real.sqrt (kTip ^ (-(2 / 3) : ℝ) * (kTip ^ (-(2 / 3) : ℝ) + kappaComb * τ0 / 2)) +
+          4 * (2 * Cj * (kTip ^ (-(2 / 3) : ℝ)) ^ 2 + 2 * Cj))) * c ^ (-(1 / 3) : ℝ) := by
+  classical
+  have hc0 : 0 < c := by linarith only [hc]
+  obtain ⟨hcp0, hcp1, h23, h43, hinv, h73, hlog⟩ := cp_facts hc
+  set cp := c ^ (-(1 / 3) : ℝ) with hcpdef
+  have hk := kappaComb_pos
+  have hl0 : 0 < kTip ^ (-(2 / 3) : ℝ) := Real.rpow_pos_of_pos kTip_pos _
+  set l0 := kTip ^ (-(2 / 3) : ℝ) with hl0def
+  have hlamdef : lam c = l0 * cp ^ 2 := by
+    rw [← h23]; exact Real.mul_rpow kTip_pos.le hc0.le
+  have hlam : 0 < lam c := UpperE8.lam_pos' hc0
+  set R' := kappaComb * τ0 / (2 * lam c) with hR'def
+  have hR' : 0 < R' := by positivity
+  have hlogc : Real.log c ≤ c := (Real.log_le_sub_one_of_pos hc0).trans (by linarith only)
+  have hcl : c⁻¹ * Real.log c ≤ 1 := by
+    calc c⁻¹ * Real.log c ≤ c⁻¹ * c := mul_le_mul_of_nonneg_left hlogc (inv_nonneg.mpr hc0.le)
+      _ = 1 := inv_mul_cancel₀ hc0.ne'
+  have hcl0 : 0 ≤ c⁻¹ * Real.log c :=
+    mul_nonneg (inv_nonneg.mpr hc0.le) (Real.log_nonneg hc)
+  have hLpos : 0 < -(kappaComb * sigmaHat P.toCutoffParams c lo) :=
+    lt_of_lt_of_le (by positivity) hL
+  have hraw := window_signed_raw P (c := c) (d := d) (lo := lo) (hi := hi) (R' := R') (C8 := C8)
+    (Cj := Cj) (G := G) (M3 := M3) (Sm := Cm * cp)
+    (E2 := C8 * (|d| * (lam c + c⁻¹ * Real.log c) + c ^ (-(7 / 3) : ℝ)))
+    (E7 := C8 * c ^ (-(4 / 3) : ℝ) * Real.log c) (A := A) (g1 := g1) hlam hlo hC8 hCj hG hR' hσ hσ'
+    hσ0 huhi hLpos hch h8 hint hvac htail hmass hA hAb hid hjet hg1 (inv_nonneg.mpr hc0.le) hN
+  refine hraw.trans ?_
+  have hM3 : 0 ≤ M3 := by
+    have := hAb 0 (mem_ball_self hR')
+    exact (norm_nonneg _).trans this
+  -- the pieces
+  have hdcp : |d| ≤ cp := hd
+  have hE2 : C8 * (|d| * (lam c + c⁻¹ * Real.log c) + c ^ (-(7 / 3) : ℝ)) ≤ C8 * (l0 + 2) * cp := by
+    have h1 : lam c ≤ l0 := by
+      rw [hlamdef]
+      have := mul_le_mul_of_nonneg_left (pow_le_one₀ hcp0.le hcp1 (n := 2)) hl0.le
+      linarith only [this]
+    have h2 : |d| * (lam c + c⁻¹ * Real.log c) ≤ cp * (l0 + 1) :=
+      mul_le_mul hdcp (by linarith only [h1, hcl]) (add_nonneg hlam.le hcl0) hcp0.le
+    have h3 : c ^ (-(7 / 3) : ℝ) ≤ cp := by
+      rw [h73]
+      calc cp ^ 7 ≤ cp ^ 1 := pow_le_pow_of_le_one hcp0.le hcp1 (by norm_num)
+        _ = cp := pow_one cp
+    have := mul_le_mul_of_nonneg_left (add_le_add h2 h3) hC8
+    nlinarith only [this]
+  have hE7 : C8 * c ^ (-(4 / 3) : ℝ) * Real.log c ≤ C8 * cp := by
+    rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hlog hC8
+  set s0 := 9 / 10 * (P.ν0 / 2) ^ (2 / 3 : ℝ) / kappaComb with hs0def
+  have hs0 : 0 < s0 := by
+    have := P.ν0_pos
+    positivity
+  have hm1 : (sigmaHat P.toCutoffParams c hi) ^ (-(1 / 2) : ℝ) ≤ s0 ^ (-(1 / 2) : ℝ) * cp := by
+    rw [← scale_half hs0 hc0]
+    exact Real.rpow_le_rpow_of_nonpos (by positivity) hσs (by norm_num)
+  have hm2 : (sigmaHat P.toCutoffParams c hi) ^ (-(3 / 2) : ℝ) ≤ s0 ^ (-(3 / 2) : ℝ) * cp := by
+    have e : (s0 * c ^ (2 / 3 : ℝ)) ^ (-(3 / 2) : ℝ) = s0 ^ (-(3 / 2) : ℝ) * cp ^ 3 := by
+      rw [Real.mul_rpow hs0.le (Real.rpow_nonneg hc0.le _), ← Real.rpow_mul hc0.le, ← hinv]
+      rw [show (2 / 3 : ℝ) * (-(3 / 2)) = -1 by norm_num, Real.rpow_neg_one]
+    have h1 := Real.rpow_le_rpow_of_nonpos (by positivity) hσs (show -(3 / 2) ≤ (0 : ℝ) by norm_num)
+    rw [e] at h1
+    refine h1.trans (mul_le_mul_of_nonneg_left ?_ (Real.rpow_nonneg hs0.le _))
+    calc cp ^ 3 ≤ cp ^ 1 := pow_le_pow_of_le_one hcp0.le hcp1 (by norm_num)
+      _ = cp := pow_one cp
+  have hLm : (-(kappaComb * sigmaHat P.toCutoffParams c lo)) ^ (-(1 / 2) : ℝ) ≤
+      (kappaComb * rs / (8 * l0)) ^ (-(1 / 2) : ℝ) * cp := by
+    have e : kappaComb * rs / (8 * lam c) = (kappaComb * rs / (8 * l0)) * c ^ (2 / 3 : ℝ) := by
+      rw [hlamdef, ← h23, Real.rpow_neg hc0.le]
+      field_simp
+    rw [← scale_half (by positivity) hc0, ← e]
+    exact Real.rpow_le_rpow_of_nonpos (by positivity) hL (by norm_num)
+  have hvar1 : (lam c * G / kappaComb + Cj * lam c ^ 2 * R') * (4 * (1 + R') ^ (1 / 2 : ℝ)) ≤
+      4 * (G / kappaComb + Cj * kappaComb * τ0 / 2) * Real.sqrt (l0 * (l0 + kappaComb * τ0 / 2)) * cp := by
+    have hlR : lam c * R' = kappaComb * τ0 / 2 := by
+      rw [hR'def]; field_simp
+    have hfac : lam c * G / kappaComb + Cj * lam c ^ 2 * R' =
+        lam c * (G / kappaComb + Cj * kappaComb * τ0 / 2) := by
+      have : Cj * lam c ^ 2 * R' = Cj * lam c * (lam c * R') := by ring
+      rw [this, hlR]; ring
+    have hsq : lam c * Real.sqrt (1 + R') ≤ Real.sqrt (l0 * (l0 + kappaComb * τ0 / 2)) * cp := by
+      have h1 : lam c * Real.sqrt (1 + R') = Real.sqrt (lam c ^ 2 * (1 + R')) := by
+        rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hlam.le]
+      have h2 : Real.sqrt (l0 * (l0 + kappaComb * τ0 / 2)) * cp =
+          Real.sqrt (l0 * (l0 + kappaComb * τ0 / 2) * cp ^ 2) := by
+        rw [Real.sqrt_mul (show 0 ≤ l0 * (l0 + kappaComb * τ0 / 2) by positivity) (cp ^ 2),
+          Real.sqrt_sq hcp0.le]
+      rw [h1, h2]
+      refine Real.sqrt_le_sqrt ?_
+      have : lam c ^ 2 * (1 + R') = lam c ^ 2 + lam c * (kappaComb * τ0 / 2) := by
+        rw [← hlR]; ring
+      rw [this, hlamdef]
+      have hq : cp ^ 4 ≤ cp ^ 2 := pow_le_pow_of_le_one hcp0.le hcp1 (by norm_num)
+      nlinarith only [hq, hl0, hk, hτ0, mul_pos hk hτ0, mul_nonneg (sq_nonneg l0) (sub_nonneg.mpr hq)]
+    rw [hfac, ← Real.sqrt_eq_rpow]
+    have ha0 : 0 ≤ G / kappaComb + Cj * kappaComb * τ0 / 2 := by positivity
+    calc lam c * (G / kappaComb + Cj * kappaComb * τ0 / 2) * (4 * Real.sqrt (1 + R'))
+        = 4 * (G / kappaComb + Cj * kappaComb * τ0 / 2) * (lam c * Real.sqrt (1 + R')) := by ring
+      _ ≤ 4 * (G / kappaComb + Cj * kappaComb * τ0 / 2) *
+          (Real.sqrt (l0 * (l0 + kappaComb * τ0 / 2)) * cp) :=
+        mul_le_mul_of_nonneg_left hsq (by positivity)
+      _ = _ := by ring
+  have hvar2 : 4 * (2 * Cj * lam c ^ 2 + 2 * Cj * c⁻¹) ≤ 4 * (2 * Cj * l0 ^ 2 + 2 * Cj) * cp := by
+    have h1 : lam c ^ 2 ≤ l0 ^ 2 * cp := by
+      rw [hlamdef]
+      have : cp ^ 4 ≤ cp := (pow_le_pow_of_le_one hcp0.le hcp1 (by norm_num : 1 ≤ 4)).trans_eq (pow_one cp)
+      nlinarith only [this, sq_nonneg l0]
+    have h2 : c⁻¹ ≤ cp := by
+      rw [hinv]
+      exact (pow_le_pow_of_le_one hcp0.le hcp1 (by norm_num : 1 ≤ 3)).trans_eq (pow_one cp)
+    nlinarith only [h1, h2, hCj]
+  have hB : |d| + Cm * cp + C8 * (|d| * (lam c + c⁻¹ * Real.log c) + c ^ (-(7 / 3) : ℝ)) +
+      C8 * c ^ (-(4 / 3) : ℝ) * Real.log c +
+      (1 / (π * Real.sqrt kappaComb) * (sigmaHat P.toCutoffParams c hi) ^ (-(1 / 2) : ℝ) +
+        |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) * (sigmaHat P.toCutoffParams c hi) ^ (-(3 / 2) : ℝ)) +
+      2 * C8 * (-(kappaComb * sigmaHat P.toCutoffParams c lo)) ^ (-(1 / 2) : ℝ) ≤
+      (1 + Cm + C8 * (l0 + 2) + C8 +
+          (1 / (π * Real.sqrt kappaComb) * (s0 ^ (-(1 / 2) : ℝ)) +
+            |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) * (s0 ^ (-(3 / 2) : ℝ))) +
+          2 * C8 * ((kappaComb * rs / (8 * l0)) ^ (-(1 / 2) : ℝ))) * cp := by
+    have c1 : 1 / (π * Real.sqrt kappaComb) * (sigmaHat P.toCutoffParams c hi) ^ (-(1 / 2) : ℝ) ≤
+        1 / (π * Real.sqrt kappaComb) * (s0 ^ (-(1 / 2) : ℝ) * cp) :=
+      mul_le_mul_of_nonneg_left hm1 (by positivity)
+    have c2 : |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) * (sigmaHat P.toCutoffParams c hi) ^ (-(3 / 2) : ℝ) ≤
+        |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) * (s0 ^ (-(3 / 2) : ℝ) * cp) :=
+      mul_le_mul_of_nonneg_left hm2 (by positivity)
+    have c3 := mul_le_mul_of_nonneg_left hLm (by positivity : (0 : ℝ) ≤ 2 * C8)
+    nlinarith only [hdcp, hE2, hE7, c1, c2, c3]
+  have hfin := add_le_add (mul_le_mul_of_nonneg_left hB hM3)
+    (mul_le_mul_of_nonneg_left (add_le_add hvar1 hvar2) hC8)
+  refine hfin.trans (le_of_eq ?_)
+  ring
+/-- The split point sits at `σ̂ ≥ s₀ c^(2/3)`. -/
+theorem sigma_split_lower (P : CutoffParams) {c hi : ℝ} (hc : 0 < c) (hN : 2 ≤ Nsplit P c)
+    (hNlo : P.ν0 * c / 2 ≤ (Nsplit P c : ℝ))
+    (huhi : -(kappaComb * sigmaHat P c hi) = airyZero (Nsplit P c)) :
+    (9 / 10 * (P.ν0 / 2) ^ (2 / 3 : ℝ) / kappaComb) * c ^ (2 / 3 : ℝ) ≤ sigmaHat P c hi := by
+  have hk := kappaComb_pos
+  have hg := UpperE8.g_ge hN
+  have h1 : airyZero 1 < 0 := airyZero_neg 1
+  have hν := P.ν0_pos
+  have h2 : (P.ν0 / 2) ^ (2 / 3 : ℝ) * c ^ (2 / 3 : ℝ) ≤ (Nsplit P c : ℝ) ^ (2 / 3 : ℝ) := by
+    rw [← Real.mul_rpow (by positivity) hc.le]
+    exact Real.rpow_le_rpow (by positivity) (by linarith only [hNlo]) (by norm_num)
+  rw [div_mul_eq_mul_div, div_le_iff₀ hk]
+  nlinarith only [hg, h1, h2, huhi]
+
+/-- Smallness of the charge: `D log c ≤ c` gives `|d| ≤ c^(-1/3)`. -/
+theorem d_small {c D d : ℝ} (hc : 1 ≤ c) (hD : D * Real.log c ≤ c)
+    (hd : |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c) : |d| ≤ c ^ (-(1 / 3) : ℝ) := by
+  have hc0 : 0 < c := by linarith only [hc]
+  have h2 : c ^ (-(4 / 3) : ℝ) * c = c ^ (-(1 / 3) : ℝ) := by
+    have := Real.rpow_add hc0 (-(4 / 3) : ℝ) 1
+    rw [Real.rpow_one] at this
+    rw [← this]; norm_num
+  refine hd.trans ?_
+  calc D * c ^ (-(4 / 3) : ℝ) * Real.log c = c ^ (-(4 / 3) : ℝ) * (D * Real.log c) := by ring
+    _ ≤ c ^ (-(4 / 3) : ℝ) * c := mul_le_mul_of_nonneg_left hD (Real.rpow_nonneg hc0.le _)
+    _ = _ := h2
+
+open Filter Topology UpperA5WindowChart in
+/-- **The signed window integral is `O(c ^ (-1/3))`**: the comb weight is frozen at `u = 0` (E10 jet),
+the frozen mass is read off E8 (ii), (v) and the mass bound, and the variation against the E8 (i)
+weighted mass. -/
+theorem window_signed_bound_of (h8 : E8) (h10 : E10) :
+    UniformEstBuf fun rs _ C P c d =>
+      |∫ x in (xiStar - rs)..(xsplit P.toCutoffParams c),
+          windowCombWeight P.toCutoffParams c x *
+            (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re *
+            (kappaComb * deriv (sigmaHat P.toCutoffParams c) x)| ≤ C * c ^ (-(1 / 3) : ℝ) := by
+  obtain ⟨r8, hr8, h8⟩ := h8
+  obtain ⟨τ0, hτ0, ra, hra, ha⟩ := h10
+  obtain ⟨rm, hrm, hm⟩ := UpperA5WindowMass.window_samples_mass_bound
+  obtain ⟨rg, hrg, _, hgeo⟩ := window_chart_bounds
+  refine ⟨min r8 (min rm (min ra rg)), lt_min hr8 (lt_min hrm (lt_min hra hrg)), ?_⟩
+  intro rs hrs hrgm
+  obtain ⟨R8, hR8, h8⟩ := h8 rs hrs (hrgm.trans (min_le_left _ _))
+  obtain ⟨Rm, hRm, hm⟩ := hm rs hrs (hrgm.trans ((min_le_right _ _).trans (min_le_left _ _)))
+  obtain ⟨Ra, hRa, ha⟩ := ha rs hrs
+    (hrgm.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))))
+  have hrsrg : rs ≤ rg :=
+    hrgm.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
+  let R : ParamRange :=
+    ⟨min (min R8.ν0max Rm.ν0max) (min Ra.ν0max (kTip / 10)),
+      fun ν => max (max (R8.Kmin ν) (Rm.Kmin ν)) (Ra.Kmin ν),
+      max (max R8.CIlin Rm.CIlin) Ra.CIlin, max (max R8.n0min Rm.n0min) Ra.n0min⟩
+  refine ⟨R, lt_min (lt_min hR8 hRm) (lt_min hRa (by have := kTip_pos; positivity)), ?_⟩
+  intro P0 hP0
+  have hok8 : R8.ok0 P0 :=
+    ⟨hP0.1.trans ((min_le_left _ _).trans (min_le_left _ _)),
+      ((le_max_left _ _).trans (le_max_left _ _)).trans hP0.2⟩
+  have hokm : Rm.ok0 P0 :=
+    ⟨hP0.1.trans ((min_le_left _ _).trans (min_le_right _ _)),
+      ((le_max_right _ _).trans (le_max_left _ _)).trans hP0.2⟩
+  have hoka : Ra.ok0 P0 :=
+    ⟨hP0.1.trans ((min_le_right _ _).trans (min_le_left _ _)), (le_max_right _ _).trans hP0.2⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans ((min_le_right _ _).trans (min_le_right _ _))
+  obtain ⟨C, hC, h8⟩ := h8 P0 hok8
+  obtain ⟨Cm, hCm, hm⟩ := hm P0 hokm
+  obtain ⟨M, hM, ha⟩ := ha P0 hoka
+  have hC0 : 0 ≤ C := zero_le_one.trans hC
+  have hCm0 : 0 ≤ Cm := zero_le_one.trans hCm
+  have hM0 : 0 ≤ M := zero_le_one.trans hM
+  refine ⟨1, le_rfl, ?_⟩
+  intro P hP hPR
+  have hp8 : R8.ok P := ⟨hP ▸ hok8,
+    (add_le_add le_rfl ((le_max_left _ _).trans (le_max_left _ _))).trans hPR.2.1,
+    ((le_max_left _ _).trans (le_max_left _ _)).trans hPR.2.2⟩
+  have hpm : Rm.ok P := ⟨hP ▸ hokm,
+    (add_le_add le_rfl ((le_max_right _ _).trans (le_max_left _ _))).trans hPR.2.1,
+    ((le_max_right _ _).trans (le_max_left _ _)).trans hPR.2.2⟩
+  have hpa : Ra.ok P := ⟨hP ▸ hoka, (add_le_add le_rfl (le_max_right _ _)).trans hPR.2.1,
+    (le_max_right _ _).trans hPR.2.2⟩
+  obtain ⟨C', _, h8⟩ := h8 P hP hp8
+  let Q : ℝ := (M * (1 + Cm + C * (kTip ^ (-(2 / 3) : ℝ) + 2) + C +
+          (1 / (π * Real.sqrt kappaComb) *
+              (((9 / 10 * (P.ν0 / 2) ^ (2 / 3 : ℝ) / kappaComb)) ^ (-(1 / 2) : ℝ)) +
+            |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) *
+              (((9 / 10 * (P.ν0 / 2) ^ (2 / 3 : ℝ) / kappaComb)) ^ (-(3 / 2) : ℝ))) +
+          2 * C * ((kappaComb * rs / (8 * kTip ^ (-(2 / 3) : ℝ))) ^ (-(1 / 2) : ℝ))) +
+        C * (4 * ((|g1GeoZero| + M) / kappaComb + M * kappaComb * τ0 / 2) *
+            Real.sqrt (kTip ^ (-(2 / 3) : ℝ) * (kTip ^ (-(2 / 3) : ℝ) + kappaComb * τ0 / 2)) +
+          4 * (2 * M * (kTip ^ (-(2 / 3) : ℝ)) ^ 2 + 2 * M)))
+  refine ⟨|Q|, abs_nonneg _, fun D hD => ?_⟩
+  obtain ⟨c8, h8ev⟩ := h8 D hD
+  obtain ⟨cm, hmev⟩ := hm P hP hpm D hD
+  obtain ⟨ca, haev⟩ := ha P hP hpa D hD
+  have hlogD := Real.isLittleO_log_id_atTop.def (inv_pos.mpr hD)
+  have hmax : ∀ᶠ c : ℝ in atTop, ∀ d : ℝ, |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c →
+      |∫ x in (xiStar - rs)..(xsplit P.toCutoffParams c),
+          windowCombWeight P.toCutoffParams c x *
+            (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re *
+            (kappaComb * deriv (sigmaHat P.toCutoffParams c) x)| ≤ |Q| * c ^ (-(1 / 3) : ℝ) := by
+    subst hP
+    filter_upwards [eventually_ge_atTop c8, eventually_ge_atTop cm, eventually_ge_atTop ca,
+      eventually_ge_atTop (1 : ℝ), hgeo rs hrs hrsrg P.toCutoffParams hν,
+      eventually_ge_atTop ((16 * P.toCutoffParams.Kδ) ^ 2 + 1), hlogD] with c hc8 hcm hca hc1 hG hδ4 hlg d hd
+    have hc : 0 < c := by linarith only [hc1]
+    have hDl : D * Real.log c ≤ c := by
+      have h1 : Real.log c ≤ D⁻¹ * c := by
+        simpa [Real.norm_eq_abs, abs_of_nonneg (Real.log_nonneg hc1), abs_of_pos hc] using hlg
+      have h2 := mul_le_mul_of_nonneg_left h1 hD.le
+      rwa [← mul_assoc, mul_inv_cancel₀ hD.ne', one_mul] at h2
+    have hds := d_small hc1 hDl hd
+    obtain ⟨henv, hvac, hsign, -, -, -, htail⟩ := h8ev c hc8 d hd
+    obtain ⟨hRad, hchart, A, g1, hA, hAb, hident, hg, hjet⟩ := haev c hca d hd
+    obtain ⟨hlo, hhi, hN, ⟨hNlo, hNhi⟩, hS, hL, hLlo, huhi, hderiv, hcont, hχ⟩ := hG
+    have hδ := UpperE1.delta_lt_quarter P.toCutoffParams hδ4
+    have hlam := UpperE8.lam_pos' hc
+    have hg1 : |g1| ≤ |g1GeoZero| + M := by
+      have h1 := (abs_sub_abs_le_abs_sub g1 g1GeoZero).trans hg
+      have h2 : M * delta P.toCutoffParams c ≤ M := by
+        nlinarith only [hM0, hδ]
+      linarith only [h1, h2]
+    have hsum0 : 0 ≤ ∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c), Pi0 P c n :=
+      Finset.sum_nonneg fun n hn => hsign n (Finset.mem_Icc.mp hn).1
+    have hq := window_signed_rate P (c := c) (d := d) (lo := xiStar - rs)
+      (hi := xsplit P.toCutoffParams c) (τ0 := τ0) (rs := rs) (C8 := C) (Cj := M)
+      (G := |g1GeoZero| + M) (M3 := M) (Cm := Cm) (A := A) (g1 := g1) hc1 hds hτ0 hrs
+      (by linarith only [hlo, hrs, hhi, xiStar_pos]) hC0 hM0 (by positivity) hCm0
+      (fun x hx => (hderiv x hx).1) hcont
+      (fun x hx => (by positivity : (0 : ℝ) < 1 / (4 * lam c)).le.trans (hderiv x hx).2)
+      huhi hLlo (sigma_split_lower P.toCutoffParams hc hN hNlo huhi)
+      (fun x hx => by rw [abs_neg]; exact hchart x hx.1 hx.2)
+      henv hvac.1 hvac.2 htail.2 (by rw [abs_of_nonneg hsum0]; exact hmev c hcm d hd)
+      hA hAb (fun x hx => hident x hx.1 hx.2) hjet hg1 hN
+    exact hq.trans (mul_le_mul_of_nonneg_right (le_abs_self Q) (Real.rpow_nonneg hc.le _))
+  exact Filter.eventually_atTop.mp hmax
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowSigned.window_signed_bound_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms window_signed_bound_of
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowSigned
