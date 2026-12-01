@@ -344,6 +344,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellRatio
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellPair
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Below
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellAux
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellTotal
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl4
