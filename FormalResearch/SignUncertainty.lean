@@ -662,6 +662,7 @@ public import FormalResearch.SignUncertainty.FctHhatProfile
 public import FormalResearch.SignUncertainty.FctHhatProfileSqrt
 public import FormalResearch.SignUncertainty.FctHhatAmpRegA
 public import FormalResearch.SignUncertainty.FctHhatAmpReg
+public import FormalResearch.SignUncertainty.FctCEPairWarp
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKernelBandClass
 public import FormalResearch.SignUncertainty.FctKernelBandStar
