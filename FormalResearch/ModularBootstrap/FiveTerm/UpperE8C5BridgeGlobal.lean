@@ -36,7 +36,7 @@ lemma bridgeK_nonneg {C0 : ℝ} (hC : 0 ≤ C0) : 0 ≤ bridgeK C0 := by
   unfold bridgeK; positivity
 
 theorem bridge_global : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P0 : CutoffParams, P0.ν0 ≤ νs →
-    ∃ C0 : ℝ, 0 ≤ C0 ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → Km P0.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI →
+    ∃ C0 : ℝ, 0 ≤ C0 ∧ ∃ Ch : ℝ, 0 ≤ Ch ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → Km P0.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI →
       ∃ Cθ c1 : ℝ, 0 ≤ Cθ ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
         ∃ t t1 t2 t3 : ℝ → ℝ, ScaleHyp t t1 t2 t3 C0 ∧
           (∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) → t a = kappaComb * sigmaHat P0 c (chiTilde P0 c a)) ∧
@@ -47,8 +47,10 @@ theorem bridge_global : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ �
               |w (k : ℝ) - epsU P c k ^ 2| ≤
                 Cθ * (c ^ (-1 : ℝ) * Real.log c + 1 / (Nsplit P0 c : ℝ) ^ 2) * t1 (k : ℝ) ^ 2) ∧
           ∃ v v1 v2 : ℝ → ℝ, WeightHyp v v1 v2 C0 ∧
-            ∀ k : ℕ, Nsplit P0 c < 2 * k → k ≤ 2 * Nsplit P0 c →
-              |v (k : ℝ) - epsU P c k ^ 2| ≤ Cθ * (c ^ (-1 : ℝ) * Real.log c) * t1 (k : ℝ) ^ 2 := by
+            (∀ k : ℕ, Nsplit P0 c < 2 * k → k ≤ 2 * Nsplit P0 c →
+              |v (k : ℝ) - epsU P c k ^ 2| ≤ Cθ * (c ^ (-1 : ℝ) * Real.log c) * t1 (k : ℝ) ^ 2) ∧
+            ∀ k : ℕ, Nsplit P0 c < k → k ≤ 2 * Nsplit P0 c →
+              |v (k : ℝ) - epsU P c k ^ 2| ≤ Ch * (c ^ (-1 : ℝ) * Real.log c) * t1 (k : ℝ) ^ 2 := by
   obtain ⟨a0, ha0, νm, hνm, hmid⟩ := width_weight_mid
   obtain ⟨νc, hνc, Kmc, hmc⟩ := mid_close
   obtain ⟨B, hB, hbr⟩ := bridge_weight
@@ -71,10 +73,10 @@ theorem bridge_global : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ �
   have hCmb : Cm ≤ Cb := le_max_left _ _
   have hCsb : Css ≤ Cb := le_max_right _ _
   have hCf : Cb ≤ bridgeC B Cb := bridgeC_ge hB hCb0
-  refine ⟨bridgeC B Cb, hCb0.trans hCf, fun P hP hKδ hCI => ?_⟩
+  obtain ⟨Chc, hChc, hhcu⟩ := high_close P0 hν10
+  refine ⟨bridgeC B Cb, hCb0.trans hCf, 4 * Chc, by positivity, fun P hP hKδ hCI => ?_⟩
   subst hP
   obtain ⟨Cmc, c1mc, hCmc, hc1mc, hmcc⟩ := hmc P hνc' hKδ hCI
-  obtain ⟨Chc, hChc, hhcu⟩ := high_close P.toCutoffParams hν10
   obtain ⟨c1hc, hc1hc, hhc⟩ := hhcu P rfl
   obtain ⟨c1g, hc1g, hgc⟩ := hgN P rfl
   set Cwm : ℝ := 4 * max Cmc Chc with hCwm
@@ -284,7 +286,7 @@ theorem bridge_global : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ �
     (weightHyp_mono hWm hCmb) (weightHyp_mono hWs hCsb) hr1 hr2 hL1 hL4 hint
   refine ⟨t, t1, t2, t3, scaleHyp_mono hS (hCmb.trans hCf), hts1, hts2,
     ⟨w, w1, w2, hwh, fun k hn hk2a hkN => ?_, fun k hkN hk32 => ?_⟩,
-    ws, ws1, ws2, weightHyp_mono hWs (hCsb.trans hCf), fun k hk hk2N => ?_⟩
+    ws, ws1, ws2, weightHyp_mono hWs (hCsb.trans hCf), fun k hk hk2N => ?_, fun k hk hk2N => ?_⟩
   · rw [hweq (k : ℝ) (by exact_mod_cast hkN)]
     exact hwmk k hn hk2a (by exact_mod_cast hkN)
   · have hk2N : k ≤ 2 * Nn := by omega
@@ -345,6 +347,17 @@ theorem bridge_global : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ �
       rw [hCθ]; linarith only [h0]
     have h2 := mul_le_mul_of_nonneg_right this hℓ0
     exact mul_le_mul_of_nonneg_right h2 (sq_nonneg _)
+  · have hk' : Nn < 2 * k := by omega
+    have hk2' := hk2 k hk'
+    have hk1n : 1 ≤ k := by omega
+    have hdiff : ws (k : ℝ) - epsU P c k ^ 2 = ρ (k : ℝ) * (etaSharp P c (k : ℝ) ^ 2 - eta P c k ^ 2) := by
+      rw [hwsk k hk1n, hxd k hk2' hk2N, hρdef]; ring
+    have hclose : |etaSharp P c (k : ℝ) ^ 2 - eta P c k ^ 2| ≤ Chc * eps := by
+      rw [abs_sub_comm, ← heps]; exact hhc c hchc k hk hk2N
+    rw [hdiff, abs_mul, abs_of_nonneg (hρ0 _)]
+    have h1 := mul_le_mul (hρle k hk' hk2N) hclose (abs_nonneg _) (by positivity)
+    have h3 : 4 * t1 (k : ℝ) ^ 2 * (Chc * eps) = 4 * Chc * eps * t1 (k : ℝ) ^ 2 := by ring
+    linarith only [h1, h3]
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.bridge_global' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
