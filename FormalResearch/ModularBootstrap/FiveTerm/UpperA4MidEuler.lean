@@ -85,4 +85,8 @@ theorem pairProd_gap {ς W : ℝ} (hς : ∀ m : ℤ, ς ≠ m) (hςb : |ς| ≤
   have e : 2 * W / ((M : ℝ) - 3 / 4) = 2 * W * (1 / ((M : ℝ) - 3 / 4)) := by ring
   rw [e]; nlinarith
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Euler.pairProd_gap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pairProd_gap
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4Euler

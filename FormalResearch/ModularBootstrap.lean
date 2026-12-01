@@ -302,6 +302,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowShell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCore
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4AiryPt
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEuler
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidComb
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAiry
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Sites
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Chart
