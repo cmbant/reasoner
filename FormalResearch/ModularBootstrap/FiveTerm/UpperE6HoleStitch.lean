@@ -6,13 +6,14 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleInst
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleSize
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6VsPhase
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FInt
 
 /-!
 # FIVE-U package E6, step S8 (D2-D4): the stitched sum and the hole against the Euler product
 
 `hole_stitch` instantiates `hole_glue` (`s = χ̃`, `w = (η♯ xj1)²`, `θ = 0`, `M = j = ⌊c/log c⌋`) and `stitch_chiTilde`.
 For `c` large, `x > ξ_*` in the cell `n ≥ N_split` of `χ̃`, `cos 2πς ≠ 1`, `c/log c ≤ k₀ - 1` and `k₀ + L + 1 ≤ n`
-(`L = (n-1)/2`), with `F = realLogT x ∘ χ̃` integrable on `[k₀ - 1/2, ∞)`:
+(`L = (n-1)/2`) (the integrability of `F = realLogT x ∘ χ̃` on `[k₀ - 1/2, ∞)` is proved inside, `integrableOn_F`):
 
 `|2 (∑_{k=k₀}^{n+L} F_k + ∑'_m F(n+L+1+m)) - 2 ∫_{k₀-1/2}^∞ F + ∑_{m ≤ j} (log(1 + w_{n+m}/(χ̃_{n+m} - x)²) + ...) + log(1 + w_n/(χ̃_n - x)²)
    - (log 2 + log(cosh(2π √W) - cos 2πς))| ≤ K log c / c`,
@@ -52,7 +53,6 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
       chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
       Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n)) ≠ 1 →
       ∀ k0 : ℕ, 2 ≤ k0 → c / Real.log c ≤ (k0 : ℝ) - 1 → k0 + (n - 1) / 2 + 1 ≤ n →
-      IntegrableOn (fun t : ℝ => realLogT x (chiTilde P.toCutoffParams c t)) (Ici ((k0 : ℝ) - 1 / 2)) →
       |2 * (∑ k ∈ Finset.Icc k0 (n + (n - 1) / 2), realLogT x (chiTilde P.toCutoffParams c (k : ℝ)) +
             ∑' m : ℕ, realLogT x (chiTilde P.toCutoffParams c (((n + (n - 1) / 2 + 1 : ℕ) : ℝ) + m))) -
           2 * (∫ t in Ioi ((k0 : ℝ) - 1 / 2), realLogT x (chiTilde P.toCutoffParams c t)) +
@@ -63,6 +63,7 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
   obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size P.toCutoffParams hν
   obtain ⟨c1e, hc1e, heta⟩ := etaSharp_le P
   obtain ⟨Cx, c1l, hCx, hc1l, hlog⟩ := tilde_log_deriv P.toCutoffParams hν
+  obtain ⟨c1ft, hc1ft, hft⟩ := F_tail_integrable P.toCutoffParams
   have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
   set Λ : ℝ := Real.log (max 1 (P.ν0 / 2)) with hΛ
   have hΛ0 : 0 ≤ Λ := Real.log_nonneg (le_max_left _ _)
@@ -71,12 +72,12 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
   set nlow : ℝ := max (max 6 (2 * amin)) (max n1 (max (C0 * (1 + Real.exp C0)) (Real.exp 1))) with hnlow
   refine ⟨2 * Ks + 2 * Ks * (2 + Z + A + A) + 2 * Ks * (2 / P.ν0) + 24 + Kh * Z + Kh * (A ^ 2 + 2 * A / P.ν0 + A) +
       Ch * 16 * (2 / P.ν0) + 272,
-    max (max (max c1s c1h) (max c1z c1e)) (max (max c1l (2 / P.ν0)) (max (2 * nlow / P.ν0) (max (4 * 68 ^ 2 + 2)
+    max (max (max c1s c1h) (max c1z c1e)) (max (max (max c1l c1ft) (2 / P.ν0)) (max (2 * nlow / P.ν0) (max (4 * 68 ^ 2 + 2)
       (max (Real.exp (8 / P.ν0)) (max (4 / P.ν0) 3))))), by positivity,
     le_trans hc1s (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))), ?_⟩
-  intro c hc x hx n hnN hx1 hx2 hcos k0 hk0 hk0c hk0n hF
+  intro c hc x hx n hnN hx1 hx2 hcos k0 hk0 hk0c hk0n
   simp only [max_le_iff] at hc
-  obtain ⟨⟨⟨hcs, hch⟩, hcz, hce⟩, ⟨hcl, hcN⟩, hcn, hc68, hcexp, hc4, hc3⟩ := hc
+  obtain ⟨⟨⟨hcs, hch⟩, hcz, hce⟩, ⟨⟨hcl, hcft⟩, hcN⟩, hcn, hc68, hcexp, hc4, hc3⟩ := hc
   set P0 := P.toCutoffParams with hP0
   have hc0 : 0 < c := by linarith
   have hc1 : 1 < c := by linarith
@@ -170,7 +171,21 @@ theorem hole_stitch (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : �
   have hglue' := hglue (chiTilde P0 c) (deriv (chiTilde P0 c)) (deriv (deriv (chiTilde P0 c)))
     (deriv (deriv (deriv (chiTilde P0 c)))) w w1 w2 (fun _ => 0) hscale hw hs0 n j x (w n / s1 ^ 2) hx.le hnn1
     (by exact_mod_cast (by linarith : (3 : ℝ) ≤ j)) hjn hx1 hx2 le_rfl hW16 (fun m _ => ⟨by simp, by simp⟩) hcos hu
-  obtain ⟨-, hg⟩ := hglue'
+  obtain ⟨hhole, hg⟩ := hglue'
+  have hF : IntegrableOn (fun t : ℝ => realLogT x (chiTilde P0 c t)) (Ici ((k0 : ℝ) - 1 / 2)) := by
+    have hj1r : (1 : ℝ) ≤ j := by linarith
+    have hkj : (k0 : ℝ) + j + 1 ≤ n := by
+      have : k0 + j + 1 ≤ n := by omega
+      exact_mod_cast this
+    have hk0r : (2 : ℝ) ≤ k0 := by exact_mod_cast hk0
+    have hmono := s_strictMono hscale
+    refine integrableOn_F hscale hs0 (lt_trans xiStar_pos hx) (p := (n : ℝ) - j - 1 / 2) (q := (n : ℝ) + j + 1 / 2)
+      (b := (Nsplit P0 c : ℝ) * 2) (by linarith) (by linarith) (by linarith) ?_ ?_ hhole
+      (hft c hcft x _ le_rfl (by linarith [hNge.1]))
+    · refine lt_of_lt_of_le (hmono (mem_Ici.mpr (by linarith)) (mem_Ici.mpr (by linarith))
+        (by linarith : (n : ℝ) - j - 1 / 2 < (n : ℝ) - 1 / 2)) hx1
+    · exact lt_of_le_of_lt hx2 (hmono (mem_Ici.mpr (by linarith)) (mem_Ici.mpr (by linarith))
+        (by linarith : (n : ℝ) + 1 / 2 < (n : ℝ) + j + 1 / 2))
   have hst := hstitch c hcs x hx n hn6' hnamin hx1 hx2 j k0 (by exact_mod_cast (by linarith : (1 : ℝ) ≤ j))
     hjL hk0 hk0n hF
   simp only [add_zero, mul_one, abs_zero, mul_zero, zero_div, Finset.sum_const_zero] at hg
