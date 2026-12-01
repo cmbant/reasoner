@@ -507,4 +507,159 @@ theorem amp_lower {amp R Φ ε Kc c v nr Kv KR : ℝ} (hc : 0 < c) (hnr : 0 < nr
   rw [e1, e2] at h2
   exact h2
 
+
+/-- **Near cells** (`n ≥ μ³ c`): `Erem ≤ K_E c^{-1} log c`, `K_E` a `P₀`-constant. -/
+theorem erem_near {Cs CB CE C4 c0 S Cp Cpre c v τ nr Kv Kt μ : ℝ}
+    (hc : 1 ≤ c) (hnr : 1 ≤ nr) (hnc : nr ≤ c) (hμ : 0 < μ) (hμn : μ * c ^ (1 / 3 : ℝ) ≤ nr ^ (1 / 3 : ℝ))
+    (hL1 : 1 ≤ Real.log c) (hc3 : Real.log c ^ 2 ≤ 36 * c ^ (1 / 3 : ℝ))
+    (hv1 : nr ^ (2 / 3 : ℝ) ≤ v) (hv2 : v ≤ Kv * nr ^ (2 / 3 : ℝ)) (hKv : 0 ≤ Kv)
+    (hτ0 : 0 < τ) (hτ1 : τ ≤ Kt * (c ^ (-(2 / 3) : ℝ) * Real.log c)) (hKt : 0 ≤ Kt)
+    (hCpre0 : 0 ≤ Cpre) (hCpre : Cpre ≤ Cp) (hCp : 0 ≤ Cp) (hC4 : 0 ≤ C4) (hCs : 0 ≤ Cs) (hCE : 0 ≤ CE)
+    (hS : 0 ≤ S) (hCB : 0 ≤ CB) (hc0 : 0 < c0) :
+    Erem Cs CB CE C4 c0 S Cpre c v τ ≤
+      (Cp * C4 * Kt * μ⁻¹ ^ 5 + 36 * Cp * C4 * Kt ^ 2 * μ⁻¹ ^ 3 + Cs * C4 * μ⁻¹ ^ 2 +
+        (4 * π * S * CB) ^ 2 * 25 / (2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ) * c0) * (1 + Kv) ^ (1 / 2 : ℝ) +
+        CE * μ⁻¹ + CE + CE * (1 + Kv) ^ (1 / 2 : ℝ)) * (c ^ (-1 : ℝ) * Real.log c) := by
+  have hc0' : 0 < c := by linarith
+  have hnr0 : 0 < nr := by linarith
+  set a : ℝ := nr ^ (1 / 3 : ℝ) with ha
+  set b : ℝ := c ^ (1 / 3 : ℝ) with hb
+  have ha1 : 1 ≤ a := Real.one_le_rpow hnr (by norm_num)
+  have hb1 : 1 ≤ b := Real.one_le_rpow hc (by norm_num)
+  have ha0 : 0 < a := by linarith
+  have hb0 : 0 < b := by linarith
+  have hab : a ≤ b := Real.rpow_le_rpow hnr0.le hnc (by norm_num)
+  have ea2 : nr ^ (2 / 3 : ℝ) = a ^ 2 := by
+    have := rp_pos hnr0 2; norm_num at this; exact this
+  have eb1 : c ^ (-(1 / 3) : ℝ) = b⁻¹ := by rw [hb, Real.rpow_neg hc0'.le]
+  have eb2 : c ^ (-(2 / 3) : ℝ) = b⁻¹ ^ 2 := by
+    have := rp_inv hc0' 2; norm_num at this; rw [inv_pow]; exact this
+  have eb4 : c ^ (-(4 / 3) : ℝ) = b⁻¹ ^ 4 := by
+    have := rp_inv hc0' 4; norm_num at this; rw [inv_pow]; exact this
+  have eb3 : c = b ^ 3 := by rw [hb, ← Real.rpow_natCast, ← Real.rpow_mul hc0'.le]; norm_num
+  have eb3' : c⁻¹ = b⁻¹ ^ 3 := by rw [inv_pow]; congr 1
+  have eb3'' : c ^ (-1 : ℝ) = b⁻¹ ^ 3 := by rw [Real.rpow_neg_one]; exact eb3'
+  have hv1' : a ^ 2 ≤ v := by rw [← ea2]; exact hv1
+  have hv2' : v ≤ Kv * a ^ 2 := by rw [← ea2]; exact hv2
+  have hv0 : 0 < v := lt_of_lt_of_le (by positivity) hv1'
+  have hτ1' : τ ≤ Kt * (b⁻¹ ^ 2 * Real.log c) := by rw [← eb2]; exact hτ1
+  have hL2 : Real.log c ^ 2 ≤ 36 * b := hc3
+  set L := Real.log c with hL
+  set Ks : ℝ := (1 + Kv) ^ (1 / 2 : ℝ) with hKs
+  have hKs0 : 0 ≤ Ks := Real.rpow_nonneg (by linarith) _
+  set Kc : ℝ := (4 * π * S * CB) ^ 2 * 25 / (2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ) * c0) with hKc
+  have hKc0 : 0 ≤ Kc := by positivity
+  have hbi : 0 < b⁻¹ := inv_pos.2 hb0
+  have hai : 0 < a⁻¹ := inv_pos.2 ha0
+  have hai' : a⁻¹ ≤ μ⁻¹ * b⁻¹ := by
+    rw [← mul_inv]; exact inv_anti₀ (by positivity) hμn
+  have e52 : v ^ (-(5 / 2) : ℝ) ≤ a⁻¹ ^ 5 := by
+    have := rpow_half_le ha0 hv1' 5; norm_num at this; rw [inv_pow]; exact this
+  have e32 : v ^ (-(3 / 2) : ℝ) ≤ a⁻¹ ^ 3 := by
+    have := rpow_half_le ha0 hv1' 3; norm_num at this; rw [inv_pow]; exact this
+  have e12 : (1 + v) ^ (-(1 / 2) : ℝ) ≤ a⁻¹ := by
+    have h1 : (1 + v) ^ (-(1 / 2) : ℝ) ≤ v ^ (-(1 / 2) : ℝ) :=
+      Real.rpow_le_rpow_of_nonpos hv0 (by linarith) (by norm_num)
+    have := rpow_half_le ha0 hv1' 1; norm_num at this
+    exact h1.trans this
+  have es : (1 + v) ^ (1 / 2 : ℝ) ≤ Ks * a := sqrt_one_add_le ha1 hv2' hv0.le hKv
+  have ev : v⁻¹ ≤ a⁻¹ ^ 2 := by rw [inv_pow]; exact inv_anti₀ (by positivity) hv1'
+  have hE1 : Real.exp (-(2 ^ (2 / 3 : ℝ) * τ * v)) ≤ 1 := by
+    apply Real.exp_le_one_iff.2
+    have : 0 ≤ 2 ^ (2 / 3 : ℝ) * τ * v := by positivity
+    linarith
+  have hμb : 0 ≤ μ⁻¹ := by positivity
+  -- unfold Erem
+  unfold Erem
+  have e1 : (4 * π * S * CB * c ^ (-(2 / 3) : ℝ)) ^ 2 * 25 * (1 + v) ^ (1 / 2 : ℝ) /
+      (2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ) * c0 * c ^ (1 / 3 : ℝ)) = Kc * b⁻¹ ^ 5 * (1 + v) ^ (1 / 2 : ℝ) := by
+    rw [eb2, ← hb, hKc]; field_simp
+  rw [e1, eb1, eb2, eb3', eb4, eb3'', ← hb]
+  -- the pieces
+  have hbb : ∀ j : ℕ, b⁻¹ ^ (j + 3) ≤ b⁻¹ ^ 3 := fun j => by
+    have : b⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hb1
+    exact pow_le_pow_of_le_one hbi.le this (by omega)
+  have hLL : 0 ≤ L := by linarith
+  have hbL : b⁻¹ ^ 3 ≤ b⁻¹ ^ 3 * L := by nlinarith only [pow_pos hbi 3, hL1]
+  have hτ0' := hτ0.le
+  have A1 : Cpre * b * (C4 * (τ * v ^ (-(5 / 2) : ℝ))) ≤ Cp * C4 * Kt * μ⁻¹ ^ 5 * (b⁻¹ ^ 3 * L) := by
+    have h1 : τ * v ^ (-(5 / 2) : ℝ) ≤ (Kt * (b⁻¹ ^ 2 * L)) * (μ⁻¹ * b⁻¹) ^ 5 := by
+      apply mul_le_mul hτ1' _ (by positivity) (by positivity)
+      exact e52.trans (pow_le_pow_left₀ hai.le hai' 5)
+    have h2 : Cpre * b * (C4 * (τ * v ^ (-(5 / 2) : ℝ))) ≤ Cp * b * (C4 * ((Kt * (b⁻¹ ^ 2 * L)) * (μ⁻¹ * b⁻¹) ^ 5)) := by
+      have := mul_le_mul_of_nonneg_left h1 hC4
+      exact mul_le_mul (mul_le_mul_of_nonneg_right hCpre hb0.le) this (by positivity) (by positivity)
+    refine h2.trans ?_
+    have e : Cp * b * (C4 * ((Kt * (b⁻¹ ^ 2 * L)) * (μ⁻¹ * b⁻¹) ^ 5)) =
+        (Cp * C4 * Kt * μ⁻¹ ^ 5 * L) * b⁻¹ ^ 6 := by field_simp
+    rw [e]
+    have h6 : b⁻¹ ^ 6 ≤ b⁻¹ ^ 3 := by have := hbb 3; simpa using this
+    have h7 := mul_le_mul_of_nonneg_left h6 (show 0 ≤ Cp * C4 * Kt * μ⁻¹ ^ 5 * L by positivity)
+    nlinarith only [h7]
+  have A2 : Cpre * b * (C4 * (τ ^ 2 * v ^ (-(3 / 2) : ℝ))) ≤ 36 * Cp * C4 * Kt ^ 2 * μ⁻¹ ^ 3 * (b⁻¹ ^ 3 * L) := by
+    have hτ2 : τ ^ 2 ≤ Kt ^ 2 * (b⁻¹ ^ 4 * L ^ 2) := by
+      have : τ ^ 2 ≤ (Kt * (b⁻¹ ^ 2 * L)) ^ 2 := pow_le_pow_left₀ hτ0' hτ1' 2
+      calc τ ^ 2 ≤ _ := this
+        _ = _ := by ring
+    have h1 : τ ^ 2 * v ^ (-(3 / 2) : ℝ) ≤ (Kt ^ 2 * (b⁻¹ ^ 4 * L ^ 2)) * (μ⁻¹ * b⁻¹) ^ 3 :=
+      mul_le_mul hτ2 (e32.trans (pow_le_pow_left₀ hai.le hai' 3)) (by positivity) (by positivity)
+    have h2 : Cpre * b * (C4 * (τ ^ 2 * v ^ (-(3 / 2) : ℝ))) ≤
+        Cp * b * (C4 * ((Kt ^ 2 * (b⁻¹ ^ 4 * L ^ 2)) * (μ⁻¹ * b⁻¹) ^ 3)) := by
+      have := mul_le_mul_of_nonneg_left h1 hC4
+      exact mul_le_mul (mul_le_mul_of_nonneg_right hCpre hb0.le) this (by positivity) (by positivity)
+    refine h2.trans ?_
+    have h3 : b * (b⁻¹ ^ 4 * L ^ 2) * b⁻¹ ^ 3 ≤ 36 * b⁻¹ ^ 3 * L := by
+      -- L² ≤ 36 b  and  L ≥ 1 ... use L² ≤ 36 b ⇒ L ≤ 36 b · (1/L) ; direct: b b⁻⁴ L² b⁻³ = L² b⁻⁶ ≤ 36 b⁻⁵ ≤ 36 b⁻³ ≤ 36 b⁻³ L
+      have e : b * (b⁻¹ ^ 4 * L ^ 2) * b⁻¹ ^ 3 = L ^ 2 * b⁻¹ ^ 6 := by field_simp
+      rw [e]
+      have : L ^ 2 * b⁻¹ ^ 6 ≤ 36 * b * b⁻¹ ^ 6 := mul_le_mul_of_nonneg_right hL2 (by positivity)
+      have e2 : 36 * b * b⁻¹ ^ 6 = 36 * b⁻¹ ^ 5 := by field_simp
+      have h5 : b⁻¹ ^ 5 ≤ b⁻¹ ^ 3 := by have := hbb 2; simpa using this
+      nlinarith only [this, e2, h5, hbL, pow_pos hbi 3]
+    have : Cp * b * (C4 * ((Kt ^ 2 * (b⁻¹ ^ 4 * L ^ 2)) * (μ⁻¹ * b⁻¹) ^ 3)) =
+        Cp * C4 * Kt ^ 2 * μ⁻¹ ^ 3 * (b * (b⁻¹ ^ 4 * L ^ 2) * b⁻¹ ^ 3) := by ring
+    rw [this]
+    have h4 := mul_le_mul_of_nonneg_left h3 (show 0 ≤ Cp * C4 * Kt ^ 2 * μ⁻¹ ^ 3 by positivity)
+    nlinarith only [h4]
+  have A3 : Cs * C4 * b⁻¹ / v ≤ Cs * C4 * μ⁻¹ ^ 2 * (b⁻¹ ^ 3 * L) := by
+    have h1 : b⁻¹ * v⁻¹ ≤ b⁻¹ * (μ⁻¹ * b⁻¹) ^ 2 :=
+      mul_le_mul_of_nonneg_left (ev.trans (pow_le_pow_left₀ hai.le hai' 2)) hbi.le
+    rw [div_eq_mul_inv]
+    have h2 : Cs * C4 * b⁻¹ * v⁻¹ ≤ Cs * C4 * (b⁻¹ * (μ⁻¹ * b⁻¹) ^ 2) := by
+      nlinarith only [h1, mul_nonneg hCs hC4]
+    refine h2.trans ?_
+    have : Cs * C4 * (b⁻¹ * (μ⁻¹ * b⁻¹) ^ 2) = Cs * C4 * μ⁻¹ ^ 2 * b⁻¹ ^ 3 := by ring
+    rw [this]
+    nlinarith only [hbL, mul_nonneg (mul_nonneg hCs hC4) (pow_nonneg hμb 2)]
+  have A4 : Kc * b⁻¹ ^ 5 * (1 + v) ^ (1 / 2 : ℝ) ≤ Kc * Ks * (b⁻¹ ^ 3 * L) := by
+    have h1 : Kc * b⁻¹ ^ 5 * (1 + v) ^ (1 / 2 : ℝ) ≤ Kc * b⁻¹ ^ 5 * (Ks * b) :=
+      mul_le_mul_of_nonneg_left (es.trans (mul_le_mul_of_nonneg_left hab hKs0)) (by positivity)
+    have e : Kc * b⁻¹ ^ 5 * (Ks * b) = Kc * Ks * b⁻¹ ^ 4 := by field_simp
+    have h5 : b⁻¹ ^ 4 ≤ b⁻¹ ^ 3 := by have := hbb 1; simpa using this
+    have := mul_le_mul_of_nonneg_left h5 (show 0 ≤ Kc * Ks by positivity)
+    nlinarith only [h1, e, this, hbL, mul_nonneg hKc0 hKs0]
+  have A5 : CE * (b⁻¹ ^ 2 * (1 + v) ^ (-(1 / 2) : ℝ)) ≤ CE * μ⁻¹ * (b⁻¹ ^ 3 * L) := by
+    have h1 : b⁻¹ ^ 2 * (1 + v) ^ (-(1 / 2) : ℝ) ≤ b⁻¹ ^ 2 * (μ⁻¹ * b⁻¹) :=
+      mul_le_mul_of_nonneg_left (e12.trans hai') (by positivity)
+    have h2 := mul_le_mul_of_nonneg_left h1 hCE
+    have e : CE * (b⁻¹ ^ 2 * (μ⁻¹ * b⁻¹)) = CE * μ⁻¹ * b⁻¹ ^ 3 := by ring
+    nlinarith only [h2, e, hbL, mul_nonneg hCE hμb]
+  have A6 : CE * b⁻¹ ^ 3 ≤ CE * (b⁻¹ ^ 3 * L) := mul_le_mul_of_nonneg_left hbL hCE
+  have A7 : CE * (b⁻¹ ^ 4 * L * (1 + v) ^ (1 / 2 : ℝ) * Real.exp (-(2 ^ (2 / 3 : ℝ) * τ * v))) ≤
+      CE * Ks * (b⁻¹ ^ 3 * L) := by
+    have h1 : (1 + v) ^ (1 / 2 : ℝ) * Real.exp (-(2 ^ (2 / 3 : ℝ) * τ * v)) ≤ (Ks * b) * 1 :=
+      mul_le_mul (es.trans (mul_le_mul_of_nonneg_left hab hKs0)) hE1 (Real.exp_pos _).le (by positivity)
+    have h2 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ CE * (b⁻¹ ^ 4 * L) by positivity)
+    have e : CE * (b⁻¹ ^ 4 * L) * (Ks * b * 1) = CE * Ks * (b⁻¹ ^ 3 * L) := by field_simp
+    nlinarith only [h2, e]
+  -- sum
+  have e' : CE * (b⁻¹ ^ 2 * (1 + v) ^ (-(1 / 2) : ℝ) + b⁻¹ ^ 3 +
+      b⁻¹ ^ 4 * L * (1 + v) ^ (1 / 2 : ℝ) * Real.exp (-(2 ^ (2 / 3 : ℝ) * τ * v))) =
+      CE * (b⁻¹ ^ 2 * (1 + v) ^ (-(1 / 2) : ℝ)) + CE * b⁻¹ ^ 3 +
+      CE * (b⁻¹ ^ 4 * L * (1 + v) ^ (1 / 2 : ℝ) * Real.exp (-(2 ^ (2 / 3 : ℝ) * τ * v))) := by ring
+  have e'' : Cpre * b * (C4 * (τ * v ^ (-(5 / 2) : ℝ) + τ ^ 2 * v ^ (-(3 / 2) : ℝ))) =
+      Cpre * b * (C4 * (τ * v ^ (-(5 / 2) : ℝ))) + Cpre * b * (C4 * (τ ^ 2 * v ^ (-(3 / 2) : ℝ))) := by ring
+  rw [e', e'']
+  nlinarith only [A1, A2, A3, A4, A5, A6, A7]
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBud
