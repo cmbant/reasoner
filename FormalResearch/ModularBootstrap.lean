@@ -172,6 +172,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FarTilde
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Low
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HFun
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HHole
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Zero
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ZeroHole
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
