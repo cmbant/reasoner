@@ -677,27 +677,6 @@ lemma phiKill_imag_deriv_le : ∃ Ckd ≥ (0 : ℝ), ∀ {a t : ℝ}, 0 < a → 
         _ = t⁻¹ * t ^ 9 := by field_simp [ht.ne']
     exact h1.trans ((mul_le_mul_of_nonneg_left (hm.trans hbd) hC0).trans_eq (by ring))
 
-lemma fctPsiK_eq_integral_of_ne_zero (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) {τ : ℝ} (hτ : τ ≠ 0) :
-    fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) =
-      (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1))⁻¹ *
-        (Complex.I * ∫ u in (0 : ℝ)..τ, fctWarpKAK kind K4 ε c L1 α ((u : ℂ) * Complex.I)) := by
-  unfold fctPsiK fctWarpKAK
-  congr 1
-  have hc : (∫ s in (0 : ℝ)..1,
-      mellinK0 c ((s : ℂ) * ((τ : ℂ) * Complex.I)) (fctXi1 L1) *
-        fctWarpAK kind K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))) =
-      τ⁻¹ • ∫ u in (0 : ℝ)..τ,
-        mellinK0 c ((u : ℂ) * Complex.I) (fctXi1 L1) *
-          fctWarpAK kind K4 ε c L1 α ((u : ℂ) * Complex.I) := by
-    have h := intervalIntegral.integral_comp_mul_right
-      (f := fun u : ℝ => mellinK0 c ((u : ℂ) * Complex.I) (fctXi1 L1) *
-        fctWarpAK kind K4 ε c L1 α ((u : ℂ) * Complex.I)) hτ (a := (0 : ℝ)) (b := (1 : ℝ))
-    simp only [zero_mul, one_mul, Complex.ofReal_mul, mul_assoc] at h ⊢
-    exact h
-  rw [hc, Complex.real_smul, Complex.ofReal_inv]
-  have htc : (τ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hτ
-  field_simp
-
 lemma edge_subcase_B1 {τ C_W_n0 C_W_n1 C_W_f0 C_W_f1 I_tail lhs : ℝ}
     {W_edge : ℝ → ℂ} {tailTerm : ℝ → ℝ}
     (hτpos : 0 < τ) (hτ2 : τ ≤ 2)

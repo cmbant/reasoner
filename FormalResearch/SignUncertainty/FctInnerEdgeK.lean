@@ -71,12 +71,6 @@ lemma edgeS_eq_neg_exp_mul {τ : ℝ} (hτ : 0 < τ) :
   push_cast
   ring
 
-/-- The edge expansion of the kernel factor `ctHGk kind ε` at `τ i` (the kind-generic `ctHG_edge`). -/
-lemma ctHGk_edge (kind : StripKernelChoice) (ε τ : ℝ) :
-    ctHGk kind ε ((τ : ℂ) * Complex.I) =
-      (ctZK kind ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) * edgeR τ * edgeS τ := by
-  rw [edgeR_eq, edgeS_eq]; unfold ctHGk; ring
-
 /-- Exact edge amplitude `a^{(H_0)}(τ)` on `τ > 0`, the kind-indexed `concreteEdgeAmp`. -/
 noncomputable def concreteEdgeAmpK (kind : StripKernelChoice) (K4 c L1 α τ : ℝ) : ℂ :=
   let v := vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))
@@ -309,9 +303,6 @@ theorem concreteEdgeAmpK_inner (kind : StripKernelChoice) {K4 c L1 α τ : ℝ} 
           rw [hrC, Complex.ofReal_exp, ← Complex.exp_add, add_comm (FormalResearch.Asymptotics.binetDiff _ _)]
           push_cast; ring_nf
 
-/-- info: 'FormalResearch.SignUncertainty.ctHGk_edge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ctHGk_edge
 
 /-- info: 'FormalResearch.SignUncertainty.fctWarpIntegrandK_eq_edge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
