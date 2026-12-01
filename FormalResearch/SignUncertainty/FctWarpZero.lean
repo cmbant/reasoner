@@ -7,6 +7,7 @@ module
 public import FormalResearch.SignUncertainty.FctDcomp
 public import FormalResearch.SignUncertainty.FctPhiKillCore
 public import FormalResearch.SignUncertainty.FctMainHankelDefs
+public import FormalResearch.SignUncertainty.FctWarpZeroDefs
 public import FormalResearch.CohnElkies.MellinKernel
 
 /-!
@@ -40,9 +41,6 @@ open FormalResearch.CohnElkies
 
 namespace FormalResearch.SignUncertainty
 
-/-- `ξ₁ = e^{L₁}/π²` (`fct:s3-warp`). -/
-noncomputable def fctXi1 (L1 : ℝ) : ℝ := Real.exp L1 / π ^ 2
-
 /-- `A_ε(t) = (g_tan(t) + L₁ φ_kill(t; a)) D_{τ₁}(t) H_*(t)/G_ε(t)` (`(fct:A-Psi-def)`), `a = c^{-1/12}`, `H₀ = H_*`; the compensator `D_{τ₁}`
 is the one of `fct:comp-D` for the parameter `α`.  (At `t = 0` Lean's `ctHG` is a junk value; the paper's `A_ε` is only used on the open strip and its
 imaginary axis `t = iτ`, `τ > 0`.) -/
@@ -61,11 +59,6 @@ noncomputable def fctWarpI (K4 ε c L1 α : ℝ) : ℂ :=
 /-- `I_ε(L₁, α) = 0` with the integral convergent (no junk-value zero). -/
 def FctWarpZero (K4 ε c L1 α : ℝ) : Prop :=
   IntegrableOn (fctWarpIntegrand K4 ε c L1 α) (Ioi (0 : ℝ)) ∧ fctWarpI K4 ε c L1 α = 0
-
-/-- The uniqueness class of `fct:warp-asymp` (1): `L₁ > 0` (the domain of `I_ε`), `|T₁ − Δ₅^ε(c)| ≤ C c⁻¹` with `T₁ = (c/π²) e^{L₁}`,
-`|α| ≤ C c^{-2/3}`. -/
-def FctWarpClass (C ε c L1 α : ℝ) : Prop :=
-  0 < L1 ∧ |c / π ^ 2 * Real.exp L1 - ctDelta5 ε c| ≤ C * c⁻¹ ∧ |α| ≤ C * c ^ (-(2 / 3 : ℝ))
 
 /-- **`fct:warp-asymp` (1)** (Proposition FCT.5, `constant_terms_five.tex`; named input): for `K₄` fixed there are `C, c₀` such that for `ε = ±1`
 and `c ≥ c₀` there is exactly one pair `(L₁, α)` with `L₁ > 0`, `|T₁ − Δ₅^ε(c)| ≤ C c⁻¹`, `|α| ≤ C c^{-2/3}` and `I_ε(L₁, α) = 0`

@@ -7,6 +7,7 @@ module
 public import FormalResearch.SignUncertainty.FctWarpZeroK
 public import FormalResearch.SignUncertainty.FctMainHankelDefs
 public import FormalResearch.SignUncertainty.FctWarpZero
+public import FormalResearch.SignUncertainty.FctWarpZeroDefs
 
 /-!
 # The chosen zero pair of `FctWarpSolveStmtK kind`: definitions and specification
@@ -22,23 +23,6 @@ open scoped Real
 open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
-
-/-- The zero pair `(L₁, α)(ε, c)` chosen from `FctWarpSolveStmtK` (junk value outside `c ≥ c₀`, never used). -/
-noncomputable def fctWarpPairK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) :
-    ℝ × ℝ :=
-  Classical.epsilon fun p : ℝ × ℝ => FctWarpClass h.choose ε c p.1 p.2 ∧ FctWarpZeroK kind K4 ε c p.1 p.2
-
-/-- `T₁ = (c/π²) e^{L₁}` of the zero pair of the kernel `kind`. -/
-noncomputable def fctWarpT1K (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) : ℝ :=
-  c / π ^ 2 * Real.exp (fctWarpPairK kind h ε c).1
-
-/-- `L₁(c)` of the zero pair of the kernel `kind` (`T₁ = (c/π²) e^{L₁}`). -/
-noncomputable def fctWarpL1K (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) : ℝ :=
-  (fctWarpPairK kind h ε c).1
-
-/-- `α(c)` of the zero pair of the kernel `kind`. -/
-noncomputable def fctWarpAlphaK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) : ℝ :=
-  (fctWarpPairK kind h ε c).2
 
 /-- The star instance of `fctWarpL1K` is the star `fctWarpL1` (definitional). -/
 theorem fctWarpL1K_star {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c : ℝ) :
