@@ -49,10 +49,10 @@ lemma ratio_lip {g g' : ℝ → ℝ} {K a b x y : ℝ} (hK : 0 ≤ K) (hg : ∀ 
   linarith only [this, h1]
 
 /-- `|m(s) - u| ≤ C₀/c` at the saddle. -/
-lemma uctM_sub_u {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
-    ∃ C0 c₀ : ℝ, 0 ≤ C0 ∧ 16 ≤ c₀ ∧ ∀ {ε c α L s : ℝ}, Zp K4 ε c α → c₀ ≤ c → τa ≤ s → farR K4 ε c α s = L →
+lemma uctM_sub_u (kind : StripKernelChoice) {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
+    ∃ C0 c₀ : ℝ, 0 ≤ C0 ∧ 16 ≤ c₀ ∧ ∀ {ε c α L s : ℝ}, Zp kind K4 ε c α → c₀ ≤ c → τa ≤ s → farRK kind K4 ε c α s = L →
       |uctM s - (L - ctTheta1 ε / c)| ≤ C0 / c := by
-  obtain ⟨D, hD0, hD⟩ := farR_err_sharp
+  obtain ⟨D, hD0, hD⟩ := farR_err_sharp kind
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound
   refine ⟨D 0 * (1 + K4) * (1 + 1 / τa) + |Kθ|, 16, by have := hD0 0; positivity, le_rfl, ?_⟩
   intro ε c α L s hZ hc hs hsL
@@ -110,7 +110,7 @@ lemma uctM_lower_slope {a b x y : ℝ} (ha : 0 < a) (hax : a ≤ x) (hxy : x ≤
     (right_mem_Icc.2 hxy) hxy
 
 /-- `τ₀(u)` is within `O((1+s)² δ)` of `s` when `|m(s) - u| ≤ δ`. -/
-lemma s_tau_close {τa : ℝ} (hτa : 0 < τa) :
+lemma s_tau_close (kind : StripKernelChoice) {τa : ℝ} (hτa : 0 < τa) :
     ∃ K1 δ0 : ℝ, 0 < K1 ∧ 0 < δ0 ∧ ∀ {s u δ : ℝ}, τa ≤ s → 0 < u → |uctM s - u| ≤ δ → δ ≤ δ0 →
       s / 2 < tau0 u ∧ tau0 u < 2 * s ∧ |s - tau0 u| ≤ K1 * (1 + s) ^ 2 * δ := by
   refine ⟨8 / τa, τa ^ 2 / (8 * (1 + 4 * τa ^ 2)), by positivity, by positivity, ?_⟩

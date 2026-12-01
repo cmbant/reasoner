@@ -74,10 +74,8 @@ theorem fctHhatFar_of_amp {K4 : ℝ} {h : FctWarpSolveStmtK .ce K4} (hA : FctHha
   rw [hshift]
   linarith
 
-/-- **The one named left-edge hypothesis of the Airy window** (`fct:ce-band`, "Band and Airy-window positivity of `ĥ_c`"): the uniform
-imaginary-axis (left-edge) bound `‖Φ_c^{CE}(iτ)‖ ≤ M` of the CE splitting function, in the form `fctPhiC_left_edge_bound` gives for the star kernel
-(`FctLeftEdgeBound`).  Its kind-generalisation (with the log log bound it uses) is the left-edge/log log `K`-generalisation reserved for the
-later lane; the Airy window's half-disc extension and `StripW1` bound for `W̃_ĥ^{warp}` need it for the whole-strip bound of `Φ̂_c^{CE}`. -/
+/-- **The uniform CE left-edge bound** (`fct:ce-band`, "Band and Airy-window positivity of `ĥ_c`"): `‖Φ_c^{CE}(iτ)‖ ≤ M` for the CE splitting function.
+Proved for every CE zero solve as `fctPhiC_left_edge_bound_ce` (`FctLeftEdgeCE`); it is the form in which `fctPhiHat_loglogK` takes the bound. -/
 def FctHhatLeftEdgeStmt {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) : Prop :=
   ∃ c₀ M : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, kindEps .ce ε → c₀ ≤ c →
     ∀ τ : ℝ, ‖fctPhiCK .ce K4 ε c (fctWarpL1K .ce h ε c) (fctWarpAlphaK .ce h ε c) ((τ : ℂ) * Complex.I)‖ ≤ M

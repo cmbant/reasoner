@@ -13,7 +13,7 @@ public import FormalResearch.SignUncertainty.FctWarpMacAmpA
 * `quad_rel`: `|m(s) - π²s²/12| ≤ K s⁴`, `|m'(s) - π²s/6| ≤ K s³` on `(0, 1/8]`.
 * `gam_lb`: the exact identity `5/(2μ²) = (5π²/96) c⁻² u⁻³ ρ`, `μ = c s² R'`, with `ρ ≥ 1 - 11 e` when
   `u ≈ m`, `R' ≈ m'`, `m ≈ π²s²/12`, `m' ≈ π²s/6` to relative accuracy `e ≤ 1/40`.
-* `muB_bound`: the bracket `1 - 5/(2μ²) + K E/μ² + K'/μ⁴ + K''((K_L+1)s⁶)/μ` of `macCoreA` is at most
+* `muB_bound`: the bracket `1 - 5/(2μ²) + K E/μ² + K'/μ⁴ + K'' W/μ` (`W ≤ K_W(s⁶ + c⁻¹s² + (cs)⁻¹)`; `W = (K_L+1)s⁶` in `macCoreA`) is at most
   `γ(u) + C(c⁻¹ + c⁻² L⁻²)`, `γ(u) = 1 - (5π²/96) c⁻² u⁻³`.
 
 Class: proved.
@@ -111,18 +111,18 @@ lemma gam_lb {c s u R' M M' e : ℝ} (hc : 0 < c) (hs : 0 < s) (hu : 0 < u) (hR 
   exact mul_le_mul_of_nonneg_left hrat hV
 
 /-- **The `macCoreA` bracket against `γ(u)`** (module docstring). -/
-lemma muB_bound (K K' K'' K4 KL Ke : ℝ) (hK : 0 ≤ K) (hK' : 0 ≤ K') (hK'' : 0 ≤ K'') (hK4 : 1 ≤ K4)
-    (hKL : 0 ≤ KL) (hKe : 0 ≤ Ke) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ {c s t L u R' M M' μ e : ℝ}, 0 < c → 0 < t → t ^ 4 * c = 1 → t ≤ s → s ≤ 1 / 10 →
+lemma muB_bound (K K' K'' K4 KW Ke : ℝ) (hK : 0 ≤ K) (hK' : 0 ≤ K') (hK'' : 0 ≤ K'') (hK4 : 1 ≤ K4)
+    (hKW : 0 ≤ KW) (hKe : 0 ≤ Ke) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {c s t L u R' M M' μ e W : ℝ}, 0 < c → 0 < t → t ^ 4 * c = 1 → t ≤ s → s ≤ 1 / 10 →
       π ^ 2 * s ^ 2 / 24 ≤ L → L ≤ π ^ 2 * s ^ 2 / 8 → μ = c * s ^ 2 * R' → π ^ 2 * c * s ^ 3 / 16 ≤ μ →
       0 < u → 0 < R' → 0 < M → 0 < M' → 0 ≤ e → e ≤ 1 / 40 → e ≤ Ke * s ^ 2 →
       |u / M - 1| ≤ e → |M / (π ^ 2 / 12 * s ^ 2) - 1| ≤ e → |R' / M' - 1| ≤ e →
-      |M' / (π ^ 2 / 6 * s) - 1| ≤ e →
+      |M' / (π ^ 2 / 6 * s) - 1| ≤ e → 0 ≤ W → W ≤ KW * (s ^ 6 + t ^ 4 * s ^ 2 + t ^ 4 / s) →
       1 - 5 / (2 * μ ^ 2) + K * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) / μ ^ 2 +
-          K' / μ ^ 4 + K'' * ((KL + 1) * s ^ 6) / μ ≤
+          K' / μ ^ 4 + K'' * W / μ ≤
         (1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹) + C * (c⁻¹ + (c⁻¹) ^ 2 * (L ^ 2)⁻¹) := by
-  refine ⟨2 * (55 * Ke + 80 * K * (1 + K4) + 16 * K') + K'' * (KL + 1), by positivity, ?_⟩
-  intro c s t L u R' M M' μ e hc ht hct hts hs10 hL1 hL2 hμ hμ16 hu hR hM hM' he he' heK h1 h2 h3 h4
+  refine ⟨2 * (55 * Ke + 80 * K * (1 + K4) + 16 * K') + 8 * K'' * KW, by positivity, ?_⟩
+  intro c s t L u R' M M' μ e W hc ht hct hts hs10 hL1 hL2 hμ hμ16 hu hR hM hM' he he' heK h1 h2 h3 h4 hW0 hW
   have hpi := Real.pi_pos
   have hpi9 : 9 < π ^ 2 := by nlinarith only [Real.pi_gt_three]
   have hpi10 : π ^ 2 < 10 := by nlinarith only [Real.pi_lt_d2, Real.pi_pos]
@@ -198,18 +198,25 @@ lemma muB_bound (K K' K'' K4 KL Ke : ℝ) (hK : 0 ≤ K) (hK' : 0 ≤ K') (hK'' 
           rw [div_le_one (by positivity)]
           exact pow_le_pow_left₀ ht.le hts 8
       _ = _ := mul_one _
-  have hT5 : K'' * ((KL + 1) * s ^ 6) / μ ≤ K'' * (KL + 1) * t ^ 4 := by
+  have hT5 : K'' * W / μ ≤ K'' * KW * (t ^ 4 + 4 * (t ^ 8 / s ^ 4)) := by
     rw [div_eq_mul_inv]
     have h3 : s ^ 3 ≤ 1 / 2 := by
       have : s ^ 3 ≤ (1 / 10) ^ 3 := pow_le_pow_left₀ hs0.le hs10 3
       norm_num at this ⊢; linarith only [this]
-    calc K'' * ((KL + 1) * s ^ 6) * μ⁻¹ ≤ K'' * ((KL + 1) * s ^ 6) * (2 * t ^ 4 / s ^ 3) :=
-          mul_le_mul_of_nonneg_left hμinv (by positivity)
-      _ = K'' * (KL + 1) * t ^ 4 * (2 * s ^ 3) := by field_simp
-      _ ≤ K'' * (KL + 1) * t ^ 4 * 1 := by
+    have hs1 : s ≤ 1 := by linarith only [hs10]
+    have hts8 : t ^ 8 / s ≤ t ^ 8 / s ^ 4 := by
+      refine div_le_div_of_nonneg_left (by positivity) (by positivity) ?_
+      have : s ^ 4 ≤ s := by
+        calc s ^ 4 = s * s ^ 3 := by ring
+          _ ≤ s * 1 := by nlinarith only [h3, hs0, pow_pos hs0 3]
+          _ = s := mul_one _
+      exact this
+    calc K'' * W * μ⁻¹ ≤ K'' * (KW * (s ^ 6 + t ^ 4 * s ^ 2 + t ^ 4 / s)) * (2 * t ^ 4 / s ^ 3) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hW hK'') hμinv (inv_nonneg.mpr hμ0.le) (by positivity)
+      _ = K'' * KW * (2 * t ^ 4 * s ^ 3 + 2 * (t ^ 8 / s) + 2 * (t ^ 8 / s ^ 4)) := by field_simp
+      _ ≤ K'' * KW * (t ^ 4 + 4 * (t ^ 8 / s ^ 4)) := by
           refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          linarith only [h3]
-      _ = _ := mul_one _
+          nlinarith only [mul_le_mul_of_nonneg_left h3 (pow_nonneg ht.le 4), hts8]
   -- the `γ` part
   have hmain := gam_lb hc hs0 hu hR hM hM' he he' h1 h2 h3 h4
   rw [← hμ] at hmain
@@ -262,8 +269,9 @@ lemma muB_bound (K K' K'' K4 KL Ke : ℝ) (hK : 0 ≤ K) (hK' : 0 ≤ K') (hK'' 
   have hc8 : (t ^ 4) ^ 2 = t ^ 8 := by ring
   simp only [hcinv, hc8] at hmain h11 hT3 ⊢
   have hC1 : 0 ≤ 55 * Ke + 80 * K * (1 + K4) + 16 * K' := by positivity
+  have hKK : 0 ≤ K'' * KW := mul_nonneg hK'' hKW
   nlinarith only [hmain, hT3, hT4, hT5, h11, hX, hXn, hYn, hC1, mul_nonneg hC1 hYn, mul_le_mul_of_nonneg_left hX hC1,
-    mul_nonneg hK'' (by linarith only [hKL] : (0 : ℝ) ≤ KL + 1), pow_pos ht 4, mul_nonneg hK (by linarith only [hK4] : (0 : ℝ) ≤ 1 + K4)]
+    mul_le_mul_of_nonneg_left hX hKK, mul_nonneg hKK hYn, hKK, pow_pos ht 4, mul_nonneg hK (by linarith only [hK4] : (0 : ℝ) ≤ 1 + K4)]
 
 /-- info: 'FormalResearch.SignUncertainty.quad_rel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

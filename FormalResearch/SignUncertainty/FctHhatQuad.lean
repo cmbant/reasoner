@@ -44,38 +44,25 @@ lemma quad_of_deriv_bound {f : ℂ → ℂ} {a w : ℂ} {M : ℝ}
   calc ‖f w - f a‖ ≤ M * ‖w - a‖ * ‖w - a‖ * (1 - 0) := key
     _ = M * ‖w - a‖ ^ 2 := by ring
 
-/-- `‖f(w) - f(a)‖ ≤ M‖w - a‖²` on `closedBall a r` for `f` holomorphic on an open `U ⊇ closedBall a r` with `f'(a) = 0` and `‖f''‖ ≤ M`. -/
-lemma quad_of_second_bound {f : ℂ → ℂ} {a : ℂ} {r M : ℝ} {U : Set ℂ} (hU : IsOpen U)
-    (hsub : closedBall a r ⊆ U) (hf : DifferentiableOn ℂ f U) (hd0 : deriv f a = 0)
-    (hM : ∀ z ∈ closedBall a r, ‖deriv (deriv f) z‖ ≤ M) :
-    ∀ w ∈ closedBall a r, ‖f w - f a‖ ≤ M * ‖w - a‖ ^ 2 := by
+/-- `‖f(w) - f(a)‖ ≤ M‖w - a‖²` on a convex set `S ∋ a` for `f` holomorphic on an open `U ⊇ S` with `f'(a) = 0` and `‖f''‖ ≤ M` on `S`. -/
+lemma quad_of_second_bound {f : ℂ → ℂ} {a : ℂ} {M : ℝ} {U S : Set ℂ} (hU : IsOpen U) (hS : Convex ℝ S) (ha : a ∈ S)
+    (hsub : S ⊆ U) (hf : DifferentiableOn ℂ f U) (hd0 : deriv f a = 0)
+    (hM : ∀ z ∈ S, ‖deriv (deriv f) z‖ ≤ M) :
+    ∀ w ∈ S, ‖f w - f a‖ ≤ M * ‖w - a‖ ^ 2 := by
   intro w hw
-  have hr : 0 ≤ r := by
-    have := mem_closedBall.mp hw
-    exact (dist_nonneg).trans this
-  have ha : a ∈ closedBall a r := mem_closedBall_self hr
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM a ha)
   have hdf : DifferentiableOn ℂ (deriv f) U := hf.deriv hU
-  have hstep : ∀ z ∈ closedBall a r, ‖deriv f z‖ ≤ M * ‖z - a‖ := by
+  have hstep : ∀ z ∈ S, ‖deriv f z‖ ≤ M * ‖z - a‖ := by
     intro z hz
-    have := Convex.norm_image_sub_le_of_norm_deriv_le (f := deriv f) (s := closedBall a r) (C := M)
-      (fun x hx => (hdf x (hsub hx)).differentiableAt (hU.mem_nhds (hsub hx))) hM (convex_closedBall a r) ha hz
+    have := Convex.norm_image_sub_le_of_norm_deriv_le (f := deriv f) (s := S) (C := M)
+      (fun x hx => (hdf x (hsub hx)).differentiableAt (hU.mem_nhds (hsub hx))) hM hS ha hz
     rwa [hd0, sub_zero] at this
+  have hmem : ∀ s : ℝ, s ∈ Icc (0 : ℝ) 1 → a + (s : ℂ) * (w - a) ∈ S := fun s hs => by
+    have := hS.add_smul_sub_mem ha hw hs
+    simpa [Complex.real_smul] using this
   refine quad_of_deriv_bound (fun s hs => ?_) (fun s hs => ?_)
-  · have hmem : a + (s : ℂ) * (w - a) ∈ closedBall a r := by
-      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_real,
-        Real.norm_of_nonneg hs.1]
-      have : ‖w - a‖ ≤ r := by simpa [dist_eq_norm] using mem_closedBall.mp hw
-      calc s * ‖w - a‖ ≤ 1 * ‖w - a‖ := mul_le_mul_of_nonneg_right hs.2 (norm_nonneg _)
-        _ ≤ r := by linarith
-    exact (hf _ (hsub hmem)).differentiableAt (hU.mem_nhds (hsub hmem))
-  · have hmem : a + (s : ℂ) * (w - a) ∈ closedBall a r := by
-      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_real,
-        Real.norm_of_nonneg hs.1]
-      have : ‖w - a‖ ≤ r := by simpa [dist_eq_norm] using mem_closedBall.mp hw
-      calc s * ‖w - a‖ ≤ 1 * ‖w - a‖ := mul_le_mul_of_nonneg_right hs.2 (norm_nonneg _)
-        _ ≤ r := by linarith
-    refine (hstep _ hmem).trans ?_
+  · exact (hf _ (hsub (hmem s hs))).differentiableAt (hU.mem_nhds (hsub (hmem s hs)))
+  · refine (hstep _ (hmem s hs)).trans ?_
     rw [add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_of_nonneg hs.1]
     calc M * (s * ‖w - a‖) ≤ M * (1 * ‖w - a‖) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hs.2 (norm_nonneg _)) hM0

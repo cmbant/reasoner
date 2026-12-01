@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import FormalResearch.SignUncertainty.FctWarpFarFinal
 public import FormalResearch.SignUncertainty.FctWarpMacCoreA
 public import FormalResearch.SignUncertainty.FctWarpMacIdRatio
 public import FormalResearch.SignUncertainty.FctWarpMacPre
@@ -41,29 +42,29 @@ lemma sqrt2pi_eq {c : ℝ} (hc : 0 < c) :
   rw [this, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
 
 set_option maxHeartbeats 6400000 in
-theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.star K4) :
     ∃ C c₀ sa : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ 0 < sa ∧ sa ≤ 1 / 10 ∧
       ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
         3 * physDelta c ≤ Real.log (π ^ 2 * ξ) →
-        Real.log (π ^ 2 * ξ) ≤ farRt K4 ε c (fctWarpAlpha h ε c) sa →
-        c⁻¹ * (1 / fctNc h ε c) * physGamma c (physShift ε c) (Real.log (π ^ 2 * ξ)) *
-            (physF (physShift ε c) (physL1 (fctWarpT1 h) ε c) (Real.log (π ^ 2 * ξ)) -
-              physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c (Real.log (π ^ 2 * ξ))) -
+        Real.log (π ^ 2 * ξ) ≤ farRt StripKernelChoice.star K4 ε c (fctWarpAlphaK StripKernelChoice.star h ε c) sa →
+        c⁻¹ * (1 / fctNcK StripKernelChoice.star h ε c) * physGamma c (physShift ε c) (Real.log (π ^ 2 * ξ)) *
+            (physF (physShift ε c) (physL1 (fctWarpT1K StripKernelChoice.star h) ε c) (Real.log (π ^ 2 * ξ)) -
+              physOscDatum StripKernelChoice.star K4 (fctWarpT1K StripKernelChoice.star h) (fctWarpAlphaK StripKernelChoice.star h) ε c (Real.log (π ^ 2 * ξ))) -
           C * (c⁻¹ * uctIfl (Real.log (π ^ 2 * ξ)) *
             (c⁻¹ + c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ))) ≤
-          warpMainNoRightDensity h ε c ξ := by
-  obtain ⟨KL, cP, hKL0, hcP16, hP⟩ := macPre hK4 h
+          warpMainNoRightDensityK StripKernelChoice.star h ε c ξ := by
+  obtain ⟨KL, cP, hKL0, hcP16, hP⟩ := macPre StripKernelChoice.star hK4 h (fctNcBoundsK_star hK4 h) (warpMainK_star hK4 h)
   obtain ⟨C1, sm, cC, Kk, Kk', Kk'', hC10, hsm0, hsm1, hcC, hKk0, hKk'0, hKk''0, hcore⟩ :=
     macCoreA K4 hK4 KL hKL0
   obtain ⟨Cr, sR, cR, hCr0, hsR0, hsR1, hcR16, hratio⟩ := macRatioA K4 hK4 KL hKL0
-  obtain ⟨Kc, cK, hKc0, hcK16, hcancel⟩ := macCancel K4 hK4
+  obtain ⟨Kc, cK, hKc0, hcK16, hcancel⟩ := macCancel StripKernelChoice.star K4 hK4
   obtain ⟨sZ, Kz, cZ, hsZ0, hsZ1, hKz0, hcZ1, hzeta⟩ := zeta_ratio KL hKL0
   obtain ⟨Kq, hKq0, hquad⟩ := quad_rel
   obtain ⟨z0, Zmax, hz0, hzb⟩ := zBar_bounds
   obtain ⟨τv, hτv0, hvb⟩ := vTotal_bounds StripKernelChoice.star
   obtain ⟨Mv, hMv0, hvbd⟩ := hvb K4 hK4
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound
-  obtain ⟨cB, hcB16, hbasic⟩ := mac_basic K4 hK4 KL
+  obtain ⟨cB, hcB16, hbasic⟩ := mac_basic StripKernelChoice.star K4 hK4 KL
   have hKq1 : 0 < Kq + 1 := by linarith only [hKq0]
   set sa : ℝ := min (min sm sR) (min sZ (1 / (160 * (Kq + 1)))) with hsadef
   have hsa0 : 0 < sa := lt_min (lt_min hsm0 hsR0) (lt_min hsZ0 (by positivity))
@@ -72,8 +73,8 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   have hsa_sZ : sa ≤ sZ := (min_le_right _ _).trans (min_le_left _ _)
   have hsa_q : sa ≤ 1 / (160 * (Kq + 1)) := (min_le_right _ _).trans (min_le_right _ _)
   have hsa10 : sa ≤ 1 / 10 := hsa_sm.trans hsm1
-  obtain ⟨Cb, hCb0, hmuB⟩ := muB_bound Kk Kk' Kk'' K4 KL (Kc + 2 * Kq) hKk0 hKk'0 hKk''0 hK4 hKL0
-    (by positivity)
+  obtain ⟨Cb, hCb0, hmuB⟩ := muB_bound Kk Kk' Kk'' K4 (KL + 1) (Kc + 2 * Kq) hKk0 hKk'0 hKk''0 hK4
+    (by linarith only [hKL0]) (by positivity)
   have hA : 0 < |uctCAi| := abs_pos.mpr uctCAi_ne
   have hα0 : 0 < uctAlphaFl := uctAlphaFl_pos
   have hαA : uctAlphaFl = |uctCAi| * (π * Real.sqrt π) / 12 := farConst.symm
@@ -107,8 +108,8 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   have hct : t ^ 4 * c = 1 := by rw [← hci, inv_mul_cancel₀ hc0.ne']
   obtain ⟨hL1b, hαb, hphys, hNpos, hn2, hred⟩ := hP hε hcP hξ
   set L : ℝ := Real.log (π ^ 2 * ξ) with hLdef
-  set L1 : ℝ := fctWarpL1 h ε c with hL1def
-  set α : ℝ := fctWarpAlpha h ε c with hαdef
+  set L1 : ℝ := fctWarpL1K StripKernelChoice.star h ε c with hL1def
+  set α : ℝ := fctWarpAlphaK StripKernelChoice.star h ε c with hαdef
   obtain ⟨hτD, hK4t, hL13, hα2⟩ := hbasic hcB hL1b hαb
   have hτsa : t ≤ sa := hM2 c hM2c
   obtain ⟨s, μ, hτs, hssa, hLs', hμ, hμ16, hL24, hL8, hL12, hcore'⟩ :=
@@ -116,8 +117,8 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   set u : ℝ := L - ctTheta1 ε / c with hu
   have hs0 : 0 < s := lt_of_lt_of_le ht0 hτs
   have hs10 : s ≤ 1 / 10 := hssa.trans hsa10
-  have hudef : u = farRt K4 ε c α s - ctTheta1 ε / c := by rw [hu, hLs']
-  set R' : ℝ := deriv (farRt K4 ε c α) s with hR'
+  have hudef : u = farRt StripKernelChoice.star K4 ε c α s - ctTheta1 ε / c := by rw [hu, hLs']
+  set R' : ℝ := deriv (farRt StripKernelChoice.star K4 ε c α) s with hR'
   set τ : ℝ := tau0 u with hτdef
   obtain ⟨⟨hτ1, hτ2, hd⟩, ⟨hu_half, hR_half, hpM, hqM, hΔ⟩, hcan⟩ :=
     hcancel hε hcK' hτD hK4t hαb hτs hs10 hudef hτdef hR'
@@ -185,7 +186,10 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
       mul_le_mul_of_nonneg_right (by linarith only [hKt0]) hq.le
     nlinarith only [this, hq2, hs3, hpi9]
   have hBk := hmuB (c := c) (s := s) (t := t) (L := L) (u := u) (R' := R') (M := uctM s) (M' := uctMderiv s)
-    (μ := μ) (e := e) hc0 ht0 hct hτs hs10 hL24 hL8 hμ hμ16 hu0 hR0 hMpos hM'pos he0 he40 heK h1 h2 h3 h4
+    (μ := μ) (e := e) (W := (KL + 1) * s ^ 6) hc0 ht0 hct hτs hs10 hL24 hL8 hμ hμ16 hu0 hR0 hMpos hM'pos he0 he40 heK h1 h2 h3 h4
+    (by positivity) (by
+      have : 0 ≤ (KL + 1) * (t ^ 4 * s ^ 2 + t ^ 4 / s) := by positivity
+      nlinarith only [this])
   -- sizes
   have hLpos : 0 < L := by nlinarith only [hL24, hpi9, sq_nonneg s, hs0, pow_pos hs0 2]
   have hs2 : 0 < s ^ 2 := pow_pos hs0 2
@@ -294,25 +298,25 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
           Kk * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) / μ ^ 2 +
           Kk' / μ ^ 4 + Kk'' * ((KL + 1) * s ^ 6) / μ) -
       C1 * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2) ⁻¹) + c ^ (-(3 / 2 : ℝ))) ≤
-        (warpPhaseIntegral K4 ε c L1 α L).re := hcore'
-  have hass := mac_assemble (c := c) (t := t) (n := 1 / fctNc h ε c) (A := |uctCAi|) (α := uctAlphaFl) (L := L)
+        (warpPhaseIntegralK StripKernelChoice.star K4 ε c L1 α L).re := hcore'
+  have hass := mac_assemble (c := c) (t := t) (n := 1 / fctNcK StripKernelChoice.star h ε c) (A := |uctCAi|) (α := uctAlphaFl) (L := L)
     (L1 := L1) (u := u) (Cm := C1) (Cr := Cr) (Cb := Cb) (Co := Co) (T := T)
     (Qs := s * ampE K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ))
     (Bk := 1 - 5 / (2 * μ ^ 2) +
           Kk * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) / μ ^ 2 +
           Kk' / μ ^ 4 + Kk'' * ((KL + 1) * s ^ 6) / μ)
-    (R := (warpPhaseIntegral K4 ε c L1 α L).re) (warp := warpMainNoRightDensity h ε c ξ)
+    (R := (warpPhaseIntegralK StripKernelChoice.star K4 ε c L1 α L).re) (warp := warpMainNoRightDensityK StripKernelChoice.star h ε c ξ)
     hc0 hc1 ht hA hαA hα0 (one_div_pos.mpr hNpos) hn2 hLpos hL1le hm hu2 hwarp hRc hC10 hCr0 hCb0 hCo0
     hQ0 hQ hT0 hT hBk hγ0
   have eγ : physGamma c (physShift ε c) L = 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹ := by
     unfold physGamma physShift
     change 1 - 5 * π ^ 2 / 96 * c⁻¹ ^ 2 * u ^ (-3 : ℝ) = _
     rw [Real.rpow_neg hu0.le, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-  have eF : physF (physShift ε c) (physL1 (fctWarpT1 h) ε c) L =
+  have eF : physF (physShift ε c) (physL1 (fctWarpT1K StripKernelChoice.star h) ε c) L =
       u / (L - L1) * (uctAlphaFl * u ^ (-(3 / 2 : ℝ))) := by
     unfold physF physShift uctIfl
     rw [hphys]
-  have eO : physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c L = T / (L - L1) := by
+  have eO : physOscDatum StripKernelChoice.star K4 (fctWarpT1K StripKernelChoice.star h) (fctWarpAlphaK StripKernelChoice.star h) ε c L = T / (L - L1) := by
     unfold physOscDatum physOsc physShift
     rw [hphys]
   rw [eγ, eF, eO]

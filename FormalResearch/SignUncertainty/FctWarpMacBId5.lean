@@ -43,10 +43,10 @@ lemma norm_one_add_pos {z : ℂ} (h : ‖z‖ ≤ 1 / 2) : 1 / 2 ≤ ‖1 + z‖
   linarith only [this, h]
 
 /-- `|m'(s) - R'(s)| ≤ K (1+s)^0 / c` with `K` depending on `τ_a`, for `s ≥ τ_a`. -/
-lemma Rp_close {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
-    ∃ K5 : ℝ, 0 ≤ K5 ∧ ∀ {ε c α s : ℝ}, Zp K4 ε c α → τa ≤ s →
-      |deriv (farR K4 ε c α) s - uctMderiv s| ≤ K5 / c := by
-  obtain ⟨D, hD0, hD⟩ := farR_err_sharp
+lemma Rp_close (kind : StripKernelChoice) {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
+    ∃ K5 : ℝ, 0 ≤ K5 ∧ ∀ {ε c α s : ℝ}, Zp kind K4 ε c α → τa ≤ s →
+      |deriv (farRK kind K4 ε c α) s - uctMderiv s| ≤ K5 / c := by
+  obtain ⟨D, hD0, hD⟩ := farR_err_sharp kind
   refine ⟨D 1 * (1 + K4) * (1 + 1 / τa ^ 2), by have := hD0 1; positivity, ?_⟩
   intro ε c α s hZ hs
   have hc0 : 0 < c := by linarith only [hZ.hc]
@@ -75,20 +75,20 @@ lemma Rp_close {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
 set_option maxHeartbeats 6400000 in
 /-- **The saddle modulus is the oscillation datum, up to a relative error `O((1+s)²/c)`** (regime B). -/
 theorem macB_ratio {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
-    ∃ Kη c₀ : ℝ, 0 ≤ Kη ∧ 16 ≤ c₀ ∧ ∀ {ε c α L1 L s : ℝ}, Zp K4 ε c α → c₀ ≤ c →
-      |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → s ≤ 2 * c ^ (1 / 4 : ℝ) → farR K4 ε c α s = L →
+    ∃ Kη c₀ : ℝ, 0 ≤ Kη ∧ 16 ≤ c₀ ∧ ∀ {ε c α L1 L s : ℝ}, Zp StripKernelChoice.star K4 ε c α → c₀ ≤ c →
+      |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → s ≤ 2 * c ^ (1 / 4 : ℝ) → farRK StripKernelChoice.star K4 ε c α s = L →
       uctM τa / 2 ≤ L - ctTheta1 ε / c ∧ s / 2 < tau0 (L - ctTheta1 ε / c) ∧ tau0 (L - ctTheta1 ε / c) < 2 * s ∧
-      Real.sqrt (2 * π / (c * deriv (farR K4 ε c α) s)) * ‖concreteEdgeAmp K4 c L1 α s‖ ≤
+      Real.sqrt (2 * π / (c * deriv (farRK StripKernelChoice.star K4 ε c α) s)) * ‖concreteEdgeAmpK StripKernelChoice.star K4 c L1 α s‖ ≤
         (1 + Kη * ((1 + s) ^ 2 / c)) * (π * c ^ (-(1 / 2 : ℝ)) / |uctCAi| *
           (FctSym.vacP StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) (L - ctTheta1 ε / c) *
             ‖((L - ctTheta1 ε / c : ℝ) : ℂ) - (L1 : ℂ) * FctSym.vacPhi (c ^ (-(1 / 12 : ℝ))) (L - ctTheta1 ε / c)‖)) := by
-  obtain ⟨C0, c1, hC0, hc1, hsub⟩ := uctM_sub_u hK4 hτa
-  obtain ⟨K1, δ0, hK1, hδ0, hst⟩ := s_tau_close hτa
+  obtain ⟨C0, c1, hC0, hc1, hsub⟩ := uctM_sub_u StripKernelChoice.star hK4 hτa
+  obtain ⟨K1, δ0, hK1, hδ0, hst⟩ := s_tau_close StripKernelChoice.star hτa
   obtain ⟨Km, hKm0, hKm⟩ := mprime_ratio_lip hτa
   obtain ⟨Kh, hKh0, hKh⟩ := hstar_ratio_lip hτa
   obtain ⟨Cz, c2, hCz0, hc2, hz⟩ := nratio_lip hτa
-  obtain ⟨Kd, hKd0, hKd⟩ := delta_curv_small hτa hK4
-  obtain ⟨K5, hK50, hK5⟩ := Rp_close hK4 hτa
+  obtain ⟨Kd, hKd0, hKd⟩ := delta_curv_small StripKernelChoice.star hτa hK4
+  obtain ⟨K5, hK50, hK5⟩ := Rp_close StripKernelChoice.star hK4 hτa
   obtain ⟨τv, hτv0, hvb⟩ := vTotal_bounds StripKernelChoice.star
   obtain ⟨Mv, hMv0, hvbd⟩ := hvb K4 hK4
   have hm0 : 0 < uctM τa := uctM_pos hτa
@@ -220,22 +220,22 @@ theorem macB_ratio {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
     have : K5 / c = K5 * w / (1 + s) ^ 2 := by rw [hw]; field_simp
     rw [this, div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith only [hK5w, sq_nonneg (1 + s)]
-  have hRp : 3 / 4 * uctMderiv s ≤ deriv (farR K4 ε c α) s := by
+  have hRp : 3 / 4 * uctMderiv s ≤ deriv (farRK StripKernelChoice.star K4 ε c α) s := by
     have h1 := (abs_le.mp (hK5 hZ hs)).1
     have h2 : τa / (4 * (1 + s) ^ 2) ≤ uctMderiv s / 4 := by
       have : τa / (4 * (1 + s) ^ 2) = τa / (1 + s) ^ 2 / 4 := by field_simp
       rw [this]; linarith only [hm'lb]
     linarith only [h1, hK5c, h2]
-  have hRp0 : 0 < deriv (farR K4 ε c α) s := by linarith only [hRp, hm'0]
-  have e5 : |uctMderiv s / deriv (farR K4 ε c α) s - 1| ≤ (2 * K5 / τa) * w := by
-    have : uctMderiv s / deriv (farR K4 ε c α) s - 1 = (uctMderiv s - deriv (farR K4 ε c α) s) /
-        deriv (farR K4 ε c α) s := by field_simp
+  have hRp0 : 0 < deriv (farRK StripKernelChoice.star K4 ε c α) s := by linarith only [hRp, hm'0]
+  have e5 : |uctMderiv s / deriv (farRK StripKernelChoice.star K4 ε c α) s - 1| ≤ (2 * K5 / τa) * w := by
+    have : uctMderiv s / deriv (farRK StripKernelChoice.star K4 ε c α) s - 1 = (uctMderiv s - deriv (farRK StripKernelChoice.star K4 ε c α) s) /
+        deriv (farRK StripKernelChoice.star K4 ε c α) s := by field_simp
     rw [this, abs_div, abs_of_pos hRp0, div_le_iff₀ hRp0, abs_sub_comm]
     have h1 := hK5 hZ hs
-    have h4 : 3 / 4 * (τa / (1 + s) ^ 2) ≤ deriv (farR K4 ε c α) s := by linarith only [hRp, hm'lb]
+    have h4 : 3 / 4 * (τa / (1 + s) ^ 2) ≤ deriv (farRK StripKernelChoice.star K4 ε c α) s := by linarith only [hRp, hm'lb]
     have hkey : 2 * K5 / τa * w * (3 / 4 * (τa / (1 + s) ^ 2)) = 3 / 2 * (K5 / c) := by
       rw [hw]; field_simp; ring
-    have h5 : 2 * K5 / τa * w * (3 / 4 * (τa / (1 + s) ^ 2)) ≤ 2 * K5 / τa * w * deriv (farR K4 ε c α) s :=
+    have h5 : 2 * K5 / τa * w * (3 / 4 * (τa / (1 + s) ^ 2)) ≤ 2 * K5 / τa * w * deriv (farRK StripKernelChoice.star K4 ε c α) s :=
       mul_le_mul_of_nonneg_left h4 (by positivity)
     have h6 : 0 ≤ K5 / c := by positivity
     linarith only [h1, hkey, h5, h6]
@@ -308,18 +308,18 @@ theorem macB_ratio {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
     have h9 : Kd * w ≤ 1 / 2 := by linarith only [hΛ, hΛ2, ne1, ne3, ne4, ne5, ne6, ne7, ne8]
     linarith only [this, h9]
   -- ratioB
-  have hQeq : Real.sqrt (2 * π / (c * deriv (farR K4 ε c α) s)) * ‖concreteEdgeAmp K4 c L1 α s‖ =
+  have hQeq : Real.sqrt (2 * π / (c * deriv (farRK StripKernelChoice.star K4 ε c α) s)) * ‖concreteEdgeAmpK StripKernelChoice.star K4 c L1 α s‖ =
       Real.sqrt (2 * π / c) * (π / Real.sqrt 6) *
         Real.exp ((binetDiff c (Complex.I * (s : ℂ))).re + vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) s) *
-        (uctM s * ‖uctHstar (Complex.I * (s : ℂ))‖ / (Real.sqrt (uctMderiv s) * Real.sqrt (deriv (farR K4 ε c α) s))) *
+        (uctM s * ‖uctHstar (Complex.I * (s : ℂ))‖ / (Real.sqrt (uctMderiv s) * Real.sqrt (deriv (farRK StripKernelChoice.star K4 ε c α) s))) *
         ‖1 + zetaM c L1 s‖ := by
     rw [amp_norm_eq hs0]
-    have h1 : 2 * π / (c * deriv (farR K4 ε c α) s) = (2 * π / c) / deriv (farR K4 ε c α) s := by rw [div_div]
+    have h1 : 2 * π / (c * deriv (farRK StripKernelChoice.star K4 ε c α) s) = (2 * π / c) / deriv (farRK StripKernelChoice.star K4 ε c α) s := by rw [div_div]
     have h2 : Real.sqrt (6 / π ^ 2 * uctMderiv s) = Real.sqrt 6 / π * Real.sqrt (uctMderiv s) := by
       rw [Real.sqrt_mul (by positivity), Real.sqrt_div (by norm_num), Real.sqrt_sq Real.pi_pos.le]
     rw [h1, Real.sqrt_div (by positivity), h2]
     have hs1 : 0 < Real.sqrt (uctMderiv s) := Real.sqrt_pos.mpr hm'0
-    have hs2' : 0 < Real.sqrt (deriv (farR K4 ε c α) s) := Real.sqrt_pos.mpr hRp0
+    have hs2' : 0 < Real.sqrt (deriv (farRK StripKernelChoice.star K4 ε c α) s) := Real.sqrt_pos.mpr hRp0
     have hs6 : 0 < Real.sqrt 6 := Real.sqrt_pos.mpr (by norm_num)
     have hpi := Real.pi_pos
     field_simp

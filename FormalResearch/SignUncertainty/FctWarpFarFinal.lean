@@ -202,6 +202,16 @@ def FctWarpFarStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK
         C * (c ^ 2)⁻¹ * ((Real.log (π ^ 2 * ξ)) ^ 2)⁻¹ ≤
       warpMainNoRightDensityK kind h ε c ξ
 
+/-- The kind-indexed macroscopic-band statement (star: `FctWarpMacStmt`). -/
+def FctWarpMacStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
+  ∃ C c₀ : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
+    3 * physDelta c ≤ Real.log (π ^ 2 * ξ) → Real.log (π ^ 2 * ξ) ≤ 1 / 4 * Real.log c →
+    c⁻¹ * (1 / fctNcK kind h ε c) * physGamma c (physShift ε c) (Real.log (π ^ 2 * ξ)) *
+        (physF (physShift ε c) (physL1 (fctWarpT1K kind h) ε c) (Real.log (π ^ 2 * ξ)) -
+          physOscDatum kind K4 (fctWarpT1K kind h) (fctWarpAlphaK kind h) ε c (Real.log (π ^ 2 * ξ))) -
+      C * (c⁻¹ * uctIfl (Real.log (π ^ 2 * ξ)) * (c⁻¹ + c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ))) ≤
+      warpMainNoRightDensityK kind h ε c ξ
+
 /-- **The kind-indexed far headline** (`fct:warp-asymp` (4), lower-bound form), with the splitting inputs as named hypotheses:
 `hNcB` (the normalisation bounds of `N_c`) and `hMain` (the reduction of the normalised density to the phase integral);
 both are proved at `.star` (`fctNcBoundsK_star`, `warpMainK_star`), so `fctWarpFar_proved` is unconditional. -/

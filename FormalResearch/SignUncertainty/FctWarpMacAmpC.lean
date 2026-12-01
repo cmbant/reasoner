@@ -29,18 +29,21 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.Fct
 
 namespace FormalResearch.SignUncertainty
 
-/-- The exponent `X = Re binetDiff c (it) + v(t)` of the real amplitude factor. -/
-noncomputable def ampX (K4 c α t : ℝ) : ℝ :=
-  (binetDiff c (Complex.I * (t : ℂ))).re + vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) t
+/-- The exponent `X = Re binetDiff c (it) + v(t)` of the real amplitude factor, for the kernel `kind`. -/
+noncomputable def ampXK (kind : StripKernelChoice) (K4 c α t : ℝ) : ℝ :=
+  (binetDiff c (Complex.I * (t : ℂ))).re + vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) t
+
+/-- The star case of `ampXK`. -/
+noncomputable def ampX (K4 c α t : ℝ) : ℝ := ampXK StripKernelChoice.star K4 c α t
 
 /-- The relative deviation of the real amplitude factor from its endpoint value. -/
 noncomputable def ampPsi (K4 c α t : ℝ) : ℝ := warpG t / (π ^ 2 / 12) * Real.exp (ampX K4 c α t) - 1
 
 /-- `Re binetDiff c (it) ∈ SymW (0, 1/8] (c⁻¹)`. -/
-lemma binetRe_symW {c : ℝ} (hc : 1 ≤ c) :
+lemma binetRe_symW (kind : StripKernelChoice) {c : ℝ} (hc : 1 ≤ c) :
     SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => c⁻¹) (fun r => (r.factorial : ℝ) / 12)
       (fun t => (binetDiff c (Complex.I * (t : ℂ))).re) := by
-  obtain ⟨hcd, h0, hk⟩ := binetImag_sharp hc
+  obtain ⟨hcd, h0, hk⟩ := binetImag_sharp kind hc
   have hc0 : 0 < c := by linarith
   have hcd' : ContDiff ℝ ∞ (fun t : ℝ => binetDiff c (Complex.I * (t : ℂ))) := hcd.of_le le_top
   refine ⟨fun x hx => hx.1, ⟨univ, isOpen_univ, subset_univ _,
@@ -65,12 +68,12 @@ lemma binetRe_symW {c : ℝ} (hc : 1 ≤ c) :
           mul_le_mul_of_nonneg_left hxr (by positivity)
 
 /-- `X ∈ SymW (0, 1/8] (τ₁² + c⁻¹)`. -/
-lemma ampX_symW : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
-    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma ampXK_symW (kind : StripKernelChoice) [KernelBandFacts kind] : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-    SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹) K (ampX K4 c α) := by
-  obtain ⟨Mv, hMv0, hMv⟩ := v_sharp
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos 0
+    SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹) K (ampXK kind K4 c α) := by
+  obtain ⟨Mv, hMv0, hMv⟩ := v_sharp kind
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_posK kind 0
   refine ⟨fun r => (r.factorial : ℝ) / 12 + Mv r, fun r => add_nonneg (by positivity) (hMv0 r), 16, le_rfl, ?_⟩
   intro K4 c α hK4 hc hτD hK4τ hα
   have hc1 : 1 ≤ c := by linarith only [hc]
@@ -80,8 +83,8 @@ lemma ampX_symW : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16
     have : 0 ≤ τ₁ ^ 2 := sq_nonneg _
     linarith only [hα, this]
   obtain ⟨hv_cd, -, -, -, -⟩ := hv_th hK4 hc1 hτD hK4τ hα2
-  have hbin := binetRe_symW hc1
-  have hv : SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => τ₁ ^ 2) Mv (vTotal StripKernelChoice.star K4 c α τ₁) :=
+  have hbin := binetRe_symW kind hc1
+  have hv : SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => τ₁ ^ 2) Mv (vTotal kind K4 c α τ₁) :=
     ⟨fun x hx => hx.1, ⟨univ, isOpen_univ, subset_univ _, hv_cd.contDiffOn⟩, hMv0,
       fun x _ => by positivity, fun r x hx => by
         exact hMv hK4 hc0 hτD hK4τ hα r x hx.1⟩
@@ -92,6 +95,13 @@ lemma ampX_symW : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16
     have : 0 ≤ c⁻¹ := inv_nonneg.mpr hc0.le
     linarith only [this]) (fun r => le_rfl)
   exact (hbin'.add hv')
+
+/-- The star case of `ampXK_symW`. -/
+lemma ampX_symW : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+    K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
+    SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹) K (ampX K4 c α) :=
+  ampXK_symW StripKernelChoice.star
 
 /-- **Symbol bounds of the relative real-amplitude deviation on the saddle window** (see the module docstring). -/
 theorem ampPsi_dev : ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 16 ≤ c₀ ∧
@@ -151,12 +161,12 @@ theorem ampPsi_dev : ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 
       have : 0 ≤ a * x ^ 2 := by positivity
       linarith only [this]) (fun r => le_rfl))
   have hXcd : ContDiff ℝ ∞ (ampX K4 c α) := by
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos 0
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_posK StripKernelChoice.star 0
     have hα2 : |α| ≤ 2 * τ₁ ^ 2 := by
       have : 0 ≤ τ₁ ^ 2 := sq_nonneg _
       linarith only [hα, this]
     obtain ⟨hv_cd, -, -, -, -⟩ := hv_th hK4 hc1 hτD hK4τ hα2
-    obtain ⟨hbcd, -, -⟩ := binetImag_sharp hc1
+    obtain ⟨hbcd, -, -⟩ := binetImag_sharp StripKernelChoice.star hc1
     exact (Complex.reCLM.contDiff.comp (hbcd.of_le le_top)).add hv_cd
   have hψcd : ContDiffOn ℝ ∞ (ampPsi K4 c α) (Ioo 0 (1 / 4)) := by
     unfold ampPsi

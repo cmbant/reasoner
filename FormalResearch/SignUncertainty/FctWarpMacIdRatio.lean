@@ -67,7 +67,7 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
         c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
         c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ s₀ →
-        u = farRt K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt K4 ε c α) s →
+        u = farRt StripKernelChoice.star K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt StripKernelChoice.star K4 ε c α) s →
         0 < u ∧ 0 < R' ∧
         Real.sqrt (2 * π / c) * zBar s * (Real.sqrt (uctM s))⁻¹ * Real.sqrt (uctMderiv s / R') *
             Real.exp (ampX K4 c α s) * ‖1 + zetaM c L1 s‖ ≤
@@ -75,11 +75,11 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
             Real.exp (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
             (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
             ‖1 + zetaM c L1 τ‖) := by
-  obtain ⟨Kc, cc, hKc0, hcc16, hcancel⟩ := macCancel K4 hK4
+  obtain ⟨Kc, cc, hKc0, hcc16, hcancel⟩ := macCancel StripKernelChoice.star K4 hK4
   obtain ⟨s₀, Kz, cz, hs₀0, hs₀1, hKz0, hcz1, hzeta⟩ := zeta_ratio KL hKL
   obtain ⟨z0, Zmax, hz0, hzb⟩ := zBar_bounds
   obtain ⟨Kzb, hKzb0, hlipz⟩ := lip_zBar
-  obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth
+  obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth StripKernelChoice.star
   set E1 : ℝ := Kzb * Kc / (4 * z0) with hE1
   set E2 : ℝ := Kc + 4 * Kc ^ 2 with hE2
   set E3 : ℝ := 1 / 12 + 2 * Kv * Kc with hE3
@@ -239,13 +239,13 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
       rw [iteratedDeriv_one]; exact hvder z)
     simp only [iteratedDeriv_zero] at hv
     have hre : |(binetDiff c (Complex.I * (s : ℂ))).re| ≤ t ^ 4 / 12 := by
-      have := (binetRe_symW hc1).bound 0 s hs8
+      have := (binetRe_symW StripKernelChoice.star hc1).bound 0 s hs8
       simp only [iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one, pow_zero, inv_one, mul_one] at this
       rwa [hcinv, one_div, ← div_eq_inv_mul] at this
     have e : ampX K4 c α s - vTotal StripKernelChoice.star K4 c α t τ =
         (binetDiff c (Complex.I * (s : ℂ))).re + (vTotal StripKernelChoice.star K4 c α t s -
           vTotal StripKernelChoice.star K4 c α t τ) := by
-      unfold ampX; rw [← ht]; ring
+      unfold ampX ampXK; rw [← ht]; ring
     rw [e]
     refine (abs_add_le _ _).trans ?_
     have h5 : Kv * t * |s - τ| ≤ 2 * Kv * Kc * t ^ 4 := by

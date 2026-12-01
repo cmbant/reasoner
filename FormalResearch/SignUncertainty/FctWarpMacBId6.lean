@@ -69,14 +69,14 @@ lemma hstar_le {t : ℝ} (ht : 0 < t) : ‖uctHstar (Complex.I * (t : ℂ))‖ �
 set_option maxHeartbeats 3200000 in
 /-- The oscillation datum is nonnegative and decays like `(1 + 2τ)^{-2} u^{-1/2}`. -/
 theorem macB_T {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
-    ∃ KT c₀ : ℝ, 0 ≤ KT ∧ 16 ≤ c₀ ∧ ∀ {ε c α L1 u : ℝ}, Zp K4 ε c α → c₀ ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+    ∃ KT c₀ : ℝ, 0 ≤ KT ∧ 16 ≤ c₀ ∧ ∀ {ε c α L1 u : ℝ}, Zp StripKernelChoice.star K4 ε c α → c₀ ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
       0 < u → τa / 2 ≤ tau0 u →
       0 ≤ FctSym.vacP StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) u *
           ‖((u : ℝ) : ℂ) - (L1 : ℂ) * FctSym.vacPhi (c ^ (-(1 / 12 : ℝ))) u‖ ∧
       (1 + 2 * tau0 u) ^ 2 * Real.sqrt u * (FctSym.vacP StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) u *
           ‖((u : ℝ) : ℂ) - (L1 : ℂ) * FctSym.vacPhi (c ^ (-(1 / 12 : ℝ))) u‖) ≤ KT := by
   obtain ⟨Cz, c2, hCz0, hc2, hz⟩ := nratio_lip hτa
-  obtain ⟨Kd, hKd0, hKd⟩ := delta_curv_small hτa hK4
+  obtain ⟨Kd, hKd0, hKd⟩ := delta_curv_small StripKernelChoice.star hτa hK4
   obtain ⟨τv, hτv0, hvb⟩ := vTotal_bounds StripKernelChoice.star
   obtain ⟨Mv, hMv0, hvbd⟩ := hvb K4 hK4
   obtain ⟨M2, -, hM2⟩ := exists_rpow_le (p := 1 / 4) (η := τv) (by norm_num) hτv0
