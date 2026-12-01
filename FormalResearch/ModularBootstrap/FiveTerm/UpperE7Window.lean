@@ -44,11 +44,27 @@ lemma continuous_ee_re {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 10) :
 lemma continuousOn_Ks : ContinuousOn Ks (Ioi 0) := fun _ hx =>
   ((continuousAt_langerK_xiStar hx).sub continuousAt_const).continuousWithinAt
 
+/-- The numerator `Re ℰ_δ · T_red · r · e^{cL}` of the window ratio. -/
+noncomputable def numE7 (P : UpperParams) (c d x : ℝ) : ℝ :=
+  (EeExt (delta P.toCutoffParams c) (x : ℂ)).re * Tred P.toCutoffParams c d x * pairProdR P c x *
+    Real.exp (c * Lfun x)
+
+/-- The denominator `A e^{-3K_s/2} B κ κ S_red(-κσ̂) F_exact` of the window ratio. -/
+noncomputable def denE7 (P : UpperParams) (c d x : ℝ) : ℝ :=
+  (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *
+    kappaComb * kappaComb * Sred P c d (-(kappaComb * sigmaHat P.toCutoffParams c x)) *
+      Fexact P.toCutoffParams c x
+
+/-- The window log-ratio `E = log (Num/Den) - tipE7` (the function `E` of `E7Body`, on the window). -/
+noncomputable def Ewin (P : UpperParams) (c d x : ℝ) : ℝ :=
+  Real.log (numE7 P c d x / denE7 P c d x) - tipE7 c x
+
 theorem e7_E_window (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) :
     ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
       (∀ k : ℕ, 2 ≤ k → 0 < epsPrime P c k) → (∀ k : ℕ, 2 ≤ k → epsPrime P c k ≤ 1 / 8) → ∀ d : ℝ, |d| ≤ 1 / 100 →
       ∀ lo : ℝ, xiStar - r1 ≤ lo → lo ≤ xiStar →
-      ∃ E : ℝ → ℝ, Continuous E ∧ ∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c →
+      ∃ E : ℝ → ℝ, Continuous E ∧ (∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c → E x = Ewin P c d x) ∧
+        ∀ x : ℝ, lo ≤ x → x ≤ xsplit P.toCutoffParams c →
         uProf P c d x * Real.exp (c * Lfun x) = prefE7 P c d x * Real.exp (tipE7 c x + E x) := by
   obtain ⟨r1a, hr1a, hr1aξ, c1a, hc1a, hT⟩ := tred_spec P.toCutoffParams hν
   obtain ⟨r1b, hr1b, hr1bξ, c1b, hc1b, hF⟩ := fexact_window P.toCutoffParams
@@ -155,9 +171,14 @@ theorem e7_E_window (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10)
   set cl : ℝ → ℝ := fun x => max lo (min x X) with hcl
   have hclc : Continuous cl := continuous_const.max (continuous_id.min continuous_const)
   have hclmem : ∀ x, cl x ∈ Icc lo X := fun x => ⟨le_max_left _ _, max_le hloX (min_le_right _ _)⟩
-  refine ⟨fun x => Elog (cl x), hElogc.comp_continuous hclc hclmem, fun x hx1 hx2 => ?_⟩
+  have hcx' : ∀ x, lo ≤ x → x ≤ X → cl x = x := fun x hx1 hx2 => by
+    simp only [hcl, min_eq_left hx2, max_eq_right hx1]
+  refine ⟨fun x => Elog (cl x), hElogc.comp_continuous hclc hclmem, fun x hx1 hx2 => ?_, fun x hx1 hx2 => ?_⟩
+  · show Elog (cl x) = Ewin P c d x
+    rw [hcx' x hx1 hx2]
+    rfl
   have hxI : x ∈ Icc lo X := ⟨hx1, hx2⟩
-  have hcx : cl x = x := by simp only [hcl, min_eq_left hx2, max_eq_right hx1]
+  have hcx : cl x = x := hcx' x hx1 hx2
   show uProf P c d x * Real.exp (c * Lfun x) = prefE7 P c d x * Real.exp (tipE7 c x + Elog (cl x))
   rw [hcx]
   have h1 : tipE7 c x + Elog x = Real.log (Num x / Den x) := by simp only [hElog]; ring
