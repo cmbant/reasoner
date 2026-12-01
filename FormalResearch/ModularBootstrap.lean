@@ -205,6 +205,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6StitchTilde
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleInst
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleSize
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleAux
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleStitch
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis
