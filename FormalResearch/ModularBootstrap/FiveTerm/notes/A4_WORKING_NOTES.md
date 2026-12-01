@@ -90,3 +90,59 @@ Until these exist, a conditional `a4_regionI` would have to take them as hypothe
 ## Next step
 Lead decides the form of `E8cellMid/Low/First` (suggest: one package `E8cell`, proved by re-running the clause-(iii) proof (`UpperE8Cl5*`) with `v` continuous: the `ξ`-dependence enters only through `sin²(πξ)`
 and the finite factor `Π_{k≠n}` evaluated at `v` instead of `a_n`, controlled by the same pair-sum `UpperPairDrift/Gamma` estimates).  Then A4.1-A4.5 (≈ 3-4k lines).
+
+# FIVE-U A4 run 2 (E8cell contract + A4 pieces): `UpperEstimatesA4.lean`, `UpperA4Window.lean`, `UpperA4Shell.lean`
+Branch `lean-fiveu-a4`, commits 956d1da3 (E8cell), 3d74d97f (explicit amplitude), 9b4c3fc5 (A4.1 window), 71c2c85f (A4.6 shell).
+Corrections to run 1: `ETauReg` is proved (`UpperTauReg.etauReg_of_E1`, `etauReg_of_E1 UpperE1.e1`), `σ̂` is strictly monotone on `[ξ_*, x_split]`
+(`UpperE7.sigmaHat_strictMonoOn`); both are used (the second in `UpperA4Window.v_ge_first`).
+
+## The statement (`UpperEstimatesA4.lean`, namespace `UpperDesign`)
+`E8cell := UniformEstBuf fun rs C C' P c d => E8cellFirst ∧ E8cellLow ∧ E8cellMid`, with
+`AiryCell n v := (|a_{n-1}|+|a_n|)/2 ≤ v ≤ (|a_n|+|a_{n+1}|)/2` (Voronoi cell of the zero; deviation from the TeX `|p_Ai(v)-n| ≤ 1/2`),
+`AbaseWtip d v := v^{-1/2}/π · (v-|a_1|-d)/(v-|a_1|)²`, `cellRelErr C C' P c n v := C(n^{-2}+λ n^{-1/3}+c^{-1}log c+λ n^{2/3}/(n-n0)+|v-|a_n|| n^{-2/3}) + C' c^{-1}log c/(|n-N|+1)`,
+* First: `∀ v, |a_1|+d ≤ v ≤ (|a_1|+|a_2|)/2 → C⁻¹ (v-|a_1|-d) ≤ Re Wtip(-v)`;
+* Low:   `∀ 2 ≤ n ≤ n0, ∀ v ∈ cell n, C⁻¹/n0 · (C_I² c^{-1/3} δ) ≤ Re Wtip(-v)`;
+* Mid:   `∀ n0 < n ≤ N, ∀ v ∈ cell n, (Ai(-v)² (v-|a_1|-d)/(v-|a_1|)² + ½ AbaseWtip d v · coshm1 P c n)(1 - cellRelErr) ≤ Re Wtip(-v)`.
+(Deviations are all in the file's docstrings: cells; `sin²(πξ)` replaced by `Ai(-v)²` through `Ai(-v)² = M²(-v) sin²(πξ)`; `M²` replaced by
+`1/(π√v)` in the `coshm1` term (relative `O(v^{-3}) ⊂ O(n^{-2})`); `|ξ|/n` := `|v-|a_n|| n^{-2/3}`; lower bounds only.)
+Constant shape: `C` absolute (= `c_dip⁻¹ = c_0⁻¹ = C_0`), `C'` after `P` (E8's second constant).
+
+## (a) Is it what the TeX proof gives?
+* Mid: C13 (2) proof line 1101 gives `W(-v) = A_base(v)[sin²(πξ)+½(cosh 2πη_n -1)]e^{E_off}`, `|E_off| ≤ C(λn^{-1/3}+λn^{2/3}/(n-n0)+c^{-1}log c)`; `A_base sin² = Ai² pref` exactly
+  (`airyWindowProd`, `f=1`: `W(-v)=Ai(-v)²(v-|a_1|-d)/(v-|a_1|)²·∏_{k≥2}((u-u_k)²+ε_k²)/(u-a_k)²`). Differences, all harmless and recorded in the docstring:
+  (i) the TeX `E_off` omits the buffer-jump term `C' c^{-1}log c/(|n-N|+1)` (it is in `Pin-asymp`; (b1) has `ϑ_N/(|n-N|+1)`), added;
+  (ii) the `n^{-2}` and `|ξ|/n` terms are in the TeX only in the (3) bracket error `C_0(n^{-2}+c^{-1/3}n^{-2/3}+λn^{-1/3}+c^{-1}log c+|ξ|/n)`: `n^{-2}` comes from `ε_{n,u}=v'(n)η_n(1+O(n^{-2}))`
+  and `M²=(π√v)^{-1}(1+O(v^{-3}))`, `|ξ|/n` from the curvature of `p_Ai` (ς vs ξ): both belong in the pointwise statement; the `c^{-1/3}n^{-2/3}` term of the TeX (3) bracket is the `(σ/σ̂)^{3/2}` conversion, an A4 matter (bridge, below), not a `W` statement;
+  (iii) the `E_off` multiplies the whole bracket (TeX, `e^{E_off}`), the statement keeps that (the relative error multiplies `Ai²` and the `coshm1` term, the weaker form is enough: the `Ai²` coefficient is `≥ 1/2`, see (c)).
+* Low: TeX (3) bullet 1: `h_0e^{cL} ≥ (c_dip/n0)C_I²c^{2/3}δ` on `2≤n≤n0`. In `W`-units (`h_0 e^{cL} = Pref·W·…`, `Pref ≍ c`) this is `W ≥ c_dip n0^{-1} C_I² c^{-1/3}δ`; here `η_n² = C_I²c^{-1/3}δ` (case `k ≤ n0` of `coshm1`).
+  It is elementary: all factors `1+ε_k²/(v-v_k)²` are `≥ 1` (`k ≤ N`: `u_k=a_k`; `k>N`: `Σ|δ_k|/|a_n-a_k| = O(c^{-1}log c)`), so `W ≥ ½ Ai² pref(1+ε_n²/(v-|a_n|)²) ≥ c n^{-1}η_n²` with `Ai(-v)²/(v-|a_n|)² ≥ c M² (n-cell) ` and `ε_{n,u} ≍ v'(n)η_n`.
+* First: TeX (3) bullet 1: `h_0e^{cL} ≥ c_0 c(u_1-û)` on cell 1 (the slope at the simple zero). `W(-v)=Ai(-v)²(v-|a_1|-d)/(v-|a_1|)²∏ ≥ ½ c (v-|a_1|-d)` since `Ai(-v)²/(v-|a_1|)² ≥ c>0` on `[|a_1|-1,(|a_1|+|a_2|)/2]`.  Elementary.
+
+## (b) Provable by re-running the E8 clause-(iii) route with `v` continuous? (lemmas that generalise, and what is new)
+Route of clause (iii): `pi0_factor` (`UpperE8C5CellR`; uses `defect_sum_le`, `pi0_split`) → `comb_log_site`/`comb_cell_low` (`UpperE8C5Comb`, `UpperE8C5CellComb`, calling `pair_drift` of `UpperPairDrift`, which is **already stated for a point `x` of the cell** with the offset `ς`: (b1) of the TeX; the node case is `ς = 0`) → `cell_core`/`cell_ratio`/`rho_alg` (`UpperE8C5CellCore/Alg`, pure algebra) → `slot_low`, `abs_sub_le_gate`, `cell_low`, `cl5_core` (assembly; `UpperE8C5CellLow`, `UpperE8C5Cl5Core/Aux`) with data `inv_airyAi'_sq_close/lower` (`UpperE8C5VPrime`), `site_data3`, `E1` bounds, `comp_all`, `WOn` (`UpperE8C5Mid`) for the weights.
+Generalise to a point `v` in the cell (new lemmas, not new mathematics):
+  1. `wtip_pt_factor` (analogue of `pi0_factor`): `Re Wtip(-v)` for `v` not a zero = `Ai(-v)² pref · ∏_{k≥2}…` through the *generic* branch of `airyWindowProd` (the node branch is the removable-singularity one); `defect_sum_le` with `|v-a_k| ≥ gap|k-n|/2` instead of `|a_n-a_k|`. ~200 lines.
+  2. `euler_shift`: `Σ_{m∈ℤ} log(1+W/(m+ς)²) = log((sin²πς+sinh²π√W)/sin²πς)` (the node case `ς=0` is `euler_sinh_bounds`; use `Complex.sin` product, `|sin π(ς+i√W)|² = sin²πς + sinh²π√W`). ~300 lines.
+  3. `comb_log_pt` = `comb_log_site` with `x = s(v)` (apply `pair_drift` at `x`, `ς = (s_n - x)/s_n'`). ~150 lines.
+  4. The Airy phase (**not in the library**): `p_Ai(v) = 1 + ∫_{|a_1|}^v dt/(π² M²(-t))`, `Ai(-v)² = M²(-v) sin²(π p_Ai(v))` (via `Z = Bi(-v)+iAi(-v) = M e^{iφ}`, `φ' = 1/(πM²)`, Wronskian), `p_Ai(|a_n|) = n`, and `ξ = p_Ai(v)-n` vs `ς`: `|ς + ξ| ≤ C|ξ|²/n`-type. Needed to turn `Ai²·(1 + sinh²/sin²)` into `Ai² + M² sinh²`. The statement avoids `p_Ai` (cells by zeros, `|ξ|/n` as `|v-|a_n|| n^{-2/3}`), the proof does not. ~400 lines. Also `M²(-v) = (π√v)^{-1}(1+O(v^{-3}))` (DLMF 9.8.20; for `Bi` analogue of `airy_energy_asymptotic`). ~200 lines.
+  5. `cell_core_pt` (`cell_core` with `sin²πξ + sinh²π√W` in place of `sinh²(π√W)/…`), gate and slot lemmas reused verbatim. ~200 lines. The `C'` term enters exactly as in `cl5_core` (`B C_θ ε/(|n-N|+1)`), `n0`-jump as `slot_low`'s `(e+q)/m`.
+Mid is therefore ≈ 1.5-2k lines on top of the node proof; First/Low ≈ 300-500 lines (they need only 1, the product `≥ ½` and a compact-interval bound for `Ai(-v)²/(v-|a_1|)²` from `airyAi` analytic zero factorisation).
+
+## (c) Sufficient for A4?  The chain, and what A4 still needs besides `E8cell`
+On the window `x ∈ [χ'_1 + C^x_1 c^{-2}log c, x_split]`, `v = κσ̂(x) ≥ |a_1|+d ≥ 1` (done: `UpperA4Window.v_ge_first`), `n = n(v)` with `v ∈ AiryCell n` (`n ≤ N` since `κσ̂(x_split) = κ·airySite N ≤ (|a_N|+|a_{N+1}|)/2`: `airySite`/`deltaWKB` closeness; `n ≥ 1`).
+`g ≥ 0 ⇔ e^{cL}(u-ĥ) ≥ 0`; `e^{cL}u = Pref·Re W·Fexact·exp(tip+E_win)` (E7) and `-ĥ e^{cL} = Cpre c^{1/3}[c_A Ai² - ΔI] + Csub c^{-1/3}J32 + E_odd + Ẽ` (E4; `Ihalf = c_A Ai² - ΔI`, `c_A = 2^{2/3}π^{3/2}`), `ΔI ≤ M + ½ c_A Ai² + C(τ v^{-5/2}+τ²v^{-3/2})` (E4b line 3), `J32 ≈ √(2^{2/3}v)e^{-2^{2/3}τ v}` (E4b line 4).
+  * cell 1 (`n=1`, `v ≤ (|a_1|+|a_2|)/2`): `E8cellFirst` + `Pref/c ≥ c_*` vs negative part `≤ C_neg(c^{1/3}τ_reg + c^{-1/3})`, `τ_reg ≤ Cδ` (`etauReg_of_E1`): `x ≥ χ'_1 + C c^{-2}log c`. Matches (TeX bullet 1, cell 1). 
+  * `2≤n≤n0`: `E8cellLow` vs the same negative bound, `C_I ≥ g(n0) = √(2 n0 C'_neg/c_dip)`: `C_I^{low}` of the shell, `n0^*` before it. Matches.
+  * `n0<n≤N`: `E8cellMid` + the bridge below vs the negative part, `½c_A Ai²` retained from E4b line 3 against the **`Ai²` coefficient of Mid** (`Pref·pref·(1-err) ≥ ½Pref·pref`; the `Ai²`-term of the negative side is `ν_0^{2/3}`-small relative to it, `c^{-2/3}n^{2/3} ≤ ν_0^{2/3}`, so the `(1-err)` factor (`err ≤ 1/2` for `n ≥ n0`, `c ≥ c_0`) is harmless), and the `coshm1` term against `Cpre c^{1/3}M(v,τ)` (`coshm1_n` is `Υ_n[R(1-e^{-2^{2/3}τ_n|a_n|}) - q_sub + C_I(…)]`), the `O(|ξ|/n)` variation of `R(1-e^{-2^{2/3}τ v}) - q_sub` across the cell being absorbed by the **`|v-|a_n|| n^{-2/3}` in `cellRelErr`** times `coshm1` and by `Ai²` (`Ai² ≥ M²·4ξ²`... i.e. completing the square). Matches (TeX bullet 2).
+  Needed in addition to `E8cell` (A4's own work, none is a new TeX input):
+  (α) **prefactor bridge**: `Pref(x)·v^{-1/2}/π·pref(d,v)/ (combAmp x) = Υ_n^{-1}(…)(1+O(c^{-1/3}n^{-2/3}+|ξ|/n))`: from the definitions `Ks = langerK x ξ_* - log(π/(2√2))` (`langerK`, `UpperA5Skeleton.tip_exponent_eq`-type identity: `e^{-3Ks/2}(2√2/(πλ))^{3/2} = σ^{3/2}T_{ξ_*}^{-3/2}`), `Fexact = ‖F_δ(iy)‖` for `x ≥ ξ_*` (`zetaD_ge`, `max(-τ,0)=0`), `σ/σ̂ = 1+O(c^{-1}/τ̂)` from `|Ψ_δ| ≤ C` (E0 (iii)), and `Υ_n exp(-tip)|a_n|/(|a_n|-|a_1|) ≡ 1` (definition of `Upsilon`), with `(v-|a_1|)^{-1}` vs `(|a_n|-|a_1|)^{-1}` varying by `O(|ξ|/n)`; E4's band-ratio clause supplies `Cpre c^{1/3}2^{-1/3}√π v^{-1/2} ≈ combAmp Rdel`. ~600-900 lines. **This is the largest remaining piece and it is purely a design identity; not covered by E8cell and not by E7 as stated** (E7 gives the identity with `Ks`, `Fexact`, `tip`; its conversion to `combAmp` is not recorded anywhere).
+  (β) window bounds: `Pref/c ≥ c_*>0` on cell 1 and low cells (`Fexact ≥ c`, `e^{-3Ks/2}` bounded on `[χ'_1, ξ_*+1]`; `E_win` bounds from E7 give `exp(E_win) ≥ 1/2`).
+  (γ) negative-side bound A4.2 (`E4`, `E4b`, `etauReg_of_E1`, the Airy envelope `Ai'(-v)² ≤ C√v` for `E_odd`), 0.8-1.2k lines; `Ai'` envelope in `AiryEnvelope`.
+  (δ) cell assignment `n(v)`, `1 ≤ n ≤ N`, from zeros ordering and `airySite`/`deltaWKB`. ~150 lines.
+  Verdict: `E8cell` as stated is sufficient for the three comparisons *given* (α)-(δ); it is not circular (the Mid statement contains no `coshm1`-vs-`M` matching) and the TeX proof of (3) needs no further pointwise statement about `W`.
+
+## What was proved in this run (all with axiom guards [propext, Classical.choice, Quot.sound])
+* `UpperEstimatesA4.lean` (statements only: `AiryCell`, `AbaseWtip`, `cellRelErr`, `E8cellFirst/Low/Mid`, `E8cell`), built.
+* `UpperA4Window.lean`: `kappa_sigmaHat_chi1`, `v_ge_first` (A4.1: `|a_1|+d ≤ κσ̂(x)` on `[χ'_1, x_split]`), built.
+* `UpperA4Shell.lean`: `A4Core`, `A4Concl`, `a4_regionI_of_core : A4Core → A4Concl` (A4.0+A4.6: `t`→`x`, `C_1 = (2/3)(ξ_*+1)C_1^x`, the quantifier shape `∃R, ∀P0, ∃ n0^*, C_b, C_I^{low}, C_1, ∀P over P0 with P.n0=n0^*, C_b ≤ C_buf, C_I^{low} ≤ C_I, ∀D, ∃c_min…`), built.
+Remaining for `a4_regionI (h7 : E7) (hc : E8cell) : A4Core` : (α)-(δ) above plus the three cell comparisons (~3-4k lines); order: (δ), (β), (γ), cell 1, low cells, (α), Mid.

@@ -33,6 +33,26 @@ Paper I was not modified; nothing to rebuild.
 3. E7.5 exact splitting of `E` = (first-zero/Hadamard `Ai^2` part) + `Sm` + `sum Xi_k` (copy `combEK` algebra of Paper I Asm1, chart sigmaHat; `Xi_k := log Q_k - log((sigmaHat x - sigmaHat chi_k)^2 + epshat_k^2) - 2K(x,chi_k)`), then E7.7 pointwise pair estimates.
    Remark for the identity: after E7.4 the lobe/slit cases are uniform (`m = max(-tau,0)`); the factor `exp(-c 2 pi k m^{3/2})` must be matched with `tipE7`, `exp(-3/2 Ks)`, the Airy `Ai^2` exponent for `u=-kappa sigmaHat<0` hmm for lobe `u>0`: `Ai(u)^2 ~ exp(-4/3 u^{3/2})` equals `exp(-2 pi k c m^{3/2})`-type (tip identity `UpperA5Skeleton.tip_exponent_eq`).
 
+## 0c. Run 3 (commits 154bf9d3, dc207cc5, 5186b15a, d3349c03 on `lean-fiveu-e7`; each module built singly, guards ok, umbrella imports added, umbrella not built)
+| step | module | content |
+|---|---|---|
+| E7.5a | `UpperE7Pair` | `pairR`, `pairR_pos`, `continuous_pairR` (any widths 0<eps<=1/8, via `tprod_one_add_ne_zero_of_summable` + `Upper.Bump.blaschkePairQ_pos_of_eps` + `blaschkeT_pair_sub_one_le`); concrete `pairProdR P c`, `pairProdR_pos`, `continuous_pairProdR`, `BD_real` (`B_D = firstFac * pairProdR`, `u = Re Ee * (t r)` on all reals), `epsPrime_pos` (0<coshm1, 0<Mc' => 0<eps') |
+| E7.5b | `UpperE7WredA` | `uWKB_lt_airyZero` (N>=N0, k>N => uWKB k < a_N), `uWKB_anti`, `epsU_pos` (2<=k<=2N => 0<epsU, from eps'>0 and sigmaHat'>0 at chiTilde_k via `tauHat_deriv_quarter`+`tilde_derivs`) |
+| E7.5b | `UpperE7WredB` | `window_eq_neg_mul_pos'` (Paper I's lemma with hypothesis `(u-u_k)^2+eps_k^2>0` instead of `eps_k != 0`; needed because epsU=0 for k>2N), tail/tailExcept positivity |
+| E7.5b | `UpperE7Wred` | `wReal`, `Sred := -dslope wReal u1`, `tail_numer_pos`, `sred_spec`: Sred continuous on R, `0<Sred u` for `u>=a_N`, `wReal u = -(u-u1) Sred u` (u1 = a_1-d, |d|<=1/100; positivity AT u1 by local formula Sred = (dslope Ai a_1)^2 Re(tail)) |
+| E7.5c | `UpperE7Window` | `e7_E_window`: for c>=c1, eps'_k in (0,1/8], |d|<=1/100, xi*-r1<=lo<=xi*, **`ContinuousOn (tipE7 c) (Icc lo xsplit)` (hypothesis `htip`)**: there is a continuous `E : R -> R` with the exact (I) identity `uProf e^{cL} = prefE7 exp(tipE7 + E)` on [lo, xsplit]. `E = log(Num/Den) - tipE7`, `Num = Re Ee * Tred * pairProdR * e^{cL}`, `Den = A e^{-3Ks/2} B kappa kappa Sred(-kappa sigmahat) Fexact`. |
+
+**Sign remark (statement issue, harmless):** the Run-2 note wrote `Re Wtip(-kappa sigmahat x) = -kappa(sigmahat - sigmahat chi1) Wred` with Wred>0.  Correct: `Re Wtip = +kappa (sigmahat x - sigmahat chi1) * Sred(-kappa sigmahat x)`, `Sred>0` (W>0 for u<u1 i.e. x>chi1').
+Also: the Paper I positivity lemma needs eps_k != 0 for ALL k>1; for the tapered window eps_k = 0 for k>2N, so positivity of Wred holds only for `u > uWKB k` (k>2N), guaranteed on the window by `u >= a_N = -kappa sigmahat(xsplit)` and `uWKB_lt_airyZero` (needs N_split >= N0, c large).
+
+**Remaining for goal 2: `htip`.**  Prove `ContinuousOn (tipE7 c) (Icc lo xsplit)` i.e. continuity of `x -> deriv (fun y => langerK x y) xiStar` on `[xi*-r1, xsplit]` (through x = xi*).  Plan: x>xi*: explicit formula `deriv_langerK_xiStar` (UpperA5Skeleton), continuous there.  x in (xi*/2, 3xi*/2): `deriv_langerK_eq` (-L'(x-xi) - D'(x)/D(x) + H'(x+xi)) with `D(x)=langerD x xi` continuous (as in `continuousAt_langerK_xiStar`) and `D'(x) = deriv (langerD x) xi = hadInt (t*1) tau'' x xi` (`deriv_langerD_eq`, rho = x) = (substitute t->1-t) `hadInt (1-t) tau'' xi x`, continuous in x by `continuousOn_hadInt` (Special/LangerHadamard) on `ball xi (xi/2)`.  Take r1 := min(.., xi/4).  Then `e7Body_of_log_ratio` hypotheses `hid` is exactly `e7_E_window`'s conclusion.
+
+## 0d. Next steps after Run 3
+1. `htip` as above (module `UpperE7Tip`, ~120 lines), then `e7_log_ratio_continuous` is closed (state: E7.0 hypothesis `hE`, `hid`).
+2. **Hypotheses to discharge at assembly:** `0<epsPrime P c k` (k>=2) from E1 `0<coshm1` (clause of `e1`) + `UpperE1.invMc_le` (`0<Mc'(chiSh k)`) via `UpperE7.epsPrime_pos`; `epsPrime<=1/8` from E1 clause.
+3. E7.5 (the exact splitting of E = log(Num/Den) - tip into Hadamard Ai^2 part + Sm + sum Xi_k) is NOT needed for the shell (E is defined directly); it is needed only for (B1)-(B3) bounds.  Use pieces: Num/Den split by `uProf_potential_all` (Num side `Re Ee` replaced by `||F|| e^{-Re DPhi}`), `thetaPot_unified`, Fexact tip factor `exp(-3 pi k m^{1/2} psiDelta)` vs `Sred` Airy exponent (`UpperA5Skeleton.tip_exponent_eq` matches tipE7 = epsTip - |a1| lam/(kappa tau) for x>xi*).
+4. E7.7 pointwise pair estimates (unchanged from Run 2).
+
 ## 1. KEY REDUCTION (done, E7.0): E7 is a statement about ONE function `E_win`
 Only `Esm + Xi` enters the identity; the other clauses are bounds on `Esm`, `Xi`.  Take `Esm := E_win(ξ_*)` (a constant) and
 `Xi := E_win - E_win(ξ_*)`.  Then E7 at a point `(P,c,d,r_*)` follows from a *continuous* `E : ℝ → ℝ` with
@@ -95,3 +115,18 @@ Node closure (important, from E6): prove (I),(B2) at non-nodes `x ∉ {χ'_k}` (
 2. `UpperE7Lobe.lean` (E7.3): `EeBdry_modulus_identity_lobe` (copy of `EeBdry_modulus_identity` with `tendsto_zetaD_real`).
 3. Then E7.4 → E7.5 (algebra first, no estimates), then estimates E7.7 (pointwise) before the hard E7.6/E7.8.
 Before E7.5: re-read `remainder.tex` Step 2-3 (Paper I) for the exact `Ξ_k`, `Sm` normalisations and decide whether to reuse Paper I's `combEK_eq` verbatim by instantiating its *design* with `σ_k := σ̂(χ̃_k)` in a *rescaled* Langer chart (it is chart-agnostic algebra if `langerTau` is replaced by `tauHat`: check `CombToAiryAsm1` for uses of `langerTau` properties — if only monotonicity/bijectivity is used, generalise in place by a `Chart` structure; est. -500 lines).
+
+## 0e. Run 4 (commits 0b3ac532, then 3 more through 4909304c on `lean-fiveu-e7`; each module built singly, guards ok, umbrella imports added, umbrella not built)
+| step | module | content |
+|---|---|---|
+| E7.htip | `UpperE7Tip` | `hadInt_swap`, `continuousOn_derivD_xiStar` (D_y(x,xi*) = hadInt (1-t) tau'' xi* x on ball xi* (xi*/4)), `continuousAt_derivK_near/far` (near: `deriv_langerK_eq`; far x>xi*: `deriv_langerK_xiStar`), `continuousOn_derivK_xiStar`, **`continuousOn_tipE7 c : ContinuousOn (tipE7 c) (Ioi (3 xi*/4))`** (guarded) |
+| E7.5 | `UpperE7Window` (edited in place) | `e7_E_window` no longer has `htip`; `r1 := min(..., xi*/8)`; new top-level `numE7`, `denE7`, `Ewin := log(numE7/denE7) - tipE7`; conclusion has the extra conjunct `E x = Ewin P c d x` on the window |
+| E7.5a | `UpperE7Split` | `ewin_potential`: `Ewin = -Theta + lobeTerm + log Tred + log r - log A + 3/2 Ks - log B - 2 log kappa - log Sred(-kappa sigmahat) - tipE7` (Ee, F cancel via `EeExt_modulus_all`, `thetaPot_unified`); `lobeTerm := -c 2 pi k m^{3/2} + 3 pi k m^{1/2} psiDelta`; `pairR_split`, `pairQ`, `pairTail`, `pairProdR_split`, `log_pairProdR_split` (`log r = sum_{k=2}^{K+1} log Q_k + log tail_K`, tail>0) |
+| E7.5b | `UpperE7SplitWin` | `wPair`, `wTail`, `sred_split`: `Sred u = (Ai u/(u-a_1))^2 * prod_{k=2}^{K+1} wPair k u * wTail K u`, `wTail>0`, for u not an Airy zero, u != u_1 (hyp `wReal u = -(u-u1) Sred u` = `sred_spec`) |
+| E7.5c | `UpperE7SplitFinal` | `sHat`, `epsHat`, `XiPair k x := log Q_k - log((sigmahat x - sHat k)^2 + epsHat k^2) - 2 langerK x chiTilde_k`, `EsmK`, **`ewin_split : Ewin x = sum_{j<K} XiPair (j+2) x + EsmK K x`** (exact; the log((sigmahat-sHat)^2+epsHat^2) terms cancel). Hypotheses: x>0, Tred>0, Sred>0, uSite_k = -kappa sHat_k (2<=k<=K+1, from `uSite_eq_chart`), K+1<=2N, u not an Airy zero / != u_1, window positivity, `hSid`. |
+
+`EsmK K x` = `-Theta + lobeTerm + log Tred + log tail_K(comb) - log A + 3/2 Ks - log B - 2(K+1) log kappa - (2 log Ai(u) - 2 log(u-a_1) - 2 sum_{j<K} log(u-a_{j+2}) + log wTail_K(u)) + 2 sum_{j<K} langerK x chiTilde_{j+2} - tipE7`, `u = -kappa sigmahat x`.
+(B1)-(B3) now reduce to: bounds for `sum XiPair` (E7.7/E7.8; choose `K` ~ `M_x`-dependent or let K -> infinity via tail->1) and for `EsmK` (E7.6: Euler-Maclaurin of `2 sum langerK(x,chiTilde_k)` against `Theta`'s `2 int_1^inf realLogT(x, chiSh a) da` (`thetaPot_split`), the Hadamard `Ai^2` part against the tip/lobeTerm via `UpperA5Skeleton.tip_exponent_eq`, tails -> 1).
+No statement issue found.  Note `Ewin` is only meaningful (positive ratio) on `[xi*-r1, xsplit]`; outside `e7_E_window` clamps.
+
+**Next steps.**  (1) K -> infinity: `wTail K -> 1`? NO: `wTail K u -> 1` and `pairTail K -> 1` as K->infinity (`HasProd`), and `log(u-a_k)`, `langerK` sums diverge individually: the K-truncated form is the right one (Paper I `combEK_eq` style); choose K = N_split (window pairs exact there, `uSite_eq_chart`).  (2) E7.7: `XiPair` expansion from `blaschkePairQ_eq` (sinh/cosh form) vs `langerK` definition; needs `site_data3`-type E1 bounds.  (3) E7.6 smooth part (largest block).

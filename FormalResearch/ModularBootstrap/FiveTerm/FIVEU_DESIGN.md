@@ -211,7 +211,7 @@ rewrite (section 7) would cost 1-3k more. This refines the PLAN.md section 6 rul
 * Critical-path risk: all E4 work is conditional on `E0`, `E1`, `E2`, which have no owner. `E1` is upstream of `E2, E6, E7, E8`: start it next.
 * Shape risk: the order above asked for A4/A5 prototypes against draft `E4` before freezing. A4's need (one-sided `ΔI − M`) was adopted;
   A5's (`q_sub` against the `J_{3/2}` term, C14 (d)) has not been tested against the `Ẽ` clauses now being proved. Prototype A5 first.
-* Statement gaps: A4 cellwise floor (4.7 issue 1), A5 `E10` (issue 2), E1 should state `xsplit − ξ* → 0` (Lean derives it,
+* Statement gaps: A4 cellwise floor (4.7 issue 1, resolved by `E8cell`), A5 `E10` (issue 2), E1 should state `xsplit − ξ* → 0` (Lean derives it,
   `xsplit_lt_of_E1`, under `ν_0max ≤ r²/24`). The S3 boundary terms `F(P_0)` at the `Γ_Ai` junction are `O(c'^{-1}e^{-c' Im φ(P_0)})` and
   must be absorbed when the arcs are replaced by the full Airy line (S6); the TeX's `O(c'^{-3/2})` does not mention them.
 * Size: E4 with E4b/E4c is about 15k lines against the 3-5k estimate; scale the remaining estimates accordingly.
@@ -354,7 +354,9 @@ before `D`.
    product on every cell, `W(-v;d) = A_base(v)[sin²(πξ) + ½(cosh 2πη_n - 1)] e^{E_off(v)}` with `|E_off| ≤ C(λ n^{-1/3} + λ 1_{n ≤ 2n_0} + c'^{-1}log c')`
    (`ξ = p(v) - n` the Airy phase offset, `A_base` the equispaced-comb amplitude; proof of C13 (2)), for `n_0 < n ≤ N`, the cell-`n ≤ n_0` lower bounds
    `h_0e^{c'L} ≥ (c_dip/n_0) C_I² c'^{2/3} δ`, and the first-cell slope `h_0 e^{c'L} ≥ c_0 c'(u_1 - û)`. These are not derivable from `E7 + E8` as stated.
-   Statement to add (needs `A_base` defined through Lemma V/E of `Upper/Window`, not done: a judgement call on the form).
+   **Resolved** by the contract `UpperEstimatesA4.E8cell` (`E8cellFirst`, `E8cellLow`, `E8cellMid`; lead-reviewed). Cells are the intervals between
+   consecutive Airy-zero midpoints, `sin²(πξ)` is replaced exactly by `Ai(-v)²` and `A_base` by `v^{-1/2}/π` (the `M²` error `O(v^{-3})` is absorbed by
+   `n^{-2}`); the relative error carries the amended `n_0` and `N` terms and `|v-|a_n||n^{-2/3}`, which only weaken a lower bound.
 2. *(A5 blocker, missing)* C14 step (a) applies `cts:Wtip-local` with `A(u) = G_geo^full(x(u))`, `x(u) = τ̂^{-1}(-λu/κ)`, which needs a holomorphic extension of
    `G_geo^full = G_geo exp(-(|a_1|λ/κ)∂_y𝒦)` to `|u| ≤ R'` (`R' ≈ 4κ N^{2/3}`, i.e. `|τ| ≲ τ_0/2`), uniformly bounded, for **both signs of `u`**. `E0` exports
    only `Ψ_δ`; the extension of `F_even^exact` (even part of the analytic `log F_δ ∘ ζ_D`), of the kernel `𝒦(·, ξ_*)` (removable diagonal) and of the inverse of
