@@ -290,6 +290,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Site
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Curve
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Amp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Low
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Tau
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
