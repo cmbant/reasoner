@@ -146,3 +146,26 @@ On the window `x ∈ [χ'_1 + C^x_1 c^{-2}log c, x_split]`, `v = κσ̂(x) ≥ |
 * `UpperA4Window.lean`: `kappa_sigmaHat_chi1`, `v_ge_first` (A4.1: `|a_1|+d ≤ κσ̂(x)` on `[χ'_1, x_split]`), built.
 * `UpperA4Shell.lean`: `A4Core`, `A4Concl`, `a4_regionI_of_core : A4Core → A4Concl` (A4.0+A4.6: `t`→`x`, `C_1 = (2/3)(ξ_*+1)C_1^x`, the quantifier shape `∃R, ∀P0, ∃ n0^*, C_b, C_I^{low}, C_1, ∀P over P0 with P.n0=n0^*, C_b ≤ C_buf, C_I^{low} ≤ C_I, ∀D, ∃c_min…`), built.
 Remaining for `a4_regionI (h7 : E7) (hc : E8cell) : A4Core` : (α)-(δ) above plus the three cell comparisons (~3-4k lines); order: (δ), (β), (γ), cell 1, low cells, (α), Mid.
+
+# Run 3 (E8cellFirst, (δ), (β) pieces): branch `lean-fiveu-a4`
+Proved (guards [propext, Classical.choice, Quot.sound]; all modules build):
+* `UpperA4Prod.lean` (ns `UpperA4Prod`): `airy_ratio_lower` (`c_A (v-|a_1|)² ≤ Ai(-v)²` on `[|a_1|/2, (|a_1|+|a_2|)/2]`, `c_A ≤ Ai'(a_1)²`, via `dslope` + compactness), `tail_close` (`‖airyProdTail 1 u_k ε_k u - 1‖ ≤ exp S - 1` from summable factor deviations).
+* `UpperA4First.lean` (ns `UpperA4First`): `e8cellFirst : UniformEstBuf E8cellFirst` (proved from `site_data3` only; `C = max 1 (2/c_A)`, needs `|d| ≤ |a_1|/2`, `λ` small, both for `c ≥ c_0(D,P)`); helpers `wtip_first_pref`, `wtip_first_tail`, `wtip_first_ge`, `d_small`, `site_bound`, `betaF`, `Gc`, `Zsum`.
+  The statement is monotone in `C` for `v ≥ |a_1|+d`, so `UniformEstBuf.and` (UpperE8Shell) applies for the final `E8cell`.
+* `UpperA4Cell.lean` (δ): `cell_exists`, `kappa_sigmaHat_xsplit` (`κσ̂(x_split)=|a_N|`, from `UpperE1.mid_point`), `window_cell` (every `v ∈ [(|a_1|+|a_2|)/2, κσ̂(x_split)]` is in `AiryCell n`, `2 ≤ n ≤ N`).
+* `UpperA4Pref.lean` (β): `PrefA4` (E7 prefactor), `ewin_small` (`|E_sm+Ξ| ≤ C(c⁻¹+λ(1+|σ̂|)^{-1/2}) ⇒ ≤ log 2`), `e7_window_lower` (E7 identity ⇒ `½ PrefA4 Re W ≤ u e^{cL}` when `Re W ≥ 0`), `A4PrefLower` (statement only; open).
+NOT done: `E8cellLow`, `Pref/c ≥ c_*` (`A4PrefLower`), (γ).
+## Why `E8cellLow` is not elementary (for the lead)
+Statement: `C⁻¹/n0 · C_I² c^{-1/3} δ ≤ Re W(-v)`, `v` in cell `n`, `2 ≤ n ≤ n0`, `C` absolute (before `P`, i.e. independent of `n0`).  The proof needs
+ (L1) a *uniform in n* Airy cell bound `Ai(-v)² ≥ c n^{-1/3} (v-|a_n|)²` (true size `n^{1/3}`; only `n^{-1/3}` is needed since `ε_n² ≍ η_n² n^{-2/3}`).
+      Per-`n` compactness (as `airy_ratio_lower`) gives constants depending on `n`, hence on `n0`; uniformity needs either DLMF 9.7.9 (`airyAi_neg_asymptotic`, for `n ≥ n_1`, finite min below) or a Sturm comparison
+      (`w=Ai(-t)`, `w''=-tw`, compare with `sin(√v_R s)/√v_R` on a half-gap; needs `gap·√v_R ≤ 3π/2`, from `airyZero_gap_between`) — ≈ 250-400 lines;
+ (L2) `ε_n ≥ c η_n n^{-1/3}` (E1 jets: `epsU_eq`, `chiSh_jet`, as in `UpperE8C5CellLow` lines 229-260) — ≈ 150 lines;
+ (L3) the generic-branch product `∏_{k≥2} p_k(v) ≥ ½` *with the comb factors* (`p_k ≥ 1` for `k ≤ N`, defect sum for `k > N` at the point `v`, `|v-a_k| ≥ gap|k-n|/2`; `pi0_factor` is the node version) and the node branch at `v = |a_n|` (`airyWindowProd_at_airyZero_gt`) — ≈ 300 lines.
+ SUGGESTION (contract): let `E8cellLow` use the second constant `C'` (after `P`): `C'⁻¹ (C_I² c^{-1/3} δ) ≤ Re W`.  With `C'` allowed to depend on `n0`, (L1) becomes the per-`n` compactness already proved (`airy_ratio_lower` generalised to `a_n`, min over `2 ≤ n ≤ n0`),
+ and the TeX's `c_dip/n0` is only used through `C_I² ≥ 2 n0 C'_neg / c_dip`, which can absorb `C'` (it chooses `C_I` after `n0`, `C'` depends on `(P0, n0)`, but then `C'_neg`'s comparison needs `C'` independent of `C_I`: it IS independent of `C_I` only if the lower bound
+ is stated with `η_n²` rather than `C_I²…`; check).  This is a statement change, so left to the lead.
+## (β) note
+`Pref/c ≥ c_*` needs `Fexact ≥ c`, `e^{-3Ks/2} ≥ c`, `exp(-(|a_1|λ/κ)∂_y𝒦) ≥ c` on `[χ'_1, ξ_*+1]` uniformly in `δ=δ(c)`: only fixed-`δ` positivity/continuity is in `UpperE7Fexact`; `δ`-uniformity is not an E-clause (needs `F_δ → F_0` locally uniformly, i.e. a new input or the E4 band-ratio line).
+## Paper note
+C13 (3) cell-1 bullet: `v ≥ |a_1|+d` can be `< |a_1|` (for `d<0`); then `W(-v)` is at/left of the zero `a_1`, still `≥ c_0 (v-|a_1|-d)` (`Ai(-v)²/(v-|a_1|)² ≥ c_A` on `[|a_1|/2, mid]`, and `Ai'(a_1)² ≥ c_A` at the node): the TeX's interval `[|a_1|-1, ..]` should read `[|a_1|/2, ..]` or `|d|≤1` with `|a_1|>2`.
