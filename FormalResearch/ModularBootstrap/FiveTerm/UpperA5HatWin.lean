@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatAssembly
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJets
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatPw
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowChart
@@ -34,9 +35,9 @@ theorem window_remainder_window (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : U
       |deriv (fun y => 4 * π * Real.sqrt (2 * π / (3 * y)) * B1 (aOfX y)) x| ≤ K1 * M)
     {τ0 : ℝ} (hτ0 : 0 < τ0) {Cs : ℝ} (hCs0 : 0 ≤ Cs)
     (hcs : ∀ x ∈ Icc (xiStar - r0) (xiStar + r0), |CsubUp x| ≤ Cs)
-    (hcsc : ContinuousOn CsubUp (Icc (xiStar - r0) (xiStar + r0))) :
+    (hcsc : ContinuousOn CsubUp (Icc (xiStar - r0) (xiStar + r0))) {V1 : ℝ} (hV1 : 0 ≤ V1) :
     ∃ rg : ℝ, 0 < rg ∧ ∀ rs : ℝ, 0 < rs → rs ≤ rg → ∀ C Ct KC0 : ℝ, 1 ≤ C → 0 < Ct → 0 ≤ KC0 →
-      ∃ K c0 : ℝ, 0 ≤ K ∧ ∀ c : ℝ, c0 ≤ c → ∀ d : ℝ, ∀ Cpre B1 : ℝ → ℝ, ContDiff ℝ 1 Cpre → ContDiff ℝ 1 B1 →
+      ∃ K K2 c0 : ℝ, 0 ≤ K ∧ 0 ≤ K2 ∧ ∀ c : ℝ, c0 ≤ c → ∀ d : ℝ, ∀ Cpre B1 : ℝ → ℝ, ContDiff ℝ 1 Cpre → ContDiff ℝ 1 B1 →
         |Cpre xiStar| ≤ KC0 →
         (∀ x ∈ Icc (xiStar - rs) (xsplit P.toCutoffParams c),
           |deriv Cpre x| ≤ C ∧ |B1 (aOfX x)| + |deriv B1 (aOfX x)| ≤ C * c ^ (-(2 / 3) : ℝ)) →
@@ -61,21 +62,32 @@ theorem window_remainder_window (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : U
           |windowEtilde P c d Cpre B1 x| ≤
             C * (c ^ (-(2 / 3) : ℝ) *
                 Real.exp (-(|kappaComb * sigmaHat P.toCutoffParams c x| ^ (3 / 2 : ℝ) / C)) + c ^ (-(3 / 2) : ℝ))) →
-        IntervalIntegrable (fun x => windowPhysicalWeight c x * (-hhatProf P c d x * Real.exp (c * Lfun x)) -
-            windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) * gfin (kappaComb * sigmaHat P.toCutoffParams c x) +
-            windowPhysicalWeight c x * (Cpre x * c ^ (1 / 3 : ℝ) *
+        (IntervalIntegrable (fun x => windowPhysicalWeight c x * (-hhatProf P c d x * Real.exp (c * Lfun x)) -
+              windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) * gfin (kappaComb * sigmaHat P.toCutoffParams c x) +
+              windowPhysicalWeight c x * (Cpre x * c ^ (1 / 3 : ℝ) *
+                  Mker (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x)) -
+                CsubUp x * c ^ (-(1 / 3) : ℝ) *
+                  windowJ32Main (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x))))
+            volume (xiStar - rs) (xsplit P.toCutoffParams c) ∧
+          |∫ x in (xiStar - rs)..(xsplit P.toCutoffParams c),
+            (windowPhysicalWeight c x * (-hhatProf P c d x * Real.exp (c * Lfun x)) -
+              windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) * gfin (kappaComb * sigmaHat P.toCutoffParams c x) +
+              windowPhysicalWeight c x * (Cpre x * c ^ (1 / 3 : ℝ) *
+                  Mker (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x)) -
+                CsubUp x * c ^ (-(1 / 3) : ℝ) *
+                  windowJ32Main (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x))))| ≤
+            K * (c ^ (-(4 / 3) : ℝ) * Real.log c) ) ∧
+        (∀ x1 : ℝ, xiStar - rs ≤ x1 → x1 ≤ xsplit P.toCutoffParams c → 0 ≤ kappaComb * sigmaHat P.toCutoffParams c x1 →
+          kappaComb * sigmaHat P.toCutoffParams c x1 ≤ V1 →
+          |∫ x in (xiStar - rs)..x1, windowPhysicalWeight c x * (Cpre x * c ^ (1 / 3 : ℝ) *
                 Mker (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x)) -
               CsubUp x * c ^ (-(1 / 3) : ℝ) *
-                windowJ32Main (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x))))
+                windowJ32Main (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x)))| ≤
+            K2 * (c ^ (-(4 / 3) : ℝ) * Real.log c)) ∧
+        IntervalIntegrable (fun x => windowPhysicalWeight c x * (-hhatProf P c d x * Real.exp (c * Lfun x)))
           volume (xiStar - rs) (xsplit P.toCutoffParams c) ∧
-        |∫ x in (xiStar - rs)..(xsplit P.toCutoffParams c),
-          (windowPhysicalWeight c x * (-hhatProf P c d x * Real.exp (c * Lfun x)) -
-            windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) * gfin (kappaComb * sigmaHat P.toCutoffParams c x) +
-            windowPhysicalWeight c x * (Cpre x * c ^ (1 / 3 : ℝ) *
-                Mker (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x)) -
-              CsubUp x * c ^ (-(1 / 3) : ℝ) *
-                windowJ32Main (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x))))| ≤
-          K * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by
+        IntervalIntegrable (fun x => windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) *
+            gfin (kappaComb * sigmaHat P.toCutoffParams c x)) volume (xiStar - rs) (xsplit P.toCutoffParams c) := by
   obtain ⟨rgc, hrgc, hrgcξ, hchart⟩ := window_chart_bounds
   obtain ⟨ρ, hρ, hρξ, hvj⟩ := vprime_jets
   refine ⟨min (min rgc ρ) r0, lt_min (lt_min hrgc hρ) hr0, fun rs hrs hrsr C Ct KC0 hC hCt hKC0 => ?_⟩
@@ -108,7 +120,9 @@ theorem window_remainder_window (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : U
     (Cd := C) (Ka := Ka * C) (K1 := K1 * C) (Kv := Kv) (Tt := Ct) (tm := tm) (Vb := Vb) (Cs0 := Cs) (W := 2)
     (Kb := Kb) (Kl := Kl) (by linarith only [hC]) hApw hPd (by positivity) hC0 (by positivity) (by positivity)
     (by positivity) hCt.le (by positivity) (by positivity) hCs0 (by norm_num) (by positivity) (by positivity)
-  refine ⟨K, max (max (max (max c1p c1v) (max c1w c1x)) (max 3 ((3 * Tm + 1) ^ 3))) 1, hK0, ?_⟩
+  obtain ⟨K2, hK2, hTsm⟩ := T_small (Apw := Apw) (KC := KC) (Cs0 := Cs) (Tm := Tm) (V1 := V1) (μ := 4 * k0 / kappaComb)
+    hApw (by positivity) hCs0 (by positivity) hV1 (by positivity)
+  refine ⟨K, K2, max (max (max (max c1p c1v) (max c1w c1x)) (max 3 ((3 * Tm + 1) ^ 3))) 1, hK0, hK2, ?_⟩
   intro c hc d Cpre B1 hCpC hB1C hC0' hCB hrad hτC2 hτreg hτs hhat hE1 hE2
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨⟨hcp, hcv⟩, ⟨hcw, hcx⟩⟩, ⟨hc3, hcT⟩⟩, hc1⟩ := hc
@@ -310,10 +324,67 @@ theorem window_remainder_window (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : U
     hvhiV hvhiK hvloK (fun x hx => (hpwb x hx).1) (fun x hx => ⟨(hpwb x hx).2.1, (hpwb x hx).2.2⟩) hCpd hCpb hCsc hCsx
     (fun x hx => (hAad x hx).1) (fun x hx => ⟨(hAad x hx).2.1, (hAad x hx).2.2⟩) hτc hτd hτr
     (fun x hx => (hτb x hx).1) hτ' hXc hEt (fun x hx => hE1 x hx) (fun x hx => hE2 x hx)
-  refine assembly_of_remainder hlh hrem (fun x hx => ?_)
-  exact remainder_identity P.toCutoffParams x (windowPhysicalWeight c) Cpre CsubUp
-    (fun y => 4 * π * Real.sqrt (2 * π / (3 * y)) * B1 (aOfX y)) (fun x => tauReg P.toCutoffParams c (aOfX x))
-    (fun x => -hhatProf P c d x * Real.exp (c * Lfun x)) (windowEtilde P c d Cpre B1) (hEt x hx)
+  have hpwc : ContinuousOn (windowPhysicalWeight c) (Icc lo hi) := fun x hx =>
+    (hpwb x hx).1.continuousAt.continuousWithinAt
+  have hvc : ContinuousOn (fun x => kappaComb * sigmaHat P.toCutoffParams c x) (Icc lo hi) := fun x hx =>
+    ((hσ x hx).const_mul kappaComb).continuousAt.continuousWithinAt
+  have hmc : 0 < kappaComb / (4 * lam c) := by positivity
+  have hvmc : ∀ x ∈ Icc lo hi, kappaComb / (4 * lam c) ≤ kappaComb * deriv (sigmaHat P.toCutoffParams c) x := by
+    intro x hx
+    have := mul_le_mul_of_nonneg_left (hσm x hx) hκ.le
+    rw [show kappaComb / (4 * lam c) = kappaComb * (1 / (4 * lam c)) by ring]
+    exact this
+  have hvdc : ∀ x ∈ Icc lo hi, HasDerivAt (fun x => kappaComb * sigmaHat P.toCutoffParams c x)
+      (kappaComb * deriv (sigmaHat P.toCutoffParams c) x) x := fun x hx => (hσ x hx).const_mul kappaComb
+  obtain ⟨x0, hx0, hvx0, -⟩ := UpperA5HatRemainder.chart_x0 hlh hmc hvdc hvmc (by linarith only [hvlo])
+    (by linarith only [hvhi1])
+  have hsmc := UpperA5HatDom.chart_mono (lo := lo) (hi := hi) hmc hvdc hvmc
+  have hlowc := UpperA5HatAssembly.v_lower hvdc hvmc hx0 hvx0
+  have hnegc : ∀ x ∈ Icc lo x0, kappaComb * sigmaHat P.toCutoffParams c x ≤ 0 := by
+    intro x hx
+    have := hsmc.monotoneOn ⟨hx.1, hx.2.trans hx0.2⟩ hx0 hx.2
+    linarith only [this, hvx0]
+  have hc13p : 0 < c ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hc0 _
+  have hLc' : L * c ^ (1 / 3 : ℝ) = 1 := by rw [hLdef, ← Real.rpow_add hc0]; norm_num
+  have hLgi : IntervalIntegrable (fun x => windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) *
+      gfin (kappaComb * sigmaHat P.toCutoffParams c x)) volume lo hi := by
+    refine UpperA5HatComb.lg_integrable (u := fun x => windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ))
+      (Bu := Apw * KC) hx0.1 hx0.2 hmc hvc
+      (((hpwc.mul hCpC.continuous.continuousOn).mul continuousOn_const)) hlowc hnegc (fun x hx => ?_)
+    have h1 := (hpwb x hx).2.1
+    have h2 := (hCpb x hx).1
+    have hKC0' : 0 ≤ KC := by rw [hKC]; positivity
+    rw [abs_mul, abs_mul, abs_of_pos hc13p]
+    calc |windowPhysicalWeight c x| * |Cpre x| * c ^ (1 / 3 : ℝ) ≤ (Apw * L) * KC * c ^ (1 / 3 : ℝ) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul h1 h2 (abs_nonneg _) (by positivity)) hc13p.le
+      _ = Apw * KC * (L * c ^ (1 / 3 : ℝ)) := by ring
+      _ = Apw * KC := by rw [hLc', mul_one]
+  have hhXi : IntervalIntegrable (fun x => windowPhysicalWeight c x * (-hhatProf P c d x * Real.exp (c * Lfun x)))
+      volume lo hi := (hpwc.mul hXc).intervalIntegrable_of_Icc hlh
+  refine ⟨assembly_of_remainder hlh hrem (fun x hx => ?_), fun x1 hlx1 hx1h hv0 hv1 => ?_, hhXi, hLgi⟩
+  · exact remainder_identity P.toCutoffParams x (windowPhysicalWeight c) Cpre CsubUp
+      (fun y => 4 * π * Real.sqrt (2 * π / (3 * y)) * B1 (aOfX y)) (fun x => tauReg P.toCutoffParams c (aOfX x))
+      (fun x => -hhatProf P c d x * Real.exp (c * Lfun x)) (windowEtilde P c d Cpre B1) (hEt x hx)
+  · have hsub : ∀ x ∈ Icc lo x1, x ∈ Icc lo hi := fun x hx => ⟨hx.1, hx.2.trans hx1h⟩
+    exact hTsm (c := c) (lo := lo) (xT := x1) hc3 hlx1 (fun x => kappaComb * sigmaHat P.toCutoffParams c x)
+      (fun x => kappaComb * deriv (sigmaHat P.toCutoffParams c) x) (windowPhysicalWeight c) Cpre CsubUp
+      (fun x => tauReg P.toCutoffParams c (aOfX x))
+      (fun x hx => ((hσ x (hsub x hx)).const_mul kappaComb))
+      (fun x hx => by
+        have h1 := mul_le_mul_of_nonneg_left (hσm x (hsub x hx))
+          (show 0 ≤ 4 * k0 / kappaComb * c ^ (-(2 / 3) : ℝ) * kappaComb by positivity)
+        have h2 : 4 * k0 / kappaComb * c ^ (-(2 / 3) : ℝ) * kappaComb * (1 / (4 * lam c)) = 1 := by
+          rw [hlam]
+          have : c ^ (-(2 / 3) : ℝ) ≠ 0 := by positivity
+          have : k0 ≠ 0 := hk0p.ne'
+          have := hκ.ne'
+          field_simp
+        have h3 : 4 * k0 / kappaComb * c ^ (-(2 / 3) : ℝ) * kappaComb * deriv (sigmaHat P.toCutoffParams c) x =
+            4 * k0 / kappaComb * c ^ (-(2 / 3) : ℝ) * (kappaComb * deriv (sigmaHat P.toCutoffParams c) x) := by ring
+        linarith only [h1, h2, h3])
+      (by linarith only [hvlo]) hv0 hv1 (fun x hx => (hpwb x (hsub x hx)).2.1)
+      (fun x hx => (hCpb x (hsub x hx)).1) (fun x hx => hCsx x (hsub x hx))
+      (fun x hx => ⟨(hτr x (hsub x hx)).1, (hτb x (hsub x hx)).2⟩)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatWin.window_remainder_window' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

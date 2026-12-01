@@ -61,11 +61,11 @@ theorem chi1_le_of_sigma (P0 : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c 
 #guard_msgs (whitespace := lax) in
 #print axioms chi1_le_of_sigma
 
-theorem chi1_le_chiTilde (P : UpperParams) {τ0 a0 rs C C' : ℝ} : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+theorem chi1_le_chiTilde (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ {τ0 a0 rs C C' : ℝ} (d : ℝ), |d| ≤ 1 / 100 →
     ∀ T : ℝ, 2 ≤ T → T ≤ (Nsplit P.toCutoffParams c : ℝ) → SiteModelOut τ0 a0 rs C C' P c d →
     xiStar < chiTilde P.toCutoffParams c T → chi1 P.toCutoffParams c d ≤ chiTilde P.toCutoffParams c T := by
   obtain ⟨c1, hc1, h⟩ := chi1_le_of_sigma P.toCutoffParams
-  refine ⟨c1, hc1, fun c hc d hd T hT hTN hout hξ => ?_⟩
+  refine ⟨c1, hc1, fun c hc τ0 a0 rs C C' d hd T hT hTN hout hξ => ?_⟩
   obtain ⟨_, _, _, _, _, _, _, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hch17, -⟩ := hout
   refine h c hc d hd _ hξ ?_
   rw [(hch17 T hT hTN).2.2.1]

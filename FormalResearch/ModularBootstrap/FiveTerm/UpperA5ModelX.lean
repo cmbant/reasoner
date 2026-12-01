@@ -65,6 +65,8 @@ theorem jr_aesm (P : CutoffParams) (c : ℝ) {T N : ℝ} (hT : 1 ≤ T)
 
 theorem model_to_x {τ0 : ℝ} (hτ0 : 0 < τ0) (a0 : ℝ) (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) :
     ∃ T1 K c0 : ℝ, 2 ≤ T1 ∧ 0 ≤ K ∧ ∀ c : ℝ, c0 ≤ c → ∀ rs C C' d : ℝ, SiteModelOut τ0 a0 rs C C' P c d →
+      IntervalIntegrable (Gx P.toCutoffParams c) volume (chiTilde P.toCutoffParams c T1)
+        (chiTilde P.toCutoffParams c (Nsplit P.toCutoffParams c : ℝ)) ∧
       |∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c),
           windowCombWeight P.toCutoffParams c (chiTilde P.toCutoffParams c n) * Pi0 P c n -
         ∫ x in chiTilde P.toCutoffParams c T1..chiTilde P.toCutoffParams c (Nsplit P.toCutoffParams c : ℝ),
@@ -138,6 +140,20 @@ theorem model_to_x {τ0 : ℝ} (hτ0 : 0 < τ0) (a0 : ℝ) (P : UpperParams) (h�
     (hmain t (by linarith only [ht.1, hT12]) ht.2).1
   have hA1 : 0 ≤ 2000 * CΨ / (c * lam c) := by positivity
   obtain ⟨heint, hEle⟩ := e_integral (A2 := 2 * M / c) hA1 hCa.le (by linarith only [hT12]) hT1N
+  have hGint := cov_integrable hT1N (f := chiTilde P.toCutoffParams c)
+    (f' := fun t => (t1 (chiTilde P.toCutoffParams c t))⁻¹ * (lam c * airySite1 t))
+    (G := Gx P.toCutoffParams c) (m := Gmodel P.toCutoffParams c)
+    (J := fun t => Jraw c (langerTau (chiTilde P.toCutoffParams c t)) (deriv langerTau (chiTilde P.toCutoffParams c t))
+      (deriv (tauHat P.toCutoffParams c) (chiTilde P.toCutoffParams c t)) (airySite t) (airySite1 t)) (B := C * (C' * ε))
+    (fun t ht => (hmain t (by linarith only [ht.1, hT12]) ht.2).2.2)
+    (fun t ht => (hpt t (Ioo_subset_Icc_self ht)).1)
+    (fun t ht => by
+      have := (hpt t ht).2.1
+      simp only [hder _ (hxs t ht)]; exact this)
+    (fun t ht => by
+      have := (hpt t ht).2.2.1
+      simp only [hder _ (hxs t ht)]; exact this)
+    hGc (jr_aesm P.toCutoffParams c (by linarith only [hT12]) hxs hχc) hflat
   have hcov := cov_abstract hT1N (f := chiTilde P.toCutoffParams c)
     (f' := fun t => (t1 (chiTilde P.toCutoffParams c t))⁻¹ * (lam c * airySite1 t))
     (G := Gx P.toCutoffParams c) (m := Gmodel P.toCutoffParams c)
@@ -181,7 +197,7 @@ theorem model_to_x {τ0 : ℝ} (hτ0 : 0 < τ0) (a0 : ℝ) (P : UpperParams) (h�
     (∫ t in T1..N, Gmodel P.toCutoffParams c t)
     (∫ x in chiTilde P.toCutoffParams c T1..chiTilde P.toCutoffParams c N, Gx P.toCutoffParams c x)
   have e1 : (C' + (T1 - 1) * (C * C')) * ε + 2 * (C * (C' * ε)) * K0 = (C' + (T1 - 1 + 2 * K0) * (C * C')) * ε := by ring
-  linarith only [key, hcut, hcov, hfin, e1]
+  exact ⟨hGint, by linarith only [key, hcut, hcov, hfin, e1]⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelX.model_to_x' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
