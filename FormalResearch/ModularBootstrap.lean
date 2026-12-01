@@ -470,6 +470,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7LangerJoint
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKDeriv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceTau
+public import FormalResearch.Special.AiryTailMidpoint
+public import FormalResearch.Special.AiryZeroTailCompare
+public import FormalResearch.Special.AiryCellPotential
+public import FormalResearch.Special.AiryLogDerivTail
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailCauchy
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
