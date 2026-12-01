@@ -80,10 +80,13 @@ lemma mid_mono : ∀ rs C C' D D' (P : UpperParams) c d, 1 ≤ c → 1 ≤ C →
 
 /-- **`E8cell`**: the pointwise cell floor of the Region-I window. -/
 theorem e8cell : E8cell :=
-  (UpperA4First.e8cellFirst.and (UpperA4LowShell.e8cellLow.and UpperA4MidShell.e8cellMid
-    (fun rs C C' D D' P c d _ => low_mono rs C C' D D' P c d) (fun rs C C' D D' P c d _ => mid_mono rs C C' D D' P c d)) 
-    first_mono (fun rs C C' D D' P c d hc hC hCD hC' hCD' h =>
-      ⟨low_mono rs C C' D D' P c d hc hC hCD hC' hCD' h.1, mid_mono rs C C' D D' P c d hc hC hCD hC' hCD' h.2⟩))
+  UniformEstBuf.and UpperA4First.e8cellFirst
+    (UniformEstBuf.and UpperA4LowShell.e8cellLow UpperA4MidShell.e8cellMid
+      (fun rs C C' D D' P c d => low_mono rs C C' D D' P c d)
+      (fun rs C C' D D' P c d => mid_mono rs C C' D D' P c d))
+    (fun rs C C' D D' P c d => first_mono rs C C' D D' P c d)
+    (fun rs C C' D D' P c d hc hC hCD hC' hCD' h =>
+      ⟨low_mono rs C C' D D' P c d hc hC hCD hC' hCD' h.1, mid_mono rs C C' D D' P c d hc hC hCD hC' hCD' h.2⟩)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell8.e8cell' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
