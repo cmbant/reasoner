@@ -289,6 +289,25 @@ So the contract's pointwise clause `|Xi| <= C(lam(1+|sigmaHat|)^{-1/2} + 1/c)` i
 **What is left of `hb3` / E7 (precise next steps).**
 (a) `xiDet_nearsite_env`: `|Ξ_n(x)| ≤ C(ε'²+ε'²/(|d|+ε'))` for `x` in the cell, from `xiDet_site_le` + `xiDet_central`. (b) `nearSite_int`: `∫_{cell n} ‖W‖ N σ̂' ≤ C(λ²/n + λ^{5/2} n^{-2/3})` (uses `wtip_near_site`, `nearSite_B_bound`, `uSite_eq_chart`, `tilde_derivs` for `σ̂' ≲ 1/λ`), then sum over cells `2..N` via `intervalIntegral.sum_integral_adjacent_intervals`. (c) DONE (commit after c4588b17): `UpperE7LobeInt`: `lobe_integral_clause` (`G ≤ Cg(a-σ)^{-3/2}σ'`, `1 ≤ a-σ` ⇒ `∫ G ≤ 2Cg`) and `wtip_env_lobe` (`‖W(-κσ)‖(1+|σ|) ≤ Cg'(1+|σ|)^{-3/2}`, σ ≤ 0); remaining for the lobe: instantiate with `a = 1+1/κ`, `G = W·Aλ²(1+|σ|)·σ'`, `(a-σ) ≤ a(1+|σ|)`. (d) assembly `hb3` = lobe + right via `integral_clause_split` (ae-variant) using `xiDet_diff_lobe`/`xiDet_diff_sigma`, `σ̂(xsplit) ≲ c^{2/3}` (`kappa_sigmaHat_xsplit`), `λ² log(1+σ̂X) ≲ c^{-4/3}log c`, `B c^{-5/3}√(σ̂X) ≲ c^{-4/3}`; export `ξ* ∉ Z` from `e7_assembly`; `e7Body_of_esm`; (e) E7.6 (`Esm`, plan (i) above).
 
+### Run 18 (E7.6 status; commits db479b85 + follow-up on `lean-fiveu-e7`; modules built singly, guards ok, umbrella imports added, umbrella not built)
+**CONTRACT ISSUE FOUND: `Esm6` as stated in run 17 was FALSE.**  `Esm2` is built from Lean `Real.log`, so at every `x` of the window with `-κσ̂(x) = a_k`
+the terms `2 log Ai(u)` and `-2 log(u-a_k)` are both junk `0`; the true combination tends to `2 log|Ai'(a_k)| ≠ 0` there (also `GPair` at sites).
+`Esm2` has removable jumps at the (always existing, by IVT) points of `Z`, so no continuous `Esm` equals `Esm2` on the whole window.  Fix (done):
+`Bad7 P c x` := (`-κσ̂(x)` is an Airy zero `a_k`, `k ≥ 1`) or (`x = χ̃_m`, `2 ≤ m ≤ N`); `e7_assembly` now takes `Esm = Esm2` only off `Bad7` and exports
+`x ∉ Z → ¬Bad7 x` (`hnb`).  `Esm6 ρ₂ P Ce` (BodyEsm) has the radius `ρ₂` as a parameter, `e7Body_of_esm` takes `ρ₂ > 0` before `P` (so `Esm6` can use an
+absolute radius `∃ ρ₂ > 0, ∀ P Ce, Esm6 ρ₂ P Ce`; the other radii `ρa, ρb, ρh, r1, ρg` in `e7Body_of_esm` are still per-P: to be uniformised, root `tauHat_lip`).
+| module | content |
+|---|---|
+| `UpperE7C1Ext` | `exists_contDiff_one_of_hasDerivWithinAt_Icc`: Taylor/clamp `C¹` extension from `Icc lo hi` (`c1Ext`), `g = f`, `deriv g = D` on `Icc`. |
+| `UpperE7EsmWin` | `Esm2Win ρ₂ P Ce` (continuous extension `G` of `Esm2` over `Bad7`, one-sided derivative `D` continuous on the window, `|G|+|D| ≤ C₂/c`); `esm6_of_win`; **`e7Body_of_win`** = `e7Body_of_esm` with `Esm2Win`.  So E7.6 reduces to `Esm2Win`. |
+| `UpperE7EulerMac` | `em_cell_C1` (midpoint remainder for value AND `x`-derivative of `F(x,j) - ∫_cell F(x,a)da`, differentiation under the integral), `em_sum_C1` (sum over cells `m+i`, `i<K`, `∫_{m-1/2}^{m+K-1/2}`, bounds `Σβ/12`, `Σβ'/12`). |
+**What is left: `Esm2Win`** (not started beyond the above).  Esm2 = `-Θ + lobeTerm + log Tred + log pairTail - ... + 2Σ langerK - tipE7 + ΣGPair`, with ~1e2-size
+cancelling pieces; even differentiability of the continuous extension across `Bad7` needs the Hadamard factorisation of `Ai` (removable singularities
+`2 log Ai(u) - 2 log(u-a_k)`) and `GPair` analytic across sites.  Steps: (1) `x`-derivative of every term (thetaPot via `thetaPot_unified` closed form; `pairTail`, `wTail`
+via locally uniform products; `langerK` smooth across the diagonal: Paper I `LangerKernelDeriv`); (2) `em_sum_C1` for `F(x,a) = langerK(x, χ̃(a))` against the
+integral form of `Θ` (change of variables `y = χ(a)`, `Mc(χ(a)) = a`) incl. `∂_a²` bounds from `tilde_derivs`; (3) Hadamard Airy part vs `tip_exponent_eq`, `airyZero_linear_moment`;
+(4) tails `k > 2N`, `GPair` sum by `em_sum_C1`.  Est. 2000+ lines; the junk-value issue means every statement must be about the extension `G`, not `Esm2`.
+
 ### Run 17 (commits ba1a5d42, e83c93d3, a1d89378, 61bd053b, 63f47fcc on `lean-fiveu-e7`; every module built singly, guards ok, umbrella imports added, umbrella not built)
 | step | module | content |
 |---|---|---|
