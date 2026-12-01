@@ -31,8 +31,8 @@ lemma abs_log_div_le {y c : ℝ} (hy : 0 < y) (hc : 3 ≤ c) :
   rw [abs_of_nonneg (by linarith : 0 ≤ Real.log c)] at h1
   nlinarith only [h1, hG, abs_nonneg (Real.log y)]
 
-theorem rhs_bound {κ Ce A0 Lm : ℝ} (hκ : 0 < κ) (hCe : 0 < Ce) (hA0 : 0 < A0) (hLm : 0 ≤ Lm) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ c a0 a1 ρ0 D : ℝ, 3 ≤ c → a1 - a0 ≤ Lm * c → 0 ≤ a1 - a0 → a1 - a0 ≤ 16 * ρ0 → 0 < ρ0 →
+theorem rhs_bound {κ Ce A0 Lm : ℝ} (hκ : 0 < κ) (hCe : 0 < Ce) (hA0 : 0 < A0) (hLm : 0 ≤ Lm) (Λ : ℝ) (hΛ : 0 ≤ Λ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ c a0 a1 ρ0 D : ℝ, 3 ≤ c → a1 - a0 ≤ Lm * c → 0 ≤ a1 - a0 → a1 - a0 ≤ Λ * ρ0 → 0 < ρ0 →
       0 ≤ D → D ≤ 2 * (Ce / c) →
       4 * (2 * (Ce / c) / κ) * Real.log (1 + (a1 - a0) / (2 * (Ce / c) / κ)) +
         2 * (2 * (Ce / c) / κ) * (a1 - a0) / ρ0 +
@@ -46,8 +46,8 @@ theorem rhs_bound {κ Ce A0 Lm : ℝ} (hκ : 0 < κ) (hCe : 0 < Ce) (hA0 : 0 < A
   set M3 : ℝ := |Real.log B| + 1 with hM3
   set M4 : ℝ := |Real.log (3 / 2 * B)| + 1 with hM4
   have hL : 0 ≤ π + xiStar⁻¹ := by have := xiStar_pos; positivity
-  refine ⟨4 * B * M1 + 32 * B + 2 * B * (M2 + 1 + M3) + 3 * B * (M2 + 1 + M4) + (π + xiStar⁻¹) * 2 * Ce, by positivity, ?_⟩
-  intro c a0 a1 ρ0 D hc hLc hL0 h16 hρ0 hD0 hD
+  refine ⟨4 * B * M1 + 2 * Λ * B + 2 * B * (M2 + 1 + M3) + 3 * B * (M2 + 1 + M4) + (π + xiStar⁻¹) * 2 * Ce, by positivity, ?_⟩
+  intro c a0 a1 ρ0 D hc hLc hL0 hΛρ hρ0 hD0 hD
   have hG := one_le_log_of_three hc
   have hc0 : 0 < c := by linarith
   have hr1 : 2 * (Ce / c) / κ = B / c := by rw [hB]; field_simp
@@ -80,14 +80,14 @@ theorem rhs_bound {κ Ce A0 Lm : ℝ} (hκ : 0 < κ) (hCe : 0 < Ce) (hA0 : 0 < A
           mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = 4 * B * M1 * (Real.log c / c) := by ring
   -- T2
-  have t2 : 2 * (B / c) * (a1 - a0) / ρ0 ≤ 32 * B * (Real.log c / c) := by
-    have h1 : (a1 - a0) / ρ0 ≤ 16 := by rw [div_le_iff₀ hρ0]; linarith
+  have t2 : 2 * (B / c) * (a1 - a0) / ρ0 ≤ 2 * Λ * B * (Real.log c / c) := by
+    have h1 : (a1 - a0) / ρ0 ≤ Λ := by rw [div_le_iff₀ hρ0]; linarith only [hΛρ]
     calc 2 * (B / c) * (a1 - a0) / ρ0 = 2 * (B / c) * ((a1 - a0) / ρ0) := by ring
-      _ ≤ 2 * (B / c) * 16 := mul_le_mul_of_nonneg_left h1 (by positivity)
-      _ = 32 * B * (1 / c) := by ring
-      _ ≤ 32 * B * (Real.log c / c) := by
+      _ ≤ 2 * (B / c) * Λ := mul_le_mul_of_nonneg_left h1 (by positivity)
+      _ = 2 * Λ * B * (1 / c) := by ring
+      _ ≤ 2 * Λ * B * (Real.log c / c) := by
           have : 1 / c ≤ Real.log c / c := div_le_div_of_nonneg_right hG hc0.le
-          nlinarith only [this, hB0]
+          nlinarith only [this, mul_nonneg hΛ hB0.le]
   have lA : |Real.log (κ * (A0 / c))| ≤ M2 * Real.log c := by
     rw [← mul_div_assoc]; exact abs_log_div_le (by positivity) hc
   have lB : |Real.log (B / c)| ≤ M3 * Real.log c := abs_log_div_le hB0 hc
