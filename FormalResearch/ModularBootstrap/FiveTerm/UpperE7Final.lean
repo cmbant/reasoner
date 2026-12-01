@@ -1,6 +1,8 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7BodyEsm
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif7
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EsmWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Site
@@ -19,14 +21,11 @@ The range `R` is the merge of the ranges of `E1`, `site_data3`, `E8` and of the 
 of `E7` is `1`; the second is the constant `C` of the body hypothesis; `d`-smallness `|d| ≤ 1/100` follows from `|d| ≤ D c^{-4/3} log c`
 for `c` large (`e7_dlim`).
 
-Two inputs are explicit hypotheses:
+One input is an explicit hypothesis: `hS`, E7.6 in the shape of `Esm6` at one absolute radius `ρ₂ > 0`, for all `P` with
+`P.ν0 ≤ νS` and all `Ce`.  The window radius is uniform in `P` by `e7Body_of_esm_unif`.  `e7_of_win` is the same with
+`Esm2Win` (via `esm6_of_win`).
 
-* `hS : ∀ P Ce, Esm6 ρ₂ P Ce` (E7.6, in the shape of `Esm6`, quantified over all `P` and `Ce`; the E7.6 agent may restrict it to the range);
-* `hBody` (an `e7Body_of_esm` with the radius `rs` prescribed).  `e7Body_of_esm` gives `∃ rs` for each `P`, and the window radius
-  `rs` it returns depends on `P` through the sub-lemmas' radii `ρ_i(P)`; the shell `E7` needs `E7Body rs` at the `rs` it is given,
-  for all `rs ≤ r0`.  That uniformity in `P` is not in `e7Body_of_esm` and is stated here as `hBody`.
-
-Class: proved modulo `hS` and `hBody`.
+Class: proved modulo `hS`.
 -/
 
 @[expose] public section
@@ -75,31 +74,26 @@ lemma e7_dlim {D : ℝ} (hD : 0 < D) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c
 
 /-- **`E7` from `Esm6`.**  `hS` is the E7.6 input in the shape of `Esm6`; `hBody` is `e7Body_of_esm` with the window radius
 prescribed (see the module docstring). -/
-theorem e7_of_esm6 (ρ₂ : ℝ)
-    (hS : ∀ (P : UpperParams) (Ce : ℝ), Esm6 ρ₂ P Ce)
-    (hBody : ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∃ r0' : ℝ, 0 < r0' ∧
-      ∀ rs : ℝ, 0 < rs → rs ≤ r0' → ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI →
-        ∀ Ce Cs Cwe : ℝ, 0 ≤ Cs → 0 ≤ Cwe → Esm6 ρ₂ P Ce →
-          ∃ C c0 : ℝ, 0 ≤ C ∧ 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → HeightHyps P Ce c →
-            (∀ k : ℕ, 2 ≤ k → |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
-            ∀ d : ℝ, |d| ≤ 1 / 100 →
-              (∀ u : ℂ, ‖Wtip P c d u‖ ≤ Cwe * (1 + ‖u‖) ^ (-(3 / 2) : ℝ) * airyEnv u) → E7Body rs C P c d) :
-    E7 := by
-  obtain ⟨νs, hνs, Km, r0', hr0', hB⟩ := hBody
+theorem e7_of_esm6 (ρ₂ νS : ℝ) (hρ₂ : 0 < ρ₂) (hνS : 0 < νS)
+    (hS : ∀ P : UpperParams, P.ν0 ≤ νS → ∀ Ce : ℝ, Esm6 ρ₂ P Ce) : E7 := by
+  obtain ⟨νs, hνs, -, Km, r0', hr0', -, hB⟩ := e7Body_of_esm_unif
   obtain ⟨r1, hr1, H1⟩ := UpperE1.e1
   obtain ⟨r2, hr2, H2⟩ := UpperE8.site_data3
   obtain ⟨r3, hr3, H3⟩ := UpperE8.e8_final
   rw [e7_iff]
-  refine ⟨min (min r1 r2) (min r3 r0'), lt_min (lt_min hr1 hr2) (lt_min hr3 hr0'), fun rs hrs hrsr => ?_⟩
+  refine ⟨min (min r1 r2) (min r3 (min r0' ρ₂)), lt_min (lt_min hr1 hr2) (lt_min hr3 (lt_min hr0' hρ₂)),
+    fun rs hrs hrsr => ?_⟩
   have hrs1 : rs ≤ r1 := hrsr.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hrs2 : rs ≤ r2 := hrsr.trans ((min_le_left _ _).trans (min_le_right _ _))
   have hrs3 : rs ≤ r3 := hrsr.trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hrs0 : rs ≤ r0' := hrsr.trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hrs0 : rs ≤ r0' := hrsr.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have hrsρ : rs ≤ ρ₂ := hrsr.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
   obtain ⟨R1, hR1, K1⟩ := H1 rs hrs hrs1
   obtain ⟨R2, hR2, K2⟩ := H2 rs hrs hrs2
   obtain ⟨R3, hR3, K3⟩ := H3 rs hrs hrs3
-  let Rb : ParamRange := ⟨νs, Km, 8, 0⟩
-  refine ⟨e7Merge (e7Merge R1 R2) (e7Merge R3 Rb), lt_min (lt_min hR1 hR2) (lt_min hR3 hνs), fun P0 hP0 => ?_⟩
+  let Rb : ParamRange := ⟨min νs νS, Km, 8, 0⟩
+  refine ⟨e7Merge (e7Merge R1 R2) (e7Merge R3 Rb), lt_min (lt_min hR1 hR2) (lt_min hR3 (lt_min hνs hνS)),
+    fun P0 hP0 => ?_⟩
   obtain ⟨h12, h3b⟩ := e7Merge_ok0 hP0
   obtain ⟨h1, h2⟩ := e7Merge_ok0 h12
   obtain ⟨h3, -⟩ := e7Merge_ok0 h3b
@@ -111,8 +105,8 @@ theorem e7_of_esm6 (ρ₂ : ℝ)
   obtain ⟨hq1, hq2⟩ := e7Merge_ok hq12
   obtain ⟨hq3, hqb⟩ := e7Merge_ok hq3b
   obtain ⟨⟨hν, hK⟩, hCI, -⟩ := hqb
-  obtain ⟨CB, c0B, hCB, -, hBc⟩ := hB rs hrs hrs0 P hν hK hCI C1 C2 C3 (by linarith only [hC2])
-    (by linarith only [hC3]) (hS P C1)
+  obtain ⟨CB, c0B, hCB, -, hBc⟩ := hB P (hν.trans (min_le_left _ _)) hK hCI C1 C2 C3 (by linarith only [hC2])
+    (by linarith only [hC3]) rs hrs hrs0 ⟨ρ₂, hrsρ, hS P (hν.trans (min_le_right _ _)) C1⟩
   obtain ⟨_, -, K3D⟩ := K3' P hPm hq3
   refine ⟨CB, hCB, fun D hD => ?_⟩
   obtain ⟨c1, hc1⟩ := K1' P hPm hq1 D hD
@@ -136,5 +130,14 @@ theorem e7_of_esm6 (ρ₂ : ℝ)
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.e7_of_esm6' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms e7_of_esm6
+
+/-- **`E7` from `Esm2Win`** at one absolute radius (E7.6 in its working form). -/
+theorem e7_of_win (ρ₂ νS : ℝ) (hρ₂ : 0 < ρ₂) (hνS : 0 < νS)
+    (hS : ∀ P : UpperParams, P.ν0 ≤ νS → ∀ Ce : ℝ, Esm2Win ρ₂ P Ce) : E7 :=
+  e7_of_esm6 ρ₂ νS hρ₂ hνS fun P hP Ce => esm6_of_win (hS P hP Ce)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.e7_of_win' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e7_of_win
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
