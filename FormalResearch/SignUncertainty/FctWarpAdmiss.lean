@@ -747,8 +747,8 @@ lemma SplittingData.corner {Φ : ℂ → ℂ} (hΦ : SplittingData Φ) :
 /-- `D_{τ₁}` satisfies `CompData` for large `c` (`fct:comp-D`: `differentiableOn_stripCompG`, `continuousOn_stripCompGExt`,
 `stripCompGExt_one_sub`, `fct_comp_D_part1`). -/
 theorem fctDcomp_compDataK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {alpha : ℝ → ℝ → ℝ}
-    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
-    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → CompData (fctDcompK kind K4 alpha ε c) := by
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → CompData (fctDcompK kind K4 alpha ε c) := by
   obtain ⟨B, c₀, h⟩ := fctDcomp_vdataK kind hK4 hα
   refine ⟨c₀, fun ε c hε hc => ?_⟩
   obtain ⟨v, hv, hs, he, hb, hD⟩ := h ε c hε hc

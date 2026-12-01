@@ -7,6 +7,8 @@ module
 public import FormalResearch.SignUncertainty.FctMainHankel
 public import FormalResearch.SignUncertainty.FctWarpSolveK
 public import FormalResearch.SignUncertainty.FctWarpZeroKSize
+public import FormalResearch.SignUncertainty.FctRayShift
+public import FormalResearch.SignUncertainty.FctKernelCEBand
 
 /-!
 # `fct:main-ce`, leaf: the physical bump of the Cohn--Elkies construction
@@ -20,9 +22,11 @@ and `FctPhysicalBudgetStmtK .ce`, `fct:physical-budget`) are proved for the Cohn
 `fctMainHankel_bump_fields_concrete_of_factors` (`FctRSymbol`) instantiated at `StripKernelChoice.ce`.  The zero pair `(T₁, α)` is the CE zero solve
 `fctWarpSolveStmtK_ce` (`FctWarpSolveK`), whose size statement `fctWarpZeroStmtK_ce` discharges the former input `hwarp`.
 
-**Named input (not discharged here).** The normalisation `hNc : FctSplittingNormStmtK .ce Nc`: `fct:splitting` (2) for `H_CE`, `N_c = 1 + O(c⁻¹)`.
+The normalisation `hNc : FctSplittingNormStmtK .ce Nc` (`fct:splitting` (2) for `H_CE`, `N_c = 1 + O(c⁻¹)`) is discharged here: the
+`(fct:F-38-bnd)` descent for `H_CE` (`fctDescent_uncondK .ce`, from the kind-generic ray estimates and the CE kernel band facts `ceBandFacts`)
+gives `fctSplittingNorm_of_descentK .ce`, for the CE normalisation `fctNcRealK .ce` of the CE zero pair.
 
-Class: proved under the explicit hypothesis `hNc` (leaf of `fct:main-ce`; no macroscopic input).
+Class: proved (leaf of `fct:main-ce`; no macroscopic input, no named input).
 -/
 @[expose] public section
 
@@ -40,16 +44,20 @@ noncomputable def fctBphysCE (χ : ℝ → ℝ) (K4 : ℝ) (T1 alpha Nc : ℝ �
     (physOscDatum StripKernelChoice.ce K4 T1 alpha ε c) (physF (physShift ε c) (physL1 T1 ε c))
     (fun L => tau0 L ^ 4 * uctIfl L)
 
-/-- **Leaf of `fct:main-ce`: the bump fields for the Cohn--Elkies datum.**  The zero pair is the CE zero solve (`fctWarpT1K`, `fctWarpAlphaK` of
-`fctWarpSolveStmtK_ce`), so `FctBumpProfileStmtK .ce` (`fct:bump-5` (1)) and `FctPhysicalBudgetStmtK .ce` (`fct:physical-budget`) hold for
-`fctBphysCE` from the normalisation `hNc` only. -/
-theorem fctBphysCE_bump_fields {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4) {Nc : ℝ → ℝ → ℝ}
-    (hNc : FctSplittingNormStmtK StripKernelChoice.ce Nc) :
+/-- **Leaf of `fct:main-ce`: the bump fields for the Cohn--Elkies datum (unconditional).**  The zero pair is the CE zero solve
+(`fctWarpT1K`, `fctWarpAlphaK` of `fctWarpSolveStmtK_ce`), the normalisation is `N_c = fctNcRealK .ce` of that pair, and the
+`(fct:F-38-bnd)` descent for `H_CE` supplies `FctSplittingNormStmtK .ce` (`fctSplittingNorm_of_descentK`). So `FctBumpProfileStmtK .ce`
+(`fct:bump-5` (1)) and `FctPhysicalBudgetStmtK .ce` (`fct:physical-budget`) hold for `fctBphysCE` with no hypothesis. -/
+theorem fctBphysCE_bump_fields {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     FctBumpProfileStmtK StripKernelChoice.ce
-        (fctBphysCE χ K4 (fctWarpT1K .ce (fctWarpSolveStmtK_ce hK4)) (fctWarpAlphaK .ce (fctWarpSolveStmtK_ce hK4)) Nc) ∧
+        (fctBphysCE χ K4 (fctWarpT1K .ce (fctWarpSolveStmtK_ce hK4)) (fctWarpAlphaK .ce (fctWarpSolveStmtK_ce hK4))
+          (fctNcRealK .ce K4 (fctWarpL1K .ce (fctWarpSolveStmtK_ce hK4)) (fctWarpAlphaK .ce (fctWarpSolveStmtK_ce hK4)))) ∧
       FctPhysicalBudgetStmtK StripKernelChoice.ce
-        (fctBphysCE χ K4 (fctWarpT1K .ce (fctWarpSolveStmtK_ce hK4)) (fctWarpAlphaK .ce (fctWarpSolveStmtK_ce hK4)) Nc) :=
-  fctMainHankel_bump_fields_concrete_of_factors hχ StripKernelChoice.ce hK4 _ _ Nc _ (fctWarpZeroStmtK_ce hK4) hNc (fun _ _ _ => rfl)
+        (fctBphysCE χ K4 (fctWarpT1K .ce (fctWarpSolveStmtK_ce hK4)) (fctWarpAlphaK .ce (fctWarpSolveStmtK_ce hK4))
+          (fctNcRealK .ce K4 (fctWarpL1K .ce (fctWarpSolveStmtK_ce hK4)) (fctWarpAlphaK .ce (fctWarpSolveStmtK_ce hK4)))) :=
+  fctMainHankel_bump_fields_concrete_of_factors hχ StripKernelChoice.ce hK4 _ _ _ _ (fctWarpZeroStmtK_ce hK4)
+    (fctSplittingNorm_of_descentK StripKernelChoice.ce (fctDescent_uncondK StripKernelChoice.ce hK4 (fctWarpSolveStmtK_ce hK4)))
+    (fun _ _ _ => rfl)
 
 /-- info: 'FormalResearch.SignUncertainty.fctBphysCE_bump_fields' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
