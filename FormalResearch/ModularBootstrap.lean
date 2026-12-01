@@ -179,6 +179,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HoleGlue
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ShiftCalc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6ShiftLog
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S5Abs
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6S5Curve
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA2Taylor
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Axis

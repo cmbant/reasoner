@@ -77,7 +77,7 @@ lemma shift_pointwise {p q m : ℝ → ℝ} {x ã ã' ρ0 κ e m0 r1 r2 a : ℝ}
     (hκ : 0 < κ) (he : 0 < e) (he4 : e ≤ 1 / 4) (hm0 : 0 < m0) (hr1 : 2 * e = κ * r1) (hr2 : 3 * e = κ * r2)
     (hr2ρ : r2 ≤ ρ0) (hm : m0 ≤ m a ∧ m a ≤ 1)
     (hp : κ * m a * min |a - ã| ρ0 ≤ |p a - x|) (hq : κ * m a * min |a - ã'| ρ0 ≤ |q a - x|)
-    (hroot : p ã = x) (hroot' : q ã' = x) (hpq : |p a - q a| ≤ e * m a) :
+    (hroot : a = ã → p a = x) (hroot' : a = ã' → q a = x) (hpq : |p a - q a| ≤ e * m a) :
     |Real.log (|p a - x|) - Real.log (|q a - x|)| ≤
       2 * r1 * ((|a - ã| + r1)⁻¹ + (ρ0 + r1)⁻¹) +
       (Icc (ã - r1) (ã + r1)).indicator (fun a => |Real.log (κ * m0)| + |Real.log (|a - ã|)|) a +
@@ -156,10 +156,10 @@ lemma shift_pointwise {p q m : ℝ → ℝ} {x ã ã' ρ0 κ e m0 r1 r2 a : ℝ}
       have : κ * m a * |a - ã'| < κ * m a * r2 := by linarith only [hq, hQs, h3m]
       have h3 : |a - ã'| < r2 := lt_of_mul_lt_mul_left this (by positivity)
       rw [abs_lt] at h3; constructor <;> linarith [h3.1, h3.2]
-    have lp := log_abs_small (P := p a - x) (a := a) (ã := ã) hκ hm0 hm.1 hp (by nlinarith only [hPs, he4, hm.2, he, hmp]) (fun h => by rw [h, hroot]; ring)
+    have lp := log_abs_small (P := p a - x) (a := a) (ã := ã) hκ hm0 hm.1 hp (by nlinarith only [hPs, he4, hm.2, he, hmp]) (fun h => by rw [hroot h]; ring)
     have lq := log_abs_small (P := q a - x) (a := a) (ã := ã') hκ hm0 hm.1 hq
       (by nlinarith only [hQs, he4, hm.2, he, hmp])
-      (fun h => by rw [h, hroot']; ring)
+      (fun h => by rw [hroot' h]; ring)
     rw [Set.indicator_of_mem hw1, Set.indicator_of_mem hw2]
     have h4 : |Real.log (|p a - x|) - Real.log (|q a - x|)| ≤ |Real.log (|p a - x|)| + |Real.log (|q a - x|)| :=
       abs_sub _ _
@@ -174,7 +174,8 @@ theorem log_shift {p q m : ℝ → ℝ} {x ã ã' a0 a1 ρ0 κ e m0 r1 r2 : ℝ}
     (hm : ∀ a ∈ Icc a0 a1, m0 ≤ m a ∧ m a ≤ 1)
     (hp : ∀ a ∈ Icc a0 a1, κ * m a * min |a - ã| ρ0 ≤ |p a - x|)
     (hq : ∀ a ∈ Icc a0 a1, κ * m a * min |a - ã'| ρ0 ≤ |q a - x|)
-    (hroot : p ã = x) (hroot' : q ã' = x) (hpq : ∀ a ∈ Icc a0 a1, |p a - q a| ≤ e * m a)
+    (hroot : ã ∈ Icc a0 a1 → p ã = x) (hroot' : ã' ∈ Icc a0 a1 → q ã' = x)
+    (hpq : ∀ a ∈ Icc a0 a1, |p a - q a| ≤ e * m a)
     (hint : IntervalIntegrable (fun a => |Real.log (|p a - x|) - Real.log (|q a - x|)|) volume a0 a1) :
     ∫ a in a0..a1, |Real.log (|p a - x|) - Real.log (|q a - x|)| ≤
       4 * r1 * Real.log (1 + (a1 - a0) / r1) + 2 * r1 * (a1 - a0) / ρ0 +
@@ -203,7 +204,7 @@ theorem log_shift {p q m : ℝ → ℝ} {x ã ã' a0 a1 ρ0 κ e m0 r1 r2 : ℝ}
       Continuous.inv₀ ((continuous_id.sub continuous_const).abs.add continuous_const) (fun a => by positivity)
     exact continuous_const.mul (this.add continuous_const)
   have hmono := intervalIntegral.integral_mono_on hab hint ((hφ1.add hψ1.1).add hψ2.1) (fun a ha =>
-    shift_pointwise hκ he he4 hm0 hr1 hr2 hr2ρ (hm a ha) (hp a ha) (hq a ha) hroot hroot' (hpq a ha))
+    shift_pointwise hκ he he4 hm0 hr1 hr2 hr2ρ (hm a ha) (hp a ha) (hq a ha) (fun h => by subst h; exact hroot ha) (fun h => by subst h; exact hroot' ha) (hpq a ha))
   refine hmono.trans ?_
   rw [intervalIntegral.integral_add (hφ1.add hψ1.1) hψ2.1, intervalIntegral.integral_add hφ1 hψ1.1]
   have e1 : ∫ a in a0..a1, 2 * r1 * ((|a - ã| + r1)⁻¹ + (ρ0 + r1)⁻¹) ≤
