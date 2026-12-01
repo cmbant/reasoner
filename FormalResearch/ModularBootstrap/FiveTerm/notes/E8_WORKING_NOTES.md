@@ -17,11 +17,25 @@ NB eps_k = 0 for k>2N (so Paper I `*_real_pos` lemmas with hypothesis eps_k /= 0
 | (v) tail beyond sigma_split | `Tail*.lean` | | 1500+ | open |
 
 
-# STATUS (end of run 1)
-Proved + guarded, all `lake build` OK, branch lean-fiveu-e8 (not pushed):
-- UpperE8Pos: wtip_tail_hyp (AiryProdTailHypothesis 1 for every P,c), airyProdTailExcept_real_nonneg, pi0_nonneg (E8 (iii) clause Pi_n(0) >= 0, n>=2, all P,c)
-- UpperE8Tail: abs_prod_one_add_sub_one_le, first_sample_close (Re W(a_1)/Ai'(a_1)^2 + d bounded by |d|(e^S-1))
-- UpperE8Delta: site_shift_bound (|a_k - u_k| <= K lam k^{-2/3}); UpperE8Eps: eps_sq_bound (eps_{k,u}^2 <= K lam); UpperE8Factor: factor_close, sum_rpow_le, exp_sub_one_le
-- UpperE8Site: site_data (UniformEst shell, from e1 + tilde_derivs + chiSh_sizes); UpperE8vi: e8vi : E8vi  (unconditional)
-- UpperE8Env: Paper I Lemma G with constant depending only on C_H (airyProdTail_norm_le_unif, airyWindowProd_bound_unif); UpperE8I: e8i : E8i (E8 clause (i), UniformEst shell)
-Remaining for E8 (ii)-(v): see table; also E8 = E8i /\ rest needs a shell-combination lemma with monotonicity in C.
+# STATUS (end of run 2)
+Proved + guarded, `lake build` OK per module, branch lean-fiveu-e8 (not pushed). Clauses of `E8` (verbatim as `E8Cl1..E8Cl7` in `UpperE8Shell`):
+- (i) `e8i`/`e8cl1`; (iii-sign) `e8cl3` (`pi0_nonneg`); (ii) vacuum integral `e8cl2 : UniformEstBuf E8Cl2` (`UpperE8Cl2`);
+  (ii) low cells `e8cl4 : UniformEstBuf E8Cl4` (`UpperE8Cl4`).  `e8_of_clauses` (`UpperE8Shell`) assembles `E8` from `E8Cl1..E8Cl7`
+  (monotonicity in `(C, C')` proved for Cl1,2,3,4,6,7; for Cl5 (cell asymptotics) it is the hypothesis `h5mono`, which needs `coshm1 >= 0` on `n_0 < n <= 2N`).
+- Infrastructure: `UpperE8Exc` (`airyProdTailExcept_le_unif`: tail omitting `n` at `a_n` is `<= C(C_H)`), `UpperE8Vac` (`wtip_at_zero`,
+  `wtip_quadrature`, `vac_decomp`: exact Lemma V for the tapered sites), `UpperE8VacB` (`pi0_le`, `pi0_div_sum`, `pi0_tail_sum`), `UpperE8vi` (`x1_close`),
+  `UpperE8Site` (`site_data3`: adds `eps_u^2 <= C eta_k^2 k^{-2/3}`), `UpperE8Eps` (`eps_eta_bound`).
+- (iv) groundwork: `UpperE8Defect` (`airy_defect_ball_int`: Theorem D with an angular-integral bound), `UpperE8Radius` (`radius_cell`, `good_circle_N`:
+  `R_N` with `N^{-1/3}/3` clearance, `CftCircleData`, `|Ai|^2 >= (25 pi)^{-1}(1+R)^{-1/2} e`, `||R_+-||e <= 30 sqrt pi`), `UpperE8Local`
+  (`wtip_local_of_circle`: `E8Cl6`'s quadrature bound `<= (R/2) 30 sqrt(pi) M (I_+ + I_-)` from the angular integrals `I_+-` of `G = ||W - f_*||/e`).
+
+# NEXT: finish (iv) = bound `I_+- <= C N^{-4/3} log(2N)/R` on the circle of `good_circle_N` (then `E8Cl6` follows with `A`-sup `M`)
+`W - f_* = f_* [(1 - d/(a_1-u)) T(u) - 1]`, `T = airyProdTail 1 ..`; `||f_*||/e <= 9 R^{-3/2}/(R-|a_1|)*R ~ C R^{-3/2}` (`airyAiC_norm_sq_le`).
+1. `||T - 1|| <= e^S - 1 <= S e^{S_max}`, `S = sum_k (2|delta_k|/D_k + (delta_k^2+eps_k^2)/D_k^2)`, `D_k = |u - a_k|` (complex version of `abs_prod_one_add_sub_one_le`;
+   `hasProd_airyProdTail`; `S_max` uniform from the kernel sum `airyGap_kernel_sum` since the circle avoids `gap_k/c0`-discs).
+2. Geometry on `|u| = R`, `u = -R e^{i phi}`: `D_k^2 >= (R-|a_k|)^2 + (4/pi^2) R |a_k| phi^2`.  Swap `sum_k` and `int dphi` (Tonelli on finite truncations):
+   `int_0^pi dphi/(A^2 + B phi^2) <= pi/(2 A sqrt B)`, `int_0^pi dphi/sqrt(A^2+B phi^2) <= (sqrt2/sqrt B) log(1 + sqrt B pi/A)`.
+3. `A_k = |R - |a_k||`: `>= N^{-1/3}(1+|k-N|)/C` for `N/2 <= k <= 2N` (`radius_cell`, `airyZero_separation`), `>= c R` otherwise; `delta_k` (`site_data`: `<= C lam k^{-2/3}`, `0` for `k <= N`),
+   `eps_k^2 <= C lam` (`k <= 2N`, `0` beyond), `lam N^{2/3} <= nu_0/k_tip`; harmonic sum `sum 1/(1+|m|) <= 2(1+log 2N)`.  Expected total: `I_+- <= C N^{-1} log(2N) * R^{-3/2}`.
+4. First node factor: `|d|/|a_1 - u| <= 2|d|/R`, `|d| <= D c^{-4/3} log c` (`d_le_one`).
+Then (iii) cell asymptotics (needs the per-cell Airy phase asymptotics of `T_n`), (v) tail beyond `sigma_split` (DLMF 9.7.9 for `f_*`, quadrature on `(-inf, -R_N]` via (iv) with `A = 1`).
