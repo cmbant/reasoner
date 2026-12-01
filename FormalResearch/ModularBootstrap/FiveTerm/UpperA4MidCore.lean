@@ -106,25 +106,24 @@ lemma coshm1_eq_sinh {P : UpperParams} {c : ℝ} {n : ℕ} (h : 0 < coshm1 P c n
 
 
 set_option maxHeartbeats 1600000 in
-theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (ha0 : 0 ≤ a0) (hC1 : 0 ≤ C1)
+theorem mid_pt_core_gen {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (ha0 : 0 ≤ a0) (hC1 : 0 ≤ C1)
     (hCs : 0 ≤ Cs) (hCT : 0 ≤ CT) (hCa : 0 ≤ Ca) (hK : 0 ≤ K) :
     ∃ n1 A B B0 Ea : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ 0 ≤ B0 ∧ 0 ≤ Ea ∧
-      ∀ (P : UpperParams) (c Cθ : ℝ) (t t1 t2 t3 w w1 w2 : ℝ → ℝ) (n : ℕ) (d v v' Eov : ℝ),
+      ∀ (P : UpperParams) (c Cθ : ℝ) (t t1 t2 t3 w w1 w2 : ℝ → ℝ) (n : ℕ) (d v v' Eov : ℝ) (ew : ℕ → ℝ) (η cm : ℝ),
         0 ≤ Cθ → P.toCutoffParams.ν0 ≤ kTip → 1 ≤ c → 3 * a0 ≤ (P.n0 : ℝ) →
         ScaleHyp t t1 t2 t3 C0 →
         (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c → t k = -uSite P.toCutoffParams c k) →
         WeightHyp w w1 w2 C0 →
-        (∀ k : ℕ, P.n0 < k → 2 * a0 ≤ (k : ℝ) → k ≤ Nsplit P.toCutoffParams c →
-          w (k : ℝ) = epsU P c k ^ 2) →
+        (∀ k : ℕ, P.n0 < k → n - n / 3 ≤ k → k ≤ Nsplit P.toCutoffParams c →
+          w (k : ℝ) = ew k ^ 2) →
         (∀ k : ℕ, Nsplit P.toCutoffParams c < k → 2 * k ≤ 3 * Nsplit P.toCutoffParams c →
-          |w (k : ℝ) - epsU P c k ^ 2| ≤
+          |w (k : ℝ) - ew k ^ 2| ≤
             Cθ * (c ^ (-1 : ℝ) * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) * t1 (k : ℝ) ^ 2) →
-        (∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c →
-          epsU P c k = t1 (k : ℝ) / deriv (chiTilde P.toCutoffParams c) (k : ℝ) *
-            (eta P c k * xj1 P.toCutoffParams c (k : ℝ))) →
+        ew n = t1 (n : ℝ) / deriv (chiTilde P.toCutoffParams c) (n : ℝ) * (η * xj1 P.toCutoffParams c (n : ℝ)) →
+        (∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c → ew k ^ 2 ≤ epsU P c k ^ 2) →
         (∀ k : ℕ, 2 ≤ k →
           |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
-        (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) →
+        (∀ k : ℕ, ew k ^ 2 ≤ Cs * lam c) →
         5 * (Cs * lam c) * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
             (5 + Real.log (2 * Nsplit P.toCutoffParams c)) + 40 * (Cs * lam c) ^ 2 ≤
           K * (c⁻¹ * Real.log c) →
@@ -132,8 +131,8 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
         (∀ m : ℕ, na ≤ m → |1 / airyAi' (airyZero m) ^ 2 - kappaComb * airySite1 m| ≤
           Ca * (m : ℝ) ^ (-2 : ℝ) * (kappaComb * airySite1 m)) →
         n1 ≤ (n : ℝ) → n ≤ Nsplit P.toCutoffParams c → P.n0 < n →
-        0 < coshm1 P c n → eta P c n < 1 / 4 →
-        eta P c n ^ 2 ≤ C1 * lam c * (n : ℝ) ^ (2 / 3 : ℝ) →
+        0 < cm → 0 ≤ η → cm = 2 * Real.sinh (π * η) ^ 2 → η < 1 / 4 →
+        η ^ 2 ≤ C1 * lam c * (n : ℝ) ^ (2 / 3 : ℝ) →
         0 < xj1 P.toCutoffParams c n →
         |deriv (chiTilde P.toCutoffParams c) n / xj1 P.toCutoffParams c n - 1| ≤
           CT * (n : ℝ) ^ (-2 : ℝ) →
@@ -148,19 +147,19 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
         (Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ^ 2 +
             Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) ^ 2) /
             Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ^ 2 *
-          ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + epsU P c k ^ 2 / (-v' - airyZero k) ^ 2) ≤
+          ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + ew k ^ 2 / (-v' - airyZero k) ^ 2) ≤
         Real.exp Eov *
           ((Real.sin (π * ((|airyZero n| - v') / (kappaComb * airySite1 n))) ^ 2 +
             Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) ^ 2) /
             Real.sin (π * ((|airyZero n| - v') / (kappaComb * airySite1 n))) ^ 2) *
-          ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2) →
+          ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + ew k ^ 2 / (-v - airyZero k) ^ 2) →
         (1 - (A * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c) +
             Ea * (abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) +
             B * Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) /
               ((Nsplit P.toCutoffParams c : ℝ) - n + 1) +
             B0 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) + Eov)) *
           (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
-            1 / 2 * AbaseWtip d v * coshm1 P c n) ≤
+            1 / 2 * AbaseWtip d v * cm) ≤
         (Wtip P c d ((-v : ℝ) : ℂ)).re := by
   have hκ : 0 < kappaComb := kappaComb_pos
   have hpi := Real.pi_pos
@@ -176,8 +175,8 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
   refine ⟨max (max (max n1c (8 / 3 * C0 * Real.exp C0 + 4)) (max (3 * a0) na)) (max na2 (3 * C0 + 2)),
     max α (max β (8 * K)), 8 * Cc * Real.exp (2 * C0), 128 * Cc * (1 + Real.exp C0) * Cs / kappaComb ^ 2, Ea,
     le_trans hα0 (le_max_left _ _), by positivity, hB00, hEa, ?_⟩
-  intro P c Cθ t t1 t2 t3 w w1 w2 n d v v' Eov hCθ hν hc h3a hS hnode hW hwex hwbr hxd hdisp hAe hS5 hS1 hinv hn hnN hnn0
-    hcosh hη4 hη2 hxj hq hΛ hcell hvne hpref hEov hv'ne hx1 hx2 hςb hshift
+  intro P c Cθ t t1 t2 t3 w w1 w2 n d v v' Eov ew η cm hCθ hν hc h3a hS hnode hW hwex hwbr hxd hesm hdisp hAe hS5 hS1 hinv hn hnN hnn0
+    hcosh hη0 hcmη hη4 hη2 hxj hq hΛ hcell hvne hpref hEov hv'ne hx1 hx2 hςb hshift
   have hc0 : 0 < c := by linarith only [hc]
   simp only [max_le_iff] at hn
   obtain ⟨⟨⟨hn1c, hn8⟩, hn3a, hnna⟩, hnna2, hn3C⟩ := hn
@@ -302,13 +301,7 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
   have hAxe : Ax = 24 * Cs / kappaComb * lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) +
       2 * C0 * Real.exp C0 / (n : ℝ) ^ 2 := by rw [hAx, hp']; ring
   have ht : |t1 (n : ℝ) - σ| ≤ Ax * σ := by rw [hAxe, hσdef]; exact hrel
-  have hAk : ∀ k : ℕ, epsU P c k ^ 2 ≤ Cs * lam c := fun k => by
-    by_cases hk : 2 ≤ k
-    · exact hAe k hk
-    · have : epsU P c k = 0 := by
-        have h : ¬(2 ≤ k ∧ k ≤ 2 * Nsplit P.toCutoffParams c) := fun h => hk h.1
-        simp only [epsU, h, ite_false]
-      rw [this, zero_pow two_ne_zero]; positivity
+  have hAk : ∀ k : ℕ, ew k ^ 2 ≤ Cs * lam c := hAe
   have hT1 : ∀ k : ℕ, Nsplit P.toCutoffParams c < k → k ≤ n + n / 3 →
       t1 (k : ℝ) ^ 2 ≤ 4 * Real.exp (2 * C0) * σ ^ 2 := fun k hk1 hk2 => by
     have h3 : 3 * (n / 3) ≤ n := Nat.mul_div_le n 3
@@ -321,12 +314,12 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     refine t1_sq_le hS (by linarith only [hn4]) ?_ hσ (by linarith only [hAx4]) ht
     rw [abs_le]; constructor <;> linarith only [hk1', hk2', hn0r]
   have hJ : ∀ k : ℕ, Nsplit P.toCutoffParams c < k → k ≤ n + n / 3 →
-      |epsU P c k ^ 2 - w (k : ℝ)| ≤ Jb * (kappaComb * airySite1 n) ^ 2 := fun k hk1 hk2 => by
+      |ew k ^ 2 - w (k : ℝ)| ≤ Jb * (kappaComb * airySite1 n) ^ 2 := fun k hk1 hk2 => by
     rw [← hσdef, abs_sub_comm]
     have h1 := hwbr k hk1 (by omega)
     have h2 := hT1 k hk1 hk2
     rw [Real.rpow_neg_one] at h1
-    calc |w (k : ℝ) - epsU P c k ^ 2| ≤ _ := h1
+    calc |w (k : ℝ) - ew k ^ 2| ≤ _ := h1
       _ ≤ Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) * (4 * Real.exp (2 * C0) * σ ^ 2) :=
           mul_le_mul_of_nonneg_left h2 (by positivity)
       _ = Jb * σ ^ 2 := by rw [hJb]; ring
@@ -338,14 +331,17 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
   rw [← hqd] at hq1
   have hq34 : 3 / 4 ≤ q := by have := (abs_le.mp hq1).1; linarith only [this, hAy4]
   have hqp : 0 < q := by linarith only [hq34]
-  have hηp : 0 < eta P c n := eta_pos_of hcosh
-  have hη1 : eta P c n ≤ 1 := by linarith only [hη4]
-  have hε : epsU P c n = eta P c n * (t1 (n : ℝ) / q) := by
-    rw [hxd n (by omega) (by omega)]
+  have hηp : 0 < η := by
+    rcases hη0.lt_or_eq with h | h
+    · exact h
+    · exfalso; rw [← h] at hcmη; simp at hcmη; linarith only [hcmη, hcosh]
+  have hη1 : η ≤ 1 := by linarith only [hη4]
+  have hε : ew n = η * (t1 (n : ℝ) / q) := by
+    rw [hxd]
     have : deriv (chiTilde P.toCutoffParams c) n = q * xj1 P.toCutoffParams c n := by
       rw [hqd]; field_simp
     rw [this]; field_simp
-  have hQ : epsU P c n ^ 2 = eta P c n ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2) := by rw [hε]; ring
+  have hQ : ew n ^ 2 = η ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2) := by rw [hε]; ring
   have hz : |1 / airyAi' (airyZero n) ^ 2 - σ| ≤ Az * σ := by
     have := hinv n hnaN
     rw [hAz, hσdef]; exact this
@@ -357,16 +353,13 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     (by linarith only [hAz16])
   have hxy : 4 * (Ax + Ay) ≤ 1 := by linarith only [hAxy]
   have hu := hrho.2 hxy
-  have hwn : w (n : ℝ) = epsU P c n ^ 2 :=
-    hwex n hnn0 (by linarith only [hn3a, hn4]) hnN
+  have hwn : w (n : ℝ) = ew n ^ 2 :=
+    hwex n hnn0 (by omega) hnN
   have hex : ∀ k : ℕ, P.n0 < k → n - n / 3 ≤ k → k ≤ Nsplit P.toCutoffParams c →
-      w (k : ℝ) = epsU P c k ^ 2 :=
-    fun k hk0 hk1 hk2 => by
-      refine hwex k hk0 ?_ hk2
-      have h3 : (P.n0 : ℝ) < k := by exact_mod_cast hk0
-      linarith only [h3, h3a, ha0]
+      w (k : ℝ) = ew k ^ 2 :=
+    fun k hk0 hk1 hk2 => hwex k hk0 hk1 hk2
   have hex0 : ∀ k : ℕ, k ≤ P.n0 → n - n / 3 ≤ k →
-      |epsU P c k ^ 2 - w (k : ℝ)| ≤ J0 * (kappaComb * airySite1 n) ^ 2 := fun k hk0 hk1 => by
+      |ew k ^ 2 - w (k : ℝ)| ≤ J0 * (kappaComb * airySite1 n) ^ 2 := fun k hk0 hk1 => by
     rw [← hσdef, hJ0d, div_mul_cancel₀ _ (by positivity)]
     have h3 : 3 * (n / 3) ≤ n := Nat.mul_div_le n 3
     have hk1' : (n : ℝ) - n / 3 ≤ k := by
@@ -383,15 +376,15 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     have e1 := hAk k
     have hwle : w (k : ℝ) ≤ Real.exp C0 * (Cs * lam c) :=
       hr.2.trans (mul_le_mul_of_nonneg_left (by rw [hwn]; exact hAk n) (Real.exp_pos _).le)
-    rw [abs_le]; constructor <;> nlinarith only [e1, hwle, hwk0, sq_nonneg (epsU P c k), Real.exp_pos C0, hCs, hlam]
+    rw [abs_le]; constructor <;> nlinarith only [e1, hwle, hwk0, sq_nonneg (ew k), Real.exp_pos C0, hCs, hlam]
   have hu3 : t1 (n : ℝ) ^ 2 / q ^ 2 / σ ^ 2 ≤ 3 := by
     have := (abs_le.mp hu).2; linarith only [this, hxy]
   have hW3 : w (n : ℝ) / (kappaComb * airySite1 n) ^ 2 ≤ Wb := by
     rw [← hσdef, hwn, hQ, hWb]
-    have e : eta P c n ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2) / σ ^ 2 =
-        eta P c n ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2 / σ ^ 2) := by ring
+    have e : η ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2) / σ ^ 2 =
+        η ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2 / σ ^ 2) := by ring
     rw [e]
-    have h1 : eta P c n ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2 / σ ^ 2) ≤ eta P c n ^ 2 * 3 :=
+    have h1 : η ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2 / σ ^ 2) ≤ η ^ 2 * 3 :=
       mul_le_mul_of_nonneg_left hu3 (sq_nonneg _)
     nlinarith only [h1, hη2]
   have hWc : Wb ≤ max 1 (3 * C1) := by
@@ -412,7 +405,7 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     varsigma_not_int (hσdef ▸ hσ) hvne hςb
   have hςn' : ∀ m : ℤ, (|airyZero n| - v') / (kappaComb * airySite1 n) ≠ m :=
     varsigma_not_int (hσdef ▸ hσ) hv'ne hςb'
-  have hcb := hcomb w w1 w2 (epsU P c) hW n (Nsplit P.toCutoffParams c) P.n0 Wb Jb J0 v' hn1c hnN hnn0 hJb0 hJ00 hW3
+  have hcb := hcomb w w1 w2 (ew) hW n (Nsplit P.toCutoffParams c) P.n0 Wb Jb J0 v' hn1c hnN hnn0 hJb0 hJ00 hW3
     hWc hx1 hx2 hex hex0 hJ hwn.symm hςn' hςb'
   -- the factorisation of `Re W`
   have hne := cell_ne (by omega) hcell hvne
@@ -461,15 +454,15 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     have : 0 < |airyZero n| := abs_pos.2 (airyZero_neg n).ne
     linarith only [h1, ‹0 < |airyZero (n - 1)|›, this]
   have hpref0 : 0 ≤ (v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2 := by positivity
-  have hcm := coshm1_eq_sinh hcosh
+  have hcm := hcmη
   have hδ1 : 8 * (Ax + Ay) ≤ 1 := by linarith only [hAxy]
-  have hWη : (1 - 8 * (Ax + Ay)) * eta P c n ^ 2 ≤ w n / (kappaComb * airySite1 n) ^ 2 := by
+  have hWη : (1 - 8 * (Ax + Ay)) * η ^ 2 ≤ w n / (kappaComb * airySite1 n) ^ 2 := by
     rw [← hσdef, hwn, hQ]
-    have e : eta P c n ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2) / σ ^ 2 =
-        eta P c n ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2 / σ ^ 2) := by ring
+    have e : η ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2) / σ ^ 2 =
+        η ^ 2 * (t1 (n : ℝ) ^ 2 / q ^ 2 / σ ^ 2) := by ring
     rw [e]
     have := (abs_le.mp hu).1
-    nlinarith only [this, sq_nonneg (eta P c n)]
+    nlinarith only [this, sq_nonneg (η)]
   have hsin := sin_ne_zero_of_not_int hςn
   have hsin' := sin_ne_zero_of_not_int hςn'
   have hEulv0 : 0 ≤ (Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ^ 2 +
@@ -482,26 +475,39 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     positivity
   have hcb2 := comb_shift hEulv0 hEul'p hcb hshift
   have hEc0 : 0 ≤ Ecb := hEcb0
-  have hchain := mid_chain (Rw := (Wtip P c d ((-v : ℝ) : ℂ)).re) (A2 := airyAi (-v) ^ 2)
+  have hR1 : 0 ≤ 1 + R := by have := (abs_le.mp hρ).1; linarith only [this, hKε]
+  have hPrn : 0 ≤ ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + ew k ^ 2 / (-v - airyZero k) ^ 2) :=
+    Finset.prod_nonneg fun k _ => by positivity
+  have hfin : airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
+      ((∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + ew k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R)) ≤
+      (Wtip P c d ((-v : ℝ) : ℂ)).re := by
+    rw [hRe]
+    refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg (sq_nonneg _) hpref0)
+    refine mul_le_mul_of_nonneg_right (Finset.prod_le_prod₀ (fun k _ => by positivity) fun k hk => ?_) hR1
+    have hk' := Finset.mem_Icc.mp hk
+    have := hesm k hk'.1 hk'.2
+    gcongr
+  have hchain := mid_chain (Rw := airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
+      ((∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + ew k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R))) (A2 := airyAi (-v) ^ 2)
     (pref := (v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) (v := v)
     (ς := (|airyZero n| - v) / (kappaComb * airySite1 n)) (W := w n / (kappaComb * airySite1 n) ^ 2)
-    (η := eta P c n) (δ := 8 * (Ax + Ay)) (Pr := ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c),
-      (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2)) (R := R)
+    (η := η) (δ := 8 * (Ax + Ay)) (Pr := ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c),
+      (1 + ew k ^ 2 / (-v - airyZero k) ^ 2)) (R := R)
     (ea := Ea * ((n : ℝ) ^ (-2 : ℝ) + abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ) + 2 * Az))
-    (Ec := Ecb + Eov) (ρ := 8 * (K * (c⁻¹ * Real.log c))) (cm := coshm1 P c n) hvpos hpref0 (sq_nonneg _) hsin
+    (Ec := Ecb + Eov) (ρ := 8 * (K * (c⁻¹ * Real.log c))) (cm := cm) hvpos hpref0 (sq_nonneg _) hsin
     (div_nonneg (hW.pos n (by linarith only [hn4])).le (sq_nonneg _)) hηp (by linarith only [hη4])
     (by linarith only [hAx0, hAy0]) hδ1 hWη (mul_nonneg hEa (by positivity)) (by linarith only [hEc0, hEov])
-    (by linarith only [hKε0]) hρ hT0 hRe
+    (by linarith only [hKε0]) hρ (mul_nonneg hPrn hR1) rfl
     (by rw [hEcb]; exact hcb2) (by rw [← hσdef]; exact hamp') hcm
   have hB0 : 0 ≤ airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
-      1 / 2 * AbaseWtip d v * coshm1 P c n := by
+      1 / 2 * AbaseWtip d v * cm := by
     have : 0 ≤ AbaseWtip d v := by
       unfold AbaseWtip; positivity
     have := hcosh.le
     positivity
   have hAb : AbaseWtip d v = v ^ (-(1 / 2) : ℝ) / π * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) := rfl
   rw [hAb] at hB0 ⊢
-  refine le_trans (mul_le_mul_of_nonneg_right ?_ hB0) hchain
+  refine le_trans (mul_le_mul_of_nonneg_right ?_ hB0) (hchain.trans hfin)
   have hfinal : Ea * ((n : ℝ) ^ (-2 : ℝ) + abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ) + 2 * Az) +
       4 * (8 * (Ax + Ay)) + Ecb + 8 * (K * (c⁻¹ * Real.log c)) ≤
       max α (max β (8 * K)) * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c) +
@@ -513,6 +519,83 @@ theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0)
     rw [hEbud] at hle
     nlinarith only [hle, hAz0]
   linarith only [hfinal]
+
+
+set_option maxHeartbeats 1600000 in
+theorem mid_pt_core {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (ha0 : 0 ≤ a0) (hC1 : 0 ≤ C1)
+    (hCs : 0 ≤ Cs) (hCT : 0 ≤ CT) (hCa : 0 ≤ Ca) (hK : 0 ≤ K) :
+    ∃ n1 A B B0 Ea : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ 0 ≤ B0 ∧ 0 ≤ Ea ∧
+      ∀ (P : UpperParams) (c Cθ : ℝ) (t t1 t2 t3 w w1 w2 : ℝ → ℝ) (n : ℕ) (d v v' Eov : ℝ),
+        0 ≤ Cθ → P.toCutoffParams.ν0 ≤ kTip → 1 ≤ c → 3 * a0 ≤ (P.n0 : ℝ) →
+        ScaleHyp t t1 t2 t3 C0 →
+        (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c → t k = -uSite P.toCutoffParams c k) →
+        WeightHyp w w1 w2 C0 →
+        (∀ k : ℕ, P.n0 < k → 2 * a0 ≤ (k : ℝ) → k ≤ Nsplit P.toCutoffParams c →
+          w (k : ℝ) = epsU P c k ^ 2) →
+        (∀ k : ℕ, Nsplit P.toCutoffParams c < k → 2 * k ≤ 3 * Nsplit P.toCutoffParams c →
+          |w (k : ℝ) - epsU P c k ^ 2| ≤
+            Cθ * (c ^ (-1 : ℝ) * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) * t1 (k : ℝ) ^ 2) →
+        (∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c →
+          epsU P c k = t1 (k : ℝ) / deriv (chiTilde P.toCutoffParams c) (k : ℝ) *
+            (eta P c k * xj1 P.toCutoffParams c (k : ℝ))) →
+        (∀ k : ℕ, 2 ≤ k →
+          |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
+        (∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) →
+        5 * (Cs * lam c) * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
+            (5 + Real.log (2 * Nsplit P.toCutoffParams c)) + 40 * (Cs * lam c) ^ 2 ≤
+          K * (c⁻¹ * Real.log c) →
+        K * (c⁻¹ * Real.log c) ≤ 1 →
+        (∀ m : ℕ, na ≤ m → |1 / airyAi' (airyZero m) ^ 2 - kappaComb * airySite1 m| ≤
+          Ca * (m : ℝ) ^ (-2 : ℝ) * (kappaComb * airySite1 m)) →
+        n1 ≤ (n : ℝ) → n ≤ Nsplit P.toCutoffParams c → P.n0 < n →
+        0 < coshm1 P c n → eta P c n < 1 / 4 →
+        eta P c n ^ 2 ≤ C1 * lam c * (n : ℝ) ^ (2 / 3 : ℝ) →
+        0 < xj1 P.toCutoffParams c n →
+        |deriv (chiTilde P.toCutoffParams c) n / xj1 P.toCutoffParams c n - 1| ≤
+          CT * (n : ℝ) ^ (-2 : ℝ) →
+        A * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c) +
+          B * Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) /
+            ((Nsplit P.toCutoffParams c : ℝ) - n + 1) +
+          B0 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) ≤ 1 / 2 →
+        AiryCell n v → v ≠ |airyZero n| → 0 ≤ v - |airyZero 1| - d →
+        0 ≤ Eov → v' ≠ |airyZero n| → airySite ((n : ℝ) - 1 / 2) ≤ v' / kappaComb →
+        v' / kappaComb ≤ airySite ((n : ℝ) + 1 / 2) →
+        |(|airyZero n| - v) / (kappaComb * airySite1 n)| ≤ 3 / 4 →
+        (Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ^ 2 +
+            Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) ^ 2) /
+            Real.sin (π * ((|airyZero n| - v) / (kappaComb * airySite1 n))) ^ 2 *
+          ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + epsU P c k ^ 2 / (-v' - airyZero k) ^ 2) ≤
+        Real.exp Eov *
+          ((Real.sin (π * ((|airyZero n| - v') / (kappaComb * airySite1 n))) ^ 2 +
+            Real.sinh (π * Real.sqrt (w n / (kappaComb * airySite1 n) ^ 2)) ^ 2) /
+            Real.sin (π * ((|airyZero n| - v') / (kappaComb * airySite1 n))) ^ 2) *
+          ∏ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2) →
+        (1 - (A * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c) +
+            Ea * (abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) +
+            B * Cθ * (c⁻¹ * Real.log c + 1 / (Nsplit P.toCutoffParams c : ℝ) ^ 2) /
+              ((Nsplit P.toCutoffParams c : ℝ) - n + 1) +
+            B0 * (lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) + Eov)) *
+          (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
+            1 / 2 * AbaseWtip d v * coshm1 P c n) ≤
+        (Wtip P c d ((-v : ℝ) : ℂ)).re := by
+  obtain ⟨n1, A, B, B0, Ea, hA, hB, hB0, hEa, h⟩ := mid_pt_core_gen (C0 := C0) (C1 := C1) (Cs := Cs) (CT := CT)
+    (Ca := Ca) (K := K) (a0 := a0) (na := na) hC0 ha0 hC1 hCs hCT hCa hK
+  refine ⟨n1, A, B, B0, Ea, hA, hB, hB0, hEa, ?_⟩
+  intro P c Cθ t t1 t2 t3 w w1 w2 n d v v' Eov hCθ hν hc h3a hS hnode hW hwex hwbr hxd hdisp hAe hS5 hS1 hinv hn hnN
+    hnn0 hcosh hη4 hη2 hxj hq hΛ hcell hvne hpref hEov hv'ne hx1 hx2 hςb hshift
+  have hn2 : 2 ≤ n := by have := P.two_le_n0; omega
+  have hη0 : 0 ≤ eta P c n := by
+    unfold eta etaOfCoshm1
+    exact div_nonneg (Real.arcosh_nonneg (by linarith only [le_max_right (coshm1 P c n) 0])) (by positivity)
+  refine h P c Cθ t t1 t2 t3 w w1 w2 n d v v' Eov (epsU P c) (eta P c n) (coshm1 P c n) hCθ hν hc h3a hS hnode hW
+    (fun k hk0 hk1 hk2 => hwex k hk0 (by have h3 : (P.n0 : ℝ) < k := (by exact_mod_cast hk0); linarith only [h3, h3a, ha0]) hk2) hwbr (hxd n hn2 (by omega)) (fun k _ _ => le_rfl) hdisp (fun k => ?_) hS5 hS1 hinv hn hnN hnn0 hcosh hη0
+    (coshm1_eq_sinh hcosh) hη4 hη2 hxj hq hΛ hcell hvne hpref hEov hv'ne hx1 hx2 hςb hshift
+  by_cases hk : 2 ≤ k
+  · exact hAe k hk
+  · have : epsU P c k = 0 := by
+      have h : ¬(2 ≤ k ∧ k ≤ 2 * Nsplit P.toCutoffParams c) := fun h => hk h.1
+      simp only [epsU, h, ite_false]
+    rw [this, zero_pow two_ne_zero]; exact mul_nonneg hCs (lam_pos' (by linarith only [hc])).le
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCore.mid_pt_core' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
