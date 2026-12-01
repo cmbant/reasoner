@@ -1,5 +1,26 @@
 # A5 design and handoff
 
+## Run 5 status (read first)
+
+Done and built (branch `lean-fiveu-a5`, worktree reasoner-fiveu-e4): `UpperA5WindowShell` (`UniformEstBuf.bind'`, `Plus`), `UpperA5WindowCombSide`
+(`window_comb_side_of`, step (1')), `UpperA5Pi0Pointwise` (`coshm1_mid_size`, `pi_model_size`: the E8(iii) concern is resolved, no E-amendment needed),
+`UpperA5WindowHatSide` (`window_split_of_continuous` (needs E5 continuity), E4 integrand identity). Remaining for `c14_window_of`: (2) the site-sum error and
+midpoint sum, (3), (3b), (4a), (4b). Shape of `window_midpoint_sum` (checked): `{N} {B} {f f' f''} (2 ≤ N) (0 ≤ B) (HasDerivAt f f' / f' f'' on Icc 1 N) (ContinuousOn f'' (Icc 1 N))
+(∀ t ∈ Icc 1 N, |f t| ≤ B ∧ |f'' t| ≤ B / t^2) : |∑ n ∈ Icc 2 N, f n - ∫ t in 1..N, f t| ≤ 3 * B`. It sums from index 2 and the error is `3 B` with `B ≥ sup |f|`;
+for `f = F` (the real-index continuation of the mid-band summand) `B = C c^(-4/3) log c` by (A) of `pi_model_size`, so the shape fits PROVIDED `F` is the continuation of
+the mid-band formula to ALL real `t ≥ 1` (not cut at `n0`): the sum over `n ≤ n0` is then replaced by the actual `Pi0` using the E8 mass clause and `|F| ≤ B` (`n0 * B = O(err)`).
+`|F''| ≤ B/t^2` is the real analytic input (`F(t) = wCW(χ̃ t) m_t Υ_t (Rdel(χ̃ t) (1 - e^{-2^{2/3} τ_reg κ s_Ai(t)}) - qSub(χ̃ t))`, second derivatives along `t ↦ χ̃ t`
+from `tilde_derivs` (E1), `ETauReg`, `ECsubReg`, `Rdel` derivatives (`UpperE6Rder`), `Υ` derivative); the `C_I` brackets S1, S2 of `coshm1_mid_eq` are NOT part of `F`: treat them as
+errors using (A)/(B)-type bounds (`C_I R Θ S1 ≲ c^(-4/3) log c n^(4/3) S1(n)` with `S1 = n^-2 + c^(-1/3) n^(-2/3) + λ n^(-1/3) + c^-1 log c`; for the `c^-1 log c` piece use `R Θ ≤ R ≲ λ n^(2/3)`, giving `c^(-5/3) log c N^(1/3)`).
+
+Next concrete step (not started): `UpperA5SiteSums` + `window_site_error_of`:
+`UniformEstBuf fun rs _ C P c d => |∑ n ∈ Icc 2 N, wCW(χ̃ n) Pi0 P c n - ∑ n ∈ Ioc P.n0 N, wCW(χ̃ n) * m_n * coshm1 P c n| ≤ C * err` from `e8cl4`/`e8cl5` (E8 mass / (iii); unconditional UEB statements, so no `h8` needed),
+`pi_model_size_buf` (UniformEstBuf form of (A),(B); range `ν0 ≤ νM`), E10 (`|wCW| ≤ Mw` on the window, `chiTilde n ∈ Icc lo hi` from `window_chart_bounds`), merged with `UniformEstBuf.bind'`.
+Elementary lemmas needed: (S) `∑_{n ∈ Icc 1 N} n^(-s) ≤ N^(1-s)/(1-s)` for `0<s<1` by induction using `Real.rpow_one_add_le_one_add_mul_self` (`(N/(N+1))^(1-s) ≤ 1 - (1-s)/(N+1)`);
+`∑_{Ioo 0 n} (i^2)⁻¹ ≤ 2` (`sum_Ioo_inv_sq_le`); the split `n^(2/3)/(n-n0) ≤ 2 n^(-1/3) + [n < 2 n0] (2 n0)^(2/3)` for `n > n0`; harmonic bound `∑_{n ∈ Ioc n0 N} 1/(|n-N|+1) ≤ 1 + log N`
+(`harmonic_le_one_add_log`, reindex `n ↦ N - n`); and `log c^2 ≤ 4c` to absorb `c^-1 log c * c^(-4/3) log c * (1 + log c)`. All error terms of E8(iii) except the `C' c^-1 log c/(|n-N|+1)` one are bounded with (A) or (B) as listed in (2).
+
+
 Choose one positive lobe radius `rs` below the minimum allowed by the input shells
 and `xiStar`. At that radius merge the `ParamRange` values by taking the minimum
 of the positive upper bounds on `ν0`, the pointwise maximum of the lower bounds
@@ -188,14 +209,7 @@ let s := xsplit P.toCutoffParams c
 
 Status of the proof order (what is proved, what is open):
 
-- Step (1), physical comb: `window_physical_comb_freeze` is proved. Its multiplier inputs are now
-  available from `window_multiplier_bounds` + `window_variation_of_deriv` (`|H| <= K/c`, `hvar` with
-  `l = (K + C)/c`, `hden` from `|c^-1 psi'| <= M/c <= 1/2` (inside the bound's proof; export if
-  needed), `hH` continuity from differentiability); still to instantiate with the chart facts
-  (`window_chart_bounds`, `|sigma-hat(xi*)| <= C/(c lam)` from E0's `Psi_c` bound, `xsplit <= xi* + 1`)
-  and `Esm` differentiability (E7 gives `ContDiff 1`) -- bookkeeping, no new analysis;
-  (b) T and V from `UpperA5WindowMoments` (done), X from E7 (integral clause, directly); (c) **S** is now proved (`window_signed_bound_of`, independent of (2)-(4)); `r^2*T` and `l*V` are absorbed in
-  `c^(-4/3)` with `r = O(c^(-2/3))`, `l = O(1/c)`.
+- Step (1), physical comb: DONE as `window_comb_side_of` (run 5; see (1') below).
 - Steps (2)-(4): none assembled. The Lean-level pieces that exist: comb quadrature, mass bound,
   midpoint sums, Airy primitives, finite part (now compiled), Laplace/Pprim IBP, J32 comparator,
   transform remainder, slit dipole finite part. Missing glue (each needs its own leaf module):
@@ -212,51 +226,50 @@ Notation: `P0 = P.toCutoffParams`, `N = Nsplit P0 c`, `lo = xiStar - rs`, `hi = 
 `wCW = windowCombWeight P0 c`, `u x = -(kappaComb * sigmaHat P0 c x)`, `J x = kappaComb * deriv (sigmaHat P0 c) x`,
 `pw = windowPhysicalWeight c`, `err = c^(-(4/3)) * Real.log c`.
 
-**(1') `window_comb_side_of`** (UpperA5WindowCombSide, NOT yet written; all inputs proved):
-```lean
-theorem window_comb_side_of (h7 : E7) (h8 : E8) (h8vi : E8vi) (h10 : E10) :
-  UniformEstBuf fun rs _ C P c d =>
-    |(∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) + d -
-      ((∑ n ∈ Finset.Icc 2 N, wCW (chiTilde P0 c n) * Pi0 P c n) +
-        ∫ x in lo..hi, wCW x * (fAiry (u x : ℂ)).re * J x)| ≤ C * err
-```
-Proof: `window_comb_quadrature_of h8 h8vi h10` (comb defect: `∫ wCW (W - fAiry) J + d = Σ + O(err)`) plus
-`window_physical_comb_freeze` at `x0 = xiStar`, `A = wCW`, with: `S` from `window_signed_bound_of`; `T <= 4*C8` and
-`V` from `window_wtip_weighted_bound`/`window_first_moment_bound` (`R = kappaComb*tau0/(2*lam c)` from E10, `s0 = C/(c*lam c)` from
-`langerTau_xiStar` and `UpperE10TipWin.psiDelta_zero_uniform`: `sigmaHat xi* = c^-1 psiDelta 0 / lam`); `X` from E7's last clause
-(`‖W‖ >= |Re W|`, factor `kappaComb`); `Esm, Xi` from E7; `H` from `window_multiplier_bounds` on `[lo, hi] ⊆ [xi*-rs, xi*+1]`
-(`xsplit <= xi* + 1` is `UpperE7Unif.sigmaHat_window_unif`); `hvar` from `window_variation_of_deriv` with `l = (K+C7)/c`;
-`r = (K + C7 + C7*l0) * c^(-2/3)` (needs `r <= 1`: an extra `c` large), so `3 r^2 T = O(c^(-4/3))`, `l*V = O(c^(-4/3))`
-(`lam*(1+R')^(1/2) <= sqrt(l0*(l0+kappa*tau0/2)) * c^(-1/3)`, see `window_signed_rate.hvar1` for the same computation),
-`|H x0 + Esm x0 + Xi x0| * S = O(c^(-1) * c^(-1/3))`. Regularity of `wCW` (continuity, `|wCW| <= C`) is the E10 data used inside
-`window_signed_raw` (`hwc`); export it as a `UniformEstBuf` conjunct of `window_signed_bound_of` or re-derive from `A`.
-Suggested shape of the merge: sources E7, E8, E10, `window_comb_quadrature_of`, `window_signed_bound_of`, chart (`window_chart_bounds`),
-multiplier (`window_multiplier_bounds`), `sigmaHat_window_unif`; merge by hand as in `window_comb_quadrature_of`.
+**(1') DONE (run 5, commit 2eb8bee4): `UpperA5WindowCombSide.window_comb_side_of (h7 : E7) (h8 : E8) (h8vi : E8vi) (h10 : E10) :
+UniformEstBuf fun rs _ C P c d => C14CombSide rs C P c d`** with
+`C14CombSide rs C P c d := |∫ lo..hi, pw x * (uProf P c d x * exp (c * Lfun x)) + d - ((∑ n ∈ Icc 2 N, wCW (chiTilde P0 c n) * Pi0 P c n) + ∫ lo..hi, wCW x * (fAiry ((-(κ σ̂ x):ℝ):ℂ)).re * (κ * deriv σ̂ x))| ≤ C * (c^(-4/3) * log c)`
+(`pw = windowPhysicalWeight c`, `wCW = windowCombWeight P0 c`, `lo = ξ*-rs`, `hi = xsplit P0 c`). Pointwise core
+`window_comb_side_core` (all constants explicit, `combSideB` monotone). Shell tools (UpperA5WindowShell, reusable for every later merge):
+`Plus S` (monotone envelope of a statement), `UniformEstBuf.plus`, `Plus.mono`, `UniformEstBuf.and_plus`,
+**`UniformEstBuf.bind'`** (hypothesis `UniformEstBuf S`; conclusion's *second* constant `C'` may be chosen from `C₁, C₁'`; the extra
+eventual facts, e.g. chart/multiplier/delta thresholds, go into `c₀`), and in CombSide `MonoSt`, `MonoSt.plus`, `MonoSt.and`.
+Pattern for a merge: `A_i := UniformEstBuf.plus src_i`, nest `UniformEstBuf.and A_i (…) MonoSt.plus (MonoSt.and …)`, then `refine UniformEstBuf.bind' hall ?_`,
+supply `r₂` (min of absolute radii), `R := ⟨kTip/10, fun _ => 0, 0, 0⟩`, `C := 1`, `C'` an explicit monotone function (`combSideB`-style, `gcongr`),
+`c₀` from `Filter.Eventually.and` of the eventual facts, then unpack `Plus`.
+NOTE E7, E10, E8Cl1 constants sit in different slots: E7 body and signed/quad statements use the THIRD constant, E10 (`toBuf`) and E8Cl1 the SECOND.
+Also `UpperE8.e8cl1 : UniformEstBuf E8Cl1` is unconditional (the envelope needs no hypothesis).
 
-**(1'') hat side** `window_hat_side_of (h4 ...)`: `|∫ pw * (-(hhatProf P c d x) * exp (c * Lfun x)) - ∫ pw * [Cpre c^(1/3) Ihalf(-v, tau_v) + CsubUp c^(-1/3) J32 v tau_v + E_odd + Etilde]| = 0`
-is an identity of integrands by the definition of `Etilde` in E4 (so only integrability is needed), with `pw` the exact physical weight;
-`windowPhysicalWeight = windowCardyDensity * (1 + windowCardyRelative)` and `windowCardyDensity * PrefA4 = ...` (`window_comb_normalization`).
-The split `∫ (u - ĥ) = ∫ u - ∫ ĥ` needs integrability of `pw*u*e^{cL}` (E7 + continuity) and of `pw*ĥ*e^{cL}` (E4 pieces).
+**(1'') DONE (run 5, commit after 0c986ce1; UpperA5WindowHatSide).**
+`window_split_of_continuous (P) (hc : 0 < c) (hlo : 0 < lo) (hlh : lo ≤ hi) (hu : ContinuousOn (envProfile c (h0Vir P c d)) (Ici 0)) (hh : ContinuousOn (hankelTransform srcVir.w (envProfile c (h0Vir P c d))) (Ici 0)) :
+(∫ t in Ioc (c/3*lo^2) (c/3*hi^2), (env t - hankel env t) * Vker c t) / FcVir c = (∫ lo..hi, pw x * (uProf P c d x * exp (c * Lfun x))) - ∫ lo..hi, pw x * (hhatProf P c d x * exp (c * Lfun x))`.
+**NEEDS E5** (`ContinuousOn env`, `ContinuousOn hankel` on `Ici 0` are exactly the E5 clauses 2 and 3): the E4 statement alone gives no integrability of `ĥ`, so
+`c14_window_of` must take `(h5 : E5)` too (the final `c14_vacuum_of` has `h5`; `UpperA5Assemble.c14_vacuum_of_window` is unaffected). `windowPhysicalWeight_continuousOn` (via `srcVir.continuous_cardyV`).
+E4 integrand identity (no analysis, by definition of `Ẽ`): `windowEodd c P B1`, `windowEtilde P c d Cpre B1` (definitionally E4's `Etilde`), `window_hat_integrand`,
+`window_hat_integral : ∫ lo..hi, pw * (hhatProf * exp) = -∫ lo..hi, pw * (Cpre c^(1/3) Ihalf(-v, τr) + CsubUp c^(-1/3) J32 v τr + windowEodd + windowEtilde)` (`v = κ σ̂`, `τr = tauReg P0 c (aOfX x)`).
+The integrability of the four pieces (needed to split this integral further in step (3)) is NOT yet established: `Ihalf`, `J32` are continuous in `(v, τ)` (check E4b-type lemmas) and `Cpre`, `CsubUp` are `C¹`, so the first
+two pieces are continuous on the window; `windowEtilde` is then continuous as the difference of the continuous `ĥ e^{cL}` (E5) and the others.
 
-**(2) site sum -> midpoint sums** (`UpperA5WindowSiteSum`, NOT written).
+**(2) site sum -> midpoint sums** (`UpperA5WindowSiteSum`, NOT written). **The E8(iii) concern is RESOLVED without amending E8.**
+Run 5 proved (UpperA5Pi0Pointwise, commit 0c986ce1; `UpperE1.coshm1_mid_size`, `UpperE1.pi_model_size`): there is `νM > 0` such that for every
+`P` with `P.ν0 ≤ νM` there are `C, c1` with, for `c ≥ c1`, `P.n0 < n ≤ Nsplit`: with `m_n := (1/Ai'(a_n)²)²/(2π²(|a_n|-|a_1|))` (the E8(iii) model weight)
+  (A) `m_n * coshm1 P c n ≤ C * (c^(-4/3) * log c)`,   (B) `m_n * coshm1 P c n ≤ C * (c^(-2/3) * n^(-2/3))`
+(from `coshm1_mid_eq`, `mid_facts`, `upsilon_bounds`: `coshm1 ≤ C c^(-4/3) log c n^(4/3)` and `≤ C λ n^(2/3)`; `m_n ≤ Cm n^(-4/3)` via
+`UpperA4AiryCell.deriv_sq_lower` and `airyZero_abs_bounds`, lemma `model_weight_le`). So no pointwise bound on `Pi0` itself is needed: E8(iii) gives
+`|Pi0 - m_n coshm1| ≤ ε_n m_n coshm1 (+ taper, absent for n ≤ N)` and the error sums are, with `|wCW| ≤ Mw` and (A),(B):
+  `Σ n^-2 M_n ≲ c^(-4/3) log c` (A);  `Σ λ n^(-1/3) M_n ≲ λ N^(2/3) c^(-4/3) log c ≲ err` (A, `λ N^(2/3) ≲ ν0^(2/3)`);
+  `c^-1 log c Σ M_n ≲ c^-1 log c c^(-2/3) N^(1/3) ≲ err` (B);  `Σ λ n^(2/3)/(n-n0) M_n ≲ λ (N^(2/3) + n0^(2/3) log N) c^(-4/3) log c ≲ err` (A);
+  `C' c^-1 log c Σ M_n/(|n-N|+1) ≲ c^(-7/3) log^3 c` (A).   For `n ≤ n0`: E8 mass clause `Σ_{n ≤ n0} Pi0 ≤ C' c^(-1/3) δ = O(err)`.
+  (The jump term `λ n^(2/3)/(n-n0)` at `n = n0+1` is `λ (n0+1)^(2/3) = O(c^(-2/3))` times `M_n ≲ c^(-4/3) log c`.)
+Remaining for (2): the Lean sum bounds above (elementary `Σ n^(-s)` estimates over `Icc`), then the model sum `Σ_{n0<n≤N} wCW(χ̃_n) m_n coshm1_n` against
+`∫ F(t) dt` by `window_midpoint_sum` (needs `C²` in the Airy index of the `coshm1_mid_eq` summand: `ETauReg`, `ECsubReg`, E4; and `coshm1_mid_eq` makes the summand explicit:
+`Υ (Rdel (1-e^{-2^{2/3} τ_reg |a_n|}) - qSub + C_I Rdel (1-e^{-…}) S1 + C_I S2)`; S1, S2 are the explicit `C_I` brackets).
 ```lean
--- model summand in the Airy index t (real, t in [n0+1, N]), airySite t = |a_t|/kappa interpolates the zeros:
--- μ t := (1/Ai'(a_t)^2)^2 / (2π²(|a_t| - |a_1|)) is NOT smooth in t: replace Ai'(a_n)^(-4) by π²/|a_n| (relative error O(n^-3)·... ) first
 theorem window_site_sum_model (h8 h4 hτ hcs ...) : UniformEstBuf fun rs _ C P c d =>
   |∑ n ∈ Finset.Icc 2 N, wCW (chiTilde P0 c n) * Pi0 P c n - ∫ t in (n0+1..N), F P c t| ≤ C * err
 ```
-with `F t = wCW(χ̃ t) * (π²/|a_t|)/(2π²(|a_t|-|a_1|)) * coshm1(t)` interpolated through `airySite`, i.e. F is the composite of the
-`D_c * combAmp * Rdel * (1 - exp (-tau_v X_v))` and `D_c * CsubUp * c^(-1/3) * X_v^(1/2) * exp(-tau_v X_v)` integrands with `v = kappa*sigmaHat`.
-`window_midpoint_sum` needs `|F| <= B`, `|F''| <= B/t^2` on `[1, N]` (shifted to start at `n0`).
-**CONCERN (E8(iii) may be too weak; check before investing).** The relative error of E8(iii) contains `n^(-2)`, `lam c * n^(2/3)/(n-n0)` and
-`c^-1 log c`. Summing `n^(-2) * Pi0 n` over `n0 < n <= N` needs a pointwise size of `Pi0`; E8 only gives the mass `Σ Pi0 <= C c^(-1/3)`
-and (`window_samples_mass_bound`) `Pi0 n <= A lam n^(-2/3)`; then `Σ n^(-2) Pi0 n <= A lam Σ n^(-8/3) ≍ c^(-2/3)` which is larger than
-the target `c^(-4/3) log c` by `c^(2/3)/log c` (the relative `c^-1 log c` term is fine: `c^-1 log c * c^(-1/3)`). It closes only if `Pi0 n <= C c^(-4/3) log c * n^b`
-with `b <= 1/3`-ish (heuristically `Pi0 n ≍ n^(-4/3) coshm1 n` and `coshm1 n ≲ c^(-4/3) log c * n^(4/3)` at small `n`, because `combAmp ≍ (x-xi*)^(-3/2)` makes
-`qSub ≍ c^(-4/3) n^(4/3)`). That size is not an E-statement and is not derivable from E8 alone. Proposed amendment (to be checked
-numerically first): add to `E8` (or a new `E8Size`) the clause
-`∀ n, P.n0 < n → n <= N → Pi0 P c n <= C * (c^(-(4/3)) * Real.log c) * n^(1/3 : ℝ)`  (equivalently the model size `coshm1 P c n <= C c^(-4/3) log c n^(5/3)`).
-Same for the `lam c * n^(2/3)/(n - n0)` term.
+with `F` the interpolation through `airySite` of `wCW(χ̃ t) m_t coshm1(t)` (replace `Ai'(a_t)^(-4)` by `π²/|a_t|` first; relative `O(t^-3)`).
+Use `UniformEstBuf.bind'` with sources E8, e1 (`coshm1_mid_size`), the mass bound, and the E10 weight bound `|wCW| ≤ Mw`.
 
 **(3) `window_hat_decomp` + B0ev + band_identity** (`UpperA5WindowTransformSum`, NOT written): exact statement
 `window_hat_decomp` (UpperA5Skeleton) with `L = D_c*Cpre*c^(1/3)`, `M = Mker`, `comp = (2^(2/3) v)^(1/2) e^{-2^(2/3) tau_v v}`,
