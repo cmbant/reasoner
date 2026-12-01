@@ -302,6 +302,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Split
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SplitWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SplitFinal
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiSite
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiStarSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiDet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiBound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartD2
