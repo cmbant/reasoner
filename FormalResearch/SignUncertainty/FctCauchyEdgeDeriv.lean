@@ -26,21 +26,21 @@ namespace FormalResearch.SignUncertainty
 
 /-! ### Algebraic decomposition of the splitting kernel and derivatives -/
 
-private noncomputable def cauchyP (w : ℂ) : ℂ := (w / (w + 1)) ^ 2
-private noncomputable def cauchyP1 (w : ℂ) : ℂ := 2 * w / (w + 1) ^ 3
-private noncomputable def cauchyP2 (w : ℂ) : ℂ := (2 - 4 * w) / (w + 1) ^ 4
+noncomputable def cauchyP (w : ℂ) : ℂ := (w / (w + 1)) ^ 2
+noncomputable def cauchyP1 (w : ℂ) : ℂ := 2 * w / (w + 1) ^ 3
+noncomputable def cauchyP2 (w : ℂ) : ℂ := (2 - 4 * w) / (w + 1) ^ 4
 
-private noncomputable def cauchyQ (t w : ℂ) : ℂ := -1 + t / (t - w)
-private noncomputable def cauchyQ1 (t w : ℂ) : ℂ := t / (t - w) ^ 2
-private noncomputable def cauchyQ2 (t w : ℂ) : ℂ := 2 * t / (t - w) ^ 3
+noncomputable def cauchyQ (t w : ℂ) : ℂ := -1 + t / (t - w)
+noncomputable def cauchyQ1 (t w : ℂ) : ℂ := t / (t - w) ^ 2
+noncomputable def cauchyQ2 (t w : ℂ) : ℂ := 2 * t / (t - w) ^ 3
 
-private lemma fctKsp_div_eq {t w : ℂ} (ht : t ≠ 0) (hw1 : w + 1 ≠ 0) (htw : t - w ≠ 0) :
+lemma fctKsp_div_eq {t w : ℂ} (ht : t ≠ 0) (hw1 : w + 1 ≠ 0) (htw : t - w ≠ 0) :
     fctKsp t w / (t - w) = ((t + 1) ^ 2 / t ^ 3) * (cauchyP w * cauchyQ t w) := by
   unfold fctKsp cauchyP cauchyQ
   field_simp
   ring
 
-private lemma hasDerivAt_cauchyP {w : ℂ} (hw1 : w + 1 ≠ 0) :
+lemma hasDerivAt_cauchyP {w : ℂ} (hw1 : w + 1 ≠ 0) :
     HasDerivAt cauchyP (cauchyP1 w) w := by
   unfold cauchyP cauchyP1
   have h0 : HasDerivAt (fun z : ℂ => z / (z + 1)) (1 / (w + 1) ^ 2) w := by
@@ -50,7 +50,7 @@ private lemma hasDerivAt_cauchyP {w : ℂ} (hw1 : w + 1 ≠ 0) :
   simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]
   field_simp
 
-private lemma hasDerivAt_cauchyP1 {w : ℂ} (hw1 : w + 1 ≠ 0) :
+lemma hasDerivAt_cauchyP1 {w : ℂ} (hw1 : w + 1 ≠ 0) :
     HasDerivAt cauchyP1 (cauchyP2 w) w := by
   unfold cauchyP1 cauchyP2
   have h1 : HasDerivAt (fun z : ℂ => 2 * z) 2 w := by
@@ -62,7 +62,7 @@ private lemma hasDerivAt_cauchyP1 {w : ℂ} (hw1 : w + 1 ≠ 0) :
   field_simp
   ring
 
-private lemma hasDerivAt_cauchyQ (t : ℂ) {w : ℂ} (htw : t - w ≠ 0) :
+lemma hasDerivAt_cauchyQ (t : ℂ) {w : ℂ} (htw : t - w ≠ 0) :
     HasDerivAt (cauchyQ t) (cauchyQ1 t w) w := by
   unfold cauchyQ cauchyQ1
   have hsub : HasDerivAt (fun z : ℂ => t - z) (-1) w := by
@@ -74,7 +74,7 @@ private lemma hasDerivAt_cauchyQ (t : ℂ) {w : ℂ} (htw : t - w ≠ 0) :
   refine ((hasDerivAt_const w (-1 : ℂ)).add hdiv).congr_deriv ?_
   simp
 
-private lemma hasDerivAt_cauchyQ1 (t : ℂ) {w : ℂ} (htw : t - w ≠ 0) :
+lemma hasDerivAt_cauchyQ1 (t : ℂ) {w : ℂ} (htw : t - w ≠ 0) :
     HasDerivAt (cauchyQ1 t) (cauchyQ2 t w) w := by
   unfold cauchyQ1 cauchyQ2
   have hsub : HasDerivAt (fun z : ℂ => (t - z) ^ 2) (2 * (t - w) * (-1)) w :=
@@ -86,14 +86,14 @@ private lemma hasDerivAt_cauchyQ1 (t : ℂ) {w : ℂ} (htw : t - w ≠ 0) :
 
 /-! ### Elementary geometric bounds on a shifted ball -/
 
-private lemma am_gm_inv_mul {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+lemma am_gm_inv_mul {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     1 / (a * b) ≤ 1 / a ^ 2 + 1 / b ^ 2 := by
   rw [div_le_iff₀ (mul_pos ha hb)]
   have h0 : 0 ≤ (a - b) ^ 2 := sq_nonneg _
   field_simp
   nlinarith
 
-private lemma line_ball_bounds {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (_ : σ ≤ 7 / 16)
+lemma line_ball_bounds {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (_ : σ ≤ 7 / 16)
     (hσζ0 : -1 / 4 ≤ σζ) (hσζ2 : |σζ| ≤ 2) (hsep : 3 / 8 ≤ |σζ - σ|)
     {w : ℂ} (hw : w ∈ ball ((σζ : ℂ) + (η : ℂ) * Complex.I) (1 / 8)) (y : ℝ) :
     5 / 8 ≤ ‖w + 1‖ ∧
@@ -186,11 +186,11 @@ private lemma line_ball_bounds {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (_ : σ �
     linarith [abs_nonneg y]
   exact ⟨hw1_58, hw1_eta, hw_ub, htw_14, htw_diff, ht_lb, ht_ub, ht1_ub⟩
 
-private lemma integrable_inv_sq_shift (η : ℝ) :
+lemma integrable_inv_sq_shift (η : ℝ) :
     Integrable (fun y : ℝ => 1 / (1 + |y|) ^ 2 + 1 / (1 + |y - η|) ^ 2) :=
   integrable_inv_one_add_abs_sq.add (integrable_inv_one_add_abs_sq.comp_sub_right η)
 
-private lemma integral_inv_sq_shift (η : ℝ) :
+lemma integral_inv_sq_shift (η : ℝ) :
     ∫ y : ℝ, (1 / (1 + |y|) ^ 2 + 1 / (1 + |y - η|) ^ 2) = 2 * ∫ y : ℝ, 1 / (1 + |y|) ^ 2 := by
   rw [integral_add integrable_inv_one_add_abs_sq (integrable_inv_one_add_abs_sq.comp_sub_right η),
     integral_sub_right_eq_self (fun y : ℝ => 1 / (1 + |y|) ^ 2) η]
@@ -198,14 +198,14 @@ private lemma integral_inv_sq_shift (η : ℝ) :
 
 /-! ### Uniform Cauchy integral trace bounds (`C⁰`, `C¹`, `C²`) -/
 
-private noncomputable def cauchyK1 (t w : ℂ) : ℂ :=
+noncomputable def cauchyK1 (t w : ℂ) : ℂ :=
   ((t + 1) ^ 2 / t ^ 3) * (cauchyP1 w * cauchyQ t w + cauchyP w * cauchyQ1 t w)
 
-private noncomputable def cauchyK2 (t w : ℂ) : ℂ :=
+noncomputable def cauchyK2 (t w : ℂ) : ℂ :=
   ((t + 1) ^ 2 / t ^ 3) *
     (cauchyP2 w * cauchyQ t w + 2 * (cauchyP1 w * cauchyQ1 t w) + cauchyP w * cauchyQ2 t w)
 
-private lemma norm_cauchyK1_le {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
+lemma norm_cauchyK1_le {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
     (hσζ0 : -1 / 4 ≤ σζ) (hσζ2 : |σζ| ≤ 2) (hsep : 3 / 8 ≤ |σζ - σ|)
     {w : ℂ} (hw : w ∈ ball ((σζ : ℂ) + (η : ℂ) * Complex.I) (1 / 8)) (y : ℝ) :
     ‖cauchyK1 ((σ : ℂ) + (y : ℂ) * Complex.I) w‖ ≤
@@ -299,7 +299,7 @@ private lemma norm_cauchyK1_le {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : �
     _ ≤ (2 * 10 ^ 7 : ℝ) * (1 / (1 + |y|) ^ 2 + 1 / (1 + |y - η|) ^ 2) :=
           mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
-private lemma norm_cauchyK2_le {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
+lemma norm_cauchyK2_le {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
     (hσζ0 : -1 / 4 ≤ σζ) (hσζ2 : |σζ| ≤ 2) (hsep : 3 / 8 ≤ |σζ - σ|)
     {w : ℂ} (hw : w ∈ ball ((σζ : ℂ) + (η : ℂ) * Complex.I) (1 / 8)) (y : ℝ) :
     ‖cauchyK2 ((σ : ℂ) + (y : ℂ) * Complex.I) w‖ ≤
@@ -438,7 +438,7 @@ private lemma norm_cauchyK2_le {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : �
     _ ≤ (10 ^ 9 : ℝ) * (1 / (1 + |y|) ^ 2 + 1 / (1 + |y - η|) ^ 2) :=
           mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
-private lemma norm_cauchyK0_le {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
+lemma norm_cauchyK0_le {σ σζ η : ℝ} (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
     (hσζ0 : -1 / 4 ≤ σζ) (hσζ2 : |σζ| ≤ 2) (hsep : 3 / 8 ≤ |σζ - σ|)
     (y : ℝ) :
     ‖fctKsp ((σ : ℂ) + (y : ℂ) * Complex.I) ((σζ : ℂ) + (η : ℂ) * Complex.I) /

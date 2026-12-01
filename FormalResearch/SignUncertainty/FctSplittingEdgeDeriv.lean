@@ -113,7 +113,7 @@ lemma fctNcC_inv_bound {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD
   obtain ⟨_, c₀, _, hNb⟩ := fct_Nc_beta_bounds hK4 hD
   exact ⟨c₀, fun ε c hε hc => (hNb ε c hε hc).1⟩
 
-private lemma trace_deriv_line {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hf : DifferentiableOn ℂ f U)
+lemma trace_deriv_line {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hf : DifferentiableOn ℂ f U)
     (a b : ℂ) (hb : ‖b‖ = 1) (hmem : ∀ t : ℝ, a + (t : ℂ) * b ∈ U) (τ : ℝ) :
     ContDiff ℝ 2 (fun t : ℝ => f (a + (t : ℂ) * b)) ∧
     ‖deriv (fun t : ℝ => f (a + (t : ℂ) * b)) τ‖ = ‖deriv f (a + (τ : ℂ) * b)‖ ∧

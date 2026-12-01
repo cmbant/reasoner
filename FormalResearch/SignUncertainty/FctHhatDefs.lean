@@ -54,6 +54,11 @@ theorem fctBetaCK_star (K4 ε c L1 α : ℝ) : fctBetaCK .star K4 ε c L1 α = f
 theorem fctPhiHatAtK_star (K4 ε c L1 α : ℝ) (ζ : ℂ) :
     fctPhiHatAtK .star K4 ε c L1 α ζ = fctPhiHatAt K4 ε c L1 α ζ := rfl
 
+
+/-- **`Φ̂_c`** of `fct:splitting` for the chosen zero pair of the kernel `kind` (`fctPhiHat h` is the star case). -/
+noncomputable def fctPhiHatK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : ℝ → ℝ → ℂ → ℂ :=
+  fun ε c => fctPhiHatAtK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)
+
 /-- `√(|τ| / (6/π² · m'(|τ|)))`, the square-root profile of the combined amplitude `A`, with the value `1` at `τ = 0`
 (the limit: `m'(τ) = π² τ/6 · (1 + O(τ²))`).  Positive and even; smooth on `ℝ` (not asserted here). -/
 noncomputable def hhatSqrtProfile (τ : ℝ) : ℝ :=
