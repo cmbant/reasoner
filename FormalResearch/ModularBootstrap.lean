@@ -262,6 +262,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Pos
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Alg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Ext
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Scale
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Reg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
