@@ -23,8 +23,8 @@ open UpperDesign UpperA5WindowChart UpperA5WindowHatSide UpperA5WindowPhysical U
   UpperE1 UpperA5WindowSiteModel UpperA5ModelJac UpperA5ModelX UpperA5WindowCombQuad UpperA5Chi1Le UpperA5ChartDeriv
   UpperA5HatWin UpperA5GxWin UpperA5HatComb FormalResearch.Special
 
-theorem window_total (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : UpperParams)
-    (hν : P.ν0 ≤ kTip / 10) {r0 : ℝ} (hr0 : 0 < r0) (hr01 : r0 ≤ 1) (hνr : P.ν0 ≤ r0 ^ 2 / 24)
+theorem window_total (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe)
+    {r0 : ℝ} (hr0 : 0 < r0) (hr01 : r0 ≤ 1)
     {rt Ka K1 : ℝ} (hr0rt : r0 ≤ rt / 2) (hKa : 0 ≤ Ka) (hK1 : 0 ≤ K1)
     (hamp : ∀ B1 : ℝ → ℝ, ContDiff ℝ 1 B1 → ∀ M x : ℝ, |x - xiStar| < rt → |B1 (aOfX x)| ≤ M →
       |deriv B1 (aOfX x)| ≤ M →
@@ -35,9 +35,10 @@ theorem window_total (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : UpperParams)
     {τ0 : ℝ} (hτ0 : 0 < τ0) (a0 : ℝ) {Cs : ℝ} (hCs0 : 0 ≤ Cs)
     (hcs : ∀ x ∈ Icc (xiStar - r0) (xiStar + r0), |CsubUp x| ≤ Cs)
     (hcsc : ContinuousOn CsubUp (Icc (xiStar - r0) (xiStar + r0))) :
-    ∃ rg : ℝ, 0 < rg ∧ ∀ rs : ℝ, 0 < rs → rs ≤ rg → ∀ C Ct KC0 : ℝ, 1 ≤ C → 0 < Ct → 0 ≤ KC0 →
+    ∃ rg : ℝ, 0 < rg ∧ ∀ P : UpperParams, P.ν0 ≤ kTip / 10 → P.ν0 ≤ r0 ^ 2 / 24 →
+      ∀ rs : ℝ, 0 < rs → rs ≤ rg → ∀ C Cm Ct KC0 : ℝ, 1 ≤ C → 0 ≤ Cm → 0 < Ct → 0 ≤ KC0 →
       ∃ K Kx c0 : ℝ, 0 ≤ K ∧ 0 ≤ Kx ∧ ∀ c : ℝ, c0 ≤ c → ∀ C' d : ℝ, |d| ≤ 1 / 100 →
-        SiteModelOut τ0 a0 rs C C' P c d → ∀ Cpre B1 : ℝ → ℝ, ContDiff ℝ 1 Cpre → ContDiff ℝ 1 B1 →
+        SiteModelOut τ0 a0 rs Cm C' P c d → ∀ Cpre B1 : ℝ → ℝ, ContDiff ℝ 1 Cpre → ContDiff ℝ 1 B1 →
         |Cpre xiStar| ≤ KC0 →
         (∀ x ∈ Icc (xiStar - rs) (xsplit P.toCutoffParams c),
           |deriv Cpre x| ≤ C ∧ |B1 (aOfX x)| + |deriv B1 (aOfX x)| ≤ C * c ^ (-(2 / 3) : ℝ)) →
@@ -72,22 +73,20 @@ theorem window_total (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : UpperParams)
             windowPhysicalWeight c x * (-hhatProf P c d x * Real.exp (c * Lfun x))) -
           ∫ x in (xiStar - rs)..(xsplit P.toCutoffParams c),
             windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) * gfin (kappaComb * sigmaHat P.toCutoffParams c x)| ≤
-        (K + C' + Kx * (C * C')) * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by
+        (K + C' + Kx * (Cm * C')) * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by
+  obtain ⟨rg1, hrg1, h1⟩ := window_remainder_window h h4b h4bL hr0 hr01 hr0rt hKa hK1 hamp hτ0 hCs0 hcs hcsc
+  obtain ⟨rg2, hrg2, h2⟩ := gx_T_window hr0 hτ0 hCs0 (fun x hx => hcs x ⟨by linarith only [hx.1, hr0], hx.2⟩)
+  refine ⟨min rg1 rg2, lt_min hrg1 hrg2, fun P hν hνr rs hrs hrsr C Cm Ct KC0 hC hCm hCt hKC0 => ?_⟩
   obtain ⟨T1, Kx, c0x, hT12, hKx, hmx⟩ := model_to_x hτ0 a0 P hν
   have hV1 : 0 ≤ kappaComb * airySite T1 := by
     have := airySite_gt (a := T1) (by linarith only [hT12])
     have := kappaComb_pos
     positivity
-  obtain ⟨rg1, hrg1, h1⟩ := window_remainder_window h h4b h4bL P hν hr0 hr01 hνr hr0rt hKa hK1 hamp hτ0 hCs0 hcs hcsc hV1
-  obtain ⟨rg2, hrg2, h2⟩ := gx_T_window P hν hr0 hνr hτ0 hCs0
-    (fun x hx => hcs x ⟨by linarith only [hx.1, hr0], hx.2⟩)
   obtain ⟨c1c, hc1c, hch1⟩ := chi1_le_chiTilde P
   obtain ⟨c1a, hc1a, hch⟩ := chart_deriv P.toCutoffParams hν
   have hν0 := P.toCutoffParams.ν0_pos
-  refine ⟨min rg1 rg2, lt_min hrg1 hrg2, fun rs hrs hrsr C Ct KC0 hC hCt hKC0 => ?_⟩
-  obtain ⟨K1', K2', c01, hK1', hK2', hR1⟩ := h1 rs hrs (hrsr.trans (min_le_left _ _)) C Ct KC0 hC hCt hKC0
-  obtain ⟨K3, c03, hK3, hG⟩ := h2 rs hrs (hrsr.trans (min_le_right _ _)) C C Ct (by linarith only [hC])
-    (by linarith only [hC]) hCt
+  obtain ⟨K1', K2', c01, hK1', hK2', hR1⟩ := h1 P hν hνr _ hV1 rs hrs (hrsr.trans (min_le_left _ _)) C Ct KC0 hC hCt hKC0
+  obtain ⟨K3, c03, hK3, hG⟩ := h2 P hν hνr rs hrs (hrsr.trans (min_le_right _ _)) Cm C Ct hCm (by linarith only [hC]) hCt
   refine ⟨K1' + K2' + K3, Kx, max (max (max c01 c03) (max c0x c1c)) (max c1a (2 * T1 / P.toCutoffParams.ν0)), by positivity,
     hKx, fun c hc C' d hd hout Cpre B1 hCpC hB1C hCpK hCB hτC2 hτreg hτs hhat hE1 hE2 hband => ?_⟩
   simp only [max_le_iff] at hc
@@ -115,7 +114,7 @@ theorem window_total (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : UpperParams)
     rw [(hwin T1 hT12 hT1N).2.2.1]
   obtain ⟨⟨hRint, hRbd⟩, hTs, hhXi, hLgi⟩ := hR1 c hc01 d Cpre B1 hCpC hB1C hCpK hCB hrad hτC2 hτreg hτs hhat hE1 hE2
   have hGT := hG c hc03 C' d a0 T1 hT12 hT1N hout hchi Cpre hband hτs
-  obtain ⟨hGint, hSum⟩ := hmx c hc0x rs C C' d hout
+  obtain ⟨hGint, hSum⟩ := hmx c hc0x rs Cm C' d hout
   have hhi : xsplit P.toCutoffParams c = chiTilde P.toCutoffParams c (Nsplit P.toCutoffParams c : ℝ) := rfl
   have hvpos : 0 ≤ kappaComb * sigmaHat P.toCutoffParams c (chiTilde P.toCutoffParams c T1) := by
     rw [hvT1]; exact hV1
@@ -144,8 +143,8 @@ theorem window_total (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : UpperParams)
                 windowJ32Main (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x))))
     (Gx := Gx P.toCutoffParams c) (fun x _ => rfl) hhXi hLgi hTint hGint hRbd hTs' hGT hSum
   have e : K1' * (c ^ (-(4 / 3) : ℝ) * Real.log c) + K2' * (c ^ (-(4 / 3) : ℝ) * Real.log c) +
-      K3 * (c ^ (-(4 / 3) : ℝ) * Real.log c) + (C' + Kx * (C * C')) * (c ^ (-(4 / 3) : ℝ) * Real.log c) =
-      (K1' + K2' + K3 + C' + Kx * (C * C')) * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by ring
+      K3 * (c ^ (-(4 / 3) : ℝ) * Real.log c) + (C' + Kx * (Cm * C')) * (c ^ (-(4 / 3) : ℝ) * Real.log c) =
+      (K1' + K2' + K3 + C' + Kx * (Cm * C')) * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by ring
   rw [e] at hmain'
   exact hmain'
 

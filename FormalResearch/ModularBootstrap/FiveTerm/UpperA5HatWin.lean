@@ -24,8 +24,8 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatWin
 open UpperDesign UpperA5WindowChart UpperA5WindowHatSide UpperA5WindowPhysical UpperA5HatRemainder UpperA5HatAssembly
   UpperA5WindowJ32 UpperA5WindowLaplace UpperA5HatJets UpperE1 FormalResearch.Special
 
-theorem window_remainder_window (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : UpperParams)
-    (hν : P.ν0 ≤ kTip / 10) {r0 : ℝ} (hr0 : 0 < r0) (hr01 : r0 ≤ 1) (hνr : P.ν0 ≤ r0 ^ 2 / 24)
+theorem window_remainder_window (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe)
+    {r0 : ℝ} (hr0 : 0 < r0) (hr01 : r0 ≤ 1)
     {rt Ka K1 : ℝ} (hr0rt : r0 ≤ rt / 2) (hKa : 0 ≤ Ka) (hK1 : 0 ≤ K1)
     (hamp : ∀ B1 : ℝ → ℝ, ContDiff ℝ 1 B1 → ∀ M x : ℝ, |x - xiStar| < rt → |B1 (aOfX x)| ≤ M →
       |deriv B1 (aOfX x)| ≤ M →
@@ -35,8 +35,9 @@ theorem window_remainder_window (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : U
       |deriv (fun y => 4 * π * Real.sqrt (2 * π / (3 * y)) * B1 (aOfX y)) x| ≤ K1 * M)
     {τ0 : ℝ} (hτ0 : 0 < τ0) {Cs : ℝ} (hCs0 : 0 ≤ Cs)
     (hcs : ∀ x ∈ Icc (xiStar - r0) (xiStar + r0), |CsubUp x| ≤ Cs)
-    (hcsc : ContinuousOn CsubUp (Icc (xiStar - r0) (xiStar + r0))) {V1 : ℝ} (hV1 : 0 ≤ V1) :
-    ∃ rg : ℝ, 0 < rg ∧ ∀ rs : ℝ, 0 < rs → rs ≤ rg → ∀ C Ct KC0 : ℝ, 1 ≤ C → 0 < Ct → 0 ≤ KC0 →
+    (hcsc : ContinuousOn CsubUp (Icc (xiStar - r0) (xiStar + r0))) :
+    ∃ rg : ℝ, 0 < rg ∧ ∀ P : UpperParams, P.ν0 ≤ kTip / 10 → P.ν0 ≤ r0 ^ 2 / 24 → ∀ V1 : ℝ, 0 ≤ V1 →
+      ∀ rs : ℝ, 0 < rs → rs ≤ rg → ∀ C Ct KC0 : ℝ, 1 ≤ C → 0 < Ct → 0 ≤ KC0 →
       ∃ K K2 c0 : ℝ, 0 ≤ K ∧ 0 ≤ K2 ∧ ∀ c : ℝ, c0 ≤ c → ∀ d : ℝ, ∀ Cpre B1 : ℝ → ℝ, ContDiff ℝ 1 Cpre → ContDiff ℝ 1 B1 →
         |Cpre xiStar| ≤ KC0 →
         (∀ x ∈ Icc (xiStar - rs) (xsplit P.toCutoffParams c),
@@ -90,7 +91,7 @@ theorem window_remainder_window (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (P : U
             gfin (kappaComb * sigmaHat P.toCutoffParams c x)) volume (xiStar - rs) (xsplit P.toCutoffParams c) := by
   obtain ⟨rgc, hrgc, hrgcξ, hchart⟩ := window_chart_bounds
   obtain ⟨ρ, hρ, hρξ, hvj⟩ := vprime_jets
-  refine ⟨min (min rgc ρ) r0, lt_min (lt_min hrgc hρ) hr0, fun rs hrs hrsr C Ct KC0 hC hCt hKC0 => ?_⟩
+  refine ⟨min (min rgc ρ) r0, lt_min (lt_min hrgc hρ) hr0, fun P hν hνr V1 hV1 rs hrs hrsr C Ct KC0 hC hCt hKC0 => ?_⟩
   have hrs_c : rs ≤ rgc := (hrsr.trans (min_le_left _ _)).trans (min_le_left _ _)
   have hrs_ρ : rs ≤ ρ := (hrsr.trans (min_le_left _ _)).trans (min_le_right _ _)
   have hrs_r0 : rs ≤ r0 := hrsr.trans (min_le_right _ _)

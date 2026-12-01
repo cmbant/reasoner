@@ -30,10 +30,9 @@ open UpperDesign UpperA5WindowDensity UpperA5ModelCut UpperA5ModelIntegrand Uppe
   UpperA5ChartDeriv UpperA5ShiftBound UpperA5WindowChart UpperA5WindowJ32 UpperA5WindowPhysical UpperA5WindowCardy UpperA5GxErr UpperA5GxSize
   UpperA5GxDens UpperA5WindowJets
 
-theorem gx_T_window (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) {r0 : ℝ} (hr0 : 0 < r0)
-    (hνr : P.ν0 ≤ r0 ^ 2 / 24) {τ0 : ℝ} (hτ0 : 0 < τ0) {Cs : ℝ} (hCs0 : 0 ≤ Cs)
+theorem gx_T_window {r0 : ℝ} (hr0 : 0 < r0) {τ0 : ℝ} (hτ0 : 0 < τ0) {Cs : ℝ} (hCs0 : 0 ≤ Cs)
     (hcs : ∀ x ∈ Icc xiStar (xiStar + r0), |CsubUp x| ≤ Cs) :
-    ∃ rg : ℝ, 0 < rg ∧ ∀ rs : ℝ, 0 < rs → rs ≤ rg → ∀ C Cb Ct : ℝ, 0 ≤ C → 0 ≤ Cb → 0 < Ct →
+    ∃ rg : ℝ, 0 < rg ∧ ∀ P : UpperParams, P.ν0 ≤ kTip / 10 → P.ν0 ≤ r0 ^ 2 / 24 → ∀ rs : ℝ, 0 < rs → rs ≤ rg → ∀ C Cb Ct : ℝ, 0 ≤ C → 0 ≤ Cb → 0 < Ct →
       ∃ K c0 : ℝ, 0 ≤ K ∧ ∀ c : ℝ, c0 ≤ c → ∀ C' d a0 T1 : ℝ, 2 ≤ T1 →
         T1 ≤ (Nsplit P.toCutoffParams c : ℝ) → SiteModelOut τ0 a0 rs C C' P c d →
         chi1 P.toCutoffParams c d ≤ chiTilde P.toCutoffParams c T1 → ∀ Cpre : ℝ → ℝ,
@@ -54,7 +53,7 @@ theorem gx_T_window (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) {r0 : ℝ} (hr
                 windowJ32Main (kappaComb * sigmaHat P.toCutoffParams c x) (tauReg P.toCutoffParams c (aOfX x))))| ≤
           K * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by
   obtain ⟨rg, hrg, -, hchart⟩ := window_chart_bounds
-  refine ⟨rg, hrg, fun rs hrs hrsr C Cb Ct hC hCb hCt => ?_⟩
+  refine ⟨rg, hrg, fun P hν hνr rs hrs hrsr C Cb Ct hC hCb hCt => ?_⟩
   obtain ⟨c1a, hc1a, hch⟩ := chart_deriv P.toCutoffParams hν
   obtain ⟨CΨ, M, c1s, hCΨ, hM, hc1s, hsh⟩ := shift_bounds P.toCutoffParams
   obtain ⟨c1x, hc1x, hxs⟩ := xsplit_lt P.toCutoffParams hν hr0 hνr
