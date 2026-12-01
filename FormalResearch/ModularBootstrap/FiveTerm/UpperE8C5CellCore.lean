@@ -68,4 +68,51 @@ theorem cell_core {Pi Q Prod R G v η t q σ x y z W Ec r : ℝ} (hG : 0 < G) (h
 #guard_msgs (whitespace := lax) in
 #print axioms cell_core
 
+/-- `cell_core` with the ingredients replaced by their bounds: `x ≤ Ax`, `y ≤ Ay`, `z ≤ Az`, `r ≤ Ar`, `E_c ≤ AE`, `η ≤ 1`
+and `Λ' := 4(Ax + Ay + Az) + 16π(Ax + Ay) + AE + 2Ar ≤ 1` give `|Π - T| ≤ 2Λ' T`, `T = v²η²S(η)²/G`. -/
+theorem cell_slot {Pi Q Prod R G v η t q σ x y z W Ec r Ax Ay Az Ar AE : ℝ} (hG : 0 < G) (hv : 0 < v)
+    (hη : 0 < η) (hη1 : η ≤ 1) (hσ : 0 < σ) (hPi : Pi = Q * (Prod * (1 + R)) / G) (hP : 0 < Prod)
+    (hQ : Q = η ^ 2 * (t ^ 2 / q ^ 2)) (ht : |t - σ| ≤ x * σ) (hq : |q - 1| ≤ y * 1)
+    (hz : |v - σ| ≤ z * σ) (hW : W = Q / σ ^ 2)
+    (hProd : |Real.log Prod - 2 * Real.log (Real.sinh (π * Real.sqrt W) / (π * Real.sqrt W))| ≤ Ec)
+    (hR : |R| ≤ r) (hx' : x ≤ Ax) (hy' : y ≤ Ay) (hz' : z ≤ Az) (hr' : r ≤ Ar) (hE' : Ec ≤ AE)
+    (hΛ : 4 * (Ax + Ay + Az) + 16 * π * (Ax + Ay) + AE + 2 * Ar ≤ 1) :
+    |Pi - v ^ 2 * η ^ 2 * (Real.sinh (π * η) / (π * η)) ^ 2 / G| ≤
+      2 * (4 * (Ax + Ay + Az) + 16 * π * (Ax + Ay) + AE + 2 * Ar) *
+        (v ^ 2 * η ^ 2 * (Real.sinh (π * η) / (π * η)) ^ 2 / G) := by
+  have hpi := Real.pi_pos
+  have hx0 : 0 ≤ x := by
+    have := abs_nonneg (t - σ); nlinarith only [this, ht, hσ]
+  have hy0 : 0 ≤ y := by
+    have := abs_nonneg (q - 1); nlinarith only [this, hq]
+  have hz0 : 0 ≤ z := by
+    have := abs_nonneg (v - σ); nlinarith only [this, hz, hσ]
+  have hAx : 0 ≤ Ax := hx0.trans hx'
+  have hAy : 0 ≤ Ay := hy0.trans hy'
+  have hAz : 0 ≤ Az := hz0.trans hz'
+  have hAr : 0 ≤ Ar := le_trans (le_trans (abs_nonneg R) hR) hr'
+  have hAE : 0 ≤ AE := le_trans (le_trans (abs_nonneg _) hProd) hE'
+  have hπ4 : π ≤ 4 := Real.pi_le_four
+  have h16 : 0 ≤ 16 * π * (Ax + Ay) := by positivity
+  have hxy : 4 * (x + y) ≤ 1 := by nlinarith only [hΛ, hx', hy', hAx, hAy, hAz, hAE, hAr, h16]
+  have hc : 4 * (x + y + z) + 2 * π * (8 * (x + y) * η) + Ec + 2 * r ≤
+      4 * (Ax + Ay + Az) + 16 * π * (Ax + Ay) + AE + 2 * Ar := by
+    have h1 : 2 * π * (8 * (x + y) * η) ≤ 16 * π * (Ax + Ay) := by
+      have : (x + y) * η ≤ Ax + Ay := by nlinarith only [hx', hy', hη1, hx0, hy0, hη.le]
+      nlinarith only [this, hpi]
+    linarith only [hx', hy', hz', hr', hE', h1]
+  have hT : 0 ≤ v ^ 2 * η ^ 2 * (Real.sinh (π * η) / (π * η)) ^ 2 / G := by
+    have : 0 ≤ Real.sinh (π * η) / (π * η) := div_nonneg (Real.sinh_pos_iff.mpr (by positivity)).le (by positivity)
+    positivity
+  have h := cell_core hG hv hη hσ hPi hP hQ ht hq hz (by linarith only [hΛ, hx', hAx, hAy, hAz, hAE, hAr, h16, hy', hy0])
+    (by linarith only [hΛ, hy', hAx, hAy, hAz, hAE, hAr, h16, hx', hx0])
+    (by linarith only [hΛ, hz', hAx, hAy, hAz, hAE, hAr, h16])
+    hxy hW hProd hR (by linarith only [hΛ, hr', hAx, hAy, hAz, hAE, hAr, h16]) (hc.trans hΛ)
+  refine h.trans (mul_le_mul_of_nonneg_right ?_ hT)
+  linarith only [hc]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.cell_slot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms cell_slot
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE8
