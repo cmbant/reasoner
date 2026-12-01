@@ -23,7 +23,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1 UpperE2 OuterStrip FormalResearch.Special
 
 set_option maxHeartbeats 1000000 in
-theorem floor_clause (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C : ℝ, 0 ≤ C ∧
+theorem floor_clause (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C : ℝ, 1 ≤ C ∧
     ∀ P : UpperParams, P.toCutoffParams = P0 →
     (∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,
         Nsplit P.toCutoffParams c < 2 * k → k ≤ Nsplit P.toCutoffParams c →
@@ -40,7 +40,7 @@ theorem floor_clause (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C : 
   obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P0 hν
   obtain ⟨Cr, c1r, hCr, hc1r, hrat⟩ := tilde_ratio_sharp P0 hν
   obtain ⟨cA, hAc⟩ := Acoef_le_one
-  refine ⟨C, hC, fun P hP hge hw8 D hD => ?_⟩
+  refine ⟨max C 1, le_max_right _ _, fun P hP hge hw8 D hD => ?_⟩
   subst hP
   obtain ⟨c0, hcfp⟩ := hfp P rfl hge hw8 D hD
   obtain ⟨c1L, hc1L, hL⟩ := floorComb_le_eps P hν hge
@@ -101,9 +101,28 @@ theorem floor_clause (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C : 
     have h1 := (abs_le.1 (habs.trans hCc)).1
     have h2 : 0 < deriv (chiTilde P.toCutoffParams c) (n : ℝ) / xj1 P.toCutoffParams c (n : ℝ) := by linarith
     exact (div_pos_iff_of_pos_right hxj).1 h2 |>.ne'
-  refine ge_of_countable_exc (excSet_countable P.toCutoffParams c) hfc hgc (fun x hx hxe => ?_) x hx
-  refine hcfp c hc0' d hd x hx (fun k hk => hxe (Or.inl ⟨k, hk⟩)) (fun n hn _ _ => ?_)
-  exact cos_ne_one_of_not_exc P.toCutoffParams c hxe (hder n hn)
+  have hkey := ge_of_countable_exc (excSet_countable P.toCutoffParams c) hfc hgc (fun x hx hxe => ?_) x hx
+  · -- enlarge the constant: the amplitude is nonnegative
+    refine le_trans ?_ hkey
+    have hxi' : xiStar < x := lt_of_lt_of_le (by linarith) hx
+    have hA0 : 0 ≤ combAmp (delta P.toCutoffParams c) x * (1 + epsTip c x) *
+        (1 + coshm1II P c x - Real.cos (2 * π * (aTilde P.toCutoffParams c x - ⌊aTilde P.toCutoffParams c x⌋))) := by
+      have h1 : 0 ≤ combAmp (delta P.toCutoffParams c) x := by
+        unfold combAmp
+        rw [TXi_eq hxi']
+        have := (UpperE1.yOfX_mem hxi').1
+        positivity
+      have h2 : 0 ≤ 1 + epsTip c x := by linarith [epsTip_nonneg hxi' hc0]
+      have h3 : 0 ≤ 1 + coshm1II P c x - Real.cos (2 * π * (aTilde P.toCutoffParams c x - ⌊aTilde P.toCutoffParams c x⌋)) := by
+        linarith [(coshm1II_facts P hc1 hxi' hδ0 hδ4).1, Real.cos_le_one (2 * π * (aTilde P.toCutoffParams c x - ⌊aTilde P.toCutoffParams c x⌋))]
+      positivity
+    have hT : 0 ≤ c⁻¹ * Real.log c := by
+      have := Real.log_nonneg hc1.le; positivity
+    have : C * c⁻¹ * Real.log c ≤ max C 1 * c⁻¹ * Real.log c := by
+      rw [mul_assoc, mul_assoc]; exact mul_le_mul_of_nonneg_right (le_max_left _ _) hT
+    exact mul_le_mul_of_nonneg_left (by linarith) hA0
+  · refine hcfp c hc0' d hd x hx (fun k hk => hxe (Or.inl ⟨k, hk⟩)) (fun n hn _ _ => ?_)
+    exact cos_ne_one_of_not_exc P.toCutoffParams c hxe (hder n hn)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.floor_clause' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
