@@ -49,10 +49,12 @@ lemma uctCAi_eq_neg_abs : uctCAi = -|uctCAi| := by
     exact div_neg_of_neg_of_pos (neg_neg_of_pos this) (by positivity)
   rw [abs_of_neg hneg, neg_neg]
 
-/-- **The CE object is the paper's.** `ctWwarpK .ce` (right factor `q_λ(1-ζ)`) is `W̃_{-h}^{warp}` of `(fct:Wce-warp)`. -/
-theorem ctWwarpK_ce {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) (c : ℝ) (ζ : ℂ) :
+/-- **The CE object is the paper's.** `ctWwarpK .ce` (right factor `q_λ(1-ζ)`) is `W̃_{-h}^{warp}` of `(fct:Wce-warp)` off the corner `ζ = 1` (where `ctWwarpK` carries the
+continuous extension `ctWceCorner` and the literal product is `0 · ∞`). -/
+theorem ctWwarpK_ce {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) (c : ℝ) {ζ : ℂ} (hζ : ζ ≠ 1) :
     ctWwarpK .ce (fctPhiHatK .ce h) (fctDcompK .ce K4 (fctWarpAlphaK .ce h)) (-1) c ζ = ceWwarpNegh h c ζ := by
-  unfold ctWwarpK ceWwarpNegh ctRightK fctDcompK
+  rw [ctWwarpK_of_ne_one _ _ _ _ _ hζ]
+  unfold ceWwarpNegh ctRightK fctDcompK
   rw [show uctCAi * c ^ (-(5 / 6 : ℝ)) = -(|uctCAi| * c ^ (-(5 / 6 : ℝ))) by rw [← neg_mul, ← uctCAi_eq_neg_abs]]
   push_cast
   ring

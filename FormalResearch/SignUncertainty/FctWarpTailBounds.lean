@@ -518,7 +518,9 @@ lemma normDensity_ctWwarp_splitK (kind : StripKernelChoice) [KernelBandFacts kin
           (mellinK0 c ((τ : ℂ) * Complex.I) ξ *
             (fctPhiHatK kind h ε c ((τ : ℂ) * Complex.I) * fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) *
               fctDcompK kind K4 (fctWarpAlphaK kind h) ε c ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I))) := by
-      funext τ; unfold ctWwarpK fctRightK; ring
+      funext τ
+      rw [ctWwarpK_of_ne_one _ _ _ _ _ (fun h1 => by simpa using congrArg Complex.re h1)]
+      unfold fctRightK; ring
     rw [hcongr_w, integral_const_mul, Complex.re_ofReal_mul, ← mul_assoc, hpre]
     rw [integral_congr_ae hpt_ae, integral_add hI_main hI_left, Complex.add_re, mul_add]
   · unfold warpMainDensityK warpMainNoRightDensityK warpRightTailDensityK

@@ -26,11 +26,29 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalRese
 
 namespace FormalResearch.SignUncertainty
 
+/-- The value of the CE warp multiplier at the corner `ζ = 1`, where the literal product `Φ̂(ζ) q_λ(1-ζ) D(ζ) (H_CE/G_-)(ζ)` is `0 · ∞`: the continuous
+extension `C Φ̂(1) D(0) H_CE(1) e^{-h(0)} λ^{-1/2}` (`(fct:Wce-warp)`: "extended by continuity to the corners"; `ζ^{-1/2}H_CE(ζ)e^{-h(ζ)}(λ+1-ζ)^{-1/2}`
+at `ζ = 1`, written as the reflection `-W̃_ĥ^{warp}(0)` of the regularised Fourier-side form `whatMul`, `ctWceCorner_eq`). -/
+noncomputable def ctWceCorner (Φ D : ℂ → ℂ) (c : ℝ) : ℂ :=
+  ((uctCAi * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * Φ 1 * D 0 *
+    (uctHCE 1 * Complex.exp (-outerHbar 0) * (1 - 0 : ℂ) ^ (-(1 / 2 : ℂ)) * (((1 / c : ℝ) : ℂ) + 0) ^ (-(1 / 2 : ℂ)))
+
 /-- `W̃_c^{warp,(kind),ε}` for the splitting function `PhiHat` and the compensator `D`: `-|C_Ai| c^{-5/6} Φ̂(ζ) R(1-ζ) D(ζ) H_0(ζ)/G_-(ζ)`
 with the right factor `R = Φ̂` for `.star` (`(fct:Wwarp-hankel)`, the star case is `ctWwarp`) and `R = q_λ` for `.ce`
 (`(fct:Wce-warp)`; `ctWwarpK_ce` identifies it with `ceWwarpNegh`). -/
 noncomputable def ctWwarpK (kind : StripKernelChoice) (PhiHat D : ℝ → ℝ → ℂ → ℂ) (ε c : ℝ) (ζ : ℂ) : ℂ :=
-  ((uctCAi * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * (PhiHat ε c ζ * ctRightK kind PhiHat ε c (1 - ζ) * D ε c ζ * ctHGk kind ε ζ)
+  match kind with
+  | .star =>
+    ((uctCAi * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * (PhiHat ε c ζ * ctRightK kind PhiHat ε c (1 - ζ) * D ε c ζ * ctHGk kind ε ζ)
+  | .ce =>
+    if ζ = 1 then ctWceCorner (PhiHat ε c) (D ε c) c else
+    ((uctCAi * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * (PhiHat ε c ζ * ctRightK kind PhiHat ε c (1 - ζ) * D ε c ζ * ctHGk kind ε ζ)
+
+/-- Off the corner `ζ = 1` the value of `ctWwarpK` is the literal product. -/
+lemma ctWwarpK_of_ne_one (kind : StripKernelChoice) (PhiHat D : ℝ → ℝ → ℂ → ℂ) (ε c : ℝ) {ζ : ℂ} (hζ : ζ ≠ 1) :
+    ctWwarpK kind PhiHat D ε c ζ =
+      ((uctCAi * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * (PhiHat ε c ζ * ctRightK kind PhiHat ε c (1 - ζ) * D ε c ζ * ctHGk kind ε ζ) := by
+  cases kind <;> simp [ctWwarpK, hζ]
 
 /-- The `g̃_1` correction of `(fct:Wtot-hankel)` for the kernel `kind`. `.star`: the symmetric two-profile `(fct:Wg1-exact)` (`ctWg1`,
 `ctZK .star ε = uctSeedZ ε`). `.ce`: the single-profile `(fct:Wce-g1)`,
