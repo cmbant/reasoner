@@ -267,6 +267,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Pw
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Gauge
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Euler
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Phi
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Cpt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLinkNeg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBCWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
