@@ -116,14 +116,17 @@ lemma log_one_add_le {a : ℝ} (h : 0 ≤ a) : 0 ≤ Real.log (1 + a) ∧ Real.l
   have := Real.log_le_sub_one_of_pos (show 0 < 1 + a by linarith); linarith
 
 /-- **The pair factor against `T_χ(x)² (1 + ε²/(x-χ)²)`.** -/
-theorem pairQ_log_corr {x0 : ℝ} (hx0 : 0 < x0) :
+theorem pairQ_log_corr_w {x0 : ℝ} (hx0 : 0 < x0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ χ ε x : ℝ, 0 ≤ χ → x0 ≤ x → x ≠ χ → |ε| ≤ 1 / 8 →
       0 < blaschkePairQ χ ε x ∧
-      |Real.log (blaschkePairQ χ ε x) - 2 * realLogT x χ - Real.log (1 + ε ^ 2 / (x - χ) ^ 2)| ≤ C * ε ^ 2 := by
+      |Real.log (blaschkePairQ χ ε x) - 2 * realLogT x χ - Real.log (1 + ε ^ 2 / (x - χ) ^ 2)| ≤
+        C * (ε ^ 2 / (1 + (x - χ) ^ 2)) := by
   have hpi := Real.pi_pos
   set sh0 : ℝ := Real.sinh (π * x0 / 2) with hsh0
   have hsh0p : 0 < sh0 := Real.sinh_pos_iff.mpr (by positivity)
-  refine ⟨π ^ 2 / 4 * (6 + 1 / sh0 ^ 2), by positivity, fun χ ε x hχ hx hxχ hε => ?_⟩
+  set κ : ℝ := min (1 / 2) (sh0 ^ 2 / 2) with hκ
+  have hκ0 : 0 < κ := lt_min (by norm_num) (by positivity)
+  refine ⟨π ^ 2 / 4 * (8 + 1 / κ), by positivity, fun χ ε x hχ hx hxχ hε => ?_⟩
   set z1 : ℝ := π * (x - χ) / 2 with hz1
   set z2 : ℝ := π * (x + χ) / 2 with hz2
   set S : ℝ := Real.sin (π * ε / 2) with hS
@@ -222,27 +225,105 @@ theorem pairQ_log_corr {x0 : ℝ} (hx0 : 0 < x0) :
     have e : |ε| ^ 2 = ε ^ 2 := sq_abs ε
     field_simp
     rw [e]
-  have hT1 : |Real.log (1 + S ^ 2 / Real.sinh z1 ^ 2) - Real.log (1 + ε ^ 2 / (x - χ) ^ 2)| ≤ 2 * u ^ 2 := by
+  have hω0 : 0 < 1 + z1 ^ 2 := by positivity
+  set ω : ℝ := 1 / (1 + z1 ^ 2) with hω
+  have hω1 : 0 < ω := by positivity
+  have hz12 : z1 ^ 2 ≤ z2 ^ 2 := by
+    have e : z2 ^ 2 - z1 ^ 2 = π ^ 2 * x * χ := by rw [hz1, hz2]; ring
+    have : 0 ≤ π ^ 2 * x * χ := by
+      have : 0 ≤ x := by linarith
+      positivity
+    linarith only [e, this]
+  have hT1 : |Real.log (1 + S ^ 2 / Real.sinh z1 ^ 2) - Real.log (1 + ε ^ 2 / (x - χ) ^ 2)| ≤ 4 * (u ^ 2 * ω) := by
     rw [hb, hS2, sinh_sq_abs]
     rcases hu0.eq_or_lt with h | h
     · rw [← h]; simp
     · obtain ⟨l1, l2⟩ := log_sinh_corr (abs_pos.mpr hz1ne) h hu2
-      rw [abs_le]; constructor <;> linarith
+      have hz2' : |z1| ^ 2 = z1 ^ 2 := sq_abs z1
+      have hLle : Real.log (1 + u ^ 2 / |z1| ^ 2) ≤ u ^ 2 / |z1| ^ 2 := (log_one_add_le (by positivity)).2
+      have hLs0 : 0 ≤ Real.log (1 + Real.sin u ^ 2 / Real.sinh |z1| ^ 2) :=
+        (log_one_add_le (by positivity)).1
+      have hb1 : |Real.log (1 + Real.sin u ^ 2 / Real.sinh |z1| ^ 2) - Real.log (1 + u ^ 2 / |z1| ^ 2)| ≤
+          min (2 * u ^ 2) (u ^ 2 / z1 ^ 2) := by
+        rw [abs_sub_comm, abs_of_nonneg (by linarith)]
+        refine le_min (by linarith) ?_
+        rw [← hz2']; linarith
+      rcases le_or_gt (z1 ^ 2) 1 with hz | hz
+      · refine hb1.trans ((min_le_left _ _).trans ?_)
+        have : 2 * u ^ 2 * (1 + z1 ^ 2) ≤ 4 * u ^ 2 := by nlinarith only [hz, sq_nonneg u]
+        rw [hω, show 4 * (u ^ 2 * (1 / (1 + z1 ^ 2))) = 4 * u ^ 2 / (1 + z1 ^ 2) by ring, le_div_iff₀ hω0]
+        exact this
+      · refine hb1.trans ((min_le_right _ _).trans ?_)
+        rw [hω, show 4 * (u ^ 2 * (1 / (1 + z1 ^ 2))) = 4 * u ^ 2 / (1 + z1 ^ 2) by ring,
+          div_le_div_iff₀ (by linarith) hω0]
+        nlinarith only [hz, sq_nonneg u]
+  have hcosh : ∀ z : ℝ, 1 + z ^ 2 ≤ Real.cosh z ^ 2 := by
+    intro z
+    have h1 : |z| ≤ Real.sinh |z| := Real.self_le_sinh_iff.mpr (abs_nonneg z)
+    have h2 : |z| ^ 2 ≤ Real.sinh |z| ^ 2 := pow_le_pow_left₀ (abs_nonneg z) h1 2
+    rw [← sinh_sq_abs, sq_abs] at h2
+    nlinarith only [h2, Real.cosh_sq z]
   have hD1 := neg_log_one_sub_le (by positivity : 0 ≤ S ^ 2 / Real.cosh z1 ^ 2) hd1
   have hD2 := neg_log_one_sub_le (by positivity : 0 ≤ S ^ 2 / Real.cosh z2 ^ 2) hd2
   have hA2 := log_one_add_le ha2
-  have hA2' : S ^ 2 / Real.sinh z2 ^ 2 ≤ u ^ 2 / sh0 ^ 2 := by
-    have : sh0 ≤ Real.sinh z2 := Real.sinh_le_sinh.mpr hz2p
-    have h3 : sh0 ^ 2 ≤ Real.sinh z2 ^ 2 := pow_le_pow_left₀ hsh0p.le this 2
-    calc S ^ 2 / Real.sinh z2 ^ 2 ≤ u ^ 2 / Real.sinh z2 ^ 2 := div_le_div_of_nonneg_right hSu hsq2.le
-      _ ≤ u ^ 2 / sh0 ^ 2 := div_le_div_of_nonneg_left (by positivity) (by positivity) h3
+  have hc1w : S ^ 2 / Real.cosh z1 ^ 2 ≤ u ^ 2 * ω := by
+    rw [hω, show u ^ 2 * (1 / (1 + z1 ^ 2)) = u ^ 2 / (1 + z1 ^ 2) by ring]
+    exact le_trans (div_le_div_of_nonneg_right hSu hcc1.le) (by
+      rw [div_le_div_iff₀ hcc1 hω0]
+      exact mul_le_mul_of_nonneg_left (hcosh z1) (sq_nonneg u))
+  have hc2w : S ^ 2 / Real.cosh z2 ^ 2 ≤ u ^ 2 * ω := by
+    rw [hω, show u ^ 2 * (1 / (1 + z1 ^ 2)) = u ^ 2 / (1 + z1 ^ 2) by ring]
+    refine le_trans (div_le_div_of_nonneg_right hSu hcc2.le) ?_
+    rw [div_le_div_iff₀ hcc2 hω0]
+    have : 1 + z1 ^ 2 ≤ Real.cosh z2 ^ 2 := by linarith only [hcosh z2, hz12]
+    exact mul_le_mul_of_nonneg_left this (sq_nonneg u)
+  have hs2w : S ^ 2 / Real.sinh z2 ^ 2 ≤ 1 / κ * (u ^ 2 * ω) := by
+    have hk : κ * (1 + z1 ^ 2) ≤ Real.sinh z2 ^ 2 := by
+      have hsh : sh0 ≤ Real.sinh z2 := Real.sinh_le_sinh.mpr hz2p
+      have h3 : sh0 ^ 2 ≤ Real.sinh z2 ^ 2 := pow_le_pow_left₀ hsh0p.le hsh 2
+      have h4 : z2 ^ 2 ≤ Real.sinh z2 ^ 2 := pow_le_pow_left₀ hz2pos.le (Real.self_le_sinh_iff.mpr hz2pos.le) 2
+      have hk1 : κ ≤ 1 / 2 := min_le_left _ _
+      have hk2 : κ ≤ sh0 ^ 2 / 2 := min_le_right _ _
+      rcases le_or_gt (z2 ^ 2) 1 with hz | hz
+      · nlinarith only [hk2, h3, hz, hz12, hκ0]
+      · nlinarith only [hk1, h4, hz, hz12, hκ0]
+    rw [hω, show 1 / κ * (u ^ 2 * (1 / (1 + z1 ^ 2))) = u ^ 2 / (κ * (1 + z1 ^ 2)) by field_simp]
+    refine le_trans (div_le_div_of_nonneg_right hSu hsq2.le) ?_
+    exact div_le_div_of_nonneg_left (sq_nonneg u) (by positivity) hk
   have hu4 : u ^ 2 = π ^ 2 / 4 * ε ^ 2 := by
     rw [hu, div_pow, mul_pow, sq_abs]; ring
-  have htot : 2 * u ^ 2 + 2 * u ^ 2 + u ^ 2 / sh0 ^ 2 + 2 * u ^ 2 = π ^ 2 / 4 * (6 + 1 / sh0 ^ 2) * ε ^ 2 := by
-    rw [hu4]; field_simp; ring
+  have hωε : ω ≤ 1 / (1 + (x - χ) ^ 2) := by
+    rw [hω]
+    refine one_div_le_one_div_of_le (by positivity) ?_
+    have e : z1 ^ 2 = π ^ 2 / 4 * (x - χ) ^ 2 := by rw [hz1]; ring
+    have hpi2 : 1 ≤ π ^ 2 / 4 := by nlinarith only [Real.pi_gt_three]
+    nlinarith only [e, mul_le_mul_of_nonneg_right hpi2 (sq_nonneg (x - χ))]
   have hT1' := abs_le.mp hT1
+  have hfin : (4 + 2 + 2 + 1 / κ) * (u ^ 2 * ω) ≤ π ^ 2 / 4 * (8 + 1 / κ) * (ε ^ 2 / (1 + (x - χ) ^ 2)) := by
+    have h1 : u ^ 2 * ω ≤ π ^ 2 / 4 * ε ^ 2 * (1 / (1 + (x - χ) ^ 2)) := by
+      rw [hu4]; exact mul_le_mul_of_nonneg_left hωε (by positivity)
+    calc (4 + 2 + 2 + 1 / κ) * (u ^ 2 * ω) ≤ (4 + 2 + 2 + 1 / κ) * (π ^ 2 / 4 * ε ^ 2 * (1 / (1 + (x - χ) ^ 2))) :=
+          mul_le_mul_of_nonneg_left h1 (by positivity)
+      _ = π ^ 2 / 4 * (8 + 1 / κ) * (ε ^ 2 / (1 + (x - χ) ^ 2)) := by ring
   rw [abs_le]
-  constructor <;> nlinarith only [hT1'.1, hT1'.2, hD1.1, hD1.2, hD2.1, hD2.2, hA2.1, hA2.2, hA2', hd1', hd2', htot]
+  constructor <;> nlinarith only [hT1'.1, hT1'.2, hD1.1, hD1.2, hD2.1, hD2.2, hA2.1, hA2.2, hc1w, hc2w, hs2w, hfin]
+
+/-- **The pair factor against `T_χ(x)² (1 + ε²/(x-χ)²)`** (unweighted form of `pairQ_log_corr_w`). -/
+theorem pairQ_log_corr {x0 : ℝ} (hx0 : 0 < x0) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ χ ε x : ℝ, 0 ≤ χ → x0 ≤ x → x ≠ χ → |ε| ≤ 1 / 8 →
+      0 < blaschkePairQ χ ε x ∧
+      |Real.log (blaschkePairQ χ ε x) - 2 * realLogT x χ - Real.log (1 + ε ^ 2 / (x - χ) ^ 2)| ≤ C * ε ^ 2 := by
+  obtain ⟨C, hC, h⟩ := pairQ_log_corr_w hx0
+  refine ⟨C, hC, fun χ ε x hχ hx hxχ hε => ?_⟩
+  obtain ⟨hq, hb⟩ := h χ ε x hχ hx hxχ hε
+  refine ⟨hq, hb.trans (mul_le_mul_of_nonneg_left ?_ hC)⟩
+  rw [div_le_iff₀ (by positivity)]
+  nlinarith only [sq_nonneg ε, sq_nonneg (x - χ), mul_nonneg (sq_nonneg ε) (sq_nonneg (x - χ))]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.pairQ_log_corr_w' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pairQ_log_corr_w
+
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.pairQ_log_corr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

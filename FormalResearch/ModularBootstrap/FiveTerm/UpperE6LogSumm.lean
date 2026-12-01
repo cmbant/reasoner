@@ -88,18 +88,21 @@ lemma summable_realLogT_chiTilde (P : CutoffParams) {c : ℝ} (hc : 0 < c) {x : 
   have := abs_add_le (combH (χ - x)) (combH (x + χ))
   nlinarith only [this, b1, b2, e1, e2]
 
-theorem pairQ_summable {x0 : ℝ} (hx0 : 0 < x0) (P : CutoffParams) {c : ℝ} (hc : 0 < c) (e : ℕ → ℝ)
-    (h8 : ∀ k, |e k| ≤ 1 / 8) (he2 : Summable fun k => e k ^ 2) {x : ℝ} (hx : x0 ≤ x)
+/-- **Summability of `log Q_k` from the weighted widths.**  The hypothesis is `∑ e_k²/(1 + (x - χ̃_k)²) < ∞`; the comb of
+`B_D` does *not* satisfy the unweighted `∑ e_k² < ∞` (its widths are `ε'_k ≍ 1/(c(1+χ_k))`, so `∑ ε'_k² ≍ ∑ 1/(c k) = ∞`). -/
+theorem pairQ_summable_w {x0 : ℝ} (hx0 : 0 < x0) (P : CutoffParams) {c : ℝ} (hc : 0 < c) (e : ℕ → ℝ)
+    (h8 : ∀ k, |e k| ≤ 1 / 8) {x : ℝ} (hx : x0 ≤ x)
+    (he2 : Summable fun k : ℕ => e (k + 2) ^ 2 / (1 + (x - chiTilde P c ((k + 2 : ℕ) : ℝ)) ^ 2))
     (hne : ∀ k : ℕ, x ≠ chiTilde P c ((k + 2 : ℕ) : ℝ)) :
     (∀ k : ℕ, 0 < blaschkePairQ (chiTilde P c ((k + 2 : ℕ) : ℝ)) (e (k + 2)) x) ∧
       Summable fun k : ℕ => Real.log (blaschkePairQ (chiTilde P c ((k + 2 : ℕ) : ℝ)) (e (k + 2)) x) := by
-  obtain ⟨C, hC0, hC⟩ := pairQ_log_corr hx0
+  obtain ⟨C, hC0, hC⟩ := pairQ_log_corr_w hx0
   have hx0' : 0 ≤ x := by linarith
   refine ⟨fun k => (hC _ _ x (chiTilde_nn ..) hx (hne k) (h8 _)).1, ?_⟩
   have hs1 := summable_realLogT_chiTilde P hc hx0'
-  have hs2 : Summable fun k : ℕ => e (k + 2) ^ 2 := (summable_nat_add_iff 2).mpr he2
-  have hbd : Summable fun k : ℕ => 2 * |realLogT x (chiTilde P c ((k + 2 : ℕ) : ℝ))| + (1 + C) * e (k + 2) ^ 2 :=
-    (hs1.abs.mul_left 2).add (hs2.mul_left _)
+  have hbd : Summable fun k : ℕ => 2 * |realLogT x (chiTilde P c ((k + 2 : ℕ) : ℝ))| +
+      (2 + C) * (e (k + 2) ^ 2 / (1 + (x - chiTilde P c ((k + 2 : ℕ) : ℝ)) ^ 2)) :=
+    (hs1.abs.mul_left 2).add (he2.mul_left _)
   refine Summable.of_norm_bounded_eventually_nat hbd ?_
   have ht := (summable_exp_neg_pi_chiTilde P hc).tendsto_atTop_zero
   have hev : ∀ᶠ k : ℕ in atTop, Real.exp (-(π * chiTilde P c ((k + 2 : ℕ) : ℝ))) < Real.exp (-(π * (x + 1))) :=
@@ -113,19 +116,38 @@ theorem pairQ_summable {x0 : ℝ} (hx0 : 0 < x0) (P : CutoffParams) {c : ℝ} (h
   have hsq : 1 ≤ (x - χ) ^ 2 := by nlinarith only [hχ]
   have hpos : 0 < (x - χ) ^ 2 := by linarith
   have hq : 0 ≤ e (k + 2) ^ 2 / (x - χ) ^ 2 := by positivity
-  have hq1 : e (k + 2) ^ 2 / (x - χ) ^ 2 ≤ e (k + 2) ^ 2 := by
-    rw [div_le_iff₀ hpos]; nlinarith only [hsq, sq_nonneg (e (k + 2))]
+  have hq1 : e (k + 2) ^ 2 / (x - χ) ^ 2 ≤ 2 * (e (k + 2) ^ 2 / (1 + (x - χ) ^ 2)) := by
+    rw [mul_div_assoc', div_le_div_iff₀ hpos (by positivity)]
+    nlinarith only [hsq, sq_nonneg (e (k + 2)), mul_nonneg (sq_nonneg (e (k + 2))) (sub_nonneg.mpr hsq)]
   obtain ⟨l1, l2⟩ := log_one_add_le hq
   rw [Real.norm_eq_abs]
   have := abs_sub_le_iff.mp (show |Real.log (blaschkePairQ χ (e (k + 2)) x) -
-      (2 * realLogT x χ + Real.log (1 + e (k + 2) ^ 2 / (x - χ) ^ 2))| ≤ C * e (k + 2) ^ 2 by
+      (2 * realLogT x χ + Real.log (1 + e (k + 2) ^ 2 / (x - χ) ^ 2))| ≤
+        C * (e (k + 2) ^ 2 / (1 + (x - χ) ^ 2)) by
     rw [← sub_sub]; exact hk2)
   have hab : |Real.log (blaschkePairQ χ (e (k + 2)) x)| ≤
-      |2 * realLogT x χ| + |Real.log (1 + e (k + 2) ^ 2 / (x - χ) ^ 2)| + C * e (k + 2) ^ 2 := by
+      |2 * realLogT x χ| + |Real.log (1 + e (k + 2) ^ 2 / (x - χ) ^ 2)| +
+        C * (e (k + 2) ^ 2 / (1 + (x - χ) ^ 2)) := by
     rw [abs_le]; constructor <;> cases abs_cases (2 * realLogT x χ) <;>
       cases abs_cases (Real.log (1 + e (k + 2) ^ 2 / (x - χ) ^ 2)) <;> linarith [this.1, this.2]
   rw [abs_of_nonneg l1, abs_mul, abs_two] at hab
   nlinarith only [hab, hq1, l2]
+
+/-- The unweighted form: `∑ e_k² < ∞` suffices (but does not hold for the comb of `B_D`; see `pairQ_summable_w`). -/
+theorem pairQ_summable {x0 : ℝ} (hx0 : 0 < x0) (P : CutoffParams) {c : ℝ} (hc : 0 < c) (e : ℕ → ℝ)
+    (h8 : ∀ k, |e k| ≤ 1 / 8) (he2 : Summable fun k => e k ^ 2) {x : ℝ} (hx : x0 ≤ x)
+    (hne : ∀ k : ℕ, x ≠ chiTilde P c ((k + 2 : ℕ) : ℝ)) :
+    (∀ k : ℕ, 0 < blaschkePairQ (chiTilde P c ((k + 2 : ℕ) : ℝ)) (e (k + 2)) x) ∧
+      Summable fun k : ℕ => Real.log (blaschkePairQ (chiTilde P c ((k + 2 : ℕ) : ℝ)) (e (k + 2)) x) := by
+  refine pairQ_summable_w hx0 P hc e h8 hx ?_ hne
+  have hs2 : Summable fun k : ℕ => e (k + 2) ^ 2 := (summable_nat_add_iff 2).mpr he2
+  refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_) hs2
+  rw [div_le_iff₀ (by positivity)]
+  nlinarith only [sq_nonneg (e (k + 2)), mul_nonneg (sq_nonneg (e (k + 2))) (sq_nonneg (x - chiTilde P c ((k + 2 : ℕ) : ℝ)))]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.pairQ_summable_w' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pairQ_summable_w
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.pairQ_summable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
