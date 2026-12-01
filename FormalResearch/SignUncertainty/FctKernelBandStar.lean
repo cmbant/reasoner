@@ -7,7 +7,7 @@ module
 public import FormalResearch.SignUncertainty.FctKernelBandClass
 public import FormalResearch.SignUncertainty.FctRayHG
 public import FormalResearch.SignUncertainty.FctSplittingHol
-public import FormalResearch.SignUncertainty.FctSplittingCont
+public import FormalResearch.SignUncertainty.FctHGInvNear
 public import FormalResearch.SignUncertainty.FctWarpAdmiss
 
 /-!

@@ -61,4 +61,15 @@ class KernelBandFacts (kind : StripKernelChoice) : Prop where
   inv_near : ∀ ε : ℝ, ∃ M : ℝ, 0 ≤ M ∧ ∀ ζ ∈ closedStrip, ζ ≠ 0 → ‖ζ‖ ≤ 1 / 4 →
     ‖(ctHGk kind ε ζ)⁻¹‖ ≤ M * ‖ζ‖ ^ (5 / 2 : ℝ)
 
+/-- The eventual `ζ → 0` form of the kernel bound `‖H_0/G_ε(ζ)‖ ≤ M ‖ζ‖^{-5/2}` (from the uniform near bound of `KernelBandFacts`). -/
+lemma kernelBand_hHb (kind : StripKernelChoice) [KernelBandFacts kind] (ε : ℝ) :
+    ∃ M : ℝ, ∀ᶠ ζ in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ)) := by
+  obtain ⟨MH, -, hMH⟩ := KernelBandFacts.near (kind := kind) ε
+  refine ⟨MH, ?_⟩
+  have hball : ∀ᶠ ζ in 𝓝 (0 : ℂ), ‖ζ‖ ≤ 1 / 2 := by
+    filter_upwards [Metric.closedBall_mem_nhds (0 : ℂ) (by norm_num : (0 : ℝ) < 1 / 2)] with ζ hζ
+    simpa using hζ
+  filter_upwards [eventually_nhdsWithin_of_eventually_nhds hball, self_mem_nhdsWithin] with ζ h1 h2
+  exact hMH ζ h2.1 h2.2 h1
+
 end FormalResearch.SignUncertainty

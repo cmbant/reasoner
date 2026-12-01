@@ -10,8 +10,6 @@ public import FormalResearch.SignUncertainty.FctWarpAdmiss
 public import FormalResearch.SignUncertainty.FctVacuumPointwise
 public import FormalResearch.SignUncertainty.FctWarpZeroK
 public import FormalResearch.SignUncertainty.FctKernelInterface
-public import FormalResearch.SignUncertainty.FctWarpZeroK
-public import FormalResearch.SignUncertainty.FctKernelInterface
 
 /-!
 # Integrability and parametric derivatives of `fctWarpI` (`fct:warp-asymp` (1))

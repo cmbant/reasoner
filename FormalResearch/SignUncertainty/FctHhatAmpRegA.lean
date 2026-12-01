@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctHhatFarWin
-public import FormalResearch.SignUncertainty.FctSplittingEdgeDerivK
+public import FormalResearch.SignUncertainty.FctSplittingEdgeDeriv
 public import FormalResearch.SignUncertainty.BinetVertical
 public import FormalResearch.CohnElkies.PieceCUniform
 

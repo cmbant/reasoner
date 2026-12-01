@@ -662,12 +662,6 @@ public import FormalResearch.SignUncertainty.FctHhatProfile
 public import FormalResearch.SignUncertainty.FctHhatProfileSqrt
 public import FormalResearch.SignUncertainty.FctHhatAmpRegA
 public import FormalResearch.SignUncertainty.FctHhatAmpReg
-public import FormalResearch.SignUncertainty.FctSplittingCauchyK
-public import FormalResearch.SignUncertainty.FctSplittingWarpK
-public import FormalResearch.SignUncertainty.FctSplittingContK
-public import FormalResearch.SignUncertainty.FctSplittingConjK
-public import FormalResearch.SignUncertainty.FctCauchyEdgeDerivK
-public import FormalResearch.SignUncertainty.FctSplittingEdgeDerivK
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKernelBandClass
 public import FormalResearch.SignUncertainty.FctKernelBandStar
