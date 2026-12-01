@@ -295,4 +295,107 @@ lemma h_bound : ∃ K : ℝ, 0 < K ∧ ∀ t : ℝ, 10 ≤ t →
   have h3 : 2 * C * (√t * (t ^ 2)⁻¹) * (9 / 16 * t ^ 2) = 9 / 8 * C * √t := by field_simp; norm_num
   nlinarith only [h1, h2, h3, hC, Real.sqrt_nonneg t]
 
+/-- **The tail of `∫ f_*` on the negative axis**: with `α = |a_1|` and `R ≥ 10`,
+`∫_R^∞ Ai(-t)²/(t - α) dt = π^{-1} R^{-1/2} + α/(3π) R^{-3/2} + O(R^{-2})`. -/
+theorem fstar_tail : ∃ C : ℝ, 0 < C ∧ ∀ R : ℝ, 10 ≤ R →
+    IntegrableOn (fun t : ℝ => airyAi (-t) ^ 2 / (t - -airyZero 1)) (Ioi R) ∧
+    |(∫ t in Ioi R, airyAi (-t) ^ 2 / (t - -airyZero 1)) -
+        (1 / π * R ^ (-(1 / 2) : ℝ) + -airyZero 1 / (3 * π) * R ^ (-(3 / 2) : ℝ))| ≤ C * R ^ (-2 : ℝ) := by
+  obtain ⟨K1, hK1, hh⟩ := h_close
+  obtain ⟨K2, hK2, hb⟩ := boundary_close
+  obtain ⟨K3, hK3, hhb⟩ := h_bound
+  obtain ⟨C', hC', hEl⟩ := energy_le
+  obtain ⟨hα0, hα⟩ := alpha_bounds
+  refine ⟨K1 / 2 + K2, by positivity, fun R hR => ?_⟩
+  set α := -airyZero 1 with hαdef
+  have hR0 : 0 < R := by linarith
+  have hpi := Real.pi_pos
+  have hden : ∀ t : ℝ, R ≤ t → 0 < t - α := fun t ht => by linarith
+  -- continuity
+  have hcg : ContinuousOn (fun t : ℝ => airyAi (-t) ^ 2 / (t - α)) (Ioi R) := by
+    refine ContinuousOn.div ((differentiable_airyAi.continuous.comp continuous_neg).pow 2).continuousOn (by fun_prop) fun t ht => (hden t (le_of_lt ht)).ne'
+  have hch : ContinuousOn (fun t : ℝ => airyEnergy t / (t - α) ^ 2) (Ioi R) := by
+    refine ContinuousOn.div energy_continuous.continuousOn (by fun_prop) fun t ht => (pow_pos (hden t ht.le) 2).ne'
+  have hig : IntegrableOn (fun t : ℝ => airyAi (-t) ^ 2 / (t - α)) (Ioi R) :=
+    integrableOn_of_bound hR0 hcg (fun t ht => g_bound (by linarith [ht, hR]))
+  have hih : IntegrableOn (fun t : ℝ => airyEnergy t / (t - α) ^ 2) (Ioi R) :=
+    integrableOn_of_bound hR0 hch (fun t ht => hhb t (by linarith [ht, hR]))
+  refine ⟨hig, ?_⟩
+  -- the antiderivative
+  have hderiv : ∀ x ∈ Ici R, HasDerivAt (fun t : ℝ => airyEnergy t / (t - α))
+      (airyAi (-x) ^ 2 / (x - α) - airyEnergy x / (x - α) ^ 2) x := by
+    intro x hx
+    have hxα := hden x hx
+    have h1 := (hasDerivAt_airyEnergy x).div ((hasDerivAt_id x).sub_const α) hxα.ne'
+    refine h1.congr_deriv ?_
+    simp only [id]
+    field_simp
+  have hlim : Tendsto (fun t : ℝ => airyEnergy t / (t - α)) atTop (𝓝 0) := by
+    have h0 : Tendsto (fun t : ℝ => 2 * C' * t ^ (-(1 / 2) : ℝ)) atTop (𝓝 0) := by
+      have := (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (2 * C')
+      simpa using this
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h0 ?_ ?_
+    · filter_upwards [eventually_ge_atTop (10 : ℝ)] with t ht
+      exact div_nonneg (energy_nonneg t (by linarith)) (by linarith)
+    · filter_upwards [eventually_ge_atTop (10 : ℝ)] with t ht
+      have ht0 : 0 < t := by linarith
+      have hD : t / 2 ≤ t - α := by linarith
+      have hD0 : 0 < t - α := by linarith
+      rw [div_le_iff₀ hD0]
+      have e : t ^ (-(1 / 2) : ℝ) * t = √t := by
+        calc t ^ (-(1 / 2) : ℝ) * t = t ^ (-(1 / 2) : ℝ) * t ^ (1 : ℝ) := by rw [Real.rpow_one]
+          _ = t ^ (-(1 / 2) + 1 : ℝ) := (Real.rpow_add ht0 _ _).symm
+          _ = √t := by rw [Real.sqrt_eq_rpow]; norm_num
+      have h1 := hEl t (by linarith)
+      have hq : 0 ≤ t ^ (-(1 / 2) : ℝ) := Real.rpow_nonneg ht0.le _
+      nlinarith only [h1, e, hq, hD, hC', mul_le_mul_of_nonneg_left hD (by positivity : 0 ≤ 2 * C' * t ^ (-(1 / 2) : ℝ))]
+  have hftc := integral_Ioi_of_hasDerivAt_of_tendsto' hderiv (hig.sub hih) hlim
+  rw [integral_sub hig hih] at hftc
+  simp only [zero_sub] at hftc
+  -- `∫ g = -E(R)/(R-α) + ∫ h`
+  have hgh : ∫ t in Ioi R, airyAi (-t) ^ 2 / (t - α) =
+      (∫ t in Ioi R, airyEnergy t / (t - α) ^ 2) - airyEnergy R / (R - α) := by linarith
+  -- the model `H0`
+  have hI1 : ∫ t in Ioi R, t ^ (-(3 / 2) : ℝ) = 2 * R ^ (-(1 / 2) : ℝ) := by
+    rw [integral_Ioi_rpow_of_lt (by norm_num) hR0]; norm_num; ring_nf
+  have hI2 : ∫ t in Ioi R, t ^ (-(5 / 2) : ℝ) = 2 / 3 * R ^ (-(3 / 2) : ℝ) := by
+    rw [integral_Ioi_rpow_of_lt (by norm_num) hR0]; norm_num; ring_nf
+  have hI3 : ∫ t in Ioi R, t ^ (-3 : ℝ) = 1 / 2 * R ^ (-2 : ℝ) := by
+    rw [integral_Ioi_rpow_of_lt (by norm_num) hR0]; norm_num; ring_nf
+  have hint1 : IntegrableOn (fun t : ℝ => t ^ (-(3 / 2) : ℝ)) (Ioi R) := integrableOn_Ioi_rpow_of_lt (by norm_num) hR0
+  have hint2 : IntegrableOn (fun t : ℝ => t ^ (-(5 / 2) : ℝ)) (Ioi R) := integrableOn_Ioi_rpow_of_lt (by norm_num) hR0
+  have hint3 : IntegrableOn (fun t : ℝ => t ^ (-3 : ℝ)) (Ioi R) := integrableOn_Ioi_rpow_of_lt (by norm_num) hR0
+  have hH0 : IntegrableOn (fun t : ℝ => 1 / π * (t ^ (-(3 / 2) : ℝ) + 2 * α * t ^ (-(5 / 2) : ℝ))) (Ioi R) :=
+    (hint1.add (hint2.const_mul (2 * α))).const_mul (1 / π)
+  have hH0v : ∫ t in Ioi R, 1 / π * (t ^ (-(3 / 2) : ℝ) + 2 * α * t ^ (-(5 / 2) : ℝ)) =
+      1 / π * (2 * R ^ (-(1 / 2) : ℝ) + 2 * α * (2 / 3 * R ^ (-(3 / 2) : ℝ))) := by
+    rw [integral_const_mul, integral_add hint1 (hint2.const_mul (2 * α)), integral_const_mul, hI1, hI2]
+  -- difference of the integrals
+  have hdiff : |(∫ t in Ioi R, airyEnergy t / (t - α) ^ 2) -
+      ∫ t in Ioi R, 1 / π * (t ^ (-(3 / 2) : ℝ) + 2 * α * t ^ (-(5 / 2) : ℝ))| ≤ K1 / 2 * R ^ (-2 : ℝ) := by
+    rw [← integral_sub hih hH0]
+    have := norm_integral_le_of_norm_le (hint3.const_mul K1)
+      (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht => by
+        rw [Real.norm_eq_abs]; exact hh t (by linarith [mem_Ioi.mp ht, hR] : 10 ≤ t))
+    rw [integral_const_mul, hI3] at this
+    rw [Real.norm_eq_abs] at this
+    linarith
+  have hb' := hb R hR
+  rw [hgh]
+  have e : (∫ t in Ioi R, airyEnergy t / (t - α) ^ 2) - airyEnergy R / (R - α) -
+      (1 / π * R ^ (-(1 / 2) : ℝ) + α / (3 * π) * R ^ (-(3 / 2) : ℝ)) =
+      ((∫ t in Ioi R, airyEnergy t / (t - α) ^ 2) -
+        ∫ t in Ioi R, 1 / π * (t ^ (-(3 / 2) : ℝ) + 2 * α * t ^ (-(5 / 2) : ℝ))) -
+      (airyEnergy R / (R - α) - 1 / π * (R ^ (-(1 / 2) : ℝ) + α * R ^ (-(3 / 2) : ℝ))) := by
+    rw [hH0v]
+    field_simp
+    ring
+  rw [e]
+  refine (abs_sub _ _).trans ?_
+  linarith
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.fstar_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fstar_tail
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE8
