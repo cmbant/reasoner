@@ -84,12 +84,6 @@ lemma tail_sum_t4_le {f : ℕ} (hf : 1 ≤ f) (s : Finset ℕ) :
   have hnn : 0 ≤ ((f : ℝ) + N) ^ (-(1 / 3 : ℝ)) := Real.rpow_nonneg (by positivity) _
   linarith
 
-/-- `((f+1+m)^{-1/3})^6 = ((f+1+m : ℝ))⁻¹ ^ 2`: the cube of `x^{-1/3}` is `x⁻¹`. -/
-lemma tail_pow6 {x : ℝ} (hx : 0 < x) : (x ^ (-(1 / 3 : ℝ))) ^ 6 = (x⁻¹) ^ 2 := by
-  have h := tail_cube_rpow hx
-  have h3 : (x ^ (-(1 / 3 : ℝ))) ^ 3 = x⁻¹ := eq_inv_of_mul_eq_one_left h
-  rw [show (6 : ℕ) = 3 * 2 from rfl, pow_mul, h3]
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tail_sum_t4_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms tail_sum_t4_le
