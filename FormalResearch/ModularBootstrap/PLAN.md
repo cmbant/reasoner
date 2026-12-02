@@ -29,13 +29,30 @@ Still open on that path: the exact first atom `b = c_0^*` of `sr:single-level` (
 Paragraphs marked *proposal* come from external reviews (2026-12-01, 2026-12-02); each was checked against the source as stated (the
 second against the TeX and the Lean source, no build), none is a decision, and its "Check" sentence names what is still unverified.
 
-1. **`sd:R` concentration clause (S).** `dsl:hb-mass` is in Lean for every `FixedWeightProblem` at every strict level
-   (`gt_hb_mass_first_moment_fixedWeight`, `gt_hb_mass_second_moment_fixedWeight`, `gt_hb_near_raw_{terminal,double}_exp_fixedWeight`),
-   and `spinDR` already turns each dimension marginal into an `AdmissibleCrossingMeasure virasoroProblem` (`toRadAdmissible`). First
-   step: state the concentration clause of `sd:R` (first cluster mean displacement `O(eta_j)`, later clusters mean-squared displacement
-   `O(c'^{1/3} eta_j)`, `eta_j = T_V - tau_j`) in `Spin/SpinDAssembly` and prove it from those theorems with `D = ShellHBData.airy`
-   (review estimate 200-400 lines). Check: their hypotheses (support in `Ici (T - eta)` after the prescribed set, `eta = o(c^{1/3})`)
-   against the premise `tau_j >= T_*(c_j') - o(c_j'^{1/3})`.
+1. **`sd:R` concentration clause (S).** Third review (source-checked against the declarations, no build). All inputs are in Lean;
+   state the clause in `Spin/SpinDAssembly` after `spinDR` (the TeX proof is already in `spinning_dual.tex`). With `n = c - 1`,
+   `prob = virasoroProblem`, `eta = T_V(n) - tau`:
+   (i) `spinDR`'s marginal `toRadAdmissible` is an `AdmissibleCrossingMeasure prob` carried by `Ici tau`, so `eta >= 0` by maximality
+   of `T_V` (name the lemma: `T_V_le_constrainedThreshold`, `theorem_fwC_le_T_V` and the `T_weak_le_T_V` family are candidates; not
+   located as a one-line `tau <= T_V` statement), and `eta = o(n^{1/3})` from the gap premise and `T_V <= T_* + O(1)`
+   (`RampedFinal` `T_V c' <= rampedTstar P c' + 1`). No exponential smallness of `eta` and no uniform `B_j` are needed.
+   (ii) *First cluster:* `Duality/Primal/OneLevelMass.one_level_near_opt_first_moment` (any `0 < r < |a_1 - a_2|`, only
+   `0 <= eta`, `eta/n^{1/3} -> 0`, support in `Ici (T_V - eta)`) bounds `int max(t - T_V, 0) * spectralWeight` over the window by
+   `C_r * eta`; on the support `(t - T_V)_- <= eta`, so the window integral of `|t - T_V|` is `<= (C_r + mass) * eta`; divide by the
+   window mass (vague limit `Ai'(a_1)^{-2} > 0`, endpoints off the nodes).
+   (iii) *Later clusters:* take `tStar` from `Duality/Primal/OneLevelClusters.one_level_clusters` (`K` large enough; its
+   `tStar_tend` clause and the "every weak extremal vanishes to order 2 at `tStar k` for `k >= 1`" clause are exactly
+   `htStar_tend`/`htStar_zero` of `Mixtures/HBClustersFW.gt_hb_mass_second_moment_fixedWeight`), with `D = ShellHBData.airy`,
+   empty prescribed set (`hbPrescribedSet_airy_eq_empty`, `constrainedThreshold_empty`, so the constrained threshold is `T_V`), `hs`
+   vacuous, `airyNode` as node enumeration, `r` isolating the node. Divide the weighted second moment by the limiting cluster mass.
+   The common-node centre `tStar` cannot be replaced by the leading Airy position (error `o(n^{1/3})` is too large for an
+   `O(n^{1/3} eta)` second moment).
+   (iv) *Rates:* at the continuous-spin optimum S4 gives `tau >= T_* - C log n` and the scalar upper bound `T_V <= T_* + O(1)`, so
+   `eta = O(log n)`; the first displacement is `O(log n)` and later root-mean-square displacements `O(n^{1/6} sqrt(log n))`. For
+   merely near-optimal spinning sequences the bounds are `O(eta)` and `O(n^{1/3} eta)`.
+   Check (the only unverified points): `HermiteBiehlerData.airy` versus `shellHBToHermiteBiehlerData ShellHBData.airy` in the
+   `one_level_clusters` -> `gt_hb_mass_second_moment_fixedWeight` hand-over, and the window-to-`Ici` measure conversions. Estimate
+   200-400 lines; no new analytic lemma.
 2. **PM-5 assembly (S for the clauses already in Lean).** No `PmixMain` file exists. State `pmix:main` (1)-(3), (5) and `pmix:dominated`
    from the proved theorems (`pmix_o1_common`, `pmix_duality_common`, `src_sigma_unconditional`, `gt_hb_levels`,
    `int_hb_integer_*_mixture`, `ftlfw_hb_mixture`), with the liminf clause of (1) conditional on `pmix_liminf_of_component_c0`
@@ -350,10 +367,14 @@ route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match at QIprojects 
   and is not a parent of INT-2HB. No exact later clusters or exponential raw masses here (PA2). Do not confuse the general
   lower-side theorem with the canonical-only physical instance `fwH4bW` (`ShellHBData.airy`). No W-T2w or HB taper.
 *PM-T (coverage, deferred):* `pmix:hbphase`, `pmix:hbtap` and general-`m` transfer stay independent construction results; with
-W-T2w, not on a headline path. New Corollary PM.11a `pmix:hbtap-wr` (taper -> WR tests) is used only by the `d > 1` case of `sd:spinmoment`
-(SD-AG beyond SPIN-M, not planned now). Proposed TeX simplification: use `F_1` at level 1 and `F_2` at every higher HB level,
-with abstract PM-3A recovery, `gamma = f + 1/2` (`f=1,2`), rather than `F_d`. Recheck the parity/comb tail estimates in
-`sd:spinmoment-combbounds` before dropping this remaining taper dependency; no change to the SD-AG priority or status.
+W-T2w, not on a headline path. Corollary PM.11a `pmix:hbtap-wr` (taper -> WR tests) is no longer used by anything: the TeX proof of
+`sd:spinmoment` uses the two-simple-zero family `F_2` at every level, including the canonical one, and recovers the measure by the
+abstract positive recovery (Steps 1-4 of `pmix:rigidity`(c)), with `f = 2, r = 1, gamma = 5/2` at every spin order (`A_n ~ n^{3/2}`,
+reference slit power `2f - 1/2 - r = 5/2`). Lean consequence: SD-AG needs no taper or general-`m` transfer, only `Rigidity/WRRecovery.abstract_recovery`
+(and `abstract_recovery_airy`), whose hypotheses (locally finite, `nu (Ioi B) = 0`, `IdealIneq` for every admissible two-zero datum,
+support in `hbSupport D`) are exactly what the proof applies to each limit `mu` and to `mu + sigma / C` for odd moments (no crossing
+structure). A useful new abstract statement is positive-window recovery for a sequence of measures whose physical pairing limits are
+`m * int W`, `m > 0`, over the two-zero windows (avoiding the tent-bump construction that fits SPIN-M into `DesignPropertyP`).
 
 **INT-2HB** (headline 4; M). **Done for `CommonSource`, every strict HB level `m_0 >= 1` and prescribed sites** (`Integrality/HBReserve*`, `HBTerminalMass`): `int_hb_reserve_lower` (a), `int_hb_reserve_ratio`, `int_hb_reserve_R_ge`, `int_hb_reserve_measure` (b), `int_hb_reserve_weak` (c), `int_hb_reserve_sharp_R` and `int_hb_reserve_sharp_inf` (`int:hb-res-sharp`, uniform for `0 < η <= H(c)`, `H = o(c^{1/3})`); constants `hbKappa`, `hbPN` (`hbKappa_airy = kappaRes`, `hbPN_airy = 1/2`). Inputs used: PM-3R (`src_hb_vagueLimit`, `src_hb_attained`), `theorem_primal_src` (c), (d) (gives `g_*(B) = 0`; `dsl:hb-clusters` not needed), source `bl:norm`, `int_reserve_var_src`. Mixtures: `int_hb_reserve_{lower,measure,weak,sharp_inf,sharp_R,upper}_mixture` (`Integrality/HBReserveMixture`); atomic dominated sources apply verbatim with `CommonSource.ofCriterion`. Open: dominated sources with a general (non-atomic) signed measure `lambda` (needs `ShiftSource` for finite signed measures). Original plan: `int:hb-reserve` (any strict HB pair; `m_0 = 1` is `int:reserve`), a sharp law with matching
 upper bounds (`int:hb-res-sharp`: normalised infimum `(kappa_N^res + o(1)) n^{-1/3} eta`, maximal reserve
@@ -381,6 +402,7 @@ moment `M_m`, binomial bound `|U_{a,k}/(binom(k,m) a^{-m}) - b_m| <= TV R^m (e^{
 (middle range), zero-shift domination (large range). Export a `CommonSource` constructor with existential comparison data (`h = 1`,
 `FloorData.m := m`, `FloorData.mu := 1`, `a_0 > max(S_lambda, m)`; `FloorData.At` needs only the lower comparison). The two-sided
 coefficientwise comparison is part of the label: prove it before marking the label done. The compact-measure statement stays partial.
+*Proposal for a future signed-source interface (optional, TeX-checked third review, not in the paper):* uniform relative atomic approximation. For compact `lambda` with `lambda({0}) > 0`, `A > 0`, first nonzero moment order `m`, there are finite signed atomic `lambda_j` on a common compact interval with the same atom at 0, exactly the same moments through `m`, bounded TV, `lambda_j -> lambda` weakly and `sup_{a >= a_0, k >= m} |U_{a,k}(lambda_j) - U_{a,k}(lambda)| / U^0_{a,k} -> 0`; hence the floor transfers with constant `d/2` and `sup |V_{w,lambda_j} - V_{w,lambda}| / V_{w,Q_0} -> 0`. Proof (checked): round the non-atomic part up to a mesh `eps_j`, cancel the `O(eps_j)` moment errors for orders `0..m` by `m+1` fixed positive sites (fixed Vandermonde inverse, correction TV `O(eps_j)`); for `k/a <= delta` the Taylor remainder of `(1 - r/a)^k` gives error `<= C eps_j (k)_{m+1}/a^{m+1}` against `U^0 >= c (k)_m/a^m`; for `k/a >= delta` use `|f'| <= (k/a) e^{-(k-1) r_0/a} <= e^{r_0/a_0}/(e r_0)` off `(0, r_0)`, the mass `|lambda|((0, r_0))` on it, and `U^0 >= c_delta` (exponential approximation, `U^0 >= 1 - (2^m - 1) e^{-hk/a}`). It transfers linear source integrals and comparison/perturbation estimates through `FloorCompare`/`FloorSufficiency`; it does not transfer crossing-measure existence, exact feasibility, threshold optima or rigidity from `lambda_j` (those need the vacuum equality and support/sign constraints), and `CommonSource` is still the finite-index `ShiftSource`, so a general source interface or a stability theorem is still required. The direct three-range proof of `pmix:floor-criterion` stays shorter if only PM-S0 is wanted.
 
 **PM-5** (headline 4; S for the clauses already in Lean). `pmix:main` (assembly), `pmix:dominated` (Corollary PM-S, general `lambda`; finitely atomic `lambda` through `CommonSource.ofCriterion`). No `PmixMain` file exists. All inputs but one are in Lean: PM-0 to PM-4, PM-S0 (atomic), PA2 HB forms, INT-2HB,
 INT-3 (`int:hb-integer`), INT-4, PM-0b. The exception is the `pmix:liminf` clause of (1), conditional on FIVE-W `ctu:c0` (or the weak bound of Best next steps, proposal (a)); (4) and the offset and `pmix:D1` parts of (3) also contain the mixture forms of the `D_2` and positive-mass clauses of `pmix:rigidity`.
@@ -531,7 +553,7 @@ Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FI
 - **PM-0, PM-1, PM-2** (to their scopes, all labels partial; PM-1 includes the common-source `pmix:o1` lower half, `Mixtures/Source*.lean`): `Mixtures/` (designs `PM0_DESIGN.md`, `PM1_DESIGN.md`,
   `PM2_DESIGN.md`).
 - **DU-F** (`se:cdual`, unconditional at every fixed charge): `TwoLevel/ConstrainedDualitySE.lean` (`se_cdual_fixedWeight`, `_fixedWeight_singleton`, `_floor`, `_common`, `_mixture`).
-- **SPIN-M** (`sd:spinmoment` partial: the `k = 2` case of `sd:spinmoment-moments` in the dimension-gap case, unconditional): `Spin/SpinMoment*.lean`. The rest of Theorem SD-AG (joint Airy-Gaussian limit `sd:spinmoment-limit`, moments `k >= 3`, prescribed Clark/HB thresholds) and Corollary SD-AG' `sd:spinmoment-general` are **not planned for now**: they need the all-orders transverse hierarchy (`sd:log-transverse`) with weight-`(w+2k)` combs for every `k`, odd-moment control and moment determinacy, a large package that no headline needs beyond the second moment.
+- **SPIN-M** (`sd:spinmoment` partial: the `k = 2` case of `sd:spinmoment-moments` in the dimension-gap case, unconditional): `Spin/SpinMoment*.lean`. The rest of Theorem SD-AG (joint Airy-Gaussian limit `sd:spinmoment-limit`, moments `k >= 3`, prescribed Clark/HB thresholds) and Corollary SD-AG' `sd:spinmoment-general` are **not planned for now**: they need the all-orders transverse hierarchy (`sd:log-transverse`) with weight-`(w+2k)` combs for every `k`, odd-moment control and moment determinacy, a large package that no headline needs beyond the second moment. `SpinMoment` is the `k = 2` case of the TeX hierarchy but uses the older Cartesian weight-five equation, and `SpinMomentVolterra` has kernel `(3r - t)/2`, not the logarithmic hierarchy's `I_1(t M_0)`: reuse its analytic estimates and Abel pairing, not that kernel as the general recurrence. If taken up, the recovery step is `abstract_recovery` at the two-zero windows (PM-T paragraph); general-parity Abel pairing, arbitrary-order transverse differentiation and the fixed-weight physical windows at weights `w + 2k` remain work.
 - **PM-4** (`pmix:duality`, every fixed charge in range): `Mixtures/{DualMajorant,ThermalSeparation,Primal,DualityLP,Duality}.lean` (`pmix_duality_common`, `pmix_duality_mixture`).
 - **PM-2 consumer ports, `pmix:o1` comparison, `pmix:liminf` (conditional)**: `Mixtures/{SourceRigidity,SourceTwoLevel,O1Liminf}.lean` (`src_sigma_unconditional`, `src_two_level_exclusion`, `src_theorem_two_six`, `pmix_o1_component_comparison_unconditional`, `pmix_liminf_of_component_c0`); scopes in section 7.7.
 - **FT-CC**: `FoldTip/ChartCompactness.lean` (`ChartCompactness`, `uT_bddAbove`, `subseq_extremal`, `chartCompactness_limsup_ereal`, `chartCompactness_limsup`, `chartCompactness_profile`); instances `FoldTip/HankelChartCompactness.lean` (`radialRigidity_to_chartCompactness` from Paper I's `RadialRigidityPackage`, `hankelPrescribed_chartCompactness`, `hankelPrescribed_liminf_lower` (`gt:7.5`), `hankelPrescribed_profile_rigidity`, `shellReduction_littleO`; no edit of `SignUncertainty/`) and `FoldTip/FixedWeightChartCompactness.lean` (`fixedWeight_chartCompactness` for any `FixedWeightProblem` and `HermiteBiehlerData`, `_limsup`, `_profile`, `_virasoro`, `_clark`).
