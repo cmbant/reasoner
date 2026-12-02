@@ -57,10 +57,10 @@ Repository: `SpinCrossingMeasureOn` and `spinThermalX` (`Spin/SpinDDefs`, `Spin/
 
 | id | statement | TeX | size | note |
 |---|---|---|---|---|
-| G1 | `cosSqrt` entire; `cosSqrt (w^2) = cos w`; `chiC` entire in `A`, even/real structure; derivative bound `|(cosSqrt)'(z)| <= (1/2) e^{|Im sqrt z|}` (from `sin x / x = int_0^1 cos(s x) ds`) | `isl:F1`(2) proof | M | **first Lean target** (see section 5) |
-| G2 | `eq:F9`: `|chiK c N w u| <= min(2, 4 pi^2 N u/c^2) e^{4 pi sqrt a |Im w| sqrt u/c}`; `eq:F-common` (`Delta^{(c,N,M)}` bound with `Z`) | `isl:eq-F9`, `eq-F-common` | M | uses G1 and the monotonicity of `|Im sqrt(z+v)|` in `v >= 0` |
+| G1 | `cosSqrt` entire (continuity done, `cosSqrt_sq`; holomorphy open); `cosSqrt (w^2) = cos w`; `chiC` entire in `A`, even/real structure; derivative bound `|(cosSqrt)'(z)| <= (1/2) e^{|Im sqrt z|}` (from `sin x / x = int_0^1 cos(s x) ds`) | `isl:F1`(2) proof | M | **first Lean target** (see section 5) |
+| G2 | **done for `eq:F9`** (`norm_chiC_sub_le`); open: `eq:F-common`: `|chiK c N w u| <= min(2, 4 pi^2 N u/c^2) e^{4 pi sqrt a |Im w| sqrt u/c}`; `eq:F-common` (`Delta^{(c,N,M)}` bound with `Z`) | `isl:eq-F9`, `eq-F-common` | M | uses G1 and the monotonicity of `|Im sqrt(z+v)|` in `v >= 0` |
 | G3 | Kloosterman: `norm_kloo_le`, `kloo_shift_of_dvd` (`c | N` => `S(j + N k, J; c) = S(j,J;c)`), `kloo_symm` | `isl:F1`, `L1`(1) | S | no Weil bound |
-| G4 | chiral Laplace identity `int_0^infty sqrt(2/t) C_c(A,t) e^{-2 pi p t} dt = p^{-1/2} e^{-2 pi A/(c^2 p)}`, `Re p > 0`, `A in C` | `F1` proof | M | Gaussian cosine transform (`fourierIntegral_gaussian`) + identity theorem in `A` |
+| G4 | **done for `c = 1`** (`integral_Ioi_chiC_laplace`): chiral Laplace identity `int_0^infty sqrt(2/t) C_c(A,t) e^{-2 pi p t} dt = p^{-1/2} e^{-2 pi A/(c^2 p)}`, `Re p > 0`, `A in C` | `F1` proof | M | Gaussian cosine transform (`fourierIntegral_gaussian`) + identity theorem in `A` |
 | G5 | Poincare machinery: coset parametrisation by `gammaSet 1 1 0`, `Im(gamma tau) = y/|c tau + d|^2`, `poincareSum` well defined and `Gamma`-invariant under absolute convergence (right translation by `gammaSetEquiv`), absolute convergence from `summable_norm_eisSummand` (weight 3) and the seed bound `|seed(tau')| <= C y'^{3/2}` | `F1`(1) first part | M-L | D9 |
 | G6 | grouping by `c`, `d_0 mod c`, `d = d_0 + c n`; unfolding of the `n`-sum in the `J`-th Fourier coefficient (`IsAddFundamentalDomain.integral_eq_tsum`) | `F1`(1) proof | M | |
 | G7 | Fourier-Laplace expansion (identification): the `J`-th coefficient of `sum_c` equals `sqrt y int e^{-2 pi y E} rho^{(c)}(E,J) dE`; needs G4, a convolution/Fourier-inversion step selecting `t_L - t_R = J` (Jacobian `2 dE/sqrt(E^2-J^2)`), `O(E)` threshold vanishing | `F1`(1) proof, `eq:L4` | **XL** | the hardest single item; first check that (3) cannot bypass it (section 4) |
@@ -103,7 +103,7 @@ Repository: `SpinCrossingMeasureOn` and `spinThermalX` (`Spin/SpinDDefs`, `Spin/
 
 ## 5. Plan
 
-1. **Generic leaf (run 6, started):** `SpinZChiralKernel` (D1, D2, G1, G2).  Unblocks A1, A6, A10 (`eq:H13`).
+1. **Generic leaf (run 6, done):** `SpinZChiralKernel` (`chiC` = D1 without the series, `eq:F9` = the `c = 1` case of G2 with `chiC c`, general `c > 0` included), `SpinZChiralLaplace` (G4 in the form `tau = r^2`, `chiC 1` only; `c > 1` is the same with `A -> A/c^2`), `SpinZBromwichChiral`, `SpinZBromwichSeries` (A10: `eq:H20`, `eq:H8`).  Not done: `cosSqrt` is only used internally for continuity (`SpinZBromwichChiral`); entire-ness in `A` (G1) is open and is needed for holomorphy in `w`.
 2. Run 7: G3, D4, A1, A2, A6 (strip holomorphy, which also feeds `eq:H1`(1) holomorphy and `sup_m |H8|`), A7.
 3. Run 8-9: A3-A5, A10 (`eq:H13`, `eq:H15`, `eq:H18`), A8.
 4. Run 10+: A9 and Part B (G4-G7, B1-B5).  `SpinZLowerBound` stays an input until B5 and 2.4, 2.5 are done.

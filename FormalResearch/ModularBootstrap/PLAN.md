@@ -146,7 +146,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   the proved contracts E0-E10 and assemblies A1-A5 at one common parameter (`UpperFinalUncond.upperAssemblyConclusion` instantiates `UpperMainInputs`). `spinless_expansion` combines them
   (Lean's `c` is the paper's `c'`; the `c`-centred form, `c = c' + 1`, is `UpperFiveTermPhysical.spinless_expansion_physical`). Nothing at general `(w,Q)`.
 - *Spin (headline 1):* SPIN-F complete (`spinS3` unconditional); seven `sd:*` labels done; `sd:spinmoment` (Theorem SD-AG since QIprojects PR 316) partial: its `k = 2` moment clause is SPIN-M; `sd:R` partial (the Airy law of the dimension marginals and its concentration clause with the rates at the Liouville optimum, `Spin/SpinDRConc*`; the `sr:cor` consequences and the near-optimality premise for general cones are not formalised);
-  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z): runs 1-5 done in part (`SpinZEnclosures`, conditional sandwich `isl_main_of_lower`, `isl_main_Abar_of_lower`, `isl_finite_a_of_lower`, `P_4` identities; lower bound not proved);
+  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z): runs 1-6 done in part (`SpinZEnclosures`, conditional sandwich `isl_main_of_lower`, `isl_main_Abar_of_lower`, `isl_finite_a_of_lower`, `P_4` identities; lower bound not proved);
   integrality: INT-T tools including `int:repair` and `int:sonine` at integer weights (`hankel_repair`, `hankelSonine_inv`), INT-4 at
   `(H_w)`, `int:atom` unconditional.
 - *Mixtures (headline 4):* PM-0, PM-1, PM-2 to stated scopes (partial), PM-4 done at every fixed charge in range; `pmix:o1` two-sided for every common source (`pmix_o1_common`) with the component comparison (`pmix_o1_component_comparison_unconditional`); PM-2 consumer ports and `pmix:rigidity` (a), and (b) at zero offset (`src_sigma_unconditional`, `src_two_level_exclusion`, `src_theorem_two_six`); `pmix:liminf` conditional on component `c_0^*` lower bounds (`pmix_liminf_of_component_c0`); PM-0b done (`pmix_jets_common`, `pmix_jensen_full`); FT-CC done with its Hankel-prescribed and fixed-weight instances (`hankelPrescribed_chartCompactness`,
@@ -461,6 +461,11 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
   `SpinZMultiplierFamily` (`isl:eq-H3` bounds/holomorphy, `eq:H4` for the family). Gating `SpinZLowerBound` and not started: the Poincare/Kloosterman layer
   (section 2.2, no Lean), `L_odd` density and the pairings (2.1), Bromwich `H1` (`eq:H8`-`eq:H18`, and `sup |H^{(8)}| < infinity` which `eq:H28` consumes),
   `K1`/`K2` multipliers, `L.3a`-`L.8a`; `isl:finite`(b), (c), the `d_0` identity and strict monotonicity of `C_1` are off that path. *Next:* the Poincare layer.
+- *Run 6 (done):* `SpinZMultiplierSummable` (uniform `l^1` bounds `|m_n|, |m_n^{-1}| <= C 2^{-n}` on `Re zeta >= 0` from `eq:H4` at `rho = 2`; `multSymbol_inversion`: `eq:H28` for the family and every bounded
+  `H`); `SpinZChiralKernel` (`chiC`, `eq:F9` `norm_chiC_sub_le`); `SpinZChiralLaplace` (`integral_chiC_sq_gaussian`); `SpinZBromwichChiral` (`integral_Ioi_chiC_laplace`, `fourier_bromwichF`, **`bromwich_chiral`** =
+  `eq:H20`, by Fourier inversion); `SpinZBromwichSeries` (**`bromwich_series`** = `eq:H8` for summable `m`); design note `Spin/SPINZ_POINCARE_DESIGN.md` (route 2.2 split into Part A explicit
+  densities/estimates and Part B identification; 2.1b, 2.1d independent of 2.2). Open in 2.3e: `eq:H9`, `eq:H13`, `eq:H15`, `eq:H18`, `sup_m |H^{(8)}| < infinity`. *Next:* Part A of the design note (Kloosterman
+  definition, densities `rho^{(c)}`, `eq:F10`-`eq:L12`), then `eq:H9`/`eq:H13`.
 - Needs SPIN-S4 (done), SPIN-D (done).
 
 **INT-T, rest** (headline 1; L, about 5.1k done). `int:cheb` is **done** at the paper's floor `640 N^2` (`cheb_filtered`, `corr_filtered`, `Integrality/{FejerKernel,FilteredKernel,CorrFiltered,ChebFiltered}`), so `int:main`'s polynomial prefactor can use the quadratic floor. Remaining: `int:sonine` and `int:repair` for real `w >= 1` (Lean has
