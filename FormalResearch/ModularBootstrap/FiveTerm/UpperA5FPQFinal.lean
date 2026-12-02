@@ -4,6 +4,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPQU
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPQAbs
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPExt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowCombQuad
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPQJet
 
 /-! # A5 defect, `Q` structure: the defect profile `Q` of the window and its bounds
 
@@ -18,7 +19,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPQFinal
 
-open FiveTerm.UpperDesign UpperA5FPQChart UpperA5FPQIdent UpperA5FPQU UpperA5FPQAbs UpperA5FPExt UpperA5FPQPoint
+open FiveTerm.UpperDesign UpperA5FPQChart UpperA5FPQIdent UpperA5FPQU UpperA5FPQAbs UpperA5FPExt UpperA5FPQPoint UpperA5FPQJet
   FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Ramped FiveTerm.OuterStrip FormalResearch.Special
   UpperA5WindowCombQuad FormalResearch.ModularBootstrap.Upper.Comb
 
@@ -112,6 +113,33 @@ theorem ident_pt (P : CutoffParams) {Qt : ℝ → ℝ} {ρ : ℝ} (H : ChartHyp 
   congr 1
   field_simp
 
+/-- The window weight in the chart: `wCW(x(w)) = Gτ(s w) · U · e^{|a₁| s X_h(s w)}`. -/
+theorem wcw_chart (P : CutoffParams) {Qt : ℝ → ℝ} {ρ : ℝ} (H : ChartHyp Qt ρ) {c w : ℝ} (hc : 0 < c)
+    (hδ0 : 0 < delta P c) (hδ1 : delta P c ≤ 1 / 4) (hw : 0 < w) (hwρ : lam c / kappaComb * w < ρ) :
+    windowCombWeight P c (langerTauInv (lam c / kappaComb * w)) =
+      Gt Qt (lam c / kappaComb * w) * Uf (delta P c) Qt (lam c / kappaComb * w) *
+        Real.exp (|airyZero 1| * (lam c / kappaComb) * Xh Qt (lam c / kappaComb * w)) := by
+  have hκ : 0 < kappaComb := by unfold kappaComb; positivity
+  have hl : 0 < lam c := by unfold lam lambdaComb; exact Real.rpow_pos_of_pos (mul_pos kTip_pos hc) _
+  have hs : 0 < lam c / kappaComb := div_pos hl hκ
+  have hτ0 : 0 < lam c / kappaComb * w := mul_pos hs hw
+  set x := langerTauInv (lam c / kappaComb * w) with hxdef
+  have hτ : langerTau x = lam c / kappaComb * w := langerTau_langerTauInv hτ0.le
+  have hxge : xiStar ≤ x := (langerTauInv_spec hτ0.le).1
+  have hx : xiStar < x := by
+    rcases hxge.eq_or_lt with h | h
+    · exfalso; rw [← h, langerTau_xiStar] at hτ; linarith
+    · exact h
+  have hxρ : langerTau x < ρ := by rw [hτ]; exact hwρ
+  have hU := Udet_eq_Uf H hδ0 (by linarith) hx hxρ
+  have hG := ggeo_eq P H hc hx hxρ
+  have hE := tipE_eq_Xh H hc hx hxρ
+  rw [hτ] at hU hG hE
+  have hwc : windowCombWeight P c x = Ggeo P c x * Real.exp (UpperDesign.tipE c x) := by
+    unfold windowCombWeight
+    rw [tip_exponent_eq hc hx]; rfl
+  rw [hwc, hG, hU, hE]
+
 /-- **Step 1 of the structural route.**  For any scale `s' ≥ max(s, δ)` (`s = λ/κ`) with `L s' ≤ 1/2` and `s' W ≤ τ₁` there is a
 global `C²` profile `Q` with the exact defect identity on `(0, W]` and the `defect_pointwise` bounds.  (`L, τ₁` are absolute.) -/
 theorem Q_defect :
@@ -123,7 +151,12 @@ theorem Q_defect :
         (∀ w ∈ Icc (0 : ℝ) W, |Q w - Q 0 - deriv Q 0 * w| ≤
           30 * L ^ 3 * s' ^ 2 * w + 15 * L ^ 3 * delta P c * s' * w ^ 2) ∧
         |Q 0| ≤ 4 * L ^ 3 * s' ∧
-        |deriv Q 0| ≤ 15 * L ^ 3 * (s') ^ 2 ∧
+        |deriv Q 0| ≤ 15 * L ^ 3 * s' ^ 2 ∧
+        (∃ Au : ℝ → ℝ, ContDiff ℝ 2 Au ∧
+          (∀ w ∈ Ioc (0 : ℝ) W, Au w = windowCombWeight P c (langerTauInv (lam c / kappaComb * w))) ∧
+          Au 0 = Real.exp (lam c * cSmTip) ∧ Q 0 = |airyZero 1| * (Au 0 - 1) ∧
+          deriv Q 0 = (Au 0 - 1 - lam c * cSmTip) +
+            |airyZero 1| * (deriv Au 0 - lam c / kappaComb * g1GeoZero)) ∧
         ∀ a : ℝ, ∀ w ∈ Ioc (0 : ℝ) W,
           windowCombWeight P c (langerTauInv (lam c / kappaComb * w)) *
               (a * w ^ (-(3 / 2) : ℝ) + a * |airyZero 1| * w ^ (-(5 / 2) : ℝ)) -
@@ -132,7 +165,7 @@ theorem Q_defect :
             (Ggeo P c (langerTauInv (lam c / kappaComb * w)) * a * w ^ (-(3 / 2) : ℝ) /
               UpperA5FPMacro.Udet (delta P c) (yOfX (langerTauInv (lam c / kappaComb * w)))) *
               epsTip c (langerTauInv (lam c / kappaComb * w)) = a * w ^ (-(5 / 2) : ℝ) * Q w := by
-  obtain ⟨ρ, Qt, hρ, hQ, h0, hder, hq, hy1, hy2, -⟩ := qt_data
+  obtain ⟨ρ, Qt, hρ, hQ, h0, hder, hq, hy1, hy2, hQjet⟩ := qt_data
   have H : ChartHyp Qt ρ := ⟨hρ, hQ, h0, hder, hq, hy2⟩
   obtain ⟨hG, hXh⟩ := chart_smooth hρ hQ (fun τ hτ => lt_trans (by positivity) (hq τ hτ).1)
   set τ1 : ℝ := min 1 (ρ / 2) with hτ1
@@ -239,9 +272,60 @@ theorem Q_defect :
         _ ≤ s' ^ 2 * (L * δ) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hLUL hδ0.le) (sq_nonneg _)
         _ = L * δ * s' ^ 2 := by ring)
   obtain ⟨hQc, hQ2, hQ1, hQR, hQ0⟩ := hstruct
-  refine ⟨Qf Fg X' FU z, hQc, hQ2, hQR, hQ0, ?_, ?_⟩
+  refine ⟨Qf Fg X' FU z, hQc, hQ2, hQR, hQ0, ?_, ?_, ?_⟩
   · have := hQ1 0 ⟨le_rfl, hW⟩
     simpa using this
+  · -- the chart amplitude `Au = g U e^X` and the jets at `0`
+    have hw00 : (0 : ℝ) ∈ Icc (0 : ℝ) W := ⟨le_rfl, hW⟩
+    have hGt0 : Gt Qt 0 = 1 := Gt_zero H
+    have hU0 : Uf δ Qt 0 = 1 := by unfold Uf; rw [H.h0]; simp
+    have hXh0 := Xh_zero H hQjet
+    have hGt1 := Gt_deriv_zero H hQjet
+    obtain ⟨hFg0, hFg1, -⟩ := hFgv 0 hw00
+    obtain ⟨hFU0, hFU1, -⟩ := hFUv 0 hw00
+    obtain ⟨hFX0', -, -⟩ := hFXv 0 hw00
+    rw [mul_zero] at hFg0 hFU0 hFX0' hFg1 hFU1
+    have hX'0 : X' 0 = z * s * (-(7 * π / (15 * √2))) := by simp only [hX', hFX0', hXh0]
+    have hX'0' : X' 0 = lam c * cSmTip := by
+      rw [hX'0]; unfold cSmTip; simp only [hs, hz]; field_simp
+    have hFgd : HasDerivAt Fg (deriv Fg 0) 0 := (hFg.differentiable (by norm_num) 0).hasDerivAt
+    have hFUd : HasDerivAt FU (deriv FU 0) 0 := (hFU.differentiable (by norm_num) 0).hasDerivAt
+    have hX'd1 : HasDerivAt X' (deriv X' 0) 0 := (hX'c.differentiable (by norm_num) 0).hasDerivAt
+    have hexp : HasDerivAt (fun w => Real.exp (X' w)) (Real.exp (X' 0) * deriv X' 0) 0 := hX'd1.exp
+    have hAuc : ContDiff ℝ 2 (fun w => Fg w * FU w * Real.exp (X' w)) :=
+      (hFg.mul hFU).mul (Real.contDiff_exp.comp hX'c)
+    have hAud : HasDerivAt (fun w => Fg w * FU w * Real.exp (X' w))
+        (deriv Fg 0 * FU 0 * Real.exp (X' 0) + Fg 0 * deriv FU 0 * Real.exp (X' 0) +
+          Fg 0 * FU 0 * (Real.exp (X' 0) * deriv X' 0)) 0 := by
+      have := (hFgd.mul hFUd).mul hexp
+      refine this.congr_deriv ?_
+      simp only [Pi.mul_apply]; ring
+    have hAu0 : Fg 0 * FU 0 * Real.exp (X' 0) = Real.exp (lam c * cSmTip) := by
+      rw [hFg0, hFU0, hGt0, hU0, hX'0']; ring
+    refine ⟨fun w => Fg w * FU w * Real.exp (X' w), hAuc, ?_, hAu0, ?_, ?_⟩
+    · intro w hw
+      have hw0 : w ∈ Icc (0 : ℝ) W := ⟨hw.1.le, hw.2⟩
+      show Fg w * FU w * Real.exp (X' w) = _
+      rw [wcw_chart P H hc hδ0 hδ1 hw.1 (lt_of_le_of_lt (le_trans (mul_le_mul_of_nonneg_left hw.2 hs0.le) hsW1) hτ1ρ),
+        (hFgv w hw0).1, (hFUv w hw0).1]
+      have : X' w = z * s * Xh Qt (s * w) := by simp only [hX', (hFXv w hw0).1]
+      rw [this]
+    · show Qf Fg X' FU z 0 = z * (Fg 0 * FU 0 * Real.exp (X' 0) - 1)
+      unfold Qf Bv Vv
+      rw [hFg0, hFU0, hGt0, hU0, hX'0']
+      ring
+    · have hdq := congrFun (deriv_Qf (z := z) hFg hX'c hFU).1 0
+      have hAud' := hAud.deriv
+      show deriv (Qf Fg X' FU z) 0 = (Fg 0 * FU 0 * Real.exp (X' 0) - 1 - lam c * cSmTip) +
+        z * (deriv (fun w => Fg w * FU w * Real.exp (X' w)) 0 - lam c / kappaComb * g1GeoZero)
+      rw [hdq, hAud']
+      have hg1 : deriv Fg 0 = s * g1GeoZero := by
+        rw [hFg1, hGt1]; unfold g1GeoZero; ring
+      unfold B1 Bv V1 Vv
+      rw [hg1, hFg0, hFU0, hGt0, hU0, hX'0']
+      have hcs : lam c / kappaComb = s := rfl
+      rw [hcs]
+      ring
   · intro a w hw
     have hwρ : s * w < ρ := lt_of_le_of_lt
       (le_trans (mul_le_mul_of_nonneg_left hw.2 hs0.le) hsW1) hτ1ρ
@@ -264,5 +348,9 @@ theorem Q_defect :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPQFinal.Q_defect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Q_defect
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPQFinal.wcw_chart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms wcw_chart
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPQFinal

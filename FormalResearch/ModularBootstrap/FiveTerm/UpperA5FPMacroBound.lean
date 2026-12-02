@@ -29,6 +29,11 @@ theorem macro_defect : ∃ L τ1 : ℝ, 1 ≤ L ∧ 0 < τ1 ∧ τ1 ≤ 1 ∧ �
       (∀ w ∈ Ioc (0 : ℝ) W, |a * w ^ (-(5 / 2) : ℝ) * Q w - a * Q 0 * w ^ (-(5 / 2) : ℝ) -
         a * deriv Q 0 * w ^ (-(3 / 2) : ℝ)| ≤ ε w) ∧
       |Q 0| ≤ 4 * L ^ 3 * s' ∧ |deriv Q 0| ≤ 15 * L ^ 3 * s' ^ 2 ∧
+      (∃ Au : ℝ → ℝ, ContDiff ℝ 2 Au ∧
+        (∀ w ∈ Ioc (0 : ℝ) W, Au w = windowCombWeight P c (langerTauInv (lam c / kappaComb * w))) ∧
+        Au 0 = Real.exp (lam c * cSmTip) ∧ Q 0 = |airyZero 1| * (Au 0 - 1) ∧
+        deriv Q 0 = (Au 0 - 1 - lam c * cSmTip) +
+          |airyZero 1| * (deriv Au 0 - lam c / kappaComb * g1GeoZero)) ∧
       ∀ w ∈ Ioc (0 : ℝ) W,
         windowCombWeight P c (langerTauInv (lam c / kappaComb * w)) *
               (a * w ^ (-(3 / 2) : ℝ) + a * |airyZero 1| * w ^ (-(5 / 2) : ℝ)) -
@@ -45,13 +50,13 @@ theorem macro_defect : ∃ L τ1 : ℝ, 1 ≤ L ∧ 0 < τ1 ∧ τ1 ≤ 1 ∧ �
     exact div_pos hl hκ
   have hs'0 : 0 < s' := lt_of_lt_of_le hs0 hss'
   have hW0 : 0 ≤ W := (hw1.le.trans hw1W)
-  obtain ⟨Q, hQc, hM, hR, hQ0, hQ1, hid⟩ := H P hc hδ0 hδ1 s' hss' hδs' hLs W hW0 hsW
+  obtain ⟨Q, hQc, hM, hR, hQ0, hQ1, hAu, hid⟩ := H P hc hδ0 hδ1 s' hss' hδs' hLs W hW0 hsW
   have hL0 : 0 ≤ L := by linarith
   have hK : 0 ≤ 30 * L ^ 3 * s' ^ 2 := by positivity
   have hK' : 0 ≤ 15 * L ^ 3 * delta P c * s' := by positivity
   obtain ⟨hint, hbound⟩ := defectEps_integral (M := 55 * L ^ 2 * s' ^ 2) ha hK hK' hw1 hw1W
   refine ⟨Q, defectEps a (55 * L ^ 2 * s' ^ 2) (30 * L ^ 3 * s' ^ 2) (15 * L ^ 3 * delta P c * s') w1, hQc, hint, ?_, ?_,
-    hQ0, hQ1, hid a⟩
+    hQ0, hQ1, hAu, hid a⟩
   · calc _ ≤ _ := hbound
       _ = _ := by ring
   · intro w hw
