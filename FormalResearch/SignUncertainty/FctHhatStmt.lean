@@ -20,8 +20,9 @@ For the CE datum `h : FctWarpSolveStmtK .ce K4` (zero pair, `Φ̂_c^{CE}`, `D^{C
   of the CFU/Bleistein computation `(fct:hhat-ref-cfu)` with the dual ratio `(fct:ce-dual-ratio)`; the paper then compares with
   `c^{-4/3} ≲ c^{-1} L^{1/2}`);
 * `FctHhatMacStmt`, transition and macroscopic band `¾ δ_L ≤ L ≤ ¼ log c`: `(fct:hhat-mac)` with `sin Θ_c^{ĥ} ≥ -1`,
-  `Re h_norm ≥ c^{-1} γ(L̃) (I_fl^{ĥ}(L̃) - I_osc^{ĥ,D}(L̃)) - C (c^{-1} I_fl^{ĥ}(L)(c^{-2} L^{-2} + c^{-1} e^L) + c^{-3/2} 1_{L ≤ 144 δ_L}
-  + c^{-1/4} c^{-2} I_fl(L))`; the error is the paper's, the phase `Θ_c^{ĥ}` is not named in Lean and `γ ≥ 0` for `L ≥ ¾δ_L`, `c ≥ c₀`;
+  `Re h_norm ≥ c^{-1} γ(L̃) (I_fl^{ĥ}(L̃) - I_osc^{ĥ,D}(L̃)) - C (c^{-1} I_fl^{ĥ}(L)(c^{-2} L^{-2} + c^{-1}) + c^{-2} e^L I_osc^{ĥ,D}(L̃)
+  + c^{-3/2} 1_{L ≤ 144 δ_L} + c^{-1/4} c^{-2} I_fl(L))`; the error is the paper's corrected error, the phase `Θ_c^{ĥ}` is not named in Lean
+  and `γ ≥ 0` for `L ≥ ¾δ_L`, `c ≥ c₀`;
 * `FctHhatFarStmt`, far band `L ≥ ¼ log c`: `Re h_norm ≥ c^{-1} I_fl^{ĥ}(L̃) - C c^{-2} L^{-2}` (`uct:ce-band` (1) with `fct:bump-5` (3)).
 
 The bump `B_ĥ` (`(fct:Bh-def)`), the reflected floor, the reflected bump and the `g₁` term of `W̃_{ĥ_c}` are *not* in this file: they are the
@@ -50,7 +51,8 @@ def FctHhatMidStmt {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) : Prop :=
     π ^ 2 * S_w * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 / 4 * physDelta c →
     cstar * (c⁻¹ * Real.sqrt L) - C * c ^ (-(13 / 8 : ℝ)) ≤ (hhatWarpC h c L).re
 
-/-- `(fct:hhat-mac)`, lower-bound form on the transition and macroscopic band `¾ δ_L ≤ L ≤ ¼ log c` (`sin Θ_c^{ĥ} ≥ -1`), the paper's error.  The
+/-- `(fct:hhat-mac)`, lower-bound form on the transition and macroscopic band `¾ δ_L ≤ L ≤ ¼ log c` (`sin Θ_c^{ĥ} ≥ -1`), with the
+paper's corrected error (the relative error `c⁻¹ e^L` of first-order stationary phase multiplies only `I_osc^{ĥ,D}(L̃)`).  The
 curvature factor `1 + Δ_curv(τ̃₀)` of the saddle value is absorbed by the `c^{-1/4} c^{-2} I_fl` term via `(fct:curv-tail)`
 (`hhatCurvAbsorb_ce` in `FctHhatCurvAbsorb`); proved unconditionally as `fctHhatMac_ce`. -/
 def FctHhatMacStmt {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) : Prop :=
@@ -58,7 +60,8 @@ def FctHhatMacStmt {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) : Prop :=
     3 / 4 * physDelta c ≤ L → L ≤ 1 / 4 * Real.log c →
     c⁻¹ * physGamma c (physShift (-1) c) L *
         (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
-      C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) +
+      C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹) +
+        c ^ (-2 : ℝ) * Real.exp L * hhatIoscD h c (L - physShift (-1) c) +
         c ^ (-(3 / 2 : ℝ)) * (if L ≤ 144 * physDelta c then 1 else 0) + c ^ (-(1 / 4 : ℝ)) * c ^ (-2 : ℝ) * uctIfl L) ≤
       (hhatWarpC h c L).re
 

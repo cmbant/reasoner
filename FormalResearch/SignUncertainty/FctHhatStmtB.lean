@@ -170,17 +170,132 @@ lemma hhat_EB_le {c L u s Kl τa : ℝ} (hc : 1 ≤ c) (hL : 0 < L) (hLc : L ≤
   rw [this]
   nlinarith only [t1, t2, t3]
 
+/-- `(1+s)^6 e^{-πs/2} ≤ 720 e`. -/
+lemma hhat_poly6_exp_le {s : ℝ} (hs : 0 ≤ s) : (1 + s) ^ 6 * Real.exp (-(π * s / 2)) ≤ 720 * Real.exp 1 := by
+  have h1 := Real.pow_div_factorial_le_exp (1 + s) (by linarith only [hs]) 6
+  have h2 : Real.exp (-(π * s / 2)) ≤ Real.exp (-s) :=
+    Real.exp_le_exp.mpr (by nlinarith only [Real.pi_gt_three, hs])
+  have h3 : Real.exp (1 + s) * Real.exp (-s) = Real.exp 1 := by rw [← Real.exp_add]; congr 1; ring
+  have h4 : (1 + s) ^ 6 ≤ 720 * Real.exp (1 + s) := by
+    have : ((6 : ℕ).factorial : ℝ) = 720 := by norm_num [Nat.factorial]
+    rw [this, div_le_iff₀ (by norm_num)] at h1
+    linarith only [h1]
+  calc (1 + s) ^ 6 * Real.exp (-(π * s / 2)) ≤ (720 * Real.exp (1 + s)) * Real.exp (-s) :=
+        mul_le_mul h4 h2 (Real.exp_pos _).le (by positivity)
+    _ = 720 * Real.exp 1 := by rw [mul_assoc, h3]
+
+/-- `¼ log c ≤ 10 c^{1/40}` for `c ≥ 1`. -/
+lemma log_quarter_le40 {c : ℝ} (hc : 1 ≤ c) : 1 / 4 * Real.log c ≤ 10 * c ^ (1 / 40 : ℝ) := by
+  have := Real.log_le_rpow_div (x := c) (ε := 1 / 40) (by linarith only [hc]) (by norm_num)
+  have e : c ^ (1 / 40 : ℝ) / (1 / 40) = 40 * c ^ (1 / 40 : ℝ) := by field_simp
+  linarith only [this, e]
+
+/-- Sharp regime-B error absorption: the sharp `hhatBCore_sharp` error, times `c^{-1/2}(1+L) e^L`, is `O(c⁻²)`. -/
+lemma hhat_EB_sharp_le {c L u s Kl τa Dg : ℝ} (hc : 1 ≤ c) (hL : 0 < L)
+    (hLc : L ≤ 10 * c ^ (1 / 40 : ℝ)) (hExpC : Real.exp L ≤ c ^ (1 / 4 : ℝ))
+    (hExpS : Real.exp L ≤ Real.exp Dg * (1 + π / 2) * (1 + s))
+    (hu : u ≤ L + 1) (hu0 : 0 < u) (hs : τa ≤ s) (hτa : 0 < τa) (hLs : L ≤ Kl * s) (hKl : 0 ≤ Kl) :
+    c ^ (-(1 / 2 : ℝ)) * (c ^ (-(9 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + u) ^ 6 +
+        Real.exp (-(π / 4) * s) * c ^ (-(3 / 2 : ℝ)) / s) * (1 + L) * Real.exp L ≤
+      (11 + 11 * 12 ^ 6 + (1 + Kl) * (1 + 1 / τa) * Real.exp Dg * (1 + π / 2) * 2) * c ^ (-(2 : ℝ)) := by
+  have hc0 : 0 < c := by linarith only [hc]
+  have hs0 : 0 < s := lt_of_lt_of_le hτa hs
+  set g : ℝ := c ^ (1 / 40 : ℝ) with hg
+  have hg1 : 1 ≤ g := Real.one_le_rpow hc (by norm_num)
+  have hc2 : 0 < c ^ (-(2 : ℝ)) := Real.rpow_pos_of_pos hc0 _
+  have e1 : c ^ (-(1 / 2 : ℝ)) * c ^ (-(9 / 5 : ℝ)) = c ^ (-(2 : ℝ)) * c ^ (-(3 / 10 : ℝ)) := by
+    rw [← Real.rpow_add hc0, ← Real.rpow_add hc0]; congr 1; norm_num
+  have e3 : c ^ (-(1 / 2 : ℝ)) * c ^ (-(3 / 2 : ℝ)) = c ^ (-(2 : ℝ)) := by
+    rw [← Real.rpow_add hc0]; congr 1; norm_num
+  have hL1 : 1 + L ≤ 11 * g := by linarith only [hLc, hg1]
+  have hu1 : 1 + u ≤ 12 * g := by linarith only [hu, hLc, hg1]
+  have hcn1 : c ^ (-(3 / 10 : ℝ)) * g * c ^ (1 / 4 : ℝ) ≤ 1 := by
+    rw [hg, ← Real.rpow_add hc0, ← Real.rpow_add hc0]
+    exact Real.rpow_le_one_of_one_le_of_nonpos hc (by norm_num)
+  have hcn2 : c ^ (-(1 / 2 : ℝ)) * g ^ 7 * c ^ (1 / 4 : ℝ) ≤ 1 := by
+    rw [hg, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le, ← Real.rpow_add hc0, ← Real.rpow_add hc0]
+    exact Real.rpow_le_one_of_one_le_of_nonpos hc (by norm_num)
+  have hL0 : 0 ≤ 1 + L := by linarith only [hL]
+  have hExpL0 : 0 ≤ Real.exp L := (Real.exp_pos L).le
+  -- Term 1: `c^{-1/2} c^{-9/5} (1+L) e^L ≤ 11 c^{-2}`
+  have t1 : c ^ (-(1 / 2 : ℝ)) * c ^ (-(9 / 5 : ℝ)) * (1 + L) * Real.exp L ≤ 11 * c ^ (-(2 : ℝ)) := by
+    rw [e1]
+    have h1 : c ^ (-(3 / 10 : ℝ)) * (1 + L) * Real.exp L ≤ 11 := by
+      calc c ^ (-(3 / 10 : ℝ)) * (1 + L) * Real.exp L
+          ≤ c ^ (-(3 / 10 : ℝ)) * (11 * g) * c ^ (1 / 4 : ℝ) := by gcongr
+        _ = 11 * (c ^ (-(3 / 10 : ℝ)) * g * c ^ (1 / 4 : ℝ)) := by ring
+        _ ≤ 11 * 1 := by gcongr
+        _ = 11 := by norm_num
+    calc c ^ (-(2 : ℝ)) * c ^ (-(3 / 10 : ℝ)) * (1 + L) * Real.exp L
+        = c ^ (-(2 : ℝ)) * (c ^ (-(3 / 10 : ℝ)) * (1 + L) * Real.exp L) := by ring
+      _ ≤ c ^ (-(2 : ℝ)) * 11 := mul_le_mul_of_nonneg_left h1 hc2.le
+      _ = 11 * c ^ (-(2 : ℝ)) := by ring
+  -- Term 2: `c^{-1/2} c^{-2} (1+u)^6 (1+L) e^L ≤ 11 * 12^6 c^{-2}`
+  have t2 : c ^ (-(1 / 2 : ℝ)) * (c ^ (-(2 : ℝ)) * (1 + u) ^ 6) * (1 + L) * Real.exp L ≤
+      11 * 12 ^ 6 * c ^ (-(2 : ℝ)) := by
+    have h6 : (1 + u) ^ 6 ≤ (12 * g) ^ 6 := pow_le_pow_left₀ (by linarith only [hu0]) hu1 6
+    calc c ^ (-(1 / 2 : ℝ)) * (c ^ (-(2 : ℝ)) * (1 + u) ^ 6) * (1 + L) * Real.exp L
+        ≤ c ^ (-(1 / 2 : ℝ)) * (c ^ (-(2 : ℝ)) * (12 * g) ^ 6) * (11 * g) * c ^ (1 / 4 : ℝ) := by gcongr
+      _ = 11 * 12 ^ 6 * c ^ (-(2 : ℝ)) * (c ^ (-(1 / 2 : ℝ)) * g ^ 7 * c ^ (1 / 4 : ℝ)) := by ring
+      _ ≤ 11 * 12 ^ 6 * c ^ (-(2 : ℝ)) * 1 := by gcongr
+      _ = _ := by ring
+  -- Term 3: `c^{-1/2} (e^{-(π/4)s} c^{-3/2}/s) (1+L) e^L ≤ ... c^{-2}`
+  have t3 : c ^ (-(1 / 2 : ℝ)) * (Real.exp (-(π / 4) * s) * c ^ (-(3 / 2 : ℝ)) / s) * (1 + L) * Real.exp L ≤
+      (1 + Kl) * (1 + 1 / τa) * Real.exp Dg * (1 + π / 2) * 2 * c ^ (-(2 : ℝ)) := by
+    have h1 : (1 + L) / s ≤ (1 + Kl) * (1 + 1 / τa) := by
+      rw [div_le_iff₀ hs0]
+      have : 1 + L ≤ (1 + Kl) * (1 + s) := by nlinarith only [hLs, hKl, hs0]
+      have h2 : (1 + Kl) * (1 + s) ≤ (1 + Kl) * (1 + 1 / τa) * s := by
+        have : 1 + s ≤ (1 + 1 / τa) * s := by
+          have : 1 ≤ s / τa := by rw [le_div_iff₀ hτa]; linarith only [hs]
+          have e : (1 + 1 / τa) * s = s + s / τa := by field_simp
+          rw [e]; linarith only [this]
+        nlinarith only [this, hKl]
+      linarith only [this, h2]
+    have hse : (1 + s) * Real.exp (-(π / 4) * s) ≤ 2 := by
+      have ha : 1 + s ≤ 2 * Real.exp (s / 2) := by
+        have := Real.add_one_le_exp (s / 2); linarith
+      have hb : Real.exp (s / 2) * Real.exp (-(π / 4) * s) ≤ 1 := by
+        rw [← Real.exp_add]; exact Real.exp_le_one_iff.mpr (by nlinarith [Real.pi_gt_three, hs0])
+      calc (1 + s) * Real.exp (-(π / 4) * s) ≤ 2 * Real.exp (s / 2) * Real.exp (-(π / 4) * s) :=
+            mul_le_mul_of_nonneg_right ha (Real.exp_pos _).le
+        _ = 2 * (Real.exp (s / 2) * Real.exp (-(π / 4) * s)) := by ring
+        _ ≤ 2 * 1 := by gcongr
+        _ = 2 := by norm_num
+    have heS : Real.exp L * Real.exp (-(π / 4) * s) ≤ Real.exp Dg * (1 + π / 2) * 2 := by
+      calc Real.exp L * Real.exp (-(π / 4) * s)
+          ≤ Real.exp Dg * (1 + π / 2) * (1 + s) * Real.exp (-(π / 4) * s) :=
+            mul_le_mul_of_nonneg_right hExpS (Real.exp_pos _).le
+        _ = Real.exp Dg * (1 + π / 2) * ((1 + s) * Real.exp (-(π / 4) * s)) := by ring
+        _ ≤ Real.exp Dg * (1 + π / 2) * 2 := by gcongr
+    have hprod_eq : c ^ (-(1 / 2 : ℝ)) * (Real.exp (-(π / 4) * s) * c ^ (-(3 / 2 : ℝ)) / s) * (1 + L) * Real.exp L =
+        c ^ (-(2 : ℝ)) * (((1 + L) / s) * (Real.exp L * Real.exp (-(π / 4) * s))) := by
+      rw [← e3]; ring
+    rw [hprod_eq]
+    calc c ^ (-(2 : ℝ)) * (((1 + L) / s) * (Real.exp L * Real.exp (-(π / 4) * s)))
+        ≤ c ^ (-(2 : ℝ)) * (((1 + Kl) * (1 + 1 / τa)) * (Real.exp Dg * (1 + π / 2) * 2)) := by
+          gcongr
+      _ = _ := by ring
+  have hsum : c ^ (-(1 / 2 : ℝ)) * (c ^ (-(9 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + u) ^ 6 +
+        Real.exp (-(π / 4) * s) * c ^ (-(3 / 2 : ℝ)) / s) * (1 + L) * Real.exp L =
+      c ^ (-(1 / 2 : ℝ)) * c ^ (-(9 / 5 : ℝ)) * (1 + L) * Real.exp L +
+      c ^ (-(1 / 2 : ℝ)) * (c ^ (-(2 : ℝ)) * (1 + u) ^ 6) * (1 + L) * Real.exp L +
+      c ^ (-(1 / 2 : ℝ)) * (Real.exp (-(π / 4) * s) * c ^ (-(3 / 2 : ℝ)) / s) * (1 + L) * Real.exp L := by ring
+  rw [hsum]
+  nlinarith only [t1, t2, t3]
+
 set_option maxHeartbeats 6400000 in
-/-- **The `ĥ` macroscopic band, regime B, in the statement's form** (see the module docstring). -/
-theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) {τa : ℝ} (hτa : 0 < τa)
+/-- **Sharp regime B of the `ĥ` macroscopic band** (drops the `e^L` factor from `uctIflHhat L * c⁻¹`). -/
+private theorem hhatStmtB_sharp_pos {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) {τa : ℝ} (hτa : 0 < τa)
     (hτa8 : τa ≤ 1 / 8) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ ∀ {c L : ℝ}, c₀ ≤ c →
       farRK StripKernelChoice.ce K4 (-1) c (fctWarpAlphaK StripKernelChoice.ce h (-1) c) τa ≤ L → L ≤ 1 / 4 * Real.log c →
+      0 < L ∧
       c⁻¹ * physGamma c (physShift (-1) c) L *
           (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
-        C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L)) ≤ (hhatWarpC h c L).re := by
+        C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹)) ≤ (hhatWarpC h c L).re := by
   obtain ⟨KL, cP, hKL0, hcP16, hP⟩ := macPre StripKernelChoice.ce hK4 h (fctNcBoundsK_ce hK4 h) (warpMainStmtK_ce hK4 h)
-  obtain ⟨Cb, cb, q, Dg, hCb0, hcb64, hq, hbcore⟩ := hhatBCore hK4 h hτa hτa8
+  obtain ⟨Cb, cb, q, Dg, hCb0, hcb64, hq, hbcore⟩ := hhatBCore_sharp hK4 h hτa hτa8
   obtain ⟨Kη, cr, hKη0, hcr16, hratio⟩ := hhatRatioB hK4 h hτa
   obtain ⟨cB, hcB16, hbasic⟩ := mac_basic StripKernelChoice.ce K4 hK4 KL
   obtain ⟨cW, hcW60, hW⟩ := hhatWarpC_eq_phaseInt hK4 h
@@ -192,14 +307,14 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := 1 / 4) (η := min τv (1 / 20)) (by norm_num) (lt_min hτv0 (by norm_num))
   set Kl : ℝ := π / 2 + |Dg| / τa with hKl
   have hKl0 : 0 ≤ Kl := by rw [hKl]; positivity
-  set AZ : ℝ := Real.exp Mv * uctAlphaOsc * π ^ 2 * (8 / τa) * (1 + Kl) * (120 * Real.exp 1) with hAZ
+  set AZ : ℝ := Real.exp Mv * uctAlphaOsc * π ^ 2 * (8 / τa) * (1 + Kl) * (Real.exp Dg * (1 + π / 2)) * (720 * Real.exp 1) with hAZ
   have hAZ0 : 0 ≤ AZ := by
     rw [hAZ]; unfold uctAlphaOsc; positivity
   set A1 : ℝ := 5 * π ^ 2 / 96 * (8 / q) ^ 3 with hA1
   have hA10 : 0 ≤ A1 := by rw [hA1]; positivity
   set A2 : ℝ := Kη * AZ / uctAlphaHhat with hA2
   have hA20 : 0 ≤ A2 := by rw [hA2]; positivity
-  set Kt : ℝ := 6 + 6 * 7 ^ 6 + (1 + Kl) * (1 + 1 / τa) with hKt
+  set Kt : ℝ := 11 + 11 * 12 ^ 6 + (1 + Kl) * (1 + 1 / τa) * Real.exp Dg * (1 + π / 2) * 2 with hKt
   have hKt0 : 0 ≤ Kt := by rw [hKt]; positivity
   set A3 : ℝ := (π * |uctCAi| / 4) * Cb * Kt / uctAlphaHhat with hA3
   have hA30 : 0 ≤ A3 := by rw [hA3]; positivity
@@ -226,6 +341,7 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   set u : ℝ := L - ctTheta1 (-1) / c with hu
   have hs0 : 0 < s := lt_of_lt_of_le hτa hsa
   have hLpos : 0 < L := by linarith only [hLq, hq]
+  refine ⟨hLpos, ?_⟩
   have hθ1 : |ctTheta1 (-1) / c| ≤ 1 := by
     rw [abs_div, abs_of_pos hc0, div_le_one hc0]
     have := (hKθ (-1)).trans (le_abs_self Kθ)
@@ -233,7 +349,20 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   have huL : u ≤ L + 1 := by
     have := (abs_le.mp hθ1).1
     linarith only [this, hu]
-  have hLc : L ≤ 5 * c ^ (1 / 20 : ℝ) := hL4.trans (log_quarter_le hc1)
+  have hLc : L ≤ 10 * c ^ (1 / 40 : ℝ) := hL4.trans (log_quarter_le40 hc1)
+  have hExpC : Real.exp L ≤ c ^ (1 / 4 : ℝ) := by
+    calc Real.exp L ≤ Real.exp (1 / 4 * Real.log c) := Real.exp_le_exp.mpr hL4
+      _ = Real.exp (Real.log c * (1 / 4 : ℝ)) := by ring_nf
+      _ = c ^ (1 / 4 : ℝ) := (Real.rpow_def_of_pos hc0 (1 / 4 : ℝ)).symm
+  have hExpS : Real.exp L ≤ Real.exp Dg * (1 + π / 2) * (1 + s) := by
+    have h1 : Real.exp L ≤ (1 + π * s / 2) * Real.exp Dg := by
+      calc Real.exp L ≤ Real.exp (Real.log (1 + π * s / 2) + Dg) := Real.exp_le_exp.mpr hLlog
+        _ = Real.exp (Real.log (1 + π * s / 2)) * Real.exp Dg := Real.exp_add _ _
+        _ = (1 + π * s / 2) * Real.exp Dg := by rw [Real.exp_log (by positivity)]
+    have h2 : 1 + π * s / 2 ≤ (1 + π / 2) * (1 + s) := by nlinarith only [Real.pi_pos, hs0]
+    calc Real.exp L ≤ (1 + π * s / 2) * Real.exp Dg := h1
+      _ ≤ ((1 + π / 2) * (1 + s)) * Real.exp Dg := mul_le_mul_of_nonneg_right h2 (Real.exp_pos Dg).le
+      _ = Real.exp Dg * (1 + π / 2) * (1 + s) := by ring
   have hLs : L ≤ Kl * s := by
     have h1 : Real.log (1 + π * s / 2) ≤ π * s / 2 := by
       have := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + π * s / 2)
@@ -260,8 +389,8 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   rw [← hτdef] at hdec
   have hτ0 : 0 < τ := tau0_pos hu0
   have hτlb : τa / 2 ≤ τ := by linarith only [hτ1, hsa]
-  -- `(1+s)^2 D (1+L) ≤ A_Z`
-  have hZb : (1 + s) ^ 2 * hhatIoscD h c u * (1 + L) ≤ AZ := by
+  -- `(1+s)^2 D (1+L) e^L ≤ AZ`
+  have hZb : (1 + s) ^ 2 * hhatIoscD h c u * (1 + L) * Real.exp L ≤ AZ := by
     have h1 : (1 + τ ^ 2) / τ ≤ 8 * (1 + s) ^ 2 / τa := by
       rw [div_le_div_iff₀ hτ0 hτa]
       have : τ ≤ 2 * s := hτ2.le
@@ -277,16 +406,17 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
           ≤ Real.exp Mv * (uctAlphaOsc * π ^ 2 * ((1 + τ ^ 2) / τ) * Real.exp (-(π * τ))) :=
             mul_le_mul hvle hdec hIoscnn (Real.exp_pos _).le
         _ ≤ _ := by gcongr
-    have hp5 := hhat_poly_exp_le hs0.le
-    calc (1 + s) ^ 2 * hhatIoscD h c u * (1 + L)
+    have hp6 := hhat_poly6_exp_le hs0.le
+    calc (1 + s) ^ 2 * hhatIoscD h c u * (1 + L) * Real.exp L
         ≤ (1 + s) ^ 2 * (Real.exp Mv * (uctAlphaOsc * π ^ 2 * (8 * (1 + s) ^ 2 / τa) * Real.exp (-(π * s / 2)))) *
-            ((1 + Kl) * (1 + s)) := by
+            ((1 + Kl) * (1 + s)) * (Real.exp Dg * (1 + π / 2) * (1 + s)) := by
           gcongr
-      _ = Real.exp Mv * uctAlphaOsc * π ^ 2 * (8 / τa) * (1 + Kl) * ((1 + s) ^ 5 * Real.exp (-(π * s / 2))) := by ring
+      _ = Real.exp Mv * uctAlphaOsc * π ^ 2 * (8 / τa) * (1 + Kl) * (Real.exp Dg * (1 + π / 2)) *
+            ((1 + s) ^ 6 * Real.exp (-(π * s / 2))) := by ring
       _ ≤ _ := by
           rw [hAZ]
-          exact mul_le_mul_of_nonneg_left hp5 (by unfold uctAlphaOsc; positivity)
-  -- sizes of `L^{-1/2}`
+          exact mul_le_mul_of_nonneg_left hp6 (by unfold uctAlphaOsc; positivity)
+  -- sizes of `L^{-1/2} e^{-L}`
   have hℓ0 : 0 < L ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hLpos _
   have hℓ1 : (1 + L)⁻¹ ≤ L ^ (-(1 / 2 : ℝ)) := by
     rw [Real.rpow_neg hLpos.le, ← Real.sqrt_eq_rpow]
@@ -294,49 +424,50 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
     have := Real.sq_sqrt hLpos.le
     nlinarith only [this, Real.sqrt_nonneg L, sq_nonneg (Real.sqrt L - 1)]
   have hIL : uctIflHhat L = uctAlphaHhat * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L)) := by unfold uctIflHhat; ring
-  set Y : ℝ := c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) with hY
+  set Y : ℝ := c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹) with hY
   have hcn : c ^ (-2 : ℝ) = (c⁻¹) ^ 2 := by
     rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast, inv_pow]
-  have hY0 : (c⁻¹) ^ 2 * (uctAlphaHhat * L ^ (-(1 / 2 : ℝ))) ≤ Y := by
-    have e : c⁻¹ * uctIflHhat L * (c⁻¹ * Real.exp L) = (c⁻¹) ^ 2 * (uctAlphaHhat * L ^ (-(1 / 2 : ℝ))) := by
-      rw [hIL]
-      have : Real.exp (-L) * Real.exp L = 1 := by rw [← Real.exp_add]; simp
-      calc c⁻¹ * (uctAlphaHhat * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L))) * (c⁻¹ * Real.exp L)
-          = (c⁻¹) ^ 2 * (uctAlphaHhat * L ^ (-(1 / 2 : ℝ))) * (Real.exp (-L) * Real.exp L) := by ring
-        _ = _ := by rw [this, mul_one]
+  have hY0 : (c⁻¹) ^ 2 * (uctAlphaHhat * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L))) ≤ Y := by
+    have e : c⁻¹ * uctIflHhat L * c⁻¹ = (c⁻¹) ^ 2 * (uctAlphaHhat * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L))) := by
+      rw [hIL]; ring
     rw [hY, mul_add]
     have : 0 ≤ c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ)) := by
       unfold uctIflHhat; positivity
     linarith only [e, this]
   have hY00 : 0 ≤ Y := le_trans (by positivity) hY0
+  have hdiv_le : ∀ X : ℝ, X * (1 + L) * Real.exp L ≤ AZ → X ≤ AZ * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L)) := by
+    intro X hX
+    have h1 : X ≤ AZ * ((1 + L)⁻¹ * Real.exp (-L)) := by
+      rw [Real.exp_neg, ← mul_inv, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+      linarith only [hX]
+    exact h1.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hℓ1 (Real.exp_pos _).le) hAZ0)
   -- the three absorptions
   have hP2 : Kη * ((1 + s) ^ 2 / c) * (c⁻¹ * hhatIoscD h c u) ≤ A2 * Y := by
     have e : Kη * ((1 + s) ^ 2 / c) * (c⁻¹ * hhatIoscD h c u) = Kη * (c⁻¹) ^ 2 * ((1 + s) ^ 2 * hhatIoscD h c u) := by
       field_simp
     rw [e]
-    have h1 : (1 + s) ^ 2 * hhatIoscD h c u ≤ AZ * L ^ (-(1 / 2 : ℝ)) := by
-      have : (1 + s) ^ 2 * hhatIoscD h c u ≤ AZ * (1 + L)⁻¹ := by
-        rw [← div_eq_mul_inv, le_div_iff₀ (by linarith only [hLpos])]; exact hZb
-      exact this.trans (mul_le_mul_of_nonneg_left hℓ1 hAZ0)
-    calc Kη * (c⁻¹) ^ 2 * ((1 + s) ^ 2 * hhatIoscD h c u) ≤ Kη * (c⁻¹) ^ 2 * (AZ * L ^ (-(1 / 2 : ℝ))) :=
+    have h1 : (1 + s) ^ 2 * hhatIoscD h c u ≤ AZ * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L)) := hdiv_le _ hZb
+    calc Kη * (c⁻¹) ^ 2 * ((1 + s) ^ 2 * hhatIoscD h c u) ≤ Kη * (c⁻¹) ^ 2 * (AZ * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L))) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
-      _ = A2 * ((c⁻¹) ^ 2 * (uctAlphaHhat * L ^ (-(1 / 2 : ℝ)))) := by rw [hA2]; field_simp
+      _ = A2 * ((c⁻¹) ^ 2 * (uctAlphaHhat * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L)))) := by rw [hA2]; field_simp
       _ ≤ A2 * Y := mul_le_mul_of_nonneg_left hY0 hA20
-  have hEB := hhat_EB_le (c := c) (L := L) (u := u) (s := s) (Kl := Kl) (τa := τa) hc1 hLpos hLc huL hu0 hsa hτa hLs hKl0
+  have hEB := hhat_EB_sharp_le (c := c) (L := L) (u := u) (s := s) (Kl := Kl) (τa := τa) (Dg := Dg)
+    hc1 hLpos hLc hExpC hExpS huL hu0 hsa hτa hLs hKl0
   have hP3 : π * |uctCAi| / 4 * c ^ (-(1 / 2 : ℝ)) *
-      (Cb * (c ^ (-(8 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + u) ^ 6 + c ^ (-(3 / 2 : ℝ)) / s)) ≤ A3 * Y := by
-    set EBx : ℝ := c ^ (-(8 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + u) ^ 6 + c ^ (-(3 / 2 : ℝ)) / s with hEBx
-    have hEB0 : 0 ≤ c ^ (-(1 / 2 : ℝ)) * EBx := by
-      rw [hEBx]; have := Real.rpow_nonneg hc0.le (-(1 / 2 : ℝ)); positivity
-    have h1 : c ^ (-(1 / 2 : ℝ)) * EBx ≤ Kt * c ^ (-(2 : ℝ)) * L ^ (-(1 / 2 : ℝ)) := by
-      have : c ^ (-(1 / 2 : ℝ)) * EBx ≤ Kt * c ^ (-(2 : ℝ)) * (1 + L)⁻¹ := by
-        rw [← div_eq_mul_inv, le_div_iff₀ (by linarith only [hLpos])]; exact hEB
-      exact this.trans (mul_le_mul_of_nonneg_left hℓ1 (by positivity))
+      (Cb * (c ^ (-(9 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + u) ^ 6 + Real.exp (-(π / 4) * s) * c ^ (-(3 / 2 : ℝ)) / s)) ≤
+      A3 * Y := by
+    set EBx : ℝ := c ^ (-(9 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + u) ^ 6 + Real.exp (-(π / 4) * s) * c ^ (-(3 / 2 : ℝ)) / s with hEBx
+    have h1 : c ^ (-(1 / 2 : ℝ)) * EBx ≤ Kt * c ^ (-(2 : ℝ)) * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L)) := by
+      have h2 : c ^ (-(1 / 2 : ℝ)) * EBx ≤ Kt * c ^ (-(2 : ℝ)) * ((1 + L)⁻¹ * Real.exp (-L)) := by
+        rw [Real.exp_neg, ← mul_inv, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+        have : c ^ (-(1 / 2 : ℝ)) * EBx * ((1 + L) * Real.exp L) = c ^ (-(1 / 2 : ℝ)) * EBx * (1 + L) * Real.exp L := by ring
+        rw [this]; exact hEB
+      exact h2.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hℓ1 (Real.exp_pos _).le) (by positivity))
     calc π * |uctCAi| / 4 * c ^ (-(1 / 2 : ℝ)) * (Cb * EBx)
         = (π * |uctCAi| / 4) * Cb * (c ^ (-(1 / 2 : ℝ)) * EBx) := by ring
-      _ ≤ (π * |uctCAi| / 4) * Cb * (Kt * c ^ (-(2 : ℝ)) * L ^ (-(1 / 2 : ℝ))) :=
+      _ ≤ (π * |uctCAi| / 4) * Cb * (Kt * c ^ (-(2 : ℝ)) * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L))) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
-      _ = A3 * ((c⁻¹) ^ 2 * (uctAlphaHhat * L ^ (-(1 / 2 : ℝ)))) := by rw [hA3, hcn]; field_simp
+      _ = A3 * ((c⁻¹) ^ 2 * (uctAlphaHhat * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L)))) := by rw [hA3, hcn]; field_simp
       _ ≤ A3 * Y := mul_le_mul_of_nonneg_left hY0 hA30
   -- the physical shift and `γ`
   have eγ : physGamma c (physShift (-1) c) L = 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹ := by
@@ -384,25 +515,59 @@ theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
     (RJ := (hhatPhaseInt K4 c L1 α L).re)
     (S := Real.sqrt (2 * π / (c * deriv (farRK StripKernelChoice.ce K4 (-1) c α) s)) * ‖hhatMacAmp K4 c L1 α s‖)
     (X := Real.sqrt π * ((c * u) ^ (-(1 / 2 : ℝ)) * Real.exp (-u)))
-    (EB := c ^ (-(8 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + u) ^ 6 + c ^ (-(3 / 2 : ℝ)) / s) (Kη := Kη)
+    (EB := c ^ (-(9 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + u) ^ 6 + Real.exp (-(π / 4) * s) * c ^ (-(3 / 2 : ℝ)) / s) (Kη := Kη)
     (w := (1 + s) ^ 2 / c) (Cb := Cb) (A1 := A1) (A2 := A2) (A3 := A3) (Y := Y) (t3 := c⁻¹)
     hc0 hκ hγ1 hI0 hD0 hbc hX (by rw [hDdef]; exact hrat) h1γ hP2 hP3 hA10 hA20 hA30 hY00 (by positivity)
   have hDY : c⁻¹ * (c⁻¹ * hhatIoscD h c u) ≤ AZ / uctAlphaHhat * Y := by
-    have h1 : hhatIoscD h c u ≤ AZ * L ^ (-(1 / 2 : ℝ)) := by
+    have h1 : hhatIoscD h c u ≤ AZ * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L)) := by
       have : hhatIoscD h c u ≤ (1 + s) ^ 2 * hhatIoscD h c u := by
         have := mul_le_mul_of_nonneg_right (by nlinarith only [hs0] : (1 : ℝ) ≤ (1 + s) ^ 2) hD0
         linarith only [this]
-      have h2 : (1 + s) ^ 2 * hhatIoscD h c u ≤ AZ * (1 + L)⁻¹ := by
-        rw [← div_eq_mul_inv, le_div_iff₀ (by linarith only [hLpos])]; exact hZb
-      exact this.trans (h2.trans (mul_le_mul_of_nonneg_left hℓ1 hAZ0))
+      exact this.trans (hdiv_le _ hZb)
     have hαh := uctAlphaHhat_pos
-    calc c⁻¹ * (c⁻¹ * hhatIoscD h c u) ≤ c⁻¹ * (c⁻¹ * (AZ * L ^ (-(1 / 2 : ℝ)))) := by gcongr
-      _ = AZ / uctAlphaHhat * ((c⁻¹) ^ 2 * (uctAlphaHhat * L ^ (-(1 / 2 : ℝ)))) := by field_simp
+    calc c⁻¹ * (c⁻¹ * hhatIoscD h c u) ≤ c⁻¹ * (c⁻¹ * (AZ * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L)))) := by gcongr
+      _ = AZ / uctAlphaHhat * ((c⁻¹) ^ 2 * (uctAlphaHhat * (L ^ (-(1 / 2 : ℝ)) * Real.exp (-L)))) := by field_simp
       _ ≤ AZ / uctAlphaHhat * Y := mul_le_mul_of_nonneg_left hY0 (by positivity)
   rw [hre, eγ, hsh]
   have hA0 : 0 ≤ A1 + A2 + A3 := by positivity
   have hm := mul_le_mul_of_nonneg_left hDY hA0
   nlinarith only [hfin, hm, hY00, mul_nonneg hA0 hY00]
+
+/-- **Sharp regime B of the `ĥ` macroscopic band** (drops the `e^L` factor from `uctIflHhat L * c⁻¹`). -/
+theorem hhatStmtB_sharp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) {τa : ℝ} (hτa : 0 < τa)
+    (hτa8 : τa ≤ 1 / 8) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ ∀ {c L : ℝ}, c₀ ≤ c →
+      farRK StripKernelChoice.ce K4 (-1) c (fctWarpAlphaK StripKernelChoice.ce h (-1) c) τa ≤ L → L ≤ 1 / 4 * Real.log c →
+      c⁻¹ * physGamma c (physShift (-1) c) L *
+          (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
+        C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹)) ≤ (hhatWarpC h c L).re := by
+  obtain ⟨C, c₀, hC0, hc₀, H⟩ := hhatStmtB_sharp_pos hK4 h hτa hτa8
+  exact ⟨C, c₀, hC0, hc₀, fun hc hR hL => (H hc hR hL).2⟩
+
+/-- info: 'FormalResearch.SignUncertainty.hhatStmtB_sharp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hhatStmtB_sharp
+
+/-- **The `ĥ` macroscopic band, regime B, in the statement's form** (see the module docstring). -/
+theorem hhatStmtB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) {τa : ℝ} (hτa : 0 < τa)
+    (hτa8 : τa ≤ 1 / 8) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ ∀ {c L : ℝ}, c₀ ≤ c →
+      farRK StripKernelChoice.ce K4 (-1) c (fctWarpAlphaK StripKernelChoice.ce h (-1) c) τa ≤ L → L ≤ 1 / 4 * Real.log c →
+      c⁻¹ * physGamma c (physShift (-1) c) L *
+          (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
+        C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L)) ≤ (hhatWarpC h c L).re := by
+  obtain ⟨C, c₀, hC0, hc₀, H⟩ := hhatStmtB_sharp_pos hK4 h hτa hτa8
+  refine ⟨C, c₀, hC0, hc₀, fun {c L} hc hR hL => ?_⟩
+  obtain ⟨hLpos, h1⟩ := H hc hR hL
+  have hc0 : 0 < c := by linarith only [hc₀, hc]
+  have hexp : 1 ≤ Real.exp L := Real.one_le_exp hLpos.le
+  have hI0 : 0 ≤ c⁻¹ * uctIflHhat L := by have := uctAlphaHhat_pos; unfold uctIflHhat; positivity
+  have hQ : c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L := by
+    nlinarith only [hexp, inv_pos.mpr hc0]
+  have hM : c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹) ≤
+      c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) :=
+    mul_le_mul_of_nonneg_left hQ hI0
+  nlinarith only [h1, hM, hC0]
 
 /-- info: 'FormalResearch.SignUncertainty.hhatStmtB' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

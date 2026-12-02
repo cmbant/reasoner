@@ -973,7 +973,8 @@ theorem ceHhatBump_mac_warp_lower {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : �
         (1 - χv) * (c⁻¹ * γ * (uctIflHhat (L - s) - hhatIoscD h c (L - s))) +
           χv * (c⁻¹ * γ * physEta c K1 L * (hhatIoscD h c (L - s) + uctIflHhat (L - s)) +
             K3 * (c ^ 2)⁻¹ * uctIfl L) -
-          Cw * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) +
+          Cw * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹) +
+            c ^ (-2 : ℝ) * Real.exp L * hhatIoscD h c (L - s) +
             c ^ (-(3 / 2 : ℝ)) * (if L ≤ 144 * physDelta c then 1 else 0) +
             c ^ (-(1 / 4 : ℝ)) * c ^ (-2 : ℝ) * uctIfl L) -
           (C0 + C1 * |K1| * c⁻¹ + C3 * |K3| * c ^ (-(1 / 2 : ℝ))) * (c ^ 2)⁻¹ * uctIfl L ≤

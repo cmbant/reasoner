@@ -262,9 +262,12 @@ theorem hhatCurvAbsorb_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK Str
     rw [hudef]; linarith
   have hu_lo : (3 / 8 * a₀) * c ^ (-(1 / 2 : ℝ)) ≤ u := by linarith
   have hu_pos : 0 < u := lt_of_lt_of_le (by positivity) hu_lo
-  -- Nonnegativity of the three RHS terms; it suffices to dominate LHS by `Ca * (c^{-1/4} c^{-2} uctIfl L)`.
-  have hn1 : 0 ≤ c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) := by
+  -- Nonnegativity of the four RHS terms; it suffices to dominate LHS by `Ca * (c^{-1/4} c^{-2} uctIfl L)`.
+  have hn1 : 0 ≤ c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹) := by
     have := uctAlphaHhat_pos; unfold uctIflHhat; positivity
+  have hn_osc : 0 ≤ c ^ (-2 : ℝ) * Real.exp L * hhatIoscD h c u := by
+    have hD0 : 0 ≤ hhatIoscD h c u := mul_nonneg (Real.exp_pos _).le (uctIoscH_nonneg hu_pos)
+    positivity
   have hn2 : 0 ≤ c ^ (-(3 / 2 : ℝ)) * (if L ≤ 144 * physDelta c then (1 : ℝ) else 0) := by
     split_ifs <;> positivity
   have hT3_eq : c ^ (-(1 / 4 : ℝ)) * c ^ (-2 : ℝ) * uctIfl L =
