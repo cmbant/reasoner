@@ -85,7 +85,12 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    redundant. QIprojects branch `agents/p2-review-fixes` deletes both and cites `int:cheb2d-explicit` in the INT-7 dependency
    annotation and the supplement overview. `int:cheb2d` stays: the TeX proof of `int:cheb2d-explicit` reuses its construction, not its floor
    (Lean proves the explicit one directly; the filtered `int:cheb2d` is not formalised and is not needed).
-4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** The one headline consumer of FIVE-W is `pmix:liminf`, and
+4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** *In progress (mesoscopic-circle route, proposal (a)):* `GeneralWeight/` on `master` has A1 `nearThreshold_psiTilde_c1`,
+   `generalWeight_nodes_lower` and A3 `mesoscopic_good_circle` (proved, any `FixedWeightProblem`), and the assembly A9
+   `generalWeight_T_weak_c0_lower_of_inputs` / `pmix_liminf_of_mesoscopic_inputs` under three named inputs: `LowerChart (c0StarOf ...)` (A2,
+   by parameterising `LowerChartMain` over `GoutWA`), `MesoscopicCombinedInput` (A4-A7) and `MesoscopicBoasInput` (A8), both restricted to
+   thresholds `T <= virasoroDeltaChart c (a_1 - delta_*)`. Route outline and per-step statements: the agy report of run gw1 (2026-12-02),
+   summarised in the module docstrings. Next: A2, A4. The one headline consumer of FIVE-W is `pmix:liminf`, and
    `pmix_liminf_of_component_c0` (`Mixtures/O1Liminf`) consumes only a component bound `T_weak >= T_* + c0_i - o(1)` (checked: no upper
    bound, no `c_1^Langer`, `d_2^*`, `gamma_0`; `c0_i` is an arbitrary real in the statement). FIVE-W proper (`ctu:main`, `ctu:O1`, `ctu:table`, ...)
    is XL (section 2.1 has the revised size). First step: proposal (a) below (its route does not need (b) or (e)).
