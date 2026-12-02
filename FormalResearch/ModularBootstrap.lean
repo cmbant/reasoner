@@ -1104,6 +1104,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinContIntSum
 public import FormalResearch.ModularBootstrap.Spin.SpinContMeasure
 public import FormalResearch.ModularBootstrap.Spin.SpinContMain
 public import FormalResearch.ModularBootstrap.Spin.SpinContSwap
+public import FormalResearch.ModularBootstrap.Spin.SpinZEnclosures
+public import FormalResearch.ModularBootstrap.Spin.SpinZAssembly
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap

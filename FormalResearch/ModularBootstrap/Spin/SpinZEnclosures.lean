@@ -407,7 +407,7 @@ structure SpinZEnclosures where
 
 /-! ### The auxiliary-measure endpoint bounds (not in the PLAN list) -/
 
-/-- `d_0(b) = 4 pi (b + l_-)`, `l_- = sqrt(kappa_-/2 - b^2)`, `kappa_- = kappa_* - 1e-4`
+/-- `d_0(b) = 4 pi (b + l_m)`, `l_m = sqrt(kappa_m / 2 - b^2)`, `kappa_m = kappa_* - 1e-4`
 (auxiliary measure, `eq:K-aux`). -/
 noncomputable def auxD0 (b : ℝ) : ℝ := 4 * π * (b + √((kappaStar - 1 / 10000) / 2 - b ^ 2))
 

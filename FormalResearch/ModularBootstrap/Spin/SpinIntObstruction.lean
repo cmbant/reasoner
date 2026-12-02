@@ -70,7 +70,7 @@ noncomputable def spinDeltaBestSymInt (a : ℝ) (Ω : Set (ℝ × ℝ)) : ℝ :=
 
 /-! ### Section 2: Certified-threshold nonemptiness, upper bound, and vague limit preserving integrality -/
 
-private lemma certifiedThr_set_nonempty {a B : ℝ} (ha : 2 ≤ a) (hB : 0 ≤ B)
+lemma certifiedThr_set_nonempty {a B : ℝ} (ha : 2 ≤ a) (hB : 0 ≤ B)
     {Ω : Set (ℝ × ℝ)} (hΩc : IsClosed Ω) (hΩs : IsSwapInvariantSet Ω) (hΩB : Ω ⊆ spinConeB B) :
     {T' : ℝ | 0 < T' ∧ ∃ Φ, SpinCertifiedT a Φ ∧ 0 < spinVacT a Φ ∧
       ∀ p ∈ (∅ : Set (ℝ × ℝ)) ∪ spinConeSlice Ω T', 0 ≤ Φ p}.Nonempty := by
