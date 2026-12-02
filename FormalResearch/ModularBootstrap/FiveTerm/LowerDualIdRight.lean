@@ -429,7 +429,7 @@ def lowerDualRightCore (ε τ : ℝ) : ℂ :=
     lowerMt ε (Complex.I * (Real.tanh (π * τ / 4) : ℂ)) ^ 2 *
     Complex.exp (Complex.I * (thetaOut (Real.tanh (π * τ / 4)) : ℂ))
 
-private lemma edgeF'_vT_eq {τ : ℝ} (hτ : 0 < τ) :
+lemma edgeF'_vT_eq {τ : ℝ} (hτ : 0 < τ) :
     edgeF' (vT τ) = 2 * Real.tanh (π * τ / 4) / (1 + Real.tanh (π * τ / 4) ^ 2) := by
   have hpi := Real.pi_pos
   have hsh : Real.sinh (π * vT τ) = √2 * Real.sinh (π * τ / 2) := by
