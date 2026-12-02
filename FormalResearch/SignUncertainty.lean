@@ -725,6 +725,7 @@ public import FormalResearch.SignUncertainty.FctCEPairWarp
 public import FormalResearch.SignUncertainty.FctWarpAdmissCE
 public import FormalResearch.SignUncertainty.FctWarpAdmissCEEdge
 public import FormalResearch.SignUncertainty.FctWg1CEAdmiss
+public import FormalResearch.SignUncertainty.FctCEG1Win
 public import FormalResearch.SignUncertainty.FctQLam
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKernelBandClass

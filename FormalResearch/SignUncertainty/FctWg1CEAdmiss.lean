@@ -201,19 +201,23 @@ lemma ceR_conj {c : ℝ} (hc : 0 < c) {ζ : ℂ} (hζ : ζ ∈ closedStrip) : ce
   rw [ceGerm_conj, outerHbar_conj hζ, ← map_neg, Complex.exp_conj, h]
   simp only [map_mul]
 
-lemma ceR_bound {c : ℝ} (hc : 0 < c) :
-    ∃ C : ℝ, ∀ ζ : ℂ, 0 ≤ ζ.re → ζ.re ≤ 1 → ‖ceR c ζ‖ ≤ C * (1 + |ζ.im|) ^ (-(2 : ℝ)) := by
-  have hcont := ceR_continuousOn hc
+/-- **Uniform bound for `ceR`**: `‖ceR c ζ‖ ≤ A ‖(1/c + 1 - ζ)^{-1/2}‖ (1 + |Im ζ|)^{-2}` on the closed strip, with `A`
+independent of `c`. -/
+lemma ceR_bound_gen :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ {c : ℝ}, 0 < c → ∀ ζ : ℂ, 0 ≤ ζ.re → ζ.re ≤ 1 →
+      ‖ceR c ζ‖ ≤ A * ‖(((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (-(1 / 2 : ℂ))‖ * (1 + |ζ.im|) ^ (-(2 : ℝ)) := by
   obtain ⟨K, hK0, hK⟩ := KernelBandFacts.far (kind := .ce) (-1 : ℝ)
   obtain ⟨M12, hM120, hM12⟩ := poly_exp_le_n 12
+  have hcontP : ContinuousOn (fun ζ : ℂ => ceGerm ζ * Complex.exp (-outerHbar ζ)) closedStrip :=
+    ceGerm_continuousOn.mul (continuousOn_outerHbar.neg.cexp)
   have hcomp : IsCompact (Icc (0 : ℝ) 1 ×ℂ Icc (-(1 / 2 : ℝ)) (1 / 2)) := isCompact_Icc.reProdIm isCompact_Icc
-  obtain ⟨C0, hC0⟩ := hcomp.exists_bound_of_continuousOn (hcont.mono (fun ζ hζ => ⟨hζ.1.1, hζ.1.2⟩))
-  have hC0' : ∀ ζ : ℂ, 0 ≤ ζ.re → ζ.re ≤ 1 → |ζ.im| ≤ 1 / 2 → ‖ceR c ζ‖ ≤ C0 := fun ζ h0 h1 h2 =>
-    hC0 ζ ⟨⟨h0, h1⟩, abs_le.mp h2⟩
+  obtain ⟨C0, hC0⟩ := hcomp.exists_bound_of_continuousOn (hcontP.mono (fun ζ hζ => ⟨hζ.1.1, hζ.1.2⟩))
+  have hC0' : ∀ ζ : ℂ, 0 ≤ ζ.re → ζ.re ≤ 1 → |ζ.im| ≤ 1 / 2 → ‖ceGerm ζ * Complex.exp (-outerHbar ζ)‖ ≤ C0 :=
+    fun ζ h0 h1 h2 => hC0 ζ ⟨⟨h0, h1⟩, abs_le.mp h2⟩
   have hC00 : 0 ≤ C0 := le_trans (norm_nonneg _) (hC0' 0 (by simp) (by simp) (by simp))
-  set Cb : ℝ := (1 / c) ^ (-(1 / 2 : ℝ)) with hCb
-  have hCb0 : 0 ≤ Cb := by positivity
-  refine ⟨max (C0 * (9 / 4)) (K * Cb * M12), fun ζ h0 h1 => ?_⟩
+  refine ⟨max (C0 * (9 / 4)) (K * M12), by positivity, fun {c} hc ζ h0 h1 => ?_⟩
+  set B : ℝ := ‖(((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (-(1 / 2 : ℂ))‖ with hB
+  have hB0 : 0 ≤ B := norm_nonneg _
   set x : ℝ := |ζ.im| with hx
   have hx0 : 0 ≤ x := abs_nonneg _
   have hp : 0 < (1 + x) ^ 2 := by positivity
@@ -222,8 +226,13 @@ lemma ceR_bound {c : ℝ} (hc : 0 < c) :
   rcases lt_or_ge x (1 / 2) with hlt | hge
   · have := hC0' ζ h0 h1 hlt.le
     have h2 : (1 + x) ^ 2 ≤ 9 / 4 := by nlinarith
-    calc ‖ceR c ζ‖ * (1 + x) ^ 2 ≤ C0 * (9 / 4) := mul_le_mul this h2 hp.le hC00
-      _ ≤ _ := le_max_left _ _
+    have hnorm : ‖ceR c ζ‖ = ‖ceGerm ζ * Complex.exp (-outerHbar ζ)‖ * B := by
+      unfold ceR; rw [norm_mul]
+    rw [hnorm]
+    calc ‖ceGerm ζ * Complex.exp (-outerHbar ζ)‖ * B * (1 + x) ^ 2 ≤ C0 * B * (9 / 4) :=
+          mul_le_mul (mul_le_mul_of_nonneg_right this hB0) h2 hp.le (by positivity)
+      _ = (C0 * (9 / 4)) * B := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) hB0
   · have hcl : ζ ∈ closedStrip := ⟨h0, h1⟩
     have hζ0 : ζ ≠ 0 := fun h => by
       have : ζ.im = 0 := by rw [h]; simp
@@ -265,21 +274,53 @@ lemma ceR_bound {c : ℝ} (hc : 0 < c) :
       calc ‖1 - ζ‖ ^ (1 / 2 : ℝ) ≤ (1 + x) ^ (1 / 2 : ℝ) := Real.rpow_le_rpow (norm_nonneg _) hn1z (by norm_num)
         _ ≤ (1 + x) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num)
         _ = 1 + x := Real.rpow_one _
-    have hbre := ceR_base_re hc h1
-    have hb0 : (((1 / c : ℝ) : ℂ) + 1 - ζ) ≠ 0 := Complex.slitPlane_ne_zero (ceR_base_slit hc h1)
-    have hn3 : ‖(((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (-(1 / 2 : ℂ))‖ ≤ Cb := by
-      rw [norm_cpow_neg _ hb0 (-(1 / 2)) (-(1 / 2 : ℂ)) (by push_cast; ring)]
-      exact Real.rpow_le_rpow_of_nonpos (by positivity)
-        (hbre.trans ((le_abs_self _).trans (Complex.abs_re_le_norm _))) (by norm_num)
     have h3 := hM12 x hx0
     rw [key, norm_mul, norm_mul, norm_mul]
     calc ‖ctHGk .ce (-1) ζ‖ * (‖ζ ^ (5 / 2 : ℂ)‖ * ‖(1 - ζ) ^ (1 / 2 : ℂ)‖) *
           ‖(((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (-(1 / 2 : ℂ))‖ * (1 + x) ^ 2
-        ≤ (K * ((1 + x) ^ 6 * Real.exp (-(π * x)))) * ((1 + x) ^ 3 * (1 + x)) * Cb * (1 + x) ^ 2 := by
+        ≤ (K * ((1 + x) ^ 6 * Real.exp (-(π * x)))) * ((1 + x) ^ 3 * (1 + x)) * B * (1 + x) ^ 2 := by
           gcongr
-      _ = K * Cb * ((1 + x) ^ 12 * Real.exp (-(π * x))) := by ring
-      _ ≤ K * Cb * M12 := mul_le_mul_of_nonneg_left h3 (by positivity)
-      _ ≤ _ := le_max_right _ _
+      _ = K * B * ((1 + x) ^ 12 * Real.exp (-(π * x))) := by ring
+      _ ≤ K * B * M12 := mul_le_mul_of_nonneg_left h3 (by positivity)
+      _ = (K * M12) * B := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) hB0
+
+lemma ceR_bound {c : ℝ} (hc : 0 < c) :
+    ∃ C : ℝ, ∀ ζ : ℂ, 0 ≤ ζ.re → ζ.re ≤ 1 → ‖ceR c ζ‖ ≤ C * (1 + |ζ.im|) ^ (-(2 : ℝ)) := by
+  obtain ⟨A, hA0, hA⟩ := ceR_bound_gen
+  refine ⟨A * (1 / c) ^ (-(1 / 2 : ℝ)), fun ζ h0 h1 => ?_⟩
+  have hb0 : (((1 / c : ℝ) : ℂ) + 1 - ζ) ≠ 0 := Complex.slitPlane_ne_zero (ceR_base_slit hc h1)
+  have hbre := ceR_base_re hc h1
+  have hn3 : ‖(((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (-(1 / 2 : ℂ))‖ ≤ (1 / c) ^ (-(1 / 2 : ℝ)) := by
+    rw [norm_cpow_neg _ hb0 (-(1 / 2)) (-(1 / 2 : ℂ)) (by push_cast; ring)]
+    exact Real.rpow_le_rpow_of_nonpos (by positivity)
+      (hbre.trans ((le_abs_self _).trans (Complex.abs_re_le_norm _))) (by norm_num)
+  calc ‖ceR c ζ‖ ≤ A * ‖(((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (-(1 / 2 : ℂ))‖ * (1 + |ζ.im|) ^ (-(2 : ℝ)) := hA hc ζ h0 h1
+    _ ≤ A * (1 / c) ^ (-(1 / 2 : ℝ)) * (1 + |ζ.im|) ^ (-(2 : ℝ)) := by gcongr
+
+/-- **Uniform bound for `ceR` near the left edge**: for `0 ≤ Re ζ ≤ 1/2` and every `c > 0`,
+`‖ceR c ζ‖ ≤ C (1 + |Im ζ|)^{-2}` with `C` independent of `c`. -/
+lemma ceR_bound_unif :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {c : ℝ}, 0 < c → ∀ ζ : ℂ, 0 ≤ ζ.re → ζ.re ≤ 1 / 2 →
+      ‖ceR c ζ‖ ≤ C * (1 + |ζ.im|) ^ (-(2 : ℝ)) := by
+  obtain ⟨A, hA0, hA⟩ := ceR_bound_gen
+  refine ⟨A * 2, by positivity, fun {c} hc ζ h0 h1 => ?_⟩
+  have h1' : ζ.re ≤ 1 := by linarith
+  have hb0 : (((1 / c : ℝ) : ℂ) + 1 - ζ) ≠ 0 := Complex.slitPlane_ne_zero (ceR_base_slit hc h1')
+  have hbre : 1 / 2 ≤ ((((1 / c : ℝ) : ℂ) + 1 - ζ)).re := by
+    have : (0 : ℝ) < 1 / c := by positivity
+    simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.one_re]; linarith
+  have hn3 : ‖(((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (-(1 / 2 : ℂ))‖ ≤ 2 := by
+    rw [norm_cpow_neg _ hb0 (-(1 / 2)) (-(1 / 2 : ℂ)) (by push_cast; ring)]
+    calc ‖(((1 / c : ℝ) : ℂ) + 1 - ζ)‖ ^ (-(1 / 2 : ℝ)) ≤ (1 / 2 : ℝ) ^ (-(1 / 2 : ℝ)) :=
+          Real.rpow_le_rpow_of_nonpos (by norm_num)
+            (hbre.trans ((le_abs_self _).trans (Complex.abs_re_le_norm _))) (by norm_num)
+      _ ≤ 2 := by
+          rw [Real.rpow_neg (by norm_num), one_div, Real.inv_rpow (by norm_num), inv_inv]
+          calc (2 : ℝ) ^ (2⁻¹ : ℝ) ≤ 2 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+            _ = 2 := Real.rpow_one _
+  calc ‖ceR c ζ‖ ≤ A * ‖(((1 / c : ℝ) : ℂ) + 1 - ζ) ^ (-(1 / 2 : ℂ))‖ * (1 + |ζ.im|) ^ (-(2 : ℝ)) := hA hc ζ h0 h1'
+    _ ≤ A * 2 * (1 + |ζ.im|) ^ (-(2 : ℝ)) := by gcongr
 
 /-- **(M1)** for `ctWg1K .ce`. -/
 theorem ctWg1K_ce_stripM1 (ε : ℝ) {c : ℝ} (hc : 0 < c) : StripM1 (ctWg1K .ce ε c) := by
