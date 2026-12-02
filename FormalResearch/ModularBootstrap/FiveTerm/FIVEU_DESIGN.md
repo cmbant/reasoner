@@ -390,7 +390,7 @@ to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` 
 | `ETauReg` | `UniformEst`: `δ/C ≤ σ_δ(a(x)) ≤ Cδ`, `x ↦ τ_reg(a(x))` is `C²` on `[x_-, x_split]`, `|∂^j| ≤ C c'^{-2/3} log c'` (`j = 1, 2`) | package `E4` (it has the upper bound already inside the proof of `E4`; add the lower bound and the derivatives) | open |
 | `ECsubReg` | `∃ r_0 C`: `C^up_sub ∈ C²[ξ_* ± r_0]`, `|C^up_sub| + |C'| + |C''| ≤ C` (no shell: `C^up_sub` is a function of `x` alone) | package `E4` (property of `B_0`: `ampB0_smooth`, `B0ev_eq_evenPart`) | open |
 | `E4bLobe` | `∃ C`, `τ ∈ (0,1)`, `v ≤ -1`: `|I_half(-v,τ)| + |J_{3/2}(v,τ)| ≤ C e^{-|v|^{3/2}/C}` | package `E4b` | **proved** (`e4bLobe`) |
-| `E4cAll` | `∃ C`, `τ ∈ (0,1]`: `|P| ≤ C(1+v_+)^{-1}`, `|∂_τ P| ≤ C(1+v_+)^{-1/2}` for all `v`; both `≤ C e^{-|v|^{3/2}/C}` for `v ≤ -1`; `P` continuous, `∂_v P = -(2^{2/3}/√π)(I_half(-v,τ) - 1_{v>0} √π (2^{2/3}v)^{-1/2} e^{-2^{2/3}τv})` for `v ≠ 0` | package `E4c` | `E4c` clause and lobe clause proved (`e4cAll_toE4c`, `pprim_lobe_bound`); bounded window and `v`-derivative form open |
+| `E4cAll` | `∃ C`, `τ ∈ (0,1]`: `|P| ≤ C(1+v_+)^{-1}`, `|∂_τ P| ≤ C(1+v_+)^{-1/2}` for all `v`; both `≤ C e^{-|v|^{3/2}/C}` for `v ≤ -1`; `P` continuous, `∂_v P = -(2^{2/3}/√π)(I_half(-v,τ) - 1_{v>0} √π (2^{2/3}v)^{-1/2} e^{-2^{2/3}τv})` for `v ≠ 0` | package `E4c` | **proved** (`UpperE4cAll.e4cAll`: the `E4c` clause and the lobe clause via `e4cAll_toE4c`, `pprim_lobe_bound`; the bounded window (i) and the `v`-derivative form (iii) via `UpperE4cAllWindow`, `UpperE4cAllDeriv`) |
 | `E8vi` | `UniformEst`: `|W^tip(a_1; d)/Ai'(a_1)² + d| ≤ C|d|(λ + c'^{-1} log c')` (Lemma V: `Π_1 = -d R_1`, `R_1 = ∏_{k ≥ 2}((a_1-u_k)² + ε_{k,u}²)/(a_1 - a_k)²`) | package `E8` (from `E1`'s `η_k` bounds and `airyWindowProd_at_airyZero_le`) | open |
 
 **Deviations from the prototype (`a5_prototype.md` section 4).**
@@ -401,7 +401,7 @@ to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` 
 * *`E0ii'`.* Stated for **every** `Ψ_c` with the two defining clauses of `E0 (ii)` (holomorphic on a ball, real trace) rather than as `E0` plus a conjunct: `E0` is untouched, the identity theorem
   makes `Ψ_c` unique so it is a statement about the `Ψ_c` of `E0`, and it has its own cap `τ_1` so that `virPsi 0` (a germ) is only evaluated in its chart.
 * *`ECsubReg`* has no `UniformEst` shell: `C^up_sub` does not depend on `c'`, `δ`, `d`, `P`.  The window lies in `[ξ_* ± r_0]` for `r_* ≤ r_0` and `ν_0max` small.
-* *`E4cAll` (iii)* is the `v`-derivative form of the primitive identity; the integrated form `ihalf_integral_sub_main_eq_pprim` is proved for `S ≥ 0` only, and A5 (7d) integrates over the lobe too.
+* *`E4cAll` (iii)* is the `v`-derivative form of the primitive identity; the integrated form `ihalf_integral_sub_main_eq_pprim` is proved for `S ≥ 0` only, and A5 (7d) integrates over the lobe too. All clauses are now proved (`UpperE4cAll.e4cAll`).
 * *`E8vi`* uses `UniformEst`, not `UniformEstBuf`: `ε_{k,u}² ≲ η_k²k^{-2/3} ≲ λ` is independent of the buffers (`η_k² ≤ λ` for `k ≤ n_0`).
 * Not changed: `E3, E6, E7, E9`, `E1`, the `Ẽ` and band clauses of `E4`, `E4b` lines 1-6, `B_1` accuracy (kept at `c'^{-2/3}` given `E0ii'`; without it relax to `C(c'^{-2/3} + δ)` as in `regI-vdC-gen`).
 

@@ -1040,6 +1040,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperFinalA4
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperFinalAssembly
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperFinalUncond
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperFiveTermVir
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperFiveTermPaper
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperFiveTermPhysical
 public import FormalResearch.ModularBootstrap.Mixtures.Source
 public import FormalResearch.ModularBootstrap.Mixtures.Mixture
 public import FormalResearch.ModularBootstrap.Mixtures.RebaseAnalysis

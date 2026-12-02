@@ -29,28 +29,13 @@ Still open on that path: the exact first atom `b = c_0^*` of `sr:single-level` (
 Paragraphs marked *proposal* come from external reviews (2026-12-01, 2026-12-02); each was checked against the source as stated (the
 second against the TeX and the Lean source, no build), none is a decision, and its "Check" sentence names what is still unverified.
 
-0. **FIVE-U packaging (S; independent audit 2026-12-02 of reasoner `710b81bf`, QIprojects `9b9dbb3f`).** The audit found no mismatch
-   between `spinless_expansion` and `thm:spinless-expansion` (coefficients, both error orders, `c = c'`, `E4cAll` discharged, the
-   shift-source route preserving the problem, the infimum arguments with non-empty, bounded-below sets). Its proposals, each checked
-   against the source:
-   (a) *Build record.* No `.lean` file changed between `80d61662` and `cdb7a564`; the umbrella `FormalResearch.ModularBootstrap` built
-   successfully at `80d61662` with the three FIVE-U guards in it. Add a small audit module importing `UpperFiveTermVir` and
-   `Crossing.MehlerOddMoment` with `#print axioms` guards on `five_term_upper_vir_uncond`, `spinless_expansion`,
-   `theorem_fwC_le_T_V_unconditional`, and record its build log.
-   (b) *Paper-facing statement.* `P5 n` for the five-term expression; `∃ Cm Cp n₀, 0 < Cm ∧ 0 < Cp ∧ 24 ≤ n₀ ∧ ∀ n ≥ n₀,
-   -Cm/n ≤ Delta_best n - P5 n ∧ Delta_best n - P5 n ≤ Cp/n * log n`, from `spinless_expansion` by `max 1`, `max 24`.
-   (c) *Spectral conclusion* (the physics statement): every admissible Virasoro spectrum at `n/12` has a state with
-   `n/12 + t_i < P5 n + (Cp + 1)/n * log n`, by contradiction with `theorem_fwC_le_T_V_unconditional` (the `+1` gives the strict
-   margin; equality at the infimum alone does not exclude). `Delta_best c = c/12 + T_V c` by definition (`Crossing/Setup`), so this is a
-   few lines.
-   (d) *Physical-`c` re-expansion* (the `c`-centred sentence of `thm:spinless-expansion` and the second display of `cts:lower-main`):
-   with `n = c - 1`, constant term `c0Star - 1/lambdaV`, `c^{-2/3}` coefficient `d2Star - Aopt/3`, errors unchanged in order
-   (`(1-1/c)^{1/3}`, `(1-1/c)^{-1/3}`, `(1-1/c)^{-2/3}` expansions with explicit remainders). Moves `thm:spinless-expansion` and
-   `cts:lower-main` from partial to done once (d) is stated.
-   (e) *Stale docstrings.* `UpperMainInputs.lean` still calls its fields "open TeX lemmas" (lines 16, 36, 63, 77); `FIVEU_DESIGN.md`
-   lines 384-404 list `E4cAll` clauses as open (proved: `UpperE4cAll.e4cAll`). Optional: factor the strictly feasible witness out of
-   `sharp_upper_of_family` (threshold `T > 0`, `n/12 + T <= P5 n + Cp/n log n`), the consumer content of `(gp:U)`.
-   Size: (a)-(c), (e) about 200 lines; (d) about 300 lines; all Haiku-sized.
+0. **FIVE-U packaging (done on `lean-fiveu-paper`).** Items (a)-(e) of the 2026-12-02 audit are in Lean: (a) audit guards in
+   `FiveTerm/UpperFiveTermPaper.lean` (`#print axioms` on `five_term_upper_vir_uncond`, `spinless_expansion`,
+   `Crossing.theorem_fwC_le_T_V_unconditional`); (b) `spinless_expansion_paper` (`P5 n`, `∃ Cm Cp n₀`, `24 ≤ n₀`); (c) `spinless_spectral_gap`;
+   (d) `spinless_expansion_physical` in `FiveTerm/UpperFiveTermPhysical.lean` (`P5phys c` with `c = n + 1`; the remainder
+   `P5(c-1) - P5phys c` is `O(1/c)` by mean-value bounds, `remainder_bound`); (e) the stale "open" docstrings of `UpperMainInputs.lean`
+   and the `E4cAll` row of `FIVEU_DESIGN.md` are reworded. `thm:spinless-expansion` and `cts:lower-main` move partial -> done.
+   Not done: the optional factoring of the strictly feasible witness out of `sharp_upper_of_family` (a refactor, no statement changes).
 1. **`sd:R` concentration clause (S).** Third review (source-checked against the declarations, no build). All inputs are in Lean;
    state the clause in `Spin/SpinDAssembly` after `spinDR` (the TeX proof is already in `spinning_dual.tex`). With `n = c - 1`,
    `prob = virasoroProblem`, `eta = T_V(n) - tau`:
@@ -171,9 +156,9 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   (a), (b) and `dsl:near-opt-mass`/`dsl:D1-exact`/`dsl:d1-asym` at `(H_w)`.
 - *Five-term expansion (headline 3):* all Virasoro constants are read off the outer function (`c0Star`, `gamma0`, `d2Star`). Both halves of
   `thm:spinless-expansion` are **unconditional** at Virasoro. Lower half: `spinless_lower_of_inputs` (FIVE-L; first display of `cts:lower-main`, remainder
-  `-C c'^{-1}`; the `c`-centred second display is not formalised). Upper half: `five_term_upper_vir_uncond` (FIVE-U, `UpperFiveTermVir`; remainder `+C c'^{-1} log c'`), built from
+  `-C c'^{-1}`; its `c`-centred display is `spinless_expansion_physical`). Upper half: `five_term_upper_vir_uncond` (FIVE-U, `UpperFiveTermVir`; remainder `+C c'^{-1} log c'`), built from
   the proved contracts E0-E10 and assemblies A1-A5 at one common parameter (`UpperFinalUncond.upperAssemblyConclusion` instantiates `UpperMainInputs`). `spinless_expansion` combines them
-  (Lean's `c` is the paper's `c'`; the `c`-centred replacements of the statement are not stated). Nothing at general `(w,Q)`.
+  (Lean's `c` is the paper's `c'`; the `c`-centred form, `c = c' + 1`, is `UpperFiveTermPhysical.spinless_expansion_physical`). Nothing at general `(w,Q)`.
 - *Spin (headline 1):* SPIN-F complete (`spinS3` unconditional); seven `sd:*` labels done; `sd:spinmoment` (Theorem SD-AG since QIprojects PR 316) partial: its `k = 2` moment clause is SPIN-M; `sd:R` partial (the Airy law of the dimension marginals; its concentration clause is not yet stated, though `dsl:hb-mass` is in Lean);
   all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z) not started;
   integrality: INT-T tools including `int:repair` and `int:sonine` at integer weights (`hankel_repair`, `hankelSonine_inv`), INT-4 at
@@ -182,22 +167,21 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   `fixedWeight_chartCompactness`); the HB path is done for `CommonSource` and finite mixtures in the original parameter (PM-S0 at atomic scope: `CommonSource.ofCriterion`; PM-3A: `abstract_recovery`; PM-3R: `src_hb_threshold`; INT-2HB: `int_hb_reserve_*`; HB1: `gt_hb_levels`, `dsl:hb-clusters`, `dsl:hb-mass`; `int:hb-integer`: `int_hb_integer_gap`), with the open clauses listed under Best next steps; `pmix:main` is not assembled; `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
 **Counts** (recounted from Appendix A by script). 267 stated results (label rows; several labels on one result are one row). State on `master`:
-**130 done, 70 partial, 36 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
+**132 done, 68 partial, 36 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
 `dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
 `cts:boas`, `cts:cauchy-dual` planned -> partial; FIVE-U: `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac` planned -> partial; HB path: `dsl:hb-clusters`, `dsl:hb-mass`, `int:hb-integer`,
-`sr:single-level`, `pmix:dominated` planned -> partial; `sd:spinmoment` done -> partial (its Appendix row now agrees with its text).
+`sr:single-level`, `pmix:dominated` planned -> partial; `sd:spinmoment` done -> partial (its Appendix row now agrees with its text). FIVE-U item 0: `thm:spinless-expansion` and `cts:lower-main` partial -> done.
 
 *Counting rule.* A label moves only when its row says so and its whole statement changes class. A general-`m` or general-factor
 part still open, a statement proved in a different variable, or one proved under a hypothesis the paper omits keeps it partial or
 planned; a proved proof step that is not part of the statement moves nothing (`ctu:piece4` at Virasoro,
 `ctl:dyadic` exponent bookkeeping and top-scale moments, `lowerFirstGood_of_chart_on_band`). Calls that need the rule spelled out:
 - *Partial, modulo a named hypothesis:* `pmix:rebase` (local finiteness of the push-forwards).
-- *Partial, proved at Virasoro, part not formalised (FIVE-U):* `cts:transfer` and `thm:spinless-expansion` (`spinless_expansion`, both inequalities; the `c`-centred replacement sentence is not stated);
+- *Partial, proved at Virasoro, part not formalised (FIVE-U):* `cts:transfer` (`spinless_expansion`, both inequalities; `thm:spinless-expansion` itself is done, its `c`-centred form is `spinless_expansion_physical`);
   `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac` (C11-C14 for the concrete comb at Virasoro through E0-E10 and A1-A5; the general-`(delta,d,N_0,eta_k)` clauses only where a later package used them, positivity stated as `>= 0`; no separate statement per clause).
-- *Partial, proved at Virasoro, part not formalised (FIVE-L):* `cts:lower-main` (first display, `spinless_lower_of_inputs`; the `c`-centred
-  second display is not formalised); `cts:rosc-uncond` ((4) `virasoro_combined` and the good-circle clause of (1) via `lowerPass2_of_chart`;
+- *Partial, proved at Virasoro, part not formalised (FIVE-L):* `cts:rosc-uncond` ((4) `virasoro_combined` and the good-circle clause of (1) via `lowerPass2_of_chart`;
   the other clauses are not separate statements in Lean); `cts:boas` (as the lower-band bound `virasoro_lowerBand_lower_bound`);
   `cts:cauchy-dual` ((1) `virasoroChart_holds`, with `cts:Kedge-signed`, `cts:Kedge-outer`, `cts:dual-id`, `cts:D-orth` as
   `virasoro_kedge_signed`, `virasoro_kedge_outer_of_delta`, `virasoro_dual_id`, `virasoro_D_orth`; (2) not formalised).
@@ -519,7 +503,7 @@ Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FI
   (`cts:Kedge-signed`), `virasoro_kedge_outer_of_delta` (`cts:Kedge-outer`), `virasoro_dual_id` (`cts:dual-id`), `virasoro_D_orth`, `virasoro_rosc`,
   `virasoro_rosc_mass_expansion`, `edge_hankel_one_virasoro`, `edge_hankel_two_virasoro`, `besselV_three_term`, `besselI0C_two_term_sharp`
   (`cts:edge-hankel`; `G` is the defined Hankel integral, Hankel inversion is not formalised), `dimension_ge_of_phase_ge_sharp`, `lowerPhase_of_inputs`.
-  Not formalised: the `c`-centred second display of `cts:lower-main`, `cts:cauchy-dual` (2), the fold reduction FJ (1), the multiscale
+  Not formalised: `cts:cauchy-dual` (2), the fold reduction FJ (1), the multiscale
   `ctl:dyadic` bootstrap (off the headline path), `teb:quant_c1_near` (needed only at general weight when `c0* >= 0`), `rem:thmOloc` (not needed).
   The shared fine-order lemmas FS.1 (`SignUncertainty/FineOrderSigned*`) and FS.2 are used phase-free.
 - **FIVE-U** (upper half of `thm:spinless-expansion` at Virasoro; `FiveTerm/Upper*`, 870 files, 173.6k lines; design `FiveTerm/FIVEU_DESIGN.md`, notes `FiveTerm/notes/`): **`five_term_upper_vir_uncond`** and
@@ -686,8 +670,8 @@ Unconditional, pinned axioms. "Scope" is the Lean statement's scope, sometimes s
 | Normalisation limit, stability, clusters | `bl:norm`, `rem:thmBstab`, `se:3.1`, `se:terminal-stability`, `sr:cor` | `airy_blnorm`, `clark_blnorm`, `hb_blnorm`, `airy_stability`, `clark_stability`, `terminal_stability`, `clark_stability_kappa2`, `tendsto_clarkKappa2_atTop`, `hb_stability`, `hbMultiI_expansion`, `hbCommonShift_lt_one`, `se_terminal_stability_boundary`, `hb_blnorm_s`, `airy_blnorm_s`, `clark_blnorm_s`, `cluster_mass_tendsto`, `cluster_position_tendsto`, `crossing_cluster_mass`, `crossing_barycentre_diff_tendsto` | see section 7 rows |
 | Fold-tip instances (Paper I's FT) | `ft:FT` | `ft_fixedWeight_all`, `fw_foldTip_hypotheses_all`, `ft_virasoro`, `ft_n1` | C1-C4, C5a-C5c (Airy level) at every `(w,Q)` |
 | Five-term constants | `cts:langer`, `cts:phaselock`, `cts:main`, `pm:tip-match`, `cts:tip-shared` | `comb_minimum_virasoro_c0Star`, `g3Out_eq_g3Vir`, `gamma0_eq_gamma0Of_out`, `tip_match`, `airyLinearMoment`, `airyBC_id` | Virasoro |
-| Five-term lower half | `thm:spinless-expansion`, `cts:lower-main` (first display) | `spinless_lower_of_inputs` | Virasoro, unconditional; remainder `-C c'^{-1}` (Lean `c` is the paper's `c'`); the `c`-centred second display is not formalised |
-| Five-term upper half | `thm:spinless-expansion`, `cts:transfer` | `five_term_upper_vir_uncond`, `spinless_expansion` (both inequalities) | Virasoro, unconditional; remainder `+C c'^{-1} log c'`; the `c`-centred replacements are not stated |
+| Five-term lower half | `thm:spinless-expansion`, `cts:lower-main` | `spinless_lower_of_inputs`, `spinless_expansion_physical` | Virasoro, unconditional; remainder `-C c'^{-1}` (Lean `c` is the paper's `c'`); the `c`-centred form is `spinless_expansion_physical` |
+| Five-term upper half | `thm:spinless-expansion`, `cts:transfer` | `five_term_upper_vir_uncond`, `spinless_expansion` (both inequalities) | Virasoro, unconditional; remainder `+C c'^{-1} log c'`; the `c`-centred form is `spinless_expansion_physical` |
 | Continuous spin | `spinnotes:S3`, `sd:*` | `spinS3`, `spinDSD`, `spinDA`, `spinDR`, `spinDLP` | `a >= 2` (`c >= 25`) |
 | Mixtures, integrality tools/obstruction | `pmix:*`, `int:*` | `MixtureData.pmix_o1_mixture`, `pmix_vac_f1`, `twoSimpleZeroTransfer_src`, `int_closed`, `cheb_explicit`, `int_obstr_a`, `int_obstr_a_primal`, `pmix_duality_common`, `src_sigma_unconditional`, `pmix_o1_component_comparison_unconditional` | see section 7 rows |
 
@@ -924,10 +908,10 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   jet route (strip coordinate, Poisson slope of `hbarA`, strip-Cauchy identities) does not follow the paper's four-piece
   integration by parts in `y`; both give `g1 = 3 + 6/pi - 16 sqrt2 xi_*` and `g3 = 7 - 18/pi - (16 sqrt2/3) xi_*` (about
   `-0.8459`; the paper's `-0.84562`), `gamma0 = (21 pi - 78 + 8 sqrt2 pi xi_*)/40`.
-- **FIVEL** (`ctl:pass2`, `ctl:freeze` done; `cts:edge-hankel`, `cts:lower-main`, `cts:rosc-uncond`, `cts:boas`, `cts:cauchy-dual` partial;
-  `ctl:dyadic` planned): section 2.1. `cts:lower-main` (first display, Lean `c` = paper `c'`) is unconditional at Virasoro
-  (`spinless_lower_of_inputs`); the `c`-centred second display is not formalised.
-- **FIVEU** (`pm:tip-match`, `cts:tip-shared` done; `cts:smooth-env`, `cts:transfer`, `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac`, `thm:spinless-expansion` partial: Virasoro, unconditional, scopes in the counting rule (Counts)): section 2.2.
+- **FIVEL** (`ctl:pass2`, `ctl:freeze` done; `cts:edge-hankel`, `cts:rosc-uncond`, `cts:boas`, `cts:cauchy-dual` partial;
+  `ctl:dyadic` planned): section 2.1. `cts:lower-main` (Lean `c` = paper `c'`) is unconditional at Virasoro
+  (`spinless_lower_of_inputs`; its `c`-centred second display is `spinless_expansion_physical`).
+- **FIVEU** (`pm:tip-match`, `cts:tip-shared` done; `cts:smooth-env`, `cts:transfer`, `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac` partial: Virasoro, unconditional, scopes in the counting rule (Counts)): section 2.2.
 - **FIVEW** (`ctu:O1` partial; `ctu:main`, `ctu:table`, `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel`, `thm:fixed-weight-expansion` planned): section 2.1.
 
 ### 7.7 Positive mixtures
@@ -1020,7 +1004,8 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - D / FIVE0: `cts:langer`, `cts:phaselock`, `cts:main`
 - P / FIVE0: `cts:involution`
 - PL / FIVE0: `cts:base-jets`
-- P / FIVEL: `cts:edge-hankel`, `cts:lower-main`
+- P / FIVEL: `cts:edge-hankel`
+- D / FIVEL: `cts:lower-main` (both displays at Virasoro; `c`-centred one in `UpperFiveTermPhysical`)
 - P / FIVEL: `cts:rosc-uncond`, `cts:boas`, `cts:cauchy-dual`
 - D / FIVEU: `pm:tip-match`, `cts:tip-shared`
 - P / FIVEU: `cts:smooth-env`, `cts:transfer`, `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac`
@@ -1143,7 +1128,7 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - D / TL: `gt:2.1`
 
 **`modular_bootstrap_gap_proof.tex`** (2)
-- P / FIVEU: `thm:spinless-expansion` (both inequalities at Virasoro; the `c`-centred replacement sentence is not stated)
+- D / FIVEU: `thm:spinless-expansion` (both inequalities at Virasoro, `c`-centred form `spinless_expansion_physical`)
 - PL / FIVEW: `thm:fixed-weight-expansion`
 
 Files with no stated result: `modular_bootstrap_main.tex`, `five_term_roadmap.tex`, `spinning_airy_moment_proof.tex`,
