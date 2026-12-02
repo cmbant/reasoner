@@ -855,6 +855,13 @@ public import FormalResearch.SignUncertainty.FctCeOriginEdge
 public import FormalResearch.SignUncertainty.FctCeOriginMassAux
 public import FormalResearch.SignUncertainty.FctCeOriginMass
 public import FormalResearch.SignUncertainty.FctCeOriginSolve
+public import FormalResearch.SignUncertainty.FctCeOriginFloor
+public import FormalResearch.SignUncertainty.FctCeOriginHatV
+public import FormalResearch.SignUncertainty.FctCeOriginHatAbs
+public import FormalResearch.SignUncertainty.FctCeOriginHatG
+public import FormalResearch.SignUncertainty.FctCeOriginHatP1
+public import FormalResearch.SignUncertainty.FctCeOriginHatMass
+public import FormalResearch.SignUncertainty.FctCeOriginAssemble
 public import FormalResearch.SignUncertainty.FctBhatInv
 public import FormalResearch.SignUncertainty.FctCeHhatPos
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
