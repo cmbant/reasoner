@@ -40,66 +40,74 @@ lemma cosh_pi_xiStar_eq : Real.cosh (π * xiStar) = √2 := by
   rw [← Real.sqrt_sq hp.le]
   congr 1; linarith only [h]
 
-private lemma one_sub_lowerWeps_le {c x X_hi : ℝ} (hc2 : 2 ≤ c)
-    (hx_gt : xiStar < x) (hx_le : x ≤ X_hi) :
-    |1 - lowerWeps (c ^ (-2 : ℝ)) (lowerY x)| ≤
-      (4 / slitA X_hi ^ 2) * c ^ (-2 : ℝ) := by
+lemma one_sub_lowerWeps_le {c x X_hi : ℝ} (hc2 : 2 ≤ c)
+    (hx_ge : xiStar ≤ x) (hx_le : x ≤ X_hi) :
+    |1 - lowerWeps (c ^ (-2 : ℝ)) (lowerY x)| ≤ (4 / slitA X_hi ^ 2) * c ^ (-2 : ℝ) := by
   have hc0 : 0 < c := by linarith only [hc2]
   have hε0 : 0 ≤ c ^ (-2 : ℝ) := Real.rpow_nonneg hc0.le _
-  have hε1 : c ^ (-2 : ℝ) ≤ 1 / 4 := by
-    rw [Real.rpow_neg hc0.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-    calc (c ^ 2)⁻¹ ≤ (4 : ℝ)⁻¹ := inv_anti₀ (by norm_num) (by nlinarith only [hc2])
-      _ = 1 / 4 := by norm_num
-  have hW_eq := lowerWeps_eq hε0 hx_gt
-  set ε := c ^ (-2 : ℝ)
-  set a := slitA x
-  have ha_pos : 0 < a := slitA_pos x
-  have ha_lt1 : a < 1 := slitA_lt_one hx_gt
-  have hden_ge : a ^ 2 ≤ mtDen ε a := by
-    unfold mtDen
-    have h1 : 0 ≤ ε ^ 2 * (1 - a) := mul_nonneg (sq_nonneg _) (by linarith only [ha_lt1])
-    nlinarith only [ha_pos, hε0, h1]
-  have hsub_eq : 1 - lowerWeps ε (lowerY x) =
-      (2 * a * (1 - a) * ε + (2 - a - a ^ 2) * ε ^ 2) / mtDen ε a := by
-    rw [hW_eq]
-    have hden_pos : 0 < mtDen ε a := by linarith only [sq_pos_of_pos ha_pos, hden_ge]
-    unfold mtDen
-    field_simp [hden_pos.ne']
-    ring
-  have hnum_nn : 0 ≤ 2 * a * (1 - a) * ε + (2 - a - a ^ 2) * ε ^ 2 := by
-    have h1 : 0 ≤ 2 * a * (1 - a) * ε :=
-      mul_nonneg (mul_nonneg (by positivity) (by linarith only [ha_lt1])) hε0
-    have h2 : 0 ≤ (2 - a - a ^ 2) * ε ^ 2 := by
-      have ha2 : a ^ 2 < 1 := by nlinarith only [ha_pos, ha_lt1]
-      exact mul_nonneg (by linarith only [ha_lt1, ha2]) (sq_nonneg _)
-    linarith only [h1, h2]
-  have hnum_le : 2 * a * (1 - a) * ε + (2 - a - a ^ 2) * ε ^ 2 ≤ 4 * ε := by
-    have h1 : 2 * a * (1 - a) * ε ≤ 2 * ε := by
-      have hm : a * (1 - a) ≤ 1 := by nlinarith only [ha_pos, ha_lt1]
-      nlinarith only [hm, hε0]
-    have h2 : (2 - a - a ^ 2) * ε ^ 2 ≤ 2 * ε := by
-      have hesq : ε ^ 2 ≤ ε := by nlinarith only [hε0, hε1]
-      have hbd : 2 - a - a ^ 2 ≤ 2 := by nlinarith only [ha_pos]
-      calc (2 - a - a ^ 2) * ε ^ 2 ≤ 2 * ε ^ 2 := mul_le_mul_of_nonneg_right hbd (sq_nonneg _)
-        _ ≤ 2 * ε := mul_le_mul_of_nonneg_left hesq (by norm_num)
-    linarith only [h1, h2]
-  have ha_ge : slitA X_hi ≤ a := by
-    unfold slitA
-    have hX_pos : 0 < X_hi := xiStar_pos.trans (hx_gt.trans_le hx_le)
-    have hcosh : Real.cosh (π * x) ≤ Real.cosh (π * X_hi) := by
-      rw [Real.cosh_le_cosh, abs_of_pos (mul_pos Real.pi_pos (xiStar_pos.trans hx_gt)),
-        abs_of_pos (mul_pos Real.pi_pos hX_pos)]
-      exact mul_le_mul_of_nonneg_left hx_le Real.pi_pos.le
-    exact div_le_div_of_nonneg_left (by positivity) (by have := Real.cosh_pos (π * x); positivity)
-      (by linarith only [hcosh])
-  have hden_ge_hi : slitA X_hi ^ 2 ≤ mtDen ε a :=
-    (pow_le_pow_left₀ (slitA_pos X_hi).le ha_ge 2).trans hden_ge
-  have hden_pos : 0 < mtDen ε a := lt_of_lt_of_le (sq_pos_of_pos (slitA_pos X_hi)) hden_ge_hi
-  rw [hsub_eq, abs_of_nonneg (div_nonneg hnum_nn hden_pos.le)]
-  calc (2 * a * (1 - a) * ε + (2 - a - a ^ 2) * ε ^ 2) / mtDen ε a
-      ≤ (4 * ε) / slitA X_hi ^ 2 :=
-        div_le_div₀ (by positivity) hnum_le (sq_pos_of_pos (slitA_pos X_hi)) hden_ge_hi
-    _ = (4 / slitA X_hi ^ 2) * ε := by ring
+  rcases eq_or_lt_of_le hx_ge with rfl | hx_gt
+  · have hy0 : lowerY xiStar = 0 := by
+      unfold lowerY; rw [FiveTerm.cosh_pi_xiStar, sub_self, zero_div, Real.sqrt_zero]
+    have hw1 : lowerWeps (c ^ (-2 : ℝ)) 0 = 1 := by
+      unfold lowerWeps lowerMt
+      simp only [Complex.ofReal_zero, mul_zero, zero_pow two_ne_zero, add_zero, mul_one]
+      have hne : (1 : ℂ) + ((c ^ (-2 : ℝ) : ℝ) : ℂ) ≠ 0 := by
+        rw [show (1 : ℂ) + ((c ^ (-2 : ℝ) : ℝ) : ℂ) = ((1 + c ^ (-2 : ℝ) : ℝ) : ℂ) by push_cast; ring]
+        exact Complex.ofReal_ne_zero.mpr (by linarith)
+      rw [div_self hne, norm_one, one_pow]
+    rw [hy0, hw1, sub_self, abs_zero]
+    have := slitA_pos X_hi
+    positivity
+  · have hε1 : c ^ (-2 : ℝ) ≤ 1 / 4 := by
+      rw [Real.rpow_neg hc0.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      calc (c ^ 2)⁻¹ ≤ (4 : ℝ)⁻¹ := inv_anti₀ (by norm_num) (by nlinarith only [hc2])
+        _ = 1 / 4 := by norm_num
+    have hW_eq := lowerWeps_eq hε0 hx_gt
+    set ε := c ^ (-2 : ℝ)
+    set a := slitA x
+    have ha_pos : 0 < a := slitA_pos x
+    have ha_lt1 : a < 1 := slitA_lt_one hx_gt
+    have hden_ge : a ^ 2 ≤ mtDen ε a := by
+      unfold mtDen
+      have h1 : 0 ≤ ε ^ 2 * (1 - a) := mul_nonneg (sq_nonneg _) (by linarith only [ha_lt1])
+      nlinarith only [ha_pos, hε0, h1]
+    have hsub_eq : 1 - lowerWeps ε (lowerY x) =
+        (2 * a * (1 - a) * ε + (2 - a - a ^ 2) * ε ^ 2) / mtDen ε a := by
+      rw [hW_eq]
+      have hden_pos : 0 < mtDen ε a := by linarith only [sq_pos_of_pos ha_pos, hden_ge]
+      unfold mtDen; field_simp [hden_pos.ne']; ring
+    have hnum_nn : 0 ≤ 2 * a * (1 - a) * ε + (2 - a - a ^ 2) * ε ^ 2 := by
+      have h1 : 0 ≤ 2 * a * (1 - a) * ε :=
+        mul_nonneg (mul_nonneg (by positivity) (by linarith only [ha_lt1])) hε0
+      have h2 : 0 ≤ (2 - a - a ^ 2) * ε ^ 2 := by
+        have ha2 : a ^ 2 < 1 := by nlinarith only [ha_pos, ha_lt1]
+        exact mul_nonneg (by linarith only [ha_lt1, ha2]) (sq_nonneg _)
+      linarith only [h1, h2]
+    have hnum_le : 2 * a * (1 - a) * ε + (2 - a - a ^ 2) * ε ^ 2 ≤ 4 * ε := by
+      have h1 : 2 * a * (1 - a) * ε ≤ 2 * ε := by
+        have hm : a * (1 - a) ≤ 1 := by nlinarith only [ha_pos, ha_lt1]
+        nlinarith only [hm, hε0]
+      have h2 : (2 - a - a ^ 2) * ε ^ 2 ≤ 2 * ε := by
+        have hesq : ε ^ 2 ≤ ε := by nlinarith only [hε0, hε1]
+        have hbd : 2 - a - a ^ 2 ≤ 2 := by nlinarith only [ha_pos]
+        nlinarith only [hesq, hbd, hε0]
+      linarith only [h1, h2]
+    have ha_ge : slitA X_hi ≤ a := by
+      unfold slitA
+      have hcosh : Real.cosh (π * x) ≤ Real.cosh (π * X_hi) :=
+        Real.cosh_le_cosh.mpr (by
+          rw [abs_of_nonneg (mul_nonneg Real.pi_pos.le (xiStar_pos.le.trans hx_gt.le)),
+            abs_of_nonneg (mul_nonneg Real.pi_pos.le ((xiStar_pos.le.trans hx_gt.le).trans hx_le))]
+          exact mul_le_mul_of_nonneg_left hx_le Real.pi_pos.le)
+      exact div_le_div_of_nonneg_left (by positivity) (by positivity [Real.cosh_pos (π * x)])
+        (by linarith)
+    have ha2_ge : slitA X_hi ^ 2 ≤ a ^ 2 := pow_le_pow_left₀ (slitA_pos X_hi).le ha_ge 2
+    have hden_pos : 0 < mtDen ε a := lt_of_lt_of_le (sq_pos_of_pos ha_pos) hden_ge
+    rw [hsub_eq, abs_of_nonneg (div_nonneg hnum_nn hden_pos.le)]
+    calc (2 * a * (1 - a) * ε + (2 - a - a ^ 2) * ε ^ 2) / mtDen ε a
+        ≤ (4 * ε) / (slitA X_hi ^ 2) :=
+          div_le_div₀ (by positivity) hnum_le (sq_pos_of_pos (slitA_pos X_hi)) (ha2_ge.trans hden_ge)
+      _ = (4 / slitA X_hi ^ 2) * ε := by ring
 
 lemma uChart_continuousOn_deltaImg {c a b : ℝ} (hc0 : 0 < c)
     (hab : a ≤ b) (hA2 : ∀ ut ∈ Icc a b, |ut| ≤ virasoroAC c ^ 2) :
@@ -1464,7 +1472,7 @@ theorem virasoro_slit_phase_weighted_bound :
       refine (ae_restrict_iff' measurableSet_Icc).mpr ?_
       filter_upwards [hne0, hne1] with t ht0 ht1 ht_mem
       have hp := h_ut_props t ⟨lt_of_le_of_ne ht_mem.1 ht0.symm, lt_of_le_of_ne ht_mem.2 ht1⟩
-      have hw1 := one_sub_lowerWeps_le hc2 hp.1 hp.2.1
+      have hw1 := one_sub_lowerWeps_le hc2 hp.1.le hp.2.1
       have hV_pt : 0 ≤ virasoroProblem.cardyV (c / 12) t :=
         virasoroProblem.cardyV_nonneg ha_shift (hΔ0_pos.le.trans ht_mem.1)
       have hsin_le : |sinF t| ≤ 1 := Real.abs_sin_le_one _

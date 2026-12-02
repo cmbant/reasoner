@@ -77,7 +77,7 @@ private lemma virasoro_rmax_lt_half_A2 {c : ℝ} (hc0 : 0 < c) :
   rw [hA2, lowerRmax]
   linarith only [hY, hmul]
 
-private lemma deriv_ofReal_eq_re {F : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
+lemma deriv_ofReal_eq_re {F : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hF : DifferentiableOn ℂ F U) {x : ℝ} (hx : (x : ℂ) ∈ U)
     (hreal : ∃ δ > 0, ∀ y : ℝ, |y - x| < δ → (y : ℂ) ∈ U ∧ (F (y : ℂ)).im = 0) :
     HasDerivAt (fun y : ℝ => (F (y : ℂ)).re) (deriv F (x : ℂ)).re x ∧ (deriv F (x : ℂ)).im = 0 := by
@@ -111,7 +111,7 @@ private lemma hasDerivAt_conj_conj_rosc {F : ℂ → ℂ} {z d : ℂ}
   simp only [Function.comp_apply, smul_eq_mul]
   rw [map_mul, map_inv₀, Complex.conj_conj, map_sub, map_add]
 
-private lemma conj_symm_ofReal_ball {F : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
+lemma conj_symm_ofReal_ball {F : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
     (hF : DifferentiableOn ℂ F (ball 0 r))
     (hreal : ∀ x : ℝ, |x| < r → (F (x : ℂ)).im = 0) :
     ∀ z ∈ ball (0 : ℂ) r, F (starRingEnd ℂ z) = starRingEnd ℂ (F z) := by
