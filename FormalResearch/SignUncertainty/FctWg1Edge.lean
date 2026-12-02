@@ -733,7 +733,7 @@ private lemma phiQuot_bdd :
       ≤ 3 / (1 / 2) := div_le_div₀ (by positivity) ((hphi hc).2 z hz) (by positivity) h1
     _ = 6 := by norm_num
 
-private lemma ctTg1_right_bdd :
+lemma ctTg1_right_bdd :
     ∃ c₁ M : ℝ, 64 ≤ c₁ ∧ 0 ≤ M ∧ ∀ {c : ℝ}, c₁ ≤ c →
       ContDiff ℝ 3 (fun τ : ℝ => (1 - (τ : ℂ) * Complex.I) ^ (5 / 2 : ℂ) *
         (ctTg1 ((seedScale c : ℂ) * (1 - (τ : ℂ) * Complex.I)) / seedT 0 (seedScale c : ℂ))) ∧
@@ -846,6 +846,57 @@ private lemma ctTg1_right_bdd :
           rw [← Real.rpow_add hc0]; norm_num
   refine ⟨hcauchy.1, fun j hj τ => ?_⟩
   refine (hcauchy.2 j hj τ).trans_eq ?_; ring
+
+/-- Unnormalised form of `ctTg1_right_bdd` (`fct:hg1-ce-refl`): `τ ↦ (1-iτ)^{5/2} g̃_1(c_s c^{1/3} (1-iτ))` is `C³` with
+derivatives of order `≤ 3` bounded by `M c^{-3/2}`, uniformly in `c ≥ c₁` (from `ctTg1_right_bdd` and
+`‖T_0(c_s c^{1/3})‖ ≤ 3|C_Ai| c^{-5/6}`, the latter from `uctPhi_rhp_bounds`). -/
+lemma ctTg1_right_bdd_abs :
+    ∃ c₁ M : ℝ, 64 ≤ c₁ ∧ 0 ≤ M ∧ ∀ {c : ℝ}, c₁ ≤ c →
+      ContDiff ℝ 3 (fun τ : ℝ => (1 - (τ : ℂ) * Complex.I) ^ (5 / 2 : ℂ) *
+        ctTg1 ((seedScale c : ℂ) * (1 - (τ : ℂ) * Complex.I))) ∧
+      ∀ j ≤ 3, ∀ τ : ℝ,
+        ‖iteratedDeriv j (fun τ : ℝ => (1 - (τ : ℂ) * Complex.I) ^ (5 / 2 : ℂ) *
+          ctTg1 ((seedScale c : ℂ) * (1 - (τ : ℂ) * Complex.I))) τ‖ ≤ M * c ^ (-(3 / 2 : ℝ)) := by
+  obtain ⟨c₁, M, hc₁, hM, hF⟩ := ctTg1_right_bdd
+  obtain ⟨c₂, hc₂64, hphi⟩ := uctPhi_rhp_bounds
+  refine ⟨max c₁ c₂, 3 * |uctCAi| * M, le_max_of_le_left hc₁, by positivity, fun {c} hc => ?_⟩
+  have hcc₁ : c₁ ≤ c := (le_max_left _ _).trans hc
+  have hcc₂ : c₂ ≤ c := (le_max_right _ _).trans hc
+  have hc0 : 0 < c := by linarith
+  obtain ⟨hFd, hFb⟩ := hF hcc₁
+  have h1 := (hphi hcc₂).1
+  have h3 : ‖uctPhi c 0 1‖ ≤ 3 := (hphi hcc₂).2 1 (by simp; norm_num)
+  rw [uctPhi_one, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_div,
+    abs_of_pos (Real.rpow_pos_of_pos hc0 (5 / 6 : ℝ))] at h1 h3
+  have hCAi : 0 < |uctCAi| := abs_pos.mpr uctCAi_ne
+  have hT_pos : 0 < ‖seedT 0 (seedScale c : ℂ)‖ := by
+    by_contra hle
+    push Not at hle
+    have h0 : ‖seedT 0 (seedScale c : ℂ)‖ = 0 := le_antisymm hle (norm_nonneg _)
+    rw [h0, mul_zero] at h1
+    linarith
+  have hTle : ‖seedT 0 (seedScale c : ℂ)‖ ≤ 3 * |uctCAi| * c ^ (-(5 / 6 : ℝ)) := by
+    have hp : 0 < c ^ (5 / 6 : ℝ) := Real.rpow_pos_of_pos hc0 _
+    rw [Real.rpow_neg hc0.le, ← div_eq_mul_inv, le_div_iff₀ hp]
+    have h3' := h3
+    rw [div_mul_eq_mul_div, div_le_iff₀ hCAi] at h3'
+    linarith
+  have hTne : seedT 0 (seedScale c : ℂ) ≠ 0 := norm_pos_iff.mp hT_pos
+  have hfun : (fun τ : ℝ => (1 - (τ : ℂ) * Complex.I) ^ (5 / 2 : ℂ) *
+        ctTg1 ((seedScale c : ℂ) * (1 - (τ : ℂ) * Complex.I))) =
+      fun τ : ℝ => seedT 0 (seedScale c : ℂ) * ((1 - (τ : ℂ) * Complex.I) ^ (5 / 2 : ℂ) *
+        (ctTg1 ((seedScale c : ℂ) * (1 - (τ : ℂ) * Complex.I)) / seedT 0 (seedScale c : ℂ))) := by
+    funext τ; field_simp
+  rw [hfun]
+  refine ⟨contDiff_const.mul hFd, fun j hj τ => ?_⟩
+  rw [iteratedDeriv_const_mul_field, norm_mul]
+  calc ‖seedT 0 (seedScale c : ℂ)‖ * ‖iteratedDeriv j _ τ‖
+      ≤ (3 * |uctCAi| * c ^ (-(5 / 6 : ℝ))) * (M * c ^ (-(2 / 3 : ℝ))) :=
+        mul_le_mul hTle (hFb j hj τ) (norm_nonneg _) (by positivity)
+    _ = 3 * |uctCAi| * M * c ^ (-(3 / 2 : ℝ)) := by
+        have : c ^ (-(5 / 6 : ℝ)) * c ^ (-(2 / 3 : ℝ)) = c ^ (-(3 / 2 : ℝ)) := by
+          rw [← Real.rpow_add hc0]; norm_num
+        rw [← this]; ring
 
 lemma wg1AmpA_cuspAmplitude :
     ∃ c₁ C_A : ℝ, 64 ≤ c₁ ∧ 0 ≤ C_A ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₁ ≤ c →
