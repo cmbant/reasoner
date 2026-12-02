@@ -97,7 +97,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    by parameterising `LowerChartMain` over `GoutWA`), `MesoscopicCombinedInput` (A4-A7) and `MesoscopicBoasInput` (A8), both restricted to
    thresholds `T <= virasoroDeltaChart c (a_1 - delta_*)`. Route outline and per-step statements: `GeneralWeight/GW_ROUTE.md` (the
    route report of the first run; its section 1 checks proposal (a)'s unverified points, unreviewed). Done since: A2 (`OuterPhaseChart`, so the assembly
-   `AssemblyChart` needs only the two mesoscopic inputs), A4 (`LeadingCardyHankel`), A5 (`LeadingDualId`) and A6 (`KedgeOuter`, `GwHalfCubic`, `GwKedgeSaddle`, `CoarseCfuOuter`). Next: A7 (`MesoscopicCombinedInput`), A8 (`MesoscopicBoasInput`), then the wire-up giving unconditional `pmix:liminf`. The one headline consumer of FIVE-W is `pmix:liminf`, and
+   `AssemblyChart` needs only the two mesoscopic inputs), A4 (`LeadingCardyHankel`), A5 (`LeadingDualId`) and A6 (`KedgeOuter`, `GwHalfCubic`, `GwKedgeSaddle`, `CoarseCfuOuter`). A7 (`Mesoscopic{Rosc,Window,Tails,Combined}`). Next: A8 (`MesoscopicBoasInput`), then the wire-up giving unconditional `pmix:liminf`. The one headline consumer of FIVE-W is `pmix:liminf`, and
    `pmix_liminf_of_component_c0` (`Mixtures/O1Liminf`) consumes only a component bound `T_weak >= T_* + c0_i - o(1)` (checked: no upper
    bound, no `c_1^Langer`, `d_2^*`, `gamma_0`; `c0_i` is an arbitrary real in the statement). FIVE-W proper (`ctu:main`, `ctu:O1`, `ctu:table`, ...)
    is XL (section 2.1 has the revised size). First step: proposal (a) below (its route does not need (b) or (e)).

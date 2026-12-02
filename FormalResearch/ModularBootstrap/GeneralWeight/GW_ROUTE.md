@@ -76,15 +76,10 @@ This route avoids `ctl:dyadic`, `teb:quant_c1_near`, second-order Cardy/Hankel (
   - A6.3 (`CoarseCfuOuter.lean`): `generalWeight_kedge_matched_window` and `generalWeight_kedge_outer_matched`: `gwKedgeEps = lowerSc (GoutWA w A) c + O(c^{-1/2})`
     on `x' ≥ √(3 Δ_c(-c_lo c^{1/2})/c)` (any `c_lo > 0`), glued to A6.1 at `ξ_* + δ_0`.
 
-- **A7 — NEW (`GeneralWeight/MesoscopicCombined.lean`; paper: `cts:combined`)**:
-  Mesoscopic combined dual identity at `R ∈ MesoscopicRadiusRange c` and `v_0 = c^{1/3}` with `η(R) ≤ C_η`, discharging `MesoscopicCombinedInput` (defined in `GeneralWeight/Assembly.lean`) via A5, A6, `airy_halfdisc_rosc`, `fs_pairing_1`, and `LemmaQSrcData.part2`.
-  Target Lean statement:
-  ```lean
-  theorem generalWeight_mesoscopic_combined (prob : FixedWeightProblem) (hw : 1 ≤ prob.w)
-      (Gout : ℂ → ℂ) {γ0 c1 : ℝ} (hc1 : 0 < c1) {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
-      (hchart : LowerChart (c0StarOf prob.w hw prob) γ0 c1 phi uhat) :
-      MesoscopicCombinedInput prob Gout phi uhat
-  ```
+- **A7 — PROVED (`GeneralWeight/Mesoscopic{Rosc,Window,Tails,Combined}.lean`; paper: `cts:combined`)**:
+  `generalWeight_mesoscopicCombined : MesoscopicCombinedInput prob (GoutWA prob.w (nullAmp prob)) (gwPhi …) (gwUhat …)`, with the
+  stronger error `O(c^{-1/2} log c)` (for `lowerEta ≤ C_η`); the threshold restriction is not used, only weak feasibility. The slit window is
+  split at the zero `x₀` of `(phi c x).re`, which matches the band integral exactly. Reuses the generic `LowerCombinedEc` and `LowerCombinedDualR2Win`.
 
 - **A8 — NEW (`GeneralWeight/MesoscopicBoas.lean`; paper: `cts:boas`, `ctu:s4`)**:
   General-weight Boas lower bound at `v_0 = c^{1/3}` via `boas_local_lower` (`FiveTerm/LowerBoasResidue.lean`), the polynomial-prefactor growth bound `-(p - 1/2) log |x| ≤ (1/2) log^+ |x| + C_w`, and first-derivative freezing (`L_0 / ζ_min = O(c^{-1/2} log c)`), discharging `MesoscopicBoasInput` (defined in `GeneralWeight/Assembly.lean`).
