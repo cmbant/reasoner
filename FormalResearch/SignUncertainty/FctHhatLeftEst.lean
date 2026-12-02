@@ -34,7 +34,7 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.Fct
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **Endpoint comparison for the `ĥ` macroscopic band, `u ≤ 1`** (see the module docstring). -/
 theorem hhatEnd_cut_estimate_lam {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k) {M : ℝ} (hM0 : 0 ≤ M) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 1048576 ≤ c₀ ∧
