@@ -146,11 +146,11 @@ lemma VacDisp.mono {K K' a0 a1 a δ s L1 α Cfl I0 : ℝ} {P : ℝ → ℝ} {Φ 
   · exact D.hcancel.trans (mul_le_mul_of_nonneg_right h
       (add_nonneg (add_nonneg (ha' 3) (mul_nonneg (abs_nonneg _) (hai 3))) (ha' 8)))
 
-/-- **`hvac` of `physical_budget_field`** (`fct:physical-budget` proof, parts (a)-(c)): the uniform vacuum integral
-`∫ χ(L/3δ) γ(L̃)(O − F) dL ≤ A c^{-3/4}` for the physical envelope `O = I_osc^{warp}` (`physOsc`, with `Φ = φ_kill(iτ₀(·); c^{-1/12})`),
+/-- **The uniform vacuum integral, two-sided** (`fct:physical-budget` proof, parts (a)-(d)):
+`|∫ χ(L/3δ) γ(L̃)(O − F) dL − C_fl| ≤ A c^{-3/4}` for the physical envelope `O = I_osc^{warp}` (`physOsc`, with `Φ = φ_kill(iτ₀(·); c^{-1/12})`),
 from the named displays `VacDisp` of `fct:comp-D` (1), (2) and `fct:phikill` (3) at `a = c^{-1/12}`.  `O` is only used on the support
 `L ≥ 3δ/2` of the cutoff (`hO`). -/
-theorem vacuum_integral_fieldK {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) (δf sf L1f : ℝ → ℝ → ℝ) (Of Pf : ℝ → ℝ → ℝ → ℝ)
+theorem vacuum_integral_fieldK_two {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) (δf sf L1f : ℝ → ℝ → ℝ) (Of Pf : ℝ → ℝ → ℝ → ℝ)
     (αf Cflf I0f : ℝ → ℝ → ℝ)
     (hO : ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∀ x : ℝ, 3 / 2 * δf ε c ≤ x →
       Of ε c x = physOsc (Pf ε c) (vacPhi (c ^ (-(1 / 12 : ℝ)))) (sf ε c) (L1f ε c) x)
@@ -158,7 +158,7 @@ theorem vacuum_integral_fieldK {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : St
       VacDisp K a0 a1 (c ^ (-(1 / 12 : ℝ))) (δf ε c) (sf ε c) (L1f ε c) (αf ε c) (Cflf ε c) (I0f ε c) (Pf ε c)
         (vacPhi (c ^ (-(1 / 12 : ℝ))))) :
     ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
-      (∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤
+      |(∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) - Cflf ε c| ≤
         A * c ^ (-(3 / 4 : ℝ)) := by
   obtain ⟨cO, hO⟩ := hO
   obtain ⟨K, a0, a1, cD, hD⟩ := hdisp
@@ -213,7 +213,7 @@ theorem vacuum_integral_fieldK {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : St
         rw [mul_one]
         nlinarith [mul_le_mul_of_nonneg_right hφK' hm]
   have V := VacHyp.of_disp (c := c) D hc12 hsm (vacPhi_measurable ha) hΦre hΦim
-  have hcore := vac_core (c := c) hχ V rfl
+  have hcore := vac_core_two (c := c) hχ V rfl
   have h9 : a ^ 9 = c ^ (-(3 / 4 : ℝ)) := by rw [hpow 9]; norm_num
   have hcongr : (∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) =
       ∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x *
@@ -230,6 +230,25 @@ theorem vacuum_integral_fieldK {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : St
       rw [hz]; simp
   rw [hcongr, ← h9]
   exact hcore
+
+/-- **`hvac` of `physical_budget_field`** (one-sided form of `vacuum_integral_fieldK_two`, `C_fl ≤ 0` being a field of `VacDisp`):
+`∫ χ(L/3δ) γ(L̃)(O − F) dL ≤ A c^{-3/4}`. -/
+theorem vacuum_integral_fieldK {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) (δf sf L1f : ℝ → ℝ → ℝ) (Of Pf : ℝ → ℝ → ℝ → ℝ)
+    (αf Cflf I0f : ℝ → ℝ → ℝ)
+    (hO : ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∀ x : ℝ, 3 / 2 * δf ε c ≤ x →
+      Of ε c x = physOsc (Pf ε c) (vacPhi (c ^ (-(1 / 12 : ℝ)))) (sf ε c) (L1f ε c) x)
+    (hdisp : ∃ K a0 a1 c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      VacDisp K a0 a1 (c ^ (-(1 / 12 : ℝ))) (δf ε c) (sf ε c) (L1f ε c) (αf ε c) (Cflf ε c) (I0f ε c) (Pf ε c)
+        (vacPhi (c ^ (-(1 / 12 : ℝ))))) :
+    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      (∫ x, χ (x / (3 * δf ε c)) * physGamma c (sf ε c) x * (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤
+        A * c ^ (-(3 / 4 : ℝ)) := by
+  obtain ⟨A, cA, hA⟩ := vacuum_integral_fieldK_two hχ kind δf sf L1f Of Pf αf Cflf I0f hO hdisp
+  obtain ⟨K, a0, a1, cD, hD⟩ := hdisp
+  exact ⟨A, max cA cD, fun ε c hε hc => by
+    have h1 := (abs_le.mp (hA ε c hε ((le_max_left _ _).trans hc))).2
+    have h2 := (hD ε c hε ((le_max_right _ _).trans hc)).hCfl
+    linarith⟩
 
 /-- The star case of `vacuum_integral_fieldK` (the statement of the original Paper I `vac` bound). -/
 theorem vacuum_integral_field {χ : ℝ → ℝ} (hχ : IsCutoff χ) (δf sf L1f : ℝ → ℝ → ℝ) (Of Pf : ℝ → ℝ → ℝ → ℝ)

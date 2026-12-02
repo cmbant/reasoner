@@ -43,11 +43,10 @@ namespace FormalResearch.SignUncertainty.FctSym
 
 open SymW
 
-/-- A two-regime profile with `α = β > 1` is integrable with `∫|p| ≤ 2 K₀ M (3δ/2)^{1-α}/(α-1)`. -/
-lemma l1_pw_eq {δ M α : ℝ} {K : ℕ → ℝ} {p : ℝ → ℝ} (h : SymW (Ici (3 / 2 * δ)) (pw M α α) K p)
-    (hsup : ∀ x : ℝ, x < 3 / 2 * δ → p x = 0) (hM : 0 ≤ M) (hδ : 0 < δ) (hδ1 : 3 / 2 * δ ≤ 1) (hα : 1 < α) :
+/-- A bump profile with `α = β > 1` is integrable with `∫|p| ≤ 2 K₀ M (3δ/2)^{1-α}/(α-1)`. -/
+lemma l1_profile_eq {δ M α : ℝ} {K : ℕ → ℝ} {p : ℝ → ℝ} (hp : BumpProfile (3 / 2) δ M α α K p) (hK : 0 ≤ K 0)
+    (hM : 0 ≤ M) (hδ : 0 < δ) (hδ1 : 3 / 2 * δ ≤ 1) (hα : 1 < α) :
     Integrable p ∧ ∫ x, ‖p x‖ ≤ 2 * K 0 * M * (3 / 2 * δ) ^ (1 - α) / (α - 1) := by
-  have hp := h.toBumpProfile hM hsup
   have hb : 0 < (3 / 2 : ℝ) * δ := by positivity
   refine ⟨by simpa using hp.integrable_iteratedDeriv hδ1 hα 0, ?_⟩
   have hl := hp.l1_le hb hδ1 hα 0
@@ -55,7 +54,6 @@ lemma l1_pw_eq {δ M α : ℝ} {K : ℕ → ℝ} {p : ℝ → ℝ} (h : SymW (Ic
   have hI := (integral_rpow_neg_bounds (a := α) hb hδ1).1 hα
   have hX : 1 ≤ (3 / 2 * δ) ^ (1 - α) :=
     Real.one_le_rpow_of_pos_of_le_one_of_nonpos hb hδ1 (by linarith)
-  have hK : 0 ≤ K 0 := h.K_nonneg 0
   have h1 : (∫ x in (3 / 2 * δ)..1, x ^ (-α)) + 1 / (α - 1) ≤ 2 * (3 / 2 * δ) ^ (1 - α) / (α - 1) := by
     have : 1 / (α - 1) ≤ (3 / 2 * δ) ^ (1 - α) / (α - 1) :=
       div_le_div_of_nonneg_right (by linarith) (by linarith)
@@ -64,6 +62,12 @@ lemma l1_pw_eq {δ M α : ℝ} {K : ℕ → ℝ} {p : ℝ → ℝ} (h : SymW (Ic
   calc ∫ x, ‖p x‖ ≤ K 0 * M * ((∫ x in (3 / 2 * δ)..1, x ^ (-α)) + 1 / (α - 1)) := hl
     _ ≤ K 0 * M * (2 * (3 / 2 * δ) ^ (1 - α) / (α - 1)) := mul_le_mul_of_nonneg_left h1 (mul_nonneg hK hM)
     _ = _ := by ring
+
+/-- A two-regime profile with `α = β > 1` is integrable with `∫|p| ≤ 2 K₀ M (3δ/2)^{1-α}/(α-1)`. -/
+lemma l1_pw_eq {δ M α : ℝ} {K : ℕ → ℝ} {p : ℝ → ℝ} (h : SymW (Ici (3 / 2 * δ)) (pw M α α) K p)
+    (hsup : ∀ x : ℝ, x < 3 / 2 * δ → p x = 0) (hM : 0 ≤ M) (hδ : 0 < δ) (hδ1 : 3 / 2 * δ ≤ 1) (hα : 1 < α) :
+    Integrable p ∧ ∫ x, ‖p x‖ ≤ 2 * K 0 * M * (3 / 2 * δ) ^ (1 - α) / (α - 1) :=
+  l1_profile_eq (h.toBumpProfile hM hsup) (h.K_nonneg 0) hM hδ hδ1 hα
 
 /-- The bump is integrable, and its integral exceeds the `K₁ = 0` integral by at most the `L¹` norms of the two margin pieces
 (Lemma `fct:physical-budget` (e)): `B_{K₁} = B₀ + n (p₂ + p₃)`, `p₂ ∈ (|K₁c^{-2}| M_Φ (M_R + 2), 7/2, 7/2)`,

@@ -431,18 +431,32 @@ theorem physT_symW : ∃ (c₀ MT : ℝ) (KT : ℕ → ℝ), 0 ≤ MT ∧ ∀ ε
 
 /-! ### `hvac` and `hsize` for the physical datum -/
 
-/-- **`hvac` for the physical datum** (`fct:physical-budget` (a)-(d), `vacuum_integral_concrete` with `hO` and `hsize` discharged): for
-`δ_L = physDelta`, `s = physShift`, `L₁ = physL1 T1`, `O = physOscDatum`, the vacuum integral `∫ χ(L/3δ_L) γ(L̃)(O − F) dL ≤ A c^{-3/4}`.
+/-- **`hvac` for the physical datum, two-sided** (`fct:physical-budget` (a)-(d), `vacuum_integral_concrete_two` with `hO` and `hsize` discharged): for
+`δ_L = physDelta`, `s = physShift`, `L₁ = physL1 T1`, `O = physOscDatum`, the vacuum integral
+`|∫ χ(L/3δ_L) γ(L̃)(O − F) dL - C_fl(H_0)| ≤ A c^{-3/4}`.
 Inputs: `hT1` (`T₁ = Δ₅ + O(c⁻¹)`, `fct:warp-asymp` (1)) and `hα` (`|α| ≲ c^{-2/3}`, `fct:warp-asymp` (1)). -/
+theorem physDatum_hvac_two {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (T1 αf : ℝ → ℝ → ℝ)
+    (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
+    (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
+    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      |(∫ x, χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x *
+        (physOscDatum kind K4 T1 αf ε c x - physF (physShift ε c) (physL1 T1 ε c) x)) - stripCfl kind| ≤
+        A * c ^ (-(3 / 4 : ℝ)) :=
+  vacuum_integral_concrete_two hχ kind hK4 (fun ε c => physShift ε c) (fun ε c => physL1 T1 ε c) αf
+    (physOscDatum kind K4 T1 αf) ⟨0, fun _ _ _ _ _ _ => rfl⟩ (physDatum_vacsizeK kind T1 αf hT1 hα)
+
+/-- **`hvac` for the physical datum** (one-sided form of `physDatum_hvac_two`, `C_fl ≤ 0`):
+`∫ χ(L/3δ_L) γ(L̃)(O − F) dL ≤ A c^{-3/4}`. -/
 theorem physDatum_hvac {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4)
     (T1 αf : ℝ → ℝ → ℝ)
     (hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹)
     (hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |αf ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ))) :
     ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       (∫ x, χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x *
-        (physOscDatum kind K4 T1 αf ε c x - physF (physShift ε c) (physL1 T1 ε c) x)) ≤ A * c ^ (-(3 / 4 : ℝ)) :=
-  vacuum_integral_concrete hχ kind hK4 (fun ε c => physShift ε c) (fun ε c => physL1 T1 ε c) αf
-    (physOscDatum kind K4 T1 αf) ⟨0, fun _ _ _ _ _ _ => rfl⟩ (physDatum_vacsizeK kind T1 αf hT1 hα)
+        (physOscDatum kind K4 T1 αf ε c x - physF (physShift ε c) (physL1 T1 ε c) x)) ≤ A * c ^ (-(3 / 4 : ℝ)) := by
+  obtain ⟨A, c₀, h⟩ := physDatum_hvac_two hχ kind hK4 T1 αf hT1 hα
+  exact ⟨A, c₀, fun ε c hε hc => by linarith [(abs_le.mp (h ε c hε hc)).2, stripCfl_nonpos kind]⟩
 
 /-- The `hsize` input of `physical_budget_field` for the physical datum: all scale inequalities proved, `n_c` bounded by `hn`. -/
 lemma physDatum_hsizeK (kind : StripKernelChoice) (T1 nf : ℝ → ℝ → ℝ)
@@ -571,5 +585,9 @@ theorem fctMainHankel_bump_fields_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ
 /-- info: 'FormalResearch.SignUncertainty.FctSym.fctMainHankel_bump_fields_concrete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fctMainHankel_bump_fields_concrete
+
+/-- info: 'FormalResearch.SignUncertainty.FctSym.physDatum_hvac_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms physDatum_hvac_two
 
 end FormalResearch.SignUncertainty.FctSym

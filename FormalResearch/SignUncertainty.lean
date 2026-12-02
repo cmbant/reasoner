@@ -851,6 +851,8 @@ public import FormalResearch.SignUncertainty.FctCeOriginG1
 public import FormalResearch.SignUncertainty.FctCeOriginWarp
 public import FormalResearch.SignUncertainty.FctCeOriginBump
 public import FormalResearch.SignUncertainty.FctCeOriginEdge
+public import FormalResearch.SignUncertainty.FctCeOriginMassAux
+public import FormalResearch.SignUncertainty.FctCeOriginMass
 public import FormalResearch.SignUncertainty.FctCeOriginSolve
 public import FormalResearch.SignUncertainty.FctBhatInv
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt

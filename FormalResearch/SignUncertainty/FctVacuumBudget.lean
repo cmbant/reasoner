@@ -445,6 +445,35 @@ lemma vacG_le_Q {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α κ 
   calc _ ≤ χ ((u + s) / (3 * δ)) * (1 - κ * (u ^ 3)⁻¹) * vacQ P Φ L1 s u := mul_le_mul_of_nonneg_left this hc
     _ = _ := by ring
 
+/-- The lower paired quantity `Q₀ = (u D_* - L₁ Re Φ P)/(u - Ã₁)`: `Q` without the nonnegative `Im Φ` term. -/
+noncomputable def vacQ0 (P : ℝ → ℝ) (Φ : ℝ → ℂ) (L1 s u : ℝ) : ℝ :=
+  (u * vacD P u - L1 * (Φ u).re * P u) / (u - (L1 - s))
+
+/-- Lower companion of `vacG_le_Q` (`‖u - L₁Φ‖ ≥ u - L₁ Re Φ`): `χ γ Q₀ ≤ vacG`. -/
+lemma vacG_ge_Q0 {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α κ Cfl I0 c : ℝ} {P : ℝ → ℝ} {Φ : ℝ → ℂ}
+    (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) (hκ : κ = (5 * π ^ 2 / 96) * c⁻¹ ^ 2) {u : ℝ} (hu : δ ≤ u) :
+    χ ((u + s) / (3 * δ)) * ((1 - κ * (u ^ 3)⁻¹) * vacQ0 P Φ L1 s u) ≤ vacG χ c δ s L1 P Φ u := by
+  have hu0 : 0 < u := lt_of_lt_of_le V.hδpos hu
+  rw [vacG_eq hκ hu0]
+  have hAp : 0 < u - (L1 - s) := by linarith [V.sub_A hu]
+  have hP0 := V.hP0 u hu0
+  have hn : u - L1 * (Φ u).re ≤ ‖(u : ℂ) - (L1 : ℂ) * Φ u‖ := by
+    have := Complex.re_le_norm ((u : ℂ) - (L1 : ℂ) * Φ u)
+    simpa using this
+  have hg := V.gamma_range hu
+  have hχ0 := (hχ.mem ((u + s) / (3 * δ))).1
+  have hc : 0 ≤ χ ((u + s) / (3 * δ)) * (1 - κ * (u ^ 3)⁻¹) := mul_nonneg hχ0 hg.1
+  have h1 : vacQ0 P Φ L1 s u ≤ P u * ‖(u : ℂ) - (L1 : ℂ) * Φ u‖ / (u - (L1 - s)) - u / (u - (L1 - s)) * uctIfl u := by
+    unfold vacQ0 vacD
+    have e : P u * ‖(u : ℂ) - (L1 : ℂ) * Φ u‖ / (u - (L1 - s)) - u / (u - (L1 - s)) * uctIfl u =
+        (P u * ‖(u : ℂ) - (L1 : ℂ) * Φ u‖ - u * uctIfl u) / (u - (L1 - s)) := by field_simp
+    rw [e]
+    refine div_le_div_of_nonneg_right ?_ hAp.le
+    nlinarith [mul_le_mul_of_nonneg_left hn hP0]
+  calc χ ((u + s) / (3 * δ)) * ((1 - κ * (u ^ 3)⁻¹) * vacQ0 P Φ L1 s u)
+      = χ ((u + s) / (3 * δ)) * (1 - κ * (u ^ 3)⁻¹) * vacQ0 P Φ L1 s u := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left h1 hc
+
 
 namespace VacHyp
 
@@ -491,11 +520,11 @@ lemma P_bound_R (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) {u : ℝ} (hu :
 end VacHyp
 
 
-/-- **Region III** (`u > 3.1δ`, where `χ = 1`): `vacG ≤ M₀ + (power-law remainder)` (parts (b)-(d) of `fct:physical-budget`,
+/-- **Region III** (`u > 3.1δ`, where `χ = 1`), two-sided: `M₀ - BR ≤ vacG ≤ M₀ + BR`, `BR` the power-law remainder (parts (b)-(d) of `fct:physical-budget`,
 via `(fct:vac-paired)` and the exact `1/u` expansions). -/
-lemma vacG_le_III {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α κ Cfl I0 c : ℝ} {P : ℝ → ℝ} {Φ : ℝ → ℂ}
+lemma vacG_bounds_III {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α κ Cfl I0 c : ℝ} {P : ℝ → ℝ} {Φ : ℝ → ℂ}
     (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) (hκ : κ = (5 * π ^ 2 / 96) * c⁻¹ ^ 2) {u : ℝ} (hu : 31 / 10 * δ < u) :
-    vacG χ c δ s L1 P Φ u ≤ vacM0 P Φ L1 s u + vacBR K a u := by
+    vacM0 P Φ L1 s u - vacBR K a u ≤ vacG χ c δ s L1 P Φ u ∧ vacG χ c δ s L1 P Φ u ≤ vacM0 P Φ L1 s u + vacBR K a u := by
   have hδ := V.hδpos
   have hu0 : 0 < u := by linarith
   have hδu : δ ≤ u := by linarith
@@ -552,15 +581,35 @@ lemma vacG_le_III {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α �
   have r1 := remR1 hu0 ht htu hA V.hκ0 V.hκa hAu hD hK ha
   have r2 := remR2 hu0 ht htu hA V.hκ0 hκu hAu V.hL1 hρP hP0 hK ha
   have r3 := remR3 hu0 ht htu hAu hg.2 hsub V.hL1 (sq_nonneg _) hιP hP0 hK ha
-  have hX : P u * (L1 * (Φ u).im) ^ 2 = P u * (L1 ^ 2 * (Φ u).im ^ 2) := by ring
-  rw [hX] at h1
-  have e : vacM0 P Φ L1 s u = vacD P u * (1 + (L1 - s) / u + (L1 - s) ^ 2 / u ^ 2) - L1 * (Φ u).re * P u / u := rfl
-  have e1 := le_abs_self (vacD P u * (((L1 - s) ^ 3 - κ) / (u ^ 2 * (u - (L1 - s)))))
-  have e2 := neg_abs_le (L1 * (Φ u).re * P u * (((L1 - s) - κ * (u ^ 2)⁻¹) / (u * (u - (L1 - s)))))
   have hvb : vacBR K a u = 2 * K * (8 * K ^ 3 + 1) * (a ^ 30 * t ^ 9 + a ^ 24 * t ^ 7) +
       (16 * K ^ 5 + 8 * K ^ 4) * a ^ 12 * t ^ 3 := rfl
+  have e : vacM0 P Φ L1 s u = vacD P u * (1 + (L1 - s) / u + (L1 - s) ^ 2 / u ^ 2) - L1 * (Φ u).re * P u / u := rfl
+  have hlow : vacM0 P Φ L1 s u - vacBR K a u ≤ vacG χ c δ s L1 P Φ u := by
+    have h0 := vacG_ge_Q0 hχ V hκ hδu
+    rw [hχ1, one_mul] at h0
+    have hsp0 := vac_split (u := u) (A := L1 - s) (κ := κ) (D := vacD P u) (L1 := L1) (ρ := (Φ u).re) (P := P u)
+      (X := 0) hu0.ne' hAp.ne'
+    have hQ0 : vacQ0 P Φ L1 s u = (u * vacD P u - L1 * (Φ u).re * P u) / (u - (L1 - s)) := rfl
+    rw [hQ0] at h0
+    simp only [add_zero, mul_zero, zero_div] at hsp0
+    rw [hsp0] at h0
+    have e1 := neg_abs_le (vacD P u * (((L1 - s) ^ 3 - κ) / (u ^ 2 * (u - (L1 - s)))))
+    have e2 := le_abs_self (L1 * (Φ u).re * P u * (((L1 - s) - κ * (u ^ 2)⁻¹) / (u * (u - (L1 - s)))))
+    have e3 : 0 ≤ 8 * K ^ 4 * a ^ 12 * t ^ 3 := by positivity
+    rw [e, hvb]
+    linarith
+  refine ⟨hlow, ?_⟩
+  have hX : P u * (L1 * (Φ u).im) ^ 2 = P u * (L1 ^ 2 * (Φ u).im ^ 2) := by ring
+  rw [hX] at h1
+  have e1 := le_abs_self (vacD P u * (((L1 - s) ^ 3 - κ) / (u ^ 2 * (u - (L1 - s)))))
+  have e2 := neg_abs_le (L1 * (Φ u).re * P u * (((L1 - s) - κ * (u ^ 2)⁻¹) / (u * (u - (L1 - s)))))
   rw [e, hvb]
   linarith
+
+lemma vacG_le_III {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α κ Cfl I0 c : ℝ} {P : ℝ → ℝ} {Φ : ℝ → ℂ}
+    (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) (hκ : κ = (5 * π ^ 2 / 96) * c⁻¹ ^ 2) {u : ℝ} (hu : 31 / 10 * δ < u) :
+    vacG χ c δ s L1 P Φ u ≤ vacM0 P Φ L1 s u + vacBR K a u :=
+  (vacG_bounds_III hχ V hκ hu).2
 
 
 /-! ### Region II (`δ ≤ u ≤ 3.1δ`): crude absolute bounds -/
@@ -757,10 +806,11 @@ variable {K a0 a1 a δ s L1 α κ Cfl I0 : ℝ} {P : ℝ → ℝ} {Φ : ℝ → 
 /-- The constant of `M0_integral_le`. -/
 noncomputable def AM (K : ℝ) : ℝ := (2 * K + K ^ 2) + 2 * (K ^ 2 * (2 + K)) + 4 * K ^ 3 * (1 + K)
 
-/-- **Parts (b), (c), (d) combined** (`fct:physical-budget`): the main part `M₀` is integrable on `(3δ, ∞)` and
-`∫_{3δ}^∞ M₀ ≤ AM a⁹`.  Inputs: `(fct:cos-pen)`, `∫_0^{3δ}D_*`, `(fct:bump-1L)`, `(fct:bump-2L)` and the finite-part cancellation. -/
-lemma M0_integral_le (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
-    IntegrableOn (vacM0 P Φ L1 s) (Ioi (3 * δ)) ∧ ∫ u in Ioi (3 * δ), vacM0 P Φ L1 s u ≤ AM K * a ^ 9 := by
+/-- **Parts (b), (c), (d) combined, two-sided** (`fct:physical-budget`): the main part `M₀` is integrable on `(3δ, ∞)` and
+`|∫_{3δ}^∞ M₀ - C_fl| ≤ AM a⁹`.  Inputs: `(fct:cos-pen)`, `∫_0^{3δ}D_*`, `(fct:bump-1L)`, `(fct:bump-2L)` and the finite-part
+cancellation; `C_fl ≤ 0` is not used. -/
+lemma M0_integral_two (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
+    IntegrableOn (vacM0 P Φ L1 s) (Ioi (3 * δ)) ∧ |(∫ u in Ioi (3 * δ), vacM0 P Φ L1 s u) - Cfl| ≤ AM K * a ^ 9 := by
   have hδ := V.hδpos
   have hK := V.hK
   have hK0 : 0 ≤ K := by linarith
@@ -815,15 +865,16 @@ lemma M0_integral_le (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
   have ha5 : a ^ 5 ≤ 1 := pow_le_one₀ ha.le ha1
   have ha3 : a ^ 3 ≤ 1 := pow_le_one₀ ha.le ha1
   -- the integral of D over (3δ, ∞)
-  have hID : ID ≤ (2 * K + K ^ 2) * a ^ 9 := by
+  have hID : |ID - Cfl| ≤ (2 * K + K ^ 2) * a ^ 9 := by
     have hu : Ioc 0 (3 * δ) ∪ Ioi (3 * δ) = Ioi (0 : ℝ) := Ioc_union_Ioi_eq_Ioi hb.le
     have hI : IntegrableOn (vacD P) (Ioc 0 (3 * δ)) := V.hDint.mono_set Ioc_subset_Ioi_self
     have hsum : (∫ u in Ioi (0 : ℝ), vacD P u) = (∫ u in Ioc 0 (3 * δ), vacD P u) + ID := by
       rw [← hu, setIntegral_union (Set.disjoint_left.mpr fun x (hx : x ∈ Ioc (0 : ℝ) (3 * δ)) (hx' : x ∈ Ioi (3 * δ)) => not_lt.mpr hx.2 hx') measurableSet_Ioi hI hD1]
-    have h1 := (abs_le.mp V.hcos).2
-    have h2 := (abs_le.mp V.hin).1
+    have h1 := abs_le.mp V.hcos
+    have h2 := abs_le.mp V.hin
     have : ID = (∫ u in Ioi (0 : ℝ), vacD P u) - ∫ u in Ioc 0 (3 * δ), vacD P u := by linarith
-    nlinarith [V.hCfl, hαK, mul_le_mul_of_nonneg_left hαK hK0]
+    rw [abs_le]
+    constructor <;> linarith [hαK, mul_le_mul_of_nonneg_left hαK hK0]
   have hI1b : |I1| ≤ K * (2 + K) := by
     have h := V.hb1
     have : |I1| ≤ |I0| + |I1 - I0| := by
@@ -845,15 +896,13 @@ lemma M0_integral_le (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
       nlinarith
     calc K * (a ^ 3 + |α| * (a⁻¹) ^ 3 + a ^ 8) ≤ K * ((2 + K) * a ^ 3) := mul_le_mul_of_nonneg_left this hK0
       _ = K * (2 + K) * a ^ 3 := by ring
-  have hT2 : L1 * (I1 - Iρ) ≤ K ^ 2 * (2 + K) * a ^ 9 := by
-    calc L1 * (I1 - Iρ) ≤ |L1 * (I1 - Iρ)| := le_abs_self _
-      _ = |L1| * |I1 - Iρ| := abs_mul _ _
+  have hT2 : |L1 * (I1 - Iρ)| ≤ K ^ 2 * (2 + K) * a ^ 9 := by
+    calc |L1 * (I1 - Iρ)| = |L1| * |I1 - Iρ| := abs_mul _ _
       _ ≤ (K * a ^ 8) * (K * (2 + K) * a ^ 3) := mul_le_mul V.hL1 hDiff (abs_nonneg _) (by positivity)
       _ = K ^ 2 * (2 + K) * a ^ 11 := by ring
       _ ≤ K ^ 2 * (2 + K) * a ^ 9 := mul_le_mul_of_nonneg_left (h9 11 (by norm_num)) (by positivity)
-  have hT3 : -(s * I1) ≤ K ^ 2 * (2 + K) * a ^ 9 := by
-    calc -(s * I1) ≤ |s * I1| := neg_le_abs _
-      _ = |s| * |I1| := abs_mul _ _
+  have hT3 : |s * I1| ≤ K ^ 2 * (2 + K) * a ^ 9 := by
+    calc |s * I1| = |s| * |I1| := abs_mul _ _
       _ ≤ (K * a ^ 12) * (K * (2 + K)) := mul_le_mul V.hs hI1b (abs_nonneg _) (by positivity)
       _ = K ^ 2 * (2 + K) * a ^ 12 := by ring
       _ ≤ K ^ 2 * (2 + K) * a ^ 9 := mul_le_mul_of_nonneg_left (h9 12 (by norm_num)) (by positivity)
@@ -863,15 +912,14 @@ lemma M0_integral_le (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
       _ ≤ K * a ^ 8 + K * a ^ 12 := add_le_add V.hL1 V.hs
       _ ≤ K * a ^ 8 + K * a ^ 8 := by gcongr
       _ = 2 * K * a ^ 8 := by ring
-  have hT4 : A ^ 2 * I2 ≤ 4 * K ^ 3 * (1 + K) * a ^ 9 := by
+  have hT4 : |A ^ 2 * I2| ≤ 4 * K ^ 3 * (1 + K) * a ^ 9 := by
     have h1 : A ^ 2 ≤ (2 * K * a ^ 8) ^ 2 := by
       have := sq_le_sq' (by linarith [abs_nonneg A, neg_abs_le A] : -(2 * K * a ^ 8) ≤ A) ((le_abs_self A).trans hA2)
       exact this
     have h2 : (2 * K * a ^ 8) ^ 2 * (K * ((a⁻¹) ^ 3 + K * a⁻¹)) = 4 * K ^ 3 * (a ^ 13 + K * a ^ 15) := by
       field_simp
       norm_num
-    calc A ^ 2 * I2 ≤ |A ^ 2 * I2| := le_abs_self _
-      _ = A ^ 2 * |I2| := by rw [abs_mul, abs_of_nonneg (sq_nonneg A)]
+    calc |A ^ 2 * I2| = A ^ 2 * |I2| := by rw [abs_mul, abs_of_nonneg (sq_nonneg A)]
       _ ≤ (2 * K * a ^ 8) ^ 2 * (K * ((a⁻¹) ^ 3 + K * a⁻¹)) := mul_le_mul h1 hI2b (abs_nonneg _) (by positivity)
       _ = 4 * K ^ 3 * (a ^ 13 + K * a ^ 15) := h2
       _ ≤ 4 * K ^ 3 * ((1 + K) * a ^ 9) := by
@@ -886,7 +934,18 @@ lemma M0_integral_le (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
     rw [hA']; ring
   rw [hfinal]
   unfold AM
-  nlinarith [hID, hT2, hT3, hT4]
+  have e1 := abs_le.mp hID
+  have e2 := abs_le.mp hT2
+  have e3 := abs_le.mp hT3
+  have e4 := abs_le.mp hT4
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- The star case of `M0_integral_two` (uses `C_fl ≤ 0`): `∫_{3δ}^∞ M₀ ≤ AM a⁹`. -/
+lemma M0_integral_le (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
+    IntegrableOn (vacM0 P Φ L1 s) (Ioi (3 * δ)) ∧ ∫ u in Ioi (3 * δ), vacM0 P Φ L1 s u ≤ AM K * a ^ 9 := by
+  obtain ⟨hi, hv⟩ := V.M0_integral_two
+  exact ⟨hi, by linarith [(abs_le.mp hv).2, V.hCfl]⟩
 
 end VacHyp
 
@@ -924,6 +983,64 @@ lemma vacG_le_II {χ : ℝ → ℝ} (hχ : IsCutoff χ) {c : ℝ} (V : VacHyp K 
       _ ≤ 11 * K ^ 4 * a ^ 3 := by nlinarith
   · have := V.M0_abs_le hu
     calc -vacM0 P Φ L1 s u ≤ |vacM0 P Φ L1 s u| := neg_le_abs _
+      _ ≤ 2 * vacY P Φ L1 u := this
+      _ ≤ 2 * (8 * K ^ 4 * a ^ 3) := by gcongr
+      _ = 16 * K ^ 4 * a ^ 3 := by ring
+
+lemma Q0_abs_le (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) {u : ℝ} (hu : δ ≤ u) :
+    |vacQ0 P Φ L1 s u| ≤ 4 / 3 * vacY P Φ L1 u := by
+  have hu0 : 0 < u := lt_of_lt_of_le V.hδpos hu
+  have hAu := V.sub_A hu
+  have hP0 := V.hP0 u hu0
+  have hAp : 0 < u - (L1 - s) := by linarith
+  unfold vacQ0 vacY
+  rw [abs_div, abs_of_pos hAp]
+  have hnum : |u * vacD P u - L1 * (Φ u).re * P u| ≤ u * (|vacD P u| + |L1| * |(Φ u).re| * P u / u +
+      L1 ^ 2 * (Φ u).im ^ 2 * P u / u ^ 2) := by
+    have e : u * (|vacD P u| + |L1| * |(Φ u).re| * P u / u + L1 ^ 2 * (Φ u).im ^ 2 * P u / u ^ 2) =
+        u * |vacD P u| + |L1| * |(Φ u).re| * P u + L1 ^ 2 * (Φ u).im ^ 2 * P u / u := by
+      field_simp
+    rw [e]
+    have h0 : 0 ≤ L1 ^ 2 * (Φ u).im ^ 2 * P u / u := by positivity
+    calc |u * vacD P u - L1 * (Φ u).re * P u| ≤ |u * vacD P u| + |L1 * (Φ u).re * P u| := abs_sub _ _
+      _ ≤ _ := by
+          rw [abs_mul, abs_of_pos hu0, abs_mul, abs_mul, abs_of_nonneg hP0]
+          linarith
+  calc |u * vacD P u - L1 * (Φ u).re * P u| / (u - (L1 - s)) ≤
+        (u * (|vacD P u| + |L1| * |(Φ u).re| * P u / u + L1 ^ 2 * (Φ u).im ^ 2 * P u / u ^ 2)) / (3 * u / 4) := by
+        apply div_le_div₀ (by positivity) hnum (by positivity) hAu
+    _ = _ := by field_simp
+
+/-- Region II, lower side: `vacG ≥ -11 K⁴ a³` and `M₀ ≤ 16 K⁴ a³` on `[δ, 3.1δ]`. -/
+lemma vacG_ge_II {χ : ℝ → ℝ} (hχ : IsCutoff χ) {c : ℝ} (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ)
+    (hκ : κ = (5 * π ^ 2 / 96) * c⁻¹ ^ 2) {u : ℝ} (hu : δ ≤ u) (hu2 : u ≤ 31 / 10 * δ) :
+    -(11 * K ^ 4 * a ^ 3) ≤ vacG χ c δ s L1 P Φ u ∧ vacM0 P Φ L1 s u ≤ 16 * K ^ 4 * a ^ 3 := by
+  have hY := V.Y_le_II hu hu2
+  have hK4 : 0 ≤ K ^ 4 * a ^ 3 := by have := V.hK; have := V.ha; positivity
+  have h1 := vacG_ge_Q0 hχ V hκ hu
+  have hg := V.gamma_range hu
+  have hχ0 := hχ.mem ((u + s) / (3 * δ))
+  have hc0 : 0 ≤ χ ((u + s) / (3 * δ)) * (1 - κ * (u ^ 3)⁻¹) := mul_nonneg hχ0.1 hg.1
+  have hc1 : χ ((u + s) / (3 * δ)) * (1 - κ * (u ^ 3)⁻¹) ≤ 1 := by
+    calc _ ≤ 1 * 1 := mul_le_mul hχ0.2 hg.2 hg.1 zero_le_one
+      _ = 1 := one_mul 1
+  have hQ := V.Q0_abs_le hu
+  refine ⟨?_, ?_⟩
+  · have hQ' : -|vacQ0 P Φ L1 s u| ≤ χ ((u + s) / (3 * δ)) * (1 - κ * (u ^ 3)⁻¹) * vacQ0 P Φ L1 s u := by
+      have h2 : |χ ((u + s) / (3 * δ)) * (1 - κ * (u ^ 3)⁻¹) * vacQ0 P Φ L1 s u| ≤ |vacQ0 P Φ L1 s u| := by
+        rw [abs_mul, abs_of_nonneg hc0]
+        calc _ ≤ 1 * |vacQ0 P Φ L1 s u| := by gcongr
+          _ = _ := one_mul _
+      exact (neg_le_neg h2).trans (neg_abs_le _)
+    calc -(11 * K ^ 4 * a ^ 3) ≤ -(4 / 3 * vacY P Φ L1 u) := by
+          have : 4 / 3 * vacY P Φ L1 u ≤ 4 / 3 * (8 * K ^ 4 * a ^ 3) := by gcongr
+          linarith
+      _ ≤ -|vacQ0 P Φ L1 s u| := neg_le_neg hQ
+      _ ≤ _ := hQ'
+      _ = χ ((u + s) / (3 * δ)) * ((1 - κ * (u ^ 3)⁻¹) * vacQ0 P Φ L1 s u) := by ring
+      _ ≤ _ := h1
+  · have := V.M0_abs_le hu
+    calc vacM0 P Φ L1 s u ≤ |vacM0 P Φ L1 s u| := le_abs_self _
       _ ≤ 2 * vacY P Φ L1 u := this
       _ ≤ 2 * (8 * K ^ 4 * a ^ 3) := by gcongr
       _ = 16 * K ^ 4 * a ^ 3 := by ring
@@ -971,6 +1088,38 @@ lemma vacG_le_maj {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α �
     rw [Set.indicator_of_mem a3, Set.indicator_of_mem a1, Set.indicator_of_notMem a2]
     linarith [vacG_le_III hχ V hκ h2']
 
+
+/-- The pointwise minorant of `vacG` (two-sided companion of `vacMaj`). -/
+noncomputable def vacMin (K a δ L1 s : ℝ) (P : ℝ → ℝ) (Φ : ℝ → ℂ) (u : ℝ) : ℝ :=
+  (Ioi (3 * δ)).indicator (vacM0 P Φ L1 s) u - (Icc δ (31 / 10 * δ)).indicator (fun _ => 27 * K ^ 4 * a ^ 3) u -
+    (Ioi (31 / 10 * δ)).indicator (vacBR K a) u
+
+lemma vacMin_le_vacG {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α κ Cfl I0 c : ℝ} {P : ℝ → ℝ} {Φ : ℝ → ℂ}
+    (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) (hκ : κ = (5 * π ^ 2 / 96) * c⁻¹ ^ 2) (u : ℝ) :
+    vacMin K a δ L1 s P Φ u ≤ vacG χ c δ s L1 P Φ u := by
+  have hδ := V.hδpos
+  have hK4 : 0 ≤ K ^ 4 * a ^ 3 := by have := V.hK; have := V.ha; positivity
+  unfold vacMin
+  by_cases h1 : u < δ
+  · rw [V.vacG_zero hχ h1]
+    have a1' : u ∉ Ioi (3 * δ) := by simp only [mem_Ioi, not_lt]; linarith
+    have a2' : u ∉ Icc δ (31 / 10 * δ) := by simp only [mem_Icc, not_and, not_le]; intro h; linarith
+    have a3' : u ∉ Ioi (31 / 10 * δ) := by simp only [mem_Ioi, not_lt]; linarith
+    simp [Set.indicator_of_notMem, a1', a2', a3']
+  by_cases h2 : u ≤ 31 / 10 * δ
+  · obtain ⟨hG, hM⟩ := V.vacG_ge_II hχ hκ (not_lt.mp h1) h2
+    have a3' : u ∉ Ioi (31 / 10 * δ) := by simp only [mem_Ioi, not_lt]; exact h2
+    have a2' : u ∈ Icc δ (31 / 10 * δ) := ⟨not_lt.mp h1, h2⟩
+    rw [Set.indicator_of_notMem a3', Set.indicator_of_mem a2']
+    by_cases h3 : u ∈ Ioi (3 * δ)
+    · rw [Set.indicator_of_mem h3]; linarith
+    · rw [Set.indicator_of_notMem h3]; linarith
+  · have h2' := not_le.mp h2
+    have a3 : u ∈ Ioi (31 / 10 * δ) := h2'
+    have a1 : u ∈ Ioi (3 * δ) := by simp only [mem_Ioi]; linarith
+    have a2 : u ∉ Icc δ (31 / 10 * δ) := by simp only [mem_Icc, not_and, not_le]; intro _; exact h2'
+    rw [Set.indicator_of_mem a3, Set.indicator_of_mem a1, Set.indicator_of_notMem a2]
+    linarith [(vacG_bounds_III hχ V hκ h2').1]
 
 lemma vacBR_eq {K a u : ℝ} (hu : 0 < u) :
     vacBR K a u = 2 * K * (8 * K ^ 3 + 1) * (a ^ 30 * u ^ (-(9 / 2 : ℝ)) + a ^ 24 * u ^ (-(7 / 2 : ℝ))) +
@@ -1097,39 +1246,89 @@ lemma vacG_meas {χ : ℝ → ℝ} (hχ : IsCutoff χ) (c : ℝ) (V : VacHyp K a
   unfold vacG physGamma physOsc physF uctIfl
   fun_prop
 
-/-- The majorant is integrable, with `∫ vacMaj ≤ (AM + 57 K⁵ + ABR) a⁹`. -/
-lemma maj_integral_le (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
-    Integrable (vacMaj K a δ L1 s P Φ) ∧ ∫ u, vacMaj K a δ L1 s P Φ u ≤ (AM K + 57 * K ^ 5 + ABR K) * a ^ 9 := by
+/-- The three pieces of `vacMaj` / `vacMin` are integrable, with the integrals of the region-II piece in `[0, 57 K⁵ a⁹]` and of the
+region-III remainder in `[0, ABR a⁹]`. -/
+lemma vac_pieces (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
+    Integrable ((Ioi (3 * δ)).indicator (vacM0 P Φ L1 s)) ∧
+      Integrable ((Icc δ (31 / 10 * δ)).indicator (fun _ : ℝ => 27 * K ^ 4 * a ^ 3)) ∧
+      Integrable ((Ioi (31 / 10 * δ)).indicator (vacBR K a)) ∧
+      (∫ u, (Ioi (3 * δ)).indicator (vacM0 P Φ L1 s) u = ∫ u in Ioi (3 * δ), vacM0 P Φ L1 s u) ∧
+      0 ≤ ∫ u, (Icc δ (31 / 10 * δ)).indicator (fun _ : ℝ => 27 * K ^ 4 * a ^ 3) u ∧
+      ∫ u, (Icc δ (31 / 10 * δ)).indicator (fun _ : ℝ => 27 * K ^ 4 * a ^ 3) u ≤ 57 * K ^ 5 * a ^ 9 ∧
+      0 ≤ ∫ u, (Ioi (31 / 10 * δ)).indicator (vacBR K a) u ∧
+      ∫ u, (Ioi (31 / 10 * δ)).indicator (vacBR K a) u ≤ ABR K * a ^ 9 := by
   have hδ := V.hδpos
   have hK := V.hK
   have hK0 : 0 ≤ K := by linarith
   have ha := V.ha
-  obtain ⟨h1i, h1v⟩ := V.M0_integral_le
+  obtain ⟨h1i, -⟩ := V.M0_integral_le
   obtain ⟨h3i, h3v⟩ := V.BR_integral_le
   have h2i : IntegrableOn (fun _ : ℝ => 27 * K ^ 4 * a ^ 3) (Icc δ (31 / 10 * δ)) := integrableOn_const (by simp)
-  have e1 : Integrable ((Ioi (3 * δ)).indicator (vacM0 P Φ L1 s)) := (integrable_indicator_iff measurableSet_Ioi).mpr h1i
-  have e2 : Integrable ((Icc δ (31 / 10 * δ)).indicator (fun _ : ℝ => 27 * K ^ 4 * a ^ 3)) :=
-    (integrable_indicator_iff measurableSet_Icc).mpr h2i
-  have e3 : Integrable ((Ioi (31 / 10 * δ)).indicator (vacBR K a)) := (integrable_indicator_iff measurableSet_Ioi).mpr h3i
-  have hmaj : vacMaj K a δ L1 s P Φ = fun u => (Ioi (3 * δ)).indicator (vacM0 P Φ L1 s) u +
-      (Icc δ (31 / 10 * δ)).indicator (fun _ => 27 * K ^ 4 * a ^ 3) u +
-      (Ioi (31 / 10 * δ)).indicator (vacBR K a) u := rfl
-  refine ⟨by rw [hmaj]; exact (e1.add e2).add e3, ?_⟩
-  have e12 : Integrable (fun u => (Ioi (3 * δ)).indicator (vacM0 P Φ L1 s) u +
-      (Icc δ (31 / 10 * δ)).indicator (fun _ => 27 * K ^ 4 * a ^ 3) u) := e1.add e2
-  rw [hmaj, integral_add e12 e3, integral_add e1 e2, integral_indicator measurableSet_Ioi,
-    integral_indicator measurableSet_Icc, integral_indicator measurableSet_Ioi, setIntegral_const]
   have hvol : volume.real (Icc δ (31 / 10 * δ)) = 21 / 10 * δ := by
     rw [Measure.real, Real.volume_Icc, ENNReal.toReal_ofReal (by linarith)]; ring
-  rw [hvol]
-  simp only [smul_eq_mul]
-  have h57 : 21 / 10 * δ * (27 * K ^ 4 * a ^ 3) ≤ 57 * K ^ 5 * a ^ 9 := by
+  have hBR0 : ∀ u ∈ Ioi (31 / 10 * δ), 0 ≤ vacBR K a u := by
+    intro u hu
+    have hu0 : 0 < u := by have : 0 < 31 / 10 * δ := by positivity
+                           exact this.trans hu
+    have ht : 0 < u ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hu0 _
+    unfold vacBR
+    have := V.ha
+    positivity
+  refine ⟨(integrable_indicator_iff measurableSet_Ioi).mpr h1i, (integrable_indicator_iff measurableSet_Icc).mpr h2i,
+    (integrable_indicator_iff measurableSet_Ioi).mpr h3i, integral_indicator measurableSet_Ioi, ?_, ?_, ?_, ?_⟩
+  · rw [integral_indicator measurableSet_Icc, setIntegral_const, hvol]
+    simp only [smul_eq_mul]; positivity
+  · rw [integral_indicator measurableSet_Icc, setIntegral_const, hvol]
+    simp only [smul_eq_mul]
     have hd : δ ≤ K * a ^ 6 := V.hδ1.trans (mul_le_mul_of_nonneg_right V.hKa1 (by positivity))
     calc 21 / 10 * δ * (27 * K ^ 4 * a ^ 3) ≤ 21 / 10 * (K * a ^ 6) * (27 * K ^ 4 * a ^ 3) := by gcongr
       _ = 56.7 * K ^ 5 * a ^ 9 := by ring
       _ ≤ 57 * K ^ 5 * a ^ 9 := by
         have : 0 ≤ K ^ 5 * a ^ 9 := by positivity
         nlinarith
+  · rw [integral_indicator measurableSet_Ioi]
+    exact setIntegral_nonneg measurableSet_Ioi hBR0
+  · rw [integral_indicator measurableSet_Ioi]; exact h3v
+
+/-- The majorant is integrable, with `∫ vacMaj ≤ ∫_{3δ}^∞ M₀ + (57 K⁵ + ABR) a⁹`. -/
+lemma maj_integral_two (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
+    Integrable (vacMaj K a δ L1 s P Φ) ∧
+      ∫ u, vacMaj K a δ L1 s P Φ u ≤ (∫ u in Ioi (3 * δ), vacM0 P Φ L1 s u) + (57 * K ^ 5 + ABR K) * a ^ 9 := by
+  obtain ⟨h1i, h2i, h3i, h1e, -, h2v, -, h3v⟩ := V.vac_pieces
+  have hmaj : vacMaj K a δ L1 s P Φ = fun u => (Ioi (3 * δ)).indicator (vacM0 P Φ L1 s) u +
+      (Icc δ (31 / 10 * δ)).indicator (fun _ => 27 * K ^ 4 * a ^ 3) u +
+      (Ioi (31 / 10 * δ)).indicator (vacBR K a) u := rfl
+  refine ⟨by rw [hmaj]; exact (h1i.add h2i).add h3i, ?_⟩
+  have e : ∫ u, vacMaj K a δ L1 s P Φ u = ((∫ u, (Ioi (3 * δ)).indicator (vacM0 P Φ L1 s) u) +
+      ∫ u, (Icc δ (31 / 10 * δ)).indicator (fun _ : ℝ => 27 * K ^ 4 * a ^ 3) u) +
+      ∫ u, (Ioi (31 / 10 * δ)).indicator (vacBR K a) u := by
+    rw [hmaj]
+    exact (integral_add (h1i.add h2i) h3i).trans (by congr 1; exact integral_add h1i h2i)
+  rw [e, h1e]
+  linarith
+
+/-- The majorant is integrable, with `∫ vacMaj ≤ (AM + 57 K⁵ + ABR) a⁹`. -/
+lemma maj_integral_le (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
+    Integrable (vacMaj K a δ L1 s P Φ) ∧ ∫ u, vacMaj K a δ L1 s P Φ u ≤ (AM K + 57 * K ^ 5 + ABR K) * a ^ 9 := by
+  obtain ⟨hi, hv⟩ := V.maj_integral_two
+  obtain ⟨-, h1v⟩ := V.M0_integral_le
+  exact ⟨hi, by linarith⟩
+
+/-- The minorant is integrable, with `∫ vacMin ≥ ∫_{3δ}^∞ M₀ - (57 K⁵ + ABR) a⁹`. -/
+lemma min_integral_ge (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) :
+    Integrable (vacMin K a δ L1 s P Φ) ∧
+      (∫ u in Ioi (3 * δ), vacM0 P Φ L1 s u) - (57 * K ^ 5 + ABR K) * a ^ 9 ≤ ∫ u, vacMin K a δ L1 s P Φ u := by
+  obtain ⟨h1i, h2i, h3i, h1e, -, h2v, -, h3v⟩ := V.vac_pieces
+  have hmin : vacMin K a δ L1 s P Φ = fun u => (Ioi (3 * δ)).indicator (vacM0 P Φ L1 s) u -
+      (Icc δ (31 / 10 * δ)).indicator (fun _ => 27 * K ^ 4 * a ^ 3) u -
+      (Ioi (31 / 10 * δ)).indicator (vacBR K a) u := rfl
+  refine ⟨by rw [hmin]; exact (h1i.sub h2i).sub h3i, ?_⟩
+  have e : ∫ u, vacMin K a δ L1 s P Φ u = ((∫ u, (Ioi (3 * δ)).indicator (vacM0 P Φ L1 s) u) -
+      ∫ u, (Icc δ (31 / 10 * δ)).indicator (fun _ : ℝ => 27 * K ^ 4 * a ^ 3) u) -
+      ∫ u, (Ioi (31 / 10 * δ)).indicator (vacBR K a) u := by
+    rw [hmin]
+    exact (integral_sub (h1i.sub h2i) h3i).trans (by congr 1; exact integral_sub h1i h2i)
+  rw [e, h1e]
   linarith
 
 /-- `vacG` is integrable. -/
@@ -1215,6 +1414,27 @@ theorem vac_core {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α κ
   calc ∫ u, vacG χ c δ s L1 P Φ u ≤ ∫ u, vacMaj K a δ L1 s P Φ u :=
         integral_mono (V.vacG_integrable hχ hκ) hmi (vacG_le_maj hχ V hκ)
     _ ≤ _ := hmv
+
+/-- **The vacuum integral at one `(ε, c)`, two-sided**: under `VacHyp`,
+`|∫ χ(L/3δ) γ(L̃)(O − F) dL − C_fl| ≤ (AM + 57K⁵ + ABR) a⁹`, `a⁹ = c^{-3/4}`.  `vac_core` is the one-sided consequence for `C_fl ≤ 0`. -/
+theorem vac_core_two {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K a0 a1 a δ s L1 α κ Cfl I0 c : ℝ} {P : ℝ → ℝ} {Φ : ℝ → ℂ}
+    (V : VacHyp K a0 a1 a δ s L1 α κ Cfl I0 P Φ) (hκ : κ = (5 * π ^ 2 / 96) * c⁻¹ ^ 2) :
+    |(∫ x, χ (x / (3 * δ)) * physGamma c s x * (physOsc P Φ s L1 x - physF s L1 x)) - Cfl| ≤
+      (VacHyp.AM K + 57 * K ^ 5 + ABR K) * a ^ 9 := by
+  have hshift : (∫ x, χ (x / (3 * δ)) * physGamma c s x * (physOsc P Φ s L1 x - physF s L1 x)) =
+      ∫ u, vacG χ c δ s L1 P Φ u :=
+    (integral_add_right_eq_self (fun x => χ (x / (3 * δ)) * physGamma c s x * (physOsc P Φ s L1 x - physF s L1 x)) s).symm
+  rw [hshift]
+  obtain ⟨hmi, hmv⟩ := V.maj_integral_two
+  obtain ⟨hni, hnv⟩ := V.min_integral_ge
+  obtain ⟨-, h0⟩ := V.M0_integral_two
+  have hup : ∫ u, vacG χ c δ s L1 P Φ u ≤ ∫ u, vacMaj K a δ L1 s P Φ u :=
+    integral_mono (V.vacG_integrable hχ hκ) hmi (vacG_le_maj hχ V hκ)
+  have hlo : ∫ u, vacMin K a δ L1 s P Φ u ≤ ∫ u, vacG χ c δ s L1 P Φ u :=
+    integral_mono hni (V.vacG_integrable hχ hκ) (vacMin_le_vacG hχ V hκ)
+  have h0' := abs_le.mp h0
+  rw [abs_le]
+  constructor <;> linarith [hmv, hnv]
 
 /-- The smallness and `κ`-facts of `VacHyp` from the displays, for `a = c^{-1/12}` small (`10 K³ a² ≤ 1`) and `c⁻¹ = a^{12}`. -/
 lemma VacHyp.of_disp {K a0 a1 a δ s L1 α Cfl I0 c : ℝ} {P : ℝ → ℝ} {Φ : ℝ → ℂ}
@@ -1302,5 +1522,9 @@ lemma VacHyp.of_disp {K a0 a1 a δ s L1 α Cfl I0 c : ℝ} {P : ℝ → ℝ} {Φ
 /-- info: 'FormalResearch.SignUncertainty.FctSym.vac_core' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms vac_core
+
+/-- info: 'FormalResearch.SignUncertainty.FctSym.vac_core_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms vac_core_two
 
 end FormalResearch.SignUncertainty.FctSym
