@@ -9,7 +9,7 @@ public import FormalResearch.SignUncertainty.CtBoasAverage
 `constant_terms_lower.tex`, proof of `ct:boas` (Lemma `ct:boas`, inequality `ct:boas-ineq`), Steps 3 and 5: the partition
 of unity `χ_j` on the logarithmic band variable `L`, the reduction to blocks, the sum over blocks of the one-block
 lemma `block_average` (`CtBoasAverage`), the truncation to `[L_min, L_far+1]`, and the bounded-overlap aggregation of the
-pointwise block errors (`ct:Bj-pointwise`, `ct:sumBj`).
+pointwise block errors (the pointwise block bounds, the block-error aggregation).
 
 Everything here is real analysis in the variable `L`; no Hankel input.  The Hankel facts enter only through the fields
 of `BoasInputs`, each of which is a statement the paper proves separately (see the field docstrings, and the table in the
@@ -28,7 +28,7 @@ namespace FormalResearch.SignUncertainty
 /-- The phase factor `1 - 2 sin X(L)` of `ct:boas-ineq`, `X = Ξ - θ_ε ∘ τ₀`. -/
 noncomputable def boasKernel (X : ℝ → ℝ) (L : ℝ) : ℝ := 1 - 2 * Real.sin (X L)
 
-/-- The frozen kernel `T_{L₀}(L) = 1 - 2 sin(X(L₀) + ω₀(L - L₀))` (`ct:P-lb`), `ω₀ = ν(L₀) = cτ₀(L₀)`. -/
+/-- The frozen kernel `T_{L₀}(L) = 1 - 2 sin(X(L₀) + ω₀(L - L₀))` (`ct:fejer`), `ω₀ = ν(L₀) = cτ₀(L₀)`. -/
 noncomputable def boasFrozenKernel (X ν : ℝ → ℝ) (L0 L : ℝ) : ℝ :=
   1 - 2 * Real.sin (X L0 + ν L0 * (L - L0))
 
@@ -90,20 +90,20 @@ structure BoasSetting (h X ν wt sf : ℝ → ℝ) : Prop where
 * `trunc_hi`, `εhi` — Step 3 truncation above `L_far + 1`: `Ω_near ≤ 1 - 𝔰_far ≤ e^{-2(log c)²}` there and `∫|h| ≤ 1`.
 * `trunc_lo`, `εlo` — Step 3 truncation below `L_min`: the taper estimate `∫_{ξ(0)}^{ξ(-v₀)} w̃_R |dm| = O(c^{-29/21})` of `ct:dyadic`(1),
   with `Ω_near ≤ w̃_R` (the taper `w̃_R` is extended by `0` below `ξ(0)`).
-* `P_lb`, `Pb` — `ct:P-lb` (Step 4): `P_j(L₀) ≥ -C c^{-4}√log c` for every `L₀` with `ω_j(L₀) > 0`, in the frozen form
+* `P_lb`, `Pb` — `ct:fejer` (Step 4): `P_j(L₀) ≥ -C c^{-4}√log c` for every `L₀` with `ω_j(L₀) > 0`, in the frozen form
   `∫ G_{W_j}(L - L₀) h(L) T_{L₀}(L) dL ≥ -Pb` (`hankel_frozen_P_lb`; `T_{L₀}` as `1 + 2cos(ω₀L + φ₀ - ω₀L₀)` with `φ₀ = π/2 + X(L₀)`,
   `ω₀ = cτ₀(L₀)`, the block comparison `τ_j/3 ≤ τ₀(L₀) ≤ 3τ_j` being `tau0_ratio`).
 * `freeze` — Step 5, "Estimate of `D_j` on the whole line": `|D_j| ≤ 1_{Q_j}(L)(A_j|L - L₀| + B_j(L - L₀)²) + Kd_j(L - L₀)²`
   for all `L, L₀ ∈ ℝ`, `A_j = 3M_j' + 2S_jM_j^θ`, `B_j = S_jM_j''`; the far pairs `|L - L₀| > δ_j` have `|D_j| ≤ 6 ≤ Kd_j(L-L₀)²`
   with `Kd_j = 6/δ_j²` (a Chebyshev tail in place of the TeX's `O(e^{-c^{3/2}})`).  Discharged by `Ξ' = cτ₀`, `Ξ'' = c/m'(τ₀)`,
   `ct:outer`(3) (`|θ_ε'(t)| ≤ C_θ(1+t)^{-2}`), `hankelEdgeM'_bounds`, and the Lipschitz bound of `Ω_near χ_j` on the whole line
-  (`ct:Bj-pointwise`(d); the tent partition of `CtBoasTent` supplies `|χ_j(L) - χ_j(L')| ≤ (3/δ_j)|L - L'|`, `tent_lipschitz_tentNode`).
+  (the pointwise block bounds (d); the tent partition of `CtBoasTent` supplies `|χ_j(L) - χ_j(L')| ≤ (3/δ_j)|L - L'|`, `tent_lipschitz_tentNode`).
 * `Kd_W`, `κ` — the far-pair cost `Kd_j W_j² ≤ κ` (`W_j ≤ C c^{-6/7}√(log c) δ_j`, Step 3 block-scale bounds).
-* `pointwise`, `s`, `e`, `Kstar` — `ct:Bj-pointwise`: `A_jW_j + B_jW_j² ≤ 3s_j + K_* e(L)` for every `L ∈ Q_j`, with
-  `s_j = M_j^σ W_j` and `e(L) = w̃(L)[c(1+τ²)W²/τ + W/τ + W/ℓ]` (`ct:Bj-pointwise`(a)-(d), `ct:taper-harnack`, `ct:Wj-harnack`).
-* `e_int`, `e_moment`, `εe` — `ct:Bj-pointwise`(f): `∫_{⋃Q_j} h e dL = O(c^{-4/3} log c)` (here `h ≥ 0` on `⋃Q_j`, so `h = |h|`),
+* `pointwise`, `s`, `e`, `Kstar` — the pointwise block bounds: `A_jW_j + B_jW_j² ≤ 3s_j + K_* e(L)` for every `L ∈ Q_j`, with
+  `s_j = M_j^σ W_j` and `e(L) = w̃(L)[c(1+τ²)W²/τ + W/τ + W/ℓ]` (the pointwise block bounds (a)-(d), the taper Harnack bounds, the Harnack bound on W_j).
+* `e_int`, `e_moment`, `εe` — the pointwise block bounds (f): `∫_{⋃Q_j} h e dL = O(c^{-4/3} log c)` (here `h ≥ 0` on `⋃Q_j`, so `h = |h|`),
   from `ct:dyadic`(1): `∫_0^{R'} v' dm ≤ Cc^{1/3}`, `∫_{L ≥ Λ} h = B₂(R') = O(c^{-1/3})`.
-* `s_moment`, `εs` — `ct:Bj-pointwise`(e): `Σ_j s_j ∫_{Q_j}|h| = O(c^{-4/3} log c)` (the derivative of `𝔰_far`).
+* `s_moment`, `εs` — the pointwise block bounds (e): `Σ_j s_j ∫_{Q_j}|h| = O(c^{-4/3} log c)` (the derivative of `𝔰_far`).
 -/
 structure BoasInputs (h X ν wt sf : ℝ → ℝ) (Lmin Lfar : ℝ) (J : ℕ) (χ : ℕ → ℝ → ℝ) (Q : ℕ → Set ℝ)
     (W A B Kd s : ℕ → ℝ) (e : ℝ → ℝ)
@@ -170,7 +170,7 @@ lemma sum_setIntegral_le {g : ℝ → ℝ} {J : ℕ} {Q : ℕ → Set ℝ} {K0 :
       intro hjL; exact hLU (Set.mem_biUnion hj hjL)
     rw [Finset.sum_eq_zero this, Set.indicator_of_notMem hLU]; simp
 
-/-- **`ct:sumBj`** (aggregation of the block errors): if `A_jW_j + B_jW_j² ≤ 3s_j + K_* e(L)` on `Q_j`, `e ≥ 0`, `K_* ≥ 0`,
+/-- **the block-error aggregation** (aggregation of the block errors): if `A_jW_j + B_jW_j² ≤ 3s_j + K_* e(L)` on `Q_j`, `e ≥ 0`, `K_* ≥ 0`,
 and the `Q_j` overlap at most `K₀` times, then
 `Σ_j (∫_{Q_j}|h|)(A_jW_j + B_jW_j²) ≤ K_*K₀ ∫_{⋃Q_j}|h|e + 3 Σ_j s_j ∫_{Q_j}|h|`. -/
 theorem sum_block_errors_le {h e : ℝ → ℝ} {J : ℕ} {Q : ℕ → Set ℝ} {W A B s : ℕ → ℝ} {Kstar K0 : ℝ}

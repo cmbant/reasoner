@@ -16,11 +16,11 @@ public import FormalResearch.SignUncertainty.CtOuterPart3Plus
 with `A_j = 3M_j' + 2S_jC_l`, `B_j = 2S_jC_q` and `K_{d,j} = 6/δ_j²` (a Chebyshev tail for the far pairs `|L - L₀| > δ_j`).
 
 * `boas_freeze_block`: the abstract block statement.  Inputs: the support `χ_j ⊂ [L_j - δ_j, L_j + δ_j]`, `Q_j ⊇ [L_j - 3δ_j, L_j + 3δ_j]`,
-  `ω_j ∈ [0,1]`, the Lipschitz bound `|ω_j(L) - ω_j(L')| ≤ M_j'|L - L'|` on `Q_j` (`ct:Bj-pointwise` (c), (d), `ct:taper-harnack`),
+  `ω_j ∈ [0,1]`, the Lipschitz bound `|ω_j(L) - ω_j(L')| ≤ M_j'|L - L'|` on `Q_j` (the pointwise block bounds (c), (d), the taper Harnack bounds),
   `ω_j ≤ S_j` on `Q_j`, and the frozen-phase bound `|X(L₀) + ν(L₀)(L - L₀) - X(L)| ≤ C_l|L - L₀| + C_q(L - L₀)²` on `Q_j`;
 * `boas_freeze_field`: for `X = boasX c ε`, `ν = boasNu c`, the tent partition and `Q_j = tentQ`, with the phase bound supplied by
   `boas_phase_block` (`ct:outer`(3) for `|θ_ε'| ≤ C_θ(1+|t|)^{-2}` and the Harnack ratio `tentBlock_tau0_ratio`); the remaining
-  inputs are the Lipschitz bound and the supremum of `ω_j`, both consequences of `ct:taper-harnack` and `ct:sigma-prime`.
+  inputs are the Lipschitz bound and the supremum of `ω_j`, both consequences of the taper Harnack bounds and the Gaussian-step Lipschitz bound.
 
 **Proved** from those named hypotheses.
 -/
@@ -154,7 +154,7 @@ lemma boasLam_pos {a : ℝ} (ha : 0 < a) (j : ℕ) : 0 < boasLam a j := by
 /-- **The field `freeze` of `BoasInputs`** (`ct:boas` Step 5), for `X = boasX c ε`, `ν = boasNu c`, `χ = tent (tentNode a)`,
 `Q = tentQ a`, `A_j = 3M_j' + 2S_jC_l`, `B_j = 2S_jC_q`, `K_{d,j} = 6/δ_j²` (`boasKd`).  Hypotheses: `ct:outer`(3)
 (`hθ' : |θ_ε'| ≤ C_θ(1+|t|)^{-2}`), the Lipschitz bound `hlip` of the block weight `ω_j = w̃(1 - 𝔰_far)χ_j` on `Q_j`
-with constant `M_j'` and its supremum `S_j` (`hSup`) (`ct:Bj-pointwise`(c), (d), `ct:taper-harnack`, `ct:sigma-prime`). -/
+with constant `M_j'` and its supremum `S_j` (`hSup`) (the pointwise block bounds (c), (d), the taper Harnack bounds, the Gaussian-step Lipschitz bound). -/
 theorem boas_freeze_field {c ε Cθ a : ℝ} {J : ℕ} (hc : 0 ≤ c) (hCθ0 : 0 ≤ Cθ) (ha : 0 < a)
     (hθ' : ∀ t : ℝ, |deriv (CtOuter.outerTheta ε) t| ≤ Cθ / (1 + |t|) ^ 2)
     {wt sf : ℝ → ℝ} (hw : ∀ L, 0 ≤ wt L ∧ wt L ≤ 1) (hsf : ∀ L, 0 ≤ sf L ∧ sf L ≤ 1)

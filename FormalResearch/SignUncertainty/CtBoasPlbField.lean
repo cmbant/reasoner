@@ -7,7 +7,7 @@ public import FormalResearch.SignUncertainty.CtBoasTent
 /-!
 # `ct:boas-ineq`: the field `P_lb` of `BoasInputs` for the concrete Hankel setting
 
-`constant_terms_lower.tex`, proof of `ct:boas` Steps 3-4, `ct:P-lb`.  The assembly `boas_ineq_assembled` consumes, for every
+`constant_terms_lower.tex`, proof of `ct:boas` Steps 3-4, `ct:fejer`.  The assembly `boas_ineq_assembled` consumes, for every
 block `j` and every `L₀` with `Ω_near χ_j(L₀) > 0`, the frozen-kernel window bound
 `-Pb ≤ ∫ G_{W_j}(L - L₀) h(L) T_{L₀}(L) dL` with `T_{L₀}(L) = 1 - 2 sin(X(L₀) + ν(L₀)(L - L₀))`.  Here
 
@@ -18,7 +18,7 @@ block `j` and every `L₀` with `Ω_near χ_j(L₀) > 0`, the frozen-kernel wind
   the Harnack ratio `τ_j/3 ≤ τ₀(L₀) ≤ 3τ_j` of `tentBlock_tau0_ratio`, and the block position `L₀ ∈ (x_j, x_{j+2})`.
 
 `Pb` is any uniform bound of the explicit `hankelFrozenPb` over the blocks (`hPb`); that `Pb ≤ C c^{-4}√(log c)` is the
-numerical bookkeeping of `ct:P-lb` and is not done here.  **Proved**; the hypotheses are the regime inequalities of
+numerical bookkeeping of `ct:fejer` and is not done here.  **Proved**; the hypotheses are the regime inequalities of
 `hankel_frozen_P_lb`, `c^{-1/3} ≤ a`, `x_{J+1} ≤ log c`, `L_T ≤ a` and the explicit `Pb` bound.
 -/
 
@@ -31,7 +31,7 @@ namespace FormalResearch.SignUncertainty
 
 open FormalResearch.SignUncertainty.CtBoasWindow FormalResearch.CohnElkies
 
-/-- The frequency `ν(L) = cτ₀(L)` of the frozen kernel (`ct:P-lb`, `ω₀ = cτ₀(L₀)`); `τ₀ = 0` for `L ≤ 0`, so this is
+/-- The frequency `ν(L) = cτ₀(L)` of the frozen kernel (`ct:fejer`, `ω₀ = cτ₀(L₀)`); `τ₀ = 0` for `L ≤ 0`, so this is
 the extension of `cτ₀` by `0` to all of `ℝ`. -/
 noncomputable def boasNu (c : ℝ) (L : ℝ) : ℝ := c * tau0 L
 
@@ -47,7 +47,7 @@ lemma boasFrozenKernel_eq_cos (X ν : ℝ → ℝ) (L0 L : ℝ) :
   have : ν L0 * L + (π / 2 + X L0 - ν L0 * L0) = (X L0 + ν L0 * (L - L0)) + π / 2 := by ring
   rw [this, Real.cos_add_pi_div_two]; ring
 
-/-- **`P_lb` for the concrete Hankel setting** (`ct:P-lb`, the field `P_lb` of `BoasInputs` for `h = hankelHL c f`,
+/-- **`P_lb` for the concrete Hankel setting** (`ct:fejer`, the field `P_lb` of `BoasInputs` for `h = hankelHL c f`,
 `ν = boasNu c`, `W = boasW c a`, `χ = tent (tentNode a)`).  For every block `j < J` and every `L₀` with
 `ω_j(L₀) = w̃(L₀)(1 - 𝔰_far(L₀))χ_j(L₀) > 0`, `-Pb ≤ ∫ G_{W_j}(L - L₀) h(L) T_{L₀}(L) dL`, where `Pb` bounds the explicit
 `hankelFrozenPb` (`hPb`).  The conclusion does not depend on `X`, `wt`, `sf`. -/

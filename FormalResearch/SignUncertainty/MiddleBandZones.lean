@@ -251,7 +251,7 @@ lemma stat_arith (A L e2 u2 q : ℝ) (hA : 0 ≤ A) (hL : 0 ≤ L) (hq : 0 ≤ q
     A * (L * (26 * q) + e2 * (128 * (u2 * q))) ≤ 128 * A * (L + e2 * u2) * q := by
   nlinarith [mul_nonneg (mul_nonneg hA hL) hq]
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **Stationary zone** `u₀/4 ≤ |u| ≤ 3u₀`: van der Corput. -/
 theorem zone_stationary {ϑ : ℝ → ℝ} {K1 K2 : ℝ} (hϑ : Prof ϑ K1 K2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {u0 ε L G : ℝ} {g : ℝ → ℂ}, 34 ≤ u0 → 0 < ε → 0 ≤ L → 0 ≤ G → ε * u0 ≤ 0.05 →
@@ -455,7 +455,7 @@ theorem zone_stationary {ϑ : ℝ → ℝ} {K1 K2 : ℝ} (hϑ : Prof ϑ K1 K2) :
         nlinarith [hE0']
 
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **Far zone** `3u₀/2 ≤ |u| ≤ 0.18/ε`: two integrations by parts with `|ψ'| ≥ 5π²u²/108`, using `L ≤ ε²u₀²`. -/
 theorem zone_far {ϑ : ℝ → ℝ} {K1 K2 Z0 Z1 Z2 : ℝ} (hϑ : Prof ϑ K1 K2) (hZ0 : 0 ≤ Z0) (hZ1 : 0 ≤ Z1) (hZ2 : 0 ≤ Z2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {ζ : ℝ → ℝ} {u0 ε L G : ℝ} {g : ℝ → ℂ}, IsCut ζ Z0 Z1 Z2 → (∀ u, ε * |u| ≤ 0.075 → ζ u = 1) →

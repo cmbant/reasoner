@@ -141,7 +141,7 @@ theorem five_term_bound {β a₁ θ1 θ3 P K : ℝ} (hβ : 0 < β) (hP : 0 < P) 
   linarith only [t1, t2, t3, t12]
 
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 /-- Pure-analysis core of the expansion of `φ_c(a₁)`: with `s = c^{-1/3}`, `û(φ) = φ + λ s ψ(μ s² φ)` and
 `λ μ = 1`, any root of `û(φ) = a₁` in `[-3, -2]` satisfies `φ = a₁ - λψ₀ s - γ₀ a₁ s³ + O(s⁴)`, and a root exists. -/
 lemma phi_expansion_core {ψ : ℝ → ℝ} {ρ C ψ0 γ0 a₁ lam mu : ℝ} (hρ : 0 < ρ) (hC : 0 ≤ C)

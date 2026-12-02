@@ -337,7 +337,7 @@ lemma rpow_three_halves_le {S u0 : ℝ} (hS : 0 < S) (hu : 0 < u0) (h : S ≤ u0
     nlinarith
   linarith
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **The inner difference integral** for the middle transfer. -/
 theorem inner_osc_bound {ϑ : ℝ → ℝ} {K1 K2 : ℝ} (hϑ : Prof ϑ K1 K2) (AW : ℝ) (hAW : 1 ≤ AW) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {L c ε S : ℝ} {τ : ℂ → ℂ} {W W1 W2 W3 : ℝ → ℂ}, O4NormalForm L τ → 0 < L → L ≤ 0.002 →
@@ -408,7 +408,7 @@ theorem inner_osc_bound {ϑ : ℝ → ℝ} {K1 K2 : ℝ} (hϑ : Prof ϑ K1 K2) (
       ≤ C3 * ((3 * CL + 2 * Cs) * L) * S ^ (-(3 / 2 : ℝ)) := by gcongr
     _ = C3 * (3 * CL + 2 * Cs) * (S ^ (-(3 / 2 : ℝ)) * L) := by ring
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **GT.2a, abstract middle transfer.**  For a symbol `W` with the `GT.1` bounds and the edge phase of `O.4`
 (`c ε³ = 1`, `L = π² ε² S`, `S ≥ 100`, `0 < L ≤ 0.002`):
 `|∫ k_c(εv) e^{icΦ(εv;L)} W(v) dv - ∫ W(u) e^{i((a₀ + ε/2)u - π²u³/36)} du| ≤ C (S^{-3/2} L + ε^{15/2})`, `a₀ = c ε α̃(L) = κ₀ π² S`. -/

@@ -289,7 +289,7 @@ theorem fctPhiHatAt_conj {K4 ε c L1 α B : ℝ} (hc : 0 < c) (hDh : Differentia
     fctPhiHatAt K4 ε c L1 α (starRingEnd ℂ ζ) = starRingEnd ℂ (fctPhiHatAt K4 ε c L1 α ζ) :=
   fctPhiHatAt_conjK .star hc hDh hDc hDb hF hD h0
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **`fct:splitting` (2), real symmetry** (from the descent bound): for `ε = ±1`, `c ≥ c₀`, `Φ̂_c(ζ̄) = conj Φ̂_c(ζ)` on `S̄` (the `conj` clause of `SplittingData`). -/
 theorem fctPhiHat_conj {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
     ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ ζ ∈ closedStrip,

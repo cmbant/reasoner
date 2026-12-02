@@ -52,7 +52,7 @@ lemma farPhi_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α L : ℝ} (h
   exact h3.add (continuous_const.mul continuous_id).continuousOn
 
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 
 /-- Continuity of the half-line phase `τ ↦ Φ̃(τ; L₁, α) + (L - L₁) τ` on `(0, ∞)`. -/
 lemma farPhi_continuousOn {K4 ε c L1 α L : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)

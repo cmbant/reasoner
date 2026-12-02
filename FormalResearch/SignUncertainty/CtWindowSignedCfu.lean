@@ -24,7 +24,7 @@ open FormalResearch.SignUncertainty.CtOsc FormalResearch.SignUncertainty.FineOrd
 
 /-! ### Part 1: Pre-Airy steepest-descent assembly (`O(c^{-3/2})` external remainder) -/
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 /-- Pre-Airy steepest-descent identity: expresses `-Itot.re` as `fsOpCh ch Uh B_lam` plus the segment
 and tail remainder bounded by `O(c^{-3/2})` when `rr^2 = s1 / lam` and `lam = c^{-1/3}`. -/
 theorem outer_assembly_fs {c lam s1 s1' rr a Ua Uh psi L R₀ : ℝ} {Nc N1 : ℂ} {Q E : ℂ → ℂ}

@@ -159,7 +159,7 @@ lemma iterDeriv_ofReal {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (x : ℝ) :
 lemma div_rpow_neg_aux {t ε : ℝ} (ht : 0 < t) (hε : 0 < ε) (p : ℝ) : (t / ε) ^ (-p) = t ^ (-p) * ε ^ p := by
   rw [Real.div_rpow ht.le hε.le, Real.rpow_neg hε.le, div_inv_eq_mul]
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- The amplitude `A = (1 - ϑ(·/0.08)) k_c W_c(·/ε)` of the main outer piece: `C²`, vanishing on `|τ| < 0.08`, with
 `‖A^{(r)}(τ)‖ ≤ C ε^{5/2}|τ|^{-5/2}` (`r ≤ 2`, `|τ| ≥ 0.08`). -/
 theorem main_outer_amp {ϑ : ℝ → ℝ} {K1 K2 : ℝ} (hϑ : Prof ϑ K1 K2) (AW : ℝ) (hAW : 0 ≤ AW) :

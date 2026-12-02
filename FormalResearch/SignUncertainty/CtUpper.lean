@@ -263,7 +263,7 @@ theorem ct_upper_real (E : CtUpperCEInputs) :
 lemma mul_le_mul_right' {a C x : ℝ} (hx : 0 ≤ x) (h : a ≤ C) : a * x ≤ C * x :=
   mul_le_mul_of_nonneg_right h hx
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 /-- **`thm:ct-upper`** (i)-(ii) (`general_theorems.tex`; = `thm:intro-radii`, `thm:ct-lower`, `gt:7.9`, `cor:fourier-radii`,
 `gt:7.12`, `thm:ce-radius`, parts (i), (ii)), proved from unconditional `ct_lower`, `ce_nonzero_neg`, `ce_radius`,
 under the single explicit hypothesis `CtUpperCEInputs` (`fct:main-ce`), proved as `ctUpperCEInputs` (`FctCeMainCE`), where the unconditional `ct_upper` is stated; the macroscopic and far stationary-phase lower bounds of `fct:warp-asymp` are proved (`fctWarpMacStmt_proved`, `fctWarpFar_proved`).

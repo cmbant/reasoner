@@ -41,7 +41,7 @@ lemma win_chi_deriv_jc :
 
 /-! ### 2. `exp(E)` window difference and `𝒮^8_0` / `𝒮^8_8` bounds -/
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 
 theorem win_E_diff_and_bounds {K4 Sw_ell : ℝ} (hK4 : 1 ≤ K4) (hSw : 1 ≤ Sw_ell) :
     ∃ (C_E C_d c₀ : ℝ), 0 ≤ C_E ∧ 0 ≤ C_d ∧ 10000 ≤ c₀ ∧ ∀ {ε c α L_lo L_hi : ℝ},

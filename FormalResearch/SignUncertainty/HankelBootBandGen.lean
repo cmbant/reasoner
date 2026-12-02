@@ -509,7 +509,7 @@ theorem hankel_window_Wt_bound_gen {U c ε T u_T R : ℝ} {f : ℝ → ℝ} (hU 
   rw [← hcosψ] at h1
   exact h1
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 /-- **Generalized `YVEnvBound`** (`teb:mellin` (2)–(3), proved) for arbitrary `-U ≤ u_T ≤ 0` (`U ≥ 3`). -/
 theorem hankel_yv_window_gen {U c ε T u_T R : ℝ} {f : ℝ → ℝ} (hU : 3 ≤ U) (hc : 1e14 ≤ c)
     (hScale : 11 * U ≤ langerScale c)

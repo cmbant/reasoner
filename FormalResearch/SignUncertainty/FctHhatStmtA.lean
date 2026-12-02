@@ -281,7 +281,7 @@ lemma one_le_three_mul_exp_neg {L : ℝ} (hL1 : L ≤ 1) : 1 ≤ 3 * Real.exp (-
   have h4' : 0 < Real.exp (-1) := Real.exp_pos _
   nlinarith only [h1', h2', h3', h4', Real.exp_pos 1]
 
-set_option maxHeartbeats 6400000 in
+set_option maxHeartbeats 800000 in
 /-- **Sharp regime A of the `ĥ` macroscopic band** (drops the `e^L` factor on `L ≤ R̃(s_a) ≤ 1`). -/
 theorem hhatStmtA_sharp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) :
     ∃ C c₀ sa : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ 0 < sa ∧ sa ≤ 1 / 10 ∧

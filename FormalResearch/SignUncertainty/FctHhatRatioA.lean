@@ -156,7 +156,7 @@ lemma hhat_Y_alg {t E w e1 e2 Δ ρ σ x y : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1
   rw [mul_pow, Real.sq_sqrt hypos.le, mul_pow, ← hD]
   nlinarith only [hx2]
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **The `ĥ` saddle modulus against the datum** (see the module docstring): relative error `1 + O(c⁻¹)` and the curvature factor `1 + Δ_curv(τ)`. -/
 theorem hhatRatioA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 16 ≤ c₀ ∧

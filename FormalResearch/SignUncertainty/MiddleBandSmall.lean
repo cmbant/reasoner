@@ -159,7 +159,7 @@ lemma rpow_half_aux {m : ℝ} (hm : 0 < m) :
   · rw [show (-(3 / 2) : ℝ) = -1 + -(1 / 2) by norm_num, Real.rpow_add hm, Real.rpow_neg_one]
   · rw [show (-(5 / 2) : ℝ) = -1 + (-1 + -(1 / 2)) by norm_num, Real.rpow_add hm, Real.rpow_add hm, Real.rpow_neg_one]
 
-set_option maxHeartbeats 6400000 in
+set_option maxHeartbeats 800000 in
 /-- **Small zone** (`0 < |u| < 3`): the hypotheses of `inner_integral_bound` near `0` for `g = 𝒟`. -/
 theorem innerDiff_small (AW : ℝ) (hAW : 1 ≤ AW) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ {L : ℝ} {τ : ℂ → ℂ}, O4NormalForm L τ → 0 < L → L ≤ 0.002 → ∀ {c ε : ℝ}, 2 ≤ c → 0 < ε → ε ≤ 0.05 → 1 / c ≤ L →

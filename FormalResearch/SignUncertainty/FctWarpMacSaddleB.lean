@@ -31,7 +31,7 @@ open FormalResearch.SignUncertainty.FctSym
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 theorem saddle_piece_A (kind : StripKernelChoice) [KernelBandFacts kind] (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0 : 0 < θ0) :
     ∃ (sA c₀ w₁ K K' K'' : ℝ) (Kρ : ℕ → ℝ), 0 < sA ∧ sA ≤ 1 / 10 ∧ 16 ≤ c₀ ∧ 0 < w₁ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
       (∀ j, 0 ≤ Kρ j) ∧

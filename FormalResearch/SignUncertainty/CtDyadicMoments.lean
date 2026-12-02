@@ -6,20 +6,20 @@ public import FormalResearch.SignUncertainty.CtDyadicTaperChart
 /-!
 # `ct:dyadic` (1), `ct:boas` Step 3 and Step 5 (e), (f): the truncation and moment fields of `BoasInputs`
 
-`constant_terms_lower.tex`, proof of `ct:boas`, Step 3 ("truncation"), Step 5 (e) `(ct:sigma-prime)`, (f) and the taper estimate
+`constant_terms_lower.tex`, proof of `ct:boas`, Step 3 ("truncation"), Step 5 (e) `(the Gaussian-step Lipschitz bound)`, (f) and the taper estimate
 `∫_{ξ(0)}^{ξ(-v₀)} w̃_R |dm| = O(c^{-29/21})` of `ct:dyadic` (1) (proof of `(ct:combined)`).  Notation as in `BoasInputs`
 (`h(L)dL = dm`, `wt = w̃`, `sf = 𝔰_far(Δ(L))`).
 
 * `boas_trunc_hi` (field `trunc_hi`, **proved, unconditional**): `∫_{L > L_far+1} w̃(1 - 𝔰_far)|h| ≤ e' ∫|h|`,
   `e' = √2 e^{-4(log c)²}` (`one_sub_sFar_le`: `1 - 𝔰_far(Δ) ≤ e'` for `Δ ≥ 2D`).
 * `boas_trunc_lo` (field `trunc_lo`): `∫_{L < L_min} w̃(1 - 𝔰_far)|h| ≤ 2V₀^{11}M_v/R^{12}` from `w̃ ≤ 2(v/R)^{12}` (`taperW_le_pow`),
-  `v ≤ V₀` below `L_min` (`V₀ ≈ v₀ = c^{4/7}`) and the first moment `∫ v|h| ≤ M_v` (`ct:dyadic` (1), `ct:half`, second inequality:
+  `v ≤ V₀` below `L_min` (`V₀ ≈ v₀ = c^{4/7}`) and the first moment `∫ v|h| ≤ M_v` (`ct:dyadic` (1), `ct:half`:
   `∫ v dm ≤ C c^{1/3}`); `trunc_lo_rate` is the exponent bookkeeping `2V₀^{11}M_v/R^{12} ≤ C c^{-29/21}` for `V₀ ≤ 2c^{4/7}`,
   `R ≥ c₁²c^{2/3}`, `M_v ≤ C_m c^{1/3}`; `ctTaper_le_pow` and `ctTaper_nonpos` supply the taper hypotheses for the concrete `ctTaper`.
-* `boas_e_moment_split` (field `e_moment`): `∫_U |h| e ≤ α_e M_v + β_e B₂` from the pointwise bounds of `(ct:Bj-pointwise)` (f)
+* `boas_e_moment_split` (field `e_moment`): `∫_U |h| e ≤ α_e M_v + β_e B₂` from the pointwise bounds of `(the pointwise block bounds)` (f)
   (`e ≤ α_e v` for `L ≤ Λ`, `e ≤ β_e` for `L > Λ`), the first moment and `B₂(R') = ∫_{L>Λ}|h|`.
 * `boas_s_moment_split` (field `s_moment`): `Σ_j s_j∫_{Q_j}|h| ≤ K₀(s₁ ∫|h| + s₂ ∫_{L ≥ L_cut}|h|)` for blocks of two classes
-  (`s_j ≤ s₁`; or `s_j ≤ s₂` with `Q_j ⊂ [L_cut, ∞)`), the aggregation of `(ct:sigma-prime)` (e).
+  (`s_j ≤ s₁`; or `s_j ≤ s₂` with `Q_j ⊂ [L_cut, ∞)`), the aggregation of `(the Gaussian-step Lipschitz bound)` (e).
 
 **Proved.**  The pointwise inputs are proved in `CtDyadicPointwise` and `CtDyadicSigma` (`ctE_moment_pointwise`: `e ≤ α_e v'` for `L ≤ Λ`,
 `e ≤ β_e` for `L > Λ`, from `τ₀ ≍ L^{1/2}`, `τ₀ ≍ e^L`; `boas_s_classes`: the two classes of `s_j`) from `TaperBand`
@@ -204,7 +204,7 @@ lemma trunc_lo_rate {c c1 Cm R V0 Mv : ℝ} (hc : 1 ≤ c) (hc1 : 0 < c1) (hR : 
 
 /-! ### `e_moment` and `s_moment` -/
 
-/-- **The field `e_moment` of `BoasInputs`** (`(ct:Bj-pointwise)` (f), the splitting at `Λ`): `∫_U |h| e ≤ α_e M_v + β_e B₂`
+/-- **The field `e_moment` of `BoasInputs`** (`(the pointwise block bounds)` (f), the splitting at `Λ`): `∫_U |h| e ≤ α_e M_v + β_e B₂`
 from `e ≤ α_e v` on `U ∩ (-∞, Λ]`, `e ≤ β_e` on `U ∩ (Λ, ∞)`, `∫_{U∩(-∞,Λ]} v|h| ≤ M_v` and `∫_{L>Λ}|h| ≤ B₂`. -/
 theorem boas_e_moment_split {h e v : ℝ → ℝ} {U : Set ℝ} {Lam αe βe Mv B2 : ℝ} (hU : MeasurableSet U)
     (hh : Integrable h) (hint : Integrable fun L => |h L| * e L)
@@ -246,7 +246,7 @@ theorem boas_e_moment_split {h e v : ℝ → ℝ} {U : Set ℝ} {Lam αe βe Mv 
       _ ≤ βe * B2 := mul_le_mul_of_nonneg_left hB2 hβ
   linarith
 
-/-- **The field `s_moment` of `BoasInputs`** (`(ct:sigma-prime)` (e)): blocks of two classes, `s_j ≤ s₁` or (`s_j ≤ s₂` and
+/-- **The field `s_moment` of `BoasInputs`** (`(the Gaussian-step Lipschitz bound)` (e)): blocks of two classes, `s_j ≤ s₁` or (`s_j ≤ s₂` and
 `Q_j ⊂ [L_cut, ∞)`), with bounded overlap `K₀`, give `Σ_j s_j ∫_{Q_j}|h| ≤ K₀(s₁ ∫|h| + s₂ ∫_{L ≥ L_cut}|h|)`. -/
 theorem boas_s_moment_split {h : ℝ → ℝ} {J : ℕ} {Q : ℕ → Set ℝ} {s : ℕ → ℝ} {K0 s1 s2 Lcut : ℝ}
     (hQ : ∀ j < J, MeasurableSet (Q j)) (hh : Integrable h) (hK0 : 0 ≤ K0) (hs1 : 0 ≤ s1) (hs2 : 0 ≤ s2)

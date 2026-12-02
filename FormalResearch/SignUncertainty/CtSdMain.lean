@@ -83,7 +83,7 @@ lemma htail_aux {rr Uh : ℝ} (hR0 : 0 < rr ^ 2) (hKU16 : kap * |Uh| ≤ (rr ^ 2
   have h5 : -(|Uh| * t) ≤ nu * Uh * t := by nlinarith
   nlinarith [mul_le_mul_of_nonneg_right h3 ht0.le, pow_pos ht0 3]
 
-set_option maxHeartbeats 16000000 in
+set_option maxHeartbeats 800000 in
 theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     ∃ th : ℝ → ℝ, AnalyticAt ℝ th 0 ∧ (∀ᶠ τ in 𝓝 (0 : ℝ), CtOuter.outerTheta ε τ = τ * th (τ ^ 2)) ∧
     ∃ s1 β0 c0 hh CK : ℝ, 0 < s1 ∧ 0 < β0 ∧ 2 ≤ c0 ∧ 0 ≤ CK ∧
@@ -164,7 +164,7 @@ theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
   have hCKa0 : 0 ≤ CKa := by rw [hCKa]; positivity
   have hCKb0 : 0 ≤ CKb := by rw [hCKb]; positivity
   have hCKc0 : 0 ≤ CKc := by rw [hCKc]; positivity
-  refine ⟨s1, β0, c0, hh, CKa + CKb + CKc, hs10, hβ0, hc0, by positivity, ?_⟩
+  refine ⟨s1, β0, c0, hh, CKa + CKb + CKc, hs10, hβ0, hc0, by linarith only [hCKa0, hCKb0, hCKc0], ?_⟩
   intro c lam β hcc hlam hlc hβ
   have hc2 : 2 ≤ c := hc0.trans hcc
   have hcpos : 0 < c := by linarith
@@ -361,8 +361,8 @@ theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     have hl4 : lam ^ 7 ≤ lam ^ 4 := pow_le_pow_of_le_one hlam.le hlam1 (by norm_num)
     have s1' : lam ^ 2 * (rr * ‖Qeps ϑ ((lam : ℂ) * (((rr ^ 2 : ℝ) : ℂ) * d6), (β : ℂ)) - ((q0c : ℝ) : ℂ)‖ *
         Real.exp (-(PhU Uh (((rr ^ 2 : ℝ) : ℂ) * d6)).im)) ≤ lam ^ 2 * (rr * Cqq * (C6e * lam ^ 6)) := by
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      exact mul_le_mul (mul_le_mul_of_nonneg_left hQq hrr.le) hexp (Real.exp_pos _).le (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (sq_nonneg lam)
+      exact mul_le_mul (mul_le_mul_of_nonneg_left hQq hrr.le) hexp (Real.exp_pos _).le (mul_nonneg hrr.le hCqq0)
     refine s1'.trans ?_
     have e : lam ^ 2 * (rr * Cqq * (C6e * lam ^ 6)) = Cqq * C6e * ((rr * lam) * lam ^ 7) := by ring
     rw [e, hCend]
@@ -427,18 +427,18 @@ theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
   have key : ∀ A B C : ℝ, A ≤ CKa * lam ^ 4 * X → B ≤ CKb * lam ^ 4 → C ≤ CKc * lam ^ 4 →
       A + B + C ≤ (CKa + CKb + CKc) * lam ^ 4 * X := by
     intro A B C hA hB hC
-    have hl40 : 0 ≤ lam ^ 4 := by positivity
-    have h2 : CKb * lam ^ 4 ≤ CKb * lam ^ 4 * X := le_mul_of_one_le_right (by positivity) hX
-    have h3 : CKc * lam ^ 4 ≤ CKc * lam ^ 4 * X := le_mul_of_one_le_right (by positivity) hX
+    have hl40 : 0 ≤ lam ^ 4 := pow_nonneg hlam.le 4
+    have h2 : CKb * lam ^ 4 ≤ CKb * lam ^ 4 * X := le_mul_of_one_le_right (mul_nonneg hCKb0 hl40) hX
+    have h3 : CKc * lam ^ 4 ≤ CKc * lam ^ 4 * X := le_mul_of_one_le_right (mul_nonneg hCKc0 hl40) hX
     nlinarith only [hA, hB, hC, h2, h3]
   have hl40 : 0 ≤ lam ^ 4 := by positivity
   have hX0 : 0 ≤ X := by linarith only [hX]
-  have hπ : 0 ≤ 1 / √π := by positivity
+  have hπ : 0 ≤ 1 / √π := one_div_nonneg.2 (Real.sqrt_nonneg _)
   apply le_trans hb
   apply key
   · -- the steepest-descent error
     have hsd : sdC CQ CE CB Cm s1 Cend (3 * s1) ‖Complex.I * (hh : ℂ)‖ ‖(psi : ℂ)‖ ≤ Sd :=
-      sdC_mono hCQ hCE hCB hCm0 hCU (by positivity) (norm_nonneg _) (norm_nonneg _)
+      sdC_mono hCQ hCE hCB hCm0 hCU (by linarith only [hs10]) (norm_nonneg _) (norm_nonneg _)
         (by rw [Complex.norm_real, Real.norm_eq_abs]; exact hpsiB)
     have hP : |1 + lam ^ 3 * (-psi * q0c - 3 / 2 * hh)| ≤ CP := by
       have h3 : lam ^ 3 ≤ 1 := pow_le_one₀ hlam.le hlam1
@@ -460,12 +460,12 @@ theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hsd hl40) hX0
     have t2 : |1 + lam ^ 3 * (-psi * q0c - 3 / 2 * hh)| * (144 * Real.exp (-((rr ^ 2) ^ 3 / 12))) ≤
         CP * (144 * (C6a * lam ^ 4)) :=
-      mul_le_mul hP (mul_le_mul_of_nonneg_left hEb (by norm_num)) (by positivity) hCP0
+      mul_le_mul hP (mul_le_mul_of_nonneg_left hEb (by norm_num)) (mul_nonneg (by norm_num) (Real.exp_pos _).le) hCP0
     have t3 : lam ^ 2 * |q0c| * (288 * Real.exp (-((rr ^ 2) ^ 3 / 12))) ≤ |q0c| * (288 * (C6a * lam ^ 4)) := by
       have h1 : 288 * Real.exp (-((rr ^ 2) ^ 3 / 12)) ≤ 288 * (C6a * lam ^ 4) :=
         mul_le_mul_of_nonneg_left hEb (by norm_num)
       calc lam ^ 2 * |q0c| * (288 * Real.exp (-((rr ^ 2) ^ 3 / 12))) ≤ 1 * |q0c| * (288 * Real.exp (-((rr ^ 2) ^ 3 / 12))) :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hl2 (abs_nonneg _)) (by positivity)
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hl2 (abs_nonneg _)) (mul_nonneg (by norm_num) (Real.exp_pos _).le)
         _ ≤ |q0c| * (288 * (C6a * lam ^ 4)) := by
             rw [one_mul]; exact mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
     have hAX : lam ^ 4 ≤ lam ^ 4 * X := le_mul_of_one_le_right hl40 hX
@@ -474,10 +474,10 @@ theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
         lam ^ 2 * |q0c| * (288 * Real.exp (-((rr ^ 2) ^ 3 / 12))) ≤
         (Sd + CP * 144 * C6a + |q0c| * 288 * C6a) * lam ^ 4 * X := by
       have u2 : CP * (144 * (C6a * lam ^ 4)) ≤ CP * 144 * C6a * (lam ^ 4 * X) := by
-        have := mul_le_mul_of_nonneg_left hAX (by positivity : 0 ≤ CP * 144 * C6a)
+        have := mul_le_mul_of_nonneg_left hAX (mul_nonneg (mul_nonneg hCP0 (by norm_num : (0:ℝ) ≤ 144)) hC6a0)
         linarith only [this]
       have u3 : |q0c| * (288 * (C6a * lam ^ 4)) ≤ |q0c| * 288 * C6a * (lam ^ 4 * X) := by
-        have := mul_le_mul_of_nonneg_left hAX (by positivity : 0 ≤ |q0c| * 288 * C6a)
+        have := mul_le_mul_of_nonneg_left hAX (mul_nonneg (mul_nonneg (abs_nonneg q0c) (by norm_num : (0:ℝ) ≤ 288)) hC6a0)
         linarith only [this]
       nlinarith only [t1, t2, t3, u2, u3]
     rw [hCKa]
@@ -499,11 +499,11 @@ theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
         (16 * Cg + 1024 * Cg) * (C6a * lam ^ 4) :=
       mul_le_mul (add_le_add hb1 hb2) hE4b hE40 (by positivity)
     have hb5 : (16 * Cg + 1024 * Cg) * (C6a * lam ^ 4) ≤ (16 * (2 * Cb0) + 1024 * (2 * Cb0)) * (C6a * lam ^ 4) :=
-      mul_le_mul_of_nonneg_right (by linarith only [hCg]) (by positivity)
+      mul_le_mul_of_nonneg_right (by linarith only [hCg]) (mul_nonneg hC6a0 hl40)
     have hb6 : 320000 * Cg * (lam ^ 4 / s1 ^ 4) ≤ 320000 * (2 * Cb0) / s1 ^ 4 * lam ^ 4 := by
       have : 320000 * Cg * (lam ^ 4 / s1 ^ 4) = 320000 * Cg / s1 ^ 4 * lam ^ 4 := by ring
       rw [this]
-      exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (by linarith only [hCg]) (by positivity)) hl40
+      exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (by linarith only [hCg]) (pow_nonneg hs10.le 4)) hl40
     rw [hCKb]
     calc _ ≤ (1 / √π) * ((16 * (2 * Cb0) + 1024 * (2 * Cb0)) * (C6a * lam ^ 4) + 320000 * (2 * Cb0) / s1 ^ 4 * lam ^ 4) :=
           mul_le_mul_of_nonneg_left (by linarith only [hb3, hb4, hb5, hb6]) hπ
@@ -536,7 +536,7 @@ theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
           (Real.sqrt c * lam ^ 2) * (CKc * lam ^ 4) := by rw [hCKc]; ring
       rw [e]
       calc (Real.sqrt c * lam ^ 2) * (CKc * lam ^ 4) ≤ 1 * (CKc * lam ^ 4) :=
-            mul_le_mul_of_nonneg_right hsqc (by positivity)
+            mul_le_mul_of_nonneg_right hsqc (mul_nonneg hCKc0 hl40)
         _ = _ := one_mul _
     exact le_trans (mul_le_mul_of_nonneg_left hmain (by positivity)) hfin
 

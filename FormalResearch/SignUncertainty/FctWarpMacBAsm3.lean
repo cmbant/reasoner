@@ -23,7 +23,7 @@ open scoped Real
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 theorem mac_assembleB {c n A α L L1 u s Cm η KT κ L0 T Qs R warp : ℝ} (hc : 16 ≤ c) (hA : 0 < A)
     (hα : α = A * (π * Real.sqrt π) / 12) (hα0 : 0 < α) (hn0 : 0 < n) (hn2 : n ≤ 2) (hL0 : 0 < L0) (hL : L0 ≤ L)
     (hLc : L ≤ 1 / 4 * Real.log c) (hm : L / 2 ≤ L - L1) (hu : L / 2 ≤ u)

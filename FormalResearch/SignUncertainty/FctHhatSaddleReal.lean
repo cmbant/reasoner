@@ -114,7 +114,7 @@ lemma symW_window {ψ : ℝ → ℝ} {K : ℕ → ℝ} {w₁ : ℝ} (hw₁ : 0 �
           (mul_nonneg hK (by nlinarith only [hw₁, sq_nonneg s]))
     _ = (s ^ 2 + w₁) * (2 * K j * (4 / 3) ^ j) * (s ^ j)⁻¹ := by ring
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **Symbol bounds of the relative real-amplitude deviation of `ĥ` on the saddle window** (see the module docstring). -/
 theorem hhatPsi_dev : ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 16 ≤ c₀ ∧
     ∀ {K4 c α s : ℝ}, 1 ≤ K4 → c₀ ≤ c →

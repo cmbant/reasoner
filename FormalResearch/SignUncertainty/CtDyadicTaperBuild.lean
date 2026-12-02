@@ -5,9 +5,9 @@ public import FormalResearch.SignUncertainty.CtDyadicChartReal
 public import FormalResearch.SignUncertainty.CtDyadicUhat
 
 /-!
-# `ct:dyadic` (4), `ct:taper-harnack` (c): the chart facts `TaperChartInputs` for the concrete objects
+# `ct:dyadic` (4), the taper Harnack bounds (c): the chart facts `TaperChartInputs` for the concrete objects
 
-`constant_terms_lower.tex`, `ct:dyadic` (4) and `ct:taper-harnack` (c): for the Lean Langer chart `hankelXi` and the concrete
+`constant_terms_lower.tex`, `ct:dyadic` (4) and the taper Harnack bounds (c): for the Lean Langer chart `hankelXi` and the concrete
 `û = ctUhat`, `ctTaperV ε c L = -û(ũ(ξ(L)))`, `R' = -φ_c(-R)`, `Λ = L(ξ(-R'))`:
 
 * `ctUtildeXi_band`: for `0 ≤ L ≤ log(π²ξ(-r))`, `r ≤ A`: `ũ(ξ(L)) = -K g(L)` with `K g(L) ≤ r` (`g(L) = -y(e^L - 1)`);
@@ -121,7 +121,7 @@ lemma one_le_log_of_three_le {c : ℝ} (hc : 3 ≤ c) : 1 ≤ Real.log c := by
 
 /-- **The taper band**: `TaperChartInputs` together with the comparison `v' ≤ v ≤ v' + 1/2` of the Langer band variable
 `v'(L) = -ũ(ξ(L)) = K g(L)` (`ctVprime`) with `v(L) = -û(-v')` on `0 < L ≤ Λ` (`ψ_ε < 0` and `λM ≤ 1/2`), `v' ≤ R' ≤ R`, and
-`R - 1/2 ≤ R' ≤ R`, `e^Λ - 1 ≤ 5·10⁻⁴` and `R' ≤ 1.0025 K Λ` (so `Λ ≳ R/c^{2/3}`).  This is what the pointwise estimates of `ct:Bj-pointwise` (f) use. -/
+`R - 1/2 ≤ R' ≤ R`, `e^Λ - 1 ≤ 5·10⁻⁴` and `R' ≤ 1.0025 K Λ` (so `Λ ≳ R/c^{2/3}`).  This is what the pointwise estimates of the pointwise block bounds (f) use. -/
 structure TaperBand (ε c R : ℝ) : Prop where
   inputs : TaperChartInputs ε c R 2
   vp_le_v : ∀ L, 0 < L → L ≤ ctTaperLam ε c R → ctVprime c L ≤ ctTaperV ε c L
@@ -132,7 +132,7 @@ structure TaperBand (ε c R : ℝ) : Prop where
   Lam_le_small : Real.exp (ctTaperLam ε c R) - 1 ≤ 5e-4
   Rprime_le_Lam : ctRprime ε c R ≤ 1.0025 * langerScale c * ctTaperLam ε c R
 
-/-- **`TaperBand` from the `ψ_ε`-window** (`ct:dyadic` (4), `ct:taper-harnack` (c), first half), with `A_v = 2`.
+/-- **`TaperBand` from the `ψ_ε`-window** (`ct:dyadic` (4), the taper Harnack bounds (c), first half), with `A_v = 2`.
 Hypotheses: the window facts of `ctPsi_window` (`PsiWin ε ρ M`: `ψ_ε < 0`, `|ψ_ε|, |ψ_ε'| ≤ M` on `(-ρ, 0)`), `c ≥ 3`,
 `2M ≤ c`, `λM ≤ 1/2` (`λ = 2^{-2/3}c^{-1/3}`), `1 ≤ R`, `[-R, 0)` inside the window (`μ R < ρ`, `μ = 2^{2/3}c^{-2/3}`) and in the
 Langer disc (`R ≤ A`).  Unconditional: `ctPhi` is inverted on the window domain `ctPhiDom`, where `û` is injective. -/
@@ -284,7 +284,7 @@ lemma rpow_third_ge {c M : ℝ} (hM : 0 ≤ M) (hc : (2 * M + 1) ^ 3 ≤ c) : 2 
 
 /-- **`TaperBand` (hence `TaperChartInputs ε c R 2`) in the paper's regime** (`ct:dyadic` (4), `ct:cfu`): there are `ρ₁ > 0` and
 `c₀ ≥ 3` (the paper's "`c` large" and "`c₁` small": `R ≤ 4c₁²c^{2/3}` with `4c₁² ≤ ρ₁`) such that for `c ≥ c₀` and every radius
-`1 ≤ R ≤ ρ₁ c^{2/3}`, the concrete taper `v = -û∘ũ∘ξ` satisfies the chart inputs of `ct:taper-harnack` (c) with `A_v = 2`, .
+`1 ≤ R ≤ ρ₁ c^{2/3}`, the concrete taper `v = -û∘ũ∘ξ` satisfies the chart inputs of the taper Harnack bounds (c) with `A_v = 2`, .
 Unconditional (`ctPhi` is inverted on the window domain `ctPhiDom`, where `û` is injective, `ctUhat_injOn_dom`). -/
 theorem taperBand {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     ∃ ρ₁ c₀ : ℝ, 0 < ρ₁ ∧ 3 ≤ c₀ ∧ ∀ c : ℝ, c₀ ≤ c → ∀ R : ℝ, 1 ≤ R → R ≤ ρ₁ * c ^ (2 / 3 : ℝ) →
@@ -334,7 +334,7 @@ theorem taperBand {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     nlinarith
   exact (taperBand_of_window hW hc3 hcM hlam hR1 hRw hRA)
 
-/-- **The chart inputs of the taper** (`ct:taper-harnack` (c)): `TaperChartInputs ε c R 2` for the concrete `ctTaperV`, `ctRprime`,
+/-- **The chart inputs of the taper** (the taper Harnack bounds (c)): `TaperChartInputs ε c R 2` for the concrete `ctTaperV`, `ctRprime`,
 `ctTaperLam`, in the regime of `taperBand`; unconditional. -/
 theorem taperChartInputs {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     ∃ ρ₁ c₀ : ℝ, 0 < ρ₁ ∧ 3 ≤ c₀ ∧ ∀ c : ℝ, c₀ ≤ c → ∀ R : ℝ, 1 ≤ R → R ≤ ρ₁ * c ^ (2 / 3 : ℝ) →

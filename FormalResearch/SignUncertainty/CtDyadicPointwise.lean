@@ -7,7 +7,7 @@ public import FormalResearch.SignUncertainty.CtBoasPointwise
 public import FormalResearch.SignUncertainty.FctCuspEdgeIbp
 
 /-!
-# `ct:Bj-pointwise` (f): the pointwise bounds on `e(L)`, from the `τ₀`-asymptotics
+# the pointwise block bounds (f): the pointwise bounds on `e(L)`, from the `τ₀`-asymptotics
 
 `constant_terms_lower.tex`, proof of `ct:boas` Step 5 (f): `e(L) = w̃(L)[c(1+τ²)W²/τ + W/τ + W/ℓ]` (`boasE c wt`), `τ = τ₀(L)`
 (`tau0`, `m(τ₀) = L`), `W = N/(cτ)`, `N² = 10⁶(1+L) log c`, `ℓ = min(L, 1)`.  The two hypotheses of `boas_e_moment_split` (field
@@ -172,7 +172,7 @@ lemma pow_aux {X R : ℝ} (hX : 1 ≤ X) (hXR : X ≤ R) :
     _ ≤ 4096 * a ^ 2 * t ^ 5 * t ^ 19 := this
     _ = 4096 * a ^ 2 * t ^ 24 := by ring
 
-/-- **`ct:Bj-pointwise` (f), `L ≤ Λ`**: for `0 < L ≤ Λ` with `v'(L) = -ũ(ξ(L)) ≥ 1`,
+/-- **the pointwise block bounds (f), `L ≤ Λ`**: for `0 < L ≤ Λ` with `v'(L) = -ũ(ξ(L)) ≥ 1`,
 `e(L) ≤ α_e v'(L)`, `α_e = C_e log c/(R²√R)`, `C_e = 2·10¹¹ P`, `P = ((1.0025κ)³)^{1/2}` (`κ = langerKappa`).  With `R ≍ c^{2/3}`,
 `α_e ≍ c^{-5/3} log c`.  (The condition `v' ≥ 1` is the paper's `L ≥ ½L_min`, where `v' ≥ c^{1/2}`.) -/
 theorem ctE_small {ε c R : ℝ} (hB : TaperBand ε c R) (hc3 : 3 ≤ c) {L : ℝ} (hL : 0 < L)
@@ -335,7 +335,7 @@ lemma ctTaper_eq_one_of_gt {ε c R A : ℝ} (I : TaperChartInputs ε c R A) {L :
   rw [if_neg (not_le.2 (I.Lam_pos.trans hL)), if_neg (not_le.2 hL)]
   exact taperW_of_ge I.R_pos le_rfl
 
-/-- **`ct:Bj-pointwise` (f), `L > Λ`**: for `0 < Λ₀ ≤ Λ` (`Λ₀ ≤ 1` automatic as `Λ ≤ 5·10⁻⁴`) and `L > Λ`,
+/-- **the pointwise block bounds (f), `L > Λ`**: for `0 < Λ₀ ≤ Λ` (`Λ₀ ≤ 1` automatic as `Λ ≤ 5·10⁻⁴`) and `L > Λ`,
 `e(L) ≤ β_e = 7·10⁷ log c/(c Λ₀^{3/2})` (`w̃ = 1`; `e = O(log c/c)` with `Λ₀ ≍ 1`, `ctTaperLam_ge`). -/
 theorem ctE_large {ε c R : ℝ} (hB : TaperBand ε c R) (hc3 : 3 ≤ c) {Λ₀ : ℝ} (hΛ0 : 0 < Λ₀)
     (hΛ : Λ₀ ≤ ctTaperLam ε c R) {L : ℝ} (hL : ctTaperLam ε c R < L) :
@@ -346,7 +346,7 @@ theorem ctE_large {ε c R : ℝ} (hB : TaperBand ε c R) (hc3 : 3 ≤ c) {Λ₀ 
   rw [boasE_eq, ctTaper_eq_one_of_gt hB.inputs hL, one_mul]
   exact boasBracket_large hc3 hΛ0 hΛ1 (hΛ.trans hL.le)
 
-/-- **`Λ ≍ 1`** (`ct:Bj-pointwise` notation): `r₁ c^{2/3} ≤ R` and `1 ≤ R` give `Λ ≥ r₁/(2.01 κ)`
+/-- **`Λ ≍ 1`** (the pointwise block bounds notation): `r₁ c^{2/3} ≤ R` and `1 ≤ R` give `Λ ≥ r₁/(2.01 κ)`
 (`R' ≥ R - 1/2 ≥ R/2`, `R' ≤ 1.0025 K Λ`, `K = c^{2/3}κ`). -/
 theorem ctTaperLam_ge {ε c R : ℝ} (hB : TaperBand ε c R) (hc : 0 < c) (hR1 : 1 ≤ R) {r₁ : ℝ}
     (hR : r₁ * c ^ (2 / 3 : ℝ) ≤ R) : r₁ / (2.01 * langerKappa) ≤ ctTaperLam ε c R := by

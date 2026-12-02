@@ -51,7 +51,7 @@ lemma liftEps_rpow_15 {c : ℝ} (hc : 0 < c) : liftEps c ^ (15 / 2 : ℝ) = c ^ 
   unfold liftEps
   rw [← Real.rpow_mul hc.le]; norm_num
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **`GT.2a` (`cegt:GT2a`), the middle transfer for the lift of an Airy seed.** -/
 theorem middle_transfer {ϑ : ℝ → ℝ} {K1 K2 : ℝ} (hϑ : Prof ϑ K1 K2) (AW : ℝ) (hAW : 1 ≤ AW) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {X : ℝ → ℝ} {δ₀ : ℝ} {m : ℕ} {c ξ L : ℝ} {τ : ℂ → ℂ} {W1 W2 W3 : ℝ → ℂ},

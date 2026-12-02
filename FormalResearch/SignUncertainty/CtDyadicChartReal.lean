@@ -5,14 +5,14 @@ public import FormalResearch.SignUncertainty.CtDyadicTaperChart
 public import FormalResearch.SignUncertainty.HankelBandChart
 
 /-!
-# `ct:dyadic` (4): the real Langer chart in the band variable `L` (`ct:langer-inv`, `ct:taper-harnack` (c))
+# `ct:dyadic` (4): the real Langer chart in the band variable `L` (`ct:langer-inv`, the taper Harnack bounds (c))
 
 For the Lean Hankel chart `hankelXi` (series-built, `HankelBandChart`) the Langer variable of the band is explicit in `L`:
 `ũ(ξ(L)) = K·y(e^L - 1)`, `K = langerScale c = c^{2/3}κ`, `y(w) = Re chartY etaC w` (`ctYR`), because `π²ξ(x) - 1 = w` and
 `y(w) = x/K` (`hankelBandU_hankelXi`).  Hence the band variable `v'(L) = -ũ(ξ(L))` is `K·g(L)`, `g(L) = -y(e^L - 1)`
 (`ctChartG`), a `c`-independent function with `g(L) ≍ L` and `L g'(L) ≤ 1.01 g(L)` on `0 < L ≤ log(1 + 5·10⁻⁴)`
 (`ctChartG_bounds`, `ctChartG_deriv_bounds`): this is the chart half of the logarithmic-derivative bound
-`L ∂_L log v ≤ A_v` of `ct:taper-harnack` (c) (the paper's `L ∂_L log v' = (2/3)ϑ(τ₀)` with `ϑ ∈ [1, 3/2]`; on the Lean
+`L ∂_L log v ≤ A_v` of the taper Harnack bounds (c) (the paper's `L ∂_L log v' = (2/3)ϑ(τ₀)` with `ϑ ∈ [1, 3/2]`; on the Lean
 chart disc `L ≤ 5·10⁻⁴` the constant is `1.01`).
 
 * `ctUtildeXi_eq_hankelBandU`: `ũ(ξ) = hankelBandU c ξ` whenever `ξ` is in the image `hankelXi '' [-A, 0]` (no injectivity of
@@ -176,7 +176,7 @@ lemma ctChartG_deriv_bounds {L : ℝ} (hL0 : 0 ≤ L) (hL : Real.exp L - 1 ≤ 5
   have he := Real.exp_pos L
   constructor <;> nlinarith
 
-/-- **`L g'(L) ≤ 1.01 g(L)`** (the chart half of `L ∂_L log v ≤ A_v`, `ct:taper-harnack` (c)). -/
+/-- **`L g'(L) ≤ 1.01 g(L)`** (the chart half of `L ∂_L log v ≤ A_v`, the taper Harnack bounds (c)). -/
 lemma ctChartG_log_deriv {L : ℝ} (hL0 : 0 < L) (hL : Real.exp L - 1 ≤ 5e-4) :
     L * (-(ctYRD (Real.exp L - 1)) * Real.exp L) ≤ 1.01 * ctChartG L := by
   have hb := ctChartG_bounds hL0.le hL

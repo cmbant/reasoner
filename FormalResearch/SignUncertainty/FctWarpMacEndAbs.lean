@@ -27,7 +27,7 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.Fct
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **Abstract endpoint-cut comparison** (see the module docstring). -/
 theorem macEnd_cut_abstract (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k) :
     ∃ Cs : ℝ, 0 ≤ Cs ∧

@@ -60,7 +60,7 @@ lemma ratio_assembly {S Zs Zt Ms u Mp R ex1 ex2 d1 Ns Nt X V : ℝ} (hS : 0 ≤ 
       ≤ (S * Zt * (Real.sqrt u)⁻¹ * ex2 * d1 * Nt) * (1 + 2 * |ℓ|) := mul_le_mul_of_nonneg_left h1 hRHS
     _ = _ := by ring
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 theorem macRatioA (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     ∃ C s₀ c₀ : ℝ, 0 ≤ C ∧ 0 < s₀ ∧ s₀ ≤ 1 / 10 ∧ 16 ≤ c₀ ∧
       ∀ {ε c α L1 s u τ R' : ℝ}, kindEps kind ε → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
