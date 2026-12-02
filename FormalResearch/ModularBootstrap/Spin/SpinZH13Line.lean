@@ -70,13 +70,7 @@ lemma re_inv_nonneg {z : ℂ} (hz : 0 < z.re) : 0 ≤ (1 / z).re := by
 /-- `|1 - q| <= min(2, 2 pi/|z|)`, `q = e^{-2 pi/z}`, `Re z > 0`. -/
 lemma norm_one_sub_q_le {z : ℂ} (hz : 0 < z.re) :
     ‖1 - cexp (-(2 * π) / z)‖ ≤ min 2 (2 * π / ‖z‖) := by
-  have hq : ‖cexp (-(2 * π) / z)‖ ≤ 1 := by
-    rw [Complex.norm_exp]
-    refine Real.exp_le_one_iff.mpr ?_
-    rw [show -(2 * π : ℂ) / z = ((-(2 * π) : ℝ) : ℂ) * (1 / z) by push_cast; ring,
-      Complex.re_ofReal_mul]
-    have := re_inv_nonneg hz
-    nlinarith [Real.pi_pos]
+  have hq : ‖cexp (-(2 * π) / z)‖ ≤ 1 := bromG_norm_exp_le_one hz
   refine le_min ?_ ?_
   · calc ‖1 - cexp (-(2 * π) / z)‖ ≤ ‖(1 : ℂ)‖ + ‖cexp (-(2 * π) / z)‖ := norm_sub_le _ _
       _ ≤ 2 := by simp; linarith
@@ -305,14 +299,7 @@ lemma cexp_eq_qRT {ρ v : ℝ} (u : ℝ) (hρ : 0 < ρ) (hv : 0 < v) (Y : ℝ) :
     rw [Real.cos_arctan, hsq]; field_simp
   have hsin : Real.sin (Real.arctan (Y / v)) = Y / s := by
     rw [Real.sin_arctan, hsq]; field_simp
-  have e : cexp (-(Real.arctan (Y / v) : ℂ) * I) =
-      (Real.cos (Real.arctan (Y / v)) : ℂ) - (Real.sin (Real.arctan (Y / v)) : ℂ) * I := by
-    rw [show -(Real.arctan (Y / v) : ℂ) * I = ((-Real.arctan (Y / v) : ℝ) : ℂ) * I by
-      push_cast; ring, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
-      Real.cos_neg, Real.sin_neg]
-    push_cast
-    ring
-  rw [e, hcos, hsin]
+  rw [cexp_neg_mul_I, hcos, hsin]
   have hvY : (v : ℂ) + (Y : ℂ) * I ≠ 0 := by
     intro h
     have := congrArg Complex.re h

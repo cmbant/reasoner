@@ -131,18 +131,20 @@ lemma summable_norm_multCoeff {a : ℝ} (ha : 0 ≤ a) (K : ℕ) (g : ℕ → �
   exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hb
     ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_right _)
 
+/-- `e^{-i theta} = cos theta - i sin theta`. -/
+lemma cexp_neg_mul_I (θ : ℝ) : cexp (-(θ : ℂ) * I) = (Real.cos θ : ℂ) - (Real.sin θ : ℂ) * I := by
+  rw [show -(θ : ℂ) * I = ((-θ : ℝ) : ℂ) * I by push_cast; ring, Complex.exp_mul_I,
+    ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_neg, Real.sin_neg]
+  push_cast
+  ring
+
 /-- `|q_{r,theta}| <= 1` for `r >= 0`, `|theta| < pi/2`, `v > 0`. -/
 lemma norm_qRT_le_one {u v r θ : ℝ} (hv : 0 < v) (hr : 0 ≤ r) (hθ : -(π / 2) < θ) (hθ' : θ < π / 2) :
     ‖qRT u v r θ‖ ≤ 1 := by
   unfold qRT
   rw [Complex.norm_exp, Real.exp_le_one_iff]
   have hcos : 0 ≤ Real.cos θ := Real.cos_nonneg_of_mem_Icc ⟨hθ.le, hθ'.le⟩
-  have e : cexp (-(θ : ℂ) * I) = (Real.cos θ : ℂ) - (Real.sin θ : ℂ) * I := by
-    rw [show -(θ : ℂ) * I = ((-θ : ℝ) : ℂ) * I by push_cast; ring, Complex.exp_mul_I,
-      ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_neg, Real.sin_neg]
-    push_cast
-    ring
-  rw [e]
+  rw [cexp_neg_mul_I θ]
   simp only [Complex.neg_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.sub_re,
     Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero, zero_mul]
   have : 0 ≤ (u ^ 2 + 1 / 4) / v * r * Real.cos θ * Real.cos θ := by positivity
