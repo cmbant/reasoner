@@ -1171,6 +1171,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZH13Core
 public import FormalResearch.ModularBootstrap.Spin.SpinZH13Setup
 public import FormalResearch.ModularBootstrap.Spin.SpinZH13Line
 public import FormalResearch.ModularBootstrap.Spin.SpinZEqH13
+public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichExpBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
