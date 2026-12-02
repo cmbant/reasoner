@@ -3,6 +3,7 @@ module
 public import FormalResearch.SignUncertainty.FctCeNeghMac
 public import FormalResearch.SignUncertainty.FctCeOriginAssemble
 public import FormalResearch.SignUncertainty.FctCeAssemblySplit
+public import FormalResearch.SignUncertainty.FctCePreEdge
 
 /-!
 # `main_ce` from `ĥ_c ≥ 0`
@@ -28,5 +29,14 @@ theorem ctUpperCEInputs_of_hhatPos {χ : ℝ → ℝ} (hχ : IsCutoff χ) (hP : 
 /-- info: 'FormalResearch.SignUncertainty.ctUpperCEInputs_of_hhatPos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.ctUpperCEInputs_of_hhatPos
+
+/-- **`main_ce`, unconditional** (`thm:ct-upper`, Cohn–Elkies input): `CtUpperCEInputs` holds, from
+`ctUpperCEInputs_of_hhatPos` at the cutoff `fctChi` and `ceHhatPos_proved` (`ĥ_c ≥ 0`: Propositions FCT.8 and FCT.9). -/
+theorem ctUpperCEInputs : CtUpperCEInputs :=
+  ctUpperCEInputs_of_hhatPos fctChi_isCutoff (ceHhatPos_proved fctChi_isCutoff)
+
+/-- info: 'FormalResearch.SignUncertainty.ctUpperCEInputs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.ctUpperCEInputs
 
 end FormalResearch.SignUncertainty
