@@ -849,6 +849,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPBudget2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPBudget3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinalI1
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinal
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinal2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
