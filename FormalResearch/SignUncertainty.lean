@@ -862,6 +862,7 @@ public import FormalResearch.SignUncertainty.FctCeOriginHatG
 public import FormalResearch.SignUncertainty.FctCeOriginHatP1
 public import FormalResearch.SignUncertainty.FctCeOriginHatMass
 public import FormalResearch.SignUncertainty.FctCeOriginAssemble
+public import FormalResearch.SignUncertainty.FctCeMainCE
 public import FormalResearch.SignUncertainty.FctBhatInv
 public import FormalResearch.SignUncertainty.FctCeHhatPos
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
