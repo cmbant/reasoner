@@ -84,7 +84,7 @@ lemma macRight_arith {c s L r : ℝ} (hc : 1 ≤ c) (hτs : c ^ (-(1 / 4 : ℝ))
     _ ≤ 10 ^ 81 * c ^ (-(3 / 2 : ℝ)) := by
         rw [h8]; exact mul_le_mul_of_nonneg_left h7 (by positivity)
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 theorem macRight (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (adm : ℝ → ℝ → ℝ → ℝ → Prop) (hamp : EdgeAmpFamily kind 81 adm amp) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 48) (Kρ : ℕ → ℝ)
     (hKρ : ∀ j, 0 ≤ Kρ j) (KL : ℝ) :
     ∃ C sB c₀ : ℝ, 0 ≤ C ∧ 0 < sB ∧ sB ≤ 1 / 10 ∧ 16 ≤ c₀ ∧
