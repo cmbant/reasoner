@@ -83,7 +83,7 @@ lemma htail_aux {rr Uh : ℝ} (hR0 : 0 < rr ^ 2) (hKU16 : kap * |Uh| ≤ (rr ^ 2
   have h5 : -(|Uh| * t) ≤ nu * Uh * t := by nlinarith
   nlinarith [mul_le_mul_of_nonneg_right h3 ht0.le, pow_pos ht0 3]
 
-set_option maxHeartbeats 16000000 in
+set_option maxHeartbeats 4000000 in
 theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     ∃ th : ℝ → ℝ, AnalyticAt ℝ th 0 ∧ (∀ᶠ τ in 𝓝 (0 : ℝ), CtOuter.outerTheta ε τ = τ * th (τ ^ 2)) ∧
     ∃ s1 β0 c0 hh CK : ℝ, 0 < s1 ∧ 0 < β0 ∧ 2 ≤ c0 ∧ 0 ≤ CK ∧
