@@ -54,7 +54,7 @@ lemma sq_exp_le {b x : ℝ} (hb : 0 < b) (hx : 0 ≤ x) : (1 + x) ^ 2 * Real.exp
         nlinarith [mul_le_mul_of_nonneg_left e1 this]
     _ = 2 + 64 / b ^ 2 := by ring
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 theorem bump_refl_density {b α β : ℝ} (hb : 0 < b) (hβ : 3 / 2 ≤ β) (K : ℕ → ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (B : ℝ → ℝ) (δ M c ξ : ℝ), 0 < δ → δ ≤ 1 → b * δ ≤ 1 → 0 ≤ M → 2 ≤ c → 1 ≤ c * δ → 0 < ξ →
       BumpProfile b δ M α β K B →
