@@ -61,32 +61,20 @@ This route avoids `ctl:dyadic`, `teb:quant_c1_near`, second-order Cardy/Hankel (
           ‖kernelH prob c b / hankelLeading prob c b - 1‖ ≤ C / c)
   ```
 
-- **A5 — NEW (`GeneralWeight/LeadingDualId.lean`; paper: `cts:dual-id`, `ctu:strip`(2))**:
-  Leading general-weight Cauchy dual identity without `a_2^{(w,Q)}` or `K_{edge,1}^\varepsilon`, with remainder `O_{w,Q}(c^{-1/2} log c)` at `ε = c^{-2}`.
-  Target Lean statement:
-  ```lean
-  theorem generalWeight_leading_dual_id (prob : FixedWeightProblem) (hw : 1 ≤ prob.w)
-      (Gout : ℂ → ℂ) (hGout : Gout = GoutWA ...) :
-      ∃ c0 C : ℝ, 0 < c0 ∧ 0 < C ∧ ∀ {c T : ℝ} {g : ℝ → ℝ},
-        c0 ≤ c → prob.IsWeaklyFeasible (c / 12) T g →
-        |prob.gVac (c / 12) g / (2 * π * prob.cardyNorm (c / 12) g) +
-          dualEdgeIntegral prob Gout c (c ^ (-2 : ℝ)) g| ≤
-            C * c ^ (-(1 / 2 : ℝ)) * Real.log c
-  ```
+- **A5 — PROVED (`GeneralWeight/LeadingDualId.lean`; paper: `cts:dual-id`, `ctu:strip`(2))**:
+  `generalWeight_leading_dual_id_eps`: for weakly feasible `g`, `|∫_{t > c ξ_*²/3} (g V / M) lowerSc (GoutWA w A) c (√(3t/c)) +
+  ∫_{t' > c (ξ_*/2)²/3} (g V / M) gwKedgeEps w A c (c^{-2}) (√(3t'/c))| ≤ C c^{-1/2} log c` (`A = nullAmp prob`); general `ε` in
+  `generalWeight_leading_dual_id` (`C (c^{-1} + c^{-1/2} log(2/ε))`). The dual identity has no vacuum term: `gVac` enters only
+  when it is combined with the crossing equation in A7 (`cts:combined`).
 
-- **A6 — NEW (`GeneralWeight/CoarseCfuOuter.lean`; paper: `cts:kedge-local`, `cts:kedge-outer`, `cts:theta-cfu-match`)**:
-  Coarse local CFU `K_edge^{ε,(w,Q)}(x'; c) = -π (Ai Bi)'(û) + O_{w,Q}(c^{-1/2})` on `|ũ| ≤ 4 c_1^2 c^{2/3}`, matched outer region `[x(φ_c(-R)), ξ_* + δ_0]`, and fixed-`δ_0` stationary phase beyond.
-  Target Lean statement:
-  ```lean
-  theorem generalWeight_coarse_cfu_outer (prob : FixedWeightProblem) (hw : 1 ≤ prob.w)
-      (Gout : ℂ → ℂ) {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
-      (hchart : LowerChart c0 γ0 c1 phi uhat) :
-      ∃ cc C : ℝ, 0 < cc ∧ 0 < C ∧ ∀ {c : ℝ}, cc ≤ c →
-        (∀ x' : ℝ, |uTilde c x'| ≤ 4 * c1 ^ 2 * c ^ (2 / 3 : ℝ) →
-          |KedgeEps prob Gout c (c ^ (-2 : ℝ)) x' + π * airyAiBiDeriv (uhat c x')| ≤ C * c ^ (-(1 / 2 : ℝ))) ∧
-        (∀ R : ℝ, MesoscopicRadiusRange c R → ∀ x' : ℝ, xOfU c (phi c (-R)).re ≤ x' →
-          |KedgeEps prob Gout c (c ^ (-2 : ℝ)) x' - lowerOuterMain Gout c x'| ≤ C * c ^ (-(1 / 2 : ℝ)))
-  ```
+- **A6 — A6.1 PROVED, A6.2–A6.3 OPEN** (paper: `cts:Kedge-signed`, `cts:Kedge-outer`, `cts:theta-cfu-match`):
+  - A6.1 (`GeneralWeight/KedgeOuter.lean`, `generalWeight_kedge_outer_of_delta`): for each `δ > 0`, `gwKedgeEps` equals
+    `lowerWeps ε (lowerY x') sin(lowerThetaEps (GoutWA w A) ε (lowerY x') - 2π c N(x'))` up to `C/c` on `x' ≥ ξ_* + δ`,
+    by parameterising `virasoro_kedge_outer_kernel_asymp` (weight phase and null-amplitude phase are `O((1+v)^{-2})`).
+  - A6.2–A6.3 (`GeneralWeight/CoarseCfuOuter.lean`, open): coarse local CFU `gwKedgeEps … = -π (Ai Bi)'(û) + O(c^{-1/2})` on the
+    mesoscopic band, and agreement with `lowerSc (GoutWA w A) c` up to `O(c^{-1/2})` on the matched window `[ξ_* + c^{-2/3} R_0, ξ_* + δ_0]`,
+    reusing the `(w,Q)`-independent CFU coordinates of `FiveTerm/LowerKedgeCfu.lean` and the saddle deformation of
+    `LowerKedgeSaddle.lean`, with `virThetaOutC` replaced by the general outer phase (`goutWA_log_taylor`).
 
 - **A7 — NEW (`GeneralWeight/MesoscopicCombined.lean`; paper: `cts:combined`)**:
   Mesoscopic combined dual identity at `R ∈ MesoscopicRadiusRange c` and `v_0 = c^{1/3}` with `η(R) ≤ C_η`, discharging `MesoscopicCombinedInput` (defined in `GeneralWeight/Assembly.lean`) via A5, A6, `airy_halfdisc_rosc`, `fs_pairing_1`, and `LemmaQSrcData.part2`.
