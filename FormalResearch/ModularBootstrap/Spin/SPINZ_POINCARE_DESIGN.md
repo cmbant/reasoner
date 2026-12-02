@@ -76,9 +76,9 @@ Repository: `SpinCrossingMeasureOn` and `spinThermalX` (`Spin/SpinDDefs`, `Spin/
 | A5 (**done**, runs 8-9: `eq:L12`, `eq:L11` both lines for `a >= 100`, `SpinZDominance*`, explicit `a_0 = 100`; `(2/7,5/7)` AM-GM replaced by a threshold) | dominance `eq:L11`, `eq:L12` (the margin `e^{-gamma a}` in the two regimes `Y <= gamma a`, `Y >= gamma a`, weighted AM-GM `(2/7,5/7)`) | `L2`(2) | L | A1-A4 |
 | A6 | `L.0b`(2): `sup_{|Im b| <= 1/2} |H8 Phi N M j b| <= C_a N^2 M2[Phi]`, holomorphy on the strip, evenness, strip continuity (Morera + dominated convergence from `Phi-hat = -Phi` and G2) | `L0b`(2) | M | G2, D5 (independent of Part B) |
 | A7 | `L.0a`(2): `M_2`-density of `L_odd` in `Abar` (Hahn-Banach, `A_r Phi in closure(L_odd)`, FW-A, `spinDV`) | `L0a`(2) | M | EX: FW-A, `spinDV`; needs `(Abar, M_2)^*` representation |
-| A8 | `L.0b`(1): `M[Phi] <= C_a M2[Phi]` (Gaussian smoothing decomposition `Phi = Phi *_{r_L} phi_R + E_R`, shell summation, `B_eff` part through `eq:L0c`) | `L0b`(1) | L | A4, `spinS21`, `spinS23`, `spinS24` |
+| A8 (**open**, analysed in run 10: needs `nu_V` as a measure, the Narain sum `sum e^{-alpha sqrt(2E)} <= C (1+R)(1+1/R)`, the Schwartz `phi_R`; see `SPINZ_ROUTE.md` 2.1c) | `L.0b`(1): `M[Phi] <= C_a M2[Phi]` (Gaussian smoothing decomposition `Phi = Phi *_{r_L} phi_R + E_R`, shell summation, `B_eff` part through `eq:L0c`) | `L0b`(1) | L | A4, `spinS21`, `spinS23`, `spinS24` |
 | A9 | `L.3`(1)-(3): pointwise bound `eq:L16` (Poisson-Jensen on the translated slit, `eq:L19`-`eq:L21`, `m(delta)`), `eq:L17`, `eq:L18` with the enclosure constants `0.83 > 0.80` | `L3` | L | A5, A6, A8, `Spin/SpinS4_4_2_PJ` |
-| A10 | `isl:H1` estimates: `eq:H8`/`eq:H9` (Bromwich), `eq:H13` (cases A/B), `eq:H15`, `eq:H18` | `isl:H1` | L | A1, A5, G2 (run 6 starts here) |
+| A10 (`eq:H8`, `eq:H9`, `eq:H13` **done**, runs 6-7, 10: `SpinZEqH13`; open: `eq:H15`, `eq:H18`, which need the `N`-step series Bromwich identities, `nu_V` as a measure, `eq:F29`, and the pairing `eq:H6` = Part B) | `isl:H1` estimates: `eq:H8`/`eq:H9` (Bromwich), `eq:H13` (cases A/B), `eq:H15`, `eq:H18` | `isl:H1` | L | A1, A5, G2 (run 6 starts here) |
 
 **SpinZ Part B (identification; last)**
 
@@ -127,5 +127,5 @@ Repository: `SpinCrossingMeasureOn` and `spinThermalX` (`Spin/SpinDDefs`, `Spin/
 
 1. **Generic leaf (run 6, done):** `SpinZChiralKernel` (`chiC` = D1 without the series, `eq:F9` = the `c = 1` case of G2 with `chiC c`, general `c > 0` included), `SpinZChiralLaplace` (G4 in the form `tau = r^2`, `chiC 1` only; `c > 1` is the same with `A -> A/c^2`), `SpinZBromwichChiral`, `SpinZBromwichSeries` (A10: `eq:H20`, `eq:H8`).  Not done: `cosSqrt` is only used internally for continuity (`SpinZBromwichChiral`); entire-ness in `A` (G1) is open and is needed for holomorphy in `w`.
 2. Run 7 (**done: G3, D3, D4, A1, A2, first claim of A4**; see `SPINZ_ROUTE.md` 2.2): G3 `NumberTheory/Kloosterman`; D3-D4 `SpinZDensity` (`rhoC`); A1 `eq:F-common`, `eq:L5`, `eq:L6`, `eq:F10`, `eq:F11`, `eq:L7`; A2 `SpinZVirasoroD` (including `rhoV` positivity and `rho_V >= D_a D_a/sqrt`); A4 interval disjointness `SpinZNarainIntervals`.  Run 8: A3, A4 (weights and fibre floors), A5 low-`Y` regime. Run 9: measure-level A4, A5 high-`Y` regime and `c = 1`; left: A6-A10.
-3. Run 10: A10 (`eq:H13`, `eq:H15`, `eq:H18`), A8.
+3. Run 10 (**partly done**): A10 `eq:H13` (`SpinZH13Integrals`, `SpinZH13Core`, `SpinZH13Setup`, `SpinZH13Line`, `SpinZEqH13`).  Next: A10 `eq:H15`/`eq:H18` (first the `N`-step series Bromwich identities and `eq:H13` for them, then `nu_V` as a measure), A8.
 4. Run 10+: A9 and Part B (G4-G7, B1-B5).  `SpinZLowerBound` stays an input until B5 and 2.4, 2.5 are done.
