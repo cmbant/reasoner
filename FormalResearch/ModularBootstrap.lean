@@ -811,6 +811,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPQtJet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPConst
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPChartE
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPHypA
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPTipChart
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPSubst
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
