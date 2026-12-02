@@ -138,4 +138,8 @@ theorem integral_gauss_shift {c : ℝ} (p : ℝ) :
     ∫ y : ℝ, Real.exp (-c * (y + p) ^ 2) = Real.sqrt (Real.pi / c) := by
   rw [integral_add_right_eq_self (fun y : ℝ => Real.exp (-c * y ^ 2)) p, integral_gaussian]
 
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.integral_min_rpow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.integral_min_rpow
+
 end FormalResearch.ModularBootstrap.Spin.SpinZ

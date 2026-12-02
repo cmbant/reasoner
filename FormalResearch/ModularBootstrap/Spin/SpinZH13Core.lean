@@ -4,7 +4,7 @@ public import Mathlib
 public import FormalResearch.ModularBootstrap.Spin.SpinZH13Integrals
 
 /-!
-# SPIN-Z: the real-variable core of `isl:eq-H13`, Case A
+# SPIN-Z: the real-variable cores of `isl:eq-H13` (Cases A and B)
 
 Paper II, `spinning_integer_multipliers.tex`, `isl:H1`(2), proof of `isl:eq-H13`, Case A (`t_L >= 1`, from
 `isl:eq-H8`).  After the substitution `Y = rho y` (`z = (v + i Y)/rho`) the norm of the Bromwich integrand is
@@ -24,6 +24,10 @@ for `a >= 1`, `v in [2/5, 1/2]`, `0 <= p <= u + 1/2`, every `rho > 0`.  The proo
 (`integral_min_rpow`); for `rho > R_cut` the outer region `|Y + p| >= 2 (1 + u)` has the extra factor
 `e^{-a rho}` and the inner window the Gaussian `e^{-c (Y+p)^2}` (`P` is negligible there, and the trial point
 `Y = -p` bounds `E` from below).  The paper's sharper `sqrt(log)` is not needed for `eq:H13`.
+
+`coreB` is the analogous estimate for Case B (`t_L <= 1/2`, from `isl:eq-H9`): with the prefactor
+`h13B = sqrt(a rho) s^{-1/2} min(2, 4 pi a rho s) min(2, 2 pi rho/s)`, `phi <= E` gives
+`int h13B e^phi dY <= 254 a rho^2 e^E` (`= 127 t_L e^E`), by `integral_min_rpow` alone.
 
 Class: proved.
 -/
@@ -330,6 +334,14 @@ lemma outer_envelope_le {a ρ E : ℝ} (ha : 1 ≤ a) (hρ : 0 < ρ) {I : ℝ}
     _ ≤ 32 * Real.exp E * 1 := mul_le_mul_of_nonneg_left h3 (by positivity)
     _ = 32 * Real.exp E := mul_one _
 
+lemma continuous_phiA {a ρ v p : ℝ} (hv : 0 < v) {Pr : ℝ → ℝ} (hPc : Continuous Pr) :
+    Continuous (phiA a ρ v p Pr) := by
+  have hden : ∀ Y : ℝ, v ^ 2 + Y ^ 2 ≠ 0 := fun Y => by positivity
+  unfold phiA
+  exact (continuous_const.mul (continuous_const.add
+    ((continuous_const.mul (by fun_prop)).div (by fun_prop) hden))).add
+    (continuous_const.mul hPc)
+
 /-- The real-variable core of Case A of `isl:eq-H13`. -/
 theorem coreA {W : ℝ} (hW : 0 ≤ W) {a ρ u v p E : ℝ} (Pr : ℝ → ℝ) (ha : 1 ≤ a) (hρ : 0 < ρ)
     (hu : 0 ≤ u) (hv1 : 2 / 5 ≤ v) (hv2 : v ≤ 1 / 2) (hp0 : 0 ≤ p) (hp1 : p ≤ u + 1 / 2)
@@ -344,12 +356,7 @@ theorem coreA {W : ℝ} (hW : 0 ≤ W) {a ρ u v p E : ℝ} (Pr : ℝ → ℝ) (
   have hL := one_le_log_two_add ha
   have hsa : 1 ≤ Real.sqrt a := by rw [Real.one_le_sqrt]; exact ha
   have hu1 : 1 ≤ (1 + u) ^ 2 := by nlinarith
-  have hden : ∀ Y : ℝ, v ^ 2 + Y ^ 2 ≠ 0 := fun Y => by positivity
-  have hphic : Continuous (phiA a ρ v p Pr) := by
-    unfold phiA
-    exact (continuous_const.mul (continuous_const.add
-      ((continuous_const.mul (by fun_prop)).div (by fun_prop) hden))).add
-      (continuous_const.mul hPc)
+  have hphic : Continuous (phiA a ρ v p Pr) := continuous_phiA hv0 hPc
   have hFc : Continuous fun Y => h13A a ρ v Y * Real.exp (phiA a ρ v p Pr Y) :=
     (continuous_h13A a ρ v hv0).mul (Real.continuous_exp.comp hphic)
   have hFnn : ∀ Y, 0 ≤ h13A a ρ v Y * Real.exp (phiA a ρ v p Pr Y) := fun Y =>
@@ -589,5 +596,13 @@ theorem coreB {a ρ v E : ℝ} (ha : 0 < a) (hρ : 0 < ρ) (hv : 0 < v) {φ : �
         integral_mul_const _ _
     _ ≤ (254 * a * ρ ^ 2) * Real.exp E :=
         mul_le_mul_of_nonneg_right hM0b (Real.exp_pos _).le
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.coreA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.coreA
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.coreB' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.coreB
 
 end FormalResearch.ModularBootstrap.Spin.SpinZ
