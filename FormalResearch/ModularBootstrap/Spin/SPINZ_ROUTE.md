@@ -68,22 +68,25 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
        Existing slit-strip Lean: `FormalResearch/ModularBootstrap/SlitStrip`, `StripBand`, `FoldTip` (spinless, same conformal map).
 * 2.3b `isl:F3`(2) maximum principle (negative interior deficit, slit monotonicity), (3) analytic low-energy range: **NEW (M)**.
 * 2.3c `isl:F4` weighted Poisson-Jensen: **EX** in part (`Spin/SpinS4_4_2_PJ`, `PoissonJensen`): check statement, else NEW (S-M).
-* 2.3d `isl:H0` conformal coordinates `zeta_{b_t}`, Poisson integral `eq:H2`, multiplier family `eq:H3` and Cauchy bounds `eq:H4`: **PARTLY DONE** (run 4).
-  **DONE:** `PoissonJensen/HalfPlanePoisson` `halfPlane_poisson_repr` (generic: bounded holomorphic `G` on `Im z > 0`, continuous on the closure => `G(z_0) = int P_{z_0} G`;
-  via `hardy_integral_zero` on the divided difference), `SpinZRhpPoisson` `rhp_poisson_folded` (fold of `Re z > 0`, change of variables `t = 1/s`),
-  `SpinZSlitChart` (`zetaB` = `eq:H1`; `zetaB_real`, `zetaB_sinh_sq`, `zetaB_edge`: `zeta(u(s)+i/2) = -i/s`, `zetaB_slit_tendsto`: `zeta(x(v)+i eps) -> -iv`),
-  `SpinZEqH2` `eq_H2` (`eq:H2` at `0 <= b < b_t` for `h = Re(Ghat o zeta_{b_t})`, `Ghat` bounded, continuous on `Re >= 0`, holomorphic on `Re > 0`, real-symmetric;
-  `eq_H2_slit_value`), `SpinZMultiplierCauchy` (`multCoeff_cauchy`, `multCoeffInv_cauchy`, `multCoeffInv_cauchy_poly`: `eq:H4` at every radius `rho`).
-  **OPEN (M):** (i) `zeta_{b_t}` maps `Omega^+_{b_t}` bijectively and conformally onto the fourth quadrant (inverse `pi b = log((sqrt(1+A) + sqrt(A - zeta^2))/sqrt(1+zeta^2))`, both
-  roots principal on `Im zeta < 0`, the second as `-i sqrt(-1-zeta^2)`), plus gluing across `zeta > 0` by evenness/real symmetry: this turns `eq_H2` from pull-backs into the paper's
-  statement for every bounded even real-symmetric harmonic `h`; (ii) `eq:H2` for log-growth data (the `U_orig` of `eq:K-aux` has `12 L_Delta(x(v)) ~ log 1/(1-v)` on the slit; `hardy_integral_zero`
-  already allows polynomial growth with `L^1` boundary values), and a Lean definition of `U_orig^{(b)}` (none exists in SPIN-Z; defining it as the folded Poisson integral makes the
-  `-12 U_orig = auxIntegral` identification definitional, the content being then `eq:F21`/`eq:H33`); (iii) the multiplier family `eq:H3` itself (`phi_3`, `tau`) and the coefficient identity `M^{-1} M = 1`.
+* 2.3d `isl:H0` conformal coordinates `zeta_{b_t}`, Poisson integral `eq:H2`, multiplier family `eq:H3` and Cauchy bounds `eq:H4`: **DONE** (runs 4-5) except the two items below.
+  Run 4: `PoissonJensen/HalfPlanePoisson` `halfPlane_poisson_repr`, `SpinZRhpPoisson` `rhp_poisson_folded`, `SpinZSlitChart` (`zetaB`, boundary correspondence), `SpinZEqH2` `eq_H2`
+  (pull-backs `Re(Ghat o zeta)`), `SpinZMultiplierCauchy` (`eq:H4`).
+  Run 5: `SpinZCsqrt` (principal root leaf lemmas); `SpinZChartBij` `zetaB_bijOn` (quarter strip onto the fourth quadrant, `psiB` the paper's inverse, conformal: `zetaB_deriv_ne_zero`);
+  `SpinZChartSlit` (`slitStrip`, `zetaB_neg`, `zetaB_conj`, `zetaB_re_pos`); `SpinZChartCover` (`zetaB_surj` onto `Re zeta > 0`, `zetaB_fiber` = `{b, -b}`, `zetaB_deriv_ne_zero_of_ne`);
+  `SpinZChartDescent` `exists_descent` (the descent `G = Ghat o zeta` of a bounded holomorphic even real-symmetric `G`; local inverses off `b = 0`, removable singularity at `zeta_{b_t}(0)`;
+  this replaces the planned gluing by Schwarz reflection, which Mathlib does not have); `SpinZEqH2Slit` `eq_H2_slit` (`eq:H2` for every such `G` whose descent is continuous up to
+  `Re zeta = 0`) with `eq_H2_slit_value'` (`h_slit(v) = lim Re G(x(v) + i eps)`) and `eq_H2_edge_value` (`h_edge(s) = lim Re G(u(s) + i(1/2 - eps))`);
+  `SpinZMultiplierFamily` (`phi3`, `polyG` = `g_r` of `eq:H3`: bounded, holomorphic on `Re zeta >= 0` neighbourhoods, real on `zeta >= 0`, order 3 at `0`; `multSymbol_cauchy` = `eq:H4` for the family).
+  **OPEN (M):** (i) `eq:H2` for log-growth boundary data (the `U_orig` of `eq:K-aux`: `12 L_Delta(x(v)) ~ log 1/(1-v)` on the slit; `hardy_integral_zero` allows polynomial growth with `L^1`
+  boundary values) and a Lean definition of `U_orig^{(b)}`; (ii) `eq:H2` for a bounded harmonic `h` that is not `Re` of a bounded holomorphic function (the conjugate need not be bounded;
+  the holomorphic route covers `H^{(8)}_{Phi,j}`, `P(e^{-F_*}; zeta)` and `F_*`, which is what the paper applies).
 * 2.3e `isl:H1` Bromwich representation `eq:H8`-`eq:H9`, exact algebraic identities `eq:H10`-`eq:H11`, uniform strip-edge bound `eq:H13`,
        `eq:H15`, slit `L^1` bound `eq:H18`: **NEW (L)**.
 * 2.3f `isl:H2`(1) `F_*(b) = 2 arcsin(sinh(pi b))/b`, `Re F_* > 0`, `d_0 = 4.3552...` (`eq:H26`), dual lower bound `eq:H27`: **NEW (M)**
        (`d_0` identity: `szD0 = (4/pi) int ds/x(s;xi_*)^2 - 4 sqrt 2/xi_*`, and `szF12(kappa_*,0) = 0`, `d/dDelta szF12 = d_0` at `0+`).
-* 2.3g `isl:H2`(2) multiplier inversion `eq:H28`: **NEW (M)**.
+* 2.3g `isl:H2`(2) multiplier inversion `eq:H28`: **DONE** for the abstract part (run 5): `SpinZMultiplierInverse` `multCoeff_convolution` (`M^{-1} M = 1`, coefficient form, for every entire symbol) and
+  `multiplier_inversion_exp`/`SpinZSeriesInversion` `multiplier_inversion` (Fubini: `sum_k m^{(-1)}_k (sum_n m_n H_{k+n}) = H_0` for summable `m, m^{(-1)}` and bounded `H`).  **OPEN:** summability of
+  `m_k(zeta)`, `m_k^{(-1)}(zeta)` uniformly on `closure(Omega)` from `eq:H4` at `rho = 2` (needs a bound `W_e`, the `P_4` data) and `sup_m |H^{(8)}_{Phi,m}| < infinity` (from 2.3e).
 
 ### 2.4 Multipliers and certified margins (Part K)
 * `spinnotes:K1` (Wiener multiplier `M_4 = exp(a Delta P_4)`, `|w| < 1`, `eq:K11`-`eq:K17`): **NEW (M-L)**, uses `Re e_a > 0` = `k1_pos` (**ENC**).
@@ -135,9 +138,22 @@ functionals = finite combinations of `psi_m(4 pi t_L) psi_n(4 pi t_R)`, `m + n` 
 
 ## 4. Recommended order for later runs
 
-Run 3 (**done**): dedup of `SpinZWiderHelpers`, K-aux analytic part, `szC1` finiteness/`eq:F22`/`eq:F23`.  Run 4 (**done in part**): `eq:H2` for pull-backs, chart boundary correspondence, `eq:H4` (the generic half-plane Poisson formula
-was new: `SlitStrip`/`StripBand`/`FoldTip` contain only specific Schwarz integrals and Phragmen-Lindelof arguments, nothing reusable for general `Ghat`).  Run 5: bijectivity of `zeta_{b_t}`, then `d_0` (A) and (B), then H1; `isl:finite`(b), (c) need a Lean model of `Delta_P` first.
+Run 3 (**done**): dedup, K-aux analytic part, `szC1` finiteness/`eq:F22`/`eq:F23`.  Run 4 (**done**): `eq:H2` for pull-backs, chart boundary correspondence, `eq:H4`.
+Run 5 (**done**): bijectivity/covering/descent of `zeta_{b_t}`, `eq:H2` for every bounded even real-symmetric holomorphic `G`, `eq:H3` family, `M^{-1} M = 1`, `eq:H28` Fubini step.
+Run 6 onward: the Poincare/Kloosterman layer (2.2) first (it gates 2.1b-2.1e, 2.3e and 2.5), then 2.3e (Bromwich), then 2.4 (`K1`, `K2`); `d_0` (A), (B) and `isl:finite`(b), (c) are
+independent of the lower bound and can fill gaps.
 
+## 5. Steps that gate `SpinZLowerBound` (critical path, state after run 5)
+
+`SpinZLowerBound` needs (TeX: `spinning_integer_liouville.tex` L.8 uses L.0a, L.0b, H1(1)-(2), K1-K2, K4, K4a, `eq:H28`, `eq:H26`):
+1. **2.2 Poincare series, Kloosterman bounds, signed Liouville reference** (`F.0`-`F.1`, `I.2`, `L.1`-`L.3`): no Lean, the largest block.  Gates 2.1c, 2.1e and all of 2.5.
+2. **2.1b-2.1e** `L_odd` density, lattice trace `M[Phi] <= C_a M_2[Phi]`, strip holomorphy of the 8-point differences, Poincare/signed-reference pairing on `Abar` (after 2.2).
+3. **2.3e** Bromwich representation, `eq:H8`-`eq:H18`, giving `sup_m |H^{(8)}_{Phi,m}| < infinity` and the slit `L^1` bound (the inputs of `eq:H28` and of every `eq:K` estimate).
+4. **2.4** `spinnotes:K1` (Wiener multiplier `M_4`, `eq:K11`-`eq:K17`), `K2` (polynomial multipliers), `K4`(1) assembled from the enclosure fields and the **`d_0` identity** `szD0 = d/dDelta szF12 |_{0+}`
+   (this one is on the path after all through `k4a_quad`'s `c_{1,P4} > 40`; sub-steps (A) elementary, (B) after `eq:H2` for `F_*`, which `eq_H2_slit` now provides in its holomorphic form
+   once `F_*` is shown bounded holomorphic even on `Omega_{xi_*}`).  The `eq:K-aux` identification of `I` with `-12 U_orig` needs open item (i) of 2.3d.
+5. **2.5** `L.3a`, `L.4`, `L.5`-`L.7`, `L.8`, `L.8a`.
+Done and not gating further: 1.1-1.6, K-aux analytic part, `eq:H2`/`eq:H3`/`eq:H4`/`M^{-1} M = 1`/`eq:H28` Fubini step, `eq:F22`, `eq:F23`, `f_{kappa_*}(0) = 0`.
 
 1. Run 2 (**done**): 1.5, 1.6, the `P_4` rational identities, `f(0) = 0`.  Left over from run 2's list: the analytic part of K-aux
    (`x(v) - b >= v^2/(2 pi)`, tangent-line bound, endpoint-minimum principle; S-M) and the `d_0` identity (moved to step 2).
