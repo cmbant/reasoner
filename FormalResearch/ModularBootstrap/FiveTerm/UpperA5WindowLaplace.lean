@@ -96,7 +96,7 @@ noncomputable def windowLaplaceMain (v τ : ℝ) : ℝ :=
 noncomputable def windowPprimDv (v τ : ℝ) : ℝ :=
   -((2 : ℝ) ^ (2 / 3 : ℝ) / √π) * (Ihalf (-v) τ - windowLaplaceMain v τ)
 
-private theorem pprim_partial_lip {a B : ℝ} (ha : 0 < a) (_hB : 0 ≤ B) :
+theorem pprim_partial_lip {a B : ℝ} (ha : 0 < a) (_hB : 0 ≤ B) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ v s t : ℝ, |v| ≤ B → a ≤ s → a ≤ t →
       |windowPprimDv v s - windowPprimDv v t| ≤ K * |s - t| := by
   obtain ⟨C, hC, hCbd⟩ := window_ihalf_damping_lip ha

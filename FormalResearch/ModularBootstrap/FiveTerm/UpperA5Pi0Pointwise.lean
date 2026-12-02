@@ -66,11 +66,132 @@ lemma S2_size {c k τ B : ℝ} (hc : 1 ≤ c) (hk : 1 ≤ k) (hτ : τ ≤ B * c
     mul_le_mul hc2 hk4 hk0.le hp.le
   linarith only [t1, t2, t3, t4]
 
+/-- The explicit pointwise size of the `C_I` buffers of `coshm1`, after multiplying by the model weight
+`k^(-4/3)`: the seven monomials summed in the buffer sum bound. -/
+noncomputable def bufSize (c lamv k : ℝ) : ℝ :=
+  c ^ (-(4 / 3) : ℝ) * Real.log c * k ^ (-(2 / 3) : ℝ) +
+    c ^ (-(4 / 3) : ℝ) * Real.log c * (c ^ (-(1 / 3) : ℝ) * k ^ (2 / 3 : ℝ)) +
+    c ^ (-(4 / 3) : ℝ) * Real.log c * (lamv * k) + c ^ (-(4 / 3) : ℝ) * k ^ (1 / 3 : ℝ) +
+    lamv * (c ^ (-1 : ℝ) * Real.log c) * k ^ (2 / 3 : ℝ) + c ^ (-(5 / 3) : ℝ) * k ^ (2 / 3 : ℝ) +
+    c ^ (-2 : ℝ) * k
+
+lemma buf_algebra {c k lamv R Θ τ CI Υ ΥM CR CL Cτ : ℝ} (hc : 1 < c) (hk : 1 ≤ k) (hlog : 1 ≤ Real.log c)
+    (hlam : 0 ≤ lamv) (hRΘ0 : 0 ≤ R * Θ) (hΥ : 0 < Υ) (hΥM : Υ ≤ ΥM) (hCI : 0 ≤ CI)
+    (hCR : 0 ≤ CR) (hCL : 0 ≤ CL) (hCτ : 0 ≤ Cτ)
+    (h1 : R * Θ ≤ CR * (c ^ (-(4 / 3) : ℝ) * Real.log c * k ^ (4 / 3 : ℝ)))
+    (h2 : R * Θ ≤ CL * (lamv * k ^ (2 / 3 : ℝ)))
+    (hτ : τ ≤ Cτ * Real.log c * c ^ (-(2 / 3) : ℝ)) (hτ0 : 0 ≤ τ) :
+    Υ * (CI * R * Θ * (k ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * k ^ (-(2 / 3) : ℝ) + lamv * k ^ (-(1 / 3) : ℝ) +
+        c ^ (-1 : ℝ) * Real.log c) +
+      CI * (c ^ (-(2 / 3) : ℝ) * τ * k ^ (-(2 / 3) : ℝ) + c ^ (-(4 / 3) : ℝ) * k ^ (1 / 3 : ℝ) +
+        c ^ (-(5 / 3) : ℝ) * k ^ (2 / 3 : ℝ) + c ^ (-2 : ℝ) * k)) ≤
+      ΥM * CI * (CR + CL + Cτ + 1) * bufSize c lamv k := by
+  have hc0 : 0 < c := by linarith
+  have hk0 : 0 < k := by linarith
+  have p1 : k ^ (4 / 3 : ℝ) * k ^ (-2 : ℝ) = k ^ (-(2 / 3) : ℝ) := by rw [← Real.rpow_add hk0]; norm_num
+  have p2 : k ^ (4 / 3 : ℝ) * k ^ (-(2 / 3) : ℝ) = k ^ (2 / 3 : ℝ) := by rw [← Real.rpow_add hk0]; norm_num
+  have p3 : k ^ (4 / 3 : ℝ) * k ^ (-(1 / 3) : ℝ) = k := by
+    rw [← Real.rpow_add hk0]; norm_num
+  have q1 : c ^ (-(2 / 3) : ℝ) * c ^ (-(2 / 3) : ℝ) = c ^ (-(4 / 3) : ℝ) := by rw [← Real.rpow_add hc0]; norm_num
+  have hcl := (Real.rpow_pos_of_pos hc0 (-(4 / 3) : ℝ))
+  have hcl' := (Real.rpow_pos_of_pos hc0 (-(1 / 3) : ℝ))
+  have hcm1 : 0 ≤ c ^ (-1 : ℝ) := (Real.rpow_pos_of_pos hc0 _).le
+  have hk1 := (Real.rpow_pos_of_pos hk0 (-(2 / 3) : ℝ))
+  have hk2 := (Real.rpow_pos_of_pos hk0 (2 / 3 : ℝ))
+  have hk3 := (Real.rpow_pos_of_pos hk0 (1 / 3 : ℝ))
+  have hkm2 := (Real.rpow_pos_of_pos hk0 (-2 : ℝ))
+  have hkm3 := (Real.rpow_pos_of_pos hk0 (-(1 / 3) : ℝ))
+  have hlg : 0 ≤ Real.log c := by linarith
+  set E : ℝ := c ^ (-(4 / 3) : ℝ) * Real.log c with hE
+  have hE0 : 0 ≤ E := by positivity
+  -- S1 part
+  have s1a : R * Θ * (k ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * k ^ (-(2 / 3) : ℝ) + lamv * k ^ (-(1 / 3) : ℝ)) ≤
+      CR * (E * k ^ (-(2 / 3) : ℝ) + E * (c ^ (-(1 / 3) : ℝ) * k ^ (2 / 3 : ℝ)) + E * (lamv * k)) := by
+    have hh := mul_le_mul_of_nonneg_right h1 (by positivity : 0 ≤ k ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * k ^ (-(2 / 3) : ℝ) +
+      lamv * k ^ (-(1 / 3) : ℝ))
+    refine hh.trans (le_of_eq ?_)
+    have : E * k ^ (4 / 3 : ℝ) * (k ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * k ^ (-(2 / 3) : ℝ) + lamv * k ^ (-(1 / 3) : ℝ)) =
+      E * (k ^ (4 / 3 : ℝ) * k ^ (-2 : ℝ)) + E * c ^ (-(1 / 3) : ℝ) * (k ^ (4 / 3 : ℝ) * k ^ (-(2 / 3) : ℝ)) +
+        E * lamv * (k ^ (4 / 3 : ℝ) * k ^ (-(1 / 3) : ℝ)) := by ring
+    rw [hE] at this ⊢
+    rw [mul_assoc, this, p1, p2, p3]; ring
+  have s1b : R * Θ * (c ^ (-1 : ℝ) * Real.log c) ≤ CL * (lamv * (c ^ (-1 : ℝ) * Real.log c) * k ^ (2 / 3 : ℝ)) := by
+    have hh := mul_le_mul_of_nonneg_right h2 (by positivity : 0 ≤ c ^ (-1 : ℝ) * Real.log c)
+    refine hh.trans (le_of_eq ?_); ring
+  have s2 : c ^ (-(2 / 3) : ℝ) * τ * k ^ (-(2 / 3) : ℝ) + c ^ (-(4 / 3) : ℝ) * k ^ (1 / 3 : ℝ) +
+        c ^ (-(5 / 3) : ℝ) * k ^ (2 / 3 : ℝ) + c ^ (-2 : ℝ) * k ≤
+      Cτ * (c ^ (-(4 / 3) : ℝ) * Real.log c * k ^ (-(2 / 3) : ℝ)) + c ^ (-(4 / 3) : ℝ) * k ^ (1 / 3 : ℝ) +
+        c ^ (-(5 / 3) : ℝ) * k ^ (2 / 3 : ℝ) + c ^ (-2 : ℝ) * k := by
+    have hh := mul_le_mul_of_nonneg_left hτ (by positivity : 0 ≤ c ^ (-(2 / 3) : ℝ))
+    have hh2 := mul_le_mul_of_nonneg_right hh hk1.le
+    have : c ^ (-(2 / 3) : ℝ) * (Cτ * Real.log c * c ^ (-(2 / 3) : ℝ)) * k ^ (-(2 / 3) : ℝ) =
+        Cτ * (c ^ (-(4 / 3) : ℝ) * Real.log c * k ^ (-(2 / 3) : ℝ)) := by
+      rw [← q1]; ring
+    linarith only [hh2, this]
+  -- assemble
+  have hm : ∀ {m1 m2 m3 m4 m5 m6 m7 : ℝ}, 0 ≤ m1 → 0 ≤ m2 → 0 ≤ m3 → 0 ≤ m4 → 0 ≤ m5 → 0 ≤ m6 → 0 ≤ m7 →
+      CR * (m1 + m2 + m3) + CL * m5 + (Cτ * m1 + m4 + m6 + m7) ≤
+        (CR + CL + Cτ + 1) * (m1 + m2 + m3 + m4 + m5 + m6 + m7) := by
+    intro m1 m2 m3 m4 m5 m6 m7 a1 a2 a3 a4 a5 a6 a7
+    nlinarith only [mul_nonneg hCL a1, mul_nonneg hCL a2, mul_nonneg hCL a3, mul_nonneg hCL a4, mul_nonneg hCL a6,
+      mul_nonneg hCL a7, mul_nonneg hCτ a2, mul_nonneg hCτ a3, mul_nonneg hCτ a4, mul_nonneg hCτ a5,
+      mul_nonneg hCτ a6, mul_nonneg hCτ a7, mul_nonneg hCR a4, mul_nonneg hCR a5, mul_nonneg hCR a6,
+      mul_nonneg hCR a7, a1, a2, a3, a4, a5, a6, a7]
+  have hmon : CR * (E * k ^ (-(2 / 3) : ℝ) + E * (c ^ (-(1 / 3) : ℝ) * k ^ (2 / 3 : ℝ)) + E * (lamv * k)) +
+      CL * (lamv * (c ^ (-1 : ℝ) * Real.log c) * k ^ (2 / 3 : ℝ)) +
+      (Cτ * (E * k ^ (-(2 / 3) : ℝ)) + c ^ (-(4 / 3) : ℝ) * k ^ (1 / 3 : ℝ) +
+        c ^ (-(5 / 3) : ℝ) * k ^ (2 / 3 : ℝ) + c ^ (-2 : ℝ) * k) ≤ (CR + CL + Cτ + 1) * bufSize c lamv k := by
+    unfold bufSize
+    rw [← hE]
+    exact hm (by positivity) (by positivity) (by positivity) (by positivity) (by positivity) (by positivity)
+      (by positivity)
+  have hX : 0 ≤ CI * R * Θ * (k ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * k ^ (-(2 / 3) : ℝ) + lamv * k ^ (-(1 / 3) : ℝ) +
+        c ^ (-1 : ℝ) * Real.log c) +
+      CI * (c ^ (-(2 / 3) : ℝ) * τ * k ^ (-(2 / 3) : ℝ) + c ^ (-(4 / 3) : ℝ) * k ^ (1 / 3 : ℝ) +
+        c ^ (-(5 / 3) : ℝ) * k ^ (2 / 3 : ℝ) + c ^ (-2 : ℝ) * k) := by
+    have e0 : CI * R * Θ = CI * (R * Θ) := by ring
+    rw [e0]
+    exact add_nonneg (mul_nonneg (mul_nonneg hCI hRΘ0) (by positivity)) (mul_nonneg hCI (by positivity))
+  have hmain : CI * R * Θ * (k ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * k ^ (-(2 / 3) : ℝ) + lamv * k ^ (-(1 / 3) : ℝ) +
+        c ^ (-1 : ℝ) * Real.log c) +
+      CI * (c ^ (-(2 / 3) : ℝ) * τ * k ^ (-(2 / 3) : ℝ) + c ^ (-(4 / 3) : ℝ) * k ^ (1 / 3 : ℝ) +
+        c ^ (-(5 / 3) : ℝ) * k ^ (2 / 3 : ℝ) + c ^ (-2 : ℝ) * k) ≤
+      CI * ((CR + CL + Cτ + 1) * bufSize c lamv k) := by
+    have e : CI * R * Θ * (k ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * k ^ (-(2 / 3) : ℝ) + lamv * k ^ (-(1 / 3) : ℝ) +
+        c ^ (-1 : ℝ) * Real.log c) = CI * (R * Θ * (k ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * k ^ (-(2 / 3) : ℝ) +
+          lamv * k ^ (-(1 / 3) : ℝ)) + R * Θ * (c ^ (-1 : ℝ) * Real.log c)) := by ring
+    rw [e, ← mul_add]
+    have h3 : R * Θ * (k ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * k ^ (-(2 / 3) : ℝ) + lamv * k ^ (-(1 / 3) : ℝ)) +
+        R * Θ * (c ^ (-1 : ℝ) * Real.log c) +
+        (c ^ (-(2 / 3) : ℝ) * τ * k ^ (-(2 / 3) : ℝ) + c ^ (-(4 / 3) : ℝ) * k ^ (1 / 3 : ℝ) +
+        c ^ (-(5 / 3) : ℝ) * k ^ (2 / 3 : ℝ) + c ^ (-2 : ℝ) * k) ≤ (CR + CL + Cτ + 1) * bufSize c lamv k :=
+      (add_le_add (add_le_add s1a s1b) s2).trans hmon
+    nlinarith only [h3, hCI]
+  calc _ ≤ ΥM * (CI * ((CR + CL + Cτ + 1) * bufSize c lamv k)) :=
+        (mul_le_mul_of_nonneg_left hmain hΥ.le).trans (mul_le_mul_of_nonneg_right hΥM (hX.trans hmain))
+    _ = _ := by ring
+
+
 set_option maxHeartbeats 1000000 in
 theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 ≤ νM →
-    ∃ C c1 : ℝ, ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, P.n0 < k → k ≤ Nsplit P.toCutoffParams c →
+    ∃ C Cb c1 : ℝ, ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, P.n0 < k → k ≤ Nsplit P.toCutoffParams c →
       coshm1 P c k ≤ C * (c ^ (-(4 / 3) : ℝ) * Real.log c * (k : ℝ) ^ (4 / 3 : ℝ)) ∧
-      coshm1 P c k ≤ C * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) := by
+      coshm1 P c k ≤ C * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) ∧
+      (0 ≤ Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
+          (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
+                (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+            qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) ∧
+        Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
+          (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
+                (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+            qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) ≤ coshm1 P c k ∧
+        coshm1 P c k - Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
+          (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
+                (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+            qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) ≤ Cb * bufSize c (lam c) (k : ℝ)) := by
   obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, hfacts⟩ := mid_facts
   obtain ⟨ΥM, hΥM, hups⟩ := upsilon_bounds
   obtain ⟨cs, Cs', hcs, hCs', hsite⟩ := airySite_two_sided
@@ -117,7 +238,8 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
   obtain ⟨Cfin, hCfin⟩ : ∃ Cfin : ℝ, Cfin = max (ΥM * ((2 + P.CI * (5 + kTip ^ (-(2 / 3) : ℝ))) *
       (14 * Cy * Cs' * kTip ^ (-(2 / 3) : ℝ) * B4 * P.Kδ) + P.CI * (Cσ * P.Kδ + 3)))
       (ΥM * (42 * Cy * Cs' + 1)) := ⟨_, rfl⟩
-  refine ⟨Cfin, max (max (max (max c1a c1u) c1m) (max c1e ((8 * P.Kδ) ^ 2 + 1)))
+  refine ⟨Cfin, ΥM * P.CI * (14 * Cy * Cs' * kTip ^ (-(2 / 3) : ℝ) * B4 * P.Kδ + (42 * Cy * Cs' + 1) +
+      Cσ * P.Kδ + 1), max (max (max (max c1a c1u) c1m) (max c1e ((8 * P.Kδ) ^ 2 + 1)))
     (max (Real.exp (2 * Q / (B3 * P.Kδ)) + 1) 3), fun c hc k hk hkN => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨⟨hca, hcu⟩, hcm⟩, hce, hc8⟩, hcL, hc3⟩ := hc
@@ -381,12 +503,45 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
     have h2 := mul_le_mul_of_nonneg_left hbr hΥM.le
     have h3 := mul_le_mul_of_nonneg_left hRΘ (by positivity : 0 ≤ ΥM * (2 + P.CI * (5 + kTip ^ (-(2 / 3) : ℝ))))
     nlinarith only [h1, h2, h3]
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · refine hP1.trans (mul_le_mul_of_nonneg_right ?_ hG0)
     exact (le_max_left _ (ΥM * (42 * Cy * Cs' + 1))).trans hCfin.ge
   · refine hP2.trans (mul_le_mul_of_nonneg_right ?_ (mul_nonneg hlam0.le (Real.rpow_nonneg hk0.le _)))
     exact (le_max_right (ΥM * ((2 + P.CI * (5 + kTip ^ (-(2 / 3) : ℝ))) *
       (14 * Cy * Cs' * kTip ^ (-(2 / 3) : ℝ) * B4 * P.Kδ) + P.CI * (Cσ * P.Kδ + 3))) _).trans hCfin.ge
+  · have hWd : coshm1 P c k - Upsilon c x k * (R * Θ - qSub P.toCutoffParams c x) =
+        Upsilon c x k * (P.CI * R * Θ * ((k : ℝ) ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
+          lam c * (k : ℝ) ^ (-(1 / 3) : ℝ) + c ^ (-1 : ℝ) * Real.log c) +
+        P.CI * (c ^ (-(2 / 3) : ℝ) * tauReg P.toCutoffParams c (aOfX x) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
+          c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) + c ^ (-(5 / 3) : ℝ) * (k : ℝ) ^ (2 / 3 : ℝ) +
+          c ^ (-2 : ℝ) * (k : ℝ))) := by
+      rw [hcosh]; ring
+    have hq1 := abs_le.mp hq'
+    have hW0 : 0 ≤ Upsilon c x k * (R * Θ - qSub P.toCutoffParams c x) :=
+      mul_nonneg hΥ0.le (by linarith only [hq1.2])
+    have hCI0 : 0 ≤ P.CI := by linarith only [hCI]
+    have hbuf0 : 0 ≤ Upsilon c x k * (P.CI * R * Θ * ((k : ℝ) ^ (-2 : ℝ) +
+        c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) + lam c * (k : ℝ) ^ (-(1 / 3) : ℝ) +
+        c ^ (-1 : ℝ) * Real.log c) +
+        P.CI * (c ^ (-(2 / 3) : ℝ) * tauReg P.toCutoffParams c (aOfX x) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
+          c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) + c ^ (-(5 / 3) : ℝ) * (k : ℝ) ^ (2 / 3 : ℝ) +
+          c ^ (-2 : ℝ) * (k : ℝ))) := by
+      have e0 : P.CI * R * Θ = P.CI * (R * Θ) := by ring
+      rw [e0]
+      exact mul_nonneg hΥ0.le (add_nonneg (mul_nonneg (mul_nonneg hCI0 hΘR) hS1nn) (mul_nonneg hCI0 hS2p.le))
+    refine ⟨hW0, by linarith only [hWd, hbuf0], ?_⟩
+    rw [hWd]
+    have hCR : 0 ≤ 14 * Cy * Cs' * kTip ^ (-(2 / 3) : ℝ) * B4 * P.Kδ := by positivity
+    have hCL : 0 ≤ 42 * Cy * Cs' + 1 := by positivity
+    have hCτ : 0 ≤ Cσ * P.Kδ := by positivity
+    have hRl : R * Θ ≤ (42 * Cy * Cs' + 1) * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) := by
+      have h1 : R ≤ (42 * Cy * Cs' + 1) * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) := by
+        have hl0 : 0 ≤ lam c * (k : ℝ) ^ (2 / 3 : ℝ) := mul_nonneg hlam0.le (Real.rpow_nonneg hk0.le _)
+        linarith only [hRa, hR0, hl0]
+      nlinarith only [h1, hΘ0, hΘ1, hR0]
+    have hτ' : tauReg P.toCutoffParams c (aOfX x) ≤ Cσ * P.Kδ * Real.log c * c ^ (-(2 / 3) : ℝ) := by
+      refine hτu.trans (le_of_eq ?_); ring
+    exact buf_algebra hc1' hk1 hlogge hlam0.le hΘR hΥ0 hΥM' hCI0 hCR hCL hCτ hRΘ hRl hτ' hτ0.le
 
 
 /-- The weight `(1/Ai'(a_n)²)² / (2π²(|a_n|-|a_1|))` of the E8 (iii) model is `O(n^(-4/3))`. -/
@@ -445,7 +600,7 @@ theorem pi_model_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 �
         C * (c ^ (-(2 / 3) : ℝ) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by
   obtain ⟨νM, hνM, h⟩ := coshm1_mid_size
   refine ⟨νM, hνM, fun P hP => ?_⟩
-  obtain ⟨C, c1, hC⟩ := h P hP
+  obtain ⟨C, _Cb, c1, hC⟩ := h P hP
   have hkn : 0 < kTip ^ (-(2 / 3) : ℝ) := Real.rpow_pos_of_pos kTip_pos _
   refine ⟨(36 * π ^ 2) ^ 2 / (2 * π ^ 2 * (4 / 5)) * |C| * (1 + kTip ^ (-(2 / 3) : ℝ)), max c1 1,
     fun c hc n hn hnN => ?_⟩
@@ -453,7 +608,7 @@ theorem pi_model_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 �
   have hc0 : 0 < c := by linarith
   have hn2 : 2 ≤ n := by have := P.two_le_n0; omega
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  obtain ⟨h1, h2⟩ := hC c ((le_max_left _ _).trans hc) n hn hnN
+  obtain ⟨h1, h2, -⟩ := hC c ((le_max_left _ _).trans hc) n hn hnN
   obtain ⟨hw, hw0⟩ := model_weight_le hn2
   set m := (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) with hm
   have hCm : 0 ≤ (36 * π ^ 2) ^ 2 / (2 * π ^ 2 * (4 / 5)) := by positivity

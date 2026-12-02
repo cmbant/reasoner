@@ -195,8 +195,7 @@ Consumer: A5 (7d): `∫ L_c ∂_v P(v, τ_v) dv = [L_c P] - ∫ L_c' P - ∫ L_c
 `C = tB - Ai'`, `C' = B`; for `∂_τ P` one integration by parts gives `|∂_τ P| ≤ ∫ |w_1'| |C(s - X)| ds`, `|w_1'| ≤ s^{-1/2}`, uniformly bounded for bounded `X`;
 for `X → -∞` all of `B, C` decay like `e^{-(2/3)|X|^{3/2}}`; the derivative is `B' = Ai - δ_0`.  Numerical check (`amend_checks.py`, scipy): the `v`-derivative formula to `10^{-8}`,
 `|P| ≤ 0.53`, `|∂_τ P| ≤ 0.20` on `-1 ≤ v ≤ 2` for `τ ∈ {10^{-1}, 10^{-2}, 10^{-3}}`, `P` and `∂_τ P` decaying faster than `e^{-(4/3)|v|^{3/2}}` for `v ≤ -1`.
-Proved here: clause (ii) (`pprim_lobe_bound`) and `E4cAll → E4c`; open: the bounded-window clause of (i) (`v ∈ (-1, 2)`: one integration by parts against `C = tB - Ai'`, as in `pprim_X_deriv_bound`
-but for `X` of either sign) and (iii). -/
+Proved: clause (ii) here (`pprim_lobe_bound`), `E4cAll → E4c` here, and all of `E4cAll` in `UpperE4cAll.e4cAll` (bounded window `UpperE4cAllWindow`, clause (iii) `UpperE4cAllDeriv`). -/
 def E4cAll : Prop := ∃ C : ℝ, 0 < C ∧ ∀ τ : ℝ, 0 < τ → τ ≤ 1 →
   (∀ v : ℝ, |Pprim v τ| ≤ C * (1 + max v 0)⁻¹ ∧
       |deriv (fun t => Pprim v t) τ| ≤ C * (1 + max v 0) ^ (-(1 / 2) : ℝ)) ∧
