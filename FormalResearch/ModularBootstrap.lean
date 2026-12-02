@@ -1160,6 +1160,9 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceSing
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceHigh
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominance
+public import FormalResearch.ModularBootstrap.Spin.SpinZNarainTheta
+public import FormalResearch.ModularBootstrap.Spin.SpinZNarainNorm
+public import FormalResearch.ModularBootstrap.Spin.SpinZNarainCSing
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
