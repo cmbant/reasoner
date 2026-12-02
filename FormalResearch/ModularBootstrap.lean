@@ -844,6 +844,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPAJet
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPAsmI2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPAsmCore
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPConstData
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPBudget1
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPBudget2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
