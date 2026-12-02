@@ -72,7 +72,7 @@ lemma hstar_le (kind : StripKernelChoice) {t : ℝ} (ht : 0 < t) :
   rw [norm_stripH0_eq_mul_kindRho kind ht]
   exact (mul_le_of_le_one_right (norm_nonneg _) (kindRho_le_one kind t)).trans (hstar_le_star ht)
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- The oscillation datum is nonnegative and decays like `(1 + 2τ)^{-2} u^{-1/2}`. -/
 theorem macB_T (kind : StripKernelChoice) [KernelBandFacts kind] {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
     ∃ KT c₀ : ℝ, 0 ≤ KT ∧ 16 ≤ c₀ ∧ ∀ {ε c α L1 u : ℝ}, Zp kind K4 ε c α → c₀ ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →

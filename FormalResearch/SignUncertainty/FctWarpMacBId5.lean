@@ -67,7 +67,7 @@ lemma Rp_close (kind : StripKernelChoice) {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa 
     _ = _ := by field_simp
 
 
-set_option maxHeartbeats 6400000 in
+set_option maxHeartbeats 800000 in
 /-- **The saddle modulus is the oscillation datum, up to a relative error `O((1+s)²/c)`** (regime B). -/
 theorem macB_ratio (kind : StripKernelChoice) [KernelBandFacts kind] {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
     ∃ Kη c₀ : ℝ, 0 ≤ Kη ∧ 16 ≤ c₀ ∧ ∀ {ε c α L1 L s : ℝ}, Zp kind K4 ε c α → c₀ ≤ c →

@@ -180,7 +180,7 @@ lemma rpow_five_mul_neg_le {t : ℝ} (ht : 1 ≤ t) : t ^ 5 * t ^ (-(5 / 2 : ℝ
   rw [h1, h2, ← Real.rpow_add ht0]
   exact Real.rpow_le_rpow_of_exponent_le ht (by norm_num)
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 theorem main_line_diff (m : ℕ) (Sw CW : ℝ) (hCW : 0 < CW) :
     ∃ C : ℝ, 0 < C ∧ ∀ {X : ℝ → ℝ},
       (∀ {δ₀ : ℝ} {w : ℂ}, 0 ≤ δ₀ → 0 ≤ w.re → ‖liftSymbol X δ₀ m w‖ ≤ CW * (1 + |w.im|) ^ (-(5 / 2 : ℝ))) →

@@ -242,7 +242,7 @@ noncomputable def hankelBootMultilevelParams (D : ShellHBData) (_hQ : D.Q ≠ 0)
     hγ := zero_le_one
     hk0 := by norm_num }
 
-set_option maxHeartbeats 1200000 in
+set_option maxHeartbeats 800000 in
 private noncomputable def hankelBootMultilevelHBAt (D : ShellHBData) (hQ : D.Q ≠ 0)
     (R_off : ℝ) (hR : 0 ≤ R_off)
     {c ε T u_T R : ℝ} {f : ℝ → ℝ} {u_site : ℝ → ℝ}

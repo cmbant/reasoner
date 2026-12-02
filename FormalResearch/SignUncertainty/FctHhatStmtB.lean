@@ -284,7 +284,7 @@ lemma hhat_EB_sharp_le {c L u s Kl τa Dg : ℝ} (hc : 1 ≤ c) (hL : 0 < L)
   rw [hsum]
   nlinarith only [t1, t2, t3]
 
-set_option maxHeartbeats 6400000 in
+set_option maxHeartbeats 800000 in
 /-- **Sharp regime B of the `ĥ` macroscopic band** (drops the `e^L` factor from `uctIflHhat L * c⁻¹`). -/
 private theorem hhatStmtB_sharp_pos {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) {τa : ℝ} (hτa : 0 < τa)
     (hτa8 : τa ≤ 1 / 8) :

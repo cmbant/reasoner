@@ -7,14 +7,14 @@ public import FormalResearch.SignUncertainty.CtBoasPlb
 /-!
 # `ct:boas` Step 4: the regime check for the paper's `W_j`, `N_j`
 
-Source: `CFT/sign_uncertainty/paper/constant_terms_lower.tex`, `ct:boas` Step 4, items (i)-(iv) and `ct:P-lb`.
+Source: `CFT/sign_uncertainty/paper/constant_terms_lower.tex`, `ct:boas` Step 4, items (i)-(iv) and `ct:fejer`.
 Block data: `τ_j > 0`, `L_j ≥ 0`, `L₀ = m(τ₀)` with `τ₀/3 ≤ τ_j ≤ 3τ₀`, `L₀ ≤ 1 + L_j ≤ 2(1 + L₀)` and
 `c^{-1/3} ≤ L₀ ≤ log c` (the paper's `L_min = c^{-2/21}` and `L ≤ L_far + 1` are inside this range for large `c`).
 `N'² = C_N (1+L_j) log c` with `C_N = 10^6` (the paper's remark "one may enlarge `C_N`"; the TeX value `2·10^5` gives
 `(ii)` only with the sharper `Δ_{3/2} ≥ 0.24` for `τ₀ > 1`), `W = N'/(cτ_j)`.
 
 * `hankel_P_lb_regime_of`: for `c` with `1.56·10^{11} (log c)² ≤ c^{1}` and `8320 log c ≤ c^{1/3}` (both eventually true),
-  the Fejér lower bound `ct:P-lb` holds with error `n∫g₋ + (2/n)∫|g| + 6nM[f] c^{-20}(1 + (√(2π)W)^{-1})`;
+  the Fejér lower bound `ct:fejer` holds with error `n∫g₋ + (2/n)∫|g| + 6nM[f] c^{-20}(1 + (√(2π)W)^{-1})`;
 * `hankel_P_lb_regime`: the same for all `c ≥ c₀`.
 
 **Proved**, unconditional (`c > 3/2`, `ε = ±1`).
@@ -29,7 +29,7 @@ namespace FormalResearch.SignUncertainty
 
 open FormalResearch.SignUncertainty.CtBoasWindow
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 theorem hankel_P_lb_regime_of {c ε : ℝ} (hc3 : 3 ≤ c)
     (hF1 : 156000000000 * Real.log c ^ 2 ≤ (c ^ (1 / 3 : ℝ)) ^ 3)
     (hF2 : 8320 * Real.log c ≤ c ^ (1 / 3 : ℝ))

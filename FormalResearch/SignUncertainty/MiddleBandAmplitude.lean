@@ -338,7 +338,7 @@ noncomputable def innerDiff (c ε : ℝ) (τ : ℂ → ℂ) (W : ℝ → ℂ) (u
   outerK c (trF τ 0 (ε * u)) * (trF τ 1 (ε * u) : ℂ) * W (trF τ 0 (ε * u) / ε) -
     Complex.exp (Complex.I * ((ε * u : ℝ) : ℂ) / 2) * W u
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **`(e8)` at a point, local form.**  For `u ≠ 0` with `ε|u| ≤ 0.18` and a symbol `W` with `‖W^{(j)}(x)‖ ≤ A_W ρ |u|^{-j}` for `x`
 between `|u|/2` and `|u| + |w(u)|` (`w(u) = t(εu)/ε`), the inner difference satisfies `‖𝒟^{(r)}(u)‖ ≤ C (L + ε²u²) ρ |u|^{-r}`
 (`r ≤ 2`); `C` depends only on `A_W`.  Used with `ρ = |u|^{-5/2}` (`|u| ≥ 1`, `innerDiff_bounds`) and, for `W - W(0)`, `ρ = |u|^{1/2}`

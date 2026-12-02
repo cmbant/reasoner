@@ -27,7 +27,7 @@ private lemma fsOpCh_chain_eq {R₀ R1 R2 U : ℝ} (h1 : R1 = R2)
     fsOpCh (fsChain hA hB hC) U G = fsOpCh (fsChain hA' hB' hC') U G := by
   subst h1; rfl
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **Principal `(ct:K-signed)` pairing bound** (log-free): for `c₁ > 0` sufficiently small and
 `c` sufficiently large, pairs `dualK(ξ(φ_c(u))) - fsK(u)` against `Re(f_c(u))` with error
 `O(c⁻¹ η_R + c^{-4/3})` (no `log c`, no `(1+|u|)^{1/2}` half-moment). -/

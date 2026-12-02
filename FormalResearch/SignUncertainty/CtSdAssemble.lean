@@ -145,7 +145,7 @@ lemma intInt_B {c KB M : ℝ} {B : ℝ → ℂ} {ϕ : ℝ → ℝ} (hM : 0 < M) 
   calc KB * τ ^ (1 / 2 : ℝ) / (1 + τ) = KB * (τ ^ (1 / 2 : ℝ) / (1 + τ)) := by ring
     _ ≤ KB * τ ^ (-1 / 2 : ℝ) := mul_le_mul_of_nonneg_left h1 hKB
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 /-- **Assembly (abstract form of `(ct:K-airy)`).**  The improper integral `∫₀^∞ B e^{icϕ}` exists and
 `-Re` of it is the Airy expression up to an explicit error. -/
 theorem outer_assembly {c lam s1 s1' rr a Ua Uh psi q0 hh L R₀ : ℝ} {Nc N1 : ℂ} {Q Q' E : ℂ → ℂ}

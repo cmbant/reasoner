@@ -28,7 +28,7 @@ open FormalResearch.Asymptotics FormalResearch.CohnElkies FormalResearch.SignUnc
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 6400000 in
+set_option maxHeartbeats 800000 in
 theorem macStmtBK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
     (h : FctWarpSolveStmtK kind K4) (hNcB : FctNcBoundsStmtK kind h) (hMain : FctWarpMainStmtK kind h) {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧

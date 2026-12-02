@@ -66,7 +66,7 @@ lemma eta_le_aux {K4 τ₁ s ε₁ : ℝ} (hK4 : 1 ≤ K4) (hτ₁0 : 0 < τ₁)
     exact mul_le_mul_of_nonneg_right hτ₁sq (sq_nonneg _)
   linarith only [h3, h4, h5]
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 theorem saddle_piece_gen (kind : StripKernelChoice) [KernelBandFacts kind] (K4 θ0 : ℝ) (hK4 : 1 ≤ K4) (hθ0 : 0 < θ0)
     (A Az : ℕ → ℝ) (hA0 : ∀ j, 0 ≤ A j) (hAz0 : ∀ j, 0 ≤ Az j) :
     ∃ (sA c₀ w₁ K K' K'' : ℝ) (Kρ : ℕ → ℝ), 0 < sA ∧ sA ≤ 1 / 10 ∧ 16 ≤ c₀ ∧ 0 < w₁ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧

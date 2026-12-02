@@ -23,7 +23,7 @@ namespace FormalResearch.SignUncertainty.CtSd
 
 open FormalResearch.SignUncertainty.CtChart
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 theorem sdAmp_real {ε : ℝ} {ϑ : ℂ → ℂ} {ρ : ℝ} (hA : AnalyticAt ℂ ϑ 0) (hreg : ChartReg ε ϑ ρ) (hρ : 0 < ρ)
     {Cβ : ℝ} (hCβ : 0 ≤ Cβ) :
     ∃ ρ1 CQ CE CB : ℝ, 0 < ρ1 ∧ ρ1 ≤ ρ ∧ ρ1 ≤ 1 ∧ 0 ≤ CQ ∧ 0 ≤ CE ∧ 0 ≤ CB ∧

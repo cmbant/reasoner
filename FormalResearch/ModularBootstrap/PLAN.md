@@ -71,7 +71,27 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    vacuum slack `C_vac > 0` (`ftlfw_hb_commonSource_slack` exists for `CommonSource`, not for mixtures).
 
 3. **INT-7 `int:cont-spin` (done; Lean `Spin/SpinContMain`, `Spin/SpinContSwap`).** The statement is proved, with the integer lower bound, attainment, the integer-real comparison and the five-term upper chain unconditional (`int_cont_spin`, constants `C_4 = C_- + 2` from `s4:S4`), and the swap-invariant lower bound (`int_cont_spin_swap`). Construction: `shell_inv_agg` on `spinShellSetup` with the aggregated step `spinShellSetup_aggStep` (the six draft modules `Spin/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean`, compiled and guarded; the asymptotic hypothesis is discharged by `spinCont_shell_asymp`); `spin_int_measure` (`Spin/SpinContMeasure`) gives an integer-counting measure in the `t`-plane, supported in `staircaseT`, with the crossing identity; `isIntegerCounting_tsum_atoms` (`Spin/SpinContIntSum`) makes the countable sum integer counting; `spin_swap_symmetrize` (`Spin/SpinContSwap`) gives the swap clause from the source-one-half construction (`kappa = 1/2`). The only cos2d input is the existence form of `cos2d_repair`, which is all the proof uses; the operator form stays unstated.
-4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** *In progress (mesoscopic-circle route, proposal (a)):* `GeneralWeight/` on `master` has A1 `nearThreshold_psiTilde_c1`,
+4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** *Review 2026-12-02 (external, checked against the Lean where noted):* (i) A5 is the Cauchy identity
+   `J = int s_n dmu_g + int K_eps dmu_g = O(n^{-1/2} log n)` **without** a vacuum term (as `virasoro_dual_id`; the `gVac/(2 pi M)` term belongs to the
+   combined C7 identity via `int dmu_g = -gVac/(2 pi M)`); `GW_ROUTE.md`'s A5 contract had it wrong, the agy run-3 statement is correct.
+   (ii) For A6/A8 derivative control use the log-coordinate phase formula `theta(s) = (1/pi) int_0^oo [F(s+r) - F(s-r)]/sinh r dr`, `F(s) = f(e^s)`,
+   `f = log(A(x)/A(xi_*))` (checked: substitution `u = t e^r` in the Schwarz integral), giving `||theta^(k)||_1 <= (2/pi)(int r/sinh r) ||F^(k+1)||_1`
+   with no principal value; work with the complex coefficient `B(v) = M_eps(iy)^2 Gout/|Gout|`, no global `arg`. (iii) A6: one IBP in the existing CFU
+   chart (`LowerKedgeCfu.virV`, `virMGeo`) with ratio `H = A/(1 - e^{-4 pi x})^2`; error `O(n^{-1/2})`; moving join handled by the uniform coarse CFU on
+   `v' ~ R ~ n^{1/2}` to a fixed distance, then `virasoro_kedge_outer_of_delta` as model. (iv) A7 error table (all `o(n^{-1/3})`): Airy residue and
+   defect pairing `O(R^{-3/2} eta_R)`; `X + Y_win` `O(n^{-2/3} R^{-1/2} eta_R + eps n^{-2/3} R)`; `Y_out - K_out` `O(n^{-1/2})`; J `O(n^{-1/2} log n)`;
+   `[0, v_0]` cutoff `O(n^{-2})`; the positive-lobe taper needs `int_0^R u^12 |f| = O(1)` from `LemmaQSrcData.part2` (not from mass one alone);
+   orthogonality against `Ai Bi` is only `O(n^{-1/4})` and is not used. (v) A8: freeze `P` and complex `B` with `|P'| <= C P/zeta`,
+   `|B'| <= C(1/zeta + 1/n)`, `zeta >= zeta_min/2 ~ n^{1/2}`; keep `|B| = W_eps <= C min(1, eps^{-2} e^{-2 pi v})` when integrating over centres.
+   *Optional extension (not a proved result):* the same lower route for finite rebased `CommonSource` with amplitude `A` would give
+   `liminf (T_weak - TStar) >= j(w,A)`, by PM.13's Jensen identity stronger than the component minimum; do the fixed-product case first.
+   *Mixture transport (review section 4, short):* the original-chart vague limit for mixtures follows from `src_hb_vagueLimit`, `src_hb_atom_tendsto`
+   and the exact affine transport `u_n = l_n o u_n'`, `l_n(s) = (m/m') s + beta xi_* m (m^3 - m'^3)`, `m = n^{1/6}`, which also discharges the
+   local-finiteness hypotheses of `rebase_vague_iff` for measures carried by `[tau, oo)` (`pmix:rebase`(c) TeX corrected, QIprojects `64dcb57a2`);
+   upper exclusion in clause (4) from the upper half of `mix_hb_threshold` and support monotonicity.
+   *Paper I/II sharp lower proofs (review section 5, editorial, not applied):* `ct:dyadic`(1)/`ctl:dyadic` are stronger than the five-term lower
+   bounds need; Lean already uses the one-radius top-scale route (`CtBandTop.hankel_top_moments`, `LowerPass2Top`). Paper I `gt:7.12a` radius
+   differences: `r_a - r_b = 2(T_a - T_b)/(r_a + r_b)` with `ct_upper`, S; `gt:7.10` packing needs an external Schwartz LP bound (not local). *In progress (mesoscopic-circle route, proposal (a)):* `GeneralWeight/` on `master` has A1 `nearThreshold_psiTilde_c1`,
    `generalWeight_nodes_lower` and A3 `mesoscopic_good_circle` (proved, any `FixedWeightProblem`), and the assembly A9
    `generalWeight_T_weak_c0_lower_of_inputs` / `pmix_liminf_of_mesoscopic_inputs` under three named inputs: `LowerChart (c0StarOf ...)` (A2,
    by parameterising `LowerChartMain` over `GoutWA`), `MesoscopicCombinedInput` (A4-A7) and `MesoscopicBoasInput` (A8), both restricted to
@@ -146,7 +166,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   the proved contracts E0-E10 and assemblies A1-A5 at one common parameter (`UpperFinalUncond.upperAssemblyConclusion` instantiates `UpperMainInputs`). `spinless_expansion` combines them
   (Lean's `c` is the paper's `c'`; the `c`-centred form, `c = c' + 1`, is `UpperFiveTermPhysical.spinless_expansion_physical`). Nothing at general `(w,Q)`.
 - *Spin (headline 1):* SPIN-F complete (`spinS3` unconditional); seven `sd:*` labels done; `sd:spinmoment` (Theorem SD-AG since QIprojects PR 316) partial: its `k = 2` moment clause is SPIN-M; `sd:R` partial (the Airy law of the dimension marginals and its concentration clause with the rates at the Liouville optimum, `Spin/SpinDRConc*`; the `sr:cor` consequences and the near-optimality premise for general cones are not formalised);
-  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z): runs 1-2 done (`SpinZEnclosures`, conditional sandwich `isl_main_of_lower`, `isl_main_Abar_of_lower`, `isl_finite_a_of_lower`, `P_4` identities; lower bound not proved);
+  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z): runs 1-6 done in part (`SpinZEnclosures`, conditional sandwich `isl_main_of_lower`, `isl_main_Abar_of_lower`, `isl_finite_a_of_lower`, `P_4` identities; lower bound not proved);
   integrality: INT-T tools including `int:repair` and `int:sonine` at integer weights (`hankel_repair`, `hankelSonine_inv`), INT-4 at
   `(H_w)`, `int:atom` unconditional.
 - *Mixtures (headline 4):* PM-0, PM-1, PM-2 to stated scopes (partial), PM-4 done at every fixed charge in range; `pmix:o1` two-sided for every common source (`pmix_o1_common`) with the component comparison (`pmix_o1_component_comparison_unconditional`); PM-2 consumer ports and `pmix:rigidity` (a), and (b) at zero offset (`src_sigma_unconditional`, `src_two_level_exclusion`, `src_theorem_two_six`); `pmix:liminf` conditional on component `c_0^*` lower bounds (`pmix_liminf_of_component_c0`); PM-0b done (`pmix_jets_common`, `pmix_jensen_full`); FT-CC done with its Hankel-prescribed and fixed-weight instances (`hankelPrescribed_chartCompactness`,
@@ -452,9 +472,20 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
 - *Run 3 (done):* dedup (`SpinWiderHelpers` leaf, `SpinZWiderHelpers` deleted); analytic part of K-aux (`SpinZAuxTangent`, `SpinZAuxPoisson`,
   `SpinZAuxIntegrable`, `SpinZAuxMargin`: `x(v) - b >= v^2/(2 pi)`, `eq:K-aux1`, `eq:K-aux2`, endpoint-minimum principle, `aux_margin_plus/minus`);
   tip coefficient (`SpinZSzC1Integrable`, `SpinZSzC1Mono`, `SpinZSzC1Tip`: `szC1` integrand integrable, `eq:F22`, `eq:F23`).
-  Not done: `d_0` identity and Bromwich estimates H0-H2 (need the Poisson formula `eq:H2` on the slit strip), `isl:finite`(b), (c) (need a Lean
-  model of the order-`P` programme `Delta_P`), strict monotonicity of `C_1`. *Next:* `eq:H2` for the slit strip (reusing `SlitStrip`/`StripBand`),
-  then the Poincare layer.
+- *Run 4 (done):* Poisson layer of `isl:H0`: `PoissonJensen/HalfPlanePoisson` (`halfPlane_poisson_repr`, generic bounded holomorphic Poisson formula),
+  `SpinZRhpPoisson` (`rhp_poisson_folded`), `SpinZSlitChart` (`zetaB`, `zetaB_real`, `zetaB_edge`, `zetaB_slit_tendsto`), `SpinZEqH2` (`eq_H2` for pull-backs
+  `Re(Ghat o zeta_{b_t})`), `SpinZMultiplierCauchy` (`eq:H4`). Open: bijectivity of `zeta_{b_t}` (full `eq:H2`), `d_0` identity, Bromwich `H1`, `eq:H28`.
+- *Run 5 (done):* `eq:H2` for every bounded even real-symmetric holomorphic `G` on the slit strip: `SpinZCsqrt`, `SpinZChartBij` (`zetaB_bijOn`, `psiB`),
+  `SpinZChartSlit`, `SpinZChartCover` (`zetaB_surj`, `zetaB_fiber`), `SpinZChartDescent` (`exists_descent`), `SpinZEqH2Slit` (`eq_H2_slit` with `h_slit`, `h_edge`
+  as boundary limits); `SpinZSeriesInversion`, `SpinZMultiplierInverse` (`M^{-1} M = 1`, `multiplier_inversion_exp`, the Fubini step of `eq:H28`),
+  `SpinZMultiplierFamily` (`isl:eq-H3` bounds/holomorphy, `eq:H4` for the family). Gating `SpinZLowerBound` and not started: the Poincare/Kloosterman layer
+  (section 2.2, no Lean), `L_odd` density and the pairings (2.1), Bromwich `H1` (`eq:H8`-`eq:H18`, and `sup |H^{(8)}| < infinity` which `eq:H28` consumes),
+  `K1`/`K2` multipliers, `L.3a`-`L.8a`; `isl:finite`(b), (c), the `d_0` identity and strict monotonicity of `C_1` are off that path. *Next:* the Poincare layer.
+- *Run 6 (done):* `SpinZMultiplierSummable` (uniform `l^1` bounds `|m_n|, |m_n^{-1}| <= C 2^{-n}` on `Re zeta >= 0` from `eq:H4` at `rho = 2`; `multSymbol_inversion`: `eq:H28` for the family and every bounded
+  `H`); `SpinZChiralKernel` (`chiC`, `eq:F9` `norm_chiC_sub_le`); `SpinZChiralLaplace` (`integral_chiC_sq_gaussian`); `SpinZBromwichChiral` (`integral_Ioi_chiC_laplace`, `fourier_bromwichF`, **`bromwich_chiral`** =
+  `eq:H20`, by Fourier inversion); `SpinZBromwichSeries` (**`bromwich_series`** = `eq:H8` for summable `m`); design note `Spin/SPINZ_POINCARE_DESIGN.md` (route 2.2 split into Part A explicit
+  densities/estimates and Part B identification; 2.1b, 2.1d independent of 2.2). Open in 2.3e: `eq:H9`, `eq:H13`, `eq:H15`, `eq:H18`, `sup_m |H^{(8)}| < infinity`. *Next:* Part A of the design note (Kloosterman
+  definition, densities `rho^{(c)}`, `eq:F10`-`eq:L12`), then `eq:H9`/`eq:H13`.
 - Needs SPIN-S4 (done), SPIN-D (done).
 
 **INT-T, rest** (headline 1; L, about 5.1k done). `int:cheb` is **done** at the paper's floor `640 N^2` (`cheb_filtered`, `corr_filtered`, `Integrality/{FejerKernel,FilteredKernel,CorrFiltered,ChebFiltered}`), so `int:main`'s polynomial prefactor can use the quadratic floor. Remaining: `int:sonine` and `int:repair` for real `w >= 1` (Lean has

@@ -129,7 +129,7 @@ lemma left_arith {z c u u0 u' Ce Cs A AG : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) (hc
   left_arith_n (n := 6) (by norm_num) (by norm_num) hz hz1 hc hu0 hu hu' hCe hCs hAG
 
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **The left piece for an abstract amplitude and model with `n` integrations by parts (`1 ≤ n ≤ 7`)**:
 the cut phase integral `∫₀^∞ ρL a e^{icΦ}` is within `C_l c^{-(n+2)/5}` of the model transform `∫₀^∞ G e^{icuτ}`. -/
 theorem leftPiece_gen_n (kind : StripKernelChoice) (n : ℕ) (hn1 : 1 ≤ n) (hn7 : n ≤ 7)
@@ -426,7 +426,7 @@ theorem leftPiece_gen (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → 
 #guard_msgs (whitespace := lax) in
 #print axioms leftPiece_gen
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **The left piece** (see the module docstring): `leftPiece_gen` for the concrete `-h` amplitude and the model `farModelAmp`. -/
 theorem leftPiece (kind : StripKernelChoice) {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D)
     (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :

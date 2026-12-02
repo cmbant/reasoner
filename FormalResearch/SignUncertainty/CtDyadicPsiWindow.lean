@@ -8,7 +8,7 @@ public import FormalResearch.SignUncertainty.CtKappaNeg
 /-!
 # `ct:cfu` (`ct:psi-def`): the phase shift `ψ_ε` is `C¹`, bounded and negative near `0⁻`
 
-`constant_terms_lower.tex`, `ct:psi-def`/`ct:psi-coeffs` and `ct:taper-harnack` (c) ("`ψ_ε ∘ a ∈ C¹(0, Λ₂]` has bounded
+`constant_terms_lower.tex`, `ct:psi-def`/`ct:psi-coeffs` and the taper Harnack bounds (c) ("`ψ_ε ∘ a ∈ C¹(0, Λ₂]` has bounded
 derivative"): for the Lean `ctPsi ε` (built from the Lean `ctTau0`), there are `ρ, M > 0` with, for every `a ∈ (-ρ, 0)`,
 `ctPsi ε a < 0` (from `ψ₀ = (12/π²)^{1/3} θ₁^ε < 0`, `ctKappa_neg`), `|ctPsi ε a| ≤ M`, and `ctPsi ε` differentiable at `a`
 with `|ctPsi ε a'| ≤ M`.  This is `ctPsi_window`; it is the only property of `ψ_ε` the taper `v = -û∘ũ∘ξ` needs

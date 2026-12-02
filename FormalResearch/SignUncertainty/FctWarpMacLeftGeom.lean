@@ -33,7 +33,7 @@ open FormalResearch.SignUncertainty.FctSym FormalResearch.SignUncertainty.FctEdg
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **Amplitude-free geometry of the left piece** (see the module docstring). -/
 theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 48) (Kρ : ℕ → ℝ)
     (hKρ : ∀ j, 0 ≤ Kρ j) (KL : ℝ) :

@@ -73,7 +73,7 @@ lemma model_pow_le {c u : ℝ} (hc : 1 ≤ c) (hu : c ^ (-(1 / 2 : ℝ)) / 2 ≤
     calc c ^ 2 * (c ^ 6 * u ^ 6)⁻¹ ≤ c ^ 2 * (c ^ 6 * (c⁻¹ / 4) ^ 3)⁻¹ := mul_le_mul_of_nonneg_left this (by positivity)
       _ = 64 * c⁻¹ := by field_simp; norm_num
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **Endpoint comparison for the macroscopic band, `u ≤ 1`.** -/
 theorem macEnd_cut_estimate (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 1048576 ≤ c₀ ∧

@@ -108,7 +108,7 @@ lemma es_bound {s c q Ks KB R1 : ℝ} (hs : 0 < s) (hc : 0 < c) (hq : 0 < q) (hK
     _ = _ := by rw [hc32]
 
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **The regime-B phase integral** (see the module docstring). -/
 theorem bCore (kind : StripKernelChoice) {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) :
     ∃ C c₀ q : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ 0 < q ∧ ∀ {ε c α L L1 : ℝ}, Zp kind K4 ε c α → c₀ ≤ c →

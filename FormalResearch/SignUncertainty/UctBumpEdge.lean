@@ -944,7 +944,7 @@ lemma bump_edge_calculus {b α β : ℝ} (hb : 0 < b) (hβ : 3 / 2 ≤ β) (K : 
     filter_upwards [isOpen_ne.mem_nhds hτ] with τ' hτ' using hg τ' hτ'
   exact ((hD τ hτ).1).congr_of_eventuallyEq hev
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **`uct:bump-symbol`, (M3) at `ζ = 0`** (`StripEdge0` with `α = 1/2`) for `ΔW_c(ζ) = c^{-1/3} B̂(cζ)`. -/
 theorem bump_stripEdge0 {b α β : ℝ} (hb : 0 < b) (hβ : 3 / 2 ≤ β) (K : ℕ → ℝ) {B : ℝ → ℝ} {δ M c : ℝ} (hδ0 : 0 < δ)
     (hbδ : b * δ ≤ 1) (hM : 0 ≤ M) (hc : 0 < c) (h : BumpProfile b δ M α β K B) :
@@ -1304,7 +1304,7 @@ theorem bump_holder_zero {b α β : ℝ} (hb : 0 < b) (hβ : 3 / 2 ≤ β) (K : 
           have : 0 ≤ κ * CH * c ^ (1 / 2 : ℝ) := by positivity
           nlinarith [mul_nonneg this hζp]
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **(M3) at `ζ = 1`** (`StripEdge1`, exponent `1/2`) for `ΔW_c`: the right-edge trace `τ ↦ c^{-1/3} B̂(c - icτ)` (here `Re s = c > 0`, so everything converges absolutely). -/
 theorem bump_stripEdge1 {b α β : ℝ} (hb : 0 < b) (hβ : 3 / 2 ≤ β) (K : ℕ → ℝ) {B : ℝ → ℝ} {δ M c : ℝ} (hδ0 : 0 < δ)
     (hbδ : b * δ ≤ 1) (_hM : 0 ≤ M) (hc : 0 < c) (h : BumpProfile b δ M α β K B) :

@@ -274,7 +274,7 @@ lemma abs_delta_le {c a b m1 m2 : ℝ} (hc : 0 < c) (hm1 : 0 < m1) (hm2 : 0 < m2
     _ = c⁻¹ / 2 * (|a| / m1 + |b| / m2) := by
         rw [show 1 / (2 * c) = c⁻¹ / 2 by field_simp]
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- Pointwise bounds on `Δ_curv(t) = (1/2c)(ϑ''(t)/m'(t) - ϑ'(t)/m(t))`, `ϑ = ϑ_{D₀}`, from `(fct:th-inner)` (`r = 1, 2`) and
 `(fct:th-tail)`: `≤ C τ₁³` on `(0, 12τ₁]`, `≤ C τ₁⁷ t⁻⁴` on `[12τ₁, 1/8]`, `≤ C τ₁⁷ (1+t) e^{-πt/2}` on `[1/8, ∞)`. -/
 lemma stripDeltaCurv_bounds (kind : StripKernelChoice) :

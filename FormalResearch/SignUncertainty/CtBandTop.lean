@@ -22,7 +22,7 @@ namespace FormalResearch.SignUncertainty
 
 open FormalResearch.Special FormalResearch.TwoEdgeBootstrap FormalResearch.ModularBootstrap.ConcreteBootstrap
 
-/-- **Top-scale band moments** (`ct:dyadic` (1) at `r = R_J`, `(ct:dyad)` at the top scale): there are `K, c₀` such that for `c ≥ c₀`, a
+/-- **Top-scale band moments** (`ct:dyadic` (1) at `r = R_J`, `(ct:dyadic)` at the top scale): there are `K, c₀` such that for `c ≥ c₀`, a
 feasible `f` with `M[f] = 1`, `cξ(u_T) = T`, `a₁ < u_T`, `QuantC1B2Holds`, and a good radius `R ∈ [b²c^{2/3}, b²c^{2/3}+1]`,
 `B₁(R) + B₂(R) ≤ K c^{-1/3}`. -/
 theorem hankel_top_moments : ∃ K c₀ : ℝ, 0 ≤ K ∧ ∀ (c ε T u_T R : ℝ) (f : ℝ → ℝ), c₀ ≤ c →
@@ -82,7 +82,7 @@ lemma hankelPsi_norm_real {c : ℝ} (hc : 0 < c) (f : ℝ → ℝ) {x : ℝ} (hx
     apply Complex.ext <;> simp [hankelPsiR, him]
   rw [this, Complex.norm_real, Real.norm_eq_abs]
 
-/-- **First `v`-moment of `|Ψ̃(-v)|`** (`(ct:half)`, second inequality, from the band moment): for `u_T ∈ [-3, 0]`, `0 < R ≤ r_c`,
+/-- **First `v`-moment of `|Ψ̃(-v)|`** (`(ct:half)`, from the band moment): for `u_T ∈ [-3, 0]`, `0 < R ≤ r_c`,
 `-R ≤ u_T`, `∫_0^R v ‖Ψ̃(-v)‖ dv ≤ R B₁(R) + 3 R² r_∞ + 3 (1 + 2 r_c r_∞)`. -/
 theorem hankel_half_moment {c ε T u_T R : ℝ} {f : ℝ → ℝ} (hc : 3e6 ≤ c) (hf : IsHankelFeasible c ε T f)
     (hε : ε = 1 ∨ ε = -1) (hM : hankelMass c f = 1) (hT : c * hankelXi c u_T = T) (hu0 : u_T ≤ 0)
@@ -239,8 +239,8 @@ good radius `R_J ∈ [b²c^{2/3}, b²c^{2/3}+1]`, `A = √R_J`, satisfies `9c₁
 `sin φ ≥ 10³ R_J^{-3/4} (log c)^{1/2}` with `L♯♯ = C_fb (K + 1)` independent of `c`, and `∫_0^{R_J} v|Ψ̃(-v)| dv ≤ (K+8) c^{1/3}`.
 Proof: window lemma `hankel_cov_window` (band reduction `hankel_band_reduction_pos` for all `cos ψ > 0`) with `L' = C_fb(c^{1/3}(B₁+B₂)+1)`,
 and `B₁ + B₂ ≤ K c^{-1/3}` from the top-scale bootstrap (`hankel_top_moments`); half-moment from `hankel_half_moment`.  No multiscale
-bootstrap is needed for these two outputs (the scale-`r` induction of `ct:dyadic` (1) is needed only for `(ct:dyad)` at `r < R_J` and the
-first inequality of `(ct:half)`). -/
+bootstrap is needed for these two outputs (the scale-`r` induction of `ct:dyadic` (1) is needed only for `(ct:dyadic)` at `r < R_J` and the
+`(ct:half)`). -/
 theorem ctBandData_small {c₁ : ℝ} (hc₁ : 0 < c₁) (hsmall : c₁ ≤ 1 / 900) : CtBandData c₁ := by
   obtain ⟨K, cK, hK0, hK⟩ := hankel_top_moments
   obtain ⟨c₁q, hc₁q, hquant⟩ := hankel_quantC1_of_feasible

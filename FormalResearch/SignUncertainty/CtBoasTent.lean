@@ -373,7 +373,7 @@ lemma tentQ_index_gap (ha : 0 < a) {j j' : ℕ} (hjj : j ≤ j') {L : ℝ} (h1 :
     linarith
   nlinarith
 
-/-- **Bounded overlap** (`ct:Bj-pointwise`(a)): at most `7` of the blocks `I_j^{**}` contain a given `L`. -/
+/-- **Bounded overlap** (the pointwise block bounds (a)): at most `7` of the blocks `I_j^{**}` contain a given `L`. -/
 theorem tentQ_overlap (ha : 0 < a) (J : ℕ) (L : ℝ) :
     ∑ j ∈ range J, (tentQ a j).indicator (fun _ => (1 : ℝ)) L ≤ 7 := by
   classical

@@ -332,7 +332,7 @@ theorem fctPhiHat_edge_env2K (kind : StripKernelChoice) [KernelBandFacts kind] {
 /-- info: 'FormalResearch.SignUncertainty.fctPhiHat_edge_env2K' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fctPhiHat_edge_env2K
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 lemma fct_Nc_beta_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
     ∃ Kβ c₀ : ℝ, 0 ≤ Kβ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       ‖(fctNcC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c))⁻¹‖ ≤ 2 ∧
@@ -342,7 +342,7 @@ lemma fct_Nc_beta_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (
   obtain ⟨Kβ, c₀, hK, hb⟩ := fct_Nc_beta_boundsK .star hK4 hD
   exact ⟨Kβ, c₀, hK, fun ε c hε hc => ⟨(hb ε c hε hc).1, (hb ε c hε hc).2.1, (hb ε c hε hc).2.2.1⟩⟩
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **`fct:splitting` (2), `(fct:Eminus-edge)` (`right_deriv` of `SplittingRest`)**: for large `c` and `ε = ±1`,
 `τ ↦ Φ̂_c(1 - iτ)` has uniformly bounded first and second derivatives on `ℝ`. -/
 theorem fctPhiHat_right_deriv {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :

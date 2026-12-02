@@ -13,7 +13,7 @@ error").  For the centred Gaussian `G = gaussK W` of `CtBoasWindow`:
 * `integral_gaussK_sq` (`∫ u² G = W²`), `integral_gaussK_abs_le` (`∫ |u| G ≤ W`), the moment bounds `k = 1, 2`;
 * `block_average`: for a weight `ω ≥ 0` (the TeX's `Ω_near χ_j`), a phase factor `F` (`1 - 2 sin X`) and a frozen kernel
   `T L₀` (`1 + 2cos(ω₀(L - L₀) + φ₀)`), if the windowed frozen integrals `P(L₀) = ∫ G(L-L₀) h T_{L₀}` are `≥ -Pb`
-  wherever `ω(L₀) > 0` (`ct:P-lb`) and the freezing error `D = ω F - ω(L₀) T_{L₀}` satisfies
+  wherever `ω(L₀) > 0` (`ct:fejer`) and the freezing error `D = ω F - ω(L₀) T_{L₀}` satisfies
   `|D| ≤ 1_Q(L)(A|u| + B u²) + Kd u²` (`u = L - L₀`), then
   `∫ ω h F ≥ -Pb ∫ω - (∫_Q |h|)(A W + B W²) - Kd W² ∫|h|`.
   The far pairs `|u| > δ` of the TeX are absorbed in the `Kd u²` term (`Kd = 6/δ²`, a Chebyshev tail instead of the

@@ -55,7 +55,7 @@ lemma hankel_small_eventually : ∀ᶠ c : ℝ in atTop, 4 * langerRadius c * ha
     mul_le_mul_of_nonneg_left h1 (by positivity)
   nlinarith [abs_nonneg (hankelRinf c)]
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 /-- **`hb_thresholds_lower`** (`thm:hb-thresholds` = `u1cl:multilevel`, lower half, `(P, Q) = (1, 0)`; proved):
 exactly the skeleton statement `HbThresholdsLower` of `Headlines.lean` (one level, both eigenvalues `ε = ±1`, all real
 `c ≥ c₀`, every feasible `T`, no extra hypothesis).  `C = 13 + |K₀|/β₁` and `c₀ = max (10¹⁴, c₁, c₂, tebC2 P)` are

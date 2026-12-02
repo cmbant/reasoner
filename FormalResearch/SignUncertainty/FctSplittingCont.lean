@@ -519,7 +519,7 @@ theorem fctPhiHatAt_cubic (hc : 0 < c) (hDh : DifferentiableOn ℂ (fctDcompAt K
     ∃ M : ℝ, 0 ≤ M ∧ ∀ ζ ∈ closedStrip, ‖ζ‖ ≤ 1 → ‖fctPhiHatAt K4 ε c L1 α ζ‖ ≤ M * ‖ζ‖ ^ 3 :=
   fctPhiHatAt_cubicK .star hc hDh hDc hDb hF
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **Continuity of `Φ̂_c` on `S̄` and the corner bound `Φ̂_c = O(‖ζ‖³)`** (`fct:splitting` (3), the `cont` clause and the `O(ζ³)` clause of `SplittingData`), from the descent
 bound `(fct:F-38-bnd)` (`K₄ ≥ 1`). -/
 theorem fctPhiHat_cont_cubic {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :

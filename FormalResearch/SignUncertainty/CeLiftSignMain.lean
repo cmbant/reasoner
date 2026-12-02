@@ -25,7 +25,7 @@ namespace FormalResearch.SignUncertainty
 
 open FormalResearch.CohnElkies FormalResearch.Special
 
-set_option maxHeartbeats 8000000 in
+set_option maxHeartbeats 400000 in
 theorem ceLift_physical (h : O6Bricks 4) {S : ℝ → ℝ → ℝ} (hS : CeSourceFamily S) :
     ∃ K₁ c₁ : ℝ, ∀ {c : ℝ}, c₁ ≤ c → ∃ (fp fm : ℝ → ℝ) (T : ℝ),
       IsHankelEigenfn c 1 fp ∧ IsHankelEigenfn c (-1) fm ∧ fm 0 = 0 ∧ 0 < fp 0 ∧

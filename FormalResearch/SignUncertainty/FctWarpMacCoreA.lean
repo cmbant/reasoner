@@ -155,7 +155,7 @@ lemma mac_u_pos : ∃ c₀ : ℝ, 32 ^ 4 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 
   have := (abs_le.mp h1).2
   nlinarith only [this, hδ, hL, hcq]
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 theorem macCoreA (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     ∃ C sm c₀ K K' K'' : ℝ, 0 ≤ C ∧ 0 < sm ∧ sm ≤ 1 / 10 ∧ 1048576 ≤ c₀ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
       ∀ {ε c L1 α L u sa : ℝ}, kindEps kind ε → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →

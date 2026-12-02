@@ -46,7 +46,7 @@ lemma tau_pow_le {c τ : ℝ} (hc : 0 < c) (hτ0 : 0 ≤ τ) (hτ : τ ≤ c ^ (
 
 
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **Size of the compensator exponent on the macroscopic endpoint zone.**  For `0 < τ ≤ c^{-2/5}` and `c ≥ c₀`, with
 `S = K₄τ⁴ + P τ₁ τ² + τ/c + Q c τ⁵ + T τ³` (`τ₁ = c^{-1/4}`): `‖e^{w(τ)} - 1‖ ≤ 2S` and `S ≤ 1/2`.  Shared by the `-h` and
 `ĥ` endpoint expansions (`macEnd_pointwise`, `hhatEnd_pointwise`). -/
@@ -194,7 +194,7 @@ lemma macW_small (kind : StripKernelChoice) : ∃ P Q T c₀ : ℝ, 0 ≤ P ∧ 
   exact ⟨hrW, hS1⟩
 
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **Pointwise endpoint expansion to relative order `τ³`.** -/
 lemma macEnd_pointwise (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) →
     c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →

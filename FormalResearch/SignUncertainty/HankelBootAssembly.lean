@@ -99,7 +99,7 @@ lemma hankelBoot_uT_range {Ψ : ℂ → ℂ} {u_T : ℝ} (ha1 : airyZero 1 < u_T
   have := airyZero_one
   constructor <;> linarith [this.1, this.2]
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 /-- **The Hankel `BootstrapHBInstance`** (S6a), for `f` feasible at `T` with `M[f] = 1`, `cξ(u_T) = T`, `a₁ < u_T` and
 `QuantC1B2Holds (hankelPsi c f) u_T`, at a good circle `R ∈ [b² c^{2/3}, b² c^{2/3} + 1]` chosen inside the proof
 (`hankelBoot_good_circle_window`); the returned `L` is the feedback value `C_fb (c^{1/3}(B₁ + B₂) + 1)` and `c`, `x_tilde` are `c`,

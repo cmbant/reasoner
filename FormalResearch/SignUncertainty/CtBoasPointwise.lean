@@ -4,17 +4,17 @@ public import Mathlib
 public import FormalResearch.SignUncertainty.CtBoasKdW
 
 /-!
-# `ct:boas-ineq`: the field `pointwise` of `BoasInputs` (`ct:Bj-pointwise`, (a)-(d))
+# `ct:boas-ineq`: the field `pointwise` of `BoasInputs` (the pointwise block bounds, (a)-(d))
 
-`constant_terms_lower.tex`, proof of `ct:boas` Step 5, `(ct:Bj-pointwise)`: for every `L ∈ I_j^{**}`,
+`constant_terms_lower.tex`, proof of `ct:boas` Step 5, `(the pointwise block bounds)`: for every `L ∈ I_j^{**}`,
 `A_jW_j + B_jW_j² ≤ 3s_j + K_* e(L)`, `s_j = M_j^σ W_j`, `e(L) = w̃(L)[c(1+τ²)W²/τ + W/τ + W/ℓ]`, with
 `τ = τ₀(L)`, `W = W(L) = N(L)/(cτ₀(L))`, `N(L)² = 10⁶(1+L)log c`, `ℓ = min(L,1)`.
 
 Here `A_j = 3M_j' + 2S_jC_l`, `B_j = 2S_jC_q` (the `freeze` coefficients of `boas_freeze_field`).  The geometric facts of (a), (b)
 are proved: `W_j ≤ 5W(L)` (`boasW_le_five`, `(1+L_j) ≤ 2(1+L)` and the Harnack ratio `tentBlock_tau0_ratio`), `C_l ≤ 729C_θ/τ`,
 `C_q ≤ 81c(1+τ²)/τ` (`boasCl_le`, `boasCq_le`).  The taper facts of (c), (d) enter as the two named hypotheses
-`hMp_bd` (`M_j' ≤ M_j^σ + K_mp w̃(L)/ℓ(L)`, from `ct:taper-harnack` and `|χ_j'| ≤ 3/δ_j`) and `hS_bd` (`S_j ≤ K_w w̃(L)`,
-`ct:taper-harnack`).  The conclusion holds with `K_* = 15K_mp + 7290K_wC_θ + 4050K_w`.  **Proved** from those hypotheses.
+`hMp_bd` (`M_j' ≤ M_j^σ + K_mp w̃(L)/ℓ(L)`, from the taper Harnack bounds and `|χ_j'| ≤ 3/δ_j`) and `hS_bd` (`S_j ≤ K_w w̃(L)`,
+the taper Harnack bounds).  The conclusion holds with `K_* = 15K_mp + 7290K_wC_θ + 4050K_w`.  **Proved** from those hypotheses.
 -/
 
 @[expose] public section
@@ -29,7 +29,7 @@ open FormalResearch.CohnElkies
 /-- `W(L) = N(L)/(cτ₀(L))`, `N(L)² = 10⁶(1 + L) log c` (`boasW c a j = boasWf c (x_{j+1})`). -/
 noncomputable def boasWf (c L : ℝ) : ℝ := √(1000000 * (1 + L) * Real.log c) / (c * tau0 L)
 
-/-- The weight `e(L) = w̃(L)[c(1+τ²)W²/τ + W/τ + W/ℓ]` of `ct:Bj-pointwise`, `τ = τ₀(L)`, `W = W(L)`, `ℓ = min(L,1)`. -/
+/-- The weight `e(L) = w̃(L)[c(1+τ²)W²/τ + W/τ + W/ℓ]` of the pointwise block bounds, `τ = τ₀(L)`, `W = W(L)`, `ℓ = min(L,1)`. -/
 noncomputable def boasE (c : ℝ) (wt : ℝ → ℝ) (L : ℝ) : ℝ :=
   wt L * (c * (1 + tau0 L ^ 2) / tau0 L * boasWf c L ^ 2 + boasWf c L / tau0 L + boasWf c L / min L 1)
 
@@ -40,7 +40,7 @@ lemma boasWf_nonneg {c L : ℝ} (hc : 0 < c) (hL : 0 < L) : 0 ≤ boasWf c L := 
   have := tau0_pos hL
   positivity
 
-/-- **`W_j ≤ 5W(L)`** on `I_j^{**}` (`(ct:Wj-harnack)`). -/
+/-- **`W_j ≤ 5W(L)`** on `I_j^{**}` (`(the Harnack bound on W_j)`). -/
 lemma boasW_le_five {c a : ℝ} (hc : 1 ≤ c) (ha : 0 < a) {j : ℕ} {L : ℝ} (hL : L ∈ tentQ a j) :
     boasW c a j ≤ 5 * boasWf c L := by
   have hc0 : 0 < c := by linarith
@@ -125,10 +125,10 @@ lemma boasCq_le {c a : ℝ} (hc : 0 ≤ c) (ha : 0 < a) {j : ℕ} {L : ℝ} (hL 
     mul_nonneg (mul_nonneg hc (mul_nonneg hτ.le hτj.le)) (sub_nonneg.2 hr3),
     mul_nonneg (mul_nonneg hc (mul_nonneg hτ.le hτj.le)) (sub_nonneg.2 hr4)]
 
-/-- **The field `pointwise` of `BoasInputs`** (`ct:Bj-pointwise`): for `L ∈ I_j^{**}`,
+/-- **The field `pointwise` of `BoasInputs`** (the pointwise block bounds): for `L ∈ I_j^{**}`,
 `A_jW_j + B_jW_j² ≤ 3s_j + K_* e(L)`, `A_j = 3M_j' + 2S_jC_l`, `B_j = 2S_jC_q`, `s_j = M_j^σ W_j` and
 `K_* = 15K_mp + 7290K_wC_θ + 4050K_w`, from `hMp_bd` (`M_j' ≤ M_j^σ + K_mp w̃(L)/min(L,1)`) and `hS_bd`
-(`S_j ≤ K_w w̃(L)`), the consequences of `ct:taper-harnack` (see the module docstring). -/
+(`S_j ≤ K_w w̃(L)`), the consequences of the taper Harnack bounds (see the module docstring). -/
 theorem boas_pointwise_field {c Cθ a Kmp Kw : ℝ} {J : ℕ} (hc : 1 ≤ c) (hCθ : 0 ≤ Cθ) (ha : 0 < a)
     (hKmp : 0 ≤ Kmp) (hKw : 0 ≤ Kw) {wt : ℝ → ℝ} (hw0 : ∀ L, 0 ≤ wt L) {Mp S Msig : ℕ → ℝ}
     (hS0 : ∀ j < J, 0 ≤ S j)

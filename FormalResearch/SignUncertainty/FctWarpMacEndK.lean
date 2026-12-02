@@ -26,7 +26,7 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.Fct
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **Endpoint comparison for the macroscopic band, `u ≤ 1`, with the weak non-stationarity bound `|Φh'| ≥ λ u / 4`.** -/
 theorem macEnd_cut_estimate_lam (kind : StripKernelChoice) {Kφ : ℕ → ℝ} (hKφ : ∀ k, 0 ≤ Kφ k) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 1048576 ≤ c₀ ∧

@@ -66,7 +66,7 @@ lemma seedHnorm_eq {ε δ c ξ : ℝ} (hc : 0 < c) :
   push_cast
   field_simp
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 theorem seed_window {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) :
     ∃ c0 C : ℝ, 0 < C ∧ ∀ {c δ ξ : ℝ}, c0 ≤ c → 0 ≤ δ → δ ≤ 1 → 0 < ξ → |hbS c ξ| ≤ Sw →
       ‖seedHnorm ε δ c ξ - ((ceK / ceCs * uctFstarDelta δ (-(ceBeta1 * hbS c ξ) +

@@ -5,16 +5,16 @@ public import FormalResearch.SignUncertainty.CtBoasHankelCoeff
 public import FormalResearch.SignUncertainty.CtBoasStrip
 
 /-!
-# `ct:boas` Step 4: the choice of `σ` and the abstract `ct:P-lb`
+# `ct:boas` Step 4: the choice of `σ` and the abstract `ct:fejer`
 
 Source: `CFT/sign_uncertainty/paper/constant_terms_lower.tex`, `ct:boas` Step 4 (the display for `σ`, `ct:csigma-lb`) and
-`ct:P-lb`.  With `Δ_{3/2} = m(3τ₀/2) - m(τ₀)`, `L₀ = m(τ₀)`, `N² = W²c²τ₀²` and
+`ct:fejer`.  With `Δ_{3/2} = m(3τ₀/2) - m(τ₀)`, `L₀ = m(τ₀)`, `N² = W²c²τ₀²` and
 
 `σ = min(Δ_{3/2}/(4cW²), N'²/(1200 c L₀), τ₀/40, 1/4)` (`N'² ≤ 9N²` is the block-wide `N_j²`),
 
 * `sigma_choice_props`: `0 < σ ≤ min(τ₀/4, 1/4)`, `W²c²σ²/2 ≤ cσΔ_{3/2}/8`, `cσΔ_{3/2} ≥ 40 log c` (under the four
   regime inequalities (i)-(iv) of the paper), and `W²c²σ²/2 + cσL₀ + cπ²σ³/20 ≤ N²/60` (from `hankelEdgeM_lower`: `m(t) ≥ (3/20) min(t², 1)`);
-* `hankel_P_lb`: the Fejér lower bound `ct:P-lb` for the Gaussian-windowed Hankel density, with error
+* `hankel_P_lb`: the Fejér lower bound `ct:fejer` for the Gaussian-windowed Hankel density, with error
   `n ∫g₋ + (2/n) ∫|g| + 6 n M[f] c^{-20}(1 + (√(2π)W)^{-1})`.
 
 The regime inequalities (i)-(iv) and `N²` large are hypotheses here; checking them in the paper's adaptive blocks is Step 3.
@@ -156,7 +156,7 @@ theorem sigma_choice_props {c W τ0 Np2 : ℝ} (hc : 1 < c) (hW : 0 < W) (hτ0 :
       rw [e]; exact h2
     linarith only [hA1, hA2, hA3, hNp9, hN2p]
 
-/-- **`ct:boas` `ct:P-lb`** (Fejér lower bound for the Gaussian-windowed Hankel density, abstract regime): under the
+/-- **`ct:boas` `ct:fejer`** (Fejér lower bound for the Gaussian-windowed Hankel density, abstract regime): under the
 regime inequalities (i)-(iv) of Step 4, `(3cτ₀/2π) e^{-W²c²τ₀²/10} ≤ c^{-20}` and `n ≥ 2`,
 `∫ g (1 + 2cos(cτ₀L + φ)) ≥ -n ∫g₋ - (2/n) ∫|g| - 6 n M[f] c^{-20} (1 + √(π/(2π²W²)))`. -/
 theorem hankel_P_lb {c ε : ℝ} (hc : 3 / 2 < c) {f : ℝ → ℝ} (hf : IsHankelEigenfn c ε f)

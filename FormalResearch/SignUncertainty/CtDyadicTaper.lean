@@ -4,19 +4,19 @@ public import Mathlib
 public import FormalResearch.SignUncertainty.CtBoasTent
 
 /-!
-# `ct:dyadic` (4), `ct:taper-harnack`: the taper weight `w̃_R` and its block regularity (phase-free)
+# `ct:dyadic` (4), the taper Harnack bounds: the taper weight `w̃_R` and its block regularity (phase-free)
 
 `constant_terms_lower.tex`, `ct:dyadic` (4) (the weight `w_R(v) = 1 - W₆(-v) = 2(v/R)^{12} - (v/R)^{24}` and the taper
-`w̃_R(ξ) = w_R(-û(ũ(ξ)))`) and the proof of `ct:boas` Step 5 (c), (d) (`ct:taper-harnack`, `ct:Bj-pointwise`).
+`w̃_R(ξ) = w_R(-û(ũ(ξ)))`) and the proof of `ct:boas` Step 5 (c), (d) (the taper Harnack bounds, the pointwise block bounds).
 
 * `taperW R v = w_R(clamp(v))`, `clamp(v) = max 0 (min v R)` (`C¹` in `v`, `= 1` for `v ≥ R`): `taperW_le`
   (`w_R ≤ min(1, 2(v/R)^{12})`), `taperW_ge` (`w_R ≥ min(1, (v/R)^{12})`), `taperW_sub_le`
   (`0 ≤ w_R(v') - w_R(v) ≤ 24 w_R(v')(v'-v)/v'` for `0 < v ≤ v'`: the integrated form of `w_R'(v) ≤ 24 w_R(v)/v`),
   `taperW_harnack` (`v' ≤ ρv ⇒ w_R(v') ≤ 2ρ^{12} w_R(v)`).
-* `TaperProfile R A v`: the chart facts of `ct:taper-harnack` (c) about `v(L) = -û(-v'(L))` in integral form
+* `TaperProfile R A v`: the chart facts of the taper Harnack bounds (c) about `v(L) = -û(-v'(L))` in integral form
   (`v > 0`, `v` nondecreasing, `v(L')/v(L) ≤ (L'/L)^{A_v}`, i.e. `L ∂_L log v ≤ A_v`); `TaperProfile.reg` gives
   `TaperReg wt A Kw` for `wt = w_R ∘ v` with `K_w = 2·3^{12A}` (`taperKw`): `wt` monotone, `wt(L') - wt(L) ≤ 24A wt(L')(L'-L)/L'`
-  (`|w̃'| ≤ 24A_v w̃/L'`) and `wt(L') ≤ K_w wt(L)` for `L ≤ L' ≤ 3L` (`(ct:taper-harnack)`).
+  (`|w̃'| ≤ 24A_v w̃/L'`) and `wt(L') ≤ K_w wt(L)` for `L ≤ L' ≤ 3L` (`(the taper Harnack bounds)`).
 * Block form for the tent grid (`tentQ a j = I_j^{**}`): the Lipschitz bound `taper_hlip` and supremum `taper_hSup` of
   `w̃(1 - 𝔰_far)χ_j` on `Q_j` (the hypotheses `hlip`, `hSup` of `boas_freeze_field`) and the bounds `taper_hMp_bd`, `taper_hS_bd`
   (`M_j' ≤ M_j^σ + K_mp w̃(L)/min(L,1)`, `S_j ≤ K_w w̃(L)`, the hypotheses of `boas_pointwise_field`), with the explicit
@@ -181,12 +181,12 @@ lemma taperW_harnack {R v v' ρ : ℝ} (hR : 0 < R) (hv : 0 < v) (hvv : v ≤ v'
 
 /-! ### The taper as a function of `L`: regularity from the chart facts -/
 
-/-- `K_w = 2·3^{12A}` (`ct:taper-harnack`). -/
+/-- `K_w = 2·3^{12A}` (the taper Harnack bounds). -/
 noncomputable def taperKw (A : ℝ) : ℝ := 2 * ((3 : ℝ) ^ A) ^ 12
 
 lemma taperKw_nonneg (A : ℝ) : 0 ≤ taperKw A := by unfold taperKw; positivity
 
-/-- **The chart facts of `ct:taper-harnack` (c)** about `v(L) = -û(-v'(L))` (`L = log(π²ξ)`), in integral form:
+/-- **The chart facts of the taper Harnack bounds (c)** about `v(L) = -û(-v'(L))` (`L = log(π²ξ)`), in integral form:
 `v > 0` and nondecreasing on `L > 0`, and `L ∂_L log v ≤ A_v`, i.e. `v(L')/v(L) ≤ (L'/L)^{A}` for `0 < L ≤ L'`
 (`A ≥ 1`, which is no loss).  These are statements about the Langer chart (the envelope identity `Φ' = τ₀`,
 `(4/3)v'^{3/2} = cΦ`, `v/v' = 1 + O(c^{-1/3})`), proved elsewhere or assumed; see `CtDyadicTaperChart`. -/
@@ -197,7 +197,7 @@ structure TaperProfile (R A : ℝ) (v : ℝ → ℝ) : Prop where
   v_mono : ∀ L L', 0 < L → L ≤ L' → v L ≤ v L'
   v_ratio : ∀ L L', 0 < L → L ≤ L' → v L' ≤ (L' / L) ^ A * v L
 
-/-- The regularity of the taper `wt = w̃(L)` used by the block lemmas (`ct:taper-harnack`):
+/-- The regularity of the taper `wt = w̃(L)` used by the block lemmas (the taper Harnack bounds):
 `0 ≤ wt ≤ 1`, `wt` nondecreasing on `L > 0`, `wt(L') - wt(L) ≤ 24A wt(L')(L'-L)/L'` (the integrated `|w̃'| ≤ 24A_v w̃/L'`)
 and `wt(L') ≤ K_w wt(L)` for `L ≤ L' ≤ 3L`. -/
 structure TaperReg (wt : ℝ → ℝ) (A Kw : ℝ) : Prop where
@@ -351,7 +351,7 @@ noncomputable def tapMp (wt : ℝ → ℝ) (Msig : ℕ → ℝ) (K0 a : ℝ) (j 
 /-- The supremum bound `S_j = K_w wt(L_j - 3δ_j)` of `Ω_near χ_j` on `Q_j`. -/
 noncomputable def tapS (wt : ℝ → ℝ) (Kw a : ℝ) (j : ℕ) : ℝ := Kw * wt (tapLeft a j)
 
-/-- **`hlip` of `boas_freeze_field`** (`ct:Bj-pointwise` (d), `ct:taper-harnack`): the Lipschitz bound of
+/-- **`hlip` of `boas_freeze_field`** (the pointwise block bounds (d), the taper Harnack bounds): the Lipschitz bound of
 `ω_j = w̃(1 - 𝔰_far)χ_j` on `Q_j` with constant `M_j' = tapMp`, from the log-Lipschitz bound and Harnack inequality of `w̃`, the
 Lipschitz bound `|𝔰_far(L) - 𝔰_far(L')| ≤ M_j^σ|L - L'|` on `Q_j` and `|χ_j'| ≤ 3/δ_j`. -/
 theorem taper_hlip {wt sf : ℝ → ℝ} {A : ℝ} {Msig : ℕ → ℝ} (hreg : TaperReg wt A (taperKw A)) (ha : 0 < a)
@@ -431,7 +431,7 @@ theorem taper_hSup {wt sf : ℝ → ℝ} {A : ℝ} (hreg : TaperReg wt A (taperK
     _ ≤ wt L * 1 := mul_le_mul_of_nonneg_left this hw0
     _ ≤ _ := by linarith
 
-/-- **`hMp_bd` of `boas_pointwise_field`** (`ct:Bj-pointwise` (d)): `M_j' ≤ M_j^σ + K_mp w̃(L)/min(L,1)` for every `L ∈ Q_j`,
+/-- **`hMp_bd` of `boas_pointwise_field`** (the pointwise block bounds (d)): `M_j' ≤ M_j^σ + K_mp w̃(L)/min(L,1)` for every `L ∈ Q_j`,
 `K_mp = (13/12)K₀`. -/
 theorem taper_hMp_bd {wt : ℝ → ℝ} {A : ℝ} (hreg : TaperReg wt A (taperKw A)) (ha : 0 < a) (Msig : ℕ → ℝ) :
     ∀ j, ∀ L ∈ tentQ a j,
