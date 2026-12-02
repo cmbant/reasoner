@@ -63,27 +63,9 @@ theorem chiC_differentiable_A (c : ℝ) (t : ℂ) : Differentiable ℂ fun A : �
 /-- Some square root `w` of `b^2 + Delta` (`Delta >= 0`) satisfies `|Im w| <= |Im b|`. -/
 lemma exists_sq_root_im_le (b : ℂ) {Δ : ℝ} (hΔ : 0 ≤ Δ) :
     ∃ w : ℂ, w ^ 2 = b ^ 2 + (Δ : ℂ) ∧ |w.im| ≤ |b.im| := by
-  set z : ℂ := b ^ 2 + (Δ : ℂ) with hz
-  obtain ⟨w, hw⟩ : ∃ w : ℂ, w ^ 2 = z := ⟨z ^ ((2 : ℂ)⁻¹), Complex.cpow_ofNat_inv_pow z 2⟩
-  refine ⟨w, hw, ?_⟩
-  have h1 : ‖w‖ ^ 2 = ‖z‖ := by rw [← norm_pow, hw]
-  have h2 : w.re ^ 2 - w.im ^ 2 = z.re := by
-    have := congrArg Complex.re hw
-    simpa [pow_two] using this
-  have h3 : w.re ^ 2 + w.im ^ 2 = ‖w‖ ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]; ring
-  have h4 : ‖z‖ ≤ ‖b‖ ^ 2 + Δ := by
-    rw [hz]
-    have := norm_add_le (b ^ 2) (Δ : ℂ)
-    rw [norm_pow, Complex.norm_real, Real.norm_of_nonneg hΔ] at this
-    exact this
-  have h5 : ‖b‖ ^ 2 = b.re ^ 2 + b.im ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]; ring
-  have h6 : z.re = b.re ^ 2 - b.im ^ 2 + Δ := by
-    rw [hz, Complex.add_re, Complex.ofReal_re, pow_two, Complex.mul_re]; ring
-  have hsq : w.im ^ 2 ≤ b.im ^ 2 := by
-    linarith only [h1, h2, h3, h4, h5, h6]
-  exact sq_le_sq.mp hsq
+  obtain ⟨w, hw⟩ : ∃ w : ℂ, w ^ 2 = b ^ 2 + (Δ : ℂ) :=
+    ⟨(b ^ 2 + (Δ : ℂ)) ^ ((2 : ℂ)⁻¹), Complex.cpow_ofNat_inv_pow _ 2⟩
+  exact ⟨w, hw, abs_im_le_of_sq_add hΔ hw⟩
 
 /-- The chiral kernel difference `K_N(b,k;s)`, written through `chiC 1` with `A = 2 a b^2 + k`, `t = s^2/2`. -/
 noncomputable def h8K (a : ℝ) (N k : ℕ) (s : ℝ) (b : ℂ) : ℂ :=
