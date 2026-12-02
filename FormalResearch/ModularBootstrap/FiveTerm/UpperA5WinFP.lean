@@ -27,8 +27,8 @@ open FormalResearch.ModularBootstrap.Mixtures FormalResearch.ModularBootstrap.Up
 /-- The remaining A5 statement (4a)+(4b): `∫ wCW Re f_Airy(-v) v' dx + ∫ pw C_pre c^{1/3} g(v) dx = slitVacuumMain + O(c^{-4/3} log c)`. -/
 def FinitePartWindow (τ0 a0 : ℝ) : Prop :=
   ∃ rg ν1 : ℝ, 0 < rg ∧ 0 < ν1 ∧ ∀ P : UpperParams, P.ν0 ≤ ν1 → ∀ rs : ℝ, 0 < rs → rs ≤ rg →
-    ∀ C Cm : ℝ, 1 ≤ C → 0 ≤ Cm → ∃ K c0 : ℝ, 0 ≤ K ∧ ∀ c : ℝ, c0 ≤ c → ∀ C' d : ℝ, |d| ≤ 1 / 100 →
-      SiteModelOut τ0 a0 rs Cm C' P c d → ∀ Cpre : ℝ → ℝ, ContDiff ℝ 1 Cpre →
+    ∀ C Cm Cb : ℝ, 1 ≤ C → 0 ≤ Cm → 0 ≤ Cb → ∃ K c0 : ℝ, 0 ≤ K ∧ ∀ c : ℝ, c0 ≤ c → ∀ C' d : ℝ, |d| ≤ 1 / 100 →
+      SiteModelOut τ0 a0 rs Cm C' P c d → ∀ Cpre : ℝ → ℝ, ContDiff ℝ 1 Cpre → |Cpre xiStar| ≤ Cb →
       (∀ x ∈ Icc (xiStar - rs) (xsplit P.toCutoffParams c),
         0 < Cpre x ∧ |deriv Cpre x| ≤ C ∧
         (xiStar ≤ x → |Cpre x - 2 * Real.sqrt (2 / (3 * x)) * (B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re| ≤

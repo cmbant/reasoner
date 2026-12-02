@@ -124,7 +124,7 @@ theorem c14_window_of (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (h4 : E4) (h5 : 
     positivity
   obtain ⟨K, Kx, c0t, hK, hKx, hWt⟩ := hW P hνk hνr rs hrs hrsW CE C₁ Ct
     ((1 + 2 * CE) * (2 * Real.sqrt (2 / (3 * xiStar)) * L)) hCE hC₁0 (zero_lt_one.trans_le hCt) hKC0
-  obtain ⟨K4, c04, hK4, hF4⟩ := hfp' P hνν1 rs hrs hrs4' CE C₁ hCE hC₁0
+  obtain ⟨K4, c04, hK4, hF4⟩ := hfp' P hνν1 rs hrs hrs4' CE C₁ ((1 + 2 * CE) * (2 * Real.sqrt (2 / (3 * xiStar)) * L)) hCE hC₁0 hKC0
   refine ⟨C₁' + (K + C₁' + Kx * (C₁ * C₁')) + K4, by positivity, fun D hD => ?_⟩
   obtain ⟨c04', h4c⟩ := h4P' P hP hP4 D hD
   obtain ⟨c0τ, hτc⟩ := hτP' P hP hPτ D hD
@@ -197,7 +197,7 @@ theorem c14_window_of (h : E4cAll) (h4b : E4b) (h4bL : E4bLobe) (h4 : E4) (h5 : 
     (hpt x ⟨by linarith only [hχ1, hx1, hrs], hx2⟩).2.2.2.2.1 hx1
   have hTot := hWt c hc0t C₁' d hd1 hsiteS' Cpre B1 hCp hB1 hCpK hCB hτC2
     (fun x hx => (hτder x hx).1) hsd hhat hE1 hE2 hband
-  have hFP := hF4 c hc04 C₁' d hd1 hsiteS' Cpre hCp
+  have hFP := hF4 c hc04 C₁' d hd1 hsiteS' Cpre hCp hCpK
     (fun x hx => ⟨(hpt x hx).1, (hpt x hx).2.1, (hpt x hx).2.2.2.1, (hpt x hx).2.2.2.2.1⟩)
   have hε : 0 ≤ c ^ (-(4 / 3) : ℝ) * Real.log c :=
     mul_nonneg (Real.rpow_nonneg hc0.le _) (Real.log_nonneg hc1)
