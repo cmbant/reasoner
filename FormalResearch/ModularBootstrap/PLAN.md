@@ -89,14 +89,15 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    and the exact affine transport `u_n = l_n o u_n'`, `l_n(s) = (m/m') s + beta xi_* m (m^3 - m'^3)`, `m = n^{1/6}`, which also discharges the
    local-finiteness hypotheses of `rebase_vague_iff` for measures carried by `[tau, oo)` (`pmix:rebase`(c) TeX corrected, QIprojects `64dcb57a2`);
    upper exclusion in clause (4) from the upper half of `mix_hb_threshold` and support monotonicity.
-   *Paper I/II sharp lower proofs (review section 5, editorial, not applied):* `ct:dyadic`(1)/`ctl:dyadic` are stronger than the five-term lower
-   bounds need; Lean already uses the one-radius top-scale route (`CtBandTop.hankel_top_moments`, `LowerPass2Top`). Paper I `gt:7.12a` radius
+   *Paper I/II sharp lower proofs (applied, QIprojects `3b6c1ace1`):* `ct:dyadic`(1)/`ctl:dyadic` now state the one-radius top-scale bounds at `R_J`
+   (plus `ctl:comp` for `R ~ R_J`), matching `CtBandTop.hankel_top_moments` and `LowerPass2Top`; the multiscale bound and `ctl:half`/`cts:half` are withdrawn. Paper I `gt:7.12a` radius
    differences: `r_a - r_b = 2(T_a - T_b)/(r_a + r_b)` with `ct_upper`, S; `gt:7.10` packing needs an external Schwartz LP bound (not local). *In progress (mesoscopic-circle route, proposal (a)):* `GeneralWeight/` on `master` has A1 `nearThreshold_psiTilde_c1`,
    `generalWeight_nodes_lower` and A3 `mesoscopic_good_circle` (proved, any `FixedWeightProblem`), and the assembly A9
    `generalWeight_T_weak_c0_lower_of_inputs` / `pmix_liminf_of_mesoscopic_inputs` under three named inputs: `LowerChart (c0StarOf ...)` (A2,
    by parameterising `LowerChartMain` over `GoutWA`), `MesoscopicCombinedInput` (A4-A7) and `MesoscopicBoasInput` (A8), both restricted to
    thresholds `T <= virasoroDeltaChart c (a_1 - delta_*)`. Route outline and per-step statements: `GeneralWeight/GW_ROUTE.md` (the
-   route report of the first run; its section 1 checks proposal (a)'s unverified points, unreviewed). Next: A2, A4. The one headline consumer of FIVE-W is `pmix:liminf`, and
+   route report of the first run; its section 1 checks proposal (a)'s unverified points, unreviewed). Done since: A2 (`OuterPhaseChart`, so the assembly
+   `AssemblyChart` needs only the two mesoscopic inputs), A4 (`LeadingCardyHankel`), A5 (`LeadingDualId`) and A6.1 (`KedgeOuter`). Next: A6.2-A6.3, A7, A8. The one headline consumer of FIVE-W is `pmix:liminf`, and
    `pmix_liminf_of_component_c0` (`Mixtures/O1Liminf`) consumes only a component bound `T_weak >= T_* + c0_i - o(1)` (checked: no upper
    bound, no `c_1^Langer`, `d_2^*`, `gamma_0`; `c0_i` is an arbitrary real in the statement). FIVE-W proper (`ctu:main`, `ctu:O1`, `ctu:table`, ...)
    is XL (section 2.1 has the revised size). First step: proposal (a) below (its route does not need (b) or (e)).
@@ -486,6 +487,12 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
   `eq:H20`, by Fourier inversion); `SpinZBromwichSeries` (**`bromwich_series`** = `eq:H8` for summable `m`); design note `Spin/SPINZ_POINCARE_DESIGN.md` (route 2.2 split into Part A explicit
   densities/estimates and Part B identification; 2.1b, 2.1d independent of 2.2). Open in 2.3e: `eq:H9`, `eq:H13`, `eq:H15`, `eq:H18`, `sup_m |H^{(8)}| < infinity`. *Next:* Part A of the design note (Kloosterman
   definition, densities `rho^{(c)}`, `eq:F10`-`eq:L12`), then `eq:H9`/`eq:H13`.
+- *Run 7 (Part A, in progress):* `NumberTheory/Kloosterman` (`kloo`, `|S| <= c`, periodicity), `SpinZDensity` (`rhoC` = `eq:L4`, `eq:F-common`), `SpinZDensityFactor` (`eq:L5`), `SpinZDensityL6` (`eq:L6`, `eq:F10`),
+  `SpinZDensityF11` (`eq:F11`, summability), `SpinZDensityL7` (`eq:L7`, `C_0 = 3200 pi^2/3`), `SpinZVirasoroD` (`D_a` bounds, `rho_V > 0`, `rho_V >= D_a D_a/sqrt`), `SpinZNarainIntervals` (disjoint intervals of `eq:L8`).
+  Remaining Part A: `eq:F20`, Narain weights/`B_eff`, `eq:L14`/`L15`, dominance `eq:L11`/`L12`, then `L.0b`, `L.3`.
+- *Run 7 (partial):* `eq:H9` (`SpinZBromwichSubtract`) and `eq:H10` (`SpinZBromwichAlgebra`) proved; route 2.1d (`SpinZH8Kernel`, `SpinZH8Holo`, `spinZ_H8_strip`) proved; route 2.1b blocked (no `L^1` dual in Mathlib, see `SPINZ_ROUTE.md`); `eq:H13`, `eq:H15`, `eq:H18` open.
+- *Run 8 (Haiku):* `eq:H11` (`SpinZBromwichH11.eqH11`) proved; 2.1d completed with closed-strip continuity and real symmetry (`h8F_continuousOn_strip`, `h8F_conj`); the identification of the Fourier form `h8F` with the shift form stays open (see `SPINZ_ROUTE.md` 2.1d).
+- *Run 8 (Sonnet, Part A):* `eq:F20` and the `c >= 2` sigma density bound (`SpinZDensitySigma`, constant as in the paper); Narain weights and fibre floors `eq:L14`, `eq:L15`, (1,0) fibre (`SpinZNarainWeights`, `SpinZNarainFibre`); `eq:L12` and the `c >= 2` line of `eq:L11` on `{Y <= gamma a}` with explicit constants under the named Narain floor `NarainDominates` (`SpinZDominanceLow`). Open in Part A: `eq:L11` high-`Y` and the `c = 1` line, the Narain measure `B` (`Theta_R`, `C_sing`, `B_eff >= B/2`, thermal bound) discharging `NarainDominates`, A6-A10.
 - Needs SPIN-S4 (done), SPIN-D (done).
 
 **INT-T, rest** (headline 1; L, about 5.1k done). `int:cheb` is **done** at the paper's floor `640 N^2` (`cheb_filtered`, `corr_filtered`, `Integrality/{FejerKernel,FilteredKernel,CorrFiltered,ChebFiltered}`), so `int:main`'s polynomial prefactor can use the quadratic floor. Remaining: `int:sonine` and `int:repair` for real `w >= 1` (Lean has
@@ -681,7 +688,7 @@ A wave is an order, not a schedule; the HB lane runs independently of FIVE-W. IN
 | five-term `c_0^*` clauses outside `(H_w)` | `ctu:scope` remark | out of the paper's scope |
 | Theorem FQ (notes) | `fq:main` (`CFT/notes/five_term_quantisation.tex`) | a coefficient dictionary (jets -> five constants, both papers), not a Paper II result; the Virasoro constants are already Lean theorems (FIVE-0) and FJ (2) gives the read-off; its open abstract quantisation theorem (R558) is not a target |
 | `O(c'^{-1})` upper remainder | `CFT/notes/five_term_remainders.md` (R561) | unverified candidate, used by neither paper |
-| multiscale dyadic bootstrap and half-moment (tier 2) | `ctl:dyadic` below the top scale, `ctl:half`, `cts:half` (labels stay planned) | since PR 313 not used by the lower bound (C7b needs only the top scale `R_J`); keep for completeness only |
+| multiscale dyadic bootstrap and half-moment (tier 2) | withdrawn from the papers (QIprojects `3b6c1ace1`): `ctl:dyadic` is now the top-scale statement, `ctl:half`/`cts:half` removed | not needed |
 | **LP2 rest** (tier 2) | `dsl:reserve` for general `d` (label stays partial) | its only headline use, `int:cont-spin`, needs the `d = 2` swap-invariant Virasoro form, which is `dslReserve`; the other citations are a remark in `dual_spectrum.tex` and INT-L |
 
 ## 4. On master: headline declarations
