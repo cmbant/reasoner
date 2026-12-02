@@ -17,10 +17,11 @@ Paper II, `spinning_integer_multipliers.tex`, `isl:H0`, formula `isl:eq-H2`.  Fo
 `zeta(x(v) + i eps) -> -i v`; `eq_H2_slit_value` below), `h_edge(s) = h(u(s) + i/2)` the value on the
 upper strip edge (`= Re Ghat(-i/s)` by `zetaB_edge`).
 
-Scope.  `isl:eq-H2` as written in the paper is for *every* bounded even real-symmetric harmonic `h` on
-`Omega_{b_t}`.  Here `h` is a pull-back `Re (Ghat o zeta)`: this is the content of `eq-H2` once one
-knows that `zeta_{b_t}` maps the quarter-strip `Omega^+_{b_t}` conformally onto the fourth quadrant
-(then every such `h` is of this form).  That bijectivity is not formalised here.
+Scope.  Here `h` is a pull-back `Re (Ghat o zeta)`.  The paper's general statement, for every bounded
+even real-symmetric holomorphic `G` on `Omega_{b_t}`, follows from this one through the bijectivity
+of `zeta_{b_t}` on the quarter strip (`SpinZChartBij`), its covering of the right half-plane
+(`SpinZChartCover`) and the descent `G = Ghat o zeta` (`SpinZChartDescent`); it is `eq_H2_slit`
+in `SpinZEqH2Slit`.
 -/
 
 @[expose] public section
@@ -51,7 +52,7 @@ lemma sinh_sq_lt_aOfBt {bt b : ℝ} (hb0 : 0 ≤ b) (hb : b < bt) :
 theorem eq_H2 {bt : ℝ} (hbt : 0 < bt) {Ghat : ℂ → ℂ}
     (hc : ContinuousOn Ghat {ζ : ℂ | 0 ≤ ζ.re}) (hd : DifferentiableOn ℂ Ghat {ζ : ℂ | 0 < ζ.re})
     {C : ℝ} (hC : ∀ ζ : ℂ, 0 ≤ ζ.re → ‖Ghat ζ‖ ≤ C)
-    (hsymm : ∀ ζ : ℂ, Ghat (starRingEnd ℂ ζ) = starRingEnd ℂ (Ghat ζ))
+    (hsymm : ∀ ζ : ℂ, 0 ≤ ζ.re → Ghat (starRingEnd ℂ ζ) = starRingEnd ℂ (Ghat ζ))
     {b : ℝ} (hb0 : 0 ≤ b) (hb : b < bt) :
     (Ghat (zetaB (aOfBt bt) (b : ℂ))).re =
       2 / π * (∫ v in (0 : ℝ)..1, (Ghat (-Complex.I * (v : ℂ))).re *

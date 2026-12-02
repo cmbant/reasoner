@@ -57,19 +57,19 @@ theorem rhp_poisson_line {Ghat : ℂ → ℂ} (hc : ContinuousOn Ghat {ζ : ℂ 
 
 
 lemma rhp_line_integrand_even {Ghat : ℂ → ℂ}
-    (hsymm : ∀ ζ : ℂ, Ghat (starRingEnd ℂ ζ) = starRingEnd ℂ (Ghat ζ)) (ξ t : ℝ) :
+    (hsymm : ∀ ζ : ℂ, 0 ≤ ζ.re → Ghat (starRingEnd ℂ ζ) = starRingEnd ℂ (Ghat ζ)) (ξ t : ℝ) :
     poissonKernel 0 ξ (-t) * (Ghat (-Complex.I * ((-t : ℝ) : ℂ))).re =
       poissonKernel 0 ξ t * (Ghat (-Complex.I * (t : ℂ))).re := by
   have h1 : poissonKernel 0 ξ (-t) = poissonKernel 0 ξ t := by unfold poissonKernel; ring_nf
   have h2 : (Ghat (-Complex.I * ((-t : ℝ) : ℂ))) = starRingEnd ℂ (Ghat (-Complex.I * (t : ℂ))) := by
-    rw [← hsymm]; congr 1; simp
+    rw [← hsymm (-Complex.I * (t : ℂ)) (by simp)]; congr 1; simp
   rw [h1, h2]; simp
 
 /-- **Folded Poisson formula on the right half-plane** (`isl:eq-H2`, `zeta`-plane form). -/
 theorem rhp_poisson_folded {Ghat : ℂ → ℂ} (hc : ContinuousOn Ghat {ζ : ℂ | 0 ≤ ζ.re})
     (hd : DifferentiableOn ℂ Ghat {ζ : ℂ | 0 < ζ.re}) {C : ℝ}
     (hC : ∀ ζ : ℂ, 0 ≤ ζ.re → ‖Ghat ζ‖ ≤ C)
-    (hsymm : ∀ ζ : ℂ, Ghat (starRingEnd ℂ ζ) = starRingEnd ℂ (Ghat ζ)) {ξ : ℝ} (hξ : 0 < ξ) :
+    (hsymm : ∀ ζ : ℂ, 0 ≤ ζ.re → Ghat (starRingEnd ℂ ζ) = starRingEnd ℂ (Ghat ζ)) {ξ : ℝ} (hξ : 0 < ξ) :
     (Ghat (ξ : ℂ)).re =
       2 / π * (∫ v in (0 : ℝ)..1, (Ghat (-Complex.I * (v : ℂ))).re * (ξ / (ξ ^ 2 + v ^ 2))) +
       2 / π * (∫ s in (0 : ℝ)..1, (Ghat (-Complex.I / (s : ℂ))).re * (ξ / (1 + ξ ^ 2 * s ^ 2))) := by
