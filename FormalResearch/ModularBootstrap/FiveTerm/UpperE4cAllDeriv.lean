@@ -242,7 +242,7 @@ theorem continuous_pprim_v {τ : ℝ} (hτ : 0 < τ) : Continuous (fun v => Ppri
   exact ((continuousAt_e4cH hτ _).comp hL).sub
     (((hasDerivAt_e4cG hτ _).continuousAt).comp hL)
 
-lemma Ihalf_neg_eq (v τ : ℝ) : Ihalf (-v) τ = Real.sqrt π *
+lemma Ihalf_neg_eq_weight (v τ : ℝ) : Ihalf (-v) τ = Real.sqrt π *
     ∫ s in Ioi (0 : ℝ), airyLaplaceWeight (-(1 / 2)) τ s * airyAi (s - (2 : ℝ) ^ (2 / 3 : ℝ) * v) := by
   unfold Ihalf
   congr 1
@@ -268,7 +268,7 @@ theorem hasDerivAt_pprim_v {τ : ℝ} (hτ : 0 < τ) {v : ℝ} (hv : v ≠ 0) :
   have h := (hHd.comp v hlin).sub (hGd.comp v hlin)
   rw [hfun]
   refine h.congr_deriv ?_
-  rw [Ihalf_neg_eq]
+  rw [Ihalf_neg_eq_weight]
   have hsp : Real.sqrt π ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
   by_cases hv' : 0 < v
   · have hkv : 0 < (2 : ℝ) ^ (2 / 3 : ℝ) * v := mul_pos hk hv'
