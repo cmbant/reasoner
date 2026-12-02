@@ -70,7 +70,7 @@ structure O6FamilyEst (m : ℕ) (δ₁ : ℝ) (F : ℝ → ℝ → ℝ → ℝ) 
           (-(edgeKappa0 L * ceBeta1 * hbS c ξ + liftEps c / (2 * ceCs))) : ℝ) : ℂ)‖ ≤
       C * ξ⁻¹ * (hbS c ξ ^ (-(3 / 2 : ℝ)) * (liftEps c ^ 2 * hbS c ξ) + c ^ (-(5 / 2 : ℝ)))
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 /-- **`O.6` for a general `(K, c)`-indexed seed family `F K c` and general dual seed family `D K c`**
 (`u1co:O6`): replaces the fixed-rank `airySeedU2` family of `o6_positivity_dual_Kc` by any family
 satisfying `O6FamilyEst` and `1 ≤ β_inf K c`. -/
