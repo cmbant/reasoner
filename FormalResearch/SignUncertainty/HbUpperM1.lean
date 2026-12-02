@@ -40,7 +40,7 @@ open FormalResearch.CohnElkies FormalResearch.Special
 /-- The analytic estimates of `O6Est` for every coefficient bound (a theorem for `m ≥ 3`: `o6Bricks_holds`). -/
 def O6Bricks (m : ℕ) : Prop := ∃ g0 : ℝ, 0 < g0 ∧ ∀ R : ℝ, 0 ≤ R → O6Est m R g0
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 /-- **`O.9'` at `m₀ = 1`** (`N = Ai`): the upper half of `thm:hb-thresholds` for the Bessel-kernel Hankel thresholds, from `O6Bricks 4`. -/
 theorem hbThresholdsUpper_of_bricks (h : O6Bricks 4) : HbThresholdsUpper := by
   obtain ⟨g0, hg0, hE⟩ := h
