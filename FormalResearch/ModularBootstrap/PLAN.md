@@ -60,21 +60,24 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    Check (the only unverified points): `HermiteBiehlerData.airy` versus `shellHBToHermiteBiehlerData ShellHBData.airy` in the
    `one_level_clusters` -> `gt_hb_mass_second_moment_fixedWeight` hand-over, and the window-to-`Ici` measure conversions. Estimate
    200-400 lines; no new analytic lemma.
-2. **PM-5 assembly (S for the clauses already in Lean).** No `PmixMain` file exists. State `pmix:main` (1)-(3), (5) and `pmix:dominated`
-   from the proved theorems (`pmix_o1_common`, `pmix_duality_common`, `src_sigma_unconditional`, `gt_hb_levels`,
-   `int_hb_integer_*_mixture`, `ftlfw_hb_mixture`), with the liminf clause of (1) conditional on `pmix_liminf_of_component_c0`
-   and `pmix:dominated` for finitely atomic `lambda` through `CommonSource.ofCriterion` (`Mixtures/DominatedHB`). The review calls
-   this pure packaging; that holds only for those clauses. For (4) and the offset clause of (3): the uniform `D_2` lower bound is **proved
-   for every `CommonSource`** (`SourceClarkUniform.genlower_two_src`, uniform for `A_1` in a compact subset of `(-inf, A_opt)`, any `R_off`;
-   checked 2026-12-02), and the positive mass at `t_1` for `A_2 < A_2^*` is `src_hb_attained` + `src_hb_occupancy` at `ShellHBData.clark`
-   (the attaining measure at `B_n` lives on `{t_1} u [xiBar n + A_2 n^{1/3}, oo)` once `B_n > xiBar n + A_2 n^{1/3}`; a counter-sequence
-   argument gives positivity for all large real `n`). What is missing for mixtures is only the rebase transport at the original charge,
-   as `ftlfw_hb_mixture` does (offset `R_off + 12 xiBar r_min + 1`, `hbB_rebase`, `crossingUnrebaseAt`): a mixture form of `genlower_two_src`
-   and of `src_hb_attained` (not stated; expected short, not checked). The `pmix:D1` log asymptotic and the original-chart vague limit
-   are open as Lean statements, but need no new estimate: `rebase_vague_iff` (`Mixtures/RebaseVague`) is PM.1(c); `e^{nL(x)}` is exactly
-   `exp(2 arcsinh(1) n / 3 - 2 pi u n^{1/3}/(3 beta))` (L linear), so the window integral of `rho J` against the normalised measure differs from
-   the central value by `<= (2 pi/(3 beta)) r n^{1/3} + O(log n)`, the prefactor coming from `SourceCardyWindow`/`ShiftSource.real_asymp`
-   (the TeX proof of PM.12(a) already says this). Check each clause of the TeX against the Lean names before stating.
+2. **PM-5 assembly (partly done; `Mixtures/PmixMain.lean`, 2026-12-02).** Assembled and compiled, each as a packaging
+   theorem with its paper label, scope and Lean-vs-TeX differences in its docstring: Theorem PM (1) `pmix_main_1_two_sided`,
+   `pmix_main_1_levels`, and the liminf `pmix_main_1_liminf` (conditional on its component hypothesis `hcomp`, that is FIVE-W
+   `ctu:c0`); (2) `pmix_main_2_duality`, `pmix_main_2_weak_eq`, `pmix_main_2_integer`; (3) `pmix_main_3_vague`,
+   `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window` (rebased chart for the first two); (5) `pmix_main_5_threshold`,
+   `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`;
+   Corollary PM-S for finitely atomic `lambda` through `CommonSource.ofCriterion`, `pmix_dominated_*`. Not assembled, and missing
+   from the Lean inputs: clause (4) (two-level Clark boundary; the mixture `D_2` lower bound needs a mixture form of
+   `genlower_two_src` and of `src_hb_attained`, with the rebase transport at the original charge as in `ftlfw_hb_mixture`, expected short,
+   not checked); the mixture forms of the attainment of `B_n` by measures with the infinite-order LP limit, of the vague limit
+   `sum_j omega_j delta_{z_j}` at `tau_n >= B_n - o(n^{1/3})`, and of the exact clusters `dsl:hb-clusters` (in (5)); the weak extremal
+   `g_*` and its support statement in (2); the log first-cluster asymptotic `pmix:D1`, the single-atom statement and the no-escape
+   clause in (3) (the window asymptotic is the only first-cluster form); the composition of the rebased-chart vague limit with the original
+   chart (`rebase_vague_iff`, PM.1(c)); and the non-atomic signed `lambda` of PM-S, whose source interface is finite-indexed.
+   The `pmix:main` threshold and offset statements in (5) are for `B_n = M.hbB`, with the offset bound stated for every weakly feasible
+   threshold with a test nonnegative at the prescribed sites (the identification with `B_n` is not stated), and the offset bound excludes
+   vacuum slack `C_vac > 0` (`ftlfw_hb_commonSource_slack` exists for `CommonSource`, not for mixtures).
+
 3. **INT-7 `int:cont-spin` (M).** *Proposal (d).* The proof in `integrality_spin.tex` (lines 189-195) gets its reserve floor from the explicit floor
    `32 (M_k+1)^{13/2}` of `int:cheb2d-explicit` (Lean `cheb2d_explicit`, proved), shown uniformly in the shells. The filtered `int:cheb2d`
    is named only as the alternative "for large `a`" (line 195) and in the result's internal proof list, so it is plausibly off the
@@ -1062,8 +1065,8 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 
 **`positive_mixtures.tex`** (17)
 - P / PM: `pmix:rebase`, `pmix:weight`, `pmix:crossing`, `pmix:jets`, `pmix:punif`, `pmix:ramped`, `pmix:smooth`, `pmix:o1`,
-  `pmix:vac`, `pmix:duality`, `pmix:rigidity`, `pmix:floor-criterion`, `pmix:dominated`
-- PL / PM: `pmix:main`, `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
+  `pmix:vac`, `pmix:duality`, `pmix:rigidity`, `pmix:floor-criterion`, `pmix:dominated` (`Mixtures/PmixMain.lean`: `pmix_dominated_o1`, `pmix_dominated_duality`, `pmix_dominated_rigidity`, `pmix_dominated_hb_levels`, `pmix_dominated_threshold`, `pmix_dominated_occupancy`, `pmix_dominated_offset_lower`; atomic `lambda` only)
+- PL / PM: `pmix:main` (assembly of clauses (1), (2), (3), (5) in `Mixtures/PmixMain.lean`: `pmix_main_1_two_sided`, `pmix_main_1_levels`, `pmix_main_1_liminf`, `pmix_main_2_duality`, `pmix_main_2_weak_eq`, `pmix_main_2_integer`, `pmix_main_3_vague`, `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window`, `pmix_main_5_threshold`, `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`; clause (4) and the offset of (3) not formalised), `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
 
 **`recalled_paper1.tex`** (24)
 - R / REC: `lam:Q2`, `thm:airy-product` (added at QIprojects `b4ea36af1` for PM.12(c)), `ap:thmD` (`thm:airy-defect`), `ap:corD1`, `ap:lemH`, `ap:lemFR`, `ap:lemHp`, `ap:thmQ` (`thm:airy-quadrature`),
