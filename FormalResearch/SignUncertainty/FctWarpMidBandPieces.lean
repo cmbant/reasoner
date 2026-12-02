@@ -35,27 +35,32 @@ open FormalResearch.SignUncertainty.FctCompD FormalResearch.SignUncertainty.FctM
 namespace FormalResearch.SignUncertainty
 namespace MidPieces
 
-lemma innerV_zero_pos_of_jets {K4 ε c α L : ℝ}
-    (hj : FctVJets pbKV c (concreteInnerV K4 ε c L α)) (hs : pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001) :
-    0 < concreteInnerV K4 ε c L α 0 := by
+lemma innerV_zero_pos_of_jetsK (kind : StripKernelChoice) {K4 ε c α L : ℝ}
+    (hj : FctVJets (pbKVK kind) c (concreteInnerVK kind K4 ε c L α)) (hs : pbKVK kind * c ^ (-(1 / 2 : ℝ)) ≤ 0.001) :
+    0 < concreteInnerVK kind K4 ε c L α 0 := by
   have h0 := hj.2 0 (by norm_num) 0 ⟨le_rfl, by norm_num⟩
   simp only [iteratedDerivWithin_zero] at h0
   have hτ := tauStar_ge_one
   have := (abs_le.mp (h0.trans hs)).1
   linarith
 
-/-- **Concrete decomposition of `winMuMix` on the whole middle band** (see the module docstring). -/
-theorem mid_band_pieces :
+lemma innerV_zero_pos_of_jets {K4 ε c α L : ℝ}
+    (hj : FctVJets pbKV c (concreteInnerV K4 ε c L α)) (hs : pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001) :
+    0 < concreteInnerV K4 ε c L α 0 :=
+  innerV_zero_pos_of_jetsK .star hj hs
+
+/-- Kind-indexed **Concrete decomposition of `winMuMixK` on the whole middle band** (see the module docstring). -/
+theorem mid_band_piecesK (kind : StripKernelChoice) :
     ∃ Cv CD : ℝ, 0 ≤ Cv ∧ 0 ≤ CD ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧
-      ∀ {ε c α L L1 : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim →
+      ∀ {ε c α L L1 : ℝ}, kindEps kind ε → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ pbTauLimK kind →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ c ^ (-(1 / 2 : ℝ)) → |L1| ≤ 1 →
         0 ≤ concreteEll1 ε c L → concreteEll1 ε c L ≤ 13 / 5 →
-        pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
-        FctVJets pbKV c (concreteInnerV K4 ε c L α) →
-        concreteInnerV K4 ε c L α 0 ≤ 1.1 →
-        (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), 0) = concreteInnerV K4 ε c L α 0 →
+        pbKVK kind * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
+        FctVJets (pbKVK kind) c (concreteInnerVK kind K4 ε c L α) →
+        concreteInnerVK kind K4 ε c L α 0 ≤ 1.1 →
+        (concreteBoxSK kind K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), 0) = concreteInnerVK kind K4 ε c L α 0 →
         ∃ (s0 q : ℝ) (f : Fin 7 → ℝ → ℂ) (δ W : ℝ → ℂ), |s0| ≤ Cv * c ^ (-(17 / 12 : ℝ)) ∧
-          (∀ u : ℝ, winMuMix K4 ε c L1 L α u =
+          (∀ u : ℝ, winMuMixK kind K4 ε c L1 L α u =
             ((Real.exp s0 : ℝ) : ℂ) * (1 + (q : ℂ) * (u : ℂ) ^ 2 + ∑ i, f i u + δ u * W u)) ∧
           (∀ i, f i 0 = 0) ∧
           FctSymClsOn (Icc 0 (fctUc c)) 4 8 (2 * Cv * c ^ (-(17 / 12 : ℝ))) (f 0) ∧
@@ -72,10 +77,10 @@ theorem mid_band_pieces :
                 max (max (8 * c ^ (-(1 / 6 : ℝ))) (2 * concreteEll1 ε c L)) (c ^ (-(1 / 6 : ℝ)) * u ^ 2) ^ 3 *
                 u ^ ((2 : ℝ) - r)) ∧
           FctSymClsOn (Icc 0 (fctUc c)) 4 0 64 W := by
-  obtain ⟨CT, Cb, Cv, Cr, Ck, cF, hCT0, hCb0, hCv0, hCr0, hCk0, hcF1, hF⟩ := mid_factor_classes
-  obtain ⟨CD, cD, hCD0, hcD, hDJ⟩ := mid_dJ_jets
+  obtain ⟨CT, Cb, Cv, Cr, Ck, cF, hCT0, hCb0, hCv0, hCr0, hCk0, hcF1, hF⟩ := mid_factor_classesK kind
+  obtain ⟨CD, cD, hCD0, hcD, hDJ⟩ := mid_dJ_jetsK kind
   refine ⟨Cv, CD, hCv0, hCD0, fun {K4} hK4 => ?_⟩
-  obtain ⟨CJ, cJ, hCJ0, hcJ, hJ0⟩ := mid_J0_decomp hK4
+  obtain ⟨CJ, cJ, hCJ0, hcJ, hJ0⟩ := mid_J0_decompK kind hK4
   set CJ' : ℝ := 9216 * CJ ^ 2 + 32 * CJ with hCJ'
   have hCJ'0 : 0 ≤ CJ' := by positivity
   set Csum : ℝ := CT * K4 + 2 * Cv + Cb + Cr + 4 + 2 * CJ with hCsum
@@ -110,22 +115,22 @@ theorem mid_band_pieces :
   have hτsq : (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   have hK4c : K4 * c ^ (-(1 / 2 : ℝ)) ≤ 1 := by rw [← hτsq]; exact hK4t
-  set V : ℝ → ℝ := concreteInnerV K4 ε c L α with hVdef
+  set V : ℝ → ℝ := concreteInnerVK kind K4 ε c L α with hVdef
   obtain ⟨hXa, hXb, hXv, hRα, hκ, hs0b⟩ := hF (V := V) hK4 hcF' hK4c hKV hα hL1 hVj
   obtain ⟨κJ, hκJ, hR0⟩ := hJ0 hε hcJ' hτ hK4t hα hℓ0 hℓ1
   obtain ⟨hδcd, hδ0, hδb⟩ := hDJ hK4 hε hcD' hτ hK4t hα hℓ0 hℓ1
   set ell : ℝ := concreteEll1 ε c L with hell
   set k : ℝ := α * 2 ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) with hk
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ)) with hτ₁
-  set S := concreteBoxS K4 ε c with hS
-  have hV0 : 0 < V 0 := innerV_zero_pos_of_jets hVj hKV
+  set S := concreteBoxSK kind K4 ε c with hS
+  have hV0 : 0 < V 0 := innerV_zero_pos_of_jetsK kind hVj hKV
   set q : ℝ := k * V 0 ^ 2 with hq
-  set s0 : ℝ := v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c V 0) with hs0
+  set s0 : ℝ := v1 kind K4 c τ₁ (fctInnerT c V 0) with hs0
   set Xa : ℝ → ℂ := fun u => ((-(K4 * (fctInnerT c V u) ^ 4) : ℝ) : ℂ) with hXadef
   set Xb : ℝ → ℂ := fun u =>
     FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c V u : ℝ) : ℂ)) with hXbdef
   set Xv : ℝ → ℂ := fun u =>
-    ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) - ((s0 : ℝ) : ℂ) with hXvdef
+    ((v1 kind K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) - ((s0 : ℝ) : ℂ) with hXvdef
   set Rα : ℝ → ℂ := fun u => (((k) * u ^ 2 * (V (fctInnerY c u) ^ 2 - V 0 ^ 2) : ℝ) : ℂ) with hRαdef
   set J0o : ℝ → ℂ := fun u =>
     ((Jfun S.V fctH (τ₁ ^ 2) ((ell, 0, α), fctInnerY c u) - 1 : ℝ) : ℂ) with hJ0odef
@@ -145,14 +150,14 @@ theorem mid_band_pieces :
   have hzk : κ 0 = 0 := by simp [hκdef, hT0, phiKillDivM]
   -- the Jacobian is `1` at `Y = 0`
   have hp20 : (ell, (0 : ℝ), α) ∈ S.Ω := by
-    obtain ⟨_, _, _, hSΩ, _, _, hSε, _, _, _⟩ := concreteBox_spec ⟨hK4, hε, hc0, hτ, hK4t⟩
+    obtain ⟨_, _, _, hSΩ, _, _, hSε, _, _, _⟩ := concreteBox_specK kind ⟨hK4, hε, hc0, hτ, hK4t⟩
     have hα_om : |α| < 2 * τ₁ ^ 2 := by
       rw [hτsq]; linarith only [hα, Real.rpow_pos_of_pos hc0 (-(1 / 2 : ℝ))]
     rw [hSΩ]
     exact ⟨⟨by linarith only [hℓ0], by linarith only [hℓ1]⟩, ⟨by norm_num, by norm_num⟩,
       abs_lt.mp hα_om⟩
   have hp21 : (ell, (1 : ℝ), α) ∈ S.Ω := by
-    obtain ⟨_, _, _, hSΩ, _, _, hSε, _, _, _⟩ := concreteBox_spec ⟨hK4, hε, hc0, hτ, hK4t⟩
+    obtain ⟨_, _, _, hSΩ, _, _, hSε, _, _, _⟩ := concreteBox_specK kind ⟨hK4, hε, hc0, hτ, hK4t⟩
     have hα_om : |α| < 2 * τ₁ ^ 2 := by
       rw [hτsq]; linarith only [hα, Real.rpow_pos_of_pos hc0 (-(1 / 2 : ℝ))]
     rw [hSΩ]
@@ -323,7 +328,7 @@ theorem mid_band_pieces :
   have hzj : J0new κJ R0 0 + (fun _ : ℝ => (0 : ℂ)) 0 = 0 := by
     simp [J0new, hR00]
   -- the identity
-  have hid : ∀ u : ℝ, winMuMix K4 ε c L1 L α u = ((Real.exp s0 : ℝ) : ℂ) *
+  have hid : ∀ u : ℝ, winMuMixK kind K4 ε c L1 L α u = ((Real.exp s0 : ℝ) : ℂ) *
       (1 + ((q + κJ : ℝ) : ℂ) * (u : ℂ) ^ 2 +
         ∑ i, pcs Xa Xv Xb Rα (J0new κJ R0) (fun _ => 0) κ (q + κJ) i u +
         δ u * (Complex.exp (lamE Xa Xv Xb Rα q u) * (1 + κ u))) := by
@@ -338,7 +343,7 @@ theorem mid_band_pieces :
       push_cast at this ⊢
       linear_combination this
     have hexp : Complex.exp (-((K4 * (fctInnerT c V u) ^ 4 : ℝ) : ℂ) +
-        ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
+        ((v1 kind K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
         ((α * (fctInnerT c V u) ^ 2 : ℝ) : ℂ) +
         FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c V u : ℝ) : ℂ))) =
         ((Real.exp s0 : ℝ) : ℂ) * Complex.exp (lamE Xa Xv Xb Rα q u) := by
@@ -353,11 +358,11 @@ theorem mid_band_pieces :
       simp only [hJ0odef, hδdef]; push_cast; ring
     have hKe : (1 + κ u) = 1 - (L1 : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u) := by
       simp only [hκdef]; ring
-    have hold : winMuMix K4 ε c L1 L α u = ((Real.exp s0 : ℝ) : ℂ) *
+    have hold : winMuMixK kind K4 ε c L1 L α u = ((Real.exp s0 : ℝ) : ℂ) *
         muOne Xa Xv Xb Rα J0o δ κ q u := by
       unfold muOne
       rw [hJe, hKe]
-      simp only [winMuMix]
+      simp only [winMuMixK]
       rw [hexp]
       ring
     have hspl := mid_band_split Xa Xv Xb Rα J0o δ κ R0 q κJ (fun u => by
@@ -405,6 +410,40 @@ theorem mid_band_pieces :
   · refine k6.mono_B hD0 ?_
     calc 2 ^ 4 * 64 * (Ck * c ^ (-(4 / 3 : ℝ))) = (1024 * Ck) * c ^ (-(4 / 3 : ℝ)) := by ring
       _ ≤ C * c ^ (-(4 / 3 : ℝ)) := mul_le_mul_of_nonneg_right hCk (hcn _)
+
+/-- **Concrete decomposition of `winMuMix` on the whole middle band** (see the module docstring). -/
+theorem mid_band_pieces :
+    ∃ Cv CD : ℝ, 0 ≤ Cv ∧ 0 ≤ CD ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧
+      ∀ {ε c α L L1 : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim →
+        K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ c ^ (-(1 / 2 : ℝ)) → |L1| ≤ 1 →
+        0 ≤ concreteEll1 ε c L → concreteEll1 ε c L ≤ 13 / 5 →
+        pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
+        FctVJets pbKV c (concreteInnerV K4 ε c L α) →
+        concreteInnerV K4 ε c L α 0 ≤ 1.1 →
+        (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), 0) = concreteInnerV K4 ε c L α 0 →
+        ∃ (s0 q : ℝ) (f : Fin 7 → ℝ → ℂ) (δ W : ℝ → ℂ), |s0| ≤ Cv * c ^ (-(17 / 12 : ℝ)) ∧
+          (∀ u : ℝ, winMuMix K4 ε c L1 L α u =
+            ((Real.exp s0 : ℝ) : ℂ) * (1 + (q : ℂ) * (u : ℂ) ^ 2 + ∑ i, f i u + δ u * W u)) ∧
+          (∀ i, f i 0 = 0) ∧
+          FctSymClsOn (Icc 0 (fctUc c)) 4 8 (2 * Cv * c ^ (-(17 / 12 : ℝ))) (f 0) ∧
+          FctSymClsOn (Icc 0 (fctUc c)) 4 4 (C * c ^ (-(4 / 3 : ℝ))) (f 1) ∧
+          FctSymClsOn (Icc 0 (fctUc c)) 4 2 (C * c ^ (-(4 / 3 : ℝ))) (f 2) ∧
+          FctSymClsOn (Icc 0 (fctUc c)) 4 2 (C * c ^ (-(5 / 3 : ℝ))) (f 3) ∧
+          FctSymClsOn (Icc 0 (fctUc c)) 4 8 (C * c ^ (-(5 / 3 : ℝ))) (f 4) ∧
+          FctSymClsOn (Icc 0 (fctUc c)) 4 4 (C * c ^ (-(4 / 3 : ℝ))) (f 5) ∧
+          FctSymClsOn (Icc 0 (fctUc c)) 4 6 (C * c ^ (-(4 / 3 : ℝ))) (f 6) ∧
+          ContDiffOn ℝ 4 δ (Icc 0 (fctUc c)) ∧ δ 0 = 0 ∧
+          (∀ r : ℕ, r ≤ 4 → ∀ u ∈ Icc 0 (fctUc c), 0 < u →
+            ‖iteratedDerivWithin r δ (Icc 0 (fctUc c)) u‖ ≤
+              CD * c ^ (-(3 / 4 : ℝ)) * c ^ (-(1 / 6 : ℝ)) *
+                max (max (8 * c ^ (-(1 / 6 : ℝ))) (2 * concreteEll1 ε c L)) (c ^ (-(1 / 6 : ℝ)) * u ^ 2) ^ 3 *
+                u ^ ((2 : ℝ) - r)) ∧
+          FctSymClsOn (Icc 0 (fctUc c)) 4 0 64 W :=
+  mid_band_piecesK .star
+
+/-- info: 'FormalResearch.SignUncertainty.MidPieces.mid_band_piecesK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_band_piecesK
 
 /-- info: 'FormalResearch.SignUncertainty.MidPieces.mid_band_pieces' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

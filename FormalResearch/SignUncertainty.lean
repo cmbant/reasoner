@@ -813,6 +813,7 @@ public import FormalResearch.SignUncertainty.FctMidG1
 public import FormalResearch.SignUncertainty.FctPhysAux
 public import FormalResearch.SignUncertainty.FctPhysSplit
 public import FormalResearch.SignUncertainty.FctPhysMidPos
+public import FormalResearch.SignUncertainty.FctCeMidPos
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
 public import FormalResearch.SignUncertainty.FctWarpFarReduce
 public import FormalResearch.SignUncertainty.FctWarpFarAmp

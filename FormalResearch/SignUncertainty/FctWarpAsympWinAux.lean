@@ -23,7 +23,7 @@ Class: proved.
 open Set Filter Topology MeasureTheory Metric
 open scoped Real
 open FormalResearch.CohnElkies FormalResearch.Special FormalResearch.SignUncertainty.CtOuter
-open FormalResearch.SignUncertainty.FctSym
+open FormalResearch.SignUncertainty.FctSym FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -48,16 +48,16 @@ private lemma ceCs_mul_hankelBeta1 : ceCs * hankelBeta1 = π ^ 2 := by
     ceBeta1_div_pi_sq, show ceCs * (π ^ 2 * ceCs⁻¹) = (ceCs * ceCs⁻¹) * π ^ 2 by ring,
     mul_inv_cancel₀ ceCs_pos.ne', one_mul]
 
-/-- The unwarped Airy argument is within `O(c^{-1/2})` of the linear model `a₁ - (c^{2/3}/c_s)(L - L₁)`
-(`L` arbitrary), and `L₁ = O(c^{-2/3})`. -/
-theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
+/-- Kind-indexed: the unwarped Airy argument is within `O(c^{-1/2})` of the linear model
+`a₁ - (c^{2/3}/c_s)(L - L₁)` (`L` arbitrary), and `L₁ = O(c^{-2/3})`. -/
+theorem win_arg_linK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) :
     ∃ K_L C_lin c₀ : ℝ, 0 ≤ K_L ∧ 0 ≤ C_lin ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ},
-      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      |fctWarpL1 h ε c| ≤ K_L * c ^ (-(2 / 3 : ℝ)) ∧ K_L * c ^ (-(2 / 3 : ℝ)) ≤ 1 / 2 ∧
+      kindEps kind ε → c₀ ≤ c →
+      |fctWarpL1K kind h ε c| ≤ K_L * c ^ (-(2 / 3 : ℝ)) ∧ K_L * c ^ (-(2 / 3 : ℝ)) ≤ 1 / 2 ∧
       |-(ceBeta1 * hbS c (fctXi1 L)) + ceBeta1 * (deriv (outerTheta ε) 0 / π ^ 2) * liftEps c -
-        (airyZero 1 - (c ^ (2 / 3 : ℝ) / ceCs) * (L - fctWarpL1 h ε c))| ≤ C_lin * c ^ (-(1 / 2 : ℝ)) := by
-  obtain ⟨K_L, c_L, hcL1, hL1_bd⟩ := FctSym.physL1_le (fctWarpT1 h)
-    ⟨h.choose, h.choose_spec.choose, fun _ _ hε hc => (fctWarpPair_spec h hε hc).1.2.1⟩
+        (airyZero 1 - (c ^ (2 / 3 : ℝ) / ceCs) * (L - fctWarpL1K kind h ε c))| ≤ C_lin * c ^ (-(1 / 2 : ℝ)) := by
+  obtain ⟨K_L, c_L, hcL1, hL1_bd⟩ := FctSym.physL1_leK kind (fctWarpT1K kind h)
+    ⟨h.choose, h.choose_spec.choose, fun _ _ hε hc => (fctWarpPairK_spec kind h hε hc).1.2.1⟩
   let K_L' : ℝ := max K_L 0
   have hKL0 : 0 ≤ K_L' := le_max_right _ _
   let C_d5 : ℝ := |h.choose| * π ^ 2 + π ^ 2 * (|ctC1Langer| + |ctD2star 1| + |ctD2star (-1)|) + K_L' ^ 2
@@ -74,14 +74,15 @@ theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
   obtain ⟨hc15, hcL, hcpair, hKL_half⟩ := hc₀ c ((le_max_right _ _).trans hc)
   have hc0 : 0 < c := by linarith only [hc15]
   have hc1 : 1 ≤ c := by linarith only [hc15]
-  set L1 := fctWarpL1 h ε c
+  have hεpm : ε = 1 ∨ ε = -1 := kindEps_disj kind hε
+  set L1 := fctWarpL1K kind h ε c
   have hL_ξ : Real.log (Real.pi ^ 2 * fctXi1 L) = L := by
     unfold fctXi1
     rw [show π ^ 2 * (Real.exp L / π ^ 2) = Real.exp L by field_simp [Real.pi_pos.ne'], Real.log_exp]
   have harg_eq : -(ceBeta1 * hbS c (fctXi1 L)) +
       ceBeta1 * (deriv (outerTheta ε) 0 / π ^ 2) * liftEps c =
       -(c ^ (2 / 3 : ℝ) / ceCs) * (L - ctTheta1 ε / c) := by
-    rw [deriv_outerTheta_zero_eq_ctTheta1 hε]
+    rw [deriv_outerTheta_zero_eq_ctTheta1 hεpm]
     unfold hbS liftEps
     rw [hL_ξ]
     have hc23 : (c ^ (-(1 / 3 : ℝ))) ^ 2 = c ^ (-(2 / 3 : ℝ)) := by
@@ -100,11 +101,11 @@ theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
   have hL1_23 : |L1| ≤ K_L' * c ^ (-(2 / 3 : ℝ)) := by
     have h1 := hL1_bd ε c hε hcL
     unfold FctSym.physL1 at h1
-    rw [physL1_fctWarpT1 h hc0] at h1
+    rw [physL1_fctWarpT1K kind h hc0] at h1
     exact h1.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
   have hL1_half : |L1| ≤ 1 / 2 := hL1_23.trans hKL_half
-  have hT1_err : |fctWarpT1 h ε c - ctDelta5 ε c| ≤ h.choose * c⁻¹ :=
-    (fctWarpPair_spec h hε hcpair).1.2.1
+  have hT1_err : |fctWarpT1K kind h ε c - ctDelta5 ε c| ≤ h.choose * c⁻¹ :=
+    (fctWarpPairK_spec kind h hε hcpair).1.2.1
   have hexp_L1 : |Real.exp L1 - 1 - L1| ≤ L1 ^ 2 := Real.abs_exp_sub_one_sub_id_le (by linarith only [hL1_half])
   have ha1_neg : airyZero 1 < 0 := airyZero_neg 1
   have h_airy_id : π ^ 2 / ceCs * airyOrderCoeff = -airyZero 1 := by
@@ -118,9 +119,10 @@ theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
       _ = -airyZero 1 := by rw [hrat, mul_one]
   have hL1_diff_eq : L1 - ctTheta1 ε / c - (π ^ 2 * airyOrderCoeff) * c ^ (-(2 / 3 : ℝ)) =
       (L1 - (Real.exp L1 - 1)) +
-      (π ^ 2 / c) * (fctWarpT1 h ε c - ctDelta5 ε c) +
+      (π ^ 2 / c) * (fctWarpT1K kind h ε c - ctDelta5 ε c) +
       (π ^ 2 / c) * (ctC1Langer * c ^ (-(1 / 3 : ℝ)) + ctD2star ε * c ^ (-(2 / 3 : ℝ))) := by
-    unfold fctWarpT1 ctDelta5 ctKappa
+    dsimp only [L1]
+    unfold fctWarpT1K fctWarpL1K ctDelta5 ctKappa
     have h13 : c ^ (1 / 3 : ℝ) / c = c ^ (-(2 / 3 : ℝ)) := by
       rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hc0]; congr 1; norm_num
     rw [← h13]
@@ -143,11 +145,11 @@ theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
       calc |Real.exp L1 - 1 - L1| ≤ L1 ^ 2 := hexp_L1
         _ ≤ (K_L' * c ^ (-(2 / 3 : ℝ))) ^ 2 := by rw [← sq_abs L1]; exact pow_le_pow_left₀ (abs_nonneg _) hL1_23 2
         _ = K_L' ^ 2 * c ^ (-(4 / 3 : ℝ)) := by rw [mul_pow, hc23_sq]
-    have b2 : |(π ^ 2 / c) * (fctWarpT1 h ε c - ctDelta5 ε c)| ≤ |h.choose| * π ^ 2 * c ^ (-(4 / 3 : ℝ)) := by
+    have b2 : |(π ^ 2 / c) * (fctWarpT1K kind h ε c - ctDelta5 ε c)| ≤ |h.choose| * π ^ 2 * c ^ (-(4 / 3 : ℝ)) := by
       rw [abs_mul, abs_of_pos (div_pos (sq_pos_of_pos Real.pi_pos) hc0)]
       have hcinv2 : c⁻¹ * c⁻¹ = c ^ (-2 : ℝ) := by
         rw [← Real.rpow_neg_one, ← Real.rpow_add hc0]; congr 1; norm_num
-      calc (π ^ 2 / c) * |fctWarpT1 h ε c - ctDelta5 ε c| ≤ (π ^ 2 / c) * (h.choose * c⁻¹) := by
+      calc (π ^ 2 / c) * |fctWarpT1K kind h ε c - ctDelta5 ε c| ≤ (π ^ 2 / c) * (h.choose * c⁻¹) := by
             gcongr
         _ ≤ (π ^ 2 / c) * (|h.choose| * c⁻¹) := by gcongr; exact le_abs_self _
         _ = |h.choose| * π ^ 2 * (c⁻¹ * c⁻¹) := by ring
@@ -159,7 +161,7 @@ theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
       have hc13_nn : 0 ≤ c ^ (-(1 / 3 : ℝ)) := by positivity
       have hc23_nn : 0 ≤ c ^ (-(2 / 3 : ℝ)) := by positivity
       have hD_le : |ctD2star ε| ≤ |ctD2star 1| + |ctD2star (-1)| := by
-        rcases hε with rfl | rfl
+        rcases hεpm with rfl | rfl
         · linarith [abs_nonneg (ctD2star (-1))]
         · linarith [abs_nonneg (ctD2star 1)]
       calc (π ^ 2 / c) * |ctC1Langer * c ^ (-(1 / 3 : ℝ)) + ctD2star ε * c ^ (-(2 / 3 : ℝ))|
@@ -174,9 +176,9 @@ theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
         _ ≤ π ^ 2 * (|ctC1Langer| * c ^ (-(4 / 3 : ℝ)) +
               (|ctD2star 1| + |ctD2star (-1)|) * c ^ (-(4 / 3 : ℝ))) := by gcongr; rw [hc43]
         _ = π ^ 2 * (|ctC1Langer| + |ctD2star 1| + |ctD2star (-1)|) * c ^ (-(4 / 3 : ℝ)) := by ring
-    calc |L1 - (Real.exp L1 - 1) + π ^ 2 / c * (fctWarpT1 h ε c - ctDelta5 ε c) +
+    calc |L1 - (Real.exp L1 - 1) + π ^ 2 / c * (fctWarpT1K kind h ε c - ctDelta5 ε c) +
           π ^ 2 / c * (ctC1Langer * c ^ (-(1 / 3 : ℝ)) + ctD2star ε * c ^ (-(2 / 3 : ℝ)))|
-        ≤ |L1 - (Real.exp L1 - 1)| + |π ^ 2 / c * (fctWarpT1 h ε c - ctDelta5 ε c)| +
+        ≤ |L1 - (Real.exp L1 - 1)| + |π ^ 2 / c * (fctWarpT1K kind h ε c - ctDelta5 ε c)| +
           |π ^ 2 / c * (ctC1Langer * c ^ (-(1 / 3 : ℝ)) + ctD2star ε * c ^ (-(2 / 3 : ℝ)))| :=
             (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
       _ ≤ _ := add_le_add (add_le_add b1 b2) b3
@@ -204,6 +206,16 @@ theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
       _ = (C_d5 / ceCs) * (c ^ (2 / 3 : ℝ) * c ^ (-(4 / 3 : ℝ))) := by ring
       _ ≤ (C_d5 / ceCs) * c ^ (-(1 / 2 : ℝ)) := mul_le_mul_of_nonneg_left hc23_43 hCd5_nn
   exact ⟨hL1_23, hKL_half, harg_lin⟩
+
+/-- The unwarped Airy argument is within `O(c^{-1/2})` of the linear model `a₁ - (c^{2/3}/c_s)(L - L₁)`
+(`L` arbitrary), and `L₁ = O(c^{-2/3})`. -/
+theorem win_arg_lin {K4 : ℝ} (h : FctWarpSolveStmt K4) :
+    ∃ K_L C_lin c₀ : ℝ, 0 ≤ K_L ∧ 0 ≤ C_lin ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      |fctWarpL1 h ε c| ≤ K_L * c ^ (-(2 / 3 : ℝ)) ∧ K_L * c ^ (-(2 / 3 : ℝ)) ≤ 1 / 2 ∧
+      |-(ceBeta1 * hbS c (fctXi1 L)) + ceBeta1 * (deriv (outerTheta ε) 0 / π ^ 2) * liftEps c -
+        (airyZero 1 - (c ^ (2 / 3 : ℝ) / ceCs) * (L - fctWarpL1 h ε c))| ≤ C_lin * c ^ (-(1 / 2 : ℝ)) :=
+  win_arg_linK .star h
 
 /-- Comparison between the unwarped `ctWg1_win_bound` Airy argument and `winUhat` on the fixed Airy window:
 their difference is `O_{K4}(c^{-1/2})`. -/

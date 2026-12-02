@@ -21,30 +21,30 @@ Class: proved.
 
 open Set Filter Topology MeasureTheory
 open scoped Real ContDiff
-open FormalResearch.SignUncertainty.FctSymA FormalResearch.Special
+open FormalResearch.SignUncertainty.FctSymA FormalResearch.Special FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
-theorem mid_killfactor_bound : ∃ C_w c₀ : ℝ, 0 ≤ C_w ∧ ∀ {K4 : ℝ}, 1 ≤ K4 →
-    ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ}, 900 ≤ Sw → ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-    MidBandGeom h ε c L Sw →
-    let α := fctWarpAlpha h ε c
-    let V := concreteInnerV K4 ε c L α
-    let v := -winUhat K4 ε c α L
+theorem mid_killfactor_boundK (kind : StripKernelChoice) : ∃ C_w c₀ : ℝ, 0 ≤ C_w ∧ ∀ {K4 : ℝ}, 1 ≤ K4 →
+    ∀ (h : FctWarpSolveStmtK kind K4) {Sw : ℝ}, 900 ≤ Sw → ∀ {ε c L : ℝ}, kindEps kind ε → c₀ ≤ c →
+    MidBandGeomK kind h ε c L Sw →
+    let α := fctWarpAlphaK kind h ε c
+    let V := concreteInnerVK kind K4 ε c L α
+    let v := -winUhatK kind K4 ε c α L
     let u₀ := 2 * Real.sqrt v
-    ‖((fctWarpL1 h ε c : ℝ) : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u₀)‖
+    ‖((fctWarpL1K kind h ε c : ℝ) : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u₀)‖
       ≤ C_w * L ^ 3 := by
-  obtain ⟨C, c₁, hC0, _, hPk⟩ := fctInner_phiKillDivM_sym pbKV_nonneg
+  obtain ⟨C, c₁, hC0, _, hPk⟩ := fctInner_phiKillDivM_sym (pbKV_nonnegK kind)
   refine ⟨8 * C * 64 * 1728, c₁, by positivity, ?_⟩
   intro K4 hK4 h Sw hSw ε c L hε hc hg α V v u₀
   have hc0 : 0 < c := hg.hc0
-  have hsad := (mid_saddle_jac_eq hK4 hε h hg).1
+  have hsad := (mid_saddle_jac_eqK kind hK4 hε h hg).1
   have hsym := hPk hc hg.hjets_V
   have h0 := hsym.2 0 (by norm_num) u₀ ⟨hsad.1.le, hsad.2.le⟩
   rw [iteratedDerivWithin_zero] at h0
-  have hL1p : 0 < fctWarpL1 h ε c := hg.hL1_pos
-  have hL1b : fctWarpL1 h ε c ≤ 8 * c ^ (-(2 / 3 : ℝ)) := hg.hL1_bd
-  have hL1L : fctWarpL1 h ε c < L := hg.hL1_lt
+  have hL1p : 0 < fctWarpL1K kind h ε c := hg.hL1_pos
+  have hL1b : fctWarpL1K kind h ε c ≤ 8 * c ^ (-(2 / 3 : ℝ)) := hg.hL1_bd
+  have hL1L : fctWarpL1K kind h ε c < L := hg.hL1_lt
   have hv100 : 100 ≤ v := hg.hv_lo
   have hvle := hg.hv_comp.2
   have hu0sq : u₀ ^ 2 = 4 * v := by
@@ -96,7 +96,7 @@ theorem mid_killfactor_bound : ∃ C_w c₀ : ℝ, 0 ≤ C_w ∧ ∀ {K4 : ℝ},
       ≤ C * b * (64 * 1728 * (w * L) ^ 3) :=
     h0'.trans (mul_le_mul_of_nonneg_left hu6 hCb)
   have hnn : 0 ≤ ‖phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u₀)‖ := norm_nonneg _
-  have hstep2 : fctWarpL1 h ε c * ‖phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u₀)‖
+  have hstep2 : fctWarpL1K kind h ε c * ‖phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u₀)‖
       ≤ (8 * a) * (C * b * (64 * 1728 * (w * L) ^ 3)) :=
     mul_le_mul hL1b hstep1 hnn (by positivity)
   have hfin : (8 * a) * (C * b * (64 * 1728 * (w * L) ^ 3))
@@ -104,5 +104,16 @@ theorem mid_killfactor_bound : ∃ C_w c₀ : ℝ, 0 ≤ C_w ∧ ∀ {K4 : ℝ},
     rw [hbw]; ring
   rw [hfin, haw] at hstep2
   linarith only [hstep2]
+
+theorem mid_killfactor_bound : ∃ C_w c₀ : ℝ, 0 ≤ C_w ∧ ∀ {K4 : ℝ}, 1 ≤ K4 →
+    ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ}, 900 ≤ Sw → ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+    MidBandGeom h ε c L Sw →
+    let α := fctWarpAlpha h ε c
+    let V := concreteInnerV K4 ε c L α
+    let v := -winUhat K4 ε c α L
+    let u₀ := 2 * Real.sqrt v
+    ‖((fctWarpL1 h ε c : ℝ) : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u₀)‖
+      ≤ C_w * L ^ 3 :=
+  mid_killfactor_boundK StripKernelChoice.star
 
 end FormalResearch.SignUncertainty

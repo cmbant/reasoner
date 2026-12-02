@@ -685,17 +685,21 @@ end Decomposition
 
 section Pretrans
 
-/-- **Regime 1 (`L ≤ 3 δ_L / 4`)**: `|normDensity (ctWbump B ε c) c ξ| ≤ c⁻²`. -/
-theorem physBump_pretrans_bound {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
-    {T1 alpha Nc : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) (hNc : FctSplittingNormStmt Nc) :
+/-- Kind-indexed **Regime 1 (`L ≤ 3 δ_L / 4`)**: both the one-sided main bump `‖bumpHmain c B ξ‖`
+and the symmetrised bump `|normDensity (ctWbump B ε c) c ξ|` are bounded by `c⁻²`. -/
+theorem physBump_pretrans_boundK (kind : StripKernelChoice) {χ : ℝ → ℝ} (hχ : IsCutoff χ)
+    {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ → ℝ} (nf : ℝ → ℝ → ℝ)
+    (hwarp : FctWarpZeroStmtK kind T1 alpha)
+    (hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₁ ≤ c → 1 / 2 ≤ nf ε c ∧ nf ε c ≤ 2) :
     ∀ K1 : ℝ, 0 ≤ K1 → ∃ c₀ : ℝ, 2 ≤ c₀ ∧
-      ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      ∀ ε c ξ : ℝ, kindEps kind ε → c₀ ≤ c → 0 < ξ →
         Real.log (Real.pi ^ 2 * ξ) ≤ 3 / 4 * physDelta c →
-        |normDensity (ctWbump (physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
-            (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
-            (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ| ≤ c ^ (-2 : ℝ) := by
+        let B := physBump χ (nf ε c) c (physDelta c) (physShift ε c) K1 K4
+          (physOscDatum kind K4 T1 alpha ε c)
+          (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)
+        ‖bumpHmain c B ξ‖ ≤ c ^ (-2 : ℝ) ∧ |normDensity (ctWbump B ε c) c ξ| ≤ c ^ (-2 : ℝ) := by
   obtain ⟨c_d, a₀, _, _, _, _, _, M_B0, M_BK, _, _, _, _, K_B, _, ha₀, _, _, _, _, _, hMB0, hMBK, _, hdec⟩ :=
-    physBump_decomp hχ hK4 hwarp hNc
+    physBump_decompK kind hχ hK4 nf hwarp hn
   obtain ⟨C_m, κ_m, hCm0, hκm0, hmain⟩ := fct_bump5_main_small (α := 7 / 2) (β := 3 / 2) le_rfl K_B ha₀
   obtain ⟨C_r, κ_r, hCr0, hκr0, hrefl⟩ := fct_bump5_refl (α := 7 / 2) (β := 3 / 2) le_rfl K_B ha₀
   intro K1 hK1
@@ -721,8 +725,8 @@ theorem physBump_pretrans_bound {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ
     calc 1 ≤ a₀ * (1 / a₀ + 1) := h2
       _ ≤ a₀ * Real.sqrt c := mul_le_mul_of_nonneg_left h1 ha₀.le
   have hL' : Real.log (Real.pi ^ 2 * ξ) ≤ 3 / 2 * physDelta c / 2 := by linarith only [hL]
-  set B := physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
-    (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
+  set B := physBump χ (nf ε c) c (physDelta c) (physShift ε c) K1 K4
+    (physOscDatum kind K4 T1 alpha ε c)
     (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)
   have hm := hmain B (physDelta c) (M_B0 + M_BK * K1 * c⁻¹) c ξ hδ0 hδ1' hδ32 hM0' hc1 hsqrt_δ hξ hL' hprof
   have hr := (hrefl B (physDelta c) (M_B0 + M_BK * K1 * c⁻¹) c ξ hδ0 hδ1' hδ32 hM0' hc2 ha0_sq hsqrt_δ hξ hprof).1
@@ -754,22 +758,60 @@ theorem physBump_pretrans_bound {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ
       _ ≤ C_r * Mtot * ((Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹) :=
           mul_le_mul_of_nonneg_left (exp_half_absorb hκr0 hc0) (by positivity)
       _ = C_r * (Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹ * Mtot := by ring
-  change |normDensity (ctWbump B ε c) c ξ| ≤ c ^ (-2 : ℝ)
-  rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof]
-  have hnorm_sum : ‖bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ‖ ≤ ‖bumpHmain c B ξ‖ + ‖bumpHrefl c B ξ‖ := by
-    refine (norm_add_le _ _).trans_eq ?_
-    congr 1
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    rcases hε with rfl | rfl <;> simp
-  have hre_bd : |(bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ).re| * c ^ 3 ≤ C_exp := by
-    have h1 := mul_le_mul_of_nonneg_right ((Complex.abs_re_le_norm _).trans hnorm_sum) hc3_pos.le
-    rw [add_mul] at h1
-    exact h1.trans (by dsimp only [C_exp]; linarith only [hm_bd, hr_bd])
-  rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast]
   have h3 : (c ^ 2)⁻¹ * c ^ 3 = c := by field_simp
-  have h4 : |(bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ).re| * c ^ 3 ≤ (c ^ 2)⁻¹ * c ^ 3 := by
-    linarith only [hre_bd, hcexp', h3]
-  exact le_of_mul_le_mul_right h4 hc3_pos
+  have hcr_nn : 0 ≤ C_r * (Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹ * Mtot := by positivity
+  constructor
+  · rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast]
+    have h4 : ‖bumpHmain c B ξ‖ * c ^ 3 ≤ (c ^ 2)⁻¹ * c ^ 3 := by
+      dsimp only [C_exp] at hcexp'; linarith only [hm_bd, hcr_nn, hcexp', h3]
+    exact le_of_mul_le_mul_right h4 hc3_pos
+  · change |normDensity (ctWbump B ε c) c ξ| ≤ c ^ (-2 : ℝ)
+    rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof]
+    have hnorm_sum : ‖bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ‖ ≤ ‖bumpHmain c B ξ‖ + ‖bumpHrefl c B ξ‖ := by
+      refine (norm_add_le _ _).trans_eq ?_
+      congr 1
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+      rcases kindEps_disj kind hε with rfl | rfl <;> simp
+    have hre_bd : |(bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ).re| * c ^ 3 ≤ C_exp := by
+      have h1 := mul_le_mul_of_nonneg_right ((Complex.abs_re_le_norm _).trans hnorm_sum) hc3_pos.le
+      rw [add_mul] at h1
+      exact h1.trans (by dsimp only [C_exp]; linarith only [hm_bd, hr_bd])
+    rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast]
+    have h4 : |(bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ).re| * c ^ 3 ≤ (c ^ 2)⁻¹ * c ^ 3 := by
+      linarith only [hre_bd, hcexp', h3]
+    exact le_of_mul_le_mul_right h4 hc3_pos
+
+/-- **Regime 1 (`L ≤ 3 δ_L / 4`)**: `|normDensity (ctWbump B ε c) c ξ| ≤ c⁻²`. -/
+theorem physBump_pretrans_bound {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {T1 alpha Nc : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) (hNc : FctSplittingNormStmt Nc) :
+    ∀ K1 : ℝ, 0 ≤ K1 → ∃ c₀ : ℝ, 2 ≤ c₀ ∧
+      ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+        Real.log (Real.pi ^ 2 * ξ) ≤ 3 / 4 * physDelta c →
+        |normDensity (ctWbump (physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
+            (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
+            (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ| ≤ c ^ (-2 : ℝ) := by
+  obtain ⟨C_nc, c_nc, hNc_bd⟩ := hNc
+  have hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₁ ≤ c → 1 / 2 ≤ 1 / Nc ε c ∧ 1 / Nc ε c ≤ 2 := by
+    refine ⟨max c_nc (2 * |C_nc| + 1), fun ε c hε hcn' => ?_⟩
+    simp only [max_le_iff] at hcn'
+    have hc0 : 0 < c := by linarith only [hcn'.2, abs_nonneg C_nc]
+    have h1 := hNc_bd ε c hε hcn'.1
+    have h3' : |C_nc| * c⁻¹ ≤ 1 / 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hc0]; linarith only [hcn'.2]
+    have h2 : C_nc * c⁻¹ ≤ 1 / 2 :=
+      (mul_le_mul_of_nonneg_right (le_abs_self C_nc) (inv_nonneg.mpr hc0.le)).trans h3'
+    have h3 : -(1 / 2 : ℝ) ≤ C_nc * c⁻¹ := by
+      have h4 : -(|C_nc| * c⁻¹) ≤ C_nc * c⁻¹ := by
+        have := mul_le_mul_of_nonneg_right (neg_abs_le C_nc) (inv_nonneg.mpr hc0.le)
+        linarith only [this]
+      linarith only [h3', h4]
+    have hNc_lo : 1 / 2 ≤ Nc ε c := by linarith only [(abs_le.mp h1).1, h2, h3]
+    have hNc_hi : Nc ε c ≤ 2 := by linarith only [(abs_le.mp h1).2, h2]
+    have hNc_pos : 0 < Nc ε c := by linarith only [hNc_lo]
+    exact ⟨(le_div_iff₀ hNc_pos).mpr (by linarith only [hNc_hi]),
+      (div_le_iff₀ hNc_pos).mpr (by linarith only [hNc_lo])⟩
+  intro K1 hK1
+  obtain ⟨c₀, hc₀, hB⟩ := physBump_pretrans_boundK StripKernelChoice.star hχ hK4 (fun ε c => 1 / Nc ε c) hwarp hn K1 hK1
+  exact ⟨c₀, hc₀, fun ε c ξ hε hc hξ hL => (hB ε c ξ hε hc hξ hL).2⟩
 
 end Pretrans
 
@@ -780,6 +822,10 @@ end Pretrans
 /-- info: 'FormalResearch.SignUncertainty.physBump_decomp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms physBump_decomp
+
+/-- info: 'FormalResearch.SignUncertainty.physBump_pretrans_boundK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms physBump_pretrans_boundK
 
 /-- info: 'FormalResearch.SignUncertainty.physBump_pretrans_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
