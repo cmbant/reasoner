@@ -1092,6 +1092,16 @@ public import FormalResearch.ModularBootstrap.Spin.SpinCheb2D
 public import FormalResearch.ModularBootstrap.Spin.SpinCos2DOp
 public import FormalResearch.ModularBootstrap.Spin.SpinCos2DRepair
 public import FormalResearch.ModularBootstrap.Spin.SpinIntObstruction
+public import FormalResearch.ModularBootstrap.Spin.SpinContHelpers
+public import FormalResearch.ModularBootstrap.Spin.SpinContAsymp
+public import FormalResearch.ModularBootstrap.Spin.SpinContCells
+public import FormalResearch.ModularBootstrap.Spin.SpinContCellExtract
+public import FormalResearch.ModularBootstrap.Spin.SpinContShellSetup
+public import FormalResearch.ModularBootstrap.Spin.SpinContAggStep
+public import FormalResearch.ModularBootstrap.Spin.SpinContIntSum
+public import FormalResearch.ModularBootstrap.Spin.SpinContMeasure
+public import FormalResearch.ModularBootstrap.Spin.SpinContMain
+public import FormalResearch.ModularBootstrap.Spin.SpinContSwap
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap

@@ -78,21 +78,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    threshold with a test nonnegative at the prescribed sites (the identification with `B_n` is not stated), and the offset bound excludes
    vacuum slack `C_vac > 0` (`ftlfw_hb_commonSource_slack` exists for `CommonSource`, not for mixtures).
 
-3. **INT-7 `int:cont-spin` (M).** *Proposal (d).* The proof in `integrality_spin.tex` (lines 189-195) gets its reserve floor from the explicit floor
-   `32 (M_k+1)^{13/2}` of `int:cheb2d-explicit` (Lean `cheb2d_explicit`, proved), shown uniformly in the shells. The filtered `int:cheb2d`
-   is named only as the alternative "for large `a`" (line 195) and in the result's internal proof list, so it is plausibly off the
-   critical path. Every other prerequisite is on `master`: `spin_axis_trace`, `cos2d_repair`, `dslReserve`, `spinDM`, `spinDSD`,
-   `shell_inv` and `shell_inv_agg`, `int_obstr_b`, `five_term_upper_vir_uncond`. The six drafts
-   `wip/int7-spincont/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean.wip` on branch `wip-int7-spincont` exist (5.3k lines, 308 KB, no
-   `sorry`, `admit`, `axiom` or `native_decide` by grep); `spinShellSetup_aggStep` in the last takes the asymptotic bound as a
-   hypothesis, which `spinCont_shell_asymp` (in `SpinContAsymp`) states and proves. They were never compiled in the tree. Next step: import them
-   in dependency order into `Spin/`, build, then write the assembly file (`SpinContMain.lean`: `shell_inv_agg`, the swap-invariant
-   halving, `five_term_upper_vir_uncond` with `spinDSD`, `int_obstr_b`). Verified 2026-12-02: `cheb2d_explicit` (`Spin/SpinCheb2D`) concludes the full `IntegerMomentMatching2D` (finite family of points in `[-1,1]^2`,
-   integer weights `>= 1`, all moments through bi-degree `(M,M)`) from integer total mass and `W_0 >= 32 N^6 sqrt N`; the TeX proves that floor
-   uniformly in the shells, so the filtered-floor branch (the sentence "dominates the filtered floor" and "or, for large `a`") was
-   redundant. QIprojects branch `agents/p2-review-fixes` (unmerged) deletes both and cites `int:cheb2d-explicit` in the INT-7 dependency
-   annotation and the supplement overview. `int:cheb2d` stays: the TeX proof of `int:cheb2d-explicit` reuses its construction, not its floor
-   (Lean proves the explicit one directly; the filtered `int:cheb2d` is not formalised and is not needed).
+3. **INT-7 `int:cont-spin` (done; Lean `Spin/SpinContMain`, `Spin/SpinContSwap`).** The statement is proved, with the integer lower bound, attainment, the integer-real comparison and the five-term upper chain unconditional (`int_cont_spin`, constants `C_4 = C_- + 2` from `s4:S4`), and the swap-invariant lower bound (`int_cont_spin_swap`). Construction: `shell_inv_agg` on `spinShellSetup` with the aggregated step `spinShellSetup_aggStep` (the six draft modules `Spin/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean`, compiled and guarded; the asymptotic hypothesis is discharged by `spinCont_shell_asymp`); `spin_int_measure` (`Spin/SpinContMeasure`) gives an integer-counting measure in the `t`-plane, supported in `staircaseT`, with the crossing identity; `isIntegerCounting_tsum_atoms` (`Spin/SpinContIntSum`) makes the countable sum integer counting; `spin_swap_symmetrize` (`Spin/SpinContSwap`) gives the swap clause from the source-one-half construction (`kappa = 1/2`). The only cos2d input is the existence form of `cos2d_repair`, which is all the proof uses; the operator form stays unstated.
 4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** The one headline consumer of FIVE-W is `pmix:liminf`, and
    `pmix_liminf_of_component_c0` (`Mixtures/O1Liminf`) consumes only a component bound `T_weak >= T_* + c0_i - o(1)` (checked: no upper
    bound, no `c_1^Langer`, `d_2^*`, `gamma_0`; `c0_i` is an arbitrary real in the statement). FIVE-W proper (`ctu:main`, `ctu:O1`, `ctu:table`, ...)
@@ -170,8 +156,8 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   `fixedWeight_chartCompactness`); the HB path is done for `CommonSource` and finite mixtures in the original parameter (PM-S0 at atomic scope: `CommonSource.ofCriterion`; PM-3A: `abstract_recovery`; PM-3R: `src_hb_threshold`; INT-2HB: `int_hb_reserve_*`; HB1: `gt_hb_levels`, `dsl:hb-clusters`, `dsl:hb-mass`; `int:hb-integer`: `int_hb_integer_gap`), with the open clauses listed under Best next steps; `pmix:main` is assembled in `Mixtures/PmixMain` for the clauses proved ((1)-(3), (5) in part; see Best next steps item 2); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
 **Counts** (recounted from Appendix A by script). 267 stated results (label rows; several labels on one result are one row). State on `master`:
-**132 done, 68 partial, 36 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
-`dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `spinnotes:K3` left the paper (now in the note
+**133 done, 68 partial, 35 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
+`dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `int:cont-spin` planned -> done (INT-7); `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
 `cts:boas`, `cts:cauchy-dual` planned -> partial; FIVE-U: `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac` planned -> partial; HB path: `dsl:hb-clusters`, `dsl:hb-mass`, `int:hb-integer`,
@@ -246,7 +232,7 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
    only `UpperMainInputs` is stated over any `ShiftSource` and `OuterDatum`, and only `fj_inverse_chart` (FJ (2)) is generic. First step: Best next steps, proposals (a) and (e). The lower side needs FJ (2)
    with the C9 dictionary plus FS.1 with the analytic weights `a_2^{(w,Q)}`, `1/x'`; the general-weight weak lower bound `T_weak >= T_* + c_0^*(w,Q) - o(1)` is what `pmix:liminf` consumes.
    Review advice (2026-12-01, unchecked): do this weak bound first, with no upper theorem or five-term remainder; port the outer/edge with the exact `Q(e^{-4πξ_*})/Q(e^{-4πx})` ratio, Hankel order `w-1`, decay `min(π, 4πμ_min)`, either chart sign.
-2. *INT-7:* separate the aggregate reserve from the shell repair (Best next steps, item 3). The HB leading levels, rigidity and the integer gap (`abstract_recovery`, `src_hb_threshold`,
+2. *INT-7:* done (Best next steps, item 3). The HB leading levels, rigidity and the integer gap (`abstract_recovery`, `src_hb_threshold`,
    `rig_R2_full_src`, `gt_hb_levels`, `int_hb_integer_gap`) are proved without FIVE-W; `int:hb-integer` was proved by the Chebyshev-U kernel route (`Integrality/ChebUKernel`, `HBSiteRepair.site_defect_repair`,
    `HBRoundMeasure.hb_round_measure`, `Atom.int_atom_lam`), section 2.1 INT-3.
 
@@ -287,7 +273,7 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
    (`alpha < L(xi_*)` for `k = 1`, `< L(xi_*)/2` for `k > 1`), via `dsl:one-level-clusters`, `dsl:hb-mass` (PA2; done for `CommonSource`); the
    five-term corollary needs FIVE-W.
 3. *INT-4 (a) for sources and mixtures:* done (`Integrality/IntegerObstructionSrc`). Optional: rederive the fixed-weight `int_obstr_a` from `int_obstr_a_floor` (needs an `AdmissibleCrossingMeasure prob` <-> `SourceCrossingMeasure (ShiftSource.ofProblem prob)` equivalence), removing the parallel proof.
-4. *INT-7 `int:cont-spin`, SPIN-Z* (SPIN-S4 and the rest of INT-S are done; section 2.1). SD-AG beyond SPIN-M stays below integer
+4. *SPIN-Z* (`int:cont-spin`, INT-7, is done: Best next steps, item 3; section 2.1). SD-AG beyond SPIN-M stays below integer
    spin and the five-term work; when taken up: radial Fourier parity via `(I +- F)/2` on the radial subspace, Gaussian span from
    `Crossing/MehlerOddClosure`, cutoff removal factored out of `FoldTip/WindowPairing` (keep the `SeqDesign` wrapper), Gaussian
    identification by the order-`2r-1` Taylor remainder of `exp(itx)` and characteristic-function uniqueness (no Carleman). INT-7: Best next steps, item 3 (drafts on branch `wip-int7-spincont`, `wip/int7-spincont/`, not on master).
@@ -479,10 +465,7 @@ needs FIVE-W (`ctu:main`).
 **Partial:** `int:cos2d-repair` (`cos2d_repair`: existence of a crossing-exact continuous exterior density with the `(int:r2d-bound)` estimate, using
 `sigma(R^2) + mu(R^2)` for `||eta||_TV`; the operator form `D^{2D}[eta]` is not stated; `cos2DOp_inv` is `(int:AR2d-inv)`); `int:obstr`(b) (`int_obstr_b`,
 `int_obstr_b_sym`: `Delta_best^R` taken as `a + T^B`, a certified threshold; the identification with the real optimum via `spinDSD` is not part of the theorem).
-**Not formalised:** `int:cheb2d` (filtered floor `C_2D N^4 log^4(2N)`), `int:cont-spin` (INT-7; any repair budget `sum b_k <= 1/8`; lattice
-`b_k = 1/(8k(k+1))`; INT-7C drops `2 pi e R <= m`; continuous-spin moment orders `O((a+R^2)/log a)`; uses `dsl:reserve` with weights `(1/2,1/2)` and the
-Virasoro product source, exactly the Lean `dslReserve`). Infrastructure drafts for INT-7 (staircase/shell setup, `spinCont_shell_asymp`, `spin_step1_reserve`,
-`spin_cell_moment_match`; the aggregated shell step `SpinContAggStep.lean.wip`) are on branch `wip-int7-spincont` (`wip/int7-spincont/SpinCont*.lean.wip`) (six files, never compiled in the tree; Best next steps, item 3).
+**Not formalised:** `int:cheb2d` (filtered floor `C_2D N^4 log^4(2N)`). `int:cont-spin` is formalised (INT-7, Best next steps item 3); its reserve is the Virasoro product source of `dsl:reserve` with weights `(1/2,1/2)`, the Lean `dslReserve`.
 Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FIVE-U (done: `five_term_upper_vir_uncond`).
 
 ### 2.2 Done packages (one line each; declarations in `THEOREM_MAP.md`)
@@ -948,7 +931,7 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   `int_reserve_measure_const` (`int:reserve`, `int:res-bound`, `int:res-meas`: done at `(H_w)`); `int_reserve_sharp`, `int_reserve_upper_witness`
   (`int:reserve-var`: done); `int:hb-reserve` partial: (a)-(c) at every strict HB level for `CommonSource` and finite mixtures (INT-2HB: `int_hb_reserve_*`; non-atomic dominated sources not covered); `int:strict-weak` partial (`int_strict_weak` at `(H_w)`; `src_T_weak_eq_T_V` for `CommonSource`). Axioms `[propext, Classical.choice, Quot.sound]`;
   `lake build FormalResearch.ModularBootstrap FormalResearch.SignUncertainty` 22,105 jobs.
-- **INTL** (5 not planned). **INTS** (`int:axis-trace`, `int:cheb2d-explicit` done; `int:cos2d-repair` partial; `int:cheb2d`, `int:cont-spin` planned; see 7.9).
+- **INTL** (5 not planned). **INTS** (`int:axis-trace`, `int:cheb2d-explicit` done; `int:cos2d-repair` partial; `int:cheb2d` planned, `int:cont-spin` done; see 7.9).
 
 ### 7.9 Spin
 - **SPINF** (`spinnotes:S21`, `S22`, `S22b`, `S23`, `S24`, `S3`, `scal:C1`, `scal:C3` done; `spinnotes:S1` done to stated skeleton scope with `spinS1a`, `spinS1b`, `spinS1c`, `spinS1d`, `spinS1e`, partial relative to the `T`-invariance remark of S1(a)).
@@ -1046,9 +1029,9 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - NP / INTL: `int:lat-reserve`, `int:poinc`, `int:amgm-floor`, `int:lat-repair`, `int:int-spin`
 
 **`integrality_spin.tex`** (5)
-- D / INTS: `int:axis-trace`, `int:cheb2d-explicit` (`int:W0-2d`)
+- D / INTS: `int:axis-trace`, `int:cheb2d-explicit` (`int:W0-2d`), `int:cont-spin`
 - P / INTS: `int:cos2d-repair`
-- PL / INTS: `int:cheb2d`, `int:cont-spin`
+- PL / INTS: `int:cheb2d`
 
 **`lower_o1_two_edge.tex`** (27)
 - D / LB1: `vlo:Bessel`, `vlo:Gap`, `vlo:PJ`
