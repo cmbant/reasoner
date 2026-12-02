@@ -22,7 +22,7 @@ namespace FormalResearch.SignUncertainty
 
 open FormalResearch.ModularBootstrap.StripBand
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 /-- **Window geometry** (numerical, `c ≥ 10¹⁴`): for `ũ = ũ(q)` (`q` off the cut, `‖q‖ ≤ 0.035²`) on the annulus `R - 1 ≤ ‖ũ‖ ≤ R + 1`
 with `θ √‖ũ‖ ≤ Re ũ^{1/2}`, `10⁵ ≤ θ √c` and saddle `ζ₊ = q^{1/2} = σ + iτ₀`, the window half-width `h = √(5 log c/(cσ))` satisfies
 `h ≤ ‖ζ₊‖/10`, `‖ζ₊‖ ∈ [0.9, 1.1] ρ_R` (so the window lies in the band-reduction annulus); also
