@@ -16,7 +16,7 @@ continuous and integrable (`eq:F9` bound), its Fourier transform is computed by 
 @[expose] public section
 
 open Complex MeasureTheory Set Filter Topology
-open scoped Real
+open scoped Real FourierTransform
 
 namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
@@ -248,5 +248,308 @@ lemma integrableOn_chiC_laplace {c : ℝ} (hc : 0 < c) (A p : ℂ) (hp : p.re = 
       _ ≤ Real.exp (4 * π * m ^ 2 / c) * Real.exp (-(π * c) * τ) / Real.sqrt τ := by
           gcongr
       _ = _ := by ring
+
+/-- The chiral Laplace identity in the variable `tau = r^2`:
+`int_0^infty C_1(A, tau) e^{-2 pi p tau} tau^{-1/2} dtau = (pi/(2 pi p))^{1/2} e^{-2 pi A/p}`. -/
+theorem integral_Ioi_chiC_laplace {p : ℂ} (hp : 0 < p.re) (A : ℂ) :
+    ∫ τ in Ioi (0 : ℝ), chiC 1 A (τ : ℂ) * cexp (-(2 * π * p) * (τ : ℂ)) /
+      ((Real.sqrt τ : ℝ) : ℂ) =
+      (π / (2 * π * p)) ^ (1 / 2 : ℂ) * cexp (-(2 * π * A) / p) := by
+  set h : ℝ → ℂ := fun x => chiC 1 A ((x : ℂ) ^ 2) * cexp (-(2 * π * p) * (x : ℂ) ^ 2) with hh
+  have hb : 0 < (2 * π * p).re := by
+    have : (2 * π * p).re = 2 * π * p.re := by simp
+    rw [this]; positivity
+  have hint : Integrable h := by
+    obtain ⟨ρ, hρ⟩ : ∃ ρ : ℂ, ρ ^ 2 = A := ⟨A ^ ((2 : ℂ)⁻¹), Complex.cpow_ofNat_inv_pow A 2⟩
+    have e : ∀ r : ℝ, h r = (1 / 2) * (cexp (I * (4 * π * ρ) * r + 0) * cexp (-(2 * π * p) * (r : ℂ) ^ 2) +
+        cexp (I * (-(4 * π * ρ)) * r + 0) * cexp (-(2 * π * p) * (r : ℂ) ^ 2)) := by
+      intro r
+      rw [hh]; simp only
+      rw [chiC_one_sq hρ, Complex.cos]
+      have h1 : I * (4 * π * ρ) * (r : ℂ) + 0 = (4 * π * (ρ * r)) * I := by ring
+      have h2 : I * (-(4 * π * ρ)) * (r : ℂ) + 0 = -(4 * π * (ρ * r)) * I := by ring
+      rw [h1, h2]; ring
+    have i1 := integrable_cexp_quadratic hb (I * (4 * π * ρ)) 0
+    have i2 := integrable_cexp_quadratic hb (I * (-(4 * π * ρ))) 0
+    have : h = fun r : ℝ => (1 / 2 : ℂ) * (cexp (-(2 * π * p) * (r : ℂ) ^ 2 + I * (4 * π * ρ) * r + 0) +
+        cexp (-(2 * π * p) * (r : ℂ) ^ 2 + I * (-(4 * π * ρ)) * r + 0)) := by
+      ext r; rw [e r]; simp only [← Complex.exp_add]; congr 2 <;> congr 1 <;> ring
+    rw [this]
+    exact (i1.add i2).const_mul _
+  have heven : ∀ x, h (-x) = h x := by
+    intro x; simp [hh]
+  have hR : ∫ x, h x = 2 * ∫ x in Ioi (0 : ℝ), h x := by
+    rw [← integral_add_compl measurableSet_Iic hint, compl_Iic]
+    have := integral_comp_neg_Iic (0 : ℝ) h
+    simp only [heven, neg_zero] at this
+    rw [this]; ring
+  have hG := integral_chiC_sq_gaussian hp A
+  have hsub := integral_comp_rpow_Ioi (fun τ : ℝ => chiC 1 A (τ : ℂ) * cexp (-(2 * π * p) * (τ : ℂ)) /
+      ((Real.sqrt τ : ℝ) : ℂ)) (p := 2) (by norm_num)
+  rw [← hsub]
+  have hcongr : ∀ x ∈ Ioi (0 : ℝ), (|(2 : ℝ)| * x ^ ((2 : ℝ) - 1)) •
+      (chiC 1 A (((x ^ (2 : ℝ) : ℝ)) : ℂ) * cexp (-(2 * π * p) * ((x ^ (2 : ℝ) : ℝ) : ℂ)) /
+        ((Real.sqrt (x ^ (2 : ℝ)) : ℝ) : ℂ)) = (2 : ℂ) * h x := by
+    intro x hx
+    have hx0 : 0 < x := mem_Ioi.mp hx
+    have e1 : x ^ (2 : ℝ) = x ^ 2 := by exact_mod_cast Real.rpow_two x
+    have e2 : Real.sqrt (x ^ 2) = x := Real.sqrt_sq hx0.le
+    simp only [e1, e2, hh, Complex.real_smul]
+    rw [show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one, abs_two]
+    push_cast
+    have : (x : ℂ) ≠ 0 := by exact_mod_cast hx0.ne'
+    field_simp
+  rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul]
+  have : ∫ x, h x = (π / (2 * π * p)) ^ (1 / 2 : ℂ) * cexp (-(2 * π * A) / p) := hG
+  rw [← this, hR]
+
+lemma arg_ne_pi_of_re_pos {p : ℂ} (hp : 0 < p.re) : p.arg ≠ π := by
+  intro h
+  have := Complex.arg_eq_pi_iff.mp h
+  linarith [this.1]
+
+lemma theta_eq {p : ℂ} (hp : 0 < p.re) :
+    (π / (2 * π * p)) ^ (1 / 2 : ℂ) = (((Real.sqrt 2 : ℝ)) : ℂ)⁻¹ * p ^ (-(1 / 2 : ℂ)) := by
+  have hp0 : p ≠ 0 := by rintro rfl; simp at hp
+  have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have h1 : (π : ℂ) / (2 * π * p) = (((2 : ℝ) : ℂ) * p)⁻¹ := by push_cast; field_simp
+  have h2p : (((2 : ℝ) : ℂ) * p) ≠ 0 := by
+    have : (((2 : ℝ) : ℂ)) ≠ 0 := by norm_num
+    exact mul_ne_zero this hp0
+  have harg : (((2 : ℝ) : ℂ) * p).arg ≠ π := by
+    rw [Complex.arg_real_mul _ (by norm_num : (0 : ℝ) < 2)]
+    exact arg_ne_pi_of_re_pos hp
+  rw [h1, Complex.cpow_def_of_ne_zero (inv_ne_zero h2p), Complex.log_inv _ harg,
+    Complex.log_ofReal_mul (by norm_num) hp0, Complex.cpow_def_of_ne_zero hp0]
+  have hs : (((Real.sqrt 2 : ℝ)) : ℂ)⁻¹ = cexp (-(1 / 2 : ℂ) * (Real.log 2 : ℂ)) := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos (by norm_num)]
+    push_cast
+    rw [← Complex.exp_neg]; congr 1; ring
+  rw [hs, ← Complex.exp_add]
+  congr 1; ring
+
+/-- The integrand of the Bromwich integral, with `p = c + i xi`. -/
+noncomputable def bromwichG (c N : ℝ) (s : ℂ) (ξ : ℝ) : ℂ :=
+  (2 * π : ℂ)⁻¹ * ((c : ℂ) + ξ * I) ^ (-(1 / 2 : ℂ)) *
+    (cexp (-(2 * π * s) / ((c : ℂ) + ξ * I)) - cexp (-(2 * π * (s + N)) / ((c : ℂ) + ξ * I)))
+
+/-- The Fourier transform of `bromwichF` is `bromwichG`. -/
+theorem fourier_bromwichF {c N : ℝ} (hc : 0 < c) (hN : 0 ≤ N) (s : ℂ) (ξ : ℝ) :
+    𝓕 (bromwichF c N s) ξ = bromwichG c N s ξ := by
+  set q : ℂ := (c : ℂ) + ξ * I with hq
+  have hqre : q.re = c := by simp [hq]
+  have hqpos : 0 < q.re := by rw [hqre]; exact hc
+  rw [Real.fourier_real_eq_integral_exp_smul]
+  have hsupp : ∀ v ∈ (Ioi (0 : ℝ))ᶜ, Complex.exp (↑(-2 * π * v * ξ) * Complex.I) • bromwichF c N s v = 0 := by
+    intro v hv
+    have : ¬ 0 < v := by simpa using hv
+    simp [bromwichF, this]
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hsupp]
+  have hcongr : ∀ v ∈ Ioi (0 : ℝ), Complex.exp (↑(-2 * π * v * ξ) * Complex.I) • bromwichF c N s v =
+      ((π : ℂ) * (Real.sqrt 2 : ℝ))⁻¹ *
+        (chiC 1 s (v : ℂ) * cexp (-(2 * π * q) * (v : ℂ)) / ((Real.sqrt v : ℝ) : ℂ) -
+         chiC 1 (s + N) (v : ℂ) * cexp (-(2 * π * q) * (v : ℂ)) / ((Real.sqrt v : ℝ) : ℂ)) := by
+    intro v hv
+    have hv0 : 0 < v := mem_Ioi.mp hv
+    have hsv : (Real.sqrt v : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hv0).ne'
+    have hs2 : (Real.sqrt 2 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+    have hsq : Real.sqrt (2 * v) = Real.sqrt 2 * Real.sqrt v := Real.sqrt_mul (by norm_num) v
+    simp only [bromwichF, hv0, ite_true, smul_eq_mul]
+    have hexp : cexp (↑(-2 * π * v * ξ) * I) * cexp (-(2 * π * c : ℝ) * (v : ℂ)) =
+        cexp (-(2 * π * q) * (v : ℂ)) := by
+      rw [← Complex.exp_add]; congr 1; rw [hq]; push_cast; ring
+    rw [hsq]
+    have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+    have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hs2
+    have h3 : ((Real.sqrt v : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hsv
+    rw [← hexp]
+    push_cast
+    field_simp
+  rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
+    integral_sub (integrableOn_chiC_laplace hc s q hqre) (integrableOn_chiC_laplace hc (s + N) q hqre),
+    integral_Ioi_chiC_laplace hqpos, integral_Ioi_chiC_laplace hqpos, theta_eq hqpos]
+  unfold bromwichG
+  rw [← hq]
+  have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
+  have h22 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  field_simp
+  rw [h22]
+
+lemma norm_exp_sub_one_le' (b : ℂ) : ‖cexp b - 1‖ ≤ 2 * ‖b‖ * Real.exp ‖b‖ := by
+  by_cases hb : ‖b‖ ≤ 1
+  · have := Complex.norm_exp_sub_one_le hb
+    have h1 : 1 ≤ Real.exp ‖b‖ := Real.one_le_exp (norm_nonneg _)
+    nlinarith [norm_nonneg b]
+  · push_neg at hb
+    have h1 : ‖cexp b‖ ≤ Real.exp ‖b‖ := by
+      rw [Complex.norm_exp]; exact Real.exp_le_exp.mpr (Complex.re_le_norm b)
+    have h2 : ‖cexp b - 1‖ ≤ ‖cexp b‖ + 1 := by simpa using norm_sub_le (cexp b) 1
+    have h3 : 1 ≤ Real.exp ‖b‖ := Real.one_le_exp (norm_nonneg _)
+    nlinarith [Real.exp_pos ‖b‖]
+
+lemma norm_bromwichG_le {c N : ℝ} (hc : 0 < c) (hN : 0 ≤ N) (s : ℂ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ ξ : ℝ, ‖bromwichG c N s ξ‖ ≤ K * (1 + ‖ξ‖) ^ (-(3 / 2 : ℝ)) := by
+  set κ : ℝ := min c 1 / 2 with hκ
+  have hκ0 : 0 < κ := by positivity
+  refine ⟨(2 * π)⁻¹ * (2 * (2 * π * N) * Real.exp (2 * π * (‖s‖ + N) / c)) * κ ^ (-(3 / 2 : ℝ)),
+    by positivity, fun ξ => ?_⟩
+  set q : ℂ := (c : ℂ) + ξ * I with hq
+  have hqre : q.re = c := by simp [hq]
+  have hq0 : q ≠ 0 := by intro h; rw [h] at hqre; simp at hqre; linarith
+  have hqn : 0 < ‖q‖ := norm_pos_iff.mpr hq0
+  have hqc : c ≤ ‖q‖ := hqre ▸ Complex.re_le_norm q
+  have hqξ : |ξ| ≤ ‖q‖ := by
+    have : q.im = ξ := by simp [hq]
+    rw [← this]; exact Complex.abs_im_le_norm q
+  have hq1 : κ * (1 + ‖ξ‖) ≤ ‖q‖ := by
+    rw [Real.norm_eq_abs, hκ]
+    have h1 : min c 1 ≤ c := min_le_left _ _
+    have h2 : min c 1 ≤ 1 := min_le_right _ _
+    have h3 : 0 < min c 1 := lt_min hc one_pos
+    nlinarith [abs_nonneg ξ]
+  have hpow : ‖q ^ (-(1 / 2 : ℂ))‖ = ‖q‖ ^ (-(1 / 2 : ℝ)) := by
+    rw [Complex.norm_cpow_of_ne_zero hq0]; simp
+  have hπn : ‖(2 * π : ℂ)‖ = 2 * π := by
+    rw [norm_mul]; simp [abs_of_pos Real.pi_pos]
+  have ha : ‖cexp (-(2 * π * s) / q)‖ ≤ Real.exp (2 * π * ‖s‖ / c) := by
+    rw [Complex.norm_exp]
+    refine Real.exp_le_exp.mpr ((Complex.re_le_norm _).trans ?_)
+    have : ‖-(2 * π * s) / q‖ = 2 * π * ‖s‖ / ‖q‖ := by
+      rw [norm_div, norm_neg, norm_mul, hπn]
+    rw [this]
+    exact div_le_div_of_nonneg_left (by positivity) hc hqc
+  set b : ℂ := -(2 * π * (N : ℂ)) / q with hb
+  have hbn : ‖b‖ = 2 * π * N / ‖q‖ := by
+    rw [hb, norm_div, norm_neg, norm_mul, hπn, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg hN]
+  have hbc : ‖b‖ ≤ 2 * π * N / c := by
+    rw [hbn]; exact div_le_div_of_nonneg_left (by positivity) hc hqc
+  have hdiff : cexp (-(2 * π * s) / q) - cexp (-(2 * π * (s + N)) / q) =
+      cexp (-(2 * π * s) / q) * (1 - cexp b) := by
+    rw [mul_sub, mul_one, ← Complex.exp_add, hb]
+    congr 2; ring
+  have hD : ‖cexp (-(2 * π * s) / q) - cexp (-(2 * π * (s + N)) / q)‖ ≤
+      Real.exp (2 * π * ‖s‖ / c) * (2 * (2 * π * N / ‖q‖) * Real.exp (2 * π * N / c)) := by
+    rw [hdiff, norm_mul, ← norm_neg (1 - cexp b), neg_sub]
+    refine mul_le_mul ha ?_ (norm_nonneg _) (Real.exp_pos _).le
+    refine (norm_exp_sub_one_le' b).trans ?_
+    rw [hbn]
+    gcongr
+  have hq32 : ‖q‖ ^ (-(1 / 2 : ℝ)) * (1 / ‖q‖) = ‖q‖ ^ (-(3 / 2 : ℝ)) := by
+    have h : (1 / ‖q‖) = ‖q‖ ^ (-1 : ℝ) := by rw [Real.rpow_neg_one, one_div]
+    rw [h, ← Real.rpow_add hqn]; norm_num
+  have hrp : ‖q‖ ^ (-(3 / 2 : ℝ)) ≤ κ ^ (-(3 / 2 : ℝ)) * (1 + ‖ξ‖) ^ (-(3 / 2 : ℝ)) := by
+    rw [← Real.mul_rpow hκ0.le (by positivity)]
+    exact Real.rpow_le_rpow_of_nonpos (by positivity) hq1 (by norm_num)
+  unfold bromwichG
+  rw [← hq, norm_mul, norm_mul, norm_inv, hπn, hpow]
+  calc (2 * π)⁻¹ * ‖q‖ ^ (-(1 / 2 : ℝ)) *
+        ‖cexp (-(2 * π * s) / q) - cexp (-(2 * π * (s + N)) / q)‖
+      ≤ (2 * π)⁻¹ * ‖q‖ ^ (-(1 / 2 : ℝ)) *
+        (Real.exp (2 * π * ‖s‖ / c) * (2 * (2 * π * N / ‖q‖) * Real.exp (2 * π * N / c))) := by
+        gcongr
+    _ = ((2 * π)⁻¹ * (2 * (2 * π * N) * Real.exp (2 * π * (‖s‖ + N) / c))) *
+          (‖q‖ ^ (-(1 / 2 : ℝ)) * (1 / ‖q‖)) := by
+        have : Real.exp (2 * π * (‖s‖ + N) / c) =
+            Real.exp (2 * π * ‖s‖ / c) * Real.exp (2 * π * N / c) := by
+          rw [← Real.exp_add]; congr 1; ring
+        rw [this]; field_simp
+    _ ≤ ((2 * π)⁻¹ * (2 * (2 * π * N) * Real.exp (2 * π * (‖s‖ + N) / c))) *
+          (κ ^ (-(3 / 2 : ℝ)) * (1 + ‖ξ‖) ^ (-(3 / 2 : ℝ))) := by
+        rw [hq32]; gcongr
+    _ = _ := by ring
+
+lemma continuous_bromwichG {c N : ℝ} (hc : 0 < c) (hN : 0 ≤ N) (s : ℂ) :
+    Continuous (bromwichG c N s) := by
+  have : bromwichG c N s = 𝓕 (bromwichF c N s) := by
+    funext ξ; exact (fourier_bromwichF hc hN s ξ).symm
+  rw [this]
+  exact VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+    (innerSL ℝ).continuous₂ (integrable_bromwichF hc hN s)
+
+lemma integrable_bromwichG {c N : ℝ} (hc : 0 < c) (hN : 0 ≤ N) (s : ℂ) :
+    Integrable (bromwichG c N s) := by
+  obtain ⟨K, hK0, hK⟩ := norm_bromwichG_le hc hN s
+  have : Integrable (fun ξ : ℝ => K * (1 + ‖ξ‖) ^ (-(3 / 2 : ℝ))) :=
+    (integrable_one_add_norm (E := ℝ) (μ := volume) (by norm_num)).const_mul K
+  exact this.mono' (continuous_bromwichG hc hN s).aestronglyMeasurable
+    (Filter.Eventually.of_forall hK)
+
+/-- **`isl:eq-H20`**, the chiral Bromwich identity: for `c > 0`, `t > 0`, `s in C`, `N >= 0`,
+`pi sqrt(2 t) (1/(2 pi i)) int_{Re z = c} z^{-1/2} e^{2 pi t z - 2 pi s/z} (1 - e^{-2 pi N/z}) dz
+  = C_1(s,t) - C_1(s+N,t)`, with `z = c + i y`, `dz = i dy`. -/
+theorem bromwich_chiral {c N : ℝ} (hc : 0 < c) (hN : 0 ≤ N) (s : ℂ) {t : ℝ} (ht : 0 < t) :
+    ((π * Real.sqrt (2 * t) : ℝ) : ℂ) * ((2 * π : ℂ)⁻¹ * ∫ y : ℝ,
+      ((c : ℂ) + y * I) ^ (-(1 / 2 : ℂ)) *
+        cexp (2 * π * t * ((c : ℂ) + y * I) - 2 * π * s / ((c : ℂ) + y * I)) *
+        (1 - cexp (-(2 * π * N) / ((c : ℂ) + y * I)))) =
+      chiC 1 s (t : ℂ) - chiC 1 (s + N) (t : ℂ) := by
+  have hinv := congrFun ((continuous_bromwichF hc hN s).fourierInv_fourier_eq
+    (integrable_bromwichF hc hN s)
+    (by
+      have : 𝓕 (bromwichF c N s) = bromwichG c N s := by
+        funext ξ; exact fourier_bromwichF hc hN s ξ
+      rw [this]; exact integrable_bromwichG hc hN s)) t
+  rw [Real.fourierInv_eq'] at hinv
+  have hF : 𝓕 (bromwichF c N s) = bromwichG c N s := by
+    funext ξ; exact fourier_bromwichF hc hN s ξ
+  simp only [hF] at hinv
+  have hft : bromwichF c N s t = cexp (-(2 * π * c : ℝ) * t) * (chiC 1 s (t : ℂ) - chiC 1 (s + N) (t : ℂ)) /
+      ((π * Real.sqrt (2 * t) : ℝ) : ℂ) := by simp [bromwichF, ht]
+  rw [hft] at hinv
+  have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have hin : ∀ v : ℝ, inner ℝ v t = t * v := by intro v; simp [real_inner_comm]
+  simp only [hin, smul_eq_mul] at hinv
+  have hint : ∀ y : ℝ, ((c : ℂ) + y * I) ^ (-(1 / 2 : ℂ)) *
+        cexp (2 * π * t * ((c : ℂ) + y * I) - 2 * π * s / ((c : ℂ) + y * I)) *
+        (1 - cexp (-(2 * π * N) / ((c : ℂ) + y * I))) =
+      (2 * π : ℂ) * cexp (2 * π * c * t) * (cexp (↑(2 * π * (t * y)) * I) * bromwichG c N s y) := by
+    intro y
+    set p : ℂ := (c : ℂ) + y * I with hp
+    have e1 : cexp (2 * π * t * p - 2 * π * s / p) =
+        cexp (2 * π * c * t) * cexp (↑(2 * π * (t * y)) * I) * cexp (-(2 * π * s) / p) := by
+      rw [← Complex.exp_add, ← Complex.exp_add]; congr 1; rw [hp]; push_cast; ring
+    have e2 : cexp (-(2 * π * s) / p) * (1 - cexp (-(2 * π * N) / p)) =
+        cexp (-(2 * π * s) / p) - cexp (-(2 * π * (s + N)) / p) := by
+      rw [mul_sub, mul_one, ← Complex.exp_add]; congr 2; ring
+    unfold bromwichG
+    rw [← hp, e1]
+    have e3 : (2 * π : ℂ) * cexp (2 * π * c * t) * (cexp (↑(2 * π * (t * y)) * I) *
+        ((2 * π : ℂ)⁻¹ * p ^ (-(1 / 2 : ℂ)) *
+          (cexp (-(2 * π * s) / p) - cexp (-(2 * π * (s + N)) / p)))) =
+        p ^ (-(1 / 2 : ℂ)) * (cexp (2 * π * c * t) * cexp (↑(2 * π * (t * y)) * I)) *
+          (cexp (-(2 * π * s) / p) - cexp (-(2 * π * (s + N)) / p)) := by
+      field_simp
+    rw [e3, ← e2]; ring
+  simp only [hint]
+  rw [integral_const_mul]
+  have e4 : ((π * Real.sqrt (2 * t) : ℝ) : ℂ) ≠ 0 := by
+    have : 0 < π * Real.sqrt (2 * t) := by positivity
+    exact_mod_cast this.ne'
+  have e5 : cexp (-↑(2 * π * c) * ↑t) * cexp (2 * π * c * t) = 1 := by
+    rw [← Complex.exp_add]; convert Complex.exp_zero using 2; push_cast; ring
+  have hmul : ∀ I0 : ℂ, (2 * π : ℂ)⁻¹ * ((2 * π : ℂ) * cexp (2 * π * c * t) * I0) =
+      cexp (2 * π * c * t) * I0 := by
+    intro I0; field_simp
+  rw [hmul, hinv]
+  have e6 : cexp (2 * π * c * t) * cexp (-↑(2 * π * c) * ↑t) = 1 := by rw [mul_comm]; exact e5
+  calc ((π * Real.sqrt (2 * t) : ℝ) : ℂ) * (cexp (2 * π * c * t) *
+        (cexp (-↑(2 * π * c) * ↑t) * (chiC 1 s ↑t - chiC 1 (s + ↑N) ↑t) /
+          ((π * Real.sqrt (2 * t) : ℝ) : ℂ)))
+      = (cexp (2 * π * c * t) * cexp (-↑(2 * π * c) * ↑t)) *
+          (chiC 1 s ↑t - chiC 1 (s + ↑N) ↑t) *
+          (((π * Real.sqrt (2 * t) : ℝ) : ℂ) / ((π * Real.sqrt (2 * t) : ℝ) : ℂ)) := by ring
+    _ = _ := by rw [e6, div_self e4]; ring
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.bromwich_chiral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.bromwich_chiral
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.integral_Ioi_chiC_laplace' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.integral_Ioi_chiC_laplace
 
 end FormalResearch.ModularBootstrap.Spin.SpinZ
