@@ -71,9 +71,9 @@ Repository: `SpinCrossingMeasureOn` and `spinThermalX` (`Spin/SpinDDefs`, `Spin/
 |---|---|---|---|---|
 | A1 (**done**, run 7) | `eq:F10`, `eq:F11` (`c = 1` bound; `c >= 2` sum with `pi^2/6 - 1`); `eq:L5` factorisation for `c | N`; `eq:L6`, `eq:L7` | `F1`(2), `L1`(1) | M | D3, D4, G2, G3 |
 | A2 (**done**, run 7) | `D_a` two-sided bound `c_6 a^{-1/2} min(1,u) e^{2 pi sqrt(a u)} <= D_a(u) <= 4 pi^2 u e^{..}` and positivity of `rhoV`, `rhoV >= D_a D_a/sqrt` on `max(t_L,t_R) >= 1` | `I2`(1), `L2`(1) | S-M | D6 |
-| A3 | `eq:F20` common-shift `c >= 2` tail bound; `rho_{sigma,>=2}` density | `I2`(2) | M | A1 |
-| A4 | Narain weights: disjointness of the intervals `(sqrt(2J) -+ r_J)`, `C_sing < inf`, `B_eff >= B/2`, thermal integral bound, lower bounds `eq:L14`, `eq:L15`, `(1,0)`-fibre bound | `L2`(1)-(2) | M-L | D7 |
-| A5 | dominance `eq:L11`, `eq:L12` (the margin `e^{-gamma a}` in the two regimes `Y <= gamma a`, `Y >= gamma a`, weighted AM-GM `(2/7,5/7)`) | `L2`(2) | L | A1-A4 |
+| A3 (**done**, run 8) | `eq:F20` common-shift `c >= 2` tail bound; `rho_{sigma,>=2}` density (`SpinZDensitySigma`) | `I2`(2) | M | A1 |
+| A4 (**partly done**, runs 7-8: interval disjointness, `g_sing`, fibre densities, `eq:L14`, `eq:L15`, `(1,0)` fibre; open: `Theta_R(i)` bound, `C_sing < inf`, `B_eff >= B/2`, thermal integral, i.e. everything that needs the Narain measure `B`) | Narain weights: disjointness of the intervals `(sqrt(2J) -+ r_J)`, `C_sing < inf`, `B_eff >= B/2`, thermal integral bound, lower bounds `eq:L14`, `eq:L15`, `(1,0)`-fibre bound | `L2`(1)-(2) | M-L | D7 |
+| A5 (**partly done**, run 8: `eq:L12` complete, `eq:L11` second line on `{Y <= gamma a}`, `SpinZDominanceLow`) | dominance `eq:L11`, `eq:L12` (the margin `e^{-gamma a}` in the two regimes `Y <= gamma a`, `Y >= gamma a`, weighted AM-GM `(2/7,5/7)`) | `L2`(2) | L | A1-A4 |
 | A6 | `L.0b`(2): `sup_{|Im b| <= 1/2} |H8 Phi N M j b| <= C_a N^2 M2[Phi]`, holomorphy on the strip, evenness, strip continuity (Morera + dominated convergence from `Phi-hat = -Phi` and G2) | `L0b`(2) | M | G2, D5 (independent of Part B) |
 | A7 | `L.0a`(2): `M_2`-density of `L_odd` in `Abar` (Hahn-Banach, `A_r Phi in closure(L_odd)`, FW-A, `spinDV`) | `L0a`(2) | M | EX: FW-A, `spinDV`; needs `(Abar, M_2)^*` representation |
 | A8 | `L.0b`(1): `M[Phi] <= C_a M2[Phi]` (Gaussian smoothing decomposition `Phi = Phi *_{r_L} phi_R + E_R`, shell summation, `B_eff` part through `eq:L0c`) | `L0b`(1) | L | A4, `spinS21`, `spinS23`, `spinS24` |
@@ -126,6 +126,6 @@ Repository: `SpinCrossingMeasureOn` and `spinThermalX` (`Spin/SpinDDefs`, `Spin/
 ## 5. Plan
 
 1. **Generic leaf (run 6, done):** `SpinZChiralKernel` (`chiC` = D1 without the series, `eq:F9` = the `c = 1` case of G2 with `chiC c`, general `c > 0` included), `SpinZChiralLaplace` (G4 in the form `tau = r^2`, `chiC 1` only; `c > 1` is the same with `A -> A/c^2`), `SpinZBromwichChiral`, `SpinZBromwichSeries` (A10: `eq:H20`, `eq:H8`).  Not done: `cosSqrt` is only used internally for continuity (`SpinZBromwichChiral`); entire-ness in `A` (G1) is open and is needed for holomorphy in `w`.
-2. Run 7 (**done: G3, D3, D4, A1, A2, first claim of A4**; see `SPINZ_ROUTE.md` 2.2): G3 `NumberTheory/Kloosterman`; D3-D4 `SpinZDensity` (`rhoC`); A1 `eq:F-common`, `eq:L5`, `eq:L6`, `eq:F10`, `eq:F11`, `eq:L7`; A2 `SpinZVirasoroD` (including `rhoV` positivity and `rho_V >= D_a D_a/sqrt`); A4 interval disjointness `SpinZNarainIntervals`.  Left for later runs: A6 (strip holomorphy), A7, rest of A3-A5.
+2. Run 7 (**done: G3, D3, D4, A1, A2, first claim of A4**; see `SPINZ_ROUTE.md` 2.2): G3 `NumberTheory/Kloosterman`; D3-D4 `SpinZDensity` (`rhoC`); A1 `eq:F-common`, `eq:L5`, `eq:L6`, `eq:F10`, `eq:F11`, `eq:L7`; A2 `SpinZVirasoroD` (including `rhoV` positivity and `rho_V >= D_a D_a/sqrt`); A4 interval disjointness `SpinZNarainIntervals`.  Run 8: A3, A4 (weights and fibre floors), A5 low-`Y` regime; left: measure-level A4, A5 high-`Y` regime and `c = 1`, A6-A10.
 3. Run 8-9: A3-A5, A10 (`eq:H13`, `eq:H15`, `eq:H18`), A8.
 4. Run 10+: A9 and Part B (G4-G7, B1-B5).  `SpinZLowerBound` stays an input until B5 and 2.4, 2.5 are done.

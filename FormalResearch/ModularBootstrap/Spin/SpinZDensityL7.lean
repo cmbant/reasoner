@@ -99,11 +99,10 @@ lemma tail_term_real {c : ℕ} (hc : 4 ≤ c) {M E Y Z : ℝ} (hM : 1 ≤ M) (hE
       _ = 6400 * M * min 1 E * Real.exp (Y / 2) * (1 / (c : ℝ) ^ 2) := by
           field_simp; ring
 
-/-- `Y^2 >= 2 pi^2 a E`, hence `>= 2 pi^2 E` for `a >= 1`. -/
-lemma yExp_sq_ge {a E : ℝ} (ha : 1 ≤ a) {J : ℤ} (hEJ : |(J : ℝ)| ≤ E) :
-    2 * π ^ 2 * E ≤ yExp a E J ^ 2 := by
+/-- `Y^2 >= 2 pi^2 a E` (`Y = yExp a E J`, `E >= |J|`, `a >= 0`). -/
+lemma yExp_sq_ge_mul {a E : ℝ} (ha0 : 0 ≤ a) {J : ℤ} (hEJ : |(J : ℝ)| ≤ E) :
+    2 * π ^ 2 * a * E ≤ yExp a E J ^ 2 := by
   have h1 := abs_le.mp hEJ
-  have ha0 : 0 ≤ a := by linarith
   rw [yExp_eq ha0]
   set x := Real.sqrt (E + J)
   set y := Real.sqrt (E - J)
@@ -114,9 +113,15 @@ lemma yExp_sq_ge {a E : ℝ} (ha : 1 ≤ a) {J : ℤ} (hEJ : |(J : ℝ)| ≤ E) 
   have : (π * Real.sqrt a * (x + y)) ^ 2 = π ^ 2 * a * (x ^ 2 + y ^ 2 + 2 * (x * y)) := by
     rw [mul_pow, mul_pow, hs]; ring
   rw [this, hx, hy]
+  have hπa : 0 ≤ π ^ 2 * a := by positivity
+  nlinarith [mul_nonneg hπa hxy]
+
+/-- `Y^2 >= 2 pi^2 E` for `a >= 1`. -/
+lemma yExp_sq_ge {a E : ℝ} (ha : 1 ≤ a) {J : ℤ} (hEJ : |(J : ℝ)| ≤ E) :
+    2 * π ^ 2 * E ≤ yExp a E J ^ 2 := by
+  have h := yExp_sq_ge_mul (a := a) (by linarith) hEJ
   have hE0 : 0 ≤ E := (abs_nonneg _).trans hEJ
-  have : 2 * E ≤ (E + J) + (E - J) + 2 * (x * y) := by linarith
-  nlinarith [sq_nonneg π, mul_nonneg (sq_nonneg π) (sub_nonneg.mpr ha), mul_nonneg hE0 (mul_nonneg (sq_nonneg π) (sub_nonneg.mpr ha))]
+  nlinarith [mul_nonneg (sq_nonneg π) (mul_nonneg hE0 (sub_nonneg.mpr ha))]
 
 /-- **`eq:L7`**: `sum_{c >= 4} |rho^{(8,N,M,c)}| <= (3200 pi^2/3) M min(1,E) e^{Y/2}/sqrt(E^2-J^2)`
 (`n = c - 4`; `a >= 1`, `|Im b| <= 1/2`, `M >= 1`). -/
