@@ -72,7 +72,8 @@ theorem qt_data : ∃ (ρ : ℝ) (Qt : ℝ → ℝ), 0 < ρ ∧ ContDiffOn ℝ 4
     deriv Qt 0 = π / (2 * √2) ∧
     (∀ τ ∈ Ioo (-ρ) ρ, π / (4 * √2) < dslope Qt 0 τ ∧ |Qt τ| ≤ 1 / 4) ∧
     (∀ τ, 0 ≤ τ → τ < ρ → yOfX (langerTauInv τ) ^ 2 = Qt τ) ∧
-    (∀ x, xiStar ≤ x → langerTau x < ρ → yOfX x ^ 2 = Qt (langerTau x)) := by
+    (∀ x, xiStar ≤ x → langerTau x < ρ → yOfX x ^ 2 = Qt (langerTau x)) ∧
+    deriv (deriv Qt) 0 = 7 * π ^ 2 / 30 := by
   obtain ⟨g, ε, hε, hgc, hgd, hg0, hgτ, hgeq⟩ := local_inverse4
   set Qt : ℝ → ℝ := Pfun ∘ g with hQtdef
   have hQt : ContDiffAt ℝ 4 Qt 0 := ((contDiff_Pn 4).contDiffAt (x := g 0)).comp 0 hgc
@@ -115,7 +116,7 @@ theorem qt_data : ∃ (ρ : ℝ) (Qt : ℝ → ℝ), 0 < ρ ∧ ContDiffOn ℝ 4
   have hev3 : ∀ᶠ τ in 𝓝 (0 : ℝ), τ ∈ Ioo (-ρ1) ρ1 :=  hU.mem_nhds h0U
   obtain ⟨ρ2, hρ2, hρ2U⟩ := Metric.eventually_nhds_iff.mp (hev2.and hev3)
   refine ⟨min ρ2 (min ρ1 ε), Qt, lt_min hρ2 (lt_min hρ1 hε), hon _ ((min_le_right _ _).trans (min_le_left _ _)),
-    hQt0, hder, ?_, ?_, ?_⟩
+    hQt0, hder, ?_, ?_, ?_, ?_⟩
   · intro τ hτ
     have : dist τ 0 < ρ2 := by
       rw [Real.dist_eq, sub_zero]
@@ -134,6 +135,7 @@ theorem qt_data : ∃ (ρ : ℝ) (Qt : ℝ → ℝ), 0 < ρ ∧ ContDiffOn ℝ 4
     have hτε : langerTau x < ε := lt_of_lt_of_le hxρ ((min_le_right _ _).trans (min_le_right _ _))
     rw [yOfX_sq_P hx]
     simp only [hQtdef, Function.comp, hgeq _ hτ0 hτε, langerTauInv_langerTau hx]
+  · exact Qt_deriv2 (hgc.of_le (by norm_num)) hgd hg0 hgτ
 
 /-- The `c`-free amplitude `Gτ = √q₀ (1 - Qt) Qt' / q^{3/2}`, `q = dslope Qt 0`. -/
 noncomputable def Gt (Qt : ℝ → ℝ) (τ : ℝ) : ℝ :=

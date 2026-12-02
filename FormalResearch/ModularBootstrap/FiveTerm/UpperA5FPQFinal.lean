@@ -132,7 +132,7 @@ theorem Q_defect :
             (Ggeo P c (langerTauInv (lam c / kappaComb * w)) * a * w ^ (-(3 / 2) : ℝ) /
               UpperA5FPMacro.Udet (delta P c) (yOfX (langerTauInv (lam c / kappaComb * w)))) *
               epsTip c (langerTauInv (lam c / kappaComb * w)) = a * w ^ (-(5 / 2) : ℝ) * Q w := by
-  obtain ⟨ρ, Qt, hρ, hQ, h0, hder, hq, hy1, hy2⟩ := qt_data
+  obtain ⟨ρ, Qt, hρ, hQ, h0, hder, hq, hy1, hy2, -⟩ := qt_data
   have H : ChartHyp Qt ρ := ⟨hρ, hQ, h0, hder, hq, hy2⟩
   obtain ⟨hG, hXh⟩ := chart_smooth hρ hQ (fun τ hτ => lt_trans (by positivity) (hq τ hτ).1)
   set τ1 : ℝ := min 1 (ρ / 2) with hτ1
