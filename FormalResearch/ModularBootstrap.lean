@@ -1117,6 +1117,9 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZAuxTangent
 public import FormalResearch.ModularBootstrap.Spin.SpinZAuxPoisson
 public import FormalResearch.ModularBootstrap.Spin.SpinZAuxIntegrable
 public import FormalResearch.ModularBootstrap.Spin.SpinZAuxMargin
+public import FormalResearch.ModularBootstrap.Spin.SpinZSzC1Integrable
+public import FormalResearch.ModularBootstrap.Spin.SpinZSzC1Mono
+public import FormalResearch.ModularBootstrap.Spin.SpinZSzC1Tip
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
