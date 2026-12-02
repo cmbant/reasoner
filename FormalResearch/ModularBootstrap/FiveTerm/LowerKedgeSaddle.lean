@@ -371,7 +371,7 @@ private lemma exp_neg_Rcut_cube_div_four_le {s_cut c' lam : ℝ}
     rw [Real.rpow_neg hcpos.le]; ring
   linarith [hsq_inv, h32, hdiv]
 
-private lemma fsOpCh_ray_tail_le {d : HalfCubicData} {s_cut c' lam U M_f : ℝ}
+lemma fsOpCh_ray_tail_le {d : HalfCubicData} {s_cut c' lam U M_f : ℝ}
     (hs_cut : 0 < s_cut) (hs_le : s_cut ≤ d.s₁) (_hc' : 1 ≤ c') (hlam : 0 < lam) (hlc : c' * lam ^ 3 = 1)
     (hRcut1 : 1 ≤ s_cut / lam) (hRcutR : s_cut / lam < Rs d / lam) (hUcut : CtSd.kap * |U| ≤ (s_cut / lam) ^ 2 / 16)
     (hRc1 : 1 ≤ d.s₁ / lam) (hRcR : d.s₁ / lam < Rs d / lam) (hURc : CtSd.kap * |U| ≤ (d.s₁ / lam) ^ 2 / 16)
@@ -514,6 +514,425 @@ private lemma fsOpCh_ray_tail_le {d : HalfCubicData} {s_cut c' lam U M_f : ℝ}
     _ = (128 / (3 * √π * s_cut ^ (9 / 2 : ℝ))) * M_f * c' ^ (-(3 / 2 : ℝ)) := by ring
 
 /-! ### 3. Core head-segment-tail saddle match for `virasoroKedgeEps` and `virasoroKedge1Eps` -/
+
+/-- Generic head-integral + tail-boundary join + segment remainder identity on `[0, 2 s_cut]`,
+independent of Virasoro specifics (taking `hBT` and `hgs_B` as hypotheses). -/
+lemma kedge_head_seg_join
+    {s_cut v_lo T1_lo : ℝ} (hs_pos : 0 < s_cut) (hT1_lo : 0 < T1_lo)
+    {d_hc : HalfCubicData} {Bamp : ℝ → ℝ → ℂ} {Cb : ℝ} (hCb : 0 ≤ Cb)
+    (hBamp_d : ∀ {ε : ℝ}, ε ∈ Ioo 0 (1 / 2) → ∀ v : ℝ, 0 < v → DifferentiableAt ℝ (Bamp ε) v)
+    {c' a : ℝ} (hc1 : 1 ≤ c') (ha_sq : |a| ≤ s_cut ^ 2 / 32)
+    (hT0 : (virV (0 : ℂ) (a : ℂ)).re = 0)
+    (hT_s : ∀ s ∈ Icc 0 (2 * s_cut),
+      HasDerivAt (fun t : ℝ => (virV (t : ℂ) (a : ℂ)).re) (deriv (fun σ => virV σ (a : ℂ)) (s : ℂ)).re s ∧
+      T1_lo ≤ (deriv (fun σ => virV σ (a : ℂ)) (s : ℂ)).re)
+    (hTpos : ∀ s ∈ Ioc 0 (2 * s_cut), 0 < (virV (s : ℂ) (a : ℂ)).re)
+    (hv_lo_cut : v_lo ≤ (virV (s_cut : ℂ) (a : ℂ)).re)
+    (hphi_real : ∀ s ∈ Icc 0 (2 * s_cut), phiDual (virV (s : ℂ) (a : ℂ)).re (virXPrime (a : ℂ)).re = a * s + s ^ 3 / 3)
+    {rr : ℝ} (hrr : 0 < rr) (_hrr1 : 1 ≤ rr)
+    (hlam_pos : 0 < c' ^ (-(1 / 3 : ℝ)))
+    (hlam2 : (c' ^ (-(1 / 3 : ℝ))) ^ 2 = c' ^ (-(2 / 3 : ℝ)))
+    (hlam3 : (c' ^ (-(1 / 3 : ℝ))) ^ 3 = c'⁻¹)
+    (hlc : c' * (c' ^ (-(1 / 3 : ℝ))) ^ 3 = 1)
+    (_hRcut1 : 1 ≤ s_cut / c' ^ (-(1 / 3 : ℝ)))
+    (hrr2 : rr ^ 2 = s_cut / c' ^ (-(1 / 3 : ℝ)))
+    (hsR : s_cut = c' ^ (-(1 / 3 : ℝ)) * rr ^ 2)
+    (hRcut_lt : rr ^ 2 < 2 * rr ^ 2) (hRcut1_rr : 1 ≤ rr ^ 2)
+    (hRcut_pow9 : 1 / rr ^ 9 = s_cut ^ (-(9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ)))
+    (hRcut_pow3 : 1 / rr ^ 3 ≤ s_cut ^ (-(3 / 2 : ℝ)))
+    {Ua : ℝ} (hUa_eq : a = CtSd.kap * Ua * (c' ^ (-(1 / 3 : ℝ))) ^ 2)
+    (hUa_cut : CtSd.kap * |Ua| ≤ (rr ^ 2) ^ 2 / 16)
+    (hu_cut : CtSd.kap * |d_hc.uReal c' a| ≤ (rr ^ 2) ^ 2 / 16)
+    (hψ_im : (d_hc.ψ c' (a : ℂ)).im = 0)
+    {gs : ℂ → ℂ}
+    (hgs_B : ∀ z : ℂ, ‖z‖ < 3 * s_cut → gs z = d_hc.B c' a z * Complex.exp (Complex.I * z * d_hc.ψ c' (a : ℂ)))
+    (hgs_diff : DifferentiableOn ℂ gs (ball 0 (3 * s_cut)))
+    (hgs_bd : ∀ z ∈ ball (0 : ℂ) (3 * s_cut), ‖gs z‖ ≤ Cb)
+    {C_scale : ℂ}
+    (hBT : ∀ s ∈ Ioc (0 : ℝ) (2 * s_cut),
+      (C_scale * Bamp (c' ^ (-2 : ℝ)) (virV (s : ℂ) (a : ℂ)).re) *
+        ((deriv (fun σ => virV σ (a : ℂ)) (s : ℂ)).re : ℂ) =
+      (((√(c' / π) : ℝ) : ℂ) * Complex.exp (Complex.I * (π / 4 : ℝ))) * csr (s : ℂ) * gs (s : ℂ))
+    (hε_mem : c' ^ (-2 : ℝ) ∈ Ioo (0 : ℝ) (1 / 2))
+    {F1 F2 : ℝ → ℂ}
+    (hOscB : OscAmpBound v_lo (Bamp (c' ^ (-2 : ℝ))) F1 F2)
+    (hint_Ioc : IntegrableOn (fun v => (C_scale * Bamp (c' ^ (-2 : ℝ)) v) *
+      Complex.exp (Complex.I * ((c' * phiDual v (virXPrime (a : ℂ)).re : ℝ) : ℂ)))
+      (Ioc 0 (virV (s_cut : ℂ) (a : ℂ)).re)) :
+    ∃ R_head : ℂ,
+      (∫ τ in (0 : ℝ)..(virV (s_cut : ℂ) (a : ℂ)).re,
+        (C_scale * Bamp (c' ^ (-2 : ℝ)) τ) *
+          Complex.exp (Complex.I * ((c' * phiDual τ (virXPrime (a : ℂ)).re : ℝ) : ℂ))) +
+      (-(1 / (Complex.I * (c' : ℂ))) * ((C_scale * Bamp (c' ^ (-2 : ℝ)) (virV (s_cut : ℂ) (a : ℂ)).re) /
+          (((4 * π / 3) * (edgeF (virV (s_cut : ℂ) (a : ℂ)).re - (virXPrime (a : ℂ)).re) : ℝ) : ℂ) *
+          Complex.exp (Complex.I * ((c' * phiDual (virV (s_cut : ℂ) (a : ℂ)).re (virXPrime (a : ℂ)).re : ℝ) : ℂ))) +
+        (1 / (Complex.I * (c' : ℂ))) ^ 2 *
+          (ibpH (fun τ => C_scale * Bamp (c' ^ (-2 : ℝ)) τ) (fun τ => C_scale * F1 τ)
+            (fun v => (4 * π / 3) * (edgeF v - (virXPrime (a : ℂ)).re))
+            (fun v => (4 * π / 3) * edgeF' v) (virV (s_cut : ℂ) (a : ℂ)).re /
+            (((4 * π / 3) * (edgeF (virV (s_cut : ℂ) (a : ℂ)).re - (virXPrime (a : ℂ)).re) : ℝ) : ℂ) *
+            Complex.exp (Complex.I * ((c' * phiDual (virV (s_cut : ℂ) (a : ℂ)).re (virXPrime (a : ℂ)).re : ℝ) : ℂ)))) =
+      (((1 / √π : ℝ) : ℂ) * Complex.exp (Complex.I * (π / 4 : ℝ))) *
+        (fsChain hRcut1_rr hRcut_lt hu_cut).intE (d_hc.uReal c' a)
+          (fun w => csr w * d_hc.B c' a (((c' ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ) * w)) + R_head ∧
+      ‖R_head‖ ≤ (1 / √π) * ((16 * (2 * Cb) / s_cut ^ (3 / 2 : ℝ) +
+        1024 * (2 * Cb) / s_cut ^ (9 / 2 : ℝ)) * (32 / s_cut ^ (9 / 2 : ℝ)) +
+        320000 * (2 * Cb) / s_cut ^ (9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ)) := by
+  let lam := c' ^ (-(1 / 3 : ℝ))
+  let u := d_hc.uReal c' a
+  let x' := (virXPrime (a : ℂ)).re
+  let T : ℝ → ℝ := fun s => (virV (s : ℂ) (a : ℂ)).re
+  let T1 : ℝ → ℝ := fun s => (deriv (fun σ => virV σ (a : ℂ)) (s : ℂ)).re
+  let v₁ := T s_cut
+  let B_τ : ℝ → ℂ := fun v => C_scale * Bamp (c' ^ (-2 : ℝ)) v
+  let B_τ' : ℝ → ℂ := fun v => C_scale * F1 v
+  let ϕ1 : ℝ → ℝ := fun v => (4 * π / 3) * (edgeF v - x')
+  let ϕ2 : ℝ → ℝ := fun v => (4 * π / 3) * edgeF' v
+  let ch_cut : Chain3 (2 * rr ^ 2) (((rr ^ 2 : ℝ) : ℂ) * d6) := fsChain hRcut1_rr hRcut_lt hu_cut
+  have hcpos : 0 < c' := by linarith only [hc1]
+  let Nc : ℂ := ((√(c' / π) : ℝ) : ℂ) * Complex.exp (Complex.I * (π / 4 : ℝ))
+  let N1 : ℂ := ((1 / √π : ℝ) : ℂ) * Complex.exp (Complex.I * (π / 4 : ℝ))
+  have hNc : Nc * ((lam * Real.sqrt lam : ℝ) : ℂ) = N1 := by
+    have hsq : Real.sqrt c' * (lam * Real.sqrt lam) = 1 := by
+      have h1 : lam * Real.sqrt lam = Real.sqrt (lam ^ 3) := by
+        rw [show lam ^ 3 = lam ^ 2 * lam by ring, Real.sqrt_mul (by positivity), Real.sqrt_sq hlam_pos.le]
+      rw [h1, ← Real.sqrt_mul hcpos.le, hlc, Real.sqrt_one]
+    have hpi : 0 < √π := Real.sqrt_pos.2 Real.pi_pos
+    have hre_id : (√(c' / π)) * (lam * √lam) = 1 / √π := by
+      rw [Real.sqrt_div hcpos.le, div_mul_eq_mul_div, mul_comm (√c'), mul_assoc]
+      field_simp [hpi.ne']; linarith [hsq]
+    dsimp [Nc, N1]
+    calc ((√(c' / π) : ℝ) : ℂ) * Complex.exp (Complex.I * (π / 4 : ℝ)) * ((lam * √lam : ℝ) : ℂ)
+        = (((√(c' / π) * (lam * √lam) : ℝ)) : ℂ) * Complex.exp (Complex.I * (π / 4 : ℝ)) := by push_cast; ring
+      _ = _ := by rw [hre_id]
+  have hT_c : ContinuousOn T (Icc 0 s_cut) := fun s hs =>
+    (hT_s s ⟨hs.1, hs.2.trans (by linarith only [hs_pos])⟩).1.continuousAt.continuousWithinAt
+  have hgsc : ContinuousOn (fun s : ℝ => gs (s : ℂ)) (Icc 0 s_cut) := by
+    intro s hs
+    have hmem : (s : ℂ) ∈ ball (0 : ℂ) (3 * s_cut) := by
+      rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs.1]
+      linarith only [hs.2, hs_pos]
+    exact ((hgs_diff.continuousOn.continuousAt (isOpen_ball.mem_nhds hmem)).comp
+      Complex.continuous_ofReal.continuousAt).continuousWithinAt
+  let F_s : ℝ → ℂ := fun s =>
+    Nc * csr (s : ℂ) * gs (s : ℂ) * Complex.exp (Complex.I * c' * ((a * s + s ^ 3 / 3 : ℝ) : ℂ))
+  have hpt : ∀ s ∈ Ioc (0 : ℝ) s_cut, ((T1 s : ℝ) : ℂ) *
+      (B_τ (T s) * Complex.exp (Complex.I * ((c' * phiDual (T s) x' : ℝ) : ℂ))) = F_s s := by
+    intro s hs
+    have hsI : s ∈ Icc 0 (2 * s_cut) := ⟨hs.1.le, hs.2.trans (by linarith only [hs_pos])⟩
+    have hs2 : s ∈ Ioc (0 : ℝ) (2 * s_cut) := ⟨hs.1, hs.2.trans (by linarith only [hs_pos])⟩
+    dsimp [F_s, B_τ, T, T1]
+    rw [hphi_real s hsI, ← hBT s hs2]
+    push_cast; ring
+  have hFs_c : ContinuousOn F_s (Icc 0 s_cut) := by
+    refine ((continuousOn_const.mul ?_).mul hgsc).mul ?_
+    · intro s hs
+      exact ((continuousAt_csr (Or.inl (by simpa using hs.1))).comp
+        Complex.continuous_ofReal.continuousAt).continuousWithinAt
+    · exact Complex.continuous_exp.comp_continuousOn (continuousOn_const.mul
+        (Complex.continuous_ofReal.comp_continuousOn (by fun_prop)))
+  have hhead_g_c : ContinuousOn (fun τ : ℝ => B_τ τ * Complex.exp (Complex.I * ((c' * phiDual τ x' : ℝ) : ℂ))) (Ioi 0) := by
+    have hphi_c : Continuous (fun τ : ℝ => phiDual τ x') := by
+      have hcF : Continuous (fun u : ℝ => edgeF u - x') :=
+        (continuous_iff_continuousAt.mpr fun u => (hasDerivAt_edgeF u).continuousAt).sub continuous_const
+      unfold phiDual
+      exact continuous_const.mul (intervalIntegral.continuous_primitive (fun a b => hcF.intervalIntegrable a b) 0)
+    have hBc : ContinuousOn (Bamp (c' ^ (-2 : ℝ))) (Ioi 0) := fun v hv =>
+      (hBamp_d hε_mem v hv).continuousAt.continuousWithinAt
+    have hexp_c : Continuous fun τ : ℝ => Complex.exp (Complex.I * ((c' * phiDual τ x' : ℝ) : ℂ)) :=
+      Complex.continuous_exp.comp (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul hphi_c)))
+    exact (continuousOn_const.mul hBc).mul hexp_c.continuousOn
+  have hF_subst_int : IntegrableOn (fun s => ((T1 s : ℝ) : ℂ) *
+      (B_τ (T s) * Complex.exp (Complex.I * ((c' * phiDual (T s) x' : ℝ) : ℂ)))) (Icc 0 s_cut) := by
+    rw [integrableOn_Icc_iff_integrableOn_Ioc (by exact eNorm_ne_top)]
+    exact (hFs_c.integrableOn_Icc.mono_set Ioc_subset_Icc_self).congr_fun
+      (fun s hs => (hpt s hs).symm) measurableSet_Ioc
+  have hsubst := subst_head hs_pos
+    (fun s hs => (hT_s s ⟨hs.1, hs.2.trans (by linarith only [hs_pos])⟩).1)
+    (fun s hs => hT1_lo.trans_le (hT_s s ⟨hs.1, hs.2.trans (by linarith only [hs_pos])⟩).2)
+    hT0 hhead_g_c hint_Ioc hF_subst_int
+  have hhead_int_Fs : ∫ τ in (0 : ℝ)..v₁, B_τ τ * Complex.exp (Complex.I * ((c' * phiDual τ x' : ℝ) : ℂ)) =
+      N1 * lineInt 0 1 0 (rr ^ 2) (fun w => csr w * gs ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU Ua w)) := by
+    have h1 : ∫ s in (0 : ℝ)..s_cut, ((T1 s : ℝ) : ℂ) *
+        (B_τ (T s) * Complex.exp (Complex.I * ((c' * phiDual (T s) x' : ℝ) : ℂ))) =
+        ∫ s in (0 : ℝ)..s_cut, F_s s := by
+      refine intervalIntegral.integral_congr_ae (ae_of_all _ fun s hs => ?_)
+      rw [uIoc_of_le hs_pos.le] at hs; exact hpt s hs
+    have h4 : ∫ s in (0 : ℝ)..s_cut, F_s s = (lam : ℂ) * ∫ w in (0 : ℝ)..(rr ^ 2), F_s (lam * w) := by
+      have h3 := intervalIntegral.integral_comp_mul_left (c := lam) (a := 0) (b := rr ^ 2) F_s hlam_pos.ne'
+      rw [mul_zero, ← hsR, Complex.real_smul] at h3
+      rw [h3, ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hlam_pos.ne', Complex.ofReal_one, one_mul]
+    rw [← hsubst, h1, h4]
+    unfold lineInt
+    have hlcC : (c' : ℂ) * (lam : ℂ) ^ 3 = 1 := by exact_mod_cast hlc
+    have h5 : ∀ w ∈ Set.uIcc (0 : ℝ) (rr ^ 2), (lam : ℂ) * F_s (lam * w) =
+        N1 * (csr (0 + (w : ℂ) * 1) * gs ((lam : ℂ) * (0 + (w : ℂ) * 1)) *
+          Complex.exp (Complex.I * PhU Ua (0 + (w : ℂ) * 1)) * 1) := by
+      intro w hw
+      rw [uIcc_of_le (sq_nonneg rr)] at hw
+      simp only [F_s, zero_add, mul_one]
+      rw [csr_mul_ofReal hlam_pos.le hw.1, Complex.ofReal_mul, ← hNc]
+      have hexp : Complex.I * (c' : ℂ) * (((a * (lam * w) + (lam * w) ^ 3 / 3 : ℝ)) : ℂ) =
+          Complex.I * PhU Ua (w : ℂ) := by
+        unfold PhU
+        rw [hUa_eq]
+        push_cast
+        linear_combination (Complex.I * ((CtSd.kap : ℂ) * (Ua : ℂ) * (w : ℂ) + (w : ℂ) ^ 3 / 3)) * hlcC
+      rw [hexp]
+      push_cast; ring
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    exact intervalIntegral.integral_congr h5
+  -- Cauchy deformation of `lineInt 0 1 0 (rr^2)` to `ch_cut` + connecting segment `seg`
+  have hRcut_pos : 0 < rr ^ 2 := pow_pos hrr 2
+  have hR₀cut_pos : 0 < 2 * rr ^ 2 := by positivity
+  have hdiffG : DifferentiableOn ℂ (fun w => gs ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU Ua w))
+      (ball 0 (2 * rr ^ 2)) := by
+    intro w hw
+    have hwn : ‖w‖ < 2 * rr ^ 2 := by simpa using hw
+    have hmem : (lam : ℂ) * w ∈ ball (0 : ℂ) (3 * s_cut) := by
+      rw [mem_ball, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hlam_pos]
+      calc lam * ‖w‖ < lam * (2 * rr ^ 2) := mul_lt_mul_of_pos_left hwn hlam_pos
+        _ = 2 * s_cut := by rw [hsR]; ring
+        _ < 3 * s_cut := by linarith only [hs_pos]
+    have h1 : DifferentiableAt ℂ gs ((lam : ℂ) * w) := (hgs_diff _ hmem).differentiableAt (isOpen_ball.mem_nhds hmem)
+    have h2 : DifferentiableAt ℂ (fun w : ℂ => gs ((lam : ℂ) * w)) w := h1.comp w (by fun_prop)
+    have h3 : DifferentiableAt ℂ (fun w => Complex.exp (Complex.I * PhU Ua w)) w := by unfold PhU; fun_prop
+    exact (h2.mul h3).differentiableWithinAt
+  have hdef := deform_real hR₀cut_pos hRcut_lt hRcut_pos hdiffG ch_cut
+  let gW : ℂ → ℂ := fun w => gs ((lam : ℂ) * w)
+  let gW1 : ℂ → ℂ := fun w => (lam : ℂ) * deriv gs ((lam : ℂ) * w)
+  let gW2 : ℂ → ℂ := fun w => (lam : ℂ) ^ 2 * deriv (deriv gs) ((lam : ℂ) * w)
+  have hgdat := fun t (ht : t ∈ Icc (0 : ℝ) 1) =>
+    gW_data hs_pos hlam_pos hsR hgs_diff hgs_bd (norm_segPt_le hRcut_pos.le ht.1 ht.2)
+  have hdd2 : ContinuousOn (deriv (deriv gs)) (ball 0 (3 * s_cut)) :=
+    ((hgs_diff.deriv isOpen_ball).deriv isOpen_ball).continuousOn
+  have hc2seg : ContinuousOn (fun t : ℝ => gW2 (segPt (rr ^ 2) t)) (Icc 0 1) := by
+    have hpt : Continuous fun t : ℝ => (lam : ℂ) * segPt (rr ^ 2) t := by simp only [segPt_eq]; fun_prop
+    refine continuousOn_const.mul (hdd2.comp hpt.continuousOn fun t ht => ?_)
+    have hpt_bd := norm_segPt_le hRcut_pos.le ht.1 ht.2
+    rw [mem_ball, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hlam_pos]
+    calc lam * ‖segPt (rr ^ 2) t‖ ≤ lam * (rr ^ 2) := mul_le_mul_of_nonneg_left hpt_bd hlam_pos.le
+      _ = s_cut := hsR.symm
+      _ < 3 * s_cut := by linarith only [hs_pos]
+  have hCb_le2 : Cb ≤ 2 * Cb := by linarith only [hCb]
+  have hrr4 : (rr ^ 2) ^ 2 = rr ^ 4 := by rw [← pow_mul]
+  obtain ⟨hsegEq, hsegNorm⟩ := seg_rem (U := Ua) (ρ := rr) (Cg := 2 * Cb) (gW := gW) (gW1 := gW1) (gW2 := gW2)
+    hrr (by linarith only [hCb] : 0 ≤ 2 * Cb) hUa_cut (fun t ht => (hgdat t ht).1) (fun t ht => (hgdat t ht).2.1) hc2seg
+    (fun t ht => (hgdat t ht).2.2.1.trans hCb_le2) (fun t ht => (hgdat t ht).2.2.2.1)
+    (fun t ht => by have := (hgdat t ht).2.2.2.2; rwa [hrr4] at this)
+  rw [segZ0_add_segD] at hsegEq
+  have hs_in_box : s_cut ∈ Icc 0 (2 * s_cut) := ⟨hs_pos.le, by linarith only [hs_pos]⟩
+  have hs_in_Ioo : s_cut ∈ Ioo (s_cut / 2) (2 * s_cut) := ⟨by linarith only [hs_pos], by linarith only [hs_pos]⟩
+  have hne_Ioo : ∀ s ∈ Ioo (s_cut / 2) (2 * s_cut), a + s ^ 2 ≠ 0 := fun s hs => by
+    have h1 : (s_cut / 2) ^ 2 < s ^ 2 := pow_lt_pow_left₀ hs.1 (half_pos hs_pos).le (by norm_num)
+    have h2 := (abs_le.mp ha_sq).1
+    nlinarith only [h1, h2]
+  have hgs_d1 : HasDerivAt gs (deriv gs (s_cut : ℂ)) (s_cut : ℂ) := by
+    have hmem : (s_cut : ℂ) ∈ ball (0 : ℂ) (3 * s_cut) := by
+      rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs_pos]
+      linarith only [hs_pos]
+    exact ((hgs_diff _ hmem).differentiableAt (isOpen_ball.mem_nhds hmem)).hasDerivAt
+  obtain ⟨hba, hbb⟩ := head_bdry (c := c') (lam := lam) (R := rr ^ 2) (s1 := s_cut) (a := a) (U := Ua)
+    (Nc := Nc) (N1 := N1) (g' := deriv gs (s_cut : ℂ)) (gs := gs) (gW := gW) (gW1 := gW1)
+    hcpos hlam_pos hlc hRcut_pos hsR hUa_eq hNc (hne_Ioo s_cut hs_in_Ioo)
+    (by change gs ((lam : ℂ) * ((rr ^ 2 : ℝ) : ℂ)) = gs (s_cut : ℂ); congr 1; rw [hsR]; push_cast; ring)
+    (by change (lam : ℂ) * deriv gs ((lam : ℂ) * ((rr ^ 2 : ℝ) : ℂ)) = (lam : ℂ) * deriv gs (s_cut : ℂ)
+        congr 3; rw [hsR]; push_cast; ring)
+  have hrho := hasDerivAt_rhoS (Nc := Nc) hs_pos (hne_Ioo s_cut hs_in_Ioo) hgs_d1
+  have hϕ_v : ∀ τ : ℝ, 0 < τ → HasDerivAt (fun w : ℝ => phiDual w x') (ϕ1 τ) τ := fun τ _ => by
+    have hcF : Continuous (fun w : ℝ => edgeF w - x') :=
+      (continuous_iff_continuousAt.mpr fun w => (hasDerivAt_edgeF w).continuousAt).sub continuous_const
+    unfold phiDual; dsimp [ϕ1]
+    exact (intervalIntegral.integral_hasDerivAt_right (hcF.intervalIntegrable 0 τ)
+      (hcF.stronglyMeasurableAtFilter _ _) hcF.continuousAt).const_mul (4 * π / 3)
+  have hϕ1_v : ∀ τ : ℝ, 0 < τ → HasDerivAt ϕ1 (ϕ2 τ) τ := fun τ _ => by
+    dsimp [ϕ1, ϕ2]; exact ((hasDerivAt_edgeF τ).sub_const x').const_mul (4 * π / 3)
+  obtain ⟨B1_ext, hB1_ext_v1, hB_tau_d⟩ :
+      ∃ B1_ext : ℝ → ℂ, B1_ext v₁ = B_τ' v₁ ∧ ∀ τ : ℝ, 0 < τ → HasDerivAt B_τ (B1_ext τ) τ := by
+    refine ⟨fun τ => if v_lo ≤ τ then B_τ' τ else deriv B_τ τ, ?_, fun τ hτ => ?_⟩
+    · dsimp only
+      split_ifs with h
+      · rfl
+      · exact False.elim (h hv_lo_cut)
+    · by_cases hle : v_lo ≤ τ
+      · simp only [hle, ↓reduceIte]
+        exact (hOscB.hd1 τ hle).const_mul C_scale
+      · simp only [hle, ↓reduceIte]
+        exact ((hBamp_d hε_mem τ hτ).const_mul C_scale).hasDerivAt
+  have htb := tail_bdry (a := a) (sl := s_cut / 2) (s1 := s_cut) (s1' := 2 * s_cut)
+    (T := T) (T1 := T1) (B := B_τ) (B1 := B1_ext)
+    (Φ := fun s : ℝ => Nc * csr (s : ℂ) * gs (s : ℂ)) (ρ := rhoS Nc gs a)
+    (ϕ := fun w => phiDual w x') (ϕ1 := ϕ1) (ϕ2 := ϕ2)
+    (ρ' := rhoS' Nc gs (deriv gs (s_cut : ℂ)) a s_cut) hs_in_Ioo
+    (fun s hs => (hT_s s ⟨by linarith only [hs.1, hs_pos], hs.2.le⟩).1)
+    (fun s hs => hT1_lo.trans_le (hT_s s ⟨by linarith only [hs.1, hs_pos], hs.2.le⟩).2)
+    (fun s hs => hTpos s ⟨by linarith only [hs.1, hs_pos], hs.2.le⟩)
+    hϕ_v hB_tau_d hϕ1_v
+    (fun s hs => hBT s ⟨by linarith only [hs.1, hs_pos], hs.2.le⟩)
+    (fun s hs => hphi_real s ⟨by linarith only [hs.1, hs_pos], hs.2.le⟩) hne_Ioo
+    (fun s hs => by
+      show Nc * csr (s : ℂ) * gs (s : ℂ) = rhoS Nc gs a s * ((a + s ^ 2 : ℝ) : ℂ)
+      unfold rhoS; have hneC : ((a + s ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hne_Ioo s hs)
+      field_simp) hrho
+  obtain ⟨htb1, htb2⟩ := htb
+  have hibpH_v1 : ibpH B_τ B1_ext ϕ1 ϕ2 v₁ = ibpH B_τ B_τ' ϕ1 ϕ2 v₁ := by
+    unfold ibpH; rw [hB1_ext_v1]
+  rw [hibpH_v1] at htb2
+  have hlcC : (c' : ℂ) * (lam : ℂ) ^ 3 = 1 := by exact_mod_cast hlc
+  have hexp1 : Complex.exp (Complex.I * PhU Ua ((rr ^ 2 : ℝ) : ℂ)) =
+      Complex.exp (Complex.I * ((c' * phiDual v₁ x' : ℝ) : ℂ)) := by
+    congr 1; dsimp [v₁]; rw [hphi_real s_cut hs_in_box]; unfold PhU; rw [hUa_eq, hsR]; push_cast
+    linear_combination (-(Complex.I * ((CtSd.kap : ℂ) * (Ua : ℂ) * (rr : ℂ) ^ 2 + ((rr : ℂ) ^ 2) ^ 3 / 3))) * hlcC
+  have hexpU : ∀ w ∈ ball (0 : ℂ) (3 * s_cut / lam),
+      gs ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU Ua w) =
+      d_hc.B c' a ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU u w) := by
+    intro w hw
+    have hw_lt : ‖(lam : ℂ) * w‖ < 3 * s_cut := by
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hlam_pos]
+      have h1 : ‖w‖ < 3 * s_cut / lam := mem_ball_zero_iff.mp hw
+      have h2 := mul_lt_mul_of_pos_left h1 hlam_pos
+      rwa [mul_div_cancel₀ _ hlam_pos.ne'] at h2
+    rw [hgs_B ((lam : ℂ) * w) hw_lt]
+    have hPh : Complex.I * ((lam : ℂ) * w) * d_hc.ψ c' (a : ℂ) + Complex.I * PhU Ua w = Complex.I * PhU u w := by
+      unfold PhU
+      have hψ_eq : d_hc.ψ c' (a : ℂ) = (((d_hc.ψ c' (a : ℂ)).re : ℝ) : ℂ) := Complex.ext rfl hψ_im
+      have hu_rel : CtSd.kap * u * lam ^ 2 = a + c'⁻¹ * (d_hc.ψ c' (a : ℂ)).re := by
+        dsimp [u, HalfCubicData.uReal, HalfCubicData.aHat]
+        rw [hlam2]
+        simp only [CtSd.kap, CtAiry.kap, ← Complex.ofReal_inv, Complex.re_ofReal_mul]
+        have h2eq : (2 : ℝ) ^ (2 / 3 : ℝ) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) = 1 := by
+          rw [← Real.rpow_add zero_lt_two]; norm_num
+        have hceq : c' ^ (2 / 3 : ℝ) * c' ^ (-(2 / 3 : ℝ)) = 1 := by
+          rw [← Real.rpow_add hcpos]; norm_num
+        calc (2 : ℝ) ^ (2 / 3 : ℝ) * ((2 : ℝ) ^ (-(2 / 3 : ℝ)) * c' ^ (2 / 3 : ℝ) *
+              (a + c'⁻¹ * (d_hc.ψ c' (a : ℂ)).re)) * c' ^ (-(2 / 3 : ℝ))
+            = ((2 : ℝ) ^ (2 / 3 : ℝ) * (2 : ℝ) ^ (-(2 / 3 : ℝ))) * (c' ^ (2 / 3 : ℝ) * c' ^ (-(2 / 3 : ℝ))) *
+                (a + c'⁻¹ * (d_hc.ψ c' (a : ℂ)).re) := by ring
+          _ = a + c'⁻¹ * (d_hc.ψ c' (a : ℂ)).re := by rw [h2eq, hceq, one_mul, one_mul]
+      have hsub : ((CtSd.kap : ℂ) * (u : ℂ) - (CtSd.kap : ℂ) * (Ua : ℂ)) = (lam : ℂ) * d_hc.ψ c' (a : ℂ) := by
+        rw [hψ_eq]
+        have h1 : lam ^ 2 * (CtSd.kap * u - CtSd.kap * Ua - lam * (d_hc.ψ c' (a : ℂ)).re) = 0 := by
+          have h3 : lam ^ 3 = c'⁻¹ := hlam3
+          have hUa_eq' : a = CtSd.kap * Ua * lam ^ 2 := hUa_eq
+          linear_combination hu_rel + hUa_eq' - (d_hc.ψ c' (a : ℂ)).re * h3
+        have h2 : CtSd.kap * u - CtSd.kap * Ua = lam * (d_hc.ψ c' (a : ℂ)).re := by
+          have := (mul_eq_zero.mp h1).resolve_left (pow_ne_zero 2 hlam_pos.ne')
+          linarith only [this]
+        exact_mod_cast h2
+      linear_combination (Complex.I * w) * (-hsub)
+    rw [mul_assoc (d_hc.B c' a _), ← Complex.exp_add, hPh]
+  have hpiece_congr : ∀ (q : Piece), q.Ok (2 * rr ^ 2) →
+      lineInt q.z0 q.d q.a q.b (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) =
+        lineInt q.z0 q.d q.a q.b (fun w => csr w * d_hc.B c' a ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU u w)) := by
+    intro q hq
+    unfold lineInt
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [uIcc_of_le hq.1] at ht
+    have hm : q.z0 + (t : ℂ) * q.d ∈ ball (0 : ℂ) (3 * s_cut / lam) := by
+      have h1 : ‖q.z0 + (t : ℂ) * q.d‖ < 2 * rr ^ 2 := mem_ball_zero_iff.mp (hq.2.1 t ht).1
+      have h2 : 2 * rr ^ 2 < 3 * s_cut / lam := by
+        rw [hrr2]
+        change 2 * (s_cut / lam) < 3 * s_cut / lam
+        rw [← mul_div_assoc]
+        exact div_lt_div_of_pos_right (by linarith only [hs_pos]) hlam_pos
+      exact mem_ball_zero_iff.mpr (h1.trans h2)
+    have he := hexpU (q.z0 + (t : ℂ) * q.d) hm
+    dsimp [gW]; rw [mul_assoc (csr _), he]; ring
+  have hch_eq : ch_cut.int (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) =
+      ch_cut.intE u (fun w => csr w * d_hc.B c' a ((lam : ℂ) * w)) := by
+    dsimp only [Chain3.int, Chain3.intE]
+    simp only [hpiece_congr ch_cut.q1 ch_cut.ok1, hpiece_congr ch_cut.q2 ch_cut.ok2,
+      hpiece_congr ch_cut.q3 ch_cut.ok3]
+  set chint := ch_cut.intE u (fun w => csr w * d_hc.B c' a ((lam : ℂ) * w))
+  set e1 := Complex.exp (Complex.I * ((c' * phiDual v₁ x' : ℝ) : ℂ))
+  set P1 := csrF gW ((rr ^ 2 : ℝ) : ℂ) / (Complex.I * CtSd.GG Ua ((rr ^ 2 : ℝ) : ℂ))
+  set Hq1 := segH (csrF gW) (csrF1 gW gW1) (CtSd.GG Ua) GG1 ((rr ^ 2 : ℝ) : ℂ) /
+    (Complex.I * CtSd.GG Ua ((rr ^ 2 : ℝ) : ℂ))
+  set z0 : ℂ := segZ0 (rr ^ 2) + ((0 : ℝ) : ℂ) * segD (rr ^ 2)
+  set P0 := csrF gW z0 / (Complex.I * CtSd.GG Ua z0)
+  set Hq0 := segH (csrF gW) (csrF1 gW gW1) (CtSd.GG Ua) GG1 z0 / (Complex.I * CtSd.GG Ua z0)
+  set e0 := Complex.exp (Complex.I * PhU Ua z0)
+  set Qseg := lineInt (segZ0 (rr ^ 2)) (segD (rr ^ 2)) 0 1 (fun z => segQ (csrF gW) (csrF1 gW gW1)
+    (csrF2 gW gW1 gW2) (CtSd.GG Ua) GG1 GG2 z * Complex.exp (Complex.I * PhU Ua z))
+  have hhead_full : ∫ τ in (0 : ℝ)..v₁, B_τ τ * Complex.exp (Complex.I * ((c' * phiDual τ x' : ℝ) : ℂ)) =
+      N1 * (chint + ((P1 * e1 - P0 * e0) - 1 / Complex.I * (Hq1 * e1 - Hq0 * e0) +
+        (1 / Complex.I) ^ 2 * Qseg)) := by
+    have hdef' : lineInt 0 1 0 (rr ^ 2) (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) =
+        chint + ((P1 * e1 - P0 * e0) - 1 / Complex.I * (Hq1 * e1 - Hq0 * e0) + (1 / Complex.I) ^ 2 * Qseg) := by
+      have h1 : lineInt 0 1 0 (rr ^ 2) (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) =
+          ch_cut.int (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) +
+            lineInt (segZ0 (rr ^ 2)) (segD (rr ^ 2)) 0 1
+              (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) := by
+        have hdef' := hdef
+        simp only [gW, mul_assoc] at hdef' ⊢
+        exact hdef'
+      rw [h1, hch_eq, hsegEq, hexp1]
+    exact hhead_int_Fs.trans (by rw [← hdef'])
+  let R_head : ℂ := -(N1 * (P0 * e0)) + N1 * (1 / Complex.I * (Hq0 * e0)) + N1 * ((1 / Complex.I) ^ 2 * Qseg)
+  refine ⟨R_head, ?_, ?_⟩
+  · rw [hhead_full]
+    linear_combination e1 * hba - e1 * hbb - (1 / (Complex.I * (c' : ℂ))) * e1 * htb1 +
+      (1 / (Complex.I * (c' : ℂ))) ^ 2 * e1 * htb2
+  · have hN1n : ‖N1‖ = 1 / √π := by
+      dsimp [N1]; rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_exp_I_mul_ofReal,
+        mul_one, abs_of_pos (by positivity)]
+    have hI1 : ‖(1 : ℂ) / Complex.I‖ = 1 := by simp
+    have hCg0 : 0 ≤ 2 * Cb := by linarith only [hCb]
+    obtain ⟨hd1, hd2, hd3, hd4, _⟩ := hgdat 0 ⟨le_rfl, zero_le_one⟩
+    have hbd0 := norm_seg_bdry_le (U := Ua) (ρ := rr) (t := 0) (gW := gW) (gW1 := gW1) hrr le_rfl zero_le_one
+      hCg0 hUa_cut (hd3.trans (by linarith only [hCb])) hd4
+    have he0_exp : ‖e0‖ ≤ 32 / s_cut ^ (9 / 2 : ℝ) * c' ^ (-(3 / 2 : ℝ)) := by
+      have hIm := im_PhU_segPt (U := Ua) (R := rr ^ 2) (t := 0) hRcut_pos.le le_rfl zero_le_one hUa_cut
+      have hseg0 : segPt (rr ^ 2) 0 = z0 := rfl
+      rw [hseg0] at hIm
+      have he : ‖e0‖ = Real.exp (-(PhU Ua z0).im) := norm_exp_I_mul _
+      rw [he]
+      have h_im_le : -(PhU Ua z0).im ≤ -((rr ^ 2) ^ 3 / 4) := by
+        have h1 : (rr ^ 2) ^ 3 / 4 ≤ rr ^ 2 / 2 * (29 * (rr ^ 2) ^ 2 / 48) * (1 - 0) := by
+          have : 0 ≤ (rr ^ 2) ^ 3 := by positivity
+          nlinarith only [this]
+        linarith only [h1, hIm]
+      have hexp_cut : Real.exp (-((rr ^ 2) ^ 3 / 4)) ≤ 32 / s_cut ^ (9 / 2 : ℝ) * c' ^ (-(3 / 2 : ℝ)) := by
+        rw [hrr2]; exact exp_neg_Rcut_cube_div_four_le hs_pos hcpos hlam_pos hlc _hRcut1
+      exact (Real.exp_le_exp.mpr h_im_le).trans hexp_cut
+    have ht1 : ‖-(N1 * (P0 * e0))‖ ≤ (1 / √π) * ((16 * (2 * Cb) / s_cut ^ (3 / 2 : ℝ)) *
+        (32 / s_cut ^ (9 / 2 : ℝ) * c' ^ (-(3 / 2 : ℝ)))) := by
+      rw [norm_neg, norm_mul, hN1n, norm_mul]
+      have hP0' : ‖P0‖ ≤ 16 * (2 * Cb) / s_cut ^ (3 / 2 : ℝ) := by
+        calc ‖P0‖ ≤ 16 * (2 * Cb) / rr ^ 3 := hbd0.1
+          _ = 16 * (2 * Cb) * (1 / rr ^ 3) := by ring
+          _ ≤ 16 * (2 * Cb) * s_cut ^ (-(3 / 2 : ℝ)) := by gcongr
+          _ = 16 * (2 * Cb) / s_cut ^ (3 / 2 : ℝ) := by rw [Real.rpow_neg hs_pos.le, ← div_eq_mul_inv]
+      have hP0_nn : 0 ≤ 16 * (2 * Cb) / s_cut ^ (3 / 2 : ℝ) :=
+        div_nonneg (mul_nonneg (by norm_num) hCg0) (Real.rpow_nonneg hs_pos.le _)
+      exact mul_le_mul_of_nonneg_left (mul_le_mul hP0' he0_exp (norm_nonneg _) hP0_nn) (by positivity)
+    have ht2 : ‖N1 * (1 / Complex.I * (Hq0 * e0))‖ ≤ (1 / √π) * ((1024 * (2 * Cb) / s_cut ^ (9 / 2 : ℝ)) *
+        (32 / s_cut ^ (9 / 2 : ℝ) * c' ^ (-(3 / 2 : ℝ)))) := by
+      rw [norm_mul, hN1n, norm_mul, norm_mul, hI1, one_mul]
+      have hHq0' : ‖Hq0‖ ≤ 1024 * (2 * Cb) / s_cut ^ (9 / 2 : ℝ) := by
+        have hc_le : c' ^ (-(3 / 2 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
+        have h9nn : 0 ≤ s_cut ^ (-(9 / 2 : ℝ)) := Real.rpow_nonneg hs_pos.le _
+        calc ‖Hq0‖ ≤ 1024 * (2 * Cb) / rr ^ 9 := hbd0.2
+          _ = 1024 * (2 * Cb) * (1 / rr ^ 9) := by ring
+          _ = 1024 * (2 * Cb) * (s_cut ^ (-(9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ))) := by rw [hRcut_pow9]
+          _ ≤ 1024 * (2 * Cb) * (s_cut ^ (-(9 / 2 : ℝ)) * 1) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hc_le h9nn) (mul_nonneg (by norm_num) hCg0)
+          _ = 1024 * (2 * Cb) / s_cut ^ (9 / 2 : ℝ) := by
+              rw [mul_one, Real.rpow_neg hs_pos.le, ← div_eq_mul_inv]
+      have hHq0_nn : 0 ≤ 1024 * (2 * Cb) / s_cut ^ (9 / 2 : ℝ) :=
+        div_nonneg (mul_nonneg (by norm_num) hCg0) (Real.rpow_nonneg hs_pos.le _)
+      exact mul_le_mul_of_nonneg_left (mul_le_mul hHq0' he0_exp (norm_nonneg _) hHq0_nn) (by positivity)
+    have ht3 : ‖N1 * ((1 / Complex.I) ^ 2 * Qseg)‖ ≤
+        (1 / √π) * (320000 * (2 * Cb) / s_cut ^ (9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ)) := by
+      rw [norm_mul, hN1n, norm_mul, norm_pow, hI1, one_pow, one_mul]
+      calc (1 / √π) * ‖Qseg‖ ≤ (1 / √π) * (320000 * (2 * Cb) / rr ^ 9) := by gcongr
+        _ = (1 / √π) * (320000 * (2 * Cb) * (1 / rr ^ 9)) := by ring
+        _ = (1 / √π) * (320000 * (2 * Cb) * (s_cut ^ (-(9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ)))) := by rw [hRcut_pow9]
+        _ = (1 / √π) * (320000 * (2 * Cb) / s_cut ^ (9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ)) := by
+            rw [Real.rpow_neg hs_pos.le, div_eq_mul_inv]; ring
+    dsimp [R_head]
+    refine ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)).trans ?_
+    linarith only [ht1, ht2, ht3]
 
 private lemma virSaddle_head_seg_join (p : VirSaddlePack)
     {d_hc : HalfCubicData} {W_fac : ℂ → ℂ} {Bamp : ℝ → ℝ → ℂ}
@@ -679,338 +1098,14 @@ private lemma virSaddle_head_seg_join (p : VirSaddlePack)
               W_fac (T s : ℂ) * lowerMt (c' ^ (-2 : ℝ)) (Complex.I * (lowerY (edgeF (T s)) : ℂ)) ^ 2 *
               Complex.exp (Complex.I * (thetaOut (lowerY (edgeF (T s))) : ℂ))) := by
           rw [hpow_neg_num, hpow_neg_den, hreal_id]; push_cast; ring
-  have hT_c : ContinuousOn T (Icc 0 p.s_cut) := fun s hs =>
-    (hT_s s ⟨hs.1, hs.2.trans (by linarith only [p.hs_pos])⟩).1.continuousAt.continuousWithinAt
-  have hgsc : ContinuousOn (fun s : ℝ => gs (s : ℂ)) (Icc 0 p.s_cut) := by
-    intro s hs
-    have hmem : (s : ℂ) ∈ ball (0 : ℂ) (3 * p.s_cut) := by
-      rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs.1]
-      linarith only [hs.2, p.hs_pos]
-    exact ((hgs_diff.continuousOn.continuousAt (isOpen_ball.mem_nhds hmem)).comp
-      Complex.continuous_ofReal.continuousAt).continuousWithinAt
-  let F_s : ℝ → ℂ := fun s =>
-    Nc * csr (s : ℂ) * gs (s : ℂ) * Complex.exp (Complex.I * c' * ((a * s + s ^ 3 / 3 : ℝ) : ℂ))
-  have hpt : ∀ s ∈ Ioc (0 : ℝ) p.s_cut, ((T1 s : ℝ) : ℂ) *
-      (B_τ (T s) * Complex.exp (Complex.I * ((c' * phiDual (T s) x' : ℝ) : ℂ))) = F_s s := by
-    intro s hs
-    have hsI : s ∈ Icc 0 (2 * p.s_cut) := ⟨hs.1.le, hs.2.trans (by linarith only [p.hs_pos])⟩
-    have hs2 : s ∈ Ioc (0 : ℝ) (2 * p.s_cut) := ⟨hs.1, hs.2.trans (by linarith only [p.hs_pos])⟩
-    dsimp [F_s]
-    rw [hphi_real s hsI, ← hBT s hs2]
-    push_cast; ring
-  have hFs_c : ContinuousOn F_s (Icc 0 p.s_cut) := by
-    refine ((continuousOn_const.mul ?_).mul hgsc).mul ?_
-    · intro s hs
-      exact ((continuousAt_csr (Or.inl (by simpa using hs.1))).comp
-        Complex.continuous_ofReal.continuousAt).continuousWithinAt
-    · exact Complex.continuous_exp.comp_continuousOn (continuousOn_const.mul
-        (Complex.continuous_ofReal.comp_continuousOn (by fun_prop)))
-  have hhead_g_c : ContinuousOn (fun τ : ℝ => B_τ τ * Complex.exp (Complex.I * ((c' * phiDual τ x' : ℝ) : ℂ))) (Ioi 0) := by
-    have hphi_c : Continuous (fun τ : ℝ => phiDual τ x') := by
-      have hcF : Continuous (fun u : ℝ => edgeF u - x') :=
-        (continuous_iff_continuousAt.mpr fun u => (hasDerivAt_edgeF u).continuousAt).sub continuous_const
-      unfold phiDual
-      exact continuous_const.mul (intervalIntegral.continuous_primitive (fun a b => hcF.intervalIntegrable a b) 0)
-    have hBc : ContinuousOn (Bamp (c' ^ (-2 : ℝ))) (Ioi 0) := fun v hv =>
-      (hBamp_d hε_mem v hv).continuousAt.continuousWithinAt
-    have hexp_c : Continuous fun τ : ℝ => Complex.exp (Complex.I * ((c' * phiDual τ x' : ℝ) : ℂ)) :=
-      Complex.continuous_exp.comp (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul hphi_c)))
-    exact (continuousOn_const.mul hBc).mul hexp_c.continuousOn
-  have hF_subst_int : IntegrableOn (fun s => ((T1 s : ℝ) : ℂ) *
-      (B_τ (T s) * Complex.exp (Complex.I * ((c' * phiDual (T s) x' : ℝ) : ℂ)))) (Icc 0 p.s_cut) := by
-    rw [integrableOn_Icc_iff_integrableOn_Ioc (by exact eNorm_ne_top)]
-    exact (hFs_c.integrableOn_Icc.mono_set Ioc_subset_Icc_self).congr_fun
-      (fun s hs => (hpt s hs).symm) measurableSet_Ioc
-  have hsubst := subst_head p.hs_pos
-    (fun s hs => (hT_s s ⟨hs.1, hs.2.trans (by linarith only [p.hs_pos])⟩).1)
-    (fun s hs => p.hT1_lo.trans_le (hT_s s ⟨hs.1, hs.2.trans (by linarith only [p.hs_pos])⟩).2.1)
-    hT0 hhead_g_c hint_Ioc hF_subst_int
-  have hhead_int_Fs : ∫ τ in (0 : ℝ)..v₁, B_τ τ * Complex.exp (Complex.I * ((c' * phiDual τ x' : ℝ) : ℂ)) =
-      N1 * lineInt 0 1 0 (rr ^ 2) (fun w => csr w * gs ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU Ua w)) := by
-    have h1 : ∫ s in (0 : ℝ)..p.s_cut, ((T1 s : ℝ) : ℂ) *
-        (B_τ (T s) * Complex.exp (Complex.I * ((c' * phiDual (T s) x' : ℝ) : ℂ))) =
-        ∫ s in (0 : ℝ)..p.s_cut, F_s s := by
-      refine intervalIntegral.integral_congr_ae (ae_of_all _ fun s hs => ?_)
-      rw [uIoc_of_le p.hs_pos.le] at hs; exact hpt s hs
-    have h4 : ∫ s in (0 : ℝ)..p.s_cut, F_s s = (lam : ℂ) * ∫ w in (0 : ℝ)..(rr ^ 2), F_s (lam * w) := by
-      have h3 := intervalIntegral.integral_comp_mul_left (c := lam) (a := 0) (b := rr ^ 2) F_s hlam_pos.ne'
-      rw [mul_zero, ← hsR, Complex.real_smul] at h3
-      rw [h3, ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hlam_pos.ne', Complex.ofReal_one, one_mul]
-    rw [← hsubst, h1, h4]
-    unfold lineInt
-    have hlcC : (c' : ℂ) * (lam : ℂ) ^ 3 = 1 := by exact_mod_cast hlc
-    have h5 : ∀ w ∈ Set.uIcc (0 : ℝ) (rr ^ 2), (lam : ℂ) * F_s (lam * w) =
-        N1 * (csr (0 + (w : ℂ) * 1) * gs ((lam : ℂ) * (0 + (w : ℂ) * 1)) *
-          Complex.exp (Complex.I * PhU Ua (0 + (w : ℂ) * 1)) * 1) := by
-      intro w hw
-      rw [uIcc_of_le (sq_nonneg rr)] at hw
-      simp only [F_s, zero_add, mul_one]
-      rw [csr_mul_ofReal hlam_pos.le hw.1, Complex.ofReal_mul, ← hNc]
-      have hexp : Complex.I * (c' : ℂ) * (((a * (lam * w) + (lam * w) ^ 3 / 3 : ℝ)) : ℂ) =
-          Complex.I * PhU Ua (w : ℂ) := by
-        unfold PhU; rw [hUa_eq]; push_cast
-        linear_combination (Complex.I * ((CtSd.kap : ℂ) * Ua * w + (w : ℂ) ^ 3 / 3)) * hlcC
-      rw [hexp]; push_cast; ring
-    calc (lam : ℂ) * ∫ w in (0 : ℝ)..(rr ^ 2), F_s (lam * w)
-        = ∫ w in (0 : ℝ)..(rr ^ 2), (lam : ℂ) * F_s (lam * w) := (intervalIntegral.integral_const_mul _ _).symm
-      _ = ∫ w in (0 : ℝ)..(rr ^ 2), N1 * (csr (0 + (w : ℂ) * 1) * gs ((lam : ℂ) * (0 + (w : ℂ) * 1)) *
-          Complex.exp (Complex.I * PhU Ua (0 + (w : ℂ) * 1)) * 1) := intervalIntegral.integral_congr h5
-      _ = _ := intervalIntegral.integral_const_mul _ _
-  have hRcut_pos : 0 < rr ^ 2 := by positivity
-  have hR₀cut_pos : 0 < 2 * rr ^ 2 := by positivity
-  have hdiffG : DifferentiableOn ℂ (fun w => gs ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU Ua w))
-      (ball 0 (2 * rr ^ 2)) := by
-    intro w hw
-    have hwn : ‖w‖ < 2 * rr ^ 2 := by simpa using hw
-    have hmem : (lam : ℂ) * w ∈ ball (0 : ℂ) (3 * p.s_cut) := by
-      rw [mem_ball, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hlam_pos]
-      calc lam * ‖w‖ < lam * (2 * rr ^ 2) := mul_lt_mul_of_pos_left hwn hlam_pos
-        _ = 2 * p.s_cut := by rw [hsR]; ring
-        _ < 3 * p.s_cut := by linarith only [p.hs_pos]
-    have h1 : DifferentiableAt ℂ gs ((lam : ℂ) * w) := (hgs_diff _ hmem).differentiableAt (isOpen_ball.mem_nhds hmem)
-    have h2 : DifferentiableAt ℂ (fun w : ℂ => gs ((lam : ℂ) * w)) w := h1.comp w (by fun_prop)
-    have h3 : DifferentiableAt ℂ (fun w => Complex.exp (Complex.I * PhU Ua w)) w := by unfold PhU; fun_prop
-    exact (h2.mul h3).differentiableWithinAt
-  have hdef := deform_real hR₀cut_pos hRcut_lt hRcut_pos hdiffG ch_cut
-  let gW : ℂ → ℂ := fun w => gs ((lam : ℂ) * w)
-  let gW1 : ℂ → ℂ := fun w => (lam : ℂ) * deriv gs ((lam : ℂ) * w)
-  let gW2 : ℂ → ℂ := fun w => (lam : ℂ) ^ 2 * deriv (deriv gs) ((lam : ℂ) * w)
-  have hgdat := fun t (ht : t ∈ Icc (0 : ℝ) 1) =>
-    gW_data p.hs_pos hlam_pos hsR hgs_diff hgs_bd (norm_segPt_le hRcut_pos.le ht.1 ht.2)
-  have hdd2 : ContinuousOn (deriv (deriv gs)) (ball 0 (3 * p.s_cut)) :=
-    ((hgs_diff.deriv isOpen_ball).deriv isOpen_ball).continuousOn
-  have hc2seg : ContinuousOn (fun t : ℝ => gW2 (segPt (rr ^ 2) t)) (Icc 0 1) := by
-    have hpt : Continuous fun t : ℝ => (lam : ℂ) * segPt (rr ^ 2) t := by simp only [segPt_eq]; fun_prop
-    refine continuousOn_const.mul (hdd2.comp hpt.continuousOn fun t ht => ?_)
-    have hpt_bd := norm_segPt_le hRcut_pos.le ht.1 ht.2
-    rw [mem_ball, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hlam_pos]
-    calc lam * ‖segPt (rr ^ 2) t‖ ≤ lam * (rr ^ 2) := mul_le_mul_of_nonneg_left hpt_bd hlam_pos.le
-      _ = p.s_cut := hsR.symm
-      _ < 3 * p.s_cut := by linarith only [p.hs_pos]
-  have hCb_le2 : Cb ≤ 2 * Cb := by linarith only [hCb]
-  have hrr4 : (rr ^ 2) ^ 2 = rr ^ 4 := by rw [← pow_mul]
-  obtain ⟨hsegEq, hsegNorm⟩ := seg_rem (U := Ua) (ρ := rr) (Cg := 2 * Cb) (gW := gW) (gW1 := gW1) (gW2 := gW2)
-    hrr (by linarith only [hCb] : 0 ≤ 2 * Cb) hUa_cut (fun t ht => (hgdat t ht).1) (fun t ht => (hgdat t ht).2.1) hc2seg
-    (fun t ht => (hgdat t ht).2.2.1.trans hCb_le2) (fun t ht => (hgdat t ht).2.2.2.1)
-    (fun t ht => by have := (hgdat t ht).2.2.2.2; rwa [hrr4] at this)
-  rw [segZ0_add_segD] at hsegEq
-  have hs_in_box : p.s_cut ∈ Icc 0 (2 * p.s_cut) := ⟨p.hs_pos.le, by linarith only [p.hs_pos]⟩
-  have hs_in_Ioo : p.s_cut ∈ Ioo (p.s_cut / 2) (2 * p.s_cut) := ⟨by linarith only [p.hs_pos], by linarith only [p.hs_pos]⟩
-  have hne_Ioo : ∀ s ∈ Ioo (p.s_cut / 2) (2 * p.s_cut), a + s ^ 2 ≠ 0 := fun s hs => by
-    have h1 : (p.s_cut / 2) ^ 2 < s ^ 2 := pow_lt_pow_left₀ hs.1 (half_pos p.hs_pos).le (by norm_num)
-    have h2 := (abs_lt.mp ha).1
-    have h3 := p.ha_sq
-    nlinarith only [h1, h2, h3]
-  have hgs_d1 : HasDerivAt gs (deriv gs (p.s_cut : ℂ)) (p.s_cut : ℂ) := by
-    have hmem : (p.s_cut : ℂ) ∈ ball (0 : ℂ) (3 * p.s_cut) := by
-      rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_of_pos p.hs_pos]
-      linarith only [p.hs_pos]
-    exact ((hgs_diff _ hmem).differentiableAt (isOpen_ball.mem_nhds hmem)).hasDerivAt
-  obtain ⟨hba, hbb⟩ := head_bdry (c := c') (lam := lam) (R := rr ^ 2) (s1 := p.s_cut) (a := a) (U := Ua)
-    (Nc := Nc) (N1 := N1) (g' := deriv gs (p.s_cut : ℂ)) (gs := gs) (gW := gW) (gW1 := gW1)
-    hcpos hlam_pos hlc hRcut_pos hsR hUa_eq hNc (hne_Ioo p.s_cut hs_in_Ioo)
-    (by change gs ((lam : ℂ) * ((rr ^ 2 : ℝ) : ℂ)) = gs (p.s_cut : ℂ); congr 1; rw [hsR]; push_cast; ring)
-    (by change (lam : ℂ) * deriv gs ((lam : ℂ) * ((rr ^ 2 : ℝ) : ℂ)) = (lam : ℂ) * deriv gs (p.s_cut : ℂ)
-        congr 3; rw [hsR]; push_cast; ring)
-  have hrho := hasDerivAt_rhoS (Nc := Nc) p.hs_pos (hne_Ioo p.s_cut hs_in_Ioo) hgs_d1
-  have hϕ_v : ∀ τ : ℝ, 0 < τ → HasDerivAt (fun w : ℝ => phiDual w x') (ϕ1 τ) τ := fun τ _ => by
-    have hcF : Continuous (fun w : ℝ => edgeF w - x') :=
-      (continuous_iff_continuousAt.mpr fun w => (hasDerivAt_edgeF w).continuousAt).sub continuous_const
-    unfold phiDual; dsimp [ϕ1]
-    exact (intervalIntegral.integral_hasDerivAt_right (hcF.intervalIntegrable 0 τ)
-      (hcF.stronglyMeasurableAtFilter _ _) hcF.continuousAt).const_mul (4 * π / 3)
-  have hϕ1_v : ∀ τ : ℝ, 0 < τ → HasDerivAt ϕ1 (ϕ2 τ) τ := fun τ _ => by
-    dsimp [ϕ1, ϕ2]; exact ((hasDerivAt_edgeF τ).sub_const x').const_mul (4 * π / 3)
-  obtain ⟨B1_ext, hB1_ext_v1, hB_tau_d⟩ :
-      ∃ B1_ext : ℝ → ℂ, B1_ext v₁ = B_τ' v₁ ∧ ∀ τ : ℝ, 0 < τ → HasDerivAt B_τ (B1_ext τ) τ := by
-    refine ⟨fun τ => if p.v_lo ≤ τ then B_τ' τ else deriv B_τ τ, ?_, fun τ hτ => ?_⟩
-    · dsimp only
-      split_ifs with h
-      · rfl
-      · exact False.elim (h hv_lo_cut)
-    · by_cases hle : p.v_lo ≤ τ
-      · simp only [hle, ↓reduceIte]
-        exact (hOscB.hd1 τ hle).const_mul C_scale
-      · simp only [hle, ↓reduceIte]
-        exact ((hBamp_d hε_mem τ hτ).const_mul C_scale).hasDerivAt
-  have htb := tail_bdry (a := a) (sl := p.s_cut / 2) (s1 := p.s_cut) (s1' := 2 * p.s_cut)
-    (T := T) (T1 := T1) (B := B_τ) (B1 := B1_ext)
-    (Φ := fun s : ℝ => Nc * csr (s : ℂ) * gs (s : ℂ)) (ρ := rhoS Nc gs a)
-    (ϕ := fun w => phiDual w x') (ϕ1 := ϕ1) (ϕ2 := ϕ2)
-    (ρ' := rhoS' Nc gs (deriv gs (p.s_cut : ℂ)) a p.s_cut) hs_in_Ioo
-    (fun s hs => (hT_s s ⟨by linarith only [hs.1, p.hs_pos], hs.2.le⟩).1)
-    (fun s hs => p.hT1_lo.trans_le (hT_s s ⟨by linarith only [hs.1, p.hs_pos], hs.2.le⟩).2.1)
-    (fun s hs => hTpos s ⟨by linarith only [hs.1, p.hs_pos], hs.2.le⟩)
-    hϕ_v hB_tau_d hϕ1_v
-    (fun s hs => hBT s ⟨by linarith only [hs.1, p.hs_pos], hs.2.le⟩)
-    (fun s hs => hphi_real s ⟨by linarith only [hs.1, p.hs_pos], hs.2.le⟩) hne_Ioo
-    (fun s hs => by
-      show Nc * csr (s : ℂ) * gs (s : ℂ) = rhoS Nc gs a s * ((a + s ^ 2 : ℝ) : ℂ)
-      unfold rhoS; have hneC : ((a + s ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hne_Ioo s hs)
-      field_simp) hrho
-  obtain ⟨htb1, htb2⟩ := htb
-  have hibpH_v1 : ibpH B_τ B1_ext ϕ1 ϕ2 v₁ = ibpH B_τ B_τ' ϕ1 ϕ2 v₁ := by
-    unfold ibpH; rw [hB1_ext_v1]
-  rw [hibpH_v1] at htb2
-  have hlcC : (c' : ℂ) * (lam : ℂ) ^ 3 = 1 := by exact_mod_cast hlc
-  have hexp1 : Complex.exp (Complex.I * PhU Ua ((rr ^ 2 : ℝ) : ℂ)) =
-      Complex.exp (Complex.I * ((c' * phiDual v₁ x' : ℝ) : ℂ)) := by
-    congr 1; dsimp [v₁]; rw [hphi_real p.s_cut hs_in_box]; unfold PhU; rw [hUa_eq, hsR]; push_cast
-    linear_combination (-(Complex.I * ((CtSd.kap : ℂ) * (Ua : ℂ) * (rr : ℂ) ^ 2 + ((rr : ℂ) ^ 2) ^ 3 / 3))) * hlcC
-  have hexpU : ∀ w ∈ ball (0 : ℂ) (3 * p.s_cut / lam),
-      gs ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU Ua w) =
-      d_hc.B c' a ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU u w) := by
-    intro w hw
-    have hw_lt : ‖(lam : ℂ) * w‖ < virRsIn / 2 := by
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hlam_pos]
-      have h1 : ‖w‖ < 3 * p.s_cut / lam := mem_ball_zero_iff.mp hw
-      have h2 := mul_lt_mul_of_pos_left h1 hlam_pos
-      rw [mul_div_cancel₀ _ hlam_pos.ne'] at h2
-      exact h2.trans p.h3s_lt
-    rw [hd_B c' (a : ℂ) ((lam : ℂ) * w) hc1 ha_hc_mem hw_lt, hgs_eq ((lam : ℂ) * w)]
-    have hPh : Complex.I * ((lam : ℂ) * w) * d_hc.ψ c' (a : ℂ) + Complex.I * PhU Ua w = Complex.I * PhU u w := by
-      unfold PhU
-      have hψ_im : (d_hc.ψ c' (a : ℂ)).im = 0 := by
-        rw [hd_psi, virasoroHalfCubic_spec.2.2.2.1]; exact (p.hψ_bd hc1 ha).1
-      have hψ_eq : d_hc.ψ c' (a : ℂ) = (((d_hc.ψ c' (a : ℂ)).re : ℝ) : ℂ) := Complex.ext rfl hψ_im
-      have hu_rel : CtSd.kap * u * lam ^ 2 = a + c'⁻¹ * (d_hc.ψ c' (a : ℂ)).re := by
-        dsimp [u, HalfCubicData.uReal, HalfCubicData.aHat]
-        rw [hlam2]
-        simp only [CtSd.kap, CtAiry.kap, ← Complex.ofReal_inv, Complex.re_ofReal_mul]
-        have h2eq : (2 : ℝ) ^ (2 / 3 : ℝ) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) = 1 := by
-          rw [← Real.rpow_add zero_lt_two]; norm_num
-        have hceq : c' ^ (2 / 3 : ℝ) * c' ^ (-(2 / 3 : ℝ)) = 1 := by
-          rw [← Real.rpow_add hcpos]; norm_num
-        calc (2 : ℝ) ^ (2 / 3 : ℝ) * ((2 : ℝ) ^ (-(2 / 3 : ℝ)) * c' ^ (2 / 3 : ℝ) *
-              (a + c'⁻¹ * (d_hc.ψ c' (a : ℂ)).re)) * c' ^ (-(2 / 3 : ℝ))
-            = ((2 : ℝ) ^ (2 / 3 : ℝ) * (2 : ℝ) ^ (-(2 / 3 : ℝ))) * (c' ^ (2 / 3 : ℝ) * c' ^ (-(2 / 3 : ℝ))) *
-                (a + c'⁻¹ * (d_hc.ψ c' (a : ℂ)).re) := by ring
-          _ = a + c'⁻¹ * (d_hc.ψ c' (a : ℂ)).re := by rw [h2eq, hceq, one_mul, one_mul]
-      have hsub : ((CtSd.kap : ℂ) * (u : ℂ) - (CtSd.kap : ℂ) * (Ua : ℂ)) = (lam : ℂ) * d_hc.ψ c' (a : ℂ) := by
-        rw [hψ_eq]
-        have h1 : lam ^ 2 * (CtSd.kap * u - CtSd.kap * Ua - lam * (d_hc.ψ c' (a : ℂ)).re) = 0 := by
-          have h3 : lam ^ 3 = c'⁻¹ := hlam3
-          have hUa_eq' : a = CtSd.kap * Ua * lam ^ 2 := hUa_eq
-          linear_combination hu_rel + hUa_eq' - (d_hc.ψ c' (a : ℂ)).re * h3
-        have h2 : CtSd.kap * u - CtSd.kap * Ua = lam * (d_hc.ψ c' (a : ℂ)).re := by
-          have := (mul_eq_zero.mp h1).resolve_left (pow_ne_zero 2 hlam_pos.ne')
-          linarith only [this]
-        exact_mod_cast h2
-      linear_combination (Complex.I * w) * (-hsub)
-    rw [mul_assoc (virPhaseFactor _ _ * _ * _), ← Complex.exp_add, hPh]
-  have hpiece_congr : ∀ (q : Piece), q.Ok (2 * rr ^ 2) →
-      lineInt q.z0 q.d q.a q.b (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) =
-        lineInt q.z0 q.d q.a q.b (fun w => csr w * d_hc.B c' a ((lam : ℂ) * w) * Complex.exp (Complex.I * PhU u w)) := by
-    intro q hq
-    unfold lineInt
-    refine intervalIntegral.integral_congr fun t ht => ?_
-    rw [uIcc_of_le hq.1] at ht
-    have hm : q.z0 + (t : ℂ) * q.d ∈ ball (0 : ℂ) (3 * p.s_cut / lam) := by
-      have h1 : ‖q.z0 + (t : ℂ) * q.d‖ < 2 * rr ^ 2 := mem_ball_zero_iff.mp (hq.2.1 t ht).1
-      have h2 : 2 * rr ^ 2 < 3 * p.s_cut / lam := by
-        rw [hrr2]
-        change 2 * (p.s_cut / lam) < 3 * p.s_cut / lam
-        rw [← mul_div_assoc]
-        exact div_lt_div_of_pos_right (by linarith only [p.hs_pos]) hlam_pos
-      exact mem_ball_zero_iff.mpr (h1.trans h2)
-    have he := hexpU (q.z0 + (t : ℂ) * q.d) hm
-    dsimp [gW]; rw [mul_assoc (csr _), he]; ring
-  have hch_eq : ch_cut.int (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) =
-      ch_cut.intE u (fun w => csr w * d_hc.B c' a ((lam : ℂ) * w)) := by
-    dsimp only [Chain3.int, Chain3.intE]
-    simp only [hpiece_congr ch_cut.q1 ch_cut.ok1, hpiece_congr ch_cut.q2 ch_cut.ok2,
-      hpiece_congr ch_cut.q3 ch_cut.ok3]
-  set chint := ch_cut.intE u (fun w => csr w * d_hc.B c' a ((lam : ℂ) * w))
-  set e1 := Complex.exp (Complex.I * ((c' * phiDual v₁ x' : ℝ) : ℂ))
-  set P1 := csrF gW ((rr ^ 2 : ℝ) : ℂ) / (Complex.I * CtSd.GG Ua ((rr ^ 2 : ℝ) : ℂ))
-  set Hq1 := segH (csrF gW) (csrF1 gW gW1) (CtSd.GG Ua) GG1 ((rr ^ 2 : ℝ) : ℂ) /
-    (Complex.I * CtSd.GG Ua ((rr ^ 2 : ℝ) : ℂ))
-  set z0 : ℂ := segZ0 (rr ^ 2) + ((0 : ℝ) : ℂ) * segD (rr ^ 2)
-  set P0 := csrF gW z0 / (Complex.I * CtSd.GG Ua z0)
-  set Hq0 := segH (csrF gW) (csrF1 gW gW1) (CtSd.GG Ua) GG1 z0 / (Complex.I * CtSd.GG Ua z0)
-  set e0 := Complex.exp (Complex.I * PhU Ua z0)
-  set Qseg := lineInt (segZ0 (rr ^ 2)) (segD (rr ^ 2)) 0 1 (fun z => segQ (csrF gW) (csrF1 gW gW1)
-    (csrF2 gW gW1 gW2) (CtSd.GG Ua) GG1 GG2 z * Complex.exp (Complex.I * PhU Ua z))
-  have hhead_full : ∫ τ in (0 : ℝ)..v₁, B_τ τ * Complex.exp (Complex.I * ((c' * phiDual τ x' : ℝ) : ℂ)) =
-      N1 * (chint + ((P1 * e1 - P0 * e0) - 1 / Complex.I * (Hq1 * e1 - Hq0 * e0) +
-        (1 / Complex.I) ^ 2 * Qseg)) := by
-    have hdef' : lineInt 0 1 0 (rr ^ 2) (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) =
-        chint + ((P1 * e1 - P0 * e0) - 1 / Complex.I * (Hq1 * e1 - Hq0 * e0) + (1 / Complex.I) ^ 2 * Qseg) := by
-      have h1 : lineInt 0 1 0 (rr ^ 2) (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) =
-          ch_cut.int (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) +
-            lineInt (segZ0 (rr ^ 2)) (segD (rr ^ 2)) 0 1
-              (fun w => csr w * gW w * Complex.exp (Complex.I * PhU Ua w)) := by
-        have hdef' := hdef
-        simp only [gW, mul_assoc] at hdef' ⊢
-        exact hdef'
-      rw [h1, hch_eq, hsegEq, hexp1]
-    exact hhead_int_Fs.trans (by rw [← hdef'])
-  let R_head : ℂ := -(N1 * (P0 * e0)) + N1 * (1 / Complex.I * (Hq0 * e0)) + N1 * ((1 / Complex.I) ^ 2 * Qseg)
-  refine ⟨R_head, ?_, ?_⟩
-  · rw [hhead_full]
-    linear_combination e1 * hba - e1 * hbb - (1 / (Complex.I * (c' : ℂ))) * e1 * htb1 +
-      (1 / (Complex.I * (c' : ℂ))) ^ 2 * e1 * htb2
-  · have hN1n : ‖N1‖ = 1 / √π := by
-      dsimp [N1]; rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_exp_I_mul_ofReal,
-        mul_one, abs_of_pos (by positivity)]
-    have hI1 : ‖(1 : ℂ) / Complex.I‖ = 1 := by simp
-    have hCg0 : 0 ≤ 2 * Cb := by linarith only [hCb]
-    obtain ⟨hd1, hd2, hd3, hd4, _⟩ := hgdat 0 ⟨le_rfl, zero_le_one⟩
-    have hbd0 := norm_seg_bdry_le (U := Ua) (ρ := rr) (t := 0) (gW := gW) (gW1 := gW1) hrr le_rfl zero_le_one
-      hCg0 hUa_cut (hd3.trans (by linarith only [hCb])) hd4
-    have he0_exp : ‖e0‖ ≤ 32 / p.s_cut ^ (9 / 2 : ℝ) * c' ^ (-(3 / 2 : ℝ)) := by
-      have hIm := im_PhU_segPt (U := Ua) (R := rr ^ 2) (t := 0) hRcut_pos.le le_rfl zero_le_one hUa_cut
-      have hseg0 : segPt (rr ^ 2) 0 = z0 := rfl
-      rw [hseg0] at hIm
-      have he : ‖e0‖ = Real.exp (-(PhU Ua z0).im) := norm_exp_I_mul _
-      rw [he]
-      have hRcut1' : 1 ≤ p.s_cut / lam := hRcut1
-      have h_im_le : -(PhU Ua z0).im ≤ -((rr ^ 2) ^ 3 / 4) := by
-        have h1 : (rr ^ 2) ^ 3 / 4 ≤ rr ^ 2 / 2 * (29 * (rr ^ 2) ^ 2 / 48) * (1 - 0) := by
-          have : 0 ≤ (rr ^ 2) ^ 3 := by positivity
-          nlinarith only [this]
-        linarith only [h1, hIm]
-      have hexp_cut : Real.exp (-((rr ^ 2) ^ 3 / 4)) ≤ 32 / p.s_cut ^ (9 / 2 : ℝ) * c' ^ (-(3 / 2 : ℝ)) := by
-        rw [hrr2]; exact exp_neg_Rcut_cube_div_four_le p.hs_pos hcpos hlam_pos hlc hRcut1'
-      exact (Real.exp_le_exp.mpr h_im_le).trans hexp_cut
-    have ht1 : ‖-(N1 * (P0 * e0))‖ ≤ (1 / √π) * ((16 * (2 * Cb) / p.s_cut ^ (3 / 2 : ℝ)) *
-        (32 / p.s_cut ^ (9 / 2 : ℝ) * c' ^ (-(3 / 2 : ℝ)))) := by
-      rw [norm_neg, norm_mul, hN1n, norm_mul]
-      have hP0' : ‖P0‖ ≤ 16 * (2 * Cb) / p.s_cut ^ (3 / 2 : ℝ) := by
-        calc ‖P0‖ ≤ 16 * (2 * Cb) / rr ^ 3 := hbd0.1
-          _ = 16 * (2 * Cb) * (1 / rr ^ 3) := by ring
-          _ ≤ 16 * (2 * Cb) * p.s_cut ^ (-(3 / 2 : ℝ)) := by gcongr
-          _ = 16 * (2 * Cb) / p.s_cut ^ (3 / 2 : ℝ) := by rw [Real.rpow_neg p.hs_pos.le, ← div_eq_mul_inv]
-      have hP0_nn : 0 ≤ 16 * (2 * Cb) / p.s_cut ^ (3 / 2 : ℝ) :=
-        div_nonneg (mul_nonneg (by norm_num) hCg0) (Real.rpow_nonneg p.hs_pos.le _)
-      exact mul_le_mul_of_nonneg_left (mul_le_mul hP0' he0_exp (norm_nonneg _) hP0_nn) (by positivity)
-    have ht2 : ‖N1 * (1 / Complex.I * (Hq0 * e0))‖ ≤ (1 / √π) * ((1024 * (2 * Cb) / p.s_cut ^ (9 / 2 : ℝ)) *
-        (32 / p.s_cut ^ (9 / 2 : ℝ) * c' ^ (-(3 / 2 : ℝ)))) := by
-      rw [norm_mul, hN1n, norm_mul, norm_mul, hI1, one_mul]
-      have hHq0' : ‖Hq0‖ ≤ 1024 * (2 * Cb) / p.s_cut ^ (9 / 2 : ℝ) := by
-        have hc_le : c' ^ (-(3 / 2 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
-        have h9nn : 0 ≤ p.s_cut ^ (-(9 / 2 : ℝ)) := Real.rpow_nonneg p.hs_pos.le _
-        calc ‖Hq0‖ ≤ 1024 * (2 * Cb) / rr ^ 9 := hbd0.2
-          _ = 1024 * (2 * Cb) * (1 / rr ^ 9) := by ring
-          _ = 1024 * (2 * Cb) * (p.s_cut ^ (-(9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ))) := by rw [hRcut_pow9]
-          _ ≤ 1024 * (2 * Cb) * (p.s_cut ^ (-(9 / 2 : ℝ)) * 1) :=
-              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hc_le h9nn) (mul_nonneg (by norm_num) hCg0)
-          _ = 1024 * (2 * Cb) / p.s_cut ^ (9 / 2 : ℝ) := by
-              rw [mul_one, Real.rpow_neg p.hs_pos.le, ← div_eq_mul_inv]
-      have hHq0_nn : 0 ≤ 1024 * (2 * Cb) / p.s_cut ^ (9 / 2 : ℝ) :=
-        div_nonneg (mul_nonneg (by norm_num) hCg0) (Real.rpow_nonneg p.hs_pos.le _)
-      exact mul_le_mul_of_nonneg_left (mul_le_mul hHq0' he0_exp (norm_nonneg _) hHq0_nn) (by positivity)
-    have ht3 : ‖N1 * ((1 / Complex.I) ^ 2 * Qseg)‖ ≤
-        (1 / √π) * (320000 * (2 * Cb) / p.s_cut ^ (9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ)) := by
-      rw [norm_mul, hN1n, norm_mul, norm_pow, hI1, one_pow, one_mul]
-      calc (1 / √π) * ‖Qseg‖ ≤ (1 / √π) * (320000 * (2 * Cb) / rr ^ 9) := by gcongr
-        _ = (1 / √π) * (320000 * (2 * Cb) * (1 / rr ^ 9)) := by ring
-        _ = (1 / √π) * (320000 * (2 * Cb) * (p.s_cut ^ (-(9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ)))) := by rw [hRcut_pow9]
-        _ = (1 / √π) * (320000 * (2 * Cb) / p.s_cut ^ (9 / 2 : ℝ)) * c' ^ (-(3 / 2 : ℝ)) := by
-            rw [Real.rpow_neg p.hs_pos.le, div_eq_mul_inv]; ring
-    dsimp [R_head]
-    refine ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)).trans ?_
-    linarith only [ht1, ht2, ht3]
+  exact kedge_head_seg_join p.hs_pos p.hT1_lo hCb hBamp_d hc1 (ha.le.trans p.ha_sq)
+    hT0 (fun s hs => ⟨(hT_s s hs).1, (hT_s s hs).2.1⟩) hTpos hv_lo_cut hphi_real
+    hrr _hrr1 hlam_pos hlam2 hlam3 hlc hRcut1 hrr2 hsR hRcut_lt hRcut1_rr hRcut_pow9 hRcut_pow3
+    hUa_eq hUa_cut hu_cut
+    (by rw [hd_psi, virasoroHalfCubic_spec.2.2.2.1]; exact (p.hψ_bd hc1 ha).1)
+    (fun z hz => by
+      rw [hgs_eq z, hd_B c' (a : ℂ) z hc1 ha_hc_mem (hz.trans p.h3s_lt)])
+    hgs_diff hgs_bd hBT hε_mem hOscB hint_Ioc
 
 private lemma virasoro_kedge_saddle_core (p : VirSaddlePack)
     {d_hc : HalfCubicData} {W_fac : ℂ → ℂ} {Bamp : ℝ → ℝ → ℂ} {M_W : ℝ}
