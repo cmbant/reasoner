@@ -1033,6 +1033,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Ee
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3UE
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Ext
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Assembly
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperFinalA4
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperFinalAssembly
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperFinalUncond
 public import FormalResearch.ModularBootstrap.Mixtures.Source
 public import FormalResearch.ModularBootstrap.Mixtures.Mixture
 public import FormalResearch.ModularBootstrap.Mixtures.RebaseAnalysis
