@@ -146,7 +146,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   the proved contracts E0-E10 and assemblies A1-A5 at one common parameter (`UpperFinalUncond.upperAssemblyConclusion` instantiates `UpperMainInputs`). `spinless_expansion` combines them
   (Lean's `c` is the paper's `c'`; the `c`-centred form, `c = c' + 1`, is `UpperFiveTermPhysical.spinless_expansion_physical`). Nothing at general `(w,Q)`.
 - *Spin (headline 1):* SPIN-F complete (`spinS3` unconditional); seven `sd:*` labels done; `sd:spinmoment` (Theorem SD-AG since QIprojects PR 316) partial: its `k = 2` moment clause is SPIN-M; `sd:R` partial (the Airy law of the dimension marginals and its concentration clause with the rates at the Liouville optimum, `Spin/SpinDRConc*`; the `sr:cor` consequences and the near-optimality premise for general cones are not formalised);
-  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z): run 1 done (`SpinZEnclosures`, conditional sandwich `isl_main_of_lower`; lower bound not proved);
+  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z): runs 1-2 done (`SpinZEnclosures`, conditional sandwich `isl_main_of_lower`, `isl_main_Abar_of_lower`, `isl_finite_a_of_lower`, `P_4` identities; lower bound not proved);
   integrality: INT-T tools including `int:repair` and `int:sonine` at integer weights (`hankel_repair`, `hankelSonine_inv`), INT-4 at
   `(H_w)`, `int:atom` unconditional.
 - *Mixtures (headline 4):* PM-0, PM-1, PM-2 to stated scopes (partial), PM-4 done at every fixed charge in range; `pmix:o1` two-sided for every common source (`pmix_o1_common`) with the component comparison (`pmix_o1_component_comparison_unconditional`); PM-2 consumer ports and `pmix:rigidity` (a), and (b) at zero offset (`src_sigma_unconditional`, `src_two_level_exclusion`, `src_theorem_two_six`); `pmix:liminf` conditional on component `c_0^*` lower bounds (`pmix_liminf_of_component_c0`); PM-0b done (`pmix_jets_common`, `pmix_jensen_full`); FT-CC done with its Hankel-prescribed and fixed-weight instances (`hankelPrescribed_chartCompactness`,
@@ -440,8 +440,15 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
   `B`, every `eta >= 0`, with attainment, from the named input `SpinZLowerBound`). Finding: `eq:K-aux3` (16 endpoint checks of the auxiliary
   measure, section K) is a computer-assisted check not in the field list above; it is `SpinZAuxEnclosure` pending the owner's decision.
   `int_cont_spin` is for integer multiplicities and does not give the integer-spin lower bound; no Lean exists for the Poincare/Kloosterman
-  layer. *Next:* `C = Abar`, `eta < 1/2` and `isl:finite`(a) (small); then the NEW chain in the order of `SPINZ_ROUTE.md` section 4
-  (rational identities and `d_0`, slit-strip tip coefficient, Bromwich estimates, Poincare layer, L.3a-L.8a).
+  layer.
+- *Run 2 (done):* `Spin/SpinZWider.lean` (`spinWiderIntThr`, `spinWiderIntThr_sandwich`, `isl_main_Abar_of_lower`: the `C = Abar`,
+  `0 <= eta < 1/2` middle term of `isl:main`, from `SpinZLowerBound`), with `SpinZWiderEval` (`spinEvalWider_lift_certified`: the bistrip
+  continuation of every certified test, odd Laguerre and radial `hMaj` generators), `SpinZHMajHolo` (`hMaj_exists_holo`: `hMaj` extends
+  holomorphically to `Re z > -2a`), `SpinZWiderHelpers` (public copies of private `SpinS4Assembly` helpers); `Spin/SpinZFinite.lean`
+  (`isl_finite_a_of_lower`, `isl:finite`(a)); `Spin/SpinZP4Identities.lean` (`eq:K16`, `eq:K17`, the `q = q_* U` identity, `P_4'(q_*) = g_1`);
+  `Spin/SpinZTipZero.lean` (`szF12 kappaStar 0 = 0`). The `d_0` identity is not rational: `szD0 = d/dDelta szF12` at `0+` goes through the
+  Poisson formula `eq:H2` (route step 2.3f) and stays open. *Next:* the NEW chain in the order of `SPINZ_ROUTE.md` section 4
+  (slit-strip tip coefficient 2.3a-2.3g, Bromwich estimates, Poincare layer, L.3a-L.8a; `isl:finite`(b), (c)).
 - Needs SPIN-S4 (done), SPIN-D (done).
 
 **INT-T, rest** (headline 1; L, about 5.1k done). `int:cheb` is **done** at the paper's floor `640 N^2` (`cheb_filtered`, `corr_filtered`, `Integrality/{FejerKernel,FilteredKernel,CorrFiltered,ChebFiltered}`), so `int:main`'s polynomial prefactor can use the quadratic floor. Remaining: `int:sonine` and `int:repair` for real `w >= 1` (Lean has

@@ -27,11 +27,12 @@ Legend: **EX** existing Lean (declaration), **ENC** enclosure field of `SpinZEnc
 1.4 **DONE** attainment and "largest primary gap of a positive crossing measure on the cone" (`spinDSD_cone` clause; `IsGreatest`,
     swap-invariant attaining measure), for `T_B > 0`.  The paper's phrase "full `SL(2,Z)` crossing" is the Lean
     `SpinCrossingMeasureOn` (integer spin gives `T`, analytic continuation of the thermal equations gives `S`).
-1.5 **NEW (S-M)** `C = Abar`, `0 <= eta < 1/2`: `Delta^{Abar}(Omega_0^Z) <= Delta^{Abar}(Omega_{-eta}^Z) <= Delta^B(Omega_{-eta}^Z)`.
-    Needs the integer wider-cone infimum with the continuation `spinEvalWider` (copy of `spinWiderThr` with the lattice condition),
-    non-emptiness from `spinWiderThr` positivity in `spinS4`, and `spinEvalWider_eq_spinEvalT` on the quadrant.
-1.6 **NEW (S)** `isl:finite`(a): a positive measure on `Omega_u = Omega_{-1/2}^Z` with crossing has gap `<= Delta_best^{spinless}`:
-    `IsGreatest` of 1.4 with `eta = 1/2` (`B` evaluated directly in `t` coordinates, no continuation needed), then 1.2-1.3.
+1.5 **DONE** (run 2; `Spin/SpinZWider`, `SpinZWiderEval`, `SpinZHMajHolo`) `C = Abar`, `0 <= eta < 1/2`:
+    `spinWiderIntThr_sandwich` (`T^{Abar}(Omega_0^Z) <= T^{Abar}(Omega_{-eta}^Z) <= T^B`) and `isl_main_Abar_of_lower`.  Needed the
+    continuation of both generators of `B`: `spinEvalWider_lift_certified` (odd Laguerre products entire; the radial `hMaj a beta0 (t_L + t_R)`
+    through `hMaj_exists_holo`, holomorphic on `Re z > -2a`, which covers the strip `Re 2a(b_L^2 + b_R^2) > -a`).  Non-emptiness of the
+    wider set comes from the certified set (`certifiedThr_set_nonempty`), not from `spinS4`.
+1.6 **DONE** (run 2; `Spin/SpinZFinite`) `isl:finite`(a): `isl_finite_a_of_lower` (`IsGreatest` at `eta = 1/2` with `B`, then 1.2-1.3).
 
 `isl:main` = 1.1-1.6 + the lower bound `LowerBound` below.  The Lean headline is
 `isl_main_of_lower (hL : SpinZLowerBound) : ...` (run 1); the final `isl_main` is `isl_main_of_lower (spinZ_lower E A)`.
@@ -76,8 +77,12 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
 
 ### 2.4 Multipliers and certified margins (Part K)
 * `spinnotes:K1` (Wiener multiplier `M_4 = exp(a Delta P_4)`, `|w| < 1`, `eq:K11`-`eq:K17`): **NEW (M-L)**, uses `Re e_a > 0` = `k1_pos` (**ENC**).
-  The exact identities `eq:K16`-`eq:K17` are rational identities (**NEW (S)**, `field_simp`/`ring` on `P4Data.P`).
+  The exact identities `eq:K16`-`eq:K17` are **DONE** (run 2; `Spin/SpinZP4Identities`: `P4Data.P_sub_h_eq_K16`, `_K17`, the `q = q_* U` form
+  used in `spinnotes:K4`, `hasDerivAt_P_qs`).
 * `spinnotes:K2` (polynomial multipliers `P_{K,0}`, tip vanishing of order 2): **NEW (M)**.
+* `f_{kappa_*}(0) = 0` **DONE** (run 2; `Spin/SpinZTipZero`: `szF12_kappaStar_zero`).  The `d_0` identity (`szD0 = d/dDelta szF12` at `0+`,
+  i.e. `(2/pi) int r_*(u_0(s)) ds = (4/pi) int ds/x(s;xi_*)^2 - 4 sqrt 2/xi_*`) is **not** a rational identity: it is the `xi -> 0+` limit of the Poisson
+  formula `eq:H2` for `Re F_* - pi/xi_*` (step 2.3f/2.3d), so it moves to runs 3-4 with the slit-strip analysis.
 * `spinnotes:K4`(1) small-`Delta`: **ENC** `k1_edge` (`D_e < 3.73`), `k1_slit` (`D_s < 10.94`), with `k4a_quad`:
   `12 C_1^{new} <= -c_{1,P4} Delta^2`, `c_{1,P4} > 40` (**NEW (S)** from the three fields + `d_0` identity 2.3f; slit
   `T_{A,Delta}` majorant => `S_slit^* - Delta Re h_4` harmonic subtraction **NEW (M)** by `eq:K5`).
@@ -115,8 +120,10 @@ functionals = finite combinations of `psi_m(4 pi t_L) psi_n(4 pi t_R)`, `m + n` 
 
 ## 4. Recommended order for later runs
 
-1. Run 2: 1.5, 1.6, `isl_main_of_lower` for `Abar` at `eta < 1/2`; 2.4 rational identities and the `d_0`/`f(0) = 0` identities; the
-   analytic part of K-aux; `K4_LEAN_PATH` replacements as concrete certificates are *not* planned yet (owner decision).
-2. Runs 3-4: 2.3a-2.3g (slit-strip tip coefficient and Bromwich estimates), reusing `SlitStrip`/`StripBand`.
+1. Run 2 (**done**): 1.5, 1.6, the `P_4` rational identities, `f(0) = 0`.  Left over from run 2's list: the analytic part of K-aux
+   (`x(v) - b >= v^2/(2 pi)`, tangent-line bound, endpoint-minimum principle; S-M) and the `d_0` identity (moved to step 2).
+   `K4_LEAN_PATH` replacements as concrete certificates are *not* planned yet (owner decision).
+2. Runs 3-4: 2.3a-2.3g (slit-strip tip coefficient and Bromwich estimates, with the `d_0` identity), reusing `SlitStrip`/`StripBand`;
+   also `isl:finite`(b) (Cayley change of variables) and (c) (`spinDLPii`), which are independent of the lower bound's proof.
 3. Runs 5-7: 2.2 (Poincare/Kloosterman layer, `L_odd` pairing), 2.1b-2.1e.
 4. Runs 8-10: 2.5 (L.3a, L.4, L.5-L.7, L.8, L.8a).

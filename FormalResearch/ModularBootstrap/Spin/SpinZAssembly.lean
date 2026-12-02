@@ -16,7 +16,8 @@ hypothesis `SpinZLowerBound` (Part L, to be proved from `SpinZEnclosures`; see `
 * `spinThrInf_int_le_certified`: `T^{Abar}(Omega_0^Z) <= T^B_{Omega_{-eta}^Z}` for every `eta >= 0`.
 * `certifiedThr_Delta_best_le`: `Delta^B(Omega_{-eta}^Z) <= Delta_best^{spinless}` when `T^B > 0`.
 * `isl_main_of_lower`: the sandwich for `C = B`, every `eta >= 0`, with attainment.  The statement for
-  `C = Abar`, `0 <= eta < 1/2` (continuation `spinEvalWider` on the lattice) is not yet formalised.
+  `C = Abar`, `0 <= eta < 1/2` (continuation `spinEvalWider` on the lattice) is `isl_main_Abar_of_lower`
+  (`SpinZWider`); `isl:finite`(a) is `isl_finite_a_of_lower` (`SpinZFinite`).
 -/
 
 @[expose] public section
@@ -112,7 +113,7 @@ all large `c` (`n = c - 1`, `a = n/12`):
 `n/Lambda_V + (A_opt - eps) n^{1/3} <= Delta^{Abar}(Omega_0^Z) <= Delta^B(Omega_{-eta}^Z) <=
 Delta_best^{spinless}(c) <= n/Lambda_V + A_opt n^{1/3} + C_+`, and `T^B` is the greatest gap of a
 crossing measure on `Omega_{-eta}^Z(tau)`, attained by a swap-invariant measure.  The `Abar`,
-`eta < 1/2` middle term and the unitarity-cone corollary are not yet formalised. -/
+`eta < 1/2` middle term is `isl_main_Abar_of_lower` (`SpinZWider`). -/
 theorem isl_main_of_lower (hL : SpinZLowerBound) {η : ℝ} (hη : 0 ≤ η) :
     ∃ Cp : ℝ, ∀ ε : ℝ, 0 < ε → ∃ c₀ : ℝ, ∀ c : ℝ, c₀ ≤ c →
       (c - 1) / lambdaV + (Aopt - ε) * (c - 1) ^ ((1 : ℝ) / 3) ≤ spinDeltaInt c ∧
