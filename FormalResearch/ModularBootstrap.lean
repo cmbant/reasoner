@@ -1156,6 +1156,16 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZH8Kernel
 public import FormalResearch.ModularBootstrap.Spin.SpinZH8Holo
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
+public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
+public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceSing
+public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceHigh
+public import FormalResearch.ModularBootstrap.Spin.SpinZDominance
+public import FormalResearch.ModularBootstrap.Spin.SpinZNarainTheta
+public import FormalResearch.ModularBootstrap.Spin.SpinZNarainNorm
+public import FormalResearch.ModularBootstrap.Spin.SpinZNarainCSing
+public import FormalResearch.ModularBootstrap.Spin.SpinZNarainMeasure
+public import FormalResearch.ModularBootstrap.Spin.SpinZNarainDensity
+public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceNarain
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
