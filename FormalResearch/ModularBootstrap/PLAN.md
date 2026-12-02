@@ -82,7 +82,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    halving, `five_term_upper_vir_uncond` with `spinDSD`, `int_obstr_b`). Verified 2026-12-02: `cheb2d_explicit` (`Spin/SpinCheb2D`) concludes the full `IntegerMomentMatching2D` (finite family of points in `[-1,1]^2`,
    integer weights `>= 1`, all moments through bi-degree `(M,M)`) from integer total mass and `W_0 >= 32 N^6 sqrt N`; the TeX proves that floor
    uniformly in the shells, so the filtered-floor branch (the sentence "dominates the filtered floor" and "or, for large `a`") was
-   redundant. QIprojects branch `agents/p2-review-fixes` (unmerged) deletes both and cites `int:cheb2d-explicit` in the INT-7 dependency
+   redundant. QIprojects branch `agents/p2-review-fixes` deletes both and cites `int:cheb2d-explicit` in the INT-7 dependency
    annotation and the supplement overview. `int:cheb2d` stays: the TeX proof of `int:cheb2d-explicit` reuses its construction, not its floor
    (Lean proves the explicit one directly; the filtered `int:cheb2d` is not formalised and is not needed).
 4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** The one headline consumer of FIVE-W is `pmix:liminf`, and
@@ -712,22 +712,15 @@ Unconditional, pinned axioms. "Scope" is the Lean statement's scope, sometimes s
 ### 5.2 Paper findings
 
 Open (wording or hypotheses the Lean records; no stated result found false):
-- `pmix:crossing` (PM.3(b)) asserts `|h_0(-alpha)| <= 2` as a consequence of FW-M; Lean takes it as a hypothesis.
-- Proposition T(v): Lean has the lower cutoff `s > -xi_*/eps`, which the paper omits.
-- `cts:dth0` is stated in polar form `|b_x|^{1/2} exp(i Dtheta_0)`; the paper's `arg` is the continuous determination, which
-  exceeds `pi` once `psi > pi/3` (the principal `arg` would differ).
-- The class `H_adm` needs only `|H| = O(|1+z^2|^{-(1-eps)})` for the Cauchy step (the paper's `a_infty > 1/2` is stronger; the
-  minimum is unchanged); `comb_regularisation` holds for every `eps` in `(0,1)` with constant `25 alpha_C` (the paper states
-  `eps < 1/2`); the Lean route builds `G` with the explicit `R^{-1/2}` factor, avoiding the paper's claim that `R` is outer; the
-  uniqueness sentence of Lemma C3(2) is needed only for existence of `G_outer` in the datum's form.
-- W-T2w at `w > 1`: the multiplier hooks `1 <= R <= K_b`, `R <= 1 + C'/c'` (`bumpComb_ofReal`) are explicit in Lean and implicit
-  in the paper; the statements also carry `0 < eta_*`, and `int Psi_g` is defined as `-g_vac/(2 pi)`.
-- *`cts:rosc-uncond` (1) cites `ctl:pass2`, which follows it:* (1)'s good-circle clause is proved by C7b, input after C7 in
-  `constant_term_lower_log.tex`; no circularity (C7b uses only `ctl:dyadic`, the chart and FS.2), but the order reads oddly.
+- `H_adm` (`constant_term_slit_strip.tex`, `cts:s4`): the Cauchy step needs only `|H| = O(|1+z^2|^{-(1-eps)})` (the paper's `a_infty > 1/2` is
+  stronger; the minimum is unchanged); `comb_regularisation` holds for every `eps` in `(0,1)` with constant `25 alpha_C` (the paper states
+  `eps < 1/2`). Left: the paper's `eps < 1/2` proof of `ctu:J-quad` uses `|m_eps|^4 in [1,2]` and argument bounds valid only there, and the class
+  definition feeds the finiteness of `J` and the slope rigidity; Lean's route (`||m_eps||^2 <= 2/eps`) is different, so neither is a one-line strengthening.
+  The uniqueness sentence of Lemma C3(2) is needed only for existence of `G_outer` in the datum's form.
 - `ut:T2`/`pmix:rigidity`: since the 2026-11-29 audit the proofs of `pmix:rigidity`(c) and `int:hb-reserve` use two-zero designs only
   (real-cardinal pairings; direct reserve proof); the `(m_0, m_0-1)` HB taper and general `m` are off the headline paths (W-T2w, PM-T).
 
-Resolved in the TeX (kept so they are not re-raised): the proof of `pmix:rigidity`(b) now spells out the uniform `D_2` transfer through `pmix:rebase`(b) and the positive-mass argument (attaining measure at `B_n`, counter-sequence), and Step 5 says the exclusion tests come from `ds:E`(b) (infimum of strictly feasible thresholds); `int:cont-spin` cites only `int:cheb2d-explicit` (QIprojects `agents/p2-review-fixes`, unmerged, 2026-12-02); `thm:spinless-expansion` and `thm:fixed-weight-expansion` now state the lower remainder `-C_- c'^{-1}` as `cts:lower-main`, `cts:transfer` and `ctu:main` do (QIprojects `65fc9f075`; Lean's lower half had it already; the main-text display keeps the weaker `O(c'^{-1} log c')`);
+Resolved in the TeX (kept so they are not re-raised): `pmix:crossing`(b): `|h_0(-alpha)| <= 2` was already derived in FW-M(3) (`|B| <= 1` on `|Im b| <= 1/2` by `cmb:K1`(a), `|sech^2(pi b/2)| = cos^{-2}(pi y/2) <= 2` on `b = iy`, `y <= 1/2`; Lean's `RampedSource` does the same); PM.3(b)'s proof now spells the two factors out (Lean keeps it as the hypothesis `hb` of `comb_term_le`, discharged in `k7_src`); Proposition T states that `Phi_j` lives on the window `s > -xi_*/eps_j` and is extended by `0` (the Lean cutoff `Ioi (-xiStar c'^{2/3})`); `cts:dth0` says `arg` is the continuous determination (`-> pi/4` at `x = xi_*`; `3 psi` exceeds `pi` once `psi > pi/3`); the Lemma C3(2) step "`R` is outer" is justified by a Herglotz point-mass argument (so the outer claim stays; Lean's `R^{-1/2}` route is an alternative); Theorem T2's proof names the bump hooks `1 <= R_bump <= C_p`, `R_bump <= 1 + C'/c'` (`bumpComb_ofReal`); `cts:rosc-uncond`(1) says `ctl:pass2` is proved later and is independent of (2)-(4) (all QIprojects `agents/p2-review-fixes` `c4a090700`, 2026-12-02; no stated result changed, no CORRECTIONS line); the proof of `pmix:rigidity`(b) now spells out the uniform `D_2` transfer through `pmix:rebase`(b) and the positive-mass argument (attaining measure at `B_n`, counter-sequence), and Step 5 says the exclusion tests come from `ds:E`(b) (infimum of strictly feasible thresholds); `int:cont-spin` cites only `int:cheb2d-explicit` (QIprojects `agents/p2-review-fixes`, 2026-12-02); `thm:spinless-expansion` and `thm:fixed-weight-expansion` now state the lower remainder `-C_- c'^{-1}` as `cts:lower-main`, `cts:transfer` and `ctu:main` do (QIprojects `65fc9f075`; Lean's lower half had it already; the main-text display keeps the weaker `O(c'^{-1} log c')`);
   `cts:airy-sum-zero` proof now runs over the true zeros `b_k`; the C11 (3)
 proof no longer claims K7 "applies verbatim" (it uses the decay bound of the five-piece deformation, `fwM_of_decay` and the vacuum
 identity); `bl:norm` now states the interior condition (`s(T_j)` bounded above), which Lean's `T_j <= Delta_{c'}(-K)` encodes;
