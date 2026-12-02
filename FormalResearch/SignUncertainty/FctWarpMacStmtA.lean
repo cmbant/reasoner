@@ -42,7 +42,7 @@ lemma sqrt2pi_eq {c : ℝ} (hc : 0 < c) :
     rw [mul_pow, h2]; field_simp
   rw [this, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
 
-set_option maxHeartbeats 6400000 in
+set_option maxHeartbeats 800000 in
 theorem macStmtAK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
     (h : FctWarpSolveStmtK kind K4) (hNcB : FctNcBoundsStmtK kind h) (hMain : FctWarpMainStmtK kind h) :
     ∃ C c₀ sa : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ 0 < sa ∧ sa ≤ 1 / 10 ∧
