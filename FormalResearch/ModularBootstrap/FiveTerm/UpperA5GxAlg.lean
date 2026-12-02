@@ -9,6 +9,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.VirasoroDatum
 public import FormalResearch.ModularBootstrap.FiveTerm.DefectIdentity
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Height
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBandTarget
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCombAmpPos
 
 /-! # A5 step (3.2a): the exact algebra of `G_x - T`
 
@@ -29,31 +30,13 @@ open UpperDesign UpperA5WindowDensity UpperA5ModelJac UpperA5WindowJ32 UpperA5Wi
   UpperE1 UpperE2 UpperE3 OuterStrip FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped
   FormalResearch.ModularBootstrap.Upper.Comb
 
-/-- `combAmp > 0` for `x > ξ_*` (the same proof as `combAmp_pos'`, copied to avoid importing the E6 chain). -/
-theorem combAmp_pos' {δ x : ℝ} (hx : xiStar < x) : 0 < UpperDesign.combAmp δ x := by
-  have hy := OuterStrip.yOfX_mem hx
-  have hmem : Complex.I * (yOfX x : ℂ) ∈ closure halfDisc \ singPts := by
-    obtain ⟨h0, h1⟩ := hy
-    refine ⟨mem_closure_halfDisc (by simp [abs_of_pos h0, h1.le]) (by simp), ?_⟩
-    rw [mem_singPts_iff]
-    rintro (h | h | h)
-    · have := congrArg Complex.im h; simp at this; linarith
-    · have := congrArg Complex.im h; simp at this; linarith
-    · have := congrArg Complex.re h; simp at this
-  have h1 : 0 < ‖fDelta Gout δ (Complex.I * (yOfX x : ℂ))‖ :=
-    norm_pos_iff.mpr (fDelta_ne_zero gout_outerDatum_g1Out hmem)
-  have h2 : 0 < (TXi x) ^ (-(3 / 2) : ℝ) :=
-    Real.rpow_pos_of_pos (by rw [FormalResearch.ModularBootstrap.FiveTerm.TXi_eq hx]; have := hy.1; positivity) _
-  unfold UpperDesign.combAmp
-  positivity
-
 /-- `G_x = a (combAmp R) Θ - a (C_sub c^{-1/3} J_main)`, exactly. -/
 theorem gx_split (P : CutoffParams) {c x : ℝ} (hx : xiStar < x) (hv : 0 < kappaComb * sigmaHat P c x) :
     Gx P c x = windowCardyDensity c x * (UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x) *
         (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) * (kappaComb * sigmaHat P c x)))) -
       windowCardyDensity c x * (CsubUp x * c ^ (-(1 / 3) : ℝ) *
         windowJ32Main (kappaComb * sigmaHat P c x) (tauReg P c (aOfX x))) := by
-  have h := qSub_mul_combAmp P c x (combAmp_pos' (δ := delta P c) hx).ne'
+  have h := qSub_mul_combAmp P c x (combAmp_pos (δ := delta P c) hx).ne'
   unfold Gx Yx windowJ32Main
   simp only [hv, ite_true]
   linear_combination (-windowCardyDensity c x) * h
@@ -117,7 +100,7 @@ theorem gx_sub_T (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x)
   have hxp : 0 < x := xiStar_pos.trans hx
   have hRd := (UpperE1.Rdel_facts (δ := delta P c) hx hδ0 hδ1).1
   have hk : 0 ≤ UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x :=
-    mul_nonneg (combAmp_pos' (δ := delta P c) hx).le hRd.le
+    mul_nonneg (combAmp_pos (δ := delta P c) hx).le hRd.le
   have hΘ' : 0 ≤ 1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) * (kappaComb * sigmaHat P c x))) := by
     refine sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr ?_))
     have : 0 ≤ (2 : ℝ) ^ (2 / 3 : ℝ) := by positivity

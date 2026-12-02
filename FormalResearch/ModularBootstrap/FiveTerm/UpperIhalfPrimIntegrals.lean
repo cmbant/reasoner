@@ -19,9 +19,10 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 
 open FormalResearch.Special UpperDesign
 
-private noncomputable def aiTail (t : ℝ) : ℝ := ∫ s in Ioi t, airyAi s
+/-- The Airy tail `∫_t^∞ Ai`. -/
+noncomputable def aiTail (t : ℝ) : ℝ := ∫ s in Ioi t, airyAi s
 
-private lemma aiTail_integrable_bound :
+lemma aiTail_integrable_bound :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ t, IntegrableOn airyAi (Ioi t) ∧ |aiTail t| ≤ K * Real.exp (-(2 / 3) * t) := by
   obtain ⟨C, hC, hA⟩ := abs_airyAi_le_exp
   refine ⟨C * (3 / 2), by positivity, fun t => ?_⟩
@@ -39,7 +40,7 @@ lemma integrableOn_airyAi_tail (t : ℝ) : IntegrableOn airyAi (Ioi t) :=
   let ⟨_, _, h⟩ := aiTail_integrable_bound
   (h t).1
 
-private lemma aiTail_eq (t : ℝ) : aiTail t = aiTail 0 - ∫ x in (0 : ℝ)..t, airyAi x := by
+lemma aiTail_eq (t : ℝ) : aiTail t = aiTail 0 - ∫ x in (0 : ℝ)..t, airyAi x := by
   rcases le_total 0 t with ht | ht
   · exact (eq_sub_of_add_eq (by
       have h := integral_Ioi_sub_Ioi (integrableOn_airyAi_tail 0) ht
@@ -50,7 +51,7 @@ private lemma aiTail_eq (t : ℝ) : aiTail t = aiTail 0 - ∫ x in (0 : ℝ)..t,
     change aiTail t - aiTail 0 = _ at h
     linarith only [h]
 
-private lemma aiTail_continuous : Continuous aiTail := by
+lemma aiTail_continuous : Continuous aiTail := by
   rw [show aiTail = _ from funext aiTail_eq]
   exact continuous_const.sub
     (continuous_iff_continuousAt.mpr fun t =>
@@ -74,7 +75,8 @@ lemma continuous_airyPrimC : Continuous airyPrimC := by
   exact ((continuous_id.min continuous_const).sub (continuous_id.mul aiTail_continuous)).sub
     (continuous_iff_continuousAt.mpr fun t => (hasDerivAt_airyAi' t).continuousAt)
 
-private lemma airyPrimB_exp_bound :
+/-- `|airyPrimB t| ≤ K e^{-(2/3) t}` on all of `ℝ`. -/
+lemma airyPrimB_abs_le_exp_all :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ t : ℝ, |airyPrimB t| ≤ K * Real.exp (-(2 / 3) * t) := by
   obtain ⟨K, hK, h⟩ := aiTail_integrable_bound
   refine ⟨1 + K, by positivity, fun t => ?_⟩
@@ -90,7 +92,7 @@ private lemma airyPrimB_exp_bound :
 lemma integrableOn_airyLaplaceWeight_mul_airyPrimB {p τ : ℝ}
     (hp : -1 < p) (hτ : -(2 / 3 : ℝ) < τ) (X : ℝ) :
     IntegrableOn (fun s => airyLaplaceWeight p τ s * airyPrimB (s - X)) (Ioi 0) := by
-  obtain ⟨K, _, hK⟩ := airyPrimB_exp_bound
+  obtain ⟨K, _, hK⟩ := airyPrimB_abs_le_exp_all
   refine integrableOn_airyLaplaceWeight_mul (a := 2 / 3)
     (airyPrimB_measurable.comp (measurable_id.sub_const X)) hp
     (by linarith only [hτ]) (K := K * Real.exp (2 / 3 * X)) (fun s _ => ?_)
@@ -105,7 +107,7 @@ theorem hasDerivAt_pprim {τ : ℝ} (v : ℝ) (hτ : -(2 / 3 : ℝ) < τ) :
       (-(∫ s in Ioi (0 : ℝ), airyLaplaceWeight (1 / 2) τ s *
         airyPrimB (s - 2 ^ (2 / 3 : ℝ) * v))) τ := by
   let X := (2 : ℝ) ^ (2 / 3 : ℝ) * v
-  obtain ⟨K, hK0, hK⟩ := airyPrimB_exp_bound
+  obtain ⟨K, hK0, hK⟩ := airyPrimB_abs_le_exp_all
   have h := hasDerivAt_integral_airyLaplaceWeight_mul
     (f := fun s => airyPrimB (s - X)) (τ := τ) (p := -(1 / 2)) (a := 2 / 3)
     (K := K * Real.exp (2 / 3 * X))

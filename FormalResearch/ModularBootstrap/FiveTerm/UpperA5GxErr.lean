@@ -258,7 +258,7 @@ theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : 
     set τx : ℝ := tauReg P c (aOfX x) with hτx
     have hK0n : 0 ≤ K0 := by
       have := cd_nonneg hc0 (xiStar_pos.trans hxξ)
-      have h2 := (combAmp_pos' (δ := delta P c) hxξ).le
+      have h2 := (combAmp_pos (δ := delta P c) hxξ).le
       have h3 := (UpperE1.Rdel_facts (δ := delta P c) hxξ hδ0 hδ1).1.le
       positivity
     obtain ⟨hΘ0, hΘ1, hΘy⟩ := one_sub_exp_le (y := β * τx * v x) (by positivity)

@@ -221,6 +221,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorAll
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6SmallK
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6EpsComb
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCombAmpPos
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TwoPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TwoAll
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Final
