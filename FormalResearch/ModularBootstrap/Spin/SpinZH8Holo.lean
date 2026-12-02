@@ -204,4 +204,70 @@ theorem spinZ_H8_strip {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ :
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.spinZ_H8_strip
 
+/-- `cosSqrt` commutes with complex conjugation: `cosSqrt(conj z) = conj(cosSqrt z)` (`cos` has real Taylor
+coefficients, `Complex.cos_conj`). -/
+lemma cosSqrt_conj (z : ℂ) : cosSqrt (starRingEnd ℂ z) = starRingEnd ℂ (cosSqrt z) := by
+  obtain ⟨r, hr⟩ : ∃ r : ℂ, r ^ 2 = z := ⟨z ^ ((2 : ℂ)⁻¹), Complex.cpow_ofNat_inv_pow _ 2⟩
+  rw [← hr, map_pow, cosSqrt_sq, cosSqrt_sq, Complex.cos_conj]
+
+/-- `chiC` at real `t` commutes with conjugation of `A` (`C_c(A,t) = cos((4 pi/c) sqrt(A t))` with real `c`, `t`). -/
+lemma chiC_conj_real (c : ℝ) (A : ℂ) (t : ℝ) :
+    chiC c (starRingEnd ℂ A) (t : ℂ) = starRingEnd ℂ (chiC c A (t : ℂ)) := by
+  rw [chiC_eq_cosSqrt, chiC_eq_cosSqrt, ← cosSqrt_conj]
+  congr 1
+  simp only [map_mul, map_pow, Complex.conj_ofReal]
+
+/-- `h8K` commutes with conjugation of `b` (`K_N` depends on `b` through `2 a b^2 + k`, with real `a`, `s`). -/
+lemma h8K_conj (a : ℝ) (N k : ℕ) (s : ℝ) (b : ℂ) :
+    h8K a N k s (starRingEnd ℂ b) = starRingEnd ℂ (h8K a N k s b) := by
+  unfold h8K
+  have e1 : 2 * (a : ℂ) * (starRingEnd ℂ b) ^ 2 + (k : ℂ) =
+      starRingEnd ℂ (2 * (a : ℂ) * b ^ 2 + (k : ℂ)) := by
+    simp only [map_add, map_mul, map_pow, Complex.conj_ofReal, map_natCast, map_ofNat]
+  have e2 : 2 * (a : ℂ) * (starRingEnd ℂ b) ^ 2 + (k : ℂ) + (N : ℂ) =
+      starRingEnd ℂ (2 * (a : ℂ) * b ^ 2 + (k : ℂ) + (N : ℂ)) := by
+    simp only [map_add, map_mul, map_pow, Complex.conj_ofReal, map_natCast, map_ofNat]
+  rw [map_sub, e2, e1, chiC_conj_real, chiC_conj_real]
+
+/-- The Fourier integrand commutes with conjugation of `b` for real `Phi`. -/
+lemma h8Integrand_conj (a : ℝ) (Φ : ℝ × ℝ → ℝ) (N M j : ℕ) (b : ℂ) (p : ℝ × ℝ) :
+    h8Integrand a Φ N M j (starRingEnd ℂ b) p = starRingEnd ℂ (h8Integrand a Φ N M j b p) := by
+  simp only [h8Integrand, map_mul, map_sub, Complex.conj_ofReal, h8K_conj]
+
+/-- **Real symmetry of `H^{(8,N,M)}_{Phi,j}` (route 2.1d, `spinnotes:L0b`(2)).** For real `Phi`,
+`h8F(conj b) = conj(h8F b)` for every `b`. -/
+theorem h8F_conj (a : ℝ) (Φ : ℝ × ℝ → ℝ) (N M j : ℕ) (b : ℂ) :
+    h8F a Φ N M j (starRingEnd ℂ b) = starRingEnd ℂ (h8F a Φ N M j b) := by
+  unfold h8F
+  simp only [h8Integrand_conj]
+  rw [integral_conj, map_neg]
+
+/-- **Continuity of `H^{(8,N,M)}_{Phi,j}` on the closed strip (route 2.1d).** For `Phi` in the test class,
+`N >= 1`, `a >= 2`, `h8F` is continuous on `{b : |Im b| <= 1/2}`: the integrand is dominated there
+(`h8Integrand_norm_le`) by an integrable function of `p` and is continuous in `b`, so
+`continuousOn_of_dominated` applies. -/
+theorem h8F_continuousOn_strip {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ) {N : ℕ}
+    (hN : 1 ≤ N) (M j : ℕ) :
+    ContinuousOn (h8F a Φ N M j) {b : ℂ | |b.im| ≤ 1 / 2} := by
+  unfold h8F
+  refine ContinuousOn.neg ?_
+  refine continuousOn_of_dominated
+    (F := fun (b : ℂ) (p : ℝ × ℝ) => h8Integrand a Φ N M j b p)
+    (bound := fun p : ℝ × ℝ => 2 * ((4 * a + 8 * π ^ 2) * N) ^ 2 * (|Φ p| * spinV1 a p.1 * spinV1 a p.2))
+    ?_ ?_ (hΦ.int_M2.const_mul (2 * ((4 * a + 8 * π ^ 2) * N) ^ 2)) ?_
+  · intro b _
+    exact (h8Integrand_continuous_param hΦ.cont N M j b).aestronglyMeasurable
+  · intro b hb
+    exact Filter.Eventually.of_forall fun p => h8Integrand_norm_le ha N M j hN hb p
+  · exact Filter.Eventually.of_forall fun p =>
+      (h8Integrand_differentiable a Φ N M j p).continuous.continuousOn
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.h8F_conj' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.h8F_conj
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.h8F_continuousOn_strip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.h8F_continuousOn_strip
+
 end FormalResearch.ModularBootstrap.Spin.SpinZ
