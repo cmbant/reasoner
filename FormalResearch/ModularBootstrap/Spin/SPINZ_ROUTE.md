@@ -59,6 +59,14 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
   object; its non-vacuum spectral measure `mu_ref = nu_V + B_eff + sigma_err` on `Omega_0^Z`; the eight-term pairing identity
   `eq:L3`; the Kloosterman bounds `eq:L6`, `eq:L7`; dominance `eq:L11`, `eq:L12`, pointwise bound `eq:L16`, `|sigma_err|`
   elimination `eq:L17`, `eq:L18`.  Numerical constants (`e^{-0.80 a}`, `1.958`) are analytic.
+* **Part A, run 7 (proved, axioms `[propext, Classical.choice, Quot.sound]`)**: generic `FormalResearch/NumberTheory/Kloosterman` (`kloo c m J` via `ZMod.stdAddChar` over `(ZMod c)^x`;
+  `norm_kloo_le` `|S| <= c`, `kloo_add_mul_of_dvd` `c | N => S(m + N k, J; c) = S(m, J; c)`, same in `J`); `Spin/SpinZDensity` (`betaK`, `chiS` = `K_N^{(c)}(beta_k(b); u)`, `deltaC`,
+  **`rhoC`** = `eq:L4` for `c : PNat`, **`norm_deltaC_le`** = `eq:F-common`, `norm_rhoC_le` crude bound `8 min(2, 8 pi^2 M E/c^2) e^{Z/c}/sqrt(E^2-J^2)` for every `c`);
+  `SpinZDensityFactor` (**`rhoC_factor`** = `eq:L5`, `c | N`); `SpinZDensityL6` (**`norm_rhoC_le_L6`** = `eq:L6`, **`norm_rhoC_le_F10`** = `eq:F10`; `c <= 3`, `c | N`, `N >= 1`);
+  `SpinZDensityF11` (**`rhoC_tail_two_le`** = `eq:F11` with the factor `M`, `summable_norm_rhoC`, `rhoTot = sum_c rhoC`); `SpinZDensityL7` (**`rhoC_tail_four_le`** = `eq:L7` with
+  explicit `C_0 = 3200 pi^2/3`, `a >= 1`, `M >= 1`); `SpinZVirasoroD` (`Da`, `D0`, `rhoV` = `eq:L10`; `Da_le`, `Da_lower` (`c_6 = (1-e^{-1})^2/2`, `a >= 2`), `Da_gt_quad`,
+  `rhoV_pos`, `rhoV_ge`: `rho_V >= D_a D_a/sqrt` when `max(t_L,t_R) >= 1`); `SpinZNarainIntervals` (`narain_intervals_disjoint`, first claim of `spinnotes:L2`(1)).
+  Open in Part A: `eq:F20`/`rho_{sigma,>=2}`, Narain weights `B_eff`, `eq:L14`, `eq:L15`, `(1,0)` fibre, dominance `eq:L11`/`eq:L12`, `L.0b`, `L.3`.
 * Suggested route: prove the pairing directly on `L_odd` (finite sums of Hermite products) where `P[.]` reduces to a convergent
   explicit sum, then 2.1e.  Needs a Lean Poincare-series layer (first target: `c = 1` term and the `c >= 2` tail estimate `eq:L7`).
 

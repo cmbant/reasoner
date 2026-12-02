@@ -466,6 +466,9 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
   `eq:H20`, by Fourier inversion); `SpinZBromwichSeries` (**`bromwich_series`** = `eq:H8` for summable `m`); design note `Spin/SPINZ_POINCARE_DESIGN.md` (route 2.2 split into Part A explicit
   densities/estimates and Part B identification; 2.1b, 2.1d independent of 2.2). Open in 2.3e: `eq:H9`, `eq:H13`, `eq:H15`, `eq:H18`, `sup_m |H^{(8)}| < infinity`. *Next:* Part A of the design note (Kloosterman
   definition, densities `rho^{(c)}`, `eq:F10`-`eq:L12`), then `eq:H9`/`eq:H13`.
+- *Run 7 (Part A, in progress):* `NumberTheory/Kloosterman` (`kloo`, `|S| <= c`, periodicity), `SpinZDensity` (`rhoC` = `eq:L4`, `eq:F-common`), `SpinZDensityFactor` (`eq:L5`), `SpinZDensityL6` (`eq:L6`, `eq:F10`),
+  `SpinZDensityF11` (`eq:F11`, summability), `SpinZDensityL7` (`eq:L7`, `C_0 = 3200 pi^2/3`), `SpinZVirasoroD` (`D_a` bounds, `rho_V > 0`, `rho_V >= D_a D_a/sqrt`), `SpinZNarainIntervals` (disjoint intervals of `eq:L8`).
+  Remaining Part A: `eq:F20`, Narain weights/`B_eff`, `eq:L14`/`L15`, dominance `eq:L11`/`L12`, then `L.0b`, `L.3`.
 - Needs SPIN-S4 (done), SPIN-D (done).
 
 **INT-T, rest** (headline 1; L, about 5.1k done). `int:cheb` is **done** at the paper's floor `640 N^2` (`cheb_filtered`, `corr_filtered`, `Integrality/{FejerKernel,FilteredKernel,CorrFiltered,ChebFiltered}`), so `int:main`'s polynomial prefactor can use the quadratic floor. Remaining: `int:sonine` and `int:repair` for real `w >= 1` (Lean has
