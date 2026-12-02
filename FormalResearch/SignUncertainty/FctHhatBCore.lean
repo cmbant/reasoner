@@ -31,7 +31,7 @@ open FormalResearch.SignUncertainty.CtOsc
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **The sharp `ĥ` regime-B phase integral**: uses `hhatLeftB_sharp` (`c^{-9/5}`) and the local exponential
 decay `e^{-(π/4) s}` of `hhatMacAmp` on `[s/2, ∞)` in `saddle_piece_abs_loc`. -/
 theorem hhatBCore_sharp {K4 τa : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) :
