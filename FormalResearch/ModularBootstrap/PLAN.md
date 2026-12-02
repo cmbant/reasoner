@@ -29,6 +29,28 @@ Still open on that path: the exact first atom `b = c_0^*` of `sr:single-level` (
 Paragraphs marked *proposal* come from external reviews (2026-12-01, 2026-12-02); each was checked against the source as stated (the
 second against the TeX and the Lean source, no build), none is a decision, and its "Check" sentence names what is still unverified.
 
+0. **FIVE-U packaging (S; independent audit 2026-12-02 of reasoner `710b81bf`, QIprojects `9b9dbb3f`).** The audit found no mismatch
+   between `spinless_expansion` and `thm:spinless-expansion` (coefficients, both error orders, `c = c'`, `E4cAll` discharged, the
+   shift-source route preserving the problem, the infimum arguments with non-empty, bounded-below sets). Its proposals, each checked
+   against the source:
+   (a) *Build record.* No `.lean` file changed between `80d61662` and `cdb7a564`; the umbrella `FormalResearch.ModularBootstrap` built
+   successfully at `80d61662` with the three FIVE-U guards in it. Add a small audit module importing `UpperFiveTermVir` and
+   `Crossing.MehlerOddMoment` with `#print axioms` guards on `five_term_upper_vir_uncond`, `spinless_expansion`,
+   `theorem_fwC_le_T_V_unconditional`, and record its build log.
+   (b) *Paper-facing statement.* `P5 n` for the five-term expression; `∃ Cm Cp n₀, 0 < Cm ∧ 0 < Cp ∧ 24 ≤ n₀ ∧ ∀ n ≥ n₀,
+   -Cm/n ≤ Delta_best n - P5 n ∧ Delta_best n - P5 n ≤ Cp/n * log n`, from `spinless_expansion` by `max 1`, `max 24`.
+   (c) *Spectral conclusion* (the physics statement): every admissible Virasoro spectrum at `n/12` has a state with
+   `n/12 + t_i < P5 n + (Cp + 1)/n * log n`, by contradiction with `theorem_fwC_le_T_V_unconditional` (the `+1` gives the strict
+   margin; equality at the infimum alone does not exclude). `Delta_best c = c/12 + T_V c` by definition (`Crossing/Setup`), so this is a
+   few lines.
+   (d) *Physical-`c` re-expansion* (the `c`-centred sentence of `thm:spinless-expansion` and the second display of `cts:lower-main`):
+   with `n = c - 1`, constant term `c0Star - 1/lambdaV`, `c^{-2/3}` coefficient `d2Star - Aopt/3`, errors unchanged in order
+   (`(1-1/c)^{1/3}`, `(1-1/c)^{-1/3}`, `(1-1/c)^{-2/3}` expansions with explicit remainders). Moves `thm:spinless-expansion` and
+   `cts:lower-main` from partial to done once (d) is stated.
+   (e) *Stale docstrings.* `UpperMainInputs.lean` still calls its fields "open TeX lemmas" (lines 16, 36, 63, 77); `FIVEU_DESIGN.md`
+   lines 384-404 list `E4cAll` clauses as open (proved: `UpperE4cAll.e4cAll`). Optional: factor the strictly feasible witness out of
+   `sharp_upper_of_family` (threshold `T > 0`, `n/12 + T <= P5 n + Cp/n log n`), the consumer content of `(gp:U)`.
+   Size: (a)-(c), (e) about 200 lines; (d) about 300 lines; all Haiku-sized.
 1. **`sd:R` concentration clause (S).** Third review (source-checked against the declarations, no build). All inputs are in Lean;
    state the clause in `Spin/SpinDAssembly` after `spinDR` (the TeX proof is already in `spinning_dual.tex`). With `n = c - 1`,
    `prob = virasoroProblem`, `eta = T_V(n) - tau`:
