@@ -1134,6 +1134,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZMultiplierCauchy
 public import FormalResearch.ModularBootstrap.Spin.SpinZSeriesInversion
 public import FormalResearch.ModularBootstrap.Spin.SpinZMultiplierInverse
 public import FormalResearch.ModularBootstrap.Spin.SpinZMultiplierFamily
+public import FormalResearch.ModularBootstrap.Spin.SpinZMultiplierSummable
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
