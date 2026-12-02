@@ -85,7 +85,7 @@ lemma hhat_ratio_tail {c s μ R' Ms Mt cs cst Evt q pf nrm S1 S2 CA : ℝ} (hc0 
     _ ≤ _ := by
         gcongr
 
-set_option maxHeartbeats 6400000 in
+set_option maxHeartbeats 800000 in
 /-- **The `ĥ` saddle modulus against the datum, regime B**: for `τ_a ≤ s ≤ 2c^{1/4}` with `R̃(s) = L`, `u = L - θ₁⁻/c`,
 `(π|C_Ai|/4) c^{-1/2} √(2π/(c R̃'(s))) ‖hhatMacAmp(s)‖ ≤ (1 + K_η (1+s)²/c) c⁻¹ e^{v(τ₀(u))} I_osc^{ĥ,D}(u)`. -/
 theorem hhatRatioB {K4 τa : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) (hτa : 0 < τa) :
