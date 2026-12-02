@@ -43,14 +43,13 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
 
 ### 2.1 Test-class and pairing infrastructure (L.0a, L.0b)
 * 2.1a `spinnotes:L0a`(1) weak Mehler continuity on `Abar`: **EX** `spinDV` (`sd:V`, `Spin/SpinD3V`).
-* 2.1b `spinnotes:L0a`(2) `M_2`-density of odd Laguerre sums `L_odd` (hence of `B`) in `Abar`: **NEW (M)**.  Hahn-Banach on the
+* 2.1b `spinnotes:L0a`(2) `M_2`-density of odd Laguerre sums `L_odd` (hence of `B`) in `Abar`: **BLOCKED, not started (run 7)**: no `L^1`-dual representation and no Hahn-Banach density criterion in this Mathlib (checked: `MeasureTheory` has no `L1.dual`), and `phi_m` is not yet an `L^2` basis in Lean; plan unchanged: Hahn-Banach on the
       dual `(Abar, M_2)^*` (`ell(Phi) = iint Phi h V (x) V`, `h in L^inf`, `D_4`-invariant) + `A_r Phi in closure(L_odd)` (Lemma FW-A
       Abel bound `M_2[phi_m (x) phi_n] <= C (m+1)^{1/4}(n+1)^{1/4} theta^{-m-n}`; check `FW-A` in Lean) + 2.1a.
       Statement: `forall Phi in Abar, forall eps > 0, exists Psi in L_odd, M_2[Phi - Psi] < eps` (`SpinTestClass a`, `a >= 2`).
 * 2.1c `spinnotes:L0b`(1) lattice trace `M[Phi] := int_{Omega_0^Z} |Phi| d(nu_V + B_eff) <= C_a M_2[Phi]`: **NEW (L)** (needs `nu_V`,
       `B_eff` of 2.2; Gaussian-smoothing decomposition `Phi = Phi *_{r_L} phi_R + E_R`; `spinS23`, `spinS24`, `spinS21` are EX).
-* 2.1d `spinnotes:L0b`(2) strip holomorphy of the 8-point differences `H^{(8,N,M)}_{Phi,j}`: **NEW (M)** (Morera + `V_1` bounds;
-      `spinS24` EX supplies sub-bistrip holomorphy).
+* 2.1d `spinnotes:L0b`(2) strip holomorphy of the 8-point differences `H^{(8,N,M)}_{Phi,j}`: **DONE (run 7)**: `Spin/SpinZH8Kernel` (`h8K_norm_le_V1`: `\|K_N(b,k;s)\| <= (4a+8pi^2) N V_1(s)` on `\|Im b\| <= 1/2`; `cosSqrt` entire; square-root lemma `exists_sq_root_im_le`) and `Spin/SpinZH8Holo` (`spinZ_H8_strip`): the Fourier form `h8F = -int Phi [K K - K K]` of `H^{(8,N,M)}_{Phi,j}` is holomorphic on `\|Im b\| < 1/2` (dominated differentiation and the Cauchy estimate, not Morera), bounded by `2(4a+8pi^2)^2 N^2 M_2` on the closed strip, and even. Not formalised: continuity on the closed strip, real symmetry, and the identification of `h8F` with the eq:L2 shift form (the `Phi-hat = -Phi` step is used as the definition). `spinS24` is not used. Needs no 2.2 (checked: the L.0b(2) proof uses only `Phi-hat = -Phi`, eq:F9 and the `V_1` bounds).
 * 2.1e `spinnotes:L0b`(3) Poincare pairing and signed-reference pairing `int Phi d mu_ref = -Phi_vac` on all of `Abar`: **NEW (M)**
       by `M_2`-continuity from `L_odd` given 2.1b-2.1d and 2.2.
 
@@ -92,8 +91,7 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
        `eq:H15`, slit `L^1` bound `eq:H18`: **PARTLY DONE** (run 6).  Done: the chiral Laplace identity (`SpinZChiralLaplace` `integral_chiC_sq_gaussian`), the chiral Bromwich
        identity `eq:H20` (`SpinZBromwichChiral` `bromwich_chiral`, by Fourier inversion; `chiC` = `C_1(A,t) = cos(4 pi sqrt(A t))`), `eq:H8` for every summable coefficient sequence
        (`SpinZBromwichSeries` `bromwich_series`: `pi sqrt(2t) (1/(2 pi i)) int z^{-1/2} e^{2 pi t z - 2 pi S/z} M(q)(1-q) dz = sum_n m_n (C_1(S+n,t) - C_1(S+n+1,t))`, `S = 2 a w^2 + k`,
-       dominated by the `n`-uniform bound `|I_n| <= K (1+|y|)^{-3/2}`), the kernel shift bound `eq:F9` (`SpinZChiralKernel` `norm_chiC_sub_le`).  **OPEN:** `eq:H9` (contour closing:
-       `int f_0 = 0` for `f_0 = O(|z|^{-3/2})` holomorphic on `Re z > 0`, via Mathlib's rectangle Cauchy theorem), `eq:H10`/`eq:H11` (exact algebra, `ring`/`field_simp`, S), `eq:H13`
+       dominated by the `n`-uniform bound `|I_n| <= K (1+|y|)^{-3/2}`), the kernel shift bound `eq:F9` (`SpinZChiralKernel` `norm_chiC_sub_le`).  **DONE (run 7)**: `eq:H9` (`Spin/SpinZBromwichSubtract`, `bromwich_subtracted`, for every `t > 0`: the paper's "small `t_L`" restriction is not needed, since `|e^{2 pi t z}| = e^{2 pi t c}` on the line; proof by `bromwich_series` minus the zero-mean contour lemma `SpinZBromwichZeroMean` `integral_bromG_line_eq_zero`, Cauchy on `[c,X] x [-X,X]`). `eq:H10` (`Spin/SpinZBromwichAlgebra`: `eqH10_re`, `eqH10_cancel_of_sq`). **OPEN:** `eq:H11` (reduces to `eq:H10` and `(v sin theta + p cos theta)^2 = R^2 sin^2(theta - theta*)`, not formalised), `eq:H13`
        (cases A/B, **L**; needs `E_raw` as a `sSup`, `H9`), `eq:H15`, `eq:H18` (both need the Part A densities and dominance `eq:L11`/`eq:F29` of route 2.2, see `SPINZ_POINCARE_DESIGN.md`).
        `sup_m |H^{(8)}_{Phi,m}(b)| < infinity` for fixed `b` needs `eq:L11`-type input too (or, for `Phi in L_odd`, a direct bound) and is open.
 * 2.3f `isl:H2`(1) `F_*(b) = 2 arcsin(sinh(pi b))/b`, `Re F_* > 0`, `d_0 = 4.3552...` (`eq:H26`), dual lower bound `eq:H27`: **NEW (M)**
