@@ -112,18 +112,18 @@ theorem ident_pt (P : CutoffParams) {Qt : ℝ → ℝ} {ρ : ℝ} (H : ChartHyp 
   congr 1
   field_simp
 
-/-- **Step 1 of the structural route.**  For `δ ≤ M s` (`s = λ/κ`) and `M s W ≤ τ₁` there is a global `C²` profile `Q` with the exact
-defect identity on `(0, W]` and the `defect_pointwise` bounds (`s' = M s`). -/
-theorem Q_defect (M : ℝ) (hM : 1 ≤ M) :
+/-- **Step 1 of the structural route.**  For any scale `s' ≥ max(s, δ)` (`s = λ/κ`) with `L s' ≤ 1/2` and `s' W ≤ τ₁` there is a
+global `C²` profile `Q` with the exact defect identity on `(0, W]` and the `defect_pointwise` bounds.  (`L, τ₁` are absolute.) -/
+theorem Q_defect :
     ∃ L τ1 : ℝ, 1 ≤ L ∧ 0 < τ1 ∧ τ1 ≤ 1 ∧ ∀ (P : CutoffParams) {c : ℝ}, 0 < c → 0 < delta P c → delta P c ≤ 1 / 4 →
-      delta P c ≤ M * (lam c / kappaComb) → L * (M * (lam c / kappaComb)) ≤ 1 / 2 →
-      ∀ W : ℝ, 0 ≤ W → M * (lam c / kappaComb) * W ≤ τ1 →
+      ∀ s' : ℝ, lam c / kappaComb ≤ s' → delta P c ≤ s' → L * s' ≤ 1 / 2 →
+      ∀ W : ℝ, 0 ≤ W → s' * W ≤ τ1 →
       ∃ Q : ℝ → ℝ, ContDiff ℝ 2 Q ∧
-        (∀ w ∈ Icc (0 : ℝ) W, |deriv (deriv Q) w| ≤ 55 * L ^ 2 * (M * (lam c / kappaComb)) ^ 2) ∧
+        (∀ w ∈ Icc (0 : ℝ) W, |deriv (deriv Q) w| ≤ 55 * L ^ 2 * (s') ^ 2) ∧
         (∀ w ∈ Icc (0 : ℝ) W, |Q w - Q 0 - deriv Q 0 * w| ≤
-          30 * L ^ 3 * (M * (lam c / kappaComb)) ^ 2 * w + 15 * L ^ 3 * delta P c * (M * (lam c / kappaComb)) * w ^ 2) ∧
-        |Q 0| ≤ 4 * L ^ 3 * (M * (lam c / kappaComb)) ∧
-        |deriv Q 0| ≤ 15 * L ^ 3 * (M * (lam c / kappaComb)) ^ 2 ∧
+          30 * L ^ 3 * s' ^ 2 * w + 15 * L ^ 3 * delta P c * s' * w ^ 2) ∧
+        |Q 0| ≤ 4 * L ^ 3 * s' ∧
+        |deriv Q 0| ≤ 15 * L ^ 3 * (s') ^ 2 ∧
         ∀ a : ℝ, ∀ w ∈ Ioc (0 : ℝ) W,
           windowCombWeight P c (langerTauInv (lam c / kappaComb * w)) *
               (a * w ^ (-(3 / 2) : ℝ) + a * |airyZero 1| * w ^ (-(5 / 2) : ℝ)) -
@@ -145,15 +145,13 @@ theorem Q_defect (M : ℝ) (hM : 1 ≤ M) :
   have hz0 : 0 ≤ z := abs_nonneg _
   set L : ℝ := LG + z * LX + LU + z with hL
   have hL1 : 1 ≤ L := by nlinarith only [hLG1, mul_nonneg hz0 (by linarith : (0:ℝ) ≤ LX), hLU1, hz0]
-  refine ⟨L, τ1, hL1, hτ1pos, min_le_left _ _, fun P c hc hδ0 hδ1 hδM hLs W hW hsW => ?_⟩
+  refine ⟨L, τ1, hL1, hτ1pos, min_le_left _ _, fun P c hc hδ0 hδ1 s' hss' hδM hLs W hW hsW => ?_⟩
   have hκ : 0 < kappaComb := by unfold kappaComb; positivity
   have hl : 0 < lam c := by unfold lam lambdaComb; exact Real.rpow_pos_of_pos (mul_pos kTip_pos hc) _
   set s : ℝ := lam c / kappaComb with hs
   have hs0 : 0 < s := div_pos hl hκ
   set δ : ℝ := delta P c with hδ
-  set s' : ℝ := M * s with hs'
-  have hss' : s ≤ s' := by nlinarith only [hM, hs0]
-  have hs'0 : 0 < s' := by positivity
+  have hs'0 : 0 < s' := lt_of_lt_of_le hs0 hss'
   have hsW1 : s * W ≤ τ1 := le_trans (mul_le_mul_of_nonneg_right hss' hW) hsW
   have hsWρ : s * W < ρ := lt_of_le_of_lt hsW1 hτ1ρ
   have hsW1' : s' * W ≤ 1 := hsW.trans (min_le_left _ _)
