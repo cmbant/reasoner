@@ -33,17 +33,21 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
-/-- **`(fct:F-38-bnd)`** (`fct:splitting` (1); named input): for `c ≥ c₀`, `ε = ±1`, uniformly in `y ∈ ℝ` and `σ ∈ [5/16, 7/16]`,
-`|F(σ+iy)| ≤ C c⁻¹/log(2+|y|)`, where `F = Φ_c - 1 = fctFint` for the chosen zero pair of `fct:warp-asymp` (1). -/
-def FctDescentStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop :=
-  ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 →
-    ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤ C * c⁻¹ / Real.log (2 + |y|)
-
-/-- **`(fct:F-38-bnd)` for the kernel `kind`, zero functions `L1, α`** (`FctDescentStmt` is the star case with `L1 = fctWarpL1 h`):
+/-- **`(fct:F-38-bnd)` for the kernel `kind`, zero functions `L1, α`** (`FctDescentStmtK kind h` is the case `L1 = fctWarpL1K kind h`):
 `|F(σ+iy)| ≤ C c⁻¹/log(2+|y|)` on `5/16 ≤ σ ≤ 7/16` for the signs `kindEps kind`. -/
 def FctDescentStmtP (kind : StripKernelChoice) (K4 : ℝ) (L1 α : ℝ → ℝ → ℝ) : Prop :=
   ∃ C c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 →
     ‖fctFintK kind K4 ε c (L1 ε c) (α ε c) ((σ : ℂ) + y * Complex.I)‖ ≤ C * c⁻¹ / Real.log (2 + |y|)
+
+/-- **`(fct:F-38-bnd)` for the kernel `kind`** (`fct:splitting` (1); named input): for `c ≥ c₀`, `ε ∈ kindEps kind`, uniformly in
+`y ∈ ℝ` and `σ ∈ [5/16, 7/16]`, `|F(σ+iy)| ≤ C c⁻¹/log(2+|y|)`, where `F = Φ_c - 1 = fctFintK` for the chosen zero pair of
+`fct:warp-asymp` (1). -/
+def FctDescentStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
+  FctDescentStmtP kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h)
+
+/-- **`(fct:F-38-bnd)`**, the star case `FctDescentStmtK .star`. -/
+def FctDescentStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop :=
+  FctDescentStmtK StripKernelChoice.star h
 
 /-- A lower bound `‖σ + iy‖ ≥ (3/16)(1+|y|)` for `σ ≥ 3/8`. -/
 lemma norm_line_ge {σ : ℝ} (hσ : 3 / 8 ≤ σ) (y : ℝ) : 3 / 16 * (1 + |y|) ≤ ‖(σ : ℂ) + y * Complex.I‖ := by

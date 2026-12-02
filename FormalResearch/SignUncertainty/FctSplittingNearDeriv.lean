@@ -28,7 +28,7 @@ Class: proved from `FctDescentStmt` (named input).
 
 open Set Filter Topology Metric MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -272,26 +272,27 @@ private lemma fctQ1_left_near_deriv :
       _ ≤ 1024 := by norm_num
   exact hol_cubic_imag_deriv hUo hM3 hMB
 
-private lemma fctCauchy_left_near_deriv {K4 ε c L1 α B : ℝ} (hc : 0 < c)
-    (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip) (hB : 0 ≤ B)
-    (hF : ∀ y : ℝ, ‖fctFint K4 ε c L1 α (((7 / 16 : ℝ) : ℂ) + y * Complex.I)‖ ≤ B) :
+/-- Kind-indexed form of `fctCauchy_left_near_deriv` (star: `fctCauchy_left_near_deriv`). -/
+private lemma fctCauchy_left_near_derivK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α B : ℝ} (hc : 0 < c)
+    (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip) (hB : 0 ≤ B)
+    (hF : ∀ y : ℝ, ‖(fctFintK kind) K4 ε c L1 α (((7 / 16 : ℝ) : ℂ) + y * Complex.I)‖ ≤ B) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ τ : ℝ, |τ| ≤ 1 →
-      ‖deriv (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) τ‖ ≤ M * |τ| ^ 2 ∧
-        ‖deriv (deriv (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I))) τ‖ ≤ M * |τ| := by
+      ‖deriv (fun t : ℝ => (fctCauchyK kind) K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) τ‖ ≤ M * |τ| ^ 2 ∧
+        ‖deriv (deriv (fun t : ℝ => (fctCauchyK kind) K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I))) τ‖ ≤ M * |τ| := by
   set U : Set ℂ := {ζ : ℂ | |ζ.re| < 3 / 8}
   have hUo : IsOpen U := isOpen_lt (continuous_abs.comp Complex.continuous_re) continuous_const
-  have hhol : DifferentiableOn ℂ (fctCauchy K4 ε c L1 α (7 / 16)) U :=
-    fctCauchy_differentiableOn hc hDc (by norm_num) le_rfl hF hUo fun w (hw : |w.re| < 3 / 8) => by
+  have hhol : DifferentiableOn ℂ ((fctCauchyK kind) K4 ε c L1 α (7 / 16)) U :=
+    (fctCauchy_differentiableOnK kind) hc hDc (by norm_num) le_rfl hF hUo fun w (hw : |w.re| < 3 / 8) => by
       have ha := abs_lt.mp hw
       exact ⟨by linarith, by linarith⟩
-  obtain ⟨K3, hK30, hK3⟩ := fctCauchy_norm_le_cubic (σ := 7 / 16) (by norm_num) le_rfl
+  obtain ⟨K3, hK30, hK3⟩ := fctCauchy_norm_le_cubicK kind (σ := 7 / 16) (by norm_num) le_rfl
   obtain ⟨K1, hK10, hK1⟩ := fctKsp_div_le_unif (σ := 7 / 16) (by norm_num) le_rfl
     (R := 3 / 2) (m := 3 / 4) (δ := 3 / 16) (by norm_num) (by norm_num) (by norm_num)
   set K_int := (1 / (2 * π)) * K1 * ∫ y : ℝ, 1 / (1 + |y|) ^ 2
-  have hM3 : ∀ ζ : ℂ, ‖ζ‖ ≤ 1 / 4 → ‖fctCauchy K4 ε c L1 α (7 / 16) ζ‖ ≤ (K3 * B) * ‖ζ‖ ^ 3 :=
+  have hM3 : ∀ ζ : ℂ, ‖ζ‖ ≤ 1 / 4 → ‖(fctCauchyK kind) K4 ε c L1 α (7 / 16) ζ‖ ≤ (K3 * B) * ‖ζ‖ ^ 3 :=
     fun ζ hζ => hK3 K4 ε c L1 α B hB hF ζ hζ
   have hMB : ∀ ζ : ℂ, |ζ.re| ≤ 1 / 4 → |ζ.im| ≤ 5 / 4 →
-      ‖fctCauchy K4 ε c L1 α (7 / 16) ζ‖ ≤ K_int * B := fun ζ hre him => by
+      ‖(fctCauchyK kind) K4 ε c L1 α (7 / 16) ζ‖ ≤ K_int * B := fun ζ hre him => by
     have hζ : ‖ζ‖ ≤ 3 / 2 := by linarith [Complex.norm_le_abs_re_add_abs_im ζ]
     have h1 : 3 / 4 ≤ ‖ζ + 1‖ := by
       have := Complex.abs_re_le_norm (ζ + 1)
@@ -300,43 +301,52 @@ private lemma fctCauchy_left_near_deriv {K4 ε c L1 α B : ℝ} (hc : 0 < c)
     have h2 : 3 / 16 ≤ |ζ.re - 7 / 16| := by
       rw [abs_of_nonpos (by linarith [(abs_le.mp hre).2])]
       linarith [(abs_le.mp hre).2]
-    unfold fctCauchy
+    unfold fctCauchyK
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-    have hint : ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α (7 / 16) ζ y‖ ≤
+    have hint : ‖∫ y : ℝ, (fctCauchyIntegrandK kind) K4 ε c L1 α (7 / 16) ζ y‖ ≤
         ∫ y : ℝ, K1 * B * (1 / (1 + |y|) ^ 2) := by
       refine norm_integral_le_of_norm_le (integrable_inv_one_add_abs_sq.const_mul (K1 * B))
         (Filter.Eventually.of_forall fun y => ?_)
-      unfold fctCauchyIntegrand
+      unfold fctCauchyIntegrandK
       rw [mul_div_right_comm, norm_mul]
       calc _ ≤ (K1 / (1 + |y|) ^ 2) * B := mul_le_mul (hK1 ζ hζ h1 h2 y) (hF y) (norm_nonneg _) (by positivity)
         _ = _ := by ring
     rw [integral_const_mul] at hint
-    calc 1 / (2 * π) * ‖∫ y : ℝ, fctCauchyIntegrand K4 ε c L1 α (7 / 16) ζ y‖
+    calc 1 / (2 * π) * ‖∫ y : ℝ, (fctCauchyIntegrandK kind) K4 ε c L1 α (7 / 16) ζ y‖
         ≤ 1 / (2 * π) * (K1 * B * ∫ y : ℝ, 1 / (1 + |y|) ^ 2) := by gcongr
       _ = K_int * B := by ring
   exact hol_cubic_imag_deriv hhol hM3 hMB
 
-private lemma fctPhiHat_left_pos_near {K4 ε c L1 α : ℝ} {MΦ MC MQ : ℝ} {Nc β : ℂ}
-    (hSplit : ∀ t : ℝ, fctPhiHatAt K4 ε c L1 α ((t : ℂ) * Complex.I) =
-      Nc⁻¹ * fctPhiC K4 ε c L1 α ((t : ℂ) * Complex.I) +
-        (-(Nc⁻¹ * fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) +
+private lemma fctCauchy_left_near_deriv {K4 ε c L1 α B : ℝ} (hc : 0 < c)
+    (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip) (hB : 0 ≤ B)
+    (hF : ∀ y : ℝ, ‖fctFint K4 ε c L1 α (((7 / 16 : ℝ) : ℂ) + y * Complex.I)‖ ≤ B) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ τ : ℝ, |τ| ≤ 1 →
+      ‖deriv (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) τ‖ ≤ M * |τ| ^ 2 ∧
+        ‖deriv (deriv (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I))) τ‖ ≤ M * |τ| :=
+  fctCauchy_left_near_derivK StripKernelChoice.star hc hDc hB hF
+
+/-- Kind-indexed form of `fctPhiHat_left_pos_near` (star: `fctPhiHat_left_pos_near`). -/
+private lemma fctPhiHat_left_pos_nearK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α : ℝ} {MΦ MC MQ : ℝ} {Nc β : ℂ}
+    (hSplit : ∀ t : ℝ, (fctPhiHatAtK kind) K4 ε c L1 α ((t : ℂ) * Complex.I) =
+      Nc⁻¹ * (fctPhiCK kind) K4 ε c L1 α ((t : ℂ) * Complex.I) +
+        (-(Nc⁻¹ * (fctCauchyK kind) K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) +
           β * fctQ1 ((t : ℂ) * Complex.I)))
-    (hΦ : EJOn (Ioo (0 : ℝ) (3 / 2)) (fun t => fctPhiC K4 ε c L1 α ((t : ℂ) * Complex.I)) 3 0 0 MΦ)
-    (hC_cd : ContDiff ℝ 2 (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)))
+    (hΦ : EJOn (Ioo (0 : ℝ) (3 / 2)) (fun t => (fctPhiCK kind) K4 ε c L1 α ((t : ℂ) * Complex.I)) 3 0 0 MΦ)
+    (hC_cd : ContDiff ℝ 2 (fun t : ℝ => (fctCauchyK kind) K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)))
     (hC : ∀ τ : ℝ, |τ| ≤ 1 →
-      ‖deriv (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) τ‖ ≤ MC * |τ| ^ 2 ∧
-        ‖deriv (deriv (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I))) τ‖ ≤ MC * |τ|)
+      ‖deriv (fun t : ℝ => (fctCauchyK kind) K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) τ‖ ≤ MC * |τ| ^ 2 ∧
+        ‖deriv (deriv (fun t : ℝ => (fctCauchyK kind) K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I))) τ‖ ≤ MC * |τ|)
     (hQ_cd : ContDiff ℝ 2 (fun t : ℝ => fctQ1 ((t : ℂ) * Complex.I)))
     (hQ : ∀ τ : ℝ, |τ| ≤ 1 →
       ‖deriv (fun t : ℝ => fctQ1 ((t : ℂ) * Complex.I)) τ‖ ≤ MQ * |τ| ^ 2 ∧
         ‖deriv (deriv (fun t : ℝ => fctQ1 ((t : ℂ) * Complex.I))) τ‖ ≤ MQ * |τ|)
     {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) :
-    ‖deriv (fun t : ℝ => fctPhiHatAt K4 ε c L1 α ((t : ℂ) * Complex.I)) τ‖ ≤
+    ‖deriv (fun t : ℝ => (fctPhiHatAtK kind) K4 ε c L1 α ((t : ℂ) * Complex.I)) τ‖ ≤
         (‖Nc⁻¹‖ * (4 * MΦ + MC) + ‖β‖ * MQ) * τ ^ 2 ∧
-      ‖deriv (deriv (fun t : ℝ => fctPhiHatAt K4 ε c L1 α ((t : ℂ) * Complex.I))) τ‖ ≤
+      ‖deriv (deriv (fun t : ℝ => (fctPhiHatAtK kind) K4 ε c L1 α ((t : ℂ) * Complex.I))) τ‖ ≤
         (‖Nc⁻¹‖ * (4 * MΦ + MC) + ‖β‖ * MQ) * τ := by
-  set φ1 : ℝ → ℂ := fun t => fctPhiC K4 ε c L1 α ((t : ℂ) * Complex.I)
-  set φ2 : ℝ → ℂ := fun t => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)
+  set φ1 : ℝ → ℂ := fun t => (fctPhiCK kind) K4 ε c L1 α ((t : ℂ) * Complex.I)
+  set φ2 : ℝ → ℂ := fun t => (fctCauchyK kind) K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)
   set φ3 : ℝ → ℂ := fun t => fctQ1 ((t : ℂ) * Complex.I)
   have h1c : ContDiffOn ℝ 2 φ1 {t : ℝ | t ≠ 0} := hΦ.c2
   have h2c : ContDiffOn ℝ 2 φ2 {t : ℝ | t ≠ 0} := hC_cd.contDiffOn
@@ -347,9 +357,9 @@ private lemma fctPhiHat_left_pos_near {K4 ε c L1 α : ℝ} {MΦ MC MQ : ℝ} {N
      ((hg.deriv_of_isOpen isOpen_ne (by norm_num) : ContDiffOn ℝ 1 (deriv g) _).differentiableOn
         (by norm_num) t ht).differentiableAt (isOpen_ne.mem_nhds ht)⟩
   have hform1 : ∀ t : ℝ, t ≠ 0 →
-      deriv (fun s : ℝ => fctPhiHatAt K4 ε c L1 α ((s : ℂ) * Complex.I)) t =
+      deriv (fun s : ℝ => (fctPhiHatAtK kind) K4 ε c L1 α ((s : ℂ) * Complex.I)) t =
         Nc⁻¹ * deriv φ1 t + (-(Nc⁻¹ * deriv φ2 t) + β * deriv φ3 t) := fun t ht => by
-    have hev : (fun s : ℝ => fctPhiHatAt K4 ε c L1 α ((s : ℂ) * Complex.I)) =
+    have hev : (fun s : ℝ => (fctPhiHatAtK kind) K4 ε c L1 α ((s : ℂ) * Complex.I)) =
         fun s : ℝ => Nc⁻¹ * φ1 s + (-(Nc⁻¹ * φ2 s) + β * φ3 s) := funext hSplit
     rw [hev]
     have h1 := (hd_on φ1 h1c t ht).1.hasDerivAt.const_mul Nc⁻¹
@@ -357,9 +367,9 @@ private lemma fctPhiHat_left_pos_near {K4 ε c L1 α : ℝ} {MΦ MC MQ : ℝ} {N
     have h3 := (hd_on φ3 h3c t ht).1.hasDerivAt.const_mul β
     exact (h1.add (h2.add h3)).deriv
   have hform2 :
-      deriv (deriv (fun s : ℝ => fctPhiHatAt K4 ε c L1 α ((s : ℂ) * Complex.I))) τ =
+      deriv (deriv (fun s : ℝ => (fctPhiHatAtK kind) K4 ε c L1 α ((s : ℂ) * Complex.I))) τ =
         Nc⁻¹ * deriv (deriv φ1) τ + (-(Nc⁻¹ * deriv (deriv φ2) τ) + β * deriv (deriv φ3) τ) := by
-    have hev : deriv (fun s : ℝ => fctPhiHatAt K4 ε c L1 α ((s : ℂ) * Complex.I)) =ᶠ[𝓝 τ]
+    have hev : deriv (fun s : ℝ => (fctPhiHatAtK kind) K4 ε c L1 α ((s : ℂ) * Complex.I)) =ᶠ[𝓝 τ]
         fun t : ℝ => Nc⁻¹ * deriv φ1 t + (-(Nc⁻¹ * deriv φ2 t) + β * deriv φ3 t) :=
       Filter.eventually_of_mem (isOpen_ne.mem_nhds hτ0.ne') hform1
     rw [hev.deriv_eq]
@@ -413,6 +423,27 @@ private lemma fctPhiHat_left_pos_near {K4 ε c L1 α : ℝ} {MΦ MC MQ : ℝ} {N
               (mul_le_mul_of_nonneg_left hQ2 (norm_nonneg _)))
       _ = _ := by ring
 
+private lemma fctPhiHat_left_pos_near {K4 ε c L1 α : ℝ} {MΦ MC MQ : ℝ} {Nc β : ℂ}
+    (hSplit : ∀ t : ℝ, fctPhiHatAt K4 ε c L1 α ((t : ℂ) * Complex.I) =
+      Nc⁻¹ * fctPhiC K4 ε c L1 α ((t : ℂ) * Complex.I) +
+        (-(Nc⁻¹ * fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) +
+          β * fctQ1 ((t : ℂ) * Complex.I)))
+    (hΦ : EJOn (Ioo (0 : ℝ) (3 / 2)) (fun t => fctPhiC K4 ε c L1 α ((t : ℂ) * Complex.I)) 3 0 0 MΦ)
+    (hC_cd : ContDiff ℝ 2 (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)))
+    (hC : ∀ τ : ℝ, |τ| ≤ 1 →
+      ‖deriv (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) τ‖ ≤ MC * |τ| ^ 2 ∧
+        ‖deriv (deriv (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I))) τ‖ ≤ MC * |τ|)
+    (hQ_cd : ContDiff ℝ 2 (fun t : ℝ => fctQ1 ((t : ℂ) * Complex.I)))
+    (hQ : ∀ τ : ℝ, |τ| ≤ 1 →
+      ‖deriv (fun t : ℝ => fctQ1 ((t : ℂ) * Complex.I)) τ‖ ≤ MQ * |τ| ^ 2 ∧
+        ‖deriv (deriv (fun t : ℝ => fctQ1 ((t : ℂ) * Complex.I))) τ‖ ≤ MQ * |τ|)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) :
+    ‖deriv (fun t : ℝ => fctPhiHatAt K4 ε c L1 α ((t : ℂ) * Complex.I)) τ‖ ≤
+        (‖Nc⁻¹‖ * (4 * MΦ + MC) + ‖β‖ * MQ) * τ ^ 2 ∧
+      ‖deriv (deriv (fun t : ℝ => fctPhiHatAt K4 ε c L1 α ((t : ℂ) * Complex.I))) τ‖ ≤
+        (‖Nc⁻¹‖ * (4 * MΦ + MC) + ‖β‖ * MQ) * τ :=
+  fctPhiHat_left_pos_nearK StripKernelChoice.star hSplit hΦ hC_cd hC hQ_cd hQ hτ0 hτ1
+
 private lemma conj_neg_hasDerivAt {g : ℝ → ℂ} {t : ℝ} (hg : DifferentiableAt ℝ g (-t)) :
     HasDerivAt (fun s => Complex.conjCLE (g (-s))) (-(Complex.conjCLE (deriv g (-t)))) t := by
   have h1 := hg.hasDerivAt.scomp t (hasDerivAt_neg t)
@@ -420,18 +451,17 @@ private lemma conj_neg_hasDerivAt {g : ℝ → ℂ} {t : ℝ} (hg : Differentiab
   refine h2.congr_deriv ?_
   simp [map_neg]
 
-/-- **`fct:splitting` (3), `(fct:Psi-edge)` (`left_near_deriv`)**: for `c ≥ c₀`, `ε = ±1`,
-and `0 < |τ| ≤ 1`, `‖∂_τ^j Φ̂_c(iτ)‖ ≤ M |τ|^{3-j}` (`j = 1, 2`). Proved from `FctDescentStmt`. -/
-theorem fctPhiHat_left_near_deriv {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
-    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+/-- Kind-indexed form of `fctPhiHat_left_near_deriv` (star: `fctPhiHat_left_near_deriv`). -/
+theorem fctPhiHat_left_near_derivK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) {h : (FctWarpSolveStmtK kind) K4} (hD : (FctDescentStmtK kind) h) :
+    ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
       ∃ M : ℝ, 0 ≤ M ∧ ∀ τ : ℝ, τ ≠ 0 → |τ| ≤ 1 →
-        ‖deriv (fun t : ℝ => fctPhiHat h ε c ((t : ℂ) * Complex.I)) τ‖ ≤ M * |τ| ^ 2 ∧
-          ‖deriv (deriv (fun t : ℝ => fctPhiHat h ε c ((t : ℂ) * Complex.I))) τ‖ ≤ M * |τ| := by
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨c0D, hcD⟩ := fctDcomp_compData hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
-  obtain ⟨c0s, B, hSetup⟩ := fctSplitting_setup hK4 hD
-  obtain ⟨c0c, hc0c⟩ := fctPhiHat_conj hK4 hD
-  obtain ⟨c0c2, hc2⟩ := fctPhiHat_left_c2 hK4 hD
+        ‖deriv (fun t : ℝ => (fctPhiHatK kind) h ε c ((t : ℂ) * Complex.I)) τ‖ ≤ M * |τ| ^ 2 ∧
+          ‖deriv (deriv (fun t : ℝ => (fctPhiHatK kind) h ε c ((t : ℂ) * Complex.I))) τ‖ ≤ M * |τ| := by
+  obtain ⟨Cz, cz, hz⟩ := fctWarpZeroK_of_solve kind h
+  obtain ⟨c0D, hcD⟩ := (fctDcomp_compDataK kind) hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
+  obtain ⟨c0s, B, hSetup⟩ := (fctSplitting_setupK kind) hK4 hD
+  obtain ⟨c0c, hc0c⟩ := (fctPhiHat_conjK kind) hK4 hD
+  obtain ⟨c0c2, hc2⟩ := fctPhiHat_left_c2K kind hK4 h hD
   refine ⟨max c0D (max c0s (max c0c c0c2)), fun ε c hε hc => ?_⟩
   have hDD := hcD ε c hε ((le_max_left _ _).trans hc)
   obtain ⟨hcpos, hDh, hDc, hDb, hF, hDconj⟩ :=
@@ -439,18 +469,18 @@ theorem fctPhiHat_left_near_deriv {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveS
   have hconj := hc0c ε c hε ((le_max_left _ _).trans (le_max_right _ _) |>.trans (le_max_right _ _) |>.trans hc)
   have hc2' := hc2 ε c hε ((le_max_right _ _).trans (le_max_right _ _) |>.trans (le_max_right _ _) |>.trans hc)
   obtain ⟨P, _, hEnv⟩ := hDD.env
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
-  set Nc := fctNcC K4 ε c L1 α
-  obtain ⟨MΦ, hΦ_ej⟩ := fctPhiC_near_ejOn (ε := ε) (L1 := L1) hcpos hDc hDb hDconj hEnv
+  set L1 := (fctWarpL1K kind) h ε c
+  set α := (fctWarpAlphaK kind) h ε c
+  set Nc := (fctNcCK kind) K4 ε c L1 α
+  obtain ⟨MΦ, hΦ_ej⟩ := fctPhiC_near_ejOnK kind (ε := ε) (L1 := L1) hcpos hDc hDb hDconj hEnv
   have hBnn : 0 ≤ B := (norm_nonneg _).trans (hF (7 / 16) 0 (by norm_num) le_rfl)
-  obtain ⟨MC, hMCnn, hMC⟩ := fctCauchy_left_near_deriv (K4 := K4) (ε := ε) (L1 := L1) (α := α)
+  obtain ⟨MC, hMCnn, hMC⟩ := fctCauchy_left_near_derivK kind (K4 := K4) (ε := ε) (L1 := L1) (α := α)
     hcpos hDc hBnn fun y => hF (7 / 16) y (by norm_num) le_rfl
   obtain ⟨MQ, hMQnn, hMQ⟩ := fctQ1_left_near_deriv
   have hUo : IsOpen {ζ : ℂ | |ζ.re| < 3 / 8} :=
     isOpen_lt (continuous_abs.comp Complex.continuous_re) continuous_const
-  have hC_cd : ContDiff ℝ 2 (fun t : ℝ => fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) := by
-    have hhol := fctCauchy_differentiableOn hcpos hDc (by norm_num) le_rfl
+  have hC_cd : ContDiff ℝ 2 (fun t : ℝ => (fctCauchyK kind) K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) := by
+    have hhol := (fctCauchy_differentiableOnK kind) hcpos hDc (by norm_num) le_rfl
       (fun y => hF (7 / 16) y (by norm_num) le_rfl) hUo
       fun w (hw : |w.re| < 3 / 8) => ⟨by linarith [(abs_lt.mp hw).1], by linarith [(abs_lt.mp hw).2]⟩
     rw [← contDiffOn_univ]
@@ -469,24 +499,24 @@ theorem fctPhiHat_left_near_deriv {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveS
     exact (hhol.contDiffOn hUo |>.restrict_scalars ℝ).comp
       (Complex.ofRealCLM.contDiff.mul contDiff_const).contDiffOn
       fun t _ => by show |((t : ℂ) * Complex.I).re| < 3 / 8; simp
-  have hSplit : ∀ t : ℝ, fctPhiHatAt K4 ε c L1 α ((t : ℂ) * Complex.I) =
-      Nc⁻¹ * fctPhiC K4 ε c L1 α ((t : ℂ) * Complex.I) +
-        (-(Nc⁻¹ * fctCauchy K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) +
-          fctBetaC K4 ε c L1 α * fctQ1 ((t : ℂ) * Complex.I)) := fun t => by
-    rw [fctPhiHatAt_left_eq_add_tail, fctLeftTail]; ring
-  set M := ‖Nc⁻¹‖ * (4 * MΦ + MC) + ‖fctBetaC K4 ε c L1 α‖ * MQ
+  have hSplit : ∀ t : ℝ, (fctPhiHatAtK kind) K4 ε c L1 α ((t : ℂ) * Complex.I) =
+      Nc⁻¹ * (fctPhiCK kind) K4 ε c L1 α ((t : ℂ) * Complex.I) +
+        (-(Nc⁻¹ * (fctCauchyK kind) K4 ε c L1 α (7 / 16) ((t : ℂ) * Complex.I)) +
+          (fctBetaCK kind) K4 ε c L1 α * fctQ1 ((t : ℂ) * Complex.I)) := fun t => by
+    rw [fctPhiHatAt_left_eq_add_tailK kind]; unfold fctLeftTailK; ring
+  set M := ‖Nc⁻¹‖ * (4 * MΦ + MC) + ‖(fctBetaCK kind) K4 ε c L1 α‖ * MQ
   have hMnn : 0 ≤ M := by have := hΦ_ej.hM; positivity
   refine ⟨M, hMnn, fun τ hτ hτ1 => ?_⟩
   rcases lt_or_gt_of_ne hτ with hlt | hgt
-  · set φ : ℝ → ℂ := fun t => fctPhiHat h ε c ((t : ℂ) * Complex.I)
+  · set φ : ℝ → ℂ := fun t => (fctPhiHatK kind) h ε c ((t : ℂ) * Complex.I)
     have hneg_pos : 0 < -τ := by linarith
     have hneg_le : -τ ≤ 1 := by linarith [(abs_le.mp hτ1).1]
-    have hpos := fctPhiHat_left_pos_near hSplit hΦ_ej hC_cd hMC hQ_cd hMQ hneg_pos hneg_le
+    have hpos := (fctPhiHat_left_pos_nearK kind) hSplit hΦ_ej hC_cd hMC hQ_cd hMQ hneg_pos hneg_le
     have hφ_neg_eq : ∀ t : ℝ, φ t = Complex.conjCLE (φ (-t)) := fun t => by
       have hc := hconj (((-t : ℝ) : ℂ) * Complex.I) ⟨by simp, by simp⟩
       have harg : starRingEnd ℂ (((-t : ℝ) : ℂ) * Complex.I) = (t : ℂ) * Complex.I := by
         apply Complex.ext <;> simp
-      change fctPhiHat h ε c ((t : ℂ) * Complex.I) = _
+      change (fctPhiHatK kind) h ε c ((t : ℂ) * Complex.I) = _
       rw [← harg, hc]; rfl
     have hev_fn : (fun s => Complex.conjCLE (φ (-s))) = φ := funext fun s => (hφ_neg_eq s).symm
     have hd1 : deriv φ τ = -(Complex.conjCLE (deriv φ (-τ))) := by
@@ -520,7 +550,24 @@ theorem fctPhiHat_left_near_deriv {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveS
     rw [habs, h1n, h2n]
     exact hpos
   · rw [abs_of_pos hgt]
-    exact fctPhiHat_left_pos_near hSplit hΦ_ej hC_cd hMC hQ_cd hMQ hgt (by rwa [abs_of_pos hgt] at hτ1)
+    exact (fctPhiHat_left_pos_nearK kind) hSplit hΦ_ej hC_cd hMC hQ_cd hMQ hgt (by rwa [abs_of_pos hgt] at hτ1)
+
+/-- **`fct:splitting` (3), `(fct:Psi-edge)` (`left_near_deriv`)**: for `c ≥ c₀`, `ε = ±1`,
+and `0 < |τ| ≤ 1`, `‖∂_τ^j Φ̂_c(iτ)‖ ≤ M |τ|^{3-j}` (`j = 1, 2`). Proved from `FctDescentStmt`. -/
+theorem fctPhiHat_left_near_deriv {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
+    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∃ M : ℝ, 0 ≤ M ∧ ∀ τ : ℝ, τ ≠ 0 → |τ| ≤ 1 →
+        ‖deriv (fun t : ℝ => fctPhiHat h ε c ((t : ℂ) * Complex.I)) τ‖ ≤ M * |τ| ^ 2 ∧
+          ‖deriv (deriv (fun t : ℝ => fctPhiHat h ε c ((t : ℂ) * Complex.I))) τ‖ ≤ M * |τ| :=
+  by
+  obtain ⟨c₀, hc₀⟩ := fctPhiHat_left_near_derivK StripKernelChoice.star hK4 (h := h) hD
+  refine ⟨c₀, fun ε c hε hc => ?_⟩
+  obtain ⟨M, hM, hb⟩ := hc₀ ε c hε hc
+  exact ⟨M, hM, hb⟩
+
+/-- info: 'FormalResearch.SignUncertainty.fctPhiHat_left_near_derivK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctPhiHat_left_near_derivK
 
 /-- info: 'FormalResearch.SignUncertainty.fctPhiHat_left_near_deriv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

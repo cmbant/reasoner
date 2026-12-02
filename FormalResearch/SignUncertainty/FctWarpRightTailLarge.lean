@@ -150,12 +150,14 @@ private lemma integrableOn_rpow_poly13_exp_rate {a : ℝ} (ha : 0 < a) :
   exact ⟨_, setIntegral_nonneg measurableSet_Ioi fun τ (hτ : 0 < τ) =>
     mul_nonneg (mul_nonneg (Real.rpow_nonneg hτ.le _) (by positivity)) (Real.exp_pos _).le, hint, le_rfl⟩
 
-/-- Global `O(c⁻¹)` and exponentially weighted `O(c⁻¹ e^{-(π/2) a})` bounds on `warpAmpRight` and
-`∫ ‖deriv warpAmpRight‖`. -/
-private lemma warpAmpRight_mv_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+/-- Kind-indexed global `O(c⁻¹)` and exponentially weighted `O(c⁻¹ e^{-(π/2) a})` bounds on `warpAmpRightK` and
+`∫ ‖deriv warpAmpRightK‖`. -/
+private lemma warpAmpRight_mv_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) :
     ∃ M0 M_pt M1 c₀ : ℝ, 0 ≤ M0 ∧ 0 ≤ M_pt ∧ 0 ≤ M1 ∧ 32 ^ 4 ≤ c₀ ∧
-      ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
-        let amp := warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c)
+      ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
+        let amp := warpAmpRightK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)
+          (fctRightTailK kind h ε c)
         ContDiffOn ℝ 1 amp (Ioi 0) ∧
         IntegrableOn (fun τ : ℝ => amp τ * Complex.exp (Complex.I * (c : ℂ) * (edgePhi (Real.log (π ^ 2 * ξ)) τ : ℂ))) (Ioi 0) ∧
         (∀ {τ : ℝ}, 0 < τ → ‖amp τ‖ ≤ M_pt * c⁻¹ * τ ^ (1 / 2 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) ∧
@@ -165,7 +167,7 @@ private lemma warpAmpRight_mv_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSol
         (∀ {a : ℝ}, 1 / 16 ≤ a →
           (∀ {τ : ℝ}, a ≤ τ → ‖amp τ‖ ≤ M1 * c⁻¹ * Real.exp (-(π / 2 * a))) ∧
           (∀ {T : ℝ}, a ≤ T → ∫ x in Icc a T, ‖deriv amp x‖ ≤ M1 * c⁻¹ * Real.exp (-(π / 2 * a)))) := by
-  obtain ⟨CWR, c0WR, hCWR0, hc0WR, hWR⟩ := warpAmpRight_bounds hK4 h
+  obtain ⟨CWR, c0WR, hCWR0, hc0WR, hWR⟩ := warpAmpRight_boundsK kind hK4 h
   obtain ⟨I_m12, hIm12_0, hm12_int, hm12_le⟩ := integrableOn_rpow_poly13_exp_rate Real.pi_pos
   obtain ⟨Ih, hIh0, hIh_int, hIh_le⟩ := integrableOn_rpow_poly13_exp_rate (by positivity : 0 < π / 2)
   have h12_pt : ∃ Mp : ℝ, 0 ≤ Mp ∧ ∀ τ : ℝ, 0 ≤ τ → τ ^ (1 / 2 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) ≤ Mp := by
@@ -224,7 +226,7 @@ private lemma warpAmpRight_mv_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSol
   obtain ⟨hcd, hbd⟩ := hWR hε hc
   have hcpos : 0 < c := by linarith [hc0WR.trans hc]
   have hc_inv0 : 0 ≤ c⁻¹ := inv_nonneg.mpr hcpos.le
-  set amp := warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c)
+  set amp := warpAmpRightK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctRightTailK kind h ε c)
   have hMp_le : CWR * Mp ≤ M0 := by dsimp only [M0]; gcongr; exact (le_max_left _ _).trans (le_max_left _ _)
   have hMp2_le : CWR * Mp2 ≤ M0 := by dsimp only [M0]; gcongr; exact (le_max_right _ _).trans (le_max_left _ _)
   have hIm_le : CWR * I_m12 ≤ M0 := by dsimp only [M0]; gcongr; exact (le_max_left _ _).trans (le_max_right _ _)
@@ -1344,32 +1346,33 @@ private lemma rightTail_I1_large {M0 M1 : ℝ} (hM0 : 0 ≤ M0) (hM1 : 0 ≤ M1)
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hcpos.le _))
       (inv_nonneg.mpr hL_pos.le)
 
-/-- **Right-tail IBP error bound** (`fct:warp-asymp` (2)–(4) right-tail bound):
-on `Sw * c ^ (-(2 / 3 : ℝ)) ≤ Real.log (π ^ 2 * ξ)`,
-1. `≤ C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ))⁻¹` for `L ≤ 1`,
+/-- Kind-indexed right-tail density bound (`Δh_r` for `.ce` with `q_λ` right factor, `(fct:qtil-bnds)`, and star right-tail for `.star`)
+for `L = log(π² ξ) ≥ Sw c^{-2/3}`:
+1. `≤ C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ))⁻¹` for `Sw * c^{-2/3} ≤ L ≤ 1`,
 2. `≤ C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-(3 / 2 : ℝ))` for `1 ≤ L`,
-3. `≤ C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ)` for `1 / 4 * Real.log c ≤ L` (with `c ≥ c₀ ≥ 32^4`, where `2 ≤ 1 / 4 * Real.log c`). -/
-theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+3. `≤ C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ)` for `1 / 4 * Real.log c ≤ L`. -/
+theorem warpRightTailDensity_large_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ}
+    (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4) :
     ∃ C Sw c₀ : ℝ, 0 ≤ C ∧ 1 ≤ Sw ∧ 32 ^ 4 ≤ c₀ ∧
-      ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
         Sw * c ^ (-(2 / 3 : ℝ)) ≤ Real.log (π ^ 2 * ξ) →
         (Real.log (π ^ 2 * ξ) ≤ 1 →
-          |warpRightTailDensity h ε c ξ| ≤ C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ))⁻¹) ∧
+          |warpRightTailDensityK kind h ε c ξ| ≤ C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ))⁻¹) ∧
         (1 ≤ Real.log (π ^ 2 * ξ) →
-          |warpRightTailDensity h ε c ξ| ≤
+          |warpRightTailDensityK kind h ε c ξ| ≤
             C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-(3 / 2 : ℝ))) ∧
         (1 / 4 * Real.log c ≤ Real.log (π ^ 2 * ξ) →
-          |warpRightTailDensity h ε c ξ| ≤
+          |warpRightTailDensityK kind h ε c ξ| ≤
             C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ)) := by
-  obtain ⟨c0N, _, hNc⟩ := fctNcC_eq_fctNc hK4 h
-  obtain ⟨c0Ibp, hc0Ibp32, hIbp⟩ := warpRightTail_first_ibp hK4 h
-  obtain ⟨CT2, Sw2, c0T2, hCT2_0, hSw2_1, hc0T2_32, hT2⟩ := warpRightTail_term2_bounds hK4 h
-  obtain ⟨M0, M_pt, M1, c0MV, hM0, hMp, hM1, hc0MV32, hMV⟩ := warpAmpRight_mv_bounds hK4 h
+  obtain ⟨c0N, _, hNc⟩ := fctNcK_facts kind hK4 h
+  obtain ⟨c0Ibp, hc0Ibp32, hIbp⟩ := warpRightTail_first_ibpK kind hK4 h
+  obtain ⟨CT2, Sw2, c0T2, hCT2_0, hSw2_1, hc0T2_32, hT2⟩ := warpRightTail_term2_boundsK kind hK4 h
+  obtain ⟨M0, M_pt, M1, c0MV, hM0, hMp, hM1, hc0MV32, hMV⟩ := warpAmpRight_mv_boundsK kind hK4 h
   obtain ⟨C_sm, hCsm0, hSm⟩ := rightTail_I1_small hM0 hMp
   obtain ⟨C_mid12, hCmid0, hMid12⟩ := rightTail_I1_mid12 hM0
   obtain ⟨C_lg, hClg0, hLg⟩ := rightTail_I1_large hM0 hM1
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨CL1, cL1, _, hL1_bd⟩ := FctSym.physL1_le (fctWarpT1 h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
+  obtain ⟨Cz, cz, hz⟩ := fctWarpZeroK_of_solve kind h
+  obtain ⟨CL1, cL1, _, hL1_bd⟩ := FctSym.physL1_leK kind (fctWarpT1K kind h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
   set C_p : ℝ := 4 * |uctCAi| / π
   set C1 : ℝ := max C_sm (max (Real.sqrt 2 * C_mid12) C_lg)
   set C : ℝ := max (C_p * C1 + CT2) (C_p * C_lg + CT2)
@@ -1395,40 +1398,43 @@ theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWar
   have hL_sw2 : Sw2 * c ^ (-(2 / 3 : ℝ)) ≤ L := by
     have : Sw2 ≤ Sw := le_max_left _ _
     exact (mul_le_mul_of_nonneg_right this (by positivity)).trans hL_sw
-  have hL1_le : |fctWarpL1 h ε c| ≤ |CL1| * c ^ (-(2 / 3 : ℝ)) := by
-    rw [← physL1_fctWarpT1 h hcpos]
+  have hL1_le : |fctWarpL1K kind h ε c| ≤ |CL1| * c ^ (-(2 / 3 : ℝ)) := by
+    rw [← physL1_fctWarpT1K kind h hcpos]
     exact (hL1_bd ε c hε hcL1).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
-  have hL1_halfL : |fctWarpL1 h ε c| ≤ L / 2 := by
+  have hL1_halfL : |fctWarpL1K kind h ε c| ≤ L / 2 := by
     have h2 : 2 * |CL1| + 1 ≤ Sw := le_max_right _ _
     have : 2 * |CL1| * c ^ (-(2 / 3 : ℝ)) ≤ Sw * c ^ (-(2 / 3 : ℝ)) := by
       have : 2 * |CL1| ≤ Sw := by linarith
       exact mul_le_mul_of_nonneg_right this (by positivity)
     linarith
-  have hL_diff_pos : L / 2 ≤ L - fctWarpL1 h ε c := by
+  have hL_diff_pos : L / 2 ≤ L - fctWarpL1K kind h ε c := by
     linarith [(abs_le.mp hL1_halfL).2]
-  have hL_ne : L ≠ fctWarpL1 h ε c := by linarith
+  have hL_ne : L ≠ fctWarpL1K kind h ε c := by linarith
   obtain ⟨_, hNc_lo, _, _⟩ := hNc ε c hε hcw
+  obtain ⟨hRC_lo, hRC_hi, _⟩ := fctRightConstK_facts kind hc1
   have hIbp_eq := hIbp hε hcIbp hξ hL_ne
   obtain ⟨hCD, hInt, hA0_pt, hA1_pt, hM_glob, hV_glob, hME⟩ := hMV hε hcMV hξ
-  set amp := warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c)
-  have hpref_bd : |(1 / fctNc h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - fctWarpL1 h ε c)) * (c ^ (1 / 3 : ℝ) / π)| ≤
+  set amp := warpAmpRightK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctRightTailK kind h ε c)
+  have hpref_bd : |fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - fctWarpL1K kind h ε c)) * (c ^ (1 / 3 : ℝ) / π)| ≤
       C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ := by
-    have hNc_inv : 1 / fctNc h ε c ≤ 2 := by rw [div_le_iff₀ (by linarith)]; linarith
-    have hL_inv : (L - fctWarpL1 h ε c)⁻¹ ≤ 2 * L⁻¹ := by
-      rw [← one_div (L - fctWarpL1 h ε c), div_le_iff₀ (by linarith)]
+    have hNc_inv : fctNinvK kind h ε c ≤ 2 := by
+      unfold fctNinvK; rw [div_le_iff₀ (by linarith)]; linarith
+    have hNc_nn : 0 ≤ fctNinvK kind h ε c := by
+      unfold fctNinvK; exact div_nonneg (by linarith) (by linarith)
+    have hL_inv : (L - fctWarpL1K kind h ε c)⁻¹ ≤ 2 * L⁻¹ := by
+      rw [← one_div (L - fctWarpL1K kind h ε c), div_le_iff₀ (by linarith)]
       calc 1 = 2 * L⁻¹ * (L / 2) := by field_simp [hL_pos.ne']
-        _ ≤ 2 * L⁻¹ * (L - fctWarpL1 h ε c) := mul_le_mul_of_nonneg_left hL_diff_pos (by positivity)
+        _ ≤ 2 * L⁻¹ * (L - fctWarpL1K kind h ε c) := mul_le_mul_of_nonneg_left hL_diff_pos (by positivity)
     have hc56_13 : c ^ (-(5 / 6 : ℝ)) * c ^ (1 / 3 : ℝ) = c ^ (-(1 / 2 : ℝ)) := by
       rw [← Real.rpow_add hcpos]; congr 1; norm_num
-    have h_mid_bd : |uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - fctWarpL1 h ε c) ≤
+    have h_mid_bd : |uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - fctWarpL1K kind h ε c) ≤
         |uctCAi| * c ^ (-(5 / 6 : ℝ)) * (2 * L⁻¹) := by
       rw [div_eq_mul_inv (|uctCAi| * c ^ (-(5 / 6 : ℝ))) _]
       exact mul_le_mul_of_nonneg_left hL_inv (by positivity)
-    rw [abs_mul, abs_mul,
-      abs_of_nonneg (div_nonneg zero_le_one (by linarith : 0 ≤ fctNc h ε c)),
-      abs_of_nonneg (div_nonneg (mul_nonneg (abs_nonneg _) (by positivity)) (by linarith : 0 ≤ L - fctWarpL1 h ε c)),
+    rw [abs_mul, abs_mul, abs_of_nonneg hNc_nn,
+      abs_of_nonneg (div_nonneg (mul_nonneg (abs_nonneg _) (by positivity)) (by linarith : 0 ≤ L - fctWarpL1K kind h ε c)),
       abs_of_nonneg (div_nonneg (by positivity) Real.pi_pos.le)]
-    calc (1 / fctNc h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - fctWarpL1 h ε c)) * (c ^ (1 / 3 : ℝ) / π)
+    calc fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - fctWarpL1K kind h ε c)) * (c ^ (1 / 3 : ℝ) / π)
         ≤ 2 * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) * (2 * L⁻¹)) * (c ^ (1 / 3 : ℝ) / π) :=
           mul_le_mul_of_nonneg_right
             (mul_le_mul hNc_inv h_mid_bd
@@ -1437,32 +1443,35 @@ theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWar
       _ = (4 * |uctCAi| / π) * (c ^ (-(5 / 6 : ℝ)) * c ^ (1 / 3 : ℝ)) * L⁻¹ := by ring
       _ = C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ := by rw [hc56_13]
   have hI1_eq : ‖∫ τ in Ioi (0 : ℝ), mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-        fctWarpA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) * fctRightTail h ε c τ‖ =
+        fctWarpAK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) *
+          fctRightTailK kind h ε c τ‖ =
       ‖∫ τ in Ioi (0 : ℝ), amp τ * Complex.exp (Complex.I * (c : ℂ) * (edgePhi L τ : ℂ))‖ := by
     congr 1; refine setIntegral_congr_fun measurableSet_Ioi fun τ _ => ?_
-    rw [warpAmpRight_eq_integrand _ _ _ _ _ _ hξ]; dsimp only [amp, L]; push_cast; ring
+    rw [warpAmpRight_eq_integrandK _ _ _ _ _ _ _ hξ]; dsimp only [amp, L]; push_cast; ring
   have ht1_norm : ∀ {B : ℝ}, 0 ≤ B →
       ‖∫ τ in Ioi (0 : ℝ), amp τ * Complex.exp (Complex.I * (c : ℂ) * (edgePhi L τ : ℂ))‖ ≤ B →
-      |warpRightTailTerm1 h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ * B := by
+      |warpRightTailTerm1K kind h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ * B := by
     intro B hB0 hB
     have hre_bd : |(∫ τ in Ioi (0 : ℝ), mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-        fctWarpA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) * fctRightTail h ε c τ).re| ≤ B :=
+        fctWarpAK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) *
+          fctRightTailK kind h ε c τ).re| ≤ B :=
       (Complex.abs_re_le_norm _).trans (by rwa [hI1_eq])
-    unfold warpRightTailTerm1
+    unfold warpRightTailTerm1K
     rw [← mul_assoc]
-    change |(1 / fctNc h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - fctWarpL1 h ε c)) * (c ^ (1 / 3 : ℝ) / π)) *
+    change |(fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - fctWarpL1K kind h ε c)) * (c ^ (1 / 3 : ℝ) / π)) *
         (∫ τ in Ioi (0 : ℝ), mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          fctWarpA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) * fctRightTail h ε c τ).re| ≤ _
+          fctWarpAK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) *
+            fctRightTailK kind h ε c τ).re| ≤ _
     rw [abs_mul]
     exact mul_le_mul hpref_bd hre_bd (abs_nonneg _) (mul_nonneg (mul_nonneg (by positivity) (Real.rpow_nonneg hcpos.le _)) (inv_nonneg.mpr hL_pos.le))
   have ht2_bds := hT2 hε hcT2 hξ
   have hL_c23 : c ^ (-(2 / 3 : ℝ)) ≤ L := (le_mul_of_one_le_left (by positivity) hSw_1).trans hL_sw
   refine ⟨fun hL_le1 => ?_, fun hL_ge1 => ?_, fun hLc => ?_⟩
   · have h1 := hSm hc1 hL_c23 hL_le1 hCD hInt hA0_pt hA1_pt hM_glob hV_glob
-    have ht1 : |warpRightTailTerm1 h ε c ξ| ≤ C_p * C_sm * c ^ (-2 : ℝ) * L⁻¹ := by
+    have ht1 : |warpRightTailTerm1K kind h ε c ξ| ≤ C_p * C_sm * c ^ (-2 : ℝ) * L⁻¹ := by
       have hc2 : c ^ (-(1 / 2 : ℝ)) * c ^ (-(3 / 2 : ℝ)) = c ^ (-2 : ℝ) := by
         rw [← Real.rpow_add hcpos]; congr 1; norm_num
-      calc |warpRightTailTerm1 h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ * (C_sm * c ^ (-(3 / 2 : ℝ))) :=
+      calc |warpRightTailTerm1K kind h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ * (C_sm * c ^ (-(3 / 2 : ℝ))) :=
             ht1_norm (by positivity) h1
         _ = C_p * C_sm * (c ^ (-(1 / 2 : ℝ)) * c ^ (-(3 / 2 : ℝ))) * L⁻¹ := by ring
         _ = C_p * C_sm * c ^ (-2 : ℝ) * L⁻¹ := by rw [hc2]
@@ -1475,8 +1484,8 @@ theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWar
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hsm_le (Real.rpow_nonneg hcpos.le _)) (inv_nonneg.mpr hL_pos.le)
     have hfin2 : (C_p * C1 + CT2) * c ^ (-2 : ℝ) * L⁻¹ ≤ C * c ^ (-2 : ℝ) * L⁻¹ :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hcpos.le _)) (inv_nonneg.mpr hL_pos.le)
-    calc |warpRightTailTerm1 h ε c ξ + warpRightTailTerm2 h ε c ξ|
-        ≤ |warpRightTailTerm1 h ε c ξ| + |warpRightTailTerm2 h ε c ξ| := abs_add_le _ _
+    calc |warpRightTailTerm1K kind h ε c ξ + warpRightTailTerm2K kind h ε c ξ|
+        ≤ |warpRightTailTerm1K kind h ε c ξ| + |warpRightTailTerm2K kind h ε c ξ| := abs_add_le _ _
       _ ≤ C_p * C_sm * c ^ (-2 : ℝ) * L⁻¹ + CT2 * c ^ (-2 : ℝ) * L⁻¹ := add_le_add ht1 ht2
       _ = (C_p * C_sm + CT2) * c ^ (-2 : ℝ) * L⁻¹ := by ring
       _ ≤ C * c ^ (-2 : ℝ) * L⁻¹ := hfin1.trans hfin2
@@ -1484,7 +1493,7 @@ theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWar
       rw [← Real.rpow_neg_one L, ← Real.rpow_add hL_pos]; congr 1; norm_num
     have hc2 : c ^ (-(1 / 2 : ℝ)) * c ^ (-(3 / 2 : ℝ)) = c ^ (-2 : ℝ) := by
       rw [← Real.rpow_add hcpos]; congr 1; norm_num
-    have ht1 : |warpRightTailTerm1 h ε c ξ| ≤ C_p * C1 * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) := by
+    have ht1 : |warpRightTailTerm1K kind h ε c ξ| ≤ C_p * C1 * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) := by
       rcases le_or_gt L 2 with hL2 | hL2
       · have hm := hMid12 hc1 hL_ge1 hL2 hCD hInt hM_glob hV_glob
         have h1_le : 1 ≤ Real.sqrt 2 * L ^ (-(1 / 2 : ℝ)) := by
@@ -1500,7 +1509,7 @@ theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWar
             _ ≤ (C_mid12 * c ^ (-(3 / 2 : ℝ))) * (Real.sqrt 2 * L ^ (-(1 / 2 : ℝ))) :=
                 mul_le_mul_of_nonneg_left h1_le (by positivity)
             _ = (Real.sqrt 2 * C_mid12) * c ^ (-(3 / 2 : ℝ)) * L ^ (-(1 / 2 : ℝ)) := by ring
-        calc |warpRightTailTerm1 h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ *
+        calc |warpRightTailTerm1K kind h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ *
               ((Real.sqrt 2 * C_mid12) * c ^ (-(3 / 2 : ℝ)) * L ^ (-(1 / 2 : ℝ))) :=
               ht1_norm (by positivity) hm'
           _ = C_p * (Real.sqrt 2 * C_mid12) * (c ^ (-(1 / 2 : ℝ)) * c ^ (-(3 / 2 : ℝ))) *
@@ -1509,7 +1518,7 @@ theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWar
           _ ≤ C_p * C1 * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) := by
               gcongr; exact le_trans (le_max_left _ _) (le_max_right _ _)
       · have hlg := (hLg hc1 hL2.le hCD hInt hM_glob hV_glob hME).1
-        calc |warpRightTailTerm1 h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ * (C_lg * c ^ (-(3 / 2 : ℝ)) * L ^ (-(1 / 2 : ℝ))) :=
+        calc |warpRightTailTerm1K kind h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ * (C_lg * c ^ (-(3 / 2 : ℝ)) * L ^ (-(1 / 2 : ℝ))) :=
               ht1_norm (by positivity) hlg
           _ = C_p * C_lg * (c ^ (-(1 / 2 : ℝ)) * c ^ (-(3 / 2 : ℝ))) * (L⁻¹ * L ^ (-(1 / 2 : ℝ))) := by ring
           _ = C_p * C_lg * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) := by rw [hc2, hL_pow]
@@ -1517,15 +1526,15 @@ theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWar
               mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
                 (mul_le_mul_of_nonneg_left (le_trans (le_max_right _ _) (le_max_right _ _)) (by positivity))
                 (by positivity)) (by positivity)
-    have ht2 : |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) := by
+    have ht2 : |warpRightTailTerm2K kind h ε c ξ| ≤ CT2 * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) := by
       have hc52_2 : c ^ (-(5 / 2 : ℝ)) ≤ c ^ (-2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
       have hL2_32 : L ^ (-2 : ℝ) ≤ L ^ (-(3 / 2 : ℝ)) := Real.rpow_le_rpow_of_exponent_le hL_ge1 (by norm_num)
-      calc |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-(5 / 2 : ℝ)) * L ^ (-2 : ℝ) := ht2_bds.2 hL_ge1
+      calc |warpRightTailTerm2K kind h ε c ξ| ≤ CT2 * c ^ (-(5 / 2 : ℝ)) * L ^ (-2 : ℝ) := ht2_bds.2 hL_ge1
         _ ≤ CT2 * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) :=
             mul_le_mul (mul_le_mul_of_nonneg_left hc52_2 hCT2_0) hL2_32 (by positivity) (by positivity)
     rw [hIbp_eq.2.2]
-    calc |warpRightTailTerm1 h ε c ξ + warpRightTailTerm2 h ε c ξ|
-        ≤ |warpRightTailTerm1 h ε c ξ| + |warpRightTailTerm2 h ε c ξ| := abs_add_le _ _
+    calc |warpRightTailTerm1K kind h ε c ξ + warpRightTailTerm2K kind h ε c ξ|
+        ≤ |warpRightTailTerm1K kind h ε c ξ| + |warpRightTailTerm2K kind h ε c ξ| := abs_add_le _ _
       _ ≤ C_p * C1 * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) + CT2 * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) :=
           add_le_add ht1 ht2
       _ = (C_p * C1 + CT2) * c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) := by ring
@@ -1553,24 +1562,45 @@ theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWar
     have hc52_2 : c ^ (-(5 / 2 : ℝ)) ≤ c ^ (-2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
     have hL_m2 : L⁻¹ * L⁻¹ = L ^ (-2 : ℝ) := by
       rw [← Real.rpow_neg_one L, ← Real.rpow_add hL_pos]; congr 1; norm_num
-    have ht1 : |warpRightTailTerm1 h ε c ξ| ≤ C_p * C_lg * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by
-      calc |warpRightTailTerm1 h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ * (C_lg * c ^ (-2 : ℝ) * L⁻¹) :=
+    have ht1 : |warpRightTailTerm1K kind h ε c ξ| ≤ C_p * C_lg * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by
+      calc |warpRightTailTerm1K kind h ε c ξ| ≤ C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ * (C_lg * c ^ (-2 : ℝ) * L⁻¹) :=
             ht1_norm (by positivity) hlg
         _ = C_p * C_lg * (c ^ (-(1 / 2 : ℝ)) * c ^ (-2 : ℝ)) * (L⁻¹ * L⁻¹) := by ring
         _ = C_p * C_lg * c ^ (-(5 / 2 : ℝ)) * L ^ (-2 : ℝ) := by rw [hc52, hL_m2]
         _ ≤ C_p * C_lg * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc52_2 (by positivity)) (by positivity)
-    have ht2 : |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by
-      calc |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-(5 / 2 : ℝ)) * L ^ (-2 : ℝ) := ht2_bds.2 hL1
+    have ht2 : |warpRightTailTerm2K kind h ε c ξ| ≤ CT2 * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by
+      calc |warpRightTailTerm2K kind h ε c ξ| ≤ CT2 * c ^ (-(5 / 2 : ℝ)) * L ^ (-2 : ℝ) := ht2_bds.2 hL1
         _ ≤ CT2 * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc52_2 hCT2_0) (by positivity)
     rw [hIbp_eq.2.2]
-    calc |warpRightTailTerm1 h ε c ξ + warpRightTailTerm2 h ε c ξ|
-        ≤ |warpRightTailTerm1 h ε c ξ| + |warpRightTailTerm2 h ε c ξ| := abs_add_le _ _
+    calc |warpRightTailTerm1K kind h ε c ξ + warpRightTailTerm2K kind h ε c ξ|
+        ≤ |warpRightTailTerm1K kind h ε c ξ| + |warpRightTailTerm2K kind h ε c ξ| := abs_add_le _ _
       _ ≤ C_p * C_lg * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + CT2 * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := add_le_add ht1 ht2
       _ = (C_p * C_lg + CT2) * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by ring
       _ ≤ C * c ^ (-2 : ℝ) * L ^ (-2 : ℝ) :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)) (by positivity)
+
+theorem warpRightTailDensity_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ C Sw c₀ : ℝ, 0 ≤ C ∧ 1 ≤ Sw ∧ 32 ^ 4 ≤ c₀ ∧
+      ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+        Sw * c ^ (-(2 / 3 : ℝ)) ≤ Real.log (π ^ 2 * ξ) →
+        (Real.log (π ^ 2 * ξ) ≤ 1 →
+          |warpRightTailDensity h ε c ξ| ≤ C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ))⁻¹) ∧
+        (1 ≤ Real.log (π ^ 2 * ξ) →
+          |warpRightTailDensity h ε c ξ| ≤
+            C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-(3 / 2 : ℝ))) ∧
+        (1 / 4 * Real.log c ≤ Real.log (π ^ 2 * ξ) →
+          |warpRightTailDensity h ε c ξ| ≤
+            C * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ)) := by
+  obtain ⟨C, Sw, c₀, hC, hSw, hc₀, hB⟩ := warpRightTailDensity_large_boundK StripKernelChoice.star hK4 h
+  refine ⟨C, Sw, c₀, hC, hSw, hc₀, fun {ε c ξ} hε hc hξ hL => ?_⟩
+  have := hB hε hc hξ hL
+  rwa [warpRightTailDensityK_star] at this
+
+/-- info: 'FormalResearch.SignUncertainty.warpRightTailDensity_large_boundK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms warpRightTailDensity_large_boundK
 
 /-- info: 'FormalResearch.SignUncertainty.warpRightTailDensity_large_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

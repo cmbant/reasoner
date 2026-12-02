@@ -122,20 +122,21 @@ lemma warpSqOutComplex_bounds :
         ‖warpSqOutDerivComplex K4 ε c L1 α L‖ ≤ C_out * c ^ (-(23 / 8 : ℝ)) :=
   warpSqOutComplex_boundsK .star
 
-private lemma hasDerivAt_warpSqOut {K4 ε c L1 α L : ℝ}
-    (_hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ ε = -1) (_hc1 : 1 ≤ c)
-    (_hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
+/-- Kind-indexed form of `hasDerivAt_warpSqOut` (star: `hasDerivAt_warpSqOut`). -/
+private lemma hasDerivAt_warpSqOutK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α L : ℝ}
+    (_hK4 : 1 ≤ K4) (_hε : kindEps kind ε) (_hc1 : 1 ≤ c)
+    (_hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose)
     (hint0_L : ∀ x : ℝ, IntegrableOn (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
-      (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0))
+      (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0))
     (hint1_L : IntegrableOn (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
       (Complex.I * ((c * τ : ℝ) : ℂ) * mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) *
-        fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0)) :
-    HasDerivAt (warpSqOut K4 ε c L1 α) (warpSqOutDeriv K4 ε c L1 α L) L := by
+        (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0)) :
+    HasDerivAt ((warpSqOutK kind) K4 ε c L1 α) ((warpSqOutDerivK kind) K4 ε c L1 α L) L := by
   let F : ℝ → ℝ → ℂ := fun x τ => ((outerChiOut c τ : ℝ) : ℂ) *
-    (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))
+    (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))
   let F' : ℝ → ℝ → ℂ := fun x τ => ((outerChiOut c τ : ℝ) : ℂ) *
     (Complex.I * ((c * τ : ℝ) : ℂ) * mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) *
-      fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))
+      (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))
   have hm_norm_eq : ∀ x τ : ℝ, ‖F' x τ‖ = ‖F' L τ‖ := fun x τ => by
     dsimp only [F']
     rw [mellinK0_fctXi1_shift (L1 := L)]
@@ -143,7 +144,7 @@ private lemma hasDerivAt_warpSqOut {K4 ε c L1 α L : ℝ}
       simpa [mul_comm] using Complex.norm_exp_ofReal_mul_I (c * (x - L) * τ)
     have hrew : ((outerChiOut c τ : ℝ) : ℂ) * (Complex.I * ((c * τ : ℝ) : ℂ) *
         (Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ)) * mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L)) *
-        fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
+        (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
         Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ)) * F' L τ := by
       dsimp only [F']; ring
     rw [hrew, norm_mul, hex1, one_mul]
@@ -151,7 +152,7 @@ private lemma hasDerivAt_warpSqOut {K4 ε c L1 α L : ℝ}
     (hint0_L x).aestronglyMeasurable
   have hF'_meas : AEStronglyMeasurable (F' L) (volume.restrict (Ioi 0)) :=
     hint1_L.aestronglyMeasurable
-  have hdC : HasDerivAt (warpSqOutComplex K4 ε c L1 α) (warpSqOutDerivComplex K4 ε c L1 α L) L := by
+  have hdC : HasDerivAt ((warpSqOutComplexK kind) K4 ε c L1 α) ((warpSqOutDerivComplexK kind) K4 ε c L1 α L) L := by
     refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (Ioi 0))
       (F := F) (F' := F') (x₀ := L) (s := univ) (bound := fun τ => ‖F' L τ‖) univ_mem
       (Eventually.of_forall hF_meas) (hint0_L L) hF'_meas ?_ hint1_L.norm ?_).2
@@ -181,13 +182,127 @@ private lemma hasDerivAt_warpSqOut {K4 ε c L1 α L : ℝ}
           simpa using ((Complex.ofRealCLM.hasDerivAt).const_mul (Complex.I * ((c * τ : ℝ) : ℂ)))
         have he2 := (he1.cexp.const_mul Km)
         convert he2 using 1; rw [hm_eq x]; ring
-      have htot := (hdm.mul_const (fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))).const_mul ((outerChiOut c τ : ℝ) : ℂ)
+      have htot := (hdm.mul_const ((fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))).const_mul ((outerChiOut c τ : ℝ) : ℂ)
       convert htot using 1
   exact (Complex.reCLM.hasFDerivAt.comp_hasDerivAt L hdC).const_mul (c ^ (1 / 3 : ℝ) / π)
 
+private lemma hasDerivAt_warpSqOut {K4 ε c L1 α L : ℝ}
+    (_hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ ε = -1) (_hc1 : 1 ≤ c)
+    (_hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
+    (hint0_L : ∀ x : ℝ, IntegrableOn (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
+      (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0))
+    (hint1_L : IntegrableOn (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
+      (Complex.I * ((c * τ : ℝ) : ℂ) * mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) *
+        fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0)) :
+    HasDerivAt (warpSqOut K4 ε c L1 α) (warpSqOutDeriv K4 ε c L1 α L) L :=
+  hasDerivAt_warpSqOutK StripKernelChoice.star _hK4 _hε _hc1 _hτD hint0_L hint1_L
+
+/-- Kind-indexed form of `warpSqOut_mvt_bound` (star: `warpSqOut_mvt_bound`). -/
+theorem warpSqOut_mvt_boundK (kind : StripKernelChoice) [KernelBandFacts kind] :
+    ∃ (C c₀ : ℝ), 0 ≤ C ∧ 16 ≤ c₀ ∧
+      ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (kindEps kind ε) → c₀ ≤ c →
+        c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
+        K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
+        |L1| ≤ c ^ (-(1 / 2 : ℝ)) →
+        |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 →
+        L1 ≤ L →
+        concreteEll1 ε c L < 2.55 →
+        |(warpSqOutK kind) K4 ε c L1 α L| ≤ C * c ^ (-(85 / 24 : ℝ)) ∧
+        |(warpSqOutDerivK kind) K4 ε c L1 α L| ≤ C * c ^ (-(61 / 24 : ℝ)) ∧
+        |(warpSqOutK kind) K4 ε c L1 α L - (warpSqOutK kind) K4 ε c L1 α L1| ≤
+          C * c ^ (-(61 / 24 : ℝ)) * (L - L1) := by
+  obtain ⟨C_out, c_sh, hCout0, hc16, hsh⟩ := (warpSqOutComplex_boundsK kind)
+  refine ⟨C_out / π, c_sh, by positivity, hc16, ?_⟩
+  intro K4 ε c L1 α L hK4 hε hc hτD hK4τ hL1 hα hL1_le_L hell
+  have hc1 : 1 ≤ c := by linarith only [hc16, hc]
+  have hc0 : 0 < c := by linarith only [hc1]
+  have hsh_L := hsh hK4 hε hc hτD hK4τ hL1 hα hell
+  have hpref0 : 0 ≤ c ^ (1 / 3 : ℝ) / π := by positivity
+  have hc13_318 : c ^ (1 / 3 : ℝ) * c ^ (-(31 / 8 : ℝ)) = c ^ (-(85 / 24 : ℝ)) := by
+    rw [← Real.rpow_add hc0]; congr 1; norm_num
+  have hc13_238 : c ^ (1 / 3 : ℝ) * c ^ (-(23 / 8 : ℝ)) = c ^ (-(61 / 24 : ℝ)) := by
+    rw [← Real.rpow_add hc0]; congr 1; norm_num
+  have hw0 : |(warpSqOutK kind) K4 ε c L1 α L| ≤ C_out / π * c ^ (-(85 / 24 : ℝ)) := by
+    unfold warpSqOutK
+    rw [abs_mul, abs_of_nonneg hpref0]
+    calc (c ^ (1 / 3 : ℝ) / π) * |((warpSqOutComplexK kind) K4 ε c L1 α L).re|
+        ≤ (c ^ (1 / 3 : ℝ) / π) * (C_out * c ^ (-(31 / 8 : ℝ))) :=
+          mul_le_mul_of_nonneg_left ((Complex.abs_re_le_norm _).trans hsh_L.2.2.1) hpref0
+      _ = C_out / π * (c ^ (1 / 3 : ℝ) * c ^ (-(31 / 8 : ℝ))) := by ring
+      _ = C_out / π * c ^ (-(85 / 24 : ℝ)) := by rw [hc13_318]
+  have hw1_all : ∀ x : ℝ, concreteEll1 ε c x < 2.55 →
+      |(warpSqOutDerivK kind) K4 ε c L1 α x| ≤ C_out / π * c ^ (-(61 / 24 : ℝ)) := fun x hx => by
+    have hsh_x := hsh hK4 hε hc hτD hK4τ hL1 hα hx
+    unfold warpSqOutDerivK
+    rw [abs_mul, abs_of_nonneg hpref0]
+    calc (c ^ (1 / 3 : ℝ) / π) * |((warpSqOutDerivComplexK kind) K4 ε c L1 α x).re|
+        ≤ (c ^ (1 / 3 : ℝ) / π) * (C_out * c ^ (-(23 / 8 : ℝ))) :=
+          mul_le_mul_of_nonneg_left ((Complex.abs_re_le_norm _).trans hsh_x.2.2.2) hpref0
+      _ = C_out / π * (c ^ (1 / 3 : ℝ) * c ^ (-(23 / 8 : ℝ))) := by ring
+      _ = C_out / π * c ^ (-(61 / 24 : ℝ)) := by rw [hc13_238]
+  have hint0_all : ∀ x : ℝ, IntegrableOn (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
+      (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0) := by
+    intro x
+    have hm_eq : EqOn (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
+        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)))
+        (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) * (concreteEdgeAmpK kind) K4 c L1 α τ *
+          Complex.exp (Complex.I * ((c * (outerPhiK kind) K4 ε c x α τ - π / 4 : ℝ) : ℂ))) (Ioi 0) := fun τ hτ => by
+      dsimp only; rw [(mellin_fctWarpA_eq_edgeK kind) hε hc0 hτ]; ring
+    have h_shift : ∀ τ : ℝ, ((outerChiOut c τ : ℝ) : ℂ) *
+        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
+        Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ)) * (((outerChiOut c τ : ℝ) : ℂ) *
+          (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))) := fun τ => by
+      rw [mellinK0_fctXi1_shift (L1 := L)]; ring
+    have h_norm_int : Integrable (fun τ : ℝ => ‖((outerChiOut c τ : ℝ) : ℂ) *
+        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))‖)
+        (volume.restrict (Ioi 0)) := by
+      refine hsh_L.1.norm.congr (ae_of_all _ fun τ => ?_)
+      dsimp only
+      have hex1 : ‖Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ))‖ = 1 := by
+        simpa [mul_comm] using Complex.norm_exp_ofReal_mul_I (c * (x - L) * τ)
+      have heq_f : ((outerChiOut c τ : ℝ) : ℂ) * (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) *
+          (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
+          Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ)) * (((outerChiOut c τ : ℝ) : ℂ) *
+            (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))) := by
+        rw [mellinK0_fctXi1_shift (L1 := L)]; ring
+      rw [heq_f, norm_mul (Complex.exp _) _, hex1, one_mul]
+    have hmeas : AEStronglyMeasurable (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
+        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)))
+        (volume.restrict (Ioi 0)) := by
+      have hmul : (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
+          (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))) =
+          fun τ => Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ)) * (((outerChiOut c τ : ℝ) : ℂ) *
+            (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I))) :=
+        funext h_shift
+      rw [hmul]
+      refine AEStronglyMeasurable.mul ?_ hsh_L.1.aestronglyMeasurable
+      exact (Complex.continuous_exp.comp (by fun_prop)).aestronglyMeasurable
+    exact h_norm_int.mono' hmeas (ae_of_all _ fun τ => le_of_eq rfl)
+  have hmvt : |(warpSqOutK kind) K4 ε c L1 α L - (warpSqOutK kind) K4 ε c L1 α L1| ≤
+      C_out / π * c ^ (-(61 / 24 : ℝ)) * (L - L1) := by
+    have h_deriv : ∀ x ∈ Icc L1 L, HasDerivWithinAt ((warpSqOutK kind) K4 ε c L1 α)
+        ((warpSqOutDerivK kind) K4 ε c L1 α x) (Icc L1 L) x := fun x hx => by
+      have hxL : concreteEll1 ε c x < 2.55 := by
+        have : concreteEll1 ε c x ≤ concreteEll1 ε c L := by
+          unfold concreteEll1
+          exact div_le_div_of_nonneg_right (sub_le_sub_right hx.2 _) (by positivity)
+        linarith only [this, hell]
+      have hx_sh := hsh hK4 hε hc hτD hK4τ hL1 hα hxL
+      exact ((hasDerivAt_warpSqOutK kind) hK4 hε hc1 hτD hint0_all hx_sh.2.1).hasDerivWithinAt
+    have h_bd : ∀ x ∈ Icc L1 L, ‖(warpSqOutDerivK kind) K4 ε c L1 α x‖ ≤ C_out / π * c ^ (-(61 / 24 : ℝ)) := fun x hx => by
+      have hxL : concreteEll1 ε c x < 2.55 := by
+        have : concreteEll1 ε c x ≤ concreteEll1 ε c L := by
+          unfold concreteEll1
+          exact div_le_div_of_nonneg_right (sub_le_sub_right hx.2 _) (by positivity)
+        linarith only [this, hell]
+      rw [Real.norm_eq_abs]; exact hw1_all x hxL
+    have hmv := (convex_Icc L1 L).norm_image_sub_le_of_norm_hasDerivWithin_le h_deriv h_bd
+      (left_mem_Icc.mpr hL1_le_L) (right_mem_Icc.mpr hL1_le_L)
+    rwa [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hL1_le_L)] at hmv
+  exact ⟨hw0, hw1_all L hell, hmvt⟩
+
 /-- Uniform bounds and MVT difference bound for `warpSqOut` on `[L1, L]` when `concreteEll1 ε c L < 2.55`.
 Class: proved (`fct:warp-win` outer shoulder tail). -/
-
 theorem warpSqOut_mvt_bound :
     ∃ (C c₀ : ℝ), 0 ≤ C ∧ 16 ≤ c₀ ∧
       ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
@@ -200,96 +315,8 @@ theorem warpSqOut_mvt_bound :
         |warpSqOut K4 ε c L1 α L| ≤ C * c ^ (-(85 / 24 : ℝ)) ∧
         |warpSqOutDeriv K4 ε c L1 α L| ≤ C * c ^ (-(61 / 24 : ℝ)) ∧
         |warpSqOut K4 ε c L1 α L - warpSqOut K4 ε c L1 α L1| ≤
-          C * c ^ (-(61 / 24 : ℝ)) * (L - L1) := by
-  obtain ⟨C_out, c_sh, hCout0, hc16, hsh⟩ := warpSqOutComplex_bounds
-  refine ⟨C_out / π, c_sh, by positivity, hc16, ?_⟩
-  intro K4 ε c L1 α L hK4 hε hc hτD hK4τ hL1 hα hL1_le_L hell
-  have hc1 : 1 ≤ c := by linarith only [hc16, hc]
-  have hc0 : 0 < c := by linarith only [hc1]
-  have hsh_L := hsh hK4 hε hc hτD hK4τ hL1 hα hell
-  have hpref0 : 0 ≤ c ^ (1 / 3 : ℝ) / π := by positivity
-  have hc13_318 : c ^ (1 / 3 : ℝ) * c ^ (-(31 / 8 : ℝ)) = c ^ (-(85 / 24 : ℝ)) := by
-    rw [← Real.rpow_add hc0]; congr 1; norm_num
-  have hc13_238 : c ^ (1 / 3 : ℝ) * c ^ (-(23 / 8 : ℝ)) = c ^ (-(61 / 24 : ℝ)) := by
-    rw [← Real.rpow_add hc0]; congr 1; norm_num
-  have hw0 : |warpSqOut K4 ε c L1 α L| ≤ C_out / π * c ^ (-(85 / 24 : ℝ)) := by
-    unfold warpSqOut
-    rw [abs_mul, abs_of_nonneg hpref0]
-    calc (c ^ (1 / 3 : ℝ) / π) * |(warpSqOutComplex K4 ε c L1 α L).re|
-        ≤ (c ^ (1 / 3 : ℝ) / π) * (C_out * c ^ (-(31 / 8 : ℝ))) :=
-          mul_le_mul_of_nonneg_left ((Complex.abs_re_le_norm _).trans hsh_L.2.2.1) hpref0
-      _ = C_out / π * (c ^ (1 / 3 : ℝ) * c ^ (-(31 / 8 : ℝ))) := by ring
-      _ = C_out / π * c ^ (-(85 / 24 : ℝ)) := by rw [hc13_318]
-  have hw1_all : ∀ x : ℝ, concreteEll1 ε c x < 2.55 →
-      |warpSqOutDeriv K4 ε c L1 α x| ≤ C_out / π * c ^ (-(61 / 24 : ℝ)) := fun x hx => by
-    have hsh_x := hsh hK4 hε hc hτD hK4τ hL1 hα hx
-    unfold warpSqOutDeriv
-    rw [abs_mul, abs_of_nonneg hpref0]
-    calc (c ^ (1 / 3 : ℝ) / π) * |(warpSqOutDerivComplex K4 ε c L1 α x).re|
-        ≤ (c ^ (1 / 3 : ℝ) / π) * (C_out * c ^ (-(23 / 8 : ℝ))) :=
-          mul_le_mul_of_nonneg_left ((Complex.abs_re_le_norm _).trans hsh_x.2.2.2) hpref0
-      _ = C_out / π * (c ^ (1 / 3 : ℝ) * c ^ (-(23 / 8 : ℝ))) := by ring
-      _ = C_out / π * c ^ (-(61 / 24 : ℝ)) := by rw [hc13_238]
-  have hint0_all : ∀ x : ℝ, IntegrableOn (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
-      (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0) := by
-    intro x
-    have hm_eq : EqOn (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
-        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)))
-        (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ *
-          Complex.exp (Complex.I * ((c * outerPhi K4 ε c x α τ - π / 4 : ℝ) : ℂ))) (Ioi 0) := fun τ hτ => by
-      dsimp only; rw [mellin_fctWarpA_eq_edge hε hc0 hτ]; ring
-    have h_shift : ∀ τ : ℝ, ((outerChiOut c τ : ℝ) : ℂ) *
-        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
-        Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ)) * (((outerChiOut c τ : ℝ) : ℂ) *
-          (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) := fun τ => by
-      rw [mellinK0_fctXi1_shift (L1 := L)]; ring
-    have h_norm_int : Integrable (fun τ : ℝ => ‖((outerChiOut c τ : ℝ) : ℂ) *
-        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))‖)
-        (volume.restrict (Ioi 0)) := by
-      refine hsh_L.1.norm.congr (ae_of_all _ fun τ => ?_)
-      dsimp only
-      have hex1 : ‖Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ))‖ = 1 := by
-        simpa [mul_comm] using Complex.norm_exp_ofReal_mul_I (c * (x - L) * τ)
-      have heq_f : ((outerChiOut c τ : ℝ) : ℂ) * (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) *
-          fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
-          Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ)) * (((outerChiOut c τ : ℝ) : ℂ) *
-            (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) := by
-        rw [mellinK0_fctXi1_shift (L1 := L)]; ring
-      rw [heq_f, norm_mul (Complex.exp _) _, hex1, one_mul]
-    have hmeas : AEStronglyMeasurable (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
-        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)))
-        (volume.restrict (Ioi 0)) := by
-      have hmul : (fun τ : ℝ => ((outerChiOut c τ : ℝ) : ℂ) *
-          (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 x) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) =
-          fun τ => Complex.exp (Complex.I * ((c * (x - L) * τ : ℝ) : ℂ)) * (((outerChiOut c τ : ℝ) : ℂ) *
-            (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) :=
-        funext h_shift
-      rw [hmul]
-      refine AEStronglyMeasurable.mul ?_ hsh_L.1.aestronglyMeasurable
-      exact (Complex.continuous_exp.comp (by fun_prop)).aestronglyMeasurable
-    exact h_norm_int.mono' hmeas (ae_of_all _ fun τ => le_of_eq rfl)
-  have hmvt : |warpSqOut K4 ε c L1 α L - warpSqOut K4 ε c L1 α L1| ≤
-      C_out / π * c ^ (-(61 / 24 : ℝ)) * (L - L1) := by
-    have h_deriv : ∀ x ∈ Icc L1 L, HasDerivWithinAt (warpSqOut K4 ε c L1 α)
-        (warpSqOutDeriv K4 ε c L1 α x) (Icc L1 L) x := fun x hx => by
-      have hxL : concreteEll1 ε c x < 2.55 := by
-        have : concreteEll1 ε c x ≤ concreteEll1 ε c L := by
-          unfold concreteEll1
-          exact div_le_div_of_nonneg_right (sub_le_sub_right hx.2 _) (by positivity)
-        linarith only [this, hell]
-      have hx_sh := hsh hK4 hε hc hτD hK4τ hL1 hα hxL
-      exact (hasDerivAt_warpSqOut hK4 hε hc1 hτD hint0_all hx_sh.2.1).hasDerivWithinAt
-    have h_bd : ∀ x ∈ Icc L1 L, ‖warpSqOutDeriv K4 ε c L1 α x‖ ≤ C_out / π * c ^ (-(61 / 24 : ℝ)) := fun x hx => by
-      have hxL : concreteEll1 ε c x < 2.55 := by
-        have : concreteEll1 ε c x ≤ concreteEll1 ε c L := by
-          unfold concreteEll1
-          exact div_le_div_of_nonneg_right (sub_le_sub_right hx.2 _) (by positivity)
-        linarith only [this, hell]
-      rw [Real.norm_eq_abs]; exact hw1_all x hxL
-    have hmv := (convex_Icc L1 L).norm_image_sub_le_of_norm_hasDerivWithin_le h_deriv h_bd
-      (left_mem_Icc.mpr hL1_le_L) (right_mem_Icc.mpr hL1_le_L)
-    rwa [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hL1_le_L)] at hmv
-  exact ⟨hw0, hw1_all L hell, hmvt⟩
+          C * c ^ (-(61 / 24 : ℝ)) * (L - L1) :=
+  warpSqOut_mvt_boundK StripKernelChoice.star
 
 /-! ### 4. Airy-window geometry of the zero pair `(L₁, α)` -/
 

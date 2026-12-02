@@ -26,7 +26,7 @@ Class: proved.  The Newton remainder of the cut-off amplitude on the whole band 
 
 open Set Filter Topology MeasureTheory
 open scoped Real ContDiff
-open FormalResearch.SignUncertainty.FctSymA FormalResearch.Special
+open FormalResearch.SignUncertainty.FctSymA FormalResearch.Special FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -258,26 +258,27 @@ lemma mid_chi_plateau {c : ℝ} {V : ℝ → ℝ} {U : ℝ} (hc : 0 < c) (hU : U
 
 /-! ### The lower bound -/
 
-/-- **Lower bound of the cut-off amplitude transform on the middle band** (Bleistein model lower bound plus the Newton remainder `mid_newton_band_stmt`). -/
-theorem mid_S_total_lower :
-    ∃ K4z cg : ℝ, 1 ≤ K4z ∧ 0 < cg ∧ ∀ {K4 : ℝ}, K4z ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
-      900 ≤ Sw → ∃ Cm c₀ : ℝ, 0 ≤ Cm ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+/-- Kind-indexed **Lower bound of the cut-off amplitude transform on the middle band** (Bleistein model
+lower bound plus the Newton remainder `mid_newton_band_stmtK`). -/
+theorem mid_S_total_lowerK (kind : StripKernelChoice) [KernelBandFacts kind] :
+    ∃ K4z cg : ℝ, 1 ≤ K4z ∧ 0 < cg ∧ ∀ {K4 : ℝ}, K4z ≤ K4 → ∀ (h : FctWarpSolveStmtK kind K4) {Sw : ℝ},
+      900 ≤ Sw → ∃ Cm c₀ : ℝ, 0 ≤ Cm ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, kindEps kind ε → c₀ ≤ c →
         Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
-        MidBandGeom h ε c L Sw ∧
-        (let α := fctWarpAlpha h ε c
-         let L1 := fctWarpL1 h ε c
-         let v := -winUhat K4 ε c α L
-         2 * π ^ (3 / 2 : ℝ) * (1 / 2 * airyAi (winUhat K4 ε c α L) ^ 2 + v ^ (-(1 / 2 : ℝ)) *
+        MidBandGeomK kind h ε c L Sw ∧
+        (let α := fctWarpAlphaK kind h ε c
+         let L1 := fctWarpL1K kind h ε c
+         let v := -winUhatK kind K4 ε c α L
+         2 * π ^ (3 / 2 : ℝ) * (1 / 2 * airyAi (winUhatK kind K4 ε c α L) ^ 2 + v ^ (-(1 / 2 : ℝ)) *
             (cg * K4 * L ^ 2 - Cm * (c ^ (-1 : ℝ) * L ^ (1 / 2 : ℝ) + c ^ (-(2 / 3 : ℝ)) * L +
               c ^ (-2 : ℝ) * L⁻¹))) ≤
-          (fctS (winUhat K4 ε c α L) (extUc c (fun u =>
-            ((fctInnerChi outerChiIn c (concreteInnerV K4 ε c L α) u : ℝ) : ℂ) *
-              winMuMix K4 ε c L1 L α u))).re) := by
-  obtain ⟨Cu, Cn, hCu, hCn, hNB⟩ := mid_newton_band_stmt
-  obtain ⟨K4sec, hK4sec1, hcoef⟩ := mid_bleistein_coeff_bounds
+          (fctS (winUhatK kind K4 ε c α L) (extUc c (fun u =>
+            ((fctInnerChi outerChiIn c (concreteInnerVK kind K4 ε c L α) u : ℝ) : ℂ) *
+              winMuMixK kind K4 ε c L1 L α u))).re) := by
+  obtain ⟨Cu, Cn, hCu, hCn, hNB⟩ := mid_newton_band_stmtK kind
+  obtain ⟨K4sec, hK4sec1, hcoef⟩ := mid_bleistein_coeff_boundsK kind
   obtain ⟨cA, CA, hcA, hcACA, hE⟩ := airyEnergy_two_sided
   obtain ⟨Ct, hCt0, hCt⟩ := mid_model_lower_at
-  obtain ⟨Cχ, cχ, hB2⟩ := fctInnerB2 outerChiIn_cutoff pbKV_nonneg
+  obtain ⟨Cχ, cχ, hB2⟩ := fctInnerB2 outerChiIn_cutoff (pbKV_nonnegK kind)
   have hπ32 : 0 < π ^ (3 / 2 : ℝ) := by positivity
   set π32 : ℝ := π ^ (3 / 2 : ℝ) with hπ32def
   set m : ℝ := 2 * (100 / 92) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) with hmdef
@@ -308,7 +309,7 @@ theorem mid_S_total_lower :
   have hKb0 : 0 ≤ Kb := by positivity
   set Cm : ℝ := Cmcl / (4 * π32) + CA / 2 * Kb with hCm
   have hCm0 : 0 ≤ Cm := by positivity
-  obtain ⟨cmu, hcmu15, hmu_cont⟩ := mid_winMuMix_continuousOn hK41
+  obtain ⟨cmu, hcmu15, hmu_cont⟩ := mid_winMuMix_continuousOnK kind hK41
   obtain ⟨c3, hc3, hc3b⟩ := exists_rpow_neg_le (p := 1 / 12) (ε := 1 / (8 * (1 + Cu + C1))) (by norm_num)
     (by have := hCu; have := hC10; positivity)
   refine ⟨Cm, max (max (max 15000 c1) (max c2 cχ)) (max c3 cmu), hCm0, le_max_of_le_left (le_max_of_le_left (le_max_left _ _)),
@@ -335,16 +336,16 @@ theorem mid_S_total_lower :
   have hNb := hNband hε hcc2 hLlo hLhi
   dsimp only at hNb
   obtain ⟨s0, hs0, hND⟩ := hNb
-  set α := fctWarpAlpha h ε c with hαdef
-  set L1 := fctWarpL1 h ε c with hL1def
-  set V := concreteInnerV K4 ε c L α with hVdef
-  set û := winUhat K4 ε c α L with hûdef
+  set α := fctWarpAlphaK kind h ε c with hαdef
+  set L1 := fctWarpL1K kind h ε c with hL1def
+  set V := concreteInnerVK kind K4 ε c L α with hVdef
+  set û := winUhatK kind K4 ε c α L with hûdef
   set v := -û with hvdef
-  set ã := fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α) with hãdef
-  set τ₀ := concreteTau0 ε c (concreteBoxS K4 ε c) (L, α) with hτ₀def
-  set α₁ := midAlpha1 K4 ε c L1 L α with hα₁def
-  set γ₁ := midGamma1 K4 ε c L1 L α with hγ₁def
-  set ρ := midRhoPlus K4 ε c L1 L α with hρdef
+  set ã := fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α) with hãdef
+  set τ₀ := concreteTau0 ε c (concreteBoxSK kind K4 ε c) (L, α) with hτ₀def
+  set α₁ := midAlpha1K kind K4 ε c L1 L α with hα₁def
+  set γ₁ := midGamma1K kind K4 ε c L1 L α with hγ₁def
+  set ρ := midRhoPlusK kind K4 ε c L1 L α with hρdef
   have hv_lo : 100 ≤ v := hgeom.hv_lo
   have hv_hi : v ≤ 1.67 * c ^ (1 / 6 : ℝ) := hgeom.hv_hi
   obtain ⟨hti0', hti1', hx20, hx3, hxL⟩ := mid_geom_numeric hc1' hv_lo hv_hi hgeom.hv_comp.2
@@ -386,7 +387,7 @@ theorem mid_S_total_lower :
   have hbsq : b ^ 2 = ã := Real.sq_sqrt hã.le
   have hvb : v = 2 ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) * b ^ 2 := by
     rw [hbsq, hvdef, hûdef]
-    unfold winUhat fctKappa
+    unfold winUhatK fctKappa
     ring
   have hX : α₁ * ã = ρ.re - 1 := by
     have := congrArg Complex.re hrho
@@ -425,16 +426,16 @@ theorem mid_S_total_lower :
     (E1 := C1 * (c ^ (-(2 / 3 : ℝ)) * L + c ^ (-2 : ℝ) * L⁻¹)) hs0' hσ8
     (by have := hτlo; positivity) (by nlinarith only [hKτ, hK41]) hE1nn hE1le hhi (abs_le.mpr ⟨hlo4, hhi4⟩)
   obtain ⟨hsc1, hsc2, hsc3⟩ := hscale
-  have hρre : (midRhoScaled K4 ε c L1 L α s0).re = Real.exp (-s0) * (1 + α₁ * ã) := by
-    unfold midRhoScaled
+  have hρre : (midRhoScaledK kind K4 ε c L1 L α s0).re = Real.exp (-s0) * (1 + α₁ * ã) := by
+    unfold midRhoScaledK
     rw [Complex.re_ofReal_mul, hX]
     have : ρ.re = ρ.re - 1 + 1 := by ring
     rw [← hX] at this
     simp only [hρdef] at this ⊢
     linarith only [this]
-  have hρim : (midRhoScaled K4 ε c L1 L α s0).im = Real.exp (-s0) * (γ₁ * b) := by
-    have h1 : (midRhoScaled K4 ε c L1 L α s0).im = Real.exp (-s0) * ρ.im := by
-      unfold midRhoScaled; exact Complex.im_ofReal_mul _ _
+  have hρim : (midRhoScaledK kind K4 ε c L1 L α s0).im = Real.exp (-s0) * (γ₁ * b) := by
+    have h1 : (midRhoScaledK kind K4 ε c L1 L α s0).im = Real.exp (-s0) * ρ.im := by
+      unfold midRhoScaledK; exact Complex.im_ofReal_mul _ _
     rw [h1, hY]
   have hexp1 : |Real.exp s0 - 1| ≤ 2 * σ := by
     have := Real.abs_exp_sub_one_le (x := s0) (by linarith only [hs0', hσ8, abs_le.mp (le_refl |s0|)])
@@ -457,27 +458,27 @@ theorem mid_S_total_lower :
   obtain ⟨hAi1, hAi2⟩ := hE (v := v) (by linarith only [hv_lo])
   have hûv : û = -v := by rw [hvdef]; ring
   have hk : (ρ.re - 1 + 0) = ρ.re - 1 := by ring
-  have hkb : (midRhoScaled K4 ε c L1 L α s0).re - 1 = Real.exp (-s0) * (1 + α₁ * ã) - 1 := by
+  have hkb : (midRhoScaledK kind K4 ε c L1 L α s0).re - 1 = Real.exp (-s0) * (1 + α₁ * ã) - 1 := by
     rw [hρre]
-  have hα0b : (((midRhoScaled K4 ε c L1 L α s0).re - 1) / ã) * b ^ 2 =
-      (midRhoScaled K4 ε c L1 L α s0).re - 1 := by
+  have hα0b : (((midRhoScaledK kind K4 ε c L1 L α s0).re - 1) / ã) * b ^ 2 =
+      (midRhoScaledK kind K4 ε c L1 L α s0).re - 1 := by
     rw [hbsq]; exact div_mul_cancel₀ _ hã.ne'
   have hP1 : (1 / 3 * K4 * τ₀ ^ 4) - (C1 * (c ^ (-(2 / 3 : ℝ)) * L + c ^ (-2 : ℝ) * L⁻¹) + 5 * σ) ≤
-      -((((midRhoScaled K4 ε c L1 L α s0).re - 1) / ã) * b ^ 2) := by
+      -((((midRhoScaledK kind K4 ε c L1 L α s0).re - 1) / ã) * b ^ 2) := by
     rw [hα0b, hkb]; linarith only [hsc1]
-  have hα0ge : -(1 / 2 : ℝ) ≤ (((midRhoScaled K4 ε c L1 L α s0).re - 1) / ã) * b ^ 2 := by
+  have hα0ge : -(1 / 2 : ℝ) ≤ (((midRhoScaledK kind K4 ε c L1 L α s0).re - 1) / ã) * b ^ 2 := by
     rw [hα0b, hkb]; linarith only [hsc2]
   have hPhi : 1 / 3 * K4 * τ₀ ^ 4 ≤ 1 / 2 := by nlinarith only [hKτ]
   have hPnn : 0 ≤ 1 / 3 * K4 * τ₀ ^ 4 := by have := hτlo; positivity
   have hE5 : 0 ≤ C1 * (c ^ (-(2 / 3 : ℝ)) * L + c ^ (-2 : ℝ) * L⁻¹) + 5 * σ := by
     have := hE1nn; linarith only [this, hσ0]
   have hmodel := hCt (cA := cA) (CA := CA) (c := c) (v := v) (b := b)
-    (α₁ := ((midRhoScaled K4 ε c L1 L α s0).re - 1) / ã) (γ₁ := (midRhoScaled K4 ε c L1 L α s0).im / b)
+    (α₁ := ((midRhoScaledK kind K4 ε c L1 L α s0).re - 1) / ã) (γ₁ := (midRhoScaledK kind K4 ε c L1 L α s0).im / b)
     (P := 1 / 3 * K4 * τ₀ ^ 4) (E₁ := C1 * (c ^ (-(2 / 3 : ℝ)) * L + c ^ (-2 : ℝ) * L⁻¹) + 5 * σ)
     (Bχ := Bχ1 * ti ^ 20) (U := 2.1 * Real.sqrt v) (V := V) hc0 hv_lo hb0 hvb hcA ⟨hAi1, hAi2⟩ hP1 hα0ge
     hPhi hPnn hE5 le_rfl (by positivity) hchi hplat0
   rw [← hûv] at hmodel
-  set ρ' := midRhoScaled K4 ε c L1 L α s0 with hρ'def
+  set ρ' := midRhoScaledK kind K4 ε c L1 L α s0 with hρ'def
   set p : ℝ := (2 : ℝ) ^ (-(2 / 3 : ℝ)) with hpdef
   set q : ℝ := c ^ (2 / 3 : ℝ) with hqdef
   have hp0 : 0 < p := by positivity
@@ -552,37 +553,37 @@ theorem mid_S_total_lower :
   have hgb : ρ'.im / b * b = ρ'.im := div_mul_cancel₀ _ hb0.ne'
   rw [hgb] at hmodel
   -- the identification: `χ μ = e (χ m) + e (χ (e⁻¹ μ - m))`
-  have hvalid : concreteBoxValid K4 ε c := ⟨hK41, hε, hc0, hgeom.hτD_lim, hgeom.hK4τ⟩
-  obtain ⟨_, _, _, hSΩ, _, _, hSε, hScV, hPB, _⟩ := concreteBox_spec hvalid
-  have hqΩ : (concreteEll1 ε c L, (1 : ℝ), α) ∈ (concreteBoxS K4 ε c).Ω := by
-    rw [hSΩ]; exact concreteEll1_mem_OmT hc0 pbellMin_pos.le (hgeom.hdom_all L (right_mem_Icc.mpr hgeom.hL1_le))
+  have hvalid : concreteBoxValidK kind K4 ε c := ⟨hK41, hε, hc0, hgeom.hτD_lim, hgeom.hK4τ⟩
+  obtain ⟨_, _, _, hSΩ, _, _, hSε, hScV, hPB, _⟩ := concreteBox_specK kind hvalid
+  have hqΩ : (concreteEll1 ε c L, (1 : ℝ), α) ∈ (concreteBoxSK kind K4 ε c).Ω := by
+    rw [hSΩ]; exact concreteEll1_mem_OmT hc0 (pbellMin_posK kind).le (hgeom.hdom_all L (right_mem_Icc.mpr hgeom.hL1_le))
   have hχc : ContinuousOn (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ)) (Icc 0 (fctUc c)) :=
     hb2.2.2.1.1.continuousOn
-  have hμc : ContinuousOn (winMuMix K4 ε c L1 L α) (Icc 0 (fctUc c)) :=
+  have hμc : ContinuousOn (winMuMixK kind K4 ε c L1 L α) (Icc 0 (fctUc c)) :=
     hmu_cont hε hccmu hgeom.hτD hgeom.hK4τ hqΩ hgeom.hKV_small hgeom.hjets_V
-  have hmc : ContinuousOn (midModelS K4 ε c L1 L α s0) (Icc 0 (fctUc c)) :=
-    Continuous.continuousOn (by unfold midModelS midPoly; fun_prop)
+  have hmc : ContinuousOn (midModelSK kind K4 ε c L1 L α s0) (Icc 0 (fctUc c)) :=
+    Continuous.continuousOn (by unfold midModelSK midPoly; fun_prop)
   have hei : ((Real.exp s0 : ℝ) : ℂ) * ((Real.exp (-s0) : ℝ) : ℂ) = 1 := by
     rw [← Complex.ofReal_mul, ← Real.exp_add]; simp
-  have hsplit : fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u)) =
+  have hsplit : fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u)) =
       ((Real.exp s0 : ℝ) : ℂ) * (fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
-          midModelS K4 ε c L1 L α s0 u)) +
+          midModelSK kind K4 ε c L1 L α s0 u)) +
         fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
-          (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u - midModelS K4 ε c L1 L α s0 u)))) :=
+          (((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u - midModelSK kind K4 ε c L1 L α s0 u)))) :=
     mid_split_S hc0 hei hχc hμc hmc
   -- the model part
   set Eb : ℝ := C1 * (c ^ (-(2 / 3 : ℝ)) * L + c ^ (-2 : ℝ) * L⁻¹) + 5 * σ + |ρ'.im| with hEbdef
   set Sm : ℂ := fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
-      midModelS K4 ε c L1 L α s0 u)) with hSmdef
+      midModelSK kind K4 ε c L1 L α s0 u)) with hSmdef
   set Sr : ℂ := fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
-      (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u - midModelS K4 ε c L1 L α s0 u))) with hSrdef
+      (((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u - midModelSK kind K4 ε c L1 L α s0 u))) with hSrdef
   have hMle : 2 * π32 * (1 / 2 * airyAi û ^ 2 + (cA / 2 * (1 / 3 * K4 * τ₀ ^ 4) - CA / 2 * Eb) *
         v ^ (-(1 / 2 : ℝ))) - Ct * Ctl * ti ^ 20 ≤ Sm.re := by
     have h1 : 2 * π32 * (1 / 2 * airyAi û ^ 2 + (cA / 2 * (1 / 3 * K4 * τ₀ ^ 4) - CA / 2 * Eb) *
         v ^ (-(1 / 2 : ℝ))) - Ct * Ctl * ti ^ 20 ≤
-        (fctS û (fun u => chiExt c V u * midModelS K4 ε c L1 L α s0 u)).re :=
+        (fctS û (fun u => chiExt c V u * midModelSK kind K4 ε c L1 L α s0 u)).re :=
       le_trans (by linarith only [hTl]) hmodel
-    have h2 : (fctS û (fun u => chiExt c V u * midModelS K4 ε c L1 L α s0 u)).re = Sm.re := by
+    have h2 : (fctS û (fun u => chiExt c V u * midModelSK kind K4 ε c L1 L α s0 u)).re = Sm.re := by
       rw [hSmdef, chiExt_mul_eq_extUc]
     linarith only [h1, h2]
   have hNb' : ‖Sr‖ ≤ Cn * (Cu * ti ^ 17 * x ^ 4 + C * ti ^ 16 * x ^ 2 + C * ti ^ 20 * x ^ 4) := by
@@ -592,7 +593,7 @@ theorem mid_S_total_lower :
     rw [hc17, hc16, hc20, e4, e2] at this
     exact this
   have hWle : Real.exp s0 * (Sm.re - Cn * (Cu * ti ^ 17 * x ^ 4 + C * ti ^ 16 * x ^ 2 + C * ti ^ 20 * x ^ 4)) ≤
-      (fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u))).re := by
+      (fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u))).re := by
     rw [hsplit, Complex.re_ofReal_mul, Complex.add_re]
     have h1 : -‖Sr‖ ≤ Sr.re := by
       have := Complex.abs_re_le_norm Sr
@@ -687,6 +688,27 @@ theorem mid_S_total_lower :
       8 * π32 * cg * K4 * L ^ 2 / 2 + Cmcl * (ti ^ 8 * L) := hclos'
   exact mid_final_arith hπ32 hcA hCA0 hcg hCu hti0 hti1 hx3 hx20 hxs hσdef hCm hCmcl0 hK8 hCe hCt0 hCtl0 hKn0
     hP (by linarith only [hPhi]) hPnn (by positivity) hEb3 hEb' hBq_ge (by positivity) hAiû hN0 hxN hclos'' hscl
+
+/-- **Lower bound of the cut-off amplitude transform on the middle band** (Bleistein model lower bound plus the Newton remainder `mid_newton_band_stmt`). -/
+theorem mid_S_total_lower :
+    ∃ K4z cg : ℝ, 1 ≤ K4z ∧ 0 < cg ∧ ∀ {K4 : ℝ}, K4z ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
+      900 ≤ Sw → ∃ Cm c₀ : ℝ, 0 ≤ Cm ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+        Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
+        MidBandGeom h ε c L Sw ∧
+        (let α := fctWarpAlpha h ε c
+         let L1 := fctWarpL1 h ε c
+         let v := -winUhat K4 ε c α L
+         2 * π ^ (3 / 2 : ℝ) * (1 / 2 * airyAi (winUhat K4 ε c α L) ^ 2 + v ^ (-(1 / 2 : ℝ)) *
+            (cg * K4 * L ^ 2 - Cm * (c ^ (-1 : ℝ) * L ^ (1 / 2 : ℝ) + c ^ (-(2 / 3 : ℝ)) * L +
+              c ^ (-2 : ℝ) * L⁻¹))) ≤
+          (fctS (winUhat K4 ε c α L) (extUc c (fun u =>
+            ((fctInnerChi outerChiIn c (concreteInnerV K4 ε c L α) u : ℝ) : ℂ) *
+              winMuMix K4 ε c L1 L α u))).re) :=
+  mid_S_total_lowerK .star
+
+/-- info: 'FormalResearch.SignUncertainty.mid_S_total_lowerK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_S_total_lowerK
 
 /-- info: 'FormalResearch.SignUncertainty.mid_S_total_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

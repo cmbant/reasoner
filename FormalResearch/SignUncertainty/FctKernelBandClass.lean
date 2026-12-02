@@ -129,4 +129,22 @@ lemma kernelBand_hHb (kind : StripKernelChoice) [KernelBandFacts kind] (ε : ℝ
   filter_upwards [eventually_nhdsWithin_of_eventually_nhds hball, self_mem_nhdsWithin] with ζ h1 h2
   exact hMH ζ h2.1 h2.2 h1
 
+/-- The near bound of `KernelBandFacts` in the eventual form used by the kind-indexed corner lemmas (`ctHG_bound`). -/
+theorem KernelBandFacts.near_evt (kind : StripKernelChoice) [KernelBandFacts kind] (ε : ℝ) :
+    ∃ M : ℝ, ∀ᶠ (ζ : ℂ) in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ)) := by
+  obtain ⟨MH, _, hMH⟩ := KernelBandFacts.near (kind := kind) ε
+  refine ⟨MH, ?_⟩
+  have hb : Metric.ball (0 : ℂ) (1 / 2) ∈ 𝓝 (0 : ℂ) := Metric.ball_mem_nhds _ (by norm_num)
+  have hball0 : ∀ᶠ ζ in 𝓝 (0 : ℂ), ‖ζ‖ ≤ 1 / 2 := by
+    filter_upwards [hb] with ζ hζ
+    exact (mem_ball_zero_iff.mp hζ).le
+  have hball : ∀ᶠ ζ in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ζ‖ ≤ 1 / 2 :=
+    eventually_nhdsWithin_of_eventually_nhds hball0
+  filter_upwards [hball, self_mem_nhdsWithin] with ζ hζ hζS
+  exact hMH ζ hζS.1 (by simpa using hζS.2) hζ
+
+/-- info: 'FormalResearch.SignUncertainty.KernelBandFacts.near_evt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms KernelBandFacts.near_evt
+
 end FormalResearch.SignUncertainty

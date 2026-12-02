@@ -34,37 +34,38 @@ open FormalResearch.SignUncertainty.FctCompD FormalResearch.SignUncertainty.FctM
 
 namespace FormalResearch.SignUncertainty
 
-/-- `fct:warp-mid` (curvature cancellation, `fct:comp-D`/`fct:th-inner`): decomposition of the saddle
-value `winMuMix(2√v) = e^s z` with `|s + K₄ τ₀⁴| ≤ (A_free + K₄/16) τ₀⁴ + C_E c^{-2/3} L`
-(`A_free` independent of `K₄`) and `‖z - 1‖ ≤ C_E c^{-2/3} L`, on the middle band `L ∈ [S_w c^{-2/3}, 3δ_L]`. -/
-theorem mid_rho_decomp :
-    ∃ A_free : ℝ, 0 ≤ A_free ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
-      900 ≤ Sw → ∃ C_E c₁ : ℝ, 0 ≤ C_E ∧ 15000 ≤ c₁ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) →
+/-- Kind-indexed `fct:warp-mid` (curvature cancellation, `fct:comp-D`/`fct:th-inner`): decomposition
+of the saddle value `winMuMixK kind (2√v) = e^s z` with
+`|s + K₄ τ₀⁴| ≤ (A_free + K₄/16) τ₀⁴ + C_E c^{-2/3} L` (`A_free` independent of `K₄`) and
+`‖z - 1‖ ≤ C_E c^{-2/3} L`, on the middle band `L ∈ [S_w c^{-2/3}, 3δ_L]`. -/
+theorem mid_rho_decompK (kind : StripKernelChoice) [KernelBandFacts kind] :
+    ∃ A_free : ℝ, 0 ≤ A_free ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ (h : FctWarpSolveStmtK kind K4) {Sw : ℝ},
+      900 ≤ Sw → ∃ C_E c₁ : ℝ, 0 ≤ C_E ∧ 15000 ≤ c₁ ∧ ∀ {ε c L : ℝ}, kindEps kind ε →
         c₁ ≤ c → Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
-        MidBandGeom h ε c L Sw ∧
-        (let α := fctWarpAlpha h ε c
-         let L1 := fctWarpL1 h ε c
-         let S := concreteBoxS K4 ε c
+        MidBandGeomK kind h ε c L Sw ∧
+        (let α := fctWarpAlphaK kind h ε c
+         let L1 := fctWarpL1K kind h ε c
+         let S := concreteBoxSK kind K4 ε c
          let τ₀ := concreteTau0 ε c S (L, α)
-         let v := -winUhat K4 ε c α L
-         ∃ (s : ℝ) (z : ℂ), winMuMix K4 ε c L1 L α (2 * Real.sqrt v) = ((Real.exp s : ℝ) : ℂ) * z ∧
+         let v := -winUhatK kind K4 ε c α L
+         ∃ (s : ℝ) (z : ℂ), winMuMixK kind K4 ε c L1 L α (2 * Real.sqrt v) = ((Real.exp s : ℝ) : ℂ) * z ∧
            |s + K4 * τ₀ ^ 4| ≤ (A_free + K4 / 16) * τ₀ ^ 4 + C_E * (c ^ (-(2 / 3 : ℝ)) * L) ∧
            ‖z - 1‖ ≤ C_E * (c ^ (-(2 / 3 : ℝ)) * L) ∧
            (1 / 2 : ℝ) * L ^ (1 / 2 : ℝ) ≤ τ₀ ∧ τ₀ ≤ 2 * L ^ (1 / 2 : ℝ) ∧
            K4 * τ₀ ^ 4 ≤ 1 / 16 ∧ C_E * (c ^ (-(2 / 3 : ℝ)) * L) ≤ 1 / 16) := by
-  obtain ⟨Cb0, Cm0, Ca, Cb1, Cm1, hCb0, hCm0, hCa, hCb1, hCm1, hθd⟩ := mid_theta_data
+  obtain ⟨Cb0, Cm0, Ca, Cb1, Cm1, hCb0, hCm0, hCa, hCb1, hCm1, hθd⟩ := mid_theta_dataK kind
   obtain ⟨m0Q, BQ, hm0Q, _, hmQ⟩ := FctSym.mQ_bounds
   obtain ⟨m0D, hm0D, hmD⟩ := FctSym.mD_ge
   obtain ⟨B_s, hBs0, hBs⟩ := mid_outerTheta_small
   obtain ⟨Cθ, hCθ0, hθcurv⟩ := mid_outerTheta_curv_le
-  obtain ⟨Cw, c_w, hCw0, hkill⟩ := mid_killfactor_bound
+  obtain ⟨Cw, c_w, hCw0, hkill⟩ := mid_killfactor_boundK kind
   set m0 : ℝ := min m0Q m0D with hm0def
   have hm0 : 0 < m0 := lt_min hm0Q hm0D
   set Bθ : ℝ := B_s / m0 with hBθdef
   have hBθ0 : 0 ≤ Bθ := by positivity
   refine ⟨16 * Cb1 / m0, by positivity, fun {K4} hK4 h {Sw} hSw => ?_⟩
-  obtain ⟨c_mg, hc_mg, hmg⟩ := mid_band_geom_props hK4 h hSw
-  obtain ⟨Cz, c_zw, hzw⟩ := fctWarpZero_of_solve h
+  obtain ⟨c_mg, hc_mg, hmg⟩ := mid_band_geom_propsK kind hK4 h hSw
+  obtain ⟨Cz, c_zw, hzw⟩ := fctWarpZeroK_of_solve kind h
   -- `c`-large conditions
   set Pmax : ℝ := Cb0 + K4 * Cm0 + Cb1 + K4 * Cm1 + Ca with hPmax
   set Ks : ℝ := (16 / m0) * (K4 * Cm1 + Ca) + 16384 * Pmax ^ 2 / m0 ^ 2 with hKs
@@ -97,19 +98,19 @@ theorem mid_rho_decomp :
   have hg := hmg hε hcmg hLlo hLhi
   refine ⟨hg, ?_⟩
   dsimp only
-  have hjac := mid_saddle_jac_eq hK4 hε h hg
+  have hjac := mid_saddle_jac_eqK kind hK4 hε h hg
   dsimp only at hjac
   obtain ⟨⟨hu0_pos, hu0_uc⟩, hu0_21, hchi, hYu0, hTu0, hLth_pos, hΦ2_pos, hcrit, hΦ2_eq, hJ_eq⟩ := hjac
   have hτ16 : c ^ (-(1 / 4 : ℝ)) ≤ 1 / 16 := by
-    have := (fct_comp_D_part1 StripKernelChoice.star).choose_spec.2.1
+    have := (fct_comp_D_part1 kind).choose_spec.2.1
     linarith only [hg.hτD, this]
-  have hτ0c := mid_tau0_comp hK4 hε h hg hτ16
+  have hτ0c := mid_tau0_compK kind hK4 hε h hg hτ16
   dsimp only at hτ0c
   obtain ⟨hτ0_pos, hτ0_18, hτ0_loL, hτ0_hiL⟩ := hτ0c
-  set α := fctWarpAlpha h ε c with hαdef
-  set S := concreteBoxS K4 ε c with hSdef
+  set α := fctWarpAlphaK kind h ε c with hαdef
+  set S := concreteBoxSK kind K4 ε c with hSdef
   set τ₀ := concreteTau0 ε c S (L, α) with hτ₀def
-  set v := -winUhat K4 ε c α L with hvdef
+  set v := -winUhatK kind K4 ε c α L with hvdef
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ)) with hτ₁def
   have hc0 : 0 < c := hg.hc0
   have hc1 : 1 ≤ c := by linarith only [hc15]
@@ -123,13 +124,13 @@ theorem mid_rho_decomp :
     rw [hτ₁def, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   have hα_τ1 : |α| ≤ τ₁ ^ 2 := by rw [hτ₁sq]; exact hg.hα
   have hτ0_2τ1 : τ₀ ≤ 2 * τ₁ := by
-    have hT_le : fctInnerT c (concreteInnerV K4 ε c L α) (2 * Real.sqrt v) ≤ 1.84 * c ^ (-(1 / 4 : ℝ)) :=
+    have hT_le : fctInnerT c (concreteInnerVK kind K4 ε c L α) (2 * Real.sqrt v) ≤ 1.84 * c ^ (-(1 / 4 : ℝ)) :=
       hg.hT_cut (2 * Real.sqrt v) ⟨hu0_pos.le, hu0_21⟩
     rw [hTu0] at hT_le
     linarith only [hT_le, hτ₁0, hτ₁def]
   obtain ⟨⟨hu1, hu2⟩, ⟨hw1, hw2⟩, hv1⟩ :=
     hθd hK4 hc0 hτ₁0 hg.hτD hcτ hα_τ1 hτ0_pos hτ0_2τ1
-  obtain ⟨hθ1, hθ2⟩ := hBs hε hτ0_pos hτ0_18
+  obtain ⟨hθ1, hθ2⟩ := hBs (kindEps_disj kind hε) hτ0_pos hτ0_18
   have hMpos := uctM_pos hτ0_pos
   have hM'pos := uctMderiv_pos hτ0_pos
   have hM : m0 * τ₀ ^ 2 ≤ uctM τ₀ := by
@@ -150,7 +151,7 @@ theorem mid_rho_decomp :
     refine hθ2.trans ?_
     have : B_s * τ₀ = Bθ * (m0 * τ₀) := by rw [hBθdef]; field_simp
     rw [this]; exact mul_le_mul_of_nonneg_left hM' hBθ0
-  have hcurv := hθcurv hε hτ0_pos hτ0_18
+  have hcurv := hθcurv (kindEps_disj kind hε) hτ0_pos hτ0_18
   have hCb0' := hCb0
   -- `X ≤ 1/2`
   have hτ₁3 : τ₁ ^ 3 = c ^ (-(3 / 4 : ℝ)) := by
@@ -168,12 +169,12 @@ theorem mid_rho_decomp :
     (P0 := (Cb0 + K4 * Cm0 * τ₁ ^ 2) / τ₁ ^ 9)
     (W := (Cb1 * τ₁ + K4 * Cm1 * τ₁ ^ 3 + Ca * |α|) / τ₁ ^ 9)
     (p1 := deriv (outerTheta ε) τ₀ - ctTheta1 ε) (p2 := iteratedDeriv 2 (outerTheta ε) τ₀)
-    (u1 := deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀)
-    (u2 := iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀)
-    (w1 := deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ -
-      deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀)
-    (w2 := iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ -
-      iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀)
+    (u1 := deriv (fctThetaD (v0 kind K4 τ₁)) τ₀)
+    (u2 := iteratedDeriv 2 (fctThetaD (v0 kind K4 τ₁)) τ₀)
+    (w1 := deriv (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ -
+      deriv (fctThetaD (v0 kind K4 τ₁)) τ₀)
+    (w2 := iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ -
+      iteratedDeriv 2 (fctThetaD (v0 kind K4 τ₁)) τ₀)
     hc0 hτ0_pos hm0 hM hM' hp1 hp2 hcurv hu1 hu2 hw1 hw2 (by positivity) (by positivity) hXle
   -- the Jacobian factor
   set Jv : ℝ := Jfun S.V fctH (τ₁ ^ 2) ((concreteEll1 ε c L, (1 : ℝ), α), fctInnerY c (2 * Real.sqrt v))
@@ -183,28 +184,28 @@ theorem mid_rho_decomp :
     exact mul_pos (Real.sqrt_pos.mpr (div_pos hLth_pos hMpos))
       (Real.sqrt_pos.mpr (div_pos hM'pos hΦ2_pos))
   have hJ' : Jv = Real.sqrt ((uctM τ₀ + c⁻¹ * ((deriv (outerTheta ε) τ₀ - ctTheta1 ε) -
-        (deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀ +
-          (deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ -
-            deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀)))) / uctM τ₀) *
+        (deriv (fctThetaD (v0 kind K4 τ₁)) τ₀ +
+          (deriv (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ -
+            deriv (fctThetaD (v0 kind K4 τ₁)) τ₀)))) / uctM τ₀) *
       Real.sqrt (uctMderiv τ₀ / (uctMderiv τ₀ + c⁻¹ * (iteratedDeriv 2 (outerTheta ε) τ₀ -
-        (iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀ +
-          (iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ -
-            iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀))))) := by
+        (iteratedDeriv 2 (fctThetaD (v0 kind K4 τ₁)) τ₀ +
+          (iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ -
+            iteratedDeriv 2 (fctThetaD (v0 kind K4 τ₁)) τ₀))))) := by
     rw [hJ_eq, hcrit, hΦ2_eq]
     have hA : uctM τ₀ + c⁻¹ * (deriv (outerTheta ε) τ₀ - ctTheta1 ε) -
-          c⁻¹ * deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ =
+          c⁻¹ * deriv (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ =
         uctM τ₀ + c⁻¹ * ((deriv (outerTheta ε) τ₀ - ctTheta1 ε) -
-          (deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀ +
-            (deriv (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ -
-              deriv (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀))) := by ring
+          (deriv (fctThetaD (v0 kind K4 τ₁)) τ₀ +
+            (deriv (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ -
+              deriv (fctThetaD (v0 kind K4 τ₁)) τ₀))) := by ring
     have hB : uctMderiv τ₀ + c⁻¹ * iteratedDeriv 2 (outerTheta ε) τ₀ -
-          c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ =
+          c⁻¹ * iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ =
         uctMderiv τ₀ + c⁻¹ * (iteratedDeriv 2 (outerTheta ε) τ₀ -
-          (iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀ +
-            (iteratedDeriv 2 (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) τ₀ -
-              iteratedDeriv 2 (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) τ₀))) := by ring
+          (iteratedDeriv 2 (fctThetaD (v0 kind K4 τ₁)) τ₀ +
+            (iteratedDeriv 2 (fctThetaD (vTotal kind K4 c α τ₁)) τ₀ -
+              iteratedDeriv 2 (fctThetaD (v0 kind K4 τ₁)) τ₀))) := by ring
     rw [hA, hB]
-  have hcancel' : |v1 StripKernelChoice.star K4 c τ₁ τ₀ + Real.log Jv| ≤
+  have hcancel' : |v1 kind K4 c τ₁ τ₀ + Real.log Jv| ≤
       Cθ * τ₀ ^ 2 / (2 * c) +
         ((Cb1 * τ₁ + K4 * Cm1 * τ₁ ^ 3 + Ca * |α|) / τ₁ ^ 9) * τ₀ ^ 8 / (c * m0) +
         2 * (Bθ / c + ((Cb0 + K4 * Cm0 * τ₁ ^ 2) / τ₁ ^ 9 +
@@ -218,21 +219,21 @@ theorem mid_rho_decomp :
       rw [hζ]; linarith only [hτ0_18])
     rw [hζ] at this
     exact this
-  set v1v : ℝ := v1 StripKernelChoice.star K4 c τ₁ τ₀ with hv1v
-  set wK : ℂ := (1 : ℂ) - ((fctWarpL1 h ε c : ℝ) : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) τ₀
+  set v1v : ℝ := v1 kind K4 c τ₁ τ₀ with hv1v
+  set wK : ℂ := (1 : ℂ) - ((fctWarpL1K kind h ε c : ℝ) : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) τ₀
     with hwK
-  have hρ : winMuMix K4 ε c (fctWarpL1 h ε c) L α (2 * Real.sqrt v) =
+  have hρ : winMuMixK kind K4 ε c (fctWarpL1K kind h ε c) L α (2 * Real.sqrt v) =
       (Jv : ℂ) * Complex.exp (-((K4 * τ₀ ^ 4 : ℝ) : ℂ) + (v1v : ℂ) + ((α * τ₀ ^ 2 : ℝ) : ℂ) + Bc) *
         wK := by
-    unfold winMuMix
+    unfold winMuMixK
     dsimp only
     rw [hTu0]
-  have hk : ‖((fctWarpL1 h ε c : ℝ) : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ)))
-      (fctInnerT c (concreteInnerV K4 ε c L α) (2 * Real.sqrt v))‖ ≤ Cw * L ^ 3 :=
+  have hk : ‖((fctWarpL1K kind h ε c : ℝ) : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ)))
+      (fctInnerT c (concreteInnerVK kind K4 ε c L α) (2 * Real.sqrt v))‖ ≤ Cw * L ^ 3 :=
     hkill hK4 h hSw hε hcw hg
   rw [hTu0] at hk
   have hwK1 : ‖wK - 1‖ ≤ Cw * L ^ 3 := by
-    have : wK - 1 = -(((fctWarpL1 h ε c : ℝ) : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) τ₀) := by
+    have : wK - 1 = -(((fctWarpL1K kind h ε c : ℝ) : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) τ₀) := by
       rw [hwK]; ring
     rw [this, norm_neg]; exact hk
   -- band numerics
@@ -368,6 +369,30 @@ theorem mid_rho_decomp :
         _ = _ := this
     have := mul_le_mul_of_nonneg_left h1 hCE0
     nlinarith only [this, h6]
+
+/-- `fct:warp-mid` (curvature cancellation, `fct:comp-D`/`fct:th-inner`): decomposition of the saddle
+value `winMuMix(2√v) = e^s z` with `|s + K₄ τ₀⁴| ≤ (A_free + K₄/16) τ₀⁴ + C_E c^{-2/3} L`
+(`A_free` independent of `K₄`) and `‖z - 1‖ ≤ C_E c^{-2/3} L`, on the middle band `L ∈ [S_w c^{-2/3}, 3δ_L]`. -/
+theorem mid_rho_decomp :
+    ∃ A_free : ℝ, 0 ≤ A_free ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
+      900 ≤ Sw → ∃ C_E c₁ : ℝ, 0 ≤ C_E ∧ 15000 ≤ c₁ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) →
+        c₁ ≤ c → Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
+        MidBandGeom h ε c L Sw ∧
+        (let α := fctWarpAlpha h ε c
+         let L1 := fctWarpL1 h ε c
+         let S := concreteBoxS K4 ε c
+         let τ₀ := concreteTau0 ε c S (L, α)
+         let v := -winUhat K4 ε c α L
+         ∃ (s : ℝ) (z : ℂ), winMuMix K4 ε c L1 L α (2 * Real.sqrt v) = ((Real.exp s : ℝ) : ℂ) * z ∧
+           |s + K4 * τ₀ ^ 4| ≤ (A_free + K4 / 16) * τ₀ ^ 4 + C_E * (c ^ (-(2 / 3 : ℝ)) * L) ∧
+           ‖z - 1‖ ≤ C_E * (c ^ (-(2 / 3 : ℝ)) * L) ∧
+           (1 / 2 : ℝ) * L ^ (1 / 2 : ℝ) ≤ τ₀ ∧ τ₀ ≤ 2 * L ^ (1 / 2 : ℝ) ∧
+           K4 * τ₀ ^ 4 ≤ 1 / 16 ∧ C_E * (c ^ (-(2 / 3 : ℝ)) * L) ≤ 1 / 16) :=
+  mid_rho_decompK .star
+
+/-- info: 'FormalResearch.SignUncertainty.mid_rho_decompK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_rho_decompK
 
 /-- info: 'FormalResearch.SignUncertainty.mid_rho_decomp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

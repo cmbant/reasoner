@@ -5,6 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctWarpFarCore
+public import FormalResearch.SignUncertainty.FctNcBoundsK
+public import FormalResearch.SignUncertainty.FctWinDefsK
 public import FormalResearch.SignUncertainty.FctWarpFarConst
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
 public import FormalResearch.SignUncertainty.FctWarpSplitErrors
@@ -170,28 +172,12 @@ proved at `.star` from the star lemmas, so the star headline stays unconditional
 
 open FormalResearch.SignUncertainty.FctCompD
 
-/-- The kind-indexed real normalisation `N_c` of the zero pair (star: `fctNc h`). -/
-noncomputable def fctNcK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : ℝ → ℝ → ℝ :=
-  fctNcRealK kind K4 (fctWarpL1K kind h) (fctWarpAlphaK kind h)
-
-/-- The kind-indexed normalised density (star: `warpMainNoRightDensity h`). -/
-noncomputable def warpMainNoRightDensityK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4)
-    (ε c ξ : ℝ) : ℝ :=
-  (uctCAi * c ^ (-(1 / 2 : ℝ)) / (2 * π)) *
-    (∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-      ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
-        (fctNcK kind h ε c : ℂ))).re
-
-/-- **Named input (normalisation).** For `c` large, `1/2 ≤ N_c ≤ 3/2` for the kind `kind` (star: `fctNcC_eq_fctNc`). -/
-def FctNcBoundsStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
-  ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → 1 / 2 ≤ fctNcK kind h ε c ∧ fctNcK kind h ε c ≤ 3 / 2
-
 /-- **Named input (reduction).** The normalised density is the phase integral (star: `warpMainNoRight_eq_phaseIntegral`). -/
 def FctWarpMainStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
   ∃ c₀ : ℝ, 8 ≤ c₀ ∧ ∀ ε c ξ : ℝ, kindEps kind ε → c₀ ≤ c → 0 < ξ →
     Real.log (π ^ 2 * ξ) ≠ fctWarpL1K kind h ε c →
       warpMainNoRightDensityK kind h ε c ξ =
-        (1 / fctNcK kind h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) *
+        fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) *
           ((c ^ (1 / 3 : ℝ) / π) *
             (warpPhaseIntegralK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)
               (Real.log (π ^ 2 * ξ))).re)
@@ -206,13 +192,15 @@ lemma fctNcBoundsK_star {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) : 
 /-- The star case of the reduction input, from `warpMainNoRight_eq_phaseIntegral`. -/
 lemma warpMainK_star {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) : FctWarpMainStmtK .star h := by
   obtain ⟨c₂, hc₂8, hred⟩ := warpMainNoRight_eq_phaseIntegral hK4 h
-  exact ⟨c₂, hc₂8, fun ε c ξ hε hc hξ hne => hred ε c ξ hε hc hξ hne⟩
+  refine ⟨c₂, hc₂8, fun ε c ξ hε hc hξ hne => ?_⟩
+  rw [fctNinvK_star, warpMainNoRightDensityK_star]
+  exact hred ε c ξ hε hc hξ hne
 
 /-- The kind-indexed far-band statement (star: `FctWarpFarStmt`). -/
 def FctWarpFarStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
   ∃ C c₀ : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
     1 / 4 * Real.log c ≤ Real.log (π ^ 2 * ξ) →
-    c⁻¹ * (1 / fctNcK kind h ε c) * physF (physShift ε c) (physL1 (fctWarpT1K kind h) ε c) (Real.log (π ^ 2 * ξ)) -
+    c⁻¹ * fctNinvK kind h ε c * physF (physShift ε c) (physL1 (fctWarpT1K kind h) ε c) (Real.log (π ^ 2 * ξ)) -
         C * (c ^ 2)⁻¹ * ((Real.log (π ^ 2 * ξ)) ^ 2)⁻¹ ≤
       warpMainNoRightDensityK kind h ε c ξ
 
@@ -220,7 +208,7 @@ def FctWarpFarStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK
 def FctWarpMacStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
   ∃ C c₀ : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
     3 * physDelta c ≤ Real.log (π ^ 2 * ξ) → Real.log (π ^ 2 * ξ) ≤ 1 / 4 * Real.log c →
-    c⁻¹ * (1 / fctNcK kind h ε c) * physGamma c (physShift ε c) (Real.log (π ^ 2 * ξ)) *
+    c⁻¹ * fctNinvK kind h ε c * physGamma c (physShift ε c) (Real.log (π ^ 2 * ξ)) *
         (physF (physShift ε c) (physL1 (fctWarpT1K kind h) ε c) (Real.log (π ^ 2 * ξ)) -
           physOscDatum kind K4 (fctWarpT1K kind h) (fctWarpAlphaK kind h) ε c (Real.log (π ^ 2 * ξ))) -
       C * (c⁻¹ * uctIfl (Real.log (π ^ 2 * ξ)) * (c⁻¹ + c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ))) ≤
@@ -285,10 +273,12 @@ theorem fctWarpFar_providedK (kind : StripKernelChoice) [KernelBandFacts kind] {
   -- the normalisation
   obtain ⟨hNc1, hNc2⟩ := hNc ε c hε (by linarith only [F3, hc₃1])
   have hNcpos : 0 < fctNcK kind h ε c := by linarith only [hNc1]
-  set n : ℝ := 1 / fctNcK kind h ε c with hn
-  have hn0 : 0 < n := by positivity
+  obtain ⟨hrc1, hrc2, -⟩ := fctRightConstK_facts kind hc1
+  set n : ℝ := fctNinvK kind h ε c with hn
+  have hn0 : 0 < n := by
+    rw [hn]; unfold fctNinvK; exact div_pos (by linarith only [hrc1]) hNcpos
   have hn2 : n ≤ 2 := by
-    rw [hn, div_le_iff₀ hNcpos]; linarith only [hNc1]
+    rw [hn]; unfold fctNinvK; rw [div_le_iff₀ hNcpos]; linarith only [hNc1, hrc1, hrc2]
   -- the identity of the reduction and the core estimate
   have hne : Real.log (π ^ 2 * ξ) ≠ fctWarpL1K kind h ε c := by
     intro hh; linarith only [hh, hLL1, hL0, hLdef]
@@ -333,7 +323,11 @@ theorem fctWarpFar_providedK (kind : StripKernelChoice) [KernelBandFacts kind] {
 
 /-- The star specialisation of the kind-indexed headline reproduces the star statement (checks the named inputs at `.star`). -/
 lemma fctWarpFar_star_fromK {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) : FctWarpFarStmt h :=
-  fctWarpFar_providedK StripKernelChoice.star hK4 h (fctNcBoundsK_star hK4 h) (warpMainK_star hK4 h)
+  by
+  obtain ⟨C, c₀, hC, hc₀, H⟩ := fctWarpFar_providedK StripKernelChoice.star hK4 h (fctNcBoundsK_star hK4 h) (warpMainK_star hK4 h)
+  refine ⟨C, c₀, hC, hc₀, fun {ε c ξ} hε hc hξ hL => ?_⟩
+  have := H hε hc hξ hL
+  rwa [fctNinvK_star, warpMainNoRightDensityK_star] at this
 
 /-- info: 'FormalResearch.SignUncertainty.fctWarpFar_providedK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -10,7 +10,9 @@ public import FormalResearch.SignUncertainty.FctInnerEdgeK
 public import FormalResearch.SignUncertainty.FctSplittingRest
 public import FormalResearch.SignUncertainty.FctSplittingLogLog
 public import FormalResearch.SignUncertainty.FctLeftEdgeBound
+public import FormalResearch.SignUncertainty.FctNcBoundsK
 public import FormalResearch.SignUncertainty.FctLeftTailDerivK
+public import FormalResearch.SignUncertainty.FctQLam
 
 /-!
 # Splitting identities and edge-tail error bounds for `ctWwarp` (`fct:warp-asymp` (2)-(3))
@@ -49,6 +51,52 @@ open FctMoment FctCompD CtOuter
 /-- Right-edge perturbation `Φ̂_c(1 - iτ) - 1`. -/
 noncomputable def fctRightTail {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c τ : ℝ) : ℂ :=
   fctPhiHat h ε c (1 - (τ : ℂ) * Complex.I) - 1
+
+/-- The right factor `R(w)` of the warped multiplier `W̃^{warp}` of the kernel `kind`: `Φ̂(w)` for `.star`
+(`(fct:Wwarp-hankel)`), `q_λ(w)` for `.ce` (`(fct:Wce-warp)`). -/
+noncomputable def ctRightK (kind : StripKernelChoice) (PhiHat : ℝ → ℝ → ℂ → ℂ) (ε c : ℝ) (w : ℂ) : ℂ :=
+  match kind with
+  | .star => PhiHat ε c w
+  | .ce => qLam c w
+
+/-- The right factor of the zero-pair datum `h`. -/
+noncomputable def fctRightK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) (w : ℂ) : ℂ :=
+  ctRightK kind (fctPhiHatK kind h) ε c w
+
+/-- The right-edge value `R(1)` as a real number: `1` for `.star` (`Φ̂_c(1) = 1`), `q_λ(1) = (1+1/c)^{-1/2}` for `.ce`. -/
+noncomputable def fctRightConstK (kind : StripKernelChoice) (c : ℝ) : ℝ :=
+  match kind with
+  | .star => 1
+  | .ce => Real.sqrt (1 / (1 / c + 1))
+
+/-- The effective normalisation `n_c = R(1)/N_c` of the main term (`n_c = q_λ(1)/N_c` of `(fct:Bm-def)` for `.ce`, `1/N_c`
+for `.star`). -/
+noncomputable def fctNinvK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c : ℝ) : ℝ :=
+  fctRightConstK kind c / fctNcK kind h ε c
+
+/-- The star case of `fctNinvK` is `1/N_c`. -/
+lemma fctNinvK_star {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c : ℝ) :
+    fctNinvK StripKernelChoice.star h ε c = 1 / fctNcK StripKernelChoice.star h ε c := by
+  simp [fctNinvK, fctRightConstK]
+
+/-- `Φ̂_c^{(kind)}(1 - iτ) - 1` (the star right-edge error). -/
+noncomputable def fctPhiHatTailK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c τ : ℝ) : ℂ :=
+  fctPhiHatK kind h ε c (1 - (τ : ℂ) * Complex.I) - 1
+
+/-- The relative right-edge error `r(τ)` with `R(1 - iτ) = R(1)(1 + r(τ))`: `Φ̂_c(1 - iτ) - 1` for `.star`,
+`q_λ(1-iτ)/q_λ(1) - 1` for `.ce` (`(fct:qtil-bnds)`). -/
+noncomputable def fctRightTailK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c τ : ℝ) : ℂ :=
+  match kind, h with
+  | .star, h => fctPhiHatK .star h ε c (1 - (τ : ℂ) * Complex.I) - 1
+  | .ce, _ => qLam c (1 - (τ : ℂ) * Complex.I) / qLam c 1 - 1
+
+/-- The kind-indexed normalised density `R(1) · (c Ψ_c/N_c)` (star: `warpMainNoRightDensity h`). -/
+noncomputable def warpMainNoRightDensityK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4)
+    (ε c ξ : ℝ) : ℝ :=
+  (uctCAi * c ^ (-(1 / 2 : ℝ)) / (2 * π)) *
+    (∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ *
+      ((c : ℂ) * fctPsiK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) /
+        (fctNcK kind h ε c : ℂ) * (fctRightConstK kind c : ℂ))).re
 
 
 /-- Normalized density of the `Φ_c/N_c` main term (keeping `Φ̂_c(1 - iτ)` inside). -/
@@ -124,38 +172,45 @@ lemma fctNcC_eq_fctNc {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   exact ⟨hNc_eq, hlo, hhi, Complex.ofReal_ne_zero.mpr (by linarith)⟩
 
 
+set_option maxHeartbeats 400000 in
 /-- `Φ̂_c(1) = 1` for `c ≥ c₀`. -/
-theorem fctPhiHat_one_eq_one {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      fctPhiHat h ε c 1 = 1 := by
-  obtain ⟨c₀, hc01, hNc⟩ := fctNcC_eq_fctNc hK4 h
+lemma fctPhiHat_one_eq_oneK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4) :
+    ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
+      fctPhiHatK kind h ε c 1 = 1 := by
+  obtain ⟨c₀, hc01, hNc⟩ := fctNcK_facts kind hK4 h
   refine ⟨c₀, hc01, fun ε c hε hc => ?_⟩
   obtain ⟨hNc_eq, _, _, hne⟩ := hNc ε c hε hc
-  show fctPhiHatAt K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) 1 = 1
-  unfold fctPhiHatAt
+  show fctPhiHatAtK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) 1 = 1
+  unfold fctPhiHatAtK
   have hq1 : fctQ1 1 = 0 := by unfold fctQ1; simp
-  have hNc0 : fctNcC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ≠ 0 := by
+  have hNc0 : fctNcCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ≠ 0 := by
     rw [hNc_eq]; exact hne
-  change fctNcC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) /
-      fctNcC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) +
-      fctBetaC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) * fctQ1 1 = 1
+  change fctNcCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) /
+      fctNcCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) +
+      fctBetaCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) * fctQ1 1 = 1
   rw [hq1, mul_zero, add_zero, div_self hNc0]
 
+theorem fctPhiHat_one_eq_one {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      fctPhiHat h ε c 1 = 1 :=
+  fctPhiHat_one_eq_oneK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
 
-/-- `fctRightTail`: `O(c⁻¹ |τ|)` value bound and `O(c⁻¹)` first/second derivative bounds. -/
-theorem fctRightTail_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      ContDiff ℝ 2 (fctRightTail h ε c) ∧
+
+set_option maxHeartbeats 400000 in
+/-- `fctPhiHatTailK` (`Φ̂_c(1 - iτ) - 1`): `O(c⁻¹ |τ|)` value bound and `O(c⁻¹)` first/second derivative bounds. -/
+lemma fctPhiHatTail_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
+      ContDiff ℝ 2 (fctPhiHatTailK kind h ε c) ∧
       ∀ τ : ℝ,
-        ‖fctRightTail h ε c τ‖ ≤ C * c⁻¹ * |τ| ∧
-        ‖deriv (fctRightTail h ε c) τ‖ ≤ C * c⁻¹ ∧
-        ‖deriv (deriv (fctRightTail h ε c)) τ‖ ≤ C * c⁻¹ := by
-  obtain ⟨Cdesc, c0Desc, hDesc⟩ := fctDescent_uncond hK4 h
-  obtain ⟨c0s, _, hSetup⟩ := fctSplitting_setup hK4 (fctDescent_uncond hK4 h)
-  obtain ⟨Kβ, c0b, hKβ, hNb⟩ := fct_Nc_beta_bounds hK4 (fctDescent_uncond hK4 h)
-  obtain ⟨c01, hc01, hOne⟩ := fctPhiHat_one_eq_one hK4 h
+        ‖fctPhiHatTailK kind h ε c τ‖ ≤ C * c⁻¹ * |τ| ∧
+        ‖deriv (fctPhiHatTailK kind h ε c) τ‖ ≤ C * c⁻¹ ∧
+        ‖deriv (deriv (fctPhiHatTailK kind h ε c)) τ‖ ≤ C * c⁻¹ := by
+  obtain ⟨Cdesc, c0Desc, hDesc⟩ := fctDescent_uncondK kind hK4 h
+  obtain ⟨c0s, _, hSetup⟩ := fctSplitting_setupK kind hK4 (fctDescent_uncondK kind hK4 h)
+  obtain ⟨Kβ, c0b, hKβ, hNb⟩ := fct_Nc_beta_boundsK kind hK4 (fctDescent_uncondK kind hK4 h)
+  obtain ⟨c01, hc01, hOne⟩ := fctPhiHat_one_eq_oneK kind hK4 h
   obtain ⟨K0, K1, K2, hK0, hK1, hK2, hCau⟩ :=
-    fctCauchy_line_deriv_bounds (σ := 3 / 8) (σζ := 1) le_rfl (by norm_num) (by norm_num)
+    fctCauchy_line_deriv_boundsK kind (σ := 3 / 8) (σζ := 1) le_rfl (by norm_num) (by norm_num)
       (by norm_num) (by norm_num)
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   set C' : ℝ := |Cdesc| / Real.log 2
@@ -170,15 +225,15 @@ theorem fctRightTail_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
   obtain ⟨hNc_inv, hβ_c, _⟩ :=
     hNb ε c hε (((le_max_left _ _).trans (le_max_right _ _)).trans hc)
   have hphi1 := hOne ε c hε (((le_max_right _ _).trans (le_max_right _ _)).trans hc)
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
-  set Nc := fctNcC K4 ε c L1 α
-  set β := fctBetaC K4 ε c L1 α
-  have hFc : ∀ y : ℝ, ‖fctFint K4 ε c L1 α (((3 / 8 : ℝ) : ℂ) + y * Complex.I)‖ ≤ C' * c⁻¹ := fun y => by
+  set L1 := fctWarpL1K kind h ε c
+  set α := fctWarpAlphaK kind h ε c
+  set Nc := fctNcCK kind K4 ε c L1 α
+  set β := fctBetaCK kind K4 ε c L1 α
+  have hFc : ∀ y : ℝ, ‖fctFintK kind K4 ε c L1 α (((3 / 8 : ℝ) : ℂ) + y * Complex.I)‖ ≤ C' * c⁻¹ := fun y => by
     have hb := hcDesc (3 / 8) y (by norm_num) (by norm_num)
     have hl : Real.log 2 ≤ Real.log (2 + |y|) :=
       Real.log_le_log (by norm_num) (by linarith [abs_nonneg y])
-    calc ‖fctFint K4 ε c L1 α (((3 / 8 : ℝ) : ℂ) + y * Complex.I)‖
+    calc ‖fctFintK kind K4 ε c L1 α (((3 / 8 : ℝ) : ℂ) + y * Complex.I)‖
         ≤ Cdesc * c⁻¹ / Real.log (2 + |y|) := hb
       _ ≤ |Cdesc| * c⁻¹ / Real.log (2 + |y|) := by
           gcongr
@@ -187,8 +242,8 @@ theorem fctRightTail_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
       _ ≤ |Cdesc| * c⁻¹ / Real.log 2 := by gcongr
       _ = C' * c⁻¹ := by simp only [C']; ring
   have hU : IsOpen {z : ℂ | 7 / 16 < z.re} := isOpen_lt continuous_const Complex.continuous_re
-  have hC_hol : DifferentiableOn ℂ (fctCauchy K4 ε c L1 α (3 / 8)) {z : ℂ | 7 / 16 < z.re} :=
-    fctCauchy_differentiableOn hcpos hDc le_rfl (by norm_num) hFc hU fun w hw => by
+  have hC_hol : DifferentiableOn ℂ (fctCauchyK kind K4 ε c L1 α (3 / 8)) {z : ℂ | 7 / 16 < z.re} :=
+    fctCauchy_differentiableOnK kind hcpos hDc le_rfl (by norm_num) hFc hU fun w hw => by
       have hw' : 7 / 16 < w.re := hw
       exact ⟨by linarith, by linarith⟩
   have hQ_hol : DifferentiableOn ℂ fctQ1 {z : ℂ | 7 / 16 < z.re} :=
@@ -199,48 +254,48 @@ theorem fctRightTail_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
   have hmem : ∀ t : ℝ, (1 : ℂ) + (t : ℂ) * (-Complex.I) ∈ {z : ℂ | 7 / 16 < z.re} := fun t => by
     change (7 / 16 : ℝ) < ((1 : ℂ) + (t : ℂ) * (-Complex.I)).re
     simp; norm_num
-  have hNc_def : Nc = 1 - fctCauchy K4 ε c L1 α (3 / 8) 1 := by
-    unfold Nc fctNcC fctPhiWarp
+  have hNc_def : Nc = 1 - fctCauchyK kind K4 ε c L1 α (3 / 8) 1 := by
+    unfold Nc fctNcCK fctPhiWarpK
     simp only [show ¬ ((1 : ℂ).re < 7 / 16) by norm_num, ite_false]
   have hNc0 : Nc ≠ 0 := by
     intro h0
-    have hb0 : fctPhiHat h ε c 1 = 0 := by
-      show fctPhiHatAt K4 ε c L1 α 1 = 0
-      unfold fctPhiHatAt
+    have hb0 : fctPhiHatK kind h ε c 1 = 0 := by
+      show fctPhiHatAtK kind K4 ε c L1 α 1 = 0
+      unfold fctPhiHatAtK
       change Nc / Nc + β * fctQ1 1 = 0
       rw [h0, div_zero, zero_add, show fctQ1 1 = 0 by unfold fctQ1; simp, mul_zero]
     rw [hb0] at hphi1
     exact zero_ne_one hphi1
-  have h1_eq : (Nc⁻¹ : ℂ) - 1 = Nc⁻¹ * fctCauchy K4 ε c L1 α (3 / 8) 1 := by
-    have : Nc⁻¹ * (Nc + fctCauchy K4 ε c L1 α (3 / 8) 1) = Nc⁻¹ := by rw [hNc_def]; ring_nf
+  have h1_eq : (Nc⁻¹ : ℂ) - 1 = Nc⁻¹ * fctCauchyK kind K4 ε c L1 α (3 / 8) 1 := by
+    have : Nc⁻¹ * (Nc + fctCauchyK kind K4 ε c L1 α (3 / 8) 1) = Nc⁻¹ := by rw [hNc_def]; ring_nf
     calc Nc⁻¹ - 1 = Nc⁻¹ - Nc⁻¹ * Nc := by rw [inv_mul_cancel₀ hNc0]
       _ = Nc⁻¹ * (1 - Nc) := by ring
-      _ = Nc⁻¹ * fctCauchy K4 ε c L1 α (3 / 8) 1 := by rw [hNc_def]; ring
-  have hfn_eq : ∀ t : ℝ, fctRightTail h ε c t =
-      Nc⁻¹ * (fctCauchy K4 ε c L1 α (3 / 8) 1 -
-        fctCauchy K4 ε c L1 α (3 / 8) ((1 : ℂ) + (t : ℂ) * (-Complex.I))) +
+      _ = Nc⁻¹ * fctCauchyK kind K4 ε c L1 α (3 / 8) 1 := by rw [hNc_def]; ring
+  have hfn_eq : ∀ t : ℝ, fctPhiHatTailK kind h ε c t =
+      Nc⁻¹ * (fctCauchyK kind K4 ε c L1 α (3 / 8) 1 -
+        fctCauchyK kind K4 ε c L1 α (3 / 8) ((1 : ℂ) + (t : ℂ) * (-Complex.I))) +
         β * fctQ1 ((1 : ℂ) + (t : ℂ) * (-Complex.I)) := fun t => by
-    show fctPhiHatAt K4 ε c L1 α (1 - (t : ℂ) * Complex.I) - 1 = _
-    unfold fctPhiHatAt fctPhiWarp
+    show fctPhiHatAtK kind K4 ε c L1 α (1 - (t : ℂ) * Complex.I) - 1 = _
+    unfold fctPhiHatAtK fctPhiWarpK
     have hnot : ¬ ((1 - (t : ℂ) * Complex.I).re < 7 / 16) := by simp; norm_num
     simp only [hnot, ite_false]
     rw [show (1 : ℂ) + (t : ℂ) * (-Complex.I) = 1 - (t : ℂ) * Complex.I by ring]
     have hinv := h1_eq
-    calc (1 - fctCauchy K4 ε c L1 α (3 / 8) (1 - (t : ℂ) * Complex.I)) / Nc +
+    calc (1 - fctCauchyK kind K4 ε c L1 α (3 / 8) (1 - (t : ℂ) * Complex.I)) / Nc +
           β * fctQ1 (1 - (t : ℂ) * Complex.I) - 1
-        = (Nc⁻¹ - 1) - Nc⁻¹ * fctCauchy K4 ε c L1 α (3 / 8) (1 - (t : ℂ) * Complex.I) +
+        = (Nc⁻¹ - 1) - Nc⁻¹ * fctCauchyK kind K4 ε c L1 α (3 / 8) (1 - (t : ℂ) * Complex.I) +
             β * fctQ1 (1 - (t : ℂ) * Complex.I) := by rw [div_eq_mul_inv]; ring
       _ = _ := by rw [hinv]; ring
-  have hC_cd : ContDiff ℝ 2 (fun t : ℝ => fctCauchy K4 ε c L1 α (3 / 8) ((1 : ℂ) + (t : ℂ) * (-Complex.I))) :=
+  have hC_cd : ContDiff ℝ 2 (fun t : ℝ => fctCauchyK kind K4 ε c L1 α (3 / 8) ((1 : ℂ) + (t : ℂ) * (-Complex.I))) :=
     (line_derivs hU hC_hol 1 (-Complex.I) (by simp) hmem 0).1
   have hQ_cd : ContDiff ℝ 2 (fun t : ℝ => fctQ1 ((1 : ℂ) + (t : ℂ) * (-Complex.I))) :=
     (line_derivs hU hQ_hol 1 (-Complex.I) (by simp) hmem 0).1
-  have hcd : ContDiff ℝ 2 (fctRightTail h ε c) := by
+  have hcd : ContDiff ℝ 2 (fctPhiHatTailK kind h ε c) := by
     rw [funext hfn_eq]
     exact (contDiff_const.mul (contDiff_const.sub hC_cd)).add (contDiff_const.mul hQ_cd)
   have hderiv_unif : ∀ τ : ℝ,
-      ‖deriv (fctRightTail h ε c) τ‖ ≤ C * c⁻¹ ∧
-      ‖deriv (deriv (fctRightTail h ε c)) τ‖ ≤ C * c⁻¹ := fun τ => by
+      ‖deriv (fctPhiHatTailK kind h ε c) τ‖ ≤ C * c⁻¹ ∧
+      ‖deriv (deriv (fctPhiHatTailK kind h ε c)) τ‖ ≤ C * c⁻¹ := fun τ => by
     obtain ⟨_, hC_d1, hC_d2⟩ := line_derivs hU hC_hol 1 (-Complex.I) (by simp) hmem τ
     obtain ⟨_, hQ_d1, hQ_d2⟩ := line_derivs hU hQ_hol 1 (-Complex.I) (by simp) hmem τ
     have hCauτ := hCau K4 ε c L1 α (C' * c⁻¹) hcpos hDc (by positivity) hFc (-τ)
@@ -249,30 +304,30 @@ theorem fctRightTail_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
       push_cast; ring
     rw [hw0] at hCauτ
     have hQ_bd := fctQ1_deriv_bounds (ζ := (1 : ℂ) + (τ : ℂ) * (-Complex.I)) (by simp)
-    have hd1_eq : ∀ t : ℝ, deriv (fctRightTail h ε c) t =
-        -(Nc⁻¹ * deriv (fun s : ℝ => fctCauchy K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I))) t) +
+    have hd1_eq : ∀ t : ℝ, deriv (fctPhiHatTailK kind h ε c) t =
+        -(Nc⁻¹ * deriv (fun s : ℝ => fctCauchyK kind K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I))) t) +
           β * deriv (fun s : ℝ => fctQ1 ((1 : ℂ) + (s : ℂ) * (-Complex.I))) t := fun t => by
       rw [funext hfn_eq]
       have h1 : DifferentiableAt ℝ
-          (fun s : ℝ => fctCauchy K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I))) t :=
+          (fun s : ℝ => fctCauchyK kind K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I))) t :=
         (hC_cd.differentiable (by norm_num)) t
       have h2 : DifferentiableAt ℝ (fun s : ℝ => fctQ1 ((1 : ℂ) + (s : ℂ) * (-Complex.I))) t :=
         (hQ_cd.differentiable (by norm_num)) t
-      have ha := (((hasDerivAt_const t (fctCauchy K4 ε c L1 α (3 / 8) 1)).sub h1.hasDerivAt).const_mul Nc⁻¹).add
+      have ha := (((hasDerivAt_const t (fctCauchyK kind K4 ε c L1 α (3 / 8) 1)).sub h1.hasDerivAt).const_mul Nc⁻¹).add
         (h2.hasDerivAt.const_mul β)
       exact ha.deriv.trans (by ring)
-    have hd2_eq : deriv (deriv (fctRightTail h ε c)) τ =
+    have hd2_eq : deriv (deriv (fctPhiHatTailK kind h ε c)) τ =
         -(Nc⁻¹ * deriv (deriv (fun s : ℝ =>
-            fctCauchy K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I)))) τ) +
+            fctCauchyK kind K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I)))) τ) +
           β * deriv (deriv (fun s : ℝ => fctQ1 ((1 : ℂ) + (s : ℂ) * (-Complex.I)))) τ := by
       rw [funext hd1_eq]
       have hC1 : ContDiff ℝ 1
-          (deriv (fun s : ℝ => fctCauchy K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I)))) :=
+          (deriv (fun s : ℝ => fctCauchyK kind K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I)))) :=
         hC_cd.iterate_deriv' 1 1
       have hQ1 : ContDiff ℝ 1 (deriv (fun s : ℝ => fctQ1 ((1 : ℂ) + (s : ℂ) * (-Complex.I)))) :=
         hQ_cd.iterate_deriv' 1 1
       have h1 : DifferentiableAt ℝ
-          (deriv (fun s : ℝ => fctCauchy K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I)))) τ :=
+          (deriv (fun s : ℝ => fctCauchyK kind K4 ε c L1 α (3 / 8) ((1 : ℂ) + (s : ℂ) * (-Complex.I)))) τ :=
         (hC1.differentiable one_ne_zero) τ
       have h2 : DifferentiableAt ℝ (deriv (fun s : ℝ => fctQ1 ((1 : ℂ) + (s : ℂ) * (-Complex.I)))) τ :=
         (hQ1.differentiable one_ne_zero) τ
@@ -285,7 +340,7 @@ theorem fctRightTail_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
     · rw [hd1_eq τ]
       refine (norm_add_le _ _).trans ?_
       rw [norm_neg, norm_mul, norm_mul, hC_d1, hQ_d1]
-      calc ‖Nc⁻¹‖ * ‖deriv (fctCauchy K4 ε c L1 α (3 / 8)) _‖ + ‖β‖ * ‖deriv fctQ1 _‖
+      calc ‖Nc⁻¹‖ * ‖deriv (fctCauchyK kind K4 ε c L1 α (3 / 8)) _‖ + ‖β‖ * ‖deriv fctQ1 _‖
           ≤ 2 * (K1 * (C' * c⁻¹)) + (Kβ * c⁻¹) * 4000 :=
             add_le_add (mul_le_mul hNc_inv hCauτ.2.1 (norm_nonneg _) (by positivity))
               (mul_le_mul hβ_c hQ_bd.2.1 (norm_nonneg _) (by positivity))
@@ -296,7 +351,7 @@ theorem fctRightTail_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
     · rw [hd2_eq]
       refine (norm_add_le _ _).trans ?_
       rw [norm_neg, norm_mul, norm_mul, hC_d2, hQ_d2]
-      calc ‖Nc⁻¹‖ * ‖deriv (deriv (fctCauchy K4 ε c L1 α (3 / 8))) _‖ + ‖β‖ * ‖deriv (deriv fctQ1) _‖
+      calc ‖Nc⁻¹‖ * ‖deriv (deriv (fctCauchyK kind K4 ε c L1 α (3 / 8))) _‖ + ‖β‖ * ‖deriv (deriv fctQ1) _‖
           ≤ 2 * (K2 * (C' * c⁻¹)) + (Kβ * c⁻¹) * 4000 :=
             add_le_add (mul_le_mul hNc_inv hCauτ.2.2 (norm_nonneg _) (by positivity))
               (mul_le_mul hβ_c hQ_bd.2.2 (norm_nonneg _) (by positivity))
@@ -305,20 +360,83 @@ theorem fctRightTail_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4
             gcongr; nlinarith
         _ = C * c⁻¹ := rfl
   refine ⟨hcd, fun τ => ?_⟩
-  have h0_val : fctRightTail h ε c 0 = 0 := by
-    unfold fctRightTail
+  have h0_val : fctPhiHatTailK kind h ε c 0 = 0 := by
+    unfold fctPhiHatTailK
     simp only [Complex.ofReal_zero, zero_mul, sub_zero]
     rw [hphi1, sub_self]
-  have hmvt : ‖fctRightTail h ε c τ‖ ≤ C * c⁻¹ * |τ| := by
-    have hdiff : ∀ x : ℝ, DifferentiableAt ℝ (fctRightTail h ε c) x :=
+  have hmvt : ‖fctPhiHatTailK kind h ε c τ‖ ≤ C * c⁻¹ * |τ| := by
+    have hdiff : ∀ x : ℝ, DifferentiableAt ℝ (fctPhiHatTailK kind h ε c) x :=
       fun x => (hcd.differentiable (by norm_num)) x
-    have hbound : ∀ x ∈ segment ℝ (0 : ℝ) τ, ‖deriv (fctRightTail h ε c) x‖ ≤ C * c⁻¹ :=
+    have hbound : ∀ x ∈ segment ℝ (0 : ℝ) τ, ‖deriv (fctPhiHatTailK kind h ε c) x‖ ≤ C * c⁻¹ :=
       fun x _ => (hderiv_unif x).1
     have hmv := Convex.norm_image_sub_le_of_norm_deriv_le (fun x _ => hdiff x)
       (fun x hx => hbound x hx) (convex_segment 0 τ) (left_mem_segment ℝ 0 τ) (right_mem_segment ℝ 0 τ)
     rw [h0_val, sub_zero, Real.norm_eq_abs, sub_zero] at hmv
     exact hmv
   exact ⟨hmvt, (hderiv_unif τ).1, (hderiv_unif τ).2⟩
+
+
+/-- `R(1)` facts: `fctRightConstK kind c ∈ [1/2, 1]` and `1 - R(1) ≤ 1/c`, for `c ≥ 1`. -/
+lemma fctRightConstK_facts (kind : StripKernelChoice) {c : ℝ} (hc : 1 ≤ c) :
+    1 / 2 ≤ fctRightConstK kind c ∧ fctRightConstK kind c ≤ 1 ∧ 1 - fctRightConstK kind c ≤ 1 / c := by
+  have h1 : 0 < 1 / c := by
+    have : 0 < c := by linarith
+    positivity
+  cases kind with
+  | star => simp only [fctRightConstK]; refine ⟨by norm_num, le_refl _, by simpa using h1.le⟩
+  | ce => exact (fun h => ⟨h.2.1, h.2.2.1, h.2.2.2⟩) (qLam_one_eq hc)
+
+/-- `R(1 - iτ) = R(1) (1 + r(τ))` for the right factor of the kernel `kind` and `c ≥ 1`. -/
+lemma fctRightK_eq (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) {c : ℝ} (hc : 1 ≤ c)
+    (ε : ℝ) (τ : ℝ) :
+    fctRightK kind h ε c (1 - (τ : ℂ) * Complex.I) =
+      (fctRightConstK kind c : ℂ) * (1 + fctRightTailK kind h ε c τ) := by
+  cases kind with
+  | star => simp [fctRightK, ctRightK, fctRightConstK, fctRightTailK]
+  | ce =>
+    have hq := (qLam_one_eq hc).1
+    have hne : qLam c 1 ≠ 0 := by
+      rw [hq]; exact_mod_cast (by linarith [(qLam_one_eq hc).2.1] : Real.sqrt (1 / (1 / c + 1)) ≠ 0)
+    simp only [fctRightK, ctRightK, fctRightConstK, fctRightTailK]
+    rw [← hq]
+    field_simp
+    ring
+
+set_option maxHeartbeats 400000 in
+/-- `fctRightTailK`: `O(c⁻¹ |τ|)` value bound and `O(c⁻¹)` first/second derivative bounds, for every kind
+(star: `Φ̂_c(1 - iτ) - 1`; CE: `q_λ(1-iτ)/q_λ(1) - 1`, `(fct:qtil-bnds)`). -/
+lemma fctRightTail_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
+      ContDiff ℝ 2 (fctRightTailK kind h ε c) ∧
+      ∀ τ : ℝ,
+        ‖fctRightTailK kind h ε c τ‖ ≤ C * c⁻¹ * |τ| ∧
+        ‖deriv (fctRightTailK kind h ε c) τ‖ ≤ C * c⁻¹ ∧
+        ‖deriv (deriv (fctRightTailK kind h ε c)) τ‖ ≤ C * c⁻¹ := by
+  cases kind with
+  | star => exact fctPhiHatTail_boundsK StripKernelChoice.star hK4 h
+  | ce =>
+    refine ⟨40, 1, by norm_num, le_refl _, fun ε c _ hc => ?_⟩
+    obtain ⟨hcd, hb⟩ := qLamTail_bounds hc
+    refine ⟨hcd, fun τ => ?_⟩
+    obtain ⟨b0, b1, b2⟩ := hb τ
+    have hc0 : 0 ≤ c⁻¹ := inv_nonneg.2 (by linarith)
+    refine ⟨?_, ?_, ?_⟩
+    · calc _ ≤ 4 * c⁻¹ * |τ| := b0
+        _ ≤ _ := by gcongr; norm_num
+    · calc _ ≤ 4 * c⁻¹ := b1
+        _ ≤ _ := by linarith
+    · exact b2
+
+set_option maxHeartbeats 400000 in
+theorem fctRightTail_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ContDiff ℝ 2 (fctRightTail h ε c) ∧
+      ∀ τ : ℝ,
+        ‖fctRightTail h ε c τ‖ ≤ C * c⁻¹ * |τ| ∧
+        ‖deriv (fctRightTail h ε c) τ‖ ≤ C * c⁻¹ ∧
+        ‖deriv (deriv (fctRightTail h ε c)) τ‖ ≤ C * c⁻¹ :=
+  fctRightTail_boundsK StripKernelChoice.star hK4 ((FctWarpSolveStmtK_star K4).mpr h)
+
 
 /-! ### 3. `fctLeftTail` sharp cubic + global `c⁻¹` derivative bounds -/
 
@@ -746,5 +864,42 @@ lemma fctPsi_imag_large_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
 /-- info: 'FormalResearch.SignUncertainty.fctPsi_imag_large_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fctPsi_imag_large_bound
+
+/-- info: 'FormalResearch.SignUncertainty.fctRightTail_boundsK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.fctRightTail_boundsK
+
+/-- info: 'FormalResearch.SignUncertainty.fctRightK_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.fctRightK_eq
+
+/-- **`1/2 ≤ n_c ≤ 2` for large `c`** (`n_c = R(1)/N_c = fctNinvK`): from `N_c = 1 + O(c⁻¹)` (`FctSplittingNormStmtK`, `fct:splitting` (2)) and `R(1) ∈ [1/2, 1]`,
+`1 - R(1) ≤ 1/c`.  This is the hypothesis `hn` of `physBump_decompK` with `nf = fctNinvK kind h`. -/
+lemma fctNinvK_half_two (kind : StripKernelChoice) {K4 : ℝ} {h : FctWarpSolveStmtK kind K4}
+    (hD : FctDescentStmtK kind h) :
+    ∃ c₁ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₁ ≤ c →
+      1 / 2 ≤ fctNinvK kind h ε c ∧ fctNinvK kind h ε c ≤ 2 := by
+  obtain ⟨C, c₀, hC⟩ := fctSplittingNorm_of_descentK kind hD
+  refine ⟨max c₀ (max 4 (4 * |C| + 4)), fun ε c hε hc => ?_⟩
+  simp only [max_le_iff] at hc
+  obtain ⟨hc0, hc4, hcC⟩ := hc
+  have hc1 : 1 ≤ c := by linarith only [hc4]
+  have hcpos : 0 < c := by linarith only [hc4]
+  obtain ⟨hR1, hR2, hR3⟩ := fctRightConstK_facts kind hc1
+  have hN : |fctNcK kind h ε c - 1| ≤ C * c⁻¹ := hC ε c hε hc0
+  have hCc : |C| * c⁻¹ ≤ 1 / 4 := by
+    rw [← div_eq_mul_inv, div_le_iff₀ hcpos]; linarith only [hcC, abs_nonneg C]
+  have hCc' : C * c⁻¹ ≤ 1 / 4 := (mul_le_mul_of_nonneg_right (le_abs_self C) (inv_nonneg.mpr hcpos.le)).trans hCc
+  have hinv : 1 / c ≤ 1 / 4 := by
+    rw [div_le_div_iff₀ hcpos (by norm_num)]; linarith only [hc4]
+  have hNlo : 3 / 4 ≤ fctNcK kind h ε c := by linarith only [(abs_le.mp hN).1, hCc']
+  have hNhi : fctNcK kind h ε c ≤ 5 / 4 := by linarith only [(abs_le.mp hN).2, hCc']
+  have hNpos : 0 < fctNcK kind h ε c := by linarith only [hNlo]
+  unfold fctNinvK
+  refine ⟨(le_div_iff₀ hNpos).mpr (by linarith only [hR3, hinv, hNhi]), (div_le_iff₀ hNpos).mpr (by linarith only [hR2, hNlo])⟩
+
+/-- info: 'FormalResearch.SignUncertainty.fctNinvK_half_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctNinvK_half_two
 
 end FormalResearch.SignUncertainty

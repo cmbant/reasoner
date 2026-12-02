@@ -273,38 +273,35 @@ lemma dJ_wj_bound {c u u0 ell CD : ℝ} {r : ℕ} (hc : 1 ≤ c) (hCD : 0 ≤ CD
     _ = (512 * CD * (c ^ (-(3 / 4 : ℝ)) * a ^ 4)) * u ^ ((1 : ℝ) - r) * (m ^ 6 * m) := by ring
     _ = _ := by rw [hcc, hm7]
 
-/-- **The Newton remainder of the cut-off amplitude on the whole middle band** (`fct:warp-mid`, `fct:newton-rem`;
-proved).  For `μ = winMuMix`, `u₀ = 2√v`, the model `modelAt u₀ (e^{-s₀} μ(u₀))` through `0 ↦ 1`, `u₀ ↦ e^{-s₀}μ(u₀)` and the
-cut-off `χ`, the Abel limit exists and
-`‖𝒮_{-v}[χ(e^{-s₀} μ - model)]‖ ≤ C_n (C_u c^{-17/12} u₀⁴ + C c^{-4/3} u₀² + C c^{-5/3} u₀⁴)`,
-with `s₀ = v₁(T(0))`, `|s₀| ≤ C_v c^{-17/12}`; `C_u`, `C_n` absolute, `C` depends on `K₄` only. -/
-theorem mid_newton_band :
+/-- Kind-indexed **Newton remainder of the cut-off amplitude on the whole middle band**
+(`fct:warp-mid`, `fct:newton-rem`). -/
+theorem mid_newton_bandK (kind : StripKernelChoice) :
     ∃ Cu Cn : ℝ, 0 ≤ Cu ∧ 0 ≤ Cn ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧
-      ∀ {ε c α L L1 v : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim →
+      ∀ {ε c α L L1 v : ℝ}, kindEps kind ε → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ pbTauLimK kind →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ c ^ (-(1 / 2 : ℝ)) → |L1| ≤ 1 →
         0 ≤ concreteEll1 ε c L → concreteEll1 ε c L ≤ 13 / 5 →
-        pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
-        FctVJets pbKV c (concreteInnerV K4 ε c L α) →
-        concreteInnerV K4 ε c L α 0 ≤ 1.1 →
-        (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), 0) = concreteInnerV K4 ε c L α 0 →
+        pbKVK kind * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
+        FctVJets (pbKVK kind) c (concreteInnerVK kind K4 ε c L α) →
+        concreteInnerVK kind K4 ε c L α 0 ≤ 1.1 →
+        (concreteBoxSK kind K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), 0) = concreteInnerVK kind K4 ε c L α 0 →
         100 ≤ v → 2 * Real.sqrt v ≤ fctUstar c → 2.1 * Real.sqrt v ≤ 2.95 * c ^ ((1 : ℝ) / 12) →
         2 * concreteEll1 ε c L ≤ 4 * (c ^ (-(1 / 6 : ℝ)) * (2 * Real.sqrt v) ^ 2) →
         ∃ s0 : ℝ, |s0| ≤ Cu * c ^ (-(17 / 12 : ℝ)) ∧
           (∃ L', FctSLimit (-v) (extUc c (fun u =>
-            ((fctInnerChi outerChiIn c (concreteInnerV K4 ε c L α) u : ℝ) : ℂ) *
-              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u -
+            ((fctInnerChi outerChiIn c (concreteInnerVK kind K4 ε c L α) u : ℝ) : ℂ) *
+              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u -
                 modelAt (2 * Real.sqrt v) (((Real.exp (-s0) : ℝ) : ℂ) *
-                  winMuMix K4 ε c L1 L α (2 * Real.sqrt v)) u))) L') ∧
+                  winMuMixK kind K4 ε c L1 L α (2 * Real.sqrt v)) u))) L') ∧
           ‖fctS (-v) (extUc c (fun u =>
-            ((fctInnerChi outerChiIn c (concreteInnerV K4 ε c L α) u : ℝ) : ℂ) *
-              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u -
+            ((fctInnerChi outerChiIn c (concreteInnerVK kind K4 ε c L α) u : ℝ) : ℂ) *
+              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u -
                 modelAt (2 * Real.sqrt v) (((Real.exp (-s0) : ℝ) : ℂ) *
-                  winMuMix K4 ε c L1 L α (2 * Real.sqrt v)) u)))‖ ≤
+                  winMuMixK kind K4 ε c L1 L α (2 * Real.sqrt v)) u)))‖ ≤
             Cn * (Cu * c ^ (-(17 / 12 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ) +
               C * c ^ (-(4 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (2 : ℝ) +
               C * c ^ (-(5 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ)) := by
-  obtain ⟨Cv, CD, hCv0, hCD0, hBP⟩ := mid_band_pieces
-  obtain ⟨Cχ0, cχ, hχall⟩ := fctInnerB2 (χin := outerChiIn) outerChiIn_cutoff (K := pbKV) pbKV_nonneg
+  obtain ⟨Cv, CD, hCv0, hCD0, hBP⟩ := mid_band_piecesK kind
+  obtain ⟨Cχ0, cχ, hχall⟩ := fctInnerB2 (χin := outerChiIn) outerChiIn_cutoff (K := pbKVK kind) (pbKV_nonnegK kind)
   set Cχ : ℝ := max Cχ0 0 with hCχ
   have hCχ0 : 0 ≤ Cχ := le_max_right _ _
   obtain ⟨CN, hCN0, hCN⟩ := mid_cut_newton_Q Cχ hCχ0
@@ -328,7 +325,7 @@ theorem mid_newton_band :
   have hDu := uniqueDiffOn_Icc hUc0
   obtain ⟨s0, q, f, δ, W, hs0, hid, hz, k0, k1, k2, k3, k4, k5, k6, hδcd, hδ0, hδb, hW⟩ :=
     hQ hε hc₁' hτ hK4t hα hL1 hℓ0 hℓ1 hKV hVj hV0le hVeq
-  set V : ℝ → ℝ := concreteInnerV K4 ε c L α with hVdef
+  set V : ℝ → ℝ := concreteInnerVK kind K4 ε c L α with hVdef
   obtain ⟨hz2, -, hs, -, h1⟩ := hχall c hcχ' _ hVj
   have hχs : FctSymClsOn (Icc 0 (fctUc c)) 4 0 Cχ
       (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ)) :=
@@ -427,7 +424,7 @@ theorem mid_newton_band :
         C * c ^ (-(5 / 3 : ℝ)), C * c ^ (-(5 / 3 : ℝ)), C * c ^ (-(4 / 3 : ℝ)),
         C * c ^ (-(4 / 3 : ℝ))]) hc1 hv hU hu0s hχs hz2 hχ1 hf hEQ0 hAQwj hAQ0 hAQU
   -- identification of the cut-off remainder
-  have hmu' : ∀ u : ℝ, ((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u =
+  have hmu' : ∀ u : ℝ, ((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u =
       ((∑ i, f i u + δ u * W u) + (q : ℂ) * (u : ℂ) ^ 2 + 1) := by
     intro u
     rw [hid u, ← mul_assoc]
@@ -435,8 +432,8 @@ theorem mid_newton_band :
       rw [← Complex.ofReal_mul, ← Real.exp_add]; simp
     rw [this, one_mul]; ring
   have hA : (fun u : ℝ => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
-        (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u -
-          modelAt u0 (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u0) u)) =
+        (((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u -
+          modelAt u0 (((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u0) u)) =
       fun u : ℝ => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
         (((fun x => ∑ i, f i x + δ x * W x) u + (q : ℂ) * (u : ℂ) ^ 2 + 1) -
           modelAt u0 ((fun x => ∑ i, f i x + δ x * W x) u0 + (q : ℂ) * (u0 : ℂ) ^ 2 + 1) u) := by
@@ -449,8 +446,8 @@ theorem mid_newton_band :
     · simp [cutF, extUc, h, mul_add, Finset.mul_sum]
     · simp [cutF, extUc, h]
   have hAeq : extUc c (fun u : ℝ => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
-        (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u -
-          modelAt u0 (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u0) u)) =
+        (((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u -
+          modelAt u0 (((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u0) u)) =
       fun u => cutRem c v V f u + AQ u := by
     rw [hA, cut_model_eq hu0pos hu0Uc hχu0 (fun x => ∑ i, f i x + δ x * W x) q, hcutF]
     funext u
@@ -539,6 +536,42 @@ theorem mid_newton_band :
           C * c ^ (-(4 / 3 : ℝ)) * u0 ^ (2 : ℝ) + C * c ^ (-(5 / 3 : ℝ)) * u0 ^ (4 : ℝ))) :=
           mul_le_mul_of_nonneg_left hS1 (by positivity)
       _ = _ := by ring
+
+/-- **The Newton remainder of the cut-off amplitude on the whole middle band** (`fct:warp-mid`, `fct:newton-rem`;
+proved).  For `μ = winMuMix`, `u₀ = 2√v`, the model `modelAt u₀ (e^{-s₀} μ(u₀))` through `0 ↦ 1`, `u₀ ↦ e^{-s₀}μ(u₀)` and the
+cut-off `χ`, the Abel limit exists and
+`‖𝒮_{-v}[χ(e^{-s₀} μ - model)]‖ ≤ C_n (C_u c^{-17/12} u₀⁴ + C c^{-4/3} u₀² + C c^{-5/3} u₀⁴)`,
+with `s₀ = v₁(T(0))`, `|s₀| ≤ C_v c^{-17/12}`; `C_u`, `C_n` absolute, `C` depends on `K₄` only. -/
+theorem mid_newton_band :
+    ∃ Cu Cn : ℝ, 0 ≤ Cu ∧ 0 ≤ Cn ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧
+      ∀ {ε c α L L1 v : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim →
+        K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ c ^ (-(1 / 2 : ℝ)) → |L1| ≤ 1 →
+        0 ≤ concreteEll1 ε c L → concreteEll1 ε c L ≤ 13 / 5 →
+        pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
+        FctVJets pbKV c (concreteInnerV K4 ε c L α) →
+        concreteInnerV K4 ε c L α 0 ≤ 1.1 →
+        (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), 0) = concreteInnerV K4 ε c L α 0 →
+        100 ≤ v → 2 * Real.sqrt v ≤ fctUstar c → 2.1 * Real.sqrt v ≤ 2.95 * c ^ ((1 : ℝ) / 12) →
+        2 * concreteEll1 ε c L ≤ 4 * (c ^ (-(1 / 6 : ℝ)) * (2 * Real.sqrt v) ^ 2) →
+        ∃ s0 : ℝ, |s0| ≤ Cu * c ^ (-(17 / 12 : ℝ)) ∧
+          (∃ L', FctSLimit (-v) (extUc c (fun u =>
+            ((fctInnerChi outerChiIn c (concreteInnerV K4 ε c L α) u : ℝ) : ℂ) *
+              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u -
+                modelAt (2 * Real.sqrt v) (((Real.exp (-s0) : ℝ) : ℂ) *
+                  winMuMix K4 ε c L1 L α (2 * Real.sqrt v)) u))) L') ∧
+          ‖fctS (-v) (extUc c (fun u =>
+            ((fctInnerChi outerChiIn c (concreteInnerV K4 ε c L α) u : ℝ) : ℂ) *
+              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u -
+                modelAt (2 * Real.sqrt v) (((Real.exp (-s0) : ℝ) : ℂ) *
+                  winMuMix K4 ε c L1 L α (2 * Real.sqrt v)) u)))‖ ≤
+            Cn * (Cu * c ^ (-(17 / 12 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ) +
+              C * c ^ (-(4 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (2 : ℝ) +
+              C * c ^ (-(5 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ)) :=
+  mid_newton_bandK .star
+
+/-- info: 'FormalResearch.SignUncertainty.MidPieces.mid_newton_bandK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_newton_bandK
 
 /-- info: 'FormalResearch.SignUncertainty.MidPieces.mid_newton_band' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

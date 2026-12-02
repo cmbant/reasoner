@@ -36,20 +36,6 @@ open FormalResearch.CohnElkies
 namespace FormalResearch.SignUncertainty
 open FctMoment FormalResearch.SignUncertainty.FctCompD
 
-/-- The kind-indexed normalisation facts of a zero pair (the kind-indexed form of `fctNcC_eq_fctNc`): the equality of
-`fctNcCK` with the real `N_c`, the bounds `1/2 ≤ N_c ≤ 3/2`, and `N_c ≠ 0`. -/
-lemma fctNcK_facts (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
-    (h : FctWarpSolveStmtK kind K4) :
-    ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
-      fctNcCK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) = ((fctNcK kind h ε c : ℝ) : ℂ) ∧
-        1 / 2 ≤ fctNcK kind h ε c ∧ fctNcK kind h ε c ≤ 3 / 2 ∧ ((fctNcK kind h ε c : ℝ) : ℂ) ≠ 0 := by
-  obtain ⟨c1, hc1, heq⟩ := fctNcCK_eq_real kind hK4 h
-  obtain ⟨c2, hc2, hb⟩ := fctNcBoundsK kind hK4 h
-  refine ⟨max c1 c2, le_max_of_le_left hc1, fun ε c hε hc => ?_⟩
-  obtain ⟨hlo, hhi⟩ := hb ε c hε ((le_max_right _ _).trans hc)
-  refine ⟨heq ε c hε ((le_max_left _ _).trans hc), hlo, hhi, ?_⟩
-  have hpos : (0 : ℝ) < fctNcK kind h ε c := by linarith
-  exact Complex.ofReal_ne_zero.mpr hpos.ne'
 
 /-- `P(τ) = K₀(iτ, ξ₁) Ψ_c(iτ)` along the imaginary axis (`(fct:exact-ibp)`). -/
 noncomputable def warpPK (kind : StripKernelChoice) (K4 ε c L1 α τ : ℝ) : ℂ :=
@@ -321,9 +307,41 @@ lemma warp_ibp_limitK (kind : StripKernelChoice) {P g : ℝ → ℂ} {ω : ℝ} 
     exact hibp_R R hR
   exact tendsto_nhds_unique (hLHS_lim.congr' h_ev) hRHS_lim
 
+/-- `warpPK` is differentiable on `(0, ∞)` with derivative `i · (fctWarpIntegrandK)` (fundamental theorem of calculus from the
+positive-axis integral form, for a continuous integrable integrand). -/
+lemma warpP_hasDerivAt_posK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ}
+    (hzero_int : IntegrableOn ((fctWarpIntegrandK kind) K4 ε c L1 α) (Ioi 0))
+    (hI_cont : ContinuousOn ((fctWarpIntegrandK kind) K4 ε c L1 α) (Ioi 0)) {τ : ℝ} (hτ : 0 < τ) :
+    HasDerivAt ((warpPK kind) K4 ε c L1 α) (Complex.I * (fctWarpIntegrandK kind) K4 ε c L1 α τ) τ := by
+  have ha0 : 0 < τ / 2 := half_pos hτ
+  have hIoc_sub : Ioc 0 (τ / 2) ⊆ Ioi 0 := fun t ht => ht.1
+  have hInt0 : IntervalIntegrable ((fctWarpIntegrandK kind) K4 ε c L1 α) volume 0 (τ / 2) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le ha0.le).mpr (hzero_int.mono_set hIoc_sub)
+  let C0 := ∫ t in (0 : ℝ)..(τ / 2), (fctWarpIntegrandK kind) K4 ε c L1 α t
+  have hloc : (fun t => Complex.I * (C0 + ∫ s in (τ / 2)..t, (fctWarpIntegrandK kind) K4 ε c L1 α s)) =ᶠ[𝓝 τ]
+      (warpPK kind) K4 ε c L1 α := by
+    filter_upwards [eventually_gt_nhds (by linarith : τ / 2 < τ)] with t ht
+    have ht_i0 : IntervalIntegrable ((fctWarpIntegrandK kind) K4 ε c L1 α) volume (τ / 2) t :=
+      (intervalIntegrable_iff_integrableOn_Ioc_of_le ht.le).mpr
+        (hzero_int.mono_set (fun u hu => lt_trans ha0 hu.1))
+    have hsum := intervalIntegral.integral_add_adjacent_intervals hInt0 ht_i0
+    rw [(warpP_eq_integral_posK kind) (by linarith : 0 < t), ← hsum]
+  have hcont_at : ContinuousAt ((fctWarpIntegrandK kind) K4 ε c L1 α) τ :=
+    (hI_cont τ hτ).continuousAt (isOpen_Ioi.mem_nhds hτ)
+  have hmeas : StronglyMeasurableAtFilter ((fctWarpIntegrandK kind) K4 ε c L1 α) (𝓝 τ) := by
+    refine ⟨Ioi 0, isOpen_Ioi.mem_nhds hτ, ?_⟩
+    exact hI_cont.aestronglyMeasurable measurableSet_Ioi
+  have hInt_τ : IntervalIntegrable ((fctWarpIntegrandK kind) K4 ε c L1 α) volume (τ / 2) τ :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mpr
+      (hzero_int.mono_set (fun u hu => lt_trans ha0 hu.1))
+  have hderiv_int : HasDerivAt (fun t => ∫ s in (τ / 2)..t, (fctWarpIntegrandK kind) K4 ε c L1 α s)
+      ((fctWarpIntegrandK kind) K4 ε c L1 α τ) τ :=
+    intervalIntegral.integral_hasDerivAt_right hInt_τ hmeas hcont_at
+  exact ((hderiv_int.const_add C0).const_mul Complex.I).congr_of_eventuallyEq hloc.symm
+
 /-- **`(fct:exact-ibp)`** of Paper I (`constant_terms_five.tex`, lines 600–601):
 at the zero pair `(L₁, α) = ((fctWarpL1K kind) h ε c, (fctWarpAlphaK kind) h ε c)` of `h : (FctWarpSolveStmtK kind) K4`, for `L = log(π² ξ) ≠ L₁`,
-`(warpMainNoRightDensityK kind) h ε c ξ = (1 / (fctNcK kind) h ε c) * (|uctCAi| * c^{-5/6} / (L - L₁)) * (warpSqDensityK kind) K4 ε c L1 α ξ`. -/
+`(warpMainNoRightDensityK kind) h ε c ξ = (fctNinvK kind) h ε c * (|uctCAi| * c^{-5/6} / (L - L₁)) * (warpSqDensityK kind) K4 ε c L1 α ξ`. -/
 
 theorem warpMainNoRightDensity_exact_ibpK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : (FctWarpSolveStmtK kind) K4) :
     ∃ c₀ : ℝ, 8 ≤ c₀ ∧ ∀ ε c ξ : ℝ, kindEps kind ε → c₀ ≤ c → 0 < ξ →
@@ -331,7 +349,7 @@ theorem warpMainNoRightDensity_exact_ibpK (kind : StripKernelChoice) [KernelBand
       IntegrableOn (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
           (fctWarpAK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((τ : ℂ) * Complex.I)) (Ioi 0) ∧
       (warpMainNoRightDensityK kind) h ε c ξ =
-        (1 / (fctNcK kind) h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - (fctWarpL1K kind) h ε c)) *
+        (fctNinvK kind) h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - (fctWarpL1K kind) h ε c)) *
           (warpSqDensityK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ξ := by
   obtain ⟨c0N, _, hNc⟩ := fctNcK_facts kind hK4 h
   obtain ⟨c0I, hc0I, hint_main⟩ := (integrable_warpMainNoRightK kind) hK4 h
@@ -388,8 +406,10 @@ theorem warpMainNoRightDensity_exact_ibpK (kind : StripKernelChoice) [KernelBand
   -- (2) Real symmetry collapses `∫ ℝ` to `2 Re ∫ (Ioi 0)`
   have hconj_D := (hSetup ε c hε hcS).2.2.2.2.2
   set F : ℝ → ℂ := fun τ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-    ((c : ℂ) * (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) / ((fctNcK kind) h ε c : ℂ))
-  have hF_int : Integrable F volume := hint_main ε c ξ hε hcI hξ
+    ((c : ℂ) * (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) / ((fctNcK kind) h ε c : ℂ) * (fctRightConstK kind c : ℂ))
+  have hF_int : Integrable F volume :=
+    ((hint_main ε c ξ hε hcI hξ).mul_const (fctRightConstK kind c : ℂ)).congr
+      (Filter.Eventually.of_forall fun τ => by simp only [F]; ring)
   have hF_conj : ∀ τ : ℝ, F (-τ) = starRingEnd ℂ (F τ) := fun τ => by
     dsimp only [F]
     have hci : ((-τ : ℝ) : ℂ) * Complex.I = starRingEnd ℂ ((τ : ℂ) * Complex.I) := by simp
@@ -419,49 +439,28 @@ theorem warpMainNoRightDensity_exact_ibpK (kind : StripKernelChoice) [KernelBand
   have hωc_ne : Complex.I * (ω : ℂ) ≠ 0 :=
     mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hω_ne)
   have hF_eq_P : ∀ τ : ℝ, F τ =
-      ((c / (fctNcK kind) h ε c : ℝ) : ℂ) * (Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * (warpPK kind) K4 ε c L1 α τ) :=
+      ((c * (fctNinvK kind) h ε c : ℝ) : ℂ) * (Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * (warpPK kind) K4 ε c L1 α τ) :=
     fun τ => by
       dsimp only [F, warpPK]
       rw [mellinK0_imag_shift hξ]
+      simp only [fctNinvK]
       push_cast [ω]; ring
   have hP_exp_int : IntegrableOn
       (fun τ : ℝ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * (warpPK kind) K4 ε c L1 α τ) (Ioi 0) := by
     have hNc_pos : (0 : ℝ) < (fctNcK kind) h ε c := by linarith [(hNc ε c hε hcN).2.1]
-    have hcn : c / (fctNcK kind) h ε c ≠ 0 := div_ne_zero hcpos.ne' hNc_pos.ne'
-    have hmul : IntegrableOn (fun τ => ((c / (fctNcK kind) h ε c : ℝ) : ℂ)⁻¹ * F τ) (Ioi 0) :=
-      (hF_int.integrableOn (s := Ioi (0 : ℝ))).const_mul ((c / (fctNcK kind) h ε c : ℝ) : ℂ)⁻¹
+    have hrc_pos : 0 < fctRightConstK kind c := by
+      linarith [(fctRightConstK_facts kind (by linarith [hc0I, hcI] : (1 : ℝ) ≤ c)).1]
+    have hcn : c * (fctNinvK kind) h ε c ≠ 0 := (mul_pos hcpos (div_pos hrc_pos hNc_pos)).ne'
+    have hmul : IntegrableOn (fun τ => ((c * (fctNinvK kind) h ε c : ℝ) : ℂ)⁻¹ * F τ) (Ioi 0) :=
+      (hF_int.integrableOn (s := Ioi (0 : ℝ))).const_mul ((c * (fctNinvK kind) h ε c : ℝ) : ℂ)⁻¹
     refine hmul.congr_fun (fun τ _ => ?_) measurableSet_Ioi
     dsimp only
     rw [hF_eq_P τ, ← mul_assoc, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hcn), one_mul]
   have hI_cont : ContinuousOn ((fctWarpIntegrandK kind) K4 ε c L1 α) (Ioi 0) :=
     (fctWarpIntegrand_continuousOnK kind) hK4 hcpos (hcτ c hcTau)
   have hP_hasDeriv : ∀ τ : ℝ, 0 < τ →
-      HasDerivAt ((warpPK kind) K4 ε c L1 α) (Complex.I * (fctWarpIntegrandK kind) K4 ε c L1 α τ) τ := fun τ hτ => by
-    have ha0 : 0 < τ / 2 := half_pos hτ
-    have hIoc_sub : Ioc 0 (τ / 2) ⊆ Ioi 0 := fun t ht => ht.1
-    have hInt0 : IntervalIntegrable ((fctWarpIntegrandK kind) K4 ε c L1 α) volume 0 (τ / 2) :=
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le ha0.le).mpr (hzero_int.mono_set hIoc_sub)
-    let C0 := ∫ t in (0 : ℝ)..(τ / 2), (fctWarpIntegrandK kind) K4 ε c L1 α t
-    have hloc : (fun t => Complex.I * (C0 + ∫ s in (τ / 2)..t, (fctWarpIntegrandK kind) K4 ε c L1 α s)) =ᶠ[𝓝 τ]
-        (warpPK kind) K4 ε c L1 α := by
-      filter_upwards [eventually_gt_nhds (by linarith : τ / 2 < τ)] with t ht
-      have ht_i0 : IntervalIntegrable ((fctWarpIntegrandK kind) K4 ε c L1 α) volume (τ / 2) t :=
-        (intervalIntegrable_iff_integrableOn_Ioc_of_le ht.le).mpr
-          (hzero_int.mono_set (fun u hu => lt_trans ha0 hu.1))
-      have hsum := intervalIntegral.integral_add_adjacent_intervals hInt0 ht_i0
-      rw [(warpP_eq_integral_posK kind) (by linarith : 0 < t), ← hsum]
-    have hcont_at : ContinuousAt ((fctWarpIntegrandK kind) K4 ε c L1 α) τ :=
-      (hI_cont τ hτ).continuousAt (isOpen_Ioi.mem_nhds hτ)
-    have hmeas : StronglyMeasurableAtFilter ((fctWarpIntegrandK kind) K4 ε c L1 α) (𝓝 τ) := by
-      refine ⟨Ioi 0, isOpen_Ioi.mem_nhds hτ, ?_⟩
-      exact hI_cont.aestronglyMeasurable measurableSet_Ioi
-    have hInt_τ : IntervalIntegrable ((fctWarpIntegrandK kind) K4 ε c L1 α) volume (τ / 2) τ :=
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mpr
-        (hzero_int.mono_set (fun u hu => lt_trans ha0 hu.1))
-    have hderiv_int : HasDerivAt (fun t => ∫ s in (τ / 2)..t, (fctWarpIntegrandK kind) K4 ε c L1 α s)
-        ((fctWarpIntegrandK kind) K4 ε c L1 α τ) τ :=
-      intervalIntegral.integral_hasDerivAt_right hInt_τ hmeas hcont_at
-    exact ((hderiv_int.const_add C0).const_mul Complex.I).congr_of_eventuallyEq hloc.symm
+      HasDerivAt ((warpPK kind) K4 ε c L1 α) (Complex.I * (fctWarpIntegrandK kind) K4 ε c L1 α τ) τ :=
+    fun τ hτ => warpP_hasDerivAt_posK kind hzero_int hI_cont hτ
   -- Limits of `(warpPK kind)` at `0⁺` and `∞`
   have hP_lim0 : Tendsto ((warpPK kind) K4 ε c L1 α) (𝓝[>] 0) (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -517,10 +516,10 @@ theorem warpMainNoRightDensity_exact_ibpK (kind : StripKernelChoice) [KernelBand
     rw [← Real.rpow_add hcpos, ← Real.rpow_add hcpos, ← Real.rpow_add hcpos]
     congr 1; norm_num
   have h_half_F : ∫ τ in Ioi (0 : ℝ), F τ =
-      ((c / (fctNcK kind) h ε c : ℝ) : ℂ) * (-((ω : ℂ)⁻¹) * ∫ τ in Ioi (0 : ℝ),
+      ((c * (fctNinvK kind) h ε c : ℝ) : ℂ) * (-((ω : ℂ)⁻¹) * ∫ τ in Ioi (0 : ℝ),
         mellinK0 c ((τ : ℂ) * Complex.I) ξ * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) := by
     have h1 : ∫ τ in Ioi (0 : ℝ), F τ =
-        ((c / (fctNcK kind) h ε c : ℝ) : ℂ) * ∫ τ in Ioi (0 : ℝ),
+        ((c * (fctNinvK kind) h ε c : ℝ) : ℂ) * ∫ τ in Ioi (0 : ℝ),
           Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * (warpPK kind) K4 ε c L1 α τ := by
       rw [← MeasureTheory.integral_const_mul]
       exact MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun τ _ => hF_eq_P τ
@@ -531,13 +530,13 @@ theorem warpMainNoRightDensity_exact_ibpK (kind : StripKernelChoice) [KernelBand
     congr 1
     exact MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun τ _ => (hshift_eq τ).symm
   have h_real_pref :
-      ((c / (fctNcK kind) h ε c : ℝ) : ℂ) * (-((ω : ℂ)⁻¹) * ∫ τ in Ioi (0 : ℝ),
+      ((c * (fctNinvK kind) h ε c : ℝ) : ℂ) * (-((ω : ℂ)⁻¹) * ∫ τ in Ioi (0 : ℝ),
         mellinK0 c ((τ : ℂ) * Complex.I) ξ * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
-      ((-(c / (fctNcK kind) h ε c * ω⁻¹) : ℝ) : ℂ) * ∫ τ in Ioi (0 : ℝ),
+      ((-(c * (fctNinvK kind) h ε c * ω⁻¹) : ℝ) : ℂ) * ∫ τ in Ioi (0 : ℝ),
         mellinK0 c ((τ : ℂ) * Complex.I) ξ * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) := by
     push_cast; ring
   have h_half_re : (∫ τ in Ioi (0 : ℝ), F τ).re =
-      -(c / (fctNcK kind) h ε c * ω⁻¹) * (∫ τ in Ioi (0 : ℝ),
+      -(c * (fctNinvK kind) h ε c * ω⁻¹) * (∫ τ in Ioi (0 : ℝ),
         mellinK0 c ((τ : ℂ) * Complex.I) ξ * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)).re := by
     rw [h_half_F, h_real_pref, Complex.re_ofReal_mul]
   change (uctCAi * c ^ (-(1 / 2 : ℝ)) / (2 * π)) * (∫ τ : ℝ, F τ).re = _
@@ -549,14 +548,14 @@ theorem warpMainNoRightDensity_exact_ibpK (kind : StripKernelChoice) [KernelBand
   conv_lhs => rw [huctCAi_eq]
   set I_re : ℝ := (∫ τ in Ioi (0 : ℝ),
     mellinK0 c ((τ : ℂ) * Complex.I) ξ * (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)).re
-  change (-|uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π)) * (2 * (-(c / (fctNcK kind) h ε c * (c⁻¹ * (L - L1)⁻¹)) * I_re)) =
-    (1 / (fctNcK kind) h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * ((c ^ (1 / 3 : ℝ) / π) * I_re)
-  calc (-|uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π)) * (2 * (-(c / (fctNcK kind) h ε c * (c⁻¹ * (L - L1)⁻¹)) * I_re))
-      = (1 / (fctNcK kind) h ε c) * (|uctCAi| * (c ^ (-(1 / 2 : ℝ)) * c * c⁻¹) / (L - L1)) * ((1 / π) * I_re) := by
+  change (-|uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π)) * (2 * (-(c * (fctNinvK kind) h ε c * (c⁻¹ * (L - L1)⁻¹)) * I_re)) =
+    (fctNinvK kind) h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * ((c ^ (1 / 3 : ℝ) / π) * I_re)
+  calc (-|uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π)) * (2 * (-(c * (fctNinvK kind) h ε c * (c⁻¹ * (L - L1)⁻¹)) * I_re))
+      = (fctNinvK kind) h ε c * (|uctCAi| * (c ^ (-(1 / 2 : ℝ)) * c * c⁻¹) / (L - L1)) * ((1 / π) * I_re) := by
         ring
-    _ = (1 / (fctNcK kind) h ε c) * (|uctCAi| * (c ^ (-(5 / 6 : ℝ)) * c ^ (1 / 3 : ℝ)) / (L - L1)) * ((1 / π) * I_re) := by
+    _ = (fctNinvK kind) h ε c * (|uctCAi| * (c ^ (-(5 / 6 : ℝ)) * c ^ (1 / 3 : ℝ)) / (L - L1)) * ((1 / π) * I_re) := by
         rw [hc_56]
-    _ = (1 / (fctNcK kind) h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * ((c ^ (1 / 3 : ℝ) / π) * I_re) := by
+    _ = (fctNinvK kind) h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * ((c ^ (1 / 3 : ℝ) / π) * I_re) := by
         ring
 
 

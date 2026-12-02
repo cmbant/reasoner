@@ -295,16 +295,36 @@ theorem fctPhiC_left_strip_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
   fctPhiC_left_strip_boundK .star hK4 h (fctPhiC_left_edge_bound hK4 h)
 
 set_option maxHeartbeats 3200000 in
-/-- **Unconditional `FctSplittingRestStmt h`** (`fct:splitting` (2), `log log` growth on `S̄`). -/
-theorem fctSplittingRest_uncond {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    FctSplittingRestStmt h := by
-  obtain ⟨c₀, M, hM0, hmain⟩ := fctPhiHat_loglogK .star hK4 h (fctPhiC_left_edge_bound hK4 h)
+/-- **Unconditional `FctSplittingRestStmtK kind h`** (`fct:splitting` (2), `log log` growth on `S̄`) for the kernel `kind`
+(the left-edge bound is `fctPhiC_left_edge_boundK`). -/
+theorem fctSplittingRest_uncondK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) : FctSplittingRestStmtK kind h := by
+  obtain ⟨c₀, M, hM0, hmain⟩ := fctPhiHat_loglogK kind hK4 h (fctPhiC_left_edge_boundK kind hK4 h)
   exact ⟨c₀, fun ε c hε hc => ⟨⟨M, hM0, fun ζ hζ => hmain ε c hε hc ζ hζ⟩⟩⟩
 
-/-- **Unconditional `FctSplittingStmt (fctPhiHat h)`** (`fct:splitting` (1)-(2)) from `fct:warp-asymp` (1) (`K₄ ≥ 1`). -/
+/-- **Unconditional `FctSplittingStmtK kind (fctPhiHatK kind h)`** (`fct:splitting` (1)-(2)) from `fct:warp-asymp` (1) (`K₄ ≥ 1`), every kernel. -/
+theorem fctSplitting_uncondK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) : FctSplittingStmtK kind (fctPhiHatK kind h) :=
+  fctSplitting_of_restK kind hK4 (fctDescent_uncondK kind hK4 h) (fctSplittingRest_uncondK kind hK4 h)
+
+set_option maxHeartbeats 3200000 in
+/-- **Unconditional `FctSplittingRestStmt h`** (`fct:splitting` (2), `log log` growth on `S̄`), the star case of `fctSplittingRest_uncondK`. -/
+theorem fctSplittingRest_uncond {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    FctSplittingRestStmt h :=
+  fctSplittingRest_uncondK StripKernelChoice.star hK4 h
+
+/-- **Unconditional `FctSplittingStmt (fctPhiHat h)`** (`fct:splitting` (1)-(2)) from `fct:warp-asymp` (1) (`K₄ ≥ 1`), the star case of `fctSplitting_uncondK`. -/
 theorem fctSplitting_uncond {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     FctSplittingStmt (fctPhiHat h) :=
-  fctSplitting_of_rest hK4 (fctDescent_uncond hK4 h) (fctSplittingRest_uncond hK4 h)
+  fctSplitting_uncondK StripKernelChoice.star hK4 h
+
+/-- info: 'FormalResearch.SignUncertainty.fctSplittingRest_uncondK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctSplittingRest_uncondK
+
+/-- info: 'FormalResearch.SignUncertainty.fctSplitting_uncondK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctSplitting_uncondK
 
 /-- info: 'FormalResearch.SignUncertainty.fctPhiC_left_strip_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

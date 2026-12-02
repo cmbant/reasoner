@@ -58,18 +58,18 @@ lemma rs_deriv_lip {J : (ℝ × ℝ) × ℝ → ℝ} {B : ℝ} (hJ : JC 15 (fctO
     simp [Prod.norm_def]
   rwa [hn] at hmv
 
-/-- **`ℓ`-uniform decomposition of `J₀`**: see the module docstring. -/
-theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
+/-- Kind-indexed **`ℓ`-uniform decomposition of `J₀`**: see the module docstring. -/
+theorem mid_J0_decompK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c α ell : ℝ},
-      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
+      kindEps kind ε → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ pbTauLimK kind → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
       |α| ≤ c ^ (-(1 / 2 : ℝ)) →
       0 ≤ ell → ell ≤ 13 / 5 →
       ∃ κ : ℝ, |κ| ≤ C * c ^ (-(7 / 6 : ℝ)) ∧ FctSymClsOn (Icc 0 (fctUc c)) 8 4 (C * c ^ (-(4 / 3 : ℝ)))
-        (fun u => ((Jfun (concreteBoxS K4 ε c).V fctH ((c ^ (-(1 / 4 : ℝ))) ^ 2)
+        (fun u => ((Jfun (concreteBoxSK kind K4 ε c).V fctH ((c ^ (-(1 / 4 : ℝ))) ^ 2)
           ((ell, 0, α), fctInnerY c u) - 1 - κ * u ^ 2 : ℝ) : ℂ)) := by
   obtain ⟨r_star, B_Jrs, δH, hr_pos, _, hδH_pos, _, _, hr_cR, hB_Jrs0, hSrs_all⟩ :=
-    r_rs_chart_exist pbM_nonneg (by norm_num : (0 : ℝ) ≤ 2) pbC0_nonneg
+    r_rs_chart_exist (pbM_nonnegK kind) (by norm_num : (0 : ℝ) ≤ 2) (pbC0_nonnegK kind)
   have hr2_pos : 0 < r_star ^ 2 := sq_pos_of_pos hr_pos
   let Y_Q : Set ℝ := Ioo (-(1 / 10 : ℝ)) 1
   let bw_Q : ℝ := 2 ^ 13 * 1 * ((Nat.factorial 13 : ℝ) * 1)
@@ -82,7 +82,7 @@ theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
   let C_w : ℝ := 2 / r_star ^ 2
   let C_tot : ℝ := 2 ^ 8 * (2 ^ 8 * C_w * C_w) * C_Q_sym
   have hc_ev : ∀ᶠ c : ℝ in atTop,
-      (160000 : ℝ) ≤ c ∧ (30 * pbC0 + 1) ^ 2 ≤ c ∧
+      (160000 : ℝ) ≤ c ∧ (30 * pbC0K kind + 1) ^ 2 ≤ c ∧
       (161 / r_star ^ 2) ^ 2 ≤ c ∧ 2 / r_star ^ 2 ≤ c ∧
       c ^ (-(1 / 2 : ℝ)) < δH / 6 ∧
       (13 / 5 / r_star ^ 2) * c ^ (-(1 / 2 : ℝ)) < 1 / 20 := by
@@ -105,10 +105,10 @@ theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
   have hc1 : 1 ≤ c := by linarith only [hc100]
   have hUc0 : 0 < fctUc c := fctUc_pos hc0
   have hDu := uniqueDiffOn_Icc hUc0
-  have hvalid : concreteBoxValid K4 ε c := ⟨hK4, hε, hc0, hτ_lim, hK4t⟩
-  set T := concreteBoxT K4 ε c
-  set S := concreteBoxS K4 ε c
-  obtain ⟨hTM, hTmt, _, hSΩ, hSℓ, hSr, hSε, _, _, _⟩ := concreteBox_spec hvalid
+  have hvalid : concreteBoxValidK kind K4 ε c := ⟨hK4, hε, hc0, hτ_lim, hK4t⟩
+  set T := concreteBoxTK kind K4 ε c
+  set S := concreteBoxSK kind K4 ε c
+  obtain ⟨hTM, hTmt, _, hSΩ, hSℓ, hSr, hSε, _, _, _⟩ := concreteBox_specK kind hvalid
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ))
   have hτ₁_pos : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
   have hτ₁_sq : τ₁ ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
@@ -122,7 +122,7 @@ theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
     simpa [inv_div] using hc_half
   have hsub30 : Ioo (-(1 / 30 : ℝ)) (1 / 30) ⊆ Ioo (-1 : ℝ) 6 := fun x hx =>
     ⟨by linarith only [hx.1], by linarith only [hx.2]⟩
-  have jc_30 : ∀ {g : ℝ → ℝ}, JC 18 (Ioo (-1 : ℝ) 6) g pbM → JC 18 (Ioo (-(1 / 30 : ℝ)) (1 / 30)) g pbM :=
+  have jc_30 : ∀ {g : ℝ → ℝ}, JC 18 (Ioo (-1 : ℝ) 6) g (pbMK kind) → JC 18 (Ioo (-(1 / 30 : ℝ)) (1 / 30)) g (pbMK kind) :=
     fun {g} hg => ⟨hg.1.mono hsub30, fun i hi x hx => by
       rw [iteratedFDerivWithin_of_isOpen (n := i) isOpen_Ioo hx,
         ← iteratedFDerivWithin_of_isOpen (n := i) isOpen_Ioo (hsub30 hx)]
@@ -142,12 +142,12 @@ theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
   have hlam_div_le : lam ≤ c ^ (-(1 / 2 : ℝ)) / r_star ^ 2 := by
     dsimp only [lam]; rw [hτ₁_sq]
   have hSε_bd : 15 * S.ε ≤ 1 / 2 := by
-    have h1 : 30 * pbC0 + 1 ≤ c ^ (1 / 2 : ℝ) := by rw [← Real.sqrt_eq_rpow]; exact Real.le_sqrt_of_sq_le hc_C0
-    have hpos : (0 : ℝ) < 30 * pbC0 + 1 := by linarith only [pbC0_nonneg]
+    have h1 : 30 * pbC0K kind + 1 ≤ c ^ (1 / 2 : ℝ) := by rw [← Real.sqrt_eq_rpow]; exact Real.le_sqrt_of_sq_le hc_C0
+    have hpos : (0 : ℝ) < 30 * pbC0K kind + 1 := by linarith only [pbC0_nonnegK kind]
     rw [hSε, hτ₁_sq, Real.rpow_neg hc0.le]
-    have h2 : pbC0 * (c ^ (1 / 2 : ℝ))⁻¹ ≤ 1 / 30 := by
-      calc pbC0 * (c ^ (1 / 2 : ℝ))⁻¹ ≤ pbC0 * (30 * pbC0 + 1)⁻¹ :=
-            mul_le_mul_of_nonneg_left (inv_anti₀ hpos h1) pbC0_nonneg
+    have h2 : pbC0K kind * (c ^ (1 / 2 : ℝ))⁻¹ ≤ 1 / 30 := by
+      calc pbC0K kind * (c ^ (1 / 2 : ℝ))⁻¹ ≤ pbC0K kind * (30 * pbC0K kind + 1)⁻¹ :=
+            mul_le_mul_of_nonneg_left (inv_anti₀ hpos h1) (pbC0_nonnegK kind)
         _ ≤ 1 / 30 := by rw [← div_eq_mul_inv, div_le_div_iff₀ hpos (by norm_num)]; linarith only
     linarith only [h2]
   have hα_om : |α| < 2 * τ₁ ^ 2 := by
@@ -237,7 +237,7 @@ theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
         _ ≤ 2 * S.ε := by gcongr
     rw [abs_mul, abs_of_pos (inv_pos.mpr hlam_pos)]
     calc lam⁻¹ * |S.R ((ell, 0, α), z)| ≤ lam⁻¹ * (2 * S.ε) := by gcongr
-      _ = 2 * pbC0 * r_star ^ 2 := by dsimp only [lam]; rw [hSε, inv_div]; field_simp [pow_ne_zero 2 hτ₁_pos.ne']
+      _ = 2 * pbC0K kind * r_star ^ 2 := by dsimp only [lam]; rw [hSε, inv_div]; field_simp [pow_ne_zero 2 hτ₁_pos.ne']
       _ < 1 / 50 := hr_cR
   -- `JC` setup for `Jrs_d`, `Jrs_dd`, `Q_rs`, `D1_rs`
   have hJrs_d14 : JC 14 (fctOmegaRs ×ˢ Yint) (fun q => fderiv ℝ J_rs q (0, 1)) B_Jrs :=
@@ -437,6 +437,21 @@ theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
   rw [hscale]
   exact congrArg (fun x : ℝ => (x : ℂ)) hfin
 
+/-- **`ℓ`-uniform decomposition of `J₀`**: see the module docstring. -/
+theorem mid_J0_decomp {K4 : ℝ} (hK4 : 1 ≤ K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c α ell : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
+      |α| ≤ c ^ (-(1 / 2 : ℝ)) →
+      0 ≤ ell → ell ≤ 13 / 5 →
+      ∃ κ : ℝ, |κ| ≤ C * c ^ (-(7 / 6 : ℝ)) ∧ FctSymClsOn (Icc 0 (fctUc c)) 8 4 (C * c ^ (-(4 / 3 : ℝ)))
+        (fun u => ((Jfun (concreteBoxS K4 ε c).V fctH ((c ^ (-(1 / 4 : ℝ))) ^ 2)
+          ((ell, 0, α), fctInnerY c u) - 1 - κ * u ^ 2 : ℝ) : ℂ)) :=
+  mid_J0_decompK .star hK4
+
+/-- info: 'FormalResearch.SignUncertainty.mid_J0_decompK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_J0_decompK
 
 /-- info: 'FormalResearch.SignUncertainty.mid_J0_decomp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -106,6 +106,7 @@ theorem fctWarpMacStmtK_star {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK 
   refine ⟨max CA CB, max (max cA cB) (max cg (max cP cBas)), le_max_of_le_left hCA, ?_, ?_⟩
   · exact le_max_of_le_left (le_max_of_le_left hcA2)
   intro ε c ξ hε hc hξ hL3 hL4
+  rw [fctNinvK_star (K4 := K4) h ε c]
   simp only [max_le_iff] at hc
   obtain ⟨⟨hcA, hcB⟩, ⟨hcg, hcP, hcBas⟩⟩ := hc
   obtain ⟨hL1b, hαb, -, -, -, -⟩ := hP hε hcP hξ
@@ -136,8 +137,11 @@ theorem fctWarpMacStmtK_star {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK 
     linarith only [this, h2]
 
 /-- **`fct:warp-asymp` (3), macroscopic band** (lower-bound form), for every datum (star case of `fctWarpMacStmtK_star`). -/
-theorem fctWarpMacStmt_proved {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) : FctWarpMacStmt h :=
-  fctWarpMacStmtK_star hK4 h
+theorem fctWarpMacStmt_proved {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) : FctWarpMacStmt h := by
+  obtain ⟨C, c₀, hC, hc₀, H⟩ := fctWarpMacStmtK_star hK4 h
+  refine ⟨C, c₀, hC, hc₀, fun {ε c ξ} hε hc hξ hL3 hL4 => ?_⟩
+  have := H hε hc hξ hL3 hL4
+  rwa [fctNinvK_star (K4 := K4) h ε c, warpMainNoRightDensityK_star h ε c ξ] at this
 
 /-- info: 'FormalResearch.SignUncertainty.fctWarpMacStmt_proved' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

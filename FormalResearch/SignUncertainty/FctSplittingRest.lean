@@ -37,7 +37,7 @@ Class: `fctSplitting_of_rest` is proved from `FctDescentStmt` and `FctSplittingR
 
 open Set Filter Topology MeasureTheory
 open scoped Real
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -49,20 +49,27 @@ derivative bounds are **proved** from `FctDescentStmt`.) -/
 structure SplittingRest (Φ : ℂ → ℂ) : Prop where
   loglog : ∃ M : ℝ, 0 ≤ M ∧ ∀ ζ ∈ closedStrip, ‖Φ ζ‖ ≤ M * Real.log (Real.log (4 + |ζ.im|))
 
+/-- Kind-indexed form of `FctSplittingRestStmt` (star: `FctSplittingRestStmt`). -/
+def FctSplittingRestStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : (FctWarpSolveStmtK kind) K4) : Prop :=
+  ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → SplittingRest ((fctPhiHatK kind) h ε c)
+
 /-- The remaining open clause of `fct:splitting` (2) for `fctPhiHat h` (`log log` growth on `S̄`). -/
 def FctSplittingRestStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop :=
-  ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → SplittingRest (fctPhiHat h ε c)
+  FctSplittingRestStmtK StripKernelChoice.star ((FctWarpSolveStmtK_star K4).mpr h)
 
-/-- **`FctSplittingStmt` from the remaining clause**: holomorphy, real symmetry, continuity on `S̄`,
-`Φ̂_c = O(ζ³)`, and right-edge derivatives `(fct:Eminus-edge)` are proved from `FctDescentStmt` (`K₄ ≥ 1`). -/
-theorem fctSplitting_of_rest {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h)
-    (hR : FctSplittingRestStmt h) : FctSplittingStmt (fctPhiHat h) := by
-  obtain ⟨ch, hh⟩ := fctPhiHat_differentiableOn hK4 hD
-  obtain ⟨cc, hc⟩ := fctPhiHat_conj hK4 hD
-  obtain ⟨ct, ht⟩ := fctPhiHat_cont_cubic hK4 hD
-  obtain ⟨crt, hrt⟩ := fctPhiHat_right_deriv hK4 hD
-  obtain ⟨cc2, hc2⟩ := fctPhiHat_left_c2 hK4 hD
-  obtain ⟨cld, hld⟩ := fctPhiHat_left_near_deriv hK4 hD
+/-- Kind-indexed form of `fctSplitting_of_rest` (star: `fctSplitting_of_rest`). -/
+theorem fctSplitting_of_restK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) {h : (FctWarpSolveStmtK kind) K4} (hD : (FctDescentStmtK kind) h)
+    (hR : (FctSplittingRestStmtK kind) h) : FctSplittingStmtK kind ((fctPhiHatK kind) h) := by
+  obtain ⟨ch, hh⟩ := (fctPhiHat_differentiableOnK kind) hK4 hD
+  obtain ⟨cc, hc⟩ := (fctPhiHat_conjK kind) hK4 hD
+  obtain ⟨ct, ht⟩ := (fctPhiHat_cont_cubicK kind) hK4 hD
+  obtain ⟨Mrt0, crt, hMrt0, hrtK⟩ := fctPhiHat_right_derivK kind hK4 hD
+  have hrt : ∀ ε c : ℝ, kindEps kind ε → crt ≤ c → ∃ M : ℝ, 0 ≤ M ∧ ∀ τ : ℝ,
+      ‖deriv (fun t : ℝ => fctPhiHatK kind h ε c (1 - (t : ℂ) * Complex.I)) τ‖ ≤ M ∧
+        ‖deriv (deriv (fun t : ℝ => fctPhiHatK kind h ε c (1 - (t : ℂ) * Complex.I))) τ‖ ≤ M :=
+    fun ε c hε hc => ⟨Mrt0, hMrt0, (hrtK ε c hε hc).2⟩
+  obtain ⟨cc2, hc2⟩ := fctPhiHat_left_c2K kind hK4 h hD
+  obtain ⟨cld, hld⟩ := (fctPhiHat_left_near_derivK kind) hK4 hD
   obtain ⟨cr, hr⟩ := hR
   refine ⟨max (max (max ch cc) (max ct crt)) (max (max cc2 cld) cr), fun ε c hε hcb => ?_⟩
   have hr' := hr ε c hε ((le_max_right _ _).trans (le_max_right _ _) |>.trans hcb)
@@ -95,6 +102,12 @@ theorem fctSplitting_of_rest {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K
     obtain ⟨a, b⟩ := hrtd τ
     have hMle : Mrt ≤ max (max Mll Mcub) (max Mld Mrt) := (le_max_right _ _).trans (le_max_right _ _)
     exact ⟨a.trans hMle, b.trans hMle⟩
+
+/-- **`FctSplittingStmt` from the remaining clause**: holomorphy, real symmetry, continuity on `S̄`,
+`Φ̂_c = O(ζ³)`, and right-edge derivatives `(fct:Eminus-edge)` are proved from `FctDescentStmt` (`K₄ ≥ 1`). -/
+theorem fctSplitting_of_rest {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h)
+    (hR : FctSplittingRestStmt h) : FctSplittingStmt (fctPhiHat h) :=
+  fctSplitting_of_restK StripKernelChoice.star hK4 hD hR
 
 private lemma ej_far_poly_exp {f : ℝ → ℂ} {a M : ℝ} {N : ℕ}
     (hf : EJ f a N 1 M) (ha : -3 ≤ a) (ha0 : a ≤ 0) :
@@ -143,60 +156,58 @@ private lemma ej_far_poly_exp {f : ℝ → ℂ} {a M : ℝ} {N : ℕ}
       _ ≤ M * (32 * ((1 + |τ|) ^ (N + 2) * Real.exp (-(π * |τ|)))) := by gcongr; exact key 2 (by norm_num)
       _ = _ := by ring
 
-/-- **Separated far-edge trace bound `WarpLeftFar` from `FctDescentStmt`**
-(`fct:s4-proof` Step 1 for `|τ| ≥ 1/2`): decomposes `Φ̂_c(iτ) D_{τ₁}(iτ) (H_*/G_ε)(iτ) = (c/N_c) Ψ_c(iτ) + tail(τ) D_{τ₁}(iτ) (H_*/G_ε)(iτ)`,
-using `FctSplittingPsiFar.fctPsi_far` for `Ψ_c` and `fctPhiHat_left_tail_EJ` (`(fct:Fminus-edge)`) for the tail. -/
-theorem fctWarp_far_of_rest {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
-    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      WarpLeftFar ε (fctPhiHat h ε c) (fctDcomp K4 (fctWarpAlpha h) ε c) := by
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨c0D, hcD⟩ := fctDcomp_compData hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
-  obtain ⟨c0N, hNc⟩ := fctNcC_inv_bound hK4 hD
-  obtain ⟨c0T, hTail⟩ := fctPhiHat_left_tail_EJ hK4 hD
-  obtain ⟨c0R, hC2⟩ := fctPhiHat_left_c2 hK4 hD
-  obtain ⟨c0P, hPsi⟩ := fctPsi_far hK4 hD
+/-- Kind-indexed form of `fctWarp_far_of_rest` (star: `fctWarp_far_of_rest`). -/
+theorem fctWarp_far_of_restK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) {h : (FctWarpSolveStmtK kind) K4} (hD : (FctDescentStmtK kind) h) :
+    ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      (WarpLeftFarK kind) ε ((fctPhiHatK kind) h ε c) ((fctDcompK kind) K4 ((fctWarpAlphaK kind) h) ε c) := by
+  obtain ⟨Cz, cz, hz⟩ := fctWarpZeroK_of_solve kind h
+  obtain ⟨c0D, hcD⟩ := (fctDcomp_compDataK kind) hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
+  obtain ⟨c0N, hNc⟩ := (fctNcC_inv_boundK kind) hK4 hD
+  obtain ⟨c0T, hTail⟩ := (fctPhiHat_left_tail_EJK kind) hK4 h hD
+  obtain ⟨c0R, hC2⟩ := fctPhiHat_left_c2K kind hK4 h hD
+  obtain ⟨c0P, hPsi⟩ := (fctPsi_farK kind) hK4 hD
   refine ⟨max (max (max c0D c0N) c0T) (max c0R c0P), fun ε c hε hc => ?_⟩
   have hDD := hcD ε c hε (((le_max_left _ _).trans (le_max_left _ _)).trans (le_max_left _ _) |>.trans hc)
   have hNc_inv := hNc ε c hε (((le_max_right _ _).trans (le_max_left _ _)).trans (le_max_left _ _) |>.trans hc)
   obtain ⟨Mt, hTail_EJ⟩ := hTail ε c hε ((le_max_right _ _).trans (le_max_left _ _) |>.trans hc)
   have hc2' := hC2 ε c hε ((le_max_left _ _).trans (le_max_right _ _) |>.trans hc)
   obtain ⟨N1, M1, hM10, hPsi'⟩ := hPsi ε c hε ((le_max_right _ _).trans (le_max_right _ _) |>.trans hc)
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
-  set Nc := fctNcC K4 ε c L1 α
-  set Dd := fctDcomp K4 (fctWarpAlpha h) ε c
+  set L1 := (fctWarpL1K kind) h ε c
+  set α := (fctWarpAlphaK kind) h ε c
+  set Nc := (fctNcCK kind) K4 ε c L1 α
+  set Dd := (fctDcompK kind) K4 ((fctWarpAlphaK kind) h) ε c
   obtain ⟨P, hP0, hE⟩ := hDD.env
-  obtain ⟨MZ, hZE⟩ := ejZE ε
+  obtain ⟨MZ, hZE⟩ := ejZK kind ε
   have hDe : EJ (fun τ : ℝ => Dd ((τ : ℂ) * Complex.I)) 0 0 0 P :=
     EJ.of_env2 hE hP0 0 (fun _ => by simp)
-  have hDHG_EJ : EJ (fun τ : ℝ => Dd ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) (-(5 / 2)) 10 1
+  have hDHG_EJ : EJ (fun τ : ℝ => Dd ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I)) (-(5 / 2)) 10 1
       (4 * (4 * (4 * P * MZ) * 9) * 9) := by
     have hbase := (((hDe.mul hZE).mul edgeR_EJ).mul edgeS_EJ).cast (a' := -(5 / 2)) (b' := 1) (by norm_num) (by norm_num)
-    have hDHG_eq : (fun s : ℝ => Dd ((s : ℂ) * Complex.I) * ctHG ε ((s : ℂ) * Complex.I)) =
+    have hDHG_eq : (fun s : ℝ => Dd ((s : ℂ) * Complex.I) * (ctHGk kind) ε ((s : ℂ) * Complex.I)) =
         fun s : ℝ => Dd ((s : ℂ) * Complex.I) *
-          (uctSeedZ ε ((s : ℂ) * Complex.I) * Complex.exp (-outerHbar ((s : ℂ) * Complex.I))) *
+          (ctZK kind ε ((s : ℂ) * Complex.I) * Complex.exp (-outerHbar ((s : ℂ) * Complex.I))) *
           edgeR s * edgeS s := funext fun s => by
-      rw [ctHG_edge]; ring
+      rw [ctHGk_edge kind]; ring
     rw [hDHG_eq]
     exact hbase
   have hT2_EJ := (hTail_EJ.mul hDHG_EJ).cast (a' := -(5 / 2)) (b' := 1) (by norm_num) (by norm_num)
-  set t1 : ℝ → ℂ := fun τ => ((c : ℂ) / Nc) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)
-  set t2 : ℝ → ℂ := fun τ => fctLeftTail K4 ε c L1 α τ * (Dd ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I))
-  set g : ℝ → ℂ := fun τ => fctPhiHat h ε c ((τ : ℂ) * Complex.I) * Dd ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)
+  set t1 : ℝ → ℂ := fun τ => ((c : ℂ) / Nc) * (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)
+  set t2 : ℝ → ℂ := fun τ => (fctLeftTailK kind) K4 ε c L1 α τ * (Dd ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I))
+  set g : ℝ → ℂ := fun τ => (fctPhiHatK kind) h ε c ((τ : ℂ) * Complex.I) * Dd ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I)
   have hg_split : ∀ τ : ℝ, τ ≠ 0 → g τ = t1 τ + t2 τ := fun τ hτ => by
-    have hDne : Dd ((τ : ℂ) * Complex.I) ≠ 0 := fctDcompAt_ne_zero _
-    have hHne : ctHG ε ((τ : ℂ) * Complex.I) ≠ 0 :=
-      ctHG_ne_zero_of_closed_band ε (by simp) (by simp) (by simp [hτ])
-    have hhat : fctPhiHat h ε c ((τ : ℂ) * Complex.I) =
-        fctPhiC K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc + fctLeftTail K4 ε c L1 α τ :=
-      fctPhiHatAt_left_eq_add_tail K4 ε c L1 α τ
+    have hDne : Dd ((τ : ℂ) * Complex.I) ≠ 0 := (fctDcompAt_ne_zeroK kind) _
+    have hHne : (ctHGk kind) ε ((τ : ℂ) * Complex.I) ≠ 0 :=
+      KernelBandFacts.ne_closed (kind := kind) ε (by simp) (by simp) (by simp [hτ])
+    have hhat : (fctPhiHatK kind) h ε c ((τ : ℂ) * Complex.I) =
+        (fctPhiCK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc + (fctLeftTailK kind) K4 ε c L1 α τ :=
+      (fctPhiHatAt_left_eq_add_tailK kind) K4 ε c L1 α τ
     dsimp only [g, t1, t2]
-    rw [hhat, add_mul, add_mul, mul_assoc (fctLeftTail K4 ε c L1 α τ)]
+    rw [hhat, add_mul, add_mul, mul_assoc ((fctLeftTailK kind) K4 ε c L1 α τ)]
     congr 1
-    show (fctPhiC K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc) * Dd ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I) = _
-    unfold fctPhiC
-    change ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) / (Dd ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) / Nc) *
-        Dd ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I) = _
+    show ((fctPhiCK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc) * Dd ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I) = _
+    unfold fctPhiCK
+    change ((c : ℂ) * (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) / (Dd ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I)) / Nc) *
+        Dd ((τ : ℂ) * Complex.I) * (ctHGk kind) ε ((τ : ℂ) * Complex.I) = _
     field_simp
   have hg_c2 : ContDiffOn ℝ 2 g {τ : ℝ | τ ≠ 0} := hc2'.mul hDHG_EJ.c2 |>.congr fun τ _ => by
     dsimp only [g]; ring
@@ -240,29 +251,29 @@ theorem fctWarp_far_of_rest {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4
   have hexp0 : 0 ≤ Real.exp (-(π * |τ|)) := (Real.exp_pos _).le
   have ht1_0 : ‖t1 τ‖ ≤ 2 * |c| * M1 * (1 + |τ|) ^ max N1 13 * Real.exp (-(π * |τ|)) := by
     dsimp only [t1]; rw [norm_mul]
-    calc ‖(c : ℂ) / Nc‖ * ‖fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)‖
+    calc ‖(c : ℂ) / Nc‖ * ‖(fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)‖
         ≤ (2 * |c|) * (M1 * (1 + |τ|) ^ N1 * Real.exp (-(π * |τ|))) :=
           mul_le_mul hk_bd hp0 (norm_nonneg _) (by positivity)
       _ ≤ (2 * |c|) * (M1 * (1 + |τ|) ^ max N1 13 * Real.exp (-(π * |τ|))) := by gcongr
       _ = _ := by ring
   have ht1_1 : ‖deriv t1 τ‖ ≤ 2 * |c| * M1 * (1 + |τ|) ^ max N1 13 * Real.exp (-(π * |τ|)) := by
-    have heq : deriv t1 τ = ((c : ℂ) / Nc) * deriv (fun s : ℝ => fctPsi K4 ε c L1 α ((s : ℂ) * Complex.I)) τ :=
+    have heq : deriv t1 τ = ((c : ℂ) / Nc) * deriv (fun s : ℝ => (fctPsiK kind) K4 ε c L1 α ((s : ℂ) * Complex.I)) τ :=
       deriv_const_mul_field ((c : ℂ) / Nc)
     rw [heq, norm_mul]
-    calc ‖(c : ℂ) / Nc‖ * ‖deriv (fun s : ℝ => fctPsi K4 ε c L1 α ((s : ℂ) * Complex.I)) τ‖
+    calc ‖(c : ℂ) / Nc‖ * ‖deriv (fun s : ℝ => (fctPsiK kind) K4 ε c L1 α ((s : ℂ) * Complex.I)) τ‖
         ≤ (2 * |c|) * (M1 * (1 + |τ|) ^ N1 * Real.exp (-(π * |τ|))) :=
           mul_le_mul hk_bd hp1 (norm_nonneg _) (by positivity)
       _ ≤ (2 * |c|) * (M1 * (1 + |τ|) ^ max N1 13 * Real.exp (-(π * |τ|))) := by gcongr
       _ = _ := by ring
   have ht1_2 : ‖deriv (deriv t1) τ‖ ≤ 2 * |c| * M1 * (1 + |τ|) ^ max N1 13 * Real.exp (-(π * |τ|)) := by
-    have h1 : deriv t1 = fun s : ℝ => ((c : ℂ) / Nc) * deriv (fun u : ℝ => fctPsi K4 ε c L1 α ((u : ℂ) * Complex.I)) s :=
+    have h1 : deriv t1 = fun s : ℝ => ((c : ℂ) / Nc) * deriv (fun u : ℝ => (fctPsiK kind) K4 ε c L1 α ((u : ℂ) * Complex.I)) s :=
       funext fun s => deriv_const_mul_field ((c : ℂ) / Nc)
     rw [h1]
-    have heq : deriv (fun s : ℝ => ((c : ℂ) / Nc) * deriv (fun u : ℝ => fctPsi K4 ε c L1 α ((u : ℂ) * Complex.I)) s) τ =
-        ((c : ℂ) / Nc) * deriv (deriv (fun u : ℝ => fctPsi K4 ε c L1 α ((u : ℂ) * Complex.I))) τ :=
+    have heq : deriv (fun s : ℝ => ((c : ℂ) / Nc) * deriv (fun u : ℝ => (fctPsiK kind) K4 ε c L1 α ((u : ℂ) * Complex.I)) s) τ =
+        ((c : ℂ) / Nc) * deriv (deriv (fun u : ℝ => (fctPsiK kind) K4 ε c L1 α ((u : ℂ) * Complex.I))) τ :=
       deriv_const_mul_field ((c : ℂ) / Nc)
     rw [heq, norm_mul]
-    calc ‖(c : ℂ) / Nc‖ * ‖deriv (deriv (fun u : ℝ => fctPsi K4 ε c L1 α ((u : ℂ) * Complex.I))) τ‖
+    calc ‖(c : ℂ) / Nc‖ * ‖deriv (deriv (fun u : ℝ => (fctPsiK kind) K4 ε c L1 α ((u : ℂ) * Complex.I))) τ‖
         ≤ (2 * |c|) * (M1 * (1 + |τ|) ^ N1 * Real.exp (-(π * |τ|))) :=
           mul_le_mul hk_bd hp2 (norm_nonneg _) (by positivity)
       _ ≤ (2 * |c|) * (M1 * (1 + |τ|) ^ max N1 13 * Real.exp (-(π * |τ|))) := by gcongr
@@ -291,9 +302,25 @@ theorem fctWarp_far_of_rest {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4
     calc ‖deriv (deriv t1) τ + deriv (deriv t2) τ‖ ≤ ‖deriv (deriv t1) τ‖ + ‖deriv (deriv t2) τ‖ := norm_add_le _ _
       _ ≤ _ := by linarith
 
+/-- **Separated far-edge trace bound `WarpLeftFar` from `FctDescentStmt`**
+(`fct:s4-proof` Step 1 for `|τ| ≥ 1/2`): decomposes `Φ̂_c(iτ) D_{τ₁}(iτ) (H_*/G_ε)(iτ) = (c/N_c) Ψ_c(iτ) + tail(τ) D_{τ₁}(iτ) (H_*/G_ε)(iτ)`,
+using `FctSplittingPsiFar.fctPsi_far` for `Ψ_c` and `fctPhiHat_left_tail_EJ` (`(fct:Fminus-edge)`) for the tail. -/
+theorem fctWarp_far_of_rest {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
+    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      WarpLeftFar ε (fctPhiHat h ε c) (fctDcomp K4 (fctWarpAlpha h) ε c) :=
+  fctWarp_far_of_restK StripKernelChoice.star hK4 hD
+
+/-- info: 'FormalResearch.SignUncertainty.fctSplitting_of_restK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctSplitting_of_restK
+
 /-- info: 'FormalResearch.SignUncertainty.fctSplitting_of_rest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fctSplitting_of_rest
+
+/-- info: 'FormalResearch.SignUncertainty.fctWarp_far_of_restK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctWarp_far_of_restK
 
 /-- info: 'FormalResearch.SignUncertainty.fctWarp_far_of_rest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

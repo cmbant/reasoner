@@ -219,23 +219,43 @@ lemma fctWarpKAK_segment_integrable (kind : StripKernelChoice) {K4 ε c L1 α : 
     rw [hsn, Real.mul_rpow hs.1.le hζn.le]
     ring
 
+/-- Kind-indexed form of `fctWarpKA_continuousOn` (star: `fctWarpKA_continuousOn`). -/
+lemma fctWarpKA_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
+    (hH : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1}) :
+    ContinuousOn ((fctWarpKAK kind) K4 ε c L1 α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
+  fctWarpKAK_continuousOn kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD hH
+
 /-- The star case of `fctWarpKAK_continuousOn` (`f` continuous on `{0 ≤ Re t < 1, t ≠ 0}`). -/
 lemma fctWarpKA_continuousOn {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ContinuousOn (fctDcompAt K4 c α) closedStrip) :
     ContinuousOn (fctWarpKA K4 ε c L1 α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
-  fctWarpKAK_continuousOn .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD (ctHG_continuousOn ε)
+  fctWarpKA_continuousOnK StripKernelChoice.star hc hD (ctHG_continuousOn ε)
+
+/-- Kind-indexed form of `fctWarpKA_near_zero` (star: `fctWarpKA_near_zero`). -/
+lemma fctWarpKA_near_zeroK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B)
+    (hB : ∃ M : ℝ, ∀ᶠ (ζ : ℂ) in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ))) :
+    ∃ r M : ℝ, 0 < r ∧ 0 ≤ M ∧ ∀ t : ℂ, 0 ≤ t.re → t.re < 1 → t ≠ 0 → ‖t‖ ≤ r →
+      ‖(fctWarpKAK kind) K4 ε c L1 α t‖ ≤ M * ‖t‖ ^ (-(1 / 2 : ℝ)) :=
+  fctWarpKAK_near_zero kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD hB
 
 /-- The star case of `fctWarpKAK_near_zero` (the corner bound `‖K₀A_ε(t)‖ ≤ M‖t‖^{-1/2}`, `fct:splitting` (3)). -/
 lemma fctWarpKA_near_zero {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) :
     ∃ r M : ℝ, 0 < r ∧ 0 ≤ M ∧ ∀ t : ℂ, 0 ≤ t.re → t.re < 1 → t ≠ 0 → ‖t‖ ≤ r →
       ‖fctWarpKA K4 ε c L1 α t‖ ≤ M * ‖t‖ ^ (-(1 / 2 : ℝ)) :=
-  fctWarpKAK_near_zero .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD (ctHG_bound ε)
+  fctWarpKA_near_zeroK StripKernelChoice.star hc hD (ctHG_bound ε)
+
+/-- Kind-indexed form of `fctWarpKA_segment_integrable` (star: `fctWarpKA_segment_integrable`). -/
+lemma fctWarpKA_segment_integrableK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c) (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B) (hH : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1}) (hB : ∃ M : ℝ, ∀ᶠ (ζ : ℂ) in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ)))
+    {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
+    IntervalIntegrable (fun s : ℝ => (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ζ)) volume 0 1 :=
+  fctWarpKAK_segment_integrable kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hDc hDb
+    hH hB h0 h1
 
 /-- The star case of `fctWarpKAK_segment_integrable` (the segment integrand of `Ψ_c` is interval integrable). -/
 lemma fctWarpKA_segment_integrable {K4 ε c L1 α : ℝ} (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
     (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
     IntervalIntegrable (fun s : ℝ => fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ)) volume 0 1 :=
-  fctWarpKAK_segment_integrable .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hDc hDb
-    (ctHG_continuousOn ε) (ctHG_bound ε) h0 h1
+  fctWarpKA_segment_integrableK StripKernelChoice.star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε) h0 h1
 
 /-- **Measurability of `F` along a vertical line `Re t = σ`, `0 < σ < 1`** (so that the Cauchy integrands of `(fct:Fpm-def)` are measurable): the
 segment integral `ζ ↦ ∫₀¹ f(sζ) ds` is measurable (parametric integral of the measurable extension of `f` by `0`), and `K₀`, `D_{τ₁}`, `H_*/G_ε` are continuous. -/

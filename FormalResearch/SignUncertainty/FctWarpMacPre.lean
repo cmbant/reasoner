@@ -36,7 +36,7 @@ theorem macPre (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWa
       FctSym.physL1 (fctWarpT1K kind h) ε c = fctWarpL1K kind h ε c ∧ 0 < fctNcK kind h ε c ∧ 1 / fctNcK kind h ε c ≤ 2 ∧
       (Real.log (π ^ 2 * ξ) ≠ fctWarpL1K kind h ε c →
         warpMainNoRightDensityK kind h ε c ξ =
-          (1 / fctNcK kind h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) *
+          fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) *
             ((c ^ (1 / 3 : ℝ) / π) *
               (warpPhaseIntegralK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (Real.log (π ^ 2 * ξ))).re)) := by
   obtain ⟨c₂, hc₂8, hred⟩ := hMain

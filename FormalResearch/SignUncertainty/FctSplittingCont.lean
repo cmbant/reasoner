@@ -150,11 +150,19 @@ lemma fctWarpKA_bound_loc (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) 
       ‖fctWarpKA K4 ε c L1 α t‖ ≤ C * ‖t‖ ^ (-(1 / 2 : ℝ)) :=
   fctWarpKAK_bound_loc .star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε) hρ
 
+/-- Kind-indexed form of `fctPsi_integral_continuousOn` (star: `fctPsi_integral_continuousOn`). -/
+lemma fctPsi_integral_continuousOnK (kind : StripKernelChoice) (hc : 0 < c) (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
+    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B)
+    (hH : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1})
+    (hB : ∃ M : ℝ, ∀ᶠ (ζ : ℂ) in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ))) :
+    ContinuousOn (fun ζ : ℂ => ∫ s in (0 : ℝ)..1, (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ζ)) psiDom :=
+  fctPsiK_integral_continuousOn kind hc hDc hDb hH hB
+
 /-- The star case of `fctPsiK_integral_continuousOn`. -/
 lemma fctPsi_integral_continuousOn (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
     (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) :
     ContinuousOn (fun ζ : ℂ => ∫ s in (0 : ℝ)..1, fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ)) psiDom :=
-  fctPsiK_integral_continuousOn .star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε)
+  fctPsi_integral_continuousOnK StripKernelChoice.star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε)
 
 end Psi
 

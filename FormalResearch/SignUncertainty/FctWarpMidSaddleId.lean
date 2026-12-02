@@ -31,32 +31,32 @@ namespace FormalResearch.SignUncertainty
 
 /-! ### 1. Continuity of `winMuMix`, middle-band `warpSqDensity` split, and prefactor bounds -/
 
-private lemma mid_contDiff_v1 {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc0 : 0 < c)
-    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
-    ContDiff ℝ (⊤ : ℕ∞) (v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ)))) := by
+private lemma mid_contDiff_v1K (kind : StripKernelChoice) {K4 c : ℝ} (hK4 : 1 ≤ K4) (hc0 : 0 < c)
+    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
+    ContDiff ℝ (⊤ : ℕ∞) (v1 kind K4 c (c ^ (-(1 / 4 : ℝ)))) := by
   set τ₁ := c ^ (-(1 / 4 : ℝ))
   have hτ₁ : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
   have hcτ : τ₁ ^ 4 * c = 1 := by
     have : τ₁ ^ 4 = c⁻¹ := by rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num [Real.rpow_neg_one]
     rw [this]; field_simp
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    (fct_comp_D_part1 kind).choose_spec
   have hcd := (hmain hK4 hc0 hτ₁ hτD hcτ (show |(0 : ℝ)| ≤ τ₁ ^ 2 by rw [abs_zero]; positivity)).1
-  change ContDiff ℝ (⊤ : ℕ∞) (fun t => v1Base StripKernelChoice.star c τ₁ t + K4 * v1Marg c τ₁ t)
+  change ContDiff ℝ (⊤ : ℕ∞) (fun t => v1Base kind c τ₁ t + K4 * v1Marg c τ₁ t)
   exact hcd.2.2.2.1.add (contDiff_const.mul hcd.2.2.2.2.1)
 
-lemma mid_winMuMix_continuousOn {K4 : ℝ} (hK4 : 1 ≤ K4) :
+lemma mid_winMuMix_continuousOnK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     ∃ c₀ : ℝ, 15000 ≤ c₀ ∧ ∀ {ε c L1 L α : ℝ},
-      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      kindEps kind ε → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
-      (concreteEll1 ε c L, (1 : ℝ), α) ∈ (concreteBoxS K4 ε c).Ω →
-      pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
-      FctVJets pbKV c (concreteInnerV K4 ε c L α) →
-      ContinuousOn (winMuMix K4 ε c L1 L α) (Icc 0 (fctUc c)) := by
-  obtain ⟨_, c_pk, _, _, hpk⟩ := fctInner_phiKillDivM_sym pbKV_nonneg
-  obtain ⟨_, _, hbin⟩ := fctInner_binet_sym pbKV_nonneg
-  obtain ⟨_, _, hBT⟩ := fctInnerT_sym_bounds pbKV_nonneg
+      (concreteEll1 ε c L, (1 : ℝ), α) ∈ (concreteBoxSK kind K4 ε c).Ω →
+      pbKVK kind * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
+      FctVJets (pbKVK kind) c (concreteInnerVK kind K4 ε c L α) →
+      ContinuousOn (winMuMixK kind K4 ε c L1 L α) (Icc 0 (fctUc c)) := by
+  obtain ⟨_, c_pk, _, _, hpk⟩ := fctInner_phiKillDivM_sym (pbKV_nonnegK kind)
+  obtain ⟨_, _, hbin⟩ := fctInner_binet_sym (pbKV_nonnegK kind)
+  obtain ⟨_, _, hBT⟩ := fctInnerT_sym_bounds (pbKV_nonnegK kind)
   obtain ⟨δH, _, hδH_pos, _, _, hH_jc, _⟩ := fctH_spec
   have hc_ev : ∀ᶠ c : ℝ in atTop,
       (15000 : ℝ) ≤ c ∧ c_pk ≤ c ∧ c ^ (-(1 / 2 : ℝ)) < δH / 6 := by
@@ -67,10 +67,10 @@ lemma mid_winMuMix_continuousOn {K4 : ℝ} (hK4 : 1 ≤ K4) :
   obtain ⟨hc15, hcpk, hδH_c⟩ := hc₀ c ((le_max_right _ _).trans hc)
   have hc0 : 0 < c := by linarith only [hc15]
   have hc1 : 1 ≤ c := by linarith only [hc15]
-  set S := concreteBoxS K4 ε c
+  set S := concreteBoxSK kind K4 ε c
   set τ₁ := c ^ (-(1 / 4 : ℝ))
   set q := (concreteEll1 ε c L, (1 : ℝ), α)
-  set V := concreteInnerV K4 ε c L α
+  set V := concreteInnerVK kind K4 ε c L α
   have hτ₁_pos : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
   have hτ₁_sq : τ₁ ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     dsimp only [τ₁]; rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
@@ -114,11 +114,11 @@ lemma mid_winMuMix_continuousOn {K4 : ℝ} (hK4 : 1 ≤ K4) :
           (fun _ _ => Or.inr (by norm_num : (0 : ℝ) ≤ 1 / 2)))).mul
         (hH_c.comp harg_c hH_maps)
     exact hJ_y.comp hY_cont.continuousOn hmapsY
-  have hv1_cont : Continuous (v1 StripKernelChoice.star K4 c τ₁) := (mid_contDiff_v1 hK4 hc0 hτD).continuous
+  have hv1_cont : Continuous (v1 kind K4 c τ₁) := (mid_contDiff_v1K kind hK4 hc0 hτD).continuous
   have hbin_cont : ContinuousOn (fun u => binetDiff c (Complex.I * ((fctInnerT c V u : ℝ) : ℂ)))
       (Icc 0 (fctUc c)) := (hbin hc1 hKV hjets_V).1.continuousOn
   have hexp_cont : ContinuousOn (fun u => Complex.exp (-((K4 * (fctInnerT c V u) ^ 4 : ℝ) : ℂ) +
-      ((v1 StripKernelChoice.star K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
+      ((v1 kind K4 c τ₁ (fctInnerT c V u) : ℝ) : ℂ) +
       ((α * (fctInnerT c V u) ^ 2 : ℝ) : ℂ) +
       binetDiff c (Complex.I * ((fctInnerT c V u : ℝ) : ℂ)))) (Icc 0 (fctUc c)) := by
     refine ContinuousOn.cexp (((((Complex.continuous_ofReal.comp_continuousOn
@@ -131,31 +131,43 @@ lemma mid_winMuMix_continuousOn {K4 : ℝ} (hK4 : 1 ≤ K4) :
     continuousOn_const.sub (continuousOn_const.mul (hpk hcpk hjets_V).1.continuousOn)
   exact (hJ_cont.mul hexp_cont).mul hpk_cont
 
-/-- Middle-band splitting of `warpSqDensity` and prefactor comparisons (`fct:warp-mid`). -/
-theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
-    {Sw : ℝ} (hSw : 900 ≤ Sw) :
+lemma mid_winMuMix_continuousOn {K4 : ℝ} (hK4 : 1 ≤ K4) :
+    ∃ c₀ : ℝ, 15000 ≤ c₀ ∧ ∀ {ε c L1 L α : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
+      (concreteEll1 ε c L, (1 : ℝ), α) ∈ (concreteBoxS K4 ε c).Ω →
+      pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
+      FctVJets pbKV c (concreteInnerV K4 ε c L α) →
+      ContinuousOn (winMuMix K4 ε c L1 L α) (Icc 0 (fctUc c)) :=
+  mid_winMuMix_continuousOnK StripKernelChoice.star hK4
+
+/-- Kind-indexed middle-band splitting of `warpSqDensityK` and prefactor comparisons (`fct:warp-mid`), carrying
+`n_c = fctNinvK kind h ε c = R(1)/N_c`. -/
+theorem mid_warpSqDensity_splitK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) {Sw : ℝ} (hSw : 900 ≤ Sw) :
     ∃ (c_fl_lo c_fl_hi C_out c₀ : ℝ), 0 < c_fl_lo ∧ c_fl_lo ≤ c_fl_hi ∧ 0 ≤ C_out ∧ 15000 ≤ c₀ ∧
-      ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ {ε c L : ℝ}, kindEps kind ε → c₀ ≤ c →
         Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * physDelta c →
-        MidBandGeom h ε c L Sw ∧
-        let L1 := fctWarpL1 h ε c
-        let α := fctWarpAlpha h ε c
-        let v := -winUhat K4 ε c α L
-        let κL := (1 / fctNc h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * winP0 K4 ε c L α / (L - L1)
-        warpSqDensity K4 ε c L1 α (fctXi1 L) =
-          winP0 K4 ε c L α * (airyAi (-v)) ^ 2 + winRSqIn K4 ε c L1 α L + warpSqOut K4 ε c L1 α L ∧
-        |warpSqOut K4 ε c L1 α L| ≤ C_out * c ^ (-(85 / 24 : ℝ)) ∧
+        MidBandGeomK kind h ε c L Sw ∧
+        let L1 := fctWarpL1K kind h ε c
+        let α := fctWarpAlphaK kind h ε c
+        let v := -winUhatK kind K4 ε c α L
+        let κL := fctNinvK kind h ε c * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * winP0K kind K4 ε c L α / (L - L1)
+        warpSqDensityK kind K4 ε c L1 α (fctXi1 L) =
+          winP0K kind K4 ε c L α * (airyAi (-v)) ^ 2 + winRSqInK kind K4 ε c L1 α L + warpSqOutK kind K4 ε c L1 α L ∧
+        |warpSqOutK kind K4 ε c L1 α L| ≤ C_out * c ^ (-(85 / 24 : ℝ)) ∧
         (2 / 3 : ℝ) * (ceK / ceCs) / (v - |airyZero 1|) ≤ κL ∧
         κL ≤ (4 / 3 : ℝ) * (ceK / ceCs) / (v - |airyZero 1|) ∧
         c_fl_lo * (c⁻¹ * uctIfl L) ≤ κL * v ^ (-(1 / 2 : ℝ)) ∧
         κL * v ^ (-(1 / 2 : ℝ)) ≤ c_fl_hi * (c⁻¹ * uctIfl L) ∧
-        (1 / fctNc h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1) ≤ 4 * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * L⁻¹ := by
-  obtain ⟨c_mg, _, hmg⟩ := mid_band_geom_props hK4 h hSw
-  obtain ⟨c_mu, _, hmu_cont⟩ := mid_winMuMix_continuousOn hK4
-  obtain ⟨_, c_χ, hB2⟩ := fctInnerB2 outerChiIn_cutoff pbKV_nonneg
-  obtain ⟨C_out, c_sh, hCout0, _, hsh⟩ := warpSqOutComplex_bounds
-  obtain ⟨C_u, c_u, _, _, hu_err⟩ := win_zero_a1_err hK4 h
-  obtain ⟨C_N, c_N, hCN⟩ := fctSplittingNorm_of_descent (fctDescent_uncond hK4 h)
+        fctNinvK kind h ε c * |uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1) ≤ 4 * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * L⁻¹ := by
+  obtain ⟨c_mg, _, hmg⟩ := mid_band_geom_propsK kind hK4 h hSw
+  obtain ⟨c_mu, _, hmu_cont⟩ := mid_winMuMix_continuousOnK kind hK4
+  obtain ⟨_, c_χ, hB2⟩ := fctInnerB2 outerChiIn_cutoff (pbKV_nonnegK kind)
+  obtain ⟨C_out, c_sh, hCout0, _, hsh⟩ := warpSqOutComplex_boundsK kind
+  obtain ⟨C_u, c_u, _, _, hu_err⟩ := win_zero_a1_errK kind hK4 h
+  obtain ⟨C_N, c_N, hCN⟩ := fctSplittingNorm_of_descentK kind (fctDescent_uncondK kind hK4 h)
   set c_v_lo : ℝ := (1 / 2 : ℝ) * (100 / 95) * (2 : ℝ) ^ (-(2 / 3 : ℝ))
   set c_v_hi : ℝ := 2 * (100 / 92) * (2 : ℝ) ^ (-(2 / 3 : ℝ))
   have hcvlo_pos : 0 < c_v_lo := by positivity
@@ -177,9 +189,9 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
   have hc_ev : ∀ᶠ c : ℝ in atTop,
       (8 : ℝ) ^ 6 ≤ c ∧ c_mg ≤ c ∧ c_mu ≤ c ∧ c_χ ≤ c ∧ c_sh ≤ c ∧
       c_u ≤ c ∧ c_N ≤ c ∧
-      pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) ≤ 0.02 ∧
-      (1 + pbcV * pbC0 / warpTauStar * c ^ (-(1 / 2 : ℝ))) ≤ 1.05 ∧
-      (0.95 : ℝ) ≤ (1 - pbcV * pbC0 / warpTauStar * c ^ (-(1 / 2 : ℝ))) ∧
+      pbcVK kind * pbC0K kind * c ^ (-(1 / 2 : ℝ)) ≤ 0.02 ∧
+      (1 + pbcVK kind * pbC0K kind / warpTauStar * c ^ (-(1 / 2 : ℝ))) ≤ 1.05 ∧
+      (0.95 : ℝ) ≤ (1 - pbcVK kind * pbC0K kind / warpTauStar * c ^ (-(1 / 2 : ℝ))) ∧
       |C_N| * c ^ (-1 : ℝ) ≤ 0.1 ∧
       C_u * c ^ (-(4 / 3 : ℝ)) ≤ 1 := by
     refine Eventually.and (eventually_ge_atTop _) (Eventually.and (eventually_ge_atTop _)
@@ -187,13 +199,13 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
       (Eventually.and (eventually_ge_atTop _) (Eventually.and (eventually_ge_atTop _)
       (Eventually.and (eventually_ge_atTop _)
       (Eventually.and ?_ (Eventually.and ?_ (Eventually.and ?_ (Eventually.and ?_ ?_))))))))))
-    · have ht := (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (pbcV * pbC0)
+    · have ht := (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (pbcVK kind * pbC0K kind)
       rw [mul_zero] at ht; exact ht.eventually (Iic_mem_nhds (by norm_num))
     · have ht := (tendsto_const_nhds (x := (1 : ℝ))).add
-        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (pbcV * pbC0 / warpTauStar))
+        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (pbcVK kind * pbC0K kind / warpTauStar))
       rw [mul_zero, add_zero] at ht; exact ht.eventually (Iic_mem_nhds (by norm_num))
     · have ht := (tendsto_const_nhds (x := (1 : ℝ))).sub
-        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (pbcV * pbC0 / warpTauStar))
+        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (pbcVK kind * pbC0K kind / warpTauStar))
       rw [mul_zero, sub_zero] at ht; exact ht.eventually (Ici_mem_nhds (by norm_num))
     · have ht := (tendsto_rpow_neg_atTop zero_lt_one).const_mul |C_N|
       rw [mul_zero] at ht; exact ht.eventually (Iic_mem_nhds (by norm_num))
@@ -206,31 +218,32 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
     hc₀ c ((le_max_right _ _).trans hc)
   have hg := hmg hε hcmg hL_Sw hL_3δ
   refine ⟨hg, ?_⟩
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
-  set S := concreteBoxS K4 ε c
-  set V := concreteInnerV K4 ε c L α
-  set û := winUhat K4 ε c α L
+  set L1 := fctWarpL1K kind h ε c
+  set α := fctWarpAlphaK kind h ε c
+  set S := concreteBoxSK kind K4 ε c
+  set V := concreteInnerVK kind K4 ε c L α
+  set û := winUhatK kind K4 ε c α L
   set v := -û
   have hc0 := hg.hc0
   have hc1 : 1 ≤ c := by linarith only [hg.hc15000]
-  have hvalid : concreteBoxValid K4 ε c := ⟨hK4, hε, hc0, hg.hτD_lim, hg.hK4τ⟩
-  obtain ⟨_, _, _, hSΩ, _, _, hSε, hScV, hPB, _⟩ := concreteBox_spec hvalid
+  have hεpm : ε = 1 ∨ ε = -1 := kindEps_disj kind hε
+  have hvalid : concreteBoxValidK kind K4 ε c := ⟨hK4, hε, hc0, hg.hτD_lim, hg.hK4τ⟩
+  obtain ⟨_, _, _, hSΩ, _, _, hSε, hScV, hPB, _⟩ := concreteBox_specK kind hvalid
   have hqΩ : (concreteEll1 ε c L, (1 : ℝ), α) ∈ S.Ω := by
-    rw [hSΩ]; exact concreteEll1_mem_OmT hc0 pbellMin_pos.le (hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le))
+    rw [hSΩ]; exact concreteEll1_mem_OmT hc0 (pbellMin_posK kind).le (hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le))
   obtain ⟨hT_mono, hT_img, hT_lo, hT_deriv⟩ :=
-    fctInnerT_deriv_and_image hc0 hg.hKV_small hg.hjets_V hqΩ hg.heq_V
+    fctInnerT_deriv_and_imageK kind hc0 hg.hKV_small hg.hjets_V hqΩ hg.heq_V
   have hb2 := hB2 c hcχ _ hg.hjets_V
   have hint_full : IntegrableOn (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) *
-      fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) (Ioi 0) := by
-    have hfull0 := integrableOn_fctWarpIntegrand hK4 hε hc1 hg.hτD L1 α
-    have hm_eq : ∀ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) =
-        Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ)) * fctWarpIntegrand K4 ε c L1 α τ := fun τ => by
-      rw [mellinK0_fctXi1_shift (L1 := L1)]; unfold fctWarpIntegrand; ring
+      fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)) (Ioi 0) := by
+    have hfull0 := integrableOn_fctWarpIntegrandK kind hK4 hεpm hc1 hg.hτD L1 α
+    have hm_eq : ∀ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) =
+        Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ)) * fctWarpIntegrandK kind K4 ε c L1 α τ := fun τ => by
+      rw [mellinK0_fctXi1_shift (L1 := L1)]; unfold fctWarpIntegrandK; ring
     have hce : Continuous (fun τ : ℝ => Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ))) :=
       Continuous.cexp (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)))
     have hmeas : AEStronglyMeasurable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) *
-        fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) (volume.restrict (Ioi 0)) :=
+        fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)) (volume.restrict (Ioi 0)) :=
       (hce.aestronglyMeasurable.mul hfull0.aestronglyMeasurable).congr (ae_of_all _ fun τ => (hm_eq τ).symm)
     exact hfull0.integrable.mono hmeas (ae_of_all _ fun τ => by
       rw [hm_eq τ, norm_mul,
@@ -259,14 +272,14 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
   have hell_255 : concreteEll1 ε c L < 2.55 := lt_trans hg.hell_L.2 (by norm_num)
   have hsh_L := hsh hK4 hε hcsh hg.hτD hg.hK4τ hL1_c12 hα_2τ hell_255
   have hint_out := hsh_L.1
-  have hout_bd : |warpSqOut K4 ε c L1 α L| ≤ C_out * c ^ (-(85 / 24 : ℝ)) := by
-    unfold warpSqOut
-    have hre : ‖(warpSqOutComplex K4 ε c L1 α L).re‖ ≤ ‖warpSqOutComplex K4 ε c L1 α L‖ :=
+  have hout_bd : |warpSqOutK kind K4 ε c L1 α L| ≤ C_out * c ^ (-(85 / 24 : ℝ)) := by
+    unfold warpSqOutK
+    have hre : ‖(warpSqOutComplexK kind K4 ε c L1 α L).re‖ ≤ ‖warpSqOutComplexK kind K4 ε c L1 α L‖ :=
       Complex.abs_re_le_norm _
     have hpre_nn : 0 ≤ c ^ (1 / 3 : ℝ) / π := by have := Real.pi_pos; positivity
     have hpre_le : c ^ (1 / 3 : ℝ) / π ≤ c ^ (1 / 3 : ℝ) :=
       div_le_self (Real.rpow_nonneg hc0.le _) (by have := Real.pi_gt_three; linarith)
-    have hnorm : |c ^ (1 / 3 : ℝ) / π * (warpSqOutComplex K4 ε c L1 α L).re| ≤
+    have hnorm : |c ^ (1 / 3 : ℝ) / π * (warpSqOutComplexK kind K4 ε c L1 α L).re| ≤
         c ^ (1 / 3 : ℝ) * (C_out * c ^ (-(31 / 8 : ℝ))) := by
       rw [abs_mul, abs_of_nonneg hpre_nn]
       exact mul_le_mul hpre_le ((Real.norm_eq_abs _ ▸ hre).trans hsh_L.2.2.1) (abs_nonneg _)
@@ -275,68 +288,67 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
       rw [mul_left_comm, ← Real.rpow_add hc0]; congr 2; norm_num
     exact hnorm.trans_eq hpow_eq
   have hint_in : IntegrableOn (fun τ : ℝ => ((1 - outerChiOut c τ : ℝ) : ℂ) *
-      (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0) := by
+      (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))) (Ioi 0) := by
     have heq : (fun τ : ℝ => ((1 - outerChiOut c τ : ℝ) : ℂ) *
-          (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) =
-        fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) -
+          (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))) =
+        fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) -
           ((outerChiOut c τ : ℝ) : ℂ) * (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) *
-            fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) := by
+            fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)) := by
       ext τ; push_cast; ring
     rw [heq]; exact hint_full.sub hint_out
   have hsplit : ∫ τ in Ioi (0 : ℝ), mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) *
-        fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) =
+        fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) =
       (∫ τ in Ioi (0 : ℝ), ((1 - outerChiOut c τ : ℝ) : ℂ) *
-        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))) +
-      warpSqOutComplex K4 ε c L1 α L := by
-    unfold warpSqOutComplex
+        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))) +
+      warpSqOutComplexK kind K4 ε c L1 α L := by
+    unfold warpSqOutComplexK
     rw [← MeasureTheory.integral_add hint_in hint_out]
     refine setIntegral_congr_fun measurableSet_Ioi fun τ _ => ?_
     push_cast; ring
-  have hf_cont : ContinuousOn (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u)
+  have hf_cont : ContinuousOn (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u)
       (Icc 0 (fctUc c)) :=
     (hb2.2.2.1.1.continuousOn).mul (hmu_cont hε hcmu hg.hτD hg.hK4τ hqΩ hg.hKV_small hg.hjets_V)
   have hS_lim := fctS_extUc_eq (c := c) (û := û) hc0 hf_cont
   have hin_eq : ((warpN0 c : ℝ) : ℂ) * ∫ τ in Ioi (0 : ℝ), ((1 - outerChiOut c τ : ℝ) : ℂ) *
-        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
-      ((warpNu K4 ε c L α : ℝ) : ℂ) *
-        fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u)) := by
+        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
+      ((warpNuK kind K4 ε c L α : ℝ) : ℂ) *
+        fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u)) := by
     rw [hS_lim.fctS_eq, fctInner_split_integral hc0 hT_mono hT_img hT_lo.1 hT_deriv,
       ← MeasureTheory.integral_const_mul, ← MeasureTheory.integral_const_mul, ← MeasureTheory.integral_const_mul]
     refine setIntegral_congr_fun measurableSet_Ioo fun u hu => ?_
     have hT_lt : fctInnerT c V u < 2 * c ^ (-(1 / 4 : ℝ)) :=
       lt_trans (hT_mono (Ioo_subset_Icc_self hu) ⟨(fctUc_pos hc0).le, le_rfl⟩ hu.2) hb2.2.1
     have hT_pos : 0 < fctInnerT c V u := (hT_img ▸ mem_image_of_mem (fctInnerT c V) hu).1
-    have hVjets' : FctVJets pbKV c (concreteInnerV K4 ε c L α) := hg.hjets_V
-    have hVeq' : ∀ Y ∈ Icc (0 : ℝ) 3.5, concreteInnerV K4 ε c L α Y =
-        (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), Y) := hg.heq_V
-    have hph := fctInnerT_phase_eq (α := α) hvalid (hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le))
+    have hVjets' : FctVJets (pbKVK kind) c (concreteInnerVK kind K4 ε c L α) := hg.hjets_V
+    have hVeq' : ∀ Y ∈ Icc (0 : ℝ) 3.5, concreteInnerVK kind K4 ε c L α Y =
+        (concreteBoxSK kind K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), Y) := hg.heq_V
+    have hph := fctInnerT_phase_eqK kind (α := α) hvalid (hg.hdom_all L (right_mem_Icc.mpr hg.hL1_le))
       hg.hKV_small hVjets' hVeq' (Ioo_subset_Icc_self hu) hT_lt.le
     have hα_τ₁ : |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 := by
       rw [show (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) by
         rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num]; exact hg.hα
-    have hamp := concreteEdgeAmp_inner (L1 := L1) hK4 hc0 hg.hτD hα_τ₁ hT_pos hT_lt.le
-    have hjac := fctInner_edge_jac_eq (K4 := K4) (ε := ε) (c := c) (L1 := L) (α := α) (u := u)
+    have hamp := concreteEdgeAmpK_inner kind (L1 := L1) hK4 hc0 hg.hτD hα_τ₁ hT_pos hT_lt.le
+    have hjac := fctInner_edge_jac_eqK kind (K4 := K4) (ε := ε) (c := c) (L1 := L) (α := α) (u := u)
       hc0 hg.hτ1_14 hg.hKV_small hg.hjets_V hg.heq_V hu hT_lt
     have hjac_c := congrArg (fun r : ℝ => (r : ℂ)) hjac
     have hpk : phiKill (c ^ (-(1 / 12 : ℝ))) ((fctInnerT c V u : ℂ) * Complex.I) / (uctM (fctInnerT c V u) : ℂ) =
         phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u) := by
       unfold phiKillDivM; simp only [hT_pos.ne', ↓reduceIte]
-    rw [show concreteInnerV K4 ε c L (fctWarpAlphaK StripKernelChoice.star h ε c) = V from rfl,
-      mellin_fctWarpA_eq_edge hε hc0 hT_pos, outerPhi_eq_concretePhiTilde hT_pos, hph, hamp]
+    rw [mellin_fctWarpA_eq_edgeK kind hε hc0 hT_pos, outerPhi_eq_concretePhiTildeK kind hT_pos, hph, hamp]
     simp_rw [mul_div_assoc, hpk]
     have hexp_eq : Complex.exp (Complex.I * ((-(û * u + u ^ 3 / 12) - π / 4 : ℝ) : ℂ)) =
         Complex.exp (((-(π / 4) : ℝ) : ℂ) * Complex.I) *
           Complex.exp (-(Complex.I * ((û * u + u ^ 3 / 12 : ℝ) : ℂ))) := by
       rw [← Complex.exp_add]; congr 1; push_cast; ring
-    dsimp only [winMuMix, V, S, û, winUhat]
-    rw [show -fctKappa c * fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, fctWarpAlpha h ε c) =
-        winUhat K4 ε c α L from rfl]
-    rw [show winUhat K4 ε c α L = û from rfl]
+    dsimp only [winMuMixK, V, S, û, winUhatK]
+    rw [show -fctKappa c * fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, fctWarpAlphaK kind h ε c) =
+        winUhatK kind K4 ε c α L from rfl]
+    rw [show winUhatK kind K4 ε c α L = û from rfl]
     rw [hexp_eq]
     set T' : ℝ := (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) *
       (V (fctInnerY c u) + 2 * fctInnerY c u * fderiv ℝ S.V ((concreteEll1 ε c L, 1, α), fctInnerY c u) (0, 1))
     have h1 : ((warpN0 c * (π ^ 2 / 12) * Real.sqrt (uctMderiv (fctInnerT c V u) / (2 * uctM (fctInnerT c V u))) * T' : ℝ) : ℂ) =
-        ((warpNu K4 ε c L α * u ^ (-(1 / 2 : ℝ)) * Jfun S.V fctH ((c ^ (-(1 / 4 : ℝ))) ^ 2)
+        ((warpNuK kind K4 ε c L α * u ^ (-(1 / 2 : ℝ)) * Jfun S.V fctH ((c ^ (-(1 / 4 : ℝ))) ^ 2)
           ((concreteEll1 ε c L, 1, α), fctInnerY c u) : ℝ) : ℂ) := hjac_c
     calc ((warpN0 c : ℝ) : ℂ) *
           (((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
@@ -344,7 +356,7 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
               Complex.exp (-(Complex.I * ((û * u + u ^ 3 / 12 : ℝ) : ℂ))) *
               ((((π ^ 2 / 12 * Real.sqrt (uctMderiv (fctInnerT c V u) / (2 * uctM (fctInnerT c V u))) : ℝ) : ℂ)) *
                 Complex.exp (-((K4 * fctInnerT c V u ^ 4 : ℝ) : ℂ) +
-                  (v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V u) : ℂ) +
+                  (v1 kind K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V u) : ℂ) +
                   ((α * fctInnerT c V u ^ 2 : ℝ) : ℂ) + binetDiff c (Complex.I * (fctInnerT c V u : ℂ))) *
                 ((1 : ℂ) - (L1 : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u)))) * ((T' : ℝ) : ℂ))
         = Complex.exp (((-(π / 4) : ℝ) : ℂ) * Complex.I) *
@@ -352,24 +364,24 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
             ((warpN0 c * (π ^ 2 / 12) * Real.sqrt (uctMderiv (fctInnerT c V u) / (2 * uctM (fctInnerT c V u))) * T' : ℝ) : ℂ) *
             ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
             Complex.exp (-((K4 * fctInnerT c V u ^ 4 : ℝ) : ℂ) +
-              (v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V u) : ℂ) +
+              (v1 kind K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V u) : ℂ) +
               ((α * fctInnerT c V u ^ 2 : ℝ) : ℂ) + binetDiff c (Complex.I * (fctInnerT c V u : ℂ))) *
             ((1 : ℂ) - (L1 : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u)) := by push_cast; ring
       _ = _ := by rw [h1]; push_cast; ring
   have hN0_pos : 0 < warpN0 c := by unfold warpN0; have := warpTauStar_ge; positivity
   have hin_div : (c ^ (1 / 3 : ℝ) / π) * (∫ τ in Ioi (0 : ℝ), ((1 - outerChiOut c τ : ℝ) : ℂ) *
-        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I))).re =
-      ((c ^ (1 / 3 : ℝ) / π) / warpN0 c * warpNu K4 ε c L α) *
-        (fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u))).re := by
+        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))).re =
+      ((c ^ (1 / 3 : ℝ) / π) / warpN0 c * warpNuK kind K4 ε c L α) *
+        (fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u))).re := by
     have hI := congrArg (fun z : ℂ => ((warpN0 c)⁻¹ : ℂ) * z) hin_eq
     have hI2 : ∫ τ in Ioi (0 : ℝ), ((1 - outerChiOut c τ : ℝ) : ℂ) *
-          (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
-        (((warpNu K4 ε c L α / warpN0 c : ℝ) : ℂ)) *
-          fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u)) := by
+          (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L) * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
+        (((warpNuK kind K4 ε c L α / warpN0 c : ℝ) : ℂ)) *
+          fctS û (extUc c (fun u => ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u)) := by
       calc ∫ τ in Ioi (0 : ℝ), _ = ((warpN0 c)⁻¹ : ℂ) * (((warpN0 c : ℝ) : ℂ) * ∫ τ in Ioi (0 : ℝ), _) := by
             rw [← mul_assoc, ← Complex.ofReal_inv, ← Complex.ofReal_mul, inv_mul_cancel₀ hN0_pos.ne',
               Complex.ofReal_one, one_mul]
-        _ = ((warpN0 c)⁻¹ : ℂ) * (((warpNu K4 ε c L α : ℝ) : ℂ) * fctS û _) := hI
+        _ = ((warpN0 c)⁻¹ : ℂ) * (((warpNuK kind K4 ε c L α : ℝ) : ℂ) * fctS û _) := hI
         _ = _ := by push_cast; ring
     have hre := congrArg Complex.re hI2
     rw [Complex.re_ofReal_mul] at hre
@@ -378,33 +390,33 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
     rw [(fctInnerSymbolsG0 û).fctS_eq]; unfold fctG0
     simp [Complex.sub_re, Complex.mul_re, v]
     left; norm_cast
-  have hwarpSq_eq : warpSqDensity K4 ε c L1 α (fctXi1 L) =
-      winP0 K4 ε c L α * (airyAi (-v)) ^ 2 + winRSqIn K4 ε c L1 α L + warpSqOut K4 ε c L1 α L := by
-    unfold warpSqDensity
+  have hwarpSq_eq : warpSqDensityK kind K4 ε c L1 α (fctXi1 L) =
+      winP0K kind K4 ε c L α * (airyAi (-v)) ^ 2 + winRSqInK kind K4 ε c L1 α L + warpSqOutK kind K4 ε c L1 α L := by
+    unfold warpSqDensityK
     rw [hsplit, Complex.add_re, mul_add, hin_div]
-    unfold winP0 winRSqIn warpSqOut
+    unfold winP0K winRSqInK warpSqOutK
     dsimp only []
-    have hV_eq : concreteInnerV K4 ε c L α = V := rfl
-    have hS_eq : concreteBoxS K4 ε c = S := rfl
-    have hû_eq : -fctKappa c * fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α) = û := rfl
+    have hV_eq : concreteInnerVK kind K4 ε c L α = V := rfl
+    have hS_eq : concreteBoxSK kind K4 ε c = S := rfl
+    have hû_eq : -fctKappa c * fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) (L, α) = û := rfl
     rw [hV_eq, hS_eq, hû_eq, Complex.sub_re, hS1_re]
     ring
-  -- Now prove the `κL` and `1/Nc` bounds
+  -- Now prove the `κL` and `n_c` bounds
   have hτ₁_sq : (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
-  have hSV_bd : ∀ q' ∈ S.Ω, ∀ y ∈ Yint, |S.V (q', y) - warpTauStar| ≤ pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) := by
+  have hSV_bd : ∀ q' ∈ S.Ω, ∀ y ∈ Yint, |S.V (q', y) - warpTauStar| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2 : ℝ)) := by
     intro q' hq' y hy
     have h0 := (S.out.2.2.2.2.2.2.2.2.2.1).2 0 (by norm_num) (q', y) ⟨hq', hy⟩
     rw [norm_iteratedFDerivWithin_zero, Real.norm_eq_abs, hScV, hSε, hτ₁_sq] at h0
     simpa only [ChartSetup.V, ChartSetup.D, tauStar_eq_dStar_inv, warpTauStar, mul_assoc] using h0
-  have hV0_bd : |V 0 - warpTauStar| ≤ pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) := by
+  have hV0_bd : |V 0 - warpTauStar| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2 : ℝ)) := by
     have hq : V 0 = S.V ((concreteEll1 ε c L, (1 : ℝ), α), 0) := hg.heq_V 0 ⟨le_rfl, by norm_num⟩
     rw [hq]; exact hSV_bd _ hqΩ 0 ⟨by norm_num, by norm_num⟩
-  have hnuL := warpNu_sub_one_le (K4 := K4) (ε := ε) (L1 := L) (α := α) hc0 hV0_bd (by linarith only [hV0_sm])
-  have hP0_eq : winP0 K4 ε c L α = (1 / 2 * Real.sqrt π * ceCs ^ (5 / 2 : ℝ)) * c ^ (1 / 6 : ℝ) * warpNu K4 ε c L α := by
-    unfold winP0
-    rw [show (c ^ (1 / 3 : ℝ) / π) / warpN0 c * warpNu K4 ε c L α * (2 * π ^ (3 / 2 : ℝ)) =
-        ((c ^ (1 / 3 : ℝ) / π) / warpN0 c * (2 * π ^ (3 / 2 : ℝ))) * warpNu K4 ε c L α by ring,
+  have hnuL := warpNu_sub_one_leK kind (K4 := K4) (ε := ε) (L1 := L) (α := α) hc0 hV0_bd (by linarith only [hV0_sm])
+  have hP0_eq : winP0K kind K4 ε c L α = (1 / 2 * Real.sqrt π * ceCs ^ (5 / 2 : ℝ)) * c ^ (1 / 6 : ℝ) * warpNuK kind K4 ε c L α := by
+    unfold winP0K
+    rw [show (c ^ (1 / 3 : ℝ) / π) / warpN0 c * warpNuK kind K4 ε c L α * (2 * π ^ (3 / 2 : ℝ)) =
+        ((c ^ (1 / 3 : ℝ) / π) / warpN0 c * (2 * π ^ (3 / 2 : ℝ))) * warpNuK kind K4 ε c L α by ring,
       win_pref_simp hc0]
   have hnorm_prod : |uctCAi| * c ^ (-(5 / 6 : ℝ)) * (1 / 2 * Real.sqrt π * ceCs ^ (5 / 2 : ℝ)) *
       c ^ (1 / 6 : ℝ) * (fctKappa c * warpTauStar) = ceK / ceCs := by
@@ -433,32 +445,32 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
             (c ^ (-(5 / 6 : ℝ)) * c ^ (1 / 6 : ℝ) * c ^ (2 / 3 : ℝ)) *
             ((Real.sqrt π * ceCs ^ (5 / 2 : ℝ)) / (Real.sqrt π * ceCs ^ (5 / 2 : ℝ))) * (ceK / ceCs) := by ring
       _ = ceK / ceCs := by rw [h2_tot, hc_tot, div_self (by positivity)]; ring
-  set fA : ℝ → ℝ := fun x => fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (x, α)
+  set fA : ℝ → ℝ := fun x => fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) (x, α)
   have hcont_A : ContinuousOn fA (Icc L1 L) := fun x hx =>
     (((hPB.atil_contDiffAt (hg.hdom_all x hx)).differentiableAt (by simp)).continuousAt.comp_of_eq
       ((continuous_id.prodMk continuous_const).continuousAt (x := x)) rfl).continuousWithinAt
   have hderiv_A : ∀ x ∈ Ioo L1 L,
       HasDerivAt fA (S.V ((concreteEll1 ε c x, (1 : ℝ), α), S.A (concreteEll1 ε c x, (1 : ℝ), α))) x := by
     intro x hx
-    have hx_dom : (x, α) ∈ concretePhaseDom pbellMin ε c := hg.hdom_all x (Ioo_subset_Icc_self hx)
+    have hx_dom : (x, α) ∈ concretePhaseDom (pbellMinK kind) ε c := hg.hdom_all x (Ioo_subset_Icc_self hx)
     have hfa := ((hPB.atil_contDiffAt hx_dom).differentiableAt (by simp)).hasFDerivAt
     have hγ : HasDerivAt (fun t : ℝ => (t, α)) (1, 0) x := by
       simpa using (hasDerivAt_id x).prodMk (hasDerivAt_const x α)
     have hc' := hfa.comp_hasDerivAt x hγ
-    rw [((concreteBox_spec hvalid).2.2.2.2.2.2.2.2.2 (x, α) hx_dom).2.2.2.1] at hc'
+    rw [((concreteBox_specK kind hvalid).2.2.2.2.2.2.2.2.2 (x, α) hx_dom).2.2.2.1] at hc'
     exact hc'
   obtain ⟨ξm, hξm, hmvt⟩ := exists_hasDerivAt_eq_slope fA _ hg.hL1_lt hcont_A hderiv_A
-  have hξm_dom : (ξm, α) ∈ concretePhaseDom pbellMin ε c := hg.hdom_all ξm (Ioo_subset_Icc_self hξm)
+  have hξm_dom : (ξm, α) ∈ concretePhaseDom (pbellMinK kind) ε c := hg.hdom_all ξm (Ioo_subset_Icc_self hξm)
   have hqξ_Ω : (concreteEll1 ε c ξm, (1 : ℝ), α) ∈ S.Ω := by
-    rw [hSΩ]; exact concreteEll1_mem_OmT hc0 pbellMin_pos.le hξm_dom
+    rw [hSΩ]; exact concreteEll1_mem_OmT hc0 (pbellMin_posK kind).le hξm_dom
   have hSA_mem : S.A (concreteEll1 ε c ξm, (1 : ℝ), α) ∈ Yint := S.A_mem hqξ_Ω
   have hSVξ_bd := hSV_bd _ hqξ_Ω _ hSA_mem
   have hτs_pos : 0 < warpTauStar := by have := warpTauStar_ge; linarith
   have hV_ratio : |S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α)) / warpTauStar - 1| ≤
-      pbcV * pbC0 / warpTauStar * c ^ (-(1 / 2 : ℝ)) := by
+      pbcVK kind * pbC0K kind / warpTauStar * c ^ (-(1 / 2 : ℝ)) := by
     rw [show S.V _ / warpTauStar - 1 = (S.V _ - warpTauStar) / warpTauStar by field_simp [hτs_pos.ne'],
       abs_div, abs_of_pos hτs_pos]
-    calc _ ≤ (pbcV * pbC0 * c ^ (-(1 / 2 : ℝ))) / warpTauStar := div_le_div_of_nonneg_right hSVξ_bd hτs_pos.le
+    calc _ ≤ (pbcVK kind * pbC0K kind * c ^ (-(1 / 2 : ℝ))) / warpTauStar := div_le_div_of_nonneg_right hSVξ_bd hτs_pos.le
       _ = _ := by ring
   have hv_slope : fA L - fA L1 =
       (L - L1) * S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α)) := by
@@ -467,9 +479,9 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
       _ = _ := by
         have hm : (fA L - fA L1) / (L - L1) = _ := hmvt.symm
         rw [hm]; ring
-  set v1 : ℝ := -winUhat K4 ε c α L1
+  set v1 : ℝ := -winUhatK kind K4 ε c α L1
   have hv_v1 : v - v1 = fctKappa c * (fA L - fA L1) := by
-    dsimp only [v, û, v1, fA, S]; unfold winUhat; ring
+    dsimp only [v, û, v1, fA, S]; unfold winUhatK; ring
   have hv_v1_pos : 0 < v - v1 := by
     rw [hv_v1, hv_slope]
     have hV_lo : 0.95 * warpTauStar ≤ S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α)) := by
@@ -480,8 +492,8 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
     exact mul_pos (fctKappa_pos hc0) (mul_pos (sub_pos.mpr hg.hL1_lt) (by linarith only [hV_lo, hτs_pos]))
   have hv1_a1 : |v1 - abs (airyZero 1)| ≤ 1 := by
     have ha1 := airyZero_one
-    have h1 : |winUhat K4 ε c α L1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3 : ℝ)) := (hu_err hε hcu).1
-    have heq : v1 - |airyZero 1| = -(winUhat K4 ε c α L1 - airyZero 1) := by
+    have h1 : |winUhatK kind K4 ε c α L1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3 : ℝ)) := (hu_err hε hcu).1
+    have heq : v1 - |airyZero 1| = -(winUhatK kind K4 ε c α L1 - airyZero 1) := by
       rw [abs_of_neg (by linarith only [ha1.2])]; dsimp only [v1]; ring
     rw [heq, abs_neg]; exact h1.trans hCu_1
   have h100v : (100 : ℝ) ≤ v := hg.hv_lo
@@ -498,57 +510,62 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
       exact div_le_div₀ zero_le_one hdiff (by norm_num) (by linarith only [h100v, ha1_24])
     have := abs_le.mp hsub
     constructor <;> linarith only [this.1, this.2]
-  set κL := (1 / fctNc h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * winP0 K4 ε c L α / (L - L1)
-  have hNc_bd : |fctNc h ε c - 1| ≤ 0.1 := by
+  set κL := fctNinvK kind h ε c * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * winP0K kind K4 ε c L α / (L - L1)
+  have hNc_bd : |fctNcK kind h ε c - 1| ≤ 0.1 := by
     have h' := hCN ε c hε hcN
     have hcinv : c⁻¹ ≤ c ^ (-1 : ℝ) := by rw [Real.rpow_neg_one]
-    calc |fctNc h ε c - 1| ≤ C_N * c⁻¹ := h'
+    calc |fctNcK kind h ε c - 1| ≤ C_N * c⁻¹ := h'
       _ ≤ |C_N| * c ^ (-1 : ℝ) := mul_le_mul (le_abs_self _) hcinv (inv_nonneg.mpr hc0.le) (abs_nonneg _)
       _ ≤ 0.1 := hCN_sm
-  have hNc_pos : 0.9 ≤ fctNc h ε c ∧ fctNc h ε c ≤ 1.1 := by
+  have hNc_pos : 0.9 ≤ fctNcK kind h ε c ∧ fctNcK kind h ε c ≤ 1.1 := by
     have := abs_le.mp hNc_bd; exact ⟨by linarith only [this.1], by linarith only [this.2]⟩
-  have hκ_id : κL * (v - v1) = (ceK / ceCs) * (1 / fctNc h ε c) * warpNu K4 ε c L α *
+  obtain ⟨_, hRC_hi, hRC_sub⟩ := fctRightConstK_facts kind hc1
+  have hRC_lo99 : (0.99 : ℝ) ≤ fctRightConstK kind c := by
+    have hci : 1 / c ≤ 0.01 := by rw [div_le_iff₀ hc0]; linarith only [hg.hc15000]
+    linarith only [hRC_sub, hci]
+  have hκ_id : κL * (v - v1) = (ceK / ceCs) * fctNinvK kind h ε c * warpNuK kind K4 ε c L α *
       (S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α)) / warpTauStar) := by
     dsimp only [κL]
     rw [hv_v1, hv_slope, hP0_eq]
     have hLne : L - L1 ≠ 0 := (sub_pos.mpr hg.hL1_lt).ne'
-    calc (1 / fctNc h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) *
-          ((1 / 2 * Real.sqrt π * ceCs ^ (5 / 2 : ℝ)) * c ^ (1 / 6 : ℝ) * warpNu K4 ε c L α) / (L - L1) *
+    calc fctNinvK kind h ε c * |uctCAi| * c ^ (-(5 / 6 : ℝ)) *
+          ((1 / 2 * Real.sqrt π * ceCs ^ (5 / 2 : ℝ)) * c ^ (1 / 6 : ℝ) * warpNuK kind K4 ε c L α) / (L - L1) *
           (fctKappa c * ((L - L1) * S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α))))
         = (|uctCAi| * c ^ (-(5 / 6 : ℝ)) * (1 / 2 * Real.sqrt π * ceCs ^ (5 / 2 : ℝ)) * c ^ (1 / 6 : ℝ) *
-            (fctKappa c * warpTauStar)) * (1 / fctNc h ε c) * warpNu K4 ε c L α *
+            (fctKappa c * warpTauStar)) * fctNinvK kind h ε c * warpNuK kind K4 ε c L α *
             (S.V _ / warpTauStar) * ((L - L1) / (L - L1)) := by field_simp [hτs_pos.ne', hLne]
       _ = _ := by rw [hnorm_prod, div_self hLne, mul_one]
-  have hκ_eq : κL * (v - |airyZero 1|) = (ceK / ceCs) * (1 / fctNc h ε c) * warpNu K4 ε c L α *
+  have hκ_eq : κL * (v - |airyZero 1|) = (ceK / ceCs) * fctNinvK kind h ε c * warpNuK kind K4 ε c L α *
       (S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α)) / warpTauStar) /
       ((v - v1) / (v - |airyZero 1|)) := by
     calc κL * (v - |airyZero 1|) = (κL * (v - v1)) / ((v - v1) / (v - |airyZero 1|)) := by
           field_simp [hvasub_pos.ne', hv_v1_pos.ne']
       _ = _ := by rw [hκ_id]
-  have hnu_bnd : 0.98 ≤ warpNu K4 ε c L α ∧ warpNu K4 ε c L α ≤ 1.02 := by
+  have hnu_bnd : 0.98 ≤ warpNuK kind K4 ε c L α ∧ warpNuK kind K4 ε c L α ≤ 1.02 := by
     have := abs_le.mp (hnuL.1.trans hV0_sm); exact ⟨by linarith only [this.1], by linarith only [this.2]⟩
   have hVr_bnd : 0.95 ≤ S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α)) / warpTauStar ∧
       S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α)) / warpTauStar ≤ 1.05 := by
     have := abs_le.mp hV_ratio
     exact ⟨by linarith only [this.1, hVτ_lo], by linarith only [this.2, hVτ_hi]⟩
-  have hNc_inv : (1 / 1.1 : ℝ) ≤ 1 / fctNc h ε c ∧ 1 / fctNc h ε c ≤ 1 / 0.9 :=
-    ⟨div_le_div_of_nonneg_left zero_le_one (by linarith only [hNc_pos.1]) hNc_pos.2,
-     div_le_div_of_nonneg_left zero_le_one (by norm_num) hNc_pos.1⟩
+  have hNc_inv : (0.99 / 1.1 : ℝ) ≤ fctNinvK kind h ε c ∧ fctNinvK kind h ε c ≤ 1 / 0.9 := by
+    unfold fctNinvK
+    exact ⟨div_le_div₀ (by linarith only [hRC_lo99]) hRC_lo99 (by linarith only [hNc_pos.1]) hNc_pos.2,
+           div_le_div₀ (by norm_num) hRC_hi (by norm_num) hNc_pos.1⟩
   have hce_nn : 0 ≤ ceK / ceCs := div_nonneg ceK_pos.le ceCs_pos.le
-  have hNc_inv_nn : 0 ≤ 1 / fctNc h ε c := by linarith only [hNc_inv.1]
-  have hnu_nn : 0 ≤ warpNu K4 ε c L α := by linarith only [hnu_bnd.1]
+  have hNc_inv_nn : 0 ≤ fctNinvK kind h ε c := by linarith only [hNc_inv.1]
+  have hnu_nn : 0 ≤ warpNuK kind K4 ε c L α := by linarith only [hnu_bnd.1]
   have hVr_nn : 0 ≤ S.V ((concreteEll1 ε c ξm, (1 : ℝ), α), S.A (concreteEll1 ε c ξm, (1 : ℝ), α)) / warpTauStar := by
     linarith only [hVr_bnd.1]
   have hκ_lo : (2 / 3 : ℝ) * (ceK / ceCs) / (v - |airyZero 1|) ≤ κL := by
     rw [div_le_iff₀ hvasub_pos, hκ_eq, le_div_iff₀ (div_pos hv_v1_pos hvasub_pos)]
-    have hnum : (2 / 3 : ℝ) * 1.02 ≤ (1 / 1.1) * 0.98 * 0.95 := by norm_num
+    have hnum : (2 / 3 : ℝ) * 1.02 ≤ (0.99 / 1.1) * 0.98 * 0.95 := by norm_num
     calc (2 / 3 : ℝ) * (ceK / ceCs) * ((v - v1) / (v - |airyZero 1|))
         ≤ (ceK / ceCs) * ((2 / 3 : ℝ) * 1.02) := by
           rw [show (2 / 3 : ℝ) * (ceK / ceCs) * ((v - v1) / (v - |airyZero 1|)) =
             (ceK / ceCs) * ((2 / 3 : ℝ) * ((v - v1) / (v - |airyZero 1|))) by ring]
           exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hratio_v.2 (by norm_num)) hce_nn
-      _ ≤ (ceK / ceCs) * ((1 / 1.1) * 0.98 * 0.95) := mul_le_mul_of_nonneg_left hnum hce_nn
-      _ ≤ (ceK / ceCs) * (1 / fctNc h ε c) * warpNu K4 ε c L α *
+      _ ≤ (ceK / ceCs) * ((0.99 / 1.1) * 0.98 * 0.95) := mul_le_mul_of_nonneg_left hnum hce_nn
+      _ ≤ (ceK / ceCs) * fctNinvK kind h ε c * warpNuK kind K4 ε c L α *
             (S.V _ / warpTauStar) := by
           rw [mul_assoc (ceK / ceCs), mul_assoc (ceK / ceCs)]
           exact mul_le_mul_of_nonneg_left
@@ -557,7 +574,7 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
   have hκ_hi : κL ≤ (4 / 3 : ℝ) * (ceK / ceCs) / (v - |airyZero 1|) := by
     rw [le_div_iff₀ hvasub_pos, hκ_eq, div_le_iff₀ (div_pos hv_v1_pos hvasub_pos)]
     have hnum : (1 / 0.9 : ℝ) * 1.02 * 1.05 ≤ (4 / 3 : ℝ) * 0.98 := by norm_num
-    calc (ceK / ceCs) * (1 / fctNc h ε c) * warpNu K4 ε c L α * (S.V _ / warpTauStar)
+    calc (ceK / ceCs) * fctNinvK kind h ε c * warpNuK kind K4 ε c L α * (S.V _ / warpTauStar)
         ≤ (ceK / ceCs) * ((1 / 0.9) * 1.02 * 1.05) := by
           rw [mul_assoc (ceK / ceCs), mul_assoc (ceK / ceCs)]
           exact mul_le_mul_of_nonneg_left
@@ -622,7 +639,7 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
             (c_v_lo ^ (-(3 / 2 : ℝ)) * ((uctAlphaFl)⁻¹ * (c⁻¹ * uctIfl L))) :=
           mul_le_mul_of_nonneg_left hv_m32_hi (by positivity)
       _ = c_fl_hi * (c⁻¹ * uctIfl L) := by dsimp only [c_fl_hi]; ring
-  have hpre_raw : (1 / fctNc h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1) ≤
+  have hpre_raw : fctNinvK kind h ε c * |uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1) ≤
       4 * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * L⁻¹ := by
     have hLdiff_pos : 0 < L - L1 := sub_pos.mpr hg.hL1_lt
     have hLinv : (L - L1)⁻¹ ≤ 2 * L⁻¹ := by
@@ -630,15 +647,47 @@ theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStm
       calc (1 : ℝ) = 2 * L⁻¹ * (L / 2) := by field_simp [hL_pos.ne']
         _ ≤ 2 * L⁻¹ * (L - L1) := mul_le_mul_of_nonneg_left hg.hL_frac (by positivity)
     have hfac_nn : 0 ≤ |uctCAi| * c ^ (-(5 / 6 : ℝ)) := mul_nonneg (abs_nonneg _) (Real.rpow_nonneg hc0.le _)
-    have h1Nc : 1 / fctNc h ε c ≤ 2 := by linarith only [hNc_inv.2]
-    calc (1 / fctNc h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)
-        = (1 / fctNc h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ))) * (L - L1)⁻¹ := by ring
+    have h1Nc : fctNinvK kind h ε c ≤ 2 := by linarith only [hNc_inv.2]
+    calc fctNinvK kind h ε c * |uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)
+        = fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ))) * (L - L1)⁻¹ := by ring
       _ ≤ (2 * (|uctCAi| * c ^ (-(5 / 6 : ℝ)))) * (L - L1)⁻¹ :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h1Nc hfac_nn) (inv_nonneg.mpr hLdiff_pos.le)
       _ ≤ (2 * (|uctCAi| * c ^ (-(5 / 6 : ℝ)))) * (2 * L⁻¹) :=
           mul_le_mul_of_nonneg_left hLinv (mul_nonneg (by norm_num) hfac_nn)
       _ = 4 * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * L⁻¹ := by ring
   exact ⟨hwarpSq_eq, hout_bd, hκ_lo, hκ_hi, hκ_v_lo, hκ_v_hi, hpre_raw⟩
+
+/-- Middle-band splitting of `warpSqDensity` and prefactor comparisons (`fct:warp-mid`). -/
+theorem mid_warpSqDensity_split {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
+    {Sw : ℝ} (hSw : 900 ≤ Sw) :
+    ∃ (c_fl_lo c_fl_hi C_out c₀ : ℝ), 0 < c_fl_lo ∧ c_fl_lo ≤ c_fl_hi ∧ 0 ≤ C_out ∧ 15000 ≤ c₀ ∧
+      ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+        Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * physDelta c →
+        MidBandGeom h ε c L Sw ∧
+        let L1 := fctWarpL1 h ε c
+        let α := fctWarpAlpha h ε c
+        let v := -winUhat K4 ε c α L
+        let κL := (1 / fctNc h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * winP0 K4 ε c L α / (L - L1)
+        warpSqDensity K4 ε c L1 α (fctXi1 L) =
+          winP0 K4 ε c L α * (airyAi (-v)) ^ 2 + winRSqIn K4 ε c L1 α L + warpSqOut K4 ε c L1 α L ∧
+        |warpSqOut K4 ε c L1 α L| ≤ C_out * c ^ (-(85 / 24 : ℝ)) ∧
+        (2 / 3 : ℝ) * (ceK / ceCs) / (v - |airyZero 1|) ≤ κL ∧
+        κL ≤ (4 / 3 : ℝ) * (ceK / ceCs) / (v - |airyZero 1|) ∧
+        c_fl_lo * (c⁻¹ * uctIfl L) ≤ κL * v ^ (-(1 / 2 : ℝ)) ∧
+        κL * v ^ (-(1 / 2 : ℝ)) ≤ c_fl_hi * (c⁻¹ * uctIfl L) ∧
+        (1 / fctNc h ε c) * |uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1) ≤ 4 * |uctCAi| * c ^ (-(5 / 6 : ℝ)) * L⁻¹ := by
+  obtain ⟨c_fl_lo, c_fl_hi, C_out, c₀, h1, h2, h3, h4, hS⟩ :=
+    mid_warpSqDensity_splitK StripKernelChoice.star hK4 h hSw
+  refine ⟨c_fl_lo, c_fl_hi, C_out, c₀, h1, h2, h3, h4, fun {ε c L} hε hc hlo hhi => ?_⟩
+  obtain ⟨hG, hEq, hOut, hKlo, hKhi, hVlo, hVhi, hPre⟩ := hS hε hc hlo hhi
+  have hN : fctNinvK StripKernelChoice.star h ε c = 1 / fctNc h ε c := fctNinvK_star h ε c
+  dsimp only at hEq hOut hKlo hKhi hVlo hVhi hPre ⊢
+  rw [hN] at hKlo hKhi hVlo hVhi hPre
+  exact ⟨hG, hEq, hOut, hKlo, hKhi, hVlo, hVhi, hPre⟩
+
+/-- info: 'FormalResearch.SignUncertainty.mid_warpSqDensity_splitK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_warpSqDensity_splitK
 
 /-- info: 'FormalResearch.SignUncertainty.mid_warpSqDensity_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

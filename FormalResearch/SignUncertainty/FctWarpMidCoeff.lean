@@ -28,51 +28,69 @@ Class: proved.
 
 open Set Filter Topology MeasureTheory
 open scoped Real ContDiff
+open FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
+/-- Kind-indexed saddle value `ρ₊ := winMuMixK kind K4 ε c L1 L α (2 √v)` with `v = -v̂(L)`. -/
+noncomputable def midRhoPlusK (kind : StripKernelChoice) (K4 ε c L1 L α : ℝ) : ℂ :=
+  winMuMixK kind K4 ε c L1 L α (2 * Real.sqrt (-winUhatK kind K4 ε c α L))
+
 /-- Saddle value `ρ₊ := winMuMix K4 ε c L1 L α (2 √v)` with `v = -v̂(L)`. -/
 noncomputable def midRhoPlus (K4 ε c L1 L α : ℝ) : ℂ :=
-  winMuMix K4 ε c L1 L α (2 * Real.sqrt (-winUhat K4 ε c α L))
+  midRhoPlusK .star K4 ε c L1 L α
+
+/-- Kind-indexed Bleistein coefficient `α₁ := (Re ρ₊ - 1)/ã`. -/
+noncomputable def midAlpha1K (kind : StripKernelChoice) (K4 ε c L1 L α : ℝ) : ℝ :=
+  ((midRhoPlusK kind K4 ε c L1 L α).re - 1) /
+    fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α)
 
 /-- Bleistein coefficient `α₁ := (Re ρ₊ - 1)/ã`. -/
 noncomputable def midAlpha1 (K4 ε c L1 L α : ℝ) : ℝ :=
-  ((midRhoPlus K4 ε c L1 L α).re - 1) /
-    fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α)
+  midAlpha1K .star K4 ε c L1 L α
+
+/-- Kind-indexed Bleistein coefficient `γ₁ := Im ρ₊ / √ã`. -/
+noncomputable def midGamma1K (kind : StripKernelChoice) (K4 ε c L1 L α : ℝ) : ℝ :=
+  (midRhoPlusK kind K4 ε c L1 L α).im /
+    Real.sqrt (fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α))
 
 /-- Bleistein coefficient `γ₁ := Im ρ₊ / √ã`. -/
 noncomputable def midGamma1 (K4 ε c L1 L α : ℝ) : ℝ :=
-  (midRhoPlus K4 ε c L1 L α).im /
-    Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α))
+  midGamma1K .star K4 ε c L1 L α
+
+/-- Kind-indexed quadratic Bleistein model
+`M₀(u) = 1 + α₁ (2^{-4/3} c^{-2/3} u²) + i γ₁ (2^{-2/3} c^{-1/3} u)` (`midPoly`). -/
+noncomputable def midModelFnK (kind : StripKernelChoice) (K4 ε c L1 L α : ℝ) : ℝ → ℂ :=
+  midPoly ((midAlpha1K kind K4 ε c L1 L α * (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)
+    (Complex.I * ((midGamma1K kind K4 ε c L1 L α * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ))
 
 /-- Quadratic Bleistein model `M₀(u) = 1 + α₁ (2^{-4/3} c^{-2/3} u²) + i γ₁ (2^{-2/3} c^{-1/3} u)`
 (`midPoly`); `M₀(2√v) = ρ₊` and `M₀(0) = 1`. -/
 noncomputable def midModelFn (K4 ε c L1 L α : ℝ) : ℝ → ℂ :=
-  midPoly ((midAlpha1 K4 ε c L1 L α * (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)
-    (Complex.I * ((midGamma1 K4 ε c L1 L α * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ))
+  midModelFnK .star K4 ε c L1 L α
 
-/-- **Middle-band coefficient bounds** (`fct:warp-asymp` (2), `fct:warp-mid`): see the module docstring. -/
-theorem mid_bleistein_coeff_bounds :
-    ∃ K4_sec : ℝ, 1 ≤ K4_sec ∧ ∀ {K4 : ℝ}, K4_sec ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
-      900 ≤ Sw → ∃ C1 c₀ : ℝ, 0 ≤ C1 ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+/-- **Kind-indexed middle-band coefficient bounds** (`fct:warp-asymp` (2), `fct:warp-mid`). -/
+theorem mid_bleistein_coeff_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] :
+    ∃ K4_sec : ℝ, 1 ≤ K4_sec ∧ ∀ {K4 : ℝ}, K4_sec ≤ K4 → ∀ (h : FctWarpSolveStmtK kind K4) {Sw : ℝ},
+      900 ≤ Sw → ∃ C1 c₀ : ℝ, 0 ≤ C1 ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, kindEps kind ε → c₀ ≤ c →
         Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
-        MidBandGeom h ε c L Sw ∧
-        (let α := fctWarpAlpha h ε c
-         let L1 := fctWarpL1 h ε c
-         let S := concreteBoxS K4 ε c
+        MidBandGeomK kind h ε c L Sw ∧
+        (let α := fctWarpAlphaK kind h ε c
+         let L1 := fctWarpL1K kind h ε c
+         let S := concreteBoxSK kind K4 ε c
          let τ₀ := concreteTau0 ε c S (L, α)
-         let ã := fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α)
-         let α₁ := midAlpha1 K4 ε c L1 L α
-         let γ₁ := midGamma1 K4 ε c L1 L α
+         let ã := fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) (L, α)
+         let α₁ := midAlpha1K kind K4 ε c L1 L α
+         let γ₁ := midGamma1K kind K4 ε c L1 L α
          let E1 := C1 * (c ^ (-(2 / 3 : ℝ)) * L + c ^ (-2 : ℝ) * L⁻¹)
          0 < ã ∧
          (1 : ℂ) + ((α₁ * ã : ℝ) : ℂ) + Complex.I * ((γ₁ * Real.sqrt ã : ℝ) : ℂ) =
-           midRhoPlus K4 ε c L1 L α ∧
+           midRhoPlusK kind K4 ε c L1 L α ∧
          -(2 * K4 * τ₀ ^ 4) - E1 ≤ α₁ * ã ∧ α₁ * ã ≤ -(1 / 3 * K4 * τ₀ ^ 4) + E1 ∧
          -(1 / 4 : ℝ) ≤ α₁ * ã ∧ α₁ * ã ≤ 1 / 4 ∧ 0 ≤ E1 ∧
          |γ₁ * Real.sqrt ã| ≤ C1 * (c ^ (-(2 / 3 : ℝ)) * L) ∧
          K4 * τ₀ ^ 4 ≤ 1 / 16 ∧ (1 / 2 : ℝ) * L ^ (1 / 2 : ℝ) ≤ τ₀ ∧ τ₀ ≤ 2 * L ^ (1 / 2 : ℝ)) := by
-  obtain ⟨A_free, hA0, hdec⟩ := mid_rho_decomp
+  obtain ⟨A_free, hA0, hdec⟩ := mid_rho_decompK kind
   refine ⟨max 1 (16 * A_free), le_max_left _ _, fun {K4} hK4s h {Sw} hSw => ?_⟩
   have hK4 : 1 ≤ K4 := (le_max_left _ _).trans hK4s
   have hK4A : 16 * A_free ≤ K4 := (le_max_right _ _).trans hK4s
@@ -81,11 +99,11 @@ theorem mid_bleistein_coeff_bounds :
   obtain ⟨hg, s, z, hρ, hs, hz, hlo, hhi, hP, hE⟩ := hcore hε hc hLlo hLhi
   refine ⟨hg, ?_⟩
   dsimp only at hρ hs hz hlo hhi hP hE ⊢
-  set α := fctWarpAlpha h ε c with hαdef
-  set L1 := fctWarpL1 h ε c with hL1def
-  set S := concreteBoxS K4 ε c with hSdef
+  set α := fctWarpAlphaK kind h ε c with hαdef
+  set L1 := fctWarpL1K kind h ε c with hL1def
+  set S := concreteBoxSK kind K4 ε c with hSdef
   set τ₀ := concreteTau0 ε c S (L, α) with hτ₀def
-  set ã := fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α) with hãdef
+  set ã := fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) (L, α) with hãdef
   have hK40 : 0 ≤ K4 := by linarith only [hK4]
   have hc0 : 0 < c := hg.hc0
   have hL0 : 0 < L := lt_of_lt_of_le hg.hL1_pos hg.hL1_le
@@ -111,11 +129,11 @@ theorem mid_bleistein_coeff_bounds :
     hP0 hP (mul_nonneg hCE0 hqL) hE (mul_nonneg hCE0 hqL) hE hs' hz
   dsimp only at hbd
   obtain ⟨hb1, hb2, hb3, hb4, hb5⟩ := hbd
-  have hρ' : midRhoPlus K4 ε c L1 L α = ((Real.exp s : ℝ) : ℂ) * z := hρ
-  have hα₁ : midAlpha1 K4 ε c L1 L α * ã = (((Real.exp s : ℝ) : ℂ) * z).re - 1 := by
-    unfold midAlpha1; rw [hρ'] at *; exact div_mul_cancel₀ _ hã_pos.ne'
-  have hγ₁ : midGamma1 K4 ε c L1 L α * Real.sqrt ã = (((Real.exp s : ℝ) : ℂ) * z).im := by
-    unfold midGamma1; rw [hρ'] at *; exact div_mul_cancel₀ _ hsq_pos.ne'
+  have hρ' : midRhoPlusK kind K4 ε c L1 L α = ((Real.exp s : ℝ) : ℂ) * z := hρ
+  have hα₁ : midAlpha1K kind K4 ε c L1 L α * ã = (((Real.exp s : ℝ) : ℂ) * z).re - 1 := by
+    unfold midAlpha1K; rw [hρ'] at *; exact div_mul_cancel₀ _ hã_pos.ne'
+  have hγ₁ : midGamma1K kind K4 ε c L1 L α * Real.sqrt ã = (((Real.exp s : ℝ) : ℂ) * z).im := by
+    unfold midGamma1K; rw [hρ'] at *; exact div_mul_cancel₀ _ hsq_pos.ne'
   have hE1 : 5 * C_E * (q * L) ≤ 5 * C_E * (q * L + c ^ (-2 : ℝ) * L⁻¹) := by
     have : 0 ≤ c ^ (-2 : ℝ) * L⁻¹ := mul_nonneg (Real.rpow_nonneg hc0.le _) (inv_nonneg.mpr hL0.le)
     nlinarith only [this, hCE0]
@@ -132,6 +150,33 @@ theorem mid_bleistein_coeff_bounds :
   · rw [hγ₁]
     refine hb5.trans ?_
     nlinarith only [mul_nonneg hCE0 hqL]
+
+/-- **Middle-band coefficient bounds** (`fct:warp-asymp` (2), `fct:warp-mid`): see the module docstring. -/
+theorem mid_bleistein_coeff_bounds :
+    ∃ K4_sec : ℝ, 1 ≤ K4_sec ∧ ∀ {K4 : ℝ}, K4_sec ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
+      900 ≤ Sw → ∃ C1 c₀ : ℝ, 0 ≤ C1 ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+        Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
+        MidBandGeom h ε c L Sw ∧
+        (let α := fctWarpAlpha h ε c
+         let L1 := fctWarpL1 h ε c
+         let S := concreteBoxS K4 ε c
+         let τ₀ := concreteTau0 ε c S (L, α)
+         let ã := fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (L, α)
+         let α₁ := midAlpha1 K4 ε c L1 L α
+         let γ₁ := midGamma1 K4 ε c L1 L α
+         let E1 := C1 * (c ^ (-(2 / 3 : ℝ)) * L + c ^ (-2 : ℝ) * L⁻¹)
+         0 < ã ∧
+         (1 : ℂ) + ((α₁ * ã : ℝ) : ℂ) + Complex.I * ((γ₁ * Real.sqrt ã : ℝ) : ℂ) =
+           midRhoPlus K4 ε c L1 L α ∧
+         -(2 * K4 * τ₀ ^ 4) - E1 ≤ α₁ * ã ∧ α₁ * ã ≤ -(1 / 3 * K4 * τ₀ ^ 4) + E1 ∧
+         -(1 / 4 : ℝ) ≤ α₁ * ã ∧ α₁ * ã ≤ 1 / 4 ∧ 0 ≤ E1 ∧
+         |γ₁ * Real.sqrt ã| ≤ C1 * (c ^ (-(2 / 3 : ℝ)) * L) ∧
+         K4 * τ₀ ^ 4 ≤ 1 / 16 ∧ (1 / 2 : ℝ) * L ^ (1 / 2 : ℝ) ≤ τ₀ ∧ τ₀ ≤ 2 * L ^ (1 / 2 : ℝ)) :=
+  mid_bleistein_coeff_boundsK .star
+
+/-- info: 'FormalResearch.SignUncertainty.mid_bleistein_coeff_boundsK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_bleistein_coeff_boundsK
 
 /-- info: 'FormalResearch.SignUncertainty.mid_bleistein_coeff_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

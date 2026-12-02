@@ -236,28 +236,29 @@ lemma exp_half_absorb {κ : ℝ} (hκ : 0 < κ) {c : ℝ} (hc : 0 < c) :
     _ ≤ (Nat.factorial 6 : ℝ) * Real.exp (κ * Real.sqrt c) / κ ^ 6 := hd
     _ = (Nat.factorial 6 : ℝ) * (κ ^ 6)⁻¹ * Real.exp (κ * Real.sqrt c) := by rw [div_eq_mul_inv]; ring
 
-/-- On `[3δ, ∞)`, `physOscDatum ≥ 0`, `physF ≥ 1/4 * uctIfl`, and `physGamma ∈ [1/2, 1]`. -/
-lemma phys_mac_positivity {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ → ℝ}
-    (hwarp : FctWarpZeroStmt T1 alpha) :
-    ∃ c₀ : ℝ, 2 ≤ c₀ ∧ ∀ ε c L : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 3 * physDelta c ≤ L →
-      0 ≤ physOscDatum StripKernelChoice.star K4 T1 alpha ε c L ∧
+/-- On `[3δ, ∞)`, `physOscDatum ≥ 0`, `physF ≥ 1/4 * uctIfl`, and `physGamma ∈ [1/2, 1]`, for the kernel `kind`. -/
+lemma phys_mac_positivityK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ → ℝ}
+    (hwarp : FctWarpZeroStmtK kind T1 alpha) :
+    ∃ c₀ : ℝ, 2 ≤ c₀ ∧ ∀ ε c L : ℝ, (kindEps kind ε) → c₀ ≤ c → 3 * physDelta c ≤ L →
+      0 ≤ physOscDatum kind K4 T1 alpha ε c L ∧
       1 / 4 * uctIfl L ≤ physF (physShift ε c) (physL1 T1 ε c) L ∧
       1 / 2 ≤ physGamma c (physShift ε c) L ∧
       physGamma c (physShift ε c) L ≤ 1 := by
+  obtain ⟨ε₀, hε₀⟩ := kindEps_wit kind
   obtain ⟨Cw, cw, hw⟩ := hwarp
-  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
+  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
     ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).1⟩
-  have hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
+  have hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
     ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).2⟩
   obtain ⟨Kα, cα, hαf⟩ := hα
   have hKα0 : 0 ≤ Kα := by
-    have := hαf 1 (max cα 1) (Or.inl rfl) (le_max_left _ _)
+    have := hαf ε₀ (max cα 1) hε₀ (le_max_left _ _)
     have h0 : 0 < (max cα 1) ^ (-(2 / 3 : ℝ)) := Real.rpow_pos_of_pos (by positivity) _
     by_contra hneg
     have := mul_neg_of_neg_of_pos (not_le.mp hneg) h0
-    linarith [abs_nonneg (alpha 1 (max cα 1))]
-  obtain ⟨cs, a₀, _, hcs, ha₀, hsc⟩ := physDatum_scales T1 hT1
-  obtain ⟨τa, hτa, _, hΔall⟩ := stripDeltaCurv_le_all StripKernelChoice.star
+    linarith [abs_nonneg (alpha ε₀ (max cα 1))]
+  obtain ⟨cs, a₀, _, hcs, ha₀, hsc⟩ := physDatum_scalesK kind T1 hT1
+  obtain ⟨τa, hτa, _, hΔall⟩ := stripDeltaCurv_le_all kind
   obtain ⟨CD, hCD, hΔ⟩ := hΔall K4 hK4
   obtain ⟨c_tau, _, hc_tau⟩ := FctSym.exists_rpow_neg_le (p := 1 / 4) (η := min τa (1 / 20))
     (by norm_num) (lt_min hτa (by norm_num))
@@ -305,7 +306,7 @@ lemma phys_mac_positivity {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ �
   have hL1_abs : |L1| ≤ 1 / 4 * L := by linarith only [hL1_le, hL3]
   have hLs_pos : 0 < L - s := by linarith only [(abs_le.mp hs_abs).2, hLpos]
   have hL1_pos : 0 < L - L1 := by linarith only [(abs_le.mp hL1_abs).2, hLpos]
-  have hO_nn : 0 ≤ physOscDatum StripKernelChoice.star K4 T1 alpha ε c L := by
+  have hO_nn : 0 ≤ physOscDatum kind K4 T1 alpha ε c L := by
     have htpos : 0 < tau0 (L - s) := tau0_pos hLs_pos
     have hΔ_bd := hΔ hc0 hτ₁pos hτa' hτ₁_four hα_bd (tau0 (L - s)) htpos
     have hτ2 : τ₁ ^ 3 ≤ c ^ (-(1 / 2 : ℝ)) := by
@@ -313,7 +314,7 @@ lemma phys_mac_positivity {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ �
         rw [← Real.rpow_natCast (c ^ (-(1 / 4 : ℝ))) 2, ← Real.rpow_mul hc0.le]; norm_num
       rw [← hτ₁_sq]
       exact pow_le_pow_of_le_one hτ₁pos.le (by linarith only [hτ₁_20]) (by norm_num)
-    have hΔ_half : |stripDeltaCurv c (FctMoment.fctThetaD (v0 StripKernelChoice.star K4 τ₁)) (tau0 (L - s))| ≤ 1 / 2 := by
+    have hΔ_half : |stripDeltaCurv c (FctMoment.fctThetaD (v0 kind K4 τ₁)) (tau0 (L - s))| ≤ 1 / 2 := by
       have hbd := hc_d c hcd'
       have hratCD : CD / (CD + 1) ≤ 1 := by rw [div_le_one (by linarith only [hCD])]; linarith only [hCD]
       have hC : CD * c ^ (-(1 / 2 : ℝ)) ≤ 1 / 2 := by
@@ -321,14 +322,17 @@ lemma phys_mac_positivity {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ �
           _ = 1 / 2 * (CD / (CD + 1)) := by field_simp
           _ ≤ 1 / 2 := by linarith only [hratCD]
       exact hΔ_bd.trans (le_trans (mul_le_mul_of_nonneg_left hτ2 hCD) hC)
-    have h1Δ : 0 ≤ 1 + stripDeltaCurv c (FctMoment.fctThetaD (v0 StripKernelChoice.star K4 τ₁)) (tau0 (L - s)) := by
+    have h1Δ : 0 ≤ 1 + stripDeltaCurv c (FctMoment.fctThetaD (v0 kind K4 τ₁)) (tau0 (L - s)) := by
       linarith only [(abs_le.mp hΔ_half).1]
-    have hIosc_nn : 0 ≤ stripIosc StripKernelChoice.star (L - s) := by
-      unfold stripIosc uctIoscStar
+    have hIosc_nn : 0 ≤ stripIosc kind (L - s) := by
       have hα0 : 0 ≤ uctAlphaOsc := by unfold uctAlphaOsc; positivity
       have hm0 : 0 < uctMderiv (tau0 (L - s)) := uctMderiv_pos (tau0_pos hLs_pos)
-      exact div_nonneg (mul_nonneg hα0 (norm_nonneg _)) hm0.le
-    have hvp : 0 ≤ vacP StripKernelChoice.star K4 c (alpha ε c) τ₁ (L - s) := by
+      cases kind
+      · unfold stripIosc uctIoscStar
+        exact div_nonneg (mul_nonneg hα0 (norm_nonneg _)) hm0.le
+      · unfold stripIosc uctIoscCE
+        exact div_nonneg (mul_nonneg hα0 (norm_nonneg _)) hm0.le
+    have hvp : 0 ≤ vacP kind K4 c (alpha ε c) τ₁ (L - s) := by
       unfold vacP stripIoscD
       exact mul_nonneg (mul_nonneg (Real.exp_pos _).le hIosc_nn) h1Δ
     unfold physOscDatum physOsc
@@ -402,12 +406,230 @@ lemma phys_mac_positivity {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ �
     linarith only [hmul, hgam_half]
   exact ⟨hO_nn, hF_lo, hγ_half, hγ1⟩
 
+
+/-- The star case of `phys_mac_positivityK`. -/
+lemma phys_mac_positivity {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ → ℝ}
+    (hwarp : FctWarpZeroStmt T1 alpha) :
+    ∃ c₀ : ℝ, 2 ≤ c₀ ∧ ∀ ε c L : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 3 * physDelta c ≤ L →
+      0 ≤ physOscDatum StripKernelChoice.star K4 T1 alpha ε c L ∧
+      1 / 4 * uctIfl L ≤ physF (physShift ε c) (physL1 T1 ε c) L ∧
+      1 / 2 ≤ physGamma c (physShift ε c) L ∧
+      physGamma c (physShift ε c) L ≤ 1 :=
+  phys_mac_positivityK StripKernelChoice.star hK4 hwarp
+
 end Helpers
 
 section Decomposition
 
-/-- Structural four-piece decomposition of `physBump` for the concrete physical datum,
+/-- Structural four-piece decomposition of `physBump` (kernel `kind`, bump normalisation `nf = n_c` with `1/2 ≤ n_c ≤ 2`) for the concrete physical datum,
 with explicit `BSym`, `BumpProfile`, `n ∈ [1/2, 2]`, and scales independent of `K1`. -/
+lemma physBump_decompK (kind : StripKernelChoice) {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {T1 alpha : ℝ → ℝ → ℝ} (nf : ℝ → ℝ → ℝ) (hwarp : FctWarpZeroStmtK kind T1 alpha)
+    (hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₁ ≤ c → 1 / 2 ≤ nf ε c ∧ nf ε c ≤ 2) :
+    ∃ (c_d a₀ a₁ M1 M2_0 M3_0 M4 M_B0 M_BK : ℝ) (K1_k K2_k K3_k K4_k K_B : ℕ → ℝ),
+      2 ≤ c_d ∧ 0 < a₀ ∧ 0 < a₁ ∧ 0 ≤ M1 ∧ 0 ≤ M2_0 ∧ 0 ≤ M3_0 ∧ 0 ≤ M4 ∧ 0 ≤ M_B0 ∧ 0 ≤ M_BK ∧
+      (∀ r, 0 ≤ K1_k r ∧ 0 ≤ K2_k r ∧ 0 ≤ K3_k r ∧ 0 ≤ K4_k r ∧ 0 ≤ K_B r) ∧
+      ∀ K1 ε c : ℝ, 0 ≤ K1 → (kindEps kind ε) → c_d ≤ c →
+        let δ := physDelta c
+        let s := physShift ε c
+        let L1 := physL1 T1 ε c
+        let n := nf ε c
+        let F := physF s L1
+        let O := physOscDatum kind K4 T1 alpha ε c
+        let T4 : ℝ → ℝ := fun L => tau0 L ^ 4 * uctIfl L
+        let R : ℝ → ℝ := fun x => O x / F x
+        let p1 : ℝ → ℝ := fun x => χ (x / (3 * δ)) * physGamma c s x * (F x * R x - F x)
+        let p2 : ℝ → ℝ := fun x => χ (x / (3 * δ)) * physGamma c s x * (K1 * c⁻¹ ^ 2 * x ^ (-2 : ℝ) * (F x * R x + F x))
+        let p3 : ℝ → ℝ := fun x => χ (x / (3 * δ)) * physGamma c s x * (K1 * c⁻¹ * (F x * R x + F x))
+        let p4 : ℝ → ℝ := fun x => 2 * K4 * (χ (x / (3 * δ)) * ((1 - χ (x / (6 * δ))) * T4 x))
+        (a₀ * c ^ (-(1 / 2 : ℝ)) ≤ δ ∧ δ ≤ a₁ * c ^ (-(1 / 2 : ℝ)) ∧ a₀ ≤ Real.sqrt c * δ ∧
+          0 < δ ∧ δ ≤ 1 ∧ 3 / 2 * δ ≤ 1 ∧ 6 * δ ≤ 1 ∧ 1 / 2 ≤ n ∧ n ≤ 2 ∧
+          |s| ≤ 3 / 2 * δ / 2 ∧ |L1| ≤ 3 / 2 * δ / 2) ∧
+        (physBump χ n c δ s K1 K4 O F T4 = fun x => n * (p1 x + p2 x + p3 x + p4 x)) ∧
+        BSym δ M1 (1 / 2) (3 / 2) K1_k p1 ∧
+        BSym δ (M2_0 * K1 * c ^ (-2 : ℝ)) (7 / 2) (7 / 2) K2_k p2 ∧
+        BSym δ (M3_0 * K1 * c⁻¹) (3 / 2) (3 / 2) K3_k p3 ∧
+        BSym δ M4 (-(1 / 2)) (3 / 2) K4_k p4 ∧
+        (∀ x : ℝ, 0 ≤ p4 x) ∧
+        (∀ x : ℝ, 6 * δ ≤ x → p4 x = 0) ∧
+        BumpProfile (3 / 2) δ (M_B0 + M_BK * K1 * c⁻¹) (7 / 2) (3 / 2) K_B
+          (physBump χ n c δ s K1 K4 O F T4) := by
+  obtain ⟨ε₀, hε₀⟩ := kindEps_wit kind
+  obtain ⟨Cw, cw, hw⟩ := hwarp
+  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
+    ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).1⟩
+  have hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
+    ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).2⟩
+  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scalesK kind T1 hT1
+  have ha₁ : 0 < a₁ := by
+    have ⟨hδ0, _, _, _, _, _, _, hδ_hi, _⟩ := hsc ε₀ (max cs 1) hε₀ (le_max_left _ _)
+    have h0 : 0 < (max cs 1) ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos (by positivity) _
+    by_contra hneg
+    have := mul_nonpos_of_nonpos_of_nonneg (not_lt.mp hneg) h0.le
+    linarith only [hδ0, hδ_hi, this]
+  obtain ⟨cR, MR, KR, hMR, hR⟩ :=
+    physR_symW_of_factors kind K4 T1 alpha hT1 (hQ_of_alpha kind hK4 alpha hα)
+  obtain ⟨cT, MT, KT, hMT, hT⟩ := physT_symW
+  obtain ⟨c_nc, hnf⟩ := hn
+  obtain ⟨Kχ, hKχ0, hKχ⟩ := isCutoff_deriv_bound hχ
+  set MΦ : ℝ := |uctAlphaFl|
+  have hMΦ : 0 ≤ MΦ := abs_nonneg _
+  set KΦ := Kmul (fun r => Kone r + Kpow (-1) r) (Kpow (-(3 / 2)))
+  set M1 := MΦ * MR
+  set M2_0 := MΦ * (MR + 2)
+  set M3_0 := MΦ * (MR + 2)
+  set M4 := |2 * K4| * MT
+  set M_B0 := 2 * (M1 + M4)
+  set M_BK := 2 * (M2_0 + M3_0)
+  set cn : ℝ := c_nc
+  set c_d := max (max (max cs cR) (max cT cn)) 2
+  have hc_d2 : 2 ≤ c_d := le_max_right _ _
+  have h_pieces_cd :=
+    let ⟨hδ0, _, hs_le, hL1_le, hLs_le, hsmall, _, _, _⟩ :=
+      hsc ε₀ c_d hε₀ ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _)))
+    let hF := physF_sym (by positivity) hs_le hL1_le hLs_le
+    let hR_cd := hR ε₀ c_d hε₀ ((le_max_right _ _).trans ((le_max_left _ _).trans (le_max_left _ _)))
+    let hT_cd := hT ε₀ c_d (kindEps_disj kind hε₀) ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_left _ _)))
+    physBump_pieces hχ hKχ (K1 := 1) (K4 := K4) (c := c_d) (δ := physDelta c_d) (s := physShift ε₀ c_d)
+      (MΦ := MΦ) (αΦ := 3 / 2) (βΦ := 3 / 2) (MR := MR) (MT := MT)
+      hδ0 hs_le hsmall hMR hMT hF hR_cd hT_cd
+  refine ⟨c_d, a₀, a₁, M1, M2_0, M3_0, M4, M_B0, M_BK,
+    KpDiff Kχ KΦ KR, KpMar1 Kχ KΦ KR, KpMar2 Kχ KΦ KR, KpTr Kχ KT, KpTot Kχ KΦ KR KT,
+    hc_d2, ha₀, ha₁, mul_nonneg hMΦ hMR, mul_nonneg hMΦ (by linarith only [hMR]),
+    mul_nonneg hMΦ (by linarith only [hMR]), mul_nonneg (abs_nonneg _) hMT, by positivity, by positivity, ?_, ?_⟩
+  · intro r
+    obtain ⟨hp1, hp2, hp3, hp4⟩ := h_pieces_cd
+    have hp1k := hp1.K_nonneg r
+    have hp2k := hp2.K_nonneg r
+    have hp3k := hp3.K_nonneg r
+    have hp4k := hp4.K_nonneg r
+    exact ⟨hp1k, hp2k, hp3k, hp4k, by unfold KpTot; linarith only [hp1k, hp2k, hp3k, hp4k]⟩
+  · intro K1 ε c hK1 hε hc
+    have hc' := hc
+    simp only [c_d, max_le_iff] at hc'
+    obtain ⟨⟨⟨hcs', hcR'⟩, ⟨hcT', hcn'⟩⟩, hc2⟩ := hc'
+    have hc0 : 0 < c := by linarith only [hc2]
+    have hc1 : 1 ≤ c := by linarith only [hc2]
+    obtain ⟨hδ0, hδ1, hs_le, hL1_le, hLs_le, hsmall, hδ_lo, hδ_hi, h6δ⟩ := hsc ε c hε hcs'
+    have hδ_le1 : physDelta c ≤ 1 := by linarith only [hδ0, hδ1]
+    have hsqrt_δ : a₀ ≤ Real.sqrt c * physDelta c := by
+      have hsq : Real.sqrt c * c ^ (-(1 / 2 : ℝ)) = 1 := by
+        rw [Real.sqrt_eq_rpow, ← Real.rpow_add hc0]; norm_num
+      calc a₀ = a₀ * c ^ (-(1 / 2 : ℝ)) * Real.sqrt c := by rw [mul_assoc, mul_comm (c ^ _), hsq, mul_one]
+        _ ≤ physDelta c * Real.sqrt c := mul_le_mul_of_nonneg_right hδ_lo (Real.sqrt_nonneg _)
+        _ = Real.sqrt c * physDelta c := mul_comm _ _
+    have hnc_bounds : 1 / 2 ≤ nf ε c ∧ nf ε c ≤ 2 := hnf ε c hε hcn'
+    obtain ⟨hn_lo, hn_hi⟩ := hnc_bounds
+    have hF := physF_sym (by positivity) hs_le hL1_le hLs_le
+    have hR_c := hR ε c hε hcR'
+    have hT_c := hT ε c (kindEps_disj kind hε) hcT'
+    obtain ⟨hp1, hp2, hp3, hp4⟩ := physBump_pieces hχ hKχ (K1 := K1) (K4 := K4) (c := c)
+      (δ := physDelta c) (s := physShift ε c) (MΦ := MΦ) (αΦ := 3 / 2) (βΦ := 3 / 2)
+      (MR := MR) (MT := MT) hδ0 hs_le hsmall hMR hMT hF hR_c hT_c
+    rw [show (3 / 2 : ℝ) - 1 = 1 / 2 by norm_num] at hp1
+    rw [show (3 / 2 : ℝ) + 2 = 7 / 2 by norm_num] at hp2
+    have hz : ∀ x : ℝ, x < 3 / 2 * physDelta c → χ (x / (3 * physDelta c)) = 0 := fun x hx =>
+      hχ.zero _ (by rw [div_le_iff₀ (by positivity)]; linarith only [hx, hδ0])
+    have hp2_M : |K1 * c⁻¹ ^ 2| * M2_0 = M2_0 * K1 * c ^ (-2 : ℝ) := by
+      rw [abs_of_nonneg (by positivity),
+        show c⁻¹ ^ 2 = c ^ (-2 : ℝ) by
+          rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast, inv_pow]]
+      ring
+    have hp3_M : |K1 * c⁻¹| * M3_0 = M3_0 * K1 * c⁻¹ := by
+      rw [abs_of_nonneg (by positivity)]; ring
+    have hBeq : physBump χ (nf ε c) c (physDelta c) (physShift ε c) K1 K4
+        (physOscDatum kind K4 T1 alpha ε c) (physF (physShift ε c) (physL1 T1 ε c))
+        (fun L => tau0 L ^ 4 * uctIfl L) =
+        fun x => (nf ε c) * ((χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x *
+          (physF (physShift ε c) (physL1 T1 ε c) x * (physOscDatum kind K4 T1 alpha ε c x /
+            physF (physShift ε c) (physL1 T1 ε c) x) - physF (physShift ε c) (physL1 T1 ε c) x)) +
+          (χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x * (K1 * c⁻¹ ^ 2 * x ^ (-2 : ℝ) *
+            (physF (physShift ε c) (physL1 T1 ε c) x * (physOscDatum kind K4 T1 alpha ε c x /
+              physF (physShift ε c) (physL1 T1 ε c) x) + physF (physShift ε c) (physL1 T1 ε c) x))) +
+          (χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x * (K1 * c⁻¹ *
+            (physF (physShift ε c) (physL1 T1 ε c) x * (physOscDatum kind K4 T1 alpha ε c x /
+              physF (physShift ε c) (physL1 T1 ε c) x) + physF (physShift ε c) (physL1 T1 ε c) x))) +
+          (2 * K4 * (χ (x / (3 * physDelta c)) * ((1 - χ (x / (6 * physDelta c))) * (tau0 x ^ 4 * uctIfl x))))) := by
+      rw [physBump_eq_ratio hχ hδ0 hs_le hL1_le]
+      funext x
+      simp only [physBump, physEta]
+      ring
+    have hp4_nn : ∀ x : ℝ, 0 ≤ 2 * K4 * (χ (x / (3 * physDelta c)) *
+        ((1 - χ (x / (6 * physDelta c))) * (tau0 x ^ 4 * uctIfl x))) := fun x => by
+      rcases le_or_gt x 0 with hx0 | hx0
+      · have hx3 : x / (3 * physDelta c) ≤ 1 / 2 := by
+          rw [div_le_iff₀ (by positivity)]; linarith only [hx0, hδ0]
+        simp [hχ.zero _ hx3]
+      · have hχ3 : 0 ≤ χ (x / (3 * physDelta c)) := (hχ.mem _).1
+        have hχ6 : 0 ≤ 1 - χ (x / (6 * physDelta c)) := sub_nonneg.mpr (hχ.mem _).2
+        have hifl : 0 ≤ uctIfl x := (uctIfl_pos' hx0).le
+        have ht4 : 0 ≤ tau0 x ^ 4 := pow_nonneg (tau0_pos hx0).le 4
+        have hK40 : 0 ≤ 2 * K4 := by linarith only [hK4]
+        exact mul_nonneg hK40 (mul_nonneg hχ3 (mul_nonneg hχ6 (mul_nonneg ht4 hifl)))
+    have hp4_far : ∀ x : ℝ, 6 * physDelta c ≤ x →
+        2 * K4 * (χ (x / (3 * physDelta c)) * ((1 - χ (x / (6 * physDelta c))) * (tau0 x ^ 4 * uctIfl x))) = 0 := fun x hx => by
+      have hx6 : 1 ≤ x / (6 * physDelta c) := by rw [le_div_iff₀ (by positivity)]; linarith only [hx]
+      simp [hχ.one _ hx6]
+    have hprof0 := physBump_profile hχ hKχ (n := nf ε c) (c := c) (δ := physDelta c)
+      (s := physShift ε c) (K1 := K1) (K4 := K4) (MΦ := MΦ) (MR := MR) (MT := MT)
+      (F := physF (physShift ε c) (physL1 T1 ε c))
+      (R := fun x => physOscDatum kind K4 T1 alpha ε c x / physF (physShift ε c) (physL1 T1 ε c) x)
+      (T4 := fun L => tau0 L ^ 4 * uctIfl L) hδ0 hs_le hsmall hMΦ hMR hMT hF hR_c hT_c
+    have hM_le : |nf ε c| * (MΦ * MR + |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) + |K1 * c⁻¹| * (MΦ * (MR + 2)) +
+        |2 * K4| * MT) ≤ M_B0 + M_BK * K1 * c⁻¹ := by
+      have hn_abs : |nf ε c| ≤ 2 := by rw [abs_of_nonneg (by linarith only [hn_lo])]; exact hn_hi
+      have hc2_1 : c⁻¹ ^ 2 ≤ c⁻¹ := by
+        have hci : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
+        nlinarith only [hci, inv_nonneg.mpr hc0.le]
+      have ha1 : |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) ≤ M2_0 * K1 * c⁻¹ := by
+        rw [abs_of_nonneg (by positivity)]
+        calc K1 * c⁻¹ ^ 2 * (MΦ * (MR + 2)) ≤ K1 * c⁻¹ * (MΦ * (MR + 2)) :=
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc2_1 hK1) (mul_nonneg hMΦ (by linarith only [hMR]))
+          _ = M2_0 * K1 * c⁻¹ := by dsimp only [M2_0]; ring
+      have ha2 : |K1 * c⁻¹| * (MΦ * (MR + 2)) = M3_0 * K1 * c⁻¹ := by
+        rw [abs_of_nonneg (by positivity)]; dsimp only [M3_0]; ring
+      have hpos_sum : 0 ≤ MΦ * MR + |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) + |K1 * c⁻¹| * (MΦ * (MR + 2)) + |2 * K4| * MT := by
+        positivity
+      calc |nf ε c| * (MΦ * MR + |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) + |K1 * c⁻¹| * (MΦ * (MR + 2)) + |2 * K4| * MT)
+          ≤ 2 * (MΦ * MR + |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) + |K1 * c⁻¹| * (MΦ * (MR + 2)) + |2 * K4| * MT) :=
+            mul_le_mul_of_nonneg_right hn_abs hpos_sum
+        _ ≤ 2 * (M1 + (M2_0 * K1 * c⁻¹ + M3_0 * K1 * c⁻¹) + M4) := by
+            dsimp only [M1, M4]; linarith only [ha1, ha2]
+        _ = M_B0 + M_BK * K1 * c⁻¹ := by dsimp only [M_B0, M_BK]; ring
+    have hprof : BumpProfile (3 / 2) (physDelta c) (M_B0 + M_BK * K1 * c⁻¹) (7 / 2) (3 / 2)
+        (KpTot Kχ KΦ KR KT)
+        (physBump χ (nf ε c) c (physDelta c) (physShift ε c) K1 K4
+          (physOscDatum kind K4 T1 alpha ε c) (physF (physShift ε c) (physL1 T1 ε c))
+          (fun L => tau0 L ^ 4 * uctIfl L)) := by
+      rw [physBump_eq_ratio hχ hδ0 hs_le hL1_le]
+      exact {
+        smooth := hprof0.smooth
+        support := hprof0.support
+        near := fun k x hx0 hx1 => (hprof0.near k x hx0 hx1).trans (by
+          have hxpos : 0 ≤ x := le_trans (by positivity) hx0
+          have hKp : 0 ≤ KpTot Kχ KΦ KR KT k := by
+            unfold KpTot
+            linarith only [hp1.K_nonneg k, hp2.K_nonneg k, hp3.K_nonneg k, hp4.K_nonneg k]
+          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hM_le hKp) (Real.rpow_nonneg hxpos _))
+        far := fun k x hx1 => (hprof0.far k x hx1).trans (by
+          have hxpos : 0 ≤ x := le_trans zero_le_one hx1
+          have hKp : 0 ≤ KpTot Kχ KΦ KR KT k := by
+            unfold KpTot
+            linarith only [hp1.K_nonneg k, hp2.K_nonneg k, hp3.K_nonneg k, hp4.K_nonneg k]
+          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hM_le hKp) (Real.rpow_nonneg hxpos _)) }
+    refine ⟨⟨hδ_lo, hδ_hi, hsqrt_δ, hδ0, hδ_le1, hδ1, h6δ, hn_lo, hn_hi, hs_le, hL1_le⟩, hBeq,
+      BSym_of_symW hp1 hδ0 (mul_nonneg hMΦ hMR) (by norm_num) (fun x hx => by simp [hz x hx]),
+      ?_, ?_, BSym_of_symW hp4 hδ0 (mul_nonneg (abs_nonneg _) hMT) (by norm_num) (fun x hx => by simp [hz x hx]),
+      hp4_nn, hp4_far, hprof⟩
+    · have hp2_b := BSym_of_symW hp2 hδ0 (mul_nonneg (abs_nonneg _) (mul_nonneg hMΦ (by linarith only [hMR])))
+        (le_refl _) (fun x hx => by simp [hz x hx])
+      rwa [hp2_M] at hp2_b
+    · have hp3_b := BSym_of_symW hp3 hδ0 (mul_nonneg (abs_nonneg _) (mul_nonneg hMΦ (by linarith only [hMR])))
+        (le_refl _) (fun x hx => by simp [hz x hx])
+      rwa [hp3_M] at hp3_b
+
+
+/-- The star case of `physBump_decompK`, with `n = 1/N_c` (`N_c = 1 + O(c⁻¹)` gives `1/2 ≤ n ≤ 2`). -/
 lemma physBump_decomp {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
     {T1 alpha Nc : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) (hNc : FctSplittingNormStmt Nc) :
     ∃ (c_d a₀ a₁ M1 M2_0 M3_0 M4 M_B0 M_BK : ℝ) (K1_k K2_k K3_k K4_k K_B : ℕ → ℝ),
@@ -438,210 +660,46 @@ lemma physBump_decomp {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1
         (∀ x : ℝ, 6 * δ ≤ x → p4 x = 0) ∧
         BumpProfile (3 / 2) δ (M_B0 + M_BK * K1 * c⁻¹) (7 / 2) (3 / 2) K_B
           (physBump χ n c δ s K1 K4 O F T4) := by
-  obtain ⟨Cw, cw, hw⟩ := hwarp
-  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
-    ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).1⟩
-  have hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
-    ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).2⟩
-  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scales T1 hT1
-  have ha₁ : 0 < a₁ := by
-    have ⟨hδ0, _, _, _, _, _, _, hδ_hi, _⟩ := hsc 1 (max cs 1) (Or.inl rfl) (le_max_left _ _)
-    have h0 : 0 < (max cs 1) ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos (by positivity) _
-    by_contra hneg
-    have := mul_nonpos_of_nonpos_of_nonneg (not_lt.mp hneg) h0.le
-    linarith only [hδ0, hδ_hi, this]
-  obtain ⟨cR, MR, KR, hMR, hR⟩ :=
-    physR_symW_of_factors StripKernelChoice.star K4 T1 alpha hT1 (hQ_of_alpha StripKernelChoice.star hK4 alpha hα)
-  obtain ⟨cT, MT, KT, hMT, hT⟩ := physT_symW
   obtain ⟨C_nc, c_nc, hNc_bd⟩ := hNc
-  obtain ⟨Kχ, hKχ0, hKχ⟩ := isCutoff_deriv_bound hχ
-  set MΦ : ℝ := |uctAlphaFl|
-  have hMΦ : 0 ≤ MΦ := abs_nonneg _
-  set KΦ := Kmul (fun r => Kone r + Kpow (-1) r) (Kpow (-(3 / 2)))
-  set M1 := MΦ * MR
-  set M2_0 := MΦ * (MR + 2)
-  set M3_0 := MΦ * (MR + 2)
-  set M4 := |2 * K4| * MT
-  set M_B0 := 2 * (M1 + M4)
-  set M_BK := 2 * (M2_0 + M3_0)
-  set cn : ℝ := max c_nc (2 * |C_nc| + 1)
-  set c_d := max (max (max cs cR) (max cT cn)) 2
-  have hc_d2 : 2 ≤ c_d := le_max_right _ _
-  have h_pieces_cd :=
-    let ⟨hδ0, _, hs_le, hL1_le, hLs_le, hsmall, _, _, _⟩ :=
-      hsc 1 c_d (Or.inl rfl) ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _)))
-    let hF := physF_sym (by positivity) hs_le hL1_le hLs_le
-    let hR_cd := hR 1 c_d (Or.inl rfl) ((le_max_right _ _).trans ((le_max_left _ _).trans (le_max_left _ _)))
-    let hT_cd := hT 1 c_d (Or.inl rfl) ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_left _ _)))
-    physBump_pieces hχ hKχ (K1 := 1) (K4 := K4) (c := c_d) (δ := physDelta c_d) (s := physShift 1 c_d)
-      (MΦ := MΦ) (αΦ := 3 / 2) (βΦ := 3 / 2) (MR := MR) (MT := MT)
-      hδ0 hs_le hsmall hMR hMT hF hR_cd hT_cd
-  refine ⟨c_d, a₀, a₁, M1, M2_0, M3_0, M4, M_B0, M_BK,
-    KpDiff Kχ KΦ KR, KpMar1 Kχ KΦ KR, KpMar2 Kχ KΦ KR, KpTr Kχ KT, KpTot Kχ KΦ KR KT,
-    hc_d2, ha₀, ha₁, mul_nonneg hMΦ hMR, mul_nonneg hMΦ (by linarith only [hMR]),
-    mul_nonneg hMΦ (by linarith only [hMR]), mul_nonneg (abs_nonneg _) hMT, by positivity, by positivity, ?_, ?_⟩
-  · intro r
-    obtain ⟨hp1, hp2, hp3, hp4⟩ := h_pieces_cd
-    have hp1k := hp1.K_nonneg r
-    have hp2k := hp2.K_nonneg r
-    have hp3k := hp3.K_nonneg r
-    have hp4k := hp4.K_nonneg r
-    exact ⟨hp1k, hp2k, hp3k, hp4k, by unfold KpTot; linarith only [hp1k, hp2k, hp3k, hp4k]⟩
-  · intro K1 ε c hK1 hε hc
-    have hc' := hc
-    simp only [c_d, max_le_iff] at hc'
-    obtain ⟨⟨⟨hcs', hcR'⟩, ⟨hcT', hcn'⟩⟩, hc2⟩ := hc'
-    have hc0 : 0 < c := by linarith only [hc2]
-    have hc1 : 1 ≤ c := by linarith only [hc2]
-    obtain ⟨hδ0, hδ1, hs_le, hL1_le, hLs_le, hsmall, hδ_lo, hδ_hi, h6δ⟩ := hsc ε c hε hcs'
-    have hδ_le1 : physDelta c ≤ 1 := by linarith only [hδ0, hδ1]
-    have hsqrt_δ : a₀ ≤ Real.sqrt c * physDelta c := by
-      have hsq : Real.sqrt c * c ^ (-(1 / 2 : ℝ)) = 1 := by
-        rw [Real.sqrt_eq_rpow, ← Real.rpow_add hc0]; norm_num
-      calc a₀ = a₀ * c ^ (-(1 / 2 : ℝ)) * Real.sqrt c := by rw [mul_assoc, mul_comm (c ^ _), hsq, mul_one]
-        _ ≤ physDelta c * Real.sqrt c := mul_le_mul_of_nonneg_right hδ_lo (Real.sqrt_nonneg _)
-        _ = Real.sqrt c * physDelta c := mul_comm _ _
-    have hnc_bounds : 1 / 2 ≤ 1 / Nc ε c ∧ 1 / Nc ε c ≤ 2 := by
-      simp only [cn, max_le_iff] at hcn'
-      have h1 := hNc_bd ε c hε hcn'.1
-      have h2 : C_nc * c⁻¹ ≤ 1 / 2 := by
-        have h3 : |C_nc| * c⁻¹ ≤ 1 / 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hc0]; linarith only [hcn'.2]
-        exact (mul_le_mul_of_nonneg_right (le_abs_self C_nc) (inv_nonneg.mpr hc0.le)).trans h3
-      have h3 : -(1 / 2 : ℝ) ≤ C_nc * c⁻¹ := by
-        have h3' : |C_nc| * c⁻¹ ≤ 1 / 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hc0]; linarith only [hcn'.2]
-        have h4 : -(|C_nc| * c⁻¹) ≤ C_nc * c⁻¹ := by
-          have := mul_le_mul_of_nonneg_right (neg_abs_le C_nc) (inv_nonneg.mpr hc0.le)
-          linarith only [this]
-        linarith only [h3', h4]
-      have hNc_lo : 1 / 2 ≤ Nc ε c := by linarith only [(abs_le.mp h1).1, h2, h3]
-      have hNc_hi : Nc ε c ≤ 2 := by linarith only [(abs_le.mp h1).2, h2]
-      have hNc_pos : 0 < Nc ε c := by linarith only [hNc_lo]
-      exact ⟨(le_div_iff₀ hNc_pos).mpr (by linarith only [hNc_hi]),
-        (div_le_iff₀ hNc_pos).mpr (by linarith only [hNc_lo])⟩
-    obtain ⟨hn_lo, hn_hi⟩ := hnc_bounds
-    have hF := physF_sym (by positivity) hs_le hL1_le hLs_le
-    have hR_c := hR ε c hε hcR'
-    have hT_c := hT ε c hε hcT'
-    obtain ⟨hp1, hp2, hp3, hp4⟩ := physBump_pieces hχ hKχ (K1 := K1) (K4 := K4) (c := c)
-      (δ := physDelta c) (s := physShift ε c) (MΦ := MΦ) (αΦ := 3 / 2) (βΦ := 3 / 2)
-      (MR := MR) (MT := MT) hδ0 hs_le hsmall hMR hMT hF hR_c hT_c
-    rw [show (3 / 2 : ℝ) - 1 = 1 / 2 by norm_num] at hp1
-    rw [show (3 / 2 : ℝ) + 2 = 7 / 2 by norm_num] at hp2
-    have hz : ∀ x : ℝ, x < 3 / 2 * physDelta c → χ (x / (3 * physDelta c)) = 0 := fun x hx =>
-      hχ.zero _ (by rw [div_le_iff₀ (by positivity)]; linarith only [hx, hδ0])
-    have hp2_M : |K1 * c⁻¹ ^ 2| * M2_0 = M2_0 * K1 * c ^ (-2 : ℝ) := by
-      rw [abs_of_nonneg (by positivity),
-        show c⁻¹ ^ 2 = c ^ (-2 : ℝ) by
-          rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast, inv_pow]]
-      ring
-    have hp3_M : |K1 * c⁻¹| * M3_0 = M3_0 * K1 * c⁻¹ := by
-      rw [abs_of_nonneg (by positivity)]; ring
-    have hBeq : physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
-        (physOscDatum StripKernelChoice.star K4 T1 alpha ε c) (physF (physShift ε c) (physL1 T1 ε c))
-        (fun L => tau0 L ^ 4 * uctIfl L) =
-        fun x => (1 / Nc ε c) * ((χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x *
-          (physF (physShift ε c) (physL1 T1 ε c) x * (physOscDatum StripKernelChoice.star K4 T1 alpha ε c x /
-            physF (physShift ε c) (physL1 T1 ε c) x) - physF (physShift ε c) (physL1 T1 ε c) x)) +
-          (χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x * (K1 * c⁻¹ ^ 2 * x ^ (-2 : ℝ) *
-            (physF (physShift ε c) (physL1 T1 ε c) x * (physOscDatum StripKernelChoice.star K4 T1 alpha ε c x /
-              physF (physShift ε c) (physL1 T1 ε c) x) + physF (physShift ε c) (physL1 T1 ε c) x))) +
-          (χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x * (K1 * c⁻¹ *
-            (physF (physShift ε c) (physL1 T1 ε c) x * (physOscDatum StripKernelChoice.star K4 T1 alpha ε c x /
-              physF (physShift ε c) (physL1 T1 ε c) x) + physF (physShift ε c) (physL1 T1 ε c) x))) +
-          (2 * K4 * (χ (x / (3 * physDelta c)) * ((1 - χ (x / (6 * physDelta c))) * (tau0 x ^ 4 * uctIfl x))))) := by
-      rw [physBump_eq_ratio hχ hδ0 hs_le hL1_le]
-      funext x
-      simp only [physBump, physEta]
-      ring
-    have hp4_nn : ∀ x : ℝ, 0 ≤ 2 * K4 * (χ (x / (3 * physDelta c)) *
-        ((1 - χ (x / (6 * physDelta c))) * (tau0 x ^ 4 * uctIfl x))) := fun x => by
-      rcases le_or_gt x 0 with hx0 | hx0
-      · have hx3 : x / (3 * physDelta c) ≤ 1 / 2 := by
-          rw [div_le_iff₀ (by positivity)]; linarith only [hx0, hδ0]
-        simp [hχ.zero _ hx3]
-      · have hχ3 : 0 ≤ χ (x / (3 * physDelta c)) := (hχ.mem _).1
-        have hχ6 : 0 ≤ 1 - χ (x / (6 * physDelta c)) := sub_nonneg.mpr (hχ.mem _).2
-        have hifl : 0 ≤ uctIfl x := (uctIfl_pos' hx0).le
-        have ht4 : 0 ≤ tau0 x ^ 4 := pow_nonneg (tau0_pos hx0).le 4
-        have hK40 : 0 ≤ 2 * K4 := by linarith only [hK4]
-        exact mul_nonneg hK40 (mul_nonneg hχ3 (mul_nonneg hχ6 (mul_nonneg ht4 hifl)))
-    have hp4_far : ∀ x : ℝ, 6 * physDelta c ≤ x →
-        2 * K4 * (χ (x / (3 * physDelta c)) * ((1 - χ (x / (6 * physDelta c))) * (tau0 x ^ 4 * uctIfl x))) = 0 := fun x hx => by
-      have hx6 : 1 ≤ x / (6 * physDelta c) := by rw [le_div_iff₀ (by positivity)]; linarith only [hx]
-      simp [hχ.one _ hx6]
-    have hprof0 := physBump_profile hχ hKχ (n := 1 / Nc ε c) (c := c) (δ := physDelta c)
-      (s := physShift ε c) (K1 := K1) (K4 := K4) (MΦ := MΦ) (MR := MR) (MT := MT)
-      (F := physF (physShift ε c) (physL1 T1 ε c))
-      (R := fun x => physOscDatum StripKernelChoice.star K4 T1 alpha ε c x / physF (physShift ε c) (physL1 T1 ε c) x)
-      (T4 := fun L => tau0 L ^ 4 * uctIfl L) hδ0 hs_le hsmall hMΦ hMR hMT hF hR_c hT_c
-    have hM_le : |1 / Nc ε c| * (MΦ * MR + |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) + |K1 * c⁻¹| * (MΦ * (MR + 2)) +
-        |2 * K4| * MT) ≤ M_B0 + M_BK * K1 * c⁻¹ := by
-      have hn_abs : |1 / Nc ε c| ≤ 2 := by rw [abs_of_nonneg (by linarith only [hn_lo])]; exact hn_hi
-      have hc2_1 : c⁻¹ ^ 2 ≤ c⁻¹ := by
-        have hci : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
-        nlinarith only [hci, inv_nonneg.mpr hc0.le]
-      have ha1 : |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) ≤ M2_0 * K1 * c⁻¹ := by
-        rw [abs_of_nonneg (by positivity)]
-        calc K1 * c⁻¹ ^ 2 * (MΦ * (MR + 2)) ≤ K1 * c⁻¹ * (MΦ * (MR + 2)) :=
-              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc2_1 hK1) (mul_nonneg hMΦ (by linarith only [hMR]))
-          _ = M2_0 * K1 * c⁻¹ := by dsimp only [M2_0]; ring
-      have ha2 : |K1 * c⁻¹| * (MΦ * (MR + 2)) = M3_0 * K1 * c⁻¹ := by
-        rw [abs_of_nonneg (by positivity)]; dsimp only [M3_0]; ring
-      have hpos_sum : 0 ≤ MΦ * MR + |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) + |K1 * c⁻¹| * (MΦ * (MR + 2)) + |2 * K4| * MT := by
-        positivity
-      calc |1 / Nc ε c| * (MΦ * MR + |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) + |K1 * c⁻¹| * (MΦ * (MR + 2)) + |2 * K4| * MT)
-          ≤ 2 * (MΦ * MR + |K1 * c⁻¹ ^ 2| * (MΦ * (MR + 2)) + |K1 * c⁻¹| * (MΦ * (MR + 2)) + |2 * K4| * MT) :=
-            mul_le_mul_of_nonneg_right hn_abs hpos_sum
-        _ ≤ 2 * (M1 + (M2_0 * K1 * c⁻¹ + M3_0 * K1 * c⁻¹) + M4) := by
-            dsimp only [M1, M4]; linarith only [ha1, ha2]
-        _ = M_B0 + M_BK * K1 * c⁻¹ := by dsimp only [M_B0, M_BK]; ring
-    have hprof : BumpProfile (3 / 2) (physDelta c) (M_B0 + M_BK * K1 * c⁻¹) (7 / 2) (3 / 2)
-        (KpTot Kχ KΦ KR KT)
-        (physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
-          (physOscDatum StripKernelChoice.star K4 T1 alpha ε c) (physF (physShift ε c) (physL1 T1 ε c))
-          (fun L => tau0 L ^ 4 * uctIfl L)) := by
-      rw [physBump_eq_ratio hχ hδ0 hs_le hL1_le]
-      exact {
-        smooth := hprof0.smooth
-        support := hprof0.support
-        near := fun k x hx0 hx1 => (hprof0.near k x hx0 hx1).trans (by
-          have hxpos : 0 ≤ x := le_trans (by positivity) hx0
-          have hKp : 0 ≤ KpTot Kχ KΦ KR KT k := by
-            unfold KpTot
-            linarith only [hp1.K_nonneg k, hp2.K_nonneg k, hp3.K_nonneg k, hp4.K_nonneg k]
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hM_le hKp) (Real.rpow_nonneg hxpos _))
-        far := fun k x hx1 => (hprof0.far k x hx1).trans (by
-          have hxpos : 0 ≤ x := le_trans zero_le_one hx1
-          have hKp : 0 ≤ KpTot Kχ KΦ KR KT k := by
-            unfold KpTot
-            linarith only [hp1.K_nonneg k, hp2.K_nonneg k, hp3.K_nonneg k, hp4.K_nonneg k]
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hM_le hKp) (Real.rpow_nonneg hxpos _)) }
-    refine ⟨⟨hδ_lo, hδ_hi, hsqrt_δ, hδ0, hδ_le1, hδ1, h6δ, hn_lo, hn_hi, hs_le, hL1_le⟩, hBeq,
-      BSym_of_symW hp1 hδ0 (mul_nonneg hMΦ hMR) (by norm_num) (fun x hx => by simp [hz x hx]),
-      ?_, ?_, BSym_of_symW hp4 hδ0 (mul_nonneg (abs_nonneg _) hMT) (by norm_num) (fun x hx => by simp [hz x hx]),
-      hp4_nn, hp4_far, hprof⟩
-    · have hp2_b := BSym_of_symW hp2 hδ0 (mul_nonneg (abs_nonneg _) (mul_nonneg hMΦ (by linarith only [hMR])))
-        (le_refl _) (fun x hx => by simp [hz x hx])
-      rwa [hp2_M] at hp2_b
-    · have hp3_b := BSym_of_symW hp3 hδ0 (mul_nonneg (abs_nonneg _) (mul_nonneg hMΦ (by linarith only [hMR])))
-        (le_refl _) (fun x hx => by simp [hz x hx])
-      rwa [hp3_M] at hp3_b
+  have hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₁ ≤ c → 1 / 2 ≤ 1 / Nc ε c ∧ 1 / Nc ε c ≤ 2 := by
+    refine ⟨max c_nc (2 * |C_nc| + 1), fun ε c hε hcn' => ?_⟩
+    simp only [max_le_iff] at hcn'
+    have hc0 : 0 < c := by linarith only [hcn'.2, abs_nonneg C_nc]
+    have h1 := hNc_bd ε c hε hcn'.1
+    have h3' : |C_nc| * c⁻¹ ≤ 1 / 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hc0]; linarith only [hcn'.2]
+    have h2 : C_nc * c⁻¹ ≤ 1 / 2 :=
+      (mul_le_mul_of_nonneg_right (le_abs_self C_nc) (inv_nonneg.mpr hc0.le)).trans h3'
+    have h3 : -(1 / 2 : ℝ) ≤ C_nc * c⁻¹ := by
+      have h4 : -(|C_nc| * c⁻¹) ≤ C_nc * c⁻¹ := by
+        have := mul_le_mul_of_nonneg_right (neg_abs_le C_nc) (inv_nonneg.mpr hc0.le)
+        linarith only [this]
+      linarith only [h3', h4]
+    have hNc_lo : 1 / 2 ≤ Nc ε c := by linarith only [(abs_le.mp h1).1, h2, h3]
+    have hNc_hi : Nc ε c ≤ 2 := by linarith only [(abs_le.mp h1).2, h2]
+    have hNc_pos : 0 < Nc ε c := by linarith only [hNc_lo]
+    exact ⟨(le_div_iff₀ hNc_pos).mpr (by linarith only [hNc_hi]),
+      (div_le_iff₀ hNc_pos).mpr (by linarith only [hNc_lo])⟩
+  exact physBump_decompK StripKernelChoice.star hχ hK4 (fun ε c => 1 / Nc ε c) hwarp hn
 
 end Decomposition
 
 section Pretrans
 
-/-- **Regime 1 (`L ≤ 3 δ_L / 4`)**: `|normDensity (ctWbump B ε c) c ξ| ≤ c⁻²`. -/
-theorem physBump_pretrans_bound {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
-    {T1 alpha Nc : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) (hNc : FctSplittingNormStmt Nc) :
+/-- Kind-indexed **Regime 1 (`L ≤ 3 δ_L / 4`)**: both the one-sided main bump `‖bumpHmain c B ξ‖`
+and the symmetrised bump `|normDensity (ctWbump B ε c) c ξ|` are bounded by `c⁻²`. -/
+theorem physBump_pretrans_boundK (kind : StripKernelChoice) {χ : ℝ → ℝ} (hχ : IsCutoff χ)
+    {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ → ℝ} (nf : ℝ → ℝ → ℝ)
+    (hwarp : FctWarpZeroStmtK kind T1 alpha)
+    (hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₁ ≤ c → 1 / 2 ≤ nf ε c ∧ nf ε c ≤ 2) :
     ∀ K1 : ℝ, 0 ≤ K1 → ∃ c₀ : ℝ, 2 ≤ c₀ ∧
-      ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      ∀ ε c ξ : ℝ, kindEps kind ε → c₀ ≤ c → 0 < ξ →
         Real.log (Real.pi ^ 2 * ξ) ≤ 3 / 4 * physDelta c →
-        |normDensity (ctWbump (physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
-            (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
-            (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ| ≤ c ^ (-2 : ℝ) := by
+        let B := physBump χ (nf ε c) c (physDelta c) (physShift ε c) K1 K4
+          (physOscDatum kind K4 T1 alpha ε c)
+          (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)
+        ‖bumpHmain c B ξ‖ ≤ c ^ (-2 : ℝ) ∧ |normDensity (ctWbump B ε c) c ξ| ≤ c ^ (-2 : ℝ) := by
   obtain ⟨c_d, a₀, _, _, _, _, _, M_B0, M_BK, _, _, _, _, K_B, _, ha₀, _, _, _, _, _, hMB0, hMBK, _, hdec⟩ :=
-    physBump_decomp hχ hK4 hwarp hNc
+    physBump_decompK kind hχ hK4 nf hwarp hn
   obtain ⟨C_m, κ_m, hCm0, hκm0, hmain⟩ := fct_bump5_main_small (α := 7 / 2) (β := 3 / 2) le_rfl K_B ha₀
   obtain ⟨C_r, κ_r, hCr0, hκr0, hrefl⟩ := fct_bump5_refl (α := 7 / 2) (β := 3 / 2) le_rfl K_B ha₀
   intro K1 hK1
@@ -667,8 +725,8 @@ theorem physBump_pretrans_bound {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ
     calc 1 ≤ a₀ * (1 / a₀ + 1) := h2
       _ ≤ a₀ * Real.sqrt c := mul_le_mul_of_nonneg_left h1 ha₀.le
   have hL' : Real.log (Real.pi ^ 2 * ξ) ≤ 3 / 2 * physDelta c / 2 := by linarith only [hL]
-  set B := physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
-    (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
+  set B := physBump χ (nf ε c) c (physDelta c) (physShift ε c) K1 K4
+    (physOscDatum kind K4 T1 alpha ε c)
     (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)
   have hm := hmain B (physDelta c) (M_B0 + M_BK * K1 * c⁻¹) c ξ hδ0 hδ1' hδ32 hM0' hc1 hsqrt_δ hξ hL' hprof
   have hr := (hrefl B (physDelta c) (M_B0 + M_BK * K1 * c⁻¹) c ξ hδ0 hδ1' hδ32 hM0' hc2 ha0_sq hsqrt_δ hξ hprof).1
@@ -700,28 +758,74 @@ theorem physBump_pretrans_bound {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ
       _ ≤ C_r * Mtot * ((Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹) :=
           mul_le_mul_of_nonneg_left (exp_half_absorb hκr0 hc0) (by positivity)
       _ = C_r * (Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹ * Mtot := by ring
-  change |normDensity (ctWbump B ε c) c ξ| ≤ c ^ (-2 : ℝ)
-  rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof]
-  have hnorm_sum : ‖bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ‖ ≤ ‖bumpHmain c B ξ‖ + ‖bumpHrefl c B ξ‖ := by
-    refine (norm_add_le _ _).trans_eq ?_
-    congr 1
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    rcases hε with rfl | rfl <;> simp
-  have hre_bd : |(bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ).re| * c ^ 3 ≤ C_exp := by
-    have h1 := mul_le_mul_of_nonneg_right ((Complex.abs_re_le_norm _).trans hnorm_sum) hc3_pos.le
-    rw [add_mul] at h1
-    exact h1.trans (by dsimp only [C_exp]; linarith only [hm_bd, hr_bd])
-  rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast]
   have h3 : (c ^ 2)⁻¹ * c ^ 3 = c := by field_simp
-  have h4 : |(bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ).re| * c ^ 3 ≤ (c ^ 2)⁻¹ * c ^ 3 := by
-    linarith only [hre_bd, hcexp', h3]
-  exact le_of_mul_le_mul_right h4 hc3_pos
+  have hcr_nn : 0 ≤ C_r * (Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹ * Mtot := by positivity
+  constructor
+  · rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast]
+    have h4 : ‖bumpHmain c B ξ‖ * c ^ 3 ≤ (c ^ 2)⁻¹ * c ^ 3 := by
+      dsimp only [C_exp] at hcexp'; linarith only [hm_bd, hcr_nn, hcexp', h3]
+    exact le_of_mul_le_mul_right h4 hc3_pos
+  · change |normDensity (ctWbump B ε c) c ξ| ≤ c ^ (-2 : ℝ)
+    rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof]
+    have hnorm_sum : ‖bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ‖ ≤ ‖bumpHmain c B ξ‖ + ‖bumpHrefl c B ξ‖ := by
+      refine (norm_add_le _ _).trans_eq ?_
+      congr 1
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+      rcases kindEps_disj kind hε with rfl | rfl <;> simp
+    have hre_bd : |(bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ).re| * c ^ 3 ≤ C_exp := by
+      have h1 := mul_le_mul_of_nonneg_right ((Complex.abs_re_le_norm _).trans hnorm_sum) hc3_pos.le
+      rw [add_mul] at h1
+      exact h1.trans (by dsimp only [C_exp]; linarith only [hm_bd, hr_bd])
+    rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast]
+    have h4 : |(bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ).re| * c ^ 3 ≤ (c ^ 2)⁻¹ * c ^ 3 := by
+      linarith only [hre_bd, hcexp', h3]
+    exact le_of_mul_le_mul_right h4 hc3_pos
+
+/-- **Regime 1 (`L ≤ 3 δ_L / 4`)**: `|normDensity (ctWbump B ε c) c ξ| ≤ c⁻²`. -/
+theorem physBump_pretrans_bound {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {T1 alpha Nc : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) (hNc : FctSplittingNormStmt Nc) :
+    ∀ K1 : ℝ, 0 ≤ K1 → ∃ c₀ : ℝ, 2 ≤ c₀ ∧
+      ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+        Real.log (Real.pi ^ 2 * ξ) ≤ 3 / 4 * physDelta c →
+        |normDensity (ctWbump (physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
+            (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
+            (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ| ≤ c ^ (-2 : ℝ) := by
+  obtain ⟨C_nc, c_nc, hNc_bd⟩ := hNc
+  have hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₁ ≤ c → 1 / 2 ≤ 1 / Nc ε c ∧ 1 / Nc ε c ≤ 2 := by
+    refine ⟨max c_nc (2 * |C_nc| + 1), fun ε c hε hcn' => ?_⟩
+    simp only [max_le_iff] at hcn'
+    have hc0 : 0 < c := by linarith only [hcn'.2, abs_nonneg C_nc]
+    have h1 := hNc_bd ε c hε hcn'.1
+    have h3' : |C_nc| * c⁻¹ ≤ 1 / 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hc0]; linarith only [hcn'.2]
+    have h2 : C_nc * c⁻¹ ≤ 1 / 2 :=
+      (mul_le_mul_of_nonneg_right (le_abs_self C_nc) (inv_nonneg.mpr hc0.le)).trans h3'
+    have h3 : -(1 / 2 : ℝ) ≤ C_nc * c⁻¹ := by
+      have h4 : -(|C_nc| * c⁻¹) ≤ C_nc * c⁻¹ := by
+        have := mul_le_mul_of_nonneg_right (neg_abs_le C_nc) (inv_nonneg.mpr hc0.le)
+        linarith only [this]
+      linarith only [h3', h4]
+    have hNc_lo : 1 / 2 ≤ Nc ε c := by linarith only [(abs_le.mp h1).1, h2, h3]
+    have hNc_hi : Nc ε c ≤ 2 := by linarith only [(abs_le.mp h1).2, h2]
+    have hNc_pos : 0 < Nc ε c := by linarith only [hNc_lo]
+    exact ⟨(le_div_iff₀ hNc_pos).mpr (by linarith only [hNc_hi]),
+      (div_le_iff₀ hNc_pos).mpr (by linarith only [hNc_lo])⟩
+  intro K1 hK1
+  obtain ⟨c₀, hc₀, hB⟩ := physBump_pretrans_boundK StripKernelChoice.star hχ hK4 (fun ε c => 1 / Nc ε c) hwarp hn K1 hK1
+  exact ⟨c₀, hc₀, fun ε c ξ hε hc hξ hL => (hB ε c ξ hε hc hξ hL).2⟩
 
 end Pretrans
+
+/-- info: 'FormalResearch.SignUncertainty.physBump_decompK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms physBump_decompK
 
 /-- info: 'FormalResearch.SignUncertainty.physBump_decomp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms physBump_decomp
+
+/-- info: 'FormalResearch.SignUncertainty.physBump_pretrans_boundK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms physBump_pretrans_boundK
 
 /-- info: 'FormalResearch.SignUncertainty.physBump_pretrans_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
