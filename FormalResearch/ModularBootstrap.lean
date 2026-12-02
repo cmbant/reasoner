@@ -831,6 +831,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPI2Def
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPPhiCalc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPPwF
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPI2Band
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPGfinLoc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
