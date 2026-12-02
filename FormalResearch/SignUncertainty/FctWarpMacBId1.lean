@@ -27,24 +27,24 @@ open FormalResearch.SignUncertainty.FctSym
 
 namespace FormalResearch.SignUncertainty
 
-lemma amp_norm_eq {K4 c L1 α s : ℝ} (hs : 0 < s) :
-    ‖concreteEdgeAmp K4 c L1 α s‖ =
-      Real.exp ((binetDiff c (Complex.I * (s : ℂ))).re + vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) s) *
-        (uctM s * ‖uctHstar (Complex.I * (s : ℂ))‖ / Real.sqrt (6 / π ^ 2 * uctMderiv s)) *
+lemma amp_norm_eq (kind : StripKernelChoice) {K4 c L1 α s : ℝ} (hs : 0 < s) :
+    ‖concreteEdgeAmpK kind K4 c L1 α s‖ =
+      Real.exp ((binetDiff c (Complex.I * (s : ℂ))).re + vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) s) *
+        (uctM s * ‖stripH0 kind (Complex.I * (s : ℂ))‖ / Real.sqrt (6 / π ^ 2 * uctMderiv s)) *
         ‖1 + zetaM c L1 s‖ := by
-  simp only [concreteEdgeAmp, concreteEdgeAmpK, stripH0]
+  simp only [concreteEdgeAmpK]
   rw [zetaM_eq]
   simp only [norm_mul, Complex.norm_exp, Complex.add_re, Complex.ofReal_re, Complex.norm_real, Real.norm_eq_abs]
   congr 2
   exact abs_of_nonneg (by have := uctM_pos hs; positivity)
 
 /-- The closed form of the oscillation datum, for every `u > 0`. -/
-lemma osc_datum_eq' {K4 c α L1 u : ℝ} (hu : 0 < u) :
-    FctSym.vacP StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) u *
+lemma osc_datum_eq' (kind : StripKernelChoice) {K4 c α L1 u : ℝ} (hu : 0 < u) :
+    FctSym.vacP kind K4 c α (c ^ (-(1 / 4 : ℝ))) u *
         ‖((u : ℝ) : ℂ) - (L1 : ℂ) * FctSym.vacPhi (c ^ (-(1 / 12 : ℝ))) u‖ =
-      Real.exp (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) (tau0 u)) *
-        (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) (tau0 u)) *
-        (|uctCAi| * Real.sqrt (π / 3) * ‖uctHstar (Complex.I * ((tau0 u : ℝ) : ℂ))‖ / uctMderiv (tau0 u) * u) *
+      Real.exp (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) (tau0 u)) *
+        (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) (tau0 u)) *
+        (|uctCAi| * Real.sqrt (π / 3) * ‖stripH0 kind (Complex.I * ((tau0 u : ℝ) : ℂ))‖ / uctMderiv (tau0 u) * u) *
         ‖1 + zetaM c L1 (tau0 u)‖ := by
   have hτ := tau0_pos hu
   have hmτ : uctM (tau0 u) = u := ceEll_tau0 hu
@@ -60,7 +60,10 @@ lemma osc_datum_eq' {K4 c α L1 u : ℝ} (hu : 0 < u) :
     rw [this, norm_mul, Complex.norm_real, Real.norm_of_nonneg hu.le]
   rw [hnorm]
   unfold FctSym.vacP stripIoscD
-  simp only [stripIosc, uctIoscStar, uctAlphaOsc]
+  have hI : stripIosc kind u = uctAlphaOsc * ‖stripH0 kind ((tau0 u : ℂ) * Complex.I)‖ / uctMderiv (tau0 u) := by
+    cases kind <;> simp only [stripIosc, stripH0, uctIoscStar, uctIoscCE]
+  rw [hI]
+  simp only [uctAlphaOsc]
   rw [← hτdef, show ((τ : ℝ) : ℂ) * Complex.I = Complex.I * (τ : ℂ) by ring]
   ring
 

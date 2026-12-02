@@ -26,6 +26,7 @@ imaginary-axis factorisation `(fct:K0A-edge)` (`fctWarpIntegrand_eq_edge`) and t
 open Set Filter Topology MeasureTheory
 open scoped Real
 open FormalResearch.CohnElkies
+open FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -68,5 +69,15 @@ theorem warpMainNoRight_eq_phaseIntegral {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWar
   refine ⟨c₀, hc₀, fun ε c ξ hε hc hξ hne => ?_⟩
   have hc0 : 0 < c := by linarith [hc₀.trans hc]
   rw [(hibp ε c ξ hε hc hξ hne).2, warpSqDensity_eq_phaseIntegral hε hc0 hξ]
+
+
+/-- The kind-indexed half-line phase integral (star: `warpPhaseIntegral`). -/
+noncomputable def warpPhaseIntegralK (kind : StripKernelChoice) (K4 ε c L1 α L : ℝ) : ℂ :=
+  ∫ τ in Ioi (0 : ℝ),
+    Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
+      concreteEdgeAmpK kind K4 c L1 α τ
+
+lemma warpPhaseIntegralK_star (K4 ε c L1 α L : ℝ) :
+    warpPhaseIntegralK .star K4 ε c L1 α L = warpPhaseIntegral K4 ε c L1 α L := rfl
 
 end FormalResearch.SignUncertainty

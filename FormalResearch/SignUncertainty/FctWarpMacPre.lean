@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import FormalResearch.SignUncertainty.FctWarpFarFinal
 public import FormalResearch.SignUncertainty.FctWarpFarReduce
 public import FormalResearch.SignUncertainty.FctWarpSplitErrors
 public import FormalResearch.SignUncertainty.FctPhysicalBudgetConcrete
@@ -26,19 +27,22 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
 
 namespace FormalResearch.SignUncertainty
 
-theorem macPre {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ KL c₀ : ℝ, 0 ≤ KL ∧ 16 ≤ c₀ ∧ ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
-      |fctWarpL1 h ε c| ≤ KL * c ^ (-(2 / 3 : ℝ)) ∧ |fctWarpAlpha h ε c| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 ∧
-      FctSym.physL1 (fctWarpT1 h) ε c = fctWarpL1 h ε c ∧ 0 < fctNc h ε c ∧ 1 / fctNc h ε c ≤ 2 ∧
-      (Real.log (π ^ 2 * ξ) ≠ fctWarpL1 h ε c →
-        warpMainNoRightDensity h ε c ξ =
-          (1 / fctNc h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - fctWarpL1 h ε c)) *
+open FormalResearch.SignUncertainty.FctCompD
+
+theorem macPre (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4)
+    (hNcB : FctNcBoundsStmtK kind h) (hMain : FctWarpMainStmtK kind h) :
+    ∃ KL c₀ : ℝ, 0 ≤ KL ∧ 16 ≤ c₀ ∧ ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
+      |fctWarpL1K kind h ε c| ≤ KL * c ^ (-(2 / 3 : ℝ)) ∧ |fctWarpAlphaK kind h ε c| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 ∧
+      FctSym.physL1 (fctWarpT1K kind h) ε c = fctWarpL1K kind h ε c ∧ 0 < fctNcK kind h ε c ∧ 1 / fctNcK kind h ε c ≤ 2 ∧
+      (Real.log (π ^ 2 * ξ) ≠ fctWarpL1K kind h ε c →
+        warpMainNoRightDensityK kind h ε c ξ =
+          fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) *
             ((c ^ (1 / 3 : ℝ) / π) *
-              (warpPhaseIntegral K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (Real.log (π ^ 2 * ξ))).re)) := by
-  obtain ⟨c₂, hc₂8, hred⟩ := warpMainNoRight_eq_phaseIntegral hK4 h
-  obtain ⟨c₃, hc₃1, hNc⟩ := fctNcC_eq_fctNc hK4 h
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨KL, cL, -, hL1b⟩ := FctSym.physL1_le (fctWarpT1 h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
+              (warpPhaseIntegralK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (Real.log (π ^ 2 * ξ))).re)) := by
+  obtain ⟨c₂, hc₂8, hred⟩ := hMain
+  obtain ⟨c₃, hc₃1, hNc⟩ := hNcB
+  obtain ⟨Cz, cz, hz⟩ := fctWarpZeroK_of_solve kind h
+  obtain ⟨KL, cL, -, hL1b⟩ := FctSym.physL1_leK kind (fctWarpT1K kind h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
   have hSz : 0 < |Cz| + |KL| + 1 := by positivity
   obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 6 : ℝ)) (η := 1 / (|Cz| + |KL| + 1)) (by norm_num)
     (by positivity)
@@ -53,16 +57,16 @@ theorem macPre {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     rw [← Real.rpow_add hc0]; norm_num
   have hτc2 : (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
-  have hL1eq : FctSym.physL1 (fctWarpT1 h) ε c = fctWarpL1 h ε c := by
+  have hL1eq : FctSym.physL1 (fctWarpT1K kind h) ε c = fctWarpL1K kind h ε c := by
     unfold FctSym.physL1
-    exact physL1_fctWarpT1 h hc0
+    exact physL1_fctWarpT1K kind h hc0
   have hF12 := hM1 c hcM
-  have hL1b' : |fctWarpL1 h ε c| ≤ |KL| * c ^ (-(2 / 3 : ℝ)) := by
+  have hL1b' : |fctWarpL1K kind h ε c| ≤ |KL| * c ^ (-(2 / 3 : ℝ)) := by
     have := hL1b ε c hε hcL
     rw [hL1eq] at this
     refine this.trans ?_
     exact mul_le_mul_of_nonneg_right (le_abs_self _) (Real.rpow_nonneg hc0.le _)
-  have hα1 : |fctWarpAlpha h ε c| ≤ c ^ (-(1 / 2 : ℝ)) := by
+  have hα1 : |fctWarpAlphaK kind h ε c| ≤ c ^ (-(1 / 2 : ℝ)) := by
     have h1 := (hz ε c hε hcz).2
     refine h1.trans ?_
     rw [hc23]
@@ -73,8 +77,8 @@ theorem macPre {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     have h3 : |Cz| * (1 / (|Cz| + |KL| + 1)) ≤ 1 := by
       rw [← div_eq_mul_one_div, div_le_one hSz]; linarith only [abs_nonneg KL]
     nlinarith only [h3, hcq]
-  obtain ⟨-, hNc1, hNc2, -⟩ := hNc ε c hε (by linarith only [hc3, hc₃1])
-  have hNcpos : 0 < fctNc h ε c := by linarith only [hNc1]
+  obtain ⟨hNc1, hNc2⟩ := hNc ε c hε (by linarith only [hc3, hc₃1])
+  have hNcpos : 0 < fctNcK kind h ε c := by linarith only [hNc1]
   refine ⟨hL1b', by rw [hτc2]; exact hα1, hL1eq, hNcpos, ?_, fun hne => ?_⟩
   · rw [div_le_iff₀ hNcpos]; linarith only [hNc1]
   · exact (hred ε c ξ hε (by linarith only [hc2, hc₂8]) hξ hne)

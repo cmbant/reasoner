@@ -12,6 +12,9 @@ public import FormalResearch.SignUncertainty.FctWarpFarPhase
 public import FormalResearch.SignUncertainty.FctWarpFarReduce
 public import FormalResearch.SignUncertainty.FctWarpFarModelFourier
 public import FormalResearch.SignUncertainty.FctPhysicalBudgetConcrete
+public import FormalResearch.SignUncertainty.FctWarpZeroKSize
+public import FormalResearch.SignUncertainty.FctKernelBandStar
+public import FormalResearch.SignUncertainty.FctKernelCEBand
 
 /-!
 # Far band `fct:warp-asymp` (4): the phase integral `J_L`
@@ -37,32 +40,41 @@ open FormalResearch.SignUncertainty.FctMoment
 
 namespace FormalResearch.SignUncertainty
 
+open FormalResearch.SignUncertainty.FctCompD
+
 /-- Continuity of the half-line phase `τ ↦ Φ̃(τ; L₁, α) + (L - L₁) τ` on `(0, ∞)`. -/
-lemma farPhi_continuousOn {K4 ε c L1 α L : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
-    (hτ_le : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
-    ContinuousOn (fun τ : ℝ => concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) (Ioi 0) := by
-  have h1 := (concretePhiLambda_contDiffOn (lam := 1) (ε := ε) hK4 hc hτ_le).continuousOn
+lemma farPhi_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α L : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ_le : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) :
+    ContinuousOn (fun τ : ℝ => (concretePhiTildeK kind) K4 ε c τ (L1, α) + (L - L1) * τ) (Ioi 0) := by
+  have h1 := (concretePhiLambda_contDiffOnK kind (lam := 1) (ε := ε) hK4 hc hτ_le).continuousOn
   have h2 : ContinuousOn (fun τ : ℝ => (τ, (L1, α))) (Ioi 0) := (continuous_id.prodMk continuous_const).continuousOn
   have h3 := h1.comp h2 (fun τ hτ => ⟨hτ, mem_univ _⟩)
   exact h3.add (continuous_const.mul continuous_id).continuousOn
 
 
 set_option maxHeartbeats 1600000 in
+
+/-- Continuity of the half-line phase `τ ↦ Φ̃(τ; L₁, α) + (L - L₁) τ` on `(0, ∞)`. -/
+lemma farPhi_continuousOn {K4 ε c L1 α L : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+    (hτ_le : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) :
+    ContinuousOn (fun τ : ℝ => concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) (Ioi 0) :=
+  farPhi_continuousOnK StripKernelChoice.star hK4 hc hτ_le
+
 /-- **The far-band phase integral.** -/
-theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 1 / 4 * Real.log c ≤ L →
+theorem farCoreK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : (FctWarpSolveStmtK kind) K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {ε c L : ℝ}, kindEps kind ε → c₀ ≤ c → 1 / 4 * Real.log c ≤ L →
       (π ^ 2 / 12) * Real.sqrt (π / (c * (L - ctTheta1 ε / c))) - C * (c ^ (-(3 / 2 : ℝ)) * L⁻¹) ≤
-        (warpPhaseIntegral K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) L).re := by
-  obtain ⟨Kφ, cφ, hKφ0, hcφ16, hφ⟩ := farPhase_bounds 6
-  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := warpEdgeAmp_symbol 6
-  obtain ⟨Ce, ce, hCe0, hce64, hpt⟩ := farEnd_pointwise
-  obtain ⟨Ct, ct, hCt0, hct1, htail⟩ := farTail hK4 h
+        ((warpPhaseIntegralK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) L).re := by
+  obtain ⟨Kφ, cφ, hKφ0, hcφ16, hφ⟩ := (farPhase_boundsK kind) 6
+  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := (warpEdgeAmp_symbolK kind) 6
+  obtain ⟨Ce, ce, hCe0, hce64, hpt⟩ := (farEnd_pointwiseK kind)
+  obtain ⟨Ct, ct, hCt0, hct1, htail⟩ := (farTailK kind) hK4 h
   obtain ⟨Cs, hCs0, hcusp⟩ := cusp_halfline_estimate (K := Kφ) hKφ0
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨KL, cL, -, hL1b⟩ := FctSym.physL1_le (fctWarpT1 h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
+  obtain ⟨Cz, cz, hz⟩ := (fctWarpZeroK_of_solve kind) h
+  obtain ⟨KL, cL, -, hL1b⟩ := (FctSym.physL1_leK kind) ((fctWarpT1K kind) h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound
-  have hτD0 : 0 < (fct_comp_D_part1 StripKernelChoice.star).choose :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec.1
+  have hτD0 : 0 < (fct_comp_D_part1 kind).choose :=
+    (fct_comp_D_part1 kind).choose_spec.1
   have hK40 : 0 < K4 := by linarith only [hK4]
   have ev : ∀ {p η : ℝ}, 0 < p → 0 < η → ∀ᶠ c : ℝ in atTop, c ^ (-p) ≤ η := fun {p η} hp hη => by
     obtain ⟨c₀, -, hc₀⟩ := FctSym.exists_rpow_neg_le hp hη
@@ -70,7 +82,7 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   have hSz : 0 < |Cz| + |KL| + 1 := by positivity
   have hev : ∀ᶠ c : ℝ in atTop, (cφ ≤ c ∧ cA ≤ c ∧ ce ≤ c ∧ ct ≤ c ∧ cz ≤ c ∧ cL ≤ c ∧ 64 ≤ c ∧
         Real.exp 48 ≤ c ∧ |Kθ| + 1 ≤ c) ∧
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose ∧
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose ∧
       c ^ (-(1 / 2 : ℝ)) ≤ 1 / K4 ∧ c ^ (-(1 / 6 : ℝ)) ≤ 1 / (|Cz| + |KL| + 1) ∧
       c ^ (-(3 / 10 : ℝ)) ≤ 1 / 2 := by
     refine ((((eventually_ge_atTop cφ).and (eventually_ge_atTop cA)).and
@@ -100,8 +112,8 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     rw [← hτc2]
     calc K4 * c ^ (-(1 / 2 : ℝ)) ≤ K4 * (1 / K4) := mul_le_mul_of_nonneg_left F11 hK40.le
       _ = 1 := by field_simp
-  set L1 := fctWarpL1 h ε c with hL1def
-  set α := fctWarpAlpha h ε c with hαdef
+  set L1 := (fctWarpL1K kind) h ε c with hL1def
+  set α := (fctWarpAlphaK kind) h ε c with hαdef
   -- sizes of the zero pair
   have hc23 : c ^ (-(2 / 3 : ℝ)) = c ^ (-(1 / 2 : ℝ)) * c ^ (-(1 / 6 : ℝ)) := by
     rw [← Real.rpow_add hc0]; norm_num
@@ -119,10 +131,9 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     nlinarith only [h3, hcq]
   have hαb : |α| ≤ τ₁ ^ 2 := by rw [← hτc2]; exact hα1
   have hα2 : |α| ≤ 2 * τ₁ ^ 2 := by nlinarith only [hαb, sq_nonneg τ₁]
-  have hL1eq : L1 = physL1 (fctWarpT1 h) ε c := by
-    unfold physL1 fctWarpT1
-    rw [show π ^ 2 * (c / π ^ 2 * Real.exp (fctWarpL1 h ε c)) / c = Real.exp (fctWarpL1 h ε c) by
-      field_simp, Real.log_exp]
+  have hL1eq : L1 = physL1 ((fctWarpT1K kind) h) ε c := by
+    unfold physL1
+    rw [physL1_fctWarpT1K kind h hc0]
   have hL1sz : |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) := by
     have h1 := hL1b ε c hε F6
     rw [← hL1eq, hc23] at h1
@@ -166,16 +177,16 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   set T : ℝ := Real.exp (L / 4) with hTdef
   have hT1 : 1 ≤ T := Real.one_le_exp (by linarith only [hL12])
   -- the ingredients of the cusp estimate
-  obtain ⟨hΦcd, hΦeq, hΦlb, hΦbd⟩ := hφ (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hε F1 hτD hK4τ hα2 hL12
+  obtain ⟨hΦcd, hΦeq, hΦlb, hΦbd⟩ := hφ (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 (kindEps_disj kind hε) F1 hτD hK4τ hα2 hL12
   obtain ⟨haCd, haBd⟩ := hAmp (K4 := K4) (c := c) (L1 := L1) (α := α) hK4 F2 hτD hK4τ hL1sz hα2
-  have hΦc := farPhi_continuousOn (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hc0 hτD
+  have hΦc := farPhi_continuousOnK kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hc0 hτD
   have hend : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r →
-      ‖concreteEdgeAmp K4 c L1 α τ *
-            Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
+      ‖(concreteEdgeAmpK kind) K4 c L1 α τ *
+            Complex.exp (Complex.I * ((c * ((concretePhiTildeK kind) K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
           farModelAmp τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ))‖ ≤
         τ ^ (-(1 / 2 : ℝ)) * (Ce * (c * (2 * r) ^ 3 + (2 * r) ^ 2 + 2 * r / c)) := by
     intro τ hτ hτr
-    refine (hpt hK4 hε F3 hτD hK4τ hL1sz hαb τ hτ (hτr.trans h2r)).trans ?_
+    refine (hpt hK4 (kindEps_disj kind hε) F3 hτD hK4τ hL1sz hαb τ hτ (hτr.trans h2r)).trans ?_
     apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg hτ.le _)
     apply mul_le_mul_of_nonneg_left _ hCe0
     have : τ ^ 3 ≤ (2 * r) ^ 3 := pow_le_pow_left₀ hτ.le hτr 3
@@ -183,12 +194,12 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     have : τ / c ≤ 2 * r / c := div_le_div_of_nonneg_right hτr hc0.le
     have : c * τ ^ 3 ≤ c * (2 * r) ^ 3 := mul_le_mul_of_nonneg_left (by assumption) hc0.le
     linarith
-  have htl : ∫ τ in Ioi T, ‖concreteEdgeAmp K4 c L1 α τ‖ ≤ Ct * Real.exp (-T) := htail hε F4 T hT1
+  have htl : ∫ τ in Ioi T, ‖(concreteEdgeAmpK kind) K4 c L1 α τ‖ ≤ Ct * Real.exp (-T) := htail hε F4 T hT1
   have hLpos : 0 < L := by linarith only [hL12]
   have hcus := hcusp (c := c) (u := u) (u' := L) (r := r) (T := T) (A := A)
     (Ke := Ce * (c * (2 * r) ^ 3 + (2 * r) ^ 2 + 2 * r / c)) (Et := Ct * Real.exp (-T))
-    (a := concreteEdgeAmp K4 c L1 α)
-    (Φ := fun τ => concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) (Φh := farPhat K4 ε c L1 α L T)
+    (a := (concreteEdgeAmpK kind) K4 c L1 α)
+    (Φ := fun τ => (concretePhiTildeK kind) K4 ε c τ (L1, α) + (L - L1) * τ) (Φh := (farPhatK kind) K4 ε c L1 α L T)
     hc0 hu0 hLpos hr0 hr1 (by positivity) hA0 (by positivity) haCd haBd hΦc
     (hΦcd.mono fun τ hτ => (abs_pos.mp (hr0.trans hτ)))
     (fun τ hτ => by
@@ -208,16 +219,16 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     rw [mul_assoc]
   rw [hN] at hcus
   -- the phase integral as `e^{-iπ/4}` times the oscillatory integral
-  set P : ℂ := ∫ τ in Ioi (0 : ℝ), concreteEdgeAmp K4 c L1 α τ *
-    Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) with hP
+  set P : ℂ := ∫ τ in Ioi (0 : ℝ), (concreteEdgeAmpK kind) K4 c L1 α τ *
+    Complex.exp (Complex.I * ((c * ((concretePhiTildeK kind) K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) with hP
   set N : ℂ := ∫ τ in Ioi (0 : ℝ), farModelAmp τ * Complex.exp (Complex.I * (((c * u) * τ : ℝ) : ℂ)) with hNdef
-  have hJ : warpPhaseIntegral K4 ε c L1 α L = Complex.exp (-(Complex.I * ((π / 4 : ℝ) : ℂ))) * P := by
-    unfold warpPhaseIntegral
+  have hJ : (warpPhaseIntegralK kind) K4 ε c L1 α L = Complex.exp (-(Complex.I * ((π / 4 : ℝ) : ℂ))) * P := by
+    unfold warpPhaseIntegralK
     rw [hP, ← integral_const_mul]
     refine setIntegral_congr_fun measurableSet_Ioi fun τ _ => ?_
-    rw [show Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) =
+    rw [show Complex.exp (Complex.I * ((c * ((concretePhiTildeK kind) K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) =
       Complex.exp (-(Complex.I * ((π / 4 : ℝ) : ℂ))) *
-        Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) by
+        Complex.exp (Complex.I * ((c * ((concretePhiTildeK kind) K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) by
       rw [← Complex.exp_add]; congr 1; push_cast; ring]
     ring
   set M0 : ℂ := ((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) * (Real.sqrt (π / (c * u)) : ℂ)) with hM0
@@ -226,7 +237,7 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     have hne : Complex.exp (Complex.I * ((π / 4 : ℝ) : ℂ)) ≠ 0 := Complex.exp_ne_zero _
     push_cast
     field_simp
-  have hdec : warpPhaseIntegral K4 ε c L1 α L =
+  have hdec : (warpPhaseIntegralK kind) K4 ε c L1 α L =
       (((π ^ 2 / 12) * Real.sqrt (π / (c * u)) : ℝ) : ℂ) +
         Complex.exp (-(Complex.I * ((π / 4 : ℝ) : ℂ))) * ((N - M0) + (P - N)) := by
     rw [hJ, ← hM0e]; ring
@@ -235,7 +246,7 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   have hre : (((π ^ 2 / 12) * Real.sqrt (π / (c * u)) : ℝ) : ℂ).re = (π ^ 2 / 12) * Real.sqrt (π / (c * u)) :=
     Complex.ofReal_re _
   have hRe : (π ^ 2 / 12) * Real.sqrt (π / (c * u)) - ‖(N - M0) + (P - N)‖ ≤
-      (warpPhaseIntegral K4 ε c L1 α L).re := by
+      ((warpPhaseIntegralK kind) K4 ε c L1 α L).re := by
     rw [hdec, Complex.add_re, hre]
     have := Complex.abs_re_le_norm (Complex.exp (-(Complex.I * ((π / 4 : ℝ) : ℂ))) * ((N - M0) + (P - N)))
     rw [norm_mul, hunit, one_mul] at this
@@ -269,11 +280,20 @@ theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     refine (norm_add_le _ _).trans ?_
     rw [hC]; nlinarith only [hδ, hΔ]
   have hfinal : (π ^ 2 / 12) * Real.sqrt (π / (c * u)) - C * (c ^ (-(3 / 2 : ℝ)) * L⁻¹) ≤
-      (warpPhaseIntegral K4 ε c L1 α L).re := by linarith only [hRe, hsum]
+      ((warpPhaseIntegralK kind) K4 ε c L1 α L).re := by linarith only [hRe, hsum]
   exact hfinal
+
+
+
+/-- **The far-band phase integral.** -/
+theorem farCore {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 1 / 4 * Real.log c ≤ L →
+      (π ^ 2 / 12) * Real.sqrt (π / (c * (L - ctTheta1 ε / c))) - C * (c ^ (-(3 / 2 : ℝ)) * L⁻¹) ≤
+        (warpPhaseIntegral K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) L).re :=
+  farCoreK StripKernelChoice.star hK4 h
+
 
 /-- info: 'FormalResearch.SignUncertainty.farCore' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms farCore
-
 end FormalResearch.SignUncertainty

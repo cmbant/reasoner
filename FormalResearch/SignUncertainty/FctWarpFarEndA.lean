@@ -7,6 +7,8 @@ module
 public import FormalResearch.SignUncertainty.FctWarpFarAmp
 public import FormalResearch.SignUncertainty.CtOuterTheta3
 public import FormalResearch.SignUncertainty.FctTau0Global
+public import FormalResearch.SignUncertainty.FctWarpOuterAmpK
+public import FormalResearch.SignUncertainty.FctKernelRho
 public import FormalResearch.Asymptotics.BinetRemainder
 
 /-!
@@ -240,5 +242,41 @@ lemma farEnd_W : ∃ M : ℝ, 0 ≤ M ∧ ∀ τ : ℝ, 0 < τ → τ < 1 / 8 �
     rw [hW, ← mul_assoc, ← Real.rpow_add hτ]; norm_num
   rw [hmul, ← warpG_zero]
   exact hmain τ (by rw [abs_of_pos hτ]; exact hτ8)
+
+
+/-- `|τ^{1/2} W_kind(τ) - π²/12| ≤ M τ²` for `0 < τ < 1/8`, for both kernels: `W_CE = W_* ρ` (`warpAmpScalK_ce_eq`) and
+`ρ - 1 = O(τ²)` (`rhoCE_abs_sub_one_le`), so `|τ^{1/2} W_CE - π²/12| ≤ (M + π⁴/48) τ²`. The star case is `farEnd_W`. -/
+lemma farEnd_WK (kind : StripKernelChoice) : ∃ M : ℝ, 0 ≤ M ∧ ∀ τ : ℝ, 0 < τ → τ < 1 / 8 →
+    |τ ^ (1 / 2 : ℝ) * warpAmpScalK kind τ - π ^ 2 / 12| ≤ M * τ ^ 2 := by
+  obtain ⟨M, hM0, hM⟩ := farEnd_W
+  cases kind with
+  | star => exact ⟨M, hM0, fun τ h1 h2 => by rw [warpAmpScalK_star]; exact hM τ h1 h2⟩
+  | ce =>
+    refine ⟨M + π ^ 4 / 48, by positivity, fun τ h1 h2 => ?_⟩
+    rw [warpAmpScalK_ce_eq h1]
+    have hA := hM τ h1 h2
+    have hr := rhoCE_abs_sub_one_le τ
+    have hr1 := rhoCE_abs_le_one τ
+    have key : τ ^ (1 / 2 : ℝ) * (warpAmpScal τ * rhoCE τ) - π ^ 2 / 12 =
+        rhoCE τ * (τ ^ (1 / 2 : ℝ) * warpAmpScal τ - π ^ 2 / 12) +
+          (rhoCE τ - 1) * (π ^ 2 / 12) := by ring
+    rw [key]
+    have hB : |(rhoCE τ - 1) * (π ^ 2 / 12)| ≤ π ^ 2 * τ ^ 2 / 4 * (π ^ 2 / 12) := by
+      rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < π ^ 2 / 12)]
+      exact mul_le_mul_of_nonneg_right hr (by positivity)
+    have hC : |rhoCE τ * (τ ^ (1 / 2 : ℝ) * warpAmpScal τ - π ^ 2 / 12)| ≤ M * τ ^ 2 := by
+      rw [abs_mul]
+      calc |rhoCE τ| * |τ ^ (1 / 2 : ℝ) * warpAmpScal τ - π ^ 2 / 12|
+          ≤ 1 * (M * τ ^ 2) := mul_le_mul hr1 hA (abs_nonneg _) zero_le_one
+        _ = M * τ ^ 2 := one_mul _
+    calc |rhoCE τ * (τ ^ (1 / 2 : ℝ) * warpAmpScal τ - π ^ 2 / 12) + (rhoCE τ - 1) * (π ^ 2 / 12)|
+        ≤ |rhoCE τ * (τ ^ (1 / 2 : ℝ) * warpAmpScal τ - π ^ 2 / 12)| +
+          |(rhoCE τ - 1) * (π ^ 2 / 12)| := abs_add_le _ _
+      _ ≤ M * τ ^ 2 + π ^ 2 * τ ^ 2 / 4 * (π ^ 2 / 12) := add_le_add hC hB
+      _ = (M + π ^ 4 / 48) * τ ^ 2 := by ring
+
+/-- info: 'FormalResearch.SignUncertainty.farEnd_WK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms farEnd_WK
 
 end FormalResearch.SignUncertainty

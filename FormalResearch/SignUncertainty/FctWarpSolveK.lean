@@ -83,7 +83,7 @@ private lemma clmFromCols_norm_le {E : Type*} [NormedAddCommGroup E] [NormedSpac
         (mul_le_mul_of_nonneg_right h2 (norm_nonneg _))
     _ = (‖v₁‖ + ‖v₂‖) * ‖h‖ := by ring
 
-private lemma hasFDerivAt_of_continuousAt_partialsK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {f : ℝ × ℝ → ℂ} {dL dA : ℝ × ℝ → ℂ} {p₀ : ℝ × ℝ}
+private lemma hasFDerivAt_of_continuousAt_partialsK (kind : StripKernelChoice) [KernelBandFacts kind] {f : ℝ × ℝ → ℂ} {dL dA : ℝ × ℝ → ℂ} {p₀ : ℝ × ℝ}
     (hL : ∀ x y : ℝ, HasDerivAt (fun s : ℝ => f (s, y)) (dL (x, y)) x)
     (hA : ∀ x y : ℝ, HasDerivAt (fun t : ℝ => f (x, t)) (dA (x, y)) y)
     (hcL : ContinuousAt dL p₀) (hcA : ContinuousAt dA p₀) :
@@ -163,7 +163,7 @@ private lemma hasFDerivAt_of_continuousAt_partialsK (kind : StripKernelChoice) [
 
 /-! ### 2. Continuity of `(fctWarpIK kind)` partial derivatives and total `HasFDerivAt` -/
 
-private lemma fctWarpIntegrand_continuous_paramK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
+private lemma fctWarpIntegrand_continuous_paramK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose)
     {τ : ℝ} (_hτ : 0 < τ) :
     Continuous (fun p : ℝ × ℝ => (fctWarpIntegrandK kind) K4 ε c p.1 p.2 τ) := by
@@ -197,7 +197,7 @@ private lemma fctWarpIntegrand_continuous_paramK (kind : StripKernelChoice) [∀
   exact hm.mul (((continuous_const.add ((Complex.continuous_ofReal.comp continuous_fst).mul continuous_const)).mul hD).mul
     continuous_const)
 
-private lemma hasFDerivAt_fctWarpIK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : kindEps kind ε) (hc1 : 1 ≤ c)
+private lemma hasFDerivAt_fctWarpIK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : kindEps kind ε) (hc1 : 1 ≤ c)
     (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (p₀ : ℝ × ℝ) :
     HasFDerivAt (fun p : ℝ × ℝ => (fctWarpIK kind) K4 ε c p.1 p.2)
       (clmFromCols
@@ -340,7 +340,7 @@ private noncomputable def invChartDerivEquiv (uL uA lam : ℝ) (huL : uL ≠ 0) 
         smul_eq_mul, clmFromCols_apply, Prod.smul_mk, Prod.mk_add_mk, mul_zero]
       ext <;> dsimp only <;> field_simp [huL, hlam] <;> ring)
 
-private lemma fctChart_inv_hasFDerivAtK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε c : ℝ} (W : (FctWarpChartDataK kind) K4 ε c)
+private lemma fctChart_inv_hasFDerivAtK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c : ℝ} (W : (FctWarpChartDataK kind) K4 ε c)
     (hc0 : 0 < c) {y : ℝ × ℝ}
     (hy : (airyZero 1, (0 : ℝ)) + y ∈
       fctChart (fctKappa c) (c ^ (-(2 / 3 : ℝ))) ((concretePhiTildeK kind) K4 ε c) (concreteTau0 ε c W.S) ''
@@ -400,7 +400,7 @@ private lemma fctChart_inv_hasFDerivAtK (kind : StripKernelChoice) [∀ ε : ℝ
 
 /-! ### 4. Uniform `uAlpha` bound on admissible box -/
 
-private lemma concrete_uAlpha_boundK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
+private lemma concrete_uAlpha_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
     ∃ C_uA : ℝ, 0 ≤ C_uA ∧
       ∀ {c : ℝ} {W : (FctWarpChartDataK kind) K4 ε c} {p : ℝ × ℝ},
         100 ≤ c →
@@ -524,7 +524,7 @@ private noncomputable def warpNK (kind : StripKernelChoice) (K4 ε c : ℝ) (W :
       ((airyZero 1, (0 : ℝ)) + y)) -
   warpMEquiv y
 
-private lemma warpN_deriv_boundK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε c : ℝ} (C_DL C_DA C_uA : ℝ)
+private lemma warpN_deriv_boundK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c : ℝ} (C_DL C_DA C_uA : ℝ)
     (hK4 : 1 ≤ K4) (hε : kindEps kind ε) (hc100 : 100 ≤ c)
     (hc_tauLim : c ^ (-(1 / 4 : ℝ)) ≤ (pbTauLimK kind))
     (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose)
@@ -691,7 +691,7 @@ private lemma warpN_deriv_boundK (kind : StripKernelChoice) [∀ ε : ℝ, Kerne
   exact ⟨D_N, hN_fd.hasFDerivWithinAt, hDN_norm⟩
 
 /-- **Unconditional `fct:warp-asymp` (1)** (Paper I, Proposition `fct:warp-asymp` (1)). -/
-theorem fctWarpSolve_uncondK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 : ℝ} (hK4 : 1 ≤ K4) : (FctWarpSolveStmtK kind) K4 := by
+theorem fctWarpSolve_uncondK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) : (FctWarpSolveStmtK kind) K4 := by
   obtain ⟨C_ctr, c_ctr, hCctr0, _, hcenter⟩ := (fctWarpFJ_centerK kind) hK4
   obtain ⟨C_R1, c_R1, hCR1, hcR1_b, hres1⟩ := fctWarpI_zero_residualK kind (K4 := K4) (ε := 1) hK4
   obtain ⟨C_Rm1, c_Rm1, hCRm1, hcRm1_b, hresm1⟩ := fctWarpI_zero_residualK kind (K4 := K4) (ε := -1) hK4

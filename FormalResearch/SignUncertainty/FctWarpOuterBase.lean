@@ -45,20 +45,6 @@ lemma one_le_edgeW_inv {τ : ℝ} (hτ : τ ≠ 0) (k : ℕ) :
   rw [zpow_neg, zpow_natCast]
   exact (one_le_inv₀ (pow_pos hw0 k)).mpr (pow_le_one₀ hw0.le hw1)
 
-lemma abs_inv_le_edgeW_inv {τ : ℝ} (hτ : τ ≠ 0) (k : ℕ) :
-    |τ| ^ (-(k : ℤ)) ≤ edgeW τ ^ (-(k : ℤ)) := by
-  have hw0 : 0 < edgeW τ := edgeW_pos hτ
-  have ha0 : 0 < |τ| := abs_pos.mpr hτ
-  have hle : edgeW τ ≤ |τ| := edgeW_le_abs τ
-  rw [zpow_neg, zpow_natCast, zpow_neg, zpow_natCast]
-  exact inv_anti₀ (pow_pos hw0 k) (pow_le_pow_left₀ hw0.le hle k)
-
-lemma edgeW_zpow_mul {τ : ℝ} (hτ : τ ≠ 0) (a b : ℕ) :
-    edgeW τ ^ (-(a : ℤ)) * edgeW τ ^ (-(b : ℤ)) = edgeW τ ^ (-((a + b : ℕ) : ℤ)) := by
-  have hw0 : 0 < edgeW τ := edgeW_pos hτ
-  rw [← zpow_add₀ hw0.ne']
-  congr 1; omega
-
 lemma iteratedDeriv_mul_edgeW {S : Set ℝ} (hS : IsOpen S) (hS0 : ∀ τ ∈ S, τ ≠ 0)
     {n : ℕ} {f g : ℝ → ℂ} {wf wg : ℝ → ℝ} {Cf Cg : ℕ → ℝ}
     (hf_cd : ContDiffOn ℝ n f S) (hg_cd : ContDiffOn ℝ n g S)

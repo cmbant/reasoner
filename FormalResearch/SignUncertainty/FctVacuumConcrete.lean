@@ -34,6 +34,14 @@ namespace FormalResearch.SignUncertainty.FctSym
 open FormalResearch.CohnElkies FormalResearch.SignUncertainty FormalResearch.SignUncertainty.FctCompD
   FormalResearch.SignUncertainty.FctPhiKill FormalResearch.SignUncertainty.FctMoment
 
+/-- `C_fl(H_0) ≤ 0` (`C_fl(H_*) = 0`, `C_fl(H_CE) = -(π/2) α_osc`). -/
+lemma stripCfl_nonpos (kind : StripKernelChoice) : stripCfl kind ≤ 0 := by
+  cases kind
+  · exact le_rfl
+  · show -(π / 2) * uctAlphaOsc ≤ 0
+    have := uctAlphaOsc_nonneg
+    nlinarith [Real.pi_pos]
+
 /-- **`VacDisp` for the concrete datum.**  For every `K4 ≥ 1` there is `K ≥ 1` such that, for `c`, `α`, `τ₁ = c^{-1/4} ≤ τ₀`, `a³ = τ₁`, and any `K'`
 dominating the size bounds `|s| ≤ K' a¹²`, `|L₁| ≤ K' a⁸`, `|α| ≤ K' a⁸` and `VacPointwise K' a (m τ₁) (vacP …)`, the structure
 `VacDisp (max K K') a₀ a₁ a (m τ₁) s L₁ α C_fl f.p.₁ (vacP …) (vacPhi a)` holds. -/
@@ -88,12 +96,7 @@ theorem vacDisp_concrete (kind : StripKernelChoice) :
   have hVP := V.mono hK'K (uctM_pos hτ₁).le
   have e3 : τ₁ ^ 3 = a ^ 9 := by rw [← ha3]; ring
   have hτ2a : τ₁ ^ 2 = a ^ 6 := by rw [← ha3]; ring
-  have hCfl : stripCfl kind ≤ 0 := by
-    cases kind
-    · exact le_rfl
-    · show -(π / 2) * uctAlphaOsc ≤ 0
-      have := uctAlphaOsc_nonneg
-      nlinarith [Real.pi_pos]
+  have hCfl : stripCfl kind ≤ 0 := stripCfl_nonpos kind
   have hz : ∀ {x y : ℝ}, 0 ≤ y → x ≤ C2 * y → x ≤ KK * y := fun hy h => kmono hy h hC2K
   refine ⟨hKK1, hcm, hcmK, hCuK, hflK, ha, ha1, ?_, ?_, kmono (by positivity) hs hK'K, kmono (by positivity) hL1 hK'K,
     kmono (by positivity) hα hK'K, hVP.hPm, hVP.hP0, hVP.hDin, hVP.hDmid, hVP.hDfar, hDint, hCfl, ?_, ?_, hI0K, ?_, ?_, ?_⟩
@@ -112,13 +115,13 @@ theorem vacDisp_concrete (kind : StripKernelChoice) :
     rw [zpow_neg_one, hinv, e]
   · exact kmono (by positivity) hcancel hCCK
 
-/-- **`hvac` for the concrete datum** (`fct:physical-budget` parts (a)-(d)): the uniform vacuum integral
-`∫ χ(L/3δ_L) γ(L̃)(O − F) dL ≤ A c^{-3/4}` for `O = I_osc^{warp}` built from the concrete datum `P = vacP` (`δ_L = m(c^{-1/4})`,
+/-- **`hvac` for the concrete datum, two-sided** (`fct:physical-budget` parts (a)-(d)): the uniform vacuum integral
+`|∫ χ(L/3δ_L) γ(L̃)(O − F) dL - C_fl(H_0)| ≤ A c^{-3/4}` for `O = I_osc^{warp}` built from the concrete datum `P = vacP` (`δ_L = m(c^{-1/4})`,
 `Φ = φ_kill(iτ₀(·); c^{-1/12})`, `C_fl = stripCfl`, `I₀ = stripFp1`), with the `fct:comp-D` (2) displays `(fct:cos-pen)`, `(fct:bump-1L)`, `(fct:bump-2L)`
 and the finite-part cancellation of `fct:phikill` (3) now *proved* (not part of the hypotheses).  The hypotheses left are the size bounds of the
 datum `(s, L₁, α)` (`hsize`) and the definition of `O` on the support of the cutoff (`hO`); the pointwise facts `VacPointwise` (pointwise `(fct:Dstar-inner)`
 bounds, `P ≥ 0`, measurability) are now proved (`vacPointwise_concrete`). -/
-theorem vacuum_integral_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4)
+theorem vacuum_integral_concrete_two {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4)
     (sf L1f αf : ℝ → ℝ → ℝ) (Of : ℝ → ℝ → ℝ → ℝ)
     (hO : ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∀ x : ℝ, 3 / 2 * uctM (c ^ (-(1 / 4 : ℝ))) ≤ x →
       Of ε c x = physOsc (vacP kind K4 c (αf ε c) (c ^ (-(1 / 4 : ℝ)))) (vacPhi (c ^ (-(1 / 12 : ℝ)))) (sf ε c) (L1f ε c) x)
@@ -127,8 +130,8 @@ theorem vacuum_integral_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : 
         |αf ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 8)
     :
     ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
-      (∫ x, χ (x / (3 * uctM (c ^ (-(1 / 4 : ℝ))))) * physGamma c (sf ε c) x *
-        (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤ A * c ^ (-(3 / 4 : ℝ)) := by
+      |(∫ x, χ (x / (3 * uctM (c ^ (-(1 / 4 : ℝ))))) * physGamma c (sf ε c) x *
+        (Of ε c x - physF (sf ε c) (L1f ε c) x)) - stripCfl kind| ≤ A * c ^ (-(3 / 4 : ℝ)) := by
   obtain ⟨τ₀, hτ₀, hτ₀100, a0, a1, ha0, hK⟩ := vacDisp_concrete kind
   obtain ⟨K, hK1, hKd⟩ := hK K4 hK4
   obtain ⟨Ks, cs, hs⟩ := hsize
@@ -140,7 +143,7 @@ theorem vacuum_integral_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : 
   have hM1 : 1 ≤ M := le_max_right _ _
   have hK'M : K' ≤ M := le_max_left _ _
   have hM0 : 0 < M := by linarith
-  refine vacuum_integral_fieldK hχ kind (fun _ c => uctM (c ^ (-(1 / 4 : ℝ)))) sf L1f Of
+  refine vacuum_integral_fieldK_two hχ kind (fun _ c => uctM (c ^ (-(1 / 4 : ℝ)))) sf L1f Of
     (fun ε c => vacP kind K4 c (αf ε c) (c ^ (-(1 / 4 : ℝ)))) αf (fun _ _ => stripCfl kind) (fun _ _ => stripFp1 kind) hO
     ⟨max K K', a0, a1, max (max cs (τp⁻¹ ^ 4)) (max (τ₀⁻¹ ^ 4) (M ^ 6)), fun ε c hε hc => ?_⟩
   have hcs : cs ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans hc
@@ -191,6 +194,25 @@ theorem vacuum_integral_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : 
 /-- info: 'FormalResearch.SignUncertainty.FctSym.vacDisp_concrete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms vacDisp_concrete
+
+/-- **`hvac` for the concrete datum** (one-sided form of `vacuum_integral_concrete_two`, `C_fl ≤ 0`):
+`∫ χ(L/3δ_L) γ(L̃)(O − F) dL ≤ A c^{-3/4}`. -/
+theorem vacuum_integral_concrete {χ : ℝ → ℝ} (hχ : IsCutoff χ) (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (sf L1f αf : ℝ → ℝ → ℝ) (Of : ℝ → ℝ → ℝ → ℝ)
+    (hO : ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∀ x : ℝ, 3 / 2 * uctM (c ^ (-(1 / 4 : ℝ))) ≤ x →
+      Of ε c x = physOsc (vacP kind K4 c (αf ε c) (c ^ (-(1 / 4 : ℝ)))) (vacPhi (c ^ (-(1 / 12 : ℝ)))) (sf ε c) (L1f ε c) x)
+    (hsize : ∃ K c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      |sf ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 12 ∧ |L1f ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 8 ∧
+        |αf ε c| ≤ K * (c ^ (-(1 / 12 : ℝ))) ^ 8) :
+    ∃ A c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
+      (∫ x, χ (x / (3 * uctM (c ^ (-(1 / 4 : ℝ))))) * physGamma c (sf ε c) x *
+        (Of ε c x - physF (sf ε c) (L1f ε c) x)) ≤ A * c ^ (-(3 / 4 : ℝ)) := by
+  obtain ⟨A, c₀, h⟩ := vacuum_integral_concrete_two hχ kind hK4 sf L1f αf Of hO hsize
+  exact ⟨A, c₀, fun ε c hε hc => by linarith [(abs_le.mp (h ε c hε hc)).2, stripCfl_nonpos kind]⟩
+
+/-- info: 'FormalResearch.SignUncertainty.FctSym.vacuum_integral_concrete_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms vacuum_integral_concrete_two
 
 /-- info: 'FormalResearch.SignUncertainty.FctSym.vacuum_integral_concrete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -36,30 +36,22 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    `P5(c-1) - P5phys c` is `O(1/c)` by mean-value bounds, `remainder_bound`); (e) the stale "open" docstrings of `UpperMainInputs.lean`
    and the `E4cAll` row of `FIVEU_DESIGN.md` are reworded. `thm:spinless-expansion` and `cts:lower-main` move partial -> done.
    Not done: the optional factoring of the strictly feasible witness out of `sharp_upper_of_family` (a refactor, no statement changes).
-1. **`sd:R` concentration clause (S).** Third review (source-checked against the declarations, no build). All inputs are in Lean;
-   state the clause in `Spin/SpinDAssembly` after `spinDR` (the TeX proof is already in `spinning_dual.tex`). With `n = c - 1`,
-   `prob = virasoroProblem`, `eta = T_V(n) - tau`:
-   (i) `spinDR`'s marginal `toRadAdmissible` is an `AdmissibleCrossingMeasure prob` carried by `Ici tau`, so `eta >= 0` by maximality
-   of `T_V` (name the lemma: `T_V_le_constrainedThreshold`, `theorem_fwC_le_T_V` and the `T_weak_le_T_V` family are candidates; not
-   located as a one-line `tau <= T_V` statement), and `eta = o(n^{1/3})` from the gap premise and `T_V <= T_* + O(1)`
-   (`RampedFinal` `T_V c' <= rampedTstar P c' + 1`). No exponential smallness of `eta` and no uniform `B_j` are needed.
-   (ii) *First cluster:* `Duality/Primal/OneLevelMass.one_level_near_opt_first_moment` (any `0 < r < |a_1 - a_2|`, only
-   `0 <= eta`, `eta/n^{1/3} -> 0`, support in `Ici (T_V - eta)`) bounds `int max(t - T_V, 0) * spectralWeight` over the window by
-   `C_r * eta`; on the support `(t - T_V)_- <= eta`, so the window integral of `|t - T_V|` is `<= (C_r + mass) * eta`; divide by the
-   window mass (vague limit `Ai'(a_1)^{-2} > 0`, endpoints off the nodes).
-   (iii) *Later clusters:* take `tStar` from `Duality/Primal/OneLevelClusters.one_level_clusters` (`K` large enough; its
-   `tStar_tend` clause and the "every weak extremal vanishes to order 2 at `tStar k` for `k >= 1`" clause are exactly
-   `htStar_tend`/`htStar_zero` of `Mixtures/HBClustersFW.gt_hb_mass_second_moment_fixedWeight`), with `D = ShellHBData.airy`,
-   empty prescribed set (`hbPrescribedSet_airy_eq_empty`, `constrainedThreshold_empty`, so the constrained threshold is `T_V`), `hs`
-   vacuous, `airyNode` as node enumeration, `r` isolating the node. Divide the weighted second moment by the limiting cluster mass.
-   The common-node centre `tStar` cannot be replaced by the leading Airy position (error `o(n^{1/3})` is too large for an
-   `O(n^{1/3} eta)` second moment).
-   (iv) *Rates:* at the continuous-spin optimum S4 gives `tau >= T_* - C log n` and the scalar upper bound `T_V <= T_* + O(1)`, so
-   `eta = O(log n)`; the first displacement is `O(log n)` and later root-mean-square displacements `O(n^{1/6} sqrt(log n))`. For
-   merely near-optimal spinning sequences the bounds are `O(eta)` and `O(n^{1/3} eta)`.
-   Check (the only unverified points): `HermiteBiehlerData.airy` versus `shellHBToHermiteBiehlerData ShellHBData.airy` in the
-   `one_level_clusters` -> `gt_hb_mass_second_moment_fixedWeight` hand-over, and the window-to-`Ici` measure conversions. Estimate
-   200-400 lines; no new analytic lemma.
+1. **`sd:R` concentration clause (done; `Spin/SpinDRConc.lean`, `Spin/SpinDRConcRates.lean`; `sd:R` itself stays partial).** Variable `n = c - 1`
+   (`SpinMarginalData.cp`), `eta = T_V(n) - tau` (`SpinMarginalData.eta`), marginal `S.rad j` = `toRadAdmissible`, window `{t > 0 : |u(t) - a| <= r}`
+   with `2 r` at most the distance to the other nodes, normalisation by the window mass of `spectralMeasure` (`clusterMean`, the weighted
+   measure `spectralWeight * nu` of `dsl:hb-mass`). Route as planned, with one simplification: the later clusters use `hb_mass_second_moment` with
+   `HermiteBiehlerData.airy` and `airyHbClusterData` directly (as `one_level_near_opt_first_moment` does), so the `ShellHBData.airy` hand-over
+   was not needed. Statements: `eta_nonneg` (`le_constrainedThreshold_of_crossingMeasure` at the empty set, `constrainedThreshold_empty`;
+   holds for every `j`, no gap premise), `eta_littleO` (Gap and `virasoro_corollary_E1_unconditional`), `first_cluster` (normalised mass
+   `>= m > 0`, mean `|t - T_V| <= C eta`; scalar form `first_cluster_core` for any vaguely Airy sequence), `later_cluster` (every `k >= 1`;
+   centre `tStar` = the common node of `one_level_clusters`, independent of the measures, mean `(t - tStar)^2 <= C n^{1/3} eta`; scalar form
+   `later_cluster_core` uniform in the measure), `first_cluster_log`, `later_cluster_log` (hypothesis `LogGap`: `tau >= T_* - C_- log n`),
+   and `sdR_concentration_at_optimum` (`Spin/SpinDRConcRates`: `optimum_logGap` from `spinS4` gives `tau_max(Omega_L) >= T_* - C_- log n`; for
+   any measures carried by `Omega_L(tau_max)`: first displacement `O(log n)`, later second moments `O(n^{1/3} log n)`, rms `O(n^{1/6} sqrt(log n))`).
+   Not covered, so `sd:R` stays partial: "every conclusion of `sr:cor` holds for the marginals" (`sr:cor` is itself partial; `SigmaConclusion`
+   is what `spinDR` gives), and the near-optimality premise paragraph (`liminf (tau_j - T^B_Omega)/n^{1/3} >= 0` for closed swap-invariant
+   `Omega_j` containing the quadrant or the integer-spin cone: the cone inclusion and `isl:main` are not in Lean; Lean takes (Gap) as the premise,
+   and the rates only at `tau_j = tau_max(Omega_L)`).
 2. **PM-5 assembly (partly done; `Mixtures/PmixMain.lean`, 2026-12-02).** Assembled and compiled, each as a packaging
    theorem with its paper label, scope and Lean-vs-TeX differences in its docstring: Theorem PM (1) `pmix_main_1_two_sided`,
    `pmix_main_1_levels`, and the liminf `pmix_main_1_liminf` (conditional on its component hypothesis `hcomp`, that is FIVE-W
@@ -79,7 +71,12 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    vacuum slack `C_vac > 0` (`ftlfw_hb_commonSource_slack` exists for `CommonSource`, not for mixtures).
 
 3. **INT-7 `int:cont-spin` (done; Lean `Spin/SpinContMain`, `Spin/SpinContSwap`).** The statement is proved, with the integer lower bound, attainment, the integer-real comparison and the five-term upper chain unconditional (`int_cont_spin`, constants `C_4 = C_- + 2` from `s4:S4`), and the swap-invariant lower bound (`int_cont_spin_swap`). Construction: `shell_inv_agg` on `spinShellSetup` with the aggregated step `spinShellSetup_aggStep` (the six draft modules `Spin/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean`, compiled and guarded; the asymptotic hypothesis is discharged by `spinCont_shell_asymp`); `spin_int_measure` (`Spin/SpinContMeasure`) gives an integer-counting measure in the `t`-plane, supported in `staircaseT`, with the crossing identity; `isIntegerCounting_tsum_atoms` (`Spin/SpinContIntSum`) makes the countable sum integer counting; `spin_swap_symmetrize` (`Spin/SpinContSwap`) gives the swap clause from the source-one-half construction (`kappa = 1/2`). The only cos2d input is the existence form of `cos2d_repair`, which is all the proof uses; the operator form stays unstated.
-4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** The one headline consumer of FIVE-W is `pmix:liminf`, and
+4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** *In progress (mesoscopic-circle route, proposal (a)):* `GeneralWeight/` on `master` has A1 `nearThreshold_psiTilde_c1`,
+   `generalWeight_nodes_lower` and A3 `mesoscopic_good_circle` (proved, any `FixedWeightProblem`), and the assembly A9
+   `generalWeight_T_weak_c0_lower_of_inputs` / `pmix_liminf_of_mesoscopic_inputs` under three named inputs: `LowerChart (c0StarOf ...)` (A2,
+   by parameterising `LowerChartMain` over `GoutWA`), `MesoscopicCombinedInput` (A4-A7) and `MesoscopicBoasInput` (A8), both restricted to
+   thresholds `T <= virasoroDeltaChart c (a_1 - delta_*)`. Route outline and per-step statements: `GeneralWeight/GW_ROUTE.md` (the
+   route report of the first run; its section 1 checks proposal (a)'s unverified points, unreviewed). Next: A2, A4. The one headline consumer of FIVE-W is `pmix:liminf`, and
    `pmix_liminf_of_component_c0` (`Mixtures/O1Liminf`) consumes only a component bound `T_weak >= T_* + c0_i - o(1)` (checked: no upper
    bound, no `c_1^Langer`, `d_2^*`, `gamma_0`; `c0_i` is an arbitrary real in the statement). FIVE-W proper (`ctu:main`, `ctu:O1`, `ctu:table`, ...)
    is XL (section 2.1 has the revised size). First step: proposal (a) below (its route does not need (b) or (e)).
@@ -148,7 +145,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   `-C c'^{-1}`; its `c`-centred display is `spinless_expansion_physical`). Upper half: `five_term_upper_vir_uncond` (FIVE-U, `UpperFiveTermVir`; remainder `+C c'^{-1} log c'`), built from
   the proved contracts E0-E10 and assemblies A1-A5 at one common parameter (`UpperFinalUncond.upperAssemblyConclusion` instantiates `UpperMainInputs`). `spinless_expansion` combines them
   (Lean's `c` is the paper's `c'`; the `c`-centred form, `c = c' + 1`, is `UpperFiveTermPhysical.spinless_expansion_physical`). Nothing at general `(w,Q)`.
-- *Spin (headline 1):* SPIN-F complete (`spinS3` unconditional); seven `sd:*` labels done; `sd:spinmoment` (Theorem SD-AG since QIprojects PR 316) partial: its `k = 2` moment clause is SPIN-M; `sd:R` partial (the Airy law of the dimension marginals; its concentration clause is not yet stated, though `dsl:hb-mass` is in Lean);
+- *Spin (headline 1):* SPIN-F complete (`spinS3` unconditional); seven `sd:*` labels done; `sd:spinmoment` (Theorem SD-AG since QIprojects PR 316) partial: its `k = 2` moment clause is SPIN-M; `sd:R` partial (the Airy law of the dimension marginals and its concentration clause with the rates at the Liouville optimum, `Spin/SpinDRConc*`; the `sr:cor` consequences and the near-optimality premise for general cones are not formalised);
   all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z) not started;
   integrality: INT-T tools including `int:repair` and `int:sonine` at integer weights (`hankel_repair`, `hankelSonine_inv`), INT-4 at
   `(H_w)`, `int:atom` unconditional.
@@ -182,8 +179,7 @@ planned; a proved proof step that is not part of the statement moves nothing (`c
   `pmix:smooth` (coefficient `1/2` for the paper's `3/8`); `pmix:floor-criterion` (atomic `lambda` only: `floor_criterion`, `floor_two_sided`); `pmix:vac` (`(1,0)`, `(2,1)`, one-sided limit); `pmix:punif`,
   `pmix:ramped`, `pmix:o1`, `pmix:weight`, `pmix:crossing`, `pmix:jets` (`pmix_jets_common`, `pmix_jensen_full`; inherits the `ctu:common-functional` regularisation scope), `int:repair`, `int:sonine` (integer weights `w >= 1`;
   Lean's constants differ from the paper's), `int:obstr` ((a) at `(H_w)`, for `FloorData`/`CommonSource` sources and finite mixtures; (b) partial in INT-S), `se:3.3`, `sr:cor`, `ds:farkas`, `ds:E1`,
-  `dsl:strip-fixed` (evenness of `G` and analyticity of `g` on `(-a',inf)` not stated), `ds:primal` (analyticity clause and class `(H_{w,lambda})`), `dsl:one-level-clusters`, `dsl:near-opt-mass` (`(H_w)`, `CommonSource` (finitely atomic `FloorData` sources) and rebased mixtures; general dominated `lambda` and the `c_0^*` form of `dsl:d1-asym` not formalised), `pmix:duality` (see `ds:primal`), `pmix:rigidity` ((a); (b) at zero offset), `rem:corL`, `sd:R` (`spinDR` proves the Airy law of the dimension marginals; the
-  concentration clause is not stated for them, though `dsl:hb-mass` is in Lean), `sr:single-level` (`CommonSource` and positive mixtures with `b = T_V - T_*`; `b = c_0^*` needs FIVE-W), `dsl:hb-clusters`, `dsl:hb-mass` (`CommonSource` and fixed weight at every strict level), `int:hb-integer` (`CommonSource` and finite mixtures in the original parameter), `pmix:dominated` (finitely atomic `lambda` through `CommonSource.ofCriterion`; general non-atomic signed `lambda` not formalised), `sr:P`,
+  `dsl:strip-fixed` (evenness of `G` and analyticity of `g` on `(-a',inf)` not stated), `ds:primal` (analyticity clause and class `(H_{w,lambda})`), `dsl:one-level-clusters`, `dsl:near-opt-mass` (`(H_w)`, `CommonSource` (finitely atomic `FloorData` sources) and rebased mixtures; general dominated `lambda` and the `c_0^*` form of `dsl:d1-asym` not formalised), `pmix:duality` (see `ds:primal`), `pmix:rigidity` ((a); (b) at zero offset), `rem:corL`, `sd:R` (`spinDR` proves the Airy law of the dimension marginals; `SpinDRConc` the concentration clauses and `SpinDRConcRates` the rates at the Liouville optimum; not formalised: the `sr:cor` consequences for the marginals and the near-optimality premise for general cones and the integer-spin cone), `sr:single-level` (`CommonSource` and positive mixtures with `b = T_V - T_*`; `b = c_0^*` needs FIVE-W), `dsl:hb-clusters`, `dsl:hb-mass` (`CommonSource` and fixed weight at every strict level), `int:hb-integer` (`CommonSource` and finite mixtures in the original parameter), `pmix:dominated` (finitely atomic `lambda` through `CommonSource.ofCriterion`; general non-atomic signed `lambda` not formalised), `sr:P`,
   `sr:Sigma0`, `sr:Sigma`, `ctu:O1`, `ut:ideal`, `ut:IIF`, `ut:I`, `ut:III`, `ut:Vac`, `gt:2.4`-`gt:2.6` (the missing part is named
   in each row).
 - *Planned although Lean has a related object or step:* `ctu:piece4` (Virasoro jets only; the general-amplitude jets are `ctu:jets`); `ctl:dyadic` (exponent bookkeeping, Markov selection
@@ -220,7 +216,7 @@ the paper's number). Package details are in section 2.
 | **3** | **Five-term expansion** `thm:fixed-weight-expansion`, `thm:spinless-expansion`: `Delta_best = c'/Lambda_V + A_opt c'^{1/3} + c_0^* + c_1^Langer c'^{-1/3} + d_2^* c'^{-2/3} + E`, `-C_- c'^{-1} <= E <= C_+ c'^{-1} log c'` | **Weaker.** `O(1)` law at every `(w,Q)`. The Virasoro expansion is complete and unconditional: constants (FIVE-0), lower half (FIVE-L: `spinless_lower_of_inputs`, first display of `cts:lower-main`), upper half (FIVE-U: `five_term_upper_vir_uncond`), combined in `spinless_expansion` (the `c`-centred replacements are not stated). Nothing at general `(w,Q)` | FIVE-W |
 | **2** | **Extremal spectrum**: attainment and atomicity (`ds:primal`), Airy clusters (`sr:Sigma`, `sr:cor`, `sr:single-level`), Clark curve (`gt:2.1`, `gt:2.4`-`gt:2.6`) | **Weaker or special.** `Sigma_0`, `Sigma` for the extremal measures at every weight (paper: any measure satisfying `Gap`); `gt:2.1` matches; `gt:2.5`, `gt:2.6`, `ut:T2`, `wone:clark`(c) at every weight for two-zero designs; `ds:E` done; `ds:primal` and `dsl:strip-fixed`(a) at every fixed charge `12 S <= c~`; `sr:cor` cluster masses, positions and barycentre; `se:3.1` both assertions; `se:cdual` and `se:terminal-stability` (multilevel) done; `dsl:one-level-clusters` and `dsl:near-opt-mass` at `(H_w)`; `dsl:hb-clusters`, `dsl:hb-mass` for common sources and fixed weight at every strict level; `sr:single-level` for common sources and positive mixtures with `b = T_V - T_*` | PA2 rest (the exact first atom `b = c_0^*` of `sr:single-level` needs FIVE-W `ctu:main`) |
 | **4** | **Universality across chiral algebras**: fixed weight (`n1:T5`), `N = 1` (`n1:T3`), positive mixtures (`pmix:main`), prescribed HB levels (`gt:hb`) | **Partly.** `O(1)` law and duality at every `(w,Q)`, `N = 1`; PM-4 duality for sources and mixtures; `bl:norm` for any `HermiteBiehlerData` (`hb_blnorm`, `hb_blnorm_s`); stability slopes (`se:3.1`, `se:terminal-stability`); `pmix:o1` two-sided for every common source with the component comparison; mixtures PM-0..PM-2 partial, with PM-0b (jets at general amplitude, `pmix_jets_common`, unconditional `pmix_jensen_full`); `pmix:rigidity` (a), the zero-offset part of (b) and (c) (PM-3R) for `CommonSource` (thresholds and occupancy also for finite mixtures); the HB path PM-S0 (atomic), PM-3A, PM-3R, INT-2HB, HB1 (`gt_hb_levels`, `ftlfw_hb_commonSource`) at every strict level; FT-CC with its Hankel-prescribed and fixed-weight instances; FT-H4b (`ft_C5c` conditional on `FTH4b D X` at general `D : ShellHBData`, `fwH4bW` unconditional at every integer weight for `ShellHBData.airy` only). Five-term, general HB levels: none | PM-5 assembly (`pmix:main`, `pmix:dominated`; open inside: `D_2` clauses, non-atomic `lambda`); `pmix:liminf` (needs the general-weight `c_0^*` lower bound, FIVE-W `ctu:c0` or the weak bound of Best next steps (a)); five-term at `(w,Q)` via FIVE-W |
-| **1** | **Spin does not help**: continuous spin (`s4:S4`, `spinnotes:S3`, `sd:R`, `sd:spinmoment`), integer spin (`isl:main`, `spinnotes:L8a`), finite-order programmes (`isl:finite`); integrality shifts the spinless optimum exponentially little (`int:main`) and by `O(log c')` with continuous spin (`int:cont-spin`) | **Partly.** `spinnotes:S3` unconditional (`spinS3`: `(c-1)/Lambda_V - C (c-1)^{1/3} log(c-1)^{2/3} <= Delta_L <= Delta_spin <= Delta_best <= (c-1)/Lambda_V + A_opt (c-1)^{1/3} + C_+`); `sd:*` done except the concentration clause of `sd:R` (`dsl:hb-mass` is in Lean, not yet applied to the marginals); `s4:S4` and all `s4:*` unconditional (`spinS4`); `int:obstr`(a), `int:atom` unconditional (with `int:repair`, `int:sonine` at integer weights); INT-2 at `(H_w)`, `m_0 = 1` (`int:reserve`, `int:reserve-var` done); `int:hb-reserve` at every strict HB level and the `int:hb-integer` gap for `CommonSource` and finite mixtures (INT-2HB, INT-3; `int:hb-reserve`, `int:strict-weak` partial); INT-S: `int:axis-trace`, `int:cheb2d-explicit` done, `int:cos2d-repair`, `int:obstr`(b) partial. `sd:spinmoment` (SD-AG) partial: the second moment, unconditional (`spinMoment_vagueLimit`, `spinMoment_cluster_ratio_tendsto`; steps `spinMoment_endpoint_tendsto`, `spinMoment_pair`); the joint Gaussian law and higher moments are not planned for now. Integer spin and `int:cont-spin`: none; `int:main`: gap bound at `(H_w)` only | INT-7 (`int:cont-spin`), SPIN-Z; `sd:R` concentration clause |
+| **1** | **Spin does not help**: continuous spin (`s4:S4`, `spinnotes:S3`, `sd:R`, `sd:spinmoment`), integer spin (`isl:main`, `spinnotes:L8a`), finite-order programmes (`isl:finite`); integrality shifts the spinless optimum exponentially little (`int:main`) and by `O(log c')` with continuous spin (`int:cont-spin`) | **Partly.** `spinnotes:S3` unconditional (`spinS3`: `(c-1)/Lambda_V - C (c-1)^{1/3} log(c-1)^{2/3} <= Delta_L <= Delta_spin <= Delta_best <= (c-1)/Lambda_V + A_opt (c-1)^{1/3} + C_+`); `sd:*` done except `sd:R` (partial: the Airy law and the concentration clause with rates are in Lean; the `sr:cor` consequences and the near-optimality premise for general cones are not); `s4:S4` and all `s4:*` unconditional (`spinS4`); `int:obstr`(a), `int:atom` unconditional (with `int:repair`, `int:sonine` at integer weights); INT-2 at `(H_w)`, `m_0 = 1` (`int:reserve`, `int:reserve-var` done); `int:hb-reserve` at every strict HB level and the `int:hb-integer` gap for `CommonSource` and finite mixtures (INT-2HB, INT-3; `int:hb-reserve`, `int:strict-weak` partial); INT-S: `int:axis-trace`, `int:cheb2d-explicit` done, `int:cos2d-repair`, `int:obstr`(b) partial. `sd:spinmoment` (SD-AG) partial: the second moment, unconditional (`spinMoment_vagueLimit`, `spinMoment_cluster_ratio_tendsto`; steps `spinMoment_endpoint_tendsto`, `spinMoment_pair`); the joint Gaussian law and higher moments are not planned for now. Integer spin and `int:cont-spin`: none; `int:main`: gap bound at `(H_w)` only | INT-7 (`int:cont-spin`), SPIN-Z; `sd:R` remainder (`sr:cor` consequences, near-optimality premise) |
 
 ### 1.1 Next steps per headline, smallest first
 
@@ -277,7 +273,7 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
    spin and the five-term work; when taken up: radial Fourier parity via `(I +- F)/2` on the radial subspace, Gaussian span from
    `Crossing/MehlerOddClosure`, cutoff removal factored out of `FoldTip/WindowPairing` (keep the `SeqDesign` wrapper), Gaussian
    identification by the order-`2r-1` Taylor remainder of `exp(itx)` and characteristic-function uniqueness (no Carleman). INT-7: Best next steps, item 3 (drafts on branch `wip-int7-spincont`, `wip/int7-spincont/`, not on master).
-5. *`sd:R` concentration clause:* Best next steps, item 1.
+5. *`sd:R` remainder:* the concentration clause is done (Best next steps, item 1); open are the `sr:cor` consequences for the marginals and the near-optimality premise for general cones.
 
 ## 2. Work packages
 
@@ -531,7 +527,7 @@ Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FI
   the outward `spinDeltaA`; `SpinS4_2_3` has `∀ C_x` outside the constants and the hypothesis `0 <= x_1`; `SpinS4_5_2` has chart
   endpoints `virasoroUChart n ((xi_* -+ r_0)^2/3)`).
 - **SPIN-D** (`sd:R` partial since PR 307): `spinDM`, `spinDP`, `spinDSD`, `spinDW`, `spinDV`, `spinDA`, `spinDLP`, `spinDR`
-  (the marginal Airy law; the concentration clause of `sd:R` is to be added to `SpinDAssembly` in place, now that `dsl:hb-mass` is in Lean: Best next steps, item 1), and
+  (the marginal Airy law; the concentration clause and the rates at the Liouville optimum are in `SpinDRConc`, `SpinDRConcRates`: Best next steps, item 1), and
   `dslReserve` (`dsl:reserve`,
   `d = 2` swap-invariant form) (`Spin/SpinD*`). The exponential `L^1` bound `spinTestClass_exp_L1_le_M2` replaces the paper's use
   of `spinnotes:S24` in `sd:V`, `sd:A`. Lean's `a >= 2` is the paper's `c >= 25`.
@@ -565,7 +561,7 @@ DU-G (done) -> PA1 (done) -> {INT-4 (H_w done), DU-F (done), PM-4 (done)} ; PA1 
 SPIN-F (done) -> SPIN-S4 (done) -> {SPIN-Z, INT-S}                                        [headline 1]
 SPIN-D (done) + Sigma (done) + W-P5 (done) -> SPIN-M (done: SD-AG second moment)                   [headline 1]
 INT-T, INT-1 (done) ; SLK + W-P6 + DU-G -> INT-2 lower ; + PA2 -> INT-2 upper ; INT-1 + INT-2 + PA2 (+ FIVE-W) -> INT-3  [headline 1]
-dsl:hb-mass (done) -> sd:R concentration clause                                                      [headline 1]
+dsl:hb-mass (done) -> sd:R concentration clause (done) -> sd:R remainder (sr:cor, premise)          [headline 1]
 INT-1 + INT-4 + SPIN-S4 + FIVE-U (all done) -> INT-S, INT-7                                        [headline 1]
 PM-2 two-zero transfer (done) + ideal cutoff wrapper + AS1 real converse -> PM-3A                  [headline 4]
 PM-3A + lemma_WR (done) + SLK node-data bridge + bl:norm(a), ds:E/LP -> PM-3R-leading       [headline 4]
@@ -704,22 +700,15 @@ Unconditional, pinned axioms. "Scope" is the Lean statement's scope, sometimes s
 ### 5.2 Paper findings
 
 Open (wording or hypotheses the Lean records; no stated result found false):
-- `pmix:crossing` (PM.3(b)) asserts `|h_0(-alpha)| <= 2` as a consequence of FW-M; Lean takes it as a hypothesis.
-- Proposition T(v): Lean has the lower cutoff `s > -xi_*/eps`, which the paper omits.
-- `cts:dth0` is stated in polar form `|b_x|^{1/2} exp(i Dtheta_0)`; the paper's `arg` is the continuous determination, which
-  exceeds `pi` once `psi > pi/3` (the principal `arg` would differ).
-- The class `H_adm` needs only `|H| = O(|1+z^2|^{-(1-eps)})` for the Cauchy step (the paper's `a_infty > 1/2` is stronger; the
-  minimum is unchanged); `comb_regularisation` holds for every `eps` in `(0,1)` with constant `25 alpha_C` (the paper states
-  `eps < 1/2`); the Lean route builds `G` with the explicit `R^{-1/2}` factor, avoiding the paper's claim that `R` is outer; the
-  uniqueness sentence of Lemma C3(2) is needed only for existence of `G_outer` in the datum's form.
-- W-T2w at `w > 1`: the multiplier hooks `1 <= R <= K_b`, `R <= 1 + C'/c'` (`bumpComb_ofReal`) are explicit in Lean and implicit
-  in the paper; the statements also carry `0 < eta_*`, and `int Psi_g` is defined as `-g_vac/(2 pi)`.
-- *`cts:rosc-uncond` (1) cites `ctl:pass2`, which follows it:* (1)'s good-circle clause is proved by C7b, input after C7 in
-  `constant_term_lower_log.tex`; no circularity (C7b uses only `ctl:dyadic`, the chart and FS.2), but the order reads oddly.
+- `H_adm` (`constant_term_slit_strip.tex`, `cts:s4`): the Cauchy step needs only `|H| = O(|1+z^2|^{-(1-eps)})` (the paper's `a_infty > 1/2` is
+  stronger; the minimum is unchanged); `comb_regularisation` holds for every `eps` in `(0,1)` with constant `25 alpha_C` (the paper states
+  `eps < 1/2`). Left: the paper's `eps < 1/2` proof of `ctu:J-quad` uses `|m_eps|^4 in [1,2]` and argument bounds valid only there, and the class
+  definition feeds the finiteness of `J` and the slope rigidity; Lean's route (`||m_eps||^2 <= 2/eps`) is different, so neither is a one-line strengthening.
+  The uniqueness sentence of Lemma C3(2) is needed only for existence of `G_outer` in the datum's form.
 - `ut:T2`/`pmix:rigidity`: since the 2026-11-29 audit the proofs of `pmix:rigidity`(c) and `int:hb-reserve` use two-zero designs only
   (real-cardinal pairings; direct reserve proof); the `(m_0, m_0-1)` HB taper and general `m` are off the headline paths (W-T2w, PM-T).
 
-Resolved in the TeX (kept so they are not re-raised): the proof of `pmix:rigidity`(b) now spells out the uniform `D_2` transfer through `pmix:rebase`(b) and the positive-mass argument (attaining measure at `B_n`, counter-sequence), and Step 5 says the exclusion tests come from `ds:E`(b) (infimum of strictly feasible thresholds); `int:cont-spin` cites only `int:cheb2d-explicit` (QIprojects `agents/p2-review-fixes`, unmerged, 2026-12-02); `thm:spinless-expansion` and `thm:fixed-weight-expansion` now state the lower remainder `-C_- c'^{-1}` as `cts:lower-main`, `cts:transfer` and `ctu:main` do (QIprojects `65fc9f075`; Lean's lower half had it already; the main-text display keeps the weaker `O(c'^{-1} log c')`);
+Resolved in the TeX (kept so they are not re-raised): `pmix:crossing`(b): `|h_0(-alpha)| <= 2` was already derived in FW-M(3) (`|B| <= 1` on `|Im b| <= 1/2` by `cmb:K1`(a), `|sech^2(pi b/2)| = cos^{-2}(pi y/2) <= 2` on `b = iy`, `y <= 1/2`; Lean's `RampedSource` does the same); PM.3(b)'s proof now spells the two factors out (Lean keeps it as the hypothesis `hb` of `comb_term_le`, discharged in `k7_src`); Proposition T states that `Phi_j` lives on the window `s > -xi_*/eps_j` and is extended by `0` (the Lean cutoff `Ioi (-xiStar c'^{2/3})`); `cts:dth0` says `arg` is the continuous determination (`-> pi/4` at `x = xi_*`; `3 psi` exceeds `pi` once `psi > pi/3`); the Lemma C3(2) step "`R` is outer" is justified by a Herglotz point-mass argument (so the outer claim stays; Lean's `R^{-1/2}` route is an alternative); Theorem T2's proof names the bump hooks `1 <= R_bump <= C_p`, `R_bump <= 1 + C'/c'` (`bumpComb_ofReal`); `cts:rosc-uncond`(1) says `ctl:pass2` is proved later and is independent of (2)-(4) (all QIprojects `agents/p2-review-fixes` `c4a090700`, 2026-12-02; no stated result changed, no CORRECTIONS line); the proof of `pmix:rigidity`(b) now spells out the uniform `D_2` transfer through `pmix:rebase`(b) and the positive-mass argument (attaining measure at `B_n`, counter-sequence), and Step 5 says the exclusion tests come from `ds:E`(b) (infimum of strictly feasible thresholds); `int:cont-spin` cites only `int:cheb2d-explicit` (QIprojects `agents/p2-review-fixes`, 2026-12-02); `thm:spinless-expansion` and `thm:fixed-weight-expansion` now state the lower remainder `-C_- c'^{-1}` as `cts:lower-main`, `cts:transfer` and `ctu:main` do (QIprojects `65fc9f075`; Lean's lower half had it already; the main-text display keeps the weaker `O(c'^{-1} log c')`);
   `cts:airy-sum-zero` proof now runs over the true zeros `b_k`; the C11 (3)
 proof no longer claims K7 "applies verbatim" (it uses the decay bound of the five-piece deformation, `fwM_of_decay` and the vacuum
 identity); `bl:norm` now states the interior condition (`s(T_j)` bounded above), which Lean's `T_j <= Delta_{c'}(-K)` encodes;
@@ -935,7 +924,7 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
 
 ### 7.9 Spin
 - **SPINF** (`spinnotes:S21`, `S22`, `S22b`, `S23`, `S24`, `S3`, `scal:C1`, `scal:C3` done; `spinnotes:S1` done to stated skeleton scope with `spinS1a`, `spinS1b`, `spinS1c`, `spinS1d`, `spinS1e`, partial relative to the `T`-invariance remark of S1(a)).
-- **SPIND** (seven `sd:*` done; `sd:spinmoment` partial (SD-AG second moment, SPIN-M); `sd:R` partial: the concentration clause is not yet stated; `dsl:hb-mass` is in Lean).
+- **SPIND** (seven `sd:*` done; `sd:spinmoment` partial (SD-AG second moment, SPIN-M); `sd:R` partial: the concentration clause and rates are in Lean (`SpinDRConc*`); open: `sr:cor` consequences, near-optimality premise).
 - **SPIN4** (all fourteen `s4:*` done: `spinS4_2_1`-`spinS4_6_1`, `spinS4_4_4`, `spinS4` in `Spin/SpinS4*.lean`; the statements of `s4:2.3`, `s4:5.2` and the truncated inverse were corrected to match `spinning_s4.tex`). **SPINZ** (nineteen labels planned, including `spinnotes:L3a`, `L8a`; enclosures as `SpinZEnclosures`).
 
 - **INTS** (`Spin/{SpinAxisTrace,SpinCheb2D,SpinCos2DOp,SpinCos2DRepair,SpinIntObstruction}.lean`): `spin_axis_trace` (`int:axis-trace`, slightly stronger), `cheb2d_explicit` (`int:cheb2d-explicit`) done; `cos2DOp_inv` ((int:AR2d-inv)) and `cos2d_repair` (`int:cos2d-repair`) partial: existence of a crossing-exact continuous exterior density with the (int:r2d-bound) estimate, `sigma(R^2) + mu(R^2)` for `||eta||_TV`, operator form `D^{2D}[eta]` not stated; `int_obstr_b`, `int_obstr_b_sym` (`int:obstr`(b) partial: `Delta_best^R` taken as `a + T^B`, a certified threshold; identification with the real optimum via `spinDSD` not part of the theorem). Not formalised: `int:cheb2d`, `int:cont-spin` (INT-7; drafts `wip/int7-spincont/SpinCont*.lean.wip` on branch `wip-int7-spincont`).

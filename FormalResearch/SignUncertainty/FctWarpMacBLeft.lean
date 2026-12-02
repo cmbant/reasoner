@@ -8,6 +8,8 @@ public import FormalResearch.SignUncertainty.FctWarpFarCore
 public import FormalResearch.SignUncertainty.FctWarpMacBGeo
 public import FormalResearch.SignUncertainty.FctWarpMacBSurg
 public import FormalResearch.SignUncertainty.FctWarpMacBCut
+public import FormalResearch.SignUncertainty.FctWarpMacAmpFam
+public import FormalResearch.SignUncertainty.FctWarpFarCuspGen
 
 /-!
 # Macroscopic band `fct:warp-asymp` (3), regime B: the left piece
@@ -32,7 +34,7 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.Fct
 namespace FormalResearch.SignUncertainty
 
 /-- Even extension of a phase `P` on `(0,∞)` with `P' ≥ u'/4` and symbol bounds: the shoulder-IBP phase hypotheses. -/
-lemma even_phase_hyps {P : ℝ → ℝ} {u' : ℝ} {n : ℕ} {K : ℕ → ℝ} (hP_cd : ContDiffOn ℝ ∞ P (Ioi 0))
+lemma even_phase_hyps (kind : StripKernelChoice) {P : ℝ → ℝ} {u' : ℝ} {n : ℕ} {K : ℕ → ℝ} (hP_cd : ContDiffOn ℝ ∞ P (Ioi 0))
     (hlb : ∀ t : ℝ, 0 < t → u' / 4 ≤ deriv P t)
     (hrel : ∀ k, 1 ≤ k → k ≤ n → ∀ t : ℝ, 0 < t →
       |iteratedDeriv (k + 1) P t| ≤ K k * edgeW t ^ (-(k : ℤ)) * |deriv P t|) :
@@ -51,18 +53,18 @@ lemma even_phase_hyps {P : ℝ → ℝ} {u' : ℝ} {n : ℕ} {K : ℕ → ℝ} (
     have := farEven_deriv_abs (P := P) 1 hτ
     rw [iteratedDeriv_one, iteratedDeriv_one] at this
     exact this
-  refine ⟨farEven_contDiffOn (hP_cd.of_le (WithTop.coe_le_coe.mpr le_top)), fun τ hτ => ?_, fun k hk1 hkn τ hτ => ?_⟩
+  refine ⟨farEven_contDiffOnK kind (hP_cd.of_le (WithTop.coe_le_coe.mpr le_top)), fun τ hτ => ?_, fun k hk1 hkn τ hτ => ?_⟩
   · rw [hd1 τ hτ]
     exact (hlb |τ| (abs_pos.mpr hτ)).trans (le_abs_self _)
   · rw [farEven_deriv_abs (P := P) (k + 1) hτ, hd1 τ hτ, ← hw_abs τ]
     exact hrel k hk1 hkn |τ| (abs_pos.mpr hτ)
 
-/-- The error arithmetic of the left piece, `r = z⁴`, `z = c^{-1/5}`. -/
-lemma left_arith {z c u u0 u' Ce Cs A : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) (hc : c = (z ^ 5)⁻¹) (hu0 : 0 < u0)
-    (hu : u0 ≤ u) (hu' : 0 < u') (hCe : 0 ≤ Ce) (hCs : 0 ≤ Cs) :
+/-- The error arithmetic of the left piece for `n` integrations by parts (`1 ≤ n ≤ 7`), `r = z⁴`, `z = c^{-1/5}`. -/
+lemma left_arith_n {n : ℕ} (hn1 : 1 ≤ n) (hn7 : n ≤ 7) {z c u u0 u' Ce Cs A AG : ℝ} (hz : 0 < z) (hz1 : z ≤ 1)
+    (hc : c = (z ^ 5)⁻¹) (hu0 : 0 < u0) (hu : u0 ≤ u) (hu' : 0 < u') (hCe : 0 ≤ Ce) (hCs : 0 ≤ Cs) (hAG : 0 ≤ AG) :
     Ce * (c * (2 * z ^ 4) ^ 3 + (2 * z ^ 4) ^ 2 + 2 * z ^ 4 / c) * (2 * (2 * z ^ 4) ^ (1 / 2 : ℝ)) +
-      Cs * (A * ((c * u') ^ 6)⁻¹ + ((c * u) ^ 6)⁻¹) * (z ^ 4) ^ (1 / 2 - (6 : ℝ)) ≤
-    (56 * Ce + Cs * (A * (u' ^ 6)⁻¹ + (u0 ^ 6)⁻¹)) * z ^ 8 := by
+      Cs * (A * ((c * u') ^ n)⁻¹ + AG * ((c * u) ^ n)⁻¹) * (z ^ 4) ^ (1 / 2 - (n : ℝ)) ≤
+    (56 * Ce + Cs * (A * (u' ^ n)⁻¹ + AG * (u0 ^ n)⁻¹)) * z ^ (n + 2) := by
   have hz0 : z ≠ 0 := hz.ne'
   have h2r : (2 * z ^ 4) ^ (1 / 2 : ℝ) ≤ 2 * z ^ 2 := by
     rw [Real.mul_rpow (by norm_num) (by positivity), ← Real.rpow_natCast z 4, ← Real.rpow_mul hz.le]
@@ -71,9 +73,13 @@ lemma left_arith {z c u u0 u' Ce Cs A : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) (hc : 
     have h2 : z ^ ((4 : ℕ) * (1 / 2 : ℝ)) = z ^ 2 := by
       rw [show ((4 : ℕ) : ℝ) * (1 / 2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
     rw [h2]; nlinarith only [h1, sq_nonneg z, Real.rpow_nonneg (show (0:ℝ) ≤ 2 by norm_num) (1/2:ℝ)]
-  have hneg : (z ^ 4) ^ (1 / 2 - (6 : ℝ)) = (z ^ 22)⁻¹ := by
-    rw [← Real.rpow_natCast z 4, ← Real.rpow_mul hz.le, show ((4 : ℕ) : ℝ) * (1 / 2 - 6) = -((22 : ℕ) : ℝ) by norm_num,
-      Real.rpow_neg hz.le, Real.rpow_natCast]
+  have hneg : (z ^ 4) ^ (1 / 2 - (n : ℝ)) = (z ^ (4 * n - 2))⁻¹ := by
+    have hcast : ((4 : ℕ) : ℝ) * (1 / 2 - (n : ℝ)) = -(((4 * n - 2 : ℕ) : ℝ)) := by
+      have h24 : 2 ≤ 4 * n := by omega
+      rw [Nat.cast_sub h24]
+      push_cast
+      ring
+    rw [← Real.rpow_natCast z 4, ← Real.rpow_mul hz.le, hcast, Real.rpow_neg hz.le, Real.rpow_natCast]
   have hcpos : 0 < c := by rw [hc]; positivity
   have hcz : c * z ^ 5 = 1 := by rw [hc]; field_simp
   have hK : Ce * (c * (2 * z ^ 4) ^ 3 + (2 * z ^ 4) ^ 2 + 2 * z ^ 4 / c) ≤ Ce * (14 * z ^ 7) := by
@@ -88,51 +94,80 @@ lemma left_arith {z c u u0 u' Ce Cs A : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) (hc : 
     have h9 : z ^ 9 ≤ z ^ 7 := pow_le_pow_of_le_one hz.le hz1 (by norm_num)
     nlinarith only [h9, h8, show (2 * z ^ 4) ^ 2 = 4 * z ^ 8 by ring]
   have hT1 : Ce * (c * (2 * z ^ 4) ^ 3 + (2 * z ^ 4) ^ 2 + 2 * z ^ 4 / c) * (2 * (2 * z ^ 4) ^ (1 / 2 : ℝ)) ≤
-      56 * Ce * z ^ 8 := by
+      56 * Ce * z ^ (n + 2) := by
     calc _ ≤ Ce * (14 * z ^ 7) * (2 * (2 * z ^ 2)) := mul_le_mul hK (by linarith only [h2r]) (by positivity) (by positivity)
       _ = 56 * Ce * z ^ 9 := by ring
-      _ ≤ 56 * Ce * z ^ 8 := by
-          have : z ^ 9 ≤ z ^ 8 := pow_le_pow_of_le_one hz.le hz1 (by norm_num)
+      _ ≤ 56 * Ce * z ^ (n + 2) := by
+          have : z ^ 9 ≤ z ^ (n + 2) := pow_le_pow_of_le_one hz.le hz1 (by omega)
           nlinarith only [this, hCe]
-  have hinv : ∀ v : ℝ, 0 < v → ((c * v) ^ 6)⁻¹ * (z ^ 22)⁻¹ = (v ^ 6)⁻¹ * z ^ 8 := by
+  have hinv : ∀ v : ℝ, 0 < v → ((c * v) ^ n)⁻¹ * (z ^ (4 * n - 2))⁻¹ = (v ^ n)⁻¹ * z ^ (n + 2) := by
     intro v hv
-    rw [hc]; field_simp
+    have hexp : 5 * n = (4 * n - 2) + (n + 2) := by omega
+    rw [hc, mul_pow, mul_inv, inv_pow, inv_inv, ← pow_mul, mul_comm (v ^ n)⁻¹, mul_assoc,
+      hexp, pow_add]
+    field_simp
   rw [hneg]
-  have hu1 : (u ^ 6)⁻¹ ≤ (u0 ^ 6)⁻¹ :=
-    inv_anti₀ (pow_pos hu0 6) (pow_le_pow_left₀ hu0.le hu 6)
+  have hu1 : (u ^ n)⁻¹ ≤ (u0 ^ n)⁻¹ :=
+    inv_anti₀ (pow_pos hu0 n) (pow_le_pow_left₀ hu0.le hu n)
   have e1 := hinv u' hu'
   have e2 := hinv u (lt_of_lt_of_le hu0 hu)
-  have hT2 : Cs * (A * ((c * u') ^ 6)⁻¹ + ((c * u) ^ 6)⁻¹) * (z ^ 22)⁻¹ =
-      Cs * (A * (u' ^ 6)⁻¹ + (u ^ 6)⁻¹) * z ^ 8 := by
-    rw [mul_assoc, mul_assoc, add_mul, mul_assoc, e1, e2]; ring
+  have hT2 : Cs * (A * ((c * u') ^ n)⁻¹ + AG * ((c * u) ^ n)⁻¹) * (z ^ (4 * n - 2))⁻¹ =
+      Cs * (A * (u' ^ n)⁻¹ + AG * (u ^ n)⁻¹) * z ^ (n + 2) := by
+    rw [mul_assoc, mul_assoc, add_mul, mul_assoc, mul_assoc, e1, e2]; ring
   rw [hT2]
-  have : Cs * (A * (u' ^ 6)⁻¹ + (u ^ 6)⁻¹) * z ^ 8 ≤ Cs * (A * (u' ^ 6)⁻¹ + (u0 ^ 6)⁻¹) * z ^ 8 := by
+  have : Cs * (A * (u' ^ n)⁻¹ + AG * (u ^ n)⁻¹) * z ^ (n + 2) ≤ Cs * (A * (u' ^ n)⁻¹ + AG * (u0 ^ n)⁻¹) * z ^ (n + 2) := by
     apply mul_le_mul_of_nonneg_right _ (by positivity)
-    exact mul_le_mul_of_nonneg_left (by linarith only [hu1]) hCs
+    exact mul_le_mul_of_nonneg_left (by nlinarith only [hu1, hAG]) hCs
   nlinarith only [hT1, this]
+
+/-- The error arithmetic of the left piece, `r = z⁴`, `z = c^{-1/5}`. -/
+lemma left_arith {z c u u0 u' Ce Cs A AG : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) (hc : c = (z ^ 5)⁻¹) (hu0 : 0 < u0)
+    (hu : u0 ≤ u) (hu' : 0 < u') (hCe : 0 ≤ Ce) (hCs : 0 ≤ Cs) (hAG : 0 ≤ AG) :
+    Ce * (c * (2 * z ^ 4) ^ 3 + (2 * z ^ 4) ^ 2 + 2 * z ^ 4 / c) * (2 * (2 * z ^ 4) ^ (1 / 2 : ℝ)) +
+      Cs * (A * ((c * u') ^ 6)⁻¹ + AG * ((c * u) ^ 6)⁻¹) * (z ^ 4) ^ (1 / 2 - (6 : ℝ)) ≤
+    (56 * Ce + Cs * (A * (u' ^ 6)⁻¹ + AG * (u0 ^ 6)⁻¹)) * z ^ 8 :=
+  left_arith_n (n := 6) (by norm_num) (by norm_num) hz hz1 hc hu0 hu hu' hCe hCs hAG
 
 
 set_option maxHeartbeats 1600000 in
-/-- **The left piece** (see the module docstring). -/
-theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D)
+/-- **The left piece for an abstract amplitude and model with `n` integrations by parts (`1 ≤ n ≤ 7`)**:
+the cut phase integral `∫₀^∞ ρL a e^{icΦ}` is within `C_l c^{-(n+2)/5}` of the model transform `∫₀^∞ G e^{icuτ}`. -/
+theorem leftPiece_gen_n (kind : StripKernelChoice) (n : ℕ) (hn1 : 1 ≤ n) (hn7 : n ≤ 7)
+    (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (adm : ℝ → ℝ → ℝ → ℝ → Prop)
+    (hamp : EdgeAmpFamily kind n adm amp) (Gm : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) {AG : ℝ} (hAG : 0 ≤ AG)
+    (hGsym : ∃ cG : ℝ, ∀ {K4 c L1 α : ℝ}, adm K4 c L1 α → cG ≤ c →
+      ContDiffOn ℝ (n : ℕ) (Gm K4 c L1 α) (Ioi 0) ∧
+      ∀ k ≤ n, ∀ τ : ℝ, 0 < τ → ‖iteratedDeriv k (Gm K4 c L1 α) τ‖ ≤
+        AG * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ))
+    {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (Eps : ℝ → Prop)
+    (hpt : ∃ Ce ce : ℝ, 0 ≤ Ce ∧ 64 ≤ ce ∧ ∀ {ε c L1 α L : ℝ}, adm K4 c L1 α → Eps ε → ce ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
+      K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+      |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
+        ‖amp K4 c L1 α τ *
+              Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
+            Gm K4 c L1 α τ * Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ))‖ ≤
+          τ ^ (-(1 / 2 : ℝ)) * (Ce * (c * τ ^ 3 + τ ^ 2 + τ / c)))
+    (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D)
     (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :
-    ∃ Cl c₀ : ℝ, 0 ≤ Cl ∧ 64 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp K4 ε c α → c₀ ≤ c →
+    ∃ Cl c₀ : ℝ, 0 ≤ Cl ∧ 64 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp kind K4 ε c α → Eps ε → c₀ ≤ c → adm K4 c L1 α →
       |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) →
       (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) → (∀ τ, κ * s < |τ - s| → ρ τ = 0) →
       (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
-      (∀ t : ℝ, 0 < t → t ≤ s → q * (s - t) / s / 4 ≤ L - farR K4 ε c α t) → q / 4 ≤ L →
-      (∀ t : ℝ, 0 < t → t ≤ s → |farR K4 ε c α t| ≤ Real.log (1 + π * s / 2) + D) →
-      ‖(∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ *
-            Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))) -
-          ((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) *
-            (Real.sqrt (π / (c * (L - ctTheta1 ε / c))) : ℂ))‖ ≤
-        Cl * c ^ (-(8 / 5 : ℝ)) + (π ^ 2 / 6) * Real.sqrt π * (c * (L - ctTheta1 ε / c)) ^ (-(3 / 2 : ℝ)) := by
+      (∀ t : ℝ, 0 < t → t ≤ s → q * (s - t) / s / 4 ≤ L - farRK kind K4 ε c α t) → q / 4 ≤ L →
+      (∀ t : ℝ, 0 < t → t ≤ s → |farRK kind K4 ε c α t| ≤ Real.log (1 + π * s / 2) + D) →
+      q / 8 ≤ L - ctTheta1 ε / c ∧
+      ‖(∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ *
+            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))) -
+          ∫ τ in Ioi (0 : ℝ), Gm K4 c L1 α τ * Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ))‖ ≤
+        Cl * c ^ (-(((n + 2 : ℕ) : ℝ) / 5)) := by
   have hLm : 0 < 4 * q * w ^ 2 := by positivity
   set Lm : ℝ := 4 * q * w ^ 2 with hLmdef
-  obtain ⟨Kg, cg, hKg0, hcg16, hglob⟩ := R_glob 6 hK4
-  obtain ⟨Kb, cb, hKb0, hcb, hbd⟩ := farR_bounds 0
-  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := warpEdgeAmp_symbol 6
-  obtain ⟨Ce, ce, hCe0, hce64, hpt⟩ := farEnd_pointwise
+  obtain ⟨Kg, cg, hKg0, hcg16, hglob⟩ := R_glob kind n hK4
+  obtain ⟨Kb, cb, hKb0, hcb, hbd⟩ := farR_boundsK kind 0
+  obtain ⟨A, cA, hA0, hcA16, hAmp⟩ := hamp
+  obtain ⟨Ce, ce, hCe0, hce64, hpt⟩ := hpt
+  obtain ⟨cG, hGs⟩ := hGsym
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound
   have hKlam0 : ∀ j, 0 ≤ (1 / (4 * w)) ^ j * Kρ j := fun j => mul_nonneg (by positivity) (hKρ j)
   set G : ℝ := π / 2 + D / τa with hG
@@ -142,27 +177,27 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
   have hBf0 : ∀ j, 0 ≤ Bf j := fun j => by
     have := hKlam0 j
     simp only [hBf]; positivity
-  obtain ⟨Ks, hKs0, hsurg⟩ := macP_surgery2 6 (KR := fun _ => Kg / Lm) (B := Bf)
+  obtain ⟨Ks, hKs0, hsurg⟩ := macP_surgery2 kind n (KR := fun _ => Kg / Lm) (B := Bf)
     (fun _ => div_nonneg hKg0 hLm.le) hBf0
-  obtain ⟨Cs, hCs0, hcusp⟩ := cusp_halfline_estimate (K := Ks) hKs0
+  obtain ⟨Cs, hCs0, hcusp⟩ := cusp_halfline_estimate_gen (n := n) hn1 (K := Ks) hKs0
   have hev : ∀ {p η : ℝ}, 0 < p → 0 < η → ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ c : ℝ, c₀ ≤ c → c ^ (-p) ≤ η :=
     fun {p η} hp hη => FctSym.exists_rpow_neg_le hp hη
   obtain ⟨c1, hc11, hc1⟩ := hev (p := 4 / 5) (η := τa / 4) (by norm_num) (by positivity)
   obtain ⟨c2, hc21, hc2⟩ := hev (p := 3 / 10) (η := 1 / 2) (by norm_num) (by norm_num)
-  set A1 : ℝ := ((2 : ℝ) ^ 6 * ∑ j ∈ range (6 + 1), (Kρ j + 1)) * A with hA1
+  set A1 : ℝ := ((2 : ℝ) ^ n * ∑ j ∈ range (n + 1), (Kρ j + 1)) * A with hA1
   have hA10 : 0 ≤ A1 := by
-    have : 0 ≤ ∑ j ∈ range (6 + 1), (Kρ j + 1) := Finset.sum_nonneg fun j _ => by linarith only [hKρ j]
+    have : 0 ≤ ∑ j ∈ range (n + 1), (Kρ j + 1) := Finset.sum_nonneg fun j _ => by linarith only [hKρ j]
     simp only [hA1]; positivity
-  set Cl : ℝ := 56 * Ce + Cs * (A1 * (Lm ^ 6)⁻¹ + ((q / 8) ^ 6)⁻¹) with hCl
+  set Cl : ℝ := 56 * Ce + Cs * (A1 * (Lm ^ n)⁻¹ + AG * ((q / 8) ^ n)⁻¹) with hCl
   have hCl0 : 0 ≤ Cl := by simp only [hCl]; positivity
-  refine ⟨Cl, max cg (max cb (max cA (max ce (max c1 (max c2 (8 * |Kθ| / q + 64)))))), hCl0, ?_, ?_⟩
+  refine ⟨Cl, max cg (max cb (max cA (max ce (max c1 (max c2 (max cG (8 * |Kθ| / q + 64))))))), hCl0, ?_, ?_⟩
   · have h0 : 0 ≤ 8 * |Kθ| / q := by positivity
     have : (64 : ℝ) ≤ 8 * |Kθ| / q + 64 := by linarith only [h0]
     exact this.trans (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right
-      (le_max_of_le_right (le_max_of_le_right le_rfl))))))
-  intro ε c α L L1 s ρ hZ hc hL1 hτas hρcd hρ01 h1 h0 hρb hgap hLq hRabs
-  obtain ⟨hccg, hccb, hccA, hcce, hcc1, hcc2, hccK⟩ : cg ≤ c ∧ cb ≤ c ∧ cA ≤ c ∧ ce ≤ c ∧ c1 ≤ c ∧ c2 ≤ c ∧
-      8 * |Kθ| / q + 64 ≤ c := by simpa [max_le_iff] using hc
+      (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right le_rfl)))))))
+  intro ε c α L L1 s ρ hZ hE hc hadm hL1 hτas hρcd hρ01 h1 h0 hρb hgap hLq hRabs
+  obtain ⟨hccg, hccb, hccA, hcce, hcc1, hcc2, hccG, hccK⟩ : cg ≤ c ∧ cb ≤ c ∧ cA ≤ c ∧ ce ≤ c ∧ c1 ≤ c ∧ c2 ≤ c ∧
+      cG ≤ c ∧ 8 * |Kθ| / q + 64 ≤ c := by simpa [max_le_iff] using hc
   have hc16 : 16 ≤ c := hZ.hc
   have hc0 : 0 < c := by linarith only [hc16]
   have hc1' : 1 ≤ c := by linarith only [hc16]
@@ -176,8 +211,8 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
   have hz5 : z ^ 5 = c⁻¹ := by
     rw [hzdef, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le, ← Real.rpow_neg_one]; norm_num
   have hcz : c = (z ^ 5)⁻¹ := by rw [hz5, inv_inv]
-  have hz8 : z ^ 8 = c ^ (-(8 / 5 : ℝ)) := by
-    rw [hzdef, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
+  have hzn2 : z ^ (n + 2) = c ^ (-(((n + 2 : ℕ) : ℝ) / 5)) := by
+    rw [hzdef, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; congr 1; ring
   have hz4 : z ^ 4 = c ^ (-(4 / 5 : ℝ)) := by
     rw [hzdef, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   set r : ℝ := z ^ 4 with hr
@@ -193,9 +228,9 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
     have hq0 : 0 ≤ c ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hc0.le _
     rw [hz4, e]; nlinarith only [h, hq0]
   -- amplitude
-  obtain ⟨haCd, haBd⟩ := hAmp hK4 hccA hZ.hτD hZ.hK4τ hL1 hα2
+  obtain ⟨haCd, haBd⟩ := hAmp hadm hK4 hccA hZ.hτD hZ.hK4τ hL1 hα2
   have hcutcd : ContDiff ℝ ∞ (cutL s ρ) := cutL_contDiff hρcd hw hs0 h1
-  obtain ⟨ha1cd, ha1bd⟩ := shoulder_class_mul (n := 6) (f := cutL s ρ) (Bf := fun k => Kρ k + 1) hcutcd
+  obtain ⟨ha1cd, ha1bd⟩ := shoulder_class_mul (n := n) (f := cutL s ρ) (Bf := fun k => Kρ k + 1) hcutcd
     (fun k => by linarith only [hKρ k]) (fun k _ t ht => cutL_bounds hs0 hw hKρ hρ01 h1 hρb k ht) haCd hA0 haBd
   -- the transition cutoff
   have hρ0' : ∀ τ, s / 8 < |τ - s| → ρ τ = 0 := fun τ hτ => h0 τ (by nlinarith only [hτ, hs0, hκ])
@@ -204,15 +239,15 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
   have hT0 : 0 < s * (1 - 3 * w / 4) := by
     have : 0 < 1 - 3 * w / 4 := by linarith only [hw8]
     positivity
-  have hΛa : ∀ j ≤ 6, ∀ t : ℝ, 0 < t → |iteratedDeriv j Λ t| ≤ Bf j * edgeW t ^ (-(j : ℤ)) := by
+  have hΛa : ∀ j ≤ n, ∀ t : ℝ, 0 < t → |iteratedDeriv j Λ t| ≤ Bf j * edgeW t ^ (-(j : ℤ)) := by
     intro j hj t ht
     refine (hΛbd j t ht).trans (mul_le_mul_of_nonneg_right ?_ (zpow_nonneg (edgeW_pos ht.ne').le _))
     have : 0 ≤ (1 / (4 * w)) ^ j * Kρ j * G * (τa ^ (j - 1))⁻¹ / Lm := by
       have := hKlam0 j; positivity
     simp only [hBf]; linarith only [this]
-  have hΛb : ∀ j, 1 ≤ j → j ≤ 6 → ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) →
-      |iteratedDeriv j Λ t| * |farR K4 ε c α t| ≤ Bf j * Lm * edgeW t ^ (-(j : ℤ)) := by
-    intro j hj1 hj6 t ht htT
+  have hΛb : ∀ j, 1 ≤ j → j ≤ n → ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) →
+      |iteratedDeriv j Λ t| * |farRK kind K4 ε c α t| ≤ Bf j * Lm * edgeW t ^ (-(j : ℤ)) := by
+    intro j hj1 hjn t ht htT
     have hts : t ≤ s := htT.trans (by nlinarith only [hs0, sq_nonneg w])
     have hΛj := lamCut_sharp hs0 hw hKρ hρcd h1 hρb hj1 t
     have hRt := hRabs t ht hts
@@ -238,7 +273,7 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
       rw [e]; linarith only [this]
     have hone : (1 : ℝ) ≤ edgeW t ^ (-(j : ℤ)) := one_le_edgeW_inv ht.ne' j
     have hBL : 0 ≤ Bf j * Lm := mul_nonneg (hBf0 j) hLm.le
-    calc |iteratedDeriv j Λ t| * |farR K4 ε c α t|
+    calc |iteratedDeriv j Λ t| * |farRK kind K4 ε c α t|
         ≤ ((1 / (4 * w)) ^ j * Kρ j * (s ^ j)⁻¹) * (G * s) :=
           mul_le_mul hΛj (hRt.trans (by linarith only [hlog, hGs])) (abs_nonneg _)
             (mul_nonneg hKl (inv_nonneg.mpr (by positivity)))
@@ -249,13 +284,13 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
       _ ≤ Bf j * Lm := hX
       _ ≤ Bf j * Lm * edgeW t ^ (-(j : ℤ)) := le_mul_of_one_le_right hBL hone
   have hRcd := (hbd hK4 hZ.hε hccb hZ.hτD hZ.hK4τ hα2).1
-  have hRi : ∀ i, 1 ≤ i → i ≤ 6 → ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) →
-      |iteratedDeriv i (farR K4 ε c α) t| ≤ (fun _ : ℕ => Kg / Lm) i * Lm * edgeW t ^ (-(i : ℤ)) := by
-    intro i hi1 hi6 t ht _
+  have hRi : ∀ i, 1 ≤ i → i ≤ n → ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) →
+      |iteratedDeriv i (farRK kind K4 ε c α) t| ≤ (fun _ : ℕ => Kg / Lm) i * Lm * edgeW t ^ (-(i : ℤ)) := by
+    intro i hi1 hin t ht _
     simp only []
     rw [div_mul_cancel₀ _ hLm.ne']
-    exact hglob hZ hccg i hi1 hi6 t ht
-  have hRlow : ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) → farR K4 ε c α t ≤ L - Lm / 4 := by
+    exact hglob hZ hccg i hi1 hin t ht
+  have hRlow : ∀ t : ℝ, 0 < t → t ≤ s * (1 - 4 * w ^ 2) → farRK kind K4 ε c α t ≤ L - Lm / 4 := by
     intro t ht htT
     have hts : t ≤ s := htT.trans (by nlinarith only [hs0, sq_nonneg w])
     have h := hgap t ht hts
@@ -273,7 +308,7 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
   obtain ⟨hP_cd, hP_eq, hP_ge, hP_rel⟩ := hsurg (ε := ε) (α := α) (L1 := L1) (L := L) (T := s * (1 - 3 * w / 4))
     (T' := s * (1 - 4 * w ^ 2)) (Lm := Lm) (Λ := Λ) hK4 hc0 hZ.hτD hT0 hLm.le hLmL hΛcd hΛ0 hΛ1 hΛ01 hΛa hΛb
     hRcd hRi hRlow
-  obtain ⟨hΦh_cd, hΦh_lb, hΦh_rel⟩ := even_phase_hyps (P := macP Λ K4 ε c L1 α L) (u' := Lm) (n := 6) (K := Ks)
+  obtain ⟨hΦh_cd, hΦh_lb, hΦh_rel⟩ := even_phase_hyps kind (P := macP kind Λ K4 ε c L1 α L) (u' := Lm) (n := n) (K := Ks)
     hP_cd hP_ge hP_rel
   -- the cusp estimate
   set u : ℝ := L - ctTheta1 ε / c with hudef
@@ -289,21 +324,21 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
     have := (abs_le.mp hθc).2
     linarith only [this, hLq]
   have hu0 : 0 < u := lt_of_lt_of_le (by positivity) hu0'
-  have hΦc := farPhi_continuousOn (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hc0 hZ.hτD
+  have hΦc := farPhi_continuousOnK kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) (L := L) hK4 hc0 hZ.hτD
   have hcut1 : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r → cutL s ρ τ = 1 := by
     intro τ hτ hτr
     have hτs : τ < s := by linarith only [hτr, hr_tau, hτas, hτa]
     have : ρ τ = 0 := h0 τ (by rw [abs_of_neg (by linarith only [hτs])]; nlinarith only [hτr, hr_tau, hτas, hτa, hκ, hs0])
     simp [cutL, hτs, this]
   have hend : ∀ τ : ℝ, 0 < τ → τ ≤ 2 * r →
-      ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ) τ *
-            Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
-          farModelAmp τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ))‖ ≤
+      ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ) τ *
+            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
+          Gm K4 c L1 α τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ))‖ ≤
         τ ^ (-(1 / 2 : ℝ)) * (Ce * (c * (2 * r) ^ 3 + (2 * r) ^ 2 + 2 * r / c)) := by
     intro τ hτ hτr
     have := hcut1 τ hτ hτr
     simp only [this, Complex.ofReal_one, one_mul]
-    refine (hpt hK4 hZ.hε hcce hZ.hτD hZ.hK4τ hL1 hZ.hα τ hτ (hτr.trans hr_c)).trans ?_
+    refine (hpt hadm hE hcce hZ.hτD hZ.hK4τ hL1 hZ.hα τ hτ (hτr.trans hr_c)).trans ?_
     apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg hτ.le _)
     apply mul_le_mul_of_nonneg_left _ hCe0
     have h3 : τ ^ 3 ≤ (2 * r) ^ 3 := pow_le_pow_left₀ hτ.le hτr 3
@@ -319,48 +354,117 @@ theorem leftPiece {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (
       simp [cutL, hτs, this]
     · simp [cutL, hτs]
   have htail : ∫ τ in Ioi (s * (1 - 3 * w / 4)),
-      ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ) τ‖ ≤ 0 := by
+      ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ) τ‖ ≤ 0 := by
     have : ∫ τ in Ioi (s * (1 - 3 * w / 4)),
-        ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ) τ‖ = 0 := by
+        ‖(fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ) τ‖ = 0 := by
       rw [setIntegral_congr_fun measurableSet_Ioi (g := fun _ => (0 : ℝ))]
       · simp
       · intro τ hτ
         simp only [hvan τ hτ, Complex.ofReal_zero, zero_mul, norm_zero]
     rw [this]
-  have hcus := hcusp (c := c) (u := u) (u' := Lm) (r := r) (T := s * (1 - 3 * w / 4)) (A := A1)
+  have hcus := hcusp (c := c) (u := u) (u' := Lm) (r := r) (T := s * (1 - 3 * w / 4)) (A := A1) (AG := AG)
     (Ke := Ce * (c * (2 * r) ^ 3 + (2 * r) ^ 2 + 2 * r / c)) (Et := 0)
-    (a := fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ)
-    (Φ := fun τ => concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ)
-    (Φh := fun σ : ℝ => if 0 ≤ σ then macP Λ K4 ε c L1 α L σ else macP Λ K4 ε c L1 α L (-σ))
-    hc0 hu0 hLm hr0 hr1 hT0.le hA10 (by positivity) ha1cd ha1bd hΦc
+    (a := fun τ : ℝ => ((cutL s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ) (G := Gm K4 c L1 α)
+    (Φ := fun τ => concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ)
+    (Φh := fun σ : ℝ => if 0 ≤ σ then macP kind Λ K4 ε c L1 α L σ else macP kind Λ K4 ε c L1 α L (-σ))
+    hc0 hu0 hLm hr0 hr1 hT0.le hA10 hAG (by positivity) ha1cd ha1bd (hGs hadm hccG).1 (hGs hadm hccG).2 hΦc
     (hΦh_cd.mono fun τ hτ => (abs_pos.mp (hr0.trans hτ)))
     (fun τ hτ => by
       have := hΦh_lb τ (abs_pos.mp (hr0.trans hτ))
       linarith only [this])
-    (fun k hk1 hk6 τ hτ => hΦh_rel k hk1 hk6 τ (abs_pos.mp (hr0.trans hτ)))
+    (fun k hk1 hkn τ hτ => hΦh_rel k hk1 hkn τ (abs_pos.mp (hr0.trans hτ)))
     (fun t ht htT => by
       simp only [ht.le, ite_true]
       exact hP_eq t ht htT) hend htail
-  have hbound := left_arith (z := z) (c := c) (u := u) (u0 := q / 8) (u' := Lm) (Ce := Ce) (Cs := Cs) (A := A1)
-    hz0 hz1 hcz (by positivity) hu0' hLm hCe0 hCs0
-  have hz0' : 0 < c * u := mul_pos hc0 hu0
-  have hMod := farModel_integral_close (y := c * u) hz0'
-  have hN : ∫ τ in Ioi (0 : ℝ), farModelAmp τ * Complex.exp (Complex.I * ((c * (u * τ) : ℝ) : ℂ)) =
-      ∫ τ in Ioi (0 : ℝ), farModelAmp τ * Complex.exp (Complex.I * (((c * u) * τ : ℝ) : ℂ)) := by
-    refine setIntegral_congr_fun measurableSet_Ioi fun τ _ => ?_
-    rw [mul_assoc]
-  rw [hN] at hcus
-  have hfin := norm_sub_le_norm_sub_add_norm_sub
-    (∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmp K4 c L1 α τ *
-        Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)))
-    (∫ τ in Ioi (0 : ℝ), farModelAmp τ * Complex.exp (Complex.I * (((c * u) * τ : ℝ) : ℂ)))
-    (((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) * (Real.sqrt (π / (c * u)) : ℂ)))
-  refine hfin.trans (add_le_add ?_ hMod)
-  refine hcus.trans ?_
-  rw [← hz8]
-  have : Cl * z ^ 8 = (56 * Ce + Cs * (A1 * (Lm ^ 6)⁻¹ + ((q / 8) ^ 6)⁻¹)) * z ^ 8 := rfl
+  have hbound := left_arith_n hn1 hn7 (z := z) (c := c) (u := u) (u0 := q / 8) (u' := Lm) (Ce := Ce) (Cs := Cs) (A := A1) (AG := AG)
+    hz0 hz1 hcz (by positivity) hu0' hLm hCe0 hCs0 hAG
+  refine ⟨hu0', hcus.trans ?_⟩
+  rw [← hzn2]
+  have : Cl * z ^ (n + 2) = (56 * Ce + Cs * (A1 * (Lm ^ n)⁻¹ + AG * ((q / 8) ^ n)⁻¹)) * z ^ (n + 2) := rfl
   rw [this]
   linarith only [hbound]
+
+/-- info: 'FormalResearch.SignUncertainty.leftPiece_gen_n' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms leftPiece_gen_n
+
+/-- **The left piece for an abstract amplitude and model** (see the module docstring): the cut phase integral `∫₀^∞ ρL a e^{icΦ}` is within
+`C_l c^{-8/5}` of the model transform `∫₀^∞ G e^{icuτ}`, `u = L - θ₁^ε/c`, where `a = amp` is an edge-amplitude family and `G` a symbol-class model
+matching `a e^{icΦ}` to the endpoint order `τ^{-1/2}(c τ³ + τ² + τ/c)` for `τ ≤ c^{-1/2}`. -/
+theorem leftPiece_gen (kind : StripKernelChoice) (amp : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) (adm : ℝ → ℝ → ℝ → ℝ → Prop)
+    (hamp : EdgeAmpFamily kind 6 adm amp) (Gm : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ) {AG : ℝ} (hAG : 0 ≤ AG)
+    (hGsym : ∃ cG : ℝ, ∀ {K4 c L1 α : ℝ}, adm K4 c L1 α → cG ≤ c →
+      ContDiffOn ℝ (6 : ℕ) (Gm K4 c L1 α) (Ioi 0) ∧
+      ∀ k ≤ 6, ∀ τ : ℝ, 0 < τ → ‖iteratedDeriv k (Gm K4 c L1 α) τ‖ ≤
+        AG * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ))
+    {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (Eps : ℝ → Prop)
+    (hpt : ∃ Ce ce : ℝ, 0 ≤ Ce ∧ 64 ≤ ce ∧ ∀ {ε c L1 α L : ℝ}, adm K4 c L1 α → Eps ε → ce ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
+      K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+      |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
+        ‖amp K4 c L1 α τ *
+              Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
+            Gm K4 c L1 α τ * Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ))‖ ≤
+          τ ^ (-(1 / 2 : ℝ)) * (Ce * (c * τ ^ 3 + τ ^ 2 + τ / c)))
+    (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D)
+    (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :
+    ∃ Cl c₀ : ℝ, 0 ≤ Cl ∧ 64 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp kind K4 ε c α → Eps ε → c₀ ≤ c → adm K4 c L1 α →
+      |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) →
+      (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) → (∀ τ, κ * s < |τ - s| → ρ τ = 0) →
+      (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
+      (∀ t : ℝ, 0 < t → t ≤ s → q * (s - t) / s / 4 ≤ L - farRK kind K4 ε c α t) → q / 4 ≤ L →
+      (∀ t : ℝ, 0 < t → t ≤ s → |farRK kind K4 ε c α t| ≤ Real.log (1 + π * s / 2) + D) →
+      q / 8 ≤ L - ctTheta1 ε / c ∧
+      ‖(∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * amp K4 c L1 α τ *
+            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))) -
+          ∫ τ in Ioi (0 : ℝ), Gm K4 c L1 α τ * Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ))‖ ≤
+        Cl * c ^ (-(8 / 5 : ℝ)) := by
+  simpa [show -(((6 + 2 : ℕ) : ℝ) / 5) = -(8 / 5 : ℝ) by norm_num] using
+    leftPiece_gen_n kind 6 (by norm_num) (by norm_num) amp adm hamp Gm hAG hGsym Eps hpt hK4 hτa hq hD hw hw8 hκ hKρ
+
+/-- info: 'FormalResearch.SignUncertainty.leftPiece_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms leftPiece_gen
+
+set_option maxHeartbeats 1600000 in
+/-- **The left piece** (see the module docstring): `leftPiece_gen` for the concrete `-h` amplitude and the model `farModelAmp`. -/
+theorem leftPiece (kind : StripKernelChoice) {K4 τa q D w κ : ℝ} {Kρ : ℕ → ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D)
+    (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :
+    ∃ Cl c₀ : ℝ, 0 ≤ Cl ∧ 64 ≤ c₀ ∧ ∀ {ε c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp kind K4 ε c α → c₀ ≤ c →
+      |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) →
+      (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) → (∀ τ, κ * s < |τ - s| → ρ τ = 0) →
+      (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
+      (∀ t : ℝ, 0 < t → t ≤ s → q * (s - t) / s / 4 ≤ L - farRK kind K4 ε c α t) → q / 4 ≤ L →
+      (∀ t : ℝ, 0 < t → t ≤ s → |farRK kind K4 ε c α t| ≤ Real.log (1 + π * s / 2) + D) →
+      ‖(∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ *
+            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ))) -
+          ((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) *
+            (Real.sqrt (π / (c * (L - ctTheta1 ε / c))) : ℂ))‖ ≤
+        Cl * c ^ (-(8 / 5 : ℝ)) + (π ^ 2 / 6) * Real.sqrt π * (c * (L - ctTheta1 ε / c)) ^ (-(3 / 2 : ℝ)) := by
+  obtain ⟨AG, hAG0, hGcd, hGbd⟩ := farModel_symbol 6
+  obtain ⟨Ce, ce, hCe0, hce64, hpt0⟩ := farEnd_pointwiseK kind
+  obtain ⟨Cl, c₀, hCl0, hc₀, H⟩ := leftPiece_gen kind (concreteEdgeAmpK kind) (fun _ _ _ _ => True)
+    (edgeAmpFamily_concrete kind 6) (fun _ _ _ _ => farModelAmp) hAG0 ⟨0, fun _ _ => ⟨hGcd, hGbd⟩⟩
+    (fun ε => ε = 1 ∨ ε = -1)
+    ⟨Ce, ce, hCe0, hce64, fun _ hε hc hτD hK4τ hL1 hα τ hτ hτc => hpt0 hK4 hε hc hτD hK4τ hL1 hα τ hτ hτc⟩
+    hK4 hτa hq hD hw hw8 hκ hKρ
+  refine ⟨Cl, c₀, hCl0, hc₀, fun {ε c α L L1 s ρ} hZ hc hL1 hτas hρcd hρ01 h1 h0 hρb hgap hLq hRabs => ?_⟩
+  obtain ⟨hu0', hcl⟩ := H hZ hZ.hε hc trivial hL1 hτas hρcd hρ01 h1 h0 hρb hgap hLq hRabs
+  have hc0 : 0 < c := by linarith only [hZ.hc]
+  have hu0 : 0 < L - ctTheta1 ε / c := lt_of_lt_of_le (by positivity) hu0'
+  have hz0' : 0 < c * (L - ctTheta1 ε / c) := mul_pos hc0 hu0
+  have hMod := farModel_integral_close (y := c * (L - ctTheta1 ε / c)) hz0'
+  have hN : ∫ τ in Ioi (0 : ℝ), farModelAmp τ * Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ)) =
+      ∫ τ in Ioi (0 : ℝ), farModelAmp τ * Complex.exp (Complex.I * (((c * (L - ctTheta1 ε / c)) * τ : ℝ) : ℂ)) := by
+    refine setIntegral_congr_fun measurableSet_Ioi fun τ _ => ?_
+    rw [mul_assoc]
+  rw [hN] at hcl
+  have hfin := norm_sub_le_norm_sub_add_norm_sub
+    (∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * concreteEdgeAmpK kind K4 c L1 α τ *
+        Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)))
+    (∫ τ in Ioi (0 : ℝ), farModelAmp τ * Complex.exp (Complex.I * (((c * (L - ctTheta1 ε / c)) * τ : ℝ) : ℂ)))
+    (((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) * (Real.sqrt (π / (c * (L - ctTheta1 ε / c))) : ℂ)))
+  exact hfin.trans (add_le_add hcl hMod)
 
 /-- info: 'FormalResearch.SignUncertainty.leftPiece' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

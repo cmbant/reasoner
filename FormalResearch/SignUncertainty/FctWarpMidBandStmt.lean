@@ -26,33 +26,41 @@ Class: proved.
 
 open Set Filter Topology MeasureTheory
 open scoped Real ContDiff
-open FormalResearch.SignUncertainty.FctSymA FormalResearch.Special
+open FormalResearch.SignUncertainty.FctSymA FormalResearch.Special FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
+/-- Kind-indexed saddle value rescaled by `e^{-s₀}`: `ρ' = e^{-s₀} ρ₊`. -/
+noncomputable def midRhoScaledK (kind : StripKernelChoice) (K4 ε c L1 L α s0 : ℝ) : ℂ :=
+  ((Real.exp (-s0) : ℝ) : ℂ) * midRhoPlusK kind K4 ε c L1 L α
+
 /-- The saddle value rescaled by `e^{-s₀}`: `ρ' = e^{-s₀} ρ₊`. -/
 noncomputable def midRhoScaled (K4 ε c L1 L α s0 : ℝ) : ℂ :=
-  ((Real.exp (-s0) : ℝ) : ℂ) * midRhoPlus K4 ε c L1 L α
+  midRhoScaledK .star K4 ε c L1 L α s0
+
+/-- Kind-indexed quadratic Bleistein model `M₀(u)` with `M₀(0) = 1`, `M₀(2√v) = ρ' = e^{-s₀} ρ₊`. -/
+noncomputable def midModelSK (kind : StripKernelChoice) (K4 ε c L1 L α s0 : ℝ) : ℝ → ℂ :=
+  midPoly
+    ((((midRhoScaledK kind K4 ε c L1 L α s0).re - 1) /
+        fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α) *
+      (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)
+    (Complex.I * (((midRhoScaledK kind K4 ε c L1 L α s0).im /
+        Real.sqrt (fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α)) *
+      (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ))
 
 /-- The quadratic Bleistein model `M₀(u) = 1 + α₁' (2^{-4/3} c^{-2/3} u²) + i γ₁' (2^{-2/3} c^{-1/3} u)` with
 `M₀(0) = 1`, `M₀(2√v) = ρ' = e^{-s₀} ρ₊`. -/
 noncomputable def midModelS (K4 ε c L1 L α s0 : ℝ) : ℝ → ℂ :=
-  midPoly
-    ((((midRhoScaled K4 ε c L1 L α s0).re - 1) /
-        fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α) *
-      (2 : ℝ) ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)
-    (Complex.I * (((midRhoScaled K4 ε c L1 L α s0).im /
-        Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α)) *
-      (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) : ℝ) : ℂ))
+  midModelSK .star K4 ε c L1 L α s0
 
-/-- `midModelS` is the quadratic model through `0 ↦ 1` and `u₀ ↦ ρ'` when `v = 2^{-2/3} c^{2/3} ã`. -/
-lemma midModelS_eq_modelAt {K4 ε c L1 L α s0 v : ℝ} (hc : 0 < c)
-    (hã : 0 < fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α))
+/-- Kind-indexed: `midModelSK` is the quadratic model through `0 ↦ 1` and `u₀ ↦ ρ'` when `v = 2^{-2/3} c^{2/3} ã`. -/
+lemma midModelS_eq_modelAtK (kind : StripKernelChoice) {K4 ε c L1 L α s0 v : ℝ} (hc : 0 < c)
+    (hã : 0 < fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α))
     (hv : v = (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) *
-      fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α)) :
-    midModelS K4 ε c L1 L α s0 =
-      MidPieces.modelAt (2 * Real.sqrt v) (midRhoScaled K4 ε c L1 L α s0) := by
-  set ã := fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α) with hãdef
+      fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α)) :
+    midModelSK kind K4 ε c L1 L α s0 =
+      MidPieces.modelAt (2 * Real.sqrt v) (midRhoScaledK kind K4 ε c L1 L α s0) := by
+  set ã := fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α) with hãdef
   set b : ℝ := Real.sqrt ã with hb
   have hb0 : 0 < b := Real.sqrt_pos.mpr hã
   have hbsq : b ^ 2 = ã := Real.sq_sqrt hã.le
@@ -80,44 +88,51 @@ lemma midModelS_eq_modelAt {K4 ε c L1 L α s0 v : ℝ} (hc : 0 < c)
   have hu0 : 2 * Real.sqrt v = 2 * t * s * b := by rw [hsqrt]; ring
   have hu0pos : 0 < 2 * t * s * b := by positivity
   funext u
-  unfold midModelS midPoly MidPieces.modelAt
+  unfold midModelSK midPoly MidPieces.modelAt
   rw [hu0, ht4, ht2, hs2', hs1', ← hãdef, ← hb, ← hbsq]
-  have e1 : (((midRhoScaled K4 ε c L1 L α s0).re - 1) / b ^ 2 * t ^ 4 * (s ^ 2)⁻¹ : ℝ) =
-      ((midRhoScaled K4 ε c L1 L α s0).re - 1) / (2 * t * s * b) ^ 2 := by
+  have e1 : (((midRhoScaledK kind K4 ε c L1 L α s0).re - 1) / b ^ 2 * t ^ 4 * (s ^ 2)⁻¹ : ℝ) =
+      ((midRhoScaledK kind K4 ε c L1 L α s0).re - 1) / (2 * t * s * b) ^ 2 := by
     have h6 : t ^ 6 = 1 / 4 := by
       have : t ^ 6 = (t ^ 3) ^ 2 := by ring
       rw [this, ht3]; norm_num
     field_simp
-    linear_combination (4 * ((midRhoScaled K4 ε c L1 L α s0).re - 1)) * h6
-  have e2 : ((midRhoScaled K4 ε c L1 L α s0).im / b * t ^ 2 * s⁻¹ : ℝ) =
-      (midRhoScaled K4 ε c L1 L α s0).im / (2 * t * s * b) := by
+    linear_combination (4 * ((midRhoScaledK kind K4 ε c L1 L α s0).re - 1)) * h6
+  have e2 : ((midRhoScaledK kind K4 ε c L1 L α s0).im / b * t ^ 2 * s⁻¹ : ℝ) =
+      (midRhoScaledK kind K4 ε c L1 L α s0).im / (2 * t * s * b) := by
     field_simp
-    linear_combination (2 * (midRhoScaled K4 ε c L1 L α s0).im) * ht3
+    linear_combination (2 * (midRhoScaledK kind K4 ε c L1 L α s0).im) * ht3
   rw [e1, e2]
 
+/-- `midModelS` is the quadratic model through `0 ↦ 1` and `u₀ ↦ ρ'` when `v = 2^{-2/3} c^{2/3} ã`. -/
+lemma midModelS_eq_modelAt {K4 ε c L1 L α s0 v : ℝ} (hc : 0 < c)
+    (hã : 0 < fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α))
+    (hv : v = (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) *
+      fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α)) :
+    midModelS K4 ε c L1 L α s0 =
+      MidPieces.modelAt (2 * Real.sqrt v) (midRhoScaled K4 ε c L1 L α s0) :=
+  midModelS_eq_modelAtK .star hc hã hv
 
-/-- **Newton remainder of the cut-off amplitude on the middle band**: the geometry `MidBandGeom` supplies the
-hypotheses of `mid_newton_band`, and `midModelS` is its model `modelAt`.  Class: proved. -/
-theorem mid_newton_band_stmt :
-    ∃ Cu Cn : ℝ, 0 ≤ Cu ∧ 0 ≤ Cn ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
-    900 ≤ Sw → ∃ C c₀ : ℝ, 0 ≤ C ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+/-- Kind-indexed **Newton remainder of the cut-off amplitude on the middle band**. -/
+theorem mid_newton_band_stmtK (kind : StripKernelChoice) [KernelBandFacts kind] :
+    ∃ Cu Cn : ℝ, 0 ≤ Cu ∧ 0 ≤ Cn ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ (h : FctWarpSolveStmtK kind K4) {Sw : ℝ},
+    900 ≤ Sw → ∃ C c₀ : ℝ, 0 ≤ C ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, kindEps kind ε → c₀ ≤ c →
       Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
-      (let α := fctWarpAlpha h ε c
-       let L1 := fctWarpL1 h ε c
-       let V := concreteInnerV K4 ε c L α
-       let v := -winUhat K4 ε c α L
+      (let α := fctWarpAlphaK kind h ε c
+       let L1 := fctWarpL1K kind h ε c
+       let V := concreteInnerVK kind K4 ε c L α
+       let v := -winUhatK kind K4 ε c α L
        ∃ s0 : ℝ, |s0| ≤ Cu * c ^ (-(17 / 12 : ℝ)) ∧
-         ‖fctS (winUhat K4 ε c α L) (extUc c (fun u =>
+         ‖fctS (winUhatK kind K4 ε c α L) (extUc c (fun u =>
             ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
-              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u -
-                midModelS K4 ε c L1 L α s0 u)))‖ ≤
+              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMixK kind K4 ε c L1 L α u -
+                midModelSK kind K4 ε c L1 L α s0 u)))‖ ≤
            Cn * (Cu * c ^ (-(17 / 12 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ) +
              C * c ^ (-(4 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (2 : ℝ) +
              C * c ^ (-(5 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ))) := by
-  obtain ⟨Cu, Cn, hCu, hCn, hNB⟩ := MidPieces.mid_newton_band
+  obtain ⟨Cu, Cn, hCu, hCn, hNB⟩ := MidPieces.mid_newton_bandK kind
   refine ⟨Cu, Cn, hCu, hCn, fun {K4} hK4 h {Sw} hSw => ?_⟩
   obtain ⟨C, c₁, hC0, hc₁, hN⟩ := hNB hK4
-  obtain ⟨c₂, hc₂, hgeom⟩ := mid_band_geom_props hK4 h hSw
+  obtain ⟨c₂, hc₂, hgeom⟩ := mid_band_geom_propsK kind hK4 h hSw
   set Mθ : ℝ := max (|CtOuter.ctTheta1 1|) (|CtOuter.ctTheta1 (-1)|) with hMθ
   have hMθ0 : 0 ≤ Mθ := le_trans (abs_nonneg _) (le_max_left _ _)
   refine ⟨C, max (max (max c₁ c₂) ((Mθ + 1) ^ 3)) 15000, hC0, le_max_right _ _, ?_⟩
@@ -143,7 +158,7 @@ theorem mid_newton_band_stmt :
       pow_lt_pow_left₀ hlt (Real.rpow_nonneg hc0.le _) (by norm_num)
     linarith only [this, h3, hc₃']
   have hθ : |CtOuter.ctTheta1 ε| ≤ Mθ := by
-    rcases hε with rfl | rfl
+    rcases kindEps_disj kind hε with rfl | rfl
     · exact le_max_left _ _
     · exact le_max_right _ _
   have hm23 : c ^ (-(2 / 3 : ℝ)) * c = c ^ (1 / 3 : ℝ) := by
@@ -184,7 +199,8 @@ theorem mid_newton_band_stmt :
   have hc16 : c ^ (-(1 / 6 : ℝ)) * c ^ (2 / 3 : ℝ) = c ^ (1 / 2 : ℝ) := by
     rw [← Real.rpow_add hc0]; norm_num
   have hcmp : 2 * concreteEll1 ε c L ≤ 4 * (c ^ (-(1 / 6 : ℝ)) * (2 * Real.sqrt v) ^ 2) := by
-    have hvc := hg.hv_comp.1
+    have hvc : (1 / 2 : ℝ) * (100 / 95) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) * L ≤ v :=
+      hg.hv_comp.1
     have hc16p : 0 < c ^ (-(1 / 6 : ℝ)) := Real.rpow_pos_of_pos hc0 _
     have hc23p : 0 < c ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hc0 _
     have hX : (1 / 2 : ℝ) * (1 / 2) * (100 / 95) * c ^ (2 / 3 : ℝ) * L ≤ v := by
@@ -221,27 +237,51 @@ theorem mid_newton_band_stmt :
     have h12 : c ^ (-(1 / 12 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
     exact hg.hL1_c12.trans h12
   have hell0 : 0 ≤ concreteEll1 ε c L :=
-    (mul_pos pbellMin_pos (Real.rpow_pos_of_pos hc0 _)).le.trans hg.hell_L.1.le
+    (mul_pos (pbellMin_posK kind) (Real.rpow_pos_of_pos hc0 _)).le.trans hg.hell_L.1.le
   have hell1 : concreteEll1 ε c L ≤ 13 / 5 := by linarith only [hg.hell_L.2]
-  have hV0le : concreteInnerV K4 ε c L α 0 ≤ 1.1 := (hg.hbd_V 0 zero_mem_Yint).2
-  have hVeq : (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), 0) =
-      concreteInnerV K4 ε c L α 0 := (hg.heq_V 0 ⟨le_rfl, by norm_num⟩).symm
+  have hV0le : concreteInnerVK kind K4 ε c L α 0 ≤ 1.1 := (hg.hbd_V 0 zero_mem_Yint).2
+  have hVeq : (concreteBoxSK kind K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), 0) =
+      concreteInnerVK kind K4 ε c L α 0 := (hg.heq_V 0 ⟨le_rfl, by norm_num⟩).symm
   obtain ⟨s0, hs0, -, hbd⟩ := hN hε hc₁' hg.hτD_lim hg.hK4τ hg.hα hL1b hell0 hell1
     hg.hKV_small hg.hjets_V hV0le hVeq hv_lo hUstar hU21 hcmp
   refine ⟨s0, hs0, ?_⟩
-  have hã : 0 < fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α) := by
+  have hã : 0 < fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α) := by
     have hb := hg.hb_comp.1
-    have hb0 : 0 < Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c))
+    have hb0 : 0 < Real.sqrt (fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
         (L, α)) := lt_of_lt_of_le (by positivity) hb
     exact Real.sqrt_pos.mp hb0
   have hvdef : v = (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) *
-      fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c)) (L, α) := by
-    simp only [v, winUhat, fctKappa, neg_mul, neg_neg]
-  have hmod := midModelS_eq_modelAt (K4 := K4) (ε := ε) (c := c) (L1 := L1) (L := L) (α := α) (s0 := s0)
+      fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c)) (L, α) := by
+    simp only [v, winUhatK, fctKappa, neg_mul, neg_neg]
+  have hmod := midModelS_eq_modelAtK kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (L := L) (α := α) (s0 := s0)
     hc0 hã hvdef
-  have hwin : winUhat K4 ε c α L = -v := by simp [v]
+  have hwin : winUhatK kind K4 ε c α L = -v := by simp [v]
   rw [hwin, hmod]
   exact hbd
+
+/-- **Newton remainder of the cut-off amplitude on the middle band**: the geometry `MidBandGeom` supplies the
+hypotheses of `mid_newton_band`, and `midModelS` is its model `modelAt`.  Class: proved. -/
+theorem mid_newton_band_stmt :
+    ∃ Cu Cn : ℝ, 0 ≤ Cu ∧ 0 ≤ Cn ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ (h : FctWarpSolveStmt K4) {Sw : ℝ},
+    900 ≤ Sw → ∃ C c₀ : ℝ, 0 ≤ C ∧ 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * FctSym.physDelta c →
+      (let α := fctWarpAlpha h ε c
+       let L1 := fctWarpL1 h ε c
+       let V := concreteInnerV K4 ε c L α
+       let v := -winUhat K4 ε c α L
+       ∃ s0 : ℝ, |s0| ≤ Cu * c ^ (-(17 / 12 : ℝ)) ∧
+         ‖fctS (winUhat K4 ε c α L) (extUc c (fun u =>
+            ((fctInnerChi outerChiIn c V u : ℝ) : ℂ) *
+              (((Real.exp (-s0) : ℝ) : ℂ) * winMuMix K4 ε c L1 L α u -
+                midModelS K4 ε c L1 L α s0 u)))‖ ≤
+           Cn * (Cu * c ^ (-(17 / 12 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ) +
+             C * c ^ (-(4 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (2 : ℝ) +
+             C * c ^ (-(5 / 3 : ℝ)) * (2 * Real.sqrt v) ^ (4 : ℝ))) :=
+  mid_newton_band_stmtK .star
+
+/-- info: 'FormalResearch.SignUncertainty.mid_newton_band_stmtK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_newton_band_stmtK
 
 /-- info: 'FormalResearch.SignUncertainty.mid_newton_band_stmt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

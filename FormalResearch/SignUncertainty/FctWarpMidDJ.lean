@@ -31,13 +31,13 @@ open FormalResearch.SignUncertainty.FctSymA FormalResearch.SignUncertainty.CtCfu
 
 namespace FormalResearch.SignUncertainty
 
-/-- **Two-scale jets of `δJ` on the whole middle band** (see the module docstring). -/
-theorem mid_dJ_jets :
+/-- Kind-indexed **Two-scale jets of `δJ` on the whole middle band** (see the module docstring). -/
+theorem mid_dJ_jetsK (kind : StripKernelChoice) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ {ε c α ell : ℝ},
-      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
+      kindEps kind ε → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ pbTauLimK kind → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
       |α| ≤ c ^ (-(1 / 2 : ℝ)) → 0 ≤ ell → ell ≤ 13 / 5 →
-      let S := concreteBoxS K4 ε c
+      let S := concreteBoxSK kind K4 ε c
       let τ₁ := c ^ (-(1 / 4 : ℝ))
       let δ : ℝ → ℂ := fun u => ((Jfun S.V fctH (τ₁ ^ 2) ((ell, 1, α), fctInnerY c u) -
           Jfun S.V fctH (τ₁ ^ 2) ((ell, 0, α), fctInnerY c u) : ℝ) : ℂ)
@@ -48,14 +48,14 @@ theorem mid_dJ_jets :
             max (max (8 * c ^ (-(1 / 6 : ℝ))) (2 * ell)) (c ^ (-(1 / 6 : ℝ)) * u ^ 2) ^ 3 *
             u ^ ((2 : ℝ) - r) := by
   obtain ⟨δH, C_H, _, _, _, hH_jc, _⟩ := fctH_spec
-  let β : ℝ := winDJBeta C_H
+  let β : ℝ := winDJBetaK kind C_H
   have hβ4 : 4 ≤ β := le_max_left _ _
   have hβ0 : 0 ≤ β := by linarith only [hβ4]
   let CJmax : ℝ := ∑ n ∈ Finset.range 9, CJ n (Φb^[3] β)
   have hCJ_nn : ∀ n, 0 ≤ CJ n (Φb^[3] β) := fun n => CJ_nonneg n (Φb_iter_nonneg hβ0 3)
   have hCJmax_nn : 0 ≤ CJmax := Finset.sum_nonneg fun n _ => hCJ_nn n
   have hc_ev : ∀ᶠ c : ℝ in atTop,
-      (32 : ℝ) ^ 4 ≤ c ∧ (160000 : ℝ) ≤ c ∧ (30 * pbC0 + 1) ^ 2 ≤ c ∧
+      (32 : ℝ) ^ 4 ≤ c ∧ (160000 : ℝ) ≤ c ∧ (30 * pbC0K kind + 1) ^ 2 ≤ c ∧
       (c ^ (-(1 / 4 : ℝ))) ^ 2 < δH / 6 := by
     refine Eventually.and (eventually_ge_atTop _) (Eventually.and (eventually_ge_atTop _)
       (Eventually.and (eventually_ge_atTop _) ?_))
@@ -70,9 +70,9 @@ theorem mid_dJ_jets :
   have hc0 : 0 < c := by linarith only [hc100]
   have hc1 : 1 ≤ c := by linarith only [hc100]
   dsimp only
-  set S := concreteBoxS K4 ε c
+  set S := concreteBoxSK kind K4 ε c
   set τ₁ := c ^ (-(1 / 4 : ℝ))
-  let θ : (ℝ × ℝ × ℝ) × ℝ → ℝ := fun q => (concreteBoxT K4 ε c).Th τ₁ K4 q.1.2.2 q.2
+  let θ : (ℝ × ℝ × ℝ) × ℝ → ℝ := fun q => (concreteBoxTK kind K4 ε c).Th τ₁ K4 q.1.2.2 q.2
   have hSw_lt : (ell * c ^ ((1 : ℝ) / 6)) * c ^ (-(1 / 6 : ℝ)) < 27 / 10 := by
     have : (ell * c ^ ((1 : ℝ) / 6)) * c ^ (-(1 / 6 : ℝ)) = ell := by
       rw [mul_assoc, ← Real.rpow_add hc0]; norm_num
@@ -81,7 +81,7 @@ theorem mid_dJ_jets :
     have : (ell * c ^ ((1 : ℝ) / 6)) * c ^ (-(1 / 6 : ℝ)) = ell := by
       rw [mul_assoc, ← Real.rpow_add hc0]; norm_num
     rw [this]
-  have D := win_dj_props (Sw_ell := ell * c ^ ((1 : ℝ) / 6)) hK4 hε hc160000 hcC0 hSw_lt hτ_lim hK4t
+  have D := win_dj_propsK kind (Sw_ell := ell * c ^ ((1 : ℝ) / 6)) hK4 hε hc160000 hcC0 hSw_lt hτ_lim hK4t
     hH_jc hτ1_δH hα
   -- the amplitude scale
   set A : ℝ := max (8 * c ^ (-(1 / 6 : ℝ))) (2 * ell) with hAdef
@@ -182,6 +182,28 @@ theorem mid_dJ_jets :
         ≤ 76 * (τ₁ ^ 3 * CJmax) * c ^ (-(1 / 6 : ℝ)) * max A (c ^ (-(1 / 6 : ℝ)) * u ^ 2) ^ 3 *
           u ^ ((2 : ℝ) - r) := by gcongr
       _ = _ := by rw [hτ34]; ring
+
+/-- **Two-scale jets of `δJ` on the whole middle band** (see the module docstring). -/
+theorem mid_dJ_jets :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {K4 : ℝ}, 1 ≤ K4 → ∀ {ε c α ell : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim → K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 →
+      |α| ≤ c ^ (-(1 / 2 : ℝ)) → 0 ≤ ell → ell ≤ 13 / 5 →
+      let S := concreteBoxS K4 ε c
+      let τ₁ := c ^ (-(1 / 4 : ℝ))
+      let δ : ℝ → ℂ := fun u => ((Jfun S.V fctH (τ₁ ^ 2) ((ell, 1, α), fctInnerY c u) -
+          Jfun S.V fctH (τ₁ ^ 2) ((ell, 0, α), fctInnerY c u) : ℝ) : ℂ)
+      ContDiffOn ℝ 4 δ (Icc 0 (fctUc c)) ∧ δ 0 = 0 ∧
+      ∀ r : ℕ, r ≤ 4 → ∀ u ∈ Icc 0 (fctUc c), 0 < u →
+        ‖iteratedDerivWithin r δ (Icc 0 (fctUc c)) u‖ ≤
+          C * c ^ (-(3 / 4 : ℝ)) * c ^ (-(1 / 6 : ℝ)) *
+            max (max (8 * c ^ (-(1 / 6 : ℝ))) (2 * ell)) (c ^ (-(1 / 6 : ℝ)) * u ^ 2) ^ 3 *
+            u ^ ((2 : ℝ) - r) :=
+  mid_dJ_jetsK .star
+
+/-- info: 'FormalResearch.SignUncertainty.mid_dJ_jetsK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_dJ_jetsK
 
 /-- info: 'FormalResearch.SignUncertainty.mid_dJ_jets' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

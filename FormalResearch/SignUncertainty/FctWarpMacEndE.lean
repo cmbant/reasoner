@@ -45,37 +45,180 @@ lemma tau_pow_le {c τ : ℝ} (hc : 0 < c) (hτ0 : 0 ≤ τ) (hτ : τ ≤ c ^ (
         rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]; congr 1; ring
 
 
+
+set_option maxHeartbeats 1600000 in
+/-- **Size of the compensator exponent on the macroscopic endpoint zone.**  For `0 < τ ≤ c^{-2/5}` and `c ≥ c₀`, with
+`S = K₄τ⁴ + P τ₁ τ² + τ/c + Q c τ⁵ + T τ³` (`τ₁ = c^{-1/4}`): `‖e^{w(τ)} - 1‖ ≤ 2S` and `S ≤ 1/2`.  Shared by the `-h` and
+`ĥ` endpoint expansions (`macEnd_pointwise`, `hhatEnd_pointwise`). -/
+lemma macW_small (kind : StripKernelChoice) : ∃ P Q T c₀ : ℝ, 0 ≤ P ∧ 0 ≤ Q ∧ 0 ≤ T ∧ 10000 ≤ c₀ ∧
+    ∀ {K4 ε c α : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
+    K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(2 / 5 : ℝ)) →
+      ‖Complex.exp (macW kind K4 ε c α τ) - 1‖ ≤
+          2 * (K4 * τ ^ 4 + P * c ^ (-(1 / 4 : ℝ)) * τ ^ 2 + τ / c + Q * c * τ ^ 5 + T * τ ^ 3) ∧
+        K4 * τ ^ 4 + P * c ^ (-(1 / 4 : ℝ)) * τ ^ 2 + τ / c + Q * c * τ ^ 5 + T * τ ^ 3 ≤ 1 / 2 := by
+  obtain ⟨M1, hM10, hM1⟩ := macEnd_v1 kind
+  obtain ⟨Mθ, hMθ0, hMθ⟩ := macEnd_thetaD kind
+  obtain ⟨B5, hB50, hB5⟩ := intM_cubic
+  obtain ⟨Cθ, hCθ0, hCθ⟩ := farEnd_theta
+  set CS : ℝ := 1 + (M1 + 1) + 1 + B5 + Cθ + Mθ with hCS
+  have hCS0 : 0 < CS := by positivity
+  obtain ⟨c1, hc1, hc1'⟩ := FctSym.exists_rpow_neg_le (p := 2 / 5) (η := 1 / 9) (by norm_num) (by norm_num)
+  obtain ⟨c3, hc3, hc3'⟩ := FctSym.exists_rpow_neg_le (p := 1) (η := 1 / (2 * CS)) (by norm_num) (by positivity)
+  refine ⟨M1 + 1, B5, Cθ + Mθ, max 10000 (max c1 c3), by positivity, hB50, by positivity, le_max_left _ _, ?_⟩
+  intro K4 ε c α hK4 hε hc hτD hK4τ hα τ hτ0 hτc
+  have hc' := hc
+  simp only [max_le_iff] at hc'
+  obtain ⟨hc10, hcc1, hcc3⟩ := hc'
+  have hc0 : 0 < c := by linarith only [hc10]
+  have hc1l : 1 ≤ c := by linarith only [hc10]
+  set τ₁ := c ^ (-(1 / 4 : ℝ)) with hτ₁def
+  have hτ₁0 : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
+  have hτ₁1 : τ₁ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1l (by norm_num)
+  have hT19 : c ^ (-(2 / 5 : ℝ)) ≤ 1 / 9 := hc1' c hcc1
+  have hτ19 : τ ≤ 1 / 9 := hτc.trans hT19
+  have hττ₁ : τ ≤ τ₁ := hτc.trans (Real.rpow_le_rpow_of_exponent_le hc1l (by norm_num))
+  have tp := fun n => tau_pow_le hc0 hτ0.le hτc n
+  have hτ1 : τ ≤ 1 := by linarith only [hτ19]
+  have hτ3 : τ ^ 3 ≤ c ^ (-(6 / 5 : ℝ)) := by have := tp 3; rwa [show (2 * ((3:ℕ):ℝ) / 5) = 6 / 5 by norm_num] at this
+  have hτ2 : τ ^ 2 ≤ c ^ (-(4 / 5 : ℝ)) := by have := tp 2; rwa [show (2 * ((2:ℕ):ℝ) / 5) = 4 / 5 by norm_num] at this
+  have hτ4 : τ ^ 4 ≤ c ^ (-(8 / 5 : ℝ)) := by have := tp 4; rwa [show (2 * ((4:ℕ):ℝ) / 5) = 8 / 5 by norm_num] at this
+  have hτ5 : τ ^ 5 ≤ c ^ (-(2 : ℝ)) := by have := tp 5; rwa [show (2 * ((5:ℕ):ℝ) / 5) = 2 by norm_num] at this
+  have hτ8 : τ ^ 8 ≤ c ^ (-(16 / 5 : ℝ)) := by have := tp 8; rwa [show (2 * ((8:ℕ):ℝ) / 5) = 16 / 5 by norm_num] at this
+  have hK40 : 0 ≤ K4 := by linarith only [hK4]
+  have hmono : ∀ a b : ℝ, a ≤ b → c ^ a ≤ c ^ b := fun a b h => Real.rpow_le_rpow_of_exponent_le hc1l h
+  have hadd : ∀ a b : ℝ, c ^ a * c ^ b = c ^ (a + b) := fun a b => (Real.rpow_add hc0 a b).symm
+  have hcinv : c ^ (-(1 : ℝ)) = c⁻¹ := Real.rpow_neg_one c
+  have hci0 : 0 < c⁻¹ := inv_pos.mpr hc0
+  have hv1 := hM1 hK4 hc0 hτD hK4τ hα τ hτ0.le hττ₁
+  have hth := hMθ hK4 hc0 hτD hK4τ hα τ hτ0.le hττ₁
+  have hθo := hCθ hε τ hτ0.le hτ1
+  have hbin := farEnd_binet hc0 hτ0.le
+  have hint := hB5 τ hτ0.le (by linarith only [hτ19])
+  have hτ₁9 : τ₁ ^ 9 = c ^ (-(9 / 4 : ℝ)) := by
+    rw [hτ₁def, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
+  have hτ₁sq : τ₁ ^ 2 = (c ^ (1 / 2 : ℝ))⁻¹ := by
+    rw [hτ₁def, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le, ← Real.rpow_neg hc0.le]; norm_num
+  have h8 : τ ^ 8 ≤ τ₁ ^ 9 := by
+    rw [hτ₁9]; exact hτ8.trans (hmono _ _ (by norm_num))
+  have hθ11 : (τ₁ ^ 9)⁻¹ * τ ^ 11 ≤ τ ^ 3 := by
+    have hp : 0 < τ₁ ^ 9 := by positivity
+    rw [inv_mul_le_iff₀ hp]
+    calc τ ^ 11 = τ ^ 3 * τ ^ 8 := by ring
+      _ ≤ τ ^ 3 * τ₁ ^ 9 := mul_le_mul_of_nonneg_left h8 (by positivity)
+      _ = τ₁ ^ 9 * τ ^ 3 := by ring
+  have hthD : |fctThetaD (vTotal kind K4 c α τ₁) τ| ≤ Mθ * τ ^ 3 := by
+    refine hth.trans ?_
+    calc Mθ * (τ₁ ^ 9)⁻¹ * τ ^ 11 = Mθ * ((τ₁ ^ 9)⁻¹ * τ ^ 11) := by ring
+      _ ≤ Mθ * τ ^ 3 := mul_le_mul_of_nonneg_left hθ11 hMθ0
+  have hδ : |macDelta kind K4 ε c α τ| ≤ B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 := by
+    have h1 : |c * ((∫ u in (0 : ℝ)..τ, uctM u) - π ^ 2 / 36 * τ ^ 3)| ≤ c * (B5 * τ ^ 5) := by
+      rw [abs_mul, abs_of_pos hc0]; exact mul_le_mul_of_nonneg_left hint hc0.le
+    have h2 := abs_le.1 h1
+    have h3 := abs_le.1 hθo
+    have h4 := abs_le.1 hthD
+    unfold macDelta
+    rw [abs_le]
+    constructor <;> nlinarith only [h2.1, h2.2, h3.1, h3.2, h4.1, h4.2]
+  -- the size of `w`
+  set S : ℝ := K4 * τ ^ 4 + (M1 + 1) * τ₁ * τ ^ 2 + τ / c + B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 with hSdef
+  have hw : ‖macW kind K4 ε c α τ‖ ≤ S := by
+    unfold macW
+    have n1 : ‖-((K4 * τ ^ 4 : ℝ) : ℂ)‖ = K4 * τ ^ 4 := by
+      rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    have n2 : ‖((v1 kind K4 c τ₁ τ : ℝ) : ℂ)‖ ≤ M1 * τ₁ * τ ^ 2 := by
+      rw [Complex.norm_real, Real.norm_eq_abs]; exact hv1
+    have n3 : ‖((α * τ ^ 2 : ℝ) : ℂ)‖ ≤ τ₁ * τ ^ 2 := by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg τ)]
+      have : |α| ≤ τ₁ := hα.trans (by nlinarith only [hτ₁0, hτ₁1])
+      exact mul_le_mul_of_nonneg_right this (sq_nonneg τ)
+    have n4 : ‖FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))‖ ≤ τ / c := by
+      refine hbin.trans ?_
+      rw [div_le_div_iff₀ (by positivity) hc0]
+      nlinarith only [hτ0, hc0]
+    have n5 : ‖Complex.I * ((macDelta kind K4 ε c α τ : ℝ) : ℂ)‖ ≤ B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 := by
+      rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]; exact hδ
+    have e := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 kind K4 c τ₁ τ : ℝ) : ℂ) + ((α * τ ^ 2 : ℝ) : ℂ) +
+      FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) (Complex.I * ((macDelta kind K4 ε c α τ : ℝ) : ℂ))
+    have e2 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 kind K4 c τ₁ τ : ℝ) : ℂ) + ((α * τ ^ 2 : ℝ) : ℂ))
+      (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ)))
+    have e3 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 kind K4 c τ₁ τ : ℝ) : ℂ))
+      ((α * τ ^ 2 : ℝ) : ℂ)
+    have e4 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ)) ((v1 kind K4 c τ₁ τ : ℝ) : ℂ)
+    rw [hSdef]
+    nlinarith only [e, e2, e3, e4, n1, n2, n3, n4, n5]
+  -- `S ≤ CS c⁻¹ ≤ 1/2`
+  have hK4c : K4 ≤ c ^ (1 / 2 : ℝ) := by
+    rw [hτ₁sq] at hK4τ
+    rw [mul_inv_le_iff₀ (Real.rpow_pos_of_pos hc0 _)] at hK4τ
+    linarith only [hK4τ]
+  have t1 : K4 * τ ^ 4 ≤ c⁻¹ := by
+    calc K4 * τ ^ 4 ≤ c ^ (1 / 2 : ℝ) * c ^ (-(8 / 5 : ℝ)) :=
+          mul_le_mul hK4c hτ4 (by positivity) (Real.rpow_nonneg hc0.le _)
+      _ = c ^ (1 / 2 + -(8 / 5) : ℝ) := hadd _ _
+      _ ≤ c ^ (-(1 : ℝ)) := hmono _ _ (by norm_num)
+      _ = c⁻¹ := hcinv
+  have t2 : τ₁ * τ ^ 2 ≤ c⁻¹ := by
+    calc τ₁ * τ ^ 2 ≤ c ^ (-(1 / 4 : ℝ)) * c ^ (-(4 / 5 : ℝ)) :=
+          mul_le_mul le_rfl hτ2 (by positivity) (Real.rpow_nonneg hc0.le _)
+      _ = c ^ (-(1 / 4) + -(4 / 5) : ℝ) := hadd _ _
+      _ ≤ c ^ (-(1 : ℝ)) := hmono _ _ (by norm_num)
+      _ = c⁻¹ := hcinv
+  have t3 : τ / c ≤ c⁻¹ := by
+    rw [div_eq_mul_inv]
+    calc τ * c⁻¹ ≤ 1 * c⁻¹ := mul_le_mul_of_nonneg_right hτ1 hci0.le
+      _ = c⁻¹ := one_mul _
+  have t4 : c * τ ^ 5 ≤ c⁻¹ := by
+    calc c * τ ^ 5 ≤ c * c ^ (-(2 : ℝ)) := mul_le_mul_of_nonneg_left hτ5 hc0.le
+      _ = c ^ (1 + -(2) : ℝ) := by rw [← Real.rpow_one_add' hc0.le (by norm_num)]
+      _ = c⁻¹ := by rw [show (1 + -(2) : ℝ) = -1 by norm_num, hcinv]
+  have t5 : τ ^ 3 ≤ c⁻¹ := by
+    calc τ ^ 3 ≤ c ^ (-(6 / 5 : ℝ)) := hτ3
+      _ ≤ c ^ (-(1 : ℝ)) := hmono _ _ (by norm_num)
+      _ = c⁻¹ := hcinv
+  have hSle : S ≤ CS * c⁻¹ := by
+    have a2 : (M1 + 1) * τ₁ * τ ^ 2 ≤ (M1 + 1) * c⁻¹ := by
+      rw [mul_assoc]; exact mul_le_mul_of_nonneg_left t2 (by positivity)
+    have a4 : B5 * c * τ ^ 5 ≤ B5 * c⁻¹ := by
+      rw [mul_assoc]; exact mul_le_mul_of_nonneg_left t4 hB50
+    have a5 : (Cθ + Mθ) * τ ^ 3 ≤ (Cθ + Mθ) * c⁻¹ := mul_le_mul_of_nonneg_left t5 (by positivity)
+    rw [hSdef, hCS]
+    nlinarith only [t1, a2, t3, a4, a5]
+  have hS1 : S ≤ 1 / 2 := by
+    have h3 : c⁻¹ ≤ 1 / (2 * CS) := by rw [← hcinv]; exact hc3' c hcc3
+    calc S ≤ CS * c⁻¹ := hSle
+      _ ≤ CS * (1 / (2 * CS)) := mul_le_mul_of_nonneg_left h3 hCS0.le
+      _ = 1 / 2 := by field_simp
+  have hS0 : 0 ≤ S := by rw [hSdef]; positivity
+  have hrW : ‖Complex.exp (macW kind K4 ε c α τ) - 1‖ ≤ 2 * S :=
+    (Complex.norm_exp_sub_one_le (hw.trans (by linarith only [hS1]))).trans (by linarith only [hw])
+  exact ⟨hrW, hS1⟩
+
+
 set_option maxHeartbeats 1600000 in
 /-- **Pointwise endpoint expansion to relative order `τ³`.** -/
-lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) →
-    c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma macEnd_pointwise (kind : StripKernelChoice) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K4 ε c L1 α L : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) →
+    c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
     |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → ∀ τ : ℝ, 0 < τ → τ ≤ c ^ (-(2 / 5 : ℝ)) →
-      ‖concreteEdgeAmp K4 c L1 α τ *
-            Complex.exp (Complex.I * ((c * (concretePhiTilde K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
+      ‖concreteEdgeAmpK kind K4 c L1 α τ *
+            Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) -
           macEndAmp c τ * Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ))‖ ≤
         τ ^ (-(1 / 2 : ℝ)) * (C * ((1 + K4) * τ ^ 3 + c * τ ^ 5 + c ^ 3 * τ ^ 9 + τ / c +
           c ^ (-(1 / 4 : ℝ)) * τ ^ 2)) := by
   obtain ⟨Mg, hMg0, hMg⟩ := g1_expansion
   obtain ⟨Kf, hKf0, hKf⟩ := macEnd_fac
-  obtain ⟨M1, hM10, hM1⟩ := macEnd_v1
-  obtain ⟨Mθ, hMθ0, hMθ⟩ := macEnd_thetaD
-  obtain ⟨B5, hB50, hB5⟩ := intM_cubic
-  obtain ⟨Cθ, hCθ0, hCθ⟩ := farEnd_theta
-  have hτ20 : (fct_comp_D_part1 StripKernelChoice.star).choose ≤ 1 / 20 :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec.2.1
+  obtain ⟨P, Q, T, cW, hP, hQ0, hT0, hcW, hW⟩ := macW_small kind
+  have hτ20 : (fct_comp_D_part1 kind).choose ≤ 1 / 20 :=
+    (fct_comp_D_part1 kind).choose_spec.2.1
   set β : ℝ := macB2 with hβdef
-  set CS : ℝ := 1 + (M1 + 1) + 1 + B5 + Cθ + Mθ with hCS
-  have hCS0 : 0 < CS := by positivity
   -- thresholds
   obtain ⟨c1, hc1, hc1'⟩ := FctSym.exists_rpow_neg_le (p := 2 / 5) (η := 1 / 9) (by norm_num) (by norm_num)
   obtain ⟨c2, hc2, hc2'⟩ := FctSym.exists_rpow_neg_le (p := 4 / 5) (η := 1 / (2 * (|β| + 1))) (by norm_num) (by positivity)
-  obtain ⟨c3, hc3, hc3'⟩ := FctSym.exists_rpow_neg_le (p := 1) (η := 1 / (2 * CS)) (by norm_num) (by positivity)
   obtain ⟨c4, hc4, hc4'⟩ := FctSym.exists_rpow_neg_le (p := 8 / 5) (η := 1 / (Mg + 1)) (by norm_num) (by positivity)
   obtain ⟨c5, hc5, hc5'⟩ := FctSym.exists_rpow_neg_le (p := 6 / 5) (η := 1 / (Kf + 1)) (by norm_num) (by positivity)
-  set C : ℝ := (π ^ 2 / 12) * (64 * (Mg + Kf + 2 * (1 + Cθ + Mθ)) + (|β| + 1) + 3 * (3 + |β|) + 128 * B5 +
-    2 * (|β| + 1) + 64 + 128 + 128 * (M1 + 1)) with hC
-  refine ⟨C, max 10000 (max c1 (max c2 (max c3 (max c4 c5)))), by positivity, le_max_left _ _, ?_⟩
+  set C : ℝ := (π ^ 2 / 12) * (64 * (Mg + Kf + 2 * (1 + T)) + (|β| + 1) + 3 * (3 + |β|) + 128 * Q +
+    2 * (|β| + 1) + 64 + 128 + 128 * P) with hC
+  refine ⟨C, max 10000 (max c1 (max c2 (max cW (max c4 c5)))), by positivity, le_max_left _ _, ?_⟩
   intro K4 ε c L1 α L hK4 hε hc hτD hK4τ hL1 hα τ hτ0 hτc
   have hc' := hc
   simp only [max_le_iff] at hc'
@@ -143,113 +286,13 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
   have hadd : ∀ a b : ℝ, c ^ a * c ^ b = c ^ (a + b) := fun a b => (Real.rpow_add hc0 a b).symm
   have hcinv : c ^ (-(1 : ℝ)) = c⁻¹ := Real.rpow_neg_one c
   have hci0 : 0 < c⁻¹ := inv_pos.mpr hc0
-  -- pieces of `w`
-  have hv1 := hM1 hK4 hc0 hτD hK4τ hα τ hτ0.le hττ₁
-  have hth := hMθ hK4 hc0 hτD hK4τ hα τ hτ0.le hττ₁
-  have hθo := hCθ hε τ hτ0.le hτ1
-  have hbin := farEnd_binet hc0 hτ0.le
-  have hint := hB5 τ hτ0.le (by linarith only [hτ19])
   have hg1 := hMg τ (by rw [abs_of_nonneg hτ0.le]; linarith only [hτ19])
   have hQ := hKf (by linarith only [hc10]) hL1 hτ0 (by linarith only [hτ19])
-  have hτ₁9 : τ₁ ^ 9 = c ^ (-(9 / 4 : ℝ)) := by
-    rw [hτ₁def, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
-  have hτ₁sq : τ₁ ^ 2 = (c ^ (1 / 2 : ℝ))⁻¹ := by
-    rw [hτ₁def, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le, ← Real.rpow_neg hc0.le]; norm_num
-  have h8 : τ ^ 8 ≤ τ₁ ^ 9 := by
-    rw [hτ₁9]; exact hτ8.trans (hmono _ _ (by norm_num))
-  have hθ11 : (τ₁ ^ 9)⁻¹ * τ ^ 11 ≤ τ ^ 3 := by
-    have hp : 0 < τ₁ ^ 9 := by positivity
-    rw [inv_mul_le_iff₀ hp]
-    calc τ ^ 11 = τ ^ 3 * τ ^ 8 := by ring
-      _ ≤ τ ^ 3 * τ₁ ^ 9 := mul_le_mul_of_nonneg_left h8 (by positivity)
-      _ = τ₁ ^ 9 * τ ^ 3 := by ring
-  have hthD : |fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) τ| ≤ Mθ * τ ^ 3 := by
-    refine hth.trans ?_
-    calc Mθ * (τ₁ ^ 9)⁻¹ * τ ^ 11 = Mθ * ((τ₁ ^ 9)⁻¹ * τ ^ 11) := by ring
-      _ ≤ Mθ * τ ^ 3 := mul_le_mul_of_nonneg_left hθ11 hMθ0
-  have hδ : |macDelta K4 ε c α τ| ≤ B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 := by
-    have h1 : |c * ((∫ u in (0 : ℝ)..τ, uctM u) - π ^ 2 / 36 * τ ^ 3)| ≤ c * (B5 * τ ^ 5) := by
-      rw [abs_mul, abs_of_pos hc0]; exact mul_le_mul_of_nonneg_left hint hc0.le
-    have h2 := abs_le.1 h1
-    have h3 := abs_le.1 hθo
-    have h4 := abs_le.1 hthD
-    unfold macDelta
-    rw [abs_le]
-    constructor <;> nlinarith only [h2.1, h2.2, h3.1, h3.2, h4.1, h4.2]
-  -- the size of `w`
-  set S : ℝ := K4 * τ ^ 4 + (M1 + 1) * τ₁ * τ ^ 2 + τ / c + B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 with hSdef
-  have hw : ‖macW K4 ε c α τ‖ ≤ S := by
-    unfold macW
-    have n1 : ‖-((K4 * τ ^ 4 : ℝ) : ℂ)‖ = K4 * τ ^ 4 := by
-      rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-    have n2 : ‖((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ)‖ ≤ M1 * τ₁ * τ ^ 2 := by
-      rw [Complex.norm_real, Real.norm_eq_abs]; exact hv1
-    have n3 : ‖((α * τ ^ 2 : ℝ) : ℂ)‖ ≤ τ₁ * τ ^ 2 := by
-      rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg τ)]
-      have : |α| ≤ τ₁ := hα.trans (by nlinarith only [hτ₁0, hτ₁1])
-      exact mul_le_mul_of_nonneg_right this (sq_nonneg τ)
-    have n4 : ‖FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))‖ ≤ τ / c := by
-      refine hbin.trans ?_
-      rw [div_le_div_iff₀ (by positivity) hc0]
-      nlinarith only [hτ0, hc0]
-    have n5 : ‖Complex.I * ((macDelta K4 ε c α τ : ℝ) : ℂ)‖ ≤ B5 * c * τ ^ 5 + (Cθ + Mθ) * τ ^ 3 := by
-      rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]; exact hδ
-    have e := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ) + ((α * τ ^ 2 : ℝ) : ℂ) +
-      FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) (Complex.I * ((macDelta K4 ε c α τ : ℝ) : ℂ))
-    have e2 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ) + ((α * τ ^ 2 : ℝ) : ℂ))
-      (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ)))
-    have e3 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ) + ((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ))
-      ((α * τ ^ 2 : ℝ) : ℂ)
-    have e4 := norm_add_le (-((K4 * τ ^ 4 : ℝ) : ℂ)) ((v1 StripKernelChoice.star K4 c τ₁ τ : ℝ) : ℂ)
-    rw [hSdef]
-    nlinarith only [e, e2, e3, e4, n1, n2, n3, n4, n5]
-  -- `S ≤ CS c⁻¹ ≤ 1/2`
-  have hK4c : K4 ≤ c ^ (1 / 2 : ℝ) := by
-    rw [hτ₁sq] at hK4τ
-    rw [mul_inv_le_iff₀ (Real.rpow_pos_of_pos hc0 _)] at hK4τ
-    linarith only [hK4τ]
-  have t1 : K4 * τ ^ 4 ≤ c⁻¹ := by
-    calc K4 * τ ^ 4 ≤ c ^ (1 / 2 : ℝ) * c ^ (-(8 / 5 : ℝ)) :=
-          mul_le_mul hK4c hτ4 (by positivity) (Real.rpow_nonneg hc0.le _)
-      _ = c ^ (1 / 2 + -(8 / 5) : ℝ) := hadd _ _
-      _ ≤ c ^ (-(1 : ℝ)) := hmono _ _ (by norm_num)
-      _ = c⁻¹ := hcinv
-  have t2 : τ₁ * τ ^ 2 ≤ c⁻¹ := by
-    calc τ₁ * τ ^ 2 ≤ c ^ (-(1 / 4 : ℝ)) * c ^ (-(4 / 5 : ℝ)) :=
-          mul_le_mul le_rfl hτ2 (by positivity) (Real.rpow_nonneg hc0.le _)
-      _ = c ^ (-(1 / 4) + -(4 / 5) : ℝ) := hadd _ _
-      _ ≤ c ^ (-(1 : ℝ)) := hmono _ _ (by norm_num)
-      _ = c⁻¹ := hcinv
-  have t3 : τ / c ≤ c⁻¹ := by
-    rw [div_eq_mul_inv]
-    calc τ * c⁻¹ ≤ 1 * c⁻¹ := mul_le_mul_of_nonneg_right hτ1 hci0.le
-      _ = c⁻¹ := one_mul _
-  have t4 : c * τ ^ 5 ≤ c⁻¹ := by
-    calc c * τ ^ 5 ≤ c * c ^ (-(2 : ℝ)) := mul_le_mul_of_nonneg_left hτ5 hc0.le
-      _ = c ^ (1 + -(2) : ℝ) := by rw [← Real.rpow_one_add' hc0.le (by norm_num)]
-      _ = c⁻¹ := by rw [show (1 + -(2) : ℝ) = -1 by norm_num, hcinv]
-  have t5 : τ ^ 3 ≤ c⁻¹ := by
-    calc τ ^ 3 ≤ c ^ (-(6 / 5 : ℝ)) := hτ3
-      _ ≤ c ^ (-(1 : ℝ)) := hmono _ _ (by norm_num)
-      _ = c⁻¹ := hcinv
-  have hSle : S ≤ CS * c⁻¹ := by
-    have a2 : (M1 + 1) * τ₁ * τ ^ 2 ≤ (M1 + 1) * c⁻¹ := by
-      rw [mul_assoc]; exact mul_le_mul_of_nonneg_left t2 (by positivity)
-    have a4 : B5 * c * τ ^ 5 ≤ B5 * c⁻¹ := by
-      rw [mul_assoc]; exact mul_le_mul_of_nonneg_left t4 hB50
-    have a5 : (Cθ + Mθ) * τ ^ 3 ≤ (Cθ + Mθ) * c⁻¹ := mul_le_mul_of_nonneg_left t5 (by positivity)
-    rw [hSdef, hCS]
-    nlinarith only [t1, a2, t3, a4, a5]
-  have hS1 : S ≤ 1 / 2 := by
-    have h3 : c⁻¹ ≤ 1 / (2 * CS) := by rw [← hcinv]; exact hc3' c hcc3
-    calc S ≤ CS * c⁻¹ := hSle
-      _ ≤ CS * (1 / (2 * CS)) := mul_le_mul_of_nonneg_left h3 hCS0.le
-      _ = 1 / 2 := by field_simp
-  have hS0 : 0 ≤ S := by rw [hSdef]; positivity
-  have hrW : ‖Complex.exp (macW K4 ε c α τ) - 1‖ ≤ 2 * S :=
-    (Complex.norm_exp_sub_one_le (hw.trans (by linarith only [hS1]))).trans (by linarith only [hw])
+  set S : ℝ := K4 * τ ^ 4 + P * τ₁ * τ ^ 2 + τ / c + Q * c * τ ^ 5 + T * τ ^ 3 with hSdef
+  obtain ⟨hrW, hS1⟩ : ‖Complex.exp (macW kind K4 ε c α τ) - 1‖ ≤ 2 * S ∧ S ≤ 1 / 2 :=
+    hW hK4 hε hcc3 hτD hK4τ hα τ hτ0 hτc
   -- the exact factorisation and comparison
-  rw [macEnd_decomp (L1 := L1) (L := L) hK4 hc0 hτD hα hτ0 hτ4' hτ2τ₁]
+  rw [macEnd_decomp kind (L1 := L1) (L := L) hK4 hc0 hτD hα hτ0 hτ4' hτ2τ₁]
   unfold macEndAmp
   rw [← hζ]
   have hfm : farModelAmp τ = ((π ^ 2 / 12 * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
@@ -276,7 +319,7 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
   -- the algebraic regrouping
   have hG : ((π ^ 2 / 12 * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
         (((g1Fun τ : ℝ) : ℂ) * ((1 : ℂ) - (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)) *
-          Complex.exp (-(Complex.I * (ζ : ℂ))) * Complex.exp (macW K4 ε c α τ)) *
+          Complex.exp (-(Complex.I * (ζ : ℂ))) * Complex.exp (macW kind K4 ε c α τ)) *
         Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ)) -
       ((π ^ 2 / 12 * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
         ((1 : ℂ) - ((τ ^ 2 : ℝ) : ℂ) + (((2 * Real.exp (-τ) - Real.exp (-(2 * τ))) - 1 + τ ^ 2 : ℝ) : ℂ)) *
@@ -285,21 +328,21 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
       ((π ^ 2 / 12 * τ ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
         (((1 + ((β * τ ^ 2 : ℝ) : ℂ) + ((g1Fun τ - 1 - β * τ ^ 2 : ℝ) : ℂ)) *
             (1 + -((L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ))) *
-            (Z + (Complex.exp (-(Complex.I * (ζ : ℂ))) - Z)) * (1 + (Complex.exp (macW K4 ε c α τ) - 1))) -
+            (Z + (Complex.exp (-(Complex.I * (ζ : ℂ))) - Z)) * (1 + (Complex.exp (macW kind K4 ε c α τ) - 1))) -
           ((1 - ((τ ^ 2 : ℝ) : ℂ) + (((2 * Real.exp (-τ) - Real.exp (-(2 * τ))) - 1 + τ ^ 2 : ℝ) : ℂ)) *
             (Z + (((β + 1) * τ ^ 2 : ℝ) : ℂ)))) *
         Complex.exp (Complex.I * ((c * ((L - ctTheta1 ε / c) * τ) : ℝ) : ℂ)) := by
     push_cast; ring
   rw [hG, norm_mul, norm_mul, hex, mul_one, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   -- collect the coefficients
-  obtain ⟨A3, hA3⟩ : ∃ A3 : ℝ, A3 = 64 * (Mg + Kf + 2 * (1 + Cθ + Mθ)) + (|β| + 1) + 3 * (3 + |β|) := ⟨_, rfl⟩
-  obtain ⟨A5, hA5⟩ : ∃ A5 : ℝ, A5 = 128 * B5 + 2 * (|β| + 1) := ⟨_, rfl⟩
-  obtain ⟨A2, hA2⟩ : ∃ A2 : ℝ, A2 = 128 * (M1 + 1) := ⟨_, rfl⟩
+  obtain ⟨A3, hA3⟩ : ∃ A3 : ℝ, A3 = 64 * (Mg + Kf + 2 * (1 + T)) + (|β| + 1) + 3 * (3 + |β|) := ⟨_, rfl⟩
+  obtain ⟨A5, hA5⟩ : ∃ A5 : ℝ, A5 = 128 * Q + 2 * (|β| + 1) := ⟨_, rfl⟩
+  obtain ⟨A2, hA2⟩ : ∃ A2 : ℝ, A2 = 128 * P := ⟨_, rfl⟩
   have hβ0 := abs_nonneg β
-  have hA3' : 128 ≤ A3 := by rw [hA3]; nlinarith only [hMg0, hKf0, hCθ0, hMθ0, hβ0]
+  have hA3' : 128 ≤ A3 := by rw [hA3]; nlinarith only [hMg0, hKf0, hT0, hβ0]
   have hA30 : 0 ≤ A3 := by linarith only [hA3']
-  have hA50 : 0 ≤ A5 := by rw [hA5]; nlinarith only [hB50, hβ0]
-  have hA20 : 0 ≤ A2 := by rw [hA2]; nlinarith only [hM10]
+  have hA50 : 0 ≤ A5 := by rw [hA5]; nlinarith only [hQ0, hβ0]
+  have hA20 : 0 ≤ A2 := by rw [hA2]; nlinarith only [hP]
   have hCin : (π ^ 2 / 12) * (A3 + A5 + 64 + 128 + A2) = C := by
     rw [hC, hA3, hA5, hA2]; ring
   set Y3 : ℝ := (1 + K4) * τ ^ 3 with hY3
@@ -331,7 +374,7 @@ lemma macEnd_pointwise : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧ ∀ {K
       _ = c * τ ^ 5 := one_mul _
   have a6 : (|β| + 1) * (ζ * τ ^ 2) ≤ (|β| + 1) * (c * τ ^ 5) := mul_le_mul_of_nonneg_left hζτ (by positivity)
   have hp := mul_nonneg (sub_nonneg.2 hA3') (mul_nonneg hK40 (pow_nonneg hτ0.le 3))
-  have hA3τ : A3 * τ ^ 3 = (64 * (Mg + Kf + 2 * (1 + Cθ + Mθ)) + (|β| + 1) + 3 * (3 + |β|)) * τ ^ 3 := by rw [hA3]
+  have hA3τ : A3 * τ ^ 3 = (64 * (Mg + Kf + 2 * (1 + T)) + (|β| + 1) + 3 * (3 + |β|)) * τ ^ 3 := by rw [hA3]
   -- the bound `X ≤ A3 Y3 + A5 Y5 + 64 Y9 + 128 Yc + A2 Y2`
   have hX : 64 * (Mg * τ ^ 4 + Kf * (c ^ (1 / 6 : ℝ) * τ ^ 6) + ζ ^ 3 + 2 * S) + (|β| + 1) * (2 * ζ * τ ^ 2 + τ ^ 4) +
       3 * τ ^ 3 * (3 + |β|) ≤ A3 * Y3 + A5 * Y5 + 64 * Y9 + 128 * Yc + A2 * Y2 := by

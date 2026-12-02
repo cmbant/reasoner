@@ -57,6 +57,91 @@ lemma eventually_log_pow_small {δ : ℝ} (hδ : 0 < δ) :
     _ = 3 ^ (3 / 2 : ℝ) * c ^ (-(3 / 8 : ℝ)) := by rw [← h4]; ring
     _ ≤ δ := hsm
 
+/-- **The real arithmetic of the macroscopic band** (shared by the star `fct_physical_mac_pos` and the CE `-h_c`
+macroscopic band).  With `n, γ ≥ 1/2`, the bump margin `c⁻¹ n γ · ½ η (O + F)`, `η = K₁ D_m`, `D_m = c⁻¹ + c⁻² L⁻²`,
+`F ≥ ¼ I_fl`, `O ≥ 0`, beats the warp, bump and tail errors once `K₁ ≥ 64 A`, `A ≥ C_w + C_b + 1 + (C_r + C_l)/α_fl`:
+`α_fl c⁻² L^{-3/2} ≤ W_main + W_r + W_l + B_d`.  Pure real arithmetic. -/
+lemma mac_warp_bump_real {c L n γ η O F Wmain Wr Wl Bd K1 Cw Cb Cr Cl A : ℝ} (hc0 : 0 < c) (hL : 0 < L)
+    (hK1 : 64 * A ≤ K1) (hA1 : 1 ≤ A) (hCw : 0 ≤ Cw) (hCr : 0 ≤ Cr) (hCl : 0 ≤ Cl)
+    (hAd : Cw + Cb + 1 + (Cr + Cl) / uctAlphaFl ≤ A)
+    (hn : 1 / 2 ≤ n) (hγ : 1 / 2 ≤ γ) (hO : 0 ≤ O) (hF : 1 / 4 * uctIfl L ≤ F)
+    (hη : η = K1 * (c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ)))
+    (hw : c⁻¹ * n * γ * (F - O) - Cw * (c⁻¹ * uctIfl L * (c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ))) ≤ Wmain)
+    (hb : c⁻¹ * n * γ * ((O - F) + 1 / 2 * η * (O + F)) -
+        Cb * (c⁻¹ * uctIfl L * (c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ)) + c ^ (-(5 / 2 : ℝ))) - c ^ (-(5 / 2 : ℝ)) ≤ Bd)
+    (hrr : |Wr| ≤ Cr * (c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)))) (hll : |Wl| ≤ Cl * (c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ))))
+    (hEa : c ^ (-(1 / 2 : ℝ)) * L ^ (3 / 2 : ℝ) ≤ uctAlphaFl) :
+    uctAlphaFl * (c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ))) ≤ Wmain + Wr + Wl + Bd := by
+  have hαfl := uctAlphaFl_pos
+  set Ifl : ℝ := uctIfl L with hIfl
+  have hIfl_pos : 0 < Ifl := by simp only [Ifl, uctIfl]; positivity
+  set Dm : ℝ := c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ) with hDm
+  have hDm_pos : 0 < Dm := by positivity
+  set E : ℝ := c⁻¹ * Ifl * Dm with hE
+  have hE_pos : 0 < E := by positivity
+  set Ψ : ℝ := c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) with hΨ
+  have hΨ_pos : 0 < Ψ := by positivity
+  have hE_ge : uctAlphaFl * Ψ ≤ E := by
+    have e : c⁻¹ * c⁻¹ = c ^ (-2 : ℝ) := by
+      rw [← Real.rpow_neg_one, ← Real.rpow_add hc0]; norm_num
+    have : uctAlphaFl * Ψ = c⁻¹ * Ifl * c⁻¹ := by
+      simp only [Ψ, Ifl, uctIfl]; rw [← e]; ring
+    rw [this]
+    have hc_inv : c⁻¹ ≤ Dm := by
+      have : 0 ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by positivity
+      simp only [Dm]; linarith only [this]
+    simp only [E]
+    have := mul_le_mul_of_nonneg_left hc_inv (by positivity : 0 ≤ c⁻¹ * Ifl)
+    linarith only [this]
+  have hM : (K1 / 32) * E ≤ (c⁻¹ * n * γ) * (1 / 2 * η * (O + F)) := by
+    rw [hη]
+    have hK10 : 0 ≤ K1 := by linarith only [hK1, hA1]
+    have hS : c⁻¹ / 4 ≤ c⁻¹ * n * γ := by
+      have h1 : (1 / 2 : ℝ) * (1 / 2) ≤ n * γ := mul_le_mul hn hγ (by norm_num) (by linarith only [hn])
+      calc c⁻¹ / 4 = c⁻¹ * ((1 / 2 : ℝ) * (1 / 2)) := by ring
+        _ ≤ c⁻¹ * (n * γ) := mul_le_mul_of_nonneg_left h1 (by positivity)
+        _ = c⁻¹ * n * γ := by ring
+    have hOF : Ifl / 4 ≤ O + F := by linarith only [hF, hO]
+    have h2 : (c⁻¹ / 4) * (1 / 2 * (K1 * Dm) * (Ifl / 4)) ≤
+        (c⁻¹ * n * γ) * (1 / 2 * (K1 * Dm) * (O + F)) := by
+      apply mul_le_mul hS _ (by positivity) (by positivity)
+      exact mul_le_mul_of_nonneg_left hOF (by positivity)
+    calc (K1 / 32) * E = (c⁻¹ / 4) * (1 / 2 * (K1 * Dm) * (Ifl / 4)) := by simp only [E]; ring
+      _ ≤ _ := h2
+  have h52 : c ^ (-(5 / 2 : ℝ)) ≤ uctAlphaFl * Ψ := by
+    have e : c ^ (-(5 / 2 : ℝ)) = (c ^ (-(1 / 2 : ℝ)) * L ^ (3 / 2 : ℝ)) * Ψ := by
+      simp only [Ψ]
+      have e1 : L ^ (3 / 2 : ℝ) * L ^ (-(3 / 2 : ℝ)) = 1 := by rw [← Real.rpow_add hL]; simp
+      have e2 : c ^ (-(1 / 2 : ℝ)) * c ^ (-2 : ℝ) = c ^ (-(5 / 2 : ℝ)) := by
+        rw [← Real.rpow_add hc0]; norm_num
+      calc c ^ (-(5 / 2 : ℝ)) = (c ^ (-(1 / 2 : ℝ)) * c ^ (-2 : ℝ)) * (L ^ (3 / 2 : ℝ) * L ^ (-(3 / 2 : ℝ))) := by
+            rw [e1, e2]; ring
+        _ = _ := by ring
+    rw [e]; exact mul_le_mul_of_nonneg_right hEa hΨ_pos.le
+  have hsum : (c⁻¹ * n * γ) * (1 / 2 * η * (O + F)) - (Cw + Cb) * E - (Cb + 1) * c ^ (-(5 / 2 : ℝ)) -
+      (Cr + Cl) * Ψ ≤ Wmain + Wr + Wl + Bd := by
+    have hrr' := (abs_le.mp hrr).1
+    have hll' := (abs_le.mp hll).1
+    simp only [E, Ifl, Dm, Ψ] at *
+    nlinarith only [hw, hb, hrr', hll']
+  have hTα : 0 ≤ (Cr + Cl) / uctAlphaFl := by positivity
+  have hTΨ : (Cr + Cl) * Ψ ≤ ((Cr + Cl) / uctAlphaFl) * E := by
+    have : (Cr + Cl) * Ψ = ((Cr + Cl) / uctAlphaFl) * (uctAlphaFl * Ψ) := by field_simp
+    rw [this]; exact mul_le_mul_of_nonneg_left hE_ge hTα
+  have hCE : (Cw + Cb) * E + (Cr + Cl) * Ψ ≤ (A - 1) * E := by
+    have h1 : (Cw + Cb) * E + ((Cr + Cl) / uctAlphaFl) * E = (Cw + Cb + (Cr + Cl) / uctAlphaFl) * E := by ring
+    have h2 : (Cw + Cb + (Cr + Cl) / uctAlphaFl) * E ≤ (A - 1) * E :=
+      mul_le_mul_of_nonneg_right (by linarith only [hAd]) hE_pos.le
+    linarith only [hTΨ, h1, h2]
+  have hCbΨ : (Cb + 1) * c ^ (-(5 / 2 : ℝ)) ≤ A * c ^ (-(5 / 2 : ℝ)) :=
+    mul_le_mul_of_nonneg_right (by linarith only [hAd, hCw, hTα]) (by positivity)
+  have hAΨ : A * c ^ (-(5 / 2 : ℝ)) ≤ A * (uctAlphaFl * Ψ) := mul_le_mul_of_nonneg_left h52 (by linarith only [hA1])
+  have hAE : A * (uctAlphaFl * Ψ) ≤ A * E := mul_le_mul_of_nonneg_left hE_ge (by linarith only [hA1])
+  have hK1E : 2 * A * E ≤ (K1 / 32) * E := by
+    have : 2 * A ≤ K1 / 32 := by linarith only [hK1]
+    exact mul_le_mul_of_nonneg_right this hE_pos.le
+  nlinarith only [hsum, hM, hK1E, hAΨ, hAE, hCE, hCbΨ, hE_ge, hE_pos]
+
 /-- **`fct:physical-positive` (iii), macroscopic band**, conditional on `FctWarpMacStmt h`. -/
 theorem fct_physical_mac_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
     (h : FctWarpSolveStmt K4) (Hmac : FctWarpMacStmt h) {Kfl : ℝ} (hKfl : 1 ≤ Kfl)
@@ -88,7 +173,7 @@ theorem fct_physical_mac_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
   set A : ℝ := Cw + Cb + 1 + (Cr + Cl) / uctAlphaFl with hA
   have hTα : 0 ≤ (Cr + Cl) / uctAlphaFl := by positivity
   have hA1 : 1 ≤ A := by linarith only [hCw0, hCb0, hTα]
-  refine ⟨48 * A, by positivity, fun {K0 K1 Kd} hK0 hK1 hKd => ?_⟩
+  refine ⟨64 * A, by positivity, fun {K0 K1 Kd} hK0 hK1 hKd => ?_⟩
   have hK1nn : 0 ≤ K1 := by linarith only [hK1, hA1]
   obtain ⟨c_split, hs15, hsplit⟩ := phys_tot_split hχ hK4 h hKfl hK1nn
   obtain ⟨c_bm, _, hbm⟩ := hbmac K1 hK1nn
@@ -174,54 +259,19 @@ theorem fct_physical_mac_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
   obtain ⟨_, hNc_lo, hNc_hi, _⟩ := hNc' ε c hε hcNc
   have hg1_c := hg1 hε hcg hξ_pos (by linarith only [hL_pos])
   rw [← hLdef] at hg1_c
-  set Ifl : ℝ := uctIfl L with hIfl
-  have hIfl_pos : 0 < Ifl := by simp only [Ifl, uctIfl]; positivity
   set O : ℝ := physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c L with hOdef
   set F : ℝ := physF (physShift ε c) (physL1 (fctWarpT1 h) ε c) L with hFdef
   set γ : ℝ := physGamma c (physShift ε c) L with hγdef
   set n : ℝ := 1 / fctNc h ε c with hn
   have hn_lo : 2 / 3 ≤ n := by
     rw [hn, le_div_iff₀ (by linarith only [hNc_lo])]; linarith only [hNc_hi]
-  set Dm : ℝ := c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ) with hDm
-  have hDm_pos : 0 < Dm := by positivity
-  have hη : physEta c K1 L = K1 * Dm := by
+  have hη : physEta c K1 L = K1 * (c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ)) := by
     have e : c⁻¹ ^ 2 = c ^ (-2 : ℝ) := by
       rw [Real.rpow_neg hc0.le, Real.rpow_two, inv_pow]
     unfold physEta; rw [e]; ring
-  set E : ℝ := c⁻¹ * Ifl * Dm with hE
-  have hE_pos : 0 < E := by positivity
   -- Psi scale
   set Ψ : ℝ := c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ)) with hΨ
   have hΨ_pos : 0 < Ψ := by positivity
-  have hE_ge : uctAlphaFl * Ψ ≤ E := by
-    have e : c⁻¹ * c⁻¹ = c ^ (-2 : ℝ) := by
-      rw [← Real.rpow_neg_one, ← Real.rpow_add hc0]; norm_num
-    have : uctAlphaFl * Ψ = c⁻¹ * Ifl * c⁻¹ := by
-      simp only [Ψ, Ifl, uctIfl]; rw [← e]; ring
-    rw [this]
-    have hc_inv : c⁻¹ ≤ Dm := by
-      have : 0 ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by positivity
-      simp only [Dm]; linarith only [this]
-    simp only [E]
-    have := mul_le_mul_of_nonneg_left hc_inv (by positivity : 0 ≤ c⁻¹ * Ifl)
-    linarith only [this]
-  -- the margin
-  have hM : (K1 / 24) * E ≤ (c⁻¹ * n * γ) * (1 / 2 * physEta c K1 L * (O + F)) := by
-    rw [hη]
-    have hS : c⁻¹ / 3 ≤ c⁻¹ * n * γ := by
-      have h1 : (2 / 3 : ℝ) * (1 / 2) ≤ n * γ := mul_le_mul hn_lo hγ1 (by norm_num) (by linarith only [hn_lo])
-      calc c⁻¹ / 3 = c⁻¹ * ((2 / 3 : ℝ) * (1 / 2)) := by ring
-        _ ≤ c⁻¹ * (n * γ) := mul_le_mul_of_nonneg_left h1 (by positivity)
-        _ = c⁻¹ * n * γ := by ring
-    have hOF : Ifl / 4 ≤ O + F := by
-      have : 1 / 4 * uctIfl L ≤ F := hF
-      linarith only [this, hO]
-    have h2 : (c⁻¹ / 3) * (1 / 2 * (K1 * Dm) * (Ifl / 4)) ≤
-        (c⁻¹ * n * γ) * (1 / 2 * (K1 * Dm) * (O + F)) := by
-      apply mul_le_mul hS _ (by positivity) (by positivity)
-      exact mul_le_mul_of_nonneg_left hOF (by positivity)
-    calc (K1 / 24) * E = (c⁻¹ / 3) * (1 / 2 * (K1 * Dm) * (Ifl / 4)) := by simp only [E]; ring
-      _ ≤ _ := h2
   -- `g₁`
   have hG : |normDensity (ctWg1 ε c) c ξ| ≤ 2 * Cg * c ^ (-(7 / 6 : ℝ)) * L ^ (-(3 / 2 : ℝ)) := by
     refine hg1_c.trans ?_
@@ -254,55 +304,21 @@ theorem fct_physical_mac_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
           mul_le_mul_of_nonneg_left hG hKdc
       _ = 2 * Kd * Cg * (c ^ (-(13 / 12 : ℝ)) * c ^ (-(7 / 6 : ℝ))) * L ^ (-(3 / 2 : ℝ)) := by ring
       _ = 2 * Kd * Cg * c ^ (-(1 / 4 : ℝ)) * Ψ := by rw [e]; simp only [Ψ]; ring
-  -- `c^{-5/2}` against `Ψ`
-  have h52 : c ^ (-(5 / 2 : ℝ)) ≤ uctAlphaFl * Ψ := by
-    have h1 := hEa (L := L) hL_pos hL_hi'
-    have e : c ^ (-(5 / 2 : ℝ)) = (c ^ (-(1 / 2 : ℝ)) * L ^ (3 / 2 : ℝ)) * Ψ := by
-      simp only [Ψ]
-      have e1 : L ^ (3 / 2 : ℝ) * L ^ (-(3 / 2 : ℝ)) = 1 := by rw [← Real.rpow_add hL_pos]; simp
-      have e2 : c ^ (-(1 / 2 : ℝ)) * c ^ (-2 : ℝ) = c ^ (-(5 / 2 : ℝ)) := by
-        rw [← Real.rpow_add hc0]; norm_num
-      calc c ^ (-(5 / 2 : ℝ)) = (c ^ (-(1 / 2 : ℝ)) * c ^ (-2 : ℝ)) * (L ^ (3 / 2 : ℝ) * L ^ (-(3 / 2 : ℝ))) := by
-            rw [e1, e2]; ring
-        _ = _ := by ring
-    rw [e]; exact mul_le_mul_of_nonneg_right h1 hΨ_pos.le
   -- combine
   rw [hsplit hε hcsplit hξ_pos]
-  have hb_c' := hb_c
-  have hsum : (c⁻¹ * n * γ) * (1 / 2 * physEta c K1 L * (O + F)) -
-      (Cw + Cb) * (c⁻¹ * Ifl * Dm) - (Cb + 1) * c ^ (-(5 / 2 : ℝ)) -
-        (Cr + Cl) * (c ^ (-2 : ℝ) * L ^ (-(3 / 2 : ℝ))) ≤
-      normDensity (ctWwarp (fctPhiHat h) (fctDcomp K4 (fctWarpAlpha h)) ε c) c ξ +
-        normDensity (ctWbump (physBump χ (1 / fctNc h ε c) c (physDelta c) (physShift ε c) K1 K4
-          (physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c)
-          (physF (physShift ε c) (physL1 (fctWarpT1 h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ := by
-    have e1 : c ^ (-2 : ℝ) * L ^ (-2 : ℝ) = c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := rfl
-    have hrr := (abs_le.mp hrt_c).1
-    have hll := (abs_le.mp hlt_c).1
+  have hwb : uctAlphaFl * Ψ ≤ normDensity (ctWwarp (fctPhiHat h) (fctDcomp K4 (fctWarpAlpha h)) ε c) c ξ +
+      normDensity (ctWbump (physBump χ (1 / fctNc h ε c) c (physDelta c) (physShift ε c) K1 K4
+        (physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c)
+        (physF (physShift ε c) (physL1 (fctWarpT1 h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ := by
     rw [hns1, hns2]
-    simp only [Dm, Ifl, γ, n, O, F] at *
-    nlinarith only [hw_c, hb_c', hrr, hll]
+    exact mac_warp_bump_real hc0 hL_pos hK1 hA1 hCw0 hCr0 hCl0 hA.ge (by linarith only [hn_lo]) hγ1 hO hF hη hw_c hb_c
+      hrt_c hlt_c (hEa (L := L) hL_pos hL_hi')
   have hG_up : Kd * c ^ (-(13 / 12 : ℝ)) * normDensity (ctWg1 ε c) c ξ ≤
       2 * Kd * Cg * c ^ (-(1 / 4 : ℝ)) * Ψ :=
     (mul_le_mul_of_nonneg_left (le_abs_self _) hKdc).trans hG_Ψ
   have hfl_term : 0 ≤ K0 * c ^ (-(4 / 3 : ℝ)) * normDensity (ctWfl Kfl ε c) c ξ := by positivity
-  have hK1E : 2 * A * E ≤ (K1 / 24) * E := by
-    have : 2 * A ≤ K1 / 24 := by linarith only [hK1]
-    exact mul_le_mul_of_nonneg_right this hE_pos.le
-  have hAΨ : A * c ^ (-(5 / 2 : ℝ)) ≤ A * (uctAlphaFl * Ψ) := mul_le_mul_of_nonneg_left h52 (by linarith only [hA1])
-  have hAE : A * (uctAlphaFl * Ψ) ≤ A * E := mul_le_mul_of_nonneg_left hE_ge (by linarith only [hA1])
-  have hgE : 2 * Kd * Cg * c ^ (-(1 / 4 : ℝ)) * Ψ ≤ E := by
-    calc 2 * Kd * Cg * c ^ (-(1 / 4 : ℝ)) * Ψ ≤ uctAlphaFl * Ψ := mul_le_mul_of_nonneg_right hEb hΨ_pos.le
-      _ ≤ E := hE_ge
-  have hTΨ : (Cr + Cl) * Ψ ≤ ((Cr + Cl) / uctAlphaFl) * E := by
-    have : (Cr + Cl) * Ψ = ((Cr + Cl) / uctAlphaFl) * (uctAlphaFl * Ψ) := by field_simp
-    rw [this]; exact mul_le_mul_of_nonneg_left hE_ge hTα
-  have hCE : (Cw + Cb) * E + (Cr + Cl) * Ψ ≤ (A - 1) * E := by
-    have : (Cw + Cb) * E + ((Cr + Cl) / uctAlphaFl) * E = (A - 1) * E := by rw [hA]; ring
-    linarith only [hTΨ, this]
-  have hCbΨ : (Cb + 1) * c ^ (-(5 / 2 : ℝ)) ≤ A * c ^ (-(5 / 2 : ℝ)) :=
-    mul_le_mul_of_nonneg_right (by rw [hA]; linarith only [hCw0, hTα]) (by positivity)
-  nlinarith only [hsum, hM, hK1E, hAΨ, hAE, hgE, hCE, hG_up, hfl_term, hE_pos, hΨ_pos, hA1, hCbΨ]
+  have hgΨ : 2 * Kd * Cg * c ^ (-(1 / 4 : ℝ)) * Ψ ≤ uctAlphaFl * Ψ := mul_le_mul_of_nonneg_right hEb hΨ_pos.le
+  linarith only [hwb, hG_up, hgΨ, hfl_term]
 
 /-- info: 'FormalResearch.SignUncertainty.fct_physical_mac_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

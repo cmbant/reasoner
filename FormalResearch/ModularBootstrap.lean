@@ -996,6 +996,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinDTensorCayley
 public import FormalResearch.ModularBootstrap.Spin.SpinDLPi
 public import FormalResearch.ModularBootstrap.Spin.SpinDMP
 public import FormalResearch.ModularBootstrap.Spin.SpinDAssembly
+public import FormalResearch.ModularBootstrap.Spin.SpinDRConc
+public import FormalResearch.ModularBootstrap.Spin.SpinDRConcRates
 public import FormalResearch.ModularBootstrap.Spin.SpinD2Reserve
 public import FormalResearch.ModularBootstrap.Spin.SpinD2SD
 public import FormalResearch.ModularBootstrap.Spin.SpinD2SDQuad
@@ -1189,7 +1191,6 @@ public import FormalResearch.ModularBootstrap.Mixtures.FloorSufficiency
 public import FormalResearch.ModularBootstrap.Mixtures.DualMajorant
 public import FormalResearch.ModularBootstrap.Mixtures.ThermalSeparation
 public import FormalResearch.ModularBootstrap.Mixtures.Primal
-public import FormalResearch.ModularBootstrap.Mixtures.Duality
 public import FormalResearch.ModularBootstrap.Mixtures.Duality
 public import FormalResearch.ModularBootstrap.TwoLevel.ConstrainedDualitySE
 public import FormalResearch.ModularBootstrap.Blowup.NormLimitCore
@@ -1796,6 +1797,9 @@ public import FormalResearch.ModularBootstrap.Integrality.HBIntegerGap
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerClustersMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerClusters
+public import FormalResearch.ModularBootstrap.GeneralWeight.NearThresholdC1
+public import FormalResearch.ModularBootstrap.GeneralWeight.MesoscopicCircle
+public import FormalResearch.ModularBootstrap.GeneralWeight.Assembly
 
 /-!
 # Modular Bootstrap at Large Central Charge
@@ -2611,4 +2615,5 @@ Formalization of modular bootstrap Airy-scale lower bounds and spectral rigidity
 * `LP.*` with `Measure.PolyGrowthExtension` (LP1, the infinite-order derivative limit; targets indexed as `Prop`s in `LP.Statements`, each proved by a `*_holds` theorem): `ds:mom` for an abstract odd family `OddFam C p` with the monic Laguerre instance (`ds_mom`, `ds_mom_laguerre`, `ds_mom_mass`), `dsl:poly-compact` (`poly_compact`, `poly_compact_invariant`), `dsl:positive-ray` (`positive_ray`), `ds:cay` (`ds_cay_series`, `ds_cay_iff`), `ds:cont` (`ds_cont` for real-analytic sources, `ds_cont_complex`) and `ds:LP` (i)-(iii) (`ds_LP_i`, `ds_LP_ii`, `ds_LP_iii`). Design notes and paper findings: `LP/LP1_DESIGN.md`.
 * `Complex.SchwarzReflection` (shared phase-free core for FIVE-S S3, `cts:smooth-env` (2)/Lemma C10: Morera across a horizontal line `differentiableOn_of_continuousOn_off_horizLine`, Schwarz reflection `schwarzReflection`, and reflection with a prescribed holomorphic real part `schwarzReflection_prescribed_re`).
 * `FiveTerm.Outer*` and `Complex.StripBdryFunctional` (FIVE-S, partial: strip structure of the Virasoro outer function; statements `OuterS1`-`OuterS4` in `OuterStripStatements`; proved `outerS1` (`cts:cauchy-dual` Step 2 factorisation `G_outer = (1+z^2)^{-1} H_3^{1/4} Gtilde` bridged to `Gout`, `log |Gtilde|` on the slit), `outerS2` (`theta_out` bounds `C min(r,1)^{1/2-j} e^{-pi x}`, limit at infinity), `outerS4a` (`cts:smooth-env` (3) phase bounds uniform in `delta`), `outerS4b` (`Delta Phi_delta` holomorphic on the band with `C^2` bounds uniform in `delta`, `Re = 0` on `E_+`; `OuterS4bPhi`), the `OuterS3` prefix `fDelta_slit_dphi`, `fDelta_factor` (`OuterS3a`), and S3 step 1 (`OuterS3Strip`, `OuterS3Bdry`: `DeltaPhi` holomorphic on the whole strip `0 < Im b < 1`, its boundary values from above with `Im = -dphi` on the slit and `0` on `|x| < xi_*`, and the modulus identity `EeBdry_modulus_identity`), and S3 step 2 (`OuterS3Ee`: `Ee` on `|Im b| < 1/2` by Schwarz reflection, holomorphic, zero-free, even, real positive on the axis, equal to `Estripped` above; `differentiableOn_Ee_symmStrip`, `Ee_ne_zero_symmStrip`, `Ee_neg`, `Ee_real_pos`, `Ee_eq_Estripped`, `Ee_modulus_identity`), and S3 step 3 (`OuterS3UE`, `OuterS3Ext`: the explicit `uE` with `re_uE_eq_log_norm_Ghat`, reflection of `log Ghat` across `E_+` by `schwarzReflection_prescribed_re`, and `EeExt` holomorphic, zero-free and even on `|Im b| < 1/2 + eta_delta` for `delta < 1/10`, with the branch-point factorisation `EeExt_factor_EsmExt`, `EsmExt` holomorphic and zero-free on `bandUpper (1/16)`), and S3 step 4 with the assembly (`OuterS3S1Bounds`, `OuterS3StripBounds`, `OuterS3Assembly`: the two-sided bounds and `C^1` log-derivative bounds on `EsmExt`, the global strip bound, the upper-edge identity); **`outerS3 : OuterS3`** and **`outerS4 : OuterS4`**, so all of `OuterS1`-`OuterS4` are proved).
+* `GeneralWeight.{NearThresholdC1, MesoscopicCircle, Assembly}` (FIVE-W, partial; mesoscopic-circle route toward `ctu:c0` lower bound and unconditional `pmix:liminf`): **`nearThreshold_psiTilde_c1`** (near-threshold `C^1` Airy rigidity and sign-free first-node lower bound **`generalWeight_nodes_lower`** for any `FixedWeightProblem` without a violator hypothesis), **`mesoscopic_good_circle`** (good circle at mesoscopic radius `R ~ c^{1/2}` with `lowerEta <= C_eta` for any `FixedWeightProblem` and `LowerChart`), and the conditional assembly **`generalWeight_T_weak_c0_lower_of_inputs`** (`TStar c + c0StarOf prob.w hw prob - eps <= prob.T_weak c`) with **`pmix_liminf_of_mesoscopic_inputs`** wiring it into `pmix_liminf_of_component_c0`. Open inputs: general-weight `LowerChart` (`OuterPhaseChart`), `MesoscopicCombinedInput`, and `MesoscopicBoasInput`.
 -/

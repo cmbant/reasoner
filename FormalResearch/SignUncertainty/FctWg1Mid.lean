@@ -520,7 +520,7 @@ private lemma mid_tail_bd {CA CY V₁ C_tail c : ℝ} (hV₁0 : 0 < V₁)
   rw [hval_c, hV₁_pow] at hnorm_set
   exact hnorm_set
 
-private lemma mid_inner_bd {ε c S L ς θ θ3 Cθ Cθ1 Kmc CY V₀ V₁ C_inner : ℝ}
+private lemma mid_inner_bd {ε c S L ς θ θ3 Cθ Cθ1 Kmc CY V₀ V₁ C_inner : ℝ} {Amp M : ℝ → ℂ}
     (hc0 : 0 < c) (hc1 : 1 ≤ c) (hς : 0 < ς) (hς1 : ς ≤ 1) (hcube : c * ς ^ 3 = 1)
     (hς2_eq : ς ^ 2 = c ^ (-(2 / 3 : ℝ))) (hς3_eq : ς ^ 3 = c⁻¹)
     (hL0 : 0 < L) (hL_eq : L = Real.pi ^ 2 * ς ^ 2 * S)
@@ -528,17 +528,18 @@ private lemma mid_inner_bd {ε c S L ς θ θ3 Cθ Cθ1 Kmc CY V₀ V₁ C_inner
     (hV₀_ge10 : 10 ≤ V₀) (_hV₀_ge_cut : 5 * Real.sqrt (12 * S) ≤ V₀)
     (_hV₀_ge_c112 : c ^ (1 / 12 : ℝ) ≤ V₀) (hV₀_le_V₁ : V₀ ≤ V₁) (hςV₁ : ς * V₁ ≤ 1 / 100)
     (hKmc0 : 0 ≤ Kmc)
-    (hMc : ∀ τ : ℝ, |τ| ≤ 1 / 5 → ‖uctMc c 0 τ - 1‖ ≤ Kmc * (c ^ (-(2 / 3 : ℝ)) * |τ| + τ ^ 2))
+    (hMc : ∀ τ : ℝ, |τ| ≤ 1 / 5 → ‖M τ - 1‖ ≤ Kmc * (c ^ (-(2 / 3 : ℝ)) * |τ| + τ ^ 2))
+    (hAM : ∀ τ : ℝ, Amp τ = Complex.exp (-(Complex.I * (outerTheta ε τ : ℂ))) * M τ)
     (hθ : ∀ τ : ℝ, |τ| ≤ 1 → |outerTheta ε τ - θ * τ - θ3 * τ ^ 3| ≤ Cθ * |τ| ^ 5)
     (hCθ1 : Cθ1 = |θ3| + |Cθ| + 1)
     (hCY0 : 0 < CY) (hYA_unif : ∀ u : ℝ, ‖wg1YA u‖ ≤ CY * (1 + |u|) ^ (-(9 / 2 : ℝ)))
     (hC_inner : C_inner = CY * (4 * (Kmc * 2 + Real.pi ^ 4 / 600 + Cθ1) + (Real.pi ^ 4 / 600) * 43) + 1) :
     ‖∫ u in (-V₀)..V₀,
-      (Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * wg1AmpA ε c (ς * u) * wg1YA u -
+      (Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * Amp (ς * u) * wg1YA u -
        Complex.exp (Complex.I * (((Real.pi ^ 2 * S - θ * ς) * u - Real.pi ^ 2 / 36 * u ^ 3 : ℝ) : ℂ)) * wg1YA u)‖ ≤
       C_inner * (c ^ (-(13 / 24 : ℝ)) + c ^ (-(1 / 6 : ℝ)) * L ^ (3 / 4 : ℝ)) := by
   let D : ℝ → ℂ := fun u =>
-    Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * wg1AmpA ε c (ς * u) * wg1YA u -
+    Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * Amp (ς * u) * wg1YA u -
     Complex.exp (Complex.I * (((Real.pi ^ 2 * S - θ * ς) * u - Real.pi ^ 2 / 36 * u ^ 3 : ℝ) : ℂ)) * wg1YA u
   have hV₀0 : 0 ≤ V₀ := by linarith only [hV₀_ge10]
   have hpt : ∀ u ∈ Ioc (-V₀) V₀, ‖D u‖ ≤
@@ -551,7 +552,7 @@ private lemma mid_inner_bd {ε c S L ς θ θ3 Cθ Cθ1 Kmc CY V₀ V₁ C_inner
         _ ≤ ς * V₁ := by gcongr
         _ ≤ 1 / 100 := hςV₁
         _ ≤ 1 / 5 := by norm_num
-    have hmc_u : ‖uctMc c 0 (ς * u) - 1‖ ≤ (Kmc * 2) * c ^ (-(2 / 3 : ℝ)) * (1 + |u|) ^ 3 := by
+    have hmc_u : ‖M (ς * u) - 1‖ ≤ (Kmc * 2) * c ^ (-(2 / 3 : ℝ)) * (1 + |u|) ^ 3 := by
       have hm := hMc (ς * u) hςu
       have h1 : c ^ (-(2 / 3 : ℝ)) * |ς * u| + (ς * u) ^ 2 ≤ c ^ (-(2 / 3 : ℝ)) * (|u| + u ^ 2) := by
         have h1a : |ς * u| ≤ |u| := by
@@ -562,7 +563,7 @@ private lemma mid_inner_bd {ε c S L ς θ θ3 Cθ Cθ1 Kmc CY V₀ V₁ C_inner
         have hsq : |u| ^ 2 = u ^ 2 := sq_abs u
         nlinarith only [hsq, abs_nonneg u, sq_nonneg |u|]
       have hc23_nn : 0 ≤ c ^ (-(2 / 3 : ℝ)) := Real.rpow_nonneg hc0.le (-(2 / 3 : ℝ))
-      calc ‖uctMc c 0 (ς * u) - 1‖ ≤ Kmc * (c ^ (-(2 / 3 : ℝ)) * |ς * u| + (ς * u) ^ 2) := hm
+      calc ‖M (ς * u) - 1‖ ≤ Kmc * (c ^ (-(2 / 3 : ℝ)) * |ς * u| + (ς * u) ^ 2) := hm
         _ ≤ Kmc * (c ^ (-(2 / 3 : ℝ)) * (|u| + u ^ 2)) := mul_le_mul_of_nonneg_left h1 hKmc0
         _ ≤ Kmc * (c ^ (-(2 / 3 : ℝ)) * (2 * (1 + |u|) ^ 3)) :=
               mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hc23_nn) hKmc0
@@ -608,16 +609,16 @@ private lemma mid_inner_bd {ε c S L ς θ θ3 Cθ Cθ1 Kmc CY V₀ V₁ C_inner
       rw [htri]
       exact (abs_sub _ _).trans (add_le_add h1 hθ_u) |>.trans_eq (by ring)
     have hDu : D u = wg1YA u *
-        (Complex.exp (Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ)) * (uctMc c 0 (ς * u) - 1) +
+        (Complex.exp (Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ)) * (M (ς * u) - 1) +
           (Complex.exp (Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ)) -
             Complex.exp (Complex.I * (((Real.pi ^ 2 * S - θ * ς) * u - Real.pi ^ 2 / 36 * u ^ 3 : ℝ) : ℂ)))) := by
-      dsimp only [D]; unfold wg1AmpA
+      dsimp only [D]; simp only [hAM]
       have hexp_mul : Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) *
           Complex.exp (-(Complex.I * (outerTheta ε (ς * u) : ℂ))) =
           Complex.exp (Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ)) := by
         rw [← Complex.exp_add]; congr 1; push_cast; ring
-      linear_combination (wg1YA u * uctMc c 0 (ς * u)) * hexp_mul
-    have hbr : ‖Complex.exp (Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ)) * (uctMc c 0 (ς * u) - 1) +
+      linear_combination (wg1YA u * M (ς * u)) * hexp_mul
+    have hbr : ‖Complex.exp (Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ)) * (M (ς * u) - 1) +
           (Complex.exp (Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ)) -
             Complex.exp (Complex.I * (((Real.pi ^ 2 * S - θ * ς) * u - Real.pi ^ 2 / 36 * u ^ 3 : ℝ) : ℂ)))‖ ≤
         (Kmc * 2 + Real.pi ^ 4 / 600 + Cθ1) * c ^ (-(2 / 3 : ℝ)) * (1 + |u|) ^ 3 +
@@ -626,7 +627,7 @@ private lemma mid_inner_bd {ε c S L ς θ θ3 Cθ Cθ1 Kmc CY V₀ V₁ C_inner
         rw [show Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ) =
           (((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ) * Complex.I) by ring]
         exact Complex.norm_exp_ofReal_mul_I _
-      have hd1 : ‖Complex.exp (Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ)) * (uctMc c 0 (ς * u) - 1)‖ ≤
+      have hd1 : ‖Complex.exp (Complex.I * ((c * edgePhi L (ς * u) - outerTheta ε (ς * u) : ℝ) : ℂ)) * (M (ς * u) - 1)‖ ≤
           (Kmc * 2) * c ^ (-(2 / 3 : ℝ)) * (1 + |u|) ^ 3 := by
         rw [norm_mul, he1, one_mul]; exact hmc_u
       have hd2 := (norm_cexp_I_sub_le _ _).trans hph_u
@@ -795,7 +796,7 @@ private lemma mid_inner_bd {ε c S L ς θ θ3 Cθ Cθ1 Kmc CY V₀ V₁ C_inner
     _ ≤ C_inner * (c ^ (-(13 / 24 : ℝ)) + c ^ (-(1 / 6 : ℝ)) * L ^ (3 / 4 : ℝ)) :=
         mul_le_mul_of_nonneg_right heq_ci hsum_nn
 
-private lemma mid_ibp_side {ε c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp_ex C_ibp_ref s : ℝ}
+private lemma mid_ibp_side {c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp_ex C_ibp_ref s : ℝ} {Amp : ℝ → ℂ}
     (hs : s = 1 ∨ s = -1) (hc0 : 0 < c) (hc1 : 1 ≤ c) (hς : 0 < ς) (hcube : c * ς ^ 3 = 1)
     (hς_eq : ς = c ^ (-(1 / 3 : ℝ))) (hS0 : 0 < S) (hL_eq : L = Real.pi ^ 2 * ς ^ 2 * S)
     (hV₀_ge10 : 10 ≤ V₀) (hV₀_ge_cut : 5 * Real.sqrt (12 * S) ≤ V₀)
@@ -805,20 +806,20 @@ private lemma mid_ibp_side {ε c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp
     (hYA_deriv : ∀ u : ℝ, 1 ≤ |u| → ‖deriv wg1YA u‖ ≤ CY * |u| ^ (-(11 / 2 : ℝ)))
     (hYA_hasDeriv : ∀ u : ℝ, u ≠ 0 → HasDerivAt wg1YA (deriv wg1YA u) u)
     (hYA_deriv_cont : ContinuousOn (deriv wg1YA) ({0}ᶜ))
-    (hAmp_c : CuspAmplitude (Real.pi / 8) CA (wg1AmpA ε c))
-    (hAmp0 : ∀ τ : ℝ, ‖wg1AmpA ε c τ‖ ≤ CA)
-    (hAmp1 : ∀ τ : ℝ, ‖deriv (wg1AmpA ε c) τ‖ ≤ CA)
-    (h_ex_cont : Continuous (fun u : ℝ => Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * wg1AmpA ε c (ς * u) * wg1YA u))
+    (hAmp_c : CuspAmplitude (Real.pi / 8) CA (Amp))
+    (hAmp0 : ∀ τ : ℝ, ‖Amp τ‖ ≤ CA)
+    (hAmp1 : ∀ τ : ℝ, ‖deriv (Amp) τ‖ ≤ CA)
+    (h_ex_cont : Continuous (fun u : ℝ => Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * Amp (ς * u) * wg1YA u))
     (h_ref_cont : Continuous (fun u : ℝ => Complex.exp (Complex.I * (((Real.pi ^ 2 * S - θ * ς) * u - Real.pi ^ 2 / 36 * u ^ 3 : ℝ) : ℂ)) * wg1YA u))
     (hK2 : K2 = 2) (hκex : κ_ex = 1 / 15) (hκref : κ_ref = 1 / 2)
     (hCex : C_ibp_ex = 2 * ((CA + 1) * CY) / κ_ex + (2 / 13) * ((CA + 1) * CY / κ_ex + (CA + 1) * CY * K2 / κ_ex ^ 2) + (2 / 11) * ((CA + 1) * CY / κ_ex))
     (hCref : C_ibp_ref = 2 * CY / κ_ref + (2 / 13) * (CY / κ_ref + CY * K2 / κ_ref ^ 2)) :
     ‖∫ u in V₀..V₁,
-      (Complex.exp (Complex.I * ((c * edgePhi L (ς * (s * u)) : ℝ) : ℂ)) * wg1AmpA ε c (ς * (s * u)) * wg1YA (s * u) -
+      (Complex.exp (Complex.I * ((c * edgePhi L (ς * (s * u)) : ℝ) : ℂ)) * Amp (ς * (s * u)) * wg1YA (s * u) -
        Complex.exp (Complex.I * (((Real.pi ^ 2 * S - θ * ς) * (s * u) - Real.pi ^ 2 / 36 * (s * u) ^ 3 : ℝ) : ℂ)) * wg1YA (s * u))‖ ≤
       (C_ibp_ex + C_ibp_ref) * c ^ (-(13 / 24 : ℝ)) := by
   let exactInt : ℝ → ℂ := fun u =>
-    Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * wg1AmpA ε c (ς * u) * wg1YA u
+    Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * Amp (ς * u) * wg1YA u
   let refInt : ℝ → ℂ := fun u =>
     Complex.exp (Complex.I * (((Real.pi ^ 2 * S - θ * ς) * u - Real.pi ^ 2 / 36 * u ^ 3 : ℝ) : ℂ)) * wg1YA u
   have hD_eq : ∫ u in V₀..V₁, (exactInt (s * u) - refInt (s * u)) =
@@ -850,10 +851,10 @@ private lemma mid_ibp_side {ε c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp
     let φe : ℝ → ℝ := fun u => s * (c * edgePhi L (ς * u))
     let φe' : ℝ → ℝ := fun u => s * (c * ς * (L - hankelEdgeM (ς * u)))
     let φe'' : ℝ → ℝ := fun u => -(s * (c * ς ^ 2 * hankelEdgeM' (ς * u)))
-    let ge : ℝ → ℂ := fun u => wg1AmpA ε c (ς * (s * u)) * wg1YA (s * u)
+    let ge : ℝ → ℂ := fun u => Amp (ς * (s * u)) * wg1YA (s * u)
     let ge' : ℝ → ℂ := fun u =>
-      ((ς * s : ℝ) : ℂ) * deriv (wg1AmpA ε c) (ς * (s * u)) * wg1YA (s * u) +
-        wg1AmpA ε c (ς * (s * u)) * (((s : ℝ) : ℂ) * deriv wg1YA (s * u))
+      ((ς * s : ℝ) : ℂ) * deriv (Amp) (ς * (s * u)) * wg1YA (s * u) +
+        Amp (ς * (s * u)) * (((s : ℝ) : ℂ) * deriv wg1YA (s * u))
     have hint_eq : ∫ u in V₀..V₁, exactInt (s * u) =
         ∫ u in V₀..V₁, Complex.exp (Complex.I * (φe u : ℂ)) * ge u := by
       refine intervalIntegral.integral_congr fun u _ => ?_
@@ -935,8 +936,8 @@ private lemma mid_ibp_side {ε c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp
           simpa only [id_eq, mul_one] using (hasDerivAt_id u).const_mul (ς * s)
         exact h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => by ring)
       have hdA := ((hAmp_c.contDiff.differentiable (by norm_num)).differentiableAt.hasDerivAt).scomp u hidςs
-      have hdA' : HasDerivAt (fun x => wg1AmpA ε c (ς * (s * x)))
-          (((ς * s : ℝ) : ℂ) * deriv (wg1AmpA ε c) (ς * (s * u))) u := by
+      have hdA' : HasDerivAt (fun x => Amp (ς * (s * x)))
+          (((ς * s : ℝ) : ℂ) * deriv (Amp) (ς * (s * u))) u := by
         refine hdA.congr_deriv ?_; simp only [Complex.real_smul]
       have hids : HasDerivAt (fun x : ℝ => s * x) s u := by
         simpa only [id_eq, mul_one] using (hasDerivAt_id u).const_mul s
@@ -945,14 +946,14 @@ private lemma mid_ibp_side {ε c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp
         refine hdY.congr_deriv ?_; simp only [Complex.real_smul]
       exact (hdA'.mul hdY').congr_deriv (by dsimp only [ge'])
     have hge'_cont : ContinuousOn ge' (Icc V₀ V₁) := by
-      have hcA' : Continuous (deriv (wg1AmpA ε c)) := hAmp_c.contDiff.continuous_deriv (by norm_num)
-      have h1 : ContinuousOn (fun u => ((ς * s : ℝ) : ℂ) * deriv (wg1AmpA ε c) (ς * (s * u)) * wg1YA (s * u)) (Icc V₀ V₁) :=
+      have hcA' : Continuous (deriv (Amp)) := hAmp_c.contDiff.continuous_deriv (by norm_num)
+      have h1 : ContinuousOn (fun u => ((ς * s : ℝ) : ℂ) * deriv (Amp) (ς * (s * u)) * wg1YA (s * u)) (Icc V₀ V₁) :=
         ((continuousOn_const.mul (hcA'.comp (continuous_const.mul (continuous_const.mul continuous_id))).continuousOn).mul
           (wg1YA_continuous.comp (continuous_const.mul continuous_id)).continuousOn)
       have hY'c : ContinuousOn (fun u => deriv wg1YA (s * u)) (Icc V₀ V₁) :=
         hYA_deriv_cont.comp (continuous_const.mul continuous_id).continuousOn fun u hu =>
           mul_ne_zero (by rcases hs with rfl | rfl <;> norm_num) (by linarith only [hV₀_ge10, hu.1])
-      have h2 : ContinuousOn (fun u => wg1AmpA ε c (ς * (s * u)) * (((s : ℝ) : ℂ) * deriv wg1YA (s * u))) (Icc V₀ V₁) :=
+      have h2 : ContinuousOn (fun u => Amp (ς * (s * u)) * (((s : ℝ) : ℂ) * deriv wg1YA (s * u))) (Icc V₀ V₁) :=
         ((hAmp_c.contDiff.continuous.comp (continuous_const.mul (continuous_const.mul continuous_id))).continuousOn.mul
           (continuousOn_const.mul hY'c))
       exact h1.add h2
@@ -964,7 +965,7 @@ private lemma mid_ibp_side {ε c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp
         rw [habs_su]; exact Real.rpow_le_rpow_of_nonpos hu0 (by linarith only) (by norm_num)
       have hCYu : 0 ≤ CY * u ^ (-(9 / 2 : ℝ)) := by positivity
       dsimp only [ge]; rw [norm_mul]
-      calc ‖wg1AmpA ε c (ς * (s * u))‖ * ‖wg1YA (s * u)‖
+      calc ‖Amp (ς * (s * u))‖ * ‖wg1YA (s * u)‖
           ≤ CA * (CY * (1 + |s * u|) ^ (-(9 / 2 : ℝ))) := mul_le_mul (hAmp0 _) (hYA_unif _) (norm_nonneg _) hCA0
         _ ≤ CA * (CY * u ^ (-(9 / 2 : ℝ))) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hu_le hCY0.le) hCA0
         _ ≤ (CA + 1) * (CY * u ^ (-(9 / 2 : ℝ))) := mul_le_mul_of_nonneg_right (by linarith only) hCYu
@@ -979,13 +980,13 @@ private lemma mid_ibp_side {ε c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp
       have hnorm_ςs : ‖((ς * s : ℝ) : ℂ)‖ = ς := by
         rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos hς, habs_s, mul_one]
       have hnorm_s : ‖((s : ℝ) : ℂ)‖ = 1 := by rw [Complex.norm_real, Real.norm_eq_abs, habs_s]
-      have ht1 : ‖((ς * s : ℝ) : ℂ) * deriv (wg1AmpA ε c) (ς * (s * u)) * wg1YA (s * u)‖ ≤
+      have ht1 : ‖((ς * s : ℝ) : ℂ) * deriv (Amp) (ς * (s * u)) * wg1YA (s * u)‖ ≤
           (CA + 1) * CY * ς * u ^ (-(9 / 2 : ℝ)) := by
         rw [norm_mul, norm_mul, hnorm_ςs]
         have hu_le : (1 + |s * u|) ^ (-(9 / 2 : ℝ)) ≤ u ^ (-(9 / 2 : ℝ)) := by
           rw [habs_su]; exact Real.rpow_le_rpow_of_nonpos hu0 (by linarith only) (by norm_num)
         have hnn : 0 ≤ CY * ς * u ^ (-(9 / 2 : ℝ)) := by positivity
-        calc ς * ‖deriv (wg1AmpA ε c) (ς * (s * u))‖ * ‖wg1YA (s * u)‖
+        calc ς * ‖deriv (Amp) (ς * (s * u))‖ * ‖wg1YA (s * u)‖
             ≤ ς * CA * (CY * (1 + |s * u|) ^ (-(9 / 2 : ℝ))) :=
               mul_le_mul (mul_le_mul_of_nonneg_left (hAmp1 _) hς.le) (hYA_unif _) (norm_nonneg _)
                 (mul_nonneg hς.le hCA0)
@@ -994,12 +995,12 @@ private lemma mid_ibp_side {ε c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp
           _ = CA * (CY * ς * u ^ (-(9 / 2 : ℝ))) := by ring
           _ ≤ (CA + 1) * (CY * ς * u ^ (-(9 / 2 : ℝ))) := mul_le_mul_of_nonneg_right (by linarith only) hnn
           _ = (CA + 1) * CY * ς * u ^ (-(9 / 2 : ℝ)) := by ring
-      have ht2 : ‖wg1AmpA ε c (ς * (s * u)) * (((s : ℝ) : ℂ) * deriv wg1YA (s * u))‖ ≤
+      have ht2 : ‖Amp (ς * (s * u)) * (((s : ℝ) : ℂ) * deriv wg1YA (s * u))‖ ≤
           (CA + 1) * CY * u ^ (-(11 / 2 : ℝ)) := by
         rw [norm_mul, norm_mul, hnorm_s, one_mul]
         have hY' := hYA_deriv (s * u) h1su; rw [habs_su] at hY'
         have hnn : 0 ≤ CY * u ^ (-(11 / 2 : ℝ)) := by positivity
-        calc ‖wg1AmpA ε c (ς * (s * u))‖ * ‖deriv wg1YA (s * u)‖
+        calc ‖Amp (ς * (s * u))‖ * ‖deriv wg1YA (s * u)‖
             ≤ CA * (CY * u ^ (-(11 / 2 : ℝ))) := mul_le_mul (hAmp0 _) hY' (norm_nonneg _) hCA0
           _ ≤ (CA + 1) * (CY * u ^ (-(11 / 2 : ℝ))) := mul_le_mul_of_nonneg_right (by linarith only) hnn
           _ = (CA + 1) * CY * u ^ (-(11 / 2 : ℝ)) := by ring
@@ -1116,16 +1117,25 @@ private lemma mid_ibp_side {ε c S L ς θ CA CY V₀ V₁ κ_ex κ_ref K2 C_ibp
   rw [hD_eq]
   exact (norm_sub_le _ _).trans ((add_le_add hex_bound href_bound).trans_eq (by ring))
 
-private lemma ctWg1_mid_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) (hSw : 1 ≤ Sw) :
+/-- **Abstract intermediate-band expansion**: if the left-edge density of `nd c ξ` is `(cuspEdgeJ c L (Amp c) wg1YA).re`
+with a `CuspAmplitude (π/8)` amplitude `Amp c = e^{-iθ_ε} M c`, `M c = 1 + O(c^{-2/3}|τ| + τ²)` on `|τ| ≤ 1/5`
+(`mc_small` form), then `nd` has the Airy expansion `ceK/ceCs · ceG1(-β₁ S + β₁ θ_ε'(0)/π² ς)` up to
+`O(c^{-13/24} + c^{-1/6} L^{3/4})` on `Sw ≤ hbS c ξ`, `L ≤ 3 physDelta c`.  `ctWg1_mid_single` is the instance
+`wg1PartA`; the CE instance is in `FctCEG1Mid`. -/
+theorem normDensity_mid_of_amp (ε : ℝ) (Sw : ℝ) (hSw : 1 ≤ Sw) (nd : ℝ → ℝ → ℝ) (Amp M : ℝ → ℝ → ℂ)
+    {cA CA cmc Kmc : ℝ} (hcA64 : 64 ≤ cA) (hCA0 : 0 ≤ CA)
+    (hAmp : ∀ {c : ℝ}, cA ≤ c → CuspAmplitude (Real.pi / 8) CA (Amp c))
+    (hAM : ∀ c τ : ℝ, Amp c τ = Complex.exp (-(Complex.I * (outerTheta ε τ : ℂ))) * M c τ)
+    (hKmc0 : 0 ≤ Kmc)
+    (hMc : ∀ {c : ℝ}, cmc ≤ c → ∀ τ : ℝ, |τ| ≤ 1 / 5 → ‖M c τ - 1‖ ≤ Kmc * (c ^ (-(2 / 3 : ℝ)) * |τ| + τ ^ 2))
+    (hnd : ∀ {c ξ : ℝ}, cA ≤ c → 0 < ξ → nd c ξ = (cuspEdgeJ c (Real.log (Real.pi ^ 2 * ξ)) (Amp c) wg1YA).re) :
     ∃ c₀ C : ℝ, 64 ≤ c₀ ∧ 0 < C ∧ ∀ {c ξ : ℝ}, c₀ ≤ c → 0 < ξ →
       Sw ≤ hbS c ξ → Real.log (Real.pi ^ 2 * ξ) ≤ 3 * physDelta c →
-      |normDensity (wg1PartA ε c) c ξ -
+      |nd c ξ -
           ceK / ceCs * ceG1 (Special.airyZero 1)
             (-(ceBeta1 * hbS c ξ) + ceBeta1 * (deriv (outerTheta ε) 0 / Real.pi ^ 2) * liftEps c)| ≤
         C * (c ^ (-(13 / 24 : ℝ)) + c ^ (-(1 / 6 : ℝ)) * Real.log (Real.pi ^ 2 * ξ) ^ (3 / 4 : ℝ)) := by
   obtain ⟨CY, hCY0, hYA_unif, hYA_deriv, hYA_hasDeriv, hYA_deriv_cont⟩ := wg1YA_unif_and_deriv
-  obtain ⟨cA, CA, hcA64, hCA0, hAmp⟩ := wg1AmpA_cuspAmplitude
-  obtain ⟨cmc, Kmc, hKmc0, hMc⟩ := mc_small
   obtain ⟨Cθ, hθ⟩ := outerTheta_taylor ε
   set θ : ℝ := deriv (outerTheta ε) 0
   set θ3 : ℝ := iteratedDeriv 3 (outerTheta ε) 0 / 6
@@ -1243,15 +1253,15 @@ private lemma ctWg1_mid_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) 
     simpa [abs_mul, abs_of_pos hς] using h2
   -- Define exact & reference integrands
   let exactInt : ℝ → ℂ := fun u =>
-    Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * wg1AmpA ε c (ς * u) * wg1YA u
+    Complex.exp (Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ)) * Amp c (ς * u) * wg1YA u
   let refInt : ℝ → ℂ := fun u =>
     Complex.exp (Complex.I * (((Real.pi ^ 2 * S - θ * ς) * u - Real.pi ^ 2 / 36 * u ^ 3 : ℝ) : ℂ)) * wg1YA u
-  have hAmp_c := hAmp hε hccA
-  have hAmp0 : ∀ τ : ℝ, ‖wg1AmpA ε c τ‖ ≤ CA := fun τ => by
+  have hAmp_c := hAmp hccA
+  have hAmp0 : ∀ τ : ℝ, ‖Amp c τ‖ ≤ CA := fun τ => by
     have h := hAmp_c.deriv_bound 0 (by norm_num) τ
     simp only [iteratedDeriv_zero] at h
     exact h.trans (mul_le_of_le_one_right hCA0 (Real.exp_le_one_iff.mpr (by rw [neg_mul]; exact neg_nonpos.mpr (by positivity))))
-  have hAmp1 : ∀ τ : ℝ, ‖deriv (wg1AmpA ε c) τ‖ ≤ CA := fun τ => by
+  have hAmp1 : ∀ τ : ℝ, ‖deriv (Amp c) τ‖ ≤ CA := fun τ => by
     have h := hAmp_c.deriv_bound 1 (by norm_num) τ
     rw [iteratedDeriv_one] at h
     exact h.trans (mul_le_of_le_one_right hCA0 (Real.exp_le_one_iff.mpr (by rw [neg_mul]; exact neg_nonpos.mpr (by positivity))))
@@ -1271,7 +1281,7 @@ private lemma ctWg1_mid_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) 
       rw [norm_mul, norm_mul,
         show Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ) = (((c * edgePhi L (ς * u) : ℝ) : ℂ) * Complex.I) by ring,
         Complex.norm_exp_ofReal_mul_I, one_mul]
-      calc ‖wg1AmpA ε c (ς * u)‖ * ‖wg1YA u‖ ≤ CA * (CY * (1 + |u|) ^ (-(9 / 2 : ℝ))) :=
+      calc ‖Amp c (ς * u)‖ * ‖wg1YA u‖ ≤ CA * (CY * (1 + |u|) ^ (-(9 / 2 : ℝ))) :=
             mul_le_mul (hAmp0 _) (hYA_unif u) (norm_nonneg _) hCA0
         _ ≤ CA * (CY * (1 + |u|) ^ (-(5 / 2 : ℝ))) :=
             mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hrp9_5 u) hCY0.le) hCA0
@@ -1287,12 +1297,12 @@ private lemma ctWg1_mid_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) 
         Complex.norm_exp_ofReal_mul_I, one_mul]
       exact (hYA_unif u).trans (mul_le_mul_of_nonneg_left (hrp9_5 u) hCY0.le))
   -- Identify `normDensity (wg1PartA)` and reference integral
-  have hnd_eq : normDensity (wg1PartA ε c) c ξ =
+  have hnd_eq : nd c ξ =
       (((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ u : ℝ, exactInt u).re := by
-    rw [wg1PartA_normDensity hε hc0 hξ]
+    rw [hnd hccA hξ]
     unfold cuspEdgeJ
     set f : ℝ → ℂ := fun τ =>
-      Complex.exp (Complex.I * ((c * edgePhi L τ : ℝ) : ℂ)) * wg1AmpA ε c τ * wg1YA (c ^ (1 / 3 : ℝ) * τ)
+      Complex.exp (Complex.I * ((c * edgePhi L τ : ℝ) : ℂ)) * Amp c τ * wg1YA (c ^ (1 / 3 : ℝ) * τ)
     have h1 := MeasureTheory.Measure.integral_comp_mul_left f ς
     have hf : ∀ u : ℝ, f (ς * u) = exactInt u := fun u => by
       dsimp only [f, exactInt]
@@ -1338,7 +1348,7 @@ private lemma ctWg1_mid_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) 
       _ = (ξ : ℂ) * ((ceK : ℂ) / ((ceCs : ℂ) * (ξ : ℂ)) *
             ((ceG1 (Special.airyZero 1) (-(ceBeta1 * S) + ceBeta1 * (θ / Real.pi ^ 2) * ς) : ℝ) : ℂ)) := h1
       _ = _ := by push_cast; field_simp [hξ0]
-  have hdiff_le : |normDensity (wg1PartA ε c) c ξ -
+  have hdiff_le : |nd c ξ -
       ceK / ceCs * ceG1 (Special.airyZero 1) (-(ceBeta1 * S) + ceBeta1 * (θ / Real.pi ^ 2) * ς)| ≤
       (2 * Real.pi)⁻¹ * ‖∫ u : ℝ, (exactInt u - refInt u)‖ := by
     rw [hnd_eq, ← Complex.ofReal_re (ceK / ceCs * ceG1 _ _), href_val, ← Complex.sub_re, ← mul_sub,
@@ -1370,7 +1380,7 @@ private lemma ctWg1_mid_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) 
         rw [norm_mul, norm_mul,
           show Complex.I * ((c * edgePhi L (ς * u) : ℝ) : ℂ) = (((c * edgePhi L (ς * u) : ℝ) : ℂ) * Complex.I) by ring,
           Complex.norm_exp_ofReal_mul_I, one_mul]
-        calc ‖wg1AmpA ε c (ς * u)‖ * ‖wg1YA u‖ ≤ CA * (CY * (1 + |u|) ^ (-(9 / 2 : ℝ))) :=
+        calc ‖Amp c (ς * u)‖ * ‖wg1YA u‖ ≤ CA * (CY * (1 + |u|) ^ (-(9 / 2 : ℝ))) :=
               mul_le_mul (hAmp0 _) (hYA_unif u) (norm_nonneg _) hCA0
           _ ≤ CA * (CY * |u| ^ (-(9 / 2 : ℝ))) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hu_ne hCY0.le) hCA0
           _ = _ := by ring
@@ -1390,7 +1400,7 @@ private lemma ctWg1_mid_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) 
   have hinner_bd : ‖∫ u in (-V₀)..V₀, D u‖ ≤
       C_inner * (c ^ (-(13 / 24 : ℝ)) + c ^ (-(1 / 6 : ℝ)) * L ^ (3 / 4 : ℝ)) :=
     mid_inner_bd hc0 hc1 hς hς1 hcube hς2_eq hς3_eq hL0 hL_eq rfl hV₀_ge10 hV₀_ge_cut hV₀_ge_c112
-      hV₀_le_V₁ hςV₁ hKmc0 (fun τ hτ => ((hMc c 0 hccmc le_rfl zero_le_one).2 τ hτ).1) hθ rfl hCY0 hYA_unif rfl
+      hV₀_le_V₁ hςV₁ hKmc0 (fun τ hτ => hMc hccmc τ hτ) (hAM c) hθ rfl hCY0 hYA_unif rfl
   -- 3. IBP bands `V₀..V₁` and `(-V₁)..(-V₀)`
   have hibp_pos : ‖∫ u in V₀..V₁, D u‖ ≤ (C_ibp_ex + C_ibp_ref) * c ^ (-(13 / 24 : ℝ)) := by
     have := mid_ibp_side (Or.inl rfl) hc0 hc1 hς hcube rfl hS0 hL_eq hV₀_ge10 hV₀_ge_cut hV₀_ge_c112
@@ -1443,6 +1453,21 @@ private lemma ctWg1_mid_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) 
                 = ((2 * Real.pi)⁻¹ * (C_tail + C_inner + 2 * C_ibp_ex + 2 * C_ibp_ref)) *
                     (c ^ (-(13 / 24 : ℝ)) + c ^ (-(1 / 6 : ℝ)) * L ^ (3 / 4 : ℝ)) := by ring
               _ ≤ Ctot * (c ^ (-(13 / 24 : ℝ)) + c ^ (-(1 / 6 : ℝ)) * L ^ (3 / 4 : ℝ)) := by gcongr
+
+
+private lemma ctWg1_mid_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) (hSw : 1 ≤ Sw) :
+    ∃ c₀ C : ℝ, 64 ≤ c₀ ∧ 0 < C ∧ ∀ {c ξ : ℝ}, c₀ ≤ c → 0 < ξ →
+      Sw ≤ hbS c ξ → Real.log (Real.pi ^ 2 * ξ) ≤ 3 * physDelta c →
+      |normDensity (wg1PartA ε c) c ξ -
+          ceK / ceCs * ceG1 (Special.airyZero 1)
+            (-(ceBeta1 * hbS c ξ) + ceBeta1 * (deriv (outerTheta ε) 0 / Real.pi ^ 2) * liftEps c)| ≤
+        C * (c ^ (-(13 / 24 : ℝ)) + c ^ (-(1 / 6 : ℝ)) * Real.log (Real.pi ^ 2 * ξ) ^ (3 / 4 : ℝ)) := by
+  obtain ⟨cA, CA, hcA64, hCA0, hAmp⟩ := wg1AmpA_cuspAmplitude
+  obtain ⟨cmc, Kmc, hKmc0, hMc⟩ := mc_small
+  exact normDensity_mid_of_amp ε Sw hSw (fun c ξ => normDensity (wg1PartA ε c) c ξ) (fun c => wg1AmpA ε c)
+    (fun c => uctMc c 0) hcA64 hCA0 (fun {c} hc => hAmp hε hc) (fun c τ => rfl) hKmc0
+    (fun {c} hc τ hτ => ((hMc c 0 hc le_rfl zero_le_one).2 τ hτ).1)
+    (fun {c ξ} hc hξ => wg1PartA_normDensity hε (by linarith) hξ)
 
 /-- **`(fct:hg1-mid)`**: intermediate-band Airy expansion of `normDensity (ctWg1 ε c) c ξ` on
 `Sw ≤ hbS c ξ` and `log(π² ξ) ≤ 3 * physDelta c`. -/

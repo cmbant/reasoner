@@ -127,7 +127,7 @@ lemma adm_mu_symClsK (kind : StripKernelChoice) {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
       calc |c2fac| * 2 ^ 8 ≤ 9 * 2 ^ 8 := by gcongr)
   exact ((hδμ.add hDu h1_on).add hDu hq_on).congr hDu (fun u _ => by ring)
 
-lemma fctWarpI_derivL_at_a1_errK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
+lemma fctWarpI_derivL_at_a1_errK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
     ∃ (C_D c₀ : ℝ), 0 ≤ C_D ∧ max 100 ((30 * (pbC0K kind) + 1) ^ 2) ≤ c₀ ∧
       ∀ {c L1 α : ℝ}, c₀ ≤ c → ((concreteInnerFamilyK kind) K4 ε).adm c L1 α →
         let S := (concreteBoxSK kind) K4 ε c
@@ -458,7 +458,7 @@ lemma fctWarpI_derivL_at_a1_errK (kind : StripKernelChoice) [∀ ε : ℝ, Kerne
         have hnn : 0 ≤ (pbcVK kind) * (pbC0K kind) * C_g := mul_nonneg (mul_nonneg (pbcV_nonnegK kind) (pbC0_nonnegK kind)) hCg0
         dsimp only [C_D]; nlinarith only [hpos, hnn, hCg0]
 
-lemma fctWarpI_derivAlpha_at_a1_errK (kind : StripKernelChoice) [∀ ε : ℝ, KernelHBounds kind ε] {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
+lemma fctWarpI_derivAlpha_at_a1_errK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
     ∃ (C_D c₀ : ℝ), 0 ≤ C_D ∧ max 100 ((30 * (pbC0K kind) + 1) ^ 2) ≤ c₀ ∧
       ∀ {c L1 α : ℝ}, c₀ ≤ c → ((concreteInnerFamilyK kind) K4 ε).adm c L1 α →
         ‖((c ^ (2 / 3 : ℝ) * warpN0 c : ℝ) : ℂ) *

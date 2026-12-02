@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import FormalResearch.SignUncertainty.FctWarpPairKDefs
 public import FormalResearch.SignUncertainty.FctWarpMidAiry
 public import FormalResearch.SignUncertainty.FctWarpAsympWin
 public import FormalResearch.SignUncertainty.FctInnerFactorsB
@@ -41,48 +42,52 @@ local notation "τs" => ((12 / π ^ 2) ^ (1 / 3 : ℝ))
 
 /-! ### 1. Middle-band geometry (`Sw * c^{-2/3} ≤ L ≤ 3 * physDelta c`) -/
 
-/-- Collected geometry, `V`-jets, and phase bounds on the middle band `Sw c^{-2/3} ≤ L ≤ 3 δ_L`. -/
-structure MidBandGeom {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c L Sw : ℝ) where
+/-- The kind-indexed mid-band geometry (star: `MidBandGeom`). -/
+structure MidBandGeomK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) (ε c L Sw : ℝ) where
   hc0 : 0 < c
   hc15000 : 15000 ≤ c
-  hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose
-  hτD_lim : c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim
+  hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose
+  hτD_lim : c ^ (-(1 / 4 : ℝ)) ≤ (pbTauLimK kind)
   hτ1_14 : c ^ (-(1 / 4 : ℝ)) ≤ 1 / 8
   hK4τ : K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1
-  hα : |fctWarpAlpha h ε c| ≤ c ^ (-(1 / 2 : ℝ))
-  hL1_c12 : |fctWarpL1 h ε c| ≤ c ^ (-(1 / 12 : ℝ))
-  hL1_bd : fctWarpL1 h ε c ≤ 8 * c ^ (-(2 / 3 : ℝ))
-  hL1_pos : 0 < fctWarpL1 h ε c
-  hL1_le : fctWarpL1 h ε c ≤ L
-  hL1_lt : fctWarpL1 h ε c < L
-  hL_frac : L / 2 ≤ L - fctWarpL1 h ε c
+  hα : |(fctWarpAlphaK kind) h ε c| ≤ c ^ (-(1 / 2 : ℝ))
+  hL1_c12 : |(fctWarpL1K kind) h ε c| ≤ c ^ (-(1 / 12 : ℝ))
+  hL1_bd : (fctWarpL1K kind) h ε c ≤ 8 * c ^ (-(2 / 3 : ℝ))
+  hL1_pos : 0 < (fctWarpL1K kind) h ε c
+  hL1_le : (fctWarpL1K kind) h ε c ≤ L
+  hL1_lt : (fctWarpL1K kind) h ε c < L
+  hL_frac : L / 2 ≤ L - (fctWarpL1K kind) h ε c
   hL_Sw : Sw * c ^ (-(2 / 3 : ℝ)) ≤ L
   hL_3δ : L ≤ 3 * physDelta c
   hL_ub : L ≤ 2.468 * c ^ (-(1 / 2 : ℝ))
-  hell_L1 : concreteEll1 ε c (fctWarpL1 h ε c) ∈ Ioo (pbellMin * c ^ (-(1 / 2 : ℝ))) 2.54
-  hell_L : concreteEll1 ε c L ∈ Ioo (pbellMin * c ^ (-(1 / 2 : ℝ))) 2.54
-  hdom_all : ∀ x ∈ Icc (fctWarpL1 h ε c) L, (x, fctWarpAlpha h ε c) ∈ concretePhaseDom pbellMin ε c
-  hKV_small : pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001
-  hV0_small : pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) ≤ 0.001
-  hcd_V : ContDiffOn ℝ 10 (concreteInnerV K4 ε c L (fctWarpAlpha h ε c)) Yint
-  hjets_V : FctVJets pbKV c (concreteInnerV K4 ε c L (fctWarpAlpha h ε c))
-  hbd_V : ∀ y ∈ Yint, 0 ≤ concreteInnerV K4 ε c L (fctWarpAlpha h ε c) y ∧
-    concreteInnerV K4 ε c L (fctWarpAlpha h ε c) y ≤ 1.1
-  heq_V : ∀ y ∈ Icc (0 : ℝ) 3.5, concreteInnerV K4 ε c L (fctWarpAlpha h ε c) y =
-    (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), fctWarpAlpha h ε c), y)
-  hv_lo : 100 ≤ -winUhat K4 ε c (fctWarpAlpha h ε c) L
-  hv_hi : -winUhat K4 ε c (fctWarpAlpha h ε c) L ≤ 1.67 * c ^ (1 / 6 : ℝ)
+  hell_L1 : concreteEll1 ε c ((fctWarpL1K kind) h ε c) ∈ Ioo ((pbellMinK kind) * c ^ (-(1 / 2 : ℝ))) 2.54
+  hell_L : concreteEll1 ε c L ∈ Ioo ((pbellMinK kind) * c ^ (-(1 / 2 : ℝ))) 2.54
+  hdom_all : ∀ x ∈ Icc ((fctWarpL1K kind) h ε c) L, (x, (fctWarpAlphaK kind) h ε c) ∈ concretePhaseDom (pbellMinK kind) ε c
+  hKV_small : (pbKVK kind) * c ^ (-(1 / 2 : ℝ)) ≤ 0.001
+  hV0_small : (pbcVK kind) * (pbC0K kind) * c ^ (-(1 / 2 : ℝ)) ≤ 0.001
+  hcd_V : ContDiffOn ℝ 10 ((concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c)) Yint
+  hjets_V : FctVJets (pbKVK kind) c ((concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c))
+  hbd_V : ∀ y ∈ Yint, 0 ≤ (concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c) y ∧
+    (concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c) y ≤ 1.1
+  heq_V : ∀ y ∈ Icc (0 : ℝ) 3.5, (concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c) y =
+    ((concreteBoxSK kind) K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), (fctWarpAlphaK kind) h ε c), y)
+  hv_lo : 100 ≤ -(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L
+  hv_hi : -(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L ≤ 1.67 * c ^ (1 / 6 : ℝ)
   hv_comp : (1 / 2 : ℝ) * (100 / 95) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) * L ≤
-      -winUhat K4 ε c (fctWarpAlpha h ε c) L ∧
-    -winUhat K4 ε c (fctWarpAlpha h ε c) L ≤
+      -(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L ∧
+    -(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L ≤
       2 * (100 / 92) * (2 : ℝ) ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) * L
-  hT_cut : ∀ u ∈ Icc (0 : ℝ) (2.1 * Real.sqrt (-winUhat K4 ε c (fctWarpAlpha h ε c) L)),
-    fctInnerT c (concreteInnerV K4 ε c L (fctWarpAlpha h ε c)) u ≤ 1.84 * c ^ (-(1 / 4 : ℝ))
+  hT_cut : ∀ u ∈ Icc (0 : ℝ) (2.1 * Real.sqrt (-(winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L)),
+    fctInnerT c ((concreteInnerVK kind) K4 ε c L ((fctWarpAlphaK kind) h ε c)) u ≤ 1.84 * c ^ (-(1 / 4 : ℝ))
   hb_comp : 0.7 * L ^ (1 / 2 : ℝ) ≤
-      Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c))
-        (L, fctWarpAlpha h ε c)) ∧
-    Real.sqrt (fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c (concreteBoxS K4 ε c))
-        (L, fctWarpAlpha h ε c)) ≤ 1.6 * L ^ (1 / 2 : ℝ)
+      Real.sqrt (fctAtil ((concretePhiTildeK kind) K4 ε c) (concreteTau0 ε c ((concreteBoxSK kind) K4 ε c))
+        (L, (fctWarpAlphaK kind) h ε c)) ∧
+    Real.sqrt (fctAtil ((concretePhiTildeK kind) K4 ε c) (concreteTau0 ε c ((concreteBoxSK kind) K4 ε c))
+        (L, (fctWarpAlphaK kind) h ε c)) ≤ 1.6 * L ^ (1 / 2 : ℝ)
+
+/-- The star mid-band geometry: the case `kind = .star` of `MidBandGeomK` (definitionally). -/
+abbrev MidBandGeom {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c L Sw : ℝ) : Prop :=
+  MidBandGeomK StripKernelChoice.star h ε c L Sw
 
 private lemma physDelta_le_pi_sq_div_12 {c : ℝ} (hc0 : 0 < c) :
     physDelta c ≤ π ^ 2 / 12 * c ^ (-(1 / 2 : ℝ)) := by
@@ -106,27 +111,27 @@ private lemma clampY_mem_Yint_of_Yint' {y : ℝ} (hy : y ∈ Yint) : clampY y �
   · rw [clampY_eq_self hle]; exact hy
   · exact clampY_mem_Yint ⟨by linarith only [hgt], by linarith only [hy.2]⟩
 
-private lemma concreteV_one_pt {K4 ε c α L : ℝ} (hε : ε = 1 ∨ ε = -1) (hc10000 : 10000 ≤ c)
-    (hτ_lim : c ^ (-(1 / 4 : ℝ)) ≤ pbTauLim) (hK4t : K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1)
+private lemma concreteV_one_ptK (kind : StripKernelChoice) {K4 ε c α L : ℝ} (hε : kindEps kind ε) (hc10000 : 10000 ≤ c)
+    (hτ_lim : c ^ (-(1 / 4 : ℝ)) ≤ pbTauLimK kind) (hK4t : K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1)
     (hK4 : 1 ≤ K4) (hα : |α| ≤ c ^ (-(1 / 2 : ℝ)))
-    (hV0_small : pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) ≤ 0.001)
+    (hV0_small : pbcVK kind * pbC0K kind * c ^ (-(1 / 2 : ℝ)) ≤ 0.001)
     (hell_lo : 0 ≤ concreteEll1 ε c L) (hell_hi : concreteEll1 ε c L < 2.55) :
-    ContDiffOn ℝ 10 (concreteInnerV K4 ε c L α) Yint ∧
-    FctVJets pbKV c (concreteInnerV K4 ε c L α) ∧
-    (∀ y ∈ Yint, 0 ≤ concreteInnerV K4 ε c L α y ∧ concreteInnerV K4 ε c L α y ≤ 1.1) ∧
-    (∀ y ∈ Icc (0 : ℝ) 3.5, concreteInnerV K4 ε c L α y =
-      (concreteBoxS K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), y)) := by
+    ContDiffOn ℝ 10 (concreteInnerVK kind K4 ε c L α) Yint ∧
+    FctVJets (pbKVK kind) c (concreteInnerVK kind K4 ε c L α) ∧
+    (∀ y ∈ Yint, 0 ≤ concreteInnerVK kind K4 ε c L α y ∧ concreteInnerVK kind K4 ε c L α y ≤ 1.1) ∧
+    (∀ y ∈ Icc (0 : ℝ) 3.5, concreteInnerVK kind K4 ε c L α y =
+      (concreteBoxSK kind K4 ε c).V ((concreteEll1 ε c L, (1 : ℝ), α), y)) := by
   have hc0 : 0 < c := by linarith only [hc10000]
-  have hvalid : concreteBoxValid K4 ε c := ⟨hK4, hε, hc0, hτ_lim, hK4t⟩
-  set S := concreteBoxS K4 ε c
-  obtain ⟨_, _, _, hSΩ, _, _, hSε, hScV, _, _⟩ := concreteBox_spec hvalid
+  have hvalid : concreteBoxValidK kind K4 ε c := ⟨hK4, hε, hc0, hτ_lim, hK4t⟩
+  set S := concreteBoxSK kind K4 ε c
+  obtain ⟨_, _, _, hSΩ, _, _, hSε, hScV, _, _⟩ := concreteBox_specK kind hvalid
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ))
   have hτ₁_sq : τ₁ ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     dsimp only [τ₁]; rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   have hα_om : |α| < 2 * τ₁ ^ 2 := by
     rw [hτ₁_sq]; linarith only [hα, Real.rpow_pos_of_pos hc0 (-(1 / 2 : ℝ))]
   have hO : IsOpen (S.Ω ×ˢ Yint) := S.hΩ.prod isOpen_Ioo
-  have hV_sub_jc : JC 16 (S.Ω ×ˢ Yint) (fun y => S.V y - τs) (pbcV * pbC0 * c ^ (-(1 / 2 : ℝ))) := by
+  have hV_sub_jc : JC 16 (S.Ω ×ˢ Yint) (fun y => S.V y - τs) (pbcVK kind * pbC0K kind * c ^ (-(1 / 2 : ℝ))) := by
     refine (S.out.2.2.2.2.2.2.2.2.2.1.congr ?_).mono (le_of_eq ?_)
     · intro y _; simp only [ChartSetup.V, ChartSetup.D, tauStar_eq_dStar_inv]
     · rw [hScV, hSε, hτ₁_sq]; ring
@@ -139,9 +144,9 @@ private lemma concreteV_one_pt {K4 ε c α L : ℝ} (hε : ε = 1 ∨ ε = -1) (
     rw [hSΩ]
     exact ⟨⟨by linarith only [hell_lo], by linarith only [hell_hi]⟩, ⟨by norm_num, by norm_num⟩, abs_lt.mp hα_om⟩
   have hV_slice_jc : JC 16 Yint (fun y => S.V (q, y) - τs)
-      (((Nat.factorial 16 : ℝ) * (pbcV * pbC0)) * c ^ (-(1 / 2 : ℝ))) := by
-    have hK_nn : 0 ≤ pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) :=
-      mul_nonneg (mul_nonneg pbcV_nonneg pbC0_nonneg) (by positivity)
+      (((Nat.factorial 16 : ℝ) * (pbcVK kind * pbC0K kind)) * c ^ (-(1 / 2 : ℝ))) := by
+    have hK_nn : 0 ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2 : ℝ)) :=
+      mul_nonneg (mul_nonneg (pbcV_nonnegK kind) (pbC0_nonnegK kind)) (by positivity)
     have hcomp := JC.comp_pair (k := 16) hUd_Yint hO.uniqueDiffOn
       (b1 := 1) (b2 := 1) hK_nn hV_sub_jc contDiffOn_const contDiffOn_id
       (fun j hj1 _ t ht => by
@@ -156,15 +161,15 @@ private lemma concreteV_one_pt {K4 ε c α L : ℝ} (hε : ε = 1 ∨ ε = -1) (
     refine hcomp.mono (le_of_eq ?_)
     have hmax1 : max (1 : ℝ) (max 1 1) = 1 := by norm_num
     rw [hmax1, one_pow, mul_one]; ring
-  have hnn : 0 ≤ (Nat.factorial 16 : ℝ) * (pbcV * pbC0) :=
-    mul_nonneg (Nat.cast_nonneg _) (mul_nonneg pbcV_nonneg pbC0_nonneg)
+  have hnn : 0 ≤ (Nat.factorial 16 : ℝ) * (pbcVK kind * pbC0K kind) :=
+    mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (pbcV_nonnegK kind) (pbC0_nonnegK kind))
   have hV_jets_ex :=
-    fctVJets_of_chartV.choose_spec.2 (c := c) (K₀ := (Nat.factorial 16 : ℝ) * (pbcV * pbC0)) hc0 hnn hV_slice_jc
-  have hcd : ContDiffOn ℝ 10 (concreteInnerV K4 ε c L α) Yint := by
+    fctVJets_of_chartV.choose_spec.2 (c := c) (K₀ := (Nat.factorial 16 : ℝ) * (pbcVK kind * pbC0K kind)) hc0 hnn hV_slice_jc
+  have hcd : ContDiffOn ℝ 10 (concreteInnerVK kind K4 ε c L α) Yint := by
     have hpair : ContDiffOn ℝ 10 (fun y => (q, clampY y)) Yint :=
       contDiffOn_const.prodMk (clampY_contDiff.of_le (by norm_num)).contDiffOn
     exact (hV_cd.of_le (by norm_num)).comp hpair fun y hy => ⟨hqΩ, clampY_mem_Yint_of_Yint' hy⟩
-  have hbd : ∀ y ∈ Yint, 0 ≤ concreteInnerV K4 ε c L α y ∧ concreteInnerV K4 ε c L α y ≤ 1.1 := fun y hy => by
+  have hbd : ∀ y ∈ Yint, 0 ≤ concreteInnerVK kind K4 ε c L α y ∧ concreteInnerVK kind K4 ε c L α y ≤ 1.1 := fun y hy => by
     have hsub := hV_sub_jc.2 0 (by norm_num) (q, clampY y) ⟨hqΩ, clampY_mem_Yint_of_Yint' hy⟩
     rw [norm_iteratedFDerivWithin_zero, Real.norm_eq_abs] at hsub
     have hsub2 : |S.V (q, clampY y) - τs| ≤ 0.001 := hsub.trans hV0_small
@@ -174,10 +179,10 @@ private lemma concreteV_one_pt {K4 ε c α L : ℝ} (hε : ε = 1 ∨ ε = -1) (
     exact ⟨by linarith only [hab.1, h106], by linarith only [hab.2, tauStar_lt_107']⟩
   exact ⟨hcd, hV_jets_ex.1, hbd, hV_jets_ex.2⟩
 
-private lemma fctWarpL1_le_eight {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ c₀ : ℝ, 100 ≤ c₀ ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      0 < fctWarpL1 h ε c ∧ fctWarpL1 h ε c ≤ 8 * c ^ (-(2 / 3 : ℝ)) := by
-  obtain ⟨Cz, cz, hzw⟩ := fctWarpZero_of_solve h
+private lemma fctWarpL1_le_eightK (kind : StripKernelChoice) {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4) :
+    ∃ c₀ : ℝ, 100 ≤ c₀ ∧ ∀ {ε c : ℝ}, kindEps kind ε → c₀ ≤ c →
+      0 < fctWarpL1K kind h ε c ∧ fctWarpL1K kind h ε c ≤ 8 * c ^ (-(2 / 3 : ℝ)) := by
+  obtain ⟨Cz, cz, hzw⟩ := fctWarpZeroK_of_solve kind h
   let Kk : ℝ := |ctKappa 1| + |ctKappa (-1)|
   let Kd : ℝ := |ctD2star 1| + |ctD2star (-1)|
   let K_rem : ℝ := π ^ 2 * (|Cz| + Kk + |ctC1Langer| + Kd)
@@ -234,10 +239,11 @@ private lemma fctWarpL1_le_eight {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveS
   have hmul : ∀ r : ℝ, c⁻¹ * c ^ r = c ^ (r - 1) := fun r => by
     rw [← Real.rpow_neg_one, ← Real.rpow_add hc0]; ring_nf
   have e1 : c⁻¹ * c ^ (1 / 3 : ℝ) = c ^ (-(2 / 3 : ℝ)) := by rw [hmul]; norm_num
-  have hk : |ctKappa ε| ≤ Kk := by rcases hε with rfl | rfl <;> simp [Kk]
-  have hd : |ctD2star ε| ≤ Kd := by rcases hε with rfl | rfl <;> simp [Kd]
-  have hy : π ^ 2 * fctWarpT1 h ε c / c - 1 = π ^ 2 * airyOrderCoeff * c ^ (-(2 / 3 : ℝ)) +
-      (π ^ 2 * c⁻¹ * (fctWarpT1 h ε c - ctDelta5 ε c) +
+  have hεpm : ε = 1 ∨ ε = -1 := kindEps_disj kind hε
+  have hk : |ctKappa ε| ≤ Kk := by rcases hεpm with rfl | rfl <;> simp [Kk]
+  have hd : |ctD2star ε| ≤ Kd := by rcases hεpm with rfl | rfl <;> simp [Kd]
+  have hy : π ^ 2 * fctWarpT1K kind h ε c / c - 1 = π ^ 2 * airyOrderCoeff * c ^ (-(2 / 3 : ℝ)) +
+      (π ^ 2 * c⁻¹ * (fctWarpT1K kind h ε c - ctDelta5 ε c) +
         π ^ 2 * (ctKappa ε * c⁻¹ + ctC1Langer * (c⁻¹ * c ^ (-(1 / 3 : ℝ))) +
           ctD2star ε * (c⁻¹ * c ^ (-(2 / 3 : ℝ))))) := by
     unfold ctDelta5; rw [← e1]; field_simp; ring
@@ -245,12 +251,12 @@ private lemma fctWarpL1_le_eight {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveS
     mul_le_of_le_one_right (inv_nonneg.mpr hc0.le) (Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num))
   have hc23_1 : c⁻¹ * c ^ (-(2 / 3 : ℝ)) ≤ c⁻¹ :=
     mul_le_of_le_one_right (inv_nonneg.mpr hc0.le) (Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num))
-  have hrem : |π ^ 2 * c⁻¹ * (fctWarpT1 h ε c - ctDelta5 ε c) +
+  have hrem : |π ^ 2 * c⁻¹ * (fctWarpT1K kind h ε c - ctDelta5 ε c) +
       π ^ 2 * (ctKappa ε * c⁻¹ + ctC1Langer * (c⁻¹ * c ^ (-(1 / 3 : ℝ))) +
         ctD2star ε * (c⁻¹ * c ^ (-(2 / 3 : ℝ))))| ≤ K_rem * c⁻¹ := by
-    have ht1 : |π ^ 2 * c⁻¹ * (fctWarpT1 h ε c - ctDelta5 ε c)| ≤ π ^ 2 * |Cz| * c⁻¹ := by
+    have ht1 : |π ^ 2 * c⁻¹ * (fctWarpT1K kind h ε c - ctDelta5 ε c)| ≤ π ^ 2 * |Cz| * c⁻¹ := by
       rw [abs_mul, abs_of_nonneg (by positivity)]
-      calc π ^ 2 * c⁻¹ * |fctWarpT1 h ε c - ctDelta5 ε c| ≤ π ^ 2 * c⁻¹ * (Cz * c⁻¹) :=
+      calc π ^ 2 * c⁻¹ * |fctWarpT1K kind h ε c - ctDelta5 ε c| ≤ π ^ 2 * c⁻¹ * (Cz * c⁻¹) :=
             mul_le_mul_of_nonneg_left hzw_c.1 (by positivity)
         _ ≤ π ^ 2 * c⁻¹ * (|Cz| * 1) := by gcongr; exact le_abs_self _; exact inv_le_one_of_one_le₀ hc1
         _ = π ^ 2 * |Cz| * c⁻¹ := by ring
@@ -275,7 +281,7 @@ private lemma fctWarpL1_le_eight {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveS
     rw [← Real.rpow_add hc0]; norm_num [Real.rpow_neg_one]
   have hrem_bd : K_rem * c⁻¹ ≤ π ^ 2 * airyOrderCoeff / 2 * c ^ (-(2 / 3 : ℝ)) := by
     rw [← hc_13_23, ← mul_assoc]; exact mul_le_mul_of_nonneg_right hKrem_bd (by positivity)
-  set y : ℝ := π ^ 2 * fctWarpT1 h ε c / c - 1
+  set y : ℝ := π ^ 2 * fctWarpT1K kind h ε c / c - 1
   have hy_lo : π ^ 2 * airyOrderCoeff / 2 * c ^ (-(2 / 3 : ℝ)) ≤ y := by
     have := (abs_le.mp hrem).1; linarith only [hy, this, hrem_bd]
   have hy_hi : y ≤ 2 * (π ^ 2 * airyOrderCoeff) * c ^ (-(2 / 3 : ℝ)) := by
@@ -290,9 +296,9 @@ private lemma fctWarpL1_le_eight {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveS
   have hAi := airyOrderCoeff_pos
   have hy_pos : 0 < y := lt_of_lt_of_le (by positivity) hy_lo
   have h1y : 0 < 1 + y := by linarith only [hy_pos]
-  have hL1_eq : fctWarpL1 h ε c = Real.log (1 + y) := by
-    rw [show 1 + y = Real.exp (fctWarpL1 h ε c) by
-      dsimp only [y]; unfold fctWarpT1; field_simp [hc0.ne', Real.pi_ne_zero]; ring, Real.log_exp]
+  have hL1_eq : fctWarpL1K kind h ε c = Real.log (1 + y) := by
+    rw [show 1 + y = Real.exp (fctWarpL1K kind h ε c) by
+      dsimp only [y]; unfold fctWarpT1K fctWarpL1K; field_simp [hc0.ne', Real.pi_ne_zero]; ring, Real.log_exp]
   refine ⟨?_, ?_⟩
   · rw [hL1_eq]; exact Real.log_pos (by linarith only [hy_pos])
   · rw [hL1_eq]
@@ -304,17 +310,17 @@ private lemma fctWarpL1_le_eight {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveS
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hπa_4.le (by norm_num)) (by positivity)
       _ = 8 * c ^ (-(2 / 3 : ℝ)) := by ring
 
-/-- Geometry and `V`/`T`/phase properties on the middle band `Sw c^{-2/3} ≤ L ≤ 3 δ_L` (`900 ≤ Sw`). -/
-lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
-    {Sw : ℝ} (hSw : 900 ≤ Sw) :
+/-- Kind-indexed geometry and `V`/`T`/phase properties on the middle band `Sw c^{-2/3} ≤ L ≤ 3 δ_L` (`900 ≤ Sw`). -/
+lemma mid_band_geom_propsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) {Sw : ℝ} (hSw : 900 ≤ Sw) :
     ∃ c₀ : ℝ, 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ},
-      (ε = 1 ∨ ε = -1) → c₀ ≤ c → Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * physDelta c →
-      MidBandGeom h ε c L Sw := by
-  obtain ⟨Cz, c_zw, hzw⟩ := fctWarpZero_of_solve h
-  obtain ⟨KL, cL, _, _⟩ := FctSym.physL1_le (fctWarpT1 h) ⟨Cz, c_zw, fun ε c hε hc => (hzw ε c hε hc).1⟩
+      kindEps kind ε → c₀ ≤ c → Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * physDelta c →
+      MidBandGeomK kind h ε c L Sw := by
+  obtain ⟨Cz, c_zw, hzw⟩ := fctWarpZeroK_of_solve kind h
+  obtain ⟨KL, cL, _, _⟩ := FctSym.physL1_leK kind (fctWarpT1K kind h) ⟨Cz, c_zw, fun ε c hε hc => (hzw ε c hε hc).1⟩
   let SwL1 : ℝ := max (max KL 8) 1
-  obtain ⟨M_u, c_wg, _, _, hwg⟩ := win_window_geom_props hK4 h (show (1 : ℝ) ≤ SwL1 by simp [SwL1])
-  obtain ⟨c_L1, _, hL1_8⟩ := fctWarpL1_le_eight hK4 h
+  obtain ⟨M_u, c_wg, _, _, hwg⟩ := win_window_geom_propsK kind hK4 h (show (1 : ℝ) ≤ SwL1 by simp [SwL1])
+  obtain ⟨c_L1, _, hL1_8⟩ := fctWarpL1_le_eightK kind hK4 h
   let Mθ : ℝ := max (|ctTheta1 1|) (|ctTheta1 (-1)|)
   have hMθ0 : 0 ≤ Mθ := by positivity
   have h3pi : 3 * (π ^ 2 / 12) ≤ 2.468 := by
@@ -322,8 +328,8 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
   have hc_ev : ∀ᶠ c : ℝ in atTop,
       (15000 : ℝ) ≤ c ∧ c_wg ≤ c ∧ c_zw ≤ c ∧ cL ≤ c ∧ c_L1 ≤ c ∧
       c ^ (-(1 / 4 : ℝ)) ≤ 1 / 8 ∧
-      pbKV * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 ∧
-      pbcV * pbC0 * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 ∧
+      pbKVK kind * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 ∧
+      pbcVK kind * pbC0K kind * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 ∧
       Mθ * c ^ (-(1 / 2 : ℝ)) ≤ 0.05 ∧
       c ^ (-(7 / 6 : ℝ)) ≤ 1 ∧
       c ^ (-(1 / 6 : ℝ)) ≤ 0.001 := by
@@ -332,9 +338,9 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
         (Eventually.and (eventually_ge_atTop _) (Eventually.and ?_ (Eventually.and ?_
           (Eventually.and ?_ (Eventually.and ?_ (Eventually.and ?_ ?_)))))))))
     · exact (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 4)).eventually (Iic_mem_nhds (by norm_num))
-    · simpa [mul_zero] using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul pbKV
+    · simpa [mul_zero] using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (pbKVK kind)
         |>.eventually (Iic_mem_nhds (by norm_num))
-    · simpa [mul_zero] using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (pbcV * pbC0)
+    · simpa [mul_zero] using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (pbcVK kind * pbC0K kind)
         |>.eventually (Iic_mem_nhds (by norm_num))
     · simpa [mul_zero] using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).const_mul Mθ
         |>.eventually (Iic_mem_nhds (by norm_num))
@@ -344,8 +350,8 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
   refine ⟨max 15000 c₀, le_max_left _ _, fun {ε c L} hε hc hL_Sw hL_3δ => ?_⟩
   obtain ⟨hc15, hcwg, hczw, hcL, hcL1, hτ1_14, hKV_sm, hV0_sm, hMθ_sm, hc76_1, hc16_sm⟩ :=
     hc₀ c ((le_max_right _ _).trans hc)
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
+  set L1 := fctWarpL1K kind h ε c
+  set α := fctWarpAlphaK kind h ε c
   have hL1_8' := hL1_8 hε hcL1
   have hL1_sw1 : L1 ≤ SwL1 * c ^ (-(2 / 3 : ℝ)) := by
     have : (8 : ℝ) ≤ SwL1 := (le_max_right KL 8).trans (le_max_left _ _)
@@ -373,8 +379,9 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
     calc L ≤ 3 * (π ^ 2 / 12 * c ^ (-(1 / 2 : ℝ))) := h1
       _ = 3 * (π ^ 2 / 12) * c ^ (-(1 / 2 : ℝ)) := by ring
       _ ≤ 2.468 * c ^ (-(1 / 2 : ℝ)) := by gcongr
+  have hεpm : ε = 1 ∨ ε = -1 := kindEps_disj kind hε
   have hθ_bd : |ctTheta1 ε| ≤ Mθ := by
-    rcases hε with rfl | rfl <;> [exact le_max_left _ _; exact le_max_right _ _]
+    rcases hεpm with rfl | rfl <;> [exact le_max_left _ _; exact le_max_right _ _]
   have hτ2_eq : (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   have hc12_pos : 0 < c ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hc0 _
@@ -393,26 +400,26 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
       have := (abs_le.mp hθ_ab').1
       linarith only [this]
     linarith only [hL_div, hθ_ab]
-  have hell_L1_lo : pbellMin * c ^ (-(1 / 2 : ℝ)) < concreteEll1 ε c L1 := by
+  have hell_L1_lo : pbellMinK kind * c ^ (-(1 / 2 : ℝ)) < concreteEll1 ε c L1 := by
     simpa [concretePhaseDom] using (hg1.hdom_all L1 (left_mem_Icc.mpr le_rfl)).1
   have hell_mono : concreteEll1 ε c L1 ≤ concreteEll1 ε c L := by
     unfold concreteEll1; exact div_le_div_of_nonneg_right (sub_le_sub_right hL1_le _) (sq_nonneg _)
   have hell_L1_hi : concreteEll1 ε c L1 < 2.54 := lt_of_le_of_lt hell_mono hell_L_ub
-  have hell_L_lo : pbellMin * c ^ (-(1 / 2 : ℝ)) < concreteEll1 ε c L := lt_of_lt_of_le hell_L1_lo hell_mono
-  have hdom_all : ∀ x ∈ Icc L1 L, (x, α) ∈ concretePhaseDom pbellMin ε c := fun x hx => by
+  have hell_L_lo : pbellMinK kind * c ^ (-(1 / 2 : ℝ)) < concreteEll1 ε c L := lt_of_lt_of_le hell_L1_lo hell_mono
+  have hdom_all : ∀ x ∈ Icc L1 L, (x, α) ∈ concretePhaseDom (pbellMinK kind) ε c := fun x hx => by
     have hx_m : concreteEll1 ε c L1 ≤ concreteEll1 ε c x ∧ concreteEll1 ε c x ≤ concreteEll1 ε c L := by
       unfold concreteEll1
       exact ⟨div_le_div_of_nonneg_right (sub_le_sub_right hx.1 _) (sq_nonneg _),
         div_le_div_of_nonneg_right (sub_le_sub_right hx.2 _) (sq_nonneg _)⟩
     refine ⟨lt_of_lt_of_le hell_L1_lo hx_m.1, lt_of_le_of_lt hx_m.2 (by linarith only [hell_L_ub]), ?_⟩
     exact lt_of_le_of_lt hg1.hα (by linarith only [hc12_pos])
-  have hV_pt := concreteV_one_pt hε (by linarith only [hc15]) hg1.hτD hg1.hK4τ hK4 hg1.hα hV0_sm
-    (lt_of_le_of_lt (mul_nonneg pbellMin_pos.le hc12_pos.le) hell_L_lo).le
+  have hV_pt := concreteV_one_ptK kind hε (by linarith only [hc15]) hg1.hτD hg1.hK4τ hK4 hg1.hα hV0_sm
+    (lt_of_le_of_lt (mul_nonneg (pbellMin_posK kind).le hc12_pos.le) hell_L_lo).le
     (by linarith only [hell_L_ub])
-  have hvalid : concreteBoxValid K4 ε c := ⟨hK4, hε, hc0, hg1.hτD, hg1.hK4τ⟩
-  set S := concreteBoxS K4 ε c
-  obtain ⟨_, _, _, hSΩ, _, _, _, _, hPB, hspec⟩ := concreteBox_spec hvalid
-  let fA : ℝ → ℝ := fun x => fctAtil (concretePhiTilde K4 ε c) (concreteTau0 ε c S) (x, α)
+  have hvalid : concreteBoxValidK kind K4 ε c := ⟨hK4, hε, hc0, hg1.hτD, hg1.hK4τ⟩
+  set S := concreteBoxSK kind K4 ε c
+  obtain ⟨_, _, _, hSΩ, _, _, _, _, hPB, hspec⟩ := concreteBox_specK kind hvalid
+  let fA : ℝ → ℝ := fun x => fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) (x, α)
   have hfA_deriv : ∀ x ∈ Icc L1 L, HasDerivAt fA (S.V ((concreteEll1 ε c x, (1 : ℝ), α),
       S.A (concreteEll1 ε c x, (1 : ℝ), α))) x := fun x hx => by
     have hp := hdom_all x hx
@@ -426,7 +433,7 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
       |S.V ((concreteEll1 ε c x, 1, α), S.A (concreteEll1 ε c x, 1, α)) - τs| ≤ 0.001 := fun x hx => by
     have hp := hdom_all x hx
     have hqΩ : (concreteEll1 ε c x, (1 : ℝ), α) ∈ S.Ω := by
-      rw [hSΩ]; exact concreteEll1_mem_OmT hc0 pbellMin_pos.le hp
+      rw [hSΩ]; exact concreteEll1_mem_OmT hc0 (pbellMin_posK kind).le hp
     have hD := S.D_bounds (q := ((concreteEll1 ε c x, (1 : ℝ), α),
         S.Z ((concreteEll1 ε c x, (1 : ℝ), α), S.A (concreteEll1 ε c x, (1 : ℝ), α))))
       ⟨hqΩ, S.Z_mem ⟨hqΩ, S.A_mem hqΩ⟩⟩
@@ -444,7 +451,7 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
         ⟨hqΩ, by have := S.A_mem hqΩ; exact ⟨by linarith only [this.1], by linarith only [this.2]⟩⟩
       rw [norm_iteratedFDerivWithin_zero, Real.norm_eq_abs] at hs
       have hScε : S.cV * S.ε ≤ 0.001 := by
-        obtain ⟨_, _, _, _, _, _, hSε, hScV, _, _⟩ := concreteBox_spec hvalid
+        obtain ⟨_, _, _, _, _, _, hSε, hScV, _, _⟩ := concreteBox_specK kind hvalid
         rw [hScV, hSε, hτ2_eq]; linarith only [hV0_sm]
       simpa only [ChartSetup.V, ChartSetup.D, tauStar_eq_dStar_inv] using hs.trans hScε
     exact ⟨hlo, hhi, hdev⟩
@@ -475,15 +482,15 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
         rw [(hfA_deriv x hxm).deriv]
         linarith only [(abs_le.mp (hS_V_bds x hxm).2.2).2])
       L1 (left_mem_Icc.mpr hL1_le) L (right_mem_Icc.mpr hL1_le) hL1_le
-  set v := -winUhat K4 ε c α L
-  set v1 := -winUhat K4 ε c α L1
-  have hv_def : v = fctKappa c * fA L := by dsimp only [v, fA]; unfold winUhat; ring
-  have hv1_def : v1 = fctKappa c * fA L1 := by dsimp only [v1, fA, α, L1]; unfold winUhat; ring
+  set v := -winUhatK kind K4 ε c α L
+  set v1 := -winUhatK kind K4 ε c α L1
+  have hv_def : v = fctKappa c * fA L := by dsimp only [v, fA]; unfold winUhatK; ring
+  have hv1_def : v1 = fctKappa c * fA L1 := by dsimp only [v1, fA, α, L1]; unfold winUhatK; ring
   have hv1_bds : 1 ≤ v1 ∧ v1 ≤ 3.4 := by
     have ha := hg1.hû1_a1
     have hzr := airyZero_one
     have : |v1 + airyZero 1| ≤ 1 := by
-      have hwin : v1 + airyZero 1 = -(winUhat K4 ε c (fctWarpAlpha h ε c) (fctWarpL1 h ε c) - airyZero 1) := by
+      have hwin : v1 + airyZero 1 = -(winUhatK kind K4 ε c (fctWarpAlphaK kind h ε c) (fctWarpL1K kind h ε c) - airyZero 1) := by
         dsimp only [v1, α, L1]; ring
       rw [hwin, abs_neg]; exact ha
     rw [abs_le] at this
@@ -586,7 +593,7 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
       have : v ≤ 2 * ((100 / 92 : ℝ) * fctKappa c * L) := by linarith only [hv_diff_hi, hv1_half]
       refine this.trans_eq ?_; unfold fctKappa; ring⟩
   have hT_cut : ∀ u ∈ Icc (0 : ℝ) (2.1 * Real.sqrt v),
-      fctInnerT c (concreteInnerV K4 ε c L α) u ≤ 1.84 * c ^ (-(1 / 4 : ℝ)) := fun u hu => by
+      fctInnerT c (concreteInnerVK kind K4 ε c L α) u ≤ 1.84 * c ^ (-(1 / 4 : ℝ)) := fun u hu => by
     have hV_nonneg := (hV_pt.2.2.1 (fctInnerY c u) ?_).1
     · have hsv_bd : Real.sqrt v ≤ 1.3 * c ^ (1 / 12 : ℝ) := by
         have h1 : Real.sqrt v ≤ Real.sqrt (1.67 * c ^ (1 / 6 : ℝ)) := Real.sqrt_le_sqrt hv_hi
@@ -602,22 +609,22 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
           _ = (2.1 * 1.3) * c ^ (1 / 12 : ℝ) := by ring
           _ ≤ 2.96 * c ^ (1 / 12 : ℝ) := by gcongr; norm_num
       have hVY_mem : fctInnerY c u ∈ Icc (0 : ℝ) 3.5 := fctInnerY_mem_35 hc1 ⟨hu.1, hu_uc⟩
-      have hVY_abs : |concreteInnerV K4 ε c L α (fctInnerY c u) - τs| ≤ 0.001 := by
+      have hVY_abs : |concreteInnerVK kind K4 ε c L α (fctInnerY c u) - τs| ≤ 0.001 := by
         rw [hV_pt.2.2.2 _ hVY_mem]
         have hs := S.out.2.2.2.2.2.2.2.2.2.1.2 0 (by norm_num) ((concreteEll1 ε c L, (1 : ℝ), α), fctInnerY c u)
-          ⟨by rw [hSΩ]; exact concreteEll1_mem_OmT hc0 pbellMin_pos.le (hdom_all L (right_mem_Icc.mpr hL1_le)),
+          ⟨by rw [hSΩ]; exact concreteEll1_mem_OmT hc0 (pbellMin_posK kind).le (hdom_all L (right_mem_Icc.mpr hL1_le)),
            ⟨by linarith only [hVY_mem.1], by linarith only [hVY_mem.2]⟩⟩
         rw [norm_iteratedFDerivWithin_zero, Real.norm_eq_abs] at hs
-        obtain ⟨_, _, _, _, _, _, hSε, hScV, _, _⟩ := concreteBox_spec hvalid
+        obtain ⟨_, _, _, _, _, _, hSε, hScV, _, _⟩ := concreteBox_specK kind hvalid
         have hScε : S.cV * S.ε ≤ 0.001 := by
           rw [hScV, hSε, hτ2_eq]; linarith only [hV0_sm]
         simpa only [ChartSetup.V, ChartSetup.D, tauStar_eq_dStar_inv] using hs.trans hScε
-      have hVY_le : concreteInnerV K4 ε c L α (fctInnerY c u) ≤ τs + 0.001 := by
+      have hVY_le : concreteInnerVK kind K4 ε c L α (fctInnerY c u) ≤ τs + 0.001 := by
         linarith only [(abs_le.mp hVY_abs).2]
       have hc_pow : c ^ (-(1 / 3 : ℝ)) * c ^ (1 / 12 : ℝ) = c ^ (-(1 / 4 : ℝ)) := by
         rw [← Real.rpow_add hc0]; congr 1; norm_num
-      have h2V : (2 : ℝ) ^ (-(2 / 3 : ℝ)) * concreteInnerV K4 ε c L α (fctInnerY c u) ≤ 0.6731 := by
-        calc (2 : ℝ) ^ (-(2 / 3 : ℝ)) * concreteInnerV K4 ε c L α (fctInnerY c u)
+      have h2V : (2 : ℝ) ^ (-(2 / 3 : ℝ)) * concreteInnerVK kind K4 ε c L α (fctInnerY c u) ≤ 0.6731 := by
+        calc (2 : ℝ) ^ (-(2 / 3 : ℝ)) * concreteInnerVK kind K4 ε c L α (fctInnerY c u)
             ≤ (2 : ℝ) ^ (-(2 / 3 : ℝ)) * (τs + 0.001) := by gcongr
           _ = (2 : ℝ) ^ (-(2 / 3 : ℝ)) * τs + 0.001 * (2 : ℝ) ^ (-(2 / 3 : ℝ)) := by ring
           _ ≤ 0.6724 + 0.001 * 0.63 := by gcongr; exact fctB2_theta_bounds.2
@@ -627,12 +634,12 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
       have hc13_u_nn : 0 ≤ c ^ (-(1 / 3 : ℝ)) * u := mul_nonneg (by positivity) hu.1
       have h_mul1 : c ^ (-(1 / 3 : ℝ)) * u ≤ c ^ (-(1 / 3 : ℝ)) * (2.1 * (1.3 * c ^ (1 / 12 : ℝ))) :=
         mul_le_mul_of_nonneg_left hu_bd (by positivity)
-      have h_mul2 : (2 : ℝ) ^ (-(2 / 3 : ℝ)) * concreteInnerV K4 ε c L α (fctInnerY c u) *
+      have h_mul2 : (2 : ℝ) ^ (-(2 / 3 : ℝ)) * concreteInnerVK kind K4 ε c L α (fctInnerY c u) *
           (c ^ (-(1 / 3 : ℝ)) * u) ≤
           0.6731 * (c ^ (-(1 / 3 : ℝ)) * (2.1 * (1.3 * c ^ (1 / 12 : ℝ)))) :=
         mul_le_mul h2V h_mul1 hc13_u_nn (by norm_num)
-      calc fctInnerT c (concreteInnerV K4 ε c L α) u
-          = ((2 : ℝ) ^ (-(2 / 3 : ℝ)) * concreteInnerV K4 ε c L α (fctInnerY c u)) *
+      calc fctInnerT c (concreteInnerVK kind K4 ε c L α) u
+          = ((2 : ℝ) ^ (-(2 / 3 : ℝ)) * concreteInnerVK kind K4 ε c L α (fctInnerY c u)) *
               (c ^ (-(1 / 3 : ℝ)) * u) := by
             unfold fctInnerT fctInnerY; ring
         _ ≤ 0.6731 * (c ^ (-(1 / 3 : ℝ)) * (2.1 * (1.3 * c ^ (1 / 12 : ℝ)))) := h_mul2
@@ -707,6 +714,18 @@ lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
     hL1_8'.2, hL1_8'.1, hL1_le, hL1_lt, hL_frac, hL_Sw, hL_3δ, hL_ub,
     ⟨hell_L1_lo, hell_L1_hi⟩, ⟨hell_L_lo, hell_L_ub⟩, hdom_all, hKV_sm, hV0_sm,
     hV_pt.1, hV_pt.2.1, hV_pt.2.2.1, hV_pt.2.2.2, hv_lo, hv_hi, hv_comp, hT_cut, hb_comp⟩
+
+/-- Geometry and `V`/`T`/phase properties on the middle band `Sw c^{-2/3} ≤ L ≤ 3 δ_L` (`900 ≤ Sw`). -/
+lemma mid_band_geom_props {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4)
+    {Sw : ℝ} (hSw : 900 ≤ Sw) :
+    ∃ c₀ : ℝ, 15000 ≤ c₀ ∧ ∀ {ε c L : ℝ},
+      (ε = 1 ∨ ε = -1) → c₀ ≤ c → Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 * physDelta c →
+      MidBandGeom h ε c L Sw :=
+  mid_band_geom_propsK StripKernelChoice.star hK4 h hSw
+
+/-- info: 'FormalResearch.SignUncertainty.mid_band_geom_propsK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_band_geom_propsK
 
 /-- info: 'FormalResearch.SignUncertainty.mid_band_geom_props' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

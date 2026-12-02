@@ -279,10 +279,16 @@ lemma fctWarpKAK_differentiableOn (kind : StripKernelChoice) {K4 ε c L1 α : �
   unfold fctWarpKAK fctWarpAK
   exact hK0.mul (((hG.add (differentiableOn_const _ |>.mul hP)).mul hD).mul hH)
 
+/-- Kind-indexed form of `fctWarpKA_differentiableOn` (star: `fctWarpKA_differentiableOn`). -/
+lemma fctWarpKA_differentiableOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : DifferentiableOn ℂ ((fctDcompAtK kind) K4 c α) strip)
+    (hH : DifferentiableOn ℂ (ctHGk kind ε) strip) :
+    DifferentiableOn ℂ ((fctWarpKAK kind) K4 ε c L1 α) strip :=
+  fctWarpKAK_differentiableOn kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD hH
+
 /-- The star case of `fctWarpKAK_differentiableOn`. -/
 lemma fctWarpKA_differentiableOn {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : DifferentiableOn ℂ (fctDcompAt K4 c α) strip) :
     DifferentiableOn ℂ (fctWarpKA K4 ε c L1 α) strip :=
-  fctWarpKAK_differentiableOn .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD (ctHG_differentiableOn ε)
+  fctWarpKA_differentiableOnK StripKernelChoice.star hc hD (ctHG_differentiableOn ε)
 
 /-- **`Ψ_c` is holomorphic on `S = {0 < Re ζ < 1}`**, kind-generic (`(fct:A-Psi-def)`). -/
 theorem fctPsiK_differentiableOn (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c)

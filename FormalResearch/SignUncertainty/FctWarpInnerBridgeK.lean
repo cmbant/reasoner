@@ -51,6 +51,10 @@ noncomputable def warpN0 (c : ℝ) : ℝ :=
 noncomputable def warpNuK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) : ℝ :=
   Real.sqrt ((concreteInnerVK kind) K4 ε c L1 α 0 / warpTauStar)
 
+/-- `warpNu` as the square root of the zero-node value (definitional). -/
+lemma warpNuK_eq_sqrt (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) :
+    warpNuK kind K4 ε c L1 α = Real.sqrt ((concreteInnerVK kind) K4 ε c L1 α 0 / warpTauStar) := rfl
+
 noncomputable def warpC2K (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) : ℝ :=
   (2 : ℝ) ^ (-(4 / 3 : ℝ)) * (concreteInnerVK kind) K4 ε c L1 α 0 ^ 2
 

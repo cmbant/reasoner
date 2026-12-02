@@ -30,60 +30,62 @@ open FormalResearch.SignUncertainty.FctSym
 namespace FormalResearch.SignUncertainty
 
 /-- The total phase `Ψ = Φ̃ + (L - L₁) t + B/c`. -/
-noncomputable def sadPhase (K4 ε c L1 α L t : ℝ) : ℝ :=
-  concretePhiTilde K4 ε c t (L1, α) + (L - L1) * t + binetPhase c t / c
+noncomputable def sadPhase (kind : StripKernelChoice) (K4 ε c L1 α L t : ℝ) : ℝ :=
+  concretePhiTildeK kind K4 ε c t (L1, α) + (L - L1) * t + binetPhase c t / c
 
 /-- The real factor `E(t) = (π²/12) t^{-1/2} (1 + ψ)` of the edge amplitude. -/
-noncomputable def ampE (K4 c α t : ℝ) : ℝ := π ^ 2 / 12 * t ^ (-(1 / 2 : ℝ)) * (1 + ampPsi K4 c α t)
+noncomputable def ampE (kind : StripKernelChoice) (K4 c α t : ℝ) : ℝ :=
+  π ^ 2 / 12 * t ^ (-(1 / 2 : ℝ)) * (1 + ampPsi kind K4 c α t)
 
-lemma sadPhase_hasDerivAt {K4 ε c L1 α L t : ℝ} (hK4 : 1 ≤ K4) (hc : 1 ≤ c)
-    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (ht : 0 < t) :
-    HasDerivAt (sadPhase K4 ε c L1 α L) (L - farRt K4 ε c α t) t := by
+lemma sadPhase_hasDerivAt (kind : StripKernelChoice) {K4 ε c L1 α L t : ℝ} (hK4 : 1 ≤ K4) (hc : 1 ≤ c)
+    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose) (ht : 0 < t) :
+    HasDerivAt (sadPhase kind K4 ε c L1 α L) (L - farRt kind K4 ε c α t) t := by
   have hc0 : 0 < c := by linarith only [hc]
-  have hΦ_cd : ContDiffOn ℝ ∞ (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) (Ioi 0) :=
-    concretePhiTilde_contDiffOn hK4 hc0 hτD
-  have hΦ_hd : HasDerivAt (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α))
-      (deriv (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) t) t :=
+  have hΦ_cd : ContDiffOn ℝ ∞ (fun t : ℝ => concretePhiTildeK kind K4 ε c t (L1, α)) (Ioi 0) :=
+    concretePhiTilde_contDiffOnK kind hK4 hc0 hτD
+  have hΦ_hd : HasDerivAt (fun t : ℝ => concretePhiTildeK kind K4 ε c t (L1, α))
+      (deriv (fun t : ℝ => concretePhiTildeK kind K4 ε c t (L1, α)) t) t :=
     ((hΦ_cd.contDiffAt (isOpen_Ioi.mem_nhds ht)).differentiableAt (by simp)).hasDerivAt
   have hlin : HasDerivAt (fun t : ℝ => (L - L1) * t) (L - L1) t := by
     simpa using (hasDerivAt_id t).const_mul (L - L1)
   have hB : HasDerivAt (binetPhase c) (deriv (binetPhase c) t) t :=
-    ((binetPhase_contDiff hc).differentiable (by simp) t).hasDerivAt
-  have htot : HasDerivAt (sadPhase K4 ε c L1 α L)
-      (deriv (fun t : ℝ => concretePhiTilde K4 ε c t (L1, α)) t + (L - L1) + deriv (binetPhase c) t / c) t :=
+    ((binetPhase_contDiff kind hc).differentiable (by simp) t).hasDerivAt
+  have htot : HasDerivAt (sadPhase kind K4 ε c L1 α L)
+      (deriv (fun t : ℝ => concretePhiTildeK kind K4 ε c t (L1, α)) t + (L - L1) + deriv (binetPhase c) t / c) t :=
     (hΦ_hd.add hlin).add (hB.div_const c)
   refine htot.congr_deriv ?_
-  rw [concretePhiTilde_deriv_eq hK4 hc0 hτD ht]
-  unfold farRt farR
+  rw [concretePhiTilde_deriv_eqK kind hK4 hc0 hτD ht]
+  unfold farRt farRK
   field_simp
   ring
 
-lemma edgeAmp_eq {K4 c L1 α t : ℝ} (ht : 0 < t) (ht4 : t < 1 / 4) :
-    concreteEdgeAmp K4 c L1 α t =
-      ((ampE K4 c α t : ℝ) : ℂ) * Complex.exp (Complex.I * ((binetPhase c t : ℝ) : ℂ)) *
+lemma edgeAmp_eq (kind : StripKernelChoice) {K4 c L1 α t : ℝ} (ht : 0 < t) (ht4 : t < 1 / 4) :
+    concreteEdgeAmpK kind K4 c L1 α t =
+      ((ampE kind K4 c α t : ℝ) : ℂ) * Complex.exp (Complex.I * ((binetPhase c t : ℝ) : ℂ)) *
         (1 + zetaM c L1 t) := by
   have hG := warpAmpScal_eq_Ioc ht ht4
-  have hψ : (π ^ 2 / 12) * (1 + ampPsi K4 c α t) = warpG t * Real.exp (ampX K4 c α t) := by
+  have hψ : (π ^ 2 / 12) * (1 + ampPsi kind K4 c α t) = warpGK kind t * Real.exp (ampXK kind K4 c α t) := by
     unfold ampPsi
     have : (π ^ 2 / 12 : ℝ) ≠ 0 := by positivity
     field_simp
     ring
-  have hE : ampE K4 c α t = t ^ (-(1 / 2 : ℝ)) * (warpG t * Real.exp (ampX K4 c α t)) := by
+  have hE : ampE kind K4 c α t = t ^ (-(1 / 2 : ℝ)) * (warpGK kind t * Real.exp (ampXK kind K4 c α t)) := by
     unfold ampE; rw [← hψ]; ring
   have hbin : binetDiff c (Complex.I * (t : ℂ)) =
       (((binetDiff c (Complex.I * (t : ℂ))).re : ℝ) : ℂ) + ((binetPhase c t : ℝ) : ℂ) * Complex.I := by
     unfold binetPhase; exact (Complex.re_add_im _).symm
-  have hws : warpAmpScal t = t ^ (-(1 / 2 : ℝ)) * warpG t := by rw [hG]; unfold warpG; ring
-  simp only [concreteEdgeAmp, concreteEdgeAmpK, stripH0]
+  have hws : warpAmpScalK kind t = t ^ (-(1 / 2 : ℝ)) * warpGK kind t := by
+    rw [warpAmpScalK_eq_mul_kindRho kind ht, hG]; unfold warpGK warpG; ring
+  simp only [concreteEdgeAmpK]
   unfold zetaM
   have hex : Complex.exp (binetDiff c (Complex.I * (t : ℂ)) +
-        ((vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) t : ℝ) : ℂ)) =
-      ((Real.exp (ampX K4 c α t) : ℝ) : ℂ) * Complex.exp (Complex.I * ((binetPhase c t : ℝ) : ℂ)) := by
+        ((vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) t : ℝ) : ℂ)) =
+      ((Real.exp (ampXK kind K4 c α t) : ℝ) : ℂ) * Complex.exp (Complex.I * ((binetPhase c t : ℝ) : ℂ)) := by
     rw [hbin, show (((binetDiff c (Complex.I * (t : ℂ))).re : ℝ) : ℂ) + ((binetPhase c t : ℝ) : ℂ) * Complex.I +
-        ((vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) t : ℝ) : ℂ) =
-        ((ampX K4 c α t : ℝ) : ℂ) + Complex.I * ((binetPhase c t : ℝ) : ℂ) by
-      unfold ampX; push_cast; ring, Complex.exp_add, Complex.ofReal_exp]
-  unfold warpAmpScal at hws
+        ((vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) t : ℝ) : ℂ) =
+        ((ampXK kind K4 c α t : ℝ) : ℂ) + Complex.I * ((binetPhase c t : ℝ) : ℂ) by
+      unfold ampXK; push_cast; ring, Complex.exp_add, Complex.ofReal_exp]
+  unfold warpAmpScalK at hws
   rw [hex, hws, hE]
   push_cast
   rw [mul_div_assoc]

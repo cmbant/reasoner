@@ -629,17 +629,6 @@ theorem vert_ftc_gen_pt {f : ℂ → ℂ}
   refine intervalIntegral.integral_congr fun s _ => ?_
   congr 1; push_cast; ring
 
-/-- The eventual `ζ → 0` form of the kernel bound `‖H_0/G_ε(ζ)‖ ≤ M ‖ζ‖^{-5/2}` (from the uniform near bound of `KernelBandFacts`). -/
-lemma kernelBand_hHb (kind : StripKernelChoice) [KernelBandFacts kind] (ε : ℝ) :
-    ∃ M : ℝ, ∀ᶠ ζ in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ)) := by
-  obtain ⟨MH, -, hMH⟩ := KernelBandFacts.near (kind := kind) ε
-  refine ⟨MH, ?_⟩
-  have hball : ∀ᶠ ζ in 𝓝 (0 : ℂ), ‖ζ‖ ≤ 1 / 2 := by
-    filter_upwards [Metric.closedBall_mem_nhds (0 : ℂ) (by norm_num : (0 : ℝ) < 1 / 2)] with ζ hζ
-    simpa using hζ
-  filter_upwards [eventually_nhdsWithin_of_eventually_nhds hball, self_mem_nhdsWithin] with ζ h1 h2
-  exact hMH ζ h2.1 h2.2 h1
-
 /-- **`(b)` of `fct:splitting` (1)** (`FctRayData.shift`): for `h : FctWarpSolveStmt K4`,
 `ζ ∫₀¹ K₀A_ε(sζ) ds = -i ∫₀^∞ K₀A_ε(ζ + is) ds` on `0 < ζ.re ≤ 7/16`, `0 ≤ ζ.im`, `c ≥ c₀`. -/
 theorem fctRay_shift_of_solveK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)

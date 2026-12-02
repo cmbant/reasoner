@@ -18,7 +18,7 @@ Source: `CFT/sign_uncertainty/paper/general_theorems.tex`, `thm:ct-upper` (= `th
   `fourier_mellin.tex`.
 * `ce_nonzero_neg` (`CeNonzeroNeg.lean`) and `ce_radius` (`CeRadiusEq.lean`) are **proved** unconditionally.
 * `CtUpperCEInputs`: the single remaining TeX input `main_ce` (`fct:main-ce`, the CE upper bound with nonemptiness).
-* `ct_upper`: parts (i), (ii) of the theorem, proved from the unconditional `ct_lower`, `ce_nonzero_neg`,
+* `ct_upper_of_inputs`: parts (i), (ii) of the theorem, proved from the unconditional `ct_lower`, `ce_nonzero_neg`,
   `ce_radius`, `physical_positive_exists`, `fct_main_hankel_of_positive`, and `CtUpperCEInputs` (`main_ce`); the integer-`d`
   statements for `A_sign^±` use the proved `hankel_euclid_dictionary`, `hankelT0_eq_hankelT`, and the Schwartz/`L¹`
   radius equality is `ce_schwartz_radius_eq_L1_radius`.
@@ -266,14 +266,14 @@ lemma mul_le_mul_right' {a C x : ℝ} (hx : 0 ≤ x) (h : a ≤ C) : a * x ≤ C
 set_option maxHeartbeats 1000000 in
 /-- **`thm:ct-upper`** (i)-(ii) (`general_theorems.tex`; = `thm:intro-radii`, `thm:ct-lower`, `gt:7.9`, `cor:fourier-radii`,
 `gt:7.12`, `thm:ce-radius`, parts (i), (ii)), proved from unconditional `ct_lower`, `ce_nonzero_neg`, `ce_radius`,
-under the single explicit hypothesis `CtUpperCEInputs` (`fct:main-ce`); the macroscopic and far stationary-phase lower bounds of `fct:warp-asymp` are proved (`fctWarpMacStmt_proved`, `fctWarpFar_proved`).
+under the single explicit hypothesis `CtUpperCEInputs` (`fct:main-ce`), proved as `ctUpperCEInputs` (`FctCeMainCE`), where the unconditional `ct_upper` is stated; the macroscopic and far stationary-phase lower bounds of `fct:warp-asymp` are proved (`fctWarpMacStmt_proved`, `fctWarpFar_proved`).
 
 (i) For `ε = ±1` and real `c ≥ c₀`: `Δ₅^ε(c) - C c⁻¹ ≤ T_c^ε ≤ Δ₅^ε(c) + C c^{-3/4}`, the same for `T_c^CE` with `ε = -1`,
 `0 ≤ T_c^CE - T_c^- ≤ C c^{-3/4}`, and `T_c^{+1} - T_c^{-1} = -1/π + π A c^{-2/3} + O(c^{-3/4})`.
 (ii) For integer `d ≥ 2c₀`, `c = d/2`: `½ A_sign^ε(d)² = Δ₅^ε(c) + O(d^{-3/4})`, `½ r_CE(d)² = Δ₅^-(c) + O(d^{-3/4})`,
 `0 ≤ r_CE(d)² - A_sign^-(d)² = O(d^{-3/4})`, `0 ≤ r_CE(d) - A_sign^-(d) = O(d^{-5/4})`; the Schwartz radius is
 `r_CE(d)` (`ce_schwartz_radius_eq_L1_radius`). -/
-theorem ct_upper (E : CtUpperCEInputs) :
+theorem ct_upper_of_inputs (E : CtUpperCEInputs) :
     ∃ c₀ C : ℝ, 1 ≤ c₀ ∧ 0 < C ∧
     (∀ c : ℝ, c₀ ≤ c →
       (∀ ε : ℝ, (ε = 1 ∨ ε = -1) →
@@ -452,8 +452,8 @@ theorem ct_upper (E : CtUpperCEInputs) :
           _ ≤ (13 * S + 1) * (d : ℝ) ^ (-(5 / 4 : ℝ)) := mul_le_mul_right' hd54 (by linarith)
       linarith
 
-/-- info: 'FormalResearch.SignUncertainty.ct_upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.SignUncertainty.ct_upper_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ct_upper
+#print axioms ct_upper_of_inputs
 
 end FormalResearch.SignUncertainty

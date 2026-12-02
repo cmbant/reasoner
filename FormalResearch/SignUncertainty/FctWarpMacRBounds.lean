@@ -106,15 +106,15 @@ theorem uctM_rel_symbol : ∃ K : ℕ → ℝ, (∀ i, 0 ≤ K i) ∧ ∀ i : �
 
 /-- **Global relative symbol bounds of `R`.**  For every `t > 0`: `|R(t) - m(t)| ≤ D τ₁³` and
 `|R^{(i)}(t)| ≤ K^R_i (m(t) + τ₁³) edgeW(t)^{-i}` (`i ≤ n`), `τ₁ = c^{-1/4}`. -/
-theorem farR_rel_bounds (n : ℕ) : ∃ (KR : ℕ → ℝ) (D c₀ : ℝ), (∀ k, 0 ≤ KR k) ∧ 0 ≤ D ∧ 16 ≤ c₀ ∧
+theorem farR_rel_bounds (kind : StripKernelChoice) (n : ℕ) : ∃ (KR : ℕ → ℝ) (D c₀ : ℝ), (∀ k, 0 ≤ KR k) ∧ 0 ≤ D ∧ 16 ≤ c₀ ∧
     ∀ {K4 ε c α : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-      (∀ t : ℝ, 0 < t → |farR K4 ε c α t - uctM t| ≤ D * (c ^ (-(1 / 4 : ℝ))) ^ 3) ∧
+      (∀ t : ℝ, 0 < t → |farRK kind K4 ε c α t - uctM t| ≤ D * (c ^ (-(1 / 4 : ℝ))) ^ 3) ∧
       ∀ i ≤ n, ∀ t : ℝ, 0 < t →
-        |iteratedDeriv i (farR K4 ε c α) t| ≤
+        |iteratedDeriv i (farRK kind K4 ε c α) t| ≤
           KR i * (uctM t + (c ^ (-(1 / 4 : ℝ))) ^ 3) * edgeW t ^ (-(i : ℤ)) := by
-  obtain ⟨_, _, _, _, C_th_c, _, _, _, _, _, hCthc0, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos n
+  obtain ⟨_, _, _, _, C_th_c, _, _, _, _, _, hCthc0, _, hv_th⟩ := vTotal_thetaD_edge_bounds_posK kind n
   obtain ⟨Krel, hKrel0, hKrel⟩ := uctM_rel_symbol
   obtain ⟨Cθk, hCθk0, hθk⟩ := farTheta_deriv_bounds (n + 1)
   refine ⟨fun i => Krel i + Cθk (i + 1) + C_th_c (i + 1), Cθk 1 + C_th_c 1, 16,
@@ -131,13 +131,13 @@ theorem farR_rel_bounds (n : ℕ) : ∃ (KR : ℕ → ℝ) (D c₀ : ℝ), (∀ 
   have hc12 : c ^ (-(1 / 2 : ℝ)) = τ₁ ^ 2 := by
     rw [hτ₁def, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   obtain ⟨hv_cd, hth_cd, _, _, hv_pt⟩ := hv_th hK4 hc1 hτD hK4τ hα
-  set v := vTotal StripKernelChoice.star K4 c α τ₁ with hvdef
+  set v := vTotal kind K4 c α τ₁ with hvdef
   have hϑ_cd : ContDiff ℝ ∞ (fctThetaD v) := hth_cd
   have hθ_cd : ContDiff ℝ ∞ (outerTheta ε) := (contDiff_outerTheta ε).of_le le_top
   have hdθ_cd : ContDiff ℝ ∞ (deriv (outerTheta ε)) := (contDiff_infty_iff_deriv.mp hθ_cd).2
   have hdϑ_cd : ContDiff ℝ ∞ (deriv (fctThetaD v)) := (contDiff_infty_iff_deriv.mp hϑ_cd).2
   have hm_cd : ContDiffOn ℝ ∞ uctM (Ioi 0) := CtMDeriv.contDiffOn_hankelEdgeM
-  have hR_eq : farR K4 ε c α = (uctM + fun t => c⁻¹ * deriv (outerTheta ε) t) -
+  have hR_eq : farRK kind K4 ε c α = (uctM + fun t => c⁻¹ * deriv (outerTheta ε) t) -
       fun t => c⁻¹ * deriv (fctThetaD v) t := rfl
   -- the key size bounds for the `θ`, `ϑ` terms
   have key : ∀ i ≤ n, ∀ t : ℝ, 0 < t →
@@ -165,8 +165,8 @@ theorem farR_rel_bounds (n : ℕ) : ∃ (KR : ℕ → ℝ) (D c₀ : ℝ), (∀ 
   refine ⟨fun t ht => ?_, fun i hi t ht => ?_⟩
   · have h0 := key 0 (by omega) t ht
     simp only [Nat.cast_zero, neg_zero, zpow_zero, mul_one] at h0
-    have hRt : farR K4 ε c α t - uctM t = c⁻¹ * deriv (outerTheta ε) t - c⁻¹ * deriv (fctThetaD v) t := by
-      unfold farR; ring
+    have hRt : farRK kind K4 ε c α t - uctM t = c⁻¹ * deriv (outerTheta ε) t - c⁻¹ * deriv (fctThetaD v) t := by
+      unfold farRK; ring
     rw [hRt]
     rw [← iteratedDeriv_one, ← iteratedDeriv_one]
     have := abs_sub (c⁻¹ * iteratedDeriv 1 (outerTheta ε) t) (c⁻¹ * iteratedDeriv 1 (fctThetaD v) t)

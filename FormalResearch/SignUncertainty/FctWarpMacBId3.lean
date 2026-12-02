@@ -62,7 +62,7 @@ lemma hstar_hasDeriv {x : ℝ} (hx : 0 < x) :
   field_simp
   ring
 
-lemma hstar_ratio_lip {τa : ℝ} (hτa : 0 < τa) :
+lemma hstar_ratio_lip_star {τa : ℝ} (hτa : 0 < τa) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {x y : ℝ}, τa / 2 ≤ x → τa / 2 ≤ y → K * |x - y| ≤ 1 →
       |‖uctHstar (Complex.I * (x : ℂ))‖ / ‖uctHstar (Complex.I * (y : ℂ))‖ - 1| ≤ 2 * (K * |x - y|) := by
   have hpi := Real.pi_pos
@@ -140,6 +140,55 @@ lemma hstar_ratio_lip {τa : ℝ} (hτa : 0 < τa) :
     (hmem y (Or.inr rfl)) hKd
   rw [hnorm x hx0, hnorm y hy0]
   exact this
+
+lemma hstar_pos {t : ℝ} (ht : 0 < t) : 0 < ‖uctHstar (Complex.I * (t : ℂ))‖ := by
+  rw [mul_comm, uctHstar_imag_norm ht]
+  have : 0 < Real.sinh (π * t / 2) := Real.sinh_pos_iff.mpr (by positivity)
+  positivity
+
+/-- **Log-Lipschitz bound of the modulus `‖H₀(iτ)‖` away from `0`**, every kernel (`‖H₀‖ = ‖H_*‖ · kindRho`). -/
+lemma hstar_ratio_lip (kind : StripKernelChoice) {τa : ℝ} (hτa : 0 < τa) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {x y : ℝ}, τa / 2 ≤ x → τa / 2 ≤ y → K * |x - y| ≤ 1 →
+      |‖stripH0 kind (Complex.I * (x : ℂ))‖ / ‖stripH0 kind (Complex.I * (y : ℂ))‖ - 1| ≤ 2 * (K * |x - y|) := by
+  obtain ⟨K0, hK0, hl0⟩ := hstar_ratio_lip_star hτa
+  obtain ⟨L, hL0, hL⟩ := kindRho_lip kind
+  refine ⟨2 * K0 + L, by positivity, fun {x y} hx hy hd => ?_⟩
+  have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx
+  have hy0 : 0 < y := lt_of_lt_of_le (by positivity) hy
+  have hdn : 0 ≤ |x - y| := abs_nonneg _
+  have hK0d : K0 * |x - y| ≤ 1 := by nlinarith only [hd, hK0, hL0, hdn]
+  have hA := hl0 hx hy hK0d
+  set A : ℝ := ‖uctHstar (Complex.I * (x : ℂ))‖ / ‖uctHstar (Complex.I * (y : ℂ))‖ with hAdef
+  have hr1 := kindRho_half_le kind y
+  have hr2 := kindRho_le_one kind x
+  have hr3 := kindRho_pos kind x
+  set B : ℝ := kindRho kind x / kindRho kind y with hBdef
+  have hB0 : 0 < B := div_pos hr3 (kindRho_pos kind y)
+  have hB2 : B ≤ 2 := by
+    rw [hBdef, div_le_iff₀ (kindRho_pos kind y)]; linarith only [hr1, hr2]
+  have hB1 : |B - 1| ≤ 2 * (L * |x - y|) := by
+    have e : B - 1 = (kindRho kind x - kindRho kind y) / kindRho kind y := by
+      rw [hBdef]; field_simp
+    rw [e, abs_div, abs_of_pos (kindRho_pos kind y), div_le_iff₀ (kindRho_pos kind y)]
+    have := hL x y
+    nlinarith only [this, hr1, mul_nonneg hL0 hdn]
+  have hsx := norm_stripH0_eq_mul_kindRho kind hx0
+  have hsy := norm_stripH0_eq_mul_kindRho kind hy0
+  have hHy : 0 < ‖uctHstar (Complex.I * (y : ℂ))‖ := hstar_pos hy0
+  have e : ‖stripH0 kind (Complex.I * (x : ℂ))‖ / ‖stripH0 kind (Complex.I * (y : ℂ))‖ = A * B := by
+    rw [hsx, hsy, hAdef, hBdef]
+    field_simp
+  rw [e]
+  have h3 : A * B - 1 = (A - 1) * B + (B - 1) := by ring
+  rw [h3]
+  have hA' : |A - 1| ≤ 2 * (K0 * |x - y|) := hA
+  calc |(A - 1) * B + (B - 1)| ≤ |A - 1| * |B| + |B - 1| := by
+        refine (abs_add_le _ _).trans ?_
+        rw [abs_mul]
+    _ ≤ 2 * (K0 * |x - y|) * 2 + 2 * (L * |x - y|) := by
+        rw [abs_of_pos hB0]
+        exact add_le_add (mul_le_mul hA' hB2 hB0.le (by positivity)) hB1
+    _ = 2 * ((2 * K0 + L) * |x - y|) := by ring
 
 lemma uctMderiv_hasDerivAt {t : ℝ} (ht : 0 < t) :
     HasDerivAt uctMderiv (iteratedDeriv 2 uctM t) t := by

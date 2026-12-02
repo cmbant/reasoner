@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctKernelRho
+public import FormalResearch.SignUncertainty.FctWarpOuterBase
 public import FormalResearch.SignUncertainty.FctCompDTargets
 public import FormalResearch.SignUncertainty.FctCompDPart2a
 public import FormalResearch.SignUncertainty.UctSeedEdgeKW

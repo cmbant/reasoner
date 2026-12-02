@@ -11,7 +11,6 @@ public import FormalResearch.SignUncertainty.FctWarpDerivEdgeK
 public import FormalResearch.SignUncertainty.FctWarpInnerBridgeK
 
 
-public import FormalResearch.SignUncertainty.FctWarpDerivEdgeK
 public import FormalResearch.SignUncertainty.FctWarpInnerBridge
 public import FormalResearch.SignUncertainty.FctInnerSymbolsA
 public import FormalResearch.SignUncertainty.FctInnerSymbolsMono

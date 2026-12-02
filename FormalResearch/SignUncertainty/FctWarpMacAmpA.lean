@@ -32,15 +32,15 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.Fct
 namespace FormalResearch.SignUncertainty
 
 /-- **Sharp bound for the total compensator** (see the module docstring). -/
-lemma v_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → 0 < c →
-    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma v_sharp (kind : StripKernelChoice) : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → 0 < c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
     ∀ k : ℕ, ∀ t : ℝ, 0 < t →
-      |iteratedDeriv k (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ)))) t| ≤
+      |iteratedDeriv k (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ)))) t| ≤
         M k * (c ^ (-(1 / 4 : ℝ))) ^ 2 * (t ^ k)⁻¹ := by
   obtain ⟨hτpos, hτ20, Cv0b, Cv0m, Cva, Cv1b, Cv1m, Cth0b, Cth0m, Ctha, Cth1b, Cth1m,
     CL0b, CL0m, CLa, CL1b, CL1m, C_tail, C_int, hCv, hCth, hCL, hCt, hmain⟩ :=
-    (fct_comp_D_part1 StripKernelChoice.star).choose_spec
+    (fct_comp_D_part1 kind).choose_spec
   refine ⟨fun k => 10 ^ k * (Cv0b k + Cv0m k + Cva k + Cv1b k + Cv1m k), fun k => ?_, ?_⟩
   · obtain ⟨h1, h2, h3, h4, h5⟩ := hCv k
     have : 0 ≤ Cv0b k + Cv0m k + Cva k + Cv1b k + Cv1m k := by linarith only [h1, h2, h3, h4, h5]
@@ -59,25 +59,25 @@ lemma v_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ},
   obtain ⟨⟨hcd_b0, hcd_m0, hcd_a, hcd_b1, hcd_m1, hcd_v⟩, -, -,
     ⟨_, _, _, _, _, hsupp_v, _, _, _, _, _, _, _, hts_v, _, _, _, _, _, _, _, _⟩,
     -, -, hder, -, -, -, -⟩ := hmain'
-  have hcd_v0 : ContDiff ℝ (⊤ : ℕ∞) (v0 StripKernelChoice.star K4 τ₁) := hcd_b0.add (contDiff_const.mul hcd_m0)
-  have hcd_v1 : ContDiff ℝ (⊤ : ℕ∞) (v1 StripKernelChoice.star K4 c τ₁) := hcd_b1.add (contDiff_const.mul hcd_m1)
+  have hcd_v0 : ContDiff ℝ (⊤ : ℕ∞) (v0 kind K4 τ₁) := hcd_b0.add (contDiff_const.mul hcd_m0)
+  have hcd_v1 : ContDiff ℝ (⊤ : ℕ∞) (v1 kind K4 c τ₁) := hcd_b1.add (contDiff_const.mul hcd_m1)
   rcases lt_or_ge t (10 * τ₁) with hlt | hge
   · -- inner region: all five pieces
     have hle_top : ((k : ℕ) : WithTop ℕ∞) ≤ ∞ := WithTop.coe_le_coe.mpr le_top
     have hcdAt : ∀ {f : ℝ → ℝ}, ContDiff ℝ (⊤ : ℕ∞) f → ContDiffAt ℝ k f t := fun hf => hf.contDiffAt.of_le hle_top
-    have hfun : vTotal StripKernelChoice.star K4 c α τ₁ =
-        ((v0Base StripKernelChoice.star τ₁ + fun s => K4 * v0Marg τ₁ s) +
-          (v1Base StripKernelChoice.star c τ₁ + fun s => K4 * v1Marg c τ₁ s)) + vAlpha α τ₁ := by
+    have hfun : vTotal kind K4 c α τ₁ =
+        ((v0Base kind τ₁ + fun s => K4 * v0Marg τ₁ s) +
+          (v1Base kind c τ₁ + fun s => K4 * v1Marg c τ₁ s)) + vAlpha α τ₁ := by
       funext s; simp only [vTotal, v0, v1, Pi.add_apply]
     have cb0 := hcdAt hcd_b0
     have cm0 : ContDiffAt ℝ k (fun s => K4 * v0Marg τ₁ s) t := hcdAt (contDiff_const.mul hcd_m0)
     have cb1 := hcdAt hcd_b1
     have cm1 : ContDiffAt ℝ k (fun s => K4 * v1Marg c τ₁ s) t := hcdAt (contDiff_const.mul hcd_m1)
     have ca := hcdAt hcd_a
-    have c0 : ContDiffAt ℝ k (v0Base StripKernelChoice.star τ₁ + fun s => K4 * v0Marg τ₁ s) t := cb0.add cm0
-    have c1 : ContDiffAt ℝ k (v1Base StripKernelChoice.star c τ₁ + fun s => K4 * v1Marg c τ₁ s) t := cb1.add cm1
-    have c01 : ContDiffAt ℝ k ((v0Base StripKernelChoice.star τ₁ + fun s => K4 * v0Marg τ₁ s) +
-        (v1Base StripKernelChoice.star c τ₁ + fun s => K4 * v1Marg c τ₁ s)) t := c0.add c1
+    have c0 : ContDiffAt ℝ k (v0Base kind τ₁ + fun s => K4 * v0Marg τ₁ s) t := cb0.add cm0
+    have c1 : ContDiffAt ℝ k (v1Base kind c τ₁ + fun s => K4 * v1Marg c τ₁ s) t := cb1.add cm1
+    have c01 : ContDiffAt ℝ k ((v0Base kind τ₁ + fun s => K4 * v0Marg τ₁ s) +
+        (v1Base kind c τ₁ + fun s => K4 * v1Marg c τ₁ s)) t := c0.add c1
     rw [hfun, iteratedDeriv_add c01 ca, iteratedDeriv_add c0 c1, iteratedDeriv_add cb0 cm0,
       iteratedDeriv_add cb1 cm1, iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field]
     obtain ⟨hb0, hm0, ha, hb1, hm1⟩ := hder k t
@@ -100,7 +100,7 @@ lemma v_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ},
     have hτ5 : τ₁ ^ 5 ≤ 1 := pow_le_one₀ hτ₁.le hτ₁1
     have hK : K4 * τ₁ ^ 2 ≤ 1 := hK4τ
     have e0 := (hCv k)
-    have t0 : |iteratedDeriv k (v0Base StripKernelChoice.star τ₁) t| ≤ Cv0b k * T := hb0
+    have t0 : |iteratedDeriv k (v0Base kind τ₁) t| ≤ Cv0b k * T := hb0
     have t1 : |K4 * iteratedDeriv k (v0Marg τ₁) t| ≤ Cv0m k * T := by
       rw [abs_mul, abs_of_nonneg hK4nn]
       calc K4 * |iteratedDeriv k (v0Marg τ₁) t| ≤ K4 * (Cv0m k * τ₁ ^ ((4 : ℤ) - k)) :=
@@ -116,7 +116,7 @@ lemma v_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ},
       calc Cva k * |α| * T ≤ Cva k * 1 * T := by
             apply mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left this e0.2.2.1) hT0.le
         _ = _ := by ring
-    have t3 : |iteratedDeriv k (v1Base StripKernelChoice.star c τ₁) t| ≤ Cv1b k * T := by
+    have t3 : |iteratedDeriv k (v1Base kind c τ₁) t| ≤ Cv1b k * T := by
       refine hb1.trans ?_
       calc Cv1b k * c⁻¹ * τ₁ ^ ((-1 : ℤ) - k) = Cv1b k * (τ₁ * T) := by rw [mul_assoc, hm1a]
         _ ≤ Cv1b k * (1 * T) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hτ₁1 hT0.le) e0.2.2.2.1
@@ -130,17 +130,17 @@ lemma v_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ},
             mul_le_mul hK (mul_le_mul hτ₁1 le_rfl (mul_nonneg e0.2.2.2.2 hT0.le) zero_le_one)
               (by have := e0.2.2.2.2; positivity) zero_le_one
         _ = _ := by ring
-    have hsum : |iteratedDeriv k (v0Base StripKernelChoice.star τ₁) t + K4 * iteratedDeriv k (v0Marg τ₁) t +
-        (iteratedDeriv k (v1Base StripKernelChoice.star c τ₁) t + K4 * iteratedDeriv k (v1Marg c τ₁) t) +
+    have hsum : |iteratedDeriv k (v0Base kind τ₁) t + K4 * iteratedDeriv k (v0Marg τ₁) t +
+        (iteratedDeriv k (v1Base kind c τ₁) t + K4 * iteratedDeriv k (v1Marg c τ₁) t) +
           iteratedDeriv k (vAlpha α τ₁) t| ≤
         (Cv0b k + Cv0m k + Cva k + Cv1b k + Cv1m k) * T := by
-      have a1 := abs_add_le (iteratedDeriv k (v0Base StripKernelChoice.star τ₁) t + K4 * iteratedDeriv k (v0Marg τ₁) t +
-        (iteratedDeriv k (v1Base StripKernelChoice.star c τ₁) t + K4 * iteratedDeriv k (v1Marg c τ₁) t))
+      have a1 := abs_add_le (iteratedDeriv k (v0Base kind τ₁) t + K4 * iteratedDeriv k (v0Marg τ₁) t +
+        (iteratedDeriv k (v1Base kind c τ₁) t + K4 * iteratedDeriv k (v1Marg c τ₁) t))
         (iteratedDeriv k (vAlpha α τ₁) t)
-      have a2 := abs_add_le (iteratedDeriv k (v0Base StripKernelChoice.star τ₁) t + K4 * iteratedDeriv k (v0Marg τ₁) t)
-        (iteratedDeriv k (v1Base StripKernelChoice.star c τ₁) t + K4 * iteratedDeriv k (v1Marg c τ₁) t)
-      have a3 := abs_add_le (iteratedDeriv k (v0Base StripKernelChoice.star τ₁) t) (K4 * iteratedDeriv k (v0Marg τ₁) t)
-      have a4 := abs_add_le (iteratedDeriv k (v1Base StripKernelChoice.star c τ₁) t) (K4 * iteratedDeriv k (v1Marg c τ₁) t)
+      have a2 := abs_add_le (iteratedDeriv k (v0Base kind τ₁) t + K4 * iteratedDeriv k (v0Marg τ₁) t)
+        (iteratedDeriv k (v1Base kind c τ₁) t + K4 * iteratedDeriv k (v1Marg c τ₁) t)
+      have a3 := abs_add_le (iteratedDeriv k (v0Base kind τ₁) t) (K4 * iteratedDeriv k (v0Marg τ₁) t)
+      have a4 := abs_add_le (iteratedDeriv k (v1Base kind c τ₁) t) (K4 * iteratedDeriv k (v1Marg c τ₁) t)
       linarith only [a1, a2, a3, a4, t0, t1, t2, t3, t4]
     have hTle : T ≤ 10 ^ k * τ₁ ^ 2 * (t ^ k)⁻¹ := by
       have hk : ((10 : ℝ) * τ₁) ^ k ≥ t ^ k := pow_le_pow_left₀ ht.le hlt.le k
@@ -160,7 +160,7 @@ lemma v_sharp : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M k) ∧ ∀ {K4 c α : ℝ},
           mul_le_mul_of_nonneg_left hTle hMk
       _ = _ := by ring
   · -- outer region: `v` vanishes
-    have hnot : t ∉ tsupport (vTotal StripKernelChoice.star K4 c α τ₁) := fun h => by
+    have hnot : t ∉ tsupport (vTotal kind K4 c α τ₁) := fun h => by
       have := hts_v h
       linarith only [this.2, hge]
     have hev := (notMem_tsupport_iff_eventuallyEq.mp hnot)
@@ -289,7 +289,7 @@ lemma iteratedDeriv_binetImag' {c : ℝ} (hc : 0 < c) (k : ℕ) (τ : ℝ) :
 
 /-- **Sharp bounds for the imaginary-axis Binet remainder**: `‖g^{(k)}(τ)‖ ≤ k!/(12c)` (`k ≥ 1`) and `‖g(τ)‖ ≤ τ/(12c)` for `τ ≥ 0`,
 `g(τ) = binetDiff c (iτ)`. -/
-lemma binetImag_sharp {c : ℝ} (hc : 1 ≤ c) :
+lemma binetImag_sharp (kind : StripKernelChoice) {c : ℝ} (hc : 1 ≤ c) :
     ContDiff ℝ ⊤ (fun t : ℝ => binetDiff c (Complex.I * (t : ℂ))) ∧
     (∀ τ : ℝ, 0 ≤ τ → ‖binetDiff c (Complex.I * (τ : ℂ))‖ ≤ τ / (12 * c)) ∧
     (∀ k, 1 ≤ k → ∀ τ : ℝ, ‖iteratedDeriv k (fun t : ℝ => binetDiff c (Complex.I * (t : ℂ))) τ‖ ≤

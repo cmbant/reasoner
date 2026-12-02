@@ -7,6 +7,9 @@ module
 public import FormalResearch.SignUncertainty.FctWarpOuterPhase
 public import FormalResearch.SignUncertainty.FctWarpOuterBase
 public import FormalResearch.SignUncertainty.FctWarpIntegrand
+public import FormalResearch.SignUncertainty.FctWarpOuterAmpK
+public import FormalResearch.SignUncertainty.FctWarpOuterPhaseK
+public import FormalResearch.SignUncertainty.FctWarpDerivEdgeK
 public import FormalResearch.SignUncertainty.FctPhiKillSymbol
 public import FormalResearch.SignUncertainty.FctMInvSymbol
 
@@ -186,17 +189,17 @@ lemma farAmp_pkM_bounds (n : ℕ) : ∃ K : ℕ → ℝ, (∀ k, 0 ≤ K k) ∧ 
 /-- **Amplitude symbol bounds on all of `(0, ∞)`.**  For `c ≥ c₀`, `|L₁| ≤ 3 c^{-1/2}`, `|α| ≤ 2 τ₁²`,
 `‖∂^k a(τ)‖ ≤ A · edgeW(τ)^{-k} · τ^{-1/2} · (1 + τ)^{-2}` for `k ≤ n`, `τ > 0`
 (`a = concreteEdgeAmp K4 c L₁ α`; `A` depends only on `n`). -/
-theorem warpEdgeAmp_symbol (n : ℕ) :
+theorem warpEdgeAmp_symbolK (kind : StripKernelChoice) (n : ℕ) :
     ∃ A c₀ : ℝ, 0 ≤ A ∧ 16 ≤ c₀ ∧ ∀ {K4 c L1 α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
       |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-      ContDiffOn ℝ n (concreteEdgeAmp K4 c L1 α) (Ioi 0) ∧
+      ContDiffOn ℝ n ((concreteEdgeAmpK kind) K4 c L1 α) (Ioi 0) ∧
       ∀ k ≤ n, ∀ τ : ℝ, 0 < τ →
-        ‖iteratedDeriv k (concreteEdgeAmp K4 c L1 α) τ‖ ≤
+        ‖iteratedDeriv k ((concreteEdgeAmpK kind) K4 c L1 α) τ‖ ≤
           A * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := by
-  obtain ⟨B_v, _, C_v, _, _, _, hBv0, _, hCv0, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos n
-  obtain ⟨C_w, hCw0, hCw_bd⟩ := warpAmpScal_edge_bounds n
+  obtain ⟨B_v, _, C_v, _, _, _, hBv0, _, hCv0, _, _, _, hv_th⟩ := (vTotal_thetaD_edge_bounds_posK kind) n
+  obtain ⟨C_w, hCw0, hCw_bd⟩ := (warpAmpScalK_edge_bounds kind) n
   obtain ⟨K_pk, hKpk0, hpk_all⟩ := farAmp_pkM_bounds n
   let Cf_exp : ℕ → ℝ := fun k => (n.factorial : ℝ) / 12 + C_v k
   have hCf_exp0 : ∀ k, 0 ≤ Cf_exp k := fun k => add_nonneg (by positivity) (hCv0 k)
@@ -226,7 +229,7 @@ theorem warpEdgeAmp_symbol (n : ℕ) :
   have hc_a : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hc0 _
   have ha1 : c ^ (-(1 / 12 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
   let f1_exp : ℝ → ℂ := fun t => FormalResearch.Asymptotics.binetDiff c (Complex.I * (t : ℂ))
-  let f2_exp : ℝ → ℂ := fun t => ((vTotal StripKernelChoice.star K4 c α τ₁ t : ℝ) : ℂ)
+  let f2_exp : ℝ → ℂ := fun t => ((vTotal kind K4 c α τ₁ t : ℝ) : ℂ)
   let f_exp : ℝ → ℂ := fun t => f1_exp t + f2_exp t
   have hf1_exp_cd : ContDiff ℝ ∞ f1_exp := hbin_cd.of_le le_top
   have hf2_exp_cd : ContDiff ℝ ∞ f2_exp :=
@@ -239,14 +242,14 @@ theorem warpEdgeAmp_symbol (n : ℕ) :
     refine cexp_iteratedDeriv_bound (Cf := Cf_exp) hS hS0 (hf_exp_cd.contDiffOn.of_le (WithTop.coe_le_coe.mpr le_top))
       hBexp0 hCf_exp0 ?_ ?_
     · intro τ hτ
-      have hv0 : |vTotal StripKernelChoice.star K4 c α τ₁ τ| ≤ B_v := by
+      have hv0 : |vTotal kind K4 c α τ₁ τ| ≤ B_v := by
         have := (hv_pt τ (mem_Ioi.mp hτ)).1
-        linarith only [this, abs_nonneg (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁) τ)]
+        linarith only [this, abs_nonneg (fctThetaD (vTotal kind K4 c α τ₁) τ)]
       have hre : (f_exp τ).re ≤ 1 / 6 + B_v := by
         have hr1 : (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))).re ≤ 1 / 6 :=
           (abs_le.mp ((Complex.abs_re_le_norm _).trans (hbin_0 τ))).2
         have hr3 : (f_exp τ).re = (FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))).re +
-            vTotal StripKernelChoice.star K4 c α τ₁ τ := by simp [f_exp, f1_exp, f2_exp]
+            vTotal kind K4 c α τ₁ τ := by simp [f_exp, f1_exp, f2_exp]
         linarith only [hr1, hr3, (abs_le.mp hv0).2]
       rw [Complex.norm_exp]; exact Real.exp_le_exp.mpr hre
     · intro k hk1 hkn τ hτ
@@ -265,22 +268,22 @@ theorem warpEdgeAmp_symbol (n : ℕ) :
           ≤ ‖iteratedDeriv k f1_exp τ‖ + ‖iteratedDeriv k f2_exp τ‖ := norm_add_le _ _
         _ ≤ (n.factorial : ℝ) / 12 * edgeW τ ^ (-(k : ℤ)) + C_v k * edgeW τ ^ (-(k : ℤ)) := add_le_add h1 h2C
         _ = Cf_exp k * edgeW τ ^ (-(k : ℤ)) := by dsimp only [Cf_exp]; ring
-  have hw_cd : ContDiffOn ℝ n (fun t : ℝ => ((warpAmpScal t : ℝ) : ℂ)) (Ioi 0) :=
-    (Complex.ofRealCLM.contDiff.comp_contDiffOn contDiffOn_warpAmpScal).of_le (WithTop.coe_le_coe.mpr le_top)
+  have hw_cd : ContDiffOn ℝ n (fun t : ℝ => (((warpAmpScalK kind) t : ℝ) : ℂ)) (Ioi 0) :=
+    (Complex.ofRealCLM.contDiff.comp_contDiffOn (contDiffOn_warpAmpScalK kind)).of_le (WithTop.coe_le_coe.mpr le_top)
   have hw_S_bd : ∀ k ≤ n, ∀ τ ∈ Ioi (0 : ℝ),
-      ‖iteratedDeriv k (fun t : ℝ => ((warpAmpScal t : ℝ) : ℂ)) τ‖ ≤
+      ‖iteratedDeriv k (fun t : ℝ => (((warpAmpScalK kind) t : ℝ) : ℂ)) τ‖ ≤
         C_w * (τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) * edgeW τ ^ (-(k : ℤ)) := by
-    refine farAmp_ofReal_edge_bounds hS contDiffOn_warpAmpScal ?_
+    refine farAmp_ofReal_edge_bounds hS (contDiffOn_warpAmpScalK kind) ?_
     intro k hk τ hτ
     have := hCw_bd k hk τ hτ
     linarith only [this, show C_w * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) * edgeW τ ^ (-(k : ℤ)) =
       C_w * (τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) * edgeW τ ^ (-(k : ℤ)) by ring]
-  have hbase_cd : ContDiffOn ℝ n (concreteEdgeAmpBase K4 c α) (Ioi 0) :=
+  have hbase_cd : ContDiffOn ℝ n ((concreteEdgeAmpBaseK kind) K4 c α) (Ioi 0) :=
     (h_cexp_cd.mul hw_cd).congr fun t _ => rfl
   have hw_nn : ∀ τ ∈ Ioi (0 : ℝ), 0 ≤ τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := fun τ hτ =>
     mul_nonneg (Real.rpow_nonneg (mem_Ioi.mp hτ).le _) (zpow_nonneg (by linarith only [mem_Ioi.mp hτ]) _)
   have hbase_bd : ∀ k ≤ n, ∀ τ ∈ Ioi (0 : ℝ),
-      ‖iteratedDeriv k (concreteEdgeAmpBase K4 c α) τ‖ ≤
+      ‖iteratedDeriv k ((concreteEdgeAmpBaseK kind) K4 c α) τ‖ ≤
         K_base k * (τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) * edgeW τ ^ (-(k : ℤ)) := by
     intro k hk τ hτ
     have hmul := iteratedDeriv_mul_edgeW hS hS0 h_cexp_cd hw_cd (fun _ _ => zero_le_one) hw_nn
@@ -336,12 +339,12 @@ theorem warpEdgeAmp_symbol (n : ℕ) :
         ≤ ‖iteratedDeriv k (fun _ => (1 : ℂ)) τ‖ + ‖(L1 : ℂ) * iteratedDeriv k pkM τ‖ := norm_sub_le _ _
       _ ≤ 1 * edgeW τ ^ (-(k : ℤ)) + 3 * K_pk k * edgeW τ ^ (-(k : ℤ)) := add_le_add hc_bd hLpk
       _ = K_fac k * edgeW τ ^ (-(k : ℤ)) := by dsimp only [K_fac]; ring
-  have hamp_eq : concreteEdgeAmp K4 c L1 α = fun t => concreteEdgeAmpBase K4 c α t * fac t := by
+  have hamp_eq : (concreteEdgeAmpK kind) K4 c L1 α = fun t => (concreteEdgeAmpBaseK kind) K4 c α t * fac t := by
     ext t
     dsimp only [fac, pkM]
     rw [← mul_div_assoc]
-    exact concreteEdgeAmp_eq_base_mul K4 c L1 α t
-  have hamp_cd : ContDiffOn ℝ n (concreteEdgeAmp K4 c L1 α) (Ioi 0) := by
+    exact (concreteEdgeAmpK_eq_base_mul kind) K4 c L1 α t
+  have hamp_cd : ContDiffOn ℝ n ((concreteEdgeAmpK kind) K4 c L1 α) (Ioi 0) := by
     rw [hamp_eq]; exact hbase_cd.mul hfac_cd
   refine ⟨hamp_cd, ?_⟩
   intro k hk τ hτ
@@ -361,8 +364,22 @@ theorem warpEdgeAmp_symbol (n : ℕ) :
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hKk hw0) he0
     _ = A * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := by ring
 
+
+
+
+theorem warpEdgeAmp_symbol (n : ℕ) :
+    ∃ A c₀ : ℝ, 0 ≤ A ∧ 16 ≤ c₀ ∧ ∀ {K4 c L1 α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+      |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2 →
+      ContDiffOn ℝ n (concreteEdgeAmp K4 c L1 α) (Ioi 0) ∧
+      ∀ k ≤ n, ∀ τ : ℝ, 0 < τ →
+        ‖iteratedDeriv k (concreteEdgeAmp K4 c L1 α) τ‖ ≤
+          A * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) :=
+  warpEdgeAmp_symbolK StripKernelChoice.star n
+
+
 /-- info: 'FormalResearch.SignUncertainty.warpEdgeAmp_symbol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms warpEdgeAmp_symbol
-
 end FormalResearch.SignUncertainty

@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import FormalResearch.SignUncertainty.FctWarpOuterBase
+public import FormalResearch.SignUncertainty.FctEdgeIbp
+public import FormalResearch.SignUncertainty.FctSymCal
 public import FormalResearch.SignUncertainty.FctExpDecay
 public import FormalResearch.SignUncertainty.CtMDeriv
 
@@ -235,5 +236,45 @@ lemma iteratedDeriv_mul_rhoCE_edge {S : Set ℝ} (hS : IsOpen S) (hSpos : ∀ τ
 /-- info: 'FormalResearch.SignUncertainty.iteratedDeriv_mul_rhoCE_edge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms iteratedDeriv_mul_rhoCE_edge
+
+
+/-- `ρ(τ) - 1 = (cosh(πτ)⁻¹ - 1)/2`, hence `|ρ(τ) - 1| ≤ π² τ²/4`: the CE modulus is `1 + O(τ²)` at the origin. -/
+lemma rhoCE_sub_one_eq (τ : ℝ) : rhoCE τ - 1 = (1 / Real.cosh (π * τ) - 1) / 2 := by
+  have hdouble : Real.cosh (π * τ) = 2 * Real.cosh (π * τ / 2) ^ 2 - 1 := by
+    have h := Real.cosh_two_mul (π * τ / 2)
+    rw [show 2 * (π * τ / 2) = π * τ by ring] at h
+    nlinarith [Real.cosh_sq (π * τ / 2)]
+  have hc1 : 1 ≤ Real.cosh (π * τ) := Real.one_le_cosh _
+  have hcpos : 0 < Real.cosh (π * τ) := by linarith
+  unfold rhoCE
+  have hsq : Real.cosh (π * τ / 2) ^ 2 = (Real.cosh (π * τ) + 1) / 2 := by linarith
+  rw [hsq]
+  field_simp
+  ring
+
+lemma rhoCE_abs_sub_one_le (τ : ℝ) : |rhoCE τ - 1| ≤ π ^ 2 * τ ^ 2 / 4 := by
+  have hc1 : 1 ≤ Real.cosh (π * τ) := Real.one_le_cosh _
+  have hcpos : 0 < Real.cosh (π * τ) := by linarith
+  have hup : Real.cosh (π * τ) ≤ Real.exp ((π * τ) ^ 2 / 2) := Real.cosh_le_exp_half_sq _
+  have hlow : -((π * τ) ^ 2 / 2) ≤ 1 / Real.cosh (π * τ) - 1 := by
+    have h1 : Real.exp (-((π * τ) ^ 2 / 2)) ≤ 1 / Real.cosh (π * τ) := by
+      rw [le_div_iff₀ hcpos]
+      calc Real.exp (-((π * τ) ^ 2 / 2)) * Real.cosh (π * τ)
+          ≤ Real.exp (-((π * τ) ^ 2 / 2)) * Real.exp ((π * τ) ^ 2 / 2) :=
+            mul_le_mul_of_nonneg_left hup (Real.exp_pos _).le
+        _ = 1 := by rw [← Real.exp_add]; simp
+    have h2 := Real.add_one_le_exp (-((π * τ) ^ 2 / 2))
+    linarith
+  have hhi : 1 / Real.cosh (π * τ) - 1 ≤ 0 := by
+    have : 1 / Real.cosh (π * τ) ≤ 1 := by rw [div_le_one hcpos]; exact hc1
+    linarith
+  rw [rhoCE_sub_one_eq, abs_le]
+  constructor
+  · nlinarith [sq_nonneg (π * τ)]
+  · nlinarith [sq_nonneg (π * τ)]
+
+/-- info: 'FormalResearch.SignUncertainty.rhoCE_abs_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms rhoCE_abs_sub_one_le
 
 end FormalResearch.SignUncertainty

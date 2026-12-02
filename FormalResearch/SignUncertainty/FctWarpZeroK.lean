@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctWarpZero
+public import FormalResearch.SignUncertainty.FctWarpZeroDefs
 public import FormalResearch.SignUncertainty.FctKernelCE
 public import FormalResearch.SignUncertainty.FctKindEps
 
@@ -34,28 +35,6 @@ open FormalResearch.CohnElkies
 open FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
-
-/-- `A^{(H_0)}_ε(t) = (g_tan(t) + L₁ φ_kill(t; a)) D^{(H_0)}_{τ₁}(t) H_0(t)/G_ε(t)` (`(fct:A-Psi-def)`), `.star` case `fctWarpA`. -/
-noncomputable def fctWarpAK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (t : ℂ) : ℂ :=
-  (stripG t + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) t) * fctDcompAtK kind K4 c α t * ctHGk kind ε t
-
-/-- The integrand `τ ↦ K₀(iτ, ξ₁) A^{(H_0)}_ε(iτ)`, `.star` case `fctWarpIntegrand`. -/
-noncomputable def fctWarpIntegrandK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (τ : ℝ) : ℂ :=
-  mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)
-
-/-- `I^{(H_0)}_ε(L₁, α) = i ∫₀^∞ K₀(iτ, ξ₁) A^{(H_0)}_ε(iτ) dτ`, `.star` case `fctWarpI`. -/
-noncomputable def fctWarpIK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) : ℂ :=
-  Complex.I * ∫ τ in Ioi (0 : ℝ), fctWarpIntegrandK kind K4 ε c L1 α τ
-
-/-- `I^{(H_0)}_ε(L₁, α) = 0` with the integral convergent, `.star` case `FctWarpZero`. -/
-def FctWarpZeroK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) : Prop :=
-  IntegrableOn (fctWarpIntegrandK kind K4 ε c L1 α) (Ioi (0 : ℝ)) ∧ fctWarpIK kind K4 ε c L1 α = 0
-
-/-- `fct:warp-asymp` (1) for the kernel `kind`: exactly one zero pair in the class `FctWarpClass` for `kindEps` signs and `c ≥ c₀`.
-`.star` case `FctWarpSolveStmt`. -/
-def FctWarpSolveStmtK (kind : StripKernelChoice) (K4 : ℝ) : Prop :=
-  ∃ C c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
-    ∃! p : ℝ × ℝ, FctWarpClass C ε c p.1 p.2 ∧ FctWarpZeroK kind K4 ε c p.1 p.2
 
 /-- The star instance of the kernel-indexed amplitude is `fctWarpA`. -/
 theorem fctWarpAK_star (K4 ε c L1 α : ℝ) (t : ℂ) : fctWarpAK .star K4 ε c L1 α t = fctWarpA K4 ε c L1 α t := rfl

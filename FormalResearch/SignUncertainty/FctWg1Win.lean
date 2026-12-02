@@ -122,21 +122,107 @@ private lemma wg1PartA_sy_bound (ε : ℝ) :
         have hpos : 0 ≤ (1 + |w.im|) ^ (-(5 / 2 : ℝ)) := by positivity
         nlinarith
 
-private lemma wg1PartA_win_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) :
-    ∃ c₀ C : ℝ, 64 ≤ c₀ ∧ 0 < C ∧ ∀ {c ξ : ℝ}, c₀ ≤ c → 0 < ξ → |hbS c ξ| ≤ Sw →
-      |normDensity (wg1PartA ε c) c ξ -
-          ceK / ceCs * ceG1 (Special.airyZero 1)
-            (-(ceBeta1 * hbS c ξ) + ceBeta1 * (deriv (outerTheta ε) 0 / Real.pi ^ 2) * liftEps c)| ≤
-        C * c ^ (-(2 / 3 : ℝ)) := by
-  obtain ⟨c₁, CW, hc₁, hCW, hSy⟩ := wg1PartA_sy_bound ε
+private lemma wg1PartA_diff_sym {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
+    ∃ c₂ CD : ℝ, 32768 ≤ c₂ ∧ 0 ≤ CD ∧ ∀ {c : ℝ}, c₂ ≤ c → ∀ v : ℝ, liftEps c * (1 + |v|) ≤ 1 / 4 →
+      ‖wg1PartA ε c ((liftEps c : ℂ) * ((1 : ℂ) + (v : ℂ) * Complex.I)) -
+        Complex.exp (-((seedLam ε : ℝ) : ℂ) * ((liftEps c : ℂ) * ((1 : ℂ) + (v : ℂ) * Complex.I))) *
+          ctTg1 ((ceCs : ℂ) * ((1 : ℂ) + (v : ℂ) * Complex.I))‖ ≤ CD * liftEps c ^ 2 := by
   obtain ⟨CT, hCT, hT⟩ := seedT_unif
   obtain ⟨c₂, Cq, hc₂, hCq, hQ⟩ := seedQ_expansion hε
-  obtain ⟨Cm, hCm, hmain⟩ := main_line_diff_sym Sw CW hCW
+  refine ⟨max c₂ 32768, 4 * Cq * CT, le_max_right _ _, by positivity, fun {c} hc => ?_⟩
+  have hcc2 : c₂ ≤ c := (le_max_left _ _).trans hc
+  have hc32 : 32768 ≤ c := (le_max_right _ _).trans hc
+  have hc0 : 0 < c := by linarith
+  set ς : ℝ := liftEps c
+  have hς : 0 < ς := liftEps_pos hc0
+  have hς1 : ς ≤ 1 / 32 := liftEps_le_of_large hc32
+  have hς2 : ς ≤ 1 / 2 := by linarith
   set lam : ℝ := seedLam ε
-  set θ : ℝ := deriv (outerTheta ε) 0
-  have hlamθ : lam = θ + 1 / 2 := rfl
+  set Sy : ℂ → ℂ := fun w => wg1PartA ε c ((ς : ℂ) * w)
+  have hG1_unif : ∀ w : ℂ, 0 ≤ w.re → ‖ctTg1 ((ceCs : ℂ) * w)‖ ≤ 2 * CT * (1 + |w.im|) ^ (-(5 / 2 : ℝ)) := fun w hw0 => by
+    have hre : 0 ≤ ((ceCs : ℂ) * w).re := by rw [re_mul_real]; exact mul_nonneg ceCs_pos.le hw0
+    rw [ctTg1_eq_seedT_sub hre]
+    calc ‖seedT 0 ((ceCs : ℂ) * w) - seedT 1 ((ceCs : ℂ) * w)‖
+        ≤ ‖seedT 0 ((ceCs : ℂ) * w)‖ + ‖seedT 1 ((ceCs : ℂ) * w)‖ := norm_sub_le _ _
+      _ ≤ CT * (1 + |w.im|) ^ (-(5 / 2 : ℝ)) + CT * (1 + |w.im|) ^ (-(5 / 2 : ℝ)) :=
+          add_le_add (hT 0 le_rfl zero_le_one w hw0) (hT 1 zero_le_one le_rfl w hw0)
+      _ = 2 * CT * (1 + |w.im|) ^ (-(5 / 2 : ℝ)) := by ring
+  set Ey : ℂ → ℂ := fun w => Complex.exp (-((lam : ℝ) : ℂ) * ((ς : ℂ) * w)) * ctTg1 ((ceCs : ℂ) * w)
+  have hd_sym : ∀ v : ℝ, ς * (1 + |v|) ≤ 1 / 4 →
+      ‖Sy ((1 : ℂ) + (v : ℂ) * Complex.I) - Ey ((1 : ℂ) + (v : ℂ) * Complex.I)‖ ≤ (4 * Cq * CT) * ς ^ 2 := fun v hv => by
+    set w : ℂ := (1 : ℂ) + (v : ℂ) * Complex.I
+    have hwn : ‖w‖ ≤ 1 + |v| := by
+      calc ‖(1 : ℂ) + (v : ℂ) * Complex.I‖ ≤ ‖(1 : ℂ)‖ + ‖(v : ℂ) * Complex.I‖ := norm_add_le _ _
+        _ = 1 + |v| := by simp
+    have hζn : ‖(ς : ℂ) * w‖ ≤ 1 / 4 := by
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hς]
+      exact (mul_le_mul_of_nonneg_left hwn hς.le).trans hv
+    have hqe := hQ c 0 hcc2 le_rfl zero_le_one ((ς : ℂ) * w) hζn
+    have hc23 : c ^ (-(2 / 3 : ℝ)) = ς ^ 2 := by
+      dsimp only [ς, liftEps]; rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
+    rw [hc23] at hqe
+    have hςn2 : ς ^ 2 * ‖(ς : ℂ) * w‖ + ‖(ς : ℂ) * w‖ ^ 2 ≤ 2 * ς ^ 2 * (1 + |v|) ^ 2 := by
+      have hzw : ‖(ς : ℂ) * w‖ ≤ ς * (1 + |v|) := by
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hς]; exact mul_le_mul_of_nonneg_left hwn hς.le
+      have h1v : 1 ≤ 1 + |v| := le_add_of_nonneg_right (abs_nonneg v)
+      have hς01 : ς ≤ 1 := by linarith
+      calc ς ^ 2 * ‖(ς : ℂ) * w‖ + ‖(ς : ℂ) * w‖ ^ 2
+          ≤ ς ^ 2 * (ς * (1 + |v|)) + (ς * (1 + |v|)) ^ 2 :=
+            add_le_add (mul_le_mul_of_nonneg_left hzw (sq_nonneg _)) (pow_le_pow_left₀ (norm_nonneg _) hzw 2)
+        _ ≤ ς ^ 2 * (1 * (1 + |v|) ^ 2) + ς ^ 2 * (1 + |v|) ^ 2 := by
+            have h2a : ς * (1 + |v|) ≤ 1 * (1 + |v|) ^ 2 := by nlinarith [h1v]
+            rw [mul_pow]
+            exact add_le_add (mul_le_mul_of_nonneg_left h2a (sq_nonneg _)) le_rfl
+        _ = 2 * ς ^ 2 * (1 + |v|) ^ 2 := by ring
+    have hwre : w.re = 1 := by simp [w]
+    have hwim : w.im = v := by simp [w]
+    have hG1w := hG1_unif w (by rw [hwre]; norm_num)
+    rw [hwim] at hG1w
+    have hdiff_eq : Sy w - Ey w =
+        (seedQ ε 0 c ((ς : ℂ) * w) - Complex.exp (-((lam : ℝ) : ℂ) * ((ς : ℂ) * w))) * ctTg1 ((ceCs : ℂ) * w) := by
+      dsimp only [Sy, Ey]; unfold wg1PartA seedQ
+      have hsc : (seedScale c : ℂ) * ((ς : ℂ) * w) = (ceCs : ℂ) * w := by
+        rw [← mul_assoc, ← Complex.ofReal_mul, seedScale_mul_liftEps hc0]
+      have hζ_cl : (ς : ℂ) * w ∈ closedStrip := by
+        refine ⟨?_, ?_⟩ <;> rw [re_mul_real, hwre, mul_one] <;> linarith
+      have hζ_ball : (ς : ℂ) * w ∈ ball (0 : ℂ) (1 / 2) := by
+        rw [mem_ball_zero_iff]; linarith
+      rw [hsc, outerHbar_eq_H0 hζ_cl hζ_ball]; ring
+    rw [hdiff_eq, norm_mul]
+    have hsq := sq_mul_neg_rpow_le (show (1 : ℝ) ≤ 1 + |v| by linarith [abs_nonneg v])
+    calc ‖seedQ ε 0 c ((ς : ℂ) * w) - Complex.exp (-((lam : ℝ) : ℂ) * ((ς : ℂ) * w))‖ * ‖ctTg1 ((ceCs : ℂ) * w)‖
+        ≤ (Cq * (2 * ς ^ 2 * (1 + |v|) ^ 2)) * (2 * CT * (1 + |v|) ^ (-(5 / 2 : ℝ))) :=
+          mul_le_mul (hqe.trans (mul_le_mul_of_nonneg_left hςn2 hCq)) hG1w (norm_nonneg _) (by positivity)
+      _ = (4 * Cq * CT) * ς ^ 2 * ((1 + |v|) ^ 2 * (1 + |v|) ^ (-(5 / 2 : ℝ))) := by ring
+      _ ≤ (4 * Cq * CT) * ς ^ 2 * 1 := by gcongr
+      _ = (4 * Cq * CT) * ς ^ 2 := mul_one _
+  exact hd_sym
+
+/-- **Abstract fixed Airy window**: if the line-`ς`-rescaled symbol `A c` of a density is `O((1+|Im w|)^{-5/2})`, holomorphic on
+the strip, continuous up to its edges, and within `O(ς²)` on `Re w = 1` of `e^{-lam ς w} T̃_1(c_s w)` (`ς = c^{-1/3}`),
+then `normDensity (A c) c ξ` is the Airy profile `ceG1` with shift `(lam - 1/2)/π² · ς`, up to `O(c^{-2/3})`. -/
+theorem normDensity_window_of_symbol (A : ℝ → ℂ → ℂ) (lam : ℝ) (Sw : ℝ)
+    (hSy0 : ∃ c₁ CW : ℝ, 64 ≤ c₁ ∧ 0 < CW ∧ ∀ {c : ℝ}, c₁ ≤ c → ∀ w : ℂ, 0 ≤ w.re → w.re ≤ 1 →
+      ‖A c ((liftEps c : ℂ) * w)‖ ≤ CW * (1 + |w.im|) ^ (-(5 / 2 : ℝ)))
+    (hcont : ∀ {c : ℝ}, 0 < c → ContinuousOn (A c) {ζ : ℂ | 0 ≤ ζ.re ∧ ζ.re ≤ 1})
+    (hdiffble : ∀ {c : ℝ}, 0 < c → DifferentiableOn ℂ (A c) {ζ : ℂ | 0 < ζ.re ∧ ζ.re < 1})
+    (hdiff0' : ∃ c₂ CD : ℝ, 32768 ≤ c₂ ∧ 0 ≤ CD ∧ ∀ {c : ℝ}, c₂ ≤ c → ∀ v : ℝ, liftEps c * (1 + |v|) ≤ 1 / 4 →
+      ‖A c ((liftEps c : ℂ) * ((1 : ℂ) + (v : ℂ) * Complex.I)) -
+        Complex.exp (-((lam : ℝ) : ℂ) * ((liftEps c : ℂ) * ((1 : ℂ) + (v : ℂ) * Complex.I))) *
+          ctTg1 ((ceCs : ℂ) * ((1 : ℂ) + (v : ℂ) * Complex.I))‖ ≤ CD * liftEps c ^ 2) :
+    ∃ c₀ C : ℝ, 64 ≤ c₀ ∧ 0 < C ∧ ∀ {c ξ : ℝ}, c₀ ≤ c → 0 < ξ → |hbS c ξ| ≤ Sw →
+      |normDensity (A c) c ξ -
+          ceK / ceCs * ceG1 (Special.airyZero 1)
+            (-(ceBeta1 * hbS c ξ) + ceBeta1 * ((lam - 1 / 2) / Real.pi ^ 2) * liftEps c)| ≤
+        C * c ^ (-(2 / 3 : ℝ)) := by
+  obtain ⟨c₁, CW, hc₁, hCW, hSy⟩ := hSy0
+  obtain ⟨CT, hCT, hT⟩ := seedT_unif
+  obtain ⟨c₂, CD, hc₂, hCD, hdiff0⟩ := hdiff0'
+  obtain ⟨Cm, hCm, hmain⟩ := main_line_diff_sym Sw CW hCW
+  set θ : ℝ := lam - 1 / 2 with hθdef
+  have hlamθ : lam = θ + 1 / 2 := by rw [hθdef]; ring
   set CE : ℝ := Real.exp |lam| * (2 * CT)
-  obtain ⟨Cr, hCr, href⟩ := ref_symbol_diff Sw (4 * Cq * CT) CW CE (by positivity) hCW.le (by positivity)
+  obtain ⟨Cr, hCr, href⟩ := ref_symbol_diff Sw CD CW CE hCD hCW.le (by positivity)
   refine ⟨max (max c₁ c₂) (max 32768 64), (Cm + Cr) / (2 * Real.pi) + 1,
     le_max_of_le_right (le_max_right _ _), by positivity, fun {c ξ} hc hξ hS => ?_⟩
   have hcc1 : c₁ ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans hc
@@ -151,15 +237,15 @@ private lemma wg1PartA_win_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : �
   set S : ℝ := hbS c ξ
   have hL : Real.log (Real.pi ^ 2 * ξ) = Real.pi ^ 2 * ς ^ 2 * S := hb_L_eq hc0
   have hpi : 9 < Real.pi ^ 2 := by nlinarith [Real.pi_gt_three]
-  set Sy : ℂ → ℂ := fun w => wg1PartA ε c ((ς : ℂ) * w)
+  set Sy : ℂ → ℂ := fun w => A c ((ς : ℂ) * w)
   have hSyb : ∀ w : ℂ, 0 ≤ w.re → w.re ≤ 1 → ‖Sy w‖ ≤ CW * (1 + |w.im|) ^ (-(5 / 2 : ℝ)) :=
     fun w h0 h1 => hSy hcc1 w h0 h1
   have hlin : Differentiable ℂ (fun w : ℂ => (ς : ℂ) * w) := (differentiable_const _).mul differentiable_id
   have hSyc : ContinuousOn Sy {w : ℂ | 0 ≤ w.re ∧ w.re ≤ 1} :=
-    (wg1PartA_continuousOn hc0).comp hlin.continuous.continuousOn fun w hw => by
+    (hcont hc0).comp hlin.continuous.continuousOn fun w hw => by
       simp only [Set.mem_ofPred_eq, re_mul_real]; constructor <;> nlinarith [hw.1, hw.2]
   have hSyd : DifferentiableOn ℂ Sy {w : ℂ | 0 < w.re ∧ w.re < 1} :=
-    (wg1PartA_differentiableOn hc0).comp hlin.differentiableOn fun w hw => by
+    (hdiffble hc0).comp hlin.differentiableOn fun w hw => by
       simp only [Set.mem_ofPred_eq, re_mul_real]; constructor <;> nlinarith [hw.1, hw.2]
   obtain ⟨hKc, hKd, hKb⟩ := K0_kernel_props (c := c) (S := S) hς hcube hς2 hξ hL
   set BK : ℝ := 2 * Real.exp (1 + Real.pi ^ 2 * |S|)
@@ -224,53 +310,8 @@ private lemma wg1PartA_win_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : �
         exact mul_le_mul (hRb w h0 h1) (hexpb w h0 h1) (norm_nonneg _) (Real.exp_pos _).le
   have hm1 := hmain (fun {w} => hSyb w) hς hcube hς1 hξ hL hS
   have hd_sym : ∀ v : ℝ, ς * (1 + |v|) ≤ 1 / 4 →
-      ‖Sy ((1 : ℂ) + (v : ℂ) * Complex.I) - Ey ((1 : ℂ) + (v : ℂ) * Complex.I)‖ ≤ (4 * Cq * CT) * ς ^ 2 := fun v hv => by
-    set w : ℂ := (1 : ℂ) + (v : ℂ) * Complex.I
-    have hwn : ‖w‖ ≤ 1 + |v| := by
-      calc ‖(1 : ℂ) + (v : ℂ) * Complex.I‖ ≤ ‖(1 : ℂ)‖ + ‖(v : ℂ) * Complex.I‖ := norm_add_le _ _
-        _ = 1 + |v| := by simp
-    have hζn : ‖(ς : ℂ) * w‖ ≤ 1 / 4 := by
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hς]
-      exact (mul_le_mul_of_nonneg_left hwn hς.le).trans hv
-    have hqe := hQ c 0 hcc2 le_rfl zero_le_one ((ς : ℂ) * w) hζn
-    have hc23 : c ^ (-(2 / 3 : ℝ)) = ς ^ 2 := by
-      dsimp only [ς, liftEps]; rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
-    rw [hc23] at hqe
-    have hςn2 : ς ^ 2 * ‖(ς : ℂ) * w‖ + ‖(ς : ℂ) * w‖ ^ 2 ≤ 2 * ς ^ 2 * (1 + |v|) ^ 2 := by
-      have hzw : ‖(ς : ℂ) * w‖ ≤ ς * (1 + |v|) := by
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hς]; exact mul_le_mul_of_nonneg_left hwn hς.le
-      have h1v : 1 ≤ 1 + |v| := le_add_of_nonneg_right (abs_nonneg v)
-      have hς01 : ς ≤ 1 := by linarith
-      calc ς ^ 2 * ‖(ς : ℂ) * w‖ + ‖(ς : ℂ) * w‖ ^ 2
-          ≤ ς ^ 2 * (ς * (1 + |v|)) + (ς * (1 + |v|)) ^ 2 :=
-            add_le_add (mul_le_mul_of_nonneg_left hzw (sq_nonneg _)) (pow_le_pow_left₀ (norm_nonneg _) hzw 2)
-        _ ≤ ς ^ 2 * (1 * (1 + |v|) ^ 2) + ς ^ 2 * (1 + |v|) ^ 2 := by
-            have h2a : ς * (1 + |v|) ≤ 1 * (1 + |v|) ^ 2 := by nlinarith [h1v]
-            rw [mul_pow]
-            exact add_le_add (mul_le_mul_of_nonneg_left h2a (sq_nonneg _)) le_rfl
-        _ = 2 * ς ^ 2 * (1 + |v|) ^ 2 := by ring
-    have hwre : w.re = 1 := by simp [w]
-    have hwim : w.im = v := by simp [w]
-    have hG1w := hG1_unif w (by rw [hwre]; norm_num)
-    rw [hwim] at hG1w
-    have hdiff_eq : Sy w - Ey w =
-        (seedQ ε 0 c ((ς : ℂ) * w) - Complex.exp (-((lam : ℝ) : ℂ) * ((ς : ℂ) * w))) * ctTg1 ((ceCs : ℂ) * w) := by
-      dsimp only [Sy, Ey]; unfold wg1PartA seedQ
-      have hsc : (seedScale c : ℂ) * ((ς : ℂ) * w) = (ceCs : ℂ) * w := by
-        rw [← mul_assoc, ← Complex.ofReal_mul, seedScale_mul_liftEps hc0]
-      have hζ_cl : (ς : ℂ) * w ∈ closedStrip := by
-        refine ⟨?_, ?_⟩ <;> rw [re_mul_real, hwre, mul_one] <;> linarith
-      have hζ_ball : (ς : ℂ) * w ∈ ball (0 : ℂ) (1 / 2) := by
-        rw [mem_ball_zero_iff]; linarith
-      rw [hsc, outerHbar_eq_H0 hζ_cl hζ_ball]; ring
-    rw [hdiff_eq, norm_mul]
-    have hsq := sq_mul_neg_rpow_le (show (1 : ℝ) ≤ 1 + |v| by linarith [abs_nonneg v])
-    calc ‖seedQ ε 0 c ((ς : ℂ) * w) - Complex.exp (-((lam : ℝ) : ℂ) * ((ς : ℂ) * w))‖ * ‖ctTg1 ((ceCs : ℂ) * w)‖
-        ≤ (Cq * (2 * ς ^ 2 * (1 + |v|) ^ 2)) * (2 * CT * (1 + |v|) ^ (-(5 / 2 : ℝ))) :=
-          mul_le_mul (hqe.trans (mul_le_mul_of_nonneg_left hςn2 hCq)) hG1w (norm_nonneg _) (by positivity)
-      _ = (4 * Cq * CT) * ς ^ 2 * ((1 + |v|) ^ 2 * (1 + |v|) ^ (-(5 / 2 : ℝ))) := by ring
-      _ ≤ (4 * Cq * CT) * ς ^ 2 * 1 := by gcongr
-      _ = (4 * Cq * CT) * ς ^ 2 := mul_one _
+      ‖Sy ((1 : ℂ) + (v : ℂ) * Complex.I) - Ey ((1 : ℂ) + (v : ℂ) * Complex.I)‖ ≤ CD * ς ^ 2 :=
+    fun v hv => hdiff0 hcc2 v hv
   have hr1 := href hς hς1 hS
     (fun v => by simpa using hSyb ((1 : ℂ) + (v : ℂ) * Complex.I) (by simp) (by simp))
     (fun v => by simpa using hEyb ((1 : ℂ) + (v : ℂ) * Complex.I) (by simp) (by simp)) hd_sym
@@ -308,10 +349,10 @@ private lemma wg1PartA_win_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : �
             ((ceG1 (Special.airyZero 1) (-(ceBeta1 * S) + ceBeta1 * (θ / Real.pi ^ 2) * ς) : ℝ) : ℂ)) := h1
       _ = _ := by push_cast; field_simp [hξ0]
   have hH_eq : ((c ^ (1 / 3 : ℝ) / (2 * Real.pi) : ℝ) : ℂ) *
-      ∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ * wg1PartA ε c ((τ : ℂ) * Complex.I) =
+      ∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ * A c ((τ : ℂ) * Complex.I) =
       ((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ v : ℝ, mellinK0 c ((ς : ℂ) * ((1 : ℂ) + (v : ℂ) * Complex.I)) ξ * Sy ((1 : ℂ) + (v : ℂ) * Complex.I) := by
     rw [shA]
-    set g : ℝ → ℂ := fun τ => mellinK0 c ((τ : ℂ) * Complex.I) ξ * wg1PartA ε c ((τ : ℂ) * Complex.I)
+    set g : ℝ → ℂ := fun τ => mellinK0 c ((τ : ℂ) * Complex.I) ξ * A c ((τ : ℂ) * Complex.I)
     have h1 := MeasureTheory.Measure.integral_comp_mul_left g ς
     have h2 : ∫ v : ℝ, mellinK0 c ((ς : ℂ) * ((v : ℂ) * Complex.I)) ξ * Sy ((v : ℂ) * Complex.I) =
         ∫ v : ℝ, g (ς * v) := by
@@ -325,7 +366,7 @@ private lemma wg1PartA_win_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : �
       ((ceK / ceCs * ceG1 (Special.airyZero 1) (-(ceBeta1 * S) + ceBeta1 * (θ / Real.pi ^ 2) * ς) : ℝ) : ℂ) := by
     rw [hshR]; exact href_val
   have hCdiff : ‖((c ^ (1 / 3 : ℝ) / (2 * Real.pi) : ℝ) : ℂ) *
-      (∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ * wg1PartA ε c ((τ : ℂ) * Complex.I)) -
+      (∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ * A c ((τ : ℂ) * Complex.I)) -
       ((ceK / ceCs * ceG1 (Special.airyZero 1) (-(ceBeta1 * S) + ceBeta1 * (θ / Real.pi ^ 2) * ς) : ℝ) : ℂ)‖ ≤
       ((Cm + Cr) / (2 * Real.pi)) * ς ^ 2 := by
     rw [hH_eq, ← href_val', ← mul_sub, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs,
@@ -374,10 +415,10 @@ private lemma wg1PartA_win_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : �
     calc (2 * Real.pi)⁻¹ * ‖_‖ ≤ (2 * Real.pi)⁻¹ * (‖_‖ + ‖_‖) := mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)
       _ ≤ (2 * Real.pi)⁻¹ * (Cm * ς ^ 2 + Cr * ς ^ 2) := by gcongr
       _ = ((Cm + Cr) / (2 * Real.pi)) * ς ^ 2 := by ring
-  have hre : |normDensity (wg1PartA ε c) c ξ - ceK / ceCs * ceG1 (Special.airyZero 1)
+  have hre : |normDensity (A c) c ξ - ceK / ceCs * ceG1 (Special.airyZero 1)
       (-(ceBeta1 * S) + ceBeta1 * (θ / Real.pi ^ 2) * ς)| ≤ ((Cm + Cr) / (2 * Real.pi)) * ς ^ 2 := by
-    have heq_nd : normDensity (wg1PartA ε c) c ξ =
-        (((c ^ (1 / 3 : ℝ) / (2 * Real.pi) : ℝ) : ℂ) * ∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ * wg1PartA ε c ((τ : ℂ) * Complex.I)).re := by
+    have heq_nd : normDensity (A c) c ξ =
+        (((c ^ (1 / 3 : ℝ) / (2 * Real.pi) : ℝ) : ℂ) * ∫ τ : ℝ, mellinK0 c ((τ : ℂ) * Complex.I) ξ * A c ((τ : ℂ) * Complex.I)).re := by
       unfold normDensity; rw [Complex.re_ofReal_mul]
     rw [heq_nd, ← Complex.ofReal_re (ceK / ceCs * ceG1 (Special.airyZero 1) (-(ceBeta1 * S) + ceBeta1 * (θ / Real.pi ^ 2) * ς)),
       ← Complex.sub_re]
@@ -386,6 +427,20 @@ private lemma wg1PartA_win_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : �
     dsimp only [ς, liftEps]; rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   rw [← hc23]
   exact hre.trans (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _))
+
+
+private lemma wg1PartA_win_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (Sw : ℝ) :
+    ∃ c₀ C : ℝ, 64 ≤ c₀ ∧ 0 < C ∧ ∀ {c ξ : ℝ}, c₀ ≤ c → 0 < ξ → |hbS c ξ| ≤ Sw →
+      |normDensity (wg1PartA ε c) c ξ -
+          ceK / ceCs * ceG1 (Special.airyZero 1)
+            (-(ceBeta1 * hbS c ξ) + ceBeta1 * (deriv (outerTheta ε) 0 / Real.pi ^ 2) * liftEps c)| ≤
+        C * c ^ (-(2 / 3 : ℝ)) := by
+  have hθ : seedLam ε - 1 / 2 = deriv (outerTheta ε) 0 := by unfold seedLam; ring
+  have := normDensity_window_of_symbol (wg1PartA ε) (seedLam ε) Sw (wg1PartA_sy_bound ε)
+    (fun {c} hc => wg1PartA_continuousOn hc |>.mono fun ζ hζ => hζ)
+    (fun {c} hc => wg1PartA_differentiableOn hc) (wg1PartA_diff_sym hε)
+  rwa [hθ] at this
+
 
 /-- **`(fct:hg1-win)`**: fixed Airy window expansion of `normDensity (ctWg1 ε c) c ξ` on `|hbS c ξ| ≤ Sw`. -/
 theorem ctWg1_win_bound (Sw : ℝ) :

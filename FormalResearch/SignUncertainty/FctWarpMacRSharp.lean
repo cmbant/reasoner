@@ -28,23 +28,23 @@ open FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctMo
 namespace FormalResearch.SignUncertainty
 
 /-- **Exact derivatives of `R`**: `R^{(j)} = m^{(j)} + c⁻¹ θ_ε^{(j+1)} - c⁻¹ ϑ_D^{(j+1)}` on `t > 0`. -/
-lemma iteratedDeriv_farR_eq {K4 ε c α : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc : 16 ≤ c)
-    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
+lemma iteratedDeriv_farR_eq (kind : StripKernelChoice) {K4 ε c α : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc : 16 ≤ c)
+    (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose)
     (hK4τ : K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1) (hα : |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2)
     (j : ℕ) {t : ℝ} (ht : 0 < t) :
-    iteratedDeriv j (farR K4 ε c α) t = iteratedDeriv j uctM t +
+    iteratedDeriv j (farRK kind K4 ε c α) t = iteratedDeriv j uctM t +
       c⁻¹ * iteratedDeriv (j + 1) (outerTheta ε) t -
-        c⁻¹ * iteratedDeriv (j + 1) (fctThetaD (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))))) t := by
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos 0
+        c⁻¹ * iteratedDeriv (j + 1) (fctThetaD (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))))) t := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_posK kind 0
   have hc1 : 1 ≤ c := by linarith only [hc]
   obtain ⟨_, hth_cd, _, _, _⟩ := hv_th hK4 hc1 hτD hK4τ hα
-  set v := vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) with hvdef
+  set v := vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) with hvdef
   have hϑ_cd : ContDiff ℝ ∞ (fctThetaD v) := hth_cd
   have hθ_cd : ContDiff ℝ ∞ (outerTheta ε) := (contDiff_outerTheta ε).of_le le_top
   have hdθ_cd : ContDiff ℝ ∞ (deriv (outerTheta ε)) := (contDiff_infty_iff_deriv.mp hθ_cd).2
   have hdϑ_cd : ContDiff ℝ ∞ (deriv (fctThetaD v)) := (contDiff_infty_iff_deriv.mp hϑ_cd).2
   have hm_cd : ContDiffOn ℝ ∞ uctM (Ioi 0) := CtMDeriv.contDiffOn_hankelEdgeM
-  have hR_eq : farR K4 ε c α = (uctM + fun t => c⁻¹ * deriv (outerTheta ε) t) -
+  have hR_eq : farRK kind K4 ε c α = (uctM + fun t => c⁻¹ * deriv (outerTheta ε) t) -
       fun t => c⁻¹ * deriv (fctThetaD v) t := rfl
   have hcdm : ContDiffAt ℝ j uctM t := (hm_cd.contDiffAt (isOpen_Ioi.mem_nhds ht)).of_le
     (WithTop.coe_le_coe.mpr le_top)
@@ -57,13 +57,13 @@ lemma iteratedDeriv_farR_eq {K4 ε c α : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 �
     iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field, ← iteratedDeriv_succ', ← iteratedDeriv_succ']
 
 /-- **The sharp error of `R`** (see the module docstring). -/
-lemma farR_err_sharp : ∃ D : ℕ → ℝ, (∀ k, 0 ≤ D k) ∧ ∀ {K4 ε c α : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → 16 ≤ c →
-    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma farR_err_sharp (kind : StripKernelChoice) : ∃ D : ℕ → ℝ, (∀ k, 0 ≤ D k) ∧ ∀ {K4 ε c α : ℝ}, 1 ≤ K4 → (ε = 1 ∨ ε = -1) → 16 ≤ c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
     ∀ j : ℕ, ∀ t : ℝ, 0 < t →
-      |iteratedDeriv j (farR K4 ε c α) t - iteratedDeriv j uctM t| ≤
+      |iteratedDeriv j (farRK kind K4 ε c α) t - iteratedDeriv j uctM t| ≤
         D j * (1 + K4) * ((c ^ (-(1 / 4 : ℝ))) ^ 4 + (c ^ (-(1 / 4 : ℝ))) ^ 6 * (t ^ (j + 1))⁻¹) := by
-  obtain ⟨M, hM0, hM⟩ := thetaD_sharp_cinv
+  obtain ⟨M, hM0, hM⟩ := thetaD_sharp_cinv kind
   have hθ : ∀ n : ℕ, ∃ Cθ : ℕ → ℝ, (∀ k, 0 ≤ Cθ k) ∧
       ∀ k, 1 ≤ k → k ≤ n → ∀ ε : ℝ, (ε = 1 ∨ ε = -1) → ∀ τ : ℝ, |iteratedDeriv k (outerTheta ε) τ| ≤ Cθ k :=
     fun n => farTheta_deriv_bounds n
@@ -80,19 +80,19 @@ lemma farR_err_sharp : ∃ D : ℕ → ℝ, (∀ k, 0 ≤ D k) ∧ ∀ {K4 ε c 
   have hα2 : |α| ≤ 2 * τ₁ ^ 2 := by
     have : 0 ≤ τ₁ ^ 2 := sq_nonneg _
     linarith only [hα, this]
-  rw [iteratedDeriv_farR_eq hK4 hε hc hτD hK4τ hα2 j ht]
+  rw [iteratedDeriv_farR_eq kind hK4 hε hc hτD hK4τ hα2 j ht]
   have b1 := hCθ (j + 1) (j + 1) (by omega) le_rfl ε hε t
   have b2 := hM hK4 hc0 hτD hK4τ hα (j + 1) t ht
   have hK4nn : 0 ≤ K4 := by linarith only [hK4]
   have e1 : c⁻¹ * |iteratedDeriv (j + 1) (outerTheta ε) t| ≤ τ₁ ^ 4 * Cθ (j + 1) (j + 1) := by
     rw [hcinv]; exact mul_le_mul_of_nonneg_left b1 (by positivity)
   have e0 : iteratedDeriv j uctM t + c⁻¹ * iteratedDeriv (j + 1) (outerTheta ε) t -
-      c⁻¹ * iteratedDeriv (j + 1) (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) t -
+      c⁻¹ * iteratedDeriv (j + 1) (fctThetaD (vTotal kind K4 c α τ₁)) t -
         iteratedDeriv j uctM t = c⁻¹ * iteratedDeriv (j + 1) (outerTheta ε) t -
-      c⁻¹ * iteratedDeriv (j + 1) (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) t := by ring
+      c⁻¹ * iteratedDeriv (j + 1) (fctThetaD (vTotal kind K4 c α τ₁)) t := by ring
   rw [e0]
   have a1 := abs_sub (c⁻¹ * iteratedDeriv (j + 1) (outerTheta ε) t)
-    (c⁻¹ * iteratedDeriv (j + 1) (fctThetaD (vTotal StripKernelChoice.star K4 c α τ₁)) t)
+    (c⁻¹ * iteratedDeriv (j + 1) (fctThetaD (vTotal kind K4 c α τ₁)) t)
   rw [abs_mul, abs_mul, abs_of_pos (inv_pos.mpr hc0)] at a1
   have hCθ0' := hCθ0 (j + 1) (j + 1)
   have hMj := hM0 (j + 1)

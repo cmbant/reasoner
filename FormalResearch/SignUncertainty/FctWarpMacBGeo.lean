@@ -52,13 +52,13 @@ lemma iteratedDeriv_uctM_le : ∃ A : ℕ → ℝ, (∀ k, 0 ≤ A k) ∧
   simpa [div_eq_mul_inv] using this
 
 /-- **Error of `R` against `m` on the saddle range.** -/
-lemma R_err_window {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
+lemma R_err_window (kind : StripKernelChoice) {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     ∃ Ke : ℝ, 0 ≤ Ke ∧ ∀ {ε c α : ℝ}, (ε = 1 ∨ ε = -1) → 16 ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
       ∀ j : ℕ, 1 ≤ j → j ≤ 3 → ∀ t : ℝ, τa / 2 ≤ t → t ≤ 4 * c ^ (1 / 4 : ℝ) →
-        |iteratedDeriv j (farR K4 ε c α) t - iteratedDeriv j uctM t| ≤ Ke * c ^ (-(1 / 4 : ℝ)) / t ^ j := by
-  obtain ⟨D, hD0, hD⟩ := farR_err_sharp
+        |iteratedDeriv j (farRK kind K4 ε c α) t - iteratedDeriv j uctM t| ≤ Ke * c ^ (-(1 / 4 : ℝ)) / t ^ j := by
+  obtain ⟨D, hD0, hD⟩ := farR_err_sharp kind
   refine ⟨(D 1 + D 2 + D 3) * (1 + K4) * (64 + 2 / τa), by
     have := hD0 1; have := hD0 2; have := hD0 3
     positivity, ?_⟩
@@ -127,15 +127,15 @@ lemma R_err_window {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     _ = (D 1 + D 2 + D 3) * (1 + K4) * (64 + 2 / τa) * X⁻¹ / t ^ j := by ring
 
 /-- **Derivative bounds of `R` on the saddle range** (see the module docstring). -/
-theorem R_window {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
+theorem R_window (kind : StripKernelChoice) {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     ∃ q K2 K3 c₀ : ℝ, 0 < q ∧ 0 ≤ K2 ∧ 0 ≤ K3 ∧ 16 ≤ c₀ ∧
       ∀ {ε c α : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-        c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+        c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
         ∀ t : ℝ, τa / 2 ≤ t → t ≤ 4 * c ^ (1 / 4 : ℝ) →
-          q / t ≤ iteratedDeriv 1 (farR K4 ε c α) t ∧ iteratedDeriv 1 (farR K4 ε c α) t ≤ 2 / t ∧
-          |iteratedDeriv 2 (farR K4 ε c α) t| ≤ K2 / t ^ 2 ∧ |iteratedDeriv 3 (farR K4 ε c α) t| ≤ K3 / t ^ 3 := by
-  obtain ⟨Ke, hKe0, hKe⟩ := R_err_window hτa hK4
+          q / t ≤ iteratedDeriv 1 (farRK kind K4 ε c α) t ∧ iteratedDeriv 1 (farRK kind K4 ε c α) t ≤ 2 / t ∧
+          |iteratedDeriv 2 (farRK kind K4 ε c α) t| ≤ K2 / t ^ 2 ∧ |iteratedDeriv 3 (farRK kind K4 ε c α) t| ≤ K3 / t ^ 3 := by
+  obtain ⟨Ke, hKe0, hKe⟩ := R_err_window kind hτa hK4
   obtain ⟨A, hA0, hA⟩ := iteratedDeriv_uctM_le
   set q0 : ℝ := (τa / 2) ^ 2 / (1 + (τa / 2) ^ 2) with hq0
   have hq0pos : 0 < q0 := by positivity
@@ -151,7 +151,7 @@ theorem R_window {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
   have ht0 : 0 < t := lt_of_lt_of_le (by positivity) ht
   have hτ₁0 : 0 < c ^ (-(1 / 4 : ℝ)) := Real.rpow_pos_of_pos hc0 _
   have herr : ∀ j : ℕ, 1 ≤ j → j ≤ 3 →
-      |iteratedDeriv j (farR K4 ε c α) t - iteratedDeriv j uctM t| ≤ q0 / 2 / t ^ j := by
+      |iteratedDeriv j (farRK kind K4 ε c α) t - iteratedDeriv j uctM t| ≤ q0 / 2 / t ^ j := by
     intro j hj1 hj3
     refine (hKe hε hc16 hτD hK4τ hα j hj1 hj3 t ht ht4).trans ?_
     have htj : 0 < t ^ j := pow_pos ht0 j
@@ -185,24 +185,24 @@ theorem R_window {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     rw [div_le_div_iff_of_pos_right ht0]
     linarith only [hq1le]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · have : q0 / t - q0 / 2 / t ≤ deriv (farR K4 ε c α) t := by linarith only [hd1.1, hm1']
+  · have : q0 / t - q0 / 2 / t ≤ deriv (farRK kind K4 ε c α) t := by linarith only [hd1.1, hm1']
     have e : q0 / t - q0 / 2 / t = q0 / 2 / t := by ring
     linarith only [this, e]
-  · have : deriv (farR K4 ε c α) t ≤ 1 / t + q0 / 2 / t := by linarith only [hd1.2, hm1]
+  · have : deriv (farRK kind K4 ε c α) t ≤ 1 / t + q0 / 2 / t := by linarith only [hd1.2, hm1]
     have e : 1 / t + q0 / 2 / t ≤ 2 / t := by
       have : q0 / 2 / t ≤ 1 / t := hq3
       have e2 : 2 / t = 1 / t + 1 / t := by ring
       linarith only [this, e2]
     linarith only [this, e]
   · have hm2 := hA 2 t (by norm_num) ht0
-    have hab := abs_sub_abs_le_abs_sub (iteratedDeriv 2 (farR K4 ε c α) t) (iteratedDeriv 2 uctM t)
+    have hab := abs_sub_abs_le_abs_sub (iteratedDeriv 2 (farRK kind K4 ε c α) t) (iteratedDeriv 2 uctM t)
     have hq1 : q0 / 2 / t ^ 2 ≤ 1 / t ^ 2 := by
       rw [div_le_div_iff_of_pos_right (pow_pos ht0 2)]
       linarith only [hq1le]
     have : (A 2 + 1) / t ^ 2 = A 2 / t ^ 2 + 1 / t ^ 2 := by ring
     linarith only [hab, h2, hm2, hq1, this]
   · have hm3 := hA 3 t (by norm_num) ht0
-    have hab := abs_sub_abs_le_abs_sub (iteratedDeriv 3 (farR K4 ε c α) t) (iteratedDeriv 3 uctM t)
+    have hab := abs_sub_abs_le_abs_sub (iteratedDeriv 3 (farRK kind K4 ε c α) t) (iteratedDeriv 3 uctM t)
     have hq1 : q0 / 2 / t ^ 3 ≤ 1 / t ^ 3 := by
       rw [div_le_div_iff_of_pos_right (pow_pos ht0 3)]
       linarith only [hq1le]
@@ -210,21 +210,21 @@ theorem R_window {τa : ℝ} (hτa : 0 < τa) {K4 : ℝ} (hK4 : 1 ≤ K4) :
     linarith only [hab, h3, hm3, hq1, this]
 
 /-- Bundled hypotheses on the zero pair data. -/
-structure Zp (K4 ε c α : ℝ) : Prop where
+structure Zp (kind : StripKernelChoice) (K4 ε c α : ℝ) : Prop where
   hK4 : 1 ≤ K4
   hε : ε = 1 ∨ ε = -1
   hc : 16 ≤ c
-  hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose
+  hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose
   hK4τ : K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1
   hα : |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2
 
 /-- **Global derivative bounds of `R`**: `|R^{(i)}(t)| ≤ K_g edgeW(t)^{-i}` for `1 ≤ i ≤ n`, `t > 0`. -/
-theorem R_glob (n : ℕ) {K4 : ℝ} (hK4 : 1 ≤ K4) :
-    ∃ Kg c₀ : ℝ, 0 ≤ Kg ∧ 16 ≤ c₀ ∧ ∀ {ε c α : ℝ}, Zp K4 ε c α → c₀ ≤ c →
+theorem R_glob (kind : StripKernelChoice) (n : ℕ) {K4 : ℝ} (hK4 : 1 ≤ K4) :
+    ∃ Kg c₀ : ℝ, 0 ≤ Kg ∧ 16 ≤ c₀ ∧ ∀ {ε c α : ℝ}, Zp kind K4 ε c α → c₀ ≤ c →
       ∀ i : ℕ, 1 ≤ i → i ≤ n → ∀ t : ℝ, 0 < t →
-        |iteratedDeriv i (farR K4 ε c α) t| ≤ Kg * edgeW t ^ (-(i : ℤ)) := by
-  obtain ⟨KR, D, c₁, hKR0, hD0, hc₁, hrel⟩ := farR_rel_bounds n
-  obtain ⟨D', hD'0, hD'⟩ := farR_err_sharp
+        |iteratedDeriv i (farRK kind K4 ε c α) t| ≤ Kg * edgeW t ^ (-(i : ℤ)) := by
+  obtain ⟨KR, D, c₁, hKR0, hD0, hc₁, hrel⟩ := farR_rel_bounds kind n
+  obtain ⟨D', hD'0, hD'⟩ := farR_err_sharp kind
   obtain ⟨A, hA0, hA⟩ := iteratedDeriv_uctM_le
   set f : ℕ → ℝ := fun i => 3 * KR i + A i + 2 * D' i * (1 + K4) with hf
   have hf0 : ∀ i, 0 ≤ f i := fun i => by
@@ -276,12 +276,12 @@ theorem R_glob (n : ℕ) {K4 : ℝ} (hK4 : 1 ≤ K4) :
       calc τ₁ ^ 6 * (t ^ (i + 1))⁻¹ ≤ 1 * 1 :=
             mul_le_mul (pow_le_one₀ hτ₁.le hτ₁1) this (by positivity) zero_le_one
         _ = 1 := one_mul 1
-    have herr2 : |iteratedDeriv i (farR K4 ε c α) t - iteratedDeriv i uctM t| ≤ 2 * D' i * (1 + K4) := by
+    have herr2 : |iteratedDeriv i (farRK kind K4 ε c α) t - iteratedDeriv i uctM t| ≤ 2 * D' i * (1 + K4) := by
       refine herr.trans ?_
       have := hD'0 i
       have h0 : 0 ≤ D' i * (1 + K4) := by positivity
       nlinarith only [h0, hτ4, hτ6]
-    have hab := abs_sub_abs_le_abs_sub (iteratedDeriv i (farR K4 ε c α) t) (iteratedDeriv i uctM t)
+    have hab := abs_sub_abs_le_abs_sub (iteratedDeriv i (farRK kind K4 ε c α) t) (iteratedDeriv i uctM t)
     have : f i = 3 * KR i + A i + 2 * D' i * (1 + K4) := rfl
     have := hKR0 i
     linarith only [hab, herr2, hm, hmi, hsum, this, ‹f i = 3 * KR i + A i + 2 * D' i * (1 + K4)›]

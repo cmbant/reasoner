@@ -6,6 +6,7 @@ module
 
 public import FormalResearch.SignUncertainty.FctWarpMacAmpB
 public import FormalResearch.SignUncertainty.FctWarpMacAmpA
+public import FormalResearch.SignUncertainty.FctWarpMacKindRho
 public import FormalResearch.SignUncertainty.FctSymExpm1
 public import FormalResearch.SignUncertainty.FctPhiKillSymbol
 
@@ -29,18 +30,20 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.Fct
 
 namespace FormalResearch.SignUncertainty
 
-/-- The exponent `X = Re binetDiff c (it) + v(t)` of the real amplitude factor. -/
-noncomputable def ampX (K4 c α t : ℝ) : ℝ :=
-  (binetDiff c (Complex.I * (t : ℂ))).re + vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) t
+/-- The exponent `X = Re binetDiff c (it) + v(t)` of the real amplitude factor, for the kernel `kind`. -/
+noncomputable def ampXK (kind : StripKernelChoice) (K4 c α t : ℝ) : ℝ :=
+  (binetDiff c (Complex.I * (t : ℂ))).re + vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) t
 
-/-- The relative deviation of the real amplitude factor from its endpoint value. -/
-noncomputable def ampPsi (K4 c α t : ℝ) : ℝ := warpG t / (π ^ 2 / 12) * Real.exp (ampX K4 c α t) - 1
+/-- The relative deviation of the real amplitude factor from its endpoint value
+(`warpGK kind = warpG` for `.star`, `warpG · ρ_CE` for `.ce`). -/
+noncomputable def ampPsi (kind : StripKernelChoice) (K4 c α t : ℝ) : ℝ :=
+  warpGK kind t / (π ^ 2 / 12) * Real.exp (ampXK kind K4 c α t) - 1
 
 /-- `Re binetDiff c (it) ∈ SymW (0, 1/8] (c⁻¹)`. -/
-lemma binetRe_symW {c : ℝ} (hc : 1 ≤ c) :
+lemma binetRe_symW (kind : StripKernelChoice) {c : ℝ} (hc : 1 ≤ c) :
     SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => c⁻¹) (fun r => (r.factorial : ℝ) / 12)
       (fun t => (binetDiff c (Complex.I * (t : ℂ))).re) := by
-  obtain ⟨hcd, h0, hk⟩ := binetImag_sharp hc
+  obtain ⟨hcd, h0, hk⟩ := binetImag_sharp kind hc
   have hc0 : 0 < c := by linarith
   have hcd' : ContDiff ℝ ∞ (fun t : ℝ => binetDiff c (Complex.I * (t : ℂ))) := hcd.of_le le_top
   refine ⟨fun x hx => hx.1, ⟨univ, isOpen_univ, subset_univ _,
@@ -65,12 +68,12 @@ lemma binetRe_symW {c : ℝ} (hc : 1 ≤ c) :
           mul_le_mul_of_nonneg_left hxr (by positivity)
 
 /-- `X ∈ SymW (0, 1/8] (τ₁² + c⁻¹)`. -/
-lemma ampX_symW : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
-    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+lemma ampXK_symW (kind : StripKernelChoice) [KernelBandFacts kind] : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16 ≤ c₀ ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
+    c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
     K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
-    SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹) K (ampX K4 c α) := by
-  obtain ⟨Mv, hMv0, hMv⟩ := v_sharp
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos 0
+    SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹) K (ampXK kind K4 c α) := by
+  obtain ⟨Mv, hMv0, hMv⟩ := v_sharp kind
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_posK kind 0
   refine ⟨fun r => (r.factorial : ℝ) / 12 + Mv r, fun r => add_nonneg (by positivity) (hMv0 r), 16, le_rfl, ?_⟩
   intro K4 c α hK4 hc hτD hK4τ hα
   have hc1 : 1 ≤ c := by linarith only [hc]
@@ -80,8 +83,8 @@ lemma ampX_symW : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16
     have : 0 ≤ τ₁ ^ 2 := sq_nonneg _
     linarith only [hα, this]
   obtain ⟨hv_cd, -, -, -, -⟩ := hv_th hK4 hc1 hτD hK4τ hα2
-  have hbin := binetRe_symW hc1
-  have hv : SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => τ₁ ^ 2) Mv (vTotal StripKernelChoice.star K4 c α τ₁) :=
+  have hbin := binetRe_symW kind hc1
+  have hv : SymW (Ioc (0 : ℝ) (1 / 8)) (fun _ => τ₁ ^ 2) Mv (vTotal kind K4 c α τ₁) :=
     ⟨fun x hx => hx.1, ⟨univ, isOpen_univ, subset_univ _, hv_cd.contDiffOn⟩, hMv0,
       fun x _ => by positivity, fun r x hx => by
         exact hMv hK4 hc0 hτD hK4τ hα r x hx.1⟩
@@ -93,17 +96,18 @@ lemma ampX_symW : ∃ K : ℕ → ℝ, (∀ r, 0 ≤ K r) ∧ ∃ c₀ : ℝ, 16
     linarith only [this]) (fun r => le_rfl)
   exact (hbin'.add hv')
 
+set_option maxHeartbeats 800000 in
 /-- **Symbol bounds of the relative real-amplitude deviation on the saddle window** (see the module docstring). -/
-theorem ampPsi_dev : ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 16 ≤ c₀ ∧
+theorem ampPsi_dev (kind : StripKernelChoice) [KernelBandFacts kind] : ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 16 ≤ c₀ ∧
     ∀ {K4 c α s : ℝ}, 1 ≤ K4 → c₀ ≤ c →
-      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
       K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 0 < s → s ≤ 1 / 10 →
-      ContDiffOn ℝ ∞ (ampPsi K4 c α) (Ioo 0 (1 / 4)) ∧
+      ContDiffOn ℝ ∞ (ampPsi kind K4 c α) (Ioo 0 (1 / 4)) ∧
       ∀ j : ℕ, ∀ t ∈ Icc (3 * s / 4) (5 * s / 4),
-        |iteratedDeriv j (ampPsi K4 c α) t| ≤
+        |iteratedDeriv j (ampPsi kind K4 c α) t| ≤
           (s ^ 2 + (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹) * A j * (s ^ j)⁻¹ := by
-  obtain ⟨Kw, hKw⟩ := warpG_sub_symW
-  obtain ⟨KX, hKX0, c₁, hc₁, hX⟩ := ampX_symW
+  obtain ⟨Kw, hKw⟩ := warpGK_sub_symW kind
+  obtain ⟨KX, hKX0, c₁, hc₁, hX⟩ := ampXK_symW kind
   set KE : ℕ → ℝ := compK (KX 0 * Real.exp (KX 0 * 1)) (fun _ => Real.exp (KX 0 * 1) + 1) (fun k => KX (k + 1)) 1 with hKE
   set Kp : ℕ → ℝ := fun r => Kw r + SymW.Kmul Kw KE r + KE r with hKp
   have hKE0 : ∀ r, 0 ≤ KE r := fun r =>
@@ -118,7 +122,7 @@ theorem ampPsi_dev : ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 
   have hc1 : 1 ≤ c := by linarith only [hc, hc₁]
   have hc0 : 0 < c := by linarith only [hc, hc₁]
   set τ₁ := c ^ (-(1 / 4 : ℝ)) with hτ₁def
-  have hτ1 : τ₁ ≤ 1 / 20 := hτD.trans (fct_comp_D_part1 StripKernelChoice.star).choose_spec.2.1
+  have hτ1 : τ₁ ≤ 1 / 20 := hτD.trans (fct_comp_D_part1 kind).choose_spec.2.1
   have hτ₁0 : 0 < τ₁ := Real.rpow_pos_of_pos hc0 _
   have hcinv : c⁻¹ ≤ 1 / 16 := by
     rw [inv_le_comm₀ hc0 (by norm_num)]; linarith only [hc, hc₁]
@@ -150,19 +154,19 @@ theorem ampPsi_dev : ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 
       simp only [hW]
       have : 0 ≤ a * x ^ 2 := by positivity
       linarith only [this]) (fun r => le_rfl))
-  have hXcd : ContDiff ℝ ∞ (ampX K4 c α) := by
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_pos 0
+  have hXcd : ContDiff ℝ ∞ (ampXK kind K4 c α) := by
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hv_th⟩ := vTotal_thetaD_edge_bounds_posK kind 0
     have hα2 : |α| ≤ 2 * τ₁ ^ 2 := by
       have : 0 ≤ τ₁ ^ 2 := sq_nonneg _
       linarith only [hα, this]
     obtain ⟨hv_cd, -, -, -, -⟩ := hv_th hK4 hc1 hτD hK4τ hα2
-    obtain ⟨hbcd, -, -⟩ := binetImag_sharp hc1
+    obtain ⟨hbcd, -, -⟩ := binetImag_sharp kind hc1
     exact (Complex.reCLM.contDiff.comp (hbcd.of_le le_top)).add hv_cd
-  have hψcd : ContDiffOn ℝ ∞ (ampPsi K4 c α) (Ioo 0 (1 / 4)) := by
+  have hψcd : ContDiffOn ℝ ∞ (ampPsi kind K4 c α) (Ioo 0 (1 / 4)) := by
     unfold ampPsi
-    exact (((contDiffOn_warpG.mono (fun x (hx : x ∈ Ioo (0 : ℝ) (1 / 4)) => ⟨by linarith [hx.1], hx.2⟩)).div_const _).mul
+    exact (((contDiffOn_warpGK kind).div_const _).mul
       ((Real.contDiff_exp.comp hXcd).contDiffOn)).sub contDiffOn_const
-  have hψsym : SymW (Ioc (0 : ℝ) (1 / 8)) W Kp (ampPsi K4 c α) := by
+  have hψsym : SymW (Ioc (0 : ℝ) (1 / 8)) W Kp (ampPsi kind K4 c α) := by
     refine hsum.congr (U := univ) isOpen_univ (subset_univ _) (fun x _ => ?_)
     have hg : (π ^ 2 / 12 : ℝ) ≠ 0 := by positivity
     simp only [ampPsi]
@@ -183,7 +187,7 @@ theorem ampPsi_dev : ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 
     exact inv_anti₀ (pow_pos hts _) (pow_le_pow_left₀ hts.le ht.1 j)
   have hKp := hKp0 j
   have hWt0 : 0 ≤ W t := by simp only [hW]; exact add_nonneg (by positivity) hw₀0
-  calc |iteratedDeriv j (ampPsi K4 c α) t| ≤ Kp j * W t * (t ^ j)⁻¹ := hbd
+  calc |iteratedDeriv j (ampPsi kind K4 c α) t| ≤ Kp j * W t * (t ^ j)⁻¹ := hbd
     _ ≤ Kp j * (2 * (s ^ 2 + τ₁ ^ 2 + c⁻¹)) * ((4 / 3) ^ j * (s ^ j)⁻¹) :=
         mul_le_mul (mul_le_mul_of_nonneg_left hWt hKp) hinv (inv_nonneg.mpr (pow_nonneg (by linarith [ht.1]) j))
           (mul_nonneg hKp (by nlinarith only [hw₀0, sq_nonneg s]))

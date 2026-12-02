@@ -47,16 +47,16 @@ lemma rpow_quarter_ge_two {c : ℝ} (hc : 16 ≤ c) : 2 ≤ c ^ (1 / 4 : ℝ) :=
   rw [this]; exact Real.rpow_le_rpow (by norm_num) hc (by norm_num)
 
 /-- **The saddle point and the monotonicity of `R`.** -/
-theorem R_saddle {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {K4 : ℝ} (hK4 : 1 ≤ K4) :
-    ∃ q c₀ : ℝ, 0 < q ∧ 16 ≤ c₀ ∧ ∀ {ε c α L : ℝ}, Zp K4 ε c α → c₀ ≤ c →
-      farR K4 ε c α τa ≤ L → L ≤ 1 / 4 * Real.log c →
-      ∃ s : ℝ, τa ≤ s ∧ s ≤ 2 * c ^ (1 / 4 : ℝ) ∧ farR K4 ε c α s = L ∧
+theorem R_saddle (kind : StripKernelChoice) {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {K4 : ℝ} (hK4 : 1 ≤ K4) :
+    ∃ q c₀ : ℝ, 0 < q ∧ 16 ≤ c₀ ∧ ∀ {ε c α L : ℝ}, Zp kind K4 ε c α → c₀ ≤ c →
+      farRK kind K4 ε c α τa ≤ L → L ≤ 1 / 4 * Real.log c →
+      ∃ s : ℝ, τa ≤ s ∧ s ≤ 2 * c ^ (1 / 4 : ℝ) ∧ farRK kind K4 ε c α s = L ∧
         (∀ x y : ℝ, τa / 2 ≤ x → x ≤ y → y ≤ 4 * c ^ (1 / 4 : ℝ) →
-          q * (y - x) / y ≤ farR K4 ε c α y - farR K4 ε c α x) ∧
-        (∀ y : ℝ, 4 * c ^ (1 / 4 : ℝ) ≤ y → L + 1 / 2 ≤ farR K4 ε c α y) := by
-  obtain ⟨q, K2, K3, c₁, hq, hK2, hK3, hc₁, hwin⟩ := R_window hτa hK4
-  obtain ⟨KR, D, c₂, hKR0, hD0, hc₂, hrel⟩ := farR_rel_bounds 0
-  obtain ⟨Kb, cb, hKb0, hcb, hbd⟩ := farR_bounds 0
+          q * (y - x) / y ≤ farRK kind K4 ε c α y - farRK kind K4 ε c α x) ∧
+        (∀ y : ℝ, 4 * c ^ (1 / 4 : ℝ) ≤ y → L + 1 / 2 ≤ farRK kind K4 ε c α y) := by
+  obtain ⟨q, K2, K3, c₁, hq, hK2, hK3, hc₁, hwin⟩ := R_window kind hτa hK4
+  obtain ⟨KR, D, c₂, hKR0, hD0, hc₂, hrel⟩ := farR_rel_bounds kind 0
+  obtain ⟨Kb, cb, hKb0, hcb, hbd⟩ := farR_boundsK kind 0
   have hη : 0 < 1 / (2 * (D + 1)) := by positivity
   obtain ⟨c₃, hc₃1, hc₃⟩ := FctSym.exists_rpow_neg_le (p := 3 / 4) (η := 1 / (2 * (D + 1))) (by norm_num) hη
   refine ⟨q, max c₁ (max c₂ (max c₃ (max cb 16))), hq, ?_, ?_⟩
@@ -83,18 +83,18 @@ theorem R_saddle {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {K4 : ℝ}
       _ ≤ 1 / 2 := by
           rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
           nlinarith only [hD0]
-  have hRm' : ∀ t : ℝ, 0 < t → |farR K4 ε c α t - uctM t| ≤ 1 / 2 := fun t ht =>
+  have hRm' : ∀ t : ℝ, 0 < t → |farRK kind K4 ε c α t - uctM t| ≤ 1 / 2 := fun t ht =>
     (hRm t ht).trans hDτ
-  have hcont : ContinuousOn (farR K4 ε c α) (Ioi 0) := hRcd.continuousOn
+  have hcont : ContinuousOn (farRK kind K4 ε c α) (Ioi 0) := hRcd.continuousOn
   -- monotonicity
   have hmono : ∀ x y : ℝ, τa / 2 ≤ x → x ≤ y → y ≤ 4 * X →
-      q * (y - x) / y ≤ farR K4 ε c α y - farR K4 ε c α x := by
+      q * (y - x) / y ≤ farRK kind K4 ε c α y - farRK kind K4 ε c α x := by
     intro x y hx hxy hy
     have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx
     rcases hxy.eq_or_lt with rfl | hlt
     · simp
     · have hsub : Icc x y ⊆ Ioi 0 := fun z hz => lt_of_lt_of_le hx0 hz.1
-      obtain ⟨ξ, hξ, hξd⟩ := exists_deriv_eq_slope (farR K4 ε c α) hlt (hcont.mono hsub)
+      obtain ⟨ξ, hξ, hξd⟩ := exists_deriv_eq_slope (farRK kind K4 ε c α) hlt (hcont.mono hsub)
         ((hRcd.differentiableOn (by simp)).mono (fun z hz => lt_of_lt_of_le hx0 hz.1.le))
       have hξ0 : 0 < ξ := lt_trans hx0 hξ.1
       obtain ⟨hlo, -⟩ := hwin hZ.hε (le_trans (le_max_left _ _) hc) hZ.hτD hZ.hK4τ hZ.hα ξ
@@ -102,14 +102,14 @@ theorem R_saddle {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {K4 : ℝ}
       rw [iteratedDeriv_one] at hlo
       have hy0 : 0 < y := lt_of_lt_of_le hx0 hxy
       have h1 : q / y ≤ q / ξ := div_le_div_of_nonneg_left hq.le hξ0 hξ.2.le
-      have h2 : q / y ≤ deriv (farR K4 ε c α) ξ := h1.trans hlo
-      have h3 : deriv (farR K4 ε c α) ξ * (y - x) = farR K4 ε c α y - farR K4 ε c α x := by
+      have h2 : q / y ≤ deriv (farRK kind K4 ε c α) ξ := h1.trans hlo
+      have h3 : deriv (farRK kind K4 ε c α) ξ * (y - x) = farRK kind K4 ε c α y - farRK kind K4 ε c α x := by
         rw [hξd]; field_simp
       calc q * (y - x) / y = q / y * (y - x) := by ring
-        _ ≤ deriv (farR K4 ε c α) ξ * (y - x) := mul_le_mul_of_nonneg_right h2 (by linarith only [hlt])
+        _ ≤ deriv (farRK kind K4 ε c α) ξ * (y - x) := mul_le_mul_of_nonneg_right h2 (by linarith only [hlt])
         _ = _ := h3
   -- the upper end
-  have hRend : L ≤ farR K4 ε c α (2 * X) := by
+  have hRend : L ≤ farRK kind K4 ε c α (2 * X) := by
     have h2X : 0 < 2 * X := by positivity
     have h1 := uctM_ge_log h2X
     have h2 : π * (2 * X) / 2 = π * X := by ring

@@ -24,7 +24,7 @@ Helper module for `FctSplittingPsiFar.lean`. Proves:
 
 open Complex MeasureTheory Set Filter Topology
 open scoped Real ContDiff
-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
+open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
 
 namespace FormalResearch.SignUncertainty
 
@@ -494,16 +494,17 @@ private lemma rpow_neg52_le_eight {τ : ℝ} (hτ : 1 / 2 ≤ τ) : τ ^ (-(5 / 
     norm_num
   linarith
 
-private lemma ctHG_far_EJOn (ε : ℝ) : ∃ M : ℝ, 0 ≤ M ∧
-    EJOn (Ici (1 / 2 : ℝ)) (fun τ : ℝ => ctHG ε ((τ : ℂ) * Complex.I)) 0 10 1 M := by
-  obtain ⟨Mze, hZ⟩ := ejZE ε
-  have hprod : EJ (fun τ : ℝ => ctHG ε ((τ : ℂ) * Complex.I))
+/-- Kind-indexed form of `ctHG_far_EJOn` (star: `ctHG_far_EJOn`). -/
+private lemma ctHG_far_EJOnK (kind : StripKernelChoice) [KernelBandFacts kind] (ε : ℝ) : ∃ M : ℝ, 0 ≤ M ∧
+    EJOn (Ici (1 / 2 : ℝ)) (fun τ : ℝ => (ctHGk kind) ε ((τ : ℂ) * Complex.I)) 0 10 1 M := by
+  obtain ⟨Mze, hZ⟩ := ejZK kind ε
+  have hprod : EJ (fun τ : ℝ => (ctHGk kind) ε ((τ : ℂ) * Complex.I))
       (-(5 / 2 : ℝ)) 10 1 (4 * (4 * Mze * 9) * 9) := by
     have hp := (hZ.mul edgeR_EJ).mul edgeS_EJ
     have heq : (fun τ : ℝ =>
-        uctSeedZ ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)) *
-          edgeR τ * edgeS τ) = fun τ : ℝ => ctHG ε ((τ : ℂ) * Complex.I) :=
-      funext fun τ => (ctHG_edge ε τ).symm
+        ctZK kind ε ((τ : ℂ) * Complex.I) * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)) *
+          edgeR τ * edgeS τ) = fun τ : ℝ => (ctHGk kind) ε ((τ : ℂ) * Complex.I) :=
+      funext fun τ => (ctHGk_edge kind ε τ).symm
     rw [heq] at hp
     exact hp.cast (a' := -(5 / 2 : ℝ)) (b' := 1) (by norm_num) (by norm_num)
   have hM0 : 0 ≤ 4 * (4 * Mze * 9) * 9 := hprod.hM
@@ -549,14 +550,15 @@ private lemma ctHG_far_EJOn (ε : ℝ) : ∃ M : ℝ, 0 ≤ M ∧
         _ = 8 * ejW 0 10 1 2 τ := by unfold ejW; ring
     exact (hprod.b2 τ hτ0).trans ((mul_le_mul_of_nonneg_left hw hM0).trans_eq (by ring))
 
-lemma fctWarpA_far_EJOn {K4 ε c L1 α P : ℝ} (hc : 0 < c) (hP : 0 ≤ P)
-    (hEnv : Env2 (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) (fun _ => P)) :
+/-- Kind-indexed form of `fctWarpA_far_EJOn` (star: `fctWarpA_far_EJOn`). -/
+lemma fctWarpA_far_EJOnK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α P : ℝ} (hc : 0 < c) (hP : 0 ≤ P)
+    (hEnv : Env2 (fun τ : ℝ => (fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I)) (fun _ => P)) :
     ∃ M : ℝ, 0 ≤ M ∧
-      EJOn (Ici (1 / 2 : ℝ)) (fun τ : ℝ => fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) 0 11 1 M := by
+      EJOn (Ici (1 / 2 : ℝ)) (fun τ : ℝ => (fctWarpAK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) 0 11 1 M := by
   obtain ⟨Mg, hMg0, hMg⟩ := stripG_far_EJOn
   have ha : 0 < c ^ (-(1 / 12 : ℝ)) := Real.rpow_pos_of_pos hc _
   obtain ⟨Mpk, hMpk0, hMpk⟩ := phiKill_far_EJOn ha
-  obtain ⟨Mhg, hMhg0, hMhg⟩ := ctHG_far_EJOn ε
+  obtain ⟨Mhg, hMhg0, hMhg⟩ := (ctHG_far_EJOnK kind) ε
   set f1 : ℝ → ℂ := fun τ => stripG ((τ : ℂ) * Complex.I)
   set f2 : ℝ → ℂ := fun τ => (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)
   have hf2 : EJOn (Ici (1 / 2 : ℝ)) f2 0 0 0 (|L1| * Mpk) := by
@@ -609,10 +611,16 @@ lemma fctWarpA_far_EJOn {K4 ε c L1 α P : ℝ} (hc : 0 < c) (hP : 0 ≤ P)
       have h1 : |L1| * Mpk * ejW 0 0 0 2 τ ≤ |L1| * Mpk * ejW 0 1 0 2 τ :=
         mul_le_mul_of_nonneg_left (hejw_le 2 hτ0) (by positivity)
       linarith
-  have hD_ej : EJ (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) 0 0 0 P :=
+  have hD_ej : EJ (fun τ : ℝ => (fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I)) 0 0 0 P :=
     EJ.of_env2 hEnv hP 0 (fun _ => by simp)
   have hA := (hf12.mul hD_ej.to_on).mul hMhg
   refine ⟨4 * (4 * (Mg + |L1| * Mpk) * P) * Mhg, hA.hM, ?_⟩
-  simpa [fctWarpA, f1, f2] using hA.cast (a' := 0) (b' := 1) (by norm_num) (by norm_num)
+  simpa [fctWarpAK, f1, f2] using hA.cast (a' := 0) (b' := 1) (by norm_num) (by norm_num)
+
+lemma fctWarpA_far_EJOn {K4 ε c L1 α P : ℝ} (hc : 0 < c) (hP : 0 ≤ P)
+    (hEnv : Env2 (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) (fun _ => P)) :
+    ∃ M : ℝ, 0 ≤ M ∧
+      EJOn (Ici (1 / 2 : ℝ)) (fun τ : ℝ => fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I)) 0 11 1 M :=
+  fctWarpA_far_EJOnK StripKernelChoice.star hc hP hEnv
 
 end FormalResearch.SignUncertainty
