@@ -1295,7 +1295,7 @@ theorem gw_mesoscopic_taper_osc (prob : FixedWeightProblem) (hw : 1 ≤ prob.w) 
             have hc_pow : c ^ (-2 : ℝ) ≤ c ^ (-(2 / 3 : ℝ)) := Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
             calc |1 - W| * |Real.sin θ|
                 ≤ ((4 / slitA (xiStar + δ_win) ^ 2) * c ^ (-2 : ℝ)) * 1 :=
-                  mul_le_mul (gw_one_sub_lowerWeps_le hc2 hx_mem.1 hx_mem.2) (Real.abs_sin_le_one _)
+                  mul_le_mul (one_sub_lowerWeps_le hc2 hx_mem.1 hx_mem.2) (Real.abs_sin_le_one _)
                     (abs_nonneg _) (by have := slitA_pos (xiStar + δ_win); positivity)
               _ ≤ (4 / slitA (xiStar + δ_win) ^ 2) * c ^ (-(2 / 3 : ℝ)) := by
                   rw [mul_one]; exact mul_le_mul_of_nonneg_left hc_pow (by have := slitA_pos (xiStar + δ_win); positivity)
