@@ -13,8 +13,9 @@ Source: `CFT/modular_bootstrap/paper/constant_term_slit_strip.tex`, Lemmas C10-C
 (`cts:smooth-env`, `cts:tip-shared`, `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`,
 `cts:upper-vac`) and `five_term_roadmap.tex` (`app:gp-assembly`).
 
-`UpperMainInputs src W K G g₁ γ₀` is the list of the open TeX lemmas behind the sharp upper bound, one
-field per TeX statement, over an abstract comb `h₀(c', d, b) = ℰ_δ B_D` (a function of the charge `c'`, the
+`UpperMainInputs src W K G g₁ γ₀` is the list of the TeX lemmas behind the sharp upper bound, one
+field per TeX statement (the record is the interface: at Virasoro its fields are proved and built by
+`UpperFinalUncond.upperAssemblyConclusion`), over an abstract comb `h₀(c', d, b) = ℰ_δ B_D` (a function of the charge `c'`, the
 first-site shift `d` and the strip variable `b`).  The test is the one of `K7`/`FW-M`,
 `g = ½ (u - 𝓗_w u)` with the real radial profile `u(t) = Re h₀(√(3t/c'))` (`upperTest`, using the
 Hankel transform `hankelTransform src.w` of the source), so that `g` is not a free datum.
@@ -33,8 +34,9 @@ depends on `D`; `δ = K_δ c'^{-1} log c'`):
 
 Not fields: Lemmas C10 (1) (`UpperSmoothEnv`), `pm:tip-match` (`UpperTipMatch`), `cts:tip-shared` (b1), (b2), (d)
 (`UpperPairDrift`, `UpperPairGamma`, `UpperTipSharedD`) and the algebraic half of C10 (3) (`UpperDetuning`) are proved
-and used directly by the proofs of the fields.  The open sub-inputs of the fields are the concrete statements
-`AiryLinearMoment` (`cts:tip-shared` (a)) and `AiryPrimitiveDecay` (`cts:tip-shared` (c)) below, and
+and used directly by the proofs of the fields.  The sub-inputs of the fields are the concrete statements
+`AiryLinearMoment` (`cts:tip-shared` (a)) and `AiryPrimitiveDecay` (`cts:tip-shared` (c)) below (both proved, as
+`UpperAiryMoment.airyLinearMoment` and `UpperAiryPrimitive.airyPrimitiveDecay`), and
 `cts:smooth-env` (2) (strip factorisation; needs `cts:cauchy-dual` Step 2 of FIVE-L).
 
 **Proved here:** `sharpUpperFamily_of_inputs` (the fields give `SharpUpperFamily`, the interface of
@@ -60,8 +62,8 @@ noncomputable def upperTest (src : ShiftSource) (h : ℂ → ℂ) (c : ℝ) : �
   pairOdd (envProfile c h) (hankelTransform src.w (envProfile c h))
 
 /-- `cts:tip-shared` (a) (Airy linear moment, `cts:airy-sum-zero`):
-`2 ∑_{k ≤ K} |a_k|/κ_comb - 2 ∫_{1/4}^{K+1/2} (a - 1/4)^{2/3} da = O(K^{-1/3})`.  Open (needs the Hadamard sum rule
-`airyAi_sq_series_real` together with a three-term asymptotic of `Ai'/Ai`). -/
+`2 ∑_{k ≤ K} |a_k|/κ_comb - 2 ∫_{1/4}^{K+1/2} (a - 1/4)^{2/3} da = O(K^{-1/3})`.  Proved as
+`UpperAiryMoment.airyLinearMoment` (from `Special.AiryZeroLinearMoment`). -/
 def AiryLinearMoment : Prop :=
   ∃ C : ℝ, ∀ K : ℕ, 1 ≤ K →
     |2 * ∑ k ∈ Finset.Icc 1 K, |airyZero k| / kappaComb -
@@ -74,12 +76,12 @@ noncomputable def airyPrimB (t : ℝ) : ℝ := (if 0 < t then 0 else 1) - ∫ s 
 /-- The second primitive `C(t) = t B(t) - Ai'(t)` of `cts:tip-shared` (c). -/
 noncomputable def airyPrimC (t : ℝ) : ℝ := t * airyPrimB t - airyAi' t
 
-/-- `cts:tip-shared` (c) decay: `B(t) = O(|t|^{-3/4})`, `C(t) = O(|t|^{-5/4})` as `t → -∞`.  Open (DLMF 9.7.5, 9.7.9-10). -/
+/-- `cts:tip-shared` (c) decay: `B(t) = O(|t|^{-3/4})`, `C(t) = O(|t|^{-5/4})` as `t → -∞`.  Proved as `UpperAiryPrimitive.airyPrimitiveDecay`. -/
 def AiryPrimitiveDecay : Prop :=
   ∃ C : ℝ, ∀ t : ℝ, t ≤ -1 →
     |airyPrimB t| ≤ C * |t| ^ (-(3 / 4) : ℝ) ∧ |airyPrimC t| ≤ C * |t| ^ (-(5 / 4) : ℝ)
 
-/-- **The open TeX lemmas behind the sharp upper bound** (see the module docstring), over the abstract comb
+/-- **The TeX lemmas behind the sharp upper bound** (see the module docstring), over the abstract comb
 `h₀(c', d, ·)`. -/
 structure UpperMainInputs (src : ShiftSource) (W : ℝ → ℝ) (K : ℝ → ℂ) (G : ℂ → ℂ) (g1 γ0 : ℝ) where
   Kδ : ℝ
