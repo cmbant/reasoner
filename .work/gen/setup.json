@@ -1,0 +1,34 @@
+{
+ "src": "/home/user/scratch/lane-as1/.work/gen/Setup.HEAD.lean",
+ "seeds": [
+  "pbTuple_exist",
+  "pbTuple",
+  "pbM",
+  "pbcV",
+  "pbC0",
+  "pbellMin",
+  "pbTauLim",
+  "pbKV",
+  "concreteBoxValid",
+  "pbBoxPair",
+  "concreteBoxT",
+  "concreteBoxS",
+  "concreteInnerFamily",
+  "concreteInnerV",
+  "concreteBox_witness_nonempty",
+  "concreteBox_spec",
+  "concreteBox_phi_id",
+  "concrete_eB_id",
+  "concrete_eA_id",
+  "concrete_adm_facts"
+ ],
+ "exclude": [],
+ "out_k": "/home/user/scratch/lane-as1/.work/gen/K_setup.lean",
+ "out_star_wrappers": "/home/user/scratch/lane-as1/.work/gen/star_setup_wrappers.txt",
+ "out_guards": "/home/user/scratch/lane-as1/.work/gen/setup_guards.txt",
+ "extra_imports_k": [
+  "FormalResearch.SignUncertainty.FctPhaseBoxK"
+ ],
+ "out_star": "/home/user/scratch/lane-as1/.work/gen/star_setup_full.lean",
+ "k_module": "FormalResearch.SignUncertainty.FctInnerConcreteSetupK"
+}

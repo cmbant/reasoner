@@ -1,0 +1,28 @@
+private lemma concrete_exp_in_sym {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 100 ≤ c₀ ∧ ∀ {c : ℝ}, c₀ ≤ c →
+      ∀ {L1 α : ℝ}, (concreteInnerFamily K4 ε).adm c L1 α →
+        FctSymClsOn (Icc 0 (fctUc c)) 8 10 (C * c ^ (-(4 / 3 : ℝ)))
+          (fun u => Complex.exp (-((K4 * (fctInnerT c (concreteInnerV K4 ε c L1 α) u) ^ 4 : ℝ) : ℂ) +
+            ((v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c (concreteInnerV K4 ε c L1 α) u) : ℝ) : ℂ) +
+            FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c (concreteInnerV K4 ε c L1 α) u : ℝ) : ℂ))) - 1) :=
+  concrete_exp_in_symK .star hK4
+
+private lemma concrete_exp_alpha_sym {K4 ε : ℝ} :
+    ∃ C_rem C_lin c₀ : ℝ, 0 ≤ C_rem ∧ 0 ≤ C_lin ∧ 100 ≤ c₀ ∧ ∀ {c : ℝ}, c₀ ≤ c →
+      ∀ {L1 α : ℝ}, (concreteInnerFamily K4 ε).adm c L1 α →
+        let V := concreteInnerV K4 ε c L1 α
+        let T := fctInnerT c V
+        let L_α : ℝ → ℂ := fun u =>
+          ((c ^ (-(2 / 3 : ℝ)) * α * ((2 : ℝ) ^ (-(4 / 3 : ℝ)) * V 0 ^ 2) * u ^ 2 : ℝ) : ℂ)
+        FctSymClsOn (Icc 0 (fctUc c)) 8 10 (C_rem * c ^ (-(4 / 3 : ℝ)))
+          (fun u => Complex.exp (((α * (T u) ^ 2 : ℝ) : ℂ)) - 1 - L_α u) ∧
+        FctSymClsOn (Icc 0 (fctUc c)) 8 2 (C_lin * c ^ (-(7 / 6 : ℝ))) L_α :=
+  concrete_exp_alpha_symK .star
+
+theorem concreteInnerB3 {K4 ε : ℝ} (hK4 : 1 ≤ K4) :
+    FctInnerB3 (concreteInnerFamily K4 ε) :=
+  concreteInnerB3K .star hK4
+
+theorem concreteInnerB4 {K4 ε : ℝ} :
+    FctInnerB4 (concreteInnerFamily K4 ε) :=
+  concreteInnerB4K .star

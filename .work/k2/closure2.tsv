@@ -1,0 +1,3353 @@
+FctChartSetup.lean	A	
+FineOrderSignedCascade.lean	A0	
+FineOrderSignedCascade.lean	A1	
+CtOuterG3Rat.lean	A2	
+FctVacuumBudget.lean	ABR	
+CtCfuInv.lean	AF	
+CtCfuInv.lean	AF_zA_eventually	
+CtCfuInv.lean	AF_zero	
+CtCfuInv.lean	AFp	
+CtCfuInv.lean	AFp_ne_eventually	
+CtCfuInv.lean	AFp_zero	
+FctChartAcomp.lean	A_comp	
+FctChart.lean	B0_bounds	
+FctChartSetup.lean	B_diff	
+CtOuterStrip.lean	C0	
+CtOuterStrip.lean	C0_nonneg	
+FctDJetDeriv.lean	CJ	
+FctDJetDeriv.lean	CJ_nonneg	
+FctCfuTheta.lean	CfuTheta.Th	
+FctCfuTheta.lean	CfuTheta.r	
+FctCfuTheta.lean	ChartOut	
+CtDyadicGReg.lean	CtBandData	DISJ
+CtLowerLogFreeSkeleton.lean	CtBoasSharpStatement	DISJ
+CtChartComplex.lean	CtChartBody	
+CtDyadicEta.lean	CtChartComplex	DISJ
+CtDyadicGReg.lean	CtCovCircle	
+CtLowerLogFreeSkeleton.lean	CtDyadicBoundSharp	DISJ
+CtLowerLogFreeSkeleton.lean	CtDyadicCombinedSharpStatement	
+CtDyadicStatement.lean	CtDyadicRadiusStatement	DISJ
+CtDyadicRadius.lean	CtEtaTransfer	DISJ
+CtDyadicGReg.lean	CtGRegData	DISJ
+CtDyadicGReg.lean	CtHalfMoment	
+CtLowerLogFreeSkeleton.lean	CtLowerLogFreeStatement	
+CtLower.lean	CtLowerStatement	DISJ
+CtNodeLower.lean	CtNodeLowerStatement	DISJ
+CtLowerLogFreeSkeleton.lean	CtPassLogFreeStatement	DISJ
+CtChartComplex.lean	CtPsiAnalytic	
+CtOuter.lean	CtThetaValuesTarget	DISJ
+FctChartSetup.lean	D	
+FineOrderSignedCascade.lean	D0	
+FineOrderSignedCascade.lean	D1	
+FineOrderSignedCascade.lean	De	
+FctChart.lean	Dfun	
+FineOrderSignedCascade.lean	Do	
+CtChartHad.lean	E1	
+EuclidSplit.lean	EuclSp	
+CtOuterGen.lean	ExpBdd	
+CtOuterGen.lean	ExpBdd_nonneg_const	
+FctMainHankelDefs.lean	FctBumpProfileStmt	DISJ
+FctInnerSymbols.lean	FctInnerB2Symbol	
+FctInnerSymbols.lean	FctInnerB3	
+FctInnerSymbols.lean	FctInnerB4	
+FctInnerSymbols.lean	FctInnerSymbolsA	
+FctInnerSymbols.lean	FctInnerSymbolsG0	
+FctInnerSymbolsG0.lean	FctInnerSymbolsG0Init	
+FctInnerSymbols.lean	FctInnerSymbolsMonomial	
+FctMainHankel.lean	FctMainHankelInputs.warp_zero	
+FctMainHankelDefs.lean	FctPhysicalBudgetStmt	DISJ
+FctInnerSymbols.lean	FctSLimit	
+FctMainHankelDefs.lean	FctSplittingNormStmt	DISJ
+FctInnerSymbols.lean	FctSymCls	
+FctInnerSymbols.lean	FctSymClsOn	
+FctInnerSymCal.lean	FctSymClsOn.comp_T_pow	
+FctInnerSymCal.lean	FctSymClsOn.comp_T_zero	
+FctInnerSymCal.lean	FctSymClsOn.const	
+FctInnerSymCal.lean	FctSymClsOn.ofReal_cast	
+FctInnerSymbols.lean	FctVJets	
+FctWarpZero.lean	FctWarpClass	
+FctWarpZero.lean	FctWarpSolveStmt	DISJ
+FctWarpZeroK.lean	FctWarpSolveStmtK	KIND
+FctWarpZero.lean	FctWarpZero	
+FctWarpZeroK.lean	FctWarpZeroK	KIND
+FctMainHankelDefs.lean	FctWarpZeroStmt	DISJ
+CtDualId.lean	Fd	DISJ
+CtOuterG3Rat.lean	Fm	
+FctChart.lean	FnR	
+FctChart.lean	FnR_jc	
+CtOuterDefs.lean	Freal	
+CtOuterDefs.lean	Freal_bounds	
+CtOuterDefs.lean	Freal_bounds_pos	
+CtOuterDefs.lean	Freal_neg	
+CtOuterDefs.lean	Freal_pos	
+CtOuterDefs.lean	Ftil	
+CtOuterDefs.lean	Ftil_ofReal	
+CtAiryG0.lean	G0	
+CtAiryG0.lean	G1	
+CtChartData.lean	G1	
+CtChartData.lean	G1_base	
+CtChartData.lean	G1_sym	
+CtAiryG0.lean	G2	
+CtChartMap.lean	G2	
+CtChartMap.lean	G2_base	
+CtChartMap.lean	G2_sym	
+CtOuterAsymp.lean	GF	
+CtOuterAsymp.lean	GF_deriv_bound	
+FctGT.lean	GHyp	
+FctGT.lean	GHyp.s_le	
+CtOuterTheta.lean	H0	
+HankelBootAssembly.lean	HankelYVAt	DISJ
+HeadlineDefs.lean	HbThresholdsLower	DISJ
+HeadlineDefs.lean	HbThresholdsUpper	DISJ
+CtChartData.lean	Hf	
+CtChartData.lean	Hf_conj	
+CtChartData.lean	Hf_zero_real	
+CtCfuInv.lean	Ioo_eventually	
+CtDyadicEta.lean	IsCtChartExt	
+FctJet.lean	JB	
+FctJet.lean	JB.add	
+FctClaimG.lean	JB.apply_le	
+FctJet.lean	JB.clm	
+FctJet.lean	JB.clm_apply_const	
+FctJet.lean	JB.clm_comp_left	
+FctJet.lean	JB.comp	
+FctJet.lean	JB.comp_clm	
+FctJet.lean	JB.comp_inl	
+FctJet.lean	JB.comp_small	
+FctJet.lean	JB.const	
+FctJet.lean	JB.const_smul	
+FctClaimGPert.lean	JB.fderiv_apply_le	
+FctJetInt.lean	JB.integral01	
+FctJet.lean	JB.inv	
+FctJet.lean	JB.neg	
+FctJet.lean	JB.of_fderivWithin	
+FctJet.lean	JB.smul_mul	
+FctJet.lean	JB.snd	
+FctJC.lean	JC	
+FctJC.lean	JC.add	
+FctJC.lean	JC.clm	
+FctJC.lean	JC.comp	
+FctJC.lean	JC.comp_clm	
+FctJC.lean	JC.comp_fst	
+FctJC.lean	JC.comp_pair	
+FctJC.lean	JC.comp_small	
+FctJC.lean	JC.const	
+FctJC.lean	JC.const_smul	
+FctJC.lean	JC.deriv_snd	
+FctJC.lean	JC.integral01	
+FctJC.lean	JC.inv	
+FctJC.lean	JC.mono	
+FctJC.lean	JC.mul	
+FctJC.lean	JC.neg	
+FctJC.lean	JC.snd	
+FctJCBound.lean	JCΦ	
+FctJCBound.lean	JCΦ.add	
+FctDJetJC.lean	JCΦ.comp1	
+FctJCBound.lean	JCΦ.comp_clm	
+FctJCBound.lean	JCΦ.const	
+FctJCBound.lean	JCΦ.deriv_snd	
+FctJCBound.lean	JCΦ.mul	
+FctDJetJC.lean	JCΦ.rpow_comp	
+FctJCBound.lean	JCΦ.snd	
+FctDJetCoef.lean	J_coef_jc	
+FctDJetCoef.lean	Jca	
+FctDJetCoef.lean	Jcb	
+FctDJetCoef.lean	Jcc	
+FctDJetCoef.lean	Jfun	
+FctInnerJ0Scale.lean	Jfun_scale_eq	
+CtAiryRay.lean	K1	
+UctE0Deriv.lean	K2	
+CtAiryRay.lean	K2	
+CtAiryRay.lean	K3	
+CtOscStat.lean	KG	
+FctBumpSymCheck.lean	Kgam	
+FctSymCal.lean	Kmul	
+FctSymCal.lean	Kmul_nonneg	
+FctSymCal.lean	Kone	
+FctSymCal.lean	Kone_nonneg	
+FctBumpSymCheck.lean	KpDiff	
+FctBumpSymCheck.lean	KpMar1	
+FctBumpSymCheck.lean	KpMar2	
+FctPhysicalBudget.lean	KpMar_nonneg	
+FctBumpSymCheck.lean	KpTot	
+FctBumpSymCheck.lean	KpTr	
+FctSymCal.lean	Kpow	
+FctSymCal.lean	Kpow_nonneg	
+CtOscChart.lean	Kq'	
+CtOscChart.lean	Ku	
+CtOscChart.lean	Kw	
+FctPhysicalBudget.lean	Mbound	
+CtCfuInv.lean	NF	
+CtCfuInv.lean	NF_zero	
+CtCfuInv.lean	NFp	
+CtCfuInv.lean	NFp_zero	
+FctNBlocks.lean	NHyp	
+FctNBlocks.lean	NHyp.s_le	
+FctNSymbol.lean	N_symW_abstract	
+FctCfuTheta.lean	OmT	
+FctCfuTheta.lean	OmT_open	
+UctWExp.lean	P2	
+CtOuterPhi0.lean	Phi0	
+CtOuterPhi0.lean	Phi0_ofReal	
+HankelLangerIdentity.lean	Pser	
+HankelLangerIdentity.lean	Pser_hasDerivAt	
+HankelLangerIdentity.lean	Pser_zero	
+CtLowerDefs.lean	PsiWin	
+FctHQ.lean	QTSym	DISJ,KIND
+FctInnerJ0Scale.lean	Q_rs_jc_exist	
+FctInnerJ0Scale.lean	Q_w_sym_of_jc	
+FineOrderSignedCascade.lean	Qe	
+FineOrderSignedCascade.lean	Qe0	
+FineOrderSignedCascade.lean	Qo	
+CtChartData.lean	R0	
+CtCfuInv.lean	RF	
+CtCfuInv.lean	RF_zero	
+CtCfuInv.lean	RFp0	
+FctChart.lean	Rcoef_pos	
+CtChartData.lean	Rf	
+CtChartData.lean	Rf_conj	
+FctInnerSymbolsA.lean	SBd	
+FctInnerSymbolsA.lean	SBd.mul	
+HankelStripSeries.lean	SSer	
+CtLangerEdgeChart.lean	SSer_imag	
+HankelLangerRoot.lean	SSer_sub_mul_gSer	
+HankelStripSeries.lean	SSer_zero	
+CtCfuSeries.lean	Sser	
+CtCfuSeries.lean	Sser1_ge	
+CtCfuGerm.lean	Sser1_pos	
+CtCfuSeries.lean	Sser1_sq	
+CtChartSser.lean	SserC	
+CtChartGerm.lean	SserC1_zero	
+CtChartSser.lean	SserC_conj	
+CtChartSser.lean	SserC_ofReal	
+CtChartSser.lean	SserC_zero	
+CtCfuSeries.lean	Sser_succ	
+CtCfuSeries.lean	Sser_zero	
+FctSymChain.lean	SymW.comp_smooth	
+FctSymInv.lean	SymW.of_bdd	
+FctSymChain.lean	SymW.rpow_gen	
+FctBumpSymCheck.lean	SymW.toBumpProfile	
+CtAiryHplus.lean	T1	
+CtAiryHplus.lean	T2	
+CtChartDeriv.lean	Tsd	
+FctSymUnif.lean	USym	
+CtChartMap.lean	Uf	
+FctChartSetup.lean	V	
+FctVacuumBudget.lean	VacHyp.of_disp	
+CtChartData.lean	Vf	
+CtChartData.lean	Vf_conj	
+CtChartData.lean	Vf_diag	
+CtChartData.lean	Vf_zero	
+CtChartDeriv.lean	Vz	
+UctWExp.lean	WExp	
+UctWExpW.lean	WExpW	
+UctWExp.lean	WPoly	
+UctWExp.lean	WPoly.sum	
+UctWExp.lean	WPoly.zero	
+UctWExpW.lean	WPolyW	
+UctWExpW.lean	WPolyW.wmono	
+UctWExpW.lean	WPolyW.zero	
+UctWExp.lean	WReg	
+CtCfuInv.lean	Xi	
+CtCfuInv.lean	Xi2	
+CtCfuInv.lean	Xi2_eq	
+CtCfuData.lean	Xi2_paper	
+RadialLimitXi.lean	XiL	
+RadialProfileFatou.lean	XiL_im_eq_zero	DISJ
+RadialLimitXi.lean	XiL_ofReal	
+CtCfuInv.lean	XiP	
+CtCfuInv.lean	XiP_zero	
+CtCfuInv.lean	Xi_zero	
+FctHomotopyJets.lean	Yint	
+FctChartAcomp.lean	ZeroPath	
+CtChartMap.lean	Zf	
+HankelLangerChart.lean	aE	
+HankelChartCubic.lean	aE_etaC_one	
+HankelLangerChart.lean	aE_le	
+HankelLangerChart.lean	aE_pos	
+HankelLangerChart.lean	aE_zero	
+FctClaimG.lean	aF	
+HankelLangerChart.lean	aG	
+HankelChartCubic.lean	aG_etaC_one	
+HankelLangerChart.lean	aG_le	
+HankelLangerChart.lean	aG_pos	
+HankelLangerChart.lean	aG_zero	
+FctWarpMidRemMain.lean	a_rpow	
+CtCfuSeries.lean	abs_Sser3_le	
+HankelLangerChart.lean	abs_aE_le	
+HankelLangerChart.lean	abs_aE_le_one	
+HankelChartCubic.lean	abs_aE_one_le	
+HankelLangerChart.lean	abs_aG_le	
+HankelLangerChart.lean	abs_aG_le_one	
+HankelChartCubic.lean	abs_aG_one_le	
+FctWarpFJSetupK.lean	abs_add4_le_linear	
+CtDyadicUhat.lean	abs_ctUhat_sub_le	
+FctVacuumCancelBounds.lean	abs_delta_le	
+CtOuterBdryDeriv.lean	abs_div_sinh_le_near	
+FctInnerConcreteSetupK.lean	abs_ell1_le_of_A	
+HankelStripSeries.lean	abs_eta_div2_le	
+HankelPhaseSeries.lean	abs_eta_div_le	
+HankelPhaseSeries.lean	abs_eta_le	
+FctSymExpm1.lean	abs_exp_sub_one_le_mul	
+FctCompDPart2.lean	abs_exp_sub_one_sub_le	
+FctCompDPart2.lean	abs_exp_sub_one_sub_sq_le	
+HankelBessel.lean	abs_hankelKernel_le_one	
+HankelBessel.lean	abs_hankelPhi_le_one	
+HankelMellinKernel.lean	abs_hankelPhi_tail	
+HankelLangerRoot.lean	abs_im_le_norm_ζ	
+FctPhiKillCore.lean	abs_im_phiKill_le	
+FctWarpOuterBase.lean	abs_inv_le_edgeW_inv	
+FctMomentCore.lean	abs_inv_sinh_le_exp	
+CtOuterBdryDeriv.lean	abs_inv_sinh_le_far	
+FctCompDTargets.lean	abs_iteratedDeriv_deltaCurvSmooth_le	
+FctSymExpm1.lean	abs_iteratedDeriv_exp_sub_one_le	
+FctMomentCore.lean	abs_iteratedDeriv_fctThetaD_le	
+FctCompDStrip.lean	abs_iteratedDeriv_fctThetaD_tail	
+FctEvenDivide.lean	abs_iteratedDeriv_hadamardRem_le	
+CtOuterCutoff.lean	abs_iteratedDeriv_neg	
+FctMomentSolver.lean	abs_iteratedDeriv_tildeF_le	
+FctMomentCore.lean	abs_le_of_iteratedDeriv_zero	
+FctPhysicalBudgetConcrete.lean	abs_le_pm_pm	DISJ
+MellinStripAnalytic.lean	abs_log_le_of_le_one	
+MellinStripAnalytic.lean	abs_log_le_of_one_le	
+FctPhysicalBudgetConcrete.lean	abs_log_le_two	
+FctMomentCore.lean	abs_mul_inv_sinh_le	
+RadialRigidity.lean	abs_mul_rho0_integrableOn	
+CtCfuGerm.lean	abs_pi_sq_mul_le	
+CtOuterBdryIm.lean	abs_pker_le	
+HankelPhaseSeries.lean	abs_re_pow_odd_le	
+CtOuterBdryDeriv.lean	abs_shift_sub_le	
+CtOuterBdryIm.lean	abs_sinh_pi	
+FctNSymbol.lean	abs_sqrtG_le	
+MellinDecay.lean	abs_stripDelta_le_const	
+CtOuterEdge.lean	abs_sub_gt_of_notMem	
+CtOuterU2.lean	abs_sub_le_of_deriv	
+CtCfuTaylor.lean	abs_sub_le_pow	
+CtOuterDefs.lean	abs_uR_le	
+CtOuterStrip.lean	abs_uR_le'	
+UctStripSplit.lean	abs_uctCAi	
+CtOuterCutoff.lean	abs_utl0_le	
+CtOuterCutoff.lean	abs_utl1_le	
+FctVacuumPointwise.lean	abs_vacD_le	KIND
+FctVacuumCancel.lean	abs_vacRho_le	
+FctJCBound.lean	add_le_Φb	
+FctPhiKillCore.lean	add_ofReal_ne_zero_of_re_nonneg	
+FctWarpInnerIntsK.lean	adm_mu_contK	KIND
+FctWarpInnerDerivsK.lean	adm_mu_symClsK	KIND
+FctSplittingConj.lean	ae_ne_one	
+MellinStripAnalytic.lean	aesm_mellin_integrand	
+FctMomentCore.lean	aestronglyMeasurable_diff_div_sinh	
+HankelQuantC1.lean	airyAi'_a1_sq_pos	
+FctWarpInnerRedK.lean	airyAi'_mul_airyBi_airyZero	
+AiryEtaUnfold.lean	airyEta	
+AiryEtaUnfold.lean	airyF	
+AiryEtaUnfold.lean	airyGReg	
+AiryEtaUnfold.lean	airyGReg_continuousOn	
+Radii.lean	airyOrderCoeff	
+RadialAiryReal.lean	airy_choice	
+AiryEtaUnfold.lean	airy_eta_le_arcs	
+CtAiryG0.lean	al	
+CtAiryG0.lean	al_cube	
+CtAiryG0.lean	al_ne	
+FctWarpOuterPhaseK.lean	alpha1_k_edge_helper	
+FctWarpOuterPhaseK.lean	alpha1_zero_helper	
+FctInnerSymbolsA.lean	amp_far	
+FctInnerSymbolsA.lean	amp_tail	
+HankelChartInverse.lean	analyticAt_chartYinv	
+HankelChartInverse.lean	analyticAt_choiceInverse	
+CtCfuSeries.lean	analyticOnNhd_Sser	
+CtChartSser.lean	analyticOnNhd_SserC	
+HankelLangerPsiReal.lean	analyticOnNhd_hankelPsi	
+HankelLangerSeries.lean	antitone_inv_succ_pow	
+CtDyadicGReg.lean	arc_data	
+CtDyadicGReg.lean	arc_reflect	
+CtDyadicGReg.lean	arc_sq_div	
+CtOuterMain.lean	arg_ne_pi_of_re_nonneg	
+FctWarpAdmiss.lean	arg_ne_pi_of_re_nonneg	
+CtOuterLogId.lean	arg_one_sub_I_mul	
+HankelQuantC1.lean	arzela_ascoli_diagonal	
+HankelQuantC1.lean	arzela_ascoli_single_ball	
+CtOuterBandMain.lean	assemble	
+CtOuterLogId.lean	aδ	
+CtOuterLogId.lean	aδ_bound	
+CtOuterLogId.lean	aδ_bound_ne	
+CtOuterLogId.lean	aδ_zero	
+CtOuterBlaschke.lean	bArg	
+CtOuterBlaschke.lean	bHalf	
+CtOuterBlaschke.lean	bHalf_I_mul	
+EuclidRadialFourier.lean	ball_volume_real_pos	
+CtOuterBdryIm.lean	bdryF	
+CtOuterTilde.lean	bdryF_add	
+CtOuterBdryDecay.lean	bdryF_decay	
+CtOuterPhi0.lean	bdryF_eq_phi0	
+CtOuterBdryDeriv.lean	bdryF_eq_shift	
+CtOuterLogId.lean	bdryF_wpl	
+FctWarpMidRem.lean	bdry_norm	
+HankelBessel.lean	besselHankelTransform	
+HankelInversion.lean	besselHankelTransform_add	
+HankelBesselLaguerre.lean	besselHankelTransform_exp	
+HankelBesselLaguerre.lean	besselHankelTransform_oddLaguerreMode	
+HankelInversion.lean	besselHankelTransform_smul	
+HankelBessel.lean	besselHankelTransform_zero	
+HankelInversion.lean	besselHankel_involutive	
+FctCompDPart2.lean	bg_fp_asymptotic	KIND
+CtWindowSignedCfu.lean	binetDiff_conj	
+FctSplittingConj.lean	binetDiff_conj	
+FctInnerFactorsA.lean	binetDiff_differentiableOn_left	
+FctWarpOuterPhaseK.lean	binetDiff_differentiableOn_left	
+FctWarpOuterPhaseK.lean	binetImag_edge_bounds	
+CtWindowSignedCfu.lean	binetRem_conj	
+FctSplittingConj.lean	binetRem_conj	
+FctNBlocks.lean	block_large	
+FctNBlocks.lean	block_small	
+CtBoasAssembly.lean	boasKernel	
+CtBoasFarPhase.lean	boasX	
+UctWExp.lean	bound	
+UctWExpW.lean	bound	
+CtOuterPart3.lean	bound_two_sided	
+CtOuterLogId.lean	bshape	
+CtOuterLogId.lean	bshape_le	
+CtOuterLogId.lean	bshape_neg	
+CtOuterLogId.lean	bshape_nonneg	
+FctPhysicalBudget.lean	budgetSlope	
+UctBumpSymbol.lean	bumpC0	
+UctBumpSymbol.lean	bumpC0_nonneg	
+FctMomentSolver.lean	bumpCenter	
+UctBumpMain.lean	bumpDW	
+UctBumpSymbol.lean	bumpLambda	
+UctBumpSymbol.lean	bumpLaplace	
+FctMomentSolver.lean	bumpPhi	
+FctMomentSolver.lean	bumpPhi_eq_of_nonneg	
+FctMomentSolver.lean	bumpPhi_even	
+FctMomentSolver.lean	bumpPhi_integral_Ioi	
+FctMomentSolver.lean	bumpPhi_nonneg	
+FctMomentSolver.lean	bumpPhi_zero_of_abs_ge_eight	
+FctMomentSolver.lean	bumpPhi_zero_of_le_three	
+FctMomentSolver.lean	bumpRadius	
+FctMomentSolver.lean	bumpRadius_pos	
+UctBumpSymbol.lean	bump_laplace_decay	
+FctBumpProfileField.lean	bump_profile_field	DISJ
+FctWarpMidRemMain.lean	c6	
+FctWarpMidRemMain.lean	c6_nonneg	
+CtMorseFresnel.lean	cK	
+CtOuterLogId.lean	cLog	
+FctWarpMidRemMain.lean	cP	
+FctWarpMidRemMain.lean	cP_nonneg	
+RadialProfileValue.lean	c_mul_radialEps_sq	
+RadialProfileValue.lean	c_mul_radialXi	
+CtOuterPhi0.lean	cauchy_real	
+UctStripSplit.lean	ceCs_rpow_five_halves	
+FctPhiKill.lean	ceEll_taylor4	
+FctKernelCEBounds.lean	ce_sin_ne_zero_of_small	
+FctKernelCEBounds.lean	ce_sinh_sq_le_norm_sin	
+FctWarpFJSetupK.lean	center_rect_sub_phaseDom	
+FctWarpOuterIbpK.lean	cexp_iteratedDeriv_uniform	
+FctCfuTheta.lean	cfuR_jc	
+FctCfuTheta.lean	cfu_chart	
+FctChart.lean	cfu_chart_core	
+CtCfuData.lean	cfu_psi_langer	DISJ
+FctSymChain.lean	chainM	
+FctSymChain.lean	chainM_mono_succ	
+FctSymChain.lean	chainM_nonneg	
+FctSymChain.lean	chainStep	
+FctSymChain.lean	chainStep_nonneg	
+FctSymChain.lean	chain_bound	
+FctSymChain.lean	chain_bound_lam	
+FctSymChain.lean	chain_step	
+FctSymChain.lean	chain_step_lam	
+HankelLangerChart.lean	chartE	
+CtLangerEdgeChart.lean	chartE_band_real	
+HankelLangerChart.lean	chartEps	
+HankelLangerChart.lean	chartEpsE_le	
+HankelLangerChart.lean	chartEpsH_le	
+HankelLangerU.lean	chartK	
+HankelLangerU.lean	chartKD	
+HankelLangerReal.lean	chartK_conj	
+HankelLangerU.lean	chartK_sub_self_le	
+HankelLangerU.lean	chartKinv	
+CtLangerEdgeChart.lean	chartKinv_band	
+HankelLangerReal.lean	chartKinv_conj	
+HankelLangerU.lean	chartKinv_eq_of	
+HankelLangerU.lean	chartKinv_spec	
+HankelLangerU.lean	chartM	
+HankelLangerU.lean	chartMD	
+HankelLangerReal.lean	chartM_conj	
+FctConcreteCfu.lean	chartOut_mono_eps	
+HankelLangerU.lean	chartVdisc	
+HankelLangerY.lean	chartVofW	
+HankelLangerReal.lean	chartVofW_conj	
+HankelLangerY.lean	chartVofW_mem	
+HankelLangerY.lean	chartXi	
+HankelLangerY.lean	chartY	
+HankelLangerY.lean	chartYD	
+HankelLangerReal.lean	chartY_conj	
+HankelChartCubic.lean	chartY_real_quad	
+HankelChartInverse.lean	chartYinv	
+HankelLangerPsiReal.lean	chartYinv_conj	
+HankelTransport.lean	chartYinv_real_point	
+HankelChartInverse.lean	chartYinv_spec	
+FctChart.lean	chart_alg	
+HankelLangerPsi.lean	chart_saddle_data	
+CtAiryHplus.lean	chi	
+CtOuterCutoff.lean	chi	
+FctWarpInnerBridgeK.lean	chiExt	
+CtOuterCutoff.lean	chi_eq_one	
+CtOuterCutoff.lean	chi_eq_zero	
+CtOuterCutoff.lean	chi_le_one	
+CtOuterCutoff.lean	chi_neg	
+CtOuterCutoff.lean	chi_nonneg	
+CtMorseExpansion.lean	chic	
+FctClaimG.lean	claimGKa	
+FctClaimG.lean	claimGKu	
+FctClaimGPert.lean	claimGPKu	
+FctClaimGPert.lean	claimGPSeq	
+FctClaimGPert.lean	claimGPSeq_nonneg	
+FctClaimGPert.lean	claimGPStep	
+FctClaimGPert.lean	claimGP_aux	
+FctClaimGPert.lean	claimGP_deriv	
+FctClaimGPert.lean	claimGP_root	
+FctClaimGPert.lean	claimGP_smooth	
+FctClaimGPert.lean	claimGP_step	
+FctClaimG.lean	claimGSeq	
+FctClaimG.lean	claimGSeq_nonneg	
+FctClaimG.lean	claimGStep	
+FctClaimG.lean	claimG_aux	
+FctClaimG.lean	claimG_deriv	
+FctClaimG.lean	claimG_root	
+FctClaimG.lean	claimG_smooth	
+FctClaimG.lean	claimG_step	
+FctClaimG.lean	claim_G	
+FctClaimGPert.lean	claim_G_pert	
+FctInnerVJets.lean	clampY	
+FctInnerVJets.lean	clampY_contDiff	
+FctInnerVJets.lean	clampY_eq_self	
+FctInnerVJets.lean	clampY_mem_Yint	
+FctWarpSolveK.lean	clmFromCols	
+FctWarpSolveK.lean	clmFromCols_apply	
+FctWarpSolveK.lean	clmFromCols_norm_le	
+CtOuterBoundary.lean	closedStrip	
+MellinMajorant.lean	closedStrip_subset	
+CtOuterBoundary.lean	closure_strip_eq	
+UctWExp.lean	cnorm	
+UctWExp.lean	cnorm_nonneg	
+FctCompDTargets.lean	compEllD	
+FctCompDTargets.lean	compEllD_eq_div	
+FctCompDTargets.lean	compEllD_even	
+FctSymChain.lean	compK	
+FctSymChain.lean	compK_nonneg	
+FctBumpMidSym.lean	compK_nonneg	
+FctConcreteCfu.lean	compTheta	
+FctConcreteCfu.lean	compTheta_spec	
+FctSymDerivComp.lean	comp_deriv_bound	
+FctJCBound.lean	comp_le_Φb	
+FctSymScale.lean	comp_scale_bound	
+FctTau0Comp.lean	comp_tau0_shift	
+FctInnerConcreteSetup.lean	concreteBoxS	
+FctInnerConcreteSetupK.lean	concreteBoxSK	KIND
+FctInnerConcreteSetupK.lean	concreteBoxTK	KIND
+FctInnerConcreteSetupK.lean	concreteBoxValidK	KIND
+FctInnerConcreteSetupK.lean	concreteBox_phi_idK	KIND
+FctInnerConcreteSetupK.lean	concreteBox_specK	KIND
+FctInnerConcreteSetupK.lean	concreteBox_witness_nonemptyK	KIND
+FctInnerPhase.lean	concreteEdgeAmp	
+FctWarpIntegrand.lean	concreteEdgeAmpBase	STAR
+FctWarpDerivEdgeK.lean	concreteEdgeAmpBaseK	KIND
+FctInnerEdgeK.lean	concreteEdgeAmpK	KIND
+FctWarpDerivEdgeK.lean	concreteEdgeAmpK_eq_base_mul	KIND
+FctInnerEdgeK.lean	concreteEdgeAmpK_inner	KIND
+FctWarpIntegrand.lean	concreteEdgeAmp_eq_base_mul	
+FctPhaseDom.lean	concreteEll1	
+FctPhaseDom.lean	concreteEll1_mem_OmT	
+FctInnerConcreteK.lean	concreteInnerB3K	KIND
+FctInnerConcreteK.lean	concreteInnerB4K	KIND
+FctInnerConcreteSetup.lean	concreteInnerFamily	
+FctInnerConcreteSetupK.lean	concreteInnerFamilyK	KIND
+FctInnerConcreteSetup.lean	concreteInnerV	
+FctInnerConcreteSetupK.lean	concreteInnerVK	KIND
+FctConcreteCfu.lean	concreteMt	
+FctConcreteCfu.lean	concreteMt_eq	
+FctInnerJ0.lean	concreteMt_zero	
+FctPhaseBoxK.lean	concretePhaseBoxK_exist	DISJ,KIND
+FctPhaseDom.lean	concretePhaseDom	
+FctWarpFJSetupK.lean	concretePhi0_eqK	DISJ,KIND
+FctWarpFJSetupK.lean	concretePhi0_hasDerivAtK	DISJ,KIND
+FctConcreteCfu.lean	concretePhiLambda	STAR
+FctConcreteCfu.lean	concretePhiLambdaK	KIND
+FctConcreteCfu.lean	concretePhiLambdaK_star	STAR
+FctConcreteCfu.lean	concretePhiLambda_contDiffOnK	KIND
+FctConcreteCfu.lean	concretePhiPh	
+FctConcreteCfu.lean	concretePhiPh_eq_ntil	
+FctConcreteCfu.lean	concretePhiTilde	KIND
+FctConcreteCfu.lean	concretePhiTildeK	KIND
+FctPhaseDerivK.lean	concretePhiTildeK_hasFDerivAt	KIND
+FctConcreteCfu.lean	concretePhiTildeK_star	STAR
+FctWarpOuterPhiK.lean	concretePhiTilde_contDiffOnK	KIND
+FctWarpOuterPhiK.lean	concretePhiTilde_deriv_eqK	KIND
+FctWarpOuterPhiK.lean	concretePhiTilde_iteratedDeriv_succ_eqK	KIND
+FctPhaseDom.lean	concreteTau0	
+FctConcreteCfu.lean	concreteThetaT	
+FctConcreteCfu.lean	concreteThetaT_spec	DISJ
+FctInnerConcreteSetupK.lean	concrete_adm_factsK	KIND
+FctWarpInnerIntsK.lean	concrete_adm_pk_halfK	KIND
+FctConcreteCfu.lean	concrete_cfu_exist	STAR,DISJ
+FctConcreteCfu.lean	concrete_cfu_existK	DISJ,KIND
+FctInnerConcreteSetupK.lean	concrete_eA_idK	KIND
+FctInnerConcreteSetupK.lean	concrete_eB_idK	KIND
+FctInnerConcreteK.lean	concrete_exp_alpha_symK	KIND
+FctInnerConcreteK.lean	concrete_exp_in_symK	KIND
+FctPhaseDerivK.lean	concrete_thetaD_deriv_bdK	KIND
+FctWarpSolveK.lean	concrete_uAlpha_boundK	KIND
+FctInnerConcreteSetupK.lean	concrete_u_sq_sym	
+FctInnerConcreteSetupK.lean	concrete_u_sym	
+UctWExp.lean	congr	
+FctSymCal.lean	congr	
+FctSymUnif.lean	congr	
+UctWExpW.lean	congr	
+CtChartIft.lean	conj2	
+CtChartData.lean	conj_R0	
+FctSplittingConj.lean	conj_log_pi_sq_mul	
+CtCfuInv.lean	contDiffAt_AF	
+CtChartData.lean	contDiffAt_G1	
+CtChartMap.lean	contDiffAt_G2	
+CtChartData.lean	contDiffAt_Hf	
+CtChartData.lean	contDiffAt_Rf	
+CtChartData.lean	contDiffAt_Vf	
+CtChartData.lean	contDiffAt_dC	
+CtCfuInv.lean	contDiffAt_dF	
+CtChartData.lean	contDiffAt_deriv'	
+CtChartData.lean	contDiffAt_fC	
+CtCfuInv.lean	contDiffAt_fF	
+FctInnerSymbolsA.lean	contDiffAt_fctQ	
+CtOuterTheta.lean	contDiffAt_imHbar	
+CtChartGerm.lean	contDiffAt_kC	
+CtChartGerm.lean	contDiffAt_nC	
+CtCfuInv.lean	contDiffAt_nfun	
+CtChartGerm.lean	contDiffAt_ntC	
+CtCfuInv.lean	contDiffAt_ntil	
+CtChartGerm.lean	contDiffAt_pC	
+CtChartData.lean	contDiffAt_pC2	
+CtCfuInv.lean	contDiffAt_psiOf	
+CtChartIntegral.lean	contDiffAt_segInt	
+CtChartIntegral.lean	contDiffAt_segInt_nat	
+CtOuterU2.lean	contDiffAt_uR	
+CtOuterCutoff.lean	contDiffAt_utl	
+CtCfuInv.lean	contDiffAt_zA	
+FctInnerFactorsA.lean	contDiffOn_Ioo_bdd_on_Icc	
+FctInnerFactorsBK.lean	contDiffOn_Ioo_bdd_on_half	
+FctNBlocks.lean	contDiffOn_comp_tau0	
+FctCompDTargets.lean	contDiffOn_deltaCurvSmooth	
+CtCfuInv.lean	contDiffOn_deriv_fF	
+CtCfuInv.lean	contDiffOn_deriv_nfun	
+FctCompDTargets.lean	contDiffOn_f0Base	KIND
+CtCfuInv.lean	contDiffOn_fF	
+FctInnerSymbolsA.lean	contDiffOn_fctQ	
+FctInnerSymbolsA.lean	contDiffOn_fctRho	
+FctMomentCore.lean	contDiffOn_fctWeightRem	
+FctCuspEdgeIbp.lean	contDiffOn_ibpStep	
+FctMomentCore.lean	contDiffOn_inv_sinh	
+FctInnerSymCal.lean	contDiffOn_iteratedDerivWithin_of_le	
+FctPhiKillSymbol.lean	contDiffOn_iteratedDeriv_gen	
+FctEdgeIbp.lean	contDiffOn_iteratedDeriv_of_isOpen	
+FctSymChain.lean	contDiffOn_iteratedDeriv_of_isOpen	
+CtCfuGerm.lean	contDiffOn_kfun	
+FctCompDTargets.lean	contDiffOn_mD	
+FctCompDTargets.lean	contDiffOn_mQ	
+CtCfuGerm.lean	contDiffOn_nfun	
+CtCfuGerm.lean	contDiffOn_ntil	
+FctCompDTargets.lean	contDiffOn_r0Smooth	KIND
+FctSymScale.lean	contDiffOn_scaleF	
+FctNSymbol.lean	contDiffOn_sqrtG	
+FctTau0Global.lean	contDiffOn_tau0	
+FctTau0Symbol.lean	contDiffOn_tauPhi	
+FctTau0Global.lean	contDiffOn_uctM	
+FctWarpOuterBase.lean	contDiffOn_warpAmpScal	
+FctWarpOuterAmpK.lean	contDiffOn_warpAmpScalK	KIND
+RadialCompactnessProof.lean	contDiffOn_window	DISJ
+CtOuterAsymp.lean	contDiff_GF	
+FctNBlocks.lean	contDiff_L_one_sub_phiKill	
+FctNBlocks.lean	contDiff_L_phiKill	
+CtCfuSeries.lean	contDiff_Sser	
+CtChartSser.lean	contDiff_SserC	
+FctInnerFactorsA.lean	contDiff_binetImag	
+FctWarpOuterPhaseK.lean	contDiff_binetImag	
+FctMomentSolver.lean	contDiff_bumpPhi	
+CtOuterCutoff.lean	contDiff_chi	
+FctMomentSolver.lean	contDiff_etaCut	
+FctInnerSymbolsA.lean	contDiff_fctD	
+FctInnerSymbolsA.lean	contDiff_fctStep	
+FctMomentCore.lean	contDiff_fctThetaD	
+FctMomentCore.lean	contDiff_fctThetaD_nat	
+FctCompDTargets.lean	contDiff_hadamard_integral	
+FctMomentCore.lean	contDiff_iteratedDeriv_infty	
+FctConcreteCfu.lean	contDiff_ntilCut	
+CtOuterTheta.lean	contDiff_outerTheta	
+FctEvenDivide.lean	contDiff_param_weighted	
+FctWarpMidRem.lean	contDiff_ph	
+FctInnerFactorsA.lean	contDiff_phiKillR_imag	
+FctPhiKillSymbol.lean	contDiff_phiKill_imag	
+CtOuterPart3Plus.lean	contDiff_psiF	
+FctMomentCore.lean	contDiff_sinh_real	
+CtOuterTheta.lean	contDiff_tanh_real	
+FctMomentSolver.lean	contDiff_tildeF	
+CtOuterU2.lean	contDiff_uR	
+CtOuterU2.lean	contDiff_uR1	
+CtOuterU2.lean	contDiff_uR_inf	
+UctSeedEdgeKW.lean	contDiff_uctSincH	
+CtOuterCutoff.lean	contDiff_utl1	
+CtOuterEdge.lean	contH	
+RadialProfileDeriv.lean	continuousAt_profTildeD	DISJ
+RadialDerivLimit.lean	continuousAt_radialXi_deriv	DISJ
+RadialDerivLimit.lean	continuousAt_radialdA_s	
+CtDyadicUhat.lean	continuousOn_ctUhat	
+MellinMajorantH.lean	continuousOn_hLog	
+MellinMajorantH.lean	continuousOn_hLogDeriv	
+HankelTransportInt.lean	continuousOn_hankelPsiR	
+HankelTransportMass.lean	continuousOn_hankelQ	
+RadialRigidity.lean	continuousOn_hankelRho0	
+HankelTransportInt.lean	continuousOn_hankelXiD	
+HankelTransportInt.lean	continuousOn_hankel_term	
+MellinMajorant.lean	continuousOn_mellinFm	
+MellinStripAnalytic.lean	continuousOn_mellinRaw	
+MellinMajorant.lean	continuousOn_mellinStrip	
+CtOuterEdge.lean	continuousOn_nearIntegrand	
+CtOuterBoundary.lean	continuousOn_outerHbar	
+CtOuterBoundary.lean	continuousOn_outerHbar_left	
+FctCompDStrip.lean	continuousOn_stripCompGExt	
+HankelTail.lean	continuous_K0Wt_line	
+CtChartIft.lean	continuous_conj2	
+HankelBandAssembly.lean	continuous_edgePhi_zero	
+FctInnerSymbolsA.lean	continuous_fctD_eps	
+FctInnerSymbolsA.lean	continuous_fctW	
+FctInnerSymbolsA.lean	continuous_fctW_eps	
+FctInnerSymbolsMono.lean	continuous_gk	
+ParamIntegral.lean	continuous_integral_lim	
+CtOuterStrip.lean	continuous_integrand	
+FctInnerSymbolsA.lean	continuous_iteratedDeriv_fctD_eps	
+CtOuterGen.lean	continuous_kern0	
+CtOuterGen.lean	continuous_kern1	
+RadialShift.lean	continuous_limInt_line	
+RadialXiEntire.lean	continuous_limInt_v	
+FctPhiKill.lean	continuous_phiKill_imag_re	
+RadialDerivLimit.lean	continuous_radialA	
+RadialIntegrand.lean	continuous_radialKW	
+RadialDerivLimit.lean	continuous_radialdA	
+EuclidRadialFourier.lean	continuous_sliceF	
+EuclidRadialFourier.lean	continuous_sliceH	
+CtOuterDefs.lean	continuous_uR	
+CtOuterU2.lean	continuous_uR1	
+FctVacuumCancel.lean	continuous_vacRho	
+FctCompDPart2a.lean	contour_H0_exp_sub_one	KIND
+FctWarpMidRemMain.lean	conv1	
+FctWarpMidRemMain.lean	conv2	
+FctWarpMidRemMain.lean	conv3	
+FctWarpMidRemMain.lean	conv4	
+FctWarpMidRemMain.lean	conv5	
+CtOuterBdryEst.lean	convJ	
+CtOuterBdryEst.lean	convJ_integral_le	
+CtOuterBdryEst.lean	convJ_le	
+CtOuterBdryEst.lean	convJ_nonneg	
+MellinMajorantH.lean	convex_hStrip	
+HankelStripSeries.lean	convex_halfDisc	
+FctCfuTheta.lean	coordAlp	
+FctCfuTheta.lean	coordAlp_apply	
+FctCfuTheta.lean	coordAlp_norm	
+FctCfuTheta.lean	coordLam	
+FctCfuTheta.lean	coordLam_apply	
+FctCfuTheta.lean	coordLam_norm	
+CtOuterBlaschke.lean	cos_eq_re_im	
+HankelLangerIdentity.lean	cos_pi_half_ne_zero	
+CtOuterPart3Plus.lean	cosh_ne_zero_of_re_pos	
+FctPhiKill.lean	cosh_taylor4_bound	
+HankelLangerIdentity.lean	cotTerm_closed	
+HankelLangerIdentity.lean	cotTerm_half	
+HankelLangerIdentity.lean	cot_sub_cot_double	
+CtBandTop.lean	cov_shape_eq	
+UctBumpReflAmp.lean	cpowI	
+CtOuterPhase.lean	cpow_half_sq	
+UctAiryTransAsymp.lean	cpow_half_sq	
+HankelLangerRoot.lean	cpow_half_sq_of_re_pos	
+RadialXiRepr.lean	cpow_ofReal_pos_eq_exp	
+HankelLangerRoot.lean	cpow_third_cube	
+HankelLangerRoot.lean	cpow_third_sq	
+CtCfuInv.lean	critical_value_strictMonoOn	
+HankelLangerIdentity.lean	csc_hasSum	
+FctKernelEdge.lean	ctAK	KIND
+FctKernelEdge.lean	ctAK_eq_exp	KIND
+FctKernelEdge.lean	ctAK_star	KIND
+CtDyadicGReg.lean	ctArcMass_le	DISJ
+CtBandTop.lean	ctBandData_small	
+CtLowerDefs.lean	ctBudget	
+CtLowerDefs.lean	ctC1Langer	
+CtOuter.lean	ctC3mp	
+CtChartComplex.lean	ctChartBody_of_data	
+CtChartComplex.lean	ctChartExt_unique	
+CtDyadicChartReal.lean	ctChartG	
+CtLangerEdgeChart.lean	ctChartG_band	
+CtDyadicChartReal.lean	ctChartG_bounds	
+CtDyadicChartReal.lean	ctChartG_pos	
+CtLowerLogFreeSkeleton.lean	ctChartGap_eps_sharp	DISJ
+CtLowerLogFreeSkeleton.lean	ctChartGap_sharp	DISJ
+CtLowerChartGap.lean	ctChartX	
+CtLowerChartGap.lean	ctChartX_eq_k	
+CtLowerChartGap.lean	ctChartX_sub	
+CtLowerDefs.lean	ctD2star	
+CtLowerDefs.lean	ctDelta5	
+CtLowerChartGap.lean	ctDelta5_eq_k	
+CtDyadicEta.lean	ctEta	
+CtDyadicEta.lean	ctEta_nonneg	
+CtLowerDefs.lean	ctFc	
+CtDyadicEta.lean	ctFcC	
+CtDyadicArea.lean	ctGReg	
+CtDyadicGReg.lean	ctGRegData_of_band	
+CtDyadicArea.lean	ctGReg_analytic	
+CtDyadicGReg.lean	ctGReg_arc_cov	
+CtDyadicGReg.lean	ctGReg_arc_cov_half	
+CtDyadicGReg.lean	ctGReg_arc_le	DISJ
+CtDyadicGReg.lean	ctGReg_arc_wedge	DISJ
+CtDyadicGReg.lean	ctGReg_arc_zero	
+CtDyadicGReg.lean	ctGReg_norm_arc	
+CtDyadicGReg.lean	ctGReg_norm_real	
+CtDyadicGReg.lean	ctGReg_norm_reflect	
+CtLowerDefs.lean	ctGap	
+CtDyadicEta.lean	ctGoodRadius	
+CtLowerDefs.lean	ctH	
+FctMainHankelDefs.lean	ctHG	
+FctWarpAdmiss.lean	ctHG_continuousOn	
+FctWarpAdmiss.lean	ctHG_edge	
+FctWarpAdmiss.lean	ctHG_norm_cpow	
+FctKernelCE.lean	ctHGk	KIND
+FctKernelCEBounds.lean	ctHGk_ce_continuousOn	
+FctKernelCEBounds.lean	ctHGk_ce_far	
+FctKernelCEBounds.lean	ctHGk_ce_imag_near	
+FctKernelCEBounds.lean	ctHGk_ce_near	
+FctInnerEdgeK.lean	ctHGk_edge	KIND
+CtOuter.lean	ctI0	
+CtLowerDefs.lean	ctKappa	
+CtKappaNeg.lean	ctKappa_neg	DISJ
+CtDyadicCombined.lean	ctKernel_split	
+CtDyadicCombined.lean	ctKin	
+CtDyadicCombined.lean	ctKout	
+CtLowerDefs.lean	ctLam	
+CtChartComplex.lean	ctLam_le_rpow_neg	
+CtDyadicUhat.lean	ctLam_mul_ctMu	
+CtDyadicUhat.lean	ctLam_pos	
+CtDyadicStatement.lean	ctLv0	
+CtDyadicCombined.lean	ctMtr	
+CtLowerDefs.lean	ctMu	
+CtChartComplex.lean	ctMu_mul_ctRmax	
+CtChartComplex.lean	ctMu_mul_ctRmax_le	
+CtDyadicUhat.lean	ctMu_pos	
+CtLowerChartGap.lean	ctNode_expansion	DISJ
+CtLowerDefs.lean	ctPhi	
+CtDyadicEta.lean	ctPhiC	
+CtDyadicEta.lean	ctPhiC_spec	
+CtLowerDefs.lean	ctPhiDom	
+CtChartComplex.lean	ctPhi_ctUhat	
+CtLowerDefs.lean	ctPsi	
+CtChartPsiAnalytic.lean	ctPsiAnalytic	DISJ
+CtDyadicGReg.lean	ctPsi_envelope_arc	DISJ
+CtChartPsiAnalytic.lean	ctPsi_eq_psiOf	DISJ
+CtLowerChartGap.lean	ctPsi_taylor	DISJ
+CtDyadicPsiWindow.lean	ctPsi_window	DISJ
+CtDyadicEta.lean	ctRmax	
+CtChartComplex.lean	ctRmax_pos	
+CtDyadicTaperChart.lean	ctRprime	
+CtDyadicGReg.lean	ctSecondMoment_le	
+CtDyadicCombined.lean	ctStr	
+CtDyadicTaperChart.lean	ctTaper	
+CtDyadicTaperChart.lean	ctTaperLam	
+CtDyadicTaperChart.lean	ctTaperV	
+CtDyadicMoments.lean	ctTaper_nonpos	
+CtLowerDefs.lean	ctTau0	
+FctMainHankelDefs.lean	ctTg1	
+FctMainHankelDefs.lean	ctTg1_zero	
+CtOuter.lean	ctTheta1	
+FctPhysicalBudgetConcrete.lean	ctTheta1_bound	
+CtOuter.lean	ctTheta3	
+CtLowerDefs.lean	ctUhat	
+CtDyadicUhat.lean	ctUhat_deriv_bounds	
+CtDyadicUhat.lean	ctUhat_eq	
+CtDyadicUhat.lean	ctUhat_hasDerivAt	
+CtDyadicUhat.lean	ctUhat_injOn_dom	
+CtDyadicUhat.lean	ctUhat_lt	
+CtDyadicUhat.lean	ctUhat_lt_of_window	
+CtDyadicUhat.lean	ctUhat_zero	
+CtLowerDefs.lean	ctUtilde	
+CtDyadicTaperChart.lean	ctUtildeXi	
+FctMainHankelDefs.lean	ctWbump	
+FctPhysicalBudget.lean	ctWbump_zero_re_le	DISJ
+CtDyadicChartReal.lean	ctYR	
+CtDyadicChartReal.lean	ctYR_add_le	
+FctKernelCE.lean	ctZK	
+FctKernelCE.lean	ctZK_ce_closed	
+FctKernelCEBounds.lean	ctZK_ce_norm_far	
+FctKernelEdge.lean	ctZK_edge_core	DISJ,KIND
+FctKernelEdge.lean	ctZK_neg_one_imag_eq	KIND
+CtLangerBeta.lean	ct_AF_tau0_sq	
+CtDyadicArea.lean	ct_B0_bound	
+CtDyadicArea.lean	ct_area_of_zeta	
+CtChartPsiAnalytic.lean	ct_chart_complex	
+CtChartComplex.lean	ct_chart_complex_of_analytic	
+CtChartComplex.lean	ct_chart_of_psiAnalytic	DISJ
+CtDyadicRadius.lean	ct_dyadic_radius	DISJ
+CtBandTop.lean	ct_dyadic_radius_proved	
+CtDyadicRadius.lean	ct_dyadic_radius_small	DISJ
+CtDyadicRadius.lean	ct_eta_transfer	
+CtChartInverse.lean	ct_inv_chart	
+CtChartInverse.lean	ct_inv_exists_unique	
+CtChartInverse.lean	ct_inv_lip	
+CtDyadicArea.lean	ct_inv_norm_area_id	
+CtLangerEdgeChart.lean	ct_langer_edge	
+CtDyadicRadius.lean	ct_lint_aem	
+CtOuter.lean	ct_outer_part2_taylor_values	DISJ
+CtOuterTheta3.lean	ct_outer_part2_taylor_values	DISJ
+CtBoasFreeze.lean	ct_outer_theta_deriv_bound	
+CtLowerLogFreeSkeleton.lean	ct_pass_logfree	
+CtDyadicRadius.lean	ct_regime	
+CtCfuInv.lean	d0	
+CtChartData.lean	d0C_cube	
+CtChartData.lean	d0C_ne	
+CtCfuInv.lean	d0_cube	
+CtCfuInv.lean	d0_mul_beta	
+CtCfuInv.lean	d0_pi_sq	
+CtCfuInv.lean	d0_pos	
+CtCfuInv.lean	d0_sq_ne	
+CtSdPhase.lean	d6	
+CtChartData.lean	dC	
+CtChartData.lean	dC_conj	
+CtChartData.lean	dC_zero	
+CtCfuInv.lean	dF	
+CtCfuInv.lean	dF_zero	
+CtCfuInv.lean	dFp	
+CtCfuInv.lean	dFp_zero	
+FctInnerJ0.lean	dJ_comp_Y_sym	
+FctChart.lean	dRoot	
+FctChart.lean	dRoot_contDiffOn	
+FctChart.lean	dRoot_cube	
+FctChart.lean	dRoot_zero	
+FctChart.lean	dStar	
+FctChart.lean	dStar_bounds	
+FctChart.lean	dStar_sq_inv	
+CtChartQ0.lean	dd	
+DeepLobeMass.lean	deepLobe_regionI	DISJ
+DeepLobeRegionII.lean	deepLobe_regionII	DISJ
+DeepLobeMass.lean	deep_lobe_mass_thm	DISJ
+DeepLobeNumerics.lean	deep_lobe_num1	
+DeepLobeNumerics.lean	deep_lobe_num3	
+FctCompDTargets.lean	deltaCurvSmooth	
+FctCompDTargets.lean	deltaCurvSmooth_eq	
+FctCompDTargets.lean	deltaCurvSmooth_eq_stripDeltaCurv	
+FctCompDTargets.lean	deltaCurvSmooth_even	
+FctCompDPart1.lean	deltaCurvSmooth_linear	
+FctDeltaCurvSymbol.lean	deltaCurv_contDiffOn	
+FctDeltaCurvSymbol.lean	deltaCurv_symW	KIND
+FctEvenDivide.lean	derivTermList	
+CtCfuData.lean	deriv_Xi_paper	
+CtCfuInv.lean	deriv_Xi_zero	
+FctCompDPart1.lean	deriv_bounds_alpha_pow2	
+FctCompDPart1.lean	deriv_bounds_neg_pow4	
+HankelLangerPsiReal.lean	deriv_chartYinv_real	
+CtChartTaylor.lean	deriv_conj_symm	
+CtCfuInv.lean	deriv_deriv_Xi_zero	
+FctCompDTargets.lean	deriv_ellC_ofReal	
+FctPhiKill.lean	deriv_ellC_zero	
+FctWarpMidRem.lean	deriv_eq_zero_of_support	
+FctInnerSymbolsA.lean	deriv_fctD	
+FctInnerSymbolsA.lean	deriv_fctD1	
+FctWarpInnerRedK.lean	deriv_fctG0_airyZero	
+FctConcreteCfu.lean	deriv_outerTheta_zero	DISJ
+CtOuterTaylor.lean	deriv_outerTheta_zero	
+FctWarpMidRem.lean	deriv_ph	
+CtOuterPart3Plus.lean	deriv_psiF	
+CtCfuInv.lean	deriv_psiOf_zero	
+FctSymScale.lean	deriv_scaleF	
+FctCompDStrip.lean	deriv_stripCompG	
+FctTau0Global.lean	deriv_tau0	
+FctWarpFJ.lean	deriv_z_mul_fn	
+FctDJetBase.lean	descPochhammer_le	
+FctClaimG.lean	diffAt_of_mem	
+MellinMajorant.lean	diffContOnCl_mellinW	
+CtCfuInv.lean	differentiableAt_dFp_zero	
+HankelStripSeries.lean	differentiableAt_langerU	
+CtCfuInv.lean	differentiableAt_of_Ioo	
+UctSeedZ.lean	differentiableAt_seedZL	
+UctSeedZ.lean	differentiableAt_seedZR	
+UctSeedZ.lean	differentiableAt_sincInv	
+MellinMajorant.lean	differentiableAt_sqrt_inv	
+CtOuterTheta.lean	differentiableOn_H0	
+CtOuterPhi0.lean	differentiableOn_Phi0	
+FctCompDTargets.lean	differentiableOn_compEllD	
+CtOuterEdge.lean	differentiableOn_contH	
+FctPhiKill.lean	differentiableOn_ellC	
+FctPhiKill.lean	differentiableOn_ellQ	
+CtOuterEdge.lean	differentiableOn_farPart	
+CtOuterLogId.lean	differentiableOn_fδ	
+HankelStripSeries.lean	differentiableOn_gSer	
+CtOuterLogId.lean	differentiableOn_gδ	
+MellinMajorant.lean	differentiableOn_hInt	
+CtOuterParam.lean	differentiableOn_integral_param	
+CtOuterEdge.lean	differentiableOn_intervalParam	
+CtOuterEntire.lean	differentiableOn_kappaFn	
+CtOuterEdge.lean	differentiableOn_logPart	
+MellinMajorant.lean	differentiableOn_mellinFm	
+MellinStripAnalytic.lean	differentiableOn_mellinRaw	
+MellinStripAnalytic.lean	differentiableOn_mellinStrip	
+CtOuterEdge.lean	differentiableOn_nearJ	
+CtOuterStrip.lean	differentiableOn_outerH	
+FctPhiKillCore.lean	differentiableOn_phiPQ	
+FctCompDStrip.lean	differentiableOn_stripCompG	
+UctSeedZ.lean	differentiableOn_uctSeedZ	
+CtOuterDefs.lean	differentiableOn_utilde0	
+CtOuterTilde.lean	differentiableOn_utlC	
+RadialXiEntire.lean	differentiable_XiL	
+UctSeedZ.lean	differentiable_dslope_sin	
+UctSeedZ.lean	differentiable_seedA	
+CtOuterEntire.lean	differentiable_sinhQ	
+CtOuterEntire.lean	differentiable_sinhT	
+CtOuterEdge.lean	differentiable_wOf	
+FineOrderSignedDiv.lean	divQ	
+FctCompDTargets.lean	divT2_theta1	
+FctCompDTargets.lean	divT2_theta1_eq_div	
+FctCompDTargets.lean	divT_theta2	
+FctCompDTargets.lean	divT_theta2_eq_div	
+HankelLangerU.lean	div_one_sub_mono	
+FctTau0Global.lean	div_tanh_le	
+FctUnscaledCuspBase.lean	dom	
+RadialValueLimit.lean	dom_aux	
+CtOuterLogId.lean	dslope_sin_ne	
+UctSeedZ.lean	dslope_sin_ne_zero	
+UctSeedZ.lean	dslope_sin_of_ne	
+UctSeedZ.lean	dslope_sin_zero	
+CtOuterEdge.lean	dslope_symm	
+CtCfuInv.lean	eA	
+CtCfuInv.lean	edgePhi_crit	
+CtLangerEdgeChart.lean	edgePhi_crit_eq_chartE	
+CtCfuInv.lean	edgePhi_eq	
+CtLangerEdgeChart.lean	edgePhi_eq_sub	
+FctWarpEdge.lean	edgeR	
+FctWarpAdmiss.lean	edgeR_eq	
+FctWarpEdge.lean	edgeS	
+FctWarpAdmiss.lean	edgeS_eq	
+FctInnerEdgeK.lean	edgeS_eq_neg_exp_mul	KIND
+FctEdgeIbp.lean	edgeW	
+FctEdgeIbp.lean	edgeW_ge_r	
+FctEdgeIbp.lean	edgeW_le_abs	
+FctEdgeIbp.lean	edgeW_le_one	
+FctEdgeIbp.lean	edgeW_neg	
+FctEdgeIbp.lean	edgeW_pos	
+FctWarpOuterBase.lean	edgeW_zpow_mul	
+FctPhiKill.lean	ellC	
+FctPhiKill.lean	ellC_even	
+FctPhiKill.lean	ellC_ofReal	
+FctPhiKill.lean	ellC_zero	
+UctBumpReflEll.lean	ellFun	
+UctBumpReflEll.lean	ellN	
+FctPhiKill.lean	ellQ	
+FctPhiKill.lean	ellQ_eq_div	
+FctCompDTargets.lean	ellQ_even	
+FctPhiKill.lean	ellQ_zero	
+CtOuterTilde.lean	eps_bound	
+CtOuterTilde.lean	eps_small	
+FctPhiKill.lean	eq_of_even_asymp4	
+MellinMajorantHId.lean	eq_zero_of_exp_eq_one_of_continuousOn	
+FctMomentSolver.lean	etaBump	
+HankelLangerSeries.lean	etaC	
+HankelLangerSeries.lean	etaC_bounds	
+HankelLangerSeries.lean	etaC_hasSum	
+HankelLangerSeries.lean	etaC_lt_one	
+HankelChartCubic.lean	etaC_of_hasSum	
+HankelChartCubic.lean	etaC_one	
+HankelLangerSeries.lean	etaC_pos	
+HankelLangerSeries.lean	etaC_tendsto	
+HankelLangerSeries.lean	etaC_zero	
+FctMomentSolver.lean	etaCut	
+FctMomentSolver.lean	etaCut_eq_one	
+FctMomentSolver.lean	etaCut_eq_zero	
+FctMomentSolver.lean	etaCut_even	
+HankelLangerIdentity.lean	etaH	
+HankelLangerIdentity.lean	etaH_fiber_j	
+HankelLangerIdentity.lean	etaH_fiber_n	
+HankelLangerIdentity.lean	etaH_geom_alg	
+HankelLangerIdentity.lean	etaH_summable	
+HankelLangerIdentity.lean	eta_hasSum	
+EuclidSplit.lean	euclSplit	
+EuclidSplit.lean	euclSplit_symm_apply_succ	
+EuclidSplit.lean	euclSplit_symm_apply_zero	
+EuclidSplit.lean	euclSplit_symm_inner	
+EuclidSplit.lean	euclSplit_symm_norm_sq	
+FctWarpFJClassK.lean	ev_mul_rpow_le	
+FctWarpFJClassK.lean	ev_mul_rpow_lt	
+FctEvenDivide.lean	evalList	
+FctEvenDivide.lean	evalList_abs_le	
+FctEvenDivide.lean	evalList_append	
+FctEvenDivide.lean	evalList_hasDerivAt_all	
+FctEvenDivide.lean	evalList_nonpos	
+FctEvenDivide.lean	evalTerm	
+FctEvenDivide.lean	evalTerm_continuous	
+FctEvenDivide.lean	evalTerm_hasDerivAt_all	
+FctEvenDivide.lean	evalTerm_hasDerivAt_pos	
+FctEvenDivide.lean	evalTerm_nonpos	
+FctEvenDivide.lean	evenLift	
+FctEvenDivide.lean	evenLiftBound	
+FctEvenDivide.lean	evenLiftBound_nonneg	
+FctEvenDivide.lean	evenLift_jc	
+FctEvenDivide.lean	evenLift_sq	
+FctEvenDivide.lean	evenTaylorPoly	
+FctEvenDivide.lean	evenTaylor_monomial_deriv_bound	
+FctEvenDivide.lean	evenTaylor_rem_zero	
+FctCompDTargets.lean	even_smooth_target_bounds	
+FctCompDPart2a.lean	even_smooth_taylor_bound	
+FctPhiKill.lean	even_taylor12	
+RadialProfileValue.lean	eventually_good	
+FctChart.lean	exists_JC_Ioo	
+CtChartData.lean	exists_Rf	
+CtChartMap.lean	exists_Zf	
+FctMomentCore.lean	exists_bound_fctWeightRem	
+FctMomentCore.lean	exists_bound_iteratedDeriv_of_compact	
+HankelLangerY.lean	exists_chartY_eq	
+HankelChartInverse.lean	exists_chartY_small	
+HankelLangerPsiReal.lean	exists_chartY_small'	
+CtChartPsiAnalytic.lean	exists_complex_extension	
+CtDyadicUhat.lean	exists_ctUhat_eq	
+CtOuterEdge.lean	exists_dslope_bound	
+CtOuterBoundary.lean	exists_edge_data	
+CtOuterDefs.lean	exists_holo_uR	
+CtOuterDefs.lean	exists_holo_uR_ne	
+EuclidRadialHankel.lean	exists_linearIsometryEquiv_map	
+MontelHol.lean	exists_montelK_superset	
+MellinGrowth.lean	exists_norm_inv_Gamma_le	
+MellinInversion.lean	exists_norm_mellinRaw_interp	DISJ
+MellinDecay.lean	exists_norm_mellinRaw_le	
+MellinDecay.lean	exists_norm_mellinRaw_left	DISJ
+MellinGrowth.lean	exists_norm_mellinStrip_le	DISJ
+MellinGrowth.lean	exists_norm_mellinStrip_le_right	
+RadialLimitW.lean	exists_radialW_limit	DISJ
+NoshiroRouche.lean	exists_root_of_perturb	
+FctPhysicalBudgetConcrete.lean	exists_rpow_neg_le	
+MiddleBandPosHelpers.lean	exists_rpow_neg_le	
+CtCfuEven.lean	exists_sq_of_even	
+FctTau0Symbol.lean	exists_tauPsi	
+HankelLangerU.lean	exists_unique_chartK_root	
+FctClaimG.lean	exists_unique_root	
+NoshiroRouche.lean	exists_unique_root_of_perturb	
+FctWarpContraction.lean	exists_unique_zero_of_lipschitz_perturbation	
+MellinInversion.lean	exists_x1	
+UctWExp.lean	exp	
+FctWarpOuterIbpK.lean	expDerivC	
+FctWarpOuterIbpK.lean	expDerivC_nonneg	
+FctWarpOuterIbpK.lean	expDerivC_succ	
+FctWarpOuterIbpK.lean	expDerivC_zero	
+FctExpDecay.lean	expNeg_symW	
+FctEVSymbol.lean	expV_symW	KIND
+CtAiryRay.lean	exp_I_half_pi	
+FctPhysicalBudget.lean	exp_absorb	
+UctStripSplit.lean	exp_ceEll	
+CtOuterLogId.lean	exp_div_four_le_sinh	
+MellinMajorantHId.lean	exp_hLog	
+MellinMajorantHId.lean	exp_hLog_ne_zero	
+FctPhysicalBudget.lean	exp_le_of_delta	
+DeepLobeRegionII.lean	exp_le_of_small	
+FctWarpFJSetupK.lean	exp_lip_le_two	
+FctVacuumCancel.lean	exp_mul_one_add_sub	
+FctInnerSymbolsG0Init.lean	exp_neg_I	
+HankelTail.lean	exp_neg_lobeU_le	
+FctKernelCEBounds.lean	exp_pi_div_sixteen_le_norm_sin_sq	
+CtAiryRay.lean	exp_pi_six	
+CtAiryRay.lean	exp_pi_three	
+FctWarpFJSetupK.lean	exp_sub_ctr_of_l1_close	
+FctWarpFJSetupK.lean	exp_sub_ge_abs_nonneg	
+CtDyadicChartReal.lean	exp_sub_one_le_mul	
+UctStripIntegrals.lean	exp_two_mul_bounds	
+FctKernelCEBounds.lean	exp_two_mul_div_sixteen_le_sinh_sq	
+CtOuterPhase.lean	exp_uR_mul	
+UctWExp.lean	expansion	
+FctWarpInnerBridgeK.lean	extUc	
+FctWarpInnerBridgeK.lean	extUc_eqOn	
+FctWarpInnerBridgeK.lean	extUc_mem_symCls	
+FctWarpInnerBridgeK.lean	extUc_zero_of_gt	
+CtOuterPart3.lean	ext_bound	
+FctCompDTargets.lean	f0Base	KIND
+FctCompDTargets.lean	f0Base_even	KIND
+FctCompDTargets.lean	f0Base_zero	KIND
+CtChartData.lean	fC	
+CtChartData.lean	fC_conj	
+CtChartData.lean	fC_zero	
+CtCfuInv.lean	fF	
+CtCfuInv.lean	fF_pos_eventually	
+CtCfuInv.lean	fF_zero	
+CtCfuSeries.lean	fact_ge	
+FctJCBound.lean	fact_mul_le_Φb	
+FctInnerSymbolsA.lean	fam_const	
+FctInnerSymbolsA.lean	fam_main	
+FctInnerSymbolsA.lean	fam_step	
+CtOuterEdge.lean	farPart	
+CtOuterEdge.lean	farPart_center_re	
+FctInnerCoord.lean	fctAtil	
+FctWarpFJClassK.lean	fctAtil_L_mvt_abs_le	
+FctWarpFJSetupK.lean	fctAtil_L_mvt_ge	
+FctWarpFJSetupK.lean	fctAtil_alpha_mvt	
+FctInnerB1.lean	fctAtil_size	
+FctInnerB2.lean	fctB2_G_bound	
+FctInnerB2.lean	fctB2_affine_norm	
+FctInnerB2.lean	fctB2_cutoff_bound	
+FctInnerB2.lean	fctB2_eta_small	
+FctInnerB2.lean	fctB2_fixed_bound	
+FctInnerB2.lean	fctB2_inner_ratio	
+FctInnerB2.lean	fctB2_pi_sq_bounds	
+FctInnerB2.lean	fctB2_symbol_gen	
+FctInnerB2.lean	fctB2_theta_bounds	
+FctInnerB2.lean	fctB2_theta_cube	
+FctInnerB2.lean	fctB2_two_rpow_neg23_le	
+FctInnerB2.lean	fctB2_two_rpow_neg43_le	
+FctInnerCoord.lean	fctChart	
+FctWarpSolveK.lean	fctChart_inv_hasFDerivAtK	KIND
+FctWarpFJSetupK.lean	fctChart_uAlpha_boundK	KIND
+FctInnerSymbolsA.lean	fctD	
+FctInnerSymbolsA.lean	fctD1	
+FctInnerSymbolsA.lean	fctD_eq	
+FctInnerSymbolsA.lean	fctD_im_le	
+FctInnerSymbolsA.lean	fctD_lower	
+FctInnerSymbolsA.lean	fctD_ne	
+FctDcomp.lean	fctDcompAt	STAR,KIND
+FctDcomp.lean	fctDcompAtK	KIND
+FctDcomp.lean	fctDcompAtK_star	
+FctWarpIntegrand.lean	fctDcompAt_alpha_decompK	KIND
+FctWarpIntegrand.lean	fctDcompAt_uniform_boundK	KIND
+FctInnerSymbolsA.lean	fctDop	
+FctInnerSymbols.lean	fctG0	
+FctWarpInnerRedK.lean	fctG0Deriv2Fn	
+FctWarpInnerRedK.lean	fctG0Deriv3Fn	
+FctWarpInnerRedK.lean	fctG0DerivFn	
+FctWarpInnerRedK.lean	fctG0_airyZero	
+FctWarpInnerRedK.lean	fctG0_lipschitz_near_airyZeroK	KIND
+FctInnerJ0.lean	fctH	
+FctInnerJ0.lean	fctH_spec	
+FctInnerJ0.lean	fctH_zero	
+FctInnerB2.lean	fctInnerB2	
+FctInnerB2.lean	fctInnerB2Symbol	
+FctInnerB2.lean	fctInnerB2_numeric	
+FctInnerSymbols.lean	fctInnerChi	
+FctInnerSymbolsA.lean	fctInnerSymbolsA	
+FctInnerSymbolsA.lean	fctInnerSymbolsA_aux	
+FctInnerSymbolsA.lean	fctInnerSymbolsA_unif	
+FctInnerSymbolsG0Init.lean	fctInnerSymbolsG0	
+FctInnerSymbolsG0Init.lean	fctInnerSymbolsG0Init	
+FctInnerSymbolsG0.lean	fctInnerSymbolsG0_of_init	
+FctInnerSymbolsMono.lean	fctInnerSymbolsMonomial	
+FctInnerSymbols.lean	fctInnerT	
+FctWarpInnerBridgeK.lean	fctInnerT_deriv_and_imageK	KIND
+FctInnerFactorsBK.lean	fctInnerT_le_two_tau1	
+FctWarpInnerBridgeK.lean	fctInnerT_phase_eqK	KIND
+FctInnerFactorsA.lean	fctInnerT_sym_bounds	
+FctInnerFactorsBK.lean	fctInnerY	
+FctInnerVJets.lean	fctInnerY_deriv_bounds	
+FctInnerFactorsBK.lean	fctInnerY_mem_35	
+FctInnerJ0Scale.lean	fctInner_J0_sub_one_sym	DISJ
+FctInnerJ0.lean	fctInner_J1_sub_J0_sym	DISJ
+FctInnerFactorsA.lean	fctInner_T4_sym	
+FctInnerVJets.lean	fctInner_V_sq_sub_V0_sym	
+FctInnerVJets.lean	fctInner_V_sub_VA_sym	
+FctInnerVJets.lean	fctInner_V_sub_tauStar_sym	
+FctInnerFactorsA.lean	fctInner_binet_sym	
+FctWarpInnerIntsK.lean	fctInner_edgeAmp_pullback_eqK	KIND
+FctWarpInnerBridgeK.lean	fctInner_edge_jac_eqK	KIND
+FctInnerFactorsA.lean	fctInner_phiKillDivM_sym	
+FctWarpInnerBridgeK.lean	fctInner_split_integral	
+FctInnerFactorsBK.lean	fctInner_theta1_symK	KIND
+FctInnerJ0Scale.lean	fctInner_u_sq_sym	
+FctInnerFactorsBK.lean	fctInner_v1_symK	KIND
+FctWarpInnerIntsK.lean	fctInner_warpI_derivAlpha_in_eqK	KIND
+FctWarpInnerIntsK.lean	fctInner_warpI_derivL_in_eqK	KIND
+FctWarpInnerIntsK.lean	fctInner_warpI_in_eqK	KIND
+FctInnerB1.lean	fctKappa	
+FctInnerB1.lean	fctKappa_pos	
+FctPhysicalBudget.lean	fctMainHankel_bump_fields	DISJ
+FctPhysicalBudgetConcrete.lean	fctMainHankel_bump_fields_concrete	DISJ,KIND
+FctRSymbol.lean	fctMainHankel_bump_fields_concrete_of_factors	DISJ,KIND
+FctMomentCore.lean	fctMoment	
+FctMomentCore.lean	fctMoment_eq_integral_weight	
+FctMomentCore.lean	fctMoment_linear	
+FctInnerJ0Scale.lean	fctOmegaRs	
+FctInnerCoord.lean	fctPh	
+FctInnerCoord.lean	fctPhAlpha	
+FctInnerCoord.lean	fctPhTau	
+FctInnerSymbolsA.lean	fctQ	
+FctInnerSymbolsA.lean	fctQ_bound	
+FctInnerSymbolsA.lean	fctQ_cont	
+FctInnerSymbolsA.lean	fctQ_norm_zero	
+FctInnerSymbolsA.lean	fctRho	
+FctInnerSymbolsA.lean	fctRho_sbd	
+FctInnerJ0Scale.lean	fctRrs	
+FctInnerSymbols.lean	fctS	
+FctInnerSymbols.lean	fctSEps	
+FctInnerSymbolsA.lean	fctSEps_eq	
+FctWarpInnerIntsK.lean	fctSLimit_add	
+FctWarpInnerIntsK.lean	fctSLimit_const_mul	
+FctWarpInnerIntsK.lean	fctSLimit_sub	
+FctWarpInnerBridgeK.lean	fctS_extUc_eq	
+FctWarpInnerRed.lean	fctS_pow_chi_mu_err	
+FctWarpInnerRedK.lean	fctS_pow_chi_mu_errK	KIND
+FctInnerSymbolsA.lean	fctStep	
+FctInnerSymbolsA.lean	fctStep_eq_one	
+FctInnerSymbolsA.lean	fctStep_eq_zero	
+FctInnerSymbolsA.lean	fctStep_sbd	
+FctInnerSymbols.lean	fctTau1	
+FctMomentCore.lean	fctThetaD	
+FctWarpOuterPhaseK.lean	fctThetaD_all_helperK	KIND
+FctWarpOuterPhaseK.lean	fctThetaD_cinv_edge_helperK	KIND
+FctConcreteCfu.lean	fctThetaD_const_mul	
+FctMomentCore.lean	fctThetaD_eq_bdryF	
+FctMomentCore.lean	fctThetaD_integrable	
+FctWarpOuterPhaseK.lean	fctThetaD_k_edge_helperK	KIND
+FctCompDPart1.lean	fctThetaD_linear	
+FctMomentCore.lean	fctThetaD_odd	
+FctWarpOuterPhaseK.lean	fctThetaD_tail_all_helperK	KIND
+FctConcreteCfu.lean	fctThetaD_vAlpha_eqK	KIND
+FctWarpIntegrand.lean	fctThetaD_vAlpha_one_boundsK	KIND
+FctWarpOuterPhaseK.lean	fctThetaD_zero_splitK	KIND
+FctInnerSymbolsA.lean	fctU0	
+FctInnerSymbolsA.lean	fctU0_ge_six	
+FctInnerSymbolsA.lean	fctU0_sq	
+FctInnerSymbols.lean	fctUc	
+FctInnerFactorsA.lean	fctUc_pos	
+FctInnerSymbols.lean	fctUstar	
+FctInnerVJets.lean	fctVJets_of_chartV	
+FctInnerSymbolsA.lean	fctW	
+FctWarpMidRem.lean	fctW_zero	
+FctWarpZero.lean	fctWarpA	
+FctWarpZeroK.lean	fctWarpAK	KIND
+FctWarpZero.lean	fctWarpAlpha	
+FctWarpFJClassK.lean	fctWarpChart_mem_admK	KIND
+FctWarpFJClassK.lean	fctWarpClass_of_chartK	KIND
+FctWarpFJCenterK.lean	fctWarpFJ_centerK	DISJ,KIND
+FctWarpFJCenterK.lean	fctWarpFJ_center_epsK	KIND
+FctWarpFJClassK.lean	fctWarpFJ_of_classK	KIND
+FctWarpZero.lean	fctWarpI	
+FctWarpZeroK.lean	fctWarpIK	KIND
+FctWarpInnerDerivsK.lean	fctWarpI_derivAlpha_at_a1_errK	KIND
+FctWarpInnerDerivsK.lean	fctWarpI_derivL_at_a1_errK	KIND
+FctWarpInnerRedK.lean	fctWarpI_zero_residualK	KIND
+FctWarpZero.lean	fctWarpIntegrand	
+FctWarpIntegrand.lean	fctWarpIntegrandDerivAlpha	
+FctWarpIntegrand.lean	fctWarpIntegrandDerivAlphaK	KIND
+FctWarpDerivEdgeK.lean	fctWarpIntegrandDerivAlphaK_eq_edge	KIND
+FctWarpIntegrand.lean	fctWarpIntegrandDerivAlpha_continuousOnK	KIND
+FctWarpIntegrand.lean	fctWarpIntegrandDerivL	
+FctWarpIntegrand.lean	fctWarpIntegrandDerivLK	KIND
+FctWarpDerivEdgeK.lean	fctWarpIntegrandDerivLK_eq_edge	KIND
+FctWarpIntegrand.lean	fctWarpIntegrandDerivL_continuousOnK	KIND
+FctWarpZeroK.lean	fctWarpIntegrandK	KIND
+FctInnerEdgeK.lean	fctWarpIntegrandK_eq_edge	KIND
+FctWarpIntegrand.lean	fctWarpIntegrand_continuousOnK	KIND
+FctWarpSolveK.lean	fctWarpIntegrand_continuous_paramK	KIND
+FctWarpIntegrand.lean	fctWarpIntegrand_domK	DISJ,KIND
+FctWarpZero.lean	fctWarpL1	
+FctWarpOuterIbpK.lean	fctWarpOuter_shoulder_boundsK	KIND
+FctWarpZero.lean	fctWarpPair	
+FctWarpZero.lean	fctWarpPair_spec	DISJ
+FctWarpSolve.lean	fctWarpSolve_uncond	
+FctWarpSolveK.lean	fctWarpSolve_uncondK	KIND
+FctWarpZero.lean	fctWarpT1	
+FctWarpZero.lean	fctWarpZero_of_solve	
+FctWarpFJSetupK.lean	fctWarp_S_V_bounds	
+FctWarpFJSetupK.lean	fctWarp_V_eqK	KIND
+FctMomentCore.lean	fctWeight	
+FctMomentCore.lean	fctWeightRem	
+FctMomentCore.lean	fctWeight_eq_inv_sq_add_rem	
+FctWarpZero.lean	fctXi1	
+FctSplittingConj.lean	fctXi1_pos	
+FctCompDCauchy.lean	fct_cauchy_curv_first	
+FctCompDCauchy.lean	fct_cauchy_curv_second	
+FctCompDPart2a.lean	fct_comp_D_cos_penalty	KIND
+FctCompDPart2a.lean	fct_comp_D_curv_p_int	KIND
+FctCompDPart1.lean	fct_comp_D_part1	KIND
+FctCompDPart2.lean	fct_comp_D_part2	KIND
+FctEdgeIbp.lean	fct_edge_ibp_shoulder	
+FctMomentSolver.lean	fct_moment_solver	
+FctPhiKill.lean	fct_phikill	
+FctPhiKill.lean	fct_phikill_fp_CE	
+FctPhiKill.lean	fct_phikill_fp_star	
+FctVacuumCancel.lean	fct_vac_cancel	KIND
+FctInnerCoord.lean	fct_zero_of_chart	
+FctInnerCoord.lean	fct_zero_transfer	
+FctHomotopy.lean	fderiv_split	
+CtLowerChartGap.lean	five_term_bound	
+CtLowerChartGap.lean	five_term_poly	
+FctWarpFJ.lean	fjAfold	
+FctWarpFJ.lean	fjFcrit	
+FctWarpFJ.lean	fjH1	
+FctWarpFJ.lean	fjQ	
+FctWarpFJ.lean	fj_fold_taylor	DISJ
+FctPhiKill.lean	floor_tail_integral_and_asymp	
+FctSplittingResidue.lean	for	
+EuclidRadialHankel.lean	fourier_radial_hankel	
+EuclidRadialFourier.lean	fourier_radial_single	
+EuclidRadialHankel.lean	fourier_radial_single_hankel	
+FctPhiKill.lean	fp_cancel_of_laurent	
+FctCompDPart2.lean	fp_exp_quad_bound	KIND
+FctCompDPart2.lean	fp_linear_v_bound	KIND
+UctStripIntegrals.lean	ftc_Ioi	
+CtOuterLogId.lean	fδ	
+CtOuterLogId.lean	fδ_bound	
+CtOuterLogId.lean	fδ_eq	
+BinetSmall.lean	g3	
+BinetSmall.lean	g4	
+CtOuterC3.lean	gC	
+CtAiryG0.lean	gF	
+CtAiryG0.lean	gI	
+CtAiryId.lean	gI_zero	
+HankelPhaseSeries.lean	gSer	
+HankelPhaseSeries.lean	gSerD	
+HankelLangerRoot.lean	gSer_eq_chartK	
+HankelConnectorBound.lean	gSer_eq_tsum	
+HankelStripSeries.lean	gSer_etaC_eq_Pser	
+HankelLangerComparability.lean	gSer_imag	
+HankelStripSeries.lean	gSer_zero	
+MellinMajorantHId.lean	gammaR_eq	
+MellinMajorantHId.lean	gammaR_zero	
+FctNBlocks.lean	gammaTau	
+FctNBlocks.lean	gammaTau_pos	
+CtLowerChartGap.lean	gap_from_chain	
+RadialContour.lean	gauss_lin_integrable	
+RadialContour.lean	gauss_poly_bound	
+FctGT.lean	gblock_large	
+FctGT.lean	gblock_small	
+CtDualId.lean	gcutC	
+CtOuterGen.lean	genH	
+CtOuterLogId.lean	genH_aδ	
+CtOuterLogId.lean	genH_wpl	
+RadialShift.lean	gfun	
+FctInnerSymbolsMono.lean	gk	
+FctInnerSymbolsMono.lean	gk_bound	
+FctInnerSymbolsMono.lean	gk_ftc	
+FctInnerSymbolsMono.lean	gk_limit	
+FctInnerSymbolsMono.lean	gk_lipschitz	
+CtOuterLogId.lean	gδ	
+CtOuterLogId.lean	gδ_one_add	
+FctChartSetup.lean	hB	
+CtChartDecomp.lean	hF	
+MellinMajorantH.lean	hInt	
+MellinMajorantHId.lean	hInt_eq_stripH	
+MellinMajorantH.lean	hInt_one	
+MellinMajorantH.lean	hInt_one_sub	
+MellinMajorantH.lean	hInt_zero	
+MellinMajorantH.lean	hLog	
+MellinMajorantH.lean	hLogDeriv	
+MellinMajorantHId.lean	hLog_eq_stripHIntegrand	
+MellinMajorantH.lean	hLog_one_sub	
+MellinMajorantHId.lean	hLog_zero	
+FctHN.lean	hN_physical	DISJ
+FctHQ.lean	hQ_of_QTSym	DISJ,KIND
+FctQTSym.lean	hQ_of_alpha	DISJ,KIND
+MellinMajorantH.lean	hStrip	
+FctChart.lean	hadH	
+FctChart.lean	hadH_identity	
+FctEvenDivide.lean	hadamardRem	
+FctEvenDivide.lean	hadamardRem_contDiff_and_iteratedDeriv	
+FctConcreteCfu.lean	hadamardRem_even_of_even	
+FctConcreteCfu.lean	hadamardRem_even_of_odd	
+FctEvenDivide.lean	hadamardRem_identity	
+FctEvenDivide.lean	hadamardRem_succ	
+FctEvenDivide.lean	hadamardRem_zero	
+FctInnerJ0Scale.lean	hadamard_second_order	
+HankelStripSeries.lean	halfDisc	
+HankelStripSeries.lean	halfDisc_ne_zero	
+HankelBootArc.lean	hankelArcUncConst	
+HankelBandAssembly.lean	hankelBandInstance	DISJ
+HankelBandAssembly.lean	hankelBandK	
+HankelBandAssembly.lean	hankelBandK_eq_inv	
+HankelBandAssembly.lean	hankelBandK_measurable	
+HankelBandInstance.lean	hankelBandMu	
+HankelBandParams.lean	hankelBandParams	
+HankelBandAssembly.lean	hankelBandPhi	
+HankelBandAssembly.lean	hankelBandPhi_eq	
+HankelBandInstance.lean	hankelBandTau0	
+HankelBandInstance.lean	hankelBandTau0_band	
+HankelBandInstance.lean	hankelBandTau0_below	
+HankelBandInstance.lean	hankelBandTau0_nonneg	
+HankelBandInstance.lean	hankelBandTau0_root	
+HankelBandInstance.lean	hankelBandTau0_sq_le	
+HankelBandInstance.lean	hankelBandTau0_zero	
+HankelBandChart.lean	hankelBandU	
+HankelBandAssembly.lean	hankelBandU_continuousAt	
+HankelBandChart.lean	hankelBandU_le	
+HankelBandInstance.lean	hankelBand_A0_sq	
+HankelBandAssembly.lean	hankelBand_W_edge	
+HankelBandAssembly.lean	hankelBand_exp_le_two	
+HankelBandInstance.lean	hankelBand_langerScale_ge	
+HankelBandChart.lean	hankelBand_mu_band	
+HankelBandChart.lean	hankelBand_mu_below	
+HankelBandAssembly.lean	hankelBand_radius_ge_one	
+HankelBandAssembly.lean	hankelBand_rho_le	
+HankelBandAssembly.lean	hankelBand_w_band	
+RadialRigidity.lean	hankelBeta1	
+HankelLangerPsi.lean	hankelBeta1_eq	
+HankelLangerPsi.lean	hankelBeta1_eq_kappa	
+RadialRigidity.lean	hankelBeta1_pos	
+RadialAiryReal.lean	hankelBeta1_pow_three	
+RadialRigidity.lean	hankelBeta1_rpow_three_halves	
+HankelWtConj.lean	hankelBinetDiff_conj	
+HankelWtConj.lean	hankelBinetLogGamma_conj	
+HankelWtConj.lean	hankelBinetRem_conj	
+HankelBootData.lean	hankelBootB1	
+HankelBootData.lean	hankelBootB1_le_B1k	DISJ
+HankelBootData.lean	hankelBootB1_le_moment	DISJ
+HankelBootData.lean	hankelBootB1_nonneg	DISJ
+HankelBootData.lean	hankelBootB1k	
+HankelBootNumerics.lean	hankelBootB1k_le_two	DISJ
+HankelBootData.lean	hankelBootB1k_nonneg	DISJ
+HankelBootData.lean	hankelBootB2	
+HankelBootNumerics.lean	hankelBootB2_le_one	
+HankelBootData.lean	hankelBootB2_nonneg	
+HankelBootAssembly.lean	hankelBootHB	DISJ
+HankelBootAssembly.lean	hankelBootHBAt	DISJ
+HankelBootData.lean	hankelBootMoment	
+HankelBootData.lean	hankelBootMoment_ge	DISJ
+HankelBootNodes.lean	hankelBootNodes	
+HankelBootAssembly.lean	hankelBootParams	
+HankelBootData.lean	hankelBootShifted	
+HankelBootData.lean	hankelBootU_xi	
+HankelBootTop.lean	hankelBoot_B2_eq	
+HankelBootData.lean	hankelBoot_R_mul_B1	
+HankelBootArc.lean	hankelBoot_R_pow_le	
+HankelBootData.lean	hankelBoot_abs_uT	
+HankelBootNodes.lean	hankelBoot_airyAi'_sq_inv_le	
+HankelBootData.lean	hankelBoot_bandB1_eq	DISJ
+HankelBootData.lean	hankelBoot_bandB2_eq	DISJ
+HankelBootArc.lean	hankelBoot_circleMap_mem_slitPlane	
+HankelBootArc.lean	hankelBoot_cov_pt	
+HankelBootData.lean	hankelBoot_dm_setIntegral	
+HankelBootLine.lean	hankelBoot_exp_int_le	
+HankelBootLine.lean	hankelBoot_exp_right	
+HankelBootLineAsm.lean	hankelBoot_exp_six_fifths_le	
+HankelBootLine.lean	hankelBoot_gauss_tail_int	
+HankelBootCircle.lean	hankelBoot_good_circle_window	
+HankelBootCircle.lean	hankelBoot_good_radius_real	
+HankelBootArc.lean	hankelBoot_langerRadius_eq	
+HankelBootArc.lean	hankelBoot_langerRadius_pos	
+HankelBootLine.lean	hankelBoot_line_band	DISJ
+HankelBootLineAsm.lean	hankelBoot_line_bound	DISJ
+HankelBootAssembly.lean	hankelBoot_line_combine	
+HankelBootLine.lean	hankelBoot_line_mid	DISJ
+HankelBootLine.lean	hankelBoot_line_right	DISJ
+HankelBootLine.lean	hankelBoot_line_tail	DISJ
+HankelBootNumerics.lean	hankelBoot_lobe_le	
+HankelBootData.lean	hankelBoot_mem_Icc	
+HankelBootNodes.lean	hankelBoot_mul_ge	
+HankelBootNodes.lean	hankelBoot_node1_re_lb	DISJ
+HankelBootNodes.lean	hankelBoot_node_arg	
+HankelBootNodes.lean	hankelBoot_node_lb	DISJ
+HankelBootAssembly.lean	hankelBoot_node_slack	
+HankelBootNodes.lean	hankelBoot_nodes_lb	DISJ
+HankelBootNodes.lean	hankelBoot_nodes_split	
+HankelBootNodes.lean	hankelBoot_nodes_theta	DISJ
+HankelBootArc.lean	hankelBoot_norm_exp_eq_airyEnv	
+HankelBootData.lean	hankelBoot_psiLead_cont	
+HankelBootData.lean	hankelBoot_psiR_cont	
+HankelBootArc.lean	hankelBoot_psi_conj	
+HankelBootData.lean	hankelBoot_psi_ge	DISJ
+HankelBootNodes.lean	hankelBoot_psi_mv_sub	
+HankelBootLine.lean	hankelBoot_psi_real_env	DISJ
+HankelBootArc.lean	hankelBoot_quad_arc	DISJ
+HankelBootNumerics.lean	hankelBoot_radius_facts	
+HankelBootNumerics.lean	hankelBoot_rinf_le	
+HankelBootNodes.lean	hankelBoot_shifted_re	
+HankelBootNodes.lean	hankelBoot_sign_of_le	DISJ
+HankelBootNodes.lean	hankelBoot_tail_lb	DISJ
+HankelBootLine.lean	hankelBoot_tail_le_coeff	
+HankelBootNodes.lean	hankelBoot_term1_eq	
+HankelBootNodes.lean	hankelBoot_term1_eq'	
+HankelBootArc.lean	hankelBoot_two_pow_half	
+HankelBootAssembly.lean	hankelBoot_uT_range	
+HankelBootArc.lean	hankelBoot_unc_pt	DISJ
+HankelBootNodes.lean	hankelBoot_weight_bounds	
+HankelBootNodes.lean	hankelBoot_weight_ge_half	
+HankelBootLine.lean	hankelBoot_weight_integral	
+HankelBootLine.lean	hankelBoot_weight_pt	
+HankelBootCount.lean	hankelBoot_zero_count_le	
+HankelBandMeasure.lean	hankelDmDens	
+HankelBandMeasure.lean	hankelDmDens_aemeasurable	
+HankelBandMeasure.lean	hankelDmDens_continuousOn	
+HankelBandMeasure.lean	hankelDmDens_integrableOn	
+HankelBandMeasure.lean	hankelDmNeg	
+HankelBandMeasure.lean	hankelDmNeg_Iic	
+HankelBandMeasure.lean	hankelDmNeg_apply	
+HankelBandMeasure.lean	hankelDmNeg_integral	
+HankelBandMeasure.lean	hankelDmNeg_tail	
+HankelBandMeasure.lean	hankelDmPos	
+HankelBandMeasure.lean	hankelDmPos_Iic	
+HankelBandMeasure.lean	hankelDmPos_apply	
+HankelBandMeasure.lean	hankelDmPos_integral	
+HankelBandMeasure.lean	hankelDm_integral_sub	
+HankelBandMeasure.lean	hankelDm_tv	
+HankelEdgeAmp.lean	hankelEdgeAmp	
+HankelEdgeAmp.lean	hankelEdgeAmp'	
+HankelEdgeAmp.lean	hankelEdgeAmpB	
+HankelEdgeAmp.lean	hankelEdgeAmp_binetDiff_differentiableAt	
+HankelEdgeAmp.lean	hankelEdgeAmp_bound	
+HankelEdgeAmp.lean	hankelEdgeAmp_continuous	
+HankelEdgeAmp.lean	hankelEdgeAmp_exp_norm_le	
+HankelEdgeAmp.lean	hankelEdgeAmp_hasDerivAt	
+HankelEdgeAmp.lean	hankelEdgeAmp_norm_base	
+HankelEdgeAmp.lean	hankelEdgeAmp_norm_cpow_real	
+HankelEdgeAmp.lean	hankelEdgeAmp_norm_eq	
+HankelEdgeAmp.lean	hankelEdgeAmp_norm_le	
+HankelEdgePhase.lean	hankelEdgeM	
+HankelEdgePhase.lean	hankelEdgeM'	
+CtCfuGerm.lean	hankelEdgeM'_eq	
+CtBoasMBounds.lean	hankelEdgeM'_le	
+HankelEdgePhase.lean	hankelEdgeM_continuousOn	
+CtCfuGerm.lean	hankelEdgeM_eq	
+CtLangerEdgeChart.lean	hankelEdgeM_eq_langerMband	
+FctCuspEdgeIbp.lean	hankelEdgeM_even	
+HankelEdgePhase.lean	hankelEdgeM_exists_root	
+HankelEdgePhase.lean	hankelEdgeM_hasDerivAt	
+FctCuspEdgeIbp.lean	hankelEdgeM_le_sq	
+CtBoasMBounds.lean	hankelEdgeM_le_sq	
+HankelEdgePhase.lean	hankelEdgeM_nonneg	
+HankelEdgePhase.lean	hankelEdgeM_pos	
+HankelEdgePhase.lean	hankelEdgeM_slope	
+HankelEdgePhase.lean	hankelEdgeM_sq_le	
+HankelEdgePhase.lean	hankelEdgeM_step	
+HankelEdgePhase.lean	hankelEdgeM_strictMonoOn	
+CtBoasBlocks.lean	hankelEdgeM_tau0	
+HankelEdgePhase.lean	hankelEdgeM_zero	
+HankelEdgePhase.lean	hankelEdgePhi_hasDerivAt	
+HankelEdgePhase.lean	hankelEdgePhi_odd	
+HankelEdgeRep.lean	hankelEdge_kernel_inv_eq	
+HankelEdgeRep.lean	hankelEdge_kernel_pt	
+HankelTail.lean	hankelEll	
+HankelTransportMass.lean	hankelG_abs	
+HankelTransportMass.lean	hankelG_neg	
+HankelTransportMass.lean	hankelG_neg_hom	
+HankelWtConj.lean	hankelHInt_conj	
+HankelHhat.lean	hankelHL	
+HankelWtConj.lean	hankelHLog_conj	
+HankelQuantC1.lean	hankelI_cut_bound	
+HankelQuantC1.lean	hankelI_disc_bound	
+HankelQuantC1.lean	hankelI_pos_real_env	
+HankelQuantC1.lean	hankelI_pos_real_norm_tail_le	
+HankelQuantC1.lean	hankelI_pos_real_tail_lt_quarter	
+HankelQuantC1.lean	hankelI_shift_ineq	
+HankelQuantC1.lean	hankelI_sqrt_re_pos	
+HankelQuantC1.lean	hankelI_uT_le	
+HankelLocalDensity.lean	hankelJ	
+HankelWtConj.lean	hankelJ_conj	
+HankelLocalDensity.lean	hankelJ_differentiableOn	
+HankelLocalHolo.lean	hankelJ_ell	
+HankelLocalDensity.lean	hankelJ_eq_mellinK0	
+HankelTail.lean	hankelK0Wt	
+HankelBessel.lean	hankelKernel	
+HankelHhat.lean	hankelKernel_inv_eq	
+HankelBessel.lean	hankelKernel_zero_left	
+HankelBandParams.lean	hankelLangerKappa_bounds	
+HankelBandParams.lean	hankelLangerKappa_cube	
+HankelTransportMass.lean	hankelLobe	
+HankelTail.lean	hankelLobeU_nonneg	
+HankelQuantC1Feasible.lean	hankelLobe_nonneg	
+HankelQuantC1Feasible.lean	hankelLobe_tendsto	
+HankelLocalPhase.lean	hankelLocPhi	
+HankelWtConj.lean	hankelLocPhi_conj	
+HankelLocalPhase.lean	hankelLocPhi_conn_le	
+HankelLocalDensity.lean	hankelLocPhi_conn_total	
+HankelLocalPhase.lean	hankelLocPhi_vert_gauss	
+HankelLocalPhase.lean	hankelLocPhi_vert_peak	
+HankelLocalHolo.lean	hankelLocal	
+HankelLocalHolo.lean	hankelLocal_differentiable	
+HankelWtConj.lean	hankelLocal_im_eq_zero	
+RadialRigidity.lean	hankelMass	
+RadialRigidity.lean	hankelMass_nonneg	
+RadialRigidity.lean	hankelMass_pos_of_continuousOn	
+RadialCompactness.lean	hankelMass_smul	DISJ
+HankelMellinKernel.lean	hankelMellin	
+HankelWtConj.lean	hankelMellinStrip_conj	
+HankelMellinKernel.lean	hankelMellin_mul_gamma	
+ShellGapMassRatio.lean	hankelMinus	
+HankelBessel.lean	hankelPhi	
+HankelBessel.lean	hankelPhi_continuous	
+HankelAntiderivCalculus.lean	hankelPhi_succ	
+HankelAntiderivLimit.lean	hankelPhi_tail	
+HankelBesselMoments.lean	hankelPhi_tsum	
+HankelBessel.lean	hankelPhi_zero	
+ShellGapMassRatio.lean	hankelPlus	
+HankelLangerPsi.lean	hankelPsi	
+HankelTransportMass.lean	hankelPsiLead	
+HankelTransportInt.lean	hankelPsiR	
+HankelTransportMass.lean	hankelPsiR_sub_Q_le	DISJ
+HankelLangerPsi.lean	hankelPsiY	
+HankelLangerPsi.lean	hankelPsi_envelope	DISJ
+CtBandTop.lean	hankelPsi_norm_real	
+HankelLangerPsiReal.lean	hankelPsi_real	
+RadialRigidity.lean	hankelRho0	
+RadialRigidity.lean	hankelRho0_nonneg	
+RadialRigidity.lean	hankelRho0_pos	
+HankelTransportInt.lean	hankelRinf	
+CtBandTop.lean	hankelRinf_c43_small	
+HankelQuantC1Feasible.lean	hankelRinf_delta_tendsto	
+HankelTransportMass.lean	hankelRinf_nonneg	DISJ
+HankelTail.lean	hankelTail	
+HankelTail.lean	hankelTailI0	
+HankelBootNumerics.lean	hankelTailI0_nonneg'	
+HankelWindow.lean	hankelWindowC	
+RadialRigidity.lean	hankelWindowProfile	
+RadialRigidity.lean	hankelWindowProfile_eq_indicator	
+HankelStripInversion.lean	hankelWt	
+HankelStripData.lean	hankelWtS	
+HankelStripData.lean	hankelWtS_continuousOn	
+HankelStripData.lean	hankelWtS_differentiableOn	
+HankelEdgeRep.lean	hankelWtS_edge_eq	
+HankelStripData.lean	hankelWtS_eq	
+HankelEdgeRep.lean	hankelWtS_mel_eq	
+HankelStripData.lean	hankelWtS_norm_le	DISJ
+HankelStripData.lean	hankelWtS_one_sub	DISJ
+HankelWtConj.lean	hankelWt_conj	
+HankelWtBasics.lean	hankelWt_differentiableOn	
+HankelWtBasics.lean	hankelWt_norm_le	DISJ
+HankelTransport.lean	hankelXi	
+HankelTransport.lean	hankelXiD	
+HankelTransportInt.lean	hankelXiD_neg	
+HankelChartCubic.lean	hankelXi_expansion	
+HankelChartSecond.lean	hankelXi_lower	
+HankelTransportInt.lean	hankelXi_pos	
+HankelTransportMass.lean	hankelXi_radius_le	
+HankelBandChart.lean	hankelXi_w_bounds	
+HankelLocalDensity.lean	hankel_abs_eq_third	
+HankelBandAssembly.lean	hankel_band_hypotheses_nonvacuous	
+HankelBandAssembly.lean	hankel_band_reduction	DISJ
+HankelBandAssembly.lean	hankel_band_reduction_pos	DISJ
+HankelWindow.lean	hankel_cov_window	DISJ
+HankelLocalDensity.lean	hankel_density_arith	
+HankelLocalPhase.lean	hankel_exp_interval_le	
+HankelLocalPhase.lean	hankel_exp_neg_le_inv_sqrt	
+HankelThresholds.lean	hankel_feasible_normalize	
+HankelTransportMass.lean	hankel_gA_int	
+HankelTransportMass.lean	hankel_gA_integral	
+HankelTransportMass.lean	hankel_gF_int	
+HankelTransportMass.lean	hankel_gF_integral	
+HankelTransportMass.lean	hankel_gN_eq	
+HankelTransportMass.lean	hankel_gN_int	
+HankelTransportMass.lean	hankel_gN_integral	
+HankelQuantC1Feasible.lean	hankel_gN_lobe_le	DISJ
+HankelLocalPhase.lean	hankel_gauss_interval_le	
+CtBandTop.lean	hankel_half_moment	DISJ
+HankelTransportMass.lean	hankel_ii_le_set	
+HankelStripInversion.lean	hankel_inversion_line	DISJ
+HankelTransportMass.lean	hankel_lobe_small	DISJ
+HankelLocalDensity.lean	hankel_local_density_bound	DISJ
+HankelLocalEnvelope.lean	hankel_local_density_envelope	DISJ
+HankelWindowLocal.lean	hankel_local_density_window	DISJ
+HankelQuantC1Feasible.lean	hankel_norm_exp_eq_airyEnv	
+HankelPhaseSeries.lean	hankel_norm_pow_sub_pow_le	
+HankelTransportMass.lean	hankel_phi_anti	
+HankelWindowGeom.lean	hankel_pref_le	
+HankelTransportMass.lean	hankel_psi_abs_mass	DISJ
+HankelTransportMass.lean	hankel_psi_neg_mass	DISJ
+HankelTransportMass.lean	hankel_psi_sign	DISJ
+HankelTransportMass.lean	hankel_psi_total_upper	DISJ
+HankelBootTop.lean	hankel_psi_total_upper_tail	DISJ
+HankelQuantC1Feasible.lean	hankel_quantC1_of_feasible	DISJ
+HankelQuantC1.lean	hankel_quant_c1_typeI	
+HankelBandParams.lean	hankel_radius_ge	
+HankelTail.lean	hankel_rho0_split	DISJ
+HankelBandParams.lean	hankel_rpow23_ge	
+HankelWindowGeom.lean	hankel_saddle_geom	
+HankelThresholds.lean	hankel_small_eventually	
+HankelTransportMass.lean	hankel_split3	
+HankelTransportInt.lean	hankel_subst	
+HankelTail.lean	hankel_tail_le	DISJ
+CtBandTop.lean	hankel_top_moments	DISJ
+HankelTransportMass.lean	hankel_transport_G	DISJ
+HankelTransport.lean	hankel_transport_pointwise	DISJ
+HankelWindowAux.lean	hankel_window_L1	
+HankelWindowAux.lean	hankel_window_L2	
+HankelWindowBand.lean	hankel_window_Wt_bound	DISJ
+HankelWindowArith.lean	hankel_window_arith	
+HankelWindowAux.lean	hankel_window_cnum	
+HankelWindowSaddle.lean	hankel_window_saddle	
+HankelWindowAux.lean	hankel_window_slit	
+HankelWindow.lean	hankel_yv_at	
+HankelWindow.lean	hankel_yv_window	DISJ
+FctMomentSolver.lean	hasCompactSupport_bumpPhi	
+FctMomentSolver.lean	hasCompactSupport_etaCut	
+FctMomentCore.lean	hasCompactSupport_iteratedDeriv	
+FctCompDPart1.lean	hasCompactSupport_of_support_Ioo	
+FctMomentSolver.lean	hasCompactSupport_tildeF	
+CtCfuInv.lean	hasDerivAt_AF	
+CtCfuInv.lean	hasDerivAt_AF_zero	
+CtCfuInv.lean	hasDerivAt_AFp_zero	
+FctClaimG.lean	hasDerivAt_E_line	
+CtChartData.lean	hasDerivAt_G1_base	
+CtChartMap.lean	hasDerivAt_G2_base	
+CtCfuInv.lean	hasDerivAt_NF	
+CtCfuInv.lean	hasDerivAt_NFp_zero	
+CtCfuInv.lean	hasDerivAt_RF_zero	
+CtCfuInv.lean	hasDerivAt_RF_zero'	
+HankelStripSeries.lean	hasDerivAt_SSer	
+CtCfuSeries.lean	hasDerivAt_Sser_zero	
+RadialProfileDeriv.lean	hasDerivAt_XiL_real	DISJ
+CtCfuInv.lean	hasDerivAt_XiP_zero	
+CtCfuInv.lean	hasDerivAt_Xi_eventually	
+CtOuterTaylor.lean	hasDerivAt_arctan_tanh_zero	
+CtOuterBdryDeriv.lean	hasDerivAt_bdryF	
+HankelLangerU.lean	hasDerivAt_chartK	
+HankelLangerU.lean	hasDerivAt_chartKinv	
+HankelLangerU.lean	hasDerivAt_chartM	
+HankelLangerY.lean	hasDerivAt_chartVofW	
+HankelLangerY.lean	hasDerivAt_chartY	
+FctWarpFJ.lean	hasDerivAt_comp_snd	
+FctWarpFJ.lean	hasDerivAt_comp_sq	
+CtChartTaylor.lean	hasDerivAt_conj_conj	
+CtChartTaylor.lean	hasDerivAt_conj_symm	
+CtCfuInv.lean	hasDerivAt_dF	
+CtCfuInv.lean	hasDerivAt_dF_zero	
+CtCfuInv.lean	hasDerivAt_fF_zero	
+FctInnerSymbolsA.lean	hasDerivAt_fctD	
+FctInnerSymbolsA.lean	hasDerivAt_fctD1	
+FctWarpInnerRedK.lean	hasDerivAt_fctG0	
+FctWarpInnerRedK.lean	hasDerivAt_fctG0Deriv2Fn	
+FctWarpInnerRedK.lean	hasDerivAt_fctG0DerivFn	
+FctInnerJ0.lean	hasDerivAt_fctH_zero	
+FctInnerSymbolsMono.lean	hasDerivAt_fctSEps	
+FctMomentCore.lean	hasDerivAt_fctThetaD	
+FctMomentCore.lean	hasDerivAt_fctThetaD_of_compact	
+FctInnerSymbolsA.lean	hasDerivAt_fctW	
+FctInnerSymbolsMono.lean	hasDerivAt_fctW_û	
+FctWarpIntegrandDerivK.lean	hasDerivAt_fctWarpI_LK	KIND
+FctWarpIntegrandDerivK.lean	hasDerivAt_fctWarpI_alphaK	KIND
+HankelPhaseSeries.lean	hasDerivAt_gSer	
+CtOuterGen.lean	hasDerivAt_genH	
+FctInnerSymbolsMono.lean	hasDerivAt_gk	
+MellinMajorantH.lean	hasDerivAt_hInt	
+MellinMajorantH.lean	hasDerivAt_hLog	
+FctCompDTargets.lean	hasDerivAt_hadamard_integral	
+HankelLocalPhase.lean	hasDerivAt_hankelLocPhi	
+HankelTransportInt.lean	hasDerivAt_hankelXi	
+CtOuterParam.lean	hasDerivAt_integral_param	
+FctMomentCore.lean	hasDerivAt_inv_sinh	
+CtOuterAsymp.lean	hasDerivAt_iter_utl1	
+CtOuterGen.lean	hasDerivAt_kern0	
+CtOuterGen.lean	hasDerivAt_kern0_t	
+CtCfuGerm.lean	hasDerivAt_kfun_zero	
+RadialXiEntire.lean	hasDerivAt_limInt_s	
+FctClaimG.lean	hasDerivAt_line	
+CtSdLine.lean	hasDerivAt_line	
+HankelLangerMu.lean	hasDerivAt_mMap	
+FctWarpFJ.lean	hasDerivAt_mul_cube	
+FctInnerJ0Scale.lean	hasDerivAt_mul_zero	
+RadialProfileDeriv.lean	hasDerivAt_neg_div	
+CtCfuGerm.lean	hasDerivAt_nfun_zero	
+CtCfuGerm.lean	hasDerivAt_ntil_zero	
+FctInnerSymbolsA.lean	hasDerivAt_ofReal_id	
+FctInnerSymbolsA.lean	hasDerivAt_ofReal_sq	
+CtOuterStrip.lean	hasDerivAt_outerH_gen	
+CtCfuGerm.lean	hasDerivAt_param0	
+FctClaimGPert.lean	hasDerivAt_pert_line	
+FctWarpMidRem.lean	hasDerivAt_ph	
+RadialProfileDeriv.lean	hasDerivAt_phi	DISJ
+FctPhiKillCore.lean	hasDerivAt_phiPQ	
+HankelLangerMu.lean	hasDerivAt_powMap	
+HankelLangerU.lean	hasDerivAt_powMapU	
+RadialProfileDeriv.lean	hasDerivAt_profTilde	DISJ
+HankelPowerSeries.lean	hasDerivAt_psW	
+CtOuterThird.lean	hasDerivAt_psi	
+RadialDerivative.lean	hasDerivAt_radialA	
+RadialDerivLimit.lean	hasDerivAt_radialXi	DISJ
+HankelLocalPhase.lean	hasDerivAt_re_line	
+FctMomentCore.lean	hasDerivAt_sinh_real	
+FctTau0Global.lean	hasDerivAt_tau0	
+CtOuterU2.lean	hasDerivAt_uR	
+UctStripSplit.lean	hasDerivAt_uctM	
+FctTau0Global.lean	hasDerivAt_uctM'	
+RadialCompactnessKernel.lean	hasDerivAt_xi_inv_radialKernel	
+CtCfuInv.lean	hasDerivAt_zA_eventually	
+CtCfuInv.lean	hasDerivAt_zA_zero	
+CtCfuInv.lean	hasFDerivAt_AF_zero	
+FctWarpSolveK.lean	hasFDerivAt_fctWarpIK	KIND
+FctWarpSolveK.lean	hasFDerivAt_of_continuousAt_partialsK	KIND
+CtCfuSeries.lean	hasFPowerSeriesOnBall_Sser	
+CtChartSser.lean	hasFPowerSeriesOnBall_SserC	
+CtCfuSeries.lean	hasSum_Sser	
+CtOuterEntire.lean	hasSum_T_two	
+HankelLangerSeries.lean	hasSum_inv_succ_sq	
+HankelBesselMoments.lean	hasSum_nat_mul_pow_div_factorial	
+HankelBesselMoments.lean	hasSum_neg_pow_div_factorial	
+HankelPhaseSeries.lean	hasSum_odd_weight	
+CtOuterEntire.lean	hasSum_sinhQ	
+CtOuterEntire.lean	hasSum_sinhT	
+CtOuterEntire.lean	hasSum_sinh_sub_real	
+HankelThresholds.lean	hb_thresholds_lower	
+CtMorseExpansion.lean	hfun	
+FctChartSetup.lean	hid	
+FctChartSetup.lean	hode	
+RadialShift.lean	horiz_bound	
+UctWExpW.lean	hpow	
+FctWarpMidHQNear.lean	hqB	
+FctWarpMidHQNear.lean	hqS	
+FctChartSetup.lean	hz	
+FctVacuumBudget.lean	hδpos	
+FctCuspEdgeIbp.lean	ibpStep	
+FctCuspEdgeIbp.lean	ibpStep_deriv_bound	
+FctCuspEdgeIbp.lean	ibpStep_integral	
+FctInnerSymbolsA.lean	ibp_cexp	
+FctEdgeIbp.lean	ibp_osc_Ioi	
+FctWarpMidRem.lean	ibp_pt	
+FctCompDPart2.lean	ibp_sinh_odd_pole	
+FctWarpInnerIntsK.lean	id_symCls	
+CtDyadicGReg.lean	im_arc	
+CtOuterStrip.lean	im_arg	
+CtOuterEdge.lean	im_ball_close	
+CtOuterBdryIm.lean	im_genH_eq	
+CtOuterBdryIm.lean	im_kern0	
+CtOuterBdryIm.lean	im_outerHbar	
+CtDyadicRadius.lean	im_polar	
+FctInnerSymbolsG0Init.lean	init0	
+FctInnerSymbolsG0Init.lean	init1	
+FctInnerSymbolsG0Init.lean	init2	
+HankelLangerY.lean	injOn_chartY	
+NoshiroRouche.lean	injOn_of_re_deriv_pos	
+FctCompDPart2.lean	inner_Dstar_bounds	KIND
+FctVacuumPointwise.lean	inner_Q_real	
+FctVacuumPointwise.lean	inner_bound_real	
+CtChartGerm.lean	intInt_conj	
+UctSeedZ.lean	int_of_re_mem	
+FctEdgeIbp.lean	integrableOn_Iio_neg_iff_Ioi	
+UctStripIntegrals.lean	integrableOn_Ioi_zero_of_trunc	
+MellinStrip.lean	integrableOn_abs_mul_rpow_eigen	
+HankelMellinKernel.lean	integrableOn_abs_phi_mellin	
+FctInnerSymbolsA.lean	integrableOn_amp	
+HankelBesselMoments.lean	integrableOn_exp_rho0	
+FctWarpInnerIntsK.lean	integrableOn_fctSEps_of_symCls	
+FctWarpIntegrand.lean	integrableOn_fctWarpIntegrandDerivAlphaK	DISJ,KIND
+FctWarpIntegrand.lean	integrableOn_fctWarpIntegrandDerivLK	DISJ,KIND
+FctWarpIntegrand.lean	integrableOn_fctWarpIntegrandK	DISJ,KIND
+FctPhiKill.lean	integrableOn_inv_pow_Ioi	
+HankelBesselMoments.lean	integrableOn_linear_exp_rho0	
+MellinStripAnalytic.lean	integrableOn_mellin_integrand	
+HankelBessel.lean	integrableOn_mul_hankelKernel	
+HankelMellinKernel.lean	integrableOn_phi_mellin	
+FctEdgeIbp.lean	integrableOn_rpow_Ioi_lt_neg_one	
+HankelBesselMoments.lean	integrableOn_rpow_exp_rho0	
+HardyMellinIntertwiner.lean	integrableOn_rpow_mul_exp_neg_mul_Ioi	
+FctEdgeIbp.lean	integrableOn_shoulder_weight	
+EuclidRadialFourier.lean	integrableOn_sliceH	
+EuclidRadialHankel.lean	integrableOn_sq_div_two_iff	
+CtOuterBdryIm.lean	integrable_abs_exp	
+CtOuterBdryIm.lean	integrable_amp_kern0_im	
+CtOuterBdryIm.lean	integrable_amp_mul_k	
+CtOuterGen.lean	integrable_amp_mul_kern	
+CtOuterBdryIm.lean	integrable_amp_pker	
+CtOuterBdryIm.lean	integrable_bdry_major	
+CtOuterLogId.lean	integrable_bshape	
+DeepLobeIntegral.lean	integrable_comp_abs_of_Ioi	
+CtOuterBdryEst.lean	integrable_convJ	
+CtDyadicCombined.lean	integrable_ctTaper_mul	
+RadialValueLimit.lean	integrable_dom	
+RadialDerivMain.lean	integrable_dom2	
+FctMomentCore.lean	integrable_dom_sinh	
+CtOuterStrip.lean	integrable_exp_neg_abs'	
+CtBoasHhatHol.lean	integrable_hankelHL	
+HankelTail.lean	integrable_hankelK0Wt	DISJ
+RadialRigidity.lean	integrable_hankelWindowProfile_iff	
+CtOuterStrip.lean	integrable_integrand	
+FctCompDStrip.lean	integrable_inv_sin_strip	
+CtOuterLogId.lean	integrable_kern0_const	
+RadialShift.lean	integrable_limInt_line	
+HankelTail.lean	integrable_lobe_weight	
+CtOuterBdryIm.lean	integrable_log_abs_exp	
+CtOuterStrip.lean	integrable_log_weight	
+CtOuterBdryDeriv.lean	integrable_majS	
+MellinInversion.lean	integrable_mellinRaw_line	DISJ
+RadialProfileFatou.lean	integrable_of_fatou	
+HankelQuantC1.lean	integrable_of_symmetric_interval_norm_le	
+CtOuterPoisson.lean	integrable_poissonK	
+UctOuterGrowth.lean	integrable_poissonW	
+CtOuterBdryEst.lean	integrable_poly_exp2	
+EuclidRadialHankel.lean	integrable_radialLift_iff	
+CtOuterLogId.lean	integrable_sech	
+EuclidRadialFourier.lean	integrable_sliceF_prod	
+CtOuterCutoff.lean	integrable_utl0	
+CtOuterBdryIm.lean	integrable_wlog_exp	
+FctPhiKillCore.lean	integral_I_pow_div_add_one_pow	
+HankelQuantC1.lean	integral_Iic_add_Ioi_univ	
+FctEdgeIbp.lean	integral_Iio_neg_eq_Ioi	
+HankelQuantC1.lean	integral_Ioi_airyExtremal_max_neg	
+RadialRigidity.lean	integral_abs_hankelWindowProfile	
+CtOuterGen.lean	integral_amp_kern1	
+UctStripIntegrals.lean	integral_cosh_tail	
+RadialAiryReal.lean	integral_gauss_lin	
+FctCompDCauchy.lean	integral_half_add_I_inv_pow_eq_zero	
+CtCfuGerm.lean	integral_hankelEdgeM_eq	
+RadialRigidity.lean	integral_hankelWindowProfile	
+HankelBesselMoments.lean	integral_hankel_exp	
+HankelBesselMoments.lean	integral_hankel_linear_exp	
+HankelBesselMoments.lean	integral_hankel_rpow_exp	
+FctPhiKillCore.lean	integral_inv_I_mul_add_one_pow	
+FctCompDCauchy.lean	integral_inv_eps_add_I	
+FctCompDStrip.lean	integral_inv_sin_strip	
+CtOuterEdge.lean	integral_inv_sub	
+CtOuterLogId.lean	integral_kern0_eq_one	
+CtOuterGen.lean	integral_kern1_eq_zero	
+CtDyadicGReg.lean	integral_le_const_mul	
+HankelMellinKernel.lean	integral_phi_scale	
+CtOuterBdryIm.lean	integral_pker_zero	
+CtOuterPoisson.lean	integral_poissonK	
+EuclidRadialSlice.lean	integral_poissonW_sin	
+RadialProfileValue.lean	integral_radialA_eq	DISJ
+UctBumpSymbol.lean	integral_rpow_neg_bounds	
+HankelMellinKernel.lean	integral_scale_real	
+CtOuterLogId.lean	integral_sech	
+UctStripIntegrals.lean	integral_sinh_tail	
+CtOuterEdge.lean	integrand_eq	
+EuclidRadialSlice.lean	intervalIntegrable_poissonW	
+FctSplittingConj.lean	intervalIntegral_conj01	
+CtOuterBandMain.lean	intervalIntegral_eq_of_zero_left	
+CtOuterBandMain.lean	intervalIntegral_eq_of_zero_right	
+FctMomentCore.lean	intervalIntegral_iteratedDeriv_mul	
+CtOuterBandMain.lean	intervalIntegral_split	
+FctWarpSolveK.lean	invChartDerivEquiv	
+FctEdgeIbp.lean	invDerivB	
+FctInnerFactorsBK.lean	invMD_invMQ_bdd	
+FctInnerSymCal.lean	invSymBound	
+FctInnerSymCal.lean	invSymBound_nonneg	
+FctCuspEdgeIbp.lean	inv_deriv_bounds	
+FctDJetCoef.lean	inv_mem	
+FctDeltaCurvSymbol.lean	inv_pow_le_scale	
+FctSymCal.lean	inv_pow_shift_le	
+FctInnerSymbolsG0Init.lean	inv_twelve_rpow	
+HankelBandMeasure.lean	isFiniteMeasure_hankelDmNeg	
+HankelBandMeasure.lean	isFiniteMeasure_hankelDmPos	
+HankelInversion.lean	isHankelEigenfn_minus	
+HankelInversion.lean	isHankelEigenfn_plus	
+FctPhaseDom.lean	isOpen_concretePhaseDom	
+FctInnerJ0Scale.lean	isOpen_fctOmegaRs	
+MellinMajorantH.lean	isOpen_hStrip	
+HankelStripSeries.lean	isOpen_halfDisc	
+MontelHol.lean	isOpen_montelO	
+CtOuterTilde.lean	isOpen_regU	
+CtOuterStrip.lean	isOpen_strip	
+FctWarpMidRem.lean	iter2_ph	
+FctWarpMidRem.lean	iter3_ph	
+FctWarpMidRem.lean	iter4_ph	
+FctInnerSymCal.lean	iteratedDerivWithin_comp_affine	
+FctInnerSymCal.lean	iteratedDerivWithin_ofReal_cast	
+CtOuterAsymp.lean	iteratedDeriv_GF	
+FctEVSymbol.lean	iteratedDeriv_add_cd	
+CtOuterBdryDeriv.lean	iteratedDeriv_bdryF	
+FctInnerFactorsA.lean	iteratedDeriv_binetImag	
+FctWarpOuterPhaseK.lean	iteratedDeriv_binetImag	
+FctPhiKillSymbol.lean	iteratedDeriv_clm_comp	
+FctEdgeIbp.lean	iteratedDeriv_comp_const_mul	
+FctWarpOuterIbpK.lean	iteratedDeriv_comp_const_mul	
+FctMomentSolver.lean	iteratedDeriv_comp_div	
+FctWarpOuterPhiK.lean	iteratedDeriv_comp_neg_eq	
+FctMomentCore.lean	iteratedDeriv_congr_on_open	
+FctEdgeIbp.lean	iteratedDeriv_const_succ	
+FctEvenDivide.lean	iteratedDeriv_even_odd_zero	
+FctMomentCore.lean	iteratedDeriv_even_or_odd	
+FctEvenDivide.lean	iteratedDeriv_even_poly_zero	
+CtOuterOddTaylor.lean	iteratedDeriv_even_zero_of_odd	
+FctMomentCore.lean	iteratedDeriv_even_zero_of_odd	
+FctInnerSymbolsA.lean	iteratedDeriv_fctD_ge	
+FctInnerSymbolsA.lean	iteratedDeriv_fctD_norm_le	
+FctInnerSymbolsA.lean	iteratedDeriv_fctD_one	
+FctInnerSymbolsA.lean	iteratedDeriv_fctD_two	
+FctInnerSymbolsA.lean	iteratedDeriv_fctDop	
+FctInnerSymbolsA.lean	iteratedDeriv_fctQ_rec	
+FctMomentCore.lean	iteratedDeriv_fctThetaD	
+FctMomentCore.lean	iteratedDeriv_fctWeight_decomp	
+FctInnerSymbolsMono.lean	iteratedDeriv_gk	
+FctCompDTargets.lean	iteratedDeriv_hadamard_integral	
+FctEdgeIbp.lean	iteratedDeriv_inv_deriv_bound	
+FctSymInv.lean	iteratedDeriv_inv_of_pos	
+FctCompDPart2.lean	iteratedDeriv_inv_sinh	
+FctMomentCore.lean	iteratedDeriv_inv_sq	
+FctMomentCore.lean	iteratedDeriv_iteratedDeriv_eq	
+FctWarpOuterBase.lean	iteratedDeriv_mul_edgeW	
+FctKernelRho.lean	iteratedDeriv_mul_real_edgeW	
+FctKernelRho.lean	iteratedDeriv_mul_rhoCE_edge	
+FctMomentCore.lean	iteratedDeriv_odd_fctThetaD_zero	
+FctMomentCore.lean	iteratedDeriv_odd_fn	
+FctMomentCore.lean	iteratedDeriv_odd_zero	
+FctEdgeIbp.lean	iteratedDeriv_ofReal_comp	
+FctCuspEdgeIbp.lean	iteratedDeriv_ofReal_eq	
+CtBoasOscIbp.lean	iteratedDeriv_ofReal_eq	
+CtOuterTilde.lean	iteratedDeriv_ofReal_eq	
+FctPhiKillSymbol.lean	iteratedDeriv_phiKill_imag	
+FctSymCal.lean	iteratedDeriv_rpow_sub	
+FctCompDStrip.lean	iteratedDeriv_stripCompG	
+FctMomentCore.lean	iteratedDeriv_succ_inv_sinh	
+FctWarpInnerRedK.lean	iteratedDeriv_two_fctG0_airyZero_re	
+FctWarpInnerRedK.lean	iteratedDeriv_two_fctG0_eq	
+FctBump5.lean	iteratedDeriv_zero_of_support	
+FctConcreteCfu.lean	jc_Ioo_subset	
+FctConcreteCfu.lean	jc_concreteMt	
+FctConcreteCfu.lean	jc_concreteThetaT	DISJ
+FctConcreteCfu.lean	jc_of_contDiff	
+CtChartGerm.lean	kC	
+CtChartGerm.lean	kC_conj	
+CtChartGerm.lean	kC_ofReal	
+CtSdPhase.lean	kap	
+CtAiryRay.lean	kap	
+CtAiryRay.lean	kap_eq	
+CtOuterEntire.lean	kappaFn	
+CtOuterEntire.lean	kappaFn_eq	
+FctInnerSymbolsA.lean	kappa_sbd	
+CtOuterGen.lean	kern0	
+CtOuterGen.lean	kern1	
+CtOuterGen.lean	kern_ball_bound	
+UctBumpReflAmp.lean	kernelAmp	
+FctKernelInterface.lean	kernelHBounds_ce	
+CtOuterStrip.lean	kernel_norm_le	
+CtOuterEdge.lean	kernel_norm_le_far	
+CtCfuGerm.lean	kfun	
+CtCfuGerm.lean	kfun_zero	
+FctWarpZeroK.lean	kindEps	DISJ
+FctInnerConcreteSetupK.lean	kindEps_disj	DISJ,KIND
+FctInnerConcreteSetupK.lean	kindWitness	
+FctInnerConcreteSetupK.lean	kindWitness_disj	KIND
+FctVacuumPointwise.lean	kmono	
+FctPhysicalBudget.lean	l1_pw_eq	
+FctWarpFJSetupK.lean	l1_sub_ctr_of_exp_close	
+Radii.lean	laguerre_odd_mode	
+FctTauA.lean	lamL	
+FctNBlocks.lean	lamL_eq_inv	
+FctNBlocks.lean	lamL_le_two	
+FctTauA.lean	lamL_nonneg	
+FctTau0Comp.lean	lamL_shift_le	
+CtLowerChartGap.lean	lam_psi0	
+FctPhysicalBudget.lean	lambda_le	
+HankelLangerSeries.lean	langerA	
+HankelLangerSeries.lean	langerB	
+HankelLangerChartMain.lean	langerEta_etaC	
+HankelLangerPsi.lean	langerKappa	
+HankelWindowGeom.lean	langerKappa_mul_mu	
+HankelLangerPsi.lean	langerKappa_pos	
+HankelLangerComparability.lean	langerMband	
+HankelLangerRoot.lean	langerMu	
+HankelLangerRoot.lean	langerMu_cube	
+HankelLocalEnvelope.lean	langerMu_lt	
+HankelLangerRoot.lean	langerMu_pos	
+HankelLangerPsi.lean	langerMu_sq_ge	
+HankelTransportInt.lean	langerRadius	
+CtDyadicArea.lean	langerRadius_eq	
+HankelTransportInt.lean	langerRadius_pos	
+HankelTransport.lean	langerScale	
+HankelTransport.lean	langerScale_pos	
+HankelLangerIdentity.lean	langerU	
+HankelLangerIdentity.lean	langerU_eq_exp	
+HankelStripSeries.lean	langerU_eq_exp_gSer	
+HankelLangerIdentity.lean	langerU_hasDerivAt	
+HankelLangerRoot.lean	langerUtilde	
+HankelLangerRoot.lean	langerUtilde_sqrt	
+FctWarpFJSetupK.lean	langer_node_exp_bound	
+HankelTransport.lean	langer_pref_eq	
+HankelTransport.lean	langer_pref_le	
+HankelLangerIdentity.lean	langerc	
+HankelLangerIdentity.lean	langerc_le_one	
+HankelLangerIdentity.lean	langerc_nonneg	
+FctPhiKill.lean	laurent_FCE	
+FctPhiKill.lean	laurent_Fstar	
+FctVacuumPointwise.lean	le_tau0_of_le	
+RadialLimitXi.lean	limInt	
+RadialXiEntire.lean	limInt_gauss_dom	
+RadialShift.lean	limInt_integral_shift	
+FctEvenDivide.lean	list_abs_sum_le	
+DeepLobeIntegral.lean	lobeF0	
+DeepLobeIntegral.lean	lobeF0_le	
+DeepLobeKernel.lean	lobeU	
+DeepLobeIntegral.lean	lobeU_abs	
+RadialDomination.lean	lobeU_ge_half_log	
+HankelTail.lean	lobeU_ge_of_third	
+DeepLobeIntegral.lean	lobe_integral_le	
+CtOuterEdge.lean	logPart	
+CtOuterEdge.lean	logPart_center	
+FctSplittingResidue.lean	logRot	
+FctSplittingResidue.lean	logRot_hasDerivAt	
+FctSplittingResidue.lean	logRot_horiz	
+FctSplittingResidue.lean	logRot_vert	
+CtDyadicGReg.lean	log_le_three_rpow	
+CtOuterEdge.lean	log_neg_of_im_neg	
+FctSplittingResidue.lean	log_neg_sub_log_of_im_neg	
+FctSplittingResidue.lean	log_neg_sub_log_of_im_pos	
+CtOuterStrip.lean	log_one_add_sq_le	
+UctOuterGrowth.lean	log_one_add_sq_le_add	
+FctPhiKill.lean	log_one_add_taylor2	
+FctChart.lean	m0_pos	
+FctCompDTargets.lean	mD	
+FctCompDTargets.lean	mD_even	
+FctTauA.lean	mD_ge	
+FctCompDTargets.lean	mD_pos_of_mem	
+FctTauA.lean	mD_symW	
+FctCompDTargets.lean	mD_zero	
+FctMInvSymbol.lean	mDerivInv_symW	
+FctMLarge.lean	mInv_symW	
+FctMInvSymbol.lean	mInv_symW_Ioc	
+FctMInvSymbol.lean	mInv_symW_all	
+FctWarpOuterIbpK.lean	mInv_tau1_edge_bounds	
+FctMLarge.lean	mL_pos	
+HankelLangerMu.lean	mMap	
+HankelLangerRoot.lean	mMap_cube	
+HankelLangerRoot.lean	mMap_sq	
+HankelWindowGeom.lean	mMap_zero	
+FctVacuumBudget.lean	mP_bound	
+FctMLarge.lean	mPow32_symW	
+CtOuterDefs.lean	mPrime	
+CtOuterDefs.lean	mPrime_bounds	
+CtOuterDefs.lean	mPrime_eq_hankelEdgeM'	
+CtOuterDefs.lean	mPrime_eq_neg_edgePhiDeriv2	
+CtOuterDefs.lean	mPrime_neg	
+FctTau0Global.lean	mPrime_pos	
+CtOuterU2.lean	mPrime_pos	
+CtSdReal.lean	mPrime_pos	
+FctTauA.lean	mPrime_symW	
+FctCompDTargets.lean	mQ	
+FctTau0Global.lean	mQ_bounds	
+FctCompDTargets.lean	mQ_even	
+FctMInvSymbol.lean	mQ_ge	
+FctPhaseDom.lean	mQ_ge_point8	
+FctWarpOuterPhiK.lean	mQ_ge_point81	
+FctCompDTargets.lean	mQ_pos_of_mem	
+FctMInvSymbol.lean	mQ_symW	
+FctCompDTargets.lean	mQ_zero	
+RadialDomination.lean	m_log_mono	
+FctInnerSymbolsA.lean	main_ident	
+CtOuterBdryDeriv.lean	majS	
+CtDyadicRadius.lean	markov_lintegral	
+FctWarpFJSetupK.lean	max_at_crit_of_antitone	
+FctJCBound.lean	max_le_iter	
+CtBoasMeasurable.lean	measurable_boasX	
+CtBoasMeasurable.lean	measurable_ctTaper	
+HankelTail.lean	measurable_lobeU	
+FctVacuumPointwise.lean	measurable_stripDeltaCurv	
+FctVacuumPointwise.lean	measurable_stripIosc	KIND
+FctVacuumPointwise.lean	measurable_uctM	
+FctVacuumPointwise.lean	measurable_uctMderiv	
+CtOuterCutoff.lean	measurable_utl	
+CtOuterCutoff.lean	measurable_utl0	
+CtOuterCutoff.lean	measurable_utl1	
+FctVacuumPointwise.lean	measurable_vacP	KIND
+CtOuterLogId.lean	measurable_wpl	
+EuclidSplit.lean	measurePreserving_euclSplit	
+MellinMajorant.lean	mellinFm	
+MellinMajorant.lean	mellinFm_eq	
+HankelStripData.lean	mellinFm_one_sub	DISJ
+FctSplittingConj.lean	mellinK0_conj	
+FctLeftEdgeBound.lean	mellinK0_imag_bounds	
+UctBumpReflAmp.lean	mellinK0_imag_eq	
+StripAdmissTail.lean	mellinK0_imag_outer	
+FctSplittingConj.lean	mellinPhi_conj	
+MellinStrip.lean	mellinRaw	
+MellinStrip.lean	mellinStrip	
+MellinStripAnalytic.lean	mellinStrip_reflection	
+MellinStrip.lean	mellinStrip_reflection_of_re_lt	
+MellinMajorant.lean	mellinW	
+MellinMajorantBound.lean	mellinW_growth	DISJ
+MellinInversion.lean	mellin_eq_mellinRaw	
+HankelMellinKernel.lean	mellin_hankel_fubini	
+MellinInversion.lean	mellin_inversion_f	DISJ
+HankelLangerU.lean	mem_chartVdisc	
+CtOuterTilde.lean	mem_closedBall_re	
+MellinMajorantH.lean	mem_hStrip_one_sub	
+HankelLangerIdentity.lean	mem_integerComplement_of_ne	
+FctWarpAdmiss.lean	mem_slit_of_closedStrip	
+CtOuterStrip.lean	mem_strip_of_ball	
+FctWarpMidRem.lean	mid_limit	
+FctWarpMidRemMain.lean	mid_newton_rem	
+FctWarpMidRem.lean	mid_sup	
+FctVacuumBudget.lean	min_one_pow_le	
+FctVacuumBudget.lean	min_one_pow_le_sq	
+FctPhiKillSymbol.lean	min_pair_le_left	
+FctPhiKillSymbol.lean	min_pair_le_right	
+ShellGapMassRatio.lean	minus	
+FctMomentSolver.lean	momentMatrix	
+FctMomentSolver.lean	momentMatrix0	
+FctMomentSolver.lean	momentMatrix0_det_ne_zero	
+FctMomentSolver.lean	momentMatrix_close	
+FctMomentSolver.lean	momentMatrix_inv_bound	
+FctMomentSolver.lean	momentSolver	
+MontelHol.lean	montelK	
+MontelHol.lean	montelK_closedBall_subset	
+MontelHol.lean	montelK_subset_montelO	
+MontelHol.lean	montelO	
+RadialLimitW.lean	montelO_subset	
+MontelHol.lean	montel_rightHalfPlane	
+FctJCBound.lean	mul_le_Φb	
+FctWarpFJ.lean	mvt_lip_on_Icc	
+CtChartGerm.lean	nC	
+CtChartGerm.lean	nC_conj	
+CtChartGerm.lean	nC_ofReal	
+CtChartGerm.lean	nC_zero	
+FctChart.lean	nY	
+FctChart.lean	nY_jc	
+FctPhysicalBudgetConcrete.lean	nc_inv_bound	DISJ
+CtOuterBoundary.lean	neBot_nhdsWithin_strip	
+UctSeedZ.lean	ne_int_mul_pi_of_ne	
+FctSplittingResidue.lean	ne_zero_of_slit	
+CtOuterEdge.lean	nearJ	
+CtOuterEdge.lean	nearJ_center_im	
+FctInnerSymbolsA.lean	near_part	
+CtOuterBdryDecay.lean	near_shift	
+CtCfuGerm.lean	nfun	
+CtCfuGerm.lean	nfun_zero	
+FctR0Symbol.lean	normH_symW	KIND
+MellinDecay.lean	norm_Gamma_ratio_le	
+HankelTail.lean	norm_K0Wt_line_le	DISJ
+CtOuterPhi0.lean	norm_Phi0_le	
+RadialAiryReal.lean	norm_XiL_le	
+FctPhiKillCore.lean	norm_add_ofReal_ge	
+CtDyadicGReg.lean	norm_arc	
+MellinHGrowth.lean	norm_binetLogGamma_le	
+FctCompDPart2a.lean	norm_cexp_sub_one_le	
+HankelLangerChart.lean	norm_chartE_sub_one_le	
+HankelLangerChart.lean	norm_chartEps_le	
+HankelLangerU.lean	norm_chartKD_sub_one_le	
+HankelChartCubic.lean	norm_chartK_sub_two	
+HankelLangerY.lean	norm_chartKinv_le	
+HankelChartCubic.lean	norm_chartKinv_sub_two	
+HankelLangerU.lean	norm_chartMD_sub_one_le	
+HankelLangerY.lean	norm_chartM_sub_chartK_le	
+HankelChartSecond.lean	norm_chartM_sub_chartK_sq	
+HankelChartCubic.lean	norm_chartM_sub_two	
+HankelLangerY.lean	norm_chartXi_sub_le	
+HankelChartSecond.lean	norm_chartXi_sub_sq	
+HankelChartCubic.lean	norm_chartXi_sub_two	
+HankelLangerY.lean	norm_chartYD_add_one_le	
+HankelLangerY.lean	norm_chartY_add_le	
+HankelChartSecond.lean	norm_chartY_add_sq	
+HankelChartSecond.lean	norm_chartYinv_add_sq	
+HankelChartInverse.lean	norm_chartYinv_le	
+CtOuterBlaschke.lean	norm_cos_sq	
+CtOuterPart3Plus.lean	norm_cosh_ge	
+HankelChartCubic.lean	norm_cpow23_sub_le	
+CtOuterMain.lean	norm_cpow_half	
+UctAiryTransSmall.lean	norm_cpow_half	
+HankelMellinKernel.lean	norm_cpow_sub_one	
+HankelLangerChart.lean	norm_deriv_chartE_le	
+HankelLangerChart.lean	norm_deriv_chartEps_le	
+HankelLangerPsi.lean	norm_deriv_chartYinv_le	
+FctMomentCore.lean	norm_diff_div_sinh_le	
+HankelLangerIdentity.lean	norm_etaH_le	
+FctWarpMidRem.lean	norm_expI	
+FctInnerSymbolsA.lean	norm_exp_fctW	
+FctInnerSymbolsA.lean	norm_exp_fctW_le	
+UctOuterGrowth.lean	norm_exp_neg_outerHbar_le	
+FctInnerSymbolsA.lean	norm_fctRho	
+FctChart.lean	norm_fst_le_one	
+HankelStripSeries.lean	norm_gSer_le	
+HankelLocalEnvelope.lean	norm_gSer_small	
+CtOuterLogId.lean	norm_gδ_le	
+MellinHGrowth.lean	norm_hInt_le	
+MellinHGrowth.lean	norm_hLog_le	
+HankelBandAssembly.lean	norm_hankelBandK	
+HankelLocalDensity.lean	norm_hankelJ_le	DISJ
+HankelLocalDensity.lean	norm_hankelJ_le_wt	
+FctCompDStrip.lean	norm_inv_sin_strip_le	
+FctInnerSymbolsA.lean	norm_iteratedDeriv_ofReal	
+FctPhiKillCore.lean	norm_iteratedDeriv_phiPQ_le	
+FctCompDStrip.lean	norm_iteratedDeriv_stripCompGExt_le	
+FctCompDStrip.lean	norm_iteratedDeriv_stripCompG_interior	
+FctJet.lean	norm_iteratedFDerivWithin_clm_le	
+FctJet.lean	norm_iteratedFDerivWithin_graph_le	
+FctJet.lean	norm_iteratedFDerivWithin_id_le	
+FctJet.lean	norm_iteratedFDerivWithin_pair_le	
+FctJet.lean	norm_iteratedFDeriv_inv	
+CtOuterGen.lean	norm_kern0_le	
+CtOuterBdryIm.lean	norm_kern0_le_exp	
+CtOuterGen.lean	norm_kern1_le	
+FctCfuTheta.lean	norm_le_one_of_norm_le	
+RadialLimitXi.lean	norm_limInt_le	
+RadialShift.lean	norm_limInt_le_gauss	
+HankelLocalPhase.lean	norm_line_lt	
+CtOuterLogId.lean	norm_log_le	
+MellinHGrowth.lean	norm_log_le_of_re	
+HankelLangerY.lean	norm_log_sub_le	
+HankelLangerMu.lean	norm_mMapD_sub_one_le	
+HankelWindowGeom.lean	norm_mMap_sub_le	
+DeepLobeKernel.lean	norm_mellinK0_vert_le	
+DeepLobeKernel.lean	norm_mellinK0_vert_le_nonneg	
+DeepLobePointwise.lean	norm_mellinRaw_eq	
+MellinMajorantBound.lean	norm_mellinStrip_edge_core	
+MellinStripAnalytic.lean	norm_mellinStrip_edge_le	
+MellinMajorantBound.lean	norm_mellinStrip_le_majorant	DISJ
+MellinMajorantBound.lean	norm_mellinStrip_le_majorant_stripH	DISJ
+MellinMajorantBound.lean	norm_mellinW_le	DISJ
+MellinMajorantBound.lean	norm_mellinW_le_of_edge	
+MellinMajorantBound.lean	norm_mellinW_left_edge	
+MellinMajorantBound.lean	norm_mellinW_right_edge	DISJ
+UctWExp.lean	norm_mon_le	
+HankelLangerIdentity.lean	norm_natsucc_cast_eq	
+HankelCpowBounds.lean	norm_one_add_cpow_neg_le	
+HankelCpowBounds.lean	norm_one_add_cpow_sub_one_le	
+HankelCpowBounds.lean	norm_one_add_ge	
+CtDyadicGReg.lean	norm_one_sub_exp_two_mul	
+FctInnerSymbolsA.lean	norm_one_sub_fctStep_le	
+FctPhiKillCore.lean	norm_one_sub_phiPQ_le	
+FctPhiKillCore.lean	norm_one_sub_phiPQ_le_one_and_tail	
+FctInnerSymbolsA.lean	norm_phase	
+FctPhiKillCore.lean	norm_phiPQ_le	
+HankelLangerIdentity.lean	norm_pi_mul_half	
+CtOuterDefs.lean	norm_pi_mul_le	
+CtDyadicRadius.lean	norm_polar	
+HankelLangerMu.lean	norm_powMapD_sub_one_le	
+HankelLangerU.lean	norm_powMapUD_sub_one_le	
+UctWExp.lean	norm_pow_sub_pow_le	
+HankelLangerU.lean	norm_psWD_aE_le_u	
+HankelLangerU.lean	norm_psWD_aG_le_u	
+HankelPowerSeries.lean	norm_psWD_le	
+HankelChartSecond.lean	norm_psW_aE_sub_one_lin	
+HankelLangerU.lean	norm_psW_aE_sub_one_u	
+HankelChartCubic.lean	norm_psW_aE_sub_two	
+HankelChartSecond.lean	norm_psW_aG_sub_one_lin	
+HankelLangerU.lean	norm_psW_aG_sub_one_u	
+HankelChartCubic.lean	norm_psW_aG_sub_two	
+HankelPowerSeries.lean	norm_psW_sub_le	
+HankelChartCubic.lean	norm_psW_sub_two_le	
+HankelLangerMu.lean	norm_psWaE_sub_one_le	
+HankelLangerY.lean	norm_ratio_sub_le	
+HankelLangerRoot.lean	norm_saddleRoot	
+HankelLangerRoot.lean	norm_saddleRoot_le	
+CtOuterPart3Plus.lean	norm_sech_le	
+CtOuterStrip.lean	norm_sin_arg_ge	
+CtOuterStrip.lean	norm_sin_arg_sq	
+FctCompDStrip.lean	norm_sin_ge_abs_sinh	
+FctCompDPart2a.lean	norm_sin_pi_div_two_ge	
+UctSeedZ.lean	norm_sin_pi_sq_ge	
+CtOuterStrip.lean	norm_sin_sq	
+CtOuterEntire.lean	norm_sinhQ_sub_one_lt_one	
+CtOuterEntire.lean	norm_sinhT_le	
+CtOuterEntire.lean	norm_sinhT_sub_sixth_le	
+CtOuterPhi0.lean	norm_sinh_far	
+CtOuterTilde.lean	norm_sinh_ge	
+CtOuterEntire.lean	norm_six_sinhT_sub_one_lt_one	
+FctChart.lean	norm_snd_le_one	
+HankelLangerMu.lean	norm_sq_le	
+MellinMajorantBound.lean	norm_sqrt_cpow	
+FctCompDStrip.lean	norm_stripCompGExt_le	
+FctWarpOuterAmpK.lean	norm_stripH0_ce_eq_star_mul_rhoCE	
+FctCompDPart2a.lean	norm_stripH0_ce_imag	
+FctCompDPart2a.lean	norm_stripH0_imag_le	KIND
+FctCompDPart2a.lean	norm_stripH0_star_imag	
+FctNSymbol.lean	norm_sub_div_eq	
+FctVacuumPaired.lean	norm_sub_mul_le	
+CtSdSegRem.lean	norm_sub_mul_le	
+CtOuterEntire.lean	norm_term_Q_le	
+CtOuterEntire.lean	norm_term_T_le	
+UctStripSplit.lean	norm_uctHCE_imag	
+UctSeedEdgeKW.lean	norm_uctHstar_edge	
+CtOuterTilde.lean	norm_utlC_le	
+HankelLangerY.lean	norm_vofw_le	
+CtOuterEdge.lean	norm_wOf_sub	
+UctWExp.lean	norm_wev_le	
+UctWExp.lean	norm_wev_le_cnorm	
+UctWExp.lean	norm_wev_le_x	
+HankelWindowBand.lean	norm_window_diff	
+CtChartGerm.lean	ntC	
+CtChartGerm.lean	ntC_conj	
+CtChartGerm.lean	ntC_ofReal	
+CtChartGerm.lean	ntC_zero	
+CtCfuGerm.lean	ntil	
+FctConcreteCfu.lean	ntilCut	
+FctConcreteCfu.lean	ntilCut_eq_ntil	
+CtCfuGerm.lean	ntil_zero	
+CtSdMoments.lean	nu	
+SignSeparation.lean	oddLaguerreMode	
+SignSeparation.lean	oddLaguerreMode_continuous	
+HankelBesselLaguerre.lean	oddLaguerreMode_eq	
+CtOuterOddTaylor.lean	odd_taylor5	
+FctHomotopy.lean	ode_L1	
+FctHomotopy.lean	ode_L3	
+FctHomotopy.lean	ode_L5	
+FctHomotopy.lean	ode_pointwise	
+FctWarpOuterIbpK.lean	ofReal_edge_bounds	
+CtDyadicRadius.lean	ofReal_integral_eq_lintegral_Ioo	
+FctWarpOuterIbpK.lean	ofReal_iteratedDeriv_eq	
+CtCfuSeries.lean	ofScalars_sum_eq	
+CtChartSser.lean	ofScalars_sum_eqC	
+FctNBlocks.lean	om2_decay	
+FctInnerConcreteSetupK.lean	one_add_Uc_rpow_le	
+FctInnerFactorsA.lean	one_add_fctUc_le	
+MellinMajorant.lean	one_add_mem_slitPlane	
+HankelCpowBounds.lean	one_add_mem_slitPlane_of_norm_lt	
+FctVacuumCancel.lean	one_add_mul_exp_le_one	
+MellinMajorant.lean	one_add_ne_zero	
+HankelLangerY.lean	one_add_ne_zero_of_small	
+UctBumpSymbol.lean	one_le_bumpLambda	
+FctMomentCore.lean	one_le_cosh_real	
+FctWarpOuterBase.lean	one_le_edgeW_inv	
+HankelWindow.lean	one_le_hankelWindowC	
+FctTauA.lean	one_le_lamL	
+CtOuterPhase.lean	one_sub_I_mul_eq	
+FctWarpInnerIntsK.lean	one_sub_chiExt_symCls	
+FctCompDPart2a.lean	one_sub_cos_le_half_sq	
+FctWarpFJSetupK.lean	one_sub_half_rpow_23	
+FctPhiKillCore.lean	one_sub_phiKill_near_inf	
+FctPhiKillCore.lean	one_sub_phiPQ	
+FctWarpInnerIntsK.lean	one_symCls	
+FctWarpOuterIbpK.lean	outerChiBump	
+FctWarpOuterIbpK.lean	outerChiIn	
+FctWarpOuterIbpK.lean	outerChiIn_cutoff	
+FctWarpOuterIbpK.lean	outerChiOut	
+FctWarpOuterIbpK.lean	outerChiOut_edge_bounds	
+CtOuterMain.lean	outerGbar	
+CtOuterMain.lean	outerGm	
+CtOuterStrip.lean	outerH	
+CtOuterStrip.lean	outerH_conj	
+CtOuterTheta.lean	outerH_eq_H0	
+CtOuterEdge.lean	outerH_eq_contH	
+CtOuterGen.lean	outerH_eq_genH	
+CtOuterStrip.lean	outerH_one_sub	
+CtOuterBoundary.lean	outerHbar	
+CtOuterBoundary.lean	outerHbar_conj	
+UctSeedEdgeE.lean	outerHbar_edge	
+CtOuterTheta.lean	outerHbar_eq_H0	
+CtOuterBoundary.lean	outerHbar_eq_local	
+CtOuterBoundary.lean	outerHbar_of_mem_strip	
+CtOuterBoundary.lean	outerHbar_oneSub	
+CtOuterBoundary.lean	outerHbar_tendsto	
+FctWarpOuterPhiK.lean	outerPhiK	KIND
+FctWarpOuterPhiK.lean	outerPhi_eq_concretePhiTildeK	KIND
+FctWarpOuterPhiK.lean	outerPhi_shoulder_boundsK	DISJ,KIND
+CtOuterPhase.lean	outerTheta	
+FctWarpFJ.lean	outerTheta_deriv_sq	DISJ
+CtOuter.lean	outerTheta_minus	
+CtOuterTheta.lean	outerTheta_neg	
+CtOuterBdryIm.lean	outerTheta_neg_eq	
+CtOuterTilde.lean	outerTheta_neg_eq_utl	
+CtOuterPart3Plus.lean	outerTheta_one_eq	
+CtOuter.lean	outerTheta_plus	
+CtOuterTaylor.lean	outerTheta_taylor	
+FctVacuumPointwise.lean	outer_Q_real	
+FctWarpOuterIbpK.lean	outer_shoulder_ibp_helper	
+CtChartGerm.lean	pC	
+CtChartData.lean	pC2	
+CtChartData.lean	pC2_conj	
+CtChartGerm.lean	pC_conj	
+FctInnerConcreteSetupK.lean	pbBoxPairK	KIND
+FctInnerConcreteSetup.lean	pbC0	
+FctInnerConcreteSetupK.lean	pbC0K	KIND
+FctInnerConcreteSetupK.lean	pbC0_nonnegK	KIND
+FctInnerConcreteSetupK.lean	pbC_ext	
+FctInnerConcreteSetupK.lean	pbC_ext_pos	
+FctInnerConcreteSetupK.lean	pbKVK	KIND
+FctInnerConcreteSetupK.lean	pbKV_nonnegK	KIND
+FctInnerConcreteSetupK.lean	pbMK	KIND
+FctInnerConcreteSetupK.lean	pbM_nonnegK	KIND
+FctInnerConcreteSetupK.lean	pbTauLimK	KIND
+FctInnerConcreteSetupK.lean	pbTauLim_leK	KIND
+FctInnerConcreteSetupK.lean	pbTauLim_posK	KIND
+FctInnerConcreteSetupK.lean	pbTupleK	KIND
+FctInnerConcreteSetupK.lean	pbTuple_existK	DISJ,KIND
+FctInnerConcreteSetupK.lean	pbcVK	KIND
+FctInnerConcreteSetupK.lean	pbcV_nonnegK	KIND
+FctInnerConcreteSetupK.lean	pbellMinK	KIND
+FctInnerConcreteSetupK.lean	pbellMin_posK	KIND
+FctWarpMidRem.lean	ph	
+CtPhaseFar.lean	phaseFarK	
+HankelLangerRoot.lean	phase_at_saddle	
+FctInnerSymbolsG0Init.lean	phase_comb	
+CtOuterPhi0.lean	phi0	
+CtOuterPhi0.lean	phi0_deriv_bound	
+HankelLangerIdentity.lean	phiC	
+HankelLangerIdentity.lean	phiC_hasDerivAt	
+HankelLangerIdentity.lean	phiC_one	
+FctR0Symbol.lean	phiCh	
+FctR0Symbol.lean	phiCh_eq	
+FctR0Symbol.lean	phiCh_symW	
+FctWarpMidHQNear.lean	phiInt	
+FctPhiKillCore.lean	phiKill	
+FctInnerFactorsA.lean	phiKillDivM	
+FctInnerFactorsA.lean	phiKillDivM_eq	
+FctInnerFactorsA.lean	phiKillR	
+FctPhiKillSymbol.lean	phiKill_deriv_ge_one	
+FctWarpOuterIbpK.lean	phiKill_edge_bounds	
+FctInnerFactorsA.lean	phiKill_imag_eq_mul_phiKillR	
+FctPhiKillSymbol.lean	phiKill_ne	
+FctPhiKillCore.lean	phiKill_near_zero	
+FctNSymbol.lean	phiKill_norm_le	
+FctVacuumCancelBounds.lean	phiKill_re_le	
+FctPhiKillSymbol.lean	phiKill_tsymbol	
+FctPhiKillCore.lean	phiPQ	
+FctPhiKillCore.lean	phiPQ_conj	
+FctPhiKillCore.lean	phiPQ_imag_even_re	
+FctPhiKillCore.lean	phiPQ_moment_neg	
+FctPhiKillCore.lean	phiPQ_moment_pos	
+FctPhiKillCore.lean	phiPQ_ofReal	
+FctPhiKillCore.lean	phiPQ_pos_and_lt_one_real	
+FctPhiKillCore.lean	phiPQ_scale	
+FctR0Symbol.lean	phiSh	
+FctR0Symbol.lean	phiSh_eq	
+FctR0Symbol.lean	phiSh_symW	
+CtLowerChartGap.lean	phi_expansion_core	
+FctVacuumCancel.lean	phikill_fp_kind	KIND
+FctBumpSymCheck.lean	physBump	
+FctPhysicalBudget.lean	physBump_eq_ratio	
+FctPhysicalBudget.lean	physBump_integral_le	
+FctBumpSymCheck.lean	physBump_pieces	
+FctBumpSymCheck.lean	physBump_profile	
+FctPhysicalBudget.lean	physBump_zero_le	
+FctPhysicalBudgetConcrete.lean	physDatum_hsize	DISJ
+FctPhysicalBudgetConcrete.lean	physDatum_hvac	DISJ,KIND
+FctPhysicalBudgetConcrete.lean	physDatum_scales	DISJ
+FctPhysicalBudgetConcrete.lean	physDatum_vacsize	DISJ
+FctPhysicalBudgetConcrete.lean	physDelta	
+FctPhysicalBudgetConcrete.lean	physDelta_bounds	
+FctBumpSymCheck.lean	physEta	
+FctBumpSymCheck.lean	physF	
+FctBumpProfileField.lean	physF_pos	
+FctBumpSymCheck.lean	physF_sym	
+FctBumpSymCheck.lean	physGamma	
+FctBumpSymCheck.lean	physGamma_sym	
+FctPhysicalBudgetConcrete.lean	physL1	
+FctPhysicalBudgetConcrete.lean	physL1_le	DISJ
+FctVacuumPaired.lean	physOsc	
+FctPhysicalBudgetConcrete.lean	physOscDatum	KIND
+FctVacuumPaired.lean	physOsc_sub_physF_le	
+FctRSymbol.lean	physR_symW_of_QN	DISJ,KIND
+FctRSymbol.lean	physR_symW_of_factors	DISJ,KIND
+FctPhysicalBudgetConcrete.lean	physShift	
+FctPhysicalBudgetConcrete.lean	physT_symW	DISJ
+FctPhysicalBudget.lean	physical_budget_field	DISJ
+HankelLangerIdentity.lean	pi_ne_zero_c	
+ShellGapWeight.lean	pi_sq_bounds	
+HankelChartCubic.lean	pi_sq_bounds	
+UctStripIntegrals.lean	pi_sq_div_cosh	
+UctStripIntegrals.lean	pi_sq_div_sinh	
+HankelLangerU.lean	pi_sq_gt	
+FctNPiece.lean	pieceN_usym	
+CtOuterBdryIm.lean	pker	
+CtOuterBdryIm.lean	pker_neg	
+ShellGapMassRatio.lean	plus	
+CtOuterPoisson.lean	poissonK	
+CtOuterPoisson.lean	poissonK_eq	
+CtOuterPoisson.lean	poissonK_le	
+UctOuterGrowth.lean	poissonK_log_le	
+CtOuterPoisson.lean	poissonK_pos	
+EuclidRadialSlice.lean	poissonW	
+UctOuterGrowth.lean	poissonW	
+EuclidRadialSlice.lean	poissonW_even	
+EuclidRadialSlice.lean	poissonW_exp_integral	
+UctOuterGrowth.lean	poissonW_nonneg	
+EuclidRadialHankel.lean	polar_theta_integral	
+CtOuterPart3Plus.lean	poly_exp_bdd	
+UctSeedEdgeAsm.lean	poly_exp_le_n	
+HankelLangerMu.lean	powMap	
+HankelLangerMu.lean	powMapD	
+HankelLangerU.lean	powMapU	
+HankelLangerU.lean	powMapUD	
+FctInnerSymbolsMono.lean	powSym	
+FctInnerSymbolsMono.lean	powSym_cond	
+FctExpDecay.lean	pow_le_exp	
+FctExpDecay.lean	pow_mul_exp_neg_le	
+FctCuspEdgeInner.lean	pow_mul_exp_neg_le	
+CtOuterP2.lean	pow_mul_exp_neg_le	
+AirySmoothApprox.lean	pow_mul_exp_neg_le	
+FctInnerSymCal.lean	preimage_affine_Icc	
+FctInnerSymCal.lean	preimage_affine_uniqueDiffOn	
+RadialProfileValue.lean	profTilde	
+RadialProfileDeriv.lean	profTildeD	
+RadialProfileDeriv.lean	profTildeD_tlu	DISJ
+RadialProfileValue.lean	profTilde_tlu	DISJ
+RadialCompactnessProof.lean	profile_compactness_thm	DISJ
+RadialProfileValue.lean	profile_eq_tilde	DISJ
+FctDJetCoef.lean	projP	
+FctDJetCoef.lean	projP_apply	
+FctDJetCoef.lean	projP_norm	
+HankelPowerSeries.lean	psW	
+HankelPowerSeries.lean	psWD	
+HankelPhaseSeries.lean	psW_add_mul_psWD	
+HankelLangerRoot.lean	psW_b_eq	
+HankelLangerReal.lean	psW_conj	
+HankelLangerRoot.lean	psW_const_mul	
+HankelChartCubic.lean	psW_eq_zero_add_mul	
+HankelLangerRoot.lean	psW_ofReal	
+HankelLangerRoot.lean	psW_sub_of_bdd	
+CtOuterPart3Plus.lean	psiF	
+CtOuterPart3Plus.lean	psiF_deriv_bound	
+CtOuterPart3Plus.lean	psiF_eq	
+CtOuterPart3Plus.lean	psiF_neg	
+CtCfuInv.lean	psiOf	
+CtCfuInv.lean	psiOf_zero	
+CtCfuInv.lean	psi_coeff	
+FctSymCal.lean	pw	
+FctSymCal.lean	pw_const_le	
+FctNPiece.lean	pw_ge_half	
+FctSymCal.lean	pw_le_pw	
+FctSymCal.lean	pw_mul	
+FctNPiece.lean	pw_neg_one_zero_of_gt	
+FctNPiece.lean	pw_neg_one_zero_of_le	
+FctSymCal.lean	pw_nonneg	
+FctBumpSymCheck.lean	pw_scale	
+FctSymCal.lean	pw_self	
+FctNSymbol.lean	pw_smul	
+FctSymCal.lean	pw_zero	
+CtOuterAsymp.lean	q_le_one	
+FctQTSym.lean	qtSym_of_alpha	DISJ,KIND
+HankelGaussPeak.lean	quad_peak	
+FineOrderSignedCascade.lean	r0	
+FctCompDTargets.lean	r0Smooth	KIND
+FctCompDTargets.lean	r0Smooth_eq_stripR0	KIND
+FctCompDTargets.lean	r0Smooth_even	KIND
+FctCompDTargets.lean	r0Smooth_pos	KIND
+FctCompDTargets.lean	r0Smooth_zero	KIND
+FctR0Symbol.lean	r0_large_symW	KIND
+FctR0Symbol.lean	r0_small_symW	KIND
+FineOrderSignedCascade.lean	r1	
+FineOrderSignedCascade.lean	r2	
+FineOrderSignedCascade.lean	r3	
+FctInnerJ0Scale.lean	r_rs_chart_exist	
+RadialValueLimit.lean	radialA	
+RadialValueLimit.lean	radialA_norm_le	DISJ
+RadialValueMain.lean	radialA_tendsto	
+RadialValueMain.lean	radialAlim	
+RadialLimitXi.lean	radialAlim_eq_limInt	
+RadialCompactnessKernel.lean	radialEps	
+RadialCompactnessKernel.lean	radialEps_cube	
+RadialDomination.lean	radialEps_le_tenth	
+RadialXiMain.lean	radialEps_lt_one	
+RadialCompactnessKernel.lean	radialEps_pos	
+RadialKernelLimit.lean	radialEps_tendsto	
+RadialAiryBound.lean	radialF	
+RadialAiryBound.lean	radialF_airy_bound	
+RadialProfileFatou.lean	radialF_ofReal	
+RadialProfileFatou.lean	radialF_re	
+RadialKernelLimit.lean	radialK	
+RadialDerivative.lean	radialK_eq_radialKernel	
+RadialIntegrand.lean	radialK_mul_radialW	
+RadialDomination.lean	radialK_norm_le	
+RadialKernelLimit.lean	radialK_tendsto	
+RadialCompactnessKernel.lean	radialKernel	
+RadialKernelLimit.lean	radialKlim	
+RadialXiRepr.lean	radialW	
+RadialXiRepr.lean	radialW_differentiableOn	
+RadialValueLimit.lean	radialW_line_norm_le	DISJ
+RadialXiRepr.lean	radialW_norm_le	DISJ
+RadialCompactnessKernel.lean	radialXi	
+RadialValueLimit.lean	radialXi_facts	
+RadialProfileValue.lean	radialXr	
+RadialCompactnessProof.lean	radial_compactness	
+EuclidRadialHankel.lean	radial_constant_identity	
+RadialDerivLimit.lean	radial_deriv_limit	DISJ
+RadialValueMain.lean	radial_value_limit	DISJ
+RadialXiMain.lean	radial_xi_repr	DISJ
+RadialDerivative.lean	radialdA	
+RadialDerivMain.lean	radialdA_norm_le	DISJ
+RadialDerivLimit.lean	radialdA_tendsto	
+RadialDerivMain.lean	radialdAlim	
+CtCfuSeries.lean	radius_top	
+CtChartSser.lean	radius_topC	
+FctDJetCoef.lean	ratio_mem	
+FctMomentSolver.lean	rawBump	
+FctMomentSolver.lean	rawBump_integral_pos	
+FctMomentSolver.lean	rawBump_interval_bounds	
+FctMomentSolver.lean	rawBump_support_subset	
+FctMomentSolver.lean	rawBump_support_subset_3_8	
+FctQConv.lean	raw_min_of_symW	
+CtOuterStrip.lean	re_arg	
+HankelLangerU.lean	re_chartKD_pos	
+CtOuterEdge.lean	re_contH_center	
+RadialLimitXi.lean	re_cube_line	
+HankelPhaseSeries.lean	re_gSerD_ge	
+HankelConnectorBound.lean	re_gSer_conn_le	
+CtOuterLogId.lean	re_gδ_imag	
+MellinMajorantHId.lean	re_hInt_imag	
+CtOuterPoisson.lean	re_inv_sin_arg	
+CtOuterLogId.lean	re_log_eq	
+HankelLangerRoot.lean	re_mMap_bounds	
+HankelLangerRoot.lean	re_mMap_imag	
+FctLeftEdgeBound.lean	re_mellinPhi_imag_eq_zero	
+DeepLobeKernel.lean	re_mellinPhi_real_le	
+HankelLangerY.lean	re_neg_chartYD_pos	
+CtOuterDefs.lean	re_one_add_sq_pos	
+CtOuterPoisson.lean	re_outerH	
+UctOuterGrowth.lean	re_outerH_ge	
+UctOuterGrowth.lean	re_outerHbar_ge	
+CtOuterBoundary.lean	re_outerHbar_left	
+HankelLangerRoot.lean	re_saddleRoot_pos	
+CtOuterEntire.lean	re_sinhQ_pos	
+CtOuterEntire.lean	re_six_sinhT_pos	
+CtBoasStrip.lean	re_stripG_eq	
+CtBoasStrip.lean	re_stripG_imag	
+CtBoasStrip.lean	re_stripG_neg_im	
+DeepLobeKernel.lean	re_stripS0Tilde_le	
+HankelChartCubic.lean	real_log_one_add_quad	
+RadialKernelLimit.lean	real_log_one_add_sub_le	
+FctSplittingResidue.lean	rectEdge	
+FctSplittingResidue.lean	rectEdge_h	
+FctSplittingResidue.lean	rectEdge_v	
+FctSplittingResidue.lean	rectInt	
+FctSplittingResidue.lean	rectInt_add	
+FctSplittingResidue.lean	rectInt_congr	
+FctSplittingResidue.lean	rectInt_const_mul	
+FctSplittingResidue.lean	rectInt_eq_zero	
+FctSplittingResidue.lean	rectInt_eq_zero_of_not_mem	
+FctSplittingResidue.lean	rectInt_inv_sub	
+FctSplittingResidue.lean	rectInt_residue	
+FctSplittingResidue.lean	rectSet	
+FctPhysicalBudget.lean	reflected_small	
+FctWarpMidRem.lean	regI	
+FctWarpMidRem.lean	regII	
+FctWarpMidRem.lean	regIII	
+FctWarpMidRem.lean	regIV	
+FctWarpMidRem.lean	regIV_h3	
+FctWarpMidRem.lean	regIV_phi	
+FctWarpMidRem.lean	regIV_pt	
+CtOuterTilde.lean	regU	
+DeepLobeRegionII.lean	regionII_pointwise	DISJ
+DeepLobeRegionI.lean	regionI_pointwise	DISJ
+FctVacuumBudget.lean	remR1	
+FctVacuumBudget.lean	remR2	
+FctVacuumBudget.lean	remR3	
+DeepLobePointwise.lean	rho0_abs_f_le	DISJ
+DeepLobePointwise.lean	rho0_mul_norm_raw	
+RadialXiRepr.lean	rho0_mul_term	
+FctKernelRho.lean	rhoCE	
+FctKernelRho.lean	rhoCE_contDiff	
+FctKernelRho.lean	rhoCE_edge_bound	
+FctKernelRho.lean	rhoCE_eq_half_add	
+FctKernelRho.lean	rhoCE_symW_Ici	
+FctKernelRho.lean	rhoCE_symW_Ioi	
+FctChart.lean	rhoF	
+FctKernelRho.lean	rhoPhi	
+FctKernelRho.lean	rhoPhi_contDiff	
+HankelWindowGeom.lean	rhoR_hankel_eq	
+FctSymCal.lean	rpow0	
+FctPhysicalBudgetConcrete.lean	rpow_a_pow	
+CtDyadicGReg.lean	rpow_alg_cov	
+CtDyadicGReg.lean	rpow_alg_wedge	
+FctDJetBase.lean	rpow_jc	
+UctBumpSymbol.lean	rpow_le_bumpLambda	
+FctDJetBase.lean	rpow_le_max	
+FctVacuumBudget.lean	rpow_neg_half_sq	
+FctPhysicalBudget.lean	rpow_neg_le_of_le	
+FctWarpFJSetupK.lean	rpow_neg_quarter_pow4	
+FctWarpFJSetupK.lean	rpow_neg_quarter_sq	
+FctWarpFJSetupK.lean	rpow_neg_third_sq	
+FctVacuumBudget.lean	rpow_neg_three	
+FctPhiKill.lean	rpow_neg_three_halves_taylor	
+MellinMajorantBound.lean	rpow_quarter_le	
+FctPhysicalBudget.lean	rpow_scale_half	
+FctWarpMidRem.lean	rpow_scale_le	
+FctQTSym.lean	rpow_scales	
+FctSymCal.lean	rpow_shift_le	
+FctSymCal.lean	rpow_sub	
+CtCfuInv.lean	rpow_third_cube	
+CtLowerChartGap.lean	rpow_third_facts	
+FctWarpFJSetupK.lean	rpow_third_mul_neg_quarter	
+RadialXiMain.lean	rpow_third_mul_radialEps	
+FctVacuumPointwise.lean	rpow_three_halves_mul	
+FctVacuumPointwise.lean	rpow_three_halves_mul_sq	
+CtBandTop.lean	rpow_three_quarters_le	
+FctWarpMidRem.lean	rpow_two_nat	
+HankelTransportMass.lean	rpow_two_thirds_ge	
+FctWarpFJSetupK.lean	rpow_two_thirds_lip	
+FctDJetJC.lean	rpowΦ	
+CtAiryG0.lean	rr	
+CtCfuGerm.lean	rr	
+CtAiryG0.lean	rr_cube	
+CtAiryId.lean	rr_eq	
+FctInnerSymbolsG0Init.lean	rr_mul_two_rpow	
+CtAiryG0.lean	rr_pos	
+CtCfuGerm.lean	rr_pos	
+CtAiryId.lean	s2	
+CtAiryId.lean	s2_cube	
+CtAiryId.lean	s2_pos	
+HankelLangerRoot.lean	saddleRoot	
+HankelLangerRoot.lean	saddleRoot_sq	
+FctCompDPart2.lean	saddleTau0_three_uctM_bounds	
+CtChartIft.lean	scalar_ift	
+CtChartIft.lean	scalar_ift_conj	
+FctSymScale.lean	scaleF	
+FctSymScale.lean	scaleF_zero	
+CtOuterPart3Plus.lean	sech_deriv_bound	
+UctSeedZ.lean	seedA	
+UctSeedEdgeKW.lean	seedA_edge	DISJ
+UctSeedW.lean	seedScale	
+UctSeedW.lean	seedT	
+UctSeedW.lean	seedW	
+UctSeedZ.lean	seedZL	
+UctSeedZ.lean	seedZL_eq_of_sin	
+UctSeedZ.lean	seedZL_eq_seedZR	
+UctSeedZ.lean	seedZR	
+UctSeedZ.lean	seedZR_eq_of_sin	
+UctSeedEdgeKW.lean	seedZ_edge	DISJ
+UctSeedEdgeKW.lean	seedZ_edge_core	DISJ
+FctMomentCore.lean	self_le_sinh_nonneg	
+FctPhiKillCore.lean	setIntegral_Ioi_eq_half_of_even	
+CtOuterBdryDeriv.lean	shift_integrand_le	
+FctEdgeIbp.lean	shoulder_ibp_step	
+CtOuterEdge.lean	sin_arg_eq	
+CtOuterStrip.lean	sin_arg_ne_zero	
+CtOuterStrip.lean	sin_eq_re_im	
+CtOuterLogId.lean	sin_lower	
+UctSeedZ.lean	sin_ne_zero_of_re_half	
+UctSeedEdgeKW.lean	sin_pi_I_mul	
+FctKernelEdge.lean	sin_pi_I_mul_ne	
+CtOuterStrip.lean	sin_pi_ge	
+HankelLangerIdentity.lean	sin_pi_half_ne_zero	
+UctStripSplit.lean	sin_pi_ne_zero	
+UctSeedZ.lean	sin_pi_one_sub	
+CtOuterStrip.lean	sin_pi_re_pos	
+UctSeedZ.lean	sincInv	
+UctSeedEdgeKW.lean	sincInv_mul_I	
+UctSeedZ.lean	sincInv_of_ne	
+CtOuterEntire.lean	sinhQ	
+CtOuterEntire.lean	sinhQ_ne_zero	
+CtOuterEntire.lean	sinhQ_neg	
+CtOuterEntire.lean	sinhQ_ofReal	
+CtOuterEntire.lean	sinhQ_sub_one	
+CtOuterEntire.lean	sinhQ_zero	
+FctCompDPart2.lean	sinhRem	
+FctCompDPart2.lean	sinhRem_spec	
+CtOuterEntire.lean	sinhT	
+CtOuterEntire.lean	sinhT_neg	
+CtOuterEntire.lean	sinhT_ofReal	
+CtOuterEntire.lean	sinhT_zero	
+CtOuterBdryIm.lean	sinh_abs_lower	
+CtOuterEntire.lean	sinh_eq_mul_sinhQ	
+FctTau0Global.lean	sinh_ge_cubic	
+FctWarpOuterBase.lean	sinh_kernel_Ici_symW	
+FctMomentCore.lean	sinh_neg_of_neg	
+CtOuterDeriv.lean	sinh_pi_lower	
+FctMomentCore.lean	sinh_pi_ne_zero	
+FctMomentCore.lean	sinh_pos_of_pos	
+CtOuterEntire.lean	sinh_sub_eq	
+FctPhiKill.lean	sinh_taylor5_bound	
+CtOuterEntire.lean	sinh_two_lt	
+EuclidRadialSlice.lean	sinpow_exp_integral	
+EuclidRadialFourier.lean	sliceF	
+EuclidRadialFourier.lean	sliceH	
+FctSplittingResidue.lean	slit_dn	
+CtChartData.lean	slit_three_half_fC_zero	
+FctSplittingResidue.lean	slit_up	
+FctInnerSymbolsA.lean	smoothTransition_bound	
+FctInnerSymbolsA.lean	smoothTransition_zero_deriv	
+MellinMajorantH.lean	smul_mem_hStrip	
+FctMomentSolver.lean	solverCoeff	
+FctConcreteCfu.lean	solverCoeff_smul	
+FctWarpOuterPhiK.lean	sq_iteratedDeriv_bound	
+CtOuterPart3Plus.lean	sq_le_two_mul	
+FctWarpInnerIntsK.lean	sq_symCls	
+FctNSymbol.lean	sqrtG	
+FctNSymbol.lean	sqrtG_bounds	
+FctEvenDivide.lean	sqrtPos_contDiff	
+MellinMajorant.lean	sqrt_cpow_ne_zero	
+RadialAiryBound.lean	sqrt_facts	
+FctInnerJ0.lean	sqrt_uctMderiv_div_two_uctM	
+FctWarpMidRem.lean	step1_ibp	
+FctEvenDivide.lean	stepTerms	
+FctEvenDivide.lean	stepTerms_invariant	
+FctChart.lean	step_B	
+FctChart.lean	step_D	
+FctChart.lean	step_H	
+FctChart.lean	step_R	
+FctChart.lean	step_V	
+FctChart.lean	step_Z	
+FctChart.lean	step_d	
+FctChart.lean	step_rho	
+CtOuterStrip.lean	strip	
+FctCompDTargets.lean	stripCfl	
+FctCompDTargets.lean	stripCneg1	
+FctCompDStrip.lean	stripCompG	
+FctCompDStrip.lean	stripCompGExt	
+FctCompDStrip.lean	stripCompGExt_eq_of_mem_strip	
+FctCompDStrip.lean	stripCompGExt_left	
+FctCompDStrip.lean	stripCompGExt_norm_le_of_large_im	
+FctCompDPart2a.lean	stripCompGExt_one_sub	
+FctCompDPart2a.lean	stripCompGExt_quad_bound	
+FctCompDStrip.lean	stripCompGExt_right	
+FctCompDCauchy.lean	stripCompGExt_taylor_bound	
+FctCompDStrip.lean	stripCompG_eq_conv	
+FctCompDStrip.lean	stripCompG_one_sub	
+FctCompDTargets.lean	stripDeltaCurv	
+FctVacuumCancelBounds.lean	stripDeltaCurv_bounds	KIND
+FctCompDTargets.lean	stripDeltaCurv_even	
+FctVacuumPointwise.lean	stripDeltaCurv_le_all	KIND
+FctCompDPart2a.lean	stripDstar	KIND
+FctCompDPart2.lean	stripFp1	KIND
+HankelStripSeries.lean	stripG_eq_gSer	
+FctLeftEdgeBound.lean	stripG_imag_eq_neg_m	
+FctLeftEdgeBound.lean	stripG_imag_im_eq_zero	
+StripGExpansion.lean	stripG_sub_le	
+FctCompDTargets.lean	stripH0	
+FctKernelEdge.lean	stripH0_imag_eq_neg_norm	KIND
+FctKernelEdge.lean	stripH0_norm_pos	KIND
+FctCompDTargets.lean	stripIosc	
+FctCompDPart2a.lean	stripIoscD	KIND
+FctCompDTargets.lean	stripR0	KIND
+FctCompDTargets.lean	stripR0_eq_div	KIND
+FctCompDTargets.lean	stripR0_eq_div_of_ne_zero	KIND
+FctR0Symbol.lean	stripR0_eq_factors	KIND
+FctCompDTargets.lean	stripR0_even	KIND
+FctVacuumPointwise.lean	stripR0_large_le	KIND
+FctVacuumPointwise.lean	stripR0_pos	KIND
+FctVacuumPointwise.lean	stripR0_sub_one_le	KIND
+FctR0Symbol.lean	stripR0_t_symbol	KIND
+FctSplittingConj.lean	stripS0Tilde_conj'	
+HankelStripSeries.lean	stripS0Tilde_eq_SSer	
+DeepLobeKernel.lean	stripS0Tilde_ofReal	
+StripGExpansion.lean	stripS0Tilde_sub_le	
+CtOuterBoundary.lean	strip_subset_closedStrip	
+HankelLangerIdentity.lean	sub_add_ne_of_norm	
+FctJet.lean	sum_choose_le	
+CtOuterEntire.lean	summable_cosh_real	
+HankelPowerSeries.lean	summable_deriv_majorant	
+HankelLangerSeries.lean	summable_inv_succ_pow	
+HankelPowerSeries.lean	summable_psW	
+FctExpDecay.lean	symW_comp_expNeg	
+FctSymExpm1.lean	symW_exp_sub_one	
+FctGT.lean	tTransfer_usym	
+FctDeltaCurvSymbol.lean	tail_weight_le	
+StripGExpansion.lean	tan_div_sub_le	
+HankelLangerIdentity.lean	tan_div_sub_one_norm_le	
+CtDyadicTaper.lean	taperW	
+CtDyadicTaper.lean	taperX	
+CtCfuInv.lean	tau0	
+CtLangerEdgeChart.lean	tau0_band	
+UctStripSplit.lean	tau0_ceEll	
+FctTau0Symbol.lean	tau0_eq_psi	
+FctTau0Global.lean	tau0_ge_exp	
+FctNBlocks.lean	tau0_ge_gamma	
+FctTauA.lean	tau0_logDeriv_eq	
+FctTauA.lean	tau0_logDeriv_symbol	
+FctVacuumPointwise.lean	tau0_lt_of_lt	
+FctVacuumField.lean	tau0_measurable	
+CtBoasBlocks.lean	tau0_mono	
+FctVacuumField.lean	tau0_monotone	
+CtCfuInv.lean	tau0_props	
+FctTau0Global.lean	tau0_sq_ge	
+CtBoasKdW.lean	tau0_sq_ge	
+FctTau0Global.lean	tau0_sq_le	
+FctTau0Symbol.lean	tau0_symW	
+FctQConv.lean	tau0_three_quarter_ge	
+FctWarpOuterPhaseK.lean	tau1_pow_le_helpers	
+FctWarpOuterPhaseK.lean	tau1_to_edgeW_le	
+FctTau0Global.lean	tauA	
+FctTauA.lean	tauA_symW	
+FctTauA.lean	tauA_symW_Ici	
+FctTauA.lean	tauA_symW_Ioc	
+FctWarpInnerIntsK.lean	tauD_posK	KIND
+FctTau0Symbol.lean	tauPhi	
+FctTau0Symbol.lean	tauPhi_sq	
+FctTau0Symbol.lean	tauPhi_zero	
+FctInnerVJets.lean	tauStar_eq_dStar_inv	
+FctInnerFactorsBK.lean	tauStar_le_1068	
+FctTau0Symbol.lean	tauT_symW	
+FctWarpOuterAmpK.lean	tau_mul_warpAmpScalK_edge_bounds	KIND
+FctWarpOuterBase.lean	tau_mul_warpAmpScal_edge_bounds	
+CtCfuTaylor.lean	taylor2_bound_of_derivs	
+CtCfuTaylor.lean	taylor2_of_contDiffAt	
+FctChart.lean	taylor_two	
+ParamIntegral.lean	tendstoLocallyUniformly_integral	
+FctInnerSymbolsA.lean	tendsto_amp_top	
+CtOuterLogId.lean	tendsto_bshape	
+CtOuterLogId.lean	tendsto_bshape_atBot	
+CtOuterBoundary.lean	tendsto_closedStrip	
+CtOuterBoundary.lean	tendsto_conj_aux	
+UctStripIntegrals.lean	tendsto_exp_pi_mul_atTop	
+FctEdgeIbp.lean	tendsto_finset_sum_local	
+RadialShift.lean	tendsto_gauss_zero	
+CtOuterBdryIm.lean	tendsto_im_genH	
+HankelQuantC1Feasible.lean	tendsto_langerRadius	
+FctCompDPart2.lean	tendsto_odd_pole_zero	
+CtOuterBoundary.lean	tendsto_of_local	
+CtOuterBoundary.lean	tendsto_oneSub_aux	
+CtOuterBdryIm.lean	tendsto_pker	
+FctEdgeIbp.lean	tendsto_setIntegral_Ioi_right	
+FctPhiKill.lean	tendsto_setIntegral_Ioi_zero	
+CtCfuInv.lean	tendsto_zA	
+CtBoasTent.lean	tentNode	
+FctConcreteCfu.lean	tenth_lt_rr	
+HankelBesselMoments.lean	term_algebra	
+CtOuterPhi0.lean	term_bound	
+FctWarpFJSetupK.lean	thetaD_center_boundsK	KIND
+FctWarpFJSetupK.lean	thetaD_center_decompK	KIND
+FctWarpFJSetupK.lean	thetaD_center_stepK	KIND
+FctConcreteCfu.lean	thetaEven	
+FctConcreteCfu.lean	thetaRemEven	
+FctThetaBounds.lean	theta_bounds	KIND
+CtOuterPart3Plus.lean	theta_deriv_exp	
+CtOuterPart3Plus.lean	theta_deriv_poly	
+FctTau0Global.lean	theta_eq	
+FctTau0Global.lean	theta_ge	
+FctTau0Global.lean	theta_ge_Ici	
+CtCfuTheta.lean	theta_hat	DISJ
+CtOuterPart3.lean	theta_neg_deriv_bound	
+CtOuterPart3.lean	theta_neg_iter_split	
+CtOuterAsymp.lean	theta_neg_split	
+FctTauA.lean	theta_symW_Ici	
+CtChartData.lean	three_half_fC_zero	
+FctWarpFJ.lean	three_halves_fF_add_z_deriv_fF	
+FctWarpFJ.lean	three_ntil_add_two_z_deriv_ntil	
+HankelStripSeries.lean	three_psW_add_two_mul_psWD	
+FctMomentSolver.lean	tildeF	
+FctMomentSolver.lean	tildeF_even	
+FctConcreteCfu.lean	tildeF_smul	
+RadialProfileValue.lean	tlu_congr_eventually	
+FctWarpSolveK.lean	toPairCLM	
+FctWarpSolveK.lean	toPairCLM_apply	
+FctWarpSolveK.lean	toPairCLM_eq_zero_iff	
+FctWarpSolveK.lean	toPairCLM_norm_le	
+FctPhysicalBudget.lean	tr_l1	
+FctCompDPart1.lean	tsupport_linear_subset	
+FctCompDPart1.lean	tsupport_momentSolver_subset	
+CtAiryId.lean	two_rpow	
+FctInnerB1.lean	two_rpow_23_bounds	
+FctR0Symbol.lean	u0_lt_one	
+FctWarpMidRemMain.lean	u0pow_le	
+FctInnerCoord.lean	uAlpha	
+FctInnerCoord.lean	uL	
+CtOuterDefs.lean	uR	
+CtOuterU2.lean	uR1	
+CtOuterDefs.lean	uR_eq	
+CtOuterDefs.lean	uR_ge	
+CtOuterDefs.lean	uR_le	
+CtOuterBdryIm.lean	uR_lipschitz	
+CtOuterDefs.lean	uR_neg	
+CtOuterBdryIm.lean	uR_wlog	
+CtOuterDefs.lean	uR_zero	
+UctStripSplit.lean	uctAlphaFl	
+FctInnerEdgeK.lean	uctAlphaFl_div_osc	KIND
+UctStripSplit.lean	uctAlphaFl_pos	
+UctStripSplit.lean	uctAlphaH	
+UctStripSplit.lean	uctAlphaH_eq	
+UctStripSplit.lean	uctAlphaOsc	
+UctStripSplit.lean	uctAlphaOsc_eq	
+FctVacuumCancelBounds.lean	uctAlphaOsc_nonneg	
+UctStripSplit.lean	uctAlphaOsc_pos	
+UctSeedEdgeKW.lean	uctAstar	
+UctSeedEdgeKW.lean	uctAstar_eq_paper	
+UctAiryTransPhi.lean	uctCAi	
+UctAiryTransPhi.lean	uctCAi_mul	
+UctStripSplit.lean	uctEllDeriv	
+UctStripSplit.lean	uctEllDeriv_pos	
+UctAiryTransSmall.lean	uctFstarDelta	
+UctStripSplit.lean	uctHCE	
+FctKernelEdge.lean	uctHCE_I_mul	
+UctStripSplit.lean	uctHCE_imag	
+UctStripSplit.lean	uctHCE_one_add_imag	
+UctStripSplit.lean	uctHCE_one_add_imag_re	
+UctStripSplit.lean	uctHstar	
+FctKernelEdge.lean	uctHstar_imag	
+UctStripIntegrals.lean	uctHstar_imag_norm	
+UctStripSplit.lean	uctIfl	
+UctStripSplit.lean	uctIflH	
+FctVacuumPointwise.lean	uctIfl_pos'	
+UctStripIntegrals.lean	uctIfl_tail	
+UctStripSplit.lean	uctIoscCE	
+UctStripSplit.lean	uctIoscCE_div	
+UctStripIntegrals.lean	uctIoscCE_le	
+UctStripIntegrals.lean	uctIoscCE_tail	
+UctStripSplit.lean	uctIoscH	
+UctStripSplit.lean	uctIoscH_div	
+UctStripIntegrals.lean	uctIoscH_nonneg	
+UctStripIntegrals.lean	uctIoscH_tail	
+UctStripSplit.lean	uctIoscStar	
+UctStripIntegrals.lean	uctIoscStar_eq	
+UctStripIntegrals.lean	uctM	
+FctVacuumCancelBounds.lean	uctM_continuousOn	
+FctWarpOuterPhiK.lean	uctM_deriv_edgeW_large	
+FctWarpOuterPhiK.lean	uctM_deriv_edgeW_smallK	KIND
+FctMLarge.lean	uctM_deriv_symbol	
+FctCompDTargets.lean	uctM_eq_sq_mul_mQ	
+FctCompDTargets.lean	uctM_even	
+FctMLarge.lean	uctM_ge_of_ge	
+UctStripIntegrals.lean	uctM_image	
+FctVacuumPointwise.lean	uctM_le_linear	
+UctStripIntegrals.lean	uctM_pos	
+UctStripIntegrals.lean	uctM_strictMonoOn	
+UctStripIntegrals.lean	uctM_tendsto_zero	
+FctVacuumPointwise.lean	uctM_two_gt_31	
+UctStripSplit.lean	uctMderiv	
+FctVacuumCancelBounds.lean	uctMderiv_continuousOn	
+FctTau0Global.lean	uctMderiv_eq_mPrime	
+FctCompDTargets.lean	uctMderiv_eq_mul_mD	
+FctCompDPart2a.lean	uctMderiv_mul_stripIosc	KIND
+FctCompDPart2a.lean	uctMderiv_mul_stripIoscD	KIND
+UctStripIntegrals.lean	uctMderiv_mul_uctIoscCE	
+UctStripIntegrals.lean	uctMderiv_mul_uctIoscH	
+FctCompDTargets.lean	uctMderiv_odd	
+UctStripIntegrals.lean	uctMderiv_pos	
+UctStripSplit.lean	uctRce_sq_lt	
+UctStripSplit.lean	uctRh_lt	
+UctSeedZ.lean	uctSeedZ	
+UctSeedZ.lean	uctSeedZ_eq_of_sin	
+FctKernelCE.lean	uctSeedZ_neg_one_eq	
+UctSeedZ.lean	uctSeedZ_of_gt	
+UctSeedZ.lean	uctSeedZ_of_le	
+UctSeedEdgeKW.lean	uctSincH	
+UctSeedEdgeKW.lean	uctSincH_eq	
+UctStripIntegrals.lean	uctTlim	
+UctStripIntegrals.lean	uctTlim_close	
+UctStripSplit.lean	uct_H_split	
+UctStripIntegrals.lean	uct_PhiH_limit	
+UctStripIntegrals.lean	uct_Phi_eq	
+UctStripIntegrals.lean	uct_Phi_limit	
+UctStripSplit.lean	uct_ell_key	
+UctStripSplit.lean	uct_ell_key'	
+UctStripSplit.lean	uct_ell_key_h	
+UctStripIntegrals.lean	uct_int_ce	
+UctStripIntegrals.lean	uct_int_hhat	
+FctVacuumCancelBounds.lean	uct_m_lower_large	
+FctVacuumCancelBounds.lean	uct_m_lower_small	
+FctVacuumCancelBounds.lean	uct_m_upper_small	
+UctStripIntegrals.lean	uct_strip_split_integrals	
+UctStripSplit.lean	uct_strip_split_ratios	
+UctStripIntegrals.lean	uct_subst	
+UctStripIntegrals.lean	uct_subst_integrableOn	
+FctCompDPart2a.lean	uct_subst_integrableOn_zero	
+FctCompDPart2a.lean	uct_subst_zero	
+FctSymUnif.lean	union	
+FctNPiece.lean	usym_inv_shift	
+CtOuterDefs.lean	utilde	
+CtOuterDefs.lean	utilde0	
+CtOuterDefs.lean	utilde0_ofReal	
+CtOuterDefs.lean	utilde_ofReal	
+CtOuterTilde.lean	utl	
+CtOuterCutoff.lean	utl0	
+CtOuterCutoff.lean	utl0_add_utl1	
+CtOuterCutoff.lean	utl0_eq_zero	
+CtOuterCutoff.lean	utl1	
+CtOuterAsymp.lean	utl1_bdd	
+CtOuterCutoff.lean	utl1_deriv_bound	
+CtOuterCutoff.lean	utl1_eq	
+CtOuterCutoff.lean	utl1_eq_zero	
+CtOuterCutoff.lean	utl1_neg	
+CtOuterTilde.lean	utlC	
+CtOuterTilde.lean	utlC_ofReal	
+CtOuterTilde.lean	utl_deriv_bound	
+CtOuterTilde.lean	utl_eq_log	
+CtOuterCutoff.lean	utl_neg	
+CtOuterCutoff.lean	utl_wlog	
+FctCompDPart1.lean	v0	KIND
+FctCompDPart1.lean	v0Base	KIND
+FctCompDPart1.lean	v0Marg	
+FctCompDPart1.lean	v1	KIND
+FctCompDPart1.lean	v1Base	KIND
+FctCompDPart1.lean	v1Marg	
+FctCompDPart1.lean	vAlpha	
+FctWarpOuterPhaseK.lean	vAlpha1_all_helpersK	KIND
+FctConcreteCfu.lean	vAlpha_eq_inv_mul	
+FctConcreteCfu.lean	vAlpha_eq_smul	
+FctWarpInnerIntsK.lean	vAlpha_one_innerK	KIND
+FctCompDPart1.lean	vTotal	KIND
+FctVacuumCancelBounds.lean	vTotal_bounds	KIND
+FctWarpIntegrand.lean	vTotal_dataK	KIND
+FctWarpOuterPhaseK.lean	vTotal_deriv_all_helperK	KIND
+FctWarpIntegrand.lean	vTotal_eq_zero_add_smulK	KIND
+FctWarpOuterPhaseK.lean	vTotal_k_edge_helperK	KIND
+FctWarpOuterPhaseK.lean	vTotal_pointwise_subK	KIND
+FctEVSymbol.lean	vTotal_symW	KIND
+FctWarpOuterPhaseK.lean	vTotal_thetaD_edge_boundsK	KIND
+FctWarpOuterPhaseK.lean	vTotal_thetaD_edge_bounds_posK	KIND
+FctWarpIntegrand.lean	vTotal_thetaD_eq_zero_add_smulK	KIND
+FctVacuumBudget.lean	vacBR	
+FctVacuumBudget.lean	vacD	
+FctVacuumPointwise.lean	vacD_eq	KIND
+FctVacuumCancel.lean	vacD_vacP	KIND
+FctVacuumConcrete.lean	vacDisp_concrete	KIND
+FctVacuumCancelBounds.lean	vacF0	KIND
+FctVacuumCancelBounds.lean	vacF0_bounds	KIND
+FctVacuumCancel.lean	vacF0_continuousOn	KIND
+FctVacuumCancel.lean	vacF0_integrableOn	KIND
+FctVacuumCancelBounds.lean	vacF0_nonneg	KIND
+FctVacuumBudget.lean	vacG	
+FctVacuumCancel.lean	vacGW_bound	KIND
+FctVacuumCancel.lean	vacG_cancel_core	KIND
+FctVacuumBudget.lean	vacG_eq	
+FctVacuumCancel.lean	vacG_integrableOn	KIND
+FctVacuumBudget.lean	vacG_le_III	
+FctVacuumBudget.lean	vacG_le_Q	
+FctVacuumBudget.lean	vacG_le_maj	
+FctVacuumCancel.lean	vacG_small	KIND
+FctVacuumCancel.lean	vacG_tendsto	KIND
+FctVacuumBudget.lean	vacM0	
+FctVacuumBudget.lean	vacMaj	
+FctVacuumCancel.lean	vacP	KIND
+FctHQ.lean	vacP_div_Ifl	KIND
+FctVacuumPointwise.lean	vacP_eq	KIND
+FctVacuumField.lean	vacPhi	
+FctVacuumField.lean	vacPhi_measurable	
+FctVacuumField.lean	vacPhi_norm_le	
+FctVacuumPointwise.lean	vacPointwise_concrete	KIND
+FctVacuumBudget.lean	vacQ	
+FctVacuumPointwise.lean	vacQD	KIND
+FctVacuumPointwise.lean	vacQD_bounds	KIND
+FctVacuumCancel.lean	vacRho	
+FctVacuumBudget.lean	vac_core	
+FctVacuumBudget.lean	vac_split	
+FctVacuumConcrete.lean	vacuum_integral_concrete	DISJ,KIND
+FctVacuumField.lean	vacuum_integral_field	DISJ
+FctWarpMidRem.lean	vdc_var	
+CtOuterLogId.lean	vertical_lines_eq	
+FctCompDCauchy.lean	vertical_shift_strip	
+FctCompDPart2a.lean	vertical_shift_strip_symm	
+FctTauA.lean	wA	
+FctR0Symbol.lean	wA_le_of_ge	
+FctTauA.lean	wA_tau0_le	
+CtOuterEdge.lean	wOf	
+CtOuterEdge.lean	wOf_center	
+CtOuterEdge.lean	wOf_im	
+CtOuterEdge.lean	wOf_mem_ball	
+FctInnerJ0Scale.lean	w_fn_maps_YQ	
+FctWarpOuterBase.lean	warpAmpScal	
+FctWarpOuterAmpK.lean	warpAmpScalK	KIND
+FctWarpOuterAmpK.lean	warpAmpScalK_ce_edge_bounds	
+FctWarpOuterAmpK.lean	warpAmpScalK_ce_eq	
+FctWarpOuterAmpK.lean	warpAmpScalK_ce_tau_edge_bounds	
+FctWarpOuterAmpK.lean	warpAmpScalK_edge_bounds	KIND
+FctWarpOuterAmpK.lean	warpAmpScalK_star_fun	KIND
+FctWarpOuterBase.lean	warpAmpScal_Ici_symW	
+FctWarpOuterBase.lean	warpAmpScal_Ioc_symW	
+FctWarpOuterBase.lean	warpAmpScal_edge_bounds	
+FctWarpOuterBase.lean	warpAmpScal_eq_Ici	
+FctWarpOuterBase.lean	warpAmpScal_eq_Ioc	
+FctWarpInnerBridgeK.lean	warpC2Star	
+FctWarpSolveK.lean	warpGK	KIND
+FctWarpSolveK.lean	warpM1	
+FctWarpSolveK.lean	warpM1_ne_zero	
+FctWarpSolveK.lean	warpMEquiv	
+FctWarpSolveK.lean	warpMEquiv_fst	
+FctWarpSolveK.lean	warpMEquiv_snd	
+FctWarpInnerBridgeK.lean	warpN0	
+FctWarpSolveK.lean	warpNK	KIND
+FctWarpSolveK.lean	warpN_deriv_boundK	KIND
+FctWarpInnerBridgeK.lean	warpNuK	KIND
+FctWarpInnerRedK.lean	warpNu_sub_one_leK	KIND
+FctWarpInnerBridgeK.lean	warpTauStar	
+FctWarpInnerBridgeK.lean	warpTauStar_ge	
+FctWarpSolveK.lean	warpW2	
+FctWarpSolveK.lean	warpW2_im_ne_zero	
+CtDyadicGReg.lean	wedge_thr_sq	
+UctWExp.lean	wev	
+UctWExp.lean	wev_C	
+UctWExp.lean	wev_eq	
+UctWExp.lean	wev_wmono	
+RadialCompactnessProof.lean	window_lemma	DISJ
+RadialProfileValue.lean	window_xi_pos	
+CtOuterBdryIm.lean	wlog	
+UctWExp.lean	wmono	
+UctWExp.lean	wmono_eq	
+CtOuterLogId.lean	wpl	
+CtOuterLogId.lean	wpl_bound	
+CtOuterLogId.lean	wpl_lipschitz	
+CtOuterCutoff.lean	wpl_neg	
+UctWExp.lean	wx	
+UctWExp.lean	wx_nonneg	
+CtCfuInv.lean	zA	
+CtCfuInv.lean	zA_good	
+CtCfuInv.lean	zA_pos	
+CtCfuInv.lean	zA_zero	
+UctBumpFarTailLap.lean	zero_le_one	
+CtCfuInv.lean	zero_mem_Ioo	
+FctDJetCoef.lean	zero_mem_Yint	
+MellinMajorantH.lean	zero_mem_hStrip	
+FctEVSymbol.lean	zpow_sub_nat'	
+FctJCBound.lean	Φb	
+FctJCBound.lean	Φb_ge	
+FctJCBound.lean	Φb_ge2	
+FctJCBound.lean	Φb_iter_ge	
+FctJCBound.lean	Φb_iter_mono	
+FctJCBound.lean	Φb_iter_nonneg	
+FctJCBound.lean	Φb_mono	
+FctJCBound.lean	Φb_step	
+FineOrderSignedCascade.lean	δq	

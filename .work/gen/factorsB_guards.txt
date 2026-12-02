@@ -1,0 +1,6 @@
+/-- info: 'FormalResearch.SignUncertainty.fctInner_v1_sym' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctInner_v1_sym
+/-- info: 'FormalResearch.SignUncertainty.fctInner_theta1_sym' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctInner_theta1_sym

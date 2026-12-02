@@ -1,0 +1,6 @@
+FormalResearch/SignUncertainty/FctWarpMacRBounds.lean
+FormalResearch/SignUncertainty/FctWarpMacSurgery.lean
+FormalResearch/SignUncertainty/FctWarpMacSurgeryGen.lean
+FormalResearch/SignUncertainty/FctWarpMidArg.lean
+FormalResearch/SignUncertainty/FctWarpMidSaddleId.lean
+FormalResearch/SignUncertainty/FctWarpMidSaddleJac.lean

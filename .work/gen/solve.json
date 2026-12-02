@@ -1,0 +1,48 @@
+{
+ "src": "/home/user/scratch/lane-as1/.work/gen/FctSolve.HEAD.lean",
+ "seeds": [
+  "hasFDerivAt_of_continuousAt_partials",
+  "fctWarpIntegrand_continuous_param",
+  "hasFDerivAt_fctWarpI",
+  "fctChart_inv_hasFDerivAt",
+  "concrete_uAlpha_bound",
+  "warpG",
+  "warpN",
+  "warpN_deriv_bound",
+  "fctWarpSolve_uncond"
+ ],
+ "exclude": [],
+ "renames": {
+  "FctWarpChartData": "FctWarpChartDataK",
+  "FctWarpZero": "FctWarpZeroK",
+  "FctWarpSolveStmt": "FctWarpSolveStmtK",
+  "fctWarpIntegrandDerivL": "fctWarpIntegrandDerivLK",
+  "fctWarpIntegrandDerivAlpha": "fctWarpIntegrandDerivAlphaK",
+  "fctWarpIntegrand": "fctWarpIntegrandK",
+  "fctWarpI": "fctWarpIK",
+  "fctWarpA": "fctWarpAK"
+ },
+ "extra_imports_k": [
+  "FormalResearch.SignUncertainty.FctWarpZeroK",
+  "FormalResearch.SignUncertainty.FctWarpFJClassK",
+  "FormalResearch.SignUncertainty.FctWarpInnerDerivsK",
+  "FormalResearch.SignUncertainty.FctWarpOuterIbpK",
+  "FormalResearch.SignUncertainty.FctWarpContraction"
+ ],
+ "out_k": "/home/user/scratch/lane-as1/.work/gen/K_FctSolve.lean",
+ "out_star_wrappers": "/home/user/scratch/lane-as1/.work/gen/star_FctSolve_wrappers.txt",
+ "out_guards": "/home/user/scratch/lane-as1/.work/gen/FctSolve_guards.txt",
+ "out_star": "/home/user/scratch/lane-as1/.work/gen/star_FctSolve_full.lean",
+ "k_module": "FormalResearch.SignUncertainty.FctWarpSolveK",
+ "needs_inst": [
+  "integrableOn_fctWarpIntegrand",
+  "integrableOn_fctWarpIntegrandDerivL",
+  "integrableOn_fctWarpIntegrandDerivAlpha",
+  "fctWarpOuter_shoulder_bounds",
+  "fctWarpI_zero_residual",
+  "fctWarpI_derivL_at_a1_err",
+  "fctWarpI_derivAlpha_at_a1_err"
+ ],
+ "disj_fix": false,
+ "auto_renames": true
+}

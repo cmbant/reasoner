@@ -1,0 +1,52 @@
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:85:53: warning: Variable name `kind` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _kind
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:206:35: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  KernelHBounds kind ?m.120
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:207:4: error: Invalid argument name `L_max` for function `sorryAx`
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:206:9: error: Tactic `rcases` failed: `x✝ : ?m.114` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:570:37: error: Application type mismatch: The argument
+  hε
+has type
+  ε = 1 ∨ ε = -1
+but is expected to have type
+  kindEps kind ?m.854
+in the application
+  fctWarpChart_mem_admK kind hK4 hε
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:818:21: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:841:81: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ?m.2573 = 1 ∨ ?m.2573 = -1
+in the application
+  warpN_deriv_boundK kind C_DL C_DA C_uA hK4 hε
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:845:25: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:851:25: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:857:25: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:887:46: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ?m.2876 = 1 ∨ ?m.2876 = -1
+in the application
+  integrableOn_fctWarpIntegrandK kind hK4 hε
+
+real	0m21.405s
+user	0m31.107s
+sys	0m3.754s

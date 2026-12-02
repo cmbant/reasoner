@@ -1,0 +1,38 @@
+{
+ "src": "/home/user/scratch/lane-as1/.work/gen/FctWarpWinLip.HEAD.lean",
+ "module": "FctWarpWinLip",
+ "leaf": "FctWarpWinLipK",
+ "seeds": [
+  "win_mu_diag_sub_one"
+ ],
+ "exclude": [],
+ "renames": {},
+ "needs_inst": [
+  "concrete_uAlpha_bound",
+  "fctChart_inv_hasFDerivAt",
+  "fctWarpI_derivAlpha_at_a1_err",
+  "fctWarpI_derivL_at_a1_err",
+  "fctWarpI_zero_residual",
+  "fctWarpIntegrand_continuous_param",
+  "fctWarpOuter_shoulder_bounds",
+  "fctWarpSolve_uncond",
+  "hasDerivAt_fctWarpI_L",
+  "hasDerivAt_fctWarpI_alpha",
+  "hasFDerivAt_fctWarpI",
+  "hasFDerivAt_of_continuousAt_partials",
+  "warpN_deriv_bound",
+  "win_P0_bounds",
+  "win_warpSqDensity_split",
+  "win_window_geom_props",
+  "win_zero_a1_err"
+ ],
+ "extra_imports": [
+  "FctWarpWinMuK",
+  "FctWarpWinEK",
+  "FctWarpWinSK",
+  "FctWarpWinDiffK",
+  "FctWarpWinJ0K",
+  "FctWarpWinJ1K"
+ ],
+ "fixes": []
+}

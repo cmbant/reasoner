@@ -1,0 +1,743 @@
+diff --git a/FormalResearch/SignUncertainty/FctKernelBandClass.lean b/FormalResearch/SignUncertainty/FctKernelBandClass.lean
+index 14b3c106..0c95fbb4 100644
+--- a/FormalResearch/SignUncertainty/FctKernelBandClass.lean
++++ b/FormalResearch/SignUncertainty/FctKernelBandClass.lean
+@@ -129,4 +129,18 @@ lemma kernelBand_hHb (kind : StripKernelChoice) [KernelBandFacts kind] (ε : ℝ
+   filter_upwards [eventually_nhdsWithin_of_eventually_nhds hball, self_mem_nhdsWithin] with ζ h1 h2
+   exact hMH ζ h2.1 h2.2 h1
+ 
++/-- The near bound of `KernelBandFacts` in the eventual form used by the kind-indexed corner lemmas (`ctHG_bound`). -/
++theorem KernelBandFacts.near_evt (kind : StripKernelChoice) [KernelBandFacts kind] (ε : ℝ) :
++    ∃ M : ℝ, ∀ᶠ (ζ : ℂ) in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ)) := by
++  obtain ⟨MH, _, hMH⟩ := KernelBandFacts.near (kind := kind) ε
++  refine ⟨MH, ?_⟩
++  have hb : Metric.ball (0 : ℂ) (1 / 2) ∈ 𝓝 (0 : ℂ) := Metric.ball_mem_nhds _ (by norm_num)
++  have hball0 : ∀ᶠ ζ in 𝓝 (0 : ℂ), ‖ζ‖ ≤ 1 / 2 := by
++    filter_upwards [hb] with ζ hζ
++    exact (mem_ball_zero_iff.mp hζ).le
++  have hball : ∀ᶠ ζ in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ζ‖ ≤ 1 / 2 :=
++    eventually_nhdsWithin_of_eventually_nhds hball0
++  filter_upwards [hball, self_mem_nhdsWithin] with ζ hζ hζS
++  exact hMH ζ hζS.1 (by simpa using hζS.2) hζ
++
+ end FormalResearch.SignUncertainty
+diff --git a/FormalResearch/SignUncertainty/FctSplittingCont.lean b/FormalResearch/SignUncertainty/FctSplittingCont.lean
+index a1fb6376..3914b446 100644
+--- a/FormalResearch/SignUncertainty/FctSplittingCont.lean
++++ b/FormalResearch/SignUncertainty/FctSplittingCont.lean
+@@ -150,11 +150,19 @@ lemma fctWarpKA_bound_loc (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α)
+       ‖fctWarpKA K4 ε c L1 α t‖ ≤ C * ‖t‖ ^ (-(1 / 2 : ℝ)) :=
+   fctWarpKAK_bound_loc .star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε) hρ
+ 
++/-- Kind-indexed form of `fctPsi_integral_continuousOn` (star: `fctPsi_integral_continuousOn`). -/
++lemma fctPsi_integral_continuousOnK (kind : StripKernelChoice) (hc : 0 < c) (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
++    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B)
++    (hH : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1})
++    (hB : ∃ M : ℝ, ∀ᶠ (ζ : ℂ) in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ))) :
++    ContinuousOn (fun ζ : ℂ => ∫ s in (0 : ℝ)..1, (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ζ)) psiDom :=
++  fctPsiK_integral_continuousOn kind hc hDc hDb hH hB
++
+ /-- The star case of `fctPsiK_integral_continuousOn`. -/
+ lemma fctPsi_integral_continuousOn (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
+     (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) :
+     ContinuousOn (fun ζ : ℂ => ∫ s in (0 : ℝ)..1, fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ)) psiDom :=
+-  fctPsiK_integral_continuousOn .star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε)
++  fctPsi_integral_continuousOnK StripKernelChoice.star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε)
+ 
+ end Psi
+ 
+diff --git a/FormalResearch/SignUncertainty/FctSplittingDescent.lean b/FormalResearch/SignUncertainty/FctSplittingDescent.lean
+index b5356737..0d79f3c4 100644
+--- a/FormalResearch/SignUncertainty/FctSplittingDescent.lean
++++ b/FormalResearch/SignUncertainty/FctSplittingDescent.lean
+@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ module
+ 
+ public import FormalResearch.SignUncertainty.FctSplittingDefs
++public import FormalResearch.SignUncertainty.FctWarpPairKDefs
+ public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+ 
+ /-!
+@@ -33,11 +34,15 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
+ 
+ namespace FormalResearch.SignUncertainty
+ 
++/-- Kind-indexed form of `FctDescentStmt` (star: `FctDescentStmt`). -/
++def FctDescentStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : (FctWarpSolveStmtK kind) K4) : Prop :=
++  ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 →
++    ‖(fctFintK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤ C * c⁻¹ / Real.log (2 + |y|)
++
+ /-- **`(fct:F-38-bnd)`** (`fct:splitting` (1); named input): for `c ≥ c₀`, `ε = ±1`, uniformly in `y ∈ ℝ` and `σ ∈ [5/16, 7/16]`,
+ `|F(σ+iy)| ≤ C c⁻¹/log(2+|y|)`, where `F = Φ_c - 1 = fctFint` for the chosen zero pair of `fct:warp-asymp` (1). -/
+ def FctDescentStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop :=
+-  ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 →
+-    ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤ C * c⁻¹ / Real.log (2 + |y|)
++  FctDescentStmtK StripKernelChoice.star ((FctWarpSolveStmtK_star K4).mpr h)
+ 
+ /-- **`(fct:F-38-bnd)` for the kernel `kind`, zero functions `L1, α`** (`FctDescentStmt` is the star case with `L1 = fctWarpL1 h`):
+ `|F(σ+iy)| ≤ C c⁻¹/log(2+|y|)` on `5/16 ≤ σ ≤ 7/16` for the signs `kindEps kind`. -/
+@@ -277,7 +282,8 @@ theorem fctSplittingNorm_of_descentK (kind : StripKernelChoice) {K4 : ℝ} {L1 
+ /-- The star case of `fctSplittingNorm_of_descentK` (`fct:splitting` (2), `N_c = 1 + O_{K₄}(c⁻¹)`, from `FctDescentStmt`). -/
+ theorem fctSplittingNorm_of_descent {K4 : ℝ} {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
+     FctSplittingNormStmt (fctNc h) :=
+-  fctSplittingNorm_of_descentK .star (L1 := fctWarpL1 h) (α := fctWarpAlpha h) hD
++  fctSplittingNorm_of_descentK .star (L1 := fctWarpL1 h) (α := fctWarpAlpha h)
++    (by unfold FctDescentStmt FctDescentStmtK at hD; exact hD)
+ 
+ /-- info: 'FormalResearch.SignUncertainty.fctSplittingNorm_of_descent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+ #guard_msgs (whitespace := lax) in
+diff --git a/FormalResearch/SignUncertainty/FctSplittingHol.lean b/FormalResearch/SignUncertainty/FctSplittingHol.lean
+index 5bdb4c11..233a5b94 100644
+--- a/FormalResearch/SignUncertainty/FctSplittingHol.lean
++++ b/FormalResearch/SignUncertainty/FctSplittingHol.lean
+@@ -279,10 +279,16 @@ lemma fctWarpKAK_differentiableOn (kind : StripKernelChoice) {K4 ε c L1 α : 
+   unfold fctWarpKAK fctWarpAK
+   exact hK0.mul (((hG.add (differentiableOn_const _ |>.mul hP)).mul hD).mul hH)
+ 
++/-- Kind-indexed form of `fctWarpKA_differentiableOn` (star: `fctWarpKA_differentiableOn`). -/
++lemma fctWarpKA_differentiableOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : DifferentiableOn ℂ ((fctDcompAtK kind) K4 c α) strip)
++    (hH : DifferentiableOn ℂ (ctHGk kind ε) strip) :
++    DifferentiableOn ℂ ((fctWarpKAK kind) K4 ε c L1 α) strip :=
++  fctWarpKAK_differentiableOn kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD hH
++
+ /-- The star case of `fctWarpKAK_differentiableOn`. -/
+ lemma fctWarpKA_differentiableOn {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : DifferentiableOn ℂ (fctDcompAt K4 c α) strip) :
+     DifferentiableOn ℂ (fctWarpKA K4 ε c L1 α) strip :=
+-  fctWarpKAK_differentiableOn .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD (ctHG_differentiableOn ε)
++  fctWarpKA_differentiableOnK StripKernelChoice.star hc hD (ctHG_differentiableOn ε)
+ 
+ /-- **`Ψ_c` is holomorphic on `S = {0 < Re ζ < 1}`**, kind-generic (`(fct:A-Psi-def)`). -/
+ theorem fctPsiK_differentiableOn (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c)
+diff --git a/FormalResearch/SignUncertainty/FctSplittingPsiFar.lean b/FormalResearch/SignUncertainty/FctSplittingPsiFar.lean
+index 0b1e2561..67822121 100644
+--- a/FormalResearch/SignUncertainty/FctSplittingPsiFar.lean
++++ b/FormalResearch/SignUncertainty/FctSplittingPsiFar.lean
+@@ -28,19 +28,49 @@ Starting from `FctDescentStmt h` alone (horizontal strip descent at `σ = 3/8 
+ 
+ open Complex MeasureTheory Set Filter Topology
+ open scoped Real ContDiff
+-open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter
++open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctCompD
+ 
+ namespace FormalResearch.SignUncertainty
+ 
+ /-! ### Part 1: Zero-order `Ψ_c(iτ)` bound on `τ ≥ 1/2` -/
+ 
+-private lemma mellinK0_mul_fctPsi_eq {K4 ε c L1 α : ℝ} {ζ : ℂ} (hζ : ζ.re < 1) :
+-    mellinK0 c ζ (fctXi1 L1) * fctPsi K4 ε c L1 α ζ =
+-      ζ * ∫ s in (0 : ℝ)..1, fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ) := by
+-  unfold fctPsi fctWarpKA
++/-- Kind-indexed form of `mellinK0_mul_fctPsi_eq` (star: `mellinK0_mul_fctPsi_eq`). -/
++private lemma mellinK0_mul_fctPsi_eqK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α : ℝ} {ζ : ℂ} (hζ : ζ.re < 1) :
++    mellinK0 c ζ (fctXi1 L1) * (fctPsiK kind) K4 ε c L1 α ζ =
++      ζ * ∫ s in (0 : ℝ)..1, (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ζ) := by
++  unfold fctPsiK fctWarpKAK
+   have hne := mellinK0_ne_zero c hζ (fctXi1 L1)
+   rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul]
+ 
++private lemma mellinK0_mul_fctPsi_eq {K4 ε c L1 α : ℝ} {ζ : ℂ} (hζ : ζ.re < 1) :
++    mellinK0 c ζ (fctXi1 L1) * fctPsi K4 ε c L1 α ζ =
++      ζ * ∫ s in (0 : ℝ)..1, fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ) :=
++  mellinK0_mul_fctPsi_eqK StripKernelChoice.star hζ
++
++/-- Kind-indexed form of `fctPsi_horiz_ftc` (star: `fctPsi_horiz_ftc`). -/
++private lemma fctPsi_horiz_ftcK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α : ℝ} (hc : 0 < c)
++    (hDh : DifferentiableOn ℂ ((fctDcompAtK kind) K4 c α) strip)
++    (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
++    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B)
++    {τ : ℝ} (hτ : 0 < τ) :
++    mellinK0 c ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) (fctXi1 L1) *
++        (fctPsiK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) -
++      mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) *
++        (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) =
++      ∫ r in (0 : ℝ)..(3 / 8 : ℝ), (fctWarpKAK kind) K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I) := by
++  have hgen := horiz_ftc_gen (f := (fctWarpKAK kind) K4 ε c L1 α)
++    (fctWarpKA_differentiableOnK kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDh (KernelBandFacts.diff (kind := kind) ε))
++    (fctWarpKA_continuousOnK kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc (KernelBandFacts.cont (kind := kind) ε))
++    (fctWarpKA_near_zeroK kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDb (KernelBandFacts.near_evt kind ε))
++    (fun z hz0 hz1 _ => fctWarpKA_segment_integrableK kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hDb
++      (KernelBandFacts.cont (kind := kind) ε) (KernelBandFacts.near_evt kind ε) hz0 hz1)
++    (fctPsi_integral_continuousOnK kind (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hDb
++      (KernelBandFacts.cont (kind := kind) ε) (KernelBandFacts.near_evt kind ε))
++    hτ
++  rw [(mellinK0_mul_fctPsi_eqK kind) (by norm_num : ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I).re < 1),
++    (mellinK0_mul_fctPsi_eqK kind) (by simp : ((τ : ℂ) * Complex.I).re < 1)]
++  exact hgen
++
+ private lemma fctPsi_horiz_ftc {K4 ε c L1 α : ℝ} (hc : 0 < c)
+     (hDh : DifferentiableOn ℂ (fctDcompAt K4 c α) strip)
+     (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
+@@ -50,17 +80,8 @@ private lemma fctPsi_horiz_ftc {K4 ε c L1 α : ℝ} (hc : 0 < c)
+         fctPsi K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) -
+       mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) *
+         fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) =
+-      ∫ r in (0 : ℝ)..(3 / 8 : ℝ), fctWarpKA K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I) := by
+-  have hgen := horiz_ftc_gen (f := fctWarpKA K4 ε c L1 α)
+-    (fctWarpKA_differentiableOn (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDh)
+-    (fctWarpKA_continuousOn (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc)
+-    (fctWarpKA_near_zero (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDb)
+-    (fun z hz0 hz1 _ => fctWarpKA_segment_integrable (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hDb hz0 hz1)
+-    (fctPsi_integral_continuousOn (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDc hDb)
+-    hτ
+-  rw [mellinK0_mul_fctPsi_eq (by norm_num : ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I).re < 1),
+-    mellinK0_mul_fctPsi_eq (by simp : ((τ : ℂ) * Complex.I).re < 1)]
+-  exact hgen
++      ∫ r in (0 : ℝ)..(3 / 8 : ℝ), fctWarpKA K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I) :=
++  fctPsi_horiz_ftcK StripKernelChoice.star hc hDh hDc hDb hτ
+ 
+ private lemma mellinK0_imag_inv_le {c ξ τ : ℝ} (hc : 0 < c) (hξ : 0 < ξ) (hτ : 0 ≤ τ) :
+     ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ‖⁻¹ ≤ Real.exp (1 / (6 * c)) * (1 + τ) := by
+@@ -91,14 +112,15 @@ private lemma mellinK0_imag_inv_le {c ξ τ : ℝ} (hc : 0 < c) (hξ : 0 < ξ) (
+   have hinv := inv_anti₀ (by positivity) hlo
+   rwa [mul_inv, inv_inv, Real.exp_neg, inv_inv, mul_comm (1 + τ)] at hinv
+ 
+-private lemma fctPsi_far_zero_pos {K4 ε c L1 α B Cdesc : ℝ} (hc : 0 < c)
+-    (hDh : DifferentiableOn ℂ (fctDcompAt K4 c α) strip)
+-    (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
+-    (hDb : ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B)
++/-- Kind-indexed form of `fctPsi_far_zero_pos` (star: `fctPsi_far_zero_pos`). -/
++private lemma fctPsi_far_zero_posK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α B Cdesc : ℝ} (hc : 0 < c)
++    (hDh : DifferentiableOn ℂ ((fctDcompAtK kind) K4 c α) strip)
++    (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
++    (hDb : ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B)
+     (hCD : ∀ τ : ℝ, 1 / 2 ≤ τ →
+-      ‖fctFint K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤ Cdesc * c⁻¹ / Real.log (2 + τ)) :
++      ‖(fctFintK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤ Cdesc * c⁻¹ / Real.log (2 + τ)) :
+     ∃ M0 : ℝ, 0 ≤ M0 ∧ ∀ τ : ℝ, 1 / 2 ≤ τ →
+-      ‖fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)‖ ≤ M0 * (1 + τ) ^ 8 * Real.exp (-(Real.pi * τ)) := by
++      ‖(fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)‖ ≤ M0 * (1 + τ) ^ 8 * Real.exp (-(Real.pi * τ)) := by
+   have h0_mem : (0 : ℂ) ∈ closedStrip := by simp [closedStrip]
+   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hDb 0 h0_mem)
+   have hC0 : 0 ≤ Cdesc := by
+@@ -123,12 +145,12 @@ private lemma fctPsi_far_zero_pos {K4 ε c L1 α B Cdesc : ℝ} (hc : 0 < c)
+     have him0 : ((3 / 8 : ℂ)).im = 0 := by simp
+     rw [him0, zero_add, abs_of_pos hτpos]
+     exact hτ
+-  have hftc := fctPsi_horiz_ftc (K4 := K4) (ε := ε) (L1 := L1) (α := α) hc hDh hDc ⟨B, hDb⟩ hτpos
++  have hftc := (fctPsi_horiz_ftcK kind) hc hDh hDc ⟨B, hDb⟩ hτpos
+   have hmul : mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) *
+-      fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) =
++      (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) =
+       mellinK0 c ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) (fctXi1 L1) *
+-        fctPsi K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) -
+-      ∫ r in (0 : ℝ)..(3 / 8 : ℝ), fctWarpKA K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I) := by
++        (fctPsiK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) -
++      ∫ r in (0 : ℝ)..(3 / 8 : ℝ), (fctWarpKAK kind) K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I) := by
+     linear_combination -hftc
+   have hK_38 : ‖mellinK0 c ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) (fctXi1 L1)‖ ≤ Kk := by
+     have h1 := hKk (3 / 8 : ℝ) τ (by norm_num) (by norm_num)
+@@ -138,51 +160,51 @@ private lemma fctPsi_far_zero_pos {K4 ε c L1 α B Cdesc : ℝ} (hc : 0 < c)
+     exact h1.trans (mul_le_of_le_one_right hKk0 hp)
+   have hmem_38 : (3 / 8 : ℂ) + (τ : ℂ) * Complex.I ∈ closedStrip := by
+     simp [closedStrip]; norm_num
+-  have hPsi_38_eq : fctPsi K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) =
+-      (fctFint K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) + 1) *
+-        (fctDcompAt K4 c α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) *
+-          ctHG ε ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)) * (c : ℂ)⁻¹ := by
++  have hPsi_38_eq : (fctPsiK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) =
++      ((fctFintK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) + 1) *
++        ((fctDcompAtK kind) K4 c α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) *
++          (ctHGk kind) ε ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)) * (c : ℂ)⁻¹ := by
+     have hre0 : 0 < ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I).re := by simp
+     have hre1 : ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I).re < 1 / 2 := by
+       simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.I_re, mul_zero,
+         Complex.ofReal_im, Complex.I_im, mul_one, sub_zero]
+       norm_num
+     have hHG_ne := ctHG_ne_zero_of_band ε hre0 hre1
+-    have hD_ne := fctDcompAt_ne_zero (K4 := K4) (c := c) (α := α) ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)
++    have hD_ne := (fctDcompAt_ne_zeroK kind) (K4 := K4) (c := c) (α := α) ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)
+     have hc_ne : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
+-    unfold fctFint fctPhiC
++    unfold fctFintK fctPhiCK
+     rw [sub_add_cancel, div_mul_cancel₀ _ (mul_ne_zero hD_ne hHG_ne), mul_comm (c : ℂ) _,
+       mul_inv_cancel_right₀ hc_ne]
+-  have hFint_bd : ‖fctFint K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) + 1‖ ≤
++  have hFint_bd : ‖(fctFintK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) + 1‖ ≤
+       Cdesc * c⁻¹ / Real.log 2 + 1 := by
+     have h1 := hCD τ hτ
+     have hlog : Real.log 2 ≤ Real.log (2 + τ) := Real.log_le_log (by norm_num) (by linarith)
+     have h2 : Cdesc * c⁻¹ / Real.log (2 + τ) ≤ Cdesc * c⁻¹ / Real.log 2 :=
+       div_le_div_of_nonneg_left (by positivity) (Real.log_pos (by norm_num)) hlog
+     exact (norm_add_le _ _).trans (by simpa using add_le_add_right (h1.trans h2) 1)
+-  have hD_38 : ‖fctDcompAt K4 c α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤ B := hDb _ hmem_38
+-  have hHG_38 : ‖ctHG ε ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
++  have hD_38 : ‖(fctDcompAtK kind) K4 c α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤ B := hDb _ hmem_38
++  have hHG_38 : ‖(ctHGk kind) ε ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
+       Khg * ((1 + τ) ^ 6 * Real.exp (-(Real.pi * τ))) := by
+     have h := hKhg _ hmem_38 him_ge
+     have him38 : ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I).im = τ := by simp
+     rwa [him38, abs_of_pos hτpos] at h
+   have hbd_right :
+       ‖mellinK0 c ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) (fctXi1 L1) *
+-          fctPsi K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
++          (fctPsiK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
+         M_right * (1 + τ) ^ 7 * Real.exp (-(Real.pi * τ)) := by
+     rw [hPsi_38_eq, norm_mul, norm_mul, norm_mul, norm_mul, norm_inv, Complex.norm_real,
+       Real.norm_eq_abs, abs_of_pos hc]
+     have h67 : (1 + τ) ^ 6 ≤ (1 + τ) ^ 7 := pow_le_pow_right₀ (by linarith) (by norm_num)
+     calc ‖mellinK0 c ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) (fctXi1 L1)‖ *
+-          (‖fctFint K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) + 1‖ *
+-            (‖fctDcompAt K4 c α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ *
+-              ‖ctHG ε ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖) * c⁻¹)
++          (‖(fctFintK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) + 1‖ *
++            (‖(fctDcompAtK kind) K4 c α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ *
++              ‖(ctHGk kind) ε ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖) * c⁻¹)
+         ≤ Kk * ((Cdesc * c⁻¹ / Real.log 2 + 1) * (B * (Khg * ((1 + τ) ^ 6 * Real.exp (-(Real.pi * τ))))) * c⁻¹) := by
+           gcongr
+       _ = M_right * (1 + τ) ^ 6 * Real.exp (-(Real.pi * τ)) := by simp only [M_right]; ring
+       _ ≤ M_right * (1 + τ) ^ 7 * Real.exp (-(Real.pi * τ)) := by gcongr
+   have hint_pt : ∀ r ∈ uIoc (0 : ℝ) (3 / 8),
+-      ‖fctWarpKA K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
++      ‖(fctWarpKAK kind) K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
+         M_int * (1 + τ) ^ 7 * Real.exp (-(Real.pi * τ)) := by
+     intro r hr
+     rw [uIoc_of_le (by norm_num)] at hr
+@@ -213,45 +235,55 @@ private lemma fctPsi_far_zero_pos {K4 ε c L1 α B Cdesc : ℝ} (hc : 0 < c)
+         _ ≤ Cg * (1 + τ) + |L1| * (Cpk * (1 + τ)) :=
+             add_le_add ht_g (mul_le_mul_of_nonneg_left ht_pk' (abs_nonneg _))
+         _ = (Cg + |L1| * Cpk) * (1 + τ) := by ring
+-    have ht_D : ‖fctDcompAt K4 c α t‖ ≤ B := hDb t ht_mem
+-    have ht_HG : ‖ctHG ε t‖ ≤ Khg * ((1 + τ) ^ 6 * Real.exp (-(Real.pi * τ))) := by
++    have ht_D : ‖(fctDcompAtK kind) K4 c α t‖ ≤ B := hDb t ht_mem
++    have ht_HG : ‖(ctHGk kind) ε t‖ ≤ Khg * ((1 + τ) ^ 6 * Real.exp (-(Real.pi * τ))) := by
+       have him1 : 1 / 2 ≤ |t.im| := by rw [ht_im, abs_of_pos hτpos]; exact hτ
+       have h := hKhg t ht_mem him1
+       rwa [ht_im, abs_of_pos hτpos] at h
+-    unfold fctWarpKA fctWarpA
++    unfold fctWarpKAK fctWarpAK
+     rw [norm_mul, norm_mul, norm_mul]
+     calc ‖mellinK0 c t (fctXi1 L1)‖ * (‖stripG t + (L1 : ℂ) * FctPhiKill.phiKill a t‖ *
+-          ‖fctDcompAt K4 c α t‖ * ‖ctHG ε t‖)
++          ‖(fctDcompAtK kind) K4 c α t‖ * ‖(ctHGk kind) ε t‖)
+         ≤ Kk * ((Cg + |L1| * Cpk) * (1 + τ) * B * (Khg * ((1 + τ) ^ 6 * Real.exp (-(Real.pi * τ))))) := by
+           gcongr
+       _ = M_int * (1 + τ) ^ 7 * Real.exp (-(Real.pi * τ)) := by simp only [M_int]; ring
+   have hbd_int :
+-      ‖∫ r in (0 : ℝ)..(3 / 8 : ℝ), fctWarpKA K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
++      ‖∫ r in (0 : ℝ)..(3 / 8 : ℝ), (fctWarpKAK kind) K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
+         M_int * (1 + τ) ^ 7 * Real.exp (-(Real.pi * τ)) := by
+     have h1 := intervalIntegral.norm_integral_le_of_norm_le_const hint_pt
+     have h2 : |(3 / 8 : ℝ) - 0| ≤ 1 := by norm_num
+     exact h1.trans (mul_le_of_le_one_right (by positivity) h2)
+   have hK0_ne := mellinK0_ne_zero c (by simp : ((τ : ℂ) * Complex.I).re < 1) (fctXi1 L1)
+-  have hpsi_eq : fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) =
++  have hpsi_eq : (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I) =
+       (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1))⁻¹ *
+-        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)) := by
++        (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * (fctPsiK kind) K4 ε c L1 α ((τ : ℂ) * Complex.I)) := by
+     rw [← mul_assoc, inv_mul_cancel₀ hK0_ne, one_mul]
+   rw [hpsi_eq, norm_mul, norm_inv, hmul]
+   have hKinv := mellinK0_imag_inv_le hc (fctXi1_pos L1) hτpos.le
+   have hcomb :
+       ‖mellinK0 c ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) (fctXi1 L1) *
+-          fctPsi K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) -
+-        ∫ r in (0 : ℝ)..(3 / 8 : ℝ), fctWarpKA K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
++          (fctPsiK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) -
++        ∫ r in (0 : ℝ)..(3 / 8 : ℝ), (fctWarpKAK kind) K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
+         (M_right + M_int) * (1 + τ) ^ 7 * Real.exp (-(Real.pi * τ)) := by
+     calc ‖_‖ ≤ ‖mellinK0 c ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I) (fctXi1 L1) *
+-            fctPsi K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ +
+-          ‖∫ r in (0 : ℝ)..(3 / 8 : ℝ), fctWarpKA K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I)‖ := norm_sub_le _ _
++            (fctPsiK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ +
++          ‖∫ r in (0 : ℝ)..(3 / 8 : ℝ), (fctWarpKAK kind) K4 ε c L1 α ((r : ℂ) + (τ : ℂ) * Complex.I)‖ := norm_sub_le _ _
+       _ ≤ _ := by linarith
+   calc ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1)‖⁻¹ * ‖_‖
+       ≤ (Real.exp (1 / (6 * c)) * (1 + τ)) * ((M_right + M_int) * (1 + τ) ^ 7 * Real.exp (-(Real.pi * τ))) := by
+         gcongr
+     _ = M0 * (1 + τ) ^ 8 * Real.exp (-(Real.pi * τ)) := by simp only [M0]; ring
+ 
++private lemma fctPsi_far_zero_pos {K4 ε c L1 α B Cdesc : ℝ} (hc : 0 < c)
++    (hDh : DifferentiableOn ℂ (fctDcompAt K4 c α) strip)
++    (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
++    (hDb : ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B)
++    (hCD : ∀ τ : ℝ, 1 / 2 ≤ τ →
++      ‖fctFint K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤ Cdesc * c⁻¹ / Real.log (2 + τ)) :
++    ∃ M0 : ℝ, 0 ≤ M0 ∧ ∀ τ : ℝ, 1 / 2 ≤ τ →
++      ‖fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)‖ ≤ M0 * (1 + τ) ^ 8 * Real.exp (-(Real.pi * τ)) :=
++  fctPsi_far_zero_posK StripKernelChoice.star hc hDh hDc hDb hCD
++
+ /-! ### Part 2: Logarithmic derivative of `K₀` and derivatives `j = 1, 2` on `τ ≥ 1/2` -/
+ 
+ private noncomputable def fctRk (c L1 : ℝ) (τ : ℝ) : ℂ :=
+@@ -416,23 +448,24 @@ private lemma fctRk_far_bounds {c L1 : ℝ} (hc : 0 < c) :
+           linarith
+   exact ⟨hRk0, hRk1⟩
+ 
+-private lemma fctPsi_far_pos {K4 ε c L1 α P B Cdesc : ℝ} (hc : 0 < c) (hP : 0 ≤ P)
+-    (hDh : DifferentiableOn ℂ (fctDcompAt K4 c α) strip)
+-    (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
+-    (hDb : ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B)
+-    (hEnv : Env2 (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) (fun _ => P))
++/-- Kind-indexed form of `fctPsi_far_pos` (star: `fctPsi_far_pos`). -/
++private lemma fctPsi_far_posK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 ε c L1 α P B Cdesc : ℝ} (hc : 0 < c) (hP : 0 ≤ P)
++    (hDh : DifferentiableOn ℂ ((fctDcompAtK kind) K4 c α) strip)
++    (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
++    (hDb : ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B)
++    (hEnv : Env2 (fun τ : ℝ => (fctDcompAtK kind) K4 c α ((τ : ℂ) * Complex.I)) (fun _ => P))
+     (hCD : ∀ τ : ℝ, 1 / 2 ≤ τ →
+-      ‖fctFint K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤ Cdesc * c⁻¹ / Real.log (2 + τ)) :
++      ‖(fctFintK kind) K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤ Cdesc * c⁻¹ / Real.log (2 + τ)) :
+     ∃ (N : ℕ) (M : ℝ), 0 ≤ M ∧ ∀ τ : ℝ, 1 / 2 ≤ τ →
+-      let ψ := fun t : ℝ => fctPsi K4 ε c L1 α ((t : ℂ) * Complex.I)
++      let ψ := fun t : ℝ => (fctPsiK kind) K4 ε c L1 α ((t : ℂ) * Complex.I)
+       ‖ψ τ‖ ≤ M * (1 + τ) ^ N * Real.exp (-(Real.pi * τ)) ∧
+       ‖deriv ψ τ‖ ≤ M * (1 + τ) ^ N * Real.exp (-(Real.pi * τ)) ∧
+       ‖deriv (deriv ψ) τ‖ ≤ M * (1 + τ) ^ N * Real.exp (-(Real.pi * τ)) := by
+-  obtain ⟨M0, hM0, hpsi0⟩ := fctPsi_far_zero_pos hc hDh hDc hDb hCD
++  obtain ⟨M0, hM0, hpsi0⟩ := (fctPsi_far_zero_posK kind) hc hDh hDc hDb hCD
+   obtain ⟨Ma, hMa, hA_ej⟩ := fctWarpA_far_EJOn (ε := ε) (L1 := L1) hc hP hEnv
+   obtain ⟨Mr, hMr, hRk_bd⟩ := fctRk_far_bounds (c := c) (L1 := L1) hc
+-  set ψ : ℝ → ℂ := fun t => fctPsi K4 ε c L1 α ((t : ℂ) * Complex.I)
+-  set A : ℝ → ℂ := fun t => fctWarpA K4 ε c L1 α ((t : ℂ) * Complex.I)
++  set ψ : ℝ → ℂ := fun t => (fctPsiK kind) K4 ε c L1 α ((t : ℂ) * Complex.I)
++  set A : ℝ → ℂ := fun t => (fctWarpAK kind) K4 ε c L1 α ((t : ℂ) * Complex.I)
+   set M1 : ℝ := Ma + Mr * M0
+   set M2 : ℝ := 2 * Ma + Mr * M0 + Mr * M1
+   set M : ℝ := max M0 (max M1 M2)
+@@ -545,6 +578,20 @@ private lemma fctPsi_far_pos {K4 ε c L1 α P B Cdesc : ℝ} (hc : 0 < c) (hP :
+       ((le_max_right _ _).trans (le_max_right _ _)) (by positivity)) hexp_pos)
+   exact ⟨hb0, hb1, hb2⟩
+ 
++private lemma fctPsi_far_pos {K4 ε c L1 α P B Cdesc : ℝ} (hc : 0 < c) (hP : 0 ≤ P)
++    (hDh : DifferentiableOn ℂ (fctDcompAt K4 c α) strip)
++    (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
++    (hDb : ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B)
++    (hEnv : Env2 (fun τ : ℝ => fctDcompAt K4 c α ((τ : ℂ) * Complex.I)) (fun _ => P))
++    (hCD : ∀ τ : ℝ, 1 / 2 ≤ τ →
++      ‖fctFint K4 ε c L1 α ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤ Cdesc * c⁻¹ / Real.log (2 + τ)) :
++    ∃ (N : ℕ) (M : ℝ), 0 ≤ M ∧ ∀ τ : ℝ, 1 / 2 ≤ τ →
++      let ψ := fun t : ℝ => fctPsi K4 ε c L1 α ((t : ℂ) * Complex.I)
++      ‖ψ τ‖ ≤ M * (1 + τ) ^ N * Real.exp (-(Real.pi * τ)) ∧
++      ‖deriv ψ τ‖ ≤ M * (1 + τ) ^ N * Real.exp (-(Real.pi * τ)) ∧
++      ‖deriv (deriv ψ) τ‖ ≤ M * (1 + τ) ^ N * Real.exp (-(Real.pi * τ)) :=
++  fctPsi_far_posK StripKernelChoice.star hc hP hDh hDc hDb hEnv hCD
++
+ /-! ### Part 3: Reflection to `τ ≤ -1/2` and main theorem `fctPsi_far` -/
+ 
+ private lemma conj_reflect_derivs {ψ : ℝ → ℂ} (hconj : ∀ t : ℝ, ψ (-t) = starRingEnd ℂ (ψ t))
+@@ -580,17 +627,16 @@ private lemma conj_reflect_derivs {ψ : ℝ → ℂ} (hconj : ∀ t : ℝ, ψ (-
+   · rw [hrefl1 τ hτ, norm_neg]; simp
+   · rw [hrefl2_at]; simp
+ 
+-/-- **Far left-edge decay (`fct:splitting`)**: on `|τ| ≥ 1/2`, `Ψ_c(iτ)` and its first two
+-derivatives decay like `(1 + |τ|)^N exp(-π |τ|)` under `FctDescentStmt h`. -/
+-theorem fctPsi_far {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
+-    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+-      let ψ := fun t : ℝ => fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((t : ℂ) * Complex.I)
++/-- Kind-indexed form of `fctPsi_far` (star: `fctPsi_far`). -/
++theorem fctPsi_farK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) {h : (FctWarpSolveStmtK kind) K4} (hD : (FctDescentStmtK kind) h) :
++    ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
++      let ψ := fun t : ℝ => (fctPsiK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((t : ℂ) * Complex.I)
+       ∃ (N : ℕ) (M : ℝ), 0 ≤ M ∧ ∀ τ : ℝ, 1 / 2 ≤ |τ| →
+         ‖ψ τ‖ ≤ M * (1 + |τ|) ^ N * Real.exp (-(Real.pi * |τ|)) ∧
+         ‖deriv ψ τ‖ ≤ M * (1 + |τ|) ^ N * Real.exp (-(Real.pi * |τ|)) ∧
+         ‖deriv (deriv ψ) τ‖ ≤ M * (1 + |τ|) ^ N * Real.exp (-(Real.pi * |τ|)) := by
+   obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
+-  obtain ⟨c0D, hcD⟩ := fctDcomp_compData hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
++  obtain ⟨c0D, hcD⟩ := (fctDcomp_compDataK kind) hK4 ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).2⟩
+   obtain ⟨Cdesc, c0Desc, hDesc⟩ := hD
+   refine ⟨max (max c0D c0Desc) 1, fun ε c hε hc => ?_⟩
+   have hc1 : 1 ≤ c := hc.trans' (le_max_right _ _)
+@@ -600,38 +646,49 @@ theorem fctPsi_far {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : F
+   obtain ⟨B, hB⟩ := hcD'.bd
+   obtain ⟨P, hP, hEnv⟩ := hcD'.env
+   have hCD : ∀ τ : ℝ, 1 / 2 ≤ τ →
+-      ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
++      ‖(fctFintK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((3 / 8 : ℂ) + (τ : ℂ) * Complex.I)‖ ≤
+         Cdesc * c⁻¹ / Real.log (2 + τ) := fun τ hτ => by
+     have h1 := hcDesc' (3 / 8) τ (by norm_num) (by norm_num)
+     simpa [abs_of_pos (by linarith : 0 < τ)] using h1
+-  obtain ⟨N, M, hM, hpos⟩ := fctPsi_far_pos hcpos hP hcD'.hol hcD'.cont hB hEnv hCD
++  obtain ⟨N, M, hM, hpos⟩ := (fctPsi_far_posK kind) hcpos hP hcD'.hol hcD'.cont hB hEnv hCD
+   refine ⟨N, M, hM, fun τ hτ => ?_⟩
+   rcases le_or_gt 0 τ with hτ0 | hτneg
+   · have habs : |τ| = τ := abs_of_nonneg hτ0
+     simpa [habs] using hpos τ (by linarith)
+   · have habs : |τ| = -τ := abs_of_neg hτneg
+     have hneg_ge : 1 / 2 ≤ -τ := by linarith
+-    have hconj : ∀ t : ℝ, fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (((-t : ℝ) : ℂ) * Complex.I) =
+-        starRingEnd ℂ (fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((t : ℂ) * Complex.I)) := by
++    have hconj : ∀ t : ℝ, (fctPsiK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) (((-t : ℝ) : ℂ) * Complex.I) =
++        starRingEnd ℂ ((fctPsiK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((t : ℂ) * Complex.I)) := by
+       intro t
+       have heq : ((-t : ℝ) : ℂ) * Complex.I = starRingEnd ℂ ((t : ℂ) * Complex.I) := by
+         apply Complex.ext <;> simp
+       rw [heq]
+       exact fctPsi_conj hcD'.conj (by simp) (by simp)
+     have hcd_pos : ContDiffOn ℝ 2 (fun t : ℝ =>
+-        fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((t : ℂ) * Complex.I)) {t : ℝ | 0 < t} :=
+-      (fctPsi_contDiffOn_left hcpos hcD'.cont ⟨B, hB⟩ hcD'.conj hEnv).mono fun _ ht => ne_of_gt ht
++        (fctPsiK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((t : ℂ) * Complex.I)) {t : ℝ | 0 < t} :=
++      ((fctPsi_contDiffOn_leftK kind) hcpos hcD'.cont ⟨B, hB⟩ hcD'.conj hEnv).mono fun _ ht => ne_of_gt ht
+     have hdiff1 : DifferentiableOn ℝ (fun t : ℝ =>
+-        fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((t : ℂ) * Complex.I)) {t : ℝ | 0 < t} :=
++        (fctPsiK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((t : ℂ) * Complex.I)) {t : ℝ | 0 < t} :=
+       hcd_pos.differentiableOn (by norm_num)
+     have hdiff2 : DifferentiableOn ℝ (deriv (fun t : ℝ =>
+-        fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((t : ℂ) * Complex.I))) {t : ℝ | 0 < t} :=
++        (fctPsiK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((t : ℂ) * Complex.I))) {t : ℝ | 0 < t} :=
+       ((contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioi (n := 1)).mp hcd_pos).2.2.differentiableOn
+         (by norm_num)
+     have hrefl := conj_reflect_derivs hconj hdiff1 hdiff2 hτneg
+     have hp := hpos (-τ) hneg_ge
+     simpa [habs, hrefl.1, hrefl.2.1, hrefl.2.2] using hp
+ 
++/-- **Far left-edge decay (`fct:splitting`)**: on `|τ| ≥ 1/2`, `Ψ_c(iτ)` and its first two
++derivatives decay like `(1 + |τ|)^N exp(-π |τ|)` under `FctDescentStmt h`. -/
++theorem fctPsi_far {K4 : ℝ} (hK4 : 1 ≤ K4) {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
++    ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
++      let ψ := fun t : ℝ => fctPsi K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((t : ℂ) * Complex.I)
++      ∃ (N : ℕ) (M : ℝ), 0 ≤ M ∧ ∀ τ : ℝ, 1 / 2 ≤ |τ| →
++        ‖ψ τ‖ ≤ M * (1 + |τ|) ^ N * Real.exp (-(Real.pi * |τ|)) ∧
++        ‖deriv ψ τ‖ ≤ M * (1 + |τ|) ^ N * Real.exp (-(Real.pi * |τ|)) ∧
++        ‖deriv (deriv ψ) τ‖ ≤ M * (1 + |τ|) ^ N * Real.exp (-(Real.pi * |τ|)) :=
++  fctPsi_farK StripKernelChoice.star hK4 hD
++
+ /-- info: 'FormalResearch.SignUncertainty.fctPsi_far' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+ #guard_msgs (whitespace := lax) in
+ #print axioms fctPsi_far
+diff --git a/FormalResearch/SignUncertainty/FctSplittingRest.lean b/FormalResearch/SignUncertainty/FctSplittingRest.lean
+index f649cf3d..511a0c4d 100644
+--- a/FormalResearch/SignUncertainty/FctSplittingRest.lean
++++ b/FormalResearch/SignUncertainty/FctSplittingRest.lean
+@@ -49,9 +49,13 @@ derivative bounds are **proved** from `FctDescentStmt`.) -/
+ structure SplittingRest (Φ : ℂ → ℂ) : Prop where
+   loglog : ∃ M : ℝ, 0 ≤ M ∧ ∀ ζ ∈ closedStrip, ‖Φ ζ‖ ≤ M * Real.log (Real.log (4 + |ζ.im|))
+ 
++/-- Kind-indexed form of `FctSplittingRestStmt` (star: `FctSplittingRestStmt`). -/
++def FctSplittingRestStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : (FctWarpSolveStmtK kind) K4) : Prop :=
++  ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → SplittingRest ((fctPhiHatK kind) h ε c)
++
+ /-- The remaining open clause of `fct:splitting` (2) for `fctPhiHat h` (`log log` growth on `S̄`). -/
+ def FctSplittingRestStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop :=
+-  ∃ c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → SplittingRest (fctPhiHat h ε c)
++  FctSplittingRestStmtK StripKernelChoice.star ((FctWarpSolveStmtK_star K4).mpr h)
+ 
+ /-- **`FctSplittingStmt` from the remaining clause**: holomorphy, real symmetry, continuity on `S̄`,
+ `Φ̂_c = O(ζ³)`, and right-edge derivatives `(fct:Eminus-edge)` are proved from `FctDescentStmt` (`K₄ ≥ 1`). -/
+diff --git a/FormalResearch/SignUncertainty/FctSplittingSegment.lean b/FormalResearch/SignUncertainty/FctSplittingSegment.lean
+index c32a8f8c..14946417 100644
+--- a/FormalResearch/SignUncertainty/FctSplittingSegment.lean
++++ b/FormalResearch/SignUncertainty/FctSplittingSegment.lean
+@@ -219,23 +219,43 @@ lemma fctWarpKAK_segment_integrable (kind : StripKernelChoice) {K4 ε c L1 α :
+     rw [hsn, Real.mul_rpow hs.1.le hζn.le]
+     ring
+ 
++/-- Kind-indexed form of `fctWarpKA_continuousOn` (star: `fctWarpKA_continuousOn`). -/
++lemma fctWarpKA_continuousOnK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
++    (hH : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1}) :
++    ContinuousOn ((fctWarpKAK kind) K4 ε c L1 α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
++  fctWarpKAK_continuousOn kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD hH
++
+ /-- The star case of `fctWarpKAK_continuousOn` (`f` continuous on `{0 ≤ Re t < 1, t ≠ 0}`). -/
+ lemma fctWarpKA_continuousOn {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ContinuousOn (fctDcompAt K4 c α) closedStrip) :
+     ContinuousOn (fctWarpKA K4 ε c L1 α) {t : ℂ | 0 ≤ t.re ∧ t.re < 1 ∧ t ≠ 0} :=
+-  fctWarpKAK_continuousOn .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD (ctHG_continuousOn ε)
++  fctWarpKA_continuousOnK StripKernelChoice.star hc hD (ctHG_continuousOn ε)
++
++/-- Kind-indexed form of `fctWarpKA_near_zero` (star: `fctWarpKA_near_zero`). -/
++lemma fctWarpKA_near_zeroK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B)
++    (hB : ∃ M : ℝ, ∀ᶠ (ζ : ℂ) in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ))) :
++    ∃ r M : ℝ, 0 < r ∧ 0 ≤ M ∧ ∀ t : ℂ, 0 ≤ t.re → t.re < 1 → t ≠ 0 → ‖t‖ ≤ r →
++      ‖(fctWarpKAK kind) K4 ε c L1 α t‖ ≤ M * ‖t‖ ^ (-(1 / 2 : ℝ)) :=
++  fctWarpKAK_near_zero kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD hB
+ 
+ /-- The star case of `fctWarpKAK_near_zero` (the corner bound `‖K₀A_ε(t)‖ ≤ M‖t‖^{-1/2}`, `fct:splitting` (3)). -/
+ lemma fctWarpKA_near_zero {K4 ε c L1 α : ℝ} (hc : 0 < c) (hD : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) :
+     ∃ r M : ℝ, 0 < r ∧ 0 ≤ M ∧ ∀ t : ℂ, 0 ≤ t.re → t.re < 1 → t ≠ 0 → ‖t‖ ≤ r →
+       ‖fctWarpKA K4 ε c L1 α t‖ ≤ M * ‖t‖ ^ (-(1 / 2 : ℝ)) :=
+-  fctWarpKAK_near_zero .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hD (ctHG_bound ε)
++  fctWarpKA_near_zeroK StripKernelChoice.star hc hD (ctHG_bound ε)
++
++/-- Kind-indexed form of `fctWarpKA_segment_integrable` (star: `fctWarpKA_segment_integrable`). -/
++lemma fctWarpKA_segment_integrableK (kind : StripKernelChoice) {K4 ε c L1 α : ℝ} (hc : 0 < c) (hDc : ContinuousOn ((fctDcompAtK kind) K4 c α) closedStrip)
++    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖(fctDcompAtK kind) K4 c α ζ‖ ≤ B) (hH : ContinuousOn (ctHGk kind ε) {ζ : ℂ | ζ ∈ closedStrip ∧ ζ ≠ 0 ∧ ζ ≠ 1}) (hB : ∃ M : ℝ, ∀ᶠ (ζ : ℂ) in 𝓝[closedStrip \ {0}] (0 : ℂ), ‖ctHGk kind ε ζ‖ ≤ M * ‖ζ‖ ^ (-(5 / 2 : ℝ)))
++    {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
++    IntervalIntegrable (fun s : ℝ => (fctWarpKAK kind) K4 ε c L1 α ((s : ℂ) * ζ)) volume 0 1 :=
++  fctWarpKAK_segment_integrable kind (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hDc hDb
++    hH hB h0 h1
+ 
+ /-- The star case of `fctWarpKAK_segment_integrable` (the segment integrand of `Ψ_c` is interval integrable). -/
+ lemma fctWarpKA_segment_integrable {K4 ε c L1 α : ℝ} (hc : 0 < c) (hDc : ContinuousOn (fctDcompAt K4 c α) closedStrip)
+     (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAt K4 c α ζ‖ ≤ B) {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re < 1) :
+     IntervalIntegrable (fun s : ℝ => fctWarpKA K4 ε c L1 α ((s : ℂ) * ζ)) volume 0 1 :=
+-  fctWarpKAK_segment_integrable .star (K4 := K4) (ε := ε) (c := c) (L1 := L1) (α := α) hc hDc hDb
+-    (ctHG_continuousOn ε) (ctHG_bound ε) h0 h1
++  fctWarpKA_segment_integrableK StripKernelChoice.star hc hDc hDb (ctHG_continuousOn ε) (ctHG_bound ε) h0 h1
+ 
+ /-- **Measurability of `F` along a vertical line `Re t = σ`, `0 < σ < 1`** (so that the Cauchy integrands of `(fct:Fpm-def)` are measurable): the
+ segment integral `ζ ↦ ∫₀¹ f(sζ) ds` is measurable (parametric integral of the measurable extension of `f` by `0`), and `K₀`, `D_{τ₁}`, `H_*/G_ε` are continuous. -/
+diff --git a/FormalResearch/SignUncertainty/FctWarpWinPos.lean b/FormalResearch/SignUncertainty/FctWarpWinPos.lean
+index d9d19f3d..a98c819b 100644
+--- a/FormalResearch/SignUncertainty/FctWarpWinPos.lean
++++ b/FormalResearch/SignUncertainty/FctWarpWinPos.lean
+@@ -184,46 +184,43 @@ private lemma fctWarpL1_pos_eventually {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarp
+       _ < fctWarpT1 h ε c * π ^ 2 := by gcongr
+       _ = π ^ 2 * fctWarpT1 h ε c := by ring)
+ 
+-/-- **`fct:physical-positive` (i), Airy window**: on `Δ ≥ T₁ + (2 K_d / β₁) c^{-3/4}` with
+-`L = log(π² Δ / c) ≤ Sw c^{-2/3}` (`Sw ≥ 1000`), we can choose `K₀_win > 0` depending only on
+-`K₄`, `Sw`, and `cfl` (independent of `K₁` and `K_d`) so that `0 ≤ normDensity (ctWtot ...) c (Δ / c)`
+-for all `K₀ ≥ K₀_win`, `K₁ ≥ 0`, `K_d > 0`, and sufficiently large `c`. -/
+-theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
+-    (h : FctWarpSolveStmt K4) {Sw : ℝ} (hSw : 1000 ≤ Sw) {Kfl : ℝ} (hKfl : 1 ≤ Kfl)
+-    (hfl_floor : ∃ cfl c_fl : ℝ, 0 < cfl ∧ 8 ≤ c_fl ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c_fl ≤ c →
++/-- Kind-indexed form of `fct_physical_win_pos` (star: `fct_physical_win_pos`). -/
++theorem fct_physical_win_posK (kind : StripKernelChoice) [KernelBandFacts kind] {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
++    (h : (FctWarpSolveStmtK kind) K4) {Sw : ℝ} (hSw : 1000 ≤ Sw) {Kfl : ℝ} (hKfl : 1 ≤ Kfl)
++    (hfl_floor : ∃ cfl c_fl : ℝ, 0 < cfl ∧ 8 ≤ c_fl ∧ ∀ ε c : ℝ, (kindEps kind ε) → c_fl ≤ c →
+       ∀ ξ : ℝ, 0 < ξ → -(1 : ℝ) ≤ hbS c ξ →
+         1 / 2 * cfl * (1 + max (hbS c ξ) 0) ^ (-(3 / 2 : ℝ)) ≤ normDensity (ctWfl Kfl ε c) c ξ) :
+     ∃ K0_win : ℝ, 0 < K0_win ∧ ∀ {K0 K1 Kd : ℝ}, K0_win ≤ K0 → 0 ≤ K1 → 0 < Kd →
+-      ∃ c₀ : ℝ, 15000 ≤ c₀ ∧ ∀ {ε c Δ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+-        fctWarpT1 h ε c + 2 * Kd / hankelBeta1 * c ^ (-(3 / 4 : ℝ)) ≤ Δ →
++      ∃ c₀ : ℝ, 15000 ≤ c₀ ∧ ∀ {ε c Δ : ℝ}, (kindEps kind ε) → c₀ ≤ c →
++        (fctWarpT1K kind) h ε c + 2 * Kd / hankelBeta1 * c ^ (-(3 / 4 : ℝ)) ≤ Δ →
+         Real.log (π ^ 2 * Δ / c) ≤ Sw * c ^ (-(2 / 3 : ℝ)) →
+-        0 ≤ normDensity (ctWtot (fctPhiHat h) (fctDcomp K4 (fctWarpAlpha h))
+-          (fun ε c K1 => physBump χ (1 / fctNc h ε c) c (physDelta c) (physShift ε c) K1 K4
+-            (physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c)
+-            (physF (physShift ε c) (physL1 (fctWarpT1 h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
++        0 ≤ normDensity ((ctWtotK kind) ((fctPhiHatK kind) h) ((fctDcompK kind) K4 ((fctWarpAlphaK kind) h))
++          (fun ε c K1 => physBump χ (1 / (fctNcK kind) h ε c) c (physDelta c) (physShift ε c) K1 K4
++            (physOscDatum kind K4 ((fctWarpT1K kind) h) ((fctWarpAlphaK kind) h) ε c)
++            (physF (physShift ε c) (physL1 ((fctWarpT1K kind) h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
+           ε c Kfl K0 K1 Kd) c (Δ / c) := by
+   obtain ⟨cfl, c_fl, hcfl_pos, hcfl8, hfl_bd⟩ := hfl_floor
+   have hSw1 : (1 : ℝ) ≤ Sw := by linarith only [hSw]
+   have h1Sw9 : (0 : ℝ) < 1 + Sw / 9 := by positivity
+   let p_win : ℝ := 1 / 2 * cfl * (1 + Sw / 9) ^ (-(3 / 2 : ℝ))
+   have hpwin_pos : 0 < p_win := by positivity
+-  obtain ⟨C_win, c_win, hCwin0, _, hwin⟩ := fct_warp_win_bound hK4 h Sw hSw1
+-  obtain ⟨M_u, c_wg, hMu4, _, hwg⟩ := win_window_geom_props hK4 h hSw1
++  obtain ⟨C_win, c_win, hCwin0, _, hwin⟩ := (fct_warp_win_boundK kind) hK4 h Sw hSw1
++  obtain ⟨M_u, c_wg, hMu4, _, hwg⟩ := (win_window_geom_propsK kind) hK4 h hSw1
+   obtain ⟨C_arg, c_arg, hCarg0, _, harg⟩ := win_arg_g1_sub_uhat hK4 h Sw hSw1
+   obtain ⟨c_g1, C_g1, _, hCg1_pos, hg1⟩ := ctWg1_win_bound Sw
+   obtain ⟨c_L1, _, hL1_pos⟩ := fctWarpL1_pos_eventually hK4 h
+   obtain ⟨c_d, a₀, _, _, _, _, _, M_B0, M_BK, _, _, _, _, K_B, _, ha₀, _, _, _, _, _,
+     hMB0, hMBK, _, hdec⟩ :=
+-    physBump_decomp hχ hK4 (fctWarpZero_of_solve h) (fctSplittingNorm_of_descent (fctDescent_uncond hK4 h))
++    physBump_decomp hχ hK4 (fctWarpZero_of_solve h) ((fctSplittingNorm_of_descentK kind) ((fctDescent_uncondK kind) hK4 h))
+   obtain ⟨c_T, hcT⟩ := seedT_scale_ne
+   obtain ⟨C1w, cw, hwarp⟩ := fctWarpZero_of_solve h
+-  let hα_bd : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+-      |fctWarpAlpha h ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
++  let hα_bd : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c →
++      |(fctWarpAlphaK kind) h ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
+     ⟨C1w, cw, fun ε c hε hc => (hwarp ε c hε hc).2⟩
+-  let hS : FctSplittingStmt (fctPhiHat h) := fctSplitting_uncond hK4 h
+-  let hfar := fctWarp_far_of_rest hK4 (fctDescent_uncond hK4 h)
++  let hS : FctSplittingStmt ((fctPhiHatK kind) h) := fctSplitting_uncond hK4 h
++  let hfar := fctWarp_far_of_rest hK4 ((fctDescent_uncondK kind) hK4 h)
+   obtain ⟨c_wa, hcwa⟩ := fctWarp_admissible hK4 hα_bd hS hfar
+-  let hNc : FctSplittingNormStmt (fctNc h) := fctSplittingNorm_of_descent (fctDescent_uncond hK4 h)
++  let hNc : (FctSplittingNormStmtK kind) ((fctNcK kind) h) := (fctSplittingNorm_of_descentK kind) ((fctDescent_uncondK kind) hK4 h)
+   have hM_a1 : |airyZero 1| ≤ M_u + 1 := by
+     have := airyZero_one
+     rw [abs_of_neg (by linarith only [this.2])]
+@@ -265,7 +262,7 @@ theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
+     hSw_a0, hCarg1, hrem_bd⟩ := hc₀ c ((le_max_right _ _).trans hc)
+   have hc0 : 0 < c := by linarith only [hc15]
+   have hc1 : 1 ≤ c := by linarith only [hc15]
+-  have hT1_pos : 0 < fctWarpT1 h ε c := by unfold fctWarpT1; positivity
++  have hT1_pos : 0 < (fctWarpT1K kind) h ε c := by unfold fctWarpT1K; positivity
+   have hgap_pos : 0 < 2 * Kd / hankelBeta1 * c ^ (-(3 / 4 : ℝ)) := by
+     unfold hankelBeta1; positivity
+   have hΔ_pos : 0 < Δ := by linarith only [hT1_pos, hgap_pos, hΔ]
+@@ -281,7 +278,7 @@ theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
+     rw [Real.exp_log (by positivity), show π ^ 2 * ξ / π ^ 2 = ξ by field_simp [Real.pi_pos.ne']]
+   obtain ⟨hL1_lt, hv_diff⟩ := hvh hε hcvh hΔ hL_Sw
+   rw [← hL_eq_Δ] at hL1_lt hv_diff
+-  have hL1_pos' : 0 < fctWarpL1 h ε c := hL1_pos hε hcL1
++  have hL1_pos' : 0 < (fctWarpL1K kind) h ε c := hL1_pos hε hcL1
+   have hL_pos : 0 < L := lt_trans hL1_pos' hL1_lt
+   have hL_pre : L ≤ 3 / 4 * physDelta c := by
+     have hdec_c := (hdec K1 ε c hK1 hε hcd).1.1
+@@ -293,11 +290,11 @@ theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
+       _ = 3 / 4 * (a₀ * c ^ (-(1 / 2 : ℝ))) := by ring
+       _ ≤ 3 / 4 * physDelta c := by gcongr
+   -- Admissibility for `normDensity_ctWtot`
+-  let B := physBump χ (1 / fctNc h ε c) c (physDelta c) (physShift ε c) K1 K4
+-    (physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c)
+-    (physF (physShift ε c) (physL1 (fctWarpT1 h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L)
++  let B := physBump χ (1 / (fctNcK kind) h ε c) c (physDelta c) (physShift ε c) K1 K4
++    (physOscDatum kind K4 ((fctWarpT1K kind) h) ((fctWarpAlphaK kind) h) ε c)
++    (physF (physShift ε c) (physL1 ((fctWarpT1K kind) h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L)
+   have hwa_c := (hcwa ε c hε hcwa').1
+-  have hg1_adm : StripAdmissFullData (1 / 2) (ctWg1 ε c) :=
++  have hg1_adm : StripAdmissFullData (1 / 2) ((ctWg1K kind) ε c) :=
+     ctWg1_stripAdmissFull hε hc0 (fun δ hδ0 hδ1 => hcT c hcT' δ hδ0 hδ1)
+   have hfl_adm : StripAdmissFullData (1 / 2) (ctWfl Kfl ε c) :=
+     ctWfl_stripAdmissFull (by linarith only [hKfl]) ε (by linarith only [hcfl8, hcfl'])
+@@ -305,10 +302,10 @@ theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
+   have hM_nn : 0 ≤ M_B0 + M_BK * K1 * c⁻¹ := by positivity
+   have hb_adm : StripAdmissFullData (1 / 2) (ctWbump B ε c) :=
+     ctWbump_stripAdmissFull ε hc0 hδ0 hδ1' le_rfl hM_nn hprof
+-  have hsplit := normDensity_ctWtot (fctPhiHat h) (fctDcomp K4 (fctWarpAlpha h))
+-    (fun ε c K1 => physBump χ (1 / fctNc h ε c) c (physDelta c) (physShift ε c) K1 K4
+-      (physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c)
+-      (physF (physShift ε c) (physL1 (fctWarpT1 h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
++  have hsplit := normDensity_ctWtot ((fctPhiHatK kind) h) ((fctDcompK kind) K4 ((fctWarpAlphaK kind) h))
++    (fun ε c K1 => physBump χ (1 / (fctNcK kind) h ε c) c (physDelta c) (physShift ε c) K1 K4
++      (physOscDatum kind K4 ((fctWarpT1K kind) h) ((fctWarpAlphaK kind) h) ε c)
++      (physF (physShift ε c) (physL1 ((fctWarpT1K kind) h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
+     (K0 := K0) (Kd := Kd) hc1 hξ_pos hwa_c hg1_adm hfl_adm hb_adm
+   -- Bounds on `hbS c ξ`
+   have hL_hbS : L = π ^ 2 * c ^ (-(2 / 3 : ℝ)) * hbS c ξ := by
+@@ -362,8 +359,8 @@ theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
+   -- 2. Warp lower bound
+   have hwarp_term := hwin hε hcwin hL1_lt hL_Sw'
+   rw [← hξ_eq] at hwarp_term
+-  -- 3. `ctWg1` comparison and cancellation against `winAiryQuot`
+-  set û_L := winUhat K4 ε c (fctWarpAlpha h ε c) L
++  -- 3. `(ctWg1K kind)` comparison and cancellation against `winAiryQuot`
++  set û_L := (winUhatK kind) K4 ε c ((fctWarpAlphaK kind) h ε c) L
+   set arg_g1 := -(ceBeta1 * hbS c ξ) + ceBeta1 * (deriv (outerTheta ε) 0 / π ^ 2) * liftEps c
+   have hû_M : |û_L| ≤ M_u := (hwg hε hcwg hL1_lt.le hL_Sw').hûL_M
+   have harg_bd := harg hε hcarg hL1_lt.le hL_Sw'
+@@ -381,7 +378,7 @@ theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
+     (hLg1 harg_M hû_M').trans (by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left harg_bd hLg1_nn)
+   have hg1_win := hg1 hε hcg1 hξ_pos hhbS_Sw
+   have hce_nn : 0 ≤ ceK / ceCs := div_nonneg ceK_pos.le ceCs_pos.le
+-  have hg1_ub : normDensity (ctWg1 ε c) c ξ ≤
++  have hg1_ub : normDensity ((ctWg1K kind) ε c) c ξ ≤
+       ceK / ceCs * ceG1 (airyZero 1) û_L + (ceK / ceCs * L_g1 * C_arg * c ^ (-(1 / 2 : ℝ)) + C_g1 * c ^ (-(2 / 3 : ℝ))) := by
+     have h1 := (abs_le.mp hg1_win).2
+     have h2 := (abs_le.mp hg1_lip).2
+@@ -390,7 +387,7 @@ theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
+       rw [← mul_sub]; exact mul_le_mul_of_nonneg_left h2 hce_nn
+     linarith only [h1, h3]
+   have hc1312_nn : 0 ≤ Kd * c ^ (-(13 / 12 : ℝ)) := by positivity
+-  have hg1_scaled : -(Kd * c ^ (-(13 / 12 : ℝ)) * normDensity (ctWg1 ε c) c ξ) ≥
++  have hg1_scaled : -(Kd * c ^ (-(13 / 12 : ℝ)) * normDensity ((ctWg1K kind) ε c) c ξ) ≥
+       -(Kd * c ^ (-(13 / 12 : ℝ)) * (ceK / ceCs * ceG1 (airyZero 1) û_L)) -
+       (Kd * ((ceK / ceCs) * L_g1 * C_arg) * c ^ (-(19 / 12 : ℝ)) + Kd * C_g1 * c ^ (-(7 / 4 : ℝ))) := by
+     have hmul := mul_le_mul_of_nonneg_left hg1_ub hc1312_nn
+@@ -439,6 +436,26 @@ theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (
+   rw [hsplit]
+   linarith only [hfl_term, hwarp_term, hg1_scaled, hcancel, hbump_term, hrem_43]
+ 
++/-- **`fct:physical-positive` (i), Airy window**: on `Δ ≥ T₁ + (2 K_d / β₁) c^{-3/4}` with
++`L = log(π² Δ / c) ≤ Sw c^{-2/3}` (`Sw ≥ 1000`), we can choose `K₀_win > 0` depending only on
++`K₄`, `Sw`, and `cfl` (independent of `K₁` and `K_d`) so that `0 ≤ normDensity (ctWtot ...) c (Δ / c)`
++for all `K₀ ≥ K₀_win`, `K₁ ≥ 0`, `K_d > 0`, and sufficiently large `c`. -/
++theorem fct_physical_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
++    (h : FctWarpSolveStmt K4) {Sw : ℝ} (hSw : 1000 ≤ Sw) {Kfl : ℝ} (hKfl : 1 ≤ Kfl)
++    (hfl_floor : ∃ cfl c_fl : ℝ, 0 < cfl ∧ 8 ≤ c_fl ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c_fl ≤ c →
++      ∀ ξ : ℝ, 0 < ξ → -(1 : ℝ) ≤ hbS c ξ →
++        1 / 2 * cfl * (1 + max (hbS c ξ) 0) ^ (-(3 / 2 : ℝ)) ≤ normDensity (ctWfl Kfl ε c) c ξ) :
++    ∃ K0_win : ℝ, 0 < K0_win ∧ ∀ {K0 K1 Kd : ℝ}, K0_win ≤ K0 → 0 ≤ K1 → 0 < Kd →
++      ∃ c₀ : ℝ, 15000 ≤ c₀ ∧ ∀ {ε c Δ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
++        fctWarpT1 h ε c + 2 * Kd / hankelBeta1 * c ^ (-(3 / 4 : ℝ)) ≤ Δ →
++        Real.log (π ^ 2 * Δ / c) ≤ Sw * c ^ (-(2 / 3 : ℝ)) →
++        0 ≤ normDensity (ctWtot (fctPhiHat h) (fctDcomp K4 (fctWarpAlpha h))
++          (fun ε c K1 => physBump χ (1 / fctNc h ε c) c (physDelta c) (physShift ε c) K1 K4
++            (physOscDatum StripKernelChoice.star K4 (fctWarpT1 h) (fctWarpAlpha h) ε c)
++            (physF (physShift ε c) (physL1 (fctWarpT1 h) ε c)) (fun L => tau0 L ^ 4 * uctIfl L))
++          ε c Kfl K0 K1 Kd) c (Δ / c) :=
++  fct_physical_win_posK StripKernelChoice.star hχ hK4 ((FctWarpSolveStmtK_star K4).mpr h) hSw hKfl hfl_floor
++
+ /-- info: 'FormalResearch.SignUncertainty.fct_physical_win_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+ #guard_msgs (whitespace := lax) in
+ #print axioms fct_physical_win_pos

@@ -1,0 +1,16 @@
+{
+ "src": "/home/user/scratch/lane-as1/.work/gen/FctWarpOuterPhase.HEAD.lean",
+ "seeds": [],
+ "exclude": [],
+ "renames": {},
+ "extra_imports_k": [
+  "FormalResearch.SignUncertainty.FctCompDPart1"
+ ],
+ "out_k": "/home/user/scratch/lane-as1/.work/gen/K_FctWarpOuterPhase.lean",
+ "out_star_wrappers": "/home/user/scratch/lane-as1/.work/gen/star_FctWarpOuterPhase_wrappers.txt",
+ "out_guards": "/home/user/scratch/lane-as1/.work/gen/FctWarpOuterPhase_guards.txt",
+ "out_star": "/home/user/scratch/lane-as1/.work/gen/star_FctWarpOuterPhase_full.lean",
+ "k_module": "FormalResearch.SignUncertainty.FctWarpOuterPhaseK",
+ "disj_fix": false,
+ "auto_renames": true
+}

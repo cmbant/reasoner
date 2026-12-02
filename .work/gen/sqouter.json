@@ -1,0 +1,60 @@
+{
+ "src": "/home/user/scratch/lane-as1/.work/gen/FctWarpSqOuter.HEAD.lean",
+ "module": "FctWarpSqOuter",
+ "leaf": "FctWarpSqOuterK",
+ "seeds": [
+  "fctWarpZero_window_geom",
+  "warpSqOutComplex_bounds"
+ ],
+ "exclude": [],
+ "renames": {
+  "fctWarpZero_of_solve": "fctWarpZeroK_of_solve",
+  "fctWarpIntegrand_eq_edge": "fctWarpIntegrandK_eq_edge",
+  "concreteEdgeAmp_eq_base_mul": "concreteEdgeAmpK_eq_base_mul",
+  "warpAmpScal_edge_bounds": "warpAmpScalK_edge_bounds",
+  "tau_mul_warpAmpScal_edge_bounds": "tau_mul_warpAmpScalK_edge_bounds",
+  "contDiffOn_warpAmpScal": "contDiffOn_warpAmpScalK"
+ },
+ "needs_inst": [
+  "concrete_uAlpha_bound",
+  "fctChart_inv_hasFDerivAt",
+  "fctWarpI_derivAlpha_at_a1_err",
+  "fctWarpI_derivL_at_a1_err",
+  "fctWarpI_zero_residual",
+  "fctWarpIntegrand_continuous_param",
+  "fctWarpOuter_shoulder_bounds",
+  "fctWarpSolve_uncond",
+  "hasDerivAt_fctWarpI_L",
+  "hasDerivAt_fctWarpI_alpha",
+  "hasFDerivAt_fctWarpI",
+  "hasFDerivAt_of_continuousAt_partials",
+  "warpN_deriv_bound",
+  "win_zero_a1_err"
+ ],
+ "extra_imports": [
+  "FctWarpZeroKSize",
+  "FctWarpRightTailIbp",
+  "FctPhysicalBudgetConcrete",
+  "FctInnerEdgeK",
+  "FctWarpDerivEdgeK",
+  "FctWarpOuterAmpK"
+ ],
+ "fixes": [
+  [
+   "FctSym.physL1_le ((fctWarpT1K kind) h) \u27e8Cz, cz, fun \u03b5 c h\u03b5 hc => (hzw \u03b5 c h\u03b5 hc).1\u27e9",
+   "physL1_leK kind ((fctWarpT1K kind) h) \u27e8Cz, cz, fun \u03b5 c h\u03b5 hc => (hzw \u03b5 c h\u03b5 hc).1\u27e9"
+  ],
+  [
+   "hzw 1 (max cz 1) (Or.inl rfl)",
+   "hzw (-1) (max cz 1) (by cases kind <;> simp [kindEps])"
+  ],
+  [
+   "simp only [(concretePhiTildeK kind), (concretePhiLambdaK kind), concretePhiPh]",
+   "simp only [concretePhiTildeK, concretePhiLambdaK, concretePhiPh]"
+  ],
+  [
+   "hph hK4 h\u03b5 hcph h\u03c4D hK4\u03c4 hell h\u03b1",
+   "hph hK4 (kindEps_disj kind h\u03b5) hcph h\u03c4D hK4\u03c4 hell h\u03b1"
+  ]
+ ]
+}

@@ -1,0 +1,1483 @@
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:134:34: warning: Variable name `kind` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _kind
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:330:47: error: Application type mismatch: The argument
+  h
+has type
+  FctWarpSolveStmtK kind K4
+but is expected to have type
+  FctWarpSolveStmt K4
+in the application
+  fctNcC_eq_fctNc hK4 h
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:365:24: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ε = 1 ∨ ε = -1
+in the application
+  hNc ε c hε
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:495:40: error: Application type mismatch: The argument
+  h
+has type
+  FctWarpSolveStmtK kind K4
+but is expected to have type
+  FctWarpSolveStmt ?m.63
+in the application
+  fctPhiHat h
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:502:57: error: Application type mismatch: The argument
+  h
+has type
+  FctWarpSolveStmtK kind K4
+but is expected to have type
+  FctWarpSolveStmt K4
+in the application
+  normDensity_ctWwarp_split hK4 h
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:503:66: error: Application type mismatch: The argument
+  h
+has type
+  FctWarpSolveStmtK kind K4
+but is expected to have type
+  FctWarpSolveStmt K4
+in the application
+  warpMainNoRightDensity_exact_ibp hK4 h
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:504:47: error: Application type mismatch: The argument
+  h
+has type
+  FctWarpSolveStmtK kind K4
+but is expected to have type
+  FctWarpSolveStmt K4
+in the application
+  fctNcC_eq_fctNc hK4 h
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:505:71: error: Application type mismatch: The argument
+  h
+has type
+  FctWarpSolveStmtK kind K4
+but is expected to have type
+  FctWarpSolveStmt K4
+in the application
+  warpRightTailDensity_bound hK4 h
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:506:74: error: Application type mismatch: The argument
+  h
+has type
+  FctWarpSolveStmtK kind K4
+but is expected to have type
+  FctWarpSolveStmt K4
+in the application
+  warpLeftTailDensity_mid_bound hK4 h
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:547:34: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ε = 1 ∨ ε = -1
+in the application
+  hns ε c (fctXi1 L) hε
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:548:37: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ε = 1 ∨ ε = -1
+in the application
+  hibp ε c (fctXi1 L) hε
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:556:26: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ?m.1456 = 1 ∨ ?m.1456 = -1
+in the application
+  hout hK4 hε
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:559:24: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ε = 1 ∨ ε = -1
+in the application
+  hNc ε c hε
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:560:35: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ε = 1 ∨ ε = -1
+in the application
+  hrt ε c (fctXi1 L) hε
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:569:35: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ε = 1 ∨ ε = -1
+in the application
+  hlt ε c (fctXi1 L) hε
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:586:72: error: linarith failed to find a contradiction
+kind : StripKernelChoice
+inst✝ : KernelBandFacts kind
+K4 : ℝ
+hK4 : 1 ≤ K4
+h : FctWarpSolveStmtK kind K4
+Sw : ℝ
+hSw : 1 ≤ Sw
+M_u c_sp : ℝ
+hMu4 : 4 ≤ M_u
+left✝¹² : 15000 ≤ c_sp
+hsplit_win :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_sp ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            WinWindowGeomK kind h ε c L Sw M_u ∧
+              warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 L) =
+                winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+                      airyAi
+                          (-fctKappa c *
+                            fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                              (L, fctWarpAlphaK kind h ε c)) ^
+                        2 +
+                    winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L +
+                  warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L
+C_P C_Pd c_P0 : ℝ
+hCP0 : 0 < C_P
+hCPd0 : 0 ≤ C_Pd
+left✝¹¹ : 15000 ≤ c_P0
+hP0_bds :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_P0 ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            have S := concreteBoxSK kind K4 ε c;
+            have q := (concreteEll1 ε c L, 1, α);
+            1 / 2 * (1 / 2 * √π * ceCs ^ (5 / 2)) * c ^ (1 / 6) ≤ winP0K kind K4 ε c L α ∧
+              winP0K kind K4 ε c L α ≤ C_P * c ^ (1 / 6) ∧
+                |winP0K kind K4 ε c L α - winP0K kind K4 ε c L1 α| ≤ C_Pd * c ^ (1 / 6) * (L - L1) ∧
+                  |warpNuK kind K4 ε c L α - warpNuK kind K4 ε c L1 α| ≤ C_Pd * (L - L1) ∧
+                    |warpNuK kind K4 ε c L α - 1| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2)) ∧
+                      |warpNuK kind K4 ε c L α| ≤ 2 ∧
+                        ||uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α * (fctKappa c * S.V (q, S.A q)) -
+                              ceK / ceCs| ≤
+                          (2 * pbcVK kind * pbC0K kind + pbcVK kind * pbC0K kind / warpTauStar) * (ceK / ceCs) *
+                            c ^ (-(1 / 2))
+C_R c_R : ℝ
+hCR0 : 0 ≤ C_R
+left✝¹⁰ : 15000 ≤ c_R
+hRSq :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_R ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            |winRSqInK kind K4 ε c L1 α L| ≤ C_R * c ^ (-(7 / 6)) ∧
+              |winRSqInK kind K4 ε c L1 α L - winRSqInK kind K4 ε c L1 α L1| ≤ C_R * c ^ (-(1 / 2)) * (L - L1)
+C_out c_out : ℝ
+hCout0 : 0 ≤ C_out
+left✝⁹ : 16 ≤ c_out
+hout :
+  ∀ {K4 ε c L1 α L : ℝ},
+    1 ≤ K4 →
+      ε = 1 ∨ ε = -1 →
+        c_out ≤ c →
+          c ^ (-(1 / 4)) ≤ ⋯.choose →
+            K4 * (c ^ (-(1 / 4))) ^ 2 ≤ 1 →
+              |L1| ≤ c ^ (-(1 / 2)) →
+                |α| ≤ 2 * (c ^ (-(1 / 4))) ^ 2 →
+                  L1 ≤ L →
+                    concreteEll1 ε c L < 2.55 →
+                      |warpSqOut K4 ε c L1 α L| ≤ C_out * c ^ (-(85 / 24)) ∧
+                        |warpSqOutDeriv K4 ε c L1 α L| ≤ C_out * c ^ (-(61 / 24)) ∧
+                          |warpSqOut K4 ε c L1 α L - warpSqOut K4 ε c L1 α L1| ≤ C_out * c ^ (-(61 / 24)) * (L - L1)
+C_u c_u : ℝ
+hCu0 : 0 ≤ C_u
+left✝⁸ : 32 ^ 4 ≤ c_u
+hu_err :
+  ∀ {ε c : ℝ},
+    kindEps kind ε →
+      c_u ≤ c →
+        have S := concreteBoxSK kind K4 ε c;
+        have û1 :=
+          -fctKappa c *
+            fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S)
+              (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c);
+        |û1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3)) ∧ airyAi û1 ^ 2 ≤ C_u * c ^ (-(8 / 3))
+C_κ C_s c_κ : ℝ
+hCκ0 : 0 ≤ C_κ
+hCs0 : 0 ≤ C_s
+left✝⁷ : 15000 ≤ c_κ
+hκ_bds :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_κ ≤ c →
+        fctWarpL1K kind h ε c < L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            have κL :=
+              1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α *
+                ((winUhatK kind K4 ε c α L1 - winUhatK kind K4 ε c α L) / (L - L1));
+            |κL - ceK / ceCs| ≤ C_κ * c ^ (-(1 / 2)) ∧
+              3 / 4 * (ceK / ceCs) ≤ κL ∧
+                κL ≤ 2 * (ceK / ceCs) ∧
+                  |winUhatK kind K4 ε c α L1 - winUhatK kind K4 ε c α L - c ^ (2 / 3) / ceCs * (L - L1)| ≤
+                    C_s * c ^ (1 / 6) * (L - L1)
+c_ns : ℝ
+left✝⁶ : 1 ≤ c_ns
+hns :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_ns ≤ c →
+        0 < ξ →
+          normDensity (ctWwarp (fctPhiHat ⋯) (fctDcomp K4 (fctWarpAlpha ⋯)) ε c) c ξ =
+              warpMainDensity ⋯ ε c ξ + warpLeftTailDensity ⋯ ε c ξ ∧
+            warpMainDensity ⋯ ε c ξ = warpMainNoRightDensity ⋯ ε c ξ + warpRightTailDensity ⋯ ε c ξ
+c_ibp : ℝ
+left✝⁵ : 8 ≤ c_ibp
+hibp :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_ibp ≤ c →
+        0 < ξ →
+          Real.log (π ^ 2 * ξ) ≠ fctWarpL1 ⋯ ε c →
+            IntegrableOn
+                (fun τ =>
+                  mellinK0 c (↑τ * Complex.I) ξ *
+                    fctWarpA K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) (↑τ * Complex.I))
+                (Ioi 0) volume ∧
+              warpMainNoRightDensity ⋯ ε c ξ =
+                1 / fctNc ⋯ ε c * (|uctCAi| * c ^ (-(5 / 6)) / (Real.log (π ^ 2 * ξ) - fctWarpL1 ⋯ ε c)) *
+                  warpSqDensity K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) ξ
+c_Nc : ℝ
+left✝⁴ : 1 ≤ c_Nc
+hNc :
+  ∀ (ε c : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_Nc ≤ c →
+        fctNcC K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) = ↑(fctNc ⋯ ε c) ∧
+          1 / 2 ≤ fctNc ⋯ ε c ∧ fctNc ⋯ ε c ≤ 3 / 2 ∧ ↑(fctNc ⋯ ε c) ≠ 0
+C_rt c_rt : ℝ
+hCrt0 : 0 ≤ C_rt
+left✝³ : 1 ≤ c_rt
+hrt : ∀ (ε c ξ : ℝ), ε = 1 ∨ ε = -1 → c_rt ≤ c → 0 < ξ → |warpRightTailDensity ⋯ ε c ξ| ≤ C_rt * c ^ (-(4 / 3))
+C_lt c_lt : ℝ
+hClt0 : 0 ≤ C_lt
+left✝² : 32 ^ 4 ≤ c_lt
+hlt :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_lt ≤ c → 0 < ξ → Real.log (π ^ 2 * ξ) ≤ 3 * physDelta c → |warpLeftTailDensity ⋯ ε c ξ| ≤ C_lt * c ^ (-(15 / 8))
+a₀ w✝ c_δ : ℝ
+ha₀ : 0 < a₀
+left✝¹ : 0 < w✝
+left✝ : 1 ≤ c_δ
+hδ_bds : ∀ (c : ℝ), c_δ ≤ c → a₀ * c ^ (-(1 / 2)) ≤ physDelta c ∧ physDelta c ≤ w✝ * c ^ (-(1 / 2))
+M : ℝ := max M_u (|airyZero 1| + 1)
+hM_a1 : |airyZero 1| ≤ M
+C_A : ℝ
+hCA0 : 0 ≤ C_A
+hDD :
+  ∀ {u u₁ : ℝ},
+    |u| ≤ M → |u₁| ≤ M → u ≠ u₁ → |(airyAi u ^ 2 - airyAi u₁ ^ 2) / (u₁ - u) - winAiryQuot u| ≤ C_A * |u₁ - airyZero 1|
+C_q : ℝ
+hCq0 : 0 ≤ C_q
+hQ_lip : ∀ {u : ℝ}, |u| ≤ M → |winAiryQuot u| ≤ C_q * |u - airyZero 1|
+c_pair : ℝ := ⋯.choose
+C_win : ℝ :=
+  2 * (ceK / ceCs) * C_A * C_u + (2 * (ceK / ceCs) + 1) * C_q * C_u + 2 * |uctCAi| * (C_Pd * C_u + C_R + C_out) + C_rt +
+    C_lt
+hc_ev :
+  ∀ᶠ (c : ℝ) in atTop,
+    15000 ≤ c ∧
+      c_sp ≤ c ∧
+        c_P0 ≤ c ∧
+          c_R ≤ c ∧
+            c_out ≤ c ∧
+              c_u ≤ c ∧
+                c_κ ≤ c ∧
+                  c_ns ≤ c ∧
+                    c_ibp ≤ c ∧
+                      c_Nc ≤ c ∧
+                        c_rt ≤ c ∧
+                          c_lt ≤ c ∧ c_δ ≤ c ∧ c_pair ≤ c ∧ Sw * c ^ (-(1 / 6)) ≤ 3 * a₀ ∧ C_u * c ^ (-(4 / 3)) ≤ 1
+c₀ : ℝ
+hc₀ :
+  ∀ (b : ℝ),
+    c₀ ≤ b →
+      15000 ≤ b ∧
+        c_sp ≤ b ∧
+          c_P0 ≤ b ∧
+            c_R ≤ b ∧
+              c_out ≤ b ∧
+                c_u ≤ b ∧
+                  c_κ ≤ b ∧
+                    c_ns ≤ b ∧
+                      c_ibp ≤ b ∧
+                        c_Nc ≤ b ∧
+                          c_rt ≤ b ∧
+                            c_lt ≤ b ∧ c_δ ≤ b ∧ c_pair ≤ b ∧ Sw * b ^ (-(1 / 6)) ≤ 3 * a₀ ∧ C_u * b ^ (-(4 / 3)) ≤ 1
+ε c L : ℝ
+hε : kindEps kind ε
+hc : max 15000 c₀ ≤ c
+hL_Sw : L ≤ Sw * c ^ (-(2 / 3))
+hc15 : 15000 ≤ c
+hcsp : c_sp ≤ c
+hcP0 : c_P0 ≤ c
+hcR : c_R ≤ c
+hcout : c_out ≤ c
+hcu : c_u ≤ c
+hck : c_κ ≤ c
+hcns : c_ns ≤ c
+hcibp : c_ibp ≤ c
+hcNc : c_Nc ≤ c
+hcrt : c_rt ≤ c
+hclt : c_lt ≤ c
+hcδ : c_δ ≤ c
+hcpair : c_pair ≤ c
+hSw_δ : Sw * c ^ (-(1 / 6)) ≤ 3 * a₀
+hCu_1 : C_u * c ^ (-(4 / 3)) ≤ 1
+L1 : ℝ := fctWarpL1K kind h ε c
+hL1_lt : L1 < L
+hL1_le : L1 ≤ L
+α : ℝ := fctWarpAlphaK kind h ε c
+hg_L : WinWindowGeomK kind h ε c L Sw M_u
+hsq_L :
+  warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 L) =
+    winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+          airyAi
+              (-fctKappa c *
+                fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                  (L, fctWarpAlphaK kind h ε c)) ^
+            2 +
+        winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L +
+      warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L
+hg_1 : WinWindowGeomK kind h ε c (fctWarpL1K kind h ε c) Sw M_u
+hsq_1 :
+  warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 (fctWarpL1K kind h ε c)) =
+    winP0K kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) *
+          airyAi
+              (-fctKappa c *
+                fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                  (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c)) ^
+            2 +
+        winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctWarpL1K kind h ε c) +
+      warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctWarpL1K kind h ε c)
+hc0 : 0 < c
+hc1 : 1 ≤ c
+hL_ξ : Real.log (π ^ 2 * fctXi1 L) = L
+hξ_pos : 0 < fctXi1 L
+h_ns :
+  normDensity (ctWwarp (fctPhiHat ⋯) (fctDcomp K4 (fctWarpAlpha ⋯)) ε c) c (fctXi1 L) =
+      warpMainDensity ⋯ ε c (fctXi1 L) + warpLeftTailDensity ⋯ ε c (fctXi1 L) ∧
+    warpMainDensity ⋯ ε c (fctXi1 L) = warpMainNoRightDensity ⋯ ε c (fctXi1 L) + warpRightTailDensity ⋯ ε c (fctXi1 L)
+h_ibp :
+  warpMainNoRightDensity ⋯ ε c (fctXi1 L) =
+    1 / fctNc ⋯ ε c * (|uctCAi| * c ^ (-(5 / 6)) / (Real.log (π ^ 2 * fctXi1 L) - fctWarpL1 ⋯ ε c)) *
+      warpSqDensity K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) (fctXi1 L)
+h_sq0 : warpSqDensityK kind K4 ε c L1 α (fctXi1 L1) = 0
+hP0_L :
+  have L1 := fctWarpL1K kind h ε c;
+  have α := fctWarpAlphaK kind h ε c;
+  have S := concreteBoxSK kind K4 ε c;
+  have q := (concreteEll1 ε c L, 1, α);
+  1 / 2 * (1 / 2 * √π * ceCs ^ (5 / 2)) * c ^ (1 / 6) ≤ winP0K kind K4 ε c L α ∧
+    winP0K kind K4 ε c L α ≤ C_P * c ^ (1 / 6) ∧
+      |winP0K kind K4 ε c L α - winP0K kind K4 ε c L1 α| ≤ C_Pd * c ^ (1 / 6) * (L - L1) ∧
+        |warpNuK kind K4 ε c L α - warpNuK kind K4 ε c L1 α| ≤ C_Pd * (L - L1) ∧
+          |warpNuK kind K4 ε c L α - 1| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2)) ∧
+            |warpNuK kind K4 ε c L α| ≤ 2 ∧
+              ||uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α * (fctKappa c * S.V (q, S.A q)) - ceK / ceCs| ≤
+                (2 * pbcVK kind * pbC0K kind + pbcVK kind * pbC0K kind / warpTauStar) * (ceK / ceCs) * c ^ (-(1 / 2))
+hRSq_L :
+  have L1 := fctWarpL1K kind h ε c;
+  have α := fctWarpAlphaK kind h ε c;
+  |winRSqInK kind K4 ε c L1 α L| ≤ C_R * c ^ (-(7 / 6)) ∧
+    |winRSqInK kind K4 ε c L1 α L - winRSqInK kind K4 ε c L1 α L1| ≤ C_R * c ^ (-(1 / 2)) * (L - L1)
+hα_2τ : |α| ≤ 2 * (c ^ (-(1 / 4))) ^ 2
+hout_L :
+  |warpSqOut K4 ε c (fctWarpL1K kind h ε c) α L| ≤ C_out * c ^ (-(85 / 24)) ∧
+    |warpSqOutDeriv K4 ε c (fctWarpL1K kind h ε c) α L| ≤ C_out * c ^ (-(61 / 24)) ∧
+      |warpSqOut K4 ε c (fctWarpL1K kind h ε c) α L -
+            warpSqOut K4 ε c (fctWarpL1K kind h ε c) α (fctWarpL1K kind h ε c)| ≤
+        C_out * c ^ (-(61 / 24)) * (L - fctWarpL1K kind h ε c)
+hu1_e :
+  have S := concreteBoxSK kind K4 ε c;
+  have û1 :=
+    -fctKappa c *
+      fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c);
+  |û1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3)) ∧ airyAi û1 ^ 2 ≤ C_u * c ^ (-(8 / 3))
+hNc_b :
+  fctNcC K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) = ↑(fctNc ⋯ ε c) ∧
+    1 / 2 ≤ fctNc ⋯ ε c ∧ fctNc ⋯ ε c ≤ 3 / 2 ∧ ↑(fctNc ⋯ ε c) ≠ 0
+hrt_L : |warpRightTailDensity ⋯ ε c (fctXi1 L)| ≤ C_rt * c ^ (-(4 / 3))
+hL_3δ : L ≤ 3 * physDelta c
+hlt_L : |warpLeftTailDensity ⋯ ε c (fctXi1 L)| ≤ C_lt * c ^ (-(15 / 8))
+û_L : ℝ := winUhatK kind K4 ε c α L
+û_1 : ℝ := winUhatK kind K4 ε c α L1
+hκ_sub :
+  |1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+          ((û_1 - û_L) / (L - fctWarpL1K kind h ε c)) -
+        ceK / ceCs| ≤
+    C_κ * c ^ (-(1 / 2))
+hκ_lo :
+  3 / 4 * (ceK / ceCs) ≤
+    1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+      ((û_1 - û_L) / (L - fctWarpL1K kind h ε c))
+hκ_hi :
+  1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+      ((û_1 - û_L) / (L - fctWarpL1K kind h ε c)) ≤
+    2 * (ceK / ceCs)
+right✝ :
+  |û_1 - û_L - c ^ (2 / 3) / ceCs * (L - fctWarpL1K kind h ε c)| ≤ C_s * c ^ (1 / 6) * (L - fctWarpL1K kind h ε c)
+hû_L_M : |û_L| ≤ M
+hû_1_M : |û_1| ≤ M
+hû_ne : û_L ≠ û_1
+hû1_lt : û_L < û_1
+hDD_L : |(airyAi û_L ^ 2 - airyAi û_1 ^ 2) / (û_1 - û_L) - winAiryQuot û_L| ≤ C_A * |û_1 - airyZero 1|
+hL10 : 0 < L - L1
+a✝ : fctNcK kind h ε c ≤ 0
+⊢ False
+failed
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:588:26: error: linarith failed to find a contradiction
+kind : StripKernelChoice
+inst✝ : KernelBandFacts kind
+K4 : ℝ
+hK4 : 1 ≤ K4
+h : FctWarpSolveStmtK kind K4
+Sw : ℝ
+hSw : 1 ≤ Sw
+M_u c_sp : ℝ
+hMu4 : 4 ≤ M_u
+left✝¹² : 15000 ≤ c_sp
+hsplit_win :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_sp ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            WinWindowGeomK kind h ε c L Sw M_u ∧
+              warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 L) =
+                winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+                      airyAi
+                          (-fctKappa c *
+                            fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                              (L, fctWarpAlphaK kind h ε c)) ^
+                        2 +
+                    winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L +
+                  warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L
+C_P C_Pd c_P0 : ℝ
+hCP0 : 0 < C_P
+hCPd0 : 0 ≤ C_Pd
+left✝¹¹ : 15000 ≤ c_P0
+hP0_bds :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_P0 ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            have S := concreteBoxSK kind K4 ε c;
+            have q := (concreteEll1 ε c L, 1, α);
+            1 / 2 * (1 / 2 * √π * ceCs ^ (5 / 2)) * c ^ (1 / 6) ≤ winP0K kind K4 ε c L α ∧
+              winP0K kind K4 ε c L α ≤ C_P * c ^ (1 / 6) ∧
+                |winP0K kind K4 ε c L α - winP0K kind K4 ε c L1 α| ≤ C_Pd * c ^ (1 / 6) * (L - L1) ∧
+                  |warpNuK kind K4 ε c L α - warpNuK kind K4 ε c L1 α| ≤ C_Pd * (L - L1) ∧
+                    |warpNuK kind K4 ε c L α - 1| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2)) ∧
+                      |warpNuK kind K4 ε c L α| ≤ 2 ∧
+                        ||uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α * (fctKappa c * S.V (q, S.A q)) -
+                              ceK / ceCs| ≤
+                          (2 * pbcVK kind * pbC0K kind + pbcVK kind * pbC0K kind / warpTauStar) * (ceK / ceCs) *
+                            c ^ (-(1 / 2))
+C_R c_R : ℝ
+hCR0 : 0 ≤ C_R
+left✝¹⁰ : 15000 ≤ c_R
+hRSq :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_R ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            |winRSqInK kind K4 ε c L1 α L| ≤ C_R * c ^ (-(7 / 6)) ∧
+              |winRSqInK kind K4 ε c L1 α L - winRSqInK kind K4 ε c L1 α L1| ≤ C_R * c ^ (-(1 / 2)) * (L - L1)
+C_out c_out : ℝ
+hCout0 : 0 ≤ C_out
+left✝⁹ : 16 ≤ c_out
+hout :
+  ∀ {K4 ε c L1 α L : ℝ},
+    1 ≤ K4 →
+      ε = 1 ∨ ε = -1 →
+        c_out ≤ c →
+          c ^ (-(1 / 4)) ≤ ⋯.choose →
+            K4 * (c ^ (-(1 / 4))) ^ 2 ≤ 1 →
+              |L1| ≤ c ^ (-(1 / 2)) →
+                |α| ≤ 2 * (c ^ (-(1 / 4))) ^ 2 →
+                  L1 ≤ L →
+                    concreteEll1 ε c L < 2.55 →
+                      |warpSqOut K4 ε c L1 α L| ≤ C_out * c ^ (-(85 / 24)) ∧
+                        |warpSqOutDeriv K4 ε c L1 α L| ≤ C_out * c ^ (-(61 / 24)) ∧
+                          |warpSqOut K4 ε c L1 α L - warpSqOut K4 ε c L1 α L1| ≤ C_out * c ^ (-(61 / 24)) * (L - L1)
+C_u c_u : ℝ
+hCu0 : 0 ≤ C_u
+left✝⁸ : 32 ^ 4 ≤ c_u
+hu_err :
+  ∀ {ε c : ℝ},
+    kindEps kind ε →
+      c_u ≤ c →
+        have S := concreteBoxSK kind K4 ε c;
+        have û1 :=
+          -fctKappa c *
+            fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S)
+              (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c);
+        |û1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3)) ∧ airyAi û1 ^ 2 ≤ C_u * c ^ (-(8 / 3))
+C_κ C_s c_κ : ℝ
+hCκ0 : 0 ≤ C_κ
+hCs0 : 0 ≤ C_s
+left✝⁷ : 15000 ≤ c_κ
+hκ_bds :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_κ ≤ c →
+        fctWarpL1K kind h ε c < L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            have κL :=
+              1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α *
+                ((winUhatK kind K4 ε c α L1 - winUhatK kind K4 ε c α L) / (L - L1));
+            |κL - ceK / ceCs| ≤ C_κ * c ^ (-(1 / 2)) ∧
+              3 / 4 * (ceK / ceCs) ≤ κL ∧
+                κL ≤ 2 * (ceK / ceCs) ∧
+                  |winUhatK kind K4 ε c α L1 - winUhatK kind K4 ε c α L - c ^ (2 / 3) / ceCs * (L - L1)| ≤
+                    C_s * c ^ (1 / 6) * (L - L1)
+c_ns : ℝ
+left✝⁶ : 1 ≤ c_ns
+hns :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_ns ≤ c →
+        0 < ξ →
+          normDensity (ctWwarp (fctPhiHat ⋯) (fctDcomp K4 (fctWarpAlpha ⋯)) ε c) c ξ =
+              warpMainDensity ⋯ ε c ξ + warpLeftTailDensity ⋯ ε c ξ ∧
+            warpMainDensity ⋯ ε c ξ = warpMainNoRightDensity ⋯ ε c ξ + warpRightTailDensity ⋯ ε c ξ
+c_ibp : ℝ
+left✝⁵ : 8 ≤ c_ibp
+hibp :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_ibp ≤ c →
+        0 < ξ →
+          Real.log (π ^ 2 * ξ) ≠ fctWarpL1 ⋯ ε c →
+            IntegrableOn
+                (fun τ =>
+                  mellinK0 c (↑τ * Complex.I) ξ *
+                    fctWarpA K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) (↑τ * Complex.I))
+                (Ioi 0) volume ∧
+              warpMainNoRightDensity ⋯ ε c ξ =
+                1 / fctNc ⋯ ε c * (|uctCAi| * c ^ (-(5 / 6)) / (Real.log (π ^ 2 * ξ) - fctWarpL1 ⋯ ε c)) *
+                  warpSqDensity K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) ξ
+c_Nc : ℝ
+left✝⁴ : 1 ≤ c_Nc
+hNc :
+  ∀ (ε c : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_Nc ≤ c →
+        fctNcC K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) = ↑(fctNc ⋯ ε c) ∧
+          1 / 2 ≤ fctNc ⋯ ε c ∧ fctNc ⋯ ε c ≤ 3 / 2 ∧ ↑(fctNc ⋯ ε c) ≠ 0
+C_rt c_rt : ℝ
+hCrt0 : 0 ≤ C_rt
+left✝³ : 1 ≤ c_rt
+hrt : ∀ (ε c ξ : ℝ), ε = 1 ∨ ε = -1 → c_rt ≤ c → 0 < ξ → |warpRightTailDensity ⋯ ε c ξ| ≤ C_rt * c ^ (-(4 / 3))
+C_lt c_lt : ℝ
+hClt0 : 0 ≤ C_lt
+left✝² : 32 ^ 4 ≤ c_lt
+hlt :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_lt ≤ c → 0 < ξ → Real.log (π ^ 2 * ξ) ≤ 3 * physDelta c → |warpLeftTailDensity ⋯ ε c ξ| ≤ C_lt * c ^ (-(15 / 8))
+a₀ w✝ c_δ : ℝ
+ha₀ : 0 < a₀
+left✝¹ : 0 < w✝
+left✝ : 1 ≤ c_δ
+hδ_bds : ∀ (c : ℝ), c_δ ≤ c → a₀ * c ^ (-(1 / 2)) ≤ physDelta c ∧ physDelta c ≤ w✝ * c ^ (-(1 / 2))
+M : ℝ := max M_u (|airyZero 1| + 1)
+hM_a1 : |airyZero 1| ≤ M
+C_A : ℝ
+hCA0 : 0 ≤ C_A
+hDD :
+  ∀ {u u₁ : ℝ},
+    |u| ≤ M → |u₁| ≤ M → u ≠ u₁ → |(airyAi u ^ 2 - airyAi u₁ ^ 2) / (u₁ - u) - winAiryQuot u| ≤ C_A * |u₁ - airyZero 1|
+C_q : ℝ
+hCq0 : 0 ≤ C_q
+hQ_lip : ∀ {u : ℝ}, |u| ≤ M → |winAiryQuot u| ≤ C_q * |u - airyZero 1|
+c_pair : ℝ := ⋯.choose
+C_win : ℝ :=
+  2 * (ceK / ceCs) * C_A * C_u + (2 * (ceK / ceCs) + 1) * C_q * C_u + 2 * |uctCAi| * (C_Pd * C_u + C_R + C_out) + C_rt +
+    C_lt
+hc_ev :
+  ∀ᶠ (c : ℝ) in atTop,
+    15000 ≤ c ∧
+      c_sp ≤ c ∧
+        c_P0 ≤ c ∧
+          c_R ≤ c ∧
+            c_out ≤ c ∧
+              c_u ≤ c ∧
+                c_κ ≤ c ∧
+                  c_ns ≤ c ∧
+                    c_ibp ≤ c ∧
+                      c_Nc ≤ c ∧
+                        c_rt ≤ c ∧
+                          c_lt ≤ c ∧ c_δ ≤ c ∧ c_pair ≤ c ∧ Sw * c ^ (-(1 / 6)) ≤ 3 * a₀ ∧ C_u * c ^ (-(4 / 3)) ≤ 1
+c₀ : ℝ
+hc₀ :
+  ∀ (b : ℝ),
+    c₀ ≤ b →
+      15000 ≤ b ∧
+        c_sp ≤ b ∧
+          c_P0 ≤ b ∧
+            c_R ≤ b ∧
+              c_out ≤ b ∧
+                c_u ≤ b ∧
+                  c_κ ≤ b ∧
+                    c_ns ≤ b ∧
+                      c_ibp ≤ b ∧
+                        c_Nc ≤ b ∧
+                          c_rt ≤ b ∧
+                            c_lt ≤ b ∧ c_δ ≤ b ∧ c_pair ≤ b ∧ Sw * b ^ (-(1 / 6)) ≤ 3 * a₀ ∧ C_u * b ^ (-(4 / 3)) ≤ 1
+ε c L : ℝ
+hε : kindEps kind ε
+hc : max 15000 c₀ ≤ c
+hL_Sw : L ≤ Sw * c ^ (-(2 / 3))
+hc15 : 15000 ≤ c
+hcsp : c_sp ≤ c
+hcP0 : c_P0 ≤ c
+hcR : c_R ≤ c
+hcout : c_out ≤ c
+hcu : c_u ≤ c
+hck : c_κ ≤ c
+hcns : c_ns ≤ c
+hcibp : c_ibp ≤ c
+hcNc : c_Nc ≤ c
+hcrt : c_rt ≤ c
+hclt : c_lt ≤ c
+hcδ : c_δ ≤ c
+hcpair : c_pair ≤ c
+hSw_δ : Sw * c ^ (-(1 / 6)) ≤ 3 * a₀
+hCu_1 : C_u * c ^ (-(4 / 3)) ≤ 1
+L1 : ℝ := fctWarpL1K kind h ε c
+hL1_lt : L1 < L
+hL1_le : L1 ≤ L
+α : ℝ := fctWarpAlphaK kind h ε c
+hg_L : WinWindowGeomK kind h ε c L Sw M_u
+hsq_L :
+  warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 L) =
+    winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+          airyAi
+              (-fctKappa c *
+                fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                  (L, fctWarpAlphaK kind h ε c)) ^
+            2 +
+        winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L +
+      warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L
+hg_1 : WinWindowGeomK kind h ε c (fctWarpL1K kind h ε c) Sw M_u
+hsq_1 :
+  warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 (fctWarpL1K kind h ε c)) =
+    winP0K kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) *
+          airyAi
+              (-fctKappa c *
+                fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                  (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c)) ^
+            2 +
+        winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctWarpL1K kind h ε c) +
+      warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctWarpL1K kind h ε c)
+hc0 : 0 < c
+hc1 : 1 ≤ c
+hL_ξ : Real.log (π ^ 2 * fctXi1 L) = L
+hξ_pos : 0 < fctXi1 L
+h_ns :
+  normDensity (ctWwarp (fctPhiHat ⋯) (fctDcomp K4 (fctWarpAlpha ⋯)) ε c) c (fctXi1 L) =
+      warpMainDensity ⋯ ε c (fctXi1 L) + warpLeftTailDensity ⋯ ε c (fctXi1 L) ∧
+    warpMainDensity ⋯ ε c (fctXi1 L) = warpMainNoRightDensity ⋯ ε c (fctXi1 L) + warpRightTailDensity ⋯ ε c (fctXi1 L)
+h_ibp :
+  warpMainNoRightDensity ⋯ ε c (fctXi1 L) =
+    1 / fctNc ⋯ ε c * (|uctCAi| * c ^ (-(5 / 6)) / (Real.log (π ^ 2 * fctXi1 L) - fctWarpL1 ⋯ ε c)) *
+      warpSqDensity K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) (fctXi1 L)
+h_sq0 : warpSqDensityK kind K4 ε c L1 α (fctXi1 L1) = 0
+hP0_L :
+  have L1 := fctWarpL1K kind h ε c;
+  have α := fctWarpAlphaK kind h ε c;
+  have S := concreteBoxSK kind K4 ε c;
+  have q := (concreteEll1 ε c L, 1, α);
+  1 / 2 * (1 / 2 * √π * ceCs ^ (5 / 2)) * c ^ (1 / 6) ≤ winP0K kind K4 ε c L α ∧
+    winP0K kind K4 ε c L α ≤ C_P * c ^ (1 / 6) ∧
+      |winP0K kind K4 ε c L α - winP0K kind K4 ε c L1 α| ≤ C_Pd * c ^ (1 / 6) * (L - L1) ∧
+        |warpNuK kind K4 ε c L α - warpNuK kind K4 ε c L1 α| ≤ C_Pd * (L - L1) ∧
+          |warpNuK kind K4 ε c L α - 1| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2)) ∧
+            |warpNuK kind K4 ε c L α| ≤ 2 ∧
+              ||uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α * (fctKappa c * S.V (q, S.A q)) - ceK / ceCs| ≤
+                (2 * pbcVK kind * pbC0K kind + pbcVK kind * pbC0K kind / warpTauStar) * (ceK / ceCs) * c ^ (-(1 / 2))
+hRSq_L :
+  have L1 := fctWarpL1K kind h ε c;
+  have α := fctWarpAlphaK kind h ε c;
+  |winRSqInK kind K4 ε c L1 α L| ≤ C_R * c ^ (-(7 / 6)) ∧
+    |winRSqInK kind K4 ε c L1 α L - winRSqInK kind K4 ε c L1 α L1| ≤ C_R * c ^ (-(1 / 2)) * (L - L1)
+hα_2τ : |α| ≤ 2 * (c ^ (-(1 / 4))) ^ 2
+hout_L :
+  |warpSqOut K4 ε c (fctWarpL1K kind h ε c) α L| ≤ C_out * c ^ (-(85 / 24)) ∧
+    |warpSqOutDeriv K4 ε c (fctWarpL1K kind h ε c) α L| ≤ C_out * c ^ (-(61 / 24)) ∧
+      |warpSqOut K4 ε c (fctWarpL1K kind h ε c) α L -
+            warpSqOut K4 ε c (fctWarpL1K kind h ε c) α (fctWarpL1K kind h ε c)| ≤
+        C_out * c ^ (-(61 / 24)) * (L - fctWarpL1K kind h ε c)
+hu1_e :
+  have S := concreteBoxSK kind K4 ε c;
+  have û1 :=
+    -fctKappa c *
+      fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c);
+  |û1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3)) ∧ airyAi û1 ^ 2 ≤ C_u * c ^ (-(8 / 3))
+hNc_b :
+  fctNcC K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) = ↑(fctNc ⋯ ε c) ∧
+    1 / 2 ≤ fctNc ⋯ ε c ∧ fctNc ⋯ ε c ≤ 3 / 2 ∧ ↑(fctNc ⋯ ε c) ≠ 0
+hrt_L : |warpRightTailDensity ⋯ ε c (fctXi1 L)| ≤ C_rt * c ^ (-(4 / 3))
+hL_3δ : L ≤ 3 * physDelta c
+hlt_L : |warpLeftTailDensity ⋯ ε c (fctXi1 L)| ≤ C_lt * c ^ (-(15 / 8))
+û_L : ℝ := winUhatK kind K4 ε c α L
+û_1 : ℝ := winUhatK kind K4 ε c α L1
+hκ_sub :
+  |1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+          ((û_1 - û_L) / (L - fctWarpL1K kind h ε c)) -
+        ceK / ceCs| ≤
+    C_κ * c ^ (-(1 / 2))
+hκ_lo :
+  3 / 4 * (ceK / ceCs) ≤
+    1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+      ((û_1 - û_L) / (L - fctWarpL1K kind h ε c))
+hκ_hi :
+  1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+      ((û_1 - û_L) / (L - fctWarpL1K kind h ε c)) ≤
+    2 * (ceK / ceCs)
+right✝ :
+  |û_1 - û_L - c ^ (2 / 3) / ceCs * (L - fctWarpL1K kind h ε c)| ≤ C_s * c ^ (1 / 6) * (L - fctWarpL1K kind h ε c)
+hû_L_M : |û_L| ≤ M
+hû_1_M : |û_1| ≤ M
+hû_ne : û_L ≠ û_1
+hû1_lt : û_L < û_1
+hDD_L : |(airyAi û_L ^ 2 - airyAi û_1 ^ 2) / (û_1 - û_L) - winAiryQuot û_L| ≤ C_A * |û_1 - airyZero 1|
+hL10 : 0 < L - L1
+hNc_inv_pos : 0 < 1 / fctNcK kind h ε c
+a✝ : fctNcK kind h ε c < 0
+⊢ False
+failed
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:588:73: error: linarith failed to find a contradiction
+kind : StripKernelChoice
+inst✝ : KernelBandFacts kind
+K4 : ℝ
+hK4 : 1 ≤ K4
+h : FctWarpSolveStmtK kind K4
+Sw : ℝ
+hSw : 1 ≤ Sw
+M_u c_sp : ℝ
+hMu4 : 4 ≤ M_u
+left✝¹² : 15000 ≤ c_sp
+hsplit_win :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_sp ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            WinWindowGeomK kind h ε c L Sw M_u ∧
+              warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 L) =
+                winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+                      airyAi
+                          (-fctKappa c *
+                            fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                              (L, fctWarpAlphaK kind h ε c)) ^
+                        2 +
+                    winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L +
+                  warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L
+C_P C_Pd c_P0 : ℝ
+hCP0 : 0 < C_P
+hCPd0 : 0 ≤ C_Pd
+left✝¹¹ : 15000 ≤ c_P0
+hP0_bds :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_P0 ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            have S := concreteBoxSK kind K4 ε c;
+            have q := (concreteEll1 ε c L, 1, α);
+            1 / 2 * (1 / 2 * √π * ceCs ^ (5 / 2)) * c ^ (1 / 6) ≤ winP0K kind K4 ε c L α ∧
+              winP0K kind K4 ε c L α ≤ C_P * c ^ (1 / 6) ∧
+                |winP0K kind K4 ε c L α - winP0K kind K4 ε c L1 α| ≤ C_Pd * c ^ (1 / 6) * (L - L1) ∧
+                  |warpNuK kind K4 ε c L α - warpNuK kind K4 ε c L1 α| ≤ C_Pd * (L - L1) ∧
+                    |warpNuK kind K4 ε c L α - 1| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2)) ∧
+                      |warpNuK kind K4 ε c L α| ≤ 2 ∧
+                        ||uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α * (fctKappa c * S.V (q, S.A q)) -
+                              ceK / ceCs| ≤
+                          (2 * pbcVK kind * pbC0K kind + pbcVK kind * pbC0K kind / warpTauStar) * (ceK / ceCs) *
+                            c ^ (-(1 / 2))
+C_R c_R : ℝ
+hCR0 : 0 ≤ C_R
+left✝¹⁰ : 15000 ≤ c_R
+hRSq :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_R ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            |winRSqInK kind K4 ε c L1 α L| ≤ C_R * c ^ (-(7 / 6)) ∧
+              |winRSqInK kind K4 ε c L1 α L - winRSqInK kind K4 ε c L1 α L1| ≤ C_R * c ^ (-(1 / 2)) * (L - L1)
+C_out c_out : ℝ
+hCout0 : 0 ≤ C_out
+left✝⁹ : 16 ≤ c_out
+hout :
+  ∀ {K4 ε c L1 α L : ℝ},
+    1 ≤ K4 →
+      ε = 1 ∨ ε = -1 →
+        c_out ≤ c →
+          c ^ (-(1 / 4)) ≤ ⋯.choose →
+            K4 * (c ^ (-(1 / 4))) ^ 2 ≤ 1 →
+              |L1| ≤ c ^ (-(1 / 2)) →
+                |α| ≤ 2 * (c ^ (-(1 / 4))) ^ 2 →
+                  L1 ≤ L →
+                    concreteEll1 ε c L < 2.55 →
+                      |warpSqOut K4 ε c L1 α L| ≤ C_out * c ^ (-(85 / 24)) ∧
+                        |warpSqOutDeriv K4 ε c L1 α L| ≤ C_out * c ^ (-(61 / 24)) ∧
+                          |warpSqOut K4 ε c L1 α L - warpSqOut K4 ε c L1 α L1| ≤ C_out * c ^ (-(61 / 24)) * (L - L1)
+C_u c_u : ℝ
+hCu0 : 0 ≤ C_u
+left✝⁸ : 32 ^ 4 ≤ c_u
+hu_err :
+  ∀ {ε c : ℝ},
+    kindEps kind ε →
+      c_u ≤ c →
+        have S := concreteBoxSK kind K4 ε c;
+        have û1 :=
+          -fctKappa c *
+            fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S)
+              (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c);
+        |û1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3)) ∧ airyAi û1 ^ 2 ≤ C_u * c ^ (-(8 / 3))
+C_κ C_s c_κ : ℝ
+hCκ0 : 0 ≤ C_κ
+hCs0 : 0 ≤ C_s
+left✝⁷ : 15000 ≤ c_κ
+hκ_bds :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_κ ≤ c →
+        fctWarpL1K kind h ε c < L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            have κL :=
+              1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α *
+                ((winUhatK kind K4 ε c α L1 - winUhatK kind K4 ε c α L) / (L - L1));
+            |κL - ceK / ceCs| ≤ C_κ * c ^ (-(1 / 2)) ∧
+              3 / 4 * (ceK / ceCs) ≤ κL ∧
+                κL ≤ 2 * (ceK / ceCs) ∧
+                  |winUhatK kind K4 ε c α L1 - winUhatK kind K4 ε c α L - c ^ (2 / 3) / ceCs * (L - L1)| ≤
+                    C_s * c ^ (1 / 6) * (L - L1)
+c_ns : ℝ
+left✝⁶ : 1 ≤ c_ns
+hns :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_ns ≤ c →
+        0 < ξ →
+          normDensity (ctWwarp (fctPhiHat ⋯) (fctDcomp K4 (fctWarpAlpha ⋯)) ε c) c ξ =
+              warpMainDensity ⋯ ε c ξ + warpLeftTailDensity ⋯ ε c ξ ∧
+            warpMainDensity ⋯ ε c ξ = warpMainNoRightDensity ⋯ ε c ξ + warpRightTailDensity ⋯ ε c ξ
+c_ibp : ℝ
+left✝⁵ : 8 ≤ c_ibp
+hibp :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_ibp ≤ c →
+        0 < ξ →
+          Real.log (π ^ 2 * ξ) ≠ fctWarpL1 ⋯ ε c →
+            IntegrableOn
+                (fun τ =>
+                  mellinK0 c (↑τ * Complex.I) ξ *
+                    fctWarpA K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) (↑τ * Complex.I))
+                (Ioi 0) volume ∧
+              warpMainNoRightDensity ⋯ ε c ξ =
+                1 / fctNc ⋯ ε c * (|uctCAi| * c ^ (-(5 / 6)) / (Real.log (π ^ 2 * ξ) - fctWarpL1 ⋯ ε c)) *
+                  warpSqDensity K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) ξ
+c_Nc : ℝ
+left✝⁴ : 1 ≤ c_Nc
+hNc :
+  ∀ (ε c : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_Nc ≤ c →
+        fctNcC K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) = ↑(fctNc ⋯ ε c) ∧
+          1 / 2 ≤ fctNc ⋯ ε c ∧ fctNc ⋯ ε c ≤ 3 / 2 ∧ ↑(fctNc ⋯ ε c) ≠ 0
+C_rt c_rt : ℝ
+hCrt0 : 0 ≤ C_rt
+left✝³ : 1 ≤ c_rt
+hrt : ∀ (ε c ξ : ℝ), ε = 1 ∨ ε = -1 → c_rt ≤ c → 0 < ξ → |warpRightTailDensity ⋯ ε c ξ| ≤ C_rt * c ^ (-(4 / 3))
+C_lt c_lt : ℝ
+hClt0 : 0 ≤ C_lt
+left✝² : 32 ^ 4 ≤ c_lt
+hlt :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_lt ≤ c → 0 < ξ → Real.log (π ^ 2 * ξ) ≤ 3 * physDelta c → |warpLeftTailDensity ⋯ ε c ξ| ≤ C_lt * c ^ (-(15 / 8))
+a₀ w✝ c_δ : ℝ
+ha₀ : 0 < a₀
+left✝¹ : 0 < w✝
+left✝ : 1 ≤ c_δ
+hδ_bds : ∀ (c : ℝ), c_δ ≤ c → a₀ * c ^ (-(1 / 2)) ≤ physDelta c ∧ physDelta c ≤ w✝ * c ^ (-(1 / 2))
+M : ℝ := max M_u (|airyZero 1| + 1)
+hM_a1 : |airyZero 1| ≤ M
+C_A : ℝ
+hCA0 : 0 ≤ C_A
+hDD :
+  ∀ {u u₁ : ℝ},
+    |u| ≤ M → |u₁| ≤ M → u ≠ u₁ → |(airyAi u ^ 2 - airyAi u₁ ^ 2) / (u₁ - u) - winAiryQuot u| ≤ C_A * |u₁ - airyZero 1|
+C_q : ℝ
+hCq0 : 0 ≤ C_q
+hQ_lip : ∀ {u : ℝ}, |u| ≤ M → |winAiryQuot u| ≤ C_q * |u - airyZero 1|
+c_pair : ℝ := ⋯.choose
+C_win : ℝ :=
+  2 * (ceK / ceCs) * C_A * C_u + (2 * (ceK / ceCs) + 1) * C_q * C_u + 2 * |uctCAi| * (C_Pd * C_u + C_R + C_out) + C_rt +
+    C_lt
+hc_ev :
+  ∀ᶠ (c : ℝ) in atTop,
+    15000 ≤ c ∧
+      c_sp ≤ c ∧
+        c_P0 ≤ c ∧
+          c_R ≤ c ∧
+            c_out ≤ c ∧
+              c_u ≤ c ∧
+                c_κ ≤ c ∧
+                  c_ns ≤ c ∧
+                    c_ibp ≤ c ∧
+                      c_Nc ≤ c ∧
+                        c_rt ≤ c ∧
+                          c_lt ≤ c ∧ c_δ ≤ c ∧ c_pair ≤ c ∧ Sw * c ^ (-(1 / 6)) ≤ 3 * a₀ ∧ C_u * c ^ (-(4 / 3)) ≤ 1
+c₀ : ℝ
+hc₀ :
+  ∀ (b : ℝ),
+    c₀ ≤ b →
+      15000 ≤ b ∧
+        c_sp ≤ b ∧
+          c_P0 ≤ b ∧
+            c_R ≤ b ∧
+              c_out ≤ b ∧
+                c_u ≤ b ∧
+                  c_κ ≤ b ∧
+                    c_ns ≤ b ∧
+                      c_ibp ≤ b ∧
+                        c_Nc ≤ b ∧
+                          c_rt ≤ b ∧
+                            c_lt ≤ b ∧ c_δ ≤ b ∧ c_pair ≤ b ∧ Sw * b ^ (-(1 / 6)) ≤ 3 * a₀ ∧ C_u * b ^ (-(4 / 3)) ≤ 1
+ε c L : ℝ
+hε : kindEps kind ε
+hc : max 15000 c₀ ≤ c
+hL_Sw : L ≤ Sw * c ^ (-(2 / 3))
+hc15 : 15000 ≤ c
+hcsp : c_sp ≤ c
+hcP0 : c_P0 ≤ c
+hcR : c_R ≤ c
+hcout : c_out ≤ c
+hcu : c_u ≤ c
+hck : c_κ ≤ c
+hcns : c_ns ≤ c
+hcibp : c_ibp ≤ c
+hcNc : c_Nc ≤ c
+hcrt : c_rt ≤ c
+hclt : c_lt ≤ c
+hcδ : c_δ ≤ c
+hcpair : c_pair ≤ c
+hSw_δ : Sw * c ^ (-(1 / 6)) ≤ 3 * a₀
+hCu_1 : C_u * c ^ (-(4 / 3)) ≤ 1
+L1 : ℝ := fctWarpL1K kind h ε c
+hL1_lt : L1 < L
+hL1_le : L1 ≤ L
+α : ℝ := fctWarpAlphaK kind h ε c
+hg_L : WinWindowGeomK kind h ε c L Sw M_u
+hsq_L :
+  warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 L) =
+    winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+          airyAi
+              (-fctKappa c *
+                fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                  (L, fctWarpAlphaK kind h ε c)) ^
+            2 +
+        winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L +
+      warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L
+hg_1 : WinWindowGeomK kind h ε c (fctWarpL1K kind h ε c) Sw M_u
+hsq_1 :
+  warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 (fctWarpL1K kind h ε c)) =
+    winP0K kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) *
+          airyAi
+              (-fctKappa c *
+                fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                  (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c)) ^
+            2 +
+        winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctWarpL1K kind h ε c) +
+      warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctWarpL1K kind h ε c)
+hc0 : 0 < c
+hc1 : 1 ≤ c
+hL_ξ : Real.log (π ^ 2 * fctXi1 L) = L
+hξ_pos : 0 < fctXi1 L
+h_ns :
+  normDensity (ctWwarp (fctPhiHat ⋯) (fctDcomp K4 (fctWarpAlpha ⋯)) ε c) c (fctXi1 L) =
+      warpMainDensity ⋯ ε c (fctXi1 L) + warpLeftTailDensity ⋯ ε c (fctXi1 L) ∧
+    warpMainDensity ⋯ ε c (fctXi1 L) = warpMainNoRightDensity ⋯ ε c (fctXi1 L) + warpRightTailDensity ⋯ ε c (fctXi1 L)
+h_ibp :
+  warpMainNoRightDensity ⋯ ε c (fctXi1 L) =
+    1 / fctNc ⋯ ε c * (|uctCAi| * c ^ (-(5 / 6)) / (Real.log (π ^ 2 * fctXi1 L) - fctWarpL1 ⋯ ε c)) *
+      warpSqDensity K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) (fctXi1 L)
+h_sq0 : warpSqDensityK kind K4 ε c L1 α (fctXi1 L1) = 0
+hP0_L :
+  have L1 := fctWarpL1K kind h ε c;
+  have α := fctWarpAlphaK kind h ε c;
+  have S := concreteBoxSK kind K4 ε c;
+  have q := (concreteEll1 ε c L, 1, α);
+  1 / 2 * (1 / 2 * √π * ceCs ^ (5 / 2)) * c ^ (1 / 6) ≤ winP0K kind K4 ε c L α ∧
+    winP0K kind K4 ε c L α ≤ C_P * c ^ (1 / 6) ∧
+      |winP0K kind K4 ε c L α - winP0K kind K4 ε c L1 α| ≤ C_Pd * c ^ (1 / 6) * (L - L1) ∧
+        |warpNuK kind K4 ε c L α - warpNuK kind K4 ε c L1 α| ≤ C_Pd * (L - L1) ∧
+          |warpNuK kind K4 ε c L α - 1| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2)) ∧
+            |warpNuK kind K4 ε c L α| ≤ 2 ∧
+              ||uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α * (fctKappa c * S.V (q, S.A q)) - ceK / ceCs| ≤
+                (2 * pbcVK kind * pbC0K kind + pbcVK kind * pbC0K kind / warpTauStar) * (ceK / ceCs) * c ^ (-(1 / 2))
+hRSq_L :
+  have L1 := fctWarpL1K kind h ε c;
+  have α := fctWarpAlphaK kind h ε c;
+  |winRSqInK kind K4 ε c L1 α L| ≤ C_R * c ^ (-(7 / 6)) ∧
+    |winRSqInK kind K4 ε c L1 α L - winRSqInK kind K4 ε c L1 α L1| ≤ C_R * c ^ (-(1 / 2)) * (L - L1)
+hα_2τ : |α| ≤ 2 * (c ^ (-(1 / 4))) ^ 2
+hout_L :
+  |warpSqOut K4 ε c (fctWarpL1K kind h ε c) α L| ≤ C_out * c ^ (-(85 / 24)) ∧
+    |warpSqOutDeriv K4 ε c (fctWarpL1K kind h ε c) α L| ≤ C_out * c ^ (-(61 / 24)) ∧
+      |warpSqOut K4 ε c (fctWarpL1K kind h ε c) α L -
+            warpSqOut K4 ε c (fctWarpL1K kind h ε c) α (fctWarpL1K kind h ε c)| ≤
+        C_out * c ^ (-(61 / 24)) * (L - fctWarpL1K kind h ε c)
+hu1_e :
+  have S := concreteBoxSK kind K4 ε c;
+  have û1 :=
+    -fctKappa c *
+      fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c);
+  |û1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3)) ∧ airyAi û1 ^ 2 ≤ C_u * c ^ (-(8 / 3))
+hNc_b :
+  fctNcC K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) = ↑(fctNc ⋯ ε c) ∧
+    1 / 2 ≤ fctNc ⋯ ε c ∧ fctNc ⋯ ε c ≤ 3 / 2 ∧ ↑(fctNc ⋯ ε c) ≠ 0
+hrt_L : |warpRightTailDensity ⋯ ε c (fctXi1 L)| ≤ C_rt * c ^ (-(4 / 3))
+hL_3δ : L ≤ 3 * physDelta c
+hlt_L : |warpLeftTailDensity ⋯ ε c (fctXi1 L)| ≤ C_lt * c ^ (-(15 / 8))
+û_L : ℝ := winUhatK kind K4 ε c α L
+û_1 : ℝ := winUhatK kind K4 ε c α L1
+hκ_sub :
+  |1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+          ((û_1 - û_L) / (L - fctWarpL1K kind h ε c)) -
+        ceK / ceCs| ≤
+    C_κ * c ^ (-(1 / 2))
+hκ_lo :
+  3 / 4 * (ceK / ceCs) ≤
+    1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+      ((û_1 - û_L) / (L - fctWarpL1K kind h ε c))
+hκ_hi :
+  1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+      ((û_1 - û_L) / (L - fctWarpL1K kind h ε c)) ≤
+    2 * (ceK / ceCs)
+right✝ :
+  |û_1 - û_L - c ^ (2 / 3) / ceCs * (L - fctWarpL1K kind h ε c)| ≤ C_s * c ^ (1 / 6) * (L - fctWarpL1K kind h ε c)
+hû_L_M : |û_L| ≤ M
+hû_1_M : |û_1| ≤ M
+hû_ne : û_L ≠ û_1
+hû1_lt : û_L < û_1
+hDD_L : |(airyAi û_L ^ 2 - airyAi û_1 ^ 2) / (û_1 - û_L) - winAiryQuot û_L| ≤ C_A * |û_1 - airyZero 1|
+hL10 : 0 < L - L1
+hNc_inv_pos : 0 < 1 / fctNcK kind h ε c
+a✝ : 2 * fctNcK kind h ε c < 1
+⊢ False
+failed
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:648:29: error: Application type mismatch: The argument
+  hout_L.right.right
+has type
+  |warpSqOut K4 ε c (fctWarpL1K kind h ε c) α L - warpSqOut K4 ε c (fctWarpL1K kind h ε c) α (fctWarpL1K kind h ε c)| ≤
+    C_out * c ^ (-(61 / 24)) * (L - fctWarpL1K kind h ε c)
+but is expected to have type
+  |warpSqOutK kind K4 ε c L1 α L - warpSqOutK kind K4 ε c L1 α L1| ≤ C_out * c ^ (-(61 / 24)) * (L - L1)
+in the application
+  mul_le_mul hpref_2 hout_L.right.right
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Complex.exp ↦ 4
+  Complex.mulAux ↦ 52
+  Real.instAdd ↦ 40
+  integral ↦ 14
+  Real.instLE ↦ 4
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:695:37: error: Application type mismatch: The argument
+  h
+has type
+  FctWarpSolveStmtK kind K4
+but is expected to have type
+  FctWarpSolveStmt ?m.4831
+in the application
+  warpLeftTailDensity h
+FormalResearch/SignUncertainty/FctWarpAsympWinK.lean:495:111: error: unsolved goals
+case refine_2
+kind : StripKernelChoice
+inst✝ : KernelBandFacts kind
+K4 : ℝ
+hK4 : 1 ≤ K4
+h : FctWarpSolveStmtK kind K4
+Sw : ℝ
+hSw : 1 ≤ Sw
+M_u c_sp : ℝ
+hMu4 : 4 ≤ M_u
+left✝¹² : 15000 ≤ c_sp
+hsplit_win :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_sp ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            WinWindowGeomK kind h ε c L Sw M_u ∧
+              warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 L) =
+                winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+                      airyAi
+                          (-fctKappa c *
+                            fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                              (L, fctWarpAlphaK kind h ε c)) ^
+                        2 +
+                    winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L +
+                  warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L
+C_P C_Pd c_P0 : ℝ
+hCP0 : 0 < C_P
+hCPd0 : 0 ≤ C_Pd
+left✝¹¹ : 15000 ≤ c_P0
+hP0_bds :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_P0 ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            have S := concreteBoxSK kind K4 ε c;
+            have q := (concreteEll1 ε c L, 1, α);
+            1 / 2 * (1 / 2 * √π * ceCs ^ (5 / 2)) * c ^ (1 / 6) ≤ winP0K kind K4 ε c L α ∧
+              winP0K kind K4 ε c L α ≤ C_P * c ^ (1 / 6) ∧
+                |winP0K kind K4 ε c L α - winP0K kind K4 ε c L1 α| ≤ C_Pd * c ^ (1 / 6) * (L - L1) ∧
+                  |warpNuK kind K4 ε c L α - warpNuK kind K4 ε c L1 α| ≤ C_Pd * (L - L1) ∧
+                    |warpNuK kind K4 ε c L α - 1| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2)) ∧
+                      |warpNuK kind K4 ε c L α| ≤ 2 ∧
+                        ||uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α * (fctKappa c * S.V (q, S.A q)) -
+                              ceK / ceCs| ≤
+                          (2 * pbcVK kind * pbC0K kind + pbcVK kind * pbC0K kind / warpTauStar) * (ceK / ceCs) *
+                            c ^ (-(1 / 2))
+C_R c_R : ℝ
+hCR0 : 0 ≤ C_R
+left✝¹⁰ : 15000 ≤ c_R
+hRSq :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_R ≤ c →
+        fctWarpL1K kind h ε c ≤ L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            |winRSqInK kind K4 ε c L1 α L| ≤ C_R * c ^ (-(7 / 6)) ∧
+              |winRSqInK kind K4 ε c L1 α L - winRSqInK kind K4 ε c L1 α L1| ≤ C_R * c ^ (-(1 / 2)) * (L - L1)
+C_out c_out : ℝ
+hCout0 : 0 ≤ C_out
+left✝⁹ : 16 ≤ c_out
+hout :
+  ∀ {K4 ε c L1 α L : ℝ},
+    1 ≤ K4 →
+      ε = 1 ∨ ε = -1 →
+        c_out ≤ c →
+          c ^ (-(1 / 4)) ≤ ⋯.choose →
+            K4 * (c ^ (-(1 / 4))) ^ 2 ≤ 1 →
+              |L1| ≤ c ^ (-(1 / 2)) →
+                |α| ≤ 2 * (c ^ (-(1 / 4))) ^ 2 →
+                  L1 ≤ L →
+                    concreteEll1 ε c L < 2.55 →
+                      |warpSqOut K4 ε c L1 α L| ≤ C_out * c ^ (-(85 / 24)) ∧
+                        |warpSqOutDeriv K4 ε c L1 α L| ≤ C_out * c ^ (-(61 / 24)) ∧
+                          |warpSqOut K4 ε c L1 α L - warpSqOut K4 ε c L1 α L1| ≤ C_out * c ^ (-(61 / 24)) * (L - L1)
+C_u c_u : ℝ
+hCu0 : 0 ≤ C_u
+left✝⁸ : 32 ^ 4 ≤ c_u
+hu_err :
+  ∀ {ε c : ℝ},
+    kindEps kind ε →
+      c_u ≤ c →
+        have S := concreteBoxSK kind K4 ε c;
+        have û1 :=
+          -fctKappa c *
+            fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S)
+              (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c);
+        |û1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3)) ∧ airyAi û1 ^ 2 ≤ C_u * c ^ (-(8 / 3))
+C_κ C_s c_κ : ℝ
+hCκ0 : 0 ≤ C_κ
+hCs0 : 0 ≤ C_s
+left✝⁷ : 15000 ≤ c_κ
+hκ_bds :
+  ∀ {ε c L : ℝ},
+    kindEps kind ε →
+      c_κ ≤ c →
+        fctWarpL1K kind h ε c < L →
+          L ≤ Sw * c ^ (-(2 / 3)) →
+            have L1 := fctWarpL1K kind h ε c;
+            have α := fctWarpAlphaK kind h ε c;
+            have κL :=
+              1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α *
+                ((winUhatK kind K4 ε c α L1 - winUhatK kind K4 ε c α L) / (L - L1));
+            |κL - ceK / ceCs| ≤ C_κ * c ^ (-(1 / 2)) ∧
+              3 / 4 * (ceK / ceCs) ≤ κL ∧
+                κL ≤ 2 * (ceK / ceCs) ∧
+                  |winUhatK kind K4 ε c α L1 - winUhatK kind K4 ε c α L - c ^ (2 / 3) / ceCs * (L - L1)| ≤
+                    C_s * c ^ (1 / 6) * (L - L1)
+c_ns : ℝ
+left✝⁶ : 1 ≤ c_ns
+hns :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_ns ≤ c →
+        0 < ξ →
+          normDensity (ctWwarp (fctPhiHat ⋯) (fctDcomp K4 (fctWarpAlpha ⋯)) ε c) c ξ =
+              warpMainDensity ⋯ ε c ξ + warpLeftTailDensity ⋯ ε c ξ ∧
+            warpMainDensity ⋯ ε c ξ = warpMainNoRightDensity ⋯ ε c ξ + warpRightTailDensity ⋯ ε c ξ
+c_ibp : ℝ
+left✝⁵ : 8 ≤ c_ibp
+hibp :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_ibp ≤ c →
+        0 < ξ →
+          Real.log (π ^ 2 * ξ) ≠ fctWarpL1 ⋯ ε c →
+            IntegrableOn
+                (fun τ =>
+                  mellinK0 c (↑τ * Complex.I) ξ *
+                    fctWarpA K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) (↑τ * Complex.I))
+                (Ioi 0) volume ∧
+              warpMainNoRightDensity ⋯ ε c ξ =
+                1 / fctNc ⋯ ε c * (|uctCAi| * c ^ (-(5 / 6)) / (Real.log (π ^ 2 * ξ) - fctWarpL1 ⋯ ε c)) *
+                  warpSqDensity K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) ξ
+c_Nc : ℝ
+left✝⁴ : 1 ≤ c_Nc
+hNc :
+  ∀ (ε c : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_Nc ≤ c →
+        fctNcC K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) = ↑(fctNc ⋯ ε c) ∧
+          1 / 2 ≤ fctNc ⋯ ε c ∧ fctNc ⋯ ε c ≤ 3 / 2 ∧ ↑(fctNc ⋯ ε c) ≠ 0
+C_rt c_rt : ℝ
+hCrt0 : 0 ≤ C_rt
+left✝³ : 1 ≤ c_rt
+hrt : ∀ (ε c ξ : ℝ), ε = 1 ∨ ε = -1 → c_rt ≤ c → 0 < ξ → |warpRightTailDensity ⋯ ε c ξ| ≤ C_rt * c ^ (-(4 / 3))
+C_lt c_lt : ℝ
+hClt0 : 0 ≤ C_lt
+left✝² : 32 ^ 4 ≤ c_lt
+hlt :
+  ∀ (ε c ξ : ℝ),
+    ε = 1 ∨ ε = -1 →
+      c_lt ≤ c → 0 < ξ → Real.log (π ^ 2 * ξ) ≤ 3 * physDelta c → |warpLeftTailDensity ⋯ ε c ξ| ≤ C_lt * c ^ (-(15 / 8))
+a₀ w✝ c_δ : ℝ
+ha₀ : 0 < a₀
+left✝¹ : 0 < w✝
+left✝ : 1 ≤ c_δ
+hδ_bds : ∀ (c : ℝ), c_δ ≤ c → a₀ * c ^ (-(1 / 2)) ≤ physDelta c ∧ physDelta c ≤ w✝ * c ^ (-(1 / 2))
+M : ℝ := max M_u (|airyZero 1| + 1)
+hM_a1 : |airyZero 1| ≤ M
+C_A : ℝ
+hCA0 : 0 ≤ C_A
+hDD :
+  ∀ {u u₁ : ℝ},
+    |u| ≤ M → |u₁| ≤ M → u ≠ u₁ → |(airyAi u ^ 2 - airyAi u₁ ^ 2) / (u₁ - u) - winAiryQuot u| ≤ C_A * |u₁ - airyZero 1|
+C_q : ℝ
+hCq0 : 0 ≤ C_q
+hQ_lip : ∀ {u : ℝ}, |u| ≤ M → |winAiryQuot u| ≤ C_q * |u - airyZero 1|
+c_pair : ℝ := ⋯.choose
+C_win : ℝ :=
+  2 * (ceK / ceCs) * C_A * C_u + (2 * (ceK / ceCs) + 1) * C_q * C_u + 2 * |uctCAi| * (C_Pd * C_u + C_R + C_out) + C_rt +
+    C_lt
+hc_ev :
+  ∀ᶠ (c : ℝ) in atTop,
+    15000 ≤ c ∧
+      c_sp ≤ c ∧
+        c_P0 ≤ c ∧
+          c_R ≤ c ∧
+            c_out ≤ c ∧
+              c_u ≤ c ∧
+                c_κ ≤ c ∧
+                  c_ns ≤ c ∧
+                    c_ibp ≤ c ∧
+                      c_Nc ≤ c ∧
+                        c_rt ≤ c ∧
+                          c_lt ≤ c ∧ c_δ ≤ c ∧ c_pair ≤ c ∧ Sw * c ^ (-(1 / 6)) ≤ 3 * a₀ ∧ C_u * c ^ (-(4 / 3)) ≤ 1
+c₀ : ℝ
+hc₀ :
+  ∀ (b : ℝ),
+    c₀ ≤ b →
+      15000 ≤ b ∧
+        c_sp ≤ b ∧
+          c_P0 ≤ b ∧
+            c_R ≤ b ∧
+              c_out ≤ b ∧
+                c_u ≤ b ∧
+                  c_κ ≤ b ∧
+                    c_ns ≤ b ∧
+                      c_ibp ≤ b ∧
+                        c_Nc ≤ b ∧
+                          c_rt ≤ b ∧
+                            c_lt ≤ b ∧ c_δ ≤ b ∧ c_pair ≤ b ∧ Sw * b ^ (-(1 / 6)) ≤ 3 * a₀ ∧ C_u * b ^ (-(4 / 3)) ≤ 1
+ε c L : ℝ
+hε : kindEps kind ε
+hc : max 15000 c₀ ≤ c
+hL_Sw : L ≤ Sw * c ^ (-(2 / 3))
+hc15 : 15000 ≤ c
+hcsp : c_sp ≤ c
+hcP0 : c_P0 ≤ c
+hcR : c_R ≤ c
+hcout : c_out ≤ c
+hcu : c_u ≤ c
+hck : c_κ ≤ c
+hcns : c_ns ≤ c
+hcibp : c_ibp ≤ c
+hcNc : c_Nc ≤ c
+hcrt : c_rt ≤ c
+hclt : c_lt ≤ c
+hcδ : c_δ ≤ c
+hcpair : c_pair ≤ c
+hSw_δ : Sw * c ^ (-(1 / 6)) ≤ 3 * a₀
+hCu_1 : C_u * c ^ (-(4 / 3)) ≤ 1
+L1 : ℝ := fctWarpL1K kind h ε c
+hL1_lt : L1 < L
+hL1_le : L1 ≤ L
+α : ℝ := fctWarpAlphaK kind h ε c
+hg_L : WinWindowGeomK kind h ε c L Sw M_u
+hsq_L :
+  warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 L) =
+    winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+          airyAi
+              (-fctKappa c *
+                fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                  (L, fctWarpAlphaK kind h ε c)) ^
+            2 +
+        winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L +
+      warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) L
+hg_1 : WinWindowGeomK kind h ε c (fctWarpL1K kind h ε c) Sw M_u
+hsq_1 :
+  warpSqDensityK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctXi1 (fctWarpL1K kind h ε c)) =
+    winP0K kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) *
+          airyAi
+              (-fctKappa c *
+                fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c (concreteBoxSK kind K4 ε c))
+                  (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c)) ^
+            2 +
+        winRSqInK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctWarpL1K kind h ε c) +
+      warpSqOutK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) (fctWarpL1K kind h ε c)
+hc0 : 0 < c
+hc1 : 1 ≤ c
+hL_ξ : Real.log (π ^ 2 * fctXi1 L) = L
+hξ_pos : 0 < fctXi1 L
+h_ns :
+  normDensity (ctWwarp (fctPhiHat ⋯) (fctDcomp K4 (fctWarpAlpha ⋯)) ε c) c (fctXi1 L) =
+      warpMainDensity ⋯ ε c (fctXi1 L) + warpLeftTailDensity ⋯ ε c (fctXi1 L) ∧
+    warpMainDensity ⋯ ε c (fctXi1 L) = warpMainNoRightDensity ⋯ ε c (fctXi1 L) + warpRightTailDensity ⋯ ε c (fctXi1 L)
+h_ibp :
+  warpMainNoRightDensity ⋯ ε c (fctXi1 L) =
+    1 / fctNc ⋯ ε c * (|uctCAi| * c ^ (-(5 / 6)) / (Real.log (π ^ 2 * fctXi1 L) - fctWarpL1 ⋯ ε c)) *
+      warpSqDensity K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) (fctXi1 L)
+h_sq0 : warpSqDensityK kind K4 ε c L1 α (fctXi1 L1) = 0
+hP0_L :
+  have L1 := fctWarpL1K kind h ε c;
+  have α := fctWarpAlphaK kind h ε c;
+  have S := concreteBoxSK kind K4 ε c;
+  have q := (concreteEll1 ε c L, 1, α);
+  1 / 2 * (1 / 2 * √π * ceCs ^ (5 / 2)) * c ^ (1 / 6) ≤ winP0K kind K4 ε c L α ∧
+    winP0K kind K4 ε c L α ≤ C_P * c ^ (1 / 6) ∧
+      |winP0K kind K4 ε c L α - winP0K kind K4 ε c L1 α| ≤ C_Pd * c ^ (1 / 6) * (L - L1) ∧
+        |warpNuK kind K4 ε c L α - warpNuK kind K4 ε c L1 α| ≤ C_Pd * (L - L1) ∧
+          |warpNuK kind K4 ε c L α - 1| ≤ pbcVK kind * pbC0K kind * c ^ (-(1 / 2)) ∧
+            |warpNuK kind K4 ε c L α| ≤ 2 ∧
+              ||uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α * (fctKappa c * S.V (q, S.A q)) - ceK / ceCs| ≤
+                (2 * pbcVK kind * pbC0K kind + pbcVK kind * pbC0K kind / warpTauStar) * (ceK / ceCs) * c ^ (-(1 / 2))
+hRSq_L :
+  have L1 := fctWarpL1K kind h ε c;
+  have α := fctWarpAlphaK kind h ε c;
+  |winRSqInK kind K4 ε c L1 α L| ≤ C_R * c ^ (-(7 / 6)) ∧
+    |winRSqInK kind K4 ε c L1 α L - winRSqInK kind K4 ε c L1 α L1| ≤ C_R * c ^ (-(1 / 2)) * (L - L1)
+hα_2τ : |α| ≤ 2 * (c ^ (-(1 / 4))) ^ 2
+hout_L :
+  |warpSqOut K4 ε c (fctWarpL1K kind h ε c) α L| ≤ C_out * c ^ (-(85 / 24)) ∧
+    |warpSqOutDeriv K4 ε c (fctWarpL1K kind h ε c) α L| ≤ C_out * c ^ (-(61 / 24)) ∧
+      |warpSqOut K4 ε c (fctWarpL1K kind h ε c) α L -
+            warpSqOut K4 ε c (fctWarpL1K kind h ε c) α (fctWarpL1K kind h ε c)| ≤
+        C_out * c ^ (-(61 / 24)) * (L - fctWarpL1K kind h ε c)
+hu1_e :
+  have S := concreteBoxSK kind K4 ε c;
+  have û1 :=
+    -fctKappa c *
+      fctAtil (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c S) (fctWarpL1K kind h ε c, fctWarpAlphaK kind h ε c);
+  |û1 - airyZero 1| ≤ C_u * c ^ (-(4 / 3)) ∧ airyAi û1 ^ 2 ≤ C_u * c ^ (-(8 / 3))
+hNc_b :
+  fctNcC K4 ε c (fctWarpL1 ⋯ ε c) (fctWarpAlpha ⋯ ε c) = ↑(fctNc ⋯ ε c) ∧
+    1 / 2 ≤ fctNc ⋯ ε c ∧ fctNc ⋯ ε c ≤ 3 / 2 ∧ ↑(fctNc ⋯ ε c) ≠ 0
+hrt_L : |warpRightTailDensity ⋯ ε c (fctXi1 L)| ≤ C_rt * c ^ (-(4 / 3))
+hL_3δ : L ≤ 3 * physDelta c
+hlt_L : |warpLeftTailDensity ⋯ ε c (fctXi1 L)| ≤ C_lt * c ^ (-(15 / 8))
+û_L : ℝ := winUhatK kind K4 ε c α L
+û_1 : ℝ := winUhatK kind K4 ε c α L1
+hκ_sub :
+  |1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+          ((û_1 - û_L) / (L - fctWarpL1K kind h ε c)) -
+        ceK / ceCs| ≤
+    C_κ * c ^ (-(1 / 2))
+hκ_lo :
+  3 / 4 * (ceK / ceCs) ≤
+    1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+      ((û_1 - û_L) / (L - fctWarpL1K kind h ε c))
+hκ_hi :
+  1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L (fctWarpAlphaK kind h ε c) *
+      ((û_1 - û_L) / (L - fctWarpL1K kind h ε c)) ≤
+    2 * (ceK / ceCs)
+right✝ :
+  |û_1 - û_L - c ^ (2 / 3) / ceCs * (L - fctWarpL1K kind h ε c)| ≤ C_s * c ^ (1 / 6) * (L - fctWarpL1K kind h ε c)
+hû_L_M : |û_L| ≤ M
+hû_1_M : |û_1| ≤ M
+hû_ne : û_L ≠ û_1
+hû1_lt : û_L < û_1
+hDD_L : |(airyAi û_L ^ 2 - airyAi û_1 ^ 2) / (û_1 - û_L) - winAiryQuot û_L| ≤ C_A * |û_1 - airyZero 1|
+hL10 : 0 < L - L1
+hNc_inv_pos : 0 < 1 / fctNcK kind h ε c
+hNc_inv_2 : 1 / fctNcK kind h ε c ≤ 2
+pref : ℝ := 1 / fctNcK kind h ε c * (|uctCAi| * c ^ (-(5 / 6)) / (L - L1))
+hpref_pos : 0 ≤ pref
+Dq : ℝ := (airyAi û_L ^ 2 - airyAi û_1 ^ 2) / (û_1 - û_L)
+κL : ℝ := 1 / fctNcK kind h ε c * |uctCAi| * c ^ (-(5 / 6)) * winP0K kind K4 ε c L α * ((û_1 - û_L) / (L - L1))
+E_P0 : ℝ := pref * ((winP0K kind K4 ε c L α - winP0K kind K4 ε c L1 α) * airyAi û_1 ^ 2)
+E_Rin : ℝ := pref * (winRSqInK kind K4 ε c L1 α L - winRSqInK kind K4 ε c L1 α L1)
+E_out : ℝ := pref * (warpSqOutK kind K4 ε c L1 α L - warpSqOutK kind K4 ε c L1 α L1)
+hmain_eq : warpMainNoRightDensityK kind h ε c (fctXi1 L) = κL * Dq + E_P0 + E_Rin + E_out
+hpref_2 : pref ≤ 2 * (|uctCAi| * c ^ (-(5 / 6)) / (L - L1))
+hE_P0 : |E_P0| ≤ 2 * |uctCAi| * (C_Pd * C_u) * c ^ (-(4 / 3))
+hE_Rin : |E_Rin| ≤ 2 * |uctCAi| * C_R * c ^ (-(4 / 3))
+hE_out : |E_out| ≤ 2 * |uctCAi| * C_out * c ^ (-(4 / 3))
+hκ_pos : 0 ≤ κL
+hκ_Dq :
+  3 / 4 * (ceK / ceCs) * winAiryQuot û_L -
+      (2 * (ceK / ceCs) * C_A * C_u + (2 * (ceK / ceCs) + 1) * C_q * C_u) * c ^ (-(4 / 3)) ≤
+    κL * Dq
+⊢ 3 / 4 * (ceK / ceCs) * winAiryQuot û_L - C_win * c ^ (-(4 / 3)) ≤
+    normDensity (ctWwarp (fctPhiHat ⋯) (fctDcompK kind K4 (fctWarpAlphaK kind h)) ε c) c (fctXi1 L)

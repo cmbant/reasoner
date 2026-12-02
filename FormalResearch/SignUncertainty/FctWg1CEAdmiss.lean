@@ -586,6 +586,38 @@ lemma env2_exp_neg_outerHbar_edge : ∃ aE : ℝ, 0 ≤ aE ∧
       fun τ : ℝ => Complex.exp (-outerHbar (Complex.I * (τ : ℂ))) := funext fun τ => by rw [mul_comm]
   rw [this]; exact hEE
 
+/-- Edge trace of `ceR c`: `ceR c (iτ) = Z_-(iτ) ρ_CE(τ) e^{-H̄(iτ)} (1-iτ)^{-2} (1/c+1-iτ)^{-1/2}`. -/
+lemma ceR_edge_eq (c : ℝ) (τ : ℝ) :
+    ceR c ((τ : ℂ) * Complex.I) =
+      uctSeedZ (-1) (0 + Complex.I * (τ : ℂ)) * rhoCEc τ * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)) *
+        (((1 : ℝ) : ℂ) + (-Complex.I) * (τ : ℂ)) ^ (((-2 : ℝ)) : ℂ) *
+        (((1 / c + 1 : ℝ) : ℂ) + (-Complex.I) * (τ : ℂ)) ^ (((-(1 / 2) : ℝ)) : ℂ) := by
+  by_cases hτ : τ = 0
+  · subst hτ
+    simp [ceR, ceGerm_zero, uctSeedZ_zero, rhoCEc, rhoCE]
+  · have hz : (τ : ℂ) * Complex.I ≠ 0 := mul_ne_zero (Complex.ofReal_ne_zero.mpr hτ) Complex.I_ne_zero
+    have h1 : (1 : ℂ) - (τ : ℂ) * Complex.I ≠ 0 := fun h => by
+      have := congrArg Complex.re h; simp at this
+    have hZ := ctZK_ce_imag τ hτ
+    simp only [ctZK] at hZ
+    have eb : ((1 : ℝ) : ℂ) + (-Complex.I) * (τ : ℂ) = 1 - (τ : ℂ) * Complex.I := by push_cast; ring
+    have e2 : (1 - (τ : ℂ) * Complex.I) ^ (((-2 : ℝ)) : ℂ) = (((1 : ℂ) - (τ : ℂ) * Complex.I) ^ 2)⁻¹ := by
+      rw [show (((-2 : ℝ)) : ℂ) = (((-2 : ℤ)) : ℂ) by push_cast; ring, Complex.cpow_intCast]
+      simp
+    have e3 : ((1 / c + 1 : ℝ) : ℂ) + (-Complex.I) * (τ : ℂ) = ((1 / c : ℝ) : ℂ) + 1 - (τ : ℂ) * Complex.I := by
+      push_cast; ring
+    have ee : (((-(1 / 2) : ℝ)) : ℂ) = -(1 / 2 : ℂ) := by push_cast; ring
+    have e0 : (0 : ℂ) + Complex.I * (τ : ℂ) = (τ : ℂ) * Complex.I := by ring
+    have key : ((τ : ℂ) * Complex.I) ^ 2 * uctHCE ((τ : ℂ) * Complex.I) =
+        uctSeedZ (-1) ((τ : ℂ) * Complex.I) * rhoCEc τ * (((1 : ℂ) - (τ : ℂ) * Complex.I) ^ 2)⁻¹ := by
+      have hq : ((1 : ℂ) - (τ : ℂ) * Complex.I) ^ 2 ≠ 0 := pow_ne_zero 2 h1
+      unfold rhoCEc
+      field_simp
+      linear_combination hZ
+    unfold ceR
+    rw [← sq_mul_uctHCE_eq hz, key, eb, e2, e3, ee, e0]
+    ring
+
 lemma env2_ceRedge {c : ℝ} (hc : 0 < c) :
     ∃ CY : ℝ, Env2 (fun τ : ℝ => ceR c ((τ : ℂ) * Complex.I)) (fun τ => CY * ((1 + |τ|) ^ 10 * Real.exp (-(π * |τ|)))) := by
   obtain ⟨CZ, hCZ0, hZ⟩ := env2_seedZi (-1)
@@ -599,33 +631,7 @@ lemma env2_ceRedge {c : ℝ} (hc : 0 < c) :
   have hY : (fun τ : ℝ => ceR c ((τ : ℂ) * Complex.I)) = fun τ : ℝ =>
       uctSeedZ (-1) (0 + Complex.I * (τ : ℂ)) * rhoCEc τ * Complex.exp (-outerHbar ((τ : ℂ) * Complex.I)) *
         (((1 : ℝ) : ℂ) + (-Complex.I) * (τ : ℂ)) ^ (((-2 : ℝ)) : ℂ) *
-        (((1 / c + 1 : ℝ) : ℂ) + (-Complex.I) * (τ : ℂ)) ^ (((-(1 / 2) : ℝ)) : ℂ) := by
-    funext τ
-    by_cases hτ : τ = 0
-    · subst hτ
-      simp [ceR, ceGerm_zero, uctSeedZ_zero, rhoCEc, rhoCE]
-    · have hz : (τ : ℂ) * Complex.I ≠ 0 := mul_ne_zero (Complex.ofReal_ne_zero.mpr hτ) Complex.I_ne_zero
-      have h1 : (1 : ℂ) - (τ : ℂ) * Complex.I ≠ 0 := fun h => by
-        have := congrArg Complex.re h; simp at this
-      have hZ := ctZK_ce_imag τ hτ
-      simp only [ctZK] at hZ
-      have eb : ((1 : ℝ) : ℂ) + (-Complex.I) * (τ : ℂ) = 1 - (τ : ℂ) * Complex.I := by push_cast; ring
-      have e2 : (1 - (τ : ℂ) * Complex.I) ^ (((-2 : ℝ)) : ℂ) = (((1 : ℂ) - (τ : ℂ) * Complex.I) ^ 2)⁻¹ := by
-        rw [show (((-2 : ℝ)) : ℂ) = (((-2 : ℤ)) : ℂ) by push_cast; ring, Complex.cpow_intCast]
-        simp
-      have e3 : ((1 / c + 1 : ℝ) : ℂ) + (-Complex.I) * (τ : ℂ) = ((1 / c : ℝ) : ℂ) + 1 - (τ : ℂ) * Complex.I := by
-        push_cast; ring
-      have ee : (((-(1 / 2) : ℝ)) : ℂ) = -(1 / 2 : ℂ) := by push_cast; ring
-      have e0 : (0 : ℂ) + Complex.I * (τ : ℂ) = (τ : ℂ) * Complex.I := by ring
-      have key : ((τ : ℂ) * Complex.I) ^ 2 * uctHCE ((τ : ℂ) * Complex.I) =
-          uctSeedZ (-1) ((τ : ℂ) * Complex.I) * rhoCEc τ * (((1 : ℂ) - (τ : ℂ) * Complex.I) ^ 2)⁻¹ := by
-        have hq : ((1 : ℂ) - (τ : ℂ) * Complex.I) ^ 2 ≠ 0 := pow_ne_zero 2 h1
-        unfold rhoCEc
-        field_simp
-        linear_combination hZ
-      unfold ceR
-      rw [← sq_mul_uctHCE_eq hz, key, eb, e2, e3, ee, e0]
-      ring
+        (((1 / c + 1 : ℝ) : ℂ) + (-Complex.I) * (τ : ℂ)) ^ (((-(1 / 2) : ℝ)) : ℂ) := funext (ceR_edge_eq c)
   rw [hY]
   refine ⟨4 * (4 * (4 * (4 * CZ * M0) * aE) * P2) * P3, hprod.mono fun τ => le_of_eq ?_⟩
   ring

@@ -1,0 +1,31 @@
+lemma edgeS_eq_neg_exp_mul {τ : ℝ} (hτ : 0 < τ) :
+    edgeS τ = -((τ ^ (-(5 / 2 : ℝ)) : ℝ) : ℂ) * Complex.exp ((-(π / 4 : ℝ) : ℂ) * Complex.I) := by
+  rw [edgeS_eq]
+  have harg : (((τ : ℂ) * Complex.I)).arg = π / 2 :=
+    Complex.arg_eq_pi_div_two_iff.mpr ⟨by simp, by simpa using hτ⟩
+  have hne : (τ : ℂ) * Complex.I ≠ 0 := mul_ne_zero (Complex.ofReal_ne_zero.mpr hτ.ne') Complex.I_ne_zero
+  have hnorm : ‖(τ : ℂ) * Complex.I‖ = τ := by
+    rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hτ]
+  have hlogc : Complex.log ((τ : ℂ) * Complex.I) = ((Real.log τ : ℝ) : ℂ) + ((π / 2 : ℝ) : ℂ) * Complex.I := by
+    apply Complex.ext
+    · simp [Complex.log_re]
+    · simp [Complex.log_im, harg]
+  have hcpow : ((τ : ℂ) * Complex.I) ^ (5 / 2 : ℂ) =
+      ((τ ^ (5 / 2 : ℝ) : ℝ) : ℂ) * Complex.exp (Complex.I * ((5 * π / 4 : ℝ) : ℂ)) := by
+    rw [Complex.cpow_def_of_ne_zero hne, hlogc]
+    have hadd : (↑(Real.log τ) + ↑(π / 2) * Complex.I) * (5 / 2 : ℂ) =
+        ((Real.log τ * (5 / 2 : ℝ) : ℝ) : ℂ) + Complex.I * ((5 * π / 4 : ℝ) : ℂ) := by
+      push_cast; ring
+    rw [hadd, Complex.exp_add, ← Complex.ofReal_exp, ← Real.rpow_def_of_pos hτ]
+  have hexp5 : Complex.exp (Complex.I * ((5 * π / 4 : ℝ) : ℂ)) =
+      -Complex.exp (Complex.I * ((π / 4 : ℝ) : ℂ)) := by
+    rw [show Complex.I * ((5 * π / 4 : ℝ) : ℂ) = Complex.I * ((π / 4 : ℝ) : ℂ) + (π : ℂ) * Complex.I by
+      push_cast; ring, Complex.exp_add, Complex.exp_pi_mul_I]
+    ring
+  rw [hcpow, hexp5, Real.rpow_neg hτ.le]
+  have hexp_inv : (Complex.exp (Complex.I * ((π / 4 : ℝ) : ℂ)))⁻¹ =
+      Complex.exp ((-(π / 4 : ℝ) : ℂ) * Complex.I) := by
+    rw [← Complex.exp_neg]; congr 1; push_cast; ring
+  rw [mul_neg, inv_neg, mul_inv, hexp_inv]
+  push_cast
+  ring

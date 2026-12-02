@@ -1,0 +1,11 @@
+theorem hasDerivAt_fctWarpI_L {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (L1 α : ℝ) :
+    HasDerivAt (fun x : ℝ => fctWarpI K4 ε c x α)
+      (Complex.I * ∫ τ in Ioi (0 : ℝ), fctWarpIntegrandDerivL K4 ε c L1 α τ) L1 :=
+  hasDerivAt_fctWarpI_LK .star hK4 hε hc1 hτ₁ L1 α
+
+theorem hasDerivAt_fctWarpI_alpha {K4 ε c : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc1 : 1 ≤ c)
+    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose) (L1 α : ℝ) :
+    HasDerivAt (fun x : ℝ => fctWarpI K4 ε c L1 x)
+      (Complex.I * ∫ τ in Ioi (0 : ℝ), fctWarpIntegrandDerivAlpha K4 ε c L1 α τ) α :=
+  hasDerivAt_fctWarpI_alphaK .star hK4 hε hc1 hτ₁ L1 α

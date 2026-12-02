@@ -1,0 +1,18 @@
+{
+ "src": "/home/user/scratch/lane-as1/.work/gen/FctWarpOuterPhi.HEAD.lean",
+ "seeds": [],
+ "exclude": [],
+ "renames": {
+  "concretePhiLambda_contDiffOn": "concretePhiLambda_contDiffOnK"
+ },
+ "extra_imports_k": [
+  "FormalResearch.SignUncertainty.FctConcreteCfu"
+ ],
+ "out_k": "/home/user/scratch/lane-as1/.work/gen/K_FctWarpOuterPhi.lean",
+ "out_star_wrappers": "/home/user/scratch/lane-as1/.work/gen/star_FctWarpOuterPhi_wrappers.txt",
+ "out_guards": "/home/user/scratch/lane-as1/.work/gen/FctWarpOuterPhi_guards.txt",
+ "out_star": "/home/user/scratch/lane-as1/.work/gen/star_FctWarpOuterPhi_full.lean",
+ "k_module": "FormalResearch.SignUncertainty.FctWarpOuterPhiK",
+ "disj_fix": true,
+ "auto_renames": true
+}

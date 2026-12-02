@@ -1,0 +1,1038 @@
+⚠ [18271/18735] Replayed Interval.EulerMaclaurin.Bernoulli
+warning: ThirdParty/interval/Interval/EulerMaclaurin/Bernoulli.lean:422:20: `IsMaxOn.on_subset` has been deprecated: Use `IsMaxOn.of_subset` instead
+warning: ThirdParty/interval/Interval/EulerMaclaurin/Bernoulli.lean:423:18: `IsMaxOn.on_subset` has been deprecated: Use `IsMaxOn.of_subset` instead
+⚠ [18393/19205] Replayed FormalResearch.SignUncertainty.HankelWindowArith
+warning: FormalResearch/SignUncertainty/HankelWindowArith.lean:20:89: Variable name `he` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _he
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ℹ [18417/19713] Replayed FormalResearch.SignUncertainty.CtOuterBandTail
+info: FormalResearch/SignUncertainty/CtOuterBandTail.lean:218:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [18463/19713] Replayed FormalResearch.SignUncertainty.UctEnvHolo
+warning: FormalResearch/SignUncertainty/UctEnvHolo.lean:49:50: This simp argument is unused:
+  mul_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [smul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [18481/19713] Replayed FormalResearch.SignUncertainty.FctJC
+warning: FormalResearch/SignUncertainty/FctJC.lean:92:60: Variable name `y` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _y
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: FormalResearch/SignUncertainty/FctJC.lean:106:51: Variable name `y` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _y
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [18494/19999] Replayed FormalResearch.SignUncertainty.FctChart
+warning: FormalResearch/SignUncertainty/FctChart.lean:57:0: automatically included section variable(s) unused in theorem `FormalResearch.SignUncertainty.step_rho`:
+  [CompleteSpace P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: FormalResearch/SignUncertainty/FctChart.lean:163:15: This simp argument is unused:
+  neg_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/FctChart.lean:213:0: automatically included section variable(s) unused in theorem `FormalResearch.SignUncertainty.step_d`:
+  [CompleteSpace P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: FormalResearch/SignUncertainty/FctChart.lean:276:0: automatically included section variable(s) unused in theorem `FormalResearch.SignUncertainty.step_H`:
+  [CompleteSpace P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: FormalResearch/SignUncertainty/FctChart.lean:387:0: automatically included section variable(s) unused in theorem `FormalResearch.SignUncertainty.FnR_jc`:
+  [CompleteSpace P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: FormalResearch/SignUncertainty/FctChart.lean:494:0: automatically included section variable(s) unused in theorem `FormalResearch.SignUncertainty.step_D`:
+  [CompleteSpace P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: FormalResearch/SignUncertainty/FctChart.lean:521:0: automatically included section variable(s) unused in theorem `FormalResearch.SignUncertainty.nY_jc`:
+  [CompleteSpace P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: FormalResearch/SignUncertainty/FctChart.lean:637:0: automatically included section variable(s) unused in theorem `FormalResearch.SignUncertainty.step_V`:
+  [CompleteSpace P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: FormalResearch/SignUncertainty/FctChart.lean:742:0: automatically included section variable(s) unused in theorem `FormalResearch.SignUncertainty.hadH_identity`:
+  [CompleteSpace P]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace P] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [18514/19999] Replayed FormalResearch.SignUncertainty.FctChartAcomp
+warning: FormalResearch/SignUncertainty/FctChartAcomp.lean:127:46: Variable name `hA` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hA
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [18534/19999] Replayed FormalResearch.SignUncertainty.UctFourierTwice
+warning: FormalResearch/SignUncertainty/UctFourierTwice.lean:22:54: Variable name `hg1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hg1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [18538/19999] Replayed FormalResearch.SignUncertainty.UctWExp
+warning: FormalResearch/SignUncertainty/UctWExp.lean:101:4: `MvPolynomial.monomial_mul` has been deprecated: Use `MvPolynomial.monomial_mul_monomial` instead
+
+Hint: Replace the deprecated name:
+  M̵v̵P̵o̵l̵y̵n̵o̵m̵i̵a̵l̵.̵m̵o̵n̵o̵m̵i̵a̵l̵_̵m̵u̵l̵m̲o̲n̲o̲m̲i̲a̲l̲_̲m̲u̲l̲_̲m̲o̲n̲o̲m̲i̲a̲l̲
+⚠ [18924/19999] Replayed FormalResearch.Special.AiryPwsGrowth
+warning: FormalResearch/Special/AiryPwsGrowth.lean:282:58: Variable name `hη` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hη
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ℹ [18980/19999] Replayed FormalResearch.CohnElkies.CardinalSignRegions
+info: FormalResearch/CohnElkies/CardinalSignRegions.lean:382:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+⚠ [19232/19999] Replayed FormalResearch.SignUncertainty.HankelLocalDensity
+warning: FormalResearch/SignUncertainty/HankelLocalDensity.lean:175:61: Variable name `c` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _c
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [19368/19999] Replayed FormalResearch.ModularBootstrap.ConcreteBootstrap.AiryDiscBounds
+warning: FormalResearch/ModularBootstrap/ConcreteBootstrap/AiryDiscBounds.lean:46:35: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [L, LinearMap.mem_ker] at hI
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [19390/19999] Replayed FormalResearch.SignUncertainty.HankelBootNumerics
+warning: FormalResearch/SignUncertainty/HankelBootNumerics.lean:21:41: Variable name `hc` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [19442/19999] Replayed FormalResearch.ModularBootstrap.ChartGeometry.CompactEscape
+warning: FormalResearch/ModularBootstrap/ChartGeometry/CompactEscape.lean:1801:51: Unused tactic linter: there are no goals left for `try ring`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [19508/19999] Replayed FormalResearch.SignUncertainty.HankelModular
+warning: FormalResearch/SignUncertainty/HankelModular.lean:108:63: This simp argument is unused:
+  add_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [19510/19999] Replayed FormalResearch.SignUncertainty.CtBoasWindow
+warning: FormalResearch/SignUncertainty/CtBoasWindow.lean:111:31: This simp argument is unused:
+  Function.uncurry
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hE]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [19514/19999] Replayed FormalResearch.SignUncertainty.CtBoasAverage
+warning: FormalResearch/SignUncertainty/CtBoasAverage.lean:141:66: Variable name `hKd` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hKd
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: FormalResearch/SignUncertainty/CtBoasAverage.lean:254:59: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: FormalResearch/SignUncertainty/CtBoasAverage.lean:285:55: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: FormalResearch/SignUncertainty/CtBoasAverage.lean:254:59: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasAverage.lean:285:55: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [19518/19999] Replayed FormalResearch.SignUncertainty.HankelHhat
+warning: FormalResearch/SignUncertainty/HankelHhat.lean:59:13: `div_left_inj'` has been deprecated: Use `div_left_inj₀` instead
+
+Hint: Replace the deprecated name:
+  div_left_inj'̵₀̲
+warning: FormalResearch/SignUncertainty/HankelHhat.lean:88:2: Unused tactic linter: `push_cast` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [19550/19999] Replayed FormalResearch.SignUncertainty.CtOuterBdd
+warning: FormalResearch/SignUncertainty/CtOuterBdd.lean:337:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FormalResearch/SignUncertainty/CtOuterBdd.lean:402:31: `coe_nnnorm` has been deprecated: Use `coe_nnNorm` instead
+
+Hint: Replace the deprecated name:
+  coe_nnn̵N̲orm
+warning: FormalResearch/SignUncertainty/CtOuterBdd.lean:407:4: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: FormalResearch/SignUncertainty/CtOuterBdd.lean:864:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FormalResearch/SignUncertainty/CtOuterBdd.lean:928:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [19552/19999] Replayed FormalResearch.SignUncertainty.CtDualUnif
+warning: FormalResearch/SignUncertainty/CtDualUnif.lean:132:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FormalResearch/SignUncertainty/CtDualUnif.lean:137:8: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FormalResearch/SignUncertainty/CtDualUnif.lean:147:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FormalResearch/SignUncertainty/CtDualUnif.lean:151:8: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: FormalResearch/SignUncertainty/CtDualUnif.lean:160:10: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [19554/19999] Replayed FormalResearch.SignUncertainty.CtDualCut
+warning: FormalResearch/SignUncertainty/CtDualCut.lean:171:28: Variable name `hx` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hx
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [19556/19999] Replayed FormalResearch.SignUncertainty.CtDualId
+warning: FormalResearch/SignUncertainty/CtDualId.lean:199:92: Variable name `hε` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hε
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [19558/19999] Replayed FormalResearch.SignUncertainty.CtBoasShift
+warning: FormalResearch/SignUncertainty/CtBoasShift.lean:121:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: FormalResearch/SignUncertainty/CtBoasShift.lean:126:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: FormalResearch/SignUncertainty/CtBoasShift.lean:174:23: Unused tactic linter: there are no goals left for `try ring`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasShift.lean:185:12: Unused tactic linter: there are no goals left for `try ring_nf`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasShift.lean:188:66: Unused tactic linter: there are no goals left for `try ring`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [19562/19999] Replayed FormalResearch.SignUncertainty.CtBoasStrip
+warning: FormalResearch/SignUncertainty/CtBoasStrip.lean:65:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [19566/19999] Replayed FormalResearch.SignUncertainty.CtBoasHankelCoeff
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:105:8: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:209:6: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:106:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:106:36: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:118:87: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:120:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:210:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:210:33: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:117:66: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:106:14: Unused tactic linter: `simp` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:106:36: Unused tactic linter: `simp` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:117:66: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:118:83: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:118:87: Unused tactic linter: `ring` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:120:36: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:120:40: Unused tactic linter: `ring` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:210:12: Unused tactic linter: `simp` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/CtBoasHankelCoeff.lean:210:33: Unused tactic linter: `simp` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [19578/19999] Replayed FormalResearch.SignUncertainty.CtBoasNeg
+warning: FormalResearch/SignUncertainty/CtBoasNeg.lean:37:66: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [19584/19999] Replayed FormalResearch.SignUncertainty.CtDyadicTaperChart
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:87:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:87:20: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:89:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:99:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:99:20: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:109:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:111:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:124:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:134:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:173:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicTaperChart.lean:173:48: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [19586/19999] Replayed FormalResearch.SignUncertainty.CtDyadicMoments
+warning: FormalResearch/SignUncertainty/CtDyadicMoments.lean:116:22: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [19588/19999] Replayed FormalResearch.SignUncertainty.CtPhaseFar
+warning: FormalResearch/SignUncertainty/CtPhaseFar.lean:222:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FormalResearch/SignUncertainty/CtPhaseFar.lean:261:79: This simp argument is unused:
+  one_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [intervalIntegral.integral_const, smul_eq_mul, mul_zero, sub_zero] at h3
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [19616/19999] Replayed FormalResearch.SignUncertainty.CtDyadicPointwise
+warning: FormalResearch/SignUncertainty/CtDyadicPointwise.lean:202:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicPointwise.lean:335:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FormalResearch/SignUncertainty/CtDyadicPointwise.lean:335:46: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [19674/19999] Replayed FormalResearch.SignUncertainty.UctSeedEdgeE
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:148:16: This simp argument is unused:
+  one_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, mul_zero, zero_sub, sub_zero, zero_add, add_zero, neg_zero, sub_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:148:35: This simp argument is unused:
+  zero_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, one_mul, mul_zero, sub_zero, zero_add, add_zero, neg_zero, sub_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:148:45: This simp argument is unused:
+  sub_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, one_mul, mul_zero, zero_sub, zero_add, add_zero, neg_zero, sub_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:148:55: This simp argument is unused:
+  zero_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, one_mul, mul_zero, zero_sub, sub_zero, add_zero, neg_zero, sub_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:148:75: This simp argument is unused:
+  neg_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, one_mul, mul_zero, zero_sub, sub_zero, zero_add, add_zero, sub_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:153:6: This simp argument is unused:
+  zero_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    one_mul, mul_zero, zero_sub, sub_zero, zero_add, add_zero, neg_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:153:35: This simp argument is unused:
+  zero_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, one_mul, mul_zero, sub_zero, zero_add, add_zero, neg_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:153:45: This simp argument is unused:
+  sub_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, one_mul, mul_zero, zero_sub, zero_add, add_zero, neg_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:153:65: This simp argument is unused:
+  add_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, one_mul, mul_zero, zero_sub, sub_zero, zero_add, neg_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeE.lean:153:75: This simp argument is unused:
+  neg_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, one_mul, mul_zero, zero_sub, sub_zero, zero_add, add_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [19678/19999] Replayed FormalResearch.SignUncertainty.UctSeedEdgeAsm
+warning: FormalResearch/SignUncertainty/UctSeedEdgeAsm.lean:202:71: This simp argument is unused:
+  seedV
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctSeedEdgeAsm.lean:226:70: This simp argument is unused:
+  abs_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [abs_of_pos ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ℹ [19680/19999] Replayed FormalResearch.SignUncertainty.UctSeedAdmiss
+info: FormalResearch/SignUncertainty/UctSeedAdmiss.lean:54:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [19734/19999] Replayed FormalResearch.SignUncertainty.MiddleBandPosHelpers
+warning: FormalResearch/SignUncertainty/MiddleBandPosHelpers.lean:38:44: Variable name `hκ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hκ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: FormalResearch/SignUncertainty/MiddleBandPosHelpers.lean:38:57: Variable name `hc₂` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc₂
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [19788/19999] Replayed FormalResearch.SignUncertainty.FctKernelCE
+warning: FormalResearch/SignUncertainty/FctKernelCE.lean:62:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: FormalResearch/SignUncertainty/FctKernelCE.lean:78:33: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [19834/19999] Replayed FormalResearch.SignUncertainty.FctSplittingPsiFarBase
+warning: FormalResearch/SignUncertainty/FctSplittingPsiFarBase.lean:211:13: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+ℹ [19850/19999] Replayed FormalResearch.SignUncertainty.FctInnerFactorsA
+info: FormalResearch/SignUncertainty/FctInnerFactorsA.lean:115:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [19864/19999] Replayed FormalResearch.SignUncertainty.FctInnerJ0
+info: FormalResearch/SignUncertainty/FctInnerJ0.lean:480:74: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [19876/19999] Replayed FormalResearch.SignUncertainty.FctWarpFJCenterK
+warning: FormalResearch/SignUncertainty/FctWarpFJCenterK.lean:594:10: Unused tactic linter: `change
+  (L_ctr - c⁻¹ * ctTheta1 ε) - fjFcrit nfun θt c⁻¹ (τ_1 ^ 2) + c⁻¹ * deriv (fctThetaD v01) τ_1 =
+    0` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [19882/19999] Replayed FormalResearch.SignUncertainty.FctInnerJ0Scale
+warning: FormalResearch/SignUncertainty/FctInnerJ0Scale.lean:629:8: Variable name `c` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _c
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: FormalResearch/SignUncertainty/FctInnerJ0Scale.lean:632:5: Variable name `hSΩ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hSΩ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: FormalResearch/SignUncertainty/FctInnerJ0Scale.lean:869:30: This simp argument is unused:
+  ChartSetup.D
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/FctInnerJ0Scale.lean:978:61: This simp argument is unused:
+  iteratedDeriv_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [iteratedDeriv_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/FctInnerJ0Scale.lean:1007:6: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: FormalResearch/SignUncertainty/FctInnerJ0Scale.lean:1014:15: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: FormalResearch/SignUncertainty/FctInnerJ0Scale.lean:1016:8: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: FormalResearch/SignUncertainty/FctInnerJ0Scale.lean:1024:19: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: FormalResearch/SignUncertainty/FctInnerJ0Scale.lean:1025:20: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [19888/19999] Replayed FormalResearch.SignUncertainty.UctBumpReflB
+warning: FormalResearch/SignUncertainty/UctBumpReflB.lean:96:98: This simp argument is unused:
+  mul_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.sub_re, Complex.add_re, Complex.one_re, Complex.mul_re, Complex.neg_re, Complex.I_re,
+    Complex.neg_im, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, neg_zero, zero_mul, mul_zero, sub_zero,
+    add_zero, Complex.sub_im, Complex.add_im, Complex.one_im, Complex.mul_im, zero_add, neg_mul, one_mul,
+    zero_sub] at hre him
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: FormalResearch/SignUncertainty/UctBumpReflB.lean:96:107: This simp argument is unused:
+  zero_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Complex.sub_re, Complex.add_re, Complex.one_re, Complex.mul_re, Complex.neg_re, Complex.I_re,
+    Complex.neg_im, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, neg_zero, zero_mul, mul_zero, sub_zero,
+    add_zero, Complex.sub_im, Complex.add_im, Complex.one_im, Complex.mul_im, zero_add, neg_mul, one_mul,
+    mul_one] at hre him
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [19894/19999] Replayed FormalResearch.SignUncertainty.UctBumpReflAmp
+warning: FormalResearch/SignUncertainty/UctBumpReflAmp.lean:75:59: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/UctBumpReflAmp.lean:85:63: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/UctBumpReflAmp.lean:85:67: Unused tactic linter: `norm_num` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/UctBumpReflAmp.lean:86:69: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: FormalResearch/SignUncertainty/UctBumpReflAmp.lean:85:67: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: FormalResearch/SignUncertainty/UctBumpReflAmp.lean:75:59: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: FormalResearch/SignUncertainty/UctBumpReflAmp.lean:86:69: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: FormalResearch/SignUncertainty/UctBumpReflAmp.lean:228:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [19906/19999] Replayed FormalResearch.SignUncertainty.UctBumpWeightedLocal
+warning: FormalResearch/SignUncertainty/UctBumpWeightedLocal.lean:46:61: This simp argument is unused:
+  pow_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hu_def, mul_inv, mul_pow, inv_pow, ← pow_mul, pow_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [19946/19999] Replayed FormalResearch.SignUncertainty.FctKernelCEBounds
+warning: FormalResearch/SignUncertainty/FctKernelCEBounds.lean:359:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [19976/19999] Replayed FormalResearch.SignUncertainty.FctWarpOuterPhiK
+warning: FormalResearch/SignUncertainty/FctWarpOuterPhiK.lean:110:31: Variable name `kind` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _kind
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [19988/19999] Built FormalResearch.SignUncertainty.FctWarpInnerBridgeK (10s)
+✔ [19990/19999] Built FormalResearch.SignUncertainty.FctWarpInnerBridge (3.7s)
+✔ [19992/19999] Built FormalResearch.SignUncertainty.FctWarpInnerIntsK (13s)
+✔ [19994/19999] Built FormalResearch.SignUncertainty.FctWarpInnerInts (3.6s)
+⚠ [19996/19999] Built FormalResearch.SignUncertainty.FctWarpInnerRedK (16s)
+warning: FormalResearch/SignUncertainty/FctWarpInnerRedK.lean:183:38: Variable name `kind` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _kind
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [19998/19999] Built FormalResearch.SignUncertainty.FctWarpInnerDerivsK (18s)
+Build completed successfully (19999 jobs).
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:89:19: error(lean.unknownIdentifier): Unknown identifier `clmFromCols`
+
+Note: A private declaration `clmFromCols` (from the current module) exists but would need to be public to access here.
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:202:7: error(lean.unknownIdentifier): Unknown identifier `clmFromCols`
+
+Note: A private declaration `clmFromCols` (from the current module) exists but would need to be public to access here.
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:206:35: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  KernelHBounds kind ?m.77
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:207:4: error: Invalid argument name `L_max` for function `sorryAx`
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:206:9: error: Tactic `rcases` failed: `x✝ : ?m.71` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:359:12: error(lean.unknownIdentifier): Unknown identifier `invChartDerivEquiv`
+
+Note: A private declaration `invChartDerivEquiv` (from the current module) exists but would need to be public to access here.
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:515:2: error(lean.unknownIdentifier): Unknown identifier `toPairCLM`
+
+Note: A private declaration `toPairCLM` (from the current module) exists but would need to be public to access here.
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:524:2: error(lean.unknownIdentifier): Unknown identifier `warpMEquiv`
+
+Note: A private declaration `warpMEquiv` (from the current module) exists but would need to be public to access here.
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:557:113: error: Type mismatch
+  rfl
+has type
+  ?m.599 = ?m.599
+but is expected to have type
+  warpNK kind K4 ε c W = fun z => warpGK kind K4 ε c (Function.invFunOn Ψ (I ×ˢ J) ((airyZero 1, 0) + z)) - warpMEquiv z
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instAdd ↦ 1
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:818:21: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:831:36: error: Application type mismatch: The argument
+  toPairCLM_norm_le ?m.2398
+has type
+  ‖toPairCLM ?m.2398‖ ≤ ‖?m.2398‖
+but is expected to have type
+  ‖warpGK kind K4 ε c p₀‖ ≤ ‖↑(warpN0 c) * fctWarpIK kind K4 ε c p₀.1 p₀.2‖
+in the application
+  mul_le_mul_of_nonneg_left (toPairCLM_norm_le ?m.2398)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLE ↦ 4
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:841:81: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ?m.2562 = 1 ∨ ?m.2562 = -1
+in the application
+  warpN_deriv_boundK kind C_DL C_DA C_uA hK4 hε
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:845:25: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:851:25: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:857:25: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+Try this:
+  [apply] abel_nf
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:879:111: error: unsolved goals
+kind : StripKernelChoice
+inst✝ : ∀ (ε : ℝ), KernelHBounds kind ε
+K4 : ℝ
+hK4 : 1 ≤ K4
+C_ctr c_ctr : ℝ
+hCctr0 : 0 ≤ C_ctr
+left✝⁶ : 3e6 ≤ c_ctr
+hcenter :
+  ∀ {ε c : ℝ},
+    kindEps kind ε → c_ctr ≤ c → ∃ W, W.C_ctr ≤ C_ctr ∧ W.S = concreteBoxSK kind K4 ε c ∧ W.ellMin = pbellMinK kind
+C_R1 c_R1 : ℝ
+hCR1 : 0 ≤ C_R1
+hcR1_b : max 100 ((30 * pbC0K kind + 1) ^ 2) ≤ c_R1
+hres1 :
+  ∀ {c L1 : ℝ},
+    c_R1 ≤ c →
+      (concreteInnerFamilyK kind K4 1).adm c L1 0 →
+        have S := concreteBoxSK kind K4 1 c;
+        have û := -fctKappa c * fctAtil (concretePhiTildeK kind K4 1 c) (concreteTau0 1 c S) (L1, 0);
+        ‖↑(warpN0 c) * fctWarpIK kind K4 1 c L1 0 - Complex.I * fctG0 û‖ ≤ C_R1 * c ^ (-(4 / 3))
+C_Rm1 c_Rm1 : ℝ
+hCRm1 : 0 ≤ C_Rm1
+hcRm1_b : max 100 ((30 * pbC0K kind + 1) ^ 2) ≤ c_Rm1
+hresm1 :
+  ∀ {c L1 : ℝ},
+    c_Rm1 ≤ c →
+      (concreteInnerFamilyK kind K4 (-1)).adm c L1 0 →
+        have S := concreteBoxSK kind K4 (-1) c;
+        have û := -fctKappa c * fctAtil (concretePhiTildeK kind K4 (-1) c) (concreteTau0 (-1) c S) (L1, 0);
+        ‖↑(warpN0 c) * fctWarpIK kind K4 (-1) c L1 0 - Complex.I * fctG0 û‖ ≤ C_Rm1 * c ^ (-(4 / 3))
+C_DL1 c_DL1 : ℝ
+hCDL1 : 0 ≤ C_DL1
+left✝⁵ : max 100 ((30 * pbC0K kind + 1) ^ 2) ≤ c_DL1
+hdL1 :
+  ∀ {c L1 α : ℝ},
+    c_DL1 ≤ c →
+      (concreteInnerFamilyK kind K4 1).adm c L1 α →
+        have S := concreteBoxSK kind K4 1 c;
+        have uL := -fctKappa c * S.V ((concreteEll1 1 c L1, 1, α), S.A (concreteEll1 1 c L1, 1, α));
+        ‖↑(warpN0 c / uL) * (Complex.I * ∫ (τ : ℝ) in Ioi 0, fctWarpIntegrandDerivLK kind K4 1 c L1 α τ) -
+              Complex.I * deriv fctG0 (airyZero 1)‖ ≤
+          C_DL1 * c ^ (-(1 / 2))
+C_DLm1 c_DLm1 : ℝ
+hCDLm1 : 0 ≤ C_DLm1
+left✝⁴ : max 100 ((30 * pbC0K kind + 1) ^ 2) ≤ c_DLm1
+hdLm1 :
+  ∀ {c L1 α : ℝ},
+    c_DLm1 ≤ c →
+      (concreteInnerFamilyK kind K4 (-1)).adm c L1 α →
+        have S := concreteBoxSK kind K4 (-1) c;
+        have uL := -fctKappa c * S.V ((concreteEll1 (-1) c L1, 1, α), S.A (concreteEll1 (-1) c L1, 1, α));
+        ‖↑(warpN0 c / uL) * (Complex.I * ∫ (τ : ℝ) in Ioi 0, fctWarpIntegrandDerivLK kind K4 (-1) c L1 α τ) -
+              Complex.I * deriv fctG0 (airyZero 1)‖ ≤
+          C_DLm1 * c ^ (-(1 / 2))
+C_DA1 c_DA1 : ℝ
+hCDA1 : 0 ≤ C_DA1
+left✝³ : max 100 ((30 * pbC0K kind + 1) ^ 2) ≤ c_DA1
+hdA1 :
+  ∀ {c L1 α : ℝ},
+    c_DA1 ≤ c →
+      (concreteInnerFamilyK kind K4 1).adm c L1 α →
+        ‖↑(c ^ (2 / 3) * warpN0 c) * (Complex.I * ∫ (τ : ℝ) in Ioi 0, fctWarpIntegrandDerivAlphaK kind K4 1 c L1 α τ) -
+              -Complex.I * ↑warpC2Star * iteratedDeriv 2 fctG0 (airyZero 1)‖ ≤
+          C_DA1 * c ^ (-(1 / 2))
+C_DAm1 c_DAm1 : ℝ
+hCDAm1 : 0 ≤ C_DAm1
+left✝² : max 100 ((30 * pbC0K kind + 1) ^ 2) ≤ c_DAm1
+hdAm1 :
+  ∀ {c L1 α : ℝ},
+    c_DAm1 ≤ c →
+      (concreteInnerFamilyK kind K4 (-1)).adm c L1 α →
+        ‖↑(c ^ (2 / 3) * warpN0 c) *
+                (Complex.I * ∫ (τ : ℝ) in Ioi 0, fctWarpIntegrandDerivAlphaK kind K4 (-1) c L1 α τ) -
+              -Complex.I * ↑warpC2Star * iteratedDeriv 2 fctG0 (airyZero 1)‖ ≤
+          C_DAm1 * c ^ (-(1 / 2))
+C_uA1 : ℝ
+hCuA1 : 0 ≤ C_uA1
+huA1 :
+  ∀ {c : ℝ} {W : FctWarpChartDataK kind K4 1 c} {p : ℝ × ℝ},
+    100 ≤ c →
+      c ^ (-(1 / 4)) ≤ ⋯.choose →
+        W.S = concreteBoxSK kind K4 1 c →
+          p ∈ concretePhaseDom W.ellMin 1 c →
+            |-fctKappa c * fctAtil (concretePhiTildeK kind K4 1 c) (concreteTau0 1 c W.S) p - airyZero 1| ≤
+                c ^ (-(7 / 6)) →
+              |c ^ (2 / 3) * FctPhaseBox.uAlpha (fctKappa c) (concretePhiTildeK kind K4 1 c) (concreteTau0 1 c W.S) p| ≤
+                C_uA1 * c ^ (-(3 / 4))
+C_uAm1 : ℝ
+hCuAm1 : 0 ≤ C_uAm1
+huAm1 :
+  ∀ {c : ℝ} {W : FctWarpChartDataK kind K4 (-1) c} {p : ℝ × ℝ},
+    100 ≤ c →
+      c ^ (-(1 / 4)) ≤ ⋯.choose →
+        W.S = concreteBoxSK kind K4 (-1) c →
+          p ∈ concretePhaseDom W.ellMin (-1) c →
+            |-fctKappa c * fctAtil (concretePhiTildeK kind K4 (-1) c) (concreteTau0 (-1) c W.S) p - airyZero 1| ≤
+                c ^ (-(7 / 6)) →
+              |c ^ (2 / 3) *
+                    FctPhaseBox.uAlpha (fctKappa c) (concretePhiTildeK kind K4 (-1) c) (concreteTau0 (-1) c W.S) p| ≤
+                C_uAm1 * c ^ (-(3 / 4))
+C_R : ℝ := max C_R1 C_Rm1
+c_R : ℝ := max c_R1 c_Rm1
+C_DL : ℝ := max C_DL1 C_DLm1
+c_DL : ℝ := max c_DL1 c_DLm1
+C_DA : ℝ := max C_DA1 C_DAm1
+c_DA : ℝ := max c_DA1 c_DAm1
+C_uA : ℝ := max C_uA1 C_uAm1
+hCR0 : 0 ≤ C_R
+hCDL0 : 0 ≤ C_DL
+hCDA0 : 0 ≤ C_DA
+hCuA0 : 0 ≤ C_uA
+κ : ℝ := ‖↑warpMEquiv.symm‖ + 1
+hκ_pos : 0 < κ
+hκ_M : ‖↑warpMEquiv.symm‖ ≤ κ
+Cρ : ℝ := 2 * κ * C_R
+hCρ0 : 0 ≤ Cρ
+C_cls c_cls1 : ℝ
+hCcls0 : 0 ≤ C_cls
+hc_cls1✝ : 3e6 ≤ c_cls1
+hofChart :
+  ∀ {ε c : ℝ},
+    kindEps kind ε →
+      c_cls1 ≤ c →
+        ∀ (W : FctWarpChartDataK kind K4 ε c),
+          W.C_ctr ≤ C_ctr →
+            ∀ {L1 α : ℝ},
+              L1 ∈ Ioo (W.L_ctr / 2) (2 * W.L_ctr) →
+                α ∈ Ioo (-(3 / 2 * c ^ (-(1 / 2)))) (3 / 2 * c ^ (-(1 / 2))) →
+                  fctChart (fctKappa c) (c ^ (-(2 / 3))) (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c W.S)
+                        (L1, α) ∈
+                      closedBall (airyZero 1, 0) (Cρ * c ^ (-(4 / 3))) →
+                    FctWarpClass C_cls ε c L1 α
+w✝ c_cls2 : ℝ
+left✝¹ : 0 ≤ w✝
+left✝ : 3e6 ≤ c_cls2
+htoChart :
+  ∀ {ε c : ℝ},
+    kindEps kind ε →
+      c_cls2 ≤ c →
+        ∃ W,
+          W.C_ctr ≤ w✝ ∧
+            W.S = concreteBoxSK kind K4 ε c ∧
+              W.ellMin = pbellMinK kind ∧
+                ∀ {L1 α : ℝ},
+                  FctWarpClass C_cls ε c L1 α →
+                    L1 ∈ Ioo (W.L_ctr / 2) (2 * W.L_ctr) ∧
+                      α ∈ Ioo (-(3 / 2 * c ^ (-(1 / 2)))) (3 / 2 * c ^ (-(1 / 2))) ∧
+                        fctChart (fctKappa c) (c ^ (-(2 / 3))) (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c W.S)
+                            (L1, α) ∈
+                          closedBall (airyZero 1, 0) (c ^ (-(7 / 6)))
+C_L1_bd : ℝ := ‖Complex.I * deriv fctG0 (airyZero 1)‖ + C_DL
+C_Lip : ℝ := C_DL + C_DA + C_uA * C_L1_bd
+hc_ev :
+  ∀ᶠ (c : ℝ) in atTop,
+    c_ctr ≤ c ∧
+      c_R ≤ c ∧
+        c_DL ≤ c ∧
+          c_DA ≤ c ∧
+            c_cls1 ≤ c ∧
+              c_cls2 ≤ c ∧
+                c ^ (-(1 / 4)) ≤ pbTauLimK kind ∧
+                  max 100 ((30 * pbC0K kind + 1) ^ 2) ≤ c ∧
+                    c ^ (-(1 / 4)) ≤ ⋯.choose ∧
+                      K4 * c ^ (-(1 / 2)) ≤ 1 ∧
+                        Cρ * c ^ (-(4 / 3)) ≤ c ^ (-(7 / 6)) ∧
+                          C_Lip * c ^ (-(1 / 2)) ≤ 1 / (2 * κ) ∧ π ^ 2 * (|C_ctr| + |C_cls|) * c ^ (-(4 / 3)) < 1 / 2
+c₀ : ℝ
+hc₀ :
+  ∀ (b : ℝ),
+    c₀ ≤ b →
+      c_ctr ≤ b ∧
+        c_R ≤ b ∧
+          c_DL ≤ b ∧
+            c_DA ≤ b ∧
+              c_cls1 ≤ b ∧
+                c_cls2 ≤ b ∧
+                  b ^ (-(1 / 4)) ≤ pbTauLimK kind ∧
+                    max 100 ((30 * pbC0K kind + 1) ^ 2) ≤ b ∧
+                      b ^ (-(1 / 4)) ≤ ⋯.choose ∧
+                        K4 * b ^ (-(1 / 2)) ≤ 1 ∧
+                          Cρ * b ^ (-(4 / 3)) ≤ b ^ (-(7 / 6)) ∧
+                            C_Lip * b ^ (-(1 / 2)) ≤ 1 / (2 * κ) ∧ π ^ 2 * (|C_ctr| + |C_cls|) * b ^ (-(4 / 3)) < 1 / 2
+ε c : ℝ
+hε : kindEps kind ε
+hc : max 100 c₀ ≤ c
+hc_ctr : c_ctr ≤ c
+hc_R : c_R ≤ c
+hc_DL : c_DL ≤ c
+hc_DA : c_DA ≤ c
+hc_cls1 : c_cls1 ≤ c
+hc_cls2 : c_cls2 ≤ c
+hc_tauLim : c ^ (-(1 / 4)) ≤ pbTauLimK kind
+hc_base : max 100 ((30 * pbC0K kind + 1) ^ 2) ≤ c
+hτD : c ^ (-(1 / 4)) ≤ ⋯.choose
+hK4t : K4 * c ^ (-(1 / 2)) ≤ 1
+hρ_le_r : Cρ * c ^ (-(4 / 3)) ≤ c ^ (-(7 / 6))
+hLip_le : C_Lip * c ^ (-(1 / 2)) ≤ 1 / (2 * κ)
+hc_uniq : π ^ 2 * (|C_ctr| + |C_cls|) * c ^ (-(4 / 3)) < 1 / 2
+hc100 : 100 ≤ c
+hc0 : 0 < c
+hc1 : 1 ≤ c
+W : FctWarpChartDataK kind K4 ε c
+hWC : W.C_ctr ≤ C_ctr
+hWS : W.S = concreteBoxSK kind K4 ε c
+hWell : W.ellMin = pbellMinK kind
+I : Set ℝ := Ioo (W.L_ctr / 2) (2 * W.L_ctr)
+J : Set ℝ := Ioo (-(3 / 2 * c ^ (-(1 / 2)))) (3 / 2 * c ^ (-(1 / 2)))
+Ψ : ℝ × ℝ → ℝ × ℝ := fctChart (fctKappa c) (c ^ (-(2 / 3))) (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c W.S)
+a : ℝ × ℝ := (airyZero 1, 0)
+r : ℝ := c ^ (-(7 / 6))
+ρ : ℝ := Cρ * c ^ (-(4 / 3))
+hN0_pos : 0 < warpN0 c
+hG_iff : ∀ (p : ℝ × ℝ), warpGK kind K4 ε c p = 0 ↔ fctWarpIK kind K4 ε c p.1 p.2 = 0
+hinj : InjOn Ψ (I ×ˢ J)
+hsurj : closedBall a r ⊆ Ψ '' I ×ˢ J
+hbox_cond : c ^ (-(1 / 4)) ≤ pbTauLimK kind ∧ K4 * c ^ (-(1 / 2)) ≤ 1 ∧ 100 ≤ c
+hN0_norm : κ * ‖warpNK kind K4 ε c W 0‖ ≤ ρ / 2
+hLip :
+  ∀ y ∈ closedBall 0 r, ∀ z ∈ closedBall 0 r, ‖warpNK kind K4 ε c W y - warpNK kind K4 ε c W z‖ ≤ 1 / (2 * κ) * ‖y - z‖
+y : ℝ × ℝ
+⊢ warpGK kind K4 ε c
+      (Function.invFunOn
+        (fctChart (fctKappa c) (c ^ (-1 • (2 / 3))) (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c W.S))
+        (Ioo (W.L_ctr / 2) (2 * W.L_ctr) ×ˢ Ioo (-1 • (3 / 2 * c ^ (-1 • (1 / 2)))) (3 / 2 * c ^ (-1 • (1 / 2))))
+        ((airyZero 1, 0) + y)) =
+    warpMEquiv y +
+      (warpGK kind K4 ε c
+          (Function.invFunOn
+            (fctChart (fctKappa c) (c ^ (-1 • (2 / 3))) (concretePhiTildeK kind K4 ε c) (concreteTau0 ε c W.S))
+            (Ioo (W.L_ctr / 2) (2 * W.L_ctr) ×ˢ Ioo (-1 • (3 / 2 * c ^ (-1 • (1 / 2)))) (3 / 2 * c ^ (-1 • (1 / 2))))
+            ((airyZero 1, 0) + y)) +
+        -1 • sorry)
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:887:46: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ?m.2866 = 1 ∨ ?m.2866 = -1
+in the application
+  integrableOn_fctWarpIntegrandK kind hK4 hε
+
+real	0m22.115s
+user	0m23.831s
+sys	0m2.247s

@@ -1,0 +1,7 @@
+FormalResearch/SignUncertainty/FctWarpMidSaddle.lean:417:13: warning: This simp argument is unused:
+  fctWarpL1K_star
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [fctWarpAlphaK_star] at hV_pt
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

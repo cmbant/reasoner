@@ -1,0 +1,40 @@
+{
+ "src": "/home/user/scratch/lane-as1/.work/gen/FctWarpWinInner.HEAD.lean",
+ "module": "FctWarpWinInner",
+ "leaf": "FctWarpWinWindowK",
+ "seeds": [
+  "WinWindowGeom",
+  "win_window_geom_props",
+  "win_warpSqDensity_split",
+  "win_P0_bounds"
+ ],
+ "exclude": [],
+ "renames": {
+  "fctWarpZero_of_solve": "fctWarpZeroK_of_solve"
+ },
+ "needs_inst": [
+  "concrete_uAlpha_bound",
+  "fctChart_inv_hasFDerivAt",
+  "fctWarpI_derivAlpha_at_a1_err",
+  "fctWarpI_derivL_at_a1_err",
+  "fctWarpI_zero_residual",
+  "fctWarpIntegrand_continuous_param",
+  "fctWarpOuter_shoulder_bounds",
+  "fctWarpSolve_uncond",
+  "hasDerivAt_fctWarpI_L",
+  "hasDerivAt_fctWarpI_alpha",
+  "hasFDerivAt_fctWarpI",
+  "hasFDerivAt_of_continuousAt_partials",
+  "warpN_deriv_bound",
+  "win_zero_a1_err"
+ ],
+ "extra_imports": [
+  "FctWarpZeroKSize",
+  "FctWarpRightTailIbp",
+  "FctPhysicalBudgetConcrete",
+  "FctWarpSqOuterK",
+  "FctWarpWinNodeK",
+  "FctWarpWinDiffK"
+ ],
+ "fixes": []
+}

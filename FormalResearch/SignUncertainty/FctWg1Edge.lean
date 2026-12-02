@@ -129,7 +129,7 @@ private lemma cuspAmplitude_const_mul {η C_A : ℝ} {A : ℝ → ℂ} (k : ℂ)
     rw [show (fun t => k * A t) = k • A from rfl, iteratedDeriv_const_smul_field, norm_smul]
     exact (mul_le_mul_of_nonneg_left (hA.deriv_bound j hj τ) (norm_nonneg k)).trans_eq (mul_assoc _ _ _).symm
 
-private lemma cuspAmplitude_mul_bdd {η C_A M : ℝ} {A f : ℝ → ℂ} (hCA : 0 ≤ C_A) (hM : 0 ≤ M)
+lemma cuspAmplitude_mul_bdd {η C_A M : ℝ} {A f : ℝ → ℂ} (hCA : 0 ≤ C_A) (hM : 0 ≤ M)
     (hA : CuspAmplitude η C_A A) (hf_cd : ContDiff ℝ 3 f) (hf_bd : ∀ j ≤ 3, ∀ τ : ℝ, ‖iteratedDeriv j f τ‖ ≤ M) :
     CuspAmplitude η (8 * C_A * M) (fun τ => A τ * f τ) where
   contDiff := hA.contDiff.mul hf_cd
@@ -403,7 +403,7 @@ private lemma uctAstar_symW_Ici :
         have hb := hcon_w.bound r τ hτ
         refine hb.trans_eq (by ring) }⟩
 
-private lemma uctAstar_cuspAmplitude :
+lemma uctAstar_cuspAmplitude :
     ∃ C : ℝ, 0 ≤ C ∧ CuspAmplitude (π / 8) C (fun τ : ℝ => (uctAstar τ : ℂ)) := by
   obtain ⟨K_p, hsym⟩ := uctAstar_symW_Ici
   have hcd_R : ContDiff ℝ 3 uctAstar := contDiff_uctAstar.of_le le_top
@@ -501,7 +501,7 @@ private lemma outerTheta_exp_bdd_single {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     funext t; push_cast; ring_nf
   rw [heq]; exact hM j hj τ
 
-private lemma outerTheta_exp_bdd :
+lemma outerTheta_exp_bdd :
     ∃ M ≥ 0, ∀ {ε : ℝ}, (ε = 1 ∨ ε = -1) →
       ContDiff ℝ 3 (fun t : ℝ => Complex.exp (-(Complex.I * (outerTheta ε t : ℂ)))) ∧
       ∀ j ≤ 3, ∀ τ : ℝ, ‖iteratedDeriv j (fun t : ℝ => Complex.exp (-(Complex.I * (outerTheta ε t : ℂ)))) τ‖ ≤ M := by
@@ -543,7 +543,7 @@ lemma imag_cauchy_bd {F : ℂ → ℂ} {p r K : ℝ} (_hr : 0 < r) (hK : 0 ≤ K
     Real.rpow_add hqpos, Real.rpow_neg hqpos.le, Real.rpow_natCast]
   field_simp
 
-private lemma binet_exp_bdd :
+lemma binet_exp_bdd :
     ∃ M ≥ 0, ∀ c : ℝ, 1 ≤ c → ContDiff ℝ 3 (fun τ : ℝ => Complex.exp (binetDiff c ((τ : ℂ) * Complex.I))) ∧
       (∀ j ≤ 3, ∀ τ : ℝ, ‖iteratedDeriv j (fun τ : ℝ => Complex.exp (binetDiff c ((τ : ℂ) * Complex.I))) τ‖ ≤ M) := by
   have hb_exp : ∀ j, 1 ≤ j → j ≤ 3 → ∀ {c : ℝ}, 1 ≤ c →
@@ -588,7 +588,7 @@ private lemma binet_exp_bdd :
     (fun t => ((hb_exp 2 (by norm_num) (by norm_num) hc).2 t).trans_eq (by norm_num))
     (fun t => ((hb_exp 3 (by norm_num) le_rfl hc).2 t).trans_eq (by norm_num))⟩
 
-private lemma right_cauchy_bdd {F : ℂ → ℂ} {M : ℝ} (hM : 0 ≤ M) (hF : DifferentiableOn ℂ F {z : ℂ | 0 < z.re})
+lemma right_cauchy_bdd {F : ℂ → ℂ} {M : ℝ} (hM : 0 ≤ M) (hF : DifferentiableOn ℂ F {z : ℂ | 0 < z.re})
     (hbd : ∀ z : ℂ, 1 / 2 ≤ z.re → ‖F z‖ ≤ M) :
     ContDiff ℝ 3 (fun τ : ℝ => F (1 - (τ : ℂ) * Complex.I)) ∧
       ∀ j ≤ 3, ∀ τ : ℝ, ‖iteratedDeriv j (fun τ : ℝ => F (1 - (τ : ℂ) * Complex.I)) τ‖ ≤ 48 * M := by

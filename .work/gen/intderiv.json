@@ -1,0 +1,21 @@
+{
+ "src": "/home/user/scratch/lane-as1/.work/gen/DerivSrc.lean",
+ "seeds": [],
+ "exclude": [],
+ "renames": {},
+ "extra_imports_k": [
+  "FormalResearch.SignUncertainty.FctWarpIntegrand"
+ ],
+ "out_k": "/home/user/scratch/lane-as1/.work/gen/K_IntDeriv.lean",
+ "out_star_wrappers": "/home/user/scratch/lane-as1/.work/gen/star_IntDeriv_wrappers.txt",
+ "out_guards": "/home/user/scratch/lane-as1/.work/gen/IntDeriv_guards.txt",
+ "out_star": "/home/user/scratch/lane-as1/.work/gen/star_IntDeriv_full.lean",
+ "k_module": "FormalResearch.SignUncertainty.FctWarpIntegrandDerivK",
+ "needs_inst": [
+  "integrableOn_fctWarpIntegrand",
+  "integrableOn_fctWarpIntegrandDerivL",
+  "integrableOn_fctWarpIntegrandDerivAlpha"
+ ],
+ "disj_fix": false,
+ "auto_renames": true
+}

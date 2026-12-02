@@ -1,0 +1,5 @@
+FormalResearch/SignUncertainty/FctWarpInnerDerivsK.lean:5:0: error: object file '/home/user/scratch/lane-as1/.lake/build/lib/lean/FormalResearch/SignUncertainty/FctWarpInnerRedK.olean' of module FormalResearch.SignUncertainty.FctWarpInnerRedK does not exist
+
+real	0m1.994s
+user	0m0.641s
+sys	0m1.233s

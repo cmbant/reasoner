@@ -1,0 +1,9 @@
+FormalResearch/SignUncertainty/FctWarpFJCenterK.lean:594:10: warning: Unused tactic linter: `change
+  (L_ctr - c⁻¹ * ctTheta1 ε) - fjFcrit nfun θt c⁻¹ (τ_1 ^ 2) + c⁻¹ * deriv (fctThetaD v01) τ_1 =
+    0` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+
+real	4m1.058s
+user	3m48.547s
+sys	0m5.627s

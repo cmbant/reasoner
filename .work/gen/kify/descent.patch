@@ -1,0 +1,40 @@
+diff --git a/FormalResearch/SignUncertainty/FctSplittingDescent.lean b/FormalResearch/SignUncertainty/FctSplittingDescent.lean
+index b5356737..0d79f3c4 100644
+--- a/FormalResearch/SignUncertainty/FctSplittingDescent.lean
++++ b/FormalResearch/SignUncertainty/FctSplittingDescent.lean
+@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ module
+ 
+ public import FormalResearch.SignUncertainty.FctSplittingDefs
++public import FormalResearch.SignUncertainty.FctWarpPairKDefs
+ public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+ 
+ /-!
+@@ -33,11 +34,15 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD
+ 
+ namespace FormalResearch.SignUncertainty
+ 
++/-- Kind-indexed form of `FctDescentStmt` (star: `FctDescentStmt`). -/
++def FctDescentStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : (FctWarpSolveStmtK kind) K4) : Prop :=
++  ∃ C c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 →
++    ‖(fctFintK kind) K4 ε c ((fctWarpL1K kind) h ε c) ((fctWarpAlphaK kind) h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤ C * c⁻¹ / Real.log (2 + |y|)
++
+ /-- **`(fct:F-38-bnd)`** (`fct:splitting` (1); named input): for `c ≥ c₀`, `ε = ±1`, uniformly in `y ∈ ℝ` and `σ ∈ [5/16, 7/16]`,
+ `|F(σ+iy)| ≤ C c⁻¹/log(2+|y|)`, where `F = Φ_c - 1 = fctFint` for the chosen zero pair of `fct:warp-asymp` (1). -/
+ def FctDescentStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop :=
+-  ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 →
+-    ‖fctFint K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((σ : ℂ) + y * Complex.I)‖ ≤ C * c⁻¹ / Real.log (2 + |y|)
++  FctDescentStmtK StripKernelChoice.star ((FctWarpSolveStmtK_star K4).mpr h)
+ 
+ /-- **`(fct:F-38-bnd)` for the kernel `kind`, zero functions `L1, α`** (`FctDescentStmt` is the star case with `L1 = fctWarpL1 h`):
+ `|F(σ+iy)| ≤ C c⁻¹/log(2+|y|)` on `5/16 ≤ σ ≤ 7/16` for the signs `kindEps kind`. -/
+@@ -277,7 +282,8 @@ theorem fctSplittingNorm_of_descentK (kind : StripKernelChoice) {K4 : ℝ} {L1 
+ /-- The star case of `fctSplittingNorm_of_descentK` (`fct:splitting` (2), `N_c = 1 + O_{K₄}(c⁻¹)`, from `FctDescentStmt`). -/
+ theorem fctSplittingNorm_of_descent {K4 : ℝ} {h : FctWarpSolveStmt K4} (hD : FctDescentStmt h) :
+     FctSplittingNormStmt (fctNc h) :=
+-  fctSplittingNorm_of_descentK .star (L1 := fctWarpL1 h) (α := fctWarpAlpha h) hD
++  fctSplittingNorm_of_descentK .star (L1 := fctWarpL1 h) (α := fctWarpAlpha h)
++    (by unfold FctDescentStmt FctDescentStmtK at hD; exact hD)
+ 
+ /-- info: 'FormalResearch.SignUncertainty.fctSplittingNorm_of_descent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+ #guard_msgs (whitespace := lax) in

@@ -1,0 +1,48 @@
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:206:67: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ?m.107 = 1 ∨ ?m.107 = -1
+in the application
+  fctWarpIntegrand_domK kind hK4 hε
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:266:42: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ?m.1335 = 1 ∨ ?m.1335 = -1
+in the application
+  hasDerivAt_fctWarpI_L hK4 hε
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:267:46: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ?m.1342 = 1 ∨ ?m.1342 = -1
+in the application
+  hasDerivAt_fctWarpI_alpha hK4 hε
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:818:21: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:845:25: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:851:25: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:857:25: error: Tactic `rcases` failed: `hε : match kind, ε with
+| StripKernelChoice.star, ε => ε = 1 ∨ ε = -1
+| StripKernelChoice.ce, ε => ε = -1` is not an inductive datatype
+FormalResearch/SignUncertainty/FctWarpSolveK.lean:887:46: error: Application type mismatch: The argument
+  hε
+has type
+  kindEps kind ε
+but is expected to have type
+  ?m.2877 = 1 ∨ ?m.2877 = -1
+in the application
+  integrableOn_fctWarpIntegrandK kind hK4 hε
+
+real	0m26.946s
+user	0m42.467s
+sys	0m4.193s

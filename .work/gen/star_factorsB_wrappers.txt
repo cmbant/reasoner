@@ -1,0 +1,16 @@
+lemma fctInner_v1_sym {K : ℝ} (hK : 0 ≤ K) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ {K4 c α : ℝ}, 1 ≤ K4 → c₀ ≤ c →
+      K4 * c ^ (-(1 / 2 : ℝ)) ≤ 1 → K * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 → |α| ≤ c ^ (-(1 / 2 : ℝ)) →
+      ∀ {V : ℝ → ℝ}, FctVJets K c V →
+        FctSymClsOn (Icc 0 (fctUc c)) 8 8 (C * c ^ (-(17 / 12 : ℝ)))
+          (fun u => ((v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V u) : ℝ) : ℂ)) :=
+  fctInner_v1_symK .star hK
+
+lemma fctInner_theta1_sym {K : ℝ} (hK : 0 ≤ K) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 1 ≤ c₀ ∧ ∀ {c : ℝ}, c₀ ≤ c →
+      K * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 →
+      ∀ {V : ℝ → ℝ}, FctVJets K c V →
+        FctSymClsOn (Icc 0 (fctUc c)) 8 11 (C * c ^ (-(3 / 4 : ℝ)))
+          (fun u => Complex.I * ((c ^ ((2 : ℝ) / 3) * fctThetaD (vAlpha 1 (c ^ (-(1 / 4 : ℝ))))
+            (fctInnerT c V u) : ℝ) : ℂ)) :=
+  fctInner_theta1_symK .star hK

@@ -1,0 +1,14 @@
+
+/-- info: 'FormalResearch.SignUncertainty.fctWarpIntegrand_eq_edge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctWarpIntegrand_eq_edge
+
+/-- info: 'FormalResearch.SignUncertainty.concreteEdgeAmp_inner' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms concreteEdgeAmp_inner
+
+/-- info: 'FormalResearch.SignUncertainty.concretePhaseBox_exist' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms concretePhaseBox_exist
+
+end FormalResearch.SignUncertainty

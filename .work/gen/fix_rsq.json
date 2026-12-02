@@ -1,0 +1,14 @@
+[
+ [
+  "FctSym.physL1_le ((fctWarpT1K kind) h)\n    \u27e8h.choose, h.choose_spec.choose, fun _ _ h\u03b5 hc => (fctWarpPair_spec h h\u03b5 hc).1.2.1\u27e9",
+  "physL1_leK kind ((fctWarpT1K kind) h)\n    \u27e8h.choose, h.choose_spec.choose, fun _ _ h\u03b5 hc => (fctWarpPairK_spec kind h h\u03b5 hc).1.2.1\u27e9"
+ ],
+ [
+  "lemma win_deltaS_sym_boundsK",
+  "set_option maxHeartbeats 1000000 in\nlemma win_deltaS_sym_boundsK"
+ ],
+ [
+  "(fctWarpPair_spec h h\u03b5 hcpair).1.2.2.trans",
+  "(fctWarpPairK_spec kind h h\u03b5 hcpair).1.2.2.trans"
+ ]
+]

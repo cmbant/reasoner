@@ -1,0 +1,67 @@
+FormalResearch/SignUncertainty/FctWarpOuterAmpK.lean:140:4: error: Type mismatch
+  Eq.symm (warpAmpScalK_ce_eq hτ)
+has type
+  warpAmpScal τ * rhoCE τ = warpAmpScalK StripKernelChoice.ce τ
+but is expected to have type
+  warpAmpScalK StripKernelChoice.ce τ = warpAmpScal τ * rhoCE τ
+FormalResearch/SignUncertainty/FctWarpOuterAmpK.lean:175:39: error: Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression
+  hx
+has type `Real.instPreorder.toLT.1 0 x` which does not have the necessary form.
+FormalResearch/SignUncertainty/FctWarpOuterAmpK.lean:174:75: error: unsolved goals
+K : ℕ → ℝ
+h : SymW (Set.Ioc 0 (1 / 8)) (fun τ => τ ^ (-(1 / 2))) K fun τ => warpAmpScal τ * rhoCE τ
+x : ℝ
+hx : x ∈ Set.Ioc 0 (1 / 8)
+⊢ ?m.112 x hx < ?m.114 x hx
+FormalResearch/SignUncertainty/FctWarpOuterAmpK.lean:174:89: error: Type mismatch
+  this
+has type
+  0 < x
+but is expected to have type
+  ?m.114 x hx ≤ ?m.113 x hx
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLT ↦ 2
+FormalResearch/SignUncertainty/FctWarpOuterAmpK.lean:186:96: error: Type mismatch
+  hx
+has type
+  x ∈ Set.Ioi 0
+but is expected to have type
+  1 / 8 ≤ x
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLT ↦ 2
+  Real.instLE ↦ 2
+'FormalResearch.SignUncertainty.contDiffOn_warpAmpScalK' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+FormalResearch/SignUncertainty/FctWarpOuterAmpK.lean:213:0: error: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'FormalResearch.SignUncertainty.contDiffOn_warpAmpScalK' depends on axioms: [propext, Classical.choice, Quot.sound]
++ info: 'FormalResearch.SignUncertainty.contDiffOn_warpAmpScalK' depends on axioms: [propext,
++  sorryAx,
++  Classical.choice,
++  Quot.sound]
+'FormalResearch.SignUncertainty.warpAmpScalK_symW_Ioc' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+FormalResearch/SignUncertainty/FctWarpOuterAmpK.lean:225:0: error: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'FormalResearch.SignUncertainty.warpAmpScalK_symW_Ioc' depends on axioms: [propext, Classical.choice, Quot.sound]
++ info: 'FormalResearch.SignUncertainty.warpAmpScalK_symW_Ioc' depends on axioms: [propext,
++  sorryAx,
++  Classical.choice,
++  Quot.sound]
+'FormalResearch.SignUncertainty.warpAmpScalK_symW_Ici' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+FormalResearch/SignUncertainty/FctWarpOuterAmpK.lean:229:0: error: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'FormalResearch.SignUncertainty.warpAmpScalK_symW_Ici' depends on axioms: [propext, Classical.choice, Quot.sound]
++ info: 'FormalResearch.SignUncertainty.warpAmpScalK_symW_Ici' depends on axioms: [propext,
++  sorryAx,
++  Classical.choice,
++  Quot.sound]

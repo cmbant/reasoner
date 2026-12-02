@@ -1,0 +1,15 @@
+FormalResearch/SignUncertainty/FctWarpInnerRedK.lean:183:38: warning: Variable name `kind` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _kind
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+FormalResearch/SignUncertainty/FctWarpInnerRedK.lean:533:46: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  ∀ (ε : ℝ), KernelHBounds kind ε
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+FormalResearch/SignUncertainty/FctWarpInnerRedK.lean:533:9: error: Tactic `rcases` failed: `x✝ : ?m.182` is not an inductive datatype
+
+real	0m17.971s
+user	0m17.838s
+sys	0m2.189s

@@ -1,0 +1,4 @@
+FormalResearch/SignUncertainty/FctWarpInnerDerivs.lean 3
+adm_mu_symCls fctWarpI_derivL_at_a1_err fctWarpI_derivAlpha_at_a1_err
+FormalResearch/SignUncertainty/FctWarpInnerDerivsK.lean 3
+adm_mu_symClsK fctWarpI_derivL_at_a1_errK fctWarpI_derivAlpha_at_a1_errK
