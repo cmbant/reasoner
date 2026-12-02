@@ -826,6 +826,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPQFinal
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPRange
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPMacroBound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPMatchData
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPTDecomp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Disc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
