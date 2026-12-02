@@ -29,7 +29,7 @@ namespace FormalResearch.SignUncertainty
 
 open FormalResearch.SignUncertainty.CtBoasWindow
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 theorem hankel_P_lb_regime_of {c ε : ℝ} (hc3 : 3 ≤ c)
     (hF1 : 156000000000 * Real.log c ^ 2 ≤ (c ^ (1 / 3 : ℝ)) ^ 3)
     (hF2 : 8320 * Real.log c ≤ c ^ (1 / 3 : ℝ))
