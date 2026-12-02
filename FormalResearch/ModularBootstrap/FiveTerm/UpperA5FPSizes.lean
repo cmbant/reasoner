@@ -27,6 +27,12 @@ theorem log_div_le {ε : ℝ} (hε : 0 < ε) : ∀ᶠ c : ℝ in atTop, Real.log
   have := (le_abs_self (Real.log c)).trans hc
   simpa [abs_of_pos hc0, mul_comm] using this
 
+theorem log_le_rpow {r : ℝ} (hr : 0 < r) : ∀ᶠ c : ℝ in atTop, Real.log c ≤ c ^ r := by
+  have h := (isLittleO_log_rpow_atTop hr).def one_pos
+  filter_upwards [h, eventually_gt_atTop 0] with c hc hc0
+  have := (le_abs_self (Real.log c)).trans hc
+  simpa [abs_of_pos (Real.rpow_pos_of_pos hc0 r)] using this
+
 theorem rpow_ge {a p M : ℝ} (ha : 0 < a) (hp : 0 < p) : ∀ᶠ c : ℝ in atTop, M ≤ a * c ^ p := by
   have h := (tendsto_rpow_atTop hp).const_mul_atTop ha
   exact h.eventually_ge_atTop M

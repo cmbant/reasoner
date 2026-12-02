@@ -138,6 +138,7 @@ theorem chart_facts (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ �
             |deriv (deriv e) w| ≤ B2 * (lam c / kappaComb) / c) ∧
           (∀ w ∈ Icc (-(1 / 2) : ℝ) W, kappaComb * sigmaHat P c (G (lam c / kappaComb * w)) = w + e w) ∧
           G (lam c / kappaComb * W) = xsplit P c ∧ kappaComb * sigmaHat P c (xsplit P c) = W + e W ∧
+          kappaComb * sigmaHat P c (xsplit P c) ≤ kappaComb * τ0 / (2 * lam c) / 8 ∧
           xiStar - rs ≤ G (lam c / kappaComb * (-(1 / 2))) ∧
           (∀ u ∈ Icc (xiStar - rs) (G (lam c / kappaComb * (-(1 / 2)))), kappaComb * sigmaHat P c u ≤ 0) := by
   obtain ⟨Cψ, hCψ0, hψ0⟩ := UpperE10Disc.psiDelta_zero_uniform
@@ -314,7 +315,12 @@ theorem chart_facts (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ �
     have := hVW (-(1 / 2)) ⟨le_rfl, by linarith only [hW3]⟩
     have h2 := (abs_le.mp ((heb (-(1 / 2)) (by rw [abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith only [hW3])).1.trans he0)).2
     linarith only [this, h2]
-  refine ⟨W, e, hW3, hWlo, hWhi, ?_, ?_, he2, he0, hB1c, heb, hVW, hGsW, hVhi, hlo', hzero_of hlo' hxm hσd hl hneg⟩
+  have hRb : kappaComb * sigmaHat P c hi ≤ kappaComb * τ0 / (2 * lam c) / 8 := by
+    rw [hκσ]
+    have e1 : kappaComb * τ0 / (2 * lam c) / 8 = τ0 / (16 * s) := by rw [hsdef]; field_simp; ring
+    rw [e1, le_div_iff₀ (by positivity)]
+    nlinarith only [hsa, hτs3]
+  refine ⟨W, e, hW3, hWlo, hWhi, ?_, ?_, he2, he0, hB1c, heb, hVW, hGsW, hVhi, hRb, hlo', hzero_of hlo' hxm hσd hl hneg⟩
   · have := add_le_add hsWτ hδW
     linarith only [this]
   · linarith only [hhi5, hτs4]
