@@ -52,8 +52,14 @@ theorem isl_finite_a_of_lower (hL : SpinZLowerBound) :
   obtain ⟨c₀, hc₀⟩ := hCp ε hε
   refine ⟨c₀, fun c hc => ?_⟩
   obtain ⟨hlow, hint, hup, hS4, hG, hmeas⟩ := hc₀ c hc
-  simp only [Set.empty_union] at hG hmeas
-  refine ⟨fun τ hτ hne => ?_, hG, hmeas, hlow.trans hint, hup.trans hS4⟩
+  simp only [Set.empty_union] at hG
+  obtain ⟨m, hm⟩ := hmeas
+  have hmeas' : ∃ meas : SpinCrossingMeasureOn ((c - 1) / 12)
+      (spinConeSlice (spinIntSet ((c - 1) / 12) (1 / 2))
+        (spinCertifiedThr ((c - 1) / 12) (spinIntSet ((c - 1) / 12) (1 / 2)) ∅)),
+      IsSwapInvariantMeasure meas.ν :=
+    ⟨⟨m.ν, by simpa using m.supp, m.finite_laplace, m.crossing⟩, hm⟩
+  refine ⟨fun τ hτ hne => ?_, hG, hmeas', hlow.trans hint, hup.trans hS4⟩
   have hτle : τ ≤ spinCertifiedThr ((c - 1) / 12) (spinIntSet ((c - 1) / 12) (1 / 2)) ∅ :=
     hG.2 ⟨hτ, hne⟩
   have : (c - 1) / 12 + τ ≤ spinDeltaBestReal ((c - 1) / 12)
