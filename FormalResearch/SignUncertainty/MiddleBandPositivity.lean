@@ -57,7 +57,7 @@ structure O6Est (m : ℕ) (R g0 : ℝ) : Prop where
           (-(edgeKappa0 L * ceBeta1 * hbS c ξ + liftEps c / (2 * ceCs))) : ℝ) : ℂ)‖ ≤
       C * ξ⁻¹ * (hbS c ξ ^ (-(3 / 2 : ℝ)) * (liftEps c ^ 2 * hbS c ξ) + c ^ (-(5 / 2 : ℝ)))
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 /-- **`O.6`** (`u1co:O6`) for a one-level seed family with the floor `(e2)`; see the module docstring. -/
 theorem o6_positivity {m : ℕ} (hm : 3 ≤ m) {R g0 : ℝ} (E : O6Est m R g0)
     {δ₁ c₁ c₂ U0 U1 : ℝ} (hδ₁ : 0 < δ₁) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hU0 : 0 ≤ U0) (hU1 : 0 ≤ U1)
