@@ -39,7 +39,7 @@ open FormalResearch.SignUncertainty.FctSym
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 lemma win_deltaS_sym_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4) (h : (FctWarpSolveStmtK kind) K4)
     {Sw : ℝ} (hSw : 1 ≤ Sw) :
     ∃ (C_pt C_lip M_u c₀ : ℝ), 0 ≤ C_pt ∧ 0 ≤ C_lip ∧ 4 ≤ M_u ∧ 15000 ≤ c₀ ∧
