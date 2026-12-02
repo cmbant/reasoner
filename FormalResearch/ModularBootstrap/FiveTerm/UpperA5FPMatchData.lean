@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPMacroBound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPConst
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPRho
 
 /-! # A5 defect: the `fp_matching` constants are `a Q(0)`, `a Q'(0)`
 
@@ -44,5 +45,25 @@ theorem c12_chart {c : ℝ} (hc : 0 < c) {Q Au : ℝ → ℝ}
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPMatchData.c12_chart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms c12_chart
+
+/-- Second-order Taylor bound on `[0,1]` of a `C²` function (the constant is irrelevant to `fp_matching`'s conclusion). -/
+theorem taylor_C2 {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
+    ∃ B : ℝ, ∀ v ∈ Icc (0 : ℝ) 1, |f v - f 0 - deriv f 0 * v| ≤ B * v ^ 2 := by
+  have hf2 : ContDiff ℝ (1 + 1) f := by norm_num; exact hf
+  have hd : ContDiff ℝ 1 (deriv f) := ((contDiff_succ_iff_deriv (n := 1)).mp hf2).2.2
+  have hdd : Continuous (deriv (deriv f)) := by
+    have : ContDiff ℝ (0 + 1) (deriv f) := by norm_num; exact hd
+    exact ((contDiff_succ_iff_deriv (n := 0)).mp this).2.2.continuous
+  obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn hdd.continuousOn
+  refine ⟨M, fun v hv => ?_⟩
+  have := (UpperA5FPRho.taylor_two hf (M := M) (t := v) (fun z hz => by
+    rw [uIcc_of_le hv.1] at hz
+    have := hM z ⟨hz.1, hz.2.trans hv.2⟩
+    rwa [Real.norm_eq_abs] at this)).2
+  exact this
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPMatchData.taylor_C2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms taylor_C2
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPMatchData
