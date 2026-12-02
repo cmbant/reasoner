@@ -13,6 +13,7 @@ public import FormalResearch.SignUncertainty.FctKernelBandStar
 public import FormalResearch.SignUncertainty.FctKernelCEBand
 public import FormalResearch.SignUncertainty.FctDcomp
 public import FormalResearch.SignUncertainty.FctPhysicalBudgetConcrete
+public import FormalResearch.SignUncertainty.FctWinDefsK
 
 /-!
 # IBP reduction and amplitude bounds for `warpRightTailDensity` (`L ≥ π² 100 c^{-2/3}`)
@@ -65,9 +66,16 @@ noncomputable def warpAmpBase (K4 ε c L1 α : ℝ) (τ : ℝ) : ℂ :=
 
 lemma warpAmpBaseK_star (K4 ε c L1 α : ℝ) (τ : ℝ) : warpAmpBaseK .star K4 ε c L1 α τ = warpAmpBase K4 ε c L1 α τ := rfl
 
+/-- Kind-indexed edge amplitude for the `P' R` piece of `warpRightTailDensityK` relative to phase `edgePhi L`. -/
+noncomputable def warpAmpRightK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (R : ℝ → ℂ) (τ : ℝ) : ℂ :=
+  warpAmpBaseK kind K4 ε c L1 α τ * R τ
+
 /-- Edge amplitude for the `P' R` piece of `warpRightTailDensity` relative to phase `edgePhi L`. -/
 noncomputable def warpAmpRight (K4 ε c L1 α : ℝ) (R : ℝ → ℂ) (τ : ℝ) : ℂ :=
   warpAmpBase K4 ε c L1 α τ * R τ
+
+lemma warpAmpRightK_star (K4 ε c L1 α : ℝ) (R : ℝ → ℂ) (τ : ℝ) :
+    warpAmpRightK .star K4 ε c L1 α R τ = warpAmpRight K4 ε c L1 α R τ := rfl
 
 /-- `(fctWarpIntegrandK kind) K4 ε c L1 α τ = exp(I * c * edgePhi L1 τ) * (warpAmpBaseK kind) ... τ`. -/
 lemma fctWarpIntegrand_eq_edgePhiK (kind : StripKernelChoice) (K4 ε c L1 α τ : ℝ) :
@@ -99,26 +107,33 @@ lemma fctWarpIntegrand_eq_edgePhi (K4 ε c L1 α τ : ℝ) :
       Complex.exp (Complex.I * ((c * edgePhi L1 τ : ℝ) : ℂ)) * warpAmpBase K4 ε c L1 α τ :=
   fctWarpIntegrand_eq_edgePhiK StripKernelChoice.star K4 ε c L1 α τ
 
-/-- `mellinK0 c (iτ) ξ * fctWarpA K4 ε c L1 α (iτ) * R τ = exp(I * c * edgePhi L τ) * warpAmpRight ... τ`. -/
-lemma warpAmpRight_eq_integrand (K4 ε c L1 α : ℝ) (R : ℝ → ℂ) {ξ τ : ℝ} (hξ : 0 < ξ) :
-    mellinK0 c ((τ : ℂ) * Complex.I) ξ * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) * R τ =
+/-- Kind-indexed `mellinK0 c (iτ) ξ * fctWarpAK kind K4 ε c L1 α (iτ) * R τ = exp(I * c * edgePhi L τ) * warpAmpRightK ... τ`. -/
+lemma warpAmpRight_eq_integrandK (kind : StripKernelChoice) (K4 ε c L1 α : ℝ) (R : ℝ → ℂ) {ξ τ : ℝ} (hξ : 0 < ξ) :
+    mellinK0 c ((τ : ℂ) * Complex.I) ξ * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) * R τ =
       Complex.exp (Complex.I * ((c * edgePhi (Real.log (π ^ 2 * ξ)) τ : ℝ) : ℂ)) *
-        warpAmpRight K4 ε c L1 α R τ := by
+        warpAmpRightK kind K4 ε c L1 α R τ := by
   have hm := FormalResearch.CohnElkies.mellinK0_imag_eq c ξ τ hξ
   have hexp_eq : Complex.exp (Complex.I * (c : ℂ) * ((Real.log (π ^ 2 * ξ) * τ - π ^ 2 / 36 * τ ^ 3 + CohnElkies.edgeR τ : ℝ) : ℂ)) =
       Complex.exp (Complex.I * ((c * edgePhi (Real.log (π ^ 2 * ξ)) τ : ℝ) : ℂ)) := by
     congr 1; rw [edgePhi_eq_cubic_add_ceHth]; unfold CohnElkies.edgeR; push_cast; ring
-  unfold fctWarpA warpAmpRight warpAmpBase oneSubITauInvSqrt expBinetImag
+  unfold fctWarpAK warpAmpRightK warpAmpBaseK oneSubITauInvSqrt expBinetImag
   rw [hm]
   calc (1 - (τ : ℂ) * Complex.I) ^ (-(1 / 2 : ℂ)) * Complex.exp (FormalResearch.Asymptotics.binetDiff c ((τ : ℂ) * Complex.I)) *
           Complex.exp (Complex.I * (c : ℂ) * ((Real.log (π ^ 2 * ξ) * τ - π ^ 2 / 36 * τ ^ 3 + CohnElkies.edgeR τ : ℝ) : ℂ)) *
         ((stripG ((τ : ℂ) * Complex.I) + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)) *
-          fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) * R τ
+          fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)) * R τ
       = Complex.exp (Complex.I * (c : ℂ) * ((Real.log (π ^ 2 * ξ) * τ - π ^ 2 / 36 * τ ^ 3 + CohnElkies.edgeR τ : ℝ) : ℂ)) *
           ((1 - (τ : ℂ) * Complex.I) ^ (-(1 / 2 : ℂ)) * Complex.exp (FormalResearch.Asymptotics.binetDiff c ((τ : ℂ) * Complex.I)) *
-            (fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) *
+            (fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)) *
             (stripG ((τ : ℂ) * Complex.I) + (L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I)) * R τ) := by ring
     _ = _ := by rw [hexp_eq]
+
+/-- `mellinK0 c (iτ) ξ * fctWarpA K4 ε c L1 α (iτ) * R τ = exp(I * c * edgePhi L τ) * warpAmpRight ... τ`. -/
+lemma warpAmpRight_eq_integrand (K4 ε c L1 α : ℝ) (R : ℝ → ℂ) {ξ τ : ℝ} (hξ : 0 < ξ) :
+    mellinK0 c ((τ : ℂ) * Complex.I) ξ * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) * R τ =
+      Complex.exp (Complex.I * ((c * edgePhi (Real.log (π ^ 2 * ξ)) τ : ℝ) : ℂ)) *
+        warpAmpRight K4 ε c L1 α R τ :=
+  warpAmpRight_eq_integrandK .star K4 ε c L1 α R hξ
 
 /-- `C¹` cusp bounds on `Ioi 0` for `warpAmpBase`:
 `‖warpAmpBase‖ ≤ C τ^{-1/2} (1+τ)^{12} e^{-πτ}`, `‖deriv warpAmpBase‖ ≤ C τ^{-3/2} (1+τ)^{13} e^{-πτ}`. -/
@@ -405,16 +420,20 @@ lemma warpAmpBase_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
           C * τ ^ (-(3 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) :=
   warpAmpBase_boundsK StripKernelChoice.star hK4 h
 
-lemma warpAmpRight_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      ContDiffOn ℝ 1 (warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c)) (Ioi 0) ∧
+lemma warpAmpRight_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, kindEps kind ε → c₀ ≤ c →
+      ContDiffOn ℝ 1 (warpAmpRightK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)
+        (fctRightTailK kind h ε c)) (Ioi 0) ∧
       ∀ {τ : ℝ}, 0 < τ →
-        ‖warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c) τ‖ ≤
+        ‖warpAmpRightK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)
+          (fctRightTailK kind h ε c) τ‖ ≤
           C * c⁻¹ * τ ^ (1 / 2 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) ∧
-        ‖deriv (warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c)) τ‖ ≤
+        ‖deriv (warpAmpRightK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)
+          (fctRightTailK kind h ε c)) τ‖ ≤
           C * c⁻¹ * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by
-  obtain ⟨CB, c0B, hCB0, hc0B, hB⟩ := warpAmpBase_bounds hK4 h
-  obtain ⟨CR, c0R, hCR0, _, hRT⟩ := fctRightTail_bounds hK4 h
+  obtain ⟨CB, c0B, hCB0, hc0B, hB⟩ := warpAmpBase_boundsK kind hK4 h
+  obtain ⟨CR, c0R, hCR0, _, hRT⟩ := fctRightTail_boundsK kind hK4 h
   refine ⟨2 * CB * CR, max c0B c0R, by positivity, hc0B.trans (le_max_left _ _), fun {ε c} hε hc => ?_⟩
   obtain ⟨hB_cd, hB_bd⟩ := hB hε ((le_max_left _ _).trans hc)
   obtain ⟨hR_cd, hR_bd⟩ := hRT ε c hε ((le_max_right _ _).trans hc)
@@ -432,35 +451,56 @@ lemma warpAmpRight_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) 
   have hexp0 : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
   have h12_13 : (1 + τ) ^ 12 ≤ (1 + τ) ^ 13 := pow_le_pow_right₀ (by linarith) (by norm_num)
   refine ⟨?_, ?_⟩
-  · dsimp only [warpAmpRight]
+  · dsimp only [warpAmpRightK]
     rw [norm_mul]
     calc _ ≤ (CB * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 12 * Real.exp (-(π * τ))) * (CR * c⁻¹ * τ) :=
           mul_le_mul hB0 hR0 (norm_nonneg _) (by positivity)
       _ = CB * CR * c⁻¹ * (τ ^ (-(1 / 2 : ℝ)) * τ) * (1 + τ) ^ 12 * Real.exp (-(π * τ)) := by ring
       _ ≤ 2 * CB * CR * c⁻¹ * τ ^ (1 / 2 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by
           rw [hτ_12]; gcongr; linarith
-  · have hda : DifferentiableAt ℝ (warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)) τ :=
+  · have hda : DifferentiableAt ℝ (warpAmpBaseK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)) τ :=
       (hB_cd.differentiableOn (by simp)).differentiableAt (isOpen_Ioi.mem_nhds hτ)
-    have hdr : DifferentiableAt ℝ (fctRightTail h ε c) τ := hR_cd.differentiable (by norm_num) τ
+    have hdr : DifferentiableAt ℝ (fctRightTailK kind h ε c) τ := hR_cd.differentiable (by norm_num) τ
     have hder := (hda.hasDerivAt.mul hdr.hasDerivAt).deriv
-    change ‖deriv (warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) * fctRightTail h ε c) τ‖ ≤ _
+    change ‖deriv (warpAmpBaseK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) *
+      fctRightTailK kind h ε c) τ‖ ≤ _
     rw [hder]
-    have ht1 : ‖deriv (warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c)) τ‖ * ‖fctRightTail h ε c τ‖ ≤
+    have ht1 : ‖deriv (warpAmpBaseK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c)) τ‖ *
+        ‖fctRightTailK kind h ε c τ‖ ≤
         CB * CR * c⁻¹ * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by
       calc _ ≤ (CB * τ ^ (-(3 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) * (CR * c⁻¹ * τ) :=
             mul_le_mul hB1 hR0 (norm_nonneg _) (by positivity)
         _ = CB * CR * c⁻¹ * (τ ^ (-(3 / 2 : ℝ)) * τ) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by ring
         _ = _ := by rw [hτ_32]
-    have ht2 : ‖warpAmpBase K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) τ‖ * ‖deriv (fctRightTail h ε c) τ‖ ≤
+    have ht2 : ‖warpAmpBaseK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) τ‖ *
+        ‖deriv (fctRightTailK kind h ε c) τ‖ ≤
         CB * CR * c⁻¹ * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by
       calc _ ≤ (CB * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 12 * Real.exp (-(π * τ))) * (CR * c⁻¹) :=
             mul_le_mul hB0 hR1 (norm_nonneg _) (by positivity)
         _ = CB * CR * c⁻¹ * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 12 * Real.exp (-(π * τ)) := by ring
         _ ≤ CB * CR * c⁻¹ * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by gcongr
-    calc ‖deriv _ τ * fctRightTail h ε c τ + warpAmpBase _ _ _ _ _ τ * deriv (fctRightTail h ε c) τ‖
-        ≤ ‖deriv _ τ‖ * ‖fctRightTail h ε c τ‖ + ‖warpAmpBase _ _ _ _ _ τ‖ * ‖deriv (fctRightTail h ε c) τ‖ :=
+    calc ‖deriv _ τ * fctRightTailK kind h ε c τ + warpAmpBaseK kind _ _ _ _ _ τ * deriv (fctRightTailK kind h ε c) τ‖
+        ≤ ‖deriv _ τ‖ * ‖fctRightTailK kind h ε c τ‖ +
+            ‖warpAmpBaseK kind _ _ _ _ _ τ‖ * ‖deriv (fctRightTailK kind h ε c) τ‖ :=
           (norm_add_le _ _).trans (by rw [norm_mul, norm_mul])
       _ ≤ _ := by linarith
+
+lemma warpAmpRight_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ContDiffOn ℝ 1 (warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c)) (Ioi 0) ∧
+      ∀ {τ : ℝ}, 0 < τ →
+        ‖warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c) τ‖ ≤
+          C * c⁻¹ * τ ^ (1 / 2 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) ∧
+        ‖deriv (warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c)) τ‖ ≤
+          C * c⁻¹ * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by
+  obtain ⟨C, c₀, hC, hc₀, H⟩ := warpAmpRight_boundsK StripKernelChoice.star hK4 h
+  refine ⟨C, c₀, hC, hc₀, fun {ε c} hε hc => ?_⟩
+  have heq : warpAmpRight K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c) =
+      warpAmpRightK StripKernelChoice.star K4 ε c (fctWarpL1K StripKernelChoice.star h ε c)
+        (fctWarpAlphaK StripKernelChoice.star h ε c) (fctRightTailK StripKernelChoice.star h ε c) :=
+    funext fun τ => (warpAmpRightK_star K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) (fctRightTail h ε c) τ).symm
+  rw [heq]
+  exact H hε hc
 
 private lemma integrableOn_rpow_poly13_exp (s : ℝ) (hs : -1 < s) (cM : ℝ) :
     ∃ M : ℝ, 0 ≤ M ∧
@@ -635,23 +675,197 @@ private lemma right_ibp_limit {P g : ℝ → ℂ} {ω : ℝ} (hω : ω ≠ 0)
     exact hibp_R R hR
   exact tendsto_nhds_unique (hLHS_lim.congr' h_ev) hRHS_lim
 
-/-- Integrability, `O(c^{-1/2})` `L^1`-norm, derivative, and decay bounds for `warpP`. -/
-lemma warpP_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ CP c₀ : ℝ, 0 ≤ CP ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
-      let L1 := fctWarpL1 h ε c
-      let α := fctWarpAlpha h ε c
-      IntegrableOn (fctWarpIntegrand K4 ε c L1 α) (Ioi 0) ∧
-      IntegrableOn (warpP K4 ε c L1 α) (Ioi 0) ∧
-      (∫ τ in Ioi (0 : ℝ), ‖warpP K4 ε c L1 α τ‖) ≤ CP * c ^ (-(1 / 2 : ℝ)) ∧
-      (∀ {τ : ℝ}, 0 < τ → ‖warpP K4 ε c L1 α τ‖ ≤ CP) ∧
-      (∀ {τ : ℝ}, 1 ≤ τ → ‖warpP K4 ε c L1 α τ‖ ≤ CP * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))) ∧
-      (∀ {τ : ℝ}, 0 < τ → HasDerivAt (warpP K4 ε c L1 α) (Complex.I * fctWarpIntegrand K4 ε c L1 α τ) τ) ∧
-      Tendsto (warpP K4 ε c L1 α) (𝓝[>] 0) (𝓝 0) ∧
-      Tendsto (warpP K4 ε c L1 α) atTop (𝓝 0) := by
-  obtain ⟨Ms, c0Ps, hMs0, _, hPsi_s⟩ := fctPsi_imag_small_bound hK4 h
-  obtain ⟨Mlg, c0lg, hMlg0, _, hPsi_lg⟩ := fctPsi_imag_large_bound hK4 h
-  have hτD_pos : 0 < (FctCompD.fct_comp_D_part1 FctCompD.StripKernelChoice.star).choose :=
-    (FctCompD.fct_comp_D_part1 FctCompD.StripKernelChoice.star).choose_spec.1
+/-- Helper: integrability and `L¹` bound for a continuous function on `(0, ∞)` obeying the two-regime
+small-`τ` and large-`τ` bounds of `warpPAtK`. -/
+private lemma warpP_L1_dom {f : ℝ → ℂ} {Ms Mlg M10_int c : ℝ}
+    (hMs0 : 0 ≤ Ms) (hMlg0 : 0 ≤ Mlg) (hM10 : 0 ≤ M10_int) (hc1 : 1 ≤ c)
+    (h10_int : IntegrableOn (fun τ : ℝ => (1 : ℝ) * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) (Ioi 0))
+    (h10_le : ∫ τ in Ioi (0 : ℝ), (1 : ℝ) * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) ≤ |(1 : ℝ)| * M10_int)
+    (hf_cont : ContinuousOn f (Ioi 0))
+    (hf_sm : ∀ {τ : ℝ}, 0 < τ → τ ≤ c ^ (-(1 / 3 : ℝ)) → ‖f τ‖ ≤ Ms * τ ^ (1 / 2 : ℝ))
+    (hf_lg : ∀ {τ : ℝ}, c ^ (-(1 / 3 : ℝ)) < τ →
+      ‖f τ‖ ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ))) :
+    IntegrableOn f (Ioi 0) ∧
+      (∫ τ in Ioi (0 : ℝ), ‖f τ‖) ≤ (Ms + 2048 * Mlg + M10_int * Mlg) * c ^ (-(1 / 2 : ℝ)) := by
+  have hcpos : 0 < c := by linarith
+  set r : ℝ := c ^ (-(1 / 3 : ℝ))
+  have hr_pos : 0 < r := Real.rpow_pos_of_pos hcpos _
+  have hr_le1 : r ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
+  let g_dom : ℝ → ℝ := fun τ =>
+    (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ +
+    (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ +
+    (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ
+  have hg1 : IntegrableOn (fun _ : ℝ => Ms * r ^ (1 / 2 : ℝ)) (Ioc 0 r) :=
+    integrableOn_const (hs := measure_Ioc_lt_top.ne)
+  have hg2 : IntegrableOn (fun t : ℝ => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) (Ioc r 1) := by
+    have hpow : IntegrableOn (fun t : ℝ => t ^ (-(5 / 2 : ℝ))) (Ioc r 1) := by
+      refine (ContinuousOn.integrableOn_Icc (ContinuousOn.rpow_const continuousOn_id fun t ht =>
+        Or.inl (lt_of_lt_of_le hr_pos ht.1).ne')).mono_set Ioc_subset_Icc_self
+    exact hpow.const_mul (Mlg * c⁻¹ * 2 ^ 10)
+  have hg3 : IntegrableOn (fun t : ℝ => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) (Ioi 1) :=
+    MeasureTheory.IntegrableOn.congr_fun
+      (((integrable_pow_mul_exp_neg_pi 10).integrableOn (s := Ioi (1 : ℝ))).const_mul (Mlg * c⁻¹))
+      (fun t (ht : 1 < t) => by rw [abs_of_pos (by linarith only [ht])]; ring) measurableSet_Ioi
+  have h1i : IntegrableOn (fun τ => (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ) (Ioi 0) :=
+    (hg1.integrable_indicator measurableSet_Ioc).integrableOn
+  have h2i : IntegrableOn (fun τ => (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ) (Ioi 0) :=
+    (hg2.integrable_indicator measurableSet_Ioc).integrableOn
+  have h3i : IntegrableOn (fun τ => (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ) (Ioi 0) :=
+    (hg3.integrable_indicator measurableSet_Ioi).integrableOn
+  have hg_dom_int : IntegrableOn g_dom (Ioi 0) := (h1i.add h2i).add h3i
+  have hf_dom : ∀ τ ∈ Ioi (0 : ℝ), ‖f τ‖ ≤ g_dom τ := fun τ (hτ : 0 < τ) => by
+    dsimp only [g_dom]
+    by_cases h1 : τ ≤ r
+    · have hm : τ ∈ Ioc 0 r := ⟨hτ, h1⟩
+      have hnot2 : τ ∉ Ioc r 1 := fun h => not_lt_of_ge h1 h.1
+      have hnot3 : τ ∉ Ioi 1 := fun h => not_lt_of_ge (h1.trans hr_le1) h
+      simp only [Set.indicator_of_mem hm, Set.indicator_of_notMem hnot2, Set.indicator_of_notMem hnot3, add_zero]
+      exact (hf_sm hτ h1).trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hτ.le h1 (by norm_num)) hMs0)
+    · have hrlt : r < τ := lt_of_not_ge h1
+      by_cases h2 : τ ≤ 1
+      · have hm : τ ∈ Ioc r 1 := ⟨hrlt, h2⟩
+        have hnot1 : τ ∉ Ioc 0 r := fun h => h1 h.2
+        have hnot3 : τ ∉ Ioi 1 := fun h => not_lt_of_ge h2 h
+        simp only [Set.indicator_of_notMem hnot1, Set.indicator_of_mem hm, Set.indicator_of_notMem hnot3, zero_add, add_zero]
+        have h1τ : (1 + τ) ^ 10 ≤ 2 ^ 10 := pow_le_pow_left₀ (by linarith only [hτ]) (by linarith only [h2]) 10
+        have hexp : Real.exp (-(π * τ)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith only [Real.pi_pos, hτ])
+        calc ‖f τ‖ ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := hf_lg hrlt
+          _ ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * 2 ^ 10 * 1 := by gcongr
+          _ = Mlg * c⁻¹ * 2 ^ 10 * τ ^ (-(5 / 2 : ℝ)) := by ring
+      · have h1lt : 1 < τ := lt_of_not_ge h2
+        have hnot1 : τ ∉ Ioc 0 r := fun h => not_lt_of_ge (h.2.trans hr_le1) h1lt
+        have hnot2 : τ ∉ Ioc r 1 := fun h => h2 h.2
+        have hm3 : τ ∈ Ioi (1 : ℝ) := h1lt
+        simp only [Set.indicator_of_notMem hnot1, Set.indicator_of_notMem hnot2,
+          Set.indicator_of_mem hm3, zero_add]
+        have htp : τ ^ (-(5 / 2 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos h1lt.le (by norm_num)
+        have hexp0 : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
+        have h1p : 0 ≤ (1 + τ) ^ 10 := pow_nonneg (by linarith only [h1lt]) 10
+        have hc_inv0 : 0 ≤ c⁻¹ := inv_nonneg.mpr hcpos.le
+        calc ‖f τ‖ ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := hf_lg hrlt
+          _ ≤ Mlg * c⁻¹ * 1 * (1 + τ) ^ 10 * Real.exp (-(π * τ)) :=
+              mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_right
+                  (mul_le_mul_of_nonneg_left htp (mul_nonneg hMlg0 hc_inv0)) h1p) hexp0
+          _ = Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := by ring
+  have hf_int : IntegrableOn f (Ioi 0) :=
+    hg_dom_int.mono' (hf_cont.aestronglyMeasurable measurableSet_Ioi)
+      (ae_restrict_of_forall_mem measurableSet_Ioi fun τ hτ => hf_dom τ hτ)
+  refine ⟨hf_int, ?_⟩
+  have h1 := setIntegral_mono_on hf_int.norm hg_dom_int measurableSet_Ioi fun τ hτ => hf_dom τ hτ
+  have hi1 : ∫ τ in Ioi (0 : ℝ), (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ =
+      Ms * c ^ (-(1 / 2 : ℝ)) := by
+    rw [MeasureTheory.setIntegral_indicator measurableSet_Ioc,
+      Set.inter_eq_self_of_subset_right (show Ioc 0 r ⊆ Ioi 0 from fun _ h => h.1),
+      setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hr_pos.le, sub_zero]
+    have hrr : r * r ^ (1 / 2 : ℝ) = c ^ (-(1 / 2 : ℝ)) := by
+      dsimp only [r]
+      conv_lhs => arg 1; rw [← Real.rpow_one (c ^ (-(1 / 3 : ℝ)))]
+      rw [← Real.rpow_add hr_pos, ← Real.rpow_mul hcpos.le]; congr 1; norm_num
+    calc r * (Ms * r ^ (1 / 2 : ℝ)) = Ms * (r * r ^ (1 / 2 : ℝ)) := by ring
+      _ = Ms * c ^ (-(1 / 2 : ℝ)) := by rw [hrr]
+  have hi2 : ∫ τ in Ioi (0 : ℝ), (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ ≤
+      2048 * Mlg * c ^ (-(1 / 2 : ℝ)) := by
+    rw [MeasureTheory.setIntegral_indicator measurableSet_Ioc,
+      Set.inter_eq_self_of_subset_right (show Ioc r 1 ⊆ Ioi 0 from fun _ h => hr_pos.trans h.1),
+      ← intervalIntegral.integral_of_le hr_le1, intervalIntegral.integral_const_mul]
+    have hnot0 : (0 : ℝ) ∉ uIcc r 1 := by
+      rw [uIcc_of_le hr_le1]; exact fun h => (hr_pos.trans_le h.1).false
+    have hint := _root_.integral_rpow (a := r) (b := 1) (r := -(5 / 2 : ℝ)) (Or.inr ⟨by norm_num, hnot0⟩)
+    rw [hint, Real.one_rpow]
+    have hr32 : r ^ (-(5 / 2 : ℝ) + 1) = c ^ (1 / 2 : ℝ) := by
+      dsimp only [r]; rw [← Real.rpow_mul hcpos.le]; congr 1; norm_num
+    rw [hr32]
+    have hval : (1 - c ^ (1 / 2 : ℝ)) / (-(5 / 2 : ℝ) + 1) ≤ (2 / 3 : ℝ) * c ^ (1 / 2 : ℝ) := by
+      have hEq : (1 - c ^ (1 / 2 : ℝ)) / (-(5 / 2 : ℝ) + 1) = (2 / 3 : ℝ) * c ^ (1 / 2 : ℝ) - 2 / 3 := by ring
+      linarith only [hEq]
+    have hcc : c⁻¹ * c ^ (1 / 2 : ℝ) = c ^ (-(1 / 2 : ℝ)) := by
+      rw [← Real.rpow_neg_one c, ← Real.rpow_add hcpos]; congr 1; norm_num
+    calc Mlg * c⁻¹ * 2 ^ 10 * ((1 - c ^ (1 / 2 : ℝ)) / (-(5 / 2 : ℝ) + 1))
+        ≤ Mlg * c⁻¹ * 2 ^ 10 * ((2 / 3 : ℝ) * c ^ (1 / 2 : ℝ)) := by gcongr
+      _ = (2 / 3 : ℝ) * 2 ^ 10 * Mlg * (c⁻¹ * c ^ (1 / 2 : ℝ)) := by ring
+      _ ≤ 2048 * Mlg * c ^ (-(1 / 2 : ℝ)) := by rw [hcc]; gcongr; norm_num
+  have hi3 : ∫ τ in Ioi (0 : ℝ), (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ ≤
+      M10_int * Mlg * c ^ (-(1 / 2 : ℝ)) := by
+    rw [MeasureTheory.setIntegral_indicator measurableSet_Ioi,
+      Set.inter_eq_self_of_subset_right (Ioi_subset_Ioi zero_le_one)]
+    have hdom0 : ∫ τ in Ioi (1 : ℝ), Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ)) ≤
+        ∫ τ in Ioi (0 : ℝ), (Mlg * c⁻¹) * (1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by
+      calc ∫ τ in Ioi (1 : ℝ), Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))
+          ≤ ∫ τ in Ioi (1 : ℝ), (Mlg * c⁻¹) * (1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by
+            refine setIntegral_mono_on hg3 ((h10_int.mono_set (Ioi_subset_Ioi zero_le_one)).const_mul (Mlg * c⁻¹))
+              measurableSet_Ioi fun τ (hτ : 1 < τ) => ?_
+            have hexp0 : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
+            have h13 : (1 + τ) ^ 10 ≤ (1 + τ) ^ 13 := pow_le_pow_right₀ (by linarith only [hτ]) (by norm_num)
+            rw [Real.rpow_zero]
+            calc Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))
+                ≤ Mlg * c⁻¹ * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by gcongr
+              _ = (Mlg * c⁻¹) * (1 * 1 * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by ring
+        _ ≤ ∫ τ in Ioi (0 : ℝ), (Mlg * c⁻¹) * (1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by
+            refine setIntegral_mono_set (h10_int.const_mul (Mlg * c⁻¹))
+              (ae_restrict_of_forall_mem measurableSet_Ioi fun τ (hτ : 0 < τ) => ?_)
+              (Eventually.of_forall (Ioi_subset_Ioi zero_le_one))
+            have hτ0 : 0 ≤ τ ^ (0 : ℝ) := Real.rpow_nonneg hτ.le _
+            have h1τ : 0 ≤ (1 + τ) ^ 13 := pow_nonneg (by linarith only [hτ]) 13
+            have hexp : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
+            exact mul_nonneg (mul_nonneg hMlg0 (inv_nonneg.mpr hcpos.le))
+              (mul_nonneg (mul_nonneg (mul_nonneg zero_le_one hτ0) h1τ) hexp)
+    have hc_12 : c⁻¹ ≤ c ^ (-(1 / 2 : ℝ)) := by
+      rw [← Real.rpow_neg_one c]
+      exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
+    calc ∫ τ in Ioi (1 : ℝ), Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))
+        ≤ ∫ τ in Ioi (0 : ℝ), (Mlg * c⁻¹) * (1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := hdom0
+      _ = (Mlg * c⁻¹) * ∫ τ in Ioi (0 : ℝ), 1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) :=
+          MeasureTheory.integral_const_mul _ _
+      _ ≤ (Mlg * c⁻¹) * (|(1 : ℝ)| * M10_int) := by gcongr
+      _ = M10_int * Mlg * c⁻¹ := by norm_num; ring
+      _ ≤ M10_int * Mlg * c ^ (-(1 / 2 : ℝ)) := by gcongr
+  have hsum : ∫ τ in Ioi (0 : ℝ), g_dom τ =
+      (∫ τ in Ioi (0 : ℝ), (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ) +
+      (∫ τ in Ioi (0 : ℝ), (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ) +
+      (∫ τ in Ioi (0 : ℝ), (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ) := by
+    have hb : ∫ τ in Ioi (0 : ℝ), g_dom τ =
+        (∫ τ in Ioi (0 : ℝ),
+          ((Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ +
+           (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ)) +
+        (∫ τ in Ioi (0 : ℝ), (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ) :=
+      integral_add (h1i.add h2i) h3i
+    have ha : (∫ τ in Ioi (0 : ℝ),
+          ((Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ +
+           (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ)) =
+        (∫ τ in Ioi (0 : ℝ), (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ) +
+        (∫ τ in Ioi (0 : ℝ), (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ) :=
+      integral_add h1i h2i
+    rw [hb, ha]
+  calc ∫ τ in Ioi (0 : ℝ), ‖f τ‖
+      ≤ ∫ τ in Ioi (0 : ℝ), g_dom τ := h1
+    _ = _ := hsum
+    _ ≤ Ms * c ^ (-(1 / 2 : ℝ)) + 2048 * Mlg * c ^ (-(1 / 2 : ℝ)) + M10_int * Mlg * c ^ (-(1 / 2 : ℝ)) := by
+        linarith only [hi1, hi2, hi3]
+    _ = (Ms + 2048 * Mlg + M10_int * Mlg) * c ^ (-(1 / 2 : ℝ)) := by ring
+
+/-- Kind-indexed `P(τ) = K₀(iτ, ξ₁) Ψ_c^{(kind)}(iτ)`; star case is `warpP` definitionally. -/
+noncomputable def warpPAtK (kind : StripKernelChoice) (K4 ε c L1 α τ : ℝ) : ℂ :=
+  mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)
+
+/-- Kind-indexed integrability, `O(c^{-1/2})` `L^1`-norm, derivative, and decay bounds for `warpPAtK`. -/
+lemma warpP_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) :
+    ∃ CP c₀ : ℝ, 0 ≤ CP ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, kindEps kind ε → c₀ ≤ c →
+      let L1 := fctWarpL1K kind h ε c
+      let α := fctWarpAlphaK kind h ε c
+      IntegrableOn (fctWarpIntegrandK kind K4 ε c L1 α) (Ioi 0) ∧
+      IntegrableOn (warpPAtK kind K4 ε c L1 α) (Ioi 0) ∧
+      (∫ τ in Ioi (0 : ℝ), ‖warpPAtK kind K4 ε c L1 α τ‖) ≤ CP * c ^ (-(1 / 2 : ℝ)) ∧
+      (∀ {τ : ℝ}, 0 < τ → ‖warpPAtK kind K4 ε c L1 α τ‖ ≤ CP) ∧
+      (∀ {τ : ℝ}, 1 ≤ τ → ‖warpPAtK kind K4 ε c L1 α τ‖ ≤ CP * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))) ∧
+      (∀ {τ : ℝ}, 0 < τ → HasDerivAt (warpPAtK kind K4 ε c L1 α) (Complex.I * fctWarpIntegrandK kind K4 ε c L1 α τ) τ) ∧
+      Tendsto (warpPAtK kind K4 ε c L1 α) (𝓝[>] 0) (𝓝 0) ∧
+      Tendsto (warpPAtK kind K4 ε c L1 α) atTop (𝓝 0) := by
+  obtain ⟨Ms, c0Ps, hMs0, _, hPsi_s⟩ := fctPsi_imag_small_boundK kind hK4 h
+  obtain ⟨Mlg, c0lg, hMlg0, _, hPsi_lg⟩ := fctPsi_imag_large_boundK kind hK4 h
+  have hτD_pos : 0 < (FctCompD.fct_comp_D_part1 kind).choose :=
+    (FctCompD.fct_comp_D_part1 kind).choose_spec.1
   obtain ⟨cτ, hcτ⟩ := eventually_atTop.mp
     ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 4)).eventually (Iic_mem_nhds hτD_pos))
   set c0W := h.choose_spec.choose
@@ -685,86 +899,86 @@ lemma warpP_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
   have hc32 : (32 : ℝ) ^ 4 ≤ c := (le_max_right _ _).trans ((le_max_right _ _).trans hc)
   have hcpos : 0 < c := by linarith only [hc32]
   have hc1 : 1 ≤ c := by linarith only [hc32]
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
+  set L1 := fctWarpL1K kind h ε c
+  set α := fctWarpAlphaK kind h ε c
   set r : ℝ := c ^ (-(1 / 3 : ℝ))
   have hr_pos : 0 < r := Real.rpow_pos_of_pos hcpos _
   have hr_le1 : r ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
-  have hpair := fctWarpPair_spec h hε hcW
-  have hzero_int : IntegrableOn (fctWarpIntegrand K4 ε c L1 α) (Ioi 0) := hpair.2.1
-  have hzero_eq : ∫ τ in Ioi (0 : ℝ), fctWarpIntegrand K4 ε c L1 α τ = 0 := by
-    have hI0 : Complex.I * ∫ τ in Ioi (0 : ℝ), fctWarpIntegrand K4 ε c L1 α τ = 0 := hpair.2.2
+  have hpair := fctWarpPairK_spec kind h hε hcW
+  have hzero_int : IntegrableOn (fctWarpIntegrandK kind K4 ε c L1 α) (Ioi 0) := hpair.2.1
+  have hzero_eq : ∫ τ in Ioi (0 : ℝ), fctWarpIntegrandK kind K4 ε c L1 α τ = 0 := by
+    have hI0 : Complex.I * ∫ τ in Ioi (0 : ℝ), fctWarpIntegrandK kind K4 ε c L1 α τ = 0 := hpair.2.2
     exact (mul_eq_zero.mp hI0).resolve_left Complex.I_ne_zero
-  have hI_cont : ContinuousOn (fctWarpIntegrand K4 ε c L1 α) (Ioi 0) :=
-    fctWarpIntegrand_continuousOn hK4 hcpos (hcτ c hcTau)
+  have hI_cont : ContinuousOn (fctWarpIntegrandK kind K4 ε c L1 α) (Ioi 0) :=
+    fctWarpIntegrand_continuousOnK kind hK4 hcpos (hcτ c hcTau)
   have hP_hasDeriv : ∀ {τ : ℝ}, 0 < τ →
-      HasDerivAt (warpP K4 ε c L1 α) (Complex.I * fctWarpIntegrand K4 ε c L1 α τ) τ := fun {τ} hτ => by
+      HasDerivAt (warpPAtK kind K4 ε c L1 α) (Complex.I * fctWarpIntegrandK kind K4 ε c L1 α τ) τ := fun {τ} hτ => by
     have ha0 : 0 < τ / 2 := half_pos hτ
-    have hInt0 : IntervalIntegrable (fctWarpIntegrand K4 ε c L1 α) volume 0 (τ / 2) :=
+    have hInt0 : IntervalIntegrable (fctWarpIntegrandK kind K4 ε c L1 α) volume 0 (τ / 2) :=
       (intervalIntegrable_iff_integrableOn_Ioc_of_le ha0.le).mpr (hzero_int.mono_set fun _ ht => ht.1)
-    let C0 := ∫ t in (0 : ℝ)..(τ / 2), fctWarpIntegrand K4 ε c L1 α t
-    have hP_eq_int : ∀ {t : ℝ}, 0 < t → warpP K4 ε c L1 α t = Complex.I * ∫ s in (0 : ℝ)..t, fctWarpIntegrand K4 ε c L1 α s := by
+    let C0 := ∫ t in (0 : ℝ)..(τ / 2), fctWarpIntegrandK kind K4 ε c L1 α t
+    have hP_eq_int : ∀ {t : ℝ}, 0 < t → warpPAtK kind K4 ε c L1 α t = Complex.I * ∫ s in (0 : ℝ)..t, fctWarpIntegrandK kind K4 ε c L1 α s := by
       intro t ht
-      unfold warpP fctPsi
+      unfold warpPAtK fctPsiK
       have hne := mellinK0_ne_zero c (by simp : ((t : ℂ) * Complex.I).re < 1) (fctXi1 L1)
       rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul]
       have hcomp := intervalIntegral.integral_comp_mul_right
-        (fun s : ℝ => fctWarpIntegrand K4 ε c L1 α s) ht.ne' (a := (0 : ℝ)) (b := (1 : ℝ))
+        (fun s : ℝ => fctWarpIntegrandK kind K4 ε c L1 α s) ht.ne' (a := (0 : ℝ)) (b := (1 : ℝ))
       simp only [zero_mul, one_mul] at hcomp
       have hint_eq : (∫ s in (0 : ℝ)..1, mellinK0 c ((s : ℂ) * ((t : ℂ) * Complex.I)) (fctXi1 L1) *
-          fctWarpA K4 ε c L1 α ((s : ℂ) * ((t : ℂ) * Complex.I))) =
-          ∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * t) := by
+          fctWarpAK kind K4 ε c L1 α ((s : ℂ) * ((t : ℂ) * Complex.I))) =
+          ∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * t) := by
         refine intervalIntegral.integral_congr fun s _ => ?_
-        unfold fctWarpIntegrand
+        unfold fctWarpIntegrandK
         rw [show (s : ℂ) * ((t : ℂ) * Complex.I) = ((s * t : ℝ) : ℂ) * Complex.I by push_cast; ring]
-      rw [hint_eq, show ((t : ℂ) * Complex.I) * ∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * t) =
-          Complex.I * ((t : ℝ) • ∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * t)) by
+      rw [hint_eq, show ((t : ℂ) * Complex.I) * ∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * t) =
+          Complex.I * ((t : ℝ) • ∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * t)) by
         rw [Complex.real_smul]; ring, hcomp, smul_smul, mul_inv_cancel₀ ht.ne', one_smul]
-    have hloc : (fun t => Complex.I * (C0 + ∫ s in (τ / 2)..t, fctWarpIntegrand K4 ε c L1 α s)) =ᶠ[𝓝 τ]
-        warpP K4 ε c L1 α := by
+    have hloc : (fun t => Complex.I * (C0 + ∫ s in (τ / 2)..t, fctWarpIntegrandK kind K4 ε c L1 α s)) =ᶠ[𝓝 τ]
+        warpPAtK kind K4 ε c L1 α := by
       filter_upwards [eventually_gt_nhds (by linarith : τ / 2 < τ)] with t ht
-      have ht_i0 : IntervalIntegrable (fctWarpIntegrand K4 ε c L1 α) volume (τ / 2) t :=
+      have ht_i0 : IntervalIntegrable (fctWarpIntegrandK kind K4 ε c L1 α) volume (τ / 2) t :=
         (intervalIntegrable_iff_integrableOn_Ioc_of_le ht.le).mpr
           (hzero_int.mono_set (fun u hu => lt_trans ha0 hu.1))
       rw [hP_eq_int (by linarith : 0 < t), ← intervalIntegral.integral_add_adjacent_intervals hInt0 ht_i0]
-    have hInt_τ : IntervalIntegrable (fctWarpIntegrand K4 ε c L1 α) volume (τ / 2) τ :=
+    have hInt_τ : IntervalIntegrable (fctWarpIntegrandK kind K4 ε c L1 α) volume (τ / 2) τ :=
       (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mpr
         (hzero_int.mono_set (fun u hu => lt_trans ha0 hu.1))
     have hderiv_int := intervalIntegral.integral_hasDerivAt_right hInt_τ
       ⟨Ioi 0, isOpen_Ioi.mem_nhds hτ, hI_cont.aestronglyMeasurable measurableSet_Ioi⟩
       ((hI_cont τ hτ).continuousAt (isOpen_Ioi.mem_nhds hτ))
     exact ((hderiv_int.const_add C0).const_mul Complex.I).congr_of_eventuallyEq hloc.symm
-  have hP_cont : ContinuousOn (warpP K4 ε c L1 α) (Ioi 0) := fun τ hτ =>
+  have hP_cont : ContinuousOn (warpPAtK kind K4 ε c L1 α) (Ioi 0) := fun τ hτ =>
     (hP_hasDeriv hτ).continuousAt.continuousWithinAt
   have hPs := hPsi_s ε c (fctXi1 L1) hε hcPs (fctXi1_pos L1)
   have hPlg := hPsi_lg ε c (fctXi1 L1) hε hclg (fctXi1_pos L1)
-  have hP_sm : ∀ {τ : ℝ}, 0 < τ → τ ≤ r → ‖warpP K4 ε c L1 α τ‖ ≤ Ms * τ ^ (1 / 2 : ℝ) := by
+  have hP_sm : ∀ {τ : ℝ}, 0 < τ → τ ≤ r → ‖warpPAtK kind K4 ε c L1 α τ‖ ≤ Ms * τ ^ (1 / 2 : ℝ) := by
     intro τ hτ hτr
     have hbd := hPs τ hτ.ne' (by rwa [abs_of_pos hτ])
     have hnorm : ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) *
-        ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ = c * ‖warpP K4 ε c L1 α τ‖ := by
-      unfold warpP
-      rw [show mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
-          (c : ℂ) * (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)) by ring,
+        ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ = c * ‖warpPAtK kind K4 ε c L1 α τ‖ := by
+      unfold warpPAtK
+      rw [show mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
+          (c : ℂ) * (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)) by ring,
         norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hcpos]
     rw [hnorm, abs_of_pos hτ] at hbd
     exact le_of_mul_le_mul_left (by linarith [hbd]) hcpos
   have hP_lg : ∀ {τ : ℝ}, r < τ →
-      ‖warpP K4 ε c L1 α τ‖ ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := by
+      ‖warpPAtK kind K4 ε c L1 α τ‖ ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := by
     intro τ hτr
     have hτ : 0 < τ := hr_pos.trans hτr
     have hbd := hPlg τ hτ.ne'
     have hnorm : ‖mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) *
-        ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ = c * ‖warpP K4 ε c L1 α τ‖ := by
-      unfold warpP
-      rw [show mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
-          (c : ℂ) * (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I)) by ring,
+        ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ = c * ‖warpPAtK kind K4 ε c L1 α τ‖ := by
+      unfold warpPAtK
+      rw [show mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)) =
+          (c : ℂ) * (mellinK0 c ((τ : ℂ) * Complex.I) (fctXi1 L1) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I)) by ring,
         norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hcpos]
     rw [hnorm, abs_of_pos hτ] at hbd
     have hdiv := div_le_div_of_nonneg_right hbd hcpos.le
     rw [mul_div_cancel_left₀ _ hcpos.ne'] at hdiv
     exact hdiv.trans_eq (by ring)
-  have hP_ge1 : ∀ {τ : ℝ}, 1 ≤ τ → ‖warpP K4 ε c L1 α τ‖ ≤ CP * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := by
+  have hP_ge1 : ∀ {τ : ℝ}, 1 ≤ τ → ‖warpPAtK kind K4 ε c L1 α τ‖ ≤ CP * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := by
     intro τ hτ1
     have hc_gt1 : (1 : ℝ) < c := by linarith only [hc32]
     have hr_lt1 : r < 1 := Real.rpow_lt_one_of_one_lt_of_neg hc_gt1 (by norm_num)
@@ -777,7 +991,7 @@ lemma warpP_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
       dsimp only [CP]; linarith only [hMs0, hMlg0, h10p, h10i]
     have h1p : 0 ≤ (1 + τ) ^ 10 := pow_nonneg (by linarith only [hτ1]) 10
     have hc_inv0 : 0 ≤ c⁻¹ := inv_nonneg.mpr hcpos.le
-    calc ‖warpP K4 ε c L1 α τ‖
+    calc ‖warpPAtK kind K4 ε c L1 α τ‖
         ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := hP_lg hlt
       _ ≤ Mlg * c⁻¹ * 1 * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := by gcongr
       _ = Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := by ring
@@ -785,13 +999,13 @@ lemma warpP_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
           mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_right
               (mul_le_mul_of_nonneg_right hMC hc_inv0) h1p) hexp0
-  have hP_bd : ∀ {τ : ℝ}, 0 < τ → ‖warpP K4 ε c L1 α τ‖ ≤ CP := fun {τ} hτ => by
+  have hP_bd : ∀ {τ : ℝ}, 0 < τ → ‖warpPAtK kind K4 ε c L1 α τ‖ ≤ CP := fun {τ} hτ => by
     have h10p : 0 ≤ M10_pt * Mlg := mul_nonneg hM10_pt0 hMlg0
     have h10i : 0 ≤ M10_int * Mlg := mul_nonneg (by positivity) hMlg0
     by_cases hτr : τ ≤ r
     · have hrp : τ ^ (1 / 2 : ℝ) ≤ 1 := Real.rpow_le_one hτ.le (hτr.trans hr_le1) (by norm_num)
       have hMs_le : Ms ≤ CP := by dsimp only [CP]; linarith only [hMlg0, h10p, h10i]
-      calc ‖warpP K4 ε c L1 α τ‖ ≤ Ms * τ ^ (1 / 2 : ℝ) := hP_sm hτ hτr
+      calc ‖warpPAtK kind K4 ε c L1 α τ‖ ≤ Ms * τ ^ (1 / 2 : ℝ) := hP_sm hτ hτr
         _ ≤ Ms * 1 := by gcongr
         _ = Ms := mul_one _
         _ ≤ CP := hMs_le
@@ -809,7 +1023,7 @@ lemma warpP_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
         have h210 : Mlg * 2 ^ 10 ≤ CP := by
           have h2p10 : (2 : ℝ) ^ 10 = 1024 := by norm_num
           rw [h2p10]; dsimp only [CP]; linarith only [hMs0, hMlg0, h10p, h10i]
-        calc ‖warpP K4 ε c L1 α τ‖
+        calc ‖warpPAtK kind K4 ε c L1 α τ‖
             ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := hP_lg hlt
           _ ≤ Mlg * c⁻¹ * c ^ (5 / 6 : ℝ) * 2 ^ 10 * 1 := by gcongr
           _ = Mlg * 2 ^ 10 * (c⁻¹ * c ^ (5 / 6 : ℝ)) := by ring
@@ -820,7 +1034,7 @@ lemma warpP_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
         have hexp0 : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
         have hM10_le : Mlg * M10_pt ≤ CP := by
           rw [mul_comm Mlg M10_pt]; dsimp only [CP]; linarith only [hMs0, hMlg0, h10i]
-        calc ‖warpP K4 ε c L1 α τ‖
+        calc ‖warpPAtK kind K4 ε c L1 α τ‖
             ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := hP_lg hlt
           _ ≤ Mlg * 1 * 1 * ((1 + τ) ^ 10 * Real.exp (-(π * τ))) := by
               have hinv1 : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
@@ -831,167 +1045,14 @@ lemma warpP_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
           _ ≤ Mlg * 1 * 1 * M10_pt := by gcongr; exact hM10_pt τ hτ.le
           _ = Mlg * M10_pt := by ring
           _ ≤ CP := hM10_le
-  -- Dominate `warpP` by 3-piece integrable majorant on `Ioi 0`
-  let g_dom : ℝ → ℝ := fun τ =>
-    (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ +
-    (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ +
-    (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ
-  have hg1 : IntegrableOn (fun _ : ℝ => Ms * r ^ (1 / 2 : ℝ)) (Ioc 0 r) :=
-    integrableOn_const (hs := measure_Ioc_lt_top.ne)
-  have hg2 : IntegrableOn (fun t : ℝ => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) (Ioc r 1) := by
-    have hpow : IntegrableOn (fun t : ℝ => t ^ (-(5 / 2 : ℝ))) (Ioc r 1) := by
-      refine (ContinuousOn.integrableOn_Icc (ContinuousOn.rpow_const continuousOn_id fun t ht =>
-        Or.inl (lt_of_lt_of_le hr_pos ht.1).ne')).mono_set Ioc_subset_Icc_self
-    exact hpow.const_mul (Mlg * c⁻¹ * 2 ^ 10)
-  have hg3 : IntegrableOn (fun t : ℝ => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) (Ioi 1) :=
-    MeasureTheory.IntegrableOn.congr_fun
-      (((integrable_pow_mul_exp_neg_pi 10).integrableOn (s := Ioi (1 : ℝ))).const_mul (Mlg * c⁻¹))
-      (fun t (ht : 1 < t) => by rw [abs_of_pos (by linarith only [ht])]; ring) measurableSet_Ioi
-  have h1i : IntegrableOn (fun τ => (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ) (Ioi 0) :=
-    (hg1.integrable_indicator measurableSet_Ioc).integrableOn
-  have h2i : IntegrableOn (fun τ => (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ) (Ioi 0) :=
-    (hg2.integrable_indicator measurableSet_Ioc).integrableOn
-  have h3i : IntegrableOn (fun τ => (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ) (Ioi 0) :=
-    (hg3.integrable_indicator measurableSet_Ioi).integrableOn
-  have hg_dom_int : IntegrableOn g_dom (Ioi 0) := (h1i.add h2i).add h3i
-  have hP_dom : ∀ τ ∈ Ioi (0 : ℝ), ‖warpP K4 ε c L1 α τ‖ ≤ g_dom τ := fun τ (hτ : 0 < τ) => by
-    dsimp only [g_dom]
-    by_cases h1 : τ ≤ r
-    · have hm : τ ∈ Ioc 0 r := ⟨hτ, h1⟩
-      have hnot2 : τ ∉ Ioc r 1 := fun h => not_lt_of_ge h1 h.1
-      have hnot3 : τ ∉ Ioi 1 := fun h => not_lt_of_ge (h1.trans hr_le1) h
-      simp only [Set.indicator_of_mem hm, Set.indicator_of_notMem hnot2, Set.indicator_of_notMem hnot3, add_zero]
-      exact (hP_sm hτ h1).trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hτ.le h1 (by norm_num)) hMs0)
-    · have hrlt : r < τ := lt_of_not_ge h1
-      by_cases h2 : τ ≤ 1
-      · have hm : τ ∈ Ioc r 1 := ⟨hrlt, h2⟩
-        have hnot1 : τ ∉ Ioc 0 r := fun h => h1 h.2
-        have hnot3 : τ ∉ Ioi 1 := fun h => not_lt_of_ge h2 h
-        simp only [Set.indicator_of_notMem hnot1, Set.indicator_of_mem hm, Set.indicator_of_notMem hnot3, zero_add, add_zero]
-        have h1τ : (1 + τ) ^ 10 ≤ 2 ^ 10 := pow_le_pow_left₀ (by linarith only [hτ]) (by linarith only [h2]) 10
-        have hexp : Real.exp (-(π * τ)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith only [Real.pi_pos, hτ])
-        calc ‖warpP K4 ε c L1 α τ‖
-            ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := hP_lg hrlt
-          _ ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * 2 ^ 10 * 1 := by gcongr
-          _ = Mlg * c⁻¹ * 2 ^ 10 * τ ^ (-(5 / 2 : ℝ)) := by ring
-      · have h1lt : 1 < τ := lt_of_not_ge h2
-        have hnot1 : τ ∉ Ioc 0 r := fun h => not_lt_of_ge (h.2.trans hr_le1) h1lt
-        have hnot2 : τ ∉ Ioc r 1 := fun h => h2 h.2
-        have hm3 : τ ∈ Ioi (1 : ℝ) := h1lt
-        simp only [Set.indicator_of_notMem hnot1, Set.indicator_of_notMem hnot2,
-          Set.indicator_of_mem hm3, zero_add]
-        have htp : τ ^ (-(5 / 2 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos h1lt.le (by norm_num)
-        have hexp0 : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
-        have h1p : 0 ≤ (1 + τ) ^ 10 := pow_nonneg (by linarith only [h1lt]) 10
-        have hc_inv0 : 0 ≤ c⁻¹ := inv_nonneg.mpr hcpos.le
-        calc ‖warpP K4 ε c L1 α τ‖
-            ≤ Mlg * c⁻¹ * τ ^ (-(5 / 2 : ℝ)) * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := hP_lg hrlt
-          _ ≤ Mlg * c⁻¹ * 1 * (1 + τ) ^ 10 * Real.exp (-(π * τ)) :=
-              mul_le_mul_of_nonneg_right
-                (mul_le_mul_of_nonneg_right
-                  (mul_le_mul_of_nonneg_left htp (mul_nonneg hMlg0 hc_inv0)) h1p) hexp0
-          _ = Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ)) := by ring
-  have hP_int : IntegrableOn (warpP K4 ε c L1 α) (Ioi 0) :=
-    hg_dom_int.mono' (hP_cont.aestronglyMeasurable measurableSet_Ioi)
-      (ae_restrict_of_forall_mem measurableSet_Ioi fun τ hτ => hP_dom τ hτ)
-  have hP_L1_le : (∫ τ in Ioi (0 : ℝ), ‖warpP K4 ε c L1 α τ‖) ≤ CP * c ^ (-(1 / 2 : ℝ)) := by
-    have h1 := setIntegral_mono_on hP_int.norm hg_dom_int measurableSet_Ioi fun τ hτ => hP_dom τ hτ
-    have hi1 : ∫ τ in Ioi (0 : ℝ), (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ =
-        Ms * c ^ (-(1 / 2 : ℝ)) := by
-      rw [MeasureTheory.setIntegral_indicator measurableSet_Ioc,
-        Set.inter_eq_self_of_subset_right (show Ioc 0 r ⊆ Ioi 0 from fun _ h => h.1),
-        setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hr_pos.le, sub_zero]
-      have hrr : r * r ^ (1 / 2 : ℝ) = c ^ (-(1 / 2 : ℝ)) := by
-        dsimp only [r]
-        conv_lhs => arg 1; rw [← Real.rpow_one (c ^ (-(1 / 3 : ℝ)))]
-        rw [← Real.rpow_add hr_pos, ← Real.rpow_mul hcpos.le]; congr 1; norm_num
-      calc r * (Ms * r ^ (1 / 2 : ℝ)) = Ms * (r * r ^ (1 / 2 : ℝ)) := by ring
-        _ = Ms * c ^ (-(1 / 2 : ℝ)) := by rw [hrr]
-    have hi2 : ∫ τ in Ioi (0 : ℝ), (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ ≤
-        2 ^ 11 * Mlg * c ^ (-(1 / 2 : ℝ)) := by
-      rw [MeasureTheory.setIntegral_indicator measurableSet_Ioc,
-        Set.inter_eq_self_of_subset_right (show Ioc r 1 ⊆ Ioi 0 from fun _ h => hr_pos.trans h.1),
-        ← intervalIntegral.integral_of_le hr_le1, intervalIntegral.integral_const_mul]
-      have hnot0 : (0 : ℝ) ∉ uIcc r 1 := by
-        rw [uIcc_of_le hr_le1]; exact fun h => (hr_pos.trans_le h.1).false
-      have hint := _root_.integral_rpow (a := r) (b := 1) (r := -(5 / 2 : ℝ)) (Or.inr ⟨by norm_num, hnot0⟩)
-      rw [hint, Real.one_rpow]
-      have hr32 : r ^ (-(5 / 2 : ℝ) + 1) = c ^ (1 / 2 : ℝ) := by
-        dsimp only [r]; rw [← Real.rpow_mul hcpos.le]; congr 1; norm_num
-      rw [hr32]
-      have hval : (1 - c ^ (1 / 2 : ℝ)) / (-(5 / 2 : ℝ) + 1) ≤ (2 / 3 : ℝ) * c ^ (1 / 2 : ℝ) := by
-        have hEq : (1 - c ^ (1 / 2 : ℝ)) / (-(5 / 2 : ℝ) + 1) = (2 / 3 : ℝ) * c ^ (1 / 2 : ℝ) - 2 / 3 := by ring
-        linarith only [hEq]
-      have hcc : c⁻¹ * c ^ (1 / 2 : ℝ) = c ^ (-(1 / 2 : ℝ)) := by
-        rw [← Real.rpow_neg_one c, ← Real.rpow_add hcpos]; congr 1; norm_num
-      calc Mlg * c⁻¹ * 2 ^ 10 * ((1 - c ^ (1 / 2 : ℝ)) / (-(5 / 2 : ℝ) + 1))
-          ≤ Mlg * c⁻¹ * 2 ^ 10 * ((2 / 3 : ℝ) * c ^ (1 / 2 : ℝ)) := by gcongr
-        _ = (2 / 3 : ℝ) * 2 ^ 10 * Mlg * (c⁻¹ * c ^ (1 / 2 : ℝ)) := by ring
-        _ ≤ 2 ^ 11 * Mlg * c ^ (-(1 / 2 : ℝ)) := by rw [hcc]; gcongr; norm_num
-    have hi3 : ∫ τ in Ioi (0 : ℝ), (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ ≤
-        M10_int * Mlg * c ^ (-(1 / 2 : ℝ)) := by
-      rw [MeasureTheory.setIntegral_indicator measurableSet_Ioi,
-        Set.inter_eq_self_of_subset_right (Ioi_subset_Ioi zero_le_one)]
-      have hdom0 : ∫ τ in Ioi (1 : ℝ), Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ)) ≤
-          ∫ τ in Ioi (0 : ℝ), (Mlg * c⁻¹) * (1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by
-        calc ∫ τ in Ioi (1 : ℝ), Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))
-            ≤ ∫ τ in Ioi (1 : ℝ), (Mlg * c⁻¹) * (1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by
-              refine setIntegral_mono_on hg3 ((h10_int.mono_set (Ioi_subset_Ioi zero_le_one)).const_mul (Mlg * c⁻¹))
-                measurableSet_Ioi fun τ (hτ : 1 < τ) => ?_
-              have hexp0 : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
-              have h13 : (1 + τ) ^ 10 ≤ (1 + τ) ^ 13 := pow_le_pow_right₀ (by linarith only [hτ]) (by norm_num)
-              rw [Real.rpow_zero]
-              calc Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))
-                  ≤ Mlg * c⁻¹ * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := by gcongr
-                _ = (Mlg * c⁻¹) * (1 * 1 * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by ring
-          _ ≤ ∫ τ in Ioi (0 : ℝ), (Mlg * c⁻¹) * (1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by
-              refine setIntegral_mono_set (h10_int.const_mul (Mlg * c⁻¹))
-                (ae_restrict_of_forall_mem measurableSet_Ioi fun τ (hτ : 0 < τ) => ?_)
-                (Eventually.of_forall (Ioi_subset_Ioi zero_le_one))
-              have hτ0 : 0 ≤ τ ^ (0 : ℝ) := Real.rpow_nonneg hτ.le _
-              have h1τ : 0 ≤ (1 + τ) ^ 13 := pow_nonneg (by linarith only [hτ]) 13
-              have hexp : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
-              exact mul_nonneg (mul_nonneg hMlg0 (inv_nonneg.mpr hcpos.le))
-                (mul_nonneg (mul_nonneg (mul_nonneg zero_le_one hτ0) h1τ) hexp)
-      have hc_12 : c⁻¹ ≤ c ^ (-(1 / 2 : ℝ)) := by
-        rw [← Real.rpow_neg_one c]
-        exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
-      calc ∫ τ in Ioi (1 : ℝ), Mlg * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))
-          ≤ ∫ τ in Ioi (0 : ℝ), (Mlg * c⁻¹) * (1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := hdom0
-        _ = (Mlg * c⁻¹) * ∫ τ in Ioi (0 : ℝ), 1 * τ ^ (0 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) :=
-            MeasureTheory.integral_const_mul _ _
-        _ ≤ (Mlg * c⁻¹) * (|1| * M10_int) := by gcongr
-        _ = M10_int * Mlg * c⁻¹ := by norm_num; ring
-        _ ≤ M10_int * Mlg * c ^ (-(1 / 2 : ℝ)) := by gcongr
-    have hsum : ∫ τ in Ioi (0 : ℝ), g_dom τ =
-        (∫ τ in Ioi (0 : ℝ), (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ) +
-        (∫ τ in Ioi (0 : ℝ), (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ) +
-        (∫ τ in Ioi (0 : ℝ), (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ) := by
-      have ha : ∫ τ in Ioi (0 : ℝ),
-          ((Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ +
-            (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ) =
-          (∫ τ in Ioi (0 : ℝ), (Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ) +
-          (∫ τ in Ioi (0 : ℝ), (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ) :=
-        integral_add h1i h2i
-      have hb : ∫ τ in Ioi (0 : ℝ), g_dom τ =
-          (∫ τ in Ioi (0 : ℝ),
-            ((Ioc 0 r).indicator (fun _ => Ms * r ^ (1 / 2 : ℝ)) τ +
-              (Ioc r 1).indicator (fun t => Mlg * c⁻¹ * 2 ^ 10 * t ^ (-(5 / 2 : ℝ))) τ)) +
-          (∫ τ in Ioi (0 : ℝ), (Ioi 1).indicator (fun t => Mlg * c⁻¹ * (1 + t) ^ 10 * Real.exp (-(π * t))) τ) :=
-        integral_add (h1i.add h2i) h3i
-      rw [hb, ha]
+  -- Dominate `warpPAtK` by 3-piece integrable majorant on `Ioi 0`
+  obtain ⟨hP_int, hP_L1_raw⟩ := warpP_L1_dom hMs0 hMlg0 (by positivity) hc1 h10_int h10_le hP_cont hP_sm hP_lg
+  have hP_L1_le : (∫ τ in Ioi (0 : ℝ), ‖warpPAtK kind K4 ε c L1 α τ‖) ≤ CP * c ^ (-(1 / 2 : ℝ)) := by
     have hMC_L1 : Ms + 2048 * Mlg + M10_int * Mlg ≤ CP := by
       have h10p : 0 ≤ M10_pt * Mlg := mul_nonneg hM10_pt0 hMlg0
       dsimp only [CP]; linarith only [h10p]
-    have hc12nn : 0 ≤ c ^ (-(1 / 2 : ℝ)) := by positivity
-    calc ∫ τ in Ioi (0 : ℝ), ‖warpP K4 ε c L1 α τ‖
-        ≤ ∫ τ in Ioi (0 : ℝ), g_dom τ := h1
-      _ = _ := hsum
-      _ ≤ Ms * c ^ (-(1 / 2 : ℝ)) + 2 ^ 11 * Mlg * c ^ (-(1 / 2 : ℝ)) + M10_int * Mlg * c ^ (-(1 / 2 : ℝ)) := by
-          linarith only [hi1, hi2, hi3]
-      _ = (Ms + 2048 * Mlg + M10_int * Mlg) * c ^ (-(1 / 2 : ℝ)) := by norm_num; ring
-      _ ≤ CP * c ^ (-(1 / 2 : ℝ)) := mul_le_mul_of_nonneg_right hMC_L1 hc12nn
-  have hP_lim0 : Tendsto (warpP K4 ε c L1 α) (𝓝[>] 0) (𝓝 0) := by
+    exact hP_L1_raw.trans (mul_le_mul_of_nonneg_right hMC_L1 (by positivity))
+  have hP_lim0 : Tendsto (warpPAtK kind K4 ε c L1 α) (𝓝[>] 0) (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]
     have hsq : Tendsto (fun τ : ℝ => Ms * τ ^ (1 / 2 : ℝ)) (𝓝[>] 0) (𝓝 0) := by
       have h0 : Tendsto (fun τ : ℝ => τ ^ (1 / 2 : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 ((0 : ℝ) ^ (1 / 2 : ℝ))) :=
@@ -1002,32 +1063,89 @@ lemma warpP_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
       (Eventually.of_forall fun _ => norm_nonneg _) ?_
     filter_upwards [Ioc_mem_nhdsGT hr_pos] with τ hτ
     exact hP_sm hτ.1 hτ.2
-  have hP_limTop : Tendsto (warpP K4 ε c L1 α) atTop (𝓝 0) := by
-    have hint_lim : Tendsto (fun τ : ℝ => ∫ t in (0 : ℝ)..τ, fctWarpIntegrand K4 ε c L1 α t) atTop
-        (𝓝 (∫ t in Ioi (0 : ℝ), fctWarpIntegrand K4 ε c L1 α t)) :=
+  have hP_limTop : Tendsto (warpPAtK kind K4 ε c L1 α) atTop (𝓝 0) := by
+    have hint_lim : Tendsto (fun τ : ℝ => ∫ t in (0 : ℝ)..τ, fctWarpIntegrandK kind K4 ε c L1 α t) atTop
+        (𝓝 (∫ t in Ioi (0 : ℝ), fctWarpIntegrandK kind K4 ε c L1 α t)) :=
       intervalIntegral_tendsto_integral_Ioi 0 hzero_int tendsto_id
     rw [hzero_eq] at hint_lim
     have hmul := hint_lim.const_mul Complex.I
     rw [mul_zero] at hmul
     refine hmul.congr' ?_
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with τ (hτ : 0 < τ)
-    unfold warpP fctPsi
+    unfold warpPAtK fctPsiK
     have hne := mellinK0_ne_zero c (by simp : ((τ : ℂ) * Complex.I).re < 1) (fctXi1 L1)
     rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul]
     have hcomp := intervalIntegral.integral_comp_mul_right
-      (fun s : ℝ => fctWarpIntegrand K4 ε c L1 α s) hτ.ne' (a := (0 : ℝ)) (b := (1 : ℝ))
+      (fun s : ℝ => fctWarpIntegrandK kind K4 ε c L1 α s) hτ.ne' (a := (0 : ℝ)) (b := (1 : ℝ))
     simp only [zero_mul, one_mul] at hcomp
     have hint_eq : (∫ s in (0 : ℝ)..1, mellinK0 c ((s : ℂ) * ((τ : ℂ) * Complex.I)) (fctXi1 L1) *
-        fctWarpA K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))) =
-        ∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * τ) := by
+        fctWarpAK kind K4 ε c L1 α ((s : ℂ) * ((τ : ℂ) * Complex.I))) =
+        ∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * τ) := by
       refine intervalIntegral.integral_congr fun s _ => ?_
-      unfold fctWarpIntegrand
+      unfold fctWarpIntegrandK
       rw [show (s : ℂ) * ((τ : ℂ) * Complex.I) = ((s * τ : ℝ) : ℂ) * Complex.I by push_cast; ring]
-    rw [hint_eq, show ((τ : ℂ) * Complex.I) * ∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * τ) =
-        Complex.I * ((τ : ℝ) • ∫ s in (0 : ℝ)..1, fctWarpIntegrand K4 ε c L1 α (s * τ)) by
+    rw [hint_eq, show ((τ : ℂ) * Complex.I) * ∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * τ) =
+        Complex.I * ((τ : ℝ) • ∫ s in (0 : ℝ)..1, fctWarpIntegrandK kind K4 ε c L1 α (s * τ)) by
       rw [Complex.real_smul]; ring, hcomp, smul_smul, mul_inv_cancel₀ hτ.ne', one_smul]
   exact ⟨hzero_int, hP_int, hP_L1_le, fun {τ} hτ => hP_bd hτ, fun {τ} hτ => hP_ge1 hτ,
     fun {τ} hτ => hP_hasDeriv hτ, hP_lim0, hP_limTop⟩
+
+/-- Integrability, `O(c^{-1/2})` `L^1`-norm, derivative, and decay bounds for `warpP`. -/
+lemma warpP_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ CP c₀ : ℝ, 0 ≤ CP ∧ 32 ^ 4 ≤ c₀ ∧ ∀ {ε c : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      let L1 := fctWarpL1 h ε c
+      let α := fctWarpAlpha h ε c
+      IntegrableOn (fctWarpIntegrand K4 ε c L1 α) (Ioi 0) ∧
+      IntegrableOn (warpP K4 ε c L1 α) (Ioi 0) ∧
+      (∫ τ in Ioi (0 : ℝ), ‖warpP K4 ε c L1 α τ‖) ≤ CP * c ^ (-(1 / 2 : ℝ)) ∧
+      (∀ {τ : ℝ}, 0 < τ → ‖warpP K4 ε c L1 α τ‖ ≤ CP) ∧
+      (∀ {τ : ℝ}, 1 ≤ τ → ‖warpP K4 ε c L1 α τ‖ ≤ CP * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))) ∧
+      (∀ {τ : ℝ}, 0 < τ → HasDerivAt (warpP K4 ε c L1 α) (Complex.I * fctWarpIntegrand K4 ε c L1 α τ) τ) ∧
+      Tendsto (warpP K4 ε c L1 α) (𝓝[>] 0) (𝓝 0) ∧
+      Tendsto (warpP K4 ε c L1 α) atTop (𝓝 0) :=
+  warpP_boundsK StripKernelChoice.star hK4 h
+
+/-- Conjugate symmetry of `q_λ(1 - iτ)/q_λ(1) - 1` for `c ≥ 1`. -/
+private lemma qLamTail_conj {c : ℝ} (hc : 1 ≤ c) (τ : ℝ) :
+    qLam c (1 - ((-τ : ℝ) : ℂ) * Complex.I) / qLam c 1 - 1 =
+      starRingEnd ℂ (qLam c (1 - (τ : ℂ) * Complex.I) / qLam c 1 - 1) := by
+  have hFconj : QLamAux.F c (-τ) = starRingEnd ℂ (QLamAux.F c τ) := by
+    unfold QLamAux.F QLamAux.D
+    simp
+  have hFre : (QLamAux.F c τ).im ≠ 0 ∨ 0 < (QLamAux.F c τ).re :=
+    Or.inr (by linarith [QLamAux.F_re_ge hc τ])
+  have harg : (QLamAux.F c τ).arg ≠ π := by
+    intro h
+    have hre := Complex.arg_eq_pi_iff.mp h
+    linarith [QLamAux.F_re_ge hc τ, hre.1]
+  have hgconj : QLamAux.g c (-τ) = starRingEnd ℂ (QLamAux.g c τ) := by
+    rw [QLamAux.g_eq hc (-τ), QLamAux.g_eq hc τ, hFconj, Complex.log_conj (QLamAux.F c τ) harg,
+      ← Complex.exp_conj]
+    congr 1
+    rw [map_mul, map_div₀, map_one, map_ofNat]
+  have hq1 : starRingEnd ℂ (qLam c 1) = qLam c 1 := by
+    rw [QLamAux.qLam_one hc, Complex.conj_ofReal]
+  change QLamAux.g c (-τ) / qLam c 1 - 1 = starRingEnd ℂ (QLamAux.g c τ / qLam c 1 - 1)
+  rw [hgconj, map_sub, map_div₀, map_one, hq1]
+
+/-- Kind-indexed first term (`P' R`) after 1-step IBP of `warpRightTailDensityK`, carrying `n_c = R(1)/N_c`. -/
+noncomputable def warpRightTailTerm1K (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4)
+    (ε c ξ : ℝ) : ℝ :=
+  fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) *
+    ((c ^ (1 / 3 : ℝ) / π) *
+      (∫ τ in Ioi (0 : ℝ), mellinK0 c ((τ : ℂ) * Complex.I) ξ *
+        fctWarpAK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) *
+        fctRightTailK kind h ε c τ).re)
+
+/-- Kind-indexed second term (`P R'`) after 1-step IBP of `warpRightTailDensityK`, carrying `n_c = R(1)/N_c`. -/
+noncomputable def warpRightTailTerm2K (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4)
+    (ε c ξ : ℝ) : ℝ :=
+  -(fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) *
+    ((c ^ (1 / 3 : ℝ) / π) *
+      (Complex.I * ∫ τ in Ioi (0 : ℝ),
+        Complex.exp (Complex.I * ((c * (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c) * τ : ℝ) : ℂ)) *
+          warpPAtK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) τ *
+          deriv (fctRightTailK kind h ε c) τ).re))
 
 /-- First term (`P' R`) after 1-step IBP of `warpRightTailDensity`. -/
 noncomputable def warpRightTailTerm1 {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c ξ : ℝ) : ℝ :=
@@ -1046,29 +1164,40 @@ noncomputable def warpRightTailTerm2 {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c 
           warpP K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) τ *
           deriv (fctRightTail h ε c) τ).re))
 
-/-- 1-step IBP splitting of `warpRightTailDensity` for `L = log(π² ξ) ≠ L₁`:
-`warpRightTailDensity h ε c ξ = warpRightTailTerm1 h ε c ξ + warpRightTailTerm2 h ε c ξ`. -/
-lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
-    ∃ c₀ : ℝ, 32 ^ 4 ≤ c₀ ∧ ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
-      Real.log (π ^ 2 * ξ) ≠ fctWarpL1 h ε c →
+lemma warpRightTailTerm1K_star {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c ξ : ℝ) :
+    warpRightTailTerm1K .star h ε c ξ = warpRightTailTerm1 h ε c ξ := by
+  unfold warpRightTailTerm1K warpRightTailTerm1
+  rw [fctNinvK_star]; rfl
+
+lemma warpRightTailTerm2K_star {K4 : ℝ} (h : FctWarpSolveStmt K4) (ε c ξ : ℝ) :
+    warpRightTailTerm2K .star h ε c ξ = warpRightTailTerm2 h ε c ξ := by
+  unfold warpRightTailTerm2K warpRightTailTerm2
+  rw [fctNinvK_star]; rfl
+
+/-- Kind-indexed 1-step IBP splitting of `warpRightTailDensityK` for `L = log(π² ξ) ≠ L₁`:
+`warpRightTailDensityK kind h ε c ξ = warpRightTailTerm1K kind h ε c ξ + warpRightTailTerm2K kind h ε c ξ`. -/
+lemma warpRightTail_first_ibpK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) :
+    ∃ c₀ : ℝ, 32 ^ 4 ≤ c₀ ∧ ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
+      Real.log (π ^ 2 * ξ) ≠ fctWarpL1K kind h ε c →
       IntegrableOn (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-          fctWarpA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) *
-          fctRightTail h ε c τ) (Ioi 0) ∧
-      IntegrableOn (fun τ : ℝ => Complex.exp (Complex.I * ((c * (Real.log (π ^ 2 * ξ) - fctWarpL1 h ε c) * τ : ℝ) : ℂ)) *
-          warpP K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) τ *
-          deriv (fctRightTail h ε c) τ) (Ioi 0) ∧
-      warpRightTailDensity h ε c ξ = warpRightTailTerm1 h ε c ξ + warpRightTailTerm2 h ε c ξ := by
-  obtain ⟨c0N, _, hNc⟩ := fctNcC_eq_fctNc hK4 h
-  obtain ⟨CR, c0R, hCR0, _, hRT⟩ := fctRightTail_bounds hK4 h
-  obtain ⟨CP, c0P, hCP0, hc0P, hP_main⟩ := warpP_bounds hK4 h
-  obtain ⟨CWR, c0WR, hCWR0, hc0WR, hWR⟩ := warpAmpRight_bounds hK4 h
-  obtain ⟨c0s, _, hSetup⟩ := fctSplitting_setup hK4 (fctDescent_uncond hK4 h)
-  obtain ⟨c0C, hConj⟩ := fctPhiHat_conj hK4 (fctDescent_uncond hK4 h)
-  obtain ⟨Ms, c0Ps, hMs0, _, hPsi_s⟩ := fctPsi_imag_small_bound hK4 h
-  obtain ⟨Mlg, c0lg, hMlg0, _, hPsi_lg⟩ := fctPsi_imag_large_bound hK4 h
-  obtain ⟨c0C2, hC2⟩ := fctPhiHat_left_c2 hK4 (fctDescent_uncond hK4 h)
-  obtain ⟨ML, c0L, _, _, hLT⟩ := fctLeftTail_deriv_bounds hK4 h
-  obtain ⟨MD, c0D, _, _, hDHG⟩ := dcomp_ctHG_EJ hK4 h
+          fctWarpAK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) *
+          fctRightTailK kind h ε c τ) (Ioi 0) ∧
+      IntegrableOn (fun τ : ℝ => Complex.exp (Complex.I * ((c * (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c) * τ : ℝ) : ℂ)) *
+          warpPAtK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) τ *
+          deriv (fctRightTailK kind h ε c) τ) (Ioi 0) ∧
+      warpRightTailDensityK kind h ε c ξ = warpRightTailTerm1K kind h ε c ξ + warpRightTailTerm2K kind h ε c ξ := by
+  obtain ⟨c0N, _, hNc⟩ := fctNcK_facts kind hK4 h
+  obtain ⟨CR, c0R, hCR0, _, hRT⟩ := fctRightTail_boundsK kind hK4 h
+  obtain ⟨CP, c0P, hCP0, hc0P, hP_main⟩ := warpP_boundsK kind hK4 h
+  obtain ⟨CWR, c0WR, hCWR0, hc0WR, hWR⟩ := warpAmpRight_boundsK kind hK4 h
+  obtain ⟨c0s, _, hSetup⟩ := fctSplitting_setupK kind hK4 (fctDescent_uncondK kind hK4 h)
+  obtain ⟨c0C, hConj⟩ := fctPhiHat_conjK kind hK4 (fctDescent_uncondK kind hK4 h)
+  obtain ⟨Ms, c0Ps, hMs0, _, hPsi_s⟩ := fctPsi_imag_small_boundK kind hK4 h
+  obtain ⟨Mlg, c0lg, hMlg0, _, hPsi_lg⟩ := fctPsi_imag_large_boundK kind hK4 h
+  obtain ⟨c0C2, hC2⟩ := fctPhiHat_left_c2K kind hK4 h (fctDescent_uncondK kind hK4 h)
+  obtain ⟨ML, c0L, _, _, hLT⟩ := fctLeftTail_deriv_boundsK kind hK4 h
+  obtain ⟨MD, c0D, _, _, hDHG⟩ := dcomp_ctHG_EJK kind hK4 h
   obtain ⟨M_12, _, hI_12, _⟩ := integrableOn_rpow_poly13_exp (1 / 2) (by norm_num) 1
   set c₀ : ℝ := max (max (max c0N c0R) (max c0P c0WR))
     (max (max c0s c0C) (max (max c0Ps c0lg) (max c0C2 (max c0L c0D))))
@@ -1088,8 +1217,8 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
   have hc32 : 32 ^ 4 ≤ c := hc0P.trans hcP
   have hcpos : 0 < c := by linarith
   have hc1 : 1 ≤ c := by linarith
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
+  set L1 := fctWarpL1K kind h ε c
+  set α := fctWarpAlphaK kind h ε c
   set L := Real.log (π ^ 2 * ξ)
   set ω := c * (L - L1)
   have hω_ne : ω ≠ 0 := mul_ne_zero hcpos.ne' (sub_ne_zero.mpr hLne)
@@ -1097,8 +1226,10 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
   obtain ⟨hR_cd, hR_bd⟩ := hRT ε c hε hcR
   obtain ⟨hWR_cd, hWR_bd⟩ := hWR hε hcWR
   obtain ⟨hNc_eq, hNc_lo, _, hNc_ne⟩ := hNc ε c hε hcN
-  have hNc_pos : 0 < fctNc h ε c := by linarith
-  have hNc_inv : ‖(fctNc h ε c : ℂ)⁻¹‖ ≤ 2 := by
+  obtain ⟨hRC_lo, hRC_hi, _⟩ := fctRightConstK_facts kind hc1
+  have hRC_pos : 0 < fctRightConstK kind c := by linarith
+  have hNc_pos : 0 < fctNcK kind h ε c := by linarith
+  have hNc_inv : ‖(fctNcK kind h ε c : ℂ)⁻¹‖ ≤ 2 := by
     rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hNc_pos]
     exact inv_le_of_inv_le₀ (by norm_num) (by linarith [hNc_lo])
   have hD_conj := (hSetup ε c hε hcs).2.2.2.2.2
@@ -1107,29 +1238,32 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
   have hc2' := hC2 ε c hε hcC2
   obtain ⟨hLT_cd, _, _⟩ := hLT ε c hε hcL
   have hEJ := hDHG ε c hε hcD
-  set Nc : ℂ := (fctNc h ε c : ℂ)
+  set Nc : ℂ := (fctNcK kind h ε c : ℂ)
   set F_R : ℝ → ℂ := fun τ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-    ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightTail h ε c τ)
+    ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc *
+      ((fctRightConstK kind c : ℂ) * fctRightTailK kind h ε c τ))
   have hMain_eq : ∀ τ : ℝ, τ ≠ 0 →
-      (c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc =
-        (fctPhiHat h ε c ((τ : ℂ) * Complex.I) - fctLeftTail K4 ε c L1 α τ) *
-          (fctDcompAt K4 c α ((τ : ℂ) * Complex.I) * ctHG ε ((τ : ℂ) * Complex.I)) := fun τ hτ => by
-    have hd1 : fctDcompAt K4 c α ((τ : ℂ) * Complex.I) ≠ 0 := fctDcompAt_ne_zero _
-    have hd2 : ctHG ε ((τ : ℂ) * Complex.I) ≠ 0 :=
-      ctHG_ne_zero_of_closed_band ε (by simp) (by simp) (by simp [hτ])
-    have hspl : fctPhiHat h ε c ((τ : ℂ) * Complex.I) - fctLeftTail K4 ε c L1 α τ =
-        fctPhiC K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc := by
-      show fctPhiHatAt K4 ε c L1 α ((τ : ℂ) * Complex.I) - _ = _
-      rw [fctPhiHatAt_left_eq_add_tail, hNc_eq]; ring
-    rw [hspl]; unfold fctPhiC; field_simp [hd1, hd2, hNc_ne]
+      (c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc =
+        (fctPhiHatK kind h ε c ((τ : ℂ) * Complex.I) - fctLeftTailK kind K4 ε c L1 α τ) *
+          (fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) * ctHGk kind ε ((τ : ℂ) * Complex.I)) := fun τ hτ => by
+    have hd1 : fctDcompAtK kind K4 c α ((τ : ℂ) * Complex.I) ≠ 0 := fctDcompAtK_ne_zero kind _
+    have hd2 : ctHGk kind ε ((τ : ℂ) * Complex.I) ≠ 0 :=
+      ctHGk_ne_zero_of_closed_band kind ε (by simp) (by simp) (by simp [hτ])
+    have hspl : fctPhiHatK kind h ε c ((τ : ℂ) * Complex.I) - fctLeftTailK kind K4 ε c L1 α τ =
+        fctPhiCK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc := by
+      show fctPhiHatAtK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) - _ = _
+      rw [fctPhiHatAt_left_eq_add_tailK, hNc_eq]; ring
+    rw [hspl]; unfold fctPhiCK; field_simp [hd1, hd2, hNc_ne]
   have hm_cont : Continuous (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ) :=
     continuous_mellinK0_imag hcpos hξ
   have hF_R_cont : ContinuousOn F_R {τ : ℝ | τ ≠ 0} := by
     refine ContinuousOn.congr
       ((hm_cont.continuousOn.mul ((hc2'.continuousOn.sub hLT_cd.continuous.continuousOn).mul hEJ.c2.continuousOn)).mul
-        hR_cd.continuous.continuousOn)
+        ((continuousOn_const (c := (fctRightConstK kind c : ℂ))).mul hR_cd.continuous.continuousOn))
       fun τ hτ => ?_
     simp only [Pi.mul_apply, Pi.sub_apply, F_R]; rw [← hMain_eq τ hτ]; ring
+  have hRC_norm : ‖(fctRightConstK kind c : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hRC_pos]; exact hRC_hi
   have hF_R_int : Integrable F_R := by
     set r := c ^ (-(1 / 3 : ℝ))
     have hr_pos : 0 < r := Real.rpow_pos_of_pos hcpos _
@@ -1149,12 +1283,17 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     have hcomp0 : ∀ᵐ τ : ℝ, τ ≠ 0 := by
       rw [ae_iff]; simp only [ne_eq, not_not]; exact Real.volume_singleton
     filter_upwards [hcomp0] with τ hτ
-    have hFnorm : ‖F_R τ‖ = ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ *
-        (‖Nc⁻¹‖ * ‖fctRightTail h ε c τ‖) := by
+    have hFnorm : ‖F_R τ‖ ≤ ‖mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))‖ *
+        (‖Nc⁻¹‖ * ‖fctRightTailK kind h ε c τ‖) := by
       dsimp only [F_R]
-      rw [show mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc * fctRightTail h ε c τ) =
-          (mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsi K4 ε c L1 α ((τ : ℂ) * Complex.I))) * (Nc⁻¹ * fctRightTail h ε c τ) by ring,
-        norm_mul, norm_mul Nc⁻¹ _]
+      rw [show mellinK0 c ((τ : ℂ) * Complex.I) ξ *
+            ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) / Nc *
+              ((fctRightConstK kind c : ℂ) * fctRightTailK kind h ε c τ)) =
+          (mellinK0 c ((τ : ℂ) * Complex.I) ξ * ((c : ℂ) * fctPsiK kind K4 ε c L1 α ((τ : ℂ) * Complex.I))) *
+            (Nc⁻¹ * fctRightTailK kind h ε c τ) * (fctRightConstK kind c : ℂ) by ring,
+        norm_mul, norm_mul, norm_mul Nc⁻¹ _]
+      calc _ ≤ _ * 1 := mul_le_mul_of_nonneg_left hRC_norm (by positivity)
+        _ = _ := mul_one _
     by_cases hτr : |τ| ≤ r
     · have hτmem : τ ∈ Icc (-r) r := abs_le.mp hτr
       have h1 : (Icc (-r) r).indicator (fun _ : ℝ => M) τ = M := Set.indicator_of_mem hτmem _
@@ -1162,9 +1301,10 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
         Set.indicator_of_notMem (by simp [hτmem]) _
       change ‖F_R τ‖ ≤ (Icc (-r) r).indicator (fun _ => M) τ +
         (Icc (-r) r)ᶜ.indicator (fun t => M * ((1 + |t|) ^ 12 * Real.exp (-(π * |t|)))) τ
-      rw [h1, h2, add_zero, hFnorm]
+      rw [h1, h2, add_zero]
       have hrp1 : |τ| ^ (1 / 2 : ℝ) ≤ 1 := Real.rpow_le_one (abs_nonneg τ) (hτr.trans hr_le1) (by norm_num)
-      calc _ ≤ (Ms * c * |τ| ^ (1 / 2 : ℝ)) * (2 * (CR * c⁻¹ * |τ|)) :=
+      calc ‖F_R τ‖ ≤ _ := hFnorm
+        _ ≤ (Ms * c * |τ| ^ (1 / 2 : ℝ)) * (2 * (CR * c⁻¹ * |τ|)) :=
             mul_le_mul (hPsi_s' τ hτ hτr) (mul_le_mul hNc_inv (hR_bd τ).1 (norm_nonneg _) (by positivity))
               (by positivity) (by positivity)
         _ ≤ (Ms * c * 1) * (2 * (CR * c⁻¹ * r)) := by gcongr
@@ -1178,7 +1318,7 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
           M * ((1 + |τ|) ^ 12 * Real.exp (-(π * |τ|))) := Set.indicator_of_mem hτnot _
       change ‖F_R τ‖ ≤ (Icc (-r) r).indicator (fun _ => M) τ +
         (Icc (-r) r)ᶜ.indicator (fun t => M * ((1 + |t|) ^ 12 * Real.exp (-(π * |t|)))) τ
-      rw [h1, h2, zero_add, hFnorm]
+      rw [h1, h2, zero_add]
       have hpow_neg : |τ| ^ (-(5 / 2 : ℝ)) ≤ (max r⁻¹ 1) ^ (5 / 2 : ℝ) := by
         rw [Real.rpow_neg hτpos.le, ← Real.inv_rpow hτpos.le]
         exact Real.rpow_le_rpow (by positivity) ((inv_anti₀ hr_pos hlt.le).trans (le_max_left _ _)) (by norm_num)
@@ -1189,7 +1329,8 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
           _ = (1 + |τ|) ^ 11 := h2
           _ ≤ (1 + |τ|) ^ 12 := pow_le_pow_right₀ (by linarith [abs_nonneg τ]) (by norm_num)
       have hexp0 : 0 ≤ Real.exp (-(π * |τ|)) := (Real.exp_pos _).le
-      calc _ ≤ (Mlg * |τ| ^ (-(5 / 2 : ℝ)) * (1 + |τ|) ^ 10 * Real.exp (-(π * |τ|))) * (2 * (CR * c⁻¹ * |τ|)) :=
+      calc ‖F_R τ‖ ≤ _ := hFnorm
+        _ ≤ (Mlg * |τ| ^ (-(5 / 2 : ℝ)) * (1 + |τ|) ^ 10 * Real.exp (-(π * |τ|))) * (2 * (CR * c⁻¹ * |τ|)) :=
             mul_le_mul (hPsi_lg' τ hτ) (mul_le_mul hNc_inv (hR_bd τ).1 (norm_nonneg _) (by positivity))
               (by positivity) (by positivity)
         _ = (2 * Mlg * |τ| ^ (-(5 / 2 : ℝ)) * (CR * c⁻¹)) * ((1 + |τ|) ^ 10 * |τ|) * Real.exp (-(π * |τ|)) := by ring
@@ -1200,10 +1341,16 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     dsimp only [F_R]
     have hci : ((-τ : ℝ) : ℂ) * Complex.I = starRingEnd ℂ ((τ : ℂ) * Complex.I) := by simp
     have h1ci : 1 - ((-τ : ℝ) : ℂ) * Complex.I = starRingEnd ℂ (1 - (τ : ℂ) * Complex.I) := by simp
-    have hRconj : fctRightTail h ε c (-τ) = starRingEnd ℂ (fctRightTail h ε c τ) := by
-      unfold fctRightTail
-      rw [h1ci, hConj ε c hε hcC _ (by simp [CtOuter.closedStrip]), map_sub, map_one]
-    rw [hci, mellinK0_conj c hξ (by simp), fctPsi_conj hD_conj (by simp) (by simp), hRconj]
+    have hRconj : fctRightTailK kind h ε c (-τ) = starRingEnd ℂ (fctRightTailK kind h ε c τ) := by
+      cases kind with
+      | star =>
+        show fctPhiHatK .star h ε c (1 - ((-τ : ℝ) : ℂ) * Complex.I) - 1 =
+          starRingEnd ℂ (fctPhiHatK .star h ε c (1 - (τ : ℂ) * Complex.I) - 1)
+        rw [h1ci, hConj ε c hε hcC _ (by simp [CtOuter.closedStrip]), map_sub, map_one]
+      | ce =>
+        exact qLamTail_conj hc1 τ
+    rw [hci, mellinK0_conj c hξ (by simp),
+      fctPsiK_conj kind hD_conj (fun _ hζ => KernelBandFacts.conj ε hζ) (by simp) (by simp), hRconj]
     dsimp only [Nc, α]
     simp only [map_mul, map_div₀, Complex.conj_ofReal]
   have hRe_int : (∫ τ : ℝ, F_R τ).re = 2 * (∫ τ in Ioi (0 : ℝ), F_R τ).re := by
@@ -1225,27 +1372,27 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
   have hexp_ω_cont : Continuous (fun τ : ℝ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ))) :=
     Complex.continuous_exp.comp (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)))
   have hterm1_int : IntegrableOn (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-      fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) * fctRightTail h ε c τ) (Ioi 0) := by
+      fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) * fctRightTailK kind h ε c τ) (Ioi 0) := by
     have h_ae : AEStronglyMeasurable (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-        fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) * fctRightTail h ε c τ) (volume.restrict (Ioi 0)) := by
+        fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) * fctRightTailK kind h ε c τ) (volume.restrict (Ioi 0)) := by
       refine (ContinuousOn.congr (hexp_cont.continuousOn.mul hWR_cd.continuousOn) fun τ _ => ?_).aestronglyMeasurable
         measurableSet_Ioi
       simp only [Pi.mul_apply]
-      simpa only [L, L1, α] using warpAmpRight_eq_integrand K4 ε c L1 α (fctRightTail h ε c) hξ
+      simpa only [L, L1, α] using warpAmpRight_eq_integrandK kind K4 ε c L1 α (fctRightTailK kind h ε c) hξ
     refine (hI_12.const_mul (CWR * c⁻¹)).mono' h_ae ?_
     refine ae_restrict_of_forall_mem measurableSet_Ioi fun τ (hτ : 0 < τ) => ?_
-    rw [warpAmpRight_eq_integrand K4 ε c L1 α (fctRightTail h ε c) hξ, norm_mul,
+    rw [warpAmpRight_eq_integrandK kind K4 ε c L1 α (fctRightTailK kind h ε c) hξ, norm_mul,
       show ‖Complex.exp (Complex.I * ((c * edgePhi L τ : ℝ) : ℂ))‖ = 1 by
         rw [Complex.norm_exp]; simp [Complex.mul_re], one_mul]
-    calc ‖warpAmpRight K4 ε c L1 α (fctRightTail h ε c) τ‖
+    calc ‖warpAmpRightK kind K4 ε c L1 α (fctRightTailK kind h ε c) τ‖
         ≤ CWR * c⁻¹ * τ ^ (1 / 2 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ)) := (hWR_bd hτ).1
       _ = CWR * c⁻¹ * (1 * τ ^ (1 / 2 : ℝ) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by ring
-  have hP_cont : ContinuousOn (warpP K4 ε c L1 α) (Ioi 0) := fun τ hτ =>
+  have hP_cont : ContinuousOn (warpPAtK kind K4 ε c L1 α) (Ioi 0) := fun τ hτ =>
     (hP_deriv hτ).continuousAt.continuousWithinAt
   have hterm2_int : IntegrableOn (fun τ : ℝ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) *
-      warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ) (Ioi 0) := by
+      warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ) (Ioi 0) := by
     have h_ae : AEStronglyMeasurable (fun τ : ℝ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) *
-        warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ) (volume.restrict (Ioi 0)) :=
+        warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ) (volume.restrict (Ioi 0)) :=
       ((hexp_ω_cont.continuousOn.mul hP_cont).mul (hR_cd.continuous_deriv (by norm_num)).continuousOn).aestronglyMeasurable
         measurableSet_Ioi
     refine (hP_int.norm.const_mul (CR * c⁻¹)).mono' h_ae ?_
@@ -1253,18 +1400,18 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     have hexp1 : ‖Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ))‖ = 1 := by
       rw [Complex.norm_exp]; simp [Complex.mul_re]
     rw [norm_mul, norm_mul, hexp1, one_mul]
-    calc ‖warpP K4 ε c L1 α τ‖ * ‖deriv (fctRightTail h ε c) τ‖
-        ≤ ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
-      _ = (CR * c⁻¹) * ‖warpP K4 ε c L1 α τ‖ := by ring
+    calc ‖warpPAtK kind K4 ε c L1 α τ‖ * ‖deriv (fctRightTailK kind h ε c) τ‖
+        ≤ ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
+      _ = (CR * c⁻¹) * ‖warpPAtK kind K4 ε c L1 α τ‖ := by ring
   refine ⟨hterm1_int, hterm2_int, ?_⟩
-  let P_R : ℝ → ℂ := fun τ => warpP K4 ε c L1 α τ * fctRightTail h ε c τ
-  let g_R : ℝ → ℂ := fun τ => fctWarpIntegrand K4 ε c L1 α τ * fctRightTail h ε c τ -
-    Complex.I * warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ
+  let P_R : ℝ → ℂ := fun τ => warpPAtK kind K4 ε c L1 α τ * fctRightTailK kind h ε c τ
+  let g_R : ℝ → ℂ := fun τ => fctWarpIntegrandK kind K4 ε c L1 α τ * fctRightTailK kind h ε c τ -
+    Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ
   have hgR_int : IntegrableOn g_R (Ioi 0) := by
-    have h1 : IntegrableOn (fun τ => fctWarpIntegrand K4 ε c L1 α τ * fctRightTail h ε c τ) (Ioi 0) := by
+    have h1 : IntegrableOn (fun τ => fctWarpIntegrandK kind K4 ε c L1 α τ * fctRightTailK kind h ε c τ) (Ioi 0) := by
       have hm_exp : IntegrableOn (fun τ => (Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)))⁻¹ *
-          (mellinK0 c ((τ : ℂ) * Complex.I) ξ * fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) *
-            fctRightTail h ε c τ)) (Ioi 0) :=
+          (mellinK0 c ((τ : ℂ) * Complex.I) ξ * fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) *
+            fctRightTailK kind h ε c τ)) (Ioi 0) :=
         Integrable.mono hterm1_int
           (((hexp_ω_cont.continuousOn.inv₀ fun τ _ => Complex.exp_ne_zero _).aestronglyMeasurable
             measurableSet_Ioi).mul hterm1_int.aestronglyMeasurable)
@@ -1272,38 +1419,39 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
             rw [norm_mul, norm_inv, show ‖Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ))‖ = 1 by
               rw [Complex.norm_exp]; simp [Complex.mul_re], inv_one, one_mul])
       refine hm_exp.congr_fun (fun τ _ => ?_) measurableSet_Ioi
-      dsimp only; unfold fctWarpIntegrand
+      dsimp only; unfold fctWarpIntegrandK
       rw [mellinK0_imag_shift (L1 := L1) hξ]
       have hexp0 : Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ)) ≠ 0 := Complex.exp_ne_zero _
       change (Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)))⁻¹ * _ = _
       dsimp only [ω, L]; push_cast; field_simp [hexp0]
-    have h2 : IntegrableOn (fun τ => Complex.I * warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ) (Ioi 0) := by
-      have h_ae : AEStronglyMeasurable (fun τ => Complex.I * warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ)
+    have h2 : IntegrableOn (fun τ => Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ) (Ioi 0) := by
+      have h_ae : AEStronglyMeasurable (fun τ => Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ)
           (volume.restrict (Ioi 0)) :=
         ((continuous_const.continuousOn.mul hP_cont).mul
           (hR_cd.continuous_deriv (by norm_num)).continuousOn).aestronglyMeasurable measurableSet_Ioi
       refine (hP_int.norm.const_mul (CR * c⁻¹)).mono' h_ae ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with τ _
       rw [norm_mul, norm_mul, Complex.norm_I, one_mul]
-      calc ‖warpP K4 ε c L1 α τ‖ * ‖deriv (fctRightTail h ε c) τ‖
-          ≤ ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
-        _ = (CR * c⁻¹) * ‖warpP K4 ε c L1 α τ‖ := by ring
+      calc ‖warpPAtK kind K4 ε c L1 α τ‖ * ‖deriv (fctRightTailK kind h ε c) τ‖
+          ≤ ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
+        _ = (CR * c⁻¹) * ‖warpPAtK kind K4 ε c L1 α τ‖ := by ring
     exact h1.sub h2
   have hPR_exp_int : IntegrableOn (fun τ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * P_R τ) (Ioi 0) := by
-    have hcn : c / fctNc h ε c ≠ 0 := div_ne_zero hcpos.ne' hNc_pos.ne'
-    have hmul : IntegrableOn (fun τ => ((c / fctNc h ε c : ℝ) : ℂ)⁻¹ * F_R τ) (Ioi 0) :=
+    have hcn : c * fctNinvK kind h ε c ≠ 0 := mul_ne_zero hcpos.ne' (div_ne_zero hRC_pos.ne' hNc_pos.ne')
+    have hmul : IntegrableOn (fun τ => ((c * fctNinvK kind h ε c : ℝ) : ℂ)⁻¹ * F_R τ) (Ioi 0) :=
       (hF_R_int.integrableOn (s := Ioi (0 : ℝ))).const_mul _
     refine hmul.congr_fun (fun τ _ => ?_) measurableSet_Ioi
-    dsimp only [F_R, P_R, warpP]
+    dsimp only [F_R, P_R, warpPAtK]
     rw [mellinK0_imag_shift (L1 := L1) hξ]
-    have hne : ((c / fctNc h ε c : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hcn
+    have hne : ((c * fctNinvK kind h ε c : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hcn
     have hc_ne_C : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hcpos.ne'
-    have hNcC_ne : (fctNc h ε c : ℂ) ≠ 0 := hNc_ne
-    dsimp only [Nc, ω, L]; push_cast; field_simp [hne, hc_ne_C, hNcC_ne]
+    have hNcC_ne : (fctNcK kind h ε c : ℂ) ≠ 0 := hNc_ne
+    have hRC_ne : (fctRightConstK kind c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hRC_pos.ne'
+    dsimp only [Nc, ω, L, fctNinvK]; push_cast; field_simp [hne, hc_ne_C, hNcC_ne, hRC_ne]
   have hGR_exp_int : IntegrableOn (fun τ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * g_R τ) (Ioi 0) := by
     have hdiff := hterm1_int.sub (hterm2_int.const_mul Complex.I)
     refine hdiff.congr_fun (fun τ _ => ?_) measurableSet_Ioi
-    dsimp only [g_R, Pi.sub_apply]; unfold fctWarpIntegrand
+    dsimp only [g_R, Pi.sub_apply]; unfold fctWarpIntegrandK
     rw [mellinK0_imag_shift (L1 := L1) hξ]
     dsimp only [ω]; push_cast; ring
   have hPR_deriv : ∀ τ : ℝ, 0 < τ → HasDerivAt P_R (Complex.I * g_R τ) τ := fun τ hτ => by
@@ -1314,8 +1462,8 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     dsimp only [g_R]; ring_nf; rw [Complex.I_sq]; ring
   have hPR_lim0 : Tendsto P_R (𝓝[>] 0) (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]
-    have h0 : Tendsto (fun τ : ℝ => ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹ * |τ|)) (𝓝[>] 0) (𝓝 0) := by
-      have ha : Tendsto (fun τ : ℝ => ‖warpP K4 ε c L1 α τ‖) (𝓝[>] 0) (𝓝 0) :=
+    have h0 : Tendsto (fun τ : ℝ => ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹ * |τ|)) (𝓝[>] 0) (𝓝 0) := by
+      have ha : Tendsto (fun τ : ℝ => ‖warpPAtK kind K4 ε c L1 α τ‖) (𝓝[>] 0) (𝓝 0) :=
         tendsto_zero_iff_norm_tendsto_zero.mp hP_lim0
       have hb : Tendsto (fun τ : ℝ => CR * c⁻¹ * |τ|) (𝓝[>] 0) (𝓝 0) := by
         simpa [mul_zero, abs_zero] using ((continuous_abs.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds).const_mul (CR * c⁻¹)
@@ -1345,7 +1493,7 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
       calc (1 + τ) ^ 10 * τ ≤ (2 * τ) ^ 10 * (2 * τ) := h10_11'
         _ = (2 ^ 11 / π ^ 11) * (π * τ) ^ 11 := by rw [mul_pow, mul_pow]; field_simp [Real.pi_ne_zero]
     have hexp0 : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
-    calc ‖warpP K4 ε c L1 α τ‖ * ‖fctRightTail h ε c τ‖
+    calc ‖warpPAtK kind K4 ε c L1 α τ‖ * ‖fctRightTailK kind h ε c τ‖
         ≤ (CP * c⁻¹ * (1 + τ) ^ 10 * Real.exp (-(π * τ))) * (CR * c⁻¹ * τ) :=
           mul_le_mul hP1 hR1 (norm_nonneg _) (by positivity)
       _ = (CP * c⁻¹ * (CR * c⁻¹)) * ((1 + τ) ^ 10 * τ * Real.exp (-(π * τ))) := by ring
@@ -1359,79 +1507,98 @@ lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt 
     unfold uctCAi; have := ceCs_pos; have := Real.pi_pos; rw [neg_div]; exact neg_neg_iff_pos.mpr (by positivity)
   have huctCAi_eq : uctCAi = -|uctCAi| := by rw [abs_of_neg huctCAi_neg, neg_neg]
   have hF_eq_P : ∀ τ : ℝ, F_R τ =
-      ((c / fctNc h ε c : ℝ) : ℂ) * (Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * P_R τ) := fun τ => by
-    dsimp only [F_R, P_R, warpP]; rw [mellinK0_imag_shift (L1 := L1) hξ]; dsimp only [Nc, ω]; push_cast; ring
+      ((c * fctNinvK kind h ε c : ℝ) : ℂ) * (Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * P_R τ) := fun τ => by
+    dsimp only [F_R, P_R, warpPAtK, fctNinvK]; rw [mellinK0_imag_shift (L1 := L1) hξ]; dsimp only [Nc, ω]; push_cast; ring
   have h_half_F : (∫ τ in Ioi (0 : ℝ), F_R τ).re =
-      -(c / fctNc h ε c * ω⁻¹) *
+      -(c * fctNinvK kind h ε c * ω⁻¹) *
         ((∫ τ in Ioi (0 : ℝ), mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-            fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) * fctRightTail h ε c τ).re -
+            fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) * fctRightTailK kind h ε c τ).re -
           (Complex.I * ∫ τ in Ioi (0 : ℝ),
-            Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * warpP K4 ε c L1 α τ *
-              deriv (fctRightTail h ε c) τ).re) := by
+            Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * warpPAtK kind K4 ε c L1 α τ *
+              deriv (fctRightTailK kind h ε c) τ).re) := by
     have h1 : ∫ τ in Ioi (0 : ℝ), F_R τ =
-        ((c / fctNc h ε c : ℝ) : ℂ) * ∫ τ in Ioi (0 : ℝ),
+        ((c * fctNinvK kind h ε c : ℝ) : ℂ) * ∫ τ in Ioi (0 : ℝ),
           Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * P_R τ := by
       rw [← MeasureTheory.integral_const_mul]
       exact setIntegral_congr_fun measurableSet_Ioi fun τ _ => hF_eq_P τ
     have hG_split : ∫ τ in Ioi (0 : ℝ), Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * g_R τ =
         (∫ τ in Ioi (0 : ℝ), mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-            fctWarpA K4 ε c L1 α ((τ : ℂ) * Complex.I) * fctRightTail h ε c τ) -
+            fctWarpAK kind K4 ε c L1 α ((τ : ℂ) * Complex.I) * fctRightTailK kind h ε c τ) -
           Complex.I * ∫ τ in Ioi (0 : ℝ),
-            Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * warpP K4 ε c L1 α τ *
-              deriv (fctRightTail h ε c) τ := by
+            Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * warpPAtK kind K4 ε c L1 α τ *
+              deriv (fctRightTailK kind h ε c) τ := by
       have hsub := integral_sub hterm1_int (hterm2_int.const_mul Complex.I)
       rw [MeasureTheory.integral_const_mul] at hsub
       rw [← hsub]
       refine setIntegral_congr_fun measurableSet_Ioi fun τ _ => ?_
-      dsimp only [g_R]; unfold fctWarpIntegrand
+      dsimp only [g_R]; unfold fctWarpIntegrandK
       rw [mellinK0_imag_shift (L1 := L1) hξ]; dsimp only [ω]; push_cast; ring
-    have h_pref : ((c / fctNc h ε c : ℝ) : ℂ) * (-((ω : ℂ)⁻¹ *
+    have h_pref : ((c * fctNinvK kind h ε c : ℝ) : ℂ) * (-((ω : ℂ)⁻¹ *
           ∫ τ in Ioi (0 : ℝ), Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * g_R τ)) =
-        ((-(c / fctNc h ε c * ω⁻¹) : ℝ) : ℂ) *
+        ((-(c * fctNinvK kind h ε c * ω⁻¹) : ℝ) : ℂ) *
           ∫ τ in Ioi (0 : ℝ), Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * g_R τ := by
       push_cast; ring
     rw [h1, hibp, h_pref, Complex.re_ofReal_mul, hG_split, Complex.sub_re]
   change (uctCAi * c ^ (-(1 / 2 : ℝ)) / (2 * π)) * (∫ τ : ℝ, F_R τ).re = _
   rw [hRe_int, h_half_F]
-  unfold warpRightTailTerm1 warpRightTailTerm2
+  unfold warpRightTailTerm1K warpRightTailTerm2K
   dsimp only [ω, L1, α, L]
   rw [mul_inv_rev, huctCAi_eq]
   simp only [abs_neg, abs_abs]
   have h56' : c ^ (-(1 / 2 : ℝ)) = c ^ (-(5 / 6 : ℝ)) * c ^ (1 / 3 : ℝ) := by
     rw [← Real.rpow_add hcpos]; congr 1; norm_num
   set I1 : ℝ := (∫ τ in Ioi (0 : ℝ), mellinK0 c ((τ : ℂ) * Complex.I) ξ *
-    fctWarpA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) *
-    fctRightTail h ε c τ).re
+    fctWarpAK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) ((τ : ℂ) * Complex.I) *
+    fctRightTailK kind h ε c τ).re
   set I2 : ℝ := (Complex.I * ∫ τ in Ioi (0 : ℝ),
-    Complex.exp (Complex.I * ((c * (Real.log (π ^ 2 * ξ) - fctWarpL1 h ε c) * τ : ℝ) : ℂ)) *
-      warpP K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) τ *
-      deriv (fctRightTail h ε c) τ).re
+    Complex.exp (Complex.I * ((c * (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c) * τ : ℝ) : ℂ)) *
+      warpPAtK kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) τ *
+      deriv (fctRightTailK kind h ε c) τ).re
   calc (-|uctCAi| * c ^ (-(1 / 2 : ℝ)) / (2 * π)) *
-          (2 * (-(c / fctNc h ε c * ((Real.log (π ^ 2 * ξ) - fctWarpL1 h ε c)⁻¹ * c⁻¹)) * (I1 - I2)))
-      = (1 / fctNc h ε c) * (|uctCAi| * (c ^ (-(1 / 2 : ℝ)) * (c * c⁻¹)) /
-          (Real.log (π ^ 2 * ξ) - fctWarpL1 h ε c)) * ((1 / π) * (I1 - I2)) := by ring
-    _ = (1 / fctNc h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) /
-          (Real.log (π ^ 2 * ξ) - fctWarpL1 h ε c)) * ((c ^ (1 / 3 : ℝ) / π) * I1) +
-        -((1 / fctNc h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) /
-          (Real.log (π ^ 2 * ξ) - fctWarpL1 h ε c)) * ((c ^ (1 / 3 : ℝ) / π) * I2)) := by
+          (2 * (-(c * fctNinvK kind h ε c * ((Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)⁻¹ * c⁻¹)) * (I1 - I2)))
+      = fctNinvK kind h ε c * (|uctCAi| * (c ^ (-(1 / 2 : ℝ)) * (c * c⁻¹)) /
+          (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) * ((1 / π) * (I1 - I2)) := by ring
+    _ = fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) /
+          (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) * ((c ^ (1 / 3 : ℝ) / π) * I1) +
+        -(fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) /
+          (Real.log (π ^ 2 * ξ) - fctWarpL1K kind h ε c)) * ((c ^ (1 / 3 : ℝ) / π) * I2)) := by
         rw [mul_inv_cancel₀ hcpos.ne', mul_one, h56']; ring
 
-/-- Bounds on `warpRightTailTerm2`:
+/-- 1-step IBP splitting of `warpRightTailDensity` for `L = log(π² ξ) ≠ L₁`:
+`warpRightTailDensity h ε c ξ = warpRightTailTerm1 h ε c ξ + warpRightTailTerm2 h ε c ξ`. -/
+lemma warpRightTail_first_ibp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ c₀ : ℝ, 32 ^ 4 ≤ c₀ ∧ ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      Real.log (π ^ 2 * ξ) ≠ fctWarpL1 h ε c →
+      IntegrableOn (fun τ : ℝ => mellinK0 c ((τ : ℂ) * Complex.I) ξ *
+          fctWarpA K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ((τ : ℂ) * Complex.I) *
+          fctRightTail h ε c τ) (Ioi 0) ∧
+      IntegrableOn (fun τ : ℝ => Complex.exp (Complex.I * ((c * (Real.log (π ^ 2 * ξ) - fctWarpL1 h ε c) * τ : ℝ) : ℂ)) *
+          warpP K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) τ *
+          deriv (fctRightTail h ε c) τ) (Ioi 0) ∧
+      warpRightTailDensity h ε c ξ = warpRightTailTerm1 h ε c ξ + warpRightTailTerm2 h ε c ξ := by
+  obtain ⟨c₀, hc₀, hI⟩ := warpRightTail_first_ibpK StripKernelChoice.star hK4 h
+  refine ⟨c₀, hc₀, fun {ε c ξ} hε hc hξ hne => ?_⟩
+  obtain ⟨h1, h2, h3⟩ := hI hε hc hξ hne
+  rw [warpRightTailDensityK_star, warpRightTailTerm1K_star, warpRightTailTerm2K_star] at h3
+  exact ⟨h1, h2, h3⟩
+
+/-- Kind-indexed bounds on `warpRightTailTerm2K`:
 * `O(c^{-2} L^{-1})` for `Sw * c^{-2/3} ≤ L`,
-* `O(c^{-5/2} L^{-2})` for `1 ≤ L` (via a second IBP using `ContDiff ℝ 2 (fctRightTail)`). -/
-lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+* `O(c^{-5/2} L^{-2})` for `1 ≤ L` (via a second IBP using `ContDiff ℝ 2 (fctRightTailK)`). -/
+lemma warpRightTail_term2_boundsK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) :
     ∃ CT2 Sw c₀ : ℝ, 0 ≤ CT2 ∧ 1 ≤ Sw ∧ 32 ^ 4 ≤ c₀ ∧
-      ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
         (Sw * c ^ (-(2 / 3 : ℝ)) ≤ Real.log (π ^ 2 * ξ) →
-          |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ))⁻¹) ∧
+          |warpRightTailTerm2K kind h ε c ξ| ≤ CT2 * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ))⁻¹) ∧
         (1 ≤ Real.log (π ^ 2 * ξ) →
-          |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-(5 / 2 : ℝ)) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ)) := by
-  obtain ⟨c0N, _, hNc⟩ := fctNcC_eq_fctNc hK4 h
-  obtain ⟨CR, c0R, hCR0, _, hRT⟩ := fctRightTail_bounds hK4 h
-  obtain ⟨CP, c0P, hCP0, hc0P, hP_main⟩ := warpP_bounds hK4 h
-  obtain ⟨CB, c0B, hCB0, hc0B, hB⟩ := warpAmpBase_bounds hK4 h
-  obtain ⟨Cz, cz, hz⟩ := fctWarpZero_of_solve h
-  obtain ⟨CL1, cL1, _, hL1_bd⟩ := FctSym.physL1_le (fctWarpT1 h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
+          |warpRightTailTerm2K kind h ε c ξ| ≤ CT2 * c ^ (-(5 / 2 : ℝ)) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ)) := by
+  obtain ⟨c0N, _, hNc⟩ := fctNcK_facts kind hK4 h
+  obtain ⟨CR, c0R, hCR0, _, hRT⟩ := fctRightTail_boundsK kind hK4 h
+  obtain ⟨CP, c0P, hCP0, hc0P, hP_main⟩ := warpP_boundsK kind hK4 h
+  obtain ⟨CB, c0B, hCB0, hc0B, hB⟩ := warpAmpBase_boundsK kind hK4 h
+  obtain ⟨Cz, cz, hz⟩ := fctWarpZeroK_of_solve kind h
+  obtain ⟨CL1, cL1, _, hL1_bd⟩ := FctSym.physL1_leK kind (fctWarpT1K kind h) ⟨Cz, cz, fun ε c hε hc => (hz ε c hε hc).1⟩
   obtain ⟨M_m12, hMm12_0, hI_m12, hI_m12_le⟩ := integrableOn_rpow_poly13_exp (-(1 / 2 : ℝ)) (by norm_num) 1
   set Sw : ℝ := max (π ^ 2 * 100) (2 * |CL1| + 1)
   have hSw1 : 1 ≤ Sw := le_max_of_le_right (by linarith [abs_nonneg CL1])
@@ -1450,18 +1617,19 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
   have hc32 : (32 : ℝ) ^ 4 ≤ c := (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hc))
   have hcpos : 0 < c := by linarith
   have hc1 : 1 ≤ c := by linarith
-  set L1 := fctWarpL1 h ε c
-  set α := fctWarpAlpha h ε c
+  set L1 := fctWarpL1K kind h ε c
+  set α := fctWarpAlphaK kind h ε c
   set L := Real.log (π ^ 2 * ξ)
   obtain ⟨_, hNc_lo, _, _⟩ := hNc ε c hε hcN
-  have hNc_pos : 0 < fctNc h ε c := by linarith
+  obtain ⟨hRC_lo, hRC_hi, _⟩ := fctRightConstK_facts kind hc1
+  have hNc_pos : 0 < fctNcK kind h ε c := by linarith
   obtain ⟨hR_cd, hR_bd⟩ := hRT ε c hε hcR
   obtain ⟨hzero_int, hP_int, hP_L1, hP_bd, _, hP_deriv, hP_lim0, hP_limTop⟩ := hP_main hε hcP
   obtain ⟨_, hB_bd⟩ := hB hε hcB
   have hL1_le : |L1| ≤ |CL1| * c ^ (-(2 / 3 : ℝ)) := by
     have h1 := hL1_bd ε c hε hcL1
     unfold FctSym.physL1 at h1
-    rw [physL1_fctWarpT1 h hcpos] at h1
+    rw [physL1_fctWarpT1K kind h hcpos] at h1
     exact h1.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
   have hL1_half : |L1| ≤ (1 / 2 : ℝ) := by
     have h23 : c ^ (-(2 / 3 : ℝ)) ≤ (2 * |CL1| + 1)⁻¹ := by
@@ -1475,16 +1643,17 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
       _ ≤ |CL1| * (2 * |CL1| + 1)⁻¹ := mul_le_mul_of_nonneg_left h23 (abs_nonneg _)
       _ ≤ 1 / 2 := by rw [mul_inv_le_iff₀ (by positivity)]; linarith [abs_nonneg CL1]
   have hpref_bd : ∀ {L_lo : ℝ}, 0 < L_lo → L_lo ≤ L → 2 * |L1| ≤ L →
-      |(1 / fctNc h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * (c ^ (1 / 3 : ℝ) / π)| ≤
+      |fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * (c ^ (1 / 3 : ℝ) / π)| ≤
         C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹ := by
     intro L_lo hLlo hLLo h2L1
     have hLpos : 0 < L := lt_of_lt_of_le hLlo hLLo
     have hL1_hL : |L1| ≤ L / 2 := by linarith
     have hsub_lo : L / 2 ≤ L - L1 := by linarith [(abs_le.mp hL1_hL).2]
     have hsub_pos : 0 < L - L1 := by linarith
-    have hNc_inv : |1 / fctNc h ε c| ≤ 2 := by
-      rw [one_div, abs_inv, abs_of_pos hNc_pos]
-      exact inv_le_of_inv_le₀ (by norm_num) (by linarith [hNc_lo])
+    have hNc_inv : |fctNinvK kind h ε c| ≤ 2 := by
+      unfold fctNinvK
+      rw [abs_of_pos (div_pos (by linarith) hNc_pos), div_le_iff₀ hNc_pos]
+      linarith
     have hc56 : c ^ (-(5 / 6 : ℝ)) * c ^ (1 / 3 : ℝ) = c ^ (-(1 / 2 : ℝ)) := by
       rw [← Real.rpow_add hcpos]; congr 1; norm_num
     have hnum_nn : 0 ≤ |uctCAi| * c ^ (-(5 / 6 : ℝ)) := by positivity
@@ -1493,8 +1662,8 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
     have hinv_L : (L - L1)⁻¹ ≤ 2 * L⁻¹ := by
       calc (L - L1)⁻¹ ≤ (L / 2)⁻¹ := inv_anti₀ (by linarith) hsub_lo
         _ = 2 * L⁻¹ := by ring
-    calc |1 / fctNc h ε c| * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * (c ^ (1 / 3 : ℝ) / π)
-        = |1 / fctNc h ε c| * ((|uctCAi| / π) * (c ^ (-(5 / 6 : ℝ)) * c ^ (1 / 3 : ℝ)) * (L - L1)⁻¹) := by ring
+    calc |fctNinvK kind h ε c| * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * (c ^ (1 / 3 : ℝ) / π)
+        = |fctNinvK kind h ε c| * ((|uctCAi| / π) * (c ^ (-(5 / 6 : ℝ)) * c ^ (1 / 3 : ℝ)) * (L - L1)⁻¹) := by ring
       _ ≤ 2 * ((|uctCAi| / π) * c ^ (-(1 / 2 : ℝ)) * (2 * L⁻¹)) := by
           rw [hc56]; have : 0 ≤ (|uctCAi| / π) * c ^ (-(1 / 2 : ℝ)) := by positivity
           gcongr
@@ -1510,11 +1679,11 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
     have hLlo : 0 < Sw * c ^ (-(2 / 3 : ℝ)) := by positivity
     have hpref := hpref_bd hLlo hSwL h2L1
     set I2 := ∫ τ in Ioi (0 : ℝ),
-      Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ)) * warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ
+      Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ)) * warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ
     have hI2_norm : ‖I2‖ ≤ CP * CR * c ^ (-(3 / 2 : ℝ)) := by
       have h_ae : AEStronglyMeasurable (fun τ : ℝ => Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ)) *
-          warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ) (volume.restrict (Ioi 0)) := by
-        have hP_cont : ContinuousOn (warpP K4 ε c L1 α) (Ioi 0) := fun τ hτ =>
+          warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ) (volume.restrict (Ioi 0)) := by
+        have hP_cont : ContinuousOn (warpPAtK kind K4 ε c L1 α) (Ioi 0) := fun τ hτ =>
           (hP_deriv hτ).continuousAt.continuousWithinAt
         have hexp_cont : Continuous (fun τ : ℝ => Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ))) :=
           Complex.continuous_exp.comp (continuous_const.mul (Complex.continuous_ofReal.comp
@@ -1522,26 +1691,26 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
         exact ((hexp_cont.continuousOn.mul hP_cont).mul
           (hR_cd.continuous_deriv (by norm_num)).continuousOn).aestronglyMeasurable measurableSet_Ioi
       have hint_2 : IntegrableOn (fun τ : ℝ => Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ)) *
-          warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ) (Ioi 0) := by
+          warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ) (Ioi 0) := by
         refine (hP_int.norm.const_mul (CR * c⁻¹)).mono' h_ae ?_
         filter_upwards [ae_restrict_mem measurableSet_Ioi] with τ _
         have hexp1 : ‖Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ))‖ = 1 := by
           rw [Complex.norm_exp]; simp [Complex.mul_re]
         rw [norm_mul, norm_mul, hexp1, one_mul]
-        calc ‖warpP K4 ε c L1 α τ‖ * ‖deriv (fctRightTail h ε c) τ‖
-            ≤ ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
-          _ = (CR * c⁻¹) * ‖warpP K4 ε c L1 α τ‖ := by ring
+        calc ‖warpPAtK kind K4 ε c L1 α τ‖ * ‖deriv (fctRightTailK kind h ε c) τ‖
+            ≤ ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
+          _ = (CR * c⁻¹) * ‖warpPAtK kind K4 ε c L1 α τ‖ := by ring
       calc ‖I2‖ ≤ ∫ τ in Ioi (0 : ℝ), ‖Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ)) *
-            warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ‖ := norm_integral_le_integral_norm _
-        _ ≤ ∫ τ in Ioi (0 : ℝ), (CR * c⁻¹) * ‖warpP K4 ε c L1 α τ‖ := by
+            warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ‖ := norm_integral_le_integral_norm _
+        _ ≤ ∫ τ in Ioi (0 : ℝ), (CR * c⁻¹) * ‖warpPAtK kind K4 ε c L1 α τ‖ := by
             refine setIntegral_mono_on hint_2.norm (hP_int.norm.const_mul _) measurableSet_Ioi fun τ _ => ?_
             have hexp1 : ‖Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ))‖ = 1 := by
               rw [Complex.norm_exp]; simp [Complex.mul_re]
             rw [norm_mul, norm_mul, hexp1, one_mul]
-            calc ‖warpP K4 ε c L1 α τ‖ * ‖deriv (fctRightTail h ε c) τ‖
-                ≤ ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
-              _ = (CR * c⁻¹) * ‖warpP K4 ε c L1 α τ‖ := by ring
-        _ = (CR * c⁻¹) * ∫ τ in Ioi (0 : ℝ), ‖warpP K4 ε c L1 α τ‖ := MeasureTheory.integral_const_mul _ _
+            calc ‖warpPAtK kind K4 ε c L1 α τ‖ * ‖deriv (fctRightTailK kind h ε c) τ‖
+                ≤ ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
+              _ = (CR * c⁻¹) * ‖warpPAtK kind K4 ε c L1 α τ‖ := by ring
+        _ = (CR * c⁻¹) * ∫ τ in Ioi (0 : ℝ), ‖warpPAtK kind K4 ε c L1 α τ‖ := MeasureTheory.integral_const_mul _ _
         _ ≤ (CR * c⁻¹) * (CP * c ^ (-(1 / 2 : ℝ))) := by gcongr
         _ = CP * CR * (c⁻¹ * c ^ (-(1 / 2 : ℝ))) := by ring
         _ = CP * CR * c ^ (-(3 / 2 : ℝ)) := by
@@ -1550,12 +1719,12 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
       (Complex.abs_re_le_norm _).trans (by simpa [norm_mul, Complex.norm_I] using hI2_norm)
     have hc2_eq : c ^ (-(1 / 2 : ℝ)) * c ^ (-(3 / 2 : ℝ)) = c ^ (-2 : ℝ) := by
       rw [← Real.rpow_add hcpos]; congr 1; norm_num
-    change |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-2 : ℝ) * L⁻¹
-    unfold warpRightTailTerm2
+    change |warpRightTailTerm2K kind h ε c ξ| ≤ CT2 * c ^ (-2 : ℝ) * L⁻¹
+    unfold warpRightTailTerm2K
     rw [abs_neg, abs_mul, abs_mul (c ^ (1 / 3 : ℝ) / π), ← mul_assoc, ← abs_mul]
     have hc2_nn : 0 ≤ c ^ (-2 : ℝ) := by positivity
     have hLinv_nn : 0 ≤ L⁻¹ := inv_nonneg.mpr (lt_of_lt_of_le hLlo hSwL).le
-    calc |(1 / fctNc h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * (c ^ (1 / 3 : ℝ) / π)| *
+    calc |fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * (c ^ (1 / 3 : ℝ) / π)| *
           |(Complex.I * I2).re|
         ≤ (C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹) * (CP * CR * c ^ (-(3 / 2 : ℝ))) :=
           mul_le_mul hpref hre_bd (abs_nonneg _) (mul_nonneg (by positivity) hLinv_nn)
@@ -1571,34 +1740,34 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
     set ω := c * (L - L1)
     have hω_pos : 0 < ω := mul_pos hcpos hsub_pos
     have hω_ne : ω ≠ 0 := hω_pos.ne'
-    let P2 : ℝ → ℂ := fun τ => warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ
-    let g2 : ℝ → ℂ := fun τ => fctWarpIntegrand K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ -
-      Complex.I * warpP K4 ε c L1 α τ * deriv (deriv (fctRightTail h ε c)) τ
+    let P2 : ℝ → ℂ := fun τ => warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ
+    let g2 : ℝ → ℂ := fun τ => fctWarpIntegrandK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ -
+      Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (deriv (fctRightTailK kind h ε c)) τ
     have hexp_cont : Continuous (fun τ : ℝ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ))) :=
       Complex.continuous_exp.comp (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)))
-    have hP_cont : ContinuousOn (warpP K4 ε c L1 α) (Ioi 0) := fun τ hτ =>
+    have hP_cont : ContinuousOn (warpPAtK kind K4 ε c L1 α) (Ioi 0) := fun τ hτ =>
       (hP_deriv hτ).continuousAt.continuousWithinAt
-    have hR1_cd : ContDiff ℝ 1 (deriv (fctRightTail h ε c)) :=
+    have hR1_cd : ContDiff ℝ 1 (deriv (fctRightTailK kind h ε c)) :=
       (contDiff_succ_iff_deriv.mp hR_cd).2.2
-    have h1_int : IntegrableOn (fun τ => fctWarpIntegrand K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ) (Ioi 0) := by
-      have h_ae : AEStronglyMeasurable (fun τ => fctWarpIntegrand K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ)
+    have h1_int : IntegrableOn (fun τ => fctWarpIntegrandK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ) (Ioi 0) := by
+      have h_ae : AEStronglyMeasurable (fun τ => fctWarpIntegrandK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ)
           (volume.restrict (Ioi 0)) :=
         (hzero_int.aestronglyMeasurable.mul (hR1_cd.continuous.continuousOn.aestronglyMeasurable measurableSet_Ioi))
       exact (hzero_int.norm.const_mul (CR * c⁻¹)).mono' h_ae (ae_of_all _ fun τ => by
-        rw [norm_mul]; calc ‖fctWarpIntegrand K4 ε c L1 α τ‖ * ‖deriv (fctRightTail h ε c) τ‖
-            ≤ ‖fctWarpIntegrand K4 ε c L1 α τ‖ * (CR * c⁻¹) :=
+        rw [norm_mul]; calc ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖ * ‖deriv (fctRightTailK kind h ε c) τ‖
+            ≤ ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖ * (CR * c⁻¹) :=
               mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
-          _ = (CR * c⁻¹) * ‖fctWarpIntegrand K4 ε c L1 α τ‖ := by ring)
-    have h2_int : IntegrableOn (fun τ => Complex.I * warpP K4 ε c L1 α τ * deriv (deriv (fctRightTail h ε c)) τ) (Ioi 0) := by
-      have h_ae : AEStronglyMeasurable (fun τ => Complex.I * warpP K4 ε c L1 α τ * deriv (deriv (fctRightTail h ε c)) τ)
+          _ = (CR * c⁻¹) * ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖ := by ring)
+    have h2_int : IntegrableOn (fun τ => Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (deriv (fctRightTailK kind h ε c)) τ) (Ioi 0) := by
+      have h_ae : AEStronglyMeasurable (fun τ => Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (deriv (fctRightTailK kind h ε c)) τ)
           (volume.restrict (Ioi 0)) :=
         ((continuous_const.continuousOn.mul hP_cont).mul
           (hR1_cd.continuous_deriv (by norm_num)).continuousOn).aestronglyMeasurable measurableSet_Ioi
       exact (hP_int.norm.const_mul (CR * c⁻¹)).mono' h_ae (ae_of_all _ fun τ => by
         rw [norm_mul, norm_mul, Complex.norm_I, one_mul]
-        calc ‖warpP K4 ε c L1 α τ‖ * ‖deriv (deriv (fctRightTail h ε c)) τ‖
-            ≤ ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.2 (norm_nonneg _)
-          _ = (CR * c⁻¹) * ‖warpP K4 ε c L1 α τ‖ := by ring)
+        calc ‖warpPAtK kind K4 ε c L1 α τ‖ * ‖deriv (deriv (fctRightTailK kind h ε c)) τ‖
+            ≤ ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.2 (norm_nonneg _)
+          _ = (CR * c⁻¹) * ‖warpPAtK kind K4 ε c L1 α τ‖ := by ring)
     have hg2_int : IntegrableOn g2 (Ioi 0) := h1_int.sub h2_int
     have hP2_exp_int : IntegrableOn (fun τ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * P2 τ) (Ioi 0) := by
       have h_ae : AEStronglyMeasurable (fun τ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * P2 τ)
@@ -1607,9 +1776,9 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
       exact (hP_int.norm.const_mul (CR * c⁻¹)).mono' h_ae (ae_of_all _ fun τ => by
         dsimp only [P2]; rw [norm_mul, norm_mul, show ‖Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ))‖ = 1 by
           rw [Complex.norm_exp]; simp [Complex.mul_re], one_mul]
-        calc ‖warpP K4 ε c L1 α τ‖ * ‖deriv (fctRightTail h ε c) τ‖
-            ≤ ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
-          _ = (CR * c⁻¹) * ‖warpP K4 ε c L1 α τ‖ := by ring)
+        calc ‖warpPAtK kind K4 ε c L1 α τ‖ * ‖deriv (fctRightTailK kind h ε c) τ‖
+            ≤ ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _)
+          _ = (CR * c⁻¹) * ‖warpPAtK kind K4 ε c L1 α τ‖ := by ring)
     have hg2_exp_int : IntegrableOn (fun τ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * g2 τ) (Ioi 0) :=
       Integrable.mono hg2_int
         ((hexp_cont.continuousOn.aestronglyMeasurable measurableSet_Ioi).mul hg2_int.aestronglyMeasurable)
@@ -1623,32 +1792,32 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
       dsimp only [g2]; ring_nf; rw [Complex.I_sq]; ring
     have hP2_lim0 : Tendsto P2 (𝓝[>] 0) (𝓝 0) := by
       rw [tendsto_zero_iff_norm_tendsto_zero]
-      have h0 : Tendsto (fun τ : ℝ => ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹)) (𝓝[>] 0) (𝓝 0) := by
+      have h0 : Tendsto (fun τ : ℝ => ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹)) (𝓝[>] 0) (𝓝 0) := by
         simpa [zero_mul] using (tendsto_zero_iff_norm_tendsto_zero.mp hP_lim0).mul_const (CR * c⁻¹)
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h0
         (Eventually.of_forall fun _ => norm_nonneg _) (Eventually.of_forall fun τ => by
           dsimp only [P2]; rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _))
     have hP2_limTop : Tendsto P2 atTop (𝓝 0) := by
       rw [tendsto_zero_iff_norm_tendsto_zero]
-      have h0 : Tendsto (fun τ : ℝ => ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹)) atTop (𝓝 0) := by
+      have h0 : Tendsto (fun τ : ℝ => ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹)) atTop (𝓝 0) := by
         simpa [zero_mul] using (tendsto_zero_iff_norm_tendsto_zero.mp hP_limTop).mul_const (CR * c⁻¹)
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h0
         (Eventually.of_forall fun _ => norm_nonneg _) (Eventually.of_forall fun τ => by
           dsimp only [P2]; rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hR_bd τ).2.1 (norm_nonneg _))
     have hibp2 := right_ibp_limit hω_ne hg2_int hP2_exp_int hg2_exp_int hP2_deriv hP2_lim0 hP2_limTop
     have hg2_L1 : ∫ τ in Ioi (0 : ℝ), ‖g2 τ‖ ≤ (CB * M_m12 * CR + CP * CR) * c⁻¹ := by
-      have h1_L1 : ∫ τ in Ioi (0 : ℝ), ‖fctWarpIntegrand K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ‖ ≤
+      have h1_L1 : ∫ τ in Ioi (0 : ℝ), ‖fctWarpIntegrandK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ‖ ≤
           CB * M_m12 * CR * c⁻¹ := by
-        calc ∫ τ in Ioi (0 : ℝ), ‖fctWarpIntegrand K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ‖
+        calc ∫ τ in Ioi (0 : ℝ), ‖fctWarpIntegrandK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ‖
             ≤ ∫ τ in Ioi (0 : ℝ), (CB * CR * c⁻¹) * (1 * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) := by
               refine setIntegral_mono_on h1_int.norm (hI_m12.const_mul _) measurableSet_Ioi fun τ (hτ : 0 < τ) => ?_
-              have hI_eq : ‖fctWarpIntegrand K4 ε c L1 α τ‖ = ‖warpAmpBase K4 ε c L1 α τ‖ := by
-                rw [fctWarpIntegrand_eq_edgePhi, norm_mul, show ‖Complex.exp (Complex.I * ((c * edgePhi L1 τ : ℝ) : ℂ))‖ = 1 by
+              have hI_eq : ‖fctWarpIntegrandK kind K4 ε c L1 α τ‖ = ‖warpAmpBaseK kind K4 ε c L1 α τ‖ := by
+                rw [fctWarpIntegrand_eq_edgePhiK, norm_mul, show ‖Complex.exp (Complex.I * ((c * edgePhi L1 τ : ℝ) : ℂ))‖ = 1 by
                   rw [Complex.norm_exp]; simp [Complex.mul_re], one_mul]
               have hexp0 : 0 ≤ Real.exp (-(π * τ)) := (Real.exp_pos _).le
               have h12_13 : (1 + τ) ^ 12 ≤ (1 + τ) ^ 13 := pow_le_pow_right₀ (by linarith) (by norm_num)
               rw [norm_mul, hI_eq]
-              calc ‖warpAmpBase K4 ε c L1 α τ‖ * ‖deriv (fctRightTail h ε c) τ‖
+              calc ‖warpAmpBaseK kind K4 ε c L1 α τ‖ * ‖deriv (fctRightTailK kind h ε c) τ‖
                   ≤ (CB * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 12 * Real.exp (-(π * τ))) * (CR * c⁻¹) :=
                     mul_le_mul (hB_bd hτ).1 (hR_bd τ).2.1 (norm_nonneg _) (by positivity)
                 _ ≤ (CB * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ 13 * Real.exp (-(π * τ))) * (CR * c⁻¹) := by gcongr
@@ -1657,27 +1826,27 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
               MeasureTheory.integral_const_mul _ _
           _ ≤ (CB * CR * c⁻¹) * (|1| * M_m12) := by gcongr
           _ = CB * M_m12 * CR * c⁻¹ := by norm_num; ring
-      have h2_L1 : ∫ τ in Ioi (0 : ℝ), ‖Complex.I * warpP K4 ε c L1 α τ * deriv (deriv (fctRightTail h ε c)) τ‖ ≤
+      have h2_L1 : ∫ τ in Ioi (0 : ℝ), ‖Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (deriv (fctRightTailK kind h ε c)) τ‖ ≤
           CP * CR * c⁻¹ := by
-        calc ∫ τ in Ioi (0 : ℝ), ‖Complex.I * warpP K4 ε c L1 α τ * deriv (deriv (fctRightTail h ε c)) τ‖
-            ≤ ∫ τ in Ioi (0 : ℝ), (CR * c⁻¹) * ‖warpP K4 ε c L1 α τ‖ := by
+        calc ∫ τ in Ioi (0 : ℝ), ‖Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (deriv (fctRightTailK kind h ε c)) τ‖
+            ≤ ∫ τ in Ioi (0 : ℝ), (CR * c⁻¹) * ‖warpPAtK kind K4 ε c L1 α τ‖ := by
               refine setIntegral_mono_on h2_int.norm (hP_int.norm.const_mul _) measurableSet_Ioi fun τ _ => ?_
               rw [norm_mul, norm_mul, Complex.norm_I, one_mul]
-              calc ‖warpP K4 ε c L1 α τ‖ * ‖deriv (deriv (fctRightTail h ε c)) τ‖
-                  ≤ ‖warpP K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.2 (norm_nonneg _)
-                _ = (CR * c⁻¹) * ‖warpP K4 ε c L1 α τ‖ := by ring
-          _ = (CR * c⁻¹) * ∫ τ in Ioi (0 : ℝ), ‖warpP K4 ε c L1 α τ‖ := MeasureTheory.integral_const_mul _ _
+              calc ‖warpPAtK kind K4 ε c L1 α τ‖ * ‖deriv (deriv (fctRightTailK kind h ε c)) τ‖
+                  ≤ ‖warpPAtK kind K4 ε c L1 α τ‖ * (CR * c⁻¹) := mul_le_mul_of_nonneg_left (hR_bd τ).2.2 (norm_nonneg _)
+                _ = (CR * c⁻¹) * ‖warpPAtK kind K4 ε c L1 α τ‖ := by ring
+          _ = (CR * c⁻¹) * ∫ τ in Ioi (0 : ℝ), ‖warpPAtK kind K4 ε c L1 α τ‖ := MeasureTheory.integral_const_mul _ _
           _ ≤ (CR * c⁻¹) * (CP * c ^ (-(1 / 2 : ℝ))) := by gcongr
           _ ≤ (CR * c⁻¹) * (CP * 1) := by
               gcongr; exact Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
           _ = CP * CR * c⁻¹ := by ring
       calc ∫ τ in Ioi (0 : ℝ), ‖g2 τ‖
-          ≤ ∫ τ in Ioi (0 : ℝ), (‖fctWarpIntegrand K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ‖ +
-              ‖Complex.I * warpP K4 ε c L1 α τ * deriv (deriv (fctRightTail h ε c)) τ‖) := by
+          ≤ ∫ τ in Ioi (0 : ℝ), (‖fctWarpIntegrandK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ‖ +
+              ‖Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (deriv (fctRightTailK kind h ε c)) τ‖) := by
             refine setIntegral_mono_on hg2_int.norm (h1_int.norm.add h2_int.norm) measurableSet_Ioi fun τ _ =>
               norm_sub_le _ _
-        _ = (∫ τ in Ioi (0 : ℝ), ‖fctWarpIntegrand K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ‖) +
-              (∫ τ in Ioi (0 : ℝ), ‖Complex.I * warpP K4 ε c L1 α τ * deriv (deriv (fctRightTail h ε c)) τ‖) :=
+        _ = (∫ τ in Ioi (0 : ℝ), ‖fctWarpIntegrandK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ‖) +
+              (∫ τ in Ioi (0 : ℝ), ‖Complex.I * warpPAtK kind K4 ε c L1 α τ * deriv (deriv (fctRightTailK kind h ε c)) τ‖) :=
             integral_add h1_int.norm h2_int.norm
         _ ≤ CB * M_m12 * CR * c⁻¹ + CP * CR * c⁻¹ := add_le_add h1_L1 h2_L1
         _ = (CB * M_m12 * CR + CP * CR) * c⁻¹ := by ring
@@ -1716,16 +1885,16 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
       rw [← Real.rpow_add hcpos]; congr 1; norm_num
     have hLm2 : L⁻¹ * L⁻¹ = L ^ (-2 : ℝ) := by
       rw [← Real.rpow_neg_one L, ← Real.rpow_add (by linarith)]; congr 1; norm_num
-    change |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-(5 / 2 : ℝ)) * L ^ (-2 : ℝ)
-    unfold warpRightTailTerm2
+    change |warpRightTailTerm2K kind h ε c ξ| ≤ CT2 * c ^ (-(5 / 2 : ℝ)) * L ^ (-2 : ℝ)
+    unfold warpRightTailTerm2K
     rw [abs_neg, abs_mul, abs_mul (c ^ (1 / 3 : ℝ) / π), ← mul_assoc, ← abs_mul]
     have hP2_unfold : ∫ τ in Ioi (0 : ℝ), Complex.exp (Complex.I * ((c * (L - L1) * τ : ℝ) : ℂ)) *
-          warpP K4 ε c L1 α τ * deriv (fctRightTail h ε c) τ =
+          warpPAtK kind K4 ε c L1 α τ * deriv (fctRightTailK kind h ε c) τ =
         ∫ τ in Ioi (0 : ℝ), Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * P2 τ :=
       setIntegral_congr_fun measurableSet_Ioi fun τ _ => by dsimp only [ω, P2]; ring
     rw [hP2_unfold]
     have hLinv_nn : 0 ≤ L⁻¹ := inv_nonneg.mpr (by linarith)
-    calc |(1 / fctNc h ε c) * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * (c ^ (1 / 3 : ℝ) / π)| *
+    calc |fctNinvK kind h ε c * (|uctCAi| * c ^ (-(5 / 6 : ℝ)) / (L - L1)) * (c ^ (1 / 3 : ℝ) / π)| *
           |(Complex.I * ∫ τ in Ioi (0 : ℝ), Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * P2 τ).re|
         ≤ (C_p * c ^ (-(1 / 2 : ℝ)) * L⁻¹) * (2 * (CB * M_m12 * CR + CP * CR) * c ^ (-2 : ℝ) * L⁻¹) :=
           mul_le_mul hpref hre_bd (abs_nonneg _) (mul_nonneg (by positivity) hLinv_nn)
@@ -1736,6 +1905,29 @@ lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
           have hnn1 : 0 ≤ c ^ (-(5 / 2 : ℝ)) := by positivity
           have hnn2 : 0 ≤ L ^ (-2 : ℝ) := by positivity
           gcongr; exact le_max_right _ _
+
+/-- Bounds on `warpRightTailTerm2`:
+* `O(c^{-2} L^{-1})` for `Sw * c^{-2/3} ≤ L`,
+* `O(c^{-5/2} L^{-2})` for `1 ≤ L` (via a second IBP using `ContDiff ℝ 2 (fctRightTail)`). -/
+lemma warpRightTail_term2_bounds {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
+    ∃ CT2 Sw c₀ : ℝ, 0 ≤ CT2 ∧ 1 ≤ Sw ∧ 32 ^ 4 ≤ c₀ ∧
+      ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+        (Sw * c ^ (-(2 / 3 : ℝ)) ≤ Real.log (π ^ 2 * ξ) →
+          |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ))⁻¹) ∧
+        (1 ≤ Real.log (π ^ 2 * ξ) →
+          |warpRightTailTerm2 h ε c ξ| ≤ CT2 * c ^ (-(5 / 2 : ℝ)) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ)) := by
+  obtain ⟨CT2, Sw, c₀, hCT2, hSw, hc₀, hT⟩ := warpRightTail_term2_boundsK StripKernelChoice.star hK4 h
+  refine ⟨CT2, Sw, c₀, hCT2, hSw, hc₀, fun {ε c ξ} hε hc hξ => ?_⟩
+  have := hT hε hc hξ
+  rwa [warpRightTailTerm2K_star] at this
+
+/-- info: 'FormalResearch.SignUncertainty.warpRightTail_first_ibpK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms warpRightTail_first_ibpK
+
+/-- info: 'FormalResearch.SignUncertainty.warpRightTail_term2_boundsK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms warpRightTail_term2_boundsK
 
 /-- info: 'FormalResearch.SignUncertainty.warpRightTail_first_ibp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

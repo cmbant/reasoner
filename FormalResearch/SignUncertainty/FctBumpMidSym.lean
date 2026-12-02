@@ -174,38 +174,38 @@ lemma cutoff_dil_symW {χ : ℝ → ℝ} (hχ : IsCutoff χ) {Kχ : ℕ → ℝ}
         exact mul_nonneg (mul_nonneg (hKχ0 _) zero_le_one) (inv_nonneg.mpr (pow_nonneg hx0.le _))
 
 /-- `vacP` on `(0, 2 * τ₁]` reduces cleanly to `e^{-K₄ t⁴ + α t²} e^{-Δ} (1 + Δ)`. -/
-private lemma mid_vacP_eq :
+private lemma mid_vacP_eqK (kind : StripKernelChoice) :
     ∃ τc : ℝ, 0 < τc ∧ ∀ {K4 c α τ₁ t : ℝ}, 1 ≤ K4 → 0 < c → 0 < τ₁ → τ₁ ≤ τc → τ₁ ^ 4 * c = 1 →
       |α| ≤ τ₁ ^ 2 → 0 < t → t ≤ 2 * τ₁ →
-      vacP StripKernelChoice.star K4 c α τ₁ (uctM t) = uctIfl (uctM t) *
+      vacP kind K4 c α τ₁ (uctM t) = uctIfl (uctM t) *
         (Real.exp (-(K4 * t ^ 4) + α * t ^ 2) *
-          (Real.exp (-stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) t) *
-            (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) t))) := by
+          (Real.exp (-stripDeltaCurv c (fctThetaD (v0 kind K4 τ₁)) t) *
+            (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 τ₁)) t))) := by
   obtain ⟨τc, hτc, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hpart1⟩ :=
-    fct_comp_D_part1 StripKernelChoice.star
+    fct_comp_D_part1 kind
   refine ⟨τc, hτc, fun {K4 c α τ₁ t} hK4 hc0 hτ₁pos hτc' hτ₁_four hα_bd htpos ht2 => ?_⟩
   obtain ⟨⟨_, _, _, _, _, _⟩, _, _, _, _, hinner, _⟩ :=
     hpart1 hK4 hc0 hτ₁pos hτc' hτ₁_four hα_bd
   have hin := ((hinner t (by rw [abs_of_pos htpos]; exact ht2)).2.2.2.2.2 htpos.ne').2.2
-  have hr0 := stripR0_pos StripKernelChoice.star htpos
+  have hr0 := stripR0_pos kind htpos
   have hu_pos := uctM_pos htpos
-  have hv := vacP_eq StripKernelChoice.star K4 c α τ₁ hu_pos
+  have hv := vacP_eq kind K4 c α τ₁ hu_pos
   have htau_id : tau0 (uctM t) = t := by
     rw [show uctM t = ceEll (Real.pi * t / 2) from rfl, tau0_ceEll htpos]
   rw [htau_id] at hv
   rw [hv]
-  have hratio : stripIosc StripKernelChoice.star (uctM t) / uctIfl (uctM t) = stripR0 StripKernelChoice.star t :=
+  have hratio : stripIosc kind (uctM t) / uctIfl (uctM t) = stripR0 kind t :=
     (stripR0_eq_div htpos).symm
   rw [hratio] at hin
-  set Δ := stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) t
-  have hexp : stripR0 StripKernelChoice.star t * Real.exp (vTotal StripKernelChoice.star K4 c α τ₁ t) * (1 + Δ) =
+  set Δ := stripDeltaCurv c (fctThetaD (v0 kind K4 τ₁)) t
+  have hexp : stripR0 kind t * Real.exp (vTotal kind K4 c α τ₁ t) * (1 + Δ) =
       Real.exp (-(K4 * t ^ 4) + α * t ^ 2) * (Real.exp (-Δ) * (1 + Δ)) := by
-    rw [hin, show -Real.log (stripR0 StripKernelChoice.star t) - K4 * t ^ 4 - Δ + α * t ^ 2 =
-      -Real.log (stripR0 StripKernelChoice.star t) + ((-(K4 * t ^ 4) + α * t ^ 2) + -Δ) by ring,
+    rw [hin, show -Real.log (stripR0 kind t) - K4 * t ^ 4 - Δ + α * t ^ 2 =
+      -Real.log (stripR0 kind t) + ((-(K4 * t ^ 4) + α * t ^ 2) + -Δ) by ring,
       Real.exp_add, Real.exp_add, Real.exp_neg, Real.exp_log hr0]
     field_simp
-  have hqd : vacQD StripKernelChoice.star K4 c α τ₁ t + 1 =
-      stripR0 StripKernelChoice.star t * Real.exp (vTotal StripKernelChoice.star K4 c α τ₁ t) * (1 + Δ) := by
+  have hqd : vacQD kind K4 c α τ₁ t + 1 =
+      stripR0 kind t * Real.exp (vTotal kind K4 c α τ₁ t) * (1 + Δ) := by
     unfold vacQD; ring
   rw [hqd, hexp]
 
@@ -281,24 +281,25 @@ private lemma poly42_deriv_bound (K4 α : ℝ) (hK4 : 0 ≤ K4) (j : ℕ) {t : �
     positivity
 
 /-- Factor A: `exp(-K₄ t⁴ + α t²) - 1` on `[3δ/2, 3δ]` has weight `CA(K₄) * c⁻¹` (`CA` independent of `K₁`). -/
-private lemma mid_factorA_symW {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ → ℝ}
-    (hwarp : FctWarpZeroStmt T1 alpha) :
+private lemma mid_factorA_symWK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ → ℝ}
+    (hwarp : FctWarpZeroStmtK kind T1 alpha) :
     ∃ (c₀ CA : ℝ) (KA : ℕ → ℝ), 2 ≤ c₀ ∧ 0 ≤ CA ∧ (∀ r, 0 ≤ KA r) ∧
-      ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
         SymW (Icc (3 / 2 * physDelta c) (3 * physDelta c)) (fun _ => CA * c⁻¹) KA
           (fun x => Real.exp (-(K4 * tau0 (x - physShift ε c) ^ 4) + alpha ε c * tau0 (x - physShift ε c) ^ 2) - 1) := by
+  obtain ⟨ε₀, hε₀⟩ := kindEps_wit kind
   obtain ⟨Cw, cw, hw⟩ := hwarp
-  obtain ⟨Kα, cα, hαf⟩ : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
+  obtain ⟨Kα, cα, hαf⟩ : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
     ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).2⟩
   have hKα0 : 0 ≤ Kα := by
-    have := hαf 1 (max cα 1) (Or.inl rfl) (le_max_left _ _)
+    have := hαf ε₀ (max cα 1) hε₀ (le_max_left _ _)
     have h0 : 0 < (max cα 1) ^ (-(2 / 3 : ℝ)) := Real.rpow_pos_of_pos (by positivity) _
     by_contra hneg
     have := mul_neg_of_neg_of_pos (not_le.mp hneg) h0
-    linarith [abs_nonneg (alpha 1 (max cα 1))]
+    linarith [abs_nonneg (alpha ε₀ (max cα 1))]
   obtain ⟨Kθ, hKθ⟩ := ctTheta1_bound
   have hKθ0 : 0 ≤ Kθ := (abs_nonneg _).trans (hKθ 0)
-  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scales T1 ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).1⟩
+  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scalesK kind T1 ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).1⟩
   obtain ⟨c₁, hc₁1, hc₁⟩ := FctSym.exists_rpow_neg_le (p := 1 / 4) (η := (1 / 20 : ℝ)) (by norm_num) (by norm_num)
   obtain ⟨c₂, hc₂1, hc₂⟩ := FctSym.exists_rpow_neg_le (p := 1 / 2) (η := 1 / (6 * (|a₁| + 1))) (by norm_num)
     (one_div_pos.mpr (mul_pos (by norm_num) (add_pos_of_nonneg_of_pos (abs_nonneg a₁) one_pos)))
@@ -495,23 +496,23 @@ private lemma symW_comp_quad_deriv {S : Set ℝ} {w0 : ℝ} (_hw0 : 0 ≤ w0)
         (inv_nonneg.mpr (pow_nonneg hx0.le _))
 
 /-- Factor B: `e^{-Δ} (1 + Δ) - 1` on `[3δ/2, 3δ]` has weight `CB(K₄) * c⁻¹` (`CB` independent of `K₁`). -/
-private lemma mid_factorB_symW {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ → ℝ}
-    (hwarp : FctWarpZeroStmt T1 alpha) :
+private lemma mid_factorB_symWK (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → ℝ → ℝ}
+    (hwarp : FctWarpZeroStmtK kind T1 alpha) :
     ∃ (c₀ CB : ℝ) (KB : ℕ → ℝ), 2 ≤ c₀ ∧ 0 ≤ CB ∧ (∀ r, 0 ≤ KB r) ∧
-      ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
         SymW (Icc (3 / 2 * physDelta c) (3 * physDelta c)) (fun _ => CB * c⁻¹) KB
-          (fun x => Real.exp (-stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ)))))
+          (fun x => Real.exp (-stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ)))))
               (tau0 (x - physShift ε c))) *
-            (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ)))))
+            (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ)))))
               (tau0 (x - physShift ε c))) - 1) := by
   obtain ⟨Cw, cw, hw⟩ := hwarp
-  obtain ⟨Kα, cα, hαf⟩ : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
+  obtain ⟨Kα, cα, hαf⟩ : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
     ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).2⟩
-  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scales T1 ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).1⟩
+  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scalesK kind T1 ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).1⟩
   obtain ⟨lam, hlam, hlam1, hlamb⟩ := tau0_three_quarter_ge
-  obtain ⟨τc, KD, CwD, hτc, hτc100, hCwD0, hKD0, hD⟩ := deltaCurv_symW StripKernelChoice.star K4 hK4 hlam
+  obtain ⟨τc, KD, CwD, hτc, hτc100, hCwD0, hKD0, hD⟩ := deltaCurv_symW kind K4 hK4 hlam
   obtain ⟨τ₀, hτ₀0, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hpart1⟩ :=
-    fct_comp_D_part1 StripKernelChoice.star
+    fct_comp_D_part1 kind
   obtain ⟨A, hA0, hcomp⟩ := comp_tau0_shift
   obtain ⟨c₁, hc₁1, hc₁⟩ := FctSym.exists_rpow_neg_le (p := 1 / 4)
     (η := min τc (min τ₀ (1 / 20))) (by norm_num) (lt_min hτc (lt_min hτ₀0 (by norm_num)))
@@ -573,11 +574,11 @@ private lemma mid_factorB_symW {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → �
       _ ≤ 1 * c ^ (-(1 / 2 : ℝ)) := mul_le_mul_of_nonneg_right hk (Real.rpow_nonneg hc0.le _)
       _ = c ^ (-(1 / 2 : ℝ)) := one_mul _
   have hD0 := hD hc0 hτ₁pos hτc' hτ₁_four hα_le
-  set θ := fctThetaD (v0 StripKernelChoice.star K4 τ₁)
+  set θ := fctThetaD (v0 kind K4 τ₁)
   have hθ_cd : ContDiff ℝ ∞ θ := by
     obtain ⟨⟨hvb0, hvm0, _⟩, -, -, hsupps, -⟩ := hpart1 hK4 hc0 hτ₁pos hτ₀' hτ₁_four hα_le
     obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hcs_v0, _⟩ := hsupps
-    have hv0_cd : ContDiff ℝ ∞ (v0 StripKernelChoice.star K4 τ₁) := by
+    have hv0_cd : ContDiff ℝ ∞ (v0 kind K4 τ₁) := by
       unfold v0; exact hvb0.add (contDiff_const.mul hvm0)
     exact contDiff_fctThetaD hv0_cd hcs_v0
   have hg_cd : ContDiffOn ℝ ∞ (stripDeltaCurv c θ) (Ioi 0) := deltaCurv_contDiffOn hθ_cd
@@ -735,24 +736,26 @@ private lemma mid_factorB_symW {K4 : ℝ} (hK4 : 1 ≤ K4) {T1 alpha : ℝ → �
   exact hΦ_sym.of_le (fun _ _ => hw0_sq) (fun _ => le_rfl)
 
 /-- Factor C: `‖u - L₁ φ_kill(a, i τ₀ u)‖ / u - 1` on `[3δ/2, 3δ]` has weight `CC * c⁻¹` (`CC` independent of `K₁`). -/
-private lemma mid_factorC_symW {T1 alpha : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) :
+private lemma mid_factorC_symWK (kind : StripKernelChoice) {T1 alpha : ℝ → ℝ → ℝ}
+    (hwarp : FctWarpZeroStmtK kind T1 alpha) :
     ∃ (c₀ CC : ℝ) (KC : ℕ → ℝ), 2 ≤ c₀ ∧ 0 ≤ CC ∧ (∀ r, 0 ≤ KC r) ∧
-      ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
         SymW (Icc (3 / 2 * physDelta c) (3 * physDelta c)) (fun _ => CC * c⁻¹) KC
           (fun x => ‖((x - physShift ε c : ℝ) : ℂ) -
             (physL1 T1 ε c : ℂ) * vacPhi (c ^ (-(1 / 12 : ℝ))) (x - physShift ε c)‖ /
               (x - physShift ε c) - 1) := by
+  obtain ⟨ε₀, hε₀⟩ := kindEps_wit kind
   obtain ⟨Cw, cw, hw⟩ := hwarp
-  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
+  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
     ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).1⟩
-  obtain ⟨KL, cL, hcL1, hL⟩ := physL1_le T1 hT1
+  obtain ⟨KL, cL, hcL1, hL⟩ := physL1_leK kind T1 hT1
   have hKL0 : 0 ≤ KL := by
-    have := hL 1 (max cL 1) (Or.inl rfl) (le_max_left _ _)
+    have := hL ε₀ (max cL 1) hε₀ (le_max_left _ _)
     have h0 : 0 < (max cL 1) ^ (-(2 / 3 : ℝ)) := Real.rpow_pos_of_pos (by positivity) _
     by_contra hneg
     have := mul_neg_of_neg_of_pos (not_le.mp hneg) h0
-    linarith [abs_nonneg (physL1 T1 1 (max cL 1))]
-  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scales T1 hT1
+    linarith [abs_nonneg (physL1 T1 ε₀ (max cL 1))]
+  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scalesK kind T1 hT1
   obtain ⟨Θ, hΘ0, Kbs, hbs⟩ := block_small
   obtain ⟨C₁, hC₁0, hC₁⟩ := phiKill_norm_le
   let q0 : NPar := { L := Complex.reCLM, a := 1, s := 0, x₀ := 1 / 4, L₁ := 0 }
@@ -971,36 +974,38 @@ private lemma prod_sub_one_symW {S : Set ℝ} {CA CB CC c : ℝ} {KA KB KC : ℕ
   refine (htot.congr (U := univ) isOpen_univ (subset_univ _) (fun x _ => by ring)).of_le (fun _ _ => ?_) (fun _ => le_rfl)
   exact le_of_eq (by ring)
 
-/-- **Middle-band symbol bound for `p₁`**: on `[3δ/2, 3δ]`, `p₁` has weight `C_diff(K₄) * c^{-1/4}` (`C_diff` independent of `K₁`). -/
-theorem physDiff_mid_symW {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
-    {T1 alpha : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) :
+/-- **Middle-band symbol bound for `p₁`** (kind-indexed): on `[3δ/2, 3δ]`, `p₁` has weight
+`C_diff(K₄) * c^{-1/4}` (`C_diff` independent of `K₁`). -/
+theorem physDiff_mid_symWK (kind : StripKernelChoice) {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {T1 alpha : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmtK kind T1 alpha) :
     ∃ (c₀ C_diff : ℝ) (K_diff : ℕ → ℝ), 2 ≤ c₀ ∧ 0 ≤ C_diff ∧ (∀ r, 0 ≤ K_diff r) ∧
-      ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+      ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c →
         SymW (Icc (3 / 2 * physDelta c) (3 * physDelta c)) (fun _ => C_diff * c ^ (-(1 / 4 : ℝ))) K_diff
           (fun x => χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x *
-            (physOscDatum StripKernelChoice.star K4 T1 alpha ε c x -
+            (physOscDatum kind K4 T1 alpha ε c x -
               physF (physShift ε c) (physL1 T1 ε c) x)) := by
+  obtain ⟨ε₀, hε₀⟩ := kindEps_wit kind
   obtain ⟨Kχ, hKχ0, hKχ⟩ := isCutoff_deriv_bound hχ
   have hwarp' := hwarp
   obtain ⟨Cw, cw, hw⟩ := hwarp'
-  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
+  have hT1 : ∃ C c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |T1 ε c - ctDelta5 ε c| ≤ C * c⁻¹ :=
     ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).1⟩
-  have hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
+  have hα : ∃ Kα c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → |alpha ε c| ≤ Kα * c ^ (-(2 / 3 : ℝ)) :=
     ⟨Cw, cw, fun ε c hε hc => (hw ε c hε hc).2⟩
   obtain ⟨Kα, cα, hαf⟩ := hα
   have hKα0 : 0 ≤ Kα := by
-    have := hαf 1 (max cα 1) (Or.inl rfl) (le_max_left _ _)
+    have := hαf ε₀ (max cα 1) hε₀ (le_max_left _ _)
     have h0 : 0 < (max cα 1) ^ (-(2 / 3 : ℝ)) := Real.rpow_pos_of_pos (by positivity) _
     by_contra hneg
     have := mul_neg_of_neg_of_pos (not_le.mp hneg) h0
-    linarith [abs_nonneg (alpha 1 (max cα 1))]
+    linarith [abs_nonneg (alpha ε₀ (max cα 1))]
   obtain ⟨Kθ, hKθ⟩ := ctTheta1_bound
   have hKθ0 : 0 ≤ Kθ := (abs_nonneg _).trans (hKθ 0)
-  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scales T1 hT1
-  obtain ⟨cA, CA, KA, hcA2, hCA0, hKA0, hFA⟩ := mid_factorA_symW hK4 hwarp
-  obtain ⟨cB, CB, KB, hcB2, hCB0, hKB0, hFB⟩ := mid_factorB_symW hK4 hwarp
-  obtain ⟨cC, CC, KC, hcC2, hCC0, hKC0, hFC⟩ := mid_factorC_symW hwarp
-  obtain ⟨τc, hτc, hvacP_inner⟩ := mid_vacP_eq
+  obtain ⟨cs, a₀, a₁, hcs, ha₀, hsc⟩ := physDatum_scalesK kind T1 hT1
+  obtain ⟨cA, CA, KA, hcA2, hCA0, hKA0, hFA⟩ := mid_factorA_symWK kind hK4 hwarp
+  obtain ⟨cB, CB, KB, hcB2, hCB0, hKB0, hFB⟩ := mid_factorB_symWK kind hK4 hwarp
+  obtain ⟨cC, CC, KC, hcC2, hCC0, hKC0, hFC⟩ := mid_factorC_symWK kind hwarp
+  obtain ⟨τc, hτc, hvacP_inner⟩ := mid_vacP_eqK kind
   obtain ⟨c_tau, hc_tau1, hc_tau⟩ := FctSym.exists_rpow_neg_le (p := 1 / 4)
     (η := min τc (1 / 20)) (by norm_num) (lt_min hτc (by norm_num))
   obtain ⟨c_al, hc_al1, hc_al⟩ := FctSym.exists_rpow_neg_le (p := 1 / 6) (η := 1 / (Kα + 1)) (by norm_num) (by positivity)
@@ -1132,16 +1137,27 @@ theorem physDiff_mid_symW {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4
   have hu0 : x - s ≠ 0 := hxs_pos.ne'
   show χ (x / (3 * δ)) * physGamma c s x *
       (physF s L1 x * ((1 + (Real.exp (-(K4 * tau0 (x - s) ^ 4) + alpha ε c * tau0 (x - s) ^ 2) - 1)) *
-        (1 + (Real.exp (-stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) (tau0 (x - s))) *
-          (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 τ₁)) (tau0 (x - s))) - 1)) *
+        (1 + (Real.exp (-stripDeltaCurv c (fctThetaD (v0 kind K4 τ₁)) (tau0 (x - s))) *
+          (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 τ₁)) (tau0 (x - s))) - 1)) *
         (1 + (‖((x - s : ℝ) : ℂ) - (L1 : ℂ) * vacPhi (c ^ (-(1 / 12 : ℝ))) (x - s)‖ / (x - s) - 1)) - 1)) =
     χ (x / (3 * δ)) * physGamma c s x *
-      (physOscDatum StripKernelChoice.star K4 T1 alpha ε c x - physF s L1 x)
+      (physOscDatum kind K4 T1 alpha ε c x - physF s L1 x)
   unfold physOscDatum physOsc physF
   dsimp only [δ, s, L1, τ₁] at hv hu0 hxL1_pos ⊢
   rw [hv]
   field_simp [hu0, hxL1_pos.ne']
   ring
+
+/-- **Middle-band symbol bound for `p₁`**: on `[3δ/2, 3δ]`, `p₁` has weight `C_diff(K₄) * c^{-1/4}` (`C_diff` independent of `K₁`). -/
+theorem physDiff_mid_symW {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {T1 alpha : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) :
+    ∃ (c₀ C_diff : ℝ) (K_diff : ℕ → ℝ), 2 ≤ c₀ ∧ 0 ≤ C_diff ∧ (∀ r, 0 ≤ K_diff r) ∧
+      ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
+        SymW (Icc (3 / 2 * physDelta c) (3 * physDelta c)) (fun _ => C_diff * c ^ (-(1 / 4 : ℝ))) K_diff
+          (fun x => χ (x / (3 * physDelta c)) * physGamma c (physShift ε c) x *
+            (physOscDatum StripKernelChoice.star K4 T1 alpha ε c x -
+              physF (physShift ε c) (physL1 T1 ε c) x)) :=
+  physDiff_mid_symWK .star hχ hK4 hwarp
 
 /-- info: 'FormalResearch.SignUncertainty.physDiff_mid_symW' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

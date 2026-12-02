@@ -35,6 +35,60 @@ namespace MidPieces
 lemma fctInnerT_zero (c : ℝ) (V : ℝ → ℝ) : fctInnerT c V 0 = 0 := by
   simp [fctInnerT]
 
+/-- Kind-indexed four exponent pieces and kill factor of `winMuMixK` in the small-`p` form (`n = 4`). -/
+theorem mid_factor_classesK (kind : StripKernelChoice) :
+    ∃ CT Cb Cv Cr Ck c₀ : ℝ, 0 ≤ CT ∧ 0 ≤ Cb ∧ 0 ≤ Cv ∧ 0 ≤ Cr ∧ 0 ≤ Ck ∧ 1 ≤ c₀ ∧
+      ∀ {K4 c α L1 : ℝ} {V : ℝ → ℝ}, 1 ≤ K4 → c₀ ≤ c → K4 * c ^ (-(1 / 2 : ℝ)) ≤ 1 →
+        pbKVK kind * c ^ (-(1 / 2 : ℝ)) ≤ 0.001 → |α| ≤ c ^ (-(1 / 2 : ℝ)) → |L1| ≤ 1 →
+        FctVJets (pbKVK kind) c V →
+        FctSymClsOn (Icc 0 (fctUc c)) 4 4 (CT * K4 * c ^ (-(4 / 3 : ℝ)))
+          (fun u => ((-(K4 * (fctInnerT c V u) ^ 4) : ℝ) : ℂ)) ∧
+        FctSymClsOn (Icc 0 (fctUc c)) 4 1 (Cb * c ^ (-(4 / 3 : ℝ)))
+          (fun u => FormalResearch.Asymptotics.binetDiff c (Complex.I * ((fctInnerT c V u : ℝ) : ℂ))) ∧
+        FctSymClsOn (Icc 0 (fctUc c)) 4 8 (2 * Cv * c ^ (-(17 / 12 : ℝ)))
+          (fun u => ((v1 kind K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V u) : ℝ) : ℂ) -
+            ((v1 kind K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0) : ℝ) : ℂ)) ∧
+        FctSymClsOn (Icc 0 (fctUc c)) 4 2 (Cr * c ^ (-(5 / 3 : ℝ)))
+          (fun u => (((α * 2 ^ (-(4 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ))) * u ^ 2 *
+            (V (fctInnerY c u) ^ 2 - V 0 ^ 2) : ℝ) : ℂ)) ∧
+        FctSymClsOn (Icc 0 (fctUc c)) 4 6 (Ck * c ^ (-(4 / 3 : ℝ)))
+          (fun u => -(L1 : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u)) ∧
+        |v1 kind K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0)| ≤
+          Cv * c ^ (-(17 / 12 : ℝ)) := by
+  have hKV0 : 0 ≤ pbKVK kind := pbKV_nonnegK kind
+  obtain ⟨CT, hCT0, hT4⟩ := fctInner_T4_sym hKV0
+  obtain ⟨Cb, hCb0, hbin⟩ := fctInner_binet_sym hKV0
+  obtain ⟨Cv, cv, hCv0, hcv, hv1⟩ := fctInner_v1_symK kind hKV0
+  obtain ⟨Cr, hCr0, hρ⟩ := mid_alpha_rho hKV0
+  obtain ⟨Ck, ck, hCk0, hck, hphi⟩ := fctInner_phiKillDivM_sym hKV0
+  refine ⟨CT, Cb, Cv, Cr, Ck, max cv ck, hCT0, hCb0, hCv0, hCr0, hCk0,
+    (hcv.trans (le_max_left _ _)), fun {K4 c α L1 V} hK4 hc hK4c hKV hα hL1 hV => ?_⟩
+  have hc1 : 1 ≤ c := (hcv.trans (le_max_left _ _)).trans hc
+  have hc0 : 0 < c := by linarith
+  have hUc0 : 0 < fctUc c := fctUc_pos hc0
+  have hD0 : Icc (0 : ℝ) (fctUc c) ⊆ Ici 0 := Icc_subset_Ici_self
+  have hDu := uniqueDiffOn_Icc hUc0
+  have h0D : (0 : ℝ) ∈ Icc (0 : ℝ) (fctUc c) := ⟨le_rfl, hUc0.le⟩
+  have h8 := (hv1 hK4 ((le_max_left _ _).trans hc) hK4c hKV hα hV).mono_n (by norm_num : 4 ≤ 8)
+  have hz : ‖((v1 kind K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0) : ℝ) : ℂ)‖ ≤
+      Cv * c ^ (-(17 / 12 : ℝ)) := by
+    have := sym_zero_norm_le h8 h0D
+    simpa using this
+  refine ⟨(hT4 hK4 hc1 hKV hV).mono_n (by norm_num), (hbin hc1 hKV hV).mono_n (by norm_num), ?_,
+    (hρ hc1 hKV hα hV).mono_n (by norm_num), ?_, by simpa using hz⟩
+  ·
+    have hconst := (FctSymClsOn.const hD0 4
+      (((v1 kind K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0) : ℝ) : ℂ))).mono_p hD0
+      (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 8)
+    refine (h8.sub hDu hconst).mono_B hD0 ?_
+    linarith only [hz]
+  · have h6 := (hphi ((le_max_right _ _).trans hc) hV).mono_n (by norm_num : 4 ≤ 8)
+    have := h6.const_mul hDu (-(L1 : ℂ))
+    refine this.mono_B hD0 ?_
+    rw [norm_neg, Complex.norm_real, Real.norm_eq_abs]
+    have hnn : 0 ≤ Ck * c ^ (-(4 / 3 : ℝ)) := by positivity
+    nlinarith only [hL1, hnn]
+
 /-- The four exponent pieces and the kill factor of `winMuMix` in the small-`p` form (`n = 4`). -/
 theorem mid_factor_classes :
     ∃ CT Cb Cv Cr Ck c₀ : ℝ, 0 ≤ CT ∧ 0 ≤ Cb ∧ 0 ≤ Cv ∧ 0 ≤ Cr ∧ 0 ≤ Ck ∧ 1 ≤ c₀ ∧
@@ -54,40 +108,8 @@ theorem mid_factor_classes :
         FctSymClsOn (Icc 0 (fctUc c)) 4 6 (Ck * c ^ (-(4 / 3 : ℝ)))
           (fun u => -(L1 : ℂ) * phiKillDivM (c ^ (-(1 / 12 : ℝ))) (fctInnerT c V u)) ∧
         |v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0)| ≤
-          Cv * c ^ (-(17 / 12 : ℝ)) := by
-  have hKV0 : 0 ≤ pbKV := pbKV_nonneg
-  obtain ⟨CT, hCT0, hT4⟩ := fctInner_T4_sym hKV0
-  obtain ⟨Cb, hCb0, hbin⟩ := fctInner_binet_sym hKV0
-  obtain ⟨Cv, cv, hCv0, hcv, hv1⟩ := fctInner_v1_sym hKV0
-  obtain ⟨Cr, hCr0, hρ⟩ := mid_alpha_rho hKV0
-  obtain ⟨Ck, ck, hCk0, hck, hphi⟩ := fctInner_phiKillDivM_sym hKV0
-  refine ⟨CT, Cb, Cv, Cr, Ck, max cv ck, hCT0, hCb0, hCv0, hCr0, hCk0,
-    (hcv.trans (le_max_left _ _)), fun {K4 c α L1 V} hK4 hc hK4c hKV hα hL1 hV => ?_⟩
-  have hc1 : 1 ≤ c := (hcv.trans (le_max_left _ _)).trans hc
-  have hc0 : 0 < c := by linarith
-  have hUc0 : 0 < fctUc c := fctUc_pos hc0
-  have hD0 : Icc (0 : ℝ) (fctUc c) ⊆ Ici 0 := Icc_subset_Ici_self
-  have hDu := uniqueDiffOn_Icc hUc0
-  have h0D : (0 : ℝ) ∈ Icc (0 : ℝ) (fctUc c) := ⟨le_rfl, hUc0.le⟩
-  have h8 := (hv1 hK4 ((le_max_left _ _).trans hc) hK4c hKV hα hV).mono_n (by norm_num : 4 ≤ 8)
-  have hz : ‖((v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0) : ℝ) : ℂ)‖ ≤
-      Cv * c ^ (-(17 / 12 : ℝ)) := by
-    have := sym_zero_norm_le h8 h0D
-    simpa using this
-  refine ⟨(hT4 hK4 hc1 hKV hV).mono_n (by norm_num), (hbin hc1 hKV hV).mono_n (by norm_num), ?_,
-    (hρ hc1 hKV hα hV).mono_n (by norm_num), ?_, by simpa using hz⟩
-  ·
-    have hconst := (FctSymClsOn.const hD0 4
-      (((v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) (fctInnerT c V 0) : ℝ) : ℂ))).mono_p hD0
-      (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 8)
-    refine (h8.sub hDu hconst).mono_B hD0 ?_
-    linarith only [hz]
-  · have h6 := (hphi ((le_max_right _ _).trans hc) hV).mono_n (by norm_num : 4 ≤ 8)
-    have := h6.const_mul hDu (-(L1 : ℂ))
-    refine this.mono_B hD0 ?_
-    rw [norm_neg, Complex.norm_real, Real.norm_eq_abs]
-    have hnn : 0 ≤ Ck * c ^ (-(4 / 3 : ℝ)) := by positivity
-    nlinarith only [hL1, hnn]
+          Cv * c ^ (-(17 / 12 : ℝ)) :=
+  mid_factor_classesK .star
 
 /-! ### The Jacobian pieces -/
 
