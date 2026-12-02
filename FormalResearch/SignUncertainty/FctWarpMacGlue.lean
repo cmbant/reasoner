@@ -95,7 +95,7 @@ lemma farR_gap (kind : StripKernelChoice) {K4 sa : ℝ} (hK4 : 1 ≤ K4) (hsa : 
   have := (abs_le.mp hb).1
   linarith only [hgap, hEc, hsplit, this, e0, e1, hb, abs_le.mp e0, abs_le.mp e1, abs_le.mp hb]
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **`fct:warp-asymp` (3), macroscopic band** (lower-bound form), kind-indexed statement at the star kernel. -/
 theorem fctWarpMacStmtK_of (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
     (h : FctWarpSolveStmtK kind K4) (hNcB : FctNcBoundsStmtK kind h) (hMain : FctWarpMainStmtK kind h) :
