@@ -296,6 +296,35 @@ lemma zetaB_mul_cosh {A : ℝ} {b : ℂ} (hc0 : Complex.cosh (π * b) ≠ 0) :
     zetaB A b * Complex.cosh (π * b) = csqrt ((A : ℂ) - Complex.sinh (π * b) ^ 2) := by
   unfold zetaB; field_simp
 
+lemma eq_of_sq_eq_of_re_pos {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) (hxy : x ^ 2 = y ^ 2) :
+    x = y := by
+  have : (x - y) * (x + y) = 0 := by linear_combination hxy
+  rcases mul_eq_zero.mp this with h0 | h0
+  · exact sub_eq_zero.mp h0
+  · exfalso
+    have := congrArg Complex.re h0
+    simp at this; linarith
+
+/-- `exp(pi b)` determines `b` in the strip `|Im b| < 1/2`. -/
+lemma eq_of_exp_pi_eq {b b' : ℂ} (hb : |b.im| < 1 / 2) (hb' : |b'.im| < 1 / 2)
+    (h : Complex.exp (π * b) = Complex.exp (π * b')) : b = b' := by
+  obtain ⟨n, hn⟩ := Complex.exp_eq_exp_iff_exists_int.mp h
+  have hpi : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have hb2 : b = b' + n * (2 * Complex.I) := by
+    apply mul_left_cancel₀ hpi
+    rw [mul_add, hn]; ring
+  have him := congrArg Complex.im hb2
+  simp at him
+  have a1 := abs_lt.mp hb
+  have a2 := abs_lt.mp hb'
+  have hn1 : (n : ℝ) < 1 := by linarith
+  have hn2 : (-1 : ℝ) < n := by linarith
+  have hn0 : n = 0 := by
+    have h3 : n < 1 := by exact_mod_cast hn1
+    have h4 : -1 < n := by exact_mod_cast hn2
+    omega
+  rw [hb2, hn0]; simp
+
 /-- `zeta_{b_t}` is injective on the quarter strip. -/
 theorem zetaB_injOn {A : ℝ} (hA : 0 < A) : Set.InjOn (zetaB A) quarterStrip := by
   intro b₁ h₁ b₂ h₂ h
@@ -327,34 +356,13 @@ theorem zetaB_injOn {A : ℝ} (hA : 0 < A) : Set.InjOn (zetaB A) quarterStrip :=
     · exact sub_eq_zero.mp h0
   have hcs : Complex.cosh (π * b₁) ^ 2 = Complex.cosh (π * b₂) ^ 2 := by
     rw [cosh_sq_eq, cosh_sq_eq, hws]
-  have eqpos : ∀ x y : ℂ, 0 < x.re → 0 < y.re → x ^ 2 = y ^ 2 → x = y := by
-    intro x y hx hy hxy
-    have : (x - y) * (x + y) = 0 := by linear_combination hxy
-    rcases mul_eq_zero.mp this with h0 | h0
-    · exact sub_eq_zero.mp h0
-    · exfalso
-      have := congrArg Complex.re h0
-      simp at this; linarith
-  have hw := eqpos _ _ hw1r hw2r hws
-  have hc := eqpos _ _ hc1r hc2r hcs
+  have hw := eq_of_sq_eq_of_re_pos hw1r hw2r hws
+  have hc := eq_of_sq_eq_of_re_pos hc1r hc2r hcs
   have hexp : Complex.exp (π * b₁) = Complex.exp (π * b₂) := by
     rw [← Complex.cosh_add_sinh, ← Complex.cosh_add_sinh, hw, hc]
-  obtain ⟨n, hn⟩ := Complex.exp_eq_exp_iff_exists_int.mp hexp
-  have hpi : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-  have hb : b₁ = b₂ + n * (2 * Complex.I) := by
-    apply mul_left_cancel₀ hpi
-    rw [mul_add, hn]; ring
-  have him := congrArg Complex.im hb
-  simp at him
   obtain ⟨-, a1, a2⟩ := h₁
   obtain ⟨-, b1, b2⟩ := h₂
-  have hn1 : (n : ℝ) < 1 := by linarith
-  have hn2 : (-1 : ℝ) < n := by linarith
-  have hn0 : n = 0 := by
-    have h3 : n < 1 := by exact_mod_cast hn1
-    have h4 : -1 < n := by exact_mod_cast hn2
-    omega
-  rw [hb, hn0]; simp
+  exact (eq_of_exp_pi_eq (by rw [abs_of_pos a1]; exact a2) (by rw [abs_of_pos b1]; exact b2) hexp
 
 /-- `psi o zeta_{b_t} = id` on the quarter strip. -/
 theorem psiB_zetaB {A : ℝ} (hA : 0 < A) {b : ℂ} (hb : b ∈ quarterStrip) :
