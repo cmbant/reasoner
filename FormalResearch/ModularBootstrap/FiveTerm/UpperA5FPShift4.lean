@@ -24,14 +24,15 @@ open UpperA5WindowAiry UpperA5WindowFinitePart UpperA5FPRho UpperDesign FormalRe
 section
 variable {A e : ℝ → ℝ} {W B δ1 δ2 e0 : ℝ}
 
-theorem Hyp.explicit_part (H : Hyp A e W B δ1 δ2 e0) :
-    ∃ Kx : ℝ, 0 ≤ Kx ∧ |windowAffinePrimitive (shiftF A e 0) (deriv (shiftF A e) 0) W -
+theorem explicit_part_unif : ∃ Kx : ℝ, 0 ≤ Kx ∧ ∀ {A e : ℝ → ℝ} {W B δ1 δ2 e0 : ℝ}, Hyp A e W B δ1 δ2 e0 →
+    |windowAffinePrimitive (shiftF A e 0) (deriv (shiftF A e) 0) W -
         windowAffinePrimitive (A 0) (deriv A 0) (W + e W)| ≤
       Kx * (|A 0| * e0 * W ^ (-(3 / 2) : ℝ) +
         (|deriv A 0| + B) * (e0 * W ^ (-(1 / 2) : ℝ) + δ1 * W ^ (1 / 2 : ℝ)) + B * e0 * W ^ (1 / 2 : ℝ)) := by
   obtain ⟨Kd, hKd, hd⟩ := affinePrim_diff_le
   obtain ⟨Ks, hKs, hs⟩ := affinePrim_size
   refine ⟨3 * Kd + 2 * Ks * ((2 : ℝ) ^ (1 / 2 : ℝ)), by positivity, ?_⟩
+  intro A e W B δ1 δ2 e0 H
   have hW := H.hW
   have hB := H.hB; have he0 := H.he0; have hδ1 := H.hδ1
   have hW0 : 0 < W := by linarith only [hW]
@@ -167,20 +168,30 @@ theorem Hyp.explicit_part (H : Hyp A e W B δ1 δ2 e0) :
   nlinarith only [habs, habs2, Ta', Tb1, Tb2, q1, q2, q3, q4, hKd, hKs2, mul_nonneg hKd q1, mul_nonneg hKd q2,
     mul_nonneg hKs2 q2, mul_nonneg hKs2 q3, mul_nonneg hKs2 q4]
 
+theorem Hyp.explicit_part (H : Hyp A e W B δ1 δ2 e0) :
+    ∃ Kx : ℝ, 0 ≤ Kx ∧ |windowAffinePrimitive (shiftF A e 0) (deriv (shiftF A e) 0) W -
+        windowAffinePrimitive (A 0) (deriv A 0) (W + e W)| ≤
+      Kx * (|A 0| * e0 * W ^ (-(3 / 2) : ℝ) +
+        (|deriv A 0| + B) * (e0 * W ^ (-(1 / 2) : ℝ) + δ1 * W ^ (1 / 2 : ℝ)) + B * e0 * W ^ (1 / 2 : ℝ)) := by
+  obtain ⟨Kx, hKx, h⟩ := explicit_part_unif
+  exact ⟨Kx, hKx, h H⟩
+
 theorem airyWindowFinitePart_eq (A : ℝ → ℝ) (A₀ A₁ S : ℝ) :
     airyWindowFinitePart A A₀ A₁ S =
       windowAffinePrimitive A₀ A₁ S + ∫ v in (0 : ℝ)..S, (A v - A₀ - A₁ * v) * airyWindowDensity v := rfl
 
-theorem Hyp.fp_shift (H : Hyp A e W B δ1 δ2 e0) :
-    ∃ K : ℝ, 0 ≤ K ∧ |airyWindowFinitePart (fun w => A (w + e w)) (A (0 + e 0))
+theorem fp_shift_unif : ∃ K : ℝ, 0 ≤ K ∧ ∀ {A e : ℝ → ℝ} {W B δ1 δ2 e0 : ℝ}, Hyp A e W B δ1 δ2 e0 →
+    |airyWindowFinitePart (fun w => A (w + e w)) (A (0 + e 0))
           (deriv (fun w => A (w + e w)) 0) W -
         airyWindowFinitePart A (A 0) (deriv A 0) (W + e W)| ≤
       K * (|A 0| * e0 * W ^ (-(3 / 2) : ℝ) +
         (|deriv A 0| + B) * (e0 * W ^ (-(1 / 2) : ℝ) + δ1 * W ^ (1 / 2 : ℝ) + δ2 * W ^ (3 / 2 : ℝ)) +
         B * (1 + e0 * W ^ (1 / 2 : ℝ) + δ1 * W ^ (3 / 2 : ℝ))) := by
-  obtain ⟨Kx, hKx, hex⟩ := H.explicit_part
-  have hI := H.integral_part
+  obtain ⟨Kx, hKx, hexu⟩ := explicit_part_unif
   refine ⟨Kx + Ki, add_nonneg hKx Ki_nonneg, ?_⟩
+  intro A e W B δ1 δ2 e0 H
+  have hex := hexu H
+  have hI := H.integral_part
   have e1 : airyWindowFinitePart (fun w => A (w + e w)) (A (0 + e 0))
           (deriv (fun w => A (w + e w)) 0) W -
         airyWindowFinitePart A (A 0) (deriv A 0) (W + e W) =
@@ -227,11 +238,25 @@ theorem Hyp.fp_shift (H : Hyp A e W B δ1 δ2 e0) :
   refine (abs_add_le _ _).trans ?_
   nlinarith only [hex', hI']
 
+theorem Hyp.fp_shift (H : Hyp A e W B δ1 δ2 e0) :
+    ∃ K : ℝ, 0 ≤ K ∧ |airyWindowFinitePart (fun w => A (w + e w)) (A (0 + e 0))
+          (deriv (fun w => A (w + e w)) 0) W -
+        airyWindowFinitePart A (A 0) (deriv A 0) (W + e W)| ≤
+      K * (|A 0| * e0 * W ^ (-(3 / 2) : ℝ) +
+        (|deriv A 0| + B) * (e0 * W ^ (-(1 / 2) : ℝ) + δ1 * W ^ (1 / 2 : ℝ) + δ2 * W ^ (3 / 2 : ℝ)) +
+        B * (1 + e0 * W ^ (1 / 2 : ℝ) + δ1 * W ^ (3 / 2 : ℝ))) := by
+  obtain ⟨K, hK, h⟩ := fp_shift_unif
+  exact ⟨K, hK, h H⟩
+
 end
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPShift.Hyp.fp_shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Hyp.fp_shift
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPShift.fp_shift_unif' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fp_shift_unif
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPShift.Hyp.explicit_part' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
