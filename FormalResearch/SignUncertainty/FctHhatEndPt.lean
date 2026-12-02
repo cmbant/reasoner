@@ -28,7 +28,7 @@ open FormalResearch.SignUncertainty.FctMoment
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **Pointwise endpoint expansion for `ĥ` to relative order `τ³`.** -/
 lemma hhatEnd_pointwise {M : ℝ} (hM0 : 0 ≤ M) : ∃ C c₀ : ℝ, 0 ≤ C ∧ 10000 ≤ c₀ ∧
     ∀ {K4 c L1 α L bF : ℝ}, 1 ≤ K4 → c₀ ≤ c → c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.ce).choose →
