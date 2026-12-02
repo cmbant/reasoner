@@ -629,6 +629,29 @@ lemma physBump_decompK (kind : StripKernelChoice) {χ : ℝ → ℝ} (hχ : IsCu
       rwa [hp3_M] at hp3_b
 
 
+/-- The normalisation `1 / N_c` of a splitting-norm statement `FctSplittingNormStmt Nc` lies in `[1/2, 2]` for large `c`
+(the hypothesis `hn` of `physBump_decompK` with `nf = 1 / Nc`, at `.star`). -/
+lemma splittingNorm_inv_half_two {Nc : ℝ → ℝ → ℝ} (hNc : FctSplittingNormStmt Nc) :
+    ∃ c₁ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₁ ≤ c → 1 / 2 ≤ 1 / Nc ε c ∧ 1 / Nc ε c ≤ 2 := by
+  obtain ⟨C_nc, c_nc, hNc_bd⟩ := hNc
+  refine ⟨max c_nc (2 * |C_nc| + 1), fun ε c hε hcn' => ?_⟩
+  simp only [max_le_iff] at hcn'
+  have hc0 : 0 < c := by linarith only [hcn'.2, abs_nonneg C_nc]
+  have h1 := hNc_bd ε c hε hcn'.1
+  have h3' : |C_nc| * c⁻¹ ≤ 1 / 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hc0]; linarith only [hcn'.2]
+  have h2 : C_nc * c⁻¹ ≤ 1 / 2 :=
+    (mul_le_mul_of_nonneg_right (le_abs_self C_nc) (inv_nonneg.mpr hc0.le)).trans h3'
+  have h3 : -(1 / 2 : ℝ) ≤ C_nc * c⁻¹ := by
+    have h4 : -(|C_nc| * c⁻¹) ≤ C_nc * c⁻¹ := by
+      have := mul_le_mul_of_nonneg_right (neg_abs_le C_nc) (inv_nonneg.mpr hc0.le)
+      linarith only [this]
+    linarith only [h3', h4]
+  have hNc_lo : 1 / 2 ≤ Nc ε c := by linarith only [(abs_le.mp h1).1, h2, h3]
+  have hNc_hi : Nc ε c ≤ 2 := by linarith only [(abs_le.mp h1).2, h2]
+  have hNc_pos : 0 < Nc ε c := by linarith only [hNc_lo]
+  exact ⟨(le_div_iff₀ hNc_pos).mpr (by linarith only [hNc_hi]),
+    (div_le_iff₀ hNc_pos).mpr (by linarith only [hNc_lo])⟩
+
 /-- The star case of `physBump_decompK`, with `n = 1/N_c` (`N_c = 1 + O(c⁻¹)` gives `1/2 ≤ n ≤ 2`). -/
 lemma physBump_decomp {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
     {T1 alpha Nc : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) (hNc : FctSplittingNormStmt Nc) :
@@ -660,25 +683,7 @@ lemma physBump_decomp {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1
         (∀ x : ℝ, 6 * δ ≤ x → p4 x = 0) ∧
         BumpProfile (3 / 2) δ (M_B0 + M_BK * K1 * c⁻¹) (7 / 2) (3 / 2) K_B
           (physBump χ n c δ s K1 K4 O F T4) := by
-  obtain ⟨C_nc, c_nc, hNc_bd⟩ := hNc
-  have hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₁ ≤ c → 1 / 2 ≤ 1 / Nc ε c ∧ 1 / Nc ε c ≤ 2 := by
-    refine ⟨max c_nc (2 * |C_nc| + 1), fun ε c hε hcn' => ?_⟩
-    simp only [max_le_iff] at hcn'
-    have hc0 : 0 < c := by linarith only [hcn'.2, abs_nonneg C_nc]
-    have h1 := hNc_bd ε c hε hcn'.1
-    have h3' : |C_nc| * c⁻¹ ≤ 1 / 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hc0]; linarith only [hcn'.2]
-    have h2 : C_nc * c⁻¹ ≤ 1 / 2 :=
-      (mul_le_mul_of_nonneg_right (le_abs_self C_nc) (inv_nonneg.mpr hc0.le)).trans h3'
-    have h3 : -(1 / 2 : ℝ) ≤ C_nc * c⁻¹ := by
-      have h4 : -(|C_nc| * c⁻¹) ≤ C_nc * c⁻¹ := by
-        have := mul_le_mul_of_nonneg_right (neg_abs_le C_nc) (inv_nonneg.mpr hc0.le)
-        linarith only [this]
-      linarith only [h3', h4]
-    have hNc_lo : 1 / 2 ≤ Nc ε c := by linarith only [(abs_le.mp h1).1, h2, h3]
-    have hNc_hi : Nc ε c ≤ 2 := by linarith only [(abs_le.mp h1).2, h2]
-    have hNc_pos : 0 < Nc ε c := by linarith only [hNc_lo]
-    exact ⟨(le_div_iff₀ hNc_pos).mpr (by linarith only [hNc_hi]),
-      (div_le_iff₀ hNc_pos).mpr (by linarith only [hNc_lo])⟩
+  have hn := splittingNorm_inv_half_two hNc
   exact physBump_decompK StripKernelChoice.star hχ hK4 (fun ε c => 1 / Nc ε c) hwarp hn
 
 end Decomposition
@@ -790,25 +795,7 @@ theorem physBump_pretrans_bound {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ
         |normDensity (ctWbump (physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
             (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
             (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ| ≤ c ^ (-2 : ℝ) := by
-  obtain ⟨C_nc, c_nc, hNc_bd⟩ := hNc
-  have hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₁ ≤ c → 1 / 2 ≤ 1 / Nc ε c ∧ 1 / Nc ε c ≤ 2 := by
-    refine ⟨max c_nc (2 * |C_nc| + 1), fun ε c hε hcn' => ?_⟩
-    simp only [max_le_iff] at hcn'
-    have hc0 : 0 < c := by linarith only [hcn'.2, abs_nonneg C_nc]
-    have h1 := hNc_bd ε c hε hcn'.1
-    have h3' : |C_nc| * c⁻¹ ≤ 1 / 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hc0]; linarith only [hcn'.2]
-    have h2 : C_nc * c⁻¹ ≤ 1 / 2 :=
-      (mul_le_mul_of_nonneg_right (le_abs_self C_nc) (inv_nonneg.mpr hc0.le)).trans h3'
-    have h3 : -(1 / 2 : ℝ) ≤ C_nc * c⁻¹ := by
-      have h4 : -(|C_nc| * c⁻¹) ≤ C_nc * c⁻¹ := by
-        have := mul_le_mul_of_nonneg_right (neg_abs_le C_nc) (inv_nonneg.mpr hc0.le)
-        linarith only [this]
-      linarith only [h3', h4]
-    have hNc_lo : 1 / 2 ≤ Nc ε c := by linarith only [(abs_le.mp h1).1, h2, h3]
-    have hNc_hi : Nc ε c ≤ 2 := by linarith only [(abs_le.mp h1).2, h2]
-    have hNc_pos : 0 < Nc ε c := by linarith only [hNc_lo]
-    exact ⟨(le_div_iff₀ hNc_pos).mpr (by linarith only [hNc_hi]),
-      (div_le_iff₀ hNc_pos).mpr (by linarith only [hNc_lo])⟩
+  have hn := splittingNorm_inv_half_two hNc
   intro K1 hK1
   obtain ⟨c₀, hc₀, hB⟩ := physBump_pretrans_boundK StripKernelChoice.star hχ hK4 (fun ε c => 1 / Nc ε c) hwarp hn K1 hK1
   exact ⟨c₀, hc₀, fun ε c ξ hε hc hξ hL => (hB ε c ξ hε hc hξ hL).2⟩

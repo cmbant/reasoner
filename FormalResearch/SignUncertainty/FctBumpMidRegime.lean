@@ -445,25 +445,7 @@ theorem physBump_mid_lower {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK
           normDensity (ctWbump (physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
             (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
             (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ := by
-  obtain ⟨C_nc, c_nc, hNc_bd⟩ := hNc
-  have hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, kindEps StripKernelChoice.star ε → c₁ ≤ c → 1 / 2 ≤ 1 / Nc ε c ∧ 1 / Nc ε c ≤ 2 := by
-    refine ⟨max c_nc (2 * |C_nc| + 1), fun ε c hε hcn' => ?_⟩
-    simp only [max_le_iff] at hcn'
-    have hc0 : 0 < c := by linarith only [hcn'.2, abs_nonneg C_nc]
-    have h1 := hNc_bd ε c hε hcn'.1
-    have h3' : |C_nc| * c⁻¹ ≤ 1 / 2 := by rw [← div_eq_mul_inv, div_le_iff₀ hc0]; linarith only [hcn'.2]
-    have h2 : C_nc * c⁻¹ ≤ 1 / 2 :=
-      (mul_le_mul_of_nonneg_right (le_abs_self C_nc) (inv_nonneg.mpr hc0.le)).trans h3'
-    have h3 : -(1 / 2 : ℝ) ≤ C_nc * c⁻¹ := by
-      have h4 : -(|C_nc| * c⁻¹) ≤ C_nc * c⁻¹ := by
-        have := mul_le_mul_of_nonneg_right (neg_abs_le C_nc) (inv_nonneg.mpr hc0.le)
-        linarith only [this]
-      linarith only [h3', h4]
-    have hNc_lo : 1 / 2 ≤ Nc ε c := by linarith only [(abs_le.mp h1).1, h2, h3]
-    have hNc_hi : Nc ε c ≤ 2 := by linarith only [(abs_le.mp h1).2, h2]
-    have hNc_pos : 0 < Nc ε c := by linarith only [hNc_lo]
-    exact ⟨(le_div_iff₀ hNc_pos).mpr (by linarith only [hNc_hi]),
-      (div_le_iff₀ hNc_pos).mpr (by linarith only [hNc_lo])⟩
+  have hn := splittingNorm_inv_half_two hNc
   obtain ⟨C0, C1, hC0, hC1, hmid⟩ := physBump_mid_lowerK .star hχ hK4 (fun ε c => 1 / Nc ε c) hwarp hn
   refine ⟨C0, C1, hC0, hC1, fun K1 hK1 => ?_⟩
   obtain ⟨c₀, hc₀, hb⟩ := hmid K1 hK1

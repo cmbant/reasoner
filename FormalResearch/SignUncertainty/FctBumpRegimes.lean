@@ -693,23 +693,25 @@ theorem physBump_mac_lower {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK
   rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof, Complex.add_re]
   exact hre_main
 
-/-- **Regime 4 (`(1/4) log c ≤ L`)**: `normDensity (ctWbump B ε c) c ξ ≥ c⁻¹ n_c γ ((1 + η) O - (1 - η) F) - C(K₄, K₁) c⁻² L⁻²`. -/
-theorem physBump_far_lower {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
-    {T1 alpha Nc : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) (hNc : FctSplittingNormStmt Nc) :
+/-- **Regime 4 (`(1/4) log c ≤ L`)**, kind-indexed with bump normalisation `nf = n_c`: both `(bumpHmain c B ξ).re` and `normDensity (ctWbump B ε c) c ξ ≥ c⁻¹ n_c γ ((1 + η) O - (1 - η) F) - C(K₄, K₁) c⁻² L⁻²`. -/
+theorem physBump_far_lowerK (kind : StripKernelChoice) {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {T1 alpha : ℝ → ℝ → ℝ} (nf : ℝ → ℝ → ℝ) (hwarp : FctWarpZeroStmtK kind T1 alpha)
+    (hn : ∃ c₁ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₁ ≤ c → 1 / 2 ≤ nf ε c ∧ nf ε c ≤ 2) :
     ∀ K1 : ℝ, 0 ≤ K1 → ∃ C c₀ : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧
-      ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      ∀ ε c ξ : ℝ, kindEps kind ε → c₀ ≤ c → 0 < ξ →
         1 / 4 * Real.log c ≤ Real.log (Real.pi ^ 2 * ξ) →
-        c⁻¹ * (1 / Nc ε c) * physGamma c (physShift ε c) (Real.log (Real.pi ^ 2 * ξ)) *
+        let B := physBump χ (nf ε c) c (physDelta c) (physShift ε c) K1 K4
+            (physOscDatum kind K4 T1 alpha ε c)
+            (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)
+        let A := c⁻¹ * nf ε c * physGamma c (physShift ε c) (Real.log (Real.pi ^ 2 * ξ)) *
             ((1 + physEta c K1 (Real.log (Real.pi ^ 2 * ξ))) *
-              physOscDatum StripKernelChoice.star K4 T1 alpha ε c (Real.log (Real.pi ^ 2 * ξ)) -
+              physOscDatum kind K4 T1 alpha ε c (Real.log (Real.pi ^ 2 * ξ)) -
              (1 - physEta c K1 (Real.log (Real.pi ^ 2 * ξ))) *
               physF (physShift ε c) (physL1 T1 ε c) (Real.log (Real.pi ^ 2 * ξ))) -
-          C * (c ^ 2)⁻¹ * ((Real.log (Real.pi ^ 2 * ξ)) ^ 2)⁻¹ ≤
-          normDensity (ctWbump (physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
-            (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
-            (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ := by
+          C * (c ^ 2)⁻¹ * ((Real.log (Real.pi ^ 2 * ξ)) ^ 2)⁻¹
+        A ≤ (bumpHmain c B ξ).re ∧ A ≤ normDensity (ctWbump B ε c) c ξ := by
   obtain ⟨c_d, a₀, _, M1, M2_0, M3_0, M4, M_B0, M_BK, K1_k, K2_k, K3_k, K4_k, K_B,
-    _, ha₀, _, hM1, _, _, hM4, hMB0, hMBK, _, hdec⟩ := physBump_decomp hχ hK4 hwarp hNc
+    _, ha₀, _, hM1, _, _, hM4, hMB0, hMBK, _, hdec⟩ := physBump_decompK kind hχ hK4 nf hwarp hn
   obtain ⟨Cf1, hCf1, hfar1⟩ := fct_bump5_far (α := 1 / 2) (β := 3 / 2) (by norm_num) le_rfl K1_k ha₀
   obtain ⟨Cf2, hCf2, hfar2⟩ := fct_bump5_far (α := 7 / 2) (β := 7 / 2) (by norm_num) (by norm_num) K2_k ha₀
   obtain ⟨Cf3, hCf3, hfar3⟩ := fct_bump5_far (α := 3 / 2) (β := 3 / 2) (by norm_num) le_rfl K3_k ha₀
@@ -730,9 +732,9 @@ theorem physBump_far_lower {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK
   set δ := physDelta c
   set s := physShift ε c
   set L1 := physL1 T1 ε c
-  set n := 1 / Nc ε c
+  set n := nf ε c
   set F := physF s L1
-  set O := physOscDatum StripKernelChoice.star K4 T1 alpha ε c
+  set O := physOscDatum kind K4 T1 alpha ε c
   set T4 : ℝ → ℝ := fun L => tau0 L ^ 4 * uctIfl L
   set R : ℝ → ℝ := fun x => O x / F x
   set p1 : ℝ → ℝ := fun x => χ (x / (3 * δ)) * physGamma c s x * (F x * R x - F x)
@@ -840,19 +842,48 @@ theorem physBump_far_lower {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK
       C_r * (Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹ * (M_B0 + M_BK * K1) * (c ^ 2)⁻¹ * (L ^ 2)⁻¹ := by
     refine (Complex.abs_re_le_norm _).trans ?_
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    rcases hε with rfl | rfl
+    rcases kindEps_disj kind hε with rfl | rfl
     · simp only [abs_one, one_mul]; exact hrefl_bd
     · simp only [abs_neg, abs_one, one_mul]; exact hrefl_bd
-  change _ ≤ normDensity (ctWbump B ε c) c ξ
-  rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof, Complex.add_re]
   have h1' := (abs_le.mp hmain_abs).1
   have h2' := (abs_le.mp href_abs).1
-  dsimp only [C_far]
-  linarith only [h1', h2']
+  have hE : 0 ≤ C_r * (Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹ * (M_B0 + M_BK * K1) * (c ^ 2)⁻¹ * (L ^ 2)⁻¹ := by
+    positivity
+  refine ⟨?_, ?_⟩
+  · dsimp only [C_far]
+    linarith only [h1', hE]
+  · change _ ≤ normDensity (ctWbump B ε c) c ξ
+    rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof, Complex.add_re]
+    dsimp only [C_far]
+    linarith only [h1', h2']
 
 /-- info: 'FormalResearch.SignUncertainty.physBump_mac_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms physBump_mac_lower
+
+/-- info: 'FormalResearch.SignUncertainty.physBump_far_lowerK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms physBump_far_lowerK
+
+/-- The star case of `physBump_far_lowerK`, with `n = 1/N_c`. -/
+theorem physBump_far_lower {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
+    {T1 alpha Nc : ℝ → ℝ → ℝ} (hwarp : FctWarpZeroStmt T1 alpha) (hNc : FctSplittingNormStmt Nc) :
+    ∀ K1 : ℝ, 0 ≤ K1 → ∃ C c₀ : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧
+      ∀ ε c ξ : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+        1 / 4 * Real.log c ≤ Real.log (Real.pi ^ 2 * ξ) →
+        c⁻¹ * (1 / Nc ε c) * physGamma c (physShift ε c) (Real.log (Real.pi ^ 2 * ξ)) *
+            ((1 + physEta c K1 (Real.log (Real.pi ^ 2 * ξ))) *
+              physOscDatum StripKernelChoice.star K4 T1 alpha ε c (Real.log (Real.pi ^ 2 * ξ)) -
+             (1 - physEta c K1 (Real.log (Real.pi ^ 2 * ξ))) *
+              physF (physShift ε c) (physL1 T1 ε c) (Real.log (Real.pi ^ 2 * ξ))) -
+          C * (c ^ 2)⁻¹ * ((Real.log (Real.pi ^ 2 * ξ)) ^ 2)⁻¹ ≤
+          normDensity (ctWbump (physBump χ (1 / Nc ε c) c (physDelta c) (physShift ε c) K1 K4
+            (physOscDatum StripKernelChoice.star K4 T1 alpha ε c)
+            (physF (physShift ε c) (physL1 T1 ε c)) (fun L => tau0 L ^ 4 * uctIfl L)) ε c) c ξ :=
+  fun K1 hK1 => by
+    obtain ⟨C, c₀, hC, hc₀, hb⟩ := physBump_far_lowerK StripKernelChoice.star hχ hK4 (fun ε c => 1 / Nc ε c) hwarp
+      (splittingNorm_inv_half_two hNc) K1 hK1
+    exact ⟨C, c₀, hC, hc₀, fun ε c ξ hε hc hξ hL => (hb ε c ξ hε hc hξ hL).2⟩
 
 /-- info: 'FormalResearch.SignUncertainty.physBump_far_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

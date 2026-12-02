@@ -840,6 +840,7 @@ public import FormalResearch.SignUncertainty.FctBhatSymbol
 public import FormalResearch.SignUncertainty.FctBhatProfile
 public import FormalResearch.SignUncertainty.FctCeNeghMid
 public import FormalResearch.SignUncertainty.FctCeNeghWin
+public import FormalResearch.SignUncertainty.FctCeNeghFar
 public import FormalResearch.SignUncertainty.FctBhatInv
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
 public import FormalResearch.SignUncertainty.FctWarpFarReduce

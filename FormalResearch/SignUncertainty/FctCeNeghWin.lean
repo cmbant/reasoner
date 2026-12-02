@@ -237,38 +237,8 @@ theorem fct_ce_negh_win_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) :
       (ceHhatBump χ h K1 K3 c) c Kfl K0 K2 d) c (Δ / c) := by
     rw [hsplit]
     nlinarith only [hcore_ineq', hfl_lower, hfl_refl, hbump, hbump_refl, hc74, hsmall', hc43_pos]
-  refine ⟨hdens_pos, ?_⟩
-  have htot_adm : StripAdmissFullData (1 / 2)
-      (ceWnegh h (ctWg1K .ce (-1)) (cePhysBump χ h c K1) (ceHhatBump χ h K1 K3 c) c Kfl K0 K2 d) := by
-    have hcongr : ceWnegh h (ctWg1K .ce (-1)) (cePhysBump χ h c K1) (ceHhatBump χ h K1 K3 c) c Kfl K0 K2 d =
-        fun ζ =>
-        ((((ctWwarpK .ce (fctPhiHatK .ce h) (fctDcompK .ce K4 (fctWarpAlphaK .ce h)) (-1) c ζ +
-            ((-d : ℝ) : ℂ) * ctWg1K .ce (-1) c ζ) +
-          ((K0 * c ^ (-(4 / 3 : ℝ)) : ℝ) : ℂ) * ctWflMain Kfl c ζ) +
-          ((-(K2 * c ^ (-(4 / 3 : ℝ))) : ℝ) : ℂ) * ctWflRefl Kfl c ζ) +
-          bumpDW c (cePhysBump χ h c K1) ζ) +
-          ((-1 : ℝ) : ℂ) * bumpDW c (ceHhatBump χ h K1 K3 c) (1 - ζ) := by
-      funext ζ; unfold ceWnegh; push_cast; ring
-    rw [hcongr]
-    exact ((((hw_adm.add (hg_adm.smul_real (-d))).add
-      (hflM_adm.smul_real (K0 * c ^ (-(4 / 3 : ℝ))))).add
-      (hflR_adm.smul_real (-(K2 * c ^ (-(4 / 3 : ℝ)))))).add hbM_adm).add (hbR_adm.smul_real (-1))
-  have heq := normDensity_eq_admissF hc2 hξ_pos htot_adm.toStripAdmissData
-  rw [mul_div_cancel₀ Δ hc0.ne'] at heq
-  rw [heq] at hdens_pos
-  have hr : 0 < hankelRho0 c Δ := by
-    unfold hankelRho0
-    have := Real.Gamma_pos_of_pos hc0
-    have := Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi) c
-    have := Real.rpow_pos_of_pos hΔ_pos (c - 1)
-    positivity
-  have hpref : 0 < c ^ (1 / 3 : ℝ) * (Δ / c) * hankelRho0 c Δ := by
-    have := Real.rpow_pos_of_pos hc0 (1 / 3 : ℝ)
-    positivity
-  have hmul : 0 < (c ^ (1 / 3 : ℝ) * (Δ / c) * hankelRho0 c Δ) *
-      admissF c (ceWnegh h (ctWg1K .ce (-1)) (cePhysBump χ h c K1) (ceHhatBump χ h K1 K3 c) c Kfl K0 K2 d) Δ := by
-    linarith only [hdens_pos]
-  exact pos_of_mul_pos_right hmul hpref.le
+  exact ⟨hdens_pos, ceWnegh_admissF_pos h (ctWg1K .ce (-1)) (cePhysBump χ h c K1) (ceHhatBump χ h K1 K3 c) hc2
+    hΔ_pos hw_adm hg_adm hflM_adm hflR_adm hbM_adm hbR_adm hdens_pos⟩
 
 /-- info: 'FormalResearch.SignUncertainty.fct_ce_negh_win_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

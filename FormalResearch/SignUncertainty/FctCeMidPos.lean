@@ -207,6 +207,52 @@ lemma normDensity_ceWnegh_split {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4)
     normDensity_smul_real, normDensity_smul_real]
   ring
 
+/-- **Positivity of `admissF` from positivity of the normalised density** for `ceWnegh`: with the six summands admissible
+(`StripAdmissFullData (1/2)`), `0 < normDensity (ceWnegh ...) c (Δ / c)` gives `0 < admissF c (ceWnegh ...) Δ`. -/
+lemma ceWnegh_admissF_pos {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4)
+    (Wg1 : ℝ → ℂ → ℂ) (B_negh B_hat : ℝ → ℝ) {c Kfl K0 K2 d Δ : ℝ}
+    (hc2 : 2 ≤ c) (hΔ : 0 < Δ)
+    (hw : StripAdmissFullData (1 / 2)
+      (ctWwarpK .ce (fctPhiHatK .ce h) (fctDcompK .ce K4 (fctWarpAlphaK .ce h)) (-1) c))
+    (hg : StripAdmissFullData (1 / 2) (Wg1 c))
+    (hflM : StripAdmissFullData (1 / 2) (ctWflMain Kfl c))
+    (hflR : StripAdmissFullData (1 / 2) (ctWflRefl Kfl c))
+    (hbM : StripAdmissFullData (1 / 2) (bumpDW c B_negh))
+    (hbR : StripAdmissFullData (1 / 2) (fun ζ => bumpDW c B_hat (1 - ζ)))
+    (hdens_pos : 0 < normDensity (ceWnegh h Wg1 B_negh B_hat c Kfl K0 K2 d) c (Δ / c)) :
+    0 < admissF c (ceWnegh h Wg1 B_negh B_hat c Kfl K0 K2 d) Δ := by
+  have hc0 : 0 < c := by linarith only [hc2]
+  have hξ_pos : 0 < Δ / c := div_pos hΔ hc0
+  have htot_adm : StripAdmissFullData (1 / 2) (ceWnegh h Wg1 B_negh B_hat c Kfl K0 K2 d) := by
+    have hcongr : ceWnegh h Wg1 B_negh B_hat c Kfl K0 K2 d = fun ζ =>
+        ((((ctWwarpK .ce (fctPhiHatK .ce h) (fctDcompK .ce K4 (fctWarpAlphaK .ce h)) (-1) c ζ +
+            ((-d : ℝ) : ℂ) * Wg1 c ζ) +
+          ((K0 * c ^ (-(4 / 3 : ℝ)) : ℝ) : ℂ) * ctWflMain Kfl c ζ) +
+          ((-(K2 * c ^ (-(4 / 3 : ℝ))) : ℝ) : ℂ) * ctWflRefl Kfl c ζ) +
+          bumpDW c B_negh ζ) +
+          ((-1 : ℝ) : ℂ) * bumpDW c B_hat (1 - ζ) := by
+      funext ζ; unfold ceWnegh; push_cast; ring
+    rw [hcongr]
+    exact ((((hw.add (hg.smul_real (-d))).add
+      (hflM.smul_real (K0 * c ^ (-(4 / 3 : ℝ))))).add
+      (hflR.smul_real (-(K2 * c ^ (-(4 / 3 : ℝ)))))).add hbM).add (hbR.smul_real (-1))
+  have heq := normDensity_eq_admissF hc2 hξ_pos htot_adm.toStripAdmissData
+  rw [mul_div_cancel₀ Δ hc0.ne'] at heq
+  rw [heq] at hdens_pos
+  have hr : 0 < hankelRho0 c Δ := by
+    unfold hankelRho0
+    have := Real.Gamma_pos_of_pos hc0
+    have := Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi) c
+    have := Real.rpow_pos_of_pos hΔ (c - 1)
+    positivity
+  have hpref : 0 < c ^ (1 / 3 : ℝ) * (Δ / c) * hankelRho0 c Δ := by
+    have := Real.rpow_pos_of_pos hc0 (1 / 3 : ℝ)
+    positivity
+  have hmul : 0 < (c ^ (1 / 3 : ℝ) * (Δ / c) * hankelRho0 c Δ) *
+      admissF c (ceWnegh h Wg1 B_negh B_hat c Kfl K0 K2 d) Δ := by
+    linarith only [hdens_pos]
+  exact pos_of_mul_pos_right hmul hpref.le
+
 end OneSidedHelpers
 
 section Hypotheses
@@ -257,13 +303,15 @@ def ReflBumpProfileHyp (B_hat : ℝ → ℝ → ℝ) : Prop :=
     0 ≤ M_hat ∧ 3 / 2 ≤ β_hat ∧ 2 ≤ c_b ∧
     ∀ {c : ℝ}, c_b ≤ c → BumpProfile (3 / 2) (physDelta c) M_hat α_hat β_hat K_hat (B_hat c)
 
-/-- Exponentially small (`≤ E_bh * c^{-7/4}`) bound on `bumpHrefl c (B_hat c) ξ` from `ReflBumpProfileHyp`. -/
-lemma reflBump_seven_quarter {B_hat : ℝ → ℝ → ℝ} (hB : ReflBumpProfileHyp B_hat)
+/-- Exponentially small (`≤ E_bh * c^{-3}`) bound on `bumpHrefl c (B_hat c) ξ` from `ReflBumpProfileHyp`, and its `1 / L²` decay for `L = log (π² ξ) ≥ 1`. -/
+lemma reflBump_cube {B_hat : ℝ → ℝ → ℝ} (hB : ReflBumpProfileHyp B_hat)
     {a₀ c_δ : ℝ} (ha₀ : 0 < a₀)
     (hδ_scales : ∀ {c : ℝ}, c_δ ≤ c →
       a₀ ≤ Real.sqrt c * physDelta c ∧ 0 < physDelta c ∧ physDelta c ≤ 1 ∧ 3 / 2 * physDelta c ≤ 1) :
     ∃ E_bh c_bh : ℝ, 0 ≤ E_bh ∧ 2 ≤ c_bh ∧ ∀ {c ξ : ℝ}, c_bh ≤ c → 0 < ξ →
-      ‖bumpHrefl c (B_hat c) ξ‖ ≤ E_bh * c ^ (-(7 / 4 : ℝ)) := by
+      ‖bumpHrefl c (B_hat c) ξ‖ ≤ E_bh * c ^ (-3 : ℝ) ∧
+      (1 ≤ Real.log (Real.pi ^ 2 * ξ) →
+        ‖bumpHrefl c (B_hat c) ξ‖ ≤ E_bh * c ^ (-3 : ℝ) / Real.log (Real.pi ^ 2 * ξ) ^ 2) := by
   obtain ⟨M_hat, α_hat, β_hat, c_b, K_hat, hM0, hβ, hcb2, hprof⟩ := hB
   obtain ⟨C_r, κ_r, hCr0, hκr0, hrefl⟩ := fct_bump5_refl (α := α_hat) (β := β_hat) hβ K_hat ha₀
   set E_bh : ℝ := C_r * (Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹ * M_hat
@@ -281,25 +329,33 @@ lemma reflBump_seven_quarter {B_hat : ℝ → ℝ → ℝ} (hB : ReflBumpProfile
       exact Real.sqrt_le_sqrt hcr1'
     have h2 : 1 ≤ a₀ * (1 / a₀ + 1) := by field_simp; linarith only [ha₀]
     exact h2.trans (mul_le_mul_of_nonneg_left h1 ha₀.le)
-  have hr := (hrefl (B_hat c) (physDelta c) M_hat c ξ hδ0 hδ1 hδ32 hM0 hc2 ha0_sq hsqrt_δ hξ (hprof hcb')).1
+  have hrr := hrefl (B_hat c) (physDelta c) M_hat c ξ hδ0 hδ1 hδ32 hM0 hc2 ha0_sq hsqrt_δ hξ (hprof hcb')
   have hc3_pos : 0 < c ^ 3 := by positivity
-  have hbd3 : ‖bumpHrefl c (B_hat c) ξ‖ * c ^ 3 ≤ E_bh := by
-    calc ‖bumpHrefl c (B_hat c) ξ‖ * c ^ 3
-        ≤ C_r * M_hat * Real.exp (-(κ_r * Real.sqrt c)) * c ^ 3 :=
-          mul_le_mul_of_nonneg_right hr hc3_pos.le
-      _ = (C_r * M_hat) * (Real.exp (-(κ_r * Real.sqrt c)) * c ^ 3) := by ring
+  have hX : C_r * M_hat * Real.exp (-(κ_r * Real.sqrt c)) ≤ E_bh * (c ^ 3)⁻¹ := by
+    rw [le_mul_inv_iff₀ hc3_pos]
+    calc C_r * M_hat * Real.exp (-(κ_r * Real.sqrt c)) * c ^ 3
+        = (C_r * M_hat) * (Real.exp (-(κ_r * Real.sqrt c)) * c ^ 3) := by ring
       _ ≤ (C_r * M_hat) * ((Nat.factorial 6 : ℝ) * (κ_r ^ 6)⁻¹) :=
           mul_le_mul_of_nonneg_left (exp_half_absorb hκr0 hc0) (mul_nonneg hCr0 hM0)
       _ = E_bh := by dsimp only [E_bh]; ring
-  have hc3inv : ‖bumpHrefl c (B_hat c) ξ‖ ≤ E_bh * (c ^ 3)⁻¹ := by
-    rw [le_mul_inv_iff₀ hc3_pos]; exact hbd3
   have hc3_eq : (c ^ 3)⁻¹ = c ^ (-3 : ℝ) := by
     rw [show (-3 : ℝ) = -((3 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast]
-  have h74 : c ^ (-3 : ℝ) ≤ c ^ (-(7 / 4 : ℝ)) :=
-    Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
-  calc ‖bumpHrefl c (B_hat c) ξ‖ ≤ E_bh * (c ^ 3)⁻¹ := hc3inv
-    _ = E_bh * c ^ (-3 : ℝ) := by rw [hc3_eq]
-    _ ≤ E_bh * c ^ (-(7 / 4 : ℝ)) := mul_le_mul_of_nonneg_left h74 (by positivity)
+  refine ⟨?_, fun hL1 => ?_⟩
+  · rw [← hc3_eq]; exact hrr.1.trans hX
+  · rw [← hc3_eq]
+    exact (hrr.2 hL1).trans (div_le_div_of_nonneg_right hX (by positivity))
+
+/-- Exponentially small (`≤ E_bh * c^{-7/4}`) bound on `bumpHrefl c (B_hat c) ξ` from `ReflBumpProfileHyp`. -/
+lemma reflBump_seven_quarter {B_hat : ℝ → ℝ → ℝ} (hB : ReflBumpProfileHyp B_hat)
+    {a₀ c_δ : ℝ} (ha₀ : 0 < a₀)
+    (hδ_scales : ∀ {c : ℝ}, c_δ ≤ c →
+      a₀ ≤ Real.sqrt c * physDelta c ∧ 0 < physDelta c ∧ physDelta c ≤ 1 ∧ 3 / 2 * physDelta c ≤ 1) :
+    ∃ E_bh c_bh : ℝ, 0 ≤ E_bh ∧ 2 ≤ c_bh ∧ ∀ {c ξ : ℝ}, c_bh ≤ c → 0 < ξ →
+      ‖bumpHrefl c (B_hat c) ξ‖ ≤ E_bh * c ^ (-(7 / 4 : ℝ)) := by
+  obtain ⟨E_bh, c_bh, hE0, hc2, hbd⟩ := reflBump_cube hB ha₀ hδ_scales
+  refine ⟨E_bh, c_bh, hE0, hc2, fun {c ξ} hc hξ => (hbd hc hξ).1.trans ?_⟩
+  have hc1 : 1 ≤ c := by linarith only [hc2, hc]
+  exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)) hE0
 
 end Hypotheses
 
@@ -836,37 +892,8 @@ theorem fct_ce_negh_mid_pos {χ : ℝ → ℝ} (hχ : IsCutoff χ) :
   rw [normDensity_ceWwarpNegh h c (Δ / c)] at hpos
   have hdens_pos : 0 < normDensity (ceWnegh h Wg1 (cePhysBump χ h c K1) (B_hat c) c Kfl K0 K2 d) c (Δ / c) := by
     rw [hsplit]; exact hpos
-  refine ⟨hdens_pos, ?_⟩
-  have htot_adm : StripAdmissFullData (1 / 2)
-      (ceWnegh h Wg1 (cePhysBump χ h c K1) (B_hat c) c Kfl K0 K2 d) := by
-    have hcongr : ceWnegh h Wg1 (cePhysBump χ h c K1) (B_hat c) c Kfl K0 K2 d = fun ζ =>
-        ((((ctWwarpK .ce (fctPhiHatK .ce h) (fctDcompK .ce K4 (fctWarpAlphaK .ce h)) (-1) c ζ +
-            ((-d : ℝ) : ℂ) * Wg1 c ζ) +
-          ((K0 * c ^ (-(4 / 3 : ℝ)) : ℝ) : ℂ) * ctWflMain Kfl c ζ) +
-          ((-(K2 * c ^ (-(4 / 3 : ℝ))) : ℝ) : ℂ) * ctWflRefl Kfl c ζ) +
-          bumpDW c (cePhysBump χ h c K1) ζ) +
-          ((-1 : ℝ) : ℂ) * bumpDW c (B_hat c) (1 - ζ) := by
-      funext ζ; unfold ceWnegh; push_cast; ring
-    rw [hcongr]
-    exact ((((hw_adm.add (hg_adm.smul_real (-d))).add
-      (hflM_adm.smul_real (K0 * c ^ (-(4 / 3 : ℝ))))).add
-      (hflR_adm.smul_real (-(K2 * c ^ (-(4 / 3 : ℝ)))))).add hbM_adm).add (hbR_adm.smul_real (-1))
-  have heq := normDensity_eq_admissF hc2 hξ_pos htot_adm.toStripAdmissData
-  rw [mul_div_cancel₀ Δ hc0.ne'] at heq
-  rw [heq] at hdens_pos
-  have hr : 0 < hankelRho0 c Δ := by
-    unfold hankelRho0
-    have := Real.Gamma_pos_of_pos hc0
-    have := Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi) c
-    have := Real.rpow_pos_of_pos hΔ (c - 1)
-    positivity
-  have hpref : 0 < c ^ (1 / 3 : ℝ) * (Δ / c) * hankelRho0 c Δ := by
-    have := Real.rpow_pos_of_pos hc0 (1 / 3 : ℝ)
-    positivity
-  have hmul : 0 < (c ^ (1 / 3 : ℝ) * (Δ / c) * hankelRho0 c Δ) *
-      admissF c (ceWnegh h Wg1 (cePhysBump χ h c K1) (B_hat c) c Kfl K0 K2 d) Δ := by
-    linarith only [hdens_pos]
-  exact pos_of_mul_pos_right hmul hpref.le
+  exact ⟨hdens_pos, ceWnegh_admissF_pos h Wg1 (cePhysBump χ h c K1) (B_hat c) hc2 hΔ hw_adm hg_adm hflM_adm hflR_adm
+    hbM_adm hbR_adm hdens_pos⟩
 
 end MainTheorems
 
