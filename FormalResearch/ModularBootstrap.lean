@@ -1120,6 +1120,11 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZAuxMargin
 public import FormalResearch.ModularBootstrap.Spin.SpinZSzC1Integrable
 public import FormalResearch.ModularBootstrap.Spin.SpinZSzC1Mono
 public import FormalResearch.ModularBootstrap.Spin.SpinZSzC1Tip
+public import FormalResearch.ModularBootstrap.PoissonJensen.HalfPlanePoisson
+public import FormalResearch.ModularBootstrap.Spin.SpinZRhpPoisson
+public import FormalResearch.ModularBootstrap.Spin.SpinZSlitChart
+public import FormalResearch.ModularBootstrap.Spin.SpinZEqH2
+public import FormalResearch.ModularBootstrap.Spin.SpinZMultiplierCauchy
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap

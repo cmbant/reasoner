@@ -68,7 +68,17 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
        Existing slit-strip Lean: `FormalResearch/ModularBootstrap/SlitStrip`, `StripBand`, `FoldTip` (spinless, same conformal map).
 * 2.3b `isl:F3`(2) maximum principle (negative interior deficit, slit monotonicity), (3) analytic low-energy range: **NEW (M)**.
 * 2.3c `isl:F4` weighted Poisson-Jensen: **EX** in part (`Spin/SpinS4_4_2_PJ`, `PoissonJensen`): check statement, else NEW (S-M).
-* 2.3d `isl:H0` conformal coordinates `zeta_{b_t}`, Poisson integral `eq:H2`, multiplier family `eq:H3` and Cauchy bounds `eq:H4`: **NEW (M)**.
+* 2.3d `isl:H0` conformal coordinates `zeta_{b_t}`, Poisson integral `eq:H2`, multiplier family `eq:H3` and Cauchy bounds `eq:H4`: **PARTLY DONE** (run 4).
+  **DONE:** `PoissonJensen/HalfPlanePoisson` `halfPlane_poisson_repr` (generic: bounded holomorphic `G` on `Im z > 0`, continuous on the closure => `G(z_0) = int P_{z_0} G`;
+  via `hardy_integral_zero` on the divided difference), `SpinZRhpPoisson` `rhp_poisson_folded` (fold of `Re z > 0`, change of variables `t = 1/s`),
+  `SpinZSlitChart` (`zetaB` = `eq:H1`; `zetaB_real`, `zetaB_sinh_sq`, `zetaB_edge`: `zeta(u(s)+i/2) = -i/s`, `zetaB_slit_tendsto`: `zeta(x(v)+i eps) -> -iv`),
+  `SpinZEqH2` `eq_H2` (`eq:H2` at `0 <= b < b_t` for `h = Re(Ghat o zeta_{b_t})`, `Ghat` bounded, continuous on `Re >= 0`, holomorphic on `Re > 0`, real-symmetric;
+  `eq_H2_slit_value`), `SpinZMultiplierCauchy` (`multCoeff_cauchy`, `multCoeffInv_cauchy`, `multCoeffInv_cauchy_poly`: `eq:H4` at every radius `rho`).
+  **OPEN (M):** (i) `zeta_{b_t}` maps `Omega^+_{b_t}` bijectively and conformally onto the fourth quadrant (inverse `pi b = log((sqrt(1+A) + sqrt(A - zeta^2))/sqrt(1+zeta^2))`, both
+  roots principal on `Im zeta < 0`, the second as `-i sqrt(-1-zeta^2)`), plus gluing across `zeta > 0` by evenness/real symmetry: this turns `eq_H2` from pull-backs into the paper's
+  statement for every bounded even real-symmetric harmonic `h`; (ii) `eq:H2` for log-growth data (the `U_orig` of `eq:K-aux` has `12 L_Delta(x(v)) ~ log 1/(1-v)` on the slit; `hardy_integral_zero`
+  already allows polynomial growth with `L^1` boundary values), and a Lean definition of `U_orig^{(b)}` (none exists in SPIN-Z; defining it as the folded Poisson integral makes the
+  `-12 U_orig = auxIntegral` identification definitional, the content being then `eq:F21`/`eq:H33`); (iii) the multiplier family `eq:H3` itself (`phi_3`, `tau`) and the coefficient identity `M^{-1} M = 1`.
 * 2.3e `isl:H1` Bromwich representation `eq:H8`-`eq:H9`, exact algebraic identities `eq:H10`-`eq:H11`, uniform strip-edge bound `eq:H13`,
        `eq:H15`, slit `L^1` bound `eq:H18`: **NEW (L)**.
 * 2.3f `isl:H2`(1) `F_*(b) = 2 arcsin(sinh(pi b))/b`, `Re F_* > 0`, `d_0 = 4.3552...` (`eq:H26`), dual lower bound `eq:H27`: **NEW (M)**
@@ -80,7 +90,10 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
   The exact identities `eq:K16`-`eq:K17` are **DONE** (run 2; `Spin/SpinZP4Identities`: `P4Data.P_sub_h_eq_K16`, `_K17`, the `q = q_* U` form
   used in `spinnotes:K4`, `hasDerivAt_P_qs`).
 * `spinnotes:K2` (polynomial multipliers `P_{K,0}`, tip vanishing of order 2): **NEW (M)**.
-* `f_{kappa_*}(0) = 0` **DONE** (run 2; `Spin/SpinZTipZero`: `szF12_kappaStar_zero`).  The `d_0` identity (`szD0 = d/dDelta szF12` at `0+`,
+* `f_{kappa_*}(0) = 0` **DONE** (run 2; `Spin/SpinZTipZero`: `szF12_kappaStar_zero`).  The `d_0` identity (run-4 analysis of its two halves: **(A)** the explicit
+  right derivative `d/dDelta szF12(kappa_*, .)|_{0+} = -4 sqrt 2/xi_* + (4/pi) int_0^infty ds/X(s)^2`, `X(s) = arsinh(cosh s)/pi`, is elementary: `12 szC1 = (16/pi) log sinh(pi b_t) + (8/pi) int (1 - X/sqrt(X^2+Delta))`,
+  `b_t^2 = xi_*^2 - Delta/2`, `coth(pi xi_*) = sqrt 2`, the integrand vanishes at `Delta = 0` for every `b_t` and `0 <= (1 - X/sqrt(X^2+Delta))/Delta <= 1/(2X^2)` dominated by `szX_ge`; **NEW (M)**, not started;
+  **(B)** `(4/pi) int ds/X^2 - 4 sqrt 2/xi_* = szD0` needs `F_*` holomorphic on `Omega_{xi_*}` with the stated boundary values, `eq:H2` for `Re F_* - pi/xi_*`, the tip expansion `F_* - pi/xi_* = -(2 sqrt 2/xi_*) zeta + O(zeta^2)`, and integration by parts; **NEW (L)**, after 2.3d (i))  -- statement as before: (`szD0 = d/dDelta szF12` at `0+`,
   i.e. `(2/pi) int r_*(u_0(s)) ds = (4/pi) int ds/x(s;xi_*)^2 - 4 sqrt 2/xi_*`) is **not** a rational identity: it is the `xi -> 0+` limit of the Poisson
   formula `eq:H2` for `Re F_* - pi/xi_*` (step 2.3f/2.3d), so it moves to runs 3-4 with the slit-strip analysis.
 * `spinnotes:K4`(1) small-`Delta`: **ENC** `k1_edge` (`D_e < 3.73`), `k1_slit` (`D_s < 10.94`), with `k4a_quad`:
@@ -122,8 +135,8 @@ functionals = finite combinations of `psi_m(4 pi t_L) psi_n(4 pi t_R)`, `m + n` 
 
 ## 4. Recommended order for later runs
 
-Run 3 (**done**): dedup of `SpinZWiderHelpers`, K-aux analytic part, `szC1` finiteness/`eq:F22`/`eq:F23`.  Run 4: `eq:H2` (Poisson integral on the slit
-strip, reusing `SlitStrip`/`StripBand`/`FoldTip`) then the `d_0` identity and H0-H2; `isl:finite`(b), (c) need a Lean model of `Delta_P` first.
+Run 3 (**done**): dedup of `SpinZWiderHelpers`, K-aux analytic part, `szC1` finiteness/`eq:F22`/`eq:F23`.  Run 4 (**done in part**): `eq:H2` for pull-backs, chart boundary correspondence, `eq:H4` (the generic half-plane Poisson formula
+was new: `SlitStrip`/`StripBand`/`FoldTip` contain only specific Schwarz integrals and Phragmen-Lindelof arguments, nothing reusable for general `Ghat`).  Run 5: bijectivity of `zeta_{b_t}`, then `d_0` (A) and (B), then H1; `isl:finite`(b), (c) need a Lean model of `Delta_P` first.
 
 
 1. Run 2 (**done**): 1.5, 1.6, the `P_4` rational identities, `f(0) = 0`.  Left over from run 2's list: the analytic part of K-aux

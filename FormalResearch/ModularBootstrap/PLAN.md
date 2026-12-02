@@ -452,6 +452,9 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
 - *Run 3 (done):* dedup (`SpinWiderHelpers` leaf, `SpinZWiderHelpers` deleted); analytic part of K-aux (`SpinZAuxTangent`, `SpinZAuxPoisson`,
   `SpinZAuxIntegrable`, `SpinZAuxMargin`: `x(v) - b >= v^2/(2 pi)`, `eq:K-aux1`, `eq:K-aux2`, endpoint-minimum principle, `aux_margin_plus/minus`);
   tip coefficient (`SpinZSzC1Integrable`, `SpinZSzC1Mono`, `SpinZSzC1Tip`: `szC1` integrand integrable, `eq:F22`, `eq:F23`).
+- *Run 4 (done):* Poisson layer of `isl:H0`: `PoissonJensen/HalfPlanePoisson` (`halfPlane_poisson_repr`, generic bounded holomorphic Poisson formula),
+  `SpinZRhpPoisson` (`rhp_poisson_folded`), `SpinZSlitChart` (`zetaB`, `zetaB_real`, `zetaB_edge`, `zetaB_slit_tendsto`), `SpinZEqH2` (`eq_H2` for pull-backs
+  `Re(Ghat o zeta_{b_t})`), `SpinZMultiplierCauchy` (`eq:H4`). Open: bijectivity of `zeta_{b_t}` (full `eq:H2`), `d_0` identity, Bromwich `H1`, `eq:H28`.
   Not done: `d_0` identity and Bromwich estimates H0-H2 (need the Poisson formula `eq:H2` on the slit strip), `isl:finite`(b), (c) (need a Lean
   model of the order-`P` programme `Delta_P`), strict monotonicity of `C_1`. *Next:* `eq:H2` for the slit strip (reusing `SlitStrip`/`StripBand`),
   then the Poincare layer.
