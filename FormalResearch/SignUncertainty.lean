@@ -841,6 +841,11 @@ public import FormalResearch.SignUncertainty.FctBhatProfile
 public import FormalResearch.SignUncertainty.FctCeNeghMid
 public import FormalResearch.SignUncertainty.FctCeNeghWin
 public import FormalResearch.SignUncertainty.FctCeNeghFar
+public import FormalResearch.SignUncertainty.FctCeAssemblyLift
+public import FormalResearch.SignUncertainty.FctCeAssemblyAdmiss
+public import FormalResearch.SignUncertainty.FctCeAssemblyBands
+public import FormalResearch.SignUncertainty.FctCeAssemblyOrigin
+public import FormalResearch.SignUncertainty.FctCeAssemblyMain
 public import FormalResearch.SignUncertainty.FctBhatInv
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
 public import FormalResearch.SignUncertainty.FctWarpFarReduce
