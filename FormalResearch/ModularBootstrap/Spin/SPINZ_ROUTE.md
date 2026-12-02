@@ -149,9 +149,10 @@ independent of the lower bound and can fill gaps.
 1. **2.2 Poincare series, Kloosterman bounds, signed Liouville reference** (`F.0`-`F.1`, `I.2`, `L.1`-`L.3`): no Lean, the largest block.  Gates 2.1c, 2.1e and all of 2.5.
 2. **2.1b-2.1e** `L_odd` density, lattice trace `M[Phi] <= C_a M_2[Phi]`, strip holomorphy of the 8-point differences, Poincare/signed-reference pairing on `Abar` (after 2.2).
 3. **2.3e** Bromwich representation, `eq:H8`-`eq:H18`, giving `sup_m |H^{(8)}_{Phi,m}| < infinity` and the slit `L^1` bound (the inputs of `eq:H28` and of every `eq:K` estimate).
-4. **2.4** `spinnotes:K1` (Wiener multiplier `M_4`, `eq:K11`-`eq:K17`), `K2` (polynomial multipliers), `K4`(1) assembled from the enclosure fields and the **`d_0` identity** `szD0 = d/dDelta szF12 |_{0+}`
-   (this one is on the path after all through `k4a_quad`'s `c_{1,P4} > 40`; sub-steps (A) elementary, (B) after `eq:H2` for `F_*`, which `eq_H2_slit` now provides in its holomorphic form
-   once `F_*` is shown bounded holomorphic even on `Omega_{xi_*}`).  The `eq:K-aux` identification of `I` with `-12 U_orig` needs open item (i) of 2.3d.
+4. **2.4** `spinnotes:K1` (Wiener multiplier `M_4`, `eq:K11`-`eq:K17`), `K2` (polynomial multipliers), `K4`(1) assembled from the enclosure fields.  The **`d_0` identity**
+   `szD0 = d/dDelta szF12 |_{0+}` is consumed by no enclosure field (`k4a_quad` is a statement about `iteratedDeriv 2 (szF12 kappaStar)`); the paper's K.4(1) assembly cancels the linear tip term
+   with `d_0` (`eq:H26`), so it is needed iff the assembly of `12 C_1^new <= -c Delta^2` from the fields is formalised as written (decide at that step; sub-steps (A) elementary, (B) after `eq:H2` for `F_*`,
+   for which `eq_H2_slit` now gives the holomorphic form once `F_*` is shown bounded holomorphic even on `Omega_{xi_*}`).  The `eq:K-aux` identification of `I` with `-12 U_orig` needs open item (i) of 2.3d.
 5. **2.5** `L.3a`, `L.4`, `L.5`-`L.7`, `L.8`, `L.8a`.
 Done and not gating further: 1.1-1.6, K-aux analytic part, `eq:H2`/`eq:H3`/`eq:H4`/`M^{-1} M = 1`/`eq:H28` Fubini step, `eq:F22`, `eq:F23`, `f_{kappa_*}(0) = 0`.
 
