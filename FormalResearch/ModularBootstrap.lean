@@ -1164,6 +1164,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZNarainTheta
 public import FormalResearch.ModularBootstrap.Spin.SpinZNarainNorm
 public import FormalResearch.ModularBootstrap.Spin.SpinZNarainCSing
 public import FormalResearch.ModularBootstrap.Spin.SpinZNarainMeasure
+public import FormalResearch.ModularBootstrap.Spin.SpinZNarainDensity
+public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceNarain
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
