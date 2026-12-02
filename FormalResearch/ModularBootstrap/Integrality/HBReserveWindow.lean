@@ -114,7 +114,7 @@ lemma hb_threshold_sign (C : CommonSource) (Q : LemmaQSrcData C)
     with n hcn hc0 hη4 hη0n hsfn hKn hKAn
   have hint := interior_of_le_neg Q.hr1_pos hc0 hK0 hKAn hKn
   obtain ⟨-, -, -, hlo, hsign⟩ := key hcn hη0n hη4 hsfn hint
-  obtain ⟨hmem, hΔu⟩ := chartUT_mem_Icc_of_between' Q.hr1_pos hc0 hlo.le hint.le
+  obtain ⟨hmem, hΔu⟩ := FixedWeightTip.chartUT_mem_Icc_of_between Q.hr1_pos hc0 hlo.le hint.le
   have h1 := (hsign (chartUT (c' n) (T n)) (abs_le.2 hmem)).1
   rw [hΔu] at h1
   exact h1 (hsfn.2.2.2 (T n) le_rfl)

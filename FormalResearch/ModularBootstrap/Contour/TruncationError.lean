@@ -2689,13 +2689,13 @@ lemma truncatedMellinP_inner_bound :
 
 /-! ### 6. Half-plane Poisson–Jensen argument and Lemma D' (`vlo:Dp`) -/
 
-private noncomputable def halfUpper (z : ℂ) : ℂ :=
+noncomputable def halfUpper (z : ℂ) : ℂ :=
   Complex.exp (Complex.I * ((Real.pi : ℂ) / 4)) * (-Complex.I * z) ^ (1 / 2 : ℂ)
 
-private noncomputable def halfPlaneChart (U₀ : ℝ) (z : ℂ) : ℂ :=
+noncomputable def halfPlaneChart (U₀ : ℝ) (z : ℂ) : ℂ :=
   (U₀ : ℂ) * (halfUpper z - 1) / (halfUpper z + 1)
 
-private lemma halfUpper_sq_eq {z : ℂ} :
+lemma halfUpper_sq_eq {z : ℂ} :
     halfUpper z ^ 2 = z := by
   unfold halfUpper
   rw [mul_pow, ← Complex.exp_nat_mul]
@@ -2714,7 +2714,7 @@ private lemma halfUpper_sq_eq {z : ℂ} :
   calc Complex.I * (-Complex.I * z) = (-(Complex.I * Complex.I)) * z := by ring
     _ = z := by rw [Complex.I_mul_I]; ring
 
-private lemma halfUpper_pos_of_im_pos {z : ℂ} (hz : 0 < z.im) :
+lemma halfUpper_pos_of_im_pos {z : ℂ} (hz : 0 < z.im) :
     0 < (halfUpper z).re ∧ 0 < (halfUpper z).im := by
   set ζ : ℂ := -Complex.I * z
   have hζ_re : 0 < ζ.re := by simp [ζ, hz]
@@ -2753,7 +2753,7 @@ private lemma halfUpper_pos_of_im_pos {z : ℂ} (hz : 0 < z.im) :
     Complex.ofReal_im, Complex.I_re, Complex.I_im]
   constructor <;> nlinarith
 
-private lemma halfUpper_eq_cpow_half_of_im_pos {u : ℂ} (hu : 0 < u.im) :
+lemma halfUpper_eq_cpow_half_of_im_pos {u : ℂ} (hu : 0 < u.im) :
     halfUpper u = u ^ (1 / 2 : ℂ) := by
   have hsq1 : halfUpper u ^ 2 = u := halfUpper_sq_eq
   have hsq2 : (u ^ (1 / 2 : ℂ)) ^ 2 = u := FormalResearch.Special.cpow_half_sq u
@@ -2768,7 +2768,7 @@ private lemma halfUpper_eq_cpow_half_of_im_pos {u : ℂ} (hu : 0 < u.im) :
     simp only [Complex.add_re, Complex.zero_re] at this
     linarith
 
-private lemma halfUpper_analyticAt_upper_or_real {z : ℂ} (hz : 0 ≤ z.im) (hne : z ≠ 0) :
+lemma halfUpper_analyticAt_upper_or_real {z : ℂ} (hz : 0 ≤ z.im) (hne : z ≠ 0) :
     AnalyticAt ℂ halfUpper z := by
   have hslit : -Complex.I * z ∈ Complex.slitPlane := by
     rw [Complex.mem_slitPlane_iff]
@@ -2785,7 +2785,7 @@ private lemma halfUpper_analyticAt_upper_or_real {z : ℂ} (hz : 0 ≤ z.im) (hn
       exact (Complex.cpow_def_of_ne_zero (Complex.slitPlane_ne_zero hw) (1 / 2 : ℂ)).symm)
   exact analyticAt_const.mul hpow
 
-private lemma halfUpper_posReal {σ : ℝ} (hσ : 0 < σ) :
+lemma halfUpper_posReal {σ : ℝ} (hσ : 0 < σ) :
     halfUpper (σ : ℂ) = (Real.sqrt σ : ℂ) := by
   have hζ_ne : -Complex.I * (σ : ℂ) ≠ 0 := by
     intro h0; have := congrArg Complex.im h0; simp [hσ.ne'] at this
@@ -2807,7 +2807,7 @@ private lemma halfUpper_posReal {σ : ℝ} (hσ : 0 < σ) :
       Complex.exp_add, ← Complex.ofReal_exp, hs]
   rw [hpow, mul_left_comm, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, mul_one]
 
-private lemma halfUpper_negReal {σ : ℝ} (hσ : σ < 0) :
+lemma halfUpper_negReal {σ : ℝ} (hσ : σ < 0) :
     halfUpper (σ : ℂ) = Complex.I * (Real.sqrt (-σ) : ℂ) := by
   have hns : 0 < -σ := by linarith
   have hζ_ne : -Complex.I * (σ : ℂ) ≠ 0 := by
@@ -2835,7 +2835,7 @@ private lemma halfUpper_negReal {σ : ℝ} (hσ : σ < 0) :
     rw [mul_comm, Complex.exp_mul_I]; simp [Complex.cos_pi_div_two, Complex.sin_pi_div_two]
   rw [hsum, hI, mul_comm]
 
-private lemma halfPlaneChart_mem_upperHalf {U₀ : ℝ} (hU₀ : 0 < U₀) {z : ℂ} (hz : 0 < z.im) :
+lemma halfPlaneChart_mem_upperHalf {U₀ : ℝ} (hU₀ : 0 < U₀) {z : ℂ} (hz : 0 < z.im) :
     ‖halfPlaneChart U₀ z‖ < U₀ ∧ 0 < (halfPlaneChart U₀ z).im := by
   obtain ⟨hw_re, hw_im⟩ := halfUpper_pos_of_im_pos hz
   set w := halfUpper z
@@ -2864,7 +2864,7 @@ private lemma halfPlaneChart_mem_upperHalf {U₀ : ℝ} (hU₀ : 0 < U₀) {z : 
   · rw [Complex.im_ofReal_mul]
     exact mul_pos hU₀ him_div
 
-private lemma poissonKernel_Ioi_ge_quarter {x y : ℝ} (hy : 0 < y) (hxy : -y ≤ x) :
+lemma poissonKernel_Ioi_ge_quarter {x y : ℝ} (hy : 0 < y) (hxy : -y ≤ x) :
     Integrable (poissonKernel x y) ∧
       ∫ σ : ℝ, poissonKernel x y σ = 1 ∧
       (1 / 4 : ℝ) ≤ ∫ σ in Ioi (0 : ℝ), poissonKernel x y σ := by
@@ -2955,7 +2955,7 @@ private lemma poissonKernel_Ioi_ge_quarter {x y : ℝ} (hy : 0 < y) (hxy : -y �
     linarith
   exact ⟨hInt, hTot, hIoi_lb⟩
 
-private lemma exists_halfPlaneChart_preimage {U₀ : ℝ} (hU₀ : 0 < U₀) {w : ℂ}
+lemma exists_halfPlaneChart_preimage {U₀ : ℝ} (hU₀ : 0 < U₀) {w : ℂ}
     (him : 0 < w.im) (hw : ‖w‖ ≤ U₀ / 2) :
     ∃ z₀ : ℂ, 0 < z₀.im ∧ -z₀.im ≤ z₀.re ∧ halfPlaneChart U₀ z₀ = w := by
   let ζ : ℂ := w / (U₀ : ℂ)
@@ -4177,6 +4177,14 @@ theorem lemma_Dp :
 /-- info: 'FormalResearch.ModularBootstrap.Contour.lemma_Dp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms lemma_Dp
+
+/-- info: 'FormalResearch.ModularBootstrap.Contour.exists_halfPlaneChart_preimage' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_halfPlaneChart_preimage
+
+/-- info: 'FormalResearch.ModularBootstrap.Contour.poissonKernel_Ioi_ge_quarter' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms poissonKernel_Ioi_ge_quarter
 
 end FormalResearch.ModularBootstrap.Contour
 

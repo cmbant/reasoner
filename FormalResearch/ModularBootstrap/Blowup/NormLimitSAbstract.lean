@@ -124,7 +124,7 @@ lemma tendsto_sThresh_add_cStar_chartUT {r₁ : ℝ} (hr1 : 0 < r₁) {c' T : �
       |(T n - xiBar * c' n) / (c' n) ^ ((1 : ℝ) / 3) + cStar * chartUT (c' n) (T n)| ≤
         chartParams.C_xi * M ^ 2 * (c' n) ^ (-(2 / 3 : ℝ)) := by
     filter_upwards [hc_pos, hlo, hhi, hM] with n hc0 h1 h2 h3
-    obtain ⟨hmem, hΔu⟩ := chartUT_mem_Icc_of_between' hr1 hc0 h1 h2
+    obtain ⟨hmem, hΔu⟩ := FixedWeightTip.chartUT_mem_Icc_of_between hr1 hc0 h1 h2
     have hA2 := chartAC_sq_le_virasoroAC_sq hr1 hc0.le
     have hu_vir : |chartUT (c' n) (T n)| ≤ virasoroAC (c' n) ^ 2 :=
       (abs_le.mpr ⟨by linarith [hmem.1], by linarith [hmem.2]⟩).trans hA2

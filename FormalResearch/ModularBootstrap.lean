@@ -69,6 +69,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.LowerPhaseSharp
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerFoldChart
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerVirasoroPsi
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerChartMain
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerPhiDualDeriv
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCorL
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerSign
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasResidue
@@ -1303,6 +1304,7 @@ public import FormalResearch.ModularBootstrap.StripMultiplier.LemmaS4
 public import FormalResearch.ModularBootstrap.StripMultiplier.EdgeKernel
 public import FormalResearch.ModularBootstrap.StripMultiplier.BandBound
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LangerChart
+public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LangerChartDeriv
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LemmaQ
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.AiryDiscBounds
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.QuantC1Airy
@@ -1437,7 +1439,6 @@ public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWDefs
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWAnalytic
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWMidline
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWReal
-public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWHalfPlane
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWContour
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWDp
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWZWitness

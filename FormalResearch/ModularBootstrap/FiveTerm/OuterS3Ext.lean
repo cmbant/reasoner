@@ -244,7 +244,8 @@ private lemma exp_logGhatLower_eq {b : ℂ} (hb : b ∈ bandUpper (1 / 8)) (hb_l
     field_simp
   rw [hprod, hcancel, one_mul]
 
-private lemma exp_logGhatLower_edge_eq {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
+/-- `exp (logGhatLower b)` on the edge `b = vOf y + i/2`. -/
+lemma exp_logGhatLower_edge_eq {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
     Complex.exp (logGhatLower ((vOf y : ℂ) + Complex.I / 2)) =
       (1 - starRingEnd ℂ (wPt y)) ^ (-(1 / 2 : ℂ)) *
         ((1 + (starRingEnd ℂ (wPt y)) ^ 2) * Gout (starRingEnd ℂ (wPt y)) /

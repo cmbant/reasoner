@@ -86,68 +86,6 @@ lemma neg_mass_ge_slack {prob : FixedWeightProblem} {a T s : ℝ} {g : ℝ → �
     rw [intervalIntegral.integral_div, intervalIntegral.integral_sub hM_int_0T hgv_int_0T]
   linarith
 
-/-- Interior chart placement of the threshold (copy of the private `chartUT_mem_Icc_of_between`). -/
-lemma chartUT_mem_Icc_of_between' {r_1 c' T : ℝ} (hr1 : 0 < r_1) (hc' : 0 < c')
-    (hlo : virasoroDeltaChart c' (chartAC r_1 c' ^ 2) ≤ T)
-    (hhi : T ≤ virasoroDeltaChart c' (-(chartAC r_1 c' ^ 2))) :
-    chartUT c' T ∈ Icc (-(chartAC r_1 c' ^ 2)) (chartAC r_1 c' ^ 2) ∧
-      virasoroDeltaChart c' (chartUT c' T) = T := by
-  have hanti := virasoroDeltaChart_strictAnti hc'
-  have hA2_le := chartAC_sq_le_virasoroAC_sq hr1 hc'.le
-  have hsub : Icc (-(chartAC r_1 c' ^ 2)) (chartAC r_1 c' ^ 2) ⊆
-      Icc (-(virasoroAC c' ^ 2)) (virasoroAC c' ^ 2) := fun u hu =>
-    ⟨by linarith [hu.1], hu.2.trans hA2_le⟩
-  have hcont : ContinuousOn (virasoroDeltaChart c')
-      (Icc (-(chartAC r_1 c' ^ 2)) (chartAC r_1 c' ^ 2)) := fun u hu =>
-    (virasoroDeltaChart_hasDerivAt hc' (abs_le.mpr (hsub hu))).continuousAt.continuousWithinAt
-  have himg := intermediate_value_Icc' (show -(chartAC r_1 c' ^ 2) ≤ chartAC r_1 c' ^ 2 by
-      linarith [sq_nonneg (chartAC r_1 c')]) hcont ⟨hlo, hhi⟩
-  obtain ⟨u, hu_mem, hu_eq⟩ := himg
-  have hu_abs : |u| ≤ virasoroAC c' ^ 2 := abs_le.mpr (hsub hu_mem)
-  have hu_eq' : chartUT c' T = u := by
-    unfold chartUT
-    rw [← hu_eq]
-    exact virasoroUChart_deltaChart hc' hu_abs
-  rw [hu_eq']
-  exact ⟨hu_mem, hu_eq⟩
-
-/-- Continuity of `Δ'` on a window (copy of a private lemma of `PropositionP`). -/
-lemma continuousOn_deriv_virasoroDeltaChart' {c' a b : ℝ} (hc' : 0 < c')
-    (ha_bd : -(virasoroAC c' ^ 2) ≤ a) (hb_bd : b ≤ virasoroAC c' ^ 2) (hab : a ≤ b) :
-    ContinuousOn (deriv (virasoroDeltaChart c')) (Set.uIcc a b) := by
-  rw [Set.uIcc_of_le hab]
-  have hu_mem : ∀ u ∈ Icc a b, |u| ≤ virasoroAC c' ^ 2 := fun u hu =>
-    abs_le.mpr ⟨by linarith [hu.1], by linarith [hu.2]⟩
-  intro u hu
-  let x : ℝ := u * c' ^ (-(2 / 3 : ℝ))
-  have hx_open : |x| < virasoroRUInf := by
-    have h1 := virasoro_u_mem_open_ball hc' (u := (u : ℂ))
-      (by simpa [mem_closedBall_zero_iff, Complex.norm_real, Real.norm_eq_abs] using hu_mem u hu)
-    have hux : ((u : ℂ) * ((c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)) = ((x : ℝ) : ℂ) := by
-      rw [← Complex.ofReal_mul]
-    rwa [hux, mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs] at h1
-  have hderiv_eq : EqOn (deriv (virasoroDeltaChart c'))
-      (fun t : ℝ => c' ^ (1 / 3 : ℝ) * (deriv virasoroXiInf ((t * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)).re)
-      (Icc a b) := fun t ht =>
-    (virasoroDeltaChart_hasDerivAt hc' (hu_mem t ht)).deriv
-  have hcont_rhs : ContinuousOn
-      (fun t : ℝ => c' ^ (1 / 3 : ℝ) * (deriv virasoroXiInf ((t * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)).re)
-      (Icc a b) := fun t ht => by
-    have htu : (((t * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)) ∈ ball (0 : ℂ) virasoroRUInf := by
-      have h1 := virasoro_u_mem_open_ball hc' (u := (t : ℂ))
-        (by simpa [mem_closedBall_zero_iff, Complex.norm_real, Real.norm_eq_abs] using hu_mem t ht)
-      rwa [← Complex.ofReal_mul] at h1
-    have hc_at : ContinuousAt (deriv virasoroXiInf) (((t * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)) :=
-      (virasoroXiInf_an.deriv _ htu).continuousAt
-    have hlin : Continuous (fun s : ℝ => (((s * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ))) :=
-      Complex.continuous_ofReal.comp (continuous_id.mul continuous_const)
-    have hcomp : ContinuousAt
-        (fun s : ℝ => (deriv virasoroXiInf ((s * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)).re) t :=
-      Complex.continuous_re.continuousAt.comp
-        (hc_at.comp (f := fun s : ℝ => (((s * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ))) hlin.continuousAt)
-    exact (continuousAt_const.mul hcomp).continuousWithinAt
-  exact (hcont_rhs.congr hderiv_eq) u hu
-
 /-- **`Proposition P` / Lemma Q for slack tests.**  For `c' ≥ c_S`, a test with normalised vacuum slack
 `η ≤ 1/4` and interior threshold `T < Δ(-A²)` has a transported density `psiTilde prob c' g`
 satisfying `DensityHyp` with `δ = δ_lobe + η`, where `δ_lobe ≤ C_gap e^{-κ_gap c'}`; moreover
@@ -229,7 +167,7 @@ theorem densityHyp_of_slack {prob : FixedWeightProblem} (D : UniformPropositionP
       field_simp
     have hM := hM_pos
     nlinarith [mul_nonneg hM.le (sub_nonneg.mpr hη), hdl_lt, hM]
-  obtain ⟨huT_mem, huT_eq⟩ := chartUT_mem_Icc_of_between' D.hr1_pos hc'_pos hT_gt.le hTint.le
+  obtain ⟨huT_mem, huT_eq⟩ := FixedWeightTip.chartUT_mem_Icc_of_between D.hr1_pos hc'_pos hT_gt.le hTint.le
   obtain ⟨han, hsign, henv⟩ := hpart2 hc'_2 hg hM_pos
   refine ⟨hdl, ?_, hT_gt, fun u hu => (hsign u hu).2⟩
   have hu_vir : ∀ u : ℝ, |u| ≤ chartAC D.r_1 c' ^ 2 → |u| ≤ virasoroAC c' ^ 2 := fun u hu =>
@@ -345,7 +283,7 @@ theorem densityHyp_of_slack {prob : FixedWeightProblem} (D : UniformPropositionP
           have hd := virasoroDeltaChart_hasDerivAt hc'_pos (hu_mem u hu)
           exact hd.deriv ▸ hd
         have hcov := intervalIntegral.integral_comp_mul_deriv' hderiv_at
-          (continuousOn_deriv_virasoroDeltaChart' hc'_pos
+          (ConcreteBootstrap.continuousOn_deriv_virasoroDeltaChart hc'_pos
             (by linarith [huT_mem.1, hA2_le_vir]) hA2_le_vir huT_mem.2)
           hcont_gV
         simpa [huT_eq, t_lo] using hcov

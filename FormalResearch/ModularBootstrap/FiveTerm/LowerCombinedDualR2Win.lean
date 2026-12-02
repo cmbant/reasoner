@@ -492,10 +492,10 @@ theorem virasoro_dual_window_pairing :
   -- small-argument control of `virPhiInv`
   obtain ⟨hcb1, hcb2⟩ := hcbig_aux hr_xp hCch hCchc
   have hVn1 : ∀ z : ℂ, ‖z‖ ≤ R + 1 → ‖virPhiInv c z‖ < r_xp := fun z hz =>
-    virPhiInv_norm_lt' hc0pos hr_xp hcb2
+    virPhiInv_norm_lt_of_bound hc0pos hr_xp hcb2
       (by nlinarith only [hR_xp, h1_xp]) hz (hφ_close z (hz.trans hR1_max)).1
   have hVn2 : ∀ z : ℂ, ‖z‖ ≤ R → ‖virPhiInv c z‖ < r_xp / 2 := fun z hz =>
-    virPhiInv_norm_lt' hc0pos (half_pos hr_xp) (by rwa [show r_xp / 2 / 2 = r_xp / 4 by ring])
+    virPhiInv_norm_lt_of_bound hc0pos (half_pos hr_xp) (by rwa [show r_xp / 2 / 2 = r_xp / 4 by ring])
       (by nlinarith only [hR_xp]) hz (hφ_close z (hz.trans hR_max)).1
   let b1 : ℂ → ℂ := fun z => virasoroB1C (virXPrime (virPhiInv c z))
   let b2 : ℂ → ℂ := fun z => virasoroB2C (virXPrime (virPhiInv c z))

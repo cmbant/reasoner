@@ -99,7 +99,8 @@ private lemma rpow_neg_inv_mul_log_le {c' α : ℝ} (hc' : 1 ≤ c') (hα : 0 < 
     _ = (2 / α) * c' ^ (-(α / 2)) := by
         rw [← Real.rpow_add hc'_pos]; ring_nf
 
-private lemma virasoroSigma_tendsto_zero :
+/-- `ς_c = virasoroSigma c' → 0`. -/
+lemma virasoroSigma_tendsto_zero :
     Tendsto virasoroSigma atTop (𝓝 0) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (f := virasoroSigma) (g := fun _ => (0 : ℝ))
     (h := fun c' => (6 * virasoroEnvC1) * c' ^ (-(1 / 6 : ℝ))) tendsto_const_nhds ?_ ?_ ?_

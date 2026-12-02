@@ -483,7 +483,7 @@ private lemma fwExtPsi_tail_nonneg {prob : FixedWeightProblem} (D : UniformPropo
       push Not at hge
       by_cases hle_n : T ≤ Δn
       · have hut_eq : fwExtUT c' A T = chartUT c' T := fwExtUT_mid hge hle_n
-        have hmem := (chartUT_mem_Icc_of_between' D.hr1_pos hc'_pos hge hle_n).1
+        have hmem := (FixedWeightTip.chartUT_mem_Icc_of_between D.hr1_pos hc'_pos hge hle_n).1
         linarith [hmem.2]
       · have hut_eq : fwExtUT c' A T = -(A ^ 2) - (T - Δn) := fwExtUT_gt hge (not_le.mp hle_n)
         linarith
@@ -513,7 +513,7 @@ private lemma fwExtPsi_tail_nonneg {prob : FixedWeightProblem} (D : UniformPropo
           by_contra hgt
           have hut_eq : fwExtUT c' A T = -(A ^ 2) - (T - Δn) := fwExtUT_gt hTp' (not_le.mp hgt)
           linarith [hut_eq]
-        obtain ⟨hmem, heq⟩ := chartUT_mem_Icc_of_between' D.hr1_pos hc'_pos hTp' hTn
+        obtain ⟨hmem, heq⟩ := FixedWeightTip.chartUT_mem_Icc_of_between D.hr1_pos hc'_pos hTp' hTn
         have hut_eq : fwExtUT c' A T = chartUT c' T := fwExtUT_mid hTp' hTn
         rw [hut_eq] at hu
         rw [← heq]
@@ -558,7 +558,7 @@ private lemma fwExtUT_bddBelow_implies_T_le {r1 c' T B K : ℝ} (hr1 : 0 < r1) (
       by_contra hgt
       have hut_eq : fwExtUT c' A T = -(A ^ 2) - (T - Δn) := fwExtUT_gt hTp' (not_le.mp hgt)
       linarith
-    obtain ⟨hmem, heq⟩ := chartUT_mem_Icc_of_between' hr1 hc' hTp' hTn
+    obtain ⟨hmem, heq⟩ := FixedWeightTip.chartUT_mem_Icc_of_between hr1 hc' hTp' hTn
     have hut_eq : fwExtUT c' A T = chartUT c' T := fwExtUT_mid hTp' hTn
     rw [hut_eq] at hB
     rw [← heq]

@@ -39,7 +39,7 @@ shifts `Q`).  The Virasoro versions are `Contour/TruncationError.lean` (Lemma D'
 * `TruncationWContour`: deformation to the saddle contour and the inner bound
   `‖P‖ ≤ C_P c'^{1/3} airyEnv` (Virasoro `truncatedMellinP_eq_contourIntegral`, `truncatedMellinP_inner_bound`).
   Consumes `lemma_S2_W`, `lemma_S4_W`, `cardyVC_inner_bound`, `lemma_S6`.
-* `TruncationWHalfPlane`, `TruncationWDp`: the half-plane two-constants argument and Lemma D' proper
+* `TruncationWDp`: the half-plane two-constants argument (chart from `Contour.TruncationError`) and Lemma D' proper
   (Virasoro section 6, `lemma_Dp`), against `psiTilde prob` and the general type-(II) envelope
   `psiTilde_typeII_envelope_general`.
 * `TruncationWZ*`: the window lemma Z (Virasoro `WindowEnvelope`).

@@ -81,26 +81,7 @@ theorem ThresholdUpperBoundAt.littleO {T : ℝ → ℝ} {shift : ℝ}
   have := hhi hc2
   linarith
 
-/-! ### Section 2: a private copy of the positivity helper of `OptimalMeasure` -/
-
-/-- Positivity of `T_*(c) - D_-` for large `c` (the helper `TStar_sub_pos_of_large` of
-`FixedWeight.OptimalMeasure` is private to that file, so it is restated here). -/
-private lemma TStar_sub_pos_of_large_littleO {D_minus : ℝ} {c : ℝ}
-    (hc : max 1 (D_minus / xiBar + 1) ≤ c) :
-    0 < TStar c - D_minus := by
-  have hxi : 0 < xiBar := by unfold xiBar; have := xiStar_pos; positivity
-  have hc1 : 1 ≤ c := (le_max_left _ _).trans hc
-  have hc2 : D_minus / xiBar + 1 ≤ c := (le_max_right _ _).trans hc
-  have h0 : D_minus < xiBar * c := by
-    have hlt : D_minus / xiBar < c := by linarith
-    rwa [div_lt_iff₀ hxi, mul_comm] at hlt
-  have hA : 0 ≤ Aopt * c ^ ((1 : ℝ) / 3) := by
-    have hAopt : 0 ≤ Aopt := by unfold Aopt; exact mul_nonneg cStar_pos.le (abs_nonneg _)
-    positivity
-  unfold TStar
-  linarith
-
-/-! ### Section 3: Corollary E1 with the `o(c^{1/3})` upper bound -/
+/-! ### Section 2: Corollary E1 with the `o(c^{1/3})` upper bound -/
 
 /-- **Corollary E1 without the O(1) upper bound** (`dual_spectrum.tex`, `ds:E1`), at general
 `(w, Q)`: proved given the threshold lower bound `FixedWeightLowerBoundInput prob` (Theorem W1'(1),
@@ -137,7 +118,7 @@ theorem corollary_E1_littleO (prob : FixedWeightProblem)
     have hc_pos : 0 < c := lt_of_lt_of_le zero_lt_one hc1_ge1
     have hshift : 12 * prob.totalShift ≤ c := (le_max_right _ _).trans (hc₁.trans hc1)
     have hpos_lo : 0 < TStar c - D_minus :=
-      TStar_sub_pos_of_large_littleO (max_le hc1_ge1 ((le_max_right _ _).trans hc))
+      TStar_sub_pos_of_large (max_le hc1_ge1 ((le_max_right _ _).trans hc))
     have hTV_pos : 0 < prob.T_V c := lt_of_lt_of_le hpos_lo (hlo hc1)
     obtain ⟨meas, h1, h2, h3⟩ := corollary_E1_exact_gap prob hc_pos hshift hTV_pos
     exact ⟨hTV_pos, meas, h1, h2, h3⟩

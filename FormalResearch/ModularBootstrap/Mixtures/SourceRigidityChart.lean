@@ -23,12 +23,6 @@ open Crossing WeightAxioms ConcreteBootstrap PoissonJensen TipFront FixedWeightT
 open FormalResearch.ModularBootstrap FormalResearch.ArgPrinciple FormalResearch.Special
   FormalResearch.ModularBootstrap.Upper.Rigidity FormalResearch.ModularBootstrap.Blowup FormalResearch.SignUncertainty
 
-/-- `phiStar` does not vanish identically near any point (copy of a private lemma of `AiryRigidity`). -/
-private lemma phiStar_not_eventually_zero' (z₀ : ℂ) : ¬ ∀ᶠ z in 𝓝 z₀, phiStar z = 0 := fun h => by
-  obtain ⟨w, hw⟩ := phiStar_ne_zero
-  exact hw ((differentiable_phiStar.differentiableOn.analyticOnNhd isOpen_univ).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    isPreconnected_univ (mem_univ z₀) h (mem_univ w))
-
 /-- Local uniform convergence to `phiStar` keeps the family zero-free on a compact set avoiding the zeros of `phiStar`. -/
 lemma eventually_ne_zero_of_compact {F : ℕ → ℂ → ℂ} (hF : TendstoLocallyUniformlyOn F phiStar atTop univ)
     {K : Set ℂ} (hK : IsCompact K) (hK0 : ∀ z ∈ K, phiStar z ≠ 0) :
@@ -55,7 +49,7 @@ lemma zeroCount_eventually_of_node {F : ℕ → ℂ → ℂ} (hF : TendstoLocall
   have hcU : c0 ∈ ball (0 : ℂ) (‖c0‖ + 1) := by
     rw [mem_ball, dist_zero_right]; linarith
   obtain ⟨ρ, hρ, hρU, hρne⟩ := exists_punctured_disc differentiable_phiStar.differentiableOn isOpen_ball
-    hcU (phiStar_not_eventually_zero' c0)
+    hcU (phiStar_not_eventually_zero c0)
   refine ⟨ρ, hρ, fun r hr hrρ => ?_⟩
   have hΦU : TendstoLocallyUniformlyOn F phiStar atTop (ball (0 : ℂ) (‖c0‖ + 1)) :=
     hF.mono (subset_univ _)
@@ -82,19 +76,6 @@ lemma exists_zero_of_zeroCount_ne_zero {f : ℂ → ℂ} {c : ℂ} {R r : ℝ}
   unfold analyticOrderNatAt
   rw [analyticOrderAt_eq_zero.mpr (Or.inr hfz)]
   rfl
-
-/-- `analyticOrderNatAt g z ≤ zeroCount g c r` for `z` in the disc (copy of a private lemma of `AiryRigidity`). -/
-lemma analyticOrderNatAt_le_zeroCount' {g : ℂ → ℂ} {c : ℂ} {r R : ℝ}
-    (hg : DifferentiableOn ℂ g (ball c R)) (hr : 0 < r) (hrR : r < R)
-    (hsph : ∀ z ∈ sphere c r, g z ≠ 0) {z : ℂ} (hz : z ∈ ball c r) :
-    analyticOrderNatAt g z ≤ zeroCount g c r := by
-  obtain ⟨hw, hgw⟩ := exists_nonzero_of_sphere hr hrR hsph
-  have hfin := support_orderNat_finite hg hw hgw hrR
-  have h1 : zeroCount g c r = ∑ w ∈ hfin.toFinset, analyticOrderNatAt g w := by
-    unfold zeroCount; rw [← finsum_mem_inter_support, finsum_mem_eq_finite_toFinset_sum _ hfin]
-  by_cases hord : analyticOrderNatAt g z = 0
-  · rw [hord]; exact Nat.zero_le _
-  · rw [h1]; exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (hfin.mem_toFinset.mpr ⟨hz, hord⟩)
 
 /-- `ball c 1 ⊆ ball 0 (‖c‖ + 2)`. -/
 lemma ball_one_subset_ball_zero (c : ℂ) : ball c 1 ⊆ ball (0 : ℂ) (‖c‖ + 2) := by
@@ -314,7 +295,7 @@ theorem rig_R3_src (C : CommonSource) (Q : LemmaQSrcData C)
     obtain ⟨hw, hfw⟩ := exists_nonzero_of_sphere hr hr1 hsph'
     have hzR : z ∈ ball (s1 : ℂ) 1 := ball_subset_ball hr1.le hz
     have hord1 : analyticOrderNatAt (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) z = 1 := by
-      have hle := analyticOrderNatAt_le_zeroCount' hdn1 hr hr1 hsph' hz
+      have hle := analyticOrderNatAt_le_zeroCount hdn1 hr hr1 hsph' hz
       have hne := (orderNat_ne_zero_iff hdn1 hw hfw hzR).mpr hfz
       rw [hcount1] at hle
       omega
@@ -497,7 +478,7 @@ theorem rig_R3_s1_real (C : CommonSource) (Q : LemmaQSrcData C)
   obtain ⟨hw, hfw⟩ := exists_nonzero_of_sphere hr hr1 hsph'
   have hzR : z ∈ ball (s1 : ℂ) 1 := ball_subset_ball hr1.le hz
   have hord1 : analyticOrderNatAt (fun s : ℂ => psiS (psiTildeSrc C.src) (c n) (g n) s) z = 1 := by
-    have hle := analyticOrderNatAt_le_zeroCount' hdn1 hr hr1 hsph' hz
+    have hle := analyticOrderNatAt_le_zeroCount hdn1 hr hr1 hsph' hz
     have hne := (orderNat_ne_zero_iff hdn1 hw hfw hzR).mpr hfz
     rw [hcount1] at hle
     omega

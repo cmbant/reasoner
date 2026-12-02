@@ -12,8 +12,6 @@ For `w ≥ 1` and `g : ℝ → ℝ` whose radial lift `x ↦ g(‖x‖²/2)` on 
 integrable and Fourier-odd (`𝓕 (radialLift w g) = -radialLift w g`, the `fourier_odd` field of
 `TestClass`), put `Φ(λ) = ∫₀^∞ g(t) t^{w-1} e^{-2π λ t} dt`.
 
-* `fourier_radial_exp_W`: public copy of the Gaussian Fourier transform on `ℝ^{2w}`,
-  `𝓕 (e^{-2π β ‖x‖²/2}) = β^{-w} e^{-2π ‖x‖²/(2β)}` (the private `fourier_radial_exp` of `Crossing.Setup`);
 * `laplacePairW_inv`: `Φ(1/λ) = -λ^w Φ(λ)` for `λ > 0` (paper's `vlo:eGaussRefl`, written as
   `Φ(λ) = -λ^{-w} Φ(1/λ)` there).
 -/
@@ -26,46 +24,6 @@ open scoped Real FourierTransform RealInnerProductSpace Nat
 namespace FormalResearch.ModularBootstrap.FixedWeightBand
 
 open Crossing
-
-/-- Gaussian Fourier transform on `ℝ^{2w}` (`vlo:R3`): the radial lift of `e^{-2π β t}` is
-integrable and `𝓕 (radialLift w e^{-2π β ·}) = β^{-w} • radialLift w e^{-2π · / β}`.
-Public copy of the private `Crossing.fourier_radial_exp`. -/
-lemma fourier_radial_exp_W (w : ℕ) {β : ℝ} (hβ : 0 < β) :
-    Integrable (radialLift w (fun t => Real.exp (-2 * π * β * t))) ∧
-      𝓕 (radialLift w (fun t => Real.exp (-2 * π * β * t))) =
-        ((β ^ (-(w : ℝ)) : ℝ) : ℂ) • radialLift w (fun t => Real.exp (-2 * π * t / β)) := by
-  have hb : 0 < ((π * β : ℝ) : ℂ).re := by simp [Real.pi_pos, hβ]
-  have hlift : radialLift w (fun t => Real.exp (-2 * π * β * t)) =
-      fun x : EuclideanSpace ℝ (Fin (2 * w)) =>
-        Complex.exp (-((π * β : ℝ) : ℂ) * (‖x‖ : ℂ) ^ 2) := by
-    ext x
-    simp only [radialLift]
-    rw [Complex.ofReal_exp]
-    congr 1; push_cast; ring
-  have hint : Integrable (radialLift w (fun t => Real.exp (-2 * π * β * t))) := by
-    rw [hlift]
-    simpa using GaussianFourier.integrable_cexp_neg_mul_sq_norm_add hb 0
-      (0 : EuclideanSpace ℝ (Fin (2 * w)))
-  refine ⟨hint, ?_⟩
-  ext ξ
-  rw [hlift, fourier_gaussian_innerProductSpace hb ξ]
-  have hdim : (Module.finrank ℝ (EuclideanSpace ℝ (Fin (2 * w))) / 2 : ℂ) = (w : ℂ) := by
-    rw [finrank_euclideanSpace_fin]
-    push_cast; ring
-  rw [hdim]
-  have hpi : ((π : ℝ) : ℂ) / ((π * β : ℝ) : ℂ) = ((β⁻¹ : ℝ) : ℂ) := by
-    have hp : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
-    have hbc : (β : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hβ.ne'
-    push_cast; field_simp
-  rw [hpi, show (w : ℂ) = ((w : ℝ) : ℂ) by push_cast; rfl,
-    ← Complex.ofReal_cpow (by positivity : 0 ≤ β⁻¹), Real.inv_rpow hβ.le,
-    ← Real.rpow_neg hβ.le]
-  simp only [Pi.smul_apply, smul_eq_mul, radialLift]
-  rw [Complex.ofReal_exp]
-  congr 2; push_cast
-  have hpi_ne : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
-  have hb_ne : (β : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hβ.ne'
-  field_simp
 
 /-- The Laplace pairing `Φ(λ) = ∫₀^∞ g(t) t^{w-1} e^{-2π λ t} dt` (`vlo:S1` proof). -/
 noncomputable def laplacePairW (w : ℕ) (g : ℝ → ℝ) (lam : ℝ) : ℝ :=
@@ -126,7 +84,7 @@ theorem laplacePairW_inv {w : ℕ} (hw : 1 ≤ w) {g : ℝ → ℝ}
     (hint : Integrable (radialLift w g))
     (hodd : 𝓕 (radialLift w g) = -(radialLift w g)) {lam : ℝ} (hlam : 0 < lam) :
     laplacePairW w g lam⁻¹ = -(lam ^ w * laplacePairW w g lam) := by
-  obtain ⟨hG_int, hG_four⟩ := fourier_radial_exp_W w hlam
+  obtain ⟨hG_int, hG_four⟩ := fourier_radial_exp w hlam
   have hswap := VectorFourier.integral_fourierIntegral_smul_eq_flip
     (μ := (volume : Measure (EuclideanSpace ℝ (Fin (2 * w)))))
     (ν := (volume : Measure (EuclideanSpace ℝ (Fin (2 * w)))))

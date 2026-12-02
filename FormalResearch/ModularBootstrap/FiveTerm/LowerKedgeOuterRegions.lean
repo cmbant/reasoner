@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerKedgeOuterAmp
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerKedgeTailIBP
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerDualIdRight
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerPhiDualDeriv
 public import FormalResearch.SignUncertainty.CtOscIBP
 
 /-!
@@ -100,17 +101,6 @@ lemma vTip_ge_of_ge {x₁ x₂ : ℝ} (hx₁ : xiStar < x₁) (hx : x₁ ≤ x�
   have hF : edgeF (vTip x₂) < edgeF (vTip x₁) := edgeF_strictMonoOn hv2 hv1 hlt'
   rw [edgeF_vTip hx₁.le, edgeF_vTip (hx₁.trans_le hx).le] at hF
   linarith
-
-lemma phiDual_deriv (x' v : ℝ) :
-    HasDerivAt (fun u => phiDual u x') ((4 * π / 3) * (edgeF v - x')) v := by
-  have hFc : Continuous edgeF := continuous_iff_continuousAt.mpr fun t => (hasDerivAt_edgeF t).continuousAt
-  have hi : IntervalIntegrable (fun u => edgeF u - x') volume 0 v :=
-    (hFc.sub continuous_const).intervalIntegrable 0 v
-  unfold phiDual
-  exact (intervalIntegral.integral_hasDerivAt_right hi
-    ((hFc.sub continuous_const).stronglyMeasurableAtFilter _ _)
-    (hFc.sub continuous_const).continuousAt).const_mul (4 * π / 3)
-
 lemma edgeF'''_continuous : Continuous edgeF''' := by
   unfold edgeF'''
   have hpos : ∀ v : ℝ, (1 + Real.cosh (π * v) ^ 2) ^ (5 / 2 : ℝ) ≠ 0 :=
@@ -162,7 +152,7 @@ lemma phiDual_phase {v₀ δ_loc vstar x' : ℝ} (hv₀ : 0 < v₀) (hδ : 0 < �
     nlinarith [hy.1, hv_ge, hδ]
   refine {
     d0 := fun y _ => by
-      have hd := (((phiDual_deriv x' (vstar + δ_loc * y)).comp y (hsc y)).sub_const (phiDual vstar x')).div_const
+      have hd := (((phiDual_hasDerivAt x' (vstar + δ_loc * y)).comp y (hsc y)).sub_const (phiDual vstar x')).div_const
         (δ_loc ^ 2)
       refine hd.congr_deriv ?_
       dsimp [φ1]; field_simp [hδ.ne']
@@ -260,7 +250,7 @@ lemma kedge_left_ibp_mid_bound {v_s v₀ M0 M1 M2 δ_mid c' x' : ℝ}
     (continuous_const.mul (continuous_iff_continuousAt.mpr fun t => (hasDerivAt_edgeF'' t).continuousAt)).continuousOn
   have hibp := ibp_twice hvs_le hc'_pos.ne'
     (ϕ := fun u => phiDual u x') (ϕ1 := ϕ1) (ϕ2 := ϕ2) (ϕ3 := ϕ3)
-    (fun v _ => phiDual_deriv x' v)
+    (fun v _ => phiDual_hasDerivAt x' v)
     (fun v _ => ((hasDerivAt_edgeF v).sub_const x').const_mul (4 * π / 3))
     (fun v _ => (hasDerivAt_edgeF' v).const_mul (4 * π / 3))
     hne (fun v hv => hd1 v (hsub_ioc hv)) (fun v hv => hd2 v (hsub_ioc hv))
@@ -523,7 +513,7 @@ lemma kedge_left_ibp_outer_bound {v₀ vstar v_L δ_loc θ K_L c' x' : ℝ}
     (continuous_const.mul (continuous_iff_continuousAt.mpr fun t => (hasDerivAt_edgeF'' t).continuousAt)).continuousOn
   have hibp := ibp_twice hv₀_L hc'_pos.ne'
     (ϕ := fun u => phiDual u x') (ϕ1 := ϕ1) (ϕ2 := ϕ2) (ϕ3 := ϕ3)
-    (fun v _ => phiDual_deriv x' v)
+    (fun v _ => phiDual_hasDerivAt x' v)
     (fun v _ => ((hasDerivAt_edgeF v).sub_const x').const_mul (4 * π / 3))
     (fun v _ => (hasDerivAt_edgeF' v).const_mul (4 * π / 3))
     hne hBL.d1 hBL.d2 hBL.c2 hc3

@@ -277,7 +277,8 @@ theorem complex_gaussian_Ioi {z : ℂ} (hz : 0 < z.re) :
 
 /-! ### Section 3: Change of variables `t = √2 sin(θ/2)`, chord bound, and tails -/
 
-private lemma integral_cos_half_change (z : ℂ) :
+/-- The chord change of variables `t = √2 sin(θ/2)`. -/
+lemma integral_cos_half_change (z : ℂ) :
     ∫ θ in (0 : ℝ)..(Real.pi / 2), Complex.exp (-z * ((1 - Real.cos θ : ℝ) : ℂ)) =
       ∫ t in (0 : ℝ)..1, Complex.exp (-z * (t : ℂ) ^ 2) *
         ((√2 / √(1 - t ^ 2 / 2) : ℝ) : ℂ) := by

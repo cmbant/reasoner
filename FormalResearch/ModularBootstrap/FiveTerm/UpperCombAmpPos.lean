@@ -19,7 +19,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
 
-open UpperE1 UpperE2 UpperE3 OuterStrip FormalResearch.Special
+open UpperE1 OuterStrip FormalResearch.Special
   FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.ModularBootstrap.Upper.Comb
 
 /-- `combAmp > 0` for `x > ξ_*`. -/

@@ -78,26 +78,6 @@ class LemmaQSrcData (C : CommonSource) where
             g t * C.src.cardyV (c' / 12) t ∧
         ∫ u in (-R')..A2, (psiTildeSrc C.src c' g (u : ℂ)).re ≤ deltaLobeSrc C.src r_1 c' g + η)
 
-private lemma chartUT_mem_Icc_of_between_src {r_1 c' T : ℝ} (hr1 : 0 < r_1) (hc' : 0 < c')
-    (hlo : virasoroDeltaChart c' (chartAC r_1 c' ^ 2) ≤ T)
-    (hhi : T ≤ virasoroDeltaChart c' (-(chartAC r_1 c' ^ 2))) :
-    chartUT c' T ∈ Icc (-(chartAC r_1 c' ^ 2)) (chartAC r_1 c' ^ 2) ∧
-      virasoroDeltaChart c' (chartUT c' T) = T := by
-  have hA2_le := chartAC_sq_le_virasoroAC_sq hr1 hc'.le
-  have hsub : Icc (-(chartAC r_1 c' ^ 2)) (chartAC r_1 c' ^ 2) ⊆
-      Icc (-(virasoroAC c' ^ 2)) (virasoroAC c' ^ 2) := fun u hu =>
-    ⟨by linarith [hu.1], hu.2.trans hA2_le⟩
-  have hcont : ContinuousOn (virasoroDeltaChart c')
-      (Icc (-(chartAC r_1 c' ^ 2)) (chartAC r_1 c' ^ 2)) := fun u hu =>
-    (virasoroDeltaChart_hasDerivAt hc' (abs_le.mpr (hsub hu))).continuousAt.continuousWithinAt
-  have himg := intermediate_value_Icc' (show -(chartAC r_1 c' ^ 2) ≤ chartAC r_1 c' ^ 2 by
-      linarith [sq_nonneg (chartAC r_1 c')]) hcont ⟨hlo, hhi⟩
-  obtain ⟨u, hu_mem, hu_eq⟩ := himg
-  have hu_abs : |u| ≤ virasoroAC c' ^ 2 := abs_le.mpr (hsub hu_mem)
-  have hu_eq' : chartUT c' T = u := by
-    unfold chartUT; rw [← hu_eq]; exact virasoroUChart_deltaChart hc' hu_abs
-  rw [hu_eq']; exact ⟨hu_mem, hu_eq⟩
-
 theorem LemmaQSrcData.nonempty (C : CommonSource) : Nonempty (LemmaQSrcData C) := by
   obtain ⟨D, _, C₀_prob, _, _, _, hC₀_prob, _, _, _, _⟩ := proposition_P_of_problem C.F.prob
   obtain ⟨r_min, c_rat, C_rat, hrmin_pos, hrmin_le, _, hC_rat, hc_rat_D, hc_rat_a0, _, hrat_bd⟩ :=
@@ -276,11 +256,11 @@ theorem LemmaQSrcData.nonempty (C : CommonSource) : Nonempty (LemmaQSrcData C) :
               mul_le_mul_of_nonneg_left hint_le (inv_nonneg.mpr hM_pos.le)
           _ = 1 := inv_mul_cancel₀ hM_pos.ne'
       · intro hT_hi hT_lo
-        obtain ⟨huT_mem, huT_eq⟩ := chartUT_mem_Icc_of_between_src hrmin_pos hc'_pos hT_lo.le hT_hi.le
+        obtain ⟨huT_mem, huT_eq⟩ := chartUT_mem_Icc_of_between hrmin_pos hc'_pos hT_lo.le hT_hi.le
         exact ⟨lt_of_le_of_ne huT_mem.1 (fun h => by rw [← huT_eq, ← h] at hT_hi; exact absurd hT_hi (lt_irrefl _)),
           lt_of_le_of_ne huT_mem.2 (fun h => by rw [← huT_eq, h] at hT_lo; exact absurd hT_lo (lt_irrefl _))⟩
       · intro hT_hi hT_lo
-        obtain ⟨huT_mem, huT_eq⟩ := chartUT_mem_Icc_of_between_src hrmin_pos hc'_pos hT_lo hT_hi.le
+        obtain ⟨huT_mem, huT_eq⟩ := chartUT_mem_Icc_of_between hrmin_pos hc'_pos hT_lo hT_hi.le
         refine ⟨huT_mem, fun u hu => ?_, ?_⟩
         · have hu_abs : |u| ≤ chartAC r_min c' ^ 2 := abs_le.mpr ⟨hu.1, hu.2.trans huT_mem.2⟩
           have hT_le : T ≤ virasoroDeltaChart c' u := by
@@ -351,7 +331,7 @@ theorem LemmaQSrcData.nonempty (C : CommonSource) : Nonempty (LemmaQSrcData C) :
                 have hd := virasoroDeltaChart_hasDerivAt hc'_pos (hu_mem u hu)
                 exact hd.deriv ▸ hd
               simpa [huT_eq, t_lo] using intervalIntegral.integral_comp_mul_deriv' hderiv_at
-                (continuousOn_deriv_virasoroDeltaChart_src hc'_pos
+                (continuousOn_deriv_virasoroDeltaChart hc'_pos
                   (by linarith [huT_mem.1, hA2_le_vir]) hA2_le_vir huT_mem.2)
                 hcont_gV
             rw [h1, hsub, intervalIntegral.integral_symm t_lo T]; ring

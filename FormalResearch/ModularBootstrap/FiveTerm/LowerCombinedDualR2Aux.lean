@@ -8,7 +8,6 @@ public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedDualR2Base
 * `virasoroOmega_bdd`, `virasoroOmega_lip`: global bound and global Lipschitz bound
   (`|ω(x) - ω(ξ_*)| ≤ L (x - ξ_*)` for `x ≥ ξ_*`) of the slit weight `ω(x) = V₁(x)/(1-e^{-4πx})²`;
 * `virasoroDeltaChart_lip`: `|Δ_c(u) - Δ_c(v)| ≤ C c^{1/3} |u - v|` on the chart interval;
-* `virPhiInv_norm_lt'`: small-argument control of `virPhiInv`.
 -/
 
 @[expose] public section
@@ -120,56 +119,6 @@ lemma virasoroDeltaChart_lip :
   have key := (convex_Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2)).norm_image_sub_le_of_norm_hasDerivWithin_le
     hder hbd (abs_le.mp hv |> fun h => ⟨h.1, h.2⟩) (abs_le.mp hu |> fun h => ⟨h.1, h.2⟩)
   simpa only [Real.norm_eq_abs] using key
-
-/-- Small-argument control of `virPhiInv` (copy of the private lemma in `LowerKedgeSigned`). -/
-lemma virPhiInv_norm_lt' {c R a_bd C_phi : ℝ} (hc_pos : 0 < c)
-    (ha_pos : 0 < a_bd)
-    (hc_big : 2 ^ (2 / 3 : ℝ) * (C_phi + 1) / (a_bd / 2) ≤ c)
-    (hR_le : R ≤ (a_bd / 8) * c ^ (2 / 3 : ℝ))
-    {z : ℂ} (hz : ‖z‖ ≤ R)
-    (hφ_close : ‖virasoroPhi c z - z‖ ≤ C_phi * c ^ (-(1 / 3 : ℝ))) :
-    ‖virPhiInv c z‖ < a_bd := by
-  have hscale_pos : 0 < (2 : ℝ) ^ (2 / 3 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by positivity
-  have htri : ‖virasoroPhi c z‖ ≤ ‖z‖ + C_phi * c ^ (-(1 / 3 : ℝ)) := by
-    have h1 := norm_add_le (virasoroPhi c z - z) z
-    rw [sub_add_cancel] at h1
-    linarith
-  have hpow_mul : c ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ) = 1 := by
-    rw [← Real.rpow_add hc_pos]; simp
-  have hpow_neg1 : c ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) = c⁻¹ := by
-    rw [← Real.rpow_add hc_pos, show -(2 / 3 : ℝ) + -(1 / 3 : ℝ) = -1 by norm_num, Real.rpow_neg_one]
-  have h2pow_le : (2 : ℝ) ^ (2 / 3 : ℝ) ≤ 4 := by
-    have h1 : (2 : ℝ) ^ (2 / 3 : ℝ) ≤ (2 : ℝ) ^ (2 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le one_le_two (by norm_num)
-    norm_num at h1; exact h1
-  have h_inv_bd : (2 : ℝ) ^ (2 / 3 : ℝ) * C_phi * c⁻¹ < a_bd / 2 := by
-    have hc_gt : 2 ^ (2 / 3 : ℝ) * C_phi / (a_bd / 2) < c := by
-      have h1 : 2 ^ (2 / 3 : ℝ) * C_phi < 2 ^ (2 / 3 : ℝ) * (C_phi + 1) := by
-        nlinarith [Real.rpow_pos_of_pos zero_lt_two (2 / 3 : ℝ)]
-      have h2 : 2 ^ (2 / 3 : ℝ) * C_phi / (a_bd / 2) < 2 ^ (2 / 3 : ℝ) * (C_phi + 1) / (a_bd / 2) :=
-        div_lt_div_of_pos_right h1 (by positivity)
-      exact h2.trans_le hc_big
-    rw [div_lt_iff₀ (by positivity)] at hc_gt
-    rw [← div_eq_mul_inv, div_lt_iff₀ hc_pos]
-    linarith
-  unfold virPhiInv
-  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hscale_pos]
-  calc ((2 : ℝ) ^ (2 / 3 : ℝ) * c ^ (-(2 / 3 : ℝ))) * ‖virasoroPhi c z‖
-      ≤ ((2 : ℝ) ^ (2 / 3 : ℝ) * c ^ (-(2 / 3 : ℝ))) * (R + C_phi * c ^ (-(1 / 3 : ℝ))) :=
-        mul_le_mul_of_nonneg_left (htri.trans (by linarith)) hscale_pos.le
-    _ ≤ ((2 : ℝ) ^ (2 / 3 : ℝ) * c ^ (-(2 / 3 : ℝ))) *
-          ((a_bd / 8) * c ^ (2 / 3 : ℝ) + C_phi * c ^ (-(1 / 3 : ℝ))) :=
-        mul_le_mul_of_nonneg_left (by linarith) hscale_pos.le
-    _ = (2 : ℝ) ^ (2 / 3 : ℝ) * (a_bd / 8) * (c ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ)) +
-          (2 : ℝ) ^ (2 / 3 : ℝ) * C_phi * (c ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ))) := by ring
-    _ = (2 : ℝ) ^ (2 / 3 : ℝ) * (a_bd / 8) + (2 : ℝ) ^ (2 / 3 : ℝ) * C_phi * c⁻¹ := by
-        rw [hpow_mul, hpow_neg1, mul_one]
-    _ ≤ 4 * (a_bd / 8) + (2 : ℝ) ^ (2 / 3 : ℝ) * C_phi * c⁻¹ := by
-        have : (2 : ℝ) ^ (2 / 3 : ℝ) * (a_bd / 8) ≤ 4 * (a_bd / 8) :=
-          mul_le_mul_of_nonneg_right h2pow_le (by positivity)
-        linarith
-    _ < a_bd / 2 + a_bd / 2 := by linarith
-    _ = a_bd := by ring
 
 end
 

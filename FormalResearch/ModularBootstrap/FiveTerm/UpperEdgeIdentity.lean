@@ -79,84 +79,7 @@ lemma exp_neg_three_half_phiY_xiStar {b : ℂ} (hb : b ∈ imStrip) (hre : 0 < (
   simp [zpow_neg]
 
 
-/-! ### 2. The logarithm `logGhatRefl` on the edge (re-proved from `OuterS3Ext`, where it is private) -/
-
-/-- `exp (logGhatLower b)` on the edge `b = vOf y + i/2` (copy of the private lemma of `OuterS3Ext`). -/
-lemma exp_logGhatLower_edge_eq' {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
-    Complex.exp (logGhatLower ((vOf y : ℂ) + Complex.I / 2)) =
-      (1 - starRingEnd ℂ (wPt y)) ^ (-(1 / 2 : ℂ)) *
-        ((1 + (starRingEnd ℂ (wPt y)) ^ 2) * Gout (starRingEnd ℂ (wPt y)) /
-          R4cStrip ((vOf y : ℂ) + Complex.I / 2)) := by
-  set b := (vOf y : ℂ) + Complex.I / 2
-  have hb_strip : b ∈ imStrip := by simp [b, imStrip]; norm_num
-  have hb_q : b ∈ bandUpper (1 / 4) := by
-    change |b.im - 1 / 2| < 1 / 4; simp [b]
-  have hzb : zetaD b = starRingEnd ℂ (wPt y) := zetaD_edge_eq_conj_wPt hy
-  have hcl_diff : zetaD b ∈ closure halfDisc \ {Complex.I, -Complex.I} := zetaD_edge_mem_closure (vOf y)
-  have hne1 : starRingEnd ℂ (wPt y) ≠ 1 := by
-    intro h
-    have him := congrArg Complex.im h
-    simp only [Complex.conj_im, Complex.one_im, im_wPt] at him
-    have hpos : 0 < 2 * y / (1 + y ^ 2) := div_pos (by linarith [hy.1]) (by positivity)
-    linarith
-  have hcl_sing : zetaD b ∈ closure halfDisc \ singPts := by
-    refine ⟨hcl_diff.1, fun h => ?_⟩
-    simp only [singPts, mem_insert_iff, mem_singleton_iff] at h
-    rcases h with h | h | h
-    · exact hcl_diff.2 (by simp [h])
-    · exact hcl_diff.2 (by simp [h])
-    · exact hne1 (hzb ▸ h)
-  have h1sq_ne : 1 + zetaD b ^ 2 ≠ 0 := one_add_zetaD_sq_ne_zero_imStrip hb_strip
-  have h1z_ne : 1 + zetaD b ≠ 0 := one_add_ne_zero' hcl_diff.1
-  have hq_ne : qBd (zetaD b) ≠ 0 := qBd_ne_zero hcl_sing
-  have hkap_ne : (kap : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr kap_pos.ne'
-  have hr1_ne : (1 + 2 * zetaD b - zetaD b ^ 2) / (1 + zetaD b ^ 2) ≠ 0 :=
-    Complex.slitPlane_ne_zero (r4c_alg_factor_mem_slitPlane hb_q)
-  have hr2_ne : (π : ℂ) * b / Complex.sinh ((π : ℂ) * b) ≠ 0 :=
-    Complex.slitPlane_ne_zero (pi_mul_div_sinh_mem_slitPlane hb_strip)
-  have h1sub_ne : 1 - starRingEnd ℂ (wPt y) ≠ 0 := sub_ne_zero.mpr hne1.symm
-  unfold logGhatLower
-  rw [Complex.exp_add, Complex.exp_sub, Complex.exp_sub, Complex.exp_sub, Complex.exp_sub, Complex.exp_add]
-  rw [Complex.exp_log h1sq_ne, Complex.exp_log hkap_ne]
-  have he_1z : Complex.exp (2 * Complex.log (1 + zetaD b)) = (1 + zetaD b) ^ 2 := by
-    rw [show (2 : ℂ) * Complex.log (1 + zetaD b) = Complex.log (1 + zetaD b) + Complex.log (1 + zetaD b) by ring,
-      Complex.exp_add, Complex.exp_log h1z_ne, sq]
-  have he_q : (Complex.exp ((1 / 4 : ℂ) * Complex.log (qBd (zetaD b))))⁻¹ = (qBd (zetaD b)) ^ (-(1 / 4 : ℂ)) := by
-    rw [← Complex.exp_neg, Complex.cpow_def_of_ne_zero hq_ne]; congr 1; ring
-  have he_r1 : Complex.exp ((1 / 2 : ℂ) * Complex.log ((1 + 2 * zetaD b - zetaD b ^ 2) / (1 + zetaD b ^ 2))) =
-      ((1 + 2 * zetaD b - zetaD b ^ 2) / (1 + zetaD b ^ 2)) ^ (1 / 2 : ℂ) := by
-    rw [Complex.cpow_def_of_ne_zero hr1_ne]; congr 1; ring
-  have he_r2 : Complex.exp ((1 / 2 : ℂ) * Complex.log ((π : ℂ) * b / Complex.sinh ((π : ℂ) * b))) =
-      ((π : ℂ) * b / Complex.sinh ((π : ℂ) * b)) ^ (1 / 2 : ℂ) := by
-    rw [Complex.cpow_def_of_ne_zero hr2_ne]; congr 1; ring
-  rw [he_1z, he_r1, he_r2]
-  have hcancel : (1 - starRingEnd ℂ (wPt y)) ^ (-(1 / 2 : ℂ)) * (1 - starRingEnd ℂ (wPt y)) ^ (1 / 2 : ℂ) = 1 := by
-    rw [Complex.cpow_def_of_ne_zero h1sub_ne, Complex.cpow_def_of_ne_zero h1sub_ne, ← Complex.exp_add]
-    simp
-  unfold Gout R4cStrip
-  have hR1_ne : ((1 + 2 * zetaD b - zetaD b ^ 2) / (1 + zetaD b ^ 2)) ^ (1 / 2 : ℂ) ≠ 0 := by
-    rw [Complex.cpow_def_of_ne_zero hr1_ne]; exact Complex.exp_ne_zero _
-  have hR2_ne : ((π : ℂ) * b / Complex.sinh ((π : ℂ) * b)) ^ (1 / 2 : ℂ) ≠ 0 := by
-    rw [Complex.cpow_def_of_ne_zero hr2_ne]; exact Complex.exp_ne_zero _
-  have hq_exp_ne : Complex.exp ((1 / 4 : ℂ) * Complex.log (qBd (zetaD b))) ≠ 0 := Complex.exp_ne_zero _
-  have h1z2_ne : (1 + zetaD b) ^ 2 ≠ 0 := pow_ne_zero 2 h1z_ne
-  rw [← hzb] at hcancel ⊢
-  rw [← he_q]
-  have hprod : (1 - zetaD b) ^ (-(1 / 2 : ℂ)) *
-      ((1 + zetaD b ^ 2) * (Complex.exp (hbarA aAmp (sInv (zetaD b))) * (1 - zetaD b) ^ (1 / 2 : ℂ) /
-        (1 + zetaD b) ^ 2 * (Complex.exp ((1 / 4 : ℂ) * Complex.log (qBd (zetaD b))))⁻¹) /
-        (((1 + 2 * zetaD b - zetaD b ^ 2) / (1 + zetaD b ^ 2)) ^ (1 / 2 : ℂ) *
-          ((π : ℂ) * b / Complex.sinh ((π : ℂ) * b)) ^ (1 / 2 : ℂ) / (kap : ℂ))) =
-      ((1 - zetaD b) ^ (-(1 / 2 : ℂ)) * (1 - zetaD b) ^ (1 / 2 : ℂ)) *
-      (Complex.exp (hbarA aAmp (sInv (zetaD b))) * (1 + zetaD b ^ 2) / (1 + zetaD b) ^ 2 /
-        Complex.exp ((1 / 4 : ℂ) * Complex.log (qBd (zetaD b))) /
-        ((1 + 2 * zetaD b - zetaD b ^ 2) / (1 + zetaD b ^ 2)) ^ (1 / 2 : ℂ) /
-        ((π : ℂ) * b / Complex.sinh ((π : ℂ) * b)) ^ (1 / 2 : ℂ) * (kap : ℂ)) := by
-    field_simp
-  rw [hprod, hcancel, one_mul]
-
-
-/-! ### 3. The edge identity -/
+/-! ### 2. The edge identity -/
 
 lemma cpow_div_ofReal_pos (b : ℂ) {κ : ℝ} (hκ : 0 < κ) (r : ℂ) :
     (b / (κ : ℂ)) ^ r = b ^ r / (κ : ℂ) ^ r := by
@@ -200,7 +123,7 @@ lemma ampFix_edge_eq {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) (hG : Gout (starRing
       (1 - starRingEnd ℂ (wPt y)) ^ (-(1 / 2 : ℂ)) *
         ((1 + (starRingEnd ℂ (wPt y)) ^ 2) * Gout (starRingEnd ℂ (wPt y)) / R4cStrip b) := by
     rw [logGhatRefl_eq_lower (by simp [hbdef])]
-    exact exp_logGhatLower_edge_eq' hy
+    exact OuterStrip.exp_logGhatLower_edge_eq hy
   have hh : (1 - starRingEnd ℂ (wPt y)) ^ (1 / 2 : ℂ) ≠ 0 := by
     rw [Complex.cpow_def_of_ne_zero h1sub_ne]; exact Complex.exp_ne_zero _
   have h1sq' : 1 + (starRingEnd ℂ (wPt y)) ^ 2 ≠ 0 := by rwa [hzb] at h1sq_ne
