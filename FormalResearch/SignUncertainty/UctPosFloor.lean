@@ -25,7 +25,7 @@ namespace FormalResearch.SignUncertainty
 
 open FormalResearch.CohnElkies FormalResearch.Special
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 800000 in
 /-- **`uct:pos-floor` (2), main-edge floor**. -/
 theorem uct_pos_floor_main_lower :
     ∃ Kst : ℝ, 1 ≤ Kst ∧ ∃ cabs : ℝ, 0 < cabs ∧ ∃ Sw : ℝ, 100 ≤ Sw ∧ ∀ U : ℝ, 1 ≤ U → ∃ cU : ℝ, 0 < cU ∧ ∀ K : ℝ, Kst ≤ K →
@@ -343,7 +343,7 @@ theorem uct_pos_floor_main_lower :
     have h4 : cabs * S ^ (-(3 / 2 : ℝ)) ≤ G / (4 * Real.pi ^ 4) * S ^ (-(3 / 2 : ℝ)) := mul_le_mul_of_nonneg_right h2 hSr.le
     linarith [h3, hlow, h4]
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 /-- **`(uct:pos-dual-ub)`** (far reflected bound): for `S_eff ≥ 1`. -/
 theorem uct_pos_floor_dual_far : ∃ C : ℝ, 0 < C ∧ ∀ K : ℝ, 1 ≤ K → ∃ c0 : ℝ, ∀ c ξ : ℝ, c0 ≤ c → 0 < ξ → 1 ≤ hbS c ξ →
     ‖(ξ : ℂ) * iDual uctSpos (ceBeta1 * K * liftEps c / 2) 4 c ξ‖ ≤
@@ -404,7 +404,7 @@ theorem uct_pos_floor_dual_far : ∃ C : ℝ, 0 < C ∧ ∀ K : ℝ, 1 ≤ K →
           gcongr
 
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 /-- **`uct:pos-floor` (2), reflected bound on `-U ≤ S_eff ≤ S_m`** (the paper's `S_m = 100`): `|ξ I_dual| ≤ C_U K^{-4} c^{-1/2}`. -/
 theorem uct_pos_floor_dual_near (U Sm : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ K : ℝ, 1 ≤ K → ∃ c0 : ℝ, ∀ c ξ : ℝ, c0 ≤ c → 0 < ξ →
     -U ≤ hbS c ξ → hbS c ξ ≤ Sm →
@@ -487,7 +487,7 @@ theorem uct_pos_floor_dual_near (U Sm : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ K : �
     _ ≤ _ := hξEr.trans_eq (by ring)
 
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 800000 in
 /-- **`uct:pos-floor` (2), the lift** `f^σ_pos = L_c^σ[S_pos] ∈ 𝒜_c^σ`: the floor of the normalised density
 `h_norm^{fl}(L) = c^{1/3} ξ (f ρ₀)(c ξ) = ξ (I_main + σ I_dual)(ξ)` and the vacuum value `σ f(0) = k (1 + |a₁'|) + O(c^{-5/6})`.
 The threshold `K_*` is absolute (it depends only on the fixed constants of the three bands). -/
