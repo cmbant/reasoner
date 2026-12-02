@@ -1082,7 +1082,9 @@ lemma TestClass.smul {prob : FixedWeightProblem} {a : ℝ} (c : ℝ) {g : ℝ �
     rw [heq]
     exact h.int_cardy.const_mul |c|
 
-private lemma fourier_radial_exp (w : ℕ) {β : ℝ} (hβ : 0 < β) :
+/-- Gaussian Fourier transform on `ℝ^{2w}`: the radial lift of `e^{-2π β t}` is integrable and
+`𝓕 (radialLift w e^{-2π β ·}) = β^{-w} • radialLift w e^{-2π · / β}`. -/
+lemma fourier_radial_exp (w : ℕ) {β : ℝ} (hβ : 0 < β) :
     Integrable (radialLift w (fun t => Real.exp (-2 * π * β * t))) ∧
       𝓕 (radialLift w (fun t => Real.exp (-2 * π * β * t))) =
         ((β ^ (-(w : ℝ)) : ℝ) : ℂ) • radialLift w (fun t => Real.exp (-2 * π * t / β)) := by

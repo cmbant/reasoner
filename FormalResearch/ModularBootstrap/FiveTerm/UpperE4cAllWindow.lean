@@ -23,30 +23,6 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 
 open UpperDesign FormalResearch.Special
 
-/-- `|airyPrimB t| ≤ K e^{-(2/3) t}` on all of `ℝ` (the decay of `airyPrimB` at `+∞` and the boundedness of the
-tail integral, with the indicator contributing `≤ e^{-(2/3)t}` as well). -/
-lemma airyPrimB_abs_le_exp_all : ∃ K : ℝ, 0 ≤ K ∧ ∀ t : ℝ, |airyPrimB t| ≤ K * Real.exp (-(2 / 3) * t) := by
-  obtain ⟨C, hC, hA⟩ := abs_airyAi_le_exp
-  refine ⟨1 + C * (3 / 2), by positivity, fun t => ?_⟩
-  have hG := (exp_neg_integrableOn_Ioi t (by norm_num : (0 : ℝ) < 2 / 3)).const_mul C
-  have hb : ∀ᵐ s ∂volume.restrict (Ioi t), ‖airyAi s‖ ≤ C * Real.exp (-(2 / 3) * s) :=
-    Eventually.of_forall fun s => by rw [Real.norm_eq_abs]; exact hA s
-  have h := norm_integral_le_of_norm_le hG hb
-  rw [Real.norm_eq_abs, MeasureTheory.integral_const_mul,
-    integral_exp_mul_Ioi (by norm_num : -(2 / 3 : ℝ) < 0)] at h
-  have hi : |(if 0 < t then (0 : ℝ) else 1)| ≤ Real.exp (-(2 / 3) * t) := by
-    rcases le_or_gt t 0 with ht | ht
-    · rw [ite_eq_right (not_lt.mpr ht), abs_one, ← Real.exp_zero]
-      exact Real.exp_le_exp.mpr (by linarith only [ht])
-    · rw [ite_eq_left ht, abs_zero]
-      exact (Real.exp_pos _).le
-  have hJ : |∫ s in Ioi t, airyAi s| ≤ C * (3 / 2) * Real.exp (-(2 / 3) * t) := by
-    refine h.trans_eq ?_
-    field_simp
-  unfold airyPrimB
-  calc _ ≤ |(if 0 < t then (0 : ℝ) else 1)| + |∫ s in Ioi t, airyAi s| := abs_sub _ _
-    _ ≤ _ := by nlinarith only [hi, hJ]
-
 /-- Uniform bound for the Laplace-Airy moments of `airyPrimB` with an exponential majorant in the shift:
 `|∫_0^∞ s^p e^{-τ s} B(s - X) ds| ≤ K e^{2X/3}` for `τ ≥ 0`. -/
 lemma pweight_airyPrimB_bound {p : ℝ} (hp : -1 < p) :

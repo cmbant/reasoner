@@ -81,58 +81,12 @@ lemma fourier_radial_exp (w : ℕ) {β : ℝ} (hβ : 0 < β)
     (ξ : EuclideanSpace ℝ (Fin (2 * w))) :
     𝓕 (radialLift w (fun t => Real.exp (-2 * π * β * t))) ξ =
       ((β ^ (-(w : ℝ)) * Real.exp (-2 * π * (‖ξ‖ ^ 2 / 2) / β) : ℝ) : ℂ) := by
-  let b : ℂ := ((π * β : ℝ) : ℂ)
-  have hb : 0 < b.re := by simp [b, mul_pos Real.pi_pos hβ]
-  have hfun : radialLift w (fun t => Real.exp (-2 * π * β * t)) =
-      fun x : EuclideanSpace ℝ (Fin (2 * w)) => Complex.exp (-b * ‖x‖ ^ 2) := by
-    ext x
-    dsimp [radialLift]
-    rw [Complex.ofReal_exp]
-    congr 1
-    simp only [b]
-    push_cast
-    ring
-  rw [hfun, fourier_gaussian_innerProductSpace hb ξ]
-  have hdim : (Module.finrank ℝ (EuclideanSpace ℝ (Fin (2 * w))) : ℂ) / 2 = (w : ℂ) := by
-    rw [finrank_euclideanSpace_fin]
-    push_cast
-    ring
-  have hbase : (π : ℂ) / b = ((β⁻¹ : ℝ) : ℂ) := by
-    simp only [b]
-    push_cast
-    have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-    field_simp [hpi]
-  have hpow : (π / b) ^ (Module.finrank ℝ (EuclideanSpace ℝ (Fin (2 * w))) / 2 : ℂ) =
-      ((β ^ (-(w : ℝ)) : ℝ) : ℂ) := by
-    rw [hdim, hbase, Complex.cpow_natCast, ← Complex.ofReal_pow, inv_pow,
-      ← Real.rpow_natCast, ← Real.rpow_neg hβ.le]
-  have hexp : Complex.exp (-((π : ℂ) ^ 2 * (‖ξ‖ : ℂ) ^ 2) / b) =
-      ((Real.exp (-2 * π * (‖ξ‖ ^ 2 / 2) / β) : ℝ) : ℂ) := by
-    rw [Complex.ofReal_exp]
-    congr 1
-    simp only [b]
-    push_cast
-    have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-    field_simp [hpi]
-  rw [hpow]
-  have hexp' : Complex.exp (-↑π ^ 2 * ↑‖ξ‖ ^ 2 / b) =
-      ((Real.exp (-2 * π * (‖ξ‖ ^ 2 / 2) / β) : ℝ) : ℂ) := by
-    simpa [neg_mul] using hexp
-  rw [hexp', ← Complex.ofReal_mul]
+  rw [(Crossing.fourier_radial_exp w hβ).2]
+  simp [radialLift]
 
 lemma integrable_radialLift_exp (w : ℕ) {β : ℝ} (hβ : 0 < β) :
-    Integrable (radialLift w (fun t => Real.exp (-2 * π * β * t))) volume := by
-  let b : ℂ := ((π * β : ℝ) : ℂ)
-  have hb : 0 < b.re := by simp [b, mul_pos Real.pi_pos hβ]
-  have h := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add
-    (V := EuclideanSpace ℝ (Fin (2 * w))) hb 0 0
-  refine h.congr (Eventually.of_forall fun x => ?_)
-  dsimp [radialLift]
-  rw [Complex.ofReal_exp]
-  congr 1
-  simp only [b, zero_mul, add_zero]
-  push_cast
-  ring
+    Integrable (radialLift w (fun t => Real.exp (-2 * π * β * t))) volume :=
+  (Crossing.fourier_radial_exp w hβ).1
 
 private lemma exists_expPoly_approx {b : ℝ} (_hb : 0 < b) {φ : ℝ → ℝ}
     (hφ_cont : Continuous φ) (hφ_supp : ∀ t, t ∉ Ioc 0 b → φ t = 0)

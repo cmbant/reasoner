@@ -174,7 +174,7 @@ private lemma xiBar_sub_pos_of_large {C_A : ℝ} (hCA : 0 < C_A) {cTilde : ℝ}
   nlinarith
 
 /-- Positivity of `T_*(c̃) - D_-` for large `c̃`. -/
-private lemma TStar_sub_pos_of_large {D_minus : ℝ} {cTilde : ℝ}
+lemma TStar_sub_pos_of_large {D_minus : ℝ} {cTilde : ℝ}
     (hc : max 1 (D_minus / xiBar + 1) ≤ cTilde) :
     0 < TStar cTilde - D_minus := by
   have hxi : 0 < xiBar := by unfold xiBar; have := xiStar_pos; positivity

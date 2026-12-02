@@ -81,25 +81,10 @@ theorem att_of_upper_threshold_src (C : CommonSource)
   rw [cStar_airyZero_eq_Aopt] at hn1
   constructor <;> linarith
 
-/-- The Airy integral of the profile: `∫ ‖localExtremalC‖ = ∫ ‖airyExtremal‖` (copy of a private lemma). -/
-private lemma integral_norm_localExtremalC_rig :
-    (∫ s : ℝ, ‖localExtremalC (s : ℂ)‖) = ∫ u : ℝ, ‖airyExtremal (u : ℂ)‖ := by
-  have hnorm_s : ∀ s : ℝ, ‖localExtremalC (s : ℂ)‖ =
-      betaTip * ‖airyExtremal ((-betaTip * s : ℝ) : ℂ)‖ := by
-    intro s
-    unfold localExtremalC
-    rw [show -(betaTip : ℂ) * (s : ℂ) = ((-betaTip * s : ℝ) : ℂ) by push_cast; ring,
-      norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos betaTip_pos]
-  simp_rw [hnorm_s, integral_const_mul, Measure.integral_comp_mul_left
-    (fun u : ℝ => ‖airyExtremal (u : ℂ)‖) (-betaTip)]
-  rw [abs_inv, abs_neg, abs_of_pos betaTip_pos, smul_eq_mul]
-  have hp : betaTip ≠ 0 := betaTip_pos.ne'
-  field_simp
-
 /-- `profileMass airyExtremal = 2 L_*`. -/
 lemma profileMass_airyExtremal : profileMass airyExtremal = 2 * LStar := by
   unfold profileMass
-  rw [LStar_eq_half_norm_integral, integral_norm_localExtremalC_rig]
+  rw [LStar_eq_half_norm_integral, integral_norm_localExtremalC]
   ring
 
 /-- The normalised Airy profile in the `s`-variable is `Φ_* = phiStar`. -/

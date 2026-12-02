@@ -259,46 +259,6 @@ lemma uAiry_sub_small {c Δ K : ℝ} (hΔ : 0 ≤ Δ) (hc2 : 2 * Δ ≤ c) (hc1 
     _ ≤ betaTip * Δ * (8 * xiStar + 6) / c ^ ((1 : ℝ) / 3) :=
         div_le_div_of_nonneg_right hM (Real.rpow_nonneg hc0.le _)
 
-/-- Finiteness of a crossing measure on `[0, R]` (copy of the private `admissibleMeasure_Ici_sub_lt_top_src`). -/
-lemma crossing_lt_top_of_subset_Icc (src : ShiftSource) (a : ℝ)
-    (meas : SourceCrossingMeasure src a) {S : Set ℝ} {R : ℝ} (hS : S ⊆ Icc 0 R) : meas.ν S < ⊤ := by
-  let B : ℝ := Real.exp (-2 * π * 1 * R)
-  have hB_pos : 0 < B := Real.exp_pos _
-  have hfin := meas.finite_laplace one_pos
-  have hlin_lt : (∫⁻ t in Ici 0, ENNReal.ofReal (Real.exp (-2 * π * 1 * t)) ∂meas.ν) < ⊤ := by
-    have h1 : (∫⁻ t in Ici 0, ‖Real.exp (-2 * π * 1 * t)‖ₑ ∂meas.ν) < ⊤ := hfin.2
-    have hcongr : (∫⁻ t in Ici 0, ‖Real.exp (-2 * π * 1 * t)‖ₑ ∂meas.ν) =
-        ∫⁻ t in Ici 0, ENNReal.ofReal (Real.exp (-2 * π * 1 * t)) ∂meas.ν :=
-      lintegral_congr_ae (ae_of_all _ fun t => Real.eNorm_of_nonneg (Real.exp_pos _).le)
-    rwa [hcongr] at h1
-  have hsub_ge : S ⊆ {t ∈ Ici 0 | ENNReal.ofReal B ≤ ENNReal.ofReal (Real.exp (-2 * π * 1 * t))} := by
-    intro t ht
-    have ht_icc := hS ht
-    refine ⟨ht_icc.1, ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)⟩
-    nlinarith [Real.pi_pos, ht_icc.2]
-  have hae : AEMeasurable (fun t : ℝ => ENNReal.ofReal (Real.exp (-2 * π * 1 * t)))
-      (meas.ν.restrict (Ici 0)) :=
-    (ENNReal.continuous_ofReal.comp (by fun_prop : Continuous fun t : ℝ =>
-      Real.exp (-2 * π * 1 * t))).aemeasurable
-  have hmarkov := mul_meas_ge_le_lintegral₀ hae (ENNReal.ofReal B)
-  have hmeas_ge : meas.ν S ≤ (meas.ν.restrict (Ici 0))
-      {t : ℝ | ENNReal.ofReal B ≤ ENNReal.ofReal (Real.exp (-2 * π * 1 * t))} := by
-    have h1 : meas.ν S ≤ meas.ν ({t ∈ Ici 0 | ENNReal.ofReal B ≤ ENNReal.ofReal (Real.exp (-2 * π * 1 * t))}) :=
-      measure_mono hsub_ge
-    have hmeas_set : MeasurableSet {t : ℝ | ENNReal.ofReal B ≤ ENNReal.ofReal (Real.exp (-2 * π * 1 * t))} :=
-      measurableSet_le measurable_const (ENNReal.continuous_ofReal.comp (by fun_prop)).measurable
-    rwa [Measure.restrict_apply hmeas_set, Set.inter_comm]
-  have hmul_lt : ENNReal.ofReal B * meas.ν S < ⊤ :=
-    (by gcongr : ENNReal.ofReal B * meas.ν S ≤ ENNReal.ofReal B * (meas.ν.restrict (Ici 0))
-      {t : ℝ | ENNReal.ofReal B ≤ ENNReal.ofReal (Real.exp (-2 * π * 1 * t))}).trans_lt
-      (hmarkov.trans_lt hlin_lt)
-  rcases ENNReal.mul_lt_top_iff.mp hmul_lt with ⟨_, hlt⟩ | h0 | h0
-  · exact hlt
-  · exfalso
-    have hle0 : B ≤ 0 := ENNReal.ofReal_eq_zero.mp h0
-    linarith [hB_pos]
-  · rw [h0]; exact ENNReal.zero_lt_top
-
 /-- A crossing measure is finite on sets bounded above (it vanishes on `(-∞, 0)`). -/
 lemma crossing_lt_top_of_bddAbove (src : ShiftSource) (a : ℝ) (meas : SourceCrossingMeasure src a)
     {S : Set ℝ} {R : ℝ} (hS : ∀ t ∈ S, t ≤ R) : meas.ν S < ⊤ := by
@@ -311,7 +271,7 @@ lemma crossing_lt_top_of_bddAbove (src : ShiftSource) (a : ℝ) (meas : SourceCr
     _ ≤ meas.ν (Icc 0 (max R 0)) + meas.ν (Iio 0) := measure_union_le _ _
     _ < ⊤ := by
       rw [meas.supp_nonneg, add_zero]
-      exact crossing_lt_top_of_subset_Icc src a meas subset_rfl
+      exact admissibleMeasure_Ici_sub_lt_top_src src a meas subset_rfl
 
 /-- `toReal` sandwich for nested sets of finite measure. -/
 lemma toReal_mono_sandwich {ν : Measure ℝ} {A B C : Set ℝ} (hAB : A ⊆ B) (hBC : B ⊆ C)

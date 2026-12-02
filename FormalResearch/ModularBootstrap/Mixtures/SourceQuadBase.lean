@@ -160,7 +160,7 @@ lemma psiTildeSrc_moment_integral_eq {c' a b : ℝ} (hc' : Q.cQ ≤ c') {g : ℝ
       rw [Set.uIcc_of_le hab] at hu
       have hd := virasoroDeltaChart_hasDerivAt hc'_pos (hu_mem u hu)
       exact hd.deriv ▸ hd
-    have hcont_der := continuousOn_deriv_virasoroDeltaChart_src hc'_pos
+    have hcont_der := continuousOn_deriv_virasoroDeltaChart hc'_pos
       (by linarith [Q.AC_sq_le_virasoro hc'_pos.le]) (hb_bd.trans (Q.AC_sq_le_virasoro hc'_pos.le)) hab
     have hcov := intervalIntegral.integral_comp_mul_deriv' hderiv_at hcont_der hcont_t
     calc ∫ u in a..b, ((-u) * (g (virasoroDeltaChart c' u) *

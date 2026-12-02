@@ -152,7 +152,8 @@ private lemma integrable_exp_linear_sub_gaussian (w : ℕ) (D₁ : ℝ) {c : ℝ
   rw [Real.norm_of_nonneg (Real.exp_pos _).le]
   exact hcomp u
 
-private lemma admissibleMeasure_Ici_sub_lt_top_src (src : ShiftSource) (a : ℝ)
+/-- Finiteness of a crossing measure on `[0, R]`. -/
+lemma admissibleMeasure_Ici_sub_lt_top_src (src : ShiftSource) (a : ℝ)
     (meas : SourceCrossingMeasure src a) {S : Set ℝ} {R : ℝ}
     (hS : S ⊆ Icc 0 R) : meas.ν S < ⊤ := by
   let B : ℝ := Real.exp (-2 * π * 1 * R)

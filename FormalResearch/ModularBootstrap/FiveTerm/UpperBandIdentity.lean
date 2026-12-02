@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEdgeSaddleData
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBandModulus
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerPhiDualDeriv
 
 /-!
 # The band identity at the saddle (`E4` band clause, ingredient B3; `cts:regI-vdC`)
@@ -22,17 +23,6 @@ open FormalResearch.ModularBootstrap.Upper.Saddle
 
 namespace FormalResearch.ModularBootstrap.FiveTerm
 open UpperDesign OuterStrip
-
-/-- `∂_v φ(v; x') = (4π/3)(F(v) - x')` (copy of `phiDual_deriv` of `LowerKedgeOuterRegions`, which is not imported here). -/
-lemma phiDual_hasDerivAt (x' v : ℝ) :
-    HasDerivAt (fun u => phiDual u x') ((4 * π / 3) * (edgeF v - x')) v := by
-  have hFc : Continuous edgeF := continuous_iff_continuousAt.mpr fun t => (hasDerivAt_edgeF t).continuousAt
-  have hi : IntervalIntegrable (fun u => edgeF u - x') volume 0 v :=
-    (hFc.sub continuous_const).intervalIntegrable 0 v
-  unfold phiDual
-  exact (intervalIntegral.integral_hasDerivAt_right hi
-    ((hFc.sub continuous_const).stronglyMeasurableAtFilter _ _)
-    (hFc.sub continuous_const).continuousAt).const_mul (4 * π / 3)
 
 /-- **The saddle value of `V_s`** (`a < 0` small): with `s_* = √(-a)` and `v = V(s_*; a)`,
 `V_s(s_*; a)` is real and positive, `F(v) = x'(a)` and `2π F'(v) V_s² = 3 s_*`.  Class: proved. -/

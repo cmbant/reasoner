@@ -791,12 +791,14 @@ private lemma exists_disc_in_ball {c : ℂ} {R : ℝ} (h : ‖c‖ + 1 ≤ R) : 
       _ < 1 + ‖c‖ := by linarith
       _ ≤ R := by linarith
 
-private lemma phiStar_not_eventually_zero (z₀ : ℂ) : ¬ ∀ᶠ z in 𝓝 z₀, phiStar z = 0 := fun h => by
+/-- `phiStar` does not vanish identically near any point. -/
+lemma phiStar_not_eventually_zero (z₀ : ℂ) : ¬ ∀ᶠ z in 𝓝 z₀, phiStar z = 0 := fun h => by
   obtain ⟨w, hw⟩ := phiStar_ne_zero
   exact hw ((differentiable_phiStar.differentiableOn.analyticOnNhd isOpen_univ).eqOn_zero_of_preconnected_of_eventuallyEq_zero
     isPreconnected_univ (mem_univ z₀) h (mem_univ w))
 
-private lemma analyticOrderNatAt_le_zeroCount {g : ℂ → ℂ} {c : ℂ} {r R : ℝ}
+/-- `analyticOrderNatAt g z ≤ zeroCount g c r` for `z` in the disc. -/
+lemma analyticOrderNatAt_le_zeroCount {g : ℂ → ℂ} {c : ℂ} {r R : ℝ}
     (hg : DifferentiableOn ℂ g (ball c R)) (hr : 0 < r) (hrR : r < R)
     (hsph : ∀ z ∈ sphere c r, g z ≠ 0) {z : ℂ} (hz : z ∈ ball c r) :
     analyticOrderNatAt g z ≤ zeroCount g c r := by

@@ -56,7 +56,7 @@ lemma neg_le_chartUT {r_1 c' T K : ℝ} (hr1 : 0 < r_1) (hc' : 0 < c') (hK : 0 �
     (hKA : K < chartAC r_1 c' ^ 2) (hlo : virasoroDeltaChart c' (chartAC r_1 c' ^ 2) ≤ T)
     (hT : T ≤ virasoroDeltaChart c' (-K)) : -K ≤ chartUT c' T := by
   have hint := interior_of_le_neg hr1 hc' hK hKA hT
-  obtain ⟨hmem, heq⟩ := chartUT_mem_Icc_of_between' hr1 hc' hlo hint.le
+  obtain ⟨hmem, heq⟩ := FixedWeightTip.chartUT_mem_Icc_of_between hr1 hc' hlo hint.le
   have hanti := virasoroDeltaChart_strictAnti hc'
   have hA2 := chartAC_sq_le_virasoroAC_sq hr1 hc'.le
   by_contra hlt

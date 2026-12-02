@@ -59,7 +59,7 @@ lemma eventually_virV_ne : ∀ᶠ p : ℂ × ℂ in sNeZeroNhds, virV p.1 p.2 �
   rw [virV_eq_mul_virU]; exact mul_ne_zero h2 h1
 
 /-- `sinh(π v)/s → π U₀`. -/
-private lemma tendsto_sinh_div :
+lemma b0_tendsto_sinh_div :
     Tendsto (fun p : ℂ × ℂ => Complex.sinh ((π : ℂ) * virV p.1 p.2) / p.1) sNeZeroNhds
       (𝓝 ((π : ℂ) * ((virU0 : ℝ) : ℂ))) := by
   have hv' : Tendsto (fun p : ℂ × ℂ => virV p.1 p.2) sNeZeroNhds (𝓝[≠] 0) :=
@@ -78,16 +78,16 @@ private lemma tendsto_sinh_div :
   have hU : virU (p.1 ^ 2) p.2 ≠ 0 := right_ne_zero_of_mul hv
   field_simp
 
-private lemma ofReal_cpow_half {x : ℝ} (hx : 0 ≤ x) : ((x : ℝ) : ℂ) ^ (1 / 2 : ℂ) = ((√x : ℝ) : ℂ) := by
+lemma b0_ofReal_cpow_half {x : ℝ} (hx : 0 ≤ x) : ((x : ℝ) : ℂ) ^ (1 / 2 : ℂ) = ((√x : ℝ) : ℂ) := by
   have h := Complex.ofReal_cpow hx (1 / 2 : ℝ)
   push_cast at h
   rw [← h, ← Real.sqrt_eq_rpow]
 
-private lemma two_cpow_half : (2 : ℂ) ^ (1 / 2 : ℂ) = ((√2 : ℝ) : ℂ) := by
-  have := ofReal_cpow_half (x := 2) (by norm_num)
+lemma b0_two_cpow_half : (2 : ℂ) ^ (1 / 2 : ℂ) = ((√2 : ℝ) : ℂ) := by
+  have := b0_ofReal_cpow_half (x := 2) (by norm_num)
   simpa using this
 
-private lemma tendsto_R : Tendsto (fun p : ℂ × ℂ =>
+lemma b0_tendsto_R : Tendsto (fun p : ℂ × ℂ =>
     (1 + Complex.cosh ((π : ℂ) * virV p.1 p.2) ^ 2) ^ (1 / 2 : ℂ)) sNeZeroNhds (𝓝 ((√2 : ℝ) : ℂ)) := by
   have hcosh : Tendsto (fun p : ℂ × ℂ => Complex.cosh ((π : ℂ) * virV p.1 p.2)) sNeZeroNhds (𝓝 1) := by
     have hc : Continuous fun z : ℂ => Complex.cosh ((π : ℂ) * z) := by fun_prop
@@ -100,26 +100,26 @@ private lemma tendsto_R : Tendsto (fun p : ℂ × ℂ =>
     exact this
   have hslit : (2 : ℂ) ∈ slitPlane := by simp
   have hc := (continuousAt_cpow_const (b := (1 / 2 : ℂ)) hslit).tendsto
-  rw [two_cpow_half] at hc
+  rw [b0_two_cpow_half] at hc
   exact hc.comp h2
 
-private lemma tendsto_y : Tendsto (fun p : ℂ × ℂ => yVirC (virV p.1 p.2)) sNeZeroNhds (𝓝 0) := by
+lemma b0_tendsto_y : Tendsto (fun p : ℂ × ℂ => yVirC (virV p.1 p.2)) sNeZeroNhds (𝓝 0) := by
   have hc : ContinuousAt yVirC 0 :=
     (differentiableOn_yVirC.differentiableAt (isOpen_virStrip.mem_nhds (by simp))).continuousAt
   have := hc.tendsto
   rw [yVirC_zero] at this
   exact this.comp tendsto_virV_nhds
 
-private lemma virEdgeFC_zero' : virEdgeFC 0 = (xiStar : ℂ) := by
+lemma b0_virEdgeFC_zero : virEdgeFC 0 = (xiStar : ℂ) := by
   have := virEdgeFC_ofReal 0
   simpa [edgeF_zero] using this
 
-private lemma tendsto_F :
+lemma b0_tendsto_F :
     Tendsto (fun p : ℂ × ℂ => virEdgeFC (virV p.1 p.2)) sNeZeroNhds (𝓝 (xiStar : ℂ)) := by
   have hc : ContinuousAt virEdgeFC 0 :=
     (differentiableOn_virEdgeFC.differentiableAt (isOpen_virStrip.mem_nhds (by simp))).continuousAt
   have := hc.tendsto
-  rw [virEdgeFC_zero'] at this
+  rw [b0_virEdgeFC_zero] at this
   exact this.comp tendsto_virV_nhds
 
 private lemma tendsto_theta :
@@ -164,7 +164,7 @@ private lemma tendsto_D : Tendsto (fun p : ℂ × ℂ => deriv (fun σ => virV �
   exact this.mono_left nhdsWithin_le_nhds
 
 /-- `s F F'/y²` has the positive limit `T₀ = 4√2 ξ_*/(π U₀)`. -/
-private lemma tendsto_T : Tendsto (fun p : ℂ × ℂ =>
+lemma b0_tendsto_T : Tendsto (fun p : ℂ × ℂ =>
     p.1 * virEdgeFC (virV p.1 p.2) * virEdgeFC' (virV p.1 p.2) / yVirC (virV p.1 p.2) ^ 2)
     sNeZeroNhds (𝓝 ((4 * √2 * xiStar / (π * virU0) : ℝ) : ℂ)) := by
   have hu0 := virU0_pos
@@ -172,8 +172,8 @@ private lemma tendsto_T : Tendsto (fun p : ℂ × ℂ =>
   have hs2c : ((√2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs2.ne'
   have hlim0 : (π : ℂ) * ((virU0 : ℝ) : ℂ) ≠ 0 :=
     mul_ne_zero (by exact_mod_cast Real.pi_ne_zero) (Complex.ofReal_ne_zero.mpr hu0.ne')
-  have hsinh := tendsto_sinh_div
-  have hR := tendsto_R
+  have hsinh := b0_tendsto_sinh_div
+  have hR := b0_tendsto_R
   have h1 : Tendsto (fun p : ℂ × ℂ => (Complex.sinh ((π : ℂ) * virV p.1 p.2) / p.1)⁻¹) sNeZeroNhds
       (𝓝 (((π : ℂ) * ((virU0 : ℝ) : ℂ))⁻¹)) := hsinh.inv₀ hlim0
   have h2 : Tendsto (fun p : ℂ × ℂ =>
@@ -181,7 +181,7 @@ private lemma tendsto_T : Tendsto (fun p : ℂ × ℂ =>
         (1 + Complex.cosh ((π : ℂ) * virV p.1 p.2) ^ 2) ^ (1 / 2 : ℂ)) sNeZeroNhds
       (𝓝 ((((√2 : ℝ) : ℂ) + ((√2 : ℝ) : ℂ)) ^ 2 / ((√2 : ℝ) : ℂ))) :=
     ((hR.add_const _).pow 2).div hR hs2c
-  have h3 := (tendsto_F.mul h2).mul h1
+  have h3 := (b0_tendsto_F.mul h2).mul h1
   have hval : (xiStar : ℂ) * ((((√2 : ℝ) : ℂ) + ((√2 : ℝ) : ℂ)) ^ 2 / ((√2 : ℝ) : ℂ)) *
       ((π : ℂ) * ((virU0 : ℝ) : ℂ))⁻¹ = ((4 * √2 * xiStar / (π * virU0) : ℝ) : ℂ) := by
     have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
@@ -219,12 +219,12 @@ theorem B0raw_tendsto : ∃ L : ℝ, 0 < L ∧
   set T0 : ℝ := 4 * √2 * xiStar / (π * virU0) with hT0def
   have hT0 : 0 < T0 := by positivity
   refine ⟨4 * √T0 * virU0, by positivity, ?_⟩
-  have hy := tendsto_y
-  have hF := tendsto_F
+  have hy := b0_tendsto_y
+  have hF := b0_tendsto_F
   have hθ := tendsto_theta
   have hsψ := tendsto_sPsi
   have hD := tendsto_D
-  have hT := tendsto_T
+  have hT := b0_tendsto_T
   have hξc : (xiStar : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hξ.ne'
   -- the radical factor
   have hslitT : ((T0 : ℝ) : ℂ) ∈ slitPlane := Complex.ofReal_mem_slitPlane.mpr hT0
@@ -286,7 +286,7 @@ theorem B0raw_tendsto : ∃ L : ℝ, 0 < L ∧
   have hmain := (((hA.mul hTpow).mul hD).mul hE).div hW one_ne_zero
   have hval : (4 : ℂ) * ((T0 : ℝ) : ℂ) ^ (1 / 2 : ℂ) * ((virU0 : ℝ) : ℂ) * 1 / 1 =
       ((4 * √T0 * virU0 : ℝ) : ℂ) := by
-    rw [ofReal_cpow_half hT0.le]; push_cast; ring
+    rw [b0_ofReal_cpow_half hT0.le]; push_cast; ring
   rw [hval] at hmain
   exact hmain
 

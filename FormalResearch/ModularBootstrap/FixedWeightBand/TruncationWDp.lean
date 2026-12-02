@@ -1,6 +1,5 @@
 module
 
-public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWHalfPlane
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWContour
 
 /-!

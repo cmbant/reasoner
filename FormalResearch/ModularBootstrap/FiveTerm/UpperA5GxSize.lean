@@ -194,7 +194,7 @@ theorem ak_point (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) (
     have : kappaComb * (langerTau x / lam c) = vu := by rw [hvudef, hτdef]; ring
     rw [this, rpow_three_halves' hvu0.le]
   have hpos : 0 ≤ windowCardyDensity c x * combAmp (delta P c) x :=
-    mul_nonneg (UpperA5GxAlg.cd_nonneg hc (xiStar_pos.trans hx)) (UpperA5GxAlg.combAmp_pos' hx).le
+    mul_nonneg (UpperA5GxAlg.cd_nonneg hc (xiStar_pos.trans hx)) (UpperDesign.combAmp_pos hx).le
   have hGg0 : 0 ≤ Ggeo P c x := by
     rw [hp] at hpos
     have hden : 0 < 2 * π * (vu * Real.sqrt vu) := by positivity

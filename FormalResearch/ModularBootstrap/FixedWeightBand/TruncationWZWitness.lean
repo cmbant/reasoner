@@ -14,7 +14,7 @@ strip multiplier `tildeWW prob.w c' g` on the saddle sector implies the Airy env
   (complex weight bound on the chart disc `|b - ξ_*| <= r_1`), the Stirling^(w) prefactor bound
   `norm_stirlingPrefW_le`, the pointwise factorisations `mellinDensityIntegrandW_strip_eq` /
   `mellinDensityIntegrandW_crude_eq`, the Stirling threshold `stirThr`.
-* `TruncationWAnalytic`, `TruncationWMidline`, `TruncationWReal`, `TruncationWContour`, `TruncationWHalfPlane`,
+* `TruncationWAnalytic`, `TruncationWMidline`, `TruncationWReal`, `TruncationWContour`,
   `TruncationWDp`: Lemma D' (`vlo:Dp`, `lemma_Dp_W`) with its inputs (holomorphy, conjugation symmetry,
   midline tail, real-diameter bound, saddle-contour deformation, inner-disc bound).
 * `TruncationWZWitness` (this file): elementary Gaussian and exponential helpers, the packaged witness

@@ -123,7 +123,7 @@ theorem densityHyp_of_slack_src (C : CommonSource) (Q : LemmaQSrcData C) :
       field_simp
     have hM := hM_pos
     nlinarith [mul_nonneg hM.le (sub_nonneg.mpr hη), hdl_lt, hM]
-  obtain ⟨huT_mem, huT_eq⟩ := chartUT_mem_Icc_of_between' Q.hr1_pos hc'_pos hT_gt.le hTint.le
+  obtain ⟨huT_mem, huT_eq⟩ := FixedWeightTip.chartUT_mem_Icc_of_between Q.hr1_pos hc'_pos hT_gt.le hTint.le
   obtain ⟨han, hsign, henv⟩ := Q.part2 hc'_2 hg hM_pos
   refine ⟨hlobe_nn, hdl, ?_, hT_gt, fun u hu => (hsign u hu).2⟩
   have hu_vir : ∀ u : ℝ, |u| ≤ chartAC Q.r_1 c' ^ 2 → |u| ≤ virasoroAC c' ^ 2 := fun u hu =>
@@ -239,7 +239,7 @@ theorem densityHyp_of_slack_src (C : CommonSource) (Q : LemmaQSrcData C) :
           have hd := virasoroDeltaChart_hasDerivAt hc'_pos (hu_mem u hu)
           exact hd.deriv ▸ hd
         have hcov := intervalIntegral.integral_comp_mul_deriv' hderiv_at
-          (continuousOn_deriv_virasoroDeltaChart_src hc'_pos
+          (continuousOn_deriv_virasoroDeltaChart hc'_pos
             (by linarith [huT_mem.1, hA2_le_vir]) hA2_le_vir huT_mem.2)
           hcont_gV
         simpa [huT_eq, t_lo] using hcov

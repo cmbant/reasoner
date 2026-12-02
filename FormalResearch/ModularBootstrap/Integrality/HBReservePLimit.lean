@@ -120,7 +120,7 @@ lemma P_decomp (C : CommonSource) (Q : LemmaQSrcData C) {c' T η : ℝ} {g : ℝ
       ∫ x in (chartUT c' T)..(chartAC Q.r_1 c' ^ 2), (psiTildeSrc C.src c' g (x : ℂ)).re := by
   have hA2 := chartAC_sq_le_virasoroAC_sq Q.hr1_pos hc'.le
   have hA2_nn : 0 ≤ chartAC Q.r_1 c' ^ 2 := sq_nonneg _
-  obtain ⟨hmem, hΔu⟩ := chartUT_mem_Icc_of_between' Q.hr1_pos hc' hlo.le hhi
+  obtain ⟨hmem, hΔu⟩ := FixedWeightTip.chartUT_mem_Icc_of_between Q.hr1_pos hc' hlo.le hhi
   set tlo := virasoroDeltaChart c' (chartAC Q.r_1 c' ^ 2) with htlo
   have htlo_pos : 0 < tlo := virasoroDeltaChart_pos hc' (by rw [abs_of_nonneg hA2_nn]; exact hA2)
   have hT_nn : 0 ≤ T := (htlo_pos.trans hlo).le
@@ -244,7 +244,7 @@ theorem hb_P_limit (C : CommonSource) (Q : LemmaQSrcData C) (D : ShellHBData)
         with n hcn hc0 hη4 hη0n hsfn hKn hKAn
       have hint := interior_of_le_neg Q.hr1_pos hc0 hK0 hKAn hKn
       obtain ⟨-, -, -, hlo, -⟩ := key (le_trans (le_max_left _ _) hcn) hη0n hη4 hsfn hint
-      obtain ⟨hmem, -⟩ := chartUT_mem_Icc_of_between' Q.hr1_pos hc0 hlo.le hint.le
+      obtain ⟨hmem, -⟩ := FixedWeightTip.chartUT_mem_Icc_of_between Q.hr1_pos hc0 hlo.le hint.le
       exact hmem
     · filter_upwards [hc'.eventually_ge_atTop (max c_S c₀), hc'.eventually_gt_atTop 0, hsf]
         with n hcn hc0 hsfn

@@ -57,27 +57,6 @@ private lemma log_mul_rpow_neg_le {c' α : ℝ} (hc' : 1 ≤ c') (hα : 0 < α) 
     _ = (2 / α) * c' ^ (-(α / 2)) := by
         rw [← Real.rpow_add hc'_pos]; ring_nf
 
-/-- `ς_c = virasoroSigma c' → 0` (copy of the private `virasoroSigma_tendsto_zero`). -/
-lemma virasoroSigma_tendsto_zero' : Tendsto virasoroSigma atTop (𝓝 0) := by
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (f := virasoroSigma) (g := fun _ => (0 : ℝ))
-    (h := fun c' => (6 * virasoroEnvC1) * c' ^ (-(1 / 6 : ℝ))) tendsto_const_nhds ?_ ?_ ?_
-  · have h := (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 6)).const_mul
-      (6 * virasoroEnvC1)
-    simpa only [mul_zero] using h
-  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with c' hc'
-    exact virasoroSigma_nonneg hc'
-  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with c' hc'
-    unfold virasoroSigma
-    have hbd := log_mul_rpow_neg_le hc' (by norm_num : (0 : ℝ) < 1 / 3)
-    have hrw : (2 / (1 / 3 : ℝ)) * c' ^ (-((1 / 3 : ℝ) / 2)) =
-        6 * c' ^ (-(1 / 6 : ℝ)) := by norm_num
-    rw [hrw] at hbd
-    calc virasoroEnvC1 * c' ^ (-(1 / 3 : ℝ)) * Real.log c'
-        = virasoroEnvC1 * (c' ^ (-(1 / 3 : ℝ)) * Real.log c') := by ring
-      _ ≤ virasoroEnvC1 * (6 * c' ^ (-(1 / 6 : ℝ))) :=
-          mul_le_mul_of_nonneg_left hbd virasoroEnvC1_pos.le
-      _ = (6 * virasoroEnvC1) * c' ^ (-(1 / 6 : ℝ)) := by ring
-
 /-- **`rem:corL` at spinless Virasoro** (see the module docstring).  The statement is for every weakly feasible
 test; (b)-(d) are for violating tests (`T < Δ(a₁)`). -/
 theorem corL_virasoro :
@@ -107,7 +86,7 @@ theorem corL_virasoro :
         (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with c' hc'
             rw [virasoroAC_sq c' hc']))
     (by filter_upwards [eventually_ge_atTop (1 : ℝ)] with c' hc'; exact virasoroSigma_nonneg hc')
-    virasoroSigma_tendsto_zero'
+    virasoroSigma_tendsto_zero
     (Eventually.of_forall fun c' => mul_nonneg hC_gap.le (Real.exp_pos _).le)
     (by
       have ht : Tendsto (fun c' : ℝ => -κ_gap * c') atTop atBot :=

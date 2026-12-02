@@ -292,7 +292,7 @@ theorem tendsto_ray_integral_half (prob : FixedWeightProblem)
     let t_lo : ℝ := virasoroDeltaChart (c n) A2
     let t_hi : ℝ := virasoroDeltaChart (c n) (-A2)
     have hA2_vir := chartAC_sq_le_virasoroAC_sq D.hr1_pos hc'_pos.le
-    obtain ⟨huT_mem, huT_eq⟩ := chartUT_mem_Icc_of_between' D.hr1_pos hc'_pos hT_lo.le hint.le
+    obtain ⟨huT_mem, huT_eq⟩ := FixedWeightTip.chartUT_mem_Icc_of_between D.hr1_pos hc'_pos hT_lo.le hint.le
     have hgv_int : IntegrableOn (fun t => g n t * prob.cardyV (c n / 12) t) (Ioi 0) :=
       hgn.int_cardy.norm.mono'
         (((hgn.cont.mul (continuous_cardyV prob (c n / 12)).continuousOn).mono

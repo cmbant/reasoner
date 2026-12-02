@@ -26,46 +26,18 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 
 open UpperDesign FormalResearch.Special
 
-/-- The Airy tail `T(t) = ∫_t^∞ Ai` (the function `aiTail` of `UpperIhalfPrimIntegrals`, private there). -/
-noncomputable def e4cTail (t : ℝ) : ℝ := ∫ s in Ioi t, airyAi s
-
-private lemma e4cTail_eq (t : ℝ) :
-    e4cTail t = (∫ s in Ioi (0 : ℝ), airyAi s) - ∫ x in (0 : ℝ)..t, airyAi x := by
-  unfold e4cTail
-  rcases le_total 0 t with ht | ht
-  · have h := intervalIntegral.integral_Ioi_sub_Ioi (integrableOn_airyAi_tail 0) ht
-    linarith only [h]
-  · rw [intervalIntegral.integral_symm]
-    have h := intervalIntegral.integral_Ioi_sub_Ioi (integrableOn_airyAi_tail t) ht
-    linarith only [h]
-
-lemma e4cTail_hasDerivAt (t : ℝ) : HasDerivAt e4cTail (-airyAi t) t := by
-  have hf : e4cTail = fun x => (∫ s in Ioi (0 : ℝ), airyAi s) - ∫ y in (0 : ℝ)..x, airyAi y :=
-    funext e4cTail_eq
+lemma aiTail_hasDerivAt (t : ℝ) : HasDerivAt aiTail (-airyAi t) t := by
+  have hf : aiTail = fun x => (∫ s in Ioi (0 : ℝ), airyAi s) - ∫ y in (0 : ℝ)..x, airyAi y :=
+    funext aiTail_eq
   rw [hf]
   exact (continuous_airyAi.integral_hasStrictDerivAt 0 t).hasDerivAt.const_sub _
 
-lemma e4cTail_continuous : Continuous e4cTail :=
-  continuous_iff_continuousAt.2 fun t => (e4cTail_hasDerivAt t).continuousAt
-
-lemma abs_e4cTail_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ t : ℝ, |e4cTail t| ≤ K * Real.exp (-(2 / 3) * t) := by
-  obtain ⟨C, hC, hA⟩ := abs_airyAi_le_exp
-  refine ⟨C * (3 / 2), by positivity, fun t => ?_⟩
-  have hG := (exp_neg_integrableOn_Ioi t (by norm_num : (0 : ℝ) < 2 / 3)).const_mul C
-  have hb : ∀ᵐ s ∂volume.restrict (Ioi t), ‖airyAi s‖ ≤ C * Real.exp (-(2 / 3) * s) :=
-    Eventually.of_forall fun s => by rw [Real.norm_eq_abs]; exact hA s
-  have h := norm_integral_le_of_norm_le hG hb
-  rw [Real.norm_eq_abs, MeasureTheory.integral_const_mul,
-    integral_exp_mul_Ioi (by norm_num : -(2 / 3 : ℝ) < 0)] at h
-  unfold e4cTail
-  refine h.trans_eq ?_
-  ring
 
 /-- The primitive identity pointwise: `w(s) T(s - X) = 1_{s ≤ X} w(s) - w(s) B(s - X)`. -/
 lemma weight_tail_eq_indicator (p τ s X : ℝ) :
-    airyLaplaceWeight p τ s * e4cTail (s - X) =
+    airyLaplaceWeight p τ s * aiTail (s - X) =
       (Iic X).indicator (airyLaplaceWeight p τ) s - airyLaplaceWeight p τ s * airyPrimB (s - X) := by
-  unfold e4cTail airyPrimB
+  unfold aiTail airyPrimB
   by_cases hs : s ≤ X
   · have ht : ¬ 0 < s - X := not_lt.mpr (by linarith only [hs])
     rw [Set.indicator_of_mem (show s ∈ Iic X from hs), if_neg ht]
@@ -80,16 +52,17 @@ noncomputable def e4cH (τ X : ℝ) : ℝ :=
 
 /-- The tail part `G(X) = ∫_0^∞ w(s) T(s - X) ds`. -/
 noncomputable def e4cG (τ X : ℝ) : ℝ :=
-  ∫ s in Ioi (0 : ℝ), airyLaplaceWeight (-(1 / 2)) τ s * e4cTail (s - X)
+  ∫ s in Ioi (0 : ℝ), airyLaplaceWeight (-(1 / 2)) τ s * aiTail (s - X)
 
 lemma integrable_w {τ : ℝ} (hτ : 0 < τ) : IntegrableOn (airyLaplaceWeight (-(1 / 2)) τ) (Ioi 0) :=
   integrableOn_airyLaplaceWeight (by norm_num) hτ
 
 lemma integrable_w_tail {τ : ℝ} (hτ : 0 < τ) (X : ℝ) :
-    IntegrableOn (fun s => airyLaplaceWeight (-(1 / 2)) τ s * e4cTail (s - X)) (Ioi 0) := by
-  obtain ⟨K, _, hK⟩ := abs_e4cTail_le
-  refine integrableOn_airyLaplaceWeight_mul (f := fun s => e4cTail (s - X))
-    (e4cTail_continuous.measurable.comp (measurable_id.sub_const X)) (a := 2 / 3)
+    IntegrableOn (fun s => airyLaplaceWeight (-(1 / 2)) τ s * aiTail (s - X)) (Ioi 0) := by
+  obtain ⟨K, _, hK'⟩ := aiTail_integrable_bound
+  have hK : ∀ t, |aiTail t| ≤ K * Real.exp (-(2 / 3) * t) := fun t => (hK' t).2
+  refine integrableOn_airyLaplaceWeight_mul (f := fun s => aiTail (s - X))
+    (aiTail_continuous.measurable.comp (measurable_id.sub_const X)) (a := 2 / 3)
     (by norm_num) (by linarith only [hτ]) (K := K * Real.exp ((2 / 3) * X)) (fun s _ => ?_)
   refine (hK (s - X)).trans_eq ?_
   rw [show -(2 / 3 : ℝ) * (s - X) = (2 / 3) * X + -((2 / 3) * s) by ring, Real.exp_add]
@@ -112,11 +85,11 @@ lemma hasDerivAt_e4cG {τ : ℝ} (hτ : 0 < τ) (X₀ : ℝ) :
   obtain ⟨C, hC, hA⟩ := abs_airyAi_sub_le_exp
   have hint2 := integrableOn_airyLaplaceWeight (p := -(1 / 2)) (τ := τ + 2 / 3) (by norm_num)
     (by linarith only [hτ])
-  have hd : ∀ s X : ℝ, HasDerivAt (fun Y => airyLaplaceWeight (-(1 / 2)) τ s * e4cTail (s - Y))
+  have hd : ∀ s X : ℝ, HasDerivAt (fun Y => airyLaplaceWeight (-(1 / 2)) τ s * aiTail (s - Y))
       (airyLaplaceWeight (-(1 / 2)) τ s * airyAi (s - X)) X := by
     intro s X
-    have h2 : HasDerivAt (fun Y => e4cTail (s - Y)) (-airyAi (s - X) * -1) X :=
-      (e4cTail_hasDerivAt (s - X)).comp X ((hasDerivAt_id X).const_sub s)
+    have h2 : HasDerivAt (fun Y => aiTail (s - Y)) (-airyAi (s - X) * -1) X :=
+      (aiTail_hasDerivAt (s - X)).comp X ((hasDerivAt_id X).const_sub s)
     have h3 : -airyAi (s - X) * -1 = airyAi (s - X) := by ring
     rw [h3] at h2
     exact h2.const_mul _
@@ -149,12 +122,12 @@ lemma hasDerivAt_e4cG {τ : ℝ} (hτ : 0 < τ) (X₀ : ℝ) :
           mul_le_mul_of_nonneg_left h1 hw0
       _ = _ := by ring
   have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (Ioi (0 : ℝ)))
-    (F := fun X s => airyLaplaceWeight (-(1 / 2)) τ s * e4cTail (s - X))
+    (F := fun X s => airyLaplaceWeight (-(1 / 2)) τ s * aiTail (s - X))
     (F' := fun X s => airyLaplaceWeight (-(1 / 2)) τ s * airyAi (s - X))
     (bound := fun s => (C * Real.exp ((2 / 3) * (X₀ + 1))) * airyLaplaceWeight (-(1 / 2)) (τ + 2 / 3) s)
     (x₀ := X₀) (Metric.ball_mem_nhds X₀ one_pos)
     (Eventually.of_forall fun X => ((airyLaplaceWeight_measurable _ _).mul
-      (e4cTail_continuous.measurable.comp (measurable_id.sub_const X))).aestronglyMeasurable)
+      (aiTail_continuous.measurable.comp (measurable_id.sub_const X))).aestronglyMeasurable)
     (integrable_w_tail hτ X₀)
     (((airyLaplaceWeight_measurable _ _).mul
       (continuous_airyAi.measurable.comp (measurable_id.sub_const X₀))).aestronglyMeasurable)

@@ -103,7 +103,8 @@ private lemma virXPrime_virPhiInv_props :
 
 /-! ### 2. Small-argument control on `virPhiInv c` and continuity of `K_edge` pullback -/
 
-private lemma virPhiInv_norm_lt_of_bound {c R a_bd C_phi : ℝ} (hc_pos : 0 < c)
+/-- Small-argument control of `virPhiInv`. -/
+lemma virPhiInv_norm_lt_of_bound {c R a_bd C_phi : ℝ} (hc_pos : 0 < c)
     (ha_pos : 0 < a_bd)
     (hc_big : 2 ^ (2 / 3 : ℝ) * (C_phi + 1) / (a_bd / 2) ≤ c)
     (hR_le : R ≤ (a_bd / 8) * c ^ (2 / 3 : ℝ))

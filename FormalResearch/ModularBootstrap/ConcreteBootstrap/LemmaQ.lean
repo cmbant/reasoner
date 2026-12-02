@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LangerChart
+public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LangerChartDeriv
 public import FormalResearch.ModularBootstrap.TipFront.GeneralGapLemmaG
 public import FormalResearch.Special.AiryEnvelope
 
@@ -994,31 +995,6 @@ theorem lemmaQ_part2 {c' : ℝ} (hc' : virasoroCQEnv ≤ c') {g : ℝ → ℝ}
     ring
   rw [h_eq]
   exact (mul_nonneg_iff_of_pos_left hfac_pos).symm
-
-private lemma continuousOn_deriv_virasoroDeltaChart {c' a b : ℝ} (hc' : 0 < c')
-    (ha_bd : -(virasoroAC c' ^ 2) ≤ a) (hb_bd : b ≤ virasoroAC c' ^ 2) (hab : a ≤ b) :
-    ContinuousOn (deriv (virasoroDeltaChart c')) (Set.uIcc a b) := by
-  rw [Set.uIcc_of_le hab]
-  have hu_mem : ∀ u ∈ Icc a b, |u| ≤ virasoroAC c' ^ 2 := fun u hu =>
-    abs_le.mpr ⟨by linarith [hu.1], by linarith [hu.2]⟩
-  let G : ℝ → ℝ := fun u =>
-    c' ^ (1 / 3 : ℝ) * (deriv virasoroXiInf ((u * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)).re
-  have hG_cont : ContinuousOn G (Icc a b) := by
-    intro u hu
-    have hw : ((u * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ) ∈ ball (0 : ℂ) virasoroRUInf := by
-      have h1 := virasoro_u_mem_open_ball hc' (u := (u : ℂ))
-        (by simpa [mem_closedBall_zero_iff, Complex.norm_real, Real.norm_eq_abs] using hu_mem u hu)
-      rwa [show (u : ℂ) * ((c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ) =
-        ((u * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ) by push_cast; rfl] at h1
-    have hd_an : ContinuousAt (deriv virasoroXiInf) ((u * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ) :=
-      (virasoroXiInf_an.deriv _ hw).continuousAt
-    have hmul_cont : ContinuousAt (fun t : ℝ => ((t * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)) u :=
-      (Complex.continuous_ofReal.comp (continuous_id.mul continuous_const)).continuousAt
-    have hcomp : ContinuousAt (fun t : ℝ => deriv virasoroXiInf ((t * c' ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ)) u :=
-      hd_an.comp_of_eq hmul_cont rfl
-    exact (continuousAt_const.mul (Complex.continuous_re.continuousAt.comp hcomp)).continuousWithinAt
-  refine hG_cont.congr fun u hu => ?_
-  exact (virasoroDeltaChart_hasDerivAt hc' (hu_mem u hu)).deriv
 
 /-- Oriented change-of-variables for `virasoroPsiTilde` on `[a, b] ⊆ [-A_{c'}^2, A_{c'}^2]`. -/
 lemma virasoroPsiTilde_integral_eq {c' a b : ℝ} (hc' : 24 ≤ c') {g : ℝ → ℝ}

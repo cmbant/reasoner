@@ -239,7 +239,8 @@ lemma localExtremalC_integral : ∫ s : ℝ, localExtremalC (s : ℂ) = 0 := by
 noncomputable def LStar : ℝ :=
   ∫ u in Ioi (airyZero 1), airyAi u ^ 2 / (u - airyZero 1)
 
-private lemma integral_norm_localExtremalC :
+/-- The Airy integral of the profile: `∫ ‖localExtremalC‖ = ∫ ‖airyExtremal‖`. -/
+lemma integral_norm_localExtremalC :
     (∫ s : ℝ, ‖localExtremalC (s : ℂ)‖) = ∫ u : ℝ, ‖airyExtremal (u : ℂ)‖ := by
   have hnorm_s : ∀ s : ℝ, ‖localExtremalC (s : ℂ)‖ = betaTip * ‖airyExtremal ((-betaTip * s : ℝ) : ℂ)‖ := by
     intro s

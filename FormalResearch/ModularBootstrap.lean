@@ -69,6 +69,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.LowerPhaseSharp
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerFoldChart
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerVirasoroPsi
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerChartMain
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerPhiDualDeriv
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCorL
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerSign
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasResidue
@@ -221,6 +222,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorAll
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6SmallK
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6EpsComb
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCombAmpPos
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TwoPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TwoAll
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Final
@@ -994,6 +996,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinDTensorCayley
 public import FormalResearch.ModularBootstrap.Spin.SpinDLPi
 public import FormalResearch.ModularBootstrap.Spin.SpinDMP
 public import FormalResearch.ModularBootstrap.Spin.SpinDAssembly
+public import FormalResearch.ModularBootstrap.Spin.SpinDRConc
+public import FormalResearch.ModularBootstrap.Spin.SpinDRConcRates
 public import FormalResearch.ModularBootstrap.Spin.SpinD2Reserve
 public import FormalResearch.ModularBootstrap.Spin.SpinD2SD
 public import FormalResearch.ModularBootstrap.Spin.SpinD2SDQuad
@@ -1304,6 +1308,7 @@ public import FormalResearch.ModularBootstrap.StripMultiplier.LemmaS4
 public import FormalResearch.ModularBootstrap.StripMultiplier.EdgeKernel
 public import FormalResearch.ModularBootstrap.StripMultiplier.BandBound
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LangerChart
+public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LangerChartDeriv
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LemmaQ
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.AiryDiscBounds
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.QuantC1Airy
@@ -1438,7 +1443,6 @@ public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWDefs
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWAnalytic
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWMidline
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWReal
-public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWHalfPlane
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWContour
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWDp
 public import FormalResearch.ModularBootstrap.FixedWeightBand.TruncationWZWitness

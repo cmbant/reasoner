@@ -1,5 +1,6 @@
 module
 
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCombAmpPos
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FloorPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6EpsComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6SmallK
@@ -23,22 +24,6 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 
 open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1 UpperE2 OuterStrip FormalResearch.Special
-
-lemma combAmp_pos {δ x : ℝ} (hx : xiStar < x) : 0 < combAmp δ x := by
-  have hy := OuterStrip.yOfX_mem hx
-  have hmem : Complex.I * (yOfX x : ℂ) ∈ closure halfDisc \ singPts := by
-    obtain ⟨h0, h1⟩ := hy
-    refine ⟨mem_closure_halfDisc (by simp [abs_of_pos h0, h1.le]) (by simp), ?_⟩
-    rw [mem_singPts_iff]
-    rintro (h | h | h)
-    · have := congrArg Complex.im h; simp at this; linarith
-    · have := congrArg Complex.im h; simp at this; linarith
-    · have := congrArg Complex.re h; simp at this
-  have h1 : 0 < ‖fDelta Gout δ (Complex.I * (yOfX x : ℂ))‖ :=
-    norm_pos_iff.mpr (fDelta_ne_zero gout_outerDatum_g1Out hmem)
-  have h2 : 0 < (TXi x) ^ (-(3 / 2) : ℝ) := Real.rpow_pos_of_pos (TXi_pos_exp hx).1 _
-  unfold combAmp
-  positivity
 
 /-- The widths of the true comb, with the two unused slots `k < 2` zeroed. -/
 noncomputable def epsW (P : UpperParams) (c : ℝ) (k : ℕ) : ℝ := if k < 2 then 0 else epsPrime P c k

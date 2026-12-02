@@ -126,7 +126,7 @@ theorem ampB0_eq_B0raw_real : ∃ r : ℝ, 0 < r ∧ ∀ s a : ℝ, |a| < r → 
     exact Complex.mul_cpow ⟨by linarith [Complex.neg_pi_lt_arg (regQ 0 (s : ℂ) (a : ℂ))] , by
       rw [hargs]; linarith [Real.pi_pos]⟩ _
   have hsq : (s : ℂ) ^ (-(1 / 2 : ℂ)) * ((√s : ℝ) : ℂ) = 1 := by
-    rw [Complex.cpow_neg, ← hl_ofReal_cpow_half hs0.le]
+    rw [Complex.cpow_neg, ← b0_ofReal_cpow_half hs0.le]
     exact inv_mul_cancel₀ (by
       rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hs0.ne')]; exact Complex.exp_ne_zero _)
   have hR : regR 0 (s : ℂ) (a : ℂ) = starRingEnd ℂ (w ^ (-(1 / 2 : ℂ))) * ((√s : ℝ) : ℂ) := by

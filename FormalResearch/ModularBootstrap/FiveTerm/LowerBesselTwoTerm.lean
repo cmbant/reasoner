@@ -8,6 +8,7 @@ public import Mathlib.MeasureTheory.Integral.Gamma
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import FormalResearch.ModularBootstrap.Integration.StripKernel
+public import FormalResearch.ModularBootstrap.ComplexBessel.BesselI0Sector
 
 /-!
 # Two-term complex Laplace asymptotic of `I₀` (FIVE-L, Lemma C5(2), step 1)
@@ -21,7 +22,7 @@ a quantitative remainder.  `besselI0C_sector_asymptotic` has the leading term on
 * `laplaceA_bound`: `A(w) = ∫₀¹ e^{-w r²} Ψ(r) dr = (√π/2) w^{-1/2}(1 + 1/(8w)) + O(|w|^{-5/2} + e^{-Re w})`,
   rotating to the steepest ray `arg r = -arg w / 2` and using Gaussian moments;
 * `besselI0C_two_term`: `‖I₀(w) - e^w/√(2πw)(1 + 1/(8w))‖ ≤ 70 e^{Re w} |w|^{-5/2} + 2` for `Re w ≥ 1`,
-  by the chord substitution `t = √2 sin(θ/2)` (copy of the private lemma in `BesselI0Sector`).
+  by the chord substitution `t = √2 sin(θ/2)`.
 
 Proved, unconditional.  The additive `2` is the cut at `θ = π/2` (relative size `e^{-Re w}`); it is the reason
 the downstream form of `cts:edge-asymp` is stated for `v ≤ e^{κc'}`.
@@ -665,91 +666,6 @@ lemma ray_integral {w : ℂ} (hw : 1 ≤ w.re) :
   nlinarith
 
 
-/-- Copy of the chord change of variables `t = √2 sin(θ/2)` from `BesselI0Sector` (private there). -/
-private lemma lower_cos_half_change (z : ℂ) :
-    ∫ θ in (0 : ℝ)..(Real.pi / 2), Complex.exp (-z * ((1 - Real.cos θ : ℝ) : ℂ)) =
-      ∫ t in (0 : ℝ)..1, Complex.exp (-z * (t : ℂ) ^ 2) *
-        ((√2 / √(1 - t ^ 2 / 2) : ℝ) : ℂ) := by
-  let f : ℝ → ℝ := fun θ => √2 * Real.sin (θ / 2)
-  let f' : ℝ → ℝ := fun θ => (√2 / 2) * Real.cos (θ / 2)
-  let g : ℝ → ℂ := fun t => Complex.exp (-z * (t : ℂ) ^ 2) * ((√2 / √(1 - t ^ 2 / 2) : ℝ) : ℂ)
-  have hderiv : ∀ θ ∈ uIcc (0 : ℝ) (Real.pi / 2), HasDerivAt f (f' θ) θ := by
-    intro θ _
-    have h1 : HasDerivAt (fun x : ℝ => x / 2) (1 / 2) θ := (hasDerivAt_id θ).div_const 2
-    have h2 : HasDerivAt (fun x : ℝ => Real.sin (x / 2)) (Real.cos (θ / 2) * (1 / 2)) θ :=
-      h1.sin
-    exact (h2.const_mul √2).congr_deriv (by dsimp [f']; ring)
-  have hf'_cont : ContinuousOn f' (uIcc (0 : ℝ) (Real.pi / 2)) :=
-    (by fun_prop : Continuous f').continuousOn
-  have hg_cont : ContinuousOn g (f '' uIcc (0 : ℝ) (Real.pi / 2)) := by
-    have himg : f '' uIcc (0 : ℝ) (Real.pi / 2) ⊆ Icc 0 1 := by
-      rintro t ⟨θ, hθ, rfl⟩
-      rw [uIcc_of_le (by positivity)] at hθ
-      have hsin_nn : 0 ≤ Real.sin (θ / 2) :=
-        Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hθ.1]) (by linarith [hθ.2, Real.pi_pos])
-      have hsin_le : Real.sin (θ / 2) ≤ Real.sin (Real.pi / 4) :=
-        Real.strictMonoOn_sin.monotoneOn
-          ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2, Real.pi_pos]⟩
-          ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-          (by linarith [hθ.2])
-      rw [Real.sin_pi_div_four] at hsin_le
-      refine ⟨mul_nonneg (Real.sqrt_nonneg _) hsin_nn, ?_⟩
-      calc √2 * Real.sin (θ / 2) ≤ √2 * (√2 / 2) := by gcongr
-        _ = 1 := by rw [← mul_div_assoc, Real.mul_self_sqrt zero_le_two]; norm_num
-    refine ContinuousOn.mono ?_ himg
-    intro t ht
-    have hpos : 0 < 1 - t ^ 2 / 2 := by
-      have : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2]
-      linarith
-    refine ContinuousAt.continuousWithinAt ?_
-    have h1 : ContinuousAt (fun s : ℝ => Complex.exp (-z * (s : ℂ) ^ 2)) t := by fun_prop
-    have h2 : ContinuousAt (fun s : ℝ => ((√2 / √(1 - s ^ 2 / 2) : ℝ) : ℂ)) t :=
-      Complex.continuous_ofReal.continuousAt.comp
-        (continuousAt_const.div ((Real.continuous_sqrt.continuousAt.comp
-          (by fun_prop : Continuous fun s : ℝ => 1 - s ^ 2 / 2).continuousAt))
-          (Real.sqrt_ne_zero'.mpr hpos))
-    exact h1.mul h2
-  have hcomp := intervalIntegral.integral_deriv_smul_comp' hderiv hf'_cont hg_cont
-  have hf0 : f 0 = 0 := by simp [f]
-  have hfpi : f (Real.pi / 2) = 1 := by
-    dsimp [f]
-    rw [show Real.pi / 2 / 2 = Real.pi / 4 by ring, Real.sin_pi_div_four, ← mul_div_assoc,
-      Real.mul_self_sqrt zero_le_two]
-    norm_num
-  rw [hf0, hfpi] at hcomp
-  rw [← hcomp]
-  refine intervalIntegral.integral_congr fun θ hθ => ?_
-  rw [uIcc_of_le (by positivity)] at hθ
-  have hcos_pos : 0 < Real.cos (θ / 2) :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2, Real.pi_pos]⟩
-  have hf_sq : f θ ^ 2 = 1 - Real.cos θ := by
-    dsimp [f]
-    rw [mul_pow, Real.sq_sqrt zero_le_two]
-    have hcos_sq := Real.cos_sq (θ / 2)
-    have hsin_sq := Real.sin_sq_add_cos_sq (θ / 2)
-    rw [show 2 * (θ / 2) = θ by ring] at hcos_sq
-    linarith
-  have hsqrt_eq : √(1 - f θ ^ 2 / 2) = Real.cos (θ / 2) := by
-    rw [hf_sq, show 1 - (1 - Real.cos θ) / 2 = (1 + Real.cos θ) / 2 by ring]
-    have hcos_half : Real.cos (θ / 2) ^ 2 = (1 + Real.cos θ) / 2 := by
-      have := Real.cos_sq (θ / 2)
-      rw [show 2 * (θ / 2) = θ by ring] at this
-      linarith
-    rw [← hcos_half, Real.sqrt_sq hcos_pos.le]
-  dsimp only [Function.comp_apply, g, f']
-  rw [Complex.real_smul, hsqrt_eq, ← Complex.ofReal_pow, hf_sq]
-  have hcos_ne : (Real.cos (θ / 2) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hcos_pos.ne'
-  have h2_sq : ((√2 : ℝ) : ℂ) * ((√2 : ℝ) : ℂ) = 2 := by
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt zero_le_two]; norm_num
-  rw [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_div]
-  calc Complex.exp (-z * ((1 - Real.cos θ : ℝ) : ℂ))
-      = Complex.exp (-z * ((1 - Real.cos θ : ℝ) : ℂ)) * ((((√2 : ℂ) * (√2 : ℂ)) / 2) *
-          ((Real.cos (θ / 2) : ℂ) / (Real.cos (θ / 2) : ℂ))) := by
-        rw [h2_sq, div_self hcos_ne]; norm_num
-    _ = ((√2 : ℂ) / 2 * (Real.cos (θ / 2) : ℂ)) *
-          (Complex.exp (-z * ((1 - Real.cos θ : ℝ) : ℂ)) * ((√2 : ℂ) / (Real.cos (θ / 2) : ℂ))) := by
-        ring
-
 lemma laplaceA_bound {w : ℂ} (hw : 1 ≤ w.re) :
     ‖laplaceA w - laplaceMain w‖ ≤ 2 * Real.exp (-w.re) + 150 * ‖w‖ ^ (-(5 : ℝ) / 2) := by
   have h1 := laplaceA_rotate hw
@@ -828,7 +744,7 @@ theorem besselI0C_two_term {w : ℂ} (hw : 1 ≤ w.re) :
   have hw0 : 0 < w.re := by linarith
   have hchord : ∫ θ in (0 : ℝ)..(Real.pi / 2), Complex.exp (-w * ((1 - Real.cos θ : ℝ) : ℂ)) =
       √2 * laplaceA w := by
-    rw [lower_cos_half_change, laplaceA, ← intervalIntegral.integral_const_mul]
+    rw [ComplexBessel.integral_cos_half_change, laplaceA, ← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr fun t ht => ?_
     rw [uIcc_of_le zero_le_one] at ht
     rw [psiC_real ht.1 ht.2]
