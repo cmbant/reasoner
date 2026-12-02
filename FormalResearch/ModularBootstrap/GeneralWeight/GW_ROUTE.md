@@ -67,14 +67,14 @@ This route avoids `ctl:dyadic`, `teb:quant_c1_near`, second-order Cardy/Hankel (
   `generalWeight_leading_dual_id` (`C (c^{-1} + c^{-1/2} log(2/ε))`). The dual identity has no vacuum term: `gVac` enters only
   when it is combined with the crossing equation in A7 (`cts:combined`).
 
-- **A6 — A6.1 PROVED, A6.2–A6.3 OPEN** (paper: `cts:Kedge-signed`, `cts:Kedge-outer`, `cts:theta-cfu-match`):
+- **A6 — PROVED** (paper: `cts:Kedge-signed`, `cts:Kedge-outer`, `cts:theta-cfu-match`):
   - A6.1 (`GeneralWeight/KedgeOuter.lean`, `generalWeight_kedge_outer_of_delta`): for each `δ > 0`, `gwKedgeEps` equals
-    `lowerWeps ε (lowerY x') sin(lowerThetaEps (GoutWA w A) ε (lowerY x') - 2π c N(x'))` up to `C/c` on `x' ≥ ξ_* + δ`,
-    by parameterising `virasoro_kedge_outer_kernel_asymp` (weight phase and null-amplitude phase are `O((1+v)^{-2})`).
-  - A6.2–A6.3 (`GeneralWeight/CoarseCfuOuter.lean`, open): coarse local CFU `gwKedgeEps … = -π (Ai Bi)'(û) + O(c^{-1/2})` on the
-    mesoscopic band, and agreement with `lowerSc (GoutWA w A) c` up to `O(c^{-1/2})` on the matched window `[ξ_* + c^{-2/3} R_0, ξ_* + δ_0]`,
-    reusing the `(w,Q)`-independent CFU coordinates of `FiveTerm/LowerKedgeCfu.lean` and the saddle deformation of
-    `LowerKedgeSaddle.lean`, with `virThetaOutC` replaced by the general outer phase (`goutWA_log_taylor`).
+    `lowerWeps ε (lowerY x') sin(lowerThetaEps (GoutWA w A) ε (lowerY x') - 2π c N(x'))` up to `C/c` on `x' ≥ ξ_* + δ`.
+  - A6.2 (`GeneralWeight/{GwHalfCubic,GwKedgeSaddle,CoarseCfuOuter}.lean`): `generalWeight_kedge_coarse_cfu` (`gwKedgeEps = fsK(û) + O(c^{-2/3})`
+    on `|ũ| ≤ c_band c^{2/3}`) and its `gwPhi`-chart pullback `generalWeight_kedge_coarse_cfu_phi` (`O(c^{-1/2})` on `|x| ≤ c_win c^{2/3}`).
+    The Virasoro `HalfCubicData` machinery applies verbatim because the outer phase cancels in `gwPsi n - gwPsi 0`; no `a_2`/`K_{edge,1}` needed.
+  - A6.3 (`CoarseCfuOuter.lean`): `generalWeight_kedge_matched_window` and `generalWeight_kedge_outer_matched`: `gwKedgeEps = lowerSc (GoutWA w A) c + O(c^{-1/2})`
+    on `x' ≥ √(3 Δ_c(-c_lo c^{1/2})/c)` (any `c_lo > 0`), glued to A6.1 at `ξ_* + δ_0`.
 
 - **A7 — NEW (`GeneralWeight/MesoscopicCombined.lean`; paper: `cts:combined`)**:
   Mesoscopic combined dual identity at `R ∈ MesoscopicRadiusRange c` and `v_0 = c^{1/3}` with `η(R) ≤ C_η`, discharging `MesoscopicCombinedInput` (defined in `GeneralWeight/Assembly.lean`) via A5, A6, `airy_halfdisc_rosc`, `fs_pairing_1`, and `LemmaQSrcData.part2`.

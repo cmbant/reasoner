@@ -1984,6 +1984,67 @@ def gwKedgeAmp0 (prob : FixedWeightProblem) (ε v : ℝ) : ℂ :=
       (Complex.I * (lowerY (edgeF v) : ℂ))) : ℂ)) *
     ((nullAmp prob (edgeF v) * √(edgeF' v) : ℝ) : ℂ)
 
+/-- Uniform-in-`ε` `OscAmpBound v₀` package for `gwKedgeAmp0 prob ε` on `[v₀, ∞)` (`v₀ > 0`). -/
+lemma gwKedgeAmp0_oscAmpBound (prob : FixedWeightProblem) {v₀ : ℝ} (hv₀ : 0 < v₀) :
+    ∃ K0 K1 K2 L1 L2 : ℝ, 0 ≤ K0 ∧ 0 ≤ K1 ∧ 0 ≤ K2 ∧ 0 ≤ L1 ∧ 0 ≤ L2 ∧
+      ∀ {ε : ℝ}, ε ∈ Ioo (0 : ℝ) (1 / 2) → ∃ F1 F2 : ℝ → ℂ,
+        ∃ h : OscAmpBound v₀ (gwKedgeAmp0 prob ε) F1 F2, h.HasConsts K0 K1 K2 L1 L2 := by
+  obtain ⟨_, ⟨_, _, ⟨hE_osc⟩⟩⟩ := expThetaOutWA_D2_and_osc prob hv₀
+  obtain ⟨_, ⟨_, _, ⟨hQ_osc⟩⟩⟩ := nullAmp_D2_and_osc prob hv₀
+  obtain ⟨M0_mt, M1_mt, M2_mt, L1_mt, L2_mt, hM0, hM1, hM2, hL1, hL2, hmt_osc⟩ :=
+    mtSq_oscAmpBound hv₀
+  obtain ⟨_, _, ⟨hS_osc⟩⟩ := sqrtEdgeF'_oscAmpBound hv₀
+  have hEQS_osc := (hE_osc.mul hQ_osc).mul hS_osc
+  refine ⟨M0_mt * hEQS_osc.K0,
+    M1_mt * hEQS_osc.K0 + M0_mt * hEQS_osc.K1,
+    M2_mt * hEQS_osc.K0 + 2 * (M1_mt * hEQS_osc.K1) + M0_mt * hEQS_osc.K2,
+    hEQS_osc.K0 * L1_mt + M0_mt * hEQS_osc.L1,
+    hEQS_osc.K0 * L2_mt + 2 * (M1_mt * hEQS_osc.L1) + M0_mt * hEQS_osc.L2,
+    mul_nonneg hM0 hEQS_osc.hK0,
+    add_nonneg (mul_nonneg hM1 hEQS_osc.hK0) (mul_nonneg hM0 hEQS_osc.hK1),
+    add_nonneg (add_nonneg (mul_nonneg hM2 hEQS_osc.hK0)
+      (mul_nonneg zero_le_two (mul_nonneg hM1 hEQS_osc.hK1))) (mul_nonneg hM0 hEQS_osc.hK2),
+    add_nonneg (mul_nonneg hEQS_osc.hK0 hL1) (mul_nonneg hM0 hEQS_osc.hL1),
+    add_nonneg (add_nonneg (mul_nonneg hEQS_osc.hK0 hL2)
+      (mul_nonneg zero_le_two (mul_nonneg hM1 hEQS_osc.hL1))) (mul_nonneg hM0 hEQS_osc.hL2),
+    fun {ε} hε => ?_⟩
+  obtain ⟨_, _, hMt, hMt_c⟩ := hmt_osc hε
+  let hprod0 := hMt.mul hEQS_osc
+  have hprod0_c : hprod0.HasConsts
+      (M0_mt * hEQS_osc.K0)
+      (M1_mt * hEQS_osc.K0 + M0_mt * hEQS_osc.K1)
+      (M2_mt * hEQS_osc.K0 + 2 * (M1_mt * hEQS_osc.K1) + M0_mt * hEQS_osc.K2)
+      (hEQS_osc.K0 * L1_mt + M0_mt * hEQS_osc.L1)
+      (hEQS_osc.K0 * L2_mt + 2 * (M1_mt * hEQS_osc.L1) + M0_mt * hEQS_osc.L2) :=
+    ⟨mul_le_mul_of_nonneg_right hMt_c.1 hEQS_osc.hK0,
+     add_le_add (mul_le_mul_of_nonneg_right hMt_c.2.1 hEQS_osc.hK0)
+       (mul_le_mul_of_nonneg_right hMt_c.1 hEQS_osc.hK1),
+     add_le_add
+       (add_le_add (mul_le_mul_of_nonneg_right hMt_c.2.2.1 hEQS_osc.hK0)
+         (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hMt_c.2.1 hEQS_osc.hK1) zero_le_two))
+       (mul_le_mul_of_nonneg_right hMt_c.1 hEQS_osc.hK2),
+     add_le_add (mul_le_mul_of_nonneg_left hMt_c.2.2.2.1 hEQS_osc.hK0)
+       (mul_le_mul_of_nonneg_right hMt_c.1 hEQS_osc.hL1),
+     add_le_add
+       (add_le_add (mul_le_mul_of_nonneg_left hMt_c.2.2.2.2 hEQS_osc.hK0)
+         (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hMt_c.2.1 hEQS_osc.hL1) zero_le_two))
+       (mul_le_mul_of_nonneg_right hMt_c.1 hEQS_osc.hL2)⟩
+  have hEq : (fun v => lowerMt ε (Complex.I * (lowerY (edgeF v) : ℂ)) ^ 2 *
+      ((Complex.exp (Complex.I * (Complex.arg (GoutWA prob.w (nullAmp prob)
+        (Complex.I * (lowerY (edgeF v) : ℂ))) : ℂ)) * (nullAmp prob (edgeF v) : ℂ)) * (√(edgeF' v) : ℂ))) =
+      gwKedgeAmp0 prob ε := by
+    ext v; unfold gwKedgeAmp0; push_cast; ring
+  rw [← hEq]
+  exact ⟨_, _, hprod0, hprod0_c⟩
+
+/-- Differentiability of `gwKedgeAmp0 prob ε` at every `v > 0` for `ε ∈ (0, 1/2)`. -/
+lemma gwKedgeAmp0_differentiableAt (prob : FixedWeightProblem) {ε v : ℝ}
+    (hε : ε ∈ Ioo (0 : ℝ) (1 / 2)) (hv : 0 < v) :
+    DifferentiableAt ℝ (gwKedgeAmp0 prob ε) v := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hspec⟩ := gwKedgeAmp0_oscAmpBound prob (half_pos hv)
+  obtain ⟨_, _, h, _⟩ := hspec hε
+  exact (h.hd1 v (half_le_self hv.le)).differentiableAt
+
 /-- **Step A6.1 (`generalWeight_kedge_outer_of_delta`, `cts:Kedge-outer`)**:
 fixed-`δ_0` outer stationary-phase asymptotic for `gwKedgeEps prob.w (nullAmp prob)` on
 `x' ≥ ξ_* + δ_hi`, uniformly in `ε ∈ (0, 1/2)`. -/

@@ -342,7 +342,7 @@ lemma virPhaseFactor_saddle_one : ∀ᶠ a : ℝ in 𝓝 (0 : ℝ), a < 0 →
 
 /-! ### 2. Polydisc packaging: `virRad`, `virQ`, `virEb`, `virasoroHalfCubic`, and `virasoroHalfCubicAux` -/
 
-private lemma lowerMt_sq_sub_one_bound {ε : ℝ} {w : ℂ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 4)
+lemma lowerMt_sq_sub_one_bound {ε : ℝ} {w : ℂ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 4)
     (hw : ‖w‖ ≤ 1 / 4) :
     ‖lowerMt ε w ^ 2 - 1‖ ≤ (3 / 2 : ℝ) * ε := by
   have hden_lb : (5 / 8 : ℝ) ≤ ‖1 + w ^ 2 + (ε : ℂ) * (1 + w)‖ := by
