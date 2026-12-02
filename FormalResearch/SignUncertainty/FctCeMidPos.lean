@@ -258,7 +258,7 @@ def ReflBumpProfileHyp (B_hat : ℝ → ℝ → ℝ) : Prop :=
     ∀ {c : ℝ}, c_b ≤ c → BumpProfile (3 / 2) (physDelta c) M_hat α_hat β_hat K_hat (B_hat c)
 
 /-- Exponentially small (`≤ E_bh * c^{-7/4}`) bound on `bumpHrefl c (B_hat c) ξ` from `ReflBumpProfileHyp`. -/
-private lemma reflBump_seven_quarter {B_hat : ℝ → ℝ → ℝ} (hB : ReflBumpProfileHyp B_hat)
+lemma reflBump_seven_quarter {B_hat : ℝ → ℝ → ℝ} (hB : ReflBumpProfileHyp B_hat)
     {a₀ c_δ : ℝ} (ha₀ : 0 < a₀)
     (hδ_scales : ∀ {c : ℝ}, c_δ ≤ c →
       a₀ ≤ Real.sqrt c * physDelta c ∧ 0 < physDelta c ∧ physDelta c ≤ 1 ∧ 3 / 2 * physDelta c ≤ 1) :
