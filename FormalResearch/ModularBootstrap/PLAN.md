@@ -83,7 +83,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    is named only as the alternative "for large `a`" (line 195) and in the result's internal proof list, so it is plausibly off the
    critical path. Every other prerequisite is on `master`: `spin_axis_trace`, `cos2d_repair`, `dslReserve`, `spinDM`, `spinDSD`,
    `shell_inv` and `shell_inv_agg`, `int_obstr_b`, `five_term_upper_vir_uncond`. The six drafts
-   `/home/user/scratch/agyreports/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean.wip` exist (5.3k lines, 308 KB, no
+   `wip/int7-spincont/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean.wip` on branch `wip-int7-spincont` exist (5.3k lines, 308 KB, no
    `sorry`, `admit`, `axiom` or `native_decide` by grep); `spinShellSetup_aggStep` in the last takes the asymptotic bound as a
    hypothesis, which `spinCont_shell_asymp` (in `SpinContAsymp`) states and proves. They were never compiled in the tree. Next step: import them
    in dependency order into `Spin/`, build, then write the assembly file (`SpinContMain.lean`: `shell_inv_agg`, the swap-invariant
@@ -290,7 +290,7 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
 4. *INT-7 `int:cont-spin`, SPIN-Z* (SPIN-S4 and the rest of INT-S are done; section 2.1). SD-AG beyond SPIN-M stays below integer
    spin and the five-term work; when taken up: radial Fourier parity via `(I +- F)/2` on the radial subspace, Gaussian span from
    `Crossing/MehlerOddClosure`, cutoff removal factored out of `FoldTip/WindowPairing` (keep the `SeqDesign` wrapper), Gaussian
-   identification by the order-`2r-1` Taylor remainder of `exp(itx)` and characteristic-function uniqueness (no Carleman). INT-7: Best next steps, item 3 (drafts `/home/user/scratch/agyreports/SpinCont*.lean.wip`, outside the tree).
+   identification by the order-`2r-1` Taylor remainder of `exp(itx)` and characteristic-function uniqueness (no Carleman). INT-7: Best next steps, item 3 (drafts on branch `wip-int7-spincont`, `wip/int7-spincont/`, not on master).
 5. *`sd:R` concentration clause:* Best next steps, item 1.
 
 ## 2. Work packages
@@ -482,7 +482,7 @@ needs FIVE-W (`ctu:main`).
 **Not formalised:** `int:cheb2d` (filtered floor `C_2D N^4 log^4(2N)`), `int:cont-spin` (INT-7; any repair budget `sum b_k <= 1/8`; lattice
 `b_k = 1/(8k(k+1))`; INT-7C drops `2 pi e R <= m`; continuous-spin moment orders `O((a+R^2)/log a)`; uses `dsl:reserve` with weights `(1/2,1/2)` and the
 Virasoro product source, exactly the Lean `dslReserve`). Infrastructure drafts for INT-7 (staircase/shell setup, `spinCont_shell_asymp`, `spin_step1_reserve`,
-`spin_cell_moment_match`; the aggregated shell step `SpinContAggStep.lean.wip`) are outside the tree in `/home/user/scratch/agyreports/SpinCont*.lean.wip` (six files, never compiled in the tree; Best next steps, item 3).
+`spin_cell_moment_match`; the aggregated shell step `SpinContAggStep.lean.wip`) are on branch `wip-int7-spincont` (`wip/int7-spincont/SpinCont*.lean.wip`) (six files, never compiled in the tree; Best next steps, item 3).
 Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FIVE-U (done: `five_term_upper_vir_uncond`).
 
 ### 2.2 Done packages (one line each; declarations in `THEOREM_MAP.md`)
