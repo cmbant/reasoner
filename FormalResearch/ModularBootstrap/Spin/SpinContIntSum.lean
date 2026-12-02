@@ -33,6 +33,24 @@ lemma atomMeasure_apply {κ : Type} [Fintype κ] (x : κ → ℝ × ℝ) (d : κ
   simp only [atomMeasure, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
     smul_eq_mul, Measure.dirac_apply' _ hA]
 
+/-- Pushing a finite atomic measure forward along a measurable map moves its atoms. -/
+lemma atomMeasure_map {κ : Type} [Fintype κ] {f : ℝ × ℝ → ℝ × ℝ} (hf : Measurable f)
+    (x : κ → ℝ × ℝ) (d : κ → ℕ) :
+    (atomMeasure x d).map f = atomMeasure (f ∘ x) d := by
+  refine Measure.ext fun A hA => ?_
+  rw [Measure.map_apply hf hA, atomMeasure_apply _ _ (hf hA), atomMeasure_apply _ _ hA]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  by_cases h : f (x i) ∈ A
+  · simp [Set.indicator_of_mem (show x i ∈ f ⁻¹' A from h), Set.indicator_of_mem h]
+  · simp [Set.indicator_of_notMem (show x i ∉ f ⁻¹' A from h), Set.indicator_of_notMem h]
+
+/-- An atomic measure on a disjoint union of index sets is the sum of the two atomic measures. -/
+lemma atomMeasure_sum_type {κ : Type} [Fintype κ] (x y : κ → ℝ × ℝ) (d e : κ → ℕ) :
+    atomMeasure (Sum.elim x y) (Sum.elim d e) = atomMeasure x d + atomMeasure y e := by
+  unfold atomMeasure
+  rw [Fintype.sum_sum_type]
+  simp [Sum.elim_inl, Sum.elim_inr]
+
 variable {ι : ℕ → Type} [∀ j, Fintype (ι j)]
 
 /-- A countable sum of finite positive-integer atomic measures on `ℝ × ℝ` whose total mass is
@@ -151,5 +169,13 @@ theorem isIntegerCounting_tsum_atoms (x : (j : ℕ) → ι j → ℝ × ℝ) (d 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.atomMeasure_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Spin.atomMeasure_apply
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.atomMeasure_map' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.atomMeasure_map
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.atomMeasure_sum_type' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.atomMeasure_sum_type
 
 end FormalResearch.ModularBootstrap.Spin

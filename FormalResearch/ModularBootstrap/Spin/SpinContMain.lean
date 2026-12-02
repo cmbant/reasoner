@@ -221,7 +221,7 @@ theorem spin_int_lower :
     have hNoSlack : ∀ Φ : ℝ × ℝ → ℝ, ¬ SpinIsSlackFeasible ((c - 1) / 12) T Φ :=
       fun Φ => hslack hlt
     obtain ⟨ν₀, -, hres⟩ := spin_step1_reserve (c := c) (T_log := T) (by linarith) hT32 hNoSlack
-    obtain ⟨μ, hμint, hsupp0, hlap, hcr, -⟩ := spin_int_measure (a := (c - 1) / 12) (κ := 1)
+    obtain ⟨μ, hμint, hsupp0, hlap, hcr, -, -⟩ := spin_int_measure (a := (c - 1) / 12) (κ := 1)
       (by linarith) ha hT_lo hT_hi (by norm_num) le_rfl hasymp ν₀ hres
     have hsupp : μ (liouvilleCone (T - 1 / 2))ᶜ = 0 :=
       measure_mono_null (compl_subset_compl.mpr (staircaseT_subset_liouvilleCone (by linarith))) hsupp0

@@ -57,7 +57,9 @@ theorem spin_int_measure {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (ha : 
       (∀ {βL βR : ℝ}, 0 < βL → 0 < βR →
         ∫ p : ℝ × ℝ, spinThermalX βL βR p.1 p.2 ∂μ = -κ * spinThermalXVac a βL βR) ∧
       (∀ {βL βR : ℝ}, 0 < βL → 0 < βR →
-        Integrable (fun p : ℝ × ℝ => spinThermalX βL βR p.1 p.2) μ) := by
+        Integrable (fun p : ℝ × ℝ => spinThermalX βL βR p.1 p.2) μ) ∧
+      (∃ (ι' : ℕ → Type) (_ : ∀ j, Fintype (ι' j)) (xp : ∀ j, ι' j → ℝ × ℝ) (dp : ∀ j, ι' j → ℕ),
+        (∀ j i, 1 ≤ dp j i) ∧ μ = Measure.sum (fun j => atomMeasure (xp j) (dp j))) := by
   classical
   have hT32 : (3 / 2 : ℝ) ≤ T_log := (hasymp ha hT_lo hT_hi).1
   have hT1 : 1 ≤ T_log := by linarith only [hT32]
@@ -168,11 +170,18 @@ theorem spin_int_measure {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (ha : 
     rw [hμR]
     exact (integrable_map_measure hcont'.aestronglyMeasurable
       measurable_subtype_coe.aemeasurable).2 (S.integrable_K hint ⟨(βL, βR), hL, hR⟩)
+  have hatom : μR.map spinSquareMap = Measure.sum (fun j =>
+      atomMeasure (fun i => spinSquareMap ((x j i : ↥(staircaseR T_log)) : ℝ × ℝ)) (d j)) := by
+    rw [hμR_eq, Measure.map_sum measurable_spinSquareMap.aemeasurable]
+    congr 1
+    funext j
+    exact atomMeasure_map measurable_spinSquareMap _ _
   exact ⟨μR.map spinSquareMap, hμT_int, hμT_supp, fun hβ => hlap hβ, fun hL hR => hcr hL hR,
-    fun hL hR => hXint hL hR⟩
+    fun hL hR => hXint hL hR, ⟨ι, hι, fun j i => spinSquareMap ((x j i : ↥(staircaseR T_log)) : ℝ × ℝ),
+      d, hd, hatom⟩⟩
 
 
-/-! ### Axiom guards -/
+/-! #/-! ### Axiom guards -/ -/
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.spin_int_measure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
