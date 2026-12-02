@@ -90,6 +90,28 @@ Repository: `SpinCrossingMeasureOn` and `spinThermalX` (`Spin/SpinDDefs`, `Spin/
 | B4 | pairing `eq:L3` on finite odd Laguerre sums (Cayley coefficients of the crossing equation `spinThermalX`, `sd:eCauchy`) and `int Phi d mu_ref = -Phi_vac` on `L_odd` (`Z(beta) = (beta_L beta_R)^{-1/2} Z(1/beta)` is `SpinCrossingMeasureOn.crossing` for `mu_ref`) | `F1`(3), `L2`(3) | M | B2, B3 |
 | B5 | extension to `Abar` by `M_2`-continuity: both sides of `eq:L3` continuous (A6, A8, A5) from the dense `L_odd` (A7); `eq:L13` | `L0b`(3), `L2`(3) | M | A5-A8, B4 |
 
+## 3a. Recommended proofs of G7 and B3 (external review 2026-12-02, checked; now in the TeX proof of F.1)
+
+* **G7 as convolution + one-dimensional Fourier inversion.** At fixed `y > 0` and denominator `c`, with
+  `k_A(t) = 1_{t>0} sqrt(2/t) C_c(A,t) exp(-2 pi y t)`, form the common-shift difference *before* convolving:
+  `h = (k_A - k_{A+M}) * reflect(k_B) + k_{A+M} * reflect(k_B - k_{B+M})`. Each difference is `O(t^{1/2})` at 0, bounded and `L^1`; the other
+  factor is `L^1`; so `h` is continuous and `L^1`, and its transform is `O((1+|u|)^{-2})` (chiral transform `O((1+|u|)^{-1/2})`, difference
+  `O((1+|u|)^{-3/2})` from `exp(-2 pi M/(c^2 p)) - 1 = O(1/|p|)`). Then `Integrable.fourierInv_fourier_eq` at each `J` (continuity of `h`), and
+  `E = t_L + t_R` gives `2 dE / sqrt(E^2 - J^2)`. Never invert the unshifted products separately (divergence at `J = 0`). Works for complex chiral
+  parameters and any real `M > 0` (consumed by `isl:eq-F20` with `M = a/2 - m`); only `N` must be integral. Build one chiral coefficient lemma
+  independent of the modular group (reuse `integral_chiC_sq_gaussian`, `norm_chiC_sub_le`); G6 is then grouping `d = d_0 + c n` and summing
+  Kloosterman phases. Index the modular sum by primitive bottom rows modulo sign (`c = 0` identity, `c > 0` the rest; `gammaSetEquiv`,
+  `summable_norm_eisSummand`), avoiding a coset quotient.
+* **B3 by two one-variable identity theorems.** With `H` the crossing-identity difference and `K(z,w) = H(z - i w, z + i w)` on `Re z > |Im w|`:
+  `K(., x)` vanishes on `z > 0` hence on `Re z > 0`; then `K(z, .)` vanishes on the real axis hence on the strip `|Im w| < Re z`; the linear map
+  is invertible onto `Re beta_L, Re beta_R > 0`. Needs holomorphy only along these affine lines (from the Fourier-Laplace series). Supersedes the
+  "Wirtinger / real diagonal" alternatives in the B3 row (the real diagonal alone is not enough).
+* **Other leaves:** `cos sqrt` entire via the power series; `eq:F-common` via `sin z / z = int_0^1 cos(s z) ds` and monotonicity of `|Im sqrt(z+v)|`
+  (reuse `norm_chiC_sub_le`). For F.3 and K4 small-`Delta`: `(1 - X/sqrt(X^2+Delta))/Delta = 1/[sqrt(X^2+Delta)(sqrt(X^2+Delta)+X)] <= 1/(2X^2)` with
+  `szX_ge` is a single dominator; the Poisson identity with `szD0` stays separate. The log-growth K-aux datum needs its own integrable-boundary
+  Poisson extension with a growth/uniqueness condition (truncation alone does not identify the interior function). Keep L.8 (lower transfer)
+  separate from L.8a (equality/rigidity).
+
 ## 4. Risks and alternatives
 
 * **G7 / B1-B4 is the dominant cost.**  An alternative for B4 that avoids the Fourier-Laplace expansion is to *construct* the crossing measure differently: define `mu_ref` directly by its
