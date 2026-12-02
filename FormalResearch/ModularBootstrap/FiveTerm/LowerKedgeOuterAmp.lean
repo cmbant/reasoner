@@ -29,7 +29,7 @@ open FormalResearch.SignUncertainty.CtOsc
 
 noncomputable section
 
-private lemma mtSq_D2_small_v {v_max : ℝ} (hv_max : 0 < v_max) :
+lemma mtSq_D2_small_v {v_max : ℝ} (hv_max : 0 < v_max) :
     ∃ K_mt : ℝ, 0 < K_mt ∧ ∀ {ε : ℝ}, ε ∈ Ioo (0 : ℝ) (1 / 2) →
       ∃ M1 M2 : ℝ → ℂ, D2 (Ioc (0 : ℝ) v_max)
         (fun v => lowerMt ε (Complex.I * (lowerY (edgeF v) : ℂ)) ^ 2) M1 M2 K_mt := by
@@ -567,7 +567,7 @@ theorem kedgeAmp0_D2_of_ge {v₀ : ℝ} (hv₀ : 0 < v₀) :
       b1 := hB1_D2.b1
       b2 := hB1_D2.b2 }⟩⟩
 
-private lemma small_v_mul_sqrtEdgeF' {v_max K_s : ℝ} (hv_max : 0 < v_max) (hKs : 0 ≤ K_s)
+lemma small_v_mul_sqrtEdgeF' {v_max K_s : ℝ} (hv_max : 0 < v_max) (hKs : 0 ≤ K_s)
     {S S1 S2 : ℝ → ℂ} (hS : D2 (Ioc (0 : ℝ) v_max) S S1 S2 K_s) :
     let cF : ℝ := 2 * π / (1 + Real.cosh (π * v_max) ^ 2) ^ (3 / 2 : ℝ)
     let C0 : ℝ := √(8 * π)

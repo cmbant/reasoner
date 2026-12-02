@@ -91,7 +91,7 @@ lemma psi0_deriv_eq_gamma0Of (g1 g3 : ℝ) :
   rw [h2sq]
   ring
 
-private lemma hasDerivAt_conj_conj_gw {g : ℂ → ℂ} {z d : ℂ}
+lemma hasDerivAt_conj_conj_gw {g : ℂ → ℂ} {z d : ℂ}
     (hg : HasDerivAt g d (starRingEnd ℂ z)) :
     HasDerivAt (fun w : ℂ => starRingEnd ℂ (g (starRingEnd ℂ w))) (starRingEnd ℂ d) z := by
   rw [hasDerivAt_iff_tendsto_slope_zero] at hg ⊢

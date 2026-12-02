@@ -71,7 +71,27 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    vacuum slack `C_vac > 0` (`ftlfw_hb_commonSource_slack` exists for `CommonSource`, not for mixtures).
 
 3. **INT-7 `int:cont-spin` (done; Lean `Spin/SpinContMain`, `Spin/SpinContSwap`).** The statement is proved, with the integer lower bound, attainment, the integer-real comparison and the five-term upper chain unconditional (`int_cont_spin`, constants `C_4 = C_- + 2` from `s4:S4`), and the swap-invariant lower bound (`int_cont_spin_swap`). Construction: `shell_inv_agg` on `spinShellSetup` with the aggregated step `spinShellSetup_aggStep` (the six draft modules `Spin/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean`, compiled and guarded; the asymptotic hypothesis is discharged by `spinCont_shell_asymp`); `spin_int_measure` (`Spin/SpinContMeasure`) gives an integer-counting measure in the `t`-plane, supported in `staircaseT`, with the crossing identity; `isIntegerCounting_tsum_atoms` (`Spin/SpinContIntSum`) makes the countable sum integer counting; `spin_swap_symmetrize` (`Spin/SpinContSwap`) gives the swap clause from the source-one-half construction (`kappa = 1/2`). The only cos2d input is the existence form of `cos2d_repair`, which is all the proof uses; the operator form stays unstated.
-4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** *In progress (mesoscopic-circle route, proposal (a)):* `GeneralWeight/` on `master` has A1 `nearThreshold_psiTilde_c1`,
+4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** *Review 2026-12-02 (external, checked against the Lean where noted):* (i) A5 is the Cauchy identity
+   `J = int s_n dmu_g + int K_eps dmu_g = O(n^{-1/2} log n)` **without** a vacuum term (as `virasoro_dual_id`; the `gVac/(2 pi M)` term belongs to the
+   combined C7 identity via `int dmu_g = -gVac/(2 pi M)`); `GW_ROUTE.md`'s A5 contract had it wrong, the agy run-3 statement is correct.
+   (ii) For A6/A8 derivative control use the log-coordinate phase formula `theta(s) = (1/pi) int_0^oo [F(s+r) - F(s-r)]/sinh r dr`, `F(s) = f(e^s)`,
+   `f = log(A(x)/A(xi_*))` (checked: substitution `u = t e^r` in the Schwarz integral), giving `||theta^(k)||_1 <= (2/pi)(int r/sinh r) ||F^(k+1)||_1`
+   with no principal value; work with the complex coefficient `B(v) = M_eps(iy)^2 Gout/|Gout|`, no global `arg`. (iii) A6: one IBP in the existing CFU
+   chart (`LowerKedgeCfu.virV`, `virMGeo`) with ratio `H = A/(1 - e^{-4 pi x})^2`; error `O(n^{-1/2})`; moving join handled by the uniform coarse CFU on
+   `v' ~ R ~ n^{1/2}` to a fixed distance, then `virasoro_kedge_outer_of_delta` as model. (iv) A7 error table (all `o(n^{-1/3})`): Airy residue and
+   defect pairing `O(R^{-3/2} eta_R)`; `X + Y_win` `O(n^{-2/3} R^{-1/2} eta_R + eps n^{-2/3} R)`; `Y_out - K_out` `O(n^{-1/2})`; J `O(n^{-1/2} log n)`;
+   `[0, v_0]` cutoff `O(n^{-2})`; the positive-lobe taper needs `int_0^R u^12 |f| = O(1)` from `LemmaQSrcData.part2` (not from mass one alone);
+   orthogonality against `Ai Bi` is only `O(n^{-1/4})` and is not used. (v) A8: freeze `P` and complex `B` with `|P'| <= C P/zeta`,
+   `|B'| <= C(1/zeta + 1/n)`, `zeta >= zeta_min/2 ~ n^{1/2}`; keep `|B| = W_eps <= C min(1, eps^{-2} e^{-2 pi v})` when integrating over centres.
+   *Optional extension (not a proved result):* the same lower route for finite rebased `CommonSource` with amplitude `A` would give
+   `liminf (T_weak - TStar) >= j(w,A)`, by PM.13's Jensen identity stronger than the component minimum; do the fixed-product case first.
+   *Mixture transport (review section 4, short):* the original-chart vague limit for mixtures follows from `src_hb_vagueLimit`, `src_hb_atom_tendsto`
+   and the exact affine transport `u_n = l_n o u_n'`, `l_n(s) = (m/m') s + beta xi_* m (m^3 - m'^3)`, `m = n^{1/6}`, which also discharges the
+   local-finiteness hypotheses of `rebase_vague_iff` for measures carried by `[tau, oo)` (`pmix:rebase`(c) TeX corrected, QIprojects `64dcb57a2`);
+   upper exclusion in clause (4) from the upper half of `mix_hb_threshold` and support monotonicity.
+   *Paper I/II sharp lower proofs (review section 5, editorial, not applied):* `ct:dyadic`(1)/`ctl:dyadic` are stronger than the five-term lower
+   bounds need; Lean already uses the one-radius top-scale route (`CtBandTop.hankel_top_moments`, `LowerPass2Top`). Paper I `gt:7.12a` radius
+   differences: `r_a - r_b = 2(T_a - T_b)/(r_a + r_b)` with `ct_upper`, S; `gt:7.10` packing needs an external Schwartz LP bound (not local). *In progress (mesoscopic-circle route, proposal (a)):* `GeneralWeight/` on `master` has A1 `nearThreshold_psiTilde_c1`,
    `generalWeight_nodes_lower` and A3 `mesoscopic_good_circle` (proved, any `FixedWeightProblem`), and the assembly A9
    `generalWeight_T_weak_c0_lower_of_inputs` / `pmix_liminf_of_mesoscopic_inputs` under three named inputs: `LowerChart (c0StarOf ...)` (A2,
    by parameterising `LowerChartMain` over `GoutWA`), `MesoscopicCombinedInput` (A4-A7) and `MesoscopicBoasInput` (A8), both restricted to

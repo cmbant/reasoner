@@ -781,7 +781,7 @@ private lemma kedge_outer_combine {c' M0 C_sm C_out C_tail C_sp : ℝ}
   refine (add_le_add hrem_pref h_sp).trans_eq ?_
   ring
 
-private lemma virasoro_kedge_outer_kernel_asymp {δ_hi : ℝ} (hδ_hi : 0 < δ_hi)
+lemma virasoro_kedge_outer_kernel_asymp {δ_hi : ℝ} (hδ_hi : 0 < δ_hi)
     {M0 M1 M2 K_B C0 C1 C2 L1 L2 : ℝ} (hM0 : 0 ≤ M0) (hM1 : 0 ≤ M1) (hM2 : 0 ≤ M2)
     (hKB : 0 ≤ K_B) (hC0 : 0 ≤ C0) (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2) (hL1 : 0 ≤ L1) (hL2 : 0 ≤ L2)
     (B : ℝ → ℝ → ℂ)
