@@ -81,7 +81,8 @@ lemma rhoCEc_deriv_fun : deriv rhoCEc = fun y : ℝ => ((deriv rhoCE y : ℝ) : 
   funext y
   exact cast_deriv_eq (rhoCE_contDiff.differentiable (by simp)) y
 
-lemma rhoCEc_EJ : ∃ M : ℝ, EJ rhoCEc 0 0 0 M := by
+/-- The CE modulus trace `ρ` is `C²` on `ℝ` with a constant `Env2` envelope. -/
+lemma rhoCEc_env2 : ∃ M : ℝ, 0 ≤ M ∧ Env2 rhoCEc (fun _ => M) := by
   obtain ⟨B0, hB0⟩ := rhoCE_iteratedDeriv_bdd 0
   obtain ⟨B1, hB1⟩ := rhoCE_iteratedDeriv_bdd 1
   obtain ⟨B2, hB2⟩ := rhoCE_iteratedDeriv_bdd 2
@@ -97,7 +98,7 @@ lemma rhoCEc_EJ : ∃ M : ℝ, EJ rhoCEc 0 0 0 M := by
   have hi1 : ∀ τ, deriv rhoCE τ = iteratedDeriv 1 rhoCE τ := fun τ => by simp
   have hi2 : ∀ τ, deriv (deriv rhoCE) τ = iteratedDeriv 2 rhoCE τ := fun τ => by
     simp [iteratedDeriv_succ]
-  refine ⟨M0, EJ.of_env2 (P := fun _ => M0) ⟨hcd, fun τ => ⟨?_, ?_, ?_⟩⟩ hM0nn 0 (fun τ => by simp)⟩
+  refine ⟨M0, hM0nn, hcd, fun τ => ⟨?_, ?_, ?_⟩⟩
   · rw [rhoCEc, Complex.norm_real, Real.norm_eq_abs]
     have := hB0 τ
     simp only [iteratedDeriv_zero] at this
@@ -109,6 +110,10 @@ lemma rhoCEc_EJ : ∃ M : ℝ, EJ rhoCEc 0 0 0 M := by
   · rw [hd2, Complex.norm_real, Real.norm_eq_abs, hi2]
     have := hB2 τ
     linarith [le_abs_self B2, abs_nonneg B1]
+
+lemma rhoCEc_EJ : ∃ M : ℝ, EJ rhoCEc 0 0 0 M := by
+  obtain ⟨M0, hM0, h⟩ := rhoCEc_env2
+  exact ⟨M0, EJ.of_env2 h hM0 0 (fun τ => by simp)⟩
 
 /-- Congruence of the EJ envelope on the punctured line (both traces are `C²` and agree there). -/
 lemma EJ.congr_ne0 {f g : ℝ → ℂ} {a : ℝ} {N : ℕ} {b M : ℝ} (hg : EJ g a N b M)

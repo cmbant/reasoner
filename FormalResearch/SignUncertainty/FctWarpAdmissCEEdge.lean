@@ -14,7 +14,7 @@ The right edge of `ctWwarpK .ce` is the left edge of `whatMul` (`W(1-iτ) = -wha
 `EJ · 0 N 1 M` (the factor `H_CE(1-iτ) = π²/(4cosh²(πτ/2))` decays like `e^{-π|τ|}`), so (M3) follows from smoothness near `0` and the envelope far away.
 
 * `edge0_of_contDiff_EJ`: a globally `C²` trace with an `EJ · 0 N 1 M` envelope satisfies `StripEdge0 (1/2)`.
-* `sech_sq_env2`, `cpow_neg_half_env2`: the two new factor envelopes.
+* `sech_EJ`, `cpow_neg_env2`: the two new factor envelopes.
 * `whatMul_stripEdge0`: (M3) for `whatMul`.
 * `ctWwarpK_ce_admissible`: `StripAdmissFullData (1/2) (ctWwarpK .ce Φ̂ D (-1) c)`, unconditional given the splitting and compensator data.
 
@@ -217,9 +217,10 @@ lemma norm_cpow_neg (z : ℂ) (hz : z ≠ 0) (r : ℝ) (s : ℂ) (hs : s = ((r :
   rw [Complex.norm_cpow_of_ne_zero hz]
   simp
 
-/-- `τ ↦ (a + dτ)^{-1/2}` for `a > 0`, `d = ±i`, is `C²` with bounded derivatives. -/
-lemma cpow_neg_half_env2 {a : ℝ} (ha : 0 < a) {d : ℂ} (hd : d = Complex.I ∨ d = -Complex.I) :
-    ∃ P : ℝ, 0 ≤ P ∧ Env2 (fun τ : ℝ => ((a : ℂ) + d * (τ : ℂ)) ^ (-(1 / 2 : ℂ))) (fun _ => P) := by
+/-- `τ ↦ (a + dτ)^s` for `a > 0`, `d = ±i`, `s = r ≤ 0` real, is `C²` with bounded derivatives. -/
+lemma cpow_neg_env2 {a : ℝ} (ha : 0 < a) {d : ℂ} (hd : d = Complex.I ∨ d = -Complex.I) {r : ℝ} (hr : r ≤ 0) {s : ℂ}
+    (hs : s = ((r : ℝ) : ℂ)) :
+    ∃ P : ℝ, 0 ≤ P ∧ Env2 (fun τ : ℝ => ((a : ℂ) + d * (τ : ℂ)) ^ s) (fun _ => P) := by
   have hre : ∀ τ : ℝ, ((a : ℂ) + d * (τ : ℂ)).re = a := by
     intro τ; rcases hd with rfl | rfl <;> simp
   have hz : ∀ τ : ℝ, ((a : ℂ) + d * (τ : ℂ)) ∈ Complex.slitPlane := fun τ => Or.inl (by rw [hre]; exact ha)
@@ -234,27 +235,29 @@ lemma cpow_neg_half_env2 {a : ℝ} (ha : 0 < a) {d : ℂ} (hd : d = Complex.I �
     exact Real.rpow_le_rpow_of_nonpos ha (hnorm τ) hr
   have hd2 : ‖d‖ = 1 := by rcases hd with rfl | rfl <;> simp
   have hdd : ‖d ^ 2‖ = 1 := by rw [norm_pow, hd2]; simp
-  have hs1 : (-(1 / 2 : ℂ)) = (((-(1 / 2) : ℝ) : ℂ)) := by push_cast; ring
-  have hs2 : (-(1 / 2 : ℂ) - 1) = (((-(3 / 2) : ℝ) : ℂ)) := by push_cast; ring
-  have hs3 : (-(1 / 2 : ℂ) - 1 - 1) = (((-(5 / 2) : ℝ) : ℂ)) := by push_cast; ring
-  refine ⟨a ^ (-(1 / 2 : ℝ)) + (1 / 2) * a ^ (-(3 / 2 : ℝ)) + (3 / 4) * a ^ (-(5 / 2 : ℝ)), by positivity, ?_, fun τ => ?_⟩
-  · exact contDiffOn_univ.mp (cpow_line_contDiffOn (a : ℂ) d (-(1 / 2 : ℂ)) (S := univ) (fun τ _ => hz τ))
-  · have hdr := cpow_line_deriv (a : ℂ) d (-(1 / 2 : ℂ)) (S := univ) isOpen_univ (fun τ _ => hz τ) (mem_univ τ)
-    have p0 := hpow τ _ _ hs1 (by norm_num)
-    have p1 := hpow τ _ _ hs2 (by norm_num)
-    have p2 := hpow τ _ _ hs3 (by norm_num)
-    have q0 : 0 ≤ a ^ (-(1 / 2 : ℝ)) := by positivity
-    have q1 : 0 ≤ a ^ (-(3 / 2 : ℝ)) := by positivity
-    have q2 : 0 ≤ a ^ (-(5 / 2 : ℝ)) := by positivity
+  have hs2 : s - 1 = (((r - 1 : ℝ)) : ℂ) := by rw [hs]; push_cast; ring
+  have hs3 : s - 1 - 1 = (((r - 2 : ℝ)) : ℂ) := by rw [hs]; push_cast; ring
+  have hns : ‖s‖ = |r| := by rw [hs, Complex.norm_real, Real.norm_eq_abs]
+  have hns1 : ‖s - 1‖ = |r - 1| := by rw [hs2, Complex.norm_real, Real.norm_eq_abs]
+  have q0 : 0 ≤ a ^ r := by positivity
+  have q1 : 0 ≤ a ^ (r - 1) := by positivity
+  have q2 : 0 ≤ a ^ (r - 2) := by positivity
+  refine ⟨a ^ r + |r| * a ^ (r - 1) + |r| * |r - 1| * a ^ (r - 2), by positivity, ?_, fun τ => ?_⟩
+  · exact contDiffOn_univ.mp (cpow_line_contDiffOn (a : ℂ) d s (S := univ) (fun τ _ => hz τ))
+  · have hdr := cpow_line_deriv (a : ℂ) d s (S := univ) isOpen_univ (fun τ _ => hz τ) (mem_univ τ)
+    have p0 := hpow τ r s hs hr
+    have p1 := hpow τ (r - 1) (s - 1) hs2 (by linarith)
+    have p2 := hpow τ (r - 2) (s - 1 - 1) hs3 (by linarith)
+    have n1 : 0 ≤ |r| * a ^ (r - 1) := by positivity
+    have n2 : 0 ≤ |r| * |r - 1| * a ^ (r - 2) := by positivity
     refine ⟨?_, ?_, ?_⟩
     · linarith
-    · rw [hdr.1, norm_mul, norm_mul, hd2]
-      have : ‖(-(1 / 2 : ℂ))‖ = 1 / 2 := by simp
-      rw [this]; nlinarith
-    · rw [hdr.2, norm_mul, norm_mul, hdd]
-      have : ‖(-(1 / 2 : ℂ)) * (-(1 / 2 : ℂ) - 1)‖ = 3 / 4 := by
-        rw [norm_mul]; simp; norm_num
-      rw [this]; nlinarith
+    · rw [hdr.1, norm_mul, norm_mul, hd2, hns]
+      have := mul_le_mul_of_nonneg_left p1 (abs_nonneg r)
+      nlinarith
+    · rw [hdr.2, norm_mul, norm_mul, norm_mul, hdd, hns, hns1]
+      have := mul_le_mul_of_nonneg_left p2 (mul_nonneg (abs_nonneg r) (abs_nonneg (r - 1)))
+      nlinarith
 
 /-! ### Assembly -/
 
@@ -290,8 +293,10 @@ theorem whatMul_stripEdge0 {c : ℝ} (hc : 0 < c) {Φ D : ℂ → ℂ} (hΦ : Sp
     rw [this]; exact hEE
   have hEe : EJ (fun τ : ℝ => Complex.exp (-outerHbar ((τ : ℂ) * Complex.I))) 0 6 0 aE :=
     EJ.of_env2 hEE' haE 6 (fun τ => by simp)
-  obtain ⟨P1, hP1, hA⟩ := cpow_neg_half_env2 (a := 1) one_pos (d := -Complex.I) (Or.inr rfl)
-  obtain ⟨P2, hP2, hB⟩ := cpow_neg_half_env2 (a := 1 / c) (by positivity) (d := Complex.I) (Or.inl rfl)
+  obtain ⟨P1, hP1, hA⟩ := cpow_neg_env2 (a := 1) one_pos (d := -Complex.I) (Or.inr rfl) (r := -(1 / 2)) (by norm_num)
+    (s := -(1 / 2 : ℂ)) (by push_cast; ring)
+  obtain ⟨P2, hP2, hB⟩ := cpow_neg_env2 (a := 1 / c) (by positivity) (d := Complex.I) (Or.inl rfl) (r := -(1 / 2)) (by norm_num)
+    (s := -(1 / 2 : ℂ)) (by push_cast; ring)
   have hAe := EJ.of_env2 hA hP1 0 (b := 0) (fun τ => by simp)
   have hBe := EJ.of_env2 hB hP2 0 (b := 0) (fun τ => by simp)
   have hg : stripEdge0 (whatMul c Φ D) = fun τ : ℝ => Cc * (((((Φ (1 - (τ : ℂ) * Complex.I) * D ((τ : ℂ) * Complex.I)) *
