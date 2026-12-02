@@ -12,10 +12,10 @@ public import FormalResearch.SignUncertainty.CtLowerDefs
 `w̃_R(ξ) = w_R(-û(ũ(ξ)))` on `ξ ∈ [ξ(0), ξ(-R')]`, `w̃_R = 1` for `ξ > ξ(-R')`; in the band variable `L = log(π²ξ)`
 (`ξ(L) = e^L/π²`, so `Δ = cξ`) it is `ctTaper ε c R L`, with `0` for `L ≤ 0` (the extension below `ξ(0)` used by the field
 `trunc_lo` of `BoasInputs`).  Objects: `ctUtildeXi` (`ũ(ξ)`, the inverse of the Lean chart `hankelXi` on `[-A, 0]`), `ctRprime`
-(`R'`), `ctTaperLam` (`Λ = L(ξ(-R'))`), `ctTaperV` (`v(L) = -û(ũ(ξ(L)))`, `ct:taper-harnack` (c)), `ctTaper`.
+(`R'`), `ctTaperLam` (`Λ = L(ξ(-R'))`), `ctTaperV` (`v(L) = -û(ũ(ξ(L)))`, the taper Harnack bounds (c)), `ctTaper`.
 
-`TaperChartInputs ε c R A` is the named hypothesis structure for what the chart supplies (`ct:taper-harnack` (c), first half;
-`ct:Bj-pointwise` notation `Λ ≍ 1`): `v > 0` nondecreasing with `L ∂_L log v ≤ A_v` (in the integral form of `TaperProfile`)
+`TaperChartInputs ε c R A` is the named hypothesis structure for what the chart supplies (the taper Harnack bounds (c), first half;
+the pointwise block bounds notation `Λ ≍ 1`): `v > 0` nondecreasing with `L ∂_L log v ≤ A_v` (in the integral form of `TaperProfile`)
 on `(0, Λ]`, `v(Λ) ≥ R` (equality by `R' = -φ_c(-R)`, `ct:cfu`), and `0 < Λ ≤ log(π² log c / 2)` (so that
 `Δ > D/2` forces `L > Λ`).  Proved from the Lean chart and the `ψ_ε` window in `CtDyadicTaperBuild` (`taperChartInputs`, `A_v = 2`, unconditional).
 
@@ -39,10 +39,10 @@ noncomputable def ctUtildeXi (c ξ : ℝ) : ℝ :=
 /-- `R' = -φ_c(-R)` (`ct:dyadic` (4)). -/
 noncomputable def ctRprime (ε c R : ℝ) : ℝ := -ctPhi ε c (-R)
 
-/-- `Λ = L(ξ(-R')) = log(π² ξ(-R'))` (`ct:Bj-pointwise` notation), `ξ(ũ) = hankelXi c ũ`. -/
+/-- `Λ = L(ξ(-R')) = log(π² ξ(-R'))` (the pointwise block bounds notation), `ξ(ũ) = hankelXi c ũ`. -/
 noncomputable def ctTaperLam (ε c R : ℝ) : ℝ := Real.log (π ^ 2 * hankelXi c (-(ctRprime ε c R)))
 
-/-- `v(L) = -û(ũ(ξ(L)))`, `ξ(L) = e^L/π²` (`ct:taper-harnack` (c)). -/
+/-- `v(L) = -û(ũ(ξ(L)))`, `ξ(L) = e^L/π²` (the taper Harnack bounds (c)). -/
 noncomputable def ctTaperV (ε c L : ℝ) : ℝ := -ctUhat ε c (ctUtildeXi c (Real.exp L / π ^ 2))
 
 /-- The taper in the band variable: `w̃_R(ξ(L)) = w_R(v(L))` for `0 < L ≤ Λ`, `1` for `L > Λ`, `0` for `L ≤ 0`. -/
@@ -133,7 +133,7 @@ lemma ctTaper_eq_of_pos (ε c R : ℝ) {L : ℝ} (hL : 0 < L) :
   unfold ctTaper ctTaperVbar
   rw [if_neg (not_le.2 hL), taper_min_eq]
 
-/-- **`TaperReg` for the concrete taper** (`ct:taper-harnack`): from the chart inputs. -/
+/-- **`TaperReg` for the concrete taper** (the taper Harnack bounds): from the chart inputs. -/
 theorem TaperChartInputs.reg (I : TaperChartInputs ε c R A) : TaperReg (ctTaper ε c R) A (taperKw A) := by
   have hr := I.profile.reg
   have hmem : ∀ L, 0 ≤ ctTaper ε c R L ∧ ctTaper ε c R L ≤ 1 := by
@@ -180,7 +180,7 @@ noncomputable def tapMsig (c a : ℝ) (j : ℕ) : ℝ := sigLip c (tentNode a (j
 
 /-- **The taper inputs of `ct:boas` Step 5** for `wt = ctTaper`, `sf = 𝔰_far(Δ(L))`, `Mp = tapMp`, `S = tapS`,
 `Msig = tapMsig`, `Kmp = (13/12)K₀` with `K₀ = taperK0 A`: the hypotheses `hlip`, `hSup` of `boas_freeze_field` and `hMp_bd`,
-`hS_bd` of `boas_pointwise_field` (`ct:taper-harnack`, `ct:sigma-prime`), from `TaperChartInputs`. -/
+`hS_bd` of `boas_pointwise_field` (the taper Harnack bounds, the Gaussian-step Lipschitz bound), from `TaperChartInputs`. -/
 theorem ctTaper_block_bounds {ε c R A a : ℝ} (hc : 1 < c) (ha : 0 < a) (I : TaperChartInputs ε c R A) :
     (∀ j, ∀ L ∈ tentQ a j, ∀ L0 ∈ tentQ a j,
       |ctTaper ε c R L * (1 - sFar c (c * (Real.exp L / π ^ 2))) * tent (tentNode a) j L -

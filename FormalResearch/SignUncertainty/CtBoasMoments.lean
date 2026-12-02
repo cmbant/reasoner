@@ -8,7 +8,7 @@ public import FormalResearch.SignUncertainty.CtBoasNeg
 public import FormalResearch.SignUncertainty.CtDyadicMoments
 
 /-!
-# `ct:boas`, `ct:Bj-pointwise` (f): the band moments in the variable `L`, from the top scale
+# `ct:boas`, the pointwise block bounds (f): the band moments in the variable `L`, from the top scale
 
 `constant_terms_lower.tex`, `ct:dyadic` (1) at the top scale `R_J`, in the form consumed by the field `e_moment` of `BoasInputs`
 and by the taper estimate `trunc_lo`: with `h = hankelHL c f` (`h(L) dL = dm(ξ)`, `ξ = e^L/π²`), `v'(L) = -ũ(ξ(L)) = K g(L)`
@@ -149,7 +149,7 @@ lemma hankelBootB1_mul_eq {c ε : ℝ} (hc : 0 < c) {f : ℝ → ℝ} (hf : IsHa
   · rw [indicator_of_notMem hL, indicator_of_notMem (fun h => hL (hmem.1 h))]
     simp
 
-/-- **Top-scale band moments in the variable `L`** (`ct:dyadic` (1) at `r = R_J`, in the form used by `ct:Bj-pointwise` (f) and the
+/-- **Top-scale band moments in the variable `L`** (`ct:dyadic` (1) at `r = R_J`, in the form used by the pointwise block bounds (f) and the
 taper estimate): for `c ≥ c₀`, a feasible `f` with `M[f] = 1` and `T < cξ(a₁)` there is `L_J > 0` with `e^{L_J} - 1 ≤ 5·10⁻⁴` and
 `v'(L_J) = R_J ∈ [b²c^{2/3}, b²c^{2/3} + 1]` (`b = 1/100`, a good radius) such that
 `∫_{0 < L ≤ L_J} v'|h| ≤ K c^{1/3}` and `∫_{L > L_J} |h| ≤ K c^{-1/3}`. -/

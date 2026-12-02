@@ -6,9 +6,9 @@ public import FormalResearch.SignUncertainty.CtBoasNeg
 public import FormalResearch.SignUncertainty.CtBoasAverage
 
 /-!
-# `ct:boas` Step 4 output: the frozen windowed Fejér bound `ct:P-lb` in the form used by Step 5
+# `ct:boas` Step 4 output: the frozen windowed Fejér bound `ct:fejer` in the form used by Step 5
 
-`constant_terms_lower.tex`, `ct:boas` Steps 3-4, `ct:P-lb`.  For a feasible `f` (`T`, mass `M`), a frozen centre
+`constant_terms_lower.tex`, `ct:boas` Steps 3-4, `ct:fejer`.  For a feasible `f` (`T`, mass `M`), a frozen centre
 `L₀ ≥ L_T` and the width `W = N/(c τ_j)`, `N² = 10⁶(1+L_j) log c`, the window integral
 `P(L₀) = ∫ G_W(L-L₀) h(L) (1 + 2cos(cτ₀ L + φ)) dL` (`τ₀ = m⁻¹(L₀)`) satisfies `P(L₀) ≥ -Pb` with the explicit
 `Pb = n M e^{-(L₀-L_T)²/(2W²)}/(√(2π)W) + 2M/(n√(2π)W) + 6nM c^{-20}(1+√(π/(2π²W²)))` (`hankel_frozen_P_lb`: the
@@ -25,7 +25,7 @@ namespace FormalResearch.SignUncertainty
 
 open FormalResearch.SignUncertainty.CtBoasWindow
 
-/-- The explicit bound `Pb` of `ct:P-lb`. -/
+/-- The explicit bound `Pb` of `ct:fejer`. -/
 noncomputable def hankelFrozenPb (c M W LT L0 : ℝ) (n : ℕ) : ℝ :=
   n * (M * (Real.exp (-(1 / (2 * W ^ 2)) * (L0 - LT) ^ 2) / (√(2 * π) * W))) +
     2 / n * (M / (√(2 * π) * W)) + 6 * n * M * ((c ^ 20)⁻¹ * (1 + √(π / (2 * π ^ 2 * W ^ 2))))
@@ -49,7 +49,7 @@ lemma integral_abs_gauss_mul_hankelHL_le {c ε : ℝ} (hc : 0 < c) {f : ℝ → 
     _ = hankelMass c f / (√(2 * π) * W) := by
         rw [integral_const_mul, integral_abs_hankelHL hc hf]; ring
 
-/-- **`ct:P-lb`** for the frozen kernel, from `hankel_P_lb_regime_of` and the negative-part bound. -/
+/-- **`ct:fejer`** for the frozen kernel, from `hankel_P_lb_regime_of` and the negative-part bound. -/
 theorem hankel_frozen_P_lb {c ε T : ℝ} (hc3 : 3 ≤ c)
     (hF1 : 156000000000 * Real.log c ^ 2 ≤ (c ^ (1 / 3 : ℝ)) ^ 3)
     (hF2 : 8320 * Real.log c ≤ c ^ (1 / 3 : ℝ))

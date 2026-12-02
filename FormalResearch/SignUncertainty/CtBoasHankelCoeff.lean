@@ -223,7 +223,7 @@ theorem integrable_hankel_window {c ε : ℝ} (hc : 0 < c) {f : ℝ → ℝ} (hf
     have h0 : 0 ≤ (1 / (2 * W ^ 2)) * (x - L0) ^ 2 := by positivity
     exact (Real.exp_le_one_iff.2 (by linarith)).trans_eq (by norm_num)
 
-/-- **`ct:boas` Step 4 + Fejér** (abstract assembly of `ct:P-lb`): for the Gaussian-windowed Hankel density
+/-- **`ct:boas` Step 4 + Fejér** (abstract assembly of `ct:fejer`): for the Gaussian-windowed Hankel density
 `g = G_W(· - L₀) h`, every `n ≥ 2` and phase `φ`,
 `∫ g (1 + 2cos(cτ₀ L + φ)) ≥ -n ∫ g₋ - (2/n) ∫|g| - 2 n ε`, where `ε` is the (`k = 2`) Region A/B bound of
 `hankel_gauss_coeff_bound`, valid uniformly for `k ≥ 2`. -/

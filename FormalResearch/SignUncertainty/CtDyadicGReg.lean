@@ -21,7 +21,7 @@ Both are derived here from the two inputs of `ct:dyadic` (1) at the single radiu
 * `CtCovCircle` is `(ct:cov)` on the circle `|ũ'| = R_J` (`ũ' = |ũ'|e^{i(π-2φ')}`, `Im ũ' ≥ 0`, so `Re √ũ' = |ũ'|^{1/2} sin φ'`),
   on the covered arc `sin φ' ≥ φ₀(R_J) = C₂ R_J^{-3/4} (log c)^{1/2}`:
   `|Ψ̃(ũ')| ≤ L_{♯♯} |e(ũ')| (Re √ũ')^{-1/2} |ũ'|^{-5/4} (sin φ')^{-1}`;
-* `CtHalfMoment` is the second inequality of `(ct:half)` at `R_J`: `∫_0^{R_J} v |Ψ̃(-v)| dv ≤ C c^{1/3}`.
+* `CtHalfMoment` is `(ct:half)` at `R_J`: `∫_0^{R_J} v |Ψ̃(-v)| dv ≤ C c^{1/3}`.
 
 Proved here (unconditional): the unfolding `|G_reg(Ae^{iy})| = 4 sin²y · A |Ψ̃| / e` (`ctGReg_norm_arc`), the reflection symmetry
 `‖G_reg(-w̄)‖ = ‖G_reg(w)‖` (from Schwarz reflection `hankelBoot_psi_conj`), the covered-arc bound `|G_reg| A ≤ 4L/A` and the

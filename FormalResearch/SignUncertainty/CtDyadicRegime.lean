@@ -121,7 +121,7 @@ lemma sigma_regime_reg {κ c a : ℝ} (hκ : 0 < κ) (hc : max 1 (84000 ^ 2 / κ
           nlinarith
   exact (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num : (2 : ℕ) ≠ 0)).1 hsqle
 
-/-- **`boas_s_classes` in the regime `c ≥ c₀(κ)`** (`ct:Bj-pointwise` (e)): for `c ≥ max (e⁷) (84000²/κ)`, `κ c^{-2/21} ≤ a ≤ 1`,
+/-- **`boas_s_classes` in the regime `c ≥ c₀(κ)`** (the pointwise block bounds (e)): for `c ≥ max (e⁷) (84000²/κ)`, `κ c^{-2/21} ≤ a ≤ 1`,
 `L_far = log(π² log c)` and a block with `L_j ≤ L_far + 2`, `s_j` is in one of the two classes; no regime hypothesis remains. -/
 theorem boas_s_classes_large {κ c a : ℝ} (hκ : 0 < κ) (hc : max (Real.exp 7) (max 1 (84000 ^ 2 / κ)) ≤ c)
     (ha : κ * c ^ (-(2 / 21) : ℝ) ≤ a) (ha1 : a ≤ 1) {j : ℕ}

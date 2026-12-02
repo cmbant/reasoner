@@ -4,19 +4,19 @@ public import Mathlib
 public import FormalResearch.SignUncertainty.CtBoasFarField
 
 /-!
-# `ct:sigma-prime`: the Lipschitz bound of the Gaussian step `𝔰_far(Δ(L))`
+# the Gaussian-step Lipschitz bound: the Lipschitz bound of the Gaussian step `𝔰_far(Δ(L))`
 
-`constant_terms_lower.tex`, proof of `ct:boas` Step 5 (e), `(ct:sigma-prime)`: `σ(L) = 1 - 𝔰_far(Δ(L))`, `Δ(L) = c e^L/π²`,
+`constant_terms_lower.tex`, proof of `ct:boas` Step 5 (e), `(the Gaussian-step Lipschitz bound)`: `σ(L) = 1 - 𝔰_far(Δ(L))`, `Δ(L) = c e^L/π²`,
 `∂_Lσ = -Δ 𝔰_far'(Δ)` with `𝔰_far' = G_{W_far}(· - Δ_far)`.  Derivative-free form used by `taper_hlip`
 (`CtDyadicTaper`, hypothesis `hσ`):
 
 * `sFar_eq_Iio`: `𝔰_far(Δ) = ∫_{y < Δ - D} G_W(y) dy`;
 * `sFar_sub_le`: `0 ≤ 𝔰_far(Δ) - 𝔰_far(Δ') ≤ g (Δ - Δ')` for `Δ' ≤ Δ` if `G_W ≤ g` on `[Δ' - D, Δ - D]`;
 * `sFar_lipschitz_log`: for `L, L₀ ≤ Rt`, `|𝔰_far(Δ(L)) - 𝔰_far(Δ(L₀))| ≤ sigLip c Rt |L - L₀|` with
-  `sigLip c Rt = Δ(Rt)·G_W(max(0, D - Δ(Rt)))` (the `Gaussian` factor `e^{-(Δ-Δ_far)²/(2W²)}` of `(ct:sigma-prime)` at the point of
+  `sigLip c Rt = Δ(Rt)·G_W(max(0, D - Δ(Rt)))` (the `Gaussian` factor `e^{-(Δ-Δ_far)²/(2W²)}` of `(the Gaussian-step Lipschitz bound)` at the point of
   `(-∞, Rt]` nearest to `Δ_far`, times `Δ(Rt)`).
 
-**Proved**, unconditional.  The bound of `s_j = sigLip·W_j` (`ct:sigma-prime`, the two cases of block position) is not done here.
+**Proved**, unconditional.  The bound of `s_j = sigLip·W_j` (the Gaussian-step Lipschitz bound, the two cases of block position) is not done here.
 -/
 
 @[expose] public section
@@ -82,7 +82,7 @@ lemma sigLip_nonneg {c : ℝ} (hc : 1 < c) (Rt : ℝ) : 0 ≤ sigLip c Rt := by
   have := gaussK_nonneg' (farW c) (max 0 (farD c - c * (Real.exp Rt / π ^ 2))) hW
   positivity
 
-/-- **`(ct:sigma-prime)` in Lipschitz form**: for `L, L₀ ≤ Rt`,
+/-- **`(the Gaussian-step Lipschitz bound)` in Lipschitz form**: for `L, L₀ ≤ Rt`,
 `|𝔰_far(Δ(L)) - 𝔰_far(Δ(L₀))| ≤ sigLip c Rt · |L - L₀|`. -/
 theorem sFar_lipschitz_log {c : ℝ} (hc : 1 < c) {Rt L L0 : ℝ} (hL : L ≤ Rt) (hL0 : L0 ≤ Rt) :
     |sFar c (c * (Real.exp L / π ^ 2)) - sFar c (c * (Real.exp L0 / π ^ 2))| ≤ sigLip c Rt * |L - L0| := by
