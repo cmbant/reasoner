@@ -32,7 +32,10 @@ namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 noncomputable def h8Integrand (a : ℝ) (Φ : ℝ × ℝ → ℝ) (N M j : ℕ) (b : ℂ) (p : ℝ × ℝ) : ℂ :=
   (Φ p : ℂ) * (h8K a N j p.1 b * h8K a N 0 p.2 b - h8K a N (j + M) p.1 b * h8K a N M p.2 b)
 
-/-- The Fourier form of the 8-point difference: `H^{(8,N,M)}_{Phi,j}(b) = -int Phi [K K - K K]`. -/
+/-- The Fourier form of the 8-point difference: `H^{(8,N,M)}_{Phi,j}(b) = -int Phi [K K - K K]`.
+This is taken as the definition here. Its identification with the shift form of `eq:L2`,
+`[(1 - S_L^N)(1 - S_R^N)(1 - S_L^M S_R^M) Phi](2ab^2 + j, 2ab^2)` (the paper's `Phi-hat = -Phi` step), is not
+proved in Lean. -/
 noncomputable def h8F (a : ℝ) (Φ : ℝ × ℝ → ℝ) (N M j : ℕ) (b : ℂ) : ℂ :=
   -(∫ p : ℝ × ℝ, h8Integrand a Φ N M j b p)
 
