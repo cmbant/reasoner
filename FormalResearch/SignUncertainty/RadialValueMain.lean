@@ -53,7 +53,7 @@ lemma radialA_tendsto {c : ℕ → ℝ} {f : ℕ → ℝ → ℝ} (hc : Tendsto 
     exact (Complex.continuous_ofReal.tendsto _).comp h1
   exact hco.mul (hK.mul hWp)
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 theorem radial_value_limit {ε : ℝ} (hε : ε = 1 ∨ ε = -1) {c : ℕ → ℝ} {f : ℕ → ℝ → ℝ} {M₀ : ℝ}
     (hc : Tendsto c atTop atTop) (hf : ∀ k, IsHankelEigenfn (c k) ε (f k))
     (hM : ∀ k, hankelMass (c k) (f k) ≤ M₀) {W : ℂ → ℂ}
