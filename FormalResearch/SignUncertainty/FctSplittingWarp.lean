@@ -116,7 +116,7 @@ theorem fctPhiWarp_eq_leftK (kind : StripKernelChoice) [KernelBandFacts kind] (h
   · rw [fctCauchy_shift_leftK kind hc hDh hDc hDb hF h1]
   · exfalso; linarith
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **`Φ^warp_c` is holomorphic on `{Re ζ > 0}`** (`fct:splitting` (2): the two branches glue across `Re ζ = 3/8`). -/
 theorem fctPhiWarp_differentiableOnK (kind : StripKernelChoice) [KernelBandFacts kind] (hc : 0 < c) (hDh : DifferentiableOn ℂ (fctDcompAtK kind K4 c α) strip)
     (hDc : ContinuousOn (fctDcompAtK kind K4 c α) closedStrip)
