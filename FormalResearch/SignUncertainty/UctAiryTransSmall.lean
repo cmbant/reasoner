@@ -832,7 +832,7 @@ theorem uct_airy_trans_loc : ∃ C : ℝ, 0 ≤ C ∧ ∀ δ : ℝ, 0 ≤ δ →
           exact mul_le_mul_of_nonneg_right (le_max_right _ _) hy0
 
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 800000 in
 /-- **`(uct:Fstar-vert)` of `uct:airy-trans` (3).** -/
 theorem uct_airy_trans_vert : ∃ C : ℝ, 0 ≤ C ∧ ∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 → ∀ x : ℝ, 0 < x → ∀ y : ℝ,
     ‖airyTwistedLaplaceC (uctFstarDelta δ) ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤
