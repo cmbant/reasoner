@@ -66,7 +66,7 @@ private lemma integral_exp_neg_Ioi_zero : ∫ s in Ioi (0 : ℝ), Real.exp (-s) 
   have hI := MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hint hlim
   simpa using hI
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **Uniform left-strip bound on `Φ_c`** (`0 ≤ Re ζ ≤ 5/16`):
 from `fctPhiC_left_edge_bound` on `Re ζ = 0`, `fctDescent_uncondK kind` on `Re ζ = 5/16`,
 and linear vertical-ray growth in `PhragmenLindelof.vertical_strip`. -/
@@ -286,7 +286,7 @@ theorem fctPhiHat_loglogK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 
 #guard_msgs (whitespace := lax) in
 #print axioms fctPhiHat_loglogK
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- The star case of `fctPhiC_left_strip_boundK` (the left-edge bound `fctPhiC_left_edge_bound` discharges the hypothesis). -/
 theorem fctPhiC_left_strip_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     ∃ c₀ M : ℝ, 0 ≤ M ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
@@ -294,7 +294,7 @@ theorem fctPhiC_left_strip_bound {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveSt
         ‖fctPhiC K4 ε c (fctWarpL1 h ε c) (fctWarpAlpha h ε c) ζ‖ ≤ M :=
   fctPhiC_left_strip_boundK .star hK4 h (fctPhiC_left_edge_bound hK4 h)
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **Unconditional `FctSplittingRestStmtK kind h`** (`fct:splitting` (2), `log log` growth on `S̄`) for the kernel `kind`
 (the left-edge bound is `fctPhiC_left_edge_boundK`). -/
 theorem fctSplittingRest_uncondK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
@@ -307,7 +307,7 @@ theorem fctSplitting_uncondK (kind : StripKernelChoice) [KernelBandFacts kind] {
     (h : FctWarpSolveStmtK kind K4) : FctSplittingStmtK kind (fctPhiHatK kind h) :=
   fctSplitting_of_restK kind hK4 (fctDescent_uncondK kind hK4 h) (fctSplittingRest_uncondK kind hK4 h)
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **Unconditional `FctSplittingRestStmt h`** (`fct:splitting` (2), `log log` growth on `S̄`), the star case of `fctSplittingRest_uncondK`. -/
 theorem fctSplittingRest_uncond {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) :
     FctSplittingRestStmt h :=
