@@ -362,7 +362,7 @@ theorem zetaB_injOn {A : ℝ} (hA : 0 < A) : Set.InjOn (zetaB A) quarterStrip :=
     rw [← Complex.cosh_add_sinh, ← Complex.cosh_add_sinh, hw, hc]
   obtain ⟨-, a1, a2⟩ := h₁
   obtain ⟨-, b1, b2⟩ := h₂
-  exact (eq_of_exp_pi_eq (by rw [abs_of_pos a1]; exact a2) (by rw [abs_of_pos b1]; exact b2) hexp
+  exact eq_of_exp_pi_eq (by rw [abs_of_pos a1]; exact a2) (by rw [abs_of_pos b1]; exact b2) hexp
 
 /-- `psi o zeta_{b_t} = id` on the quarter strip. -/
 theorem psiB_zetaB {A : ℝ} (hA : 0 < A) {b : ℂ} (hb : b ∈ quarterStrip) :
