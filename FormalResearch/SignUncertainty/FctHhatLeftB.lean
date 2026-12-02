@@ -152,8 +152,8 @@ lemma hhat_cut_err_le {c u q : ℝ} (hc : 16 ≤ c) (hq : 0 < q) (hu : q / 8 ≤
     _ = 2 * Q ^ 81 * c ^ (-(2 : ℝ)) := by rw [hcn, inv_pow]
 
 set_option maxHeartbeats 3200000 in
-/-- **The `ĥ` left piece in regime B** (see the module docstring). -/
-theorem hhatLeftB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) {τa q D w κ : ℝ} {Kρ : ℕ → ℝ}
+/-- **The sharp `ĥ` left piece in regime B** (`n = 7` IBPs): gives `C (c^{-9/5} + c^{-2} (1+u)^6)`. -/
+theorem hhatLeftB_sharp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) {τa q D w κ : ℝ} {Kρ : ℕ → ℝ}
     (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D) (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :
     ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp .ce K4 (-1) c α → c₀ ≤ c → hhatAdm h K4 c L1 α →
       |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) →
@@ -166,16 +166,16 @@ theorem hhatLeftB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) {τ
             (Complex.exp (Complex.I * ((c * (concretePhiTildeK .ce K4 (-1) c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
               hhatMacAmp K4 c L1 α τ)).re -
           Real.sqrt π * ((c * (L - ctTheta1 (-1) / c)) ^ (-(1 / 2 : ℝ)) * Real.exp (-(L - ctTheta1 (-1) / c)))| ≤
-        C * (c ^ (-(8 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + (L - ctTheta1 (-1) / c)) ^ 6) := by
+        C * (c ^ (-(9 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + (L - ctTheta1 (-1) / c)) ^ 6) := by
   obtain ⟨M, cF, hM0, hcF1, hFexp⟩ := hhatF_second_order hK4 h
   obtain ⟨Cp, c0p, hCp0, hc0p, hpt0⟩ := hhatEnd_pointwise hM0
-  obtain ⟨A6, hA60, hsym⟩ := hhatModelAmp_symbol 6
+  obtain ⟨A7, hA70, hsym⟩ := hhatModelAmp_symbol 7
   obtain ⟨Ch, hCh0, hhalf⟩ := hhatModel_halfline
-  obtain ⟨Aa, ca, hAa0, hca16, hAmpF⟩ := hhatEdgeAmpFamily hK4 h 6
+  obtain ⟨Aa, ca, hAa0, hca16, hAmpF⟩ := hhatEdgeAmpFamily hK4 h 7
   set E : ℂ := Complex.exp (-(Complex.I * ((π / 4 : ℝ) : ℂ))) with hE
   have hunit : ‖E‖ = 1 := by rw [hE, Complex.norm_exp]; simp
   -- the amplitude family
-  have hamp : EdgeAmpFamily .ce 6 (hhatAdm h) (fun K4' c L1 α τ => E * hhatMacAmp K4' c L1 α τ) := by
+  have hamp : EdgeAmpFamily .ce 7 (hhatAdm h) (fun K4' c L1 α τ => E * hhatMacAmp K4' c L1 α τ) := by
     refine ⟨Aa, ca, hAa0, hca16, fun {K4' c L1 α} hadm h1 h2 h3 h4 h5 h6 => ?_⟩
     obtain ⟨hcd, hbd⟩ := hAmpF hadm h1 h2 h3 h4 h5 h6
     refine ⟨contDiffOn_const.mul hcd, fun k hk τ hτ => ?_⟩
@@ -185,15 +185,15 @@ theorem hhatLeftB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) {τ
     exact hbd k hk τ hτ
   -- the model
   set Gm : ℝ → ℝ → ℝ → ℝ → ℝ → ℂ := fun _ c _ _ => hhatModelAmp c (hhatBF h M c + hhatBS) (c ^ (-(1 / 2 : ℝ))) with hGm
-  set AG : ℝ := A6 * (1 + M + |hhatBS|) with hAG
+  set AG : ℝ := A7 * (1 + M + |hhatBS|) with hAG
   have hAG0 : 0 ≤ AG := by rw [hAG]; positivity
   have hbb : ∀ c : ℝ, 1 + |hhatBF h M c + hhatBS| ≤ 1 + M + |hhatBS| := fun c => by
     have h1 := abs_add_le (hhatBF h M c) hhatBS
     have h2 := hhatBF_abs_le h (c := c) hM0
     linarith only [h1, h2]
   have hGsym : ∃ cG : ℝ, ∀ {K4' c L1 α : ℝ}, hhatAdm h K4' c L1 α → cG ≤ c →
-      ContDiffOn ℝ (6 : ℕ) (Gm K4' c L1 α) (Ioi 0) ∧
-      ∀ k ≤ 6, ∀ τ : ℝ, 0 < τ → ‖iteratedDeriv k (Gm K4' c L1 α) τ‖ ≤
+      ContDiffOn ℝ (7 : ℕ) (Gm K4' c L1 α) (Ioi 0) ∧
+      ∀ k ≤ 7, ∀ τ : ℝ, 0 < τ → ‖iteratedDeriv k (Gm K4' c L1 α) τ‖ ≤
         AG * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := by
     refine ⟨16, fun {K4' c L1 α} _ hc => ?_⟩
     obtain ⟨hr0, _, hr4, hcr, _⟩ := hhat_rho_facts hc
@@ -203,8 +203,8 @@ theorem hhatLeftB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) {τ
     have hE0 : 0 ≤ edgeW τ ^ (-(k : ℤ)) := zpow_nonneg (edgeW_pos hτ.ne').le _
     have hP : 0 ≤ τ ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hτ.le _
     have hQ : 0 ≤ (1 + τ) ^ (-2 : ℤ) := zpow_nonneg (by linarith) _
-    have e1 : A6 * (1 + |hhatBF h M c + hhatBS|) ≤ AG := by
-      rw [hAG]; exact mul_le_mul_of_nonneg_left (hbb c) hA60
+    have e1 : A7 * (1 + |hhatBF h M c + hhatBS|) ≤ AG := by
+      rw [hAG]; exact mul_le_mul_of_nonneg_left (hbb c) hA70
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right e1 hE0) hP) hQ
   -- the endpoint expansion
   have hpt : ∃ Ce ce : ℝ, 0 ≤ Ce ∧ 64 ≤ ce ∧ ∀ {ε c L1 α L : ℝ}, hhatAdm h K4 c L1 α → ε = -1 → ce ≤ c →
@@ -283,7 +283,8 @@ theorem hhatLeftB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) {τ
     calc Cp * ((1 + K4) * τ ^ 3 + c * τ ^ 5 + c ^ 3 * τ ^ 9 + τ / c + c ^ (-(1 / 4 : ℝ)) * τ ^ 2)
         ≤ Cp * ((K4 + 2) * (c * τ ^ 3 + τ ^ 2 + τ / c)) := mul_le_mul_of_nonneg_left hX hCp0
       _ = Cp * (K4 + 2) * (c * τ ^ 3 + τ ^ 2 + τ / c) := by ring
-  obtain ⟨Cl, c₀', hCl0, hc₀', H⟩ := leftPiece_gen .ce (fun K4' c L1 α τ => E * hhatMacAmp K4' c L1 α τ) (hhatAdm h) hamp Gm hAG0 hGsym
+  obtain ⟨Cl, c₀', hCl0, hc₀', H⟩ := leftPiece_gen_n .ce 7 (by norm_num) (by norm_num)
+    (fun K4' c L1 α τ => E * hhatMacAmp K4' c L1 α τ) (hhatAdm h) hamp Gm hAG0 hGsym
     (K4 := K4) (τa := τa) (q := q) (D := D) (w := w) (κ := κ) (Kρ := Kρ) (fun ε => ε = -1) hpt hK4 hτa hq hD hw hw8 hκ hKρ
   set Kb : ℝ := 1 + M + |hhatBS| with hKb
   have hKb1 : 1 ≤ Kb := by rw [hKb]; linarith only [hM0, abs_nonneg hhatBS]
@@ -333,8 +334,11 @@ theorem hhatLeftB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) {τ
   set Jg := ∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) * (E * hhatMacAmp K4 c L1 α τ) *
         Complex.exp (Complex.I * ((c * (concretePhiTildeK .ce K4 (-1) c τ (L1, α) + (L - L1) * τ) : ℝ) : ℂ)) with hJg
   set N := ∫ τ in Ioi (0 : ℝ), hhatModelAmp c b (c ^ (-(1 / 2 : ℝ))) τ * Complex.exp (Complex.I * (((c * u) * τ : ℝ) : ℂ)) with hN
-  have hcl' : ‖Jg - N‖ ≤ Cl * c ^ (-(8 / 5 : ℝ)) := by rw [← hNeq]; exact hcl
-  have b1 : |Jg.re - N.re| ≤ Cl * c ^ (-(8 / 5 : ℝ)) := by
+  have hcl' : ‖Jg - N‖ ≤ Cl * c ^ (-(9 / 5 : ℝ)) := by
+    rw [← hNeq]
+    rw [show -(((7 + 2 : ℕ) : ℝ) / 5) = -(9 / 5 : ℝ) by norm_num] at hcl
+    exact hcl
+  have b1 : |Jg.re - N.re| ≤ Cl * c ^ (-(9 / 5 : ℝ)) := by
     have := Complex.abs_re_le_norm (Jg - N)
     rw [Complex.sub_re] at this
     exact this.trans hcl'
@@ -430,14 +434,39 @@ theorem hhatLeftB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) {τ
           mul_le_mul_of_nonneg_left (this.trans hRn) (by norm_num)
       _ = C3 * X2 := by rw [hC3]; ring
   -- assemble
-  have hA0 : 0 ≤ c ^ (-(8 / 5 : ℝ)) := Real.rpow_nonneg hc0.le _
+  have hA0 : 0 ≤ c ^ (-(9 / 5 : ℝ)) := Real.rpow_nonneg hc0.le _
   have htri : |Jg.re - Real.sqrt π * ((c * u) ^ (-(1 / 2 : ℝ)) * Real.exp (-u))| ≤
-      Cl * c ^ (-(8 / 5 : ℝ)) + C2 * X2 + C3 * X2 := by
+      Cl * c ^ (-(9 / 5 : ℝ)) + C2 * X2 + C3 * X2 := by
     have := abs_sub_le Jg.re N.re (Real.sqrt π * ((c * u) ^ (-(1 / 2 : ℝ)) * Real.exp (-u)))
     have h2 := abs_sub_le N.re (1 / 2 * (L0 + R).re) (Real.sqrt π * ((c * u) ^ (-(1 / 2 : ℝ)) * Real.exp (-u)))
     linarith only [this, h2, b1, b2, b3]
   refine htri.trans ?_
   nlinarith only [mul_nonneg hC20 hA0, mul_nonneg hC30 hA0, mul_nonneg hCl0 hX20]
+
+/-- info: 'FormalResearch.SignUncertainty.hhatLeftB_sharp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hhatLeftB_sharp
+
+/-- **The `ĥ` left piece in regime B** (see the module docstring). -/
+theorem hhatLeftB {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) {τa q D w κ : ℝ} {Kρ : ℕ → ℝ}
+    (hτa : 0 < τa) (hq : 0 < q) (hD : 0 ≤ D) (hw : 0 < w) (hw8 : w ≤ 1 / 8) (hκ : κ ≤ 1 / 8) (hKρ : ∀ j, 0 ≤ Kρ j) :
+    ∃ C c₀ : ℝ, 0 ≤ C ∧ 64 ≤ c₀ ∧ ∀ {c α L L1 s : ℝ} {ρ : ℝ → ℝ}, Zp .ce K4 (-1) c α → c₀ ≤ c → hhatAdm h K4 c L1 α →
+      |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) → τa ≤ s → ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) →
+      (∀ τ, |τ - s| ≤ w * s → ρ τ = 1) → (∀ τ, κ * s < |τ - s| → ρ τ = 0) →
+      (∀ j τ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) →
+      (∀ t : ℝ, 0 < t → t ≤ s → q * (s - t) / s / 4 ≤ L - farRK .ce K4 (-1) c α t) → q / 4 ≤ L →
+      (∀ t : ℝ, 0 < t → t ≤ s → |farRK .ce K4 (-1) c α t| ≤ Real.log (1 + π * s / 2) + D) →
+      q / 8 ≤ L - ctTheta1 (-1) / c ∧
+      |(∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) *
+            (Complex.exp (Complex.I * ((c * (concretePhiTildeK .ce K4 (-1) c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
+              hhatMacAmp K4 c L1 α τ)).re -
+          Real.sqrt π * ((c * (L - ctTheta1 (-1) / c)) ^ (-(1 / 2 : ℝ)) * Real.exp (-(L - ctTheta1 (-1) / c)))| ≤
+        C * (c ^ (-(8 / 5 : ℝ)) + c ^ (-(2 : ℝ)) * (1 + (L - ctTheta1 (-1) / c)) ^ 6) := by
+  obtain ⟨C, c₀, hC0, hc₀, H⟩ := hhatLeftB_sharp hK4 h hτa hq hD hw hw8 hκ hKρ
+  refine ⟨C, c₀, hC0, hc₀, fun hZ hc hadm hL1 hs hρcd hρ01 h1 h0 hρb hgap hLq hRabs => ?_⟩
+  obtain ⟨hu, hb⟩ := H hZ hc hadm hL1 hs hρcd hρ01 h1 h0 hρb hgap hLq hRabs
+  refine ⟨hu, hb.trans (mul_le_mul_of_nonneg_left (add_le_add ?_ le_rfl) hC0)⟩
+  exact Real.rpow_le_rpow_of_exponent_le (by linarith only [hc₀, hc]) (by norm_num)
 
 /-- info: 'FormalResearch.SignUncertainty.hhatLeftB' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
