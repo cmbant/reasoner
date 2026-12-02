@@ -21,6 +21,16 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPAsmI2
 open UpperA5FPGfin UpperA5HatAssembly UpperA5FPGfinLoc UpperA5FPI2X UpperA5FPPhiCalc UpperA5FPPhiData UpperA5FPChartX
   UpperDesign FormalResearch.ModularBootstrap.Upper.Ramped
 
+theorem phi_cd {F G : ℝ → ℝ} {s ε a : ℝ} (hs : 0 < s)
+    (hG : ∀ t, -ε < t → 0 < G t ∧ langerTau (G t) = t ∧ 0 < deriv langerTau (G t) ∧
+      HasDerivAt G (deriv langerTau (G t))⁻¹ t)
+    (hsa : s * a ≤ ε) (hFc : ContDiffOn ℝ 1 F (Ioi 0)) : ContDiffOn ℝ 1 (phiOf F G s) (Ioi (-a)) := by
+  refine (phiOf_contDiffOn (G := G) (ε := ε) (fun t ht => (hG t ht).1) (fun t ht => (hG t ht).2.2.2) hFc).mono ?_
+  intro w hw
+  have : -a < w := hw
+  show -ε < s * w
+  nlinarith only [this, hsa, hs]
+
 theorem i2_reduce {F G V e : ℝ → ℝ} {s ε a lo hi W F0 F1 m M2 e0 d1 : ℝ}
     (hs : 0 < s) (hm : 0 < m)
     (hG : ∀ t, -ε < t → 0 < G t ∧ langerTau (G t) = t ∧ 0 < deriv langerTau (G t) ∧
@@ -52,12 +62,7 @@ theorem i2_reduce {F G V e : ℝ → ℝ} {s ε a lo hi W F0 F1 m M2 e0 d1 : ℝ
     have hF : HasDerivAt F (deriv F (G (s * w))) (G (s * w)) :=
       ((hFc.differentiableOn (by norm_num)) _ hpos).differentiableAt (isOpen_Ioi.mem_nhds hpos) |>.hasDerivAt
     exact phi_pointwise hs hm hGd hpos (hτm w hw) (hM2 w hw) hF (hF0 w hw) (hF1 w hw)
-  have hΦcd : ContDiffOn ℝ 1 (phiOf F G s) (Ioi (-a)) := by
-    refine (phiOf_contDiffOn (G := G) (ε := ε) (fun t ht => (hG t ht).1) (fun t ht => (hG t ht).2.2.2) hFc).mono ?_
-    intro w hw
-    have : -a < w := hw
-    show -ε < s * w
-    nlinarith only [this, hsa, hs]
+  have hΦcd : ContDiffOn ℝ 1 (phiOf F G s) (Ioi (-a)) := phi_cd hs hG hsa hFc
   have hvcd : ContDiffOn ℝ 1 v (Ioi (-a)) :=
     ((contDiff_id.add (he.of_le (by norm_num))).contDiffOn)
   have hed : ∀ w : ℝ, HasDerivAt e (deriv e w) w := fun w =>
