@@ -1,16 +1,16 @@
 module
 
-public import FormalResearch.ModularBootstrap.Spin.SpinS4Assembly
+public import FormalResearch.ModularBootstrap.Spin.SpinS2xS24
+public import FormalResearch.ModularBootstrap.Spin.SpinS1
+public import FormalResearch.ModularBootstrap.Spin.SpinS4Statements
 
 /-!
-# SPIN-Z: bistrip-continuation helpers for the lattice wider cone
+# SPIN-S4 / SPIN-Z: wider-cone continuation helpers
 
-Public copies (names unchanged, in namespace `SpinZ`) of the `private` helper lemmas of
-`SpinS4Assembly` that `SpinZWider` needs: the separately-holomorphic identity theorem on
-`spinStrip (1/2)^2`, the principal-square-root lemmas, the strip membership of the wider-cone
-coordinates `b = sqrt(2 t)/(2 sqrt a)`, agreement of `spinEvalWider` with `spinEvalT` on the quadrant,
-and the complex Laguerre functions `lagPsiC`.  They are copied rather than exposed so that
-`SpinS4Assembly` and its dependents are not rebuilt.
+Leaf module (imported by `SpinS4Assembly` and `SpinZWiderEval`): the separately-holomorphic identity
+theorem on `spinStrip (1/2)^2`, the principal-square-root lemmas, the strip membership of the
+wider-cone coordinates `b = sqrt(2 t)/(2 sqrt a)`, agreement of `spinEvalWider` with `spinEvalT` on
+the quadrant, and the complex Laguerre functions `lagPsiC`.
 -/
 
 @[expose] public section
@@ -18,7 +18,7 @@ and the complex Laguerre functions `lagPsiC`.  They are copied rather than expos
 open Real MeasureTheory Filter Topology Set
 open scoped Real ENNReal
 
-namespace FormalResearch.ModularBootstrap.Spin.SpinZ
+namespace FormalResearch.ModularBootstrap.Spin
 
 open FormalResearch.ModularBootstrap
 open FormalResearch.ModularBootstrap.Crossing
@@ -26,7 +26,6 @@ open FormalResearch.ModularBootstrap.LP
 open FormalResearch.ModularBootstrap.Duality
 open FormalResearch.ModularBootstrap.FixedWeight
 open FormalResearch.Special
-open FormalResearch.ModularBootstrap.Spin
 
 lemma spinStrip_isOpen (θ : ℝ) : IsOpen (spinStrip θ) := by
   unfold spinStrip
@@ -184,3 +183,5 @@ lemma lagPsiC_ofReal (w : ℝ) (k : ℕ) (t : ℝ) :
     rw [h4, Polynomial.eval_map, Polynomial.eval₂_hom]
     rfl
   rw [hexp, hpoly, Complex.ofReal_mul]
+
+end FormalResearch.ModularBootstrap.Spin

@@ -1,6 +1,6 @@
 module
 
-public import FormalResearch.ModularBootstrap.Spin.SpinZWiderHelpers
+public import FormalResearch.ModularBootstrap.Spin.SpinWiderHelpers
 public import FormalResearch.ModularBootstrap.Spin.SpinZHMajHolo
 public import FormalResearch.ModularBootstrap.Spin.SpinD2SDQuad
 

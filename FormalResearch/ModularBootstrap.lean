@@ -1112,7 +1112,11 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZP4Identities
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipZero
 public import FormalResearch.ModularBootstrap.Spin.SpinZWider
 public import FormalResearch.ModularBootstrap.Spin.SpinZWiderEval
-public import FormalResearch.ModularBootstrap.Spin.SpinZWiderHelpers
+public import FormalResearch.ModularBootstrap.Spin.SpinWiderHelpers
+public import FormalResearch.ModularBootstrap.Spin.SpinZAuxTangent
+public import FormalResearch.ModularBootstrap.Spin.SpinZAuxPoisson
+public import FormalResearch.ModularBootstrap.Spin.SpinZAuxIntegrable
+public import FormalResearch.ModularBootstrap.Spin.SpinZAuxMargin
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
