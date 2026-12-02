@@ -844,6 +844,7 @@ public import FormalResearch.SignUncertainty.FctCeNeghFar
 public import FormalResearch.SignUncertainty.FctCeAssemblyLift
 public import FormalResearch.SignUncertainty.FctCeAssemblyAdmiss
 public import FormalResearch.SignUncertainty.FctCeAssemblyBands
+public import FormalResearch.SignUncertainty.FctCeNeghMac
 public import FormalResearch.SignUncertainty.FctCeAssemblyOrigin
 public import FormalResearch.SignUncertainty.FctCeAssemblyMain
 public import FormalResearch.SignUncertainty.FctCeAssemblySplit
