@@ -135,8 +135,11 @@ theorem spin_swap_symmetrize {a τ : ℝ} (μ : Measure (ℝ × ℝ))
     ring
 
 /-- **INT-7 (`int:cont-spin`), swap-invariant integer half.**  For all large `c` (with `n = c - 1`,
-`a = n/12`) there is a gap `τ` with `n/Λ_V + A_opt n^{1/3} - C₄ log n ≤ a + τ`, and a
-swap-invariant integer-counting crossing spectrum on the Liouville quadrant with gap `τ`. -/
+`a = n/12`) there is a gap `τ` with `n/Λ_V + A_opt n^{1/3} - C₄ log n ≤ a + τ` (the constants of
+`int_cont_spin`), and a swap-invariant integer-counting crossing spectrum on the Liouville quadrant
+with gap `τ`. Differences from the TeX: the gap is existential, and the swap spectrum is built from the
+source-one-half construction (`κ = 1/2`) symmetrised by `spin_swap_symmetrize`; no equality of the
+swap-invariant and unrestricted optima is asserted. -/
 theorem int_cont_spin_swap :
     ∃ C₄ c₄ : ℝ, ∀ c : ℝ, c₄ ≤ c → ∃ τ : ℝ,
       (c - 1) / lambdaV + Aopt * (c - 1) ^ ((1 : ℝ) / 3) - C₄ * Real.log (c - 1) ≤

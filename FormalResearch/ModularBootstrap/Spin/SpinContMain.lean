@@ -240,13 +240,24 @@ theorem spin_int_lower :
   obtain ⟨c₄, hc₄⟩ := Filter.eventually_atTop.1 hev
   exact ⟨Cm + 2, c₄, fun c hc => hc₄ c hc⟩
 
-/-- **INT-7 (`int:cont-spin`).**  For all large `c`, with `n = c - 1` and `a = n/12`:
+/-- **INT-7 (`int:cont-spin`), integer half (`integrality_spin.tex`, Theorem INT-7).**
+For all large `c`, with `n = c - 1` and `a = n/12`, there are constants `C₄, C_p, c₄` (not effective,
+as in the TeX; `C₄ = C₋ + 2` with `C₋` from `s4:S4`) such that:
 (i) the integer optimal gap is at least `n/Λ_V + A_opt n^{1/3} - C₄ log n`;
 (ii) the integer optimum is attained by an integer-counting crossing spectrum on the Liouville
 quadrant (`int_obstr_b`);
 (iii) `Δ^{L,Z}_best ≤ Δ^{L,R}_best`;
-(iv) `Δ^{L,R}_best ≤ n/Λ_V + A_opt n^{1/3} + c₀* + c₁ n^{-1/3} + d₂ n^{-2/3} + C_p n^{-1} log n`,
-the spinless five-term upper bound (`sd:SD` and `five_term_upper_vir_uncond`). -/
+(iv) `Δ^{L,R}_best ≤ n/Λ_V + A_opt n^{1/3} + c₀* + c₁ n^{-1/3} + d₂ n^{-2/3} + C_p n^{-1} log n`.
+Scope: the statement of Theorem INT-7 for `c ≥ c₄`, with the swap-invariant lower bound in
+`int_cont_spin_swap` (`Spin/SpinContSwap`).
+Differences from the TeX: (a) `Δ^{L,R}_best` is `a + spinCertifiedThr`, the certified real optimum,
+identified in the upper step by the comparison of `sd:SD` (`spinDSD`) with the spinless threshold,
+which is the only direction used; (b) the `O(c'^{-1/3})` remainder is written as the explicit
+five-term terms `c₁ n^{-1/3} + d₂ n^{-2/3} + C_p n^{-1} log n` of `five_term_upper_vir_uncond`;
+(c) the swap clause gives a swap-invariant integer spectrum with the same gap `τ` (an existential
+gap), not the swap-invariant supremum, whose equality with the unrestricted optimum is not asserted
+in the TeX either; (d) `cos2d_repair` enters only in its existence form, which is all the proof uses.
+The proof uses only master results and the INT-7 construction; no hypothesis is assumed. -/
 theorem int_cont_spin :
     ∃ C₄ Cp c₄ : ℝ, ∀ c : ℝ, c₄ ≤ c →
       ((c - 1) / lambdaV + Aopt * (c - 1) ^ ((1 : ℝ) / 3) - C₄ * Real.log (c - 1) ≤
