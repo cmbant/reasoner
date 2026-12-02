@@ -25,7 +25,7 @@ Quot.sound]`.
 
 FIVE-U is done (`five_term_upper_vir_uncond`, `spinless_expansion`; section 2.2), and so is the Hermite-Biehler (HB) path for
 `CommonSource` and finite mixtures: PM-S0 (atomic scope), PM-3A, PM-3R, INT-2HB, HB1 and `int:hb-integer` (sections 2.1 and 7).
-Still open on that path: the exact first atom `b = c_0^*` of `sr:single-level` (FIVE-W), non-atomic dominated `lambda` (the TeX proof of PM-S0 already covers any finite signed measure; Lean's `ShiftSource` is finite-indexed, so the source integration interface must be generalised once to a finite signed measure, keeping finite sums as instances; a weak atomic approximation can lose the exact vanishing moments, so it is not a transfer theorem), the mixture forms of the `D_2` lower bound (`genlower_two_src` is proved for `CommonSource`) and of the positive-mass clause of `pmix:rigidity`(b) at `m_0 = 2`, and the original-chart vague limit for mixtures.
+Still open on that path: the exact first atom `b = c_0^*` of `sr:single-level` (FIVE-W), non-atomic dominated `lambda` (the TeX proof of PM-S0 already covers any finite signed measure; Lean's `ShiftSource` is finite-indexed, so the source integration interface must be generalised once to a finite signed measure, keeping finite sums as instances; a weak atomic approximation can lose the exact vanishing moments, so it is not a transfer theorem), the exclusion above `A_2^*(A_1)` and the vague limit of the two-level clause (4) for mixtures (the mixture `D_2` lower bound and the positive-mass clause of `pmix:rigidity`(b) at `m_0 = 2` are proved, `Mixtures/MixtureClarkTransport`), and the original-chart vague limit for mixtures.
 Paragraphs marked *proposal* come from external reviews (2026-12-01, 2026-12-02); each was checked against the source as stated (the
 second against the TeX and the Lean source, no build), none is a decision, and its "Check" sentence names what is still unverified.
 
@@ -59,9 +59,9 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window` (rebased chart for the first two); (5) `pmix_main_5_threshold`,
    `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`;
    Corollary PM-S for finitely atomic `lambda` through `CommonSource.ofCriterion`, `pmix_dominated_*`. Not assembled, and missing
-   from the Lean inputs: clause (4) (two-level Clark boundary; the mixture `D_2` lower bound needs a mixture form of
-   `genlower_two_src` and of `src_hb_attained`, with the rebase transport at the original charge as in `ftlfw_hb_mixture`, expected short,
-   not checked); the mixture forms of the attainment of `B_n` by measures with the infinite-order LP limit, of the vague limit
+   from the Lean inputs: clause (4) is partly done in `Mixtures/MixtureClarkTransport.lean` (`pmix_main_4`: `genlower_two_mixture`, the `D_2` bound uniform on
+   compact `J` at the original charge, and `mix_two_level_positive_mass`, positive mass at `t_1` below `A_2^*`, both by the rebase transport
+   of `ftlfw_hb_mixture`); its exclusion above `A_2^*` at bounded offsets and its vague limit to `mu_alpha` are not formalised for mixtures; the mixture forms of the attainment of `B_n` by measures with the infinite-order LP limit, of the vague limit
    `sum_j omega_j delta_{z_j}` at `tau_n >= B_n - o(n^{1/3})`, and of the exact clusters `dsl:hb-clusters` (in (5)); the weak extremal
    `g_*` and its support statement in (2); the log first-cluster asymptotic `pmix:D1`, the single-atom statement and the no-escape
    clause in (3) (the window asymptotic is the only first-cluster form); the composition of the rebased-chart vague limit with the original
@@ -70,21 +70,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    threshold with a test nonnegative at the prescribed sites (the identification with `B_n` is not stated), and the offset bound excludes
    vacuum slack `C_vac > 0` (`ftlfw_hb_commonSource_slack` exists for `CommonSource`, not for mixtures).
 
-3. **INT-7 `int:cont-spin` (M).** *Proposal (d).* The proof in `integrality_spin.tex` (lines 189-195) gets its reserve floor from the explicit floor
-   `32 (M_k+1)^{13/2}` of `int:cheb2d-explicit` (Lean `cheb2d_explicit`, proved), shown uniformly in the shells. The filtered `int:cheb2d`
-   is named only as the alternative "for large `a`" (line 195) and in the result's internal proof list, so it is plausibly off the
-   critical path. Every other prerequisite is on `master`: `spin_axis_trace`, `cos2d_repair`, `dslReserve`, `spinDM`, `spinDSD`,
-   `shell_inv` and `shell_inv_agg`, `int_obstr_b`, `five_term_upper_vir_uncond`. The six drafts
-   `wip/int7-spincont/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean.wip` on branch `wip-int7-spincont` exist (5.3k lines, 308 KB, no
-   `sorry`, `admit`, `axiom` or `native_decide` by grep); `spinShellSetup_aggStep` in the last takes the asymptotic bound as a
-   hypothesis, which `spinCont_shell_asymp` (in `SpinContAsymp`) states and proves. They were never compiled in the tree. Next step: import them
-   in dependency order into `Spin/`, build, then write the assembly file (`SpinContMain.lean`: `shell_inv_agg`, the swap-invariant
-   halving, `five_term_upper_vir_uncond` with `spinDSD`, `int_obstr_b`). Verified 2026-12-02: `cheb2d_explicit` (`Spin/SpinCheb2D`) concludes the full `IntegerMomentMatching2D` (finite family of points in `[-1,1]^2`,
-   integer weights `>= 1`, all moments through bi-degree `(M,M)`) from integer total mass and `W_0 >= 32 N^6 sqrt N`; the TeX proves that floor
-   uniformly in the shells, so the filtered-floor branch (the sentence "dominates the filtered floor" and "or, for large `a`") was
-   redundant. QIprojects branch `agents/p2-review-fixes` deletes both and cites `int:cheb2d-explicit` in the INT-7 dependency
-   annotation and the supplement overview. `int:cheb2d` stays: the TeX proof of `int:cheb2d-explicit` reuses its construction, not its floor
-   (Lean proves the explicit one directly; the filtered `int:cheb2d` is not formalised and is not needed).
+3. **INT-7 `int:cont-spin` (done; Lean `Spin/SpinContMain`, `Spin/SpinContSwap`).** The statement is proved, with the integer lower bound, attainment, the integer-real comparison and the five-term upper chain unconditional (`int_cont_spin`, constants `C_4 = C_- + 2` from `s4:S4`), and the swap-invariant lower bound (`int_cont_spin_swap`). Construction: `shell_inv_agg` on `spinShellSetup` with the aggregated step `spinShellSetup_aggStep` (the six draft modules `Spin/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean`, compiled and guarded; the asymptotic hypothesis is discharged by `spinCont_shell_asymp`); `spin_int_measure` (`Spin/SpinContMeasure`) gives an integer-counting measure in the `t`-plane, supported in `staircaseT`, with the crossing identity; `isIntegerCounting_tsum_atoms` (`Spin/SpinContIntSum`) makes the countable sum integer counting; `spin_swap_symmetrize` (`Spin/SpinContSwap`) gives the swap clause from the source-one-half construction (`kappa = 1/2`). The only cos2d input is the existence form of `cos2d_repair`, which is all the proof uses; the operator form stays unstated.
 4. **General weight: `pmix:liminf`, then FIVE-W (L to XL).** *In progress (mesoscopic-circle route, proposal (a)):* `GeneralWeight/` on `master` has A1 `nearThreshold_psiTilde_c1`,
    `generalWeight_nodes_lower` and A3 `mesoscopic_good_circle` (proved, any `FixedWeightProblem`), and the assembly A9
    `generalWeight_T_weak_c0_lower_of_inputs` / `pmix_liminf_of_mesoscopic_inputs` under three named inputs: `LowerChart (c0StarOf ...)` (A2,
@@ -160,15 +146,15 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   the proved contracts E0-E10 and assemblies A1-A5 at one common parameter (`UpperFinalUncond.upperAssemblyConclusion` instantiates `UpperMainInputs`). `spinless_expansion` combines them
   (Lean's `c` is the paper's `c'`; the `c`-centred form, `c = c' + 1`, is `UpperFiveTermPhysical.spinless_expansion_physical`). Nothing at general `(w,Q)`.
 - *Spin (headline 1):* SPIN-F complete (`spinS3` unconditional); seven `sd:*` labels done; `sd:spinmoment` (Theorem SD-AG since QIprojects PR 316) partial: its `k = 2` moment clause is SPIN-M; `sd:R` partial (the Airy law of the dimension marginals and its concentration clause with the rates at the Liouville optimum, `Spin/SpinDRConc*`; the `sr:cor` consequences and the near-optimality premise for general cones are not formalised);
-  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z) not started;
+  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z): runs 1-2 done (`SpinZEnclosures`, conditional sandwich `isl_main_of_lower`, `isl_main_Abar_of_lower`, `isl_finite_a_of_lower`, `P_4` identities; lower bound not proved);
   integrality: INT-T tools including `int:repair` and `int:sonine` at integer weights (`hankel_repair`, `hankelSonine_inv`), INT-4 at
   `(H_w)`, `int:atom` unconditional.
 - *Mixtures (headline 4):* PM-0, PM-1, PM-2 to stated scopes (partial), PM-4 done at every fixed charge in range; `pmix:o1` two-sided for every common source (`pmix_o1_common`) with the component comparison (`pmix_o1_component_comparison_unconditional`); PM-2 consumer ports and `pmix:rigidity` (a), and (b) at zero offset (`src_sigma_unconditional`, `src_two_level_exclusion`, `src_theorem_two_six`); `pmix:liminf` conditional on component `c_0^*` lower bounds (`pmix_liminf_of_component_c0`); PM-0b done (`pmix_jets_common`, `pmix_jensen_full`); FT-CC done with its Hankel-prescribed and fixed-weight instances (`hankelPrescribed_chartCompactness`,
   `fixedWeight_chartCompactness`); the HB path is done for `CommonSource` and finite mixtures in the original parameter (PM-S0 at atomic scope: `CommonSource.ofCriterion`; PM-3A: `abstract_recovery`; PM-3R: `src_hb_threshold`; INT-2HB: `int_hb_reserve_*`; HB1: `gt_hb_levels`, `dsl:hb-clusters`, `dsl:hb-mass`; `int:hb-integer`: `int_hb_integer_gap`), with the open clauses listed under Best next steps; `pmix:main` is assembled in `Mixtures/PmixMain` for the clauses proved ((1)-(3), (5) in part; see Best next steps item 2); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
 **Counts** (recounted from Appendix A by script). 267 stated results (label rows; several labels on one result are one row). State on `master`:
-**132 done, 68 partial, 36 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
-`dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `spinnotes:K3` left the paper (now in the note
+**133 done, 68 partial, 35 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
+`dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `int:cont-spin` planned -> done (INT-7); `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
 `cts:boas`, `cts:cauchy-dual` planned -> partial; FIVE-U: `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac` planned -> partial; HB path: `dsl:hb-clusters`, `dsl:hb-mass`, `int:hb-integer`,
@@ -242,7 +228,7 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
    only `UpperMainInputs` is stated over any `ShiftSource` and `OuterDatum`, and only `fj_inverse_chart` (FJ (2)) is generic. First step: Best next steps, proposals (a) and (e). The lower side needs FJ (2)
    with the C9 dictionary plus FS.1 with the analytic weights `a_2^{(w,Q)}`, `1/x'`; the general-weight weak lower bound `T_weak >= T_* + c_0^*(w,Q) - o(1)` is what `pmix:liminf` consumes.
    Review advice (2026-12-01, unchecked): do this weak bound first, with no upper theorem or five-term remainder; port the outer/edge with the exact `Q(e^{-4πξ_*})/Q(e^{-4πx})` ratio, Hankel order `w-1`, decay `min(π, 4πμ_min)`, either chart sign.
-2. *INT-7:* separate the aggregate reserve from the shell repair (Best next steps, item 3). The HB leading levels, rigidity and the integer gap (`abstract_recovery`, `src_hb_threshold`,
+2. *INT-7:* done (Best next steps, item 3). The HB leading levels, rigidity and the integer gap (`abstract_recovery`, `src_hb_threshold`,
    `rig_R2_full_src`, `gt_hb_levels`, `int_hb_integer_gap`) are proved without FIVE-W; `int:hb-integer` was proved by the Chebyshev-U kernel route (`Integrality/ChebUKernel`, `HBSiteRepair.site_defect_repair`,
    `HBRoundMeasure.hb_round_measure`, `Atom.int_atom_lam`), section 2.1 INT-3.
 
@@ -264,10 +250,10 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
    general weight), not the upper expansion or `gamma_0`; the FIVE-L phase theorem (`lowerPhase_virasoro`) works on weakly feasible tests, so export that consequence directly.
 2. *PM-0b remainder (S):* `ctu:jets` (a): the identification of `G_{A,4}` with the Poisson form `exp L_f(P(z))` and its `z^2` coefficient; `ctu:common-functional` regularisation: the two-sided `D_eps` estimates and smoothness at `z = 1`. Strict concavity of `j(w,A)` on `A(xi_*) = 1` follows from `JetsJensen.jensen_integral`, `PmixJets.jMinWA_eq` and the integrated log-amplitude identity (equality on `[xi_*, inf)` extends by analyticity; distinct source representations can share `A`). A Hessian formula, if kept in TeX, is a separate clause. No finite-charge mixture bound improves.
 3. *`pmix:rigidity` rest (M):* (a) and (b) at zero offset are in Lean for `CommonSource` (`Mixtures/SourceRigidity`, `SourceTwoLevel`).
-   Not formalised for mixtures: the rebase transport of `genlower_two_src` (the `D_2` bound, proved for `CommonSource`) and of the positive-mass existence for `A_2 < A_2^*`
-   (see Best next steps item 2), offset `R_off`, `pmix:D1` log asymptotic, rebase transfer to the original `n`; (c) is PM-3 (PM-3A, PM-3R).
+   For mixtures the `D_2` bound and the positive-mass existence for `A_2 < A_2^*` at offset `R_off` are done (`genlower_two_mixture`,
+   `mix_two_level_positive_mass`, Best next steps item 2). Not formalised for mixtures: the exclusion above `A_2^*` and the vague limit of clause (4), `pmix:D1` log asymptotic; (c) is PM-3 (PM-3A, PM-3R).
 4. *PM-S0, PM-3A, PM-3R, INT-2HB, HB1: done* for `CommonSource` (PM-S0 at atomic scope) and, for the thresholds, occupancy and reserve, finite mixtures in the original parameter (section 2.1). Open: the original-chart
-   vague limit for mixtures, non-atomic `lambda`, the mixture forms of the `D_2` lower bound and positive-mass clause of (b) at `m_0 = 2`. Lemma WR (`lemma_WR`) is stated for the HB levels only (general real-entire `N`
+   vague limit for mixtures, non-atomic `lambda`, the exclusion above `A_2^*` and the vague limit of clause (4) for mixtures (the `D_2` bound and positive mass at `m_0 = 2` are done). Lemma WR (`lemma_WR`) is stated for the HB levels only (general real-entire `N`
    not stated; integrability of the tests is a hypothesis, which PM-3A discharges).
 5. *PM-5 assembly:* Best next steps, item 2.
 
@@ -283,7 +269,7 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
    (`alpha < L(xi_*)` for `k = 1`, `< L(xi_*)/2` for `k > 1`), via `dsl:one-level-clusters`, `dsl:hb-mass` (PA2; done for `CommonSource`); the
    five-term corollary needs FIVE-W.
 3. *INT-4 (a) for sources and mixtures:* done (`Integrality/IntegerObstructionSrc`). Optional: rederive the fixed-weight `int_obstr_a` from `int_obstr_a_floor` (needs an `AdmissibleCrossingMeasure prob` <-> `SourceCrossingMeasure (ShiftSource.ofProblem prob)` equivalence), removing the parallel proof.
-4. *INT-7 `int:cont-spin`, SPIN-Z* (SPIN-S4 and the rest of INT-S are done; section 2.1). SD-AG beyond SPIN-M stays below integer
+4. *SPIN-Z* (`int:cont-spin`, INT-7, is done: Best next steps, item 3; section 2.1). SD-AG beyond SPIN-M stays below integer
    spin and the five-term work; when taken up: radial Fourier parity via `(I +- F)/2` on the radial subspace, Gaussian span from
    `Crossing/MehlerOddClosure`, cutoff removal factored out of `FoldTip/WindowPairing` (keep the `SeqDesign` wrapper), Gaussian
    identification by the order-`2r-1` Taylor remainder of `exp(itx)` and characteristic-function uniqueness (no Carleman). INT-7: Best next steps, item 3 (drafts on branch `wip-int7-spincont`, `wip/int7-spincont/`, not on master).
@@ -365,7 +351,7 @@ route (2026-11-29 audit; TeX proof of PM.12(c) rewritten to match at QIprojects 
   membership proof of `exists_hbNodeTrial` (`at47_N_class`, `at47_div_finset`, real-axis decay). Split `G` as `f g` (`m=2d+2`,
   denominator degree minus numerator degree at least `m/2`) or `-(u-z_m) f g` (`m=2d+1`, the existing weighted degree budget).
   The WR perturbations are degree-neutral. Apply `lemma_WR` as is; export abstract recovery independently of physical sequences.
-- *PM-3R (rigidity).* **Leading order done for `CommonSource`; its bounded-offset `-D_-` lower clause is `ftlfw_hb_commonSource`** (`Rigidity/HBVagueRecovery`, `HBOccupancy`; `Mixtures/SourceHB{Rigidity,Threshold,Lower}`): `abstract_recovery_of_vague`, `src_hb_vagueLimit` (full-sequence vague convergence to `hbQuadMeasure D` for crossing measures on prescribed sites with `o(c^{1/3})` offsets and the lower-gap hypothesis), `src_hb_occupancy`, `src_hb_attained` (attainment, exclusion above `B`), `src_hb_upper_threshold`, `src_hb_lower_threshold` (from `hb_blnorm_s_src_sites`), and **`src_hb_threshold`**: `B(c) = xiBar c - c_* t_m c^{1/3} + o(c^{1/3})`, unconditional. Mixtures (`Mixtures/MixtureHB{,Shift}`): `mix_hb_threshold`, `mix_hb_occupancy`, `ftlfw_hb_mixture` in the original parameter; atomic dominated sources (`Mixtures/DominatedHB`) via `CommonSource.ofCriterion`. Open: the original-chart vague limit for mixtures (via `rebase_vague_iff`), general non-atomic `lambda`, the mixture forms of the `D_2` uniformity (`genlower_two_src` for `CommonSource`) and of positive mass for `A_2 < A_2^*` in (b) at `m_0 = 2`. Plan as written: Upper threshold, vague rigidity and prescribed-site occupancy from PM-3A and `lemma_WR`; transfer to physical
+- *PM-3R (rigidity).* **Leading order done for `CommonSource`; its bounded-offset `-D_-` lower clause is `ftlfw_hb_commonSource`** (`Rigidity/HBVagueRecovery`, `HBOccupancy`; `Mixtures/SourceHB{Rigidity,Threshold,Lower}`): `abstract_recovery_of_vague`, `src_hb_vagueLimit` (full-sequence vague convergence to `hbQuadMeasure D` for crossing measures on prescribed sites with `o(c^{1/3})` offsets and the lower-gap hypothesis), `src_hb_occupancy`, `src_hb_attained` (attainment, exclusion above `B`), `src_hb_upper_threshold`, `src_hb_lower_threshold` (from `hb_blnorm_s_src_sites`), and **`src_hb_threshold`**: `B(c) = xiBar c - c_* t_m c^{1/3} + o(c^{1/3})`, unconditional. Mixtures (`Mixtures/MixtureHB{,Shift}`): `mix_hb_threshold`, `mix_hb_occupancy`, `ftlfw_hb_mixture` in the original parameter; atomic dominated sources (`Mixtures/DominatedHB`) via `CommonSource.ofCriterion`. Open: the original-chart vague limit for mixtures (via `rebase_vague_iff`), general non-atomic `lambda`, the exclusion above `A_2^*` and the vague limit of clause (4) for mixtures (the `D_2` uniformity and positive mass for `A_2 < A_2^*` are done for mixtures: `genlower_two_mixture`, `mix_two_level_positive_mass`). Plan as written: Upper threshold, vague rigidity and prescribed-site occupancy from PM-3A and `lemma_WR`; transfer to physical
   sequences with one two-zero design with detuned simple zeros `z_m < q < p < min(0, z_{m-1})`; `ds:E` for strict exclusion.
   Prove abstract recovery under the support bounds first. PM-3R-leading needs the SLK node-data bridge, `bl:norm`(a), `ds:E`/LP,
   existing two-zero transfer and source/rebase inputs; the separate bounded-offset `O(1)` lower clause needs the HB lower theorem
@@ -449,6 +435,26 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
   (`verify_spinning_integer_plain_global.py`); the explicit real collar of the alternative-proofs note is a further, now optional,
   route. The single-anchor homotopies are notes-level, not consumed by Part L. A field discharged by one of these routes is stated
   with that route's constants and says so; the paper's form stays the default.
+- *Run 1 (done):* route outline `Spin/SPINZ_ROUTE.md`; `Spin/SpinZEnclosures.lean` (`SpinZEnclosures`, `SpinZAuxEnclosure`, with the explicit
+  closed-form definitions they use; fields not discharged); `Spin/SpinZAssembly.lean` (`isl_main_of_lower`: the sandwich for the certified class
+  `B`, every `eta >= 0`, with attainment, from the named input `SpinZLowerBound`). Finding: `eq:K-aux3` (16 endpoint checks of the auxiliary
+  measure, section K) is a computer-assisted check not in the field list above; it is `SpinZAuxEnclosure` pending the owner's decision.
+  `int_cont_spin` is for integer multiplicities and does not give the integer-spin lower bound; no Lean exists for the Poincare/Kloosterman
+  layer.
+- *Run 2 (done):* `Spin/SpinZWider.lean` (`spinWiderIntThr`, `spinWiderIntThr_sandwich`, `isl_main_Abar_of_lower`: the `C = Abar`,
+  `0 <= eta < 1/2` middle term of `isl:main`, from `SpinZLowerBound`), with `SpinZWiderEval` (`spinEvalWider_lift_certified`: the bistrip
+  continuation of every certified test, odd Laguerre and radial `hMaj` generators), `SpinZHMajHolo` (`hMaj_exists_holo`: `hMaj` extends
+  holomorphically to `Re z > -2a`), `SpinWiderHelpers` (leaf module, the formerly private `SpinS4Assembly` helpers made public; run 3 removed the run-2 copies); `Spin/SpinZFinite.lean`
+  (`isl_finite_a_of_lower`, `isl:finite`(a)); `Spin/SpinZP4Identities.lean` (`eq:K16`, `eq:K17`, the `q = q_* U` identity, `P_4'(q_*) = g_1`);
+  `Spin/SpinZTipZero.lean` (`szF12 kappaStar 0 = 0`). The `d_0` identity is not rational: `szD0 = d/dDelta szF12` at `0+` goes through the
+  Poisson formula `eq:H2` (route step 2.3f) and stays open. *Next:* the NEW chain in the order of `SPINZ_ROUTE.md` section 4
+  (slit-strip tip coefficient 2.3a-2.3g, Bromwich estimates, Poincare layer, L.3a-L.8a; `isl:finite`(b), (c)).
+- *Run 3 (done):* dedup (`SpinWiderHelpers` leaf, `SpinZWiderHelpers` deleted); analytic part of K-aux (`SpinZAuxTangent`, `SpinZAuxPoisson`,
+  `SpinZAuxIntegrable`, `SpinZAuxMargin`: `x(v) - b >= v^2/(2 pi)`, `eq:K-aux1`, `eq:K-aux2`, endpoint-minimum principle, `aux_margin_plus/minus`);
+  tip coefficient (`SpinZSzC1Integrable`, `SpinZSzC1Mono`, `SpinZSzC1Tip`: `szC1` integrand integrable, `eq:F22`, `eq:F23`).
+  Not done: `d_0` identity and Bromwich estimates H0-H2 (need the Poisson formula `eq:H2` on the slit strip), `isl:finite`(b), (c) (need a Lean
+  model of the order-`P` programme `Delta_P`), strict monotonicity of `C_1`. *Next:* `eq:H2` for the slit strip (reusing `SlitStrip`/`StripBand`),
+  then the Poincare layer.
 - Needs SPIN-S4 (done), SPIN-D (done).
 
 **INT-T, rest** (headline 1; L, about 5.1k done). `int:cheb` is **done** at the paper's floor `640 N^2` (`cheb_filtered`, `corr_filtered`, `Integrality/{FejerKernel,FilteredKernel,CorrFiltered,ChebFiltered}`), so `int:main`'s polynomial prefactor can use the quadratic floor. Remaining: `int:sonine` and `int:repair` for real `w >= 1` (Lean has
@@ -475,10 +481,7 @@ needs FIVE-W (`ctu:main`).
 **Partial:** `int:cos2d-repair` (`cos2d_repair`: existence of a crossing-exact continuous exterior density with the `(int:r2d-bound)` estimate, using
 `sigma(R^2) + mu(R^2)` for `||eta||_TV`; the operator form `D^{2D}[eta]` is not stated; `cos2DOp_inv` is `(int:AR2d-inv)`); `int:obstr`(b) (`int_obstr_b`,
 `int_obstr_b_sym`: `Delta_best^R` taken as `a + T^B`, a certified threshold; the identification with the real optimum via `spinDSD` is not part of the theorem).
-**Not formalised:** `int:cheb2d` (filtered floor `C_2D N^4 log^4(2N)`), `int:cont-spin` (INT-7; any repair budget `sum b_k <= 1/8`; lattice
-`b_k = 1/(8k(k+1))`; INT-7C drops `2 pi e R <= m`; continuous-spin moment orders `O((a+R^2)/log a)`; uses `dsl:reserve` with weights `(1/2,1/2)` and the
-Virasoro product source, exactly the Lean `dslReserve`). Infrastructure drafts for INT-7 (staircase/shell setup, `spinCont_shell_asymp`, `spin_step1_reserve`,
-`spin_cell_moment_match`; the aggregated shell step `SpinContAggStep.lean.wip`) are on branch `wip-int7-spincont` (`wip/int7-spincont/SpinCont*.lean.wip`) (six files, never compiled in the tree; Best next steps, item 3).
+**Not formalised:** `int:cheb2d` (filtered floor `C_2D N^4 log^4(2N)`). `int:cont-spin` is formalised (INT-7, Best next steps item 3); its reserve is the Virasoro product source of `dsl:reserve` with weights `(1/2,1/2)`, the Lean `dslReserve`.
 Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FIVE-U (done: `five_term_upper_vir_uncond`).
 
 ### 2.2 Done packages (one line each; declarations in `THEOREM_MAP.md`)
@@ -937,7 +940,7 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   `int_reserve_measure_const` (`int:reserve`, `int:res-bound`, `int:res-meas`: done at `(H_w)`); `int_reserve_sharp`, `int_reserve_upper_witness`
   (`int:reserve-var`: done); `int:hb-reserve` partial: (a)-(c) at every strict HB level for `CommonSource` and finite mixtures (INT-2HB: `int_hb_reserve_*`; non-atomic dominated sources not covered); `int:strict-weak` partial (`int_strict_weak` at `(H_w)`; `src_T_weak_eq_T_V` for `CommonSource`). Axioms `[propext, Classical.choice, Quot.sound]`;
   `lake build FormalResearch.ModularBootstrap FormalResearch.SignUncertainty` 22,105 jobs.
-- **INTL** (5 not planned). **INTS** (`int:axis-trace`, `int:cheb2d-explicit` done; `int:cos2d-repair` partial; `int:cheb2d`, `int:cont-spin` planned; see 7.9).
+- **INTL** (5 not planned). **INTS** (`int:axis-trace`, `int:cheb2d-explicit` done; `int:cos2d-repair` partial; `int:cheb2d` planned, `int:cont-spin` done; see 7.9).
 
 ### 7.9 Spin
 - **SPINF** (`spinnotes:S21`, `S22`, `S22b`, `S23`, `S24`, `S3`, `scal:C1`, `scal:C3` done; `spinnotes:S1` done to stated skeleton scope with `spinS1a`, `spinS1b`, `spinS1c`, `spinS1d`, `spinS1e`, partial relative to the `T`-invariance remark of S1(a)).
@@ -1035,9 +1038,9 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - NP / INTL: `int:lat-reserve`, `int:poinc`, `int:amgm-floor`, `int:lat-repair`, `int:int-spin`
 
 **`integrality_spin.tex`** (5)
-- D / INTS: `int:axis-trace`, `int:cheb2d-explicit` (`int:W0-2d`)
+- D / INTS: `int:axis-trace`, `int:cheb2d-explicit` (`int:W0-2d`), `int:cont-spin`
 - P / INTS: `int:cos2d-repair`
-- PL / INTS: `int:cheb2d`, `int:cont-spin`
+- PL / INTS: `int:cheb2d`
 
 **`lower_o1_two_edge.tex`** (27)
 - D / LB1: `vlo:Bessel`, `vlo:Gap`, `vlo:PJ`
@@ -1054,8 +1057,8 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 
 **`positive_mixtures.tex`** (17)
 - P / PM: `pmix:rebase`, `pmix:weight`, `pmix:crossing`, `pmix:jets`, `pmix:punif`, `pmix:ramped`, `pmix:smooth`, `pmix:o1`,
-  `pmix:vac`, `pmix:duality`, `pmix:rigidity`, `pmix:floor-criterion`, `pmix:dominated` (`Mixtures/PmixMain.lean`: `pmix_dominated_o1`, `pmix_dominated_duality`, `pmix_dominated_rigidity`, `pmix_dominated_hb_levels`, `pmix_dominated_threshold`, `pmix_dominated_occupancy`, `pmix_dominated_offset_lower`; atomic `lambda` only)
-- PL / PM: `pmix:main` (assembly of clauses (1), (2), (3), (5) in `Mixtures/PmixMain.lean`: `pmix_main_1_two_sided`, `pmix_main_1_levels`, `pmix_main_1_liminf`, `pmix_main_2_duality`, `pmix_main_2_weak_eq`, `pmix_main_2_integer`, `pmix_main_3_vague`, `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window`, `pmix_main_5_threshold`, `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`; clause (4) and the offset of (3) not formalised), `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
+  `pmix:vac`, `pmix:duality`, `pmix:rigidity` (mixtures: clause (4)'s `D_2` bound and positive mass, `genlower_two_mixture`, `mix_two_level_positive_mass` in `Mixtures/MixtureClarkTransport.lean`), `pmix:floor-criterion`, `pmix:dominated` (`Mixtures/PmixMain.lean`: `pmix_dominated_o1`, `pmix_dominated_duality`, `pmix_dominated_rigidity`, `pmix_dominated_hb_levels`, `pmix_dominated_threshold`, `pmix_dominated_occupancy`, `pmix_dominated_offset_lower`; atomic `lambda` only)
+- PL / PM: `pmix:main` (assembly of clauses (1), (2), (3), (5) in `Mixtures/PmixMain.lean`: `pmix_main_1_two_sided`, `pmix_main_1_levels`, `pmix_main_1_liminf`, `pmix_main_2_duality`, `pmix_main_2_weak_eq`, `pmix_main_2_integer`, `pmix_main_3_vague`, `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window`, `pmix_main_5_threshold`, `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`; clause (4) partly: `pmix_main_4` in `Mixtures/MixtureClarkTransport.lean` (`genlower_two_mixture`, `mix_two_level_positive_mass`); its exclusion and vague limit not formalised; the TeX has no offset clause in (3)), `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
 
 **`recalled_paper1.tex`** (24)
 - R / REC: `lam:Q2`, `thm:airy-product` (added at QIprojects `b4ea36af1` for PM.12(c)), `ap:thmD` (`thm:airy-defect`), `ap:corD1`, `ap:lemH`, `ap:lemFR`, `ap:lemHp`, `ap:thmQ` (`thm:airy-quadrature`),

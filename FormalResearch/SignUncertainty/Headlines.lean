@@ -27,6 +27,7 @@ public import FormalResearch.SignUncertainty.HankelBootMultilevel
 public import FormalResearch.SignUncertainty.HankelExactOrigin
 public import FormalResearch.SignUncertainty.HankelAttainment
 public import FormalResearch.SignUncertainty.HbConstruction
+public import FormalResearch.SignUncertainty.HbUpperM1
 
 /-!
 # Paper I headline theorems from one input structure each (M0 skeleton)
@@ -51,11 +52,12 @@ satisfiability is in doubt the docstring says so. The three headlines are stated
 
 Headlines and their inputs (open fields in bold):
 
-* `thm_intro_radii` (`thm:intro-radii`, `gt:7.9`, `gt:7.12`, `gt:7.12a`), from `RadiiInputs`:
-  `hb_thresholds_upper` (`thm:hb-thresholds` upper half at `(P,Q) = (1,0)`, i.e. `u1co:O9p`; proved as
-  `hbThresholdsUpper` in `HbUpperM1.lean`, which imports this file, so it is a field here only for import order);
-  `ce_hb_lift_m1` is proved via `ce_hb_lift_proved ShellHBData.airy` (`CeHbLift.lean`), making `thm_intro_radii_ce`
-  unconditional. Proved here from these and from `hb_thresholds_lower`, `shell_reduction_m1_proved`: the gluing
+* `thm_intro_radii` (`thm:intro-radii`, `gt:7.9`, `gt:7.12`, `gt:7.12a`, the `O(1)` shape, part (iii) of
+  `thm:ct-upper`), unconditional: the upper half `thm:hb-thresholds` at `(P,Q) = (1,0)` (`u1co:O9p`) is the theorem
+  `hbThresholdsUpper` (`HbUpperM1.lean`, imported above; `HbUpperM1` does not import this file), and `ce_hb_lift_m1` is proved via
+  `ce_hb_lift_proved ShellHBData.airy` (`CeHbLift.lean`). The five-term statement is `thm_intro_radii_five_term`
+  (`CtIntroRadii.lean`, from `ct_upper`). Proved here from `hbThresholdsUpper`, `hb_thresholds_lower`,
+  `shell_reduction_m1_proved`: the gluing
   `ce_radius_airy_order_of_bounds`, the origin option `constrained_threshold_eq_unconstrained`, the density expansion
   `ce_volume_expansion`.
 * `thm_intro_hb` (`thm:intro-hb` = `u1cl:multilevel` = `thm:hb-thresholds`, all Hermite–Biehler levels), unconditional:
@@ -85,7 +87,7 @@ Conventions. `c = d/2`, `A = |a₁|/β₁` (`airyOrderCoeff`), `airyOrderModel d
 Radii whose defining set is empty are `+∞` in the paper; the statements below that involve the
 prescribed-shell radius quantify over the members of `ceShellRadiusSet`. For the Euclidean radii and
 `hankelT` the real `sInf` is used; for `d ≥ 2` the defining sets are nonempty (this is part of the
-field `hb_thresholds_upper` (the theorem `hbThresholdsUpper`) for the Hankel side, and the Euclidean sets are then nonempty by
+theorem `hbThresholdsUpper` for the Hankel side, and the Euclidean sets are then nonempty by
 `signWitness_of_hankelFeasible`), so the junk value `sInf ∅ = 0` never matters for a true statement.
 -/
 
@@ -153,16 +155,6 @@ theorem bessel_kernel_data (c : ℝ) (hc : 1 ≤ c) :
     ∃ K : HankelKernelData c, K.φ = hankelPhi c :=
   ⟨hankelKernelData (by linarith), rfl⟩
 
-/-- `thm:hb-thresholds` at one level: the lower half `HbThresholdsLower` is the theorem `hb_thresholds_lower`
-(`HankelThresholds.lean`); the upper half `HbThresholdsUpper` is the theorem `hbThresholdsUpper` (`HbUpperM1.lean`).
-It stays a field here only because `HbUpperM1` imports this file; supply it with `⟨hbThresholdsUpper⟩`. -/
-structure OneLevelThresholds : Prop where
-  hb_thresholds_upper : HbThresholdsUpper
-
-/-- Inputs of `thm:intro-radii` (`ce_hb_lift_m1` is proved in `CeHbLift.lean` as
-`ce_hb_lift_proved ShellHBData.airy` and no longer a field). -/
-structure RadiiInputs : Prop extends OneLevelThresholds where
-
 /-- `gt:7.5`, first claim, one level, `ε = -1`: `liminf c^{-1/3}(T_c - c/π²) ≥ A`
 (from `radial_compactness` via `radial_rigidity_liminf_ereal`). -/
 theorem radial_rigidity_lower :
@@ -174,16 +166,13 @@ theorem radial_rigidity_lower :
 
 section Radii
 
-variable (I : RadiiInputs)
-include I
-
 /-- For all large `d`, the Euclidean radii satisfy `A_sign^±(d)²/2 = T^{±,0}_{d/2}` with `T^{-,0} =
 T^{-}` (the exact origin option, `gt:7.9b`) and `T^±_c` within `O(1)` of `c/π² + A c^{1/3}`. -/
 private lemma sign_radii_tail :
     ∃ (C : ℝ) (d₁ : ℕ), 2 ≤ d₁ ∧ ∀ d : ℕ, d₁ ≤ d →
       |aSignPos d ^ 2 / 2 - airyOrderModel d| ≤ C ∧ |aSignNeg d ^ 2 / 2 - airyOrderModel d| ≤ C := by
   obtain ⟨C₁, c₁, hlow⟩ := hb_thresholds_lower
-  obtain ⟨C₂, c₂, hup⟩ := I.hb_thresholds_upper
+  obtain ⟨C₂, c₂, hup⟩ := hbThresholdsUpper
   -- threshold for the exact origin option: `c/π² + A c^{1/3} - C₁ > c/(4π)`
   have hπ : 0 < 1 / π ^ 2 - 1 / (4 * π) := by
     have : 1 / (4 * π) < 1 / π ^ 2 := by
@@ -247,18 +236,15 @@ lemma airy_S_card : ShellHBData.airy.S.card = 1 :=
 
 section Radii2
 
-variable (I : RadiiInputs)
-include I
-
 /-- **Headline A (`gt:7.9`, `thm:intro-radii`, both signs).** For every integer `d ≥ 2`,
 `A_sign^±(d)²/2 = d/(2π²) + A (d/2)^{1/3} + O(1)` with `A = |a₁|/β₁`.
 
-Proved from `RadiiInputs`; see the module docstring for the open field used
-(`hb_thresholds_upper`; the lower half is the theorem `hb_thresholds_lower`). The second asymptotic form of `gt:7.9` (`A_sign(d)/√d`) is not restated. -/
+Unconditional: the upper half is `hbThresholdsUpper`, the lower half `hb_thresholds_lower`. The second asymptotic form of
+`gt:7.9` (`A_sign(d)/√d`) is not restated. -/
 theorem thm_intro_radii_sign :
     (∃ C : ℝ, ∀ d : ℕ, 2 ≤ d → |aSignPos d ^ 2 / 2 - airyOrderModel d| ≤ C) ∧
     (∃ C : ℝ, ∀ d : ℕ, 2 ≤ d → |aSignNeg d ^ 2 / 2 - airyOrderModel d| ≤ C) := by
-  obtain ⟨C, d₁, -, h⟩ := sign_radii_tail I
+  obtain ⟨C, d₁, -, h⟩ := sign_radii_tail
   exact ⟨(exists_abs_bound_nat (f := fun d => aSignPos d ^ 2 / 2 - airyOrderModel d)
       (fun d hd => (h d hd).1)).imp fun C hC d _ => hC d,
     (exists_abs_bound_nat (f := fun d => aSignNeg d ^ 2 / 2 - airyOrderModel d)
@@ -319,7 +305,7 @@ theorem thm_intro_radii_ce :
 
 /-- **`thm:intro-radii`** (`gt:7.9`, `gt:7.12`, `gt:7.12a`): the three radii at Airy order, and the
 volume/density expansion of the Cohn–Elkies ball (`eq:intro-density`). -/
-theorem thm_intro_radii (I : RadiiInputs) :
+theorem thm_intro_radii :
     ((∃ C : ℝ, ∀ d : ℕ, 2 ≤ d → |aSignPos d ^ 2 / 2 - airyOrderModel d| ≤ C) ∧
       (∃ C : ℝ, ∀ d : ℕ, 2 ≤ d → |aSignNeg d ^ 2 / 2 - airyOrderModel d| ≤ C)) ∧
 
@@ -335,7 +321,7 @@ theorem thm_intro_radii (I : RadiiInputs) :
         |Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (optimalL1CERadius d / 2))) -
           (((d : ℝ) / 2) * Real.log (Real.exp 1 / (2 * π)) +
             π ^ 2 * airyOrderCoeff * ((d : ℝ) / 2) ^ (1 / 3 : ℝ) - (1 / 2 : ℝ) * Real.log (d : ℝ))| ≤ C') :=
-  ⟨thm_intro_radii_sign I, thm_intro_radii_ce⟩
+  ⟨thm_intro_radii_sign, thm_intro_radii_ce⟩
 
 /-! ### Headline `thm:intro-hb` (`u1cl:multilevel`) -/
 

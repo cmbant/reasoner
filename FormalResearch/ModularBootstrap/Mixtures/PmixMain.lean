@@ -45,10 +45,12 @@ Each declaration's docstring gives its paper label, its scope, and where its Lea
   **Not formalised for mixtures:** `tau_j = T_* + o(n^{1/3})` as a separate clause; no escaping pairing mass;
   the logarithmic first-cluster degeneracy `log D_1(r)`; the statement that each Airy cluster is a single atom
   (the window mass in `pmix_main_3_first_atom_window` equals the first atomic weight `d_1` only once that holds).
-* **(4), two-level Clark boundary: not packaged.** The uniform `D_2` lower bound for mixtures and the
-  existence of constrained measures with positive mass at `t_1` below `A_2^*(A_1)` are not in Lean in mixture
-  form (`genlower_two_src` and `src_hb_attained` are for `CommonSource`; the rebase transport at the original
-  charge is missing, as in `ftlfw_hb_mixture`). The vague convergence to the Clark measure is not packaged.
+* **(4), two-level Clark boundary: partly packaged in `Mixtures/MixtureClarkTransport` as `pmix_main_4`.** The
+  uniform `D_2` lower bound for mixtures (`genlower_two_mixture`, the rebase transport of `genlower_two_src` at the
+  original charge as in `ftlfw_hb_mixture`) and the constrained mixed crossing measures with positive mass at `t_1`
+  below `A_2^*(A_1)` (`mix_two_level_positive_mass`, from `src_hb_attained` and `src_hb_occupancy` at the Clark datum)
+  are proved. Not formalised for mixtures: the exclusion above `A_2^*(A_1)` at bounded offsets (`src_two_level_exclusion`
+  is at the exact site), and the vague convergence to the Clark measure (`src_theorem_two_six` is for `CommonSource`).
 * **(5), intrinsic Hermite--Biehler thresholds:** `pmix_main_5_threshold` (`mix_hb_threshold`, the two-sided
   `o(n^{1/3})` threshold), `pmix_main_5_offset_lower` (`ftlfw_hb_mixture`, the bounded-offset lower bound,
   zero vacuum slack only), `pmix_main_5_weak_inf` (`int_hb_reserve_weak_mixture`, the constrained weak infimum is
@@ -72,7 +74,9 @@ bounded-offset lower bound. **Not covered:** general (non-atomic) signed `lambda
 finite-indexed), the test class identity and axioms (a) of the Corollary, and the non-HB clauses of the TeX that
 need the mixture-level five-term machinery.
 
-The clause (4) and the offset clause of (3) of Theorem PM remain open; see `FormalResearch/ModularBootstrap/PLAN.md`.
+The exclusion and vague parts of clause (4) remain open (the two formalised parts are in `MixtureClarkTransport`). Theorem PM
+(3) has no offset clause in the TeX; the bounded offsets `R_off` of clause (4) are part of `genlower_two_mixture` and
+`mix_two_level_positive_mass`. See `FormalResearch/ModularBootstrap/PLAN.md`.
 -/
 
 @[expose] public section

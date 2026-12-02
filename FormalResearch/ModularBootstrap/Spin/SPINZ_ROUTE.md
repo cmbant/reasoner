@@ -1,0 +1,135 @@
+# SPIN-Z route: dependency outline of `isl:main`, `isl:finite`, `spinnotes:L8a`
+
+Source: `CFT/modular_bootstrap/paper/spinning_integer_overview.tex` (`isl:main`, `isl:finite`) and the inputs
+`spinning_integer_{poincare,multipliers,exact_slope,liouville}.tex`; K3 and the real collar are in
+`notes/tex/spinning_integer_alternative_proofs.tex` and are **not** inputs of the paper's proof.
+Legend: **EX** existing Lean (declaration), **ENC** enclosure field of `SpinZEnclosures` (assumed, `Spin/SpinZEnclosures.lean`),
+**DONE** proved in SPIN-Z run 1, **NEW** to prove (statement given). Sizes: S small, M medium, L large.
+
+## 0. What is and is not in Lean already
+
+* `spinDeltaInt c = a + spinThrInf (SpinTestClass a) integerSpinCone a` (`Spin/Defs`) is the paper's `Delta_best^{Abar}(Omega_0^Z)`
+  (real positive weights, **integer spin** `t_L - t_R in Z`).  `int_cont_spin` (`SpinContMain`) concerns **integer multiplicities,
+  continuous spin** (`spinDeltaBestInt`): a different object; it does not give `isl:main`.
+* There is no Lean for Poincare series / Kloosterman sums / Narain theta functions / `PSL(2,Z)` averaging, the objects behind
+  L.1-L.3 (the signed Liouville reference).  This is the bulk of the NEW work (steps 2.1-2.5).
+* Spinless constants and the upper end: `spinS4` (`Spin/SpinS4Assembly`: `Delta_best n <= n/Lambda_V + A_opt n^{1/3} + C_+`),
+  `corollary_E1_exact_gap`, `spinDSD_cone` (`Spin/SpinD2SD`: attainment and `T_B <= T_V` for every closed swap-invariant `Omega
+  subseteq E_B`, any `B >= 0`), `spinLiftTToR_mem_SpinTestClassJ` (`B subseteq Abar`), `certifiedThr_set_nonempty`.
+
+## 1. The sandwich of `isl:main` (the easy half)
+
+1.1 **DONE** (`Spin/SpinZAssembly`) cone and class inclusion `Delta^{Abar}(Omega_0^Z) <= Delta^B(Omega_{-eta}^Z)` for every
+    `eta >= 0` (`spinThrInf_int_le_certified`), `Delta^B := spinDeltaBestReal a (spinIntSet a eta)`.
+1.2 **DONE** `Delta^B(Omega_{-eta}^Z) <= Delta_best^{spinless}(c)` (`certifiedThr_le_Delta_best`, from `spinDSD_cone` with `F = empty`,
+    `corollary_E1_exact_gap`), given `T_B > 0`.
+1.3 **EX** `Delta_best^{spinless}(c) <= n/Lambda_V + A_opt n^{1/3} + C_+` (`spinS4`, `C_+` independent of `eta`).
+1.4 **DONE** attainment and "largest primary gap of a positive crossing measure on the cone" (`spinDSD_cone` clause; `IsGreatest`,
+    swap-invariant attaining measure), for `T_B > 0`.  The paper's phrase "full `SL(2,Z)` crossing" is the Lean
+    `SpinCrossingMeasureOn` (integer spin gives `T`, analytic continuation of the thermal equations gives `S`).
+1.5 **DONE** (run 2; `Spin/SpinZWider`, `SpinZWiderEval`, `SpinZHMajHolo`) `C = Abar`, `0 <= eta < 1/2`:
+    `spinWiderIntThr_sandwich` (`T^{Abar}(Omega_0^Z) <= T^{Abar}(Omega_{-eta}^Z) <= T^B`) and `isl_main_Abar_of_lower`.  Needed the
+    continuation of both generators of `B`: `spinEvalWider_lift_certified` (odd Laguerre products entire; the radial `hMaj a beta0 (t_L + t_R)`
+    through `hMaj_exists_holo`, holomorphic on `Re z > -2a`, which covers the strip `Re 2a(b_L^2 + b_R^2) > -a`).  Non-emptiness of the
+    wider set comes from the certified set (`certifiedThr_set_nonempty`), not from `spinS4`.
+1.6 **DONE** (run 2; `Spin/SpinZFinite`) `isl:finite`(a): `isl_finite_a_of_lower` (`IsGreatest` at `eta = 1/2` with `B`, then 1.2-1.3).
+
+`isl:main` = 1.1-1.6 + the lower bound `LowerBound` below.  The Lean headline is
+`isl_main_of_lower (hL : SpinZLowerBound) : ...` (run 1); the final `isl_main` is `isl_main_of_lower (spinZ_lower E A)`.
+
+## 2. The lower bound `Delta^{Abar}(Omega_0^Z) >= n/Lambda_V + (A_opt - eps) n^{1/3}` (`SpinZLowerBound`)
+
+Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` version, an intermediate step):
+
+### 2.1 Test-class and pairing infrastructure (L.0a, L.0b)
+* 2.1a `spinnotes:L0a`(1) weak Mehler continuity on `Abar`: **EX** `spinDV` (`sd:V`, `Spin/SpinD3V`).
+* 2.1b `spinnotes:L0a`(2) `M_2`-density of odd Laguerre sums `L_odd` (hence of `B`) in `Abar`: **NEW (M)**.  Hahn-Banach on the
+      dual `(Abar, M_2)^*` (`ell(Phi) = iint Phi h V (x) V`, `h in L^inf`, `D_4`-invariant) + `A_r Phi in closure(L_odd)` (Lemma FW-A
+      Abel bound `M_2[phi_m (x) phi_n] <= C (m+1)^{1/4}(n+1)^{1/4} theta^{-m-n}`; check `FW-A` in Lean) + 2.1a.
+      Statement: `forall Phi in Abar, forall eps > 0, exists Psi in L_odd, M_2[Phi - Psi] < eps` (`SpinTestClass a`, `a >= 2`).
+* 2.1c `spinnotes:L0b`(1) lattice trace `M[Phi] := int_{Omega_0^Z} |Phi| d(nu_V + B_eff) <= C_a M_2[Phi]`: **NEW (L)** (needs `nu_V`,
+      `B_eff` of 2.2; Gaussian-smoothing decomposition `Phi = Phi *_{r_L} phi_R + E_R`; `spinS23`, `spinS24`, `spinS21` are EX).
+* 2.1d `spinnotes:L0b`(2) strip holomorphy of the 8-point differences `H^{(8,N,M)}_{Phi,j}`: **NEW (M)** (Morera + `V_1` bounds;
+      `spinS24` EX supplies sub-bistrip holomorphy).
+* 2.1e `spinnotes:L0b`(3) Poincare pairing and signed-reference pairing `int Phi d mu_ref = -Phi_vac` on all of `Abar`: **NEW (M)**
+      by `M_2`-continuity from `L_odd` given 2.1b-2.1d and 2.2.
+
+### 2.2 Poincare series, Kloosterman factors, signed Liouville reference (F.0-F.1, I.2, L.1, L.2, L.3)
+* **NEW (L, no Lean)**: `F_ref = P[f_vac^{(a)} - f_vac^{(0)}] + 2 Lambda_a sqrt y int Theta_R g_sing(R) dR` as a `PSL(2,Z)`-invariant
+  object; its non-vacuum spectral measure `mu_ref = nu_V + B_eff + sigma_err` on `Omega_0^Z`; the eight-term pairing identity
+  `eq:L3`; the Kloosterman bounds `eq:L6`, `eq:L7`; dominance `eq:L11`, `eq:L12`, pointwise bound `eq:L16`, `|sigma_err|`
+  elimination `eq:L17`, `eq:L18`.  Numerical constants (`e^{-0.80 a}`, `1.958`) are analytic.
+* Suggested route: prove the pairing directly on `L_odd` (finite sums of Hermite products) where `P[.]` reduces to a convergent
+  explicit sum, then 2.1e.  Needs a Lean Poincare-series layer (first target: `c = 1` term and the `c >= 2` tail estimate `eq:L7`).
+
+### 2.3 Slit-strip tip analysis (F.3, F.4, H.0-H.2)
+* 2.3a `isl:F3`(1) `C_1(b_t, Delta)` identity `eq:F21`, strict monotonicity, `eq:F22`, `eq:F23`: **PARTLY DONE** (run 3: `SpinZSzC1Integrable` `szPhi_integrableOn`, `SpinZSzC1Mono` `szC1_mono` = `eq:F22`, `SpinZSzC1Tip` `szC1_le_tip` = `eq:F23`; open: strict monotonicity, limits, derivation of `eq:F21`) **(M-L)** (harmonic function on the
+       slit strip `Omega_{b_t}`; Poisson formula; the integral formula `szC1` of `SpinZEnclosures` is the closed form used).
+       Existing slit-strip Lean: `FormalResearch/ModularBootstrap/SlitStrip`, `StripBand`, `FoldTip` (spinless, same conformal map).
+* 2.3b `isl:F3`(2) maximum principle (negative interior deficit, slit monotonicity), (3) analytic low-energy range: **NEW (M)**.
+* 2.3c `isl:F4` weighted Poisson-Jensen: **EX** in part (`Spin/SpinS4_4_2_PJ`, `PoissonJensen`): check statement, else NEW (S-M).
+* 2.3d `isl:H0` conformal coordinates `zeta_{b_t}`, Poisson integral `eq:H2`, multiplier family `eq:H3` and Cauchy bounds `eq:H4`: **NEW (M)**.
+* 2.3e `isl:H1` Bromwich representation `eq:H8`-`eq:H9`, exact algebraic identities `eq:H10`-`eq:H11`, uniform strip-edge bound `eq:H13`,
+       `eq:H15`, slit `L^1` bound `eq:H18`: **NEW (L)**.
+* 2.3f `isl:H2`(1) `F_*(b) = 2 arcsin(sinh(pi b))/b`, `Re F_* > 0`, `d_0 = 4.3552...` (`eq:H26`), dual lower bound `eq:H27`: **NEW (M)**
+       (`d_0` identity: `szD0 = (4/pi) int ds/x(s;xi_*)^2 - 4 sqrt 2/xi_*`, and `szF12(kappa_*,0) = 0`, `d/dDelta szF12 = d_0` at `0+`).
+* 2.3g `isl:H2`(2) multiplier inversion `eq:H28`: **NEW (M)**.
+
+### 2.4 Multipliers and certified margins (Part K)
+* `spinnotes:K1` (Wiener multiplier `M_4 = exp(a Delta P_4)`, `|w| < 1`, `eq:K11`-`eq:K17`): **NEW (M-L)**, uses `Re e_a > 0` = `k1_pos` (**ENC**).
+  The exact identities `eq:K16`-`eq:K17` are **DONE** (run 2; `Spin/SpinZP4Identities`: `P4Data.P_sub_h_eq_K16`, `_K17`, the `q = q_* U` form
+  used in `spinnotes:K4`, `hasDerivAt_P_qs`).
+* `spinnotes:K2` (polynomial multipliers `P_{K,0}`, tip vanishing of order 2): **NEW (M)**.
+* `f_{kappa_*}(0) = 0` **DONE** (run 2; `Spin/SpinZTipZero`: `szF12_kappaStar_zero`).  The `d_0` identity (`szD0 = d/dDelta szF12` at `0+`,
+  i.e. `(2/pi) int r_*(u_0(s)) ds = (4/pi) int ds/x(s;xi_*)^2 - 4 sqrt 2/xi_*`) is **not** a rational identity: it is the `xi -> 0+` limit of the Poisson
+  formula `eq:H2` for `Re F_* - pi/xi_*` (step 2.3f/2.3d), so it moves to runs 3-4 with the slit-strip analysis.
+* `spinnotes:K4`(1) small-`Delta`: **ENC** `k1_edge` (`D_e < 3.73`), `k1_slit` (`D_s < 10.94`), with `k4a_quad`:
+  `12 C_1^{new} <= -c_{1,P4} Delta^2`, `c_{1,P4} > 40` (**NEW (S)** from the three fields + `d_0` identity 2.3f; slit
+  `T_{A,Delta}` majorant => `S_slit^* - Delta Re h_4` harmonic subtraction **NEW (M)** by `eq:K5`).
+* `spinnotes:K4`(2): **ENC** `k2_slit`, `k2_edge`, `k2_wiener` => `12 C_1^{eff} <= -4.2 Delta^2 <= -1.05e-8` (**NEW (S)**).
+* `spinnotes:K4`(3): **ENC** `k3_cover`.
+* `spinnotes:K4a`: **ENC** `k4a_quad`, `k4a_far`.
+* Section K "auxiliary measure" `eq:K-aux1`-`eq:K-aux`: analytic part **DONE** (run 3; `Spin/SpinZAuxTangent` `slitX_sub_ge`, `aux_tangent_bound`;
+  `SpinZAuxPoisson` `auxPoissonG_eq_integral`, `auxPoissonG_endpoint_min` for `Q = d0 + d2 v^2`; `SpinZAuxIntegrable`; `SpinZAuxMargin`
+  `aux_margin_plus/minus`: `2 pi e + 2 gamma + 1/20 < I` from `SpinZAuxEnclosure`).  Remaining: the folded Poisson formula identifying `I` with
+  `-12 U_orig` (part of 2.3d/`eq:H2`); the 16 endpoint inequalities `eq:K-aux3`
+  are **ENC-extra** `SpinZAuxEnclosure` (not in the PLAN list; owner to confirm).
+* `K4_LEAN_PATH.md` (QIprojects `CFT/modular_bootstrap/notes`): Lean-friendly replacements for the certificates (exact-rational `P_4`
+  edge `D_e < 4.759`, seven-box cover with `f'' < -111`); a field discharged by one of them is stated with its constants.
+
+### 2.5 Exclusion and the Airy coefficient (L.3a - L.8)
+* `spinnotes:L3a` variable-radius tip averaging `eq:L-tip-average`, `eq:L-scaled-tip`: **NEW (L)** (circle argument at radii
+  `3/2` with `Delta h`, inversion cost `O(Delta|zeta|^2)`; inputs K.1, K.2, K.4(1)-(2), K.4a).
+* `spinnotes:L4` no feasible `Phi in Abar` with `Phi_vac >= 0`, `M[Phi] > 0` below `T = kappa_* a - C a^{1/3}(log a)^{2/3}`
+  (hence `Delta >= n/Lambda_V - C n^{1/3} (log n)^{2/3}`): **NEW (L)**; positivity `T_{Abar}(Omega_0^Z) > 0` for `c >= c_0`
+  (needed for 1.2/1.4) follows from this and is the first usable consequence.
+* `spinnotes:L5` (adjoint shift ratio, band negativity, gap mass `eq:L27`, `eq:L28`), `L6` (box localisation
+  `|j| <= C a^{2/3}(log a)^{1/3}`), `L7` (critical-slit multiplier and Airy potential `eq:L34`): **NEW (L)**.
+* `spinnotes:L8` (`eq:L38`): Airy transfer.  Recalled Airy inputs are **EX**: `ap:lemHp` (Lemma H'), `ap:thmQ`(4), `lam:thmB`
+  (`airy_sign_equality_iff`; at `u_1 = a_1` the equality `g = -C Ai^2/(u - a_1)`).  Remaining **NEW (M)**: the entire limit of the
+  summed original rows and the unfolded Hardy bound => `u_1 <= a_1 + o(1)`.
+* `spinnotes:L8a` rigidity at the sharp cutoff (tapered sum `-> G_Ai/(2 A_*)`, `G_Ai = -Ai^2/(u - a_1)`, `|j| = o(a^{2/3})`, TV limits
+  of signed/absolute energy marginals): **NEW (L)** after L.8; `lam:thmB` equality case is EX.
+* `spinnotes:L9` exact symbolic identities: scripts `verify_spinning_integer_liouville.py`; the algebraic identities are **NEW (S)**
+  as needed per step (`ring`/`field_simp`); the "log consistency" part is bookkeeping, not mathematics.
+
+## 3. `isl:finite` (given `isl:main`)
+
+(a) 1.6 + `isl:main` at `eta = 1/2`, `C = B`.  (b) Cayley change of variables `varpi = (beta - 1)/(beta + 1)`, finite-order
+functionals = finite combinations of `psi_m(4 pi t_L) psi_n(4 pi t_R)`, `m + n` odd, `m + n <= P`: **NEW (M)**; EX: `spinDLPi`
+(Laguerre/Taylor correspondence, `sd:LP`(i)), `spin_tensor_cayley_*`, `spin_lagL_add`.  (c) `lim_P Delta_P^{opt} = Delta_best^B(Omega_0^Z)`:
+`spinDLPii` (`sd:LP`(ii)) EX + `isl:main` positivity.
+
+## 4. Recommended order for later runs
+
+Run 3 (**done**): dedup of `SpinZWiderHelpers`, K-aux analytic part, `szC1` finiteness/`eq:F22`/`eq:F23`.  Run 4: `eq:H2` (Poisson integral on the slit
+strip, reusing `SlitStrip`/`StripBand`/`FoldTip`) then the `d_0` identity and H0-H2; `isl:finite`(b), (c) need a Lean model of `Delta_P` first.
+
+
+1. Run 2 (**done**): 1.5, 1.6, the `P_4` rational identities, `f(0) = 0`.  Left over from run 2's list: the analytic part of K-aux
+   (`x(v) - b >= v^2/(2 pi)`, tangent-line bound, endpoint-minimum principle; S-M) and the `d_0` identity (moved to step 2).
+   `K4_LEAN_PATH` replacements as concrete certificates are *not* planned yet (owner decision).
+2. Runs 3-4: 2.3a-2.3g (slit-strip tip coefficient and Bromwich estimates, with the `d_0` identity), reusing `SlitStrip`/`StripBand`;
+   also `isl:finite`(b) (Cayley change of variables) and (c) (`spinDLPii`), which are independent of the lower bound's proof.
+3. Runs 5-7: 2.2 (Poincare/Kloosterman layer, `L_odd` pairing), 2.1b-2.1e.
+4. Runs 8-10: 2.5 (L.3a, L.4, L.5-L.7, L.8, L.8a).
