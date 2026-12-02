@@ -1,3 +1,0 @@
-/-- info: 'FormalResearch.SignUncertainty.win_zero_a1_err' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms win_zero_a1_err

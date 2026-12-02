@@ -1,9 +1,0 @@
-theorem concreteEdgeAmp_inner {K4 c L1 α τ : ℝ} (hK4 : 1 ≤ K4) (hc : 0 < c)
-    (hτ₁ : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose)
-    (hα : |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2) (hτ0 : 0 < τ)
-    (hτ2 : τ ≤ 2 * c ^ (-(1 / 4 : ℝ))) :
-    concreteEdgeAmp K4 c L1 α τ =
-      (((π ^ 2 / 12) * Real.sqrt (uctMderiv τ / (2 * uctM τ)) : ℝ) : ℂ) *
-        Complex.exp (-((K4 * τ ^ 4 : ℝ) : ℂ) + (v1 StripKernelChoice.star K4 c (c ^ (-(1 / 4 : ℝ))) τ : ℂ) +
-          ((α * τ ^ 2 : ℝ) : ℂ) + FormalResearch.Asymptotics.binetDiff c (Complex.I * (τ : ℂ))) *
-        ((1 : ℂ) - (L1 : ℂ) * phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)) 

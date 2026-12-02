@@ -1,4 +1,0 @@
-FormalResearch/SignUncertainty/FctWarpAsympWin.lean
-FormalResearch/SignUncertainty/FctWarpMacRBounds.lean
-FormalResearch/SignUncertainty/FctWarpMacSurgery.lean
-FormalResearch/SignUncertainty/FctWarpMacSurgeryGen.lean

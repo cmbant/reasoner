@@ -1,3 +1,0 @@
-/-- info: 'FormalResearch.SignUncertainty.fctWarpI_zero_residual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fctWarpI_zero_residual

@@ -1,7 +1,0 @@
-FormalResearch/SignUncertainty/FctWarpFJSetupK.lean:404:17: error: Invalid simp theorem: Expected a proposition, but found
-  ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ
-FormalResearch/SignUncertainty/FctWarpFJSetupK.lean:404:11: error: `simp` made no progress
-
-real	1m19.089s
-user	1m20.260s
-sys	0m5.778s

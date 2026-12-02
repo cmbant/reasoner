@@ -1,8 +1,0 @@
-FormalResearch/SignUncertainty/FctWarpInnerDerivsK.lean:147:32: error(lean.unknownIdentifier): Unknown identifier `fctG0_lipschitz_near_airyZero`
-FormalResearch/SignUncertainty/FctWarpInnerDerivsK.lean:147:9: error: Tactic `rcases` failed: `x✝ : ?m.319` is not an inductive datatype
-FormalResearch/SignUncertainty/FctWarpInnerDerivsK.lean:476:32: error(lean.unknownIdentifier): Unknown identifier `fctG0_lipschitz_near_airyZero`
-FormalResearch/SignUncertainty/FctWarpInnerDerivsK.lean:476:9: error: Tactic `rcases` failed: `x✝ : ?m.310` is not an inductive datatype
-
-real	0m7.355s
-user	0m5.104s
-sys	0m2.300s
