@@ -105,10 +105,62 @@ lemma hhat_weight_le {B : ℝ} (hB : 0 ≤ B) {τ : ℝ} (hτ : 0 < τ) :
   have : 0 ≤ B * τ ^ (-(1 / 2 : ℝ)) := mul_nonneg hB hp.le
   gcongr
 
-/-- **Symbol bound of the macroscopic-band amplitude of `ĥ`** (`EdgeAmpSymbol`), for every order `n`, uniformly in `c ≥ c₀`, for the CE zero pair. -/
-theorem hhatMacAmp_symbol_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) (n : ℕ) :
+/-- `(1 + t)^4 e^{-(π/2)t} ≤ 256` for `t ≥ 0`. -/
+lemma poly4_exp_half_le {t : ℝ} (ht : 0 ≤ t) : (1 + t) ^ 4 * Real.exp (-(π / 2 * t)) ≤ 256 := by
+  have h1 : 1 + t ≤ 4 * Real.exp (t / 4) := by
+    have := Real.add_one_le_exp (t / 4)
+    linarith
+  have h2 : (1 + t) ^ 4 ≤ 256 * Real.exp t := by
+    have h3 : (1 + t) ^ 4 ≤ (4 * Real.exp (t / 4)) ^ 4 := pow_le_pow_left₀ (by linarith) h1 4
+    calc (1 + t) ^ 4 ≤ (4 * Real.exp (t / 4)) ^ 4 := h3
+      _ = 256 * Real.exp t := by
+        rw [mul_pow, ← Real.exp_nat_mul]; norm_num; ring_nf
+  have h4 : Real.exp t * Real.exp (-(π / 2 * t)) ≤ 1 := by
+    rw [← Real.exp_add]
+    apply Real.exp_le_one_iff.mpr
+    nlinarith [Real.pi_gt_three]
+  calc (1 + t) ^ 4 * Real.exp (-(π / 2 * t)) ≤ 256 * Real.exp t * Real.exp (-(π / 2 * t)) :=
+        mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le
+    _ = 256 * (Real.exp t * Real.exp (-(π / 2 * t))) := by ring
+    _ ≤ 256 * 1 := by gcongr
+    _ = 256 := by norm_num
+
+/-- Exponentially weighted bound for the product of the factor weights. -/
+lemma hhat_weight_exp_le {B : ℝ} (hB : 0 ≤ B) {τ : ℝ} (hτ : 0 < τ) :
+    B * (2 + τ) * Real.exp (-(π * τ)) * (1 + τ) * τ ^ (-(1 / 2 : ℝ)) ≤
+      (512 * B) * Real.exp (-(π / 2) * τ) * (τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) := by
+  have hp : 0 < τ ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hτ _
+  have h1 : 0 < 1 + τ := by linarith
+  have hexp_split : Real.exp (-(π * τ)) = Real.exp (-(π / 2) * τ) * Real.exp (-(π / 2 * τ)) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have key : (2 + τ) * (1 + τ) ^ 3 * Real.exp (-(π / 2 * τ)) ≤ 512 := by
+    have h4 := poly4_exp_half_le hτ.le
+    have h5 : (2 + τ) * (1 + τ) ^ 3 ≤ 2 * (1 + τ) ^ 4 := by nlinarith [pow_pos h1 3]
+    calc (2 + τ) * (1 + τ) ^ 3 * Real.exp (-(π / 2 * τ)) ≤ 2 * (1 + τ) ^ 4 * Real.exp (-(π / 2 * τ)) :=
+          mul_le_mul_of_nonneg_right h5 (Real.exp_pos _).le
+      _ = 2 * ((1 + τ) ^ 4 * Real.exp (-(π / 2 * τ))) := by ring
+      _ ≤ 2 * 256 := by gcongr
+      _ = 512 := by norm_num
+  rw [hexp_split, zpow_neg, zpow_ofNat]
+  have e : B * (2 + τ) * (Real.exp (-(π / 2) * τ) * Real.exp (-(π / 2 * τ))) * (1 + τ) * τ ^ (-(1 / 2 : ℝ)) =
+      (B * Real.exp (-(π / 2) * τ) * τ ^ (-(1 / 2 : ℝ)) * ((2 + τ) * (1 + τ) ^ 3 * Real.exp (-(π / 2 * τ)))) *
+        ((1 + τ) ^ 2)⁻¹ := by
+    field_simp
+  rw [e]
+  have e2 : (512 * B) * Real.exp (-(π / 2) * τ) * (τ ^ (-(1 / 2 : ℝ)) * ((1 + τ) ^ 2)⁻¹) =
+      (B * Real.exp (-(π / 2) * τ) * τ ^ (-(1 / 2 : ℝ)) * 512) * ((1 + τ) ^ 2)⁻¹ := by ring
+  rw [e2]
+  have : 0 ≤ B * Real.exp (-(π / 2) * τ) * τ ^ (-(1 / 2 : ℝ)) := by positivity
+  gcongr
+
+/-- **Exponentially decaying symbol bound of the macroscopic-band amplitude of `ĥ`**, for every order `n`,
+uniformly in `c ≥ c₀`, for the CE zero pair: retains the `e^{-(π/2) τ}` decay factor from `cosh⁻²(πτ/2)`. -/
+theorem hhatMacAmp_symbol_ce_exp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) (n : ℕ) :
     ∃ A c₀ : ℝ, 0 ≤ A ∧ 1 ≤ c₀ ∧ ∀ {c : ℝ}, c₀ ≤ c →
-      EdgeAmpSymbol n A (hhatMacAmp K4 c (fctWarpL1K .ce h (-1) c) (fctWarpAlphaK .ce h (-1) c)) := by
+      ContDiffOn ℝ (n : ℕ) (hhatMacAmp K4 c (fctWarpL1K .ce h (-1) c) (fctWarpAlphaK .ce h (-1) c)) (Ioi 0) ∧
+      ∀ k ≤ n, ∀ τ : ℝ, 0 < τ →
+        ‖iteratedDeriv k (hhatMacAmp K4 c (fctWarpL1K .ce h (-1) c) (fctWarpAlphaK .ce h (-1) c)) τ‖ ≤
+          A * Real.exp (-(π / 2) * τ) * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := by
   have hD := fctDescent_uncondK .ce hK4 h
   obtain ⟨Mφ, cφ, hMφ, hφ⟩ := fctPhiHat_edge_symbolK .ce hK4 hD
   obtain ⟨B, Dk, hB, hDk0, hexp⟩ := expBinetV_symbol .ce n
@@ -122,10 +174,11 @@ theorem hhatMacAmp_symbol_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK 
   have hK30 : ∀ k, 0 ≤ K3 k := fun k => by positivity
   have hK50 : ∀ k, 0 ≤ K5 k := fun k => by positivity
   let Kfin : ℕ → ℝ := edgeKmul (edgeKmul (edgeKmul (edgeKmul Dk K2) K3) Kp) (fun k => ‖Complex.exp (Complex.I * ((π / 4 : ℝ) : ℂ))‖ * K5 k)
-  refine ⟨(32 * B) * ∑ k ∈ range (n + 1), Kfin k, max (max cφ cz) c1, ?_, le_max_of_le_right hc1, fun {c} hc => ?_⟩
-  · have : 0 ≤ ∑ k ∈ range (n + 1), Kfin k := Finset.sum_nonneg fun k _ =>
-      edgeKmul_nonneg (edgeKmul_nonneg (edgeKmul_nonneg (edgeKmul_nonneg hDk0 hK20) hK30) hKp0)
-        (fun k => mul_nonneg (norm_nonneg _) (hK50 k)) k
+  have hKfin0 : ∀ k, 0 ≤ Kfin k := fun k =>
+    edgeKmul_nonneg (edgeKmul_nonneg (edgeKmul_nonneg (edgeKmul_nonneg hDk0 hK20) hK30) hKp0)
+      (fun k => mul_nonneg (norm_nonneg _) (hK50 k)) k
+  refine ⟨(512 * B) * ∑ k ∈ range (n + 1), Kfin k, max (max cφ cz) c1, ?_, le_max_of_le_right hc1, fun {c} hc => ?_⟩
+  · have : 0 ≤ ∑ k ∈ range (n + 1), Kfin k := Finset.sum_nonneg fun k _ => hKfin0 k
     positivity
   have hcφ : cφ ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
   have hccz : cz ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
@@ -137,7 +190,6 @@ theorem hhatMacAmp_symbol_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK 
   obtain ⟨hs1, hs2, hs3⟩ := hsize hcc1 hαb
   obtain ⟨hexp_cd, hexp_bd⟩ := hexp (K4 := K4) (c := c) (α := fctWarpAlphaK .ce h (-1) c) hK4 hc1' hs1 hs2 hs3
   have hS : IsOpen (Ioi (0 : ℝ)) := isOpen_Ioi
-  have hnn : ∀ τ : ℝ, 0 < τ → 0 ≤ edgeW τ ^ (-(n : ℤ)) := fun τ hτ => zpow_nonneg (edgeW_pos hτ.ne').le _
   -- the five factors
   have e1 : EdgeSymC n (fun _ => B) Dk (fun t : ℝ => Complex.exp (FormalResearch.Asymptotics.binetDiff c (Complex.I * (t : ℂ)) +
         ((vTotal StripKernelChoice.ce K4 c (fctWarpAlphaK .ce h (-1) c) (c ^ (-(1 / 4 : ℝ))) t : ℝ) : ℂ))) := {
@@ -194,10 +246,42 @@ theorem hhatMacAmp_symbol_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK 
   have m123 := m12.mul e3 (fun τ hτ => mul_nonneg (hw1 τ hτ) (hw2 τ hτ)) hw3
   have m1234 := m123.mul e4 (fun τ hτ => mul_nonneg (mul_nonneg (hw1 τ hτ) (hw2 τ hτ)) (hw3 τ hτ)) hw4
   have m := m1234.mul e5 (fun τ hτ => mul_nonneg (mul_nonneg (mul_nonneg (hw1 τ hτ) (hw2 τ hτ)) (hw3 τ hτ)) (hw4 τ hτ)) hw5
-  have hfin := m.toAmp (A₀ := 32 * B)
-    (fun τ hτ => mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (hw1 τ hτ) (hw2 τ hτ)) (hw3 τ hτ)) (hw4 τ hτ)) (hw5 τ hτ))
-    (fun τ hτ => hhat_weight_le hB hτ)
-  exact hfin
+  refine ⟨m.cd, fun k hk τ hτ => ?_⟩
+  have hmb := m.bound k hk τ hτ
+  have hKle : Kfin k ≤ ∑ j ∈ range (n + 1), Kfin j :=
+    Finset.single_le_sum (fun j _ => hKfin0 j) (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))
+  have hw := hhat_weight_exp_le hB hτ
+  have hew0 : 0 ≤ edgeW τ ^ (-(k : ℤ)) := zpow_nonneg (edgeW_pos hτ.ne').le _
+  calc ‖iteratedDeriv k (hhatMacAmp K4 c (fctWarpL1K .ce h (-1) c) (fctWarpAlphaK .ce h (-1) c)) τ‖
+      ≤ Kfin k * (B * (2 + τ) * Real.exp (-(π * τ)) * (1 + τ) * τ ^ (-(1 / 2 : ℝ))) * edgeW τ ^ (-(k : ℤ)) := hmb
+    _ ≤ (∑ j ∈ range (n + 1), Kfin j) *
+          ((512 * B) * Real.exp (-(π / 2) * τ) * (τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ))) * edgeW τ ^ (-(k : ℤ)) := by
+        have hsum0 : 0 ≤ ∑ j ∈ range (n + 1), Kfin j := Finset.sum_nonneg fun j _ => hKfin0 j
+        have hwt0 : 0 ≤ B * (2 + τ) * Real.exp (-(π * τ)) * (1 + τ) * τ ^ (-(1 / 2 : ℝ)) :=
+          mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (hw1 τ hτ) (hw2 τ hτ)) (hw3 τ hτ)) (hw4 τ hτ)) (hw5 τ hτ)
+        exact mul_le_mul_of_nonneg_right (mul_le_mul hKle hw hwt0 hsum0) hew0
+    _ = (512 * B) * (∑ j ∈ range (n + 1), Kfin j) * Real.exp (-(π / 2) * τ) *
+          edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := by ring
+
+/-- **Symbol bound of the macroscopic-band amplitude of `ĥ`** (`EdgeAmpSymbol`), for every order `n`, uniformly in `c ≥ c₀`, for the CE zero pair. -/
+theorem hhatMacAmp_symbol_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) (n : ℕ) :
+    ∃ A c₀ : ℝ, 0 ≤ A ∧ 1 ≤ c₀ ∧ ∀ {c : ℝ}, c₀ ≤ c →
+      EdgeAmpSymbol n A (hhatMacAmp K4 c (fctWarpL1K .ce h (-1) c) (fctWarpAlphaK .ce h (-1) c)) := by
+  obtain ⟨A, c₀, hA, hc₀, H⟩ := hhatMacAmp_symbol_ce_exp hK4 h n
+  refine ⟨A, c₀, hA, hc₀, fun hc => ?_⟩
+  obtain ⟨hcd, hbd⟩ := H hc
+  refine ⟨hcd, fun k hk τ hτ => (hbd k hk τ hτ).trans ?_⟩
+  have hexp : Real.exp (-(π / 2) * τ) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [Real.pi_pos])
+  have hew0 : 0 ≤ edgeW τ ^ (-(k : ℤ)) := zpow_nonneg (edgeW_pos hτ.ne').le _
+  have h1 : 0 ≤ τ ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hτ.le _
+  have h2 : 0 ≤ (1 + τ) ^ (-2 : ℤ) := zpow_nonneg (by linarith) _
+  calc A * Real.exp (-(π / 2) * τ) * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)
+      ≤ A * 1 * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := by gcongr
+    _ = A * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) := by ring
+
+/-- info: 'FormalResearch.SignUncertainty.hhatMacAmp_symbol_ce_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hhatMacAmp_symbol_ce_exp
 
 /-- info: 'FormalResearch.SignUncertainty.hhatMacAmp_symbol_ce' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

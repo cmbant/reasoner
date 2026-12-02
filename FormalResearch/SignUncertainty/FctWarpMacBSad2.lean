@@ -108,14 +108,14 @@ lemma conjAmp_derivs {ρ : ℝ → ℝ} {a : ℝ → ℂ} (hρ : ContDiff ℝ �
       (Complex.continuous_ofReal.comp hρcc.continuous).continuousAt
     exact (((cρ2.mul c1).add (cρ1.mul c2)).add ((cρ1.mul c2).add (cρ.mul c3))).continuousWithinAt
 
-/-- The amplitude weights of `piece1_loc` for `B = conj (ρ a)`. -/
-lemma conjAmp_weights {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {θ s Aa Kρ1 Kρ2 KB : ℝ} {ρ : ℝ → ℝ} {a : ℝ → ℂ}
+/-- The amplitude weights of `piece1_loc` for `B = conj (ρ a)`, requiring the symbol bound only on `s / 2 ≤ τ`. -/
+lemma conjAmp_weights_loc {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {θ s Aa Kρ1 Kρ2 KB : ℝ} {ρ : ℝ → ℝ} {a : ℝ → ℂ}
     (hθ1 : θ < 1) (hs : τa ≤ s) (hAa : 0 ≤ Aa) (hK1 : 0 ≤ Kρ1) (hK2 : 0 ≤ Kρ2)
     (hKB : Aa * (8 + 5 * Kρ1 + Kρ2) * (1 / τa) ^ 2 ≤ KB)
     (hρ01 : ∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) (hθ0 : 0 < θ)
     (hρ0 : ∀ τ, θ * s / 2 ≤ |τ - s| → ρ τ = 0)
     (hρ1 : ∀ τ, |deriv ρ τ| ≤ Kρ1 / s) (hρ2 : ∀ τ, |deriv (deriv ρ) τ| ≤ Kρ2 / s ^ 2)
-    (ha_bd : ∀ k ≤ 2, ∀ τ : ℝ, 0 < τ →
+    (ha_bd : ∀ k ≤ 2, ∀ τ : ℝ, s / 2 ≤ τ →
       ‖iteratedDeriv k a τ‖ ≤ Aa * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) :
     ∀ τ : ℝ, 0 < τ → ‖conjAmp ρ a τ‖ ≤ KB * τ ^ (1 / 2 : ℝ) / (1 + τ) ∧
       ‖conjAmp1 ρ a τ‖ ≤ KB * τ ^ (-1 / 2 : ℝ) / (1 + τ) ∧ ‖conjAmp2 ρ a τ‖ ≤ KB * τ ^ (-3 / 2 : ℝ) / (1 + τ) := by
@@ -154,6 +154,7 @@ lemma conjAmp_weights {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {θ s
   · push Not at hS
     have hlo : s * (1 - θ / 2) ≤ τ := by
       have := (abs_le.mp hS).1; nlinarith only [this, hs0, hθ0]
+    have hs2 : s / 2 ≤ τ := by nlinarith only [hlo, hs0, hθ1]
     have hτlow : τa / 2 ≤ τ := by nlinarith only [hlo, hs, hθ1, hs0, hθ0, hτa]
     have hew : τa / 2 ≤ edgeW τ :=
       edgeW_ge_r (by linarith only [hτa8, hτa]) (by rw [abs_of_pos hτ]; exact hτlow)
@@ -164,7 +165,7 @@ lemma conjAmp_weights {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {θ s
     have hu0 : 0 < u := by linarith only [hu8]
     -- the bounds on the derivatives of `a`
     have a0 : ‖a τ‖ ≤ Aa * E := by
-      have := ha_bd 0 (by norm_num) τ hτ
+      have := ha_bd 0 (by norm_num) τ hs2
       simpa [hEd, mul_assoc] using this
     have hinv1 : (edgeW τ) ^ (-(1 : ℕ) : ℤ) ≤ 2 * u := by
       simp only [Nat.cast_one, zpow_neg, zpow_one]
@@ -180,14 +181,14 @@ lemma conjAmp_weights {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {θ s
             have := pow_le_pow_left₀ this hew 2
             simpa using this
     have a1 : ‖iteratedDeriv 1 a τ‖ ≤ Aa * (2 * u) * E := by
-      have h := ha_bd 1 (by norm_num) τ hτ
+      have h := ha_bd 1 (by norm_num) τ hs2
       refine h.trans ?_
       have : Aa * edgeW τ ^ (-((1 : ℕ) : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) =
           Aa * edgeW τ ^ (-((1 : ℕ) : ℤ)) * E := by rw [hEd]; ring
       rw [this]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by simpa using hinv1) hAa) hE.le
     have a2 : ‖iteratedDeriv 2 a τ‖ ≤ Aa * (4 * u ^ 2) * E := by
-      have h := ha_bd 2 (by norm_num) τ hτ
+      have h := ha_bd 2 (by norm_num) τ hs2
       refine h.trans ?_
       have : Aa * edgeW τ ^ (-((2 : ℕ) : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ) =
           Aa * edgeW τ ^ (-((2 : ℕ) : ℤ)) * E := by rw [hEd]; ring
@@ -283,6 +284,20 @@ lemma conjAmp_weights {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {θ s
         _ ≤ KB * E * ((1 + τ) / τ) := le_mul_of_one_le_right (by positivity) h1τ
         _ = KB * (E * ((1 + τ) / τ)) := by ring
 
+/-- The amplitude weights of `piece1_loc` for `B = conj (ρ a)`. -/
+lemma conjAmp_weights {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {θ s Aa Kρ1 Kρ2 KB : ℝ} {ρ : ℝ → ℝ} {a : ℝ → ℂ}
+    (hθ1 : θ < 1) (hs : τa ≤ s) (hAa : 0 ≤ Aa) (hK1 : 0 ≤ Kρ1) (hK2 : 0 ≤ Kρ2)
+    (hKB : Aa * (8 + 5 * Kρ1 + Kρ2) * (1 / τa) ^ 2 ≤ KB)
+    (hρ01 : ∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) (hθ0 : 0 < θ)
+    (hρ0 : ∀ τ, θ * s / 2 ≤ |τ - s| → ρ τ = 0)
+    (hρ1 : ∀ τ, |deriv ρ τ| ≤ Kρ1 / s) (hρ2 : ∀ τ, |deriv (deriv ρ) τ| ≤ Kρ2 / s ^ 2)
+    (ha_bd : ∀ k ≤ 2, ∀ τ : ℝ, 0 < τ →
+      ‖iteratedDeriv k a τ‖ ≤ Aa * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) :
+    ∀ τ : ℝ, 0 < τ → ‖conjAmp ρ a τ‖ ≤ KB * τ ^ (1 / 2 : ℝ) / (1 + τ) ∧
+      ‖conjAmp1 ρ a τ‖ ≤ KB * τ ^ (-1 / 2 : ℝ) / (1 + τ) ∧ ‖conjAmp2 ρ a τ‖ ≤ KB * τ ^ (-3 / 2 : ℝ) / (1 + τ) :=
+  conjAmp_weights_loc hτa hτa8 hθ1 hs hAa hK1 hK2 hKB hρ01 hθ0 hρ0 hρ1 hρ2 fun k hk τ hτ =>
+    ha_bd k hk τ (lt_of_lt_of_le (by linarith only [hτa, hs]) hτ)
+
 /-- The window data of `R` give `LocM`. -/
 lemma locM_of_window {τa : ℝ} (hτa : 0 < τa) {q K2 K3 s : ℝ} {R R1 R2 R3 : ℝ → ℝ} (hq : 0 < q) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3)
     (hs : τa ≤ s)
@@ -341,8 +356,8 @@ lemma locM_of_window {τa : ℝ} (hτa : 0 < τa) {q K2 K3 s : ℝ} {R R1 R2 R3 
     calc K3 * (1 + 1 / τ) ^ 3 ≤ K3 * (1 + 2 / τa) ^ 3 := mul_le_mul_of_nonneg_left this hK3
       _ ≤ C0 := h3
 
-/-- **The saddle piece (abstract form).** -/
-theorem saddle_piece_abs {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {q K2 K3 : ℝ} (hq : 0 < q) (hK2 : 0 ≤ K2)
+/-- **The saddle piece (abstract form, local amplitude bound on `s / 2 ≤ τ`).** -/
+theorem saddle_piece_abs_loc {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {q K2 K3 : ℝ} (hq : 0 < q) (hK2 : 0 ≤ K2)
     (hK3 : 0 ≤ K3) :
     ∃ θ K : ℝ, 0 < θ ∧ θ < 1 ∧ 0 ≤ K ∧
       ∀ {R R1 R2 R3 Φ ρ : ℝ → ℝ} {a : ℝ → ℂ} {s c L Aa Kρ1 Kρ2 : ℝ},
@@ -356,7 +371,7 @@ theorem saddle_piece_abs {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {q
           q / τ ≤ R1 τ ∧ R1 τ ≤ 2 / τ ∧ |R2 τ| ≤ K2 / τ ^ 2 ∧ |R3 τ| ≤ K3 / τ ^ 3) →
         (∀ τ : ℝ, s / 2 ≤ τ → τ ≤ 3 * s / 2 → HasDerivAt Φ (L - R τ) τ) → R s = L →
         ContDiffOn ℝ (2 : ℕ) a (Ioi 0) →
-        (∀ k ≤ 2, ∀ τ : ℝ, 0 < τ →
+        (∀ k ≤ 2, ∀ τ : ℝ, s / 2 ≤ τ →
           ‖iteratedDeriv k a τ‖ ≤ Aa * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) →
         ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) → ρ s = 1 → (∀ τ, θ * s / 2 ≤ |τ - s| → ρ τ = 0) →
         (∀ τ, |deriv ρ τ| ≤ Kρ1 / s) → (∀ τ, |deriv (deriv ρ) τ| ≤ Kρ2 / s ^ 2) →
@@ -375,7 +390,7 @@ theorem saddle_piece_abs {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {q
   set KB : ℝ := Aa * (8 + 5 * Kρ1 + Kρ2) * (1 / τa) ^ 2 with hKBd
   have hKB0 : 0 ≤ KB := by positivity
   obtain ⟨hB, hB1, hB2c⟩ := conjAmp_derivs hρcd ha_cd
-  have hw := conjAmp_weights hτa hτa8 hθ1 hs hAa hK1 hK2' (le_of_eq hKBd.symm) hρ01 hθ0 hρ0 hρ1 hρ2 ha_bd
+  have hw := conjAmp_weights_loc hτa hτa8 hθ1 hs hAa hK1 hK2' (le_of_eq hKBd.symm) hρ01 hθ0 hρ0 hρ1 hρ2 ha_bd
   have hsupp : ∀ t : ℝ, θ ≤ |t| → conjAmp ρ a (tt s t) = 0 := by
     intro t ht
     have : ρ (tt s t) = 0 := by
@@ -444,6 +459,38 @@ theorem saddle_piece_abs {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {q
         Complex.exp ((π : ℂ) / 4 * Complex.I) * ((Real.sqrt (2 * π / (c * R1 s)) : ℝ) : ℂ) * conjAmp ρ a s *
           Complex.exp (Complex.I * (c : ℂ) * (((fun τ => -Φ τ) s : ℝ) : ℂ))‖ := by rw [hmain]
     _ ≤ _ := add_le_add le_rfl key
+
+/-- **The saddle piece (abstract form).** -/
+theorem saddle_piece_abs {τa : ℝ} (hτa : 0 < τa) (hτa8 : τa ≤ 1 / 8) {q K2 K3 : ℝ} (hq : 0 < q) (hK2 : 0 ≤ K2)
+    (hK3 : 0 ≤ K3) :
+    ∃ θ K : ℝ, 0 < θ ∧ θ < 1 ∧ 0 ≤ K ∧
+      ∀ {R R1 R2 R3 Φ ρ : ℝ → ℝ} {a : ℝ → ℂ} {s c L Aa Kρ1 Kρ2 : ℝ},
+        τa ≤ s → 0 < c → 0 ≤ Aa → 0 ≤ Kρ1 → 0 ≤ Kρ2 →
+        1 ≤ c * (s ^ 2 * R1 s / 4) →
+        (∀ τ : ℝ, s / 2 ≤ τ → τ ≤ 3 * s / 2 → HasDerivAt R (R1 τ) τ) →
+        (∀ τ : ℝ, s / 2 ≤ τ → τ ≤ 3 * s / 2 → HasDerivAt R1 (R2 τ) τ) →
+        (∀ τ : ℝ, s / 2 ≤ τ → τ ≤ 3 * s / 2 → HasDerivAt R2 (R3 τ) τ) →
+        ContinuousOn R3 (Icc (s / 2) (3 * s / 2)) →
+        (∀ τ : ℝ, s / 2 ≤ τ → τ ≤ 3 * s / 2 →
+          q / τ ≤ R1 τ ∧ R1 τ ≤ 2 / τ ∧ |R2 τ| ≤ K2 / τ ^ 2 ∧ |R3 τ| ≤ K3 / τ ^ 3) →
+        (∀ τ : ℝ, s / 2 ≤ τ → τ ≤ 3 * s / 2 → HasDerivAt Φ (L - R τ) τ) → R s = L →
+        ContDiffOn ℝ (2 : ℕ) a (Ioi 0) →
+        (∀ k ≤ 2, ∀ τ : ℝ, 0 < τ →
+          ‖iteratedDeriv k a τ‖ ≤ Aa * edgeW τ ^ (-(k : ℤ)) * τ ^ (-(1 / 2 : ℝ)) * (1 + τ) ^ (-2 : ℤ)) →
+        ContDiff ℝ ∞ ρ → (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) → ρ s = 1 → (∀ τ, θ * s / 2 ≤ |τ - s| → ρ τ = 0) →
+        (∀ τ, |deriv ρ τ| ≤ Kρ1 / s) → (∀ τ, |deriv (deriv ρ) τ| ≤ Kρ2 / s ^ 2) →
+        ‖∫ τ in Ioi (0 : ℝ), ((ρ τ : ℝ) : ℂ) * a τ * Complex.exp (Complex.I * ((c * Φ τ : ℝ) : ℂ))‖ ≤
+          Real.sqrt (2 * π / (c * R1 s)) * ‖a s‖ +
+            s / 2 * Nn s * K * (4 * (Aa * (8 + 5 * Kρ1 + Kρ2) * (1 / τa) ^ 2)) /
+              ((c * (s ^ 2 * R1 s / 4)) * Real.sqrt (c * (s ^ 2 * R1 s / 4))) := by
+  obtain ⟨θ, K, hθ0, hθ1, hK0, H⟩ := saddle_piece_abs_loc hτa hτa8 hq hK2 hK3
+  refine ⟨θ, K, hθ0, hθ1, hK0, fun hs hc hAa hK1 hK2' hlam d0 d1 d2 c3 hb hΦ hRs ha_cd ha_bd hρcd hρ01 hρs hρ0 hρ1 hρ2 =>
+    H hs hc hAa hK1 hK2' hlam d0 d1 d2 c3 hb hΦ hRs ha_cd
+      (fun k hk τ hτ => ha_bd k hk τ (lt_of_lt_of_le (by linarith only [hτa, hs]) hτ)) hρcd hρ01 hρs hρ0 hρ1 hρ2⟩
+
+/-- info: 'FormalResearch.SignUncertainty.saddle_piece_abs_loc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms saddle_piece_abs_loc
 
 /-- info: 'FormalResearch.SignUncertainty.saddle_piece_abs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

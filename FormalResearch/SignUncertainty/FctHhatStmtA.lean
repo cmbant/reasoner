@@ -154,6 +154,28 @@ lemma hhat_err_term {c u L C1 : ℝ} (hc : 0 < c) (hu : 0 < u) (hL : 0 < L) (hL1
   rw [this]
   exact hcore
 
+/-- Sharp error absorption for `L ≤ 1`, `u ≥ L/2`: drops the `e^L` factor since `e^L ≤ 3`. -/
+lemma hhat_err_term_sharp {c u L C1 : ℝ} (hc : 0 < c) (hu : 0 < u) (hL : 0 < L) (hL1 : L ≤ 1) (huL : L / 2 ≤ u) (hC1 : 0 ≤ C1) :
+    π * |uctCAi| / 4 * c ^ (-(1 / 2 : ℝ)) *
+        (C1 * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹) + c ^ (-(3 / 2 : ℝ)))) ≤
+      (300 * C1 * (π * |uctCAi| / 4) / uctAlphaHhat) *
+        (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹)) := by
+  have h1 := hhat_err_term hc hu hL hL1 huL hC1
+  have hα := uctAlphaHhat_pos
+  have hI0 : 0 ≤ c⁻¹ * uctIflHhat L := by unfold uctIflHhat; positivity
+  have hexp3 : Real.exp L ≤ 3 :=
+    (Real.exp_le_exp.mpr hL1).trans (lt_of_lt_of_le Real.exp_one_lt_d9 (by norm_num)).le
+  have hQ : c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L ≤ 3 * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹) := by
+    have h0 : 0 ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by positivity
+    have hci : 0 ≤ c⁻¹ := by positivity
+    nlinarith only [h0, hci, hexp3]
+  calc _ ≤ (100 * C1 * (π * |uctCAi| / 4) / uctAlphaHhat) *
+            (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L)) := h1
+    _ ≤ (100 * C1 * (π * |uctCAi| / 4) / uctAlphaHhat) *
+          (c⁻¹ * uctIflHhat L * (3 * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹))) := by
+        gcongr
+    _ = _ := by ring
+
 /-- `I_osc^{ĥ}(u) ≤ K₀ u^{-1/2}` while `τ₀(u) ≤ 1/8`. -/
 lemma uctIoscH_le : ∃ K0 : ℝ, 0 ≤ K0 ∧ ∀ {u : ℝ}, 0 < u → tau0 u ≤ 1 / 8 → uctIoscH u ≤ K0 * u ^ (-(1 / 2 : ℝ)) := by
   obtain ⟨ml, hml, hlow⟩ := uct_m_lower_small
@@ -260,14 +282,14 @@ lemma one_le_three_mul_exp_neg {L : ℝ} (hL1 : L ≤ 1) : 1 ≤ 3 * Real.exp (-
   nlinarith only [h1', h2', h3', h4', Real.exp_pos 1]
 
 set_option maxHeartbeats 6400000 in
-/-- **Regime A of the `ĥ` macroscopic band in the statement's form** (see the module docstring). -/
-theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) :
+/-- **Sharp regime A of the `ĥ` macroscopic band** (drops the `e^L` factor on `L ≤ R̃(s_a) ≤ 1`). -/
+theorem hhatStmtA_sharp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) :
     ∃ C c₀ sa : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ 0 < sa ∧ sa ≤ 1 / 10 ∧
       ∀ {c L : ℝ}, c₀ ≤ c → 3 / 4 * physDelta c ≤ L →
         L ≤ farRt StripKernelChoice.ce K4 (-1) c (fctWarpAlphaK StripKernelChoice.ce h (-1) c) sa →
         c⁻¹ * physGamma c (physShift (-1) c) L *
             (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
-          C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) +
+          C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹) +
             c⁻¹ * hhatIoscD h c (L - physShift (-1) c) *
               |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 (c ^ (-(1 / 4 : ℝ))))) (tau0 (L - physShift (-1) c))|) ≤
           (hhatWarpC h c L).re := by
@@ -303,7 +325,7 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
   obtain ⟨M6, hM6⟩ := ev (p := 1 / 4) (η := 1 / (Cr + 1)) (by norm_num) (by positivity)
   set Cd : ℝ := 6 * Real.exp Mv * K0 / uctAlphaHhat with hCd
   have hCd0 : 0 ≤ Cd := by positivity
-  set Cfl : ℝ := 100 * C1 * (π * |uctCAi| / 4) / uctAlphaHhat with hCfl
+  set Cfl : ℝ := 300 * C1 * (π * |uctCAi| / 4) / uctAlphaHhat with hCfl
   have hCfl0 : 0 ≤ Cfl := by positivity
   refine ⟨3 * Cb * Cd + Cfl + 2 * Cr * Cd + 1,
     max (max (max cP cC) (max cR cK)) (max (max cW cB) (max (max M1 M2) (max (max M3 M6) (max M4 (max M5 2))))), sa,
@@ -404,7 +426,7 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
     he0 he40 heK h1 h2 h3 h4 (by positivity) (by
       rw [hcinv, mul_inv, hcinv, ← div_eq_mul_inv]
       have : 0 ≤ s ^ 6 := by positivity
-      nlinarith only [this, pow_pos ht0 4, pow_pos hs0 2, (by positivity : 0 ≤ t ^ 4 / s)] ) 
+      nlinarith only [this, pow_pos ht0 4, pow_pos hs0 2, (by positivity : 0 ≤ t ^ 4 / s)] )
   -- sizes
   have hs2 : 0 < s ^ 2 := pow_pos hs0 2
   have hLpos : 0 < L := by nlinarith only [hL24, hpi9, sq_nonneg s, hs0, hs2]
@@ -498,15 +520,12 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
       have : 0 ≤ K4 := by linarith only [hK4]
       positivity
     rw [hBkdef]; linarith only [h5, h6]
-  have hQQ : c⁻¹ + (c⁻¹) ^ 2 * (L ^ 2)⁻¹ ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L := by
+  have hQQ : c⁻¹ + (c⁻¹) ^ 2 * (L ^ 2)⁻¹ ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ := by
     have e1 : c ^ (-2 : ℝ) = (c⁻¹) ^ 2 := by
       rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hc0.le, Real.rpow_natCast, inv_pow]
     have e2 : L ^ (-2 : ℝ) = (L ^ 2)⁻¹ := by
       rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hLpos.le, Real.rpow_natCast]
-    rw [e1, e2]
-    have : 1 ≤ Real.exp L := Real.one_le_exp hLpos.le
-    have hci0 : 0 < c⁻¹ := inv_pos.mpr hc0
-    nlinarith only [mul_le_mul_of_nonneg_left this hci0.le]
+    rw [e1, e2]; linarith
   have hκ : 0 < π * |uctCAi| / 4 * c ^ (-(1 / 2 : ℝ)) := by positivity
   have hre : (hhatWarpC h c L).re = π * |uctCAi| / 4 * c ^ (-(1 / 2 : ℝ)) * (hhatPhaseInt K4 c L1 α L).re := by
     rw [hW hcW, Complex.ofReal_re]
@@ -531,27 +550,26 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
       (1 + Cr * c⁻¹) * (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 t)) τ) * (c⁻¹ * hhatIoscD h c u) := by
     refine hratioA.trans_eq ?_
     rw [hDdef]; ring
-  have hcQ : c⁻¹ ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L := by
-    have : 1 ≤ Real.exp L := Real.one_le_exp hLpos.le
+  have hcQ : c⁻¹ ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ := by
     have h0 : 0 ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := by positivity
-    nlinarith only [mul_le_mul_of_nonneg_left this (inv_pos.mpr hc0).le, h0]
+    linarith only [h0]
   have hfin := hhat_assemble (c := c) (κ := π * |uctCAi| / 4 * c ^ (-(1 / 2 : ℝ)))
     (γ := 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹) (I := uctIflHhat u) (D := hhatIoscD h c u)
     (IL := uctIflHhat L) (Q := c⁻¹ + (c⁻¹) ^ 2 * (L ^ 2)⁻¹)
-    (Q' := c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L)
+    (Q' := c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹)
     (Δ := stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 t)) τ) (Cr := Cr) (Cb := Cb) (Cd := Cd) (Cfl := Cfl)
     (X := Real.sqrt π * ((c * u) ^ (-(1 / 2 : ℝ)) * Real.exp (-u)) * (1 - 5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ)))
     (RJ := (hhatPhaseInt K4 c L1 α L).re) (S := s * ‖hhatMacAmp K4 c L1 α s‖ * Real.sqrt (2 * π / μ)) (B := Bk)
     (E1 := (c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2) ⁻¹) + c ^ (-(3 / 2 : ℝ))) (C1 := C1)
     hc0 hκ hγ0 hγ1 hD0 hBk0 hBk hCb0 (by positivity) hQQ hcQ hcore' (hhat_main_term hc0 hu0) hΔh hS hCr0 hCrc
-    (hhat_err_term hc0 hu0 hLpos hL1le hu2 hC10) hDI (by unfold uctIflHhat; positivity) hCd0 hCfl0 (by positivity)
+    (hhat_err_term_sharp hc0 hu0 hLpos hL1le hu2 hC10) hDI (by unfold uctIflHhat; positivity) hCd0 hCfl0 (by positivity)
   have eγ : physGamma c (physShift (-1) c) L = 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹ := by
     unfold physGamma physShift
     change 1 - 5 * π ^ 2 / 96 * c⁻¹ ^ 2 * u ^ (-3 : ℝ) = _
     rw [Real.rpow_neg hu0.le, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   have hsh : L - physShift (-1) c = u := rfl
   rw [hre, eγ, hsh]
-  have hP1 : 0 ≤ c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) := by
+  have hP1 : 0 ≤ c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹) := by
     have : 0 ≤ uctIflHhat L := by unfold uctIflHhat; positivity
     positivity
   have hP2 : 0 ≤ c⁻¹ * hhatIoscD h c u * |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 t)) τ| := by
@@ -559,6 +577,36 @@ theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernel
     positivity
   have hC00 : 0 ≤ 3 * Cb * Cd + Cfl + 2 * Cr * Cd := by positivity
   nlinarith only [hfin, hP1, hP2, mul_nonneg hC00 hP1, mul_nonneg hC00 hP2]
+
+/-- info: 'FormalResearch.SignUncertainty.hhatStmtA_sharp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hhatStmtA_sharp
+
+/-- **Regime A of the `ĥ` macroscopic band in the statement's form** (see the module docstring). -/
+theorem hhatStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) :
+    ∃ C c₀ sa : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ 0 < sa ∧ sa ≤ 1 / 10 ∧
+      ∀ {c L : ℝ}, c₀ ≤ c → 3 / 4 * physDelta c ≤ L →
+        L ≤ farRt StripKernelChoice.ce K4 (-1) c (fctWarpAlphaK StripKernelChoice.ce h (-1) c) sa →
+        c⁻¹ * physGamma c (physShift (-1) c) L *
+            (uctIflHhat (L - physShift (-1) c) - hhatIoscD h c (L - physShift (-1) c)) -
+          C * (c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) +
+            c⁻¹ * hhatIoscD h c (L - physShift (-1) c) *
+              |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.ce K4 (c ^ (-(1 / 4 : ℝ))))) (tau0 (L - physShift (-1) c))|) ≤
+          (hhatWarpC h c L).re := by
+  obtain ⟨C, c₀, sa, hC0, hc₀, hsa0, hsa10, H⟩ := hhatStmtA_sharp hK4 h
+  refine ⟨C, c₀, sa, hC0, hc₀, hsa0, hsa10, fun {c L} hc h34 hLs => ?_⟩
+  have hc0 : 0 < c := by linarith only [hc₀, hc]
+  have hδ : 0 < physDelta c := uctM_pos (Real.rpow_pos_of_pos hc0 _)
+  have hLpos : 0 < L := lt_of_lt_of_le (by positivity) h34
+  have h1 := H hc h34 hLs
+  have hexp : 1 ≤ Real.exp L := Real.one_le_exp hLpos.le
+  have hI0 : 0 ≤ c⁻¹ * uctIflHhat L := by have := uctAlphaHhat_pos; unfold uctIflHhat; positivity
+  have hQ : c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L := by
+    nlinarith only [hexp, inv_pos.mpr hc0]
+  have hM : c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹) ≤
+      c⁻¹ * uctIflHhat L * (c ^ (-2 : ℝ) * L ^ (-2 : ℝ) + c⁻¹ * Real.exp L) :=
+    mul_le_mul_of_nonneg_left hQ hI0
+  nlinarith only [h1, hM, hC0]
 
 /-- info: 'FormalResearch.SignUncertainty.hhatStmtA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
