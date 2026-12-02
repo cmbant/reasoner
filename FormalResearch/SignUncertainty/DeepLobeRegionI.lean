@@ -17,7 +17,7 @@ open scoped Real
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 lemma regionI_pointwise {c ε : ℝ} (hc : 56 ≤ c) {f : ℝ → ℝ} (hf : IsHankelEigenfn c ε f)
     (hε : ε = 1 ∨ ε = -1) {t R Δ : ℝ} (ht0 : 0 < t) (htc : t ^ 3 = c) (hR : 1 ≤ R)
     (hΔ1 : c * (1 / Real.pi ^ 2 - 1 / 48) < Δ) (hΔ2 : Δ < c / Real.pi ^ 2 - R * t) :
