@@ -60,7 +60,7 @@ lemma hhatMacAmp_eq (K4 c L1 α : ℝ) {t : ℝ} (ht : 0 < t) :
     (((Real.cosh (π * t / 2) ^ 2)⁻¹ : ℝ) : ℂ) * ((hhatSqrtProfile t : ℝ) : ℂ) *
     (Complex.exp (Complex.I * ((π / 4 : ℝ) : ℂ)) * regSqrt (1 / c) t))) * hab'
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 800000 in
 /-- **The saddle piece of the `ĥ` half-line integral** (see the module docstring). -/
 theorem hhatSaddle {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) (θ0 : ℝ) (hθ0 : 0 < θ0) :
     ∃ (sA c₀ w₁ K K' K'' : ℝ) (Kρ : ℕ → ℝ), 0 < sA ∧ sA ≤ 1 / 10 ∧ 16 ≤ c₀ ∧ 0 < w₁ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
