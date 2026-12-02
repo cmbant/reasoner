@@ -63,7 +63,7 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
   explicit sum, then 2.1e.  Needs a Lean Poincare-series layer (first target: `c = 1` term and the `c >= 2` tail estimate `eq:L7`).
 
 ### 2.3 Slit-strip tip analysis (F.3, F.4, H.0-H.2)
-* 2.3a `isl:F3`(1) `C_1(b_t, Delta)` identity `eq:F21`, strict monotonicity, `eq:F22`, `eq:F23`: **NEW (M-L)** (harmonic function on the
+* 2.3a `isl:F3`(1) `C_1(b_t, Delta)` identity `eq:F21`, strict monotonicity, `eq:F22`, `eq:F23`: **PARTLY DONE** (run 3: `SpinZSzC1Integrable` `szPhi_integrableOn`, `SpinZSzC1Mono` `szC1_mono` = `eq:F22`, `SpinZSzC1Tip` `szC1_le_tip` = `eq:F23`; open: strict monotonicity, limits, derivation of `eq:F21`) **(M-L)** (harmonic function on the
        slit strip `Omega_{b_t}`; Poisson formula; the integral formula `szC1` of `SpinZEnclosures` is the closed form used).
        Existing slit-strip Lean: `FormalResearch/ModularBootstrap/SlitStrip`, `StripBand`, `FoldTip` (spinless, same conformal map).
 * 2.3b `isl:F3`(2) maximum principle (negative interior deficit, slit monotonicity), (3) analytic low-energy range: **NEW (M)**.
@@ -89,8 +89,10 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
 * `spinnotes:K4`(2): **ENC** `k2_slit`, `k2_edge`, `k2_wiener` => `12 C_1^{eff} <= -4.2 Delta^2 <= -1.05e-8` (**NEW (S)**).
 * `spinnotes:K4`(3): **ENC** `k3_cover`.
 * `spinnotes:K4a`: **ENC** `k4a_quad`, `k4a_far`.
-* Section K "auxiliary measure" `eq:K-aux1`-`eq:K-aux`: analytic part (`x(v) - b >= v^2/(2 pi)`, tangent-line bound `eq:K-aux1`, Poisson
-  integral `eq:K-aux2`, endpoint-minimum principle for nondecreasing `Q`) **NEW (S-M)**; the 16 endpoint inequalities `eq:K-aux3`
+* Section K "auxiliary measure" `eq:K-aux1`-`eq:K-aux`: analytic part **DONE** (run 3; `Spin/SpinZAuxTangent` `slitX_sub_ge`, `aux_tangent_bound`;
+  `SpinZAuxPoisson` `auxPoissonG_eq_integral`, `auxPoissonG_endpoint_min` for `Q = d0 + d2 v^2`; `SpinZAuxIntegrable`; `SpinZAuxMargin`
+  `aux_margin_plus/minus`: `2 pi e + 2 gamma + 1/20 < I` from `SpinZAuxEnclosure`).  Remaining: the folded Poisson formula identifying `I` with
+  `-12 U_orig` (part of 2.3d/`eq:H2`); the 16 endpoint inequalities `eq:K-aux3`
   are **ENC-extra** `SpinZAuxEnclosure` (not in the PLAN list; owner to confirm).
 * `K4_LEAN_PATH.md` (QIprojects `CFT/modular_bootstrap/notes`): Lean-friendly replacements for the certificates (exact-rational `P_4`
   edge `D_e < 4.759`, seven-box cover with `f'' < -111`); a field discharged by one of them is stated with its constants.
@@ -119,6 +121,10 @@ functionals = finite combinations of `psi_m(4 pi t_L) psi_n(4 pi t_R)`, `m + n` 
 `spinDLPii` (`sd:LP`(ii)) EX + `isl:main` positivity.
 
 ## 4. Recommended order for later runs
+
+Run 3 (**done**): dedup of `SpinZWiderHelpers`, K-aux analytic part, `szC1` finiteness/`eq:F22`/`eq:F23`.  Run 4: `eq:H2` (Poisson integral on the slit
+strip, reusing `SlitStrip`/`StripBand`/`FoldTip`) then the `d_0` identity and H0-H2; `isl:finite`(b), (c) need a Lean model of `Delta_P` first.
+
 
 1. Run 2 (**done**): 1.5, 1.6, the `P_4` rational identities, `f(0) = 0`.  Left over from run 2's list: the analytic part of K-aux
    (`x(v) - b >= v^2/(2 pi)`, tangent-line bound, endpoint-minimum principle; S-M) and the `d_0` identity (moved to step 2).
