@@ -42,7 +42,7 @@ lemma hhatZetaC_ofReal (K4 c L1 α : ℝ) {t : ℝ} (ht : 0 < t) :
   unfold hhatZetaC hhatZeta
   rw [hhatRgC_ofReal c ht]
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 /-- **Symbol bounds of the complex relative amplitude deviation of `ĥ` on the saddle window** (see the module docstring). -/
 theorem hhatZeta_dev {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) :
     ∃ (A : ℕ → ℝ) (c₀ : ℝ), (∀ j, 0 ≤ A j) ∧ 16 ≤ c₀ ∧
