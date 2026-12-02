@@ -122,7 +122,7 @@ lemma wg1PartB_edge_eq {ε c ξ : ℝ} (hε : ε = 1 ∨ ε = -1) (_hc : 0 < c) 
 
 /-! ### `CuspAmplitude (π / 8)` and `CuspProfile` helpers -/
 
-private lemma cuspAmplitude_const_mul {η C_A : ℝ} {A : ℝ → ℂ} (k : ℂ) (hA : CuspAmplitude η C_A A) :
+lemma cuspAmplitude_const_mul {η C_A : ℝ} {A : ℝ → ℂ} (k : ℂ) (hA : CuspAmplitude η C_A A) :
     CuspAmplitude η (‖k‖ * C_A) (fun τ => k * A τ) where
   contDiff := contDiff_const.mul hA.contDiff
   deriv_bound j hj τ := by
