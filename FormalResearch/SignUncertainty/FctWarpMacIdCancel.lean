@@ -32,7 +32,7 @@ open FormalResearch.SignUncertainty.FctMoment FormalResearch.SignUncertainty.CtO
 
 namespace FormalResearch.SignUncertainty
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 800000 in
 lemma macCancel (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK4 : 1 ≤ K4) : ∃ K c₀ : ℝ, 0 ≤ K ∧ 16 ≤ c₀ ∧
     ∀ {ε c α s u τ R' : ℝ}, kindEps kind ε → c₀ ≤ c →
       c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
