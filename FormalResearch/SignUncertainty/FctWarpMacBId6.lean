@@ -40,7 +40,7 @@ lemma sinh_ge_cube {x : ℝ} (hx : 0 ≤ x) : x ^ 3 / 8 ≤ Real.sinh x := by
   have h3 : 0 ≤ x / 2 := by positivity
   nlinarith only [mul_le_mul h1 hc2 (by positivity) (le_trans h3 h1), hx, sq_nonneg x, mul_nonneg hx (sq_nonneg x)]
 
-lemma hstar_le {t : ℝ} (ht : 0 < t) : ‖uctHstar (Complex.I * (t : ℂ))‖ ≤ 2048 / π ^ 4 / t ^ 6 := by
+lemma hstar_le_star {t : ℝ} (ht : 0 < t) : ‖uctHstar (Complex.I * (t : ℂ))‖ ≤ 2048 / π ^ 4 / t ^ 6 := by
   have hpi := Real.pi_pos
   rw [mul_comm, uctHstar_imag_norm ht]
   set x := π * t / 2 with hx
@@ -66,18 +66,24 @@ lemma hstar_le {t : ℝ} (ht : 0 < t) : ‖uctHstar (Complex.I * (t : ℂ))‖ �
   linarith only [h7, h8, h9, h10]
 
 
+/-- `‖H₀(it)‖ ≤ 2048/(π⁴ t⁶)`, every kernel (`kindRho ≤ 1`). -/
+lemma hstar_le (kind : StripKernelChoice) {t : ℝ} (ht : 0 < t) :
+    ‖stripH0 kind (Complex.I * (t : ℂ))‖ ≤ 2048 / π ^ 4 / t ^ 6 := by
+  rw [norm_stripH0_eq_mul_kindRho kind ht]
+  exact (mul_le_of_le_one_right (norm_nonneg _) (kindRho_le_one kind t)).trans (hstar_le_star ht)
+
 set_option maxHeartbeats 3200000 in
 /-- The oscillation datum is nonnegative and decays like `(1 + 2τ)^{-2} u^{-1/2}`. -/
-theorem macB_T {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
-    ∃ KT c₀ : ℝ, 0 ≤ KT ∧ 16 ≤ c₀ ∧ ∀ {ε c α L1 u : ℝ}, Zp StripKernelChoice.star K4 ε c α → c₀ ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+theorem macB_T (kind : StripKernelChoice) [KernelBandFacts kind] {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
+    ∃ KT c₀ : ℝ, 0 ≤ KT ∧ 16 ≤ c₀ ∧ ∀ {ε c α L1 u : ℝ}, Zp kind K4 ε c α → c₀ ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
       0 < u → τa / 2 ≤ tau0 u →
-      0 ≤ FctSym.vacP StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) u *
+      0 ≤ FctSym.vacP kind K4 c α (c ^ (-(1 / 4 : ℝ))) u *
           ‖((u : ℝ) : ℂ) - (L1 : ℂ) * FctSym.vacPhi (c ^ (-(1 / 12 : ℝ))) u‖ ∧
-      (1 + 2 * tau0 u) ^ 2 * Real.sqrt u * (FctSym.vacP StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) u *
+      (1 + 2 * tau0 u) ^ 2 * Real.sqrt u * (FctSym.vacP kind K4 c α (c ^ (-(1 / 4 : ℝ))) u *
           ‖((u : ℝ) : ℂ) - (L1 : ℂ) * FctSym.vacPhi (c ^ (-(1 / 12 : ℝ))) u‖) ≤ KT := by
   obtain ⟨Cz, c2, hCz0, hc2, hz⟩ := nratio_lip hτa
-  obtain ⟨Kd, hKd0, hKd⟩ := delta_curv_small StripKernelChoice.star hτa hK4
-  obtain ⟨τv, hτv0, hvb⟩ := vTotal_bounds StripKernelChoice.star
+  obtain ⟨Kd, hKd0, hKd⟩ := delta_curv_small kind hτa hK4
+  obtain ⟨τv, hτv0, hvb⟩ := vTotal_bounds kind
   obtain ⟨Mv, hMv0, hvbd⟩ := hvb K4 hK4
   obtain ⟨M2, -, hM2⟩ := exists_rpow_le (p := 1 / 4) (η := τv) (by norm_num) hτv0
   have hb : 0 < τa / 2 := by positivity
@@ -95,8 +101,8 @@ theorem macB_T {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
   set τ : ℝ := tau0 u with hτdef
   have hτ0 : 0 < τ := lt_of_lt_of_le hb hτ
   have hmτ : uctM τ = u := ceEll_tau0 hu0
-  have hosc := osc_datum_eq' (K4 := K4) (c := c) (α := α) (L1 := L1) hu0
-  set T : ℝ := FctSym.vacP StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) u *
+  have hosc := osc_datum_eq' kind (K4 := K4) (c := c) (α := α) (L1 := L1) hu0
+  set T : ℝ := FctSym.vacP kind K4 c α (c ^ (-(1 / 4 : ℝ))) u *
     ‖((u : ℝ) : ℂ) - (L1 : ℂ) * FctSym.vacPhi (c ^ (-(1 / 12 : ℝ))) u‖ with hT
   have hNN := hz (x := τ) (y := τ) hcc2 hL1 hτ hτ
   have hN3 : ‖1 + zetaM c L1 τ‖ ≤ 3 / 2 := by
@@ -104,12 +110,12 @@ theorem macB_T {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
     rw [norm_one] at this; linarith only [this, hNN.1.1]
   have hN0 : 0 ≤ ‖1 + zetaM c L1 τ‖ := norm_nonneg _
   have hΔ := hKd hc0 hZ.hτD hZ.hK4τ hZ.hα hτ
-  have hΔ' : |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ| ≤ 1 / 2 := by
+  have hΔ' : |stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) τ| ≤ 1 / 2 := by
     refine hΔ.trans ?_
     rw [div_le_iff₀ hc0]; linarith only [hcKd]
-  have hd0 : 0 < 1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ := by
+  have hd0 : 0 < 1 + stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) τ := by
     linarith only [(abs_le.mp hΔ').1]
-  have hd3 : 1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ ≤ 3 / 2 := by
+  have hd3 : 1 + stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) τ ≤ 3 / 2 := by
     linarith only [(abs_le.mp hΔ').2]
   have hτ1pos : 0 < c ^ (-(1 / 4 : ℝ)) := Real.rpow_pos_of_pos hc0 _
   have hτ11 : c ^ (-(1 / 4 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
@@ -118,13 +124,13 @@ theorem macB_T {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
       rw [← Real.rpow_natCast, ← Real.rpow_mul hc0.le, ← Real.rpow_neg_one]; norm_num
     rw [this, inv_mul_cancel₀ hc0.ne']
   have hv := (hvbd hc0 hτ1pos (hM2 c hcM2) hct hZ.hα).2.1 τ
-  have hE : Real.exp (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ) ≤ Real.exp Mv := by
+  have hE : Real.exp (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) τ) ≤ Real.exp Mv := by
     refine Real.exp_le_exp.mpr ?_
     have := (abs_le.mp hv).2
     nlinarith only [this, hMv0, hτ1pos, hτ11, sq_nonneg (c ^ (-(1 / 4 : ℝ))), mul_le_mul_of_nonneg_left
       (pow_le_one₀ hτ1pos.le hτ11 : (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1) hMv0]
   have hHt0 := hstar_pos hτ0
-  have hHt := hstar_le hτ0
+  have hHt := hstar_le kind hτ0
   have hMp0 := uctMderiv_pos hτ0
   have hMpl : τ / (1 + τ ^ 2) ≤ uctMderiv τ := by
     have h1 := deriv_uctM_ge hτ0
@@ -132,10 +138,10 @@ theorem macB_T {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
   have hu2 : u ≤ 2 * τ := by
     have := uctM_le_linear hτ0
     rw [hmτ] at this; nlinarith only [this, Real.pi_lt_d2, hτ0]
-  have hE0 : 0 < Real.exp (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ) := Real.exp_pos _
-  have hTeq : T = Real.exp (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
-      (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
-      (|uctCAi| * Real.sqrt (π / 3) * ‖uctHstar (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ * u) *
+  have hE0 : 0 < Real.exp (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) τ) := Real.exp_pos _
+  have hTeq : T = Real.exp (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
+      (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
+      (|uctCAi| * Real.sqrt (π / 3) * ‖stripH0 kind (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ * u) *
       ‖1 + zetaM c L1 τ‖ := hosc
   have hT0 : 0 ≤ T := by rw [hTeq]; positivity
   refine ⟨hT0, ?_⟩
@@ -144,19 +150,19 @@ theorem macB_T {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
     rwa [Real.sqrt_sq (by linarith only [hu0])] at this
   have hsu0 : 0 ≤ Real.sqrt u := Real.sqrt_nonneg _
   -- the bracket
-  set Br : ℝ := (1 + 2 * τ) ^ 2 * Real.sqrt u * u * (‖uctHstar (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ) with hBr
+  set Br : ℝ := (1 + 2 * τ) ^ 2 * Real.sqrt u * u * (‖stripH0 kind (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ) with hBr
   have hBr0 : 0 ≤ Br := by rw [hBr]; positivity
   have hBr1 : Br ≤ (2048 / π ^ 4) * M0 := by
     have h1 : Real.sqrt u * u ≤ (1 + 2 * τ) ^ 2 := by
       have : Real.sqrt u * u ≤ (1 + u) * (1 + u) := mul_le_mul hsu (by linarith only [hu0]) hu0.le (by linarith only [hu0])
       nlinarith only [this, hu2, hu0]
-    have h2 : ‖uctHstar (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ ≤ (2048 / π ^ 4 / τ ^ 6) * ((1 + τ ^ 2) / τ) := by
+    have h2 : ‖stripH0 kind (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ ≤ (2048 / π ^ 4 / τ ^ 6) * ((1 + τ ^ 2) / τ) := by
       rw [div_eq_mul_inv]
       have : (uctMderiv τ)⁻¹ ≤ (1 + τ ^ 2) / τ := by
         have := inv_anti₀ (by positivity) hMpl
         simpa [inv_div] using this
       exact mul_le_mul hHt this (by positivity) (by positivity)
-    have h3 : (1 + 2 * τ) ^ 2 * (Real.sqrt u * u) * (‖uctHstar (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ) ≤
+    have h3 : (1 + 2 * τ) ^ 2 * (Real.sqrt u * u) * (‖stripH0 kind (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ) ≤
         (1 + 2 * τ) ^ 2 * (1 + 2 * τ) ^ 2 * ((2048 / π ^ 4 / τ ^ 6) * ((1 + τ ^ 2) / τ)) := by
       have := mul_le_mul h1 h2 (by positivity) (by positivity)
       nlinarith only [this, sq_nonneg (1 + 2 * τ), mul_le_mul_of_nonneg_left this (sq_nonneg (1 + 2 * τ))]
@@ -184,16 +190,16 @@ theorem macB_T {K4 τa : ℝ} (hK4 : 1 ≤ K4) (hτa : 0 < τa) :
       have : (1 / b + 2) ^ 6 / b = (1 / b + 2) ^ 6 * (1 / b) := by ring
       rw [this]
       gcongr
-    have h5 : Br = (1 + 2 * τ) ^ 2 * (Real.sqrt u * u) * (‖uctHstar (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ) := by
+    have h5 : Br = (1 + 2 * τ) ^ 2 * (Real.sqrt u * u) * (‖stripH0 kind (Complex.I * ((τ : ℝ) : ℂ))‖ / uctMderiv τ) := by
       rw [hBr]; ring
     linarith only [h3, h4, h5]
-  have hkey : (1 + 2 * τ) ^ 2 * Real.sqrt u * T = (Real.exp (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
-      (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
+  have hkey : (1 + 2 * τ) ^ 2 * Real.sqrt u * T = (Real.exp (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
+      (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
       ‖1 + zetaM c L1 τ‖) * (|uctCAi| * Real.sqrt (π / 3)) * Br := by
     rw [hTeq, hBr]; ring
   rw [hkey]
-  have hF : Real.exp (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
-      (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
+  have hF : Real.exp (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
+      (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
       ‖1 + zetaM c L1 τ‖ ≤ Real.exp Mv * (3 / 2) * (3 / 2) := by gcongr
   calc _ ≤ (Real.exp Mv * (3 / 2) * (3 / 2)) * (|uctCAi| * Real.sqrt (π / 3)) * ((2048 / π ^ 4) * M0) := by
         gcongr

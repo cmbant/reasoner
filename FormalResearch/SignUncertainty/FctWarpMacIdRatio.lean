@@ -61,25 +61,25 @@ lemma ratio_assembly {S Zs Zt Ms u Mp R ex1 ex2 d1 Ns Nt X V : ℝ} (hS : 0 ≤ 
     _ = _ := by ring
 
 set_option maxHeartbeats 1600000 in
-theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
+theorem macRatioA (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     ∃ C s₀ c₀ : ℝ, 0 ≤ C ∧ 0 < s₀ ∧ s₀ ≤ 1 / 10 ∧ 16 ≤ c₀ ∧
-      ∀ {ε c α L1 s u τ R' : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
-        c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose →
+      ∀ {ε c α L1 s u τ R' : ℝ}, kindEps kind ε → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
+        c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose →
         K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
         c ^ (-(1 / 4 : ℝ)) ≤ 2 * s → s ≤ s₀ →
-        u = farRt StripKernelChoice.star K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt StripKernelChoice.star K4 ε c α) s →
+        u = farRt kind K4 ε c α s - ctTheta1 ε / c → τ = tau0 u → R' = deriv (farRt kind K4 ε c α) s →
         0 < u ∧ 0 < R' ∧
-        Real.sqrt (2 * π / c) * zBar s * (Real.sqrt (uctM s))⁻¹ * Real.sqrt (uctMderiv s / R') *
-            Real.exp (ampX K4 c α s) * ‖1 + zetaM c L1 s‖ ≤
-          (1 + C * c⁻¹) * (Real.sqrt (2 * π / c) * zBar τ * (Real.sqrt u)⁻¹ *
-            Real.exp (vTotal StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
-            (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
+        Real.sqrt (2 * π / c) * zBarK kind s * (Real.sqrt (uctM s))⁻¹ * Real.sqrt (uctMderiv s / R') *
+            Real.exp (ampXK kind K4 c α s) * ‖1 + zetaM c L1 s‖ ≤
+          (1 + C * c⁻¹) * (Real.sqrt (2 * π / c) * zBarK kind τ * (Real.sqrt u)⁻¹ *
+            Real.exp (vTotal kind K4 c α (c ^ (-(1 / 4 : ℝ))) τ) *
+            (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 (c ^ (-(1 / 4 : ℝ))))) τ) *
             ‖1 + zetaM c L1 τ‖) := by
-  obtain ⟨Kc, cc, hKc0, hcc16, hcancel⟩ := macCancel StripKernelChoice.star K4 hK4
+  obtain ⟨Kc, cc, hKc0, hcc16, hcancel⟩ := macCancel kind K4 hK4
   obtain ⟨s₀, Kz, cz, hs₀0, hs₀1, hKz0, hcz1, hzeta⟩ := zeta_ratio KL hKL
-  obtain ⟨z0, Zmax, hz0, hzb⟩ := zBar_bounds
-  obtain ⟨Kzb, hKzb0, hlipz⟩ := lip_zBar
-  obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth StripKernelChoice.star
+  obtain ⟨z0, Zmax, hz0, hzb⟩ := zBarK_bounds kind
+  obtain ⟨Kzb, hKzb0, hlipz⟩ := lip_zBarK kind
+  obtain ⟨Kv, hKv0, hsmooth⟩ := theta0_smooth kind
   set E1 : ℝ := 5 * Kzb * Kc / (8 * z0) with hE1
   set E2 : ℝ := Kc + 4 * Kc ^ 2 with hE2
   set E3 : ℝ := 1 / 12 + 5 * Kv * Kc with hE3
@@ -147,14 +147,14 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     have hzk := mul_nonneg hKz0 hKc0
     rw [hSg, hEtot, hE4]
     nlinarith only [hE10, hE20, hE30, hKc0, hzk]
-  have hΔ' : |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 t)) τ| ≤ 1 / 2 := by
+  have hΔ' : |stripDeltaCurv c (fctThetaD (v0 kind K4 t)) τ| ≤ 1 / 2 := by
     refine hΔ.trans ?_
     nlinarith only [mul_le_mul_of_nonneg_left ht3 hKc0, hSgt, hKc0, hE10, hKz0, hEtot0, ht0, hSgKc]
-  -- (1) the profile `zBar`
-  have hlz : |zBar s - zBar τ| ≤ Kzb * |s - τ| / 8 := by
+  -- (1) the profile `zBarK kind`
+  have hlz : |zBarK kind s - zBarK kind τ| ≤ Kzb * |s - τ| / 8 := by
     rcases le_total s τ with h | h
     · have h1 := hlipz hs8 hτ8 h
-      have e1 : |zBar s - zBar τ| = |zBar τ - zBar s| := abs_sub_comm _ _
+      have e1 : |zBarK kind s - zBarK kind τ| = |zBarK kind τ - zBarK kind s| := abs_sub_comm _ _
       have e2 : |τ - s| = |s - τ| := abs_sub_comm _ _
       rw [e1]
       refine h1.trans ?_
@@ -167,21 +167,21 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
       nlinarith only [mul_le_mul_of_nonneg_right hb (mul_nonneg hKzb0 (abs_nonneg (s - τ)))]
   obtain ⟨hzs, -⟩ := hzb hs8
   obtain ⟨hzt, -⟩ := hzb hτ8
-  have hZs : 0 < zBar s := zBar_pos hs0 (by linarith)
-  have hZt : 0 < zBar τ := zBar_pos hτ0 (by linarith [hτ8.2])
-  have hrat1 : |zBar s / zBar τ - 1| ≤ E1 * t ^ 4 := by
-    have e : zBar s / zBar τ - 1 = (zBar s - zBar τ) / zBar τ := by field_simp
+  have hZs : 0 < zBarK kind s := zBarK_pos kind hs0 (by linarith)
+  have hZt : 0 < zBarK kind τ := zBarK_pos kind hτ0 (by linarith [hτ8.2])
+  have hrat1 : |zBarK kind s / zBarK kind τ - 1| ≤ E1 * t ^ 4 := by
+    have e : zBarK kind s / zBarK kind τ - 1 = (zBarK kind s - zBarK kind τ) / zBarK kind τ := by field_simp
     rw [e, abs_div, abs_of_pos hZt, div_le_iff₀ hZt]
-    have h1 : |zBar s - zBar τ| ≤ 5 * Kzb * Kc * t ^ 4 / 8 := by
+    have h1 : |zBarK kind s - zBarK kind τ| ≤ 5 * Kzb * Kc * t ^ 4 / 8 := by
       refine hlz.trans ?_
       nlinarith only [mul_le_mul_of_nonneg_left hd2 hKzb0]
-    have h2 : E1 * t ^ 4 * zBar τ ≥ E1 * t ^ 4 * z0 := mul_le_mul_of_nonneg_left hzt (by positivity)
+    have h2 : E1 * t ^ 4 * zBarK kind τ ≥ E1 * t ^ 4 * z0 := mul_le_mul_of_nonneg_left hzt (by positivity)
     have h3 : E1 * t ^ 4 * z0 = 5 * Kzb * Kc * t ^ 4 / 8 := by rw [hE1]; field_simp
     linarith only [h1, h2, h3]
-  have hrat1' : |zBar s / zBar τ - 1| ≤ 1 / 2 := by
+  have hrat1' : |zBarK kind s / zBarK kind τ - 1| ≤ 1 / 2 := by
     refine hrat1.trans ?_
     nlinarith only [mul_le_mul_of_nonneg_left ht4 hE10, mul_le_mul_of_nonneg_right hSgE1 ht0.le, hSgt]
-  have hlog1 : |Real.log (zBar s / zBar τ)| ≤ 2 * (E1 * t ^ 4) :=
+  have hlog1 : |Real.log (zBarK kind s / zBarK kind τ)| ≤ 2 * (E1 * t ^ 4) :=
     (abs_log_le_two hrat1').trans (by linarith only [hrat1])
   -- (2) the cancellation term
   have hp12 : |(u - uctM s) / uctM s| ≤ 1 / 2 := by
@@ -190,7 +190,7 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     rw [abs_div, abs_of_pos hM'pos, div_le_iff₀ hM'pos]; linarith only [hR_half]
   have hcl := mid_logJ_cancel hMpos hM'pos hp12 hq12
   rw [show uctM s + (u - uctM s) = u by ring, show uctMderiv s + (R' - uctMderiv s) = R' by ring] at hcl
-  set Δ : ℝ := stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 t)) τ with hΔdef
+  set Δ : ℝ := stripDeltaCurv c (fctThetaD (v0 kind K4 t)) τ with hΔdef
   have hΔ1 : |Δ| < 1 := by linarith only [hΔ']
   have hlogΔ : |Real.log (1 + Δ) - Δ| ≤ 2 * Δ ^ 2 := by
     have h := Real.abs_log_sub_add_sum_range_le (x := -Δ) (by rw [abs_neg]; exact hΔ1) 1
@@ -236,7 +236,7 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     rw [hE2]
     nlinarith only [b1, b2, a1, a2, a3, hsqp, hsqq, hsqΔ]
   -- (3) the exponent
-  have hX : |ampX K4 c α s - vTotal StripKernelChoice.star K4 c α t τ| ≤ E3 * t ^ 4 := by
+  have hX : |ampXK kind K4 c α s - vTotal kind K4 c α t τ| ≤ E3 * t ^ 4 := by
     obtain ⟨-, hv_cd, hvder⟩ := hsmooth hK4 hc0 hτD hK4τ hα
     have hsw : s ∈ Icc (3 * s / 4) (5 * s / 4) := ⟨by linarith only [hs0], by linarith only [hs0]⟩
     have hτw : τ ∈ Icc (3 * s / 4) (5 * s / 4) := ⟨hτ1.le, hτ2.le⟩
@@ -244,13 +244,13 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
       rw [iteratedDeriv_one]; exact hvder z)
     simp only [iteratedDeriv_zero] at hv
     have hre : |(binetDiff c (Complex.I * (s : ℂ))).re| ≤ t ^ 4 / 12 := by
-      have := (binetRe_symW StripKernelChoice.star hc1).bound 0 s hs8
+      have := (binetRe_symW kind hc1).bound 0 s hs8
       simp only [iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one, pow_zero, inv_one, mul_one] at this
       rwa [hcinv, one_div, ← div_eq_inv_mul] at this
-    have e : ampX K4 c α s - vTotal StripKernelChoice.star K4 c α t τ =
-        (binetDiff c (Complex.I * (s : ℂ))).re + (vTotal StripKernelChoice.star K4 c α t s -
-          vTotal StripKernelChoice.star K4 c α t τ) := by
-      unfold ampX ampXK; rw [← ht]; ring
+    have e : ampXK kind K4 c α s - vTotal kind K4 c α t τ =
+        (binetDiff c (Complex.I * (s : ℂ))).re + (vTotal kind K4 c α t s -
+          vTotal kind K4 c α t τ) := by
+      unfold ampXK; rw [← ht]; ring
     rw [e]
     refine (abs_add_le _ _).trans ?_
     have h5 : Kv * t * |s - τ| ≤ 5 * Kv * Kc * t ^ 4 := by
@@ -278,7 +278,7 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     rw [hE4]
     nlinarith only [hN2, hKzd]
   -- assembly
-  have hlz4 : |Real.log (zBar s / zBar τ)| ≤ 2 * E1 * t ^ 4 := by linarith only [hlog1]
+  have hlz4 : |Real.log (zBarK kind s / zBarK kind τ)| ≤ 2 * E1 * t ^ 4 := by linarith only [hlog1]
   have tri4 : ∀ a b c d : ℝ, |a + b + c + d| ≤ |a| + |b| + |c| + |d| := by
     intro a b c d
     have h1 := abs_add_le (a + b + c) d
@@ -286,29 +286,29 @@ theorem macRatioA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     have h3 := abs_add_le a b
     linarith only [h1, h2, h3]
   have hd1pos : 0 < 1 + Δ := by linarith only [(abs_lt.mp hΔ1).1]
-  have hℓ : |Real.log (zBar s / zBar τ) +
+  have hℓ : |Real.log (zBarK kind s / zBarK kind τ) +
       (Real.log (Real.sqrt (u / uctM s) * Real.sqrt (uctMderiv s / R')) - Real.log (1 + Δ)) +
-      (ampX K4 c α s - vTotal StripKernelChoice.star K4 c α t τ) +
+      (ampXK kind K4 c α s - vTotal kind K4 c α t τ) +
       Real.log (‖1 + zetaM c L1 s‖ / ‖1 + zetaM c L1 τ‖)| ≤ Etot * t ^ 4 := by
     refine (tri4 _ _ _ _).trans ?_
     rw [hEtot]
     nlinarith only [hlz4, hlog2, hX, hlog4]
   have hEt : Etot * t ^ 4 ≤ 1 / 2 := by
     nlinarith only [mul_le_mul_of_nonneg_left ht4 hEtot0, mul_le_mul_of_nonneg_right hSgEt ht0.le, hSgt]
-  have hmain := ratio_assembly (S := Real.sqrt (2 * π / c)) (Zs := zBar s) (Zt := zBar τ) (Ms := uctM s)
-    (u := u) (Mp := uctMderiv s) (R := R') (ex1 := Real.exp (ampX K4 c α s))
-    (ex2 := Real.exp (vTotal StripKernelChoice.star K4 c α t τ)) (d1 := 1 + Δ)
-    (Ns := ‖1 + zetaM c L1 s‖) (Nt := ‖1 + zetaM c L1 τ‖) (X := ampX K4 c α s)
-    (V := vTotal StripKernelChoice.star K4 c α t τ) (Real.sqrt_nonneg _) hZs hZt hMpos hupos hM'pos hRpos
+  have hmain := ratio_assembly (S := Real.sqrt (2 * π / c)) (Zs := zBarK kind s) (Zt := zBarK kind τ) (Ms := uctM s)
+    (u := u) (Mp := uctMderiv s) (R := R') (ex1 := Real.exp (ampXK kind K4 c α s))
+    (ex2 := Real.exp (vTotal kind K4 c α t τ)) (d1 := 1 + Δ)
+    (Ns := ‖1 + zetaM c L1 s‖) (Nt := ‖1 + zetaM c L1 τ‖) (X := ampXK kind K4 c α s)
+    (V := vTotal kind K4 c α t τ) (Real.sqrt_nonneg _) hZs hZt hMpos hupos hM'pos hRpos
     hd1pos hNs hNt rfl rfl (hℓ.trans (hEt.trans (by norm_num)))
   refine hmain.trans ?_
-  have hfac : 0 ≤ Real.sqrt (2 * π / c) * zBar τ * (Real.sqrt u)⁻¹ *
-      Real.exp (vTotal StripKernelChoice.star K4 c α t τ) * (1 + Δ) * ‖1 + zetaM c L1 τ‖ := by
+  have hfac : 0 ≤ Real.sqrt (2 * π / c) * zBarK kind τ * (Real.sqrt u)⁻¹ *
+      Real.exp (vTotal kind K4 c α t τ) * (1 + Δ) * ‖1 + zetaM c L1 τ‖ := by
     have := hd1pos
     positivity
-  have hcoef : 1 + 2 * |Real.log (zBar s / zBar τ) +
+  have hcoef : 1 + 2 * |Real.log (zBarK kind s / zBarK kind τ) +
       (Real.log (Real.sqrt (u / uctM s) * Real.sqrt (uctMderiv s / R')) - Real.log (1 + Δ)) +
-      (ampX K4 c α s - vTotal StripKernelChoice.star K4 c α t τ) +
+      (ampXK kind K4 c α s - vTotal kind K4 c α t τ) +
       Real.log (‖1 + zetaM c L1 s‖ / ‖1 + zetaM c L1 τ‖)| ≤ 1 + 2 * Etot * c⁻¹ := by
     rw [hcinv]; nlinarith only [hℓ]
   exact mul_le_mul_of_nonneg_right hcoef hfac

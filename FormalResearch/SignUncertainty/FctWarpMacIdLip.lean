@@ -231,4 +231,51 @@ lemma lip_mprime : ∃ L : ℝ, 0 ≤ L ∧ ∀ {a b : ℝ}, a ∈ Ioc (0 : ℝ)
     nlinarith [mul_le_mul_of_nonneg_right hab8 hh]
   nlinarith only [h1, h2, h3, abs_nonneg (b - a), hKd0]
 
+lemma lip_kindRho (kind : StripKernelChoice) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {a b : ℝ}, a ∈ Ioc (0 : ℝ) (1 / 8) →
+    b ∈ Ioc (0 : ℝ) (1 / 8) → a ≤ b → |kindRho kind b - kindRho kind a| ≤ K * b * |b - a| := by
+  obtain ⟨K, hK⟩ := kindRho_sub_one_symW kind
+  refine ⟨K 1, hK.K_nonneg 1, fun ha hb hab => ?_⟩
+  have := lip_symW hK ha hb hab
+  simpa using this
+
+/-- Two-sided bounds of `zBarK kind` on `(0, 1/8]`. -/
+lemma zBarK_bounds (kind : StripKernelChoice) : ∃ z0 Z : ℝ, 0 < z0 ∧
+    ∀ {t : ℝ}, t ∈ Ioc (0 : ℝ) (1 / 8) → z0 ≤ zBarK kind t ∧ zBarK kind t ≤ Z := by
+  obtain ⟨z0, Z, hz0, hzb⟩ := zBar_bounds
+  refine ⟨z0 / 2, Z, by positivity, fun {t} ht => ?_⟩
+  obtain ⟨h1, h2⟩ := hzb ht
+  have hr1 := kindRho_half_le kind t
+  have hr2 := kindRho_le_one kind t
+  have hZ0 : 0 ≤ Z := le_trans (by positivity) (h1.trans h2)
+  unfold zBarK
+  constructor <;> nlinarith
+
+lemma lip_zBarK (kind : StripKernelChoice) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {a b : ℝ}, a ∈ Ioc (0 : ℝ) (1 / 8) →
+    b ∈ Ioc (0 : ℝ) (1 / 8) → a ≤ b → |zBarK kind b - zBarK kind a| ≤ K * b * |b - a| := by
+  obtain ⟨Kz, hKz0, hKz⟩ := lip_zBar
+  obtain ⟨Kr, hKr0, hKr⟩ := lip_kindRho kind
+  obtain ⟨z0, Z, hz0, hzb⟩ := zBar_bounds
+  have hZ0 : 0 ≤ Z := by
+    have := hzb (t := 1 / 8) ⟨by norm_num, le_rfl⟩
+    exact le_trans (by positivity) (this.1.trans this.2)
+  refine ⟨Kz + Z * Kr, add_nonneg hKz0 (mul_nonneg hZ0 hKr0), fun {a b} ha hb hab => ?_⟩
+  have h1 := hKz ha hb hab
+  have h2 := hKr ha hb hab
+  have hr := kindRho_le_one kind b
+  have hr0 := kindRho_pos kind b
+  have hza := (hzb ha).2
+  have hza0 : 0 ≤ zBar a := (lt_of_lt_of_le hz0 (hzb ha).1).le
+  have e : zBarK kind b - zBarK kind a = (zBar b - zBar a) * kindRho kind b + zBar a * (kindRho kind b - kindRho kind a) := by
+    unfold zBarK; ring
+  rw [e]
+  have hb0 : 0 ≤ b * |b - a| := mul_nonneg hb.1.le (abs_nonneg _)
+  calc |(zBar b - zBar a) * kindRho kind b + zBar a * (kindRho kind b - kindRho kind a)|
+      ≤ |zBar b - zBar a| * kindRho kind b + zBar a * |kindRho kind b - kindRho kind a| := by
+        refine (abs_add_le _ _).trans ?_
+        rw [abs_mul, abs_mul, abs_of_pos hr0, abs_of_nonneg hza0]
+    _ ≤ (Kz * b * |b - a|) * 1 + Z * (Kr * b * |b - a|) := by
+        exact add_le_add (mul_le_mul h1 hr hr0.le (mul_nonneg (mul_nonneg hKz0 hb.1.le) (abs_nonneg _)))
+          (mul_le_mul hza h2 (abs_nonneg _) hZ0)
+    _ = (Kz + Z * Kr) * b * |b - a| := by ring
+
 end FormalResearch.SignUncertainty

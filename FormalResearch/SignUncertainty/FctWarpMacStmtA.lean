@@ -12,6 +12,7 @@ public import FormalResearch.SignUncertainty.FctWarpMacStmtA1
 public import FormalResearch.SignUncertainty.FctWarpMacStmtA3
 public import FormalResearch.SignUncertainty.FctWarpMacFarStmt
 public import FormalResearch.SignUncertainty.FctVacuumCancelBounds
+public import FormalResearch.SignUncertainty.FctRayShift
 
 /-!
 # Macroscopic band `fct:warp-asymp` (3), regime A: the lower bound in the statement's form
@@ -42,29 +43,31 @@ lemma sqrt2pi_eq {c : ℝ} (hc : 0 < c) :
   rw [this, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
 
 set_option maxHeartbeats 6400000 in
-theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.star K4) :
+theorem macStmtAK (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) (hNcB : FctNcBoundsStmtK kind h) (hMain : FctWarpMainStmtK kind h) :
     ∃ C c₀ sa : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ 0 < sa ∧ sa ≤ 1 / 10 ∧
-      ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+      ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
         3 * physDelta c ≤ Real.log (π ^ 2 * ξ) →
-        Real.log (π ^ 2 * ξ) ≤ farRt StripKernelChoice.star K4 ε c (fctWarpAlphaK StripKernelChoice.star h ε c) sa →
-        c⁻¹ * (1 / fctNcK StripKernelChoice.star h ε c) * physGamma c (physShift ε c) (Real.log (π ^ 2 * ξ)) *
-            (physF (physShift ε c) (physL1 (fctWarpT1K StripKernelChoice.star h) ε c) (Real.log (π ^ 2 * ξ)) -
-              physOscDatum StripKernelChoice.star K4 (fctWarpT1K StripKernelChoice.star h) (fctWarpAlphaK StripKernelChoice.star h) ε c (Real.log (π ^ 2 * ξ))) -
+        Real.log (π ^ 2 * ξ) ≤ farRt kind K4 ε c (fctWarpAlphaK kind h ε c) sa →
+        c⁻¹ * fctNinvK kind h ε c * physGamma c (physShift ε c) (Real.log (π ^ 2 * ξ)) *
+            (physF (physShift ε c) (physL1 (fctWarpT1K kind h) ε c) (Real.log (π ^ 2 * ξ)) -
+              physOscDatum kind K4 (fctWarpT1K kind h) (fctWarpAlphaK kind h) ε c (Real.log (π ^ 2 * ξ))) -
           C * (c⁻¹ * uctIfl (Real.log (π ^ 2 * ξ)) *
             (c⁻¹ + c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ))) ≤
-          warpMainNoRightDensityK StripKernelChoice.star h ε c ξ := by
-  obtain ⟨KL, cP, hKL0, hcP16, hP⟩ := macPre StripKernelChoice.star hK4 h (fctNcBoundsK_star hK4 h) (warpMainK_star hK4 h)
+          warpMainNoRightDensityK kind h ε c ξ := by
+  obtain ⟨KL, cP, hKL0, hcP16, hP⟩ := macPre kind hK4 h hNcB hMain
+  obtain ⟨cN, hNinv⟩ := fctNinvK_half_two kind (fctDescent_uncondK kind hK4 h)
   obtain ⟨C1, sm, cC, Kk, Kk', Kk'', hC10, hsm0, hsm1, hcC, hKk0, hKk'0, hKk''0, hcore⟩ :=
-    macCoreA K4 hK4 KL hKL0
-  obtain ⟨Cr, sR, cR, hCr0, hsR0, hsR1, hcR16, hratio⟩ := macRatioA K4 hK4 KL hKL0
-  obtain ⟨Kc, cK, hKc0, hcK16, hcancel⟩ := macCancel StripKernelChoice.star K4 hK4
+    macCoreA kind K4 hK4 KL hKL0
+  obtain ⟨Cr, sR, cR, hCr0, hsR0, hsR1, hcR16, hratio⟩ := macRatioA kind K4 hK4 KL hKL0
+  obtain ⟨Kc, cK, hKc0, hcK16, hcancel⟩ := macCancel kind K4 hK4
   obtain ⟨sZ, Kz, cZ, hsZ0, hsZ1, hKz0, hcZ1, hzeta⟩ := zeta_ratio KL hKL0
   obtain ⟨Kq, hKq0, hquad⟩ := quad_rel
-  obtain ⟨z0, Zmax, hz0, hzb⟩ := zBar_bounds
-  obtain ⟨τv, hτv0, hvb⟩ := vTotal_bounds StripKernelChoice.star
+  obtain ⟨z0, Zmax, hz0, hzb⟩ := zBarK_bounds kind
+  obtain ⟨τv, hτv0, hvb⟩ := vTotal_bounds kind
   obtain ⟨Mv, hMv0, hvbd⟩ := hvb K4 hK4
   obtain ⟨Kθ, hKθ⟩ := FctSym.ctTheta1_bound
-  obtain ⟨cB, hcB16, hbasic⟩ := mac_basic StripKernelChoice.star K4 hK4 KL
+  obtain ⟨cB, hcB16, hbasic⟩ := mac_basic kind K4 hK4 KL
   have hKq1 : 0 < Kq + 1 := by linarith only [hKq0]
   set sa : ℝ := min (min sm sR) (min sZ (1 / (160 * (Kq + 1)))) with hsadef
   have hsa0 : 0 < sa := lt_min (lt_min hsm0 hsR0) (lt_min hsZ0 (by positivity))
@@ -92,13 +95,13 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelC
   set Co : ℝ := |uctCAi| * Real.sqrt (2 / π) * Zmax * Real.exp Mv * (3 / 2) * (3 / 2) with hCo
   have hCo0 : 0 ≤ Co := by positivity
   refine ⟨(8 * Co * (Cr + (1 + Cr) * Cb) + 132 * |uctCAi| * C1 / π) / uctAlphaFl,
-    max (max (max cP cC) (max cR cK)) (max (max cZ cB) (max (max M1 M2) (max M3 (max M4 (max M5 2))))), sa,
+    max (max (max (max cP cC) (max cR cK)) (max (max cZ cB) (max (max M1 M2) (max M3 (max M4 (max M5 2)))))) cN, sa,
     by positivity, ?_, hsa0, hsa10, ?_⟩
-  · exact le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right
-      (le_max_of_le_right (le_max_right M5 2)))))
+  · exact le_max_of_le_left (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_of_le_right
+      (le_max_of_le_right (le_max_right M5 2))))))
   intro ε c ξ hε hc hξ hL3 hLs
   simp only [max_le_iff] at hc
-  obtain ⟨⟨⟨hcP, hcC'⟩, ⟨hcR', hcK'⟩⟩, ⟨⟨hcZ, hcB⟩, ⟨⟨hM1c, hM2c⟩, ⟨hM3c, hM4c, hM5c, hc2⟩⟩⟩⟩ := hc
+  obtain ⟨⟨⟨⟨hcP, hcC'⟩, ⟨hcR', hcK'⟩⟩, ⟨⟨hcZ, hcB⟩, ⟨⟨hM1c, hM2c⟩, ⟨hM3c, hM4c, hM5c, hc2⟩⟩⟩⟩, hcN⟩ := hc
   have hc0 : 0 < c := by linarith only [hc2]
   have hc1 : 1 ≤ c := by linarith only [hc2]
   set t : ℝ := c ^ (-(1 / 4 : ℝ)) with ht
@@ -106,10 +109,12 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelC
   have ht1 : t ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
   obtain ⟨hr2, hr6, hr8, hci, hr56⟩ := mac_rpow hc0 ht
   have hct : t ^ 4 * c = 1 := by rw [← hci, inv_mul_cancel₀ hc0.ne']
-  obtain ⟨hL1b, hαb, hphys, hNpos, hn2, hred⟩ := hP hε hcP hξ
+  obtain ⟨hL1b, hαb, hphys, -, -, hred⟩ := hP hε hcP hξ
+  obtain ⟨hNh, hn2⟩ := hNinv ε c hε hcN
+  have hNpos : 0 < fctNinvK kind h ε c := by linarith only [hNh]
   set L : ℝ := Real.log (π ^ 2 * ξ) with hLdef
-  set L1 : ℝ := fctWarpL1K StripKernelChoice.star h ε c with hL1def
-  set α : ℝ := fctWarpAlphaK StripKernelChoice.star h ε c with hαdef
+  set L1 : ℝ := fctWarpL1K kind h ε c with hL1def
+  set α : ℝ := fctWarpAlphaK kind h ε c with hαdef
   obtain ⟨hτD, hK4t, hL13, hα2⟩ := hbasic hcB hL1b hαb
   have hτsa : t ≤ sa := hM2 c hM2c
   obtain ⟨s, μ, hτs, hssa, hLs', hμ, hμ16, hL24, hL8, hL12, hcore'⟩ :=
@@ -117,8 +122,8 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelC
   set u : ℝ := L - ctTheta1 ε / c with hu
   have hs0 : 0 < s := lt_of_lt_of_le ht0 hτs
   have hs10 : s ≤ 1 / 10 := hssa.trans hsa10
-  have hudef : u = farRt StripKernelChoice.star K4 ε c α s - ctTheta1 ε / c := by rw [hu, hLs']
-  set R' : ℝ := deriv (farRt StripKernelChoice.star K4 ε c α) s with hR'
+  have hudef : u = farRt kind K4 ε c α s - ctTheta1 ε / c := by rw [hu, hLs']
+  set R' : ℝ := deriv (farRt kind K4 ε c α) s with hR'
   set τ : ℝ := tau0 u with hτdef
   obtain ⟨⟨hτ1, hτ2, hd⟩, ⟨hu_half, hR_half, hpM, hqM, hΔ⟩, hcan⟩ :=
     hcancel hε hcK' hτD hK4t hαb (by linarith only [hτs, hs0]) hs10 hudef hτdef hR'
@@ -244,88 +249,109 @@ theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelC
   have hτ0 : 0 < τ := by linarith only [hτ1, hs0]
   have hτ8 : τ ∈ Ioc (0 : ℝ) (1 / 8) := ⟨hτ0, by linarith only [hτ2, hs160]⟩
   have hτ4 : tau0 u < 1 / 4 := by rw [← hτdef]; linarith only [hτ2, hs160]
-  have hsad := sad_mod_eq (K4 := K4) (c := c) (α := α) (L1 := L1) hs0 (by linarith only [hs160]) hR0 hc0
-  have hosc := osc_datum_eq (K4 := K4) (c := c) (α := α) (L1 := L1) hu0 hτ4
-  set T : ℝ := FctSym.vacP StripKernelChoice.star K4 c α (c ^ (-(1 / 4 : ℝ))) u *
+  have hsad := sad_mod_eq kind (K4 := K4) (c := c) (α := α) (L1 := L1) hs0 (by linarith only [hs160]) hR0 hc0
+  have hosc := osc_datum_eq kind (K4 := K4) (c := c) (α := α) (L1 := L1) hu0 hτ4
+  set T : ℝ := FctSym.vacP kind K4 c α (c ^ (-(1 / 4 : ℝ))) u *
     ‖((u : ℝ) : ℂ) - (L1 : ℂ) * FctSym.vacPhi (c ^ (-(1 / 12 : ℝ))) u‖ with hTdef
-  have hZt : 0 < zBar τ := zBar_pos hτ0 (by linarith only [hτ2, hs160])
-  have hΔ' : |stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 t)) τ| ≤ 1 / 80 :=
+  have hZt : 0 < zBarK kind τ := zBarK_pos kind hτ0 (by linarith only [hτ2, hs160])
+  have hΔ' : |stripDeltaCurv c (fctThetaD (v0 kind K4 t)) τ| ≤ 1 / 80 :=
     hΔ.trans hKt3
-  have hΔp : 0 < 1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 t)) τ := by
+  have hΔp : 0 < 1 + stripDeltaCurv c (fctThetaD (v0 kind K4 t)) τ := by
     linarith only [(abs_le.mp hΔ').1]
-  have hΔu : 1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 t)) τ ≤ 3 / 2 := by
+  have hΔu : 1 + stripDeltaCurv c (fctThetaD (v0 kind K4 t)) τ ≤ 3 / 2 := by
     linarith only [(abs_le.mp hΔ').2]
-  have hosc' : T = |uctCAi| * Real.sqrt (2 / π) * zBar τ * (Real.sqrt u)⁻¹ *
-      Real.exp (vTotal StripKernelChoice.star K4 c α t τ) *
-      (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 t)) τ) * ‖1 + zetaM c L1 τ‖ := hosc
+  have hosc' : T = |uctCAi| * Real.sqrt (2 / π) * zBarK kind τ * (Real.sqrt u)⁻¹ *
+      Real.exp (vTotal kind K4 c α t τ) *
+      (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 t)) τ) * ‖1 + zetaM c L1 τ‖ := hosc
   have hT0 : 0 ≤ T := by rw [hosc']; positivity
-  have hQ0 : 0 ≤ s * ampE K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) := by
+  have hQ0 : 0 ≤ s * ampE kind K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) := by
     have hwG := warpG_pos hs0 (by linarith only [hs160] : s < 1 / 4)
-    rw [ampE_eq]
+    have hρ := kindRho_pos kind s
+    rw [ampE_eq kind]
+    unfold warpGK
     positivity
-  have hQ : s * ampE K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) ≤
+  have hQ : s * ampE kind K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) ≤
       (1 + Cr * c⁻¹) * (π * c ^ (-(1 / 2 : ℝ)) / |uctCAi| * T) := by
-    have e1 : s * ampE K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) =
-        Real.sqrt (2 * π / c) * zBar s * (Real.sqrt (uctM s))⁻¹ * Real.sqrt (uctMderiv s / R') *
-          Real.exp (ampX K4 c α s) * ‖1 + zetaM c L1 s‖ := by rw [hμ]; exact hsad
-    have e2 : π * c ^ (-(1 / 2 : ℝ)) / |uctCAi| * T = Real.sqrt (2 * π / c) * zBar τ * (Real.sqrt u)⁻¹ *
-        Real.exp (vTotal StripKernelChoice.star K4 c α t τ) *
-        (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 t)) τ) * ‖1 + zetaM c L1 τ‖ := by
+    have e1 : s * ampE kind K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) =
+        Real.sqrt (2 * π / c) * zBarK kind s * (Real.sqrt (uctM s))⁻¹ * Real.sqrt (uctMderiv s / R') *
+          Real.exp (ampXK kind K4 c α s) * ‖1 + zetaM c L1 s‖ := by rw [hμ]; exact hsad
+    have e2 : π * c ^ (-(1 / 2 : ℝ)) / |uctCAi| * T = Real.sqrt (2 * π / c) * zBarK kind τ * (Real.sqrt u)⁻¹ *
+        Real.exp (vTotal kind K4 c α t τ) *
+        (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 t)) τ) * ‖1 + zetaM c L1 τ‖ := by
       rw [hosc', sqrt2pi_eq hc0]; field_simp
     rw [e1, e2]
     exact hratioA
   have hT : T ≤ Co * (Real.sqrt u)⁻¹ := by
-    have hv : Real.exp (vTotal StripKernelChoice.star K4 c α t τ) ≤ Real.exp Mv := by
+    have hv : Real.exp (vTotal kind K4 c α t τ) ≤ Real.exp Mv := by
       refine Real.exp_le_exp.mpr ?_
       have := (abs_le.mp ((hvbd hc0 ht0 (hM1 c hM1c |>.trans (min_le_left _ _)) hct hαb).2.1 τ)).2
       nlinarith only [this, ht2a, hMv0, sq_nonneg t]
-    have hZ : zBar τ ≤ Zmax := (hzb hτ8).2
+    have hZ : zBarK kind τ ≤ Zmax := (hzb hτ8).2
     have hNN : ‖1 + zetaM c L1 τ‖ ≤ 3 / 2 := hN3
     rw [hosc', hCo]
     have hsu : 0 ≤ (Real.sqrt u)⁻¹ := by positivity
     have hNn : 0 ≤ ‖1 + zetaM c L1 τ‖ := norm_nonneg _
-    have hex : 0 < Real.exp (vTotal StripKernelChoice.star K4 c α t τ) := Real.exp_pos _
-    calc |uctCAi| * Real.sqrt (2 / π) * zBar τ * (Real.sqrt u)⁻¹ *
-          Real.exp (vTotal StripKernelChoice.star K4 c α t τ) *
-          (1 + stripDeltaCurv c (fctThetaD (v0 StripKernelChoice.star K4 t)) τ) * ‖1 + zetaM c L1 τ‖
+    have hex : 0 < Real.exp (vTotal kind K4 c α t τ) := Real.exp_pos _
+    calc |uctCAi| * Real.sqrt (2 / π) * zBarK kind τ * (Real.sqrt u)⁻¹ *
+          Real.exp (vTotal kind K4 c α t τ) *
+          (1 + stripDeltaCurv c (fctThetaD (v0 kind K4 t)) τ) * ‖1 + zetaM c L1 τ‖
         ≤ |uctCAi| * Real.sqrt (2 / π) * Zmax * (Real.sqrt u)⁻¹ * Real.exp Mv * (3 / 2) * (3 / 2) := by
           gcongr
       _ = _ := by ring
   have hwarp := hred (by intro hh; linarith only [hh, hm, hLpos])
   have hRc : (π ^ 2 / 12) * Real.sqrt (π / (c * u)) * (1 - 5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ)) -
-      (s * ampE K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ)) *
+      (s * ampE kind K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ)) *
         (1 - 5 / (2 * μ ^ 2) +
           Kk * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) / μ ^ 2 +
           Kk' / μ ^ 4 + Kk'' * ((KL + 1) * s ^ 6) / μ) -
       C1 * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2) ⁻¹) + c ^ (-(3 / 2 : ℝ))) ≤
-        (warpPhaseIntegralK StripKernelChoice.star K4 ε c L1 α L).re := hcore'
-  have hass := mac_assemble (c := c) (t := t) (n := 1 / fctNcK StripKernelChoice.star h ε c) (A := |uctCAi|) (α := uctAlphaFl) (L := L)
+        (warpPhaseIntegralK kind K4 ε c L1 α L).re := hcore'
+  have hass := mac_assemble (c := c) (t := t) (n := fctNinvK kind h ε c) (A := |uctCAi|) (α := uctAlphaFl) (L := L)
     (L1 := L1) (u := u) (Cm := C1) (Cr := Cr) (Cb := Cb) (Co := Co) (T := T)
-    (Qs := s * ampE K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ))
+    (Qs := s * ampE kind K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ))
     (Bk := 1 - 5 / (2 * μ ^ 2) +
           Kk * ((s ^ 4 + (1 + K4) * (t ^ 4 + t ^ 6 / s)) / L + (s ^ 2 + t ^ 2 + c⁻¹)) / μ ^ 2 +
           Kk' / μ ^ 4 + Kk'' * ((KL + 1) * s ^ 6) / μ)
-    (R := (warpPhaseIntegralK StripKernelChoice.star K4 ε c L1 α L).re) (warp := warpMainNoRightDensityK StripKernelChoice.star h ε c ξ)
-    hc0 hc1 ht hA hαA hα0 (one_div_pos.mpr hNpos) hn2 hLpos hL1le hm hu2 hwarp hRc hC10 hCr0 hCb0 hCo0
+    (R := (warpPhaseIntegralK kind K4 ε c L1 α L).re) (warp := warpMainNoRightDensityK kind h ε c ξ)
+    hc0 hc1 ht hA hαA hα0 hNpos hn2 hLpos hL1le hm hu2 hwarp hRc hC10 hCr0 hCb0 hCo0
     hQ0 hQ hT0 hT hBk hγ0
   have eγ : physGamma c (physShift ε c) L = 1 - 5 * π ^ 2 / 96 * (c⁻¹) ^ 2 * (u ^ 3)⁻¹ := by
     unfold physGamma physShift
     change 1 - 5 * π ^ 2 / 96 * c⁻¹ ^ 2 * u ^ (-3 : ℝ) = _
     rw [Real.rpow_neg hu0.le, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-  have eF : physF (physShift ε c) (physL1 (fctWarpT1K StripKernelChoice.star h) ε c) L =
+  have eF : physF (physShift ε c) (physL1 (fctWarpT1K kind h) ε c) L =
       u / (L - L1) * (uctAlphaFl * u ^ (-(3 / 2 : ℝ))) := by
     unfold physF physShift uctIfl
     rw [hphys]
-  have eO : physOscDatum StripKernelChoice.star K4 (fctWarpT1K StripKernelChoice.star h) (fctWarpAlphaK StripKernelChoice.star h) ε c L = T / (L - L1) := by
+  have eO : physOscDatum kind K4 (fctWarpT1K kind h) (fctWarpAlphaK kind h) ε c L = T / (L - L1) := by
     unfold physOscDatum physOsc physShift
     rw [hphys]
   rw [eγ, eF, eO]
   unfold uctIfl
   exact hass
 
-/-- info: 'FormalResearch.SignUncertainty.macStmtA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.SignUncertainty.macStmtAK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms macStmtA
+#print axioms macStmtAK
+
+/-- **Regime A of the macroscopic band, star kernel** (`macStmtAK` at `.star`). -/
+theorem macStmtA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.star K4) :
+    ∃ C c₀ sa : ℝ, 0 ≤ C ∧ 2 ≤ c₀ ∧ 0 < sa ∧ sa ≤ 1 / 10 ∧
+      ∀ {ε c ξ : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → 0 < ξ →
+        3 * physDelta c ≤ Real.log (π ^ 2 * ξ) →
+        Real.log (π ^ 2 * ξ) ≤ farRt StripKernelChoice.star K4 ε c (fctWarpAlphaK StripKernelChoice.star h ε c) sa →
+        c⁻¹ * (1 / fctNcK StripKernelChoice.star h ε c) * physGamma c (physShift ε c) (Real.log (π ^ 2 * ξ)) *
+            (physF (physShift ε c) (physL1 (fctWarpT1K StripKernelChoice.star h) ε c) (Real.log (π ^ 2 * ξ)) -
+              physOscDatum StripKernelChoice.star K4 (fctWarpT1K StripKernelChoice.star h) (fctWarpAlphaK StripKernelChoice.star h) ε c (Real.log (π ^ 2 * ξ))) -
+          C * (c⁻¹ * uctIfl (Real.log (π ^ 2 * ξ)) *
+            (c⁻¹ + c ^ (-2 : ℝ) * (Real.log (π ^ 2 * ξ)) ^ (-2 : ℝ))) ≤
+          warpMainNoRightDensityK StripKernelChoice.star h ε c ξ :=
+  by
+  obtain ⟨C, c₀, sa, h1, h2, h3, h4, hmain⟩ := macStmtAK .star hK4 h (fctNcBoundsK_star hK4 h) (warpMainK_star hK4 h)
+  refine ⟨C, c₀, sa, h1, h2, h3, h4, fun {ε c ξ} hε hc hξ hL hLs => ?_⟩
+  have := hmain (ε := ε) (c := c) (ξ := ξ) hε hc hξ hL hLs
+  rw [fctNinvK_star h ε c] at this
+  exact this
 
 /-- info: 'FormalResearch.SignUncertainty.sqrt2pi_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -5,6 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import FormalResearch.SignUncertainty.FctWarpMacBStmt
+public import FormalResearch.SignUncertainty.FctNcBoundsK
+public import FormalResearch.SignUncertainty.FctWarpMainK
 
 /-!
 # `fct:warp-asymp` (3), macroscopic band: the statement
@@ -95,24 +97,24 @@ lemma farR_gap (kind : StripKernelChoice) {K4 sa : ℝ} (hK4 : 1 ≤ K4) (hsa : 
 
 set_option maxHeartbeats 3200000 in
 /-- **`fct:warp-asymp` (3), macroscopic band** (lower-bound form), kind-indexed statement at the star kernel. -/
-theorem fctWarpMacStmtK_star {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.star K4) :
-    FctWarpMacStmtK StripKernelChoice.star h := by
-  obtain ⟨CA, cA, sa, hCA, hcA2, hsa0, hsa10, hA⟩ := macStmtA hK4 h
+theorem fctWarpMacStmtK_of (kind : StripKernelChoice) [KernelBandFacts kind] {K4 : ℝ} (hK4 : 1 ≤ K4)
+    (h : FctWarpSolveStmtK kind K4) (hNcB : FctNcBoundsStmtK kind h) (hMain : FctWarpMainStmtK kind h) :
+    FctWarpMacStmtK kind h := by
+  obtain ⟨CA, cA, sa, hCA, hcA2, hsa0, hsa10, hA⟩ := macStmtAK kind hK4 h hNcB hMain
   have hsa2 : 0 < sa / 2 := by positivity
-  obtain ⟨CB, cB, hCB, hcB2, hB⟩ := macStmtB hK4 h (τa := sa / 2) hsa2 (by linarith only [hsa10])
-  obtain ⟨cg, hcg16, hgap⟩ := farR_gap StripKernelChoice.star hK4 hsa0
-  obtain ⟨KL, cP, hKL0, hcP16, hP⟩ := macPre StripKernelChoice.star hK4 h (fctNcBoundsK_star hK4 h) (warpMainK_star hK4 h)
-  obtain ⟨cBas, hcBas16, hbasic⟩ := mac_basic StripKernelChoice.star K4 hK4 KL
+  obtain ⟨CB, cB, hCB, hcB2, hB⟩ := macStmtBK kind hK4 h hNcB hMain (τa := sa / 2) hsa2 (by linarith only [hsa10])
+  obtain ⟨cg, hcg16, hgap⟩ := farR_gap kind hK4 hsa0
+  obtain ⟨KL, cP, hKL0, hcP16, hP⟩ := macPre kind hK4 h hNcB hMain
+  obtain ⟨cBas, hcBas16, hbasic⟩ := mac_basic kind K4 hK4 KL
   refine ⟨max CA CB, max (max cA cB) (max cg (max cP cBas)), le_max_of_le_left hCA, ?_, ?_⟩
   · exact le_max_of_le_left (le_max_of_le_left hcA2)
   intro ε c ξ hε hc hξ hL3 hL4
-  rw [fctNinvK_star (K4 := K4) h ε c]
   simp only [max_le_iff] at hc
   obtain ⟨⟨hcA, hcB⟩, ⟨hcg, hcP, hcBas⟩⟩ := hc
   obtain ⟨hL1b, hαb, -, -, -, -⟩ := hP hε hcP hξ
   obtain ⟨hτD, hK4t, -, -⟩ := hbasic hcBas hL1b hαb
   have hc16 : 16 ≤ c := by linarith only [hcP16, hcP]
-  have hZ : Zp StripKernelChoice.star K4 ε c (fctWarpAlphaK StripKernelChoice.star h ε c) := ⟨hK4, hε, hc16, hτD, hK4t, hαb⟩
+  have hZ : Zp kind K4 ε c (fctWarpAlphaK kind h ε c) := ⟨hK4, kindEps_disj kind hε, hc16, hτD, hK4t, hαb⟩
   set L : ℝ := Real.log (π ^ 2 * ξ) with hL
   have hc0 : 0 < c := by linarith only [hc16]
   have hδ : 0 < physDelta c := uctM_pos (Real.rpow_pos_of_pos hc0 _)
@@ -122,19 +124,33 @@ theorem fctWarpMacStmtK_star {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK 
       unfold uctIfl; exact mul_nonneg uctAlphaFl_pos.le (Real.rpow_nonneg hLpos.le _)
     have h2 : 0 ≤ c ^ (-2 : ℝ) * L ^ (-2 : ℝ) := mul_nonneg (Real.rpow_nonneg hc0.le _) (Real.rpow_nonneg hLpos.le _)
     positivity
-  by_cases hcase : L ≤ farRt StripKernelChoice.star K4 ε c (fctWarpAlphaK StripKernelChoice.star h ε c) sa
+  by_cases hcase : L ≤ farRt kind K4 ε c (fctWarpAlphaK kind h ε c) sa
   · have := hA hε hcA hξ hL3 hcase
     have h2 : CA * (c⁻¹ * uctIfl L * (c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ))) ≤
         max CA CB * (c⁻¹ * uctIfl L * (c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ))) :=
       mul_le_mul_of_nonneg_right (le_max_left _ _) hY
     linarith only [this, h2]
   · push Not at hcase
-    have hLa : farRK StripKernelChoice.star K4 ε c (fctWarpAlphaK StripKernelChoice.star h ε c) (sa / 2) ≤ L := (hgap hZ hcg).trans hcase.le
+    have hLa : farRK kind K4 ε c (fctWarpAlphaK kind h ε c) (sa / 2) ≤ L := (hgap hZ hcg).trans hcase.le
     have := hB hε hcB hξ hLa hL4
     have h2 : CB * (c⁻¹ * uctIfl L * (c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ))) ≤
         max CA CB * (c⁻¹ * uctIfl L * (c⁻¹ + c ^ (-2 : ℝ) * L ^ (-2 : ℝ))) :=
       mul_le_mul_of_nonneg_right (le_max_right _ _) hY
     linarith only [this, h2]
+
+/-- The macroscopic-band statement at the star kernel. -/
+theorem fctWarpMacStmtK_star {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.star K4) :
+    FctWarpMacStmtK StripKernelChoice.star h :=
+  fctWarpMacStmtK_of .star hK4 h (fctNcBoundsK_star hK4 h) (warpMainK_star hK4 h)
+
+/-- **`fct:warp-asymp` (3), macroscopic band for the CE warp** (lower-bound form; `-h_c` side): `FctWarpMacStmtK .ce h`. -/
+theorem fctWarpMacStmtK_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) :
+    FctWarpMacStmtK StripKernelChoice.ce h :=
+  fctWarpMacStmtK_of .ce hK4 h (fctNcBoundsK_ce hK4 h) (warpMainStmtK_ce hK4 h)
+
+/-- info: 'FormalResearch.SignUncertainty.fctWarpMacStmtK_ce' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fctWarpMacStmtK_ce
 
 /-- **`fct:warp-asymp` (3), macroscopic band** (lower-bound form), for every datum (star case of `fctWarpMacStmtK_star`). -/
 theorem fctWarpMacStmt_proved {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmt K4) : FctWarpMacStmt h := by

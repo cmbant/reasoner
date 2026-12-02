@@ -32,30 +32,30 @@ open FormalResearch.SignUncertainty.FctSym
 namespace FormalResearch.SignUncertainty
 
 set_option maxHeartbeats 3200000 in
-theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0 : 0 < θ0) :
+theorem saddle_piece_A (kind : StripKernelChoice) [KernelBandFacts kind] (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0 : 0 < θ0) :
     ∃ (sA c₀ w₁ K K' K'' : ℝ) (Kρ : ℕ → ℝ), 0 < sA ∧ sA ≤ 1 / 10 ∧ 16 ≤ c₀ ∧ 0 < w₁ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
       (∀ j, 0 ≤ Kρ j) ∧
-      ∀ {ε c α L1 s : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
+      ∀ {ε c α L1 s : ℝ}, kindEps kind ε → c₀ ≤ c → |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 →
         |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) → c ^ (-(1 / 4 : ℝ)) ≤ s → s ≤ sA →
-        π ^ 2 * s ^ 2 / 24 ≤ farRt StripKernelChoice.star K4 ε c α s ∧ farRt StripKernelChoice.star K4 ε c α s ≤ π ^ 2 * s ^ 2 / 8 ∧
-        |farRt StripKernelChoice.star K4 ε c α s - π ^ 2 * s ^ 2 / 12| ≤ θ0 * s ^ 2 ∧
+        π ^ 2 * s ^ 2 / 24 ≤ farRt kind K4 ε c α s ∧ farRt kind K4 ε c α s ≤ π ^ 2 * s ^ 2 / 8 ∧
+        |farRt kind K4 ε c α s - π ^ 2 * s ^ 2 / 12| ≤ θ0 * s ^ 2 ∧
         ∃ (ρ : ℝ → ℝ) (μ : ℝ), ContDiff ℝ ∞ ρ ∧ (∀ τ, 0 ≤ ρ τ ∧ ρ τ ≤ 1) ∧ (∀ τ, s / 8 < |τ - s| → ρ τ = 0) ∧
           (∀ τ, |τ - s| ≤ w₁ * s → ρ τ = 1) ∧ (∀ j : ℕ, ∀ τ : ℝ, |iteratedDeriv j ρ τ| ≤ Kρ j * (s ^ j)⁻¹) ∧
-          μ = c * s ^ 2 * deriv (farRt StripKernelChoice.star K4 ε c α) s ∧ π ^ 2 * c * s ^ 3 / 16 ≤ μ ∧
+          μ = c * s ^ 2 * deriv (farRt kind K4 ε c α) s ∧ π ^ 2 * c * s ^ 3 / 16 ≤ μ ∧
           ‖∫ τ in Ioi (0 : ℝ), ((ρ τ : ℝ) : ℂ) *
-              (Complex.exp (Complex.I * ((c * (concretePhiTildeK StripKernelChoice.star K4 ε c τ (L1, α) +
-                (farRt StripKernelChoice.star K4 ε c α s - L1) * τ) - π / 4 : ℝ) : ℂ)) * concreteEdgeAmpK StripKernelChoice.star K4 c L1 α τ)‖ ≤
-            s * ampE K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) *
+              (Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) +
+                (farRt kind K4 ε c α s - L1) * τ) - π / 4 : ℝ) : ℂ)) * concreteEdgeAmpK kind K4 c L1 α τ)‖ ≤
+            s * ampE kind K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) *
               (1 - 5 / (2 * μ ^ 2) +
                 K * ((s ^ 4 + (1 + K4) * ((c ^ (-(1 / 4 : ℝ))) ^ 4 + (c ^ (-(1 / 4 : ℝ))) ^ 6 / s)) /
-                    farRt StripKernelChoice.star K4 ε c α s + (s ^ 2 + (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹)) / μ ^ 2 +
+                    farRt kind K4 ε c α s + (s ^ 2 + (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹)) / μ ^ 2 +
                 K' / μ ^ 4 + K'' * ((KL + 1) * s ^ 6) / μ) := by
-  obtain ⟨A, cA, hA0, hcA, hψ⟩ := ampPsi_dev
+  obtain ⟨A, cA, hA0, hcA, hψ⟩ := ampPsi_dev kind
   obtain ⟨Az, cz, hAz0, hcz, hζ⟩ := zetaM_dev
   obtain ⟨sG, cG, w₁, K, K', K'', Kρ, hsG0, hsG1, hcG, hw₁, hK0, hK'0, hK''0, hKρ0, hgen⟩ :=
-    saddle_piece_gen StripKernelChoice.star K4 θ0 hK4 hθ0 A Az hA0 hAz0
-  have hτD0 : 0 < (fct_comp_D_part1 StripKernelChoice.star).choose := (fct_comp_D_part1 StripKernelChoice.star).choose_spec.1
-  obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := (fct_comp_D_part1 StripKernelChoice.star).choose)
+    saddle_piece_gen kind K4 θ0 hK4 hθ0 A Az hA0 hAz0
+  have hτD0 : 0 < (fct_comp_D_part1 kind).choose := (fct_comp_D_part1 kind).choose_spec.1
+  obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := (fct_comp_D_part1 kind).choose)
     (by norm_num) hτD0
   obtain ⟨M2, -, hM2⟩ := FctSym.exists_rpow_neg_le (p := (1 / 2 : ℝ)) (η := 1 / K4) (by norm_num)
     (by have : 0 < K4 := by linarith only [hK4]
@@ -73,7 +73,7 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
   have hs0 : 0 < s := lt_of_lt_of_le hτ₁0 hτs
   have hsG : s ≤ sG := hs.trans (min_le_left _ _)
   have hs10 : s ≤ 1 / 10 := hsG.trans hsG1
-  have hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 StripKernelChoice.star).choose := hM1 c hM1c
+  have hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose := hM1 c hM1c
   have hK4τ : K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1 := by
     have h := hM2 c hM2c
     have hτ2 : (c ^ (-(1 / 4 : ℝ))) ^ 2 = c ^ (-(1 / 2 : ℝ)) := by
@@ -105,9 +105,9 @@ theorem saddle_piece_A (K4 KL θ0 : ℝ) (hK4 : 1 ≤ K4) (hKL : 0 ≤ KL) (hθ0
       _ ≤ ((KL + 1) * s ^ 6) * (Az j * (s ^ j)⁻¹) := mul_le_mul_of_nonneg_right h1 h2
       _ = (KL + 1) * s ^ 6 * Az j * (s ^ j)⁻¹ := by ring
   refine ⟨h1, h2, h3, ρ, μ, hρcd, hρ01, hρ0, hρ1, hρd, hμ, hμl, ?_⟩
-  have := hamp (π ^ 2 / 12) ((KL + 1) * s ^ 6) (ampPsi K4 c α) (zetaM c L1)
-    (concreteEdgeAmpK StripKernelChoice.star K4 c L1 α) (by positivity) hθW hθWA hψcd hψb hζcd hζb'
-    (fun t ht => edgeAmp_eq ht.1 ht.2)
+  have := hamp (π ^ 2 / 12) ((KL + 1) * s ^ 6) (ampPsi kind K4 c α) (zetaM c L1)
+    (concreteEdgeAmpK kind K4 c L1 α) (by positivity) hθW hθWA hψcd hψb hζcd hζb'
+    (fun t ht => edgeAmp_eq kind ht.1 ht.2)
   exact this
 
 /-- info: 'FormalResearch.SignUncertainty.saddle_piece_A' depends on axioms: [propext, Classical.choice, Quot.sound] -/

@@ -156,32 +156,32 @@ lemma mac_u_pos : ∃ c₀ : ℝ, 32 ^ 4 ≤ c₀ ∧ ∀ {ε c L : ℝ}, (ε = 
   nlinarith only [this, hδ, hL, hcq]
 
 set_option maxHeartbeats 3200000 in
-theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
+theorem macCoreA (kind : StripKernelChoice) [KernelBandFacts kind] (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     ∃ C sm c₀ K K' K'' : ℝ, 0 ≤ C ∧ 0 < sm ∧ sm ≤ 1 / 10 ∧ 1048576 ≤ c₀ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
-      ∀ {ε c L1 α L u sa : ℝ}, (ε = 1 ∨ ε = -1) → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
+      ∀ {ε c L1 α L u sa : ℝ}, kindEps kind ε → c₀ ≤ c → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
         |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 3 * physDelta c ≤ L → c ^ (-(1 / 4 : ℝ)) ≤ sa → sa ≤ sm →
-        L ≤ farRt StripKernelChoice.star K4 ε c α sa → u = L - ctTheta1 ε / c →
-        ∃ s μ : ℝ, c ^ (-(1 / 4 : ℝ)) ≤ s ∧ s ≤ sa ∧ L = farRt StripKernelChoice.star K4 ε c α s ∧
-          μ = c * s ^ 2 * deriv (farRt StripKernelChoice.star K4 ε c α) s ∧ π ^ 2 * c * s ^ 3 / 16 ≤ μ ∧
+        L ≤ farRt kind K4 ε c α sa → u = L - ctTheta1 ε / c →
+        ∃ s μ : ℝ, c ^ (-(1 / 4 : ℝ)) ≤ s ∧ s ≤ sa ∧ L = farRt kind K4 ε c α s ∧
+          μ = c * s ^ 2 * deriv (farRt kind K4 ε c α) s ∧ π ^ 2 * c * s ^ 3 / 16 ≤ μ ∧
           π ^ 2 * s ^ 2 / 24 ≤ L ∧ L ≤ π ^ 2 * s ^ 2 / 8 ∧ |L - π ^ 2 * s ^ 2 / 12| ≤ 1 * s ^ 2 ∧
           (π ^ 2 / 12) * Real.sqrt (π / (c * u)) * (1 - 5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ)) -
-            s * ampE K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) *
+            s * ampE kind K4 c α s * ‖1 + zetaM c L1 s‖ * Real.sqrt (2 * π / μ) *
               (1 - 5 / (2 * μ ^ 2) +
                 K * ((s ^ 4 + (1 + K4) * ((c ^ (-(1 / 4 : ℝ))) ^ 4 + (c ^ (-(1 / 4 : ℝ))) ^ 6 / s)) / L +
                     (s ^ 2 + (c ^ (-(1 / 4 : ℝ))) ^ 2 + c⁻¹)) / μ ^ 2 +
                 K' / μ ^ 4 + K'' * ((KL + 1) * s ^ 6) / μ) -
             C * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹) + c ^ (-(3 / 2 : ℝ))) ≤
-          (warpPhaseIntegralK StripKernelChoice.star K4 ε c L1 α L).re := by
+          (warpPhaseIntegralK kind K4 ε c L1 α L).re := by
   obtain ⟨sA, cA, w₁, K, K', K'', Kρ, hsA0, hsA1, hcA16, hw₁, hK0, hK'0, hK''0, hKρ0, hsad⟩ :=
-    saddle_piece_A K4 KL 1 hK4 hKL one_pos
+    saddle_piece_A kind K4 KL 1 hK4 hKL one_pos
   set w : ℝ := min w₁ (1 / 48) with hw
   have hw0 : 0 < w := lt_min hw₁ (by norm_num)
   have hw1 : w ≤ 1 / 48 := min_le_right _ _
   have hww : w ≤ w₁ := min_le_left _ _
-  obtain ⟨CL, sBL, cL, hCL0, hsBL0, hsBL1, hcL, hleft⟩ := macLeft StripKernelChoice.star K4 hK4 w hw0 hw1 Kρ hKρ0 KL
-  obtain ⟨CR, sBR, cR, hCR0, hsBR0, hsBR1, hcR16, hright⟩ := macRight StripKernelChoice.star (concreteEdgeAmpK StripKernelChoice.star) (fun _ _ _ _ => True) (edgeAmpFamily_concrete StripKernelChoice.star 81) K4 hK4 w hw0 hw1 Kρ hKρ0 KL
-  obtain ⟨cS, hcS16, hexist⟩ := saddle_exists StripKernelChoice.star K4 hK4
-  obtain ⟨cI, hcI16, hint⟩ := phaseInt_integrable StripKernelChoice.star (concreteEdgeAmpK StripKernelChoice.star) (fun _ _ _ _ => True) (edgeAmpFamily_concrete StripKernelChoice.star 0) K4 hK4 KL
+  obtain ⟨CL, sBL, cL, hCL0, hsBL0, hsBL1, hcL, hleft⟩ := macLeft kind K4 hK4 w hw0 hw1 Kρ hKρ0 KL
+  obtain ⟨CR, sBR, cR, hCR0, hsBR0, hsBR1, hcR16, hright⟩ := macRight kind (concreteEdgeAmpK kind) (fun _ _ _ _ => True) (edgeAmpFamily_concrete kind 81) K4 hK4 w hw0 hw1 Kρ hKρ0 KL
+  obtain ⟨cS, hcS16, hexist⟩ := saddle_exists kind K4 hK4
+  obtain ⟨cI, hcI16, hint⟩ := phaseInt_integrable kind (concreteEdgeAmpK kind) (fun _ _ _ _ => True) (edgeAmpFamily_concrete kind 0) K4 hK4 KL
   obtain ⟨cU, hcU, hupos⟩ := mac_u_pos
   have hsm0 : 0 < min sA (min sBL sBR) := lt_min hsA0 (lt_min hsBL0 hsBR0)
   obtain ⟨M1, -, hM1⟩ := FctSym.exists_rpow_neg_le (p := (1 / 4 : ℝ)) (η := min sA (min sBL sBR)) (by norm_num) hsm0
@@ -195,7 +195,7 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   set sm : ℝ := min sA (min sBL sBR) with hsmdef
   set τ₁ : ℝ := c ^ (-(1 / 4 : ℝ)) with hτ₁
   have hδ0' : 0 ≤ physDelta c := (uctM_pos (Real.rpow_pos_of_pos hc0 _)).le
-  obtain ⟨s, ⟨-, hssa⟩, hsL, himp⟩ := hexist hε hcSc hα
+  obtain ⟨s, ⟨-, hssa⟩, hsL, himp⟩ := hexist (kindEps_disj kind hε) hcSc hα
     (by have := Real.rpow_pos_of_pos hc0 (-(1 / 4 : ℝ)); linarith only [hτsa, this]) hLs
     (by linarith only [hL3, hδ0'])
   have hτs : c ^ (-(1 / 4 : ℝ)) ≤ s := himp hL3
@@ -205,7 +205,7 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   have hsBR : s ≤ sBR := hssm.trans ((min_le_right _ _).trans (min_le_right _ _))
   obtain ⟨hL24, hL8, hL12, ρ, μ, hρcd, hρ01, hρ0, hρ1, hρb, hμ, hμ16, hbd⟩ :=
     hsad hε hcAc hα hL1 hτs hsA
-  have hL' : L = farRt StripKernelChoice.star K4 ε c α s := hsL.symm
+  have hL' : L = farRt kind K4 ε c α s := hsL.symm
   rw [hsL] at hL24 hL8 hL12 hbd
   have hρw : ∀ τ, |τ - s| ≤ w * s → ρ τ = 1 := by
     intro τ hτ
@@ -216,10 +216,10 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
     have := Real.rpow_pos_of_pos hc0 (-(1 / 4 : ℝ))
     linarith only [hτs, this]
   have hδ0 : 0 ≤ physDelta c := (uctM_pos (Real.rpow_pos_of_pos hc0 _)).le
-  have hhL := hleft hε hcLc hL1 hα hτs2 hsBL hL' (by linarith only [hL3, hδ0]) hu hρcd hρ01 hρw hρ0 hρb
-  have hhR := hright hε hcRc trivial hL1 hα hτs2 hsBR hL' hρcd hρ01 hρw hρ0 hρb
+  have hhL := hleft (kindEps_disj kind hε) hcLc hL1 hα hτs2 hsBL hL' (by linarith only [hL3, hδ0]) hu hρcd hρ01 hρw hρ0 hρb
+  have hhR := hright (kindEps_disj kind hε) hcRc trivial hL1 hα hτs2 hsBR hL' hρcd hρ01 hρw hρ0 hρb
   have hs0 : 0 < s := lt_of_lt_of_le (Real.rpow_pos_of_pos hc0 _) hτs
-  have hfint := hint (L := L) hε hcIc trivial hL1 hα
+  have hfint := hint (L := L) (kindEps_disj kind hε) hcIc trivial hL1 hα
   have hcLc' := cutL_contDiff hρcd hw0 hs0 hρw
   have hcRc' := cutR_contDiff hρcd hw0 hs0 hρw
   have hLabs : ∀ τ, |cutL s ρ τ| ≤ 1 := fun τ => by
@@ -239,16 +239,16 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   -- real parts
   set X : ℝ := (π ^ 2 / 12) * Real.sqrt (π / (c * u)) * (1 - 5 * π ^ 2 / 96 * c * (c * u) ^ (-3 : ℝ)) with hX
   set Iρ : ℂ := ∫ τ in Ioi (0 : ℝ), ((ρ τ : ℝ) : ℂ) *
-      (Complex.exp (Complex.I * ((c * (concretePhiTildeK StripKernelChoice.star K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
-        concreteEdgeAmpK StripKernelChoice.star K4 c L1 α τ) with hIρ
+      (Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
+        concreteEdgeAmpK kind K4 c L1 α τ) with hIρ
   set IL : ℂ := ∫ τ in Ioi (0 : ℝ), ((cutL s ρ τ : ℝ) : ℂ) *
-      (Complex.exp (Complex.I * ((c * (concretePhiTildeK StripKernelChoice.star K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
-        concreteEdgeAmpK StripKernelChoice.star K4 c L1 α τ) with hIL
+      (Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
+        concreteEdgeAmpK kind K4 c L1 α τ) with hIL
   set IR : ℂ := ∫ τ in Ioi (0 : ℝ), ((cutR s ρ τ : ℝ) : ℂ) *
-      (Complex.exp (Complex.I * ((c * (concretePhiTildeK StripKernelChoice.star K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
-        concreteEdgeAmpK StripKernelChoice.star K4 c L1 α τ) with hIR
-  have hJ : (warpPhaseIntegralK StripKernelChoice.star K4 ε c L1 α L) = Iρ + IL + IR := hsplit
-  have hre : (warpPhaseIntegralK StripKernelChoice.star K4 ε c L1 α L).re = Iρ.re + IL.re + IR.re := by
+      (Complex.exp (Complex.I * ((c * (concretePhiTildeK kind K4 ε c τ (L1, α) + (L - L1) * τ) - π / 4 : ℝ) : ℂ)) *
+        concreteEdgeAmpK kind K4 c L1 α τ) with hIR
+  have hJ : (warpPhaseIntegralK kind K4 ε c L1 α L) = Iρ + IL + IR := hsplit
+  have hre : (warpPhaseIntegralK kind K4 ε c L1 α L).re = Iρ.re + IL.re + IR.re := by
     rw [hJ, Complex.add_re, Complex.add_re]
   have hρre : -‖Iρ‖ ≤ Iρ.re := by
     have := Complex.abs_re_le_norm Iρ
@@ -265,7 +265,7 @@ theorem macCoreA (K4 : ℝ) (hK4 : 1 ≤ K4) (KL : ℝ) (hKL : 0 ≤ KL) :
   refine ⟨s, μ, hτs, hssa, hL', hμ, hμ16, hL24, hL8, ?_, ?_⟩
   · exact hL12
   · rw [hre]
-    have hu0 : 0 < u := by rw [hu]; exact hupos hε hcUc (by linarith only [hL3, hδ0])
+    have hu0 : 0 < u := by rw [hu]; exact hupos (kindEps_disj kind hε) hcUc (by linarith only [hL3, hδ0])
     have h3 : (CL + CR) * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹) + c ^ (-(3 / 2 : ℝ))) =
         CL * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹)) + CR * c ^ (-(3 / 2 : ℝ)) +
           (CR * ((c * u) ^ (-(1 / 2 : ℝ)) * (c⁻¹ + ((c * u) ^ 2)⁻¹)) + CL * c ^ (-(3 / 2 : ℝ))) := by ring
