@@ -1100,6 +1100,8 @@ public import FormalResearch.ModularBootstrap.Mixtures.MixtureSpectralVague
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBExclusion
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureClarkExclusion
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureClarkVague
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureD1Window
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureD1
 public import FormalResearch.ModularBootstrap.Spin.SpinAxisTrace
 public import FormalResearch.ModularBootstrap.Spin.SpinCheb2D
 public import FormalResearch.ModularBootstrap.Spin.SpinCos2DOp
