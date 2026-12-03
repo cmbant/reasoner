@@ -42,7 +42,7 @@ structure CellStep (j : ℕ) (lam : Measure X) {ι : Type} [Fintype ι] (U : ι 
   shell_reserve : LEOn (S.shell (j + 1)) (∑ r, μ r + S.cm (5 / 8)) lam
   Rp_null : ∀ r, Rp r (S.Ω (j + 2)) = 0
   Rm_null : ∀ r, Rm r (S.Ω (j + 2)) = 0
-  R_le : ∑ r, (Rp r + Rm r) ≤ S.cm ((1 / 2 : ℝ) ^ (j + 4))
+  R_le : ∑ r, (Rp r + Rm r) ≤ S.cm (S.b j)
   balance : ∀ r α, ∫ x, S.K α x ∂σ r + ∫ x, S.K α x ∂Rp r =
     ∫ x, S.K α x ∂μ r + ∫ x, S.K α x ∂Rm r
   comparison : ∀ r γ, ∀ x ∈ U r, ∀ y ∈ U r, S.e γ x ≤ S.C γ * S.e (S.γ' γ) y
@@ -118,7 +118,7 @@ lemma CellStep.toAgg [SigmaFinite S.ν0] {j : ℕ} {Sg lam : Measure X} (hI : S.
     rw [← measure_add_measure_compl hUm, hμU, add_zero, ← h.mass r]
     exact measure_lt_top _ _
   have : IsFiniteMeasure (∑ r, μ r) := inferInstance
-  have hRle : ∀ r, Rp r + Rm r ≤ S.cm ((1 / 2 : ℝ) ^ (j + 4)) := fun r =>
+  have hRle : ∀ r, Rp r + Rm r ≤ S.cm (S.b j) := fun r =>
     (le_sum_measure (fun r => Rp r + Rm r) r).trans h.R_le
   have hint_lam := S.envInt_lam hI
   have hKi : ∀ (α : S.I) (ν : Measure X), (∀ γ, Integrable (S.e γ) ν) → Integrable (S.K α) ν :=

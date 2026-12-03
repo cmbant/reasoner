@@ -24,11 +24,11 @@ lifting between `Measure (LatticeCone T)` and `ℤ → Measure ℝ`, and assembl
   (`row_ae_band`, `row_mass_eq`, `row_poly_moments`, `row_power_moments`, and the `9/4` summed
   total-variation bound `sum_tv_le`).
 
-Note on `ShellInv`: `ShellInvDefs`/`ShellInvStep`/`ShellInvCells` currently hardcode the geometric
-error budget `b_k = 2^{-k-3}` (`theta j = 1/8 - 2^{-(j+3)}`), whereas Theorem INT-6 uses the
-polynomially decaying budget `b_k = 1 / (8 k (k + 1))` so that `b_k⁻¹ = O(B²)` is absorbed by
-`exp(O(√(a B)))` uniformly in `k`. Accordingly `lattice_pre_repair_step` is stated for any
-cumulative budget `θ ∈ [0, 1/8]`, leaving `ShellInv` untouched.
+Note on `ShellInv`: `ShellSetup` carries the error budget `b` (nonnegative, `∑_{i<n} b i ≤ 1/8`),
+with `theta j = ∑_{i<j} b i` and `cE j = 1 - theta j`.  Theorem INT-6 uses the polynomially
+decaying budget `b_k = 1 / (8 k (k + 1))` (`int6Budget`) so that `b_k⁻¹ = O(B²)` is absorbed by
+`exp(O(√(a B)))` uniformly in `k`.  `lattice_pre_repair_step` is stated for any cumulative budget
+`θ ∈ [0, 1/8]` (take `θ := S.theta j`, `1 - θ = S.cE j`).
 -/
 
 @[expose] public section
@@ -1050,9 +1050,8 @@ exhaustion, envelopes (`latticeEnv`), reserve `ρ`, and `δ`, together with per-
 `LatticePreRepairStep` discharges all remaining fields of `ShellSetup.CellStep` over the finite
 index type `{J : ℤ // J ∈ activeRows T j}`.
 
-(Note: `ShellSetup.CellStep.R_le` currently hardcodes `b_{j+1} = 2^{-(j+4)}`; Theorem INT-6
-requires the polynomial budget `b_k = 1 / (8 k (k + 1))`, see the design note in the module
-docstring.) -/
+(`ShellSetup.CellStep.R_le` uses the setup's budget `S.b j`, the paper's `b_{j+1}`; Theorem INT-6
+takes `S.b = int6Budget`, `b_k = 1 / (8 k (k + 1))`.) -/
 lemma LatticePreRepairStep.toCellStep {T δ : ℝ} {j m : ℕ}
     {lam ρ ν0 : Measure (LatticeCone T)}
     (P : LatticePreRepairStep T δ j m lam ρ ν0)
@@ -1063,7 +1062,7 @@ lemma LatticePreRepairStep.toCellStep {T δ : ℝ} {j m : ℕ}
     {Rp Rm : {J : ℤ // J ∈ activeRows T j} → Measure (LatticeCone T)}
     (hRp_null : ∀ r, Rp r (S.Ω (j + 2)) = 0)
     (hRm_null : ∀ r, Rm r (S.Ω (j + 2)) = 0)
-    (hR_le : ∑ r, (Rp r + Rm r) ≤ S.cm ((1 / 2 : ℝ) ^ (j + 4)))
+    (hR_le : ∑ r, (Rp r + Rm r) ≤ S.cm (S.b j))
     (hbalance : ∀ r α,
       ∫ x, S.K α x ∂P.σ_cell r.1 + ∫ x, S.K α x ∂Rp r =
       ∫ x, S.K α x ∂P.μ_cell r.1 + ∫ x, S.K α x ∂Rm r) :

@@ -352,12 +352,14 @@ lemma spinShellSetup_aggStep {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (h
     exact hinv.2.2.2.1 A hA hAs_shell
   have hE0 : ∀ A : Set ↥(staircaseR T_log), MeasurableSet A →
       A ⊆ (Subtype.val ⁻¹' (Iio (spinShellR T_log (j + 1)) ×ˢ Iio (spinShellR T_log (j + 1))))ᶜ →
-      (ENNReal.ofReal (cE j * (κ * spinDelta a)) • (rhoStairR a T_log).comap Subtype.val) A ≤ lam A :=
+      (ENNReal.ofReal (defaultCE j * (κ * spinDelta a)) • (rhoStairR a T_log).comap Subtype.val) A ≤ lam A :=
     fun A hA hAs => by
       have hAs_E : A ⊆ (S.Ω (j + 1))ᶜ := by
         rw [spinΩ_eq (ha4096.trans ha) hT1 hκ_pos hκ1 ν₀ hres (j + 1)]
         exact hAs
-      exact hinv.2.2.2.2.1 A hA hAs_E
+      have h := hinv.2.2.2.2.1 A hA hAs_E
+      rw [S.cE_eq_default (fun _ => rfl) j] at h
+      exact h
   obtain ⟨ext⟩ := spinCellExtract_exists ha2 hT1 hκ_pos j lam hlam_fin hshell0 hE0 hM_avail
   let μ_sum : Measure ↥(staircaseR T_log) := ∑ pq ∈ spinShellCells T_log j, ext.μ_cell pq
   have hmatch_all : ∀ pq ∈ spinShellCells T_log j,

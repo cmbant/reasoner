@@ -59,7 +59,7 @@ lemma inv_zero : S.Inv 0 0 S.ν0 := by
   · intro A _ _
     exact S.cm_le_nu0_of_le_one (by norm_num) (by norm_num) A
   · intro A _ _
-    exact S.cm_le_nu0_of_le_one (by unfold cE; norm_num) (by unfold cE; norm_num) A
+    exact S.cm_le_nu0_of_le_one (by rw [S.cE_zero]; norm_num) (by rw [S.cE_zero]) A
   · intro α
     simp [S.ν0_K α]
 

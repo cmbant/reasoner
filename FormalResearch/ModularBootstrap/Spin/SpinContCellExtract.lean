@@ -99,7 +99,7 @@ private lemma spinCellExtract_tail_props {T_log δ : ℝ} (_hT : 1 ≤ T_log) (h
       Disjoint A U₁ → Disjoint A U₂ → μ_sum A = 0)
     (hE0 : ∀ A : Set ↥(staircaseR T_log), MeasurableSet A →
       A ⊆ (Subtype.val ⁻¹' (Iio (spinShellR T_log (j + 1)) ×ˢ Iio (spinShellR T_log (j + 1))))ᶜ →
-      (ENNReal.ofReal (cE j * δ) • ρ) A ≤ lam A) :
+      (ENNReal.ofReal (defaultCE j * δ) • ρ) A ≤ lam A) :
     μ_sum ≤ lam ∧
     μ_sum (Subtype.val ⁻¹' (Iio (spinShellR T_log (j + 1)) ×ˢ Iio (spinShellR T_log (j + 1)) \
        Iio (spinShellR T_log j) ×ˢ Iio (spinShellR T_log j)) ∪
@@ -139,9 +139,9 @@ private lemma spinCellExtract_tail_props {T_log δ : ℝ} (_hT : 1 ≤ T_log) (h
       refine (hU2_le_cm A hA).trans (le_trans ?_ (hE0 (A ∩ U₂) (hA.inter hU2_meas)
         (inter_subset_right.trans hU2_tail)))
       simp only [smul_apply, smul_eq_mul]
-      have hce : (3 / 16 : ℝ) ≤ cE j := by
-        unfold cE; linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (j + 3) by positivity]
-      have hmul : (3 / 16 : ℝ) * δ ≤ cE j * δ := by nlinarith only [hce, hδ0]
+      have hce : (3 / 16 : ℝ) ≤ defaultCE j := by
+        unfold defaultCE; linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (j + 3) by positivity]
+      have hmul : (3 / 16 : ℝ) * δ ≤ defaultCE j * δ := by nlinarith only [hce, hδ0]
       gcongr
     have hU3_zero : μ_sum (A \ (U₁ ∪ U₂)) = 0 :=
       hmu_zero_off _ (hA.diff (hU1_meas.union hU2_meas))
@@ -177,19 +177,19 @@ private lemma spinCellExtract_tail_props {T_log δ : ℝ} (_hT : 1 ≤ T_log) (h
         _ = (ENNReal.ofReal ((3 / 16 + 5 / 8) * δ) • ρ) (A ∩ U₂) := by
             simp only [smul_apply, smul_eq_mul]
             rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity), ← add_mul]
-        _ ≤ (ENNReal.ofReal (cE j * δ) • ρ) (A ∩ U₂) := by
+        _ ≤ (ENNReal.ofReal (defaultCE j * δ) • ρ) (A ∩ U₂) := by
             simp only [smul_apply, smul_eq_mul]
-            have hce : (3 / 16 : ℝ) + 5 / 8 ≤ cE j := by
-              unfold cE; linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (j + 3) by positivity]
-            have hmul : (3 / 16 + 5 / 8 : ℝ) * δ ≤ cE j * δ := by nlinarith only [hce, hδ0]
+            have hce : (3 / 16 : ℝ) + 5 / 8 ≤ defaultCE j := by
+              unfold defaultCE; linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (j + 3) by positivity]
+            have hmul : (3 / 16 + 5 / 8 : ℝ) * δ ≤ defaultCE j * δ := by nlinarith only [hce, hδ0]
             gcongr
         _ ≤ lam (A ∩ U₂) := hE0 (A ∩ U₂) (hA.inter hU2_meas) (inter_subset_right.trans hU2_tail)
     have h2 : (ENNReal.ofReal (5 / 8 * δ) • ρ) (A \ U₂) ≤ lam (A \ U₂) := by
       refine le_trans ?_ (hE0 (A \ U₂) (hA.diff hU2_meas) (Set.sdiff_subset.trans hAE))
       simp only [smul_apply, smul_eq_mul]
-      have hce : (5 / 8 : ℝ) ≤ cE j := by
-        unfold cE; linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (j + 3) by positivity]
-      have hmul : (5 / 8 : ℝ) * δ ≤ cE j * δ := by nlinarith only [hce, hδ0]
+      have hce : (5 / 8 : ℝ) ≤ defaultCE j := by
+        unfold defaultCE; linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (j + 3) by positivity]
+      have hmul : (5 / 8 : ℝ) * δ ≤ defaultCE j * δ := by nlinarith only [hce, hδ0]
       gcongr
     rw [← add_assoc]
     exact add_le_add h1 h2
@@ -207,7 +207,7 @@ theorem spinCellExtract_exists {a T_log κ : ℝ} (ha : 2 ≤ a) (hT : 1 ≤ T_l
         lam A)
     (hE0 : ∀ A : Set ↥(staircaseR T_log), MeasurableSet A →
       A ⊆ (Subtype.val ⁻¹' (Iio (spinShellR T_log (j + 1)) ×ˢ Iio (spinShellR T_log (j + 1))))ᶜ →
-      (ENNReal.ofReal (cE j * (κ * spinDelta a)) • (rhoStairR a T_log).comap Subtype.val) A ≤ lam A)
+      (ENNReal.ofReal (defaultCE j * (κ * spinDelta a)) • (rhoStairR a T_log).comap Subtype.val) A ≤ lam A)
     (hM_avail : ∀ pq ∈ spinShellCells T_log j,
       1 ≤ ((ENNReal.ofReal ((1 / 16 : ℝ) * (κ * spinDelta a)) •
         (rhoStairR a T_log).comap (Subtype.val : ↥(staircaseR T_log) → ℝ × ℝ))

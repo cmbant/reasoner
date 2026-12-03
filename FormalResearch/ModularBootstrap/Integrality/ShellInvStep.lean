@@ -49,7 +49,7 @@ structure AggStep (j : ℕ) (lam σ μ Rp Rm : Measure X) : Prop where
   shell_reserve : LEOn (S.shell (j + 1)) (μ + S.cm (5 / 8)) lam
   Rp_null : Rp (S.Ω (j + 2)) = 0
   Rm_null : Rm (S.Ω (j + 2)) = 0
-  R_le : Rp + Rm ≤ S.cm ((1 / 2 : ℝ) ^ (j + 4))
+  R_le : Rp + Rm ≤ S.cm (S.b j)
   balance : ∀ α, ∫ x, S.K α x ∂σ + ∫ x, S.K α x ∂Rp = ∫ x, S.K α x ∂μ + ∫ x, S.K α x ∂Rm
   comparison : ∀ γ, ∫⁻ x, ENNReal.ofReal (S.e γ x) ∂σ ≤
     ENNReal.ofReal (S.C γ) * ∫⁻ x, ENNReal.ofReal (S.e (S.γ' γ) x) ∂μ
@@ -58,9 +58,9 @@ lemma lam_le_nu0 {j : ℕ} {Sg lam : Measure X} (h : S.Inv j Sg lam) :
     lam ≤ ENNReal.ofReal (9 / 8) • S.ν0 := by
   obtain ⟨-, -, h2, -⟩ := h
   refine h2.trans ?_
-  have h3 : S.cm (theta j) ≤ ENNReal.ofReal (1 / 8) • S.ν0 :=
-    (S.cm_le_nu0 (theta_nonneg j)).trans (smul_coef_mono (ENNReal.ofReal_le_ofReal (theta_le j)) _)
-  calc S.ν0 + S.cm (theta j) ≤ S.ν0 + ENNReal.ofReal (1 / 8) • S.ν0 := by
+  have h3 : S.cm (S.theta j) ≤ ENNReal.ofReal (1 / 8) • S.ν0 :=
+    (S.cm_le_nu0 (S.theta_nonneg j)).trans (smul_coef_mono (ENNReal.ofReal_le_ofReal (S.theta_le j)) _)
+  calc S.ν0 + S.cm (S.theta j) ≤ S.ν0 + ENNReal.ofReal (1 / 8) • S.ν0 := by
         exact add_le_add le_rfl h3
     _ = ENNReal.ofReal (9 / 8) • S.ν0 := by
         have : ENNReal.ofReal (9 / 8) = 1 + ENNReal.ofReal (1 / 8) := by
@@ -72,12 +72,7 @@ lemma envInt_lam [SigmaFinite S.ν0] {j : ℕ} {Sg lam : Measure X} (h : S.Inv j
     Integrable (S.e γ) lam :=
   ((S.ν0_int γ).smul_measure ENNReal.ofReal_ne_top).mono_measure (S.lam_le_nu0 h)
 
-lemma ofReal_half_le {j : ℕ} : ((1 / 2 : ℝ) ^ (j + 4)) ≤ cE j := by
-  unfold cE
-  have : (1 / 2 : ℝ) ^ (j + 4) ≤ (1 / 2) ^ (j + 3) :=
-    pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-  have h0 : (0 : ℝ) ≤ (1 / 2) ^ (j + 3) := by positivity
-  linarith
+lemma b_le_cE' {j : ℕ} : S.b j ≤ S.cE j := S.b_le_cE j
 
 /-- **Stage step.**  From the invariants at stage `j` and one aggregated step, the new reserve
 `λ' = λ - μ + Rp - Rm` exists and the invariants hold at stage `j + 1`. -/
@@ -87,8 +82,8 @@ theorem exists_next [SigmaFinite S.ν0] {j : ℕ} {Sg lam σ μ Rp Rm : Measure 
   have hI' := hI
   obtain ⟨hSg, hlam0, hlamle, hshell, hE, hK⟩ := hI
   have : IsFiniteMeasure μ := hs.mu_fin
-  set ε : ℝ := (1 / 2 : ℝ) ^ (j + 4) with hε
-  have hε0 : 0 ≤ ε := pow_half_nonneg _
+  set ε : ℝ := S.b j with hε
+  have hε0 : 0 ≤ ε := S.b_nonneg j
   have hRp : Rp ≤ S.cm ε := (meas_le_self_add _ _).trans hs.R_le
   have hRm : Rm ≤ S.cm ε := (meas_le_add_self _ _).trans hs.R_le
   have hlamfin : lam ≤ ENNReal.ofReal (9 / 8) • S.ν0 := S.lam_le_nu0 hI'
@@ -120,7 +115,7 @@ theorem exists_next [SigmaFinite S.ν0] {j : ℕ} {Sg lam σ μ Rp Rm : Measure 
       have h0 : μ A = 0 := measure_mono_null hAT hmuT
       have hA' : A ⊆ (S.Ω (j + 1))ᶜ := fun x hx hx' => hAT hx (hΩ12 hx')
       have h1 := hE A hA hA'
-      have h2 : Rm A ≤ S.cm (cE j) A := (hRm A).trans (S.cm_mono ofReal_half_le A)
+      have h2 : Rm A ≤ S.cm (S.cE j) A := (hRm A).trans (S.cm_mono S.b_le_cE' A)
       simp only [add_apply, h0, zero_add]
       exact (h2.trans h1).trans le_self_add
   obtain ⟨lam', hlam'⟩ := exists_add_of_measure_le hle
@@ -167,9 +162,9 @@ theorem exists_next [SigmaFinite S.ν0] {j : ℕ} {Sg lam σ μ Rp Rm : Measure 
       (hs.atomic.mono (show closure (S.Ω (j + 2)) \ S.Ω j ⊆ closure (S.Ω (j + 1 + 1)) from fun x hx => hx.1))
   · -- (ii)
     refine hlam'le.trans ?_
-    calc lam + Rp ≤ (S.ν0 + S.cm (theta j)) + S.cm ε := add_le_add hlamle hRp
-      _ = S.ν0 + S.cm (theta (j + 1)) := by
-        rw [add_assoc, S.cm_add (theta_nonneg j) hε0, theta_succ]
+    calc lam + Rp ≤ (S.ν0 + S.cm (S.theta j)) + S.cm ε := add_le_add hlamle hRp
+      _ = S.ν0 + S.cm (S.theta (j + 1)) := by
+        rw [add_assoc, S.cm_add (S.theta_nonneg j) hε0, S.theta_succ]
   · -- (iii) shell
     intro A hA hAs
     have hRp0 : Rp A = 0 := measure_mono_null (hAs.trans hshell1) hs.Rp_null
@@ -186,17 +181,17 @@ theorem exists_next [SigmaFinite S.ν0] {j : ℕ} {Sg lam σ μ Rp Rm : Measure 
     have hT : MeasurableSet (S.Ω (j + 2))ᶜ := hΩ2.compl
     refine (leOn_iff hT).2 ?_
     refine measure_le_of_add_le_add_right (c := Rm.restrict (S.Ω (j + 2))ᶜ) ?_
-    have hEj : (S.cm (cE j)).restrict (S.Ω (j + 2))ᶜ ≤ lam.restrict (S.Ω (j + 2))ᶜ :=
+    have hEj : (S.cm (S.cE j)).restrict (S.Ω (j + 2))ᶜ ≤ lam.restrict (S.Ω (j + 2))ᶜ :=
       (leOn_iff hT).1 fun A hA hAT => hE A hA (hAT.trans (compl_subset_compl.2 hΩ12))
     have hμ0 : μ.restrict (S.Ω (j + 2))ᶜ = 0 := Measure.restrict_eq_zero.2 hmuT
     have hF := congrArg (fun m : Measure X => m.restrict (S.Ω (j + 2))ᶜ) F1
     simp only [Measure.restrict_add, hμ0, add_zero] at hF
-    have hcm : S.cm (cE (j + 1)) + S.cm ε = S.cm (cE j) := by
-      rw [S.cm_add (by unfold cE; positivity) hε0, cE_succ]; congr 1; ring
-    calc (S.cm (cE (j + 1))).restrict (S.Ω (j + 2))ᶜ + Rm.restrict (S.Ω (j + 2))ᶜ
-        ≤ (S.cm (cE (j + 1))).restrict (S.Ω (j + 2))ᶜ + (S.cm ε).restrict (S.Ω (j + 2))ᶜ :=
+    have hcm : S.cm (S.cE (j + 1)) + S.cm ε = S.cm (S.cE j) := by
+      rw [S.cm_add (by have := S.cE_ge (j + 1); linarith) hε0, S.cE_succ]; congr 1; ring
+    calc (S.cm (S.cE (j + 1))).restrict (S.Ω (j + 2))ᶜ + Rm.restrict (S.Ω (j + 2))ᶜ
+        ≤ (S.cm (S.cE (j + 1))).restrict (S.Ω (j + 2))ᶜ + (S.cm ε).restrict (S.Ω (j + 2))ᶜ :=
           add_le_add le_rfl (Measure.restrict_mono subset_rfl hRm)
-      _ = (S.cm (cE j)).restrict (S.Ω (j + 2))ᶜ := by rw [← Measure.restrict_add, hcm]
+      _ = (S.cm (S.cE j)).restrict (S.Ω (j + 2))ᶜ := by rw [← Measure.restrict_add, hcm]
       _ ≤ lam.restrict (S.Ω (j + 2))ᶜ := hEj
       _ ≤ lam.restrict (S.Ω (j + 2))ᶜ + Rp.restrict (S.Ω (j + 2))ᶜ := meas_le_self_add _ _
       _ = lam'.restrict (S.Ω (j + 2))ᶜ + Rm.restrict (S.Ω (j + 2))ᶜ := hF.symm

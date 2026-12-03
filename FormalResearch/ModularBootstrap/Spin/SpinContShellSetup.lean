@@ -345,7 +345,10 @@ noncomputable def spinShellSetup {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 
         rw [Measure.map_smul, hmap_back] at hmap
         · simpa only [smul_apply, smul_eq_mul] using hmap
         · exact measurable_spinSqrtMap.aemeasurable
-      C_nonneg := fun _ => (Real.exp_pos _).le }
+      C_nonneg := fun _ => (Real.exp_pos _).le
+      b := defaultBudget
+      b_nonneg := defaultBudget_nonneg
+      b_sum_le := defaultBudget_sum_le }
 
 lemma spinΩ_eq {a T_log κ : ℝ} (ha4096 : 4096 ≤ a) (hT : 1 ≤ T_log)
     (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (ν₀ : SpinCrossingMeasureOn a (staircaseT T_log))

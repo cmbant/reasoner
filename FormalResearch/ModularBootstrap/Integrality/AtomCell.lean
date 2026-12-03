@@ -203,7 +203,10 @@ noncomputable def atomShellSetup (C : CommonSource) {a T δ : ℝ}
       rw [smul_apply, smul_eq_mul, h1, h2]
       have hle := Measure.le_iff.1 hres (Subtype.val '' A) hA_val
       simpa [atomRhoReal, smul_apply, smul_eq_mul] using hle
-    C_nonneg := fun _ => (Real.exp_pos _).le }
+    C_nonneg := fun _ => (Real.exp_pos _).le
+    b := defaultBudget
+    b_nonneg := defaultBudget_nonneg
+    b_sum_le := defaultBudget_sum_le }
 
 lemma atomShellSetup_nu0_fin (C : CommonSource) {a T δ : ℝ}
     (ha0 : C.a₀ ≤ a) (hT : 0 < T) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
@@ -866,14 +869,14 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
     refine Measure.le_iff.2 fun A _ => ?_
     simp only [ShellSetup.cm, smul_apply, smul_eq_mul]
     exact mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right h S.δ_pos.le)) zero_le
-  have hlam_sh1 : ShellSetup.LEOn (S.shell (j + 1)) (S.cm (cE j)) lam := fun A hA hAs =>
+  have hlam_sh1 : ShellSetup.LEOn (S.shell (j + 1)) (S.cm (S.cE j)) lam := fun A hA hAs =>
     hInv.2.2.2.2.1 A hA (hAs.trans fun _ hx hxΩ => hx.2 hxΩ)
   have hlam_Ω2_le : lam (S.Ω (j + 2)) ≤ ENNReal.ofReal (9 / 8) * S.ν0 (S.Ω (j + 2)) := by
     have h1 := hInv.2.2.1
     have h2 := Measure.le_iff.1 h1 (S.Ω (j + 2)) (S.Ω_open (j + 2)).measurableSet
-    have hcm_th : S.cm (theta j) (S.Ω (j + 2)) ≤ ENNReal.ofReal (1 / 8) * S.ν0 (S.Ω (j + 2)) := by
-      have hth_le : theta j ≤ 1 / 8 := by unfold theta; linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (j + 3) by positivity]
-      calc S.cm (theta j) (S.Ω (j + 2))
+    have hcm_th : S.cm (S.theta j) (S.Ω (j + 2)) ≤ ENNReal.ofReal (1 / 8) * S.ν0 (S.Ω (j + 2)) := by
+      have hth_le : S.theta j ≤ 1 / 8 := S.theta_le j
+      calc S.cm (S.theta j) (S.Ω (j + 2))
           ≤ S.cm (1 / 8) (S.Ω (j + 2)) := Measure.le_iff.1 (hcm_mono hth_le) _ (S.Ω_open (j + 2)).measurableSet
         _ = ENNReal.ofReal (1 / 8) * (ENNReal.ofReal S.δ * S.ρ (S.Ω (j + 2))) := by
             simp only [ShellSetup.cm, smul_apply, smul_eq_mul]
@@ -882,7 +885,7 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
             gcongr
             simpa [smul_apply, smul_eq_mul] using
               Measure.le_iff.1 S.reserve_le (S.Ω (j + 2)) (S.Ω_open (j + 2)).measurableSet
-    calc lam (S.Ω (j + 2)) ≤ S.ν0 (S.Ω (j + 2)) + S.cm (theta j) (S.Ω (j + 2)) := h2
+    calc lam (S.Ω (j + 2)) ≤ S.ν0 (S.Ω (j + 2)) + S.cm (S.theta j) (S.Ω (j + 2)) := h2
       _ ≤ 1 * S.ν0 (S.Ω (j + 2)) + ENNReal.ofReal (1 / 8) * S.ν0 (S.Ω (j + 2)) := by
           rw [one_mul]; gcongr
       _ = ENNReal.ofReal (9 / 8) * S.ν0 (S.Ω (j + 2)) := by
@@ -929,9 +932,9 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
       rw [← add_apply, ← hcm_add (5 / 8) (1 / 8) (by norm_num) (by norm_num)]
       congr 1; norm_num
     rw [hsum_cm]
-    have h34_cE : 3 / 4 ≤ cE j := by unfold cE; linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (j + 3) by positivity]
+    have h34_cE : 3 / 4 ≤ S.cE j := by linarith [S.cE_ge j]
     calc S.cm (3 / 4) (A ∩ S.shell (j + 1))
-        ≤ S.cm (cE j) (A ∩ S.shell (j + 1)) :=
+        ≤ S.cm (S.cE j) (A ∩ S.shell (j + 1)) :=
           Measure.le_iff.1 (hcm_mono h34_cE) _ (hA.inter (hsh_meas (j + 1)))
       _ ≤ lam (A ∩ S.shell (j + 1)) :=
           hlam_sh1 (A ∩ S.shell (j + 1)) (hA.inter (hsh_meas (j + 1))) inter_subset_right
@@ -949,9 +952,9 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
           ← add_apply, ← hcm_add (1 / 8) (5 / 8 + 1 / 8) (by norm_num) (by norm_num)]
         congr 1; norm_num
       rw [h18_58]
-      have h78_cE : 7 / 8 ≤ cE j := by unfold cE; linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (j + 3) by positivity]
+      have h78_cE : 7 / 8 ≤ S.cE j := S.cE_ge j
       calc S.cm (7 / 8) (A ∩ S.shell (j + 1))
-          ≤ S.cm (cE j) (A ∩ S.shell (j + 1)) :=
+          ≤ S.cm (S.cE j) (A ∩ S.shell (j + 1)) :=
             Measure.le_iff.1 (hcm_mono h78_cE) _ (hA.inter (hsh_meas (j + 1)))
         _ ≤ lam (A ∩ S.shell (j + 1)) :=
             hlam_sh1 (A ∩ S.shell (j + 1)) (hA.inter (hsh_meas (j + 1))) inter_subset_right
@@ -1651,7 +1654,9 @@ lemma atom_cell_step (C : CommonSource) {W : ℕ → ℝ} (hW : SufficientMoment
       shell_reserve := fun A hA hAs => by simpa using hshell_reserve A hA hAs
       Rp_null := fun _ => hRp_null
       Rm_null := fun _ => hRm_null
-      R_le := by simpa using hR_le
+      R_le := by
+        have hb : S.b j = (1 / 2 : ℝ) ^ (j + 4) := rfl
+        rw [hb]; simpa using hR_le
       balance := fun _ β => hbal β
       comparison := fun _ γ x hx y hy => by
         dsimp [S, atomShellSetup]

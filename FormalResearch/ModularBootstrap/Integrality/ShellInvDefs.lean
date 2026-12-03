@@ -32,6 +32,48 @@ lemma smul_measure_mono {X : Type*} [MeasurableSpace X] (c : ℝ≥0∞) {a b : 
   simp only [smul_apply, smul_eq_mul]
   exact mul_le_mul' le_rfl (h A)
 
+/-- The default error budget `b_k = 2^{-k-3}` of Proposition INT-S, in the file's indexing
+(`defaultBudget j = 2^{-(j+4)}` is the paper's `b_{j+1}`). -/
+noncomputable def defaultBudget (j : ℕ) : ℝ := (1 / 2 : ℝ) ^ (j + 4)
+
+lemma defaultBudget_nonneg (j : ℕ) : 0 ≤ defaultBudget j := by
+  unfold defaultBudget; positivity
+
+/-- `∑_{i<n} 2^{-i-4} = 1/8 - 2^{-n-3}`. -/
+lemma defaultBudget_sum (n : ℕ) :
+    ∑ i ∈ range n, defaultBudget i = 1 / 8 - (1 / 2 : ℝ) ^ (n + 3) := by
+  induction n with
+  | zero => norm_num
+  | succ n ih => rw [sum_range_succ, ih]; unfold defaultBudget; ring
+
+lemma defaultBudget_sum_le (n : ℕ) : ∑ i ∈ range n, defaultBudget i ≤ 1 / 8 := by
+  rw [defaultBudget_sum]
+  have : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (n + 3) := by positivity
+  linarith
+
+/-- The budget of Theorem INT-6, `b_k = 1/(8 k (k+1))` (`k = j + 1`). -/
+noncomputable def int6Budget (j : ℕ) : ℝ := 1 / (8 * ((j : ℝ) + 1) * ((j : ℝ) + 2))
+
+lemma int6Budget_nonneg (j : ℕ) : 0 ≤ int6Budget j := by
+  unfold int6Budget; positivity
+
+/-- Telescoping: `∑_{i<n} 1/(8 (i+1)(i+2)) = 1/8 - 1/(8 (n+1))`. -/
+lemma int6Budget_sum (n : ℕ) :
+    ∑ i ∈ range n, int6Budget i = 1 / 8 - 1 / (8 * ((n : ℝ) + 1)) := by
+  induction n with
+  | zero => norm_num
+  | succ n ih =>
+    rw [sum_range_succ, ih]; unfold int6Budget; push_cast
+    have h1 : ((n : ℝ) + 1) ≠ 0 := by positivity
+    have h2 : ((n : ℝ) + 2) ≠ 0 := by positivity
+    field_simp
+    ring
+
+lemma int6Budget_sum_le (n : ℕ) : ∑ i ∈ range n, int6Budget i ≤ 1 / 8 := by
+  rw [int6Budget_sum]
+  have : (0 : ℝ) ≤ 1 / (8 * ((n : ℝ) + 1)) := by positivity
+  linarith
+
 /-- The data of Proposition INT-S (first paragraph) for a topological space `X`
 (the closed set `X ⊂ ℝ^d` of the paper, as a type). -/
 structure ShellSetup (X : Type*) [TopologicalSpace X] [MeasurableSpace X] where
@@ -67,20 +109,32 @@ structure ShellSetup (X : Type*) [TopologicalSpace X] [MeasurableSpace X] where
   ν0_K : ∀ α, ∫ x, K α x ∂ν0 = c α
   reserve_le : ENNReal.ofReal δ • ρ ≤ ν0
   C_nonneg : ∀ γ, 0 ≤ C γ
+  /-- the error budget: `b j` is the paper's `b_{j+1}` -/
+  b : ℕ → ℝ
+  b_nonneg : ∀ j, 0 ≤ b j
+  b_sum_le : ∀ n, ∑ i ∈ range n, b i ≤ 1 / 8
 
 set_option linter.unusedSectionVars false
 
 variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
 
-/-- `θ_k = ∑_{i=1}^k 2^{-i-3} = 1/8 - 2^{-k-3}`. -/
-noncomputable def theta (j : ℕ) : ℝ := 1 / 8 - (1 / 2 : ℝ) ^ (j + 3)
+/-- `θ_k = ∑_{i=1}^k 2^{-i-3} = 1/8 - 2^{-k-3}` for the default budget (`ShellSetup.theta`
+for a general budget). -/
+noncomputable def defaultTheta (j : ℕ) : ℝ := 1 / 8 - (1 / 2 : ℝ) ^ (j + 3)
 
-/-- The tail coefficient `7/8 + 2^{-j-3}` of invariant (iii). -/
-noncomputable def cE (j : ℕ) : ℝ := 7 / 8 + (1 / 2 : ℝ) ^ (j + 3)
+/-- The tail coefficient `7/8 + 2^{-j-3}` of invariant (iii) for the default budget
+(`ShellSetup.cE` for a general budget). -/
+noncomputable def defaultCE (j : ℕ) : ℝ := 7 / 8 + (1 / 2 : ℝ) ^ (j + 3)
 
 namespace ShellSetup
 
 variable (S : ShellSetup X)
+
+/-- `θ_k = ∑_{i<k} b_i` (the accumulated error budget at stage `k`). -/
+noncomputable def theta (j : ℕ) : ℝ := ∑ i ∈ range j, S.b i
+
+/-- The tail coefficient `1 - θ_j` of invariant (iii). -/
+noncomputable def cE (j : ℕ) : ℝ := 1 - S.theta j
 
 /-- The reserve `a δ ρ_res`. -/
 noncomputable def cm (a : ℝ) : Measure X := ENNReal.ofReal (a * S.δ) • S.ρ
@@ -101,9 +155,9 @@ def IsIntAtomicOn (T : Set X) (σ : Measure X) : Prop :=
 def Inv (j : ℕ) (Sg lam : Measure X) : Prop :=
   IsIntAtomicOn (closure (S.Ω (j + 1))) Sg ∧
   lam (S.Ω j) = 0 ∧
-  lam ≤ S.ν0 + S.cm (theta j) ∧
+  lam ≤ S.ν0 + S.cm (S.theta j) ∧
   LEOn (S.shell j) (S.cm (5 / 8)) lam ∧
-  LEOn (S.Ω (j + 1))ᶜ (S.cm (cE j)) lam ∧
+  LEOn (S.Ω (j + 1))ᶜ (S.cm (S.cE j)) lam ∧
   ∀ α, ∫ x, S.K α x ∂Sg + ∫ x, S.K α x ∂lam = S.c α
 
 lemma IsIntAtomicOn.mono {T T' : Set X} (h : T ⊆ T') {σ : Measure X} (hσ : IsIntAtomicOn T σ) :
@@ -140,22 +194,40 @@ lemma measurableSet_Ω (k : ℕ) : MeasurableSet (S.Ω k) := (S.Ω_open k).measu
 lemma measurableSet_shell (j : ℕ) : MeasurableSet (S.shell j) :=
   (S.measurableSet_Ω _).diff (S.measurableSet_Ω _)
 
-lemma theta_succ (j : ℕ) : theta (j + 1) = theta j + (1 / 2 : ℝ) ^ (j + 4) := by
-  unfold _root_.FormalResearch.ModularBootstrap.Integrality.theta; ring
+lemma theta_succ (j : ℕ) : S.theta (j + 1) = S.theta j + S.b j := by
+  unfold theta; rw [sum_range_succ]
 
-lemma cE_succ (j : ℕ) : cE (j + 1) = cE j - (1 / 2 : ℝ) ^ (j + 4) := by
-  unfold cE; ring
+lemma cE_succ (j : ℕ) : S.cE (j + 1) = S.cE j - S.b j := by
+  unfold cE; rw [theta_succ]; ring
 
-lemma theta_nonneg (j : ℕ) : 0 ≤ theta j := by
-  unfold _root_.FormalResearch.ModularBootstrap.Integrality.theta
-  have : (1 / 2 : ℝ) ^ (j + 3) ≤ (1 / 2) ^ 3 :=
-    pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-  norm_num at this ⊢; linarith
+lemma theta_nonneg (j : ℕ) : 0 ≤ S.theta j :=
+  sum_nonneg fun i _ => S.b_nonneg i
 
-lemma theta_le (j : ℕ) : theta j ≤ 1 / 8 := by
-  unfold _root_.FormalResearch.ModularBootstrap.Integrality.theta
-  have : (0 : ℝ) < (1 / 2) ^ (j + 3) := by positivity
+lemma theta_le (j : ℕ) : S.theta j ≤ 1 / 8 := S.b_sum_le j
+
+lemma cE_ge (j : ℕ) : 7 / 8 ≤ S.cE j := by
+  have := S.theta_le j; unfold cE; linarith
+
+lemma cE_le_one (j : ℕ) : S.cE j ≤ 1 := by
+  have := S.theta_nonneg j; unfold cE; linarith
+
+lemma cE_zero : S.cE 0 = 1 := by simp [cE, theta]
+
+lemma b_le_cE (j : ℕ) : S.b j ≤ S.cE j := by
+  have h1 := S.theta_le (j + 1)
+  rw [S.theta_succ] at h1
+  have := S.cE_ge j
+  have := S.theta_nonneg j
   linarith
+
+/-- For the default budget, `θ_j` is the closed form `1/8 - 2^{-j-3}`. -/
+lemma theta_eq_default (h : ∀ j, S.b j = defaultBudget j) (j : ℕ) :
+    S.theta j = defaultTheta j := by
+  unfold theta defaultTheta; simp only [h]; exact defaultBudget_sum j
+
+lemma cE_eq_default (h : ∀ j, S.b j = defaultBudget j) (j : ℕ) :
+    S.cE j = defaultCE j := by
+  unfold cE defaultCE; rw [S.theta_eq_default h]; unfold defaultTheta; ring
 
 lemma pow_half_nonneg (n : ℕ) : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
 
@@ -232,5 +304,17 @@ lemma leOn_iff {T : Set X} (hT : MeasurableSet T) {a b : Measure X} :
     rwa [Measure.restrict_apply hA, Measure.restrict_apply hA, inter_eq_left.2 hAT] at this
 
 end ShellSetup
+
+/-- info: 'FormalResearch.ModularBootstrap.Integrality.int6Budget_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms int6Budget_sum
+
+/-- info: 'FormalResearch.ModularBootstrap.Integrality.int6Budget_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms int6Budget_sum_le
+
+/-- info: 'FormalResearch.ModularBootstrap.Integrality.defaultBudget_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms defaultBudget_sum_le
 
 end FormalResearch.ModularBootstrap.Integrality
