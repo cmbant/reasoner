@@ -680,7 +680,7 @@ A wave is an order, not a schedule; the HB lane runs independently of FIVE-W. IN
 
 | item | labels | reason |
 |---|---|---|
-| **INT-L**, lattice integrality | `int:lat-reserve`, `int:poinc`, `int:amgm-floor`, `int:lat-repair`, `int:int-spin` | conditional on (CLM) (Chang-Liu-Ma, external) and on the SPIN-Z enclosures |
+| **INT-L**, lattice integrality | `int:lat-reserve`, `int:poinc`, `int:amgm-floor`, `int:lat-repair`, `int:int-spin` | conditional only on the SPIN-Z enclosures since QIprojects PR 323 (`4c9218fa3`): the band inversion `int:lat-repair` is proved in the TeX (Lagrange moment buffer + Neumann series on a weighted band measure; `int:poinc` now uses ordinary energy moments). Lean route: QIprojects `CFT/modular_bootstrap/notes/INT6_LEAN_PATH.md` (finite algebra, kernel interface, density-only repair, atomisation, assembly); not started |
 | `N = 1` reduction | `n1:P1` | physics bookkeeping (characters, `eta^3/theta_3`); Lean takes the reduced problem as the definition |
 | numerical decimals | `0.4837...`, `0.2070524`, `1.2180230048`, `21.0680128515`, `c_0^* = -0.0713301`, `d_2^* = -0.3462493`, tables of `ctu:table` | numerical evidence; the closed forms are planned |
 | explicit Bessel constants | `vlo:BesselConst` (`kappa_0 = 1/4`, `kappa_1 = 1`) | Lean's constants are existential; not needed downstream |
@@ -858,7 +858,7 @@ label cited by this plan, `THEOREM_MAP.md` or `docs/lean_status.md` disappeared 
 - **Shared fine-order lemmas (since PRs 312-313).** FS.1 `fs:half-cubic`, FS.2 `fs:circle`, FJ `fj:lemma` are printed once, in the
   Paper I supplement (`CFT/common/fine_order_*.tex`), and both papers' lower proofs use them (Paper II via `\plainpartref` to the
   companion supplement). One Lean copy, phase-free, in a shared file (FS.1 is in `SignUncertainty/FineOrderSigned*.lean`; FS.2 and FJ are
-  to follow there or in `Asymptotics/`; record the choice in both plans). FS.2's proof already exists inside Paper I's
+  to follow there or in `Asymptotics/`; record the choice in both plans). Since QIprojects PR 322: FS.2's taper is `(1-w^2/A^2)^m w` for any fixed `m >= 2`, applied with `m = 12` and the ordinary angular cutoff `2c^{-1/12}` (the refined top-scale cutoff is withdrawn from both papers); Lean's Hankel instance uses `m = 2` with the refined cutoff (`ctBandData_small`), a stronger statement by the old route, so a phase-free Lean FS.2 should take general `m`. New shared FS.3 `fs:osc-defect` (signed oscillatory Airy defect on a good circle, `fine_order_circle.tex`): Lean has instances (`airy_halfdisc_rosc` in `SignUncertainty/CtRoscUpper.lean`, the Virasoro `FiveTerm/LowerRosc*`), not the shared lemma. FS.2's proof already exists inside Paper I's
   `ct_dyadic_radius`; extracting it and re-deriving `ct_dyadic_radius` is the first step. Paper I's `ct_lower` is log-free (shared FS.1 and exact-phase Fejér positivity).
 - **Five-term lower bound: shared analytic cores** (`SignUncertainty/PLAN.md` section 5, item 7). FIVE-L and Paper I's F1 are
   one mechanism for two phases; phase-free cores have one copy. Here: `LowerBoasResidue` (`boas_residue_zero`,
@@ -1014,7 +1014,7 @@ Stated in Paper II without proof; they belong to Paper I's plan and Lean, except
 | `teb:quant_c1` | Proposition TE.0 | `teb_quant_c1_typeII` (`ConcreteBootstrap/QuantC1Airy`) | formalised (Airy, type II; constant caveat in 5.1) |
 | `teb:quant_c1_near` | Remark TE.0 flat | none | FIVE-W; not needed at Virasoro |
 | `teb:quant_c1_hb` | Proposition TE.0' | `teb_quant_c1_clark_typeII`, `_firstLevel` (`m_0 = 2`) | partial: general `(P,Q)` is proved on Paper I's side (`hbMultilevelLower_proved`) |
-| `teb:bootstrap` | Theorem TE.2 | `teb_bootstrap_part1/2/3`, `teb_bootstrap_hb`, `teb_mellin_o1_lower` | formalised |
+| `teb:bootstrap` | Theorem TE.2 | `teb_bootstrap_part1/2/3`, `teb_bootstrap_hb`, `teb_mellin_o1_lower` | formalised for (1)-(5); clause (6) (near-threshold one-level tests, `|ũ_T - a_1| <= K_1 c^{-1/3}`, no violator condition; added by QIprojects PR 322 for the FIVE-W lower proof and used by `ctl:dyadic`) is not in Lean. Lean's Virasoro and general-weight lower bounds are proved without it (FIVE-L, `GeneralWeight/`) |
 | `teb:kernel` | Lemma TE.1 | `stripPoisson_representation_symm` (`StripBand/StripPoissonRep`) | formalised (a) |
 | `teb:edge-osc` | Lemma TE.1a | `teb_edge_osc` | formalised |
 | `teb:mellin` | Proposition TE.3 | `teb_band_reduction`, `teb_band_reduction_quantified` (`StripBand/BandReduction`) | formalised |
