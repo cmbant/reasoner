@@ -1840,6 +1840,8 @@ public import FormalResearch.ModularBootstrap.Integrality.Kernel.PoincareIdent
 public import FormalResearch.ModularBootstrap.Integrality.BandInverse.BandMeasure
 public import FormalResearch.ModularBootstrap.Integrality.BandInverse.BandOperator
 public import FormalResearch.ModularBootstrap.Integrality.BandInverse.BandInverse
+public import FormalResearch.ModularBootstrap.Integrality.Lattice.ExteriorBounds
+public import FormalResearch.ModularBootstrap.Integrality.Lattice.ExteriorDomination
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.RowAtom
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.MassAdjust
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.RowFamily
