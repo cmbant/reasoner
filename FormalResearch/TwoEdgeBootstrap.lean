@@ -6,6 +6,7 @@ public import FormalResearch.Analysis.VanDerCorput
 public import FormalResearch.TwoEdgeBootstrap.FixedPoint
 public import FormalResearch.TwoEdgeBootstrap.EdgeOsc
 public import FormalResearch.TwoEdgeBootstrap.Bootstrap
+public import FormalResearch.TwoEdgeBootstrap.BandFeedback
 public import FormalResearch.TwoEdgeBootstrap.WeakFeedback
 public import FormalResearch.TwoEdgeBootstrap.FoldTipSeed
 

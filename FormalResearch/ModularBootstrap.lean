@@ -1567,6 +1567,7 @@ public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapWArc
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapWBand
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapWNodes
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapWHB
+public import FormalResearch.ModularBootstrap.FixedWeightBand.NearThresholdBootstrap
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapWMain
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapWYVBand
 public import FormalResearch.ModularBootstrap.FixedWeightBand.BootstrapWYV
@@ -1910,6 +1911,8 @@ public import FormalResearch.ModularBootstrap.Integrality.HBIntegerMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerClustersMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerClusters
 public import FormalResearch.ModularBootstrap.GeneralWeight.NearThresholdC1
+public import FormalResearch.ModularBootstrap.GeneralWeight.NearThresholdDerivBound
+public import FormalResearch.ModularBootstrap.GeneralWeight.SignFreeLowerCheck
 public import FormalResearch.ModularBootstrap.GeneralWeight.MesoscopicCircle
 public import FormalResearch.ModularBootstrap.GeneralWeight.Assembly
 public import FormalResearch.ModularBootstrap.GeneralWeight.OuterPhaseChart
