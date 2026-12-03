@@ -452,7 +452,7 @@ lemma norm_three {a b L I : ℂ} : ‖a + b + I - L‖ ≤ ‖a‖ + ‖b - L‖
   have h2 := norm_add_le a (b - L)
   linarith
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 400000 in
 /-- **Outer-band asymptotics (abstract form).** For `c · min(1, τ₀³) ≥ M₀`, the improper integral
 `∫₀^∞ A e^{icϕ}` (`ϕ' = m - m(τ₀)`) exists and equals `e^{iπ/4} √(2π/(c m'(τ₀))) A(τ₀) e^{icϕ(τ₀)} + O(c^{-3/2}/min(1,τ₀³))`. -/
 theorem outer_band (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
@@ -480,8 +480,8 @@ theorem outer_band (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
   have hκ2b : κ2 < 1 := by rw [hκ2]; linarith
   have hκ3a : 0 < κ3 := by rw [hκ3]; positivity
   have hκ3b : κ3 < 1 := by rw [hκ3, div_lt_one (by positivity)]; linarith
-  have hγ2 : 0 < κ2 * (1 - κ2) := by nlinarith
-  have hγ3 : 0 < κ3 * (1 - κ3) := by nlinarith
+  have hγ2 : 0 < κ2 * (1 - κ2) := mul_pos hκ2a (by linarith only [hκ2b])
+  have hγ3 : 0 < κ3 * (1 - κ3) := mul_pos hκ3a (by linarith only [hκ3b])
   set KP2 := KB * (2 / 3 + 1 / (κ2 * (1 - κ2)) + (1 + C0 / (κ2 * (1 - κ2)) + 2 * (1 + 4 * C0 / (κ2 * (1 - κ2)) +
         3 * C0 ^ 2 / (κ2 * (1 - κ2)) ^ 2)) / (κ2 * (1 - κ2)) ^ 2) with hKP2
   set KP3 := 4 * KB * (1 + 4 * C0 / (κ3 * (1 - κ3)) + 3 * C0 ^ 2 / (κ3 * (1 - κ3)) ^ 2) / (κ3 * (1 - κ3)) ^ 2 * (8 / 9)
@@ -502,9 +502,9 @@ theorem outer_band (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
   have hw2 : 1 ≤ c * sg τ0 * (κ2 * τ0) := by
     have e : c * sg τ0 * (κ2 * τ0) = κ2 * (c * sg τ0 * τ0) := by ring
     rw [e]
-    have : 15 / 16 ≤ κ2 := by rw [hκ2]; linarith
-    have := mul_le_mul_of_nonneg_left hw4 (by linarith : (0 : ℝ) ≤ κ2)
-    nlinarith [this]
+    have h15 : 15 / 16 ≤ κ2 := by rw [hκ2]; linarith
+    have h4 := mul_le_mul_of_nonneg_left hw4 (by linarith : (0 : ℝ) ≤ κ2)
+    linarith only [h4, h15]
   have hlam1 : 1 ≤ c * (τ0 ^ 2 * m1 τ0 / 4) := by
     have hm1lo := hM.lo τ0 hτ0
     have h1 : sg τ0 * τ0 ≤ τ0 ^ 2 * m1 τ0 := by
@@ -516,10 +516,10 @@ theorem outer_band (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
     rw [e2]; linarith
   have hϕc : ContinuousOn ϕ (Ioi 0) := fun τ hτ => (hϕ τ hτ).continuousAt.continuousWithinAt
   -- cutoffs
-  have ha0 : 0 < τ0 * (1 - δ) := by nlinarith
-  have hab0 : τ0 * (1 - δ) < τ0 * (1 - δ / 2) := by nlinarith
+  have ha0 : 0 < τ0 * (1 - δ) := mul_pos hτ0 (by linarith only [hδ1])
+  have hab0 : τ0 * (1 - δ) < τ0 * (1 - δ / 2) := mul_lt_mul_of_pos_left (by linarith only [hδ0]) hτ0
   have hai : 0 < τ0 * (1 + δ / 2) := by positivity
-  have habi : τ0 * (1 + δ / 2) < τ0 * (1 + δ) := by nlinarith
+  have habi : τ0 * (1 + δ / 2) < τ0 * (1 + δ) := mul_lt_mul_of_pos_left (by linarith only [hδ0]) hτ0
   obtain ⟨X0, X01, X02, hX0d, hX0d1, hX0c, hX0r, hX0z, hX0o, hX0z1, hX0o1, hX0b1, hX0b2⟩ :=
     Hs (τ0 * (1 - δ)) (τ0 * (1 - δ / 2)) ha0 hab0
   obtain ⟨Xi, Xi1, Xi2, hXid, hXid1, hXic, hXir, hXiz, hXio, hXiz1, hXio1, hXib1, hXib2⟩ :=
@@ -533,13 +533,13 @@ theorem outer_band (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
     rw [show τ0 * (1 + δ) - τ0 * (1 + δ / 2) = τ0 * (δ / 2) by ring]
     exact mul_div_mul_left _ _ hτne
   obtain ⟨hX0e1, hX0e2⟩ := step_bounds hK1 hK2 hδ0 hτ0 (hr0 ▸ (step_ratio_lo hδ0 hδ1).1)
-    (hr0 ▸ (step_ratio_lo hδ0 hδ1).2) hab0 (by nlinarith) hX0b1 hX0b2
+    (hr0 ▸ (step_ratio_lo hδ0 hδ1).2) hab0 (mul_pos hτ0 (by linarith only [hδ1])) hX0b1 hX0b2
   obtain ⟨hXie1, hXie2⟩ := step_bounds hK1 hK2 hδ0 hτ0 (hri ▸ (step_ratio_hi hδ0 hδ1).1)
-    (hri ▸ (step_ratio_hi hδ0 hδ1).2) habi (by nlinarith) hXib1 hXib2
+    (hri ▸ (step_ratio_hi hδ0 hδ1).2) habi (mul_pos hτ0 (by linarith only [hδ0])) hXib1 hXib2
   -- cutoff products
   have hr1 : (0 : ℝ) ≤ 2 * R1 := by positivity
   have hr2 : (0 : ℝ) ≤ 2 * R2 := by positivity
-  have hb0ai : τ0 * (1 - δ / 2) ≤ τ0 * (1 + δ / 2) := by nlinarith
+  have hb0ai : τ0 * (1 - δ / 2) ≤ τ0 * (1 + δ / 2) := mul_le_mul_of_nonneg_left (by linarith only [hδ0]) hτ0.le
   have hXi_le : ∀ τ, Xi τ ≤ X0 τ := by
     intro τ
     by_cases h : τ ≤ τ0 * (1 + δ / 2)
@@ -675,7 +675,7 @@ theorem outer_band (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
       linarith
     have hsum : KP1 / w + KP2 / w + KP3 / w = (KP1 + KP2 + KP3) / w := by ring
     rw [hsum, div_le_div_iff₀ hwp (by positivity)]
-    have hK : 0 ≤ KP1 + KP2 + KP3 := by positivity
+    have hK : 0 ≤ KP1 + KP2 + KP3 := add_nonneg (add_nonneg hKP1n hKP2n) hKP3n
     have := mul_le_mul_of_nonneg_left hle hK
     linarith
 

@@ -33,7 +33,7 @@ noncomputable def modK (M m₀ κ : ℝ) : ℝ :=
 lemma modK_nonneg {M m₀ κ : ℝ} (hM : 0 ≤ M) (hm₀ : 0 < m₀) (hκ : 0 ≤ κ) : 0 ≤ modK M m₀ κ := by
   unfold modK; positivity
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 400000 in
 /-- **Modulus of the three-term saddle expansion** (algebra). -/
 theorem modulus_alg {b0 b2 b4 b6 s M m₀ κ : ℝ} {R : ℂ} (hs0 : 0 < s) (hs1 : s ≤ 1) (hM : 0 ≤ M) (hm₀ : 0 < m₀)
     (hκ : 0 ≤ κ) (hb0 : m₀ ≤ b0) (hb2 : |b2| ≤ M) (hb4 : |b4| ≤ M) (hb6 : |b6| ≤ M) (hR : ‖R‖ ≤ κ * s ^ 4)
@@ -71,7 +71,7 @@ theorem modulus_alg {b0 b2 b4 b6 s M m₀ κ : ℝ} {R : ℂ} (hs0 : 0 < s) (hs1
       have := mul_le_mul_of_nonneg_right hb6 (pow_nonneg hs0.le 3); linarith
     calc |e| ≤ |b6 * s ^ 3 / 48| + |R.im| := abs_add_le _ _
       _ ≤ M * s ^ 3 / 48 + κ * s ^ 4 := add_le_add h1 hRim
-      _ ≤ M * s ^ 3 / 48 + κ * s ^ 3 := by nlinarith
+      _ ≤ M * s ^ 3 / 48 + κ * s ^ 3 := by linarith only [mul_le_mul_of_nonneg_left hs4 hκ]
       _ = E * s ^ 3 := by rw [hE]; ring
   have hy2 : y ^ 2 ≤ b2 ^ 2 * s ^ 2 / 4 + (M * E + E ^ 2) * s ^ 4 := by
     have hcross : |b2 * s / 2 * e| ≤ M * E * s ^ 4 / 2 := by
@@ -86,10 +86,10 @@ theorem modulus_alg {b0 b2 b4 b6 s M m₀ κ : ℝ} {R : ℂ} (hs0 : 0 < s) (hs1
       rw [sq_abs] at h
       calc e ^ 2 ≤ (E * s ^ 3) ^ 2 := h
         _ = E ^ 2 * s ^ 6 := by ring
-    have hs6 : s ^ 6 ≤ s ^ 4 := by nlinarith [pow_nonneg hs0.le 4, pow_nonneg hs0.le 2]
+    have hs6 : s ^ 6 ≤ s ^ 4 := pow_le_pow_of_le_one hs0.le hs1 (by norm_num)
     have : y ^ 2 = b2 ^ 2 * s ^ 2 / 4 - 2 * (b2 * s / 2 * e) + e ^ 2 := by rw [hy]; ring
     have hc := (abs_le.mp hcross).1
-    nlinarith [mul_le_mul_of_nonneg_left hs6 (sq_nonneg E)]
+    linarith only [this, hc, hee, mul_le_mul_of_nonneg_left hs6 (sq_nonneg E)]
   -- reciprocal bound
   set K2 : ℝ := (M / 8 + κ) * 2 / m₀ ^ 2 with hK2
   have hK20 : 0 ≤ K2 := by rw [hK2]; positivity
@@ -139,14 +139,17 @@ theorem modulus_alg {b0 b2 b4 b6 s M m₀ κ : ℝ} {R : ℂ} (hs0 : 0 < s) (hs1
     have h3 : (b2 ^ 2 * s ^ 2 / 8 + K1 * s ^ 4 / 2) * (1 / b0 + K2 * s ^ 2) =
         b2 ^ 2 * s ^ 2 / (8 * b0) + (b2 ^ 2 * K2 / 8 * s ^ 4 + K1 / (2 * b0) * s ^ 4 + K1 * K2 / 2 * s ^ 6) := by
       field_simp; ring
-    have hb22 : b2 ^ 2 ≤ M ^ 2 := by nlinarith [abs_nonneg b2, sq_abs b2]
+    have hb22 : b2 ^ 2 ≤ M ^ 2 := by
+      have h := pow_le_pow_left₀ (abs_nonneg b2) hb2 2
+      rwa [sq_abs] at h
     have h4 : b2 ^ 2 * K2 / 8 * s ^ 4 ≤ M ^ 2 * K2 / 8 * s ^ 4 := by
-      have := mul_le_mul_of_nonneg_right hb22 hK20; nlinarith [pow_nonneg hs0.le 4]
+      have h := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb22 hK20) (pow_nonneg hs0.le 4)
+      linarith only [h]
     have h5 : K1 / (2 * b0) * s ^ 4 ≤ K1 / (2 * m₀) * s ^ 4 := by
       have : K1 / (2 * b0) ≤ K1 / (2 * m₀) := div_le_div_of_nonneg_left hK10 (by positivity) (by linarith)
       exact mul_le_mul_of_nonneg_right this (by positivity)
     have h6 : K1 * K2 / 2 * s ^ 6 ≤ K1 * K2 / 2 * s ^ 4 :=
-      mul_le_mul_of_nonneg_left (by nlinarith [pow_nonneg hs0.le 4, pow_nonneg hs0.le 2]) (by positivity)
+      mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hs0.le hs1 (by norm_num)) (by positivity)
     linarith
   have hK : modK M m₀ κ = κ + (M ^ 2 * K2 / 8 + K1 / (2 * m₀) + K1 * K2 / 2) := by
     rw [modK, hK1, hK2, hE]; ring
