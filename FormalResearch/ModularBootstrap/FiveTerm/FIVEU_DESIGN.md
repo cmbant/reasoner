@@ -427,7 +427,8 @@ to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` 
   `O(c'^{-1} log c')` plus `O_{C_I,C_buf}(c'^{-1} log c'/(|n-N|+1))`. Lean `E8` (iii) carries the second term with the second
   (`C_I`-dependent) constant `C'`. **Consumers to check:** A4 (C13 (3), needs the absolute part only for small `n`, where the new term
   is `O_{C_I}(c'^{-2} log c')`) and A5 (C14, summed error `O_{C_I}(c'^{-1} log c')`, harmless since `C_I` is fixed absolute there).
-  The TeX statement should add the localized buffer term (paper fix pending).
+  The TeX statement now carries the localized buffer term and the `n_0` jump, matching `E8` (iii); QIprojects PR 321 propagates
+  the `n_0` jump through the proofs of `cts:tip-shared` (b2), C13 and C14 (vacuum cost `O(λ² log c')`).
 
 
 * `cts:airy-sum-zero` (proof of `cts:tip-shared` (a)): the proof writes the Hadamard sum rule as `sum_k f(b_k)` with the
