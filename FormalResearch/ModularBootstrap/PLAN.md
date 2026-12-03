@@ -465,15 +465,15 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
   continuation of every certified test, odd Laguerre and radial `hMaj` generators), `SpinZHMajHolo` (`hMaj_exists_holo`: `hMaj` extends
   holomorphically to `Re z > -2a`), `SpinWiderHelpers` (leaf module, the formerly private `SpinS4Assembly` helpers made public; run 3 removed the run-2 copies); `Spin/SpinZFinite.lean`
   (`isl_finite_a_of_lower`, `isl:finite`(a)); `Spin/SpinZP4Identities.lean` (`eq:K16`, `eq:K17`, the `q = q_* U` identity, `P_4'(q_*) = g_1`);
-  `Spin/SpinZTipZero.lean` (`szF12 kappaStar 0 = 0`). The `d_0` identity is not rational: `szD0 = d/dDelta szF12` at `0+` goes through the
-  Poisson formula `eq:H2` (route step 2.3f) and stays open. *Next:* the NEW chain in the order of `SPINZ_ROUTE.md` section 4
+  `Spin/SpinZTipZero.lean` (`szF12 kappaStar 0 = 0`). The `d_0` identity `szD0 = d/dDelta szF12` at `0+` (route 2.3f, through the
+  Poisson formula `eq:H2` for `F_*`) is done: `Spin/SpinZD0Identity.lean` (`hasDerivWithinAt_szF12_kappaStar_zero_szD0`). *Next:* the NEW chain in the order of `SPINZ_ROUTE.md` section 4
   (slit-strip tip coefficient 2.3a-2.3g, Bromwich estimates, Poincare layer, L.3a-L.8a; `isl:finite`(b), (c)).
 - *Run 3 (done):* dedup (`SpinWiderHelpers` leaf, `SpinZWiderHelpers` deleted); analytic part of K-aux (`SpinZAuxTangent`, `SpinZAuxPoisson`,
   `SpinZAuxIntegrable`, `SpinZAuxMargin`: `x(v) - b >= v^2/(2 pi)`, `eq:K-aux1`, `eq:K-aux2`, endpoint-minimum principle, `aux_margin_plus/minus`);
   tip coefficient (`SpinZSzC1Integrable`, `SpinZSzC1Mono`, `SpinZSzC1Tip`: `szC1` integrand integrable, `eq:F22`, `eq:F23`).
 - *Run 4 (done):* Poisson layer of `isl:H0`: `PoissonJensen/HalfPlanePoisson` (`halfPlane_poisson_repr`, generic bounded holomorphic Poisson formula),
   `SpinZRhpPoisson` (`rhp_poisson_folded`), `SpinZSlitChart` (`zetaB`, `zetaB_real`, `zetaB_edge`, `zetaB_slit_tendsto`), `SpinZEqH2` (`eq_H2` for pull-backs
-  `Re(Ghat o zeta_{b_t})`), `SpinZMultiplierCauchy` (`eq:H4`). Open: bijectivity of `zeta_{b_t}` (full `eq:H2`), `d_0` identity, Bromwich `H1`, `eq:H28`.
+  `Re(Ghat o zeta_{b_t})`), `SpinZMultiplierCauchy` (`eq:H4`). Open: bijectivity of `zeta_{b_t}` (full `eq:H2`), Bromwich `H1`, `eq:H28`.
 - *Run 5 (done):* `eq:H2` for every bounded even real-symmetric holomorphic `G` on the slit strip: `SpinZCsqrt`, `SpinZChartBij` (`zetaB_bijOn`, `psiB`),
   `SpinZChartSlit`, `SpinZChartCover` (`zetaB_surj`, `zetaB_fiber`), `SpinZChartDescent` (`exists_descent`), `SpinZEqH2Slit` (`eq_H2_slit` with `h_slit`, `h_edge`
   as boundary limits); `SpinZSeriesInversion`, `SpinZMultiplierInverse` (`M^{-1} M = 1`, `multiplier_inversion_exp`, the Fubini step of `eq:H28`),

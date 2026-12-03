@@ -1194,6 +1194,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZTipDeriv
 public import FormalResearch.ModularBootstrap.Spin.SpinZFStar
 public import FormalResearch.ModularBootstrap.Spin.SpinZFStarDescent
 public import FormalResearch.ModularBootstrap.Spin.SpinZFStarBoundary
+public import FormalResearch.ModularBootstrap.Spin.SpinZFStarTipLimit
+public import FormalResearch.ModularBootstrap.Spin.SpinZD0Identity
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuV
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuVKernel
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuVLatticeSum
