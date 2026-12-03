@@ -1168,6 +1168,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichSubtract
 public import FormalResearch.ModularBootstrap.Spin.SpinZH8Kernel
 public import FormalResearch.ModularBootstrap.Spin.SpinZH8Holo
 public import FormalResearch.ModularBootstrap.Spin.SpinZH8Shift
+public import FormalResearch.ModularBootstrap.Spin.SpinZH8Poincare
+public import FormalResearch.ModularBootstrap.Spin.SpinZH8Pairing
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
