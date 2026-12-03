@@ -726,6 +726,45 @@ theorem h1_aRel_eq {A : ℝ → ℝ} (hA : JetAmplitude A) :
     field_simp
   rw [hibp, heq]
 
+/-- The value of the quotient `b = (aRel A - aRel A 0)/sinh²(π·)` at `0` is `ℓ_A(0)/2`. -/
+lemma quot_zero_aRel {A : ℝ → ℝ} (hA : JetAmplitude A) {b : ℝ → ℝ} (hb : Amp b)
+    (hab : ∀ τ : ℝ, τ ≠ 0 → b τ = (aRel A τ - aRel A 0) / Real.sinh (π * τ) ^ 2) :
+    b 0 = ellAmp A 0 / 2 := by
+  obtain ⟨lo, hlo, hAlo⟩ := hA.lower
+  have hpi := Real.pi_pos
+  have ha0 : aRel A 0 = 0 := aRel_zero A hlo hAlo
+  obtain ⟨K, r, hr, hK⟩ := ellAmp_sub_sq_bound hA
+  have h1 : Tendsto b (𝓝[>] 0) (𝓝 (b 0)) := hb.cont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  have h2 : Tendsto b (𝓝[>] 0) (𝓝 (ellAmp A 0 / 2)) := by
+    have hsub : Tendsto (fun τ : ℝ => (logAmp A (Real.sinh (π * τ)) -
+          ellAmp A 0 / 2 * Real.sinh (π * τ) ^ 2) / Real.sinh (π * τ) ^ 2) (𝓝[>] 0) (𝓝 0) := by
+      rw [tendsto_zero_iff_norm_tendsto_zero]
+      have hsh_lim : Tendsto (fun τ : ℝ => Real.sinh (π * τ)) (𝓝[>] 0) (𝓝 0) := by
+        have : Continuous (fun τ : ℝ => Real.sinh (π * τ)) := Real.continuous_sinh.comp (by fun_prop)
+        simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
+      have hsmall : ∀ᶠ τ : ℝ in 𝓝[>] 0, Real.sinh (π * τ) < r ∧ 0 < Real.sinh (π * τ) := by
+        filter_upwards [Metric.tendsto_nhds.mp hsh_lim r hr, self_mem_nhdsWithin] with τ hτ1 hτ2
+        have hs0 := sinh_pos_of_pos hτ2
+        exact ⟨by simpa [Real.norm_eq_abs, abs_of_pos hs0] using hτ1, hs0⟩
+      refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_
+        (by simpa using (tendsto_const_nhds (x := max K 0 / 4)).mul (hsh_lim.pow 2))
+      · filter_upwards [hsmall] with τ ⟨hsr, hs0⟩
+        have h4 := logAmp_sub_abs_le_pow_four hA hK hs0 hsr
+        rw [Real.norm_eq_abs, abs_div, abs_of_pos (pow_pos hs0 2), div_le_iff₀ (pow_pos hs0 2)]
+        calc |logAmp A (Real.sinh (π * τ)) - ellAmp A 0 / 2 * Real.sinh (π * τ) ^ 2|
+            ≤ max K 0 / 4 * Real.sinh (π * τ) ^ 4 := h4
+          _ = (max K 0 / 4 * Real.sinh (π * τ) ^ 2) * Real.sinh (π * τ) ^ 2 := by ring
+    have hev : (fun τ : ℝ => ellAmp A 0 / 2 +
+          (logAmp A (Real.sinh (π * τ)) - ellAmp A 0 / 2 * Real.sinh (π * τ) ^ 2) /
+            Real.sinh (π * τ) ^ 2) =ᶠ[𝓝[>] 0] b := by
+      filter_upwards [self_mem_nhdsWithin] with τ hτ
+      have hs0 := sinh_pos_of_pos hτ
+      rw [hab τ hτ.ne', ha0, sub_zero, aRel_eq_logAmp_sinh]
+      field_simp
+      ring
+    simpa using (tendsto_const_nhds.add hsub).congr' hev
+  exact tendsto_nhds_unique h1 h2
+
 /-- **`ctu:jets` (third-order quotient slope of `aRel A`)**:
 for `bRel` with `bRel τ = aRel A τ / sinh²(πτ)`, `∫_ℝ (bRel τ - bRel 0) · (π kern τ) dτ = (2/3) I₃(A)`. -/
 theorem d1_aRel_eq {A : ℝ → ℝ} (hA : JetAmplitude A) {b : ℝ → ℝ} (hb : Amp b)
@@ -734,39 +773,7 @@ theorem d1_aRel_eq {A : ℝ → ℝ} (hA : JetAmplitude A) {b : ℝ → ℝ} (hb
   obtain ⟨lo, hlo, hAlo⟩ := hA.lower
   have hpi := Real.pi_pos
   have ha0 : aRel A 0 = 0 := aRel_zero A hlo hAlo
-  -- First identify `b 0 = ellAmp A 0 / 2` by taking `τ → 0⁺`
-  have hb0 : b 0 = ellAmp A 0 / 2 := by
-    obtain ⟨K, r, hr, hK⟩ := ellAmp_sub_sq_bound hA
-    have h1 : Tendsto b (𝓝[>] 0) (𝓝 (b 0)) := hb.cont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-    have h2 : Tendsto b (𝓝[>] 0) (𝓝 (ellAmp A 0 / 2)) := by
-      have hsub : Tendsto (fun τ : ℝ => (logAmp A (Real.sinh (π * τ)) -
-            ellAmp A 0 / 2 * Real.sinh (π * τ) ^ 2) / Real.sinh (π * τ) ^ 2) (𝓝[>] 0) (𝓝 0) := by
-        rw [tendsto_zero_iff_norm_tendsto_zero]
-        have hsh_lim : Tendsto (fun τ : ℝ => Real.sinh (π * τ)) (𝓝[>] 0) (𝓝 0) := by
-          have : Continuous (fun τ : ℝ => Real.sinh (π * τ)) := Real.continuous_sinh.comp (by fun_prop)
-          simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
-        have hsmall : ∀ᶠ τ : ℝ in 𝓝[>] 0, Real.sinh (π * τ) < r ∧ 0 < Real.sinh (π * τ) := by
-          filter_upwards [Metric.tendsto_nhds.mp hsh_lim r hr, self_mem_nhdsWithin] with τ hτ1 hτ2
-          have hs0 := sinh_pos_of_pos hτ2
-          exact ⟨by simpa [Real.norm_eq_abs, abs_of_pos hs0] using hτ1, hs0⟩
-        refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_
-          (by simpa using (tendsto_const_nhds (x := max K 0 / 4)).mul (hsh_lim.pow 2))
-        · filter_upwards [hsmall] with τ ⟨hsr, hs0⟩
-          have h4 := logAmp_sub_abs_le_pow_four hA hK hs0 hsr
-          rw [Real.norm_eq_abs, abs_div, abs_of_pos (pow_pos hs0 2), div_le_iff₀ (pow_pos hs0 2)]
-          calc |logAmp A (Real.sinh (π * τ)) - ellAmp A 0 / 2 * Real.sinh (π * τ) ^ 2|
-              ≤ max K 0 / 4 * Real.sinh (π * τ) ^ 4 := h4
-            _ = (max K 0 / 4 * Real.sinh (π * τ) ^ 2) * Real.sinh (π * τ) ^ 2 := by ring
-      have hev : (fun τ : ℝ => ellAmp A 0 / 2 +
-            (logAmp A (Real.sinh (π * τ)) - ellAmp A 0 / 2 * Real.sinh (π * τ) ^ 2) /
-              Real.sinh (π * τ) ^ 2) =ᶠ[𝓝[>] 0] b := by
-        filter_upwards [self_mem_nhdsWithin] with τ hτ
-        have hs0 := sinh_pos_of_pos hτ
-        rw [hab τ hτ.ne', ha0, sub_zero, aRel_eq_logAmp_sinh]
-        field_simp
-        ring
-      simpa using (tendsto_const_nhds.add hsub).congr' hev
-    exact tendsto_nhds_unique h1 h2
+  have hb0 : b 0 = ellAmp A 0 / 2 := quot_zero_aRel hA hb hab
   -- Evenness: ∫_ℝ = 2 ∫_{Ioi 0}
   have hev : ∀ τ, (b τ - b 0) * (π * kern τ) = (b (-τ) - b 0) * (π * kern (-τ)) := fun τ => by
     rw [hb.even, kern_neg]

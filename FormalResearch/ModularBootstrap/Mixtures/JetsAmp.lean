@@ -21,7 +21,7 @@ slit weight `WslitWA w A`, and the edge kernel `KedgeW w`, and proves:
 * `GA4`: the isolated amplitude factor `G_{A,4}(z) = exp h̄_{a_Rel A}(s(z))` (bounded, bounded away
   from zero on `closure Ω`, real-symmetric, `σ`-invariant, holomorphic across `0` and `1`).
 
-All results are proved unconditionally. Scope: `ctu:jets` (a) with `G_{A,4}` defined by the strip transform; its identification with the Poisson form `exp L_f(P(z))` and the `z²` coefficient `−8ℓ(0)` are not stated. `ctu:J-quad` gives the regularisation bound only (for `ε ∈ (0,1)`); the two-sided `D_ε` estimates and smoothness across `z = 1` are not formalised.
+All results are proved unconditionally. Scope: `ctu:jets` (a) with `G_{A,4}` defined by the strip transform; its identification with the Poisson form `exp L_f(P(z))` is `JetsPoissonForm.GA4_eq_exp_lfPoisson` and the `z²` coefficient `−8ℓ(0)` is `JetsPoissonJets.lfPoisson_jet`. `ctu:J-quad` gives the regularisation bound (for `ε ∈ (0,1)`); the two-sided `D_ε` estimates are `JetsRegDetuning`/`JetsRegDetuningBridge` and smoothness across `z = 1` is `JetsRegSmooth.fEps_smooth_at_one`.
 -/
 
 @[expose] public section

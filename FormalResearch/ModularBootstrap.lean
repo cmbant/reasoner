@@ -1089,6 +1089,12 @@ public import FormalResearch.ModularBootstrap.Mixtures.SourceHBRigidity
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBThreshold
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLower
 public import FormalResearch.ModularBootstrap.Mixtures.PmixJets
+public import FormalResearch.ModularBootstrap.Mixtures.JetsConcavity
+public import FormalResearch.ModularBootstrap.Mixtures.JetsPoissonForm
+public import FormalResearch.ModularBootstrap.Mixtures.JetsPoissonJets
+public import FormalResearch.ModularBootstrap.Mixtures.JetsRegDetuning
+public import FormalResearch.ModularBootstrap.Mixtures.JetsRegDetuningBridge
+public import FormalResearch.ModularBootstrap.Mixtures.JetsRegSmooth
 public import FormalResearch.ModularBootstrap.Spin.SpinAxisTrace
 public import FormalResearch.ModularBootstrap.Spin.SpinCheb2D
 public import FormalResearch.ModularBootstrap.Spin.SpinCos2DOp
