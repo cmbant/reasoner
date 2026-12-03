@@ -244,7 +244,7 @@ the paper's number). Package details are in section 2.
 Each step names its inputs. "Check" marks a question to settle before writing Lean.
 
 **Headline 3 (five-term).** Both sides of the spinless expansion are done at Virasoro (FIVE-L and FIVE-U, section 2.2). Remaining: general weight (FIVE-W).
-1. *FIVE-W (XL; sizes in section 2.1):* `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`, `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel`,
+1. *FIVE-W (XL; design `FiveTerm/FIVEW_DESIGN.md`, agy plan 2026-12-03, unreviewed in detail: lower half first over a `LowerDatum`, upper half by in-place parametrisation of FIVE-U over `OuterStripDatum`/`UpperDatum`; about 105k lines mechanical, 12-16k new `(w,Q)` analysis; first step WP-0, the two-term order-`p` Hankel asymptotic and the `OuterStripDatum` skeleton; sizes in section 2.1):* `ctu:main`, `ctu:O1` (`c_0^*(w,Q)` clauses), `ctu:table`, `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel`,
    `thm:fixed-weight-expansion`. FIVE-L and FIVE-U are Virasoro-specific (`virasoroChart_holds`, `lowerPass2_of_chart`, `virasoro_combined`, `virasoroBoas_holds`, `srcVir`, `h0Vir`, `EeExt`);
    only `UpperMainInputs` is stated over any `ShiftSource` and `OuterDatum`, and only `fj_inverse_chart` (FJ (2)) is generic. First step: Best next steps, proposals (a) and (e). The lower side needs FJ (2)
    with the C9 dictionary plus FS.1 with the analytic weights `a_2^{(w,Q)}`, `1/x'`; the general-weight weak lower bound `T_weak >= T_* + c_0^*(w,Q) - o(1)` is what `pmix:liminf` consumes.
