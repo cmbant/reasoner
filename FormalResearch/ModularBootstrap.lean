@@ -1821,6 +1821,8 @@ public import FormalResearch.ModularBootstrap.Integrality.IntClosed
 public import FormalResearch.ModularBootstrap.Integrality.MidpointGrid
 public import FormalResearch.ModularBootstrap.Integrality.CumulativeRounding
 public import FormalResearch.ModularBootstrap.Integrality.FiniteAlgebra
+public import FormalResearch.ModularBootstrap.Integrality.BandRepair.Neumann
+public import FormalResearch.ModularBootstrap.Integrality.BandRepair.Buffer
 public import FormalResearch.ModularBootstrap.Integrality.AngleShift
 public import FormalResearch.ModularBootstrap.Integrality.ChebAtoms
 public import FormalResearch.ModularBootstrap.Integrality.CorrDef
