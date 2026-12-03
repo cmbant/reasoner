@@ -1172,6 +1172,12 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZH13Setup
 public import FormalResearch.ModularBootstrap.Spin.SpinZH13Line
 public import FormalResearch.ModularBootstrap.Spin.SpinZEqH13
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichExpBound
+public import FormalResearch.ModularBootstrap.Spin.SpinZL0aStrong
+public import FormalResearch.ModularBootstrap.Spin.SpinZL0aHS
+public import FormalResearch.ModularBootstrap.Spin.SpinZL0aMehlerAction
+public import FormalResearch.ModularBootstrap.Spin.SpinZL0aGauss
+public import FormalResearch.ModularBootstrap.Spin.SpinZL0aCayley
+public import FormalResearch.ModularBootstrap.Spin.SpinZTipDeriv
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
@@ -1796,6 +1802,7 @@ public import FormalResearch.ModularBootstrap.Upper.Positivity.PropositionIII
 public import FormalResearch.ModularBootstrap.Integrality.IntClosed
 public import FormalResearch.ModularBootstrap.Integrality.MidpointGrid
 public import FormalResearch.ModularBootstrap.Integrality.CumulativeRounding
+public import FormalResearch.ModularBootstrap.Integrality.FiniteAlgebra
 public import FormalResearch.ModularBootstrap.Integrality.AngleShift
 public import FormalResearch.ModularBootstrap.Integrality.ChebAtoms
 public import FormalResearch.ModularBootstrap.Integrality.CorrDef

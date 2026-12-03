@@ -680,7 +680,7 @@ A wave is an order, not a schedule; the HB lane runs independently of FIVE-W. IN
 
 | item | labels | reason |
 |---|---|---|
-| **INT-L**, lattice integrality | `int:lat-reserve`, `int:poinc`, `int:amgm-floor`, `int:lat-repair`, `int:int-spin` | conditional only on the SPIN-Z enclosures since QIprojects PR 323 (`4c9218fa3`): the band inversion `int:lat-repair` is proved in the TeX (Lagrange moment buffer + Neumann series on a weighted band measure; `int:poinc` now uses ordinary energy moments). Lean route: QIprojects `CFT/modular_bootstrap/notes/INT6_LEAN_PATH.md` (finite algebra, kernel interface, density-only repair, atomisation, assembly); not started |
+| **INT-L**, lattice integrality | `int:lat-reserve`, `int:poinc`, `int:amgm-floor`, `int:lat-repair`, `int:int-spin` | conditional only on the SPIN-Z enclosures since QIprojects PR 323 (`4c9218fa3`): the band inversion `int:lat-repair` is proved in the TeX (Lagrange moment buffer + Neumann series on a weighted band measure; `int:poinc` now uses ordinary energy moments). Lean route: QIprojects `CFT/modular_bootstrap/notes/INT6_LEAN_PATH.md` (finite algebra, kernel interface, density-only repair, atomisation, assembly); package 1 (finite algebra) done (`Integrality/FiniteAlgebra`), packages 2-5 not started |
 | `N = 1` reduction | `n1:P1` | physics bookkeeping (characters, `eta^3/theta_3`); Lean takes the reduced problem as the definition |
 | numerical decimals | `0.4837...`, `0.2070524`, `1.2180230048`, `21.0680128515`, `c_0^* = -0.0713301`, `d_2^* = -0.3462493`, tables of `ctu:table` | numerical evidence; the closed forms are planned |
 | explicit Bessel constants | `vlo:BesselConst` (`kappa_0 = 1/4`, `kappa_1 = 1`) | Lean's constants are existential; not needed downstream |

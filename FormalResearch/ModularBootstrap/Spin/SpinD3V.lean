@@ -404,13 +404,13 @@ theorem spinTestClass_exp_L1_le_M2 {a : ℝ} (ha : 2 ≤ a) :
 noncomputable def spinTheta (a : ℝ) (p : ℝ × ℝ) : ℝ :=
   spinV1 a p.1 * spinV1 a p.2 + Real.exp (-(π / 2) * (p.1 ^ 2 + p.2 ^ 2))
 
-private lemma spinTheta_nonneg {a : ℝ} (ha : 2 ≤ a) (p : ℝ × ℝ) : 0 ≤ spinTheta a p :=
+lemma spinTheta_nonneg {a : ℝ} (ha : 2 ≤ a) (p : ℝ × ℝ) : 0 ≤ spinTheta a p :=
   add_nonneg (mul_nonneg (spinV1_nonneg ha p.1) (spinV1_nonneg ha p.2)) (Real.exp_pos _).le
 
 private lemma spinTheta_swap (a : ℝ) (p : ℝ × ℝ) : spinTheta a p.swap = spinTheta a p := by
   unfold spinTheta; dsimp [Prod.swap]; ring_nf
 
-private lemma spinTestClass_Theta_integrable {a : ℝ} (ha : 2 ≤ a) :
+lemma spinTestClass_Theta_integrable {a : ℝ} (ha : 2 ≤ a) :
     ∃ C : ℝ, 0 < C ∧ ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
       Integrable (fun p : ℝ × ℝ => |Φ p| * spinTheta a p) ∧
       (∫ p : ℝ × ℝ, |Φ p| * spinTheta a p) ≤ C * spinM2 a Φ := by
@@ -445,11 +445,11 @@ private lemma spinTestClass_Theta_integrable {a : ℝ} (ha : 2 ≤ a) :
 
 /-- Convenience parameters for the 1D Mehler kernel in `r`-coordinates:
 `τ_r = π (1 - r) / (1 + r)`, `α_r = π (1 + r) / (1 - r)`, `λ_r = 2 √r / (1 + r)`. -/
-private noncomputable def mTau (r : ℝ) : ℝ := π * ((1 - r) / (1 + r))
+noncomputable def mTau (r : ℝ) : ℝ := π * ((1 - r) / (1 + r))
 private noncomputable def mAlpha (r : ℝ) : ℝ := π * ((1 + r) / (1 - r))
-private noncomputable def mLam (r : ℝ) : ℝ := 2 * Real.sqrt r / (1 + r)
+noncomputable def mLam (r : ℝ) : ℝ := 2 * Real.sqrt r / (1 + r)
 
-private lemma mTau_pos {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) : 0 < mTau r :=
+lemma mTau_pos {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) : 0 < mTau r :=
   mul_pos Real.pi_pos (div_pos (sub_pos.mpr hr1) (by linarith))
 
 private lemma mTau_le {r : ℝ} (hr12 : (1 / 2 : ℝ) ≤ r) : mTau r ≤ π / 3 := by
@@ -491,12 +491,12 @@ private lemma mLam_gt_three_fourths {r : ℝ} (hr12 : (1 / 2 : ℝ) ≤ r) (hr1 
     exact Real.sqrt_lt_sqrt (sq_nonneg _) hsq
   linarith
 
-private lemma spinMehlerKernel1D_nonneg {r : ℝ} (_hr1 : r < 1) (x u : ℝ) :
+lemma spinMehlerKernel1D_nonneg {r : ℝ} (_hr1 : r < 1) (x u : ℝ) :
     0 ≤ spinMehlerKernel1D r x u := by
   unfold spinMehlerKernel1D
   exact mul_nonneg (Real.sqrt_nonneg _) (Real.exp_pos _).le
 
-private lemma spinMehlerKernel1D_eq_symm_form {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (x u : ℝ) :
+lemma spinMehlerKernel1D_eq_symm_form {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (x u : ℝ) :
     spinMehlerKernel1D r x u =
       Real.sqrt (2 / (1 - r)) *
         Real.exp (-π * ((1 + r) * (x ^ 2 + u ^ 2) - 4 * Real.sqrt r * x * u) / (1 - r)) := by
@@ -513,12 +513,12 @@ private lemma spinMehlerKernel1D_eq_symm_form {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r
     rw [hsq]; ring
   exact hnum
 
-private lemma spinMehlerKernel1D_symm {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (x u : ℝ) :
+lemma spinMehlerKernel1D_symm {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (x u : ℝ) :
     spinMehlerKernel1D r x u = spinMehlerKernel1D r u x := by
   rw [spinMehlerKernel1D_eq_symm_form hr0 hr1 x u, spinMehlerKernel1D_eq_symm_form hr0 hr1 u x]
   congr 2; ring
 
-private lemma spinMehlerKernel1D_neg {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (x u : ℝ) :
+lemma spinMehlerKernel1D_neg {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (x u : ℝ) :
     spinMehlerKernel1D r (-x) (-u) = spinMehlerKernel1D r x u := by
   rw [spinMehlerKernel1D_eq_symm_form hr0 hr1 (-x) (-u), spinMehlerKernel1D_eq_symm_form hr0 hr1 x u]
   congr 2; ring
@@ -604,7 +604,7 @@ private lemma integral_exp_neg_alpha_mul_cosh {α c μ : ℝ} (hα : 0 < α) :
       integral_const_mul, integral_const_mul, h1.2, h2'.2, Real.cosh_eq]
   ring
 
-private lemma integral_spinMehlerKernel1D_cosh {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
+lemma integral_spinMehlerKernel1D_cosh {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
     {b : ℝ} (hb : 0 ≤ b) (x : ℝ) :
     Integrable (fun u : ℝ => spinMehlerKernel1D r x u * Real.cosh (2 * π * Real.sqrt b * u)) ∧
     (∫ u : ℝ, spinMehlerKernel1D r x u * Real.cosh (2 * π * Real.sqrt b * u)) =
@@ -649,14 +649,14 @@ private lemma integral_spinMehlerKernel1D_cosh {r : ℝ} (hr0 : 0 ≤ r) (hr1 : 
         Real.cosh (2 * π * Real.sqrt b * (mLam r * x)) := by rw [hsqrt, ← Real.exp_add]
 
 /-- `U_r(x) = ∫ K_r(x, u) V_1(u) du`. -/
-private noncomputable def spinUr (a r x : ℝ) : ℝ :=
+noncomputable def spinUr (a r x : ℝ) : ℝ :=
   ∫ u : ℝ, spinMehlerKernel1D r x u * spinV1 a u
 
 /-- `c_r = U_r(0) = √(2/(1+r)) (exp(a τ_r) - exp((a-2) τ_r))`. -/
-private noncomputable def spinCr (a r : ℝ) : ℝ :=
+noncomputable def spinCr (a r : ℝ) : ℝ :=
   Real.sqrt (2 / (1 + r)) * (Real.exp (a * mTau r) - Real.exp ((a - 2) * mTau r))
 
-private lemma spinUr_integrable {a r : ℝ} (ha : 2 ≤ a) (hr0 : 0 ≤ r) (hr1 : r < 1) (x : ℝ) :
+lemma spinUr_integrable {a r : ℝ} (ha : 2 ≤ a) (hr0 : 0 ≤ r) (hr1 : r < 1) (x : ℝ) :
     Integrable (fun u : ℝ => spinMehlerKernel1D r x u * spinV1 a u) := by
   have h1 := (integral_spinMehlerKernel1D_cosh hr0 hr1 (b := a) (by linarith) x).1
   have h2 := (integral_spinMehlerKernel1D_cosh hr0 hr1 (b := a - 2) (by linarith) x).1
@@ -687,11 +687,11 @@ private lemma spinUr_zero {a r : ℝ} (ha : 2 ≤ a) (hr0 : 0 ≤ r) (hr1 : r < 
   rw [spinUr_eq ha hr0 hr1 0]
   simp [spinV1]
 
-private lemma spinUr_nonneg {a r : ℝ} (ha : 2 ≤ a) (hr1 : r < 1) (x : ℝ) :
+lemma spinUr_nonneg {a r : ℝ} (ha : 2 ≤ a) (hr1 : r < 1) (x : ℝ) :
     0 ≤ spinUr a r x :=
   integral_nonneg fun u => mul_nonneg (spinMehlerKernel1D_nonneg hr1 x u) (spinV1_nonneg ha u)
 
-private lemma spinCr_pos {a r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) : 0 < spinCr a r := by
+lemma spinCr_pos {a r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) : 0 < spinCr a r := by
   unfold spinCr
   have hτ := mTau_pos hr0 hr1
   have hlt : (a - 2) * mTau r < a * mTau r := by nlinarith
@@ -728,7 +728,7 @@ private lemma spinCr_le_mul_mTau {a : ℝ} (ha : 2 ≤ a) :
         mul_le_mul hsqrt hexp_sub (sub_nonneg.mpr (Real.exp_le_exp.mpr (by nlinarith))) (by norm_num)
     _ = 4 * Real.exp (a * (π / 3)) * mTau r := by ring
 
-private lemma spinCr_tendsto_zero (a : ℝ) :
+lemma spinCr_tendsto_zero (a : ℝ) :
     Tendsto (spinCr a) (𝓝[<] 1) (𝓝 0) := by
   have hcont : ContinuousAt (spinCr a) 1 := by
     unfold spinCr mTau
@@ -743,7 +743,7 @@ private lemma spinCr_tendsto_zero (a : ℝ) :
   have hval : spinCr a 1 = 0 := by unfold spinCr mTau; simp
   simpa [hval] using hcont.tendsto.mono_left nhdsWithin_le_nhds
 
-private lemma spinUr_bounds {a : ℝ} (ha : 2 ≤ a) :
+lemma spinUr_bounds {a : ℝ} (ha : 2 ≤ a) :
     ∃ C : ℝ, 0 < C ∧ ∀ r ∈ Ico (1 / 2 : ℝ) 1,
       (∀ x : ℝ, 1 ≤ |x| → spinUr a r x ≤ C * Real.exp (-mTau r * x ^ 2) * spinV1 a x) ∧
       (∀ x : ℝ, |x| ≤ 1 → spinUr a r x ≤ C) ∧
@@ -886,16 +886,16 @@ private lemma spinUr_bounds {a : ℝ} (ha : 2 ≤ a) :
 
 /-! ### Section 3: Fourier-even subtraction `F_r`, orthogonality, and Fourier-space bound -/
 
-private noncomputable def vE2ToProd : EuclideanSpace ℝ (Fin 2) ≃ᵐ ℝ × ℝ :=
+noncomputable def vE2ToProd : EuclideanSpace ℝ (Fin 2) ≃ᵐ ℝ × ℝ :=
   (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm.trans (MeasurableEquiv.piFinTwo (fun _ : Fin 2 => ℝ))
 
-private lemma vVolume_preserving_e2ToProd : MeasurePreserving vE2ToProd volume volume :=
+lemma vVolume_preserving_e2ToProd : MeasurePreserving vE2ToProd volume volume :=
   (volume_preserving_piFinTwo (fun _ : Fin 2 => ℝ)).comp (PiLp.volume_preserving_ofLp (Fin 2))
 
-private lemma vE2ToProd_apply (x : EuclideanSpace ℝ (Fin 2)) : vE2ToProd x = (x 0, x 1) := rfl
+lemma vE2ToProd_apply (x : EuclideanSpace ℝ (Fin 2)) : vE2ToProd x = (x 0, x 1) := rfl
 
-private lemma vE2ToProd_symm_apply_zero (p : ℝ × ℝ) : (vE2ToProd.symm p) 0 = p.1 := rfl
-private lemma vE2ToProd_symm_apply_one (p : ℝ × ℝ) : (vE2ToProd.symm p) 1 = p.2 := rfl
+lemma vE2ToProd_symm_apply_zero (p : ℝ × ℝ) : (vE2ToProd.symm p) 0 = p.1 := rfl
+lemma vE2ToProd_symm_apply_one (p : ℝ × ℝ) : (vE2ToProd.symm p) 1 = p.2 := rfl
 
 /-- 1D Fourier transform of `x ↦ exp(-π x²)` is `ω ↦ exp(-π ω²)`. -/
 private lemma v_fourier_gaussian_unit (ω : ℝ) :
@@ -1237,19 +1237,19 @@ private lemma v_fourier_odd_pairing {a : ℝ} {Φ g : ℝ × ℝ → ℝ}
 `α_r(y) = ∫ K_r(y, v) β_r(v) V_1(v) dv`,
 `F_{r, L}(x, y) = exp(-π x²) cos(16π x y) α_r(y)`,
 `F_r(x, y) = F_{r, L}(x, y) + F_{r, L}(y, x)`. -/
-private noncomputable def vW (a : ℝ) (h : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+noncomputable def vW (a : ℝ) (h : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   h p * spinV1 a p.1 * spinV1 a p.2
 
-private noncomputable def vBeta (a r : ℝ) (h : ℝ × ℝ → ℝ) (v : ℝ) : ℝ :=
+noncomputable def vBeta (a r : ℝ) (h : ℝ × ℝ → ℝ) (v : ℝ) : ℝ :=
   ∫ u : ℝ, spinMehlerKernel1D r 0 u * h (u, v) * spinV1 a u
 
-private noncomputable def vAlpha (a r : ℝ) (h : ℝ × ℝ → ℝ) (y : ℝ) : ℝ :=
+noncomputable def vAlpha (a r : ℝ) (h : ℝ × ℝ → ℝ) (y : ℝ) : ℝ :=
   ∫ v : ℝ, spinMehlerKernel1D r y v * vBeta a r h v * spinV1 a v
 
-private noncomputable def vFrL (a r : ℝ) (h : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+noncomputable def vFrL (a r : ℝ) (h : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   Real.exp (-π * p.1 ^ 2) * Real.cos (2 * π * 8 * p.1 * p.2) * vAlpha a r h p.2
 
-private noncomputable def vFr (a r : ℝ) (h : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+noncomputable def vFr (a r : ℝ) (h : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   vFrL a r h p + vFrL a r h p.swap
 
 private lemma vBeta_meas {a r : ℝ} (hh : Measurable h) : Measurable (vBeta a r h) := by
@@ -1291,7 +1291,7 @@ private lemma vBeta_abs_le {a r M : ℝ} (ha : 2 ≤ a) (hr0 : 0 ≤ r) (hr1 : r
     _ = M * spinCr a r := by
         rw [integral_const_mul, ← spinUr, spinUr_zero ha hr0 hr1]
 
-private lemma vAlpha_meas {a r : ℝ} (hh : Measurable h) : Measurable (vAlpha a r h) := by
+lemma vAlpha_meas {a r : ℝ} (hh : Measurable h) : Measurable (vAlpha a r h) := by
   unfold vAlpha
   have hK : Continuous (fun p : ℝ × ℝ => spinMehlerKernel1D r p.1 p.2) := by
     unfold spinMehlerKernel1D; fun_prop
@@ -1301,7 +1301,7 @@ private lemma vAlpha_meas {a r : ℝ} (hh : Measurable h) : Measurable (vAlpha a
     (hK.measurable.mul ((vBeta_meas hh).comp measurable_snd)).mul (hV.measurable.comp measurable_snd)
   exact h1.stronglyMeasurable.integral_prod_right'.measurable
 
-private lemma vAlpha_abs_le {a r M : ℝ} (ha : 2 ≤ a) (hr0 : 0 ≤ r) (hr1 : r < 1)
+lemma vAlpha_abs_le {a r M : ℝ} (ha : 2 ≤ a) (hr0 : 0 ≤ r) (hr1 : r < 1)
     {h : ℝ × ℝ → ℝ} (hM : 0 ≤ M) (hh : Measurable h) (hbd : ∀ p, |h p| ≤ M) (y : ℝ) :
     |vAlpha a r h y| ≤ M * spinCr a r * spinUr a r y := by
   unfold vAlpha
@@ -1809,7 +1809,7 @@ private lemma vFrL_fourier_bound {a : ℝ} (ha : 2 ≤ a) :
   linarith
 
 /-- Fourier-space integral bound: `|∫ p, Φ p * (𝓕 (spinToEuc (vFr a r h)) (vE2ToProd.symm p)).re| ≤ C_a M c_r M_2[Φ]`. -/
-private lemma vFr_fourier_pairing_bound {a : ℝ} (ha : 2 ≤ a) :
+lemma vFr_fourier_pairing_bound {a : ℝ} (ha : 2 ≤ a) :
     ∃ C : ℝ, 0 < C ∧ ∀ r ∈ Ico (1 / 2 : ℝ) 1,
       ∀ {h : ℝ × ℝ → ℝ} {M : ℝ}, 0 ≤ M → Measurable h → (∀ p, |h p| ≤ M) →
         ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
@@ -2384,7 +2384,7 @@ private lemma v_strip_diff_bound {a : ℝ} (ha : 2 ≤ a) :
 
 set_option maxHeartbeats 400000 in
 /-- Position-space domination: `|(A_r W)(p) - F_r(p)| ≤ C_a M Θ_a(p)` uniformly for `r ∈ [1/2, 1)`. -/
-private lemma v_Dr_dom {a : ℝ} (ha : 2 ≤ a) :
+lemma v_Dr_dom {a : ℝ} (ha : 2 ≤ a) :
     ∃ C : ℝ, 0 < C ∧ ∀ r ∈ Ico (1 / 2 : ℝ) 1,
       ∀ {h : ℝ × ℝ → ℝ} {M : ℝ}, 0 ≤ M → Measurable h → IsD4Invariant h → (∀ p, |h p| ≤ M) →
         ∀ p : ℝ × ℝ, |spinMehlerOp r (vW a h) p - vFr a r h p| ≤ C * M * spinTheta a p := by
@@ -2904,7 +2904,7 @@ private lemma v_Dr_dom {a : ℝ} (ha : 2 ≤ a) :
       _ = C_big * M * spinTheta a p := by ring
 
 /-- Fubini symmetry of `spinMehlerOp r` against `vW a h` and decomposition into `D_r` and `F̂_r`. -/
-private lemma v_mehler_decomp {a r M : ℝ} (ha : 2 ≤ a) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
+lemma v_mehler_decomp {a r M : ℝ} (ha : 2 ≤ a) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     {h : ℝ × ℝ → ℝ} (hM : 0 ≤ M) (hh : Measurable h) (hd4 : IsD4Invariant h) (hbd : ∀ p, |h p| ≤ M)
     {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ) :
     (∫ p : ℝ × ℝ, spinMehlerOp r Φ p * vW a h p) =
