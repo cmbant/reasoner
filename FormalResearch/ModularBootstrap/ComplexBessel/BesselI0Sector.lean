@@ -7,11 +7,11 @@ public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
-# Complex Sector Asymptotic of `I₀` and Unconditional Lemma T3
+# Complex Sector Asymptotic of `I₀` and Unconditional Lemma B(c)
 
 Source:
 * `CFT/modular_bootstrap/paper/lower_o1_two_edge.tex`, Lemma B (`vlo:Bessel`), proof of (c);
-* `CFT/modular_bootstrap/paper/blowup_limit.tex`, Lemma `bl:T3` and its proof.
+* `CFT/modular_bootstrap/paper/lower_o1_two_edge.tex`, Lemma `vlo:Bessel`(c) and its proof.
 
 Proves the classical Laplace asymptotic for `besselI0C z` uniformly in closed sectors
 `|arg z| ≤ π/2 - ε` as `|z| → ∞`, discharges `BesselI0Asymptotic` from
@@ -26,7 +26,7 @@ Proves the classical Laplace asymptotic for `besselI0C z` uniformly in closed se
 * `besselI0C_sector_asymptotic`: uniform asymptotic `‖besselI0C z - asC z‖ ≤ (C / ‖z‖) * ‖asC z‖`
   in every closed sector `|z.arg| ≤ π / 2 - ε`, `R ≤ ‖z‖`.
 * `besselI0Asymptotic`: proof of `Blowup.BesselI0Asymptotic` (`2 ≤ z.re`, `|z.im| ≤ z.re`).
-* `lemma_T3_unconditional`, `lemma_T3_W_bound_unconditional`: unconditional versions of `bl:T3`.
+* `lemma_T3_unconditional`, `lemma_T3_W_bound_unconditional`: unconditional versions of `vlo:Bessel`(c).
 -/
 
 @[expose] public section
@@ -840,7 +840,7 @@ theorem besselI0Asymptotic : BesselI0Asymptotic := by
       Real.sqrt_sq hz_pos.le, mul_comm] at h1
   exact hbd z hz_pos hsec
 
-/-- **Unconditional Lemma T3** (`blowup_limit.tex`, Lemma `bl:T3`, first display):
+/-- **Unconditional Lemma B(c)** (`lower_o1_two_edge.tex`, Lemma `vlo:Bessel`(c), first display):
 uniform complex asymptotic for `V(c' b^2 / 3)` on `|b - ξ_*| ≤ 0.1`, `c' ≥ 39`. -/
 theorem lemma_T3_unconditional :
     ∃ C_V : ℝ, 0 ≤ C_V ∧
@@ -852,7 +852,7 @@ theorem lemma_T3_unconditional :
           ‖ε_V‖ ≤ C_V / c' :=
   lemma_T3 besselI0Asymptotic
 
-/-- **Unconditional Lemma T3 (rescaled weight)** (`blowup_limit.tex`, Lemma `bl:T3`, second display):
+/-- **Unconditional Lemma B(c) (rescaled weight)** (`lower_o1_two_edge.tex`, Lemma `vlo:Bessel`(c), second display):
 for `c' ≥ 39` and `ε |ζ| ≤ ρ₃`,
 `W_C c' (bScale c' ζ) = κ_c e^{c' L(b)} (1 + O(ε (1 + |ζ|) + 1/c'))`. -/
 theorem lemma_T3_W_bound_unconditional :

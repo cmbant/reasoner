@@ -4,7 +4,7 @@ public import FormalResearch.ModularBootstrap.TwoLevel.WindowOptimum
 public import FormalResearch.ModularBootstrap.TwoLevel.WindowOptimumClark
 
 /-!
-# The window optimum reaches the two-level curve (`virasoro_two_level.tex`, Proposition 2.3 `gt:2.3`, qualitative part)
+# The window optimum reaches the two-level curve (`virasoro_two_level.tex`, former Proposition 2.3 (`gt:2.3`, removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)), qualitative part)
 
 With `z_k = clarkNode α k`, `a_k = airyZero k` and `w_n` the weights of `WindowOptimum`, the window weight factors as
 `w_n = r(z_n) P_n²`, `r(x) = -(x - z₁)/((x - a₁)²(x - a₂)²(cot²α - x))`, `P_n = ∏_{k=3}^K (z_n - z_k)/(z_n - a_k)`
@@ -247,7 +247,7 @@ theorem exists_clarkNode_sub_windowOptimum_le {α : ℝ} (hα : Real.sin α ≠ 
   have hK3 : 3 ≤ K := by have := h.k0_ge; have := le_max_right k0 8; omega
   exact (windowOptimum_sub_le hα hK3).trans (windowTail_div_le hα h hK)
 
-/-- **`u₂*(K) → z₂`** as `K → ∞` (`gt:2.3`, qualitative part). -/
+/-- **`u₂*(K) → z₂`** as `K → ∞` (former `gt:2.3` (removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)), qualitative part). -/
 theorem tendsto_windowOptimum {α : ℝ} (hα : Real.sin α ≠ 0) :
     Tendsto (windowOptimum α) atTop (𝓝 (clarkNode α 2)) := by
   obtain ⟨C, k1, hC⟩ := exists_clarkNode_sub_windowOptimum_le hα
@@ -276,11 +276,11 @@ theorem abs_clarkNode_two_lt_abs_windowOptimum {α : ℝ} (hα : Real.sin α ≠
   rw [abs_of_neg h2, abs_of_neg (h1.trans h2)]
   linarith
 
-/-- **The window optimum reaches the two-level curve** (`gt:2.3`, qualitative part): for every `c_* ≥ 0`, the
+/-- **The window optimum reaches the two-level curve** (former `gt:2.3` (removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)), qualitative part): for every `c_* ≥ 0`, the
 amplitudes `c_* |u₂*(K)|`, `K ≥ 3`, have greatest lower bound `c_* |z₂(α)|`; this is
 `inf_K A₂^{win}(K) = A₂^*(A₁)` with `A₂^{win}(K) = c_* |u₂*(K)|` and `A₂^*` written in the Clark-node
 normalisation `c_* |z₂(α)|`.  Together with `windowOptimum_lt` (`u₂*(K) < z₂`, strict for `c_* > 0` after
-`abs_clarkNode_two_lt_abs_windowOptimum`) this is the qualitative content of `gt:2.3`; the rate
+`abs_clarkNode_two_lt_abs_windowOptimum`) this is the qualitative content of former `gt:2.3` (removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)); the rate
 `K^{-1/3} log K` is not covered. -/
 theorem isGLB_window_amplitude {α : ℝ} (hα : Real.sin α ≠ 0) {cStar : ℝ} (hc : 0 ≤ cStar) :
     IsGLB {x : ℝ | ∃ K : ℕ, 3 ≤ K ∧ x = cStar * |windowOptimum α K|} (cStar * |clarkNode α 2|) := by

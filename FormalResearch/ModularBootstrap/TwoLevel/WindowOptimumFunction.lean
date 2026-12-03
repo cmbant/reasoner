@@ -3,7 +3,7 @@ module
 public import FormalResearch.SignUncertainty.ClarkTwoNode
 
 /-!
-# The Airy window function `f_K` of the two-level curve (`virasoro_two_level.tex`, Proposition 2.3 `gt:2.3`)
+# The Airy window function `f_K` of the two-level curve (`virasoro_two_level.tex`, former Proposition 2.3 (`gt:2.3`, removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)))
 
 For a Clark angle `α` (`sin α ≠ 0`), `K ≥ 3` and `u₂ ∈ ℝ` the window function is
 `f_K(u) = Ai(u)² (u - z₁)(u - u₂) / ((u - a₁)²(u - a₂)²) · ∏_{k=3}^K ((u - z_k)/(u - a_k))²`

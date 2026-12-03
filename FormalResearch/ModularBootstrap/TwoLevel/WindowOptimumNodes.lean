@@ -3,7 +3,7 @@ module
 public import FormalResearch.Special.AiryZeroSpacing
 
 /-!
-# Tail estimate for the window weights from abstract node data (`virasoro_two_level.tex`, Proposition 2.3 `gt:2.3`)
+# Tail estimate for the window weights from abstract node data (`virasoro_two_level.tex`, former Proposition 2.3 (`gt:2.3`, removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)))
 
 For a decreasing family of Airy zeros `p k = |a_k|` and Clark nodes `q k = |z_k|` interlacing as
 `p (k-1) < q k < p k`, with the cube-root spacing `p_k ≍ k^{2/3}`, `p_k - p_{k-1} ≍ k^{-1/3}` and the node fraction

@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.TwoLevel.WindowOptimumFunction
 public import FormalResearch.Special.AiryClarkLabelAsym
 
 /-!
-# The Airy zeros and Clark nodes satisfy the node hypotheses (`virasoro_two_level.tex`, Proposition 2.3 `gt:2.3`)
+# The Airy zeros and Clark nodes satisfy the node hypotheses (`virasoro_two_level.tex`, former Proposition 2.3 (`gt:2.3`, removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)))
 
 For every `α` with `sin α ≠ 0`, the sequences `k ↦ |a_k|` and `k ↦ |z_k(α)|` satisfy `NodeHyp` from some index `k0`
 on (`exists_clark_nodeHyp`): the interlacing `a_k < z_k < a_{k-1}`, the cube-root size and spacing of the Airy zeros

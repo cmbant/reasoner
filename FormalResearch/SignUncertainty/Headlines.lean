@@ -33,7 +33,7 @@ public import FormalResearch.SignUncertainty.HbUpperM1
 # Paper I headline theorems from one input structure each (M0 skeleton)
 
 Source: `CFT/sign_uncertainty/paper/sign_uncertainty_core.tex`, introduction:
-`thm:intro-radii`, `thm:intro-hb`, `thm:intro-gap`. (The old `thm:intro-separation` was deleted from the paper; its
+`thm:intro-radii`, `thm:intro-hb`, `thm:intro-gap`. (The old `thm:intro-separation` (removed in QIprojects `41a108334`; superseded by `thm:ct-upper`) was deleted from the paper; its
 conditional proof is kept, not as a headline, in `SignSeparationLimsup.lean`.)
 
 Each headline is stated on the concrete objects of `Radii.lean` (Euclidean `A_sign^±(d)`, `r_CE(d)`,

@@ -3,7 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.TwoLevel.WindowOptimumFunction
 
 /-!
-# The window optimum `u₂*(K)` as a weighted mean of Clark nodes (`virasoro_two_level.tex`, Proposition 2.3 `gt:2.3`)
+# The window optimum `u₂*(K)` as a weighted mean of Clark nodes (`virasoro_two_level.tex`, former Proposition 2.3 (`gt:2.3`, removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)))
 
 `∫ f_K` is affine in `u₂`, and the Clark-Airy summation exhibits it as
 `∫ f_K = Σ_n w_n (u₂ - z_n)` with positive weights `w_n` supported on `n = 2` and `n > K`.  Hence

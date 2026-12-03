@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.Upper.Rigidity.Families
 
 For a measure `ν` carried by the zeros `a_i` of `Ai`, `x_i = ν{a_i} Ai'(a_i)²`
 (`atomWeight`).  The basic inequality `(I)` for an atomic `ν` reads `Σ_i x_i Π_i ≤ V` for every
-design (`AtomicIneq`, `sr:e2`).  This module proves, for sequences:
+design (`AtomicIneq`, `sr:WR`).  This module proves, for sequences:
 
 * `upper_weight` (Step 5): `x_n ≤ 1` from designs with all `Π_m ≥ 0`, `Π_n ≥ ω`, small rest;
 * `lower_weight` (Step 6): `x_i ≥ 1` for `i < f` from designs with omitted sites.

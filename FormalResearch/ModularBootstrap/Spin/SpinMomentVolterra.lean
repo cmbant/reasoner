@@ -12,7 +12,7 @@ Formalises the weight-5 homogeneous reduction and exact pairing of
 * `spinVolterraDens`, `spinVolterraAdjoint`: Volterra operator `(K ν₀)(dt) = ½ (∫_{r ≤ t} (3r - t) dν₀(r)) dt`
   and its adjoint `(K* g)(r) = ∫_r^∞ ((3r - t)/2) g(t) dt`.
 * `spinVacuumD`, `spinVacB`, `spinVacHC`: weight-`w` vacuum kernel `D_w(α, t) = 2π K_w(α, t)`,
-  `B_C(t)` (`sd:spinmoment-B`), and `H_C(t) = B_C(t) - 2 D_{5,1}(t)` (`sd:spinmoment-HC`).
+  `B_C(t)` (former `sd:spinmoment-B`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`), and `H_C(t) = B_C(t) - 2 D_{5,1}(t)` (former `sd:spinmoment-HC`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`).
 * `spinVacB_eq_integral` & `spinVacHC_abs_le`: integral representation of `B_C` against
   `φ(α) = -(K ν_v)(-α)` on `[a - 2, a]`, giving the uniform pointwise bound
   `|H_C(t)| ≤ (2 a + 4) D_5(a, t)` (`sd:spinmoment-source`) for all `a ≥ 2, t ≥ 0`.
@@ -308,13 +308,13 @@ lemma hasDerivAt_spinVacuumD_alpha {w : ℕ} (hw : 1 ≤ w) (α t : ℝ) :
   rw [hsum2, show (w + 1 - 1) = (w - 1) + 1 by omega, pow_succ]
   ring
 
-/-- Vacuum Volterra kernel `B_C(t)` (`sd:spinmoment-B`). -/
+/-- Vacuum Volterra kernel `B_C(t)` (former `sd:spinmoment-B`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`). -/
 noncomputable def spinVacB (a t : ℝ) : ℝ :=
   (spinVacuumD 3 a t - 2 * spinVacuumD 3 (a - 1) t + spinVacuumD 3 (a - 2) t) / (8 * π ^ 2) +
     (a * spinVacuumD 4 a t - 2 * (a - 1) * spinVacuumD 4 (a - 1) t +
       (a - 2) * spinVacuumD 4 (a - 2) t) / (2 * π)
 
-/-- Full vacuum source `H_C(t) = B_C(t) - 2 D_{5,1}(t)` (`sd:spinmoment-HC`). -/
+/-- Full vacuum source `H_C(t) = B_C(t) - 2 D_{5,1}(t)` (former `sd:spinmoment-HC`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`). -/
 noncomputable def spinVacHC (a t : ℝ) : ℝ :=
   spinVacB a t - 2 * spinVacuumD 5 (a - 1) t
 

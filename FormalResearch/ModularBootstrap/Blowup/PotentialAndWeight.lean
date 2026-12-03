@@ -7,7 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Bessel
 # Blow-up of the potential and complex weight: Lemmas T2 and T3 (`blowup_limit.tex`)
 
 Formalizes **Lemma T2** (blow-up of the strip harmonic majorant `U + Re L` at the fold tip)
-and **Lemma T3** (complex-argument Bessel `I_0` asymptotic for `V(c' b^2 / 3)` and `W(b)`)
+and **Lemma B(c)** (complex-argument Bessel `I_0` asymptotic for `V(c' b^2 / 3)` and `W(b)`)
 from `CFT/modular_bootstrap/paper/blowup_limit.tex`:
 
 * `ofReal_mul_cpow`: `(a : ℂ) * z ^ w` identity `((a : ℂ) * z) ^ w = (a : ℂ) ^ w * z ^ w`
@@ -22,7 +22,7 @@ from `CFT/modular_bootstrap/paper/blowup_limit.tex`:
   `V_C_entire` and `W_C_entire` proved unconditionally.
 * `BesselI0Asymptotic`: classical Hankel/Laplace large-argument asymptotic for `I_0(z)` in the
   sector `Re z ≥ 2, |Im z| ≤ Re z` (with `besselI0Asymptotic_nonvacuous`), not proved here.
-* `lemma_T3`, `lemma_T3_W_bound`: **Lemma T3** for `V_C(c' b^2 / 3)` and `W_C c' b`.
+* `lemma_T3`, `lemma_T3_W_bound`: **Lemma B(c)** for `V_C(c' b^2 / 3)` and `W_C c' b`.
 -/
 
 @[expose] public section
@@ -204,7 +204,7 @@ theorem lemma_T2 (pg : LemmaGPotentialInput) :
     _ = C_T2 * ε * (‖ζ‖ ^ (3 / 2 : ℝ) * ‖ζ‖) := by dsimp [C_T2]; ring
     _ = C_T2 * ε * ‖ζ‖ ^ (5 / 2 : ℝ) := by rw [hrpow_52]
 
-/-! ### Section 2: Entire Bessel weight `K_α`, `V`, `W`, `I_0`, and Lemma T3 -/
+/-! ### Section 2: Entire Bessel weight `K_α`, `V`, `W`, `I_0`, and Lemma B(c) -/
 
 /-- Entire kernel `K_α(t) = I_0(4π √(α t)) = ₀F₁(1; 4π^2 α t)`. -/
 noncomputable def KalphaC (α t : ℂ) : ℂ :=
@@ -269,7 +269,7 @@ lemma KalphaC_eq_besselI0C {α c' : ℝ} (hα : 0 ≤ α) (hc' : 0 ≤ c') (b : 
   push_cast
   ring
 
-/-- Classical large-argument Hankel/Laplace asymptotic for `I_0(z)` (`blowup_limit.tex`, Lemma `bl:T3`
+/-- Classical large-argument Hankel/Laplace asymptotic for `I_0(z)` (`lower_o1_two_edge.tex`, Lemma `vlo:Bessel`(c)
 and `lower_o1_two_edge.tex`, Lemma B(c)): uniformly for `Re z ≥ 2` and `|Im z| ≤ Re z`,
 `I_0(z) = as(z) (1 + O(1/|z|))`. Not proved here because Laplace's method / steepest descent
 for Bessel integrals is a classical analytic input lacking in Mathlib. -/
@@ -361,7 +361,7 @@ private lemma norm_exp_sub_one_le_of_re_nonpos {w : ℂ} (hw : w.re ≤ 0) :
       _ = 2 := by norm_num
       _ ≤ 2 * ‖w‖ := by linarith
 
-/-- **Lemma T3** (`blowup_limit.tex`, Lemma `bl:T3`, first display): uniform complex asymptotic
+/-- **Lemma B(c)** (`lower_o1_two_edge.tex`, Lemma `vlo:Bessel`(c), first display): uniform complex asymptotic
 for `V(c' b^2 / 3)` on `|b - ξ_*| ≤ 0.1`, `c' ≥ 39`, proved from `BesselI0Asymptotic`. -/
 theorem lemma_T3 (hI0 : BesselI0Asymptotic) :
     ∃ C_V : ℝ, 0 ≤ C_V ∧
@@ -704,7 +704,7 @@ theorem lemma_T3 (hI0 : BesselI0Asymptotic) :
           add_le_add (add_le_add herr0 (mul_le_mul_of_nonneg_left herr1 (by norm_num))) herr2
       _ = C_V / c' := by dsimp [C_V]; ring
 
-/-- **Lemma T3 (rescaled weight)** (`blowup_limit.tex`, Lemma `bl:T3`, second display):
+/-- **Lemma B(c) (rescaled weight)** (`lower_o1_two_edge.tex`, Lemma `vlo:Bessel`(c), second display):
 for `c' ≥ 39` and `ε |ζ| ≤ ρ₃`,
 `W_C c' (bScale c' ζ) = κ_c e^{c' L(b)} (1 + O(ε (1 + |ζ|) + 1/c'))`. -/
 theorem lemma_T3_W_bound (hI0 : BesselI0Asymptotic) :

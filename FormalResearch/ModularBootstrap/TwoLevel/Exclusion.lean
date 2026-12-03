@@ -10,7 +10,7 @@ Notation: `t_i = ξ̄ c' + A_i c'^{1/3}` (`levelTime`), `a = c'/12`, `A₂* = A2
 
 **Inputs.**
 * `TwoSimpleZeroTransfer prob` (`ut:T2`, named hypothesis, `TwoLevel.TwoZeroTransfer`);
-* Proposition 2.3 (`gt:2.3`), proved in `TwoLevel.WindowOptimum*`: `u₂*(K) < z₂`, `u₂*(K) → z₂`, with `∫ f_K` affine
+* former Proposition 2.3 (`gt:2.3`, removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)), proved in `TwoLevel.WindowOptimum*`: `u₂*(K) < z₂`, `u₂*(K) → z₂`, with `∫ f_K` affine
   and increasing in `u₂`;
 * Lemma FW-X (1) (`not_feasible_of_crossingMeasure`, unconditional);
 * `TwoZeroNegativeVacuum` (named hypothesis, the window algebra of Step 1 of the proof of `gt:2.5`): for a
@@ -42,7 +42,7 @@ open FormalResearch.ModularBootstrap.Crossing FormalResearch.ModularBootstrap.Du
 open FormalResearch.ModularBootstrap.FixedWeight FormalResearch.ModularBootstrap.Upper.Rigidity
 
 /-- **Hypothesis (not formalised): the window algebra of Step 1 of the proof of `gt:2.5`.**  If `∫ f_K < 0` at the
-second zero `u₂` (with `f_K` of `gt:2.3` at the Clark angle `α`), then some admissible two-simple-zero design with
+second zero `u₂` (with `f_K` of former `gt:2.3` (removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)) at the Clark angle `α`), then some admissible two-simple-zero design with
 second zero `q = u₂` and first zero `p < z₁(α)` has `∫ W_𝔇 < 0`.  In the TeX: `V_𝔇 → ∫ f_K` as `η_* → 0`,
 `N → ∞`, `u₁' → z₁`, with `V_𝔇 ≤ ½ ∫ f_K` for a fixed small `z₁ - u₁'`. -/
 def TwoZeroNegativeVacuum : Prop :=

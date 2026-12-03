@@ -12,7 +12,7 @@ public import FormalResearch.ModularBootstrap.Upper.Ramped.LangerTauSpec
 Formalises the Cardy ratios and vacuum-source limit in
 `CFT/modular_bootstrap/paper/spinning_airy_moment_proof.tex` (`sd:spinmoment-proof-sec`):
 
-* **Section 1 (`sd:spinmoment-Cardy`)**: uniform Cardy asymptotics of `spinVacuumD`, `spinVacHC`,
+* **Section 1 (former `sd:spinmoment-Cardy`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`)**: uniform Cardy asymptotics of `spinVacuumD`, `spinVacHC`,
   and the ratios `spinVacHC / (2π c virasoroProblem.cardyV) → x³/(3π)`,
   `kernelK 5 / virasoroProblem.cardyV`, and `kernelK 5(a, t) / kernelK 5(a, t + z) → e^{-π z / ξ_*}`.
 * **Section 2 (`sd:spinmoment-ref-limit`)**: left-lobe exponential bound (`0 ≤ x ≤ ξ_*/2` via
@@ -44,7 +44,7 @@ open FormalResearch.ModularBootstrap.Upper.Assembly
 open FormalResearch.ModularBootstrap.Upper.Rigidity
 open FormalResearch.ModularBootstrap.WeightAxioms
 
-/-! ### Section 1: Cardy asymptotics (`sd:spinmoment-Cardy`) -/
+/-! ### Section 1: Cardy asymptotics (former `sd:spinmoment-Cardy`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`) -/
 
 private def zeroShiftProb (w : ℕ) (hw : 1 ≤ w) : FixedWeightProblem where
   w := w
@@ -215,7 +215,7 @@ private lemma spinVacuumD4_diff_le {r C c' x X : ℝ} (hcpos : 0 < c')
   rw [hid] at hmul
   exact hmul.trans (mul_le_mul_of_nonneg_right hX3 hCc_nn)
 
-/-- Asymptotic `(sd:spinmoment-Cardy)`: uniformly for `x ∈ [x₀, X]` (`0 < x₀`),
+/-- Asymptotic (former `sd:spinmoment-Cardy`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`): uniformly for `x ∈ [x₀, X]` (`0 < x₀`),
 `H_C(c' x²/3) / (2π c' V_vir(c'/12, c' x²/3)) → x³/(3π)` with rate `O_X(1/c')`. -/
 theorem spinVacHC_div_cardy_bound {x₀ X : ℝ} (hx₀ : 0 < x₀) (hX : x₀ ≤ X) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ c' in atTop, ∀ x ∈ Icc x₀ X,

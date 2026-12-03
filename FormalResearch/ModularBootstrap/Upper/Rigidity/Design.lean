@@ -19,7 +19,7 @@ site `uF = u_f`, `W ≥ 0` on `u ≤ u_f` (`W_𝔇 > 0` on `u < u_f`), and the A
 constant `C_*^{(f)} > 0` is divided out; this changes none of the inequalities),
 
 * `integrable_mu`, `integrable_vol`, `crossing`: `Ψ_j ∈ L¹(μ_j) ∩ L¹(du)` and
-  `∫ Ψ_j dμ_j = ∫ Ψ_j du` (`(P1)` with Proposition `sr:P1`);
+  `∫ Ψ_j dμ_j = ∫ Ψ_j du` (`(P1)` with Sum rule `sr:P1`);
 * `nonneg`, `theta_tendsto`: `(P2)`, `Ψ_j ≥ 0` on `u ≤ θ_j := u(t_f + 1)`, and `θ_j → u_f`
   (`u(t_f) = u_f + O(c'^{-1/3})`, `J ≍ c'^{1/3}`);
 * `window_limit`: `(P3)`, `Ψ_j → W_𝔇` locally uniformly on `ℝ`;

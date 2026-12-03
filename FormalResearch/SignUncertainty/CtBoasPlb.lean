@@ -7,7 +7,7 @@ public import FormalResearch.SignUncertainty.CtBoasStrip
 /-!
 # `ct:boas` Step 4: the choice of `σ` and the abstract `ct:fejer`
 
-Source: `CFT/sign_uncertainty/paper/constant_terms_lower.tex`, `ct:boas` Step 4 (the display for `σ`, `ct:csigma-lb`) and
+Source: `CFT/sign_uncertainty/paper/constant_terms_lower.tex`, `ct:boas` Step 4 (the display for `σ`, `ct:boas` (former `ct:csigma-lb`, removed in QIprojects `546682525`)) and
 `ct:fejer`.  With `Δ_{3/2} = m(3τ₀/2) - m(τ₀)`, `L₀ = m(τ₀)`, `N² = W²c²τ₀²` and
 
 `σ = min(Δ_{3/2}/(4cW²), N'²/(1200 c L₀), τ₀/40, 1/4)` (`N'² ≤ 9N²` is the block-wide `N_j²`),
@@ -72,7 +72,7 @@ theorem hankelEdgeM_lower {t : ℝ} (ht : 0 < t) : (3 / 20) * min (t ^ 2) 1 ≤ 
       (Set.mem_Ici.2 ht.le) h.le
     linarith
 
-/-- The choice of `σ` of Step 4 and its properties (`ct:csigma-lb` and the smallness of `Q`). -/
+/-- The choice of `σ` of Step 4 and its properties (`ct:boas` (former `ct:csigma-lb`, removed in QIprojects `546682525`) and the smallness of `Q`). -/
 theorem sigma_choice_props {c W τ0 Np2 : ℝ} (hc : 1 < c) (hW : 0 < W) (hτ0 : 0 < τ0) (hNp : 0 < Np2)
     (hNp9 : Np2 ≤ 9 * (W ^ 2 * c ^ 2 * τ0 ^ 2))
     (hR1 : 40 * Real.log c ≤ (hankelEdgeM (3 * τ0 / 2) - hankelEdgeM τ0) ^ 2 / (4 * W ^ 2))

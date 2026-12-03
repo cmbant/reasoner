@@ -10,7 +10,7 @@ public import FormalResearch.ModularBootstrap.Upper.Rigidity.SigmaZero
   `W_𝔅 > 0` on the whole support).
 * `vagueLimit_supp`: a vague limit lives on `u ≤ a₁` ((Gap)).
 * `concentration` (Step 3): a vague limit is carried by the Airy zeros `{a_n}`.
-* `atomic_inequality` (Step 4, `sr:e2`): for a vague limit carried by `{a_n}` and every design test,
+* `atomic_inequality` (Step 4, `sr:WR`): for a vague limit carried by `{a_n}` and every design test,
   `Σ_n x_n Π_n ≤ V_𝔇`.
 -/
 

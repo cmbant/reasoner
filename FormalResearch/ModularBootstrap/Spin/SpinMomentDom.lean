@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinMomentMid
 # Mid-band domination for `SPIN-M`
 
 Source: `CFT/modular_bootstrap/paper/spinning_airy_moment_proof.tex`
-(`sd:spinmoment-combbounds`, `sd:spinmoment-window-pair`).
+(`sd:spinmoment-combbounds`, `sd:spinmoment-proof-sec` (former `sd:spinmoment-window-pair`, removed in QIprojects `81e757d68`)).
 
 * `spinMoment_mid_band_dom`: on `x ∈ [xiStar + λ Σ₀, xiStar + 1]`,
   `0 < g₁(c' x²/3)` and `|K^* g₅(c' x²/3)| ≤ C_mid c' g₁(c' x²/3)` where
@@ -871,7 +871,7 @@ private lemma virasoro_bumpG_mid_lower :
       _ ≤ 1 / 40 * levComb c' 1 x := by gcongr
       _ ≤ bumpG virasoroProblem d1 1 (1 / 4) (designSigma1 0) c' (c' * x ^ 2 / 3) := by linarith
 
-/-- **`sd:spinmoment-window-pair`** (mid-band domination): on `[xiStar + λ Σ₀, xiStar + 1]`,
+/-- **`sd:spinmoment-proof-sec` (former `sd:spinmoment-window-pair`, removed in QIprojects `81e757d68`)** (mid-band domination): on `[xiStar + λ Σ₀, xiStar + 1]`,
 `0 < g₁(c' x²/3)` and `|K^* g₅(c' x²/3)| ≤ C_mid c' g₁(c' x²/3)`. -/
 theorem spinMoment_mid_band_dom (N : ℕ) (hN : 1 ≤ N) {η : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1 / 4)
     (σs : ℕ → ℝ) :

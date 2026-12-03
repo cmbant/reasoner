@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.Upper.Rigidity.Concentration
 
 For a vague limit `ν` carried by the Airy zeros, `x_i = ν{a_i} Ai'(a_i)²` (`atomWeight`):
 
-* `atomic_inequality` (Step 4, `sr:e2`): `Σ_i x_i Π_i ≤ V_𝔇` for every design test;
+* `atomic_inequality` (Step 4, `sr:WR`): `Σ_i x_i Π_i ≤ V_𝔇` for every design test;
 * `atomWeight_zero_ge` (Step 5, first half): `x_1 ≥ 1` from `Σ₀(b)` (`sigma_zero_b_eventually`);
 * `atomWeight_le_one` (Step 5): `x_n ≤ 1` for all `n`;
 * `atomWeight_eq_one` (Step 6): `x_n = 1` for all `n` (omitted-site designs).
@@ -22,7 +22,7 @@ namespace FormalResearch.ModularBootstrap.Upper.Rigidity
 
 open FormalResearch.Special
 
-/-- **Step 4** (`sr:e2`): `Σ_n x_n Π_n ≤ V_𝔇` for a vague limit carried by `{a_n}`. -/
+/-- **Step 4** (`sr:WR`): `Σ_n x_n Π_n ≤ V_𝔇` for a vague limit carried by `{a_n}`. -/
 theorem atomic_inequality (S : SpectralData) (hbd : LocallyBounded S.μ) {𝒰 : Ultrafilter ℕ}
     (h𝒰 : (𝒰 : Filter ℕ) ≤ atTop) {ν : Measure ℝ} [IsLocallyFiniteMeasure ν]
     (hν : IsVagueLimit 𝒰 S.μ ν) (hconc : ν (Set.range airyNode)ᶜ = 0) {D : Window}

@@ -11,7 +11,7 @@ public import FormalResearch.ModularBootstrap.Upper.Rigidity.Compactness
   `∫ χ G x dν ≤ V_A + V_B ≤ (2 + d/g) E_k → 0`, while `G_k x ≥ (1/2) Ai²/(a₁ - u)` on a compact `K`
   below `a₁` for `k` large.
 * `atomic_inequality` (Step 4): for `ν` carried by the zeros, `Σ_n x_n Π_n ≤ V_𝔇` for every design
-  test (`sr:e2`).
+  test (`sr:WR`).
 -/
 
 @[expose] public section

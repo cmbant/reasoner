@@ -9,7 +9,7 @@ Source: `CFT/sign_uncertainty/paper/general_theorems.tex` (PR 240, commit `c3d8c
 
 * **Proposition 7.9b (`gt:7.9b`):** Explicit odd Laguerre mode `oddLaguerreMode`,
   `active_origin_constraint`, and constrained/unconstrained infimum equality for `T_c^{-1} > c / (4π)`.
-* **Theorem 7.9c (`gt:7.9c`):** `integral_linear_exp_tail_lower`, the `C¹` profile-convergence
+* **Theorem 7.9c (`gt:7.9c` (removed in QIprojects `d7cd63198`; superseded by `thm:ct-upper`)):** `integral_linear_exp_tail_lower`, the `C¹` profile-convergence
   reduction (`SignSeparationPackage.langer_approx`, derived from `c1_profile`; no Langer chart),
   `sign_separation_limsup` (`limsup (T_c^{+1} - T_c^{-1}) ≤ -2 / π²`), integer
   `A_+(d) - A_-(d)` and `κ_{+1} - κ_{-1}` corollaries, plus `langerProfileFamily_nonvacuous`.
@@ -249,7 +249,7 @@ theorem constrained_threshold_eq_unconstrained {c : ℝ} (hc : 0 < c) {K : Hanke
     exact csInf_le ⟨0, fun _ ⟨_, hf', _⟩ => (feasible_threshold_pos hc hf').le⟩ ⟨_, hfeas, h0⟩
   exact le_antisymm hge hle
 
-/-! ### Section 5: Separation of Bounded Remainders (`gt:7.9c`, Theorem 7.9c) -/
+/-! ### Section 5: Separation of Bounded Remainders (`gt:7.9c` (removed in QIprojects `d7cd63198`; superseded by `thm:ct-upper`), Theorem 7.9c) -/
 
 /-- Exact exponential tail integral: for `b > 0` and any `h : ℝ`,
 `∫ y in Ioi (-h), y * exp(-b (y + h)) dy = b^{-2} - h b^{-1}`, which is bounded below by
@@ -543,7 +543,7 @@ theorem tendsto_rpow_ratio_exp {T : ℝ → ℝ}
   rw [hexp_lhs]
   exact ⟨hAc_pos, hTy_pos, hdiff_rpow.trans harg_diff⟩
 
-/-- Core Langer + exponential-tail positivity lemma (`gt:7.9c`): if `f` is continuous and integrable
+/-- Core Langer + exponential-tail positivity lemma (`gt:7.9c` (removed in QIprojects `d7cd63198`; superseded by `thm:ct-upper`)): if `f` is continuous and integrable
 against `s^{c/2 - 1}` on `(0, ∞)`, `f ≥ 0` on `[T, ∞)`, `f (T + y) * ρ₀(c, T + y)` is uniformly
 approximated by a `C¹` curve `Q` with `Q'/K_c ∈ [1 - ηp, 1 + ηp]` on `[-δ, M]`, and the Mellin
 weight `((T + y) / (T - h))^{-c/2}` is uniformly within `ηw` of `exp(-(π²/2)(y + h))`, then
@@ -839,13 +839,13 @@ private lemma langer_intertwiner_pos_near_thresh
   simp only [hΔ, ↓reduceIte]
   exact mul_nonneg (Real.rpow_nonneg hΔ.le _) hIoi_nn
 
-/-- Analytic package of hypotheses for Theorem 7.9c (`gt:7.9c`): a family of Hankel kernels
+/-- Analytic package of hypotheses for Theorem 7.9c (`gt:7.9c` (removed in QIprojects `d7cd63198`; superseded by `thm:ct-upper`)): a family of Hankel kernels
 `K c` (`c ≥ c₀`) having `(-1)`-feasible eigenfunctions whose one-level thresholds have the Airy
 order `T_c^{-1} = c/π² + (|a₁|/β₁) c^{1/3} + o(c^{1/3})` (`gt:7.5` lower bound with the one-level
 `O.9'`), and whose near-optimal `(-1)`-feasible eigenfunctions have window profiles
 `Ψ_{f,c}/M[f]` converging to the normalised Airy extremal `G_Ai/‖G_Ai‖₁` locally uniformly together
 with the first derivative (`gt:7.5`, identification of the limit, and `lem:radial-compactness`, whose
-`C¹` clause is the content of this field). The Langer chart is not used (`gt:7.9c` no longer needs it).
+`C¹` clause is the content of this field). The Langer chart is not used (`gt:7.9c` (removed in QIprojects `d7cd63198`; superseded by `thm:ct-upper`) no longer needs it).
 
 Content of the fields: see `Headlines.lean` and `SignSeparationLimsup.lean` (`radial_rigidity_lower` and `radial_profile_c1` are theorems
 there, from `radial_compactness`; `hb_thresholds_upper` is the one open input). -/

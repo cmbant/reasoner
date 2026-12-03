@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.Crossing.MehlerOddMoment
 # Crossing measures at a gap: Proposition D1 and complementary slackness
 
 Source: `CFT/modular_bootstrap/paper/dual_spectrum.tex` (Proposition D1, `ds:D1`) and
-`spectral_rigidity.tex` (Propositions 1 and 2, `sr:P1`, `sr:P2`), in measure-theoretic form.
+`spectral_rigidity.tex` (Sum rules (1) and (2), `sr:P1`, `sr:P2`), in measure-theoretic form.
 
 A *crossing measure at gap `τ > 0`* is a positive measure `ν` on `[τ, ∞)` with finite Laplace
 transform at every positive argument (Z1) and `∫ Ξ_β d(ν - ρ_C dt) = 0` for every `β > 0` (Z2).
@@ -50,7 +50,7 @@ lemma restrict_Ici_eq_self {prob : FixedWeightProblem} {a : ℝ}
   rw [ae_iff, show {a : ℝ | a ∉ Ici 0} = Iio 0 by ext t; simp]
   exact meas.supp_nonneg
 
-/-- **Complementary slackness** (`spectral_rigidity.tex`, Proposition 2, `sr:P2`, measure form).
+/-- **Complementary slackness** (`spectral_rigidity.tex`, Sum rule (2), `sr:P2`, measure form).
 Let `ν` be a crossing measure at gap `τ > 0` and `g ∈ \overline{\mathcal A}` with `g ≥ 0` on
 `[τ, ∞)`. Then `g` is `ν`-integrable and `0 ≤ ∫ g dν ≤ -g_vac`. In particular, if `g_vac ≥ 0`
 (`g` weakly feasible with `t₁(g) ≤ τ`), then `g_vac = 0` and `g = 0` `ν`-almost everywhere
@@ -75,7 +75,7 @@ theorem proposition_P2 (prob : FixedWeightProblem)
   have := (integral_eq_zero_iff_of_nonneg_ae hae hint).1 hzero
   exact this
 
-/-- **Spectral sum rule** (`spectral_rigidity.tex`, Proposition 1, `sr:P1`, measure form, before
+/-- **Spectral sum rule** (`spectral_rigidity.tex`, Sum rule (1), `sr:P1`, measure form, before
 the change of variables `u = u(t)` to the Airy window): for a crossing measure `ν` and
 `g ∈ \overline{\mathcal A}` with `|g(t)| ≤ C (1+t)^{-q} e^{-4π √(a t)}`, `q > (w+1)/2`,
 `g` is `ν`-integrable and `g_vac + ∫ g dν = 0`. (This is `lemma_fwX_equality_unconditional`.) -/

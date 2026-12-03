@@ -20,11 +20,11 @@ range of the chart).
   `integral_image_eq_integral_abs_deriv_smul`), with integrability `integrable_psiAiry_iff`;
 * `integral_spectralMeasure_psiAiry`, `integrable_spectralMeasure_psiAiry_iff`: for `ν{0} = 0`,
   `∫ Ψ_g dμ_S = (2π)^{-1} ∫ g dν` (this is the identity `d_n g(t_n) = 2π [d_n/(2πVJ)] Ψ_g(u(t_n))`);
-* **Proposition 1** (`sr:P1`, `spectral_poisson_summation`): for `g ∈ Ā_w` (`TestClass`) with
+* **Sum rule (1)** (`sr:P1`, `spectral_poisson_summation`): for `g ∈ Ā_w` (`TestClass`) with
   `|g(t)| ≤ C (1+t)^{-q} e^{-4π√(a t)}`, `q > (w+1)/2` (`q > 1` at `w = 1`), `Ψ_g` is
   `μ_S`-integrable and `∫ Ψ_g dμ_S = ∫ Ψ_g du = -g_vac / (2π)`; for comb decay
   `|g| ≤ C e^{-4π√(a t) - π√(3t/c)}` (`spectral_poisson_summation_comb`);
-* **Proposition 2** (`sr:P2`, `spectral_complementary_slackness`): `g ≥ 0` on `[τ, ∞)` gives
+* **Sum rule (2)** (`sr:P2`, `spectral_complementary_slackness`): `g ≥ 0` on `[τ, ∞)` gives
   `0 ≤ ∫ Ψ_g dμ_S ≤ ∫ Ψ_g du` and `Ψ_g = 0` `μ_S`-a.e. when `g_vac ≥ 0`.
 
 Normalisations: `u`, `J`, `V = cardyV`, `ρ_C = 2π V` and `g_vac = -2π ∫ g V` are exactly those of the
@@ -413,7 +413,7 @@ lemma integrable_psiAiry_of_testClass (prob : FixedWeightProblem) {c : ℝ} (hc 
   · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (prob.cardyV_nonneg ha (mem_Ioi.1 ht).le)]
 
-/-- **Proposition 1** (`sr:P1`, spectral Poisson summation).  Let `ν` be a crossing measure with no
+/-- **Sum rule (1)** (`sr:P1`, spectral Poisson summation).  Let `ν` be a crossing measure with no
 atom at `0` (no light primaries) and `g ∈ Ā_w` with `|g(t)| ≤ C (1+t)^{-q} e^{-4π√(a t)}`,
 `q > (w+1)/2` (`q > 1` at `w = 1`), `a = c/12`.  Then `∫ |Ψ_g| dμ_S < ∞` (`Integrable`) and
 `∫ Ψ_g dμ_S = ∫ Ψ_g du = -g_vac/(2π)`.  Source: `spectral_rigidity.tex`, §1 (via
@@ -437,7 +437,7 @@ theorem spectral_poisson_summation (prob : FixedWeightProblem) {c : ℝ} (hc : 0
   congr 1
   linarith
 
-/-- **Proposition 1 for combs** (`sr:P1` with the decay of item (P1) of Property (P)): the
+/-- **Sum rule (1) for combs** (`sr:P1` with the decay of item (P1) of Property (P)): the
 hypothesis is `|g(t)| ≤ C e^{-4π√(a t) - π√(3t/c)}`, i.e. `C e^{-c L(x) - π x}`. -/
 theorem spectral_poisson_summation_comb (prob : FixedWeightProblem) {c : ℝ} (hc : 0 < c)
     (ha : prob.totalShift ≤ c / 12) (meas : AdmissibleCrossingMeasure prob (c / 12))
@@ -494,7 +494,7 @@ lemma nu_zero_eq_zero {prob : FixedWeightProblem} {a : ℝ} {meas : AdmissibleCr
     {τ : ℝ} (hτ : 0 < τ) (hgap : IsAtGap meas τ) : meas.ν {0} = 0 :=
   measure_mono_null (fun t (ht : t = 0) => by simp [ht, hτ]) hgap
 
-/-- **Proposition 2** (`sr:P2`, complementary slackness) for `μ_S` of a measure at gap `τ > 0`:
+/-- **Sum rule (2)** (`sr:P2`, complementary slackness) for `μ_S` of a measure at gap `τ > 0`:
 `g ≥ 0` on `[τ, ∞)` gives `Ψ_g ∈ L¹(μ_S)` and `0 ≤ ∫ Ψ_g dμ_S ≤ ∫ Ψ_g du = -g_vac/(2π)`; if
 `g_vac ≥ 0` then `Ψ_g = 0` `μ_S`-almost everywhere. -/
 theorem spectral_complementary_slackness (prob : FixedWeightProblem) {c : ℝ} (hc : 0 < c)

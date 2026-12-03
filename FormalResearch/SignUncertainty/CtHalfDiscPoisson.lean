@@ -6,7 +6,7 @@ public import FormalResearch.Complex.HalfDiscPoisson
 /-!
 # `ct:dyadic` Part (2): the explicit half-disc Poisson kernel and its bounds
 
-Source: `CFT/sign_uncertainty/paper/constant_terms_lower.tex`, `ct:dyadic` Part (2), equations `ct:Pdiam`, `ct:Parc`.
+Source: `CFT/sign_uncertainty/paper/constant_terms_lower.tex`, `ct:dyadic` Part (2), equations `ct:dyadic` (former `ct:Pdiam`, removed in QIprojects `546682525`), `ct:dyadic` (former `ct:Parc`, removed in QIprojects `546682525`).
 **Proved** (kernel algebra only).  With `A > 0`, `z ∈ D_+ = {|z| < A, Im z > 0}`, `y = Im z`:
 
 * `pDiam A z t = (y/π)(A²-|z|²)(A²-t²) / (|z-t|²|A²-tz|²)` (the density on the diameter, `|t| < A`);
@@ -171,7 +171,7 @@ lemma pArc_eq_hdArc (A : ℝ) (z : ℂ) (θ : ℝ) : pArc A z θ = FormalResearc
 
 /-- **`ct:dyadic` Part (2), the Poisson representation on `D_+`** (`G` continuous on `closure D_+`, holomorphic in `D_+`):
 `G(z) = ∫_{-A}^{A} P(z,t) G(t) dt + ∫_0^π (A P)(z,θ) G(A e^{iθ}) dθ` with the kernels `pDiam`, `pArc`
-(`ct:Pdiam`, `ct:Parc`). -/
+(`ct:dyadic` (former `ct:Pdiam`, removed in QIprojects `546682525`), `ct:dyadic` (former `ct:Parc`, removed in QIprojects `546682525`)). -/
 theorem ct_halfDisc_poisson {A : ℝ} (hA : 0 < A) {G : ℂ → ℂ} {z : ℂ}
     (hz : z ∈ FormalResearch.HalfDiscCauchy.openHalfDisc A)
     (hc : ContinuousOn G (FormalResearch.HalfDiscCauchy.closedHalfDisc A))

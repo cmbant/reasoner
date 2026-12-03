@@ -2239,9 +2239,9 @@ Formalization of modular bootstrap Airy-scale lower bounds and spectral rigidity
   `Σ₀`, `Σ` for `ν_*(c_j)` (`spectral_rigidity.tex` §1).  The inverse Airy chart `tAiry`, the window
   test function `psiAiry` (`Ψ_g = g V J`) with `∫ Ψ_g du = ∫₀^∞ g V dt` (`integral_psiAiry`), the
   spectral measure `spectralMeasure` of an `AdmissibleCrossingMeasure` (`μ_S = u_*(ν/(2πVJ))`; discrete
-  form `spectralMeasure_sum_dirac`), **Proposition `sr:P1`** (`spectral_poisson_summation`,
+  form `spectralMeasure_sum_dirac`), **Sum rule `sr:P1`** (`spectral_poisson_summation`,
   `spectral_poisson_summation_comb`: `Ψ_g ∈ L¹(μ_S)`, `∫ Ψ_g dμ_S = ∫ Ψ_g du = -g_vac/(2π)`) and
-  **Proposition `sr:P2`** (`spectral_complementary_slackness`), local finiteness and support of `μ_S`
+  **Sum rule `sr:P2`** (`spectral_complementary_slackness`), local finiteness and support of `μ_S`
   at a positive gap; `CrossingSequence` (with `spectralData` an instance of `SpectralData` under
   (Gap)), (Gap) from the lower bound alone (`gapCondition_of_lowerBound`; via `corollary_E1_littleO`:
   `gapCondition_of_littleO`), the extremal measures `ν_*(c_j)` as a crossing sequence
@@ -2599,7 +2599,7 @@ Formalization of modular bootstrap Airy-scale lower bounds and spectral rigidity
   `A₂ < A_2^*(A₁)`, for all large `c'` there is a crossing measure supported on `{t₁} ∪ [t₂, ∞)` with `ν({t₁}) > 0`,
   `w_* ∈ L¹(ν)`, `∫ w_* dν ≤ C₀`.
 * `TwoLevel.WindowOptimumFunction`, `WindowOptimum`, `WindowOptimumNodes`, `WindowOptimumClark`, `WindowOptimumLimit`
-  (`virasoro_two_level.tex` Proposition 2.3 `gt:2.3`, qualitative part): the Airy window function `windowF`
+  (`virasoro_two_level.tex`, former Proposition 2.3 (`gt:2.3`, removed in QIprojects `49ce6464f`; its boundary is `gt:2.4`(a)), qualitative part): the Airy window function `windowF`
   (`windowF_hasSum`: Clark-Airy summation), the affine window integral and the weighted-mean formula `windowOptimum_eq`
   for `u₂*(K)`, **`windowOptimum_lt`** (`u₂*(K) < z₂`), the abstract tail bound `NodeHyp.term_bound`, its instance for Airy
   zeros and Clark nodes `exists_clark_nodeHyp`, **`tendsto_windowOptimum`** (`u₂*(K) → z₂`, with the rate

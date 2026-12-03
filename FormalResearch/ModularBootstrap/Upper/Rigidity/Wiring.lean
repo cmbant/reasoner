@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.FixedWeight.LittleOUpper
 # Spectral rigidity for crossing measures: wiring `μ_S` into `Theorem Σ₀`, `Theorem Σ`
 
 This module connects the dictionary `CrossingDictionary` (the spectral measure `μ_S` of a crossing
-measure and Proposition `sr:P1`) with the abstract measure-level rigidity theorems of
+measure and Sum rule `sr:P1`) with the abstract measure-level rigidity theorems of
 `Upper.Rigidity` (`SpectralData`, `theorem_sigma_zero_*`, `theorem_sigma`).
 
 * `CrossingSequence prob`: admissible crossing measures `ν_j` at `c_j → ∞` (`a_j = c_j / 12`) supported

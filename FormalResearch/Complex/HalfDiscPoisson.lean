@@ -14,7 +14,7 @@ Built on `halfDisc_cauchy`.  For `A > 0`, `z` in the open upper half-disc `D_+` 
 * `halfDisc_cauchy_formula`: `2πi G(z) = ∮_{∂D_+} G(ζ)/(ζ - z) dζ` (apply `halfDisc_cauchy` to `dslope G z`);
 * `halfDisc_poisson`: the Poisson representation
   `G(z) = ∫_{-A}^{A} hdDiam A z t · G(t) dt + ∫_0^π hdArc A z θ · G(A e^{iθ}) dθ`
-  with the explicit kernels of `ct:Pdiam`, `ct:Parc`, from the Cauchy formula at `z` and at the three image points
+  with the explicit kernels of `ct:dyadic` (former `ct:Pdiam`, removed in QIprojects `546682525`), `ct:dyadic` (former `ct:Parc`, removed in QIprojects `546682525`), from the Cauchy formula at `z` and at the three image points
   `z̄`, `A²/z̄`, `A²/z` outside `closure D_+` (where the Cauchy integral vanishes).
 
 Proved, unconditional.  Used by `ct:dyadic` Part (2) (P2a) and by Paper II FIVE-L.
@@ -262,12 +262,12 @@ theorem hdBoundary_cauchy_formula {A : ℝ} (hA : 0 < A) {G : ℂ → ℂ} {z : 
 
 /-! ### The explicit kernels and the image-point identity -/
 
-/-- Poisson density of `D_+` on the diameter (`ct:Pdiam`). -/
+/-- Poisson density of `D_+` on the diameter (`ct:dyadic` (former `ct:Pdiam`, removed in QIprojects `546682525`)). -/
 noncomputable def hdDiam (A : ℝ) (z : ℂ) (t : ℝ) : ℝ :=
   z.im / π * ((A ^ 2 - Complex.normSq z) * (A ^ 2 - t ^ 2)) /
     (Complex.normSq (z - t) * Complex.normSq (((A : ℂ) ^ 2) - t * z))
 
-/-- `A ·` Poisson density of `D_+` on the arc `A e^{iθ}` (`ct:Parc`). -/
+/-- `A ·` Poisson density of `D_+` on the arc `A e^{iθ}` (`ct:dyadic` (former `ct:Parc`, removed in QIprojects `546682525`)). -/
 noncomputable def hdArc (A : ℝ) (z : ℂ) (θ : ℝ) : ℝ :=
   2 / π * (A * z.im * (A ^ 2 - Complex.normSq z) * Real.sin θ) /
     (Complex.normSq (z - A * Complex.exp (θ * I)) * Complex.normSq (z - A * Complex.exp (-(θ : ℂ) * I)))
@@ -501,7 +501,7 @@ lemma bdcont_mul_inv_sub {A : ℝ} (hA : 0 < A) {G : ℂ → ℂ} (hc : Continuo
 /-- **Poisson representation on the upper half-disc.**  For `G` continuous on `closure D_+` and holomorphic in `D_+`
 (`D_+` of radius `A`), and `z ∈ D_+`:
 `G(z) = ∫_{-A}^{A} hdDiam A z t · G(t) dt + ∫_0^π hdArc A z θ · G(A e^{iθ}) dθ`
-(`hdDiam`, `hdArc` are `ct:Pdiam`, `ct:Parc`, the latter being `A` times the density in arclength). -/
+(`hdDiam`, `hdArc` are `ct:dyadic` (former `ct:Pdiam`, removed in QIprojects `546682525`), `ct:dyadic` (former `ct:Parc`, removed in QIprojects `546682525`), the latter being `A` times the density in arclength). -/
 theorem halfDisc_poisson {A : ℝ} (hA : 0 < A) {G : ℂ → ℂ} {z : ℂ} (hz : z ∈ openHalfDisc A)
     (hc : ContinuousOn G (closedHalfDisc A)) (hd : DifferentiableOn ℂ G (openHalfDisc A)) :
     G z = (∫ t in (-A)..A, (hdDiam A z t : ℂ) * G (t : ℂ)) +

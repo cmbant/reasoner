@@ -9,7 +9,7 @@ An *ideal window* is a continuous `G : ℝ → ℝ` that satisfies the **ideal i
 `IdealIneq ν B G q V`: `∫ cutoff_{A,B} · G dν ≤ V` for every `A ≤ q - 2` (the limit of the basic inequality
 `(I)` of `sr:Sigma`, `basic_inequality_of_support`, along design windows converging to `G`).
 
-* `atomic_ineq_of_ideal` (Step 4, `sr:e2`): if `ν` is carried by a node sequence `z_i`, `G ≥ 0` on `(-∞, q]` and
+* `atomic_ineq_of_ideal` (Step 4, `sr:WR`): if `ν` is carried by a node sequence `z_i`, `G ≥ 0` on `(-∞, q]` and
   `IdealIneq ν B G q V`, then `Σ_i G(z_i) ν{z_i} ≤ V` (summably);
 * `concentration_of_ideal` (Step 3): if ideal windows `G_K ≥ 0` have `V_K/ρ_K → 0` and `G_K ≥ m ρ_K` on a compact
   `K'` (eventually in `K`), then `ν(K') = 0`.

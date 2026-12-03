@@ -7,11 +7,11 @@ public import FormalResearch.ModularBootstrap.Spin.SpinDAssembly
 # Source limit and window-pairing upper bound for `SPIN-M`
 
 Source: `CFT/modular_bootstrap/paper/spinning_airy_moment_proof.tex`
-(`sd:spinmoment-volterra-limit`, `sd:spinmoment-window-pair`).
+(`sd:spinmoment-proof-sec` (former `sd:spinmoment-volterra-limit`, removed in QIprojects `81e757d68`), `sd:spinmoment-proof-sec` (former `sd:spinmoment-window-pair`, removed in QIprojects `81e757d68`)).
 
-* `spinMoment_volterra_source_tendsto` (`sd:spinmoment-volterra-limit`):
+* `spinMoment_volterra_source_tendsto` (former `sd:spinmoment-volterra-limit`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`):
   `(∫ K^* g₅ dν₀) / (π c' C_* FKc 1 1 c') → (ξ_*^3 / (3π)) V_D`.
-* `spinMoment_window_pair_limsup_le` (`sd:spinmoment-window-pair`):
+* `spinMoment_window_pair_limsup_le` (former `sd:spinmoment-window-pair`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`):
   `limsup_{j→∞} ∫ Ψ₅ dη_j ≤ v_* V_D`, where `v_* = 2 ξ_*^3 / (3π)`.
 -/
 
@@ -488,7 +488,7 @@ private lemma noncutoff_volterra_tail_le {c' τ B C_mid Sg0 R δ_noesc δ_far : 
           (div_le_div_of_nonneg_right hnorm_f hSs_pos.le)
     _ ≤ C_mid * δ_noesc + δ_far := add_le_add hmid_le hfar
 
-/-- **`sd:spinmoment-volterra-limit`**: convergence of the Volterra source term
+/-- **`sd:spinmoment-proof-sec` (former `sd:spinmoment-volterra-limit`, removed in QIprojects `81e757d68`)**: convergence of the Volterra source term
 `(∫ K^* g₅ dν₀) / (π c' C_* FKc 1 1 c') → (ξ_*^3 / (3π)) V_D`. -/
 theorem spinMoment_volterra_source_tendsto (N : ℕ) (hN : 1 ≤ N) {η : ℝ} (hη0 : 0 < η)
     (hη1 : η ≤ 1 / 4) (σs : ℕ → ℝ) (D : Window) (hW : D.W = sigWinW N η σs)
@@ -806,7 +806,7 @@ theorem spinMoment_volterra_source_tendsto (N : ℕ) (hN : 1 ≤ N) {η : ℝ} (
 #guard_msgs (whitespace := lax) in
 #print axioms spinMoment_volterra_source_tendsto
 
-/-- **`sd:spinmoment-window-pair`**: integrability and upper limsup bound for the weight-5
+/-- **`sd:spinmoment-proof-sec` (former `sd:spinmoment-window-pair`, removed in QIprojects `81e757d68`)**: integrability and upper limsup bound for the weight-5
 bumped test against the spin second-moment spectral measure `μM_j`. -/
 theorem spinMoment_window_pair_limsup_le (N : ℕ) (hN : 1 ≤ N) {η : ℝ} (hη0 : 0 < η)
     (hη1 : η ≤ 1 / 4) (σs : ℕ → ℝ) (D : Window) (hW : D.W = sigWinW N η σs)

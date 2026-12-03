@@ -11,7 +11,7 @@ public import FormalResearch.ModularBootstrap.Crossing.BesselBridge
 # Comb tail bounds, Volterra tail bounds, and mid-band domination for `SPIN-M`
 
 Source: `CFT/modular_bootstrap/paper/spinning_airy_moment_proof.tex`
-(`sd:spinmoment-combbounds`, `sd:spinmoment-Vtail`, `sd:spinmoment-tail`, `sd:spinmoment-window-pair`).
+(`sd:spinmoment-combbounds`, `sd:spinmoment-proof-sec` (former `sd:spinmoment-Vtail`, removed in QIprojects `81e757d68`), `sd:spinmoment-tail`, `sd:spinmoment-proof-sec` (former `sd:spinmoment-window-pair`, removed in QIprojects `81e757d68`)).
 
 * `bumpG_far_exp_le`: on `x ≥ xiStar + r₀` (`r₀ > 0`), `|g₅(c' x²/3)| ≤ C₀ exp (-c' L(x) - π x)`.
 * `volterraAdjoint_bumpG_far_le`: on `x ≥ xiStar + r₀`, `|K^* g₅(c' x²/3)| ≤ C_V c' (1 + x)³ exp (-c' L(x) - π x)`.
@@ -324,7 +324,7 @@ theorem bumpG_far_exp_le (N : ℕ) (hN : 1 ≤ N) {η : ℝ} (hη0 : 0 ≤ η) (
         · exact hc2 x hx
     _ = (Ch + Ch') / 2 * Real.exp (-c' * besselL x - π * x) := by ring
 
-/-! ### 3. Volterra tail of `g₅` (`sd:spinmoment-Vtail`) -/
+/-! ### 3. Volterra tail of `g₅` (former `sd:spinmoment-Vtail`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`) -/
 
 private lemma cube_mul_exp_neg_le {r s : ℝ} (hr : 0 < r) (hs : 0 ≤ s) :
     s ^ 3 * Real.exp (-(r * s)) ≤ (48 / r ^ 3) * Real.exp (-(r / 2 * s)) := by
@@ -486,7 +486,7 @@ lemma spinVolterra_tail_integral_bound {g : ℝ → ℝ} {c' r₀ x₀ C₀ : �
             ≤ C₀ * Real.exp (-c' * besselL x₀ - π * x₀) * (16 * (1 + x₀) ^ 3 * c') := by gcongr
           _ = C₀ * (16 * (1 + x₀) ^ 3 * c') * Real.exp (-c' * besselL x₀ - π * x₀) := by ring
 
-/-- **`sd:spinmoment-Vtail`**: for `x ≥ xiStar + r₀` (`r₀ > 0`),
+/-- **`sd:spinmoment-proof-sec` (former `sd:spinmoment-Vtail`, removed in QIprojects `81e757d68`)**: for `x ≥ xiStar + r₀` (`r₀ > 0`),
 `|K^* g₅(c' x²/3)| ≤ C_V c' (1 + x)³ exp (-c' L(x) - π x)`. -/
 theorem volterraAdjoint_bumpG_far_le (N : ℕ) (hN : 1 ≤ N) {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1 / 4)
     (σs : ℕ → ℝ) {r₀ : ℝ} (hr₀ : 0 < r₀) :

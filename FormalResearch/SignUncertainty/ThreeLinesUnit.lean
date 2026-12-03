@@ -4,7 +4,7 @@ public import Mathlib.Analysis.Complex.Hadamard
 public import FormalResearch.SignUncertainty.MellinMajorantBound
 
 /-!
-# Hadamard three-lines on the unit strip, in the form used for `eq:ce-three-lines`
+# Hadamard three-lines on the unit strip, in the form used for `thm:ce-shell-reduction` (former `eq:ce-three-lines`, removed in QIprojects `684e15fa4`)
 
 For a function `F` on the strip `0 ≤ Re z ≤ 1`, holomorphic inside and continuous up to the
 boundary, bounded on the closed strip, with `‖F‖ ≤ a` on `Re z = 0` and `‖F‖ ≤ b` on `Re z = 1`,
@@ -12,7 +12,7 @@ we have `‖F z‖ ≤ a ^ (1 - Re z) * b ^ (Re z)` on the closed strip (`three_
 
 Classes:
 * `three_lines_unit` (statement 1): a restatement, in the hypothesis form of the target
-  `eq:ce-three-lines`, of Mathlib's `Complex.HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip₀₁'`.
+  `thm:ce-shell-reduction` (former `eq:ce-three-lines`, removed in QIprojects `684e15fa4`), of Mathlib's `Complex.HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip₀₁'`.
   The new content is only the conversion of `BddAbove` and of the preimage-of-singleton edge
   hypotheses (`re ⁻¹' {0}`, `re ⁻¹' {1}`) into the stated form. Proof: Mathlib.
 * `mellinW_bddAbove_strip` (statement 2, the check): a restatement of `norm_mellinW_le`

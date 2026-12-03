@@ -14,7 +14,7 @@ This module completes work package `SPIN-M` for Paper II (`spinning_airy_moment.
 * `spinMoment_vagueLimit` (`sd:spinmoment-limit`):
   `spinMomentSpectralMeasure (cSeq j - 1) (meas j).ν` converges vaguely to
   `spinMomentVStar • airyMeasure`, with `spinMomentVStar = 2 * xiStar ^ 3 / (3 * π)`.
-* `spinMoment_cluster_ratio_tendsto` (`sd:spinmoment-ratio`):
+* `spinMoment_cluster_ratio_tendsto` (former `sd:spinmoment-ratio`, removed in QIprojects `81e757d68`; now in `sd:spinmoment-proof-sec`):
   for any bounded set `I` isolating a single Airy zero `airyNode k ∈ interior I`, the ratio of the
   spin-moment spectral mass on `I` to the scalar radial spectral mass on `I` tends to
   `spinMomentVStar`.
@@ -815,7 +815,7 @@ private lemma quotient_tendsto_of_vagueLimits
   exact hNum.div hDen (by simp [hw0])
 
 /-- **`sd:spinmoment` (cluster second-moment ratio)** (`spinning_airy_moment.tex`, Theorem
-SD-M2, eq. `sd:spinmoment-ratio`): for any bounded set `I` whose closure meets `Set.range airyNode`
+SD-M2, eq. `sd:spinmoment-proof-sec` (former `sd:spinmoment-ratio`, removed in QIprojects `81e757d68`)): for any bounded set `I` whose closure meets `Set.range airyNode`
 only at `airyNode k ∈ interior I`, the ratio of the spin-moment spectral measure of `I` to the
 scalar radial spectral measure of `I` converges to `spinMomentVStar = 2 * xiStar ^ 3 / (3 * π)`. -/
 theorem spinMoment_cluster_ratio_tendsto
