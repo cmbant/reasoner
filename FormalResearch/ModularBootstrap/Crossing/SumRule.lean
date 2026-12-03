@@ -9,7 +9,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 # Crossing Sum Rule at Fixed Weight `(H_w)`
 
-Formalizes Section `fw:s11` of `/home/user/scratch/mb/pr240/CFT/modular_bootstrap/paper/crossing_sum_rule.tex`:
+Formalizes Section `fw:s11` of `CFT/modular_bootstrap/paper/crossing_sum_rule.tex`:
 * Integral representation and uniform upper/lower bounds for modified Bessel functions `I_n(z)`.
 * Cartesian Cardy density `ϱ(x) = ρ_C(‖x‖² / 2)` on `ℝ^{2w}` with exponential growth
   sandwich `c W₀(x) ≤ ϱ(x) ≤ C W₀(x)` at infinity.
