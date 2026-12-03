@@ -52,6 +52,15 @@ noncomputable def eRaw (K : ℕ) (g : ℕ → ℂ) (u Δ p v : ℝ) : ℝ := sSu
 noncomputable def K1M (a : ℝ) (m : ℕ → ℂ) (k : ℝ) (w : ℂ) (t : ℝ) : ℂ :=
   ∑' n : ℕ, m n * (chiC 1 (2 * a * w ^ 2 + k + n) (t : ℂ) - chiC 1 (2 * a * w ^ 2 + k + n + 1) (t : ℂ))
 
+/-- `N`-step form `K_1^{(M,k)}(w; 2t; N) = sum_n m_n (C_1(2 a w^2 + k + n, t) - C_1(2 a w^2 + k + n + N, t))`,
+the left side of the `N`-step Bromwich identity `bromwich_series_N` (`N = 1` is `K1M`). -/
+noncomputable def K1M_N (a : ℝ) (m : ℕ → ℂ) (k : ℝ) (w : ℂ) (t : ℝ) (N : ℕ) : ℂ :=
+  ∑' n : ℕ, m n * (chiC 1 (2 * a * w ^ 2 + k + n) (t : ℂ) - chiC 1 (2 * a * w ^ 2 + k + n + N) (t : ℂ))
+
+/-- The `N = 1` case of `K1M_N` is `K1M`. -/
+lemma K1M_N_one (a : ℝ) (m : ℕ → ℂ) (k : ℝ) (w : ℂ) (t : ℝ) : K1M_N a m k w t 1 = K1M a m k w t := by
+  simp [K1M_N, K1M]
+
 /-- `v_L` and `p_L`: `v in [2/5, 1/2]` and `p <= u + 1/2` for `(p + i v)^2 = (u + i/2)^2 + Delta`,
 `p >= 0`, `v > 0`, `0 <= Delta <= 2/25` (the paper's `v_L in [0.41, 0.5]`, `p_L <= u + 0.5`). -/
 lemma bL_bounds {u Δ p v : ℝ} (hΔ0 : 0 ≤ Δ) (hΔ1 : Δ ≤ 2 / 25) (hv : 0 < v)
