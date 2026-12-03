@@ -1834,6 +1834,7 @@ public import FormalResearch.ModularBootstrap.Integrality.Kernel.MomentBound
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.RowAtom
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.MassAdjust
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.RowFamily
+public import FormalResearch.ModularBootstrap.Poincare.ChiralLaplace
 public import FormalResearch.ModularBootstrap.Integrality.AngleShift
 public import FormalResearch.ModularBootstrap.Integrality.ChebAtoms
 public import FormalResearch.ModularBootstrap.Integrality.CorrDef
