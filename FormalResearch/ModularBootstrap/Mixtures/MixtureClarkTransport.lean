@@ -28,11 +28,8 @@ and the levels move by `O(1)` (`levelTime_shift_cmp`, `rebase_c_u`-type bounds),
   and the positive mass at the prescribed site `src_hb_occupancy`.
 * `pmix_main_4`: the packaging of these two parts for a compact `J`.
 
-Not formalised for mixtures here: the exclusion of constrained measures above `A_2^*(A_1)` at bounded offsets
-(`src_two_level_exclusion` is stated at the exact site `r_n = 0`; the rebased site differs from the level by `O(1)`, and
-its test function is only known to be nonnegative at the exact level), and the vague convergence
-`mu_{nu_j} -> mu_alpha` to the Clark quadrature measure (`src_theorem_two_six` is for `CommonSource`; the original-chart
-transport is `rebase_vague_iff`, which is not composed here).
+The exclusion above `A_2^*(A_1)` and the vague convergence `mu_{nu_j} -> mu_alpha` to the Clark quadrature measure are in
+`MixtureClarkExclusion` and `MixtureClarkVague` (through the affine transport of `RebaseAffine`).
 
 Differences from the TeX: the lower bound is stated for every weakly feasible test `g` (the two-level threshold `T_2` is
 the infimum of such tests) with `g(t_1) ≥ 0`, at zero vacuum slack; the positive-mass clause is stated for prescribed
