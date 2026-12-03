@@ -81,15 +81,11 @@ This route avoids `ctl:dyadic`, `teb:quant_c1_near`, second-order Cardy/Hankel (
   stronger error `O(c^{-1/2} log c)` (for `lowerEta ≤ C_η`); the threshold restriction is not used, only weak feasibility. The slit window is
   split at the zero `x₀` of `(phi c x).re`, which matches the band integral exactly. Reuses the generic `LowerCombinedEc` and `LowerCombinedDualR2Win`.
 
-- **A8 — NEW (`GeneralWeight/MesoscopicBoas.lean`; paper: `cts:boas`, `ctu:s4`)**:
-  General-weight Boas lower bound at `v_0 = c^{1/3}` via `boas_local_lower` (`FiveTerm/LowerBoasResidue.lean`), the polynomial-prefactor growth bound `-(p - 1/2) log |x| ≤ (1/2) log^+ |x| + C_w`, and first-derivative freezing (`L_0 / ζ_min = O(c^{-1/2} log c)`), discharging `MesoscopicBoasInput` (defined in `GeneralWeight/Assembly.lean`).
-  Target Lean statement:
-  ```lean
-  theorem generalWeight_mesoscopic_boas (prob : FixedWeightProblem) (hw : 1 ≤ prob.w)
-      (Gout : ℂ → ℂ) {γ0 c1 : ℝ} (hc1 : 0 < c1) {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
-      (hchart : LowerChart (c0StarOf prob.w hw prob) γ0 c1 phi uhat) :
-      MesoscopicBoasInput prob Gout phi uhat
-  ```
+- **A8 — PROVED (`GeneralWeight/MesoscopicBoas{Growth,Freeze,}.lean`; paper: `cts:boas`, `ctl:freeze`, `ctu:s4`)**:
+  `generalWeight_mesoscopicBoas : MesoscopicBoasInput prob (GoutWA …) (gwPhi …) (gwUhat …)`: growth bound `gwBoasH_growth` (Virasoro
+  Poisson-Jensen with the Cardy comparison `generalWeight_cardyV_leading`), first-derivative freezing `gwBoas_freezing_estimate`
+  (error `O(c^{-1/2} log c)`), early layer `O(c^{-2})`, band identification `gwBoas_zeta_to_band`. **Wire-up** (`GeneralWeight/Main.lean`):
+  `generalWeight_T_weak_c0_lower` and `pmix_liminf_unconditional`, both unconditional.
 
 - **A9 — PROVED IN LEAN (`GeneralWeight/Assembly.lean`)**:
   Contradiction skeleton `generalWeight_T_weak_c0_lower_of_inputs` combining A1 and A3 with inputs A2, A7, A8 to prove `∀ ε > 0, ∀ᶠ c in atTop, TStar c + c0StarOf prob.w hw prob - ε ≤ prob.T_weak c`, and `pmix_liminf_of_mesoscopic_inputs` wiring it into `pmix_liminf_of_component_c0` (`Mixtures/O1Liminf.lean`). (See Section 2 for verbatim statements.)

@@ -37,7 +37,7 @@ noncomputable section
 
 /-! ### 1. Exponential decay of `W_ε` and polynomial-exponential Jacobian integral -/
 
-private lemma lowerWeps_exp_decay {c' x : ℝ} (hc1 : 1 ≤ c') (hx : xiStar < x) :
+lemma lowerWeps_exp_decay {c' x : ℝ} (hc1 : 1 ≤ c') (hx : xiStar < x) :
     lowerWeps (c' ^ (-2 : ℝ)) (lowerY x) ≤ 128 * c' ^ (4 : ℝ) * Real.exp (-(2 * π * x)) := by
   have hc0 : 0 < c' := by linarith
   set ε : ℝ := c' ^ (-2 : ℝ)
@@ -82,7 +82,7 @@ private lemma lowerWeps_exp_decay {c' x : ℝ} (hc1 : 1 ≤ c') (hx : xiStar < x
       ≤ 4 * (32 * Real.exp (-(2 * π * x))) * (ε ^ 2)⁻¹ := by gcongr
     _ = 128 * c' ^ (4 : ℝ) * Real.exp (-(2 * π * x)) := by rw [hε_inv]; ring
 
-private lemma cumulN_le_sq {x : ℝ} (hx : xiStar ≤ x) : cumulN x ≤ (2 / 3 : ℝ) * x ^ 2 := by
+lemma cumulN_le_sq {x : ℝ} (hx : xiStar ≤ x) : cumulN x ≤ (2 / 3 : ℝ) * x ^ 2 := by
   have hρ_ub : ∀ t ∈ Icc xiStar x, rhoU t ≤ (4 / 3 : ℝ) * t := by
     intro t ht
     rw [rhoU_eq_of_ge ht.1]
@@ -195,7 +195,7 @@ private lemma integral_exp_poly_decay :
 
 /-! ### 2. Vertical `boasK` bound and Gaussian local contour lower bound -/
 
-private lemma boasK_vert_norm_le (φ₀ x₀ y : ℝ) (hy : 0 ≤ y)
+lemma boasK_vert_norm_le (φ₀ x₀ y : ℝ) (hy : 0 ≤ y)
     (hdist : ∀ n : ℤ, (1 / 8 : ℝ) ≤ |x₀ - φ₀ - n|) :
     ‖boasK φ₀ ((x₀ : ℂ) + y * I)‖ ≤ 3 * Real.exp (-(4 * π * y)) := by
   have hqn : ‖boasQ φ₀ ((x₀ : ℂ) + y * I)‖ = Real.exp (-(2 * π * y)) := by

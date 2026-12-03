@@ -25,7 +25,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 noncomputable section
 
-private lemma lowerY_deriv_bounds :
+lemma lowerY_deriv_bounds :
     ∃ M_Y : ℝ, 0 < M_Y ∧ ∀ {x : ℝ}, xiStar < x →
       let y1 := fun t => (π * Real.sinh (π * t) / (Real.cosh (π * t) + Real.sqrt 2)) * slitA t /
           (2 * lowerY t)
@@ -217,7 +217,7 @@ private lemma lowerY_deriv_bounds :
           gcongr; dsimp [M_Y]; exact (le_max_right _ _).trans (le_add_of_nonneg_right zero_le_one)
   exact ⟨hy_le1, hd_y, hd_y1, hy1_abs, hy2_abs⟩
 
-private lemma thetaMt_x_deriv_bounds :
+lemma thetaMt_x_deriv_bounds :
     ∃ M_θ : ℝ, 0 ≤ M_θ ∧ ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ 1 / 4 →
       let tFun := fun x => -2 * Real.arctan (ε * lowerY x / (slitA x + ε))
       ∃ t1 t2 : ℝ → ℝ, ∀ {x : ℝ}, xiStar < x →

@@ -97,7 +97,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    by parameterising `LowerChartMain` over `GoutWA`), `MesoscopicCombinedInput` (A4-A7) and `MesoscopicBoasInput` (A8), both restricted to
    thresholds `T <= virasoroDeltaChart c (a_1 - delta_*)`. Route outline and per-step statements: `GeneralWeight/GW_ROUTE.md` (the
    route report of the first run; its section 1 checks proposal (a)'s unverified points, unreviewed). Done since: A2 (`OuterPhaseChart`, so the assembly
-   `AssemblyChart` needs only the two mesoscopic inputs), A4 (`LeadingCardyHankel`), A5 (`LeadingDualId`) and A6 (`KedgeOuter`, `GwHalfCubic`, `GwKedgeSaddle`, `CoarseCfuOuter`). A7 (`Mesoscopic{Rosc,Window,Tails,Combined}`). Next: A8 (`MesoscopicBoasInput`), then the wire-up giving unconditional `pmix:liminf`. The one headline consumer of FIVE-W is `pmix:liminf`, and
+   `AssemblyChart` needs only the two mesoscopic inputs), A4 (`LeadingCardyHankel`), A5 (`LeadingDualId`) and A6 (`KedgeOuter`, `GwHalfCubic`, `GwKedgeSaddle`, `CoarseCfuOuter`). A7 (`Mesoscopic{Rosc,Window,Tails,Combined}`), A8 (`MesoscopicBoas{,Growth,Freeze}`) and the wire-up (`GeneralWeight/Main`): **`pmix:liminf` is unconditional** (`pmix_liminf_unconditional`, every `MixtureData`) and so is the general-weight weak lower bound (`generalWeight_T_weak_c0_lower`: `T_weak >= T_* + c0StarOf - o(1)`, the lower half of `ctu:c0`). The one headline consumer of FIVE-W is `pmix:liminf`, and
    `pmix_liminf_of_component_c0` (`Mixtures/O1Liminf`) consumes only a component bound `T_weak >= T_* + c0_i - o(1)` (checked: no upper
    bound, no `c_1^Langer`, `d_2^*`, `gamma_0`; `c0_i` is an arbitrary real in the statement). FIVE-W proper (`ctu:main`, `ctu:O1`, `ctu:table`, ...)
    is XL (section 2.1 has the revised size). First step: proposal (a) below (its route does not need (b) or (e)).
@@ -263,8 +263,8 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
 **Headline 4 (universality).**
 1. *`pmix:liminf` (M):* `pmix_o1_common` is the two-sided law for every common source and weakly feasible `T`; the component comparison
    is `pmix_o1_component_comparison_unconditional` (`0 < c`, `12 Smax <= c`; `pmix_o1_component_strict_gt` is a Lean addition) and
-   `pmix_liminf_of_component_c0` gives `pmix:liminf` conditional on component lower bounds `hcomp`. Not in Lean: those bounds as
-   `c_0^*(w,Q_i)` (via `ctu:c0`; `int:strict-weak` for sources is `src_T_weak_eq_T_V`); needs the general-weight weak lower bound of FIVE-W `ctu:c0` (Best next steps, proposal (a)). PM-0b no longer blocks it. `ft_commonSource_twoEdge` is the one-level case
+   `pmix_liminf_of_component_c0` gives `pmix:liminf` from component lower bounds `hcomp`; **done**: `pmix_liminf_unconditional` (`GeneralWeight/Main`) supplies them as
+   `c_0^*(w,Q_i)` from the general-weight weak lower bound `generalWeight_T_weak_c0_lower` (mesoscopic-circle route, `GeneralWeight/GW_ROUTE.md`). PM-0b no longer blocks it. `ft_commonSource_twoEdge` is the one-level case
    `(P,Q) = (1,0)` of `wone:ftlfw` with zero vacuum slack; the slack form of `wone:ftlfw` does not give the signed-source lower half
    directly (`V_src/V_{Q_0}` need not be monotone), so the lower half reruns the fixed-weight chain over `CommonSource`.
    *Route note:* `pmix:liminf` consumes exactly the general-weight weak lower bound `T_weak >= T_* + c0*(w,Q) - o(1)` (FIVE-W at

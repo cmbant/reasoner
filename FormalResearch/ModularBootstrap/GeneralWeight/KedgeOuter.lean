@@ -1029,7 +1029,7 @@ def thetaOutWAT (prob : FixedWeightProblem) (τ : ℝ) : ℝ :=
     (5 / 2) * Real.arctan (Real.tanh (π * τ / 4)) +
     ((2 * ((prob.w - 1 : ℕ) : ℝ) + 1) / 4) * Real.arctan (2 * vT τ)
 
-private lemma exp_I_arg_goutWA_eq_thetaOutWAT (prob : FixedWeightProblem) {τ : ℝ} (hτ : 0 < τ) :
+lemma exp_I_arg_goutWA_eq_thetaOutWAT (prob : FixedWeightProblem) {τ : ℝ} (hτ : 0 < τ) :
     Complex.exp (Complex.I * (Complex.arg (GoutWA prob.w (nullAmp prob)
         (Complex.I * (Real.tanh (π * τ / 4) : ℂ))) : ℂ)) =
       Complex.exp (Complex.I * (thetaOutWAT prob τ : ℂ)) := by
@@ -1317,7 +1317,7 @@ private lemma im_hbarA_aWA (prob : FixedWeightProblem) (τ : ℝ) :
       (continuous_const.mul hc_d1W)).add hcdr)
   exact im_hbarA_eq_bdryF hamp hM_tot (fun t => localLip_of_deriv hd_aWA hc_aWA' t) τ
 
-private lemma continuous_thetaOutWA_data (prob : FixedWeightProblem) :
+lemma continuous_thetaOutWA_data (prob : FixedWeightProblem) :
     ∃ C : ℝ, 0 < C ∧ ∃ Θ1 Θ2 : ℝ → ℝ,
       (∀ τ, HasDerivAt (thetaOutWAT prob) (Θ1 τ) τ) ∧
       (∀ τ, HasDerivAt Θ1 (Θ2 τ) τ) ∧

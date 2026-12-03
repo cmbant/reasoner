@@ -21,7 +21,7 @@ open FormalResearch.ModularBootstrap.Upper.Comb
 
 noncomputable section
 
-private lemma log_integral_jensen_slit_local {x₀ y₀ B : ℝ} (hz₀_im : 0 < y₀) (_hB_pos : 0 < B)
+lemma log_integral_jensen_slit_local {x₀ y₀ B : ℝ} (hz₀_im : 0 < y₀) (_hB_pos : 0 < B)
     {f : ℝ → ℝ} (hf_pos_ae : ∀ᵐ σ ∂(volume.restrict slitPreimage), 0 < f σ)
     (hf_pull_int : IntegrableOn (fun σ => f σ * poissonKernel x₀ y₀ σ) slitPreimage)
     (hlogf_int : IntegrableOn (fun σ => Real.log (f σ) * poissonKernel x₀ y₀ σ) slitPreimage)

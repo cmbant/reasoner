@@ -26,7 +26,7 @@ open FormalResearch.ModularBootstrap.Upper.Comb
 
 noncomputable section
 
-private lemma cos_pi_quarter_ge_half {y : ℝ} (hy : |y| ≤ 1) :
+lemma cos_pi_quarter_ge_half {y : ℝ} (hy : |y| ≤ 1) :
     (1 / 2 : ℝ) ≤ Real.cos ((π / 4 : ℝ) * y) := by
   have h0 : 0 ≤ (π / 4 : ℝ) * |y| := by positivity
   have hpi3 : (π / 4 : ℝ) * |y| ≤ π / 3 := by
