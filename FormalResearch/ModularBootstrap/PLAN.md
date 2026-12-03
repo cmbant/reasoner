@@ -762,8 +762,8 @@ Unconditional, pinned axioms. "Scope" is the Lean statement's scope, sometimes s
 Open (wording or hypotheses the Lean records; no stated result found false):
 - `H_adm` (`constant_term_slit_strip.tex`, `cts:s4`): the Cauchy step needs only `|H| = O(|1+z^2|^{-(1-eps)})` (the paper's `a_infty > 1/2` is
   stronger; the minimum is unchanged); `comb_regularisation` holds for every `eps` in `(0,1)` with constant `25 alpha_C` (the paper states
-  `eps < 1/2`). Left: the paper's `eps < 1/2` proof of `ctu:J-quad` uses `|m_eps|^4 in [1,2]` and argument bounds valid only there, and the class
-  definition feeds the finiteness of `J` and the slope rigidity; Lean's route (`||m_eps||^2 <= 2/eps`) is different, so neither is a one-line strengthening.
+  `eps < 1/2`). The `ctu:J-quad` estimate now uses the Lean square-root argument with `C = 25 alpha_C` (QIprojects `fd9791c7a`); the paper keeps
+  `eps < 1/2` for the detuning clause (argument bounds). The class is left at `a_infty > 1/2`: weakening it changes no minimum and serves no consumer.
   The uniqueness sentence of Lemma C3(2) is needed only for existence of `G_outer` in the datum's form.
 - `ut:T2`/`pmix:rigidity`: since the 2026-11-29 audit the proofs of `pmix:rigidity`(c) and `int:hb-reserve` use two-zero designs only
   (real-cardinal pairings; direct reserve proof); the `(m_0, m_0-1)` HB taper and general `m` are off the headline paths (W-T2w, PM-T).
