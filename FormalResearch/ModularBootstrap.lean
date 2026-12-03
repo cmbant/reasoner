@@ -1178,6 +1178,11 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL0aMehlerAction
 public import FormalResearch.ModularBootstrap.Spin.SpinZL0aGauss
 public import FormalResearch.ModularBootstrap.Spin.SpinZL0aCayley
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipDeriv
+public import FormalResearch.ModularBootstrap.Spin.SpinZNuV
+public import FormalResearch.ModularBootstrap.Spin.SpinZNuVKernel
+public import FormalResearch.ModularBootstrap.Spin.SpinZNuVLatticeSum
+public import FormalResearch.ModularBootstrap.Spin.SpinZNuVBound
+public import FormalResearch.ModularBootstrap.Spin.SpinZBeffBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
