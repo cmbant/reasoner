@@ -266,7 +266,7 @@ noncomputable def hankelBandInstance {c ε u_T R : ℝ} {f : ℝ → ℝ} (hc : 
       exact (hankelBandU_continuousAt h0 h1).neg.continuousWithinAt }
 
 /-- **Proposition TE.3(1) for the Hankel strip, on the whole sector** (`teb:mellin` (1), first form of `(TE.9)`; the top-scale case
-`r = R_J` of `ct:Wbound`, `constant_terms_lower.tex` `ct:dyadic` (1) Step 1a): at a radius `R ∈ [b² c^{2/3}, b² c^{2/3} + 1]`
+`r = R_J`, used through `teb:bootstrap` in `constant_terms_lower.tex` `ct:dyadic` (1)): at a radius `R ∈ [b² c^{2/3}, b² c^{2/3} + 1]`
 (`b = 1/100`), for every `ζ₀` of the annulus `ρ_R/3 ≤ ‖ζ₀‖ ≤ 2ρ_R` with `cos ψ > 0`,
 `‖W̃_c(ζ₀)‖ ≤ C_Y c^{-5/6} (c^{1/3}(B₁ + B₂) + c^{-1/6}) / cos ψ`, with `C_Y = tebBandConst hankelBandParams` independent of
 `c, ε, f, u_T`, and the band moments `B₁, B₂` of the instance (`bandB1`, `bandB2`: integrals of `dm_+` over the band

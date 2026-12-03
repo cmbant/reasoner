@@ -1702,7 +1702,7 @@ private lemma teb_tail_bound {P : BandReductionParams} (I : BandReductionInstanc
   ring
 
 /-- **Proposition TE.3(1), first form, on the whole sector** (`two_edge_bootstrap.tex` `teb:mellin`, `TE.9`; the top-scale case
-`r = R_J` of `ct:Wbound`, `constant_terms_lower.tex` `ct:dyadic` (1) Step 1a): the band reduction
+`r = R_J`, used through `teb:bootstrap` in `constant_terms_lower.tex` `ct:dyadic` (1)): the band reduction
 `‖W̃_c(ζ₀)‖ ≤ C_Y c^{-5/6}(c^{1/3}(B₁ + B₂) + c^{-1/6})/cos ψ` holds for every `ζ₀` of the annulus `ρ_R/3 ≤ ‖ζ₀‖ ≤ 2ρ_R` with
 `cos ψ > 0` (that is, `σ₀ > 0`); no lower bound `cos ψ ≥ c^{-1/12}` is needed (it is only used for the second form of
 `teb_band_reduction`). -/

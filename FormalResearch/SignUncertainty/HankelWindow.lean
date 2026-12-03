@@ -47,8 +47,8 @@ lemma one_le_hankelWindowC : 1 ≤ hankelWindowC := by
 #print axioms one_le_hankelWindowC
 
 set_option maxHeartbeats 800000 in
-/-- **Window lemma on the covered arc** (`teb:mellin` (2)-(3), proved; the top-scale case of `ct:L-fb`, `constant_terms_lower.tex`
-`ct:dyadic` (1) Step 1b, with the band reduction `hankel_band_reduction_pos` for all `cos ψ > 0`).  For `c ≥ 10¹⁴`, `f` feasible at
+/-- **Window lemma on the covered arc** (`teb:mellin` (2)-(3), proved; the top-scale case used through `teb:bootstrap` in `constant_terms_lower.tex`
+`ct:dyadic` (1), with the band reduction `hankel_band_reduction_pos` for all `cos ψ > 0`).  For `c ≥ 10¹⁴`, `f` feasible at
 `T = cξ(u_T)` with `M[f] = 1`, `ε = ±1`, `-3 ≤ u_T ≤ 0` and a radius `R ∈ [b² c^{2/3}, b² c^{2/3} + 1]`, `b = 1/100`, every `ũ` of the
 upper half annulus `R - 1 ≤ ‖ũ‖ ≤ R + 1` with `θ √‖ũ‖ ≤ Re ũ^{1/2}` (`sin φ ≥ θ`, `10⁵ ≤ θ √c`) satisfies
 `‖Ψ̃(ũ)‖ ≤ L' e(ũ) (Re ũ^{1/2})^{-3/2} ‖ũ‖^{-3/4}`, `L' = C_fb (c^{1/3}(B₁ + B₂) + 1)`, `C_fb = hankelWindowC` a fixed constant
