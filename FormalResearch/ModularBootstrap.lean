@@ -1842,6 +1842,7 @@ public import FormalResearch.ModularBootstrap.Poincare.BottomRows
 public import FormalResearch.ModularBootstrap.Poincare.RowIndex
 public import FormalResearch.ModularBootstrap.Poincare.CommonShiftInversion
 public import FormalResearch.ModularBootstrap.Poincare.Unfolding
+public import FormalResearch.ModularBootstrap.Poincare.CrossingContinuation
 public import FormalResearch.ModularBootstrap.Integrality.AngleShift
 public import FormalResearch.ModularBootstrap.Integrality.ChebAtoms
 public import FormalResearch.ModularBootstrap.Integrality.CorrDef
