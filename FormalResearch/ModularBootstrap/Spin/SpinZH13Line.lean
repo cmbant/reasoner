@@ -110,9 +110,45 @@ lemma norm_cexp_le {z : ℂ} (hz : 0 < z.re) (t k : ℝ) (ts : ℂ) (hk : 0 ≤ 
   have : 0 ≤ 2 * π * k * (1 / z).re := by positivity
   linarith
 
+/-- `N`-step factor bound: `|1 - e^{-2 pi N/z}| <= N min(2, 2 pi/|z|)` for `Re z > 0`, `N >= 1`
+(`norm_one_sub_cexp_neg_le` gives `min(2, 2 pi N/|z|)`, and `min(2, N x) <= N min(2, x)` for `N >= 1`). -/
+lemma norm_one_sub_cexp_neg_le_mul {z : ℂ} (hz : 0 < z.re) {N : ℕ} (hN : 1 ≤ N) :
+    ‖1 - cexp (-(2 * π * (N : ℂ)) / z)‖ ≤ (N : ℝ) * min 2 (2 * π / ‖z‖) := by
+  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  refine (norm_one_sub_cexp_neg_le hz N).trans ?_
+  rw [mul_min_of_nonneg _ _ (Nat.cast_nonneg N)]
+  refine le_min ((min_le_left _ _).trans (by linarith)) ?_
+  exact (min_le_right _ _).trans (le_of_eq (by ring))
+
+/-- **Pointwise bound of the `N`-step `isl:eq-H8` integrand** on `Re z > 0`, `k >= 0`, `N >= 1`:
+`|z^{-1/2} e^{2 pi t z - 2 pi (ts + k)/z} M(q) (1 - e^{-2 pi N/z})| <=
+  N |z|^{-1/2} min(2, 2 pi/|z|) exp(Re(2 pi t z - 2 pi ts/z) + a Re P(q))`.  For `N = 1` this is
+`norm_integrand_A_le`. -/
+lemma norm_integrand_A_le_N (a : ℝ) (K : ℕ) (g : ℕ → ℂ) {z : ℂ} (hz : 0 < z.re) (t k : ℝ) (ts : ℂ)
+    (hk : 0 ≤ k) {N : ℕ} (hN : 1 ≤ N) :
+    ‖z ^ (-(1 / 2 : ℂ)) * cexp (2 * π * t * z - 2 * π * (ts + k) / z) *
+        (∑' n : ℕ, multCoeff a (symbolP K g) n * cexp (-(2 * π) / z) ^ n) *
+        (1 - cexp (-(2 * π * (N : ℂ)) / z))‖ ≤
+      (N : ℝ) * ‖z‖ ^ (-(1 / 2 : ℝ)) * min 2 (2 * π / ‖z‖) *
+        Real.exp ((2 * π * t * z - 2 * π * ts / z).re +
+          a * (symbolP K g (cexp (-(2 * π) / z))).re) := by
+  have hz0 : z ≠ 0 := fun h => by rw [h] at hz; simp at hz
+  rw [norm_mul, norm_mul, norm_mul, norm_cpow_neg_half hz0, norm_tsum_multCoeff]
+  have h1 := norm_cexp_le hz t k ts hk
+  have h2 := norm_one_sub_cexp_neg_le_mul hz hN
+  rw [Real.exp_add]
+  have e1 : 0 ≤ ‖z‖ ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg (norm_nonneg _) _
+  calc ‖z‖ ^ (-(1 / 2 : ℝ)) * ‖cexp (2 * π * t * z - 2 * π * (ts + k) / z)‖ *
+        Real.exp (a * (symbolP K g (cexp (-(2 * π) / z))).re) * ‖1 - cexp (-(2 * π * (N : ℂ)) / z)‖
+      ≤ ‖z‖ ^ (-(1 / 2 : ℝ)) * Real.exp ((2 * π * t * z - 2 * π * ts / z).re) *
+        Real.exp (a * (symbolP K g (cexp (-(2 * π) / z))).re) * ((N : ℝ) * min 2 (2 * π / ‖z‖)) := by
+        gcongr
+    _ = _ := by ring
+
 /-- **Pointwise bound of the `isl:eq-H8` integrand** on `Re z > 0`, `k >= 0`:
 `|z^{-1/2} e^{2 pi t z - 2 pi (ts + k)/z} M(q) (1 - q)| <=
-  |z|^{-1/2} min(2, 2 pi/|z|) exp(Re(2 pi t z - 2 pi ts/z) + a Re P(q))`. -/
+  |z|^{-1/2} min(2, 2 pi/|z|) exp(Re(2 pi t z - 2 pi ts/z) + a Re P(q))`.  The case `N = 1` of
+`norm_integrand_A_le_N`. -/
 lemma norm_integrand_A_le (a : ℝ) (K : ℕ) (g : ℕ → ℂ) {z : ℂ} (hz : 0 < z.re) (t k : ℝ) (ts : ℂ)
     (hk : 0 ≤ k) :
     ‖z ^ (-(1 / 2 : ℂ)) * cexp (2 * π * t * z - 2 * π * (ts + k) / z) *
@@ -121,18 +157,8 @@ lemma norm_integrand_A_le (a : ℝ) (K : ℕ) (g : ℕ → ℂ) {z : ℂ} (hz : 
       ‖z‖ ^ (-(1 / 2 : ℝ)) * min 2 (2 * π / ‖z‖) *
         Real.exp ((2 * π * t * z - 2 * π * ts / z).re +
           a * (symbolP K g (cexp (-(2 * π) / z))).re) := by
-  have hz0 : z ≠ 0 := fun h => by rw [h] at hz; simp at hz
-  rw [norm_mul, norm_mul, norm_mul, norm_cpow_neg_half hz0, norm_tsum_multCoeff]
-  have h1 := norm_cexp_le hz t k ts hk
-  have h2 := norm_one_sub_q_le hz
-  rw [Real.exp_add]
-  have e1 : 0 ≤ ‖z‖ ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg (norm_nonneg _) _
-  calc ‖z‖ ^ (-(1 / 2 : ℝ)) * ‖cexp (2 * π * t * z - 2 * π * (ts + k) / z)‖ *
-        Real.exp (a * (symbolP K g (cexp (-(2 * π) / z))).re) * ‖1 - cexp (-(2 * π) / z)‖
-      ≤ ‖z‖ ^ (-(1 / 2 : ℝ)) * Real.exp ((2 * π * t * z - 2 * π * ts / z).re) *
-        Real.exp (a * (symbolP K g (cexp (-(2 * π) / z))).re) * min 2 (2 * π / ‖z‖) := by
-        gcongr
-    _ = _ := by ring
+  have h := norm_integrand_A_le_N a K g hz t k ts hk (N := 1) le_rfl
+  simpa using h
 
 /-- `|e^w - 1| <= e^{Re w} min(2, |w|)` for `Re w >= 0`. -/
 lemma norm_cexp_sub_one_le {w : ℂ} (hw : 0 ≤ w.re) :
@@ -164,14 +190,14 @@ lemma norm_cexp_neg_le {z : ℂ} (hz : 0 < z.re) (k : ℝ) (ts : ℂ) (hk : 0 �
   have : 0 ≤ 2 * π * k * (1 / z).re := by positivity
   linarith
 
-/-- The `isl:eq-H9` variant of the pointwise bound: the extra factor `e^{2 pi t z} - 1` costs
-`e^{2 pi t Re z} min(2, 2 pi t |z|)`. -/
-lemma norm_integrand_B_le (a : ℝ) (K : ℕ) (g : ℕ → ℂ) {z : ℂ} (hz : 0 < z.re) {t : ℝ} (ht : 0 < t)
-    (k : ℝ) (ts : ℂ) (hk : 0 ≤ k) :
+/-- The `N`-step `isl:eq-H9` variant of the pointwise bound (`N >= 1`): the extra factor `e^{2 pi t z} - 1`
+costs `e^{2 pi t Re z} min(2, 2 pi t |z|)`, and the factor `1 - e^{-2 pi N/z}` costs `N min(2, 2 pi/|z|)`. -/
+lemma norm_integrand_B_le_N (a : ℝ) (K : ℕ) (g : ℕ → ℂ) {z : ℂ} (hz : 0 < z.re) {t : ℝ} (ht : 0 < t)
+    (k : ℝ) (ts : ℂ) (hk : 0 ≤ k) {N : ℕ} (hN : 1 ≤ N) :
     ‖z ^ (-(1 / 2 : ℂ)) * ((cexp (2 * π * t * z) - 1) * cexp (-(2 * π * (ts + k)) / z)) *
         (∑' n : ℕ, multCoeff a (symbolP K g) n * cexp (-(2 * π) / z) ^ n) *
-        (1 - cexp (-(2 * π) / z))‖ ≤
-      ‖z‖ ^ (-(1 / 2 : ℝ)) * min 2 (2 * π * t * ‖z‖) * min 2 (2 * π / ‖z‖) *
+        (1 - cexp (-(2 * π * (N : ℂ)) / z))‖ ≤
+      (N : ℝ) * ‖z‖ ^ (-(1 / 2 : ℝ)) * min 2 (2 * π * t * ‖z‖) * min 2 (2 * π / ‖z‖) *
         Real.exp ((2 * π * t * z - 2 * π * ts / z).re +
           a * (symbolP K g (cexp (-(2 * π) / z))).re) := by
   have hz0 : z ≠ 0 := fun h => by rw [h] at hz; simp at hz
@@ -186,7 +212,7 @@ lemma norm_integrand_B_le (a : ℝ) (K : ℕ) (g : ℕ → ℂ) {z : ℂ} (hz : 
   have h1 := norm_cexp_sub_one_le hw
   rw [hnw] at h1
   have h2 := norm_cexp_neg_le hz k ts hk
-  have h3 := norm_one_sub_q_le hz
+  have h3 := norm_one_sub_cexp_neg_le_mul hz hN
   have hre : (2 * π * t * z - 2 * π * ts / z).re =
       (2 * π * t * z).re + (-(2 * π * ts) / z).re := by
     rw [show (2 * π * t * z - 2 * π * ts / z : ℂ) = 2 * π * t * z + (-(2 * π * ts) / z) by ring,
@@ -195,12 +221,25 @@ lemma norm_integrand_B_le (a : ℝ) (K : ℕ) (g : ℕ → ℂ) {z : ℂ} (hz : 
   have e1 : 0 ≤ ‖z‖ ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg (norm_nonneg _) _
   calc ‖z‖ ^ (-(1 / 2 : ℝ)) * (‖cexp (2 * π * t * z) - 1‖ *
           ‖cexp (-(2 * π * (ts + k)) / z)‖) * Real.exp (a * (symbolP K g (cexp (-(2 * π) / z))).re) *
-          ‖1 - cexp (-(2 * π) / z)‖
+          ‖1 - cexp (-(2 * π * (N : ℂ)) / z)‖
       ≤ ‖z‖ ^ (-(1 / 2 : ℝ)) * ((Real.exp (2 * π * t * z).re * min 2 (2 * π * t * ‖z‖)) *
           Real.exp ((-(2 * π * ts) / z).re)) *
-          Real.exp (a * (symbolP K g (cexp (-(2 * π) / z))).re) * min 2 (2 * π / ‖z‖) := by
+          Real.exp (a * (symbolP K g (cexp (-(2 * π) / z))).re) * ((N : ℝ) * min 2 (2 * π / ‖z‖)) := by
         gcongr
     _ = _ := by ring
+
+/-- The `isl:eq-H9` variant of the pointwise bound: the extra factor `e^{2 pi t z} - 1` costs
+`e^{2 pi t Re z} min(2, 2 pi t |z|)`.  The case `N = 1` of `norm_integrand_B_le_N`. -/
+lemma norm_integrand_B_le (a : ℝ) (K : ℕ) (g : ℕ → ℂ) {z : ℂ} (hz : 0 < z.re) {t : ℝ} (ht : 0 < t)
+    (k : ℝ) (ts : ℂ) (hk : 0 ≤ k) :
+    ‖z ^ (-(1 / 2 : ℂ)) * ((cexp (2 * π * t * z) - 1) * cexp (-(2 * π * (ts + k)) / z)) *
+        (∑' n : ℕ, multCoeff a (symbolP K g) n * cexp (-(2 * π) / z) ^ n) *
+        (1 - cexp (-(2 * π) / z))‖ ≤
+      ‖z‖ ^ (-(1 / 2 : ℝ)) * min 2 (2 * π * t * ‖z‖) * min 2 (2 * π / ‖z‖) *
+        Real.exp ((2 * π * t * z - 2 * π * ts / z).re +
+          a * (symbolP K g (cexp (-(2 * π) / z))).re) := by
+  have h := norm_integrand_B_le_N a K g hz ht k ts hk (N := 1) le_rfl
+  simpa using h
 
 
 /-! ### The line `z = (v + i Y)/rho` -/
