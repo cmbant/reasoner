@@ -1843,6 +1843,7 @@ public import FormalResearch.ModularBootstrap.Integrality.BandInverse.BandOperat
 public import FormalResearch.ModularBootstrap.Integrality.BandInverse.BandInverse
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.ExteriorBounds
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.ExteriorDomination
+public import FormalResearch.ModularBootstrap.Integrality.Lattice.RepairLift
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.RowAtom
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.MassAdjust
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.RowFamily

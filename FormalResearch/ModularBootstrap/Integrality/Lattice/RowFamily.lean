@@ -538,6 +538,10 @@ structure LatticePreRepairStep (T δ : ℝ) (j m : ℕ)
     ∀ᵐ E' ∂(σ_row J), |(J : ℝ)| ≤ E' ∧ E' ≤ T + ((j + 2 : ℕ) : ℝ)
   row_ae_band_μ : ∀ J ∈ activeRows T j,
     ∀ᵐ E' ∂(μ_row J), |(J : ℝ)| ≤ E' ∧ E' ≤ T + ((j + 2 : ℕ) : ℝ)
+  row_cone_supp_σ : ∀ J ∈ activeRows T j,
+    σ_row J {E : ℝ | (E, J) ∈ latticeConeSet T}ᶜ = 0
+  row_cone_supp_μ : ∀ J ∈ activeRows T j,
+    μ_row J {E : ℝ | (E, J) ∈ latticeConeSet T}ᶜ = 0
   row_mass_eq : ∀ J ∈ activeRows T j, σ_row J Set.univ = μ_row J Set.univ
   row_mass_real_eq : ∀ J ∈ activeRows T j, (σ_row J).real Set.univ = (μ_row J).real Set.univ
   row_poly_moments : ∀ J ∈ activeRows T j, ∀ P : ℝ[X], P.degree < m →
@@ -1032,6 +1036,8 @@ theorem lattice_pre_repair_step {T δ θ W0 : ℝ} {j m : ℕ}
       exact (measure_eq_zero_iff_ae_notMem.1 (E_of J hJ).μ_supp_Icc).mono fun E' hE' =>
         have hmem := not_not.mp hE'
         ⟨(rowLower_ge_abs T j J).trans hmem.1, hmem.2⟩
+    row_cone_supp_σ := fun J hJ => (hrow_cone_supp J hJ).2
+    row_cone_supp_μ := fun J hJ => (hrow_cone_supp J hJ).1
     row_mass_eq := fun J hJ => by
       dsimp [σ_row, μ_row]; simp only [hJ, ↓reduceDIte]; exact (A_of J hJ).mass_eq
     row_mass_real_eq := fun J hJ => by
