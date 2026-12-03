@@ -10,16 +10,19 @@ public import FormalResearch.SignUncertainty.CtDyadicArea
 public import FormalResearch.SignUncertainty.CtDyadicRadius
 
 /-!
-# Unconditional `LowerPass2` (`ctl:pass2`) via top-scale moments and good circles
+# Sign-free unconditional `LowerPass2` (`ctl:pass2`) via top-scale moments and good circles
 
-Discharges `LowerPass2 virasoroProblem c1 phi` from `LowerChart c0 γ0 c1 phi uhat` with
-`c0 < 0`, `0 < c1`, `10 * c1 ≤ virasoroBVChoice`.
+Discharges `LowerPass2 prob c1 phi` from `LowerChart c0 γ0 c1 phi uhat` with **no sign hypothesis
+on `c0`** (`c0` arbitrary), both at general fixed weight `(prob, Q)` (`fixedWeight_lowerPass2_of_chart`,
+for `10 * c1 ≤ Q.bvChoice`) and at spinless Virasoro (`virasoro_lowerPass2_of_chart`, re-deriving
+`lowerPass2_of_chart`, for `10 * c1 ≤ virasoroBVChoice`).
 
-Using the top-scale moment/arc-mass bounds from `LowerPass2Top` (`virasoro_pass2_top_data`),
-the `lowerEta` unfolding (`AiryEtaUnfold.airy_eta_le_arcs`), the half-disc Cauchy area
-inequality (`CtDyadicArea.ct_area_of_zeta`) for `id` and `lowerGoodWtilde`, and the good-radius
-measure lower bound (`LowerGoodCircle.lowerGoodSet_measure`), Markov's inequality produces a
-good Airy circle `R = r² ∈ [c1² c^{2/3}, 4 c1² c^{2/3}]` with `lowerEta ≤ C c^{-1/3}`.
+Using the sign-free top-scale moment/arc-mass bounds from `LowerPass2Top`
+(`fixedWeight_pass2_top_data` / `virasoro_pass2_top_data_of_upper`), the `lowerEta` unfolding
+(`AiryEtaUnfold.airy_eta_le_arcs`), the half-disc Cauchy area inequality
+(`CtDyadicArea.ct_area_of_zeta`) for `id` and `lowerGoodWtilde`, and the good-radius measure
+lower bound (`LowerGoodCircle.lowerGoodSet_measure`), Markov's inequality produces a good Airy
+circle `R = r² ∈ [c1² c^{2/3}, 4 c1² c^{2/3}]` with `lowerEta ≤ C c^{-1/3}`.
 -/
 
 @[expose] public section
@@ -31,29 +34,28 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 
 open FormalResearch.Special FormalResearch.ModularBootstrap
 open FormalResearch.ModularBootstrap.Crossing FormalResearch.ModularBootstrap.ConcreteBootstrap
+open FormalResearch.ModularBootstrap.FixedWeightTip FormalResearch.ModularBootstrap.FixedWeightBand
 open FormalResearch.ModularBootstrap.Contour FormalResearch.SignUncertainty
 open FormalResearch.HalfDiscCauchy
 
 noncomputable section
 
-private lemma virasoro_a1_lt_uT_of_violator {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ}
-    {uhat : ℝ → ℝ → ℝ} (hc0 : c0 < 0) (hchart : LowerChart c0 γ0 c1 phi uhat) :
-    ∃ c_a1 : ℝ, 0 < c_a1 ∧ ∀ {c T : ℝ}, c_a1 ≤ c → LowerViolator phi c T →
-      airyZero 1 < virasoroUT c T := by
+private lemma uT_nearThreshold_of_violator {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ}
+    {uhat : ℝ → ℝ → ℝ} (hchart : LowerChart c0 γ0 c1 phi uhat) :
+    ∃ c_nt : ℝ, 1 ≤ c_nt ∧ ∀ {c T : ℝ}, c_nt ≤ c → LowerViolator phi c T →
+      airyZero 1 - (|c0| / cStar + 1) * c ^ (-(1 / 3 : ℝ)) ≤ virasoroUT c T := by
   obtain ⟨c_ch, Cφ, hCφ, hch⟩ := hchart
-  set δ : ℝ := -c0 / cStar
-  have hδ : 0 < δ := div_pos (neg_pos.mpr hc0) cStar_pos
   have hev : ∀ᶠ c : ℝ in atTop,
-      (|γ0 * airyZero 1| + Cφ) * c ^ (-(2 / 3 : ℝ)) ≤ δ / 2 ∧
+      (|γ0 * airyZero 1| + Cφ) * c ^ (-(2 / 3 : ℝ)) ≤ 1 ∧
       max c_ch 1 ≤ c := by
     have ht : Tendsto (fun c : ℝ => (|γ0 * airyZero 1| + Cφ) * c ^ (-(2 / 3 : ℝ))) atTop (𝓝 0) := by
       simpa only [mul_zero] using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 3)).const_mul _
-    exact (ht.eventually (Iic_mem_nhds (by positivity : 0 < δ / 2))).and (eventually_ge_atTop _)
-  obtain ⟨c_a1, hc_a1⟩ := eventually_atTop.1 hev
-  refine ⟨max c_a1 1, by positivity, fun {c T} hc hviol => ?_⟩
+    exact (ht.eventually (Iic_mem_nhds zero_lt_one)).and (eventually_ge_atTop _)
+  obtain ⟨c_nt, hc_nt⟩ := eventually_atTop.1 hev
+  refine ⟨max c_nt 1, le_max_right _ _, fun {c T} hc hviol => ?_⟩
   have hc1 : 1 ≤ c := (le_max_right _ _).trans hc
-  have hc_pos : 0 < c := by linarith
-  obtain ⟨herr, hmax⟩ := hc_a1 c ((le_max_left _ _).trans hc)
+  have hc_pos : 0 < c := by linarith only [hc1]
+  obtain ⟨herr, hmax⟩ := hc_nt c ((le_max_left _ _).trans hc)
   have hc_ch : c_ch ≤ c := (le_max_left _ _).trans hmax
   have hphi := (hch c hc_ch).2.2.2.2
   have hpow1 : c ^ (-1 : ℝ) ≤ c ^ (-(1 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ)) := by
@@ -63,29 +65,42 @@ private lemma virasoro_a1_lt_uT_of_violator {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ
   have hm13_nn : 0 ≤ c ^ (-(1 / 3 : ℝ)) := Real.rpow_nonneg hc_pos.le _
   have hm23_nn : 0 ≤ c ^ (-(2 / 3 : ℝ)) := Real.rpow_nonneg hc_pos.le _
   have hrem : |γ0 * airyZero 1 * c ^ (-1 : ℝ)| + Cφ * c ^ (-(4 / 3 : ℝ)) ≤
-      (δ / 2) * c ^ (-(1 / 3 : ℝ)) := by
+      1 * c ^ (-(1 / 3 : ℝ)) := by
     calc |γ0 * airyZero 1 * c ^ (-1 : ℝ)| + Cφ * c ^ (-(4 / 3 : ℝ))
         = |γ0 * airyZero 1| * c ^ (-1 : ℝ) + Cφ * c ^ (-(4 / 3 : ℝ)) := by
           rw [abs_mul, abs_of_nonneg (Real.rpow_nonneg hc_pos.le _)]
       _ ≤ |γ0 * airyZero 1| * (c ^ (-(1 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ))) +
             Cφ * (c ^ (-(1 / 3 : ℝ)) * c ^ (-(2 / 3 : ℝ))) := by gcongr
       _ = ((|γ0 * airyZero 1| + Cφ) * c ^ (-(2 / 3 : ℝ))) * c ^ (-(1 / 3 : ℝ)) := by ring
-      _ ≤ (δ / 2) * c ^ (-(1 / 3 : ℝ)) := by gcongr
-  have hlo : airyZero 1 + (δ / 2) * c ^ (-(1 / 3 : ℝ)) ≤ (phi c (airyZero 1 : ℂ)).re := by
-    have hab := (abs_le.mp hphi).1
-    have hγ := le_abs_self (γ0 * airyZero 1 * c ^ (-1 : ℝ))
-    have hδ_pos : 0 < (δ / 2) * c ^ (-(1 / 3 : ℝ)) :=
-      mul_pos (half_pos hδ) (Real.rpow_pos_of_pos hc_pos _)
-    have hc0_eq : -(c0 / cStar * c ^ (-(1 / 3 : ℝ))) = δ * c ^ (-(1 / 3 : ℝ)) := by
-      dsimp [δ]; ring
-    linarith
-  have ha1_lt_phi : airyZero 1 < (phi c (airyZero 1 : ℂ)).re := by
-    have : 0 < (δ / 2) * c ^ (-(1 / 3 : ℝ)) :=
-      mul_pos (half_pos hδ) (Real.rpow_pos_of_pos hc_pos _)
-    linarith
-  exact ha1_lt_phi.trans hviol
+      _ ≤ 1 * c ^ (-(1 / 3 : ℝ)) := by gcongr
+  have hc0_le : c0 / cStar * c ^ (-(1 / 3 : ℝ)) ≤ |c0| / cStar * c ^ (-(1 / 3 : ℝ)) :=
+    mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (le_abs_self c0) cStar_pos.le) hm13_nn
+  have hab := (abs_le.mp hphi).1
+  have hγ := le_abs_self (γ0 * airyZero 1 * c ^ (-1 : ℝ))
+  have hlo : airyZero 1 - (|c0| / cStar + 1) * c ^ (-(1 / 3 : ℝ)) ≤ (phi c (airyZero 1 : ℂ)).re := by
+    linarith only [hab, hγ, hrem, hc0_le]
+  exact hlo.trans hviol.le
 
-private lemma virasoro_pass2_markov_H
+private lemma airyGReg_analyticOnNhd_of {A B : ℝ} {Ψ : ℂ → ℂ} (hA : 0 < A) (hA_ub : A ^ 2 ≤ B)
+    (hΨ : AnalyticOnNhd ℂ Ψ (closedBall (0 : ℂ) B)) :
+    AnalyticOnNhd ℂ (airyGReg Ψ A) (closedBall (0 : ℂ) A) := by
+  intro w hw
+  have hw_le : ‖w‖ ≤ A := mem_closedBall_zero_iff.mp hw
+  have hsq : -w ^ 2 ∈ closedBall (0 : ℂ) B := by
+    rw [mem_closedBall_zero_iff, norm_neg, norm_pow]
+    exact (pow_le_pow_left₀ (norm_nonneg w) hw_le 2).trans hA_ub
+  have h1 : AnalyticAt ℂ (fun z : ℂ => (1 - z ^ 2 / (A : ℂ) ^ 2) ^ 2) w :=
+    (analyticAt_const.sub ((analyticAt_id.pow 2).div analyticAt_const
+      (pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr hA.ne')))).pow 2
+  have h2 : AnalyticAt ℂ (fun z : ℂ => z) w := analyticAt_id
+  have hneg : AnalyticAt ℂ (fun z : ℂ => -z ^ 2) w := (analyticAt_id.pow 2).neg
+  have h3 : AnalyticAt ℂ (fun z : ℂ => Ψ (-z ^ 2)) w :=
+    AnalyticAt.comp (f := fun z : ℂ => -z ^ 2) (hΨ (-w ^ 2) hsq) hneg
+  have h4 : AnalyticAt ℂ (fun z : ℂ => Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)) w :=
+    (analyticAt_const.mul (analyticAt_id.pow 3)).cexp
+  exact ((h1.mul h2).mul h3).mul h4
+
+private lemma pass2_markov_H
     {r₀ M_id M_wt M C_env : ℝ} {F1 F2 : ℝ → ℝ≥0∞}
     (hr₀_10 : 10 ≤ r₀) (hM_id_nn : 0 ≤ M_id) (hM_wt_nn : 0 ≤ M_wt) (hM_nn : 0 ≤ M)
     (hM_eq : M = 2 * (2 * M_id + 8 * Real.exp C_env * M_wt))
@@ -126,7 +141,7 @@ private lemma virasoro_pass2_markov_H
     (by linarith only [hM_nn]) (by linarith only [hr₀_pos])
     (lowerGoodSet_measure hr₀_10) (lowerGoodSet_finite_measure r₀) hH_int
 
-private lemma virasoro_pass2_area_id {G : ℂ → ℂ} {r₀ A CSig CS ratio M_id : ℝ}
+private lemma pass2_area_id {G : ℂ → ℂ} {r₀ A CSig CS ratio M_id : ℝ}
     (hr₀_pos : 0 < r₀) (hA9 : 9 * r₀ ≤ A) (hAr₀ : A / r₀ ≤ ratio)
     (hM_id : M_id = 7 * CSig + 8 * (9 * π / 2) * CS * ratio / π)
     (hG_hc : ContinuousOn G (closedHalfDisc A)) (hG_hd : DifferentiableOn ℂ G (openHalfDisc A))
@@ -159,7 +174,7 @@ private lemma virasoro_pass2_area_id {G : ℂ → ℂ} {r₀ A CSig CS ratio M_i
   have := Real.pi_pos
   gcongr
 
-private lemma virasoro_pass2_area_wt {c1 c Cφ r₀ A CSig CS ratio M_wt : ℝ}
+private lemma pass2_area_wt {c1 c Cφ r₀ A CSig CS ratio M_wt : ℝ}
     {phi : ℝ → ℂ → ℂ} {G : ℂ → ℂ}
     (hr₀_10 : 10 ≤ r₀) (hCφ : 0 ≤ Cφ)
     (h_err : Cφ * c ^ (-(1 / 3 : ℝ)) ≤ r₀ ^ 2 / 256)
@@ -214,11 +229,11 @@ private lemma virasoro_pass2_area_wt {c1 c Cφ r₀ A CSig CS ratio M_wt : ℝ}
   have := Real.pi_pos
   gcongr
 
-private lemma virasoro_pass2_circle_of_top
-    {c1 c T r₀ A Cφ CSig CS ratio M_id M_wt M C_env C_pass : ℝ}
+private lemma pass2_circle_of_top (prob : FixedWeightProblem)
+    {c1 c r₀ A B Cφ CSig CS ratio M_id M_wt M C_env C_pass : ℝ}
     {phi : ℝ → ℂ → ℂ} {Ψ G : ℂ → ℂ} {g : ℝ → ℝ}
-    (hc1_pos : 0 < c1) (hc_1000 : 1000 ≤ c) (hc_pos : 0 < c)
-    (hCφ : 0 ≤ Cφ) (hA : 0 < A) (hA_ub : A ^ 2 ≤ virasoroAC c ^ 2)
+    (hc1_pos : 0 < c1) (hc_pos : 0 < c)
+    (hCφ : 0 ≤ Cφ) (hA : 0 < A) (hA_ub : A ^ 2 ≤ B)
     (hSig : hdArcMass A G ≤ CSig / A)
     (hS2 : ∫ t in (-A)..A, t ^ 2 * ‖G (t : ℂ)‖ ≤ CS * A)
     (hr₀_eq : r₀ = c1 * c ^ (1 / 3 : ℝ))
@@ -233,29 +248,23 @@ private lemma virasoro_pass2_circle_of_top
     (hM_eq : M = 2 * (2 * M_id + 8 * Real.exp C_env * M_wt))
     (hM_id_nn : 0 ≤ M_id) (hM_wt_nn : 0 ≤ M_wt) (hM_nn : 0 ≤ M)
     (hC_pass : C_pass = 72 * (M + 1) / c1)
-    (hΨ_eq : Ψ = virasoroPsiTilde c g) (hG_eq : G = airyGReg Ψ A)
-    (hg : virasoroProblem.IsWeaklyFeasible (c / 12) T g)
+    (hΨ_eq : ∀ u, psiTilde prob c g u = Ψ u) (hG_eq : G = airyGReg Ψ A)
+    (hΨ_cont : ContinuousOn Ψ (closedBall (0 : ℂ) B))
+    (hG_an : AnalyticOnNhd ℂ G (closedBall (0 : ℂ) A))
     (hρ : ∃ ρ : ℝ, lowerRmax c1 c < ρ ∧ DifferentiableOn ℂ (phi c) (ball 0 ρ))
     (him : ∀ x : ℝ, |x| ≤ lowerRmax c1 c → (phi c (x : ℂ)).im = 0)
     (hcl : ∀ u : ℂ, ‖u‖ ≤ lowerRmax c1 c →
       ‖phi c u - u‖ ≤ Cφ * c ^ (-(1 / 3 : ℝ)) ∧ ‖deriv (phi c) u - 1‖ ≤ Cφ * c ^ (-1 : ℝ)) :
     ∃ (N : ℕ) (R : ℝ), LowerGoodCircle N R ∧ LowerRadiusRange c1 c R ∧
-      lowerEta virasoroProblem phi c g R ≤ C_pass * c ^ (-(1 / 3 : ℝ)) := by
+      lowerEta prob phi c g R ≤ C_pass * c ^ (-(1 / 3 : ℝ)) := by
   have hr₀_pos : 0 < r₀ := by linarith only [hr₀_10]
-  have hΨ_cont : ContinuousOn Ψ (closedBall (0 : ℂ) (virasoroAC c ^ 2)) := by
-    rw [hΨ_eq]
-    exact (virasoroPsiTilde_analyticOnNhd hc_1000 hg.1).continuousOn.mono fun z hz =>
-      virasoro_closedBall_subset_psiDom hc_pos hz
-  have hG_an : AnalyticOnNhd ℂ G (closedBall (0 : ℂ) A) := by
-    rw [hG_eq, hΨ_eq]
-    exact lowerGood_GReg_analytic hc_1000 hA hA_ub hg.1
   have hG_c : ContinuousOn G (closedBall (0 : ℂ) A) := hG_an.continuousOn
   have hG_hc : ContinuousOn G (closedHalfDisc A) :=
     hG_c.mono fun _ hw => mem_closedBall_zero_iff.mpr hw.1
   have hG_hd : DifferentiableOn ℂ G (openHalfDisc A) :=
     fun z hz => (hG_an z (mem_closedBall_zero_iff.mpr hz.1.le)).differentiableAt.differentiableWithinAt
-  have hArea_id := virasoro_pass2_area_id hr₀_pos hA9 hAr₀ hM_id hG_hc hG_hd hSig hS2
-  obtain ⟨hwt_cont, hζwt, hArea_wt⟩ := virasoro_pass2_area_wt hr₀_10 hCφ h_err h_der hρ him hcl hr₀_eq hc_pos
+  have hArea_id := pass2_area_id hr₀_pos hA9 hAr₀ hM_id hG_hc hG_hd hSig hS2
+  obtain ⟨hwt_cont, hζwt, hArea_wt⟩ := pass2_area_wt hr₀_10 hCφ h_err h_der hρ him hcl hr₀_eq hc_pos
     hA9 hAr₀ hM_wt hG_hc hG_hd hSig hS2
   have heta_arcs := airy_eta_le_arcs hr₀_10 hCφ h_err h_der hc_pos hr₀_eq hA9 hA_ub hΨ_cont hρ him hcl hC_env
   let F1 : ℝ → ℝ≥0∞ := fun r => ∫⁻ φ in Ioo (0 : ℝ) π,
@@ -270,7 +279,7 @@ private lemma virasoro_pass2_circle_of_top
   have hF2_aem : AEMeasurable F2 (volume.restrict (Ioc r₀ (3 / 2 * r₀))) :=
     ct_lint_aem hG_c hwt_cont hr₀_pos fun r hr φ hφ =>
       mem_closedBall_zero_iff.mpr (le_trans (hζwt r hr φ hφ).2.2 (by linarith only [hA]))
-  obtain ⟨r, hr_good, hr_H⟩ := virasoro_pass2_markov_H hr₀_10 hM_id_nn hM_wt_nn hM_nn hM_eq
+  obtain ⟨r, hr_good, hr_H⟩ := pass2_markov_H hr₀_10 hM_id_nn hM_wt_nn hM_nn hM_eq
     hF1_aem hF2_aem hArea_id hArea_wt
   have hr_Icc : r ∈ Icc r₀ (3 / 2 * r₀) := hr_good.1
   have hr_pos : 0 < r := lt_of_lt_of_le hr₀_pos hr_Icc.1
@@ -289,13 +298,11 @@ private lemma virasoro_pass2_circle_of_top
       have hr2 : r ^ 2 ≤ (3 / 2 * r₀) ^ 2 := pow_le_pow_left₀ hr_pos.le hr_Icc.2 2
       nlinarith only [hr2, hsq, sq_nonneg r₀]
   obtain ⟨hc1_int, hc2_int, heta_le⟩ := heta_arcs r hr_Icc
-  have h_eta_eq : lowerEta virasoroProblem phi c g (r ^ 2) = airyEta Ψ (phi c) (r ^ 2) := by
+  have h_eta_eq : lowerEta prob phi c g (r ^ 2) = airyEta Ψ (phi c) (r ^ 2) := by
     unfold lowerEta airyEta lowerF SignUncertainty.airyF
-    rw [hΨ_eq]
     congr 1; ext θ
-    rw [FixedWeightBand.psiTilde_virasoroProblem hc_pos.le,
-      FixedWeightBand.psiTilde_virasoroProblem hc_pos.le]
-  have hr_ofReal_eta : ENNReal.ofReal (lowerEta virasoroProblem phi c g (r ^ 2)) ≤
+    rw [hΨ_eq, hΨ_eq]
+  have hr_ofReal_eta : ENNReal.ofReal (lowerEta prob phi c g (r ^ 2)) ≤
       ENNReal.ofReal 2 * (ENNReal.ofReal 2 * F1 r + ENNReal.ofReal (8 * Real.exp C_env) * F2 r) := by
     rw [← hG_eq] at heta_le hc1_int hc2_int
     rw [h_eta_eq]
@@ -322,7 +329,7 @@ private lemma virasoro_pass2_circle_of_top
       ENNReal.ofReal_mul (by norm_num),
       ENNReal.ofReal_mul hexp,
       h_i1, h_i2]
-  have heta_real : lowerEta virasoroProblem phi c g (r ^ 2) ≤ 2 * (M + 1) / (r₀ / 36) := by
+  have heta_real : lowerEta prob phi c g (r ^ 2) ≤ 2 * (M + 1) / (r₀ / 36) := by
     have hmark := hr_ofReal_eta.trans hr_H
     exact (ENNReal.ofReal_le_ofReal_iff
       (div_nonneg (by linarith only [hM_nn] : 0 ≤ 2 * (M + 1)) (by linarith only [hr₀_pos] : 0 ≤ r₀ / 36))).mp hmark
@@ -332,25 +339,36 @@ private lemma virasoro_pass2_circle_of_top
     ring
   exact ⟨N, r ^ 2, hN_good, hRange, heta_real.trans_eq heta_c13⟩
 
-/-- **`ctl:pass2`** (`LowerPass2 virasoroProblem c1 phi`): for any Virasoro chart `LowerChart c0 γ0 c1 phi uhat`
-with `c0 < 0`, `0 < c1`, and `10 * c1 ≤ virasoroBVChoice`, every large-`c` weakly feasible violator
-on `T ≤ Δ(-virasoroAThr)` admits a good Airy circle `R ∈ [c1² c^{2/3}, 4 c1² c^{2/3}]` with
-`lowerEta virasoroProblem phi c g R ≤ C c^{-1/3}`. -/
-theorem lowerPass2_of_chart {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
-    (hc0 : c0 < 0) (hc1_pos : 0 < c1) (hc1_small : 10 * c1 ≤ virasoroBVChoice)
-    (hchart : LowerChart c0 γ0 c1 phi uhat) :
-    LowerPass2 virasoroProblem c1 phi := by
-  obtain ⟨c_a1, _, ha1⟩ := virasoro_a1_lt_uT_of_violator hc0 hchart
+private lemma pass2_of_chart_core (prob : FixedWeightProblem)
+    {c0 γ0 c1 b_lo bV cQ : ℝ} {AC : ℝ → ℝ} {Psi : ℝ → (ℝ → ℝ) → ℂ → ℂ}
+    {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (hc1_pos : 0 < c1) (hbV_pos : 0 < bV) (h9c1 : 9 * c1 ≤ b_lo)
+    (hAC_sq : ∀ c, 0 ≤ c → AC c ^ 2 = 2 * bV ^ 2 * c ^ (2 / 3 : ℝ))
+    (hchart : LowerChart c0 γ0 c1 phi uhat)
+    (htop : ∃ CSig CS c_top : ℝ, 0 ≤ CSig ∧ 0 ≤ CS ∧ cQ ≤ c_top ∧
+      ∀ {c T : ℝ}, c_top ≤ c → ∀ {g : ℝ → ℝ},
+        prob.IsWeaklyFeasible (c / 12) T g →
+        T ≤ xiBar * c + Aopt * c ^ (1 / 3 : ℝ) + (|c0| + cStar + 1) →
+        ∃ A : ℝ, b_lo * c ^ (1 / 3 : ℝ) ≤ A ∧ A ^ 2 ≤ AC c ^ 2 ∧
+          hdArcMass A (airyGReg (Psi c g) A) ≤ CSig / A ∧
+          ∫ t in (-A)..A, t ^ 2 * ‖airyGReg (Psi c g) A (t : ℂ)‖ ≤ CS * A)
+    (hJ : ∃ c_J C_J : ℝ, 0 ≤ C_J ∧ ∀ {c T : ℝ}, c_J ≤ c → ∀ {g : ℝ → ℝ},
+      prob.IsWeaklyFeasible (c / 12) T g → xiBar * c + Aopt * c ^ (1 / 3 : ℝ) - C_J ≤ T)
+    (hPsi_an : ∀ {c T : ℝ} {g : ℝ → ℝ}, max cQ 10000 ≤ c → prob.IsWeaklyFeasible (c / 12) T g →
+      AnalyticOnNhd ℂ (Psi c g) (closedBall (0 : ℂ) (AC c ^ 2)))
+    (hPsi_eq : ∀ {c : ℝ} {g : ℝ → ℝ}, 0 < c → ∀ u, psiTilde prob c g u = Psi c g u) :
+    LowerPass2 prob c1 phi := by
+  obtain ⟨c_nt, _, hnt⟩ := uT_nearThreshold_of_violator hchart
   obtain ⟨c_ch, Cφ, hCφ, hch⟩ := hchart
-  obtain ⟨CSig, CS, c_top, hCSig, hCS, hc_top_Q, htop⟩ := virasoro_pass2_top_data
-  obtain ⟨c_J, C_J, _, _, hJ⟩ := theoremJ_unconditional
+  obtain ⟨CSig, CS, c_top, hCSig, hCS, _, htop⟩ := htop
+  obtain ⟨c_J, C_J, _, hJ⟩ := hJ
   set C_env : ℝ := 5 * c1 * Cφ
-  set ratio : ℝ := 2 * virasoroBV / c1
+  set ratio : ℝ := 2 * bV / c1
   set M_id : ℝ := 7 * CSig + 8 * (9 * π / 2) * CS * ratio / π
   set M_wt : ℝ := 7 * CSig + 8 * (72 * π) * CS * ratio / π
   set M : ℝ := 2 * (2 * M_id + 8 * Real.exp C_env * M_wt)
   set C_pass : ℝ := 72 * (M + 1) / c1
-  have hr_pos : 0 < ratio := by have := virasoroBV_pos; positivity
+  have hr_pos : 0 < ratio := by positivity
   have hM_id_nn : 0 ≤ M_id := by have := Real.pi_pos; dsimp [M_id]; positivity
   have hM_wt_nn : 0 ≤ M_wt := by have := Real.pi_pos; dsimp [M_wt]; positivity
   have hM_nn : 0 ≤ M := by dsimp [M]; positivity
@@ -360,91 +378,184 @@ theorem lowerPass2_of_chart {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat 
       256 * Cφ / c1 ^ 2 ≤ c ∧
       4 * Cφ ≤ c ∧
       virasoroAThr ≤ virasoroAC c ^ 2 ∧
-      max (max c_a1 c_ch) (max c_top (max c_J (max virasoroCQEnv 10000))) ≤ c := by
+      ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ 1 ∧
+      max (max c_nt c_ch) (max c_top (max c_J (max cQ 10000))) ≤ c := by
     have hc13 : Tendsto (fun c : ℝ => c ^ (1 / 3 : ℝ)) atTop atTop := tendsto_rpow_atTop (by norm_num)
     have hc23 : Tendsto (fun c : ℝ => c ^ (2 / 3 : ℝ)) atTop atTop := tendsto_rpow_atTop (by norm_num)
+    have hm13 : Tendsto (fun c : ℝ => (ConcreteBootstrap.chartParams.C_xi * virasoroAThr ^ 2) * c ^ (-(1 / 3 : ℝ)))
+        atTop (𝓝 0) := by
+      simpa only [mul_zero] using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul _
     have hAC_ev : ∀ᶠ c : ℝ in atTop, virasoroAThr ≤ virasoroAC c ^ 2 := by
       have hvb : 0 < 2 * virasoroBV ^ 2 := by have := virasoroBV_pos; positivity
       filter_upwards [(hc23.const_mul_atTop hvb).eventually_ge_atTop virasoroAThr,
         eventually_ge_atTop (1 : ℝ)] with c hc_thr hc1
       rw [virasoroAC_sq c (by linarith only [hc1])]
       exact hc_thr
+    have hCxi_ev : ∀ᶠ c : ℝ in atTop,
+        ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ 1 := by
+      filter_upwards [hm13.eventually (Iic_mem_nhds zero_lt_one)] with c hc; linarith only [hc]
     filter_upwards [(hc13.const_mul_atTop Aopt_pos).eventually_ge_atTop C_J,
       eventually_ge_atTop ((10 / c1) ^ 3),
       eventually_ge_atTop (256 * Cφ / c1 ^ 2),
       eventually_ge_atTop (4 * Cφ),
-      hAC_ev,
-      eventually_ge_atTop (max (max c_a1 c_ch) (max c_top (max c_J (max virasoroCQEnv 10000))))] with
-        c h1 h2 h3 h4 h5 h6
-    exact ⟨h1, h2, h3, h4, h5, h6⟩
+      hAC_ev, hCxi_ev,
+      eventually_ge_atTop (max (max c_nt c_ch) (max c_top (max c_J (max cQ 10000))))] with
+        c h1 h2 h3 h4 h5 h6 h7
+    exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
   obtain ⟨c_ev, hc_ev⟩ := eventually_atTop.1 hev
   refine ⟨max c_ev 1, C_pass, fun c hc T g hg hviol hT_hi => ?_⟩
-  obtain ⟨hCJ_le, hc10, hcerr, hcder, hAC_thr, hmax⟩ := hc_ev c ((le_max_left _ _).trans hc)
+  obtain ⟨hCJ_le, hc10, hcerr, hcder, hAC_thr, hCxi_thr, hmax⟩ := hc_ev c ((le_max_left _ _).trans hc)
   have hc1 : 1 ≤ c := (le_max_right _ _).trans hc
-  have hc_a1 : c_a1 ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hmax)
+  have hc_nt : c_nt ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hmax)
   have hc_ch : c_ch ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hmax)
   have hc_top : c_top ≤ c := (le_max_left _ _).trans ((le_max_right _ _).trans hmax)
   have hc_J : c_J ≤ c := (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hmax))
-  have hc_10000 : 10000 ≤ c := (le_max_right _ _).trans
-    ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hmax)))
+  have hc_maxQ : max cQ 10000 ≤ c :=
+    (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hmax))
   have hc_pos : 0 < c := by linarith only [hc1]
-  have hc_1000 : 1000 ≤ c := by linarith only [hc_10000]
   have hT_lo : virasoroDeltaChart c 0 ≤ T := by
     rw [virasoroDeltaChart_zero]
-    have hJc := hJ (by linarith only [hc_J] : c_J ≤ c + 1) (by simpa [add_sub_cancel_right] using hg)
-    simp only [add_sub_cancel_right] at hJc; linarith only [hJc, hCJ_le]
-  have ha1_uT : airyZero 1 < virasoroUT c T := ha1 hc_a1 hviol
+    have hJc := hJ hc_J hg
+    linarith only [hJc, hCJ_le]
   have hu_mem := virasoroUT_between hc_pos (by linarith only [hAC_thr] : -(virasoroAC c ^ 2) ≤ -virasoroAThr)
     (sq_nonneg _) (by linarith only [virasoroAThr_pos]) hT_lo hT_hi
-  have hT_a1 : T < virasoroDeltaChart c (airyZero 1) := by
+  have hu_lb : airyZero 1 - (|c0| / cStar + 1) * c ^ (-(1 / 3 : ℝ)) ≤ virasoroUT c T := hnt hc_nt hviol
+  have hT_up : T ≤ xiBar * c + Aopt * c ^ (1 / 3 : ℝ) + (|c0| + cStar + 1) := by
+    have hu_abs_thr : |virasoroUT c T| ≤ virasoroAThr :=
+      abs_le.mpr ⟨hu_mem.1.1, hu_mem.1.2.trans virasoroAThr_pos.le⟩
+    have hu_abs_AC : |virasoroUT c T| ≤ virasoroAC c ^ 2 := hu_abs_thr.trans hAC_thr
+    have herr := (abs_le.mp (virasoro_deltaChart_err hc_pos hu_abs_AC)).2
+    have hsq_le : virasoroUT c T ^ 2 ≤ virasoroAThr ^ 2 := by
+      rw [← sq_abs (virasoroUT c T)]; exact pow_le_pow_left₀ (abs_nonneg _) hu_abs_thr 2
+    have hCxi_nn : 0 ≤ ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) :=
+      mul_nonneg ConcreteBootstrap.chartParams.hCxi_nn (Real.rpow_nonneg hc_pos.le _)
+    have hquad : ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroUT c T ^ 2 ≤ 1 :=
+      (mul_le_mul_of_nonneg_left hsq_le hCxi_nn).trans hCxi_thr
+    have hc13_cancel : c ^ (1 / 3 : ℝ) * c ^ (-(1 / 3 : ℝ)) = 1 := by
+      rw [← Real.rpow_add hc_pos, add_neg_cancel, Real.rpow_zero]
+    have hcs := cStar_pos
+    have hA_eq : -cStar * airyZero 1 = Aopt := by unfold Aopt; rw [abs_of_neg (airyZero_neg 1)]; ring
+    have hmul : cStar * c ^ (1 / 3 : ℝ) * (airyZero 1 - (|c0| / cStar + 1) * c ^ (-(1 / 3 : ℝ))) ≤
+        cStar * c ^ (1 / 3 : ℝ) * virasoroUT c T :=
+      mul_le_mul_of_nonneg_left hu_lb (mul_nonneg hcs.le (Real.rpow_nonneg hc_pos.le _))
+    have heq : -(cStar * c ^ (1 / 3 : ℝ) * (airyZero 1 - (|c0| / cStar + 1) * c ^ (-(1 / 3 : ℝ)))) =
+        (-cStar * airyZero 1) * c ^ (1 / 3 : ℝ) +
+        (cStar * (|c0| / cStar) + cStar) * (c ^ (1 / 3 : ℝ) * c ^ (-(1 / 3 : ℝ))) := by ring
+    rw [hA_eq, hc13_cancel, mul_one, mul_div_cancel₀ _ hcs.ne'] at heq
     rw [← hu_mem.2]
-    have ha1_neg := airyZero_neg 1
-    have hthr_eq : virasoroAThr = -airyZero 1 + 1 := by
-      unfold virasoroAThr; rw [abs_of_neg ha1_neg]
-    have ha1_abs : |airyZero 1| ≤ virasoroAC c ^ 2 := by
-      rw [abs_of_neg ha1_neg]; linarith only [hAC_thr, hthr_eq]
-    have hut_lo : -(virasoroAC c ^ 2) ≤ virasoroUT c T := by linarith only [hu_mem.1.1, hAC_thr]
-    have hut_hi : virasoroUT c T ≤ virasoroAC c ^ 2 := hu_mem.1.2.trans (sq_nonneg _)
-    exact (virasoroDeltaChart_strictAnti hc_pos) (abs_le.mp ha1_abs) ⟨hut_lo, hut_hi⟩ ha1_uT
-  obtain ⟨A, hA_lo, hA_ub, hSig, hS2⟩ := htop hc_top hg hT_a1 hT_hi
+    linarith only [herr, hquad, hmul, heq]
+  obtain ⟨A, hA_lo, hA_ub, hSig, hS2⟩ := htop hc_top hg hT_up
   set r₀ : ℝ := c1 * c ^ (1 / 3 : ℝ)
   have hr₀_pos : 0 < r₀ := by positivity
   obtain ⟨hr₀_10, h_err, h_der⟩ := ct_regime hc1_pos hc1 hc10 hcerr hcder
   have hA9 : 9 * r₀ ≤ A := by
-    have h9c1 : 9 * c1 ≤ pass2ScaleLo := by
-      unfold pass2ScaleLo
-      have := virasoroBVChoice_pos
-      linarith only [hc1_small, this]
     have hc13_nn : 0 ≤ c ^ (1 / 3 : ℝ) := Real.rpow_nonneg hc_pos.le _
     calc 9 * r₀ = (9 * c1) * c ^ (1 / 3 : ℝ) := by dsimp [r₀]; ring
-      _ ≤ pass2ScaleLo * c ^ (1 / 3 : ℝ) := mul_le_mul_of_nonneg_right h9c1 hc13_nn
+      _ ≤ b_lo * c ^ (1 / 3 : ℝ) := mul_le_mul_of_nonneg_right h9c1 hc13_nn
       _ ≤ A := hA_lo
   have hA : 0 < A := by linarith only [hr₀_pos, hA9]
   have hAr₀ : A / r₀ ≤ ratio := by
     have hA_sq : A ^ 2 ≤ (ratio * r₀) ^ 2 := by
-      have hAC2 : virasoroAC c ^ 2 = 2 * virasoroBV ^ 2 * c ^ (2 / 3 : ℝ) := virasoroAC_sq c hc_pos.le
+      have hAC2 : AC c ^ 2 = 2 * bV ^ 2 * c ^ (2 / 3 : ℝ) := hAC_sq c hc_pos.le
       have hr₀_sq : r₀ ^ 2 = c1 ^ 2 * c ^ (2 / 3 : ℝ) := by
         dsimp [r₀]
         rw [mul_pow, ← Real.rpow_natCast (c ^ (1 / 3 : ℝ)) 2, ← Real.rpow_mul hc_pos.le]
         norm_num
-      have hrr : (ratio * r₀) ^ 2 = 4 * virasoroBV ^ 2 * c ^ (2 / 3 : ℝ) := by
+      have hrr : (ratio * r₀) ^ 2 = 4 * bV ^ 2 * c ^ (2 / 3 : ℝ) := by
         dsimp [ratio]; rw [mul_pow, hr₀_sq]; field_simp [hc1_pos.ne']; ring
-      have hbv2 : 2 * virasoroBV ^ 2 * c ^ (2 / 3 : ℝ) ≤ 4 * virasoroBV ^ 2 * c ^ (2 / 3 : ℝ) := by
+      have hbv2 : 2 * bV ^ 2 * c ^ (2 / 3 : ℝ) ≤ 4 * bV ^ 2 * c ^ (2 / 3 : ℝ) := by
         have hcr := Real.rpow_nonneg hc_pos.le (2 / 3 : ℝ)
-        have hbvsq := sq_nonneg virasoroBV
+        have hbvsq := sq_nonneg bV
         nlinarith only [hcr, hbvsq]
       linarith only [hA_ub, hAC2, hrr, hbv2]
     have h1 : A ≤ ratio * r₀ := by
       rwa [sq_le_sq, abs_of_pos hA, abs_of_pos (mul_pos hr_pos hr₀_pos)] at hA_sq
     rwa [div_le_iff₀ hr₀_pos]
   obtain ⟨hρ, him, hcl, _, _⟩ := hch c hc_ch
-  exact virasoro_pass2_circle_of_top (Ψ := virasoroPsiTilde c g) (G := lowerGoodGReg A c g)
-    hc1_pos hc_1000 hc_pos hCφ hA hA_ub hSig hS2
-    rfl hr₀_10 h_err h_der hA9 hAr₀ rfl rfl rfl rfl hM_id_nn hM_wt_nn hM_nn rfl rfl rfl hg hρ him hcl
+  have hPsi_an_c := hPsi_an hc_maxQ hg
+  have hG_an_c : AnalyticOnNhd ℂ (airyGReg (Psi c g) A) (closedBall (0 : ℂ) A) :=
+    airyGReg_analyticOnNhd_of hA hA_ub hPsi_an_c
+  exact pass2_circle_of_top prob (Ψ := Psi c g) (G := airyGReg (Psi c g) A)
+    hc1_pos hc_pos hCφ hA hA_ub hSig hS2
+    rfl hr₀_10 h_err h_der hA9 hAr₀ rfl rfl rfl rfl hM_id_nn hM_wt_nn hM_nn rfl
+    (hPsi_eq hc_pos) rfl hPsi_an_c.continuousOn hG_an_c hρ him hcl
+
+/-- **Sign-free `ctl:pass2` at general fixed weight `(w, Q)`** (`LowerPass2 prob c1 phi`):
+for any `(prob : FixedWeightProblem)`, `(Q : LemmaQData prob)`, and any shifted Airy chart
+`LowerChart c0 γ0 c1 phi uhat` with **arbitrary `c0 : ℝ`** (no sign hypothesis), `0 < c1`,
+and `10 * c1 ≤ Q.bvChoice`, every large-`c` weakly feasible violator on `T ≤ Δ(-virasoroAThr)`
+admits a good Airy circle `R ∈ [c1² c^{2/3}, 4 c1² c^{2/3}]` with
+`lowerEta prob phi c g R ≤ C c^{-1/3}`. -/
+theorem fixedWeight_lowerPass2_of_chart (prob : FixedWeightProblem) (Q : LemmaQData prob)
+    {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (hc1_pos : 0 < c1) (hc1_small : 10 * c1 ≤ Q.bvChoice)
+    (hchart : LowerChart c0 γ0 c1 phi uhat) :
+    LowerPass2 prob c1 phi := by
+  have hbV_pos : 0 < Q.bV := Q.bvChoice_pos.trans_le Q.bvChoice_le
+  have h9c1 : 9 * c1 ≤ pass2ScaleLoW Q := by
+    unfold pass2ScaleLoW
+    have := Q.bvChoice_pos
+    linarith only [hc1_small, this]
+  obtain ⟨c_J, C_J, _, hCJ_nn, hJ⟩ :=
+    theoremFTLFW_W_of_YVFor Q Q.bvChoice_pos Q.bvChoice_le Q.yvInputForW_bvChoice
+  refine pass2_of_chart_core prob (b_lo := pass2ScaleLoW Q) (bV := Q.bV) (cQ := Q.cQ)
+    (AC := Q.AC) (Psi := psiTilde prob) hc1_pos hbV_pos h9c1 Q.AC_sq hchart
+    (fixedWeight_pass2_top_data prob Q (|c0| + cStar + 1))
+    ⟨c_J, C_J, hCJ_nn, fun {_ _} hc {_} hg => hJ hc hg⟩
+    (fun {c _ g} hc hg =>
+      (Q.analytic ((le_max_left _ _).trans hc) hg.1).mono
+        (Q.closedBall_subset_psiDom (by have := (le_max_right Q.cQ 10000).trans hc; linarith only [this])))
+    (fun _ _ => rfl)
+
+/-- **Sign-free `ctl:pass2` at spinless Virasoro** (`LowerPass2 virasoroProblem c1 phi`):
+for any Virasoro chart `LowerChart c0 γ0 c1 phi uhat` with **arbitrary `c0 : ℝ`** (no sign
+hypothesis), `0 < c1`, and `10 * c1 ≤ virasoroBVChoice`, every large-`c` weakly feasible violator
+on `T ≤ Δ(-virasoroAThr)` admits a good Airy circle `R ∈ [c1² c^{2/3}, 4 c1² c^{2/3}]` with
+`lowerEta virasoroProblem phi c g R ≤ C c^{-1/3}`. -/
+theorem virasoro_lowerPass2_of_chart {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (hc1_pos : 0 < c1) (hc1_small : 10 * c1 ≤ virasoroBVChoice)
+    (hchart : LowerChart c0 γ0 c1 phi uhat) :
+    LowerPass2 virasoroProblem c1 phi := by
+  have h9c1 : 9 * c1 ≤ pass2ScaleLo := by
+    unfold pass2ScaleLo
+    have := virasoroBVChoice_pos
+    linarith only [hc1_small, this]
+  obtain ⟨c_J, C_J, _, hCJ_nn, hJ⟩ := theoremJ_unconditional
+  refine pass2_of_chart_core virasoroProblem (b_lo := pass2ScaleLo) (bV := virasoroBV)
+    (cQ := virasoroCQEnv) (AC := virasoroAC) (Psi := virasoroPsiTilde)
+    hc1_pos virasoroBV_pos h9c1 virasoroAC_sq hchart
+    (virasoro_pass2_top_data_of_upper (|c0| + cStar + 1))
+    ⟨c_J, C_J, hCJ_nn, fun {c _} hc {g} hg => by
+      have hJc := hJ (by linarith only [hc] : c_J ≤ c + 1) (by simpa [add_sub_cancel_right] using hg)
+      simpa [add_sub_cancel_right] using hJc⟩
+    (fun {c _ g} hc hg => by
+      have hc10000 : 10000 ≤ c := (le_max_right _ _).trans hc
+      exact (virasoroPsiTilde_analyticOnNhd (by linarith only [hc10000]) hg.1).mono fun z hz =>
+        virasoro_closedBall_subset_psiDom (by linarith only [hc10000]) hz)
+    (fun hc u => FixedWeightBand.psiTilde_virasoroProblem hc.le _ u)
+
+/-- **`ctl:pass2`** (`LowerPass2 virasoroProblem c1 phi`): for any Virasoro chart `LowerChart c0 γ0 c1 phi uhat`
+with `c0 < 0`, `0 < c1`, and `10 * c1 ≤ virasoroBVChoice`, every large-`c` weakly feasible violator
+on `T ≤ Δ(-virasoroAThr)` admits a good Airy circle `R ∈ [c1² c^{2/3}, 4 c1² c^{2/3}]` with
+`lowerEta virasoroProblem phi c g R ≤ C c^{-1/3}`.
+Re-derived directly from the sign-free `virasoro_lowerPass2_of_chart` without using `_hc0`. -/
+theorem lowerPass2_of_chart {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (_hc0 : c0 < 0) (hc1_pos : 0 < c1) (hc1_small : 10 * c1 ≤ virasoroBVChoice)
+    (hchart : LowerChart c0 γ0 c1 phi uhat) :
+    LowerPass2 virasoroProblem c1 phi :=
+  virasoro_lowerPass2_of_chart hc1_pos hc1_small hchart
 
 end
 
 end FormalResearch.ModularBootstrap.FiveTerm
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_lowerPass2_of_chart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_lowerPass2_of_chart
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.virasoro_lowerPass2_of_chart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.virasoro_lowerPass2_of_chart
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.lowerPass2_of_chart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
