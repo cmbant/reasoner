@@ -75,21 +75,32 @@ theorem norm_mEps_arc_near_one {δ y y₀ : ℝ} (hy₀ : 0 < y₀) (hy : y₀ �
     exact mul_le_mul_of_nonneg_left hyB hδ₀.le
   linarith only [hfirst, hsecond]
 
-/-- Multiplication by the slit weight removes the outer factor from the modulus. -/
-theorem slit_modulus_product {δ y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
-    Wslit y * ‖fDelta Gout δ (Complex.I * (y : ℂ))‖ =
+/-- General-weight slit modulus product (`cts:upper-vac`, `ctu:moduli`): multiplying `|F_δ^{(D)}(i y)|`
+by the positive slit weight `D.Wslit y` removes the outer factor from the modulus. -/
+theorem slit_modulus_productOf (D : OuterStripDatum) {δ y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1)
+    (hW : 0 < D.Wslit y) :
+    D.Wslit y * ‖fDelta D.Gout δ (Complex.I * (y : ℂ))‖ =
       (1 - y ^ 2) * ‖mEps δ (Complex.I * (y : ℂ))‖ := by
   have hypos := hy.1
   have hyone := hy.2
-  have hW := Wslit_pos' hy
+  have hGn : ‖D.Gout (Complex.I * (y : ℂ))‖ = D.Wslit y := by
+    rw [D.gout_polar y hy, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hW,
+      Complex.norm_exp]
+    simp
   have hreal : (1 : ℂ) + (Complex.I * (y : ℂ)) ^ 2 = ((1 - y ^ 2 : ℝ) : ℂ) := by
     push_cast
     rw [mul_pow, Complex.I_sq]
     ring
   have hySq : 0 ≤ 1 - y ^ 2 := by nlinarith only [hypos, hyone, mul_lt_mul_of_pos_left hyone hypos]
   unfold fDelta fStar
-  rw [norm_mul, norm_div, gout_modulus hy, hreal, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hySq]
+  rw [norm_mul, norm_div, hGn, hreal, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hySq]
   field_simp
+
+/-- Multiplication by the slit weight removes the outer factor from the modulus. -/
+theorem slit_modulus_product {δ y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
+    Wslit y * ‖fDelta Gout δ (Complex.I * (y : ℂ))‖ =
+      (1 - y ^ 2) * ‖mEps δ (Complex.I * (y : ℂ))‖ :=
+  slit_modulus_productOf virasoroOuterStripDatum hy (Wslit_pos' hy)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Detuning.norm_mEps_slit_near_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -98,6 +109,10 @@ theorem slit_modulus_product {δ y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Detuning.norm_mEps_arc_near_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms norm_mEps_arc_near_one
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Detuning.slit_modulus_productOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms slit_modulus_productOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Detuning.slit_modulus_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

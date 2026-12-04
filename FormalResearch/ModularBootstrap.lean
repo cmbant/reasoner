@@ -1964,6 +1964,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.OuterTipGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatumGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5CoreGW
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5A3E9GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE9GWUncond
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3GW
