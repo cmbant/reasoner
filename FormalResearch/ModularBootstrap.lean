@@ -1979,6 +1979,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4A1A2GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7GW
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4GW
 public import FormalResearch.ModularBootstrap.GeneralWeight.SignFreeLowerCheck
 public import FormalResearch.ModularBootstrap.GeneralWeight.MesoscopicCircle
 public import FormalResearch.ModularBootstrap.GeneralWeight.Assembly
