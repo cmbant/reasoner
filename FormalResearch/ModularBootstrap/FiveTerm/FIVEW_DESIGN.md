@@ -161,9 +161,10 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
 - **Two datum-level inputs found in batch 1 (lane `lane/fivew-a4b1`; Pref, PrefSharp, PrefLower, Neg, Cell done there):**
   - Window, Slope, Shell need general-`D` σ̂ window monotonicity: `…Of` forms of `sigmaHat_window`,
     `sigmaHat_strictMonoOn` (`UpperE7Tred`) and `tauHat_deriv_quarter` (`UpperE7ChartPsi`). They are on master (U9-B1), with no `E0Of` hypothesis (`UpperE0.e0Of` is unconditional).
-  - CpreLower needs a datum near-saddle lower bound `B0ev_saddle_re_lowerOf D` for `Re D.B0ev(-a, a)` (Virasoro:
-    `B0ev_eq_B0raw_saddle`). The route is `D.hB0ev_eq`, `ampB0Of_oddPartI_saddle` and continuity from `ampB0Of_smooth`;
-    this is a genuine lemma, larger than the 80 lines estimated below.
+  - CpreLower's datum input is DONE (`UpperE4SaddleLowerOf`): `B0ev_saddle_re_lowerOf D`, `cpre_lowerOf D`, and the
+    stronger `B0ev_near_zero_re_lowerOf D` (both signs of `a`), from `hB0ev_eq` and joint continuity of the even part of
+    `ampB0Of D` at `(0,0)`; Virasoro forms are one-liners. `B0ev_zero_zero_posOf` serves `cpre_upperOf` (dedupe with the
+    lane's `B0ev_zero_zero_of` at integration). `UpperE4BC`'s inline `hB0_re_pos` (~52 lines) can become a call to it.
 - **42 files (8.0k lines) are mechanical**, with three small new datum-level arguments:
   - `CpreLower` and `Neg` (`B0_zero_zero_pos`, `B0ev_eq_B0raw_saddle`): use `D.hB0ev_eq`,
     `ampB0Of_zero_zero_pos` (`UpperE4Amp` ~962) and continuity from `ampB0Of_smooth`, about 80 lines.
