@@ -182,4 +182,158 @@ theorem tauChartCont_eq_shifted_potential (P : UpperParams) {c : ℝ}
 #guard_msgs (whitespace := lax) in
 #print axioms tauChartCont_eq_shifted_potential
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+/-- The exact counting function of `ctu:tip-kernel` (1), on the positive Langer branch. -/
+theorem Mc_eq_langer_countOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {y : ℝ} (hy : xiStar < y) :
+    McOf D.toOuterStripDatum P c y = c * kTip * langerTau y ^ (3 / 2 : ℝ) +
+      3 / 2 * kTip * √(langerTau y) * UpperE0.psiDeltaOf D (delta P c) (langerTau y) := by
+  have hτ := langerTau_pos_of_gt hy
+  have hs := Real.sqrt_pos.mpr hτ
+  have hk := kTip_pos
+  have hπ := Real.pi_pos
+  rw [McOf, cumulN_eq_kTip_mul_langerTau hy.le, UpperE0.psiDeltaOf]
+  simp only [hτ, ite_true, langerTauInv_langerTau hy.le]
+  field_simp
+
+
+/-- Total count of the Airy continuum at the matching exact cutoff of `ctu:tip-kernel` (1). -/
+theorem Mc_pieceYc_eq_tauChartCutOf (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) :
+    McOf D.toOuterStripDatum P c (pieceYcOf D P c) = tauChartCut P c := by
+  rw [Mc_pieceYcOf D P hc, tauChartCut]
+  push_cast
+  ring
+
+
+/-- The Airy lobe term of `ctu:tip-kernel` (1) in the unscaled chart. -/
+theorem tauChart_model_lobeOf (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) (x : ℝ) :
+    4 / 3 * (max (-(kappaComb * sigmaHatOf D P c x)) 0) ^ (3 / 2 : ℝ) =
+      2 * π * c * kTip * (max (-(tauHatOf D P c x)) 0) ^ (3 / 2 : ℝ) := by
+  have hκ := kappaComb_pos
+  have hl := lam_pos7 hc
+  have hs : max (-(kappaComb * sigmaHatOf D P c x)) 0 =
+      (kappaComb / lam c) * max (-(tauHatOf D P c x)) 0 := by
+    rw [mul_max_of_nonneg _ _ (div_nonneg hκ.le hl.le), mul_zero, sigmaHatOf]
+    congr 1
+    ring
+  rw [hs, Real.mul_rpow (div_nonneg hκ.le hl.le) (le_max_right _ _),
+    Real.div_rpow hκ.le hl.le, kappaComb_rpow]
+  have hscale : (lam c ^ (3 / 2 : ℝ))⁻¹ = c * kTip := by
+    rw [← Real.rpow_neg hl.le, lam_rpow_inv_three_halves hc]
+  rw [show 3 * π / 2 / lam c ^ (3 / 2 : ℝ) =
+    (3 * π / 2) * (lam c ^ (3 / 2 : ℝ))⁻¹ from div_eq_mul_inv _ _, hscale]
+  ring
+
+
+/-- The Airy cut in the unscaled chart has exactly the count of `pieceYc` in
+`ctu:tip-kernel` (1). -/
+theorem tauChartCut_model_countOf (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) :
+    c * kTip * (lam c * (tauChartCut P c) ^ (2 / 3 : ℝ)) ^ (3 / 2 : ℝ) =
+      McOf D.toOuterStripDatum P c (pieceYcOf D P c) := by
+  have ha : 0 ≤ tauChartCut P c := by unfold tauChartCut; positivity
+  have hl := lam_pos7 hc
+  rw [Mc_pieceYc_eq_tauChartCutOf D P hc, Real.mul_rpow hl.le (Real.rpow_nonneg ha _),
+    ← Real.rpow_mul ha, ← lam_rpow_inv_three_halves hc]
+  rw [show (2 / 3 : ℝ) * (3 / 2) = 1 by norm_num, Real.rpow_one, ← mul_assoc, ← Real.rpow_add hl]
+  norm_num
+
+
+private theorem realLogT_sub_chartKerOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {x y : ℝ}
+    (hx : 0 < x) (hy : 0 < y) (hxy : y ≠ x)
+    (hhat : tauHatOf D P c x ≠ tauHatOf D P c y) :
+    realLogT x y - langerK x y - chartKerOf D P c x y =
+      Real.log |tauHatOf D P c x - tauHatOf D P c y| := by
+  have hτ : langerTau x ≠ langerTau y :=
+    fun h => hxy ((langerTau_strictMonoOn.injOn hx hy h).symm)
+  rw [realLogT_eq_log_add_langerK hx hy hxy, chartKerOf, dslope_of_ne _ hxy.symm,
+    dslope_of_ne _ hxy.symm, slope_def_field, slope_def_field,
+    Real.log_div (sub_ne_zero.mpr hτ) (sub_ne_zero.mpr hxy.symm),
+    Real.log_div (sub_ne_zero.mpr hhat) (sub_ne_zero.mpr hxy.symm)]
+  simp only [Real.log_abs]
+  ring
+
+
+/-- The finite exact log integral in the corrected chart, as in the splitting of
+`ctu:tip-kernel` (1). The input on the chart kernel is continuity on the integration
+interval and injectivity of the shifted chart there relative to the evaluation point. -/
+theorem tauChartCont_eq_shifted_potentialOf (D : OuterTipDatum) (P : UpperParams) {c : ℝ}
+    (hc : 0 < c) (hδ0 : 0 < delta P.toCutoffParams c) (hδ1 : delta P.toCutoffParams c < 1 / 4)
+    (d : ℝ) {x : ℝ} (hx : 0 < x) (hY : xiStar ≤ pieceYcOf D P.toCutoffParams c)
+    (hcont : ContinuousOn (chartKerOf D P.toCutoffParams c x) (Icc xiStar (pieceYcOf D P.toCutoffParams c)))
+    (hhat : ∀ y ∈ Ioc xiStar (pieceYcOf D P.toCutoffParams c), y ≠ x →
+      tauHatOf D P.toCutoffParams c x ≠ tauHatOf D P.toCutoffParams c y) :
+    tauChartContOf D P c d x =
+      airyGcl (tauChartCut P.toCutoffParams c) (-(kappaComb * sigmaHatOf D P.toCutoffParams c x)) -
+        2 * tauChartCut P.toCutoffParams c * Real.log (kappaComb / lam c) -
+        (∫ y in Ioc xiStar (pieceYcOf D P.toCutoffParams c),
+          2 * deriv (McOf D.toOuterStripDatum P.toCutoffParams c) y * Real.log |tauHatOf D P.toCutoffParams c x - tauHatOf D P.toCutoffParams c y|) +
+        lobeTermOf D P.toCutoffParams c x +
+        2 * π * c * kTip * (max (-(tauHatOf D P.toCutoffParams c x)) 0) ^ (3 / 2 : ℝ) -
+        3 / 2 * chartKerOf D P.toCutoffParams c x xiStar -
+        |airyZero 1| * lam c / kappaComb * deriv (chartKerOf D P.toCutoffParams c x) xiStar := by
+  let Q := P.toCutoffParams
+  let Y := pieceYcOf D Q c
+  let m : ℝ → ℝ := fun y => 2 * deriv (McOf D.toOuterStripDatum Q c) y
+  let g := chartKerOf D Q c x
+  let L : ℝ → ℝ := fun y => Real.log |tauHatOf D Q c x - tauHatOf D Q c y|
+  have hM : IntegrableOn m (Ioc xiStar Y) :=
+    (integrableOn_deriv_McOf_Ioc D.toOuterStripDatum Q (x := Y) rfl hδ0 hδ1).const_mul 2
+  have hKcont : ContinuousOn (langerK x) (Icc xiStar Y) := by
+    exact (contDiffOn_langerK_joint 1).continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
+      (fun y hy => ⟨hx, xiStar_pos.trans_le hy.1⟩)
+  have hKi := hM.mul_continuousOn_of_subset hKcont measurableSet_Ioc isCompact_Icc Ioc_subset_Icc_self
+  have hgi : IntegrableOn (fun y => m y * g y) (Ioc xiStar Y) :=
+    hM.mul_continuousOn_of_subset hcont measurableSet_Ioc isCompact_Icc Ioc_subset_Icc_self
+  have hI : IntegrableOn (fun y => m y * realLogT x y) (Ioi xiStar) :=
+    integrableOn_two_deriv_McOf_realLogT D.toOuterStripDatum Q c hδ0 hδ1 x
+  have hIA := hI.mono_set (show Ioc xiStar Y ⊆ Ioi xiStar from fun _ h => h.1)
+  have hIB := hI.mono_set (Ioi_subset_Ioi hY)
+  have hsplit : thetaPotOf D.toOuterStripDatum Q c x = (∫ y in Ioc xiStar Y, m y * realLogT x y) +
+      ∫ y in Ioi Y, m y * realLogT x y := by
+    unfold thetaPotOf
+    rw [← Ioc_union_Ioi_eq_Ioi hY, setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi hIA hIB]
+  have hlog : (∫ y in Ioc xiStar Y, m y * L y) =
+      (∫ y in Ioc xiStar Y, m y * realLogT x y) -
+      (∫ y in Ioc xiStar Y, m y * langerK x y) -
+      (∫ y in Ioc xiStar Y, m y * g y) := by
+    calc
+      _ = ∫ y in Ioc xiStar Y, (m y * realLogT x y - m y * langerK x y) - m y * g y := by
+        refine setIntegral_congr_ae measurableSet_Ioc ?_
+        filter_upwards [volume.ae_ne x] with y hy₀ hy
+        have hypos := xiStar_pos.trans hy.1
+        have he := realLogT_sub_chartKerOf D Q c hx hypos hy₀ (hhat y hy hy₀)
+        rw [show L y = realLogT x y - langerK x y - g y from he.symm]
+        ring
+      _ = _ := by
+        have hsub : IntegrableOn (fun y => m y * realLogT x y - m y * langerK x y) (Ioc xiStar Y) :=
+          hIA.sub hKi
+        rw [integral_sub hsub hgi, integral_sub hIA hKi]
+  unfold tauChartContOf tauChartPotOf pieceThetaKOf
+  rw [hsplit, hlog, tauChart_model_lobeOf D _ hc, tauChartCut]
+  push_cast
+  ring
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.Mc_eq_langer_countOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Mc_eq_langer_countOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.Mc_pieceYc_eq_tauChartCutOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Mc_pieceYc_eq_tauChartCutOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tauChart_model_lobeOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tauChart_model_lobeOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tauChartCut_model_countOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tauChartCut_model_countOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tauChartCont_eq_shifted_potentialOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tauChartCont_eq_shifted_potentialOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
