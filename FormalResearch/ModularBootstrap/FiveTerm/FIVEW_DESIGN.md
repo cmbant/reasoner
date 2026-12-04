@@ -43,7 +43,7 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | E6 | `gw_e6` | `UpperE6GW` |
 | E8, E8vi, ECsubReg | `gw_e8`, `gw_e8vi`, `gw_ecsubreg` | `UpperE8GW` |
 | E10 | `gw_e10` (with `gwTipThermalDatum`), `gw_Ggeo_eq_virasoro_slit` | `UpperE10GW` |
-| E7 statement | `E7Of D` frozen, bridge `e7_of_virasoro` (proof open, U9) | `UpperE7Of` |
+| E7 statement | `E7Of D` frozen, bridge `e7_of_virasoro`; `e7Of_of_tauCoreChartOf D (h : TauCoreChartOf D) : E7Of D` (U9-B3; `TauCoreChartOf D` is B4) | `UpperE7Of`, `UpperE7MainOf` |
 | ETauReg | `gw_etauReg` | `UpperTauRegGW` |
 | A5 Cardy/density objects (U11-B0) | `gw_thermalMatches` and the `gw_*` instances | `UpperA5CoreGW` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
@@ -176,8 +176,31 @@ lemmas that already have `Of` versions.
       which B3 (`UpperE7Pieces`, `Esm2Reg`) proves from the pieces and B4 (the tip-kernel chart) feeds.
     Virasoro duplicates still carrying their own proofs (retire with the B1 and B2a lists, B5): every Virasoro declaration these `…Of` copies were
     made from, in the 28 files; `HeightHyps` is the first to go.
-  - **B3**, pieces and τ-tail (34 files, 6.7k lines): AiryC1, EsmReg, GPairExt, LangerJoint, Piece*, Tail{Cauchy,Spec,Sum},
-    TauCore{Airy,Chart}, TauTail*.
+  - **B3** (done, U9-B3), pieces and τ-tail (34 files, 6.7k lines; 26 files gained an `Of` section, 3.8k lines added): EsmReg, Pieces, PieceDefs,
+    PieceFK{L,Taylor,Bound,Deriv,Reg}, PieceMom{A,B}, PieceDecomp, PieceSites, PieceGeo, PieceL2, PieceTail, PieceTau, GPairExt, TailSpec,
+    TauCoreChart, TauTail{Cells,Cov,Eps,Id,Sum,Core,Reg}. **Eight files are datum-free and untouched:** AiryC1, LangerJoint, TailCauchy, TailSum,
+    TauCoreAiry, TauTailDeriv, TauTailDetune, TauTailKernel (`airy_tail_cauchy`, `airy_tail_spec`, `tail_factor_k`, `airyTail_real_c1`,
+    `airy_FG_value` and the Airy/Langer calculus are stated for site and width sequences `u e`, so they serve every datum). Route: *Of copy of the
+    proof* appended in the same file, as in B2 (no Virasoro statement touched); the generator needed hand patches only for names whose `Of` form
+    sits in another namespace (`UpperE2.chiShOf_strictMonoOn`, `UpperE2.chiShOf_tendsto_atTop`, `UpperE2.chiTildeOf_eq_chiShOf`,
+    `UpperE5.summable_exp_neg_pi_chiTildeOf`, which gave `TauTailSum` an import of `UpperE5Strip`) and for `D.DeltaPhi` in `tau_potential_closedOf`.
+    `NearInt`-style heartbeat raise only in `TauTailCov` (`maxHeartbeats 800000` over the `Of` section).
+    **Exported interface for B4** (`UpperE7`, over `D : UpperDatum`, or `D : OuterTipDatum` where the Virasoro lemma needs only the tip objects):
+    - pieces: `PieceRegOf D ρ₂ P Ce Cs F`, `pieceReg_addOf`, `esm2Reg_of_piecesOf`, `Esm2RegOf`, `esm2Win_of_regOf`; `pieceFKOf`, `pieceFTauOf`,
+      `pieceFTailOf`, `pieceTauTailOf`, `pieceTauCoreOf`, `pieceSplitOf`, `pieceYcOf`, `pieceThetaKOf`, `airyCoreEOf`;
+    - Euler-Maclaurin core: `pieceLOf`, `pieceL_boundOf`, `pieceL_hasDerivAtOf`, `pieceL_decompOf`, `pieceL_tauOf`, `pieceL_linOf`, `pieceL_taylorOf`,
+      `Mc_pieceYcOf`, `mass_pieceYcOf`, `pieceFK_eq_pieceLOf`, `piece_sitesOf`, `tip_linear_moment_extOf`, `tilde_site_defectOf`,
+      `PieceL2BoundOf`, `pieceL2BoundOf`, `pieceReg_FK_unconditionalOf D`;
+    - window geometry: `WindowGeoOf`, `window_geoOf`, `window_geo_unifOf`, `chart_xsplitOf`, `bad7_window_finiteOf`;
+    - chart extension: `GPairExtOf`, `gpair_eq_extOf`, `gpairExt_c1Of`, `tauHat_d2Of`; tau potential: `tau_potential_closedOf`;
+    - τ-tail: `tail_cellsOf`, `pieceTauTail_hasSumOf`, `tauTail_coreOf`, `tauTailRegOf D : TauTailRegOf D`; tail: `pieceReg_tailOf D`;
+    - top: `pieceReg_tauOf D hT hC`, `pieceReg_airyCoreOf D`, `tauCoreReg_of_chartOf D`, `UpperE7MainOf.e7Of_of_tauCoreOf D (hC : TauCoreRegOf D) : E7Of D`.
+    **Interface B3 to B4 (one hypothesis).** B3 proves `E7Of D` from the chart comparison alone:
+    `theorem e7Of_of_tauCoreChartOf (D : UpperDatum) (h : TauCoreChartOf D) : E7Of D` (`UpperE7MainOf`), where
+    `def TauCoreChartOf (D : UpperDatum) : Prop := ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
+    ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (fun c d x => pieceTauCoreOf D P c d x - airyCoreEOf D.toOuterTipDatum P c d x)`
+    (`UpperE7TauCoreChart`). B4 must prove `TauCoreChartOf D` (Virasoro: `tauCoreChart_of_kernel_cont tauChartKernel_reg tauChartCont_reg`, so
+    `TauChartKernelOf D` and `TauChartContOf D` are the two B4 statements).
   - **B4**, tip-kernel chart and top (41 files, 7.4k lines): TauChart*, Main, Complete. Also a new `UpperE7GW` with
     `gw_e7 prob : E7Of (gwUpperDatum prob) (gwTipThermalDatum prob)`, checked at `probW2Q1` and `probFracMu`, as
     E6 was.
@@ -191,9 +214,10 @@ lemmas that already have `Of` versions.
   virasoroUpperDatum` is proved (B4), they become instances of the datum versions through the `a4Core_vir`
   large-`c` bridge, with no `E7 → E7Of virasoroUpperDatum` converse needed; delete the copies then.
   Also drop `UpperE7NearInt.windowCellOf`, which has the same statement as `UpperA4Cell.window_cellOf`.
-- **Parallelism is limited.** The L0 TauChart leaves (B4) and the generic leaves of B2a can start early. B3 and B4
-  overlap only if B3 first publishes the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo,
-  PieceL2, TauCoreChart, TauTailCells, TauTailId).
+  The B3 duplicates are the Virasoro twins of every `…Of` declaration added in the 26 B3 files (about 3.4k lines: `PieceReg`, `pieceFK`, `pieceL*`, `window_geo*`, `piece_sites`,
+  `tail_pointwise`, `pieceReg_tail`, `tauTail_core`, `tail_cells`, `airyCoreE`, `TauCoreChart`, ...); `e7_of_tauCore`/`e7_of_cont` in `UpperE7Main` are re-derived from `e7Of_of_tauCoreChartOf`.
+- **Parallelism.** B3 is done, so the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo, PieceL2, TauCoreChart,
+  TauTailCells, TauTailId) are on the branch. B4 imports them and proves `TauCoreChartOf D`.
 - **The `E7Of D` statement is frozen** (`UpperE7Of`, U9-B0). It needs no `T`: the Virasoro objects `uProf`, `Wtip`,
   `Fexact`, `sigmaHat`, `xsplit` become `uProfOf D`, `WtipOf D`, `FexactOf D.toOuterTipDatum`, `sigmaHatOf …`, `xsplitOf …`.
   A4 and the A5 comb side are stated against `E7Of D`; B4's `gw_e7 prob : E7Of (gwUpperDatum prob)` takes `T` only in
@@ -341,7 +365,7 @@ from `FPFinal`).
 - **Checks at each `gw_` headline:** `probW2Q1` (`c_0^* > 0`) and `probFracMu` (`μ < 1/4`), as for E6.
 
 **Order and estimate.** The critical path is:
-1. U9 B3, then B4 (B0, B1, B2a, B2b done).
+1. U9 B4 (`TauCoreChartOf D`, then `e7Of_of_tauCoreChartOf`; B0-B3 done).
 2. U10-B3.
 3. U12.
 
