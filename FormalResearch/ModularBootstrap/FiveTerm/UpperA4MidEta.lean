@@ -21,9 +21,10 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta
 open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
   FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped
 
-theorem eta_abs (P0 : CutoffParams) : ∃ CΨ : ℝ, 0 < CΨ ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x →
-    |sigmaHat P0 c x - langerTau x / lam c| ≤ CΨ / (c * lam c) := by
-  obtain ⟨CΨ, hCΨ, hΨ⟩ := UpperE1.psi_bound
+/-- **The phase-shift bound over the tip datum `D`** (`eta_abs` with `σ̂^{(D)}`, `Ψ_δ^{(D)}`). -/
+theorem eta_absOf (D : OuterTipDatum) (P0 : CutoffParams) : ∃ CΨ : ℝ, 0 < CΨ ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x →
+    |UpperE1.sigmaHatOf D P0 c x - langerTau x / lam c| ≤ CΨ / (c * lam c) := by
+  obtain ⟨CΨ, hCΨ, hΨ⟩ := UpperE1.psiOf_bound D.toOuterStripDatum
   refine ⟨CΨ, hCΨ, (16 * P0.Kδ) ^ 2 + 1, ?_, fun c hc x hx => ?_⟩
   · have : 0 ≤ (16 * P0.Kδ) ^ 2 := sq_nonneg _
     linarith
@@ -34,17 +35,25 @@ theorem eta_abs (P0 : CutoffParams) : ∃ CΨ : ℝ, 0 < CΨ ∧ ∃ c1 : ℝ, 1
   have hδ1 : delta P0 c ≤ 1 := by
     have := UpperE1.delta_le_quarter P0 (show (8 * P0.Kδ) ^ 2 + 1 ≤ c by nlinarith [sq_nonneg (8 * P0.Kδ)])
     linarith
-  rw [UpperA4MidBridge.sigmaHat_sub]
-  have hpsi : |psiDelta (delta P0 c) (langerTau x)| ≤ CΨ := by
-    unfold psiDelta
+  rw [UpperA4MidBridge.sigmaHatOf_sub]
+  have hpsi : |UpperE0.psiDeltaOf D (delta P0 c) (langerTau x)| ≤ CΨ := by
+    unfold UpperE0.psiDeltaOf
     rw [if_pos (langerTau_pos_of_gt hx), langerTauInv_langerTau hx.le]
     exact hΨ _ x hδ0 hδ1 hx
   rw [abs_div, abs_mul, abs_of_pos hl, abs_inv, abs_of_pos hc0, div_le_div_iff₀ hl (by positivity)]
-  have h1 : |psiDelta (delta P0 c) (langerTau x)| ≤ CΨ := hpsi
-  have : c⁻¹ * |psiDelta (delta P0 c) (langerTau x)| * (c * lam c) = |psiDelta (delta P0 c) (langerTau x)| * lam c := by
+  have h1 : |UpperE0.psiDeltaOf D (delta P0 c) (langerTau x)| ≤ CΨ := hpsi
+  have : c⁻¹ * |UpperE0.psiDeltaOf D (delta P0 c) (langerTau x)| * (c * lam c) = |UpperE0.psiDeltaOf D (delta P0 c) (langerTau x)| * lam c := by
     field_simp
   rw [this]
   nlinarith only [h1, hl]
+
+/-- **The phase-shift bound** (Virasoro instance of `eta_absOf`, with `σ̂^{(D)} = σ̂` for `x ≥ ξ_*`). -/
+theorem eta_abs (P0 : CutoffParams) : ∃ CΨ : ℝ, 0 < CΨ ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x →
+    |sigmaHat P0 c x - langerTau x / lam c| ≤ CΨ / (c * lam c) := by
+  obtain ⟨CΨ, hCΨ, c1, hc1, h⟩ := eta_absOf virasoroOuterTipDatum P0
+  refine ⟨CΨ, hCΨ, c1, hc1, fun c hc x hx => ?_⟩
+  have hσ := h c hc x hx
+  rwa [UpperE1.sigmaHatOf_virasoro P0 c hx.le] at hσ
 
 lemma inv_sqrt_le {σ P : ℝ} (hP : 0 < P) (hσ : P ≤ kappaComb * σ) :
     (1 + |σ|) ^ (-(1 / 2) : ℝ) ≤ kappaComb ^ (1 / 2 : ℝ) * P ^ (-(1 / 2) : ℝ) := by
