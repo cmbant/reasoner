@@ -168,6 +168,10 @@ lemmas that already have `Of` versions.
   of the `Of` lemmas without comparison hypotheses. Once `e7 := e7_of_virasoro (e7Of virasoroUpperDatum …)` and the
   A4/A5 Virasoro wrappers no longer call them, delete the Virasoro E7 proof chain (about 4k lines from B2a plus the B1
   list) and keep only the re-derived Virasoro headlines. This is required by the in-place rule, not optional.
+  U10-B1 left the same kind of copy (about 400 lines): the Virasoro `cell1_core` (Cell1Shell), `low_core` (LowCore)
+  and the `a4_core_of_parts` chain keep their own proofs beside `cell1_coreOf`/`low_coreOf`. Once `E7Of
+  virasoroUpperDatum` is proved (B4), they become instances of the datum versions through the `a4Core_vir`
+  large-`c` bridge, with no `E7 → E7Of virasoroUpperDatum` converse needed; delete the copies then.
 - **Parallelism is limited.** The L0 TauChart leaves (B4) and the generic leaves of B2a can start early. B3 and B4
   overlap only if B3 first publishes the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo,
   PieceL2, TauCoreChart, TauTailCells, TauTailId).
