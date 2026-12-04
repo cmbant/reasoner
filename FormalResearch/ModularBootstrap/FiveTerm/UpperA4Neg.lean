@@ -7,6 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Amp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperB0Limit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLink
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4SaddleLowerOf
 
 /-!
 # FIVE-U assembly A4, step (γ): the negative-side bound on bounded `v`
@@ -315,27 +316,14 @@ theorem cpre_upper : ∃ L : ℝ, 0 < L ∧ ∀ (Cpre : ℝ → ℝ) (C δ c x X
   obtain ⟨L, hL, -, hB, -⟩ := B0_zero_zero_pos
   exact ⟨L, hL, cpre_upper_gen B0ev L hL hB⟩
 
-/-- **`D.B0ev 0 0 = ampB0Of D 0 0`** over `D : UpperDatum` (the `hB0ev_eq` identification at `q = 0`, `a = 0`). -/
-lemma B0ev_zero_zero_of (D : OuterStrip.UpperDatum) : D.B0ev 0 0 = ampB0Of D 0 0 := by
-  obtain ⟨r, hr, h⟩ := D.hB0ev_eq
-  have := h 0 (by simpa using hr) 0 (by rw [norm_zero]; exact pow_pos hr 2)
-  simp only [Complex.ofReal_zero] at this
-  rw [this]
-  have h0 : ((0 : ℂ) ^ (2⁻¹ : ℂ)) = 0 := Complex.zero_cpow (by norm_num)
-  unfold EvenOddSplit.evenPart EvenOddSplit.evenKernel ampB0Of
-  simp only [h0, neg_zero]
-  ring
-
 /-- **`C_pre` is bounded near the tip over `D : UpperDatum`** (`D.B0ev`; `B_{0,ev}(0;0) = Re ampB0Of D 0 0 > 0`). -/
 theorem cpre_upperOf (D : OuterStrip.UpperDatum) : ∃ L : ℝ, 0 < L ∧ ∀ (Cpre : ℝ → ℝ) (C δ c x X : ℝ), ContDiff ℝ 1 Cpre → 0 ≤ C → 0 ≤ δ → δ ≤ 1 →
     1 ≤ c → xiStar ≤ x → x - xiStar ≤ X → (∀ y ∈ Icc xiStar x, |deriv Cpre y| ≤ C) →
     |Cpre xiStar - 2 * Real.sqrt (2 / (3 * xiStar)) * (D.B0ev (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re| ≤
       C * (δ + c⁻¹) * (2 * Real.sqrt (2 / (3 * xiStar)) * |(D.B0ev (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re|) →
     Cpre x ≤ (1 + 2 * C) * (2 * Real.sqrt (2 / (3 * xiStar)) * L) + C * X := by
-  obtain ⟨him, hre⟩ := ampB0Of_zero_zero_pos D
-  have hB : D.B0ev 0 0 = (((ampB0Of D 0 0).re : ℝ) : ℂ) := by
-    rw [B0ev_zero_zero_of D]; apply Complex.ext <;> simp [him]
-  exact ⟨_, hre, cpre_upper_gen D.B0ev _ hre hB⟩
+  obtain ⟨L, hL, hB⟩ := B0ev_zero_zero_posOf D
+  exact ⟨L, hL, cpre_upper_gen D.B0ev L hL hB⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg.neg_bdd_pt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -348,10 +336,6 @@ theorem cpre_upperOf (D : OuterStrip.UpperDatum) : ∃ L : ℝ, 0 < L ∧ ∀ (C
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg.cpre_upper_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms cpre_upper_gen
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg.B0ev_zero_zero_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms B0ev_zero_zero_of
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg.cpre_upperOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
