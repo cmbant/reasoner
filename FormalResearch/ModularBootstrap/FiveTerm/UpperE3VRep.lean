@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Weight
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Clause2
 public import FormalResearch.ModularBootstrap.Bessel.VAsymptotic
+public import FormalResearch.ModularBootstrap.WeightAxioms.ComplexAsymptotics
 
 /-!
 # The Cardy weight on the band and the weight identity (`E3`, third clause)
@@ -20,6 +21,45 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE3
 
 open FormalResearch.ModularBootstrap.Upper.Saddle FormalResearch.ModularBootstrap.Upper.Comb
   FormalResearch.ModularBootstrap.FiveTerm FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
+
+lemma V_repOf (prob : Crossing.FixedWeightProblem) {xs : ℝ} (hxs : 0 < xs) :
+    ∃ CV : ℝ, 0 ≤ CV ∧ ∀ {c x : ℝ}, max 1 (24 * prob.totalShift) ≤ c → xs ≤ x →
+      ∃ rV : ℝ, |rV| ≤ CV / c ∧
+        prob.cardyV (c / 12) (c * x ^ 2 / 3) * Real.exp (-(c * Lfun x)) =
+          (2 * x) ^ (prob.w - 1) * (prob.nullPoly (Real.exp (-(4 * π * x))) + rV) /
+            √(2 * π * (c * Lfun x)) := by
+  obtain ⟨CV, hCV, hasy⟩ := WeightAxioms.cardyV_asymptotic_real prob hxs
+  refine ⟨CV, hCV, fun {c x} hc hx => ?_⟩
+  have hc1 : 1 ≤ c := (le_max_left _ _).trans hc
+  have hc0 : 0 < c := by linarith
+  have hx0 : 0 < x := lt_of_lt_of_le hxs hx
+  have hLpos : 0 < c * Lfun x := by unfold Lfun; positivity
+  have hA : 0 < Bessel.besselAs (c * Lfun x) := Bessel.besselAs_pos hLpos
+  have hpx : 0 < (2 * x) ^ (prob.w - 1) := by positivity
+  have h1 := hasy hc hx
+  have hL : c * (2 * π * x / 3) = c * Lfun x := by unfold Lfun; ring
+  have hneg : -4 * π * x = -(4 * π * x) := by ring
+  rw [hL, hneg] at h1
+  set V0 := prob.cardyV (c / 12) (c * x ^ 2 / 3) with hV0
+  set A0 := Bessel.besselAs (c * Lfun x) with hA0
+  set r := V0 / ((2 * x) ^ (prob.w - 1) * A0) - prob.nullPoly (Real.exp (-(4 * π * x))) with hr
+  refine ⟨r, h1, ?_⟩
+  have key : V0 = (2 * x) ^ (prob.w - 1) * A0 * (prob.nullPoly (Real.exp (-(4 * π * x))) + r) := by
+    rw [hr]; field_simp; ring
+  have hexp : Real.exp (c * Lfun x) * Real.exp (-(c * Lfun x)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  rw [key, hA0]
+  unfold Bessel.besselAs
+  calc (2 * x) ^ (prob.w - 1) * (Real.exp (c * Lfun x) / √(2 * π * (c * Lfun x))) *
+        (prob.nullPoly (Real.exp (-(4 * π * x))) + r) * Real.exp (-(c * Lfun x))
+      = (2 * x) ^ (prob.w - 1) * (prob.nullPoly (Real.exp (-(4 * π * x))) + r) *
+          (Real.exp (c * Lfun x) * Real.exp (-(c * Lfun x))) / √(2 * π * (c * Lfun x)) := by ring
+    _ = (2 * x) ^ (prob.w - 1) * (prob.nullPoly (Real.exp (-(4 * π * x))) + r) /
+          √(2 * π * (c * Lfun x)) := by rw [hexp, mul_one]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE3.V_repOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms V_repOf
 
 lemma V_rep {c x xs : ℝ} (hxs : 0 < xs) (hx : xs ≤ x) (hc : 48 + 4 / xs ≤ c) :
     ∃ rV : ℝ, |rV| ≤ (96 + 60 / xs) / c ∧

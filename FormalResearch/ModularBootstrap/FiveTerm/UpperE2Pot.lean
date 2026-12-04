@@ -145,12 +145,12 @@ lemma integrableOn_rhoU_phiZeta {b : ℂ} (hb : |b.im - 1 / 2| < 1 / 8) :
         gcongr; exact rhoU_nonneg y
     _ = C * Real.exp (π * |b.re|) * (rhoU y * Real.exp (-π * y)) := by ring
 
-lemma integrableOn_dphi_phiZeta {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {b : ℂ}
+lemma integrableOn_dphiOf_phiZeta (D : OuterStripDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {b : ℂ}
     (hb : |b.im - 1 / 2| < 1 / 8) :
-    IntegrableOn (fun y : ℝ => ((deriv (dphi δ) y : ℝ) : ℂ) * phiZeta (y : ℂ) b) (Ioi xiStar) := by
+    IntegrableOn (fun y : ℝ => ((deriv (D.dphi δ) y : ℝ) : ℂ) * phiZeta (y : ℂ) b) (Ioi xiStar) := by
   obtain ⟨C, hC, hbd⟩ := norm_phiZeta_le
   have hbN : b ∈ combN := (hb.trans (by norm_num : (1 / 8 : ℝ) < 1 / 4)).le
-  have hint := (integrableOn_dphi_deriv hδ0 hδ1).ofReal (𝕜 := ℂ)
+  have hint := (integrableOn_dphiOf_deriv D hδ0 hδ1).ofReal (𝕜 := ℂ)
   have hmeas : AEStronglyMeasurable (fun y : ℝ => phiZeta (y : ℂ) b) (volume.restrict (Ioi xiStar)) :=
     ((continuous_phiZeta_real hb).mono (Ioi_subset_Ioi xiStar_pos.le)).aestronglyMeasurable measurableSet_Ioi
   have := MeasureTheory.Integrable.mul_bdd (c := C) hint hmeas (ae_restrict_of_forall_mem measurableSet_Ioi fun y hy => by
@@ -160,51 +160,75 @@ lemma integrableOn_dphi_phiZeta {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {
     simpa using h1)
   exact this
 
-lemma two_deriv_Mc (P : CutoffParams) (c : ℝ) {y : ℝ} (hy : xiStar < y) :
-    2 * deriv (Mc P c) y = c * rhoU y + deriv (dphi (delta P c)) y / π := by
-  rw [deriv_Mc P c hy]
+lemma integrableOn_dphi_phiZeta {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {b : ℂ}
+    (hb : |b.im - 1 / 2| < 1 / 8) :
+    IntegrableOn (fun y : ℝ => ((deriv (dphi δ) y : ℝ) : ℂ) * phiZeta (y : ℂ) b) (Ioi xiStar) :=
+  integrableOn_dphiOf_phiZeta virasoroOuterStripDatum hδ0 hδ1 hb
+
+lemma two_deriv_McOf (D : OuterStripDatum) (P : CutoffParams) (c : ℝ) {y : ℝ} (hy : xiStar < y) :
+    2 * deriv (McOf D P c) y = c * rhoU y + deriv (D.dphi (delta P c)) y / π := by
+  rw [deriv_McOf D P c hy]
   have := Real.pi_pos
   field_simp
 
-/-- `c Φ_0 + ΔΦ_δ = ∫_{ξ_*}^∞ 2 M_c'(y) φ_y(b) dy`. -/
-theorem potential_eq_integral (P : CutoffParams) (c : ℝ) (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
+lemma two_deriv_Mc (P : CutoffParams) (c : ℝ) {y : ℝ} (hy : xiStar < y) :
+    2 * deriv (Mc P c) y = c * rhoU y + deriv (dphi (delta P c)) y / π :=
+  two_deriv_McOf virasoroOuterStripDatum P c hy
+
+/-- `c Φ_0 + ΔΦ_δ^{(D)} = ∫_{ξ_*}^∞ 2 (M_c^{(D)})'(y) φ_y(b) dy` over `D : OuterStripDatum`. -/
+theorem potential_eq_integralOf (D : OuterStripDatum) (P : CutoffParams) (c : ℝ)
+    (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
     {b : ℂ} (hb : |b.im - 1 / 2| < 1 / 8) :
-    ∫ y in Ioi xiStar, ((2 * deriv (Mc P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b =
-      (c : ℂ) * Phi0 b + DeltaPhi (delta P c) b := by
+    ∫ y in Ioi xiStar, ((2 * deriv (McOf D P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b =
+      (c : ℂ) * Phi0 b + D.DeltaPhi (delta P c) b := by
   have h1 := integrableOn_rhoU_phiZeta hb
-  have h2 := integrableOn_dphi_phiZeta hδ0 hδ1 hb
-  have hpt : ∀ y ∈ Ioi xiStar, ((2 * deriv (Mc P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b =
+  have h2 := integrableOn_dphiOf_phiZeta D hδ0 hδ1 hb
+  have hpt : ∀ y ∈ Ioi xiStar, ((2 * deriv (McOf D P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b =
       (c : ℂ) * ((rhoU y : ℂ) * phiZeta (y : ℂ) b) +
-        (1 / (π : ℂ)) * (((deriv (dphi (delta P c)) y : ℝ) : ℂ) * phiZeta (y : ℂ) b) := by
+        (1 / (π : ℂ)) * (((deriv (D.dphi (delta P c)) y : ℝ) : ℂ) * phiZeta (y : ℂ) b) := by
     intro y hy
     have hy' : xiStar < y := hy
-    rw [two_deriv_Mc P c hy']
+    rw [two_deriv_McOf D P c hy']
     have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
     push_cast
     field_simp
   rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_add (h1.const_mul _) (h2.const_mul _),
     integral_const_mul, integral_const_mul]
-  unfold Phi0 DeltaPhi
+  unfold Phi0 OuterStripDatum.DeltaPhi
   congr 2
   · exact setIntegral_congr_fun measurableSet_Ioi (fun y hy => by
       rw [phiY_eq_phiZeta (xiStar_pos.trans hy) hb]) |>.symm
   · exact setIntegral_congr_fun measurableSet_Ioi (fun y hy => by
       rw [phiY_eq_phiZeta (xiStar_pos.trans hy) hb]) |>.symm
 
-/-- `2 M_c' φ_y` is integrable on `(ξ_*, ∞)`. -/
-lemma integrableOn_two_deriv_Mc_phi (P : CutoffParams) (c : ℝ) (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
+/-- `c Φ_0 + ΔΦ_δ = ∫_{ξ_*}^∞ 2 M_c'(y) φ_y(b) dy`. -/
+theorem potential_eq_integral (P : CutoffParams) (c : ℝ) (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
     {b : ℂ} (hb : |b.im - 1 / 2| < 1 / 8) :
-    IntegrableOn (fun y : ℝ => ((2 * deriv (Mc P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b) (Ioi xiStar) := by
+    ∫ y in Ioi xiStar, ((2 * deriv (Mc P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b =
+      (c : ℂ) * Phi0 b + DeltaPhi (delta P c) b :=
+  potential_eq_integralOf virasoroOuterStripDatum P c hδ0 hδ1 hb
+
+/-- `2 (M_c^{(D)})' φ_y` is integrable on `(ξ_*, ∞)` over `D : OuterStripDatum`. -/
+lemma integrableOn_two_deriv_McOf_phi (D : OuterStripDatum) (P : CutoffParams) (c : ℝ)
+    (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
+    {b : ℂ} (hb : |b.im - 1 / 2| < 1 / 8) :
+    IntegrableOn (fun y : ℝ => ((2 * deriv (McOf D P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b) (Ioi xiStar) := by
   have h1 := integrableOn_rhoU_phiZeta hb
-  have h2 := integrableOn_dphi_phiZeta hδ0 hδ1 hb
+  have h2 := integrableOn_dphiOf_phiZeta D hδ0 hδ1 hb
   have h3 : IntegrableOn (fun y : ℝ => (c : ℂ) * ((rhoU y : ℂ) * phiZeta (y : ℂ) b) +
-      (1 / (π : ℂ)) * (((deriv (dphi (delta P c)) y : ℝ) : ℂ) * phiZeta (y : ℂ) b)) (Ioi xiStar) :=
+      (1 / (π : ℂ)) * (((deriv (D.dphi (delta P c)) y : ℝ) : ℂ) * phiZeta (y : ℂ) b)) (Ioi xiStar) :=
     (h1.const_mul (c : ℂ)).add (h2.const_mul (1 / (π : ℂ)))
   refine h3.congr_fun (fun y (hy : y ∈ Ioi xiStar) => ?_) measurableSet_Ioi
   have hy' : xiStar < y := hy
-  rw [two_deriv_Mc P c hy']
+  rw [two_deriv_McOf D P c hy']
   have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
   push_cast
   field_simp
+
+/-- `2 M_c' φ_y` is integrable on `(ξ_*, ∞)`. -/
+lemma integrableOn_two_deriv_Mc_phi (P : CutoffParams) (c : ℝ) (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
+    {b : ℂ} (hb : |b.im - 1 / 2| < 1 / 8) :
+    IntegrableOn (fun y : ℝ => ((2 * deriv (Mc P c) y : ℝ) : ℂ) * phiZeta (y : ℂ) b) (Ioi xiStar) :=
+  integrableOn_two_deriv_McOf_phi virasoroOuterStripDatum P c hδ0 hδ1 hb
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE2

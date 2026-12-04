@@ -27,12 +27,13 @@ lemma xsplitGap_pos {ν : ℝ} (hν : 0 < ν) : 0 < xsplitGap ν := by
   have : 0 < min 1 (ν / (8 * (3 * kTip + 4 / 3))) := lt_min one_pos (by positivity)
   positivity
 
-/-- **`x_split ≥ ξ_* + gap(ν_0)`** with the explicit gap `gap(ν) = (min 1 (ν/(8K)))²/2`, `K = 3 k_tip + 4/3`
-(`ν_0 ≤ k_tip/10`, `c` large; the threshold on `c` depends on `P`, the gap on `ν_0` only). -/
-theorem xsplit_ge_explicit (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xiStar + xsplitGap P.ν0 ≤ xsplit P c := by
-  obtain ⟨C, hC, c1t, hc1t, hT⟩ := taper_zeroth P hν
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
+/-- **`xsplitOf D ≥ ξ_* + gap(ν_0)`** over any `D : OuterTipDatum` (`cts:SDV-upper`, `ctu:tip-window`),
+with the explicit gap `gap(ν) = (min 1 (ν/(8K)))²/2`, `K = 3 k_tip + 4/3` (`ν_0 ≤ k_tip/10`, `c` large;
+the threshold on `c` depends on `D` and `P`, the gap on `ν_0` only). -/
+theorem xsplitOf_ge_explicit (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xiStar + xsplitGap P.ν0 ≤ xsplitOf D P c := by
+  obtain ⟨C, hC, c1t, hc1t, hT⟩ := taperOf_zeroth D P hν
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_boundsOf D.toOuterStripDatum P
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   set K : ℝ := 3 * kTip + 4 / 3 with hK
@@ -59,8 +60,8 @@ theorem xsplit_ge_explicit (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
   obtain ⟨hN1, hN2⟩ := nsplit_ge P hcν
   set N : ℝ := (Nsplit P c : ℝ) with hN
   obtain ⟨hxs, hM, hlo, -⟩ := hq c hcq N hN1
-  -- chiSh N ≥ ξ* + r1
-  have hsh : xiStar + r1 ≤ chiSh P c N := by
+  -- chiShOf N ≥ ξ* + r1
+  have hsh : xiStar + r1 ≤ chiShOf D.toOuterStripDatum P c N := by
     by_contra hlt
     push Not at hlt
     have hmono := cumulN_strictMonoOn.monotoneOn (mem_Ici.mpr hxs.le) (mem_Ici.mpr (by linarith : xiStar ≤ xiStar + r1))
@@ -83,15 +84,15 @@ theorem xsplit_ge_explicit (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     have hKs : K * s ≤ P.ν0 / 8 := by
       calc K * s ≤ K * (P.ν0 / (8 * K)) := mul_le_mul_of_nonneg_left hsν hK0.le
         _ = P.ν0 / 8 := by field_simp
-    have hupper : cumulN (chiSh P c N) ≤ P.ν0 / 16 := by
+    have hupper : cumulN (chiShOf D.toOuterStripDatum P c N) ≤ P.ν0 / 16 := by
       linarith only [hmono, hcum2, hKs]
     have hNn : N - 1 / 4 ≥ P.ν0 * c / 4 := by
       have : 1 / 4 ≤ P.ν0 * c / 4 := by
         have h2 : 2 ≤ P.ν0 * c := by rwa [div_le_iff₀ hν0, mul_comm] at hcν
         linarith
       linarith
-    have hlo' : (N - 1 / 4) / 2 ≤ c * cumulN (chiSh P c N) := hlo
-    have : c * cumulN (chiSh P c N) ≤ c * (P.ν0 / 16) := mul_le_mul_of_nonneg_left hupper hc0.le
+    have hlo' : (N - 1 / 4) / 2 ≤ c * cumulN (chiShOf D.toOuterStripDatum P c N) := hlo
+    have : c * cumulN (chiShOf D.toOuterStripDatum P c N) ≤ c * (P.ν0 / 16) := mul_le_mul_of_nonneg_left hupper hc0.le
     nlinarith only [hlo', this, hNn, hν0, hc0]
   have htap := hT c hct N hN1 (by linarith)
   have hlam := hL c hcl'
@@ -103,7 +104,7 @@ theorem xsplit_ge_explicit (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     have : c ^ (-(2 / 3) : ℝ) * N ^ (-(2 / 3) : ℝ) ≤ 1 * 1 :=
       mul_le_mul hc23 hN23 (by positivity) (by norm_num)
     linarith
-  have herr : |chiTilde P c N - chiSh P c N| ≤ r1 / 2 := by
+  have herr : |chiTildeOf D P c N - chiShOf D.toOuterStripDatum P c N| ≤ r1 / 2 := by
     refine htap.trans ?_
     have h1 : C * lam c * (N ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * N ^ (-(2 / 3) : ℝ)) ≤ C * lam c * 2 :=
       mul_le_mul_of_nonneg_left hsum (by positivity)
@@ -112,10 +113,32 @@ theorem xsplit_ge_explicit (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
       calc C * lam c ≤ C * (r1 / (4 * C)) := this
         _ = r1 / 4 := by field_simp
     linarith only [h1, h2]
-  have hx : xsplit P c = chiTilde P c N := rfl
+  have hx : xsplitOf D P c = chiTildeOf D P c N := rfl
   rw [hx]
   have := (abs_le.mp herr).1
   linarith only [this, hsh]
+
+/-- **`x_split ≥ ξ_* + gap(ν_0)`** with the explicit gap `gap(ν) = (min 1 (ν/(8K)))²/2`, `K = 3 k_tip + 4/3`
+(`ν_0 ≤ k_tip/10`, `c` large; the threshold on `c` depends on `P`, the gap on `ν_0` only). -/
+theorem xsplit_ge_explicit (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xiStar + xsplitGap P.ν0 ≤ xsplit P c := by
+  obtain ⟨c1, hc1, h⟩ := xsplitOf_ge_explicit virasoroOuterTipDatum P hν
+  refine ⟨max c1 (2 / P.ν0 + 1), le_trans hc1 (le_max_left _ _), fun c hc => ?_⟩
+  have hc1' : c1 ≤ c := (le_max_left _ _).trans hc
+  have hcν : 2 / P.ν0 ≤ c := by have := (le_max_right _ _).trans hc; linarith
+  have hc0 : 0 < c := lt_of_lt_of_le one_pos (hc1.trans hc1')
+  have hN1 : (1 / 2 : ℝ) ≤ (Nsplit P c : ℝ) := by linarith [(nsplit_ge P hcν).1]
+  have hxsp := xsplitOf_virasoro P c (chiSh_spec_half P hc0 hN1).1.le
+  rw [← hxsp]
+  exact h c hc1'
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE3.xsplitOf_ge_explicit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xsplitOf_ge_explicit
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE3.xsplit_ge_explicit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xsplit_ge_explicit
 
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE3

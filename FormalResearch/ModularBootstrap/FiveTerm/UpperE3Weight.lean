@@ -77,53 +77,43 @@ lemma rhoU_le {x : ℝ} (hx : xiStar ≤ x) : rhoU x ≤ 4 / 3 * x := by
   calc 4 / (3 * π) * arccoshR y ≤ 4 / (3 * π) * (π * x) := mul_le_mul_of_nonneg_left h3 (by positivity)
     _ = 4 / 3 * x := by field_simp
 
-/-- `Q(x) = (1 - e^{-4πx})²`. -/
-noncomputable def Qfun (x : ℝ) : ℝ := (1 - Real.exp (-(4 * π * x))) ^ 2
+/-- Generic real band weight `ρ̃_A(x) = A(x) √(ρ_U'(x)) / π` (`cts:SDV-upper`, `ctu:V-exp`). -/
+noncomputable def rhoTOf (A : ℝ → ℝ) (x : ℝ) : ℝ := A x * √(rhoUDeriv x) / π
 
-/-- The real weight `ρ̃ = Q √(ρ_U') / π` and its derivative. -/
-noncomputable def rhoT (x : ℝ) : ℝ := Qfun x * √(rhoUDeriv x) / π
+/-- Derivative of `rhoTOf A` when `HasDerivAt A (A' x) x`. -/
+noncomputable def rhoTOf' (A A' : ℝ → ℝ) (x : ℝ) : ℝ :=
+  (A' x * √(rhoUDeriv x) + A x * (rhoUDeriv2 x / (2 * √(rhoUDeriv x)))) / π
 
-noncomputable def rhoT' (x : ℝ) : ℝ :=
-  (8 * π * (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x)) * √(rhoUDeriv x) +
-    Qfun x * (rhoUDeriv2 x / (2 * √(rhoUDeriv x)))) / π
-
-lemma hasDerivAt_rhoT {x : ℝ} (hx : xiStar < x) : HasDerivAt rhoT (rhoT' x) x := by
-  have hpi := Real.pi_pos
+lemma hasDerivAt_rhoTOf {A A' : ℝ → ℝ} {x : ℝ} (hx : xiStar < x) (hA : HasDerivAt A (A' x) x) :
+    HasDerivAt (rhoTOf A) (rhoTOf' A A' x) x := by
   have hD : 0 < rhoUDeriv x := lt_trans (by norm_num) (rhoUDeriv_ge hx)
-  have hQ : HasDerivAt Qfun (8 * π * (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x))) x := by
-    have h1 : HasDerivAt (fun t : ℝ => Real.exp (-(4 * π * t))) (Real.exp (-(4 * π * x)) * (-(4 * π))) x := by
-      have := ((hasDerivAt_id x).const_mul (4 * π)).neg
-      simpa using this.exp
-    have h2 := ((h1.const_sub 1).pow 2)
-    refine h2.congr_deriv ?_
-    simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-    ring
   have hS := (hasDerivAt_rhoUDeriv hx).sqrt hD.ne'
-  have := (hQ.mul hS).div_const π
+  have := (hA.mul hS).div_const π
   refine this.congr_deriv ?_
-  unfold rhoT'
+  unfold rhoTOf'
   ring
 
-lemma rhoT_bounds {r : ℝ} (hr : 0 < r) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ x : ℝ, xiStar + r ≤ x → |rhoT x| ≤ K ∧ |rhoT' x| ≤ K * (1 + x) := by
+/-- Uniform bounds on `rhoTOf A` and `rhoTOf' A A'` on `[ξ_* + r, ∞)` for any bounded amplitude `A`
+with `|A(x)| ≤ MA` and `|A'(x)| ≤ MAp` there (`cts:SDV-upper`, `ctu:V-exp`). -/
+lemma rhoTOf_bounds {A A' : ℝ → ℝ} {r MA MAp : ℝ} (hr : 0 < r) (hMA : 0 ≤ MA) (hMAp : 0 ≤ MAp)
+    (hA : ∀ x : ℝ, xiStar + r ≤ x → |A x| ≤ MA ∧ |A' x| ≤ MAp) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ x : ℝ, xiStar + r ≤ x → |rhoTOf A x| ≤ K ∧ |rhoTOf' A A' x| ≤ K * (1 + x) := by
   obtain ⟨Cρ, hCρ, hCρb⟩ := rhoU_deriv_ratio_bounds
   have hpi := Real.pi_pos
   set Dr := rhoUDeriv (xiStar + r) with hDr
   have hDr0 : 4 / 3 < Dr := rhoUDeriv_ge (by linarith)
-  refine ⟨(8 * π * √Dr + Cρ * (4 / 3) / r ^ 2 / (2 * √(4 / 3))) / π + √Dr / π + 1, by positivity, ?_⟩
+  set C2 : ℝ := MA * (Cρ * (4 / 3) / r ^ 2 / (2 * √(4 / 3))) with hC2
+  have hC20 : 0 ≤ C2 := by positivity
+  refine ⟨(MAp * √Dr + C2) / π + MA * √Dr / π + 1, by positivity, ?_⟩
   intro x hx
   have hxs : xiStar < x := by linarith
+  have hx0 : 0 ≤ x := (lt_trans xiStar_pos hxs).le
   have hDx : rhoUDeriv x ≤ Dr :=
-    (rhoUDeriv_strictAntiOn.antitoneOn (mem_Ioi.mpr (by linarith)) (mem_Ioi.mpr hxs) hx)
+    rhoUDeriv_strictAntiOn.antitoneOn (mem_Ioi.mpr (by linarith)) (mem_Ioi.mpr hxs) hx
   have hDx0 : 4 / 3 < rhoUDeriv x := rhoUDeriv_ge hxs
   have hsq1 : √(4 / 3 : ℝ) ≤ √(rhoUDeriv x) := Real.sqrt_le_sqrt hDx0.le
   have hsq2 : √(rhoUDeriv x) ≤ √Dr := Real.sqrt_le_sqrt hDx
-  have hsq0 : 0 < √(4 / 3 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
-  have hex : Real.exp (-(4 * π * x)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [lt_trans xiStar_pos hxs])
-  have hex0 : 0 < Real.exp (-(4 * π * x)) := Real.exp_pos _
-  have hQ0 : 0 ≤ Qfun x := sq_nonneg _
-  have hQ1 : Qfun x ≤ 1 := by
-    unfold Qfun; nlinarith
+  obtain ⟨hAx, hApx⟩ := hA x hx
   have hD2 := (hCρb hxs).2
   have hru := rhoU_le hxs.le
   have hdx : |rhoUDeriv2 x| ≤ Cρ * (4 / 3) * (1 + x) / r ^ 2 := by
@@ -136,53 +126,82 @@ lemma rhoT_bounds {r : ℝ} (hr : 0 < r) :
         _ ≤ Cρ * rhoU x := hD2
         _ ≤ Cρ * (4 / 3 * x) := mul_le_mul_of_nonneg_left hru hCρ.le
     rw [le_div_iff₀ h1]
-    have hx0 : 0 ≤ x := (lt_trans xiStar_pos hxs).le
     nlinarith
   constructor
-  · unfold rhoT
-    rw [abs_div, abs_mul, abs_of_nonneg hQ0, abs_of_nonneg (Real.sqrt_nonneg _), abs_of_pos hpi]
-    have : Qfun x * √(rhoUDeriv x) ≤ 1 * √Dr := mul_le_mul hQ1 hsq2 (Real.sqrt_nonneg _) zero_le_one
-    have h4 : Qfun x * √(rhoUDeriv x) / π ≤ √Dr / π := by
-      rw [one_mul] at this; exact div_le_div_of_nonneg_right this hpi.le
-    have h5 : 0 ≤ √Dr / π := by positivity
-    have h6 : 0 ≤ (8 * π * √Dr + Cρ * (4 / 3) / r ^ 2 / (2 * √(4 / 3))) / π := by positivity
+  · unfold rhoTOf
+    rw [abs_div, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _), abs_of_pos hpi]
+    have h1 : |A x| * √(rhoUDeriv x) ≤ MA * √Dr :=
+      mul_le_mul hAx hsq2 (Real.sqrt_nonneg _) hMA
+    have h4 : |A x| * √(rhoUDeriv x) / π ≤ MA * √Dr / π :=
+      div_le_div_of_nonneg_right h1 hpi.le
+    have h6 : 0 ≤ (MAp * √Dr + C2) / π := by positivity
     linarith
-  · unfold rhoT'
-    have hx0 : 0 ≤ x := (lt_trans xiStar_pos hxs).le
-    set C2 : ℝ := Cρ * (4 / 3) / r ^ 2 / (2 * √(4 / 3)) with hC2
-    have hC20 : 0 ≤ C2 := by positivity
-    have h1e : 0 ≤ 1 - Real.exp (-(4 * π * x)) := by linarith
-    have hT1 : |8 * π * (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x)) * √(rhoUDeriv x)| ≤
-        8 * π * √Dr := by
-      rw [abs_of_nonneg (by positivity)]
-      have : (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x)) ≤ 1 := by nlinarith
-      calc 8 * π * (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x)) * √(rhoUDeriv x)
-          = 8 * π * ((1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x))) * √(rhoUDeriv x) := by ring
-        _ ≤ 8 * π * 1 * √Dr := by
-            gcongr
-        _ = 8 * π * √Dr := by ring
-    have hT2 : |Qfun x * (rhoUDeriv2 x / (2 * √(rhoUDeriv x)))| ≤ C2 * (1 + x) := by
-      rw [abs_mul, abs_of_nonneg hQ0, abs_div, abs_of_pos (by positivity : 0 < 2 * √(rhoUDeriv x))]
+  · unfold rhoTOf'
+    have hT1 : |A' x * √(rhoUDeriv x)| ≤ MAp * √Dr := by
+      rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+      exact mul_le_mul hApx hsq2 (Real.sqrt_nonneg _) hMAp
+    have hT2 : |A x * (rhoUDeriv2 x / (2 * √(rhoUDeriv x)))| ≤ C2 * (1 + x) := by
+      rw [abs_mul, abs_div, abs_of_pos (by positivity : 0 < 2 * √(rhoUDeriv x))]
       have hden : 2 * √(4 / 3 : ℝ) ≤ 2 * √(rhoUDeriv x) := by linarith
-      calc Qfun x * (|rhoUDeriv2 x| / (2 * √(rhoUDeriv x))) ≤ 1 * (|rhoUDeriv2 x| / (2 * √(rhoUDeriv x))) :=
-            mul_le_mul_of_nonneg_right hQ1 (by positivity)
-        _ = |rhoUDeriv2 x| / (2 * √(rhoUDeriv x)) := one_mul _
-        _ ≤ |rhoUDeriv2 x| / (2 * √(4 / 3 : ℝ)) :=
-            div_le_div_of_nonneg_left (abs_nonneg _) (by positivity) hden
-        _ ≤ (Cρ * (4 / 3) * (1 + x) / r ^ 2) / (2 * √(4 / 3 : ℝ)) :=
-            div_le_div_of_nonneg_right hdx (by positivity)
+      calc |A x| * (|rhoUDeriv2 x| / (2 * √(rhoUDeriv x)))
+          ≤ MA * (|rhoUDeriv2 x| / (2 * √(rhoUDeriv x))) :=
+            mul_le_mul_of_nonneg_right hAx (by positivity)
+        _ ≤ MA * (|rhoUDeriv2 x| / (2 * √(4 / 3 : ℝ))) :=
+            mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (abs_nonneg _) (by positivity) hden) hMA
+        _ ≤ MA * ((Cρ * (4 / 3) * (1 + x) / r ^ 2) / (2 * √(4 / 3 : ℝ))) :=
+            mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hdx (by positivity)) hMA
         _ = C2 * (1 + x) := by rw [hC2]; ring
     rw [abs_div, abs_of_pos hpi]
-    have hsum : |8 * π * (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x)) * √(rhoUDeriv x) +
-        Qfun x * (rhoUDeriv2 x / (2 * √(rhoUDeriv x)))| ≤ 8 * π * √Dr + C2 * (1 + x) :=
-      (abs_add_le _ _).trans (add_le_add hT1 hT2)
+    have hsum : |A' x * √(rhoUDeriv x) + A x * (rhoUDeriv2 x / (2 * √(rhoUDeriv x)))| ≤
+        MAp * √Dr + C2 * (1 + x) := (abs_add_le _ _).trans (add_le_add hT1 hT2)
     have hDr0' : 0 ≤ √Dr := Real.sqrt_nonneg _
-    calc _ ≤ (8 * π * √Dr + C2 * (1 + x)) / π := div_le_div_of_nonneg_right hsum hpi.le
-      _ ≤ ((8 * π * √Dr + C2) / π + √Dr / π + 1) * (1 + x) := by
+    calc _ ≤ (MAp * √Dr + C2 * (1 + x)) / π := div_le_div_of_nonneg_right hsum hpi.le
+      _ ≤ ((MAp * √Dr + C2) / π + MA * √Dr / π + 1) * (1 + x) := by
           rw [div_le_iff₀ hpi]
-          have h1 : (8 * π * √Dr + C2) / π * π = 8 * π * √Dr + C2 := by field_simp
-          have h2 : √Dr / π * π = √Dr := by field_simp
-          nlinarith [mul_nonneg (mul_nonneg hpi.le hDr0') hx0, mul_nonneg hC20 hx0, mul_nonneg hpi.le hx0,
-            mul_nonneg hDr0' hx0]
+          have h1 : (MAp * √Dr + C2) / π * π = MAp * √Dr + C2 := by field_simp
+          have h2 : MA * √Dr / π * π = MA * √Dr := by field_simp
+          nlinarith [mul_nonneg (mul_nonneg hMAp hDr0') hx0, mul_nonneg hC20 hx0, mul_nonneg hpi.le hx0,
+            mul_nonneg (mul_nonneg hMA hDr0') hx0, mul_nonneg hMA hDr0']
+
+/-- `Q(x) = (1 - e^{-4πx})²`. -/
+noncomputable def Qfun (x : ℝ) : ℝ := (1 - Real.exp (-(4 * π * x))) ^ 2
+
+/-- The real weight `ρ̃ = Q √(ρ_U') / π` and its derivative. -/
+noncomputable def rhoT (x : ℝ) : ℝ := Qfun x * √(rhoUDeriv x) / π
+
+noncomputable def rhoT' (x : ℝ) : ℝ :=
+  (8 * π * (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x)) * √(rhoUDeriv x) +
+    Qfun x * (rhoUDeriv2 x / (2 * √(rhoUDeriv x)))) / π
+
+lemma hasDerivAt_rhoT {x : ℝ} (hx : xiStar < x) : HasDerivAt rhoT (rhoT' x) x := by
+  have hQ : HasDerivAt Qfun (8 * π * (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x))) x := by
+    have h1 : HasDerivAt (fun t : ℝ => Real.exp (-(4 * π * t))) (Real.exp (-(4 * π * x)) * (-(4 * π))) x := by
+      have := ((hasDerivAt_id x).const_mul (4 * π)).neg
+      simpa using this.exp
+    have h2 := ((h1.const_sub 1).pow 2)
+    refine h2.congr_deriv ?_
+    simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    ring
+  exact hasDerivAt_rhoTOf (A := Qfun)
+    (A' := fun t => 8 * π * (1 - Real.exp (-(4 * π * t))) * Real.exp (-(4 * π * t))) hx hQ
+
+lemma rhoT_bounds {r : ℝ} (hr : 0 < r) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ x : ℝ, xiStar + r ≤ x → |rhoT x| ≤ K ∧ |rhoT' x| ≤ K * (1 + x) := by
+  refine rhoTOf_bounds (A := Qfun)
+    (A' := fun t => 8 * π * (1 - Real.exp (-(4 * π * t))) * Real.exp (-(4 * π * t)))
+    (MA := 1) (MAp := 8 * π) hr zero_le_one (by positivity) fun x hx => ?_
+  have hx0 : 0 < x := lt_trans xiStar_pos (by linarith)
+  have hex : Real.exp (-(4 * π * x)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [Real.pi_pos])
+  have hex0 : 0 < Real.exp (-(4 * π * x)) := Real.exp_pos _
+  refine ⟨?_, ?_⟩
+  · rw [abs_of_nonneg (sq_nonneg _)]; unfold Qfun; nlinarith
+  · have h1e : 0 ≤ 1 - Real.exp (-(4 * π * x)) := by linarith
+    rw [abs_of_nonneg (by positivity)]
+    have : (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x)) ≤ 1 := by nlinarith
+    nlinarith [Real.pi_pos]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE3.rhoTOf_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms rhoTOf_bounds
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE3

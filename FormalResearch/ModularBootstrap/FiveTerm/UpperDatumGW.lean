@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Final
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterTipGW
 public import FormalResearch.ModularBootstrap.GeneralWeight.GwHalfCubic
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
@@ -22,7 +23,9 @@ and the general-weight limiting edge amplitude `gwB0raw` / `gwCsubUp` of `ctu:B0
   Cauchy-even secant integral (`UpperCsubHolo`, `UpperCsubReg`);
 * `gwUpperDatum (prob : FixedWeightProblem) : UpperDatum`;
 * `gw_e1 (prob : FixedWeightProblem) : UpperE1.E1Of (gwUpperDatum prob)` (full `E1` at every fixed weight);
-* Concrete exercises `probW2Q1_e1` (`w = 2, Q ≡ 1`, `c₁(δ) < 0`) and `probFracMu_e1` (`w = 1, μ = 1/8 < 1/4`).
+* `gw_e2 (prob : FixedWeightProblem) : UpperE2.E2Of (gwUpperDatum prob)` (full `E2` at every fixed weight);
+* Concrete exercises `probW2Q1_e1`, `probW2Q1_e2` (`w = 2, Q ≡ 1`, `c₁(δ) < 0`) and
+  `probFracMu_e1`, `probFracMu_e2` (`w = 1, μ = 1/8 < 1/4`).
 -/
 
 @[expose] public section
@@ -688,6 +691,11 @@ lemma gwUpperDatum_CsubUp (prob : FixedWeightProblem) :
 theorem gw_e1 (prob : FixedWeightProblem) : E1Of (gwUpperDatum prob) :=
   e1Of (gwUpperDatum prob)
 
+/-- **Full `E2` at general fixed weight** (`cts:upper-design`, Lemma C11 (2), first part; `cmb:K3`; `ctu:tip-window`):
+`E2Of (gwUpperDatum prob)` holds unconditionally for every `prob : FixedWeightProblem`. -/
+theorem gw_e2 (prob : FixedWeightProblem) : UpperE2.E2Of (gwUpperDatum prob) :=
+  UpperE2.e2Of (gwUpperDatum prob)
+
 /-! ### 5. Concrete exercises: `w = 2, Q ≡ 1` (`c₁(δ) < 0`) and `μ = 1 / 8 < 1 / 4` -/
 
 /-- Full `E1` at `w = 2, Q ≡ 1` (where `c₁(δ) < 0`, opposite sign from Virasoro). -/
@@ -695,6 +703,12 @@ theorem probW2Q1_e1 : E1Of (gwUpperDatum probW2Q1) := gw_e1 probW2Q1
 
 /-- Full `E1` at `w = 1, m = 1, μ = 1 / 8 < 1 / 4` (where `gwDecayRateX = π / 4 < 1`). -/
 theorem probFracMu_e1 : E1Of (gwUpperDatum probFracMu) := gw_e1 probFracMu
+
+/-- Full `E2` at `w = 2, Q ≡ 1` (where `c₁(δ) < 0`, opposite sign from Virasoro). -/
+theorem probW2Q1_e2 : UpperE2.E2Of (gwUpperDatum probW2Q1) := gw_e2 probW2Q1
+
+/-- Full `E2` at `w = 1, m = 1, μ = 1 / 8 < 1 / 4` (where `gwDecayRateX = π / 4 < 1`). -/
+theorem probFracMu_e2 : UpperE2.E2Of (gwUpperDatum probFracMu) := gw_e2 probFracMu
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.gwCsubUp_reg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -708,6 +722,10 @@ theorem probFracMu_e1 : E1Of (gwUpperDatum probFracMu) := gw_e1 probFracMu
 #guard_msgs (whitespace := lax) in
 #print axioms gw_e1
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.gw_e2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gw_e2
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.probW2Q1_e1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms probW2Q1_e1
@@ -715,5 +733,13 @@ theorem probFracMu_e1 : E1Of (gwUpperDatum probFracMu) := gw_e1 probFracMu
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.probFracMu_e1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms probFracMu_e1
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.probW2Q1_e2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms probW2Q1_e2
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.probFracMu_e2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms probFracMu_e2
 
 end FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
