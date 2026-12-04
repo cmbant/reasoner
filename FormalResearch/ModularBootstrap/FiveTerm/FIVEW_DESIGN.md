@@ -43,12 +43,12 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | E6 | `gw_e6` | `UpperE6GW` |
 | E8, E8vi, ECsubReg | `gw_e8`, `gw_e8vi`, `gw_ecsubreg` | `UpperE8GW` |
 | E10 | `gw_e10` (with `gwTipThermalDatum`), `gw_Ggeo_eq_virasoro_slit` | `UpperE10GW` |
-| E7 statement | `E7Of D` frozen, bridge `e7_of_virasoro`; `e7Of_of_tauCoreChartOf D (h : TauCoreChartOf D) : E7Of D` (U9-B3; `TauCoreChartOf D` is B4) | `UpperE7Of`, `UpperE7MainOf` |
+| E7 | `gw_e7 prob : E7Of (gwUpperDatum prob)`, from the unconditional `e7Of D : E7Of D` (`UpperE7Complete`, via `e7Of_of_tauCoreChartOf` and `tauCoreChart_of_kernel_contOf D tauChartKernel_regOf tauChartCont_regOf`); bridge `e7_of_virasoro` (`UpperE7Of`) | `UpperE7GW`, `UpperE7Complete` |
 | ETauReg | `gw_etauReg` | `UpperTauRegGW` |
 | A5 Cardy/density objects (U11-B0) | `gw_thermalMatches` and the `gw_*` instances | `UpperA5CoreGW` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
 
-**Remaining:** E7 (U9), A4 (U10), A5 (U11), the general-weight assembly and the two-sided `ctu:main` (U12), and the
+**Remaining:** A4 (U10), A5 (U11), the general-weight assembly and the two-sided `ctu:main` (U12), and the
 companions (U13). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
 A5: no sign of `c_1(δ)` or `c_0^*`, no `p = 0` integrability, no `e^{-πx}` outer rate. Every `e^{-π|x-y|}` in E7 is
 Blaschke-pair geometry and weight-free. The genuinely weight-dependent content is small: E7 has 3 files, A4 none,
@@ -199,11 +199,22 @@ lemmas that already have `Of` versions.
     `theorem e7Of_of_tauCoreChartOf (D : UpperDatum) (h : TauCoreChartOf D) : E7Of D` (`UpperE7MainOf`), where
     `def TauCoreChartOf (D : UpperDatum) : Prop := ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (fun c d x => pieceTauCoreOf D P c d x - airyCoreEOf D.toOuterTipDatum P c d x)`
-    (`UpperE7TauCoreChart`). B4 must prove `TauCoreChartOf D` (Virasoro: `tauCoreChart_of_kernel_cont tauChartKernel_reg tauChartCont_reg`, so
-    `TauChartKernelOf D` and `TauChartContOf D` are the two B4 statements).
-  - **B4**, tip-kernel chart and top (41 files, 7.4k lines): TauChart*, Main, Complete. Also a new `UpperE7GW` with
-    `gw_e7 prob : E7Of (gwUpperDatum prob) (gwTipThermalDatum prob)`, checked at `probW2Q1` and `probFracMu`, as
-    E6 was.
+    (`UpperE7TauCoreChart`). B4 proves `TauCoreChartOf D` (Virasoro: `tauCoreChart_of_kernel_cont tauChartKernel_reg tauChartCont_reg`, so
+    `TauChartKernelOf D` and `TauChartContOf D` are the two B4 statements, both proved).
+  - **B4** (done, U9-B4), tip-kernel chart and top (41 files, 7.4k lines; 22 TauChart files gained an `Of` section, 2.7k lines added; 2 files edited by hand):
+    **Sixteen TauChart files are datum-free and untouched** (pure chart/Airy/contour calculus: Arc, BottomMajorant, Boundary, ContCut, ContRegular, Contour, CutSep,
+    K3Bound, K3Hadamard, K3Log, K3MixedAlg, Phase, Ratio, Rectangle, RectangleGeometry, SideReg). The other 22 (Decomp, Congr, First, Kernel, K1, K2, K3Jet, K3Bound2, K3Mixed,
+    K4Cut, K4Reg, NodeLoc, Subtractions, ContReal, ContSubst, ContTrace, ContGlue, Hol, PieceReg, Window, ContProof, Assembly) use the *Of copy of the proof* route
+    (generator `cv.py`; objects over `D : OuterTipDatum` where only tip objects occur, `D : UpperDatum` where `PieceRegOf` occurs; no abstract core was needed because the
+    chart kernel, `tauChartCont` and the sites already sit over `tauHatOf`/`McOf`/`chiTildeOf`). Hand patches: `D` as a local name (`K3Jet`), `thetaPot_eq_integral`
+    to `unfold thetaPotOf` (`ContReal`), a rewrite list continued on a second line (`ContSubst`), `UpperE0.e0Of D` (`Hol`), `nodeLocAllOf D.toOuterTipDatum`
+    (`NodeLoc`). No heartbeat raise. **No datum field was missing.**
+    Exported: `tauChartKernel_regOf D : TauChartKernelOf D` (`NodeLoc`), `tauChartCont_regOf D : TauChartContOf D` (`ContProof`),
+    `tauCoreChart_of_kernel_contOf D` (`Assembly`), and in `UpperE7Complete`: `e7Of D : E7Of D` (unconditional for every `D : UpperDatum`); the Virasoro `e7` is now
+    `e7_of_virasoro (e7Of virasoroUpperDatum)` and `a4` follows through `UpperA4MidFinal.a4_of_e7 e7`. `UpperE7GW.gw_e7 prob : E7Of (gwUpperDatum prob)`, with the
+    concrete checks `probW2Q1_e7`, `probFracMu_e7` (no `T` is needed).
+    **For B5:** the Virasoro twin of every `…Of` declaration in the 22 files is now dead (`e7_of_cont`, `e7_of_kernel_cont`, `e7_of_tauCoreChart`, `tauChartKernel_reg`, `tauChartCont_reg`,
+    `tauCoreChart_of_kernel_cont` and their chain; `UpperE7Main` keeps them until then).
 - **B5, retire Virasoro duplicates (after B4 and U10/U11 consume the `Of` forms).** B1 (partly) and B2a used the
   "Of copy" route: the Virasoro statements involve the tip lobe and `chiSh`/`chiTilde ≥ ξ_*`, so they are not instances
   of the `Of` lemmas without comparison hypotheses. Once `e7 := e7_of_virasoro (e7Of virasoroUpperDatum …)` and the
@@ -391,11 +402,10 @@ from `FPFinal`).
 - **Checks at each `gw_` headline:** `probW2Q1` (`c_0^* > 0`) and `probFracMu` (`μ < 1/4`), as for E6.
 
 **Order and estimate.** The critical path is:
-1. U9 B4 (`TauCoreChartOf D`, then `e7Of_of_tauCoreChartOf`; B0-B3 done).
-2. U10-B3.
-3. U12.
+1. U10-B3 (U9 is done: `e7Of`, `gw_e7`).
+2. U12.
 
-Run in parallel with step 1: U10-B1/B2, U11-B2, B4 (B0, B1, B3 done), and U13 `ctu:table`.
+Run in parallel with step 1: U10-B1/B2, U11-B2, and U13 `ctu:table`.
 
 About 60k lines are touched, of which about 3k are new content (U9 3 files, U10 about 100 lines, U11-B0 about
 1.5k, U12 about 0.5k).
