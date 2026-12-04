@@ -47,6 +47,19 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 /-! ### 1. Minimal upper-design datum `UpperDatum` -/
 
+/-- `δ = 0`, `k = ∞`, `F = 0` smooth amplitude factor `ampFix(b) (-i b)^{w - 1} b^{1/2}`
+(`cts:regI-vdC`, `ctu:B0`). -/
+noncomputable def smoothAmp0OfFields (w : ℕ) (ampFix : ℂ → ℂ) (b : ℂ) : ℂ :=
+  ampFix b * (-Complex.I * b) ^ (w - 1) * b ^ (1 / 2 : ℂ)
+
+/-- `δ = 0`, `k = ∞`, `F = 0` chart limit amplitude `ampB0` over raw datum fields
+(`cts:regI-vdC`, `ctu:B0`). -/
+noncomputable def ampB0OfFields (w : ℕ) (ampFix : ℂ → ℂ) (D0 : OuterTipDatum) (s a : ℂ) : ℂ :=
+  (1 / virXPrime a) ^ (w - 1) * regR 0 s a *
+    starRingEnd ℂ (smoothAmp0OfFields w ampFix (starRingEnd ℂ (virV s a) + Complex.I / 2)) *
+    deriv (fun t => virV t a) s *
+    Complex.exp (-(Complex.I * ((psiKtip : ℂ) * D0.psi0 (a / (psiKtip : ℂ))) * s))
+
 /-- Minimal extension of `OuterTipDatum` holding exactly the extra data consumed by E1's
 middle-band heights and full E1 assembly (`cts:design`, `ctu:Csub`). -/
 structure UpperDatum extends OuterTipDatum where
@@ -118,6 +131,17 @@ structure UpperDatum extends OuterTipDatum where
   hEeExt_modulus : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 4 → ∀ {x : ℝ}, xiStar ≤ x →
     ‖EeExt δ (x : ℂ)‖ * Real.exp (toOuterStripDatum.DeltaPhi δ (x : ℂ)).re =
       ‖fDelta Gout δ (Complex.I * (yOfX x : ℂ))‖
+  /-- Even part of the `δ = 0` limiting amplitude `B_{0,ev}^{(D)}(q; a)` (`cts:regI-vdC`, `ctu:B0`,
+  `ctu:Csub`, consumed by `E4`). -/
+  B0ev : ℂ → ℂ → ℂ
+  /-- Identification of `B0ev` with `evenPart (ampB0OfFields · a)` on a real-`a` polydisc (`ctu:B0`). -/
+  hB0ev_eq : ∃ r : ℝ, 0 < r ∧ ∀ a : ℝ, |a| < r → ∀ q : ℂ, ‖q‖ < r ^ 2 →
+    B0ev q (a : ℂ) = EvenOddSplit.evenPart (fun s => ampB0OfFields prob.w ampFix toOuterTipDatum s (a : ℂ)) q
+  /-- Exact secant formula defining `CsubUp` from `B0ev` (`cts:regI-vdC`, `ctu:Csub`, consumed by `E4`). -/
+  hCsubUp_eq : ∀ x : ℝ, CsubUp x =
+    if aOfX x = 0 then -2 * Real.sqrt (2 * π / (3 * x)) * (deriv (fun q : ℂ => B0ev q 0) 0).re
+    else -2 * Real.sqrt (2 * π / (3 * x)) *
+      ((B0ev 0 (aOfX x : ℂ) - B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)) / (aOfX x : ℂ)).re
 
 /-! ### 2. Parametrised E1 height objects over `UpperDatum` -/
 
@@ -606,6 +630,35 @@ noncomputable def virasoroUpperDatum : UpperDatum where
   hWslit_cont := virasoro_Wslit_cont
   hWslit_lower := virasoro_Wslit_lower
   hEeExt_modulus := fun {_} hδ0 hδ4 {_} hx => EeExt_modulus_identity hδ0 hδ4 hx
+  B0ev := UpperDesign.B0ev
+  hB0ev_eq := by
+    obtain ⟨r1, hr1, h1⟩ := B0ev_eq_evenPart
+    obtain ⟨r2, hr2, h2⟩ := virasoroOuterTipDatum_psi0_eq
+    have hKpos : 0 < psiKtip := by unfold psiKtip; have := betaTip_pos; positivity
+    refine ⟨min r1 (psiKtip * r2), lt_min hr1 (mul_pos hKpos hr2), fun a ha q hq => ?_⟩
+    have ha1 : |a| < r1 := ha.trans_le (min_le_left _ _)
+    have ha2 : |a| < psiKtip * r2 := ha.trans_le (min_le_right _ _)
+    have hq1 : ‖q‖ < r1 ^ 2 := hq.trans_le (pow_le_pow_left₀ (le_min hr1.le (mul_pos hKpos hr2).le) (min_le_left _ _) 2)
+    rw [h1 a ha1 q hq1]
+    have hdiv : (a : ℂ) / (psiKtip : ℂ) ∈ ball (0 : ℂ) r2 := by
+      rw [mem_ball_zero_iff, norm_div, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+        Real.norm_eq_abs, abs_of_pos hKpos, div_lt_iff₀ hKpos]
+      linarith
+    have hpsi : (psiKtip : ℂ) * virasoroOuterTipDatum.psi0 ((a : ℂ) / (psiKtip : ℂ)) = virPsi 0 (a : ℂ) := by
+      rw [h2 _ hdiv]
+      unfold virPsi psiKtip
+      rw [Real.zero_rpow (by norm_num)]
+      have hK : ((2 : ℝ) ^ (2 / 3 : ℝ) * betaTip : ℝ) ≠ 0 := hKpos.ne'
+      congr 2
+      push_cast
+      ring
+    have hfn : (fun s => ampB0 s (a : ℂ)) =
+        (fun s => ampB0OfFields Crossing.virasoroProblem.w FiveTerm.ampFix virasoroOuterTipDatum s (a : ℂ)) := by
+      ext s
+      unfold ampB0 ampB0OfFields smoothAmp0 smoothAmp0OfFields Crossing.virasoroProblem
+      simp only [Nat.sub_self, pow_zero, one_mul, mul_one, hpsi]
+    rw [hfn]
+  hCsubUp_eq := fun _ => rfl
 
 /-! ### 5. Virasoro bridge lemmas -/
 
@@ -616,6 +669,8 @@ lemma virasoroUpperDatum_toOuterStripDatum :
     virasoroUpperDatum.toOuterStripDatum = virasoroOuterStripDatum := rfl
 
 lemma virasoroUpperDatum_CsubUp : virasoroUpperDatum.CsubUp = UpperDesign.CsubUp := rfl
+
+lemma virasoroUpperDatum_B0ev : virasoroUpperDatum.B0ev = UpperDesign.B0ev := rfl
 
 lemma combAmpOf_virasoro : combAmpOf virasoroOuterStripDatum = combAmp := rfl
 

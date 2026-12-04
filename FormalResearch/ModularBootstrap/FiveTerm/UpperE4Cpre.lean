@@ -5,6 +5,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperCpreGlobalFree
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBandClause
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperXsplitNear
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCombData
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4BC
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Band
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Comb
 
 /-!
 # `E4`: every clause except the `Ẽ` bounds, from `E0`, `E1`, `E2` (`cts:regI-vdC`)
@@ -24,17 +27,6 @@ open FormalResearch.ModularBootstrap.Upper.Comb
 
 namespace FormalResearch.ModularBootstrap.FiveTerm
 open UpperDesign OuterStrip
-
-lemma tendsto_delta_zero (P : CutoffParams) : Tendsto (delta P) atTop (𝓝 0) := by
-  have hlim : Tendsto (fun c : ℝ => Real.log c / c) atTop (𝓝 0) := by
-    simpa only [pow_one, one_mul, add_zero] using
-      Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-  convert hlim.const_mul P.Kδ using 1
-  · ext c
-    unfold delta
-    rw [Real.rpow_neg_one, div_eq_mul_inv]
-    ring
-  · rw [mul_zero]
 
 /-- The smallness conditions of `upperCpre_global_free` (with `k = c`, `M = C_M λ`) hold for large `c`. -/
 lemma eventually_cpre_small (P : CutoffParams) {δ₀ : ℝ} (Cg CM : ℝ) (hδ₀ : 0 < δ₀) :
@@ -316,8 +308,207 @@ theorem upperE4_cpre (h0 : E0) (h1 : E1) (h2 : E2) :
     rw [← hxpt] at h
     exact abs_le_mul_mono' hCb hCb_le h
 
+/-- General-weight data of the explicit amplitude (`ctu:upper-transfer`, `cts:regI-vdC`). -/
+def AmpDataOf (D : OuterStripDatum) (M δ r Ψ α : ℝ) (F ψt : ℂ → ℂ) : Prop :=
+  DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) ∧ (∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ M) ∧
+  (∀ b ∈ ball (Complex.I / 2) (1 / 32), F (-starRingEnd ℂ b) = starRingEnd ℂ (F b)) ∧
+  F (Complex.I / 2) = 0 ∧ (∀ v : ℝ, (F ((v : ℂ) + Complex.I / 2)).re = 0) ∧
+  DifferentiableOn ℂ ψt (ball (0 : ℂ) r) ∧ (∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ) ∧
+  (∀ a : ℝ, a < 0 → |a| < α → ψt (a : ℂ) = ((psiUpOf D δ a : ℝ) : ℂ)) ∧ ∃ ψ₀ : ℝ, ψt 0 = (ψ₀ : ℂ)
+
+/-- **General-weight `E4`, the `C_pre` part** (`ctu:upper-transfer`, `cts:regI-vdC`): assembles all non-`Ẽ`
+clauses of `E4Of D` together with the comb remainder `F`, holomorphic phase `ψt`, and the order-`(w-1)` Hankel
+representation of `-hhatProfOf D P c d x * exp(c * Lfun x)`. -/
+theorem upperE4_cpreOf (D : UpperDatum) (h0 : UpperE0.E0Of D.toOuterTipDatum) (h0' : UpperE0.E0ii'Of D.toOuterTipDatum)
+    (h1 : UpperE1.E1Of D) (h2 : UpperE2.E2Of D) :
+    ∃ r Ψ α : ℝ, 0 < r ∧ 0 ≤ Ψ ∧ 0 < α ∧ ∀ ρ : ℝ, 0 < ρ → UniformEst fun rs C P c d =>
+      let P0 := P.toCutoffParams
+      let δ := delta P0 c
+      1 < c ∧ 0 < δ ∧ δ < 1 / 10 ∧
+      ∃ (Cpre : ℝ → ℝ) (F ψt : ℂ → ℂ), ContDiff ℝ 1 Cpre ∧ AmpDataOf D.toOuterStripDatum (C * lam c) δ r Ψ α F ψt ∧
+        DifferentiableOn ℂ F (bandUpper (1 / 8)) ∧
+        (∀ b : ℂ, |b.im - 1 / 2| < 1 / 16 → ‖F b‖ ≤ C * lam c) ∧
+        (∀ x : ℝ, 0 < x → ((-hhatProfOf D P c d x * Real.exp (c * Lfun x) : ℝ) : ℂ) =
+          ((Real.sqrt (2 * c / (3 * x)) / x ^ (D.prob.w - 1) : ℝ) : ℂ) * Complex.exp ((π : ℂ) * Complex.I / 4) *
+            ∫ u : ℝ, starRingEnd ℂ (UpperE3.upperAmpOf D δ F (4 * π * c * x / 3) ((u : ℂ) + Complex.I / 2)) *
+              Complex.exp (Complex.I * ((c * phiDual u x : ℝ) : ℂ))) ∧
+        ∀ x : ℝ, xiStar - rs ≤ x → x ≤ UpperE1.xsplitOf D.toOuterTipDatum P0 c →
+          |x - xiStar| < ρ ∧
+          Cpre =ᶠ[𝓝 x] cpreExpOf D δ c c F ψt ∧ 0 < Cpre x ∧ |deriv Cpre x| ≤ C ∧
+          (xiStar ≤ x →
+            |Cpre x - 2 * Real.sqrt (2 / (3 * x)) * (D.B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re| ≤
+              C * (δ + c⁻¹) * (2 * Real.sqrt (2 / (3 * x)) * |(D.B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re|)) ∧
+          (UpperE1.chi1Of D.toOuterTipDatum P0 c d ≤ x →
+            |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π *
+                  (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P0 c x) ^ (-(1 / 2) : ℝ)) -
+                combAmpOf D.toOuterStripDatum δ x * Rdel δ x| ≤
+              C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P0 c x)⁻¹) *
+                (combAmpOf D.toOuterStripDatum δ x * Rdel δ x)) := by
+  obtain ⟨K, Ψ', α, rE, hK, hΨ', hα, hrE, hαrE, hpsi⟩ := psiTildeOf_of_E0Of D.toOuterTipDatum h0
+  obtain ⟨r₀g, k₀g, hr₀g, hk₀g, hglob⟩ := upperCpre_global_freeOf D h0 h0'
+  obtain ⟨-, τ0, CE, hτ0, hCE, hE0⟩ := h0
+  obtain ⟨r₀b, hr₀b, hbandr⟩ := upperCpre_band_chi1Of D
+  set r : ℝ := min (min r₀g r₀b) rE with hrdef
+  have hr0 : 0 < r := lt_min (lt_min hr₀g hr₀b) hrE
+  have hrg : r ≤ r₀g := (min_le_left _ _).trans (min_le_left _ _)
+  have hrb : r ≤ r₀b := (min_le_left _ _).trans (min_le_right _ _)
+  have hrrE : r ≤ rE := min_le_right _ _
+  obtain ⟨δ₀g, Cg, c₀g, rxg, C₀g, hδ₀g, hCg, hc₀g, hrxg, hC₀g, hglob'⟩ := hglob r hr0 hrg α Ψ' hα hΨ'
+  obtain ⟨rxb, hrxb, hband⟩ := hbandr r hr0 hrb α hα
+  set Ψ : ℝ := Ψ' with hΨdef
+  have hΨ0 : 0 ≤ Ψ := hΨ'
+  obtain ⟨r0c, hr0c, hcomb⟩ := UpperE3.e3_comb_repOf D h1 h2
+  obtain ⟨r01, hr01, h1'⟩ := h1
+  obtain ⟨C₀x, hC₀x, hxs⟩ := xsplit_lt_of_E1Of D.toOuterStripDatum
+  refine ⟨r, Ψ, α, hr0, hΨ0, hα, fun ρ hρ => ?_⟩
+  set rx : ℝ := min (min rxg rxb) ρ with hrxdef
+  have hrx : 0 < rx := lt_min (lt_min hrxg hrxb) hρ
+  have hrx_g : rx ≤ rxg := (min_le_left _ _).trans (min_le_left _ _)
+  have hrx_b : rx ≤ rxb := (min_le_left _ _).trans (min_le_right _ _)
+  have hrx_ρ : rx ≤ ρ := min_le_right _ _
+  refine ⟨min (min r0c r01) (rx / 2), lt_min (lt_min hr0c hr01) (by positivity), fun rs hrs hrsr => ?_⟩
+  have hrs_c : rs ≤ r0c := hrsr.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hrs_1 : rs ≤ r01 := hrsr.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hrs_x : rs ≤ rx / 2 := hrsr.trans (min_le_right _ _)
+  obtain ⟨Rc, hRc, hcP⟩ := hcomb rs hrs hrs_c
+  obtain ⟨R1, hR1, h1P⟩ := h1' rs hrs hrs_1
+  refine ⟨⟨min (min Rc.ν0max R1.ν0max) (rx ^ 2 / 24), fun ν => max (Rc.Kmin ν) (R1.Kmin ν),
+    max Rc.CIlin R1.CIlin, max Rc.n0min R1.n0min⟩, lt_min (lt_min hRc hR1) (by positivity), fun P0 hP0 => ?_⟩
+  have hP1 : R1.ok0 P0 := ⟨hP0.1.trans ((min_le_left _ _).trans (min_le_right _ _)), (le_max_right _ _).trans hP0.2⟩
+  have hPc : Rc.ok0 P0 := ⟨hP0.1.trans ((min_le_left _ _).trans (min_le_left _ _)), (le_max_left _ _).trans hP0.2⟩
+  have hν : P0.ν0 ≤ rx ^ 2 / 24 := hP0.1.trans (min_le_right _ _)
+  obtain ⟨C1, hC1, hE1P⟩ := h1P P0 hP1
+  obtain ⟨Cc, hCc, hcombP⟩ := hcP P0 hPc
+  obtain ⟨Cb, hCb, hbandD⟩ := hband P0.Kδ Cc CE Ψ P0.Kδ_pos (by linarith) hCE hΨ0
+  set kp : ℝ := kTip ^ (-(2 / 3) : ℝ) with hkp
+  set Ccl : ℝ := Cg * (2 + Cc ^ 2 * kp ^ 2) with hCcl
+  have hCcl0 : 0 < Ccl := by positivity
+  set Cfin : ℝ := Ccl + C1 + Cc + C₀g * Real.exp (1 / 2 + Ψ' * r) + Cb with hCfin
+  have hCfin1 : 1 ≤ Cfin := by
+    have : 0 ≤ C₀g * Real.exp (1 / 2 + Ψ' * r) := by positivity
+    linarith
+  refine ⟨Cfin, hCfin1, fun P hPP hPR D_d hD => ?_⟩
+  subst hPP
+  have hPR1 : R1.ok P := ⟨hP1, (add_le_add le_rfl (le_max_right _ _)).trans hPR.2.1, (le_max_right _ _).trans hPR.2.2⟩
+  have hPRc : Rc.ok P := ⟨hPc, (add_le_add le_rfl (le_max_left _ _)).trans hPR.2.1, (le_max_left _ _).trans hPR.2.2⟩
+  obtain ⟨c₁, hc₁⟩ := hE1P P rfl hPR1 D_d hD
+  obtain ⟨c₂, hc₂⟩ := hcombP P rfl hPRc D_d hD
+  obtain ⟨c₃, hc₃⟩ := eventually_atTop.mp
+    (eventually_cpre_small P.toCutoffParams Cg Cc (lt_min hδ₀g (by norm_num : (0 : ℝ) < 1 / 4)))
+  obtain ⟨c₄, hc₄1, hband'⟩ := hbandD D_d hD
+  have h5 : Tendsto (fun c : ℝ => 2 * C1 * lam c) atTop (𝓝 0) := by
+    simpa using tendsto_lambdaComb_atTop.const_mul (2 * C1)
+  obtain ⟨c₅, hc₅⟩ := eventually_atTop.mp
+    ((h5.eventually_le_const (by positivity : (0 : ℝ) < rx / 2)).and (eventually_ge_atTop (max c₀g k₀g)))
+  have hν0 := P.toCutoffParams.ν0_pos
+  refine ⟨max c₁ (max c₂ (max c₃ (max c₄ (max c₅ (max (1 / P.toCutoffParams.ν0) (12 * C₀x / (π * rx ^ 2) + 1)))))),
+    fun c hc d hd => ?_⟩
+  have hcc₁ : c₁ ≤ c := (le_max_left _ _).trans hc
+  have hcc₂ : c₂ ≤ c := ((le_max_left _ _).trans (le_max_right _ _)).trans hc
+  have hcc₃ : c₃ ≤ c := ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hc
+  have hcc₄ : c₄ ≤ c :=
+    ((le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))).trans hc
+  have hcc₅ : c₅ ≤ c := ((le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans
+    ((le_max_right _ _).trans (le_max_right _ _))))).trans hc
+  have hcν : 1 / P.toCutoffParams.ν0 ≤ c := ((le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans
+    ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))))).trans hc
+  have hcx : 12 * C₀x / (π * rx ^ 2) + 1 ≤ c := ((le_max_right _ _).trans ((le_max_right _ _).trans
+    ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))))).trans hc
+  obtain ⟨hA, -, -, -, hE, -, hG, hH, -, -, -, -⟩ := hc₁ c hcc₁ d hd
+  obtain ⟨hc1c, hδpos, hδlt, -, F, hFd, hFbd, hFh, hFre, hHank⟩ := hc₂ c hcc₂ d hd
+  obtain ⟨hc1, -, hδg, hsmall, hM2⟩ := hc₃ c hcc₃
+  obtain ⟨hlam1, hcgk⟩ := hc₅ c hcc₅
+  have hcg : c₀g ≤ c := (le_max_left _ _).trans hcgk
+  have hck : k₀g ≤ c := (le_max_right _ _).trans hcgk
+  have hcpos : 0 < c := zero_lt_one.trans hc1
+  set P0 : CutoffParams := P.toCutoffParams with hP0def
+  set δ : ℝ := delta P0 c with hδdef
+  have hδ₀ : δ < δ₀g := hδg.trans_le (min_le_left _ _)
+  have hδ4 : δ < 1 / 4 := hδg.trans_le (min_le_right _ _)
+  have hlam0 : 0 ≤ lam c := by unfold lam lambdaComb; exact Real.rpow_nonneg (by have := kTip_pos; positivity) _
+  have hN1 : 1 ≤ Nsplit P0 c := by
+    unfold Nsplit; refine Nat.one_le_iff_ne_zero.mpr fun h0' => ?_
+    have := Nat.floor_eq_zero.mp h0'
+    have h2' : 1 ≤ P0.ν0 * c := by have := (div_le_iff₀ hν0).mp hcν; linarith
+    linarith
+  have hN1' : (1 : ℝ) ≤ (Nsplit P0 c : ℝ) := by exact_mod_cast hN1
+  have hxs' : UpperE1.xsplitOf D.toOuterTipDatum P0 c < xiStar + rx := by
+    refine hxs P0 c rx C1 _ _ hrx (by linarith) hν hc1.le hN1 (by linarith) (by linarith)
+      (hA _ hN1').1 (hE _ hN1' (by linarith)).1
+  set u : ℝ := xiStar - rs with hudef
+  set v : ℝ := max u (UpperE1.xsplitOf D.toOuterTipDatum P0 c) with hvdef
+  have hrs_lt : rs < rx := by linarith
+  have hu : xiStar - rxg < u := by linarith [hrx_g]
+  have huv : u ≤ v := le_max_left _ _
+  have hv : v < xiStar + rxg := max_lt (by linarith [hrxg, hrs]) (hxs'.trans_le (by linarith [hrx_g]))
+  have hFd' : DifferentiableOn ℂ F (ball (Complex.I / 2) (1 / 32)) := hFd.mono fun b hb => by
+    have := ball_sub_band hb; show |b.im - 1 / 2| < 1 / 8; linarith
+  have hFb' : ∀ b ∈ ball (Complex.I / 2) (1 / 32), ‖F b‖ ≤ Cc * lam c := fun b hb => (hFbd b (ball_sub_band hb)).1
+  have hFh' : ∀ b ∈ ball (Complex.I / 2) (1 / 32), F (-starRingEnd ℂ b) = starRingEnd ℂ (F b) := fun b hb =>
+    hFh b (by have := ball_sub_band hb; linarith)
+  have hF0 : F (Complex.I / 2) = 0 := by
+    have hre0 : (F (Complex.I / 2)).re = 0 := by simpa using hFre 0
+    have hconj0 : starRingEnd ℂ (F (Complex.I / 2)) = F (Complex.I / 2) := by
+      have h1 := hFh (Complex.I / 2) (by norm_num)
+      have h2 : -starRingEnd ℂ (Complex.I / 2) = Complex.I / 2 := by
+        apply Complex.ext <;> simp [Complex.div_ofNat]
+      rw [h2] at h1
+      exact h1.symm
+    have him0 : (F (Complex.I / 2)).im = 0 := Complex.conj_eq_iff_im.mp hconj0
+    exact Complex.ext (by simpa using hre0) (by simpa using him0)
+  obtain ⟨ψt, hψd, hψb, hψneg, hψ0⟩ := hpsi δ hδpos hδ4
+  have hψd' : DifferentiableOn ℂ ψt (ball (0 : ℂ) r) := hψd.mono (ball_subset_ball hrrE)
+  have hψb' : ∀ a ∈ ball (0 : ℂ) r, ‖ψt a‖ ≤ Ψ := fun a ha => hψb a (ball_subset_ball hrrE ha)
+  have hM0 : 0 ≤ Cc * lam c := mul_nonneg (by linarith) hlam0
+  obtain ⟨Cpre, hCpre, hEq, hprops⟩ := hglob' δ c c (Cc * lam c) F ψt hδpos hδ₀ hck hcg hM0 hM2
+    (by simpa using hsmall) hFd' hFb' hFh' hF0 hFre hψd' hψb' hψneg hψ0 u v hu huv hv
+  have hexp0 : 0 ≤ C₀g * Real.exp (1 / 2 + Ψ' * r) := by positivity
+  have hCc_le : Cc ≤ Cfin := by linarith
+  have hCb_le : Cb ≤ Cfin := by linarith
+  have hCd_le : C₀g * Real.exp (1 / 2 + Ψ' * r) ≤ Cfin := by linarith
+  have hCcl_le : Ccl ≤ Cfin := by linarith
+  refine ⟨hc1, hδpos, hδlt, Cpre, F, ψt, hCpre,
+    ⟨hFd', fun b hb => (hFb' b hb).trans (mul_le_mul_of_nonneg_right hCc_le hlam0), hFh', hF0, hFre, hψd', hψb', hψneg, hψ0⟩,
+    hFd, fun b hb => (hFbd b hb.le).1.trans (mul_le_mul_of_nonneg_right hCc_le hlam0), hHank, ?_⟩
+  intro x hx1 hx2
+  have hxI : x ∈ Icc u v := ⟨hx1, hx2.trans (le_max_right _ _)⟩
+  have hxρ : |x - xiStar| < ρ := by rw [abs_lt]; constructor <;> linarith [hrs_lt, hxs', hrx_ρ]
+  obtain ⟨hpos, hder, hclose⟩ := hprops x hxI
+  have hxpt : Cpre x = cpreExpOf D δ c c F ψt x := (hEq x hxI).eq_of_nhds
+  refine ⟨hxρ, hEq x hxI, hpos, hder.trans hCd_le, fun hxξ => ?_, fun hchi => ?_⟩
+  · have h := hclose hxξ
+    have hl2 := lam_sq_le hc1.le
+    have hS : Cg * (δ + 1 / c + (Cc * lam c) ^ 2 + 1 / c) ≤ Cfin * (δ + c⁻¹) := by
+      rw [one_div c, mul_pow]
+      have h1 : Cc ^ 2 * lam c ^ 2 ≤ Cc ^ 2 * (kp ^ 2 * c⁻¹) := mul_le_mul_of_nonneg_left hl2 (sq_nonneg _)
+      have h2 : Cg * (δ + c⁻¹ + Cc ^ 2 * lam c ^ 2 + c⁻¹) ≤ Cg * (δ + c⁻¹ + Cc ^ 2 * (kp ^ 2 * c⁻¹) + c⁻¹) :=
+        mul_le_mul_of_nonneg_left (by linarith only [h1]) hCg.le
+      have h3 : Cg * (δ + c⁻¹ + Cc ^ 2 * (kp ^ 2 * c⁻¹) + c⁻¹) ≤ Ccl * (δ + c⁻¹) := by
+        rw [hCcl]
+        have hq : 0 ≤ Cg * (Cc ^ 2 * kp ^ 2 + 1) * δ := by positivity
+        nlinarith only [hq]
+      have h4 : Ccl * (δ + c⁻¹) ≤ Cfin * (δ + c⁻¹) := mul_le_mul_of_nonneg_right hCcl_le (by positivity)
+      linarith only [h2, h3, h4]
+    have hY : 0 ≤ 2 * Real.sqrt (2 / (3 * x)) * |(D.B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re| := by positivity
+    unfold cpreScale at h; rw [mul_assoc] at h ⊢
+    exact h.trans (mul_le_mul_of_nonneg_right hS hY)
+  · have hxrb : x < xiStar + rxb := hx2.trans_lt (hxs'.trans_le (by linarith [hrx_b]))
+    have hΨτ : ∀ τ : ℝ, 0 < τ → |UpperE0.psiDeltaOf D.toOuterTipDatum δ τ| ≤ CE := fun τ hτ => by
+      have h1 := ((hE0 δ hδpos hδ4).2 τ hτ).1
+      have h2 : (1 + τ) ^ (-(1 / 2) : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
+      calc |UpperE0.psiDeltaOf D.toOuterTipDatum δ τ| ≤ CE * (1 + τ) ^ (-(1 / 2) : ℝ) := h1
+        _ ≤ CE * 1 := mul_le_mul_of_nonneg_left h2 hCE.le
+        _ = CE := mul_one _
+    have h := hband' P0 c d x (Cc * lam c) F ψt rfl hcc₄ hd hM0 le_rfl hFd' hFb' hFh' hFre hψd' hψb' hψneg hG hH hchi hxrb hΨτ
+    rw [← hxpt] at h
+    exact abs_le_mul_mono' hCb hCb_le h
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperE4_cpre' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upperE4_cpre
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.upperE4_cpreOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upperE4_cpreOf
 
 end FormalResearch.ModularBootstrap.FiveTerm

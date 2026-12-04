@@ -21,6 +21,17 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 open UpperDesign OuterStrip
 open FormalResearch.ModularBootstrap.Upper.Comb
 
+lemma tendsto_delta_zero (P : CutoffParams) : Tendsto (delta P) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun c : ℝ => Real.log c / c) atTop (𝓝 0) := by
+    simpa only [pow_one, one_mul, add_zero] using
+      Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
+  convert hlim.const_mul P.Kδ using 1
+  · ext c
+    unfold delta
+    rw [Real.rpow_neg_one, div_eq_mul_inv]
+    ring
+  · rw [mul_zero]
+
 /-- The slit phase `D.dphi δ x` is bounded on `x > ξ_*`, uniformly in `δ` (`OuterS2Of D`,
 `cts:smooth-env` (3), `ctu:piece4-decay`). -/
 lemma dphiOf_abs_le (D : OuterStripDatum) :

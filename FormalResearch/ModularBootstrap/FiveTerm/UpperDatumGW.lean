@@ -1236,6 +1236,537 @@ lemma gwEeExt_modulus_identity (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 
     tendsto_nhds_unique (hL_tend.congr' hev_eq) (hf_tend.mul hexp_tend)
   rw [hval, mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
 
+/-- `(gwOuterTipDatum prob).Tout` agrees with `(gwToutPack ...).Tout` on their common disc
+(identity theorem, parallel to `virasoroOuterTipDatum_Tout_eq`). -/
+lemma gwOuterTipDatum_Tout_eq (prob : FixedWeightProblem) :
+    EqOn (gwOuterTipDatum prob).Tout (gwToutPack prob.w prob.hw (jetAmplitude_nullAmp prob)).Tout
+      (ball (0 : ℂ) (min (gwOuterTipDatum prob).rTout
+        (gwToutPack prob.w prob.hw (jetAmplitude_nullAmp prob)).rTout)) := by
+  let tp := gwToutPack prob.w prob.hw (jetAmplitude_nullAmp prob)
+  set r : ℝ := min (gwOuterTipDatum prob).rTout tp.rTout
+  have hr : 0 < r := lt_min (gwOuterTipDatum prob).toutPack.hrTout_pos tp.hrTout_pos
+  have hf : AnalyticOnNhd ℂ (gwOuterTipDatum prob).Tout (ball 0 r) :=
+    ((gwOuterTipDatum prob).toutPack.hTout_diff.mono (ball_subset_ball (min_le_left _ _))).analyticOnNhd isOpen_ball
+  have hg : AnalyticOnNhd ℂ tp.Tout (ball 0 r) :=
+    (tp.hTout_diff.mono (ball_subset_ball (min_le_right _ _))).analyticOnNhd isOpen_ball
+  refine hf.eqOn_of_preconnected_of_frequently_eq hg (convex_ball _ _).isPreconnected (mem_ball_self hr) ?_
+  have h1 : Tendsto (fun w : ℝ => (w : ℂ)) (𝓝[>] (0 : ℝ)) (𝓝[≠] (0 : ℂ)) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+    · exact (Complex.continuous_ofReal.tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with w hw
+      simpa using ne_of_gt hw
+  refine h1.frequently ?_
+  set ym : ℝ := min (gwOuterTipDatum prob).yTout tp.yTout
+  have hym : 0 < ym := lt_min (gwOuterTipDatum prob).toutPack.hyTout_pos tp.hyTout_pos
+  have hrm : 0 < min (ym ^ 2) r := lt_min (sq_pos_of_pos hym) hr
+  have : ∀ᶠ w : ℝ in 𝓝[>] (0 : ℝ), (gwOuterTipDatum prob).Tout (w : ℂ) = tp.Tout (w : ℂ) := by
+    filter_upwards [Ioo_mem_nhdsGT hrm] with w hw
+    have hw0 : 0 < w := hw.1
+    have hwy : w < ym ^ 2 := hw.2.trans_le (min_le_left _ _)
+    have hwr : w < r := hw.2.trans_le (min_le_right _ _)
+    set y : ℝ := √w
+    have hy0 : 0 < y := Real.sqrt_pos.mpr hw0
+    have hy2 : y ^ 2 = w := Real.sq_sqrt hw0.le
+    have hy_lt : y < ym := by
+      have : y ^ 2 < ym ^ 2 := by rw [hy2]; exact hwy
+      exact lt_of_pow_lt_pow_left₀ 2 hym.le this
+    have ⟨hre1, hbd1⟩ := (gwOuterTipDatum prob).toutPack.hTout_real y hy0 (hy_lt.trans_le (min_le_left _ _))
+    have hre2 := tp.hTout_real y hy0 (hy_lt.trans_le (min_le_right _ _))
+    have hy1 : y < 1 := (hy_lt.trans_le (min_le_left _ _)).trans_le (gwOuterTipDatum prob).toutPack.hyTout_half |>.trans (by norm_num)
+    have harg_eq : Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ))) = (gwOuterTipDatum prob).thetaOut y := by
+      have hpol : GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ)) =
+          (WslitWA prob.w (nullAmp prob) y : ℂ) * Complex.exp (Complex.I * ((gwOuterTipDatum prob).thetaOut y : ℂ)) :=
+        (gwOuterTipDatum prob).gout_polar y ⟨hy0, hy1⟩
+      rw [hpol, Complex.arg_real_mul _ (gw_Wslit_pos prob ⟨hy0, hy1⟩), mul_comm Complex.I,
+        Complex.arg_exp_mul_I]
+      rw [toIocMod_eq_self]
+      have hpi := Real.pi_pos
+      exact ⟨by linarith [(abs_lt.mp hbd1).1], by linarith [(abs_lt.mp hbd1).2]⟩
+    rw [harg_eq] at hre2
+    have hre_eq : ((gwOuterTipDatum prob).Tout (w : ℂ)).re = (tp.Tout (w : ℂ)).re := by
+      rw [← hy2]
+      exact mul_left_cancel₀ hy0.ne' (hre1.trans hre2.symm)
+    have him1 : ((gwOuterTipDatum prob).Tout (w : ℂ)).im = 0 := by
+      have hc := (gwOuterTipDatum prob).toutPack.hTout_conj (w : ℂ) (by
+        rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hw0]
+        exact hwr.trans_le (min_le_left _ _))
+      rw [Complex.conj_ofReal] at hc
+      exact Complex.conj_eq_iff_im.mp hc.symm
+    have him2 : (tp.Tout (w : ℂ)).im = 0 := by
+      have hc := tp.hTout_conj (w : ℂ) (by
+        rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hw0]
+        exact hwr.trans_le (min_le_right _ _))
+      rw [Complex.conj_ofReal] at hc
+      exact Complex.conj_eq_iff_im.mp hc.symm
+    exact Complex.ext hre_eq (him1.trans him2.symm)
+  exact this.frequently
+
+/-- `(gwOuterTipDatum prob).psi0` agrees with `gwPsiEps ... 0` on a ball around `0`. -/
+lemma gwOuterTipDatum_psi0_eq (prob : FixedWeightProblem) :
+    ∃ r : ℝ, 0 < r ∧ ∀ a ∈ ball (0 : ℂ) r,
+      (gwOuterTipDatum prob).psi0 a = gwPsiEps prob.w prob.hw (jetAmplitude_nullAmp prob) 0 a := by
+  let tp := gwToutPack prob.w prob.hw (jetAmplitude_nullAmp prob)
+  set rT : ℝ := min (gwOuterTipDatum prob).rTout tp.rTout
+  have hrT : 0 < rT := lt_min (gwOuterTipDatum prob).toutPack.hrTout_pos tp.hrTout_pos
+  have hY_cont : ContinuousAt psiBase.Y0 0 :=
+    (psiBase.hY0_diff.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self psiBase.hrY_pos))).continuousAt
+  have hYneg_cont : ContinuousAt (fun a : ℂ => psiBase.Y0 (-a)) (0 : ℂ) := by
+    have h0 : -(0 : ℂ) = 0 := neg_zero
+    exact ContinuousAt.comp (g := psiBase.Y0) (f := fun a : ℂ => -a) (by rwa [h0])
+      (continuous_neg.continuousAt)
+  have harg_cont : ContinuousAt (fun a : ℂ => -a * psiBase.Y0 (-a)) (0 : ℂ) :=
+    (continuous_neg.continuousAt).mul hYneg_cont
+  have hev : ∀ᶠ a : ℂ in 𝓝 (0 : ℂ), ‖-a * psiBase.Y0 (-a)‖ < min rT (1 / 16) := by
+    have ht : Tendsto (fun a : ℂ => -a * psiBase.Y0 (-a)) (𝓝 (0 : ℂ)) (𝓝 (0 : ℂ)) := by
+      simpa using harg_cont.tendsto
+    have hpos : (0 : ℝ) < min rT (1 / 16) := lt_min hrT (by norm_num)
+    exact (ht.eventually (Metric.ball_mem_nhds (0 : ℂ) hpos)).mono fun _ h =>
+      by simpa [Metric.mem_ball, dist_eq_norm] using h
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hev
+  refine ⟨r, hr, fun a ha => ?_⟩
+  have hn := hball ha
+  have hnrT : -a * psiBase.Y0 (-a) ∈ ball (0 : ℂ) rT :=
+    mem_ball_zero_iff.mpr (hn.trans_le (min_le_left _ _))
+  have hn16 : ‖-a * psiBase.Y0 (-a)‖ ≤ 1 / 16 := (hn.trans_le (min_le_right _ _)).le
+  unfold OuterTipDatum.psi0 gwPsiEps
+  simp only [le_refl, true_and, show (0 : ℝ) ≤ 1 / 4 by norm_num, ↓reduceIte]
+  have hTM : virasoroTM 0 (-a * psiBase.Y0 (-a)) = 0 := by
+    unfold virasoroTM
+    simp only [le_refl, true_and, show (0 : ℝ) ≤ 1 / 4 by norm_num, ↓reduceDIte]
+    have h0 := (Classical.choose_spec (virasoro_TM_exists 0 le_rfl (by norm_num))).2.2.1 _
+      (mem_closedBall_zero_iff.mpr hn16)
+    exact norm_le_zero_iff.mp (by simpa using h0)
+  rw [hTM, add_zero, gwOuterTipDatum_Tout_eq prob hnrT]
+
+private lemma gwAmpFix_edge_identity (prob : FixedWeightProblem) {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
+    gwAmpFix prob ((vOf y : ℂ) + Complex.I / 2) *
+        (-Complex.I * ((vOf y : ℂ) + Complex.I / 2)) ^ (prob.w - 1) *
+        ((vOf y : ℂ) + Complex.I / 2) ^ (1 / 2 : ℂ) *
+        (1 - zetaD ((vOf y : ℂ) + Complex.I / 2)) ^ (-(1 / 2 : ℂ)) =
+      ((xOf y ^ (prob.w - 1) *
+          (4 * (1 - y ^ 2) / (1 + y ^ 2) ^ 2 * √(xOf y * (2 * y / (1 + y ^ 2))) /
+            (y * WslitWA prob.w (nullAmp prob) y)) : ℝ) : ℂ) *
+        Complex.exp (-(Complex.I * (Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ))) : ℂ))) := by
+  set p : ℕ := prob.w - 1 with hp
+  set b : ℂ := (vOf y : ℂ) + Complex.I / 2 with hbdef
+  set w : ℂ := wPt y with hw
+  set ζ : ℂ := starRingEnd ℂ w with hζ
+  have hy0 : 0 < y := hy.1
+  have hy2 : 0 < 1 + y ^ 2 := by positivity
+  have hx := xOf_pos hy
+  have hW := gw_Wslit_pos prob hy
+  have hκ : 0 < xOf y * (2 * y / (1 + y ^ 2)) := by positivity
+  have hzb : zetaD b = ζ := zetaD_edge_eq_conj_wPt hy
+  have hzw : ζ * w = 1 := by rw [hζ, mul_comm]; exact wPt_mul_conj y
+  have hw0 : w ≠ 0 := fun h => by rw [h, mul_zero] at hzw; exact zero_ne_one hzw
+  have hz0 : ζ ≠ 0 := fun h => by rw [h, zero_mul] at hzw; exact zero_ne_one hzw
+  have hb0 : b ≠ 0 := by intro h; have := congrArg Complex.im h; simp [hbdef] at this
+  have h1sub_ne : 1 - ζ ≠ 0 := by
+    intro h
+    have := congrArg Complex.im h
+    simp only [hζ, hw, Complex.sub_im, Complex.one_im, Complex.conj_im, im_wPt, Complex.zero_im] at this
+    have : 0 < 2 * y / (1 + y ^ 2) := div_pos (by linarith) hy2
+    linarith
+  have hh : (1 - ζ) ^ (1 / 2 : ℂ) ≠ 0 := by
+    rw [Complex.cpow_def_of_ne_zero h1sub_ne]; exact Complex.exp_ne_zero _
+  have hcancel : (1 - ζ) ^ (1 / 2 : ℂ) * (1 - ζ) ^ (-(1 / 2 : ℂ)) = 1 := by
+    rw [Complex.cpow_neg, mul_inv_cancel₀ hh]
+  have hpolar : GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ)) =
+      (WslitWA prob.w (nullAmp prob) y : ℂ) *
+        Complex.exp (Complex.I * (Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ))) : ℂ)) := by
+    have hnorm := goutWA_modulus prob.w prob.hw (jetAmplitude_nullAmp prob) hy
+    have hpol := Complex.norm_mul_exp_arg_mul_I (GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ)))
+    rw [hnorm, mul_comm (Complex.arg _ : ℂ) Complex.I] at hpol
+    exact hpol.symm
+  have hcoup : GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ)) * Mixtures.KedgeW prob.w y =
+      GoutWA prob.w (nullAmp prob) ζ * w * ((2 * y ^ 2 / (1 + y ^ 2) : ℝ) : ℂ) :=
+    goutWA_coupling prob.w (jetAmplitude_nullAmp prob) hy
+  set c : ℂ := ((2 * y ^ 2 / (1 + y ^ 2) : ℝ) : ℂ) with hc
+  have hc0 : c ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
+  set κ : ℝ := xOf y * (2 * y / (1 + y ^ 2)) with hκdef
+  set t : ℂ := ((√κ : ℝ) : ℂ) with htdef
+  have ht0 : t ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hκ).ne'
+  have hsqrt : (κ : ℂ) ^ (1 / 2 : ℂ) = t := norm_ofReal_cpow_half_pos hκ
+  set s : ℂ := b ^ (1 / 2 : ℂ) with hsdef
+  have hs0 : s ≠ 0 := by rw [hsdef, Complex.cpow_def_of_ne_zero hb0]; exact Complex.exp_ne_zero _
+  have hKed : Kedge y = s / t * (y : ℂ) ^ 3 * w ^ 3 := by
+    unfold Kedge; rw [cpow_div_ofReal_pos b hκ, hsqrt]
+  have hsl : slitVal y = (-Complex.I * b) / (xOf y : ℂ) := by
+    rw [slitVal_eq hy]; congr 1; linear_combination (1 / 2 : ℂ) * Complex.I_mul_I
+  have hKW : Mixtures.KedgeW prob.w y =
+      (s / t * (y : ℂ) ^ 3 * w ^ 3) * ((-Complex.I * b) ^ p / ((xOf y : ℂ) ^ p)) := by
+    unfold Mixtures.KedgeW; rw [hKed, hsl, div_pow]
+  have hnegIb0 : (-Complex.I * b) ^ p ≠ 0 :=
+    pow_ne_zero p (mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) hb0)
+  have hxp0 : (xOf y : ℂ) ^ p ≠ 0 := pow_ne_zero p (Complex.ofReal_ne_zero.mpr hx.ne')
+  have hy0c : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy0.ne'
+  set E : ℂ := Complex.exp (Complex.I * (Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ))) : ℂ)) with hE
+  have hE0 : E ≠ 0 := Complex.exp_ne_zero _
+  have hW0 : (WslitWA prob.w (nullAmp prob) y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hW.ne'
+  have hG : GoutWA prob.w (nullAmp prob) ζ =
+      (WslitWA prob.w (nullAmp prob) y : ℂ) * E *
+        ((s / t * (y : ℂ) ^ 3 * w ^ 3) * ((-Complex.I * b) ^ p / (xOf y : ℂ) ^ p)) / (w * c) := by
+    rw [eq_div_iff (mul_ne_zero hw0 hc0), ← hKW, ← hpolar]
+    linear_combination -hcoup
+  have hG0 : GoutWA prob.w (nullAmp prob) ζ ≠ 0 := by
+    rw [hG]
+    exact div_ne_zero (mul_ne_zero (mul_ne_zero hW0 hE0)
+      (mul_ne_zero (mul_ne_zero (mul_ne_zero (div_ne_zero hs0 ht0) (pow_ne_zero 3 hy0c))
+        (pow_ne_zero 3 hw0)) (div_ne_zero hnegIb0 hxp0))) (mul_ne_zero hw0 hc0)
+  have hζ3 : ζ ^ (-3 : ℤ) = w ^ 3 := by
+    have : ζ = w⁻¹ := eq_inv_of_mul_eq_one_left hzw
+    rw [this, zpow_neg, inv_zpow, inv_inv]; norm_cast
+  have hkey : (1 + ζ ^ 2) * w = ((2 * (1 - y ^ 2) / (1 + y ^ 2) : ℝ) : ℂ) := by
+    have h1 : (1 + ζ ^ 2) * w = w + ζ := by linear_combination ζ * hzw
+    have h2 : w + ζ = ((2 * (1 - y ^ 2) / (1 + y ^ 2) : ℝ) : ℂ) := by
+      rw [hζ, Complex.add_conj, hw, re_wPt]; push_cast; ring
+    rw [h1, h2]
+  have hA : gwAmpFix prob b = (1 + ζ ^ 2) * (1 - ζ) ^ (1 / 2 : ℂ) * ζ ^ (-3 : ℤ) / GoutWA prob.w (nullAmp prob) ζ :=
+    gwAmpFix_edge_eq prob hy hG0
+  have hRc : ((xOf y ^ p * (4 * (1 - y ^ 2) / (1 + y ^ 2) ^ 2 * √(xOf y * (2 * y / (1 + y ^ 2))) /
+        (y * WslitWA prob.w (nullAmp prob) y)) : ℝ) : ℂ) =
+      (xOf y : ℂ) ^ p * (4 * (1 - (y : ℂ) ^ 2) / (1 + (y : ℂ) ^ 2) ^ 2 * t /
+        ((y : ℂ) * (WslitWA prob.w (nullAmp prob) y : ℂ))) := by
+    rw [← hκdef]; push_cast; rfl
+  have hy2c : (1 + (y : ℂ) ^ 2) ≠ 0 := by exact_mod_cast hy2.ne'
+  have hc_eq : c = 2 * (y : ℂ) ^ 2 / (1 + (y : ℂ) ^ 2) := by rw [hc]; push_cast; ring
+  have hkey' : (1 + ζ ^ 2) * w = 2 * (1 - (y : ℂ) ^ 2) / (1 + (y : ℂ) ^ 2) := by rw [hkey]; push_cast; ring
+  rw [hA, hzb, hRc, Complex.exp_neg, ← hE, hζ3]
+  set P : ℂ := (-Complex.I * b) ^ p with hPdef
+  have e1 : (1 + ζ ^ 2) * (1 - ζ) ^ (1 / 2 : ℂ) * w ^ 3 / GoutWA prob.w (nullAmp prob) ζ * P * s *
+      (1 - ζ) ^ (-(1 / 2 : ℂ)) =
+      (1 + ζ ^ 2) * ((1 - ζ) ^ (1 / 2 : ℂ) * (1 - ζ) ^ (-(1 / 2 : ℂ))) * w ^ 3 * P * s /
+        GoutWA prob.w (nullAmp prob) ζ := by ring
+  rw [e1, hcancel, mul_one, hG, hc_eq]
+  clear_value b w ζ c κ t s E P
+  field_simp
+  have hk2 : (1 + ζ ^ 2) * w * (1 + (y : ℂ) ^ 2) = 2 * (1 - (y : ℂ) ^ 2) := by
+    rw [hkey']; field_simp
+  linear_combination 2 * hk2
+
+/-- Identification `ampB0OfFields prob.w (gwAmpFix prob) (gwOuterTipDatum prob) = gwAmpB0 prob`
+on a polydisc around `(0, 0)` for real `a` (`ctu:B0`). -/
+private lemma gwAmpB0_eq_ampB0OfFields (prob : FixedWeightProblem) :
+    ∃ r : ℝ, 0 < r ∧ ∀ a : ℝ, |a| < r → ∀ s : ℂ, ‖s‖ < r →
+      ampB0OfFields prob.w (gwAmpFix prob) (gwOuterTipDatum prob) s (a : ℂ) = gwAmpB0 prob s (a : ℂ) := by
+  obtain ⟨r_sm, hr_sm, hsm_gw, hB0_gw⟩ := gwAmpB0_smooth_and_eq prob
+  obtain ⟨r_psi, hr_psi, hpsi_eq⟩ := gwOuterTipDatum_psi0_eq prob
+  obtain ⟨r₁, δ₁, C₁, L₁, hr₁, hδ₁, -, -, -, hroot⟩ := regRoot_lip
+  obtain ⟨R₂, Dmax, hR₂, -, hchart⟩ := exists_ampChart
+  obtain ⟨ε₁, Ls, hε₁, -, hσlip⟩ := exists_sigmaHol_lip
+  obtain ⟨ρ_v, hρ_v, hreal_v⟩ := virV_real_pos
+  have hKpos : 0 < psiKtip := by unfold psiKtip; have := betaTip_pos; positivity
+  -- `virXPrime ≠ 0` near `0`
+  have hXp_ne : ∀ᶠ a : ℂ in 𝓝 (0 : ℂ), virXPrime a ≠ 0 := by
+    have h0 : virXPrime 0 ≠ 0 := by rw [virXPrime_zero]; exact Complex.ofReal_ne_zero.mpr xiStar_pos.ne'
+    exact contDiffAt_virXPrime.continuousAt.eventually_ne h0
+  have hXp_cd : ∀ᶠ a : ℂ in 𝓝 (0 : ℂ), ContDiffAt ℂ 1 virXPrime a :=
+    (contDiffAt_virXPrime.of_le (by simp : (1 : WithTop ℕ∞) ≤ _)).eventually (by simp)
+  have hPsi_cd : ∀ᶠ a : ℂ in 𝓝 (0 : ℂ), DifferentiableAt ℂ (gwPsi prob prob.hw 0) a :=
+    (analyticAt_gwPsi_zero prob).eventually_analyticAt.mono fun _ h => h.differentiableAt
+  obtain ⟨r_a, hr_a, hball_a⟩ := Metric.eventually_nhds_iff_ball.mp (hXp_ne.and (hXp_cd.and hPsi_cd))
+  -- `gwThetaOutC` matches `arg (GoutWA (I * y))` for real `v = virV s a > 0` small
+  have hVre : Tendsto (fun p : ℂ × ℂ => (virV p.1 p.2).re) (𝓝 ((0 : ℂ), (0 : ℂ))) (𝓝 0) := by
+    have h := contDiffAt_virV.continuousAt.tendsto
+    rw [virV_zero_zero] at h
+    simpa [Function.comp_def] using (Complex.continuous_re.tendsto 0).comp h
+  have hθ_gw : ∀ᶠ p : ℂ × ℂ in 𝓝 ((0 : ℂ), (0 : ℂ)), 0 ≤ (virV p.1 p.2).re →
+      gwThetaOutC prob prob.hw (((virV p.1 p.2).re : ℝ) : ℂ) =
+        (Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (lowerY (Upper.Saddle.edgeF (virV p.1 p.2).re) : ℂ))) : ℂ) :=
+    hVre.eventually (gwThetaOutC_ofReal_nonneg prob prob.hw)
+  obtain ⟨r_th, hr_th, hball_th⟩ := Metric.eventually_nhds_iff_ball.mp hθ_gw
+  set r : ℝ := min (min (min r_sm (psiKtip * r_psi)) (min r₁ R₂)) (min (min ε₁ ρ_v) (min r_a r_th)) with hrdef
+  have hrpos : 0 < r := lt_min (lt_min (lt_min hr_sm (mul_pos hKpos hr_psi)) (lt_min hr₁ hR₂))
+    (lt_min (lt_min hε₁ hρ_v) (lt_min hr_a hr_th))
+  have hr_sm' : r ≤ r_sm := ((min_le_left _ _).trans (min_le_left _ _)).trans (min_le_left _ _)
+  have hr_psi' : r ≤ psiKtip * r_psi := ((min_le_left _ _).trans (min_le_left _ _)).trans (min_le_right _ _)
+  have hr_r1' : r ≤ r₁ := ((min_le_left _ _).trans (min_le_right _ _)).trans (min_le_left _ _)
+  have hr_R2' : r ≤ R₂ := ((min_le_left _ _).trans (min_le_right _ _)).trans (min_le_right _ _)
+  have hr_ε1' : r ≤ ε₁ := ((min_le_right _ _).trans (min_le_left _ _)).trans (min_le_left _ _)
+  have hr_ρv' : r ≤ ρ_v := ((min_le_right _ _).trans (min_le_left _ _)).trans (min_le_right _ _)
+  have hr_ra' : r ≤ r_a := ((min_le_right _ _).trans (min_le_right _ _)).trans (min_le_left _ _)
+  have hr_rth' : r ≤ r_th := ((min_le_right _ _).trans (min_le_right _ _)).trans (min_le_right _ _)
+  have hpsi_match : ∀ a : ℂ, ‖a‖ < r →
+      (psiKtip : ℂ) * (gwOuterTipDatum prob).psi0 (a / (psiKtip : ℂ)) = gwPsi prob prob.hw 0 a := by
+    intro a ha
+    have hdiv : a / (psiKtip : ℂ) ∈ ball (0 : ℂ) r_psi := by
+      rw [mem_ball_zero_iff, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hKpos, div_lt_iff₀ hKpos]
+      exact (ha.trans_le hr_psi').trans_eq (mul_comm _ _)
+    rw [hpsi_eq _ hdiv]
+    unfold gwPsi psiKtip
+    rw [Real.zero_rpow (by norm_num)]
+    congr 2
+    push_cast
+    ring
+  -- holomorphy of `smoothAmp0OfFields` on `ball (I/2) (1/32)`
+  have hsm0_diff : DifferentiableOn ℂ (smoothAmp0OfFields prob.w (gwAmpFix prob)) (ball (Complex.I / 2) (1 / 32)) := by
+    intro b hb
+    have hb0 := im_pos_of_mem_ball' hb
+    have hband : b ∈ bandUpper (1 / 8) := by
+      change |b.im - 1 / 2| < 1 / 8
+      have h1 : ‖b - Complex.I / 2‖ < 1 / 32 := by simpa [dist_eq_norm] using hb
+      have h2 := Complex.abs_im_le_norm (b - Complex.I / 2)
+      have h3 : (b - Complex.I / 2).im = b.im - 1 / 2 := by simp
+      rw [h3] at h2; linarith
+    have h1 : DifferentiableAt ℂ (gwAmpFix prob) b :=
+      (differentiableOn_gwAmpFix prob).differentiableAt
+        ((isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const).mem_nhds hband)
+    have h2 : DifferentiableAt ℂ (fun w : ℂ => (-Complex.I * w) ^ (prob.w - 1)) b :=
+      ((differentiableAt_const _).mul differentiableAt_id).pow _
+    have h3 : DifferentiableAt ℂ (fun w : ℂ => w ^ (1 / 2 : ℂ)) b :=
+      differentiableAt_id.cpow_const (Complex.mem_slitPlane_iff.mpr (Or.inr (by linarith : b.im ≠ 0)))
+    exact ((h1.mul h2).mul h3).differentiableWithinAt
+  have hrefl_diff : DifferentiableOn ℂ
+      (fun w : ℂ => starRingEnd ℂ (smoothAmp0OfFields prob.w (gwAmpFix prob) (starRingEnd ℂ w + Complex.I / 2)))
+      (ball (0 : ℂ) (1 / 32)) := by
+    intro u hu
+    have hu' : ‖u‖ < 1 / 32 := mem_ball_zero_iff.mp hu
+    have h1 : DifferentiableAt ℂ (smoothAmp0OfFields prob.w (gwAmpFix prob)) (starRingEnd ℂ u + Complex.I / 2) :=
+      hsm0_diff.differentiableAt (isOpen_ball.mem_nhds (mem_ball_of_conj_chart hu'))
+    exact (differentiableAt_conj_conj
+      (g := fun w => smoothAmp0OfFields prob.w (gwAmpFix prob) (w + Complex.I / 2))
+      (h1.comp (starRingEnd ℂ u) (differentiableAt_id.add_const _))).differentiableWithinAt
+  refine ⟨r, hrpos, fun a ha => ?_⟩
+  have haC : ‖(a : ℂ)‖ < r := by rw [Complex.norm_real, Real.norm_eq_abs]; exact ha
+  have hdiff_L : DifferentiableOn ℂ (fun s => ampB0OfFields prob.w (gwAmpFix prob) (gwOuterTipDatum prob) s (a : ℂ))
+      (ball (0 : ℂ) r) := by
+    intro s hs
+    have hsn : ‖s‖ < r := mem_ball_zero_iff.mp hs
+    have hp : ‖(s, (a : ℂ))‖ < R₂ := by
+      rw [Prod.norm_def, max_lt_iff]; exact ⟨hsn.trans_le hr_R2', haC.trans_le hr_R2'⟩
+    obtain ⟨hVn, hVcd, hDcd, -⟩ := hchart (s, (a : ℂ)) hp
+    obtain ⟨-, -, -, -, -, -, hRcd, -⟩ := hroot 0 le_rfl hδ₁ s (a : ℂ) (hsn.trans_le hr_r1') (haC.trans_le hr_r1')
+    have hi : DifferentiableAt ℂ (fun t : ℂ => (t, (a : ℂ))) s :=
+      differentiableAt_id.prodMk (differentiableAt_const _)
+    have hdR : DifferentiableAt ℂ (fun t : ℂ => regR 0 t (a : ℂ)) s :=
+      DifferentiableAt.comp (g := fun p : ℂ × ℂ => regR 0 p.1 p.2) (f := fun t => (t, (a : ℂ))) s
+        (hRcd.differentiableAt (by simp)) hi
+    have hdV : DifferentiableAt ℂ (fun t : ℂ => virV t (a : ℂ)) s :=
+      DifferentiableAt.comp (g := fun p : ℂ × ℂ => virV p.1 p.2) (f := fun t => (t, (a : ℂ))) s
+        (hVcd.differentiableAt (by simp)) hi
+    have hdD : DifferentiableAt ℂ (fun t : ℂ => deriv (fun σ => virV σ (a : ℂ)) t) s :=
+      DifferentiableAt.comp (g := fun p : ℂ × ℂ => deriv (fun σ => virV σ p.2) p.1) (f := fun t => (t, (a : ℂ))) s
+        (hDcd.differentiableAt (by simp)) hi
+    have hdRefl : DifferentiableAt ℂ
+        (fun t => starRingEnd ℂ (smoothAmp0OfFields prob.w (gwAmpFix prob) (starRingEnd ℂ (virV t (a : ℂ)) + Complex.I / 2))) s :=
+      DifferentiableAt.comp
+        (g := fun w => starRingEnd ℂ (smoothAmp0OfFields prob.w (gwAmpFix prob) (starRingEnd ℂ w + Complex.I / 2)))
+        (f := fun t => virV t (a : ℂ)) s
+        (hrefl_diff.differentiableAt (isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr hVn))) hdV
+    have hdExp : DifferentiableAt ℂ
+        (fun t => Complex.exp (-(Complex.I * ((psiKtip : ℂ) * (gwOuterTipDatum prob).psi0 ((a : ℂ) / (psiKtip : ℂ))) * t))) s :=
+      (((differentiableAt_const _).mul differentiableAt_id).neg).cexp
+    exact ((((differentiableAt_const _).mul hdR).mul hdRefl).mul hdD |>.mul hdExp).differentiableWithinAt
+  have hdiff_R : DifferentiableOn ℂ (fun s => gwAmpB0 prob s (a : ℂ)) (ball (0 : ℂ) r) := by
+    intro s hs
+    have hsn : ‖s‖ < r := mem_ball_zero_iff.mp hs
+    have hcd := hsm_gw s (a : ℂ) (hsn.trans_le hr_sm') (haC.trans_le hr_sm')
+    have hi : DifferentiableAt ℂ (fun t : ℂ => (t, (a : ℂ))) s :=
+      differentiableAt_id.prodMk (differentiableAt_const _)
+    exact (DifferentiableAt.comp (g := fun p : ℂ × ℂ => gwAmpB0 prob p.1 p.2)
+      (f := fun t => (t, (a : ℂ))) s (hcd.differentiableAt (by simp)) hi).differentiableWithinAt
+  -- real-edge identification for `0 < s < r`
+  have hreal_eq : ∀ s : ℝ, 0 < s → s < r →
+      ampB0OfFields prob.w (gwAmpFix prob) (gwOuterTipDatum prob) (s : ℂ) (a : ℂ) =
+        gwAmpB0 prob (s : ℂ) (a : ℂ) := by
+    intro s hs0 hsr
+    have hsC : ‖(s : ℂ)‖ < r := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs0]; exact hsr
+    have hsne : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs0.ne'
+    have hgw_raw : gwAmpB0 prob (s : ℂ) (a : ℂ) = gwB0raw prob (s : ℂ) (a : ℂ) := by
+      have h1 := hB0_gw a (ha.trans_le hr_sm') (s : ℂ) (hsC.trans_le hr_sm')
+      simp only [gwB0, hsne, ↓reduceIte] at h1
+      exact h1.symm
+    rw [hgw_raw]
+    obtain ⟨v, hv, hV, -⟩ := hreal_v s a (by rw [abs_of_pos hs0]; exact hsr.trans_le hr_ρv') (ha.trans_le hr_ρv') hs0
+    have hpair_th : ((s : ℂ), (a : ℂ)) ∈ ball ((0 : ℂ), (0 : ℂ)) r_th := by
+      rw [show ((0 : ℂ), (0 : ℂ)) = (0 : ℂ × ℂ) from rfl, mem_ball_zero_iff, Prod.norm_def, max_lt_iff]
+      exact ⟨hsC.trans_le hr_rth', haC.trans_le hr_rth'⟩
+    have hθ_eq : gwThetaOutC prob prob.hw (v : ℂ) =
+        (Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (lowerY (Upper.Saddle.edgeF v) : ℂ))) : ℂ) := by
+      have h := hball_th _ hpair_th
+      have hre : (virV (s : ℂ) (a : ℂ)).re = v := by rw [hV, Complex.ofReal_re]
+      rw [hre] at h
+      exact h hv.le
+    -- `regR 0 s a = conj((1 - ζ_D(b))^{-1/2}) * √s`
+    obtain ⟨-, h2, -, -, h5, -, -⟩ := hroot 0 le_rfl hδ₁ (s : ℂ) (a : ℂ) (hsC.trans_le hr_r1') (haC.trans_le hr_r1')
+    obtain ⟨hσ0, -⟩ := hσlip (a : ℂ) 0 (by rw [Complex.norm_real, Real.norm_eq_abs]; exact ha.trans_le hr_ε1')
+      (by simpa using hε₁)
+    have e0 : (((0 / (2 - 0) : ℝ)) : ℂ) = 0 := by simp
+    rw [e0, hσ0, zero_mul, add_zero] at h5
+    simp only [sub_zero, Complex.ofReal_one, one_mul] at h5
+    set b : ℂ := (v : ℂ) + Complex.I / 2 with hb
+    have hZ : zetaDRefl (virV (s : ℂ) (a : ℂ)) = starRingEnd ℂ (zetaD b) := by
+      rw [hV]; unfold zetaDRefl; rw [Complex.conj_ofReal]
+    rw [hZ] at h5
+    set w : ℂ := 1 - zetaD b with hw
+    have hcw : starRingEnd ℂ w = (s : ℂ) * regQ 0 (s : ℂ) (a : ℂ) := by
+      rw [hw, map_sub, map_one]; exact h5
+    have hqim : (regQ 0 (s : ℂ) (a : ℂ)).im < 0 := by linarith only [h2, regKappa_pos]
+    have hcw_im : (starRingEnd ℂ w).im < 0 := by
+      rw [hcw]
+      simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+      exact mul_neg_of_pos_of_neg hs0 hqim
+    have hw_arg : w.arg ≠ π := by
+      intro h
+      have := Complex.arg_eq_pi_iff.mp h
+      have him : (starRingEnd ℂ w).im = -w.im := Complex.conj_im w
+      linarith [this.2]
+    have hcpow : starRingEnd ℂ (w ^ (-(1 / 2 : ℂ))) = (s : ℂ) ^ (-(1 / 2 : ℂ)) * regR 0 (s : ℂ) (a : ℂ) := by
+      have h12 : starRingEnd ℂ (-(1 / 2 : ℂ)) = -(1 / 2 : ℂ) := by
+        rw [map_neg, map_div₀, map_one, map_ofNat]
+      have h := Complex.cpow_conj w (-(1 / 2 : ℂ)) hw_arg
+      rw [h12] at h
+      rw [h, Complex.conj_conj, hcw]
+      unfold regR
+      have harg1 : (regQ 0 (s : ℂ) (a : ℂ)).arg < 0 := Complex.arg_neg_iff.mpr hqim
+      have hargs : ((s : ℂ)).arg = 0 := Complex.arg_ofReal_of_nonneg hs0.le
+      exact Complex.mul_cpow ⟨by linarith [Complex.neg_pi_lt_arg (regQ 0 (s : ℂ) (a : ℂ))], by
+        rw [hargs]; linarith [Real.pi_pos]⟩ _
+    have hsq : (s : ℂ) ^ (-(1 / 2 : ℂ)) * ((√s : ℝ) : ℂ) = 1 := by
+      rw [Complex.cpow_neg, ← b0_ofReal_cpow_half hs0.le]
+      exact inv_mul_cancel₀ (by
+        rw [Complex.cpow_def_of_ne_zero hsne]; exact Complex.exp_ne_zero _)
+    have hR : regR 0 (s : ℂ) (a : ℂ) = starRingEnd ℂ (w ^ (-(1 / 2 : ℂ))) * ((√s : ℝ) : ℂ) := by
+      rw [hcpow, mul_assoc, mul_comm (regR 0 (s : ℂ) (a : ℂ)), ← mul_assoc, hsq, one_mul]
+    -- now substitute `gwAmpFix_edge_identity` and match `gwB0raw`
+    obtain ⟨hvOf, hxOf, hF'⟩ := edge_chart_real hv
+    have hy := lowerY_edgeF_mem hv
+    set y : ℝ := lowerY (Upper.Saddle.edgeF v) with hydef
+    have hy0 := hy.1
+    have hy1 : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+    have hy2 : 0 < 1 + y ^ 2 := by positivity
+    have hx : 0 < Upper.Saddle.edgeF v := by have := xOf_pos hy; rwa [hxOf] at this
+    have hF'pos : 0 < Upper.Saddle.edgeF' v := by rw [hF']; positivity
+    have hWpos := gw_Wslit_pos prob hy
+    have hid := gwAmpFix_edge_identity prob hy
+    rw [hvOf, hxOf, ← hF'] at hid
+    have hconj_id : starRingEnd ℂ (smoothAmp0OfFields prob.w (gwAmpFix prob) b * w ^ (-(1 / 2 : ℂ))) =
+        ((Upper.Saddle.edgeF v ^ (prob.w - 1) *
+            (4 * (1 - y ^ 2) / (1 + y ^ 2) ^ 2 * √(Upper.Saddle.edgeF v * Upper.Saddle.edgeF' v) /
+              (y * WslitWA prob.w (nullAmp prob) y)) : ℝ) : ℂ) *
+          Complex.exp (Complex.I * (Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ))) : ℂ)) := by
+      unfold smoothAmp0OfFields
+      rw [hb, hw, hid, map_mul, Complex.conj_ofReal, ← Complex.exp_conj]
+      simp
+    unfold ampB0OfFields
+    rw [hV, Complex.conj_ofReal, hR, hpsi_match (a : ℂ) haC]
+    have hcomb : (1 / virXPrime (a : ℂ)) ^ (prob.w - 1) *
+        (starRingEnd ℂ (w ^ (-(1 / 2 : ℂ))) * ((√s : ℝ) : ℂ)) *
+        starRingEnd ℂ (smoothAmp0OfFields prob.w (gwAmpFix prob) ((v : ℂ) + Complex.I / 2)) *
+        deriv (fun t => virV t (a : ℂ)) (s : ℂ) *
+        Complex.exp (-(Complex.I * gwPsi prob prob.hw 0 (a : ℂ) * (s : ℂ))) =
+        (1 / virXPrime (a : ℂ)) ^ (prob.w - 1) *
+          starRingEnd ℂ (smoothAmp0OfFields prob.w (gwAmpFix prob) b * w ^ (-(1 / 2 : ℂ))) *
+          ((√s : ℝ) : ℂ) * deriv (fun t => virV t (a : ℂ)) (s : ℂ) *
+          Complex.exp (-(Complex.I * (s : ℂ) * gwPsi prob prob.hw 0 (a : ℂ))) := by
+      rw [← hb, map_mul]; ring
+    rw [hcomb, hconj_id]
+    have hy_c : yVirC (v : ℂ) = (y : ℂ) := yVirC_ofReal_nonneg hv.le
+    have hF_c : virEdgeFC (v : ℂ) = (Upper.Saddle.edgeF v : ℂ) := virEdgeFC_ofReal v
+    have hF'_c : virEdgeFC' (v : ℂ) = (Upper.Saddle.edgeF' v : ℂ) := virEdgeFC'_ofReal v
+    unfold gwB0raw
+    simp only [hV, hy_c, hF_c, hF'_c, hθ_eq]
+    have hxi : 0 < xiStar := xiStar_pos
+    have hW_eq : (WslitWA prob.w (nullAmp prob) y : ℂ) =
+        ((Upper.Saddle.edgeF v : ℂ) / (xiStar : ℂ)) ^ (prob.w - 1) *
+          (((Upper.Saddle.edgeF v : ℂ) / (xiStar : ℂ)) ^ (1 / 2 : ℂ) *
+            (nullPolyExpC prob (Upper.Saddle.edgeF v : ℂ) / nullPolyExpC prob (xiStar : ℂ)) /
+              ((1 - (y : ℂ) ^ 2) * (1 + 6 * (y : ℂ) ^ 2 + (y : ℂ) ^ 4) ^ (1 / 2 : ℂ))) := by
+      unfold WslitWA
+      rw [hxOf]
+      have hw_split : ((prob.w : ℝ) - 1 / 2) = ((prob.w - 1 : ℕ) : ℝ) + 1 / 2 := by
+        have hw1 : (1 : ℕ) ≤ prob.w := prob.hw
+        rw [Nat.cast_sub hw1, Nat.cast_one]; ring
+      have hrpow_split : (Upper.Saddle.edgeF v / xiStar) ^ ((prob.w : ℝ) - 1 / 2) =
+          (Upper.Saddle.edgeF v / xiStar) ^ (prob.w - 1) * √(Upper.Saddle.edgeF v / xiStar) := by
+        rw [hw_split, Real.rpow_add (div_pos hx hxi), Real.rpow_natCast, Real.sqrt_eq_rpow]
+      have e1 : ((Upper.Saddle.edgeF v : ℂ) / (xiStar : ℂ)) ^ (1 / 2 : ℂ) =
+          ((√(Upper.Saddle.edgeF v / xiStar) : ℝ) : ℂ) := by
+        rw [← Complex.ofReal_div, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring,
+          ← Complex.ofReal_cpow (div_nonneg hx.le hxi.le), ← Real.sqrt_eq_rpow]
+      have e2 : (1 + 6 * (y : ℂ) ^ 2 + (y : ℂ) ^ 4) ^ (1 / 2 : ℂ) =
+          ((√(1 + 6 * y ^ 2 + y ^ 4) : ℝ) : ℂ) := by
+        rw [show (1 + 6 * (y : ℂ) ^ 2 + (y : ℂ) ^ 4) = ((1 + 6 * y ^ 2 + y ^ 4 : ℝ) : ℂ) by push_cast; ring,
+          show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring,
+          ← Complex.ofReal_cpow (by positivity), ← Real.sqrt_eq_rpow]
+      have eQ1 : nullPolyExpC prob (Upper.Saddle.edgeF v : ℂ) = (nullAmp prob (Upper.Saddle.edgeF v) : ℂ) :=
+        nullPolyExpC_ofReal prob _
+      have eQ2 : nullPolyExpC prob (xiStar : ℂ) = (nullAmp prob xiStar : ℂ) :=
+        nullPolyExpC_ofReal prob _
+      rw [hrpow_split, e1, e2, eQ1, eQ2]
+      push_cast
+      ring
+    have hrad : ((s : ℂ) * (Upper.Saddle.edgeF v : ℂ) * (Upper.Saddle.edgeF' v : ℂ) / (y : ℂ) ^ 2) ^ (1 / 2 : ℂ) =
+        ((√s * (√(Upper.Saddle.edgeF v * Upper.Saddle.edgeF' v) / y) : ℝ) : ℂ) := by
+      have hpos : 0 < s * Upper.Saddle.edgeF v * Upper.Saddle.edgeF' v / y ^ 2 := by positivity
+      rw [show (s : ℂ) * (Upper.Saddle.edgeF v : ℂ) * (Upper.Saddle.edgeF' v : ℂ) / (y : ℂ) ^ 2 =
+            ((s * Upper.Saddle.edgeF v * Upper.Saddle.edgeF' v / y ^ 2 : ℝ) : ℂ) by push_cast; ring,
+        show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring,
+        ← Complex.ofReal_cpow hpos.le, ← Real.sqrt_eq_rpow]
+      congr 1
+      rw [show s * Upper.Saddle.edgeF v * Upper.Saddle.edgeF' v / y ^ 2 =
+            s * (Upper.Saddle.edgeF v * Upper.Saddle.edgeF' v) / y ^ 2 by ring,
+        Real.sqrt_div (by positivity), Real.sqrt_mul hs0.le, Real.sqrt_sq hy0.le]
+      ring
+    have hW_ne : ((Upper.Saddle.edgeF v : ℂ) / (xiStar : ℂ)) ^ (1 / 2 : ℂ) *
+        (nullPolyExpC prob (Upper.Saddle.edgeF v : ℂ) / nullPolyExpC prob (xiStar : ℂ)) /
+          ((1 - (y : ℂ) ^ 2) * (1 + 6 * (y : ℂ) ^ 2 + (y : ℂ) ^ 4) ^ (1 / 2 : ℂ)) ≠ 0 := by
+      intro h0
+      rw [h0, mul_zero] at hW_eq
+      exact (Complex.ofReal_ne_zero.mpr hWpos.ne') hW_eq
+    have hXp_ne' : virXPrime (a : ℂ) ≠ 0 := (hball_a _ (mem_ball_zero_iff.mpr (haC.trans_le hr_ra'))).1
+    have hF_ne : (Upper.Saddle.edgeF v : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx.ne'
+    have hxi_ne : (xiStar : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hxi.ne'
+    have hy0c : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy0.ne'
+    have hy2c : (1 + (y : ℂ) ^ 2) ≠ 0 := by exact_mod_cast hy2.ne'
+    have hexp_mul : Complex.exp (Complex.I * ((Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ))) : ℂ) -
+          (s : ℂ) * gwPsi prob prob.hw 0 (a : ℂ))) =
+        Complex.exp (Complex.I * (Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ))) : ℂ)) *
+          Complex.exp (-(Complex.I * (s : ℂ) * gwPsi prob prob.hw 0 (a : ℂ))) := by
+      rw [← Complex.exp_add]; congr 1; ring
+    rw [hrad, hexp_mul]
+    push_cast
+    rw [hW_eq]
+    rw [one_div, inv_pow, div_pow, div_pow]
+    set Wc := ((Upper.Saddle.edgeF v : ℂ) / (xiStar : ℂ)) ^ (1 / 2 : ℂ) *
+        (nullPolyExpC prob (Upper.Saddle.edgeF v : ℂ) / nullPolyExpC prob (xiStar : ℂ)) /
+          ((1 - (y : ℂ) ^ 2) * (1 + 6 * (y : ℂ) ^ 2 + (y : ℂ) ^ 4) ^ (1 / 2 : ℂ))
+    generalize virXPrime (a : ℂ) = Xp at hXp_ne' ⊢
+    generalize (Upper.Saddle.edgeF v : ℂ) = Fc at hF_ne ⊢
+    generalize (xiStar : ℂ) = Xc at hxi_ne ⊢
+    generalize (y : ℂ) = yc at hy0c hy2c ⊢
+    generalize (√(Upper.Saddle.edgeF v * Upper.Saddle.edgeF' v) : ℂ) = R1
+    generalize (√s : ℂ) = R2
+    generalize deriv (fun t => virV t (a : ℂ)) (s : ℂ) = Ds
+    generalize Complex.exp (Complex.I * (Complex.arg (GoutWA prob.w (nullAmp prob) (Complex.I * (y : ℂ))) : ℂ)) = E1
+    generalize Complex.exp (-(Complex.I * (s : ℂ) * gwPsi prob prob.hw 0 (a : ℂ))) = E2
+    have hXp_p : Xp ^ (prob.w - 1) ≠ 0 := pow_ne_zero _ hXp_ne'
+    have hFc_p : Fc ^ (prob.w - 1) ≠ 0 := pow_ne_zero _ hF_ne
+    have hXc_p : Xc ^ (prob.w - 1) ≠ 0 := pow_ne_zero _ hxi_ne
+    field_simp [hXp_p, hFc_p, hXc_p, hy0c, hy2c, hW_ne]
+  -- identity theorem on `ball 0 r`
+  have han : AnalyticOnNhd ℂ
+      (fun s => ampB0OfFields prob.w (gwAmpFix prob) (gwOuterTipDatum prob) s (a : ℂ) - gwAmpB0 prob s (a : ℂ))
+      (ball (0 : ℂ) r) := (hdiff_L.sub hdiff_R).analyticOnNhd isOpen_ball
+  have hfreq : ∃ᶠ z in 𝓝[≠] ((r / 2 : ℝ) : ℂ),
+      ampB0OfFields prob.w (gwAmpFix prob) (gwOuterTipDatum prob) z (a : ℂ) - gwAmpB0 prob z (a : ℂ) = 0 := by
+    have hmap : Tendsto (fun t : ℝ => (t : ℂ)) (𝓝[≠] (r / 2 : ℝ)) (𝓝[≠] ((r / 2 : ℝ) : ℂ)) := by
+      refine tendsto_nhdsWithin_iff.mpr ⟨(Complex.continuous_ofReal.continuousAt.tendsto).mono_left nhdsWithin_le_nhds, ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with t ht
+      exact fun h => ht (Complex.ofReal_injective h)
+    refine hmap.frequently ?_
+    have hev : ∀ᶠ t : ℝ in 𝓝[≠] (r / 2 : ℝ),
+        ampB0OfFields prob.w (gwAmpFix prob) (gwOuterTipDatum prob) (t : ℂ) (a : ℂ) - gwAmpB0 prob (t : ℂ) (a : ℂ) = 0 := by
+      filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds (by linarith : (0 : ℝ) < r / 2) (by linarith : r / 2 < r))] with t ht
+      exact sub_eq_zero.mpr (hreal_eq t ht.1 ht.2)
+    exact hev.frequently
+  have hz0 : ((r / 2 : ℝ) : ℂ) ∈ ball (0 : ℂ) r := by
+    rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (half_pos hrpos)]
+    exact half_lt_self hrpos
+  intro s hs
+  exact sub_eq_zero.mp (han.eqOn_zero_of_preconnected_of_frequently_eq_zero
+    (convex_ball (0 : ℂ) r).isPreconnected hz0 hfreq (mem_ball_zero_iff.mpr hs))
+
 /-- General-weight `UpperDatum` for any `prob : FixedWeightProblem`, extending `gwOuterTipDatum prob`
 with positivity/tip-boundedness of `WslitWA`, `gwCsubUp prob`, the stripped envelope `gwEeExt prob`,
 and the smooth factor `gwAmpFix prob` (`ctu:B0`, `ctu:Csub`, `ctu:strip`, `ctu:smooth-env`,
@@ -1262,6 +1793,25 @@ noncomputable def gwUpperDatum (prob : FixedWeightProblem) : UpperDatum where
   hWslit_cont := gw_Wslit_cont prob
   hWslit_lower := gw_Wslit_lower prob
   hEeExt_modulus := fun {_} hδ0 hδ4 {_} hx => gwEeExt_modulus_identity prob hδ0 hδ4 hx
+  B0ev := gwB0ev prob
+  hB0ev_eq := by
+    obtain ⟨r1, hr1, -, hB0⟩ := gwAmpB0_smooth_and_eq prob
+    obtain ⟨r2, hr2, hEq⟩ := gwAmpB0_eq_ampB0OfFields prob
+    set r : ℝ := min r1 r2
+    have hr : 0 < r := lt_min hr1 hr2
+    refine ⟨r, hr, fun a ha q hq => ?_⟩
+    have ha1 : |a| < r1 := ha.trans_le (min_le_left _ _)
+    have ha2 : |a| < r2 := ha.trans_le (min_le_right _ _)
+    have hqb : q ∈ ball (0 : ℂ) (r ^ 2) := mem_ball_zero_iff.mpr hq
+    have hw : ‖q ^ (2⁻¹ : ℂ)‖ < r := mem_ball_zero_iff.mp (norm_cpow_inv_two_lt hr.le hqb)
+    have hw' : ‖-(q ^ (2⁻¹ : ℂ))‖ < r := by rwa [norm_neg]
+    unfold gwB0ev evenPart evenKernel
+    rw [show (1 / 2 : ℂ) = 2⁻¹ by norm_num,
+      hB0 a ha1 _ (hw.trans_le (min_le_left _ _)),
+      hB0 a ha1 _ (hw'.trans_le (min_le_left _ _)),
+      ← hEq a ha2 _ (hw.trans_le (min_le_right _ _)),
+      ← hEq a ha2 _ (hw'.trans_le (min_le_right _ _))]
+  hCsubUp_eq := fun _ => rfl
 
 lemma gwUpperDatum_prob (prob : FixedWeightProblem) :
     (gwUpperDatum prob).prob = prob := rfl
@@ -1277,6 +1827,9 @@ lemma gwUpperDatum_toOuterStripDatum (prob : FixedWeightProblem) :
 
 lemma gwUpperDatum_CsubUp (prob : FixedWeightProblem) :
     (gwUpperDatum prob).CsubUp = gwCsubUp prob := rfl
+
+lemma gwUpperDatum_B0ev (prob : FixedWeightProblem) :
+    (gwUpperDatum prob).B0ev = gwB0ev prob := rfl
 
 /-- **Full `E1` at general fixed weight** (`cts:upper-design`, `ctu:tip-window`):
 `E1Of (gwUpperDatum prob)` holds unconditionally for every `prob : FixedWeightProblem`. -/

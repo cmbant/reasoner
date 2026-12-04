@@ -4,6 +4,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA1Amp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Xsplit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Height
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Quantile
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Final
 
 /-!
 # FIVE-U assembly A1: `c12_regionII` from `E3` and `E6` (Lemma C12 (2), `cts:regionII-floor`)
@@ -83,6 +85,120 @@ lemma l_small {c C : ℝ} (hC : 0 ≤ C) (hc : (4 * C) ^ 2 + 3 ≤ c) : C * (c�
   refine this.trans ?_
   rw [div_le_iff₀ hc0]
   nlinarith only [h4, hsq, hs, hC]
+
+/-- **A1 (shell form) over any `D : UpperDatum`** (Lemma C12 (2), `cts:regionII-floor`, `ctu:upper-transfer`).
+From `E3Of D` and `E6Of D`: there are ranges (cutoffs `ν_0 ≤ k_tip/10`, `K_δ`, `C_I`, `n_0`) such that for each
+admissible `(ν_0, K_δ)` there is `C_b = 4(C_1 + C_2) + 1` with: every `P` over these cutoffs in the range with
+`C_buf ≥ C_b` has `g ≥ 0` on `t ≥ c x_split^{(D)2}/3`, for `D_ > 0`, `c ≥ c_min(D_)`, `|d| ≤ D_ c^{-4/3} log c`. -/
+theorem a1_regionIIOf (D : UpperDatum) (h3 : UpperE3.E3Of D) (h6 : UpperE6.E6Of D) :
+    ∃ R : ParamRange, 0 < R.ν0max ∧ ∀ P0 : CutoffParams, R.ok0 P0 → ∃ Cb : ℝ, 1 ≤ Cb ∧
+      ∀ P : UpperParams, P.toCutoffParams = P0 → R.ok P → Cb ≤ P.Cbuf →
+        ∀ D_ : ℝ, 0 < D_ → ∃ cmin : ℝ, ∀ c : ℝ, cmin ≤ c → ∀ d : ℝ,
+          |d| ≤ D_ * c ^ (-(4 / 3) : ℝ) * Real.log c →
+            ∀ t : ℝ, c / 3 * xsplitOf D.toOuterTipDatum P0 c ^ 2 ≤ t →
+              0 ≤ upperTest (srcOf D) (h0Of D P c d) c t := by
+  obtain ⟨r3, hr3, H3⟩ := h3
+  obtain ⟨r6, hr6, H6⟩ := h6
+  obtain ⟨R3, hR3, K3⟩ := H3 (min r3 r6) (lt_min hr3 hr6) (min_le_left _ _)
+  obtain ⟨R6, hR6, K6⟩ := H6 (min r3 r6) (lt_min hr3 hr6) (min_le_right _ _)
+  have hk := kTip_pos
+  refine ⟨⟨min (min R3.ν0max R6.ν0max) (kTip / 10), fun ν => max (R3.Kmin ν) (R6.Kmin ν),
+    max R3.CIlin R6.CIlin, max R3.n0min R6.n0min⟩,
+    lt_min (lt_min hR3 hR6) (by positivity), fun P0 hP0 => ?_⟩
+  obtain ⟨hP0a, hP0b⟩ := hP0
+  have hν : P0.ν0 ≤ kTip / 10 := hP0a.trans (min_le_right _ _)
+  have hKb : max (R3.Kmin P0.ν0) (R6.Kmin P0.ν0) ≤ P0.Kδ := hP0b
+  have h3ok : R3.ok0 P0 := ⟨hP0a.trans (((min_le_left _ _).trans (min_le_left _ _))), (le_max_left _ _).trans hKb⟩
+  have h6ok : R6.ok0 P0 := ⟨hP0a.trans (((min_le_left _ _).trans (min_le_right _ _))), (le_max_right _ _).trans hKb⟩
+  obtain ⟨C2, hC2, f3⟩ := K3 P0 h3ok
+  obtain ⟨C1, hC1, f6⟩ := K6 P0 h6ok
+  refine ⟨4 * (C1 + C2) + 1, by linarith, fun P hP hPR hCb D_ hD => ?_⟩
+  subst hP
+  obtain ⟨-, hPc, hPd⟩ := hPR
+  have hPc' : 2 * P.Cbuf + max R3.CIlin R6.CIlin ≤ P.CI := hPc
+  have hPd' : max R3.n0min R6.n0min ≤ P.n0 := hPd
+  have hPR3 : R3.ok P := ⟨h3ok, by linarith [le_max_left R3.CIlin R6.CIlin],
+    (le_max_left _ _).trans hPd'⟩
+  have hPR6 : R6.ok P := ⟨h6ok, by linarith [le_max_right R3.CIlin R6.CIlin],
+    (le_max_right _ _).trans hPd'⟩
+  obtain ⟨c3, hc3⟩ := f3 P rfl hPR3 D_ hD
+  obtain ⟨C', hC', hD6⟩ := f6 P rfl hPR6
+  obtain ⟨c6, hc6⟩ := hD6 D_ hD
+  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_geOf D.toOuterTipDatum P.toCutoffParams hν
+  have hN0 : 0 < cumulN (xiStar + rx) := cumulN_pos (by linarith)
+  refine ⟨max (max (max c3 c6) (max c1x ((4 * C1) ^ 2 + 3))) (max (Real.exp (1 / cumulN (xiStar + rx)))
+    ((16 * P.Kδ) ^ 2 + 1)), fun c hc d hd t ht => ?_⟩
+  simp only [max_le_iff] at hc
+  obtain ⟨⟨⟨hc3', hc6'⟩, ⟨hcx, hcC⟩⟩, ⟨hcexp, hcd⟩⟩ := hc
+  have hc3le : 3 ≤ c := by nlinarith only [hcC, sq_nonneg (4 * C1)]
+  have hcpos : 0 < c := by linarith
+  have hc1 : 1 < c := by linarith
+  have hlog1 := one_le_log hc3le
+  have hδ0 := delta_pos P.toCutoffParams hc1
+  have hδ4 := delta_lt_quarter P.toCutoffParams hcd
+  have hl0 : 0 ≤ c⁻¹ * Real.log c := by positivity
+  have hCl := l_small (by linarith : 0 ≤ C1) hcC
+  have hc1l : c⁻¹ ≤ c⁻¹ * Real.log c := by
+    nlinarith only [hlog1, inv_pos.mpr hcpos]
+  have hxsp : xiStar + rx ≤ xsplitOf D.toOuterTipDatum P.toCutoffParams c := hxs c hcx
+  have hxs0 : 0 ≤ xsplitOf D.toOuterTipDatum P.toCutoffParams c := by linarith [xiStar_pos]
+  have ht0 : 0 ≤ t := le_trans (by positivity) ht
+  set x : ℝ := Upper.Membership.xOf c t with hxdef
+  have hx0 : 0 ≤ x := Real.sqrt_nonneg _
+  have hx2 : x ^ 2 = 3 * t / c := Real.sq_sqrt (by positivity)
+  have hxs2 : xsplitOf D.toOuterTipDatum P.toCutoffParams c ^ 2 ≤ 3 * t / c := by
+    rw [le_div_iff₀ hcpos]; linarith only [ht]
+  have hxge : xsplitOf D.toOuterTipDatum P.toCutoffParams c ≤ x :=
+    (pow_le_pow_iff_left₀ hxs0 hx0 (two_ne_zero)).1 (by rw [hx2]; exact hxs2)
+  have hxi : xiStar < x := by linarith
+  have ht_eq : c * x ^ 2 / 3 = t := by rw [hx2]; field_simp
+  have hgoal : upperTest (srcOf D) (h0Of D P c d) c t = (uProfOf D P c d x - hhatProfOf D P c d x) / 2 := by
+    unfold upperTest pairOdd hhatProfOf uProfOf envProfile srcOf ShiftSource.ofProblem
+    rw [ht_eq]
+  rw [hgoal]
+  obtain ⟨⟨θ, ex, hθ⟩, -, -⟩ := hc3 c hc3' d hd
+  obtain ⟨hfl, -⟩ := hc6 c hc6' d hd
+  obtain ⟨-, hexb, hheq⟩ := hθ x hxge
+  have hfl := hfl x hxge
+  have hAmp := hankelAmpOf_eq_comb D hxi hδ0 (by linarith : delta P.toCutoffParams c < 1)
+  obtain ⟨hR0, -, -⟩ := Rdel_facts hxi hδ0 hδ4.le
+  have hA := combAmpOf_pos D hδ0 (by linarith : delta P.toCutoffParams c < 1) hxi
+  have hE1 : 1 ≤ 1 + epsTip c x := by linarith [epsTip_nonneg hxi hcpos]
+  have hNx : cumulN (xiStar + rx) ≤ cumulN x :=
+    cumulN_strictMonoOn.monotoneOn (by simp [Set.mem_Ici]; linarith [xiStar_pos]) (by simp [Set.mem_Ici]; linarith [xiStar_pos])
+      (by linarith)
+  have hlogN : (cumulN (xiStar + rx))⁻¹ ≤ Real.log c := by
+    have h1 : 1 / cumulN (xiStar + rx) ≤ Real.log c := by
+      rw [Real.le_log_iff_exp_le hcpos]; exact hcexp
+    simpa using h1
+  have hw : (c * cumulN x)⁻¹ ≤ c⁻¹ * Real.log c := by
+    rw [mul_inv]
+    refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hcpos.le)
+    exact (inv_anti₀ hN0 hNx).trans hlogN
+  have hex2 : |ex x| ≤ 2 * C2 * (c⁻¹ * Real.log c) := by
+    refine hexb.trans ?_
+    have : 0 ≤ C2 := by linarith
+    nlinarith only [hw, hc1l, this]
+  have hcm : coshm1II P c x = Rdel (delta P.toCutoffParams c) x / (1 + epsTip c x) +
+      P.Cbuf * Rdel (delta P.toCutoffParams c) x * (c⁻¹ * Real.log c) := by
+    unfold coshm1II
+    rw [Real.rpow_neg_one]; ring
+  have hU : combAmpOf D.toOuterStripDatum (delta P.toCutoffParams c) x * (1 + epsTip c x) *
+      (1 + coshm1II P c x - Real.cos (2 * π * (aTildeOf D.toOuterTipDatum P.toCutoffParams c x -
+        ⌊aTildeOf D.toOuterTipDatum P.toCutoffParams c x⌋))) *
+      (1 - C1 * (c⁻¹ * Real.log c)) ≤ uProfOf D P c d x * Real.exp (c * Lfun x) := by
+    have e : C1 * c⁻¹ * Real.log c = C1 * (c⁻¹ * Real.log c) := by ring
+    rw [e] at hfl
+    exact hfl
+  have hH : hhatProfOf D P c d x * Real.exp (c * Lfun x) =
+      combAmpOf D.toOuterStripDatum (delta P.toCutoffParams c) x * Rdel (delta P.toCutoffParams c) x *
+        (Real.cos (2 * π * McOf D.toOuterStripDatum P.toCutoffParams c x + π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x) + ex x) := by
+    rw [hheq, hAmp]
+  have hmain := key_ineq hA hR0 hE1 (Real.cos_le_one _) (Real.cos_le_one _) (by linarith : 0 ≤ C1)
+    (by linarith : 0 ≤ C2) hCb hl0 hCl hex2 hcm hU hH
+  have hexp := Real.exp_pos (c * Lfun x)
+  have : hhatProfOf D P c d x ≤ uProfOf D P c d x := le_of_mul_le_mul_right hmain hexp
+  linarith
 
 /-- **A1 (shell form).**  From `E3` and `E6`: there are ranges (cutoffs `ν_0 ≤ k_tip/10`, `K_δ`, `C_I`, `n_0`) such that for each
 admissible `(ν_0, K_δ)` there is `C_b = 4(C_1 + C_2) + 1` (`C_1`, `C_2` the absolute constants of `E6`, `E3`) with: every
@@ -197,6 +313,10 @@ theorem a1_regionII (h3 : E3) (h6 : E6) :
   have hexp := Real.exp_pos (c * Lfun x)
   have : hhatProf P c d x ≤ uProf P c d x := le_of_mul_le_mul_right hmain hexp
   linarith
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA1.a1_regionIIOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms a1_regionIIOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA1.a1_regionII' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

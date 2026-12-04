@@ -64,6 +64,26 @@ lemma delta_le_rpow (P : CutoffParams) {c : ℝ} (hc : 1 ≤ c) : delta P c ≤ 
     _ = 3 * P.Kδ * (c ^ (-1 : ℝ) * c ^ (1 / 3 : ℝ)) := by ring
     _ = 3 * P.Kδ * c ^ (-(2 / 3) : ℝ) := by rw [e]
 
+/-- **General-weight Airy argument** (`ctu:upper-transfer`, `cts:regI-vdC`). -/
+lemma vhatOf_eq (D : OuterTipDatum) {P0 : CutoffParams} {c x a ψ : ℝ} (hc : 0 < c)
+    (hlink : a = -((2 : ℝ) ^ (2 / 3 : ℝ) * betaTip) * langerTau x)
+    (hψ : ψ = -((2 : ℝ) ^ (2 / 3 : ℝ) * betaTip) * UpperE0.psiDeltaOf D (delta P0 c) (-a / ((2 : ℝ) ^ (2 / 3 : ℝ) * betaTip))) :
+    kappaComb * UpperE1.sigmaHatOf D P0 c x = -(c ^ (2 / 3 : ℝ) * (a + ψ / c)) / (2 : ℝ) ^ (2 / 3 : ℝ) := by
+  have hβ := betaTip_pos
+  have h2 : (0 : ℝ) < (2 : ℝ) ^ (2 / 3 : ℝ) := by positivity
+  set K : ℝ := (2 : ℝ) ^ (2 / 3 : ℝ) * betaTip with hK
+  have hK0 : 0 < K := by positivity
+  have hτ : langerTau x = -a / K := by rw [hlink]; field_simp
+  have hlam : 0 < lam c := by unfold lam lambdaComb; have := kTip_pos; positivity
+  have hκ : kappaComb * UpperE1.sigmaHatOf D P0 c x = kappaComb / lam c * UpperE1.tauHatOf D P0 c x := by
+    unfold UpperE1.sigmaHatOf; ring
+  rw [hκ, kappa_div_lam hc]
+  unfold UpperE1.tauHatOf
+  rw [hτ, hψ]
+  field_simp
+  rw [hK]
+  ring
+
 /-- **The Airy argument.**  If `a = -K τ(x)` (the tip link) and `ψ = -K Ψ_δ(-a/K)` (the phase of `E0 (ii)`), `K = 2^{2/3} β_tip`, then
 `κ_comb σ̂(x) = -(c^{2/3} (a + ψ/c))/2^{2/3}`.  Class: proved. -/
 lemma vhat_eq {P0 : CutoffParams} {c x a ψ : ℝ} (hc : 0 < c)
@@ -74,8 +94,7 @@ lemma vhat_eq {P0 : CutoffParams} {c x a ψ : ℝ} (hc : 0 < c)
   have h2 : (0 : ℝ) < (2 : ℝ) ^ (2 / 3 : ℝ) := by positivity
   set K : ℝ := (2 : ℝ) ^ (2 / 3 : ℝ) * betaTip with hK
   have hK0 : 0 < K := by positivity
-  have hτ : langerTau x = -a / K := by
-    rw [hlink]; field_simp
+  have hτ : langerTau x = -a / K := by rw [hlink]; field_simp
   have hlam : 0 < lam c := by unfold lam lambdaComb; have := kTip_pos; positivity
   have hκ : kappaComb * sigmaHat P0 c x = kappaComb / lam c * tauHat P0 c x := by
     unfold sigmaHat; ring

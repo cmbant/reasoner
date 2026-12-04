@@ -96,6 +96,51 @@ lemma taylor_two {f : ℂ → ℂ} {R B : ℝ} (hR : 0 < R) (hf : Differentiable
     _ ≤ M2 * ‖z‖ * ‖z‖ := this
     _ = M2 * ‖z‖ ^ 2 := by ring
 
+/-- **The tip chart `Ψ_δ` over `D : OuterTipDatum`: boundedness on `τ > 0` and quadratic Taylor expansion at `0`**,
+uniformly in `δ ∈ (0, 1/4)`.  Source: `E0Of D` (Lemma C10 (3), `ctu:tip-window`).  Class: proved. -/
+lemma psi_packageOf (D : OuterStrip.OuterTipDatum) (e0 : UpperE0.E0Of D) :
+    ∃ T M : ℝ, 0 < T ∧ 0 ≤ M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+      (∀ τ : ℝ, 0 < τ → |UpperE0.psiDeltaOf D δ τ| ≤ M) ∧
+      ∀ τ : ℝ, |τ| ≤ T → |UpperE0.psiDeltaOf D δ τ - UpperE0.psiDeltaOf D δ 0 - D.gamma0 * τ| ≤
+        M * τ ^ 2 + M * δ * |τ| := by
+  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := e0
+  refine ⟨τ0 / 4, 32 * C / τ0 ^ 2 + C, by positivity, by positivity, fun δ hδ0 hδ4 => ?_⟩
+  obtain ⟨⟨Ψc, hdiff, htr, hbd, hdγ⟩, hdec⟩ := h δ hδ0 hδ4
+  have hM2 : 0 ≤ 32 * C / τ0 ^ 2 := by positivity
+  refine ⟨fun τ hτ => ?_, fun τ hτ => ?_⟩
+  · have := (hdec τ hτ).1
+    have hp : (1 + τ) ^ (-(1 / 2) : ℝ) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
+    calc |UpperE0.psiDeltaOf D δ τ| ≤ C * (1 + τ) ^ (-(1 / 2) : ℝ) := this
+      _ ≤ C * 1 := mul_le_mul_of_nonneg_left hp hC.le
+      _ ≤ 32 * C / τ0 ^ 2 + C := by linarith
+  · have hz : ‖(τ : ℂ)‖ ≤ τ0 / 4 := by rw [Complex.norm_real, Real.norm_eq_abs]; exact hτ
+    have hlt : |τ| < τ0 := by linarith
+    have hT := taylor_two hτ0 hdiff hbd hz
+    rw [Complex.norm_real, Real.norm_eq_abs] at hT
+    have e1 : Ψc (τ : ℂ) = (UpperE0.psiDeltaOf D δ τ : ℂ) := htr τ hlt
+    have e0' : Ψc 0 = (UpperE0.psiDeltaOf D δ 0 : ℂ) := by
+      have := htr 0 (by simpa using hτ0)
+      simpa using this
+    have hcl : ((UpperE0.psiDeltaOf D δ τ - UpperE0.psiDeltaOf D δ 0 - D.gamma0 * τ : ℝ) : ℂ) =
+        (Ψc (τ : ℂ) - Ψc 0 - deriv Ψc 0 * (τ : ℂ)) + (deriv Ψc 0 - (D.gamma0 : ℂ)) * (τ : ℂ) := by
+      rw [e1, e0']; push_cast; ring
+    have hn : |UpperE0.psiDeltaOf D δ τ - UpperE0.psiDeltaOf D δ 0 - D.gamma0 * τ| ≤
+        ‖Ψc (τ : ℂ) - Ψc 0 - deriv Ψc 0 * (τ : ℂ)‖ + ‖deriv Ψc 0 - (D.gamma0 : ℂ)‖ * |τ| := by
+      rw [← Real.norm_eq_abs, ← Complex.norm_real, hcl]
+      refine (norm_add_le _ _).trans ?_
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    have hd := hdγ
+    calc |UpperE0.psiDeltaOf D δ τ - UpperE0.psiDeltaOf D δ 0 - D.gamma0 * τ|
+        ≤ ‖Ψc (τ : ℂ) - Ψc 0 - deriv Ψc 0 * (τ : ℂ)‖ + ‖deriv Ψc 0 - (D.gamma0 : ℂ)‖ * |τ| := hn
+      _ ≤ 32 * C / τ0 ^ 2 * |τ| ^ 2 + C * δ * |τ| := by
+        gcongr
+      _ ≤ (32 * C / τ0 ^ 2 + C) * τ ^ 2 + (32 * C / τ0 ^ 2 + C) * δ * |τ| := by
+        rw [sq_abs]
+        have h1 : 0 ≤ C * τ ^ 2 := by positivity
+        have h2 : 0 ≤ 32 * C / τ0 ^ 2 * δ * |τ| := by positivity
+        nlinarith only [h1, h2]
+
 /-- **The tip chart `Ψ_δ`: boundedness on `τ > 0` and the quadratic Taylor expansion at `0`**, uniformly in `δ ∈ (0, 1/4)`.
 Source: `E0` (Lemma C10 (3), the quadratic `Ψ_δ` expansion).  Class: proved. -/
 lemma psi_package (e0 : E0) : ∃ T M : ℝ, 0 < T ∧ 0 ≤ M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →

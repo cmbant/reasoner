@@ -1,7 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauWindow
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Cpre
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperXsplitNear
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimatesA5
 
 /-!

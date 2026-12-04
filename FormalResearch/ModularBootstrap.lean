@@ -1947,6 +1947,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5A3E9GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE9GWUncond
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6GW
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4A1A2GW
 public import FormalResearch.ModularBootstrap.GeneralWeight.SignFreeLowerCheck
 public import FormalResearch.ModularBootstrap.GeneralWeight.MesoscopicCircle
 public import FormalResearch.ModularBootstrap.GeneralWeight.Assembly

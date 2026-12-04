@@ -88,31 +88,36 @@ lemma rpow_facts {c : ℝ} (hc : 1 ≤ c) :
     rw [← e4, ← hv]; exact Real.rpow_le_rpow_of_exponent_le hc (by norm_num)
   exact ⟨hv, e5, e4, e2, h1, h2, h3, h4, h5⟩
 
-/-- **The field `c11_first_site` of `UpperMainInputs`, for the concrete first site** (Lemma C11 (1), `cts:upper-design`; Lemma C10 (3),
-`eq:gp-first-site`).  For every `P`, every large enough `C_τ` (independent of `D`) and every `D > 0` there is a threshold `c_min`
-such that for `c ≥ c_min` and `|d| ≤ D c^{-4/3} log c`: `ξ_* < χ'_1(c, d)` and
-`|τ(χ'_1) - ((|a_1|+d)/β c^{-2/3} - 3(-g_1 - (K_δ c⁻¹ log c)/2)/(8√2) c⁻¹ - |a_1| γ_0/β c^{-5/3})| ≤ C_τ c^{-2}`,
-with `g_1 = g1Vir`, `γ_0 = gamma0`.  Class: proved (inputs: `e0`, `chi1_spec`). -/
-theorem c11_first_site_vir (P : CutoffParams) :
-    ∃ Cτ0 : ℝ, 0 ≤ Cτ0 ∧ ∀ Cτ : ℝ, Cτ0 ≤ Cτ → ∀ D : ℝ, 0 < D → ∃ cmin : ℝ, ∀ c : ℝ, cmin ≤ c →
-      ∀ d : ℝ, |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c →
-        xiStar < chi1 P c d ∧
-        |tauPhase (chi1 P c d) - ((|airyZero 1| + d) / betaTip * c ^ (-(2 / 3) : ℝ) -
-            3 * (-g1Vir - (P.Kδ * c ^ (-1 : ℝ) * Real.log c) / 2) / (8 * √2) * c ^ (-1 : ℝ) -
-            |airyZero 1| / betaTip * gamma0 * c ^ (-(5 / 3) : ℝ))| ≤ Cτ * c ^ (-2 : ℝ) := by
-  obtain ⟨T, M, hT, hM, hpk⟩ := psi_package UpperE0.e0
-  obtain ⟨c1, hc1, hchi⟩ := chi1_spec P
+/-- `Ψ_δ^{(D)}(0) = 3 (-D.g1 - δ/2)/(8√2)` for any `D : OuterTipDatum`. -/
+lemma psiDeltaOf_zero_eq (D : OuterTipDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
+    UpperE0.psiDeltaOf D δ 0 = 3 * (-D.g1 - δ / 2) / (8 * √2) := by
+  rw [UpperE1.psiDeltaOf_at_zero, D.c1Delta_eq hδ0 hδ1]
+
+/-- **The field `c11_first_site` of `UpperMainInputs` over any `D : OuterTipDatum`**
+(Lemma C11 (1), `cts:upper-design`; Lemma C10 (3), `eq:gp-first-site`, `ctu:upper-transfer`).
+For every `P`, every large enough `C_τ` (independent of `D_`) and every `D_ > 0` there is a threshold `c_min`
+such that for `c ≥ c_min` and `|d| ≤ D_ c^{-4/3} log c`: `ξ_* < chi1Of D P c d` and
+`|τ(χ'_1) - ((|a_1|+d)/β c^{-2/3} - 3(-D.g1 - (K_δ c⁻¹ log c)/2)/(8√2) c⁻¹ - |a_1| D.gamma0/β c^{-5/3})| ≤ C_τ c^{-2}`.
+Class: proved (inputs: `UpperE0.e0Of D`, `UpperE1.chi1Of_spec D`). -/
+theorem c11_first_siteOf (D : OuterTipDatum) (P : CutoffParams) :
+    ∃ Cτ0 : ℝ, 0 ≤ Cτ0 ∧ ∀ Cτ : ℝ, Cτ0 ≤ Cτ → ∀ D_ : ℝ, 0 < D_ → ∃ cmin : ℝ, ∀ c : ℝ, cmin ≤ c →
+      ∀ d : ℝ, |d| ≤ D_ * c ^ (-(4 / 3) : ℝ) * Real.log c →
+        xiStar < chi1Of D P c d ∧
+        |tauPhase (chi1Of D P c d) - ((|airyZero 1| + d) / betaTip * c ^ (-(2 / 3) : ℝ) -
+            3 * (-D.g1 - (P.Kδ * c ^ (-1 : ℝ) * Real.log c) / 2) / (8 * √2) * c ^ (-1 : ℝ) -
+            |airyZero 1| / betaTip * D.gamma0 * c ^ (-(5 / 3) : ℝ))| ≤ Cτ * c ^ (-2 : ℝ) := by
+  obtain ⟨T, M, hT, hM, hpk⟩ := psi_packageOf D (UpperE0.e0Of D)
+  obtain ⟨c1, hc1, hchi⟩ := chi1Of_spec D P
   have hβ := betaTip_pos
   have hK := P.Kδ_pos
   set A : ℝ := |airyZero 1| with hA
   have hA0 : 0 ≤ A := abs_nonneg _
   set Bt : ℝ := (A + 1) / betaTip + M with hBt
   have hBt0 : 0 < Bt := by positivity
-  refine ⟨M * Bt ^ 2 + 3 * P.Kδ * M * Bt + |gamma0| / betaTip + |gamma0| * M, by positivity,
-    fun Cτ hCτ D hD => ?_⟩
-  -- the thresholds
-  have hεpos : 0 < min (1 / (300 * D)) (T / Bt) := lt_min (by positivity) (by positivity)
-  have hev : ∀ᶠ c : ℝ in atTop, c ^ (-(2 / 3) : ℝ) < min (1 / (300 * D)) (T / Bt) :=
+  refine ⟨M * Bt ^ 2 + 3 * P.Kδ * M * Bt + |D.gamma0| / betaTip + |D.gamma0| * M, by positivity,
+    fun Cτ hCτ D_ hD => ?_⟩
+  have hεpos : 0 < min (1 / (300 * D_)) (T / Bt) := lt_min (by positivity) (by positivity)
+  have hev : ∀ᶠ c : ℝ in atTop, c ^ (-(2 / 3) : ℝ) < min (1 / (300 * D_)) (T / Bt) :=
     (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2 / 3)).eventually (gt_mem_nhds hεpos)
   have hev2 := hev.and (eventually_ge_atTop (max (max c1 ((16 * P.Kδ) ^ 2 + 1)) 2))
   obtain ⟨cmin, hcmin⟩ := eventually_atTop.mp hev2
@@ -128,30 +133,28 @@ theorem c11_first_site_vir (P : CutoffParams) :
   set v : ℝ := c⁻¹ with hvdef
   have hu0 : 0 < u := by positivity
   have hv0 : 0 < v := by positivity
-  have huD : u ≤ 1 / (300 * D) := (hu.le.trans (min_le_left _ _))
+  have huD : u ≤ 1 / (300 * D_) := (hu.le.trans (min_le_left _ _))
   have huT : u ≤ T / Bt := (hu.le.trans (min_le_right _ _))
-  have hDu : 300 * D * u ≤ 1 := by
+  have hDu : 300 * D_ * u ≤ 1 := by
     rw [le_div_iff₀ (by positivity)] at huD; linarith
-  -- size of `d`
-  have hd3 : |d| ≤ 3 * D * v := by
-    calc |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c := hd
-      _ = D * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by ring
-      _ ≤ D * (3 * v) := mul_le_mul_of_nonneg_left hlg4 hD.le
-      _ = 3 * D * v := by ring
+  have hd3 : |d| ≤ 3 * D_ * v := by
+    calc |d| ≤ D_ * c ^ (-(4 / 3) : ℝ) * Real.log c := hd
+      _ = D_ * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by ring
+      _ ≤ D_ * (3 * v) := mul_le_mul_of_nonneg_left hlg4 hD.le
+      _ = 3 * D_ * v := by ring
   have hdu : |d| * u ≤ v / 100 := by
-    calc |d| * u ≤ 3 * D * v * u := mul_le_mul_of_nonneg_right hd3 hu0.le
-      _ = v * (3 * D * u) := by ring
+    calc |d| * u ≤ 3 * D_ * v * u := mul_le_mul_of_nonneg_right hd3 hu0.le
+      _ = v * (3 * D_ * u) := by ring
       _ ≤ v * (1 / 100) := by
         apply mul_le_mul_of_nonneg_left _ hv0.le
         nlinarith only [hDu]
       _ = v / 100 := by ring
   have hd100 : |d| ≤ 1 / 100 := by
-    have h1 : |d| ≤ 3 * D * v := hd3
-    have h2 : 3 * D * v ≤ 3 * D * u := mul_le_mul_of_nonneg_left hvu (by positivity)
+    have h1 : |d| ≤ 3 * D_ * v := hd3
+    have h2 : 3 * D_ * v ≤ 3 * D_ * u := mul_le_mul_of_nonneg_left hvu (by positivity)
     nlinarith only [h1, h2, hDu]
   obtain ⟨hx, hts⟩ := hchi c hc1c d hd100
   refine ⟨hx, ?_⟩
-  -- the tip chart at the first site
   set δ : ℝ := delta P c with hδdef
   have hδ0 : 0 < δ := delta_pos P hc1'
   have hδ4 : δ < 1 / 4 := delta_lt_quarter P hcK
@@ -160,15 +163,15 @@ theorem c11_first_site_vir (P : CutoffParams) :
     rw [this]
     calc P.Kδ * (v * Real.log c) ≤ P.Kδ * (3 * u) := mul_le_mul_of_nonneg_left hlg1 hK.le
       _ = 3 * P.Kδ * u := by ring
-  set τ1 : ℝ := langerTau (chi1 P c d) with hτ1
+  set τ1 : ℝ := langerTau (chi1Of D P c d) with hτ1
   have hτ1pos : 0 < τ1 := langerTau_pos_of_gt hx
-  have hbr : tauPhase (chi1 P c d) = τ1 := (langerTau_eq_tauPhase hx.le).symm
+  have hbr : tauPhase (chi1Of D P c d) = τ1 := (langerTau_eq_tauPhase hx.le).symm
   obtain ⟨hψb, hψT⟩ := hpk δ hδ0 hδ4
-  set ε : ℝ := psiDelta δ τ1 with hε
+  set ε : ℝ := UpperE0.psiDeltaOf D δ τ1 with hε
   have hεb : |ε| ≤ M := hψb τ1 hτ1pos
   have heq : τ1 + v * ε = (A + d) / betaTip * u := by
     have h1 := hts
-    unfold tauHat at h1
+    unfold tauHatOf at h1
     rw [site_level hc0] at h1
     exact h1
   have hA'le : (A + d) / betaTip ≤ (A + 1) / betaTip := by
@@ -189,19 +192,18 @@ theorem c11_first_site_vir (P : CutoffParams) :
       _ = T := by field_simp
   have hTay := hψT τ1 hτ1T
   rw [abs_of_pos hτ1pos] at hTay
-  have hΨ0 : psiDelta δ 0 = 3 * (-g1Vir - δ / 2) / (8 * √2) := psiDelta_zero_eq hδ0 (by linarith)
-  set R : ℝ := ε - psiDelta δ 0 - gamma0 * τ1 with hR
+  have hΨ0 : UpperE0.psiDeltaOf D δ 0 = 3 * (-D.g1 - δ / 2) / (8 * √2) :=
+    psiDeltaOf_zero_eq D hδ0 (by linarith)
+  set R : ℝ := ε - UpperE0.psiDeltaOf D δ 0 - D.gamma0 * τ1 with hR
   have hRb : |R| ≤ M * τ1 ^ 2 + M * δ * τ1 := hTay
-  -- rewrite the goal
   have hδ' : P.Kδ * c ^ (-1 : ℝ) * Real.log c = δ := rfl
   rw [hδ', hbr, hv1, h5, h2]
-  have hRdef : R = ε - psiDelta δ 0 - gamma0 * τ1 := rfl
-  have key : τ1 - ((A + d) / betaTip * u - 3 * (-g1Vir - δ / 2) / (8 * √2) * v -
-      A / betaTip * gamma0 * (v * u)) = -(v * R) - v * gamma0 * (d / betaTip * u - v * ε) := by
+  have hRdef : R = ε - UpperE0.psiDeltaOf D δ 0 - D.gamma0 * τ1 := rfl
+  have key : τ1 - ((A + d) / betaTip * u - 3 * (-D.g1 - δ / 2) / (8 * √2) * v -
+      A / betaTip * D.gamma0 * (v * u)) = -(v * R) - v * D.gamma0 * (d / betaTip * u - v * ε) := by
     rw [← hΨ0, hRdef]
-    linear_combination (1 - v * gamma0) * heq
+    linear_combination (1 - v * D.gamma0) * heq
   rw [key]
-  -- bound of `R`
   have hτ1sq : τ1 ^ 2 ≤ Bt ^ 2 * v := by
     calc τ1 ^ 2 ≤ (Bt * u) ^ 2 := pow_le_pow_left₀ hτ1pos.le hτ1up 2
       _ = Bt ^ 2 * u ^ 2 := by ring
@@ -215,7 +217,6 @@ theorem c11_first_site_vir (P : CutoffParams) :
       _ = M * τ1 ^ 2 + M * (δ * τ1) := by ring
       _ ≤ M * (Bt ^ 2 * v) + M * (3 * P.Kδ * Bt * v) := by gcongr
       _ = (M * Bt ^ 2 + 3 * P.Kδ * M * Bt) * v := by ring
-  -- bound of the inner bracket
   have hw : |d / betaTip * u - v * ε| ≤ v * (1 / betaTip + M) := by
     have h1 : |d / betaTip * u| ≤ v / betaTip := by
       rw [abs_mul, abs_div, abs_of_pos hβ, abs_of_pos hu0, div_mul_eq_mul_div, div_le_div_iff_of_pos_right hβ]
@@ -226,16 +227,53 @@ theorem c11_first_site_vir (P : CutoffParams) :
       _ ≤ v / betaTip + v * M := add_le_add h1 h2
       _ = v * (1 / betaTip + M) := by ring
   have hv2 : 0 ≤ v ^ 2 := by positivity
-  calc |-(v * R) - v * gamma0 * (d / betaTip * u - v * ε)|
-      ≤ |-(v * R)| + |v * gamma0 * (d / betaTip * u - v * ε)| := abs_sub _ _
-    _ = v * |R| + v * |gamma0| * |d / betaTip * u - v * ε| := by
+  calc |-(v * R) - v * D.gamma0 * (d / betaTip * u - v * ε)|
+      ≤ |-(v * R)| + |v * D.gamma0 * (d / betaTip * u - v * ε)| := abs_sub _ _
+    _ = v * |R| + v * |D.gamma0| * |d / betaTip * u - v * ε| := by
         rw [abs_neg, abs_mul, abs_mul, abs_mul, abs_of_pos hv0]
-    _ ≤ v * ((M * Bt ^ 2 + 3 * P.Kδ * M * Bt) * v) + v * |gamma0| * (v * (1 / betaTip + M)) := by
+    _ ≤ v * ((M * Bt ^ 2 + 3 * P.Kδ * M * Bt) * v) + v * |D.gamma0| * (v * (1 / betaTip + M)) := by
         gcongr
-    _ = (M * Bt ^ 2 + 3 * P.Kδ * M * Bt + |gamma0| / betaTip + |gamma0| * M) * v ^ 2 := by
+    _ = (M * Bt ^ 2 + 3 * P.Kδ * M * Bt + |D.gamma0| / betaTip + |D.gamma0| * M) * v ^ 2 := by
         field_simp
         ring
     _ ≤ Cτ * v ^ 2 := mul_le_mul_of_nonneg_right hCτ hv2
+
+/-- **`UpperMainInputs.c11_first_site` over any `D : OuterTipDatum`** (`cts:upper-design`, `eq:gp-first-site`,
+`ctu:upper-transfer`): for every record `I` with `K_δ = P.Kδ` and first site `x1 = chi1Of D P` whose `C_τ` is
+at least `Cτ0` of `c11_first_siteOf D P`, the field `c11_first_site` holds verbatim. -/
+theorem c11_first_site_fieldOf (D : OuterTipDatum) (src : Mixtures.ShiftSource) (K : ℝ → ℂ) (P : CutoffParams) :
+    ∃ Cτ0 : ℝ, 0 ≤ Cτ0 ∧
+      ∀ I : UpperMainInputs src D.Wslit K D.Gout D.g1 D.gamma0, I.Kδ = P.Kδ →
+        (∀ c d, I.x1 c d = chi1Of D P c d) → Cτ0 ≤ I.Cτ →
+        ∀ D_ : ℝ, 0 < D_ → ∃ cmin : ℝ, ∀ c : ℝ, cmin ≤ c →
+          ∀ d : ℝ, |d| ≤ D_ * c ^ (-(4 / 3) : ℝ) * Real.log c →
+            xiStar < I.x1 c d ∧
+            |tauPhase (I.x1 c d) - ((|airyZero 1| + d) / betaTip * c ^ (-(2 / 3) : ℝ) -
+                3 * (-D.g1 - (I.Kδ * c ^ (-1 : ℝ) * Real.log c) / 2) / (8 * √2) * c ^ (-1 : ℝ) -
+                |airyZero 1| / betaTip * D.gamma0 * c ^ (-(5 / 3) : ℝ))| ≤ I.Cτ * c ^ (-2 : ℝ) := by
+  obtain ⟨Cτ0, h0, h⟩ := c11_first_siteOf D P
+  refine ⟨Cτ0, h0, fun I hK hx1 hC D_ hD => ?_⟩
+  obtain ⟨cmin, hcmin⟩ := h I.Cτ hC D_ hD
+  refine ⟨cmin, fun c hc d hd => ?_⟩
+  simp only [hK, hx1]
+  exact hcmin c hc d hd
+
+/-- **The field `c11_first_site` of `UpperMainInputs`, for the concrete Virasoro first site** (re-derived as an
+instance of `c11_first_siteOf virasoroOuterTipDatum`; Lemma C11 (1), `cts:upper-design`; Lemma C10 (3),
+`eq:gp-first-site`).  Class: proved. -/
+theorem c11_first_site_vir (P : CutoffParams) :
+    ∃ Cτ0 : ℝ, 0 ≤ Cτ0 ∧ ∀ Cτ : ℝ, Cτ0 ≤ Cτ → ∀ D : ℝ, 0 < D → ∃ cmin : ℝ, ∀ c : ℝ, cmin ≤ c →
+      ∀ d : ℝ, |d| ≤ D * c ^ (-(4 / 3) : ℝ) * Real.log c →
+        xiStar < chi1 P c d ∧
+        |tauPhase (chi1 P c d) - ((|airyZero 1| + d) / betaTip * c ^ (-(2 / 3) : ℝ) -
+            3 * (-g1Vir - (P.Kδ * c ^ (-1 : ℝ) * Real.log c) / 2) / (8 * √2) * c ^ (-1 : ℝ) -
+            |airyZero 1| / betaTip * gamma0 * c ^ (-(5 / 3) : ℝ))| ≤ Cτ * c ^ (-2 : ℝ) := by
+  obtain ⟨Cτ0, h0, h⟩ := c11_first_siteOf virasoroOuterTipDatum P
+  refine ⟨Cτ0, h0, fun Cτ hCτ D hD => ?_⟩
+  obtain ⟨cmin, hcmin⟩ := h Cτ hCτ D hD
+  refine ⟨cmin, fun c hc d hd => ?_⟩
+  have h1 := hcmin c hc d hd
+  rwa [chi1Of_virasoro, virasoroOuterTipDatum_gamma0] at h1
 
 /-- **`UpperMainInputs.c11_first_site` for the concrete construction**: for every record `I` with `K_δ = P.Kδ` and first site
 `χ'_1 = chi1 P` (as in `UpperAssemblyGoal`) whose `C_τ` is at least the constant `Cτ0` of `c11_first_site_vir`, the field
@@ -256,6 +294,14 @@ theorem c11_first_site_field (P : CutoffParams) :
   refine ⟨cmin, fun c hc d hd => ?_⟩
   simp only [hK, hx1]
   exact hcmin c hc d hd
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA2.c11_first_siteOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms c11_first_siteOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA2.c11_first_site_fieldOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms c11_first_site_fieldOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA2.c11_first_site_vir' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
