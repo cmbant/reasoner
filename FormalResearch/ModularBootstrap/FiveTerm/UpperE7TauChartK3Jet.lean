@@ -200,4 +200,104 @@ theorem tau_psi_jet_near_tip :
 #guard_msgs (whitespace := lax) in
 #print axioms tau_psi_jet_near_tip
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+/-- **Uniform `C^4` bound for `Ψ_δ ∘ langerTau` near the tip.** For `δ ∈ (0, 1/4)` and `x` in
+`[ξ* - ρ, ξ* + ρ]`, the derivatives of order `≤ 4` of `Ψ_δ ∘ langerTau` are bounded by a constant
+`MH` independent of `δ`. The bound comes from the Faà di Bruno estimate with the Cauchy bounds of
+`Ψ_δ` on `(-τ0/16, τ0/16)` and the bound `Mτ` on the derivatives of `langerTau`. -/
+theorem psi_comp_langerTau_jetOf (D : OuterTipDatum) (τ0 C : ℝ) (hτ0 : 0 < τ0) (hC : 0 < C)
+    (hψ : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ContDiffOn ℝ ⊤ (UpperE0.psiDeltaOf D δ) (Ioo (-τ0) τ0) ∧
+      ∀ n : ℕ, ∀ τ : ℝ, |τ| < τ0 / 2 ^ n → |iteratedDeriv n (UpperE0.psiDeltaOf D δ) τ| ≤ cauchyConst C τ0 n)
+    {ρ : ℝ} (hρ : 0 < ρ)
+    (hf : ContDiffOn ℝ 4 langerTau (Ioo (xiStar - 2 * ρ) (xiStar + 2 * ρ)))
+    (hwin : ∀ x ∈ Ioo (xiStar - 2 * ρ) (xiStar + 2 * ρ), langerTau x ∈ Ioo (-(τ0 / 16)) (τ0 / 16))
+    (Mτ : ℝ) (hMτ : ∀ x ∈ Icc (xiStar - ρ) (xiStar + ρ), ∀ k ≤ 4, |iteratedDeriv k langerTau x| ≤ Mτ) :
+    ∃ MH : ℝ, ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ x ∈ Icc (xiStar - ρ) (xiStar + ρ), ∀ k ≤ 4,
+      |iteratedDeriv k (UpperE0.psiDeltaOf D δ ∘ langerTau) x| ≤ MH := by
+  have hopen : IsOpen (Ioo (xiStar - 2 * ρ) (xiStar + 2 * ρ)) := isOpen_Ioo
+  have hTopen : IsOpen (Ioo (-(τ0 / 16)) (τ0 / 16)) := isOpen_Ioo
+  have hCnn : ∀ i : ℕ, 0 ≤ cauchyConst C τ0 i := fun i => cauchyConst_nonneg hC.le hτ0 i
+  set Csum : ℝ := ∑ i ∈ Finset.range 5, cauchyConst C τ0 i with hCsum
+  have hCsum_nn : 0 ≤ Csum := Finset.sum_nonneg (fun i _ => hCnn i)
+  have hCle : ∀ i : ℕ, i ≤ 4 → cauchyConst C τ0 i ≤ Csum := fun i hi =>
+    Finset.single_le_sum (f := fun j => cauchyConst C τ0 j) (fun j _ => hCnn j)
+      (Finset.mem_range.2 (by omega))
+  set Dd : ℝ := max 1 Mτ with hD
+  have hD1 : 1 ≤ Dd := le_max_left _ _
+  have hDM : Mτ ≤ Dd := le_max_right _ _
+  have hD0 : 0 ≤ Dd := zero_le_one.trans hD1
+  refine ⟨∑ i ∈ Finset.range 5, (Nat.factorial i : ℝ) * Csum * Dd ^ i,
+    fun δ hδ0 hδ1 x hx k hk => ?_⟩
+  obtain ⟨hψs, hψb⟩ := hψ δ hδ0 hδ1
+  -- uniform Cauchy bounds for the derivatives of `Ψ_δ` on the window `(-τ0/16, τ0/16)`
+  have hψbound : ∀ i : ℕ, i ≤ 4 → ∀ y ∈ Ioo (-(τ0 / 16)) (τ0 / 16),
+      ‖iteratedFDerivWithin ℝ i (UpperE0.psiDeltaOf D δ) (Ioo (-(τ0 / 16)) (τ0 / 16)) y‖ ≤ Csum := by
+    intro i hi y hy
+    have hyabs : |y| < τ0 / 2 ^ i :=
+      lt_of_lt_of_le (abs_lt.2 hy)
+        (div_le_div_of_nonneg_left hτ0.le (by positivity) (two_pow_le_sixteen hi))
+    rw [norm_iteratedFDerivWithin_eq_norm_iteratedDerivWithin,
+      iteratedDerivWithin_of_isOpen (n := i) hTopen hy, Real.norm_eq_abs]
+    exact (hψb i y hyabs).trans (hCle i hi)
+  have hxs : x ∈ Ioo (xiStar - 2 * ρ) (xiStar + 2 * ρ) :=
+    Icc_subset_Ioo (by linarith) (by linarith) hx
+  have hfx : langerTau x ∈ Ioo (-(τ0 / 16)) (τ0 / 16) := hwin x hxs
+  -- derivative bounds of the inner map `langerTau`, in the form `‖·‖ ≤ D^i`
+  have hDbound : ∀ i : ℕ, 1 ≤ i → i ≤ k →
+      ‖iteratedFDerivWithin ℝ i langerTau (Ioo (xiStar - 2 * ρ) (xiStar + 2 * ρ)) x‖ ≤ Dd ^ i := by
+    intro i hi1 hik
+    rw [norm_iteratedFDerivWithin_eq_norm_iteratedDerivWithin,
+      iteratedDerivWithin_of_isOpen (n := i) hopen hxs, Real.norm_eq_abs]
+    exact (hMτ x hx i (by omega)).trans (hDM.trans (le_self_pow₀ hD1 (by omega)))
+  have hg : ContDiffOn ℝ 4 (UpperE0.psiDeltaOf D δ) (Ioo (-(τ0 / 16)) (τ0 / 16)) :=
+    (hψs.mono (Ioo_subset_Ioo (by linarith) (by linarith))).of_le le_top
+  have hkN : (k : ℕ∞ω) ≤ 4 := by exact_mod_cast hk
+  have hcomp := norm_iteratedFDerivWithin_comp_le (𝕜 := ℝ) (g := UpperE0.psiDeltaOf D δ) (f := langerTau)
+    (n := k) (s := Ioo (xiStar - 2 * ρ) (xiStar + 2 * ρ)) (t := Ioo (-(τ0 / 16)) (τ0 / 16))
+    (x := x) (N := 4) hg hf hkN hTopen.uniqueDiffOn hopen.uniqueDiffOn (fun y hy => hwin y hy)
+    hxs (C := Csum) (D := Dd)
+    (fun i hi => hψbound i (by omega) _ hfx) hDbound
+  have hlhs : |iteratedDeriv k (UpperE0.psiDeltaOf D δ ∘ langerTau) x|
+      = ‖iteratedFDerivWithin ℝ k (UpperE0.psiDeltaOf D δ ∘ langerTau)
+          (Ioo (xiStar - 2 * ρ) (xiStar + 2 * ρ)) x‖ := by
+    rw [norm_iteratedFDerivWithin_eq_norm_iteratedDerivWithin,
+      iteratedDerivWithin_of_isOpen (n := k) hopen hxs, Real.norm_eq_abs]
+  rw [hlhs]
+  refine hcomp.trans ?_
+  exact Finset.single_le_sum (f := fun i : ℕ => (Nat.factorial i : ℝ) * Csum * Dd ^ i)
+    (fun i _ => mul_nonneg (mul_nonneg (Nat.cast_nonneg _) hCsum_nn) (pow_nonneg hD0 _))
+    (Finset.mem_range.2 (by omega))
+
+
+/-- **E7 jet headline.** There are a window `τ0 > 0` (from `psiDelta_smooth`), a radius `ρ > 0` with
+`2ρ < ξ*`, such that: `langerTau` is `C^4` on `(ξ* - 2ρ, ξ* + 2ρ)` with values in `(-τ0/16, τ0/16)`
+there; its derivatives of order `≤ 4` are bounded on `[ξ* - ρ, ξ* + ρ]`; and there is a constant `MH`,
+independent of `δ ∈ (0, 1/4)`, bounding the derivatives of order `≤ 4` of `Ψ_δ ∘ langerTau` on
+`[ξ* - ρ, ξ* + ρ]`. -/
+theorem tau_psi_jet_near_tipOf (D : OuterTipDatum) :
+    ∃ τ0 ρ MH : ℝ, 0 < τ0 ∧ 0 < ρ ∧ 2 * ρ < xiStar ∧
+      ContDiffOn ℝ 4 langerTau (Ioo (xiStar - 2 * ρ) (xiStar + 2 * ρ)) ∧
+      (∀ x ∈ Ioo (xiStar - 2 * ρ) (xiStar + 2 * ρ), langerTau x ∈ Ioo (-(τ0 / 16)) (τ0 / 16)) ∧
+      (∃ Mτ : ℝ, ∀ x ∈ Icc (xiStar - ρ) (xiStar + ρ), ∀ k ≤ 4,
+        |iteratedDeriv k langerTau x| ≤ Mτ) ∧
+      ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ x ∈ Icc (xiStar - ρ) (xiStar + ρ), ∀ k ≤ 4,
+        |iteratedDeriv k (UpperE0.psiDeltaOf D δ ∘ langerTau) x| ≤ MH := by
+  obtain ⟨τ0, C, hτ0, hC, hall⟩ := psiDeltaOf_smooth D
+  obtain ⟨ρ, hρ, hρ1, hf, hwin⟩ := langerTau_tip_window τ0 hτ0
+  obtain ⟨Mτ, hMτ⟩ := langerTau_jet_bound hρ hf
+  obtain ⟨MH, hMH⟩ := psi_comp_langerTau_jetOf D τ0 C hτ0 hC hall hρ hf hwin Mτ hMτ
+  exact ⟨τ0, ρ, MH, hτ0, hρ, hρ1, hf, hwin, ⟨Mτ, hMτ⟩, hMH⟩
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psi_comp_langerTau_jetOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms psi_comp_langerTau_jetOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tau_psi_jet_near_tipOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tau_psi_jet_near_tipOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
