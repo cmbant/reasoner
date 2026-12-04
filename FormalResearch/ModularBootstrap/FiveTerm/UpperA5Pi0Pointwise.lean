@@ -3,12 +3,13 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidBand
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidQsub
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4AiryCell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Real
 
-/-! # A5: pointwise size of the middle-band heights
+/-! # A5: pointwise size of the middle-band heights (`cts:upper-vac`, `ctu:upper-transfer`)
 
-For `n_0 < k ≤ N_split` and `ν_0` small: `coshm1 P c k ≤ C c^(-4/3) log c k^(4/3)` and
-`coshm1 P c k ≤ C λ k^(2/3)`.  This is the proof of `e1MiddleBand` (same ingredients: `coshm1_mid_eq`,
-`mid_facts`, `upsilon_bounds`, `S1_le`, `S2_le`) read for the upper bound instead of positivity.
+For `n_0 < k ≤ N_split` and `ν_0` small: `coshm1Of D P c k ≤ C c^(-4/3) log c k^(4/3)` and
+`coshm1Of D P c k ≤ C λ k^(2/3)`. Generalised over `D : UpperDatum` (`coshm1Of_mid_size`,
+`pi_model_sizeOf`, `pi_model_size_bufOf`), with the Virasoro declarations re-derived from them.
 Class: proved. -/
 
 @[expose] public section
@@ -171,29 +172,30 @@ lemma buf_algebra {c k lamv R Θ τ CI Υ ΥM CR CL Cτ : ℝ} (hc : 1 < c) (hk 
         (mul_le_mul_of_nonneg_left hmain hΥ.le).trans (mul_le_mul_of_nonneg_right hΥM (hX.trans hmain))
     _ = _ := by ring
 
-
 set_option maxHeartbeats 1000000 in
-theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 ≤ νM →
+/-- General-weight pointwise size and buffer comparison of the middle-band heights `coshm1Of D`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem coshm1Of_mid_size (D : UpperDatum) : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 ≤ νM →
     ∃ C Cb c1 : ℝ, ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, P.n0 < k → k ≤ Nsplit P.toCutoffParams c →
-      coshm1 P c k ≤ C * (c ^ (-(4 / 3) : ℝ) * Real.log c * (k : ℝ) ^ (4 / 3 : ℝ)) ∧
-      coshm1 P c k ≤ C * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) ∧
-      (0 ≤ Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
-          (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+      coshm1Of D P c k ≤ C * (c ^ (-(4 / 3) : ℝ) * Real.log c * (k : ℝ) ^ (4 / 3 : ℝ)) ∧
+      coshm1Of D P c k ≤ C * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) ∧
+      (0 ≤ Upsilon c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) k *
+          (Rdel (delta P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) *
               (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
-                (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
-            qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) ∧
-        Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
-          (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+                (aOfX (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+            qSubOf D P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) ∧
+        Upsilon c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) k *
+          (Rdel (delta P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) *
               (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
-                (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
-            qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) ≤ coshm1 P c k ∧
-        coshm1 P c k - Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
-          (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+                (aOfX (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+            qSubOf D P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) ≤ coshm1Of D P c k ∧
+        coshm1Of D P c k - Upsilon c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) k *
+          (Rdel (delta P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) *
               (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
-                (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
-            qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) ≤ Cb * bufSize c (lam c) (k : ℝ)) := by
-  obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, hfacts⟩ := mid_facts
-  obtain ⟨ΥM, hΥM, hups⟩ := upsilon_bounds
+                (aOfX (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+            qSubOf D P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) ≤ Cb * bufSize c (lam c) (k : ℝ)) := by
+  obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, hfacts⟩ := mid_factsOf D
+  obtain ⟨ΥM, hΥM, hups⟩ := upsilon_boundsOf D.toOuterTipDatum
   obtain ⟨cs, Cs', hcs, hCs', hsite⟩ := airySite_two_sided
   have hkt := kTip_pos
   have hpi := Real.pi_pos
@@ -226,7 +228,7 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
   have hCI := P.one_le_CI
   obtain ⟨c1a, hc1a, hf⟩ := hfacts P.toCutoffParams hν hsm
   obtain ⟨c1u, hc1u, hup⟩ := hups P.toCutoffParams hν
-  obtain ⟨c1m, hc1m, hm⟩ := mid_point P.toCutoffParams hν
+  obtain ⟨c1m, hc1m, hm⟩ := mid_pointOf D.toOuterTipDatum P.toCutoffParams hν
   -- thresholds
   set M1 : ℝ := 3 * B4 * P.Kδ + 1 + kTip ^ (-(2 / 3) : ℝ) + 3 with hM1
   have hM10 : 0 < M1 := by positivity
@@ -251,8 +253,8 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
   obtain ⟨⟨hxi, hxW⟩, ⟨hτ0, hτu⟩, hq, hAlo, hAhi⟩ := hf c hca k hk2 hkN
   obtain ⟨hΥ0, hΥM'⟩ := hup c hcu k hk2 hkN
   obtain ⟨-, htau, hx2, hx3, hlams, -⟩ := hm c hcm k hk2 hkN
-  have hr1 : chiTilde P.toCutoffParams c k - xiStar ≤ 1 := by linarith only [hxW, hrW1]
-  set x := chiTilde P.toCutoffParams c k with hxdef
+  have hr1 : chiTildeOf D.toOuterTipDatum P.toCutoffParams c k - xiStar ≤ 1 := by linarith only [hxW, hrW1]
+  set x := chiTildeOf D.toOuterTipDatum P.toCutoffParams c k with hxdef
   have hδ0 := delta_pos P.toCutoffParams hc1'
   have hδ4 := delta_le_quarter P.toCutoffParams hc8
   obtain ⟨hR0, -, hR7⟩ := Rdel_facts hxi hδ0 hδ4
@@ -312,7 +314,7 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
     linarith only [h1, h2]
   have hqT : Q * (zc * zk) ^ 2 * Real.exp (-A) ≤ Θ :=
     qTheta hQ.le (by positivity) hQg hAlo hlogL hA0
-  have hq' : |qSub P.toCutoffParams c x| ≤ R * Θ := by
+  have hq' : |qSubOf D P.toCutoffParams c x| ≤ R * Θ := by
     refine hq.trans ?_
     calc Q * (zc * zk) ^ 2 * Real.exp (-A) * R ≤ Θ * R := mul_le_mul_of_nonneg_right hqT hR0.le
       _ = R * Θ := by ring
@@ -383,7 +385,7 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
     rw [hZeq]
     linarith only [h3, h4, h6]
   -- assemble
-  have hcosh := coshm1_mid_eq P c k (by omega) hkN
+  have hcosh := coshm1Of_mid_eq D P c k (by omega) hkN
   rw [← hxdef] at hcosh
   rw [← hRdef, ← hA, ← hΘ] at hcosh
   have hS1nn : 0 ≤ (k : ℝ) ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
@@ -407,11 +409,10 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
       linarith only [hx2, this]
     have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 7 * Cy)
     nlinarith only [hRx, h2]
-
   -- the new bounds
   have hlogge : 1 ≤ Real.log c := by
     rw [Real.le_log_iff_exp_le hc0]; have := Real.exp_one_lt_d9; linarith only [this, hc3]
-  have hP2 : coshm1 P c k ≤ ΥM * (42 * Cy * Cs' + 1) * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) := by
+  have hP2 : coshm1Of D P c k ≤ ΥM * (42 * Cy * Cs' + 1) * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) := by
     refine hle.trans ?_
     have := mul_le_mul_of_nonneg_left hRa hΥM.le
     linarith only [this]
@@ -469,7 +470,7 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
           mul_le_mul_of_nonneg_right this hG
       _ = _ := by ring
   have hΘR : 0 ≤ R * Θ := mul_nonneg hR0.le hΘ0
-  have hbr : R * Θ - qSub P.toCutoffParams c x + P.CI * R * Θ * ((k : ℝ) ^ (-2 : ℝ) +
+  have hbr : R * Θ - qSubOf D P.toCutoffParams c x + P.CI * R * Θ * ((k : ℝ) ^ (-2 : ℝ) +
       c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) + lam c * (k : ℝ) ^ (-(1 / 3) : ℝ) +
         c ^ (-1 : ℝ) * Real.log c) + P.CI * (c ^ (-(2 / 3) : ℝ) * tauReg P.toCutoffParams c (aOfX x) *
           (k : ℝ) ^ (-(2 / 3) : ℝ) + c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) +
@@ -484,7 +485,7 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
       have e : P.CI * R * Θ = P.CI * (R * Θ) := by ring
       rw [e]; exact h2
     nlinarith only [h1.1, h3, hS2b, h1.2]
-  have hbr0 : 0 < R * Θ - qSub P.toCutoffParams c x + P.CI * R * Θ * ((k : ℝ) ^ (-2 : ℝ) +
+  have hbr0 : 0 < R * Θ - qSubOf D P.toCutoffParams c x + P.CI * R * Θ * ((k : ℝ) ^ (-2 : ℝ) +
       c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) + lam c * (k : ℝ) ^ (-(1 / 3) : ℝ) +
         c ^ (-1 : ℝ) * Real.log c) + P.CI * (c ^ (-(2 / 3) : ℝ) * tauReg P.toCutoffParams c (aOfX x) *
           (k : ℝ) ^ (-(2 / 3) : ℝ) + c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) +
@@ -495,7 +496,7 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
   have hG0 : 0 ≤ c ^ (-(4 / 3) : ℝ) * Real.log c * (k : ℝ) ^ (4 / 3 : ℝ) := by
     have := Real.log_nonneg hc1'.le
     positivity
-  have hP1 : coshm1 P c k ≤ ΥM * ((2 + P.CI * (5 + kTip ^ (-(2 / 3) : ℝ))) *
+  have hP1 : coshm1Of D P c k ≤ ΥM * ((2 + P.CI * (5 + kTip ^ (-(2 / 3) : ℝ))) *
       (14 * Cy * Cs' * kTip ^ (-(2 / 3) : ℝ) * B4 * P.Kδ) + P.CI * (Cσ * P.Kδ + 3)) *
       (c ^ (-(4 / 3) : ℝ) * Real.log c * (k : ℝ) ^ (4 / 3 : ℝ)) := by
     rw [hcosh]
@@ -509,7 +510,7 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
   · refine hP2.trans (mul_le_mul_of_nonneg_right ?_ (mul_nonneg hlam0.le (Real.rpow_nonneg hk0.le _)))
     exact (le_max_right (ΥM * ((2 + P.CI * (5 + kTip ^ (-(2 / 3) : ℝ))) *
       (14 * Cy * Cs' * kTip ^ (-(2 / 3) : ℝ) * B4 * P.Kδ) + P.CI * (Cσ * P.Kδ + 3))) _).trans hCfin.ge
-  · have hWd : coshm1 P c k - Upsilon c x k * (R * Θ - qSub P.toCutoffParams c x) =
+  · have hWd : coshm1Of D P c k - Upsilon c x k * (R * Θ - qSubOf D P.toCutoffParams c x) =
         Upsilon c x k * (P.CI * R * Θ * ((k : ℝ) ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
           lam c * (k : ℝ) ^ (-(1 / 3) : ℝ) + c ^ (-1 : ℝ) * Real.log c) +
         P.CI * (c ^ (-(2 / 3) : ℝ) * tauReg P.toCutoffParams c (aOfX x) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
@@ -517,7 +518,7 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
           c ^ (-2 : ℝ) * (k : ℝ))) := by
       rw [hcosh]; ring
     have hq1 := abs_le.mp hq'
-    have hW0 : 0 ≤ Upsilon c x k * (R * Θ - qSub P.toCutoffParams c x) :=
+    have hW0 : 0 ≤ Upsilon c x k * (R * Θ - qSubOf D P.toCutoffParams c x) :=
       mul_nonneg hΥ0.le (by linarith only [hq1.2])
     have hCI0 : 0 ≤ P.CI := by linarith only [hCI]
     have hbuf0 : 0 ≤ Upsilon c x k * (P.CI * R * Θ * ((k : ℝ) ^ (-2 : ℝ) +
@@ -543,6 +544,48 @@ theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 
       refine hτu.trans (le_of_eq ?_); ring
     exact buf_algebra hc1' hk1 hlogge hlam0.le hΘR hΥ0 hΥM' hCI0 hCR hCL hCτ hRΘ hRl hτ' hτ0.le
 
+/-- Virasoro pointwise size and buffer comparison of middle-band heights (re-derived from
+`coshm1Of_mid_size`). -/
+theorem coshm1_mid_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 ≤ νM →
+    ∃ C Cb c1 : ℝ, ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, P.n0 < k → k ≤ Nsplit P.toCutoffParams c →
+      coshm1 P c k ≤ C * (c ^ (-(4 / 3) : ℝ) * Real.log c * (k : ℝ) ^ (4 / 3 : ℝ)) ∧
+      coshm1 P c k ≤ C * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) ∧
+      (0 ≤ Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
+          (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
+                (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+            qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) ∧
+        Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
+          (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
+                (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+            qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) ≤ coshm1 P c k ∧
+        coshm1 P c k - Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
+          (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
+                (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+            qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) ≤ Cb * bufSize c (lam c) (k : ℝ)) := by
+  obtain ⟨νM, hνM, hOf⟩ := coshm1Of_mid_size virasoroUpperDatum
+  have hkt := kTip_pos
+  refine ⟨min νM (kTip / 10), lt_min hνM (by positivity), fun P hP => ?_⟩
+  obtain ⟨C, Cb, c1, hC⟩ := hOf P (hP.trans (min_le_left _ _))
+  obtain ⟨c1m, hc1m, hm⟩ := mid_point P.toCutoffParams (hP.trans (min_le_right _ _))
+  refine ⟨C, Cb, max c1 (max c1m 1), fun c hc k hk hkN => ?_⟩
+  have hc1 : c1 ≤ c := (le_max_left _ _).trans hc
+  have hcm : c1m ≤ c := ((le_max_left _ _).trans (le_max_right _ _)).trans hc
+  have hcpos : 0 < c := by have := ((le_max_right c1m 1).trans (le_max_right c1 _)).trans hc; linarith
+  have hk2 : 2 ≤ k := by have := P.two_le_n0; omega
+  have hk1 : (1 / 2 : ℝ) ≤ (k : ℝ) := by
+    have : (2 : ℝ) ≤ k := by exact_mod_cast hk2
+    linarith
+  have hsh := (chiSh_spec_half P.toCutoffParams hcpos hk1).1.le
+  have hct := (hm c hcm k hk2 hkN).1.le
+  have hcteq : chiTildeOf virasoroOuterTipDatum P.toCutoffParams c (k : ℝ) = chiTilde P.toCutoffParams c (k : ℝ) :=
+    UpperE6.chiTildeOf_virasoro_pos P.toCutoffParams hcpos (k : ℝ)
+  have hres := hC c hc1 k hk hkN
+  rw [virasoroUpperDatum_toOuterTipDatum, hcteq, coshm1Of_virasoro_mid P c hsh hct,
+    qSubOf_virasoro P.toCutoffParams c hct] at hres
+  exact hres
 
 /-- The weight `(1/Ai'(a_n)²)² / (2π²(|a_n|-|a_1|))` of the E8 (iii) model is `O(n^(-4/3))`. -/
 lemma model_weight_le {n : ℕ} (hn : 2 ≤ n) :
@@ -591,14 +634,15 @@ lemma model_weight_le {n : ℕ} (hn : 2 ≤ n) :
           Real.rpow_sub hn0, Real.rpow_neg hn0.le]
         field_simp
 
-/-- **Pointwise size of the E8 (iii) model** on the middle band: both bounds, for `ν_0` small. -/
-theorem pi_model_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 ≤ νM →
+/-- **General-weight pointwise size of the E8 (iii) model** on the middle band over `D : UpperDatum`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem pi_model_sizeOf (D : UpperDatum) : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 ≤ νM →
     ∃ C c1 : ℝ, ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, P.n0 < n → n ≤ Nsplit P.toCutoffParams c →
-      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1Of D P c n ≤
         C * (c ^ (-(4 / 3) : ℝ) * Real.log c) ∧
-      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1Of D P c n ≤
         C * (c ^ (-(2 / 3) : ℝ) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by
-  obtain ⟨νM, hνM, h⟩ := coshm1_mid_size
+  obtain ⟨νM, hνM, h⟩ := coshm1Of_mid_size D
   refine ⟨νM, hνM, fun P hP => ?_⟩
   obtain ⟨C, _Cb, c1, hC⟩ := h P hP
   have hkn : 0 < kTip ^ (-(2 / 3) : ℝ) := Real.rpow_pos_of_pos kTip_pos _
@@ -624,7 +668,7 @@ theorem pi_model_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 �
   have hlam0 : 0 ≤ lam c := by rw [hlam]; positivity
   have hlN : 0 ≤ lam c * (n : ℝ) ^ (2 / 3 : ℝ) := mul_nonneg hlam0 (Real.rpow_nonneg hn0.le _)
   constructor
-  · have e1 : coshm1 P c n ≤ |C| * (c ^ (-(4 / 3) : ℝ) * Real.log c * (n : ℝ) ^ (4 / 3 : ℝ)) :=
+  · have e1 : coshm1Of D P c n ≤ |C| * (c ^ (-(4 / 3) : ℝ) * Real.log c * (n : ℝ) ^ (4 / 3 : ℝ)) :=
       h1.trans (mul_le_mul_of_nonneg_right (le_abs_self C) hG0)
     have e2 := (mul_le_mul_of_nonneg_left e1 hw0).trans
       (mul_le_mul_of_nonneg_right hw (mul_nonneg hA0 hG0))
@@ -637,7 +681,7 @@ theorem pi_model_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 �
     have hX : 0 ≤ (36 * π ^ 2) ^ 2 / (2 * π ^ 2 * (4 / 5)) * |C| *
         (c ^ (-(4 / 3) : ℝ) * Real.log c) := by positivity
     nlinarith only [hX, hkn]
-  · have e1 : coshm1 P c n ≤ |C| * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) :=
+  · have e1 : coshm1Of D P c n ≤ |C| * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) :=
       h2.trans (mul_le_mul_of_nonneg_right (le_abs_self C) hlN)
     have e2 := (mul_le_mul_of_nonneg_left e1 hw0).trans
       (mul_le_mul_of_nonneg_right hw (mul_nonneg hA0 hlN))
@@ -652,26 +696,45 @@ theorem pi_model_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 �
         (c ^ (-(2 / 3) : ℝ) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by positivity
     nlinarith only [hX, hkn]
 
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.coshm1_mid_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms coshm1_mid_size
+/-- **Pointwise size of the E8 (iii) model** on the middle band (Virasoro specialization, re-derived
+from `pi_model_sizeOf`). -/
+theorem pi_model_size : ∃ νM : ℝ, 0 < νM ∧ ∀ P : UpperParams, P.ν0 ≤ νM →
+    ∃ C c1 : ℝ, ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, P.n0 < n → n ≤ Nsplit P.toCutoffParams c →
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+        C * (c ^ (-(4 / 3) : ℝ) * Real.log c) ∧
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+        C * (c ^ (-(2 / 3) : ℝ) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by
+  obtain ⟨νM, hνM, hOf⟩ := pi_model_sizeOf virasoroUpperDatum
+  have hkt := kTip_pos
+  refine ⟨min νM (kTip / 10), lt_min hνM (by positivity), fun P hP => ?_⟩
+  obtain ⟨C, c1, hC⟩ := hOf P (hP.trans (min_le_left _ _))
+  obtain ⟨c1m, hc1m, hm⟩ := mid_point P.toCutoffParams (hP.trans (min_le_right _ _))
+  refine ⟨C, max c1 (max c1m 1), fun c hc n hn hnN => ?_⟩
+  have hc1 : c1 ≤ c := (le_max_left _ _).trans hc
+  have hcm : c1m ≤ c := ((le_max_left _ _).trans (le_max_right _ _)).trans hc
+  have hcpos : 0 < c := by have := ((le_max_right c1m 1).trans (le_max_right c1 _)).trans hc; linarith
+  have hn2 : 2 ≤ n := by have := P.two_le_n0; omega
+  have hn1 : (1 / 2 : ℝ) ≤ (n : ℝ) := by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn2
+    linarith
+  have hsh := (chiSh_spec_half P.toCutoffParams hcpos hn1).1.le
+  have hct := (hm c hcm n hn2 hnN).1.le
+  have hres := hC c hc1 n hn hnN
+  rwa [coshm1Of_virasoro_mid P c hsh hct] at hres
 
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.pi_model_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms pi_model_size
-
-/-- The flat model bound as a `UniformEstBuf` estimate (second constant in the usual slot). -/
-theorem pi_model_size_buf : UniformEstBuf fun _ _ C' P c _ =>
+/-- General-weight flat model bound as a `UniformEstBuf` estimate over `D : UpperDatum`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem pi_model_size_bufOf (D : UpperDatum) : UniformEstBuf fun _ _ C' P c _ =>
     ∀ n : ℕ, P.n0 < n → n ≤ Nsplit P.toCutoffParams c →
-      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1Of D P c n ≤
         C' * (c ^ (-(4 / 3) : ℝ) * Real.log c) ∧
-      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1Of D P c n ≤
         C' * (c ^ (-(2 / 3) : ℝ) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by
-  obtain ⟨νM, hνM, h⟩ := pi_model_size
+  obtain ⟨νM, hνM, h⟩ := pi_model_sizeOf D
   refine ⟨1, one_pos, fun rs _ _ => ⟨⟨νM, fun _ => 0, 0, 0⟩, hνM, fun P₀ hP₀ => ⟨1, le_rfl,
     fun P hP hPR => ?_⟩⟩⟩
   obtain ⟨C, c1, hC⟩ := h P (hP ▸ hP₀.1)
-  refine ⟨|C|, abs_nonneg _, fun D hD => ⟨max c1 1, fun c hc d _ n hn hnN => ?_⟩⟩
+  refine ⟨|C|, abs_nonneg _, fun D_ hD => ⟨max c1 1, fun c hc d _ n hn hnN => ?_⟩⟩
   have hc1 : 1 ≤ c := (le_max_right _ _).trans hc
   have hc0 : 0 < c := by linarith
   obtain ⟨h1, h2⟩ := hC c ((le_max_left _ _).trans hc) n hn hnN
@@ -682,9 +745,62 @@ theorem pi_model_size_buf : UniformEstBuf fun _ _ C' P c _ =>
   · exact mul_nonneg (Real.rpow_nonneg hc0.le _) (Real.log_nonneg hc1)
   · exact mul_nonneg (Real.rpow_nonneg hc0.le _) (Real.rpow_nonneg hn0.le _)
 
+/-- The flat model bound as a `UniformEstBuf` estimate (Virasoro specialization, re-derived from
+`pi_model_size_bufOf`). -/
+theorem pi_model_size_buf : UniformEstBuf fun _ _ C' P c _ =>
+    ∀ n : ℕ, P.n0 < n → n ≤ Nsplit P.toCutoffParams c →
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+        C' * (c ^ (-(4 / 3) : ℝ) * Real.log c) ∧
+      (1 / airyAi' (airyZero n) ^ 2) ^ 2 / (2 * π ^ 2 * (|airyZero n| - |airyZero 1|)) * coshm1 P c n ≤
+        C' * (c ^ (-(2 / 3) : ℝ) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by
+  obtain ⟨r0, hr0, hOf⟩ := pi_model_size_bufOf virasoroUpperDatum
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hrsr => ?_⟩
+  obtain ⟨R, hR, hP0⟩ := hOf rs hrs hrsr
+  refine ⟨⟨min R.ν0max (kTip / 10), R.Kmin, R.CIlin, R.n0min⟩, lt_min hR (by positivity), fun P₀ hP₀ => ?_⟩
+  have hP₀R : R.ok0 P₀ := ⟨hP₀.1.trans (min_le_left _ _), hP₀.2⟩
+  obtain ⟨C, hC, hP⟩ := hP0 P₀ hP₀R
+  obtain ⟨c1m, hc1m, hm⟩ := mid_point P₀ (hP₀.1.trans (min_le_right _ _))
+  refine ⟨C, hC, fun P hPe hPR => ?_⟩
+  have hPR' : R.ok P := ⟨hPe ▸ hP₀R, hPR.2.1, hPR.2.2⟩
+  obtain ⟨C', hC', hD⟩ := hP P hPe hPR'
+  refine ⟨C', hC', fun D_ hD_ => ?_⟩
+  obtain ⟨c0, hc0⟩ := hD D_ hD_
+  refine ⟨max c0 (max c1m 1), fun c hc d hd n hn hnN => ?_⟩
+  have hcm : c1m ≤ c := ((le_max_left _ _).trans (le_max_right _ _)).trans hc
+  have hcpos : 0 < c := by have := ((le_max_right c1m 1).trans (le_max_right c0 _)).trans hc; linarith
+  have hn2 : 2 ≤ n := by have := P.two_le_n0; omega
+  have hn1 : (1 / 2 : ℝ) ≤ (n : ℝ) := by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn2
+    linarith
+  have hsh := (chiSh_spec_half P.toCutoffParams hcpos hn1).1.le
+  have hct := (hm c hcm n hn2 (hPe ▸ hnN)).1.le
+  have hct' : xiStar ≤ chiTilde P.toCutoffParams c (n : ℝ) := hPe ▸ hct
+  have hres := hc0 c ((le_max_left _ _).trans hc) d hd n hn hnN
+  rwa [coshm1Of_virasoro_mid P c hsh hct'] at hres
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.coshm1Of_mid_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms coshm1Of_mid_size
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.coshm1_mid_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms coshm1_mid_size
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.pi_model_sizeOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pi_model_sizeOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.pi_model_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pi_model_size
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.pi_model_size_bufOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pi_model_size_bufOf
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.pi_model_size_buf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms pi_model_size_buf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE1
-

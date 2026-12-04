@@ -82,12 +82,17 @@ theorem chart_e {ψ : ℝ → ℝ} {T B0 B1 B2 s c R0 : ℝ} (hT : 0 < T) (hψ :
   · rw [ed2, hf2, abs_div, abs_of_pos hc, abs_mul, abs_of_pos hs]
     exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right b2 hs.le) hc.le
 
-/-- **The shift `e` for `psiDelta`**, uniformly in `δ ∈ (0, 1/4)` with absolute constants. -/
-theorem chart_e_psi : ∃ τ0 B0 B1 B2 : ℝ, 0 < τ0 ∧ 0 < B0 ∧ 0 < B1 ∧ 0 < B2 ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+/-- **The shift `e` for a tip chart `ψ`**, uniformly in `δ ∈ (0, 1/4)` with absolute constants, from the uniform Cauchy
+bounds of `ψ δ` (`UpperE7.psiDelta_smooth`, `UpperE7.psiDeltaOf_smooth D`). -/
+theorem chart_e_of_smooth {ψ : ℝ → ℝ → ℝ}
+    (h : ∃ τ0 C : ℝ, 0 < τ0 ∧ 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+      ContDiffOn ℝ ⊤ (ψ δ) (Ioo (-τ0) τ0) ∧
+        ∀ n : ℕ, ∀ τ : ℝ, |τ| < τ0 / 2 ^ n → |iteratedDeriv n (ψ δ) τ| ≤ UpperE7.cauchyConst C τ0 n) :
+    ∃ τ0 B0 B1 B2 : ℝ, 0 < τ0 ∧ 0 < B0 ∧ 0 < B1 ∧ 0 < B2 ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
     ∀ s c R0 : ℝ, 0 < s → 0 < c → 0 < R0 → s * (R0 + 1) < τ0 / 4 →
-      ∃ e : ℝ → ℝ, ContDiff ℝ 2 e ∧ (∀ w : ℝ, |w| < R0 + 1 → e w = psiDelta δ (s * w) / (c * s)) ∧
+      ∃ e : ℝ → ℝ, ContDiff ℝ 2 e ∧ (∀ w : ℝ, |w| < R0 + 1 → e w = ψ δ (s * w) / (c * s)) ∧
         ∀ w : ℝ, |w| ≤ R0 → |e w| ≤ B0 / (c * s) ∧ |deriv e w| ≤ B1 / c ∧ |deriv (deriv e) w| ≤ B2 * s / c := by
-  obtain ⟨τ0, C, hτ0, hC, h⟩ := UpperE7.psiDelta_smooth
+  obtain ⟨τ0, C, hτ0, hC, h⟩ := h
   have hc0 : 0 < UpperE7.cauchyConst C τ0 0 := by simpa [UpperE7.cauchyConst] using hC
   have hc1 : 0 < UpperE7.cauchyConst C τ0 1 := by simp only [UpperE7.cauchyConst]; positivity
   have hc2 : 0 < UpperE7.cauchyConst C τ0 2 := by simp only [UpperE7.cauchyConst]; positivity
@@ -104,14 +109,25 @@ theorem chart_e_psi : ∃ τ0 B0 B1 B2 : ℝ, 0 < τ0 ∧ 0 < B0 ∧ 0 < B1 ∧ 
     have : τ0 / 4 = τ0 / 2 ^ 2 := by norm_num
     exact this ▸ hτ)
   simp only [iteratedDeriv_zero, iteratedDeriv_one] at e0 e1
-  have : iteratedDeriv 2 (psiDelta δ) = deriv (deriv (psiDelta δ)) := by
+  have : iteratedDeriv 2 (ψ δ) = deriv (deriv (ψ δ)) := by
     rw [iteratedDeriv_succ, iteratedDeriv_one]
   rw [this] at e2
   exact ⟨e0, e1, e2⟩
 
+/-- **The shift `e` for `psiDelta`**, uniformly in `δ ∈ (0, 1/4)` with absolute constants. -/
+theorem chart_e_psi : ∃ τ0 B0 B1 B2 : ℝ, 0 < τ0 ∧ 0 < B0 ∧ 0 < B1 ∧ 0 < B2 ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+    ∀ s c R0 : ℝ, 0 < s → 0 < c → 0 < R0 → s * (R0 + 1) < τ0 / 4 →
+      ∃ e : ℝ → ℝ, ContDiff ℝ 2 e ∧ (∀ w : ℝ, |w| < R0 + 1 → e w = psiDelta δ (s * w) / (c * s)) ∧
+        ∀ w : ℝ, |w| ≤ R0 → |e w| ≤ B0 / (c * s) ∧ |deriv e w| ≤ B1 / c ∧ |deriv (deriv e) w| ≤ B2 * s / c :=
+  chart_e_of_smooth (ψ := psiDelta) UpperE7.psiDelta_smooth
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPChartE.chart_e' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms chart_e
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPChartE.chart_e_of_smooth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms chart_e_of_smooth
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPChartE.chart_e_psi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

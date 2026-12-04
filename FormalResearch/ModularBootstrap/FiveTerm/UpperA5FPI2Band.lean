@@ -20,21 +20,30 @@ open UpperDesign UpperA5Slit UpperA5Density UpperA5BandMean UpperA5FPTDecomp Upp
   UpperA5WindowPhysical UpperA5FPGfin UpperA5FPI2Def UpperA5FPMacro UpperE3 FormalResearch.ModularBootstrap FormalResearch.Special
   FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.ModularBootstrap.Upper.Comb OuterStrip
 
+theorem wcd_comb_ROf (D : UpperDatum) (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) {x' : ℝ}
+    (hU : Udet (delta P c) (yOfX x) ≠ 0) :
+    windowCardyDensityOf D c x * (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x) * x' =
+      Tq c (yOfX x) x' * ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ := by
+  have hmain : windowCardyDensityOf D c x * combAmpOf D.toOuterStripDatum (delta P c) x =
+      slitBandScale c * ((1 - yOfX x ^ 2) / yOfX x ^ 2 * slitJacobian (yOfX x)) * Udet (delta P c) (yOfX x) :=
+    (density_combAmp_invariant D hc hx).trans
+      ((window_density_unshifted P hc hx).trans (macro_identity P hc hx))
+  have hR : Rdel (delta P c) x = qSlit (yOfX x) * ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ /
+      Udet (delta P c) (yOfX x) := rfl
+  unfold Tq
+  rw [hR, show windowCardyDensityOf D c x * (combAmpOf D.toOuterStripDatum (delta P c) x * (qSlit (yOfX x) *
+      ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ / Udet (delta P c) (yOfX x))) * x' =
+      (windowCardyDensityOf D c x * combAmpOf D.toOuterStripDatum (delta P c) x) * (qSlit (yOfX x) *
+      ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ / Udet (delta P c) (yOfX x)) * x' by ring, hmain]
+  field_simp
+
+
 theorem wcd_comb_R (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) {x' : ℝ}
     (hU : Udet (delta P c) (yOfX x) ≠ 0) :
     windowCardyDensity c x * (UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x) * x' =
       Tq c (yOfX x) x' * ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ := by
-  have hmain : windowCardyDensity c x * UpperDesign.combAmp (delta P c) x =
-      slitBandScale c * ((1 - yOfX x ^ 2) / yOfX x ^ 2 * slitJacobian (yOfX x)) * Udet (delta P c) (yOfX x) :=
-    (window_density_unshifted P hc hx).trans (macro_identity P hc hx)
-  have hR : Rdel (delta P c) x = qSlit (yOfX x) * ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ /
-      Udet (delta P c) (yOfX x) := rfl
-  unfold Tq
-  rw [hR, show windowCardyDensity c x * (UpperDesign.combAmp (delta P c) x * (qSlit (yOfX x) *
-      ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ / Udet (delta P c) (yOfX x))) * x' =
-      (windowCardyDensity c x * UpperDesign.combAmp (delta P c) x) * (qSlit (yOfX x) *
-      ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ / Udet (delta P c) (yOfX x)) * x' by ring, hmain]
-  field_simp
+  simpa only [windowCardyDensityOf_virasoro, combAmpOf_virasoro, virasoroUpperDatum_toOuterStripDatum] using
+    wcd_comb_ROf virasoroUpperDatum P hc hx (x' := x') hU
 
 theorem dev_mul {a b s t : ℝ} (ha : |a - 1| ≤ s) (hb : |b - 1| ≤ t) : |a * b - 1| ≤ (1 + s) * (1 + t) - 1 := by
   have hs0 : 0 ≤ s := (abs_nonneg _).trans ha
@@ -46,14 +55,14 @@ theorem dev_mul {a b s t : ℝ} (ha : |a - 1| ≤ s) (hb : |b - 1| ≤ t) : |a *
     _ ≤ s * t + s + t := by rw [abs_mul]; gcongr
     _ = _ := by ring
 
-theorem i2_band (P : CutoffParams) {c x w vh Cpre ρ E1 MA e2 : ℝ} (hc : 0 < c) (hx : xiStar < x) (hw : 0 < w)
+theorem i2_bandOf (D : UpperDatum) (P : CutoffParams) {c x w vh Cpre ρ E1 MA e2 : ℝ} (hc : 0 < c) (hx : xiStar < x) (hw : 0 < w)
     (hvh : 0 < vh) (hτ : langerTau x = lam c / kappaComb * w) (hU : Udet (delta P c) (yOfX x) ≠ 0)
     (hA : |‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ - 1| ≤ MA) (hE1 : 0 < E1)
     (hband : |Cpre * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * √π * vh ^ (-(1 / 2) : ℝ)) -
-        UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x| ≤
-      E1 * (UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x))
-    (hrel : |windowCardyRelative c x| ≤ ρ) (he2 : |vh ^ (1 / 2 : ℝ) * w ^ (-(1 / 2) : ℝ) - 1| ≤ e2) :
-    |kGfin * (windowPhysicalWeight c x * Cpre * c ^ (1 / 3 : ℝ) * (lam c / kappaComb * (deriv langerTau x)⁻¹)) *
+        combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x| ≤
+      E1 * (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x))
+    (hrel : |windowCardyRelativeOf D c x| ≤ ρ) (he2 : |vh ^ (1 / 2 : ℝ) * w ^ (-(1 / 2) : ℝ) - 1| ≤ e2) :
+    |kGfin * (windowPhysicalWeightOf D c x * Cpre * c ^ (1 / 3 : ℝ) * (lam c / kappaComb * (deriv langerTau x)⁻¹)) *
         w ^ (-(1 / 2) : ℝ) - Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹)| ≤
       ((1 + MA) * (1 + E1) * (1 + ρ) * (1 + e2) - 1) * Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹) := by
   have hxp := xiStar_pos.trans hx
@@ -64,8 +73,8 @@ theorem i2_band (P : CutoffParams) {c x w vh Cpre ρ E1 MA e2 : ℝ} (hc : 0 < c
   set x' := lam c / kappaComb * (deriv langerTau x)⁻¹ with hx'
   have hx'0 : 0 ≤ x' := by positivity
   have hTq0 : 0 ≤ Tq c (yOfX x) x' := Tq_nonneg hc hy.1 hy.2 hx'0
-  have hwcd0 : 0 ≤ windowCardyDensity c x := wCD_nonneg hc hxp
-  set cAR := UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x with hcAR
+  have hwcd0 : 0 ≤ windowCardyDensityOf D c x := wCDOf_nonneg D hc hxp
+  set cAR := combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x with hcAR
   set A := ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ with hAdef
   have hA0 : 0 ≤ A := norm_nonneg _
   have hcAR0 : 0 ≤ cAR := by
@@ -76,27 +85,27 @@ theorem i2_band (P : CutoffParams) {c x w vh Cpre ρ E1 MA e2 : ℝ} (hc : 0 < c
   set d1 := B1 - cAR with hd1
   have hv : vh ^ (-(1 / 2) : ℝ) * vh ^ (1 / 2 : ℝ) = 1 := by
     rw [← Real.rpow_add hvh]; norm_num
-  have hE : kGfin * (windowPhysicalWeight c x * Cpre * c ^ (1 / 3 : ℝ) * x') * w ^ (-(1 / 2) : ℝ) =
-      (cAR + d1) * S * ((1 + windowCardyRelative c x) * (windowCardyDensity c x * x')) := by
+  have hE : kGfin * (windowPhysicalWeightOf D c x * Cpre * c ^ (1 / 3 : ℝ) * x') * w ^ (-(1 / 2) : ℝ) =
+      (cAR + d1) * S * ((1 + windowCardyRelativeOf D c x) * (windowCardyDensityOf D c x * x')) := by
     rw [kGfin_eq, show cAR + d1 = B1 by rw [hd1]; ring, hB1, hS]
-    unfold windowPhysicalWeight
+    unfold windowPhysicalWeightOf
     linear_combination (-(Cpre * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * √π) * w ^ (-(1 / 2) : ℝ) *
-      ((1 + windowCardyRelative c x) * (windowCardyDensity c x * x')))) * hv
-  have hid := wcd_comb_R P hc hx (x' := x') hU
-  set pwx := windowCardyDensity c x * x' with hpwx
-  have hid' : cAR * (windowCardyDensity c x * x') = Tq c (yOfX x) x' * A := by
+      ((1 + windowCardyRelativeOf D c x) * (windowCardyDensityOf D c x * x')))) * hv
+  have hid := wcd_comb_ROf D P hc hx (x' := x') hU
+  set pwx := windowCardyDensityOf D c x * x' with hpwx
+  have hid' : cAR * (windowCardyDensityOf D c x * x') = Tq c (yOfX x) x' * A := by
     rw [← hid, hcAR]; ring
-  have hD : kGfin * (windowPhysicalWeight c x * Cpre * c ^ (1 / 3 : ℝ) * x') * w ^ (-(1 / 2) : ℝ) -
-      Tq c (yOfX x) x' = Tq c (yOfX x) x' * (A * (1 + windowCardyRelative c x) * S - 1) +
-        d1 * S * ((1 + windowCardyRelative c x) * (windowCardyDensity c x * x')) := by
+  have hD : kGfin * (windowPhysicalWeightOf D c x * Cpre * c ^ (1 / 3 : ℝ) * x') * w ^ (-(1 / 2) : ℝ) -
+      Tq c (yOfX x) x' = Tq c (yOfX x) x' * (A * (1 + windowCardyRelativeOf D c x) * S - 1) +
+        d1 * S * ((1 + windowCardyRelativeOf D c x) * (windowCardyDensityOf D c x * x')) := by
     rw [hE]
-    linear_combination (S * (1 + windowCardyRelative c x)) * hid'
+    linear_combination (S * (1 + windowCardyRelativeOf D c x)) * hid'
   rw [hD]
   have hAb : |A| ≤ 1 + MA := by
     have := abs_sub_abs_le_abs_sub A 1
     rw [abs_one] at this; linarith only [this, hA]
-  have hrb : |1 + windowCardyRelative c x| ≤ 1 + ρ := by
-    calc _ ≤ |(1 : ℝ)| + |windowCardyRelative c x| := abs_add_le _ _
+  have hrb : |1 + windowCardyRelativeOf D c x| ≤ 1 + ρ := by
+    calc _ ≤ |(1 : ℝ)| + |windowCardyRelativeOf D c x| := abs_add_le _ _
       _ ≤ _ := by rw [abs_one]; linarith only [hrel]
   have hSb : |S| ≤ 1 + e2 := by
     have := abs_sub_abs_le_abs_sub S 1
@@ -106,33 +115,54 @@ theorem i2_band (P : CutoffParams) {c x w vh Cpre ρ E1 MA e2 : ℝ} (hc : 0 < c
   have hρ : 0 ≤ ρ := (abs_nonneg _).trans hrel
   have he2' : 0 ≤ e2 := (abs_nonneg _).trans he2
   -- first term
-  have t1 : |A * (1 + windowCardyRelative c x) * S - 1| ≤ (1 + MA) * (1 + ρ) * (1 + e2) - 1 := by
-    have hr1 : |(1 + windowCardyRelative c x) - 1| ≤ ρ := by rw [add_sub_cancel_left]; exact hrel
+  have t1 : |A * (1 + windowCardyRelativeOf D c x) * S - 1| ≤ (1 + MA) * (1 + ρ) * (1 + e2) - 1 := by
+    have hr1 : |(1 + windowCardyRelativeOf D c x) - 1| ≤ ρ := by rw [add_sub_cancel_left]; exact hrel
     have h1 := dev_mul hA hr1
     have h2 := dev_mul h1 he2
     calc _ ≤ _ := h2
       _ = _ := by ring
   -- second term
-  have t2 : |d1 * S * ((1 + windowCardyRelative c x) * (windowCardyDensity c x * x'))| ≤
+  have t2 : |d1 * S * ((1 + windowCardyRelativeOf D c x) * (windowCardyDensityOf D c x * x'))| ≤
       E1 * ((1 + MA) * (1 + ρ) * (1 + e2)) * Tq c (yOfX x) x' := by
     have hd1b : |d1| ≤ E1 * cAR := hband
     rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (mul_nonneg hwcd0 hx'0)]
-    have hP : 0 ≤ windowCardyDensity c x * x' := mul_nonneg hwcd0 hx'0
-    calc |d1| * |S| * (|1 + windowCardyRelative c x| * (windowCardyDensity c x * x'))
-        ≤ (E1 * cAR) * (1 + e2) * ((1 + ρ) * (windowCardyDensity c x * x')) := by gcongr
-      _ = E1 * (1 + e2) * (1 + ρ) * (cAR * (windowCardyDensity c x * x')) := by ring
+    have hP : 0 ≤ windowCardyDensityOf D c x * x' := mul_nonneg hwcd0 hx'0
+    calc |d1| * |S| * (|1 + windowCardyRelativeOf D c x| * (windowCardyDensityOf D c x * x'))
+        ≤ (E1 * cAR) * (1 + e2) * ((1 + ρ) * (windowCardyDensityOf D c x * x')) := by gcongr
+      _ = E1 * (1 + e2) * (1 + ρ) * (cAR * (windowCardyDensityOf D c x * x')) := by ring
       _ = E1 * (1 + e2) * (1 + ρ) * (Tq c (yOfX x) x' * A) := by rw [hid']
       _ ≤ E1 * (1 + e2) * (1 + ρ) * (Tq c (yOfX x) x' * (1 + MA)) := by
           gcongr
           exact (le_abs_self A).trans hAb
       _ = _ := by ring
-  calc _ ≤ |Tq c (yOfX x) x' * (A * (1 + windowCardyRelative c x) * S - 1)| +
-      |d1 * S * ((1 + windowCardyRelative c x) * (windowCardyDensity c x * x'))| := abs_add_le _ _
+  calc _ ≤ |Tq c (yOfX x) x' * (A * (1 + windowCardyRelativeOf D c x) * S - 1)| +
+      |d1 * S * ((1 + windowCardyRelativeOf D c x) * (windowCardyDensityOf D c x * x'))| := abs_add_le _ _
     _ ≤ Tq c (yOfX x) x' * ((1 + MA) * (1 + ρ) * (1 + e2) - 1) +
         E1 * ((1 + MA) * (1 + ρ) * (1 + e2)) * Tq c (yOfX x) x' := by
         rw [abs_mul, abs_of_nonneg hTq0]
         gcongr
     _ = _ := by ring
+
+
+theorem i2_band (P : CutoffParams) {c x w vh Cpre ρ E1 MA e2 : ℝ} (hc : 0 < c) (hx : xiStar < x) (hw : 0 < w)
+    (hvh : 0 < vh) (hτ : langerTau x = lam c / kappaComb * w) (hU : Udet (delta P c) (yOfX x) ≠ 0)
+    (hA : |‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ - 1| ≤ MA) (hE1 : 0 < E1)
+    (hband : |Cpre * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * √π * vh ^ (-(1 / 2) : ℝ)) -
+        UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x| ≤
+      E1 * (UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x))
+    (hrel : |windowCardyRelative c x| ≤ ρ) (he2 : |vh ^ (1 / 2 : ℝ) * w ^ (-(1 / 2) : ℝ) - 1| ≤ e2) :
+    |kGfin * (windowPhysicalWeight c x * Cpre * c ^ (1 / 3 : ℝ) * (lam c / kappaComb * (deriv langerTau x)⁻¹)) *
+        w ^ (-(1 / 2) : ℝ) - Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹)| ≤
+      ((1 + MA) * (1 + E1) * (1 + ρ) * (1 + e2) - 1) * Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹) := by
+  have h := i2_bandOf virasoroUpperDatum P hc hx hw hvh hτ hU hA hE1
+    (by simpa only [combAmpOf_virasoro, virasoroUpperDatum_toOuterStripDatum] using hband)
+    (by simpa only [windowCardyRelativeOf_virasoro] using hrel) he2
+  simpa only [windowCardyDensityOf_virasoro, windowCardyRelativeOf_virasoro, windowPhysicalWeightOf_virasoro,
+    combAmpOf_virasoro, virasoroUpperDatum_toOuterStripDatum] using h
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPI2Band.i2_bandOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms i2_bandOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPI2Band.i2_band' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -23,31 +23,31 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinalI1
 open UpperA5FPBudget3 UpperA5FPI1 UpperA5FPJet UpperA5WindowFinitePart UpperDesign UpperA5WindowCombQuad
   FormalResearch.Special FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped
 
-theorem i1_site : ∃ K1 : ℝ, 0 < K1 ∧ ∀ (τ0 Cm wr B0 B1 B2 rs : ℝ), 0 < τ0 → 0 ≤ Cm → 0 < wr → 0 < B0 → 0 ≤ B1 → 0 ≤ B2 →
-    0 < rs → ∃ KI c0 : ℝ, 0 ≤ KI ∧ ∀ (P : CutoffParams) {c W : ℝ} {e G : ℝ → ℝ} {A : ℂ → ℂ} {g1 Mw : ℝ}, c0 ≤ c →
+theorem i1_site_gen : ∃ K1 : ℝ, 0 < K1 ∧ ∀ (τ0 Cm wr B0 B1 B2 rs : ℝ), 0 < τ0 → 0 ≤ Cm → 0 < wr → 0 < B0 → 0 ≤ B1 → 0 ≤ B2 →
+    0 < rs → ∃ KI c0 : ℝ, 0 ≤ KI ∧ ∀ (P : CutoffParams) {c W : ℝ} {e G : ℝ → ℝ} {A : ℂ → ℂ} {g1 Mw : ℝ} {σ cw : ℝ → ℝ} {hi : ℝ}, c0 ≤ c →
       wr * c ^ (2 / 3 : ℝ) ≤ W → W ≤ 7 * c ^ (2 / 3 : ℝ) → 3 ≤ W → ContDiff ℝ 2 e →
       B0 / (c * (lam c / kappaComb)) ≤ 1 / 4 → B1 / c ≤ 1 / 4 →
       (∀ w : ℝ, |w| ≤ W → |e w| ≤ B0 / (c * (lam c / kappaComb)) ∧ |deriv e w| ≤ B1 / c ∧
         |deriv (deriv e) w| ≤ B2 * (lam c / kappaComb) / c) →
-      kappaComb * sigmaHat P c (xsplit P c) = W + e W → kappaComb * sigmaHat P c (xsplit P c) ≤ kappaComb * τ0 / (2 * lam c) / 8 →
-      (∀ x ∈ Icc (xiStar - rs) (xsplit P c), HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x ∧
-        1 / (4 * lam c) ≤ deriv (sigmaHat P c) x) →
-      ContinuousOn (deriv (sigmaHat P c)) (Icc (xiStar - rs) (xsplit P c)) →
-      kappaComb * sigmaHat P c (xiStar - rs) ≤ -10 → 10 ≤ kappaComb * sigmaHat P c (xsplit P c) →
-      kappaComb * rs / (8 * lam c) ≤ -(kappaComb * sigmaHat P c (xiStar - rs)) → xiStar - rs ≤ xsplit P c →
+      kappaComb * σ hi = W + e W → kappaComb * σ hi ≤ kappaComb * τ0 / (2 * lam c) / 8 →
+      (∀ x ∈ Icc (xiStar - rs) (hi), HasDerivAt (σ) (deriv (σ) x) x ∧
+        1 / (4 * lam c) ≤ deriv (σ) x) →
+      ContinuousOn (deriv (σ)) (Icc (xiStar - rs) (hi)) →
+      kappaComb * σ (xiStar - rs) ≤ -10 → 10 ≤ kappaComb * σ hi →
+      kappaComb * rs / (8 * lam c) ≤ -(kappaComb * σ (xiStar - rs)) → xiStar - rs ≤ hi →
       0 ≤ Mw → Mw ≤ Cm → delta P c ≤ 1 →
       DifferentiableOn ℂ A (ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c))) →
       (∀ u ∈ ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)), ‖A u‖ ≤ Mw) →
-      (∀ x ∈ Icc (xiStar - rs) (xsplit P c), A ((-(kappaComb * sigmaHat P c x) : ℝ) : ℂ) = ((windowCombWeight P c x : ℝ) : ℂ)) →
-      (∀ x ∈ Icc (xiStar - rs) (xsplit P c), |kappaComb * sigmaHat P c x| < kappaComb * τ0 / (2 * lam c)) →
+      (∀ x ∈ Icc (xiStar - rs) (hi), A ((-(kappaComb * σ x) : ℝ) : ℂ) = ((cw x : ℝ) : ℂ)) →
+      (∀ x ∈ Icc (xiStar - rs) (hi), |kappaComb * σ x| < kappaComb * τ0 / (2 * lam c)) →
       |g1 - g1GeoZero| ≤ Mw * delta P c →
       (∀ u ∈ ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)),
         ‖A u - 1 - (lam c : ℂ) * ((cSmTip : ℂ) - (g1 : ℂ) * u / (kappaComb : ℂ))‖ ≤ Mw * (lam c ^ 2 * (1 + ‖u‖ ^ 2) + c⁻¹)) →
-      (∀ w ∈ Ioc (0 : ℝ) W, ∃ x ∈ Icc (xiStar - rs) (xsplit P c), x = langerTauInv (lam c / kappaComb * w) ∧
-        kappaComb * sigmaHat P c x = w + e w) →
-      ∀ Au : ℝ → ℝ, ContDiff ℝ 2 Au → (∀ w ∈ Ioc (0 : ℝ) W, Au w = windowCombWeight P c (langerTauInv (lam c / kappaComb * w))) →
-      |(∫ x in (xiStar - rs)..(xsplit P c), windowCombWeight P c x * (fAiry ((-(kappaComb * sigmaHat P c x) : ℝ) : ℂ)).re *
-            (kappaComb * deriv (sigmaHat P c) x)) - airyWindowFinitePart Au (Au 0) (deriv Au 0) W| ≤
+      (∀ w ∈ Ioc (0 : ℝ) W, ∃ x ∈ Icc (xiStar - rs) (hi), x = langerTauInv (lam c / kappaComb * w) ∧
+        kappaComb * σ x = w + e w) →
+      ∀ Au : ℝ → ℝ, ContDiff ℝ 2 Au → (∀ w ∈ Ioc (0 : ℝ) W, Au w = cw (langerTauInv (lam c / kappaComb * w))) →
+      |(∫ x in (xiStar - rs)..(hi), cw x * (fAiry ((-(kappaComb * σ x) : ℝ) : ℂ)).re *
+            (kappaComb * deriv (σ) x)) - airyWindowFinitePart Au (Au 0) (deriv Au 0) W| ≤
         KI * (Real.log c / (c ^ (1 / 3 : ℝ)) ^ 4) := by
   obtain ⟨K1, hK1, hi1⟩ := i1_shifted
   refine ⟨K1, hK1, fun τ0 Cm wr B0 B1 B2 rs hτ0 hCm hwr hB0 hB1 hB2 hrs => ?_⟩
@@ -69,7 +69,7 @@ theorem i1_site : ∃ K1 : ℝ, 0 < K1 ∧ ∀ (τ0 Cm wr B0 B1 B2 rs : ℝ), 0 
     exact ⟨h1, h2, h3, h4⟩
   obtain ⟨c0, hc0⟩ := Filter.eventually_atTop.1 hev
   refine ⟨K1 * Kb, c0, by positivity, ?_⟩
-  intro P c W e G A g1 Mw hc hWlo hWhi hW3 he2 he0 hB1c heb hVhi hRb hσd hσc hσlo hσhi hLrs hlohi hMw0 hMwCm hδ1 hAd hAb
+  intro P c W e G A g1 Mw σ cw hi hc hWlo hWhi hW3 he2 he0 hB1c heb hVhi hRb hσd hσc hσlo hσhi hLrs hlohi hMw0 hMwCm hδ1 hAd hAb
     hAid hσR hg1 hTay hX Au hAu2 hAuw
   obtain ⟨h8, hℓt, hw4, hc3⟩ := hc0 c hc
   rw [one_mul] at h8
@@ -99,10 +99,10 @@ theorem i1_site : ∃ K1 : ℝ, 0 < K1 ∧ ∀ (τ0 Cm wr B0 B1 B2 rs : ℝ), 0 
   have he00 : 0 ≤ B0 / (c * (lam c / kappaComb)) := by positivity
   have heW : |e W| ≤ B0 / (c * (lam c / kappaComb)) := (heb W (by rw [abs_of_pos hW0])).1
   have heW4 : |e W| ≤ 1 / 4 := heW.trans he0
-  have hVW : W - 1 / 4 ≤ kappaComb * sigmaHat P c (xsplit P c) ∧ kappaComb * sigmaHat P c (xsplit P c) ≤ W + 1 / 4 := by
+  have hVW : W - 1 / 4 ≤ kappaComb * σ hi ∧ kappaComb * σ hi ≤ W + 1 / 4 := by
     have := abs_le.mp heW4
     constructor <;> linarith only [hVhi, this.1, this.2]
-  have hRa : 8 * (kappaComb * sigmaHat P c (xsplit P c)) ≤ kappaComb * τ0 / (2 * lam c) := by linarith only [hRb]
+  have hRa : 8 * (kappaComb * σ hi) ≤ kappaComb * τ0 / (2 * lam c) := by linarith only [hRb]
   have hTay' : ∀ u ∈ ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)),
       ‖A u - (((1 + lam c * cSmTip : ℝ) : ℂ)) - (((-(lam c * g1 / kappaComb) : ℝ) : ℂ)) * u‖ ≤ Cm * lam c ^ 2 * (1 + ‖u‖ ^ 2) + Cm / c := by
     intro u hu
@@ -124,8 +124,8 @@ theorem i1_site : ∃ K1 : ℝ, 0 < K1 ∧ ∀ (τ0 Cm wr B0 B1 B2 rs : ℝ), 0 
     rw [this]; simp
   have hmain := hi1 (A := A) (R := kappaComb * τ0 / (2 * lam c)) (M := Cm) (D := Cm * lam c ^ 2) (η := Cm / c) (κ := kappaComb)
     (α := (((1 + lam c * cSmTip : ℝ) : ℂ))) (β := (((-(lam c * g1 / kappaComb) : ℝ) : ℂ)))
-    (σ := sigmaHat P c) (σ' := deriv (sigmaHat P c)) (wf := windowCombWeight P c) (e := e) (Au := Au)
-    (lo := xiStar - rs) (hi := xsplit P c) (W := W) (e0 := B0 / (c * (lam c / kappaComb))) (δ1 := B1 / c)
+    (σ := σ) (σ' := deriv σ) (wf := cw) (e := e) (Au := Au)
+    (lo := xiStar - rs) (hi := hi) (W := W) (e0 := B0 / (c * (lam c / kappaComb))) (δ1 := B1 / c)
     (δ2 := B2 * (lam c / kappaComb) / c) hκ hRpos hlohi hAd (fun z hz => (hAb z hz).trans hMwCm) hTay'
     (by positivity) (by positivity) (fun x hx => (hσd x hx).1) hσc
     (fun x hx => lt_of_lt_of_le (by have : 0 < lam c := by rw [hl]; positivity
@@ -133,16 +133,16 @@ theorem i1_site : ∃ K1 : ℝ, 0 < K1 ∧ ∀ (τ0 Cm wr B0 B1 B2 rs : ℝ), 0 
     (by linarith only [hW3]) (by linarith only [hVW.1, hRa, hσhi]) he2 he00 he0 (by positivity) hB1c (by positivity) (fun w hw => heb w (by rw [abs_of_nonneg hw.1]; exact hw.2))
     hVhi (hAu2.of_le (by norm_num)) hAuw'
   have hlog1 : 1 ≤ Real.log c := UpperA5FPSizes.one_le_log hc3
-  have hVpos : 0 < kappaComb * sigmaHat P c (xsplit P c) := by linarith only [hσhi]
+  have hVpos : 0 < kappaComb * σ hi := by linarith only [hσhi]
   have ht2 : 1 ≤ t ^ 2 := by nlinarith only [ht1]
   have hlam0 : 0 < lam c := by rw [hl]; positivity
-  have hVlo : wr / 2 * t ^ 2 ≤ kappaComb * sigmaHat P c (xsplit P c) := by
+  have hVlo : wr / 2 * t ^ 2 ≤ kappaComb * σ hi := by
     have h4 : 1 / 4 ≤ wr / 2 * t ^ 2 := by rw [← hct2]; exact hw4
     linarith only [hVW.1, hWlo', h4]
-  have hVhi8 : kappaComb * sigmaHat P c (xsplit P c) ≤ 8 * t ^ 2 := by linarith only [hVW.2, hWhi', ht2]
-  have hlogV : Real.log (kappaComb * sigmaHat P c (xsplit P c)) ≤ Real.log c := by
+  have hVhi8 : kappaComb * σ hi ≤ 8 * t ^ 2 := by linarith only [hVW.2, hWhi', ht2]
+  have hlogV : Real.log (kappaComb * σ hi) ≤ Real.log c := by
     refine Real.log_le_log hVpos ?_
-    calc kappaComb * sigmaHat P c (xsplit P c) ≤ 8 * t ^ 2 := hVhi8
+    calc kappaComb * σ hi ≤ 8 * t ^ 2 := hVhi8
       _ ≤ t ^ 3 := by nlinarith only [h8, mul_nonneg (sub_nonneg.2 h8) (sq_nonneg t)]
       _ = c := hct.symm
   have hrt : |realTrace A 0| ≤ Cm := by
@@ -189,12 +189,12 @@ theorem i1_site : ∃ K1 : ℝ, 0 < K1 ∧ ∀ (τ0 Cm wr B0 B1 B2 rs : ℝ), 0 
         _ = _ := by field_simp
     have e2 : Ab / t ^ 2 = (|g1GeoZero| + Cm) / betaTip / t ^ 2 + Num / wr / t ^ 2 := by rw [hAbdef]; ring
     linarith only [h1, h2, h3, h4, e2]
-  have hLsq : (rs * betaTip / 8) ^ 2 * t ^ 4 ≤ (kappaComb * sigmaHat P c (xiStar - rs)) ^ 2 := by
+  have hLsq : (rs * betaTip / 8) ^ 2 * t ^ 4 ≤ (kappaComb * σ (xiStar - rs)) ^ 2 := by
     have e1 : kappaComb * rs / (8 * lam c) = rs * betaTip * t ^ 2 / 8 := by rw [hlam]; field_simp
     rw [e1] at hLrs
     have := pow_le_pow_left₀ (by positivity) hLrs 2
     calc (rs * betaTip / 8) ^ 2 * t ^ 4 = (rs * betaTip * t ^ 2 / 8) ^ 2 := by ring
-      _ ≤ (-(kappaComb * sigmaHat P c (xiStar - rs))) ^ 2 := this
+      _ ≤ (-(kappaComb * σ (xiStar - rs))) ^ 2 := this
       _ = _ := by ring
   have hDd : 6 * (Cm * lam c ^ 2 * (1 + (2 * W + 1) ^ 2) + Cm / c) / W ^ 2 ≤ Db / t ^ 4 := by
     have hlam2 : lam c ^ 2 = kappaComb ^ 2 / (betaTip ^ 2 * t ^ 4) := by rw [hlam]; field_simp
@@ -214,14 +214,51 @@ theorem i1_site : ∃ K1 : ℝ, 0 < K1 ∧ ∀ (τ0 Cm wr B0 B1 B2 rs : ℝ), 0 
       _ = Db / t ^ 4 := by rw [hDb]; field_simp
   have hDd0' : 0 ≤ 6 * (Cm * lam c ^ 2 * (1 + (2 * W + 1) ^ 2) + Cm / c) / W ^ 2 := by positivity
   have hbr := hbud (t := t) (ℓ := Real.log c) (R := kappaComb * τ0 / (2 * lam c))
-    (V := kappaComb * sigmaHat P c (xsplit P c)) (W := W) (rt := realTrace A 0) (A1 := -(deriv A 0).re)
-    (Lsq := (kappaComb * sigmaHat P c (xiStar - rs)) ^ 2)
+    (V := kappaComb * σ hi) (W := W) (rt := realTrace A 0) (A1 := -(deriv A 0).re)
+    (Lsq := (kappaComb * σ (xiStar - rs)) ^ 2)
     (Dd6 := 6 * (Cm * lam c ^ 2 * (1 + (2 * W + 1) ^ 2) + Cm / c) / W ^ 2)
     (e0 := B0 / (c * (lam c / kappaComb))) (δ1 := B1 / c) (δ2 := B2 * (lam c / kappaComb) / c)
     ht1 hlog1 hRe hVlo hVhi8 hlogV (by linarith only [hσhi]) hrt hA1 hLsq hWlo' hWhi' hW0 hDd hDd0' he0e hδ1e hδ2e
   have hfin := hmain.trans (mul_le_mul_of_nonneg_left hbr hK1.le)
   refine hfin.trans (le_of_eq ?_)
   ring
+
+
+theorem i1_site : ∃ K1 : ℝ, 0 < K1 ∧ ∀ (τ0 Cm wr B0 B1 B2 rs : ℝ), 0 < τ0 → 0 ≤ Cm → 0 < wr → 0 < B0 → 0 ≤ B1 → 0 ≤ B2 →
+    0 < rs → ∃ KI c0 : ℝ, 0 ≤ KI ∧ ∀ (P : CutoffParams) {c W : ℝ} {e G : ℝ → ℝ} {A : ℂ → ℂ} {g1 Mw : ℝ}, c0 ≤ c →
+      wr * c ^ (2 / 3 : ℝ) ≤ W → W ≤ 7 * c ^ (2 / 3 : ℝ) → 3 ≤ W → ContDiff ℝ 2 e →
+      B0 / (c * (lam c / kappaComb)) ≤ 1 / 4 → B1 / c ≤ 1 / 4 →
+      (∀ w : ℝ, |w| ≤ W → |e w| ≤ B0 / (c * (lam c / kappaComb)) ∧ |deriv e w| ≤ B1 / c ∧
+        |deriv (deriv e) w| ≤ B2 * (lam c / kappaComb) / c) →
+      kappaComb * sigmaHat P c (xsplit P c) = W + e W → kappaComb * sigmaHat P c (xsplit P c) ≤ kappaComb * τ0 / (2 * lam c) / 8 →
+      (∀ x ∈ Icc (xiStar - rs) (xsplit P c), HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x ∧
+        1 / (4 * lam c) ≤ deriv (sigmaHat P c) x) →
+      ContinuousOn (deriv (sigmaHat P c)) (Icc (xiStar - rs) (xsplit P c)) →
+      kappaComb * sigmaHat P c (xiStar - rs) ≤ -10 → 10 ≤ kappaComb * sigmaHat P c (xsplit P c) →
+      kappaComb * rs / (8 * lam c) ≤ -(kappaComb * sigmaHat P c (xiStar - rs)) → xiStar - rs ≤ xsplit P c →
+      0 ≤ Mw → Mw ≤ Cm → delta P c ≤ 1 →
+      DifferentiableOn ℂ A (ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c))) →
+      (∀ u ∈ ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)), ‖A u‖ ≤ Mw) →
+      (∀ x ∈ Icc (xiStar - rs) (xsplit P c), A ((-(kappaComb * sigmaHat P c x) : ℝ) : ℂ) = ((windowCombWeight P c x : ℝ) : ℂ)) →
+      (∀ x ∈ Icc (xiStar - rs) (xsplit P c), |kappaComb * sigmaHat P c x| < kappaComb * τ0 / (2 * lam c)) →
+      |g1 - g1GeoZero| ≤ Mw * delta P c →
+      (∀ u ∈ ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)),
+        ‖A u - 1 - (lam c : ℂ) * ((cSmTip : ℂ) - (g1 : ℂ) * u / (kappaComb : ℂ))‖ ≤ Mw * (lam c ^ 2 * (1 + ‖u‖ ^ 2) + c⁻¹)) →
+      (∀ w ∈ Ioc (0 : ℝ) W, ∃ x ∈ Icc (xiStar - rs) (xsplit P c), x = langerTauInv (lam c / kappaComb * w) ∧
+        kappaComb * sigmaHat P c x = w + e w) →
+      ∀ Au : ℝ → ℝ, ContDiff ℝ 2 Au → (∀ w ∈ Ioc (0 : ℝ) W, Au w = windowCombWeight P c (langerTauInv (lam c / kappaComb * w))) →
+      |(∫ x in (xiStar - rs)..(xsplit P c), windowCombWeight P c x * (fAiry ((-(kappaComb * sigmaHat P c x) : ℝ) : ℂ)).re *
+            (kappaComb * deriv (sigmaHat P c) x)) - airyWindowFinitePart Au (Au 0) (deriv Au 0) W| ≤
+        KI * (Real.log c / (c ^ (1 / 3 : ℝ)) ^ 4) := by
+  obtain ⟨K1, hK1, h⟩ := i1_site_gen
+  refine ⟨K1, hK1, fun τ0 Cm wr B0 B1 B2 rs hτ0 hCm hwr hB0 hB1 hB2 hrs => ?_⟩
+  obtain ⟨KI, c0, hKI, hh⟩ := h τ0 Cm wr B0 B1 B2 rs hτ0 hCm hwr hB0 hB1 hB2 hrs
+  exact ⟨KI, c0, hKI, fun P {c W e G A g1 Mw} => hh P (c := c) (W := W) (e := e) (G := G) (A := A) (g1 := g1)
+    (Mw := Mw) (σ := sigmaHat P c) (cw := windowCombWeight P c) (hi := xsplit P c)⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinalI1.i1_site_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms i1_site_gen
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinalI1.i1_site' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
