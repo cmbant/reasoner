@@ -858,6 +858,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinalI1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinal
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinal2
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinalOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4cAllWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4cAllDeriv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4cAll

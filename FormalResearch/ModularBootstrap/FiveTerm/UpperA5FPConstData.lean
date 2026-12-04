@@ -38,11 +38,15 @@ theorem tau_compact : ∃ m M2 : ℝ, 0 < m ∧ ∀ x ∈ Icc (xiStar / 2) (xiSt
   have := hM2 x hx
   rwa [Real.norm_eq_abs] at this
 
+theorem F_cdOf (D : OuterStrip.UpperDatum) {c : ℝ} (hc : 0 < c) {Cpre : ℝ → ℝ} (hCp : ContDiff ℝ 1 Cpre) :
+    ContDiffOn ℝ 1 (fun x => windowPhysicalWeightOf D c x * Cpre x * c ^ (1 / 3 : ℝ)) (Ioi 0) := by
+  have h : ContDiffOn ℝ 1 (fun x => gtilOf D x * (1 + windowCardyRelativeOf D c x) * Cpre x) (Ioi 0) :=
+    ((gtilOf_contDiffOn D).mul (contDiffOn_const.add (relOf_contDiffOn D hc))).mul hCp.contDiffOn
+  exact h.congr (fun x hx => physFOf_eq D hc hx Cpre)
+
 theorem F_cd {c : ℝ} (hc : 0 < c) {Cpre : ℝ → ℝ} (hCp : ContDiff ℝ 1 Cpre) :
     ContDiffOn ℝ 1 (fun x => windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ)) (Ioi 0) := by
-  have h : ContDiffOn ℝ 1 (fun x => gtil x * (1 + windowCardyRelative c x) * Cpre x) (Ioi 0) :=
-    (gtil_contDiffOn.mul (contDiffOn_const.add (rel_contDiffOn hc))).mul hCp.contDiffOn
-  exact h.congr (fun x hx => physF_eq hc hx Cpre)
+  simpa only [windowPhysicalWeightOf_virasoro] using F_cdOf OuterStrip.virasoroUpperDatum hc hCp
 
 theorem Cpre_bound {Cpre : ℝ → ℝ} (hCp : ContDiff ℝ 1 Cpre) {C Cb lo hi : ℝ} (hlo : lo ≤ xiStar) (hhi : xiStar ≤ hi)
     (hder : ∀ x ∈ Icc lo hi, |deriv Cpre x| ≤ C) (hCb : |Cpre xiStar| ≤ Cb) :
@@ -64,6 +68,10 @@ theorem Cpre_bound {Cpre : ℝ → ℝ} (hCp : ContDiff ℝ 1 Cpre) {C Cb lo hi 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPConstData.tau_compact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms tau_compact
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPConstData.F_cdOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms F_cdOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPConstData.F_cd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

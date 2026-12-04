@@ -60,24 +60,27 @@ theorem prod4_le {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (h
   linarith only [h1, h2, h3, ha]
 
 
-theorem d2_point (P : CutoffParams) {C Ke : ℝ} (hC : 1 ≤ C) (hKe : 0 ≤ Ke) :
+theorem d2_pointOf (D : UpperDatum) (P : CutoffParams) {σf chif : ℝ → ℝ → ℝ}
+    (hchi : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+      ∀ y : ℝ, xiStar < y → |airyZero 1| + d ≤ kappaComb * σf c y → chif c d ≤ y)
+    {C Ke : ℝ} (hC : 1 ≤ C) (hKe : 0 ≤ Ke) :
     ∃ Kη c0 : ℝ, 0 ≤ Kη ∧ ∀ c : ℝ, c0 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 → ∀ Cpre : ℝ → ℝ,
       ∀ {x w e0 : ℝ}, xiStar < x → x ≤ xiStar + 1 → 0 < w →
         langerTau x = lam c / kappaComb * w → 0 ≤ e0 → e0 ≤ Ke * c ^ (-(1 / 3) : ℝ) →
-        |kappaComb * sigmaHat P c x - w| ≤ e0 →
-        |Cpre x - windowCpreLimit x| ≤ C * (delta P c + c⁻¹) * |windowCpreLimit x| →
-        (chi1 P c d ≤ x →
-          |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π * (kappaComb * sigmaHat P c x) ^ (-(1 / 2) : ℝ)) -
-              combAmp (delta P c) x * Rdel (delta P c) x| ≤
-            C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹) *
-              (combAmp (delta P c) x * Rdel (delta P c) x)) →
-        |kGfin * (windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) * (lam c / kappaComb * (deriv langerTau x)⁻¹)) *
+        |kappaComb * σf c x - w| ≤ e0 →
+        |Cpre x - windowCpreLimitOf D x| ≤ C * (delta P c + c⁻¹) * |windowCpreLimitOf D x| →
+        (chif c d ≤ x →
+          |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π * (kappaComb * σf c x) ^ (-(1 / 2) : ℝ)) -
+              combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x| ≤
+            C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * σf c x)⁻¹) *
+              (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x)) →
+        |kGfin * (windowPhysicalWeightOf D c x * Cpre x * c ^ (1 / 3 : ℝ) * (lam c / kappaComb * (deriv langerTau x)⁻¹)) *
               w ^ (-(1 / 2) : ℝ) - Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹)| ≤
           Kη * (Real.log c / c) * Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹) := by
-  obtain ⟨r, hr, hip⟩ := i2_pointwise
-  obtain ⟨C1, cr, hC1, hcr1, hcard⟩ := window_cardy_c1 (a := xiStar) (b := xiStar + 1) xiStar_pos (by linarith)
+  obtain ⟨r, hr, hip⟩ := i2_pointwiseOf D
+  obtain ⟨C1, cr, hC1, hcr1, hcard⟩ := window_cardy_c1Of D (a := xiStar) (b := xiStar + 1) xiStar_pos (by linarith)
   obtain ⟨y0, hy0, hyl⟩ := UpperE8.yOfX_lower hr
-  obtain ⟨c1, hc11, hchi⟩ := UpperA5Chi1Le.chi1_le_of_sigma P
+  obtain ⟨c1, hc11, hchi⟩ := hchi
   have hβ := betaTip_pos
   have hKδ := P.Kδ_pos
   set wr : ℝ := 4 / 5 * r * betaTip with hwr
@@ -122,9 +125,9 @@ theorem d2_point (P : CutoffParams) {C Ke : ℝ} (hC : 1 ≤ C) (hKe : 0 ≤ Ke)
     nlinarith only [hsm, mul_nonneg hMband0.le hLg0]
   have hbLg : Mband * (Real.log c / c) ≤ 1 / 2 := by
     nlinarith only [hsm, mul_nonneg hMtip0.le hLg0]
-  have hrel : |windowCardyRelative c x| ≤ C1 / c := by
+  have hrel : |windowCardyRelativeOf D c x| ≤ C1 / c := by
     have := (hcard c hcr x ⟨hx.le, hx1⟩).2
-    linarith only [this, abs_nonneg (deriv (windowCardyRelative c) x)]
+    linarith only [this, abs_nonneg (deriv (windowCardyRelativeOf D c) x)]
   have hC1c : C1 / c ≤ C1 * (Real.log c / c) := by
     rw [mul_div_assoc']; exact div_le_div_of_nonneg_right (by nlinarith only [hlog1, hC1]) hc0'.le
   by_cases hlt : x - xiStar < r
@@ -170,10 +173,10 @@ theorem d2_point (P : CutoffParams) {C Ke : ℝ} (hC : 1 ≤ C) (hKe : 0 ≤ Ke)
       Real.rpow_le_one_of_one_le_of_nonpos (by linarith only [hc3]) (by norm_num)
     have he0Ke : e0 ≤ Ke := he0K.trans (by nlinarith only [hc13, hKe])
     have hw2 : 2 * e0 ≤ w := by linarith only [hbig, hwlow, he0Ke, hKe, abs_nonneg (airyZero 1)]
-    have hvh : w / 2 ≤ kappaComb * sigmaHat P c x := by
+    have hvh : w / 2 ≤ kappaComb * σf c x := by
       have := (abs_le.mp hv).1; linarith only [this, hw2]
-    have hvh0 : 0 < kappaComb * sigmaHat P c x := by linarith only [hvh, hw]
-    have hchi1 : chi1 P c d ≤ x := by
+    have hvh0 : 0 < kappaComb * σf c x := by linarith only [hvh, hw]
+    have hchi1 : chif c d ≤ x := by
       refine hchi c hc1c d hd x hx ?_
       have := abs_le.mp hd
       have hwa : 2 * Ke + |airyZero 1| + 2 ≤ w := hbig.trans hwlow
@@ -193,28 +196,28 @@ theorem d2_point (P : CutoffParams) {C Ke : ℝ} (hC : 1 ≤ C) (hKe : 0 ≤ Ke)
       intro h0
       rw [h0] at this
       linarith only [this, h2]
-    have hE1pos : 0 < C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹) := by positivity
-    have he2 : |(kappaComb * sigmaHat P c x) ^ (1 / 2 : ℝ) * w ^ (-(1 / 2) : ℝ) - 1| ≤ e0 / w :=
+    have hE1pos : 0 < C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * σf c x)⁻¹) := by positivity
+    have he2 : |(kappaComb * σf c x) ^ (1 / 2 : ℝ) * w ^ (-(1 / 2) : ℝ) - 1| ≤ e0 / w :=
       (sqrt_ratio_le hvh0 hw).trans (div_le_div_of_nonneg_right (by
         have := (abs_le.mp hv); rw [abs_le]; constructor <;> linarith only [this.1, this.2]) hw.le)
-    have hband2 := i2_band P hc0' hx hw hvh0 hτ hU hMA hE1pos hband' hrel he2
+    have hband2 := i2_bandOf D P hc0' hx hw hvh0 hτ hU hMA hE1pos hband' hrel he2
     -- sizes of the four deviations
     have hcc : c ^ (-(1 / 3) : ℝ) * (c ^ (2 / 3 : ℝ))⁻¹ = c⁻¹ := by
       rw [← Real.rpow_neg hc0'.le, ← Real.rpow_add hc0', ← Real.rpow_neg_one]; norm_num
     have ha1 : (4 + (y0 ^ 2)⁻¹) * delta P c ≤ (4 + (y0 ^ 2)⁻¹) * P.Kδ * (Real.log c / c) := by
       rw [hδeq]; nlinarith only [le_refl ((4 + (y0 ^ 2)⁻¹) * P.Kδ * (Real.log c / c))]
-    have hvlow : wr / 2 * c ^ (2 / 3 : ℝ) ≤ kappaComb * sigmaHat P c x := by
+    have hvlow : wr / 2 * c ^ (2 / 3 : ℝ) ≤ kappaComb * σf c x := by
       linarith only [hvh, hwlow]
-    have ha2 : C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹) ≤
+    have ha2 : C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * σf c x)⁻¹) ≤
         C * (1 + 2 / wr) * (Real.log c / c) := by
-      have hinv : (kappaComb * sigmaHat P c x)⁻¹ ≤ (wr / 2 * c ^ (2 / 3 : ℝ))⁻¹ :=
+      have hinv : (kappaComb * σf c x)⁻¹ ≤ (wr / 2 * c ^ (2 / 3 : ℝ))⁻¹ :=
         inv_anti₀ (by positivity) hvlow
-      have h1 : c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹ ≤ 2 / wr * c⁻¹ := by
+      have h1 : c ^ (-(1 / 3) : ℝ) * (kappaComb * σf c x)⁻¹ ≤ 2 / wr * c⁻¹ := by
         calc _ ≤ c ^ (-(1 / 3) : ℝ) * (wr / 2 * c ^ (2 / 3 : ℝ))⁻¹ :=
               mul_le_mul_of_nonneg_left hinv (by positivity)
           _ = 2 / wr * (c ^ (-(1 / 3) : ℝ) * (c ^ (2 / 3 : ℝ))⁻¹) := by field_simp
           _ = _ := by rw [hcc]
-      have h2 : c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹ ≤ (1 + 2 / wr) * (Real.log c / c) := by
+      have h2 : c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * σf c x)⁻¹ ≤ (1 + 2 / wr) * (Real.log c / c) := by
         nlinarith only [h1, hcinv, show 0 ≤ 2 / wr by positivity]
       calc _ ≤ C * ((1 + 2 / wr) * (Real.log c / c)) := mul_le_mul_of_nonneg_left h2 (by linarith only [hC])
         _ = _ := by ring
@@ -231,10 +234,10 @@ theorem d2_point (P : CutoffParams) {C Ke : ℝ} (hC : 1 ≤ C) (hKe : 0 ≤ Ke)
           _ = _ := by rw [this]
       linarith only [h1, h2, h3]
     have hMAnn : 0 ≤ (4 + (y0 ^ 2)⁻¹) * delta P c := by positivity
-    have hE1nn : 0 ≤ C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹) := hE1pos.le
+    have hE1nn : 0 ≤ C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * σf c x)⁻¹) := hE1pos.le
     have hρnn : 0 ≤ C1 / c := by positivity
     have he2nn : 0 ≤ e0 / w := div_nonneg he0 hw.le
-    have hS : (4 + (y0 ^ 2)⁻¹) * delta P c + C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹) +
+    have hS : (4 + (y0 ^ 2)⁻¹) * delta P c + C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * σf c x)⁻¹) +
         C1 / c + e0 / w ≤ Mband * (Real.log c / c) := by
       have : Mband * (Real.log c / c) = (4 + (y0 ^ 2)⁻¹) * P.Kδ * (Real.log c / c) +
           C * (1 + 2 / wr) * (Real.log c / c) + C1 * (Real.log c / c) + Ke / wr * (Real.log c / c) := by
@@ -242,7 +245,7 @@ theorem d2_point (P : CutoffParams) {C Ke : ℝ} (hC : 1 ≤ C) (hKe : 0 ≤ Ke)
       linarith only [this, ha1, ha2, hC1c, ha4]
     have hp4 := prod4_le hMAnn hE1nn hρnn he2nn (by linarith only [hS, hbLg])
     have hTq2 : ((1 + (4 + (y0 ^ 2)⁻¹) * delta P c) *
-          (1 + C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹)) * (1 + C1 / c) * (1 + e0 / w) - 1) ≤
+          (1 + C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * σf c x)⁻¹)) * (1 + C1 / c) * (1 + e0 / w) - 1) ≤
         max Mtip (2 * Mband) * (Real.log c / c) := by
       calc _ ≤ 2 * (Mband * (Real.log c / c)) := by linarith only [hp4, hS]
         _ = (2 * Mband) * (Real.log c / c) := by ring
@@ -251,6 +254,31 @@ theorem d2_point (P : CutoffParams) {C Ke : ℝ} (hC : 1 ≤ C) (hKe : 0 ≤ Ke)
     calc _ ≤ max Mtip (2 * Mband) * (Real.log c / c) * Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹) :=
           mul_le_mul_of_nonneg_right hTq2 hTq
       _ = _ := by ring
+
+
+theorem d2_point (P : CutoffParams) {C Ke : ℝ} (hC : 1 ≤ C) (hKe : 0 ≤ Ke) :
+    ∃ Kη c0 : ℝ, 0 ≤ Kη ∧ ∀ c : ℝ, c0 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 → ∀ Cpre : ℝ → ℝ,
+      ∀ {x w e0 : ℝ}, xiStar < x → x ≤ xiStar + 1 → 0 < w →
+        langerTau x = lam c / kappaComb * w → 0 ≤ e0 → e0 ≤ Ke * c ^ (-(1 / 3) : ℝ) →
+        |kappaComb * sigmaHat P c x - w| ≤ e0 →
+        |Cpre x - windowCpreLimit x| ≤ C * (delta P c + c⁻¹) * |windowCpreLimit x| →
+        (chi1 P c d ≤ x →
+          |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π * (kappaComb * sigmaHat P c x) ^ (-(1 / 2) : ℝ)) -
+              combAmp (delta P c) x * Rdel (delta P c) x| ≤
+            C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹) *
+              (combAmp (delta P c) x * Rdel (delta P c) x)) →
+        |kGfin * (windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) * (lam c / kappaComb * (deriv langerTau x)⁻¹)) *
+              w ^ (-(1 / 2) : ℝ) - Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹)| ≤
+          Kη * (Real.log c / c) * Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹) := by
+  obtain ⟨Kη, c0, hKη, h⟩ := d2_pointOf virasoroUpperDatum P (σf := fun c => sigmaHat P c) (chif := fun c d => chi1 P c d)
+    (UpperA5Chi1Le.chi1_le_of_sigma P) hC hKe
+  refine ⟨Kη, c0, hKη, fun c hc d hd Cpre x w e0 hx hx1 hw hτ he0 he0K hv htip hband => ?_⟩
+  have h2 := h c hc d hd Cpre hx hx1 hw hτ he0 he0K hv htip hband
+  simpa only [windowPhysicalWeightOf_virasoro] using h2
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPD2Pt.d2_pointOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms d2_pointOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPD2Pt.d2_point' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

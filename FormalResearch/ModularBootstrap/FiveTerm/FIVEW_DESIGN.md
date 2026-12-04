@@ -375,10 +375,21 @@ from `FPFinal`).
     - `UpperA5HatChart` holds `window_chart_boundsOf`, `chart_derivOf`, `shift_boundsOf` over `OuterTipDatum`. B2 must
       re-derive the Virasoro `window_chart_bounds` (WindowChart), `chart_deriv` (ChartDeriv), `shift_bounds`
       (ShiftBound) from them, not prove a second datum copy.
-  - **B4, finite part (32 files, 5.8k lines; the `Ggeo`-side algebra is reused through `windowCombWeightOf_eq_virasoro`,
-    so only `sigmaHatOf`, `xsplitOf`, `windowCardyRelativeOf` and `Cpre` need threading):** FP{AsmCore,Budget2,Budget3,Chart*,D2Pt,
-    Defect,FPEq,Final,FinalI1,I2Band,Inst,Jet,LaurentTip,Macro*,Match,Pair,PhiCalc,Q*,Range,Shift,TDecomp,WinGeom,
-    Const,ConstData,TLaurent}.
+  - **B4, finite part: DONE.** The finite-part chain is generic in the tip chart, so Virasoro and general weight are one-line
+    instances of one proof. Only 9 of the `UpperA5FP*` files mention a weight-dependent object; the rest (Gfin, Laurent,
+    Macro, Inst, Q*, Budget*, Range, Shift*, ... and `Ggeo`-side algebra, which is evaluated only on the slit `x ≥ ξ_*` where
+    `windowCombWeightOf D T = windowCombWeight`) are untouched.
+    - Generic cores (Virasoro re-derived under its old name in the same file): `chart_e_of_smooth`, `v_eq_gen`, `hi_close_gen`,
+      `hzero_gen`, `WinChartBounds` and `chart_facts_gen` (abstract in `ψ`, `σ̂`, `x_split`), `core_ineq_gen` and `i1_site_gen`
+      (abstract in `σ̂`, the split point and the comb weight), `i2_bandOf`/`wcd_comb_ROf`, `d2_pointOf` (abstract in `σ̂`, `χ'_1`,
+      with the comparison `|a_1| + d ≤ κσ̂(y) → χ'_1 ≤ y` as a hypothesis), `F_cdOf`.
+    - `UpperA5WinFP`: `FPSite` (the fields of `SiteModelOut` that the estimate uses), `FinitePartWindowGen D σf xsf chif cwf τ0`,
+      `FinitePartWindowOf D T τ0`. `UpperA5FPFinal.finitePartWindowGen` is the one proof (the old 250-line glue, now abstract);
+      Virasoro `finitePartWindow` is its instance.
+    - `UpperA5FPFinalOf`: `finitePartWindowOf D T τ0 (h0 : 0 < τ0) : FinitePartWindowOf D T τ0` and `gw_finitePartWindow prob`.
+    - For B5: (i) `FPSite τ0 rs Cm P.toCutoffParams c (sigmaHatOf ..) (xsplitOf ..) (windowCombWeightOf .. T ..)` is the
+      projection `⟨A, g1, Mw, h0, hMwC, hNR, hσR, hAd, hAb, hAid, hg1, hTay⟩` of `SiteModelOutOf D T ...`; (ii)
+      `UpperA5FPFinalOf.chi1_le_of_sigmaFP` duplicates `UpperA5Chi1Le.chi1_le_of_sigmaOf` (B2) and is to be replaced by it.
   - **B5, top (with U12):** WinFP, WindowOf, FPFinal2 give `c14_vacuumOf D T` and `gw_c14_vacuum`.
 - **Order:** B1, B3, B4 and B2 can all run now (B0, `E7Of`, `ETauRegOf` are done); then B5. The `Slit` lemma
   `c14_combB_small` needs `OuterDatum D.Wslit (KedgeW w) D.g1 D.Gout` as a hypothesis (see U12).

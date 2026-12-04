@@ -24,36 +24,49 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom
 open UpperDesign FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.Special FormalResearch.ModularBootstrap
   FormalResearch.ModularBootstrap.Upper.Comb
 
-theorem hi_close (P : CutoffParams) {c Cψ hi rs : ℝ} (hc : 0 < c) (hCψ : |psiDelta (delta P c) 0| ≤ Cψ)
+theorem hi_close_gen {ψ : ℝ → ℝ → ℝ} {σ : ℝ → ℝ} {δ c Cψ hi rs : ℝ} (hc : 0 < c)
+    (hσ : ∀ x, σ x = (langerTau x + c⁻¹ * ψ δ (langerTau x)) / lam c) (hCψ : |ψ δ 0| ≤ Cψ)
     (hrs : 0 < rs) (hxi : xiStar < hi)
-    (hσd : ∀ x ∈ Icc (xiStar - rs) hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x ∧
-      1 / (4 * lam c) ≤ deriv (sigmaHat P c) x) :
-    hi - xiStar ≤ 4 * (lam c / kappaComb) * (kappaComb * sigmaHat P c hi) + 4 * Cψ / c := by
+    (hσd : ∀ x ∈ Icc (xiStar - rs) hi, HasDerivAt (σ) (deriv (σ) x) x ∧
+      1 / (4 * lam c) ≤ deriv (σ) x) :
+    hi - xiStar ≤ 4 * (lam c / kappaComb) * (kappaComb * σ hi) + 4 * Cψ / c := by
   have hκ : 0 < kappaComb := by unfold kappaComb; positivity
   have hl : 0 < lam c := by unfold lam lambdaComb; exact Real.rpow_pos_of_pos (mul_pos kTip_pos hc) _
   have hsub : Icc xiStar hi ⊆ Icc (xiStar - rs) hi := Icc_subset_Icc (by linarith only [hrs]) le_rfl
-  obtain ⟨t, ht, hv⟩ := exists_hasDerivAt_eq_slope (sigmaHat P c) (deriv (sigmaHat P c)) hxi
+  obtain ⟨t, ht, hv⟩ := exists_hasDerivAt_eq_slope (σ) (deriv (σ)) hxi
     (fun x hx => (hσd x (hsub hx)).1.continuousAt.continuousWithinAt)
     (fun x hx => (hσd x (hsub (Ioo_subset_Icc_self hx))).1)
   have hp := (hσd t (hsub (Ioo_subset_Icc_self ht))).2
   rw [hv, le_div_iff₀ (sub_pos.mpr hxi)] at hp
-  have h0 : sigmaHat P c xiStar = c⁻¹ * psiDelta (delta P c) 0 / lam c := by
-    unfold sigmaHat tauHat; rw [langerTau_xiStar]; simp
-  have h1 : -(Cψ / c) ≤ c⁻¹ * psiDelta (delta P c) 0 := by
+  have h0 : σ xiStar = c⁻¹ * ψ δ 0 / lam c := by
+    rw [hσ, langerTau_xiStar]; simp
+  have h1 : -(Cψ / c) ≤ c⁻¹ * ψ δ 0 := by
     have := (abs_le.mp hCψ).1
     calc -(Cψ / c) = c⁻¹ * (-Cψ) := by ring
-      _ ≤ c⁻¹ * psiDelta (delta P c) 0 := mul_le_mul_of_nonneg_left this (by positivity)
-  have h2 : -(Cψ / c / lam c) ≤ sigmaHat P c xiStar := by
+      _ ≤ c⁻¹ * ψ δ 0 := mul_le_mul_of_nonneg_left this (by positivity)
+  have h2 : -(Cψ / c / lam c) ≤ σ xiStar := by
     rw [h0]; have := div_le_div_of_nonneg_right h1 hl.le; rwa [neg_div] at this
-  have h3 : (hi - xiStar) ≤ 4 * lam c * (sigmaHat P c hi + Cψ / c / lam c) := by
-    have : (hi - xiStar) * (1 / (4 * lam c)) ≤ sigmaHat P c hi - sigmaHat P c xiStar := by linarith only [hp]
-    have h4 : (hi - xiStar) / (4 * lam c) ≤ sigmaHat P c hi + Cψ / c / lam c := by
+  have h3 : (hi - xiStar) ≤ 4 * lam c * (σ hi + Cψ / c / lam c) := by
+    have : (hi - xiStar) * (1 / (4 * lam c)) ≤ σ hi - σ xiStar := by linarith only [hp]
+    have h4 : (hi - xiStar) / (4 * lam c) ≤ σ hi + Cψ / c / lam c := by
       rw [div_eq_mul_one_div]; linarith only [this, h2]
     rw [div_le_iff₀ (by positivity)] at h4
     linarith only [h4]
-  have e : 4 * lam c * (sigmaHat P c hi + Cψ / c / lam c) =
-      4 * (lam c / kappaComb) * (kappaComb * sigmaHat P c hi) + 4 * Cψ / c := by field_simp
+  have e : 4 * lam c * (σ hi + Cψ / c / lam c) =
+      4 * (lam c / kappaComb) * (kappaComb * σ hi) + 4 * Cψ / c := by field_simp
   linarith only [h3, e]
+
+
+theorem hi_close (P : CutoffParams) {c Cψ hi rs : ℝ} (hc : 0 < c) (hCψ : |psiDelta (delta P c) 0| ≤ Cψ)
+    (hrs : 0 < rs) (hxi : xiStar < hi)
+    (hσd : ∀ x ∈ Icc (xiStar - rs) hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x ∧
+      1 / (4 * lam c) ≤ deriv (sigmaHat P c) x) :
+    hi - xiStar ≤ 4 * (lam c / kappaComb) * (kappaComb * sigmaHat P c hi) + 4 * Cψ / c :=
+  hi_close_gen (ψ := psiDelta) (σ := sigmaHat P c) hc (fun _ => rfl) hCψ hrs hxi hσd
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom.hi_close_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hi_close_gen
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom.hi_close' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -86,13 +99,13 @@ theorem G_lo {G : ℝ → ℝ} {ε s lo : ℝ}
   linarith only [this, hτ]
 
 /-- `κσ̂ ≤ 0` below `G(-s/2)`, from monotonicity of `σ̂` on `[lo, hi]`. -/
-theorem hzero_of {P : CutoffParams} {c lo hi xm : ℝ} (hlo : lo ≤ xm) (hxm : xm ≤ hi)
-    (hσd : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x ∧
-      1 / (4 * lam c) ≤ deriv (sigmaHat P c) x) (hl : 0 < lam c)
-    (hneg : kappaComb * sigmaHat P c xm ≤ 0) : ∀ u ∈ Icc lo xm, kappaComb * sigmaHat P c u ≤ 0 := by
+theorem hzero_gen {σ : ℝ → ℝ} {c lo hi xm : ℝ} (hlo : lo ≤ xm) (hxm : xm ≤ hi)
+    (hσd : ∀ x ∈ Icc lo hi, HasDerivAt (σ) (deriv (σ) x) x ∧
+      1 / (4 * lam c) ≤ deriv (σ) x) (hl : 0 < lam c)
+    (hneg : kappaComb * σ xm ≤ 0) : ∀ u ∈ Icc lo xm, kappaComb * σ u ≤ 0 := by
   have hκ : 0 < kappaComb := by unfold kappaComb; positivity
   intro u hu
-  have hmono : MonotoneOn (sigmaHat P c) (Icc lo hi) := by
+  have hmono : MonotoneOn (σ) (Icc lo hi) := by
     refine monotoneOn_of_deriv_nonneg (convex_Icc lo hi)
       (fun x hx => (hσd x hx).1.continuousAt.continuousWithinAt)
       (fun x hx => (hσd x (interior_subset hx)).1.differentiableAt.differentiableWithinAt) (fun x hx => ?_)
@@ -101,6 +114,13 @@ theorem hzero_of {P : CutoffParams} {c lo hi xm : ℝ} (hlo : lo ≤ xm) (hxm : 
   have := hmono ⟨hu.1, hu.2.trans hxm⟩ ⟨hlo, hxm⟩ hu.2
   nlinarith only [this, hneg, hκ]
 
+
+theorem hzero_of {P : CutoffParams} {c lo hi xm : ℝ} (hlo : lo ≤ xm) (hxm : xm ≤ hi)
+    (hσd : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x ∧
+      1 / (4 * lam c) ≤ deriv (sigmaHat P c) x) (hl : 0 < lam c)
+    (hneg : kappaComb * sigmaHat P c xm ≤ 0) : ∀ u ∈ Icc lo xm, kappaComb * sigmaHat P c u ≤ 0 :=
+  hzero_gen hlo hxm hσd hl hneg
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom.G_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms G_mono
@@ -108,6 +128,10 @@ theorem hzero_of {P : CutoffParams} {c lo hi xm : ℝ} (hlo : lo ≤ xm) (hxm : 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom.G_lo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms G_lo
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom.hzero_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms hzero_gen
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom.hzero_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -121,28 +145,55 @@ theorem abs_airy_le (N : ℕ) (hN : 2 ≤ N) : |airyZero N| ≤ 3 * ((N : ℝ) +
   gcongr
   linarith
 
-theorem chart_facts (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ → ℝ} {ε τe B0 B1 B2 : ℝ}
+/-- The window-chart interface of `σ̂` and `x_split` (`UpperA5WindowChart.window_chart_bounds`, datum form
+`UpperA5HatChart.window_chart_boundsOf`): fixed left-endpoint gap, exact Airy node at `x_split`, and `σ̂' ≥ 1/(4λ)`. -/
+def WinChartBounds (σf : CutoffParams → ℝ → ℝ → ℝ) (xsf : CutoffParams → ℝ → ℝ) : Prop :=
+  ∃ r : ℝ, 0 < r ∧ r < xiStar ∧ ∀ rs : ℝ, 0 < rs → rs ≤ r → ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 →
+    ∀ᶠ c : ℝ in atTop,
+      0 < xiStar - rs ∧ xiStar < xsf P c ∧ 2 ≤ Nsplit P c ∧
+      (P.ν0 * c / 2 ≤ (Nsplit P c : ℝ) ∧ (Nsplit P c : ℝ) ≤ P.ν0 * c) ∧
+      10 ≤ |airyZero (Nsplit P c)| ∧ 10 ≤ -(kappaComb * σf P c (xiStar - rs)) ∧
+      kappaComb * rs / (8 * lam c) ≤ -(kappaComb * σf P c (xiStar - rs)) ∧
+      -(kappaComb * σf P c (xsf P c)) = airyZero (Nsplit P c) ∧
+      (∀ x ∈ Icc (xiStar - rs) (xsf P c),
+        HasDerivAt (σf P c) (deriv (σf P c) x) x ∧ 1 / (4 * lam c) ≤ deriv (σf P c) x) ∧
+      ContinuousOn (deriv (σf P c)) (Icc (xiStar - rs) (xsf P c))
+
+theorem winChartBounds_virasoro : WinChartBounds sigmaHat xsplit := by
+  obtain ⟨r, hr, hrξ, h⟩ := UpperA5WindowChart.window_chart_bounds
+  refine ⟨r, hr, hrξ, fun rs hrs hrsr P hν => ?_⟩
+  filter_upwards [h rs hrs hrsr P hν] with c hc
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, -⟩ := hc
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
+
+theorem chart_facts_gen {ψ : ℝ → ℝ → ℝ} {σf : CutoffParams → ℝ → ℝ → ℝ} {xsf : CutoffParams → ℝ → ℝ}
+    (hσ : ∀ P c x, σf P c x = (langerTau x + c⁻¹ * ψ (delta P c) (langerTau x)) / lam c)
+    (hψ0 : ∃ C0 : ℝ, 0 < C0 ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → |ψ δ 0| ≤ C0)
+    (hcb : WinChartBounds σf xsf)
+    (hxge : ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 →
+      ∃ r : ℝ, 0 < r ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xiStar + r ≤ xsf P c)
+    (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ → ℝ} {ε τe B0 B1 B2 : ℝ}
     (hG : ∀ t, -ε < t → 0 < G t ∧ langerTau (G t) = t ∧ 0 < deriv langerTau (G t) ∧
       HasDerivAt G (deriv langerTau (G t))⁻¹ t)
     (hε : 0 < ε) (hG0 : ∀ t, 0 ≤ t → G t = langerTauInv t) (hτe : 0 < τe)
     (hchE : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ s c R0 : ℝ, 0 < s → 0 < c → 0 < R0 → s * (R0 + 1) < τe / 4 →
-      ∃ e : ℝ → ℝ, ContDiff ℝ 2 e ∧ (∀ w : ℝ, |w| < R0 + 1 → e w = psiDelta δ (s * w) / (c * s)) ∧
+      ∃ e : ℝ → ℝ, ContDiff ℝ 2 e ∧ (∀ w : ℝ, |w| < R0 + 1 → e w = ψ δ (s * w) / (c * s)) ∧
         ∀ w : ℝ, |w| ≤ R0 → |e w| ≤ B0 / (c * s) ∧ |deriv e w| ≤ B1 / c ∧ |deriv (deriv e) w| ≤ B2 * s / c)
     (hB0 : 0 < B0) (hB1 : 0 < B1) :
     ∃ τs ν1r rc : ℝ, 0 < τs ∧ 0 < ν1r ∧ 0 < rc ∧ ∀ (P : CutoffParams), P.ν0 ≤ kTip / 10 → P.ν0 ≤ ν1r →
       ∀ rs : ℝ, 0 < rs → rs ≤ rc → rs ≤ xiStar / 2 → ∃ wr : ℝ, 0 < wr ∧ ∀ᶠ c : ℝ in Filter.atTop,
         ∃ (W : ℝ) (e : ℝ → ℝ), 3 ≤ W ∧ wr * c ^ (2 / 3 : ℝ) ≤ W ∧ W ≤ 7 * c ^ (2 / 3 : ℝ) ∧
-          (lam c / kappaComb + delta P c) * W ≤ τ1 ∧ xsplit P c ≤ xiStar + 1 ∧
+          (lam c / kappaComb + delta P c) * W ≤ τ1 ∧ xsf P c ≤ xiStar + 1 ∧
           ContDiff ℝ 2 e ∧ B0 / (c * (lam c / kappaComb)) ≤ 1 / 4 ∧ B1 / c ≤ 1 / 4 ∧
           (∀ w : ℝ, |w| ≤ W → |e w| ≤ B0 / (c * (lam c / kappaComb)) ∧ |deriv e w| ≤ B1 / c ∧
             |deriv (deriv e) w| ≤ B2 * (lam c / kappaComb) / c) ∧
-          (∀ w ∈ Icc (-(1 / 2) : ℝ) W, kappaComb * sigmaHat P c (G (lam c / kappaComb * w)) = w + e w) ∧
-          G (lam c / kappaComb * W) = xsplit P c ∧ kappaComb * sigmaHat P c (xsplit P c) = W + e W ∧
-          kappaComb * sigmaHat P c (xsplit P c) ≤ kappaComb * τ0 / (2 * lam c) / 8 ∧
+          (∀ w ∈ Icc (-(1 / 2) : ℝ) W, kappaComb * σf P c (G (lam c / kappaComb * w)) = w + e w) ∧
+          G (lam c / kappaComb * W) = xsf P c ∧ kappaComb * σf P c (xsf P c) = W + e W ∧
+          kappaComb * σf P c (xsf P c) ≤ kappaComb * τ0 / (2 * lam c) / 8 ∧
           xiStar - rs ≤ G (lam c / kappaComb * (-(1 / 2))) ∧
-          (∀ u ∈ Icc (xiStar - rs) (G (lam c / kappaComb * (-(1 / 2)))), kappaComb * sigmaHat P c u ≤ 0) := by
-  obtain ⟨Cψ, hCψ0, hψ0⟩ := UpperE10Disc.psiDelta_zero_uniform
-  obtain ⟨rc, hrc, hrcξ, hcb⟩ := UpperA5WindowChart.window_chart_bounds
+          (∀ u ∈ Icc (xiStar - rs) (G (lam c / kappaComb * (-(1 / 2)))), kappaComb * σf P c u ≤ 0) := by
+  obtain ⟨Cψ, hCψ0, hψ0⟩ := hψ0
+  obtain ⟨rc, hrc, hrcξ, hcb⟩ := hcb
   have hTl : 1 ≤ 1 + c1K0 := by have := c1K0_pos; linarith only [this]
   set Tl : ℝ := 1 + c1K0 with hTldef
   have hTl0 : 0 < Tl := by linarith only [hTl]
@@ -154,7 +205,7 @@ theorem chart_facts (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ �
   have hτs4 : τs ≤ 1 / 10 := (min_le_right _ _).trans (min_le_right _ _)
   obtain ⟨ν1r, hν1r, hrange⟩ := UpperA5FPRange.window_range 1 τs le_rfl hτs0
   refine ⟨τs, ν1r, rc, hτs0, hν1r, hrc, fun P hν hν1 rs hrs hrsc hrsξ => ?_⟩
-  obtain ⟨rxs, hrxs, cg, hcg1, hgap⟩ := UpperE1.xsplit_ge P hν
+  obtain ⟨rxs, hrxs, cg, hcg1, hgap⟩ := hxge P hν
   have hβ := betaTip_pos
   refine ⟨4 * rxs * betaTip / 5, by positivity, ?_⟩
   have hlo0 : 0 < xiStar - rs := by have := xiStar_pos; linarith only [hrsξ, this]
@@ -192,13 +243,12 @@ theorem chart_facts (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ �
   have hδ4 : delta P c < 1 / 4 := UpperE1.delta_lt_quarter P (by linarith only [hc3])
   have hδeq : delta P c = P.Kδ * (Real.log c / c) := by
     unfold delta; rw [Real.rpow_neg_one]; ring
-  obtain ⟨hlo0', hxihi, hN2, ⟨hNlo, hNhi⟩, hS10, hL10, hLrs, hU, hσd, hσc, hmid⟩ := hcc
-  set hi := xsplit P c with hhidef
+  obtain ⟨hlo0', hxihi, hN2, ⟨hNlo, hNhi⟩, hS10, hL10, hLrs, hU, hσd, hσc⟩ := hcc
+  set hi := xsf P c with hhidef
   set N := Nsplit P c with hNdef
   set s := lam c / kappaComb with hsdef
-  have hκσ : kappaComb * sigmaHat P c hi = -airyZero N := by
+  have hκσ : kappaComb * σf P c hi = -airyZero N := by
     have := hU
-    unfold UpperA5WindowChart.windowChartU at this
     linarith only [this]
   have ha : -airyZero N ≤ 3 * ((N : ℝ) + 1) ^ (2 / 3 : ℝ) := by
     have := abs_airy_le N hN2
@@ -207,7 +257,7 @@ theorem chart_facts (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ �
     have := hrange P hc0' hνc hν1
     have h2 : s * (-airyZero N) ≤ s * (3 * ((N : ℝ) + 1) ^ (2 / 3 : ℝ)) := mul_le_mul_of_nonneg_left ha hs0.le
     linarith only [this, h2]
-  have hclose := hi_close P hc0' (hψ0 _ hδ0 hδ4) hrs hxihi hσd
+  have hclose := hi_close_gen (ψ := ψ) (σ := σf P c) (δ := delta P c) hc0' (hσ P c) (hψ0 _ hδ0 hδ4) hrs hxihi hσd
   rw [hκσ] at hclose
   have hcψ' : 4 * Cψ / c ≤ τs := by
     rw [div_le_iff₀ hc0']
@@ -263,16 +313,16 @@ theorem chart_facts (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ �
     linarith only [h3]
   have hB1c : B1 / c ≤ 1 / 4 := by
     rw [div_le_iff₀ hc0']; linarith only [hcB1]
-  have hVW : ∀ w ∈ Icc (-(1 / 2) : ℝ) W, kappaComb * sigmaHat P c (G (s * w)) = w + e w := fun w hw => by
+  have hVW : ∀ w ∈ Icc (-(1 / 2) : ℝ) W, kappaComb * σf P c (G (s * w)) = w + e w := fun w hw => by
     have hτw := (hG (s * w) (hGpos w hw)).2.1
-    have := UpperA5FPChartX.v_eq P hc0' (G := G) (w := w) hτw
+    have := UpperA5FPChartX.v_eq_gen (ψ := ψ) (σ := σf P c) (δ := delta P c) hc0' (hσ P c) (G := G) (w := w) hτw
     rw [hed w (by rw [abs_lt]; constructor <;> linarith only [hw.1, hw.2, hW3])]
     exact this
   have hGsW : G (s * W) = hi := by
     rw [hsW, hG0 _ hτhi0.le]
     exact langerTauInv_langerTau hxihi.le
   have hWmem : W ∈ Icc (-(1 / 2) : ℝ) W := ⟨by linarith only [hW0], le_rfl⟩
-  have hVhi : kappaComb * sigmaHat P c hi = W + e W := by
+  have hVhi : kappaComb * σf P c hi = W + e W := by
     have := hVW W hWmem
     rwa [hGsW] at this
   have heW : |e W| ≤ 1 / 4 := (heb W (by rw [abs_of_pos hW0])).1.trans he0
@@ -311,19 +361,48 @@ theorem chart_facts (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ �
   have hxm : G (s * (-(1 / 2))) ≤ hi := by
     rw [← hGsW]
     exact G_mono hG (by nlinarith only [hs0, hε, hsε]) (by nlinarith only [hs0, hW0])
-  have hneg : kappaComb * sigmaHat P c (G (s * (-(1 / 2)))) ≤ 0 := by
+  have hneg : kappaComb * σf P c (G (s * (-(1 / 2)))) ≤ 0 := by
     have := hVW (-(1 / 2)) ⟨le_rfl, by linarith only [hW3]⟩
     have h2 := (abs_le.mp ((heb (-(1 / 2)) (by rw [abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith only [hW3])).1.trans he0)).2
     linarith only [this, h2]
-  have hRb : kappaComb * sigmaHat P c hi ≤ kappaComb * τ0 / (2 * lam c) / 8 := by
+  have hRb : kappaComb * σf P c hi ≤ kappaComb * τ0 / (2 * lam c) / 8 := by
     rw [hκσ]
     have e1 : kappaComb * τ0 / (2 * lam c) / 8 = τ0 / (16 * s) := by rw [hsdef]; field_simp; ring
     rw [e1, le_div_iff₀ (by positivity)]
     nlinarith only [hsa, hτs3]
-  refine ⟨W, e, hW3, hWlo, hWhi, ?_, ?_, he2, he0, hB1c, heb, hVW, hGsW, hVhi, hRb, hlo', hzero_of hlo' hxm hσd hl hneg⟩
+  refine ⟨W, e, hW3, hWlo, hWhi, ?_, ?_, he2, he0, hB1c, heb, hVW, hGsW, hVhi, hRb, hlo', hzero_gen hlo' hxm hσd hl hneg⟩
   · have := add_le_add hsWτ hδW
     linarith only [this]
   · linarith only [hhi5, hτs4]
+
+
+theorem chart_facts (τ0 τ1 : ℝ) (hτ0 : 0 < τ0) (hτ1 : 0 < τ1) {G : ℝ → ℝ} {ε τe B0 B1 B2 : ℝ}
+    (hG : ∀ t, -ε < t → 0 < G t ∧ langerTau (G t) = t ∧ 0 < deriv langerTau (G t) ∧
+      HasDerivAt G (deriv langerTau (G t))⁻¹ t)
+    (hε : 0 < ε) (hG0 : ∀ t, 0 ≤ t → G t = langerTauInv t) (hτe : 0 < τe)
+    (hchE : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ s c R0 : ℝ, 0 < s → 0 < c → 0 < R0 → s * (R0 + 1) < τe / 4 →
+      ∃ e : ℝ → ℝ, ContDiff ℝ 2 e ∧ (∀ w : ℝ, |w| < R0 + 1 → e w = psiDelta δ (s * w) / (c * s)) ∧
+        ∀ w : ℝ, |w| ≤ R0 → |e w| ≤ B0 / (c * s) ∧ |deriv e w| ≤ B1 / c ∧ |deriv (deriv e) w| ≤ B2 * s / c)
+    (hB0 : 0 < B0) (hB1 : 0 < B1) :
+    ∃ τs ν1r rc : ℝ, 0 < τs ∧ 0 < ν1r ∧ 0 < rc ∧ ∀ (P : CutoffParams), P.ν0 ≤ kTip / 10 → P.ν0 ≤ ν1r →
+      ∀ rs : ℝ, 0 < rs → rs ≤ rc → rs ≤ xiStar / 2 → ∃ wr : ℝ, 0 < wr ∧ ∀ᶠ c : ℝ in Filter.atTop,
+        ∃ (W : ℝ) (e : ℝ → ℝ), 3 ≤ W ∧ wr * c ^ (2 / 3 : ℝ) ≤ W ∧ W ≤ 7 * c ^ (2 / 3 : ℝ) ∧
+          (lam c / kappaComb + delta P c) * W ≤ τ1 ∧ xsplit P c ≤ xiStar + 1 ∧
+          ContDiff ℝ 2 e ∧ B0 / (c * (lam c / kappaComb)) ≤ 1 / 4 ∧ B1 / c ≤ 1 / 4 ∧
+          (∀ w : ℝ, |w| ≤ W → |e w| ≤ B0 / (c * (lam c / kappaComb)) ∧ |deriv e w| ≤ B1 / c ∧
+            |deriv (deriv e) w| ≤ B2 * (lam c / kappaComb) / c) ∧
+          (∀ w ∈ Icc (-(1 / 2) : ℝ) W, kappaComb * sigmaHat P c (G (lam c / kappaComb * w)) = w + e w) ∧
+          G (lam c / kappaComb * W) = xsplit P c ∧ kappaComb * sigmaHat P c (xsplit P c) = W + e W ∧
+          kappaComb * sigmaHat P c (xsplit P c) ≤ kappaComb * τ0 / (2 * lam c) / 8 ∧
+          xiStar - rs ≤ G (lam c / kappaComb * (-(1 / 2))) ∧
+          (∀ u ∈ Icc (xiStar - rs) (G (lam c / kappaComb * (-(1 / 2)))), kappaComb * sigmaHat P c u ≤ 0) :=
+  chart_facts_gen (ψ := psiDelta) (σf := sigmaHat) (xsf := xsplit) (fun _ _ _ => rfl)
+    UpperE10Disc.psiDelta_zero_uniform winChartBounds_virasoro (fun P hν => UpperE1.xsplit_ge P hν)
+    τ0 τ1 hτ0 hτ1 hG hε hG0 hτe hchE hB0 hB1
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom.chart_facts_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms chart_facts_gen
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPWinGeom.chart_facts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

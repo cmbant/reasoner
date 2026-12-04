@@ -46,6 +46,55 @@ def FinitePartWindow (τ0 a0 : ℝ) : Prop :=
             gfin (kappaComb * sigmaHat P.toCutoffParams c x)) -
         slitVacuumMain c (yOfX (xsplit P.toCutoffParams c))| ≤ K * (c ^ (-(4 / 3) : ℝ) * Real.log c)
 
+/-- The part of the site-model package that the finite-part estimate uses, for any `σ̂`, split point `hi` and comb weight `cw`:
+the holomorphic weight `A` on `B(0, κ τ0/(2λ))` with bound `Mw ≤ C`, its identity with `cw` along the chart `x ↦ -κ σ̂(x)` on
+`[ξ_* - rs, hi]`, the Taylor clause at `0` with `g1`, and the radius clauses.  It is a projection of `SiteModelOut` (Virasoro)
+and of `SiteModelOutOf D T` (general weight). -/
+def FPSite (τ0 rs C : ℝ) (P : CutoffParams) (c : ℝ) (σ : ℝ → ℝ) (hi : ℝ) (cw : ℝ → ℝ) : Prop :=
+  ∃ (A : ℂ → ℂ) (g1 Mw : ℝ), 0 ≤ Mw ∧ Mw ≤ C ∧ |airyZero (Nsplit P c + 1)| < kappaComb * τ0 / (2 * lam c) ∧
+    (∀ x : ℝ, xiStar - rs ≤ x → x ≤ hi → |kappaComb * σ x| < kappaComb * τ0 / (2 * lam c)) ∧
+    DifferentiableOn ℂ A (Metric.ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c))) ∧
+    (∀ u ∈ Metric.ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)), ‖A u‖ ≤ Mw) ∧
+    (∀ x : ℝ, xiStar - rs ≤ x → x ≤ hi → A ((-(kappaComb * σ x) : ℝ) : ℂ) = ((cw x : ℝ) : ℂ)) ∧
+    |g1 - g1GeoZero| ≤ Mw * delta P c ∧
+    (∀ u ∈ Metric.ball (0 : ℂ) (kappaComb * τ0 / (2 * lam c)),
+      ‖A u - 1 - (lam c : ℂ) * ((cSmTip : ℂ) - (g1 : ℂ) * u / (kappaComb : ℂ))‖ ≤
+        Mw * (lam c ^ 2 * (1 + ‖u‖ ^ 2) + c⁻¹))
+
+/-- **The finite-part statement over a datum, abstract in the tip chart** (`cts:upper-vac`, `ctu:upper-transfer`): `σf` is
+the family `σ̂`, `xsf` the split point, `chif` the first site and `cwf` the comb weight; the physical weight, the comb
+amplitude and the transform limit are those of `D`.  `FinitePartWindowOf D T τ0` is the instance at `sigmaHatOf`, `xsplitOf`,
+`chi1Of`, `windowCombWeightOf D.toOuterTipDatum T`; `FinitePartWindow τ0 a0` is the instance at the Virasoro objects. -/
+def FinitePartWindowGen (D : UpperDatum) (σf : CutoffParams → ℝ → ℝ → ℝ) (xsf : CutoffParams → ℝ → ℝ)
+    (chif : CutoffParams → ℝ → ℝ → ℝ) (cwf : CutoffParams → ℝ → ℝ → ℝ) (τ0 : ℝ) : Prop :=
+  ∃ rg ν1 : ℝ, 0 < rg ∧ 0 < ν1 ∧ ∀ P : UpperParams, P.ν0 ≤ ν1 → ∀ rs : ℝ, 0 < rs → rs ≤ rg →
+    ∀ C Cm Cb : ℝ, 1 ≤ C → 0 ≤ Cm → 0 ≤ Cb → ∃ K c0 : ℝ, 0 ≤ K ∧ ∀ c : ℝ, c0 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+      FPSite τ0 rs Cm P.toCutoffParams c (σf P.toCutoffParams c) (xsf P.toCutoffParams c) (cwf P.toCutoffParams c) →
+      ∀ Cpre : ℝ → ℝ, ContDiff ℝ 1 Cpre → |Cpre xiStar| ≤ Cb →
+      (∀ x ∈ Icc (xiStar - rs) (xsf P.toCutoffParams c),
+        0 < Cpre x ∧ |deriv Cpre x| ≤ C ∧
+        (xiStar ≤ x → |Cpre x - 2 * Real.sqrt (2 / (3 * x)) * (D.B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re| ≤
+          C * (delta P.toCutoffParams c + c⁻¹) * (2 * Real.sqrt (2 / (3 * x)) * |(D.B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re|)) ∧
+        (chif P.toCutoffParams c d ≤ x →
+          |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π *
+                (kappaComb * σf P.toCutoffParams c x) ^ (-(1 / 2) : ℝ)) -
+              combAmpOf D.toOuterStripDatum (delta P.toCutoffParams c) x * Rdel (delta P.toCutoffParams c) x| ≤
+            C * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * σf P.toCutoffParams c x)⁻¹) *
+              (combAmpOf D.toOuterStripDatum (delta P.toCutoffParams c) x * Rdel (delta P.toCutoffParams c) x))) →
+      |(∫ x in (xiStar - rs)..(xsf P.toCutoffParams c), cwf P.toCutoffParams c x *
+            (fAiry ((-(kappaComb * σf P.toCutoffParams c x) : ℝ) : ℂ)).re *
+            (kappaComb * deriv (σf P.toCutoffParams c) x)) +
+        (∫ x in (xiStar - rs)..(xsf P.toCutoffParams c), windowPhysicalWeightOf D c x * Cpre x * c ^ (1 / 3 : ℝ) *
+            gfin (kappaComb * σf P.toCutoffParams c x)) -
+        slitVacuumMain c (yOfX (xsf P.toCutoffParams c))| ≤ K * (c ^ (-(4 / 3) : ℝ) * Real.log c)
+
+/-- The general-weight finite-part statement (`cts:upper-vac`): `FinitePartWindowGen` at the datum objects `σ̂^{(D)}`,
+`x_split^{(D)}`, `χ'^{(D)}_1` and the comb weight `windowCombWeightOf D T`. -/
+def FinitePartWindowOf (D : UpperDatum) (T : UpperE10.TipThermalDatum D.toOuterTipDatum) (τ0 : ℝ) : Prop :=
+  FinitePartWindowGen D (fun P => UpperE1.sigmaHatOf D.toOuterTipDatum P) (fun P => UpperE1.xsplitOf D.toOuterTipDatum P)
+    (fun P c d => UpperE1.chi1Of D.toOuterTipDatum P c d)
+    (fun P c x => UpperA5WindowDensity.windowCombWeightOf D.toOuterTipDatum T P c x) τ0
+
 theorem SiteModelOut_mono {τ0 a0 rs C C₁ C' C₁' : ℝ} {P : UpperParams} {c d : ℝ} (hc : 1 ≤ c) (hC : C ≤ C₁)
     (hC' : C' ≤ C₁') (h : SiteModelOut τ0 a0 rs C C' P c d) : SiteModelOut τ0 a0 rs C₁ C₁' P c d := by
   have hε : 0 ≤ c ^ (-(4 / 3) : ℝ) * Real.log c :=

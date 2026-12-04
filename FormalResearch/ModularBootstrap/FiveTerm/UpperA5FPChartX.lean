@@ -25,15 +25,26 @@ theorem x_deriv {G : ℝ → ℝ} {s w : ℝ} (hG : HasDerivAt G (deriv langerTa
   have := hG.comp w ((hasDerivAt_id w).const_mul s)
   exact this.congr_deriv (by ring)
 
+/-- `κ σ̂ = w + ψ(s w)/(c s)` on the window chart, for any tip chart `ψ` and `σ̂ = (τ + c⁻¹ ψ(τ))/λ`. -/
+theorem v_eq_gen {ψ : ℝ → ℝ → ℝ} {σ : ℝ → ℝ} {δ c : ℝ} (hc : 0 < c)
+    (hσ : ∀ x, σ x = (langerTau x + c⁻¹ * ψ δ (langerTau x)) / lam c) {G : ℝ → ℝ} {w : ℝ}
+    (hτ : langerTau (G (lam c / kappaComb * w)) = lam c / kappaComb * w) :
+    kappaComb * σ (G (lam c / kappaComb * w)) =
+      w + ψ δ (lam c / kappaComb * w) / (c * (lam c / kappaComb)) := by
+  have hl : 0 < lam c := UpperE7.lam_pos7 hc
+  have hk : 0 < kappaComb := kappaComb_pos
+  rw [hσ, hτ]
+  field_simp
+
 theorem v_eq (P : CutoffParams) {c : ℝ} (hc : 0 < c) {G : ℝ → ℝ} {w : ℝ}
     (hτ : langerTau (G (lam c / kappaComb * w)) = lam c / kappaComb * w) :
     kappaComb * sigmaHat P c (G (lam c / kappaComb * w)) =
-      w + psiDelta (delta P c) (lam c / kappaComb * w) / (c * (lam c / kappaComb)) := by
-  have hl : 0 < lam c := UpperE7.lam_pos7 hc
-  have hk : 0 < kappaComb := kappaComb_pos
-  unfold sigmaHat tauHat
-  rw [hτ]
-  field_simp
+      w + psiDelta (delta P c) (lam c / kappaComb * w) / (c * (lam c / kappaComb)) :=
+  v_eq_gen (ψ := psiDelta) (σ := sigmaHat P c) hc (fun _ => rfl) hτ
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPChartX.v_eq_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms v_eq_gen
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPChartX.v_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
