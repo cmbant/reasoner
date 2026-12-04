@@ -21,8 +21,8 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxSize
 
-open UpperDesign UpperA5WindowDensity UpperA5WindowCombQuad UpperE1 FormalResearch.Special
-  FormalResearch.ModularBootstrap.Upper.Ramped
+open UpperDesign OuterStrip UpperA5WindowDensity UpperA5WindowCombQuad UpperA5WindowPhysical UpperE1
+  FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped
 
 /-- The abstract algebra of the size lemma. -/
 theorem ak_abstract {κ la τ τ' t1 v vu v' Gg Gs R KR xs p : ℝ}
@@ -120,35 +120,56 @@ theorem epsTip_nonneg {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) : 0 ≤ epsTip 
     positivity
   exact mul_nonneg h3.le hz
 
-/-- `G_geo <= M_w e^{Z}` when `|w| <= M_w` and `|a_1| λ/(κ τ) <= Z` (`w = G_geo e^{ε_tip - |a_1|λ/(κτ)}`, `ε_tip >= 0`). -/
-theorem ggeo_le (P : CutoffParams) {c x Mw Z : ℝ} (hc : 0 < c) (hx : xiStar < x) (hMw : |windowCombWeight P c x| ≤ Mw)
+/-- General-weight `G_geo^{(D,T)} ≤ M_w e^Z` when `|w^{(D,T)}| ≤ M_w` and `|a_1| λ/(κ τ) ≤ Z`
+(`cts:upper-vac`, `ctu:tip-kernel` (2)). -/
+theorem ggeoOf_le (D : OuterTipDatum) (T : UpperE10.TipThermalDatum D) (P : CutoffParams)
+    {c x Mw Z : ℝ} (hc : 0 < c) (hx : xiStar < x)
+    (hMw : |windowCombWeightOf D T P c x| ≤ Mw)
     (hZ : |airyZero 1| * lam c / (kappaComb * langerTau x) ≤ Z) :
-    Ggeo P c x ≤ Mw * Real.exp Z := by
-  have hw : windowCombWeight P c x = Ggeo P c x * Real.exp (epsTip c x - |airyZero 1| * lam c / (kappaComb * langerTau x)) := by
-    unfold windowCombWeight
+    UpperE10.GgeoOf D T P c x ≤ Mw * Real.exp Z := by
+  have hw : windowCombWeightOf D T P c x =
+      UpperE10.GgeoOf D T P c x *
+        Real.exp (epsTip c x - |airyZero 1| * lam c / (kappaComb * langerTau x)) := by
+    unfold windowCombWeightOf
     rw [UpperDesign.tip_exponent_eq hc hx]
-  have he : Ggeo P c x = windowCombWeight P c x * Real.exp (-epsTip c x + |airyZero 1| * lam c / (kappaComb * langerTau x)) := by
+  have he : UpperE10.GgeoOf D T P c x =
+      windowCombWeightOf D T P c x *
+        Real.exp (-epsTip c x + |airyZero 1| * lam c / (kappaComb * langerTau x)) := by
     rw [hw, mul_assoc, ← Real.exp_add]; simp
   rw [he]
   have h1 : Real.exp (-epsTip c x + |airyZero 1| * lam c / (kappaComb * langerTau x)) ≤ Real.exp Z := by
     apply Real.exp_le_exp.mpr
     have := epsTip_nonneg hc hx
     linarith only [this, hZ]
-  calc windowCombWeight P c x * Real.exp (-epsTip c x + |airyZero 1| * lam c / (kappaComb * langerTau x))
-      ≤ |windowCombWeight P c x| * Real.exp (-epsTip c x + |airyZero 1| * lam c / (kappaComb * langerTau x)) :=
+  calc windowCombWeightOf D T P c x * Real.exp (-epsTip c x + |airyZero 1| * lam c / (kappaComb * langerTau x))
+      ≤ |windowCombWeightOf D T P c x| * Real.exp (-epsTip c x + |airyZero 1| * lam c / (kappaComb * langerTau x)) :=
         mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le
     _ ≤ Mw * Real.exp Z := mul_le_mul hMw h1 (Real.exp_pos _).le ((abs_nonneg _).trans hMw)
 
-/-- **The size input at a chart point.**  `a k <= C_k λ v^{-1/2} v'` with `C_k = 5 √2 M_w e^{2|a_1|} K_R/(4 π κ)`. -/
-theorem ak_point (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) (hδ0 : 0 < delta P c)
+/-- `G_geo <= M_w e^{Z}` when `|w| <= M_w` and `|a_1| λ/(κ τ) <= Z` (`w = G_geo e^{ε_tip - |a_1|λ/(κτ)}`, `ε_tip >= 0`). -/
+theorem ggeo_le (P : CutoffParams) {c x Mw Z : ℝ} (hc : 0 < c) (hx : xiStar < x) (hMw : |windowCombWeight P c x| ≤ Mw)
+    (hZ : |airyZero 1| * lam c / (kappaComb * langerTau x) ≤ Z) :
+    Ggeo P c x ≤ Mw * Real.exp Z := by
+  have h := ggeoOf_le virasoroOuterTipDatum UpperE10.virasoroTipThermalDatum P (Mw := Mw) hc hx
+    (by rwa [windowCombWeightOf_eq_virasoro_slit virasoroOuterTipDatum UpperE10.virasoroTipThermalDatum P c hx.le]) hZ
+  rwa [(UpperE10.GgeoOf_eq_virasoro_slit virasoroOuterTipDatum UpperE10.virasoroTipThermalDatum P c hx.le).2] at h
+
+/-- **General-weight size input at a chart point** (`cts:upper-vac`, `ctu:upper-transfer`):
+`a^{(D)} k^{(D)} ≤ C_k λ (v^{(D)})^{-1/2} (v^{(D)})'` with `C_k = 5 √2 M_w e^{2|a_1|} K_R / (4 π κ)`. -/
+theorem ak_pointOf (D : UpperDatum) (T : UpperE10.TipThermalDatum D.toOuterTipDatum)
+    (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) (hδ0 : 0 < delta P c)
     (hδ1 : delta P c ≤ 1 / 4) {Mw CΨ M t1 ψ' KR : ℝ} (hKR : 0 ≤ KR)
-    (hRd : Rdel (delta P c) x ≤ KR * (x - xiStar)) (hMw : |windowCombWeight P c x| ≤ Mw)
-    (ht1d : HasDerivAt (tauHat P c) t1 x) (hsh : |tauHat P c x - langerTau x| ≤ CΨ / c)
+    (hRd : Rdel (delta P c) x ≤ KR * (x - xiStar))
+    (hMw : |windowCombWeightOf D.toOuterTipDatum T P c x| ≤ Mw)
+    (ht1d : HasDerivAt (UpperE1.tauHatOf D.toOuterTipDatum P c) t1 x)
+    (hsh : |UpperE1.tauHatOf D.toOuterTipDatum P c x - langerTau x| ≤ CΨ / c)
     (ht1e : t1 = deriv langerTau x * (1 + c⁻¹ * ψ')) (hψ : |ψ'| ≤ M) (hM : M ≤ c / 2)
-    (hCΨ : kappaComb * CΨ ≤ c * lam c / 2) (hv1 : 1 ≤ kappaComb * sigmaHat P c x) :
-    windowCardyDensity c x * (combAmp (delta P c) x * Rdel (delta P c) x) ≤
+    (hCΨ : kappaComb * CΨ ≤ c * lam c / 2)
+    (hv1 : 1 ≤ kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x) :
+    windowCardyDensityOf D c x * (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x) ≤
       (5 * Real.sqrt 2 * (Mw * Real.exp (2 * |airyZero 1|)) * KR / (4 * π * kappaComb)) * lam c *
-        (Real.sqrt (kappaComb * sigmaHat P c x))⁻¹ * (kappaComb * deriv (sigmaHat P c) x) := by
+        (Real.sqrt (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x))⁻¹ *
+          (kappaComb * deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P c) x) := by
   have hκ := kappaComb_pos
   have hla := UpperE7.lam_pos' hc
   have hpi := Real.pi_pos
@@ -156,11 +177,9 @@ theorem ak_point (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) (
   have hτ'0 : 0 < deriv langerTau x := deriv_langerTau_pos (xiStar_pos.trans hx)
   set τ := langerTau x with hτdef
   set τ' := deriv langerTau x with hτ'def
-  have hsd : HasDerivAt (sigmaHat P c) (t1 / lam c) x := by
-    have := ht1d.div_const (lam c)
-    exact this
-  have hdsig : deriv (sigmaHat P c) x = t1 / lam c := hsd.deriv
-  -- τ' <= 2 t1
+  have hsd : HasDerivAt (UpperE1.sigmaHatOf D.toOuterTipDatum P c) (t1 / lam c) x :=
+    ht1d.div_const (lam c)
+  have hdsig : deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P c) x = t1 / lam c := hsd.deriv
   have hψc : |c⁻¹ * ψ'| ≤ 1 / 2 := by
     rw [abs_mul, abs_of_pos (inv_pos.mpr hc)]
     calc c⁻¹ * |ψ'| ≤ c⁻¹ * (c / 2) := mul_le_mul_of_nonneg_left (hψ.trans hM) (inv_pos.mpr hc).le
@@ -170,12 +189,13 @@ theorem ak_point (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) (
     have h1 := (abs_le.mp hψc).1
     nlinarith only [h1, hτ'0]
   have ht1pos : 0 ≤ t1 := by linarith only [hτt, hτ'0]
-  -- v, vu
   set vu : ℝ := kappaComb * τ / lam c with hvudef
-  have hvv : kappaComb * sigmaHat P c x ≤ vu + 1 / 2 := by
-    have h1 : kappaComb * sigmaHat P c x - vu = kappaComb * (tauHat P c x - τ) / lam c := by
-      simp only [hvudef, sigmaHat]; field_simp
-    have h2 : kappaComb * (tauHat P c x - τ) / lam c ≤ kappaComb * (CΨ / c) / lam c := by
+  have hvv : kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x ≤ vu + 1 / 2 := by
+    have h1 : kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x - vu =
+        kappaComb * (UpperE1.tauHatOf D.toOuterTipDatum P c x - τ) / lam c := by
+      simp only [hvudef, UpperE1.sigmaHatOf]; field_simp
+    have h2 : kappaComb * (UpperE1.tauHatOf D.toOuterTipDatum P c x - τ) / lam c ≤
+        kappaComb * (CΨ / c) / lam c := by
       apply div_le_div_of_nonneg_right _ hla.le
       exact mul_le_mul_of_nonneg_left (le_trans (le_abs_self _) hsh) hκ.le
     have h3 : kappaComb * (CΨ / c) / lam c ≤ 1 / 2 := by
@@ -186,16 +206,16 @@ theorem ak_point (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) (
     linarith only [h1, h2, h3]
   have hvu12 : 1 / 2 ≤ vu := by linarith only [hv1, hvv]
   have hvu0 : 0 < vu := by linarith only [hvu12]
-  -- the density identity
-  have hdens := window_density_unshifted P hc hx
-  have hp : windowCardyDensity c x * combAmp (delta P c) x =
-      Ggeo P c x * (kappaComb * τ' / lam c) / (2 * π * (vu * Real.sqrt vu)) := by
+  have hdens := window_density_unshiftedOf_GgeoOf D T P hc hx
+  have hp : windowCardyDensityOf D c x * combAmpOf D.toOuterStripDatum (delta P c) x =
+      UpperE10.GgeoOf D.toOuterTipDatum T P c x * (kappaComb * τ' / lam c) / (2 * π * (vu * Real.sqrt vu)) := by
     rw [hdens, hτ'def]
     have : kappaComb * (langerTau x / lam c) = vu := by rw [hvudef, hτdef]; ring
     rw [this, rpow_three_halves' hvu0.le]
-  have hpos : 0 ≤ windowCardyDensity c x * combAmp (delta P c) x :=
-    mul_nonneg (UpperA5GxAlg.cd_nonneg hc (xiStar_pos.trans hx)) (UpperDesign.combAmp_pos hx).le
-  have hGg0 : 0 ≤ Ggeo P c x := by
+  have hpos : 0 ≤ windowCardyDensityOf D c x * combAmpOf D.toOuterStripDatum (delta P c) x :=
+    mul_nonneg (UpperA5GxAlg.cdOf_nonneg D hc (xiStar_pos.trans hx))
+      (combAmpOf_pos D hδ0 (by linarith only [hδ1]) hx).le
+  have hGg0 : 0 ≤ UpperE10.GgeoOf D.toOuterTipDatum T P c x := by
     rw [hp] at hpos
     have hden : 0 < 2 * π * (vu * Real.sqrt vu) := by positivity
     have hnum := (div_nonneg_iff.mp hpos)
@@ -209,17 +229,56 @@ theorem ak_point (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) (
     rw [h1, div_le_iff₀ hvu0]
     have : 0 ≤ |airyZero 1| := abs_nonneg _
     nlinarith only [this, hvu12]
-  have hGg := ggeo_le P hc hx hMw hZ
+  have hGg := ggeoOf_le D.toOuterTipDatum T P hc hx hMw hZ
   have hR0 : 0 ≤ Rdel (delta P c) x := (UpperE1.Rdel_facts (δ := delta P c) hx hδ0 hδ1).1.le
   have hxs : x - xiStar ≤ 5 / 4 * τ := by
     have := langerTau_ge_lin hx.le
     linarith only [this]
-  have hfin := ak_abstract (κ := kappaComb) (la := lam c) (τ := τ) (τ' := τ') (t1 := t1) (v := kappaComb * sigmaHat P c x)
-    (vu := vu) (v' := kappaComb * deriv (sigmaHat P c) x) (Gg := Ggeo P c x) (Gs := Mw * Real.exp (2 * |airyZero 1|))
-    (R := Rdel (delta P c) x) (KR := KR) (xs := x - xiStar) (p := windowCardyDensity c x * combAmp (delta P c) x)
+  have hfin := ak_abstract (κ := kappaComb) (la := lam c) (τ := τ) (τ' := τ') (t1 := t1)
+    (v := kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x) (vu := vu)
+    (v' := kappaComb * deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P c) x)
+    (Gg := UpperE10.GgeoOf D.toOuterTipDatum T P c x) (Gs := Mw * Real.exp (2 * |airyZero 1|))
+    (R := Rdel (delta P c) x) (KR := KR) (xs := x - xiStar)
+    (p := windowCardyDensityOf D c x * combAmpOf D.toOuterStripDatum (delta P c) x)
     hκ hla hτ hτt (by rw [hdsig]; ring) rfl hv1 hvv hGg0 hGg hRd hxs hKR hτ'0.le hp
   rw [← mul_assoc]
   exact hfin
+
+/-- **The size input at a chart point.**  `a k <= C_k λ v^{-1/2} v'` with `C_k = 5 √2 M_w e^{2|a_1|} K_R/(4 π κ)`. -/
+theorem ak_point (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) (hδ0 : 0 < delta P c)
+    (hδ1 : delta P c ≤ 1 / 4) {Mw CΨ M t1 ψ' KR : ℝ} (hKR : 0 ≤ KR)
+    (hRd : Rdel (delta P c) x ≤ KR * (x - xiStar)) (hMw : |windowCombWeight P c x| ≤ Mw)
+    (ht1d : HasDerivAt (tauHat P c) t1 x) (hsh : |tauHat P c x - langerTau x| ≤ CΨ / c)
+    (ht1e : t1 = deriv langerTau x * (1 + c⁻¹ * ψ')) (hψ : |ψ'| ≤ M) (hM : M ≤ c / 2)
+    (hCΨ : kappaComb * CΨ ≤ c * lam c / 2) (hv1 : 1 ≤ kappaComb * sigmaHat P c x) :
+    windowCardyDensity c x * (combAmp (delta P c) x * Rdel (delta P c) x) ≤
+      (5 * Real.sqrt 2 * (Mw * Real.exp (2 * |airyZero 1|)) * KR / (4 * π * kappaComb)) * lam c *
+        (Real.sqrt (kappaComb * sigmaHat P c x))⁻¹ * (kappaComb * deriv (sigmaHat P c) x) := by
+  have heqτ : UpperE1.tauHatOf virasoroOuterTipDatum P c =ᶠ[nhds x] tauHat P c := by
+    filter_upwards [Ioi_mem_nhds hx] with y hy
+    exact UpperE1.tauHatOf_virasoro P c (le_of_lt hy)
+  have heqσ : UpperE1.sigmaHatOf virasoroOuterTipDatum P c =ᶠ[nhds x] sigmaHat P c := by
+    filter_upwards [Ioi_mem_nhds hx] with y hy
+    exact UpperE1.sigmaHatOf_virasoro P c (le_of_lt hy)
+  have h := ak_pointOf virasoroUpperDatum UpperE10.virasoroTipThermalDatum P hc hx hδ0 hδ1 hKR hRd
+    (by
+      change |windowCombWeightOf virasoroOuterTipDatum UpperE10.virasoroTipThermalDatum P c x| ≤ Mw
+      rw [windowCombWeightOf_eq_virasoro_slit virasoroOuterTipDatum UpperE10.virasoroTipThermalDatum P c hx.le]
+      exact hMw)
+    (ht1d.congr_of_eventuallyEq heqτ)
+    (by rw [virasoroUpperDatum_toOuterTipDatum, UpperE1.tauHatOf_virasoro P c hx.le]; exact hsh)
+    ht1e hψ hM hCΨ
+    (by rw [virasoroUpperDatum_toOuterTipDatum, UpperE1.sigmaHatOf_virasoro P c hx.le]; exact hv1)
+  rwa [windowCardyDensityOf_virasoro, virasoroUpperDatum_toOuterStripDatum, combAmpOf_virasoro,
+    virasoroUpperDatum_toOuterTipDatum, UpperE1.sigmaHatOf_virasoro P c hx.le, heqσ.deriv_eq] at h
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxSize.ggeoOf_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ggeoOf_le
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxSize.ak_pointOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ak_pointOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxSize.ak_point' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

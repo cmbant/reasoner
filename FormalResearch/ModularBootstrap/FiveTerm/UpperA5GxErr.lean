@@ -17,7 +17,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxErr
 
-open UpperDesign UpperA5WindowDensity UpperA5ModelJac UpperA5WindowJ32 UpperA5WindowPhysical UpperA5WindowCardy
+open UpperDesign OuterStrip UpperA5WindowDensity UpperA5ModelJac UpperA5WindowJ32 UpperA5WindowPhysical UpperA5WindowCardy
   UpperA5GxAlg UpperA5GxCalc FormalResearch.Special
 
 /-- The scalar part of the pointwise dominator: `Θ (ε₁ + ρ (1 + ε₁)) <= Λ L³ ℓ` with `L = c^{-1/3}`, `ℓ = log c >= 1`. -/
@@ -146,34 +146,39 @@ theorem one_sub_exp_le {y : ℝ} (hy : 0 ≤ y) : 0 ≤ 1 - Real.exp (-y) ∧ 1 
   · have := Real.add_one_le_exp (-y)
     linarith only [this]
 
-/-- **`∫ (G_x - T)` over the chart window.**  `v = κ σ̂`; all pointwise inputs are hypotheses on `[x1, hi]` (supplied by the
-E4 band clause, `ETauReg`, `ECsubReg`, `window_cardy_c1`, the Cardy density size and the size input `a k <= C_k λ v^{-1/2} v'`). -/
-theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : ℝ → ℝ)
+/-- **General-weight `∫ (G_x^{(D)} - T^{(D)})` over the chart window** (`cts:upper-vac`,
+`ctu:upper-transfer`). `v = κ σ̂^{(D)}`; all pointwise inputs are hypotheses on `[x1, hi]`. -/
+theorem gx_T_integralOf (D : UpperDatum) (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : ℝ → ℝ)
     {Cb Cr A Ck Cs0 tm Tm Vb : ℝ} (hCb : 0 ≤ Cb) (hCr : 0 ≤ Cr) (hA : 0 ≤ A) (hCk : 0 ≤ Ck) (hCs0 : 0 ≤ Cs0)
     (htm : 0 < tm) (hTm : 0 ≤ Tm) (hVb : 0 ≤ Vb) (hx1 : xiStar < x1) (hxh : x1 ≤ hi)
     (hδ0 : 0 < delta P c) (hδ1 : delta P c ≤ 1 / 4)
-    (hσ : ∀ x ∈ Icc x1 hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x)
-    (hσm : ∀ x ∈ Icc x1 hi, 1 / (4 * lam c) ≤ deriv (sigmaHat P c) x)
-    (hσc : ContinuousOn (deriv (sigmaHat P c)) (Icc x1 hi))
-    (hv1 : ∀ x ∈ Icc x1 hi, 1 ≤ kappaComb * sigmaHat P c x)
-    (hV : kappaComb * sigmaHat P c hi ≤ Vb / lam c)
+    (hσ : ∀ x ∈ Icc x1 hi, HasDerivAt (UpperE1.sigmaHatOf D.toOuterTipDatum P c)
+      (deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P c) x) x)
+    (hσm : ∀ x ∈ Icc x1 hi, 1 / (4 * lam c) ≤ deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P c) x)
+    (hσc : ContinuousOn (deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P c)) (Icc x1 hi))
+    (hv1 : ∀ x ∈ Icc x1 hi, 1 ≤ kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x)
+    (hV : kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c hi ≤ Vb / lam c)
     (hεs : Cb * (c⁻¹ + c ^ (-(1 / 3) : ℝ)) ≤ 1)
-    (hcd : ∀ x ∈ Icc x1 hi, windowCardyDensity c x ≤ A * c ^ (-(1 / 3) : ℝ))
+    (hcd : ∀ x ∈ Icc x1 hi, windowCardyDensityOf D c x ≤ A * c ^ (-(1 / 3) : ℝ))
     (hτ : ∀ x ∈ Icc x1 hi, tm * (c ^ (-(2 / 3) : ℝ) * Real.log c) ≤ tauReg P c (aOfX x) ∧
       tauReg P c (aOfX x) ≤ Tm * (c ^ (-(2 / 3) : ℝ) * Real.log c))
     (hband : ∀ x ∈ Icc x1 hi,
       |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π *
-          (kappaComb * sigmaHat P c x) ^ (-(1 / 2) : ℝ)) - combAmp (delta P c) x * Rdel (delta P c) x| ≤
-        Cb * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹) *
-          (combAmp (delta P c) x * Rdel (delta P c) x))
-    (hr : ∀ x ∈ Icc x1 hi, |windowCardyRelative c x| ≤ Cr / c)
-    (hcs : ∀ x ∈ Icc x1 hi, |CsubUp x| ≤ Cs0)
-    (hak : ∀ x ∈ Icc x1 hi, windowCardyDensity c x * (combAmp (delta P c) x * Rdel (delta P c) x) ≤
-      Ck * lam c * (Real.sqrt (kappaComb * sigmaHat P c x))⁻¹ * (kappaComb * deriv (sigmaHat P c) x)) :
-    |∫ x in x1..hi, (Gx P c x - windowPhysicalWeight c x *
-        (Cpre x * c ^ (1 / 3 : ℝ) * Mker (kappaComb * sigmaHat P c x) (tauReg P c (aOfX x)) -
-          CsubUp x * c ^ (-(1 / 3) : ℝ) *
-            windowJ32Main (kappaComb * sigmaHat P c x) (tauReg P c (aOfX x))))| ≤
+          (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x) ^ (-(1 / 2) : ℝ)) -
+          combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x| ≤
+        Cb * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x)⁻¹) *
+          (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x))
+    (hr : ∀ x ∈ Icc x1 hi, |windowCardyRelativeOf D c x| ≤ Cr / c)
+    (hcs : ∀ x ∈ Icc x1 hi, |D.CsubUp x| ≤ Cs0)
+    (hak : ∀ x ∈ Icc x1 hi, windowCardyDensityOf D c x *
+        (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x) ≤
+      Ck * lam c * (Real.sqrt (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x))⁻¹ *
+        (kappaComb * deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P c) x)) :
+    |∫ x in x1..hi, (GxOf D P c x - windowPhysicalWeightOf D c x *
+        (Cpre x * c ^ (1 / 3 : ℝ) *
+            Mker (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x) (tauReg P c (aOfX x)) -
+          D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
+            windowJ32Main (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x) (tauReg P c (aOfX x))))| ≤
       (2 * (Cb + Cb * (2 ^ (2 / 3 : ℝ) * Tm) + 2 * Cr) * Ck * Real.sqrt (Vb * kTip ^ (-(2 / 3) : ℝ)) +
         8 * A * Cr * Cs0 * Real.sqrt (2 ^ (2 / 3 : ℝ)) * kTip ^ (-(2 / 3) : ℝ) /
           (kappaComb * (2 ^ (2 / 3 : ℝ) * tm * Real.sqrt (2 ^ (2 / 3 : ℝ) * tm)))) *
@@ -207,9 +212,8 @@ theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : 
   set γ : ℝ := A * Cr * Cs0 * Real.sqrt β * L ^ 5 / m with hγdef
   have hα : 0 ≤ α := by positivity
   have hγ : 0 ≤ γ := by positivity
-  -- the dominator
-  set v : ℝ → ℝ := fun x => kappaComb * sigmaHat P c x with hvdef
-  set v' : ℝ → ℝ := fun x => kappaComb * deriv (sigmaHat P c) x with hv'def
+  set v : ℝ → ℝ := fun x => kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x with hvdef
+  set v' : ℝ → ℝ := fun x => kappaComb * deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P c) x with hv'def
   set G : ℝ → ℝ := fun w => α * invSqrtC w + γ * sqrtExpC b w with hGdef
   have hGc : Continuous G := (continuous_const.mul invSqrtC_continuous).add
     (continuous_const.mul (sqrtExpC_continuous b))
@@ -224,9 +228,9 @@ theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : 
     have e : m = kappaComb * (1 / (4 * lam c)) := by rw [hmdef]; field_simp
     rw [e]
     exact mul_le_mul_of_nonneg_left (hσm x hx) hκ.le
-  have hpt : ∀ x ∈ Icc x1 hi, ‖Gx P c x - windowPhysicalWeight c x *
+  have hpt : ∀ x ∈ Icc x1 hi, ‖GxOf D P c x - windowPhysicalWeightOf D c x *
         (Cpre x * c ^ (1 / 3 : ℝ) * Mker (v x) (tauReg P c (aOfX x)) -
-          CsubUp x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (v x) (tauReg P c (aOfX x)))‖ ≤ G (v x) * v' x := by
+          D.CsubUp x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (v x) (tauReg P c (aOfX x)))‖ ≤ G (v x) * v' x := by
     intro x hx
     have hxξ : xiStar < x := lt_of_lt_of_le hx1 hx.1
     have hvx : 1 ≤ v x := hv1 x hx
@@ -243,28 +247,28 @@ theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : 
         rw [hL3]; exact mul_le_mul_of_nonneg_left (by linarith only [this]) hCb
       exact h2.trans hεs
     have hband' : |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π *
-          (kappaComb * sigmaHat P c x) ^ (-(1 / 2) : ℝ)) - combAmp (delta P c) x * Rdel (delta P c) x| ≤
-        (Cb * (L ^ 3 + L * (v x)⁻¹)) * (combAmp (delta P c) x * Rdel (delta P c) x) := by
+          (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x) ^ (-(1 / 2) : ℝ)) -
+          combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x| ≤
+        (Cb * (L ^ 3 + L * (v x)⁻¹)) * (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x) := by
       have := hband x hx
       rwa [hL3] at this
     have hρ : 0 ≤ Cr * L ^ 3 := by positivity
-    have hr' : |windowCardyRelative c x| ≤ Cr * L ^ 3 := by
+    have hr' : |windowCardyRelativeOf D c x| ≤ Cr * L ^ 3 := by
       have := hr x hx
       rwa [div_eq_mul_inv, hL3] at this
-    have h1 := gx_sub_T P hc0 hxξ hv0 hδ0 hδ1 hτ0 Cpre hρ hband' hr'
+    have h1 := gx_sub_TOf D P hc0 hxξ hv0 hδ0 hδ1 hτ0 Cpre hρ hband' hr'
     rw [Real.norm_eq_abs]
     refine h1.trans ?_
-    set K0 : ℝ := windowCardyDensity c x * (combAmp (delta P c) x * Rdel (delta P c) x) with hK0
+    set K0 : ℝ := windowCardyDensityOf D c x * (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x) with hK0
     set τx : ℝ := tauReg P c (aOfX x) with hτx
     have hK0n : 0 ≤ K0 := by
-      have := cd_nonneg hc0 (xiStar_pos.trans hxξ)
-      have h2 := (combAmp_pos (δ := delta P c) hxξ).le
+      have := cdOf_nonneg D hc0 (xiStar_pos.trans hxξ)
+      have h2 := (combAmpOf_pos D hδ0 (by linarith only [hδ1]) hxξ).le
       have h3 := (UpperE1.Rdel_facts (δ := delta P c) hxξ hδ0 hδ1).1.le
       positivity
     obtain ⟨hΘ0, hΘ1, hΘy⟩ := one_sub_exp_le (y := β * τx * v x) (by positivity)
     have hθ := theta_factor (Θ := 1 - Real.exp (-(β * τx * v x))) hΘ1 hv0 hL.le hℓ hCb hCr
       (by rw [← hL2]; exact hτu) hΘy hεx
-    -- part 1
     have hp1 : K0 * (1 - Real.exp (-(β * τx * v x))) * (Cb * (L ^ 3 + L * (v x)⁻¹) +
         Cr * L ^ 3 * (1 + Cb * (L ^ 3 + L * (v x)⁻¹))) ≤ α * invSqrtC (v x) * v' x := by
       have e : K0 * (1 - Real.exp (-(β * τx * v x))) * (Cb * (L ^ 3 + L * (v x)⁻¹) +
@@ -281,7 +285,6 @@ theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : 
         _ ≤ (Ck * lam c * (Real.sqrt (v x))⁻¹ * v' x) * (Λ * (L ^ 3 * ℓ)) :=
             mul_le_mul_of_nonneg_right hak' (by positivity)
         _ = α * invSqrtC (v x) * v' x := by rw [hinv, hαdef]; ring
-    -- part 2
     have hb' : b ≤ β * τx := by
       have h2 := hτl
       rw [hL2] at h2
@@ -290,15 +293,15 @@ theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : 
       calc β * tm * (L ^ 2 * ℓ) = β * (tm * (L ^ 2 * ℓ)) := by ring
         _ ≤ β * τx := mul_le_mul_of_nonneg_left this hβ.le
     have hJ := windowJ32Main_le (v := v x) (τ := τx) hv0 hb'
-    have hQ : |CsubUp x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (v x) τx| ≤
+    have hQ : |D.CsubUp x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (v x) τx| ≤
         Cs0 * L * (Real.sqrt β * (Real.sqrt (v x) * Real.exp (-(b * v x)))) := by
       rw [abs_mul, abs_mul, ← hLdef, abs_of_pos hL]
       exact mul_le_mul (mul_le_mul_of_nonneg_right (hcs x hx) hL.le) hJ (abs_nonneg _) (by positivity)
     have hcdx := hcd x hx
-    have hcd0 := cd_nonneg hc0 (xiStar_pos.trans hxξ)
-    have hp2 : windowCardyDensity c x * (Cr * L ^ 3) * |CsubUp x * c ^ (-(1 / 3) : ℝ) *
+    have hcd0 := cdOf_nonneg D hc0 (xiStar_pos.trans hxξ)
+    have hp2 : windowCardyDensityOf D c x * (Cr * L ^ 3) * |D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
         windowJ32Main (v x) τx| ≤ γ * sqrtExpC b (v x) * v' x := by
-      have h2 : windowCardyDensity c x * (Cr * L ^ 3) * |CsubUp x * c ^ (-(1 / 3) : ℝ) *
+      have h2 : windowCardyDensityOf D c x * (Cr * L ^ 3) * |D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
           windowJ32Main (v x) τx| ≤ (A * L) * (Cr * L ^ 3) *
             (Cs0 * L * (Real.sqrt β * (Real.sqrt (v x) * Real.exp (-(b * v x))))) := by
         refine mul_le_mul (mul_le_mul_of_nonneg_right hcdx hρ) hQ (abs_nonneg _) (by positivity)
@@ -349,12 +352,12 @@ theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : 
   have hfin := arith_final (L := L) (ℓ := ℓ) (k0 := k0) (Λ := Λ) (Ck := Ck) (A := A) (Cr := Cr) (Cs0 := Cs0) (β := β)
     (tm := tm) (κ := kappaComb) (Vb := Vb) (vhi := v hi) hL hℓ hk0 hΛ hCk hA hCr hCs0 hβ htm hκ hVb
     (by rw [← hlam]; exact hV)
-  calc |∫ x in x1..hi, (Gx P c x - windowPhysicalWeight c x *
+  calc |∫ x in x1..hi, (GxOf D P c x - windowPhysicalWeightOf D c x *
         (Cpre x * c ^ (1 / 3 : ℝ) * Mker (v x) (tauReg P c (aOfX x)) -
-          CsubUp x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (v x) (tauReg P c (aOfX x))))|
-      = ‖∫ x in x1..hi, (Gx P c x - windowPhysicalWeight c x *
+          D.CsubUp x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (v x) (tauReg P c (aOfX x))))|
+      = ‖∫ x in x1..hi, (GxOf D P c x - windowPhysicalWeightOf D c x *
         (Cpre x * c ^ (1 / 3 : ℝ) * Mker (v x) (tauReg P c (aOfX x)) -
-          CsubUp x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (v x) (tauReg P c (aOfX x))))‖ := (Real.norm_eq_abs _).symm
+          D.CsubUp x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (v x) (tauReg P c (aOfX x))))‖ := (Real.norm_eq_abs _).symm
     _ ≤ ∫ x in x1..hi, G (v x) * v' x :=
         intervalIntegral.norm_integral_le_of_norm_le hxh
           (Filter.Eventually.of_forall fun t ht => hpt t ⟨ht.1.le, ht.2⟩) hint
@@ -365,3 +368,89 @@ theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : 
     _ ≤ _ := by
         rw [hL4, hαdef, hγdef, hbdef, hmdef, hlam]
         exact hfin
+
+/-- **`∫ (G_x - T)` over the chart window.**  `v = κ σ̂`; all pointwise inputs are hypotheses on `[x1, hi]` (supplied by the
+E4 band clause, `ETauReg`, `ECsubReg`, `window_cardy_c1`, the Cardy density size and the size input `a k <= C_k λ v^{-1/2} v'`). -/
+theorem gx_T_integral (P : CutoffParams) {c x1 hi : ℝ} (hc : 3 ≤ c) (Cpre : ℝ → ℝ)
+    {Cb Cr A Ck Cs0 tm Tm Vb : ℝ} (hCb : 0 ≤ Cb) (hCr : 0 ≤ Cr) (hA : 0 ≤ A) (hCk : 0 ≤ Ck) (hCs0 : 0 ≤ Cs0)
+    (htm : 0 < tm) (hTm : 0 ≤ Tm) (hVb : 0 ≤ Vb) (hx1 : xiStar < x1) (hxh : x1 ≤ hi)
+    (hδ0 : 0 < delta P c) (hδ1 : delta P c ≤ 1 / 4)
+    (hσ : ∀ x ∈ Icc x1 hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x)
+    (hσm : ∀ x ∈ Icc x1 hi, 1 / (4 * lam c) ≤ deriv (sigmaHat P c) x)
+    (hσc : ContinuousOn (deriv (sigmaHat P c)) (Icc x1 hi))
+    (hv1 : ∀ x ∈ Icc x1 hi, 1 ≤ kappaComb * sigmaHat P c x)
+    (hV : kappaComb * sigmaHat P c hi ≤ Vb / lam c)
+    (hεs : Cb * (c⁻¹ + c ^ (-(1 / 3) : ℝ)) ≤ 1)
+    (hcd : ∀ x ∈ Icc x1 hi, windowCardyDensity c x ≤ A * c ^ (-(1 / 3) : ℝ))
+    (hτ : ∀ x ∈ Icc x1 hi, tm * (c ^ (-(2 / 3) : ℝ) * Real.log c) ≤ tauReg P c (aOfX x) ∧
+      tauReg P c (aOfX x) ≤ Tm * (c ^ (-(2 / 3) : ℝ) * Real.log c))
+    (hband : ∀ x ∈ Icc x1 hi,
+      |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π *
+          (kappaComb * sigmaHat P c x) ^ (-(1 / 2) : ℝ)) - combAmp (delta P c) x * Rdel (delta P c) x| ≤
+        Cb * (c⁻¹ + c ^ (-(1 / 3) : ℝ) * (kappaComb * sigmaHat P c x)⁻¹) *
+          (combAmp (delta P c) x * Rdel (delta P c) x))
+    (hr : ∀ x ∈ Icc x1 hi, |windowCardyRelative c x| ≤ Cr / c)
+    (hcs : ∀ x ∈ Icc x1 hi, |CsubUp x| ≤ Cs0)
+    (hak : ∀ x ∈ Icc x1 hi, windowCardyDensity c x * (combAmp (delta P c) x * Rdel (delta P c) x) ≤
+      Ck * lam c * (Real.sqrt (kappaComb * sigmaHat P c x))⁻¹ * (kappaComb * deriv (sigmaHat P c) x)) :
+    |∫ x in x1..hi, (Gx P c x - windowPhysicalWeight c x *
+        (Cpre x * c ^ (1 / 3 : ℝ) * Mker (kappaComb * sigmaHat P c x) (tauReg P c (aOfX x)) -
+          CsubUp x * c ^ (-(1 / 3) : ℝ) *
+            windowJ32Main (kappaComb * sigmaHat P c x) (tauReg P c (aOfX x))))| ≤
+      (2 * (Cb + Cb * (2 ^ (2 / 3 : ℝ) * Tm) + 2 * Cr) * Ck * Real.sqrt (Vb * kTip ^ (-(2 / 3) : ℝ)) +
+        8 * A * Cr * Cs0 * Real.sqrt (2 ^ (2 / 3 : ℝ)) * kTip ^ (-(2 / 3) : ℝ) /
+          (kappaComb * (2 ^ (2 / 3 : ℝ) * tm * Real.sqrt (2 ^ (2 / 3 : ℝ) * tm)))) *
+        (c ^ (-(4 / 3) : ℝ) * Real.log c) := by
+  have heq : ∀ x ∈ Icc x1 hi,
+      UpperE1.sigmaHatOf virasoroOuterTipDatum P c =ᶠ[nhds x] sigmaHat P c := fun x hx => by
+    filter_upwards [Ioi_mem_nhds (lt_of_lt_of_le hx1 hx.1)] with y hy
+    exact UpperE1.sigmaHatOf_virasoro P c (le_of_lt hy)
+  have hdeq : ∀ x ∈ Icc x1 hi,
+      deriv (UpperE1.sigmaHatOf virasoroOuterTipDatum P c) x = deriv (sigmaHat P c) x := fun x hx =>
+    (heq x hx).deriv_eq
+  have hseq : ∀ x ∈ Icc x1 hi,
+      UpperE1.sigmaHatOf virasoroOuterTipDatum P c x = sigmaHat P c x := fun x hx =>
+    UpperE1.sigmaHatOf_virasoro P c (lt_of_lt_of_le hx1 hx.1).le
+  have hres := gx_T_integralOf virasoroUpperDatum P hc Cpre hCb hCr hA hCk hCs0 htm hTm hVb hx1 hxh hδ0 hδ1
+    (fun x hx => by rw [virasoroUpperDatum_toOuterTipDatum, hdeq x hx]; exact (hσ x hx).congr_of_eventuallyEq (heq x hx))
+    (fun x hx => by rw [virasoroUpperDatum_toOuterTipDatum, hdeq x hx]; exact hσm x hx)
+    (hσc.congr fun x hx => by rw [virasoroUpperDatum_toOuterTipDatum, hdeq x hx])
+    (fun x hx => by rw [virasoroUpperDatum_toOuterTipDatum, hseq x hx]; exact hv1 x hx)
+    (by rw [virasoroUpperDatum_toOuterTipDatum, hseq hi ⟨hxh, le_rfl⟩]; exact hV)
+    hεs
+    (fun x hx => by rw [windowCardyDensityOf_virasoro]; exact hcd x hx)
+    hτ
+    (fun x hx => by
+      rw [virasoroUpperDatum_toOuterStripDatum, combAmpOf_virasoro,
+        virasoroUpperDatum_toOuterTipDatum, hseq x hx]
+      exact hband x hx)
+    (fun x hx => by rw [windowCardyRelativeOf_virasoro]; exact hr x hx)
+    hcs
+    (fun x hx => by
+      rw [windowCardyDensityOf_virasoro, virasoroUpperDatum_toOuterStripDatum, combAmpOf_virasoro,
+        virasoroUpperDatum_toOuterTipDatum, hseq x hx, hdeq x hx]
+      exact hak x hx)
+  have hint : ∫ x in x1..hi, (GxOf virasoroUpperDatum P c x - windowPhysicalWeightOf virasoroUpperDatum c x *
+        (Cpre x * c ^ (1 / 3 : ℝ) *
+            Mker (kappaComb * UpperE1.sigmaHatOf virasoroUpperDatum.toOuterTipDatum P c x) (tauReg P c (aOfX x)) -
+          virasoroUpperDatum.CsubUp x * c ^ (-(1 / 3) : ℝ) *
+            windowJ32Main (kappaComb * UpperE1.sigmaHatOf virasoroUpperDatum.toOuterTipDatum P c x) (tauReg P c (aOfX x)))) =
+      ∫ x in x1..hi, (Gx P c x - windowPhysicalWeight c x *
+        (Cpre x * c ^ (1 / 3 : ℝ) * Mker (kappaComb * sigmaHat P c x) (tauReg P c (aOfX x)) -
+          CsubUp x * c ^ (-(1 / 3) : ℝ) *
+            windowJ32Main (kappaComb * sigmaHat P c x) (tauReg P c (aOfX x)))) := by
+    refine intervalIntegral.integral_congr fun x hx => ?_
+    rw [uIcc_of_le hxh] at hx
+    rw [GxOf_virasoro P c (lt_of_lt_of_le hx1 hx.1).le, windowPhysicalWeightOf_virasoro,
+      virasoroUpperDatum_toOuterTipDatum, hseq x hx, virasoroUpperDatum_CsubUp]
+  rwa [hint] at hres
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxErr.gx_T_integralOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gx_T_integralOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxErr.gx_T_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gx_T_integral
+
+end FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxErr

@@ -261,24 +261,24 @@ theorem int_Bl_right {C L q : ℝ} (hC : 0 < C) (hq : 0 ≤ q) :
   have c1 : 0 ≤ C * L ^ 2 := by positivity
   nlinarith only [mul_le_mul_of_nonneg_left i1 c1]
 
-open UpperDesign in
-/-- **The `E4` remainder integrates to `O(c^{-4/3} log c)`** (pointwise clauses of `E4` for `Ẽ` on both sides of `v = -1`, the Cardy size `|pw| <= A_pw c^{-1/3}`,
-the lower damping bound, and the chart `v = κ σ̂` with `v' >= κ/(4λ)`; `v(hi) <= V_b/λ` and `v(lo) >= -V_b/λ`). -/
-theorem etilde_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi)
+open UpperDesign OuterStrip in
+/-- **The `E4` remainder integrates to `O(c^{-4/3} log c)`** for any chart function `σ : ℝ → ℝ`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem etilde_integral_gen (σ : ℝ → ℝ) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi)
     (pw Et τ : ℝ → ℝ) {C Apw tm Vb : ℝ} (hC : 0 < C) (hApw : 0 ≤ Apw) (htm : 0 < tm) (hVb : 0 ≤ Vb)
-    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x)
-    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv (sigmaHat P c) x)
-    (hσc : ContinuousOn (deriv (sigmaHat P c)) (Icc lo hi))
-    (hva : kappaComb * sigmaHat P c lo ≤ -1) (hvaV : -(Vb / lam c) ≤ kappaComb * sigmaHat P c lo)
-    (hvb : 1 ≤ kappaComb * sigmaHat P c hi) (hvbV : kappaComb * sigmaHat P c hi ≤ Vb / lam c)
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt σ (deriv σ x) x)
+    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv σ x)
+    (hσc : ContinuousOn (deriv σ) (Icc lo hi))
+    (hva : kappaComb * σ lo ≤ -1) (hvaV : -(Vb / lam c) ≤ kappaComb * σ lo)
+    (hvb : 1 ≤ kappaComb * σ hi) (hvbV : kappaComb * σ hi ≤ Vb / lam c)
     (hpw : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * c ^ (-(1 / 3) : ℝ))
     (hτ : ∀ x ∈ Icc lo hi, tm * (c ^ (-(2 / 3) : ℝ) * Real.log c) ≤ τ x)
-    (hE1 : ∀ x ∈ Icc lo hi, -1 < kappaComb * sigmaHat P c x →
-      |Et x| ≤ C * (c ^ (-(2 / 3) : ℝ) * (1 + max (kappaComb * sigmaHat P c x) 0) ^ (-(1 / 2) : ℝ) + c⁻¹ +
-        c ^ (-(4 / 3) : ℝ) * Real.log c * (1 + max (kappaComb * sigmaHat P c x) 0) ^ (1 / 2 : ℝ) *
-          Real.exp (-(2 ^ (2 / 3 : ℝ) * τ x * max (kappaComb * sigmaHat P c x) 0))))
-    (hE2 : ∀ x ∈ Icc lo hi, kappaComb * sigmaHat P c x ≤ -1 →
-      |Et x| ≤ C * (c ^ (-(2 / 3) : ℝ) * Real.exp (-(|kappaComb * sigmaHat P c x| ^ (3 / 2 : ℝ) / C)) +
+    (hE1 : ∀ x ∈ Icc lo hi, -1 < kappaComb * σ x →
+      |Et x| ≤ C * (c ^ (-(2 / 3) : ℝ) * (1 + max (kappaComb * σ x) 0) ^ (-(1 / 2) : ℝ) + c⁻¹ +
+        c ^ (-(4 / 3) : ℝ) * Real.log c * (1 + max (kappaComb * σ x) 0) ^ (1 / 2 : ℝ) *
+          Real.exp (-(2 ^ (2 / 3 : ℝ) * τ x * max (kappaComb * σ x) 0))))
+    (hE2 : ∀ x ∈ Icc lo hi, kappaComb * σ x ≤ -1 →
+      |Et x| ≤ C * (c ^ (-(2 / 3) : ℝ) * Real.exp (-(|kappaComb * σ x| ^ (3 / 2 : ℝ) / C)) +
         c ^ (-(3 / 2) : ℝ))) :
     |∫ x in lo..hi, pw x * Et x| ≤
       (4 * Apw * kTip ^ (-(2 / 3) : ℝ) / kappaComb) * C *
@@ -313,8 +313,8 @@ theorem etilde_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh :
   have hb0 : 0 < b0 := by positivity
   set Ab : ℝ := Apw * L / m with hAbdef
   have hAb : 0 ≤ Ab := by positivity
-  set v : ℝ → ℝ := fun x => kappaComb * sigmaHat P c x with hvdef
-  set v' : ℝ → ℝ := fun x => kappaComb * deriv (sigmaHat P c) x with hv'def
+  set v : ℝ → ℝ := fun x => kappaComb * σ x with hvdef
+  set v' : ℝ → ℝ := fun x => kappaComb * deriv σ x with hv'def
   have hvd : ∀ x ∈ Icc lo hi, HasDerivAt v (v' x) x := fun x hx => (hσ x hx).const_mul kappaComb
   have hv'c : ContinuousOn v' (Icc lo hi) := continuousOn_const.mul hσc
   have hvm : ∀ x ∈ Icc lo hi, m ≤ v' x := by
@@ -324,7 +324,6 @@ theorem etilde_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh :
     exact mul_le_mul_of_nonneg_left (hσm x hx) hκ.le
   have hvcont : ContinuousOn v (Icc lo hi) := fun x hx => (hvd x hx).continuousAt.continuousWithinAt
   have hsm := chart_mono (lo := lo) (hi := hi) hm hvd hvm
-  -- the split point `v x0 = -1`
   have hlo_mem : lo ∈ Icc lo hi := ⟨le_rfl, hlh⟩
   have hhi_mem : hi ∈ Icc lo hi := ⟨hlh, le_rfl⟩
   obtain ⟨x0, hx0, hvx0⟩ := intermediate_value_Icc hlh hvcont (show (-1 : ℝ) ∈ Icc (v lo) (v hi) from
@@ -382,14 +381,12 @@ theorem etilde_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh :
     unfold Bl; ring
   have hBm0 := Bm_nonneg (C := C) (L := L) (ℓ := ℓ) (b0 := b0) hC.le hL.le (by linarith only [hℓ])
   have hBl0 := Bl_nonneg (C := C) (L := L) hC.le hL.le
-  -- segment 1
   have hs1 := dom_integral (lo := lo) (hi := x0) hx0.1 (v := v) (v' := v')
     (fun x hx => hvd x ⟨hx.1, hx.2.trans hx0.2⟩) (hv'c.mono (Icc_subset_Icc le_rfl hx0.2))
     (G := fun w => Ab * Bl C L w) (continuous_const.mul (Bl_continuous C L)) (fun x => pw x * Et x)
     (fun x hx => by
       have hxm : x ∈ Icc lo hi := ⟨hx.1, hx.2.trans hx0.2⟩
       exact hpt x hxm (Bl C L (v x)) (hBl0 _) (hpl x hxm (hmono1 x hx)))
-  -- segment 2
   have hs2 := dom_integral (lo := x0) (hi := hi) hx0.2 (v := v) (v' := v')
     (fun x hx => hvd x ⟨hx0.1.trans hx.1, hx.2⟩) (hv'c.mono (Icc_subset_Icc hx0.1 le_rfl))
     (G := fun w => Ab * (Bl C L w + Bm C L ℓ b0 w)) (continuous_const.mul ((Bl_continuous C L).add (Bm_continuous C L ℓ b0)))
@@ -427,6 +424,64 @@ theorem etilde_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh :
   refine (norm_add_le _ _).trans (hsum.trans (le_of_eq ?_))
   rw [hAbdef, hmdef, hlam]
   field_simp
+
+open UpperDesign OuterStrip in
+/-- **General-weight `E4Of` remainder integrates to `O(c^{-4/3} log c)`** over `D : OuterTipDatum`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem etilde_integralOf (D : OuterTipDatum) (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi)
+    (pw Et τ : ℝ → ℝ) {C Apw tm Vb : ℝ} (hC : 0 < C) (hApw : 0 ≤ Apw) (htm : 0 < tm) (hVb : 0 ≤ Vb)
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (UpperE1.sigmaHatOf D P c) (deriv (UpperE1.sigmaHatOf D P c) x) x)
+    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv (UpperE1.sigmaHatOf D P c) x)
+    (hσc : ContinuousOn (deriv (UpperE1.sigmaHatOf D P c)) (Icc lo hi))
+    (hva : kappaComb * UpperE1.sigmaHatOf D P c lo ≤ -1) (hvaV : -(Vb / lam c) ≤ kappaComb * UpperE1.sigmaHatOf D P c lo)
+    (hvb : 1 ≤ kappaComb * UpperE1.sigmaHatOf D P c hi) (hvbV : kappaComb * UpperE1.sigmaHatOf D P c hi ≤ Vb / lam c)
+    (hpw : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * c ^ (-(1 / 3) : ℝ))
+    (hτ : ∀ x ∈ Icc lo hi, tm * (c ^ (-(2 / 3) : ℝ) * Real.log c) ≤ τ x)
+    (hE1 : ∀ x ∈ Icc lo hi, -1 < kappaComb * UpperE1.sigmaHatOf D P c x →
+      |Et x| ≤ C * (c ^ (-(2 / 3) : ℝ) * (1 + max (kappaComb * UpperE1.sigmaHatOf D P c x) 0) ^ (-(1 / 2) : ℝ) + c⁻¹ +
+        c ^ (-(4 / 3) : ℝ) * Real.log c * (1 + max (kappaComb * UpperE1.sigmaHatOf D P c x) 0) ^ (1 / 2 : ℝ) *
+          Real.exp (-(2 ^ (2 / 3 : ℝ) * τ x * max (kappaComb * UpperE1.sigmaHatOf D P c x) 0))))
+    (hE2 : ∀ x ∈ Icc lo hi, kappaComb * UpperE1.sigmaHatOf D P c x ≤ -1 →
+      |Et x| ≤ C * (c ^ (-(2 / 3) : ℝ) * Real.exp (-(|kappaComb * UpperE1.sigmaHatOf D P c x| ^ (3 / 2 : ℝ) / C)) +
+        c ^ (-(3 / 2) : ℝ))) :
+    |∫ x in lo..hi, pw x * Et x| ≤
+      (4 * Apw * kTip ^ (-(2 / 3) : ℝ) / kappaComb) * C *
+        (C + Vb / kTip ^ (-(2 / 3) : ℝ) + (1 + C) + 2 * (Vb / kTip ^ (-(2 / 3) : ℝ)) + 2 +
+          2 * Real.sqrt (Vb / kTip ^ (-(2 / 3) : ℝ)) + 2 * (Vb / kTip ^ (-(2 / 3) : ℝ)) + 1 +
+          1 / (2 ^ (2 / 3 : ℝ) * tm) + 2 / (2 ^ (2 / 3 : ℝ) * tm * Real.sqrt (2 ^ (2 / 3 : ℝ) * tm))) *
+        (c ^ (-(4 / 3) : ℝ) * Real.log c) :=
+  etilde_integral_gen (UpperE1.sigmaHatOf D P c) hc hlh pw Et τ hC hApw htm hVb hσ hσm hσc hva hvaV hvb hvbV hpw hτ hE1 hE2
+
+open UpperDesign in
+/-- **The `E4` remainder integrates to `O(c^{-4/3} log c)`** (pointwise clauses of `E4` for `Ẽ` on both sides of `v = -1`, the Cardy size `|pw| <= A_pw c^{-1/3}`,
+the lower damping bound, and the chart `v = κ σ̂` with `v' >= κ/(4λ)`; `v(hi) <= V_b/λ` and `v(lo) >= -V_b/λ`). -/
+theorem etilde_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi)
+    (pw Et τ : ℝ → ℝ) {C Apw tm Vb : ℝ} (hC : 0 < C) (hApw : 0 ≤ Apw) (htm : 0 < tm) (hVb : 0 ≤ Vb)
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x)
+    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv (sigmaHat P c) x)
+    (hσc : ContinuousOn (deriv (sigmaHat P c)) (Icc lo hi))
+    (hva : kappaComb * sigmaHat P c lo ≤ -1) (hvaV : -(Vb / lam c) ≤ kappaComb * sigmaHat P c lo)
+    (hvb : 1 ≤ kappaComb * sigmaHat P c hi) (hvbV : kappaComb * sigmaHat P c hi ≤ Vb / lam c)
+    (hpw : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * c ^ (-(1 / 3) : ℝ))
+    (hτ : ∀ x ∈ Icc lo hi, tm * (c ^ (-(2 / 3) : ℝ) * Real.log c) ≤ τ x)
+    (hE1 : ∀ x ∈ Icc lo hi, -1 < kappaComb * sigmaHat P c x →
+      |Et x| ≤ C * (c ^ (-(2 / 3) : ℝ) * (1 + max (kappaComb * sigmaHat P c x) 0) ^ (-(1 / 2) : ℝ) + c⁻¹ +
+        c ^ (-(4 / 3) : ℝ) * Real.log c * (1 + max (kappaComb * sigmaHat P c x) 0) ^ (1 / 2 : ℝ) *
+          Real.exp (-(2 ^ (2 / 3 : ℝ) * τ x * max (kappaComb * sigmaHat P c x) 0))))
+    (hE2 : ∀ x ∈ Icc lo hi, kappaComb * sigmaHat P c x ≤ -1 →
+      |Et x| ≤ C * (c ^ (-(2 / 3) : ℝ) * Real.exp (-(|kappaComb * sigmaHat P c x| ^ (3 / 2 : ℝ) / C)) +
+        c ^ (-(3 / 2) : ℝ))) :
+    |∫ x in lo..hi, pw x * Et x| ≤
+      (4 * Apw * kTip ^ (-(2 / 3) : ℝ) / kappaComb) * C *
+        (C + Vb / kTip ^ (-(2 / 3) : ℝ) + (1 + C) + 2 * (Vb / kTip ^ (-(2 / 3) : ℝ)) + 2 +
+          2 * Real.sqrt (Vb / kTip ^ (-(2 / 3) : ℝ)) + 2 * (Vb / kTip ^ (-(2 / 3) : ℝ)) + 1 +
+          1 / (2 ^ (2 / 3 : ℝ) * tm) + 2 / (2 ^ (2 / 3 : ℝ) * tm * Real.sqrt (2 ^ (2 / 3 : ℝ) * tm))) *
+        (c ^ (-(4 / 3) : ℝ) * Real.log c) :=
+  etilde_integral_gen (sigmaHat P c) hc hlh pw Et τ hC hApw htm hVb hσ hσm hσc hva hvaV hvb hvbV hpw hτ hE1 hE2
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatEtilde.etilde_integralOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms etilde_integralOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatEtilde.etilde_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
