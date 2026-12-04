@@ -1053,6 +1053,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Ext
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Assembly
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperFinalA4
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperFinalAssembly
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperAssemblyGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperFinalUncond
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperFiveTermVir
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperFiveTermPaper
