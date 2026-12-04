@@ -240,9 +240,17 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     B3 far/near cell chain (`far_cell`, `near_cell`, `MidFarCell`, `MidNearCell`, `MidFinal`).
     **Of copies (duplicate proofs, to delete in B5):** `coshm1_far_eq` (MidBk), `csub_term_eq` (MidCancel), `sigma_two_point`
     (MidX: its range reaches below `xiStar`, where the tip bridge fails), `node_mem` (MidMono).
-  - **B3** (7 files, 2.1k lines): MidFarGeo, MidFarCell, MidNear, MidNearCell, MidFinal, Final, `UpperFinalA4`.
-    It exports `a4NOf D (h7 : E7Of D) : A4ConclNOf D` (with `T` only if a proof needs it) and `gw_a4`. Re-derive Virasoro `a4N` in the
-    `c12_regionII_vir` style (`UpperA1Final` 35-66), which needs the `chiSh`/`chiTilde ≥ ξ_*` side conditions.
+  - **B3a, `MidCoreOf D`** (MidFarGeo, MidFarCell 552 lines, MidNear, MidNearCell 648 lines, and the `mid_core` part of
+    MidFinal; needs B2 complete). Prove `midCoreOf D (h7 : E7Of D) : MidCoreOf D` (E4 is `e4Of D`, unconditional) from
+    `far_cell`/`near_cell` over `D`. `Mid0Stmt`/`mid0_stmt` (MidNearCell) generalise together with `mid0Of D`'s extra
+    conjunct. Then `a4_regionI_ofParts D h7 (midCoreOf D h7) : A4ConclOf D`.
+  - **B3b, top** (Final, `UpperFinalA4`). It exports `a4NOf D (h7 : E7Of D) : A4ConclNOf D` (with `T` only if a proof
+    needs it) and `gw_a4`. Re-derive Virasoro `a4N` in the `c12_regionII_vir` style (`UpperA1Final` 35-66), which needs
+    the `chiSh`/`chiTilde ≥ ξ_*` side conditions.
+  - **Bridge rule found in B2.** The Virasoro bridges (`chiTildeOf_virasoro`, `qSubOf_virasoro`, `sigmaHatOf_virasoro`,
+    `FexactOf_virasoro_ge`, `psiDeltaOf_virasoro_eq_near`) hold only on the tip side (`x ≥ ξ_*`, `k ≥ 2`, τ near 0). A
+    Virasoro lemma whose range stays there is an instance of its `…Of` form; one whose range reaches below `ξ_*` needs
+    a real-valued core or (last resort) an Of copy.
 - **Order:** B1 can start as soon as the `E7Of` statement is frozen, so it runs in parallel with U9-B1..B4.
 
 ### U11: A5 (`UpperA5*` 144 files, 27.0k lines; Lemma C14 vacuum expansion, `cts:upper-vac`)
