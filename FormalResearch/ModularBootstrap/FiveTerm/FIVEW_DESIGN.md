@@ -404,9 +404,9 @@ from `FPFinal`).
       `FinitePartWindowOf D T τ0`. `UpperA5FPFinal.finitePartWindowGen` is the one proof (the old 250-line glue, now abstract);
       Virasoro `finitePartWindow` is its instance.
     - `UpperA5FPFinalOf`: `finitePartWindowOf D T τ0 (h0 : 0 < τ0) : FinitePartWindowOf D T τ0` and `gw_finitePartWindow prob`.
-    - For B5: (i) `FPSite τ0 rs Cm P.toCutoffParams c (sigmaHatOf ..) (xsplitOf ..) (windowCombWeightOf .. T ..)` is the
-      projection `⟨A, g1, Mw, h0, hMwC, hNR, hσR, hAd, hAb, hAid, hg1, hTay⟩` of `SiteModelOutOf D T ...`; (ii)
-      `UpperA5FPFinalOf.chi1_le_of_sigmaFP` duplicates `UpperA5Chi1Le.chi1_le_of_sigmaOf` (B2) and is to be replaced by it.
+    - For B5: `FPSite τ0 rs Cm P.toCutoffParams c (sigmaHatOf ..) (xsplitOf ..) (windowCombWeightOf .. T ..)` is the
+      projection `⟨A, g1, Mw, h0, hMwC, hNR, hσR, hAd, hAb, hAid, hg1, hTay⟩` of `SiteModelOutOf D T ...` (B2 part 1).
+      `finitePartWindowOf` uses `UpperA5Chi1Le.chi1_le_of_sigmaOf` directly.
   - **B5, top (with U12):** WinFP, WindowOf, FPFinal2 give `c14_vacuumOf D T` and `gw_c14_vacuum`.
 - **Order:** B1, B3, B4 and B2 can all run now (B0, `E7Of`, `ETauRegOf` are done); then B5. The `Slit` lemma
   `c14_combB_small` needs `OuterDatum D.Wslit (KedgeW w) D.g1 D.Gout` as a hypothesis (see U12).
