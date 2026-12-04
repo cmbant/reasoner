@@ -1189,6 +1189,9 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZF3Interior
 public import FormalResearch.ModularBootstrap.Spin.SpinZF3Compare
 public import FormalResearch.ModularBootstrap.Spin.SpinZSzF12Diff
 public import FormalResearch.ModularBootstrap.Spin.SpinZK29
+public import FormalResearch.ModularBootstrap.Spin.SpinZMultiplierLocal
+public import FormalResearch.ModularBootstrap.Spin.SpinZWienerExp
+public import FormalResearch.ModularBootstrap.Spin.SpinZEqK13
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
