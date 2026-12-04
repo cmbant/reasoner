@@ -127,19 +127,27 @@ private lemma arg_eq_arctan_of_re_pos {z : ℂ} (hz : 0 < z.re) :
     field_simp [hnorm]
   rw [← htan, Real.arctan_tan (abs_lt.mp harg_lt).1 (abs_lt.mp harg_lt).2]
 
-/-- Unwrapped outer phase `θ_out(y(x)) - 2 arctan(ε y(x) / (a(x) + ε))`. -/
-def unwrappedTheta (ε x : ℝ) : ℝ :=
-  thetaOutX x - 2 * Real.arctan (ε * lowerY x / (slitA x + ε))
+/-- Abstract unwrapped outer-phase data for `Gout : ℂ → ℂ` on the imaginary slit `i y(x)` (`ctl:freeze`).
+Satisfied by both spinless Virasoro (`virasoroBoasPhaseData`) and general fixed weight
+(`gwBoasPhaseData` from `GeneralWeight.KedgeOuter`). -/
+structure BoasPhaseData (Gout : ℂ → ℂ) where
+  thetaT : ℝ → ℝ
+  hexp_arg : ∀ {x : ℝ}, xiStar < x →
+    Complex.exp (Complex.I * (Complex.arg (Gout (Complex.I * (lowerY x : ℂ))) : ℂ)) =
+      Complex.exp (Complex.I * (thetaT (tauOfX x) : ℂ))
+  hC2 : ∃ C : ℝ, 0 < C ∧ ∃ Θ1 Θ2 : ℝ → ℝ,
+    (∀ τ : ℝ, HasDerivAt thetaT (Θ1 τ) τ) ∧
+    (∀ τ : ℝ, HasDerivAt Θ1 (Θ2 τ) τ) ∧
+    (∀ τ : ℝ, 0 ≤ τ → |Θ1 τ| ≤ C ∧ |Θ2 τ| ≤ C)
 
-lemma sin_lowerThetaEps_eq {ε c' x : ℝ} (hε : 0 ≤ ε) (hx : xiStar < x) :
-    Real.sin (lowerThetaEps Gout ε (lowerY x) - 2 * π * c' * cumulN x) =
-      Real.sin (unwrappedTheta ε x - 2 * π * c' * cumulN x) := by
-  set y := lowerY x
-  have hy_mem : y ∈ Ioo (0 : ℝ) 1 := yOfX_mem hx
-  have hW_pos : 0 < Wslit y := Wslit_pos' hy_mem
-  have hG_polar := gout_polar hy_mem
-  have hexp_G : Complex.exp (Complex.I * (Complex.arg (Gout (Complex.I * (y : ℂ))) : ℂ)) =
-      Complex.exp (Complex.I * (thetaOutX x : ℂ)) := by
+/-- Spinless Virasoro instance of `BoasPhaseData Gout`. -/
+def virasoroBoasPhaseData : BoasPhaseData Gout where
+  thetaT := thetaOutT
+  hexp_arg := fun {x} hx => by
+    set y := lowerY x
+    have hy_mem : y ∈ Ioo (0 : ℝ) 1 := yOfX_mem hx
+    have hW_pos : 0 < Wslit y := Wslit_pos' hy_mem
+    have hG_polar := gout_polar hy_mem
     have hnorm : ‖Gout (Complex.I * (y : ℂ))‖ = Wslit y := by
       rw [hG_polar, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hW_pos,
         show Complex.I * (thetaOut y : ℂ) = (thetaOut y : ℂ) * Complex.I by ring,
@@ -153,7 +161,29 @@ lemma sin_lowerThetaEps_eq {ε c' x : ℝ} (hε : 0 ≤ ε) (hx : xiStar < x) :
     have h2 : Complex.exp (Complex.I * (Complex.arg (Gout (Complex.I * (y : ℂ))) : ℂ)) =
         Complex.exp (Complex.I * (thetaOut y : ℂ)) :=
       mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr hW_pos.ne') h1'
-    rwa [← thetaOut_yOfX hx]
+    have h3 : thetaOut y = thetaOutT (tauOfX x) := thetaOut_yOfX hx
+    rwa [← h3]
+  hC2 := by
+    obtain ⟨C, hCpos, Θ1, Θ2, hd1, hd2, hb, _, _, _, _⟩ := thetaOutT_data
+    refine ⟨C, hCpos, Θ1, Θ2, hd1, hd2, fun τ hτ => ?_⟩
+    have hexp : Real.exp (-((π / 2) * τ)) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by have := Real.pi_pos; nlinarith)
+    exact ⟨(hb τ hτ).1.trans (by nlinarith), (hb τ hτ).2.trans (by nlinarith)⟩
+
+/-- General unwrapped outer phase `θ_T(τ(x)) - 2 arctan(ε y(x) / (a(x) + ε))`. -/
+def unwrappedThetaG (thetaT : ℝ → ℝ) (ε x : ℝ) : ℝ :=
+  thetaT (tauOfX x) - 2 * Real.arctan (ε * lowerY x / (slitA x + ε))
+
+/-- Unwrapped outer phase `θ_out(y(x)) - 2 arctan(ε y(x) / (a(x) + ε))`. -/
+def unwrappedTheta (ε x : ℝ) : ℝ :=
+  thetaOutX x - 2 * Real.arctan (ε * lowerY x / (slitA x + ε))
+
+lemma sin_lowerThetaEps_gen {Gout : ℂ → ℂ} (pd : BoasPhaseData Gout)
+    {ε c' x : ℝ} (hε : 0 ≤ ε) (hx : xiStar < x) :
+    Real.sin (lowerThetaEps Gout ε (lowerY x) - 2 * π * c' * cumulN x) =
+      Real.sin (unwrappedThetaG pd.thetaT ε x - 2 * π * c' * cumulN x) := by
+  set y := lowerY x
+  have hexp_G := pd.hexp_arg hx
   set a := slitA x
   have ha0 : 0 < a := slitA_pos x
   have h1y : 1 - y ^ 2 = a := one_sub_lowerY_sq hx
@@ -201,7 +231,7 @@ lemma sin_lowerThetaEps_eq {ε c' x : ℝ} (hε : 0 ≤ ε) (hx : xiStar < x) :
       mul_comm Complex.I, Complex.exp_ofReal_mul_I_im] at him
     exact him
   refine hsin_eq _ _ ?_
-  unfold lowerThetaEps unwrappedTheta
+  unfold lowerThetaEps unwrappedThetaG
   rw [harg_mt]
   have hsplit : ∀ A B : ℝ, Complex.exp (Complex.I * ((A + B : ℝ) : ℂ)) =
       Complex.exp (Complex.I * (A : ℂ)) * Complex.exp (Complex.I * (B : ℂ)) := fun A B => by
@@ -210,9 +240,14 @@ lemma sin_lowerThetaEps_eq {ε c' x : ℝ} (hε : 0 ≤ ε) (hx : xiStar < x) :
       2 * π * c' * cumulN x) =
       Complex.arg (Gout (Complex.I * (y : ℂ))) +
         (-(2 * Real.arctan (ε * y / (a + ε))) - 2 * π * c' * cumulN x) by ring,
-    show thetaOutX x - 2 * Real.arctan (ε * y / (a + ε)) - 2 * π * c' * cumulN x =
-      thetaOutX x + (-(2 * Real.arctan (ε * y / (a + ε))) - 2 * π * c' * cumulN x) by ring]
+    show pd.thetaT (tauOfX x) - 2 * Real.arctan (ε * y / (a + ε)) - 2 * π * c' * cumulN x =
+      pd.thetaT (tauOfX x) + (-(2 * Real.arctan (ε * y / (a + ε))) - 2 * π * c' * cumulN x) by ring]
   rw [hsplit, hsplit, hexp_G]
+
+lemma sin_lowerThetaEps_eq {ε c' x : ℝ} (hε : 0 ≤ ε) (hx : xiStar < x) :
+    Real.sin (lowerThetaEps Gout ε (lowerY x) - 2 * π * c' * cumulN x) =
+      Real.sin (unwrappedTheta ε x - 2 * π * c' * cumulN x) :=
+  sin_lowerThetaEps_gen virasoroBoasPhaseData hε hx
 
 /-! ### 3. Chain rule template from `x` (`min(r, 1)` singularities) to `ζ` -/
 

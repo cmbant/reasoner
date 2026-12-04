@@ -412,13 +412,77 @@ lemma thetaMt_x_deriv_bounds :
     nlinarith only [hsum, hnn1, hnn2]
   exact ⟨ht1_hd, ht2_hd, ht1_bd, ht2_bd⟩
 
-/-- **Derivative bounds for `W_1(ζ)` and `θ(ζ)` (`ctl:freeze-derivatives`, second bound):**
-for `c' ≥ 10000` and `ζ > 0` (`ε = c'^{-2}`), both `W_1(ζ) = lowerWeps (c'^{-2}) (lowerY (x(ζ)))`
-and `θ(ζ) = unwrappedTheta (c'^{-2}) (x(ζ))` are `C^2` with `|f^(j)(ζ)| ≤ C (ζ^{-j} + c'^{-j})` (`j = 1, 2`). -/
-theorem lowerWeps_unwrappedTheta_deriv_bounds :
+private lemma thetaT_x_deriv_bounds {Gout : ℂ → ℂ} (pd : BoasPhaseData Gout) :
+    ∃ M_S2 : ℝ, 0 < M_S2 ∧ ∃ θx1 θx2 : ℝ → ℝ, ∀ {x : ℝ}, xiStar < x →
+      HasDerivAt (fun t => pd.thetaT (tauOfX t)) (θx1 x) x ∧
+      HasDerivAt θx1 (θx2 x) x ∧
+      |θx1 x| ≤ M_S2 * (min (x - xiStar) 1) ^ (-(1 / 2 : ℝ)) ∧
+      |θx2 x| ≤ M_S2 * (min (x - xiStar) 1) ^ (-(3 / 2 : ℝ)) := by
+  obtain ⟨C, hCpos, Θ1, Θ2, hd1, hd2, hb⟩ := pd.hC2
+  have hKA := KA_pos
+  have hKB := KB_pos
+  let θx1 : ℝ → ℝ := fun y => Θ1 (tauOfX y) * tx y
+  let θx2 : ℝ → ℝ := fun y => Θ2 (tauOfX y) * tx y ^ 2 + Θ1 (tauOfX y) * txx y
+  let M_S2 : ℝ := C * KA + C * (KA ^ 2 + KB) + 1
+  refine ⟨M_S2, by positivity, θx1, θx2, fun {x} hx => ?_⟩
+  have hth : HasDerivAt (fun t => pd.thetaT (tauOfX t)) (θx1 x) x :=
+    (hd1 (tauOfX x)).scomp x (hasDerivAt_tauOfX hx) |>.congr_deriv (by simp [θx1, smul_eq_mul, mul_comm])
+  have hth' : HasDerivAt θx1 (θx2 x) x := by
+    have h1 : HasDerivAt (fun w => Θ1 (tauOfX w)) (Θ2 (tauOfX x) * tx x) x :=
+      (hd2 (tauOfX x)).scomp x (hasDerivAt_tauOfX hx) |>.congr_deriv (by simp [smul_eq_mul, mul_comm])
+    exact (h1.mul (hasDerivAt_tx hx)).congr_deriv (by dsimp [θx2]; ring)
+  have hr0 : 0 < x - xiStar := sub_pos.mpr hx
+  have hm : 0 < min (x - xiStar) 1 := lt_min hr0 one_pos
+  have hm1 : min (x - xiStar) 1 ≤ 1 := min_le_right _ _
+  have hτ0 := tauOfX_nonneg hx
+  have hbb := hb _ hτ0
+  have htx := tx_le hx
+  have htx_nn := tx_nonneg hx
+  have htxx := abs_txx_le hx
+  set m := min (x - xiStar) 1
+  have hsm : 0 < √m := Real.sqrt_pos.mpr hm
+  have hsm1 : √m ≤ 1 := by rw [Real.sqrt_le_one]; exact hm1
+  have hm_m12 : m ^ (-(1 / 2 : ℝ)) = 1 / √m := by
+    rw [Real.rpow_neg hm.le, ← Real.sqrt_eq_rpow, one_div]
+  have hm_m32 : m ^ (-(3 / 2 : ℝ)) = 1 / (m * √m) := by
+    rw [Real.rpow_neg hm.le, one_div]
+    congr 1
+    rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hm, Real.rpow_one, ← Real.sqrt_eq_rpow]
+  have hbd1 : |θx1 x| ≤ M_S2 * m ^ (-(1 / 2 : ℝ)) := by
+    rw [hm_m12]; dsimp [θx1]
+    rw [abs_mul, abs_of_nonneg htx_nn]
+    calc |Θ1 (tauOfX x)| * tx x ≤ C * (KA / √m) := mul_le_mul hbb.1 htx htx_nn hCpos.le
+      _ = (C * KA) * (1 / √m) := by ring
+      _ ≤ M_S2 * (1 / √m) := by gcongr; dsimp [M_S2]; linarith [show (0 : ℝ) ≤ C * (KA ^ 2 + KB) + 1 by positivity]
+  have hbd2 : |θx2 x| ≤ M_S2 * m ^ (-(3 / 2 : ℝ)) := by
+    rw [hm_m32]; dsimp [θx2]
+    have htx2 : tx x ^ 2 ≤ KA ^ 2 / (m * √m) := by
+      have h1 : tx x ^ 2 ≤ (KA / √m) ^ 2 := pow_le_pow_left₀ htx_nn htx 2
+      refine h1.trans ?_
+      rw [div_pow, Real.sq_sqrt hm.le, div_le_div_iff₀ hm (by positivity)]
+      have : 0 ≤ KA ^ 2 * m := by positivity
+      nlinarith
+    have hA : |Θ2 (tauOfX x) * tx x ^ 2| ≤ C * (KA ^ 2 / (m * √m)) := by
+      rw [abs_mul, abs_of_nonneg (sq_nonneg (tx x))]
+      exact mul_le_mul hbb.2 htx2 (sq_nonneg _) hCpos.le
+    have hB : |Θ1 (tauOfX x) * txx x| ≤ C * (KB / (m * √m)) := by
+      rw [abs_mul]
+      exact mul_le_mul hbb.1 htxx (abs_nonneg _) hCpos.le
+    calc |Θ2 (tauOfX x) * tx x ^ 2 + Θ1 (tauOfX x) * txx x|
+        ≤ |Θ2 (tauOfX x) * tx x ^ 2| + |Θ1 (tauOfX x) * txx x| := abs_add_le _ _
+      _ ≤ C * (KA ^ 2 / (m * √m)) + C * (KB / (m * √m)) := add_le_add hA hB
+      _ = (C * (KA ^ 2 + KB)) * (1 / (m * √m)) := by ring
+      _ ≤ M_S2 * (1 / (m * √m)) := by gcongr; dsimp [M_S2]; linarith [show (0 : ℝ) ≤ C * KA + 1 by positivity]
+  exact ⟨hth, hth', hbd1, hbd2⟩
+
+/-- **Derivative bounds for `W_1(ζ)` and general outer phase `θ(ζ)` (`ctl:freeze-derivatives`)**:
+for any `pd : BoasPhaseData Gout`, `c' ≥ 10000`, and `ζ > 0` (`ε = c'^{-2}`), both
+`W_1(ζ) = lowerWeps (c'^{-2}) (lowerY (x(ζ)))` and `θ(ζ) = unwrappedThetaG pd.thetaT (c'^{-2}) (x(ζ))`
+are `C^2` with `|f^(j)(ζ)| ≤ C (ζ^{-j} + c'^{-j})` (`j = 1, 2`). -/
+theorem lowerWeps_unwrappedThetaG_deriv_bounds {Gout : ℂ → ℂ} (pd : BoasPhaseData Gout) :
     ∃ C_osc : ℝ, 0 < C_osc ∧ ∀ {c' : ℝ}, 10000 ≤ c' →
       let W1 := fun ζ => lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' ζ))
-      let θ := fun ζ => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' ζ)
+      let θ := fun ζ => unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' ζ)
       ∃ W1' W1'' θ' θ'' : ℝ → ℝ, ∀ {ζ : ℝ}, 0 < ζ →
         HasDerivAt W1 (W1' ζ) ζ ∧ HasDerivAt W1' (W1'' ζ) ζ ∧
         HasDerivAt θ (θ' ζ) ζ ∧ HasDerivAt θ' (θ'' ζ) ζ ∧
@@ -428,7 +492,7 @@ theorem lowerWeps_unwrappedTheta_deriv_bounds :
         |θ'' ζ| ≤ C_osc * (ζ ^ (-2 : ℝ) + c' ^ (-2 : ℝ)) := by
   obtain ⟨M_W, hMW_nn, hW_x⟩ := lowerWeps_x_deriv_bounds
   obtain ⟨M_θ, hMθ_nn, hmt_x⟩ := thetaMt_x_deriv_bounds
-  obtain ⟨M_S2, hMS2_pos, _, hS2_diff, hS2_1, hS2_2, _⟩ := outerS2
+  obtain ⟨M_S2, _, θx1, θx2, hS2⟩ := thetaT_x_deriv_bounds pd
   let M_tot : ℝ := max M_W (M_S2 + M_θ)
   have hMtot_nn : 0 ≤ M_tot := le_max_of_le_left hMW_nn
   obtain ⟨C_x, hCx_pos, hx_bounds⟩ := xOfZeta_deriv_bounds
@@ -464,28 +528,21 @@ theorem lowerWeps_unwrappedTheta_deriv_bounds :
         _ ≤ M_tot := le_max_left _ _
         _ ≤ M_tot * (min (x - xiStar) 1) ^ (-(3 / 2 : ℝ)) :=
             le_mul_of_one_le_right hMtot_nn hm1)
-  have hθ_chain := @zeta_chain_deriv_bounds (fun x => unwrappedTheta (c' ^ (-2 : ℝ)) x)
-    (fun x => deriv thetaOutX x + t1 x) (fun x => deriv (deriv thetaOutX) x + t2 x)
+  have hθ_chain := @zeta_chain_deriv_bounds (fun x => unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) x)
+    (fun x => θx1 x + t1 x) (fun x => θx2 x + t2 x)
     M_tot C_x hMtot_nn hCx_pos hx_bounds
     (fun {x} hx => by
-      have hx0 : 0 < x := xiStar_pos.trans hx
-      have hd_s := (hS2_diff x hx).1.hasDerivAt
+      obtain ⟨hd_s, _, hs1_le, _⟩ := hS2 hx
       have hd_t := (ht_spec hx).1
-      have hsub : HasDerivAt (fun u => thetaOutX u + -2 * Real.arctan (c' ^ (-2 : ℝ) * lowerY u / (slitA u + c' ^ (-2 : ℝ))))
-          (deriv thetaOutX x + t1 x) x := hd_s.add hd_t
-      have heq : (fun u => thetaOutX u + -2 * Real.arctan (c' ^ (-2 : ℝ) * lowerY u / (slitA u + c' ^ (-2 : ℝ)))) =
-          unwrappedTheta (c' ^ (-2 : ℝ)) := by
-        ext u; unfold unwrappedTheta; ring
+      have hsub : HasDerivAt (fun u => pd.thetaT (tauOfX u) +
+          -2 * Real.arctan (c' ^ (-2 : ℝ) * lowerY u / (slitA u + c' ^ (-2 : ℝ))))
+          (θx1 x + t1 x) x := hd_s.add hd_t
+      have heq : (fun u => pd.thetaT (tauOfX u) +
+          -2 * Real.arctan (c' ^ (-2 : ℝ) * lowerY u / (slitA u + c' ^ (-2 : ℝ)))) =
+          unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) := by
+        ext u; unfold unwrappedThetaG; ring
       rw [heq] at hsub
-      have hexp1 : Real.exp (-(π * x)) ≤ 1 := by
-        rw [Real.exp_le_one_iff]; have := Real.pi_pos; nlinarith only [this, hx0]
-      have hs1_le : |deriv thetaOutX x| ≤ M_S2 * (min (x - xiStar) 1) ^ (-(1 / 2 : ℝ)) := by
-        calc |deriv thetaOutX x|
-            ≤ M_S2 * (min (x - xiStar) 1) ^ (-1 / 2 : ℝ) * Real.exp (-(π * x)) := hS2_1 x hx
-          _ ≤ M_S2 * (min (x - xiStar) 1) ^ (-1 / 2 : ℝ) * 1 := by gcongr
-          _ = M_S2 * (min (x - xiStar) 1) ^ (-(1 / 2 : ℝ)) := by norm_num
-      have h1 : |deriv thetaOutX x + t1 x| ≤
-          (M_S2 + M_θ) * (min (x - xiStar) 1) ^ (-(1 / 2 : ℝ)) := by
+      have h1 : |θx1 x + t1 x| ≤ (M_S2 + M_θ) * (min (x - xiStar) 1) ^ (-(1 / 2 : ℝ)) := by
         have htri := (abs_add_le _ _).trans (add_le_add hs1_le (ht_spec hx).2.2.1)
         linarith only [htri]
       refine ⟨hsub, h1.trans ?_⟩
@@ -493,31 +550,39 @@ theorem lowerWeps_unwrappedTheta_deriv_bounds :
         Real.rpow_nonneg (lt_min (sub_pos.mpr hx) one_pos).le _
       gcongr; exact le_max_right _ _)
     (fun {x} hx => by
-      have hx0 : 0 < x := xiStar_pos.trans hx
-      have hd_s := (hS2_diff x hx).2.hasDerivAt
+      obtain ⟨_, hd_s, _, hs2_le⟩ := hS2 hx
       have hd_t := (ht_spec hx).2.1
       refine ⟨hd_s.add hd_t, ?_⟩
-      have hexp1 : Real.exp (-(π * x)) ≤ 1 := by
-        rw [Real.exp_le_one_iff]; have := Real.pi_pos; nlinarith only [this, hx0]
-      have h1 : |deriv (deriv thetaOutX) x| ≤ M_S2 * (min (x - xiStar) 1) ^ (-(3 / 2 : ℝ)) := by
-        calc |deriv (deriv thetaOutX) x|
-            ≤ M_S2 * (min (x - xiStar) 1) ^ (-3 / 2 : ℝ) * Real.exp (-(π * x)) := hS2_2 x hx
-          _ ≤ M_S2 * (min (x - xiStar) 1) ^ (-3 / 2 : ℝ) * 1 := by gcongr
-          _ = M_S2 * (min (x - xiStar) 1) ^ (-(3 / 2 : ℝ)) := by norm_num
-      have htri := (abs_add_le _ _).trans (add_le_add h1 (ht_spec hx).2.2.2)
+      have htri := (abs_add_le _ _).trans (add_le_add hs2_le (ht_spec hx).2.2.2)
       calc _ ≤ (M_S2 + M_θ) * (min (x - xiStar) 1) ^ (-(3 / 2 : ℝ)) := by linarith only [htri]
         _ ≤ M_tot * (min (x - xiStar) 1) ^ (-(3 / 2 : ℝ)) := by gcongr; exact le_max_right _ _)
   refine ⟨fun ζ => w1 (xOfZeta c' ζ) * (2 / (c' * rhoU (xOfZeta c' ζ))),
     fun ζ => w2 (xOfZeta c' ζ) * (2 / (c' * rhoU (xOfZeta c' ζ))) ^ 2 +
       w1 (xOfZeta c' ζ) * (-(4 * rhoUDeriv (xOfZeta c' ζ) / (c' ^ 2 * rhoU (xOfZeta c' ζ) ^ 3))),
-    fun ζ => (deriv thetaOutX (xOfZeta c' ζ) + t1 (xOfZeta c' ζ)) * (2 / (c' * rhoU (xOfZeta c' ζ))),
-    fun ζ => (deriv (deriv thetaOutX) (xOfZeta c' ζ) + t2 (xOfZeta c' ζ)) * (2 / (c' * rhoU (xOfZeta c' ζ))) ^ 2 +
-      (deriv thetaOutX (xOfZeta c' ζ) + t1 (xOfZeta c' ζ)) *
+    fun ζ => (θx1 (xOfZeta c' ζ) + t1 (xOfZeta c' ζ)) * (2 / (c' * rhoU (xOfZeta c' ζ))),
+    fun ζ => (θx2 (xOfZeta c' ζ) + t2 (xOfZeta c' ζ)) * (2 / (c' * rhoU (xOfZeta c' ζ))) ^ 2 +
+      (θx1 (xOfZeta c' ζ) + t1 (xOfZeta c' ζ)) *
         (-(4 * rhoUDeriv (xOfZeta c' ζ) / (c' ^ 2 * rhoU (xOfZeta c' ζ) ^ 3))),
     fun {ζ} hζ => ?_⟩
   obtain ⟨hWa, hWb, hWc, hWd⟩ := hW_chain hc0 hζ
   obtain ⟨hθa, hθb, hθc, hθd⟩ := hθ_chain hc0 hζ
   exact ⟨hWa, hWb, hθa, hθb, hWc, hWd, hθc, hθd⟩
+
+/-- **Derivative bounds for `W_1(ζ)` and `θ(ζ)` (`ctl:freeze-derivatives`, second bound):**
+for `c' ≥ 10000` and `ζ > 0` (`ε = c'^{-2}`), both `W_1(ζ) = lowerWeps (c'^{-2}) (lowerY (x(ζ)))`
+and `θ(ζ) = unwrappedTheta (c'^{-2}) (x(ζ))` are `C^2` with `|f^(j)(ζ)| ≤ C (ζ^{-j} + c'^{-j})` (`j = 1, 2`). -/
+theorem lowerWeps_unwrappedTheta_deriv_bounds :
+    ∃ C_osc : ℝ, 0 < C_osc ∧ ∀ {c' : ℝ}, 10000 ≤ c' →
+      let W1 := fun ζ => lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' ζ))
+      let θ := fun ζ => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' ζ)
+      ∃ W1' W1'' θ' θ'' : ℝ → ℝ, ∀ {ζ : ℝ}, 0 < ζ →
+        HasDerivAt W1 (W1' ζ) ζ ∧ HasDerivAt W1' (W1'' ζ) ζ ∧
+        HasDerivAt θ (θ' ζ) ζ ∧ HasDerivAt θ' (θ'' ζ) ζ ∧
+        |W1' ζ| ≤ C_osc * (ζ⁻¹ + c'⁻¹) ∧
+        |W1'' ζ| ≤ C_osc * (ζ ^ (-2 : ℝ) + c' ^ (-2 : ℝ)) ∧
+        |θ' ζ| ≤ C_osc * (ζ⁻¹ + c'⁻¹) ∧
+        |θ'' ζ| ≤ C_osc * (ζ ^ (-2 : ℝ) + c' ^ (-2 : ℝ)) :=
+  lowerWeps_unwrappedThetaG_deriv_bounds virasoroBoasPhaseData
 
 end
 

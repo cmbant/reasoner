@@ -142,7 +142,7 @@ theorem fixedWeight_top_moments (prob : FixedWeightProblem) (Q : LemmaQData prob
 /-- Transfer of the combined band moment `B₁(R) + B₂(R)` between any two radii
 `R₁, R₂ ∈ [virasoroAThr, virasoroAC c ^ 2]`:
 `B₁(R₂) + B₂(R₂) ≤ max 1 (R₁ / R₂) * (B₁(R₁) + B₂(R₁))`. -/
-private lemma band_moments_transfer (prob : FixedWeightProblem) {c T R₁ R₂ : ℝ} {g : ℝ → ℝ}
+lemma band_moments_transfer (prob : FixedWeightProblem) {c T R₁ R₂ : ℝ} {g : ℝ → ℝ}
     (hc_pos : 0 < c) (hshift : prob.totalShift ≤ c / 12)
     (hR₁_thr : virasoroAThr ≤ R₁) (hR₁_ub : R₁ ≤ virasoroAC c ^ 2)
     (hR₂_thr : virasoroAThr ≤ R₂) (hR₂_ub : R₂ ≤ virasoroAC c ^ 2)

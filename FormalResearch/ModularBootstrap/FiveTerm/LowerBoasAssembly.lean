@@ -31,7 +31,7 @@ open FormalResearch.ModularBootstrap
 open FormalResearch.ModularBootstrap.Crossing
 open FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
-open FormalResearch.ModularBootstrap.ConcreteBootstrap FixedWeightTip Contour Bessel
+open FormalResearch.ModularBootstrap.ConcreteBootstrap FixedWeightTip FixedWeightBand Contour Bessel
 
 noncomputable section
 
@@ -121,46 +121,46 @@ lemma cumulN_le_sq {x : ℝ} (hx : xiStar ≤ x) : cumulN x ≤ (2 / 3 : ℝ) * 
   have hx_sq : 0 ≤ x ^ 2 := sq_nonneg x
   linarith only [hmono, hxi_sq, hx_sq]
 
-private lemma integral_exp_poly_decay :
-    IntegrableOn (fun x : ℝ => (1 + x) ^ 7 * Real.exp (-(2 * π * x))) (Ioi xiStar) ∧
-      ∫ x in Ioi xiStar, (1 + x) ^ 7 * Real.exp (-(2 * π * x)) ≤
-        (2 : ℝ) ^ 7 * (1 + (Nat.factorial 7 : ℝ) / π ^ 7) / π := by
+private lemma integral_exp_poly_decay_nat (n : ℕ) :
+    IntegrableOn (fun x : ℝ => (1 + x) ^ n * Real.exp (-(2 * π * x))) (Ioi xiStar) ∧
+      ∫ x in Ioi xiStar, (1 + x) ^ n * Real.exp (-(2 * π * x)) ≤
+        (2 : ℝ) ^ n * (1 + (Nat.factorial n : ℝ) / π ^ n) / π := by
   have hpi := Real.pi_pos
-  let C_p : ℝ := (2 : ℝ) ^ 7 * (1 + (Nat.factorial 7 : ℝ) / π ^ 7)
+  let C_p : ℝ := (2 : ℝ) ^ n * (1 + (Nat.factorial n : ℝ) / π ^ n)
   have hCp_nn : 0 ≤ C_p := by dsimp [C_p]; positivity
   have hpt : ∀ x ∈ Ioi (0 : ℝ),
-      (1 + x) ^ 7 * Real.exp (-(2 * π * x)) ≤ C_p * Real.exp (-(π * x)) := by
+      (1 + x) ^ n * Real.exp (-(2 * π * x)) ≤ C_p * Real.exp (-(π * x)) := by
     intro x hx
     have hx_nn : 0 ≤ x := (mem_Ioi.mp hx).le
-    have hexp_fac : x ^ 7 * Real.exp (-(π * x)) ≤ (Nat.factorial 7 : ℝ) / π ^ 7 := by
-      have hsum := Real.sum_le_exp_of_nonneg (mul_nonneg hpi.le hx_nn) 8
+    have hexp_fac : x ^ n * Real.exp (-(π * x)) ≤ (Nat.factorial n : ℝ) / π ^ n := by
+      have hsum := Real.sum_le_exp_of_nonneg (mul_nonneg hpi.le hx_nn) (n + 1)
       have hterm := Finset.single_le_sum (f := fun i => (π * x) ^ i / (Nat.factorial i : ℝ))
-        (fun i _ => by positivity) (Finset.mem_range.mpr (by norm_num : 7 < 8))
-      have h7 : (π * x) ^ 7 / (Nat.factorial 7 : ℝ) ≤ Real.exp (π * x) := hterm.trans hsum
-      have hfac_pos : (0 : ℝ) < Nat.factorial 7 := Nat.cast_pos.mpr (Nat.factorial_pos 7)
-      rw [mul_pow] at h7
+        (fun i _ => by positivity) (Finset.mem_range.mpr (Nat.lt_succ_self n))
+      have hn : (π * x) ^ n / (Nat.factorial n : ℝ) ≤ Real.exp (π * x) := hterm.trans hsum
+      have hfac_pos : (0 : ℝ) < Nat.factorial n := Nat.cast_pos.mpr (Nat.factorial_pos n)
+      rw [mul_pow] at hn
       rw [Real.exp_neg, mul_inv_le_iff₀ (Real.exp_pos _)]
-      rw [div_le_iff₀ hfac_pos] at h7
-      rw [div_mul_eq_mul_div, le_div_iff₀ (pow_pos hpi 7)]
-      calc x ^ 7 * π ^ 7 = π ^ 7 * x ^ 7 := by ring
-        _ ≤ Real.exp (π * x) * (Nat.factorial 7 : ℝ) := by linarith only [h7]
-        _ = (Nat.factorial 7 : ℝ) * Real.exp (π * x) := by ring
-    have h1x : (1 + x) ^ 7 ≤ (2 : ℝ) ^ 7 * (1 + x ^ 7) := by
+      rw [div_le_iff₀ hfac_pos] at hn
+      rw [div_mul_eq_mul_div, le_div_iff₀ (pow_pos hpi n)]
+      calc x ^ n * π ^ n = π ^ n * x ^ n := by ring
+        _ ≤ Real.exp (π * x) * (Nat.factorial n : ℝ) := by linarith only [hn]
+        _ = (Nat.factorial n : ℝ) * Real.exp (π * x) := by ring
+    have h1x : (1 + x) ^ n ≤ (2 : ℝ) ^ n * (1 + x ^ n) := by
       by_cases hx1 : x ≤ 1
-      · have hle : (1 + x) ^ 7 ≤ (2 : ℝ) ^ 7 := pow_le_pow_left₀ (by linarith) (by linarith) 7
-        have h1_le : 1 ≤ 1 + x ^ 7 := le_add_of_nonneg_right (pow_nonneg hx_nn 7)
-        nlinarith only [hle, h1_le, pow_pos (by norm_num : (0 : ℝ) < 2) 7]
+      · have hle : (1 + x) ^ n ≤ (2 : ℝ) ^ n := pow_le_pow_left₀ (by linarith) (by linarith) n
+        have h1_le : 1 ≤ 1 + x ^ n := le_add_of_nonneg_right (pow_nonneg hx_nn n)
+        nlinarith only [hle, h1_le, pow_pos (by norm_num : (0 : ℝ) < 2) n]
       · have hx1' : 1 ≤ x := (lt_of_not_ge hx1).le
-        have hle : (1 + x) ^ 7 ≤ (2 * x) ^ 7 := pow_le_pow_left₀ (by linarith) (by linarith) 7
+        have hle : (1 + x) ^ n ≤ (2 * x) ^ n := pow_le_pow_left₀ (by linarith) (by linarith) n
         rw [mul_pow] at hle
-        have hx7_le : x ^ 7 ≤ 1 + x ^ 7 := by linarith
-        nlinarith only [hle, hx7_le, pow_pos (by norm_num : (0 : ℝ) < 2) 7]
-    calc (1 + x) ^ 7 * Real.exp (-(2 * π * x))
-        = (1 + x) ^ 7 * Real.exp (-(π * x)) * Real.exp (-(π * x)) := by
+        have hxn_le : x ^ n ≤ 1 + x ^ n := by linarith
+        nlinarith only [hle, hxn_le, pow_pos (by norm_num : (0 : ℝ) < 2) n]
+    calc (1 + x) ^ n * Real.exp (-(2 * π * x))
+        = (1 + x) ^ n * Real.exp (-(π * x)) * Real.exp (-(π * x)) := by
           rw [show -(2 * π * x) = -(π * x) + -(π * x) by ring, Real.exp_add]; ring
-      _ ≤ ((2 : ℝ) ^ 7 * (1 + x ^ 7)) * Real.exp (-(π * x)) * Real.exp (-(π * x)) := by gcongr
-      _ = (2 : ℝ) ^ 7 * (Real.exp (-(π * x)) + x ^ 7 * Real.exp (-(π * x))) * Real.exp (-(π * x)) := by ring
-      _ ≤ (2 : ℝ) ^ 7 * (1 + (Nat.factorial 7 : ℝ) / π ^ 7) * Real.exp (-(π * x)) := by
+      _ ≤ ((2 : ℝ) ^ n * (1 + x ^ n)) * Real.exp (-(π * x)) * Real.exp (-(π * x)) := by gcongr
+      _ = (2 : ℝ) ^ n * (Real.exp (-(π * x)) + x ^ n * Real.exp (-(π * x))) * Real.exp (-(π * x)) := by ring
+      _ ≤ (2 : ℝ) ^ n * (1 + (Nat.factorial n : ℝ) / π ^ n) * Real.exp (-(π * x)) := by
           have hexp_le1 : Real.exp (-(π * x)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
           gcongr
   have hint_exp0 : IntegrableOn (fun x : ℝ => Real.exp (-π * x)) (Ioi 0) :=
@@ -169,12 +169,12 @@ private lemma integral_exp_poly_decay :
     have hfun : (fun x : ℝ => C_p * Real.exp (-π * x)) = fun x : ℝ => C_p * Real.exp (-(π * x)) := by
       ext x; ring_nf
     exact hfun ▸ (hint_exp0.const_mul C_p)
-  have hint_0 : IntegrableOn (fun x : ℝ => (1 + x) ^ 7 * Real.exp (-(2 * π * x))) (Ioi 0) := by
+  have hint_0 : IntegrableOn (fun x : ℝ => (1 + x) ^ n * Real.exp (-(2 * π * x))) (Ioi 0) := by
     refine hint_exp.mono' (Continuous.aestronglyMeasurable (by fun_prop)) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg (by linarith [(mem_Ioi.mp hx).le]) 7) (Real.exp_pos _).le)]
+    rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg (by linarith [(mem_Ioi.mp hx).le]) n) (Real.exp_pos _).le)]
     exact hpt x hx
-  have hint_xi : IntegrableOn (fun x : ℝ => (1 + x) ^ 7 * Real.exp (-(2 * π * x))) (Ioi xiStar) :=
+  have hint_xi : IntegrableOn (fun x : ℝ => (1 + x) ^ n * Real.exp (-(2 * π * x))) (Ioi xiStar) :=
     hint_0.mono_set (Ioi_subset_Ioi xiStar_pos.le)
   have hval_exp : ∫ x in Ioi (0 : ℝ), Real.exp (-(π * x)) = π⁻¹ := by
     have hcomp : ∫ x in Ioi (0 : ℝ), Real.exp (-x) = 1 := integral_exp_neg_Ioi_zero
@@ -182,15 +182,15 @@ private lemma integral_exp_poly_decay :
     simp only [mul_zero, smul_eq_mul] at hsub
     rw [hcomp, mul_one] at hsub
     exact hsub
-  have hbd_0 : ∫ x in Ioi (0 : ℝ), (1 + x) ^ 7 * Real.exp (-(2 * π * x)) ≤ C_p / π := by
+  have hbd_0 : ∫ x in Ioi (0 : ℝ), (1 + x) ^ n * Real.exp (-(2 * π * x)) ≤ C_p / π := by
     have hm := MeasureTheory.setIntegral_mono_on hint_0 hint_exp measurableSet_Ioi hpt
     rw [MeasureTheory.integral_const_mul, hval_exp, ← div_eq_mul_inv] at hm
     exact hm
-  have hbd_xi : ∫ x in Ioi xiStar, (1 + x) ^ 7 * Real.exp (-(2 * π * x)) ≤
-      ∫ x in Ioi (0 : ℝ), (1 + x) ^ 7 * Real.exp (-(2 * π * x)) := by
+  have hbd_xi : ∫ x in Ioi xiStar, (1 + x) ^ n * Real.exp (-(2 * π * x)) ≤
+      ∫ x in Ioi (0 : ℝ), (1 + x) ^ n * Real.exp (-(2 * π * x)) := by
     refine MeasureTheory.setIntegral_mono_set hint_0 ?_ (ae_of_all _ (Ioi_subset_Ioi xiStar_pos.le))
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    exact mul_nonneg (pow_nonneg (by linarith [(mem_Ioi.mp hx).le]) 7) (Real.exp_pos _).le
+    exact mul_nonneg (pow_nonneg (by linarith [(mem_Ioi.mp hx).le]) n) (Real.exp_pos _).le
   exact ⟨hint_xi, hbd_xi.trans hbd_0⟩
 
 /-! ### 2. Vertical `boasK` bound and Gaussian local contour lower bound -/
@@ -288,37 +288,93 @@ lemma boasK_vert_norm_le (φ₀ x₀ y : ℝ) (hy : 0 ≤ y)
       ≤ Real.exp (-(4 * π * y)) / (1 / 3 : ℝ) := by gcongr
     _ = 3 * Real.exp (-(4 * π * y)) := by ring
 
-private lemma boas_local_frozen_lower :
-    ∃ c_L C_L : ℝ, max virasoroCQEnv 10000 ≤ c_L ∧ 0 < C_L ∧
+/-! ### 2a. General-weight Boas growth package (`BoasGrowthData`) -/
+
+/-- Holomorphic strip growth and real-line nonnegativity package for `boasHW prob`,
+parametrizing the local strip Boas contour bound (`cts:boas`) over an arbitrary
+fixed-weight problem `prob` and shifted Airy chart `phi`. -/
+structure BoasGrowthData (prob : FixedWeightProblem) (phi : ℝ → ℂ → ℂ) : Prop where
+  /-- Holomorphy of `boasHW prob c' g` on `zetaStrip c'` for large `c'`. -/
+  hdiff : ∃ c_diff : ℝ, 10000 ≤ c_diff ∧
+    ∀ {c' : ℝ}, c_diff ≤ c' → ∀ {g : ℝ → ℝ}, TestClass prob (c' / 12) g →
+      DifferentiableOn ℂ (boasHW prob c' g) (zetaStrip c')
+  /-- Real-valuedness and nonnegativity of `boasHW prob c' g` on `u ≥ (1 / 4) zetaMin c'`. -/
+  hnn : ∃ c_hr : ℝ, 10000 ≤ c_hr ∧
+    ∀ {c' T : ℝ} {g : ℝ → ℝ}, c_hr ≤ c' →
+      prob.IsWeaklyFeasible (c' / 12) T g →
+      LowerViolator phi c' T →
+      T ≤ virasoroDeltaChart c' (-virasoroAThr) →
+      ∀ {u : ℝ}, (1 / 4 : ℝ) * zetaMin c' ≤ u →
+        (boasHW prob c' g (u : ℂ)).im = 0 ∧ 0 ≤ (boasHW prob c' g (u : ℂ)).re
+  /-- Uniform exponential-polynomial strip growth bound on
+  `{ζ | (3/8) zetaMin c' ≤ Re ζ ∧ |Im ζ| ≤ 2 log c'}`. -/
+  hgrowth : ∃ c_hg C_hg : ℝ, 10000 ≤ c_hg ∧ 0 < C_hg ∧
+    ∀ {c' : ℝ} {g : ℝ → ℝ}, c_hg ≤ c' →
+      TestClass prob (c' / 12) g → (∃ t ≥ 0, g t ≠ 0) →
+      ∀ {ζ : ℂ}, (3 / 8 : ℝ) * zetaMin c' ≤ ζ.re → |ζ.im| ≤ 2 * Real.log c' →
+        ζ ∈ zetaStrip c' ∧
+          ‖boasHW prob c' g ζ‖ ≤ C_hg * c' ^ 2 * ‖1 + ζ / (c' : ℂ)‖ ^ 3 * Real.exp (2 * π * |ζ.im|)
+
+/-- Virasoro instantiation of `BoasGrowthData`, from `differentiableOn_boasH`,
+`boasH_ofReal_nonneg`, and `boasH_growth`. -/
+lemma virasoroBoasGrowthData : BoasGrowthData virasoroProblem virasoroPhi where
+  hdiff := ⟨10000, le_rfl, fun {c'} hc' {g} hg => by
+    have hfun : boasHW virasoroProblem c' g = boasH c' g :=
+      funext fun ζ => boasHW_virasoro (by linarith only [hc']) g ζ
+    rw [hfun]
+    exact differentiableOn_boasH (by linarith only [hc']) hg⟩
+  hnn := by
+    obtain ⟨c_hr, hc_hr10, hhr⟩ := boasH_ofReal_nonneg
+    refine ⟨max c_hr 10000, le_max_right _ _, fun {c' T g} hc' hwf _ hT_hi {u} hu => ?_⟩
+    have hc0 : 0 ≤ c' := by linarith only [(le_max_right c_hr 10000).trans hc']
+    rw [boasHW_virasoro hc0]
+    exact hhr ((le_max_left c_hr 10000).trans hc') hwf hT_hi hu
+  hgrowth := by
+    obtain ⟨c_hg, C_hg, hc_hg10, hChg_pos, hgr⟩ := boasH_growth
+    refine ⟨max c_hg 10000, C_hg, le_max_right _ _, hChg_pos, fun {c' g} hc' hg hnz {ζ} hre him => ?_⟩
+    have hc0 : 0 ≤ c' := by linarith only [(le_max_right c_hg 10000).trans hc']
+    rw [boasHW_virasoro hc0]
+    exact hgr ((le_max_left c_hg 10000).trans hc') hg hnz hre him
+
+private lemma boas_local_frozen_lower_gen (prob : FixedWeightProblem)
+    {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (cd : BoasChartData c0 γ0 c1 phi uhat)
+    {Gout : ℂ → ℂ} (pd : BoasPhaseData Gout)
+    (gd : BoasGrowthData prob phi) :
+    ∃ c_L C_L : ℝ, 10000 ≤ c_L ∧ 0 < C_L ∧
       ∀ {c' T R : ℝ} {g : ℝ → ℝ}, c_L ≤ c' →
-        virasoroProblem.IsWeaklyFeasible (c' / 12) T g →
+        prob.IsWeaklyFeasible (c' / 12) T g →
+        LowerViolator phi c' T →
         T ≤ virasoroDeltaChart c' (-virasoroAThr) →
-        LowerRadiusRange virasoroC1 c' R →
+        LowerRadiusRange c1 c' R →
         ∀ {z : ℝ}, boasZetaStar c' ≤ z →
           -(C_L * Real.sqrt (Real.log c') *
               (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * c' ^ (4 : ℝ) *
-              lowerPζ c' R z * (1 + xOfZeta c' z) ^ 6 * Real.exp (-(2 * π * xOfZeta c' z))) ≤
-            boasFrozenInt c' R (fun ζ => (boasH c' g (ζ : ℂ)).re) z := by
-  obtain ⟨c_hg, C_hg, hc_hg10, hChg_pos, h_growth⟩ := boasH_growth
-  obtain ⟨c_hr, hc_hr10, hhr⟩ := boasH_ofReal_nonneg
-  obtain ⟨c_T, C_P, hcT_tap, _, hPζ_props⟩ := lowerPζ_properties
+              lowerPζW prob phi uhat c' R z * (1 + xOfZeta c' z) ^ 6 *
+              Real.exp (-(2 * π * xOfZeta c' z))) ≤
+            boasFrozenIntG (lowerPζW prob phi uhat c' R) pd.thetaT c'
+              (fun ζ => (boasHW prob c' g (ζ : ℂ)).re) z := by
+  obtain ⟨c_diff, _, h_diff⟩ := gd.hdiff
+  obtain ⟨c_hg, C_hg, _, hChg_pos, h_growth⟩ := gd.hgrowth
+  obtain ⟨c_hr, _, hhr⟩ := gd.hnn
+  obtain ⟨c_T, C_P, _, _, hPζ_props⟩ := lowerPζW_properties prob cd
   let K_g : ℝ := 1 / Real.sqrt (2 * π)
   let C_top : ℝ := 36 * K_g * C_hg * 8
   let C_vert : ℝ := 6 * K_g * C_hg * 8
   let C_L : ℝ := 2 * 128 * (C_top + 2 * C_vert)
-  let c_L0 : ℝ := max (max c_hg c_hr) (max c_T (max virasoroCQEnv 10000))
-  refine ⟨c_L0, C_L, (le_max_right _ _).trans (le_max_right _ _),
-    by positivity, fun {c' T R g} hc' hwf hT_hi hR {z} hz => ?_⟩
+  let c_L0 : ℝ := max (max c_hg c_hr) (max c_diff (max c_T 10000))
+  refine ⟨c_L0, C_L, (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)),
+    by positivity, fun {c' T R g} hc' hwf hviol hT_hi hR {z} hz => ?_⟩
   have hc_hg : c_hg ≤ c' := (le_max_left _ _).trans ((le_max_left _ _).trans hc')
   have hc_hr : c_hr ≤ c' := (le_max_right _ _).trans ((le_max_left _ _).trans hc')
-  have hc_T : c_T ≤ c' := (le_max_left _ _).trans ((le_max_right _ _).trans hc')
+  have hc_diff : c_diff ≤ c' := (le_max_left _ _).trans ((le_max_right _ _).trans hc')
+  have hc_T : c_T ≤ c' := (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hc'))
   have hc10000 : 10000 ≤ c' := (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hc'))
   have hc0 : 0 < c' := by linarith only [hc10000]
   have hc1 : 1 < c' := by linarith only [hc10000]
   have hlog_ge1 : 1 ≤ Real.log c' := by
     have hexp_le : Real.exp 1 ≤ c' := (Real.exp_one_lt_d9.le).trans (by linarith only [hc10000])
     exact (Real.le_log_iff_exp_le hc0).mpr hexp_le
-  have hlog_half : (1 / 2 : ℝ) ≤ Real.log c' := by linarith only [hlog_ge1]
   have hL_le_9log : 8 * Real.log c' + 1 / 2 ≤ 9 * Real.log c' := by linarith only [hlog_ge1]
   have hexp_h : Real.exp (-(4 * π * Real.log c')) ≤ 1 / 2 := by
     have h2e : (2 : ℝ) ≤ Real.exp 1 := by
@@ -346,19 +402,17 @@ private lemma boas_local_frozen_lower :
       calc 100 * Real.sqrt c' ≤ Real.sqrt c' * Real.sqrt c' := by gcongr
         _ = c' := Real.mul_self_sqrt hc0.le
     linarith only [hlog_sq, hsq_ub, hc10000]
-  have hc0 : 0 < c' := by linarith only [hc10000]
-  have hc1 : 1 < c' := by linarith only [hc10000]
   have hzmin_pos : 0 < zetaMin c' := zetaMin_pos hc0
   have hlog_pos : 0 < Real.log c' := Real.log_pos hc1
   have hz_pos : 0 < z := by
     have : boasZetaStar c' = zetaMin c' + 8 * Real.log c' + 1 := rfl
     linarith only [hz, hzmin_pos, hlog_pos, this]
   -- Rectangle parameters
-  let φ₀ : ℝ := boasPhi0 c' z
-  let L₀ : ℝ := goodL0 c' (boasPhi0 c') z
+  let φ₀ : ℝ := boasPhi0G pd.thetaT c' z
+  let L₀ : ℝ := goodL0 c' (boasPhi0G pd.thetaT c') z
   let H : ℝ := 2 * Real.log c'
   have hH_pos : 0 < H := by dsimp [H]; positivity
-  obtain ⟨hL_lo, hL_hi, hpole_R, hpole_L⟩ := goodL0_bounds_and_poles c' (boasPhi0 c') z
+  obtain ⟨hL_lo, hL_hi, hpole_R, hpole_L⟩ := goodL0_bounds_and_poles c' (boasPhi0G pd.thetaT c') z
   have hL_pos : 0 < L₀ := by dsimp [L₀]; linarith only [hL_lo, hlog_pos]
   have hL_le9 : L₀ ≤ 9 * Real.log c' := hL_hi.trans hL_le_9log
   have h_re_min : zetaMin c' ≤ z - L₀ := by
@@ -372,7 +426,7 @@ private lemma boas_local_frozen_lower :
   let gaussC : ℂ → ℂ := fun ζ =>
     Complex.exp (-((ζ - (z : ℂ)) ^ 2) / (2 * (W_g : ℂ) ^ 2)) /
       ((Real.sqrt (2 * π) * W_g : ℝ) : ℂ)
-  let gz : ℂ → ℂ := fun ζ => gaussC ζ * boasH c' g ζ
+  let gz : ℂ → ℂ := fun ζ => gaussC ζ * boasHW prob c' g ζ
   let U : Set ℂ := {ζ : ℂ | (3 / 8 : ℝ) * zetaMin c' < ζ.re ∧ |ζ.im| < (c' / 3) * xiStar}
   have hU_open : IsOpen U :=
     (isOpen_lt continuous_const Complex.continuous_re).inter
@@ -389,7 +443,7 @@ private lemma boas_local_frozen_lower :
   have hgz_diff : DifferentiableOn ℂ gz U := by
     have hgc : Differentiable ℂ gaussC := by
       unfold gaussC; fun_prop
-    exact hgc.differentiableOn.mul ((differentiableOn_boasH (by linarith only [hc10000]) hwf.1).mono hU_sub)
+    exact hgc.differentiableOn.mul ((h_diff hc_diff hwf.1).mono hU_sub)
   have hgaussC_real : ∀ u : ℝ, gaussC (u : ℂ) = ((gaussW c' (z - u) : ℝ) : ℂ) := by
     intro u
     rw [← gaussW_symm c' (z - u), show -(z - u) = u - z by ring]
@@ -401,12 +455,12 @@ private lemma boas_local_frozen_lower :
     rw [harg, ← Complex.ofReal_exp]
     push_cast; rfl
   have hgz_real_eq : ∀ {u : ℝ}, z - L₀ ≤ u →
-      (gz (u : ℂ)).re = gaussW c' (z - u) * (boasH c' g (u : ℂ)).re ∧ (gz (u : ℂ)).im = 0 := by
+      (gz (u : ℂ)).re = gaussW c' (z - u) * (boasHW prob c' g (u : ℂ)).re ∧ (gz (u : ℂ)).im = 0 := by
     intro u hu
     have hu_q : (1 / 4 : ℝ) * zetaMin c' ≤ u := by linarith only [hzmin_pos, h_re_min, hu]
-    obtain ⟨hHim, _⟩ := hhr hc_hr hwf hT_hi hu_q
-    have hH_eq : boasH c' g (u : ℂ) = (((boasH c' g (u : ℂ)).re : ℝ) : ℂ) := Complex.ext rfl hHim
-    have hgz_eq : gz (u : ℂ) = ((gaussW c' (z - u) * (boasH c' g (u : ℂ)).re : ℝ) : ℂ) := by
+    obtain ⟨hHim, _⟩ := hhr hc_hr hwf hviol hT_hi hu_q
+    have hH_eq : boasHW prob c' g (u : ℂ) = (((boasHW prob c' g (u : ℂ)).re : ℝ) : ℂ) := Complex.ext rfl hHim
+    have hgz_eq : gz (u : ℂ) = ((gaussW c' (z - u) * (boasHW prob c' g (u : ℂ)).re : ℝ) : ℂ) := by
       dsimp [gz]
       rw [hgaussC_real u]
       conv_lhs => rhs; rw [hH_eq]
@@ -432,7 +486,7 @@ private lemma boas_local_frozen_lower :
     intro n hlo _
     rw [(hgz_real_eq hlo.le).1]
     have hu_q : (1 / 4 : ℝ) * zetaMin c' ≤ (n : ℝ) + φ₀ := by linarith only [hzmin_pos, h_re_min, hlo]
-    exact mul_nonneg (gaussW_nonneg c' _) (hhr hc_hr hwf hT_hi hu_q).2
+    exact mul_nonneg (gaussW_nonneg c' _) (hhr hc_hr hwf hviol hT_hi hu_q).2
   -- Growth bound on the rectangle `Icc (z - L₀) (z + L₀) ×ℂ Icc 0 H`
   set x : ℝ := xOfZeta c' z
   obtain ⟨hx_gt, hcum_eq, _⟩ := xOfZeta_spec hc0 hz_pos
@@ -452,9 +506,6 @@ private lemma boas_local_frozen_lower :
       have := cumulN_le_sq hx_gt.le
       nlinarith only [this, hc0]
     have hLH_ub : L₀ + H ≤ c' / 2 := by
-      have : L₀ + H ≤ 8 * Real.log c' + 1 / 2 + 2 * Real.log c' := by
-        dsimp [H]; linarith only [hL_hi]
-      -- Note `8 log c' + 1/2 ≤ c'/4` gives `2 log c' ≤ c'/16`, so `L₀ + H ≤ c'/2`
       linarith only [hL_hi, h8_le_c4, hc10000, show 2 * Real.log c' ≤ c' / 16 by linarith only [h8_le_c4]]
     have h1ζ : ‖1 + ζ / (c' : ℂ)‖ ≤ 2 * (1 + x) ^ 2 := by
       have htri : ‖1 + ζ / (c' : ℂ)‖ ≤ 1 + ‖ζ‖ / c' := by
@@ -472,12 +523,12 @@ private lemma boas_local_frozen_lower :
     calc ‖1 + ζ / (c' : ℂ)‖ ^ 3 ≤ (2 * (1 + x) ^ 2) ^ 3 := pow_le_pow_left₀ h1ζ_nn h1ζ 3
       _ = 8 * (1 + x) ^ 6 := by ring
   have hgz_rect_growth : ∀ {ζ : ℂ}, ζ ∈ (Icc (z - L₀) (z + L₀)) ×ℂ (Icc 0 H) →
-      ‖boasH c' g ζ‖ ≤ C_hg * c' ^ 2 * (8 * (1 + x) ^ 6) * Real.exp (2 * π * |ζ.im|) := by
+      ‖boasHW prob c' g ζ‖ ≤ C_hg * c' ^ 2 * (8 * (1 + x) ^ 6) * Real.exp (2 * π * |ζ.im|) := by
     intro ζ hζ
     have hre_ge : (3 / 8 : ℝ) * zetaMin c' ≤ ζ.re := by linarith only [hzmin_pos, h_re_min, hζ.1.1]
     have him_le : |ζ.im| ≤ 2 * Real.log c' := abs_le.mpr ⟨by linarith only [hζ.2.1, hH_pos], hζ.2.2⟩
     have hg := (h_growth hc_hg hwf.1 hwf.2.1 hre_ge him_le).2
-    calc ‖boasH c' g ζ‖
+    calc ‖boasHW prob c' g ζ‖
         ≤ C_hg * c' ^ 2 * ‖1 + ζ / (c' : ℂ)‖ ^ 3 * Real.exp (2 * π * |ζ.im|) := hg
       _ ≤ C_hg * c' ^ 2 * (8 * (1 + x) ^ 6) * Real.exp (2 * π * |ζ.im|) := by
           gcongr; exact h_poly_norm hζ
@@ -503,7 +554,7 @@ private lemma boas_local_frozen_lower :
               (Real.sqrt (2 * π) * W_g)
             ≤ c' / (Real.sqrt (2 * π) * W_g) := div_le_div_of_nonneg_right hgt (by positivity)
           _ = 1 / Real.sqrt (2 * π) * c' / W_g := by ring
-      have hH_growth : ‖boasH c' g ((u : ℂ) + H * I)‖ ≤
+      have hH_growth : ‖boasHW prob c' g ((u : ℂ) + H * I)‖ ≤
           C_hg * c' ^ 2 * (8 * (1 + x) ^ 6) * Real.exp (2 * π * H) := by
         have h1 := hgz_rect_growth hmem
         simpa [abs_of_pos hH_pos] using h1
@@ -583,7 +634,7 @@ private lemma boas_local_frozen_lower :
         rw [← Real.exp_add, show 2 * π * y + -(4 * π * y) = -(2 * π * y) by ring]
         exact Real.exp_le_one_iff.mpr (by nlinarith only [Real.pi_pos, hy0])
       rw [norm_mul, norm_mul]
-      calc ‖gaussC ((x₀ : ℂ) + y * I)‖ * ‖boasH c' g ((x₀ : ℂ) + y * I)‖ *
+      calc ‖gaussC ((x₀ : ℂ) + y * I)‖ * ‖boasHW prob c' g ((x₀ : ℂ) + y * I)‖ *
             ‖boasK φ₀ ((x₀ : ℂ) + y * I)‖
           ≤ (K_g * c' ^ (-15 : ℝ) / W_g) *
               (C_hg * c' ^ 2 * (8 * (1 + x) ^ 6) * Real.exp (2 * π * y)) *
@@ -614,12 +665,12 @@ private lemma boas_local_frozen_lower :
           dsimp [C_vert]; ring
   have hRight_bd := hVert_bd (Or.inl rfl) hpole_R
   have hLeft_bd := hVert_bd (Or.inr rfl) hpole_L
-  -- Combine with `boas_local_lower` and `boasA_eq_cos`
+  -- Combine with `boas_local_lower` and `boasAG_eq_cos`
   have hlocal := boas_local_lower gz φ₀ (z - L₀) (z + L₀) H hab hH_pos hU_open hgz_diff
     hrect_sub_U hgz_real ha_ne hb_ne hgz_poles
   have hosc_eq : ∫ ζ in (z - L₀)..(z + L₀), (gz (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀))) =
       ∫ ζ in (z - L₀)..(z + L₀),
-        gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀))) := by
+        gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀))) := by
     refine intervalIntegral.integral_congr fun ζ hζ => ?_
     rw [uIcc_of_le hab.le] at hζ
     rw [(hgz_real_eq hζ.1).1]
@@ -627,47 +678,49 @@ private lemma boas_local_frozen_lower :
   -- Nonnegativity of `(1 - W₀) * gaussW * h` on `[z - L₀, z + L₀]`
   set W₀ : ℝ := lowerWeps (c' ^ (-2 : ℝ)) (lowerY x)
   have hW₀_mem : W₀ ∈ Icc (0 : ℝ) 1 := lowerWeps_mem_Icc (Real.rpow_nonneg hc0.le (-2)) hx_gt
-  have hPζ_nn : 0 ≤ lowerPζ c' R z := by
+  have hPζ_nn : 0 ≤ lowerPζW prob phi uhat c' R z := by
     have hz_half : zetaMin c' / 2 ≤ z := by linarith only [hzmin_pos, h_re_min, hL_pos]
     obtain ⟨_, _, _, hP_spec, _⟩ := hPζ_props hc_T hR
     exact (hP_spec hz_half).1.le
   have h_sub_nn : 0 ≤ ∫ ζ in (z - L₀)..(z + L₀),
-      (1 - W₀) * (gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re) := by
+      (1 - W₀) * (gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re) := by
     refine intervalIntegral.integral_nonneg hab.le fun ζ hζ => ?_
     have hq : (1 / 4 : ℝ) * zetaMin c' ≤ ζ := by linarith only [hzmin_pos, h_re_min, hζ.1]
     exact mul_nonneg (by linarith only [hW₀_mem.2])
-      (mul_nonneg (gaussW_nonneg c' _) (hhr hc_hr hwf hT_hi hq).2)
-  have h_gaussH_int : IntervalIntegrable (fun ζ => gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re)
+      (mul_nonneg (gaussW_nonneg c' _) (hhr hc_hr hwf hviol hT_hi hq).2)
+  have h_gaussH_int : IntervalIntegrable (fun ζ => gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re)
       volume (z - L₀) (z + L₀) := by
-    have hcont : ContinuousOn (fun ζ => gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re) (Icc (z - L₀) (z + L₀)) := by
+    have hcont : ContinuousOn (fun ζ => gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re) (Icc (z - L₀) (z + L₀)) := by
       have hg_c : ContinuousOn (fun ζ => gaussW c' (z - ζ)) (Icc (z - L₀) (z + L₀)) := by
         unfold gaussW; fun_prop
-      have hH_c : ContinuousOn (fun ζ : ℝ => (boasH c' g (ζ : ℂ)).re) (Icc (z - L₀) (z + L₀)) := by
+      have hH_c : ContinuousOn (fun ζ : ℝ => (boasHW prob c' g (ζ : ℂ)).re) (Icc (z - L₀) (z + L₀)) := by
         have hm : MapsTo (fun ζ : ℝ => (ζ : ℂ)) (Icc (z - L₀) (z + L₀)) U :=
           fun ζ hζ => hrect_sub_U ⟨hζ, ⟨le_rfl, hH_pos.le⟩⟩
         exact Complex.continuous_re.comp_continuousOn
-          ((differentiableOn_boasH (by linarith only [hc10000]) hwf.1).continuousOn.comp
+          ((h_diff hc_diff hwf.1).continuousOn.comp
             Complex.continuous_ofReal.continuousOn (hm.mono Subset.rfl hU_sub))
       exact hg_c.mul hH_c
     exact hcont.intervalIntegrable_of_Icc hab.le
   have h_osc_int : IntervalIntegrable
-      (fun ζ => gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀))))
+      (fun ζ => gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀))))
       volume (z - L₀) (z + L₀) := by
     have hcos : Continuous (fun ζ : ℝ => 1 + 2 * Real.cos (2 * π * (ζ - φ₀))) := by fun_prop
     exact h_gaussH_int.mul_continuousOn hcos.continuousOn
-  have hfrozen_eq : boasFrozenInt c' R (fun ζ => (boasH c' g (ζ : ℂ)).re) z =
-      lowerPζ c' R z * ((1 - W₀) * (∫ ζ in (z - L₀)..(z + L₀), gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re) +
-        W₀ * (∫ ζ in (z - L₀)..(z + L₀),
-          gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀))))) := by
-    unfold boasFrozenInt
+  have hfrozen_eq : boasFrozenIntG (lowerPζW prob phi uhat c' R) pd.thetaT c'
+        (fun ζ => (boasHW prob c' g (ζ : ℂ)).re) z =
+      lowerPζW prob phi uhat c' R z *
+        ((1 - W₀) * (∫ ζ in (z - L₀)..(z + L₀), gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re) +
+         W₀ * (∫ ζ in (z - L₀)..(z + L₀),
+           gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀))))) := by
+    unfold boasFrozenIntG
     dsimp [L₀, φ₀, W₀, x]
     rw [← intervalIntegral.integral_const_mul (1 - lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))),
       ← intervalIntegral.integral_const_mul (lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))),
       ← intervalIntegral.integral_add (h_gaussH_int.const_mul _) (h_osc_int.const_mul _),
-      ← intervalIntegral.integral_const_mul (lowerPζ c' R z)]
+      ← intervalIntegral.integral_const_mul (lowerPζW prob phi uhat c' R z)]
     refine intervalIntegral.integral_congr fun ζ _ => ?_
-    rw [boasA_eq_cos c' R ζ z hz_pos]
-    dsimp [φ₀, boasPhi0]
+    rw [boasAG_eq_cos (lowerPζW prob phi uhat c' R) pd.thetaT c' ζ z hz_pos]
+    dsimp [φ₀, boasPhi0G]
     ring
   have hEdge_tot : ‖boasTop gz φ₀ (z - L₀) (z + L₀) H‖ +
       ‖boasVert gz φ₀ (z + L₀) H‖ + ‖boasVert gz φ₀ (z - L₀) H‖ ≤
@@ -694,71 +747,80 @@ private lemma boas_local_frozen_lower :
           linarith only [h1, h2]
   have hW_decay : W₀ ≤ 128 * c' ^ (4 : ℝ) * Real.exp (-(2 * π * x)) :=
     lowerWeps_exp_decay hc1.le hx_gt
-  have h_drop_nonneg : 0 ≤ lowerPζ c' R z * ((1 - W₀) * ∫ ζ in (z - L₀)..(z + L₀),
-      gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re) := by
+  have h_drop_nonneg : 0 ≤ lowerPζW prob phi uhat c' R z * ((1 - W₀) * ∫ ζ in (z - L₀)..(z + L₀),
+      gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re) := by
     have h1 := h_sub_nn
     rw [intervalIntegral.integral_const_mul] at h1
     exact mul_nonneg hPζ_nn h1
   have h_edge_mul : -(C_L * Real.sqrt (Real.log c') *
         (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * c' ^ (4 : ℝ) *
-        lowerPζ c' R z * (1 + x) ^ 6 * Real.exp (-(2 * π * x))) ≤
-      lowerPζ c' R z * (W₀ * ∫ ζ in (z - L₀)..(z + L₀),
-        gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀)))) := by
+        lowerPζW prob phi uhat c' R z * (1 + x) ^ 6 * Real.exp (-(2 * π * x))) ≤
+      lowerPζW prob phi uhat c' R z * (W₀ * ∫ ζ in (z - L₀)..(z + L₀),
+        gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀)))) := by
     have hE_neg : -((2 * (C_top + 2 * C_vert)) * Real.sqrt (Real.log c') *
           (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * (1 + x) ^ 6) ≤
         ∫ ζ in (z - L₀)..(z + L₀),
-          gaussW c' (z - ζ) * (boasH c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀))) := by
+          gaussW c' (z - ζ) * (boasHW prob c' g (ζ : ℂ)).re * (1 + 2 * Real.cos (2 * π * (ζ - φ₀))) := by
       linarith only [hlocal, hEdge_tot]
-    have hPW_nn : 0 ≤ lowerPζ c' R z * W₀ := mul_nonneg hPζ_nn hW₀_mem.1
+    have hPW_nn : 0 ≤ lowerPζW prob phi uhat c' R z * W₀ := mul_nonneg hPζ_nn hW₀_mem.1
     have h1 := mul_le_mul_of_nonneg_left hE_neg hPW_nn
-    have h2 : lowerPζ c' R z * W₀ *
+    have h2 : lowerPζW prob phi uhat c' R z * W₀ *
           ((2 * (C_top + 2 * C_vert)) * Real.sqrt (Real.log c') *
             (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * (1 + x) ^ 6) ≤
         C_L * Real.sqrt (Real.log c') * (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * c' ^ (4 : ℝ) *
-          lowerPζ c' R z * (1 + x) ^ 6 * Real.exp (-(2 * π * x)) := by
+          lowerPζW prob phi uhat c' R z * (1 + x) ^ 6 * Real.exp (-(2 * π * x)) := by
       have hCL_eq : 2 * (C_top + 2 * C_vert) * 128 = C_L := by
         dsimp [C_L]; ring
-      calc lowerPζ c' R z * W₀ *
+      calc lowerPζW prob phi uhat c' R z * W₀ *
             ((2 * (C_top + 2 * C_vert)) * Real.sqrt (Real.log c') *
               (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * (1 + x) ^ 6)
-          ≤ lowerPζ c' R z * (128 * c' ^ (4 : ℝ) * Real.exp (-(2 * π * x))) *
+          ≤ lowerPζW prob phi uhat c' R z * (128 * c' ^ (4 : ℝ) * Real.exp (-(2 * π * x))) *
               ((2 * (C_top + 2 * C_vert)) * Real.sqrt (Real.log c') *
                 (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * (1 + x) ^ 6) := by
             gcongr
         _ = C_L * Real.sqrt (Real.log c') *
               (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * c' ^ (4 : ℝ) *
-              lowerPζ c' R z * (1 + x) ^ 6 * Real.exp (-(2 * π * x)) := by
+              lowerPζW prob phi uhat c' R z * (1 + x) ^ 6 * Real.exp (-(2 * π * x)) := by
             rw [← hCL_eq]; ring
     linarith only [h1, h2]
   rw [hfrozen_eq, mul_add]
   linarith only [h_drop_nonneg, h_edge_mul]
 
-/-! ### 3. Main Virasoro Boas assembly (`virasoro_lowerBand_lower_bound`) -/
+/-! ### 3. General-weight Boas assembly (`fixedWeight_lowerBand_lower_bound`) and Virasoro corollary -/
 
-/-- **`cts:boas`** (unconditional at Virasoro): at every good radius `R ∈ LowerRadiusRange virasoroC1 c'`,
-the band integral satisfies `lowerBand virasoroProblem Gout virasoroPhi virasoroUhat c' R g ≥ -C c'^{-4/3}`. -/
-theorem virasoro_lowerBand_lower_bound :
+/-- **General-weight sign-free `cts:boas` (local strip Boas lower bound)**:
+for any fixed-weight problem `prob`, `Q : LemmaQData prob`, chart data `cd : BoasChartData c0 γ0 c1 phi uhat`,
+outer-phase data `pd : BoasPhaseData Gout`, and holomorphic strip growth data `gd : BoasGrowthData prob phi`,
+at every macroscopic radius `R ∈ LowerRadiusRange c1 c'`,
+`lowerBand prob Gout phi uhat c' R g ≥ -C c'^{-4/3}`. -/
+theorem fixedWeight_lowerBand_lower_bound (prob : FixedWeightProblem) (Q : LemmaQData prob)
+    {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (cd : BoasChartData c0 γ0 c1 phi uhat)
+    {Gout : ℂ → ℂ} (pd : BoasPhaseData Gout)
+    (gd : BoasGrowthData prob phi) :
     ∃ cc C : ℝ, 10000 ≤ cc ∧ 0 ≤ C ∧
       ∀ c : ℝ, cc ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ),
-        virasoroProblem.IsWeaklyFeasible (c / 12) T g →
-        LowerViolator virasoroPhi c T →
+        prob.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator phi c T →
         T ≤ virasoroDeltaChart c (-virasoroAThr) →
-        ∀ (N : ℕ) (R : ℝ), LowerGoodCircle N R → LowerRadiusRange virasoroC1 c R →
-          -(C * c ^ (-(4 / 3 : ℝ))) ≤ lowerBand virasoroProblem Gout virasoroPhi virasoroUhat c R g := by
-  obtain ⟨c_F, C_F, hcF_10, hCF_pos, hF⟩ := boas_freezing_estimate
-  obtain ⟨c_Z, K_1, K_early, K_err, hcZ_max, hK1_pos, hKe_pos, hKerr_pos, hZ⟩ := boas_zeta_to_lowerBand
-  obtain ⟨c_L, C_L, hcL_max, hCL_pos, hL⟩ := boas_local_frozen_lower
-  obtain ⟨c_T, _, hcT_tap, _, hPζ_props⟩ := lowerPζ_properties
-  obtain ⟨hint_exp, hval_exp⟩ := integral_exp_poly_decay
-  let C_exp : ℝ := (2 : ℝ) ^ 7 * (1 + (Nat.factorial 7 : ℝ) / π ^ 7) / π
-  let C_loc : ℝ := 4 * C_L * C_exp / (Real.sqrt 3 * π) + 1
+        ∀ (N : ℕ) (R : ℝ), LowerGoodCircle N R → LowerRadiusRange c1 c R →
+          -(C * c ^ (-(4 / 3 : ℝ))) ≤ lowerBand prob Gout phi uhat c R g := by
+  obtain ⟨c_F, C_F, hcF_10, hCF_pos, hF⟩ := boas_freezing_estimate_gen prob cd pd
+  obtain ⟨c_Z, K_1, K_early, K_err, hcZ_max, hK1_pos, hKe_pos, hKerr_pos, hZ⟩ :=
+    fixedWeight_boas_zeta_to_lowerBand prob Q cd pd
+  obtain ⟨c_L, C_L, hcL_max, hCL_pos, hL⟩ := boas_local_frozen_lower_gen prob cd pd gd
+  obtain ⟨c_T, _, hcT_tap, _, hPζ_props⟩ := lowerPζW_properties prob cd
+  let nW : ℕ := prob.w - 1 + 7
+  obtain ⟨hint_exp, hval_exp⟩ := integral_exp_poly_decay_nat nW
+  let C_exp : ℝ := (2 : ℝ) ^ nW * (1 + (Nat.factorial nW : ℝ) / π ^ nW) / π
+  let C_loc : ℝ := 4 * C_L * ((2 : ℝ) ^ (prob.w - 1) * C_exp) / (Real.sqrt 3 * π) + 1
   let C_tot : ℝ := K_err + C_F * K_1 + 9 * K_early + C_loc
   have hCexp_nn : 0 ≤ C_exp := by dsimp [C_exp]; positivity
   have hCloc_pos : 0 < C_loc := by dsimp [C_loc]; positivity
   have hCtot_pos : 0 < C_tot := by positivity
   have htop_exp : 3 - 4 * π + 37 / 8 < -(4 / 3 : ℝ) := by
     have := top_edge_exponent; linarith only [this]
-  have htap10 : 10000 ≤ taperC0 := by linarith only [taperC0_ge]
+  have htap10 : 10000 ≤ taperC0G cd := by linarith only [taperC0G_ge cd]
   refine ⟨max (max c_F c_Z) (max c_L (max c_T 10000)), C_tot,
     (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)), hCtot_pos.le,
     fun c' hc' T g hwf hviol hT_hi N R _ hR => ?_⟩
@@ -766,15 +828,16 @@ theorem virasoro_lowerBand_lower_bound :
   have hcZ : c_Z ≤ c' := (le_max_right _ _).trans ((le_max_left _ _).trans hc')
   have hcL : c_L ≤ c' := (le_max_left _ _).trans ((le_max_right _ _).trans hc')
   have hcT : c_T ≤ c' := (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hc'))
-  have hc_tap : taperC0 ≤ c' := hcT_tap.trans hcT
+  have hc_tap : taperC0G cd ≤ c' := hcT_tap.trans hcT
   have hc10000 : 10000 ≤ c' := htap10.trans hc_tap
   have hc0 : 0 < c' := by linarith only [hc10000]
   have hc1 : 1 ≤ c' := by linarith only [hc10000]
   obtain ⟨h_aesm, h_nn, hPh_int, h_tot, h_early, h_band_err⟩ := hZ hcZ hwf hviol hT_hi hR
   obtain ⟨hFr_int, hFr_err⟩ := hF hcF hR h_aesm h_nn hPh_int
-  let h : ℝ → ℝ := fun ζ => (boasH c' g (ζ : ℂ)).re
-  -- Step 1: Bound `∫_{boasZetaStar c'}^∞ lowerPζ(z) (1 + x(z))^6 exp(-2π x(z)) dz ≤ √c' / (√3 π) * C_exp`
-  let φ : ℝ → ℝ := fun z => lowerPζ c' R z * (1 + xOfZeta c' z) ^ 6 * Real.exp (-(2 * π * xOfZeta c' z))
+  let h : ℝ → ℝ := fun ζ => (boasHW prob c' g (ζ : ℂ)).re
+  -- Step 1: Bound `∫_{boasZetaStar c'}^∞ lowerPζW(z) (1 + x(z))^6 exp(-2π x(z)) dz`
+  let φ : ℝ → ℝ := fun z =>
+    lowerPζW prob phi uhat c' R z * (1 + xOfZeta c' z) ^ 6 * Real.exp (-(2 * π * xOfZeta c' z))
   have hzstar_pos : 0 < boasZetaStar c' := by
     have := zetaMin_pos hc0
     have := Real.log_nonneg hc1
@@ -787,7 +850,8 @@ theorem virasoro_lowerBand_lower_bound :
   have hx_img_sub : xOfZeta c' '' Ioi (boasZetaStar c') ⊆ Ioi xiStar := by
     rintro x ⟨z, hz, rfl⟩
     exact (xOfZeta_spec hc0 (hzstar_pos.trans hz)).1
-  let majX : ℝ → ℝ := fun x => (Real.sqrt c' / (Real.sqrt 3 * π)) * ((1 + x) ^ 7 * Real.exp (-(2 * π * x)))
+  let majX : ℝ → ℝ := fun x =>
+    ((2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π)) * ((1 + x) ^ nW * Real.exp (-(2 * π * x)))
   have hmajX_int : IntegrableOn majX (xOfZeta c' '' Ioi (boasZetaStar c')) :=
     (hint_exp.mono_set hx_img_sub).const_mul _
   have hmajZ_int : IntegrableOn (fun z => (2 / (c' * rhoU (xOfZeta c' z))) * majX (xOfZeta c' z))
@@ -806,52 +870,68 @@ theorem virasoro_lowerBand_lower_bound :
     have hx_gt := (xOfZeta_spec hc0 hz_pos).1
     have hx_pos := xiStar_pos.trans hx_gt
     have hρ_pos := rhoU_pos hx_gt
-    have htap_le : lowerTaper virasoroPhi virasoroUhat c' R (c' * xOfZeta c' z ^ 2 / 3) ≤ 1 := by
-      rw [lowerTaper_zeta_eq hc_tap hR hz_pos]
-      obtain ⟨_, _, _, hW_spec⟩ := taperWζ_bounds_and_derivs hc_tap hR
+    have htap_le : lowerTaper phi uhat c' R (c' * xOfZeta c' z ^ 2 / 3) ≤ 1 := by
+      rw [lowerTaper_zeta_eq_gen cd hc_tap hR hz_pos]
+      obtain ⟨_, _, _, hW_spec⟩ := taperWζG_bounds_and_derivs cd hc_tap hR
       have hz_half : zetaMin c' / 2 ≤ z := by
         have hln := Real.log_nonneg hc1
         have hz' := mem_Ioi.mp hz
         unfold boasZetaStar at hz'
         linarith only [zetaMin_pos hc0, hz', hln]
       exact (hW_spec hz_half).2.1
-    have hP0_pos := lowerP0_pos hc0 hz_pos
-    have hPζ_le_P0 : lowerPζ c' R z ≤ lowerP0 c' z := by
-      unfold lowerPζ
+    have hP0_pos := lowerP0W_pos prob hc0 hz_pos
+    have hPζ_le_P0 : lowerPζW prob phi uhat c' R z ≤ lowerP0W prob c' z := by
+      unfold lowerPζW
       exact mul_le_of_le_one_left hP0_pos.le htap_le
-    have hP0_le : lowerP0 c' z ≤
-        (2 / (c' * rhoU (xOfZeta c' z))) * (Real.sqrt c' / (Real.sqrt 3 * π) * (1 + xOfZeta c' z)) := by
-      unfold lowerP0
+    have hP0_le : lowerP0W prob c' z ≤
+        (2 / (c' * rhoU (xOfZeta c' z))) *
+          ((2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π) *
+            (1 + xOfZeta c' z) ^ (prob.w - 1 + 1)) := by
+      unfold lowerP0W
       have hsqrt_le : Real.sqrt (xOfZeta c' z) ≤ 1 + xOfZeta c' z := by
         have hsq_le_one_add : Real.sqrt (xOfZeta c' z) ^ 2 ≤ (1 + xOfZeta c' z) ^ 2 := by
           rw [Real.sq_sqrt hx_pos.le]
           nlinarith only [hx_pos]
         nlinarith only [hsq_le_one_add, Real.sqrt_nonneg (xOfZeta c' z), hx_pos]
-      have hexp_le1 : (1 - Real.exp (-(4 * π * xOfZeta c' z))) ^ 2 ≤ 1 := by
-        have h1 : 0 < Real.exp (-(4 * π * xOfZeta c' z)) := Real.exp_pos _
-        have h2 : Real.exp (-(4 * π * xOfZeta c' z)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [Real.pi_pos])
-        nlinarith only [h1, h2]
-      calc 2 * Real.sqrt (xOfZeta c' z) * (1 - Real.exp (-(4 * π * xOfZeta c' z))) ^ 2 /
-            (Real.sqrt 3 * π * Real.sqrt c' * rhoU (xOfZeta c' z))
-          ≤ 2 * (1 + xOfZeta c' z) * 1 / (Real.sqrt 3 * π * Real.sqrt c' * rhoU (xOfZeta c' z)) := by
+      have hQ_le1 : prob.nullPoly (Real.exp (-4 * π * xOfZeta c' z)) ≤ 1 :=
+        nullPoly_exp_le_one prob hx_pos.le
+      have hQ_nn : 0 ≤ prob.nullPoly (Real.exp (-4 * π * xOfZeta c' z)) :=
+        (nullPoly_exp_pos prob hx_pos).le
+      have h2x_le : (2 * xOfZeta c' z) ^ (prob.w - 1) ≤
+          (2 : ℝ) ^ (prob.w - 1) * (1 + xOfZeta c' z) ^ (prob.w - 1) := by
+        rw [mul_pow]
+        gcongr
+        linarith only [hx_pos]
+      calc (2 * xOfZeta c' z) ^ (prob.w - 1) * prob.nullPoly (Real.exp (-4 * π * xOfZeta c' z)) *
+            (2 * Real.sqrt (xOfZeta c' z) / (Real.sqrt 3 * π * Real.sqrt c' * rhoU (xOfZeta c' z)))
+          ≤ ((2 : ℝ) ^ (prob.w - 1) * (1 + xOfZeta c' z) ^ (prob.w - 1)) * 1 *
+              (2 * (1 + xOfZeta c' z) / (Real.sqrt 3 * π * Real.sqrt c' * rhoU (xOfZeta c' z))) := by
             gcongr
-        _ = (2 / (c' * rhoU (xOfZeta c' z))) * (Real.sqrt c' / (Real.sqrt 3 * π) * (1 + xOfZeta c' z)) := by
+        _ = (2 / (c' * rhoU (xOfZeta c' z))) *
+              ((2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π) *
+                (1 + xOfZeta c' z) ^ (prob.w - 1 + 1)) := by
+            rw [pow_succ]
             have h3p : 0 < Real.sqrt (3 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
             have hsc_p : 0 < Real.sqrt c' := Real.sqrt_pos.mpr hc0
             have hsqc : Real.sqrt c' ^ 2 = c' := Real.sq_sqrt hc0.le
             field_simp [hc0.ne', hρ_pos.ne', h3p.ne', Real.pi_pos.ne', hsc_p.ne']
-            linarith only [hsqc]
+            exact hsqc.symm
     have hex_nn : 0 ≤ (1 + xOfZeta c' z) ^ 6 * Real.exp (-(2 * π * xOfZeta c' z)) := by positivity
-    calc φ z = lowerPζ c' R z * ((1 + xOfZeta c' z) ^ 6 * Real.exp (-(2 * π * xOfZeta c' z))) := by
+    have hpow_comb : (1 + xOfZeta c' z) ^ (prob.w - 1 + 1) * (1 + xOfZeta c' z) ^ 6 =
+        (1 + xOfZeta c' z) ^ nW := by
+      rw [← pow_add]
+    calc φ z = lowerPζW prob phi uhat c' R z * ((1 + xOfZeta c' z) ^ 6 * Real.exp (-(2 * π * xOfZeta c' z))) := by
           dsimp [φ]; ring
-      _ ≤ ((2 / (c' * rhoU (xOfZeta c' z))) * (Real.sqrt c' / (Real.sqrt 3 * π) * (1 + xOfZeta c' z))) *
+      _ ≤ ((2 / (c' * rhoU (xOfZeta c' z))) *
+            ((2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π) *
+              (1 + xOfZeta c' z) ^ (prob.w - 1 + 1))) *
             ((1 + xOfZeta c' z) ^ 6 * Real.exp (-(2 * π * xOfZeta c' z))) :=
           mul_le_mul_of_nonneg_right (hPζ_le_P0.trans hP0_le) hex_nn
       _ = (2 / (c' * rhoU (xOfZeta c' z))) * majX (xOfZeta c' z) := by
-          dsimp [majX]; ring
+          dsimp [majX]; rw [← hpow_comb]; ring
   have hφ_cont : ContinuousOn φ (Ioi (boasZetaStar c')) := by
     obtain ⟨_, _, _, hP_spec, _⟩ := hPζ_props hcT hR
-    have hP_c : ContinuousOn (lowerPζ c' R) (Ioi (boasZetaStar c')) := fun z hz => by
+    have hP_c : ContinuousOn (lowerPζW prob phi uhat c' R) (Ioi (boasZetaStar c')) := fun z hz => by
       have hz_half : zetaMin c' / 2 ≤ z := by
         have hln := Real.log_nonneg hc1; have hz' := mem_Ioi.mp hz
         unfold boasZetaStar at hz'; linarith only [zetaMin_pos hc0, hz', hln]
@@ -864,19 +944,19 @@ theorem virasoro_lowerBand_lower_bound :
     refine hmajZ_int.mono' (hφ_cont.aestronglyMeasurable measurableSet_Ioi) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with z hz
     have hz_pos := hzstar_pos.trans hz
-    have htap_nn : 0 ≤ lowerTaper virasoroPhi virasoroUhat c' R (c' * xOfZeta c' z ^ 2 / 3) := by
-      rw [lowerTaper_zeta_eq hc_tap hR hz_pos]
-      obtain ⟨_, _, _, hW_spec⟩ := taperWζ_bounds_and_derivs hc_tap hR
+    have htap_nn : 0 ≤ lowerTaper phi uhat c' R (c' * xOfZeta c' z ^ 2 / 3) := by
+      rw [lowerTaper_zeta_eq_gen cd hc_tap hR hz_pos]
+      obtain ⟨_, _, _, hW_spec⟩ := taperWζG_bounds_and_derivs cd hc_tap hR
       have hz_half : zetaMin c' / 2 ≤ z := by
         have hln := Real.log_nonneg hc1; have hz' := mem_Ioi.mp hz
         unfold boasZetaStar at hz'; linarith only [zetaMin_pos hc0, hz', hln]
       exact (hW_spec hz_half).1.le
-    have hP_nn : 0 ≤ lowerPζ c' R z := mul_nonneg htap_nn (lowerP0_pos hc0 hz_pos).le
+    have hP_nn : 0 ≤ lowerPζW prob phi uhat c' R z := mul_nonneg htap_nn (lowerP0W_pos prob hc0 hz_pos).le
     have hx_pos := xiStar_pos.trans (xOfZeta_spec hc0 hz_pos).1
     rw [Real.norm_of_nonneg (by dsimp [φ]; positivity)]
     exact hφ_le_maj z hz
   have hφ_int_bd : ∫ z in Ioi (boasZetaStar c'), φ z ≤
-      Real.sqrt c' / (Real.sqrt 3 * π) * C_exp := by
+      (2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π) * C_exp := by
     have h1 := MeasureTheory.setIntegral_mono_on hφ_int hmajZ_int measurableSet_Ioi hφ_le_maj
     have h2 : ∫ z in Ioi (boasZetaStar c'), (2 / (c' * rhoU (xOfZeta c' z))) * majX (xOfZeta c' z) =
         ∫ x in xOfZeta c' '' Ioi (boasZetaStar c'), majX x := by
@@ -890,7 +970,8 @@ theorem virasoro_lowerBand_lower_bound :
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
       have hx_nn := (xiStar_pos.trans hx).le
       dsimp [majX]; positivity
-    have h4 : ∫ x in Ioi xiStar, majX x ≤ Real.sqrt c' / (Real.sqrt 3 * π) * C_exp := by
+    have h4 : ∫ x in Ioi xiStar, majX x ≤
+        (2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π) * C_exp := by
       dsimp [majX]
       rw [MeasureTheory.integral_const_mul]
       gcongr
@@ -898,24 +979,26 @@ theorem virasoro_lowerBand_lower_bound :
   -- Step 2: Integrate the local lower bound over `Ici (boasZetaStar c')`
   let fac : ℝ := C_L * Real.sqrt (Real.log c') * (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * c' ^ (4 : ℝ)
   have hfac_nn : 0 ≤ fac := by dsimp [fac]; positivity
-  have hFr_int_Ioi : IntegrableOn (boasFrozenInt c' R h) (Ioi (boasZetaStar c')) :=
+  have hFr_int_Ioi : IntegrableOn (boasFrozenIntG (lowerPζW prob phi uhat c' R) pd.thetaT c' h)
+      (Ioi (boasZetaStar c')) :=
     hFr_int.mono_set Ioi_subset_Ici_self
-  have h_fr_lower : -(fac * (Real.sqrt c' / (Real.sqrt 3 * π) * C_exp)) ≤
-      ∫ z in Ici (boasZetaStar c'), boasFrozenInt c' R h z := by
+  have h_fr_lower : -(fac * ((2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π) * C_exp)) ≤
+      ∫ z in Ici (boasZetaStar c'), boasFrozenIntG (lowerPζW prob phi uhat c' R) pd.thetaT c' h z := by
     rw [← MeasureTheory.setIntegral_congr_set Ioi_ae_eq_Ici]
     have hm := MeasureTheory.setIntegral_mono_on (hφ_int.const_mul (-fac)) hFr_int_Ioi measurableSet_Ioi
       fun z hz => by
-        have hloc := hL hcL hwf hT_hi hR (mem_Ioi.mp hz).le
+        have hloc := hL hcL hwf hviol hT_hi hR (mem_Ioi.mp hz).le
         dsimp [fac, φ, h] at hloc ⊢
         linarith only [hloc]
     rw [MeasureTheory.integral_const_mul] at hm
-    have hmul : -fac * (Real.sqrt c' / (Real.sqrt 3 * π) * C_exp) ≤
+    have hmul : -fac * ((2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π) * C_exp) ≤
         -fac * ∫ z in Ioi (boasZetaStar c'), φ z := by
       have := mul_le_mul_of_nonneg_left hφ_int_bd hfac_nn
       linarith only [this]
     linarith only [hm, hmul]
-  -- Step 3: Simplify the exponent `fac * √c' ≤ 4 C_L c'^{-4/3}`
-  have hfac_sqrt_ub : fac * (Real.sqrt c' / (Real.sqrt 3 * π) * C_exp) ≤ C_loc * c' ^ (-(4 / 3 : ℝ)) := by
+  -- Step 3: Simplify the exponent `fac * √c' ≤ C_loc c'^{-4/3}`
+  have hfac_sqrt_ub : fac * ((2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π) * C_exp) ≤
+      C_loc * c' ^ (-(4 / 3 : ℝ)) := by
     have hlog_bd : Real.sqrt (Real.log c') ≤ 2 * c' ^ (1 / 8 : ℝ) := by
       have hlog4 : Real.log c' ≤ 4 * c' ^ (1 / 4 : ℝ) := by
         have heq : c' = (c' ^ (1 / 4 : ℝ)) ^ (4 : ℕ) := by
@@ -941,43 +1024,67 @@ theorem virasoro_lowerBand_lower_bound :
         rw [← Real.rpow_add hc0, ← Real.rpow_add hc0, ← Real.rpow_add hc0]
         exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
       linarith only [h1, h2]
-    calc fac * (Real.sqrt c' / (Real.sqrt 3 * π) * C_exp)
-        = C_L * C_exp / (Real.sqrt 3 * π) *
+    calc fac * ((2 : ℝ) ^ (prob.w - 1) * Real.sqrt c' / (Real.sqrt 3 * π) * C_exp)
+        = C_L * ((2 : ℝ) ^ (prob.w - 1) * C_exp) / (Real.sqrt 3 * π) *
             (Real.sqrt (Real.log c') * (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * c' ^ (4 : ℝ) * Real.sqrt c') := by
           dsimp [fac]; ring
-      _ ≤ C_L * C_exp / (Real.sqrt 3 * π) *
+      _ ≤ C_L * ((2 : ℝ) ^ (prob.w - 1) * C_exp) / (Real.sqrt 3 * π) *
             ((2 * c' ^ (1 / 8 : ℝ)) * (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * c' ^ (4 : ℝ) * c' ^ (1 / 2 : ℝ)) := by
           rw [← hsqrt_c]; gcongr
-      _ ≤ C_L * C_exp / (Real.sqrt 3 * π) * (4 * c' ^ (-(4 / 3 : ℝ))) := by
+      _ ≤ C_L * ((2 : ℝ) ^ (prob.w - 1) * C_exp) / (Real.sqrt 3 * π) * (4 * c' ^ (-(4 / 3 : ℝ))) := by
           have h4_le : (2 * c' ^ (1 / 8 : ℝ)) * (c' ^ (3 - 4 * π) + c' ^ (-13 : ℝ)) * c' ^ (4 : ℝ) * c' ^ (1 / 2 : ℝ) ≤
               4 * c' ^ (-(4 / 3 : ℝ)) := by
             linarith only [hpow_tot]
           gcongr
-      _ = (4 * C_L * C_exp / (Real.sqrt 3 * π)) * c' ^ (-(4 / 3 : ℝ)) := by ring
+      _ = (4 * C_L * ((2 : ℝ) ^ (prob.w - 1) * C_exp) / (Real.sqrt 3 * π)) * c' ^ (-(4 / 3 : ℝ)) := by ring
       _ ≤ C_loc * c' ^ (-(4 / 3 : ℝ)) := by
-          have hcle : 4 * C_L * C_exp / (Real.sqrt 3 * π) ≤ C_loc := by
+          have hcle : 4 * C_L * ((2 : ℝ) ^ (prob.w - 1) * C_exp) / (Real.sqrt 3 * π) ≤ C_loc := by
             dsimp [C_loc]; linarith
           gcongr
   -- Step 4: Combine freezing error, band bridge error, and frozen local lower bound
   have hpow43 : c' ^ (-1 : ℝ) * c' ^ (-(1 / 3 : ℝ)) = c' ^ (-(4 / 3 : ℝ)) := by
     rw [← Real.rpow_add hc0]; congr 1; norm_num
-  have hFr_err' : |(∫ z in Ici (boasZetaStar c'), boasFrozenInt c' R h z) -
-        ∫ ζ in Ici (zetaMin c'), boasA c' R ζ ζ * h ζ| ≤
+  have hFr_err' : |(∫ z in Ici (boasZetaStar c'),
+          boasFrozenIntG (lowerPζW prob phi uhat c' R) pd.thetaT c' h z) -
+        ∫ ζ in Ici (zetaMin c'),
+          boasAG (lowerPζW prob phi uhat c' R) pd.thetaT c' ζ ζ * h ζ| ≤
       (C_F * K_1 + 9 * K_early) * c' ^ (-(4 / 3 : ℝ)) := by
-    calc |(∫ z in Ici (boasZetaStar c'), boasFrozenInt c' R h z) -
-          ∫ ζ in Ici (zetaMin c'), boasA c' R ζ ζ * h ζ|
-        ≤ C_F * c' ^ (-1 : ℝ) * (∫ ζ in Ici (zetaMin c'), lowerPζ c' R ζ * h ζ) +
-            9 * ∫ ζ in Icc (zetaMin c') (2 * zetaMin c'), lowerPζ c' R ζ * h ζ := hFr_err
+    calc |(∫ z in Ici (boasZetaStar c'),
+            boasFrozenIntG (lowerPζW prob phi uhat c' R) pd.thetaT c' h z) -
+          ∫ ζ in Ici (zetaMin c'),
+            boasAG (lowerPζW prob phi uhat c' R) pd.thetaT c' ζ ζ * h ζ|
+        ≤ C_F * c' ^ (-1 : ℝ) * (∫ ζ in Ici (zetaMin c'), lowerPζW prob phi uhat c' R ζ * h ζ) +
+            9 * ∫ ζ in Icc (zetaMin c') (2 * zetaMin c'), lowerPζW prob phi uhat c' R ζ * h ζ := hFr_err
       _ ≤ C_F * c' ^ (-1 : ℝ) * (K_1 * c' ^ (-(1 / 3 : ℝ))) + 9 * (K_early * c' ^ (-(4 / 3 : ℝ))) := by
           gcongr
       _ = C_F * K_1 * (c' ^ (-1 : ℝ) * c' ^ (-(1 / 3 : ℝ))) + 9 * K_early * c' ^ (-(4 / 3 : ℝ)) := by ring
       _ = (C_F * K_1 + 9 * K_early) * c' ^ (-(4 / 3 : ℝ)) := by rw [hpow43]; ring
   have h1 := (abs_le.mp h_band_err).2
   have h2 := (abs_le.mp hFr_err').2
-  have h_fr_c : -(C_loc * c' ^ (-(4 / 3 : ℝ))) ≤ ∫ z in Ici (boasZetaStar c'), boasFrozenInt c' R h z := by
+  have h_fr_c : -(C_loc * c' ^ (-(4 / 3 : ℝ))) ≤
+      ∫ z in Ici (boasZetaStar c'), boasFrozenIntG (lowerPζW prob phi uhat c' R) pd.thetaT c' h z := by
     linarith only [h_fr_lower, hfac_sqrt_ub]
   dsimp [C_tot]
   linarith only [h1, h2, h_fr_c]
+
+/-- **`cts:boas`** (unconditional at Virasoro): at every good radius `R ∈ LowerRadiusRange virasoroC1 c'`,
+the band integral satisfies `lowerBand virasoroProblem Gout virasoroPhi virasoroUhat c' R g ≥ -C c'^{-4/3}`.
+Re-derived in place from `fixedWeight_lowerBand_lower_bound`. -/
+theorem virasoro_lowerBand_lower_bound :
+    ∃ cc C : ℝ, 10000 ≤ cc ∧ 0 ≤ C ∧
+      ∀ c : ℝ, cc ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ),
+        virasoroProblem.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator virasoroPhi c T →
+        T ≤ virasoroDeltaChart c (-virasoroAThr) →
+        ∀ (N : ℕ) (R : ℝ), LowerGoodCircle N R → LowerRadiusRange virasoroC1 c R →
+          -(C * c ^ (-(4 / 3 : ℝ))) ≤ lowerBand virasoroProblem Gout virasoroPhi virasoroUhat c R g := by
+  obtain ⟨Q⟩ := LemmaQData.nonempty virasoroProblem
+  exact fixedWeight_lowerBand_lower_bound virasoroProblem Q
+    virasoroBoasChartData virasoroBoasPhaseData virasoroBoasGrowthData
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_lowerBand_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_lowerBand_lower_bound
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.virasoro_lowerBand_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

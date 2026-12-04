@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FixedWeightBand.NearThresholdBootstrap
 public import FormalResearch.ModularBootstrap.GeneralWeight.Main
 public import FormalResearch.ModularBootstrap.Mixtures.O1
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasGeneralWeight
 
 /-!
 # Non-Vacuity Check of the Sign-Free Lower Bootstrap Core at `w = 2, Q = 1` (`c₀* > 0`)
@@ -573,6 +574,46 @@ theorem pureSpin2_signFree_band_and_nodes (Q : LemmaQData pureSpin2Problem) (M :
     hRm_le_A hdiff_psi hder_slope hu1_mem hpsi_u1 hpsi_im hpsi_nn
     hphi_lo hphi_hi hgood.2 hR_le hRa
 
+/-! ### Section 5: Unconditional `LowerBoas` (`cts:boas`) and `fixedWeight_lowerPhase_of_comb` at `w = 2, Q = 1` (`c₀* > 0`) -/
+
+/-- **Sign-free `cts:boas` (`LowerBoas`) at `w = 2, Q = 1` (`c₀*(2, 1) > 0`, `ctu:five`, `ctu:c0`)**:
+instantiates `FiveTerm.fixedWeight_lowerBoas` at `pureSpin2Problem` with `c₀*(2, 1) > 0`,
+discharging the `hboas` input of `fixedWeight_lowerPhase_of_inputs` unconditionally. -/
+theorem pureSpin2_lowerBoas :
+    LowerBoas pureSpin2Problem
+      (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem))
+      (gwC1 pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem))
+      (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem))
+      (gwUhat pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) := by
+  obtain ⟨Q⟩ := LemmaQData.nonempty pureSpin2Problem
+  exact fixedWeight_lowerBoas pureSpin2Problem Q
+
+/-- **FIVE-W step 1c check at `w = 2, Q = 1` (`c₀*(2, 1) > 0`, `ctu:five`)**:
+instantiates `FiveTerm.fixedWeight_lowerPhase_of_comb` at `pureSpin2Problem`, showing that
+`hchart`, `hpass`, `hboas`, and `hc1_bv` of `fixedWeight_lowerPhase_of_inputs` are all
+unconditionally discharged at the joint scale `gwJointC1 pureSpin2Problem Q` even when
+`c₀*(2, 1) > 0`. -/
+theorem pureSpin2_lowerPhase_of_comb (Q : LemmaQData pureSpin2Problem)
+    (hcomb : ∃ cc C : ℝ, ∀ c : ℝ, cc ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ),
+      pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+      LowerViolator (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c T →
+      T ≤ virasoroDeltaChart c (-virasoroAThr) →
+      ∀ (N : ℕ) (R : ℝ), LowerGoodCircle N R → LowerRadiusRange (gwJointC1 pureSpin2Problem Q) c R →
+        |lowerPNodes N (lowerH pureSpin2Problem
+              (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c g R) +
+            pureSpin2Problem.gVac (c / 12) g / (2 * π * pureSpin2Problem.cardyNorm (c / 12) g) +
+            lowerBand pureSpin2Problem (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem))
+              (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem))
+              (gwUhat pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c R g| ≤
+          C * (c ^ (-1 : ℝ) * lowerEta pureSpin2Problem
+              (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c g R +
+            c ^ (-(4 / 3 : ℝ)))) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      LowerPhaseStatementSharp pureSpin2Problem
+        (Mixtures.c0StarOf pureSpin2Problem.w pureSpin2Problem.hw pureSpin2Problem)
+        (gamma0WA pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) C :=
+  fixedWeight_lowerPhase_of_comb pureSpin2Problem Q hcomb
+
 end
 
 end FormalResearch.ModularBootstrap.GeneralWeight
@@ -596,3 +637,11 @@ end FormalResearch.ModularBootstrap.GeneralWeight
 /-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_signFree_band_and_nodes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_signFree_band_and_nodes
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerBoas' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerBoas
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhase_of_comb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhase_of_comb

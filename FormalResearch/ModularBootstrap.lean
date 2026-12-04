@@ -1928,6 +1928,7 @@ public import FormalResearch.ModularBootstrap.Integrality.HBIntegerClustersMixtu
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerClusters
 public import FormalResearch.ModularBootstrap.GeneralWeight.NearThresholdC1
 public import FormalResearch.ModularBootstrap.GeneralWeight.NearThresholdDerivBound
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasGeneralWeight
 public import FormalResearch.ModularBootstrap.GeneralWeight.SignFreeLowerCheck
 public import FormalResearch.ModularBootstrap.GeneralWeight.MesoscopicCircle
 public import FormalResearch.ModularBootstrap.GeneralWeight.Assembly

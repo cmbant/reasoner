@@ -39,65 +39,96 @@ noncomputable section
 /-- Lower centre cutoff `ζ_* = ζ_min + 8 log c' + 1`. -/
 def boasZetaStar (c' : ℝ) : ℝ := zetaMin c' + 8 * Real.log c' + 1
 
+/-- Measurable centre phase `φ₀(z) = θ(z) / (2π) - 1/4` for `z > 0` (`0` otherwise),
+parametrised over the unwrapped outer phase branch `thetaT`. -/
+def boasPhi0G (thetaT : ℝ → ℝ) (c' z : ℝ) : ℝ :=
+  if 0 < z then unwrappedThetaG thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z) / (2 * π) - 1 / 4 else 0
+
+/-- Frozen integrand factor `A_ζ(z) = P(z) [1 - 2 W₁(z) sin(2πζ - θ(z))]`,
+parametrised over density `P` and unwrapped outer phase branch `thetaT`. -/
+def boasAG (P : ℝ → ℝ) (thetaT : ℝ → ℝ) (c' ζ z : ℝ) : ℝ :=
+  P z *
+    (1 - 2 * lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z)) *
+      Real.sin (2 * π * ζ - unwrappedThetaG thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z)))
+
+/-- Frozen local Gaussian-windowed integral over `[z - L_0(z), z + L_0(z)]`,
+parametrised over density `P` and unwrapped outer phase branch `thetaT`. -/
+def boasFrozenIntG (P : ℝ → ℝ) (thetaT : ℝ → ℝ) (c' : ℝ) (h : ℝ → ℝ) (z : ℝ) : ℝ :=
+  ∫ ζ in (z - goodL0 c' (boasPhi0G thetaT c') z)..(z + goodL0 c' (boasPhi0G thetaT c') z),
+    gaussW c' (z - ζ) * boasAG P thetaT c' ζ z * h ζ
+
 /-- Measurable centre phase `φ₀(z) = θ(z) / (2π) - 1/4` for `z > 0` (`0` otherwise). -/
-def boasPhi0 (c' z : ℝ) : ℝ :=
-  if 0 < z then unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z) / (2 * π) - 1 / 4 else 0
+def boasPhi0 (c' z : ℝ) : ℝ := boasPhi0G thetaOutT c' z
 
 /-- Frozen integrand factor `A_ζ(z) = P(z) [1 - 2 W₁(z) sin(2πζ - θ(z))]`. -/
-def boasA (c' R ζ z : ℝ) : ℝ :=
-  lowerPζ c' R z *
-    (1 - 2 * lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z)) *
-      Real.sin (2 * π * ζ - unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z)))
+def boasA (c' R ζ z : ℝ) : ℝ := boasAG (lowerPζ c' R) thetaOutT c' ζ z
 
 /-- Frozen local Gaussian-windowed integral over `[z - L_0(z), z + L_0(z)]`. -/
 def boasFrozenInt (c' R : ℝ) (h : ℝ → ℝ) (z : ℝ) : ℝ :=
-  ∫ ζ in (z - goodL0 c' (boasPhi0 c') z)..(z + goodL0 c' (boasPhi0 c') z),
-    gaussW c' (z - ζ) * boasA c' R ζ z * h ζ
+  boasFrozenIntG (lowerPζ c' R) thetaOutT c' h z
 
-lemma boasA_eq_cos (c' R ζ z : ℝ) (hz : 0 < z) :
-    boasA c' R ζ z =
-      lowerPζ c' R z *
+lemma boasAG_eq_cos (P : ℝ → ℝ) (thetaT : ℝ → ℝ) (c' ζ z : ℝ) (hz : 0 < z) :
+    boasAG P thetaT c' ζ z =
+      P z *
         ((1 - lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))) +
           lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z)) *
-            (1 + 2 * Real.cos (2 * π * (ζ - boasPhi0 c' z)))) := by
-  unfold boasA boasPhi0
+            (1 + 2 * Real.cos (2 * π * (ζ - boasPhi0G thetaT c' z)))) := by
+  unfold boasAG boasPhi0G
   simp only [hz, ↓reduceIte]
-  set θ₀ := unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z)
+  set θ₀ := unwrappedThetaG thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z)
   have hpi := Real.pi_pos.ne'
   have harg : 2 * π * (ζ - (θ₀ / (2 * π) - 1 / 4)) = (2 * π * ζ - θ₀) + π / 2 := by
     field_simp [hpi]; ring
   rw [harg, Real.cos_add_pi_div_two]
   ring
 
-lemma abs_boasA_le {c' R ζ z : ℝ} (hc0 : 0 < c') (hz : 0 < z) (hP : 0 ≤ lowerPζ c' R z) :
-    |boasA c' R ζ z| ≤ 3 * lowerPζ c' R z := by
+lemma boasA_eq_cos (c' R ζ z : ℝ) (hz : 0 < z) :
+    boasA c' R ζ z =
+      lowerPζ c' R z *
+        ((1 - lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))) +
+          lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z)) *
+            (1 + 2 * Real.cos (2 * π * (ζ - boasPhi0 c' z)))) :=
+  boasAG_eq_cos (lowerPζ c' R) thetaOutT c' ζ z hz
+
+lemma abs_boasAG_le {P : ℝ → ℝ} {thetaT : ℝ → ℝ} {c' ζ z : ℝ}
+    (hc0 : 0 < c') (hz : 0 < z) (hP : 0 ≤ P z) :
+    |boasAG P thetaT c' ζ z| ≤ 3 * P z := by
   have hW := lowerWeps_mem_Icc (Real.rpow_nonneg hc0.le (-2)) (xOfZeta_spec hc0 hz).1
-  have hsin := Real.abs_sin_le_one (2 * π * ζ - unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z))
+  have hsin := Real.abs_sin_le_one (2 * π * ζ - unwrappedThetaG thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z))
   have hfac : |1 - 2 * lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z)) *
-      Real.sin (2 * π * ζ - unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z))| ≤ 3 := by
+      Real.sin (2 * π * ζ - unwrappedThetaG thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z))| ≤ 3 := by
     refine (abs_sub _ _).trans ?_
     rw [abs_one, abs_mul, abs_mul, abs_of_pos zero_lt_two, abs_of_nonneg hW.1]
     have hmul : lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z)) *
-        |Real.sin (2 * π * ζ - unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z))| ≤ 1 := by
+        |Real.sin (2 * π * ζ - unwrappedThetaG thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z))| ≤ 1 := by
       calc _ ≤ 1 * 1 := mul_le_mul hW.2 hsin (abs_nonneg _) zero_le_one
         _ = 1 := one_mul 1
     linarith only [hmul]
-  unfold boasA
-  rw [abs_mul, abs_of_nonneg hP, mul_comm (lowerPζ c' R z)]
+  unfold boasAG
+  rw [abs_mul, abs_of_nonneg hP, mul_comm (P z)]
   exact mul_le_mul_of_nonneg_right hfac hP
 
-lemma measurable_boasPhi0 {c' : ℝ} (hc' : 10000 ≤ c') : Measurable (boasPhi0 c') := by
-  obtain ⟨_, _, hWθ⟩ := lowerWeps_unwrappedTheta_deriv_bounds
+lemma abs_boasA_le {c' R ζ z : ℝ} (hc0 : 0 < c') (hz : 0 < z) (hP : 0 ≤ lowerPζ c' R z) :
+    |boasA c' R ζ z| ≤ 3 * lowerPζ c' R z :=
+  abs_boasAG_le hc0 hz hP
+
+lemma measurable_boasPhi0G {Gout : ℂ → ℂ} (pd : BoasPhaseData Gout) {c' : ℝ} (hc' : 10000 ≤ c') :
+    Measurable (boasPhi0G pd.thetaT c') := by
+  obtain ⟨_, _, hWθ⟩ := lowerWeps_unwrappedThetaG_deriv_bounds pd
   obtain ⟨_, _, θ', _, hspec⟩ := hWθ hc'
-  have hθ : ContinuousOn (fun z => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z)) (Ioi 0) :=
+  have hθ : ContinuousOn (fun z => unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z)) (Ioi 0) :=
     fun z hz => (hspec hz).2.2.1.continuousAt.continuousWithinAt
-  have hcont : ContinuousOn (fun z => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z) / (2 * π) - 1 / 4)
+  have hcont : ContinuousOn (fun z => unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z) / (2 * π) - 1 / 4)
       (Ioi 0) := (hθ.div_const _).sub continuousOn_const
-  have heq : boasPhi0 c' =
-      (Ioi (0 : ℝ)).piecewise (fun z => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z) / (2 * π) - 1 / 4) 0 := by
-    ext z; unfold boasPhi0 Set.piecewise; simp [mem_Ioi]
+  have heq : boasPhi0G pd.thetaT c' =
+      (Ioi (0 : ℝ)).piecewise
+        (fun z => unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z) / (2 * π) - 1 / 4) 0 := by
+    ext z; unfold boasPhi0G Set.piecewise; simp [mem_Ioi]
   rw [heq]
   exact hcont.measurable_piecewise continuousOn_const measurableSet_Ioi
+
+lemma measurable_boasPhi0 {c' : ℝ} (hc' : 10000 ≤ c') : Measurable (boasPhi0 c') :=
+  measurable_boasPhi0G virasoroBoasPhaseData hc'
 
 /-! ### 2. Global `C^1` + piecewise `C^2` quadratic Taylor bound on compact intervals -/
 
@@ -191,10 +222,10 @@ private lemma c1_piecewise_c2_mul {f f1 f2 g g1 g2 : ℝ → ℝ} {a c₀ : ℝ}
   refine ⟨(hf1.mul hcg).add (hcf.mul hg1), fun {t} ht => (hdf ht).mul (hdg ht), fun {t} ht hne => ?_⟩
   exact ((hdf2 ht hne).mul (hdg ht)).add ((hdf ht).mul (hdg2 ht)) |>.congr_deriv (by dsimp [h2]; ring)
 
-lemma boas_trig_c2_bounds :
+lemma boas_trig_c2_bounds_gen {Gout : ℂ → ℂ} (pd : BoasPhaseData Gout) :
     ∃ C_trig : ℝ, 0 < C_trig ∧ ∀ {c' : ℝ}, 10000 ≤ c' →
       let W1 := fun z => lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))
-      let θ := fun z => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z)
+      let θ := fun z => unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z)
       ∃ U1 U2 V1 V2 : ℝ → ℝ, ∀ {z : ℝ}, 0 < z →
         HasDerivAt (fun t => W1 t * Real.cos (θ t)) (U1 z) z ∧
         HasDerivAt U1 (U2 z) z ∧
@@ -204,14 +235,14 @@ lemma boas_trig_c2_bounds :
         |U2 z| ≤ C_trig * (z ^ (-2 : ℝ) + c' ^ (-2 : ℝ)) ∧
         |V1 z| ≤ C_trig * (z⁻¹ + c'⁻¹) ∧
         |V2 z| ≤ C_trig * (z ^ (-2 : ℝ) + c' ^ (-2 : ℝ)) := by
-  obtain ⟨C_osc, hCosc, hWθ⟩ := lowerWeps_unwrappedTheta_deriv_bounds
+  obtain ⟨C_osc, hCosc, hWθ⟩ := lowerWeps_unwrappedThetaG_deriv_bounds pd
   let C_trig : ℝ := 2 * C_osc + 6 * C_osc ^ 2 + 1
   refine ⟨C_trig, by positivity, fun {c'} hc' => ?_⟩
   have hc0 : 0 < c' := by linarith
   have hε0 : 0 ≤ c' ^ (-2 : ℝ) := Real.rpow_nonneg hc0.le _
   obtain ⟨W1', W1'', θ', θ'', hspec⟩ := hWθ hc'
   let W1 := fun z => lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))
-  let θ := fun z => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z)
+  let θ := fun z => unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z)
   let c1 := fun z => -(Real.sin (θ z)) * θ' z
   let c2 := fun z => -(Real.cos (θ z)) * θ' z ^ 2 - Real.sin (θ z) * θ'' z
   let s1 := fun z => Real.cos (θ z) * θ' z
@@ -328,6 +359,21 @@ lemma boas_trig_c2_bounds :
           exact mul_le_mul_of_nonneg_right hCtrig hpos
   · exact htri2 _ _ _ (Real.abs_sin_le_one _) hW2b (h2_prod _ hcs1.2) _ hcs2.2
 
+lemma boas_trig_c2_bounds :
+    ∃ C_trig : ℝ, 0 < C_trig ∧ ∀ {c' : ℝ}, 10000 ≤ c' →
+      let W1 := fun z => lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))
+      let θ := fun z => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z)
+      ∃ U1 U2 V1 V2 : ℝ → ℝ, ∀ {z : ℝ}, 0 < z →
+        HasDerivAt (fun t => W1 t * Real.cos (θ t)) (U1 z) z ∧
+        HasDerivAt U1 (U2 z) z ∧
+        HasDerivAt (fun t => W1 t * Real.sin (θ t)) (V1 z) z ∧
+        HasDerivAt V1 (V2 z) z ∧
+        |U1 z| ≤ C_trig * (z⁻¹ + c'⁻¹) ∧
+        |U2 z| ≤ C_trig * (z ^ (-2 : ℝ) + c' ^ (-2 : ℝ)) ∧
+        |V1 z| ≤ C_trig * (z⁻¹ + c'⁻¹) ∧
+        |V2 z| ≤ C_trig * (z ^ (-2 : ℝ) + c' ^ (-2 : ℝ)) :=
+  boas_trig_c2_bounds_gen virasoroBoasPhaseData
+
 /-! ### 4. Local frozen-window error and global Fubini estimate (`ctl:freeze`) -/
 
 private lemma lowerPζ_z_inv_bounds {c' z : ℝ} (hc1 : 1 ≤ c') (hz : zetaMin c' / 2 ≤ z) :
@@ -358,19 +404,19 @@ private lemma lowerPζ_z_inv_bounds {c' z : ℝ} (hc1 : 1 ≤ c') (hz : zetaMin 
     Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
   exact ⟨hz_inv, by linarith only [hz_inv, hc_inv], hz_m2, by linarith only [hz_m2, hc_m2]⟩
 
-lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
+lemma boasA_local_error_gen {Gout : ℂ → ℂ} (pd : BoasPhaseData Gout) {P : ℝ → ℝ} {ζ_split c' C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
     (hCP : 0 < C_P) (hCtrig : 0 < C_trig)
     (hsmall : (8 * Real.log c' + 1) ≤ zetaMin c' / 2)
     (hpows : 8 * Real.sqrt 2 * Real.log c' * c' ^ (-(12 / 7 : ℝ)) ≤ c' ^ (-1 : ℝ) ∧
       2 * c' ^ (-8 : ℝ) ≤ c' ^ (-1 : ℝ))
     (hP_spec : ∃ P1 P2 : ℝ → ℝ, ContinuousOn P1 (Ici (zetaMin c' / 2)) ∧
-      (∀ {ζ : ℝ}, zetaMin c' / 2 ≤ ζ → 0 < lowerPζ c' R ζ ∧ HasDerivAt (lowerPζ c' R) (P1 ζ) ζ ∧
-        |P1 ζ| ≤ C_P * lowerPζ c' R ζ / ζ ∧ (ζ ≠ zetaR c' R → HasDerivAt P1 (P2 ζ) ζ) ∧
-        |P2 ζ| ≤ C_P * lowerPζ c' R ζ / ζ ^ 2) ∧
+      (∀ {ζ : ℝ}, zetaMin c' / 2 ≤ ζ → 0 < P ζ ∧ HasDerivAt (P) (P1 ζ) ζ ∧
+        |P1 ζ| ≤ C_P * P ζ / ζ ∧ (ζ ≠ ζ_split → HasDerivAt P1 (P2 ζ) ζ) ∧
+        |P2 ζ| ≤ C_P * P ζ / ζ ^ 2) ∧
       (∀ {ζ₁ ζ₂ : ℝ}, zetaMin c' / 2 ≤ ζ₁ → zetaMin c' / 2 ≤ ζ₂ → |ζ₁ - ζ₂| ≤ 8 * Real.log c' + 1 →
-        lowerPζ c' R ζ₁ ≤ 2 * lowerPζ c' R ζ₂))
+        P ζ₁ ≤ 2 * P ζ₂))
     (hT_spec : let W1 := fun z => lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))
-      let θ := fun z => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z)
+      let θ := fun z => unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z)
       ∃ U1 U2 V1 V2 : ℝ → ℝ, ∀ {z : ℝ}, 0 < z →
         HasDerivAt (fun t => W1 t * Real.cos (θ t)) (U1 z) z ∧ HasDerivAt U1 (U2 z) z ∧
         HasDerivAt (fun t => W1 t * Real.sin (θ t)) (V1 z) z ∧ HasDerivAt V1 (V2 z) z ∧
@@ -379,17 +425,17 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
     let K_loc : ℝ := 10 * (9 * π ^ 2 * C_P + 2 * (3 * π) * C_P * C_trig * (3 * π + 1) +
         C_trig * (9 * π ^ 2 + 1) + 1) + 9
     ∀ {ζ : ℝ}, boasZetaStar c' + 8 * Real.log c' + 1 / 2 ≤ ζ →
-      |(∫ z in {z : ℝ | boasZetaStar c' ≤ z ∧ z - goodL0 c' (boasPhi0 c') z < ζ ∧
-            ζ ≤ z + goodL0 c' (boasPhi0 c') z},
-          gaussW c' (z - ζ) * boasA c' R ζ z) - boasA c' R ζ ζ| ≤
-        K_loc * lowerPζ c' R ζ * c' ^ (-1 : ℝ) := by
+      |(∫ z in {z : ℝ | boasZetaStar c' ≤ z ∧ z - goodL0 c' (boasPhi0G pd.thetaT c') z < ζ ∧
+            ζ ≤ z + goodL0 c' (boasPhi0G pd.thetaT c') z},
+          gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z) - boasAG P pd.thetaT c' ζ ζ| ≤
+        K_loc * P ζ * c' ^ (-1 : ℝ) := by
   intro K_loc ζ hζ
   have hc0 : 0 < c' := by linarith
   have hc1 : 1 < c' := by linarith
   have hl_pos : 0 < Real.log c' := Real.log_pos hc1
   set L : ℝ := 8 * Real.log c'
   have hL_pos : 0 < L := by positivity
-  set φ₀ := boasPhi0 c'
+  set φ₀ := boasPhi0G pd.thetaT c'
   set L₀ := goodL0 c' φ₀
   set Iζ : Set ℝ := {z : ℝ | boasZetaStar c' ≤ z ∧ z - L₀ z < ζ ∧ ζ ≤ z + L₀ z}
   obtain ⟨P1, P2, hcont_P1, hP_pt, hP_cmp⟩ := hP_spec
@@ -402,32 +448,32 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
     dsimp [a, L]; linarith [zetaMin_pos hc0]
   have hζ_ab : ζ ∈ Icc a b := ⟨by dsimp [a]; linarith, by dsimp [b]; linarith⟩
   have hζ_min : zetaMin c' / 2 ≤ ζ := ha_ge.trans hζ_ab.1
-  have hPζ_pos : 0 < lowerPζ c' R ζ := (hP_pt hζ_min).1
+  have hPζ_pos : 0 < P ζ := (hP_pt hζ_min).1
   let W1 := fun z => lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))
-  let θ := fun z => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z)
-  let FU := fun z => lowerPζ c' R z * (W1 z * Real.cos (θ z))
-  let FU1 := fun z => P1 z * (W1 z * Real.cos (θ z)) + lowerPζ c' R z * U1 z
-  let FU2 := fun z => P2 z * (W1 z * Real.cos (θ z)) + 2 * P1 z * U1 z + lowerPζ c' R z * U2 z
-  let FV := fun z => lowerPζ c' R z * (W1 z * Real.sin (θ z))
-  let FV1 := fun z => P1 z * (W1 z * Real.sin (θ z)) + lowerPζ c' R z * V1 z
-  let FV2 := fun z => P2 z * (W1 z * Real.sin (θ z)) + 2 * P1 z * V1 z + lowerPζ c' R z * V2 z
-  have hU_c2 := c1_piecewise_c2_mul (a := zetaMin c' / 2) (c₀ := zetaR c' R) hcont_P1
+  let θ := fun z => unwrappedThetaG pd.thetaT (c' ^ (-2 : ℝ)) (xOfZeta c' z)
+  let FU := fun z => P z * (W1 z * Real.cos (θ z))
+  let FU1 := fun z => P1 z * (W1 z * Real.cos (θ z)) + P z * U1 z
+  let FU2 := fun z => P2 z * (W1 z * Real.cos (θ z)) + 2 * P1 z * U1 z + P z * U2 z
+  let FV := fun z => P z * (W1 z * Real.sin (θ z))
+  let FV1 := fun z => P1 z * (W1 z * Real.sin (θ z)) + P z * V1 z
+  let FV2 := fun z => P2 z * (W1 z * Real.sin (θ z)) + 2 * P1 z * V1 z + P z * V2 z
+  have hU_c2 := c1_piecewise_c2_mul (a := zetaMin c' / 2) (c₀ := ζ_split) hcont_P1
     (fun {t} ht => (hP_pt ht).2.1) (fun {t} ht hne => (hP_pt ht).2.2.2.1 hne)
     (fun {t} ht => (hT_pt (lt_of_lt_of_le (div_pos (zetaMin_pos hc0) zero_lt_two) ht)).1)
     (fun {t} ht => (hT_pt (lt_of_lt_of_le (div_pos (zetaMin_pos hc0) zero_lt_two) ht)).2.1)
-  have hV_c2 := c1_piecewise_c2_mul (a := zetaMin c' / 2) (c₀ := zetaR c' R) hcont_P1
+  have hV_c2 := c1_piecewise_c2_mul (a := zetaMin c' / 2) (c₀ := ζ_split) hcont_P1
     (fun {t} ht => (hP_pt ht).2.1) (fun {t} ht hne => (hP_pt ht).2.2.2.1 hne)
     (fun {t} ht => (hT_pt (lt_of_lt_of_le (div_pos (zetaMin_pos hc0) zero_lt_two) ht)).2.2.1)
     (fun {t} ht => (hT_pt (lt_of_lt_of_le (div_pos (zetaMin_pos hc0) zero_lt_two) ht)).2.2.2.1)
   let C2 : ℝ := 9 * π ^ 2 * C_P + 2 * (3 * π) * C_P * C_trig * (3 * π + 1) + C_trig * (9 * π ^ 2 + 1)
   have hC2_nn : 0 ≤ C2 := by have := Real.pi_pos; positivity
-  let M2 : ℝ := 2 * C2 * lowerPζ c' R ζ * c' ^ (-(12 / 7 : ℝ))
+  let M2 : ℝ := 2 * C2 * P ζ * c' ^ (-(12 / 7 : ℝ))
   have hM2_nn : 0 ≤ M2 := by positivity
   have hbd_tab : ∀ {t : ℝ}, t ∈ Icc a b →
-      |P2 t| ≤ C2 * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) ∧
-      |FU2 t| ≤ C2 * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) ∧
-      |FV2 t| ≤ C2 * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) ∧
-      lowerPζ c' R t ≤ 2 * lowerPζ c' R ζ := by
+      |P2 t| ≤ C2 * P t * c' ^ (-(12 / 7 : ℝ)) ∧
+      |FU2 t| ≤ C2 * P t * c' ^ (-(12 / 7 : ℝ)) ∧
+      |FV2 t| ≤ C2 * P t * c' ^ (-(12 / 7 : ℝ)) ∧
+      P t ≤ 2 * P ζ := by
     intro t ht
     have ht_ge : zetaMin c' / 2 ≤ t := ha_ge.trans ht.1
     have ht_pos : 0 < t := lt_of_lt_of_le (by have := zetaMin_pos hc0; positivity) ht_ge
@@ -437,29 +483,29 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
     have ht_sq : t ^ (-2 : ℝ) = (t ^ 2)⁻¹ := by
       rw [Real.rpow_neg ht_pos.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
     have hP_pos := (hP_pt ht_ge).1
-    have hP2_le : |P2 t| ≤ 9 * π ^ 2 * C_P * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) := by
-      calc |P2 t| ≤ C_P * lowerPζ c' R t / t ^ 2 := hP2_bd
-        _ = C_P * lowerPζ c' R t * t ^ (-2 : ℝ) := by rw [ht_sq, div_eq_mul_inv]
-        _ ≤ C_P * lowerPζ c' R t * (9 * π ^ 2 * c' ^ (-(12 / 7 : ℝ))) := by gcongr
+    have hP2_le : |P2 t| ≤ 9 * π ^ 2 * C_P * P t * c' ^ (-(12 / 7 : ℝ)) := by
+      calc |P2 t| ≤ C_P * P t / t ^ 2 := hP2_bd
+        _ = C_P * P t * t ^ (-2 : ℝ) := by rw [ht_sq, div_eq_mul_inv]
+        _ ≤ C_P * P t * (9 * π ^ 2 * c' ^ (-(12 / 7 : ℝ))) := by gcongr
         _ = _ := by ring
     have hprod_le : ∀ (X1 X2 : ℝ) (c_cs : ℝ), |c_cs| ≤ 1 → |X1| ≤ C_trig * (t⁻¹ + c'⁻¹) →
         |X2| ≤ C_trig * (t ^ (-2 : ℝ) + c' ^ (-2 : ℝ)) →
-        |P2 t * c_cs + 2 * P1 t * X1 + lowerPζ c' R t * X2| ≤
-          C2 * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) := by
+        |P2 t * c_cs + 2 * P1 t * X1 + P t * X2| ≤
+          C2 * P t * c' ^ (-(12 / 7 : ℝ)) := by
       intro X1 X2 c_cs hcs hX1 hX2
-      have htri : |P2 t * c_cs + 2 * P1 t * X1 + lowerPζ c' R t * X2| ≤
-          |P2 t| * |c_cs| + 2 * |P1 t| * |X1| + lowerPζ c' R t * |X2| := by
-        have ha := abs_add_le (P2 t * c_cs + 2 * P1 t * X1) (lowerPζ c' R t * X2)
+      have htri : |P2 t * c_cs + 2 * P1 t * X1 + P t * X2| ≤
+          |P2 t| * |c_cs| + 2 * |P1 t| * |X1| + P t * |X2| := by
+        have ha := abs_add_le (P2 t * c_cs + 2 * P1 t * X1) (P t * X2)
         have hb := abs_add_le (P2 t * c_cs) (2 * P1 t * X1)
         rw [abs_mul, abs_of_pos hP_pos] at ha
         rw [abs_mul, abs_mul, abs_mul, abs_two] at hb
         linarith only [ha, hb]
       have hmid : 2 * |P1 t| * |X1| ≤
-          2 * (3 * π) * C_P * C_trig * (3 * π + 1) * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) := by
-        have hP1' : |P1 t| ≤ 3 * π * C_P * lowerPζ c' R t * c' ^ (-(6 / 7 : ℝ)) := by
-          calc |P1 t| ≤ C_P * lowerPζ c' R t / t := hP1_bd
-            _ = C_P * lowerPζ c' R t * t⁻¹ := div_eq_mul_inv _ _
-            _ ≤ C_P * lowerPζ c' R t * ((3 * π) * c' ^ (-(6 / 7 : ℝ))) := by gcongr
+          2 * (3 * π) * C_P * C_trig * (3 * π + 1) * P t * c' ^ (-(12 / 7 : ℝ)) := by
+        have hP1' : |P1 t| ≤ 3 * π * C_P * P t * c' ^ (-(6 / 7 : ℝ)) := by
+          calc |P1 t| ≤ C_P * P t / t := hP1_bd
+            _ = C_P * P t * t⁻¹ := div_eq_mul_inv _ _
+            _ ≤ C_P * P t * ((3 * π) * c' ^ (-(6 / 7 : ℝ))) := by gcongr
             _ = _ := by ring
         have hX1' : |X1| ≤ C_trig * (3 * π + 1) * c' ^ (-(6 / 7 : ℝ)) :=
           hX1.trans (by calc C_trig * (t⁻¹ + c'⁻¹) ≤ C_trig * ((3 * π + 1) * c' ^ (-(6 / 7 : ℝ))) := by gcongr
@@ -467,20 +513,20 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
         have hpow : c' ^ (-(6 / 7 : ℝ)) * c' ^ (-(6 / 7 : ℝ)) = c' ^ (-(12 / 7 : ℝ)) := by
           rw [← Real.rpow_add hc0]; congr 1; norm_num
         calc 2 * |P1 t| * |X1|
-            ≤ 2 * (3 * π * C_P * lowerPζ c' R t * c' ^ (-(6 / 7 : ℝ))) *
+            ≤ 2 * (3 * π * C_P * P t * c' ^ (-(6 / 7 : ℝ))) *
                 (C_trig * (3 * π + 1) * c' ^ (-(6 / 7 : ℝ))) := by gcongr
-          _ = 2 * (3 * π) * C_P * C_trig * (3 * π + 1) * lowerPζ c' R t *
+          _ = 2 * (3 * π) * C_P * C_trig * (3 * π + 1) * P t *
                 (c' ^ (-(6 / 7 : ℝ)) * c' ^ (-(6 / 7 : ℝ))) := by ring
           _ = _ := by rw [hpow]
-      have hlast : lowerPζ c' R t * |X2| ≤
-          C_trig * (9 * π ^ 2 + 1) * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) := by
+      have hlast : P t * |X2| ≤
+          C_trig * (9 * π ^ 2 + 1) * P t * c' ^ (-(12 / 7 : ℝ)) := by
         have hX2' : |X2| ≤ C_trig * (9 * π ^ 2 + 1) * c' ^ (-(12 / 7 : ℝ)) :=
           hX2.trans (by calc C_trig * (t ^ (-2 : ℝ) + c' ^ (-2 : ℝ))
               ≤ C_trig * ((9 * π ^ 2 + 1) * c' ^ (-(12 / 7 : ℝ))) := by gcongr
             _ = _ := by ring)
-        calc lowerPζ c' R t * |X2| ≤ lowerPζ c' R t * (C_trig * (9 * π ^ 2 + 1) * c' ^ (-(12 / 7 : ℝ))) := by gcongr
+        calc P t * |X2| ≤ P t * (C_trig * (9 * π ^ 2 + 1) * c' ^ (-(12 / 7 : ℝ))) := by gcongr
           _ = _ := by ring
-      have h1 : |P2 t| * |c_cs| ≤ 9 * π ^ 2 * C_P * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) := by
+      have h1 : |P2 t| * |c_cs| ≤ 9 * π ^ 2 * C_P * P t * c' ^ (-(12 / 7 : ℝ)) := by
         calc |P2 t| * |c_cs| ≤ |P2 t| * 1 := by gcongr
           _ = |P2 t| := mul_one _
           _ ≤ _ := hP2_le
@@ -508,14 +554,14 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
       hprod_le (U1 t) (U2 t) (W1 t * Real.cos (θ t)) hWcos hU1_bd hU2_bd,
       hprod_le (V1 t) (V2 t) (W1 t * Real.sin (θ t)) hWsin hV1_bd hV2_bd,
       hP_cmp ht_ge hζ_min hdist⟩
-  have hP_tay : ∀ {z : ℝ}, z ∈ Icc a b → |lowerPζ c' R z - lowerPζ c' R ζ - P1 ζ * (z - ζ)| ≤ M2 * (z - ζ) ^ 2 :=
+  have hP_tay : ∀ {z : ℝ}, z ∈ Icc a b → |P z - P ζ - P1 ζ * (z - ζ)| ≤ M2 * (z - ζ) ^ 2 :=
     fun {z} hz => taylor2_of_c1_piecewise_c2 (hcont_P1.mono fun t ht => ha_ge.trans ht.1)
       (fun {t} ht1 ht2 => (hP_pt (ha_ge.trans ht1)).2.1)
       (fun {t} ht1 ht2 hne => (hP_pt (ha_ge.trans ht1)).2.2.2.1 hne)
       (fun {t} ht1 ht2 => by
         obtain ⟨h0, _, _, hcmp⟩ := hbd_tab ⟨ht1, ht2⟩
-        calc |P2 t| ≤ C2 * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) := h0
-          _ ≤ C2 * (2 * lowerPζ c' R ζ) * c' ^ (-(12 / 7 : ℝ)) := by gcongr
+        calc |P2 t| ≤ C2 * P t * c' ^ (-(12 / 7 : ℝ)) := h0
+          _ ≤ C2 * (2 * P ζ) * c' ^ (-(12 / 7 : ℝ)) := by gcongr
           _ = M2 := by dsimp [M2]; ring)
       hM2_nn hζ_ab hz
   have hFU_tay : ∀ {z : ℝ}, z ∈ Icc a b → |FU z - FU ζ - FU1 ζ * (z - ζ)| ≤ M2 * (z - ζ) ^ 2 :=
@@ -524,8 +570,8 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
       (fun {t} ht1 ht2 hne => hU_c2.2.2 (ha_ge.trans ht1) hne)
       (fun {t} ht1 ht2 => by
         obtain ⟨_, h1, _, hcmp⟩ := hbd_tab ⟨ht1, ht2⟩
-        calc |FU2 t| ≤ C2 * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) := h1
-          _ ≤ C2 * (2 * lowerPζ c' R ζ) * c' ^ (-(12 / 7 : ℝ)) := by gcongr
+        calc |FU2 t| ≤ C2 * P t * c' ^ (-(12 / 7 : ℝ)) := h1
+          _ ≤ C2 * (2 * P ζ) * c' ^ (-(12 / 7 : ℝ)) := by gcongr
           _ = M2 := by dsimp [M2]; ring)
       hM2_nn hζ_ab hz
   have hFV_tay : ∀ {z : ℝ}, z ∈ Icc a b → |FV z - FV ζ - FV1 ζ * (z - ζ)| ≤ M2 * (z - ζ) ^ 2 :=
@@ -534,35 +580,35 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
       (fun {t} ht1 ht2 hne => hV_c2.2.2 (ha_ge.trans ht1) hne)
       (fun {t} ht1 ht2 => by
         obtain ⟨_, _, h2, hcmp⟩ := hbd_tab ⟨ht1, ht2⟩
-        calc |FV2 t| ≤ C2 * lowerPζ c' R t * c' ^ (-(12 / 7 : ℝ)) := h2
-          _ ≤ C2 * (2 * lowerPζ c' R ζ) * c' ^ (-(12 / 7 : ℝ)) := by gcongr
+        calc |FV2 t| ≤ C2 * P t * c' ^ (-(12 / 7 : ℝ)) := h2
+          _ ≤ C2 * (2 * P ζ) * c' ^ (-(12 / 7 : ℝ)) := by gcongr
           _ = M2 := by dsimp [M2]; ring)
       hM2_nn hζ_ab hz
   set A1 : ℝ := P1 ζ - 2 * FU1 ζ * Real.sin (2 * π * ζ) + 2 * FV1 ζ * Real.cos (2 * π * ζ)
-  have hA_tay : ∀ {z : ℝ}, z ∈ Icc a b → |boasA c' R ζ z - (boasA c' R ζ ζ + A1 * (z - ζ))| ≤
+  have hA_tay : ∀ {z : ℝ}, z ∈ Icc a b → |boasAG P pd.thetaT c' ζ z - (boasAG P pd.thetaT c' ζ ζ + A1 * (z - ζ))| ≤
       5 * M2 * (z - ζ) ^ 2 := fun {z} hz => by
-    have hsplit : ∀ t : ℝ, boasA c' R ζ t =
-        lowerPζ c' R t - 2 * FU t * Real.sin (2 * π * ζ) + 2 * FV t * Real.cos (2 * π * ζ) := fun t => by
-      unfold boasA; dsimp [FU, FV, W1, θ]
+    have hsplit : ∀ t : ℝ, boasAG P pd.thetaT c' ζ t =
+        P t - 2 * FU t * Real.sin (2 * π * ζ) + 2 * FV t * Real.cos (2 * π * ζ) := fun t => by
+      unfold boasAG; dsimp [FU, FV, W1, θ]
       rw [Real.sin_sub]
       ring
-    have heq : boasA c' R ζ z - (boasA c' R ζ ζ + A1 * (z - ζ)) =
-        (lowerPζ c' R z - lowerPζ c' R ζ - P1 ζ * (z - ζ)) -
+    have heq : boasAG P pd.thetaT c' ζ z - (boasAG P pd.thetaT c' ζ ζ + A1 * (z - ζ)) =
+        (P z - P ζ - P1 ζ * (z - ζ)) -
           2 * Real.sin (2 * π * ζ) * (FU z - FU ζ - FU1 ζ * (z - ζ)) +
           2 * Real.cos (2 * π * ζ) * (FV z - FV ζ - FV1 ζ * (z - ζ)) := by
       rw [hsplit z, hsplit ζ]; dsimp [A1]; ring
     rw [heq]
-    have htri : |(lowerPζ c' R z - lowerPζ c' R ζ - P1 ζ * (z - ζ)) -
+    have htri : |(P z - P ζ - P1 ζ * (z - ζ)) -
           2 * Real.sin (2 * π * ζ) * (FU z - FU ζ - FU1 ζ * (z - ζ)) +
           2 * Real.cos (2 * π * ζ) * (FV z - FV ζ - FV1 ζ * (z - ζ))| ≤
-        |lowerPζ c' R z - lowerPζ c' R ζ - P1 ζ * (z - ζ)| +
+        |P z - P ζ - P1 ζ * (z - ζ)| +
           2 * |Real.sin (2 * π * ζ)| * |FU z - FU ζ - FU1 ζ * (z - ζ)| +
           2 * |Real.cos (2 * π * ζ)| * |FV z - FV ζ - FV1 ζ * (z - ζ)| := by
       have ha := abs_add_le
-        ((lowerPζ c' R z - lowerPζ c' R ζ - P1 ζ * (z - ζ)) -
+        ((P z - P ζ - P1 ζ * (z - ζ)) -
           2 * Real.sin (2 * π * ζ) * (FU z - FU ζ - FU1 ζ * (z - ζ)))
         (2 * Real.cos (2 * π * ζ) * (FV z - FV ζ - FV1 ζ * (z - ζ)))
-      have hb := abs_sub (lowerPζ c' R z - lowerPζ c' R ζ - P1 ζ * (z - ζ))
+      have hb := abs_sub (P z - P ζ - P1 ζ * (z - ζ))
         (2 * Real.sin (2 * π * ζ) * (FU z - FU ζ - FU1 ζ * (z - ζ)))
       rw [abs_mul, abs_mul, abs_two] at ha
       rw [abs_mul, abs_mul, abs_two] at hb
@@ -591,14 +637,14 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
     · dsimp [L₀]; linarith only [hz.2, hL0.1]
     · dsimp [L₀]; linarith only [hz.1, hL0.1]
   have hIζ_meas : MeasurableSet Iζ := by
-    have hL0m : Measurable L₀ := measurable_goodL0 c' (measurable_boasPhi0 hc10000)
+    have hL0m : Measurable L₀ := measurable_goodL0 c' (measurable_boasPhi0G pd hc10000)
     have h1 : MeasurableSet {z : ℝ | boasZetaStar c' ≤ z} := measurableSet_Ici
     have h2 : MeasurableSet {z : ℝ | z - L₀ z < ζ} :=
       measurableSet_lt (measurable_id.sub hL0m) measurable_const
     have h3 : MeasurableSet {z : ℝ | ζ ≤ z + L₀ z} :=
       measurableSet_le measurable_const (measurable_id.add hL0m)
     exact h1.inter (h2.inter h3)
-  have hIζ_bd : ∀ z ∈ Iζ, |boasA c' R ζ z| ≤ 6 * lowerPζ c' R ζ := by
+  have hIζ_bd : ∀ z ∈ Iζ, |boasAG P pd.thetaT c' ζ z| ≤ 6 * P ζ := by
     intro z hz
     have hz_ge : zetaMin c' / 2 ≤ z := by
       have hz1 : boasZetaStar c' ≤ z := hz.1
@@ -612,22 +658,22 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
       have hz22 : ζ ≤ z + L₀ z := hz.2.2
       constructor <;> linarith only [hz21, hz22, hL0.2.1]
     have hP_pos := (hP_pt hz_ge).1
-    have hA := abs_boasA_le (ζ := ζ) hc0 hz_pos hP_pos.le
+    have hA := abs_boasAG_le (thetaT := pd.thetaT) (ζ := ζ) hc0 hz_pos hP_pos.le
     have hcmp := hP_cmp hz_ge hζ_min hdist
     linarith only [hA, hcmp]
   have hg_shift_int : Integrable (fun z => gaussW c' (z - ζ)) :=
     (integrable_gaussW hc1).comp_sub_right ζ
-  have hboasA_cont : ContinuousOn (fun z => boasA c' R ζ z) (Ici (zetaMin c' / 2)) := by
-    have hP_cont : ContinuousOn (lowerPζ c' R) (Ici (zetaMin c' / 2)) :=
+  have hboasA_cont : ContinuousOn (fun z => boasAG P pd.thetaT c' ζ z) (Ici (zetaMin c' / 2)) := by
+    have hP_cont : ContinuousOn (P) (Ici (zetaMin c' / 2)) :=
       fun z hz => (hP_pt hz).2.1.continuousAt.continuousWithinAt
     have hU_cont : ContinuousOn (fun z => W1 z * Real.cos (θ z)) (Ici (zetaMin c' / 2)) := fun z hz =>
       (hT_pt (lt_of_lt_of_le (by have := zetaMin_pos hc0; positivity) hz)).1.continuousAt.continuousWithinAt
     have hV_cont : ContinuousOn (fun z => W1 z * Real.sin (θ z)) (Ici (zetaMin c' / 2)) := fun z hz =>
       (hT_pt (lt_of_lt_of_le (by have := zetaMin_pos hc0; positivity) hz)).2.2.1.continuousAt.continuousWithinAt
-    have heq : (fun z => boasA c' R ζ z) = fun z =>
-        lowerPζ c' R z - 2 * (lowerPζ c' R z * (W1 z * Real.cos (θ z))) * Real.sin (2 * π * ζ) +
-          2 * (lowerPζ c' R z * (W1 z * Real.sin (θ z))) * Real.cos (2 * π * ζ) := by
-      ext z; unfold boasA; dsimp [W1, θ]; rw [Real.sin_sub]; ring
+    have heq : (fun z => boasAG P pd.thetaT c' ζ z) = fun z =>
+        P z - 2 * (P z * (W1 z * Real.cos (θ z))) * Real.sin (2 * π * ζ) +
+          2 * (P z * (W1 z * Real.sin (θ z))) * Real.cos (2 * π * ζ) := by
+      ext z; unfold boasAG; dsimp [W1, θ]; rw [Real.sin_sub]; ring
     rw [heq]
     exact (hP_cont.sub (((hP_cont.mul hU_cont).const_mul 2).mul continuousOn_const)).add
       (((hP_cont.mul hV_cont).const_mul 2).mul continuousOn_const)
@@ -636,35 +682,35 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
     have hz1 : boasZetaStar c' ≤ z := hz.1
     unfold boasZetaStar at hz1
     exact (half_le_self (zetaMin_pos hc0).le).trans (by linarith only [hz1, hl_pos])
-  have hG_cont : ContinuousOn (fun z => gaussW c' (z - ζ) * boasA c' R ζ z) (Ici (zetaMin c' / 2)) :=
+  have hG_cont : ContinuousOn (fun z => gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z) (Ici (zetaMin c' / 2)) :=
     hg_cont.continuousOn.mul hboasA_cont
-  have hIζ_int : IntegrableOn (fun z => gaussW c' (z - ζ) * boasA c' R ζ z) Iζ := by
-    refine ((hg_shift_int.const_mul (6 * lowerPζ c' R ζ)).integrableOn).mono'
+  have hIζ_int : IntegrableOn (fun z => gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z) Iζ := by
+    refine ((hg_shift_int.const_mul (6 * P ζ)).integrableOn).mono'
       (hG_cont.mono hIζ_sub_min |>.aestronglyMeasurable hIζ_meas) ?_
     filter_upwards [ae_restrict_mem hIζ_meas] with z hz
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (gaussW_nonneg _ _), mul_comm]
     exact mul_le_mul_of_nonneg_right (hIζ_bd z hz) (gaussW_nonneg _ _)
   have hIoo_sub : Ioo (ζ - L) (ζ + L) ⊆ Ici (zetaMin c' / 2) := hsub_core.trans hIζ_sub_min
-  have hIoo_int : IntegrableOn (fun z => gaussW c' (z - ζ) * boasA c' R ζ z) (Ioo (ζ - L) (ζ + L)) :=
+  have hIoo_int : IntegrableOn (fun z => gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z) (Ioo (ζ - L) (ζ + L)) :=
     hIζ_int.mono_set hsub_core
-  have hdiff_int : IntegrableOn (fun z => gaussW c' (z - ζ) * boasA c' R ζ z)
+  have hdiff_int : IntegrableOn (fun z => gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z)
       (Iζ \ Ioo (ζ - L) (ζ + L)) :=
     hIζ_int.mono_set sdiff_subset
   have hunion_eq : Iζ = Ioo (ζ - L) (ζ + L) ∪ (Iζ \ Ioo (ζ - L) (ζ + L)) :=
     (union_sdiff_cancel hsub_core).symm
   have hsplit_int :
-      ∫ z in Iζ, gaussW c' (z - ζ) * boasA c' R ζ z =
-        (∫ z in Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasA c' R ζ z) +
-          ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasA c' R ζ z := by
+      ∫ z in Iζ, gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z =
+        (∫ z in Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z) +
+          ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z := by
     nth_rewrite 1 [hunion_eq]
     exact setIntegral_union disjoint_sdiff_self_right (hIζ_meas.diff measurableSet_Ioo) hIoo_int hdiff_int
   -- Core integral over `(-L)..L`
   have hcore_eq :
-      ∫ z in Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasA c' R ζ z =
-        ∫ q in (-L)..L, gaussW c' q * boasA c' R ζ (q + ζ) := by
+      ∫ z in Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z =
+        ∫ q in (-L)..L, gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ) := by
     rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le (by linarith only [hL_pos])]
     have hsh := intervalIntegral.integral_comp_add_right
-      (f := fun z => gaussW c' (z - ζ) * boasA c' R ζ z) ζ (a := -L) (b := L)
+      (f := fun z => gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z) ζ (a := -L) (b := L)
     rw [show -L + ζ = ζ - L by ring, show L + ζ = ζ + L by ring] at hsh
     rw [← hsh]
     refine intervalIntegral.integral_congr fun q _ => ?_
@@ -699,29 +745,29 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
     rw [mul_div_assoc', mul_div_assoc']
     exact div_le_div_of_nonneg_right hq2_le (by positivity)
   have hcore_err :
-      |(∫ q in (-L)..L, gaussW c' q * boasA c' R ζ (q + ζ)) - boasA c' R ζ ζ| ≤
-        5 * M2 * (8 * Real.sqrt 2 * Real.log c') + 6 * lowerPζ c' R ζ * c' ^ (-8 : ℝ) := by
-    have hA_cont : ContinuousOn (fun q => gaussW c' q * boasA c' R ζ (q + ζ)) (Icc (-L) L) := by
+      |(∫ q in (-L)..L, gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ)) - boasAG P pd.thetaT c' ζ ζ| ≤
+        5 * M2 * (8 * Real.sqrt 2 * Real.log c') + 6 * P ζ * c' ^ (-8 : ℝ) := by
+    have hA_cont : ContinuousOn (fun q => gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ)) (Icc (-L) L) := by
       have hg0 : Continuous (gaussW c') := by unfold gaussW; fun_prop
-      have hcomp : ContinuousOn (fun q => boasA c' R ζ (q + ζ)) (Icc (-L) L) :=
+      have hcomp : ContinuousOn (fun q => boasAG P pd.thetaT c' ζ (q + ζ)) (Icc (-L) L) :=
         hboasA_cont.comp (continuous_id.add continuous_const).continuousOn fun q hq => by
           have : a ≤ q + ζ := by dsimp [a]; linarith only [hq.1]
           exact ha_ge.trans this
       exact hg0.continuousOn.mul hcomp
-    have hA_int : IntervalIntegrable (fun q => gaussW c' q * boasA c' R ζ (q + ζ)) volume (-L) L :=
+    have hA_int : IntervalIntegrable (fun q => gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ)) volume (-L) L :=
       ContinuousOn.intervalIntegrable (by rwa [uIcc_of_le (by linarith only [hL_pos])])
-    have hlin_cont : Continuous (fun q => gaussW c' q * (boasA c' R ζ ζ + A1 * q)) := by
+    have hlin_cont : Continuous (fun q => gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q)) := by
       have hg0 : Continuous (gaussW c') := by unfold gaussW; fun_prop
       fun_prop
-    have hlin_int : IntervalIntegrable (fun q => gaussW c' q * (boasA c' R ζ ζ + A1 * q)) volume (-L) L :=
+    have hlin_int : IntervalIntegrable (fun q => gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q)) volume (-L) L :=
       hlin_cont.intervalIntegrable (-L) L
-    have hlin_val : ∫ q in (-L)..L, gaussW c' q * (boasA c' R ζ ζ + A1 * q) =
-        boasA c' R ζ ζ * ∫ q in (-L)..L, gaussW c' q := by
-      have hsp : (fun q => gaussW c' q * (boasA c' R ζ ζ + A1 * q)) =
-          fun q => boasA c' R ζ ζ * gaussW c' q + A1 * (q * gaussW c' q) := by
+    have hlin_val : ∫ q in (-L)..L, gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q) =
+        boasAG P pd.thetaT c' ζ ζ * ∫ q in (-L)..L, gaussW c' q := by
+      have hsp : (fun q => gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q)) =
+          fun q => boasAG P pd.thetaT c' ζ ζ * gaussW c' q + A1 * (q * gaussW c' q) := by
         ext q; ring
       rw [hsp, intervalIntegral.integral_add
-          ((by unfold gaussW; fun_prop : Continuous fun q => boasA c' R ζ ζ * gaussW c' q).intervalIntegrable (-L) L)
+          ((by unfold gaussW; fun_prop : Continuous fun q => boasAG P pd.thetaT c' ζ ζ * gaussW c' q).intervalIntegrable (-L) L)
           ((by unfold gaussW; fun_prop : Continuous fun q => A1 * (q * gaussW c' q)).intervalIntegrable (-L) L),
         intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
         gaussW_odd_integral, mul_zero, add_zero]
@@ -747,15 +793,15 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
         linarith only [heq_I, hsum]
       rw [hdiff, abs_neg, abs_of_nonneg htl_nn]
       exact htail
-    have hrem : |∫ q in (-L)..L, (gaussW c' q * boasA c' R ζ (q + ζ) -
-          gaussW c' q * (boasA c' R ζ ζ + A1 * q))| ≤ 5 * M2 * (8 * Real.sqrt 2 * Real.log c') := by
-      have habs : |∫ q in (-L)..L, (gaussW c' q * boasA c' R ζ (q + ζ) -
-            gaussW c' q * (boasA c' R ζ ζ + A1 * q))| ≤
-          ∫ q in (-L)..L, |gaussW c' q * boasA c' R ζ (q + ζ) -
-            gaussW c' q * (boasA c' R ζ ζ + A1 * q)| :=
+    have hrem : |∫ q in (-L)..L, (gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ) -
+          gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q))| ≤ 5 * M2 * (8 * Real.sqrt 2 * Real.log c') := by
+      have habs : |∫ q in (-L)..L, (gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ) -
+            gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q))| ≤
+          ∫ q in (-L)..L, |gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ) -
+            gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q)| :=
         intervalIntegral.abs_integral_le_integral_abs (by linarith only [hL_pos])
-      have hmono : ∫ q in (-L)..L, |gaussW c' q * boasA c' R ζ (q + ζ) -
-            gaussW c' q * (boasA c' R ζ ζ + A1 * q)| ≤
+      have hmono : ∫ q in (-L)..L, |gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ) -
+            gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q)| ≤
           ∫ q in (-L)..L, 5 * M2 * (q ^ 2 * gaussW c' q) := by
         refine intervalIntegral.integral_mono_on (by linarith only [hL_pos])
           ((hA_int.sub hlin_int).abs) (hq2_int.intervalIntegrable.const_mul (5 * M2)) ?_
@@ -764,10 +810,10 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
         have hqsub : q + ζ - ζ = q := add_sub_cancel_right q ζ
         have hpt := hA_tay hqz
         rw [hqsub] at hpt
-        have heq : gaussW c' q * boasA c' R ζ (q + ζ) - gaussW c' q * (boasA c' R ζ ζ + A1 * q) =
-            gaussW c' q * (boasA c' R ζ (q + ζ) - (boasA c' R ζ ζ + A1 * q)) := by ring
+        have heq : gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ) - gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q) =
+            gaussW c' q * (boasAG P pd.thetaT c' ζ (q + ζ) - (boasAG P pd.thetaT c' ζ ζ + A1 * q)) := by ring
         rw [heq, abs_mul, abs_of_nonneg (gaussW_nonneg _ _)]
-        calc gaussW c' q * |boasA c' R ζ (q + ζ) - (boasA c' R ζ ζ + A1 * q)|
+        calc gaussW c' q * |boasAG P pd.thetaT c' ζ (q + ζ) - (boasAG P pd.thetaT c' ζ ζ + A1 * q)|
             ≤ gaussW c' q * (5 * M2 * q ^ 2) := mul_le_mul_of_nonneg_left hpt (gaussW_nonneg _ _)
           _ = 5 * M2 * (q ^ 2 * gaussW c' q) := by ring
       have hfull : ∫ q in (-L)..L, 5 * M2 * (q ^ 2 * gaussW c' q) ≤
@@ -776,39 +822,39 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
         exact setIntegral_le_integral hq2_int (Eventually.of_forall fun q =>
           mul_nonneg (sq_nonneg q) (gaussW_nonneg _ _))
-      calc |∫ q in (-L)..L, (gaussW c' q * boasA c' R ζ (q + ζ) -
-              gaussW c' q * (boasA c' R ζ ζ + A1 * q))|
+      calc |∫ q in (-L)..L, (gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ) -
+              gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q))|
           ≤ ∫ q in (-L)..L, 5 * M2 * (q ^ 2 * gaussW c' q) := habs.trans hmono
         _ ≤ 5 * M2 * ∫ q : ℝ, q ^ 2 * gaussW c' q := hfull
         _ ≤ 5 * M2 * (8 * Real.sqrt 2 * Real.log c') :=
             mul_le_mul_of_nonneg_left (gaussW_sq_integral_le hc1) (by positivity)
-    have hAζ_bd : |boasA c' R ζ ζ| ≤ 3 * lowerPζ c' R ζ :=
-      abs_boasA_le hc0 ((div_pos (zetaMin_pos hc0) zero_lt_two).trans_le hζ_min) hPζ_pos.le
-    have hconst_err : |boasA c' R ζ ζ * (∫ q in (-L)..L, gaussW c' q) - boasA c' R ζ ζ| ≤
-        6 * lowerPζ c' R ζ * c' ^ (-8 : ℝ) := by
-      have heq : boasA c' R ζ ζ * (∫ q in (-L)..L, gaussW c' q) - boasA c' R ζ ζ =
-          boasA c' R ζ ζ * ((∫ q in (-L)..L, gaussW c' q) - 1) := by ring
+    have hAζ_bd : |boasAG P pd.thetaT c' ζ ζ| ≤ 3 * P ζ :=
+      abs_boasAG_le hc0 ((div_pos (zetaMin_pos hc0) zero_lt_two).trans_le hζ_min) hPζ_pos.le
+    have hconst_err : |boasAG P pd.thetaT c' ζ ζ * (∫ q in (-L)..L, gaussW c' q) - boasAG P pd.thetaT c' ζ ζ| ≤
+        6 * P ζ * c' ^ (-8 : ℝ) := by
+      have heq : boasAG P pd.thetaT c' ζ ζ * (∫ q in (-L)..L, gaussW c' q) - boasAG P pd.thetaT c' ζ ζ =
+          boasAG P pd.thetaT c' ζ ζ * ((∫ q in (-L)..L, gaussW c' q) - 1) := by ring
       rw [heq, abs_mul]
-      calc |boasA c' R ζ ζ| * |(∫ q in (-L)..L, gaussW c' q) - 1|
-          ≤ (3 * lowerPζ c' R ζ) * (2 * c' ^ (-8 : ℝ)) := mul_le_mul hAζ_bd h1_sub (abs_nonneg _) (by positivity)
-        _ = 6 * lowerPζ c' R ζ * c' ^ (-8 : ℝ) := by ring
-    have hsplit : (∫ q in (-L)..L, gaussW c' q * boasA c' R ζ (q + ζ)) - boasA c' R ζ ζ =
-        (∫ q in (-L)..L, (gaussW c' q * boasA c' R ζ (q + ζ) -
-          gaussW c' q * (boasA c' R ζ ζ + A1 * q))) +
-          (boasA c' R ζ ζ * (∫ q in (-L)..L, gaussW c' q) - boasA c' R ζ ζ) := by
+      calc |boasAG P pd.thetaT c' ζ ζ| * |(∫ q in (-L)..L, gaussW c' q) - 1|
+          ≤ (3 * P ζ) * (2 * c' ^ (-8 : ℝ)) := mul_le_mul hAζ_bd h1_sub (abs_nonneg _) (by positivity)
+        _ = 6 * P ζ * c' ^ (-8 : ℝ) := by ring
+    have hsplit : (∫ q in (-L)..L, gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ)) - boasAG P pd.thetaT c' ζ ζ =
+        (∫ q in (-L)..L, (gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ) -
+          gaussW c' q * (boasAG P pd.thetaT c' ζ ζ + A1 * q))) +
+          (boasAG P pd.thetaT c' ζ ζ * (∫ q in (-L)..L, gaussW c' q) - boasAG P pd.thetaT c' ζ ζ) := by
       have hsub := intervalIntegral.integral_sub hA_int hlin_int
       rw [hlin_val] at hsub
       linarith only [hsub]
     rw [hsplit]
     exact (abs_add_le _ _).trans (add_le_add hrem hconst_err)
   have htail_err :
-      |∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasA c' R ζ z| ≤
-        12 * lowerPζ c' R ζ * c' ^ (-8 : ℝ) := by
+      |∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z| ≤
+        12 * P ζ * c' ^ (-8 : ℝ) := by
     have habs := norm_integral_le_integral_norm
-      (f := fun z => gaussW c' (z - ζ) * boasA c' R ζ z) (μ := volume.restrict (Iζ \ Ioo (ζ - L) (ζ + L)))
-    have hle1 : ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), ‖gaussW c' (z - ζ) * boasA c' R ζ z‖ ≤
-        ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), 6 * lowerPζ c' R ζ * gaussW c' (z - ζ) := by
-      refine setIntegral_mono_on hdiff_int.norm ((hg_shift_int.const_mul (6 * lowerPζ c' R ζ)).integrableOn)
+      (f := fun z => gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z) (μ := volume.restrict (Iζ \ Ioo (ζ - L) (ζ + L)))
+    have hle1 : ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), ‖gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z‖ ≤
+        ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), 6 * P ζ * gaussW c' (z - ζ) := by
+      refine setIntegral_mono_on hdiff_int.norm ((hg_shift_int.const_mul (6 * P ζ)).integrableOn)
         (hIζ_meas.diff measurableSet_Ioo) fun z hz => ?_
       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (gaussW_nonneg _ _), mul_comm (gaussW c' (z - ζ))]
       exact mul_le_mul_of_nonneg_right (hIζ_bd z hz.1) (gaussW_nonneg _ _)
@@ -819,9 +865,9 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
       rcases hz2 with h | h
       · right; linarith only [h]
       · left; linarith only [h]
-    have hle2 : ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), 6 * lowerPζ c' R ζ * gaussW c' (z - ζ) ≤
-        ∫ z in {z : ℝ | L ≤ |z - ζ|}, 6 * lowerPζ c' R ζ * gaussW c' (z - ζ) :=
-      setIntegral_mono_set ((hg_shift_int.const_mul (6 * lowerPζ c' R ζ)).integrableOn)
+    have hle2 : ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), 6 * P ζ * gaussW c' (z - ζ) ≤
+        ∫ z in {z : ℝ | L ≤ |z - ζ|}, 6 * P ζ * gaussW c' (z - ζ) :=
+      setIntegral_mono_set ((hg_shift_int.const_mul (6 * P ζ)).integrableOn)
         (Eventually.of_forall fun z => mul_nonneg (by positivity) (gaussW_nonneg _ _))
         (Eventually.of_forall hsub_le)
     have hle_eq : ∫ z in {z : ℝ | L ≤ |z - ζ|}, gaussW c' (z - ζ) =
@@ -848,38 +894,66 @@ lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
         rw [← integral_indicator (μ := volume) (f := gaussW c') hm2]
         congr 1
       rw [hL1, hL2, integral_sub_right_eq_self φ ζ]
-    calc |∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasA c' R ζ z|
-        ≤ ∫ z in {z : ℝ | L ≤ |z - ζ|}, 6 * lowerPζ c' R ζ * gaussW c' (z - ζ) :=
+    calc |∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z|
+        ≤ ∫ z in {z : ℝ | L ≤ |z - ζ|}, 6 * P ζ * gaussW c' (z - ζ) :=
           (habs.trans hle1).trans hle2
-      _ = 6 * lowerPζ c' R ζ * ∫ z in {z : ℝ | L ≤ |z - ζ|}, gaussW c' (z - ζ) :=
+      _ = 6 * P ζ * ∫ z in {z : ℝ | L ≤ |z - ζ|}, gaussW c' (z - ζ) :=
           integral_const_mul _ _
-      _ = 6 * lowerPζ c' R ζ * ∫ q in {q : ℝ | L < |q|}, gaussW c' q := by rw [hle_eq]
-      _ ≤ 6 * lowerPζ c' R ζ * (2 * c' ^ (-8 : ℝ)) := by gcongr; exact gaussW_tail_le hc1
-      _ = 12 * lowerPζ c' R ζ * c' ^ (-8 : ℝ) := by ring
-  have hM2_mul : 5 * M2 * (8 * Real.sqrt 2 * Real.log c') ≤ 10 * C2 * lowerPζ c' R ζ * c' ^ (-1 : ℝ) := by
+      _ = 6 * P ζ * ∫ q in {q : ℝ | L < |q|}, gaussW c' q := by rw [hle_eq]
+      _ ≤ 6 * P ζ * (2 * c' ^ (-8 : ℝ)) := by gcongr; exact gaussW_tail_le hc1
+      _ = 12 * P ζ * c' ^ (-8 : ℝ) := by ring
+  have hM2_mul : 5 * M2 * (8 * Real.sqrt 2 * Real.log c') ≤ 10 * C2 * P ζ * c' ^ (-1 : ℝ) := by
     calc 5 * M2 * (8 * Real.sqrt 2 * Real.log c')
-        = 10 * C2 * lowerPζ c' R ζ * (8 * Real.sqrt 2 * Real.log c' * c' ^ (-(12 / 7 : ℝ))) := by
+        = 10 * C2 * P ζ * (8 * Real.sqrt 2 * Real.log c' * c' ^ (-(12 / 7 : ℝ))) := by
           dsimp [M2]; ring
-      _ ≤ 10 * C2 * lowerPζ c' R ζ * c' ^ (-1 : ℝ) := by gcongr; exact hpows.1
-  have h18_mul : 18 * lowerPζ c' R ζ * c' ^ (-8 : ℝ) ≤ 9 * lowerPζ c' R ζ * c' ^ (-1 : ℝ) := by
-    calc 18 * lowerPζ c' R ζ * c' ^ (-8 : ℝ)
-        = 9 * lowerPζ c' R ζ * (2 * c' ^ (-8 : ℝ)) := by ring
-      _ ≤ 9 * lowerPζ c' R ζ * c' ^ (-1 : ℝ) := by gcongr; exact hpows.2
-  have htot : |(∫ z in Iζ, gaussW c' (z - ζ) * boasA c' R ζ z) - boasA c' R ζ ζ| ≤
-      (10 * C2 + 9) * lowerPζ c' R ζ * c' ^ (-1 : ℝ) := by
+      _ ≤ 10 * C2 * P ζ * c' ^ (-1 : ℝ) := by gcongr; exact hpows.1
+  have h18_mul : 18 * P ζ * c' ^ (-8 : ℝ) ≤ 9 * P ζ * c' ^ (-1 : ℝ) := by
+    calc 18 * P ζ * c' ^ (-8 : ℝ)
+        = 9 * P ζ * (2 * c' ^ (-8 : ℝ)) := by ring
+      _ ≤ 9 * P ζ * c' ^ (-1 : ℝ) := by gcongr; exact hpows.2
+  have htot : |(∫ z in Iζ, gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z) - boasAG P pd.thetaT c' ζ ζ| ≤
+      (10 * C2 + 9) * P ζ * c' ^ (-1 : ℝ) := by
     rw [hsplit_int, hcore_eq]
-    have hsum_eq : (∫ q in (-L)..L, gaussW c' q * boasA c' R ζ (q + ζ)) +
-          (∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasA c' R ζ z) -
-          boasA c' R ζ ζ =
-        ((∫ q in (-L)..L, gaussW c' q * boasA c' R ζ (q + ζ)) - boasA c' R ζ ζ) +
-          ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasA c' R ζ z := by ring
+    have hsum_eq : (∫ q in (-L)..L, gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ)) +
+          (∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z) -
+          boasAG P pd.thetaT c' ζ ζ =
+        ((∫ q in (-L)..L, gaussW c' q * boasAG P pd.thetaT c' ζ (q + ζ)) - boasAG P pd.thetaT c' ζ ζ) +
+          ∫ z in Iζ \ Ioo (ζ - L) (ζ + L), gaussW c' (z - ζ) * boasAG P pd.thetaT c' ζ z := by ring
     rw [hsum_eq]
     have htri := (abs_add_le _ _).trans (add_le_add hcore_err htail_err)
     linarith only [htri, hM2_mul, h18_mul]
   exact htot.trans (by
     dsimp [K_loc, C2]
-    have hnn : 0 ≤ lowerPζ c' R ζ * c' ^ (-1 : ℝ) := by positivity
+    have hnn : 0 ≤ P ζ * c' ^ (-1 : ℝ) := by positivity
     nlinarith only [hnn])
+
+lemma boasA_local_error {c' R C_P C_trig : ℝ} (hc10000 : 10000 ≤ c')
+    (hCP : 0 < C_P) (hCtrig : 0 < C_trig)
+    (hsmall : (8 * Real.log c' + 1) ≤ zetaMin c' / 2)
+    (hpows : 8 * Real.sqrt 2 * Real.log c' * c' ^ (-(12 / 7 : ℝ)) ≤ c' ^ (-1 : ℝ) ∧
+      2 * c' ^ (-8 : ℝ) ≤ c' ^ (-1 : ℝ))
+    (hP_spec : ∃ P1 P2 : ℝ → ℝ, ContinuousOn P1 (Ici (zetaMin c' / 2)) ∧
+      (∀ {ζ : ℝ}, zetaMin c' / 2 ≤ ζ → 0 < lowerPζ c' R ζ ∧ HasDerivAt (lowerPζ c' R) (P1 ζ) ζ ∧
+        |P1 ζ| ≤ C_P * lowerPζ c' R ζ / ζ ∧ (ζ ≠ zetaR c' R → HasDerivAt P1 (P2 ζ) ζ) ∧
+        |P2 ζ| ≤ C_P * lowerPζ c' R ζ / ζ ^ 2) ∧
+      (∀ {ζ₁ ζ₂ : ℝ}, zetaMin c' / 2 ≤ ζ₁ → zetaMin c' / 2 ≤ ζ₂ → |ζ₁ - ζ₂| ≤ 8 * Real.log c' + 1 →
+        lowerPζ c' R ζ₁ ≤ 2 * lowerPζ c' R ζ₂))
+    (hT_spec : let W1 := fun z => lowerWeps (c' ^ (-2 : ℝ)) (lowerY (xOfZeta c' z))
+      let θ := fun z => unwrappedTheta (c' ^ (-2 : ℝ)) (xOfZeta c' z)
+      ∃ U1 U2 V1 V2 : ℝ → ℝ, ∀ {z : ℝ}, 0 < z →
+        HasDerivAt (fun t => W1 t * Real.cos (θ t)) (U1 z) z ∧ HasDerivAt U1 (U2 z) z ∧
+        HasDerivAt (fun t => W1 t * Real.sin (θ t)) (V1 z) z ∧ HasDerivAt V1 (V2 z) z ∧
+        |U1 z| ≤ C_trig * (z⁻¹ + c'⁻¹) ∧ |U2 z| ≤ C_trig * (z ^ (-2 : ℝ) + c' ^ (-2 : ℝ)) ∧
+        |V1 z| ≤ C_trig * (z⁻¹ + c'⁻¹) ∧ |V2 z| ≤ C_trig * (z ^ (-2 : ℝ) + c' ^ (-2 : ℝ))) :
+    let K_loc : ℝ := 10 * (9 * π ^ 2 * C_P + 2 * (3 * π) * C_P * C_trig * (3 * π + 1) +
+        C_trig * (9 * π ^ 2 + 1) + 1) + 9
+    ∀ {ζ : ℝ}, boasZetaStar c' + 8 * Real.log c' + 1 / 2 ≤ ζ →
+      |(∫ z in {z : ℝ | boasZetaStar c' ≤ z ∧ z - goodL0 c' (boasPhi0 c') z < ζ ∧
+            ζ ≤ z + goodL0 c' (boasPhi0 c') z},
+          gaussW c' (z - ζ) * boasA c' R ζ z) - boasA c' R ζ ζ| ≤
+        K_loc * lowerPζ c' R ζ * c' ^ (-1 : ℝ) :=
+  boasA_local_error_gen virasoroBoasPhaseData (P := lowerPζ c' R) (ζ_split := zetaR c' R)
+    hc10000 hCP hCtrig hsmall hpows hP_spec hT_spec
 
 end
 
