@@ -59,30 +59,30 @@ lemma int_Ioi_split {G : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hG : Integrab
     (hG.mono_set Ioc_subset_Ioi_self) (hG.mono_set (Ioi_subset_Ioi hab)), hs]
 
 set_option maxHeartbeats 1000000 in
-theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ) (hDd : 0 ≤ Dd) :
+theorem log_assemblyOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ) (hDd : 0 ≤ Dd) :
     ∃ K Cθ Kq : ℝ, 0 ≤ K ∧ 0 ≤ Cθ ∧ 0 ≤ Kq ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
-    |d| ≤ Dd * c ^ (-(1 / 3) : ℝ) → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
+    |d| ≤ Dd * c ^ (-(1 / 3) : ℝ) → ∀ x : ℝ, xsplitOf D P.toCutoffParams c ≤ x →
     ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
-      chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
-      Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n)) ≠ 1 →
+      chiTildeOf D P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTildeOf D P.toCutoffParams c ((n : ℝ) + 1 / 2) →
+      Real.cos (2 * π * ((chiTildeOf D P.toCutoffParams c n - x) / deriv (chiTildeOf D P.toCutoffParams c) n)) ≠ 1 →
       ∀ (e : ℕ → ℝ) (θ : ℝ → ℝ) (S : ℝ),
         (∀ k : ℕ, k < Nsplit P.toCutoffParams c / 2 + 1 → |e k| ≤ 1 / 8) →
         ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
-          e k ^ 2 / (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2 ≤ S →
+          e k ^ 2 / (x - chiTildeOf D P.toCutoffParams c (k : ℝ)) ^ 2 ≤ S →
         ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
-          e k ^ 2 / (1 + (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2) ≤ S →
-        (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k → e k ^ 2 ≤ 4 * xj1 P.toCutoffParams c (k : ℝ) ^ 2) →
+          e k ^ 2 / (1 + (x - chiTildeOf D P.toCutoffParams c (k : ℝ)) ^ 2) ≤ S →
+        (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k → e k ^ 2 ≤ 4 * xj1Of D.toOuterStripDatum P.toCutoffParams c (k : ℝ) ^ 2) →
         (∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
-          e k ^ 2 = cmbW P c (k : ℝ) * (1 + θ (k : ℝ))) →
+          e k ^ 2 = cmbWOf D P c (k : ℝ) * (1 + θ (k : ℝ))) →
         |θ (n : ℝ)| ≤ 1 / 2 →
         (∀ m ∈ Finset.Icc 1 ⌊c / Real.log c⌋₊, 0 ≤ 1 + θ ((n : ℝ) + m) ∧ 0 ≤ 1 + θ ((n : ℝ) - m)) →
-        (∀ k : ℕ, x ≠ chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) →
-        ∃ r : ℝ, 0 < r ∧ BDw P c d e (x : ℂ) = (r : ℂ) ∧
-          |Real.log r - thetaPot P.toCutoffParams c x -
-              (-(3 / 2) * realLogT x xiStar + epsTip c x + holeEuler P c x n)| ≤
-            K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Cθ * thetaCost P c n ⌊c / Real.log c⌋₊ θ + Kq * S := by
+        (∀ k : ℕ, x ≠ chiTildeOf D P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) →
+        ∃ r : ℝ, 0 < r ∧ BDwOf D P c d e (x : ℂ) = (r : ℂ) ∧
+          |Real.log r - thetaPotOf D.toOuterStripDatum P.toCutoffParams c x -
+              (-(3 / 2) * realLogT x xiStar + epsTip c x + holeEulerOf D P c x n)| ≤
+            K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Cθ * thetaCostOf D P c n ⌊c / Real.log c⌋₊ θ + Kq * S := by
   have hν0 : 0 < P0.ν0 := P0.ν0_pos
-  obtain ⟨R, r0, c1w, hR1, hr0, hc1w, hwin⟩ := tip_window P0 hν
+  obtain ⟨R, r0, c1w, hR1, hr0, hc1w, hwin⟩ := tip_windowOf D P0 hν
   set R' : ℝ := max R 4 with hR'
   have hR'4 : 4 ≤ R' := le_max_right _ _
   have hRR' : R ≤ R' := le_max_left _ _
@@ -91,14 +91,14 @@ theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ)
   have hMR : 2 * R' ≤ M * P0.ν0 := by
     have : 2 * R' / P0.ν0 ≤ M := le_max_right _ _
     rwa [div_le_iff₀ hν0] at this
-  obtain ⟨Ct, c1t, hCt, hc1t, hcore⟩ := tip_sum_core P0 hν M hM1 Dd r0 hDd hr0
+  obtain ⟨Ct, c1t, hCt, hc1t, hcore⟩ := tip_sum_coreOf D P0 hν M hM1 Dd r0 hDd hr0
   obtain ⟨c1k, hc1k, hk1⟩ := k1_params P0.ν0 R' M hν0 hR'4 hM1 hMR
-  obtain ⟨Ks, c1s, hKs, hc1s, hs5⟩ := s5_chiTilde P0 hν (2 * R') (by linarith)
-  obtain ⟨Kh, Cθ, hKh, hCθ, hhole'⟩ := hole_stitch P0 hν
-  obtain ⟨Kw, Kq, hKw, hKq, hwc'⟩ := width_corr P0 hν
-  obtain ⟨c1q, hc1q, hq⟩ := thetaPot_split P0
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
-  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P0 hν
+  obtain ⟨Ks, c1s, hKs, hc1s, hs5⟩ := s5_chiTildeOf D P0 hν (2 * R') (by linarith)
+  obtain ⟨Kh, Cθ, hKh, hCθ, hhole'⟩ := hole_stitchOf D P0 hν
+  obtain ⟨Kw, Kq, hKw, hKq, hwc'⟩ := width_corrOf D P0 hν
+  obtain ⟨c1q, hc1q, hq⟩ := thetaPotOf_split D.toOuterStripDatum P0
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_lowOf D P0 hν
+  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_geOf D P0 hν
   refine ⟨Ct + 2 * Ks + Kh + Kw, Cθ, Kq, by positivity, hCθ, hKq, fun P hP => ?_⟩
   subst hP
   obtain ⟨c1h, hc1h, hhole⟩ := hhole' P rfl
@@ -128,7 +128,7 @@ theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ)
     have := hxs c hcx; linarith
   obtain ⟨Wt, hKN, hW1, hW2, hW3, hW4, hW5⟩ := hwin c hcw K1 hK12 hRK' x hx
   have htip := hcore c hct K1 hK12 hKN hcM d hd hdD x Wt hW1 hW2 hW3 hW4 (hW5 d hd)
-  have hchi1 : chi1 P0 c d < x := by linarith [hW5 d hd]
+  have hchi1 : chi1Of D P0 c d < x := by linarith [hW5 d hd]
   have hj1 : c / Real.log c ≤ ((K1 + 1 : ℕ) : ℝ) - 1 := by push_cast; linarith
   obtain ⟨hFint, hhs⟩ := hhole c hch θ x hxξ n hnN hx1 hx2 hcos hθpos (K1 + 1) (by omega) hj1 (by omega)
   have ea : ((K1 + 1 : ℕ) : ℝ) - 1 / 2 = (K1 : ℝ) + 1 / 2 := by push_cast; ring
@@ -149,17 +149,17 @@ theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ)
         nlinarith only [hN1, h2, ‹((N / 2 : ℕ) : ℝ) + 1 ≤ k›, this]
       obtain ⟨h0, h1, -, h3, -⟩ := hsize c hcz (k : ℝ) hk4
       have hx2' := hE1 k hk
-      have hxj : xj1 P0 c (k : ℝ) ≤ 2 * (A / c) := by linarith
-      have hxj0 : 0 ≤ xj1 P0 c (k : ℝ) := h0.le
+      have hxj : xj1Of D.toOuterStripDatum P0 c (k : ℝ) ≤ 2 * (A / c) := by linarith
+      have hxj0 : 0 ≤ xj1Of D.toOuterStripDatum P0 c (k : ℝ) := h0.le
       have hAc : 0 ≤ A / c := by positivity
       have h32 : 2 * (A / c) ≤ 1 / 16 := by
         rw [mul_div_assoc', div_le_iff₀ hc0]; linarith
       have hsq : e k ^ 2 ≤ (1 / 8) ^ 2 := by
-        have : xj1 P0 c (k : ℝ) ^ 2 ≤ (1 / 16) ^ 2 := by
+        have : xj1Of D.toOuterStripDatum P0 c (k : ℝ) ^ 2 ≤ (1 / 16) ^ 2 := by
           apply pow_le_pow_left₀ hxj0; linarith
         nlinarith only [hx2', this]
       exact abs_le_of_sq_le_sq' hsq (by norm_num) |>.elim (fun a b => abs_le.2 ⟨a, b⟩)
-  obtain ⟨r, hr0, hr, hlog⟩ := log_comb_decomp (x0 := xiStar) xiStar_pos P hc0 d e h8 hxξ.le hchi1 hsumm hne
+  obtain ⟨r, hr0, hr, hlog⟩ := log_comb_decompOf D (x0 := xiStar) xiStar_pos P hc0 d e h8 hxξ.le hchi1 hsumm hne
     (by omega : 1 ≤ K1) (by omega : K1 ≤ n + (n - 1) / 2)
   refine ⟨r, hr0, hr, ?_⟩
   -- integrals
@@ -169,20 +169,20 @@ theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ)
     linarith
   have ha2 : (K1 : ℝ) + 1 / 2 ≤ 2 * (N : ℝ) := by linarith
   have hIS := int_Ioi_split ha1 hint
-  have hFi : IntegrableOn (fun t : ℝ => realLogT x (chiTilde P0 c t)) (Ioi ((K1 : ℝ) + 1 / 2)) :=
+  have hFi : IntegrableOn (fun t : ℝ => realLogT x (chiTildeOf D P0 c t)) (Ioi ((K1 : ℝ) + 1 / 2)) :=
     hFint.mono_set Ioi_subset_Ici_self
-  have hJ := int_tail_diff (F := fun t : ℝ => realLogT x (chiTilde P0 c t))
-    (G := fun t : ℝ => realLogT x (chiSh P0 c t)) ha2 hFi
+  have hJ := int_tail_diff (F := fun t : ℝ => realLogT x (chiTildeOf D P0 c t))
+    (G := fun t : ℝ => realLogT x (chiShOf D.toOuterStripDatum P0 c t)) ha2 hFi
     (hint.mono_set (Ioi_subset_Ioi ha1)) (fun t ht => by
-      have : chiTilde P0 c t = chiSh P0 c t := by
-        unfold chiTilde
+      have : chiTildeOf D P0 c t = chiShOf D.toOuterStripDatum P0 c t := by
+        unfold chiTildeOf
         rw [if_neg (not_le.mpr (by linarith))]
       simp only [this])
   have hs5' := hs5 c hcs x hxξ.le ((K1 : ℝ) + 1 / 2) ha0lo ha0hi
-  have htail : ∀ m : ℕ, realLogT x (chiTilde P0 c (((n + (n - 1) / 2 + 1 + m : ℕ) : ℝ))) =
-      realLogT x (chiTilde P0 c (((n + (n - 1) / 2 + 1 : ℕ) : ℝ) + m)) := fun m => by push_cast; ring_nf
-  have htsum : ∑' m : ℕ, realLogT x (chiTilde P0 c (((n + (n - 1) / 2 + 1 + m : ℕ) : ℝ))) =
-      ∑' m : ℕ, realLogT x (chiTilde P0 c (((n + (n - 1) / 2 + 1 : ℕ) : ℝ) + m)) := tsum_congr htail
+  have htail : ∀ m : ℕ, realLogT x (chiTildeOf D P0 c (((n + (n - 1) / 2 + 1 + m : ℕ) : ℝ))) =
+      realLogT x (chiTildeOf D P0 c (((n + (n - 1) / 2 + 1 : ℕ) : ℝ) + m)) := fun m => by push_cast; ring_nf
+  have htsum : ∑' m : ℕ, realLogT x (chiTildeOf D P0 c (((n + (n - 1) / 2 + 1 + m : ℕ) : ℝ))) =
+      ∑' m : ℕ, realLogT x (chiTildeOf D P0 c (((n + (n - 1) / 2 + 1 : ℕ) : ℝ) + m)) := tsum_congr htail
   rw [hlog, htsum]
   rw [hthe]
   have e1 := abs_le.1 htip
@@ -192,6 +192,45 @@ theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ)
   have hCtT : Ct * c⁻¹ ≤ Ct * T := mul_le_mul_of_nonneg_left h1c hCt
   rw [abs_le]
   constructor <;> nlinarith only [e1.1, e1.2, e2.1, e2.2, e3.1, e3.2, e4.1, e4.2, hIS, hJ, hCtT, hKs, hKh, hKw, hCt, hKq]
+
+theorem log_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) (Dd : ℝ) (hDd : 0 ≤ Dd) :
+    ∃ K Cθ Kq : ℝ, 0 ≤ K ∧ 0 ≤ Cθ ∧ 0 ≤ Kq ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+    |d| ≤ Dd * c ^ (-(1 / 3) : ℝ) → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x →
+    ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
+      chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
+      Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n)) ≠ 1 →
+      ∀ (e : ℕ → ℝ) (θ : ℝ → ℝ) (S : ℝ),
+        (∀ k : ℕ, k < Nsplit P.toCutoffParams c / 2 + 1 → |e k| ≤ 1 / 8) →
+        ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
+          e k ^ 2 / (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2 ≤ S →
+        ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
+          e k ^ 2 / (1 + (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2) ≤ S →
+        (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k → e k ^ 2 ≤ 4 * xj1 P.toCutoffParams c (k : ℝ) ^ 2) →
+        (∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
+          e k ^ 2 = cmbW P c (k : ℝ) * (1 + θ (k : ℝ))) →
+        |θ (n : ℝ)| ≤ 1 / 2 →
+        (∀ m ∈ Finset.Icc 1 ⌊c / Real.log c⌋₊, 0 ≤ 1 + θ ((n : ℝ) + m) ∧ 0 ≤ 1 + θ ((n : ℝ) - m)) →
+        (∀ k : ℕ, x ≠ chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) →
+        ∃ r : ℝ, 0 < r ∧ BDw P c d e (x : ℂ) = (r : ℂ) ∧
+          |Real.log r - thetaPot P.toCutoffParams c x -
+              (-(3 / 2) * realLogT x xiStar + epsTip c x + holeEuler P c x n)| ≤
+            K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Cθ * thetaCost P c n ⌊c / Real.log c⌋₊ θ + Kq * S := by
+  obtain ⟨K, Cθ, Kq, hK, hCθ, hKq, h⟩ := log_assemblyOf OuterStrip.virasoroOuterTipDatum P0 hν Dd hDd
+  refine ⟨K, Cθ, Kq, hK, hCθ, hKq, fun P hP => ?_⟩
+  obtain ⟨c1, hc1, hc⟩ := h P hP
+  refine ⟨c1, hc1, fun c hcc d hd hdD x hx n hnN hx1 hx2 hcos e θ S hE0 hS1 hS2 hE1 hE3 hθn hθpos hne => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hfun := chiTildeOf_virasoro_fun P.toCutoffParams hc0
+  have hx' : xsplitOf OuterStrip.virasoroOuterTipDatum P.toCutoffParams c ≤ x := by rwa [xsplitOf_virasoro_pos P.toCutoffParams hc0]
+  have hE3' : ∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
+      e k ^ 2 = cmbWOf OuterStrip.virasoroOuterTipDatum P c (k : ℝ) * (1 + θ (k : ℝ)) := by
+    intro k h1 h2; rw [cmbWOf_virasoro P hc0]; exact hE3 k h1 h2
+  obtain ⟨r, hr0, hBD, hlog⟩ := hc c hcc d hd hdD x hx' n hnN (by simpa only [hfun] using hx1) (by simpa only [hfun] using hx2)
+    (by simpa only [hfun] using hcos) e θ S hE0 (by simpa only [hfun] using hS1) (by simpa only [hfun] using hS2)
+    hE1 hE3' hθn hθpos (by simpa only [hfun] using hne)
+  rw [BDwOf_virasoro P hc0] at hBD
+  rw [holeEulerOf_virasoro P hc0, thetaCostOf_virasoro P hc0] at hlog
+  exact ⟨r, hr0, hBD, hlog⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.log_assembly' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

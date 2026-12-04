@@ -26,29 +26,29 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 
 open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1
 
-theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq : ℝ, 0 ≤ K ∧ 0 ≤ Kq ∧
+theorem width_corrOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq : ℝ, 0 ≤ K ∧ 0 ≤ Kq ∧
     ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x → ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
-      chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
+      chiTildeOf D P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTildeOf D P.toCutoffParams c ((n : ℝ) + 1 / 2) →
       ∀ (e : ℕ → ℝ) (θ : ℝ → ℝ) (S : ℝ),
         (∀ k : ℕ, k < Nsplit P.toCutoffParams c / 2 + 1 → |e k| ≤ 1 / 8) →
         ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
-          e k ^ 2 / (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2 ≤ S →
+          e k ^ 2 / (x - chiTildeOf D P.toCutoffParams c (k : ℝ)) ^ 2 ≤ S →
         ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
-          e k ^ 2 / (1 + (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2) ≤ S →
-        (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k → e k ^ 2 ≤ 4 * xj1 P.toCutoffParams c (k : ℝ) ^ 2) →
+          e k ^ 2 / (1 + (x - chiTildeOf D P.toCutoffParams c (k : ℝ)) ^ 2) ≤ S →
+        (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k → e k ^ 2 ≤ 4 * xj1Of D.toOuterStripDatum P.toCutoffParams c (k : ℝ) ^ 2) →
         (∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
-          e k ^ 2 = cmbW P c (k : ℝ) * (1 + θ (k : ℝ))) →
+          e k ^ 2 = cmbWOf D P c (k : ℝ) * (1 + θ (k : ℝ))) →
         |θ (n : ℝ)| ≤ 1 / 2 →
-        (∀ k : ℕ, x ≠ chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) →
-        Summable (fun k : ℕ => e (k + 2) ^ 2 / (1 + (x - chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) ^ 2)) ∧
-        |∑' k : ℕ, (Real.log (blaschkePairQ (chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) (e (k + 2)) x) -
-            2 * realLogT x (chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ))) -
-          holePair P c x n ⌊c / Real.log c⌋₊ θ| ≤ K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Kq * S := by
-  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P0 hν
-  obtain ⟨B, c1t, hB, hc1t, htail⟩ := tailHyp_chiTilde P0 hν
-  obtain ⟨b, amin, c1l, hb, ha, hc1l, hlow⟩ := lowerHyp_chiTilde P0 hν
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
+        (∀ k : ℕ, x ≠ chiTildeOf D P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) →
+        Summable (fun k : ℕ => e (k + 2) ^ 2 / (1 + (x - chiTildeOf D P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) ^ 2)) ∧
+        |∑' k : ℕ, (Real.log (blaschkePairQ (chiTildeOf D P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) (e (k + 2)) x) -
+            2 * realLogT x (chiTildeOf D P.toCutoffParams c ((k + 2 : ℕ) : ℝ))) -
+          holePairOf D P c x n ⌊c / Real.log c⌋₊ θ| ≤ K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Kq * S := by
+  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hypsOf D P0 hν
+  obtain ⟨B, c1t, hB, hc1t, htail⟩ := tailHyp_chiTildeOf D P0 hν
+  obtain ⟨b, amin, c1l, hb, ha, hc1l, hlow⟩ := lowerHyp_chiTildeOf D P0 hν
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_lowOf D P0 hν
   obtain ⟨Cq, hCq, hQ⟩ := pairQ_log_corr_w xiStar_pos
   have hν0 : 0 < P0.ν0 := P0.ν0_pos
   set KO : ℝ := outK C0 B b with hKO
@@ -64,7 +64,7 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq :
   simp only [max_le_iff] at hc
   obtain ⟨⟨⟨hch, hct⟩, hcl, hcz⟩, ⟨hc12, hcam⟩, hc68, hcexp, hcA, hc3⟩ := hc
   set P0 := P.toCutoffParams with hP0
-  set s : ℝ → ℝ := chiTilde P0 c with hsdef
+  set s : ℝ → ℝ := chiTildeOf D P0 c with hsdef
   set s1 : ℝ → ℝ := deriv s with hs1def
   have hc0 : 0 < c := by linarith
   have hc1 : 1 < c := by linarith
@@ -130,7 +130,7 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq :
   obtain ⟨hscale, -⟩ := hhyp P rfl c hch
   have htl := htail c hct
   have hll := hlow c hcl
-  have hsz : ∀ k : ℕ, klow ≤ k → xj1 P0 c (k : ℝ) / 2 ≤ s1 (k : ℝ) ∧ s1 (k : ℝ) ≤ A / c ∧ 0 < xj1 P0 c (k : ℝ) := by
+  have hsz : ∀ k : ℕ, klow ≤ k → xj1Of D.toOuterStripDatum P0 c (k : ℝ) / 2 ≤ s1 (k : ℝ) ∧ s1 (k : ℝ) ≤ A / c ∧ 0 < xj1Of D.toOuterStripDatum P0 c (k : ℝ) := by
     intro k hk
     have hk' : P.ν0 * c / 4 ≤ (k : ℝ) := hklow4.trans (by exact_mod_cast hk)
     obtain ⟨h0, h1, -, h3, -⟩ := hsize c hcz (k : ℝ) hk'
@@ -139,8 +139,8 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq :
     intro k hk
     obtain ⟨h1, -, h0⟩ := hsz k hk
     have h2 := hE1 k hk
-    have h3 : xj1 P0 c (k : ℝ) ≤ 2 * s1 (k : ℝ) := by linarith
-    have h4 : xj1 P0 c (k : ℝ) ^ 2 ≤ (2 * s1 (k : ℝ)) ^ 2 := pow_le_pow_left₀ h0.le h3 2
+    have h3 : xj1Of D.toOuterStripDatum P0 c (k : ℝ) ≤ 2 * s1 (k : ℝ) := by linarith
+    have h4 : xj1Of D.toOuterStripDatum P0 c (k : ℝ) ^ 2 ≤ (2 * s1 (k : ℝ)) ^ 2 := pow_le_pow_left₀ h0.le h3 2
     nlinarith only [h2, h4]
   have hAc : A / c ≤ 1 / 32 := by
     rw [div_le_iff₀ hc0]; linarith
@@ -191,12 +191,12 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq :
   refine ⟨he2, ?_⟩
   -- the terms `τ`
   set τ : ℕ → ℝ := fun k => Real.log (blaschkePairQ (s (k : ℝ)) (e k) x) - 2 * realLogT x (s (k : ℝ)) with hτdef
-  obtain ⟨-, hsQ⟩ := pairQ_summable_w xiStar_pos P0 hc0 e he8 hx.le he2 hne
-  have hF := summable_realLogT_chiTilde P0 hc0 (show 0 ≤ x by linarith [xiStar_pos])
+  obtain ⟨-, hsQ⟩ := pairQ_summable_wOf D xiStar_pos P0 hc0 e he8 hx.le he2 hne
+  have hF := summable_realLogT_chiTildeOf D P0 hc0 (show 0 ≤ x by linarith [xiStar_pos])
   have hτ : Summable fun k : ℕ => τ (k + 2) := hsQ.sub (hF.mul_left 2)
   have hbd : ∀ k : ℕ, 2 ≤ k → |τ k - Real.log (1 + e k ^ 2 / (x - s (k : ℝ)) ^ 2)| ≤
       Cq * (e k ^ 2 / (1 + (x - s (k : ℝ)) ^ 2)) := fun k hk =>
-    (hQ (s (k : ℝ)) (e k) x (chiTilde_nn P0 c _) hx.le (hne' k hk) (he8 k)).2
+    (hQ (s (k : ℝ)) (e k) x (chiTildeOf_nn D P0 c _) hx.le (hne' k hk) (he8 k)).2
   have hsmall : |∑ k ∈ Finset.Icc 2 (klow - 1), τ k| ≤ (1 + Cq) * S := by
     have hIcc : Finset.Icc 2 (klow - 1) = Finset.Icc 2 (N / 2) := by rw [hklow]; rfl
     rw [hIcc]
@@ -281,8 +281,8 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq :
   have hreidx := hole_reindex Ak n j (by omega)
   have hpair : ∑ m ∈ Finset.Icc 1 j, (Ak (n + m) + Ak (n - m)) =
       ∑ m ∈ Finset.Icc 1 j,
-        (Real.log (1 + cmbW P c ((n : ℝ) + m) * (1 + θ ((n : ℝ) + m)) / (s ((n : ℝ) + m) - x) ^ 2) +
-          Real.log (1 + cmbW P c ((n : ℝ) - m) * (1 + θ ((n : ℝ) - m)) / (s ((n : ℝ) - m) - x) ^ 2)) := by
+        (Real.log (1 + cmbWOf D P c ((n : ℝ) + m) * (1 + θ ((n : ℝ) + m)) / (s ((n : ℝ) + m) - x) ^ 2) +
+          Real.log (1 + cmbWOf D P c ((n : ℝ) - m) * (1 + θ ((n : ℝ) - m)) / (s ((n : ℝ) - m) - x) ^ 2)) := by
     refine Finset.sum_congr rfl (fun m hm => ?_)
     have hm' := Finset.mem_Icc.mp hm
     have e1 := hE3 (n + m) (by omega) (by omega)
@@ -296,19 +296,19 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq :
     have d1 : (x - s ((n : ℝ) + m)) ^ 2 = (s ((n : ℝ) + m) - x) ^ 2 := by ring
     have d2 : (x - s ((n : ℝ) - m)) ^ 2 = (s ((n : ℝ) - m) - x) ^ 2 := by ring
     rw [d1, d2]
-  have hcen : |Ak n - Real.log (1 + cmbW P c n / (s n - x) ^ 2)| ≤ 2 * |θ (n : ℝ)| := by
+  have hcen : |Ak n - Real.log (1 + cmbWOf D P c n / (s n - x) ^ 2)| ≤ 2 * |θ (n : ℝ)| := by
     have e3 := hE3 n (by omega) (by omega)
     have hd : 0 < (x - s (n : ℝ)) ^ 2 := hxd n (by omega)
     have d1 : (s (n : ℝ) - x) ^ 2 = (x - s (n : ℝ)) ^ 2 := by ring
-    have hw0 : 0 ≤ cmbW P c (n : ℝ) := by unfold cmbW; positivity
+    have hw0 : 0 ≤ cmbWOf D P c (n : ℝ) := by unfold cmbWOf; positivity
     rw [d1]
     simp only [hAk]
     refine log_ratio_close (δ := |θ (n : ℝ)|) (by positivity) (by positivity) ?_ hθn
     rw [e3]
-    have e4 : 1 + cmbW P c (n : ℝ) * (1 + θ (n : ℝ)) / (x - s (n : ℝ)) ^ 2 -
-        (1 + cmbW P c (n : ℝ) / (x - s (n : ℝ)) ^ 2) = cmbW P c (n : ℝ) / (x - s (n : ℝ)) ^ 2 * θ (n : ℝ) := by
+    have e4 : 1 + cmbWOf D P c (n : ℝ) * (1 + θ (n : ℝ)) / (x - s (n : ℝ)) ^ 2 -
+        (1 + cmbWOf D P c (n : ℝ) / (x - s (n : ℝ)) ^ 2) = cmbWOf D P c (n : ℝ) / (x - s (n : ℝ)) ^ 2 * θ (n : ℝ) := by
       field_simp; ring
-    rw [e4, abs_mul, abs_of_nonneg (by positivity : 0 ≤ cmbW P c (n : ℝ) / (x - s (n : ℝ)) ^ 2)]
+    rw [e4, abs_mul, abs_of_nonneg (by positivity : 0 ≤ cmbWOf D P c (n : ℝ) / (x - s (n : ℝ)) ^ 2)]
     have : 0 ≤ |θ (n : ℝ)| := abs_nonneg _
     nlinarith only [this]
   -- conversions to `T`
@@ -349,18 +349,18 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq :
         ∑ k ∈ Finset.Icc (n - j) (n + j), τ k - ∑ k ∈ Finset.Icc (n - j) (n + j), Ak k :=
       Finset.sum_sub_distrib _ _
     rw [hd, hreidx]; ring
-  have hHP : holePair P c x n j θ = ∑ m ∈ Finset.Icc 1 j, (Ak (n + m) + Ak (n - m)) +
-      Real.log (1 + cmbW P c n / (s n - x) ^ 2) := by
-    unfold holePair
+  have hHP : holePairOf D P c x n j θ = ∑ m ∈ Finset.Icc 1 j, (Ak (n + m) + Ak (n - m)) +
+      Real.log (1 + cmbWOf D P c n / (s n - x) ^ 2) := by
+    unfold holePairOf
     rw [hpair]
-  have hEq : ∑' k : ℕ, τ (k + 2) - holePair P c x n j θ =
+  have hEq : ∑' k : ℕ, τ (k + 2) - holePairOf D P c x n j θ =
       ∑ k ∈ Finset.Icc 2 (klow - 1), τ k + ∑ k ∈ Finset.Icc klow (n - j - 1), τ k +
         ∑' m : ℕ, τ (n + j + 1 + m) + ∑ k ∈ Finset.Icc (n - j) (n + j), (τ k - Ak k) +
-        (Ak n - Real.log (1 + cmbW P c n / (s n - x) ^ 2)) := by
+        (Ak n - Real.log (1 + cmbWOf D P c n / (s n - x) ^ 2)) := by
     rw [hsplit, hH, hHP]; ring
   have h2 := abs_le.mp hHrem
   have h3 := abs_le.mp hcen
-  show |∑' k : ℕ, τ (k + 2) - holePair P c x n j θ| ≤ Kc * T + 2 * |θ (n : ℝ)| + (1 + Cq) * S
+  show |∑' k : ℕ, τ (k + 2) - holePairOf D P c x n j θ| ≤ Kc * T + 2 * |θ (n : ℝ)| + (1 + Cq) * S
   rw [hEq, abs_le]
   have hKcT : Kc * T = (1 + Cq) * 16 * KO * (4 + 10 / P.ν0) * T + 48 * Cq * A ^ 2 * T := by rw [hKc]; ring
   have l1 := neg_abs_le (∑ k ∈ Finset.Icc klow (n - j - 1), τ k)
@@ -369,6 +369,39 @@ theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq :
   have r2 := le_abs_self (∑' m : ℕ, τ (n + j + 1 + m))
   have s1 := abs_le.mp hsmall
   constructor <;> linarith only [hLR, hhole, hKcT, l1, l2, r1, r2, h2.1, h2.2, h3.1, h3.2, s1.1, s1.2]
+
+theorem width_corr (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K Kq : ℝ, 0 ≤ K ∧ 0 ≤ Kq ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x → ∀ n : ℕ, (Nsplit P.toCutoffParams c : ℝ) ≤ n →
+      chiTilde P.toCutoffParams c ((n : ℝ) - 1 / 2) ≤ x → x ≤ chiTilde P.toCutoffParams c ((n : ℝ) + 1 / 2) →
+      ∀ (e : ℕ → ℝ) (θ : ℝ → ℝ) (S : ℝ),
+        (∀ k : ℕ, k < Nsplit P.toCutoffParams c / 2 + 1 → |e k| ≤ 1 / 8) →
+        ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
+          e k ^ 2 / (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2 ≤ S →
+        ∑ k ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c / 2),
+          e k ^ 2 / (1 + (x - chiTilde P.toCutoffParams c (k : ℝ)) ^ 2) ≤ S →
+        (∀ k : ℕ, Nsplit P.toCutoffParams c / 2 + 1 ≤ k → e k ^ 2 ≤ 4 * xj1 P.toCutoffParams c (k : ℝ) ^ 2) →
+        (∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
+          e k ^ 2 = cmbW P c (k : ℝ) * (1 + θ (k : ℝ))) →
+        |θ (n : ℝ)| ≤ 1 / 2 →
+        (∀ k : ℕ, x ≠ chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) →
+        Summable (fun k : ℕ => e (k + 2) ^ 2 / (1 + (x - chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) ^ 2)) ∧
+        |∑' k : ℕ, (Real.log (blaschkePairQ (chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ)) (e (k + 2)) x) -
+            2 * realLogT x (chiTilde P.toCutoffParams c ((k + 2 : ℕ) : ℝ))) -
+          holePair P c x n ⌊c / Real.log c⌋₊ θ| ≤ K * (Real.log c / c) + 2 * |θ (n : ℝ)| + Kq * S := by
+  obtain ⟨K, Kq, hK, hKq, h⟩ := width_corrOf OuterStrip.virasoroOuterTipDatum P0 hν
+  refine ⟨K, Kq, hK, hKq, fun P hP => ?_⟩
+  obtain ⟨c1, hc1, hc⟩ := h P hP
+  refine ⟨c1, hc1, fun c hcc x hx n hnN hx1 hx2 e θ S hE0 hS1 hS2 hE1 hE3 hθn hne => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hfun := chiTildeOf_virasoro_fun P.toCutoffParams hc0
+  have hE3' : ∀ k : ℕ, n - ⌊c / Real.log c⌋₊ ≤ k → k ≤ n + ⌊c / Real.log c⌋₊ →
+      e k ^ 2 = cmbWOf OuterStrip.virasoroOuterTipDatum P c (k : ℝ) * (1 + θ (k : ℝ)) := by
+    intro k h1 h2; rw [cmbWOf_virasoro P hc0]; exact hE3 k h1 h2
+  have h1 := hc c hcc x hx n hnN (by simpa only [hfun] using hx1) (by simpa only [hfun] using hx2) e θ S hE0
+    (by simpa only [hfun] using hS1) (by simpa only [hfun] using hS2) hE1 hE3' hθn (by simpa only [hfun] using hne)
+  rw [hfun, holePairOf_virasoro P hc0] at h1
+  exact h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.width_corr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

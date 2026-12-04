@@ -1,7 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6LogReg
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatum
 
 /-!
 # FIVE-U package E8, part 65: the height `η² = arcosh²(1 + X)/(4π²)` is 1/(2π²)-Lipschitz in `X = cosh(2πη) - 1`
@@ -45,6 +45,13 @@ lemma arcosh_sq_lip {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     linarith only [this]
   have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hb (convex_Ioi 0) (mem_Ioi.mpr hy) (mem_Ioi.mpr hx)
   simpa only [Real.norm_eq_abs] using this
+
+lemma etaOf_sq_eq (D : OuterStrip.UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ)
+    (h : 0 < OuterStrip.coshm1Of D P c k) :
+    OuterStrip.etaOf D P c k ^ 2 = Real.arcosh (1 + OuterStrip.coshm1Of D P c k) ^ 2 / (4 * π ^ 2) := by
+  unfold OuterStrip.etaOf etaOfCoshm1
+  rw [max_eq_left h.le, div_pow, mul_pow]
+  ring
 
 lemma eta_sq_eq (P : UpperParams) (c : ℝ) (k : ℕ) (h : 0 < coshm1 P c k) :
     eta P c k ^ 2 = Real.arcosh (1 + coshm1 P c k) ^ 2 / (4 * π ^ 2) := by

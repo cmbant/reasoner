@@ -103,13 +103,15 @@ lemma tau_c2 : ∃ B : ℝ, 0 < B ∧
       exact mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
     linarith only [hmvt2, hr1]
 
-/-- **`C²` jet of `τ̂` at the tip** (window `(ξ_*, ξ_*+1]`), from `E0 (iii)`. -/
-lemma tauHat_tip_chart (P : CutoffParams) : ∃ B c1 : ℝ, 0 < B ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∃ T1 T2 : ℝ → ℝ, ∀ x : ℝ, xiStar < x → x ≤ xiStar + 1 →
-      HasDerivAt (tauHat P c) (T1 x) x ∧ HasDerivAt T1 (T2 x) x ∧
-      |T1 x - 1| ≤ B * ((x - xiStar) + c⁻¹) ∧ |T2 x| ≤ B ∧ |tauHat P c x - langerTau x| ≤ B * c⁻¹ := by
+/-- **`C²` jet of `τ̂^{(D)}` at the tip** (window `(ξ_*, ξ_*+1]`), from `E0Of D (iii)`. -/
+lemma tauHatOf_tip_chart (D : OuterStrip.OuterTipDatum) (P : CutoffParams) :
+    ∃ B c1 : ℝ, 0 < B ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+      ∃ T1 T2 : ℝ → ℝ, ∀ x : ℝ, xiStar < x → x ≤ xiStar + 1 →
+        HasDerivAt (UpperE1.tauHatOf D P c) (T1 x) x ∧ HasDerivAt T1 (T2 x) x ∧
+        |T1 x - 1| ≤ B * ((x - xiStar) + c⁻¹) ∧ |T2 x| ≤ B ∧
+        |UpperE1.tauHatOf D P c x - langerTau x| ≤ B * c⁻¹ := by
   obtain ⟨Bt, hBt, hD, hb⟩ := tau_c2
-  obtain ⟨-, τ0, C, hτ0, hC, hE⟩ := UpperE0.e0
+  obtain ⟨-, τ0, C, hτ0, hC, hE⟩ := UpperE0.e0Of D
   have hKd := P.Kδ_pos
   set B : ℝ := Bt * (1 + C) + Bt * Bt * C + Bt + C + 1 with hB
   have hBpos : 0 < B := by positivity
@@ -125,72 +127,86 @@ lemma tauHat_tip_chart (P : CutoffParams) : ∃ B c1 : ℝ, 0 < B ∧ 1 ≤ c1 �
   have hδ1 := UpperE1.delta_lt_quarter P hc
   set δ := delta P c with hδ
   have hci : 0 < c⁻¹ := inv_pos.mpr hc0
-  refine ⟨fun y => deriv langerTau y * (1 + c⁻¹ * UpperE0.Psi1 δ (langerTau y)),
-    fun y => deriv (deriv langerTau) y * (1 + c⁻¹ * UpperE0.Psi1 δ (langerTau y)) +
-      deriv langerTau y * (c⁻¹ * (UpperE0.Psi2 δ (langerTau y) * deriv langerTau y)), fun x hx hx1 => ?_⟩
+  refine ⟨fun y => deriv langerTau y * (1 + c⁻¹ * UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau y)),
+    fun y => deriv (deriv langerTau) y * (1 + c⁻¹ * UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau y)) +
+      deriv langerTau y * (c⁻¹ * (UpperE0.Psi2Of D.toOuterStripDatum δ (langerTau y) * deriv langerTau y)), fun x hx hx1 => ?_⟩
   have hτ : 0 < langerTau x := langerTau_pos_of_gt hx
   obtain ⟨hdτ, hdτ2⟩ := hD x hx.le
-  obtain ⟨hp1, hp2⟩ := UpperE0.psiDelta_hasDerivAt δ hτ
+  obtain ⟨hp1, hp2⟩ := UpperE0.psiDeltaOf_hasDerivAt D δ hτ
   have hc1' := hp1.comp x hdτ
   have hc2' := hp2.comp x hdτ
   have hψb := (hE δ hδ0 hδ1).2 (langerTau x) hτ
-  rw [UpperE0.deriv_psiDelta_eq hτ, UpperE0.deriv2_psiDelta_eq hτ] at hψb
+  rw [UpperE0.deriv_psiDeltaOf_eq D hτ, UpperE0.deriv2_psiDeltaOf_eq D hτ] at hψb
   obtain ⟨hψ0, hψ1, hψ2⟩ := hψb
   have hpow : ∀ q : ℝ, q ≤ 0 → (1 + langerTau x) ^ q ≤ 1 := fun q hq =>
     Real.rpow_le_one_of_one_le_of_nonpos (by linarith) hq
-  have hP0 : |psiDelta δ (langerTau x)| ≤ C := by
+  have hP0 : |UpperE0.psiDeltaOf D δ (langerTau x)| ≤ C := by
     have := hpow (-(1 / 2)) (by norm_num)
     nlinarith only [hψ0, this, hC]
-  have hP1 : |UpperE0.Psi1 δ (langerTau x)| ≤ C := by
+  have hP1 : |UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau x)| ≤ C := by
     have := hpow (-(3 / 2)) (by norm_num)
     nlinarith only [hψ1, this, hC]
-  have hP2 : |UpperE0.Psi2 δ (langerTau x)| ≤ C := by
+  have hP2 : |UpperE0.Psi2Of D.toOuterStripDatum δ (langerTau x)| ≤ C := by
     have := hpow (-(5 / 2)) (by norm_num)
     nlinarith only [hψ2, this, hC]
   obtain ⟨b1, b2, b3, b4⟩ := hb x hx.le hx1
   have hr0 : 0 < x - xiStar := sub_pos.mpr hx
-  have hτ' : deriv langerTau x * (1 + c⁻¹ * UpperE0.Psi1 δ (langerTau x)) - 1 =
-      (deriv langerTau x - 1) + deriv langerTau x * (c⁻¹ * UpperE0.Psi1 δ (langerTau x)) := by ring
+  have hτ' : deriv langerTau x * (1 + c⁻¹ * UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau x)) - 1 =
+      (deriv langerTau x - 1) + deriv langerTau x * (c⁻¹ * UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau x)) := by ring
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · have : HasDerivAt (fun y => langerTau y + c⁻¹ * psiDelta δ (langerTau y))
-        (deriv langerTau x + c⁻¹ * (UpperE0.Psi1 δ (langerTau x) * deriv langerTau x)) x :=
+  · have : HasDerivAt (fun y => langerTau y + c⁻¹ * UpperE0.psiDeltaOf D δ (langerTau y))
+        (deriv langerTau x + c⁻¹ * (UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau x) * deriv langerTau x)) x :=
       hdτ.add (hc1'.const_mul c⁻¹)
     exact this.congr_deriv (by ring)
   · have h2 := hdτ2.mul ((hc2'.const_mul c⁻¹).const_add 1)
-    have h3 := hdτ.mul (hc2'.const_mul c⁻¹)
     exact h2.congr_deriv (by simp only [Function.comp_apply])
   · have hci1 : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1.le
     rw [hτ']
-    have e1 : |deriv langerTau x * (c⁻¹ * UpperE0.Psi1 δ (langerTau x))| ≤ Bt * (c⁻¹ * C) := by
+    have e1 : |deriv langerTau x * (c⁻¹ * UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau x))| ≤ Bt * (c⁻¹ * C) := by
       rw [abs_mul, abs_mul, abs_of_pos hci]
       exact mul_le_mul b1 (mul_le_mul_of_nonneg_left hP1 hci.le) (by positivity) hBt.le
-    have e2 := abs_add_le (deriv langerTau x - 1) (deriv langerTau x * (c⁻¹ * UpperE0.Psi1 δ (langerTau x)))
+    have e2 := abs_add_le (deriv langerTau x - 1) (deriv langerTau x * (c⁻¹ * UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau x)))
     have h4 : 0 ≤ Bt * C := by positivity
     nlinarith only [e1, e2, b3, mul_le_mul_of_nonneg_right hB1 hr0.le, mul_le_mul_of_nonneg_right hB2 hci.le]
   · have hci1 : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1.le
-    have e1 : |deriv (deriv langerTau) x * (1 + c⁻¹ * UpperE0.Psi1 δ (langerTau x))| ≤ Bt * (1 + C) := by
+    have e1 : |deriv (deriv langerTau) x * (1 + c⁻¹ * UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau x))| ≤ Bt * (1 + C) := by
       rw [abs_mul]
-      have : |1 + c⁻¹ * UpperE0.Psi1 δ (langerTau x)| ≤ 1 + C := by
+      have : |1 + c⁻¹ * UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau x)| ≤ 1 + C := by
         refine (abs_add_le _ _).trans ?_
         rw [abs_one, abs_mul, abs_of_pos hci]
         nlinarith only [hP1, hci1, hci, hC]
       exact mul_le_mul b2 this (abs_nonneg _) hBt.le
-    have e2 : |deriv langerTau x * (c⁻¹ * (UpperE0.Psi2 δ (langerTau x) * deriv langerTau x))| ≤
+    have e2 : |deriv langerTau x * (c⁻¹ * (UpperE0.Psi2Of D.toOuterStripDatum δ (langerTau x) * deriv langerTau x))| ≤
         Bt * Bt * C := by
       rw [abs_mul, abs_mul, abs_mul, abs_of_pos hci]
-      have h5 : |UpperE0.Psi2 δ (langerTau x)| * |deriv langerTau x| ≤ C * Bt :=
+      have h5 : |UpperE0.Psi2Of D.toOuterStripDatum δ (langerTau x)| * |deriv langerTau x| ≤ C * Bt :=
         mul_le_mul hP2 b1 (abs_nonneg _) hC.le
-      have h6 : 0 ≤ |deriv langerTau x| := abs_nonneg _
-      calc |deriv langerTau x| * (c⁻¹ * (|UpperE0.Psi2 δ (langerTau x)| * |deriv langerTau x|))
+      calc |deriv langerTau x| * (c⁻¹ * (|UpperE0.Psi2Of D.toOuterStripDatum δ (langerTau x)| * |deriv langerTau x|))
           ≤ Bt * (1 * (C * Bt)) :=
             mul_le_mul b1 (mul_le_mul hci1 h5 (by positivity) zero_le_one) (by positivity) hBt.le
         _ = Bt * Bt * C := by ring
-    have e3 := abs_add_le (deriv (deriv langerTau) x * (1 + c⁻¹ * UpperE0.Psi1 δ (langerTau x)))
-      (deriv langerTau x * (c⁻¹ * (UpperE0.Psi2 δ (langerTau x) * deriv langerTau x)))
+    have e3 := abs_add_le (deriv (deriv langerTau) x * (1 + c⁻¹ * UpperE0.Psi1Of D.toOuterStripDatum δ (langerTau x)))
+      (deriv langerTau x * (c⁻¹ * (UpperE0.Psi2Of D.toOuterStripDatum δ (langerTau x) * deriv langerTau x)))
     linarith only [e1, e2, e3, hB3]
-  · unfold tauHat
+  · unfold UpperE1.tauHatOf
     rw [add_sub_cancel_left, abs_mul, abs_of_pos hci]
     nlinarith only [hP0, mul_le_mul_of_nonneg_left hP0 hci.le, mul_le_mul_of_nonneg_right hB4 hci.le]
+
+/-- **`C²` jet of `τ̂` at the tip** (window `(ξ_*, ξ_*+1]`), from `E0 (iii)`. -/
+lemma tauHat_tip_chart (P : CutoffParams) : ∃ B c1 : ℝ, 0 < B ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∃ T1 T2 : ℝ → ℝ, ∀ x : ℝ, xiStar < x → x ≤ xiStar + 1 →
+      HasDerivAt (tauHat P c) (T1 x) x ∧ HasDerivAt T1 (T2 x) x ∧
+      |T1 x - 1| ≤ B * ((x - xiStar) + c⁻¹) ∧ |T2 x| ≤ B ∧ |tauHat P c x - langerTau x| ≤ B * c⁻¹ := by
+  obtain ⟨B, c1, hB, hc1, h⟩ := tauHatOf_tip_chart OuterStrip.virasoroOuterTipDatum P
+  refine ⟨B, c1, hB, hc1, fun c hc => ?_⟩
+  obtain ⟨T1, T2, hT⟩ := h c hc
+  refine ⟨T1, T2, fun x hx hx1 => ?_⟩
+  obtain ⟨h1, h2, h3, h4, h5⟩ := hT x hx hx1
+  have hev : UpperE1.tauHatOf OuterStrip.virasoroOuterTipDatum P c =ᶠ[𝓝 x] tauHat P c := by
+    filter_upwards [Ioi_mem_nhds hx] with y hy
+    exact UpperE1.tauHatOf_virasoro P c hy.le
+  rw [UpperE1.tauHatOf_virasoro P c hx.le] at h5
+  exact ⟨h1.congr_of_eventuallyEq hev.symm, h2, h3, h4, h5⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.tau_c2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

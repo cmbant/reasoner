@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipG
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Real
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1XSize
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1TaperBound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidPoint
@@ -143,18 +144,18 @@ lemma sites_final {A lam c cc K13 Kr Nn M1 M2 M3 Cz k43 k23 S : ℝ} (hA : 0 ≤
   nlinarith only [h1, h2, e1, e2, h4]
 
 /-- **Comb sites against cells** (see the module docstring). -/
-theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : ℝ, 0 < Ks ∧ 1 ≤ c1 ∧
+theorem tip_sitesOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : ℝ, 0 < Ks ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ K : ℕ, K ≤ Nsplit P c → ∀ (G G1 G2 : ℝ → ℝ) (A Wt : ℝ), 0 ≤ A →
-      (∀ t ∈ Icc (3 / 2 : ℝ) ((K : ℝ) + 1 / 2), chiSh P c t ≤ Wt) →
-      (∀ k ∈ Finset.Icc 2 K, chiTilde P c k ≤ Wt) →
+      (∀ t ∈ Icc (3 / 2 : ℝ) ((K : ℝ) + 1 / 2), chiShOf D.toOuterStripDatum P c t ≤ Wt) →
+      (∀ k ∈ Finset.Icc 2 K, chiTildeOf D P c k ≤ Wt) →
       (∀ y ∈ Ioc xiStar Wt, HasDerivAt G (G1 y) y ∧ HasDerivAt G1 (G2 y) y ∧
         |G1 y| ≤ A * ((y - xiStar) + c⁻¹) ∧ |G2 y| ≤ A) →
-      |∑ k ∈ Finset.Icc 2 K, (G (chiTilde P c k) -
-          ∫ t in ((k : ℝ) - 1 / 2)..((k : ℝ) + 1 / 2), G (chiSh P c t))| ≤ A * Ks * c⁻¹ := by
-  obtain ⟨K0, hK0, c1a, hc1a, hsz⟩ := chiSh_sizes P
-  obtain ⟨c1b, hc1b, hcal⟩ := chiSh_calculus P
-  obtain ⟨Cz, hCz, c1c, hc1c, htap⟩ := taper_zeroth P hν
-  obtain ⟨c1d, hc1d, hmid⟩ := mid_point P hν
+      |∑ k ∈ Finset.Icc 2 K, (G (chiTildeOf D P c k) -
+          ∫ t in ((k : ℝ) - 1 / 2)..((k : ℝ) + 1 / 2), G (chiShOf D.toOuterStripDatum P c t))| ≤ A * Ks * c⁻¹ := by
+  obtain ⟨K0, hK0, c1a, hc1a, hsz⟩ := chiShOf_sizes D.toOuterStripDatum P
+  obtain ⟨c1b, hc1b, hcal⟩ := chiShOf_calculus D.toOuterStripDatum P
+  obtain ⟨Cz, hCz, c1c, hc1c, htap⟩ := taperOf_zeroth D P hν
+  obtain ⟨c1d, hc1d, hmid⟩ := mid_pointOf D P hν
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   set Nn : ℝ := max 1 P.ν0 with hNn
@@ -191,7 +192,7 @@ theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : �
   have ha2p : 0 ≤ a2 := by positivity
   -- per-site bound
   have hper : ∀ k : ℕ, 2 ≤ k → k ≤ K →
-      |G (chiTilde P c k) - ∫ t in ((k : ℝ) - 1 / 2)..((k : ℝ) + 1 / 2), G (chiSh P c t)| ≤
+      |G (chiTildeOf D P c k) - ∫ t in ((k : ℝ) - 1 / 2)..((k : ℝ) + 1 / 2), G (chiShOf D.toOuterStripDatum P c t)| ≤
         a1 * (k : ℝ) ^ (-(2 / 3) : ℝ) + a2 := by
     intro k hk2 hkK
     have hkr2 : (2 : ℝ) ≤ k := by exact_mod_cast hk2
@@ -225,7 +226,7 @@ theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : �
       ⟨by linarith [ht.1], by nlinarith only [ht.2, hT, hk, hc0, hkc20], by linarith [ht.1], by linarith [ht.2]⟩
     have hjet := (hcal c hcb).1
     have hsites : ∀ t ∈ Icc ((k : ℝ) - 1 / 2) ((k : ℝ) + 1 / 2),
-        (xiStar < chiSh P c t ∧ chiSh P c t - xiStar ≤ Wk) ∧ |xj1 P c t| ≤ u0 ∧ |xj2 P c t| ≤ v0 := by
+        (xiStar < chiShOf D.toOuterStripDatum P c t ∧ chiShOf D.toOuterStripDatum P c t - xiStar ≤ Wk) ∧ |xj1Of D.toOuterStripDatum P c t| ≤ u0 ∧ |xj2Of D.toOuterStripDatum P c t| ≤ v0 := by
       intro t ht
       obtain ⟨h3, h4, h5, h6⟩ := hcellmem t ht
       obtain ⟨hlt, -, hhi, -, -, hx0, -, hu1, hx2, -⟩ := hsz c hca t (by linarith) h4
@@ -235,8 +236,8 @@ theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : �
       have htq : t ^ (2 / 3 : ℝ) ≤ 2 * q := hpow2k t ht0 h6
       have htW : t ^ (2 / 3 : ℝ) ≤ ((k : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) :=
         Real.rpow_le_rpow ht0.le ht.2 (by norm_num)
-      have hx1 : xj1 P c t ≤ u0 := by
-        have h7 : xj1 P c t ≤ K0 * (lam c * t ^ (2 / 3 : ℝ)) / t := by
+      have hx1 : xj1Of D.toOuterStripDatum P c t ≤ u0 := by
+        have h7 : xj1Of D.toOuterStripDatum P c t ≤ K0 * (lam c * t ^ (2 / 3 : ℝ)) / t := by
           rw [le_div_iff₀ ht0]; nlinarith only [hu1]
         have h8 : K0 * (lam c * t ^ (2 / 3 : ℝ)) / t ≤ K0 * (lam c * (2 * q)) / ((k : ℝ) / 2) := by
           apply div_le_div₀ (by positivity) _ (by positivity) h5
@@ -244,25 +245,25 @@ theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : �
         have h9 : K0 * (lam c * (2 * q)) / ((k : ℝ) / 2) = u0 := by rw [hu0]; field_simp; ring
         linarith
       refine ⟨⟨hlt, ?_⟩, ?_, ?_⟩
-      · calc chiSh P c t - xiStar ≤ 5 / 2 * (lam c * t ^ (2 / 3 : ℝ)) := hhi
+      · calc chiShOf D.toOuterStripDatum P c t - xiStar ≤ 5 / 2 * (lam c * t ^ (2 / 3 : ℝ)) := hhi
           _ ≤ Wk := by rw [hWk]; nlinarith only [htW, hlam0]
       · rw [abs_of_pos hx0]; exact hx1
-      · have h10 : |xj2 P c t| ≤ K0 * xj1 P c t / t := by
+      · have h10 : |xj2Of D.toOuterStripDatum P c t| ≤ K0 * xj1Of D.toOuterStripDatum P c t / t := by
           rw [le_div_iff₀ ht0]; nlinarith only [hx2]
-        have h11 : K0 * xj1 P c t / t ≤ K0 * u0 / ((k : ℝ) / 2) := by
+        have h11 : K0 * xj1Of D.toOuterStripDatum P c t / t ≤ K0 * u0 / ((k : ℝ) / 2) := by
           apply div_le_div₀ (by positivity) _ (by positivity) h5
           exact mul_le_mul_of_nonneg_left hx1 (by linarith)
         have h12 : K0 * u0 / ((k : ℝ) / 2) = v0 := by rw [hu0, hv0]; field_simp; ring
         linarith
     obtain ⟨hs0, -⟩ := hmid c hcd k hk2 (hkK.trans hKN)
-    have hsX : |chiTilde P c k - chiSh P c k| ≤ Dk := by
+    have hsX : |chiTildeOf D P c k - chiShOf D.toOuterStripDatum P c k| ≤ Dk := by
       have := htap c hcc k (by linarith) (by
         have h1 : (k : ℝ) ≤ (Nsplit P c : ℝ) := by exact_mod_cast hkK.trans hKN
         have : (0 : ℝ) ≤ Nsplit P c := Nat.cast_nonneg _
         linarith)
       simpa [hDk] using this
-    have hkey := site_cell_abs (X := chiSh P c) (X1 := xj1 P c) (X2 := xj2 P c) (G := G) (G1 := G1)
-      (G2 := G2) (k := (k : ℝ)) (s := chiTilde P c k) (W := Wk) (D := Dk) (u := u0) (v := v0) (A := A)
+    have hkey := site_cell_abs (X := chiShOf D.toOuterStripDatum P c) (X1 := xj1Of D.toOuterStripDatum P c) (X2 := xj2Of D.toOuterStripDatum P c) (G := G) (G1 := G1)
+      (G2 := G2) (k := (k : ℝ)) (s := chiTildeOf D P c k) (W := Wk) (D := Dk) (u := u0) (v := v0) (A := A)
       (e := e)
       (fun t ht => ⟨(hjet t (by linarith [(hcellmem t ht).1])).1, (hjet t (by linarith [(hcellmem t ht).1])).2.1⟩)
       (fun t ht => ⟨(hsites t ht).1.1, (hsites t ht).1.2, hWsh t ⟨by linarith [(hcellmem t ht).1], by linarith [ht.2, (Nat.cast_le (α := ℝ)).2 hkK]⟩⟩)
@@ -324,6 +325,22 @@ theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : �
         exact this
     _ ≤ A * (Nn * (3 * M1 * k43 + 3 * (M3 + Cz) * k23 + M2 * k43) + 1) * c⁻¹ := by
         nlinarith only [hAc]
+
+/-- **Comb sites against cells** (Virasoro specialisation). -/
+theorem tip_sites (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Ks c1 : ℝ, 0 < Ks ∧ 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ K : ℕ, K ≤ Nsplit P c → ∀ (G G1 G2 : ℝ → ℝ) (A Wt : ℝ), 0 ≤ A →
+      (∀ t ∈ Icc (3 / 2 : ℝ) ((K : ℝ) + 1 / 2), chiSh P c t ≤ Wt) →
+      (∀ k ∈ Finset.Icc 2 K, chiTilde P c k ≤ Wt) →
+      (∀ y ∈ Ioc xiStar Wt, HasDerivAt G (G1 y) y ∧ HasDerivAt G1 (G2 y) y ∧
+        |G1 y| ≤ A * ((y - xiStar) + c⁻¹) ∧ |G2 y| ≤ A) →
+      |∑ k ∈ Finset.Icc 2 K, (G (chiTilde P c k) -
+          ∫ t in ((k : ℝ) - 1 / 2)..((k : ℝ) + 1 / 2), G (chiSh P c t))| ≤ A * Ks * c⁻¹ := by
+  obtain ⟨Ks, c1, hKs, hc1, h⟩ := tip_sitesOf OuterStrip.virasoroOuterTipDatum P hν
+  refine ⟨Ks, c1, hKs, hc1, fun c hc K hKN G G1 G2 A Wt hA hWsh hWti hG => ?_⟩
+  have hfun := chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  have h1 := h c hc K hKN G G1 G2 A Wt hA hWsh (by simpa only [hfun] using hWti) hG
+  rw [hfun] at h1
+  exact h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.tip_sites' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

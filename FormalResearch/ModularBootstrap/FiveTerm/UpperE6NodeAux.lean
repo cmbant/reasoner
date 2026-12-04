@@ -42,10 +42,10 @@ theorem ge_of_countable_exc {f g : ℝ → ℝ} {a : ℝ} {ex : Set ℝ} (hex : 
   have := (closure_minimal hsub hcl) (h2 hx)
   exact sub_nonneg.1 this.2
 
-theorem aTilde_continuousOn (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ContinuousOn (aTilde P c) (Ici (xsplit P c)) := by
-  obtain ⟨c1a, hc1a, haT⟩ := aTilde_spec P hν
-  obtain ⟨C0, c1s, hc1s, hs⟩ := chiTilde_scaleHyp P hν
+theorem aTildeOf_continuousOn (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ContinuousOn (aTildeOf D P c) (Ici (xsplitOf D P c)) := by
+  obtain ⟨c1a, hc1a, haT⟩ := aTildeOf_spec D P hν
+  obtain ⟨C0, c1s, hc1s, hs⟩ := chiTildeOf_scaleHyp D P hν
   refine ⟨max (max c1a c1s) (4 / P.ν0), le_trans hc1a (le_trans (le_max_left _ _) (le_max_left _ _)), fun c hc => ?_⟩
   simp only [max_le_iff] at hc
   obtain ⟨⟨hca, hcs⟩, hc4⟩ := hc
@@ -54,8 +54,8 @@ theorem aTilde_continuousOn (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃
   have hmono := s_strictMono hsh
   have hspec := haT c hca
   set N : ℝ := (Nsplit P c : ℝ) with hN
-  set g : ℝ → ℝ := fun x => if xsplit P c ≤ x then aTilde P c x else N + (x - xsplit P c) with hg
-  have hNx : N ≤ aTilde P c (xsplit P c) := (hspec _ le_rfl).2.2
+  set g : ℝ → ℝ := fun x => if xsplitOf D P c ≤ x then aTildeOf D P c x else N + (x - xsplitOf D P c) with hg
+  have hNx : N ≤ aTildeOf D P c (xsplitOf D P c) := (hspec _ le_rfl).2.2
   have hN1' : (1 : ℝ) ≤ N := by
     have h2c : 2 / P.ν0 ≤ c := by
       have : 2 / P.ν0 ≤ 4 / P.ν0 := div_le_div_of_nonneg_right (by norm_num) hν0.le
@@ -67,8 +67,8 @@ theorem aTilde_continuousOn (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃
   have hgmono : Monotone g := by
     intro x y hxy
     simp only [hg]
-    by_cases hx : xsplit P c ≤ x
-    · have hy : xsplit P c ≤ y := le_trans hx hxy
+    by_cases hx : xsplitOf D P c ≤ x
+    · have hy : xsplitOf D P c ≤ y := le_trans hx hxy
       rw [if_pos hx, if_pos hy]
       obtain ⟨hx1, hxχ, hxN⟩ := hspec x hx
       obtain ⟨hy1, hyχ, hyN⟩ := hspec y hy
@@ -76,7 +76,7 @@ theorem aTilde_continuousOn (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃
       have := hmono (mem_Ici.2 hy1) (mem_Ici.2 hx1) (not_le.1 hlt)
       linarith
     · rw [if_neg hx]
-      by_cases hy : xsplit P c ≤ y
+      by_cases hy : xsplitOf D P c ≤ y
       · rw [if_pos hy]
         have := (hspec y hy).2.2
         linarith [not_le.1 hx]
@@ -86,16 +86,54 @@ theorem aTilde_continuousOn (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃
     by_cases hb : N ≤ b
     · have hb1 : 1 ≤ b := by linarith
       have hN1 : (1 : ℝ) ≤ N := hN1'
-      have hxs : xsplit P c ≤ chiTilde P c b :=
+      have hxs : xsplitOf D P c ≤ chiTildeOf D P c b :=
         hmono.monotoneOn (mem_Ici.2 hN1) (mem_Ici.2 hb1) hb
       obtain ⟨ha1, haχ, -⟩ := hspec _ hxs
-      have hab : aTilde P c (chiTilde P c b) = b :=
+      have hab : aTildeOf D P c (chiTildeOf D P c b) = b :=
         hmono.injOn (mem_Ici.2 ha1) (mem_Ici.2 hb1) haχ
-      exact ⟨chiTilde P c b, by simp only [hg]; rw [if_pos hxs]; exact hab⟩
-    · exact ⟨xsplit P c + (b - N), by simp only [hg]; rw [if_neg (by linarith)]; ring⟩
+      exact ⟨chiTildeOf D P c b, by simp only [hg]; rw [if_pos hxs]; exact hab⟩
+    · exact ⟨xsplitOf D P c + (b - N), by simp only [hg]; rw [if_neg (by linarith)]; ring⟩
   have hgc := hgmono.continuous_of_surjective hgsurj
   refine hgc.continuousOn.congr fun x hx => ?_
   simp only [hg]; exact (if_pos hx).symm
+
+theorem aTilde_continuousOn (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ContinuousOn (aTilde P c) (Ici (xsplit P c)) := by
+  obtain ⟨c1, hc1, h⟩ := aTildeOf_continuousOn OuterStrip.virasoroOuterTipDatum P hν
+  refine ⟨c1, hc1, fun c hc => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have h1 := h c hc
+  rw [xsplitOf_virasoro_pos P hc0] at h1
+  exact h1.congr fun x _ => (aTildeOf_virasoro P hc0 x).symm
+
+/-- The nodes `x = χ̃_{k+2}^{(D)}` and the points `x = χ̃_n^{(D)} - m (χ̃_n^{(D)})'`. -/
+def excSetOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (c : ℝ) : Set ℝ :=
+  {x | ∃ k : ℕ, x = chiTildeOf D P c ((k + 2 : ℕ) : ℝ)} ∪
+    {x | ∃ (n : ℕ) (m : ℤ), x = chiTildeOf D P c (n : ℝ) - m * deriv (chiTildeOf D P c) (n : ℝ)}
+
+theorem excSetOf_countable (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (c : ℝ) :
+    (excSetOf D P c).Countable := by
+  have h1 : {x | ∃ k : ℕ, x = chiTildeOf D P c ((k + 2 : ℕ) : ℝ)} ⊆
+      range (fun k : ℕ => chiTildeOf D P c ((k + 2 : ℕ) : ℝ)) := fun x ⟨k, hk⟩ => ⟨k, hk.symm⟩
+  have h2 : {x | ∃ (n : ℕ) (m : ℤ), x = chiTildeOf D P c (n : ℝ) - m * deriv (chiTildeOf D P c) (n : ℝ)} ⊆
+      range (fun p : ℕ × ℤ => chiTildeOf D P c (p.1 : ℝ) - p.2 * deriv (chiTildeOf D P c) (p.1 : ℝ)) :=
+    fun x ⟨n, m, hx⟩ => ⟨(n, m), hx.symm⟩
+  exact ((countable_range _).mono h1).union ((countable_range _).mono h2)
+
+theorem cos_ne_one_of_not_excOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (c : ℝ) {x : ℝ}
+    (hx : x ∉ excSetOf D P c) {n : ℕ} (hn : deriv (chiTildeOf D P c) (n : ℝ) ≠ 0) :
+    Real.cos (2 * π * ((chiTildeOf D P c n - x) / deriv (chiTildeOf D P c) n)) ≠ 1 := by
+  intro h
+  obtain ⟨m, hm⟩ := Real.cos_eq_one_iff _ |>.1 h
+  apply hx
+  right
+  refine ⟨n, m, ?_⟩
+  have h2 : (chiTildeOf D P c n - x) / deriv (chiTildeOf D P c) n = m := by
+    have : (m : ℝ) * (2 * π) = 2 * π * ((chiTildeOf D P c n - x) / deriv (chiTildeOf D P c) n) := hm
+    have hπ : (2 * π : ℝ) ≠ 0 := by positivity
+    apply mul_left_cancel₀ hπ; linarith
+  rw [div_eq_iff hn] at h2
+  linarith
 
 /-- The nodes `x = χ̃_{k+2}` and the points `x = χ̃_n - m χ̃'_n` (`cos 2πς_n(x) = 1`). -/
 def excSet (P : CutoffParams) (c : ℝ) : Set ℝ :=

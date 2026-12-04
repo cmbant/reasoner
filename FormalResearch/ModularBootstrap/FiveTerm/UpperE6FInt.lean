@@ -86,18 +86,27 @@ theorem integrableOn_F {s s1 s2 s3 : ℝ → ℝ} {C0 : ℝ} (hs : ScaleHyp s s1
   · exact Or.inl (Or.inr ⟨h2.le, h3⟩)
   · exact Or.inr h3
 
-theorem F_tail_integrable (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, ∀ b : ℝ,
+/-- Tail integrability of `realLogT x ∘ chiTildeOf D` beyond `2 N_split`. -/
+theorem F_tail_integrableOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, ∀ b : ℝ,
     (Nsplit P c : ℝ) * 2 ≤ b → 1 ≤ b →
-    IntegrableOn (fun t => realLogT x (chiTilde P c t)) (Ioi b) := by
-  obtain ⟨c1, hc1, h⟩ := thetaPot_split P
+    IntegrableOn (fun t => realLogT x (UpperE1.chiTildeOf D P c t)) (Ioi b) := by
+  obtain ⟨c1, hc1, h⟩ := thetaPotOf_split D.toOuterStripDatum P
   refine ⟨c1, hc1, fun c hc x b hb hb1 => ?_⟩
   have hi := (h c hc x).1
   have hsub : Ioi b ⊆ Ioi 1 := Ioi_subset_Ioi hb1
   refine (hi.mono_set hsub).congr_fun (fun t ht => ?_) measurableSet_Ioi
   have : (Nsplit P c : ℝ) * 2 < t := lt_of_le_of_lt hb ht
-  show realLogT x (chiSh P c t) = realLogT x (chiTilde P c t)
-  unfold chiTilde
+  show realLogT x (UpperE1.chiShOf D.toOuterStripDatum P c t) = realLogT x (UpperE1.chiTildeOf D P c t)
+  unfold UpperE1.chiTildeOf
   rw [if_neg (not_le.mpr (by linarith))]
+
+theorem F_tail_integrable (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, ∀ b : ℝ,
+    (Nsplit P c : ℝ) * 2 ≤ b → 1 ≤ b →
+    IntegrableOn (fun t => realLogT x (chiTilde P c t)) (Ioi b) := by
+  obtain ⟨c1, hc1, h⟩ := F_tail_integrableOf OuterStrip.virasoroOuterTipDatum P
+  refine ⟨c1, hc1, fun c hc x b hb hb1 => ?_⟩
+  have hfun := chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  simpa only [hfun] using h c hc x b hb hb1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.integrableOn_F' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

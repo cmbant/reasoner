@@ -23,6 +23,30 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 open FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Design
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
+/-- **The pointwise floor over `D : UpperDatum`**: `u^{(D)}(x) e^{cL(x)} ≥ ‖F_δ^{(D)}(iy(x))‖ · X`. -/
+theorem floorOf_of_comparison (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ)
+    (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrimeOf D P c k) (h8 : ∀ k, 2 ≤ k → epsPrimeOf D P c k ≤ 1 / 8)
+    (hδ0 : 0 < delta P.toCutoffParams c) (hδ1 : delta P.toCutoffParams c < 1 / 4)
+    {x : ℝ} (hxi : xiStar ≤ x) (hx : UpperE1.chi1Of D.toOuterTipDatum P.toCutoffParams c d < x)
+    (e : ℕ → ℝ) (he0 : ∀ k, 2 ≤ k → 0 ≤ e k) (hele : ∀ k, 2 ≤ k → e k ≤ epsPrimeOf D P c k) {X : ℝ}
+    (hcore : ∀ r : ℝ, BDwOf D.toOuterTipDatum P c d e (x : ℂ) = (r : ℂ) →
+      X ≤ r * Real.exp (-thetaPotOf D.toOuterStripDatum P.toCutoffParams c x)) :
+    ‖fDelta D.Gout (delta P.toCutoffParams c) (Complex.I * (yOfX x : ℂ))‖ * X ≤
+      uProfOf D P c d x * Real.exp (c * Lfun x) := by
+  obtain ⟨r, hr0, hBD, hu⟩ := uProfOf_potential D P hc d h0 h8 hδ0 hδ1 hxi hx
+  obtain ⟨re, r', hre0, hrr, hre, hr'⟩ := bdOf_ge_comparison D P hc d e he0 hele h8 hx
+  have hr'r : r' = r := by
+    have : ((r' : ℝ) : ℂ) = ((r : ℝ) : ℂ) := hr'.symm.trans hBD
+    exact_mod_cast this
+  rw [hu]
+  have hFn : 0 ≤ ‖fDelta D.Gout (delta P.toCutoffParams c) (Complex.I * (yOfX x : ℂ))‖ := norm_nonneg _
+  have h1 : X ≤ r * Real.exp (-thetaPotOf D.toOuterStripDatum P.toCutoffParams c x) :=
+    (hcore re hre).trans (mul_le_mul_of_nonneg_right (hr'r ▸ hrr) (Real.exp_pos _).le)
+  calc ‖fDelta D.Gout (delta P.toCutoffParams c) (Complex.I * (yOfX x : ℂ))‖ * X
+      ≤ ‖fDelta D.Gout (delta P.toCutoffParams c) (Complex.I * (yOfX x : ℂ))‖ *
+          (r * Real.exp (-thetaPotOf D.toOuterStripDatum P.toCutoffParams c x)) := mul_le_mul_of_nonneg_left h1 hFn
+    _ = _ := by ring
+
 /-- **The pointwise floor** `u(x) e^{cL(x)} ≥ ‖F_δ(iy(x))‖ · X` from `X ≤ r_e e^{-Θ(x)}`, `r_e = B_{D,e}(x) ≥ 0`. -/
 theorem floor_of_comparison (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrime P c k)
     (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) (hδ0 : 0 < delta P.toCutoffParams c) (hδ1 : delta P.toCutoffParams c < 1 / 4)

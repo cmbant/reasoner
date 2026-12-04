@@ -29,18 +29,18 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 open FormalResearch.ModularBootstrap.Upper.Comb UpperDesign UpperE1 OuterStrip FormalResearch.Special
 
 set_option maxHeartbeats 1000000 in
-theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
+theorem hole_bracketOf (D : OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
     ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x → ∀ (a : ℝ) (n : ℕ),
-      (Nsplit P.toCutoffParams c : ℝ) ≤ n → chiTilde P.toCutoffParams c a = x → |a - n| ≤ 1 / 2 →
-      |(Real.cosh (2 * π * Real.sqrt (cmbW P c n / deriv (chiTilde P.toCutoffParams c) n ^ 2)) -
-          Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n))) -
+    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xsplitOf D P.toCutoffParams c ≤ x → ∀ (a : ℝ) (n : ℕ),
+      (Nsplit P.toCutoffParams c : ℝ) ≤ n → chiTildeOf D P.toCutoffParams c a = x → |a - n| ≤ 1 / 2 →
+      |(Real.cosh (2 * π * Real.sqrt (cmbWOf D P c n / deriv (chiTildeOf D P.toCutoffParams c) n ^ 2)) -
+          Real.cos (2 * π * ((chiTildeOf D P.toCutoffParams c n - x) / deriv (chiTildeOf D P.toCutoffParams c) n))) -
         (1 + coshm1II P c x - Real.cos (2 * π * (a - ⌊a⌋)))| ≤ K / c := by
-  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hyps P0 hν
-  obtain ⟨Cr, c1r, hCr, hc1r, hrat⟩ := tilde_ratio_sharp P0 hν
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
-  obtain ⟨c1m, hc1m, hm⟩ := UpperE8.chiTilde_mono P0 hν
-  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P0 hν
+  obtain ⟨C0, c1h, hC0, hc1h, hhyp⟩ := hole_hypsOf D P0 hν
+  obtain ⟨Cr, c1r, hCr, hc1r, hrat⟩ := tilde_ratio_sharpOf D P0 hν
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_lowOf D P0 hν
+  obtain ⟨c1m, hc1m, hm⟩ := UpperE8.chiTildeOf_mono D P0 hν
+  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_geOf D P0 hν
   obtain ⟨cA, hAc⟩ := Acoef_le_one
   have hν0 : 0 < P0.ν0 := P0.ν0_pos
   set E0 : ℝ := C0 * (1 + Real.exp C0) with hE0
@@ -73,16 +73,16 @@ theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : 
   have hn2 : (2 : ℝ) ≤ n := by linarith
   have hn1 : (1 : ℝ) ≤ n := by linarith
   obtain ⟨hscale, -⟩ := hhyp P rfl c hch
-  have hs1pos : 0 < deriv (chiTilde P0 c) (n : ℝ) := hscale.pos n hn1
+  have hs1pos : 0 < deriv (chiTildeOf D P0 c) (n : ℝ) := hscale.pos n hn1
   obtain ⟨hxj0, -, -, hs1A, -⟩ := hsize c hcz (n : ℝ) (by linarith)
   obtain ⟨-, hr⟩ := hrat c hcr (n : ℝ) hnN
-  set s1n := deriv (chiTilde P0 c) (n : ℝ) with hs1n
-  set xjn := xj1 P0 c (n : ℝ) with hxjn
+  set s1n := deriv (chiTildeOf D P0 c) (n : ℝ) with hs1n
+  set xjn := xj1Of D.toOuterStripDatum P0 c (n : ℝ) with hxjn
   have hCrc : Cr / c ≤ 1 / 4 := by
     rw [div_le_iff₀ hc0]; linarith
   have hr1 := abs_le.1 (hr.trans hCrc |> fun h => h)
   have hrr := abs_le.1 hr
-  -- ratio `q = xj1/s1`
+  -- ratio `q = xj1Of D.toOuterStripDatum/s1`
   have hr_lo : 1 / 2 ≤ s1n / xjn := by linarith [hrr.1]
   have hq_def : xjn / s1n = (s1n / xjn)⁻¹ := by rw [inv_div]
   have hq_le : |xjn / s1n - 1| ≤ 2 * (Cr / c) := by
@@ -93,11 +93,11 @@ theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : 
   -- heights
   have hδ0 := delta_pos P0 hc1
   have hδ1 := (delta_lt_quarter P0 hcd).le
-  have hxin : xiStar < chiTilde P0 c (n : ℝ) := (hm c hcm).2 _ hn1
+  have hxin : xiStar < chiTildeOf D P0 c (n : ℝ) := (hm c hcm).2 _ hn1
   obtain ⟨he0, he2⟩ := heta c hce _ hxin
-  set Y := coshm1II P c (chiTilde P0 c (n : ℝ)) with hY
+  set Y := coshm1II P c (chiTildeOf D P0 c (n : ℝ)) with hY
   have hY0 := (coshm1II_facts P hc1 hxin hδ0 hδ1).1
-  set η : ℝ := etaSharp P c (n : ℝ) with hη
+  set η : ℝ := etaSharpOf D P c (n : ℝ) with hη
   have hη0 : 0 ≤ η := he0
   have hη2 : η ≤ 2 := he2
   have hcoshη : Real.cosh (2 * π * η) = 1 + Y := by
@@ -107,8 +107,8 @@ theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : 
     rw [this, Real.cosh_arcosh (by linarith)]
   -- `√W = η q`
   have hq0 : 0 ≤ xjn / s1n := by positivity
-  have hsqrt : Real.sqrt (cmbW P c n / s1n ^ 2) = η * (xjn / s1n) := by
-    have : cmbW P c n / s1n ^ 2 = (η * (xjn / s1n)) ^ 2 := by
+  have hsqrt : Real.sqrt (cmbWOf D P c n / s1n ^ 2) = η * (xjn / s1n) := by
+    have : cmbWOf D P c n / s1n ^ 2 = (η * (xjn / s1n)) ^ 2 := by
       show (η * xjn) ^ 2 / s1n ^ 2 = (η * (xjn / s1n)) ^ 2
       field_simp
     rw [this, Real.sqrt_sq (mul_nonneg hη0 hq0)]
@@ -132,9 +132,9 @@ theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : 
     rw [this, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * π)]
     exact mul_le_mul_of_nonneg_left hdiff (by positivity)
   -- the cell
-  have hxeq : x = chiTilde P0 c a := hax.symm
+  have hxeq : x = chiTildeOf D P0 c a := hax.symm
   have hvo := vs_offset hscale hn2 han
-  have hcellrel : |(chiTilde P0 c n - x) / s1n| ≤ 1 := by
+  have hcellrel : |(chiTildeOf D P0 c n - x) / s1n| ≤ 1 := by
     rw [hxeq]
     have h1 : E0 / (4 * (n : ℝ)) ≤ 1 / 2 := by
       rw [div_le_iff₀ (by positivity)]; nlinarith only [hnn, hcE', hν0, hE00]
@@ -142,17 +142,17 @@ theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : 
     have h3 := abs_le.1 hvo
     rw [abs_le]
     constructor <;> nlinarith only [h2.1, h2.2, h3.1, h3.2, h1, hE0]
-  have hcell : |chiTilde P0 c n - x| ≤ A / c := by
-    have : |chiTilde P0 c n - x| = |(chiTilde P0 c n - x) / s1n| * s1n := by
+  have hcell : |chiTildeOf D P0 c n - x| ≤ A / c := by
+    have : |chiTildeOf D P0 c n - x| = |(chiTildeOf D P0 c n - x) / s1n| * s1n := by
       rw [abs_div, abs_of_pos hs1pos]; field_simp
     rw [this]
-    calc |(chiTilde P0 c n - x) / s1n| * s1n ≤ 1 * s1n := mul_le_mul_of_nonneg_right hcellrel hs1pos.le
+    calc |(chiTildeOf D P0 c n - x) / s1n| * s1n ≤ 1 * s1n := mul_le_mul_of_nonneg_right hcellrel hs1pos.le
       _ ≤ A / c := by linarith
   -- Lipschitz
   have hρx : xiStar + rx ≤ x := le_trans (hxs c hcx) hx
-  have hρn : xiStar + rx ≤ chiTilde P0 c (n : ℝ) := by
+  have hρn : xiStar + rx ≤ chiTildeOf D P0 c (n : ℝ) := by
     have hmono := (hm c hcm).1
-    have : chiTilde P0 c (Nsplit P0 c : ℝ) ≤ chiTilde P0 c (n : ℝ) :=
+    have : chiTildeOf D P0 c (Nsplit P0 c : ℝ) ≤ chiTildeOf D P0 c (n : ℝ) :=
       hmono (mem_Ici.2 hNge.1) (mem_Ici.2 hn1) hnN
     exact le_trans (hxs c hcx) this
   have hCb : P.Cbuf * (c ^ (-1 : ℝ) * Real.log c) ≤ 1 / 4 := by
@@ -168,7 +168,7 @@ theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : 
   rw [← hxeq] at hph
   have hfrac : Real.cos (2 * π * (a - ⌊a⌋)) = Real.cos (2 * π * a) := by
     rw [← Real.cos_sub_int_mul_two_pi (2 * π * a) ⌊a⌋]; congr 1; ring
-  have hT3 : |Real.cos (2 * π * ((chiTilde P0 c n - x) / s1n)) - Real.cos (2 * π * (a - ⌊a⌋))| ≤ π * E0 / (P.ν0 * c) := by
+  have hT3 : |Real.cos (2 * π * ((chiTildeOf D P0 c n - x) / s1n)) - Real.cos (2 * π * (a - ⌊a⌋))| ≤ π * E0 / (P.ν0 * c) := by
     rw [hfrac]
     refine hph.trans ?_
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
@@ -184,6 +184,24 @@ theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : 
   have e3 := abs_le.1 hT3
   rw [abs_le]
   constructor <;> linarith only [e1.1, e1.2, e2.1, e2.2, e3.1, e3.2]
+
+theorem hole_bracket (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x → ∀ (a : ℝ) (n : ℕ),
+      (Nsplit P.toCutoffParams c : ℝ) ≤ n → chiTilde P.toCutoffParams c a = x → |a - n| ≤ 1 / 2 →
+      |(Real.cosh (2 * π * Real.sqrt (cmbW P c n / deriv (chiTilde P.toCutoffParams c) n ^ 2)) -
+          Real.cos (2 * π * ((chiTilde P.toCutoffParams c n - x) / deriv (chiTilde P.toCutoffParams c) n))) -
+        (1 + coshm1II P c x - Real.cos (2 * π * (a - ⌊a⌋)))| ≤ K / c := by
+  obtain ⟨K, hK, h⟩ := hole_bracketOf virasoroOuterTipDatum P0 hν
+  refine ⟨K, hK, fun P hP => ?_⟩
+  obtain ⟨c1, hc1, hc⟩ := h P hP
+  refine ⟨c1, hc1, fun c hcc x hx a n hnN hax han => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hfun := chiTildeOf_virasoro_fun P.toCutoffParams hc0
+  have hx' : xsplitOf virasoroOuterTipDatum P.toCutoffParams c ≤ x := by rwa [xsplitOf_virasoro_pos P.toCutoffParams hc0]
+  have h1 := hc c hcc x hx' a n hnN (by simpa only [hfun] using hax) han
+  rw [hfun, cmbWOf_virasoro P hc0] at h1
+  exact h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.hole_bracket' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -121,7 +121,7 @@ theorem thetaPot_unified (P : CutoffParams) {c : ℝ} (hc : 0 < c) (hδ0 : 0 < d
     rw [two_deriv_Mc P c hy]
     have := Real.pi_pos
     field_simp
-  unfold thetaPot
+  rw [thetaPot_eq_integral]
   rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_add (hint1.const_mul c) (hint2.const_mul (1 / π)),
     integral_const_mul, integral_const_mul]
   have hid := riesz_real_identities hc hx.le 1 le_rfl

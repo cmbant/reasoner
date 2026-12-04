@@ -29,21 +29,44 @@ theorem yOfX_continuous : Continuous yOfX := by
   have h2 : (0 : ℝ) < √2 := by positivity
   linarith
 
-theorem combAmp_continuousOn {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
-    ContinuousOn (combAmp δ) (Ioi xiStar) := by
+theorem combAmpOf_continuousOn (D : OuterStrip.UpperDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
+    ContinuousOn (combAmpOf D.toOuterStripDatum δ) (Ioi xiStar) := by
   have hy : ∀ x ∈ Ioi xiStar, yOfX x ∈ Ioo (0 : ℝ) 1 := fun x hx => yOfX_mem hx
-  have hmem : ∀ x ∈ Ioi xiStar, Complex.I * (yOfX x : ℂ) ∈ closure halfDisc \ singPts := by
+  have hmem : ∀ x ∈ Ioi xiStar, Complex.I * (yOfX x : ℂ) ∈ closure halfDisc \ {1} := by
     intro x hx
     obtain ⟨h0, h1⟩ := hy x hx
     refine ⟨mem_closure_halfDisc (by simp [abs_of_pos h0, h1.le]) (by simp), ?_⟩
-    rw [mem_singPts_iff]
-    rintro (h | h | h)
-    · have := congrArg Complex.im h; simp at this; linarith
-    · have := congrArg Complex.im h; simp at this; linarith
-    · have := congrArg Complex.re h; simp at this
-  have hf : ContinuousOn (fun x : ℝ => ‖fDelta Gout δ (Complex.I * (yOfX x : ℂ))‖) (Ioi xiStar) :=
-    ((fDelta_hAdm gout_outerDatum_g1Out hδ0 hδ1).cont.comp
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+  have hm : ContinuousOn (fun x : ℝ => ‖mEps δ (Complex.I * (yOfX x : ℂ))‖) (Ioi xiStar) :=
+    ((continuousOn_mEps hδ0 hδ1).comp
       (continuous_const.mul (Complex.continuous_ofReal.comp yOfX_continuous)).continuousOn hmem).norm
+  have hW : ContinuousOn (fun x : ℝ => D.Wslit (yOfX x)) (Ioi xiStar) :=
+    D.hWslit_cont.comp yOfX_continuous.continuousOn hy
+  have hf_eq : Set.EqOn (fun x : ℝ => ‖fDelta D.Gout δ (Complex.I * (yOfX x : ℂ))‖)
+      (fun x : ℝ => ‖mEps δ (Complex.I * (yOfX x : ℂ))‖ * ((1 - yOfX x ^ 2) / D.Wslit (yOfX x))) (Ioi xiStar) := by
+    intro x hx
+    dsimp only
+    obtain ⟨hy0, hy1⟩ := hy x hx
+    have h1y : 0 < 1 - yOfX x ^ 2 := by nlinarith only [hy0, hy1]
+    have hWpos : 0 < D.Wslit (yOfX x) := D.hWslit_pos (yOfX x) ⟨hy0, hy1⟩
+    have hGn : ‖D.Gout (Complex.I * (yOfX x : ℂ))‖ = D.Wslit (yOfX x) := by
+      rw [D.gout_polar (yOfX x) ⟨hy0, hy1⟩, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hWpos,
+        Complex.norm_exp]
+      simp
+    unfold fDelta fStar
+    rw [norm_mul, norm_div, hGn]
+    congr 2
+    rw [show (1 : ℂ) + (Complex.I * (yOfX x : ℂ)) ^ 2 = ((1 - yOfX x ^ 2 : ℝ) : ℂ) by
+        push_cast; rw [mul_pow, Complex.I_sq]; ring,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_pos h1y]
+  have hf : ContinuousOn (fun x : ℝ => ‖fDelta D.Gout δ (Complex.I * (yOfX x : ℂ))‖) (Ioi xiStar) := by
+    refine ContinuousOn.congr (f := fun x : ℝ => ‖mEps δ (Complex.I * (yOfX x : ℂ))‖ *
+        ((1 - yOfX x ^ 2) / D.Wslit (yOfX x))) ?_ hf_eq
+    refine hm.mul ?_
+    refine (continuousOn_const.sub (yOfX_continuous.pow 2).continuousOn).div hW fun x hx => ?_
+    exact (D.hWslit_pos (yOfX x) (hy x hx)).ne'
   have hT : ContinuousOn (fun x : ℝ => (TXi x) ^ (-(3 / 2) : ℝ)) (Ioi xiStar) := by
     refine ContinuousOn.congr (f := fun x : ℝ => (yOfX x ^ 2) ^ (-(3 / 2) : ℝ)) ?_ fun x hx => by
       simp only [TXi_eq hx]
@@ -51,6 +74,10 @@ theorem combAmp_continuousOn {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
     have := (hy x hx).1
     positivity
   exact (continuousOn_const.mul hf).mul hT
+
+theorem combAmp_continuousOn {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
+    ContinuousOn (combAmp δ) (Ioi xiStar) :=
+  combAmpOf_continuousOn virasoroUpperDatum hδ0 hδ1
 
 theorem epsTip_continuousOn (c : ℝ) : ContinuousOn (epsTip c) (Ioi xiStar) := by
   unfold epsTip

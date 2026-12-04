@@ -74,6 +74,21 @@ theorem chiTilde_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) : ∃ c1 
   unfold epsA at hup
   linarith only [hle, heq, hup, hl]
 
+/-- `χ̃^{(D)}` is increasing on `[1, ∞)` and `> ξ_*`. -/
+theorem chiTildeOf_mono (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    MonotoneOn (chiTildeOf D P c) (Ici 1) ∧ ∀ a : ℝ, 1 ≤ a → xiStar < chiTildeOf D P c a := by
+  obtain ⟨C0, c1s, hc1s, hsc⟩ := UpperE6.chiTildeOf_scaleHyp D P hν
+  obtain ⟨Cx, c1a, hCx, hc1a, hlog⟩ := UpperE6.tilde_log_derivOf D P hν
+  refine ⟨max c1s c1a, le_trans hc1s (le_max_left _ _), fun c hc => ⟨?_, fun a ha => (hlog c (le_trans (le_max_right _ _) hc) a ha).1⟩⟩
+  have hs := hsc c (le_trans (le_max_left _ _) hc)
+  refine monotoneOn_of_deriv_nonneg (convex_Ici 1) ?_ ?_ ?_
+  · exact fun x hx => (hs.d0 x hx).continuousAt.continuousWithinAt
+  · exact fun x hx => (hs.d0 x (le_of_lt (by simpa using hx))).differentiableAt.differentiableWithinAt
+  · intro x hx
+    have hx' : (1 : ℝ) < x := by simpa using hx
+    rw [(hs.d0 x hx'.le).deriv]
+    exact (hs.pos x hx'.le).le
+
 /-- `χ̃` is increasing on `[1, ∞)` and `> ξ_*`. -/
 theorem chiTilde_mono (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     MonotoneOn (chiTilde P c) (Ici 1) ∧ ∀ a : ℝ, 1 ≤ a → xiStar < chiTilde P c a := by

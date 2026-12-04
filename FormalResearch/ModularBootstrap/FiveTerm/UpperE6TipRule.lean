@@ -31,15 +31,15 @@ lemma lam_mul_half_pow {c ν : ℝ} (hc : 0 < c) (hν : 0 < ν) :
 
 set_option maxHeartbeats 1000000 in
 /-- **The window**: sites, curve and first site lie below `W_t ≤ ξ_* + 1`, and `W_t + r_0 ≤ x` for `x ≥ x_split`. -/
-theorem tip_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+theorem tip_windowOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     ∃ R r0 c1 : ℝ, 1 ≤ R ∧ 0 < r0 ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ K : ℕ, 2 ≤ K → R * ((K : ℝ) + 1) ≤ (Nsplit P c : ℝ) → ∀ x : ℝ, xsplit P c ≤ x →
+    ∀ K : ℕ, 2 ≤ K → R * ((K : ℝ) + 1) ≤ (Nsplit P c : ℝ) → ∀ x : ℝ, xsplitOf D P c ≤ x →
     ∃ Wt : ℝ, K ≤ Nsplit P c ∧ Wt + r0 ≤ x ∧ Wt ≤ xiStar + 1 ∧
-      (∀ t ∈ Icc (1 : ℝ) ((K : ℝ) + 1 / 2), chiSh P c t ≤ Wt) ∧
-      (∀ k ∈ Finset.Icc 2 K, chiTilde P c k ≤ Wt) ∧ ∀ d : ℝ, |d| ≤ 1 / 100 → chi1 P c d ≤ Wt := by
-  obtain ⟨K0, hK0, c1z, hc1z, hsz⟩ := chiSh_sizes P
-  obtain ⟨Cz, hCz, c1t, hc1t, htap⟩ := taper_zeroth P hν
-  obtain ⟨Q, c1q, hQ, hc1q, hclose⟩ := chi1_close P
+      (∀ t ∈ Icc (1 : ℝ) ((K : ℝ) + 1 / 2), chiShOf D.toOuterStripDatum P c t ≤ Wt) ∧
+      (∀ k ∈ Finset.Icc 2 K, chiTildeOf D P c k ≤ Wt) ∧ ∀ d : ℝ, |d| ≤ 1 / 100 → chi1Of D P c d ≤ Wt := by
+  obtain ⟨K0, hK0, c1z, hc1z, hsz⟩ := chiShOf_sizes D.toOuterStripDatum P
+  obtain ⟨Cz, hCz, c1t, hc1t, htap⟩ := taperOf_zeroth D P hν
+  obtain ⟨Q, c1q, hQ, hc1q, hclose⟩ := chi1Of_close D P
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   set Qw : ℝ := 5 / 2 + 2 * Cz + Q with hQw
@@ -117,9 +117,9 @@ theorem tip_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
       nlinarith only [h1, hp1, hK0, hCz]
     nlinarith only [h3, hlam0]
   have hxs : lam c * (N : ℝ) ^ (2 / 3 : ℝ) / (2 * K0) ≤ x - xiStar := by
-    have h1 : chiSh P c (N : ℝ) - xiStar ≥ K0⁻¹ * (lam c * (N : ℝ) ^ (2 / 3 : ℝ)) := hlow
+    have h1 : chiShOf D.toOuterStripDatum P c (N : ℝ) - xiStar ≥ K0⁻¹ * (lam c * (N : ℝ) ^ (2 / 3 : ℝ)) := hlow
     have h2 := (abs_le.1 hDN).1
-    have h3 : xsplit P c = chiTilde P c (N : ℝ) := rfl
+    have h3 : xsplitOf D P c = chiTildeOf D P c (N : ℝ) := rfl
     have h4 : K0⁻¹ * (lam c * (N : ℝ) ^ (2 / 3 : ℝ)) = 2 * (lam c * (N : ℝ) ^ (2 / 3 : ℝ) / (2 * K0)) := by
       field_simp
     have h5 : lam c * (N : ℝ) ^ (2 / 3 : ℝ) / (2 * K0) ≤ lam c * (N : ℝ) ^ (2 / 3 : ℝ) / (2 * K0) := le_rfl
@@ -147,13 +147,13 @@ theorem tip_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     have : lam c * (N : ℝ) ^ (2 / 3 : ℝ) / (4 * K0) ≤ 1 / 4 := by
       rw [div_le_iff₀ (by linarith)]; nlinarith only [hlamN, hK0]
     linarith only [hW0N, this]
-  have hsites : ∀ k ∈ Finset.Icc 2 K, chiTilde P c k ≤ xiStar + W0 := by
+  have hsites : ∀ k ∈ Finset.Icc 2 K, chiTildeOf D P c k ≤ xiStar + W0 := by
     intro k hk'
     obtain ⟨hk2, hkK⟩ := Finset.mem_Icc.1 hk'
     have hkr : (2 : ℝ) ≤ k := by exact_mod_cast hk2
     have hkK' : (k : ℝ) ≤ (K : ℝ) := by exact_mod_cast hkK
     have hkb : (k : ℝ) ≤ kTip / 4 * c := by linarith
-    have h1 : chiSh P c (k : ℝ) - xiStar ≤ 5 / 2 * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) :=
+    have h1 : chiShOf D.toOuterStripDatum P c (k : ℝ) - xiStar ≤ 5 / 2 * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) :=
       (hsz c hcz (k : ℝ) (by linarith) hkb).2.2.1
     have h2 := (abs_le.1 (htap c hct (k : ℝ) (by linarith) (by
       have : (k : ℝ) ≤ N := by linarith
@@ -180,12 +180,12 @@ theorem tip_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     have h3 : 2 * Cz * lam c ≤ 2 * Cz * (lam c * ((K : ℝ) + 1) ^ (2 / 3 : ℝ)) :=
       mul_le_mul_of_nonneg_left hv (by positivity)
     have h4 := mul_nonneg hQ hv0
-    have hxx : chiTilde P c (k : ℝ) - xiStar ≤ 5 / 2 * (lam c * ((K : ℝ) + 1) ^ (2 / 3 : ℝ)) + 2 * Cz * lam c := by
+    have hxx : chiTildeOf D P c (k : ℝ) - xiStar ≤ 5 / 2 * (lam c * ((K : ℝ) + 1) ^ (2 / 3 : ℝ)) + 2 * Cz * lam c := by
       linarith only [h1, h2, e6, hu]
     linarith only [hxx, h3, h4, hW0v]
-  have hsh : ∀ t ∈ Icc (1 : ℝ) ((K : ℝ) + 1 / 2), chiSh P c t ≤ xiStar + W0 := by
+  have hsh : ∀ t ∈ Icc (1 : ℝ) ((K : ℝ) + 1 / 2), chiShOf D.toOuterStripDatum P c t ≤ xiStar + W0 := by
     intro t ht
-    have h1 : chiSh P c t - xiStar ≤ 5 / 2 * (lam c * t ^ (2 / 3 : ℝ)) :=
+    have h1 : chiShOf D.toOuterStripDatum P c t - xiStar ≤ 5 / 2 * (lam c * t ^ (2 / 3 : ℝ)) :=
       (hsz c hcz t ht.1 (by linarith [ht.2])).2.2.1
     have e7 : t ^ (2 / 3 : ℝ) ≤ ((K : ℝ) + 1) ^ (2 / 3 : ℝ) :=
       Real.rpow_le_rpow (by linarith [ht.1]) (by linarith [ht.2]) (by norm_num)
@@ -195,7 +195,7 @@ theorem tip_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     have hW0v : W0 = Qw * (lam c * ((K : ℝ) + 1) ^ (2 / 3 : ℝ)) := by rw [hW0]; ring
     have h4 := mul_le_mul_of_nonneg_right hQw1 hv0
     linarith only [h1, hu, hW0v, h4]
-  have hs1 : ∀ d : ℝ, |d| ≤ 1 / 100 → chi1 P c d ≤ xiStar + W0 := by
+  have hs1 : ∀ d : ℝ, |d| ≤ 1 / 100 → chi1Of D P c d ≤ xiStar + W0 := by
     intro d hd
     have h1 := (hclose c hcq d hd).2
     have : Q * lam c ≤ W0 := by
@@ -207,11 +207,42 @@ theorem tip_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     linarith
   exact ⟨xiStar + W0, hKN, by linarith, by linarith, hsh, hsites, hs1⟩
 
+theorem tip_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ R r0 c1 : ℝ, 1 ≤ R ∧ 0 < r0 ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ K : ℕ, 2 ≤ K → R * ((K : ℝ) + 1) ≤ (Nsplit P c : ℝ) → ∀ x : ℝ, xsplit P c ≤ x →
+    ∃ Wt : ℝ, K ≤ Nsplit P c ∧ Wt + r0 ≤ x ∧ Wt ≤ xiStar + 1 ∧
+      (∀ t ∈ Icc (1 : ℝ) ((K : ℝ) + 1 / 2), chiSh P c t ≤ Wt) ∧
+      (∀ k ∈ Finset.Icc 2 K, chiTilde P c k ≤ Wt) ∧ ∀ d : ℝ, |d| ≤ 1 / 100 → chi1 P c d ≤ Wt := by
+  obtain ⟨R, r0, c1, hR, hr0, hc1, h⟩ := tip_windowOf virasoroOuterTipDatum P hν
+  refine ⟨R, r0, c1, hR, hr0, hc1, fun c hc K hK2 hRK x hx => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hfun := chiTildeOf_virasoro_fun P hc0
+  have hx' : xsplitOf virasoroOuterTipDatum P c ≤ x := by rwa [xsplitOf_virasoro_pos P hc0]
+  obtain ⟨Wt, hKN, h1, h2, h3, h4, h5⟩ := h c hc K hK2 hRK x hx'
+  rw [hfun] at h4
+  refine ⟨Wt, hKN, h1, h2, h3, h4, fun d hd => ?_⟩
+  have := h5 d hd
+  rwa [chi1Of_virasoro] at this
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.tip_window' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms tip_window
 
 /-- **The tip sum rule (claim S2)** (see the module docstring). -/
+theorem tip_sum_ruleOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) (M : ℝ) (hM : 1 ≤ M) (Dd : ℝ) (hDd : 0 ≤ Dd) :
+    ∃ R C c1 : ℝ, 1 ≤ R ∧ 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ K : ℕ, 2 ≤ K → R * ((K : ℝ) + 1) ≤ (Nsplit P c : ℝ) → c ≤ M * K → ∀ d : ℝ, |d| ≤ 1 / 100 →
+    |d| ≤ Dd * c ^ (-(1 / 3) : ℝ) → ∀ x : ℝ, xsplitOf D P c ≤ x →
+    |(realLogT x (chi1Of D P c d) + 2 * ∑ k ∈ Finset.Icc 2 K, realLogT x (chiTildeOf D P c k)) -
+        (∫ y in Ioc xiStar (chiShOf D.toOuterStripDatum P c 1), 2 * deriv (McOf D.toOuterStripDatum P c) y * realLogT x y) -
+        2 * (∫ a in (1 : ℝ)..((K : ℝ) + 1 / 2), realLogT x (chiShOf D.toOuterStripDatum P c a)) +
+        3 / 2 * realLogT x xiStar - epsTip c x| ≤ C * c⁻¹ := by
+  obtain ⟨R, r0, c1w, hR, hr0, hc1w, hwin⟩ := tip_windowOf D P hν
+  obtain ⟨C, c1, hC, hc1, hcore⟩ := tip_sum_coreOf D P hν M hM Dd r0 hDd hr0
+  refine ⟨R, C, max c1w c1, hR, hC, le_trans hc1w (le_max_left _ _), fun c hc K hK2 hRK hKc d hd hdD x hx => ?_⟩
+  obtain ⟨Wt, hKN, hW1, hW2, hW3, hW4, hW5⟩ := hwin c ((le_max_left _ _).trans hc) K hK2 hRK x hx
+  exact hcore c ((le_max_right _ _).trans hc) K hK2 hKN hKc d hd hdD x Wt hW1 hW2 hW3 hW4 (hW5 d hd)
+
 theorem tip_sum_rule (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) (M : ℝ) (hM : 1 ≤ M) (Dd : ℝ) (hDd : 0 ≤ Dd) :
     ∃ R C c1 : ℝ, 1 ≤ R ∧ 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ K : ℕ, 2 ≤ K → R * ((K : ℝ) + 1) ≤ (Nsplit P c : ℝ) → c ≤ M * K → ∀ d : ℝ, |d| ≤ 1 / 100 →
@@ -220,11 +251,14 @@ theorem tip_sum_rule (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) (M : ℝ) (h
         (∫ y in Ioc xiStar (chiSh P c 1), 2 * deriv (Mc P c) y * realLogT x y) -
         2 * (∫ a in (1 : ℝ)..((K : ℝ) + 1 / 2), realLogT x (chiSh P c a)) +
         3 / 2 * realLogT x xiStar - epsTip c x| ≤ C * c⁻¹ := by
-  obtain ⟨R, r0, c1w, hR, hr0, hc1w, hwin⟩ := tip_window P hν
-  obtain ⟨C, c1, hC, hc1, hcore⟩ := tip_sum_core P hν M hM Dd r0 hDd hr0
-  refine ⟨R, C, max c1w c1, hR, hC, le_trans hc1w (le_max_left _ _), fun c hc K hK2 hRK hKc d hd hdD x hx => ?_⟩
-  obtain ⟨Wt, hKN, hW1, hW2, hW3, hW4, hW5⟩ := hwin c ((le_max_left _ _).trans hc) K hK2 hRK x hx
-  exact hcore c ((le_max_right _ _).trans hc) K hK2 hKN hKc d hd hdD x Wt hW1 hW2 hW3 hW4 (hW5 d hd)
+  obtain ⟨R, C, c1, hR, hC, hc1, h⟩ := tip_sum_ruleOf virasoroOuterTipDatum P hν M hM Dd hDd
+  refine ⟨R, C, c1, hR, hC, hc1, fun c hc K hK2 hRK hKc d hd hdD x hx => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hfun := chiTildeOf_virasoro_fun P hc0
+  have hx' : xsplitOf virasoroOuterTipDatum P c ≤ x := by rwa [xsplitOf_virasoro_pos P hc0]
+  have h1 := h c hc K hK2 hRK hKc d hd hdD x hx'
+  rw [chi1Of_virasoro, hfun] at h1
+  exact h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.tip_sum_rule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

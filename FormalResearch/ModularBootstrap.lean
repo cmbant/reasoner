@@ -1178,6 +1178,9 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZEqL21
 public import FormalResearch.ModularBootstrap.Spin.SpinZEqL16
 public import FormalResearch.ModularBootstrap.Spin.SpinZEqL17
 public import FormalResearch.ModularBootstrap.Spin.SpinZFullPairing
+public import FormalResearch.ModularBootstrap.Spin.SpinZSlitPJ
+public import FormalResearch.ModularBootstrap.Spin.SpinZEqL18a
+public import FormalResearch.ModularBootstrap.Spin.SpinZEqL18
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
@@ -1943,6 +1946,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5A3E9GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE9GWUncond
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3GW
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6GW
 public import FormalResearch.ModularBootstrap.GeneralWeight.SignFreeLowerCheck
 public import FormalResearch.ModularBootstrap.GeneralWeight.MesoscopicCircle
 public import FormalResearch.ModularBootstrap.GeneralWeight.Assembly

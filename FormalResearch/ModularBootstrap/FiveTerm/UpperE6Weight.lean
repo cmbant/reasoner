@@ -37,6 +37,15 @@ noncomputable def kappaB (P : UpperParams) (c : ℝ) : ℝ := P.Cbuf * c ^ (-1 :
 noncomputable def etaSharp (P : UpperParams) (c a : ℝ) : ℝ :=
   Real.arcosh (1 + coshm1II P c (chiTilde P.toCutoffParams c a)) / (2 * π)
 
+/-- `η♯_a^{(D)} = arcosh(1 + coshm1II(χ̃_a^{(D)}))/(2π)`. -/
+noncomputable def etaSharpOf (D : OuterTipDatum) (P : UpperParams) (c a : ℝ) : ℝ :=
+  Real.arcosh (1 + coshm1II P c (chiTildeOf D P.toCutoffParams c a)) / (2 * π)
+
+lemma etaSharpOf_virasoro (P : UpperParams) {c : ℝ} (hc : 0 < c) (a : ℝ) :
+    etaSharpOf virasoroOuterTipDatum P c a = etaSharp P c a := by
+  unfold etaSharpOf etaSharp
+  rw [chiTildeOf_virasoro_pos P.toCutoffParams hc]
+
 lemma Acoef_nonneg (c : ℝ) (hc : 0 < c) : 0 ≤ Acoef c := by
   unfold Acoef
   have := betaTip_pos
@@ -71,14 +80,14 @@ lemma coshm1II_eq (P : UpperParams) {c x : ℝ} (hx : xiStar < x) :
   rw [epsTip_eq hx, Real.rpow_neg_one]
   ring
 
-/-- Bounds of `xj1, xj2, xj3` on all of `a ≥ 1`. -/
-theorem xj_bounds (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ, 0 ≤ Cj ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    (∀ a : ℝ, 1 ≤ a → HasDerivAt (xj1 P c) (xj2 P c a) a ∧ HasDerivAt (xj2 P c) (xj3 P c a) a) ∧
-    ∀ a : ℝ, 1 ≤ a → 0 < xj1 P c a ∧ |xj2 P c a| ≤ Cj * xj1 P c a / a ∧
-      |xj3 P c a| ≤ Cj * xj1 P c a / a ^ 2 := by
-  obtain ⟨Cj, c1w, hCj, hc1w, hw⟩ := xj_tail P hν
-  obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiSh_sizes P
-  obtain ⟨c1j, hc1j, hcal⟩ := UpperE2.chiSh_calculus P
+/-- Bounds of `xj1Of D, xj2Of D, xj3Of D` on all of `a ≥ 1`. -/
+theorem xj_boundsOf (D : OuterStripDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ, 0 ≤ Cj ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    (∀ a : ℝ, 1 ≤ a → HasDerivAt (xj1Of D P c) (xj2Of D P c a) a ∧ HasDerivAt (xj2Of D P c) (xj3Of D P c a) a) ∧
+    ∀ a : ℝ, 1 ≤ a → 0 < xj1Of D P c a ∧ |xj2Of D P c a| ≤ Cj * xj1Of D P c a / a ∧
+      |xj3Of D P c a| ≤ Cj * xj1Of D P c a / a ^ 2 := by
+  obtain ⟨Cj, c1w, hCj, hc1w, hw⟩ := xj_tailOf D P hν
+  obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiShOf_sizes D P
+  obtain ⟨c1j, hc1j, hcal⟩ := UpperE2.chiShOf_calculus D P
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   set Cm : ℝ := max (max Cj K) 16 with hCm
@@ -113,14 +122,21 @@ theorem xj_bounds (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : �
     · rw [le_div_iff₀ (by positivity)]
       nlinarith only [h3, mul_le_mul_of_nonneg_right hCm1 hx.le]
 
+/-- Bounds of `xj1, xj2, xj3` on all of `a ≥ 1` (Virasoro specialisation). -/
+theorem xj_bounds (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ, 0 ≤ Cj ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    (∀ a : ℝ, 1 ≤ a → HasDerivAt (xj1 P c) (xj2 P c a) a ∧ HasDerivAt (xj2 P c) (xj3 P c a) a) ∧
+    ∀ a : ℝ, 1 ≤ a → 0 < xj1 P c a ∧ |xj2 P c a| ≤ Cj * xj1 P c a / a ∧
+      |xj3 P c a| ≤ Cj * xj1 P c a / a ^ 2 :=
+  xj_boundsOf virasoroOuterStripDatum P hν
+
 /-- **`WeightHyp` for the comparison weight** `w = (η♯ · (χ^sh)')²` (see the module docstring). -/
-theorem weightHyp_wSharp (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C0 c1 : ℝ, 1 ≤ c1 ∧
+theorem weightHyp_wSharpOf (D : OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C0 c1 : ℝ, 1 ≤ c1 ∧
     ∀ P : UpperParams, P.toCutoffParams = P0 → ∀ c : ℝ, c1 ≤ c →
       ∃ w w1 w2 : ℝ → ℝ, WeightHyp w w1 w2 C0 ∧ ∀ a : ℝ, 1 ≤ a →
-        w a = (etaSharp P c a * xj1 P0 c a) ^ 2 := by
-  obtain ⟨C0s, c1s, hc1s, hs⟩ := chiTilde_scaleHyp P0 hν
-  obtain ⟨Cx, c1l, hCx, hc1l, hl⟩ := tilde_log_deriv P0 hν
-  obtain ⟨Cj, c1b, hCj, hc1b, hb⟩ := xj_bounds P0 hν
+        w a = (etaSharpOf D P c a * xj1Of D.toOuterStripDatum P0 c a) ^ 2 := by
+  obtain ⟨C0s, c1s, hc1s, hs⟩ := chiTildeOf_scaleHyp D P0 hν
+  obtain ⟨Cx, c1l, hCx, hc1l, hl⟩ := tilde_log_derivOf D P0 hν
+  obtain ⟨Cj, c1b, hCj, hc1b, hb⟩ := xj_boundsOf D.toOuterStripDatum P0 hν
   obtain ⟨cA, hcA⟩ := Acoef_le_one
   set Cu : ℝ := 9 * Cx + 99 * Cx ^ 2 + 9 * C0s * Cx with hCu
   set Ca : ℝ := Cu ^ 2 / 4 + Cu / 2 with hCa
@@ -151,10 +167,10 @@ theorem weightHyp_wSharp (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ 
     have : 0 ≤ Real.log c := (Real.log_pos hc1).le
     have : 0 < c ^ (-1 : ℝ) := Real.rpow_pos_of_pos hc0 _
     positivity
-  have hxi : ∀ a : ℝ, 1 ≤ a → xiStar < chiTilde P.toCutoffParams c a := fun a ha => (hl c hcl a ha).1
-  have hx1 : ∀ a : ℝ, 1 ≤ a → deriv (chiTilde P.toCutoffParams c) a ≤
-      Cx * (chiTilde P.toCutoffParams c a - xiStar) / a := fun a ha => (hl c hcl a ha).2
-  set χ := chiTilde P.toCutoffParams c with hχ
+  have hxi : ∀ a : ℝ, 1 ≤ a → xiStar < chiTildeOf D P.toCutoffParams c a := fun a ha => (hl c hcl a ha).1
+  have hx1 : ∀ a : ℝ, 1 ≤ a → deriv (chiTildeOf D P.toCutoffParams c) a ≤
+      Cx * (chiTildeOf D P.toCutoffParams c a - xiStar) / a := fun a ha => (hl c hcl a ha).2
+  set χ := chiTildeOf D P.toCutoffParams c with hχ
   set δ := delta P.toCutoffParams c with hδ
   set A := Acoef c with hAdef
   set κ := kappaB P c with hκdef
@@ -215,12 +231,12 @@ theorem weightHyp_wSharp (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ 
           apply div_le_div_of_nonneg_right _ (by positivity)
           have : 0 ≤ 9 * Cx := by positivity
           rw [hCu]; linarith
-  -- the logarithm of `xj1`
-  have hLx := logReg_log (f := xj1 P.toCutoffParams c) (f1 := xj2 P.toCutoffParams c) (f2 := xj3 P.toCutoffParams c)
+  -- the logarithm of `xj1Of D.toOuterStripDatum`
+  have hLx := logReg_log (f := xj1Of D.toOuterStripDatum P.toCutoffParams c) (f1 := xj2Of D.toOuterStripDatum P.toCutoffParams c) (f2 := xj3Of D.toOuterStripDatum P.toCutoffParams c)
     (C := Cj) (fun a ha => ((hb c hcb).1 a ha).1) (fun a ha => ((hb c hcb).1 a ha).2)
     (fun a ha => ((hb c hcb).2 a ha).1) (fun a ha => ((hb c hcb).2 a ha).2.1) (fun a ha => ((hb c hcb).2 a ha).2.2)
   -- the weight
-  set L : ℝ → ℝ := fun a => 2 * (arcoshLog (u a) + Real.log (xj1 P.toCutoffParams c a)) - 2 * Real.log (2 * π)
+  set L : ℝ → ℝ := fun a => 2 * (arcoshLog (u a) + Real.log (xj1Of D.toOuterStripDatum P.toCutoffParams c a)) - 2 * Real.log (2 * π)
     with hL
   have hLL := (((hLu.arcosh).add hLx).const_mul 2).sub_const (2 * Real.log (2 * π))
   have hw := hLL.exp_weight
@@ -240,7 +256,7 @@ theorem weightHyp_wSharp (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ 
     rw [← hexp]; exact arcosh_pos' (u a)
   have hlog : arcoshLog (u a) = Real.log (Real.arcosh (1 + coshm1II P c (χ a))) := by
     unfold arcoshLog; rw [hexp]
-  have e : L a = Real.log (((Real.arcosh (1 + coshm1II P c (χ a)) / (2 * π)) * xj1 P.toCutoffParams c a) ^ 2) := by
+  have e : L a = Real.log (((Real.arcosh (1 + coshm1II P c (χ a)) / (2 * π)) * xj1Of D.toOuterStripDatum P.toCutoffParams c a) ^ 2) := by
     simp only [hL]
     rw [hlog, Real.log_pow, Real.log_mul (by positivity) hX0.ne', Real.log_div ht0.ne' (by positivity)]
     push_cast
@@ -248,6 +264,20 @@ theorem weightHyp_wSharp (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ 
   show Real.exp (L a) = _
   rw [e, Real.exp_log (by positivity)]
   rfl
+
+/-- **`WeightHyp` for the comparison weight** `w = (η♯ · (χ^sh)')²` (Virasoro specialisation). -/
+theorem weightHyp_wSharp (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C0 c1 : ℝ, 1 ≤ c1 ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∀ c : ℝ, c1 ≤ c →
+      ∃ w w1 w2 : ℝ → ℝ, WeightHyp w w1 w2 C0 ∧ ∀ a : ℝ, 1 ≤ a →
+        w a = (etaSharp P c a * xj1 P0 c a) ^ 2 := by
+  obtain ⟨C0, c1, hc1, h⟩ := weightHyp_wSharpOf virasoroOuterTipDatum P0 hν
+  refine ⟨C0, c1, hc1, fun P hP c hc => ?_⟩
+  obtain ⟨w, w1, w2, hw, heq⟩ := h P hP c hc
+  refine ⟨w, w1, w2, hw, fun a ha => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have h1 := heq a ha
+  rw [etaSharpOf_virasoro P hc0] at h1
+  exact h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.weightHyp_wSharp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

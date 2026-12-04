@@ -34,10 +34,19 @@ lemma cos_frac_sub (a m : ℝ) :
       abs_of_pos (by positivity : (0 : ℝ) < 2 * π)]
   rw [h1]; linarith
 
-theorem aTilde_spec (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ x : ℝ, xsplit P c ≤ x → 1 ≤ aTilde P c x ∧ chiTilde P c (aTilde P c x) = x ∧
-      (Nsplit P c : ℝ) ≤ aTilde P c x := by
-  obtain ⟨C0, c1s, hc1s, hs⟩ := chiTilde_scaleHyp P hν
+/-- Inverse of `chiTildeOf D P c` on `[1, ∞)` over any `D : OuterStrip.OuterTipDatum`. -/
+noncomputable def aTildeOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (c x : ℝ) : ℝ :=
+  sInf {b : ℝ | 1 ≤ b ∧ x ≤ UpperE1.chiTildeOf D P c b}
+
+lemma aTildeOf_virasoro (P : CutoffParams) {c : ℝ} (hc : 0 < c) (x : ℝ) :
+    aTildeOf OuterStrip.virasoroOuterTipDatum P c x = aTilde P c x := by
+  unfold aTildeOf aTilde
+  simp only [chiTildeOf_virasoro_pos P hc]
+
+theorem aTildeOf_spec (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ x : ℝ, UpperE1.xsplitOf D P c ≤ x → 1 ≤ aTildeOf D P c x ∧ UpperE1.chiTildeOf D P c (aTildeOf D P c x) = x ∧
+      (Nsplit P c : ℝ) ≤ aTildeOf D P c x := by
+  obtain ⟨C0, c1s, hc1s, hs⟩ := chiTildeOf_scaleHyp D P hν
   have hν0 := P.ν0_pos
   refine ⟨max c1s (1 / P.ν0), le_trans hc1s (le_max_left _ _), fun c hc x hx => ?_⟩
   simp only [max_le_iff] at hc
@@ -50,29 +59,40 @@ theorem aTilde_spec (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : �
   have hsh := hs c hcs
   have hmono := s_strictMono hsh
   have hcont := s_contOn hsh
-  have htend : Tendsto (chiTilde P c) atTop atTop := by
-    refine (chiSh_tendsto_atTop (P := P) hc0).congr' ?_
+  have htend : Tendsto (UpperE1.chiTildeOf D P c) atTop atTop := by
+    refine (chiShOf_tendsto_atTop (D := D.toOuterStripDatum) (P := P) hc0).congr' ?_
     filter_upwards [eventually_gt_atTop (2 * (Nsplit P c : ℝ))] with a ha
-    unfold chiTilde
+    unfold UpperE1.chiTildeOf
     rw [if_neg (not_le.2 ha)]
   obtain ⟨A, hA⟩ := (htend.eventually_ge_atTop x).and (eventually_ge_atTop (1 : ℝ)) |>.exists
-  have hxN : chiTilde P c (Nsplit P c : ℝ) ≤ x := hx
-  have h1N : chiTilde P c 1 ≤ x := le_trans (hmono.monotoneOn (mem_Ici.2 le_rfl) (mem_Ici.2 hN1r) hN1r) hxN
+  have hxN : UpperE1.chiTildeOf D P c (Nsplit P c : ℝ) ≤ x := hx
+  have h1N : UpperE1.chiTildeOf D P c 1 ≤ x := le_trans (hmono.monotoneOn (mem_Ici.2 le_rfl) (mem_Ici.2 hN1r) hN1r) hxN
   obtain ⟨a, haI, hax⟩ := intermediate_value_Icc hA.2 (hcont.mono (Icc_subset_Ici_self))
     ⟨h1N, hA.1⟩
-  have hS : sInf {b : ℝ | 1 ≤ b ∧ x ≤ chiTilde P c b} = a := by
+  have hS : sInf {b : ℝ | 1 ≤ b ∧ x ≤ UpperE1.chiTildeOf D P c b} = a := by
     apply le_antisymm
     · exact csInf_le ⟨1, fun b hb => hb.1⟩ ⟨haI.1, hax.ge⟩
     · refine le_csInf ⟨a, haI.1, hax.ge⟩ (fun b hb => ?_)
       by_contra hlt
       have := hmono (mem_Ici.2 hb.1) (mem_Ici.2 haI.1) (not_le.1 hlt)
       linarith [hb.2]
-  have hdef : aTilde P c x = a := hS
+  have hdef : aTildeOf D P c x = a := hS
   refine ⟨by rw [hdef]; exact haI.1, by rw [hdef]; exact hax, ?_⟩
   rw [hdef]
   by_contra hlt
   have := hmono (mem_Ici.2 haI.1) (mem_Ici.2 hN1r) (not_le.1 hlt)
   linarith
+
+theorem aTilde_spec (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ x : ℝ, xsplit P c ≤ x → 1 ≤ aTilde P c x ∧ chiTilde P c (aTilde P c x) = x ∧
+      (Nsplit P c : ℝ) ≤ aTilde P c x := by
+  obtain ⟨c1, hc1, h⟩ := aTildeOf_spec OuterStrip.virasoroOuterTipDatum P hν
+  refine ⟨c1, hc1, fun c hc x hx => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hx' : UpperE1.xsplitOf OuterStrip.virasoroOuterTipDatum P c ≤ x := by
+    rwa [xsplitOf_virasoro_pos P hc0]
+  have h1 := h c hc x hx'
+  rwa [aTildeOf_virasoro P hc0, chiTildeOf_virasoro_pos P hc0] at h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.cos_frac_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

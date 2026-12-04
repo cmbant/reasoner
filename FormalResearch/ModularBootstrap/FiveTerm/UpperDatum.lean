@@ -108,6 +108,16 @@ structure UpperDatum extends OuterTipDatum where
   hgout_coupling : ∀ y ∈ Ioo (0 : ℝ) 1,
     Gout (Complex.I * (y : ℂ)) * Mixtures.KedgeW prob.w y =
       Gout (starRingEnd ℂ (wPt y)) * wPt y * ((2 * y ^ 2 / (1 + y ^ 2) : ℝ) : ℂ)
+  /-- Continuity of the slit modulus `W_slit` on `(0, 1)` (consumed by E6 node closure). -/
+  hWslit_cont : ContinuousOn Wslit (Ioo (0 : ℝ) 1)
+  /-- Global slit modulus lower bound `(1 - y²) W_slit(y) ≥ c_W > 0` on `(0, 1)`
+  (`ctu:moduli`, consumed by E6 amplitude decay `combAmpOf_decay`). -/
+  hWslit_lower : ∃ cW : ℝ, 0 < cW ∧ ∀ y ∈ Ioo (0 : ℝ) 1, cW ≤ (1 - y ^ 2) * Wslit y
+  /-- Real-axis modulus identity `‖ℰ_δ(x)‖ e^{Re ΔΦ_δ(x)} = ‖F_δ(i y(x))‖` for `x ≥ ξ_*`
+  (`cts:smooth-env` (2), `ctu:strip`, consumed by E6 potential identification). -/
+  hEeExt_modulus : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 4 → ∀ {x : ℝ}, xiStar ≤ x →
+    ‖EeExt δ (x : ℂ)‖ * Real.exp (toOuterStripDatum.DeltaPhi δ (x : ℂ)).re =
+      ‖fDelta Gout δ (Complex.I * (yOfX x : ℂ))‖
 
 /-! ### 2. Parametrised E1 height objects over `UpperDatum` -/
 
@@ -251,6 +261,82 @@ theorem combAmpOf_mul_Rdel (D : UpperDatum) {δ x : ℝ} (hδ0 : 0 < δ) (hδ1 :
   have h1 : (0 : ℝ) < 1 + y ^ 2 := by positivity
   field_simp
   ring
+
+/-- Positivity of `combAmpOf D.toOuterStripDatum δ x` for `0 < δ < 1` and `x > ξ_*`. -/
+theorem combAmpOf_pos (D : UpperDatum) {δ x : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (hx : xiStar < x) :
+    0 < combAmpOf D.toOuterStripDatum δ x := by
+  have hy := OuterStrip.yOfX_mem hx
+  have hW : 0 < D.Wslit (yOfX x) := D.hWslit_pos _ hy
+  have hT : (TXi x) ^ (-(3 / 2) : ℝ) = 1 / yOfX x ^ 3 := by
+    rw [TXi_eq hx, ← Real.rpow_natCast (yOfX x) 2, ← Real.rpow_mul hy.1.le]; norm_num
+  have hGn : ‖D.Gout (Complex.I * (yOfX x : ℂ))‖ = D.Wslit (yOfX x) := by
+    rw [D.gout_polar _ hy, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hW, Complex.norm_exp]; simp
+  have hfs : ‖fStar D.Gout (Complex.I * (yOfX x : ℂ))‖ = (1 - yOfX x ^ 2) / D.Wslit (yOfX x) := by
+    unfold fStar; rw [norm_div, hGn]; congr 1
+    rw [show (1 : ℂ) + (Complex.I * (yOfX x : ℂ)) ^ 2 = ((1 - yOfX x ^ 2 : ℝ) : ℂ) by
+        push_cast; rw [mul_pow, Complex.I_sq]; ring,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by nlinarith [hy.1, hy.2])]
+  have hm : 0 < ‖mEps δ (Complex.I * (yOfX x : ℂ))‖ := by
+    have := one_le_norm_mEps_slit hy.1 hy.2 hδ0 hδ1; linarith
+  have h1y : 0 < 1 - yOfX x ^ 2 := by nlinarith [hy.1, hy.2]
+  have hy0 : 0 < yOfX x := hy.1
+  unfold combAmpOf fDelta
+  rw [norm_mul, hfs, hT]
+  positivity
+
+/-- Continuity of `xOf` on `(0, 1)`. -/
+lemma continuousOn_xOf_Ioo : ContinuousOn xOf (Ioo (0 : ℝ) 1) := by
+  have hu : ContinuousOn uSlit (Ioo (0 : ℝ) 1) := by
+    unfold uSlit
+    refine ContinuousOn.div (by fun_prop) (by fun_prop) fun y hy => ?_
+    have h1 : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+    positivity
+  unfold xOf
+  exact (Real.continuous_arsinh.comp_continuousOn (Real.continuous_sqrt.comp_continuousOn hu)).div_const _
+
+/-- Continuity of the Virasoro slit modulus `Wslit` on `(0, 1)`. -/
+lemma virasoro_Wslit_cont : ContinuousOn Wslit (Ioo (0 : ℝ) 1) := by
+  have hx := continuousOn_xOf_Ioo
+  unfold Wslit
+  refine ContinuousOn.div ?_ ?_ fun y hy => ?_
+  · refine (Real.continuous_sqrt.comp_continuousOn (hx.div_const _)).mul ?_
+    exact ((continuousOn_const.sub (Real.continuous_exp.comp_continuousOn
+      ((continuousOn_const.mul hx).neg))).div_const _).pow 2
+  · exact (continuousOn_const.sub (continuousOn_pow 2)).mul
+      (Real.continuous_sqrt.comp_continuousOn (by fun_prop))
+  · have h1 : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+    have h2 : 0 < √(1 + 6 * y ^ 2 + y ^ 4) := Real.sqrt_pos.mpr (by positivity)
+    positivity
+
+/-- Global lower bound `(1 - y²) Wslit y ≥ 1 / 3` on `y ∈ (0, 1)`. -/
+lemma virasoro_Wslit_lower : ∃ cW : ℝ, 0 < cW ∧ ∀ y ∈ Ioo (0 : ℝ) 1, cW ≤ (1 - y ^ 2) * Wslit y := by
+  refine ⟨1 / 3, by norm_num, fun y hy => ?_⟩
+  have h1y : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+  have hR0 : 0 < √(1 + 6 * y ^ 2 + y ^ 4) := Real.sqrt_pos.mpr (by positivity)
+  have hR3 : √(1 + 6 * y ^ 2 + y ^ 4) ≤ 3 := by
+    rw [show (3 : ℝ) = √9 by norm_num]
+    have hy2 : y ^ 2 ≤ 1 := by nlinarith [hy.1, hy.2]
+    exact Real.sqrt_le_sqrt (by nlinarith [hy2, sq_nonneg y, sq_nonneg (y ^ 2)])
+  have hxge : xiStar ≤ xOf y := by
+    rw [← tanh_slitTau hy, xOf_tanh]; exact xiStar_le_xT (slitTau y)
+  have hξ := xiStar_pos
+  have hpi := Real.pi_pos
+  have h1 : 1 ≤ √(xOf y / xiStar) := by
+    rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt ((one_le_div hξ).mpr hxge)
+  have hd : 0 < 1 - Real.exp (-(4 * π * xiStar)) := by
+    have : Real.exp (-(4 * π * xiStar)) < 1 := Real.exp_lt_one_iff.mpr (by nlinarith)
+    linarith
+  have h2 : 1 ≤ ((1 - Real.exp (-(4 * π * xOf y))) / (1 - Real.exp (-(4 * π * xiStar)))) ^ 2 := by
+    refine one_le_pow₀ ?_
+    rw [one_le_div hd]
+    have : Real.exp (-(4 * π * xOf y)) ≤ Real.exp (-(4 * π * xiStar)) :=
+      Real.exp_le_exp.mpr (by nlinarith)
+    linarith
+  have hnum : 1 ≤ √(xOf y / xiStar) * ((1 - Real.exp (-(4 * π * xOf y))) / (1 - Real.exp (-(4 * π * xiStar)))) ^ 2 :=
+    by nlinarith
+  unfold Wslit
+  rw [mul_div_assoc', mul_div_mul_left _ _ h1y.ne', div_le_div_iff₀ (by norm_num) hR0]
+  linarith
 
 /-! ### 4. Virasoro `UpperDatum` instance (bottom-up, no import cycle) -/
 
@@ -517,6 +603,9 @@ noncomputable def virasoroUpperDatum : UpperDatum where
     change Gout (Complex.I * _) * Mixtures.KedgeW 1 _ = _
     simp only [Mixtures.KedgeW, Nat.sub_self, pow_zero, mul_one]
     exact gout_coupling hy
+  hWslit_cont := virasoro_Wslit_cont
+  hWslit_lower := virasoro_Wslit_lower
+  hEeExt_modulus := fun {_} hδ0 hδ4 {_} hx => EeExt_modulus_identity hδ0 hδ4 hx
 
 /-! ### 5. Virasoro bridge lemmas -/
 

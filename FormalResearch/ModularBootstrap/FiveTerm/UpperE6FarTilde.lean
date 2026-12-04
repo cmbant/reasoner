@@ -20,10 +20,17 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 open UpperDesign UpperE1 OuterStrip FormalResearch.ModularBootstrap.Upper.Comb
 
+theorem tailHyp_chiTildeOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ B c1 : ℝ, 0 ≤ B ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    TailHyp (chiTildeOf D P c) (deriv (chiTildeOf D P c)) B := by
+  obtain ⟨Cx, c1, hCx, hc1, h⟩ := tilde_log_derivOf D P hν
+  exact ⟨Cx, c1, hCx, hc1, fun c hc => ⟨fun a ha => (h c hc a ha).1, fun a ha => (h c hc a ha).2⟩⟩
+
 theorem tailHyp_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ B c1 : ℝ, 0 ≤ B ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     TailHyp (chiTilde P c) (deriv (chiTilde P c)) B := by
-  obtain ⟨Cx, c1, hCx, hc1, h⟩ := tilde_log_deriv P hν
-  exact ⟨Cx, c1, hCx, hc1, fun c hc => ⟨fun a ha => (h c hc a ha).1, fun a ha => (h c hc a ha).2⟩⟩
+  obtain ⟨B, c1, hB, hc1, h⟩ := tailHyp_chiTildeOf virasoroOuterTipDatum P hν
+  refine ⟨B, c1, hB, hc1, fun c hc => ?_⟩
+  have hfun := chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  simpa only [hfun] using h c hc
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.tailHyp_chiTilde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

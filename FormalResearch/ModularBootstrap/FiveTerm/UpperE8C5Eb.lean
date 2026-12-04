@@ -22,6 +22,50 @@ open UpperDesign UpperE1 UpperE6 FormalResearch.Special FormalResearch.ModularBo
 open FormalResearch.ModularBootstrap.Upper.Ramped
 
 /-- **Lower size of the taper**: `ε(a) = λ a^{2/3} ≤ K (χ̃_a - ξ_*)`. -/
+theorem chiTildeOf_eps_lower (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : ℝ, 1 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 1 ≤ a → a ≤ kTip / 4 * c → epsA c a ≤ K * (chiTildeOf D P c a - xiStar) := by
+  obtain ⟨B, Kw, hB, hKw, c1T, hc1T, hT⟩ := tilde_derivsOf D P hν
+  obtain ⟨c1R, hc1R, hR⟩ := S_rangeOf D P
+  obtain ⟨Kr, hKr, c1r, hc1r, hrl⟩ := rtildeOf_lower D P
+  obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiShOf_sizes D.toOuterStripDatum P
+  have hk := kTip_pos
+  have hν0 := P.ν0_pos
+  refine ⟨max Kr K, max (max (max c1T c1R) (max c1r c1x)) (2 / P.ν0), le_trans hKr (le_max_left _ _),
+    le_trans hc1T (le_trans (le_max_left _ _) ((le_max_left _ _).trans (le_max_left _ _))), fun c hc a ha hac => ?_⟩
+  simp only [max_le_iff] at hc
+  obtain ⟨⟨⟨hcT, hcR⟩, hcr, hcx⟩, hcN⟩ := hc
+  have hc0 : 0 < c := by linarith [hc1T]
+  have hNge := nsplit_ge P hcN
+  have hNle : (Nsplit P c : ℝ) ≤ P.ν0 * c := Nat.floor_le (by positivity)
+  set N : ℝ := (Nsplit P c : ℝ) with hN
+  have h2N : 2 * N ≤ kTip / 5 * c := by nlinarith only [hNle, hν, hc0]
+  have hep : 0 ≤ epsA c a := by
+    unfold epsA
+    have : 0 ≤ lam c := by unfold lam lambdaComb; positivity
+    positivity
+  by_cases h : a ≤ 2 * N
+  · obtain ⟨t1, t2, t3, -, -, hav⟩ := hT c hcT
+    obtain ⟨-, hhi, hτ, -⟩ := hav a ha h
+    have hxi : xiStar < chiTildeOf D P c a := by
+      obtain ⟨hlo, -⟩ := hav a ha h
+      have : 0 < Kw / c := by positivity
+      linarith
+    have hS := (hR c hcR a ha (by nlinarith only [h, h2N, hk, hc0])).2.2.1
+    have hε : epsA c a ≤ Kr * (chiTildeOf D P c a - xiStar) := by
+      refine hrl c hcr a _ ha hxi hhi ?_
+      rw [hτ]; exact hS
+    exact hε.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith))
+  · have h2 := not_le.mp h
+    have hca : chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := by
+      unfold chiTildeOf; rw [if_neg (not_le.mpr h2)]
+    obtain ⟨hlt, hlow, -⟩ := hsz c hcx a ha hac
+    rw [hca]
+    have : epsA c a ≤ K * (chiShOf D.toOuterStripDatum P c a - xiStar) := by
+      have := mul_le_mul_of_nonneg_left hlow (by linarith : 0 ≤ K)
+      rwa [← mul_assoc, mul_inv_cancel₀ (by linarith), one_mul] at this
+    exact this.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith))
+
+/-- **Lower size of the taper**: `ε(a) = λ a^{2/3} ≤ K (χ̃_a - ξ_*)`. -/
 theorem chiTilde_eps_lower (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 : ℝ, 1 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ a : ℝ, 1 ≤ a → a ≤ kTip / 4 * c → epsA c a ≤ K * (chiTilde P c a - xiStar) := by
   obtain ⟨B, Kw, hB, hKw, c1T, hc1T, hT⟩ := tilde_derivs P hν

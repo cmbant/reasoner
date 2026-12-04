@@ -43,11 +43,11 @@ lemma lam_sq_le {c : ℝ} (hc : 1 ≤ c) : lam c ^ 2 ≤ kTip ^ (-(4 / 3) : ℝ)
   nlinarith only [h1, h2, h3]
 
 /-- **The first site is within `O(λ)` of the tip.** -/
-theorem chi1_close (P : CutoffParams) : ∃ Q c1 : ℝ, 0 ≤ Q ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
-    xiStar < chi1 P c d ∧ chi1 P c d - xiStar ≤ Q * lam c := by
-  obtain ⟨c1i, hc1i, hinv⟩ := tauHatInv_spec P
-  obtain ⟨Kw, c1w, hKw, hc1w, hlip⟩ := tauHat_lip_below P
-  obtain ⟨B, c1h, hB, hc1h, hchart⟩ := tauHat_tip_chart P
+theorem chi1Of_close (D : OuterTipDatum) (P : CutoffParams) : ∃ Q c1 : ℝ, 0 ≤ Q ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+    xiStar < chi1Of D P c d ∧ chi1Of D P c d - xiStar ≤ Q * lam c := by
+  obtain ⟨c1i, hc1i, hinv⟩ := tauHatInvOf_spec D P
+  obtain ⟨Kw, c1w, hKw, hc1w, hlip⟩ := tauHatOf_lip_below D P
+  obtain ⟨B, c1h, hB, hc1h, hchart⟩ := tauHatOf_tip_chart D P
   obtain ⟨c1l, hc1l, hlams⟩ := UpperE1.lam_le_of_large (ε := 1 / 2) (by norm_num)
   have hk := kTip_pos
   set kk : ℝ := kTip ^ (2 / 3 : ℝ) with hkk
@@ -73,15 +73,15 @@ theorem chi1_close (P : CutoffParams) : ∃ Q c1 : ℝ, 0 ≤ Q ∧ 1 ≤ c1 ∧
     rw [mul_div_assoc]; nlinarith
   obtain ⟨hlo, hhi, hτs⟩ := hinv c hci _ hs1 hs2
   have hC1 := c1K0_pos
-  set s := tauHatInv P c (lam c * (|airyZero 1| + d) / kappaComb) with hsdef
-  have hs : chi1 P c d = s := rfl
+  set s := tauHatInvOf D P c (lam c * (|airyZero 1| + d) / kappaComb) with hsdef
+  have hs : chi1Of D P c d = s := rfl
   rw [hs]
   have hlo' : xiStar < s := by
     have : 0 < lam c / (4 * (1 + c1K0)) := by positivity
     linarith
   refine ⟨hlo', ?_⟩
   have hinvc := lam_inv_le hc1
-  have hτsle : tauHat P c s ≤ lam c := by
+  have hτsle : tauHatOf D P c s ≤ lam c := by
     rw [hτs, mul_div_assoc]; nlinarith
   by_cases h : s ≤ xiStar + Kw / c
   · have : Kw / c ≤ Kw * kk * lam c := by
@@ -104,6 +104,13 @@ theorem chi1_close (P : CutoffParams) : ∃ Q c1 : ℝ, 0 ≤ Q ∧ 1 ≤ c1 ∧
     have hKc' : Kw / c ≤ Kw * kk * lam c := by
       rw [div_eq_mul_inv]; nlinarith only [hinvc, hKw]
     nlinarith only [hl, hb, hτlow, hτsle, hKc, hBc, hKc', hlam0, mul_pos (mul_pos hB hkk0) hlam0]
+
+/-- **The first site is within `O(λ)` of the tip** (Virasoro specialisation). -/
+theorem chi1_close (P : CutoffParams) : ∃ Q c1 : ℝ, 0 ≤ Q ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+    xiStar < chi1 P c d ∧ chi1 P c d - xiStar ≤ Q * lam c := by
+  obtain ⟨Q, c1, hQ, hc1, h⟩ := chi1Of_close virasoroOuterTipDatum P
+  refine ⟨Q, c1, hQ, hc1, fun c hc d hd => ?_⟩
+  simpa only [chi1Of_virasoro] using h c hc d hd
 
 /-- `∫_{3/2}^{n+1/2} F = ∑_{k=2}^n ∫_{k-1/2}^{k+1/2} F` for `F` continuous on `[1, b]`, `n + 1/2 ≤ b`. -/
 lemma integral_cells {F : ℝ → ℝ} {b : ℝ} (hF : ContinuousOn F (Icc 1 b)) :

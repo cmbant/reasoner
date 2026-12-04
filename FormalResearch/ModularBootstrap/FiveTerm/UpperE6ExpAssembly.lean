@@ -34,26 +34,26 @@ lemma lam_sq_le_inv {c : ℝ} (hc : 1 / kTip ≤ c) (hc0 : 0 < c) : lam c ^ 2 �
   exact rpow_le_inv_of_le h1 (by norm_num)
 
 set_option maxHeartbeats 1000000 in
-theorem exp_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
+theorem exp_assemblyOf (D : OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
     ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x → ∀ (a : ℝ) (n : ℕ),
-      (Nsplit P.toCutoffParams c : ℝ) ≤ n → chiTilde P.toCutoffParams c a = x → |a - n| ≤ 1 / 2 →
+    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xsplitOf D P.toCutoffParams c ≤ x → ∀ (a : ℝ) (n : ℕ),
+      (Nsplit P.toCutoffParams c : ℝ) ≤ n → chiTildeOf D P.toCutoffParams c a = x → |a - n| ≤ 1 / 2 →
       ∀ L ε : ℝ, 0 ≤ ε → ε ≤ 1 →
-        |L - (-(3 / 2) * realLogT x xiStar + epsTip c x + holeEuler P c x n)| ≤ ε →
+        |L - (-(3 / 2) * realLogT x xiStar + epsTip c x + holeEulerOf D P c x n)| ≤ ε →
         0 < Real.exp L ∧
         |Real.exp L / (2 * TXi x ^ (-(3 / 2) : ℝ) * (1 + epsTip c x)) -
             (1 + coshm1II P c x - Real.cos (2 * π * (a - ⌊a⌋)))| ≤ K * (Real.log c / c + ε) := by
-  obtain ⟨K1, hK1, hbr'⟩ := hole_bracket P0 hν
-  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_ge P0 hν
+  obtain ⟨K1, hK1, hbr'⟩ := hole_bracketOf D P0 hν
+  obtain ⟨rx, hrx, c1x, hc1x, hxs⟩ := xsplit_geOf D P0 hν
   obtain ⟨Q, hQ0, hQ⟩ := epsTip_le_lam hrx
   obtain ⟨cl, hcl1, hcl⟩ := lam_le_of_large (show 0 < 1 / (2 * Q) by positivity)
-  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_low P0 hν
+  obtain ⟨A, c1z, hA, hc1z, hsize⟩ := s1_size_lowOf D P0 hν
   obtain ⟨cA, hAc⟩ := Acoef_le_one
   have hk := kTip_pos
   refine ⟨30 * (Q ^ 2 / kTip) + K1 + 10, by positivity, fun P hP => ?_⟩
   subst hP
   obtain ⟨c1b, hc1b, hbr⟩ := hbr' P rfl
-  obtain ⟨c1p, hc1p, hpos⟩ := cmbW_pos P hν
+  obtain ⟨c1p, hc1p, hpos⟩ := cmbWOf_pos D P hν
   have hν0 : 0 < P.ν0 := P.toCutoffParams.ν0_pos
   have hKd := P.Kδ_pos
   have hCb1 := P.one_le_Cbuf
@@ -106,19 +106,19 @@ theorem exp_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : 
     linarith
   have hW := hpos c hcp (n : ℝ) hnn
   obtain ⟨hxj0, hxj1, -, -, -⟩ := hsize c hcz (n : ℝ) hnn
-  set s1n := deriv (chiTilde P0 c) (n : ℝ) with hs1n
+  set s1n := deriv (chiTildeOf D P0 c) (n : ℝ) with hs1n
   have hs1pos : 0 < s1n := by linarith
-  have hsq0 : 0 < Real.sqrt (cmbW P c n / s1n ^ 2) := Real.sqrt_pos.2 (by positivity)
-  have hch1 : 1 < Real.cosh (2 * π * Real.sqrt (cmbW P c n / s1n ^ 2)) :=
+  have hsq0 : 0 < Real.sqrt (cmbWOf D P c n / s1n ^ 2) := Real.sqrt_pos.2 (by positivity)
+  have hch1 : 1 < Real.cosh (2 * π * Real.sqrt (cmbWOf D P c n / s1n ^ 2)) :=
     Real.one_lt_cosh.2 (by positivity)
-  set Ba := Real.cosh (2 * π * Real.sqrt (cmbW P c n / s1n ^ 2)) -
-    Real.cos (2 * π * ((chiTilde P0 c n - x) / s1n)) with hBa
+  set Ba := Real.cosh (2 * π * Real.sqrt (cmbWOf D P c n / s1n ^ 2)) -
+    Real.cos (2 * π * ((chiTildeOf D P0 c n - x) / s1n)) with hBa
   have hBa0 : 0 < Ba := by
-    have := Real.cos_le_one (2 * π * ((chiTilde P0 c n - x) / s1n)); rw [hBa]; linarith
-  have hEul : Real.exp (holeEuler P c x n) = 2 * Ba := by
-    unfold holeEuler
+    have := Real.cos_le_one (2 * π * ((chiTildeOf D P0 c n - x) / s1n)); rw [hBa]; linarith
+  have hEul : Real.exp (holeEulerOf D P c x n) = 2 * Ba := by
+    unfold holeEulerOf
     rw [Real.exp_add, Real.exp_log two_pos, Real.exp_log hBa0]
-  set Lc := -(3 / 2) * realLogT x xiStar + eps + holeEuler P c x n with hLc
+  set Lc := -(3 / 2) * realLogT x xiStar + eps + holeEulerOf D P c x n with hLc
   have hLc' : Real.exp Lc = TXi x ^ (-(3 / 2) : ℝ) * Real.exp eps * (2 * Ba) := by
     rw [hLc, Real.exp_add, Real.exp_add, hTe, hEul]
   have hLeq : Real.exp L = Real.exp Lc * Real.exp (L - Lc) := by rw [← Real.exp_add]; congr 1; ring
@@ -172,6 +172,26 @@ theorem exp_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : 
   have e2 := abs_le.1 hBaBt
   have hq0 : 0 ≤ Q ^ 2 / kTip := div_nonneg (sq_nonneg _) hk.le
   refine abs_le.2 ⟨?_, ?_⟩ <;> nlinarith only [e1.1, e1.2, e2.1, e2.2, hKc, hsq, hq0, hT0, hε0, hK1]
+
+theorem exp_assembly (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ K : ℝ, 0 ≤ K ∧
+    ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xsplit P.toCutoffParams c ≤ x → ∀ (a : ℝ) (n : ℕ),
+      (Nsplit P.toCutoffParams c : ℝ) ≤ n → chiTilde P.toCutoffParams c a = x → |a - n| ≤ 1 / 2 →
+      ∀ L ε : ℝ, 0 ≤ ε → ε ≤ 1 →
+        |L - (-(3 / 2) * realLogT x xiStar + epsTip c x + holeEuler P c x n)| ≤ ε →
+        0 < Real.exp L ∧
+        |Real.exp L / (2 * TXi x ^ (-(3 / 2) : ℝ) * (1 + epsTip c x)) -
+            (1 + coshm1II P c x - Real.cos (2 * π * (a - ⌊a⌋)))| ≤ K * (Real.log c / c + ε) := by
+  obtain ⟨K, hK, h⟩ := exp_assemblyOf virasoroOuterTipDatum P0 hν
+  refine ⟨K, hK, fun P hP => ?_⟩
+  obtain ⟨c1, hc1, hc⟩ := h P hP
+  refine ⟨c1, hc1, fun c hcc x hx a n hnN hax han L ε hε0 hε1 hL => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hfun := chiTildeOf_virasoro_fun P.toCutoffParams hc0
+  have hx' : xsplitOf virasoroOuterTipDatum P.toCutoffParams c ≤ x := by rwa [xsplitOf_virasoro_pos P.toCutoffParams hc0]
+  have hL' : |L - (-(3 / 2) * realLogT x xiStar + epsTip c x + holeEulerOf virasoroOuterTipDatum P c x n)| ≤ ε := by
+    rwa [holeEulerOf_virasoro P hc0]
+  exact hc c hcc x hx' a n hnN (by simpa only [hfun] using hax) han L ε hε0 hε1 hL'
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.exp_assembly' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -125,6 +125,56 @@ lemma gw_Wslit_bdd (prob : FixedWeightProblem) :
           ((1 - y ^ 2) * √(1 + 6 * y ^ 2 + y ^ 4)) :=
         mul_le_mul_of_nonneg_left hD (by positivity)
 
+/-- Continuity of `WslitWA prob.w (nullAmp prob)` on `(0, 1)` (`ctu:moduli`). -/
+lemma gw_Wslit_cont (prob : FixedWeightProblem) :
+    ContinuousOn (WslitWA prob.w (nullAmp prob)) (Ioo (0 : ℝ) 1) := by
+  have hx := continuousOn_xOf_Ioo
+  have hnull : Continuous (nullAmp prob) := by
+    have heq : nullAmp prob = fun x => ∏ l : Fin prob.m, (1 - Real.exp (-4 * π * prob.μ l * x)) :=
+      funext (nullAmp_eq_prod prob)
+    rw [heq]
+    fun_prop
+  unfold WslitWA
+  refine ContinuousOn.div ?_ ?_ fun y hy => ?_
+  · refine (ContinuousOn.rpow_const (hx.div_const _) fun y hy => Or.inl ?_).mul
+        ((hnull.comp_continuousOn hx).div_const _)
+    exact (div_pos (xOf_pos hy) xiStar_pos).ne'
+  · exact (continuousOn_const.sub (continuousOn_pow 2)).mul
+      (Real.continuous_sqrt.comp_continuousOn (by fun_prop))
+  · have h1 : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+    have h2 : 0 < √(1 + 6 * y ^ 2 + y ^ 4) := Real.sqrt_pos.mpr (by positivity)
+    positivity
+
+/-- Global lower bound `(1 - y²) WslitWA prob.w (nullAmp prob) y ≥ c_W > 0` on `(0, 1)` (`ctu:moduli`). -/
+lemma gw_Wslit_lower (prob : FixedWeightProblem) :
+    ∃ cW : ℝ, 0 < cW ∧ ∀ y ∈ Ioo (0 : ℝ) 1, cW ≤ (1 - y ^ 2) * WslitWA prob.w (nullAmp prob) y := by
+  obtain ⟨lo, hlo, hAlo⟩ := (jetAmplitude_nullAmp prob).lower
+  have hAξ : 0 < nullAmp prob xiStar := lt_of_lt_of_le hlo (hAlo xiStar le_rfl)
+  have hξ := xiStar_pos
+  have hw_exp : 0 ≤ (prob.w : ℝ) - 1 / 2 := by
+    have : (1 : ℝ) ≤ (prob.w : ℝ) := by exact_mod_cast prob.hw
+    linarith
+  refine ⟨(lo / nullAmp prob xiStar) / 3, by positivity, fun y hy => ?_⟩
+  have h1y : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+  have hR0 : 0 < √(1 + 6 * y ^ 2 + y ^ 4) := Real.sqrt_pos.mpr (by positivity)
+  have hR3 : √(1 + 6 * y ^ 2 + y ^ 4) ≤ 3 := by
+    rw [show (3 : ℝ) = √9 by norm_num]
+    have hy2 : y ^ 2 ≤ 1 := by nlinarith [hy.1, hy.2]
+    exact Real.sqrt_le_sqrt (by nlinarith [hy2, sq_nonneg y, sq_nonneg (y ^ 2)])
+  have hxge : xiStar ≤ xOf y := xiStar_le_xOf hy
+  have hpow : 1 ≤ (xOf y / xiStar) ^ ((prob.w : ℝ) - 1 / 2) :=
+    Real.one_le_rpow ((one_le_div hξ).mpr hxge) hw_exp
+  have hA : lo / nullAmp prob xiStar ≤ nullAmp prob (xOf y) / nullAmp prob xiStar :=
+    div_le_div_of_nonneg_right (hAlo _ hxge) hAξ.le
+  have hnum : lo / nullAmp prob xiStar ≤
+      (xOf y / xiStar) ^ ((prob.w : ℝ) - 1 / 2) * (nullAmp prob (xOf y) / nullAmp prob xiStar) := by
+    have h0 : 0 ≤ lo / nullAmp prob xiStar := by positivity
+    nlinarith
+  unfold WslitWA
+  rw [mul_div_assoc', mul_div_mul_left _ _ h1y.ne', div_le_div_iff₀ (by norm_num) hR0]
+  have h0 : 0 ≤ lo / nullAmp prob xiStar := by positivity
+  nlinarith [mul_le_mul hnum hR3 hR0.le (h0.trans hnum)]
+
 /-! ### 2. General-weight limiting amplitude `gwB0` and secant `gwCsubUp` (`ctu:B0`, `ctu:Csub`) -/
 
 /-- General-weight limiting edge amplitude `B_0^{(w,Q)}(s; a)` (`ctu:B0`), with the `F(v)^{w-1}`
@@ -1061,6 +1111,131 @@ lemma gwAmpFix_edge_eq (prob : FixedWeightProblem) {y : ℝ} (hy : y ∈ Ioo (0 
   rw [hbdef, FiveTerm.ampFix_edge_eq hy hGv_ne, ← hbdef, ← hζdef, hGeq, Complex.exp_neg]
   field_simp [hGv_ne, hR4_ne, hex_ne]
 
+/-- Real-axis modulus identity for `gwEeExt prob` on `x ≥ ξ_*` (`ctu:strip`, `cts:smooth-env` (2)). -/
+lemma gwEeExt_modulus_identity (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4)
+    {x : ℝ} (hx : xiStar ≤ x) :
+    ‖gwEeExt prob δ (x : ℂ)‖ * Real.exp ((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re =
+      ‖fDelta (gwOuterStripDatum prob).Gout δ (Complex.I * (yOfX x : ℂ))‖ := by
+  have hO := goutWA_outerDatum_g1OutWA prob.w prob.hw (jetAmplitude_nullAmp prob)
+  have hcont := (fDelta_hAdm hO hδ0 (by linarith)).cont
+  -- Continuity of `gwEeExt prob δ` at `(x : ℂ)` via `Ee δ` on `{|Im b| < 1/2}` and `R_ext prob`
+  have hopen_s : IsOpen {b : ℂ | |b.im| < 1 / 2} :=
+    isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const
+  have hopen_r : IsOpen {b : ℂ | |b.im| < 5 / 8} :=
+    isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const
+  have hx_s : (x : ℂ) ∈ {b : ℂ | |b.im| < 1 / 2} := by simp
+  have hx_r : (x : ℂ) ∈ {b : ℂ | |b.im| < 5 / 8} := by simp
+  have hEe_cont : ContinuousAt (EeExt δ) (x : ℂ) := by
+    have h1 : ContinuousAt (Ee δ) (x : ℂ) :=
+      ((differentiableOn_Ee_symmStrip hδ0 hδ4).differentiableAt (hopen_s.mem_nhds hx_s)).continuousAt
+    refine h1.congr ?_
+    filter_upwards [hopen_s.mem_nhds hx_s] with b hb
+    show Ee δ b = EeExt δ b
+    simp only [EeExt, hb, ↓reduceIte]
+  have hR_cont : ContinuousAt (R_ext prob) (x : ℂ) :=
+    ((differentiableOn_R_ext prob).differentiableAt (hopen_r.mem_nhds hx_r)).continuousAt
+  have hgw_cont : ContinuousAt (fun b => ‖gwEeExt prob δ b‖) (x : ℂ) :=
+    (hEe_cont.mul hR_cont).norm
+  have hL_tend : Tendsto (fun b => ‖gwEeExt prob δ b‖) (𝓝[upperHalf] (x : ℂ))
+      (𝓝 ‖gwEeExt prob δ (x : ℂ)‖) :=
+    hgw_cont.tendsto.mono_left nhdsWithin_le_nhds
+  -- Upper-half-plane limit of `‖EstrippedOf (gwOuterStripDatum prob) δ b‖`
+  have hnebot : NeBot (𝓝[upperHalf] (x : ℂ)) := by
+    refine mem_closure_iff_nhdsWithin_neBot.mp (Metric.mem_closure_iff.mpr fun ε hε => ?_)
+    exact ⟨(x : ℂ) + ((ε / 2 : ℝ) : ℂ) * Complex.I, by simp [upperHalf]; positivity,
+      by rw [dist_eq_norm]; simp; rw [abs_of_pos hε]; exact half_lt_self hε⟩
+  have hev_eq : (fun b => ‖gwEeExt prob δ b‖) =ᶠ[𝓝[upperHalf] (x : ℂ)]
+      fun b => ‖fDelta (gwOuterStripDatum prob).Gout δ (zetaD b)‖ *
+        Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ b).re) := by
+    have hb_lt : ∀ᶠ b in 𝓝[upperHalf] (x : ℂ), b.im < 1 / 2 :=
+      nhdsWithin_le_nhds ((Complex.continuous_im.tendsto (x : ℂ)).eventually
+        (gt_mem_nhds (by simp : (x : ℂ).im < 1 / 2)))
+    filter_upwards [self_mem_nhdsWithin, hb_lt] with b hb0 hb1
+    rw [gwEeExt_eq_EstrippedOf prob hδ0 hδ4 hb0 hb1]
+    unfold EstrippedOf
+    rw [norm_mul, Complex.norm_exp, Complex.neg_re]
+  have hev_hd : ∀ᶠ b in 𝓝[upperHalf] (x : ℂ), zetaD b ∈ closure halfDisc \ singPts := by
+    have hb_lt : ∀ᶠ b in 𝓝[upperHalf] (x : ℂ), b.im < 1 / 2 :=
+      nhdsWithin_le_nhds ((Complex.continuous_im.tendsto (x : ℂ)).eventually
+        (gt_mem_nhds (by simp : (x : ℂ).im < 1 / 2)))
+    filter_upwards [self_mem_nhdsWithin, hb_lt] with b hb0 hb1
+    have hhd := zetaD_mem_halfDisc hb0 hb1
+    exact ⟨subset_closure hhd, not_mem_singPts_of_halfDisc hhd⟩
+  have hexp_tend : Tendsto (fun b => Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ b).re))
+      (𝓝[upperHalf] (x : ℂ)) (𝓝 (Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re))) :=
+    Real.continuous_exp.continuousAt.tendsto.comp
+      ((Complex.continuous_re.continuousAt.tendsto.comp
+        (tendsto_DeltaPhiOf_real (gwOuterStripDatum prob) hδ0 hδ4 x)).neg)
+  have hf_tend : Tendsto (fun b => ‖fDelta (gwOuterStripDatum prob).Gout δ (zetaD b)‖)
+      (𝓝[upperHalf] (x : ℂ)) (𝓝 ‖fDelta (gwOuterStripDatum prob).Gout δ (Complex.I * (yOfX x : ℂ))‖) := by
+    rcases eq_or_lt_of_le hx with rfl | hx_gt
+    · have h0 : (0 : ℂ) ∈ closure halfDisc \ singPts := by
+        refine ⟨mem_closure_halfDisc (by simp) (by simp), ?_⟩
+        rw [mem_singPts_iff]; norm_num [Complex.ext_iff]
+      have h1 := ((hcont _ h0).tendsto.comp
+        (tendsto_nhdsWithin_iff.mpr ⟨tendsto_zetaD_xiStar, hev_hd⟩)).norm
+      change Tendsto (fun b => ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (zetaD b)‖)
+        (𝓝[upperHalf] (xiStar : ℂ)) (𝓝 ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (Complex.I * (yOfX xiStar : ℂ))‖)
+      simpa [yOfX_xiStar] using h1
+    · have hy := yOfX_mem hx_gt
+      have hneg_mem : -Complex.I * (yOfX x : ℂ) ∈ closure halfDisc \ singPts := by
+        refine ⟨mem_closure_halfDisc (by simp [abs_of_pos hy.1]; exact hy.2.le) (by simp), ?_⟩
+        rw [mem_singPts_iff]; rintro (h | h | h)
+        · have := congrArg Complex.im h; simp at this; linarith [hy.1, hy.2]
+        · have := congrArg Complex.im h; simp at this; linarith [hy.1, hy.2]
+        · have := congrArg Complex.re h; simp at this
+      have hpos_mem : Complex.I * (yOfX x : ℂ) ∈ closure halfDisc \ singPts := by
+        refine ⟨mem_closure_halfDisc (by simp [abs_of_pos hy.1]; exact hy.2.le) (by simp), ?_⟩
+        rw [mem_singPts_iff]; rintro (h | h | h)
+        · have := congrArg Complex.im h; simp at this; linarith [hy.1, hy.2]
+        · have := congrArg Complex.im h; simp at this; linarith [hy.1, hy.2]
+        · have := congrArg Complex.re h; simp at this
+      have hnorm_conj : ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (-Complex.I * (yOfX x : ℂ))‖ =
+          ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (Complex.I * (yOfX x : ℂ))‖ := by
+        let γ : ℝ → ℂ := fun t => (t : ℂ) + Complex.I * (yOfX x : ℂ)
+        have hγ_tend : Tendsto γ (𝓝[>] (0 : ℝ)) (𝓝 (Complex.I * (yOfX x : ℂ))) := by
+          have hc : Continuous γ := by unfold γ; fun_prop
+          have h0 : γ 0 = Complex.I * (yOfX x : ℂ) := by simp [γ]
+          simpa [h0] using (hc.continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
+        have hγc_tend : Tendsto (fun t => starRingEnd ℂ (γ t)) (𝓝[>] (0 : ℝ))
+            (𝓝 (-Complex.I * (yOfX x : ℂ))) := by
+          have h1 := Complex.continuous_conj.continuousAt.tendsto.comp hγ_tend
+          have heq : starRingEnd ℂ (Complex.I * (yOfX x : ℂ)) = -Complex.I * (yOfX x : ℂ) := by simp
+          rw [← heq]; exact h1
+        have hγ_hd : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), γ t ∈ halfDisc := by
+          have hgap : 0 < Real.sqrt (1 - yOfX x ^ 2) := Real.sqrt_pos.mpr (by nlinarith [hy.1, hy.2])
+          filter_upwards [Ioo_mem_nhdsGT hgap] with t ht
+          refine ⟨?_, by simp [γ, ht.1]⟩
+          have ht2 : t ^ 2 < 1 - yOfX x ^ 2 := by
+            have hsq : Real.sqrt (1 - yOfX x ^ 2) ^ 2 = 1 - yOfX x ^ 2 := Real.sq_sqrt (by nlinarith [hy.1, hy.2])
+            nlinarith [ht.1, ht.2, hgap]
+          rw [Complex.norm_def, Real.sqrt_lt' one_pos, Complex.normSq_apply]
+          simp [γ]; linarith
+        have h1 : Tendsto (fun t => ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (γ t)‖)
+            (𝓝[>] (0 : ℝ)) (𝓝 ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (Complex.I * (yOfX x : ℂ))‖) :=
+          ((hcont _ hpos_mem).tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨hγ_tend,
+            hγ_hd.mono fun t ht => ⟨subset_closure ht, not_mem_singPts_of_halfDisc ht⟩⟩)).norm
+        have h2 : Tendsto (fun t => ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (starRingEnd ℂ (γ t))‖)
+            (𝓝[>] (0 : ℝ)) (𝓝 ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (-Complex.I * (yOfX x : ℂ))‖) :=
+          ((hcont _ hneg_mem).tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨hγc_tend,
+            hγ_hd.mono fun t ht => by
+              have htc : starRingEnd ℂ (γ t) ∈ halfDisc := ⟨by simpa using ht.1, by simpa using ht.2⟩
+              exact ⟨subset_closure htc, not_mem_singPts_of_halfDisc htc⟩⟩)).norm
+        have hev' : (fun t => ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (starRingEnd ℂ (γ t))‖) =ᶠ[𝓝[>] (0 : ℝ)]
+            fun t => ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (γ t)‖ :=
+          hγ_hd.mono fun t ht => by dsimp only; rw [fDelta_conj hO hδ0 (by linarith) ht, Complex.norm_conj]
+        exact tendsto_nhds_unique (h2.congr' hev') h1
+      change Tendsto (fun b => ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (zetaD b)‖)
+        (𝓝[upperHalf] (x : ℂ)) (𝓝 ‖fDelta (GoutWA prob.w (nullAmp prob)) δ (Complex.I * (yOfX x : ℂ))‖)
+      rw [← hnorm_conj]
+      exact ((hcont _ hneg_mem).tendsto.comp
+        (tendsto_nhdsWithin_iff.mpr ⟨tendsto_zetaD_slit hx_gt, hev_hd⟩)).norm
+  have hval : ‖gwEeExt prob δ (x : ℂ)‖ =
+      ‖fDelta (gwOuterStripDatum prob).Gout δ (Complex.I * (yOfX x : ℂ))‖ *
+        Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re) :=
+    tendsto_nhds_unique (hL_tend.congr' hev_eq) (hf_tend.mul hexp_tend)
+  rw [hval, mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+
 /-- General-weight `UpperDatum` for any `prob : FixedWeightProblem`, extending `gwOuterTipDatum prob`
 with positivity/tip-boundedness of `WslitWA`, `gwCsubUp prob`, the stripped envelope `gwEeExt prob`,
 and the smooth factor `gwAmpFix prob` (`ctu:B0`, `ctu:Csub`, `ctu:strip`, `ctu:smooth-env`,
@@ -1084,6 +1259,9 @@ noncomputable def gwUpperDatum (prob : FixedWeightProblem) : UpperDatum where
   hampFix_bound := gwAmpFix_bound prob
   hampFix_edge_eq := fun _ hy hG => gwAmpFix_edge_eq prob hy hG
   hgout_coupling := fun _ hy => goutWA_coupling prob.w (jetAmplitude_nullAmp prob) hy
+  hWslit_cont := gw_Wslit_cont prob
+  hWslit_lower := gw_Wslit_lower prob
+  hEeExt_modulus := fun {_} hδ0 hδ4 {_} hx => gwEeExt_modulus_identity prob hδ0 hδ4 hx
 
 lemma gwUpperDatum_prob (prob : FixedWeightProblem) :
     (gwUpperDatum prob).prob = prob := rfl

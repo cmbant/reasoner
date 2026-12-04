@@ -233,12 +233,12 @@ lemma S12_upper {t0 T1 : ℝ} (ht0 : 0 < t0) (hT1 : 0 ≤ T1) :
 
 /-- **The height comparison, upper half** (`S1h`): `cosh(2πη_k) - 1 - (cosh(2πη_II(χ̃_k)) - 1) ≤ C c⁻¹ log c`
 for `N_split < 2k`, `k ≤ N_split` (same hypotheses as `coshm1_ge_II`). -/
-theorem coshm1_le_II :
+theorem coshm1Of_le_II (D : UpperDatum) :
     ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
       2 * P.Cbuf + 8 ≤ P.CI → ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,
         Nsplit P.toCutoffParams c < 2 * k → k ≤ Nsplit P.toCutoffParams c →
-        coshm1 P c k - coshm1II P c (chiTilde P.toCutoffParams c k) ≤ C * (c ^ (-1 : ℝ) * Real.log c) := by
-  obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, hfacts⟩ := mid_facts
+        coshm1Of D P c k - coshm1II P c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c k) ≤ C * (c ^ (-1 : ℝ) * Real.log c) := by
+  obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, hfacts⟩ := mid_factsOf D
   have hkt := kTip_pos
   refine ⟨min (kTip / 10) (kTip * (rW / 8) ^ (3 / 2 : ℝ)), lt_min (by positivity) (by positivity),
     fun ν => 3 / (B3 * ((ν / 3) ^ (1 / 3 : ℝ)) ^ 2), fun P hνP hKP hCIP => ?_⟩
@@ -251,7 +251,7 @@ theorem coshm1_le_II :
       _ = rW / 8 := by rw [← Real.rpow_mul (by positivity)]; norm_num
   have hν2 : (P.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ 1 / 8 := by linarith only [hu, hrW1]
   have hsm : 4 * (P.ν0 / kTip) ^ (2 / 3 : ℝ) < rW := by linarith only [hu, hrW]
-  obtain ⟨U0, T0, E1, c1s, hU0, hT0, hE1, hc1s, hsite⟩ := site_inputs P.toCutoffParams hν hν2
+  obtain ⟨U0, T0, E1, c1s, hU0, hT0, hE1, hc1s, hsite⟩ := site_inputsOf D.toOuterTipDatum P.toCutoffParams hν hν2
   obtain ⟨c1a, hc1a, hf⟩ := hfacts P.toCutoffParams hν hsm
   have hν0 := P.ν0_pos
   have hK := P.Kδ_pos
@@ -308,7 +308,7 @@ theorem coshm1_le_II :
   have hδ0 := delta_pos P.toCutoffParams hc1'
   have hδ4 := delta_le_quarter P.toCutoffParams hc8
   obtain ⟨hR0, hR2, -⟩ := Rdel_facts hxi hδ0 hδ4
-  set x := chiTilde P.toCutoffParams c k with hxdef
+  set x := chiTildeOf D.toOuterTipDatum P.toCutoffParams c k with hxdef
   set R := Rdel (delta P.toCutoffParams c) x with hRdef
   set A : ℝ := 2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c (aOfX x) * |airyZero k| with hA
   set zk : ℝ := (k : ℝ) ^ (1 / 3 : ℝ) with hzk
@@ -369,7 +369,7 @@ theorem coshm1_le_II :
     rw [this]
     have h3 : Q * zc ^ 6 ≤ Q * zc := mul_le_mul_of_nonneg_left h2 hQ.le
     nlinarith only [h1, h3, hℓ3, pow_pos hzc0 3]
-  have hq' : |qSub P.toCutoffParams c x| ≤ Q * zc ^ 9 * R := by
+  have hq' : |qSubOf D P.toCutoffParams c x| ≤ Q * zc ^ 9 * R := by
     refine hq.trans ?_
     have h1 : g ^ 2 ≤ 1 := by nlinarith only [hg1, hg0]
     have h2 : Q * g ^ 2 * Real.exp (-A) ≤ Q * 1 * zc ^ 9 := by
@@ -432,14 +432,14 @@ theorem coshm1_le_II :
     have := Real.rpow_pos_of_pos hk0 (-(1 / 3) : ℝ)
     positivity
   -- assemble
-  have hcosh := coshm1_mid_eq P c k hn0 hkN
+  have hcosh := coshm1Of_mid_eq D P c k hn0 hkN
   rw [← hxdef] at hcosh
   rw [← hRdef, ← hA, ← hΘ] at hcosh
   unfold coshm1II
   rw [← hRdef, ← hεdef]
   rw [hcosh]
   have hfin := height_alg_up (R := R) (Υ := Upsilon c x k) (ε := ε) (η := 4 * (u * (T0 * zc ^ 3))) (Θ := Θ)
-    (q := qSub P.toCutoffParams c x) (CI := P.CI) (ℓ := ℓ) (θ' := Q * zc ^ 9) hR0.le (hR2.trans (by
+    (q := qSubOf D P.toCutoffParams c x) (CI := P.CI) (ℓ := ℓ) (θ' := Q * zc ^ 9) hR0.le (hR2.trans (by
       have : (√2 : ℝ) < 2 := by
         rw [Real.sqrt_lt' (by norm_num)]; norm_num
       exact this.le)) hCI0.le hℓ0.le hℓ1 hε0' hΥ hΥ0 hη0 hηℓ (by rw [hΘ]; linarith only [hex0]) hq' hθ' (by positivity) hS1 hS10 hS2 hA1 hA2
@@ -448,6 +448,38 @@ theorem coshm1_le_II :
     have := Real.rpow_pos_of_pos hc0 (-1 : ℝ)
     positivity
   linarith only [hfin, hcb]
+
+/-- **The height comparison, upper half** (Virasoro specialisation). -/
+theorem coshm1_le_II :
+    ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
+      2 * P.Cbuf + 8 ≤ P.CI → ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,
+        Nsplit P.toCutoffParams c < 2 * k → k ≤ Nsplit P.toCutoffParams c →
+        coshm1 P c k - coshm1II P c (chiTilde P.toCutoffParams c k) ≤ C * (c ^ (-1 : ℝ) * Real.log c) := by
+  obtain ⟨νs, hνs, Km, h⟩ := coshm1Of_le_II virasoroUpperDatum
+  refine ⟨min νs (kTip / 10), lt_min hνs (by have := kTip_pos; positivity), Km, fun P hν hK hCI => ?_⟩
+  obtain ⟨C, c1, hC, hc1, hc⟩ := h P (hν.trans (min_le_left _ _)) hK hCI
+  obtain ⟨c1m, hc1m, hm⟩ := mid_point P.toCutoffParams (hν.trans (min_le_right _ _))
+  refine ⟨C, max (max c1 c1m) (6 / P.ν0), hC, le_trans hc1 ((le_max_left _ _).trans (le_max_left _ _)),
+    fun c hcc k h2k hkN => ?_⟩
+  have hc1' : c1 ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans hcc
+  have hcm : c1m ≤ c := ((le_max_right _ _).trans (le_max_left _ _)).trans hcc
+  have hc6 : 6 / P.ν0 ≤ c := (le_max_right _ _).trans hcc
+  have hc0 : 0 < c := by linarith
+  have hk2 : 2 ≤ k := by
+    have hν0 := P.ν0_pos
+    have h3 : 6 ≤ P.ν0 * c := by rw [div_le_iff₀ hν0] at hc6; linarith
+    have h1 : P.ν0 * c < (Nsplit P.toCutoffParams c : ℝ) + 1 := Nat.lt_floor_add_one _
+    have h2 : ((Nsplit P.toCutoffParams c : ℕ) : ℝ) + 1 ≤ 2 * (k : ℝ) := by exact_mod_cast h2k
+    have : (2 : ℝ) ≤ k := by linarith
+    exact_mod_cast this
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
+  have hsh : xiStar ≤ chiSh P.toCutoffParams c (k : ℝ) :=
+    (chiSh_spec_half P.toCutoffParams hc0 (by linarith)).1.le
+  have hct : xiStar ≤ chiTilde P.toCutoffParams c (k : ℝ) := (hm c hcm k hk2 hkN).1.le
+  have h1 := hc c hc1' k h2k hkN
+  rw [virasoroUpperDatum_toOuterTipDatum, chiTildeOf_virasoro P.toCutoffParams c (k : ℝ) hsh,
+    coshm1Of_virasoro_mid P c hsh hct] at h1
+  exact h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.upsilon_upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

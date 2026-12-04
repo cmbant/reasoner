@@ -22,11 +22,11 @@ open FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 open UpperDesign UpperE1 UpperE2
 
-theorem mc_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ a : ℝ, (Nsplit P c : ℝ) ≤ a → |Mc P c (chiTilde P c a) - (a - 1 / 4)| ≤ C * c⁻¹ := by
-  obtain ⟨K0, hK0, c1z, hc1z, hsz⟩ := chiSh_sizes P
-  obtain ⟨Cz, hCz, c1t, hc1t, htap⟩ := taper_zeroth P hν
-  obtain ⟨c1c, hc1c, hcal⟩ := chiSh_calculus P
+theorem mc_chiTildeOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, (Nsplit P c : ℝ) ≤ a → |McOf D.toOuterStripDatum P c (chiTildeOf D P c a) - (a - 1 / 4)| ≤ C * c⁻¹ := by
+  obtain ⟨K0, hK0, c1z, hc1z, hsz⟩ := chiShOf_sizes D.toOuterStripDatum P
+  obtain ⟨Cz, hCz, c1t, hc1t, htap⟩ := taperOf_zeroth D P hν
+  obtain ⟨c1c, hc1c, hcal⟩ := chiShOf_calculus D.toOuterStripDatum P
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   set θ : ℝ := (P.ν0 / 2) ^ (1 / 3 : ℝ) with hθ
@@ -58,8 +58,8 @@ theorem mc_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : 
   have ha1 : 1 ≤ a := by linarith
   by_cases h2N : a ≤ 2 * (N : ℝ)
   swap
-  · have : chiTilde P c a = chiSh P c a := by unfold chiTilde; rw [if_neg h2N]
-    rw [this, (chiSh_spec P hc0 ha1).2.1, sub_self, abs_zero]
+  · have : chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := by unfold chiTildeOf; rw [if_neg h2N]
+    rw [this, (chiShOf_spec D.toOuterStripDatum P hc0 ha1).2.1, sub_self, abs_zero]
     positivity
   -- the shift
   have hν10 : P.ν0 * c ≤ kTip * c / 10 := by
@@ -98,7 +98,7 @@ theorem mc_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : 
   rw [e1, e2] at hD
   set C0 : ℝ := lam c * r / (2 * K0) with hC0
   have hC00 : 0 < C0 := by positivity
-  have hxj : ∀ t ∈ Icc (a - δ) (a + δ), C0 ≤ xj1 P c t ∧ HasDerivAt (chiSh P c) (xj1 P c t) t := by
+  have hxj : ∀ t ∈ Icc (a - δ) (a + δ), C0 ≤ xj1Of D.toOuterStripDatum P c t ∧ HasDerivAt (chiShOf D.toOuterStripDatum P c) (xj1Of D.toOuterStripDatum P c t) t := by
     intro t ht
     have ht1 : 1 ≤ t := by linarith [ht.1]
     have ht0 : 0 < t := by linarith
@@ -119,7 +119,7 @@ theorem mc_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : 
       have : (2 * a) ^ (-(1 / 3) : ℝ) = 2 ^ (-(1 / 3) : ℝ) * r := Real.mul_rpow (by norm_num) ha0.le
       nlinarith only [h2a, this, h2b, hr0]
     refine ⟨?_, ((hcal c hcc).1 t (by linarith)).1⟩
-    have h8 : t * (K0⁻¹ * (lam c * t ^ (-(1 / 3) : ℝ))) ≤ t * xj1 P c t := by
+    have h8 : t * (K0⁻¹ * (lam c * t ^ (-(1 / 3) : ℝ))) ≤ t * xj1Of D.toOuterStripDatum P c t := by
       calc t * (K0⁻¹ * (lam c * t ^ (-(1 / 3) : ℝ))) = K0⁻¹ * (lam c * (t * t ^ (-(1 / 3) : ℝ))) := by ring
         _ = K0⁻¹ * (lam c * t ^ (2 / 3 : ℝ)) := by rw [h23]
         _ ≤ _ := h7
@@ -128,9 +128,9 @@ theorem mc_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : 
       rw [hC0, show lam c * r / (2 * K0) = K0⁻¹ * (lam c * (r / 2)) by field_simp]
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2c hlam0.le) (by positivity)
     linarith
-  have hcontD : ContinuousOn (chiSh P c) (Icc (a - δ) (a + δ)) := fun t ht =>
+  have hcontD : ContinuousOn (chiShOf D.toOuterStripDatum P c) (Icc (a - δ) (a + δ)) := fun t ht =>
     (hxj t ht).2.continuousAt.continuousWithinAt
-  have hMVT := Convex.mul_sub_le_image_sub_of_le_deriv (convex_Icc (a - δ) (a + δ)) (f := chiSh P c) (C := C0)
+  have hMVT := Convex.mul_sub_le_image_sub_of_le_deriv (convex_Icc (a - δ) (a + δ)) (f := chiShOf D.toOuterStripDatum P c) (C := C0)
     hcontD (fun t ht => ((hxj t (interior_subset ht)).2).differentiableAt.differentiableWithinAt)
     (fun t ht => by rw [(hxj t (interior_subset ht)).2.deriv]; exact (hxj t (interior_subset ht)).1)
   have hup := hMVT a ⟨by linarith, by linarith⟩ (a + δ) ⟨by linarith, le_rfl⟩ (by linarith)
@@ -147,16 +147,25 @@ theorem mc_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : 
           mul_le_mul_of_nonneg_left h1 h3
       _ = C0 * δ := by rw [hC0, hδ, hCd]; field_simp
   have hDabs := abs_le.1 hD
-  have hmem : chiTilde P c a ∈ Icc (chiSh P c (a - δ)) (chiSh P c (a + δ)) := by
+  have hmem : chiTildeOf D P c a ∈ Icc (chiShOf D.toOuterStripDatum P c (a - δ)) (chiShOf D.toOuterStripDatum P c (a + δ)) := by
     have e8 : r * a⁻¹ = a⁻¹ * r := mul_comm _ _
     constructor <;> nlinarith only [hDabs.1, hDabs.2, hup, hdn, hDa, e8]
-  have hcontχ : ContinuousOn (chiSh P c) (Icc (a - δ) (a + δ)) := hcontD
+  have hcontχ : ContinuousOn (chiShOf D.toOuterStripDatum P c) (Icc (a - δ) (a + δ)) := hcontD
   obtain ⟨t, ht, hteq⟩ := intermediate_value_Icc (by linarith : a - δ ≤ a + δ) hcontχ hmem
   have ht1 : 1 ≤ t := by linarith [ht.1]
-  rw [← hteq, (chiSh_spec P hc0 ht1).2.1]
+  rw [← hteq, (chiShOf_spec D.toOuterStripDatum P hc0 ht1).2.1]
   have : δ = Cd * c⁻¹ := by rw [hδ, div_eq_mul_inv]
   rw [abs_le]
   constructor <;> linarith [ht.1, ht.2]
+
+theorem mc_chiTilde (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, (Nsplit P c : ℝ) ≤ a → |Mc P c (chiTilde P c a) - (a - 1 / 4)| ≤ C * c⁻¹ := by
+  obtain ⟨C, c1, hC, hc1, h⟩ := mc_chiTildeOf OuterStrip.virasoroOuterTipDatum P hν
+  refine ⟨C, c1, hC, hc1, fun c hc a ha => ?_⟩
+  have hfun := chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  have h1 := h c hc a ha
+  rw [hfun] at h1
+  exact h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.mc_chiTilde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

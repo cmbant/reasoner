@@ -135,7 +135,7 @@ theorem tauChartCont_eq_shifted_potential (P : UpperParams) {c : ℝ}
   have hIB := hI.mono_set (Ioi_subset_Ioi hY)
   have hsplit : thetaPot Q c x = (∫ y in Ioc xiStar Y, m y * realLogT x y) +
       ∫ y in Ioi Y, m y * realLogT x y := by
-    unfold thetaPot
+    rw [thetaPot_eq_integral]
     rw [← Ioc_union_Ioi_eq_Ioi hY, setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi hIA hIB]
   have hlog : (∫ y in Ioc xiStar Y, m y * L y) =
       (∫ y in Ioc xiStar Y, m y * realLogT x y) -

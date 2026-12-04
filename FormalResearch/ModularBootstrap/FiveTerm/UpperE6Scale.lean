@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TildeCh
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Real
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1TaperDeriv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Ray
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Ray3
@@ -171,20 +172,20 @@ lemma epsA_ge {ν c a : ℝ} (hν : 0 < ν) (hc : 0 < c) (ha : ν * c ≤ a) :
 
 
 /-- **The tail of the quantile curve** (`a > 2N_split`): for `X = χ^sh`, `|X_2| a ≤ 16 X_1` and `|X_3| a² ≤ C_j X_1`
-(`X_i` the `i`-th derivative, `xj1, xj2, xj3`). -/
-theorem xj_tail (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ, 0 ≤ Cj ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ a : ℝ, 2 * (Nsplit P c : ℝ) < a → |xj2 P c a| * a ≤ 16 * xj1 P c a ∧
-      |xj3 P c a| * a ^ 2 ≤ Cj * xj1 P c a := by
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_clauses P
-  obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiSh_sizes P
-  obtain ⟨c1j, hc1j, hcal⟩ := UpperE2.chiSh_calculus P
+(`X_i` the `i`-th derivative, `xj1Of D, xj2Of D, xj3Of D`). -/
+theorem xj_tailOf (D : OuterStripDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ, 0 ≤ Cj ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 2 * (Nsplit P c : ℝ) < a → |xj2Of D P c a| * a ≤ 16 * xj1Of D P c a ∧
+      |xj3Of D P c a| * a ^ 2 ≤ Cj * xj1Of D P c a := by
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_clausesOf D P
+  obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiShOf_sizes D P
+  obtain ⟨c1j, hc1j, hcal⟩ := UpperE2.chiShOf_calculus D P
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   have hK0 : 0 < K := by linarith
   set r0 : ℝ := K⁻¹ * min 1 ((P.ν0 / kTip) ^ 2) with hr0
   have hr00 : 0 < r0 := mul_pos (inv_pos.mpr hK0) (lt_min one_pos (by positivity))
-  obtain ⟨C7, hC7, c17, hc17, hr7⟩ := ray_bounds P hr00
-  obtain ⟨C8, hC8, c18, hc18, hr8⟩ := ray_third P hr00
+  obtain ⟨C7, hC7, c17, hc17, hr7⟩ := ray_boundsOf D P hr00
+  obtain ⟨C8, hC8, c18, hc18, hr8⟩ := ray_thirdOf D P hr00
   have hC80 : 0 ≤ C8 := by linarith
   refine ⟨768 + 256 * C8 * C7 ^ 5, max (max (max c1q c1x) (max c1j c17)) (max c18 (2 / P.ν0)), by positivity,
     le_trans hc1q (le_trans ((le_max_left _ _).trans (le_max_left _ _)) (le_max_left _ _)), fun c hc => ?_⟩
@@ -200,9 +201,9 @@ theorem xj_tail (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ
   intro a ha
   have ha1 : 1 ≤ a := by linarith
   have ha0 : 0 < a := by linarith
-  have hxr : xiStar + r0 ≤ chiSh P c a := by
-    have hmono := (UpperE2.chiSh_strictMonoOn (fun a' ha' => (hjet a' ha').1) hpos).monotoneOn
-    have h1 : chiSh P c (2 * N) ≤ chiSh P c a :=
+  have hxr : xiStar + r0 ≤ chiShOf D P c a := by
+    have hmono := (UpperE2.chiShOf_strictMonoOn (fun a' ha' => (hjet a' ha').1) hpos).monotoneOn
+    have h1 : chiShOf D P c (2 * N) ≤ chiShOf D P c a :=
       hmono (show (2 * N) ∈ Ici (1 : ℝ) from by simp only [mem_Ici]; linarith)
         (show a ∈ Ici (1 : ℝ) from ha1) ha.le
     have h4N : 2 * N ≤ kTip / 4 * c := by nlinarith only [h2N, hk, hc0]
@@ -211,11 +212,11 @@ theorem xj_tail (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ
       mul_le_mul_of_nonneg_left (epsA_ge hν0 hc0 (by linarith [hNge.2])) (inv_pos.mpr hK0).le
     linarith
   obtain ⟨-, -, -, -, h5, h6⟩ := hq c hcq a ha1
-  obtain ⟨hm1l, hm1u, -⟩ := hr7 c hc7 (chiSh P c a) hxr
-  obtain ⟨-, hm3⟩ := hr8 c hc8 (chiSh P c a) hxr
+  obtain ⟨hm1l, hm1u, -⟩ := hr7 c hc7 (chiShOf D P c a) hxr
+  obtain ⟨-, hm3⟩ := hr8 c hc8 (chiShOf D P c a) hxr
   have hxi := xiStar_pos
-  set x := chiSh P c a with hx
-  set m1 := deriv (Mc P c) x with hm1
+  set x := chiShOf D P c a with hx
+  set m1 := deriv (McOf D P c) x with hm1
   have hy : 0 < 1 + x := by linarith
   have hm1pos : 0 < m1 :=
     lt_of_lt_of_le (mul_pos (inv_pos.mpr (by linarith)) (mul_pos hc0 hy)) hm1l
@@ -228,15 +229,21 @@ theorem xj_tail (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ
   have := tail_alg hC7 hC80 ha0 hc0 hy hm1l h6 h5' hm3
   exact this
 
+/-- **The tail of the quantile curve** (Virasoro specialisation). -/
+theorem xj_tail (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ Cj c1 : ℝ, 0 ≤ Cj ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 2 * (Nsplit P c : ℝ) < a → |xj2 P c a| * a ≤ 16 * xj1 P c a ∧
+      |xj3 P c a| * a ^ 2 ≤ Cj * xj1 P c a :=
+  xj_tailOf virasoroOuterStripDatum P hν
+
 /-- **`ScaleHyp` for the taper** (see the module docstring). -/
-theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C0 c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ScaleHyp (chiTilde P c) (deriv (chiTilde P c)) (deriv (deriv (chiTilde P c)))
-      (deriv (deriv (deriv (chiTilde P c)))) C0 := by
-  obtain ⟨Cd, hCd, c1d, hc1d, hd⟩ := taper_deriv P hν
-  obtain ⟨c1t, hc1t, htc⟩ := tilde_ch P
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_clauses P
-  obtain ⟨c1j, hc1j, hcal⟩ := UpperE2.chiSh_calculus P
-  obtain ⟨Cj, c1w, hCj, hc1w, hw⟩ := xj_tail P hν
+theorem chiTildeOf_scaleHyp (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C0 c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ScaleHyp (chiTildeOf D P c) (deriv (chiTildeOf D P c)) (deriv (deriv (chiTildeOf D P c)))
+      (deriv (deriv (deriv (chiTildeOf D P c)))) C0 := by
+  obtain ⟨Cd, hCd, c1d, hc1d, hd⟩ := taper_derivOf D P hν
+  obtain ⟨c1t, hc1t, htc⟩ := tilde_chOf D P
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_clausesOf D.toOuterStripDatum P
+  obtain ⟨c1j, hc1j, hcal⟩ := UpperE2.chiShOf_calculus D.toOuterStripDatum P
+  obtain ⟨Cj, c1w, hCj, hc1w, hw⟩ := xj_tailOf D.toOuterStripDatum P hν
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   set C0 : ℝ := Cd + 16 + Cj with hC0
@@ -249,44 +256,44 @@ theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C
   obtain ⟨hjet, hpos⟩ := hcal c hcj
   have hNge := nsplit_ge P hcN
   have hNle : (Nsplit P c : ℝ) ≤ P.ν0 * c := Nat.floor_le (by positivity)
-  have heq : ∀ a : ℝ, 2 * (Nsplit P c : ℝ) < a → chiTilde P c a = chiSh P c a := fun a ha => by
-    unfold chiTilde; rw [if_neg (not_le.mpr ha)]
+  have heq : ∀ a : ℝ, 2 * (Nsplit P c : ℝ) < a → chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := fun a ha => by
+    unfold chiTildeOf; rw [if_neg (not_le.mpr ha)]
   set N : ℝ := (Nsplit P c : ℝ) with hN
   have hN1 := hNge.1
   have h2N : 2 * N ≤ kTip / 5 * c := by nlinarith only [hNle, hν, hc0]
   -- the region `a > 2N`: `χ̃ = χ^sh`
-  have hCh2 : ∀ a ∈ Ioi (2 * N), Ch (chiTilde P c) (xj1 P c) (xj2 P c) (xj3 P c) a := by
+  have hCh2 : ∀ a ∈ Ioi (2 * N), Ch (chiTildeOf D P c) (xj1Of D.toOuterStripDatum P c) (xj2Of D.toOuterStripDatum P c) (xj3Of D.toOuterStripDatum P c) a := by
     intro a ha
-    have hev : chiTilde P c =ᶠ[𝓝 a] chiSh P c := by
+    have hev : chiTildeOf D P c =ᶠ[𝓝 a] chiShOf D.toOuterStripDatum P c := by
       filter_upwards [Ioi_mem_nhds ha] with x hx using heq x hx
     have ha34 : 3 / 4 < a := by have := mem_Ioi.mp ha; linarith
     obtain ⟨j1, j2, j3⟩ := hjet a ha34
     exact ⟨j1.congr_of_eventuallyEq hev, j2, j3⟩
   have hder2 := deriv_chain_of_open (isOpen_Ioi (a := 2 * N)) hCh2
-  have hChAll : ∀ a : ℝ, 1 ≤ a → Ch (chiTilde P c) (deriv (chiTilde P c)) (deriv (deriv (chiTilde P c)))
-      (deriv (deriv (deriv (chiTilde P c)))) a := by
+  have hChAll : ∀ a : ℝ, 1 ≤ a → Ch (chiTildeOf D P c) (deriv (chiTildeOf D P c)) (deriv (deriv (chiTildeOf D P c)))
+      (deriv (deriv (deriv (chiTildeOf D P c)))) a := by
     intro a ha
     by_cases h : a ≤ kTip / 5 * c
     · exact htc c hct a ha h
     · exact ch_deriv_of_open (isOpen_Ioi (a := 2 * N)) hCh2 a (by simp only [mem_Ioi]; linarith)
   -- `χ̃'(2N) = (χ^sh)'(2N)` by continuity
-  have hs1N : deriv (chiTilde P c) (2 * N) = xj1 P c (2 * N) := by
-    have hcont : ContinuousAt (deriv (chiTilde P c)) (2 * N) := (hChAll (2 * N) (by linarith)).2.1.continuousAt
-    have hcont2 : ContinuousAt (xj1 P c) (2 * N) := (hjet (2 * N) (by linarith)).2.1.continuousAt
-    have t1 : Tendsto (deriv (chiTilde P c)) (𝓝[>] (2 * N)) (𝓝 (deriv (chiTilde P c) (2 * N))) :=
+  have hs1N : deriv (chiTildeOf D P c) (2 * N) = xj1Of D.toOuterStripDatum P c (2 * N) := by
+    have hcont : ContinuousAt (deriv (chiTildeOf D P c)) (2 * N) := (hChAll (2 * N) (by linarith)).2.1.continuousAt
+    have hcont2 : ContinuousAt (xj1Of D.toOuterStripDatum P c) (2 * N) := (hjet (2 * N) (by linarith)).2.1.continuousAt
+    have t1 : Tendsto (deriv (chiTildeOf D P c)) (𝓝[>] (2 * N)) (𝓝 (deriv (chiTildeOf D P c) (2 * N))) :=
       hcont.tendsto.mono_left nhdsWithin_le_nhds
-    have t2 : Tendsto (xj1 P c) (𝓝[>] (2 * N)) (𝓝 (xj1 P c (2 * N))) :=
+    have t2 : Tendsto (xj1Of D.toOuterStripDatum P c) (𝓝[>] (2 * N)) (𝓝 (xj1Of D.toOuterStripDatum P c (2 * N))) :=
       hcont2.tendsto.mono_left nhdsWithin_le_nhds
-    have t3 : Tendsto (deriv (chiTilde P c)) (𝓝[>] (2 * N)) (𝓝 (xj1 P c (2 * N))) := by
+    have t3 : Tendsto (deriv (chiTildeOf D P c)) (𝓝[>] (2 * N)) (𝓝 (xj1Of D.toOuterStripDatum P c (2 * N))) := by
       refine t2.congr' ?_
       filter_upwards [self_mem_nhdsWithin] with x hx
       exact ((hder2 x hx).1).symm
     exact tendsto_nhds_unique t1 t3
-  have hs1pos : ∀ a : ℝ, 1 ≤ a → 0 < deriv (chiTilde P c) a := by
+  have hs1pos : ∀ a : ℝ, 1 ≤ a → 0 < deriv (chiTildeOf D P c) a := by
     intro a ha
     by_cases h : a ≤ 2 * N
-    · refine pos_of_logderiv (C := Cd) (A := 2 * N) (f := deriv (chiTilde P c))
-        (f' := deriv (deriv (chiTilde P c))) (by linarith) (fun a' h1 _ => (hChAll a' h1).2.1)
+    · refine pos_of_logderiv (C := Cd) (A := 2 * N) (f := deriv (chiTildeOf D P c))
+        (f' := deriv (deriv (chiTildeOf D P c))) (by linarith) (fun a' h1 _ => (hChAll a' h1).2.1)
         (fun a' h1 h2 => (hd c hcd a' h1 h2).2.2.1) (by rw [hs1N]; exact hpos _ (by linarith)) a ha h
     · rw [(hder2 a (mem_Ioi.mpr (not_le.mp h))).1]; exact hpos a ha
   have hCdC0 : Cd ≤ C0 := by rw [hC0]; linarith
@@ -300,7 +307,7 @@ theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C
     · refine (hd c hcd a ha h).2.2.1.trans ?_
       exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hCdC0 hs0.le) ha0.le
     · have hh := hder2 a (mem_Ioi.mpr (not_le.mp h))
-      have hx0 : 0 ≤ xj1 P c a := by rw [← hh.1]; exact hs0.le
+      have hx0 : 0 ≤ xj1Of D.toOuterStripDatum P c a := by rw [← hh.1]; exact hs0.le
       have := (hw c hcw a (not_le.mp h)).1
       rw [hh.2.1, hh.1, le_div_iff₀ ha0]
       nlinarith only [this, hx0, h16]
@@ -310,10 +317,19 @@ theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C
     · refine (hd c hcd a ha h).2.2.2.trans ?_
       exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hCdC0 hs0.le) (by positivity)
     · have hh := hder2 a (mem_Ioi.mpr (not_le.mp h))
-      have hx0 : 0 ≤ xj1 P c a := by rw [← hh.1]; exact hs0.le
+      have hx0 : 0 ≤ xj1Of D.toOuterStripDatum P c a := by rw [← hh.1]; exact hs0.le
       have := (hw c hcw a (not_le.mp h)).2
       rw [hh.2.2, hh.1, le_div_iff₀ (by positivity)]
       nlinarith only [this, hx0, h768]
+
+/-- **`ScaleHyp` for the taper** (Virasoro specialisation). -/
+theorem chiTilde_scaleHyp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C0 c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ScaleHyp (chiTilde P c) (deriv (chiTilde P c)) (deriv (deriv (chiTilde P c)))
+      (deriv (deriv (deriv (chiTilde P c)))) C0 := by
+  obtain ⟨C0, c1, hc1, h⟩ := chiTildeOf_scaleHyp virasoroOuterTipDatum P hν
+  refine ⟨C0, c1, hc1, fun c hc => ?_⟩
+  have hfun := chiTildeOf_virasoro_fun P (by linarith)
+  simpa only [hfun] using h c hc
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.xj_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

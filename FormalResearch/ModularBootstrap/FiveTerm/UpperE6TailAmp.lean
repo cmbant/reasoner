@@ -4,10 +4,13 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TwoAll
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Phi
 
 /-!
-# FIVE-U package E6, step 6: decay of the comb amplitude
+# FIVE-U package E6, step 6: decay of the comb amplitude (`combAmpOf_decay`)
 
-`combAmp_decay`: for `0 < δ < 1` and `r > 0` there is `A` with `combAmp δ x ≤ A e^{-2πx}` for `x ≥ ξ_* + r`
-(`combAmp = 1/phiF`, `phiF_closed`, `‖m_δ‖² ≤ 2/δ`, `1 - y² ≤ 4√2 e^{-πx}`, `y ≥ y_0 > 0`).  Class: proved.
+`combAmpOf_decay`: for any `D : UpperDatum`, `0 < δ < 1`, and `r > 0`, there is `A ≥ 0` with
+`combAmpOf D.toOuterStripDatum δ x ≤ A e^{-2πx}` for `x ≥ ξ_* + r`
+(`combAmpOf D δ x = 2 ‖m_δ(iy)‖ (1 - y²) / (y³ D.Wslit y)`, `D.hWslit_lower` gives
+`c_W ≤ (1 - y²) D.Wslit y`, `‖m_δ‖ ≤ √(2/δ)`, `1 - y² ≤ 4√2 e^{-πx}`, `y ≥ y_0 > 0`).
+Virasoro `combAmp_decay` is re-derived as the instance at `virasoroUpperDatum`.  Class: proved.
 -/
 
 @[expose] public section
@@ -22,8 +25,12 @@ open UpperDesign OuterStrip
 lemma combAmp_eq_inv_phiF (δ x : ℝ) : combAmp δ x = (UpperE8.phiF δ x)⁻¹ := by
   unfold UpperE8.phiF combAmp; rw [one_div, inv_inv]
 
-theorem combAmp_decay {r : ℝ} (hr : 0 < r) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∀ x : ℝ, xiStar + r ≤ x → combAmp δ x ≤ A * Real.exp (-(2 * π * x)) := by
+/-- Exponential decay `combAmpOf D.toOuterStripDatum δ x ≤ A e^{-2πx}` on `x ≥ ξ_* + r`, for any
+`D : UpperDatum` (`cts:regII-2side`, `ctu:upper-transfer`). -/
+theorem combAmpOf_decay (D : UpperDatum) {r : ℝ} (hr : 0 < r) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ x : ℝ, xiStar + r ≤ x →
+      combAmpOf D.toOuterStripDatum δ x ≤ A * Real.exp (-(2 * π * x)) := by
+  obtain ⟨cW, hcW, hWlo⟩ := D.hWslit_lower
   have hs2 : (0 : ℝ) < √2 := Real.sqrt_pos.mpr (by norm_num)
   have hs22 : (√2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hpi := Real.pi_pos
@@ -37,7 +44,7 @@ theorem combAmp_decay {r : ℝ} (hr : 0 < r) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : 
   set y0 : ℝ := √y0sq with hy0
   have hy0pos : 0 < y0 := Real.sqrt_pos.mpr hy0p
   have hy0sq' : y0 ^ 2 = y0sq := Real.sq_sqrt hy0p.le
-  refine ⟨192 * √(2 / δ) / y0 ^ 3, by positivity, fun x hx => ?_⟩
+  refine ⟨64 * √(2 / δ) / (cW * y0 ^ 3), by positivity, fun x hx => ?_⟩
   have hxi : xiStar < x := by linarith
   obtain ⟨hy0x, hy1x⟩ := UpperE1.yOfX_mem hxi
   set y : ℝ := yOfX x with hydef
@@ -46,12 +53,10 @@ theorem combAmp_decay {r : ℝ} (hr : 0 < r) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : 
     rw [hC0, hCdef, Real.cosh_le_cosh, abs_of_pos (mul_pos hpi (by linarith)), abs_of_pos (mul_pos hpi (by linarith))]
     nlinarith only [hpi, hx]
   have hy2 : y ^ 2 = (C - √2) / (C + √2) := UpperE1.yOfX_sq_eq hxi.le
-  -- `y ≥ y0`
   have hyy : y0 ≤ y := by
     refine le_of_sq_le_sq ?_ hy0x.le
     rw [hy0sq', hy0sq, hy2, div_le_div_iff₀ (by linarith) (by linarith)]
     nlinarith only [hCge, hs2]
-  -- `1 - y² ≤ 4 √2 e^{-πx}`
   have hCpos : 0 < C := by linarith
   have hexp : Real.exp (π * x) ≤ 2 * C := by
     rw [hCdef, Real.cosh_eq]; linarith [Real.exp_pos (-(π * x))]
@@ -73,56 +78,55 @@ theorem combAmp_decay {r : ℝ} (hr : 0 < r) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : 
     have := pow_le_pow_left₀ h1y0.le h1yb 2
     calc (1 - y ^ 2) ^ 2 ≤ (4 * √2 * Real.exp (-(π * x))) ^ 2 := this
       _ = 32 * Real.exp (-(2 * π * x)) := by rw [e, mul_pow, mul_pow, hs22]; ring
-  -- the pieces of `phiF`
   have hmem : Complex.I * (y : ℂ) ∈ closure halfDisc := mem_closure_halfDisc (by simp [abs_of_pos hy0x, hy1x.le]) (by simp)
   have hm2 : ‖mEps δ (Complex.I * (y : ℂ))‖ ^ 2 ≤ 2 / δ :=
     norm_mEps_sq_le hmem (by intro h; have := congrArg Complex.re h; simp at this) hδ0 hδ1
   have hm : ‖mEps δ (Complex.I * (y : ℂ))‖ ≤ √(2 / δ) := Real.le_sqrt_of_sq_le hm2
-  have hm1 := one_le_norm_mEps_slit hy0x hy1x hδ0 hδ1
-  have hR : √(1 + 6 * y ^ 2 + y ^ 4) ≤ 3 := by
-    rw [show (3 : ℝ) = √9 by rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    have h2 : y ^ 2 ≤ 1 := by nlinarith only [hy0x, hy1x]
-    have h4 : y ^ 4 ≤ 1 := by
-      calc y ^ 4 = (y ^ 2) ^ 2 := by ring
-        _ ≤ 1 := by nlinarith only [h2, sq_nonneg y]
-    exact Real.sqrt_le_sqrt (by linarith only [h2, h4])
-  have hR0 : 0 < √(1 + 6 * y ^ 2 + y ^ 4) := Real.sqrt_pos.mpr (by positivity)
-  have hS : 1 ≤ √(x / xiStar) * ((1 - Real.exp (-(4 * π * x))) / (1 - Real.exp (-(4 * π * xiStar)))) ^ 2 := by
-    have h1 : 1 ≤ √(x / xiStar) := by
-      rw [show (1 : ℝ) = √1 from Real.sqrt_one.symm]
-      exact Real.sqrt_le_sqrt ((one_le_div hξ).mpr (by linarith))
-    have hd : 0 < 1 - Real.exp (-(4 * π * xiStar)) := by
-      have : Real.exp (-(4 * π * xiStar)) < Real.exp 0 := Real.exp_lt_exp.mpr (by nlinarith only [hpi, hξ])
-      rw [Real.exp_zero] at this
-      linarith
-    have h2 : 1 ≤ (1 - Real.exp (-(4 * π * x))) / (1 - Real.exp (-(4 * π * xiStar))) := by
-      rw [one_le_div hd]
-      have : Real.exp (-(4 * π * x)) ≤ Real.exp (-(4 * π * xiStar)) :=
-        Real.exp_le_exp.mpr (by nlinarith only [hpi, hxi])
-      linarith
-    have h3 := one_le_pow₀ (n := 2) h2
-    nlinarith only [h1, h3]
-  have hphi := UpperE8.phiF_closed hδ0 hδ1 hxi
-  rw [← hydef] at hphi
-  have hDpos : 0 < 2 * ‖mEps δ (Complex.I * ((y : ℝ) : ℂ))‖ * (1 - y ^ 2) ^ 2 * √(1 + 6 * y ^ 2 + y ^ 4) := by
-    have : 0 < ‖mEps δ (Complex.I * (y : ℂ))‖ := by linarith
-    positivity
+  have hWpos : 0 < D.Wslit y := D.hWslit_pos y ⟨hy0x, hy1x⟩
+  have hWlb : cW ≤ (1 - y ^ 2) * D.Wslit y := hWlo y ⟨hy0x, hy1x⟩
+  have hGn : ‖D.Gout (Complex.I * (y : ℂ))‖ = D.Wslit y := by
+    rw [D.gout_polar y ⟨hy0x, hy1x⟩, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hWpos,
+      Complex.norm_exp]
+    simp
+  have hfs : ‖fStar D.Gout (Complex.I * (y : ℂ))‖ = (1 - y ^ 2) / D.Wslit y := by
+    unfold fStar
+    rw [norm_div, hGn]
+    congr 1
+    rw [show (1 : ℂ) + (Complex.I * (y : ℂ)) ^ 2 = ((1 - y ^ 2 : ℝ) : ℂ) by push_cast; rw [mul_pow, Complex.I_sq]; ring,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_pos h1y0]
+  have hfd : ‖fDelta D.Gout δ (Complex.I * (y : ℂ))‖ = ‖mEps δ (Complex.I * (y : ℂ))‖ * ((1 - y ^ 2) / D.Wslit y) := by
+    unfold fDelta; rw [norm_mul, hfs]
+  have hT : (TXi x) ^ (-(3 / 2) : ℝ) = 1 / y ^ 3 := by
+    rw [TXi_eq hxi, ← hydef, ← Real.rpow_natCast y 2, ← Real.rpow_mul hy0x.le]
+    norm_num
+  have hcomb : combAmpOf D.toOuterStripDatum δ x =
+      2 * ‖mEps δ (Complex.I * (y : ℂ))‖ * (1 - y ^ 2) / (D.Wslit y * y ^ 3) := by
+    unfold combAmpOf
+    rw [hT, ← hydef, hfd]
+    ring
+  have hWinv : (1 - y ^ 2) / D.Wslit y ≤ (1 - y ^ 2) ^ 2 / cW := by
+    rw [div_le_div_iff₀ hWpos hcW]
+    have := mul_le_mul_of_nonneg_left hWlb h1y0.le
+    nlinarith only [this]
   have hy3 : y0 ^ 3 ≤ y ^ 3 := pow_le_pow_left₀ hy0pos.le hyy 3
-  have hDle : 2 * ‖mEps δ (Complex.I * ((y : ℝ) : ℂ))‖ * (1 - y ^ 2) ^ 2 * √(1 + 6 * y ^ 2 + y ^ 4) ≤
-      192 * √(2 / δ) * Real.exp (-(2 * π * x)) := by
-    have hmn : 0 ≤ ‖mEps δ (Complex.I * ((y : ℝ) : ℂ))‖ := norm_nonneg _
-    have e1 : 2 * ‖mEps δ (Complex.I * ((y : ℝ) : ℂ))‖ * (1 - y ^ 2) ^ 2 ≤ 2 * √(2 / δ) * (32 * Real.exp (-(2 * π * x))) :=
-      mul_le_mul (mul_le_mul_of_nonneg_left hm (by norm_num)) h1ysq (sq_nonneg _) (by positivity)
-    calc _ ≤ 2 * √(2 / δ) * (32 * Real.exp (-(2 * π * x))) * 3 :=
-          mul_le_mul e1 hR hR0.le (by positivity)
-      _ = _ := by ring
-  have hphiLow : y0 ^ 3 / (192 * √(2 / δ) * Real.exp (-(2 * π * x))) ≤ UpperE8.phiF δ x := by
-    rw [hphi]
-    exact div_le_div₀ (by positivity) (by nlinarith only [hy3, hS, pow_pos hy0pos 3]) hDpos hDle
-  rw [combAmp_eq_inv_phiF]
-  have hpos : 0 < y0 ^ 3 / (192 * √(2 / δ) * Real.exp (-(2 * π * x))) := by positivity
-  calc (UpperE8.phiF δ x)⁻¹ ≤ (y0 ^ 3 / (192 * √(2 / δ) * Real.exp (-(2 * π * x))))⁻¹ := inv_anti₀ hpos hphiLow
-    _ = _ := by field_simp
+  rw [hcomb]
+  calc 2 * ‖mEps δ (Complex.I * (y : ℂ))‖ * (1 - y ^ 2) / (D.Wslit y * y ^ 3)
+      = 2 * ‖mEps δ (Complex.I * (y : ℂ))‖ * ((1 - y ^ 2) / D.Wslit y) / y ^ 3 := by ring
+    _ ≤ 2 * √(2 / δ) * ((1 - y ^ 2) ^ 2 / cW) / y0 ^ 3 := by
+        refine div_le_div₀ (by positivity) ?_ (by positivity) hy3
+        exact mul_le_mul (mul_le_mul_of_nonneg_left hm (by norm_num)) hWinv (by positivity) (by positivity)
+    _ ≤ 2 * √(2 / δ) * (32 * Real.exp (-(2 * π * x)) / cW) / y0 ^ 3 := by
+        gcongr
+    _ = 64 * √(2 / δ) / (cW * y0 ^ 3) * Real.exp (-(2 * π * x)) := by ring
+
+/-- Virasoro specialisation of `combAmpOf_decay`. -/
+theorem combAmp_decay {r : ℝ} (hr : 0 < r) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ x : ℝ, xiStar + r ≤ x → combAmp δ x ≤ A * Real.exp (-(2 * π * x)) :=
+  combAmpOf_decay virasoroUpperDatum hr hδ0 hδ1
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.combAmpOf_decay' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms combAmpOf_decay
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.combAmp_decay' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
