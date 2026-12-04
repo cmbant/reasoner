@@ -16,7 +16,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Window
 The statement needs no tip thermal datum: `T : TipThermalDatum D.toOuterTipDatum` enters only the proof (through the tip kernel
 `tipEnvelopeOf D T`), as an argument of the proving theorem, never of the statement.
 
-`e7_of_virasoro : E7Of virasoroUpperDatum → E7` is the bridge; the converse is not needed.  A4 (`a4NOf D T (h7 : E7Of D)`) and the
+`e7_of_virasoro : E7Of virasoroUpperDatum → E7` is the bridge; the converse is not needed.  A4 (`UpperFinalA4.a4NOf D`, now unconditional since `UpperE7.e7Of D`) and the
 A5 comb side are stated against `E7Of`.  Class: statement and bridge proved; the proof of `E7Of D` is not part of this module.
 -/
 

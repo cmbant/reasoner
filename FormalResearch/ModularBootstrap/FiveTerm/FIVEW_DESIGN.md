@@ -44,11 +44,12 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | E8, E8vi, ECsubReg | `gw_e8`, `gw_e8vi`, `gw_ecsubreg` | `UpperE8GW` |
 | E10 | `gw_e10` (with `gwTipThermalDatum`), `gw_Ggeo_eq_virasoro_slit` | `UpperE10GW` |
 | E7 | `gw_e7 prob : E7Of (gwUpperDatum prob)`, from the unconditional `e7Of D : E7Of D` (`UpperE7Complete`, via `e7Of_of_tauCoreChartOf` and `tauCoreChart_of_kernel_contOf D tauChartKernel_regOf tauChartCont_regOf`); bridge `e7_of_virasoro` (`UpperE7Of`) | `UpperE7GW`, `UpperE7Complete` |
+| A4 (top, `c13_regionI` with `nmin`) | `gw_a4 prob : A4ConclNOf (gwUpperDatum prob)`, from the unconditional `UpperFinalA4.a4NOf D` | `UpperA4GW`, `UpperFinalA4` |
 | ETauReg | `gw_etauReg` | `UpperTauRegGW` |
 | A5 Cardy/density objects (U11-B0) | `gw_thermalMatches` and the `gw_*` instances | `UpperA5CoreGW` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
 
-**Remaining:** A4 (U10), A5 (U11), the general-weight assembly and the two-sided `ctu:main` (U12), and the
+**Remaining:** A4 only its B5 retirement of Virasoro duplicates (the datum top `a4NOf` and `gw_a4` are done), A5 (U11), the general-weight assembly and the two-sided `ctu:main` (U12), and the
 companions (U13). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
 A5: no sign of `c_1(δ)` or `c_0^*`, no `p = 0` integrability, no `e^{-πx}` outer rate. Every `e^{-π|x-y|}` in E7 is
 Blaschke-pair geometry and weight-free. The genuinely weight-dependent content is small: E7 has 3 files, A4 none,
@@ -323,9 +324,16 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     `bridge_mid_lowerOf` (`bridge_mid_lower`), `tauReg_lip_gen` (`tauReg_lip` becomes its instance at `b = xsplit P0 c`),
     `near_cellOf` (`near_cell`), `Mid0StmtOf` / `mid0_stmtOf` (`mid0_stmt`), `MidGeoConclOf` / `CpreLowerAtOf` /
     `mid_geo_allOf` (`MidGeoConcl`, `CpreLowerAt`, `mid_geo_all`), `midCoreOf` (`mid_core`, in `UpperA4MidFinal`).
-  - **B3b, top** (Final, `UpperFinalA4`). It exports `a4NOf D (h7 : E7Of D) : A4ConclNOf D` (with `T` only if a proof
-    needs it) and `gw_a4`. Re-derive Virasoro `a4N` in the `c12_regionII_vir` style (`UpperA1Final` 35-66), which needs
-    the `chiSh`/`chiTilde ≥ ξ_*` side conditions.
+  - **B3b, top: done (lane a4b1, 2026-12-04; `UpperFinalA4`, `UpperA4GW`; built with the direct importers, `UpperFinalAssembly`).**
+    `UpperFinalA4.a4NOf (D : UpperDatum) : A4ConclNOf D` has **no hypotheses** (not `h7`: `E7` is `UpperE7.e7Of D`).
+    The `nmin` of `A4ConclN` lives only in `MidCoreOf D`, so `a4NOf` goes through the nmin-carrying Mid part directly
+    (`a4CoreNOf_of_parts`, `a4_regionI_of_coreNOf`), not through the nmin-free `a4_regionIOf`. Virasoro `a4N (_h7 : E7)`
+    keeps its statement and is now the transfer of `a4NOf virasoroUpperDatum` (the `UpperA4.a4_regionI_of_core` pattern,
+    with `vir_hsh`, `vir_hsN`, `mid_point`); so `a4N` no longer uses `cell1_core`, `low_core`, `mid_core`.
+    `UpperA4GW.gw_a4 prob : A4ConclNOf (gwUpperDatum prob)` (`cts:shifted-langer`, `ctu:main`), checked at `probW2Q1_a4`
+    and `probFracMu_a4`. Of copies to delete in B5: `a4CoreNOf_of_parts` (Virasoro `a4_core_of_partsN`) and
+    `a4_regionI_of_coreNOf` (Virasoro `a4_regionI_of_coreN`); the Virasoro `a4_core_of_partsN` and `a4_regionI_of_coreN`
+    are now unused by `a4N` and can be deleted at B5 if no other caller remains.
   - **Bridge rule found in B2.** The Virasoro bridges (`chiTildeOf_virasoro`, `qSubOf_virasoro`, `sigmaHatOf_virasoro`,
     `FexactOf_virasoro_ge`, `psiDeltaOf_virasoro_eq_near`) hold only on the tip side (`x ≥ ξ_*`, `k ≥ 2`, τ near 0). A
     Virasoro lemma whose range stays there is an instance of its `…Of` form; one whose range reaches below `ξ_*` needs
