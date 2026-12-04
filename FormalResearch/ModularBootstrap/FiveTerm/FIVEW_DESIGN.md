@@ -309,21 +309,20 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     (MidX: its range reaches below `xiStar`, where the tip bridge fails), `node_mem` (MidMono), and the datum monotonicity
     lemmas `first_monoOf`, `low_monoOf`, `mid_monoOf` (Cell8: text copies of the Virasoro lemmas over `E8cellFirstOf`,
     `E8cellLowOf`, `E8cellMidOf`).
-  - **B3a, `MidCoreOf D`** (MidFarGeo, MidFarCell 552 lines, MidNear, MidNearCell 648 lines, and the `mid_core` part of
-    MidFinal; needs B2 complete). Prove `midCoreOf D (h7 : E7Of D) : MidCoreOf D` (E4 is `e4Of D`, unconditional) from
-    `far_cell`/`near_cell` over `D`. `Mid0Stmt`/`mid0_stmt` (MidNearCell) generalise together with `mid0Of D`'s extra
-    conjunct. Then `a4_regionI_ofParts D h7 (midCoreOf D h7) : A4ConclOf D`.
-    **Status (lane a4b1, 2026-12-04): not started; B2 is complete, so the prefix stops here.** Inventory of `mid_core`'s
-    inputs: already datum-form on master: `etauRegOf_of_E1Of D (e1Of D)`, `kappa_sigmaHatOf_xsplit`-type (`kappa_sigmaHat_xsplitOf`),
-    `mid0Of D`, `e8cellMidOf D`, `E7Of D`, `e4Of D`, `chi1Of_spec`, `sigmaHatOf_strictMonoOn`. `mid_geo_all` has no
-    hypothesis, so `midCoreOf` uses it unchanged. Still to write, in order: (1) `E8cellMidNearOf D` (`UpperA4MidNear`,
-    the `e8cellMidNear` proof, about 300 lines; its datum prerequisites on master are `wtip_re_nonneg_cellOf`, `mid_pt_allOf`,
-    `etaOf_nonneg`, `site_data3Of`, `e1Of`, `chiShOf_jet`, `McOf_pos_quantile`, and `near_weightOf` (done). Not on master, to
-    write first: `etaSharpOf_sinh` (from `etaSharp_sinh`), `etaSharpOf_nonneg`, `eta_nonneg'Of`); the Virasoro `e8cellMidNear` is then a transfer
-    through `wtipOf_virasoro_eventually` as `e8cellMid` is. (2) `Mid0StmtOf D` and `mid0_stmtOf D`. (3) `far_cell` and
-    `near_cell` over `D` (about 1,200 lines together; the datum forms of `chi1`, `xsplit`, `sigmaHat`, `hhatProf`, `uProf`,
-    `E4Body`, `E7Body`, `ETauBody`, `E8cellMid`, `E8cellMidNear` are on master except the last, from (1)). (4) `midCoreOf D`
-    (the `mid_core` body of MidFinal over `D`) and `a4_regionIOf D h7 := a4_regionI_ofParts D h7 (midCoreOf D h7)`.
+  - **B3a, `MidCoreOf D`: done (lane a4b1, 2026-12-04; each module built with its direct importers).** Headline:
+    `UpperA4MidCoreOf.a4_regionIOf Dt : UpperA4.A4ConclOf Dt` (Lemma C13 (3), `cts:shifted-langer`; axioms
+    `[propext, Classical.choice, Quot.sound]`), `= a4_regionI_ofParts Dt (e7Of Dt) (midCoreOf Dt (e7Of Dt))`, with
+    `midCoreOf Dt (h7 : E7Of Dt) : MidCoreOf Dt`. Both are unconditional on the datum except the `E7` argument of `midCoreOf`,
+    which `UpperE7.e7Of` discharges. Built in order: `E8cellMidNearOf D` (`UpperA4MidNear`, the datum form of `e8cellMidNear`;
+    the Virasoro form is its transfer; with `etaSharpOf_sinh`, `etaSharpOf_nonneg`, `mid_pt_all_ewOf`), `UpperA4MidGeoOf`
+    (`MidGeoConclOf Dt`, `CpreLowerAtOf Dt`, `mid_geo_allOf Dt`), `UpperA4MidFarCellOf` (`far_cellOf Dt`, `bridge_mid_lowerOf Dt`,
+    `tauReg_lip_gen`), `UpperA4MidNearCellOf` (`near_cellOf Dt`, `Mid0StmtOf Dt`, `mid0_stmtOf Dt`) and `UpperA4MidCoreOf`.
+    The Virasoro `far_cell`, `near_cell`, `mid_geo_all` and `mid_core` keep their own proofs; the umbrella imports the new
+    modules next to their Virasoro siblings.
+    **Of copies (duplicate proofs, to delete in B5 once the Virasoro statements are instances):** `far_cellOf` (`far_cell`),
+    `bridge_mid_lowerOf` (`bridge_mid_lower`), `tauReg_lip_gen` (`tauReg_lip` becomes its instance at `b = xsplit P0 c`),
+    `near_cellOf` (`near_cell`), `Mid0StmtOf` / `mid0_stmtOf` (`mid0_stmt`), `MidGeoConclOf` / `CpreLowerAtOf` /
+    `mid_geo_allOf` (`MidGeoConcl`, `CpreLowerAt`, `mid_geo_all`), `midCoreOf` (`mid_core`, in `UpperA4MidFinal`).
   - **B3b, top** (Final, `UpperFinalA4`). It exports `a4NOf D (h7 : E7Of D) : A4ConclNOf D` (with `T` only if a proof
     needs it) and `gw_a4`. Re-derive Virasoro `a4N` in the `c12_regionII_vir` style (`UpperA1Final` 35-66), which needs
     the `chiSh`/`chiTilde ≥ ξ_*` side conditions.
