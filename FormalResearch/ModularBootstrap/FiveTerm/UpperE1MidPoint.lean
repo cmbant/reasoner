@@ -71,17 +71,17 @@ lemma lam_mul_rpow_le (P : CutoffParams) {c : ℝ} (hc : 0 < c) {k : ℕ} (hk : 
   have h3 : 0 ≤ kTip ^ 2 := by positivity
   nlinarith only [h2, h3, mul_nonneg h3 (sq_nonneg c)]
 
-/-- **The site `χ̃_k`, `2 ≤ k ≤ N_split`**: `ξ_* < x`, `τ̂(x) = λ s_Ai(k)`, `x - ξ_* ≤ 2λ s_Ai(k) ≤ 4 (ν_0/k_tip)^{2/3}`
+/-- **The site `χ̃_k`, `2 ≤ k ≤ N_split`** over `D : OuterTipDatum`: `ξ_* < x`, `τ̂(x) = λ s_Ai(k)`, `x - ξ_* ≤ 2λ s_Ai(k) ≤ 4 (ν_0/k_tip)^{2/3}`
 and `λ s_Ai(k)/(2(1+C_1)) ≤ x - ξ_*`. -/
-theorem mid_point (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+theorem mid_pointOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P c →
-      xiStar < chiTilde P c k ∧ tauHat P c (chiTilde P c k) = lam c * airySite k ∧
-      chiTilde P c k - xiStar ≤ 2 * (lam c * airySite k) ∧
-      lam c * airySite k / (2 * (1 + c1K0)) ≤ chiTilde P c k - xiStar ∧
+      xiStar < chiTildeOf D P c k ∧ tauHatOf D P c (chiTildeOf D P c k) = lam c * airySite k ∧
+      chiTildeOf D P c k - xiStar ≤ 2 * (lam c * airySite k) ∧
+      lam c * airySite k / (2 * (1 + c1K0)) ≤ chiTildeOf D P c k - xiStar ∧
       lam c * airySite k ≤ 2 * (P.ν0 / kTip) ^ (2 / 3 : ℝ) ∧
-      2 / 3 * (lam c * airySite k) ≤ langerTau (chiTilde P c k) := by
-  obtain ⟨c1t, hc1t, htinv⟩ := tauHatInv_spec P
-  obtain ⟨CΨ, hCΨ, hΨ⟩ := psi_bound
+      2 / 3 * (lam c * airySite k) ≤ langerTau (chiTildeOf D P c k) := by
+  obtain ⟨c1t, hc1t, htinv⟩ := tauHatInvOf_spec D P
+  obtain ⟨CΨ, hCΨ, hΨ⟩ := psiOf_bound D.toOuterStripDatum
   obtain ⟨cL, hcL, hL⟩ := lam_mul_large (4 * CΨ)
   obtain ⟨cs, hcs, hsm⟩ := lam_le_of_large (show 0 < 1 / 1000000 by norm_num)
   have hkt := kTip_pos
@@ -140,38 +140,62 @@ theorem mid_point (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ,
   have hθ : thetaCut ((k : ℝ) / (Nsplit P c : ℝ)) = 1 :=
     thetaCut_one_of_le ((div_le_one hNpos).mpr hkN')
   have hkle2 : (k : ℝ) ≤ 2 * (Nsplit P c : ℝ) := by linarith
-  have hchi : chiTilde P c k = tauHatInv P c (lam c * airySite k) := by
-    unfold chiTilde
+  have hchi : chiTildeOf D P c k = tauHatInvOf D P c (lam c * airySite k) := by
+    unfold chiTildeOf
     rw [if_pos hkle2, hθ]; ring_nf
   obtain ⟨hx1, hx2, hx3⟩ := htinv c hct (lam c * airySite k) hlams1 hlams2
   rw [← hchi] at hx1 hx2 hx3
-  have hxi : xiStar < chiTilde P c k := by
+  have hxi : xiStar < chiTildeOf D P c k := by
     have : 0 < lam c / (4 * (1 + c1K0)) := by positivity
     linarith
   -- τ against τ̂
-  have hdiff := tauHat_sub_tau_le P hc0 hΨ (delta_pos P hc1').le (by
+  have hdiff := tauHatOf_sub_tau_le D P hc0 hΨ (delta_pos P hc1').le (by
     have := delta_lt_quarter P (by linarith : (16 * P.Kδ) ^ 2 + 1 ≤ c); linarith) hxi
   have hcl : 4 * CΨ ≤ c * lam c := hL c hcL'
   have hΨc : CΨ / c ≤ lam c / 4 := by
     rw [div_le_iff₀ hc0]; nlinarith only [hcl]
-  have hτlo : 4 / 5 * (chiTilde P c k - xiStar) ≤ langerTau (chiTilde P c k) :=
+  have hτlo : 4 / 5 * (chiTildeOf D P c k - xiStar) ≤ langerTau (chiTildeOf D P c k) :=
     langerTau_ge_lin hxi.le
-  have hτhi : langerTau (chiTilde P c k) ≤ lam c * airySite k + lam c / 4 := by
+  have hτhi : langerTau (chiTildeOf D P c k) ≤ lam c * airySite k + lam c / 4 := by
     have := (abs_le.mp hdiff).1
     linarith only [this, hx3, hΨc]
-  have hτlo' : lam c * airySite k - lam c / 4 ≤ langerTau (chiTilde P c k) := by
+  have hτlo' : lam c * airySite k - lam c / 4 ≤ langerTau (chiTildeOf D P c k) := by
     have := (abs_le.mp hdiff).2
     linarith only [this, hx3, hΨc]
   have hx34 : lam c / 4 ≤ lam c * airySite k / 3 := by linarith only [hlams1]
-  have h2 : lam c * airySite k * (2 / 3) ≤ langerTau (chiTilde P c k) := by
+  have h2 : lam c * airySite k * (2 / 3) ≤ langerTau (chiTildeOf D P c k) := by
     nlinarith only [hτlo', hx34]
   refine ⟨hxi, hx3, ?_, ?_, hlams, by linarith only [h2]⟩
   · -- x - ξ* ≤ (5/4)(λ s + λ/4) ≤ 2 λ s
     nlinarith only [hτlo, hτhi, hx34, hlams1, hlam0]
-  · have hr : chiTilde P c k - xiStar ≤ 1 := by linarith
+  · have hr : chiTildeOf D P c k - xiStar ≤ 1 := by linarith
     have := langerTau_le_lin hxi.le hr
-    have hd0 : 0 ≤ chiTilde P c k - xiStar := by linarith
+    have hd0 : 0 ≤ chiTildeOf D P c k - xiStar := by linarith
     rw [div_le_iff₀ (by positivity)]
     nlinarith only [this, h2, hC1, hd0, mul_nonneg hC1.le hd0]
+
+/-- **The site `χ̃_k`**, Virasoro instance of `mid_pointOf`. -/
+theorem mid_point (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P c →
+      xiStar < chiTilde P c k ∧ tauHat P c (chiTilde P c k) = lam c * airySite k ∧
+      chiTilde P c k - xiStar ≤ 2 * (lam c * airySite k) ∧
+      lam c * airySite k / (2 * (1 + c1K0)) ≤ chiTilde P c k - xiStar ∧
+      lam c * airySite k ≤ 2 * (P.ν0 / kTip) ^ (2 / 3 : ℝ) ∧
+      2 / 3 * (lam c * airySite k) ≤ langerTau (chiTilde P c k) := by
+  obtain ⟨c1, hc1, h⟩ := mid_pointOf virasoroOuterTipDatum P hν
+  refine ⟨max c1 1, hc1.trans (le_max_left _ _), fun c hc k hk2 hkN => ?_⟩
+  have hc0 : 0 < c := by have := (le_max_right c1 1).trans hc; linarith
+  have hk1 : (1 / 2 : ℝ) ≤ (k : ℝ) := by
+    have : (2 : ℝ) ≤ k := by exact_mod_cast hk2
+    linarith
+  obtain ⟨e1, e2, e3, e4, e5, e6⟩ := h c ((le_max_left _ _).trans hc) k hk2 hkN
+  have ev := chiTildeOf_virasoro P c (k : ℝ) (chiSh_spec_half P hc0 hk1).1.le
+  rw [ev] at e1 e2 e3 e4 e6
+  rw [tauHatOf_virasoro P c (by linarith [xiStar_pos])] at e2
+  exact ⟨e1, e2, e3, e4, e5, e6⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.mid_pointOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_pointOf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE1

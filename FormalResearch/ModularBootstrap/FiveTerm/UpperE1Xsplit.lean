@@ -30,11 +30,11 @@ lemma nsplit_ge (P : CutoffParams) {c : ℝ} (hc : 2 / P.ν0 ≤ c) :
     exact Nat.sub_one_lt_floor _
   constructor <;> linarith
 
-/-- **`x_split ≥ ξ_* + r`** for some `r > 0` depending only on `ν_0` (`ν_0 ≤ k_tip/10`, `c` large). -/
-theorem xsplit_ge (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
-    ∃ r : ℝ, 0 < r ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xiStar + r ≤ xsplit P c := by
-  obtain ⟨C, hC, c1t, hc1t, hT⟩ := taper_zeroth P hν
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
+/-- **`x_split ≥ ξ_* + r`** for some `r > 0` depending only on `ν_0` (`ν_0 ≤ k_tip/10`, `c` large), over `D : OuterTipDatum`. -/
+theorem xsplit_geOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ r : ℝ, 0 < r ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xiStar + r ≤ xsplitOf D P c := by
+  obtain ⟨C, hC, c1t, hc1t, hT⟩ := taperOf_zeroth D P hν
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_boundsOf D.toOuterStripDatum P
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   set K : ℝ := 3 * kTip + 4 / 3 with hK
@@ -60,7 +60,7 @@ theorem xsplit_ge (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
   set N : ℝ := (Nsplit P c : ℝ) with hN
   obtain ⟨hxs, hM, hlo, -⟩ := hq c hcq N hN1
   -- chiSh N ≥ ξ* + r1
-  have hsh : xiStar + r1 ≤ chiSh P c N := by
+  have hsh : xiStar + r1 ≤ chiShOf D.toOuterStripDatum P c N := by
     by_contra hlt
     push Not at hlt
     have hmono := cumulN_strictMonoOn.monotoneOn (mem_Ici.mpr hxs.le) (mem_Ici.mpr (by linarith : xiStar ≤ xiStar + r1))
@@ -83,15 +83,15 @@ theorem xsplit_ge (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     have hKs : K * s ≤ P.ν0 / 8 := by
       calc K * s ≤ K * (P.ν0 / (8 * K)) := mul_le_mul_of_nonneg_left hsν hK0.le
         _ = P.ν0 / 8 := by field_simp
-    have hupper : cumulN (chiSh P c N) ≤ P.ν0 / 16 := by
+    have hupper : cumulN (chiShOf D.toOuterStripDatum P c N) ≤ P.ν0 / 16 := by
       linarith only [hmono, hcum2, hKs]
     have hNn : N - 1 / 4 ≥ P.ν0 * c / 4 := by
       have : 1 / 4 ≤ P.ν0 * c / 4 := by
         have h2 : 2 ≤ P.ν0 * c := by rwa [div_le_iff₀ hν0, mul_comm] at hcν
         linarith
       linarith
-    have hlo' : (N - 1 / 4) / 2 ≤ c * cumulN (chiSh P c N) := hlo
-    have : c * cumulN (chiSh P c N) ≤ c * (P.ν0 / 16) := mul_le_mul_of_nonneg_left hupper hc0.le
+    have hlo' : (N - 1 / 4) / 2 ≤ c * cumulN (chiShOf D.toOuterStripDatum P c N) := hlo
+    have : c * cumulN (chiShOf D.toOuterStripDatum P c N) ≤ c * (P.ν0 / 16) := mul_le_mul_of_nonneg_left hupper hc0.le
     nlinarith only [hlo', this, hNn, hν0, hc0]
   have htap := hT c hct N hN1 (by linarith)
   have hlam := hL c hcl'
@@ -103,7 +103,7 @@ theorem xsplit_ge (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     have : c ^ (-(2 / 3) : ℝ) * N ^ (-(2 / 3) : ℝ) ≤ 1 * 1 :=
       mul_le_mul hc23 hN23 (by positivity) (by norm_num)
     linarith
-  have herr : |chiTilde P c N - chiSh P c N| ≤ r1 / 2 := by
+  have herr : |chiTildeOf D P c N - chiShOf D.toOuterStripDatum P c N| ≤ r1 / 2 := by
     refine htap.trans ?_
     have h1 : C * lam c * (N ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * N ^ (-(2 / 3) : ℝ)) ≤ C * lam c * 2 :=
       mul_le_mul_of_nonneg_left hsum (by positivity)
@@ -112,18 +112,31 @@ theorem xsplit_ge (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
       calc C * lam c ≤ C * (r1 / (4 * C)) := this
         _ = r1 / 4 := by field_simp
     linarith only [h1, h2]
-  have hx : xsplit P c = chiTilde P c N := rfl
+  have hx : xsplitOf D P c = chiTildeOf D P c N := rfl
   rw [hx]
   have := (abs_le.mp herr).1
   linarith only [this, hsh]
 
+/-- **`x_split ≥ ξ_* + r`**, Virasoro instance of `xsplit_geOf`. -/
+theorem xsplit_ge (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ r : ℝ, 0 < r ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xiStar + r ≤ xsplit P c := by
+  obtain ⟨r, hr, c1, hc1, h⟩ := xsplit_geOf virasoroOuterTipDatum P hν
+  refine ⟨r, hr, max (max c1 (2 / P.ν0 + 1)) 1, hc1.trans ((le_max_left _ _).trans (le_max_left _ _)), fun c hc => ?_⟩
+  have hν0 := P.ν0_pos
+  have hcν : 2 / P.ν0 ≤ c := by
+    have := (le_max_right _ _).trans ((le_max_left _ _).trans hc); linarith
+  have hc0 : 0 < c := by have := (le_max_right _ _).trans hc; linarith
+  obtain ⟨hN1, -⟩ := nsplit_ge P hcν
+  have := h c ((le_max_left _ _).trans ((le_max_left _ _).trans hc))
+  rwa [xsplitOf_virasoro P c (chiSh_spec_half P hc0 (by linarith)).1.le] at this
+
 /-- **`x_split - ξ_* → 0` in the form used by `E4`**: for every `r > 0` with `ν_0 ≤ r²/24` (and `ν_0 ≤ k_tip/10`), `x_split < ξ_* + r`
 for `c` large.  This is `xsplit_lt_of_E1` with its `E1` hypotheses discharged. -/
-theorem xsplit_lt (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) {r : ℝ} (hr : 0 < r) (hνr : P.ν0 ≤ r ^ 2 / 24) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xsplit P c < xiStar + r := by
-  obtain ⟨C₀, hC₀, hxs⟩ := xsplit_lt_of_E1
-  obtain ⟨C, hC, c1t, hc1t, hT⟩ := taper_zeroth P hν
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
+theorem xsplit_ltOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) {r : ℝ} (hr : 0 < r) (hνr : P.ν0 ≤ r ^ 2 / 24) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xsplitOf D P c < xiStar + r := by
+  obtain ⟨C₀, hC₀, hxs⟩ := xsplit_lt_of_E1Of D.toOuterStripDatum
+  obtain ⟨C, hC, c1t, hc1t, hT⟩ := taperOf_zeroth D P hν
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_boundsOf D.toOuterStripDatum P
   have hν0 := P.ν0_pos
   have hpi := Real.pi_pos
   obtain ⟨cl, hcl, hL⟩ := lam_le_of_large (show 0 < r / (4 * C) by positivity)
@@ -143,10 +156,31 @@ theorem xsplit_lt (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) {r : ℝ} (hr :
   have hN1' : 1 ≤ Nsplit P c := by exact_mod_cast hN1
   obtain ⟨-, hM, -, -⟩ := hq c hcq (Nsplit P c : ℝ) hN1
   have hlam := hL c hcl'
-  refine hxs P c r C hr hC.le hνr hc1 hN1' ?_ hcC hM (hT c hct _ hN1 (by linarith))
+  refine hxs P c r C _ _ hr hC.le hνr hc1 hN1' ?_ hcC hM (hT c hct _ hN1 (by linarith))
   have h2 := mul_le_mul_of_nonneg_left hlam (by positivity : (0 : ℝ) ≤ 2 * C)
   calc 2 * C * lam c ≤ 2 * C * (r / (4 * C)) := h2
     _ = r / 2 := by field_simp; ring
+
+/-- **`x_split - ξ_* → 0`**, Virasoro instance of `xsplit_ltOf`. -/
+theorem xsplit_lt (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) {r : ℝ} (hr : 0 < r) (hνr : P.ν0 ≤ r ^ 2 / 24) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → xsplit P c < xiStar + r := by
+  obtain ⟨c1, hc1, h⟩ := xsplit_ltOf virasoroOuterTipDatum P hν hr hνr
+  refine ⟨max (max c1 (2 / P.ν0 + 1)) 1, hc1.trans ((le_max_left _ _).trans (le_max_left _ _)), fun c hc => ?_⟩
+  have hν0 := P.ν0_pos
+  have hcν : 2 / P.ν0 ≤ c := by
+    have := (le_max_right _ _).trans ((le_max_left _ _).trans hc); linarith
+  have hc0 : 0 < c := by have := (le_max_right _ _).trans hc; linarith
+  obtain ⟨hN1, -⟩ := nsplit_ge P hcν
+  have := h c ((le_max_left _ _).trans ((le_max_left _ _).trans hc))
+  rwa [xsplitOf_virasoro P c (chiSh_spec_half P hc0 (by linarith)).1.le] at this
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.xsplit_geOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xsplit_geOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.xsplit_ltOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xsplit_ltOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.xsplit_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

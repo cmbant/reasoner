@@ -80,11 +80,12 @@ lemma airySitePhi_le {a : ℝ} (ha : 1 ≤ a) : airySitePhi a ≤ a := by
   have : a ^ 3 < airySitePhi a ^ 3 := pow_lt_pow_left₀ hcon (by linarith) (by norm_num)
   nlinarith only [this, h3, ha, sq_nonneg a]
 
-theorem invMc_le (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a →
-    0 < deriv (Mc P c) (chiSh P c a) ∧ 1 / deriv (Mc P c) (chiSh P c a) ≤ 40 * lam c := by
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_clauses P
-  obtain ⟨c1r, hc1r, hr⟩ := radius_le P
-  obtain ⟨c1s, hc1s, hs⟩ := quantile_N_bounds P
+/-- `1/M_c'(χ^sh_a) ≤ 40 λ` for `c` large and `a ≥ 1`, over `D : OuterStripDatum`. -/
+theorem invMcOf_le (D : OuterStripDatum) (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a →
+    0 < deriv (McOf D P c) (chiShOf D P c a) ∧ 1 / deriv (McOf D P c) (chiShOf D P c a) ≤ 40 * lam c := by
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_clausesOf D P
+  obtain ⟨c1r, hc1r, hr⟩ := radiusOf_le D P
+  obtain ⟨c1s, hc1s, hs⟩ := quantile_N_boundsOf D P
   refine ⟨max (max c1q c1r) c1s, le_trans hc1q (le_trans (le_max_left _ _) (le_max_left _ _)), fun c hc a ha => ?_⟩
   have hcq : c1q ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
   have hcr : c1r ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
@@ -92,11 +93,11 @@ theorem invMc_le (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1
   have hc0 : 0 < c := by linarith [hc1q]
   obtain ⟨-, -, h3, -, h5, -⟩ := hq c hcq a ha
   obtain ⟨hlt, -, -, -⟩ := hs c hcs a ha
-  have hr0 : 0 < chiSh P c a - xiStar := sub_pos.mpr hlt
+  have hr0 : 0 < chiShOf D P c a - xiStar := sub_pos.mpr hlt
   have hρ := rhoU_pos hlt
-  have hMp : 0 < deriv (Mc P c) (chiSh P c a) := by
-    have : (16 : ℝ)⁻¹ ≤ deriv (Mc P c) (chiSh P c a) / (c * rhoU (chiSh P c a)) := h3
-    have h4 : 0 < deriv (Mc P c) (chiSh P c a) / (c * rhoU (chiSh P c a)) := lt_of_lt_of_le (by norm_num) this
+  have hMp : 0 < deriv (McOf D P c) (chiShOf D P c a) := by
+    have : (16 : ℝ)⁻¹ ≤ deriv (McOf D P c) (chiShOf D P c a) / (c * rhoU (chiShOf D P c a)) := h3
+    have h4 : 0 < deriv (McOf D P c) (chiShOf D P c a) / (c * rhoU (chiShOf D P c a)) := lt_of_lt_of_le (by norm_num) this
     exact (div_pos_iff_of_pos_right (by positivity)).mp h4
   refine ⟨hMp, ?_⟩
   have hrad := hr c hcr a ha
@@ -104,17 +105,26 @@ theorem invMc_le (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1
   have hlam0 : 0 < lam c := by unfold lam lambdaComb; have := kTip_pos; positivity
   have ha0 : 0 < a := by linarith
   -- 1/(Mc' r) ≤ 16/a  ⟹  1/Mc' ≤ 16 r / a
-  have h6 : 1 / deriv (Mc P c) (chiSh P c a) ≤ 16 * (chiSh P c a - xiStar) / a := by
+  have h6 : 1 / deriv (McOf D P c) (chiShOf D P c a) ≤ 16 * (chiShOf D P c a - xiStar) / a := by
     rw [div_le_div_iff₀ hMp ha0]
     have := h5
     rw [div_le_div_iff₀ (mul_pos hMp hr0) ha0] at this
     nlinarith only [this]
   refine h6.trans ?_
   rw [div_le_iff₀ ha0]
-  have : chiSh P c a - xiStar ≤ 5 / 2 * lam c * a := hrad.trans (by
+  have : chiShOf D P c a - xiStar ≤ 5 / 2 * lam c * a := hrad.trans (by
     have := mul_le_mul_of_nonneg_left hΦ (by positivity : (0 : ℝ) ≤ 5 / 2 * lam c)
     linarith only [this])
   nlinarith only [this, hlam0]
+
+/-- `1/M_c'(χ^sh_a) ≤ 40 λ`, Virasoro instance of `invMcOf_le`. -/
+theorem invMc_le (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a →
+    0 < deriv (Mc P c) (chiSh P c a) ∧ 1 / deriv (Mc P c) (chiSh P c a) ≤ 40 * lam c :=
+  invMcOf_le virasoroOuterStripDatum P
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.invMcOf_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms invMcOf_le
 
 theorem eps_of_eta (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 1 ≤ k →
     eta P c k ≤ 1 / 4 → 0 ≤ epsPrime P c k ∧ epsPrime P c k ≤ 1 / 8 ∧ epsPrime P c k ≤ 10 * lam c := by

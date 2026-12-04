@@ -20,22 +20,22 @@ open OuterStrip UpperDesign FormalResearch.ModularBootstrap FormalResearch.Modul
 open FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.Special
 
 /-- `|G| ≤ C λ (a^{-4/3} + c^{-2/3} a^{-2/3})`. -/
-lemma G_sharp (P : CutoffParams) : ∃ C0 : ℝ, 0 < C0 ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a →
-    |Gfun P c a| ≤ C0 * (lam c * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ))) := by
-  obtain ⟨Cs, hCs, c1s, hc1s, hs⟩ := sigmaHat_site_error P
+lemma G_sharpOf (D : OuterTipDatum) (P : CutoffParams) : ∃ C0 : ℝ, 0 < C0 ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a →
+    |GfunOf D P c a| ≤ C0 * (lam c * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ))) := by
+  obtain ⟨Cs, hCs, c1s, hc1s, hs⟩ := sigmaHatOf_site_error D P
   refine ⟨50000 + Cs, by positivity, c1s, hc1s, fun c hc a ha => ?_⟩
   have hc0 : 0 < c := by linarith
   have ha0 : 0 < a := by linarith
   have hl : 0 < lam c := by unfold lam lambdaComb; have := kTip_pos; positivity
   obtain ⟨-, hs2⟩ := hs c hc a ha
   obtain ⟨h1, -⟩ := airySite_close ha
-  have e : Gfun P c a = lam c * (airySite a - sigmaHat P c (chiSh P c a)) := by
-    unfold Gfun Rfun
-    rw [tauHat_eq_lam_mul P hc0]; ring
-  have hd : |airySite a - sigmaHat P c (chiSh P c a)| ≤
+  have e : GfunOf D P c a = lam c * (airySite a - sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c a)) := by
+    unfold GfunOf RfunOf
+    rw [tauHatOf_eq_lam_mul D P hc0]; ring
+  have hd : |airySite a - sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c a)| ≤
       50000 * a ^ (-(4 / 3) : ℝ) + Cs * c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ) := by
-    have : airySite a - sigmaHat P c (chiSh P c a) =
-        (airySite a - airySitePhi a) - (sigmaHat P c (chiSh P c a) - airySitePhi a) := by ring
+    have : airySite a - sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c a) =
+        (airySite a - airySitePhi a) - (sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c a) - airySitePhi a) := by ring
     rw [this]
     exact (abs_sub _ _).trans (add_le_add h1 hs2)
   have hc23 : c ^ (-(2 / 3) : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
@@ -43,14 +43,22 @@ lemma G_sharp (P : CutoffParams) : ∃ C0 : ℝ, 0 < C0 ∧ ∃ c1 : ℝ, 1 ≤ 
   have hp1 : 0 ≤ a ^ (-(4 / 3) : ℝ) := (Real.rpow_pos_of_pos ha0 _).le
   have hp2 : 0 ≤ a ^ (-(2 / 3) : ℝ) := (Real.rpow_pos_of_pos ha0 _).le
   rw [e, abs_mul, abs_of_pos hl]
-  have h5 : |airySite a - sigmaHat P c (chiSh P c a)| ≤
+  have h5 : |airySite a - sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c a)| ≤
       (50000 + Cs) * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ)) := by
     have h6 : 0 ≤ c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ) := mul_nonneg hc23' hp2
     nlinarith only [hd, h6, hp1, hCs]
-  calc lam c * |airySite a - sigmaHat P c (chiSh P c a)|
+  calc lam c * |airySite a - sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c a)|
       ≤ lam c * ((50000 + Cs) * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ))) :=
         mul_le_mul_of_nonneg_left h5 hl.le
     _ = _ := by ring
+
+lemma G_sharp (P : CutoffParams) : ∃ C0 : ℝ, 0 < C0 ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a →
+    |Gfun P c a| ≤ C0 * (lam c * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ))) := by
+  obtain ⟨C0, hC0, c1, hc1, h⟩ := G_sharpOf virasoroOuterTipDatum P
+  refine ⟨C0, hC0, max c1 1, hc1.trans (le_max_left _ _), fun c hc a ha => ?_⟩
+  have hc0 : 0 < c := by have := (le_max_right c1 1).trans hc; linarith
+  rw [← GfunOf_virasoro P hc0 (by linarith)]
+  exact h c ((le_max_left _ _).trans hc) a ha
 
 lemma rpow23_cube {a : ℝ} (ha : 0 < a) : (a ^ (2 / 3 : ℝ)) ^ 3 = a ^ 2 := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul ha.le]; norm_num
@@ -98,10 +106,10 @@ lemma airySite_ge_rpow {a : ℝ} (ha : 1 ≤ a) : a ^ (2 / 3 : ℝ) / 100 ≤ ai
 
 /-- **The range of `S`**: for `c` large and `1 ≤ a ≤ k_tip c/4`, `3λ/4 < S(a) ≤ 9/20` and `S(a) ≥ ε/100`; also the same
 for `R(a) = τ̂(χ^sh_a)`. -/
-theorem S_range (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a → a ≤ kTip / 4 * c →
-    3 / 4 * lam c < Sfun P c a ∧ Sfun P c a ≤ 9 / 20 ∧ epsA c a / 100 ≤ Sfun P c a ∧
-      3 / 4 * lam c ≤ Rfun P c a ∧ Rfun P c a ≤ 9 / 20 := by
-  obtain ⟨Cs, hCs, c1s, hc1s, hs⟩ := sigmaHat_site_error P
+theorem S_rangeOf (D : OuterTipDatum) (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a → a ≤ kTip / 4 * c →
+    3 / 4 * lam c < SfunOf D P c a ∧ SfunOf D P c a ≤ 9 / 20 ∧ epsA c a / 100 ≤ SfunOf D P c a ∧
+      3 / 4 * lam c ≤ RfunOf D P c a ∧ RfunOf D P c a ≤ 9 / 20 := by
+  obtain ⟨Cs, hCs, c1s, hc1s, hs⟩ := sigmaHatOf_site_error D P
   have hk := kTip_pos
   set M : ℝ := max 50000 Cs with hM
   have hM0 : 0 < M := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
@@ -139,13 +147,13 @@ theorem S_range (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 
   have hsA34 := airySite_gt ha
   obtain ⟨hAi, -⟩ := airySite_close ha
   set sA := airySite a with hsA
-  set σ := sigmaHat P c (chiSh P c a) with hσ
-  have hŝ : Rfun P c a = lam c * σ := by
-    rw [hσ]; unfold Rfun; exact tauHat_eq_lam_mul P hc0 _
+  set σ := sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c a) with hσ
+  have hŝ : RfunOf D P c a = lam c * σ := by
+    rw [hσ]; unfold RfunOf; exact tauHatOf_eq_lam_mul D P hc0 _
   obtain ⟨hθ0, hθ1⟩ := thetaCut_mem (a / (Nsplit P c : ℝ))
   set θ := thetaCut (a / (Nsplit P c : ℝ)) with hθ
-  have hS : Sfun P c a = (1 - θ) * Rfun P c a + θ * (lam c * sA) := by
-    unfold Sfun Gfun thS; rw [← hθ]; ring
+  have hS : SfunOf D P c a = (1 - θ) * RfunOf D P c a + θ * (lam c * sA) := by
+    unfold SfunOf GfunOf thS; rw [← hθ]; ring
   have hΦσ : Φ ≤ σ := by linarith
   have hsA_le : sA ≤ Φ + M := by
     have : sA - Φ ≤ 50000 * a ^ (-(4 / 3) : ℝ) := (le_abs_self _).trans hAi
@@ -162,11 +170,11 @@ theorem S_range (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 
       linarith
     have : Cs ≤ M := le_max_right _ _
     linarith
-  have hR_lo : 3 / 4 * lam c < Rfun P c a := by
+  have hR_lo : 3 / 4 * lam c < RfunOf D P c a := by
     rw [hŝ]
     have := mul_lt_mul_of_pos_left (hΦ34.trans_le hΦσ) hlam0
     linarith only [this]
-  have hR_hi : Rfun P c a ≤ 9 / 20 := by
+  have hR_hi : RfunOf D P c a ≤ 9 / 20 := by
     rw [hŝ]
     have := mul_le_mul_of_nonneg_left hσ_le hlam0.le
     linarith only [this, hlamΦ, hlamM]
@@ -185,7 +193,7 @@ theorem S_range (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 
       hR_hi, hA_hi, hθ0, hθ1]
   · have hΦh := airySitePhi_ge_half ha
     have hAr := airySite_ge_rpow ha
-    have h1 : lam c * (a ^ (2 / 3 : ℝ) / 100) ≤ Rfun P c a := by
+    have h1 : lam c * (a ^ (2 / 3 : ℝ) / 100) ≤ RfunOf D P c a := by
       rw [hŝ]
       have : a ^ (2 / 3 : ℝ) / 100 ≤ σ := by linarith only [hΦh, hΦσ, Real.rpow_pos_of_pos ha0 (2 / 3 : ℝ)]
       exact mul_le_mul_of_nonneg_left this hlam0.le
@@ -194,10 +202,20 @@ theorem S_range (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 
     rw [e, hS]
     nlinarith only [mul_nonneg hθ0 (sub_nonneg.mpr h2), mul_nonneg (sub_nonneg.mpr hθ1) (sub_nonneg.mpr h1), hθ0, hθ1]
 
+/-- **The range of `S`**, Virasoro instance of `S_rangeOf`. -/
+theorem S_range (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a → a ≤ kTip / 4 * c →
+    3 / 4 * lam c < Sfun P c a ∧ Sfun P c a ≤ 9 / 20 ∧ epsA c a / 100 ≤ Sfun P c a ∧
+      3 / 4 * lam c ≤ Rfun P c a ∧ Rfun P c a ≤ 9 / 20 := by
+  obtain ⟨c1, hc1, h⟩ := S_rangeOf virasoroOuterTipDatum P
+  refine ⟨max c1 1, hc1.trans (le_max_left _ _), fun c hc a ha hac => ?_⟩
+  have hc0 : 0 < c := by have := (le_max_right c1 1).trans hc; linarith
+  rw [← SfunOf_virasoro P hc0 (by linarith), ← RfunOf_virasoro P hc0 (by linarith)]
+  exact h c ((le_max_left _ _).trans hc) a ha hac
+
 /-- **Radius lower bound**: if `τ̂(y) ≥ ε/100` for `ξ_* < y ≤ ξ_* + 1`, then `ε ≤ K (y - ξ_*)`. -/
-theorem rtilde_lower (P : CutoffParams) : ∃ K : ℝ, 1 ≤ K ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a y : ℝ, 1 ≤ a →
-    xiStar < y → y ≤ xiStar + 1 → epsA c a / 100 ≤ tauHat P c y → epsA c a ≤ K * (y - xiStar) := by
-  obtain ⟨CΨ, hCΨ, hΨ⟩ := psi_bound
+theorem rtildeOf_lower (D : OuterTipDatum) (P : CutoffParams) : ∃ K : ℝ, 1 ≤ K ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a y : ℝ, 1 ≤ a →
+    xiStar < y → y ≤ xiStar + 1 → epsA c a / 100 ≤ tauHatOf D P c y → epsA c a ≤ K * (y - xiStar) := by
+  obtain ⟨CΨ, hCΨ, hΨ⟩ := psiOf_bound D.toOuterStripDatum
   have hC := c1K0_pos
   obtain ⟨cL, hcL, hL⟩ := lam_mul_large (200 * CΨ)
   have hKd := P.Kδ_pos
@@ -209,7 +227,7 @@ theorem rtilde_lower (P : CutoffParams) : ∃ K : ℝ, 1 ≤ K ∧ ∃ c1 : ℝ,
   have hc0 : 0 < c := by linarith
   have hδ0 := delta_nonneg P hc1
   have hδ1 := delta_lt_quarter P hcK
-  have h1 := tauHat_sub_tau_le P hc0 hΨ hδ0 (by linarith) hy1
+  have h1 := tauHatOf_sub_tau_le D P hc0 hΨ hδ0 (by linarith) hy1
   have h2 := langerTau_le_lin hy1.le (by linarith)
   have hlam0 : 0 < lam c := by unfold lam lambdaComb; have := kTip_pos; positivity
   have hp1 : 1 ≤ a ^ (2 / 3 : ℝ) := Real.one_le_rpow ha (by norm_num)
@@ -220,11 +238,31 @@ theorem rtilde_lower (P : CutoffParams) : ∃ K : ℝ, 1 ≤ K ∧ ∃ c1 : ℝ,
     have := hL c hcL'
     have h4 : 200 * CΨ ≤ c * epsA c a := this.trans (mul_le_mul_of_nonneg_left hε hc0.le)
     linarith only [h4]
-  have h5 : tauHat P c y ≤ (1 + c1K0) * (y - xiStar) + epsA c a / 200 := by
+  have h5 : tauHatOf D P c y ≤ (1 + c1K0) * (y - xiStar) + epsA c a / 200 := by
     have := (abs_le.mp h1).2
     linarith only [this, h2, h3]
   have h6 : epsA c a / 200 ≤ (1 + c1K0) * (y - xiStar) := by linarith only [h5, hS]
   nlinarith only [h6]
+
+/-- **Radius lower bound**, Virasoro instance of `rtildeOf_lower`. -/
+theorem rtilde_lower (P : CutoffParams) : ∃ K : ℝ, 1 ≤ K ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a y : ℝ, 1 ≤ a →
+    xiStar < y → y ≤ xiStar + 1 → epsA c a / 100 ≤ tauHat P c y → epsA c a ≤ K * (y - xiStar) := by
+  obtain ⟨K, hK, c1, hc1, h⟩ := rtildeOf_lower virasoroOuterTipDatum P
+  refine ⟨K, hK, c1, hc1, fun c hc a y ha hy1 hy2 hS => ?_⟩
+  rw [← tauHatOf_virasoro P c hy1.le] at hS
+  exact h c hc a y ha hy1 hy2 hS
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.S_rangeOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms S_rangeOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.rtildeOf_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms rtildeOf_lower
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.G_sharpOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms G_sharpOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.S_range' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

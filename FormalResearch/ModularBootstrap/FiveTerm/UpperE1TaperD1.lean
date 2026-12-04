@@ -32,13 +32,13 @@ lemma eps_Delta {c a : ℝ} (ha : 0 < a) :
       = lam c * (a ^ (2 / 3 : ℝ) * a ^ (-2 : ℝ) + c ^ (-(2 / 3) : ℝ) * (a ^ (2 / 3 : ℝ) * a ^ (-(4 / 3) : ℝ))) := by ring
     _ = _ := by rw [h1, h2]
 
-/-- **First-derivative error of `S`**: `|S_1 - R_1| a ≤ C λ (a^{-4/3} + c^{-2/3} a^{-2/3})`. -/
-theorem e_bound (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ t1 : ℝ → ℝ, ∀ a : ℝ,
-    1 ≤ a → a ≤ kTip / 4 * c → HasDerivAt (tauHat P c) (t1 (chiSh P c a)) (chiSh P c a) →
-      |sj1 P c t1 a - rj1 P c t1 a| * a ≤
+/-- **First-derivative error of `S`** over `D : OuterTipDatum`: `|S_1 - R_1| a ≤ C λ (a^{-4/3} + c^{-2/3} a^{-2/3})`. -/
+theorem e_boundOf (D : OuterTipDatum) (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ t1 : ℝ → ℝ, ∀ a : ℝ,
+    1 ≤ a → a ≤ kTip / 4 * c → HasDerivAt (tauHatOf D P c) (t1 (chiShOf D.toOuterStripDatum P c a)) (chiShOf D.toOuterStripDatum P c a) →
+      |sj1Of D P c t1 a - rj1Of D.toOuterStripDatum P c t1 a| * a ≤
         C * (lam c * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ))) := by
-  obtain ⟨C0, hC0, c1g, hc1g, hG⟩ := G_sharp P
-  obtain ⟨Cr, hCr, c1r, hc1r, hr⟩ := rho1_error P
+  obtain ⟨C0, hC0, c1g, hc1g, hG⟩ := G_sharpOf D P
+  obtain ⟨Cr, hCr, c1r, hc1r, hr⟩ := rho1Of_error D P
   obtain ⟨Bθ, hBθ, hth⟩ := thetaScale_jet
   have hν := P.ν0_pos
   refine ⟨Bθ * C0 + 50000 + Cr, by positivity, max (max c1g c1r) (2 / P.ν0), le_trans hc1g
@@ -67,9 +67,9 @@ theorem e_bound (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ 
   have hΛ2 : lam c * (c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ)) ≤ Λ := by
     rw [hΛ]; nlinarith only [mul_nonneg hlam0.le hp1]
   -- decomposition
-  have e : sj1 P c t1 a - rj1 P c t1 a = thS1 (Nsplit P c : ℝ) a * Gfun P c a +
-      thS (Nsplit P c : ℝ) a * (lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1 P c t1 a)) := by
-    unfold sj1; ring
+  have e : sj1Of D P c t1 a - rj1Of D.toOuterStripDatum P c t1 a = thS1 (Nsplit P c : ℝ) a * GfunOf D P c a +
+      thS (Nsplit P c : ℝ) a * (lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1Of D.toOuterStripDatum P c t1 a)) := by
+    unfold sj1Of; ring
   have hA : |lam c * (airySite1 a - airySitePhi1 a)| * a ≤ 50000 * Λ := by
     rw [abs_mul, abs_of_pos hlam0]
     have h2 : lam c * |airySite1 a - airySitePhi1 a| * a ≤ lam c * (50000 * a ^ (-(7 / 3) : ℝ)) * a :=
@@ -77,30 +77,49 @@ theorem e_bound (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ 
     have h3 : lam c * (50000 * a ^ (-(7 / 3) : ℝ)) * a = 50000 * (lam c * (a * a ^ (-(7 / 3) : ℝ))) := by ring
     rw [e7] at h3
     nlinarith only [h2, h3, hΛ1]
-  have hB : |lam c * airySitePhi1 a - rj1 P c t1 a| * a ≤ Cr * Λ := by
-    have : rj1 P c t1 a = t1 (chiSh P c a) * xj1 P c a := rfl
+  have hB : |lam c * airySitePhi1 a - rj1Of D.toOuterStripDatum P c t1 a| * a ≤ Cr * Λ := by
+    have : rj1Of D.toOuterStripDatum P c t1 a = t1 (chiShOf D.toOuterStripDatum P c a) * xj1Of D.toOuterStripDatum P c a := rfl
     rw [this]
     nlinarith only [hrb, hΛ2, hCr]
-  have hC : |thS1 (Nsplit P c : ℝ) a * Gfun P c a| * a ≤ Bθ * C0 * Λ := by
+  have hC : |thS1 (Nsplit P c : ℝ) a * GfunOf D P c a| * a ≤ Bθ * C0 * Λ := by
     rw [abs_mul]
     have h2 : |thS1 (Nsplit P c : ℝ) a| * a ≤ Bθ := by
       have := mul_le_mul_of_nonneg_right hb1 ha0.le
       rwa [div_mul_cancel₀ _ ha0.ne'] at this
-    calc |thS1 (Nsplit P c : ℝ) a| * |Gfun P c a| * a = (|thS1 (Nsplit P c : ℝ) a| * a) * |Gfun P c a| := by ring
+    calc |thS1 (Nsplit P c : ℝ) a| * |GfunOf D P c a| * a = (|thS1 (Nsplit P c : ℝ) a| * a) * |GfunOf D P c a| := by ring
       _ ≤ Bθ * (C0 * Λ) := mul_le_mul h2 hGb (abs_nonneg _) hBθ.le
       _ = Bθ * C0 * Λ := by ring
   rw [e]
-  have hθ : |thS (Nsplit P c : ℝ) a * (lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1 P c t1 a))| ≤
-      |lam c * (airySite1 a - airySitePhi1 a)| + |lam c * airySitePhi1 a - rj1 P c t1 a| := by
+  have hθ : |thS (Nsplit P c : ℝ) a * (lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1Of D.toOuterStripDatum P c t1 a))| ≤
+      |lam c * (airySite1 a - airySitePhi1 a)| + |lam c * airySitePhi1 a - rj1Of D.toOuterStripDatum P c t1 a| := by
     rw [abs_mul, abs_of_nonneg h0]
-    calc thS (Nsplit P c : ℝ) a * |lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1 P c t1 a)|
-        ≤ 1 * |lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1 P c t1 a)| :=
+    calc thS (Nsplit P c : ℝ) a * |lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1Of D.toOuterStripDatum P c t1 a)|
+        ≤ 1 * |lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1Of D.toOuterStripDatum P c t1 a)| :=
           mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
       _ ≤ _ := by rw [one_mul]; exact abs_add_le _ _
-  have h3 := abs_add_le (thS1 (Nsplit P c : ℝ) a * Gfun P c a)
-    (thS (Nsplit P c : ℝ) a * (lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1 P c t1 a)))
+  have h3 := abs_add_le (thS1 (Nsplit P c : ℝ) a * GfunOf D P c a)
+    (thS (Nsplit P c : ℝ) a * (lam c * (airySite1 a - airySitePhi1 a) + (lam c * airySitePhi1 a - rj1Of D.toOuterStripDatum P c t1 a)))
   have h4 := mul_le_mul_of_nonneg_right (h3.trans (add_le_add le_rfl hθ)) ha0.le
   nlinarith only [h4, hA, hB, hC]
+
+/-- **First-derivative error of `S`**, Virasoro instance of `e_boundOf`. -/
+theorem e_bound (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ t1 : ℝ → ℝ, ∀ a : ℝ,
+    1 ≤ a → a ≤ kTip / 4 * c → HasDerivAt (tauHat P c) (t1 (chiSh P c a)) (chiSh P c a) →
+      |sj1 P c t1 a - rj1 P c t1 a| * a ≤
+        C * (lam c * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ))) := by
+  obtain ⟨C, hC, c1, hc1, h⟩ := e_boundOf virasoroOuterTipDatum P
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
+  refine ⟨C, hC, max c1 c1q, hc1.trans (le_max_left _ _), fun c hc t1 a ha hac hT => ?_⟩
+  have hc0 : 0 < c := by have := (le_max_right c1 c1q).trans hc; linarith [hc1q]
+  have hlt := (hq c ((le_max_right _ _).trans hc) a ha).1
+  have := h c ((le_max_left _ _).trans hc) t1 a ha hac
+    (hT.congr_of_eventuallyEq ((show ∀ᶠ y in 𝓝 (chiSh P c a), xiStar < y from Ioi_mem_nhds hlt).mono
+      fun _ hy => tauHatOf_virasoro P c hy.le))
+  rwa [sj1Of_virasoro P hc0 (by linarith) t1] at this
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.e_boundOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e_boundOf
 
 /-- Pure algebra for the first clause: `w t_y = 1`, `s_1 = t_X X_1 + e` gives `|w s_1/X_1 - 1| ≤ 2|t_X - t_y| + 2|e|/X_1`. -/
 lemma alg_D1 {w ty tX X1 e s1 : ℝ} (hw : w * ty = 1) (hw0 : 0 < w) (hw2 : w ≤ 2) (hX : 0 < X1)

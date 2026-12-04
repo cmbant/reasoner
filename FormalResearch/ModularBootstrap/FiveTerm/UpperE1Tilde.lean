@@ -49,30 +49,30 @@ lemma tauHat_inj_window {f t1 t2 t3 : ℝ → ℝ} {lo : ℝ} (hlo : xiStar ≤ 
       linarith
   exact hmono.injOn ⟨hx, hx1⟩ ⟨hy, hy1⟩ hxy
 
-/-- **Derivatives of `χ̃`**. For `1 ≤ a ≤ 2N_split`, `χ̃_a = τ̂^{-1}(S(a))` lies in the window, `τ̂(χ̃_a) = S(a)`, and its
+/-- **Derivatives of `χ̃`** over `D : OuterTipDatum`. For `1 ≤ a ≤ 2N_split`, `χ̃_a = τ̂^{-1}(S(a))` lies in the window, `τ̂(χ̃_a) = S(a)`, and its
 first three derivatives are the composite of the chains of `τ̂^{-1}` and `S`. -/
-theorem tilde_derivs (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ B Kw : ℝ, 1 ≤ B ∧ 1 ≤ Kw ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∃ t1 t2 t3 : ℝ → ℝ, (∀ x : ℝ, xiStar < x → Ch (tauHat P c) t1 t2 t3 x) ∧
+theorem tilde_derivsOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ B Kw : ℝ, 1 ≤ B ∧ 1 ≤ Kw ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∃ t1 t2 t3 : ℝ → ℝ, (∀ x : ℝ, xiStar < x → Ch (tauHatOf D P c) t1 t2 t3 x) ∧
       (∀ x : ℝ, xiStar + Kw / c < x → x ≤ xiStar + 1 →
         1 / 2 ≤ t1 x ∧ |t1 x| ≤ B ∧ |t2 x| ≤ B * (1 + c⁻¹ * ((x - xiStar) ^ 2)⁻¹) ∧
           |t3 x| ≤ B * (1 + c⁻¹ * ((x - xiStar) ^ 3)⁻¹)) ∧
       ∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P c : ℝ) →
-        xiStar + Kw / c < chiTilde P c a ∧ chiTilde P c a ≤ xiStar + 1 ∧ tauHat P c (chiTilde P c a) = Sfun P c a ∧
-        deriv (chiTilde P c) a = (t1 (chiTilde P c a))⁻¹ * sj1 P c t1 a ∧
-        deriv (deriv (chiTilde P c)) a =
-          -(t2 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 3) * sj1 P c t1 a ^ 2 +
-            (t1 (chiTilde P c a))⁻¹ * sj2 P c t1 t2 a ∧
-        deriv (deriv (deriv (chiTilde P c))) a =
-          -(t3 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 4 +
-              3 * t2 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 2 *
-                (-(t2 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 3))) * sj1 P c t1 a ^ 3 +
-            3 * (-(t2 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 3) * (sj1 P c t1 a * sj2 P c t1 t2 a)) +
-            (t1 (chiTilde P c a))⁻¹ * sj3 P c t1 t2 t3 a := by
-  obtain ⟨B, Kw, hB, hKw, c1v, hc1v, hv⟩ := tauHatInv_chain P
-  obtain ⟨c1S, hc1S, hS⟩ := Ch_S P
-  obtain ⟨c1R, hc1R, hR⟩ := S_range P
-  obtain ⟨c1q, hc1q, hq⟩ := rc_quantile P (Kw + 1)
-  obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiSh_sizes P
+        xiStar + Kw / c < chiTildeOf D P c a ∧ chiTildeOf D P c a ≤ xiStar + 1 ∧ tauHatOf D P c (chiTildeOf D P c a) = SfunOf D P c a ∧
+        deriv (chiTildeOf D P c) a = (t1 (chiTildeOf D P c a))⁻¹ * sj1Of D P c t1 a ∧
+        deriv (deriv (chiTildeOf D P c)) a =
+          -(t2 (chiTildeOf D P c a) * ((t1 (chiTildeOf D P c a))⁻¹) ^ 3) * sj1Of D P c t1 a ^ 2 +
+            (t1 (chiTildeOf D P c a))⁻¹ * sj2Of D P c t1 t2 a ∧
+        deriv (deriv (deriv (chiTildeOf D P c))) a =
+          -(t3 (chiTildeOf D P c a) * ((t1 (chiTildeOf D P c a))⁻¹) ^ 4 +
+              3 * t2 (chiTildeOf D P c a) * ((t1 (chiTildeOf D P c a))⁻¹) ^ 2 *
+                (-(t2 (chiTildeOf D P c a) * ((t1 (chiTildeOf D P c a))⁻¹) ^ 3))) * sj1Of D P c t1 a ^ 3 +
+            3 * (-(t2 (chiTildeOf D P c a) * ((t1 (chiTildeOf D P c a))⁻¹) ^ 3) * (sj1Of D P c t1 a * sj2Of D P c t1 t2 a)) +
+            (t1 (chiTildeOf D P c a))⁻¹ * sj3Of D P c t1 t2 t3 a := by
+  obtain ⟨B, Kw, hB, hKw, c1v, hc1v, hv⟩ := tauHatInvOf_chain D P
+  obtain ⟨c1S, hc1S, hS⟩ := Ch_SOf D P
+  obtain ⟨c1R, hc1R, hR⟩ := S_rangeOf D P
+  obtain ⟨c1q, hc1q, hq⟩ := rc_quantileOf D.toOuterStripDatum P (Kw + 1)
+  obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiShOf_sizes D.toOuterStripDatum P
   obtain ⟨Bθ, hBθ, hth⟩ := thetaScale_jet
   have hk := kTip_pos
   have hν0 := P.ν0_pos
@@ -91,9 +91,9 @@ theorem tilde_derivs (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ B Kw :
     linarith
   have hth2 : ∀ a' : ℝ, 2 * (Nsplit P c : ℝ) ≤ a' → thS (Nsplit P c : ℝ) a' = 0 := (hth (Nsplit P c : ℝ) hNpos).2.2.2.2
   -- the chain of `S` at every `a' > 3/4`
-  have hSd : ∀ a' : ℝ, 3 / 4 < a' → Ch (Sfun P c) (sj1 P c t1) (sj2 P c t1 t2) (sj3 P c t1 t2 t3) a' := fun a' ha' =>
+  have hSd : ∀ a' : ℝ, 3 / 4 < a' → Ch (SfunOf D P c) (sj1Of D P c t1) (sj2Of D P c t1 t2) (sj3Of D P c t1 t2 t3) a' := fun a' ha' =>
     hS c hcS t1 t2 t3 a' ha' (hch _ (hq c hcq a' ha'.le).1)
-  set W : Set ℝ := Ioo (3 / 4) (kTip / 4 * c) ∩ Sfun P c ⁻¹' Ioo (3 / 4 * lam c) (1 / 2) with hW
+  set W : Set ℝ := Ioo (3 / 4) (kTip / 4 * c) ∩ SfunOf D P c ⁻¹' Ioo (3 / 4 * lam c) (1 / 2) with hW
   have hWopen : IsOpen W := by
     refine ContinuousOn.isOpen_inter_preimage ?_ isOpen_Ioo isOpen_Ioo
     exact fun a' ha' => (hSd a' ha'.1).1.continuousAt.continuousWithinAt
@@ -103,31 +103,31 @@ theorem tilde_derivs (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ B Kw :
     obtain ⟨r1, r2, -, -, -⟩ := hR c hcR a' h1 h3
     refine ⟨⟨by linarith, by nlinarith only [h2, hk, hc0]⟩, ?_, ?_⟩
     · exact r1
-    · show Sfun P c a' < 1 / 2
+    · show SfunOf D P c a' < 1 / 2
       linarith
   have haW : a ∈ W := hmemW a ha haK
   -- `χ̃ = τ̂^{-1} ∘ S` on `W`
-  have hEq : ∀ a' ∈ W, chiTilde P c a' = tauHatInv P c (Sfun P c a') := by
+  have hEq : ∀ a' ∈ W, chiTildeOf D P c a' = tauHatInvOf D P c (SfunOf D P c a') := by
     intro a' ha'
     by_cases h2 : a' ≤ 2 * (Nsplit P c : ℝ)
-    · unfold chiTilde
+    · unfold chiTildeOf
       rw [if_pos h2]
       congr 1
-      unfold Sfun Gfun Rfun thS
+      unfold SfunOf GfunOf RfunOf thS
       ring
     · have h2' := not_le.mp h2
       have h1a : 1 ≤ a' := by linarith [hNge.1]
       obtain ⟨⟨-, hak⟩, hs1, hs2⟩ := ha'
       obtain ⟨hlt, -, hcr⟩ := hq c hcq a' (by linarith)
       obtain ⟨-, -, -, hr1, -⟩ := hsz c hcx a' h1a (by linarith)
-      have hSR : Sfun P c a' = tauHat P c (chiSh P c a') := by
-        unfold Sfun Rfun
-        rw [hth2 a' h2'.le]; unfold Gfun Rfun; ring
-      obtain ⟨hw1, hw2, hw3, -⟩ := hV (Sfun P c a') hs1 hs2
-      unfold chiTilde
+      have hSR : SfunOf D P c a' = tauHatOf D P c (chiShOf D.toOuterStripDatum P c a') := by
+        unfold SfunOf RfunOf
+        rw [hth2 a' h2'.le]; unfold GfunOf RfunOf; ring
+      obtain ⟨hw1, hw2, hw3, -⟩ := hV (SfunOf D P c a') hs1 hs2
+      unfold chiTildeOf
       rw [if_neg h2]
-      have hXw : xiStar + Kw / c < chiSh P c a' := by
-        have : Kw / c < chiSh P c a' - xiStar := by
+      have hXw : xiStar + Kw / c < chiShOf D.toOuterStripDatum P c a' := by
+        have : Kw / c < chiShOf D.toOuterStripDatum P c a' - xiStar := by
           rw [div_lt_iff₀ hc0]; linarith
         linarith
       have hKc : 0 < Kw / c := by positivity
@@ -135,28 +135,73 @@ theorem tilde_derivs (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ B Kw :
         (fun x hx hx1 => (hwin x hx hx1).1) hXw (by linarith) hw1 hw2 ?_)
       rw [hw3, hSR]
   -- the chain of `χ̃` on `W`
-  have hChW : ∀ a' ∈ W, Ch (chiTilde P c)
-      (fun x => (t1 (tauHatInv P c (Sfun P c x)))⁻¹ * sj1 P c t1 x)
-      (fun x => -(t2 (tauHatInv P c (Sfun P c x)) * ((t1 (tauHatInv P c (Sfun P c x)))⁻¹) ^ 3) * sj1 P c t1 x ^ 2 +
-        (t1 (tauHatInv P c (Sfun P c x)))⁻¹ * sj2 P c t1 t2 x)
-      (fun x => -(t3 (tauHatInv P c (Sfun P c x)) * ((t1 (tauHatInv P c (Sfun P c x)))⁻¹) ^ 4 +
-              3 * t2 (tauHatInv P c (Sfun P c x)) * ((t1 (tauHatInv P c (Sfun P c x)))⁻¹) ^ 2 *
-                (-(t2 (tauHatInv P c (Sfun P c x)) * ((t1 (tauHatInv P c (Sfun P c x)))⁻¹) ^ 3))) * sj1 P c t1 x ^ 3 +
-            3 * (-(t2 (tauHatInv P c (Sfun P c x)) * ((t1 (tauHatInv P c (Sfun P c x)))⁻¹) ^ 3) *
-              (sj1 P c t1 x * sj2 P c t1 t2 x)) +
-            (t1 (tauHatInv P c (Sfun P c x)))⁻¹ * sj3 P c t1 t2 t3 x) a' := by
+  have hChW : ∀ a' ∈ W, Ch (chiTildeOf D P c)
+      (fun x => (t1 (tauHatInvOf D P c (SfunOf D P c x)))⁻¹ * sj1Of D P c t1 x)
+      (fun x => -(t2 (tauHatInvOf D P c (SfunOf D P c x)) * ((t1 (tauHatInvOf D P c (SfunOf D P c x)))⁻¹) ^ 3) * sj1Of D P c t1 x ^ 2 +
+        (t1 (tauHatInvOf D P c (SfunOf D P c x)))⁻¹ * sj2Of D P c t1 t2 x)
+      (fun x => -(t3 (tauHatInvOf D P c (SfunOf D P c x)) * ((t1 (tauHatInvOf D P c (SfunOf D P c x)))⁻¹) ^ 4 +
+              3 * t2 (tauHatInvOf D P c (SfunOf D P c x)) * ((t1 (tauHatInvOf D P c (SfunOf D P c x)))⁻¹) ^ 2 *
+                (-(t2 (tauHatInvOf D P c (SfunOf D P c x)) * ((t1 (tauHatInvOf D P c (SfunOf D P c x)))⁻¹) ^ 3))) * sj1Of D P c t1 x ^ 3 +
+            3 * (-(t2 (tauHatInvOf D P c (SfunOf D P c x)) * ((t1 (tauHatInvOf D P c (SfunOf D P c x)))⁻¹) ^ 3) *
+              (sj1Of D P c t1 x * sj2Of D P c t1 t2 x)) +
+            (t1 (tauHatInvOf D P c (SfunOf D P c x)))⁻¹ * sj3Of D P c t1 t2 t3 x) a' := by
     intro a' ha'
-    have hVc := (hV (Sfun P c a') ha'.2.1 ha'.2.2).2.2.2
+    have hVc := (hV (SfunOf D P c a') ha'.2.1 ha'.2.2).2.2.2
     have hcomp := Ch.comp hVc (hSd a' ha'.1.1)
-    have hev : chiTilde P c =ᶠ[𝓝 a'] fun x => tauHatInv P c (Sfun P c x) := by
+    have hev : chiTildeOf D P c =ᶠ[𝓝 a'] fun x => tauHatInvOf D P c (SfunOf D P c x) := by
       filter_upwards [hWopen.mem_nhds ha'] with x hx using hEq x hx
     exact ⟨hcomp.1.congr_of_eventuallyEq hev, hcomp.2.1, hcomp.2.2⟩
   obtain ⟨d1, d2, d3⟩ := deriv_chain_of_open hWopen hChW a haW
   have hy := hEq a haW
   obtain ⟨hs1, hs2⟩ := haW.2
-  obtain ⟨hw1, hw2, hw3, -⟩ := hV (Sfun P c a) hs1 hs2
+  obtain ⟨hw1, hw2, hw3, -⟩ := hV (SfunOf D P c a) hs1 hs2
   rw [← hy] at hw1 hw2 hw3 d1 d2 d3
   exact ⟨hw1, hw2, hw3, d1, d2, d3⟩
+
+/-- **Derivatives of `χ̃`**, Virasoro instance of `tilde_derivsOf`. -/
+theorem tilde_derivs (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ B Kw : ℝ, 1 ≤ B ∧ 1 ≤ Kw ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∃ t1 t2 t3 : ℝ → ℝ, (∀ x : ℝ, xiStar < x → Ch (tauHat P c) t1 t2 t3 x) ∧
+      (∀ x : ℝ, xiStar + Kw / c < x → x ≤ xiStar + 1 →
+        1 / 2 ≤ t1 x ∧ |t1 x| ≤ B ∧ |t2 x| ≤ B * (1 + c⁻¹ * ((x - xiStar) ^ 2)⁻¹) ∧
+          |t3 x| ≤ B * (1 + c⁻¹ * ((x - xiStar) ^ 3)⁻¹)) ∧
+      ∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P c : ℝ) →
+        xiStar + Kw / c < chiTilde P c a ∧ chiTilde P c a ≤ xiStar + 1 ∧ tauHat P c (chiTilde P c a) = Sfun P c a ∧
+        deriv (chiTilde P c) a = (t1 (chiTilde P c a))⁻¹ * sj1 P c t1 a ∧
+        deriv (deriv (chiTilde P c)) a =
+          -(t2 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 3) * sj1 P c t1 a ^ 2 +
+            (t1 (chiTilde P c a))⁻¹ * sj2 P c t1 t2 a ∧
+        deriv (deriv (deriv (chiTilde P c))) a =
+          -(t3 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 4 +
+              3 * t2 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 2 *
+                (-(t2 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 3))) * sj1 P c t1 a ^ 3 +
+            3 * (-(t2 (chiTilde P c a) * ((t1 (chiTilde P c a))⁻¹) ^ 3) * (sj1 P c t1 a * sj2 P c t1 t2 a)) +
+            (t1 (chiTilde P c a))⁻¹ * sj3 P c t1 t2 t3 a := by
+  obtain ⟨B, Kw, hB, hKw, c1, hc1, h⟩ := tilde_derivsOf virasoroOuterTipDatum P hν
+  refine ⟨B, Kw, hB, hKw, max c1 1, hc1.trans (le_max_left _ _), fun c hc => ?_⟩
+  have hc0 : 0 < c := by have := (le_max_right c1 1).trans hc; linarith
+  obtain ⟨t1, t2, t3, hch, hwin, hA⟩ := h c ((le_max_left _ _).trans hc)
+  refine ⟨t1, t2, t3, fun x hx => Ch_tauHat_of_Of P c hx (hch x hx), hwin, fun a ha haN => ?_⟩
+  obtain ⟨e1, e2, e3, d1, d2, d3⟩ := hA a ha haN
+  have ha' : 1 / 2 ≤ a := by linarith
+  have hev : chiTildeOf virasoroOuterTipDatum P c =ᶠ[𝓝 a] chiTilde P c := by
+    filter_upwards [Ioi_mem_nhds (show (1 / 2 : ℝ) < a by linarith)] with y hy
+    exact chiTildeOf_virasoro P c y (chiSh_spec_half P hc0 (le_of_lt hy)).1.le
+  have ev0 : chiTildeOf virasoroOuterTipDatum P c a = chiTilde P c a := hev.self_of_nhds
+  have hd1 : deriv (chiTilde P c) a = deriv (chiTildeOf virasoroOuterTipDatum P c) a := hev.deriv_eq.symm
+  have hd2 : deriv (deriv (chiTilde P c)) a = deriv (deriv (chiTildeOf virasoroOuterTipDatum P c)) a :=
+    hev.deriv.deriv_eq.symm
+  have hd3 : deriv (deriv (deriv (chiTilde P c))) a = deriv (deriv (deriv (chiTildeOf virasoroOuterTipDatum P c))) a :=
+    hev.deriv.deriv.deriv_eq.symm
+  have hKc : 0 < Kw / c := div_pos (by linarith) hc0
+  rw [ev0] at e1 e2 e3 d1 d2 d3
+  rw [SfunOf_virasoro P hc0 ha', tauHatOf_virasoro P c (by linarith)] at e3
+  simp only [sj1Of_virasoro P hc0 ha' t1, sj2Of_virasoro P hc0 ha' t1 t2, sj3Of_virasoro P hc0 ha' t1 t2 t3] at d1 d2 d3
+  rw [hd1]; rw [hd2]; rw [hd3]
+  exact ⟨e1, e2, e3, d1, d2, d3⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tilde_derivsOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tilde_derivsOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tilde_derivs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

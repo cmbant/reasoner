@@ -75,16 +75,15 @@ lemma dphi_abs_le : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ δ x : ℝ, xiStar < x → 
 /-- **`x_split` is within `r` of the tip** from the two clauses of `E1` that concern `χ^sh_N` and `χ̃_N`
 (`M_c(χ^sh_N) = N - 1/4` and the taper bound), when `ν_0 ≤ r²/24`, `c` large.  Class: proved (input: `E1` clauses as
 hypotheses). -/
-theorem xsplit_lt_of_E1 : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (P0 : CutoffParams) (c r C : ℝ), 0 < r → 0 ≤ C →
+theorem xsplit_lt_of_E1Of (D : OuterStripDatum) : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (P0 : CutoffParams) (c r C xt x : ℝ), 0 < r → 0 ≤ C →
     P0.ν0 ≤ r ^ 2 / 24 → 1 ≤ c → 1 ≤ Nsplit P0 c → 2 * C * lam c ≤ r / 2 → 12 * C₀ / (π * r ^ 2) < c →
-    Mc P0 c (chiSh P0 c (Nsplit P0 c : ℝ)) = (Nsplit P0 c : ℝ) - 1 / 4 →
-    |chiTilde P0 c (Nsplit P0 c : ℝ) - chiSh P0 c (Nsplit P0 c : ℝ)| ≤
+    c * cumulN x + D.dphi (delta P0 c) x / (2 * π) = (Nsplit P0 c : ℝ) - 1 / 4 →
+    |xt - x| ≤
       C * lam c * ((Nsplit P0 c : ℝ) ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * (Nsplit P0 c : ℝ) ^ (-(2 / 3) : ℝ)) →
-    xsplit P0 c < xiStar + r := by
-  obtain ⟨C₀, hC₀, hd⟩ := dphi_abs_le
-  refine ⟨C₀, hC₀, fun P0 c r C hr hC hν hc1 hN hlam hc hM hcl => ?_⟩
+    xt < xiStar + r := by
+  obtain ⟨C₀, hC₀, hd⟩ := dphiOf_abs_le D
+  refine ⟨C₀, hC₀, fun P0 c r C xt x hr hC hν hc1 hN hlam hc hM hcl => ?_⟩
   set N : ℕ := Nsplit P0 c with hNdef
-  set x : ℝ := chiSh P0 c (N : ℝ) with hx
   have hpi := Real.pi_pos
   have hNle : (N : ℝ) ≤ P0.ν0 * c := Nat.floor_le (by have := P0.ν0_pos; positivity)
   have hxlt : x < xiStar + r / 2 := by
@@ -97,8 +96,8 @@ theorem xsplit_lt_of_E1 : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (P0 : CutoffParams) (
         cumulN_strictMonoOn.monotoneOn (by simp [Set.mem_Ici]; linarith) (by simp [Set.mem_Ici]; linarith) hcon
       linarith
     have hdp := hd (delta P0 c) x hxs
-    have hMc : c * cumulN x + dphi (delta P0 c) x / (2 * π) = (N : ℝ) - 1 / 4 := hM
-    have hdp2 : dphi (delta P0 c) x / (2 * π) ≥ -(C₀ / (2 * π)) := by
+    have hMc : c * cumulN x + D.dphi (delta P0 c) x / (2 * π) = (N : ℝ) - 1 / 4 := hM
+    have hdp2 : D.dphi (delta P0 c) x / (2 * π) ≥ -(C₀ / (2 * π)) := by
       have := (abs_le.mp hdp).1
       rw [ge_iff_le, ← neg_div]
       exact div_le_div_of_nonneg_right this (by positivity)
@@ -125,14 +124,27 @@ theorem xsplit_lt_of_E1 : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (P0 : CutoffParams) (
         _ = 1 := by norm_num
     linarith
   have hCl : 0 ≤ C * lam c := mul_nonneg hC hlam0
-  have hcl' : |chiTilde P0 c (N : ℝ) - x| ≤ 2 * C * lam c := by
+  have hcl' : |xt - x| ≤ 2 * C * lam c := by
     calc _ ≤ C * lam c * ((N : ℝ) ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * (N : ℝ) ^ (-(2 / 3) : ℝ)) := hcl
       _ ≤ C * lam c * 2 := mul_le_mul_of_nonneg_left hsum hCl
       _ = 2 * C * lam c := by ring
-  have hxs : xsplit P0 c = chiTilde P0 c (N : ℝ) := rfl
-  rw [hxs]
   have := (abs_le.mp hcl').2
   linarith
+
+/-- **`x_split` is within `r` of the tip** (Virasoro instance of `xsplit_lt_of_E1Of`). -/
+theorem xsplit_lt_of_E1 : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (P0 : CutoffParams) (c r C : ℝ), 0 < r → 0 ≤ C →
+    P0.ν0 ≤ r ^ 2 / 24 → 1 ≤ c → 1 ≤ Nsplit P0 c → 2 * C * lam c ≤ r / 2 → 12 * C₀ / (π * r ^ 2) < c →
+    Mc P0 c (chiSh P0 c (Nsplit P0 c : ℝ)) = (Nsplit P0 c : ℝ) - 1 / 4 →
+    |chiTilde P0 c (Nsplit P0 c : ℝ) - chiSh P0 c (Nsplit P0 c : ℝ)| ≤
+      C * lam c * ((Nsplit P0 c : ℝ) ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * (Nsplit P0 c : ℝ) ^ (-(2 / 3) : ℝ)) →
+    xsplit P0 c < xiStar + r := by
+  obtain ⟨C₀, hC₀, h⟩ := xsplit_lt_of_E1Of virasoroOuterStripDatum
+  exact ⟨C₀, hC₀, fun P0 c r C hr hC hν hc1 hN hlam hc hM hcl =>
+    h P0 c r C _ _ hr hC hν hc1 hN hlam hc hM hcl⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.xsplit_lt_of_E1Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xsplit_lt_of_E1Of
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.xsplit_lt_of_E1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
