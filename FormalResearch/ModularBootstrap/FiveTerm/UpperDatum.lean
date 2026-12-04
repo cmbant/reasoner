@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterTipDatum
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Assembly
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Sigma
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Lobe
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBandTarget
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEdgeIdentity
@@ -131,6 +132,15 @@ structure UpperDatum extends OuterTipDatum where
   hEeExt_modulus : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 4 → ∀ {x : ℝ}, xiStar ≤ x →
     ‖EeExt δ (x : ℂ)‖ * Real.exp (toOuterStripDatum.DeltaPhi δ (x : ℂ)).re =
       ‖fDelta Gout δ (Complex.I * (yOfX x : ℂ))‖
+  /-- Lobe modulus identity `‖ℰ_δ(x)‖ e^{Re ΔΦ_δ(x)} = ‖F_δ(ζ_D(x))‖` on the tip lobe `|x| < ξ_*`, where
+  `ζ_D(x) = zetaDReal x ∈ (0, 1)` is real (`cts:smooth-env` (2), `ctu:strip`, consumed by E7 `fnorm_pos`,
+  `uProf_potential_all`; companion of `hEeExt_modulus`, which covers `x ≥ ξ_*`). -/
+  hEeExt_modulus_lobe : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 4 → ∀ {x : ℝ}, |x| < xiStar →
+    ‖EeExt δ (x : ℂ)‖ * Real.exp (toOuterStripDatum.DeltaPhi δ (x : ℂ)).re =
+      ‖fDelta Gout δ (zetaDReal x : ℂ)‖
+  /-- Continuity of `F_δ^{(D)}` on `closure halfDisc \ singPts` for `δ ∈ (0, 1/4)`
+  (`cts:smooth-env` (1), consumed by E7 `continuousOn_fnorm`, `tendsto_Estripped_real_lt`). -/
+  hfDelta_cont : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 4 → ContinuousOn (fDelta Gout δ) (closure halfDisc \ singPts)
   /-- Even part of the `δ = 0` limiting amplitude `B_{0,ev}^{(D)}(q; a)` (`cts:regI-vdC`, `ctu:B0`,
   `ctu:Csub`, consumed by `E4`). -/
   B0ev : ℂ → ℂ → ℂ
@@ -636,6 +646,8 @@ noncomputable def virasoroUpperDatum : UpperDatum where
   hWslit_cont := virasoro_Wslit_cont
   hWslit_lower := virasoro_Wslit_lower
   hEeExt_modulus := fun {_} hδ0 hδ4 {_} hx => EeExt_modulus_identity hδ0 hδ4 hx
+  hEeExt_modulus_lobe := fun {_} hδ0 hδ4 {_} hx => UpperE7.EeExt_modulus_identity_lobe hδ0 hδ4 hx
+  hfDelta_cont := fun {_} hδ0 hδ4 => (fDelta_hAdm gout_outerDatum_g1Out hδ0 (by linarith)).cont
   B0ev := UpperDesign.B0ev
   hB0ev_eq := by
     obtain ⟨r1, hr1, h1⟩ := B0ev_eq_evenPart

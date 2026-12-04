@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Kernel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Phi
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Fexact
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperFexactOf
 
 /-!
 # The exact even envelope in the FIVE-U tip chart (`cts:upper-vac`, `ctu:tip-kernel` (2))
@@ -109,12 +110,6 @@ noncomputable def virasoroTipThermalDatum : TipThermalDatum virasoroOuterTipDatu
   hPos := tipThermalPos
   hXiStar := tipThermalXiStar
   hWslit := fun _ => rfl
-
-/-- General-outer `F_even^exact` over `D : OuterTipDatum` (`cts:shifted-langer`, `ctu:tip-kernel`). -/
-noncomputable def FexactOf (D : OuterTipDatum) (P : CutoffParams) (c x : ℝ) : ℝ :=
-  ‖fDelta D.Gout (delta P c) (zetaD (x : ℂ))‖ *
-    Real.exp (-(3 * π * kTip * (max (-(langerTau x)) 0) ^ (1 / 2 : ℝ) *
-      UpperE0.psiDeltaOf D (delta P c) (langerTau x)))
 
 /-- General-outer `G_geo` over `D : OuterTipDatum` and `T : TipThermalDatum D`
 (`cts:upper-vac`, `ctu:tip-kernel` (2)). -/

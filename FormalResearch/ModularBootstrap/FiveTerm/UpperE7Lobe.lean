@@ -10,6 +10,10 @@ boundary value of `ζ_D` is the *real* point `ζ_D(x) = zetaDReal x ∈ (0,1)` (
 (`im_DeltaPhi_real_abs_lt`), so
 `ℰ_δ(x) = F_δ(ζ_D(x)) e^{-ΔΦ_δ(x)}` and `‖ℰ_δ(x)‖ e^{Re ΔΦ_δ(x)} = ‖F_δ(ζ_D(x))‖`
 (`tendsto_Estripped_real_lt`, `EeBdry_modulus_identity_lobe`, `EeExt_modulus_identity_lobe`).  Class: proved.
+
+Over a datum `D : UpperDatum` the lobe identity is the field `hEeExt_modulus_lobe` and continuity of `F_δ` is the field `hfDelta_cont`.  This file
+proves them for the Virasoro datum (`UpperDatum` imports it, so it stays below the datum); the general-weight proofs are
+`gwEeExt_modulus_identity_lobe` (`UpperDatumGW`).
 -/
 
 @[expose] public section

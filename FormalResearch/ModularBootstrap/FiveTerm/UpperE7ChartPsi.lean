@@ -22,21 +22,26 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.Upper.Ramped
 open FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
-/-- **`Ψ_δ` near `0`**: continuity on `(-τ_0, ∞)` and a derivative of size `≤ M` on `|τ| < τ_0/2`, uniformly in `δ`. -/
-theorem psiDelta_near_zero : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
-    ContinuousOn (psiDelta δ) (Ioi (-τ0)) ∧
-      ∀ τ : ℝ, |τ| < τ0 / 2 → ∃ d : ℝ, HasDerivAt (psiDelta δ) d τ ∧ |d| ≤ M := by
-  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.e0
-  refine ⟨τ0, 2 * C / τ0, hτ0, by positivity, fun δ hδ0 hδ1 => ?_⟩
-  obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
-  have hder : ∀ τ : ℝ, |τ| < τ0 → HasDerivAt (psiDelta δ) (deriv Ψc (τ : ℂ)).re τ := by
+/-- **`Ψ_δ` near `0`, abstract form**: if for every `δ ∈ (0, 1/4)` the real function `ψ δ` is continuous on `τ > 0` and
+agrees on `|τ| < τ_0` with the restriction of a holomorphic `Ψ_c` on `ball 0 τ_0` with `‖Ψ_c‖ ≤ C`, then `ψ δ` is continuous on
+`(-τ_0, ∞)` and differentiable on `|τ| < τ_0/2` with `|ψ δ'| ≤ 2C/τ_0`.  Instances: `psiDelta` (Virasoro, `psiDelta_near_zero`) and
+`psiDeltaOf D` (`psiDeltaOf_near_zero`). -/
+theorem psi_near_zero_of_ext {ψ : ℝ → ℝ → ℝ} {τ0 C : ℝ} (hτ0 : 0 < τ0)
+    (hcont : ∀ δ τ : ℝ, 0 < τ → ContinuousAt (ψ δ) τ)
+    (h : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∃ Ψc : ℂ → ℂ, DifferentiableOn ℂ Ψc (ball (0 : ℂ) τ0) ∧
+      (∀ τ : ℝ, |τ| < τ0 → Ψc (τ : ℂ) = (ψ δ τ : ℂ)) ∧ ∀ z ∈ ball (0 : ℂ) τ0, ‖Ψc z‖ ≤ C)
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) :
+    ContinuousOn (ψ δ) (Ioi (-τ0)) ∧
+      ∀ τ : ℝ, |τ| < τ0 / 2 → ∃ d : ℝ, HasDerivAt (ψ δ) d τ ∧ |d| ≤ 2 * C / τ0 := by
+  obtain ⟨Ψc, hdiff, hreal, hbd⟩ := h δ hδ0 hδ1
+  have hder : ∀ τ : ℝ, |τ| < τ0 → HasDerivAt (ψ δ) (deriv Ψc (τ : ℂ)).re τ := by
     intro τ hτ
     have hmem : (τ : ℂ) ∈ ball (0 : ℂ) τ0 := by
       rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hτ
     have hd : HasDerivAt Ψc (deriv Ψc (τ : ℂ)) (τ : ℂ) :=
       ((hdiff.differentiableAt (isOpen_ball.mem_nhds hmem))).hasDerivAt
     have h1 := hd.real_of_complex
-    have heq : (fun x : ℝ => (Ψc (x : ℂ)).re) =ᶠ[𝓝 τ] psiDelta δ := by
+    have heq : (fun x : ℝ => (Ψc (x : ℂ)).re) =ᶠ[𝓝 τ] ψ δ := by
       have : ∀ᶠ x in 𝓝 τ, |x| < τ0 := by
         have : IsOpen {x : ℝ | |x| < τ0} := isOpen_lt continuous_abs continuous_const
         exact this.mem_nhds hτ
@@ -46,7 +51,7 @@ theorem psiDelta_near_zero : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ
   refine ⟨?_, fun τ hτ => ⟨(deriv Ψc (τ : ℂ)).re, hder τ (by linarith [(abs_lt.1 hτ).1]) , ?_⟩⟩
   · intro τ hτ
     rcases lt_or_ge 0 τ with h0 | h0
-    · exact (FormalResearch.ModularBootstrap.FiveTerm.UpperE0.psiDelta_hasDerivAt δ h0).1.continuousAt.continuousWithinAt
+    · exact (hcont δ τ h0).continuousWithinAt
     · have : |τ| < τ0 := by
         rw [abs_lt]; constructor <;> [linarith [mem_Ioi.1 hτ]; linarith]
       exact (hder τ this).continuousAt.continuousWithinAt
@@ -67,6 +72,31 @@ theorem psiDelta_near_zero : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ
       _ ≤ C / (τ0 / 2) := this
       _ = 2 * C / τ0 := by field_simp
 
+/-- **`Ψ_δ^{(D)}` near `0`** (over `D : OuterTipDatum`, from `E0Of D`): continuity of `psiDeltaOf D δ` on `(-τ_0, ∞)` and a derivative
+of size `≤ M` on `|τ| < τ_0/2`, uniformly in `δ`.  Class: proved (input: `E0Of D`). -/
+theorem psiDeltaOf_near_zero (D : OuterTipDatum) (h : UpperE0.E0Of D) :
+    ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+      ContinuousOn (UpperE0.psiDeltaOf D δ) (Ioi (-τ0)) ∧
+        ∀ τ : ℝ, |τ| < τ0 / 2 → ∃ d : ℝ, HasDerivAt (UpperE0.psiDeltaOf D δ) d τ ∧ |d| ≤ M := by
+  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := h
+  exact ⟨τ0, 2 * C / τ0, hτ0, by positivity, fun δ hδ0 hδ1 =>
+    psi_near_zero_of_ext hτ0 (fun δ τ hτ => (UpperE0.psiDeltaOf_hasDerivAt D δ hτ).1.continuousAt)
+      (fun δ hδ0 hδ1 => by
+        obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
+        exact ⟨Ψc, hdiff, hreal, hbd⟩) hδ0 hδ1⟩
+
+/-- **`Ψ_δ` near `0`**: continuity on `(-τ_0, ∞)` and a derivative of size `≤ M` on `|τ| < τ_0/2`, uniformly in `δ`
+(Virasoro instance of `psi_near_zero_of_ext`). -/
+theorem psiDelta_near_zero : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+    ContinuousOn (psiDelta δ) (Ioi (-τ0)) ∧
+      ∀ τ : ℝ, |τ| < τ0 / 2 → ∃ d : ℝ, HasDerivAt (psiDelta δ) d τ ∧ |d| ≤ M := by
+  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.e0
+  exact ⟨τ0, 2 * C / τ0, hτ0, by positivity, fun δ hδ0 hδ1 =>
+    psi_near_zero_of_ext hτ0
+      (fun δ τ hτ => (FormalResearch.ModularBootstrap.FiveTerm.UpperE0.psiDelta_hasDerivAt δ hτ).1.continuousAt)
+      (fun δ hδ0 hδ1 => by
+        obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
+        exact ⟨Ψc, hdiff, hreal, hbd⟩) hδ0 hδ1⟩
 
 /-- Near the tip: `|τ| < τ_0/2` and `τ' ≥ 1/2` on `|x - ξ_*| ≤ ρ`, `ρ > 0`, `ρ < ξ_*`. -/
 lemma langerTau_near_tip {τ0 : ℝ} (hτ0 : 0 < τ0) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ x : ℝ, |x - xiStar| ≤ ρ →
@@ -144,5 +174,9 @@ theorem tauHat_deriv_quarter (P : CutoffParams) : ∃ r1 : ℝ, 0 < r1 ∧ r1 < 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDelta_near_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms psiDelta_near_zero
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDeltaOf_near_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms psiDeltaOf_near_zero
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

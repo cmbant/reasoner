@@ -1111,13 +1111,13 @@ lemma gwAmpFix_edge_eq (prob : FixedWeightProblem) {y : ℝ} (hy : y ∈ Ioo (0 
   rw [hbdef, FiveTerm.ampFix_edge_eq hy hGv_ne, ← hbdef, ← hζdef, hGeq, Complex.exp_neg]
   field_simp [hGv_ne, hR4_ne, hex_ne]
 
-/-- Real-axis modulus identity for `gwEeExt prob` on `x ≥ ξ_*` (`ctu:strip`, `cts:smooth-env` (2)). -/
-lemma gwEeExt_modulus_identity (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4)
-    {x : ℝ} (hx : xiStar ≤ x) :
-    ‖gwEeExt prob δ (x : ℂ)‖ * Real.exp ((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re =
-      ‖fDelta (gwOuterStripDatum prob).Gout δ (Complex.I * (yOfX x : ℂ))‖ := by
-  have hO := goutWA_outerDatum_g1OutWA prob.w prob.hw (jetAmplitude_nullAmp prob)
-  have hcont := (fDelta_hAdm hO hδ0 (by linarith)).cont
+/-- **Modulus identity from a boundary limit** (`ctu:strip`): if `‖F_δ(ζ_D(b))‖ → L` as `b → x` in the upper half plane, then
+`‖gwEeExt prob δ (x)‖ e^{Re ΔΦ_δ(x)} = L`.  Shared by `gwEeExt_modulus_identity` and `gwEeExt_modulus_identity_lobe`. -/
+lemma gwEeExt_modulus_of_tendsto (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4)
+    (x : ℝ) {L : ℝ}
+    (hf_tend : Tendsto (fun b => ‖fDelta (gwOuterStripDatum prob).Gout δ (zetaD b)‖)
+      (𝓝[upperHalf] (x : ℂ)) (𝓝 L)) :
+    ‖gwEeExt prob δ (x : ℂ)‖ * Real.exp ((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re = L := by
   -- Continuity of `gwEeExt prob δ` at `(x : ℂ)` via `Ee δ` on `{|Im b| < 1/2}` and `R_ext prob`
   have hopen_s : IsOpen {b : ℂ | |b.im| < 1 / 2} :=
     isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const
@@ -1154,6 +1154,22 @@ lemma gwEeExt_modulus_identity (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 
     rw [gwEeExt_eq_EstrippedOf prob hδ0 hδ4 hb0 hb1]
     unfold EstrippedOf
     rw [norm_mul, Complex.norm_exp, Complex.neg_re]
+  have hexp_tend : Tendsto (fun b => Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ b).re))
+      (𝓝[upperHalf] (x : ℂ)) (𝓝 (Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re))) :=
+    Real.continuous_exp.continuousAt.tendsto.comp
+      ((Complex.continuous_re.continuousAt.tendsto.comp
+        (tendsto_DeltaPhiOf_real (gwOuterStripDatum prob) hδ0 hδ4 x)).neg)
+  have hval : ‖gwEeExt prob δ (x : ℂ)‖ = L * Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re) :=
+    tendsto_nhds_unique (hL_tend.congr' hev_eq) (hf_tend.mul hexp_tend)
+  rw [hval, mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+
+/-- Real-axis modulus identity for `gwEeExt prob` on `x ≥ ξ_*` (`ctu:strip`, `cts:smooth-env` (2)). -/
+lemma gwEeExt_modulus_identity (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4)
+    {x : ℝ} (hx : xiStar ≤ x) :
+    ‖gwEeExt prob δ (x : ℂ)‖ * Real.exp ((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re =
+      ‖fDelta (gwOuterStripDatum prob).Gout δ (Complex.I * (yOfX x : ℂ))‖ := by
+  have hO := goutWA_outerDatum_g1OutWA prob.w prob.hw (jetAmplitude_nullAmp prob)
+  have hcont := (fDelta_hAdm hO hδ0 (by linarith)).cont
   have hev_hd : ∀ᶠ b in 𝓝[upperHalf] (x : ℂ), zetaD b ∈ closure halfDisc \ singPts := by
     have hb_lt : ∀ᶠ b in 𝓝[upperHalf] (x : ℂ), b.im < 1 / 2 :=
       nhdsWithin_le_nhds ((Complex.continuous_im.tendsto (x : ℂ)).eventually
@@ -1161,11 +1177,6 @@ lemma gwEeExt_modulus_identity (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 
     filter_upwards [self_mem_nhdsWithin, hb_lt] with b hb0 hb1
     have hhd := zetaD_mem_halfDisc hb0 hb1
     exact ⟨subset_closure hhd, not_mem_singPts_of_halfDisc hhd⟩
-  have hexp_tend : Tendsto (fun b => Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ b).re))
-      (𝓝[upperHalf] (x : ℂ)) (𝓝 (Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re))) :=
-    Real.continuous_exp.continuousAt.tendsto.comp
-      ((Complex.continuous_re.continuousAt.tendsto.comp
-        (tendsto_DeltaPhiOf_real (gwOuterStripDatum prob) hδ0 hδ4 x)).neg)
   have hf_tend : Tendsto (fun b => ‖fDelta (gwOuterStripDatum prob).Gout δ (zetaD b)‖)
       (𝓝[upperHalf] (x : ℂ)) (𝓝 ‖fDelta (gwOuterStripDatum prob).Gout δ (Complex.I * (yOfX x : ℂ))‖) := by
     rcases eq_or_lt_of_le hx with rfl | hx_gt
@@ -1230,11 +1241,24 @@ lemma gwEeExt_modulus_identity (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 
       rw [← hnorm_conj]
       exact ((hcont _ hneg_mem).tendsto.comp
         (tendsto_nhdsWithin_iff.mpr ⟨tendsto_zetaD_slit hx_gt, hev_hd⟩)).norm
-  have hval : ‖gwEeExt prob δ (x : ℂ)‖ =
-      ‖fDelta (gwOuterStripDatum prob).Gout δ (Complex.I * (yOfX x : ℂ))‖ *
-        Real.exp (-((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re) :=
-    tendsto_nhds_unique (hL_tend.congr' hev_eq) (hf_tend.mul hexp_tend)
-  rw [hval, mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+  exact gwEeExt_modulus_of_tendsto prob hδ0 hδ4 x hf_tend
+
+/-- Lobe modulus identity for `gwEeExt prob` on `|x| < ξ_*`, where `ζ_D(x) = zetaDReal x ∈ (0, 1)` is real
+(`ctu:strip`, `cts:smooth-env` (2)); companion of `gwEeExt_modulus_identity`. -/
+lemma gwEeExt_modulus_identity_lobe (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4)
+    {x : ℝ} (hx : |x| < xiStar) :
+    ‖gwEeExt prob δ (x : ℂ)‖ * Real.exp ((gwOuterStripDatum prob).DeltaPhi δ (x : ℂ)).re =
+      ‖fDelta (gwOuterStripDatum prob).Gout δ (zetaDReal x : ℂ)‖ := by
+  have hcont := (fDelta_hAdm (goutWA_outerDatum_g1OutWA prob.w prob.hw (jetAmplitude_nullAmp prob)) hδ0
+    (by linarith)).cont
+  refine gwEeExt_modulus_of_tendsto prob hδ0 hδ4 x ?_
+  exact ((hcont _ (UpperE7.real_mem_diff (zetaDReal_mem hx))).tendsto.comp
+    (tendsto_nhdsWithin_iff.mpr ⟨tendsto_zetaD_real hx, UpperE7.hev_zetaD_mem_diff x⟩)).norm
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.gwEeExt_modulus_identity_lobe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gwEeExt_modulus_identity_lobe
+
 
 /-- `(gwOuterTipDatum prob).Tout` agrees with `(gwToutPack ...).Tout` on their common disc
 (identity theorem, parallel to `virasoroOuterTipDatum_Tout_eq`). -/
@@ -1793,6 +1817,9 @@ noncomputable def gwUpperDatum (prob : FixedWeightProblem) : UpperDatum where
   hWslit_cont := gw_Wslit_cont prob
   hWslit_lower := gw_Wslit_lower prob
   hEeExt_modulus := fun {_} hδ0 hδ4 {_} hx => gwEeExt_modulus_identity prob hδ0 hδ4 hx
+  hEeExt_modulus_lobe := fun {_} hδ0 hδ4 {_} hx => gwEeExt_modulus_identity_lobe prob hδ0 hδ4 hx
+  hfDelta_cont := fun {_} hδ0 hδ4 =>
+    (fDelta_hAdm (goutWA_outerDatum_g1OutWA prob.w prob.hw (jetAmplitude_nullAmp prob)) hδ0 (by linarith)).cont
   B0ev := gwB0ev prob
   hB0ev_eq := by
     obtain ⟨r1, hr1, -, hB0⟩ := gwAmpB0_smooth_and_eq prob

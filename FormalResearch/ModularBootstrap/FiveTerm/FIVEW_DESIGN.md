@@ -61,9 +61,9 @@ to copy.
 - **`T : TipThermalDatum D.toOuterTipDatum` is an argument, not an `UpperDatum` field.** `E10Of D T` already takes it
   this way. `UpperE10Envelope`, where the structure lives, imports `UpperE7Fexact`, so a field would create an import
   cycle once E7 is over `UpperDatum`. The instances are `virasoroTipThermalDatum` and `gwTipThermalDatum prob`
-  (`UpperE10GW`). E7, A5 and the assembly all take `(D, T)`.
-- **`ETauRegOf D` and `etauRegOf_of_E1Of`** (`UpperTauReg`, small) are needed by A4 (Cell1Shell, LowCore, MidFinal)
-  and A5 (Hat side). Do them first, with U9-B0.
+  (`UpperE10GW`). The proofs in E7, A5 and the assembly take `(D, T)`; the **statement `E7Of D` takes no `T`**.
+- **`ETauRegOf D` and `etauRegOf_of_E1Of`** (`UpperTauRegOf`; the core `etauRegFor_of_split` is in `UpperTauReg`) are done (U9-B0), with `gw_etauReg prob`
+  (`UpperTauRegGW`). They are needed by A4 (Cell1Shell, LowCore, MidFinal) and A5 (Hat side).
 - **Coupling.** `UpperE7Main` imports `UpperA4Final` and calls `UpperA4MidFinal.a4_of_e7`. Keep those `a4_of_*`
   Virasoro wrappers working throughout U9; generalise them in U10.
 
@@ -75,11 +75,14 @@ The contracts E7 consumes (`e0`, `e1`, `e8_final`) all have proved `…Of` forms
 lemmas that already have `Of` versions.
 
 - **New content (3 files, 469 lines, plus 2 datum fields).**
-  - `Lobe` needs the lobe modulus identity `‖ℰ_δ(x)‖ e^{Re ΔΦ} = ‖F_δ(ζ_D(x))‖` for `|x| < ξ_*`.
-    - New `UpperDatum` field `hEeExt_modulus_lobe`; the existing `hEeExt_modulus` covers only `x ≥ ξ_*`.
-    - Its general-weight proof follows `gwEeExt_modulus_identity` (`UpperDatumGW` ~1115).
-  - `Fexact` needs continuity of `fDelta D.Gout δ` on `closure halfDisc \ singPts`.
-    - New field `hfDelta_cont`; at general weight it is `(fDelta_hAdm (goutWA_outerDatum_g1OutWA …)).cont`.
+  - `Lobe` needs the lobe modulus identity `‖ℰ_δ(x)‖ e^{Re ΔΦ} = ‖F_δ(ζ_D(x))‖` for `|x| < ξ_*`. **Done (U9-B0):**
+    `UpperDatum` field `hEeExt_modulus_lobe` (Virasoro: `UpperE7.EeExt_modulus_identity_lobe`; general weight:
+    `gwEeExt_modulus_identity_lobe`, sharing `gwEeExt_modulus_of_tendsto` with the slit identity). Over `D`,
+    `UpperE7Pot.EeExt_modulus_allOf D` combines both fields (`x > 0`).
+  - `Fexact` needs continuity of `fDelta D.Gout δ` on `closure halfDisc \ singPts`. **Done (U9-B0):** field `hfDelta_cont`.
+    `UpperE7Fexact` is over `D`: `continuousOn_fnormOf`, `fnorm_posOf`, `fexactOf_window D (he0 : E0Of …)`, the Virasoro forms being
+    instances of `fexact_window_of_ext`; `FexactOf` moved to `UpperFexactOf` (below `UpperE7Fexact`) and
+    `psiDeltaOf_near_zero` is in `UpperE7ChartPsi`.
   - `LogFexact` replaces `tipThermalReal`/`tipEnvelope` by `T.thermReal`/`tipEnvelopeOf D T`.
 - **Mechanical with datum fields (about 10 files, 1.3k lines).**
   - Pot: `thetaPot_unified` becomes `thetaPotOf_eq`, via `two_deriv_McOf` and `re_DeltaPhiOf_real`.
@@ -94,7 +97,8 @@ lemmas that already have `Of` versions.
   `∫|2M_c'| ≤ C a` (`tip_basic`, PieceL2 167-231), so `tip_basicOf` covers it. The design's earlier suspicion about
   the `(1+|Re b|)^{-p}` power in `Esm6` is moot: `Esm6` is a real `C¹` window remainder.
 - **Batches.** Sequential, each exporting `fooOf D …` plus the Virasoro wrapper:
-  - **B0**, datum: the two fields in `UpperDatum`/`UpperDatumGW`, proved for both instances; also `ETauRegOf`.
+  - **B0** (done, U9-B0), datum: the two fields in `UpperDatum`/`UpperDatumGW`, proved for both instances; `ETauRegOf`;
+    the frozen `E7Of D` with `e7_of_virasoro` (`UpperE7Of`).
   - **B1**, profile/window core (23 files, 3.2k lines): Chart, ChartD2-D4, ChartDslopeJoint, ChartPsi, DslopeC1,
     Fexact, Lobe, LogFexact, Pair, Pot, Shell, Sites, Split, SplitFinal, SplitWin, Tip, Tred, Window, Wred, WredA,
     WredB.
@@ -112,7 +116,10 @@ lemmas that already have `Of` versions.
 - **Parallelism is limited.** The L0 TauChart leaves (B4) and the generic leaves of B2a can start early. B3 and B4
   overlap only if B3 first publishes the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo,
   PieceL2, TauCoreChart, TauTailCells, TauTailId).
-- **Freeze the `E7Of D T` statement in B0**, before B1. A4 and the A5 comb side are stated against it.
+- **The `E7Of D` statement is frozen** (`UpperE7Of`, U9-B0). It needs no `T`: the Virasoro objects `uProf`, `Wtip`,
+  `Fexact`, `sigmaHat`, `xsplit` become `uProfOf D`, `WtipOf D`, `FexactOf D.toOuterTipDatum`, `sigmaHatOf …`, `xsplitOf …`.
+  A4 and the A5 comb side are stated against `E7Of D`; B4's `gw_e7 prob : E7Of (gwUpperDatum prob)` takes `T` only in
+  the proof (`e7Of D T`). The bridge is the one-way `e7_of_virasoro : E7Of virasoroUpperDatum → E7`.
 
 ### U10: A4 (`UpperA4*` 82 files, 15.3k lines, plus `UpperFinalA4`; Lemma C13 (3) Region I positivity)
 

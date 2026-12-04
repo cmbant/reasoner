@@ -136,13 +136,20 @@ theorem thetaPot_unified (P : CutoffParams) {c : ℝ} (hc : 0 < c) (hδ0 : 0 < d
     setIntegral_congr_fun measurableSet_Ioi (fun y _ => by rw [realLogT_eq])
   rw [this]; ring
 
+/-- `‖ℰ_δ^{(D)}(x)‖ e^{Re ΔΦ_δ(x)} = ‖F_δ^{(D)}(ζ_D(x))‖` for every `x > 0` (lobe and slit), over `D : UpperDatum`
+(`ctu:strip`; the datum fields `hEeExt_modulus` and `hEeExt_modulus_lobe`). -/
+lemma EeExt_modulus_allOf (D : UpperDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {x : ℝ} (hx : 0 < x) :
+    ‖D.EeExt δ (x : ℂ)‖ * Real.exp (D.toOuterStripDatum.DeltaPhi δ (x : ℂ)).re =
+      ‖fDelta D.Gout δ (zetaD (x : ℂ))‖ := by
+  rcases le_or_gt xiStar x with h | h
+  · rw [zetaD_ge h]; exact D.hEeExt_modulus hδ0 hδ1 h
+  · have habs : |x| < xiStar := by rw [abs_of_pos hx]; exact h
+    rw [zetaD_real_lt habs]; exact D.hEeExt_modulus_lobe hδ0 hδ1 habs
+
 /-- `‖ℰ_δ(x)‖ e^{Re ΔΦ_δ(x)} = ‖F_δ(ζ_D(x))‖` for every `x > 0` (lobe and slit). -/
 lemma EeExt_modulus_all {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {x : ℝ} (hx : 0 < x) :
-    ‖EeExt δ (x : ℂ)‖ * Real.exp (DeltaPhi δ (x : ℂ)).re = ‖fDelta Gout δ (zetaD (x : ℂ))‖ := by
-  rcases le_or_gt xiStar x with h | h
-  · rw [zetaD_ge h]; exact EeExt_modulus_identity hδ0 hδ1 h
-  · have habs : |x| < xiStar := by rw [abs_of_pos hx]; exact h
-    rw [zetaD_real_lt habs]; exact EeExt_modulus_identity_lobe hδ0 hδ1 habs
+    ‖EeExt δ (x : ℂ)‖ * Real.exp (DeltaPhi δ (x : ℂ)).re = ‖fDelta Gout δ (zetaD (x : ℂ))‖ :=
+  EeExt_modulus_allOf virasoroUpperDatum hδ0 hδ1 hx
 
 /-- **E7.4: the profile in potential form on the whole window `x > 0`.**  With `t = firstFac`, `r ≥ 0` the real pair product,
 `u(x) e^{cL(x)} = ‖F_δ(ζ_D(x))‖ · (t r) · exp(-Θ(x) - c · 2π k_tip (max(-τ,0))^{3/2})`. -/
