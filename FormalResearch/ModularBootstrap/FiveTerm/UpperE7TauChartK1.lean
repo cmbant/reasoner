@@ -115,4 +115,81 @@ theorem cutoff_chartKer_contDiff_of_window (P : CutoffParams) (c : ℝ) {U : Set
 #guard_msgs (whitespace := lax) in
 #print axioms cutoff_chartKer_contDiff_of_window
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+/-- **K1: the cutoff chart kernel is `C^2` on `ℝ²`.** Let `χ` be smooth with `χ = 1` on `I = [m - r, m + r]` and
+`χ = 0` off `I' = [m - R, m + R]`, `I' ⊆ U` with `U` open, and let `chartKer` be `C^2` on `U × U` (K2).
+Then `(x, y) ↦ χ x · χ y · chartKer P c x y` is `C^2` on all of `ℝ²` (only `χ = 0` off `I'` is used there; `χ = 1` on `I`
+gives the agreement `cutoff_chartKer_eq` on `I × I`). -/
+theorem cutoff_chartKer_contDiffOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {U : Set ℝ} (hU : IsOpen U) (m R : ℝ)
+    (hIR : Icc (m - R) (m + R) ⊆ U) (χ : ℝ → ℝ) (hχ : ContDiff ℝ ∞ χ)
+    (hχ0 : ∀ t, t ∉ Icc (m - R) (m + R) → χ t = 0)
+    (hker : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => chartKerOf D P c p.1 p.2) (U ×ˢ U)) :
+    ContDiff ℝ 2 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKerOf D P c p.1 p.2) := by
+  have hA : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => χ p.1) (univ) :=
+    ((hχ.comp contDiff_fst).of_le (by norm_num)).contDiffOn
+  have hB : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => χ p.2) (univ) :=
+    ((hχ.comp contDiff_snd).of_le (by norm_num)).contDiffOn
+  -- on `U × U`: product of smooth factors and `chartKer`
+  have hGU : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKerOf D P c p.1 p.2) (U ×ˢ U) :=
+    (hA.mono (subset_univ _)).mul (hB.mono (subset_univ _)) |>.mul hker
+  -- on `{x ∉ I'}` and `{y ∉ I'}` the function vanishes
+  have hGu : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKerOf D P c p.1 p.2)
+      {p : ℝ × ℝ | p.1 ∉ Icc (m - R) (m + R)} :=
+    (contDiffOn_const (c := (0 : ℝ))).congr fun p hp => by
+      simp only [hχ0 p.1 hp, zero_mul]
+  have hGv : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKerOf D P c p.1 p.2)
+      {p : ℝ × ℝ | p.2 ∉ Icc (m - R) (m + R)} :=
+    (contDiffOn_const (c := (0 : ℝ))).congr fun p hp => by
+      simp only [hχ0 p.2 hp, mul_zero, zero_mul]
+  have hUopen : IsOpen (U ×ˢ U) := hU.prod hU
+  have hu : IsOpen {p : ℝ × ℝ | p.1 ∉ Icc (m - R) (m + R)} :=
+    isClosed_Icc.isOpen_compl.preimage continuous_fst
+  have hv : IsOpen {p : ℝ × ℝ | p.2 ∉ Icc (m - R) (m + R)} :=
+    isClosed_Icc.isOpen_compl.preimage continuous_snd
+  rw [contDiff_iff_contDiffAt]
+  rintro ⟨a, b⟩
+  by_cases ha : a ∈ Icc (m - R) (m + R)
+  · by_cases hb : b ∈ Icc (m - R) (m + R)
+    · exact hGU.contDiffAt (hUopen.mem_nhds ⟨hIR ha, hIR hb⟩)
+    · exact hGv.contDiffAt (hv.mem_nhds hb)
+  · exact hGu.contDiffAt (hu.mem_nhds ha)
+
+
+/-- The cutoff kernel agrees with `chartKer` on `I × I`. -/
+theorem cutoff_chartKer_eqOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) (m r : ℝ) (χ : ℝ → ℝ)
+    (hχ1 : ∀ t ∈ Icc (m - r) (m + r), χ t = 1) :
+    ∀ p ∈ Icc (m - r) (m + r) ×ˢ Icc (m - r) (m + r),
+      χ p.1 * χ p.2 * chartKerOf D P c p.1 p.2 = chartKerOf D P c p.1 p.2 :=
+  fun p hp => by simp only [hχ1 p.1 hp.1, hχ1 p.2 hp.2, mul_one, one_mul]
+
+
+/-- **K1 from K2's hypotheses**: the same conclusion, with `hker` discharged by `chartKer_contDiffOn_two`. -/
+theorem cutoff_chartKer_contDiff_of_windowOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {U : Set ℝ} (hU : IsOpen U)
+    (hconv : Convex ℝ U) (hUpos : U ⊆ Ioi 0) (τ0 : ℝ)
+    (hψ : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ContDiffOn ℝ ⊤ (UpperE0.psiDeltaOf D δ) (Ioo (-τ0) τ0))
+    (hτU : ∀ x ∈ U, langerTau x ∈ Ioo (-τ0) τ0)
+    (hδ : 0 < delta P c ∧ delta P c < 1 / 4)
+    (hpos : ∀ x ∈ U, ∀ y ∈ U, 0 < dslope langerTau y x ∧ 0 < dslope (tauHatOf D P c) y x)
+    (m R : ℝ) (hIR : Icc (m - R) (m + R) ⊆ U) (χ : ℝ → ℝ) (hχ : ContDiff ℝ ∞ χ)
+    (hχ0 : ∀ t, t ∉ Icc (m - R) (m + R) → χ t = 0) :
+    ContDiff ℝ 2 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKerOf D P c p.1 p.2) :=
+  cutoff_chartKer_contDiffOf D P c hU m R hIR χ hχ hχ0
+    (chartKer_contDiffOn_twoOf D P c hU hconv hUpos τ0 hψ hτU hδ hpos)
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.cutoff_chartKer_contDiffOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms cutoff_chartKer_contDiffOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.cutoff_chartKer_eqOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms cutoff_chartKer_eqOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.cutoff_chartKer_contDiff_of_windowOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms cutoff_chartKer_contDiff_of_windowOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
