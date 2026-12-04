@@ -330,4 +330,182 @@ theorem near_pt (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce Cs Cn : ℝ) (
 #guard_msgs (whitespace := lax) in
 #print axioms near_pt
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+theorem near_ptOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce Cs Cn : ℝ) (hCs : 0 ≤ Cs) (hCn : 0 ≤ Cn) :
+    ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → HeightHypsOf D P Ce c →
+      (∀ k : ℕ, 2 ≤ k → |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
+      ∀ d : ℝ, |d| ≤ 1 / 100 → ∀ n : ℕ, 2 ≤ n → n ≤ Nsplit P.toCutoffParams c →
+      ∀ x : ℝ, xiStar ≤ x → x ≤ xsplitOf D.toOuterTipDatum P.toCutoffParams c →
+      AiryCell n (kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) →
+      (∀ k : ℕ, 1 ≤ k → -(kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) ≠ airyZero k) →
+      ∀ m : ℕ, 2 ≤ m → m ≤ Nsplit P.toCutoffParams c → (m = n ∨ m + 1 = n ∨ m = n + 1) →
+        x ≠ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (m : ℝ) →
+        ‖UpperE8.WtipOf D P c d ((-(kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) : ℝ) : ℂ)‖ *
+          (Cn * nearN (epsPrimeOf D P c m) (x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (m : ℝ))) *
+          deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) x ≤
+        K * (lam c * ((n : ℝ) ^ (-(1 / 3) : ℝ)) ^ 2 + lam c * √(lam c) * (n : ℝ) ^ (-(1 / 3) : ℝ) + lam c ^ 2) := by
+  have hν' : P.toCutoffParams.ν0 ≤ kTip / 10 := hν
+  have hκ := kappaComb_pos
+  obtain ⟨K1, c1w, hK1, hc1w, hW⟩ := wtip_cell_boundOf D P hν Ce Cs hCs
+  obtain ⟨Bd, c1b, hBd1, hc1b, hbil⟩ := sigmaHat_bilipOf D.toOuterTipDatum P.toCutoffParams hν'
+  obtain ⟨E, B, Lc, c1s, hE, hB, hLc, hc1s, hsd⟩ := xiDet_site_dataOf D P hν (Ce := Ce)
+  obtain ⟨c1u, hc1u, hU⟩ := uSiteOf_eq_chart D.toOuterTipDatum P.toCutoffParams hν'
+  obtain ⟨c1l, hc1l, hlam⟩ := lam_le_of_large (ε := kappaComb / 24) (by positivity)
+  have hBd0 : 0 < Bd := by linarith
+  have hKA : 0 ≤ 24 * K1 * kappaComb * Bd ^ 3 * Cn * E := by positivity
+  have hKB : 0 ≤ 2 * K1 * kappaComb ^ 2 * Bd ^ 3 * Cn * E * √E := by positivity
+  have hKb1 : 0 ≤ K1 * Bd ^ 3 * Cn * (144 * E + 144 * (5 * kappaComb * Bd * E / 2)) := by positivity
+  have hKb2 : 0 ≤ K1 * Bd ^ 3 * Cn * (kappaComb ^ 2 * E ^ 2 + kappaComb ^ 2 * E * (5 * kappaComb * Bd * E / 2)) := by positivity
+  refine ⟨24 * K1 * kappaComb * Bd ^ 3 * Cn * E + 2 * K1 * kappaComb ^ 2 * Bd ^ 3 * Cn * E * √E +
+      K1 * Bd ^ 3 * Cn * (144 * E + 144 * (5 * kappaComb * Bd * E / 2)) +
+      K1 * Bd ^ 3 * Cn * (kappaComb ^ 2 * E ^ 2 + kappaComb ^ 2 * E * (5 * kappaComb * Bd * E / 2)),
+    max (max (max c1w c1b) (max c1s c1u)) (max c1l 1), by positivity, le_max_of_le_right (le_max_right _ _), ?_⟩
+  intro c hc hH hdisp d hd n hn hnN x hx1 hx2 hcell hne m hm2 hmN hmn hxm
+  simp only [max_le_iff] at hc
+  obtain ⟨⟨⟨hcw, hcb⟩, hcs, hcu⟩, hcl, hc1⟩ := hc
+  have hc0 : 0 < c := by linarith
+  have hl0 : 0 < lam c := lam_pos7 hc0
+  have hLk : lam c ≤ kappaComb / 24 := hlam c hcl
+  obtain ⟨hL1, hdata⟩ := hsd c hcs hH.1 hH.2.1 hH.2.2
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hp0 : 0 < (n : ℝ) ^ (-(1 / 3) : ℝ) := Real.rpow_pos_of_pos hn0 _
+  have hp1 : (n : ℝ) ^ (-(1 / 3) : ℝ) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast (by omega : 1 ≤ n)) (by norm_num)
+  have hXs : xsplitOf D.toOuterTipDatum P.toCutoffParams c ≤ xiStar + 1 := (hdata (Nsplit P.toCutoffParams c) (by omega) (by omega)).1.2
+  have hxI : x ∈ Icc xiStar (xiStar + 1) := ⟨hx1, hx2.trans hXs⟩
+  have hsite : ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P.toCutoffParams c →
+      chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) ∈ Icc xiStar (xiStar + 1) ∧
+      kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) = |airyZero k| := by
+    intro k hk hkN
+    refine ⟨(hdata k hk (by omega)).1, ?_⟩
+    have h1 := hU c hcu k hk (by omega)
+    have h2 : UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k = airyZero k := by unfold UpperE8.uSiteOf; exact if_pos hkN
+    rw [h2] at h1
+    rw [abs_of_neg (airyZero_neg k)]; linarith
+  obtain ⟨hbl, hder⟩ := hbil c hcb
+  have hdsig : ∀ t ∈ Icc xiStar (xiStar + 1), 0 ≤ deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) t ∧
+      deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) t * lam c ≤ Bd := by
+    intro t ht
+    obtain ⟨h1, h2, h3⟩ := hder t ht
+    have hd := h1.deriv
+    rw [hd]
+    refine ⟨by
+      have : 0 < 1 / (4 * lam c) := by positivity
+      linarith, ?_⟩
+    rw [div_mul_cancel₀ _ hl0.ne']
+    have := (div_le_div_iff_of_pos_right hl0).1 h3
+    exact this
+  have hdx := hdsig x hxI
+  have hsn := hsite n hn hnN
+  -- data at the central site
+  obtain ⟨-, -, he0n, he8n, heEn, -⟩ := hdata n hn (by omega)
+  set ds := deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (n : ℝ)) with hds
+  have hdsn := hdsig _ hsn.1
+  have heU : UpperE8.epsUOf D P c n = kappaComb * (ds * epsPrimeOf D P c n) := by
+    unfold UpperE8.epsUOf; rw [if_pos ⟨hn, by omega⟩]
+  set v := kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x with hv
+  set tn := |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (n : ℝ)| with htn
+  have hΔ := hbl x hxI _ hsn.1
+  have hvn : v - |airyZero n| = kappaComb * (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x - sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (n : ℝ))) := by
+    rw [hv, ← hsn.2]; ring
+  have hcn := airy_cell_near hn hcell
+  have htn12 : tn ≤ 12 * lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) / kappaComb := by
+    have h1 := hΔ.1
+    have h2 : |sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x - sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (n : ℝ))| ≤
+        3 * (n : ℝ) ^ (-(1 / 3) : ℝ) / kappaComb := by
+      rw [le_div_iff₀ hκ]
+      have : |v - (|airyZero n|)| = kappaComb * |sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x - sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (n : ℝ))| := by
+        rw [hvn, abs_mul, abs_of_pos hκ]
+      nlinarith only [this, hcn]
+    rw [le_div_iff₀ hκ] at h2 ⊢
+    nlinarith only [mul_le_mul_of_nonneg_right h1 hκ.le, mul_le_mul_of_nonneg_left h2 (by positivity : (0:ℝ) ≤ 4 * lam c)]
+  -- W bound
+  have hWb := hW c hcw hH hdisp d hd n hn hnN v hcell hne
+  have hWL : ‖UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)‖ * lam c ^ 2 ≤
+      K1 * kappaComb ^ 2 * Bd ^ 2 * (n : ℝ) ^ (-(1 / 3) : ℝ) * (tn ^ 2 + epsPrimeOf D P c n ^ 2) := by
+    have hA : (v - |airyZero n|) ^ 2 * lam c ^ 2 ≤ kappaComb ^ 2 * Bd ^ 2 * tn ^ 2 := by
+      have h1 : |sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x - sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (n : ℝ))| * lam c ≤ Bd * tn := by
+        have := hΔ.2
+        have h2 := mul_le_mul_of_nonneg_right hΔ.2 hl0.le
+        have e : Bd / lam c * tn * lam c = Bd * tn := by field_simp
+        linarith [h2, e]
+      have h3 := pow_le_pow_left₀ (by positivity) h1 2
+      rw [mul_pow, sq_abs] at h3
+      rw [hvn]
+      nlinarith only [h3, hκ]
+    have hB : UpperE8.epsUOf D P c n ^ 2 * lam c ^ 2 ≤ kappaComb ^ 2 * Bd ^ 2 * epsPrimeOf D P c n ^ 2 := by
+      rw [heU]
+      have h1 : ds * lam c * epsPrimeOf D P c n ≤ Bd * epsPrimeOf D P c n := mul_le_mul_of_nonneg_right hdsn.2 he0n.le
+      have h2 := pow_le_pow_left₀ (by have := hdsn.1; positivity) h1 2
+      have e : (kappaComb * (ds * epsPrimeOf D P c n)) ^ 2 * lam c ^ 2 = kappaComb ^ 2 * (ds * lam c * epsPrimeOf D P c n) ^ 2 := by ring
+      rw [e]
+      nlinarith only [h2, hκ]
+    have hp := (n : ℝ) ^ (-(1 / 3) : ℝ)
+    calc ‖UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)‖ * lam c ^ 2 ≤
+          K1 * (n : ℝ) ^ (-(1 / 3) : ℝ) * ((v - |airyZero n|) ^ 2 + UpperE8.epsUOf D P c n ^ 2) * lam c ^ 2 :=
+          mul_le_mul_of_nonneg_right hWb (by positivity)
+      _ = K1 * (n : ℝ) ^ (-(1 / 3) : ℝ) * ((v - |airyZero n|) ^ 2 * lam c ^ 2 + UpperE8.epsUOf D P c n ^ 2 * lam c ^ 2) := by ring
+      _ ≤ K1 * (n : ℝ) ^ (-(1 / 3) : ℝ) * (kappaComb ^ 2 * Bd ^ 2 * tn ^ 2 + kappaComb ^ 2 * Bd ^ 2 * epsPrimeOf D P c n ^ 2) :=
+          mul_le_mul_of_nonneg_left (add_le_add hA hB) (by positivity)
+      _ = _ := by ring
+  have hw : 12 * lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) / kappaComb ≤ 1 / 2 := by
+    rw [div_le_iff₀ hκ]
+    nlinarith only [hLk, hp0, hp1, hl0, hκ, mul_le_mul_of_nonneg_left hp1 hl0.le]
+  have hR : 0 ≤ lam c * √(lam c) := by positivity
+  have hX : 0 ≤ lam c * ((n : ℝ) ^ (-(1 / 3) : ℝ)) ^ 2 := by positivity
+  have hY : 0 ≤ lam c * √(lam c) * (n : ℝ) ^ (-(1 / 3) : ℝ) := by positivity
+  have hZ : 0 ≤ lam c ^ 2 := by positivity
+  have hnb : (m = n + 1 ∨ m + 1 = n) →
+      ‖UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)‖ * (Cn * nearN (epsPrimeOf D P c m) (x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (m : ℝ))) *
+        deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) x ≤
+      (24 * K1 * kappaComb * Bd ^ 3 * Cn * E + 2 * K1 * kappaComb ^ 2 * Bd ^ 3 * Cn * E * √E +
+      K1 * Bd ^ 3 * Cn * (144 * E + 144 * (5 * kappaComb * Bd * E / 2)) +
+      K1 * Bd ^ 3 * Cn * (kappaComb ^ 2 * E ^ 2 + kappaComb ^ 2 * E * (5 * kappaComb * Bd * E / 2))) *
+        (lam c * ((n : ℝ) ^ (-(1 / 3) : ℝ)) ^ 2 + lam c * √(lam c) * (n : ℝ) ^ (-(1 / 3) : ℝ) + lam c ^ 2) := by
+    intro hmn'
+    have hxm0 : 0 < |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (m : ℝ)| := abs_pos.2 (sub_ne_zero.2 hxm)
+    obtain ⟨-, -, he0m, he8m, heEm, -⟩ := hdata m hm2 (by omega)
+    have hsm := hsite m hm2 hmN
+    have hfar := airy_cell_far hn hcell (k := m) (by omega) hmn'
+    have hΔm := (hbl x hxI _ hsm.1).2
+    have hvm : -v - airyZero m = -(kappaComb * (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x - sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (m : ℝ)))) := by
+      have h1 : airyZero m = -|airyZero m| := by rw [abs_of_neg (airyZero_neg m)]; ring
+      rw [h1, hv, ← hsm.2]; ring
+    rw [hvm, abs_neg, abs_mul, abs_of_pos hκ] at hfar
+    have ht : 2 * lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) ≤ |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (m : ℝ)| * (5 * kappaComb * Bd) := by
+      have h1 := mul_le_mul_of_nonneg_left hΔm hκ.le
+      have e : kappaComb * (Bd / lam c * |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (m : ℝ)|) * lam c =
+          kappaComb * Bd * |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (m : ℝ)| := by field_simp
+      have h2 := mul_le_mul_of_nonneg_right (hfar.trans h1) hl0.le
+      nlinarith only [h2, e]
+    have h := nbr_alg (W := ‖UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)‖) (e := epsPrimeOf D P c m) (t := |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (m : ℝ)|)
+      (tn := tn) (en := epsPrimeOf D P c n) (p := (n : ℝ) ^ (-(1 / 3) : ℝ)) (L := lam c)
+      (σ := deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) x) (Kw := K1) (κ := kappaComb) (Bd := Bd) (Cn := Cn) (E := E)
+      hK1 hκ hBd0 hCn hE hp0 hp1 hl0 hL1 (norm_nonneg _) hWL (abs_nonneg _) htn12 heEn he0m heEm ht hxm0 hdx.1 hdx.2
+    exact h.trans (comb_final2 hKA hKB hKb1 hKb2 hX hY hZ)
+  rcases hmn with h | h | h
+  · -- central site
+    subst h
+    have heR : epsPrimeOf D P c m ≤ √E * (lam c * √(lam c)) := by
+      have h1 : epsPrimeOf D P c m ≤ √(E * lam c ^ 3) := by
+        have := Real.abs_le_sqrt heEn
+        exact (le_abs_self _).trans this
+      have h2 : √(E * lam c ^ 3) = √E * (lam c * √(lam c)) := by
+        rw [Real.sqrt_mul hE, show lam c ^ 3 = lam c ^ 2 * lam c by ring, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hl0.le]
+      rwa [h2] at h1
+    have h := self_alg (W := ‖UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)‖) (e := epsPrimeOf D P c m) (t := tn) (p := (m : ℝ) ^ (-(1 / 3) : ℝ))
+      (L := lam c) (R := lam c * √(lam c)) (σ := deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) x) (Kw := K1) (κ := kappaComb) (Bd := Bd)
+      (Cn := Cn) (E := E) hK1 hκ hBd0.le hCn hE hp0 hl0 (norm_nonneg _) hWL (abs_nonneg _) he0n htn12 hw he8n heEn heR hR hdx.1 hdx.2
+    exact h.trans (comb_final1 hKA hKB hKb1 hKb2 hX hY hZ)
+  · exact hnb (Or.inr h)
+  · exact hnb (Or.inl h)
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.near_ptOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms near_ptOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

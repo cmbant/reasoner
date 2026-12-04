@@ -100,4 +100,63 @@ theorem wtip_cell_bound (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce Cs : �
 #guard_msgs (whitespace := lax) in
 #print axioms wtip_cell_bound
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+theorem wtip_cell_boundOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce Cs : ℝ) (hCs : 0 ≤ Cs) :
+    ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → HeightHypsOf D P Ce c →
+      (∀ k : ℕ, 2 ≤ k → |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
+      ∀ d : ℝ, |d| ≤ 1 / 100 → ∀ n : ℕ, 2 ≤ n → n ≤ Nsplit P.toCutoffParams c → ∀ v : ℝ, AiryCell n v →
+        (∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) →
+        ‖UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)‖ ≤
+          K * (n : ℝ) ^ (-(1 / 3) : ℝ) * ((v - |airyZero n|) ^ 2 + UpperE8.epsUOf D P c n ^ 2) := by
+  obtain ⟨K0, hK0, hK⟩ := wtip_near_siteOf D
+  obtain ⟨B0, c1B, hB0, hBc⟩ := nearSite_B_boundOf D P hν Ce
+  obtain ⟨c1l, hc1l, hlam⟩ := lam_le_of_large (ε := 1) one_pos
+  set S0 : ℝ := 4 * (55 * Cs + 40 * Cs ^ 2) with hS0
+  refine ⟨K0 * Real.exp (4 * B0 + S0), max (max c1B c1l) 1, by positivity, le_max_right _ _,
+    fun c hc hH hdisp d hd n hn hnN v hv hne => ?_⟩
+  simp only [max_le_iff] at hc
+  obtain ⟨⟨hcB, hcl⟩, hc1⟩ := hc
+  have hc0 : 0 < c := by linarith
+  have hl1 : lam c ≤ 1 := hlam c hcl
+  have hl0 : 0 < lam c := lam_pos7 hc0
+  set N := Nsplit P.toCutoffParams c with hN
+  have hN1 : 1 ≤ N := by omega
+  have hD : 0 ≤ Cs * lam c := by positivity
+  obtain ⟨hsum, hle⟩ := pt_defect_le (u := UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c) hD hN1 hn hnN
+    (fun k _ hk => by unfold UpperE8.uSiteOf; exact if_pos hk) (fun k hk => hdisp k (by omega)) hv
+  have hX := nearS_nlog_le hN1
+  have hX0 : 0 ≤ (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) := by
+    have hN1' : (1 : ℝ) ≤ N := by exact_mod_cast hN1
+    have h1 : 0 ≤ Real.log (2 * N) := Real.log_nonneg (by linarith)
+    have h2 := Real.rpow_nonneg (by positivity : (0 : ℝ) ≤ N) (-(1 / 3) : ℝ)
+    positivity
+  have hS : ∑' k, defectPt (UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c) (-v) k ≤ S0 := by
+    refine hle.trans ?_
+    set X := (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) with hXdef
+    have e : 5 * (Cs * lam c) * (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) = 5 * (Cs * lam c) * X := by
+      rw [hXdef]; ring
+    rw [e, hS0]
+    have h1 : Cs * lam c ≤ Cs := by nlinarith only [hl1, hCs]
+    have h2 : (Cs * lam c) ^ 2 ≤ Cs ^ 2 := by
+      have := mul_le_mul h1 h1 hD hCs
+      nlinarith only [this]
+    have h3 : 5 * (Cs * lam c) * X ≤ 5 * Cs * 11 := by
+      have := mul_le_mul (by nlinarith only [h1] : 5 * (Cs * lam c) ≤ 5 * Cs) hX hX0 (by positivity)
+      nlinarith only [this]
+    nlinarith only [h3, h2]
+  have hL : ∀ k : ℕ, 2 * N < k → UpperE8.epsUOf D P c k = 0 := fun k hk => by
+    unfold UpperE8.epsUOf; rw [if_neg]; omega
+  have hBd := hBc c hcB hH n (2 * N) (by omega) (by omega)
+  have hW := hK P c d hd hn (by omega : n ≤ 2 * N) hL hv hne hsum hS hBd
+  refine hW.trans (le_of_eq ?_)
+  ring
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.wtip_cell_boundOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms wtip_cell_boundOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
