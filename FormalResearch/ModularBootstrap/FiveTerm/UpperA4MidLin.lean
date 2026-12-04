@@ -23,14 +23,14 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin
 open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped
   FormalResearch.ModularBootstrap.Upper.Comb UpperA4MidPts
 
-theorem mid_geo (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4 * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ r) :
+theorem mid_geoOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4 * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ r) :
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∃ k K : ℝ, 0 < k ∧ 0 < K ∧ ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, 2 ≤ n → n ≤ Nsplit P0 c →
-      xiStar < chiTilde P0 c (n : ℝ) ∧ chiTilde P0 c (n : ℝ) ≤ xiStar + r ∧
-      kappaComb * sigmaHat P0 c (chiTilde P0 c (n : ℝ)) = |airyZero n| ∧
-      k * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ≤ chiTilde P0 c (n : ℝ) - xiStar ∧
-      chiTilde P0 c (n : ℝ) - xiStar ≤ K * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ∧
+      xiStar < UpperE1.chiTildeOf D P0 c (n : ℝ) ∧ UpperE1.chiTildeOf D P0 c (n : ℝ) ≤ xiStar + r ∧
+      kappaComb * UpperE1.sigmaHatOf D P0 c (UpperE1.chiTildeOf D P0 c (n : ℝ)) = |airyZero n| ∧
+      k * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ≤ UpperE1.chiTildeOf D P0 c (n : ℝ) - xiStar ∧
+      UpperE1.chiTildeOf D P0 c (n : ℝ) - xiStar ≤ K * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ∧
       lam c * (n : ℝ) ^ (2 / 3 : ℝ) ≤ (P0.ν0 / kTip) ^ (2 / 3 : ℝ) := by
-  obtain ⟨c1m, hc1m, hm⟩ := UpperE1.mid_point P0 hν
+  obtain ⟨c1m, hc1m, hm⟩ := UpperE1.mid_pointOf D P0 hν
   obtain ⟨cs, Cs, hcs, hCs, hsite⟩ := UpperE1.airySite_two_sided
   have hκ := kappaComb_pos
   refine ⟨c1m, hc1m, 1 / (2 * (1 + c1K0)) * cs, 2 * Cs, ?_, ?_, fun c hc n hn hnN => ?_⟩
@@ -40,15 +40,15 @@ theorem mid_geo (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr :
   obtain ⟨h1, ht, h2, h3, h4, -⟩ := hm c hc n hn hnN
   obtain ⟨hs1, hs2⟩ := hsite n hn
   have hl := UpperE7.lam_pos' hc0
-  have hnode : kappaComb * sigmaHat P0 c (chiTilde P0 c (n : ℝ)) = |airyZero n| := by
-    unfold sigmaHat
+  have hnode : kappaComb * UpperE1.sigmaHatOf D P0 c (UpperE1.chiTildeOf D P0 c (n : ℝ)) = |airyZero n| := by
+    unfold UpperE1.sigmaHatOf
     rw [ht, airySite_nodes (by omega)]
     field_simp
   have hp : 0 ≤ (n : ℝ) ^ (2 / 3 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg _) _
   refine ⟨h1, ?_, hnode, ?_, ?_, UpperE1.lam_mul_rpow_le P0 hc0 hnN⟩
   · nlinarith only [h2, h4, hr]
   · have hlc : 0 ≤ lam c := hl.le
-    have : 1 / (2 * (1 + c1K0)) * (lam c * airySite n) ≤ chiTilde P0 c (n : ℝ) - xiStar := by
+    have : 1 / (2 * (1 + c1K0)) * (lam c * airySite n) ≤ UpperE1.chiTildeOf D P0 c (n : ℝ) - xiStar := by
       have := h3; rw [div_eq_mul_inv] at this ⊢; nlinarith only [this]
     refine le_trans ?_ this
     have : lam c * ((n : ℝ) ^ (2 / 3 : ℝ) * cs) ≤ lam c * airySite n := by
@@ -59,19 +59,40 @@ theorem mid_geo (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr :
     nlinarith only [h2, this]
 
 
+
+theorem mid_geo (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4 * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ r) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∃ k K : ℝ, 0 < k ∧ 0 < K ∧ ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, 2 ≤ n → n ≤ Nsplit P0 c →
+      xiStar < chiTilde P0 c (n : ℝ) ∧ chiTilde P0 c (n : ℝ) ≤ xiStar + r ∧
+      kappaComb * sigmaHat P0 c (chiTilde P0 c (n : ℝ)) = |airyZero n| ∧
+      k * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ≤ chiTilde P0 c (n : ℝ) - xiStar ∧
+      chiTilde P0 c (n : ℝ) - xiStar ≤ K * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ∧
+      lam c * (n : ℝ) ^ (2 / 3 : ℝ) ≤ (P0.ν0 / kTip) ^ (2 / 3 : ℝ) := by
+  obtain ⟨c1, hc1, k, K, hk, hK, h⟩ := mid_geoOf OuterStrip.virasoroOuterTipDatum P0 hν hr
+  refine ⟨c1, hc1, k, K, hk, hK, fun c hc n hn hnN => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hn1 : (1 : ℝ) / 2 ≤ n := by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    linarith
+  have hct := UpperE1.chiTildeOf_virasoro P0 c (n : ℝ) (UpperE1.chiSh_spec_half P0 hc0 hn1).1.le
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h c hc n hn hnN
+  rw [hct] at h1 h2 h3 h4 h5
+  have hsg := UpperE1.sigmaHatOf_virasoro P0 c h1.le
+  rw [hsg] at h3
+  exact ⟨h1, h2, h3, h4, h5, h6⟩
+
 /-- **The point `x` against the node**: for `n^{2/3} ≥ T`, `δ = |κσ̂(x) - |a_n|| ≤ 1`:
 `|x - χ̃_n| ≤ K₁ δ n^{-2/3}` and `R_δ(x) ≤ R_δ(χ̃_n) e^u`, `R_δ(χ̃_n) ≤ R_δ(x) e^u` with `0 ≤ u ≤ K₂ δ n^{-2/3}`, `u ≤ 1/3`. -/
-theorem x_lin (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4 * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ r)
+theorem x_linOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4 * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ r)
     (hr1 : r ≤ 1) :
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∃ K1 K2 T : ℝ, 0 ≤ K1 ∧ 0 ≤ K2 ∧ ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, 2 ≤ n → n ≤ Nsplit P0 c →
       ∀ x : ℝ, xiStar ≤ x → x ≤ xiStar + r → T ≤ (n : ℝ) ^ (2 / 3 : ℝ) →
-      abs (kappaComb * sigmaHat P0 c x - |airyZero n|) ≤ 1 →
-      |x - chiTilde P0 c (n : ℝ)| ≤ K1 * (abs (kappaComb * sigmaHat P0 c x - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) ∧
-      ∃ u : ℝ, 0 ≤ u ∧ u ≤ 1 / 3 ∧ u ≤ K2 * (abs (kappaComb * sigmaHat P0 c x - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) ∧
-        Rdel (delta P0 c) x ≤ Rdel (delta P0 c) (chiTilde P0 c (n : ℝ)) * Real.exp u ∧
-        Rdel (delta P0 c) (chiTilde P0 c (n : ℝ)) ≤ Rdel (delta P0 c) x * Real.exp u := by
-  obtain ⟨c1g, hc1g, k, K, hk, hK, hg⟩ := mid_geo P0 hν hr
-  obtain ⟨c1d, hc1d, hd⟩ := UpperA4MidX.node_dist P0 hν
+      abs (kappaComb * UpperE1.sigmaHatOf D P0 c x - |airyZero n|) ≤ 1 →
+      |x - UpperE1.chiTildeOf D P0 c (n : ℝ)| ≤ K1 * (abs (kappaComb * UpperE1.sigmaHatOf D P0 c x - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) ∧
+      ∃ u : ℝ, 0 ≤ u ∧ u ≤ 1 / 3 ∧ u ≤ K2 * (abs (kappaComb * UpperE1.sigmaHatOf D P0 c x - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) ∧
+        Rdel (delta P0 c) x ≤ Rdel (delta P0 c) (UpperE1.chiTildeOf D P0 c (n : ℝ)) * Real.exp u ∧
+        Rdel (delta P0 c) (UpperE1.chiTildeOf D P0 c (n : ℝ)) ≤ Rdel (delta P0 c) x * Real.exp u := by
+  obtain ⟨c1g, hc1g, k, K, hk, hK, hg⟩ := mid_geoOf D P0 hν hr
+  obtain ⟨c1d, hc1d, hd⟩ := UpperA4MidX.node_distOf D P0 hν
   have hκ := kappaComb_pos
   refine ⟨max (max c1g c1d) ((16 * P0.Kδ) ^ 2 + 1), ?_, 4 / kappaComb * (P0.ν0 / kTip) ^ (2 / 3 : ℝ),
     24 / (kappaComb * k), 72 / (kappaComb * k),
@@ -85,8 +106,8 @@ theorem x_lin (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4
   have hl := UpperE7.lam_pos' hc0
   obtain ⟨hg1, hg2, hg3, hg4, hg5, hg6⟩ := hg c hcg n hn hnN
   have hxd := hd c hcd n hn hnN x hx0 (by linarith) hg1.le (by linarith)
-  set δ : ℝ := abs (kappaComb * sigmaHat P0 c x - |airyZero n|) with hδ
-  set χ : ℝ := chiTilde P0 c (n : ℝ) with hχ
+  set δ : ℝ := abs (kappaComb * UpperE1.sigmaHatOf D P0 c x - |airyZero n|) with hδ
+  set χ : ℝ := UpperE1.chiTildeOf D P0 c (n : ℝ) with hχ
   have hδ0 : 0 ≤ δ := abs_nonneg _
   have hp : 0 < (n : ℝ) ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos (by exact_mod_cast (by omega : 0 < n)) _
   have hpn : (n : ℝ) ^ (-(2 / 3) : ℝ) = ((n : ℝ) ^ (2 / 3 : ℝ))⁻¹ := Real.rpow_neg (Nat.cast_nonneg _) _
@@ -162,6 +183,30 @@ theorem x_lin (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4
         Rdel (delta P0 c) χ := by
       rw [mul_assoc, ← Real.exp_add, hu]; simp
     linarith only [h2, e]
+
+
+/-- **The point `x` against the node**: for `n^{2/3} ≥ T`, `δ = |κσ̂(x) - |a_n|| ≤ 1`:
+`|x - χ̃_n| ≤ K₁ δ n^{-2/3}` and `R_δ(x) ≤ R_δ(χ̃_n) e^u`, `R_δ(χ̃_n) ≤ R_δ(x) e^u` with `0 ≤ u ≤ K₂ δ n^{-2/3}`, `u ≤ 1/3`. -/
+theorem x_lin (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4 * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ r)
+    (hr1 : r ≤ 1) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∃ K1 K2 T : ℝ, 0 ≤ K1 ∧ 0 ≤ K2 ∧ ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, 2 ≤ n → n ≤ Nsplit P0 c →
+      ∀ x : ℝ, xiStar ≤ x → x ≤ xiStar + r → T ≤ (n : ℝ) ^ (2 / 3 : ℝ) →
+      abs (kappaComb * sigmaHat P0 c x - |airyZero n|) ≤ 1 →
+      |x - chiTilde P0 c (n : ℝ)| ≤ K1 * (abs (kappaComb * sigmaHat P0 c x - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) ∧
+      ∃ u : ℝ, 0 ≤ u ∧ u ≤ 1 / 3 ∧ u ≤ K2 * (abs (kappaComb * sigmaHat P0 c x - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) ∧
+        Rdel (delta P0 c) x ≤ Rdel (delta P0 c) (chiTilde P0 c (n : ℝ)) * Real.exp u ∧
+        Rdel (delta P0 c) (chiTilde P0 c (n : ℝ)) ≤ Rdel (delta P0 c) x * Real.exp u := by
+  obtain ⟨c1, hc1, K1, K2, T, hK1, hK2, h⟩ := x_linOf OuterStrip.virasoroOuterTipDatum P0 hν hr hr1
+  refine ⟨c1, hc1, K1, K2, T, hK1, hK2, fun c hc n hn hnN x hx0 hxr hT hδ1 => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hn1 : (1 : ℝ) / 2 ≤ n := by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    linarith
+  have hct := UpperE1.chiTildeOf_virasoro P0 c (n : ℝ) (UpperE1.chiSh_spec_half P0 hc0 hn1).1.le
+  have hsg := UpperE1.sigmaHatOf_virasoro P0 c hx0
+  have key := h c hc n hn hnN x hx0 hxr hT (by rw [hsg]; exact hδ1)
+  rw [hct, hsg] at key
+  exact key
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin.mid_geo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
