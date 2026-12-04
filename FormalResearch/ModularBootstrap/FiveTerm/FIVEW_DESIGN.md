@@ -184,7 +184,7 @@ lemmas that already have `Of` versions.
     proof* appended in the same file, as in B2 (no Virasoro statement touched); the generator needed hand patches only for names whose `Of` form
     sits in another namespace (`UpperE2.chiShOf_strictMonoOn`, `UpperE2.chiShOf_tendsto_atTop`, `UpperE2.chiTildeOf_eq_chiShOf`,
     `UpperE5.summable_exp_neg_pi_chiTildeOf`, which gave `TauTailSum` an import of `UpperE5Strip`) and for `D.DeltaPhi` in `tau_potential_closedOf`.
-    `NearInt`-style heartbeat raise only in `TauTailCov` (`maxHeartbeats 800000` over the `Of` section).
+    One heartbeat raise: `set_option maxHeartbeats 800000` over the `Of` section of `TauTailCov`.
     **Exported interface for B4** (`UpperE7`, over `D : UpperDatum`, or `D : OuterTipDatum` where the Virasoro lemma needs only the tip objects):
     - pieces: `PieceRegOf D ρ₂ P Ce Cs F`, `pieceReg_addOf`, `esm2Reg_of_piecesOf`, `Esm2RegOf`, `esm2Win_of_regOf`; `pieceFKOf`, `pieceFTauOf`,
       `pieceFTailOf`, `pieceTauTailOf`, `pieceTauCoreOf`, `pieceSplitOf`, `pieceYcOf`, `pieceThetaKOf`, `airyCoreEOf`;
