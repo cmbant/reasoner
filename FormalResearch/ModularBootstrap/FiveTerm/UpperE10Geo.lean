@@ -17,7 +17,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE10
 
-open UpperE0 UpperDesign FormalResearch.ModularBootstrap.Upper.Ramped
+open UpperE0 UpperDesign OuterStrip FormalResearch.ModularBootstrap.Upper.Ramped
 
 private lemma tipSlitSquareJet :
     tipSlitSquare 0 = 0 ∧ deriv tipSlitSquare 0 = (slitY : ℂ) ∧
@@ -391,8 +391,33 @@ theorem tipGeo :
     push_cast
     ring
 
+/-- The unshifted geometric factor on a common disc for any `D : OuterTipDatum` and
+`T : TipThermalDatum D`, derived from `tipGeo` via the exact identity `GgeoOf_eq_virasoro`
+(`ctu:tip-kernel` (2), paper Step 3). The holomorphic function `G`, its jet `g`, and the
+uniform bound `C` are identical to the Virasoro case. -/
+theorem tipGeoOf (D : OuterTipDatum) (T : TipThermalDatum D) :
+    ∃ r C : ℝ, 0 < r ∧ 0 < C ∧
+      ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+      ∃ (G : ℂ → ℂ) (g : ℝ), DifferentiableOn ℂ G (ball 0 r) ∧ G 0 = 1 ∧
+        deriv G 0 = (g : ℂ) ∧ |g - g1GeoZero| ≤ C * δ ∧
+        (∀ z ∈ ball 0 r, ‖G z‖ ≤ C) ∧
+        ∀ (P : CutoffParams) (c x : ℝ), delta P c = δ → 0 < x →
+          |langerTau x| < r → G (langerTau x : ℂ) = (GgeoOf D T P c x : ℂ) := by
+  obtain ⟨rV, C, hrV, hC, hGeo⟩ := tipGeo
+  obtain ⟨rD, hrD, hEq⟩ := GgeoOf_eq_virasoro D T
+  refine ⟨min rV rD, C, lt_min hrV hrD, hC, fun δ hδ hδQ => ?_⟩
+  obtain ⟨G, g, hGd, hG0, hG1, hg, hGb, hGr⟩ := hGeo δ hδ hδQ
+  refine ⟨G, g, hGd.mono (ball_subset_ball (min_le_left _ _)), hG0, hG1, hg,
+    fun z hz => hGb z (ball_subset_ball (min_le_left _ _) hz), fun P c x he hx ht => ?_⟩
+  rw [(hEq P c x (he ▸ hδ) (he ▸ hδQ) hx (ht.trans_le (min_le_right _ _))).2]
+  exact hGr P c x he hx (ht.trans_le (min_le_left _ _))
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE10.tipGeo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms tipGeo
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE10.tipGeoOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tipGeoOf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE10

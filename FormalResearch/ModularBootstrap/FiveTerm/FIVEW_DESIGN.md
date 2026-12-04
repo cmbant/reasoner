@@ -223,7 +223,7 @@ structure UpperDatum extends OuterStripDatum where
 
 - **Why this factoring is decisive:**
   - Every **(M)** package (`E1`, `E2`, `E6`, `E7`, `E8`, `A1`, `A2`, `A4`, and the mechanical core of `A5` + `UpperFinalAssembly`) takes `(D : UpperDatum)` (or just `(D : OuterStripDatum)` for `E1`/`E2`) and **never inspects `prob`, `p`, `Q`, or `H_3`**!
-  - `UpperE10` proves `G_geo^{(w,Q)} = G_geo^{Vir}` as an exact identity (`tipThermalW * W_slit^{(w,Q)} = tipThermalVir * W_slit^{Vir}`), so `E10` is tiny (~300L) and `E7` sees the **exact same `G_geo`**!
+  - `UpperE10` proves `G_geo^{(w,Q)} = G_geo^{Vir}` as an exact identity (corrected: it is the ratio `tipThermalW / W_slit^{(w,Q)} = (1-y^2) sqrt(1+6y^2+y^4) = tipThermalVir / W_slit^{Vir}` that is weight-free, `ctu:moduli`; the product form first written here is false; done in `UpperE10GW`), so `E10` is tiny (~300L) and `E7` sees the **exact same `G_geo`**!
   - **Refactor-without-breakage pattern (every `(M)` module):**
     1. Keep the file in place; introduce a `section Generic` with `variable (D : UpperDatum)` (or `D : OuterStripDatum`) and generalise definitions/theorems as `fooOf D ...`.
     2. At the bottom of the file, re-derive the original Virasoro declaration:

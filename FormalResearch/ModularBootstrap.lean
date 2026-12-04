@@ -1932,6 +1932,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasGeneralWeight
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterStripGW
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterTipGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatumGW
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10GW
 public import FormalResearch.ModularBootstrap.GeneralWeight.SignFreeLowerCheck
 public import FormalResearch.ModularBootstrap.GeneralWeight.MesoscopicCircle
 public import FormalResearch.ModularBootstrap.GeneralWeight.Assembly

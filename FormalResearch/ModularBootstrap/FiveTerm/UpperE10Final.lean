@@ -6,10 +6,14 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Inverse
 public import Mathlib.Analysis.Complex.Schwarz
 
 /-!
-# FIVE-U E10
+# FIVE-U E10 (`cts:upper-vac`, `ctu:tip-kernel` (2))
 
 The full amplitude and its jet are first estimated in the unshifted chart.
 The fixed-disc inverse then transports those estimates to the Airy coordinate.
+
+Parametrised over `D : OuterTipDatum` and `T : TipThermalDatum D` (`E10Of D T`, `e10Of D T`),
+with the Virasoro headline `e10 : E10` re-derived by instantiating at
+`virasoroOuterTipDatum` and `virasoroTipThermalDatum`.
 -/
 
 @[expose] public section
@@ -19,8 +23,30 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE10
 
-open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Comb
+open UpperDesign OuterStrip FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.Upper.Ramped
+
+/-- Parametrised `E10` contract over `D : OuterTipDatum` and `T : TipThermalDatum D`
+(`cts:upper-vac`, `ctu:tip-kernel` (2)). -/
+def E10Of (D : OuterTipDatum) (T : TipThermalDatum D) : Prop :=
+  ∃ τ0 : ℝ, 0 < τ0 ∧ UniformEst fun rs C P c _d =>
+    let P0 := P.toCutoffParams
+    let δ := delta P0 c
+    let R' : ℝ := kappaComb * τ0 / (2 * lam c)
+    |airyZero (Nsplit P0 c + 1)| < R' ∧
+    (∀ x : ℝ, xiStar - rs ≤ x → x ≤ UpperE1.xsplitOf D P0 c →
+      |kappaComb * UpperE1.sigmaHatOf D P0 c x| < R') ∧
+    ∃ (A : ℂ → ℂ) (g1 : ℝ),
+      DifferentiableOn ℂ A (ball (0 : ℂ) R') ∧
+      (∀ u ∈ ball (0 : ℂ) R', ‖A u‖ ≤ C) ∧
+      (∀ x : ℝ, xiStar - rs ≤ x → x ≤ UpperE1.xsplitOf D P0 c →
+        A (((-(kappaComb * UpperE1.sigmaHatOf D P0 c x) : ℝ) : ℂ)) =
+          ((GgeoOf D T P0 c x *
+            Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar)) : ℝ) : ℂ)) ∧
+      |g1 - g1GeoZero| ≤ C * δ ∧
+      ∀ u ∈ ball (0 : ℂ) R',
+        ‖A u - 1 - (lam c : ℂ) * ((cSmTip : ℂ) - (g1 : ℂ) * u / (kappaComb : ℂ))‖ ≤
+          C * (lam c ^ 2 * (1 + ‖u‖ ^ 2) + c⁻¹)
 
 private lemma tipFirstBound {F : ℂ → ℂ} {r M : ℝ}
     (hF : DifferentiableOn ℂ F (ball 0 r)) (hr : 0 < r)
@@ -98,7 +124,7 @@ private lemma tipPhaseInverse {r M c : ℝ} {Ψ : ℂ → ℂ} (hr : 0 < r) (hc 
     _ ≤ (r / 4) / r := div_le_div_of_nonneg_right hsz hr.le
     _ ≤ 1 / 2 := by rw [div_div_cancel_left₀ hr.ne']; norm_num
 
-private lemma tipFull :
+private lemma tipFullOf (D : OuterTipDatum) (T : TipThermalDatum D) :
     ∃ r B L : ℝ, 0 < r ∧ 0 < B ∧ 0 < L ∧
       ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
       ∃ (F : ℝ → ℂ → ℂ) (g : ℝ), |g - g1GeoZero| ≤ B * δ ∧ |g| ≤ B ∧
@@ -107,9 +133,9 @@ private lemma tipFull :
             ‖F l z - 1 - (l : ℂ) * (cSmTip : ℂ) - (g : ℂ) * z‖ ≤ B * (l ^ 2 + ‖z‖ ^ 2)) ∧
         ∀ (P : CutoffParams) (c x l : ℝ), delta P c = δ → 0 < x →
           |langerTau x| < r → F l (langerTau x : ℂ) =
-            ((Ggeo P c x * Real.exp (-(|airyZero 1| * l / kappaComb *
+            ((GgeoOf D T P c x * Real.exp (-(|airyZero 1| * l / kappaComb *
               deriv (fun y => langerK x y) xiStar)) : ℝ) : ℂ) := by
-  obtain ⟨rG, M, hrG, hM, hGeo⟩ := tipGeo
+  obtain ⟨rG, M, hrG, hM, hGeo⟩ := tipGeoOf D T
   obtain ⟨rK, hrK, -, hK, -, -, hK0, hk⟩ := tipKernel
   let H : ℂ → ℂ := fun z => ((-(|airyZero 1| / kappaComb) : ℝ) : ℂ) * tipKernelDerivative z
   have hH0 : H 0 = (cSmTip : ℂ) := by
@@ -130,11 +156,11 @@ private lemma tipFull :
     fun z hz => (hHB z (ball_subset_ball (min_le_right _ _) hz)).le
   have hHdiff := hHd.mono (ball_subset_ball hrK')
   have hHL := (tipFirstBound hHdiff hr hHb).2
-  let D := 2 * M / r
+  let D' := 2 * M / r
   let J := 4 * M / r ^ 2
-  let S := 2 * N / r + D * (2 * N)
-  let B := 3 * M + D + J + N ^ 2 + S
-  have hD : 0 < D := by dsimp only [D]; positivity
+  let S := 2 * N / r + D' * (2 * N)
+  let B := 3 * M + D' + J + N ^ 2 + S
+  have hD : 0 < D' := by dsimp only [D']; positivity
   have hJ : 0 < J := by dsimp only [J]; positivity
   have hS : 0 < S := by dsimp only [S]; positivity
   have hB : 0 < B := by dsimp only [B]; positivity
@@ -143,13 +169,13 @@ private lemma tipFull :
   have hGdiff := hG.mono (ball_subset_ball hrG')
   have hGB : ∀ z ∈ ball (0 : ℂ) r, ‖G z‖ ≤ M := fun z hz => hGb z (ball_subset_ball hrG' hz)
   obtain ⟨hGder, hGL⟩ := tipFirstBound hGdiff hr hGB
-  have hgAbs : |g| ≤ D := by
+  have hgAbs : |g| ≤ D' := by
     have h := hGder 0 (mem_ball_self hr)
     rw [dslope_same, hG1, Complex.norm_real, Real.norm_eq_abs] at h
     exact h
   let F : ℝ → ℂ → ℂ := fun l z => G z * Complex.exp ((l : ℂ) * H z)
   have hBM : M ≤ B := by dsimp only [B]; linarith only [hM, hD, hJ, sq_nonneg N, hS]
-  have hBD : D ≤ B := by dsimp only [B]; linarith only [hM, hJ, sq_nonneg N, hS]
+  have hBD : D' ≤ B := by dsimp only [B]; linarith only [hM, hJ, sq_nonneg N, hS]
   have hB3 : 3 * M ≤ B := by dsimp only [B]; linarith only [hD, hJ, sq_nonneg N, hS]
   refine ⟨F, g, hg.trans (mul_le_mul_of_nonneg_right hBM hδ.le), hgAbs.trans hBD, ?_, ?_⟩
   · intro l hl hlN
@@ -184,9 +210,9 @@ private lemma tipFull :
           _ = _ := by ring
       have hG1b := hGL z hz
       rw [hG0] at hG1b
-      have hMix : ‖(G z - 1) * (E - 1)‖ ≤ (D * (2 * N)) * (l * ‖z‖) := by
+      have hMix : ‖(G z - 1) * (E - 1)‖ ≤ (D' * (2 * N)) * (l * ‖z‖) := by
         rw [norm_mul]
-        calc _ ≤ (D * ‖z‖) * (2 * (l * N)) :=
+        calc _ ≤ (D' * ‖z‖) * (2 * (l * N)) :=
           mul_le_mul hG1b hE1 (norm_nonneg _) (by positivity)
         _ = _ := by ring
       have he : F l z - 1 - (l : ℂ) * (cSmTip : ℂ) - (g : ℂ) * z =
@@ -204,11 +230,11 @@ private lemma tipFull :
             (norm_add_le _ _).trans (add_le_add
               ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)) le_rfl)
         _ ≤ J * ‖z‖ ^ 2 + N ^ 2 * l ^ 2 + (2 * N / r) * (l * ‖z‖) +
-            (D * (2 * N)) * (l * ‖z‖) := hsum
+            (D' * (2 * N)) * (l * ‖z‖) := hsum
         _ ≤ B * (l ^ 2 + ‖z‖ ^ 2) := by
           have hL : 0 ≤ l ^ 2 + ‖z‖ ^ 2 := by positivity
           have u := mul_le_mul_of_nonneg_left h2 hS.le
-          have v := mul_nonneg (show 0 ≤ 3 * M + D by positivity) hL
+          have v := mul_nonneg (show 0 ≤ 3 * M + D' by positivity) hL
           have w := mul_nonneg hJ.le (sq_nonneg l)
           have x := mul_nonneg (sq_nonneg N) (sq_nonneg ‖z‖)
           dsimp only [B, S] at u v ⊢
@@ -223,18 +249,18 @@ private lemma tipFull :
     congr 2
     ring
 
-
-/-- The holomorphic tip factor on the Airy disc with its uniform two-term jet. -/
-theorem e10 : E10 := by
-  obtain ⟨rF, B, L, hrF, hB, hL, hfull⟩ := tipFull
-  obtain ⟨-, rΨ, M, hrΨ, hM, hE0⟩ := UpperE0.e0
+/-- The holomorphic tip factor on the Airy disc with its uniform two-term jet, for any
+`D : OuterTipDatum` and `T : TipThermalDatum D` (`cts:upper-vac`, `ctu:tip-kernel` (2)). -/
+theorem e10Of (D : OuterTipDatum) (T : TipThermalDatum D) : E10Of D T := by
+  obtain ⟨rF, B, L, hrF, hB, hL, hfull⟩ := tipFullOf D T
+  obtain ⟨-, rΨ, M, hrΨ, hM, hE0⟩ := UpperE0.e0Of D
   let r := min rF (rΨ / 2)
   have hr : 0 < r := lt_min hrF (half_pos hrΨ)
   have hrF' : r ≤ rF := min_le_left _ _
   have hrΨ' : 2 * r ≤ rΨ := by have h := min_le_right rF (rΨ / 2); linarith only [h]
   have hκ := kappaComb_pos
   have hκn : (kappaComb : ℂ) ≠ 0 := by exact_mod_cast hκ.ne'
-  obtain ⟨rD, νD, hrD, hνD, hDisc⟩ := UpperE10Disc.e10_disc' r hr
+  obtain ⟨rD, νD, hrD, hνD, hDisc⟩ := UpperE10Disc.e10_disc'Of D r hr
   obtain ⟨ρ, hρ, hρξ, hτ⟩ := UpperE7.langerTau_near_tip hr
   obtain ⟨cL, hcL⟩ := eventually_atTop.mp
     (tendsto_lambdaComb_atTop.eventually_le_const hL)
@@ -251,10 +277,10 @@ theorem e10 : E10 := by
   intro P0 hP0
   have hν : P0.ν0 ≤ νmax := hP0.1
   obtain ⟨cDisc, hDisc'⟩ := hDisc P0 (hν.trans (min_le_left _ _))
-  obtain ⟨cX, -, hX⟩ := UpperE1.xsplit_lt P0
+  obtain ⟨cX, -, hX⟩ := UpperE1.xsplit_ltOf D P0
     (hν.trans ((min_le_right _ _).trans (min_le_left _ _))) hρ
     (hν.trans ((min_le_right _ _).trans (min_le_right _ _)))
-  refine ⟨C, hC, fun P hP _ D hD =>
+  refine ⟨C, hC, fun P hP _ Dbuf hDbuf =>
     ⟨max (max cDisc cX) (max cL (max 2 (max ((16 * P0.Kδ) ^ 2 + 1) (4 * M / r)))),
       fun c hc d hd => ?_⟩⟩
   simp only [max_le_iff] at hc
@@ -266,13 +292,13 @@ theorem e10 : E10 := by
   have hlL : lam c ≤ L := hcL _ hcl
   obtain ⟨⟨Ψ, hΨd, hΨr, hΨb, -⟩, -⟩ := hE0 _ hδ hδq
   have hSub : ball (0 : ℂ) (2 * r) ⊆ ball 0 rΨ := ball_subset_ball hrΨ'
-  obtain ⟨T, hT, hTspec, hTleft⟩ :=
+  obtain ⟨Tinv, hT, hTspec, hTleft⟩ :=
     tipPhaseInverse hr hc0 hcI (hΨd.mono hSub) (fun z hz => hΨb z (hSub hz))
   obtain ⟨F, g, hg, hgB, hF, hFr⟩ := hfull _ hδ hδq
   obtain ⟨hFd, hFb⟩ := hF (lam c) hl.le hlL
   let rU : ℝ := kappaComb * r / (2 * lam c)
   let scale : ℂ → ℂ := fun u => -(lam c : ℂ) * u / (kappaComb : ℂ)
-  let A : ℂ → ℂ := fun u => F (lam c) (T (scale u))
+  let A : ℂ → ℂ := fun u => F (lam c) (Tinv (scale u))
   have hscaleN (u : ℂ) : ‖scale u‖ = lam c * ‖u‖ / kappaComb := by
     change ‖-(lam c : ℂ) * u / (kappaComb : ℂ)‖ = _
     rw [norm_div, norm_mul, norm_neg, Complex.norm_real, Complex.norm_real,
@@ -284,7 +310,7 @@ theorem e10 : E10 := by
     rw [mem_ball_zero_iff, hscaleN u, div_lt_iff₀ hκ]
     have h := (lt_div_iff₀ (by positivity : 0 < 2 * lam c)).mp hu'
     linarith only [h]
-  have hTmap : MapsTo T (ball (0 : ℂ) (r / 2)) (ball 0 rF) := by
+  have hTmap : MapsTo Tinv (ball (0 : ℂ) (r / 2)) (ball 0 rF) := by
     intro w hw
     have hr' : 3 * r / 4 ≤ rF := by linarith only [hr, hrF']
     exact ball_subset_ball hr' (hTspec w hw).1
@@ -299,7 +325,7 @@ theorem e10 : E10 := by
     exact (hFb _ (hTmap (hscale hu))).1.trans hC'
   · intro x hx₁ hx₂
     let t := langerTau x
-    let v : ℝ := -(kappaComb * sigmaHat P0 c x)
+    let v : ℝ := -(kappaComb * UpperE1.sigmaHatOf D P0 c x)
     have hxnear : |x - xiStar| ≤ ρ := by
       have h₁ := hrsr.trans (min_le_right rD ρ)
       have h₂ := hX c hcX
@@ -311,29 +337,29 @@ theorem e10 : E10 := by
       linarith only [ht, hr]
     have hvB : (v : ℂ) ∈ ball (0 : ℂ) rU := by
       rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-      change |-(kappaComb * sigmaHat P0 c x)| < rU
+      change |-(kappaComb * UpperE1.sigmaHatOf D P0 c x)| < rU
       rw [abs_neg]
       exact hwin _ hx₁ hx₂
     have hv : scale (v : ℂ) = (t : ℂ) + ((c⁻¹ : ℝ) : ℂ) * Ψ (t : ℂ) := by
       have hr' : |t| < rΨ := by linarith only [hr, ht, hrΨ']
       rw [hΨr _ hr']
       change -(lam c : ℂ) * (v : ℂ) / (kappaComb : ℂ) =
-        (t : ℂ) + ((c⁻¹ : ℝ) : ℂ) * (psiDelta (delta P0 c) t : ℂ)
-      have hv' : v = -(kappaComb * ((t + c⁻¹ * psiDelta (delta P0 c) t) / lam c)) := rfl
+        (t : ℂ) + ((c⁻¹ : ℝ) : ℂ) * (UpperE0.psiDeltaOf D (delta P0 c) t : ℂ)
+      have hv' : v = -(kappaComb * ((t + c⁻¹ * UpperE0.psiDeltaOf D (delta P0 c) t) / lam c)) := rfl
       rw [hv']
       push_cast
       have hln : (lam c : ℂ) ≠ 0 := by exact_mod_cast hl.ne'
       field_simp [hln, hκn]
-    have hTin : T (scale (v : ℂ)) = (t : ℂ) := by
+    have hTin : Tinv (scale (v : ℂ)) = (t : ℂ) := by
       have hs := hscale hvB
       rw [hv] at hs ⊢
       exact hTleft (t : ℂ) htB hs
-    change F (lam c) (T (scale (v : ℂ))) = _
+    change F (lam c) (Tinv (scale (v : ℂ))) = _
     rw [hTin]
     exact hFr P0 c x (lam c) rfl hx (by linarith only [ht, hr, hrF'])
   · intro u hu
     let w := scale u
-    let z := T w
+    let z := Tinv w
     have hw : w ∈ ball (0 : ℂ) (r / 2) := hscale hu
     have hZ := hTspec w hw
     have hFj := (hFb z (hTmap hw)).2
@@ -393,6 +419,54 @@ theorem e10 : E10 := by
         have hR : 0 ≤ lam c ^ 2 * (1 + ‖u‖ ^ 2) + c⁻¹ := by positivity
         change _ ≤ (1 + B * K) * _
         linarith only [h, hR]
+
+/-- The holomorphic tip factor on the Airy disc with its uniform two-term jet (Virasoro
+specialization, re-derived from `e10Of virasoroOuterTipDatum virasoroTipThermalDatum`). -/
+theorem e10 : E10 := by
+  obtain ⟨τ0, hτ0, r0, hr0, hE⟩ := e10Of virasoroOuterTipDatum virasoroTipThermalDatum
+  obtain ⟨rτ, hrτ, hψ⟩ := UpperE0.psiDeltaOf_virasoro_eq_near
+  obtain ⟨ρ, hρ, -, hτ⟩ := UpperE7.langerTau_near_tip hrτ
+  refine ⟨τ0, hτ0, min r0 ρ, lt_min hr0 hρ, fun rs hrs hrsr => ?_⟩
+  obtain ⟨R, hR, hP0⟩ := hE rs hrs (hrsr.trans (min_le_left _ _))
+  refine ⟨R, hR, fun P0 hP0ok => ?_⟩
+  obtain ⟨C, hC, hP⟩ := hP0 P0 hP0ok
+  refine ⟨C, hC, fun P hPe hPok Dbuf hDbuf => ?_⟩
+  obtain ⟨c0, hc0⟩ := hP P hPe hPok Dbuf hDbuf
+  refine ⟨max c0 (max 1 (2 / P0.ν0 + 1)), fun c hc d hd => ?_⟩
+  have hc0' : c0 ≤ c := (le_max_left _ _).trans hc
+  have hc1 : 0 < c := by linarith [(le_max_left _ _).trans ((le_max_right _ _).trans hc)]
+  have hcν : 2 / P0.ν0 ≤ c := by linarith [(le_max_right _ _).trans ((le_max_right _ _).trans hc)]
+  obtain ⟨hN1, -⟩ := UpperE1.nsplit_ge P0 hcν
+  have hxsp : UpperE1.xsplitOf virasoroOuterTipDatum P0 c = xsplit P0 c :=
+    UpperE1.xsplitOf_virasoro P0 c (UpperE1.chiSh_spec_half P0 hc1 (by linarith)).1.le
+  have hxeq : ∀ x : ℝ, xiStar - rs ≤ x →
+      UpperE1.sigmaHatOf virasoroOuterTipDatum P0 c x = sigmaHat P0 c x ∧
+      GgeoOf virasoroOuterTipDatum virasoroTipThermalDatum P0 c x = Ggeo P0 c x := by
+    intro x hx1
+    rcases le_or_gt xiStar x with hge | hlt
+    · exact ⟨UpperE1.sigmaHatOf_virasoro P0 c hge, GgeoOf_virasoro_ge P0 c hge⟩
+    · have hnear : |x - xiStar| ≤ ρ := by
+        have h1 : rs ≤ ρ := hrsr.trans (min_le_right _ _)
+        rw [abs_le]; constructor <;> linarith
+      have ht : |langerTau x| < rτ := by linarith [(hτ x hnear).1, hrτ]
+      have hψeq := hψ (delta P0 c) (langerTau x) ht
+      constructor
+      · unfold UpperE1.sigmaHatOf sigmaHat UpperE1.tauHatOf tauHat
+        rw [hψeq]
+      · unfold GgeoOf Ggeo FexactOf Fexact
+        rw [hψeq]
+        rfl
+  obtain ⟨hN, hwin, A, g1, hAd, hAb, hAtr, hg1, hAjet⟩ := hc0 c hc0' d hd
+  simp only [hPe] at hN hwin hAtr hg1 ⊢
+  refine ⟨hN, fun x hx1 hx2 => ?_, A, g1, hAd, hAb, fun x hx1 hx2 => ?_, hg1, hAjet⟩
+  · rw [← (hxeq x hx1).1]
+    exact hwin x hx1 (hxsp ▸ hx2)
+  · rw [← (hxeq x hx1).1, ← (hxeq x hx1).2]
+    exact hAtr x hx1 (hxsp ▸ hx2)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE10.e10Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e10Of
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE10.e10' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
