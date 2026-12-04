@@ -160,8 +160,7 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
 - **40 files (7.1k lines) are untouched:** pure Airy, comb and order algebra.
 - **Two datum-level inputs found in batch 1 (lane `lane/fivew-a4b1`; Pref, PrefSharp, PrefLower, Neg, Cell done there):**
   - Window, Slope, Shell need general-`D` σ̂ window monotonicity: `…Of` forms of `sigmaHat_window`,
-    `sigmaHat_strictMonoOn` (`UpperE7Tred`) and `tauHat_deriv_quarter` (`UpperE7ChartPsi`), which take
-    `E0Of D.toOuterTipDatum`. They are on master (U9-B1), with no `E0Of` hypothesis (`UpperE0.e0Of` is unconditional).
+    `sigmaHat_strictMonoOn` (`UpperE7Tred`) and `tauHat_deriv_quarter` (`UpperE7ChartPsi`). They are on master (U9-B1), with no `E0Of` hypothesis (`UpperE0.e0Of` is unconditional).
   - CpreLower needs a datum near-saddle lower bound `B0ev_saddle_re_lowerOf D` for `Re D.B0ev(-a, a)` (Virasoro:
     `B0ev_eq_B0raw_saddle`). The route is `D.hB0ev_eq`, `ampB0Of_oddPartI_saddle` and continuity from `ampB0Of_smooth`;
     this is a genuine lemma, larger than the 80 lines estimated below.
