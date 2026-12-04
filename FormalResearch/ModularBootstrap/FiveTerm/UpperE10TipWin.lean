@@ -60,80 +60,14 @@ lemma psiDelta_zero_uniform : ∃ C0 : ℝ, 0 < C0 ∧ ∀ δ : ℝ, 0 < δ → 
   exact h δ hδ0 hδ1
 
 /-- Uniform `C²` bounds for `psiDeltaOf D` on `(-τ_0/4, ∞)` for any `D : OuterTipDatum`
-(generalises `UpperE7.psiDelta_d2`). -/
+(`UpperE7.psiDeltaOf_d2`, the general form of `UpperE7.psiDelta_d2`). -/
 theorem psiDeltaOf_d2 (D : OuterTipDatum) :
     ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, -(τ0 / 4) < τ →
       DifferentiableAt ℝ (UpperE0.psiDeltaOf D δ) τ ∧
       DifferentiableAt ℝ (deriv (UpperE0.psiDeltaOf D δ)) τ ∧
       |deriv (UpperE0.psiDeltaOf D δ) τ| ≤ M ∧
-      |deriv (deriv (UpperE0.psiDeltaOf D δ)) τ| ≤ M := by
-  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := UpperE0.e0Of D
-  have hM1 : C ≤ max (8 * C / τ0 ^ 2) (max (2 * C / τ0) C) := (le_max_right _ _).trans' (le_max_right _ _)
-  have hM2 : 2 * C / τ0 ≤ max (8 * C / τ0 ^ 2) (max (2 * C / τ0) C) := (le_max_left _ _).trans (le_max_right _ _)
-  have hM3 : 8 * C / τ0 ^ 2 ≤ max (8 * C / τ0 ^ 2) (max (2 * C / τ0) C) := le_max_left _ _
-  refine ⟨τ0, max (8 * C / τ0 ^ 2) (max (2 * C / τ0) C), hτ0, lt_max_of_lt_left (by positivity),
-    fun δ hδ0 hδ1 τ hτ => ?_⟩
-  obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, hfar⟩ := h δ hδ0 hδ1
-  by_cases hpos : 0 < τ
-  · obtain ⟨-, h1, h2⟩ := hfar τ hpos
-    have hd := UpperE0.psiDeltaOf_hasDerivAt D δ hpos
-    have hn1 : (1 + τ) ^ (-(3 / 2 : ℝ)) ≤ 1 :=
-      Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
-    have hn2 : (1 + τ) ^ (-(5 / 2 : ℝ)) ≤ 1 :=
-      Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
-    refine ⟨hd.1.differentiableAt, ?_, ?_, ?_⟩
-    · have heq : deriv (UpperE0.psiDeltaOf D δ) =ᶠ[𝓝 τ] UpperE0.Psi1Of D.toOuterStripDatum δ := by
-        filter_upwards [Ioi_mem_nhds hpos] with s hs
-        exact UpperE0.deriv_psiDeltaOf_eq D hs
-      exact heq.differentiableAt_iff.2 hd.2.differentiableAt
-    · nlinarith only [h1, hn1, hC, hM1]
-    · nlinarith only [h2, hn2, hC, hM1]
-  · have hτ' : |τ| < τ0 / 4 := by rw [abs_lt]; constructor <;> [linarith; linarith [not_lt.1 hpos]]
-    have h1diff : DifferentiableOn ℂ (deriv Ψc) (ball (0 : ℂ) τ0) := hdiff.deriv isOpen_ball
-    have hb1 : ∀ w ∈ ball (0 : ℂ) (τ0 / 2), ‖deriv Ψc w‖ ≤ C / (τ0 / 2) := by
-      intro w hw
-      rw [mem_ball, dist_zero_right] at hw
-      exact UpperE7.e7_cauchy_deriv_bound (R := τ0 / 2) (by positivity) hdiff (by linarith) hbd
-    have hdiff2 : DifferentiableOn ℂ (deriv Ψc) (ball (0 : ℂ) (τ0 / 2)) :=
-      h1diff.mono (ball_subset_ball (by linarith))
-    have hz : ‖(τ : ℂ)‖ < τ0 / 4 := by rw [Complex.norm_real, Real.norm_eq_abs]; exact hτ'
-    have hb2 : ‖deriv (deriv Ψc) (τ : ℂ)‖ ≤ C / (τ0 / 2) / (τ0 / 4) :=
-      UpperE7.e7_cauchy_deriv_bound (R := τ0 / 4) (by positivity) hdiff2 (by linarith)
-        (fun w hw => hb1 w hw)
-    have hb1' : ‖deriv Ψc (τ : ℂ)‖ ≤ C / (τ0 / 2) := hb1 _ (by rw [mem_ball, dist_zero_right]; linarith)
-    have hψ : ∀ s : ℝ, |s| < τ0 → HasDerivAt (UpperE0.psiDeltaOf D δ) (deriv Ψc (s : ℂ)).re s := by
-      intro s hs
-      have hmem : (s : ℂ) ∈ ball (0 : ℂ) τ0 := by
-        rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hs
-      have hd : HasDerivAt Ψc (deriv Ψc (s : ℂ)) (s : ℂ) :=
-        (hdiff.differentiableAt (isOpen_ball.mem_nhds hmem)).hasDerivAt
-      have heq : (fun x : ℝ => (Ψc (x : ℂ)).re) =ᶠ[𝓝 s] UpperE0.psiDeltaOf D δ := by
-        have : ∀ᶠ x in 𝓝 s, |x| < τ0 :=
-          (isOpen_lt continuous_abs continuous_const).mem_nhds hs
-        filter_upwards [this] with x hx
-        rw [hreal x hx, Complex.ofReal_re]
-      exact hd.real_of_complex.congr_of_eventuallyEq heq.symm
-    have hτ0' : |τ| < τ0 := by linarith
-    have hderEq : deriv (UpperE0.psiDeltaOf D δ) =ᶠ[𝓝 τ] fun s : ℝ => (deriv Ψc (s : ℂ)).re := by
-      have : ∀ᶠ x in 𝓝 τ, |x| < τ0 := (isOpen_lt continuous_abs continuous_const).mem_nhds hτ0'
-      filter_upwards [this] with x hx using (hψ x hx).deriv
-    have hmem : (τ : ℂ) ∈ ball (0 : ℂ) τ0 := by
-      rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hτ0'
-    have hd1 : HasDerivAt (deriv Ψc) (deriv (deriv Ψc) (τ : ℂ)) (τ : ℂ) :=
-      (h1diff.differentiableAt (isOpen_ball.mem_nhds hmem)).hasDerivAt
-    have hd2 : HasDerivAt (deriv (UpperE0.psiDeltaOf D δ)) (deriv (deriv Ψc) (τ : ℂ)).re τ :=
-      hd1.real_of_complex.congr_of_eventuallyEq hderEq
-    refine ⟨(hψ τ hτ0').differentiableAt, hd2.differentiableAt, ?_, ?_⟩
-    · rw [(hψ τ hτ0').deriv]
-      calc |(deriv Ψc (τ : ℂ)).re| ≤ ‖deriv Ψc (τ : ℂ)‖ := Complex.abs_re_le_norm _
-        _ ≤ C / (τ0 / 2) := hb1'
-        _ = 2 * C / τ0 := by field_simp
-        _ ≤ _ := hM2
-    · rw [hd2.deriv]
-      calc |(deriv (deriv Ψc) (τ : ℂ)).re| ≤ ‖deriv (deriv Ψc) (τ : ℂ)‖ := Complex.abs_re_le_norm _
-        _ ≤ C / (τ0 / 2) / (τ0 / 4) := hb2
-        _ = 8 * C / τ0 ^ 2 := by field_simp; ring
-        _ ≤ _ := hM3
+      |deriv (deriv (UpperE0.psiDeltaOf D δ)) τ| ≤ M :=
+  UpperE7.psiDeltaOf_d2 D
 
 /-- **`TipWindowBoundOf D` holds for any `D : OuterTipDatum`** (`ctu:tip-kernel` (2)). -/
 theorem tipWindowBoundOf (D : OuterTipDatum) : TipWindowBoundOf D := by

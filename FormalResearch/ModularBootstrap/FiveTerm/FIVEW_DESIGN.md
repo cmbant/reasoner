@@ -99,9 +99,33 @@ lemmas that already have `Of` versions.
 - **Batches.** Sequential, each exporting `fooOf D …` plus the Virasoro wrapper:
   - **B0** (done, U9-B0), datum: the two fields in `UpperDatum`/`UpperDatumGW`, proved for both instances; `ETauRegOf`;
     the frozen `E7Of D` with `e7_of_virasoro` (`UpperE7Of`).
-  - **B1**, profile/window core (23 files, 3.2k lines): Chart, ChartD2-D4, ChartDslopeJoint, ChartPsi, DslopeC1,
-    Fexact, Lobe, LogFexact, Pair, Pot, Shell, Sites, Split, SplitFinal, SplitWin, Tip, Tred, Window, Wred, WredA,
-    WredB.
+  - **B1** (done, U9-B1), profile/window core (23 files, 3.2k lines): every file now exports its `…Of D` statements; the
+    Virasoro statements are unchanged. Routes used (all with `D : UpperDatum`, objects via `D.toOuterTipDatum`):
+    *abstract-in-the-data* (one proof, both instances) for `Shell` (`E7BodyG`, `e7BodyG_of_log_ratio`), `ChartD2-D4`
+    (`psi_d2_of_ext`, `psi_d3_of_ext`, `psi_smooth_of_ext`; `psiDeltaOf_d2` moved here from `UpperE10TipWin`, which now aliases it),
+    `Wred`/`SplitWin` (`wRealG`, `SredG`, `wTailG`, `wPairG`, `tail_numer_posG`, `sred_specG`, `sred_splitG` over the sites/widths
+    `(uS, eS)`); *wrapper through the tip-window comparison* `virasoro_tip_window_eq` (now in `ChartPsi`; Virasoro `τ̂`,
+    `F_even^exact` agree with the `virasoroOuterTipDatum` ones on `x > ξ_* - ρ`) for `tauHat_deriv_quarter`, `sigmaHat_window`,
+    `logFexact_c1`; *Of copy of the proof* for the objects that differ from the Virasoro ones only through the lobe or through
+    hypotheses (`hsh`, `hct`): `Chart`, `Pair`, `Pot`, `Sites`, `Tred`, `WredA`, `Window`, `Split`, `SplitFinal`. Weight-free and
+    untouched: `ChartDslopeJoint`, `DslopeC1`, `Lobe`, `Tip`, `WredB`, `Fexact` (B0). Only `LogFexact` needs `T`
+    (`logFexactOf_c1 D T`, with `therm_contDiffAtOf`: `T.thermReal` is `C¹` near `ξ_*` from `hAnalytic` and `hTrace`).
+    **Exported interface for B2a-B4** (`UpperE7` namespace unless noted):
+    - statement pieces: `E7BodyG`/`E7BodyOf D`/`e7Of_iff`/`e7BodyOf_of_log_ratio` (Shell, `UpperE7Of`: the one reduction to a
+      single continuous `E`), `prefE7Of`, `numE7Of`, `denE7Of`, `EwinOf` (Window), `firstFacOf` (Chart), `TredOf` (Tred),
+      `wRealOf`, `SredOf` (Wred), `wTailOf`, `wPairOf` (SplitWin), `pairProdROf` (Pair), `pairQOf`, `pairTailOf` (Split),
+      `lobeTermOf` (Split), `sHatOf`, `epsHatOf`, `XiPairOf`, `EsmKOf` (SplitFinal);
+    - window identity: `e7Of_E_window D P hν` (hypotheses `∀ k ≥ 2, 0 < epsPrimeOf D P c k` and `≤ 1/8`, as `E1Of` gives them),
+      `ewin_potentialOf`, `ewin_splitOf`, `uProfOf_potential_all`, `thetaPotOf_unified`;
+    - specs: `sigmaHatOf_window`, `sigmaHatOf_strictMonoOn`, `tredOf_spec`, `sred_specOf`, `tail_numer_posOf`, `epsUOf_pos`,
+      `uSiteOf_eq_chart`, `u1Of_eq_chart`, `pairProdROf_pos`, `BD_realOf`, `epsPrimeOf_pos`, `pairProdROf_split`,
+      `log_pairProdROf_split`, `sred_splitOf`, `tauHatOf_deriv_quarter`, `psiDeltaOf_near_zero`, `psiDeltaOf_d2`, `psiDeltaOf_d3`,
+      `psiDeltaOf_smooth` (E0Of is `UpperE0.e0Of D`, unconditional, called inside), `logFexactOf_c1`.
+    Virasoro duplicates still carrying their own proofs (their `…Of` form exists; retire when U10/U11 and the B4 assembly no
+    longer call them; they cannot be wrappers because their objects differ from `…Of virasoro` on the lobe or only under
+    `hsh`/`hct`): `uProf_eq_all`, `BD_real`, `pairProdR_pos`, `continuous_pairProdR`, `epsPrime_pos`, `uSite_eq_chart`,
+    `u1_eq_chart`, `uProf_potential_all`, `tred_spec`, `epsU_pos`, `e7_E_window`, `ewin_potential`, `pairProdR_split`,
+    `log_pairProdR_split`, `ewin_split`, `sigmaHat_strictMonoOn`, `tail_numer_pos` (shares `tail_numer_posG`).
   - **B2a**, detuning (41 files, 7.2k lines): AiryGeom, C1Ext, Central, DeltaDeriv, Dense, DriftRem, Gamma*,
     IntClause, IntMajorant, Integrable, Interp, LobeInt, Near{Cover,Site,Tau}, PairGlue*, SiteData, Spacing, TauLip*,
     TauUpper, TipArg, Unif, Unpaired*, Xi*.

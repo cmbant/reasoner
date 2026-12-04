@@ -21,7 +21,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 
-open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
+open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 /-- The Cauchy constants: `B_0 = C`, `B_{n+1} = B_n 2^{n+1} / τ_0`. -/
 noncomputable def cauchyConst (C τ0 : ℝ) : ℕ → ℝ
@@ -62,13 +62,17 @@ lemma iteratedDeriv_cauchy_bound {f : ℂ → ℂ} {τ0 C : ℝ} (hτ : 0 < τ0)
     field_simp
     ring
 
-/-- **Uniform Cauchy bounds for `Ψ_δ`**: for all `δ ∈ (0, 1/4)`, `|τ| < τ_0 / 2^n`, `|ψ^{(n)}(τ)| ≤ B_n` and `ψ ∈ C^∞(-τ_0, τ_0)`. -/
-theorem psiDelta_smooth : ∃ τ0 C : ℝ, 0 < τ0 ∧ 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
-    ContDiffOn ℝ ⊤ (psiDelta δ) (Ioo (-τ0) τ0) ∧
-      ∀ n : ℕ, ∀ τ : ℝ, |τ| < τ0 / 2 ^ n → |iteratedDeriv n (psiDelta δ) τ| ≤ cauchyConst C τ0 n := by
-  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.e0
-  refine ⟨τ0, C, hτ0, hC, fun δ hδ0 hδ1 => ?_⟩
-  obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
+/-- **Uniform Cauchy bounds, abstract form** (`FIVE-W` U9): from a holomorphic extension `Ψ_c` on `ball 0 τ_0` bounded by `C` agreeing
+with `ψ δ` on `|τ| < τ_0`: `ψ δ ∈ C^∞(-τ_0, τ_0)` and `|ψ^{(n)}(τ)| ≤ B_n` on `|τ| < τ_0 / 2^n`.  Instances: `psiDelta_smooth`,
+`psiDeltaOf_smooth`. -/
+theorem psi_smooth_of_ext {ψ : ℝ → ℝ → ℝ} {τ0 C : ℝ} (hτ0 : 0 < τ0)
+    (hext : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∃ Ψc : ℂ → ℂ, DifferentiableOn ℂ Ψc (ball (0 : ℂ) τ0) ∧
+      (∀ τ : ℝ, |τ| < τ0 → Ψc (τ : ℂ) = (ψ δ τ : ℂ)) ∧ ∀ z ∈ ball (0 : ℂ) τ0, ‖Ψc z‖ ≤ C) :
+    ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+    ContDiffOn ℝ ⊤ (ψ δ) (Ioo (-τ0) τ0) ∧
+      ∀ n : ℕ, ∀ τ : ℝ, |τ| < τ0 / 2 ^ n → |iteratedDeriv n (ψ δ) τ| ≤ cauchyConst C τ0 n := by
+  intro δ hδ0 hδ1
+  obtain ⟨Ψc, hdiff, hreal, hbd⟩ := hext δ hδ0 hδ1
   have hbd' : ∀ z ∈ ball (0 : ℂ) τ0, ‖Ψc z‖ ≤ C := hbd
   have hnorm : ∀ s : ℝ, s ∈ Ioo (-τ0) τ0 → (s : ℂ) ∈ ball (0 : ℂ) τ0 := fun s hs => by
     rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_lt]; exact ⟨hs.1, hs.2⟩
@@ -86,7 +90,7 @@ theorem psiDelta_smooth : ∃ τ0 C : ℝ, 0 < τ0 ∧ 0 < C ∧ ∀ δ : ℝ, 0
     obtain ⟨hdn, hbn⟩ := iteratedDeriv_cauchy_bound hτ0 hdiff hbd' n
     -- real trace of the `n`-th derivative
     have key : ∀ n : ℕ, ∀ s : ℝ, |s| < τ0 / 2 ^ n →
-        iteratedDeriv n (psiDelta δ) s = (iteratedDeriv n Ψc (s : ℂ)).re := by
+        iteratedDeriv n (ψ δ) s = (iteratedDeriv n Ψc (s : ℂ)).re := by
       intro n
       induction n with
       | zero =>
@@ -100,7 +104,7 @@ theorem psiDelta_smooth : ∃ τ0 C : ℝ, 0 < τ0 ∧ 0 < C ∧ ∀ δ : ℝ, 0
           apply div_le_div_of_nonneg_left hτ0.le (by positivity)
           exact pow_le_pow_right₀ (by norm_num) (by omega)
         have hs' : |s| < τ0 / 2 ^ n := lt_of_lt_of_le hs hlt
-        have hev : iteratedDeriv n (psiDelta δ) =ᶠ[nhds s] fun t : ℝ => (iteratedDeriv n Ψc (t : ℂ)).re := by
+        have hev : iteratedDeriv n (ψ δ) =ᶠ[nhds s] fun t : ℝ => (iteratedDeriv n Ψc (t : ℂ)).re := by
           filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds hs'] with t ht using ih t ht
         have hmem : (s : ℂ) ∈ ball (0 : ℂ) τ0 := by
           rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]
@@ -114,6 +118,29 @@ theorem psiDelta_smooth : ∃ τ0 C : ℝ, 0 < τ0 ∧ 0 < C ∧ ∀ δ : ℝ, 0
     rw [key n τ hτ]
     exact ((Complex.abs_re_le_norm _).trans (hbn _ (by
       rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hτ)))
+
+
+/-- **Uniform Cauchy bounds for `Ψ_δ^{(D)}`** over `D : OuterTipDatum` (instance of `psi_smooth_of_ext`). -/
+theorem psiDeltaOf_smooth (D : OuterTipDatum) : ∃ τ0 C : ℝ, 0 < τ0 ∧ 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+    ContDiffOn ℝ ⊤ (UpperE0.psiDeltaOf D δ) (Ioo (-τ0) τ0) ∧
+      ∀ n : ℕ, ∀ τ : ℝ, |τ| < τ0 / 2 ^ n → |iteratedDeriv n (UpperE0.psiDeltaOf D δ) τ| ≤ cauchyConst C τ0 n := by
+  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := UpperE0.e0Of D
+  refine ⟨τ0, C, hτ0, hC, psi_smooth_of_ext (ψ := UpperE0.psiDeltaOf D) hτ0 (fun δ hδ0 hδ1 => ?_)⟩
+  obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
+  exact ⟨Ψc, hdiff, hreal, hbd⟩
+
+/-- **Uniform Cauchy bounds for `Ψ_δ`**: for all `δ ∈ (0, 1/4)`, `|τ| < τ_0 / 2^n`, `|ψ^{(n)}(τ)| ≤ B_n` and `ψ ∈ C^∞(-τ_0, τ_0)`. -/
+theorem psiDelta_smooth : ∃ τ0 C : ℝ, 0 < τ0 ∧ 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+    ContDiffOn ℝ ⊤ (psiDelta δ) (Ioo (-τ0) τ0) ∧
+      ∀ n : ℕ, ∀ τ : ℝ, |τ| < τ0 / 2 ^ n → |iteratedDeriv n (psiDelta δ) τ| ≤ cauchyConst C τ0 n := by
+  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.e0
+  refine ⟨τ0, C, hτ0, hC, psi_smooth_of_ext (ψ := psiDelta) hτ0 (fun δ hδ0 hδ1 => ?_)⟩
+  obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
+  exact ⟨Ψc, hdiff, hreal, hbd⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDeltaOf_smooth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms psiDeltaOf_smooth
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDelta_smooth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

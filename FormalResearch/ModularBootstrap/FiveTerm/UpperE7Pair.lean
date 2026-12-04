@@ -121,6 +121,70 @@ lemma epsPrime_pos (P : UpperParams) {c : ℝ} {k : ℕ} (hk : 0 < coshm1 P c k)
   rw [max_eq_left hk.le]
   exact Real.arcosh_pos (by linarith)
 
+/-! ### Over `D : UpperDatum` (`FIVE-W` U9) -/
+
+/-- The concrete real pair product of the comb over `D : UpperDatum`. -/
+noncomputable def pairProdROf (D : UpperDatum) (P : UpperParams) (c : ℝ) : ℝ → ℝ :=
+  pairR (fun j => UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c ((j + 2 : ℕ) : ℝ))
+    (fun j => epsPrimeOf D P c (j + 2))
+
+theorem pairProdROf_pos (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c)
+    (h0 : ∀ k, 2 ≤ k → 0 < epsPrimeOf D P c k) (h8 : ∀ k, 2 ≤ k → epsPrimeOf D P c k ≤ 1 / 8)
+    (x : ℝ) : 0 < pairProdROf D P c x :=
+  pairR_pos _ _ (fun _ => UpperE6.chiTildeOf_nn ..) (fun j => h0 _ (by omega)) (fun j => h8 _ (by omega))
+    (by simpa only [neg_mul] using UpperE6.summable_exp_neg_pi_chiTildeOf_e6 D.toOuterTipDatum P.toCutoffParams hc) x
+
+theorem continuous_pairProdROf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c)
+    (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrimeOf D P c k) (h8 : ∀ k, 2 ≤ k → epsPrimeOf D P c k ≤ 1 / 8) :
+    Continuous (pairProdROf D P c) :=
+  continuous_pairR _ _ (fun _ => UpperE6.chiTildeOf_nn ..)
+    (fun j => by rw [abs_of_nonneg (h0 _ (by omega))]; exact h8 _ (by omega))
+    (by simpa only [neg_mul] using UpperE6.summable_exp_neg_pi_chiTildeOf_e6 D.toOuterTipDatum P.toCutoffParams hc)
+
+/-- The comb at a real point over `D : UpperDatum`: `B_D^{(D)}(x) = t(x) · r(x)` with `r = pairProdROf`. -/
+theorem BD_realOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ)
+    (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrimeOf D P c k) (h8 : ∀ k, 2 ≤ k → epsPrimeOf D P c k ≤ 1 / 8)
+    (x : ℝ) :
+    BDOf D P c d (x : ℂ) = ((firstFacOf D.toOuterTipDatum P.toCutoffParams c d x * pairProdROf D P c x : ℝ) : ℂ) ∧
+      uProfOf D P c d x = (D.EeExt (delta P.toCutoffParams c) (x : ℂ)).re *
+        (firstFacOf D.toOuterTipDatum P.toCutoffParams c d x * pairProdROf D P c x) := by
+  have hb : ∀ k, |epsPrimeOf D P c (k + 2)| ≤ 1 / 8 := fun k => by
+    rw [abs_of_nonneg (h0 _ (by omega))]; exact h8 _ (by omega)
+  obtain ⟨r, hr0, hr, -⟩ := pairProd_real
+    (fun j => UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c ((j + 2 : ℕ) : ℝ))
+    (fun j => epsPrimeOf D P c (j + 2))
+    (fun _ => UpperE6.chiTildeOf_nn ..) hb
+    (by simpa only [neg_mul] using UpperE6.summable_exp_neg_pi_chiTildeOf_e6 D.toOuterTipDatum P.toCutoffParams hc) x
+  have hr' : pairProdROf D P c x = r := by unfold pairProdROf pairR; rw [hr]; simp
+  obtain ⟨r2, -, hBD, hu⟩ := uProfOf_eq_all D P hc d h0 h8 x
+  have hT : blaschkeT (UpperE1.chi1Of D.toOuterTipDatum P.toCutoffParams c d : ℂ) (x : ℂ) =
+      ((firstFacOf D.toOuterTipDatum P.toCutoffParams c d x : ℝ) : ℂ) :=
+    blaschkeT_ofReal_eq _ _
+  have hBD' : BDOf D P c d (x : ℂ) =
+      ((firstFacOf D.toOuterTipDatum P.toCutoffParams c d x * pairProdROf D P c x : ℝ) : ℂ) := by
+    unfold BDOf; rw [hT, hr', hr]; push_cast; ring
+  refine ⟨hBD', ?_⟩
+  unfold uProfOf h0Of
+  rw [hBD', Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
+  ring
+
+/-- `0 < cosh_m1 ∧ 0 < Mc'` at the quantile give `0 < ε'_k`, over `D : UpperDatum`. -/
+lemma epsPrimeOf_pos (D : UpperDatum) (P : UpperParams) {c : ℝ} {k : ℕ} (hk : 0 < coshm1Of D P c k)
+    (hM : 0 < deriv (UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c)
+      (UpperE1.chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ))) : 0 < epsPrimeOf D P c k := by
+  unfold epsPrimeOf etaOf etaOfCoshm1
+  refine div_pos (div_pos ?_ (by positivity)) hM
+  rw [max_eq_left hk.le]
+  exact Real.arcosh_pos (by linarith)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.pairProdROf_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pairProdROf_pos
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.BD_realOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms BD_realOf
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.pairProdR_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms pairProdR_pos

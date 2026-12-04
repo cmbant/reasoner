@@ -116,16 +116,6 @@ noncomputable def virasoroTipThermalDatum : TipThermalDatum virasoroOuterTipDatu
 noncomputable def GgeoOf (D : OuterTipDatum) (T : TipThermalDatum D) (P : CutoffParams) (c x : ℝ) : ℝ :=
   T.thermReal x * Real.exp (-(3 * Ks x / 2)) * FexactOf D P c x / deriv langerTau x
 
-/-- On `x ≥ ξ_*`, `FexactOf virasoroOuterTipDatum` agrees identically with `Fexact`. -/
-lemma FexactOf_virasoro_ge (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
-    FexactOf virasoroOuterTipDatum P c x = Fexact P c x := by
-  have hτ : 0 ≤ langerTau x := langerTau_nonneg hx
-  have hmax : max (-(langerTau x)) 0 = 0 := max_eq_right (neg_nonpos.mpr hτ)
-  unfold FexactOf Fexact
-  rw [hmax, Real.zero_rpow (by norm_num)]
-  simp only [mul_zero, zero_mul, neg_zero, Real.exp_zero, mul_one]
-  rfl
-
 /-- On `x ≥ ξ_*`, `GgeoOf virasoroOuterTipDatum virasoroTipThermalDatum` agrees identically with `Ggeo`. -/
 lemma GgeoOf_virasoro_ge (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
     GgeoOf virasoroOuterTipDatum virasoroTipThermalDatum P c x = Ggeo P c x := by

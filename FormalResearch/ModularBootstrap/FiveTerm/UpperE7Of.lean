@@ -5,6 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Site
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Real
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidPoint
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartPsi
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Window
 
 /-!
 # FIVE-W package U9: the statement `E7Of D` and its Virasoro bridge (Lemma C13 (1), `cts:sh-langer`, `ctu:tip-kernel`)
@@ -60,25 +61,35 @@ def E7Of (D : UpperDatum) : Prop := UniformEstBuf fun rs _C C P c d =>
           deriv (sigmaHatOf D.toOuterTipDatum P0 c) x ≤
       C * c ^ (-(4 / 3) : ℝ) * Real.log c
 
-/-- Near the tip (including the lobe `x < ξ_*`), the Virasoro `τ̂` and `F_even^exact` over `virasoroOuterTipDatum` agree with the
-original objects: on `x > ξ_* - ρ`, uniformly in `(P, c)`. -/
-lemma virasoro_tip_window_eq : ∃ ρ : ℝ, 0 < ρ ∧ ∀ (P : CutoffParams) (c x : ℝ), xiStar - ρ < x →
-    tauHatOf virasoroOuterTipDatum P c x = tauHat P c x ∧ FexactOf virasoroOuterTipDatum P c x = Fexact P c x := by
-  obtain ⟨ρ0, hρ0, heq⟩ := UpperE0.psiDeltaOf_virasoro_eq_near
-  obtain ⟨ρ, hρ, -, hnear⟩ := langerTau_near_tip (τ0 := 2 * ρ0) (by positivity)
-  refine ⟨ρ, hρ, fun P c x hx => ?_⟩
-  rcases le_or_gt xiStar x with h | h
-  · exact ⟨tauHatOf_virasoro P c h, FexactOf_virasoro_ge P c h⟩
-  · have hτ : |langerTau x| < ρ0 := by
-      have := (hnear x (by rw [abs_le]; constructor <;> linarith)).1
-      linarith
-    have hψ := heq (delta P c) (langerTau x) hτ
-    refine ⟨?_, ?_⟩
-    · unfold tauHatOf tauHat
-      rw [hψ]
-    · unfold FexactOf Fexact
-      rw [hψ]
-      rfl
+/-- The body of `E7Of D` after the shell `UniformEstBuf`: the instance `(uProfOf D, WtipOf D, FexactOf D, σ̂^{(D)}, x_split^{(D)})` of
+the abstract `E7BodyG` (`FIVE-W` U9). -/
+def E7BodyOf (D : UpperDatum) (rs C : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
+  E7BodyG rs C c (uProfOf D P c d) (fun s => WtipOf D P c d (s : ℂ)) (FexactOf D.toOuterTipDatum P.toCutoffParams c)
+    (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) (xsplitOf D.toOuterTipDatum P.toCutoffParams c)
+
+/-- `E7Of D` is `UniformEstBuf` of `E7BodyOf D` (definitional). -/
+theorem e7Of_iff (D : UpperDatum) : E7Of D ↔ UniformEstBuf (fun rs _C C P c d => E7BodyOf D rs C P c d) := Iff.rfl
+
+/-- **Single-function reduction of `E7Of D`** (`FIVE-W` U9; instance of `e7BodyG_of_log_ratio`).  Given a continuous `E` with the
+identity on the window and the three bounds (constant `C₁`), `E7BodyOf D` holds with `C = 2 C₁` (any `C ≥ 2 C₁`), for `c > 1`. -/
+theorem e7BodyOf_of_log_ratio {D : UpperDatum} {rs C C₁ : ℝ} {P : UpperParams} {c d : ℝ} (hc : 1 < c) (hC₁ : 0 ≤ C₁)
+    (hC : 2 * C₁ ≤ C) (E : ℝ → ℝ) (hE : Continuous E)
+    (hid : ∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplitOf D.toOuterTipDatum P.toCutoffParams c →
+      uProfOf D P c d x * Real.exp (c * Lfun x) = prefE7Of D P c d x * Real.exp (tipE7 c x + E x))
+    (hb1 : |E xiStar| ≤ C₁ / c)
+    (hb2 : ∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplitOf D.toOuterTipDatum P.toCutoffParams c →
+      |E x| ≤ C₁ * (c⁻¹ + lam c * (1 + |sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x|) ^ (-(1 / 2) : ℝ)))
+    (hint : IntervalIntegrable (fun x =>
+      ‖WtipOf D P c d ((-(kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) : ℝ) : ℂ)‖ * |E x - E xiStar| *
+        deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) x) volume (xiStar - rs)
+        (xsplitOf D.toOuterTipDatum P.toCutoffParams c))
+    (hb3 : ∫ x in (xiStar - rs)..(xsplitOf D.toOuterTipDatum P.toCutoffParams c),
+      ‖WtipOf D P c d ((-(kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) : ℝ) : ℂ)‖ * |E x - E xiStar| *
+        deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) x ≤ C₁ * c ^ (-(4 / 3) : ℝ) * Real.log c) :
+    E7BodyOf D rs C P c d :=
+  e7BodyG_of_log_ratio (u := uProfOf D P c d) (W := fun s => WtipOf D P c d (s : ℂ))
+    (F := FexactOf D.toOuterTipDatum P.toCutoffParams c) (σ := sigmaHatOf D.toOuterTipDatum P.toCutoffParams c)
+    hc hC₁ hC E hE hid hb1 hb2 hint hb3
 
 /-- **Virasoro bridge for `E7`**: `E7Of virasoroUpperDatum → E7`. -/
 theorem e7_of_virasoro (h : E7Of virasoroUpperDatum) : E7 := by

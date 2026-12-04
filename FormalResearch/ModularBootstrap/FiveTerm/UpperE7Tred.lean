@@ -28,13 +28,15 @@ lemma lam_pos' {c : ℝ} (hc : 0 < c) : 0 < lam c := by
   have := kTip_pos
   unfold lam lambdaComb; positivity
 
-/-- **`σ̂' > 0` on `[ξ_* - r_1, x_split]`.** -/
-theorem sigmaHat_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+/-- **`σ̂^{(D)}' > 0` on `[ξ_* - r_1, x_split^{(D)}]`** over `D : OuterTipDatum` (`FIVE-W` U9). -/
+theorem sigmaHatOf_window (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-      xsplit P c ≤ xiStar + 1 ∧ ∀ x : ℝ, xiStar - r1 ≤ x → x ≤ xsplit P c →
-        ∃ d : ℝ, HasDerivAt (sigmaHat P c) d x ∧ 0 < d := by
-  obtain ⟨r1, hr1, hr1ξ, c1a, hc1a, h⟩ := tauHat_deriv_quarter P
-  obtain ⟨B, Kw, hB, hKw, c1t, hc1t, ht⟩ := tilde_derivs P hν
+      xsplitOf D P c ≤ xiStar + 1 ∧ ∀ x : ℝ, xiStar - r1 ≤ x → x ≤ xsplitOf D P c →
+        ∃ d : ℝ, HasDerivAt (sigmaHatOf D P c) d x ∧ 0 < d := by
+  obtain ⟨r1, hr1, hr1ξ, c1a, hc1a, h⟩ := tauHatOf_deriv_quarter D P
+  obtain ⟨B, Kw, hB, hKw, c1t, hc1t, ht⟩ := tilde_derivsOf D P hν
   refine ⟨r1, hr1, hr1ξ, max (max c1a c1t) (2 / P.ν0), ?_, fun c hc => ?_⟩
   · have := le_max_left c1a c1t
     linarith [le_max_left (max c1a c1t) (2 / P.ν0)]
@@ -44,7 +46,7 @@ theorem sigmaHat_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
   have hc0 : 0 < c := by linarith
   obtain ⟨t1, t2, t3, -, -, hN⟩ := ht c hct
   have hNge := (nsplit_ge P hcN).1
-  have hxs : xsplit P c ≤ xiStar + 1 := by
+  have hxs : xsplitOf D P c ≤ xiStar + 1 := by
     obtain ⟨-, h2, -⟩ := hN (Nsplit P c : ℝ) hNge (by
       have : (Nsplit P c : ℝ) ≤ 2 * (Nsplit P c : ℝ) := by linarith
       exact this)
@@ -54,6 +56,42 @@ theorem sigmaHat_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
   refine ⟨d / lam c, hd.div_const (lam c), ?_⟩
   have := lam_pos' hc0
   positivity
+
+/-- A strict-monotone `σ̂^{(D)}` on any window `[lo, x_split^{(D)}]` with `lo ≥ ξ_* - r_1`. -/
+theorem sigmaHatOf_strictMonoOn (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ lo : ℝ, xiStar - r1 ≤ lo →
+      StrictMonoOn (sigmaHatOf D P c) (Icc lo (xsplitOf D P c)) := by
+  obtain ⟨r1, hr1, hr1ξ, c1, hc1, h⟩ := sigmaHatOf_window D P hν
+  refine ⟨r1, hr1, hr1ξ, c1, hc1, fun c hc lo hlo => ?_⟩
+  obtain ⟨-, hd⟩ := h c hc
+  refine strictMonoOn_of_deriv_pos (convex_Icc _ _) ?_ ?_
+  · intro x hx
+    obtain ⟨d, hdx, -⟩ := hd x (by linarith [hx.1]) hx.2
+    exact hdx.continuousAt.continuousWithinAt
+  · intro x hx
+    rw [interior_Icc] at hx
+    obtain ⟨d, hdx, hd0⟩ := hd x (by linarith [hx.1]) hx.2.le
+    rw [hdx.deriv]; exact hd0
+
+
+/-- **`σ̂' > 0` on `[ξ_* - r_1, x_split]`** (Virasoro instance of `sigmaHatOf_window`, through `virasoro_tip_window_eq`). -/
+theorem sigmaHat_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+      xsplit P c ≤ xiStar + 1 ∧ ∀ x : ℝ, xiStar - r1 ≤ x → x ≤ xsplit P c →
+        ∃ d : ℝ, HasDerivAt (sigmaHat P c) d x ∧ 0 < d := by
+  obtain ⟨r1, hr1, hr1ξ, c1, hc1, h⟩ := sigmaHatOf_window virasoroOuterTipDatum P hν
+  obtain ⟨ρ, hρ, hwin⟩ := virasoro_tip_window_eq
+  refine ⟨min r1 (ρ / 2), lt_min hr1 (half_pos hρ), (min_le_left _ _).trans_lt hr1ξ, c1, hc1, fun c hc => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hxs := UpperE6.xsplitOf_virasoro_pos P hc0
+  obtain ⟨h1, h2⟩ := h c hc
+  rw [hxs] at h1 h2
+  refine ⟨h1, fun x hx1 hx2 => ?_⟩
+  obtain ⟨d, hd, hd0⟩ := h2 x (by linarith [min_le_left r1 (ρ / 2)]) hx2
+  refine ⟨d, hd.congr_of_eventuallyEq ?_, hd0⟩
+  filter_upwards [Ioi_mem_nhds (show xiStar - ρ < x by linarith [min_le_right r1 (ρ / 2)])] with y hy
+  unfold sigmaHat sigmaHatOf
+  rw [(hwin P c y hy).1]
 
 /-- A strict-monotone `σ̂` on any window `[lo, x_split]` with `lo ≥ ξ_* - r_1`. -/
 theorem sigmaHat_strictMonoOn (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
@@ -197,6 +235,96 @@ theorem tred_spec (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
     rw [this, ← h1, ← ha]
     field_simp
 
+
+/-- The reduced first factor `T_red^{(D)}(x) = t(x)/(σ̂^{(D)}(x) - σ̂^{(D)}(χ'_1))` over `D : OuterTipDatum`. -/
+noncomputable def TredOf (D : OuterTipDatum) (P : CutoffParams) (c d x : ℝ) : ℝ :=
+  dslope (tanhShift (chi1Of D P c d)) (chi1Of D P c d) x * Real.tanh (π * (x + chi1Of D P c d) / 2) /
+    dslope (sigmaHatOf D P c) (chi1Of D P c d) x
+
+/-- **`T_red^{(D)}`: continuous, positive, and `t = (σ̂ - σ̂(χ'_1)) T_red` on the window** `[lo, x_split^{(D)}]`, `lo ≥ ξ_* - r_1`. -/
+theorem tredOf_spec (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ lo : ℝ, xiStar - r1 ≤ lo → lo ≤ xiStar →
+      ∀ d : ℝ, |d| ≤ 1 / 100 →
+        ContinuousOn (TredOf D P c d) (Icc lo (xsplitOf D P c)) ∧ (∀ x ∈ Icc lo (xsplitOf D P c), 0 < TredOf D P c d x) ∧
+        ∀ x ∈ Icc lo (xsplitOf D P c),
+          firstFacOf D P c d x = (sigmaHatOf D P c x - sigmaHatOf D P c (chi1Of D P c d)) * TredOf D P c d x := by
+  obtain ⟨r1, hr1, hr1ξ, c1a, hc1a, hw⟩ := sigmaHatOf_window D P hν
+  obtain ⟨r1', hr1', hr1ξ', c1b, hc1b, hm⟩ := sigmaHatOf_strictMonoOn D P hν
+  obtain ⟨rg, hrg, c1e, hc1e, hge⟩ := xsplit_geOf D P hν
+  obtain ⟨Q, c1c, hQ, hc1c, hcl⟩ := UpperE6.chi1Of_close D P
+  obtain ⟨c1d, hc1d, hlam⟩ := UpperE1.lam_le_of_large (ε := rg / (Q + 1)) (by positivity)
+  refine ⟨min r1 r1', lt_min hr1 hr1', lt_of_le_of_lt (min_le_left _ _) hr1ξ,
+    max (max (max c1a c1b) (max c1c c1d)) c1e, ?_, fun c hc lo hlo hloξ d hd => ?_⟩
+  · have := le_max_left c1a c1b
+    have := le_max_left (max c1a c1b) (max c1c c1d)
+    linarith [le_max_left (max (max c1a c1b) (max c1c c1d)) c1e]
+  simp only [max_le_iff] at hc
+  obtain ⟨⟨⟨hca, hcb⟩, hcc, hcd⟩, hce⟩ := hc
+  have hc0 : 0 < c := by linarith
+  have hlo1 : xiStar - r1 ≤ lo := le_trans (by linarith [min_le_left r1 r1']) hlo
+  have hlo2 : xiStar - r1' ≤ lo := le_trans (by linarith [min_le_right r1 r1']) hlo
+  have hlop : 0 < lo := by linarith [min_le_left r1 r1', xiStar_pos]
+  obtain ⟨-, hd1⟩ := hw c hca
+  have hmono := hm c hcb lo hlo2
+  obtain ⟨hξa, hQa⟩ := hcl c hcc d hd
+  have hlamc := hlam c hcd
+  have hQl : Q * lam c ≤ rg := by
+    have h1 : lam c * (Q + 1) ≤ rg := by
+      have := mul_le_mul_of_nonneg_right hlamc (show (0 : ℝ) ≤ Q + 1 by linarith)
+      rwa [div_mul_cancel₀ _ (by linarith : Q + 1 ≠ 0)] at this
+    nlinarith only [h1, lam_pos' hc0, hQ]
+  have hasp : chi1Of D P c d ≤ xsplitOf D P c := by linarith [hge c hce]
+  set a := chi1Of D P c d with ha
+  have haW : a ∈ Icc lo (xsplitOf D P c) := ⟨by linarith, hasp⟩
+  obtain ⟨da, hda, hda0⟩ := hd1 a (by linarith) hasp
+  have hDpos : ∀ x ∈ Icc lo (xsplitOf D P c), 0 < dslope (sigmaHatOf D P c) a x := fun x hx =>
+    dslope_pos_of_strictMonoOn hmono haW hx hda hda0
+  have hApos : ∀ x : ℝ, 0 < dslope (tanhShift a) a x := fun x => dslope_tanhShift_pos
+  have hTpos : ∀ x ∈ Icc lo (xsplitOf D P c), 0 < Real.tanh (π * (x + a) / 2) := fun x hx =>
+    tanh_sign (by nlinarith [Real.pi_pos, hx.1])
+  have hcg : Continuous (tanhShift a) := by
+    unfold tanhShift; exact continuous_tanh'.comp (by fun_prop)
+  have hcσ : ∀ x ∈ Icc lo (xsplitOf D P c), ContinuousWithinAt (sigmaHatOf D P c) (Icc lo (xsplitOf D P c)) x := by
+    intro x hx
+    obtain ⟨dx, hdx, -⟩ := hd1 x (by linarith [hx.1]) hx.2
+    exact hdx.continuousAt.continuousWithinAt
+  have hcD : ContinuousOn (dslope (sigmaHatOf D P c) a) (Icc lo (xsplitOf D P c)) := by
+    intro x hx
+    by_cases hxa : x = a
+    · subst hxa
+      exact ((continuousAt_dslope_same).2 hda.differentiableAt).continuousWithinAt
+    · exact (continuousWithinAt_dslope_of_ne hxa).2 (hcσ x hx)
+  have hcA : ContinuousOn (dslope (tanhShift a) a) (Icc lo (xsplitOf D P c)) := by
+    intro x hx
+    by_cases hxa : x = a
+    · subst hxa
+      exact ((continuousAt_dslope_same).2 (hasDerivAt_tanhShift a).differentiableAt).continuousWithinAt
+    · exact (continuousWithinAt_dslope_of_ne hxa).2 hcg.continuousWithinAt
+  have hcT : ContinuousOn (fun x : ℝ => Real.tanh (π * (x + a) / 2)) (Icc lo (xsplitOf D P c)) :=
+    (continuous_tanh'.comp (by fun_prop)).continuousOn
+  refine ⟨(hcA.mul hcT).div hcD (fun x hx => (hDpos x hx).ne'), fun x hx => ?_, fun x hx => ?_⟩
+  · unfold TredOf; exact div_pos (mul_pos (hApos x) (hTpos x hx)) (hDpos x hx)
+  · have h1 := sub_smul_dslope (tanhShift a) a x
+    have h2 := sub_smul_dslope (sigmaHatOf D P c) a x
+    simp only [smul_eq_mul] at h1 h2
+    have h0 : tanhShift a a = 0 := by unfold tanhShift; simp
+    rw [h0, sub_zero] at h1
+    unfold firstFacOf TredOf
+    have hD := (hDpos x hx).ne'
+    rw [← h2]
+    have : Real.tanh (π * (x - a) / 2) = tanhShift a x := rfl
+    rw [this, ← h1, ← ha]
+    field_simp
+
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tredOf_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tredOf_spec
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.sigmaHatOf_strictMonoOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms sigmaHatOf_strictMonoOn
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tred_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

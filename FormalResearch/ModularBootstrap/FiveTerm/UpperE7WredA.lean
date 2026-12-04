@@ -24,6 +24,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.Upper.Window
   FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm.UpperE8 FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+  FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 lemma uWKB_anti {m k : ℕ} (hm : 1 ≤ m) (hmk : m ≤ k) : uWKB k ≤ uWKB m := by
   unfold uWKB phiWKB
@@ -106,6 +107,38 @@ theorem epsU_pos (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) :
   have := hpos k hk2
   have : 0 < d := by linarith
   positivity
+
+/-- `0 < ε_{k,u}^{(D)}` over `D : UpperDatum` (`FIVE-W` U9) for `2 ≤ k ≤ 2 N_split` (given `0 < ε'_k`). -/
+theorem epsUOf_pos (D : UpperDatum) (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → (∀ k : ℕ, 2 ≤ k → 0 < epsPrimeOf D P c k) →
+      ∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c → 0 < epsUOf D P c k := by
+  obtain ⟨r1, hr1, hr1ξ, c1a, hc1a, hq⟩ := tauHatOf_deriv_quarter D.toOuterTipDatum P.toCutoffParams
+  obtain ⟨B, Kw, hB, hKw, c1t, hc1t, ht⟩ := tilde_derivsOf D.toOuterTipDatum P.toCutoffParams hν
+  refine ⟨max (max c1a c1t) (2 / P.toCutoffParams.ν0), le_trans hc1a ((le_max_left _ _).trans (le_max_left _ _)),
+    fun c hc hpos k hk2 hkN => ?_⟩
+  have hca : c1a ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
+  have hct : c1t ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
+  have hc0 : 0 < c := by linarith
+  obtain ⟨t1, t2, t3, -, -, hN⟩ := ht c hct
+  obtain ⟨h1, h2, -⟩ := hN (k : ℝ) (by exact_mod_cast (by omega : 1 ≤ k)) (by exact_mod_cast hkN)
+  have hξ : xiStar < chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) := by
+    have : 0 < Kw / c := by positivity
+    linarith
+  obtain ⟨d, hd, hd4⟩ := hq c hca (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) (by linarith) h2
+  have hlam : 0 < lam c := lam_pos' hc0
+  have hder : deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) = d / lam c :=
+    (hd.div_const (lam c)).deriv
+  unfold epsUOf
+  have hcond : 2 ≤ k ∧ k ≤ 2 * Nsplit P.toCutoffParams c := ⟨hk2, hkN⟩
+  simp only [hcond, and_self, ↓reduceIte, hder]
+  have hκ : 0 < kappaComb := by unfold kappaComb; positivity
+  have := hpos k hk2
+  have : 0 < d := by linarith
+  positivity
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.epsUOf_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms epsUOf_pos
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.uWKB_lt_airyZero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
