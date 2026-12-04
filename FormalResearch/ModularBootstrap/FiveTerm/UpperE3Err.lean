@@ -288,4 +288,116 @@ theorem e3_descent_clean (r : ℝ) (hr : 0 < r) :
   calc C / (n * mX x ^ 3) + _ ≤ (C / cr ^ 3) / n + Ct / n := add_le_add hCm hT
     _ = (C / cr ^ 3 + Ct) / n := by ring
 
+/-! ### General-weight clean descent error (`D : UpperDatum`) -/
+
+/-- **General-weight descent with `O(1/n)` error**, for `K_δ ≥ K_*(D, r)` (`B = 1`)
+(`cts:SDV-upper`, `ctu:upper-transfer`). -/
+theorem e3_descent_cleanOf (D : UpperDatum) (r : ℝ) (hr : 0 < r) :
+    ∃ Kstar Cerr : ℝ, 0 < Kstar ∧ 0 ≤ Cerr ∧ ∀ Kδ : ℝ, Kstar ≤ Kδ → ∃ n₀ : ℝ, 1 ≤ n₀ ∧
+      ∀ {δ n x k : ℝ} {F : ℂ → ℂ}, n₀ ≤ n → δ = Kδ * Real.log n / n → xiStar + r ≤ x → k = 4 * π * n * x / 3 →
+        CombData 1 F →
+        ∃ err : ℝ, |err| ≤ Cerr / n ∧
+          edgeIntegral edgePhi0Blaschke x n (AampOf D δ F k) =
+            ((2 * ‖AampOf D δ F k (bX x)‖ * √(2 * π / (n * alphaX x)) *
+              (Real.cos (n * (edgePhi0Blaschke (bX x)).im + k * edgeV x - π / 2 +
+                Complex.arg (AampOf D δ F k (bX x))) + err) : ℝ) : ℂ) := by
+  obtain ⟨k₀, C₃, M, M', N₀, C, c₁, K₀, hk₀8, hC₃, hM, hM', hN₀, hC, hc₁, hK₀, hdesc⟩ :=
+    e3_descentOf D r 1 hr zero_le_one
+  obtain ⟨cm, hcm, hmcube⟩ := sdv_uniform_mX_cubed
+  set cr : ℝ := cm * min 1 (r ^ (3 / 2 : ℝ)) with hcrdef
+  have hcr : 0 < cr := mul_pos hcm (lt_min one_pos (Real.rpow_pos_of_pos hr _))
+  set Ds : ℝ := saddleScaleD (1 / 32) C₃ M M' with hD
+  have hD0 : 0 < Ds := saddleScaleD_pos C₃ M M' (by norm_num)
+  have hs2 : 0 < √2 := Real.sqrt_pos.mpr (by norm_num)
+  set ulo : ℝ := Ds * cr / √2 with huloeq
+  have hulo : 0 < ulo := by positivity
+  obtain ⟨Ct, hCt0, htail⟩ := tail_bound hc₁ hcr hulo
+  have hpi := Real.pi_pos
+  refine ⟨24 / (cr * ulo), C / cr ^ 3 + Ct, by positivity, by positivity, fun Kδ hKδ => ?_⟩
+  have hKpos : 0 < Kδ := lt_of_lt_of_le (by positivity) hKδ
+  have hKs : 24 ≤ Kδ * cr * ulo := by
+    have := mul_le_mul_of_nonneg_right hKδ (mul_pos hcr hulo).le
+    rwa [div_mul_cancel₀ _ (mul_pos hcr hulo).ne', ← mul_assoc] at this
+  have hlog : Tendsto (fun n : ℝ => Kδ * Real.log n) atTop atTop :=
+    Real.tendsto_log_atTop.const_mul_atTop hKpos
+  have hev : ∀ᶠ n : ℝ in atTop, 1 ≤ n ∧ 8 ≤ Kδ * cr * Real.log n ∧ 1 ≤ Kδ * Real.log n ∧
+      32 * π * M ≤ Kδ * cr * Real.log n ∧ 3 * k₀ / (4 * π * r) ≤ n ∧ N₀ / cr ^ 3 ≤ n ∧
+      Kδ * Real.log n / n < 1 / 40 ∧ Kδ * Real.log n / n ≤ 4 * ulo := by
+    filter_upwards [eventually_ge_atTop (1 : ℝ), eventually_ge_atTop (3 * k₀ / (4 * π * r)),
+      eventually_ge_atTop (N₀ / cr ^ 3),
+      (hlog.const_mul_atTop hcr).eventually_ge_atTop (max 8 (32 * π * M)),
+      hlog.eventually_ge_atTop 1,
+      (tendsto_K_log_div (K := Kδ)).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 40)),
+      (tendsto_K_log_div (K := Kδ)).eventually (ge_mem_nhds (by positivity : (0 : ℝ) < 4 * ulo))]
+      with n h1 h2 h3 h4 h5 h6 h7
+    refine ⟨h1, ?_, h5, ?_, h2, h3, h6, h7⟩
+    · have := (le_max_left _ _).trans h4; linarith
+    · have := (le_max_right _ _).trans h4; linarith
+  obtain ⟨n₀, hn₀⟩ := eventually_atTop.mp hev
+  refine ⟨max n₀ 1, le_max_right _ _, fun {δ n x k F} hn hδ hrx hk hF => ?_⟩
+  obtain ⟨h1, h8, hK1, h32, hkbound, hN, hδ40, hδu⟩ := hn₀ n ((le_max_left _ _).trans hn)
+  have hn0 : 0 < n := by linarith
+  have hx : xiStar < x := by linarith
+  have hlogn : 0 ≤ Real.log n := Real.log_nonneg h1
+  have hδ0 : 0 < δ := by
+    rw [hδ]
+    have : 0 < Real.log n := by
+      by_contra h; push Not at h
+      have : Real.log n = 0 := le_antisymm h hlogn
+      rw [this, mul_zero] at hK1; linarith
+    positivity
+  have hδ1 : δ < 1 / 40 := by rw [hδ]; exact hδ40
+  have hmX : cr ≤ mX x := mX_ge hr hcm.le hmcube hrx
+  have hη := etaDelta_ge hδ0 (by linarith : δ < 1 / 4)
+  have hη' := etaDelta_le hδ0 (by linarith : δ < 1 / 4)
+  have hk_ge : k₀ ≤ k := by
+    rw [hk]
+    have h6' : 3 * k₀ ≤ 4 * π * r * n := by
+      rw [div_le_iff₀ (by positivity)] at hkbound; linarith
+    have hrx' : r ≤ x := by linarith [xiStar_pos]
+    have hmul : 4 * π * r * n ≤ 4 * π * n * x := by
+      nlinarith [mul_le_mul_of_nonneg_left hrx' (mul_pos (by positivity : (0 : ℝ) < 4 * π) hn0).le]
+    linarith
+  have hmX3 : cr ^ 3 ≤ mX x ^ 3 := pow_le_pow_left₀ hcr.le hmX 3
+  have hN' : N₀ ≤ n * mX x ^ 3 := by
+    have : N₀ ≤ n * cr ^ 3 := by rwa [div_le_iff₀ (by positivity)] at hN
+    exact this.trans (mul_le_mul_of_nonneg_left hmX3 hn0.le)
+  have hu₀ : ulo ≤ saddleU₀ (1 / 32) C₃ M M' x := by
+    unfold saddleU₀ saddleLength; rw [← hD, huloeq]; gcongr
+  have hu₀1 : saddleU₀ (1 / 32) C₃ M M' x ≤ 1 := (saddleU₀_le_delta (by norm_num) hx).trans (by norm_num)
+  have hudu : etaDelta δ / 4 ≤ saddleU₀ (1 / 32) C₃ M M' x := by
+    have : δ / 4 ≤ ulo := by rw [hδ]; linarith
+    linarith
+  have hM8 : 8 * M ≤ n * (etaDelta δ / 4) * mX x := by
+    have e2 : n * (δ / π / 4) * cr ≤ n * (etaDelta δ / 4) * mX x := by
+      have : 0 ≤ etaDelta δ / 4 := by linarith [(etaDelta_mem hδ0 (by linarith : δ < 1 / 4)).1]
+      gcongr
+    have e3 : n * (δ / π / 4) * cr = Kδ * cr * Real.log n / (4 * π) := by rw [hδ]; field_simp
+    have e4 : 8 * M ≤ Kδ * cr * Real.log n / (4 * π) := by rw [le_div_iff₀ (by positivity)]; nlinarith
+    linarith
+  obtain ⟨err, herr, hedge⟩ := hdesc (δ := δ) (n := n) (x := x) (k := k) (F := F) hδ0 hδ1 hrx hn0 hk hk_ge hF
+    hN' hM8 hudu
+  refine ⟨err, ?_, hedge⟩
+  refine herr.trans ?_
+  have hα := alphaX_lt (x := x)
+  have hq : Kδ * cr * Real.log n / 8 ≤ π / 2 * n * (etaDelta δ / 4) * slopeX x := by
+    have e1 : n * (δ / π / 4) * cr ≤ n * (etaDelta δ / 4) * slopeX x := by
+      have : 0 ≤ etaDelta δ / 4 := by linarith [(etaDelta_mem hδ0 (by linarith : δ < 1 / 4)).1]
+      have := slopeX_ge hmX; gcongr
+    have e3 : n * (δ / π / 4) * cr = Kδ * cr * Real.log n / (4 * π) := by rw [hδ]; field_simp
+    have : π / 2 * n * (etaDelta δ / 4) * slopeX x = π / 2 * (n * (etaDelta δ / 4) * slopeX x) := by ring
+    rw [this]
+    have h3 : Kδ * cr * Real.log n / 8 = π / 2 * (Kδ * cr * Real.log n / (4 * π)) := by field_simp; ring
+    rw [h3]
+    exact mul_le_mul_of_nonneg_left (e3 ▸ e1) (by positivity)
+  have hT := htail (n := n) (δ := δ) (K := Kδ) (uu := saddleU₀ (1 / 32) C₃ M M' x)
+    (q := π / 2 * n * (etaDelta δ / 4) * slopeX x) (a := alphaX x) h1 hδ hK1 hq (by linarith) hKs hu₀ hu₀1
+    (alphaX_ge hmX) hα.le
+  have hCm : C / (n * mX x ^ 3) ≤ (C / cr ^ 3) / n := by
+    calc C / (n * mX x ^ 3) ≤ C / (n * cr ^ 3) :=
+          div_le_div_of_nonneg_left hC (by positivity) (mul_le_mul_of_nonneg_left hmX3 hn0.le)
+      _ = (C / cr ^ 3) / n := by field_simp
+  calc C / (n * mX x ^ 3) + _ ≤ (C / cr ^ 3) / n + Ct / n := add_le_add hCm hT
+    _ = (C / cr ^ 3 + Ct) / n := by ring
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE3

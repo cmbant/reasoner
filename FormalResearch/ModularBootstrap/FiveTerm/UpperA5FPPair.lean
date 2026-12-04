@@ -39,7 +39,7 @@ theorem mass_lobe_end : ∃ K : ℝ, 0 < K ∧ ∀ a : ℝ, a ≤ -10 → |airyW
   have hL : 10 ≤ L := by linarith only [ha]
   have hLp : 0 < L := by linarith only [hL]
   have hint : IntegrableOn (fun u : ℝ => 9 * Real.exp (-(3 * L)) * Real.exp (-u)) (Ioi L) :=
-    (integrableOn_exp_neg_Ioi L).const_mul _
+    (_root_.integrableOn_exp_neg_Ioi L).const_mul _
   have hbd : ∀ u ∈ Ioi L, ‖(fAiry (u : ℂ)).re‖ ≤ 9 * Real.exp (-(3 * L)) * Real.exp (-u) := by
     intro u hu
     have hu10 : 10 ≤ u := hL.trans (le_of_lt hu)

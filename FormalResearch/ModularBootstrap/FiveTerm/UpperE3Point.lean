@@ -114,7 +114,7 @@ theorem clause1_point {δ c x r err H : ℝ} {F : ℂ → ℂ} {C₃ C₄ : ℝ}
       (Real.cos (c * (edgePhi0Blaschke (bX x)).im + (4 * π * c * x / 3) * edgeV x - π / 2 +
         Complex.arg (Aamp δ F (4 * π * c * x / 3) (bX x))) + err)) :
     ∃ e : ℝ, |e| ≤ 1 / (2 * (4 * π * c * x / 3)) + |err| ∧
-      H = hankelAmp δ x * (Real.cos (2 * π * (c * cumulN x + dphi δ x / (2 * π)) + π / 2 + DphiPh δ x +
+      H = hankelAmp δ x * (Real.cos (2 * π * (c * cumulN x + OuterStrip.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x +
         thetaPh F c x) + e) := by
   set k : ℝ := 4 * π * c * x / 3 with hkdef
   have hk0 : 0 < k := by linarith
@@ -143,21 +143,21 @@ theorem clause1_point {δ c x r err H : ℝ} {F : ℂ → ℂ} {C₃ C₄ : ℝ}
   -- the phase identity
   have hsat := saddle_phase (c := c) hΦ hx
   have hph : Real.cos (c * (edgePhi0Blaschke (bX x)).im + k * edgeV x - π / 2 + Complex.arg A) =
-      -Real.cos (2 * π * (c * cumulN x + dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x) := by
+      -Real.cos (2 * π * (c * cumulN x + OuterStrip.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x) := by
     have e1 : c * (edgePhi0Blaschke (bX x)).im + k * edgeV x - π / 2 + Complex.arg A =
         (2 * π * c * cumulN x + Complex.arg A) - π / 2 := by rw [← hsat]; ring
     rw [e1, Real.cos_sub_pi_div_two]
-    have e2 : Real.cos (2 * π * (c * cumulN x + dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x) =
+    have e2 : Real.cos (2 * π * (c * cumulN x + OuterStrip.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x) =
         Real.cos ((2 * π * c * cumulN x + Complex.arg A) + π / 2) := by
       apply cos_eq_of_exp_eq
       have hA := exp_arg_Aamp (F := F) hδ0 (by linarith) (by linarith : 1 ≤ k) hx
       rw [← hAdef] at hA
       have hth : thetaOut (yOfX x) = thetaOutX x := thetaOut_yOfX hx
-      have hdphi : dphi δ x = -thetaOut (yOfX x) + (1 / 2 : ℝ) * (Real.arctan ((1 - δ) * yOfX x) - Real.arctan (yOfX x)) := by
-        unfold dphi; rw [hth]
+      have hdphi : OuterStrip.dphi δ x = -thetaOut (yOfX x) + (1 / 2 : ℝ) * (Real.arctan ((1 - δ) * yOfX x) - Real.arctan (yOfX x)) := by
+        unfold OuterStrip.dphi; rw [hth]
       have e3 : ((2 * π * c * cumulN x + Complex.arg A) + π / 2 : ℝ) =
           (2 * π * c * cumulN x + π / 2 : ℝ) + Complex.arg A := by ring
-      have e4 : (2 * π * (c * cumulN x + dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x : ℝ) =
+      have e4 : (2 * π * (c * cumulN x + OuterStrip.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x : ℝ) =
           (2 * π * c * cumulN x + π / 2 : ℝ) + (-thetaOut (yOfX x) + (1 / 2 : ℝ) * (Real.arctan ((1 - δ) * yOfX x) -
             Real.arctan (yOfX x)) + DphiPh δ x + (F (bX x)).im + Complex.arg (1 + hankelEps ((k : ℂ) * bX x))) := by
         have hθ : thetaPh F c x = (F (bX x)).im + Complex.arg (1 + hankelEps ((k : ℂ) * bX x)) := rfl
@@ -165,14 +165,14 @@ theorem clause1_point {δ c x r err H : ℝ} {F : ℂ → ℂ} {C₃ C₄ : ℝ}
         ring
       rw [show (((2 * π * c * cumulN x + Complex.arg A) + π / 2 : ℝ) : ℂ) =
         ((2 * π * c * cumulN x + π / 2 : ℝ) : ℂ) + (Complex.arg A : ℂ) by push_cast; ring,
-        show ((2 * π * (c * cumulN x + dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x : ℝ) : ℂ) =
+        show ((2 * π * (c * cumulN x + OuterStrip.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x : ℝ) : ℂ) =
           ((2 * π * c * cumulN x + π / 2 : ℝ) : ℂ) + ((-thetaOut (yOfX x) + (1 / 2 : ℝ) * (Real.arctan ((1 - δ) * yOfX x) -
             Real.arctan (yOfX x)) + DphiPh δ x + (F (bX x)).im + Complex.arg (1 + hankelEps ((k : ℂ) * bX x)) : ℝ) : ℂ) by
           rw [← Complex.ofReal_add, ← e4],
         add_mul, add_mul, Complex.exp_add, Complex.exp_add, hA]
     rw [e2, Real.cos_add_pi_div_two]
     ring
-  set T : ℝ := 2 * π * (c * cumulN x + dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x with hT
+  set T : ℝ := 2 * π * (c * cumulN x + OuterStrip.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPh F c x with hT
   have hcosT := Real.abs_cos_le_one T
   refine ⟨(η - 1) * Real.cos T - η * err, ?_, ?_⟩
   · have h1 : |(η - 1) * Real.cos T| ≤ 1 / (2 * k) := by
@@ -187,6 +187,144 @@ theorem clause1_point {δ c x r err H : ℝ} {F : ℂ → ℂ} {C₃ C₄ : ℝ}
     calc |(η - 1) * Real.cos T - η * err| ≤ |(η - 1) * Real.cos T| + |η * err| := abs_sub _ _
       _ ≤ _ := by linarith
   · have hr' : -H = η * hankelAmp δ x * (-Real.cos T + err) := by
+      rw [hH, hr, hph, ← hprod]; ring
+    linear_combination (-1 : ℝ) * hr'
+
+/-! ### General-weight pointwise descent (`D : UpperDatum`) -/
+
+lemma thetaOutOf_yOfX (D : OuterStripDatum) {x : ℝ} (hx : xiStar < x) :
+    D.thetaOut (yOfX x) = D.thetaOutX x := by
+  unfold OuterStripDatum.thetaOut OuterStripDatum.thetaOutX
+  rw [yOfX_eq hx]
+  congr 1
+  unfold tt
+  rw [Real.artanh_tanh]
+  field_simp
+
+/-- `‖AampOf D δ F k (b_x)‖ = ‖fDelta D.Gout δ ζ‖ ‖b_x‖^{w-1} ‖b_x‖^{1/2} ‖1 + ε_{w-1}(k b_x)‖`
+when `Re F(b_x) = 0`. -/
+lemma norm_AampOf_bX (D : UpperDatum) {δ k : ℝ} {F : ℂ → ℂ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {x : ℝ}
+    (hx : xiStar < x) (hFre : (F (bX x)).re = 0) :
+    ‖AampOf D δ F k (bX x)‖ =
+      ‖fDelta D.Gout δ (starRingEnd ℂ (wPt (yOfX x)))‖ * ‖bX x‖ ^ (D.prob.w - 1) *
+        ‖bX x‖ ^ (1 / 2 : ℝ) * ‖ampF4Ord (D.prob.w - 1) k (bX x)‖ := by
+  obtain ⟨hy, hv, -⟩ := edge_data hx
+  have hb : bX x = (vOf (yOfX x) : ℂ) + Complex.I / 2 := by simp [bX, hv]
+  rw [hb, AampOf_edge_eq D hδ0 hδ1 hy, norm_mul, norm_mul, norm_mul, bracket_normOf D hy]
+  have hF1 : ‖Complex.exp (F ((vOf (yOfX x) : ℂ) + Complex.I / 2))‖ = 1 := by
+    rw [Complex.norm_exp]; rw [hb] at hFre; rw [hFre, Real.exp_zero]
+  rw [hF1]
+  unfold fDelta
+  rw [norm_mul]
+  ring
+
+/-- `hankelAmpOf D` through `bX`. -/
+lemma hankelAmpOf_eq (D : UpperDatum) {δ x : ℝ} (hx : xiStar < x) :
+    hankelAmpOf D δ x = 2 * ‖fDelta D.Gout δ (starRingEnd ℂ (wPt (yOfX x)))‖ *
+      (‖bX x‖ / x) ^ (D.prob.w - 1) * (‖bX x‖ / (x * edgeF' (edgeV x))) ^ (1 / 2 : ℝ) := by
+  unfold hankelAmpOf
+  rw [bx_eq_bX hx, (edge_data hx).2.1]
+
+/-- General-weight phase correction `θ_p(x) = Im F(b_x) + arg (1 + ε_p(k b_x))`. -/
+noncomputable def thetaPhOf (p : ℕ) (F : ℂ → ℂ) (c x : ℝ) : ℝ :=
+  (F (bX x)).im + Complex.arg (ampF4Ord p (4 * π * c * x / 3) (bX x))
+
+/-- **General-weight pointwise Region-II descent** (`cts:SDV-upper`, `ctu:upper-transfer`). -/
+theorem clause1_pointOf (D : UpperDatum) {δ c x r err H Cε : ℝ} {F : ℂ → ℂ} {C₃ C₄ : ℝ}
+    (hΦ : EdgePhaseData (1 / 32) C₃ C₄ edgePhi0Blaschke)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1 / 10) (hx : xiStar < x) (hc : 0 < c) (_hCε : 0 ≤ Cε)
+    (hε_le : ‖hankelEpsOrd (D.prob.w - 1) (((4 * π * c * x / 3 : ℝ) : ℂ) * bX x)‖ ≤
+      Cε / (4 * π * c * x / 3))
+    (hε_half : ‖hankelEpsOrd (D.prob.w - 1) (((4 * π * c * x / 3 : ℝ) : ℂ) * bX x)‖ ≤ 1 / 2)
+    (hFre : (F (bX x)).re = 0)
+    (hH : -H = (Real.sqrt (2 * c / (3 * x)) / x ^ (D.prob.w - 1)) * r)
+    (hr : r = 2 * ‖AampOf D δ F (4 * π * c * x / 3) (bX x)‖ * √(2 * π / (c * alphaX x)) *
+      (Real.cos (c * (edgePhi0Blaschke (bX x)).im + (4 * π * c * x / 3) * edgeV x - π / 2 +
+        Complex.arg (AampOf D δ F (4 * π * c * x / 3) (bX x))) + err)) :
+    ∃ e : ℝ, |e| ≤ Cε / (4 * π * c * x / 3) + (3 / 2) * |err| ∧
+      H = hankelAmpOf D δ x *
+        (Real.cos (2 * π * (c * cumulN x + D.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x +
+          thetaPhOf (D.prob.w - 1) F c x) + e) := by
+  set p : ℕ := D.prob.w - 1 with hp
+  set k : ℝ := 4 * π * c * x / 3 with hkdef
+  have hx0 : 0 < x := lt_trans xiStar_pos hx
+  have hk0 : 0 < k := by dsimp [k]; positivity
+  set A := AampOf D δ F k (bX x) with hAdef
+  set ε := hankelEpsOrd p ((k : ℂ) * bX x) with hεdef
+  set η := ‖1 + ε‖ with hηdef
+  have hη_ge : 1 / 2 ≤ η := by
+    have := norm_sub_norm_le (1 : ℂ) (-ε)
+    rw [sub_neg_eq_add, norm_neg, norm_one] at this
+    linarith
+  have hη_le : η ≤ 3 / 2 := by
+    have := norm_add_le (1 : ℂ) ε
+    rw [norm_one] at this
+    linarith
+  have hη_diff : |η - 1| ≤ ‖ε‖ := by
+    rw [hηdef]
+    have h1 := abs_norm_sub_norm_le (1 + ε) (1 : ℂ)
+    rw [add_sub_cancel_left, norm_one] at h1
+    exact h1
+  have hO : ampF4Ord p k (bX x) ≠ 0 := norm_pos_iff.mp (lt_of_lt_of_le (by norm_num) hη_ge)
+  have hnorm := norm_AampOf_bX D (k := k) (F := F) hδ0 (by linarith) hx hFre
+  change ‖A‖ = ‖fDelta D.Gout δ (starRingEnd ℂ (wPt (yOfX x)))‖ * ‖bX x‖ ^ p *
+      ‖bX x‖ ^ (1 / 2 : ℝ) * η at hnorm
+  have hpref := prefactor_eq (a := ‖A‖) hx hc
+  have hF := edgeF'_edgeV_pos hx
+  have hsq : 0 < √(x * edgeF' (edgeV x)) := Real.sqrt_pos.mpr (mul_pos hx0 hF)
+  have hAmp := hankelAmpOf_eq D (δ := δ) hx
+  have hprod : (Real.sqrt (2 * c / (3 * x)) / x ^ p) * (2 * ‖A‖ * √(2 * π / (c * alphaX x))) =
+      η * hankelAmpOf D δ x := by
+    rw [div_mul_eq_mul_div, hpref, hnorm, hAmp,
+      Real.div_rpow (norm_nonneg _) (mul_pos hx0 hF).le,
+      ← Real.sqrt_eq_rpow (x * edgeF' (edgeV x)), div_pow, ← hp]
+    field_simp
+  have hsat := saddle_phase (c := c) hΦ hx
+  have hph : Real.cos (c * (edgePhi0Blaschke (bX x)).im + k * edgeV x - π / 2 + Complex.arg A) =
+      -Real.cos (2 * π * (c * cumulN x + D.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPhOf p F c x) := by
+    have e1 : c * (edgePhi0Blaschke (bX x)).im + k * edgeV x - π / 2 + Complex.arg A =
+        (2 * π * c * cumulN x + Complex.arg A) - π / 2 := by rw [← hsat]; ring
+    rw [e1, Real.cos_sub_pi_div_two]
+    have e2 : Real.cos (2 * π * (c * cumulN x + D.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPhOf p F c x) =
+        Real.cos ((2 * π * c * cumulN x + Complex.arg A) + π / 2) := by
+      apply cos_eq_of_exp_eq
+      have hA := exp_arg_AampOf D (F := F) hδ0 (by linarith) hx hO
+      rw [← hAdef] at hA
+      have hth : D.thetaOut (yOfX x) = D.thetaOutX x := thetaOutOf_yOfX D.toOuterStripDatum hx
+      have hdphi : D.dphi δ x = -D.thetaOut (yOfX x) +
+          (1 / 2 : ℝ) * (Real.arctan ((1 - δ) * yOfX x) - Real.arctan (yOfX x)) := by
+        unfold OuterStripDatum.dphi; rw [hth]
+      have e4 : (2 * π * (c * cumulN x + D.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPhOf p F c x : ℝ) =
+          (2 * π * c * cumulN x + π / 2 : ℝ) +
+          (-D.thetaOut (yOfX x) + (1 / 2 : ℝ) * (Real.arctan ((1 - δ) * yOfX x) - Real.arctan (yOfX x)) +
+            DphiPh δ x + (F (bX x)).im + Complex.arg (ampF4Ord p k (bX x))) := by
+        have hθ : thetaPhOf p F c x = (F (bX x)).im + Complex.arg (ampF4Ord p k (bX x)) := rfl
+        rw [hθ, mul_add, mul_div_cancel₀ _ (by positivity : (2 * π : ℝ) ≠ 0), hdphi]; ring
+      rw [show (((2 * π * c * cumulN x + Complex.arg A) + π / 2 : ℝ) : ℂ) =
+          ((2 * π * c * cumulN x + π / 2 : ℝ) : ℂ) + (Complex.arg A : ℂ) by push_cast; ring,
+        show ((2 * π * (c * cumulN x + D.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPhOf p F c x : ℝ) : ℂ) =
+          ((2 * π * c * cumulN x + π / 2 : ℝ) : ℂ) +
+            ((-D.thetaOut (yOfX x) + (1 / 2 : ℝ) * (Real.arctan ((1 - δ) * yOfX x) - Real.arctan (yOfX x)) +
+              DphiPh δ x + (F (bX x)).im + Complex.arg (ampF4Ord p k (bX x)) : ℝ) : ℂ) by
+          rw [← Complex.ofReal_add, ← e4],
+        add_mul, add_mul, Complex.exp_add, Complex.exp_add, hA]
+    rw [e2, Real.cos_add_pi_div_two]
+    ring
+  set T : ℝ := 2 * π * (c * cumulN x + D.dphi δ x / (2 * π)) + π / 2 + DphiPh δ x + thetaPhOf p F c x with hT
+  have hcosT := Real.abs_cos_le_one T
+  refine ⟨(η - 1) * Real.cos T - η * err, ?_, ?_⟩
+  · have h1 : |(η - 1) * Real.cos T| ≤ Cε / k := by
+      rw [abs_mul]
+      calc |η - 1| * |Real.cos T| ≤ |η - 1| * 1 := by gcongr
+        _ = |η - 1| := mul_one _
+        _ ≤ ‖ε‖ := hη_diff
+        _ ≤ Cε / k := hε_le
+    have h2 : |η * err| ≤ (3 / 2) * |err| := by
+      rw [abs_mul, abs_of_nonneg (norm_nonneg _)]
+      gcongr
+    calc |(η - 1) * Real.cos T - η * err| ≤ |(η - 1) * Real.cos T| + |η * err| := abs_sub _ _
+      _ ≤ Cε / k + (3 / 2) * |err| := add_le_add h1 h2
+  · have hr' : -H = η * hankelAmpOf D δ x * (-Real.cos T + err) := by
       rw [hH, hr, hph, ← hprod]; ring
     linear_combination (-1 : ℝ) * hr'
 

@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3AmpLog
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Slit
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatum
 
 /-!
 # The smooth factor of the Hankel amplitude is a `LocalAmp` on a band (`E3`, `cts:SDV-upper`)
@@ -160,6 +161,53 @@ theorem localAmp_smoothAmp : ∃ Mh Mh' : ℝ, 0 ≤ Mh ∧ 0 ≤ Mh' ∧
     funext z
     unfold smoothAmp ampFix Ehat ampF4
     ring
+  rw [e]
+  refine hprod.mono_const (le_of_eq ?_) (le_of_eq ?_) <;> ring
+
+/-! ### General-weight smooth factor `smoothAmpOf D` -/
+
+/-- General-weight smooth factor of the Hankel amplitude for `D : UpperDatum` (`ctu:smooth-env`,
+`ctu:strip`, `cts:SDV-upper`):
+`smoothAmpOf D F k b = D.ampFix b · e^{F b} · (-i b)^{w - 1} · b^{1/2} · (1 + ε_{w - 1}(k b))`. -/
+noncomputable def smoothAmpOf (D : UpperDatum) (F : ℂ → ℂ) (k : ℝ) (b : ℂ) : ℂ :=
+  D.ampFix b * Complex.exp (F b) * (-Complex.I * b) ^ (D.prob.w - 1) *
+    b ^ (1 / 2 : ℂ) * ampF4Ord (D.prob.w - 1) k b
+
+/-- `D.ampFix` is a `LocalAmp` on `bandS` for every `D : UpperDatum`. -/
+lemma localAmp_ampFixOf (D : UpperDatum) : ∃ C : ℝ, 0 ≤ C ∧ LocalAmp bandS C C D.ampFix := by
+  obtain ⟨C, hC, hne, hbd⟩ := D.hampFix_logDeriv
+  have han : AnalyticOnNhd ℂ D.ampFix bandS :=
+    (D.hampFix_diff.analyticOnNhd (isOpen_bandUpper (1 / 8))).mono
+      ((band_mono (by norm_num : (1 / 16 : ℝ) ≤ 1 / 8)).trans' bandS_subset_band16)
+  exact ⟨C, hC, han, fun b hb => hne b hb, fun b hb => (hbd b hb).1, fun b hb => (hbd b hb).2⟩
+
+/-- **The general-weight smooth factor `smoothAmpOf D` is a `LocalAmp` on `bandS`**
+for `k ≥ k₀(w)` (`cts:SDV-upper`, `ctu:smooth-env`, `ctu:strip`). -/
+theorem localAmp_smoothAmpOf (D : UpperDatum) :
+    ∃ k₀ Mh Mh' : ℝ, 8 ≤ k₀ ∧ 0 ≤ Mh ∧ 0 ≤ Mh' ∧
+      ∀ {F : ℂ → ℂ} {k B : ℝ}, 0 ≤ B → k₀ ≤ k → DifferentiableOn ℂ F (bandUpper (1 / 8)) →
+        (∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 16 → ‖deriv F b‖ ≤ B ∧ ‖deriv (deriv F) b‖ ≤ B) →
+        LocalAmp bandS (Mh + B) (Mh' + B) (smoothAmpOf D F k) := by
+  obtain ⟨CA, hCA, hA⟩ := localAmp_ampFixOf D
+  set p : ℕ := D.prob.w - 1 with hp
+  obtain ⟨k₁, MF, MF', hk₁, hMF, hMF', hF4all⟩ := localAmp_ampF4Ord p
+  refine ⟨max k₁ 8, CA + (p : ℝ) / (9 / 20) + 1 / (2 * (9 / 20)) + MF,
+    CA + (p : ℝ) / (9 / 20) ^ 2 + 1 / (2 * (9 / 20) ^ 2) + MF',
+    le_max_right _ _, by positivity, by positivity, fun {F k B} hB0 hk hF hFB => ?_⟩
+  have hS_pos : ∀ b ∈ bandS, 0 < b.im ∧ (9 / 20 : ℝ) ≤ ‖b‖ := fun b hb => by
+    have h := abs_le.mp (show |b.im - 1 / 2| ≤ 1 / 20 from hb)
+    refine ⟨by linarith [h.1], ?_⟩
+    have := Complex.abs_im_le_norm b
+    rw [abs_of_pos (by linarith [h.1])] at this
+    linarith [h.1]
+  have hpow := localAmp_negI_mul_pow p (S := bandS) (m := 9 / 20) (by norm_num) hS_pos
+  have hsq := localAmp_sqrt (S := bandS) (m := 9 / 20) (by norm_num) hS_pos
+  have hF4 := hF4all ((le_max_left _ _).trans hk) (S := bandS) (fun b hb => by
+    have h := abs_le.mp (show |b.im - 1 / 2| ≤ 1 / 20 from hb)
+    linarith [h.1])
+  have hprod := (((hA.mul (localAmp_expF hF hFB)).mul hpow).mul hsq).mul hF4
+  have e : smoothAmpOf D F k = fun z => D.ampFix z * Complex.exp (F z) *
+      (-Complex.I * z) ^ p * z ^ (1 / 2 : ℂ) * ampF4Ord p k z := rfl
   rw [e]
   refine hprod.mono_const (le_of_eq ?_) (le_of_eq ?_) <;> ring
 

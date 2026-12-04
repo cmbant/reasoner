@@ -2,7 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Strip
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Decay
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Clause1
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Final
@@ -89,6 +89,103 @@ theorem membershipOf_of_tails (D : OuterStrip.UpperDatum) (h1 : UpperE1.E1Of D)
         (upperTest (OuterStrip.srcOf D) (OuterStrip.h0Of D P c d) c) :=
   a3_membershipOf D (e5Of D h1 ht hh)
 
+/-- **`E5HatTailOf D` from `E3Of D`** (`cts:SDV-upper`, `cts:upper-design` (3), `ctu:upper-transfer`):
+the Region-II Hankel decay `|ĥ_0^{(D)}(c x²/3)| ≤ B e^{-c L(x) - 2π x}` for `x ≥ x_split^{(D)}`
+follows directly from `E3Of D` alone (using `hankelAmpOf_le` at `F = 0` and `xsplitOf_ge_explicit`). -/
+theorem e5HatTailOf_of_e3Of (D : OuterStrip.UpperDatum) (h3 : UpperE3.E3Of D) : E5HatTailOf D := by
+  obtain ⟨r0, hr0, hE⟩ := h3
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hsr => ?_⟩
+  obtain ⟨R, hRν, hRP⟩ := hE rs hrs hsr
+  refine ⟨⟨min (kTip / 10) R.ν0max, R.Kmin, R.CIlin, R.n0min⟩, lt_min (by positivity) hRν, fun P0 hP0 => ?_⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_left _ _)
+  have hP0' : R.ok0 P0 := ⟨hP0.1.trans (min_le_right _ _), hP0.2⟩
+  obtain ⟨C, hC, hP⟩ := hRP P0 hP0'
+  have hgap : 0 < UpperE3.xsplitGap P0.ν0 := UpperE3.xsplitGap_pos P0.ν0_pos
+  obtain ⟨c3, _, hc3⟩ := UpperE3.xsplitOf_ge_explicit D.toOuterTipDatum P0 hν
+  obtain ⟨k₀, Kd, _, _, hdec⟩ := UpperE3.hankelAmpOf_le D (UpperE3.xsplitGap P0.ν0) 0 hgap
+  obtain ⟨c4, hc4⟩ := eventually_atTop.mp ((UpperE3.tendsto_K_log_div (K := P0.Kδ)).eventually
+    (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 40)))
+  have hNg : 0 < Upper.Comb.cumulN (xiStar + UpperE3.xsplitGap P0.ν0) := by
+    rw [← Upper.Comb.cumulN_xiStar]
+    exact Upper.Comb.cumulN_strictMonoOn (mem_Ici.mpr le_rfl)
+      (mem_Ici.mpr (by linarith)) (by linarith)
+  refine ⟨1, le_rfl, fun P hPP hok Dom hDom => ?_⟩
+  subst hPP
+  obtain ⟨c0, hc0⟩ := hP P rfl ⟨hP0', hok.2.1, hok.2.2⟩ Dom hDom
+  refine ⟨max (max (max c0 c3) c4) 2, fun c hc d hd => ?_⟩
+  have hc_c0 : c0 ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans ((le_max_left _ _).trans hc)
+  have hc_c3 : c3 ≤ c := ((le_max_right _ _).trans (le_max_left _ _)).trans ((le_max_left _ _).trans hc)
+  have hc_c4 : c4 ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
+  have hc2 : 2 ≤ c := (le_max_right _ _).trans hc
+  have hc1 : 1 ≤ c := by linarith
+  have hcpos : 0 < c := by linarith
+  have hδK : delta P.toCutoffParams c = P.Kδ * Real.log c / c := by
+    unfold delta; rw [Real.rpow_neg_one]; field_simp
+  have hδ0 : 0 < delta P.toCutoffParams c := by
+    rw [hδK]; exact div_pos (mul_pos P.Kδ_pos (Real.log_pos (by linarith))) hcpos
+  have hδ40 : delta P.toCutoffParams c < 1 / 40 := by rw [hδK]; exact hc4 c hc_c4
+  obtain ⟨⟨θ, e, he⟩, -, -⟩ := hc0 c hc_c0 d hd
+  set M : ℝ := (Upper.Comb.cumulN (xiStar + UpperE3.xsplitGap P.ν0))⁻¹ + 1 with hM
+  have hM0 : 0 ≤ M := by positivity
+  refine ⟨Kd * (delta P.toCutoffParams c) ^ (-(1 / 2 : ℝ)) * (1 + C * M), by positivity, fun x hx => ?_⟩
+  have hrx : xiStar + UpperE3.xsplitGap P.ν0 ≤ x := (hc3 c hc_c3).trans hx
+  have hxs : xiStar < x := by linarith
+  obtain ⟨-, he_bd, hrep⟩ := he x hx
+  have hNge : Upper.Comb.cumulN (xiStar + UpperE3.xsplitGap P.ν0) ≤ Upper.Comb.cumulN x :=
+    Upper.Comb.cumulN_strictMonoOn.monotoneOn (mem_Ici.mpr (by linarith)) (mem_Ici.mpr hxs.le) hrx
+  have heM : |e x| ≤ C * M := by
+    refine he_bd.trans (mul_le_mul_of_nonneg_left ?_ (by linarith))
+    have h1 : (c * Upper.Comb.cumulN x)⁻¹ ≤ (Upper.Comb.cumulN (xiStar + UpperE3.xsplitGap P.ν0))⁻¹ := by
+      rw [inv_le_inv₀ (mul_pos hcpos (lt_of_lt_of_le hNg hNge)) hNg]
+      calc Upper.Comb.cumulN (xiStar + UpperE3.xsplitGap P.ν0)
+          = 1 * Upper.Comb.cumulN (xiStar + UpperE3.xsplitGap P.ν0) := (one_mul _).symm
+        _ ≤ c * Upper.Comb.cumulN x := mul_le_mul hc1 hNge hNg.le hcpos.le
+    have h2 : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
+    linarith
+  have hamp0 : 0 ≤ OuterStrip.hankelAmpOf D (delta P.toCutoffParams c) x := by
+    rw [UpperE3.hankelAmpOf_eq D hxs]
+    have := UpperE3.edgeF'_edgeV_pos hxs
+    have : 0 < x := lt_trans xiStar_pos hxs
+    positivity
+  have hamp_bd : OuterStrip.hankelAmpOf D (delta P.toCutoffParams c) x ≤
+      Kd * (delta P.toCutoffParams c) ^ (-(1 / 2 : ℝ)) * Real.exp (-(2 * π * x)) :=
+    hdec (F := fun _ => 0) (k := k₀) hδ0 hδ40 hrx le_rfl (fun _ _ => by simp) (by simp)
+  have hcos := Real.abs_cos_le_one (2 * π * UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c x +
+    π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x)
+  have hfac : |Real.cos (2 * π * UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c x +
+      π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x) + e x| ≤ 1 + C * M :=
+    (abs_add_le _ _).trans (add_le_add hcos heM)
+  have hexp : OuterStrip.hhatProfOf D P c d x =
+      (OuterStrip.hankelAmpOf D (delta P.toCutoffParams c) x *
+        (Real.cos (2 * π * UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c x +
+          π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x) + e x)) * Real.exp (-(c * Lfun x)) := by
+    rw [← hrep, mul_assoc, ← Real.exp_add]; simp
+  have hE : Real.exp (-(c * Lfun x) - 2 * π * x) = Real.exp (-(c * Lfun x)) * Real.exp (-(2 * π * x)) := by
+    rw [← Real.exp_add]; ring_nf
+  rw [hexp, abs_mul, abs_mul, abs_of_nonneg hamp0, abs_of_nonneg (Real.exp_pos _).le, hE]
+  have hCM0 : 0 ≤ 1 + C * M := (abs_nonneg _).trans hfac
+  calc OuterStrip.hankelAmpOf D (delta P.toCutoffParams c) x *
+        |Real.cos (2 * π * UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c x +
+          π / 2 + DphiPh (delta P.toCutoffParams c) x + θ x) + e x| * Real.exp (-(c * Lfun x))
+      ≤ (Kd * (delta P.toCutoffParams c) ^ (-(1 / 2 : ℝ)) * Real.exp (-(2 * π * x))) *
+          (1 + C * M) * Real.exp (-(c * Lfun x)) := by gcongr
+    _ = (Kd * (delta P.toCutoffParams c) ^ (-(1 / 2 : ℝ)) * (1 + C * M)) *
+          (Real.exp (-(c * Lfun x)) * Real.exp (-(2 * π * x))) := by ring
+
+/-- **`E5` over any `D : UpperDatum` from `E5TailOf D` alone** (with `E1Of D` and `E3Of D` supplied
+unconditionally by `e1Of D` and `e3Of D`). -/
+theorem e5Of_of_tail (D : OuterStrip.UpperDatum) (ht : E5TailOf D) : OuterStrip.E5Of D :=
+  e5Of D (UpperE1.e1Of D) ht (e5HatTailOf_of_e3Of D (UpperE3.e3Of D))
+
+/-- **General-weight A3 from `E5TailOf D` alone**: `TestClass (srcOf D) (c/12) (upperTest ...)`
+over any `D : UpperDatum`, needing only the real-axis Region-II tail (`E6`). -/
+theorem membershipOf_of_tail (D : OuterStrip.UpperDatum) (ht : E5TailOf D) :
+    UniformEst fun _ _ P c d =>
+      TestClass (OuterStrip.srcOf D) (c / 12)
+        (upperTest (OuterStrip.srcOf D) (OuterStrip.h0Of D P c d) c) :=
+  a3_membershipOf D (e5Of_of_tail D ht)
+
 /-- Virasoro bridge: `E5Of virasoroUpperDatum` implies Virasoro `E5`. -/
 theorem e5_of_virasoro (h : OuterStrip.E5Of OuterStrip.virasoroUpperDatum) : E5 := by
   obtain ⟨r0, hr0, hE⟩ := h
@@ -127,6 +224,18 @@ theorem e5_of_virasoro (h : OuterStrip.E5Of OuterStrip.virasoroUpperDatum) : E5 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.membershipOf_of_tails' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms membershipOf_of_tails
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.e5HatTailOf_of_e3Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e5HatTailOf_of_e3Of
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.e5Of_of_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e5Of_of_tail
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.membershipOf_of_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms membershipOf_of_tail
 
 /-! ### 2. Virasoro `E5` and `membership_of_tail` (exact original signatures preserved) -/
 

@@ -5,6 +5,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Assembly
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Sigma
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBandTarget
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperEdgeIdentity
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpAmpBound
+public import FormalResearch.ModularBootstrap.Mixtures.JetsAmp
 
 /-!
 # Minimal upper-design datum `UpperDatum` for FIVE-U package E1 (`cts:design`, `ctu:B0`, `ctu:Csub`)
@@ -72,6 +75,39 @@ structure UpperDatum extends OuterTipDatum where
   hEeExt_strip_le : ∃ δ0 CE : ℝ, 0 < δ0 ∧ δ0 < 1 / 10 ∧ 0 < CE ∧
     ∀ δ : ℝ, 0 < δ → δ < δ0 → ∀ b : ℂ, |b.im| ≤ 1 / 2 →
       ‖EeExt δ b‖ ≤ CE * δ ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π) * |b.re|)
+  /-- `δ`-independent smooth envelope factor `ampFix^{(D)}(b) = Ê^{(D)}(b) e^{-(3/2) φ_{ξ_*}(b)}`
+  (`cts:smooth-env` (2), `ctu:smooth-env`, consumed by E3). -/
+  ampFix : ℂ → ℂ
+  /-- Exact regulariser factorisation on `bandUpper (1/16)` below the branch height `1/2 + η_δ`
+  (`cts:smooth-env` (2), `ctu:smooth-env`). -/
+  hEeExt_factor : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 10 → ∀ {b : ℂ},
+    b ∈ bandUpper (1 / 16) → b.im < 1 / 2 + etaDelta δ →
+    EeExt δ b * Complex.exp (toOuterStripDatum.DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b) =
+      (1 - ((1 - δ : ℝ) : ℂ) * zetaD b) ^ (-(1 / 2 : ℂ)) * ampFix b
+  /-- Holomorphy of `ampFix` on the upper band `|Im b - 1/2| < 1/8`. -/
+  hampFix_diff : DifferentiableOn ℂ ampFix (bandUpper (1 / 8))
+  /-- Zero-freeness and uniform first/second log-derivative bounds for `ampFix` on `|Im b - 1/2| ≤ 1/20`
+  (`cts:SDV-upper`, `ctu:smooth-env`). -/
+  hampFix_logDeriv : ∃ C : ℝ, 0 ≤ C ∧
+    (∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 20 → ampFix b ≠ 0) ∧
+    (∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 20 →
+      ‖deriv ampFix b / ampFix b‖ ≤ C ∧
+      ‖deriv (fun z => deriv ampFix z / ampFix z) b‖ ≤ C)
+  /-- Strip decay of `ampFix` matching `(-i b)^{w - 1} b^{1/2}` on `bandUpper (1/16)`
+  (`cts:smooth-env` (2), `ctu:smooth-env`). -/
+  hampFix_bound : ∃ Cf : ℝ, 0 < Cf ∧ ∀ b ∈ bandUpper (1 / 16),
+    ‖ampFix b‖ ≤ Cf * (1 + |b.re|) ^ (-((prob.w - 1 : ℕ) : ℝ) - 1 / 2) * Real.exp (-(2 * π * |b.re|))
+  /-- Exact edge representation of `ampFix` on `b = v_x(y) + i/2` (`cts:coupling`, `ctu:qy`). -/
+  hampFix_edge_eq : ∀ y ∈ Ioo (0 : ℝ) 1,
+    Gout (starRingEnd ℂ (wPt y)) ≠ 0 →
+    ampFix ((vOf y : ℂ) + Complex.I / 2) =
+      (1 + (starRingEnd ℂ (wPt y)) ^ 2) * (1 - starRingEnd ℂ (wPt y)) ^ (1 / 2 : ℂ) *
+        (starRingEnd ℂ (wPt y)) ^ (-3 : ℤ) / Gout (starRingEnd ℂ (wPt y))
+  /-- Outer slit-edge coupling identity `G(iy) K_edge^{(w)}(y) = G(e^{-iψ}) e^{iψ} 2y²/(1+y²)`
+  (`cts:coupling`, `ctu:jets` (c)). -/
+  hgout_coupling : ∀ y ∈ Ioo (0 : ℝ) 1,
+    Gout (Complex.I * (y : ℂ)) * Mixtures.KedgeW prob.w y =
+      Gout (starRingEnd ℂ (wPt y)) * wPt y * ((2 * y ^ 2 / (1 + y ^ 2) : ℝ) : ℂ)
 
 /-! ### 2. Parametrised E1 height objects over `UpperDatum` -/
 
@@ -144,6 +180,25 @@ noncomputable def hhatProfOf (D : UpperDatum) (P : UpperParams) (c d x : ℝ) : 
 /-- Cardy weight `V^{(D)}(t) = V_{c/12}^{(w,Q)}(t)` over `D : UpperDatum`. -/
 noncomputable def VkerOf (D : UpperDatum) (c t : ℝ) : ℝ :=
   D.prob.cardyV (c / 12) t
+
+/-- General-weight Hankel amplitude `2 |F_δ^{(D)}(e^{-iψ(x)})| (|b_x|/x)^{w-1} (|b_x|/(x F'(v_x)))^{1/2}`
+(`cts:SDV-upper`, `ctu:qy`). -/
+noncomputable def hankelAmpOf (D : UpperDatum) (δ x : ℝ) : ℝ :=
+  2 * ‖fDelta D.Gout δ (starRingEnd ℂ (wPt (yOfX x)))‖ *
+    (‖bx x‖ / x) ^ (D.prob.w - 1) *
+    (‖bx x‖ / (x * Upper.Saddle.edgeF' (vOf (yOfX x)))) ^ (1 / 2 : ℝ)
+
+/-- General-weight vacuum normalisation `F K_c^{(w,Q)} C_*` (`cts:upper-vac`, `ctu:upper-transfer`). -/
+noncomputable def FcOf (D : UpperDatum) (c : ℝ) : ℝ :=
+  (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * (Real.sqrt c * lam c / (Real.sqrt 3 * π)) *
+    (2 * xiStar) ^ (D.prob.w - 1) * Real.sqrt xiStar *
+    D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) * (4 * π * Real.sqrt kappaComb)
+
+/-- Constant prefactor `FcConstOf D` such that `FcOf D c = FcConstOf D * c ^ (5 / 6)`. -/
+noncomputable def FcConstOf (D : UpperDatum) : ℝ :=
+  (2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * kTip ^ (1 / 3 : ℝ) / (Real.sqrt 3 * π) *
+    (2 * xiStar) ^ (D.prob.w - 1) * Real.sqrt xiStar *
+    D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) * (4 * π * Real.sqrt kappaComb)
 
 /-- **`E5` over `D : UpperDatum`** (`cts:upper-design` (3), `ctu:upper-transfer`): decay, continuity,
 and strip continuation of `h_0^{(D)}` and `ĥ_0^{(D)} = 𝓗_w h_0^{(D)}`. -/
@@ -274,8 +329,152 @@ lemma virasoro_EeExt_strip_le :
   calc _ ≤ CE * δ ^ (-(1 : ℝ) / 2) * (1 * Real.exp (-(2 * π * |b.re|))) := by gcongr
     _ = _ := by rw [one_mul]
 
+/-- Zero-freeness and uniform log-derivative bounds for Virasoro `ampFix` on `|Im b - 1/2| ≤ 1/20`. -/
+lemma virasoro_ampFix_logDeriv :
+    ∃ C : ℝ, 0 ≤ C ∧
+      (∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 20 → FiveTerm.ampFix b ≠ 0) ∧
+      (∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 20 →
+        ‖deriv FiveTerm.ampFix b / FiveTerm.ampFix b‖ ≤ C ∧
+        ‖deriv (fun z => deriv FiveTerm.ampFix z / FiveTerm.ampFix z) b‖ ≤ C) := by
+  obtain ⟨C_A, hCA, hA⟩ := norm_logDeriv_one_add_zetaD_sq_sq_le
+  obtain ⟨C_B, hCB, hB⟩ := norm_logDeriv_R4cStrip_le
+  obtain ⟨C_lg, hClg, hlg⟩ := norm_deriv_logGhatRefl_le
+  have hopen16 : IsOpen (bandUpper (1 / 16)) :=
+    isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+  have hopen8 : IsOpen (bandUpper (1 / 8)) :=
+    isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+  have hopen4 : IsOpen (bandUpper (1 / 4)) :=
+    isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+  have hsub16_strip : ∀ z ∈ bandUpper (1 / 16), z ∈ imStrip := fun z hz => by
+    have := abs_lt.mp (show |z.im - 1 / 2| < 1 / 16 from hz)
+    exact ⟨by linarith, by linarith⟩
+  have hsub16_8 : ∀ z ∈ bandUpper (1 / 16), z ∈ bandUpper (1 / 8) := fun z hz =>
+    lt_trans (show |z.im - 1 / 2| < 1 / 16 from hz) (by norm_num)
+  have hsub16_4 : ∀ z ∈ bandUpper (1 / 16), z ∈ bandUpper (1 / 4) := fun z hz =>
+    lt_trans (show |z.im - 1 / 2| < 1 / 16 from hz) (by norm_num)
+  have hne16 : ∀ z ∈ bandUpper (1 / 16), FiveTerm.ampFix z ≠ 0 := fun z hz => by
+    unfold FiveTerm.ampFix
+    exact mul_ne_zero (div_ne_zero (pow_ne_zero 2 (one_add_zetaD_sq_ne_zero_imStrip (hsub16_strip z hz)))
+      (mul_ne_zero (R4cStrip_ne_zero (hsub16_4 z hz)) (Complex.exp_ne_zero _))) (Complex.exp_ne_zero _)
+  have hld_eq : ∀ z ∈ bandUpper (1 / 16),
+      deriv FiveTerm.ampFix z / FiveTerm.ampFix z =
+        logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2) z - logDeriv R4cStrip z -
+          deriv logGhatRefl z - (3 / 2 : ℂ) * phiYDeriv xiStar z := by
+    intro z hz
+    have hzd : DifferentiableAt ℂ zetaD z :=
+      differentiableOn_zetaD_imStrip.differentiableAt (isOpen_imStrip.mem_nhds (hsub16_strip z hz))
+    have hf1 : DifferentiableAt ℂ (fun w => (1 + zetaD w ^ 2) ^ 2) z :=
+      ((differentiableAt_const _).add (hzd.pow 2)).pow 2
+    have hf1_ne : (1 + zetaD z ^ 2) ^ 2 ≠ 0 :=
+      pow_ne_zero 2 (one_add_zetaD_sq_ne_zero_imStrip (hsub16_strip z hz))
+    have hf2 : DifferentiableAt ℂ R4cStrip z :=
+      differentiableOn_R4cStrip.differentiableAt (hopen4.mem_nhds (hsub16_4 z hz))
+    have hf2_ne : R4cStrip z ≠ 0 := R4cStrip_ne_zero (hsub16_4 z hz)
+    have hlg_d : DifferentiableAt ℂ logGhatRefl z :=
+      differentiableOn_logGhatRefl.differentiableAt (hopen8.mem_nhds (hsub16_8 z hz))
+    have hf3 : DifferentiableAt ℂ (fun w => Complex.exp (-logGhatRefl w)) z := hlg_d.neg.cexp
+    have hf4 : DifferentiableAt ℂ (fun w => Complex.exp (-((3 / 2 : ℂ) * phiY xiStar w))) z :=
+      ((hasDerivAt_phiY (hsub16_strip z hz)).const_mul (3 / 2 : ℂ)).neg.cexp.differentiableAt
+    have hprod_eq : FiveTerm.ampFix = fun w =>
+        ((1 + zetaD w ^ 2) ^ 2 * (R4cStrip w)⁻¹) *
+          (Complex.exp (-logGhatRefl w) * Complex.exp (-((3 / 2 : ℂ) * phiY xiStar w))) := by
+      ext w; unfold FiveTerm.ampFix; rw [div_eq_mul_inv, mul_inv, ← Complex.exp_neg]; ring
+    have hd3 : HasDerivAt (fun w => Complex.exp (-logGhatRefl w))
+        (-(deriv logGhatRefl z) * Complex.exp (-logGhatRefl z)) z := by
+      simpa [mul_comm] using hlg_d.hasDerivAt.neg.cexp
+    have hd4 : HasDerivAt (fun w => Complex.exp (-((3 / 2 : ℂ) * phiY xiStar w)))
+        (-((3 / 2 : ℂ) * phiYDeriv xiStar z) * Complex.exp (-((3 / 2 : ℂ) * phiY xiStar z))) z := by
+      simpa [mul_comm] using ((hasDerivAt_phiY (hsub16_strip z hz)).const_mul (3 / 2 : ℂ)).neg.cexp
+    have hd_all := (hf1.hasDerivAt.fun_mul (hf2.hasDerivAt.fun_inv hf2_ne)).fun_mul (hd3.fun_mul hd4)
+    rw [hprod_eq, hd_all.deriv, logDeriv_apply, logDeriv_apply]
+    have he3 : Complex.exp (-logGhatRefl z) ≠ 0 := Complex.exp_ne_zero _
+    have he4 : Complex.exp (-((3 / 2 : ℂ) * phiY xiStar z)) ≠ 0 := Complex.exp_ne_zero _
+    dsimp only
+    generalize (1 + zetaD z ^ 2) ^ 2 = A at hf1_ne ⊢
+    generalize R4cStrip z = B at hf2_ne ⊢
+    generalize Complex.exp (-logGhatRefl z) = E3 at he3 ⊢
+    generalize Complex.exp (-((3 / 2 : ℂ) * phiY xiStar z)) = E4 at he4 ⊢
+    field_simp [hf1_ne, hf2_ne, he3, he4]
+    ring
+  refine ⟨C_A + C_B + C_lg + (3 / 2) * (4 * π + 8 * π ^ 2), by positivity,
+    fun b hb => hne16 b (lt_of_le_of_lt hb (by norm_num)), fun b hb => ?_⟩
+  have hb16 : b ∈ bandUpper (1 / 16) := lt_of_le_of_lt hb (by norm_num)
+  have hb4 : |b.im - 1 / 2| < 1 / 4 := lt_of_le_of_lt hb (by norm_num)
+  have hAb := hA b hb16
+  have hBb := hB b hb16
+  have hlgb := hlg b hb16
+  have hphi1 := norm_phiYDeriv_le (y := xiStar) hb4
+  have hphi2 := norm_phiYDeriv2_le (y := xiStar) hb4
+  have hpi := Real.pi_pos
+  constructor
+  · rw [hld_eq b hb16]
+    have h1 : ‖logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2) b‖ ≤ C_A := by
+      linarith [norm_nonneg (deriv (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2)) b)]
+    have h2 : ‖logDeriv R4cStrip b‖ ≤ C_B := by
+      linarith [norm_nonneg (deriv (logDeriv R4cStrip) b)]
+    have h3 : ‖deriv logGhatRefl b‖ ≤ C_lg := by
+      linarith [norm_nonneg (deriv (deriv logGhatRefl) b)]
+    have h4 : ‖(3 / 2 : ℂ) * phiYDeriv xiStar b‖ ≤ 3 / 2 * (4 * π) := by
+      rw [norm_mul]; simp only [Complex.norm_div, Complex.norm_ofNat]; linarith
+    have ht1 := norm_sub_le (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2) b - logDeriv R4cStrip b -
+      deriv logGhatRefl b) ((3 / 2 : ℂ) * phiYDeriv xiStar b)
+    have ht2 := norm_sub_le (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2) b - logDeriv R4cStrip b)
+      (deriv logGhatRefl b)
+    have ht3 := norm_sub_le (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2) b) (logDeriv R4cStrip b)
+    nlinarith [sq_nonneg π]
+  · have hev : (fun z => deriv FiveTerm.ampFix z / FiveTerm.ampFix z) =ᶠ[𝓝 b]
+        (fun z => logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2) z - logDeriv R4cStrip z -
+          deriv logGhatRefl z - (3 / 2 : ℂ) * phiYDeriv xiStar z) :=
+      Filter.eventuallyEq_of_mem (hopen16.mem_nhds hb16) hld_eq
+    rw [hev.deriv_eq]
+    have hd_f1 : DifferentiableAt ℂ (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2)) b := by
+      have h1 : DifferentiableOn ℂ (fun w => (1 + zetaD w ^ 2) ^ 2) (bandUpper (1 / 16)) := fun w hw =>
+        (((differentiableAt_const _).add ((differentiableOn_zetaD_imStrip.differentiableAt
+          (isOpen_imStrip.mem_nhds (hsub16_strip w hw))).pow 2)).pow 2).differentiableWithinAt
+      have h1' : DifferentiableAt ℂ (deriv (fun w => (1 + zetaD w ^ 2) ^ 2)) b :=
+        (h1.deriv hopen16).differentiableAt (hopen16.mem_nhds hb16)
+      have h10 : DifferentiableAt ℂ (fun w => (1 + zetaD w ^ 2) ^ 2) b :=
+        h1.differentiableAt (hopen16.mem_nhds hb16)
+      have heq : logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2) = fun w =>
+          deriv (fun u => (1 + zetaD u ^ 2) ^ 2) w / (1 + zetaD w ^ 2) ^ 2 :=
+        funext fun w => logDeriv_apply _ w
+      rw [heq]
+      exact h1'.div h10 (pow_ne_zero 2 (one_add_zetaD_sq_ne_zero_imStrip (hsub16_strip b hb16)))
+    have hd_f2 : DifferentiableAt ℂ (logDeriv R4cStrip) b := by
+      have h2' : DifferentiableAt ℂ (deriv R4cStrip) b :=
+        (differentiableOn_R4cStrip.deriv hopen4).differentiableAt (hopen4.mem_nhds (hsub16_4 b hb16))
+      have h20 : DifferentiableAt ℂ R4cStrip b :=
+        differentiableOn_R4cStrip.differentiableAt (hopen4.mem_nhds (hsub16_4 b hb16))
+      have heq : logDeriv R4cStrip = fun w => deriv R4cStrip w / R4cStrip w :=
+        funext fun w => logDeriv_apply _ w
+      rw [heq]
+      exact h2'.div h20 (R4cStrip_ne_zero (hsub16_4 b hb16))
+    have hd_lg : DifferentiableAt ℂ (deriv logGhatRefl) b :=
+      (differentiableOn_logGhatRefl.deriv hopen8).differentiableAt (hopen8.mem_nhds (hsub16_8 b hb16))
+    have hd_phi : HasDerivAt (fun w => (3 / 2 : ℂ) * phiYDeriv xiStar w)
+        ((3 / 2 : ℂ) * phiYDeriv2 xiStar b) b :=
+      (hasDerivAt_phiYDeriv (hsub16_strip b hb16)).const_mul (3 / 2 : ℂ)
+    have hd_sum := ((hd_f1.hasDerivAt.fun_sub hd_f2.hasDerivAt).fun_sub hd_lg.hasDerivAt).fun_sub hd_phi
+    rw [hd_sum.deriv]
+    have h1 : ‖deriv (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2)) b‖ ≤ C_A := by
+      linarith [norm_nonneg (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2) b)]
+    have h2 : ‖deriv (logDeriv R4cStrip) b‖ ≤ C_B := by
+      linarith [norm_nonneg (logDeriv R4cStrip b)]
+    have h3 : ‖deriv (deriv logGhatRefl) b‖ ≤ C_lg := by
+      linarith [norm_nonneg (deriv logGhatRefl b)]
+    have h4 : ‖(3 / 2 : ℂ) * phiYDeriv2 xiStar b‖ ≤ 3 / 2 * (8 * π ^ 2) := by
+      rw [norm_mul]; simp only [Complex.norm_div, Complex.norm_ofNat]; linarith
+    have ht1 := norm_sub_le (deriv (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2)) b -
+      deriv (logDeriv R4cStrip) b - deriv (deriv logGhatRefl) b) ((3 / 2 : ℂ) * phiYDeriv2 xiStar b)
+    have ht2 := norm_sub_le (deriv (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2)) b -
+      deriv (logDeriv R4cStrip) b) (deriv (deriv logGhatRefl) b)
+    have ht3 := norm_sub_le (deriv (logDeriv (fun w => (1 + zetaD w ^ 2) ^ 2)) b)
+      (deriv (logDeriv R4cStrip) b)
+    nlinarith [Real.pi_pos]
+
 /-- Virasoro `UpperDatum` (`w = 1`, `Q(q) = (1 - q)²`), built bottom-up from `virasoroOuterTipDatum`,
-`Wslit_pos'`, `virasoro_Wslit_bdd`, `ecsubReg`, and `OuterS3Assembly` (no import cycle). -/
+`Wslit_pos'`, `virasoro_Wslit_bdd`, `ecsubReg`, `OuterS3Assembly`, `UpperEdgeIdentity`, and
+`UpperIbpAmpBound` (no import cycle). -/
 noncomputable def virasoroUpperDatum : UpperDatum where
   toOuterTipDatum := virasoroOuterTipDatum
   hWslit_pos := fun _ hy => Wslit_pos' hy
@@ -290,6 +489,34 @@ noncomputable def virasoroUpperDatum : UpperDatum where
   hEeExt_neg := fun hδ0 hδ4 => EeExt_neg hδ0 hδ4
   hEeExt_real := fun hδ0 hδ4 => EeExt_real_pos hδ0 hδ4
   hEeExt_strip_le := virasoro_EeExt_strip_le
+  ampFix := FiveTerm.ampFix
+  hEeExt_factor := fun {δ} hδ0 hδ1 {b} hb hlt => by
+    obtain ⟨_, _, hfac⟩ := EeExt_factor_EsmExt hδ0 hδ1
+    change EeExt δ b * Complex.exp (DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b) = _
+    rw [hfac b hb hlt, FiveTerm.ampFix_eq δ b]
+    have e : DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b =
+        DeltaPhi δ b + (-((3 / 2 : ℂ) * phiY xiStar b)) := by ring
+    rw [e, Complex.exp_add]
+    ring
+  hampFix_diff := FiveTerm.differentiableOn_ampFix
+  hampFix_logDeriv := virasoro_ampFix_logDeriv
+  hampFix_bound := by
+    obtain ⟨Cf, hCf, hbd⟩ := FiveTerm.ampFix_bound
+    refine ⟨Cf + 1, by positivity, fun b hb => ?_⟩
+    have h1 := hbd b hb
+    have hexp : (-(((Crossing.virasoroProblem.w - 1 : ℕ) : ℝ)) - 1 / 2) = -(1 : ℝ) / 2 := by
+      simp [Crossing.virasoroProblem]; ring
+    rw [hexp]
+    have hpos : 0 ≤ (1 + |b.re|) ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π * |b.re|)) := by positivity
+    calc ‖FiveTerm.ampFix b‖
+        ≤ Cf * ((1 + |b.re|) ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π * |b.re|))) := h1
+      _ ≤ (Cf + 1) * ((1 + |b.re|) ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π * |b.re|))) := by nlinarith
+      _ = (Cf + 1) * (1 + |b.re|) ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π * |b.re|)) := by ring
+  hampFix_edge_eq := fun _ hy hG => FiveTerm.ampFix_edge_eq hy hG
+  hgout_coupling := fun _ hy => by
+    change Gout (Complex.I * _) * Mixtures.KedgeW 1 _ = _
+    simp only [Mixtures.KedgeW, Nat.sub_self, pow_zero, mul_one]
+    exact gout_coupling hy
 
 /-! ### 5. Virasoro bridge lemmas -/
 
@@ -364,6 +591,16 @@ lemma epsPrimeOf_virasoro_mid (P : UpperParams) (c : ℝ) {k : ℕ}
 lemma virasoroUpperDatum_prob : virasoroUpperDatum.prob = Crossing.virasoroProblem := rfl
 
 lemma virasoroUpperDatum_EeExt : virasoroUpperDatum.EeExt = OuterStrip.EeExt := rfl
+
+lemma virasoroUpperDatum_ampFix : virasoroUpperDatum.ampFix = FiveTerm.ampFix := rfl
+
+lemma hankelAmpOf_virasoro (δ x : ℝ) : hankelAmpOf virasoroUpperDatum δ x = hankelAmp δ x := by
+  unfold hankelAmpOf hankelAmp
+  simp [virasoroUpperDatum, virasoroOuterTipDatum, virasoroOuterStripDatum]
+
+lemma FcOf_virasoro (c : ℝ) : FcOf virasoroUpperDatum c = FcVir c := by
+  unfold FcOf FcVir
+  simp [virasoroUpperDatum, Crossing.virasoroProblem_nullPoly]
 
 lemma srcOf_virasoro : srcOf virasoroUpperDatum = srcVir := rfl
 

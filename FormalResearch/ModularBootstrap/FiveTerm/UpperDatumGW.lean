@@ -689,9 +689,382 @@ lemma gw_EeExt_strip_le (prob : FixedWeightProblem) :
   calc _ ≤ CE * δ ^ (-(1 : ℝ) / 2) * (1 * Real.exp (-(2 * π * |b.re|))) := by gcongr
     _ = _ := by rw [one_mul]
 
+/-- General-weight `δ`-independent smooth envelope factor
+`gwAmpFix prob b = ampFix b * (R4cStrip b ^ (2 * (prob.w - 1)))⁻¹ * exp (-L_Q_Refl prob b)`
+(`cts:smooth-env` (2), `ctu:smooth-env`). -/
+noncomputable def gwAmpFix (prob : FixedWeightProblem) (b : ℂ) : ℂ :=
+  FiveTerm.ampFix b * (R4cStrip b ^ (2 * (prob.w - 1)))⁻¹ * Complex.exp (-L_Q_Refl prob b)
+
+lemma gwEeExt_factor (prob : FixedWeightProblem) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 10)
+    {b : ℂ} (hb : b ∈ bandUpper (1 / 16)) (hlt : b.im < 1 / 2 + etaDelta δ) :
+    gwEeExt prob δ b *
+        Complex.exp ((gwOuterStripDatum prob).DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b) =
+      (1 - ((1 - δ : ℝ) : ℂ) * zetaD b) ^ (-(1 / 2 : ℂ)) * gwAmpFix prob b := by
+  have hb8 : b ∈ bandUpper (1 / 8) := lt_trans (show |b.im - 1 / 2| < 1 / 16 from hb) (by norm_num)
+  have hb_strip : b ∈ imStrip := by
+    have := abs_lt.mp (show |b.im - 1 / 2| < 1 / 16 from hb)
+    exact ⟨by linarith, by linarith⟩
+  have hδ4 : δ < 1 / 4 := by linarith
+  have hfac := virasoroUpperDatum.hEeExt_factor hδ0 hδ1 hb hlt
+  change EeExt δ b * Complex.exp (DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b) =
+    (1 - ((1 - δ : ℝ) : ℂ) * zetaD b) ^ (-(1 / 2 : ℂ)) * FiveTerm.ampFix b at hfac
+  have hdp := DeltaPhi_sub_eq_diff prob hδ0 hδ4 hb_strip
+  unfold gwEeExt gwAmpFix
+  rw [R_ext_eq_R_upper prob hb8]
+  unfold R_upper
+  have hexp :
+      Complex.exp (-L_Q_Refl prob b + DeltaPhi_diff prob b) *
+        Complex.exp ((gwOuterStripDatum prob).DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b) =
+      Complex.exp (DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b) *
+        Complex.exp (-L_Q_Refl prob b) := by
+    rw [← Complex.exp_add, ← Complex.exp_add, ← hdp]
+    congr 1
+    change -L_Q_Refl prob b + (DeltaPhi δ b - (gwOuterStripDatum prob).DeltaPhi δ b) +
+      ((gwOuterStripDatum prob).DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b) = _
+    ring
+  calc EeExt δ b * ((R4cStrip b ^ (2 * (prob.w - 1)))⁻¹ * Complex.exp (-L_Q_Refl prob b + DeltaPhi_diff prob b)) *
+        Complex.exp ((gwOuterStripDatum prob).DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b)
+      = EeExt δ b * (R4cStrip b ^ (2 * (prob.w - 1)))⁻¹ *
+          (Complex.exp (-L_Q_Refl prob b + DeltaPhi_diff prob b) *
+            Complex.exp ((gwOuterStripDatum prob).DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b)) := by ring
+    _ = (EeExt δ b * Complex.exp (DeltaPhi δ b - (3 / 2 : ℂ) * phiY xiStar b)) *
+          (R4cStrip b ^ (2 * (prob.w - 1)))⁻¹ * Complex.exp (-L_Q_Refl prob b) := by rw [hexp]; ring
+    _ = (1 - ((1 - δ : ℝ) : ℂ) * zetaD b) ^ (-(1 / 2 : ℂ)) *
+          (FiveTerm.ampFix b * (R4cStrip b ^ (2 * (prob.w - 1)))⁻¹ * Complex.exp (-L_Q_Refl prob b)) := by
+          rw [hfac]; ring
+
+lemma differentiableOn_gwAmpFix (prob : FixedWeightProblem) :
+    DifferentiableOn ℂ (gwAmpFix prob) (bandUpper (1 / 8)) := by
+  intro b hb
+  have hopen8 : IsOpen (bandUpper (1 / 8)) :=
+    isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+  have hopen4 : IsOpen (bandUpper (1 / 4)) :=
+    isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+  have hb4 : b ∈ bandUpper (1 / 4) := lt_trans (show |b.im - 1 / 2| < 1 / 8 from hb) (by norm_num)
+  have h1 : DifferentiableAt ℂ FiveTerm.ampFix b :=
+    FiveTerm.differentiableOn_ampFix.differentiableAt (hopen8.mem_nhds hb)
+  have h2 : DifferentiableAt ℂ R4cStrip b :=
+    differentiableOn_R4cStrip.differentiableAt (hopen4.mem_nhds hb4)
+  have h3 : DifferentiableAt ℂ (L_Q_Refl prob) b :=
+    (differentiableOn_L_Q_Refl prob).differentiableAt (hopen8.mem_nhds hb)
+  unfold gwAmpFix
+  exact ((h1.mul ((h2.pow (2 * (prob.w - 1))).inv (pow_ne_zero _ (R4cStrip_ne_zero hb4)))).mul
+    h3.neg.cexp).differentiableWithinAt
+
+private lemma norm_deriv_L_Q_Refl_le (prob : FixedWeightProblem) :
+    ∃ C : ℝ, 0 < C ∧ ∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 20 →
+      ‖deriv (L_Q_Refl prob) b‖ + ‖deriv (deriv (L_Q_Refl prob)) b‖ ≤ C := by
+  obtain ⟨M, hM_pos, hM⟩ := abs_re_L_Q_Refl_le prob
+  set A : ℝ := 4 * (2 * M) with hA
+  set R : ℝ := 1 / 100 with hR
+  have hR_pos : 0 < R := by norm_num [hR]
+  refine ⟨A * (4 / R) + 2 * A * (4 / R) ^ 2, by positivity, fun b hb => ?_⟩
+  set g : ℂ → ℂ := fun z => L_Q_Refl prob (b + z) - L_Q_Refl prob b
+  have hsub16 : ∀ z ∈ ball (0 : ℂ) R, |(b + z).im - 1 / 2| ≤ 1 / 16 := by
+    intro z hz
+    rw [mem_ball_zero_iff] at hz
+    have him : |(b + z).im - 1 / 2| ≤ |b.im - 1 / 2| + |z.im| := by
+      rw [Complex.add_im, show b.im + z.im - 1 / 2 = (b.im - 1 / 2) + z.im by ring]
+      exact abs_add_le _ _
+    have hz_im : |z.im| < 1 / 100 := (Complex.abs_im_le_norm z).trans_lt hz
+    linarith
+  have hsub8 : ∀ z ∈ ball (0 : ℂ) R, b + z ∈ bandUpper (1 / 8) := fun z hz =>
+    lt_of_le_of_lt (hsub16 z hz) (by norm_num)
+  have hgd : DifferentiableOn ℂ g (ball (0 : ℂ) R) :=
+    ((differentiableOn_L_Q_Refl prob).comp (by fun_prop) fun z hz => hsub8 z hz).sub_const _
+  have hmaps : Set.MapsTo g (ball (0 : ℂ) R) {w : ℂ | w.re ≤ 2 * M} := by
+    intro z hz
+    show (L_Q_Refl prob (b + z) - L_Q_Refl prob b).re ≤ 2 * M
+    rw [Complex.sub_re]
+    have h1 := (abs_le.mp (hM (b + z) (hsub16 z hz))).2
+    have h2 := (abs_le.mp (hM b (hb.trans (by norm_num)))).1
+    linarith
+  have hA_bd : ∀ z ∈ ball (0 : ℂ) (R / 2), ‖g z‖ ≤ A := by
+    intro z hz
+    have hzR : z ∈ ball (0 : ℂ) R := ball_subset_ball (by norm_num) hz
+    have hBC := Complex.borelCaratheodory (by linarith : 0 < 2 * M) hgd hmaps hR_pos hzR
+    have hg0 : g 0 = 0 := by simp [g]
+    rw [hg0, norm_zero, zero_mul, zero_div, add_zero] at hBC
+    rw [mem_ball_zero_iff] at hz
+    have hden : R / 2 ≤ R - ‖z‖ := by linarith
+    have h1 : 2 * (2 * M) * ‖z‖ / (R - ‖z‖) ≤ 2 * (2 * M) * (R / 2) / (R / 2) :=
+      div_le_div₀ (by positivity) (by nlinarith) (by positivity) hden
+    have h2 : 2 * (2 * M) * (R / 2) / (R / 2) ≤ A := by
+      have : R / 2 ≠ 0 := by positivity
+      rw [mul_div_cancel_right₀ _ this]
+      linarith
+    linarith
+  have hc1 := Hadamard.norm_iteratedDeriv_le_ball hR_pos hgd hA_bd (z := 0) (by simp [hR]) 1
+  have hc2 := Hadamard.norm_iteratedDeriv_le_ball hR_pos hgd hA_bd (z := 0) (by simp [hR]) 2
+  rw [iteratedDeriv_one] at hc1
+  rw [iteratedDeriv_succ, iteratedDeriv_one] at hc2
+  have hopen8 : IsOpen (bandUpper (1 / 8)) :=
+    isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+  have hb8 : b ∈ bandUpper (1 / 8) := lt_of_le_of_lt hb (by norm_num)
+  have heq1 : deriv g 0 = deriv (L_Q_Refl prob) b := by
+    have hdiff := (differentiableOn_L_Q_Refl prob).differentiableAt (hopen8.mem_nhds hb8)
+    have h1 : HasDerivAt g (deriv (L_Q_Refl prob) b) 0 := by
+      have h_add : HasDerivAt (fun z : ℂ => b + z) 1 0 := (hasDerivAt_id (0 : ℂ)).const_add b
+      simpa [g] using (hdiff.hasDerivAt.comp_of_eq (0 : ℂ) h_add (by simp)).sub_const (L_Q_Refl prob b)
+    exact h1.deriv
+  have heq2 : deriv (deriv g) 0 = deriv (deriv (L_Q_Refl prob)) b := by
+    have hev : deriv g =ᶠ[𝓝 (0 : ℂ)] fun z => deriv (L_Q_Refl prob) (b + z) := by
+      filter_upwards [isOpen_ball.mem_nhds (mem_ball_self hR_pos)] with z hz
+      have hdiff := (differentiableOn_L_Q_Refl prob).differentiableAt (hopen8.mem_nhds (hsub8 z hz))
+      have h_add : HasDerivAt (fun w : ℂ => b + w) 1 z := (hasDerivAt_id z).const_add b
+      have h1 : HasDerivAt g (deriv (L_Q_Refl prob) (b + z)) z := by
+        simpa [g] using (hdiff.hasDerivAt.comp z h_add).sub_const (L_Q_Refl prob b)
+      exact h1.deriv
+    rw [hev.deriv_eq]
+    have hdiff2 := ((differentiableOn_L_Q_Refl prob).deriv hopen8).differentiableAt (hopen8.mem_nhds hb8)
+    have h_add : HasDerivAt (fun z : ℂ => b + z) 1 0 := (hasDerivAt_id (0 : ℂ)).const_add b
+    have h2 : HasDerivAt (fun z => deriv (L_Q_Refl prob) (b + z)) (deriv (deriv (L_Q_Refl prob)) b) 0 := by
+      simpa [Function.comp_def] using hdiff2.hasDerivAt.comp_of_eq (0 : ℂ) h_add (by simp)
+    exact h2.deriv
+  rw [heq1] at hc1
+  rw [heq2] at hc2
+  simp only [Nat.factorial, Nat.cast_one, pow_one, mul_one] at hc1 hc2
+  linarith
+
+lemma gwAmpFix_logDeriv (prob : FixedWeightProblem) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      (∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 20 → gwAmpFix prob b ≠ 0) ∧
+      (∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 20 →
+        ‖deriv (gwAmpFix prob) b / gwAmpFix prob b‖ ≤ C ∧
+        ‖deriv (fun z => deriv (gwAmpFix prob) z / gwAmpFix prob z) b‖ ≤ C) := by
+  obtain ⟨Cv, hCv, hv_ne, hv_ld⟩ := virasoro_ampFix_logDeriv
+  obtain ⟨CB, hCB, hB⟩ := norm_logDeriv_R4cStrip_le
+  obtain ⟨CQ, hCQ, hQ⟩ := norm_deriv_L_Q_Refl_le prob
+  have hopen16 : IsOpen (bandUpper (1 / 16)) :=
+    isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+  have hopen8 : IsOpen (bandUpper (1 / 8)) :=
+    isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+  have hopen4 : IsOpen (bandUpper (1 / 4)) :=
+    isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+  set k : ℕ := 2 * (prob.w - 1) with hkdef
+  have hne20 : ∀ b : ℂ, |b.im - 1 / 2| ≤ 1 / 20 → gwAmpFix prob b ≠ 0 := fun b hb => by
+    unfold gwAmpFix
+    exact mul_ne_zero (mul_ne_zero (hv_ne b hb)
+      (inv_ne_zero (pow_ne_zero _ (R4cStrip_ne_zero (lt_of_le_of_lt hb (by norm_num))))))
+      (Complex.exp_ne_zero _)
+  have hld_eq : ∀ z : ℂ, z ∈ bandUpper (1 / 16) → FiveTerm.ampFix z ≠ 0 →
+      deriv (gwAmpFix prob) z / gwAmpFix prob z =
+        deriv FiveTerm.ampFix z / FiveTerm.ampFix z - (k : ℂ) * logDeriv R4cStrip z -
+          deriv (L_Q_Refl prob) z := by
+    intro z hz hzne
+    have hz8 : z ∈ bandUpper (1 / 8) := lt_trans (show |z.im - 1 / 2| < 1 / 16 from hz) (by norm_num)
+    have hz4 : z ∈ bandUpper (1 / 4) := lt_trans (show |z.im - 1 / 2| < 1 / 16 from hz) (by norm_num)
+    have h1 : DifferentiableAt ℂ FiveTerm.ampFix z :=
+      FiveTerm.differentiableOn_ampFix.differentiableAt (hopen8.mem_nhds hz8)
+    have h2 : DifferentiableAt ℂ R4cStrip z :=
+      differentiableOn_R4cStrip.differentiableAt (hopen4.mem_nhds hz4)
+    have hRne : R4cStrip z ≠ 0 := R4cStrip_ne_zero hz4
+    have h3 : DifferentiableAt ℂ (L_Q_Refl prob) z :=
+      (differentiableOn_L_Q_Refl prob).differentiableAt (hopen8.mem_nhds hz8)
+    have hd_pow : HasDerivAt (fun w => (R4cStrip w ^ k)⁻¹)
+        (-(k : ℂ) * deriv R4cStrip z / R4cStrip z * (R4cStrip z ^ k)⁻¹) z := by
+      have hp := h2.hasDerivAt.fun_pow k
+      have hi := hp.fun_inv (pow_ne_zero k hRne)
+      refine hi.congr_deriv ?_
+      cases k with
+      | zero => simp
+      | succ n =>
+        rw [Nat.add_sub_cancel, pow_succ]
+        have hn : R4cStrip z ^ n ≠ 0 := pow_ne_zero n hRne
+        field_simp [hRne, hn]
+        ring
+    have hd_exp : HasDerivAt (fun w => Complex.exp (-L_Q_Refl prob w))
+        (-deriv (L_Q_Refl prob) z * Complex.exp (-L_Q_Refl prob z)) z := by
+      simpa [mul_comm] using h3.hasDerivAt.neg.cexp
+    have hd_all := (h1.hasDerivAt.fun_mul hd_pow).fun_mul hd_exp
+    have heq_fn : gwAmpFix prob = fun w =>
+        FiveTerm.ampFix w * (R4cStrip w ^ k)⁻¹ * Complex.exp (-L_Q_Refl prob w) := rfl
+    rw [heq_fn, hd_all.deriv, logDeriv_apply]
+    have hpk : (R4cStrip z ^ k)⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero k hRne)
+    have hex : Complex.exp (-L_Q_Refl prob z) ≠ 0 := Complex.exp_ne_zero _
+    dsimp only
+    generalize FiveTerm.ampFix z = F1 at hzne ⊢
+    generalize (R4cStrip z ^ k)⁻¹ = Rk at hpk ⊢
+    generalize Complex.exp (-L_Q_Refl prob z) = Ex at hex ⊢
+    field_simp [hzne, hpk, hex, hRne]
+    ring
+  refine ⟨Cv + (k : ℝ) * CB + CQ, by positivity, hne20, fun b hb => ?_⟩
+  have hb16 : b ∈ bandUpper (1 / 16) := lt_of_le_of_lt hb (by norm_num)
+  have hb8 : b ∈ bandUpper (1 / 8) := lt_of_le_of_lt hb (by norm_num)
+  have hb4 : b ∈ bandUpper (1 / 4) := lt_of_le_of_lt hb (by norm_num)
+  have hvb := hv_ld b hb
+  have hBb := hB b hb16
+  have hQb := hQ b hb
+  constructor
+  · rw [hld_eq b hb16 (hv_ne b hb)]
+    have h1 : ‖logDeriv R4cStrip b‖ ≤ CB := by linarith [norm_nonneg (deriv (logDeriv R4cStrip) b)]
+    have h2 : ‖deriv (L_Q_Refl prob) b‖ ≤ CQ := by linarith [norm_nonneg (deriv (deriv (L_Q_Refl prob)) b)]
+    have ht1 := norm_sub_le (deriv FiveTerm.ampFix b / FiveTerm.ampFix b - (k : ℂ) * logDeriv R4cStrip b)
+      (deriv (L_Q_Refl prob) b)
+    have ht2 := norm_sub_le (deriv FiveTerm.ampFix b / FiveTerm.ampFix b) ((k : ℂ) * logDeriv R4cStrip b)
+    rw [norm_mul, Complex.norm_natCast] at ht2
+    have h3 : (k : ℝ) * ‖logDeriv R4cStrip b‖ ≤ (k : ℝ) * CB :=
+      mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg k)
+    linarith [hvb.1]
+  · have hcont_v : ContinuousAt FiveTerm.ampFix b :=
+      (FiveTerm.differentiableOn_ampFix.differentiableAt (hopen8.mem_nhds hb8)).continuousAt
+    have hev : (fun z => deriv (gwAmpFix prob) z / gwAmpFix prob z) =ᶠ[𝓝 b]
+        (fun z => deriv FiveTerm.ampFix z / FiveTerm.ampFix z - (k : ℂ) * logDeriv R4cStrip z -
+          deriv (L_Q_Refl prob) z) := by
+      filter_upwards [hopen16.mem_nhds hb16, hcont_v.eventually_ne (hv_ne b hb)] with z hz hzne
+      exact hld_eq z hz hzne
+    rw [hev.deriv_eq]
+    have hd_v : DifferentiableAt ℂ (fun z => deriv FiveTerm.ampFix z / FiveTerm.ampFix z) b :=
+      ((FiveTerm.differentiableOn_ampFix.deriv hopen8).differentiableAt (hopen8.mem_nhds hb8)).div
+        (FiveTerm.differentiableOn_ampFix.differentiableAt (hopen8.mem_nhds hb8)) (hv_ne b hb)
+    have hd_R : DifferentiableAt ℂ (logDeriv R4cStrip) b := by
+      have heq : logDeriv R4cStrip = fun w => deriv R4cStrip w / R4cStrip w :=
+        funext fun w => logDeriv_apply _ w
+      rw [heq]
+      exact ((differentiableOn_R4cStrip.deriv hopen4).differentiableAt (hopen4.mem_nhds hb4)).div
+        (differentiableOn_R4cStrip.differentiableAt (hopen4.mem_nhds hb4)) (R4cStrip_ne_zero hb4)
+    have hd_Q : DifferentiableAt ℂ (deriv (L_Q_Refl prob)) b :=
+      ((differentiableOn_L_Q_Refl prob).deriv hopen8).differentiableAt (hopen8.mem_nhds hb8)
+    have hd_sum := (hd_v.hasDerivAt.fun_sub (hd_R.hasDerivAt.const_mul (k : ℂ))).fun_sub hd_Q.hasDerivAt
+    rw [hd_sum.deriv]
+    have h1 : ‖deriv (logDeriv R4cStrip) b‖ ≤ CB := by linarith [norm_nonneg (logDeriv R4cStrip b)]
+    have h2 : ‖deriv (deriv (L_Q_Refl prob)) b‖ ≤ CQ := by linarith [norm_nonneg (deriv (L_Q_Refl prob) b)]
+    have ht1 := norm_sub_le (deriv (fun z => deriv FiveTerm.ampFix z / FiveTerm.ampFix z) b -
+      (k : ℂ) * deriv (logDeriv R4cStrip) b) (deriv (deriv (L_Q_Refl prob)) b)
+    have ht2 := norm_sub_le (deriv (fun z => deriv FiveTerm.ampFix z / FiveTerm.ampFix z) b)
+      ((k : ℂ) * deriv (logDeriv R4cStrip) b)
+    rw [norm_mul, Complex.norm_natCast] at ht2
+    have h3 : (k : ℝ) * ‖deriv (logDeriv R4cStrip) b‖ ≤ (k : ℝ) * CB :=
+      mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg k)
+    linarith [hvb.2]
+
+lemma gwAmpFix_bound (prob : FixedWeightProblem) :
+    ∃ Cf : ℝ, 0 < Cf ∧ ∀ b ∈ bandUpper (1 / 16),
+      ‖gwAmpFix prob b‖ ≤
+        Cf * (1 + |b.re|) ^ (-((prob.w - 1 : ℕ) : ℝ) - 1 / 2) * Real.exp (-(2 * π * |b.re|)) := by
+  obtain ⟨Cv, hCv, hv⟩ := FiveTerm.ampFix_bound
+  obtain ⟨c2, _, hc2, hR4⟩ := norm_R4cStrip_bounds
+  obtain ⟨MQ, hMQ, hQ⟩ := abs_re_L_Q_Refl_le prob
+  set p : ℕ := prob.w - 1 with hpdef
+  refine ⟨(Cv + 1) * (c2 ^ (2 * p))⁻¹ * Real.exp MQ, by positivity, fun b hb => ?_⟩
+  have h1 : ‖FiveTerm.ampFix b‖ ≤ (Cv + 1) * ((1 + |b.re|) ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π * |b.re|))) := by
+    have hpos : 0 ≤ (1 + |b.re|) ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π * |b.re|)) := by positivity
+    linarith [hv b hb]
+  have hR_ge : c2 * (1 + |b.re|) ^ (1 / 2 : ℝ) ≤ ‖R4cStrip b‖ := (hR4 b hb).1
+  have hxpos : 0 < 1 + |b.re| := by positivity
+  have hR_pow_ge : (c2 * (1 + |b.re|) ^ (1 / 2 : ℝ)) ^ (2 * p) ≤ ‖R4cStrip b‖ ^ (2 * p) :=
+    pow_le_pow_left₀ (by positivity) hR_ge (2 * p)
+  have hR_eq : (c2 * (1 + |b.re|) ^ (1 / 2 : ℝ)) ^ (2 * p) = c2 ^ (2 * p) * (1 + |b.re|) ^ p := by
+    rw [mul_pow, ← Real.rpow_natCast ((1 + |b.re|) ^ (1 / 2 : ℝ)) (2 * p),
+      ← Real.rpow_mul hxpos.le, show (1 / 2 : ℝ) * ((2 * p : ℕ) : ℝ) = (p : ℝ) by push_cast; ring,
+      Real.rpow_natCast]
+  rw [hR_eq] at hR_pow_ge
+  have h2 : ‖(R4cStrip b ^ (2 * p))⁻¹‖ ≤ (c2 ^ (2 * p))⁻¹ * (1 + |b.re|) ^ (-(p : ℝ)) := by
+    rw [norm_inv, norm_pow, Real.rpow_neg hxpos.le, Real.rpow_natCast, ← mul_inv]
+    exact inv_anti₀ (by positivity) hR_pow_ge
+  have h3 : ‖Complex.exp (-L_Q_Refl prob b)‖ ≤ Real.exp MQ := by
+    rw [Complex.norm_exp, Complex.neg_re]
+    exact Real.exp_le_exp.mpr (by linarith [(abs_le.mp (hQ b (le_of_lt hb))).1])
+  have hpow_comb : (1 + |b.re|) ^ (-(1 : ℝ) / 2) * (1 + |b.re|) ^ (-(p : ℝ)) =
+      (1 + |b.re|) ^ (-(p : ℝ) - 1 / 2) := by
+    rw [← Real.rpow_add hxpos]; congr 1; ring
+  unfold gwAmpFix
+  rw [norm_mul, norm_mul]
+  calc ‖FiveTerm.ampFix b‖ * ‖(R4cStrip b ^ (2 * p))⁻¹‖ * ‖Complex.exp (-L_Q_Refl prob b)‖
+      ≤ ((Cv + 1) * ((1 + |b.re|) ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π * |b.re|)))) *
+          ((c2 ^ (2 * p))⁻¹ * (1 + |b.re|) ^ (-(p : ℝ))) * Real.exp MQ := by
+        gcongr
+    _ = ((Cv + 1) * (c2 ^ (2 * p))⁻¹ * Real.exp MQ) *
+          ((1 + |b.re|) ^ (-(1 : ℝ) / 2) * (1 + |b.re|) ^ (-(p : ℝ))) * Real.exp (-(2 * π * |b.re|)) := by ring
+    _ = _ := by rw [hpow_comb]
+
+lemma gwAmpFix_edge_eq (prob : FixedWeightProblem) {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1)
+    (hG : (gwOuterStripDatum prob).Gout (starRingEnd ℂ (wPt y)) ≠ 0) :
+    gwAmpFix prob ((vOf y : ℂ) + Complex.I / 2) =
+      (1 + (starRingEnd ℂ (wPt y)) ^ 2) * (1 - starRingEnd ℂ (wPt y)) ^ (1 / 2 : ℂ) *
+        (starRingEnd ℂ (wPt y)) ^ (-3 : ℤ) / (gwOuterStripDatum prob).Gout (starRingEnd ℂ (wPt y)) := by
+  set b : ℂ := (vOf y : ℂ) + Complex.I / 2 with hbdef
+  set ζ : ℂ := starRingEnd ℂ (wPt y) with hζdef
+  have hzb : zetaD b = ζ := zetaD_edge_eq_conj_wPt hy
+  have hy2 : 0 < 1 + y ^ 2 := by positivity
+  have hζ_mem : ζ ∈ closure halfDisc \ singPts := by
+    have hcl := zetaD_edge_mem_closure (vOf y)
+    rw [show ((vOf y : ℝ) : ℂ) + Complex.I / 2 = b from rfl, hzb] at hcl
+    refine ⟨hcl.1, fun h => ?_⟩
+    simp only [singPts, mem_insert_iff, mem_singleton_iff] at h
+    rcases h with h | h | h
+    · exact hcl.2 (by simp [h])
+    · exact hcl.2 (by simp [h])
+    · have him := congrArg Complex.im h
+      simp only [hζdef, Complex.conj_im, Complex.one_im, im_wPt] at him
+      have hpos : 0 < 2 * y / (1 + y ^ 2) := div_pos (by linarith [hy.1]) hy2
+      linarith
+  let γ : ℝ → ℂ := fun t => (vOf y : ℂ) + ((1 / 2 - t : ℝ) : ℂ) * Complex.I
+  have hγ_tend : Tendsto γ (𝓝[>] (0 : ℝ)) (𝓝 b) := by
+    have hc : Continuous γ := by unfold γ; fun_prop
+    have h0 : γ 0 = b := by simp [γ, hbdef]; ring
+    simpa [h0] using (hc.continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
+  have hζ_tend : Tendsto (fun t => zetaD (γ t)) (𝓝[>] (0 : ℝ)) (𝓝 ζ) := by
+    have hb_strip : b ∈ imStrip := by simp [hbdef, imStrip]; norm_num
+    have hc : ContinuousAt zetaD b :=
+      (differentiableOn_zetaD_imStrip.differentiableAt (isOpen_imStrip.mem_nhds hb_strip)).continuousAt
+    rw [← hzb]
+    exact hc.tendsto.comp hγ_tend
+  have hζ_within : Tendsto (fun t => zetaD (γ t)) (𝓝[>] (0 : ℝ)) (𝓝[closure halfDisc \ singPts] ζ) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨hζ_tend, ?_⟩
+    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 8)] with t ht
+    have hhd := zetaD_mem_halfDisc (b := γ t) (by simp [γ]; linarith [ht.2]) (by simp [γ]; linarith [ht.1])
+    exact ⟨subset_closure hhd, not_mem_singPts_of_halfDisc hhd⟩
+  have hL_tend : Tendsto (fun t => (gwOuterStripDatum prob).Gout (zetaD (γ t))) (𝓝[>] (0 : ℝ))
+      (𝓝 ((gwOuterStripDatum prob).Gout ζ)) := by
+    have hO := goutWA_outerDatum_g1OutWA prob.w prob.hw (jetAmplitude_nullAmp prob)
+    exact (hO.cont ζ hζ_mem).tendsto.comp hζ_within
+  have hR_tend : Tendsto (fun t => Gout (zetaD (γ t)) * R4cStrip (γ t) ^ (2 * (prob.w - 1)) *
+      Complex.exp (L_Q_Refl prob (γ t))) (𝓝[>] (0 : ℝ))
+      (𝓝 (Gout ζ * R4cStrip b ^ (2 * (prob.w - 1)) * Complex.exp (L_Q_Refl prob b))) := by
+    have h1 : Tendsto (fun t => Gout (zetaD (γ t))) (𝓝[>] (0 : ℝ)) (𝓝 (Gout ζ)) :=
+      (gout_outerDatum_g1Out.cont ζ hζ_mem).tendsto.comp hζ_within
+    have hopen4 : IsOpen (bandUpper (1 / 4)) :=
+      isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+    have hopen8 : IsOpen (bandUpper (1 / 8)) :=
+      isOpen_lt (continuous_abs.comp (Complex.continuous_im.sub continuous_const)) continuous_const
+    have h2 : Tendsto (fun t => R4cStrip (γ t) ^ (2 * (prob.w - 1))) (𝓝[>] (0 : ℝ))
+        (𝓝 (R4cStrip b ^ (2 * (prob.w - 1)))) :=
+      (((differentiableOn_R4cStrip.differentiableAt (hopen4.mem_nhds (by
+        change |b.im - 1 / 2| < 1 / 4; simp [hbdef]))).continuousAt.tendsto).comp hγ_tend).pow _
+    have h3 : Tendsto (fun t => Complex.exp (L_Q_Refl prob (γ t))) (𝓝[>] (0 : ℝ))
+        (𝓝 (Complex.exp (L_Q_Refl prob b))) :=
+      Complex.continuous_exp.continuousAt.tendsto.comp
+        ((((differentiableOn_L_Q_Refl prob).differentiableAt (hopen8.mem_nhds (by
+          change |b.im - 1 / 2| < 1 / 8; simp [hbdef]))).continuousAt.tendsto).comp hγ_tend)
+    exact (h1.mul h2).mul h3
+  have hev : (fun t => (gwOuterStripDatum prob).Gout (zetaD (γ t))) =ᶠ[𝓝[>] (0 : ℝ)]
+      fun t => Gout (zetaD (γ t)) * R4cStrip (γ t) ^ (2 * (prob.w - 1)) * Complex.exp (L_Q_Refl prob (γ t)) := by
+    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 8)] with t ht
+    have hbim0 : 0 < (γ t).im := by simp [γ]; linarith [ht.2]
+    have hbim1 : (γ t).im < 1 / 2 := by simp [γ]; linarith [ht.1]
+    have hb4 : γ t ∈ bandUpper (1 / 4) := by
+      change |(γ t).im - 1 / 2| < 1 / 4; simp [γ]; rw [abs_of_pos ht.1]; linarith [ht.2]
+    have hhd := zetaD_mem_halfDisc hbim0 hbim1
+    change GoutWA prob.w (nullAmp prob) (zetaD (γ t)) = _
+    rw [goutWA_eq_gout_mul_halfDisc prob hhd, R4cStrip_eq_R4c hb4 hbim1, L_Q_Refl_eq_lower prob hbim1.le]
+  have hGeq : (gwOuterStripDatum prob).Gout ζ =
+      Gout ζ * R4cStrip b ^ (2 * (prob.w - 1)) * Complex.exp (L_Q_Refl prob b) :=
+    tendsto_nhds_unique (hL_tend.congr' hev) hR_tend
+  have hGv_ne : Gout ζ ≠ 0 := by
+    intro h0; rw [h0, zero_mul, zero_mul] at hGeq; exact hG hGeq
+  have hR4_ne : R4cStrip b ^ (2 * (prob.w - 1)) ≠ 0 :=
+    pow_ne_zero _ (R4cStrip_ne_zero (by change |b.im - 1 / 2| < 1 / 4; simp [hbdef]))
+  have hex_ne : Complex.exp (L_Q_Refl prob b) ≠ 0 := Complex.exp_ne_zero _
+  unfold gwAmpFix
+  change FiveTerm.ampFix b * (R4cStrip b ^ (2 * (prob.w - 1)))⁻¹ * Complex.exp (-L_Q_Refl prob b) = _
+  rw [hbdef, FiveTerm.ampFix_edge_eq hy hGv_ne, ← hbdef, ← hζdef, hGeq, Complex.exp_neg]
+  field_simp [hGv_ne, hR4_ne, hex_ne]
+
 /-- General-weight `UpperDatum` for any `prob : FixedWeightProblem`, extending `gwOuterTipDatum prob`
-with positivity/tip-boundedness of `WslitWA`, `gwCsubUp prob`, and the stripped envelope `gwEeExt prob`
-(`ctu:B0`, `ctu:Csub`, `ctu:strip`, `ctu:tip-window`). -/
+with positivity/tip-boundedness of `WslitWA`, `gwCsubUp prob`, the stripped envelope `gwEeExt prob`,
+and the smooth factor `gwAmpFix prob` (`ctu:B0`, `ctu:Csub`, `ctu:strip`, `ctu:smooth-env`,
+`ctu:tip-window`). -/
 noncomputable def gwUpperDatum (prob : FixedWeightProblem) : UpperDatum where
   toOuterTipDatum := gwOuterTipDatum prob
   hWslit_pos := fun _ hy => gw_Wslit_pos prob hy
@@ -704,6 +1077,13 @@ noncomputable def gwUpperDatum (prob : FixedWeightProblem) : UpperDatum where
   hEeExt_neg := fun hδ0 hδ4 => gwEeExt_neg prob hδ0 hδ4
   hEeExt_real := fun hδ0 hδ4 => gwEeExt_real_pos prob hδ0 hδ4
   hEeExt_strip_le := gw_EeExt_strip_le prob
+  ampFix := gwAmpFix prob
+  hEeExt_factor := fun {_} hδ0 hδ1 {_} hb hlt => gwEeExt_factor prob hδ0 hδ1 hb hlt
+  hampFix_diff := differentiableOn_gwAmpFix prob
+  hampFix_logDeriv := gwAmpFix_logDeriv prob
+  hampFix_bound := gwAmpFix_bound prob
+  hampFix_edge_eq := fun _ hy hG => gwAmpFix_edge_eq prob hy hG
+  hgout_coupling := fun _ hy => goutWA_coupling prob.w (jetAmplitude_nullAmp prob) hy
 
 lemma gwUpperDatum_prob (prob : FixedWeightProblem) :
     (gwUpperDatum prob).prob = prob := rfl
