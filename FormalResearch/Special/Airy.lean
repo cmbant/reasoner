@@ -109,6 +109,7 @@ public import FormalResearch.Special.AiryCftSignEquality
 public import FormalResearch.Special.AiryCftSignEqualityDiv
 public import FormalResearch.Special.AiryCftSignEqualityGrowth
 public import FormalResearch.Special.AiryCftSignEqualityMain
+public import FormalResearch.Special.AiryCftLemHp
 public import FormalResearch.Special.AiryChebyshevApprox
 public import FormalResearch.Special.AiryRankDecayTail
 public import FormalResearch.Special.AiryRankDecayKernel

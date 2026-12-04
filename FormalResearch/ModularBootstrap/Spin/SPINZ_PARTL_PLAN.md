@@ -2,6 +2,8 @@
 
 agy plan 2026-12-04, revised after an independent review (Codex gpt-6.2-sol); section 5 gives the corrections and the current package order, and wins over sections 1-4 where they differ.
 
+**Done:** L1a (`Spin/SpinZSlitRow`, `Spin/SpinZSlitL1`: `spinZ_eqL19`, `spinZ_eqF29`); Lemma H$'$ at `s = 0` (`Special/AiryCftLemHp`: `airy_lemHp`, `airy_lemHp_class`, composing with `airy_sign_uncertainty`). **In progress:** L2 (`eq:L20`-`L21`, `eq:L16`, `eq:L17`, full-class `mu_ref` pairing).
+
 Target: prove `SpinZSlackL8` (`Integrality/Lattice/LatReserve.lean`), discharging `SpinZLowerBound`, `isl:main` (`SpinZAssembly`, `SpinZWider`), `isl:finite`(a) (`SpinZFinite`), and Theorem INT-6 (`int5_lat_reserve`, `int6_int_spin`, `int6_int_spin_tendsto`), taking only the existing named inputs `SpinZEnclosures` and `SpinZAuxEnclosure` (`Spin/SpinZEnclosures.lean`; only `aux_d0`, `aux_plus` are needed on $\Omega_0^{\mathbb Z}$). No other named inputs are required: every standard tool (Montel, $\mathbb H$ Poisson–Jensen, Airy quadrature and sign uncertainty) is already on `master` or proved cleanly below.
 
 ---

@@ -149,7 +149,7 @@ Paper path (`spinnotes:L8` = `eq:L38`; `spinnotes:L4` the `(log n)^{2/3}` versio
   (needed for 1.2/1.4) follows from this and is the first usable consequence.
 * `spinnotes:L5` (adjoint shift ratio, band negativity, gap mass `eq:L27`, `eq:L28`), `L6` (box localisation
   `|j| <= C a^{2/3}(log a)^{1/3}`), `L7` (critical-slit multiplier and Airy potential `eq:L34`): **NEW (L)**.
-* `spinnotes:L8` (`eq:L38`): Airy transfer.  Recalled Airy inputs: `ap:thmQ`(4), `lam:thmB` are **EX**; `ap:lemHp` (Lemma H') is **not** formalised (only the converse `airyQ_hardy_hyp`; package in `SPINZ_PARTL_PLAN.md`)
+* `spinnotes:L8` (`eq:L38`): Airy transfer.  Recalled Airy inputs: `ap:thmQ`(4), `lam:thmB` are **EX**; `ap:lemHp` (Lemma H') is **EX** at `s = 0` (`Special/AiryCftLemHp.airy_lemHp_class`)
   (`airy_sign_equality_iff`; at `u_1 = a_1` the equality `g = -C Ai^2/(u - a_1)`).  Remaining **NEW (M)**: the entire limit of the
   summed original rows and the unfolded Hardy bound => `u_1 <= a_1 + o(1)`.
 * `spinnotes:L8a` rigidity at the sharp cutoff (tapered sum `-> G_Ai/(2 A_*)`, `G_Ai = -Ai^2/(u - a_1)`, `|j| = o(a^{2/3})`, TV limits
