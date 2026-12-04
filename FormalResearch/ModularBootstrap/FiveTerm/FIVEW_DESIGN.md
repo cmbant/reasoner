@@ -302,6 +302,17 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     MidFinal; needs B2 complete). Prove `midCoreOf D (h7 : E7Of D) : MidCoreOf D` (E4 is `e4Of D`, unconditional) from
     `far_cell`/`near_cell` over `D`. `Mid0Stmt`/`mid0_stmt` (MidNearCell) generalise together with `mid0Of D`'s extra
     conjunct. Then `a4_regionI_ofParts D h7 (midCoreOf D h7) : A4ConclOf D`.
+    **Status (lane a4b1, 2026-12-04): not started; B2 is complete, so the prefix stops here.** Inventory of `mid_core`'s
+    inputs: already datum-form on master: `etauRegOf_of_E1Of D (e1Of D)`, `kappa_sigmaHatOf_xsplit`-type (`kappa_sigmaHat_xsplitOf`),
+    `mid0Of D`, `e8cellMidOf D`, `E7Of D`, `e4Of D`, `chi1Of_spec`, `sigmaHatOf_strictMonoOn`. `mid_geo_all` has no
+    hypothesis, so `midCoreOf` uses it unchanged. Still to write, in order: (1) `E8cellMidNearOf D` (`UpperA4MidNear`,
+    the `e8cellMidNear` proof, about 300 lines; its datum prerequisites on master are `wtip_re_nonneg_cellOf`, `mid_pt_allOf`,
+    `etaOf_nonneg`, `site_data3Of`, `e1Of`, `chiShOf_jet`, `McOf_pos_quantile`, and `near_weightOf` (done). Not on master, to
+    write first: `etaSharpOf_sinh` (from `etaSharp_sinh`), `etaSharpOf_nonneg`, `eta_nonneg'Of`); the Virasoro `e8cellMidNear` is then a transfer
+    through `wtipOf_virasoro_eventually` as `e8cellMid` is. (2) `Mid0StmtOf D` and `mid0_stmtOf D`. (3) `far_cell` and
+    `near_cell` over `D` (about 1,200 lines together; the datum forms of `chi1`, `xsplit`, `sigmaHat`, `hhatProf`, `uProf`,
+    `E4Body`, `E7Body`, `ETauBody`, `E8cellMid`, `E8cellMidNear` are on master except the last, from (1)). (4) `midCoreOf D`
+    (the `mid_core` body of MidFinal over `D`) and `a4_regionIOf D h7 := a4_regionI_ofParts D h7 (midCoreOf D h7)`.
   - **B3b, top** (Final, `UpperFinalA4`). It exports `a4NOf D (h7 : E7Of D) : A4ConclNOf D` (with `T` only if a proof
     needs it) and `gw_a4`. Re-derive Virasoro `a4N` in the `c12_regionII_vir` style (`UpperA1Final` 35-66), which needs
     the `chiSh`/`chiTilde ≥ ξ_*` side conditions.
