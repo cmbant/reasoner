@@ -27,6 +27,19 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 open OuterStrip UpperDesign UpperE1 FormalResearch.Special FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.Upper.Ramped
 
+/-- The positive part of `q_sub` over `D : UpperDatum` (without `D.CsubUp`, `e^{-A}`). -/
+noncomputable def gAmpOf (D : OuterStrip.UpperDatum) (P : CutoffParams) (c a : ℝ) : ℝ :=
+  c ^ (-(1 / 3) : ℝ) * (2 ^ (2 / 3 : ℝ) * (kappaComb * airySite a)) ^ (1 / 2 : ℝ) *
+    phiFOf D (delta P c) (chiTildeOf D.toOuterTipDatum P c a)
+
+/-- The exponent `A^{(D)}(a)`. -/
+noncomputable def ampAvOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (c a : ℝ) : ℝ :=
+  2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf D P c a)) * (kappaComb * airySite a)
+
+/-- `e^{-A^{(D)}(a)}`. -/
+noncomputable def eAmpOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (c a : ℝ) : ℝ :=
+  Real.exp (-ampAvOf D P c a)
+
 /-- The positive part of `q_sub` (without `C^up_sub`, `e^{-A}`). -/
 noncomputable def gAmp (P : CutoffParams) (c a : ℝ) : ℝ :=
   c ^ (-(1 / 3) : ℝ) * (2 ^ (2 / 3 : ℝ) * (kappaComb * airySite a)) ^ (1 / 2 : ℝ) * phiF (delta P c) (chiTilde P c a)
@@ -38,11 +51,27 @@ noncomputable def ampAv (P : CutoffParams) (c a : ℝ) : ℝ :=
 /-- `e^{-A(a)}`. -/
 noncomputable def eAmp (P : CutoffParams) (c a : ℝ) : ℝ := Real.exp (-ampAv P c a)
 
-/-- **Upper size of the taper.** -/
-theorem chi_upper (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) : ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) → chiTilde P c a - xiStar ≤ K * epsA c a := by
-  obtain ⟨C, hC, c1t, hc1t, ht⟩ := taper_zeroth P (by linarith [kTip_pos])
-  obtain ⟨K0, hK0, c1x, hc1x, hsz⟩ := chiSh_sizes P
+lemma gAmpOf_virasoro_fun (P : CutoffParams) {c : ℝ} (hc : 0 < c) :
+    gAmpOf virasoroUpperDatum P c = gAmp P c := by
+  funext a; unfold gAmpOf gAmp
+  change c ^ (-(1 / 3) : ℝ) * (2 ^ (2 / 3 : ℝ) * (kappaComb * airySite a)) ^ (1 / 2 : ℝ) *
+      phiF (delta P c) (chiTildeOf virasoroOuterTipDatum P c a) = _
+  rw [UpperE6.chiTildeOf_virasoro_fun P hc]
+
+lemma ampAvOf_virasoro_fun (P : CutoffParams) {c : ℝ} (hc : 0 < c) :
+    ampAvOf virasoroOuterTipDatum P c = ampAv P c := by
+  funext a; unfold ampAvOf ampAv; rw [UpperE6.chiTildeOf_virasoro_fun P hc]
+
+lemma eAmpOf_virasoro_fun (P : CutoffParams) {c : ℝ} (hc : 0 < c) :
+    eAmpOf virasoroOuterTipDatum P c = eAmp P c := by
+  funext a; unfold eAmpOf eAmp; rw [ampAvOf_virasoro_fun P hc]
+
+/-- **Upper size of the taper over `D : OuterTipDatum`.** -/
+theorem chi_upperOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) :
+    ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) → chiTildeOf D P c a - xiStar ≤ K * epsA c a := by
+  obtain ⟨C, hC, c1t, hc1t, ht⟩ := taperOf_zeroth D P (by linarith [kTip_pos])
+  obtain ⟨K0, hK0, c1x, hc1x, hsz⟩ := chiShOf_sizes D.toOuterStripDatum P
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   refine ⟨5 / 2 + 2 * C, max (max c1t c1x) (2 / P.ν0), by positivity,
@@ -65,7 +94,7 @@ theorem chi_upper (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) : ∃ K c1 : �
       have ha2 : a ^ (-(2 / 3) : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos ha (by norm_num)
       have := mul_le_mul hc1 ha2 (Real.rpow_nonneg (by linarith) _) zero_le_one
       linarith only [this, hp1]
-    have h2 : |chiTilde P c a - chiSh P c a| ≤ 2 * C * epsA c a := by
+    have h2 : |chiTildeOf D P c a - chiShOf D.toOuterStripDatum P c a| ≤ 2 * C * epsA c a := by
       refine h1.trans ?_
       rw [hep]
       have := mul_le_mul_of_nonneg_left (add_le_add hr1 hr2) (mul_nonneg hC.le hlam0.le)
@@ -73,22 +102,31 @@ theorem chi_upper (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) : ∃ K c1 : �
     have h3 := (abs_le.mp h2).2
     unfold epsA at hup h3 ⊢
     nlinarith only [h3, hup]
-  · have hca : chiTilde P c a = chiSh P c a := by
-      unfold chiTilde; rw [if_neg h]
+  · have hca : chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := by
+      unfold chiTildeOf; rw [if_neg h]
     rw [hca]
     have hep0 : 0 ≤ epsA c a := by rw [hep]; positivity
     have := mul_nonneg hC.le hep0
     nlinarith only [hup, this, hep0]
 
-/-- **The real-index size of `q_sub`.** -/
-theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ Q0 B3 c1 : ℝ, 0 < Q0 ∧ 0 < B3 ∧ 1 ≤ c1 ∧
+/-- **Upper size of the taper.** -/
+theorem chi_upper (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) : ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) → chiTilde P c a - xiStar ≤ K * epsA c a := by
+  obtain ⟨K, c1, hK, hc1, hc⟩ := chi_upperOf virasoroOuterTipDatum P hν
+  refine ⟨K, c1, hK, hc1, fun c hcc a ha haN => ?_⟩
+  have hfun := UpperE6.chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  simpa only [hfun] using hc c hcc a ha haN
+
+/-- **The real-index size of `q_sub` over `D : UpperDatum`.** -/
+theorem gAmpOf_bounds (D : OuterStrip.UpperDatum) :
+    ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ Q0 B3 c1 : ℝ, 0 < Q0 ∧ 0 < B3 ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) →
-      0 < gAmp P c a ∧ gAmp P c a ≤ Q0 * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) * Rdel (delta P c) (chiTilde P c a) ∧
-      B3 * (P.Kδ * Real.log c) * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) ≤ ampAv P c a ∧ 0 ≤ ampAv P c a ∧
+      0 < gAmpOf D P c a ∧ gAmpOf D P c a ≤ Q0 * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) * Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c a) ∧
+      B3 * (P.Kδ * Real.log c) * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) ≤ ampAvOf D.toOuterTipDatum P c a ∧ 0 ≤ ampAvOf D.toOuterTipDatum P c a ∧
       c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ) ≤ (3 * P.ν0) ^ (2 / 3 : ℝ) ∧
-      chiTilde P c a - xiStar < 1 := by
-  obtain ⟨rW, δ₀, Cσ, Cs, hrW, hrW1, hδ₀, hCσ, hCs, hwin⟩ := window_const
-  obtain ⟨a0, ha0, hcomb⟩ := comb_lower
+      chiTildeOf D.toOuterTipDatum P c a - xiStar < 1 := by
+  obtain ⟨rW, δ₀, Cσ, Cs, hrW, hrW1, hδ₀, hCσ, hCs, hwin⟩ := window_constOf D
+  obtain ⟨a0, ha0, hcomb⟩ := comb_lowerOf D
   obtain ⟨cs, hcs, hsl⟩ := airySite_lower
   have hk := kTip_pos
   have hκ : 0 < kappaComb := kappaComb_pos
@@ -114,10 +152,10 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
     rw [← Real.rpow_mul (by positivity)] at h2
     norm_num at h2
     linarith only [h2]
-  obtain ⟨c1w, hc1w, hw⟩ := chiTilde_window P hν16
-  obtain ⟨c1m, hc1m, hm⟩ := chiTilde_mono P (by linarith)
-  obtain ⟨Kl, c1l, hKl, hc1l, hlow⟩ := chiTilde_eps_lower P (by linarith)
-  obtain ⟨Ku, c1u, hKu, hc1u, hup⟩ := chi_upper P hν16
+  obtain ⟨c1w, hc1w, hw⟩ := chiTildeOf_window D.toOuterTipDatum P hν16
+  obtain ⟨c1m, hc1m, hm⟩ := chiTildeOf_mono D.toOuterTipDatum P (by linarith)
+  obtain ⟨Kl, c1l, hKl, hc1l, hlow⟩ := chiTildeOf_eps_lower D.toOuterTipDatum P (by linarith)
+  obtain ⟨Ku, c1u, hKu, hc1u, hup⟩ := chi_upperOf D.toOuterTipDatum P hν16
   obtain ⟨cL, hcL, hL⟩ := lam_mul_large (4 * P.Kδ ^ 2 * (Kl * (C1c + √2) / π))
   set c5 : ℝ := π / (Kl * (C1c + √2)) with hc5
   have hc50 : 0 < c5 := by positivity
@@ -134,13 +172,12 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
   have hc0 : 0 < c := by linarith
   have ha0' : 0 < a := by linarith
   obtain ⟨hmono, hxi'⟩ := hm c hcm
-  have hxi : xiStar < chiTilde P c a := hxi' a ha
-  have hxW : chiTilde P c a - xiStar ≤ rW / 2 := (hw c hcw a ha haN).trans hνr
-  set x := chiTilde P c a with hxdef
+  have hxi : xiStar < chiTildeOf D.toOuterTipDatum P c a := hxi' a ha
+  have hxW : chiTildeOf D.toOuterTipDatum P c a - xiStar ≤ rW / 2 := (hw c hcw a ha haN).trans hνr
+  set x := chiTildeOf D.toOuterTipDatum P c a with hxdef
   have hr1 : x - xiStar ≤ 1 := by linarith only [hxW, hrW1, hrW]
   obtain ⟨hσ, -, hy12⟩ := hwin x hxi (by linarith only [hxW, hrW])
   have hlam0 : 0 < lam c := by unfold lam lambdaComb; positivity
-  -- δ
   have hδ0 := delta_pos P hc1'
   have hδle := delta_le P hc1'.le
   set δ := delta P c with hδdef
@@ -151,7 +188,6 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
     rw [div_lt_iff₀ hδ₀] at h1
     have h2 : 2 * P.Kδ / √c < δ₀ := by rw [div_lt_iff₀ hsc]; linarith only [h1]
     linarith only [hδle, h2]
-  -- sizes of x - ξ
   have hep : epsA c a = lam c * a ^ (2 / 3 : ℝ) := rfl
   have hp1 : 1 ≤ a ^ (2 / 3 : ℝ) := Real.one_le_rpow ha (by norm_num)
   have hac : a ≤ kTip / 4 * c := by
@@ -169,7 +205,6 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
   have hzc2 : c ^ (-(2 / 3) : ℝ) = zc ^ 2 := rpow_neg_third_sq hc0.le
   have hlam : lam c = kTip ^ (-(2 / 3) : ℝ) * zc ^ 2 := by rw [lam_eq hc0, hzc2]
   have hg2 : c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ) = (zc * zk) ^ 2 := by rw [hzc2, hzk2]; ring
-  -- y against the site
   have hy_up : y ^ 2 ≤ (B2 * (zc * zk)) ^ 2 := by
     have h1 := yOfX_sq_le' hxi hr1
     rw [← hCy] at h1
@@ -182,7 +217,6 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
     nlinarith only [h1, h2]
   have hy_B : y ≤ B2 * (zc * zk) :=
     (pow_le_pow_iff_left₀ hy0.le (by positivity) (by norm_num : (2 : ℕ) ≠ 0)).mp hy_up
-  -- δ ≤ y
   have hδy : δ ≤ y := by
     have h1 := yOfX_sq_ge hxi hr1
     have h2 : c5 * lam c ≤ y ^ 2 := by
@@ -206,18 +240,17 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
     exact hδle.trans ((pow_le_pow_iff_left₀ (by positivity) hy0.le (by norm_num : (2 : ℕ) ≠ 0)).mp h8)
   obtain ⟨hR0, -, -⟩ := Rdel_facts hxi hδ0 hδ4
   set R := Rdel δ x with hRdef
-  have hcb : a0 / y ≤ combAmp δ x * R := hcomb δ x hδ0 hxi hδy hy12
-  have hD0 : 0 < combAmp δ x := by
+  have hcb : a0 / y ≤ combAmpOf D.toOuterStripDatum δ x * R := hcomb δ x hδ0 hxi hδy hy12
+  have hD0 : 0 < combAmpOf D.toOuterStripDatum δ x := by
     have h1 : 0 < a0 / y := by positivity
     exact pos_of_mul_pos_left (lt_of_lt_of_le h1 hcb) hR0.le
-  have hphi : phiF δ x = 1 / combAmp δ x := rfl
-  have hphi0 : 0 < phiF δ x := by rw [hphi]; positivity
-  have hphi_le : phiF δ x ≤ y * R / a0 := by
+  have hphi : phiFOf D δ x = 1 / combAmpOf D.toOuterStripDatum δ x := rfl
+  have hphi0 : 0 < phiFOf D δ x := by rw [hphi]; positivity
+  have hphi_le : phiFOf D δ x ≤ y * R / a0 := by
     rw [hphi, div_le_iff₀ hD0]
     rw [div_le_iff₀ hy0] at hcb
     rw [div_mul_eq_mul_div, le_div_iff₀ ha0]
     nlinarith only [hcb, hy0]
-  -- Airy site
   have hs34 : 3 / 4 ≤ airySite a := airySite_ge ha
   obtain ⟨hAi, -⟩ := airySite_close ha
   have hΦ : airySitePhi a ≤ a ^ (2 / 3 : ℝ) := by
@@ -228,7 +261,6 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
     have h2 : airySite a - airySitePhi a ≤ 50000 * a ^ (-(4 / 3) : ℝ) := (le_abs_self _).trans hAi
     nlinarith only [h2, hr43, hΦ, hp1]
   have hsl' := hsl a ha
-  -- square root of the site
   have h2p : 1 ≤ (2 : ℝ) ^ (2 / 3 : ℝ) := Real.one_le_rpow (by norm_num) (by norm_num)
   have h2q : (2 : ℝ) ^ (2 / 3 : ℝ) ≤ 2 := by
     calc (2 : ℝ) ^ (2 / 3 : ℝ) ≤ 2 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
@@ -242,23 +274,21 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
     exact (Real.sqrt_le_left (by positivity)).mpr h1
   have hsq0 : 0 < (2 ^ (2 / 3 : ℝ) * (kappaComb * airySite a)) ^ (1 / 2 : ℝ) :=
     Real.rpow_pos_of_pos (by positivity) _
-  have hg0 : 0 < gAmp P c a := by
-    unfold gAmp; rw [← hzc]; positivity
-  have hgle : gAmp P c a ≤ B1 * B2 / a0 * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) * R := by
-    unfold gAmp
+  have hg0 : 0 < gAmpOf D P c a := by
+    unfold gAmpOf; rw [← hzc]; positivity
+  have hgle : gAmpOf D P c a ≤ B1 * B2 / a0 * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) * R := by
+    unfold gAmpOf
     rw [← hzc, hg2]
     have h1 : zc * (2 ^ (2 / 3 : ℝ) * (kappaComb * airySite a)) ^ (1 / 2 : ℝ) ≤ zc * (B1 * zk) :=
       mul_le_mul_of_nonneg_left hsq hzc0.le
-    have h2 : zc * (2 ^ (2 / 3 : ℝ) * (kappaComb * airySite a)) ^ (1 / 2 : ℝ) * phiF δ x ≤
+    have h2 : zc * (2 ^ (2 / 3 : ℝ) * (kappaComb * airySite a)) ^ (1 / 2 : ℝ) * phiFOf D δ x ≤
         zc * (B1 * zk) * (y * R / a0) :=
       mul_le_mul h1 hphi_le hphi0.le (by positivity)
     refine h2.trans ?_
-    have h3 : y * R / a0 ≤ B2 * (zc * zk) * R / a0 := by
-      gcongr
+    have h3 : y * R / a0 ≤ B2 * (zc * zk) * R / a0 := by gcongr
     calc zc * (B1 * zk) * (y * R / a0) ≤ zc * (B1 * zk) * (B2 * (zc * zk) * R / a0) :=
           mul_le_mul_of_nonneg_left h3 (by positivity)
       _ = _ := by ring
-  -- the exponent
   have hcδ : c ^ (1 / 3 : ℝ) * δ = P.Kδ * Real.log c * c ^ (-(2 / 3) : ℝ) := by
     have : c ^ (1 / 3 : ℝ) * c ^ (-1 : ℝ) = c ^ (-(2 / 3) : ℝ) := by
       rw [← Real.rpow_add hc0]; norm_num
@@ -277,11 +307,12 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
     calc c ^ (1 / 3 : ℝ) * δ / Cσ = c ^ (1 / 3 : ℝ) * (δ / Cσ) := by ring
       _ ≤ _ := this
   have hτ0 : 0 < tauReg P c (aOfX x) := lt_of_lt_of_le (by positivity) hτl
-  have hAlo : kappaComb * cs / Cσ * (P.Kδ * Real.log c) * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) ≤ ampAv P c a := by
+  have hAlo : kappaComb * cs / Cσ * (P.Kδ * Real.log c) * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) ≤
+      ampAvOf D.toOuterTipDatum P c a := by
     have e1 : kappaComb * cs / Cσ * (P.Kδ * Real.log c) * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) =
         (P.Kδ * Real.log c * c ^ (-(2 / 3) : ℝ) / Cσ) * (kappaComb * (cs * a ^ (2 / 3 : ℝ))) := by ring
     rw [e1]
-    unfold ampAv
+    unfold ampAvOf
     have h2 : kappaComb * (cs * a ^ (2 / 3 : ℝ)) ≤ kappaComb * airySite a :=
       mul_le_mul_of_nonneg_left hsl' hκ.le
     have h3 : (P.Kδ * Real.log c * c ^ (-(2 / 3) : ℝ) / Cσ) * (kappaComb * (cs * a ^ (2 / 3 : ℝ))) ≤
@@ -291,7 +322,7 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
       have : 0 ≤ tauReg P c (aOfX x) * (kappaComb * airySite a) := by positivity
       nlinarith only [h2p, this]
     linarith only [h3, h4]
-  have hA0 : 0 ≤ ampAv P c a := by unfold ampAv; positivity
+  have hA0 : 0 ≤ ampAvOf D.toOuterTipDatum P c a := by unfold ampAvOf; positivity
   have hgν : c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ) ≤ (3 * P.ν0) ^ (2 / 3 : ℝ) := by
     have hNle : (Nsplit P c : ℝ) ≤ P.ν0 * c := Nat.floor_le (by positivity)
     have h1 := lam_rpow_le hc0 (by positivity : 0 < 3 * P.ν0) ha0'.le (by nlinarith only [haN, hNle, hc0])
@@ -303,6 +334,28 @@ theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤
     rw [e] at h1
     nlinarith only [h1, hkp]
   exact ⟨hg0, hgle, hAlo, hA0, hgν, by linarith only [hxW, hrW1, hrW]⟩
+
+/-- **The real-index size of `q_sub`.** -/
+theorem gAmp_bounds : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ Q0 B3 c1 : ℝ, 0 < Q0 ∧ 0 < B3 ∧ 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) →
+      0 < gAmp P c a ∧ gAmp P c a ≤ Q0 * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) * Rdel (delta P c) (chiTilde P c a) ∧
+      B3 * (P.Kδ * Real.log c) * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) ≤ ampAv P c a ∧ 0 ≤ ampAv P c a ∧
+      c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ) ≤ (3 * P.ν0) ^ (2 / 3 : ℝ) ∧
+      chiTilde P c a - xiStar < 1 := by
+  obtain ⟨νs, hνs, h⟩ := gAmpOf_bounds virasoroUpperDatum
+  refine ⟨νs, hνs, fun P hν => ?_⟩
+  obtain ⟨Q0, B3, c1, hQ0, hB3, hc1, hc⟩ := h P hν
+  refine ⟨Q0, B3, c1, hQ0, hB3, hc1, fun c hcc a ha haN => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have h1 := hc c hcc a ha haN
+  rw [gAmpOf_virasoro_fun P hc0] at h1
+  change 0 < gAmp P c a ∧
+      gAmp P c a ≤ Q0 * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) * Rdel (delta P c) (chiTildeOf virasoroOuterTipDatum P c a) ∧
+      B3 * (P.Kδ * Real.log c) * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) ≤ ampAvOf virasoroOuterTipDatum P c a ∧
+      0 ≤ ampAvOf virasoroOuterTipDatum P c a ∧
+      c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ) ≤ (3 * P.ν0) ^ (2 / 3 : ℝ) ∧
+      chiTildeOf virasoroOuterTipDatum P c a - xiStar < 1 at h1
+  simpa only [UpperE6.chiTildeOf_virasoro_fun P hc0, ampAvOf_virasoro_fun P hc0] using h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.chi_upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

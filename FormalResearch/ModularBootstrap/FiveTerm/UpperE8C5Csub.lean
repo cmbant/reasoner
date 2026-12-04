@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubRegOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Reg
 
 /-!
@@ -21,33 +22,39 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 
 open UpperDesign
 
-/-- **Jets of `C^up_sub` on the open tip window.** -/
-theorem csub_jets : ∃ r0 Cb : ℝ, 0 < r0 ∧ 0 ≤ Cb ∧ ∀ x : ℝ, xiStar < x → x < xiStar + r0 →
-    HasDerivAt CsubUp (deriv CsubUp x) x ∧ HasDerivAt (deriv CsubUp) (deriv (deriv CsubUp) x) x ∧
-      |CsubUp x| ≤ Cb ∧ |deriv CsubUp x| ≤ Cb ∧ |deriv (deriv CsubUp) x| ≤ Cb := by
-  obtain ⟨r0, C, hr0, hC, hcd, hb⟩ := ecsubReg
+/-- **Jets of `D.CsubUp` on the open tip window.** -/
+theorem csub_jetsOf (D : OuterStrip.UpperDatum) : ∃ r0 Cb : ℝ, 0 < r0 ∧ 0 ≤ Cb ∧ ∀ x : ℝ, xiStar < x → x < xiStar + r0 →
+    HasDerivAt D.CsubUp (deriv D.CsubUp x) x ∧ HasDerivAt (deriv D.CsubUp) (deriv (deriv D.CsubUp) x) x ∧
+      |D.CsubUp x| ≤ Cb ∧ |deriv D.CsubUp x| ≤ Cb ∧ |deriv (deriv D.CsubUp) x| ≤ Cb := by
+  obtain ⟨r0, C, hr0, hC, hcd, hb⟩ := ecsubRegOf D
   refine ⟨r0, C, hr0, hC.le, fun x hx1 hx2 => ?_⟩
   have hxI : x ∈ Icc (xiStar - r0) (xiStar + r0) := ⟨by linarith, hx2.le⟩
   have hnhds : Icc (xiStar - r0) (xiStar + r0) ∈ nhds x := Icc_mem_nhds (by linarith) hx2
-  have hcat : ContDiffAt ℝ 2 CsubUp x := (hcd x hxI).contDiffAt hnhds
+  have hcat : ContDiffAt ℝ 2 D.CsubUp x := (hcd x hxI).contDiffAt hnhds
   have hopen : IsOpen (Ioo (xiStar - r0) (xiStar + r0)) := isOpen_Ioo
   have hxo : x ∈ Ioo (xiStar - r0) (xiStar + r0) := ⟨by linarith, hx2⟩
-  have hcdO : ContDiffOn ℝ 2 CsubUp (Ioo (xiStar - r0) (xiStar + r0)) :=
+  have hcdO : ContDiffOn ℝ 2 D.CsubUp (Ioo (xiStar - r0) (xiStar + r0)) :=
     (hcd.mono Ioo_subset_Icc_self)
-  have hd1 : ContDiffOn ℝ 1 (deriv CsubUp) (Ioo (xiStar - r0) (xiStar + r0)) :=
+  have hd1 : ContDiffOn ℝ 1 (deriv D.CsubUp) (Ioo (xiStar - r0) (xiStar + r0)) :=
     hcdO.deriv_of_isOpen hopen (by norm_num)
-  have hdiff1 : DifferentiableAt ℝ CsubUp x := hcat.differentiableAt (by norm_num)
-  have hdiff2 : DifferentiableAt ℝ (deriv CsubUp) x :=
+  have hdiff1 : DifferentiableAt ℝ D.CsubUp x := hcat.differentiableAt (by norm_num)
+  have hdiff2 : DifferentiableAt ℝ (deriv D.CsubUp) x :=
     (hd1.differentiableOn one_ne_zero).differentiableAt (hopen.mem_nhds hxo)
   obtain ⟨hb0, hb1, hb2⟩ := hb x hxI
-  have e1 : derivWithin CsubUp (Icc (xiStar - r0) (xiStar + r0)) x = deriv CsubUp x :=
+  have e1 : derivWithin D.CsubUp (Icc (xiStar - r0) (xiStar + r0)) x = deriv D.CsubUp x :=
     derivWithin_of_mem_nhds hnhds
-  have e2 : iteratedDerivWithin 2 CsubUp (Icc (xiStar - r0) (xiStar + r0)) x = deriv (deriv CsubUp) x := by
+  have e2 : iteratedDerivWithin 2 D.CsubUp (Icc (xiStar - r0) (xiStar + r0)) x = deriv (deriv D.CsubUp) x := by
     rw [iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Icc (by linarith)) hcat hxI]
     simp [iteratedDeriv_succ]
   rw [e1] at hb1
   rw [e2] at hb2
   exact ⟨hdiff1.hasDerivAt, hdiff2.hasDerivAt, hb0, hb1, hb2⟩
+
+/-- **Jets of `C^up_sub` on the open tip window.** -/
+theorem csub_jets : ∃ r0 Cb : ℝ, 0 < r0 ∧ 0 ≤ Cb ∧ ∀ x : ℝ, xiStar < x → x < xiStar + r0 →
+    HasDerivAt CsubUp (deriv CsubUp x) x ∧ HasDerivAt (deriv CsubUp) (deriv (deriv CsubUp) x) x ∧
+      |CsubUp x| ≤ Cb ∧ |deriv CsubUp x| ≤ Cb ∧ |deriv (deriv CsubUp) x| ≤ Cb :=
+  csub_jetsOf OuterStrip.virasoroUpperDatum
 
 /-- **Pointwise Leibniz bounds for `q = C(x(a)) H(a)`.** -/
 lemma signed_bounds {a Cb Cx Z Z1 Z2 Cs D1 D2 x1 x2 H H1 H2 : ℝ} (ha : 1 ≤ a) (hCb : 0 ≤ Cb) (hCx : 0 ≤ Cx)

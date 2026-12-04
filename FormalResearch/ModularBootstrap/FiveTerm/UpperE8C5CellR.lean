@@ -20,6 +20,34 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Special
 
+theorem pi0_factorOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c : ℝ) {n : ℕ} (hn : 2 ≤ n)
+    (hnN : n ≤ 2 * Nsplit P.toCutoffParams c) {K : ℝ} (hK : 0 ≤ K) (hN : 1 ≤ Nsplit P.toCutoffParams c)
+    (hdisp : ∀ k : ℕ, 2 ≤ k →
+      |airyZero k - uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ K * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hS : 5 * K * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * Nsplit P.toCutoffParams c)) +
+      40 * K ^ 2 ≤ 1) :
+    ∃ R : ℝ, Pi0Of D P c n = ((airyZero n - uSiteOf D.toOuterTipDatum P.toCutoffParams c n) ^ 2 + epsUOf D P c n ^ 2) *
+        ((∏ k ∈ (Icc 2 (2 * Nsplit P.toCutoffParams c)).erase n,
+          (1 + epsUOf D P c k ^ 2 / (airyZero n - airyZero k) ^ 2)) * (1 + R)) /
+        (airyZero 1 - airyZero n) ∧
+      |R| ≤ 2 * (5 * K * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
+        (5 + Real.log (2 * Nsplit P.toCutoffParams c)) + 40 * K ^ 2) := by
+  have hL : ∀ k : ℕ, 2 * Nsplit P.toCutoffParams c < k → epsUOf D P c k = 0 := fun k hk => by
+    have h : ¬ (2 ≤ k ∧ k ≤ 2 * Nsplit P.toCutoffParams c) := by omega
+    simp only [epsUOf, h, ite_false]
+  obtain ⟨hsum, hle⟩ := defect_sum_le (u := uSiteOf D.toOuterTipDatum P.toCutoffParams c) hK hN hn hnN
+    (fun k _ hk => by simp only [uSiteOf, hk, ite_true])
+    (fun k hk => hdisp k (by omega))
+  obtain ⟨R, hR, hR'⟩ := pi0_splitOf D P c hn hL hsum hle
+  refine ⟨R, hR, hR'.trans ?_⟩
+  set S : ℝ := 5 * K * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
+    (5 + Real.log (2 * Nsplit P.toCutoffParams c)) + 40 * K ^ 2 with hSdef
+  have hS0 : 0 ≤ S := le_trans (tsum_nonneg fun k => defectTerm_nonneg _ _ _) hle
+  have h := Real.abs_exp_sub_one_le (x := S) (by rw [abs_of_nonneg hS0]; exact hS)
+  rw [abs_of_nonneg hS0] at h
+  have := le_abs_self (Real.exp S - 1)
+  linarith only [h, this]
+
 theorem pi0_factor (P : UpperParams) (c : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ 2 * Nsplit P.toCutoffParams c)
     {D : ℝ} (hD : 0 ≤ D) (hN : 1 ≤ Nsplit P.toCutoffParams c)
     (hdisp : ∀ k : ℕ, 2 ≤ k →

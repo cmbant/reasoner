@@ -1812,6 +1812,10 @@ noncomputable def gwUpperDatum (prob : FixedWeightProblem) : UpperDatum where
       ← hEq a ha2 _ (hw.trans_le (min_le_right _ _)),
       ← hEq a ha2 _ (hw'.trans_le (min_le_right _ _))]
   hCsubUp_eq := fun _ => rfl
+  hWslit_eq := fun y _ => by
+    change WslitWA prob.w (nullAmp prob) y = _
+    unfold WslitWA nullAmp
+    simp only [show ∀ x : ℝ, -(4 * π * x) = -4 * π * x by intro x; ring]
 
 lemma gwUpperDatum_prob (prob : FixedWeightProblem) :
     (gwUpperDatum prob).prob = prob := rfl

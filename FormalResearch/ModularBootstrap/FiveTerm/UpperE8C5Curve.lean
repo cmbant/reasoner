@@ -19,7 +19,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 
-open UpperDesign OuterStrip
+open UpperDesign OuterStrip UpperE1 UpperE6
 
 /-- **Composition of a `WOn` function of `s` with `s = r/u`.** -/
 lemma wOn_comp_inv {A B r Cf Cx C0 : ℝ} (hr : 0 < r) (hB : 0 < B) {f : ℝ → ℝ} (hf : WOn B f Cf) (hCx : 0 ≤ Cx)
@@ -108,6 +108,23 @@ lemma wOn_comp_inv {A B r Cf Cx C0 : ℝ} (hr : 0 < r) (hB : 0 < B) {f : ℝ →
           apply div_le_div_of_nonneg_right _ (by positivity)
           nlinarith only [hK2, hx0]
 
+/-- **The taper curve over `D : OuterTipDatum`.** -/
+theorem chiTildeOf_comp (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ (A B r Cf : ℝ) (f : ℝ → ℝ), 0 < r → 0 < B → WOn B f Cf →
+      (∀ a : ℝ, 1 ≤ a → a ≤ A → r / B ≤ chiTildeOf D P c a - xiStar ∧ chiTildeOf D P c a - xiStar ≤ r) →
+      WOn A (fun a => f (r / (chiTildeOf D P c a - xiStar))) (Cf * K + Cf * K ^ 2 + Cf * K) := by
+  obtain ⟨Cx, c1a, hCx, hc1a, hlog⟩ := UpperE6.tilde_log_derivOf D P hν
+  obtain ⟨C0, c1b, hc1b, hsc⟩ := UpperE6.chiTildeOf_scaleHyp D P hν
+  refine ⟨Cx + C0 * Cx + 2 * Cx ^ 2, max c1a c1b, ?_, le_trans hc1a (le_max_left _ _), fun c hc A B r Cf f hr hB hf hrange => ?_⟩
+  · have : 0 ≤ C0 := (hsc (max c1a c1b) (le_max_right _ _)).c0
+    positivity
+  have hs := hsc c (le_trans (le_max_right _ _) hc)
+  have hl := hlog c (le_trans (le_max_left _ _) hc)
+  exact wOn_comp_inv (u := fun a => chiTildeOf D P c a - xiStar) hr hB hf hCx hs.c0
+    (fun a ha => (hs.d0 a ha).sub_const _) hs.d1 (fun a ha => sub_pos.2 (hl a ha).1)
+    (fun a ha => (hs.pos a ha).le) (fun a ha => (hl a ha).2) hs.b2 hrange
+
 /-- **The taper curve.**  For `ν_0 ≤ k_tip/10` there are `K ≥ 0`, `c₁` (depending on `P` only) such that for `c ≥ c₁`, every `r > 0`,
 `B > 0` and every `f` that is `WOn B` with constant `C_f`, the function `a ↦ f (r/(χ̃_a - ξ_*))` is `WOn A` with constant
 `C_f K + C_f K² + C_f K` as soon as `r/B ≤ χ̃_a - ξ_* ≤ r` on `[1, A]` (the range condition `1 ≤ s ≤ B`). -/
@@ -115,16 +132,11 @@ theorem chiTilde_comp (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ K c1 
     ∀ (A B r Cf : ℝ) (f : ℝ → ℝ), 0 < r → 0 < B → WOn B f Cf →
       (∀ a : ℝ, 1 ≤ a → a ≤ A → r / B ≤ chiTilde P c a - xiStar ∧ chiTilde P c a - xiStar ≤ r) →
       WOn A (fun a => f (r / (chiTilde P c a - xiStar))) (Cf * K + Cf * K ^ 2 + Cf * K) := by
-  obtain ⟨Cx, c1a, hCx, hc1a, hlog⟩ := UpperE6.tilde_log_deriv P hν
-  obtain ⟨C0, c1b, hc1b, hsc⟩ := UpperE6.chiTilde_scaleHyp P hν
-  refine ⟨Cx + C0 * Cx + 2 * Cx ^ 2, max c1a c1b, ?_, le_trans hc1a (le_max_left _ _), fun c hc A B r Cf f hr hB hf hrange => ?_⟩
-  · have : 0 ≤ C0 := (hsc (max c1a c1b) (le_max_right _ _)).c0
-    positivity
-  have hs := hsc c (le_trans (le_max_right _ _) hc)
-  have hl := hlog c (le_trans (le_max_left _ _) hc)
-  exact wOn_comp_inv (u := fun a => chiTilde P c a - xiStar) hr hB hf hCx hs.c0
-    (fun a ha => (hs.d0 a ha).sub_const _) hs.d1 (fun a ha => sub_pos.2 (hl a ha).1)
-    (fun a ha => (hs.pos a ha).le) (fun a ha => (hl a ha).2) hs.b2 hrange
+  obtain ⟨K, c1, hK, hc1, hc⟩ := chiTildeOf_comp virasoroOuterTipDatum P hν
+  refine ⟨K, c1, hK, hc1, fun c hcc A B r Cf f hr hB hf hrange => ?_⟩
+  have hfun := chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  have h1 := hc c hcc A B r Cf f hr hB hf (by intro a ha haA; rw [hfun]; exact hrange a ha haA)
+  simpa only [hfun] using h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.wOn_comp_inv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

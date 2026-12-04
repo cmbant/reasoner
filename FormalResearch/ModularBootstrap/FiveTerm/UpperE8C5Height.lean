@@ -114,27 +114,28 @@ lemma perturb_prod {A KU C0 D : ℝ} {U P0 T qs q1 q2 : ℝ → ℝ} (hU : WOn A
       nlinarith only [this, hKU, hD, mul_le_mul_of_nonneg_left this hD'])
   exact ⟨_, _, hres⟩
 
-/-- **The mid-band height is a `WeightOn` function.** -/
-theorem midH_wOn : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+/-- **The mid-band height over `D : UpperDatum` is a `WeightOn` function.** -/
+theorem midHOf_wOn (D : OuterStrip.UpperDatum) :
+    ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ CI : ℝ, 0 < CI → ∃ W : ℝ → ℝ, WOn (3 * (Nsplit P c : ℝ)) W K ∧
       ∀ k : ℕ, 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P c : ℝ) →
-        W k = Upsilon c (chiTilde P c (k : ℝ)) k *
-          (Rdel (delta P c) (chiTilde P c (k : ℝ)) *
-              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c (k : ℝ))) * |airyZero k|))) -
-            qSub P c (chiTilde P c (k : ℝ)) +
-            CI * Rdel (delta P c) (chiTilde P c (k : ℝ)) *
-              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c (k : ℝ))) * |airyZero k|))) *
+        W k = Upsilon c (chiTildeOf D.toOuterTipDatum P c (k : ℝ)) k *
+          (Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf D.toOuterTipDatum P c (k : ℝ))) * |airyZero k|))) -
+            qSubOf D P c (chiTildeOf D.toOuterTipDatum P c (k : ℝ)) +
+            CI * Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf D.toOuterTipDatum P c (k : ℝ))) * |airyZero k|))) *
               ((k : ℝ) ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
                 lam c * (k : ℝ) ^ (-(1 / 3) : ℝ) + c ^ (-1 : ℝ) * Real.log c) +
-            CI * (c ^ (-(2 / 3) : ℝ) * tauReg P c (aOfX (chiTilde P c (k : ℝ))) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
+            CI * (c ^ (-(2 / 3) : ℝ) * tauReg P c (aOfX (chiTildeOf D.toOuterTipDatum P c (k : ℝ))) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
               c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) + c ^ (-(5 / 3) : ℝ) * (k : ℝ) ^ (2 / 3 : ℝ) +
               c ^ (-2 : ℝ) * (k : ℝ))) := by
-  obtain ⟨a0, ha0, νu, hνu, hU⟩ := upsilon_wOn
-  obtain ⟨νr, hνr, hR⟩ := rdelA_wOn
-  obtain ⟨νθ, hνθ, hθ⟩ := thetaA_wOn
+  obtain ⟨a0, ha0, νu, hνu, hU⟩ := upsilonOf_wOn D.toOuterTipDatum
+  obtain ⟨νr, hνr, hR⟩ := rdelAOf_wOn D.toOuterTipDatum
+  obtain ⟨νθ, hνθ, hθ⟩ := thetaAOf_wOn D.toOuterTipDatum
   obtain ⟨K1, hK1, hS1⟩ := s1_wOn
-  obtain ⟨ν2, hν2, hS2⟩ := s2_wOn
-  obtain ⟨νq, hνq, hq⟩ := qsub_reg
+  obtain ⟨ν2, hν2, hS2⟩ := s2Of_wOn D.toOuterTipDatum
+  obtain ⟨νq, hνq, hq⟩ := qsub_regOf D
   have hk := kTip_pos
   refine ⟨a0, ha0, min (min (min νu νr) (min νθ ν2)) (min νq (kTip / 16)),
     lt_min (lt_min (lt_min hνu hνr) (lt_min hνθ hν2)) (lt_min hνq (by positivity)), fun P hν => ?_⟩
@@ -149,14 +150,14 @@ theorem midH_wOn : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P :
   obtain ⟨KR, c1r, hKR, hc1r, hRc⟩ := hR P h2
   obtain ⟨Kθ, c1θ, hKθ, hc1θ, hθc⟩ := hθ P h3
   obtain ⟨K2, c1s, hK2, hc1s, hS2c⟩ := hS2 P h4
-  obtain ⟨D, c1q, hD, hc1q, hqc⟩ := hq P h5
-  obtain ⟨c1m, hc1m, hqeq⟩ := qs_eq_qSub P h6
+  obtain ⟨Kq, c1q, hD, hc1q, hqc⟩ := hq P h5
+  obtain ⟨c1m, hc1m, hqeq⟩ := qs_eq_qSubOf D P h6
   set KT : ℝ := KR + Kθ + 2 * KR * Kθ with hKT
   set Kp : ℝ := KT + max 0 K1 + 2 * KT * max 0 K1 with hKp
   set C0 : ℝ := max Kp K2 with hC0
   have hKT0 : 0 ≤ KT := by positivity
   have hKp0 : 0 ≤ Kp := by have := le_max_left 0 K1; positivity
-  refine ⟨2 * ((KU + C0 + 2 * KU * C0) + (KU / 2 + 2 * KU * D + D)),
+  refine ⟨2 * ((KU + C0 + 2 * KU * C0) + (KU / 2 + 2 * KU * Kq + Kq)),
     max (max (max (max c1u c1r) (max c1θ c1s)) (max c1q c1m)) 2, by have := le_max_left Kp K2; positivity,
     le_trans (by norm_num) (le_max_right _ _), fun c hc CI hCI => ?_⟩
   simp only [max_le_iff] at hc
@@ -174,17 +175,21 @@ theorem midH_wOn : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P :
   obtain ⟨q1, q2, hqd⟩ := hqc c hcq
   have hS1p : ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) → 0 < S1v c a := fun a ha haA =>
     (hS1 (3 * (Nsplit P c : ℝ)) c hc1).pos ha haA
-  have hS2p : ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) → 0 < S2v P c a := fun a ha haA => (hS2c c hcs).pos ha haA
-  have hfin := perturb_prod (T := fun a => Rdel (delta P c) (chiTilde P c a) * thAmp P c a) (qs := qsAmp P c)
+  have hS2p : ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) → 0 < S2vOf D.toOuterTipDatum P c a := fun a ha haA =>
+    (hS2c c hcs).pos ha haA
+  have hfin := perturb_prod (T := fun a => Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c a) *
+      thAmpOf D.toOuterTipDatum P c a) (qs := qsAmpOf D P c)
     (q1 := q1) (q2 := q2) hUw hP0 hD (fun a ha haA => by
       have hRp := hRw.pos ha haA
       have hθp := hθw.pos ha haA
-      have hRθ : 0 < Rdel (delta P c) (chiTilde P c a) * thAmp P c a := mul_pos hRp hθp
+      have hRθ : 0 < Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c a) * thAmpOf D.toOuterTipDatum P c a :=
+        mul_pos hRp hθp
       refine ⟨hRθ.le, ?_⟩
       have a1 := hS1p a ha haA
       have a2 := hS2p a ha haA
-      show Rdel (delta P c) (chiTilde P c a) * thAmp P c a ≤
-        Rdel (delta P c) (chiTilde P c a) * thAmp P c a * (1 + CI * S1v c a) + CI * S2v P c a
+      show Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c a) * thAmpOf D.toOuterTipDatum P c a ≤
+        Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c a) * thAmpOf D.toOuterTipDatum P c a * (1 + CI * S1v c a) +
+          CI * S2vOf D.toOuterTipDatum P c a
       nlinarith only [mul_pos hRθ (mul_pos hCI a1), mul_pos hCI a2])
     (fun a ha haA => (hqd a ha haA).1) (fun a ha haA => (hqd a ha haA).2.1)
     (fun a ha haA => (hqd a ha haA).2.2.1) (fun a ha haA => (hqd a ha haA).2.2.2.1)
@@ -197,12 +202,76 @@ theorem midH_wOn : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P :
   have hkNn : k ≤ Nsplit P c := by exact_mod_cast hkN
   have hqe := hqeq c hcm k hk2n hkNn
   have habs := abs_airyZero_eq k (by omega)
-  show U k * (Rdel (delta P c) (chiTilde P c (k : ℝ)) * (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) *
-        tauReg P c (aOfX (chiTilde P c (k : ℝ))) * (kappaComb * airySite (k : ℝ))))) * (1 + CI * S1v c (k : ℝ)) +
-      CI * S2v P c (k : ℝ)) + -(U k * qsAmp P c (k : ℝ)) = _
+  show U k * (Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c (k : ℝ)) * (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) *
+        tauReg P c (aOfX (chiTildeOf D.toOuterTipDatum P c (k : ℝ))) * (kappaComb * airySite (k : ℝ))))) *
+        (1 + CI * S1v c (k : ℝ)) +
+      CI * S2vOf D.toOuterTipDatum P c (k : ℝ)) + -(U k * qsAmpOf D P c (k : ℝ)) = _
   rw [hUk', hqe, habs]
-  unfold S1v S2v
+  unfold S1v S2vOf
   ring
+
+/-- **The mid-band height at the integer sites is `coshm1Of D`**. -/
+theorem midHOf_coshm1 (D : OuterStrip.UpperDatum) :
+    ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ P : UpperParams, P.toCutoffParams = P0 → ∃ W : ℝ → ℝ, WOn (3 * (Nsplit P0 c : ℝ)) W K ∧
+      ∀ k : ℕ, P.n0 < k → 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P0 c : ℝ) → W k = coshm1Of D P c k := by
+  obtain ⟨a0, ha0, νs, hνs, h⟩ := midHOf_wOn D
+  refine ⟨a0, ha0, νs, hνs, fun P0 hν => ?_⟩
+  obtain ⟨K, c1, hK, hc1, hc⟩ := h P0 hν
+  refine ⟨K, c1, hK, hc1, fun c hcc P hP => ?_⟩
+  obtain ⟨W, hW, hWk⟩ := hc c hcc P.CI (by linarith [P.one_le_CI])
+  subst hP
+  refine ⟨W, hW, fun k hk hk2 hkN => ?_⟩
+  rw [hWk k hk2 hkN, coshm1Of_mid_eq D P c k (by omega) (by exact_mod_cast hkN)]
+
+/-- **The mid-band height is a `WeightOn` function.** -/
+theorem midH_wOn : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ CI : ℝ, 0 < CI → ∃ W : ℝ → ℝ, WOn (3 * (Nsplit P c : ℝ)) W K ∧
+      ∀ k : ℕ, 2 * a0 ≤ (k : ℝ) → (k : ℝ) ≤ (Nsplit P c : ℝ) →
+        W k = Upsilon c (chiTilde P c (k : ℝ)) k *
+          (Rdel (delta P c) (chiTilde P c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c (k : ℝ))) * |airyZero k|))) -
+            qSub P c (chiTilde P c (k : ℝ)) +
+            CI * Rdel (delta P c) (chiTilde P c (k : ℝ)) *
+              (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c (k : ℝ))) * |airyZero k|))) *
+              ((k : ℝ) ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
+                lam c * (k : ℝ) ^ (-(1 / 3) : ℝ) + c ^ (-1 : ℝ) * Real.log c) +
+            CI * (c ^ (-(2 / 3) : ℝ) * tauReg P c (aOfX (chiTilde P c (k : ℝ))) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
+              c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) + c ^ (-(5 / 3) : ℝ) * (k : ℝ) ^ (2 / 3 : ℝ) +
+              c ^ (-2 : ℝ) * (k : ℝ))) := by
+  obtain ⟨a0, ha0, νs, hνs, h⟩ := midHOf_wOn virasoroUpperDatum
+  refine ⟨a0, ha0, min νs (kTip / 10), lt_min hνs (by have := kTip_pos; positivity), fun P hν => ?_⟩
+  obtain ⟨K, c1, hK, hc1, hc⟩ := h P (hν.trans (min_le_left _ _))
+  obtain ⟨c1m, hc1m, hm⟩ := UpperE1.mid_point P (hν.trans (min_le_right _ _))
+  refine ⟨K, max c1 c1m, hK, le_trans hc1 (le_max_left _ _), fun c hcc CI hCI => ?_⟩
+  obtain ⟨W, hW, hWk⟩ := hc c ((le_max_left _ _).trans hcc) CI hCI
+  have hc0 : 0 < c := by linarith [hc1, (le_max_left c1 c1m).trans hcc]
+  have hfun := UpperE6.chiTildeOf_virasoro_fun P hc0
+  refine ⟨W, hW, fun k hk2 hkN => ?_⟩
+  have h1 := hWk k hk2 hkN
+  have hxi : xiStar < chiTilde P c (k : ℝ) :=
+    (hm c ((le_max_right _ _).trans hcc) k (by exact_mod_cast (by linarith only [ha0, hk2] : (2 : ℝ) ≤ k))
+      (by exact_mod_cast hkN)).1
+  have hqeq : qSubOf virasoroUpperDatum P c (chiTilde P c (k : ℝ)) = qSub P c (chiTilde P c (k : ℝ)) := by
+    unfold qSubOf qSub
+    change CsubUp (chiTilde P c (k : ℝ)) * c ^ (-(1 / 3) : ℝ) *
+        (2 ^ (2 / 3 : ℝ) * kappaComb * sigmaHatOf virasoroOuterTipDatum P c (chiTilde P c (k : ℝ))) ^ (1 / 2 : ℝ) *
+        Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c (k : ℝ))) * kappaComb *
+          sigmaHatOf virasoroOuterTipDatum P c (chiTilde P c (k : ℝ)))) /
+      combAmp (delta P c) (chiTilde P c (k : ℝ)) = _
+    rw [sigmaHatOf_virasoro P c hxi.le]; rfl
+  change W (k : ℝ) = Upsilon c (chiTildeOf virasoroOuterTipDatum P c (k : ℝ)) k *
+      (Rdel (delta P c) (chiTildeOf virasoroOuterTipDatum P c (k : ℝ)) *
+          (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf virasoroOuterTipDatum P c (k : ℝ))) * |airyZero k|))) -
+        qSubOf virasoroUpperDatum P c (chiTildeOf virasoroOuterTipDatum P c (k : ℝ)) +
+        CI * Rdel (delta P c) (chiTildeOf virasoroOuterTipDatum P c (k : ℝ)) *
+          (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf virasoroOuterTipDatum P c (k : ℝ))) * |airyZero k|))) *
+          ((k : ℝ) ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
+            lam c * (k : ℝ) ^ (-(1 / 3) : ℝ) + c ^ (-1 : ℝ) * Real.log c) +
+        CI * (c ^ (-(2 / 3) : ℝ) * tauReg P c (aOfX (chiTildeOf virasoroOuterTipDatum P c (k : ℝ))) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
+          c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) + c ^ (-(5 / 3) : ℝ) * (k : ℝ) ^ (2 / 3 : ℝ) +
+          c ^ (-2 : ℝ) * (k : ℝ))) at h1
+  rwa [hfun, hqeq] at h1
 
 /-- **The mid-band height at the integer sites is `coshm1`** (the constant `K` and the threshold `c_1` do not depend on the buffers
 `C_I`, `n_0`). -/

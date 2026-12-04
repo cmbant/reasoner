@@ -165,48 +165,58 @@ theorem epsTip_le : ∃ KA : ℝ, 0 < KA ∧ ∀ c : ℝ, 0 < c → ∀ x : ℝ,
     _ ≤ KA0 * lam c * (Cc / (π * (x - xiStar))) := by gcongr
     _ = KA0 * Cc / π * lam c / (x - xiStar) := by field_simp
 
-/-- **The exponent of `Υ` is bounded.**  For `1 ≤ a ≤ k_tip c/4` with `χ̃_a - ξ_* ≤ 1`: `ε_tip(χ̃_a)` and `|a_1| λ/(κ τ(χ̃_a))` are `≤ M`. -/
-theorem expo_bound (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ M c1 : ℝ, 0 ≤ M ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ a : ℝ, 1 ≤ a → a ≤ kTip / 4 * c → chiTilde P c a - xiStar ≤ 1 →
-      epsTip c (chiTilde P c a) ≤ M ∧ |airyZero 1| * lam c / (kappaComb * langerTau (chiTilde P c a)) ≤ M := by
-  obtain ⟨K, c1, hK, hc1, hlow⟩ := chiTilde_eps_lower P hν
+/-- **The exponent of `Υ` is bounded over `D : OuterTipDatum`.** -/
+theorem expo_boundOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ M c1 : ℝ, 0 ≤ M ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 1 ≤ a → a ≤ kTip / 4 * c → chiTildeOf D P c a - xiStar ≤ 1 →
+      epsTip c (chiTildeOf D P c a) ≤ M ∧ |airyZero 1| * lam c / (kappaComb * langerTau (chiTildeOf D P c a)) ≤ M := by
+  obtain ⟨K, c1, hK, hc1, hlow⟩ := chiTildeOf_eps_lower D P hν
   obtain ⟨KA, hKA, hε⟩ := epsTip_le
-  obtain ⟨c1m, hc1m, hm⟩ := chiTilde_mono P hν
+  obtain ⟨c1m, hc1m, hm⟩ := chiTildeOf_mono D P hν
   have hκ := kappaComb_pos
   have ha1 : 0 < |airyZero 1| := abs_pos.2 (airyZero_neg 1).ne
   refine ⟨KA * K + 5 * |airyZero 1| / (4 * kappaComb) * K, max c1 c1m, by positivity, le_trans hc1 (le_max_left _ _),
     fun c hc a ha hac hx1 => ?_⟩
   have hc0 : 0 < c := by linarith [hc1, (le_max_left c1 c1m).trans hc]
   have hxi := (hm c (le_trans (le_max_right _ _) hc)).2 a ha
-  have hρ : 0 < chiTilde P c a - xiStar := sub_pos.2 hxi
+  have hρ : 0 < chiTildeOf D P c a - xiStar := sub_pos.2 hxi
   have hlam : 0 < lam c := by unfold lam lambdaComb; have := kTip_pos; positivity
   have hl := hlow c (le_trans (le_max_left _ _) hc) a ha hac
-  have hl1 : lam c ≤ K * (chiTilde P c a - xiStar) := by
+  have hl1 : lam c ≤ K * (chiTildeOf D P c a - xiStar) := by
     have : lam c ≤ epsA c a := by
       unfold epsA
       have : (1 : ℝ) ≤ a ^ (2 / 3 : ℝ) := Real.one_le_rpow ha (by norm_num)
       nlinarith only [this, hlam]
     linarith only [this, hl]
-  have hr : lam c / (chiTilde P c a - xiStar) ≤ K := by rw [div_le_iff₀ hρ]; exact hl1
+  have hr : lam c / (chiTildeOf D P c a - xiStar) ≤ K := by rw [div_le_iff₀ hρ]; exact hl1
   constructor
   · have := hε c hc0 _ hxi hx1
-    calc epsTip c (chiTilde P c a) ≤ KA * lam c / (chiTilde P c a - xiStar) := this
-      _ = KA * (lam c / (chiTilde P c a - xiStar)) := by ring
+    calc epsTip c (chiTildeOf D P c a) ≤ KA * lam c / (chiTildeOf D P c a - xiStar) := this
+      _ = KA * (lam c / (chiTildeOf D P c a - xiStar)) := by ring
       _ ≤ KA * K := by gcongr
       _ ≤ _ := by
           have : 0 ≤ 5 * |airyZero 1| / (4 * kappaComb) * K := by positivity
           linarith
   · have ht := langerTau_ge_lin hxi.le
-    have htp : 0 < langerTau (chiTilde P c a) := lt_of_lt_of_le (by positivity) ht
-    calc |airyZero 1| * lam c / (kappaComb * langerTau (chiTilde P c a))
-        ≤ |airyZero 1| * lam c / (kappaComb * (4 / 5 * (chiTilde P c a - xiStar))) := by
+    have htp : 0 < langerTau (chiTildeOf D P c a) := lt_of_lt_of_le (by positivity) ht
+    calc |airyZero 1| * lam c / (kappaComb * langerTau (chiTildeOf D P c a))
+        ≤ |airyZero 1| * lam c / (kappaComb * (4 / 5 * (chiTildeOf D P c a - xiStar))) := by
           apply div_le_div_of_nonneg_left (by positivity) (by positivity)
           exact mul_le_mul_of_nonneg_left ht hκ.le
-      _ = 5 * |airyZero 1| / (4 * kappaComb) * (lam c / (chiTilde P c a - xiStar)) := by field_simp
+      _ = 5 * |airyZero 1| / (4 * kappaComb) * (lam c / (chiTildeOf D P c a - xiStar)) := by field_simp
       _ ≤ 5 * |airyZero 1| / (4 * kappaComb) * K := by gcongr
       _ ≤ _ := by
           have : 0 ≤ KA * K := by positivity
           linarith
+
+/-- **The exponent of `Υ` is bounded.**  For `1 ≤ a ≤ k_tip c/4` with `χ̃_a - ξ_* ≤ 1`: `ε_tip(χ̃_a)` and `|a_1| λ/(κ τ(χ̃_a))` are `≤ M`. -/
+theorem expo_bound (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ M c1 : ℝ, 0 ≤ M ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 1 ≤ a → a ≤ kTip / 4 * c → chiTilde P c a - xiStar ≤ 1 →
+      epsTip c (chiTilde P c a) ≤ M ∧ |airyZero 1| * lam c / (kappaComb * langerTau (chiTilde P c a)) ≤ M := by
+  obtain ⟨M, c1, hM, hc1, hc⟩ := expo_boundOf OuterStrip.virasoroOuterTipDatum P hν
+  refine ⟨M, c1, hM, hc1, fun c hcc a ha hac hx1 => ?_⟩
+  have hfun := UpperE6.chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  simpa only [hfun] using hc c hcc a ha hac (by rw [hfun]; exact hx1)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.chiTilde_eps_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

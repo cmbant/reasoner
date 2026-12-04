@@ -86,9 +86,9 @@ lemma d_le_Ninv (P0 : CutoffParams) {D : ℝ} (hD : 0 < D) :
   rw [e1, e2]
   nlinarith only [mul_le_mul_of_nonneg_right h3 hcm]
 
-/-- **`E8 (iv)`**: the good Airy radius and the finite-disc quadrature. -/
-theorem e8cl6 : UniformEstBuf E8Cl6 := by
-  obtain ⟨r0, hr0, hS⟩ := site_data
+/-- **`E8 (iv)` over `D : UpperDatum`**: the good Airy radius and the finite-disc quadrature. -/
+theorem e8cl6Of (D : OuterStrip.UpperDatum) : UniformEstBuf (E8Cl6Of D) := by
+  obtain ⟨r0, hr0, hS⟩ := site_dataOf D
   refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
   obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
   refine ⟨R, hR, fun P0 hP0 => ?_⟩
@@ -99,8 +99,8 @@ theorem e8cl6 : UniformEstBuf E8Cl6 := by
   set Kl : ℝ := P0.ν0 ^ (2 / 3 : ℝ) * (kTip ^ (2 / 3 : ℝ))⁻¹ with hKl
   have hKl0 : 0 ≤ Kl := by positivity
   obtain ⟨K, hK0, hKm⟩ := circle_main Cs Cs Kl
-  refine ⟨max 3 (30 * √π * K), le_trans (by norm_num) (le_max_left _ _), fun P hPP hRok => ⟨0, le_rfl, fun D hD => ?_⟩⟩
-  obtain ⟨c0', hP1c⟩ := hP P hPP hRok D hD
+  refine ⟨max 3 (30 * √π * K), le_trans (by norm_num) (le_max_left _ _), fun P hPP hRok => ⟨0, le_rfl, fun Dv hD => ?_⟩⟩
+  obtain ⟨c0', hP1c⟩ := hP P hPP hRok Dv hD
   obtain ⟨cl, hcl1, hcl⟩ := lam_le_of_large (ε := 1) one_pos
   subst hPP
   obtain ⟨c1, hc11, hc1d⟩ := d_le_Ninv P.toCutoffParams hD
@@ -120,11 +120,12 @@ theorem e8cl6 : UniformEstBuf E8Cl6 := by
   have hlam1 : lam c ≤ 1 := hcl c hcl'
   have hlamN := lam_le_Kl P.toCutoffParams hc0 (by omega)
   have hd' := hc1d c hcc1 d hd (by omega)
-  obtain ⟨Rr, h1, h2, h3, h4, -, hD, hgood⟩ := good_circle_N hN10
-  have hCirc : CircHyp (Nsplit P.toCutoffParams c) Rr (uSite P.toCutoffParams c) (epsU P c) Cs Cs Kl (lam c) :=
-    ⟨hN10, h1, h2, h3, h4, hCs0, hCs0, hKl0, lam_pos' hc0, hlam1, hlamN, hδ, hε, wtip_tail_hyp P c⟩
+  obtain ⟨Rr, h1, h2, h3, h4, -, hDc, hgood⟩ := good_circle_N hN10
+  have hCirc : CircHyp (Nsplit P.toCutoffParams c) Rr
+      (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (epsUOf D P c) Cs Cs Kl (lam c) :=
+    ⟨hN10, h1, h2, h3, h4, hCs0, hCs0, hKl0, lam_pos' hc0, hlam1, hlamN, hδ, hε, wtip_tail_hypOf D P c⟩
   obtain ⟨hg1, hg2, hI1, hI2⟩ := hKm hCirc d hd'
-  dsimp only [E8Cl6]
+  dsimp only [E8Cl6Of]
   have hCc : (3 : ℝ) ≤ max 3 (30 * √π * K) := le_max_left _ _
   have hC3 : (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) / max 3 (30 * √π * K) ≤
       (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) / 3 :=
@@ -134,7 +135,7 @@ theorem e8cl6 : UniformEstBuf E8Cl6 := by
   have hM0 : 0 ≤ M := by
     have := hAM (Rr : ℂ) (by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hRr])
     exact (norm_nonneg _).trans this
-  have key := wtip_local_of_circle P c d hD hRR' (fun u hu => (hgood u hu).2.1) (fun u hu => (hgood u hu).2.2) hA hAM
+  have key := wtip_local_of_circleOf D P c d hDc hRR' (fun u hu => (hgood u hu).2.1) (fun u hu => (hgood u hu).2.2) hA hAM
     hg1 hg2 hI1 hI2
   refine key.trans ?_
   set Z := (Nsplit P.toCutoffParams c : ℝ) ^ (-(4 / 3) : ℝ) * Real.log (2 * (Nsplit P.toCutoffParams c : ℝ)) with hZ
@@ -150,6 +151,33 @@ theorem e8cl6 : UniformEstBuf E8Cl6 := by
   calc 30 * √π * K * M * Z = (30 * √π * K) * (M * Z) := by ring
     _ ≤ max 3 (30 * √π * K) * (M * Z) := mul_le_mul_of_nonneg_right h30 (mul_nonneg hM0 hZ0)
     _ = _ := by ring
+
+/-- Virasoro specialisation of `e8cl6Of`. -/
+theorem e8cl6_of_virasoro (h : UniformEstBuf (E8Cl6Of OuterStrip.virasoroUpperDatum)) : UniformEstBuf E8Cl6 := by
+  obtain ⟨r0, hr0, hS⟩ := h
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
+  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
+  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
+  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
+  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
+  obtain ⟨cv, -, hvir⟩ := wtipOf_virasoro_eventually P0 hν
+  refine ⟨C, hC, fun P hPP hRok => ?_⟩
+  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
+  refine ⟨C', hC', fun Dv hDv => ?_⟩
+  obtain ⟨c0', hP1c⟩ := hD Dv hDv
+  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
+  have h1 := hP1c c ((le_max_left _ _).trans hc) d hd
+  obtain ⟨-, -, hW, -, -, -⟩ := hvir c ((le_max_right _ _).trans hc)
+  simpa only [E8Cl6Of, E8Cl6, hW P hPP d] using h1
+
+/-- **`E8 (iv)`**: the good Airy radius and the finite-disc quadrature. -/
+theorem e8cl6 : UniformEstBuf E8Cl6 := e8cl6_of_virasoro (e8cl6Of OuterStrip.virasoroUpperDatum)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl6Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e8cl6Of
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl6' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

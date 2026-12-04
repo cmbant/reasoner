@@ -39,12 +39,13 @@ lemma lam_rpow_le {c a ν : ℝ} (hc : 0 < c) (hν : 0 < ν) (ha0 : 0 ≤ a) (ha
   have h3 : 0 ≤ kTip ^ 2 := by positivity
   nlinarith only [h2, h3, mul_nonneg h3 (sq_nonneg c)]
 
-/-- **The tip window of the mid band.** -/
-theorem chiTilde_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+/-- **The tip window of the mid band over `D : OuterTipDatum`.** -/
+theorem chiTildeOf_window (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) →
-      chiTilde P c a - xiStar ≤ 5 / 2 * (3 * P.ν0 / kTip) ^ (2 / 3 : ℝ) := by
-  obtain ⟨C0, c1s, hc1s, hsc⟩ := UpperE6.chiTilde_scaleHyp P (by linarith [kTip_pos])
-  obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiSh_sizes P
+      chiTildeOf D P c a - xiStar ≤ 5 / 2 * (3 * P.ν0 / kTip) ^ (2 / 3 : ℝ) := by
+  obtain ⟨C0, c1s, hc1s, hsc⟩ := UpperE6.chiTildeOf_scaleHyp D P (by linarith [kTip_pos])
+  obtain ⟨K, hK, c1x, hc1x, hsz⟩ := chiShOf_sizes D.toOuterStripDatum P
   have hk := kTip_pos
   have hν0 := P.ν0_pos
   refine ⟨max (max c1s c1x) (2 / P.ν0), le_trans hc1s ((le_max_left _ _).trans (le_max_left _ _)), fun c hc a ha haN => ?_⟩
@@ -55,7 +56,7 @@ theorem chiTilde_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) : ∃ c1 
   have hNle : (Nsplit P c : ℝ) ≤ P.ν0 * c := Nat.floor_le (by positivity)
   set N : ℝ := (Nsplit P c : ℝ) with hN
   have hs := hsc c hcs
-  have hmono : MonotoneOn (chiTilde P c) (Ici 1) := by
+  have hmono : MonotoneOn (chiTildeOf D P c) (Ici 1) := by
     refine monotoneOn_of_deriv_nonneg (convex_Ici 1) ?_ ?_ ?_
     · exact fun x hx => (hs.d0 x hx).continuousAt.continuousWithinAt
     · exact fun x hx => (hs.d0 x (le_of_lt (by simpa using hx))).differentiableAt.differentiableWithinAt
@@ -64,15 +65,24 @@ theorem chiTilde_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) : ∃ c1 
       rw [(hs.d0 x hx'.le).deriv]
       exact (hs.pos x hx'.le).le
   have h3N : 1 ≤ 3 * N := by linarith [hNge.1]
-  have hle : chiTilde P c a ≤ chiTilde P c (3 * N) := hmono ha h3N haN
-  have heq : chiTilde P c (3 * N) = chiSh P c (3 * N) := by
-    unfold chiTilde
+  have hle : chiTildeOf D P c a ≤ chiTildeOf D P c (3 * N) := hmono ha h3N haN
+  have heq : chiTildeOf D P c (3 * N) = chiShOf D.toOuterStripDatum P c (3 * N) := by
+    unfold chiTildeOf
     rw [if_neg (not_le.mpr (by linarith [hNge.1]))]
   have h3c : 3 * N ≤ kTip / 4 * c := by nlinarith only [hNle, mul_nonneg (sub_nonneg.2 hν) hc0.le, hk, hc0]
   obtain ⟨-, -, hup, -⟩ := hsz c hcx (3 * N) h3N h3c
   have hl := lam_rpow_le hc0 (by positivity : 0 < 3 * P.ν0) (by linarith : 0 ≤ 3 * N) (by nlinarith only [hNle, hc0])
   unfold epsA at hup
   linarith only [hle, heq, hup, hl]
+
+/-- **The tip window of the mid band.** -/
+theorem chiTilde_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 16) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) →
+      chiTilde P c a - xiStar ≤ 5 / 2 * (3 * P.ν0 / kTip) ^ (2 / 3 : ℝ) := by
+  obtain ⟨c1, hc1, hc⟩ := chiTildeOf_window OuterStrip.virasoroOuterTipDatum P hν
+  refine ⟨c1, hc1, fun c hcc a ha haN => ?_⟩
+  have hfun := UpperE6.chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  simpa only [hfun] using hc c hcc a ha haN
 
 /-- `χ̃^{(D)}` is increasing on `[1, ∞)` and `> ξ_*`. -/
 theorem chiTildeOf_mono (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
@@ -104,10 +114,11 @@ theorem chiTilde_mono (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : 
     rw [(hs.d0 x hx'.le).deriv]
     exact (hs.pos x hx'.le).le
 
-/-- **The amplitude `A(a) = 2^{2/3} τ_reg(a(χ̃_a)) κ s_Ai(a)` is `WOn (3N)`** for `ν_0` small (a universal bound `ν_*`). -/
-theorem ampA_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+/-- **The amplitude `A^{(D)}(a) = 2^{2/3} τ_reg(a(χ̃_a^{(D)})) κ s_Ai(a)` is `WOn (3N)`** for `ν_0` small. -/
+theorem ampAOf_wOn (D : OuterStrip.OuterTipDatum) :
+    ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     WOn (3 * (Nsplit P c : ℝ))
-      (fun a => 2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c a)) * (kappaComb * airySite a)) K := by
+      (fun a => 2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf D P c a)) * (kappaComb * airySite a)) K := by
   obtain ⟨r, δ0, Cσ, hr, hδ0, hCσ, hσ⟩ := sigma_regX
   obtain ⟨Cs, hCs⟩ := airySite_wOn
   have hk := kTip_pos
@@ -123,9 +134,9 @@ theorem ampA_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
     rw [← Real.rpow_mul (by positivity)] at h2
     norm_num at h2
     linarith only [h2]
-  obtain ⟨c1w, hc1w, hw⟩ := chiTilde_window P hν16
-  obtain ⟨c1m, hc1m, hm⟩ := chiTilde_mono P (by linarith)
-  obtain ⟨K, c1c, hK, hc1c, hc⟩ := chiTilde_comp P (by linarith)
+  obtain ⟨c1w, hc1w, hw⟩ := chiTildeOf_window D P hν16
+  obtain ⟨c1m, hc1m, hm⟩ := chiTildeOf_mono D P (by linarith)
+  obtain ⟨K, c1c, hK, hc1c, hc⟩ := chiTildeOf_comp D P (by linarith)
   have hκ : 0 < kappaComb := kappaComb_pos
   have hKδ := P.Kδ_pos
   set Kf := 3 * Cσ with hKf
@@ -152,10 +163,10 @@ theorem ampA_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
     linarith only [h1, h3]
   have hNge := nsplit_ge P hcN
   obtain ⟨hmono, hxi⟩ := hm c hcm
-  set u1 := chiTilde P c 1 - xiStar with hu1
+  set u1 := chiTildeOf D P c 1 - xiStar with hu1
   have hu1p : 0 < u1 := sub_pos.2 (hxi 1 le_rfl)
   have hf := (hσ (delta P c) hδp hδl).toWeightOn hr (r / u1)
-  have hg : WOn (3 * (Nsplit P c : ℝ)) (fun a => sigmaDelta (delta P c) (aOfX (chiTilde P c a))) Kg := by
+  have hg : WOn (3 * (Nsplit P c : ℝ)) (fun a => sigmaDelta (delta P c) (aOfX (chiTildeOf D P c a))) Kg := by
     have := hc c hcc1 (3 * (Nsplit P c : ℝ)) (r / u1) r (3 * Cσ) (fun s => sigmaDelta (delta P c) (aOfX (xiStar + r / s)))
       hr (div_pos hr hu1p) ⟨_, _, hf⟩ (fun a ha haN => ⟨?_, ?_⟩)
     · refine this.congr_pos fun a _ => ?_
@@ -168,6 +179,27 @@ theorem ampA_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
   refine (h2.mul h3).congr_pos fun a _ => ?_
   unfold tauReg
   ring
+
+/-- **`Θ^{(D)}(a) = 1 - e^{-A^{(D)}(a)}` is `WOn (3N)`.** -/
+theorem thetaAOf_wOn (D : OuterStrip.OuterTipDatum) :
+    ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    WOn (3 * (Nsplit P c : ℝ))
+      (fun a => 1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf D P c a)) * (kappaComb * airySite a)))) K := by
+  obtain ⟨νs, hνs, h⟩ := ampAOf_wOn D
+  refine ⟨νs, hνs, fun P hν => ?_⟩
+  obtain ⟨K, c1, hK, hc1, hc⟩ := h P hν
+  exact ⟨K + 2 * K ^ 2, c1, by positivity, hc1, fun c hcc => (hc c hcc).one_sub_exp_neg⟩
+
+/-- **The amplitude `A(a) = 2^{2/3} τ_reg(a(χ̃_a)) κ s_Ai(a)` is `WOn (3N)`** for `ν_0` small (a universal bound `ν_*`). -/
+theorem ampA_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    WOn (3 * (Nsplit P c : ℝ))
+      (fun a => 2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c a)) * (kappaComb * airySite a)) K := by
+  obtain ⟨νs, hνs, h⟩ := ampAOf_wOn OuterStrip.virasoroOuterTipDatum
+  refine ⟨νs, hνs, fun P hν => ?_⟩
+  obtain ⟨K, c1, hK, hc1, hc⟩ := h P hν
+  refine ⟨K, c1, hK, hc1, fun c hcc => ?_⟩
+  have hfun := UpperE6.chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  simpa only [hfun] using hc c hcc
 
 /-- **`Θ(a) = 1 - e^{-A(a)}` is `WOn (3N)`.** -/
 theorem thetaA_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →

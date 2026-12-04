@@ -38,6 +38,63 @@ lemma rpow_neg23_le {n : ℝ} (hn : 2 ≤ n) :
   rw [h3] at h1
   exact h1.trans h5
 
+theorem t1_rel_airyOf (D : OuterStrip.OuterTipDatum) {t t1 t2 t3 : ℝ → ℝ} {C0 : ℝ} (hC0 : 400000 ≤ C0)
+    (ht : ScaleHyp t t1 t2 t3 C0) (P0 : CutoffParams) (c : ℝ)
+    (hnode : ∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → t k = -uSiteOf D P0 c k) {Cd Λ : ℝ}
+    (hdisp : ∀ k : ℕ, 2 ≤ k → |airyZero k - uSiteOf D P0 c k| ≤ Cd * Λ * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    {n : ℕ} (hn3 : 3 ≤ n) (hn : n + 1 ≤ 2 * Nsplit P0 c) (hA : 8 / 3 * C0 * Real.exp C0 ≤ (n : ℝ) ^ 2) :
+    |t1 n - kappaComb * airySite1 n| ≤
+      (24 * Cd / kappaComb * Λ * (n : ℝ) ^ (-(1 / 3) : ℝ) + 2 * C0 * Real.exp C0 / (n : ℝ) ^ 2) *
+        (kappaComb * airySite1 n) := by
+  have hκ : 0 < kappaComb := by unfold kappaComb; positivity
+  have h0 := t1_cmp_airyOf D hC0 ht P0 c hnode hn3 hn hA
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast (by omega : 2 ≤ n)
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hd1 := hdisp (n + 1) (by omega)
+  have hd2 := hdisp (n - 1) (by omega)
+  have hc1 : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
+  have hc2 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; norm_num
+  rw [hc1] at hd1
+  rw [hc2] at hd2
+  have hp1 : ((n : ℝ) + 1) ^ (-(2 / 3) : ℝ) ≤ (n : ℝ) ^ (-(2 / 3) : ℝ) :=
+    Real.rpow_le_rpow_of_nonpos hn0 (by linarith) (by norm_num)
+  have hp2 := rpow_neg23_le hn2
+  have hs := airySite1_lower (t := (n : ℝ)) (by linarith)
+  have hq : 0 < (n : ℝ) ^ (-(1 / 3) : ℝ) := Real.rpow_pos_of_pos hn0 _
+  have hsq : (n : ℝ) ^ (-(2 / 3) : ℝ) = (n : ℝ) ^ (-(1 / 3) : ℝ) * (n : ℝ) ^ (-(1 / 3) : ℝ) := by
+    rw [← Real.rpow_add hn0]; norm_num
+  have hnn : 0 ≤ Cd * Λ := by
+    have h2 := hdisp 2 le_rfl
+    have h3 : 0 < ((2 : ℕ) : ℝ) ^ (-(2 / 3) : ℝ) := Real.rpow_pos_of_pos (by norm_num) _
+    have h4 := abs_nonneg (airyZero 2 - uSiteOf D P0 c 2)
+    by_contra hneg
+    push Not at hneg
+    nlinarith only [h2, h3, h4, hneg, mul_neg_of_neg_of_pos hneg h3]
+  have hD : |airyZero (n + 1) - uSiteOf D P0 c (n + 1)| + |airyZero (n - 1) - uSiteOf D P0 c (n - 1)| ≤
+      24 * Cd / kappaComb * Λ * (n : ℝ) ^ (-(1 / 3) : ℝ) * (kappaComb * airySite1 n) := by
+    have e : 24 * Cd / kappaComb * Λ * (n : ℝ) ^ (-(1 / 3) : ℝ) * (kappaComb * airySite1 n) =
+        24 * (Cd * Λ) * (n : ℝ) ^ (-(1 / 3) : ℝ) * airySite1 n := by
+      field_simp
+    rw [e]
+    have h5 : Cd * Λ * (n : ℝ) ^ (-(2 / 3) : ℝ) ≥ 0 := mul_nonneg hnn (Real.rpow_nonneg hn0.le _)
+    have h6 : (n : ℝ) ^ (-(1 / 3) : ℝ) * (n : ℝ) ^ (-(1 / 3) : ℝ) ≤
+        (n : ℝ) ^ (-(1 / 3) : ℝ) * (8 * airySite1 n) :=
+      mul_le_mul_of_nonneg_left (by linarith only [hs]) hq.le
+    have h7 : Cd * Λ * ((n : ℝ) ^ (-(1 / 3) : ℝ) * (n : ℝ) ^ (-(1 / 3) : ℝ)) ≤
+        Cd * Λ * ((n : ℝ) ^ (-(1 / 3) : ℝ) * (8 * airySite1 n)) := mul_le_mul_of_nonneg_left h6 hnn
+    have h9 : Cd * Λ * (n : ℝ) ^ (-(2 / 3) : ℝ) =
+        Cd * Λ * ((n : ℝ) ^ (-(1 / 3) : ℝ) * (n : ℝ) ^ (-(1 / 3) : ℝ)) := by rw [hsq]
+    have h10 := mul_le_mul_of_nonneg_left hp1 hnn
+    have h11 := mul_le_mul_of_nonneg_left hp2 hnn
+    have h12 : Cd * Λ * (2 * (n : ℝ) ^ (-(2 / 3) : ℝ)) = 2 * (Cd * Λ * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by ring
+    have h13 : 24 * (Cd * Λ) * (n : ℝ) ^ (-(1 / 3) : ℝ) * airySite1 n =
+        3 * (Cd * Λ * ((n : ℝ) ^ (-(1 / 3) : ℝ) * (8 * airySite1 n))) := by ring
+    linarith only [hd1, hd2, h7, h9, h10, h11, h12, h13]
+  calc |t1 n - kappaComb * airySite1 n| ≤ _ := h0
+    _ ≤ _ := by
+      rw [add_mul]
+      exact add_le_add hD le_rfl
+
 theorem t1_rel_airy {t t1 t2 t3 : ℝ → ℝ} {C0 : ℝ} (hC0 : 400000 ≤ C0) (ht : ScaleHyp t t1 t2 t3 C0)
     (P0 : CutoffParams) (c : ℝ)
     (hnode : ∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → t k = -uSite P0 c k) {Cd Λ : ℝ}

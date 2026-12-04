@@ -185,6 +185,18 @@ lemma tail_split {u e : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 u e) {n L : 
   field_simp
   ring
 
+/-- **`Π_n^{(D)}(0)` split over `D : UpperDatum`.** -/
+lemma pi0_splitOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c : ℝ) {n : ℕ} (hn : 2 ≤ n) {L : ℕ}
+    (hL : ∀ k : ℕ, L < k → epsUOf D P c k = 0) {S : ℝ}
+    (hsum : Summable (defectTerm (uSiteOf D.toOuterTipDatum P.toCutoffParams c) n))
+    (hS : ∑' k, defectTerm (uSiteOf D.toOuterTipDatum P.toCutoffParams c) n k ≤ S) :
+    ∃ R : ℝ, Pi0Of D P c n = ((airyZero n - uSiteOf D.toOuterTipDatum P.toCutoffParams c n) ^ 2 + epsUOf D P c n ^ 2) *
+        ((∏ k ∈ (Finset.Icc 2 L).erase n, (1 + epsUOf D P c k ^ 2 / (airyZero n - airyZero k) ^ 2)) * (1 + R)) /
+        (airyZero 1 - airyZero n) ∧ |R| ≤ Real.exp S - 1 := by
+  obtain ⟨T, -, hT, -, hpi⟩ := wtip_at_zeroOf D P c hn
+  obtain ⟨R, hR, hR'⟩ := tail_split (wtip_tail_hypOf D P c) hn hL hsum hS hT
+  exact ⟨R, by rw [hpi, hR], hR'⟩
+
 /-- **`Π_n(0)` split.** -/
 lemma pi0_split (P : UpperParams) (c : ℝ) {n : ℕ} (hn : 2 ≤ n) {L : ℕ}
     (hL : ∀ k : ℕ, L < k → epsU P c k = 0) {S : ℝ}

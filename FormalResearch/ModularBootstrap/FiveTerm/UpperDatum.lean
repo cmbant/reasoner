@@ -142,6 +142,12 @@ structure UpperDatum extends OuterTipDatum where
     if aOfX x = 0 then -2 * Real.sqrt (2 * π / (3 * x)) * (deriv (fun q : ℂ => B0ev q 0) 0).re
     else -2 * Real.sqrt (2 * π / (3 * x)) *
       ((B0ev 0 (aOfX x : ℂ) - B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)) / (aOfX x : ℂ)).re
+  /-- Exact slit-weight formula `W_slit(y) = (x(y)/ξ_*)^{w - 1/2} (Q(e^{-4π x(y)}) / Q(e^{-4π ξ_*})) /
+  ((1 - y²) √(1 + 6 y² + y⁴))` on `y ∈ (0, 1)` (`ctu:moduli`, consumed by `E8` `phiF` regularity). -/
+  hWslit_eq : ∀ y ∈ Ioo (0 : ℝ) 1,
+    Wslit y = (xOf y / xiStar) ^ ((prob.w : ℝ) - 1 / 2) *
+      (prob.nullPoly (Real.exp (-(4 * π * xOf y))) / prob.nullPoly (Real.exp (-(4 * π * xiStar)))) /
+      ((1 - y ^ 2) * √(1 + 6 * y ^ 2 + y ^ 4))
 
 /-! ### 2. Parametrised E1 height objects over `UpperDatum` -/
 
@@ -659,6 +665,11 @@ noncomputable def virasoroUpperDatum : UpperDatum where
       simp only [Nat.sub_self, pow_zero, one_mul, mul_one, hpsi]
     rw [hfn]
   hCsubUp_eq := fun _ => rfl
+  hWslit_eq := fun y _ => by
+    change Wslit y = _
+    unfold Wslit
+    rw [Crossing.virasoroProblem_w, Crossing.virasoroProblem_nullPoly, Crossing.virasoroProblem_nullPoly,
+      Nat.cast_one, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow, div_pow]
 
 /-! ### 5. Virasoro bridge lemmas -/
 

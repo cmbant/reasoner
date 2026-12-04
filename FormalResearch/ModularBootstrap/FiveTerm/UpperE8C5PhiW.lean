@@ -34,11 +34,12 @@ lemma invCosh_contDiffAt {x : ℝ} : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => 1 /
   refine ContDiffAt.div contDiffAt_const ?_ (by have := Real.cosh_pos (π * x); positivity)
   exact ((Real.contDiff_cosh.comp (contDiff_const.mul contDiff_fst)).add contDiff_const).contDiffAt
 
-/-- **`phiF` is a `WeightOn` function of `s = r/(x - ξ_*)`.** -/
-theorem phiF_weightOn {r : ℝ} (hr : 0 < r) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (A : ℝ), ∀ δ ∈ Ioc (0 : ℝ) (1 / 4),
-    ∃ w1 w2 : ℝ → ℝ, WeightOn A (fun s => phiF δ (xiStar + r / s)) w1 w2 C := by
+/-- **`phiFOf D` is a `WeightOn` function of `s = r/(x - ξ_*)`.** -/
+theorem phiFOf_weightOn (D : OuterStrip.UpperDatum) {r : ℝ} (hr : 0 < r) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (A : ℝ), ∀ δ ∈ Ioc (0 : ℝ) (1 / 4),
+    ∃ w1 w2 : ℝ → ℝ, WeightOn A (fun s => phiFOf D δ (xiStar + r / s)) w1 w2 C := by
   have hs : (0 : ℝ) < √2 := Real.sqrt_pos.mpr (by norm_num)
-  obtain ⟨Cg, hCg, hg⟩ := gS_regX hr
+  obtain ⟨Cg, hCg, hg⟩ := gSOf_regX D hr
   obtain ⟨Ch, hCh, hh⟩ := regX_of_C2 (x0 := xiStar) (r := r) (D := {(0 : ℝ)}) hr isCompact_singleton
     ⟨0, rfl⟩ (G := fun p : ℝ × ℝ => 1 / (Real.cosh (π * p.1) + √2))
     (fun p hp => by
@@ -67,18 +68,24 @@ theorem phiF_weightOn {r : ℝ} (hr : 0 < r) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (A :
   have hgδ := (hg δ ⟨hδ.1.le, hδ.2⟩).toWeightOn hr A
   have hP := hy.mul hgδ
   refine ⟨_, _, hP.congr_pos fun s hs => ?_⟩
-  have hx : xiStar < xiStar + r / s := by have : 0 < r / s := by positivity
-                                          linarith
+  have hx : xiStar < xiStar + r / s := by
+    have : 0 < r / s := by positivity
+    linarith
   have hδ1 : δ < 1 := by linarith [hδ.2]
-  rw [phiF_eq_gS hδ.1 hδ1 hx]
+  rw [phiFOf_eq_gSOf D hδ.1 hδ1 hx]
   obtain ⟨hy0, _⟩ := FiveTerm.UpperE1.yOfX_mem hx
   have hy2 : yOfX (xiStar + r / s) ^ 2 = vv (xiStar + r / s) := FiveTerm.UpperE1.yOfX_sq_eq hx.le
   show ((Real.cosh (π * (xiStar + r / s)) - √2) * (1 / (Real.cosh (π * (xiStar + r / s)) + √2))) ^ (3 / 2 : ℝ) *
-      gS (xiStar + r / s, δ) = yOfX (xiStar + r / s) ^ 3 * gS (xiStar + r / s, δ)
+      gSOf D (xiStar + r / s, δ) = yOfX (xiStar + r / s) ^ 3 * gSOf D (xiStar + r / s, δ)
   have hvv : (Real.cosh (π * (xiStar + r / s)) - √2) * (1 / (Real.cosh (π * (xiStar + r / s)) + √2)) =
       yOfX (xiStar + r / s) ^ 2 := by rw [hy2]; unfold vv; ring
   rw [hvv, ← Real.rpow_natCast (yOfX (xiStar + r / s)) 2, ← Real.rpow_mul hy0.le]
   norm_num
+
+/-- **`phiF` is a `WeightOn` function of `s = r/(x - ξ_*)`.** -/
+theorem phiF_weightOn {r : ℝ} (hr : 0 < r) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (A : ℝ), ∀ δ ∈ Ioc (0 : ℝ) (1 / 4),
+    ∃ w1 w2 : ℝ → ℝ, WeightOn A (fun s => phiF δ (xiStar + r / s)) w1 w2 C :=
+  phiFOf_weightOn virasoroUpperDatum hr
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.phiF_weightOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

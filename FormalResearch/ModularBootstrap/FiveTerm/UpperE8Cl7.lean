@@ -64,6 +64,22 @@ theorem UniformEstBuf.bind {S T : ℝ → ℝ → ℝ → UpperParams → ℝ �
   exact ⟨max c₁ c₂, fun c hc d hd =>
     h₂ c ((le_max_right _ _).trans hc) d hd (h₁ c ((le_max_left _ _).trans hc) d hd)⟩
 
+/-- `κ σ̂^{(D)}(x_split^{(D)}) = |a_N|` over `D : OuterTipDatum`. -/
+lemma kappa_sigma_splitOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c →
+      kappaComb * sigmaHatOf D P0 c (xsplitOf D P0 c) = |airyZero (Nsplit P0 c)| := by
+  obtain ⟨c1, hc1, h⟩ := mid_pointOf D P0 hν
+  refine ⟨c1, hc1, fun c hc hN => ?_⟩
+  obtain ⟨-, htau, -⟩ := h c hc (Nsplit P0 c) hN le_rfl
+  have hc0 : 0 < c := by linarith
+  have hlam : 0 < lam c := lam_pos' hc0
+  have hκ : 0 < kappaComb := by unfold kappaComb; positivity
+  have hnode : airySite (Nsplit P0 c) = |airyZero (Nsplit P0 c)| / kappaComb := airySite_nodes (by omega)
+  have : sigmaHatOf D P0 c (xsplitOf D P0 c) = airySite (Nsplit P0 c) := by
+    unfold sigmaHatOf xsplitOf
+    rw [htau]; field_simp
+  rw [this, hnode]; field_simp
+
 /-- `κ σ̂(x_split) = |a_N|`: the split point is the node of the Airy site curve at `N` (`θ = 1` there). -/
 lemma kappa_sigma_split (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c →
@@ -86,10 +102,10 @@ lemma N_rpow_le {ν c : ℝ} {N : ℕ} (hν : 0 < ν) (hc : 0 < c) (hN : ν * c 
   rw [← Real.mul_rpow (by positivity) hc.le, show ν / 2 * c = ν * c / 2 by ring]
   exact Real.rpow_le_rpow_of_nonpos (by positivity) hN (by norm_num)
 
-/-- **`E8 (v)`: the tail beyond `σ_split`.** -/
-theorem e8cl7 : UniformEstBuf E8Cl7 := by
-  refine UniformEstBuf.bind (UniformEstBuf.and e8cl6 e8cl1 E8Cl6_mono E8Cl1_mono) ?_
-  obtain ⟨r0, hr0, hS⟩ := site_data
+/-- **`E8 (v)` over `D : UpperDatum`**: the tail beyond `σ_split^{(D)}`. -/
+theorem e8cl7Of (D : OuterStrip.UpperDatum) : UniformEstBuf (E8Cl7Of D) := by
+  refine UniformEstBuf.bind (UniformEstBuf.and (e8cl6Of D) (e8cl1Of D) (E8Cl6Of_mono D) (E8Cl1Of_mono D)) ?_
+  obtain ⟨r0, hr0, hS⟩ := site_dataOf D
   have hkt := kTip_pos
   refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
   obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
@@ -99,8 +115,8 @@ theorem e8cl7 : UniformEstBuf E8Cl7 := by
   have hν0 := P0.ν0_pos
   obtain ⟨Cs, hCs, hP⟩ := hRP P0 hok0
   obtain ⟨C0, hC0, hZ⟩ := deltaWKB_le_exists
-  obtain ⟨B0, hB0, hcore⟩ := cl7_analytic
-  obtain ⟨cm, hcm1, hcm⟩ := kappa_sigma_split P0 hν
+  obtain ⟨B0, hB0, hcore⟩ := cl7_analyticOf D
+  obtain ⟨cm, hcm1, hcm⟩ := kappa_sigma_splitOf D.toOuterTipDatum P0 hν
   have hCs0 : 0 ≤ Cs := by linarith
   have hKr0 : 0 ≤ (2 : ℝ) ^ (2 / 3 : ℝ) * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) := by positivity
   set Kr : ℝ := (2 : ℝ) ^ (2 / 3 : ℝ) * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) with hKr
@@ -121,10 +137,10 @@ theorem e8cl7 : UniformEstBuf E8Cl7 := by
     have a1 : 0 ≤ C₁ * Kn := mul_nonneg (by linarith) hKn0
     have a2 : 0 ≤ B0 * (1 + C₁) * Kn := mul_nonneg (mul_nonneg hB0 (by linarith)) hKn0
     linarith only [a1, a2, hK20]
-  refine ⟨1 + 2 * C₁ * Kn + B0 * (1 + C₁) * Kn + K2, hCfin, fun P hPP hRok C₁' hC₁' D hD => ?_⟩
-  obtain ⟨c0', hP1c⟩ := hP P hPP ⟨⟨hRok.1.1.trans (min_le_left _ _), hRok.1.2⟩, hRok.2.1, hRok.2.2⟩ D hD
+  refine ⟨1 + 2 * C₁ * Kn + B0 * (1 + C₁) * Kn + K2, hCfin, fun P hPP hRok C₁' hC₁' Dv hD => ?_⟩
+  obtain ⟨c0', hP1c⟩ := hP P hPP ⟨⟨hRok.1.1.trans (min_le_left _ _), hRok.1.2⟩, hRok.2.1, hRok.2.2⟩ Dv hD
   obtain ⟨cl, hcl1, hcl⟩ := lam_le_of_large (ε := 1) one_pos
-  obtain ⟨cl2, hcl21, hcl2⟩ := lam_le_of_large (ε := 1 / (1 + K1 * D)) (by positivity)
+  obtain ⟨cl2, hcl21, hcl2⟩ := lam_le_of_large (ε := 1 / (1 + K1 * Dv)) (by positivity)
   subst hPP
   refine ⟨max (max (max c0' cl) (max cl2 cm)) (max (max 3 (2 * P.ν0)) (34 / P.ν0)), fun c hc d hd ⟨h6, h1⟩ => ?_⟩
   simp only [max_le_iff] at hc
@@ -147,37 +163,34 @@ theorem e8cl7 : UniformEstBuf E8Cl7 := by
   have hlam0 := lam_pos' hc0
   have hlam1 : lam c ≤ 1 := hcl c hcl'
   obtain ⟨hδ, hε⟩ := hP1c c hcc0 d hd
-  have hsu := sites_unif P hc0 hCs0 hC0.le (fun k hk => hZ k hk) hδ hε
-  have hT : ∀ n : ℕ, 2 ≤ n → ∀ T : ℝ, airyProdTailExcept 1 n (uSite P.toCutoffParams c) (epsU P c)
-      (airyZero n : ℂ) = (T : ℂ) → T ≤ CT := fun n hn T hT' =>
-    hTT (uSite P.toCutoffParams c) (epsU P c) hsu n (by omega) T hT'
-  -- the sums
-  obtain ⟨-, -, hsqg, -⟩ := vac_decomp P c d hN1
-  have hS : ∑' m : ℕ, Pi0 P c (m + 2) / (airyZero 1 - airyZero (m + 2)) ≤ K1 * lam c :=
-    pi0_div_sum P hCs0 hCT.le hlam0.le hlam1 hδ hε hT hsqg
-  have hTl := pi0_tail_sum P hCT.le (fun k hk => hZ k hk) hT hN1
+  have hsu := sites_unifOf D P hc0 hCs0 hC0.le (fun k hk => hZ k hk) hδ hε
+  have hT : ∀ n : ℕ, 2 ≤ n → ∀ T : ℝ,
+      airyProdTailExcept 1 n (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (epsUOf D P c)
+        (airyZero n : ℂ) = (T : ℂ) → T ≤ CT := fun n hn T hT' =>
+    hTT (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (epsUOf D P c) hsu n (by omega) T hT'
+  obtain ⟨-, -, hsqg, -⟩ := vac_decompOf D P c d hN1
+  have hS : ∑' m : ℕ, Pi0Of D P c (m + 2) / (airyZero 1 - airyZero (m + 2)) ≤ K1 * lam c :=
+    pi0_div_sumOf D P hCs0 hCT.le hlam0.le hlam1 hδ hε hT hsqg
+  have hTl := pi0_tail_sumOf D P hCT.le (fun k hk => hZ k hk) hT hN1
   have h2N : P.ν0 * c ≤ ((2 * Nsplit P.toCutoffParams c : ℕ) : ℝ) := by
     push_cast; linarith only [hNfl, hν34]
-  have hpow : ((2 * Nsplit P.toCutoffParams c : ℕ) : ℝ) ^ (-(7 / 3) : ℝ) ≤ P.ν0 ^ (-(7 / 3) : ℝ) * c ^ (-(7 / 3) : ℝ) := by
+  have hpow : ((2 * Nsplit P.toCutoffParams c : ℕ) : ℝ) ^ (-(7 / 3) : ℝ) ≤
+      P.ν0 ^ (-(7 / 3) : ℝ) * c ^ (-(7 / 3) : ℝ) := by
     rw [← Real.mul_rpow hν0.le hc0.le]
     exact Real.rpow_le_rpow_of_nonpos (by positivity) h2N (by norm_num)
-  have hT2 : ∑' m : ℕ, Pi0 P c (2 * Nsplit P.toCutoffParams c + 1 + m) ≤ K2 * c ^ (-(7 / 3) : ℝ) := by
+  have hT2 : ∑' m : ℕ, Pi0Of D P c (2 * Nsplit P.toCutoffParams c + 1 + m) ≤ K2 * c ^ (-(7 / 3) : ℝ) := by
     refine hTl.trans ?_
     calc 2 * A * ((2 * Nsplit P.toCutoffParams c : ℕ) : ℝ) ^ (-(7 / 3) : ℝ)
         ≤ 2 * A * (P.ν0 ^ (-(7 / 3) : ℝ) * c ^ (-(7 / 3) : ℝ)) := mul_le_mul_of_nonneg_left hpow (by positivity)
       _ = K2 * c ^ (-(7 / 3) : ℝ) := by rw [hK2]; ring
-  have hsums := cl7_sums P c d hN1 hS hT2
-  -- the analytic core
+  have hsums := cl7_sumsOf D P c d hN1 hS hT2
   have hσ := hcm c hcm' (by omega)
   obtain ⟨hJi, hJ⟩ := hcore P c d rs C₁ C₁ C₁' (by linarith) hN32 hσ h1 h6
-  dsimp only [E8Cl7]
+  dsimp only [E8Cl7Of]
   refine ⟨hJi, ?_⟩
-  -- collect the bounds
   set Z := (Nsplit P.toCutoffParams c : ℝ) ^ (-(4 / 3) : ℝ) with hZdef
   have hZ0 : 0 ≤ Z := Real.rpow_nonneg (Nat.cast_nonneg _) _
-  have hZle : Z ≤ Kn * c ^ (-(4 / 3) : ℝ) := by
-    have := N_rpow_le hν0 hc0 hNhalf
-    exact this
+  have hZle : Z ≤ Kn * c ^ (-(4 / 3) : ℝ) := N_rpow_le hν0 hc0 hNhalf
   have hlogc : 1 ≤ Real.log c := by
     rw [Real.le_log_iff_exp_le hc0]
     have := Real.exp_one_lt_d9
@@ -199,14 +212,14 @@ theorem e8cl7 : UniformEstBuf E8Cl7 := by
   have hc73 : c ^ (-(7 / 3) : ℝ) ≤ c ^ (-(4 / 3) : ℝ) := Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
   have hc73' : 0 ≤ c ^ (-(7 / 3) : ℝ) := Real.rpow_nonneg hc0.le _
   have hdu : |d| * (K1 * lam c) ≤ u := by
-    have hd' : |d| ≤ D * u := by rw [hu]; linarith only [hd]
-    have hl : K1 * D * lam c ≤ 1 := by
+    have hd' : |d| ≤ Dv * u := by rw [hu]; linarith only [hd]
+    have hl : K1 * Dv * lam c ≤ 1 := by
       have h := hcl2 c hcl2'
       rw [le_div_iff₀ (by positivity)] at h
       nlinarith only [h, mul_nonneg hK10 hD.le, mul_nonneg (mul_nonneg hK10 hD.le) hlam0.le]
-    calc |d| * (K1 * lam c) ≤ (D * u) * (K1 * lam c) :=
+    calc |d| * (K1 * lam c) ≤ (Dv * u) * (K1 * lam c) :=
           mul_le_mul_of_nonneg_right hd' (by positivity)
-      _ = u * (K1 * D * lam c) := by ring
+      _ = u * (K1 * Dv * lam c) := by ring
       _ ≤ u * 1 := mul_le_mul_of_nonneg_left hl hu0
       _ = u := mul_one _
   have hlogZ : C₁ * Z * Real.log (2 * (Nsplit P.toCutoffParams c : ℝ)) ≤ 2 * C₁ * Kn * u := by
@@ -222,7 +235,6 @@ theorem e8cl7 : UniformEstBuf E8Cl7 := by
       _ = _ := by ring
   have hK2u : K2 * c ^ (-(7 / 3) : ℝ) ≤ K2 * u :=
     mul_le_mul_of_nonneg_left (hc73.trans hcu) hK20
-  -- final triangle inequality
   have key : ∀ (E1 E2 J G T Sg : ℝ), |J - (G + T)| ≤ E1 → |T - Sg| ≤ E2 → |J - (G + Sg)| ≤ E1 + E2 :=
     fun E1 E2 J G T Sg h1 h2 => by
       have := abs_add_le (J - (G + T)) (T - Sg)
@@ -232,6 +244,36 @@ theorem e8cl7 : UniformEstBuf E8Cl7 := by
   calc _ ≤ (2 * C₁ * Kn * u + B0 * (1 + C₁) * Kn * u) + (u + K2 * u) := by
         linarith only [hlogZ, hB, hdu, hK2u]
     _ = (1 + 2 * C₁ * Kn + B0 * (1 + C₁) * Kn + K2) * c ^ (-(4 / 3) : ℝ) * Real.log c := by rw [hu]; ring
+
+/-- Virasoro specialisation of `e8cl7Of`. -/
+theorem e8cl7_of_virasoro (h : UniformEstBuf (E8Cl7Of OuterStrip.virasoroUpperDatum)) : UniformEstBuf E8Cl7 := by
+  obtain ⟨r0, hr0, hS⟩ := h
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
+  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
+  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
+  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
+  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
+  obtain ⟨cv, -, hvir⟩ := wtipOf_virasoro_eventually P0 hν
+  refine ⟨C, hC, fun P hPP hRok => ?_⟩
+  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
+  refine ⟨C', hC', fun Dv hDv => ?_⟩
+  obtain ⟨c0', hP1c⟩ := hD Dv hDv
+  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
+  have h1 := hP1c c ((le_max_left _ _).trans hc) d hd
+  obtain ⟨-, -, hW, hPi, -, hσ⟩ := hvir c ((le_max_right _ _).trans hc)
+  subst hPP
+  dsimp only [E8Cl7Of, E8Cl7] at h1 ⊢
+  rw [hσ] at h1
+  simpa only [hW P rfl d, hPi P rfl] using h1
+
+/-- **`E8 (v)`: the tail beyond `σ_split`.** -/
+theorem e8cl7 : UniformEstBuf E8Cl7 := e8cl7_of_virasoro (e8cl7Of OuterStrip.virasoroUpperDatum)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl7Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e8cl7Of
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl7' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

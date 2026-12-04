@@ -21,12 +21,26 @@ open scoped Real ContDiff
 namespace FormalResearch.ModularBootstrap.FiveTerm
 open UpperDesign OuterStrip
 
-/-- **`ECsubReg` from the holomorphy of the secant function.**  Class: proved under `hGd`, `hGeq`. -/
-theorem ecsubReg_of_holo {G : ℂ → ℂ} {ρ : ℝ} (hρ : 0 < ρ) (hGd : DifferentiableOn ℂ G (ball 0 ρ))
+/-- **`ECsubRegFn f`**: `C²` regularity of a secant coefficient `f : ℝ → ℝ` on `[ξ_* - r₀, ξ_* + r₀]`
+with bounded derivatives (`cts:regI-vdC`, `ctu:Csub`). -/
+def ECsubRegFn (f : ℝ → ℝ) : Prop := ∃ r0 C : ℝ, 0 < r0 ∧ 0 < C ∧
+  ContDiffOn ℝ 2 f (Icc (xiStar - r0) (xiStar + r0)) ∧
+  ∀ x ∈ Icc (xiStar - r0) (xiStar + r0),
+    |f x| ≤ C ∧ |derivWithin f (Icc (xiStar - r0) (xiStar + r0)) x| ≤ C ∧
+      |iteratedDerivWithin 2 f (Icc (xiStar - r0) (xiStar + r0)) x| ≤ C
+
+/-- **`ECsubRegFn f` from the holomorphy of the secant function** (`cts:regI-vdC`, `ctu:Csub`).
+Class: proved under `hGd`, `hGeq`, `hf`. -/
+theorem ecsubRegFn_of_holo {f : ℝ → ℝ} {B : ℂ → ℂ → ℂ} {G : ℂ → ℂ} {ρ : ℝ}
+    (hρ : 0 < ρ) (hGd : DifferentiableOn ℂ G (ball 0 ρ))
     (hGeq : ∀ a : ℝ, |a| < ρ → G (a : ℂ) =
-      if a = 0 then deriv (fun q : ℂ => B0ev q 0) 0 else (B0ev 0 (a : ℂ) - B0ev (-(a : ℂ)) (a : ℂ)) / (a : ℂ)) :
-    ECsubReg := by
-  obtain ⟨r, κ, B, hr, hκ, hB, H⟩ := aOfX_c2
+      if a = 0 then deriv (fun q : ℂ => B q 0) 0 else (B 0 (a : ℂ) - B (-(a : ℂ)) (a : ℂ)) / (a : ℂ))
+    (hf : ∀ x : ℝ, f x =
+      if aOfX x = 0 then -2 * Real.sqrt (2 * π / (3 * x)) * (deriv (fun q : ℂ => B q 0) 0).re
+      else -2 * Real.sqrt (2 * π / (3 * x)) *
+        ((B 0 (aOfX x : ℂ) - B (-(aOfX x : ℂ)) (aOfX x : ℂ)) / (aOfX x : ℂ)).re) :
+    ECsubRegFn f := by
+  obtain ⟨r, κ, B', hr, hκ, hB', H⟩ := aOfX_c2
   have hξ := xiStar_pos
   set ρ' : ℝ := ρ / 2 with hρ'
   have hρ'pos : 0 < ρ' := half_pos hρ
@@ -39,7 +53,7 @@ theorem ecsubReg_of_holo {G : ℂ → ℂ} {ρ : ℝ} (hρ : 0 < ρ) (hGd : Diff
   set rw : ℝ := min (min r (xiStar / 2)) (κ * (ρ' / 8)) with hrw
   have hrwpos : 0 < rw := lt_min (lt_min hr (by positivity)) (by positivity)
   -- `C²` at every point of the window
-  have hcd : ∀ x : ℝ, |x - xiStar| < rw → ContDiffAt ℝ 2 CsubUp x := by
+  have hcd : ∀ x : ℝ, |x - xiStar| < rw → ContDiffAt ℝ 2 f x := by
     intro x hx
     have hxr : |x - xiStar| < r := hx.trans_le ((min_le_left _ _).trans (min_le_left _ _))
     have hxξ : |x - xiStar| < xiStar / 2 := hx.trans_le ((min_le_left _ _).trans (min_le_right _ _))
@@ -68,18 +82,17 @@ theorem ecsubReg_of_holo {G : ℂ → ℂ} {ρ : ℝ} (hρ : 0 < ρ) (hGd : Diff
       push Not at hcon
       nlinarith only [hky, hyκ, hcon, hκ, hρ'pos, hρ', mul_le_mul_of_nonneg_left hcon hκ.le, mul_pos hκ hρ'pos]
     have := hGeq (aOfX y) hay
-    show CsubUp y = (-2 * Real.sqrt (2 * π / (3 * y))) * (G (aOfX y : ℂ)).re
-    rw [this]
-    unfold CsubUp
+    show f y = (-2 * Real.sqrt (2 * π / (3 * y))) * (G (aOfX y : ℂ)).re
+    rw [this, hf y]
     split_ifs <;> rfl
   -- bounds by compactness on `[ξ_* - rw/2, ξ_* + rw/2]`
   have hopen : IsOpen (ball xiStar rw) := isOpen_ball
-  have hcdOn : ContDiffOn ℝ 2 CsubUp (ball xiStar rw) := fun x hx =>
+  have hcdOn : ContDiffOn ℝ 2 f (ball xiStar rw) := fun x hx =>
     (hcd x (by simpa [Real.dist_eq] using hx)).contDiffWithinAt
-  have hd1 : ContDiffOn ℝ 1 (deriv CsubUp) (ball xiStar rw) := hcdOn.deriv_of_isOpen hopen (by norm_num)
-  have hc0 : ContinuousOn CsubUp (ball xiStar rw) := hcdOn.continuousOn
-  have hc1 : ContinuousOn (deriv CsubUp) (ball xiStar rw) := hd1.continuousOn
-  have hc2 : ContinuousOn (deriv (deriv CsubUp)) (ball xiStar rw) := hd1.continuousOn_deriv_of_isOpen hopen le_rfl
+  have hd1 : ContDiffOn ℝ 1 (deriv f) (ball xiStar rw) := hcdOn.deriv_of_isOpen hopen (by norm_num)
+  have hc0 : ContinuousOn f (ball xiStar rw) := hcdOn.continuousOn
+  have hc1 : ContinuousOn (deriv f) (ball xiStar rw) := hd1.continuousOn
+  have hc2 : ContinuousOn (deriv (deriv f)) (ball xiStar rw) := hd1.continuousOn_deriv_of_isOpen hopen le_rfl
   have hsub : closedBall xiStar (rw / 2) ⊆ ball xiStar rw := closedBall_subset_ball (half_lt_self hrwpos)
   have hK : IsCompact (closedBall xiStar (rw / 2)) := isCompact_closedBall _ _
   obtain ⟨B0, hB0⟩ := hK.exists_bound_of_continuousOn (hc0.mono hsub)
@@ -101,20 +114,31 @@ theorem ecsubReg_of_holo {G : ℂ → ℂ} {ρ : ℝ} (hρ : 0 < ρ) (hGd : Diff
     have hxw : |x - xiStar| < rw := by
       have := hx.1; have := hx.2
       rw [abs_lt]; constructor <;> linarith
-    have h0 : |CsubUp x| ≤ Cb := by
+    have h0 : |f x| ≤ Cb := by
       have := hB0 x hxb; rw [Real.norm_eq_abs] at this
       have : B0 ≤ max (max B0 B1) B2 := (le_max_left _ _).trans (le_max_left _ _)
-      linarith [hB0 x hxb, Real.norm_eq_abs (CsubUp x)]
-    have h1 : |deriv CsubUp x| ≤ Cb := by
+      linarith [hB0 x hxb, Real.norm_eq_abs (f x)]
+    have h1 : |deriv f x| ≤ Cb := by
       have := hB1 x hxb; rw [Real.norm_eq_abs] at this
       have : B1 ≤ max (max B0 B1) B2 := (le_max_right _ _).trans (le_max_left _ _)
-      linarith [hB1 x hxb, Real.norm_eq_abs (deriv CsubUp x)]
-    have h2 : |deriv (deriv CsubUp) x| ≤ Cb := by
+      linarith [hB1 x hxb, Real.norm_eq_abs (deriv f x)]
+    have h2 : |deriv (deriv f) x| ≤ Cb := by
       have := hB2 x hxb; rw [Real.norm_eq_abs] at this
       have : B2 ≤ max (max B0 B1) B2 := le_max_right _ _
-      linarith [hB2 x hxb, Real.norm_eq_abs (deriv (deriv CsubUp) x)]
-    have hw := within_bounds (f := CsubUp) (I := Icc (xiStar - rw / 2) (xiStar + rw / 2)) rfl hx (hcd x hxw) hCbpos.le h1 h2
+      linarith [hB2 x hxb, Real.norm_eq_abs (deriv (deriv f) x)]
+    have hw := within_bounds (f := f) (I := Icc (xiStar - rw / 2) (xiStar + rw / 2)) rfl hx (hcd x hxw) hCbpos.le h1 h2
     exact ⟨h0, hw.1, hw.2⟩
+
+/-- **`ECsubReg` from the holomorphy of the secant function.**  Class: proved under `hGd`, `hGeq`. -/
+theorem ecsubReg_of_holo {G : ℂ → ℂ} {ρ : ℝ} (hρ : 0 < ρ) (hGd : DifferentiableOn ℂ G (ball 0 ρ))
+    (hGeq : ∀ a : ℝ, |a| < ρ → G (a : ℂ) =
+      if a = 0 then deriv (fun q : ℂ => B0ev q 0) 0 else (B0ev 0 (a : ℂ) - B0ev (-(a : ℂ)) (a : ℂ)) / (a : ℂ)) :
+    ECsubReg :=
+  ecsubRegFn_of_holo hρ hGd hGeq (fun _ => rfl)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.ecsubRegFn_of_holo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ecsubRegFn_of_holo
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.ecsubReg_of_holo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

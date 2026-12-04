@@ -26,10 +26,10 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.Upper.Window
   FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.ModularBootstrap.Upper.Comb
 
-/-- **`E8` (ii)**: the vacuum integral. -/
-theorem e8cl2 : UniformEstBuf E8Cl2 := by
-  have h : UniformEst fun rs C P c d => E8Cl2 rs C 0 P c d := by
-    obtain ⟨r0, hr0, hS⟩ := site_data
+/-- **`E8` (ii) over `D : UpperDatum`**: the vacuum integral. -/
+theorem e8cl2Of (D : OuterStrip.UpperDatum) : UniformEstBuf (E8Cl2Of D) := by
+  have h : UniformEst fun rs C P c d => E8Cl2Of D rs C 0 P c d := by
+    obtain ⟨r0, hr0, hS⟩ := site_dataOf D
     refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
     obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
     refine ⟨R, hR, fun P0 hP0 => ?_⟩
@@ -55,8 +55,8 @@ theorem e8cl2 : UniformEstBuf E8Cl2 := by
     set K2 : ℝ := 2 * A * P0.ν0 ^ (-(7 / 3) : ℝ) with hK2
     have hK20 : 0 ≤ K2 := by positivity
     refine ⟨max 1 (max (2 * Cp * Z + K1) K2), le_max_left _ _, fun P hPP hRok => ?_⟩
-    intro D hD
-    obtain ⟨c0', hP1c⟩ := hP P hPP hRok D hD
+    intro Dv hD
+    obtain ⟨c0', hP1c⟩ := hP P hPP hRok Dv hD
     obtain ⟨cl, hcl1, hcl⟩ := lam_le_of_large (ε := 1 / (2 * (Cp * Z + 1))) (by positivity)
     subst hPP
     refine ⟨max c0' (max cl (max 1 (2 / P.ν0))), fun c hc d hd => ?_⟩
@@ -73,11 +73,11 @@ theorem e8cl2 : UniformEstBuf E8Cl2 := by
       rw [div_le_one (by positivity)]
       nlinarith only [mul_nonneg hCp0 hZ0]
     obtain ⟨hδ, hε⟩ := hP1c c hcc0 d hd
-    have hsu := sites_unif P hc0 hCs0 hC0.le (fun k hk => hZ k hk) hδ hε
-    have hT : ∀ n : ℕ, 2 ≤ n → ∀ T : ℝ, airyProdTailExcept 1 n (uSite P.toCutoffParams c) (epsU P c)
-        (airyZero n : ℂ) = (T : ℂ) → T ≤ CT := fun n hn T hT' =>
-      hTT (uSite P.toCutoffParams c) (epsU P c) hsu n (by omega) T hT'
-    -- N ≥ 1 and 2N ≥ ν0 c
+    have hsu := sites_unifOf D P hc0 hCs0 hC0.le (fun k hk => hZ k hk) hδ hε
+    have hT : ∀ n : ℕ, 2 ≤ n → ∀ T : ℝ,
+        airyProdTailExcept 1 n (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (epsUOf D P c)
+          (airyZero n : ℂ) = (T : ℂ) → T ≤ CT := fun n hn T hT' =>
+      hTT (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (epsUOf D P c) hsu n (by omega) T hT'
     have hfl : (P.ν0 * c) - 1 < (Nsplit P.toCutoffParams c : ℝ) := by
       have h := Nat.lt_floor_add_one (P.ν0 * c)
       have e : (Nsplit P.toCutoffParams c : ℝ) = (⌊P.ν0 * c⌋₊ : ℝ) := rfl
@@ -87,20 +87,21 @@ theorem e8cl2 : UniformEstBuf E8Cl2 := by
       exact_mod_cast this.le
     have h2N : P.ν0 * c ≤ ((2 * Nsplit P.toCutoffParams c : ℕ) : ℝ) := by
       push_cast; linarith only [hfl, h2c]
-    obtain ⟨hint, hsq, hsqg, heq⟩ := vac_decomp P c d hN1
+    obtain ⟨hint, hsq, hsqg, heq⟩ := vac_decompOf D P c d hN1
     refine ⟨hint, ?_⟩
-    have hx1 := x1_close P (d := d) hCs0 hZ0 hZs hlam0 (hcl c hcl') hδ hε
-    have hS := pi0_div_sum P hCs0 hCT.le hlam0.le hlam1 hδ hε hT hsqg
-    have hS0 : 0 ≤ ∑' m : ℕ, Pi0 P c (m + 2) / (airyZero 1 - airyZero (m + 2)) :=
-      tsum_nonneg fun m => div_nonneg (pi0_nonneg P c (m + 2) (by omega))
+    have hx1 := x1_closeOf D P (d := d) hCs0 hZ0 hZs hlam0 (hcl c hcl') hδ hε
+    have hS := pi0_div_sumOf D P hCs0 hCT.le hlam0.le hlam1 hδ hε hT hsqg
+    have hS0 : 0 ≤ ∑' m : ℕ, Pi0Of D P c (m + 2) / (airyZero 1 - airyZero (m + 2)) :=
+      tsum_nonneg fun m => div_nonneg (pi0_nonnegOf D P c (m + 2) (by omega))
         (by have := airyZero_lt_of_lt (n := 1) (m := m + 2) le_rfl (by omega); linarith)
-    have hTl := pi0_tail_sum P hCT.le (fun k hk => hZ k hk) hT hN1
-    have hTl0 : 0 ≤ ∑' m : ℕ, Pi0 P c (2 * Nsplit P.toCutoffParams c + 1 + m) :=
-      tsum_nonneg fun m => pi0_nonneg P c _ (by omega)
-    have hpow : ((2 * Nsplit P.toCutoffParams c : ℕ) : ℝ) ^ (-(7 / 3) : ℝ) ≤ P.ν0 ^ (-(7 / 3) : ℝ) * c ^ (-(7 / 3) : ℝ) := by
+    have hTl := pi0_tail_sumOf D P hCT.le (fun k hk => hZ k hk) hT hN1
+    have hTl0 : 0 ≤ ∑' m : ℕ, Pi0Of D P c (2 * Nsplit P.toCutoffParams c + 1 + m) :=
+      tsum_nonneg fun m => pi0_nonnegOf D P c _ (by omega)
+    have hpow : ((2 * Nsplit P.toCutoffParams c : ℕ) : ℝ) ^ (-(7 / 3) : ℝ) ≤
+        P.ν0 ^ (-(7 / 3) : ℝ) * c ^ (-(7 / 3) : ℝ) := by
       rw [← Real.mul_rpow hν0.le hc0.le]
       exact Real.rpow_le_rpow_of_nonpos (by positivity) h2N (by norm_num)
-    have hT2 : ∑' m : ℕ, Pi0 P c (2 * Nsplit P.toCutoffParams c + 1 + m) ≤ K2 * c ^ (-(7 / 3) : ℝ) := by
+    have hT2 : ∑' m : ℕ, Pi0Of D P c (2 * Nsplit P.toCutoffParams c + 1 + m) ≤ K2 * c ^ (-(7 / 3) : ℝ) := by
       refine hTl.trans ?_
       calc 2 * A * ((2 * Nsplit P.toCutoffParams c : ℕ) : ℝ) ^ (-(7 / 3) : ℝ)
           ≤ 2 * A * (P.ν0 ^ (-(7 / 3) : ℝ) * c ^ (-(7 / 3) : ℝ)) := mul_le_mul_of_nonneg_left hpow (by positivity)
@@ -119,7 +120,7 @@ theorem e8cl2 : UniformEstBuf E8Cl2 := by
         _ ≤ |x| + |y| + |d| * |z| := by rw [abs_mul]; linarith [abs_add_le x y]
     refine (e _ _ _).trans ?_
     rw [abs_of_nonneg hTl0, abs_of_nonneg hS0]
-    have hd1 : |d| * ∑' m : ℕ, Pi0 P c (m + 2) / (airyZero 1 - airyZero (m + 2)) ≤ |d| * (K1 * lam c) :=
+    have hd1 : |d| * ∑' m : ℕ, Pi0Of D P c (m + 2) / (airyZero 1 - airyZero (m + 2)) ≤ |d| * (K1 * lam c) :=
       mul_le_mul_of_nonneg_left hS (abs_nonneg d)
     calc _ ≤ (2 * Cp * Z) * (|d| * lam c) + K2 * c ^ (-(7 / 3) : ℝ) + |d| * (K1 * lam c) := by
           linarith only [hx1, hT2, hd1]
@@ -131,6 +132,33 @@ theorem e8cl2 : UniformEstBuf E8Cl2 := by
           linarith only [a1, a2]
       _ = _ := by ring
   exact UniformEst.toBuf h
+
+/-- Virasoro specialisation of `e8cl2Of`. -/
+theorem e8cl2_of_virasoro (h : UniformEstBuf (E8Cl2Of OuterStrip.virasoroUpperDatum)) : UniformEstBuf E8Cl2 := by
+  obtain ⟨r0, hr0, hS⟩ := h
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
+  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
+  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
+  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
+  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
+  obtain ⟨cv, -, hvir⟩ := wtipOf_virasoro_eventually P0 hν
+  refine ⟨C, hC, fun P hPP hRok => ?_⟩
+  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
+  refine ⟨C', hC', fun Dv hDv => ?_⟩
+  obtain ⟨c0', hP1c⟩ := hD Dv hDv
+  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
+  have h1 := hP1c c ((le_max_left _ _).trans hc) d hd
+  obtain ⟨-, -, hW, hPi, -, -⟩ := hvir c ((le_max_right _ _).trans hc)
+  simpa only [E8Cl2Of, E8Cl2, hW P hPP d, hPi P hPP] using h1
+
+/-- **`E8` (ii)**: the vacuum integral. -/
+theorem e8cl2 : UniformEstBuf E8Cl2 := e8cl2_of_virasoro (e8cl2Of OuterStrip.virasoroUpperDatum)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl2Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e8cl2Of
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

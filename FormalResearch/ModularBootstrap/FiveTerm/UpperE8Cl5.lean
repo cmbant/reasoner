@@ -55,11 +55,11 @@ lemma eps_le_of_large {ε : ℝ} (hε : 0 < ε) : ∃ c0 : ℝ, 3 ≤ c0 ∧ ∀
 
 
 set_option maxHeartbeats 2000000 in
-/-- **`E8` (iii), the cell asymptotics with the positivity of the heights** (`E8Cl5P`, the form entering `e8_of_clauses`). -/
-theorem e8cl5P : UniformEstBuf E8Cl5P := by
-  obtain ⟨r1, hr1, hE1⟩ := e1
-  obtain ⟨r2, hr2, hS3⟩ := site_data3
-  obtain ⟨a0, ha0, νs, hνs, Km, hbr⟩ := bridge_global
+/-- **`E8` (iii) over `D : UpperDatum`, the cell asymptotics with the positivity of the heights** (`E8Cl5POf D`). -/
+theorem e8cl5POf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8Cl5POf D) := by
+  obtain ⟨r1, hr1, hE1⟩ := e1Of D
+  obtain ⟨r2, hr2, hS3⟩ := site_data3Of D
+  obtain ⟨a0, ha0, νs, hνs, Km, hbr⟩ := bridge_globalOf D
   obtain ⟨Ca, hCa, na, hinv⟩ := inv_airyAi'_sq_close
   obtain ⟨Vl, hVl, hVl'⟩ := inv_airyAi'_sq_lower
   have hkt := kTip_pos
@@ -80,11 +80,11 @@ theorem e8cl5P : UniformEstBuf E8Cl5P := by
   obtain ⟨Cs, hCs, hPS⟩ := hP2 P0 hok2
   obtain ⟨C0, hC0, Ch, hCh, hbrP⟩ := hbr P0 hνs0
   obtain ⟨K0, c1l, hK0, hc1l, hlam⟩ := lam_eps_bounds P0
-  obtain ⟨g0, hg0, hgP⟩ := etaSharp_high_bounds P0 hν10
-  obtain ⟨Chc, hChc, hhcP⟩ := high_close P0 hν10
-  obtain ⟨c1e, hc1e, he⟩ := epsU_eq P0 hν10
-  obtain ⟨c1j, hc1j, hjet⟩ := chiSh_jet P0
-  obtain ⟨c1q, hc1q, hq⟩ := Mc_pos_quantile P0
+  obtain ⟨g0, hg0, hgP⟩ := etaSharpOf_high_bounds D.toOuterTipDatum P0 hν10
+  obtain ⟨Chc, hChc, hhcP⟩ := high_closeOf D P0 hν10
+  obtain ⟨c1e, hc1e, he⟩ := epsUOf_eq D P0 hν10
+  obtain ⟨c1j, hc1j, hjet⟩ := chiShOf_jet D.toOuterStripDatum P0
+  obtain ⟨c1q, hc1q, hq⟩ := McOf_pos_quantile D.toOuterStripDatum P0
   have hν0 := P0.ν0_pos
   have hCs0 : 0 ≤ Cs := by linarith only [hCs]
   have hCE0 : 0 ≤ CE := by linarith only [hCE]
@@ -94,7 +94,7 @@ theorem e8cl5P : UniformEstBuf E8Cl5P := by
   have hKn : 0 ≤ Kn := by rw [hKndef]; positivity
   set CT : ℝ := CE * (1 + (2 * P0.ν0) ^ (2 / 3 : ℝ)) with hCTdef
   have hCT : 0 ≤ CT := by rw [hCTdef]; positivity
-  obtain ⟨n1, C, hC1, hcore⟩ := cl5_core (C0 := max C0 400000) (C1 := CE) (Cs := Cs) (CT := CT) (Ca := Ca)
+  obtain ⟨n1, C, hC1, hcore⟩ := cl5_coreOf D (C0 := max C0 400000) (C1 := CE) (Cs := Cs) (CT := CT) (Ca := Ca)
     (K := K) (Kn := Kn) (g := g0 / 2) (Ch := Ch) (a0 := a0) (Vl := Vl) (na := na)
     (le_max_right _ _) (by linarith only [ha0]) hCE0 hCs0 hCT hCa hK hKn hCh (by positivity) hVl hinv hVl'
   refine ⟨C, hC1, fun P hPP hPR => ?_⟩
@@ -114,9 +114,9 @@ theorem e8cl5P : UniformEstBuf E8Cl5P := by
     (le_max_right _ _).trans ((le_max_left _ _).trans hPR.2.2)⟩
   obtain ⟨c1g, hc1g, hgc⟩ := hgP P rfl
   obtain ⟨c1h, hc1h, hhc⟩ := hhcP P rfl
-  refine ⟨C', hC'0, fun D hD => ?_⟩
-  obtain ⟨c0E, hEc⟩ := hPE P rfl hR1ok D hD
-  obtain ⟨c0S, hSc⟩ := hPS P rfl hR2ok D hD
+  refine ⟨C', hC'0, fun D' hD => ?_⟩
+  obtain ⟨c0E, hEc⟩ := hPE P rfl hR1ok D' hD
+  obtain ⟨c0S, hSc⟩ := hPS P rfl hR2ok D' hD
   obtain ⟨cK, hcK3, hcK⟩ := eps_le_of_large (show 0 < 1 / (4 * (K + 1)) by positivity)
   obtain ⟨cCh, hcCh3, hcCh⟩ := eps_le_of_large (show 0 < 1 / (2 * (Ch + 1)) by positivity)
   obtain ⟨cg, hcg3, hcg⟩ := eps_le_of_large (show 0 < g0 / (2 * (Chc + 1)) by positivity)
@@ -151,13 +151,11 @@ theorem e8cl5P : UniformEstBuf E8Cl5P := by
   have hεg : c⁻¹ * Real.log c ≤ g0 / (2 * (Chc + 1)) := hcg c hcg'
   refine ⟨hcc rs c d (Nsplit P.toCutoffParams c) hc1 rfl ?_ hdisp hAe hAq ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_,
     fun n hn hn2 => (hI n (by have := P.two_le_n0; omega)).1.le⟩
-  · -- the global scale and weights
-    refine ⟨t, t1, t2, t3, scaleHyp_mono hS (le_max_left _ _), hts2,
+  · refine ⟨t, t1, t2, t3, scaleHyp_mono hS (le_max_left _ _), hts2,
       fun k hk2 hk => he c hce t t1 t2 t3 C0 hS hts1 P rfl k hk2 hk,
       ⟨w, w1, w2, weightHyp_mono hW (le_max_left _ _), hwex, hwbr⟩,
       ⟨v, v1, v2, weightHyp_mono hV (le_max_left _ _), hvt, hvh⟩⟩
-  · -- hS5
-    obtain ⟨hX, hY⟩ := hlc
+  · obtain ⟨hX, hY⟩ := hlc
     have e : 5 * (Cs * lam c) * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
           (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * (Cs * lam c) ^ 2 =
         5 * Cs * (lam c * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
@@ -168,21 +166,17 @@ theorem e8cl5P : UniformEstBuf E8Cl5P := by
     have h3 : 0 ≤ K0 * (c⁻¹ * Real.log c) := mul_nonneg hK0 hε0
     rw [hKdef]
     nlinarith only [h1, h2, h3, hε0, hK0, mul_nonneg hK0 hε0, hCs0]
-  · -- lam²
-    have h3 : 0 ≤ K0 * (c⁻¹ * Real.log c) := mul_nonneg hK0 hε0
+  · have h3 : 0 ≤ K0 * (c⁻¹ * Real.log c) := mul_nonneg hK0 hε0
     refine hlc.2.trans ?_
     rw [hKdef]
     nlinarith only [h3, hCs0, mul_nonneg (mul_nonneg hCs0 hCs0) h3, mul_nonneg hCs0 h3]
-  · -- K ε ≤ 1/4
-    calc K * (c⁻¹ * Real.log c) ≤ K * (1 / (4 * (K + 1))) := mul_le_mul_of_nonneg_left hεK hK
+  · calc K * (c⁻¹ * Real.log c) ≤ K * (1 / (4 * (K + 1))) := mul_le_mul_of_nonneg_left hεK hK
       _ ≤ 1 / 4 := by
         rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith only [hK]
-  · -- Ch ε ≤ 1/2
-    calc Ch * (c⁻¹ * Real.log c) ≤ Ch * (1 / (2 * (Ch + 1))) := mul_le_mul_of_nonneg_left hεCh hCh
+  · calc Ch * (c⁻¹ * Real.log c) ≤ Ch * (1 / (2 * (Ch + 1))) := mul_le_mul_of_nonneg_left hεCh hCh
       _ ≤ 1 / 2 := by
         rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith only [hCh]
-  · -- 1/N ≤ Kn ε
-    have hNp : (0 : ℝ) < (Nsplit P.toCutoffParams c : ℝ) := by linarith only [hNge.1]
+  · have hNp : (0 : ℝ) < (Nsplit P.toCutoffParams c : ℝ) := by linarith only [hNge.1]
     have h1 : 1 / (Nsplit P.toCutoffParams c : ℝ) ≤ 1 / (P.ν0 * c / 2) :=
       one_div_le_one_div_of_le (by positivity) hNge.2
     have h2 : 1 / (P.ν0 * c / 2) = (2 / P.ν0) * c⁻¹ := by field_simp
@@ -193,20 +187,18 @@ theorem e8cl5P : UniformEstBuf E8Cl5P := by
     rw [hKn2]
     calc 1 / (Nsplit P.toCutoffParams c : ℝ) ≤ (2 / P.ν0) * c⁻¹ := h2 ▸ h1
       _ ≤ 2 / P.ν0 * (c⁻¹ * Real.log c) := mul_le_mul_of_nonneg_left h3 (by positivity)
-  · -- n1 ≤ N
-    have h1 : 2 * n1 ≤ P.ν0 * c := by
+  · have h1 : 2 * n1 ≤ P.ν0 * c := by
       have := (div_le_iff₀ hν0P).1 hcn1
       linarith only [this]
     linarith only [hNge.2, h1]
-  · -- the per-cell data
-    intro k hk hk2N
+  · intro k hk hk2N
     have hk2 : 2 ≤ k := by have := P.two_le_n0; omega
     have hk1r : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
     have hk0 : (0 : ℝ) < k := by linarith only [hk1r]
     obtain ⟨hco, hη, -⟩ := hI k hk2
     refine ⟨hco, hη, hJ k hk hk2N, ?_, ?_⟩
     · have := (hq c hcq (k : ℝ) (by linarith only [hk1r])).2.2.2
-      unfold xj1
+      unfold xj1Of
       exact inv_pos.2 this
     · have hd := (hjet c hcj (k : ℝ) (by linarith only [hk1r])).1.deriv
       have hk2Nr : (k : ℝ) ≤ 2 * (Nsplit P.toCutoffParams c : ℝ) := by exact_mod_cast hk2N
@@ -220,8 +212,7 @@ theorem e8cl5P : UniformEstBuf E8Cl5P := by
           ≤ CE * ((k : ℝ) ^ (-2 : ℝ) + (2 * P.ν0) ^ (2 / 3 : ℝ) * (k : ℝ) ^ (-2 : ℝ)) :=
             mul_le_mul_of_nonneg_left (by linarith only [hcv]) hCE0
         _ = CT * (k : ℝ) ^ (-2 : ℝ) := by rw [hCTdef]; ring
-  · -- g ≤ eta²
-    intro k hk hk2N
+  · intro k hk hk2N
     have h1 := (hgc c hcg1 k hk.le hk2N).1
     have h2 := hhc c hch k hk hk2N
     rw [hrpow] at h2
@@ -233,9 +224,50 @@ theorem e8cl5P : UniformEstBuf E8Cl5P := by
     have := (abs_le.mp h2).1
     linarith only [this, h1, h3]
 
+/-- **`E8` (iii) over `D : UpperDatum`, the cell asymptotics**. -/
+theorem e8cl5Of (D : OuterStrip.UpperDatum) : UniformEstBuf (E8Cl5Of D) :=
+  UniformEstBuf.imp (e8cl5POf D) ⟨0, fun _ _ _ _ _ _ _ h => h.1⟩
+
+/-- Virasoro bridge for `E8Cl5P`. -/
+theorem e8cl5P_of_virasoro (h : UniformEstBuf (E8Cl5POf OuterStrip.virasoroUpperDatum)) :
+    UniformEstBuf E8Cl5P := by
+  obtain ⟨r0, hr0, hE⟩ := h
+  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
+  obtain ⟨R, hR, hRP⟩ := hE rs hrs hrs'
+  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by have := kTip_pos; positivity), fun P0 hP0 => ?_⟩
+  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
+  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
+  obtain ⟨cv, -, hvir⟩ := wtipOf_virasoro_eventually P0 hν
+  refine ⟨C, hC, fun P hPP hRok => ?_⟩
+  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
+  refine ⟨C', hC', fun D' hD' => ?_⟩
+  obtain ⟨c0', hP1c⟩ := hD D' hD'
+  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
+  obtain ⟨h5, hpos⟩ := hP1c c ((le_max_left _ _).trans hc) d hd
+  obtain ⟨-, -, -, hPi, hco, -⟩ := hvir c ((le_max_right _ _).trans hc)
+  subst hPP
+  refine ⟨fun n hn hn2 => ?_, fun n hn hn2 => ?_⟩
+  · have h1 := h5 n hn hn2
+    rwa [hPi P rfl n, (hco P rfl n (by have := P.two_le_n0; omega) hn2).1] at h1
+  · have h1 := hpos n hn hn2
+    rwa [(hco P rfl n (by have := P.two_le_n0; omega) hn2).1] at h1
+
+/-- **`E8` (iii), the cell asymptotics with the positivity of the heights** (`E8Cl5P`, the form entering `e8_of_clauses`). -/
+theorem e8cl5P : UniformEstBuf E8Cl5P :=
+  e8cl5P_of_virasoro (e8cl5POf OuterStrip.virasoroUpperDatum)
+
 /-- **`E8` (iii), the cell asymptotics** (clause (iii) in the `UniformEstBuf` shell). -/
 theorem e8cl5 : UniformEstBuf E8Cl5 :=
   UniformEstBuf.imp e8cl5P ⟨0, fun _ _ _ _ _ _ _ h => h.1⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl5POf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e8cl5POf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl5Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e8cl5Of
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.e8cl5P' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

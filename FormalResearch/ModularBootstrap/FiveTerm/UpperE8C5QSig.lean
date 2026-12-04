@@ -21,11 +21,30 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 open OuterStrip UpperDesign UpperE1 FormalResearch.Special FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.Upper.Ramped
 
+/-- `Θ^{(D)}(a) = 1 - e^{-A^{(D)}(a)}`. -/
+noncomputable def thAmpOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (c a : ℝ) : ℝ :=
+  1 - eAmpOf D P c a
+
+/-- The signed `q_sub` at real index over `D : UpperDatum`. -/
+noncomputable def qsAmpOf (D : OuterStrip.UpperDatum) (P : CutoffParams) (c a : ℝ) : ℝ :=
+  D.CsubUp (chiTildeOf D.toOuterTipDatum P c a) * (gAmpOf D P c a * eAmpOf D.toOuterTipDatum P c a)
+
 /-- `Θ(a) = 1 - e^{-A(a)}`. -/
 noncomputable def thAmp (P : CutoffParams) (c a : ℝ) : ℝ := 1 - eAmp P c a
 
 /-- The signed `q_sub` at real index. -/
 noncomputable def qsAmp (P : CutoffParams) (c a : ℝ) : ℝ := CsubUp (chiTilde P c a) * (gAmp P c a * eAmp P c a)
+
+lemma thAmpOf_virasoro_fun (P : CutoffParams) {c : ℝ} (hc : 0 < c) :
+    thAmpOf virasoroOuterTipDatum P c = thAmp P c := by
+  funext a; unfold thAmpOf thAmp; rw [eAmpOf_virasoro_fun P hc]
+
+lemma qsAmpOf_virasoro_fun (P : CutoffParams) {c : ℝ} (hc : 0 < c) :
+    qsAmpOf virasoroUpperDatum P c = qsAmp P c := by
+  funext a; unfold qsAmpOf qsAmp
+  change CsubUp (chiTildeOf virasoroOuterTipDatum P c a) *
+      (gAmpOf virasoroUpperDatum P c a * eAmpOf virasoroOuterTipDatum P c a) = _
+  rw [UpperE6.chiTildeOf_virasoro_fun P hc, gAmpOf_virasoro_fun P hc, eAmpOf_virasoro_fun P hc]
 
 /-- The window `5/2 (3ν_0/k_tip)^{2/3} ≤ r` for `ν_0 ≤ k_tip/3 (2r/5)^{3/2}`. -/
 lemma nu_window {r ν : ℝ} (hr : 0 < r) (hν0 : 0 < ν) (hν : ν ≤ kTip / 3 * (2 * r / 5) ^ (3 / 2 : ℝ)) :
@@ -117,10 +136,11 @@ lemma H_bounds {a Kg Kθ ζ Q1 T R Θ g E g1 g2 θ1 θ2 : ℝ} (ha : 1 ≤ a) (h
       _ ≤ Kg * ζ * T / a ^ 2 + 2 * Kg * Q1 * Kθ * T / a ^ 2 + Q1 * Kθ * T / a ^ 2 := by gcongr
       _ = _ := by ring
 
-/-- **`g` is `WOn (3N)`.** -/
-theorem gAmp_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    WOn (3 * (Nsplit P c : ℝ)) (gAmp P c) K := by
-  obtain ⟨Cp, hCp, hp⟩ := phiF_weightOn (r := 1) one_pos
+/-- **`g^{(D)}` is `WOn (3N)`.** -/
+theorem gAmpOf_wOn (D : OuterStrip.UpperDatum) :
+    ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    WOn (3 * (Nsplit P c : ℝ)) (gAmpOf D P c) K := by
+  obtain ⟨Cp, hCp, hp⟩ := phiFOf_weightOn D (r := 1) one_pos
   obtain ⟨Cs, hCs⟩ := airySite_wOn
   have hk := kTip_pos
   have hκ : 0 < kappaComb := kappaComb_pos
@@ -129,7 +149,7 @@ theorem gAmp_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
   have hν0 := P.ν0_pos
   have hνr : 5 / 2 * (3 * P.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ 1 :=
     nu_window (r := 1) one_pos hν0 (by have := hν.trans (min_le_right _ _); linarith only [this])
-  obtain ⟨K, c1, hK, hc1, hc⟩ := comp_all P hν16 one_pos hνr
+  obtain ⟨K, c1, hK, hc1, hc⟩ := comp_allOf D.toOuterTipDatum P hν16 one_pos hνr
   have hKδ := P.Kδ_pos
   have hCs0 : 0 ≤ Cs := (hCs 1).c0
   set Kp := Cp * K + Cp * K ^ 2 + Cp * K with hKp
@@ -139,21 +159,48 @@ theorem gAmp_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
   refine ⟨Cr + Kp + 2 * Cr * Kp, max c1 ((16 * P.Kδ) ^ 2 + 1), by positivity, le_trans hc1 (le_max_left _ _), fun c hcc => ?_⟩
   simp only [max_le_iff] at hcc
   obtain ⟨hcc1, hcK⟩ := hcc
-  have hc1' : 1 < c := by have : 0 < (16 * P.Kδ) ^ 2 := by positivity
-                          linarith
+  have hc1' : 1 < c := by
+    have : 0 < (16 * P.Kδ) ^ 2 := by positivity
+    linarith
   have hc0 : 0 < c := by linarith
   have hδp := delta_pos P hc1'
   have hδq := delta_lt_quarter P hcK
-  have hphi := hc c hcc1 (fun s => phiF (delta P c) (xiStar + 1 / s)) Cp
+  have hphi := hc c hcc1 (fun s => phiFOf D (delta P c) (xiStar + 1 / s)) Cp
     (fun B => by obtain ⟨w1, w2, h⟩ := hp B (delta P c) ⟨hδp, hδq.le⟩; exact ⟨w1, w2, h⟩)
-  have hphi' : WOn (3 * (Nsplit P c : ℝ)) (fun a => phiF (delta P c) (chiTilde P c a)) Kp := by
+  have hphi' : WOn (3 * (Nsplit P c : ℝ)) (fun a => phiFOf D (delta P c) (chiTildeOf D.toOuterTipDatum P c a)) Kp := by
     refine hphi.congr_pos fun a _ => ?_
     simp only [div_div_cancel₀ one_ne_zero, add_sub_cancel]
   have hsq := (((hCs (3 * (Nsplit P c : ℝ))).const_mul (2 ^ (2 / 3 : ℝ) * kappaComb) (by positivity)).rpow (1 / 2 : ℝ)).const_mul
     (c ^ (-(1 / 3) : ℝ)) (Real.rpow_pos_of_pos hc0 _)
   refine (hsq.mul hphi').congr_pos fun a _ => ?_
-  unfold gAmp
+  unfold gAmpOf
   rw [mul_assoc (2 ^ (2 / 3 : ℝ)) kappaComb]
+
+/-- **`g` is `WOn (3N)`.** -/
+theorem gAmp_wOn : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    WOn (3 * (Nsplit P c : ℝ)) (gAmp P c) K := by
+  obtain ⟨νs, hνs, h⟩ := gAmpOf_wOn virasoroUpperDatum
+  refine ⟨νs, hνs, fun P hν => ?_⟩
+  obtain ⟨K, c1, hK, hc1, hc⟩ := h P hν
+  refine ⟨K, c1, hK, hc1, fun c hcc => ?_⟩
+  simpa only [gAmpOf_virasoro_fun P (show 0 < c by linarith)] using hc c hcc
+
+/-- **`q_sub` at an integer site over `D : UpperDatum`.** -/
+theorem qs_eq_qSubOf (D : OuterStrip.UpperDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P c →
+      qsAmpOf D P c (k : ℝ) = qSubOf D P c (chiTildeOf D.toOuterTipDatum P c (k : ℝ)) := by
+  obtain ⟨c1, hc1, hm⟩ := mid_pointOf D.toOuterTipDatum P hν
+  refine ⟨c1, hc1, fun c hc k hk2 hkN => ?_⟩
+  obtain ⟨-, htau, -⟩ := hm c hc k hk2 hkN
+  have hc0 : 0 < c := by linarith
+  have hlam0 : 0 < lam c := by unfold lam lambdaComb; have := kTip_pos; positivity
+  have hsig : sigmaHatOf D.toOuterTipDatum P c (chiTildeOf D.toOuterTipDatum P c (k : ℝ)) = airySite (k : ℝ) := by
+    unfold sigmaHatOf; rw [htau]; field_simp
+  unfold qsAmpOf gAmpOf eAmpOf ampAvOf qSubOf phiFOf combAmpOf
+  rw [hsig, mul_assoc (2 ^ (2 / 3 : ℝ)) kappaComb (airySite (k : ℝ))]
+  simp only [div_eq_mul_inv, mul_inv_rev, neg_div]
+  ring_nf
 
 /-- **`q_sub` at an integer site.** -/
 theorem qs_eq_qSub (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
@@ -169,17 +216,18 @@ theorem qs_eq_qSub (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ
   rw [hsig, mul_assoc (2 ^ (2 / 3 : ℝ)) kappaComb (airySite (k : ℝ))]
   ring_nf
 
-/-- **`q_sub` is a regular perturbation of `R Θ`.** -/
-theorem qsub_reg : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ D c1 : ℝ, 0 ≤ D ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+/-- **`q_sub` is a regular perturbation of `R Θ` over `D : UpperDatum`.** -/
+theorem qsub_regOf (D : OuterStrip.UpperDatum) :
+    ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ Kq c1 : ℝ, 0 ≤ Kq ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∃ q1 q2 : ℝ → ℝ, ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) →
-      HasDerivAt (qsAmp P c) (q1 a) a ∧ HasDerivAt q1 (q2 a) a ∧
-      |qsAmp P c a| ≤ Rdel (delta P c) (chiTilde P c a) * thAmp P c a / 2 ∧
-      |q1 a| ≤ D * (Rdel (delta P c) (chiTilde P c a) * thAmp P c a) / a ∧
-      |q2 a| ≤ D * (Rdel (delta P c) (chiTilde P c a) * thAmp P c a) / a ^ 2 := by
-  obtain ⟨νg, hνg, hgB⟩ := gAmp_bounds
-  obtain ⟨νw, hνw, hgW⟩ := gAmp_wOn
-  obtain ⟨νθ, hνθ, hθ⟩ := thetaA_wOn
-  obtain ⟨r0, Cb, hr0, hCb, hcj⟩ := csub_jets
+      HasDerivAt (qsAmpOf D P c) (q1 a) a ∧ HasDerivAt q1 (q2 a) a ∧
+      |qsAmpOf D P c a| ≤ Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c a) * thAmpOf D.toOuterTipDatum P c a / 2 ∧
+      |q1 a| ≤ Kq * (Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c a) * thAmpOf D.toOuterTipDatum P c a) / a ∧
+      |q2 a| ≤ Kq * (Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c a) * thAmpOf D.toOuterTipDatum P c a) / a ^ 2 := by
+  obtain ⟨νg, hνg, hgB⟩ := gAmpOf_bounds D
+  obtain ⟨νw, hνw, hgW⟩ := gAmpOf_wOn D
+  obtain ⟨νθ, hνθ, hθ⟩ := thetaAOf_wOn D.toOuterTipDatum
+  obtain ⟨r0, Cb, hr0, hCb, hcj⟩ := csub_jetsOf D
   have hk := kTip_pos
   refine ⟨min (min νg νw) (min νθ (min (kTip / 16) (kTip / 3 * (2 * (r0 / 2) / 5) ^ (3 / 2 : ℝ)))),
     lt_min (lt_min hνg hνw) (lt_min hνθ (lt_min (by positivity) (by positivity))), fun P hν => ?_⟩
@@ -195,9 +243,9 @@ theorem qsub_reg : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
   obtain ⟨Q0, B3, c1g, hQ0, hB3, hc1g, hgb⟩ := hgB P h1
   obtain ⟨Kg, c1k, hKg, hc1k, hgw⟩ := hgW P h2
   obtain ⟨Kθ, c1θ, hKθ, hc1θ, hθw⟩ := hθ P h3
-  obtain ⟨c1w, hc1w, hw⟩ := chiTilde_window P hν16
-  obtain ⟨Cx, c1x, hCx, hc1x, hlog⟩ := UpperE6.tilde_log_deriv P (by linarith)
-  obtain ⟨C0, c1s, hc1s, hsc⟩ := UpperE6.chiTilde_scaleHyp P (by linarith)
+  obtain ⟨c1w, hc1w, hw⟩ := chiTildeOf_window D.toOuterTipDatum P hν16
+  obtain ⟨Cx, c1x, hCx, hc1x, hlog⟩ := UpperE6.tilde_log_derivOf D.toOuterTipDatum P (by linarith)
+  obtain ⟨C0, c1s, hc1s, hsc⟩ := UpperE6.chiTildeOf_scaleHyp D.toOuterTipDatum P (by linarith)
   set Cb' : ℝ := Cb + 1 with hCb'
   have hCb'0 : 0 < Cb' := by positivity
   set ζ : ℝ := 1 / (2 * Cb') with hζ
@@ -233,24 +281,31 @@ theorem qsub_reg : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
         _ ≤ Real.log c := Real.log_le_log (Real.exp_pos _) this
     rw [div_le_iff₀ (by positivity)] at h1
     nlinarith only [h1]
-  have hEeq : eAmp P c = fun a => 1 - thAmp P c a := funext fun a => by unfold thAmp; ring
-  refine ⟨fun a => deriv CsubUp (chiTilde P c a) * deriv (chiTilde P c) a * (gAmp P c a * eAmp P c a) +
-      CsubUp (chiTilde P c a) * (g1 a * eAmp P c a + gAmp P c a * (-θ1 a)),
-    fun a => deriv (deriv CsubUp) (chiTilde P c a) * deriv (chiTilde P c) a ^ 2 * (gAmp P c a * eAmp P c a) +
-      deriv CsubUp (chiTilde P c a) * deriv (deriv (chiTilde P c)) a * (gAmp P c a * eAmp P c a) +
-      2 * deriv CsubUp (chiTilde P c a) * deriv (chiTilde P c) a * (g1 a * eAmp P c a + gAmp P c a * (-θ1 a)) +
-      CsubUp (chiTilde P c a) * (g2 a * eAmp P c a + 2 * g1 a * (-θ1 a) + gAmp P c a * (-θ2 a)), fun a ha haN => ?_⟩
+  have hEeq : eAmpOf D.toOuterTipDatum P c = fun a => 1 - thAmpOf D.toOuterTipDatum P c a :=
+    funext fun a => by unfold thAmpOf; ring
+  refine ⟨fun a => deriv D.CsubUp (chiTildeOf D.toOuterTipDatum P c a) * deriv (chiTildeOf D.toOuterTipDatum P c) a *
+        (gAmpOf D P c a * eAmpOf D.toOuterTipDatum P c a) +
+      D.CsubUp (chiTildeOf D.toOuterTipDatum P c a) *
+        (g1 a * eAmpOf D.toOuterTipDatum P c a + gAmpOf D P c a * (-θ1 a)),
+    fun a => deriv (deriv D.CsubUp) (chiTildeOf D.toOuterTipDatum P c a) *
+        deriv (chiTildeOf D.toOuterTipDatum P c) a ^ 2 * (gAmpOf D P c a * eAmpOf D.toOuterTipDatum P c a) +
+      deriv D.CsubUp (chiTildeOf D.toOuterTipDatum P c a) *
+        deriv (deriv (chiTildeOf D.toOuterTipDatum P c)) a * (gAmpOf D P c a * eAmpOf D.toOuterTipDatum P c a) +
+      2 * deriv D.CsubUp (chiTildeOf D.toOuterTipDatum P c a) * deriv (chiTildeOf D.toOuterTipDatum P c) a *
+        (g1 a * eAmpOf D.toOuterTipDatum P c a + gAmpOf D P c a * (-θ1 a)) +
+      D.CsubUp (chiTildeOf D.toOuterTipDatum P c a) *
+        (g2 a * eAmpOf D.toOuterTipDatum P c a + 2 * g1 a * (-θ1 a) + gAmpOf D P c a * (-θ2 a)), fun a ha haN => ?_⟩
   obtain ⟨hg0, hgle, hAlo, hA0, hgν, hx1⟩ := hgb c hcg a ha haN
-  have hxξ : xiStar < chiTilde P c a := (hlog c hcx a ha).1
-  have hxr0 : chiTilde P c a < xiStar + r0 := by
+  have hxξ : xiStar < chiTildeOf D.toOuterTipDatum P c a := (hlog c hcx a ha).1
+  have hxr0 : chiTildeOf D.toOuterTipDatum P c a < xiStar + r0 := by
     have := hw c hcw a ha haN
     linarith only [this, hwr0, hr0]
   obtain ⟨hC0d, hC1d, hCs, hD1', hD2'⟩ := hcj _ hxξ hxr0
-  have hΘ0 : 0 < thAmp P c a := hθ'.pos a ha haN
-  have hE : eAmp P c a = 1 - thAmp P c a := by unfold thAmp; ring
-  have hE0 : 0 ≤ eAmp P c a := (Real.exp_pos _).le
-  set R := Rdel (delta P c) (chiTilde P c a) with hRdef
-  set g := gAmp P c a with hgdef
+  have hΘ0 : 0 < thAmpOf D.toOuterTipDatum P c a := hθ'.pos a ha haN
+  have hE : eAmpOf D.toOuterTipDatum P c a = 1 - thAmpOf D.toOuterTipDatum P c a := by unfold thAmpOf; ring
+  have hE0 : 0 ≤ eAmpOf D.toOuterTipDatum P c a := (Real.exp_pos _).le
+  set R := Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c a) with hRdef
+  set g := gAmpOf D P c a with hgdef
   have hg2pos : 0 < c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ) :=
     mul_pos (Real.rpow_pos_of_pos hc0 _) (Real.rpow_pos_of_pos (by linarith) _)
   have hR0 : 0 < R := by
@@ -259,91 +314,119 @@ theorem qsub_reg : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ ν
     have : Q0 * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) * R ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by positivity) hneg
     linarith only [hgle, this, hg0]
-  -- the key inequality
-  have hkey : g * eAmp P c a ≤ ζ * (R * thAmp P c a) := by
-    have hq := qTheta2 (Q := 2 * Cb' * Q0) (g2 := c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) (A := ampAv P c a)
+  have hkey : g * eAmpOf D.toOuterTipDatum P c a ≤ ζ * (R * thAmpOf D.toOuterTipDatum P c a) := by
+    have hq := qTheta2 (Q := 2 * Cb' * Q0) (g2 := c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ))
+      (A := ampAvOf D.toOuterTipDatum P c a)
       (B := B3 * (P.Kδ * Real.log c)) (by positivity) hg2pos.le hAlo (by linarith only [hlogL, hCb'0, hQ0])
-    have h5 : 2 * Cb' * g * eAmp P c a ≤ R * (1 - eAmp P c a) := by
+    have h5 : 2 * Cb' * g * eAmpOf D.toOuterTipDatum P c a ≤ R * (1 - eAmpOf D.toOuterTipDatum P c a) := by
       have h6 : 2 * Cb' * g ≤ 2 * Cb' * (Q0 * (c ^ (-(2 / 3) : ℝ) * a ^ (2 / 3 : ℝ)) * R) :=
         mul_le_mul_of_nonneg_left hgle (by positivity)
       have h7 := mul_le_mul_of_nonneg_right h6 hE0
       have h8 := mul_le_mul_of_nonneg_left hq hR0.le
-      unfold eAmp at hq h7 h8 ⊢
+      unfold eAmpOf at hq h7 h8 ⊢
       nlinarith only [h7, h8]
-    unfold thAmp
+    unfold thAmpOf
     rw [hζ, div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
     nlinarith only [h5]
   have hgR : g ≤ Q1 * R := by
     have := mul_le_mul_of_nonneg_left hgν hQ0.le
     nlinarith only [hgle, this, hR0, hQ1]
-  -- jets of `H`
-  obtain ⟨hHb, hH1b, hH2b⟩ := H_bounds (T := R * thAmp P c a) (R := R) (Θ := thAmp P c a) (E := eAmp P c a) (g := g)
+  obtain ⟨hHb, hH1b, hH2b⟩ := H_bounds (T := R * thAmpOf D.toOuterTipDatum P c a) (R := R)
+    (Θ := thAmpOf D.toOuterTipDatum P c a) (E := eAmpOf D.toOuterTipDatum P c a) (g := g)
     (g1 := g1 a) (g2 := g2 a) (θ1 := θ1 a) (θ2 := θ2 a) (Kg := Kg) (Kθ := Kθ) (ζ := ζ) (Q1 := Q1) ha hKg hKθ hΘ0
     rfl hE0 hg0 hkey hgR (hg.b1 a ha haN) (hg.b2 a ha haN) (hθ'.b1 a ha haN) (hθ'.b2 a ha haN)
-  -- jets of the curve
   have hx1p := hs.pos a ha
   have hxd := (hlog c hcx a ha).2
-  have hxle : chiTilde P c a - xiStar ≤ 1 := by linarith only [hx1]
+  have hxle : chiTildeOf D.toOuterTipDatum P c a - xiStar ≤ 1 := by linarith only [hx1]
   have ha0 : 0 < a := by linarith
-  have hx1b : |deriv (chiTilde P c) a| ≤ CX / a := by
+  have hx1b : |deriv (chiTildeOf D.toOuterTipDatum P c) a| ≤ CX / a := by
     rw [abs_of_pos hx1p]
-    calc deriv (chiTilde P c) a ≤ Cx * (chiTilde P c a - xiStar) / a := hxd
+    calc deriv (chiTildeOf D.toOuterTipDatum P c) a ≤ Cx * (chiTildeOf D.toOuterTipDatum P c a - xiStar) / a := hxd
       _ ≤ Cx * 1 / a := by gcongr
       _ ≤ CX / a := by gcongr; nlinarith only [mul_nonneg hC00 hCx]
-  have hx2b : |deriv (deriv (chiTilde P c)) a| ≤ CX / a ^ 2 := by
+  have hx2b : |deriv (deriv (chiTildeOf D.toOuterTipDatum P c)) a| ≤ CX / a ^ 2 := by
     have h1 := hs.b2 a ha
-    have hx1c : deriv (chiTilde P c) a ≤ Cx / a := by
-      calc deriv (chiTilde P c) a ≤ Cx * (chiTilde P c a - xiStar) / a := hxd
+    have hx1c : deriv (chiTildeOf D.toOuterTipDatum P c) a ≤ Cx / a := by
+      calc deriv (chiTildeOf D.toOuterTipDatum P c) a ≤ Cx * (chiTildeOf D.toOuterTipDatum P c a - xiStar) / a := hxd
         _ ≤ Cx * 1 / a := by gcongr
         _ = Cx / a := by ring
-    have h2 : C0 * deriv (chiTilde P c) a / a ≤ C0 * (Cx / a) / a := by gcongr
+    have h2 : C0 * deriv (chiTildeOf D.toOuterTipDatum P c) a / a ≤ C0 * (Cx / a) / a := by gcongr
     refine h1.trans (h2.trans ?_)
     have : C0 * (Cx / a) / a = C0 * Cx / a ^ 2 := by field_simp
     rw [this]
     gcongr
     nlinarith only [hCX, hCx, hC00]
-  obtain ⟨hb0, hb1, hb2⟩ := signed_bounds (a := a) (Cb := Cb) (Cx := CX) (Z := ζ * (R * thAmp P c a))
-    (Z1 := ζ1 * (R * thAmp P c a)) (Z2 := ζ2 * (R * thAmp P c a)) ha hCb (by positivity)
-    hCs hD1' hD2' hx1b hx2b hHb hH1b hH2b
-  have hθd : HasDerivAt (thAmp P c) (θ1 a) a := hθ'.d0 a ha haN
-  have hE' : HasDerivAt (eAmp P c) (-θ1 a) a := by
+  obtain ⟨hb0, hb1, hb2⟩ := signed_bounds (a := a) (Cb := Cb) (Cx := CX)
+    (Z := ζ * (R * thAmpOf D.toOuterTipDatum P c a))
+    (Z1 := ζ1 * (R * thAmpOf D.toOuterTipDatum P c a)) (Z2 := ζ2 * (R * thAmpOf D.toOuterTipDatum P c a))
+    ha hCb (by positivity) hCs hD1' hD2' hx1b hx2b hHb hH1b hH2b
+  have hθd : HasDerivAt (thAmpOf D.toOuterTipDatum P c) (θ1 a) a := hθ'.d0 a ha haN
+  have hE' : HasDerivAt (eAmpOf D.toOuterTipDatum P c) (-θ1 a) a := by
     have := hθd.const_sub 1
     rw [hEeq]; exact this
   have hE'' : HasDerivAt (fun a => -θ1 a) (-θ2 a) a := (hθ'.d1 a ha haN).neg
-  have hH0 : HasDerivAt (fun a => gAmp P c a * eAmp P c a) (g1 a * eAmp P c a + gAmp P c a * (-θ1 a)) a :=
+  have hH0 : HasDerivAt (fun a => gAmpOf D P c a * eAmpOf D.toOuterTipDatum P c a)
+      (g1 a * eAmpOf D.toOuterTipDatum P c a + gAmpOf D P c a * (-θ1 a)) a :=
     (hg.d0 a ha haN).mul hE'
-  have hH1 : HasDerivAt (fun a => g1 a * eAmp P c a + gAmp P c a * (-θ1 a))
-      (g2 a * eAmp P c a + 2 * g1 a * (-θ1 a) + gAmp P c a * (-θ2 a)) a := by
+  have hH1 : HasDerivAt (fun a => g1 a * eAmpOf D.toOuterTipDatum P c a + gAmpOf D P c a * (-θ1 a))
+      (g2 a * eAmpOf D.toOuterTipDatum P c a + 2 * g1 a * (-θ1 a) + gAmpOf D P c a * (-θ2 a)) a := by
     have := ((hg.d1 a ha haN).mul hE').add ((hg.d0 a ha haN).mul hE'')
     exact this.congr_deriv (by ring)
-  obtain ⟨hd0, hd1⟩ := signed_hasDeriv (x := chiTilde P c) (x1 := deriv (chiTilde P c))
-    (x2 := deriv (deriv (chiTilde P c))) (Cs := CsubUp) (D1 := deriv CsubUp) (D2 := deriv (deriv CsubUp))
-    (H := fun a => gAmp P c a * eAmp P c a) (H1 := fun a => g1 a * eAmp P c a + gAmp P c a * (-θ1 a))
-    (H2 := fun a => g2 a * eAmp P c a + 2 * g1 a * (-θ1 a) + gAmp P c a * (-θ2 a))
+  obtain ⟨hd0, hd1⟩ := signed_hasDeriv (x := chiTildeOf D.toOuterTipDatum P c)
+    (x1 := deriv (chiTildeOf D.toOuterTipDatum P c))
+    (x2 := deriv (deriv (chiTildeOf D.toOuterTipDatum P c))) (Cs := D.CsubUp) (D1 := deriv D.CsubUp)
+    (D2 := deriv (deriv D.CsubUp))
+    (H := fun a => gAmpOf D P c a * eAmpOf D.toOuterTipDatum P c a)
+    (H1 := fun a => g1 a * eAmpOf D.toOuterTipDatum P c a + gAmpOf D P c a * (-θ1 a))
+    (H2 := fun a => g2 a * eAmpOf D.toOuterTipDatum P c a + 2 * g1 a * (-θ1 a) + gAmpOf D P c a * (-θ2 a))
     (hs.d0 a ha) (hs.d1 a ha) hC0d hC1d hH0 hH1
-  have hT0 : 0 ≤ R * thAmp P c a := by positivity
+  have hT0 : 0 ≤ R * thAmpOf D.toOuterTipDatum P c a := by positivity
   have hza : 0 < a ^ 2 := by positivity
   refine ⟨hd0, hd1, ?_, ?_, ?_⟩
   · refine hb0.trans ?_
-    have : Cb * (ζ * (R * thAmp P c a)) ≤ 1 / 2 * (R * thAmp P c a) := by
+    have : Cb * (ζ * (R * thAmpOf D.toOuterTipDatum P c a)) ≤ 1 / 2 * (R * thAmpOf D.toOuterTipDatum P c a) := by
       have h1 : Cb * ζ ≤ 1 / 2 := by
         rw [hζ, ← mul_div_assoc, mul_one, div_le_div_iff₀ (by positivity) (by norm_num)]
         nlinarith only [hCb, hCb']
       nlinarith only [mul_le_mul_of_nonneg_right h1 hT0]
     linarith only [this]
   · refine hb1.trans ?_
-    have e : Cb * (CX * (ζ * (R * thAmp P c a)) + ζ1 * (R * thAmp P c a)) / a = D1 * (R * thAmp P c a) / a := by
+    have e : Cb * (CX * (ζ * (R * thAmpOf D.toOuterTipDatum P c a)) + ζ1 * (R * thAmpOf D.toOuterTipDatum P c a)) / a =
+        D1 * (R * thAmpOf D.toOuterTipDatum P c a) / a := by
       rw [hD1]; ring
     rw [e]
     gcongr
     linarith only [hD20]
   · refine hb2.trans ?_
-    have e : Cb * (CX ^ 2 * (ζ * (R * thAmp P c a)) + CX * (ζ * (R * thAmp P c a)) + 2 * CX * (ζ1 * (R * thAmp P c a)) +
-        ζ2 * (R * thAmp P c a)) / a ^ 2 = D2 * (R * thAmp P c a) / a ^ 2 := by
+    have e : Cb * (CX ^ 2 * (ζ * (R * thAmpOf D.toOuterTipDatum P c a)) +
+        CX * (ζ * (R * thAmpOf D.toOuterTipDatum P c a)) + 2 * CX * (ζ1 * (R * thAmpOf D.toOuterTipDatum P c a)) +
+        ζ2 * (R * thAmpOf D.toOuterTipDatum P c a)) / a ^ 2 = D2 * (R * thAmpOf D.toOuterTipDatum P c a) / a ^ 2 := by
       rw [hD2]; ring
     rw [e]
     gcongr
     linarith only [hD10]
+
+/-- **`q_sub` is a regular perturbation of `R Θ`.** -/
+theorem qsub_reg : ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ D c1 : ℝ, 0 ≤ D ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∃ q1 q2 : ℝ → ℝ, ∀ a : ℝ, 1 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) →
+      HasDerivAt (qsAmp P c) (q1 a) a ∧ HasDerivAt q1 (q2 a) a ∧
+      |qsAmp P c a| ≤ Rdel (delta P c) (chiTilde P c a) * thAmp P c a / 2 ∧
+      |q1 a| ≤ D * (Rdel (delta P c) (chiTilde P c a) * thAmp P c a) / a ∧
+      |q2 a| ≤ D * (Rdel (delta P c) (chiTilde P c a) * thAmp P c a) / a ^ 2 := by
+  obtain ⟨νs, hνs, h⟩ := qsub_regOf virasoroUpperDatum
+  refine ⟨νs, hνs, fun P hν => ?_⟩
+  obtain ⟨D, c1, hD, hc1, hc⟩ := h P hν
+  refine ⟨D, c1, hD, hc1, fun c hcc => ?_⟩
+  have hc0 : 0 < c := by linarith
+  obtain ⟨q1, q2, hq⟩ := hc c hcc
+  refine ⟨q1, q2, fun a ha haN => ?_⟩
+  have h1 := hq a ha haN
+  rw [qsAmpOf_virasoro_fun P hc0] at h1
+  change HasDerivAt (qsAmp P c) (q1 a) a ∧ HasDerivAt q1 (q2 a) a ∧
+      |qsAmp P c a| ≤ Rdel (delta P c) (chiTildeOf virasoroOuterTipDatum P c a) * thAmpOf virasoroOuterTipDatum P c a / 2 ∧
+      |q1 a| ≤ D * (Rdel (delta P c) (chiTildeOf virasoroOuterTipDatum P c a) * thAmpOf virasoroOuterTipDatum P c a) / a ∧
+      |q2 a| ≤ D * (Rdel (delta P c) (chiTildeOf virasoroOuterTipDatum P c a) * thAmpOf virasoroOuterTipDatum P c a) / a ^ 2 at h1
+  simpa only [UpperE6.chiTildeOf_virasoro_fun P hc0, thAmpOf_virasoro_fun P hc0] using h1
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.gAmp_wOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
