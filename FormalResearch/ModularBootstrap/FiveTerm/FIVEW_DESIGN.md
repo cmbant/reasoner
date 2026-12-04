@@ -155,9 +155,27 @@ lemmas that already have `Of` versions.
       `wtip_near_siteOf`, `e7_interpOf`.
     Virasoro duplicates still carrying their own proofs (retire with the B1 list, after the B4 assembly): every Virasoro declaration
     these `…Of` copies were made from.
-  - **B2b**, cells and E7 assembly (28 files, 7.6k lines): Assembly, Below, BodyEsm, Cell*, Diff*, EsmWin, Final,
-    Hb3, Near{Env,Int,Pt,SiteB,W}, PointSum, S1Bound, SigmaCell, Unif2-Unif7. `HeightHyps` (23 users) is the first
-    definition to generalise.
+  - **B2b** (done, U9-B2b), cells and E7 assembly (28 files, 7.6k lines, all gained an `Of` section; 2.9k lines added): Assembly, Below, BodyEsm,
+    Cell*, Diff*, EsmWin, Final, Hb3, Near{Env,Int,Pt,SiteB,W}, PointSum, S1Bound, SigmaCell, Unif2-Unif7. Route: *Of copy of the proof*
+    appended in the same file, generated from the Virasoro text exactly as in B2a (no Virasoro statement touched). Two exceptions: (a) `Unif5`:
+    the uniform radius `fexact_window_unif` is now an instance of the new abstract `fexact_window_unif_of_ext` (as `fexact_window` is of
+    `fexact_window_of_ext`), and `fexact_window_unifOf D` is the other instance, so that Virasoro proof is not duplicated (`fexact_window_of_ext`
+    itself can be re-derived from the uniform one in B5); `e7_E_window_unifOf` is the `e7Of_E_window` proof with the uniform radii;
+    (b) `NearInt`: `windowCellOf D` (the `UpperA4Cell.window_cell` argument with `σ̂^{(D)}`, `x_split^{(D)}`) is a local copy of the U10-B1
+    `UpperA4Cell.window_cellOf` (dedupe at integration). `Assembly` now imports `UpperE7Of` (for `E7BodyOf`).
+    **Exported interface for B3-B4** (`UpperE7` namespace, over `D : UpperDatum` unless noted):
+    - `HeightHypsOf D P Ce c` (CellTotal), `Esm2Of D`, `Bad7Of (D : OuterTipDatum)` (Assembly), `Esm6Of D`, `Esm2WinOf D` (BodyEsm, EsmWin);
+    - cells and sites: `xiDet_gap_absOf`, `xiDet_cell_pairOf`, `xiDet_cell_pair_refOf`, `xiDet_cell_sumTOf`, `xiDet_central_cellOf`,
+      `xiDet_cell_lowOf`, `xiDet_cell_highOf`, `xiDet_cell_totalOf`, `xiDet_sum_belowOf`, `xiDet_sum_windowOf`, `xiDet_diff_cellOf`,
+      `xiDet_diff_sigmaOf`, `xiDet_diff_lobeOf`, `nearSite_intOf`, `nearSite_B_boundOf`, `wtip_cell_boundOf`, `windowCellOf`;
+    - assembly: `e7_assemblyOf` (Ξ-identity and the three pointwise clauses), `e7Body_of_splitOf`, `e7_hb3Of` (the `W|Ξ - Ξ(ξ_*)|` integral),
+      `e7Body_of_esmOf`, `esm6_of_winOf`, `e7Body_of_winOf`, uniform forms `e7_assembly_unifOf`, `e7_hb3_unifOf`, `e7Body_of_esm_unifOf`,
+      `e7_E_window_unifOf`, `fexact_window_unifOf`, and the top `e7Of_of_esm6 D ρ₂ hρ₂ hS` / **`e7Of_of_win D ρ₂ hρ₂ hS : E7Of D`** with
+      `hS : ∃ νS > 0, ∃ KmS, ∀ P, P.ν0 ≤ νS → KmS P.ν0 ≤ P.Kδ → 2 Cbuf + 8 ≤ CI → ∀ Ce, ∀ Cs ≥ 0, Esm2WinOf D ρ₂ P Ce Cs`. No tip thermal
+      datum `T` and no `ECsubReg` enter: `e1Of D`, `site_data3Of D`, `e8Of D` are called inside. So `E7Of D` reduces to the window statement `Esm2WinOf`,
+      which B3 (`UpperE7Pieces`, `Esm2Reg`) proves from the pieces and B4 (the tip-kernel chart) feeds.
+    Virasoro duplicates still carrying their own proofs (retire with the B1 and B2a lists, B5): every Virasoro declaration these `…Of` copies were
+    made from, in the 28 files; `HeightHyps` is the first to go.
   - **B3**, pieces and τ-tail (34 files, 6.7k lines): AiryC1, EsmReg, GPairExt, LangerJoint, Piece*, Tail{Cauchy,Spec,Sum},
     TauCore{Airy,Chart}, TauTail*.
   - **B4**, tip-kernel chart and top (41 files, 7.4k lines): TauChart*, Main, Complete. Also a new `UpperE7GW` with
@@ -313,7 +331,7 @@ from `FPFinal`).
 - **Checks at each `gw_` headline:** `probW2Q1` (`c_0^* > 0`) and `probFracMu` (`μ < 1/4`), as for E6.
 
 **Order and estimate.** The critical path is:
-1. U9-B2a/B2b (B0, B1 done), then B3, then B4.
+1. U9 B3, then B4 (B0, B1, B2a, B2b done).
 2. U10-B3.
 3. U12.
 
