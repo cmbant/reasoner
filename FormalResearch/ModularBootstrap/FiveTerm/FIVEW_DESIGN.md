@@ -190,6 +190,7 @@ lemmas that already have `Of` versions.
   and the `a4_core_of_parts` chain keep their own proofs beside `cell1_coreOf`/`low_coreOf`. Once `E7Of
   virasoroUpperDatum` is proved (B4), they become instances of the datum versions through the `a4Core_vir`
   large-`c` bridge, with no `E7 → E7Of virasoroUpperDatum` converse needed; delete the copies then.
+  Also drop `UpperE7NearInt.windowCellOf`, which has the same statement as `UpperA4Cell.window_cellOf`.
 - **Parallelism is limited.** The L0 TauChart leaves (B4) and the generic leaves of B2a can start early. B3 and B4
   overlap only if B3 first publishes the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo,
   PieceL2, TauCoreChart, TauTailCells, TauTailId).
