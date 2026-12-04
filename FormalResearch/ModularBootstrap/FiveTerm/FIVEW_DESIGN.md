@@ -203,13 +203,7 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
 - **Batches:**
   - **B1** (18 files, 3.2k lines): Window, Slope, Shell, Cell, Pref, PrefSharp, PrefLower, Neg, CpreLower, Cell1,
     LowCmp, Cell1Shell, First, Wpt, Low, LowShell, LowCore, Core.
-    **Status (lane a4b1, 2026-12-04):** done and built: `Pref`, `PrefSharp`, `PrefLower`, `Neg` (`cpre_upper_gen`,
-    `cpre_upperOf`), `Cell`. `MidBridge` updated for `prefOf`. Not done: `Window`, `Slope`, `Shell` (need the general-`D`
-    σ̂ window monotonicity `sigmaHat_window`/`tauHat_deriv_quarter`, U9-B1 Tred/ChartPsi, Virasoro-only today); `CpreLower`
-    (needs a datum saddle identity for `D.B0ev(-a,a)`, the analogue of `B0ev_eq_B0raw_saddle`). Blocked behind these:
-    `Cell1`, `Cell1Shell`, `LowCmp`, `LowCore`, `Core`. Done (lane a4b1): `First` (`wtip_first_pref_gen`/`_tail_gen`/`_ge_gen`, `wtip_first_geOf`, `e8cellFirstOf`; Virasoro
-    `e8cellFirst` bridged by `wtipOf_virasoro_eventually`, no side conditions in the statements) and `Wpt` (`wtip_pt_factor_gen`,
-    `wtip_pt_factorOf`). Not started: `Low`, `LowShell` (need `etaOf`/`epsUOf` bridges, `eta_low` over `D`, `wtip_re_continuousOf`).
+    **Status (lane a4b1, 2026-12-04):** done and built: `Pref`, `PrefSharp`, `PrefLower`, `Neg` (`cpre_upper_gen`, `cpre_upperOf` via `B0ev_zero_zero_posOf`; the lane's duplicate `B0ev_zero_zero_of` is removed), `Cell`, `First` (`wtip_first_pref_gen`/`_tail_gen`/`_ge_gen`, `wtip_first_geOf`, `e8cellFirstOf`), `Wpt` (`wtip_pt_factor_gen`, `wtip_pt_factorOf`), `Window` (`kappa_sigmaHatOf_chi1`, `v_ge_firstOf` over `OuterTipDatum`), `Slope` (`sigma_slopeOf`), `Shell` (`A4CoreOf`, `A4ConclOf`, `a4_regionI_of_coreOf`; Virasoro `a4_regionI_of_core` through `a4Core_vir`), and `CpreLower` (the Virasoro instance of `cpre_lowerOf` / `B0ev_saddle_re_lowerOf`, `UpperE4SaddleLowerOf`). `MidBridge` updated for `prefOf`. `MidBridge`/`Cell1`/`Cell1Shell` imports now datum-level (`Pref`, `Neg`, `Slope`); their proofs not yet re-checked. Not started: `Low`, `LowShell` (need `etaOf`/`epsUOf` bridges, `eta_low` over `D`, `wtip_re_continuousOf`), then `Cell1`, `Cell1Shell`, `LowCmp`, `LowCore`, `Core`.
   - **B2** (19 files, 3.1k lines): Mid0, MidBk, MidBridge, MidCancel, MidEta, MidX, MidLin, MidMono, MidPts, MidData,
     MidBodies, MidNearW, MidCore, MidOv, MidAll, MidAux, MidShell, MidNode, Cell8.
   - **B3** (7 files, 2.1k lines): MidFarGeo, MidFarCell, MidNear, MidNearCell, MidFinal, Final, `UpperFinalA4`.
