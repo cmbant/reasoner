@@ -159,4 +159,28 @@ def A4PrefLower : Prop :=
 #guard_msgs (whitespace := lax) in
 #print axioms e7_window_lower
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.e7_window_core' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e7_window_core
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.e7_window_lowerOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e7_window_lowerOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.prefOf_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms prefOf_nonneg
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.FexactOf_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FexactOf_nonneg
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.PrefA4_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms PrefA4_nonneg
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.PrefA4Of_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms PrefA4Of_nonneg
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref

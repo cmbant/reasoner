@@ -75,4 +75,12 @@ theorem e7_window_lower_sharpOf (D : UpperDatum) {P : UpperParams} {c d x Esm Xi
 #guard_msgs (whitespace := lax) in
 #print axioms e7_window_lower_sharp
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.e7_window_sharp_core' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e7_window_sharp_core
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.e7_window_lower_sharpOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e7_window_lower_sharpOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref

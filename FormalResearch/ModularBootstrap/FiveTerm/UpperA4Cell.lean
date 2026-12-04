@@ -107,4 +107,20 @@ theorem window_cellOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : 
 #guard_msgs (whitespace := lax) in
 #print axioms window_cell
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell.kappa_sigmaHat_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms kappa_sigmaHat_eq
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell.kappa_sigmaHat_xsplitOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms kappa_sigmaHat_xsplitOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell.window_cell_of_kappa' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms window_cell_of_kappa
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell.window_cellOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms window_cellOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell

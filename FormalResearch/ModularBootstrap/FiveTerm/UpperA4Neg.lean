@@ -345,4 +345,16 @@ theorem cpre_upperOf (D : OuterStrip.UpperDatum) : ∃ L : ℝ, 0 < L ∧ ∀ (C
 #guard_msgs (whitespace := lax) in
 #print axioms cpre_upper
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg.cpre_upper_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms cpre_upper_gen
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg.B0ev_zero_zero_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms B0ev_zero_zero_of
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg.cpre_upperOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms cpre_upperOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg

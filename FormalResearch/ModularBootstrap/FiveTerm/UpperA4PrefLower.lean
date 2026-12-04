@@ -392,4 +392,100 @@ theorem a4PrefLowerOf_thm (D : UpperDatum) : A4PrefLowerOf D := by
 #guard_msgs (whitespace := lax) in
 #print axioms a4PrefLower
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.one_sub_z_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms one_sub_z_ne_zero
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.norm_mEps_mul_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms norm_mEps_mul_sqrt
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.phiG_eq_mod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms phiG_eq_mod
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.phiG_halfDisc_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms phiG_halfDisc_eq
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.continuousOn_phiG' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms continuousOn_phiG
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.phiG_eq_closure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms phiG_eq_closure
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.phi_eq_closure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms phi_eq_closure
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.phi_eq_halfDisc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms phi_eq_halfDisc
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fnorm_slit_geG' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fnorm_slit_geG
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fnorm_slit_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fnorm_slit_ge
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fnorm_slit_geOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fnorm_slit_geOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fDelta_zero_of_G' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fDelta_zero_of_G
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.gout_zero_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gout_zero_of
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.Fexact_eq_norm_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Fexact_eq_norm_ge
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.FexactOf_eq_norm_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FexactOf_eq_norm_ge
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fnorm_ge_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fnorm_ge_gen
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fexact_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fexact_ge
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fexact_geOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fexact_geOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.exists_fnorm_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_fnorm_lower
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.exists_fnorm_lowerOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_fnorm_lowerOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fexact_window_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fexact_window_lower
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fexact_window_lowerOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms fexact_window_lowerOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.a4Pref_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms a4Pref_gen
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.a4PrefLowerOf_thm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms a4PrefLowerOf_thm
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower
