@@ -1846,6 +1846,7 @@ public import FormalResearch.ModularBootstrap.Integrality.Lattice.ExteriorDomina
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.RepairLift
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.ConditionalAssembly
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.ReserveFloor
+public import FormalResearch.ModularBootstrap.Integrality.Lattice.LatReserve
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.RowAtom
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.MassAdjust
 public import FormalResearch.ModularBootstrap.Integrality.Lattice.RowFamily
