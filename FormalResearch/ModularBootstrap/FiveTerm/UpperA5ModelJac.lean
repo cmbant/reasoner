@@ -17,8 +17,21 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelJac
 
-open UpperDesign UpperA5WindowDensity UpperA5ModelCut UpperA5ModelIntegrand UpperE1 UpperE8 FormalResearch.Special
-  FormalResearch.ModularBootstrap.Upper.Ramped
+open UpperDesign OuterStrip UpperA5WindowDensity UpperA5ModelCut UpperA5ModelIntegrand UpperE1 UpperE8
+  FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped
+
+/-- General-weight `Y^{(D)}(x) = R_δ(x) (1 - e^{-2^{2/3} τ_reg κ σ̂^{(D)}}) - q_sub^{(D)}(x)`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+noncomputable def YxOf (D : UpperDatum) (P : CutoffParams) (c x : ℝ) : ℝ :=
+  Rdel (delta P c) x *
+      (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) *
+        (kappaComb * sigmaHatOf D.toOuterTipDatum P c x)))) -
+    qSubOf D P c x
+
+/-- General-weight physical-weight integrand `cd^{(D)}(x) combAmp^{(D)}(x) Y^{(D)}(x)`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+noncomputable def GxOf (D : UpperDatum) (P : CutoffParams) (c x : ℝ) : ℝ :=
+  windowCardyDensityOf D c x * combAmpOf D.toOuterStripDatum (delta P c) x * YxOf D P c x
 
 /-- `Y(x) = R_δ(x) (1 - e^{-2^{2/3} τ_reg κ σ̂}) - q_sub(x)`. -/
 noncomputable def Yx (P : CutoffParams) (c x : ℝ) : ℝ :=
@@ -26,6 +39,25 @@ noncomputable def Yx (P : CutoffParams) (c x : ℝ) : ℝ :=
 
 /-- The physical-weight integrand `cd(x) combAmp(x) Y(x)`. -/
 noncomputable def Gx (P : CutoffParams) (c x : ℝ) : ℝ := windowCardyDensity c x * combAmp (delta P c) x * Yx P c x
+
+lemma YxOf_virasoro (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
+    YxOf virasoroUpperDatum P c x = Yx P c x := by
+  unfold YxOf Yx
+  rw [virasoroUpperDatum_toOuterTipDatum, sigmaHatOf_virasoro P c hx, qSubOf_virasoro P c hx]
+
+lemma GxOf_virasoro (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
+    GxOf virasoroUpperDatum P c x = Gx P c x := by
+  unfold GxOf Gx
+  rw [windowCardyDensityOf_virasoro, virasoroUpperDatum_toOuterStripDatum, combAmpOf_virasoro,
+    YxOf_virasoro P c hx]
+
+/-- On `x > ξ_*`, the density-amplitude prefactor of `GxOf D` is weight-free
+(`cts:upper-vac`, `ctu:moduli`, `ctu:upper-transfer`). -/
+theorem GxOf_eq_virasoro_prefactor (D : UpperDatum) (P : CutoffParams) {c x : ℝ}
+    (hc : 0 < c) (hx : xiStar < x) :
+    GxOf D P c x = windowCardyDensity c x * combAmp (delta P c) x * YxOf D P c x := by
+  unfold GxOf
+  rw [density_combAmp_invariant D hc hx]
 
 /-- The Jacobian factor `v_u^{3/2} s' τ̂' / (π τ' s)`. -/
 noncomputable def Jraw (c τ τ' τh' s s' : ℝ) : ℝ :=

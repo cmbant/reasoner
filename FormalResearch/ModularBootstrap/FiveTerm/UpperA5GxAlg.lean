@@ -30,6 +30,22 @@ open UpperDesign UpperA5WindowDensity UpperA5ModelJac UpperA5WindowJ32 UpperA5Wi
   UpperE1 UpperE2 UpperE3 OuterStrip FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped
   FormalResearch.ModularBootstrap.Upper.Comb
 
+/-- General-weight `G_x^{(D)} = a (combAmp^{(D)} R) Θ - a (C_sub^{(D)} c^{-1/3} J_main)`, exactly
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem gx_splitOf (D : UpperDatum) (P : CutoffParams) {c x : ℝ}
+    (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1) (hx : xiStar < x)
+    (hv : 0 < kappaComb * sigmaHatOf D.toOuterTipDatum P c x) :
+    GxOf D P c x =
+      windowCardyDensityOf D c x * (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x) *
+          (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) *
+            (kappaComb * sigmaHatOf D.toOuterTipDatum P c x)))) -
+        windowCardyDensityOf D c x * (D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
+          windowJ32Main (kappaComb * sigmaHatOf D.toOuterTipDatum P c x) (tauReg P c (aOfX x))) := by
+  have h := qSubOf_mul_combAmpOf D P c x (combAmpOf_pos D hδ0 hδ1 hx).ne'
+  unfold GxOf YxOf windowJ32Main
+  simp only [hv, ite_true]
+  linear_combination (-windowCardyDensityOf D c x) * h
+
 /-- `G_x = a (combAmp R) Θ - a (C_sub c^{-1/3} J_main)`, exactly. -/
 theorem gx_split (P : CutoffParams) {c x : ℝ} (hx : xiStar < x) (hv : 0 < kappaComb * sigmaHat P c x) :
     Gx P c x = windowCardyDensity c x * (UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x) *
@@ -70,13 +86,57 @@ theorem gx_sub_T_abs {a k Θ Bp r Q ε ρ : ℝ} (ha : 0 ≤ a) (hk : 0 ≤ k) (
     _ ≤ a * Θ * (ε * k + ρ * ((1 + ε) * k)) + a * ρ * |Q| := add_le_add h1 h2
     _ = a * k * Θ * (ε + ρ * (1 + ε)) + a * ρ * |Q| := by ring
 
-theorem cd_nonneg {c x : ℝ} (hc : 0 < c) (hx : 0 < x) : 0 ≤ windowCardyDensity c x := by
-  unfold windowCardyDensity
-  have hF := UpperDesign.FcVir_pos hc
-  have hQ : 0 ≤ Qfun x := by
-    unfold Qfun
-    exact pow_nonneg (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity)))) _
+/-- Nonnegativity of `windowCardyDensityOf D` on `c > 0`, `x > 0` (`cts:upper-vac`, `ctu:V-exp`). -/
+theorem cdOf_nonneg (D : UpperDatum) {c x : ℝ} (hc : 0 < c) (hx : 0 < x) :
+    0 ≤ windowCardyDensityOf D c x := by
+  unfold windowCardyDensityOf
+  have hF := UpperDesign.FcOf_pos D hc
+  have hQ : 0 < D.prob.nullPoly (Real.exp (-(4 * π * x))) := UpperA5WindowCardy.nullPoly_exp_pos D.prob hx
+  have hS : 0 ≤ Real.sqrt (2 * π * (c * Lfun x)) := Real.sqrt_nonneg _
   positivity
+
+theorem cd_nonneg {c x : ℝ} (hc : 0 < c) (hx : 0 < x) : 0 ≤ windowCardyDensity c x := by
+  rw [← windowCardyDensityOf_virasoro]
+  exact cdOf_nonneg virasoroUpperDatum hc hx
+
+/-- **General-weight `G_x^{(D)} - T^{(D)}`, concrete** (`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem gx_sub_TOf (D : UpperDatum) (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x)
+    (hv : 0 < kappaComb * sigmaHatOf D.toOuterTipDatum P c x) (hδ0 : 0 < delta P c)
+    (hδ1 : delta P c ≤ 1 / 4) (hΘ : 0 ≤ tauReg P c (aOfX x)) (Cpre : ℝ → ℝ) {ε ρ : ℝ}
+    (hρ : 0 ≤ ρ)
+    (hband : |Cpre x * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π *
+        (kappaComb * sigmaHatOf D.toOuterTipDatum P c x) ^ (-(1 / 2) : ℝ)) -
+          combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x| ≤
+      ε * (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x))
+    (hr : |windowCardyRelativeOf D c x| ≤ ρ) :
+    |GxOf D P c x - windowPhysicalWeightOf D c x *
+        (Cpre x * c ^ (1 / 3 : ℝ) *
+            Mker (kappaComb * sigmaHatOf D.toOuterTipDatum P c x) (tauReg P c (aOfX x)) -
+          D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
+            windowJ32Main (kappaComb * sigmaHatOf D.toOuterTipDatum P c x) (tauReg P c (aOfX x)))| ≤
+      windowCardyDensityOf D c x * (combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x) *
+          (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) *
+            (kappaComb * sigmaHatOf D.toOuterTipDatum P c x)))) *
+          (ε + ρ * (1 + ε)) +
+        windowCardyDensityOf D c x * ρ * |D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
+          windowJ32Main (kappaComb * sigmaHatOf D.toOuterTipDatum P c x) (tauReg P c (aOfX x))| := by
+  have hxp : 0 < x := xiStar_pos.trans hx
+  have hδlt1 : delta P c < 1 := by linarith
+  have hRd := (UpperE1.Rdel_facts (δ := delta P c) hx hδ0 hδ1).1
+  have hk : 0 ≤ combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x :=
+    mul_nonneg (combAmpOf_pos D hδ0 hδlt1 hx).le hRd.le
+  have hΘ' : 0 ≤ 1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) *
+      (kappaComb * sigmaHatOf D.toOuterTipDatum P c x))) := by
+    refine sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr ?_))
+    have : 0 ≤ (2 : ℝ) ^ (2 / 3 : ℝ) := by positivity
+    have := mul_nonneg (mul_nonneg this hΘ) hv.le
+    linarith only [this]
+  have h := gx_sub_T_abs
+    (Q := D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
+      windowJ32Main (kappaComb * sigmaHatOf D.toOuterTipDatum P c x) (tauReg P c (aOfX x)))
+    (cdOf_nonneg D hc hxp) hk hΘ' hρ (by rw [abs_sub_comm]; exact hband) hr
+  rw [gx_splitOf D P hδ0 hδlt1 hx hv, windowPhysicalWeightOf, Cpre_mul_Mker]
+  exact h
 
 /-- **`G_x - T`, concrete.**  `T = pw (C_pre c^{1/3} Mker - C_sub c^{-1/3} J_main)` (the comparison of the E4 transform side),
 under the E4 band clause (relative error `ε`), `|r| <= ρ` for the Cardy relative factor and `Θ >= 0`. -/
@@ -97,19 +157,26 @@ theorem gx_sub_T (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x)
           (ε + ρ * (1 + ε)) +
         windowCardyDensity c x * ρ * |CsubUp x * c ^ (-(1 / 3) : ℝ) *
           windowJ32Main (kappaComb * sigmaHat P c x) (tauReg P c (aOfX x))| := by
-  have hxp : 0 < x := xiStar_pos.trans hx
-  have hRd := (UpperE1.Rdel_facts (δ := delta P c) hx hδ0 hδ1).1
-  have hk : 0 ≤ UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x :=
-    mul_nonneg (combAmp_pos (δ := delta P c) hx).le hRd.le
-  have hΘ' : 0 ≤ 1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) * (kappaComb * sigmaHat P c x))) := by
-    refine sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr ?_))
-    have : 0 ≤ (2 : ℝ) ^ (2 / 3 : ℝ) := by positivity
-    have := mul_nonneg (mul_nonneg this hΘ) hv.le
-    linarith only [this]
-  have h := gx_sub_T_abs (Q := CsubUp x * c ^ (-(1 / 3) : ℝ) *
-        windowJ32Main (kappaComb * sigmaHat P c x) (tauReg P c (aOfX x))) (cd_nonneg hc hxp) hk hΘ' hρ (by rw [abs_sub_comm]; exact hband) hr
-  rw [gx_split P hx hv, windowPhysicalWeight, Cpre_mul_Mker]
-  exact h
+  have h := gx_sub_TOf virasoroUpperDatum P hc hx
+    (by rwa [virasoroUpperDatum_toOuterTipDatum, sigmaHatOf_virasoro P c hx.le])
+    hδ0 hδ1 hΘ Cpre hρ
+    (by
+      rw [virasoroUpperDatum_toOuterStripDatum, combAmpOf_virasoro,
+        virasoroUpperDatum_toOuterTipDatum, sigmaHatOf_virasoro P c hx.le]
+      exact hband)
+    (by rwa [windowCardyRelativeOf_virasoro])
+  rwa [GxOf_virasoro P c hx.le, windowPhysicalWeightOf_virasoro, windowCardyDensityOf_virasoro,
+    virasoroUpperDatum_toOuterStripDatum, combAmpOf_virasoro,
+    virasoroUpperDatum_toOuterTipDatum, sigmaHatOf_virasoro P c hx.le,
+    virasoroUpperDatum_CsubUp] at h
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxAlg.gx_splitOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gx_splitOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxAlg.gx_sub_TOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gx_sub_TOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5GxAlg.gx_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

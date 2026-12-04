@@ -65,16 +65,19 @@ theorem hasDerivAt_yOfX_a5 {x : ℝ} (hx : xiStar < x) :
   rw [← mul_pow, mul_comm (C + √2) (1 - y ^ 2), hC]
   ring
 
-theorem cardy_slit_constant :
-    (8 * √2 / π) * (√xiStar * Qfun xiStar / (√3 * π)) / FcConst = alphaC / cStar := by
+/-- General-weight Cardy-to-slit normalisation constant identity (`cts:upper-vac`, `ctu:moduli`,
+`ctu:upper-transfer`). -/
+theorem cardy_slit_constantOf (D : UpperDatum) :
+    (8 * √2 / π) *
+      ((2 * xiStar) ^ (D.prob.w - 1) * √xiStar * D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) /
+        (√3 * π)) / FcConstOf D = alphaC / cStar := by
   have hpi : π ≠ 0 := Real.pi_pos.ne'
   have hxi : xiStar ≠ 0 := xiStar_pos.ne'
   have hs2 : (0 : ℝ) < √2 := by positivity
   have hs3 : (0 : ℝ) < √3 := by positivity
-  have hQ : Qfun xiStar ≠ 0 := by
-    have he := Real.exp_lt_one_iff.mpr (show -(4 * π * xiStar) < 0 by
-      exact neg_neg_of_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos) xiStar_pos))
-    exact pow_ne_zero 2 (sub_ne_zero.mpr he.ne')
+  have hQ : 0 < D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) :=
+    D.prob.nullPoly_pos (Real.exp_pos _).le (Real.exp_lt_one_iff.mpr (by
+      have := Real.pi_pos; have := xiStar_pos; nlinarith))
   have hk := kTip_pos
   have hκ := kappaComb_pos
   have hbeta : betaTip = kappaComb * kTip ^ (2 / 3 : ℝ) := by
@@ -110,22 +113,37 @@ theorem cardy_slit_constant :
         rw [h₂]
         ring
   rw [← hkey]
-  have hnorm : FcConst = ((2 * √2 / π) ^ (3 / 2 : ℝ) * kTip ^ (1 / 3 : ℝ) *
-      (4 * π * √kappaComb)) * (√xiStar * Qfun xiStar / (√3 * π)) := by
-    unfold FcConst Qfun
+  have hnorm : FcConstOf D = ((2 * √2 / π) ^ (3 / 2 : ℝ) * kTip ^ (1 / 3 : ℝ) *
+      (4 * π * √kappaComb)) *
+      ((2 * xiStar) ^ (D.prob.w - 1) * √xiStar * D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) /
+        (√3 * π)) := by
+    unfold FcConstOf
     ring
   rw [hnorm]
   have hkC : (2 * √2 / π) ^ (3 / 2 : ℝ) * kTip ^ (1 / 3 : ℝ) *
       (4 * π * √kappaComb) ≠ 0 := by positivity
-  have hn : √xiStar * Qfun xiStar / (√3 * π) ≠ 0 :=
-    div_ne_zero (mul_ne_zero (Real.sqrt_pos.mpr xiStar_pos).ne' hQ) (mul_ne_zero hs3.ne' hpi)
-  field_simp [cStar_pos.ne', (Real.sqrt_pos.mpr xiStar_pos).ne']
+  have h2x : (2 * xiStar) ^ (D.prob.w - 1) ≠ 0 := by have := xiStar_pos; positivity
+  have hn : (2 * xiStar) ^ (D.prob.w - 1) * √xiStar *
+      D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) / (√3 * π) ≠ 0 :=
+    div_ne_zero (mul_ne_zero (mul_ne_zero h2x (Real.sqrt_pos.mpr xiStar_pos).ne') hQ.ne')
+      (mul_ne_zero hs3.ne' hpi)
+  have hQ' : D.prob.nullPoly (Real.exp (-(π * 4 * xiStar))) ≠ 0 := by
+    rw [show π * 4 * xiStar = 4 * π * xiStar by ring]; exact hQ.ne'
+  field_simp [cStar_pos.ne', (Real.sqrt_pos.mpr xiStar_pos).ne', hQ.ne', hQ', h2x]
 
-/-- The band density identity before inserting the slit modulus or the mean height. -/
-theorem bandAmplitude_cardy {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
-    2 / yOfX x ^ 3 * Qfun x / √(2 * π * (c * Lfun x)) * (2 * c * x / 3) / FcVir c =
+theorem cardy_slit_constant :
+    (8 * √2 / π) * (√xiStar * Qfun xiStar / (√3 * π)) / FcConst = alphaC / cStar := by
+  have h := cardy_slit_constantOf virasoroUpperDatum
+  rw [FcConstOf_virasoro] at h
+  simpa [virasoroUpperDatum, Crossing.virasoroProblem_nullPoly, Qfun] using h
+
+/-- General-weight band density identity before inserting the slit modulus or the mean height
+(`cts:upper-vac`, `ctu:moduli`, `ctu:upper-transfer`). -/
+theorem bandAmplitude_cardyOf (D : UpperDatum) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
+    2 / yOfX x ^ 3 * ((2 * x) ^ (D.prob.w - 1) * D.prob.nullPoly (Real.exp (-(4 * π * x)))) /
+        √(2 * π * (c * Lfun x)) * (2 * c * x / 3) / FcOf D c =
       c ^ (-(1 / 3) : ℝ) / cStar * alphaC *
-        (Wslit (yOfX x) / yOfX x ^ 2 * slitJacobian (yOfX x)) := by
+        (D.Wslit (yOfX x) / yOfX x ^ 2 * slitJacobian (yOfX x)) := by
   have hp := Real.pi_pos
   have hx₀ := xiStar_pos.trans hx
   have hxi := xiStar_pos
@@ -133,8 +151,8 @@ theorem bandAmplitude_cardy {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
   set y := yOfX x with hy
   have hgap : 0 < 1 - y ^ 2 := by nlinarith only [hy₀, hy₁, mul_lt_mul_of_pos_left hy₁ hy₀]
   have hrad : 0 < √(1 + 6 * y ^ 2 + y ^ 4) := by positivity
-  have hq : 0 < 1 - Real.exp (-(4 * π * xiStar)) := by
-    exact sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity)))
+  have hQξ : 0 < D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) :=
+    D.prob.nullPoly_pos (Real.exp_pos _).le (Real.exp_lt_one_iff.mpr (by nlinarith))
   have hs2 : (0 : ℝ) < √2 := by positivity
   have hs3 : (0 : ℝ) < √3 := by positivity
   have hcv : √(2 * π * (c * Lfun x)) = (2 * π * √c * √x) / √3 := by
@@ -149,19 +167,39 @@ theorem bandAmplitude_cardy {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
   have hcp : √c / c ^ (5 / 6 : ℝ) = c ^ (-(1 / 3) : ℝ) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_sub hc]
     norm_num
-  rw [hcv, FcVir_eq hc, show c ^ (-(1 / 3) : ℝ) / cStar * alphaC =
-    c ^ (-(1 / 3) : ℝ) * (alphaC / cStar) by ring, ← cardy_slit_constant]
-  unfold Wslit slitJacobian
-  rw [hy, UpperE8.xOf_yOfX hx, Real.sqrt_div hx₀.le, ← hy, ← hcp]
-  unfold Qfun
+  have hpow : (x / xiStar) ^ ((D.prob.w : ℝ) - 1 / 2) =
+      (2 * x) ^ (D.prob.w - 1) / (2 * xiStar) ^ (D.prob.w - 1) * (√x / √xiStar) := by
+    have hexp : (D.prob.w : ℝ) - 1 / 2 = ((D.prob.w - 1 : ℕ) : ℝ) + 1 / 2 := by
+      have hw : (D.prob.w - 1 : ℕ) + 1 = D.prob.w := Nat.sub_add_cancel D.prob.hw
+      have hwc : ((D.prob.w - 1 : ℕ) : ℝ) + 1 = (D.prob.w : ℝ) := by exact_mod_cast hw
+      linarith
+    rw [hexp, Real.rpow_add (div_pos hx₀ hxi), Real.rpow_natCast, ← Real.sqrt_eq_rpow,
+      Real.sqrt_div hx₀.le, div_pow, mul_pow, mul_pow]
+    have h2 : (2 : ℝ) ^ (D.prob.w - 1) ≠ 0 := by positivity
+    field_simp [h2]
+  rw [hcv, FcOf_eq D hc, show c ^ (-(1 / 3) : ℝ) / cStar * alphaC =
+    c ^ (-(1 / 3) : ℝ) * (alphaC / cStar) by ring, ← cardy_slit_constantOf D,
+    D.hWslit_eq y ⟨hy₀, hy₁⟩, hy, UpperE8.xOf_yOfX hx, ← hy, hpow, ← hcp]
+  unfold slitJacobian
   have h3 : (√(3 : ℝ)) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hcs : (√c) ^ 2 = c := Real.sq_sqrt hc.le
   have hxs : (√x) ^ 2 = x := Real.sq_sqrt hx₀.le
-  have hFc := FcConst_pos
-  field_simp [hFc.ne', hgap.ne', hrad.ne', hq.ne', hy₀.ne']
+  have hFc := FcConstOf_pos D
+  have h2x : (2 * xiStar) ^ (D.prob.w - 1) ≠ 0 := by positivity
+  field_simp [hFc.ne', hgap.ne', hrad.ne', hQξ.ne', hy₀.ne', h2x]
   ring_nf
   simp only [h3, hcs, hxs]
   ring
+
+/-- The band density identity before inserting the slit modulus or the mean height. -/
+theorem bandAmplitude_cardy {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
+    2 / yOfX x ^ 3 * Qfun x / √(2 * π * (c * Lfun x)) * (2 * c * x / 3) / FcVir c =
+      c ^ (-(1 / 3) : ℝ) / cStar * alphaC *
+        (Wslit (yOfX x) / yOfX x ^ 2 * slitJacobian (yOfX x)) := by
+  have h := bandAmplitude_cardyOf virasoroUpperDatum hc hx
+  rw [FcOf_virasoro] at h
+  simpa [virasoroUpperDatum, virasoroOuterTipDatum, virasoroOuterStripDatum,
+    Crossing.virasoroProblem_nullPoly, Qfun] using h
 
 /-- Uniform decay of the slit coordinate's distance from its endpoint. -/
 theorem yOfX_sub_one_bound {x : ℝ} (hx : xiStar < x) :
@@ -259,6 +297,14 @@ theorem band_profile_decay {f : ℝ → ℝ} {r : ℝ} (hr : 0 < r)
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Density.hasDerivAt_yOfX_a5' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hasDerivAt_yOfX_a5
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Density.cardy_slit_constantOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms cardy_slit_constantOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Density.bandAmplitude_cardyOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms bandAmplitude_cardyOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Density.bandAmplitude_cardy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

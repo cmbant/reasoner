@@ -461,48 +461,6 @@ theorem e3_clause3_cond (h₁ : E1) (h₂ : E2) :
 
 /-! ### General-weight third clause (`D : UpperDatum`) -/
 
-lemma FcOf_eq (D : UpperDatum) {c : ℝ} (hc : 0 < c) :
-    FcOf D c = FcConstOf D * c ^ (5 / 6 : ℝ) := by
-  have hk := kTip_pos
-  have hkc : 0 < kTip * c := mul_pos hk hc
-  have hL : 0 < lam c := by unfold lam lambdaComb; exact Real.rpow_pos_of_pos hkc _
-  have hL32 : (lam c) ^ (3 / 2 : ℝ) = (kTip * c)⁻¹ := by
-    unfold lam lambdaComb
-    rw [← Real.rpow_mul hkc.le, show (-(2 / 3 : ℝ)) * (3 / 2) = -1 by norm_num, Real.rpow_neg_one]
-  have h1 : (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) =
-      (2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * (kTip * c) := by
-    rw [show 2 * Real.sqrt 2 / (π * lam c) = (2 * Real.sqrt 2 / π) / lam c by field_simp,
-      Real.div_rpow (by positivity) hL.le, hL32]
-    field_simp
-  have h2 : lam c * (kTip * c) = (kTip * c) ^ (1 / 3 : ℝ) := by
-    unfold lam lambdaComb
-    conv_rhs => rw [show (1 / 3 : ℝ) = (-(2 / 3) : ℝ) + 1 by norm_num, Real.rpow_add hkc, Real.rpow_one]
-  have h3 : (kTip * c) ^ (1 / 3 : ℝ) * Real.sqrt c = kTip ^ (1 / 3 : ℝ) * c ^ (5 / 6 : ℝ) := by
-    rw [Real.mul_rpow hk.le hc.le, Real.sqrt_eq_rpow, mul_assoc, ← Real.rpow_add hc]; norm_num
-  unfold FcOf FcConstOf
-  rw [h1]
-  have : (2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * (kTip * c) * (Real.sqrt c * lam c / (Real.sqrt 3 * π)) =
-      (2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * ((kTip * c) ^ (1 / 3 : ℝ) * Real.sqrt c) / (Real.sqrt 3 * π) := by
-    rw [← h2]; ring
-  calc _ = ((2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * (kTip * c) * (Real.sqrt c * lam c / (Real.sqrt 3 * π))) *
-        (2 * xiStar) ^ (D.prob.w - 1) * Real.sqrt xiStar *
-        D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) * (4 * π * Real.sqrt kappaComb) := by ring
-    _ = _ := by rw [this, h3]; ring
-
-lemma FcConstOf_pos (D : UpperDatum) : 0 < FcConstOf D := by
-  have hk := kTip_pos
-  have hξ := xiStar_pos
-  have hπ := Real.pi_pos
-  have hκ : 0 < kappaComb := by unfold kappaComb; positivity
-  have hQ : 0 < D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) :=
-    D.prob.nullPoly_pos (Real.exp_pos _).le (Real.exp_lt_one_iff.mpr (by nlinarith))
-  unfold FcConstOf
-  positivity
-
-lemma FcOf_pos (D : UpperDatum) {c : ℝ} (hc : 0 < c) : 0 < FcOf D c := by
-  rw [FcOf_eq D hc]
-  exact mul_pos (FcConstOf_pos D) (Real.rpow_pos_of_pos hc _)
-
 lemma target_eqOf (D : UpperDatum) {c : ℝ} (hc : 0 < c) :
     c ^ (-(4 / 3) : ℝ) * FcOf D c = FcConstOf D / Real.sqrt c := by
   rw [FcOf_eq D hc, ← mul_assoc, mul_comm (c ^ (-(4 / 3) : ℝ)) (FcConstOf D), mul_assoc,

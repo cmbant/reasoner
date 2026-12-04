@@ -34,19 +34,30 @@ theorem Tq_nonneg {c y x' : ℝ} (hc : 0 < c) (hy : 0 < y) (hy1 : y < 1) (hx' : 
   have := alphaC_pos
   positivity
 
-theorem wCD_nonneg {c x : ℝ} (hc : 0 < c) (hx : 0 < x) : 0 ≤ windowCardyDensity c x := by
-  have hF := FcVir_pos hc
-  unfold windowCardyDensity Qfun
+/-- Nonnegativity of `windowCardyDensityOf D` on `c > 0`, `x > 0` (`cts:upper-vac`, `ctu:V-exp`). -/
+theorem wCDOf_nonneg (D : UpperDatum) {c x : ℝ} (hc : 0 < c) (hx : 0 < x) :
+    0 ≤ windowCardyDensityOf D c x := by
+  have hF := FcOf_pos D hc
+  have hQ : 0 < D.prob.nullPoly (Real.exp (-(4 * π * x))) := UpperA5WindowCardy.nullPoly_exp_pos D.prob hx
+  have hS : 0 ≤ Real.sqrt (2 * π * (c * Lfun x)) := Real.sqrt_nonneg _
+  unfold windowCardyDensityOf
   positivity
 
-/-- **Pointwise `I2` defect** in the tip region. -/
-theorem i2_pointwise : ∃ r : ℝ, 0 < r ∧ ∀ {c x w ρ Cδ Cpre : ℝ}, 0 < c → xiStar < x → x - xiStar < r → 0 < w →
-    langerTau x = lam c / kappaComb * w → |windowCardyRelative c x| ≤ ρ →
-    |Cpre - windowCpreLimit x| ≤ Cδ * |windowCpreLimit x| → 0 ≤ Cδ →
-    |kGfin * (windowPhysicalWeight c x * Cpre * c ^ (1 / 3 : ℝ) * (lam c / kappaComb * (deriv langerTau x)⁻¹)) *
-        w ^ (-(1 / 2) : ℝ) - Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹)| ≤
-      (ρ * (1 + Cδ) + Cδ) * Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹) := by
-  obtain ⟨r, hr, hslit⟩ := window_transform_slit_density
+theorem wCD_nonneg {c x : ℝ} (hc : 0 < c) (hx : 0 < x) : 0 ≤ windowCardyDensity c x := by
+  rw [← windowCardyDensityOf_virasoro]
+  exact wCDOf_nonneg virasoroUpperDatum hc hx
+
+/-- **General-weight pointwise `I2` defect** in the tip region (`cts:upper-vac`, `ctu:upper-transfer`),
+comparing against the weight-free slit tail `Tq`. -/
+theorem i2_pointwiseOf (D : UpperDatum) :
+    ∃ r : ℝ, 0 < r ∧ ∀ {c x w ρ Cδ Cpre : ℝ}, 0 < c → xiStar < x → x - xiStar < r → 0 < w →
+      langerTau x = lam c / kappaComb * w → |windowCardyRelativeOf D c x| ≤ ρ →
+      |Cpre - windowCpreLimitOf D x| ≤ Cδ * |windowCpreLimitOf D x| → 0 ≤ Cδ →
+      |kGfin * (windowPhysicalWeightOf D c x * Cpre * c ^ (1 / 3 : ℝ) *
+          (lam c / kappaComb * (deriv langerTau x)⁻¹)) * w ^ (-(1 / 2) : ℝ) -
+        Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹)| ≤
+        (ρ * (1 + Cδ) + Cδ) * Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹) := by
+  obtain ⟨r, hr, hslit⟩ := window_transform_slit_densityOf D
   refine ⟨r, hr, ?_⟩
   intro c x w ρ Cδ Cpre hc hx hxr hw hτ hrel hC hCδ
   have hxp := xiStar_pos.trans hx
@@ -59,45 +70,59 @@ theorem i2_pointwise : ∃ r : ℝ, 0 < r ∧ ∀ {c x w ρ Cδ Cpre : ℝ}, 0 <
   have hs := hslit hc hx hxr
   rw [hκτ] at hs
   have hy := UpperE1.yOfX_mem hx
-  have hTq : Tq c (yOfX x) x' = windowCardyDensity c x * (windowCpreLimit x * c ^ (1 / 3 : ℝ) *
+  have hTq : Tq c (yOfX x) x' = windowCardyDensityOf D c x * (windowCpreLimitOf D x * c ^ (1 / 3 : ℝ) *
       (2 ^ (-(1 / 3) : ℝ) * √π * w ^ (-(1 / 2) : ℝ))) * x' := by
     rw [hs]; unfold Tq slitBandScale; ring
-  set N : ℝ := windowCardyDensity c x * c ^ (1 / 3 : ℝ) * kGfin * w ^ (-(1 / 2) : ℝ) * x' with hN
+  set N : ℝ := windowCardyDensityOf D c x * c ^ (1 / 3 : ℝ) * kGfin * w ^ (-(1 / 2) : ℝ) * x' with hN
   have hN0 : 0 ≤ N := by
-    have := wCD_nonneg hc hxp
+    have := wCDOf_nonneg D hc hxp
     have := kGfin_nonneg
     have : 0 ≤ w ^ (-(1 / 2) : ℝ) := Real.rpow_nonneg hw.le _
     have : 0 ≤ c ^ (1 / 3 : ℝ) := Real.rpow_nonneg hc.le _
     rw [hN]; positivity
-  have hTqN : Tq c (yOfX x) x' = N * windowCpreLimit x := by
+  have hTqN : Tq c (yOfX x) x' = N * windowCpreLimitOf D x := by
     rw [hTq, hN, kGfin_eq]; ring
   have hTq0 : 0 ≤ Tq c (yOfX x) x' := Tq_nonneg hc hy.1 hy.2 hx'0
-  have hlhs : kGfin * (windowPhysicalWeight c x * Cpre * c ^ (1 / 3 : ℝ) * x') * w ^ (-(1 / 2) : ℝ) =
-      N * ((1 + windowCardyRelative c x) * Cpre) := by
-    unfold windowPhysicalWeight; rw [hN]; ring
+  have hlhs : kGfin * (windowPhysicalWeightOf D c x * Cpre * c ^ (1 / 3 : ℝ) * x') * w ^ (-(1 / 2) : ℝ) =
+      N * ((1 + windowCardyRelativeOf D c x) * Cpre) := by
+    unfold windowPhysicalWeightOf; rw [hN]; ring
   rw [hlhs, hTqN]
-  have hCpre : |Cpre| ≤ |windowCpreLimit x| * (1 + Cδ) := by
-    have := abs_sub_abs_le_abs_sub Cpre (windowCpreLimit x)
+  have hCpre : |Cpre| ≤ |windowCpreLimitOf D x| * (1 + Cδ) := by
+    have := abs_sub_abs_le_abs_sub Cpre (windowCpreLimitOf D x)
     nlinarith only [this, hC]
-  have h1 : |(1 + windowCardyRelative c x) * Cpre - windowCpreLimit x| ≤
-      (ρ * (1 + Cδ) + Cδ) * |windowCpreLimit x| := by
-    have e : (1 + windowCardyRelative c x) * Cpre - windowCpreLimit x =
-        windowCardyRelative c x * Cpre + (Cpre - windowCpreLimit x) := by ring
+  have h1 : |(1 + windowCardyRelativeOf D c x) * Cpre - windowCpreLimitOf D x| ≤
+      (ρ * (1 + Cδ) + Cδ) * |windowCpreLimitOf D x| := by
+    have e : (1 + windowCardyRelativeOf D c x) * Cpre - windowCpreLimitOf D x =
+        windowCardyRelativeOf D c x * Cpre + (Cpre - windowCpreLimitOf D x) := by ring
     rw [e]
     refine (abs_add_le _ _).trans ?_
     rw [abs_mul]
-    have h2 : |windowCardyRelative c x| * |Cpre| ≤ ρ * (|windowCpreLimit x| * (1 + Cδ)) :=
+    have h2 : |windowCardyRelativeOf D c x| * |Cpre| ≤ ρ * (|windowCpreLimitOf D x| * (1 + Cδ)) :=
       mul_le_mul hrel hCpre (abs_nonneg _) ((abs_nonneg _).trans hrel)
     nlinarith only [h2, hC]
-  have e2 : N * ((1 + windowCardyRelative c x) * Cpre) - N * windowCpreLimit x =
-      N * ((1 + windowCardyRelative c x) * Cpre - windowCpreLimit x) := by ring
+  have e2 : N * ((1 + windowCardyRelativeOf D c x) * Cpre) - N * windowCpreLimitOf D x =
+      N * ((1 + windowCardyRelativeOf D c x) * Cpre - windowCpreLimitOf D x) := by ring
   rw [e2, abs_mul, abs_of_nonneg hN0]
-  calc N * |(1 + windowCardyRelative c x) * Cpre - windowCpreLimit x|
-      ≤ N * ((ρ * (1 + Cδ) + Cδ) * |windowCpreLimit x|) := mul_le_mul_of_nonneg_left h1 hN0
-    _ = (ρ * (1 + Cδ) + Cδ) * (N * |windowCpreLimit x|) := by ring
-    _ = (ρ * (1 + Cδ) + Cδ) * |N * windowCpreLimit x| := by rw [abs_mul, abs_of_nonneg hN0]
+  calc N * |(1 + windowCardyRelativeOf D c x) * Cpre - windowCpreLimitOf D x|
+      ≤ N * ((ρ * (1 + Cδ) + Cδ) * |windowCpreLimitOf D x|) := mul_le_mul_of_nonneg_left h1 hN0
+    _ = (ρ * (1 + Cδ) + Cδ) * (N * |windowCpreLimitOf D x|) := by ring
+    _ = (ρ * (1 + Cδ) + Cδ) * |N * windowCpreLimitOf D x| := by rw [abs_mul, abs_of_nonneg hN0]
     _ = _ := by
       rw [← hTqN, abs_of_nonneg hTq0]
+
+/-- **Pointwise `I2` defect** in the tip region. -/
+theorem i2_pointwise : ∃ r : ℝ, 0 < r ∧ ∀ {c x w ρ Cδ Cpre : ℝ}, 0 < c → xiStar < x → x - xiStar < r → 0 < w →
+    langerTau x = lam c / kappaComb * w → |windowCardyRelative c x| ≤ ρ →
+    |Cpre - windowCpreLimit x| ≤ Cδ * |windowCpreLimit x| → 0 ≤ Cδ →
+    |kGfin * (windowPhysicalWeight c x * Cpre * c ^ (1 / 3 : ℝ) * (lam c / kappaComb * (deriv langerTau x)⁻¹)) *
+        w ^ (-(1 / 2) : ℝ) - Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹)| ≤
+      (ρ * (1 + Cδ) + Cδ) * Tq c (yOfX x) (lam c / kappaComb * (deriv langerTau x)⁻¹) := by
+  simpa only [windowPhysicalWeightOf_virasoro, windowCardyRelativeOf_virasoro,
+    windowCpreLimitOf_virasoro] using i2_pointwiseOf virasoroUpperDatum
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPI2Def.i2_pointwiseOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms i2_pointwiseOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPI2Def.i2_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

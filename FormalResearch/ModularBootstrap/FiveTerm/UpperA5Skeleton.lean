@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimates
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperMainInputs
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatum
 
 /-!
 # FIVE-U package A5 (`c14_vacuum`): prototype skeleton against the current `E_i` statements
@@ -37,6 +38,22 @@ open FormalResearch.ModularBootstrap.Upper.Membership
 open FormalResearch.ModularBootstrap.Crossing FormalResearch.ModularBootstrap.Mixtures
 
 /-! ### 1. Pointwise shape checks between the heights (`qSub`), `E4` and `E4b` -/
+
+/-- **General-weight heights against the `J_{3/2}` term of `E4`** (`cts:upper-vac`, `ctu:upper-transfer`):
+`qSubOf D P c x * combAmpOf D δ x` equals `D.CsubUp x * c^{-1/3} * (2^{2/3} v)^{1/2} e^{-2^{2/3} τ_reg v}`
+for `v = κ σ̂^{(D)}(x)` literally. -/
+theorem qSubOf_mul_combAmpOf (D : UpperDatum) (P : CutoffParams) (c x : ℝ)
+    (h : combAmpOf D.toOuterStripDatum (delta P c) x ≠ 0) :
+    qSubOf D P c x * combAmpOf D.toOuterStripDatum (delta P c) x =
+      D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
+        ((2 ^ (2 / 3 : ℝ) * (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x)) ^ (1 / 2 : ℝ) *
+          Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) *
+            (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P c x)))) := by
+  unfold qSubOf
+  rw [div_mul_cancel₀ _ h]
+  rw [mul_assoc (2 ^ (2 / 3 : ℝ)) kappaComb,
+    mul_assoc (2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x)) kappaComb]
+  ring_nf
 
 /-- **Heights against the `J_{3/2}` term of `E4`** (C14 (d), the `q_sub` bookkeeping): the secant height correction
 `q_sub(x)`, multiplied by the comb amplitude `2|F_δ(iy)| T_{ξ_*}^{-3/2}`, is *literally* the comparator
@@ -205,14 +222,21 @@ theorem tip_exponent_eq {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
   field_simp
   ring
 
-/-! ### 4. The normalisation `F K_c^{(1)} C_*` is `const · c'^{5/6}` -/
+/-! ### 4. The normalisation `F K_c^{(w,Q)} C_*` is `const · c'^{5/6}` -/
 
 /-- The constant: `FcVir c = FcConst * c^{5/6}`. -/
 noncomputable def FcConst : ℝ :=
   (2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * kTip ^ (1 / 3 : ℝ) / (Real.sqrt 3 * π) * Real.sqrt xiStar *
     (1 - Real.exp (-(4 * π * xiStar))) ^ 2 * (4 * π * Real.sqrt kappaComb)
 
-theorem FcVir_eq {c : ℝ} (hc : 0 < c) : FcVir c = FcConst * c ^ (5 / 6 : ℝ) := by
+/-- Virasoro specialisation `FcConstOf virasoroUpperDatum = FcConst`. -/
+lemma FcConstOf_virasoro : FcConstOf virasoroUpperDatum = FcConst := by
+  unfold FcConstOf FcConst
+  simp [virasoroUpperDatum, Crossing.virasoroProblem_nullPoly]
+
+/-- General-weight normalisation scaling `FcOf D c = FcConstOf D * c^{5/6}` (`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem FcOf_eq (D : UpperDatum) {c : ℝ} (hc : 0 < c) :
+    FcOf D c = FcConstOf D * c ^ (5 / 6 : ℝ) := by
   have hk := kTip_pos
   have hkc : 0 < kTip * c := mul_pos hk hc
   have hL : 0 < lam c := by unfold lam lambdaComb; exact Real.rpow_pos_of_pos hkc _
@@ -228,49 +252,52 @@ theorem FcVir_eq {c : ℝ} (hc : 0 < c) : FcVir c = FcConst * c ^ (5 / 6 : ℝ) 
     unfold lam lambdaComb
     conv_rhs => rw [show (1 / 3 : ℝ) = (-(2 / 3) : ℝ) + 1 by norm_num, Real.rpow_add hkc, Real.rpow_one]
   have h3 : (kTip * c) ^ (1 / 3 : ℝ) * Real.sqrt c = kTip ^ (1 / 3 : ℝ) * c ^ (5 / 6 : ℝ) := by
-    rw [Real.mul_rpow hk.le hc.le, Real.sqrt_eq_rpow, mul_assoc, ← Real.rpow_add hc]
-    norm_num
-  unfold FcVir FcConst
+    rw [Real.mul_rpow hk.le hc.le, Real.sqrt_eq_rpow, mul_assoc, ← Real.rpow_add hc]; norm_num
+  unfold FcOf FcConstOf
   rw [h1]
   have : (2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * (kTip * c) * (Real.sqrt c * lam c / (Real.sqrt 3 * π)) =
       (2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * ((kTip * c) ^ (1 / 3 : ℝ) * Real.sqrt c) / (Real.sqrt 3 * π) := by
     rw [← h2]; ring
   calc _ = ((2 * Real.sqrt 2 / π) ^ (3 / 2 : ℝ) * (kTip * c) * (Real.sqrt c * lam c / (Real.sqrt 3 * π))) *
-        Real.sqrt xiStar * (1 - Real.exp (-(4 * π * xiStar))) ^ 2 * (4 * π * Real.sqrt kappaComb) := by ring
+        (2 * xiStar) ^ (D.prob.w - 1) * Real.sqrt xiStar *
+        D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) * (4 * π * Real.sqrt kappaComb) := by ring
     _ = _ := by rw [this, h3]; ring
 
-theorem FcVir_pos {c : ℝ} (hc : 0 < c) : 0 < FcVir c := by
-  rw [FcVir_eq hc]
-  have h1 : 0 < 1 - Real.exp (-(4 * π * xiStar)) := by
-    have h0 : -(4 * π * xiStar) < 0 := by have := xiStar_pos; have := Real.pi_pos; nlinarith
-    have := Real.exp_lt_exp.2 h0
-    rw [Real.exp_zero] at this
-    linarith
+/-- Positivity of the general-weight normalisation constant `FcConstOf D > 0` (`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem FcConstOf_pos (D : UpperDatum) : 0 < FcConstOf D := by
   have hk := kTip_pos
+  have hξ := xiStar_pos
+  have hπ := Real.pi_pos
   have hκ : 0 < kappaComb := by unfold kappaComb; positivity
-  have := xiStar_pos
-  unfold FcConst
+  have hQ : 0 < D.prob.nullPoly (Real.exp (-(4 * π * xiStar))) :=
+    D.prob.nullPoly_pos (Real.exp_pos _).le (Real.exp_lt_one_iff.mpr (by nlinarith))
+  unfold FcConstOf
   positivity
+
+/-- Positivity of the general-weight normalisation `FcOf D c > 0` (`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem FcOf_pos (D : UpperDatum) {c : ℝ} (hc : 0 < c) : 0 < FcOf D c := by
+  rw [FcOf_eq D hc]
+  exact mul_pos (FcConstOf_pos D) (Real.rpow_pos_of_pos hc _)
+
+theorem FcVir_eq {c : ℝ} (hc : 0 < c) : FcVir c = FcConst * c ^ (5 / 6 : ℝ) := by
+  rw [← FcOf_virasoro, ← FcConstOf_virasoro]
+  exact FcOf_eq virasoroUpperDatum hc
+
+theorem FcVir_pos {c : ℝ} (hc : 0 < c) : 0 < FcVir c := by
+  rw [← FcOf_virasoro]
+  exact FcOf_pos virasoroUpperDatum hc
 
 theorem FcConst_pos : 0 < FcConst := by
-  have h1 : 0 < 1 - Real.exp (-(4 * π * xiStar)) := by
-    have h0 : -(4 * π * xiStar) < 0 := by have := xiStar_pos; have := Real.pi_pos; nlinarith
-    have := Real.exp_lt_exp.2 h0
-    rw [Real.exp_zero] at this
-    linarith
-  have hk := kTip_pos
-  have hκ : 0 < kappaComb := by unfold kappaComb; positivity
-  have := xiStar_pos
-  unfold FcConst
-  positivity
+  rw [← FcConstOf_virasoro]
+  exact FcConstOf_pos virasoroUpperDatum
 
-/-- `E9` against the normalisation: `C e^{-c'/C} / FcVir c' ≤ (6 C^4/FcConst) c'^{-4/3}` for `C ≥ 1`, `c' ≥ 1`, so the
-fixed-gap lobe is negligible at the `O(c'^{-4/3})` scale of C14. -/
-theorem lobe_over_Fc {C c : ℝ} (hC : 1 ≤ C) (hc : 1 ≤ c) :
-    C * Real.exp (-(c / C)) / FcVir c ≤ (6 * C ^ 4 / FcConst) * c ^ (-(4 / 3) : ℝ) := by
+/-- General-weight `E9` against the normalisation (`cts:upper-vac`, `ctu:upper-transfer`):
+`C e^{-c'/C} / FcOf D c' ≤ (6 C^4 / FcConstOf D) c'^{-4/3}` for `C ≥ 1`, `c' ≥ 1`. -/
+theorem lobe_over_FcOf (D : UpperDatum) {C c : ℝ} (hC : 1 ≤ C) (hc : 1 ≤ c) :
+    C * Real.exp (-(c / C)) / FcOf D c ≤ (6 * C ^ 4 / FcConstOf D) * c ^ (-(4 / 3) : ℝ) := by
   have hc0 : 0 < c := by linarith
   have hC0 : 0 < C := by linarith
-  rw [FcVir_eq hc0]
+  rw [FcOf_eq D hc0]
   have hex : (c / C) ^ 3 / 6 ≤ Real.exp (c / C) := by
     have := Real.pow_div_factorial_le_exp (c / C) (by positivity) 3
     simpa [Nat.factorial] using this
@@ -280,17 +307,24 @@ theorem lobe_over_Fc {C c : ℝ} (hC : 1 ≤ C) (hc : 1 ≤ c) :
     nlinarith [hex, Real.exp_pos (c / C), pow_pos hC0 3]
   have h2 : c ^ (-(23 / 6) : ℝ) ≤ c ^ (-(4 / 3) : ℝ) :=
     Real.rpow_le_rpow_of_exponent_le hc (by norm_num)
-  have hFc := FcConst_pos
+  have hFc := FcConstOf_pos D
   have h3 : c ^ 3 * c ^ (5 / 6 : ℝ) = c ^ (23 / 6 : ℝ) := by
     rw [← Real.rpow_natCast, ← Real.rpow_add hc0]; norm_num
   have h4 : (c ^ (23 / 6 : ℝ))⁻¹ = c ^ (-(23 / 6) : ℝ) := (Real.rpow_neg hc0.le _).symm
-  calc C * Real.exp (-(c / C)) / (FcConst * c ^ (5 / 6 : ℝ))
-      ≤ C * (6 * C ^ 3 / c ^ 3) / (FcConst * c ^ (5 / 6 : ℝ)) := by
+  calc C * Real.exp (-(c / C)) / (FcConstOf D * c ^ (5 / 6 : ℝ))
+      ≤ C * (6 * C ^ 3 / c ^ 3) / (FcConstOf D * c ^ (5 / 6 : ℝ)) := by
         gcongr
-    _ = (6 * C ^ 4 / FcConst) * (c ^ (23 / 6 : ℝ))⁻¹ := by
+    _ = (6 * C ^ 4 / FcConstOf D) * (c ^ (23 / 6 : ℝ))⁻¹ := by
         rw [← h3]; field_simp
-    _ ≤ (6 * C ^ 4 / FcConst) * c ^ (-(4 / 3) : ℝ) := by
+    _ ≤ (6 * C ^ 4 / FcConstOf D) * c ^ (-(4 / 3) : ℝ) := by
         rw [h4]; exact mul_le_mul_of_nonneg_left h2 (by positivity)
+
+/-- `E9` against the normalisation: `C e^{-c'/C} / FcVir c' ≤ (6 C^4/FcConst) c'^{-4/3}` for `C ≥ 1`, `c' ≥ 1`, so the
+fixed-gap lobe is negligible at the `O(c'^{-4/3})` scale of C14. -/
+theorem lobe_over_Fc {C c : ℝ} (hC : 1 ≤ C) (hc : 1 ≤ c) :
+    C * Real.exp (-(c / C)) / FcVir c ≤ (6 * C ^ 4 / FcConst) * c ^ (-(4 / 3) : ℝ) := by
+  rw [← FcOf_virasoro, ← FcConstOf_virasoro]
+  exact lobe_over_FcOf virasoroUpperDatum hC hc
 
 /-! ### 5. The vacuum pairing as an integral of the comb and its transform -/
 
@@ -370,6 +404,105 @@ theorem window_hat_decomp {s : Set ℝ} (hs : MeasurableSet s)
 
 /-! ### 7. The assembly of `c14_vacuum` from its named pieces -/
 
+/-- Generic A5 assembly triangle inequality for any shift source `src`, envelope `h`, and positive
+normalisation `Fc` (`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem c14_assembly_gen (src : ShiftSource) (h : ℂ → ℂ) {Fc c d : ℝ} (hF : 0 < Fc) (hc : 0 < c)
+    {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hu : IntegrableOn (fun t => envProfile c h t * src.cardyV (c / 12) t) (Ioi 0))
+    (hh : IntegrableOn
+      (fun t => hankelTransform src.w (envProfile c h) t * src.cardyV (c / 12) t) (Ioi 0))
+    (Mband Wwin B eL eH eB eW eF : ℝ)
+    (H_lobe : |∫ t in Ioc 0 a, (envProfile c h t -
+        hankelTransform src.w (envProfile c h) t) * src.cardyV (c / 12) t| ≤ eL)
+    (H_hband : |∫ t in Ioi b, hankelTransform src.w (envProfile c h) t * src.cardyV (c / 12) t| ≤ eH)
+    (H_uband : |(∫ t in Ioi b, envProfile c h t * src.cardyV (c / 12) t) / Fc -
+        c ^ (-(1 / 3) : ℝ) / cStar * Mband| ≤ eB)
+    (H_win : |(∫ t in Ioc a b, (envProfile c h t -
+        hankelTransform src.w (envProfile c h) t) * src.cardyV (c / 12) t) / Fc + d -
+        c ^ (-(1 / 3) : ℝ) / cStar * Wwin| ≤ eW)
+    (H_fp : |Wwin + Mband - B| ≤ eF) :
+    |(-(src.gVac (c / 12) (upperTest src h c)) / π) / Fc + d -
+        c ^ (-(1 / 3) : ℝ) / cStar * B| ≤
+      eL / Fc + eH / Fc + eB + eW + c ^ (-(1 / 3) : ℝ) / cStar * eF := by
+  have hK : 0 ≤ c ^ (-(1 / 3) : ℝ) / cStar := div_nonneg (Real.rpow_nonneg hc.le _) cStar_pos.le
+  have hfun : IntegrableOn (fun t => (envProfile c h t -
+      hankelTransform src.w (envProfile c h) t) * src.cardyV (c / 12) t) (Ioi 0) := by
+    have := hu.sub hh
+    refine this.congr_fun (fun t _ => ?_) measurableSet_Ioi
+    simp only [Pi.sub_apply]; ring
+  have hbr : (-(src.gVac (c / 12) (upperTest src h c)) / π) =
+      ∫ t in Ioi (0 : ℝ), (envProfile c h t -
+        hankelTransform src.w (envProfile c h) t) * src.cardyV (c / 12) t :=
+    neg_gVac_div_pi src _ c hu hh
+  rw [hbr]
+  rw [integral_Ioi_split3 ha hab hfun]
+  have hb : 0 ≤ b := ha.trans hab
+  have hu' : IntegrableOn (fun t => envProfile c h t * src.cardyV (c / 12) t) (Ioi b) :=
+    hu.mono_set (Ioi_subset_Ioi hb)
+  have hh' : IntegrableOn
+      (fun t => hankelTransform src.w (envProfile c h) t * src.cardyV (c / 12) t) (Ioi b) :=
+    hh.mono_set (Ioi_subset_Ioi hb)
+  have hsplit : (∫ t in Ioi b, (envProfile c h t -
+        hankelTransform src.w (envProfile c h) t) * src.cardyV (c / 12) t) =
+      (∫ t in Ioi b, envProfile c h t * src.cardyV (c / 12) t) -
+        ∫ t in Ioi b, hankelTransform src.w (envProfile c h) t * src.cardyV (c / 12) t := by
+    rw [← integral_sub hu' hh']
+    refine setIntegral_congr_fun measurableSet_Ioi (fun t _ => ?_)
+    ring
+  rw [hsplit]
+  set Lb := ∫ t in Ioc 0 a, (envProfile c h t -
+    hankelTransform src.w (envProfile c h) t) * src.cardyV (c / 12) t with hLb
+  set Wn := ∫ t in Ioc a b, (envProfile c h t -
+    hankelTransform src.w (envProfile c h) t) * src.cardyV (c / 12) t with hWn
+  set Ub := ∫ t in Ioi b, envProfile c h t * src.cardyV (c / 12) t with hUb
+  set Hb := ∫ t in Ioi b, hankelTransform src.w (envProfile c h) t * src.cardyV (c / 12) t with hHb
+  have e1 : |Lb / Fc| ≤ eL / Fc := by
+    rw [abs_div, abs_of_pos hF]; exact div_le_div_of_nonneg_right H_lobe hF.le
+  have e2 : |Hb / Fc| ≤ eH / Fc := by
+    rw [abs_div, abs_of_pos hF]; exact div_le_div_of_nonneg_right H_hband hF.le
+  have e5 : |c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B)| ≤ c ^ (-(1 / 3) : ℝ) / cStar * eF := by
+    rw [abs_mul, abs_of_nonneg hK]; exact mul_le_mul_of_nonneg_left H_fp hK
+  have key : (Lb + Wn + (Ub - Hb)) / Fc + d - c ^ (-(1 / 3) : ℝ) / cStar * B =
+      Lb / Fc - Hb / Fc +
+        ((Ub / Fc - c ^ (-(1 / 3) : ℝ) / cStar * Mband) +
+          (Wn / Fc + d - c ^ (-(1 / 3) : ℝ) / cStar * Wwin) +
+          c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B)) := by
+    field_simp
+    ring
+  rw [key]
+  have t1 := abs_sub (Lb / Fc) (Hb / Fc)
+  have t2 := abs_add_three (Ub / Fc - c ^ (-(1 / 3) : ℝ) / cStar * Mband)
+    (Wn / Fc + d - c ^ (-(1 / 3) : ℝ) / cStar * Wwin)
+    (c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B))
+  have t3 := abs_add_le (Lb / Fc - Hb / Fc)
+    ((Ub / Fc - c ^ (-(1 / 3) : ℝ) / cStar * Mband) +
+      (Wn / Fc + d - c ^ (-(1 / 3) : ℝ) / cStar * Wwin) +
+      c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B))
+  linarith
+
+/-- **General-weight A5 assembly** (`cts:upper-vac`, `ctu:upper-transfer`) over `D : UpperDatum`. -/
+theorem c14_assemblyOf (D : UpperDatum) (P : UpperParams) {c d : ℝ} (hc : 0 < c) {a b : ℝ}
+    (ha : 0 ≤ a) (hab : a ≤ b)
+    (hu : IntegrableOn (fun t => envProfile c (h0Of D P c d) t * VkerOf D c t) (Ioi 0))
+    (hh : IntegrableOn
+      (fun t => hankelTransform (srcOf D).w (envProfile c (h0Of D P c d)) t * VkerOf D c t) (Ioi 0))
+    (Mband Wwin B eL eH eB eW eF : ℝ)
+    (H_lobe : |∫ t in Ioc 0 a, (envProfile c (h0Of D P c d) t -
+        hankelTransform (srcOf D).w (envProfile c (h0Of D P c d)) t) * VkerOf D c t| ≤ eL)
+    (H_hband : |∫ t in Ioi b,
+        hankelTransform (srcOf D).w (envProfile c (h0Of D P c d)) t * VkerOf D c t| ≤ eH)
+    (H_uband : |(∫ t in Ioi b, envProfile c (h0Of D P c d) t * VkerOf D c t) / FcOf D c -
+        c ^ (-(1 / 3) : ℝ) / cStar * Mband| ≤ eB)
+    (H_win : |(∫ t in Ioc a b, (envProfile c (h0Of D P c d) t -
+        hankelTransform (srcOf D).w (envProfile c (h0Of D P c d)) t) * VkerOf D c t) / FcOf D c + d -
+        c ^ (-(1 / 3) : ℝ) / cStar * Wwin| ≤ eW)
+    (H_fp : |Wwin + Mband - B| ≤ eF) :
+    |(-((srcOf D).gVac (c / 12) (upperTest (srcOf D) (h0Of D P c d) c)) / π) / FcOf D c + d -
+        c ^ (-(1 / 3) : ℝ) / cStar * B| ≤
+      eL / FcOf D c + eH / FcOf D c + eB + eW + c ^ (-(1 / 3) : ℝ) / cStar * eF :=
+  c14_assembly_gen (srcOf D) (h0Of D P c d) (FcOf_pos D hc) hc ha hab hu hh
+    Mband Wwin B eL eH eB eW eF H_lobe H_hband H_uband H_win H_fp
+
 /-- **A5, assembly (the shape of `c14_vacuum`).**  For the concrete comb `h_0 = ℰ_δ B_D` (`h0Vir P`), `u = envProfile`,
 `ĥ = hankelTransform`, `V = Vker`, normalisation `F = FcVir`, and split points `a = t(x_-)`, `b = t(x_split)`
 (`0 ≤ a ≤ b`), the five named hypotheses are the unproved intermediate steps (none restates the conclusion):
@@ -402,63 +535,33 @@ theorem c14_assembly (P : UpperParams) {c d : ℝ} (hc : 0 < c) {a b : ℝ} (ha 
     (H_fp : |Wwin + Mband - B| ≤ eF) :
     |(-(srcVir.gVac (c / 12) (upperTest srcVir (h0Vir P c d) c)) / π) / FcVir c + d -
         c ^ (-(1 / 3) : ℝ) / cStar * B| ≤
-      eL / FcVir c + eH / FcVir c + eB + eW + c ^ (-(1 / 3) : ℝ) / cStar * eF := by
-  have hF := FcVir_pos hc
-  have hK : 0 ≤ c ^ (-(1 / 3) : ℝ) / cStar := div_nonneg (Real.rpow_nonneg hc.le _) cStar_pos.le
-  have hfun : IntegrableOn (fun t => (envProfile c (h0Vir P c d) t -
-      hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t) (Ioi 0) := by
-    have := hu.sub hh
-    refine this.congr_fun (fun t _ => ?_) measurableSet_Ioi
-    simp only [Pi.sub_apply]; ring
-  have hbr : (-(srcVir.gVac (c / 12) (upperTest srcVir (h0Vir P c d) c)) / π) =
-      ∫ t in Ioi (0 : ℝ), (envProfile c (h0Vir P c d) t -
-        hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t :=
-    neg_gVac_div_pi srcVir _ c hu hh
-  rw [hbr]
-  rw [integral_Ioi_split3 ha hab hfun]
-  have hb : 0 ≤ b := ha.trans hab
-  have hu' : IntegrableOn (fun t => envProfile c (h0Vir P c d) t * Vker c t) (Ioi b) :=
-    hu.mono_set (Ioi_subset_Ioi hb)
-  have hh' : IntegrableOn
-      (fun t => hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t) (Ioi b) :=
-    hh.mono_set (Ioi_subset_Ioi hb)
-  have hsplit : (∫ t in Ioi b, (envProfile c (h0Vir P c d) t -
-        hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t) =
-      (∫ t in Ioi b, envProfile c (h0Vir P c d) t * Vker c t) -
-        ∫ t in Ioi b, hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t := by
-    rw [← integral_sub hu' hh']
-    refine setIntegral_congr_fun measurableSet_Ioi (fun t _ => ?_)
-    ring
-  rw [hsplit]
-  set Lb := ∫ t in Ioc 0 a, (envProfile c (h0Vir P c d) t -
-    hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t with hLb
-  set Wn := ∫ t in Ioc a b, (envProfile c (h0Vir P c d) t -
-    hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t) * Vker c t with hWn
-  set Ub := ∫ t in Ioi b, envProfile c (h0Vir P c d) t * Vker c t with hUb
-  set Hb := ∫ t in Ioi b, hankelTransform srcVir.w (envProfile c (h0Vir P c d)) t * Vker c t with hHb
-  have e1 : |Lb / FcVir c| ≤ eL / FcVir c := by
-    rw [abs_div, abs_of_pos hF]; exact div_le_div_of_nonneg_right H_lobe hF.le
-  have e2 : |Hb / FcVir c| ≤ eH / FcVir c := by
-    rw [abs_div, abs_of_pos hF]; exact div_le_div_of_nonneg_right H_hband hF.le
-  have e5 : |c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B)| ≤ c ^ (-(1 / 3) : ℝ) / cStar * eF := by
-    rw [abs_mul, abs_of_nonneg hK]; exact mul_le_mul_of_nonneg_left H_fp hK
-  have key : (Lb + Wn + (Ub - Hb)) / FcVir c + d - c ^ (-(1 / 3) : ℝ) / cStar * B =
-      Lb / FcVir c - Hb / FcVir c +
-        ((Ub / FcVir c - c ^ (-(1 / 3) : ℝ) / cStar * Mband) +
-          (Wn / FcVir c + d - c ^ (-(1 / 3) : ℝ) / cStar * Wwin) +
-          c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B)) := by
-    field_simp
-    ring
-  rw [key]
-  have t1 := abs_sub (Lb / FcVir c) (Hb / FcVir c)
-  have t2 := abs_add_three (Ub / FcVir c - c ^ (-(1 / 3) : ℝ) / cStar * Mband)
-    (Wn / FcVir c + d - c ^ (-(1 / 3) : ℝ) / cStar * Wwin)
-    (c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B))
-  have t3 := abs_add_le (Lb / FcVir c - Hb / FcVir c)
-    ((Ub / FcVir c - c ^ (-(1 / 3) : ℝ) / cStar * Mband) +
-      (Wn / FcVir c + d - c ^ (-(1 / 3) : ℝ) / cStar * Wwin) +
-      c ^ (-(1 / 3) : ℝ) / cStar * (Wwin + Mband - B))
-  linarith
+      eL / FcVir c + eH / FcVir c + eB + eW + c ^ (-(1 / 3) : ℝ) / cStar * eF :=
+  c14_assembly_gen srcVir (h0Vir P c d) (FcVir_pos hc) hc ha hab hu hh
+    Mband Wwin B eL eH eB eW eF H_lobe H_hband H_uband H_win H_fp
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.qSubOf_mul_combAmpOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms qSubOf_mul_combAmpOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.FcOf_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FcOf_eq
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.FcConstOf_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FcConstOf_pos
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.FcOf_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FcOf_pos
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.lobe_over_FcOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms lobe_over_FcOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.c14_assemblyOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms c14_assemblyOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.qSub_mul_combAmp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

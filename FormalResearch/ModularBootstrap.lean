@@ -275,6 +275,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Split
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Zero
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0ii
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4SaddleLowerOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Strip
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Decay
@@ -1962,6 +1963,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.OuterStripGW
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterTipGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatumGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10GW
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5CoreGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5A3E9GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE9GWUncond
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3GW

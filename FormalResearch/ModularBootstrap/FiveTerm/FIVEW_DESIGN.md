@@ -19,7 +19,7 @@ Companions: `ctu:O1` (corollary: bounded remainder and the constant term `c0` to
 (closed forms at `μ = 1/2, 1, 2, 3` and the five families), and the `c`-centred form (`B_0^* = c_0^* - c_vac/Λ_V`,
 `d_{2,c}^* = d_2^* - (c_vac/3) A_opt`).
 
-## 1. Status (reasoner `master` `f8413bb8`, 2026-12-04)
+## 1. Status (reasoner `master`, 2026-12-04)
 
 **Lower half: DONE.** `LowerCombinedAssembly.generalWeight_ctu_five_lower prob` is the left inequality of `ctu:five`
 for every `FixedWeightProblem`, with no sign hypothesis on `c_0^*` (checked at `w = 2, Q = 1`, where `c_0^* > 0`,
@@ -43,13 +43,16 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | E6 | `gw_e6` | `UpperE6GW` |
 | E8, E8vi, ECsubReg | `gw_e8`, `gw_e8vi`, `gw_ecsubreg` | `UpperE8GW` |
 | E10 | `gw_e10` (with `gwTipThermalDatum`), `gw_Ggeo_eq_virasoro_slit` | `UpperE10GW` |
+| E7 statement | `E7Of D` frozen, bridge `e7_of_virasoro` (proof open, U9) | `UpperE7Of` |
+| ETauReg | `gw_etauReg` | `UpperTauRegGW` |
+| A5 Cardy/density objects (U11-B0) | `gw_thermalMatches` and the `gw_*` instances | `UpperA5CoreGW` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
 
 **Remaining:** E7 (U9), A4 (U10), A5 (U11), the general-weight assembly and the two-sided `ctu:main` (U12), and the
 companions (U13). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
 A5: no sign of `c_1(δ)` or `c_0^*`, no `p = 0` integrability, no `e^{-πx}` outer rate. Every `e^{-π|x-y|}` in E7 is
 Blaschke-pair geometry and weight-free. The genuinely weight-dependent content is small: E7 has 3 files, A4 none,
-and A5 has about 17 files, all reducing to one exact invariance identity (U11).
+and A5's weight dependence is carried by the invariance identities proved in U11-B0.
 
 ## 2. Remaining packages
 
@@ -57,11 +60,13 @@ Sizes are measured line counts of the files touched. "Mechanical" means threadin
 and replacing each Virasoro object by its existing `…Of` form. "New" means a statement with no Virasoro counterpart
 to copy.
 
-**Cross-cutting decisions (settle before U9 starts):**
+**Cross-cutting decisions (settled):**
 - **`T : TipThermalDatum D.toOuterTipDatum` is an argument, not an `UpperDatum` field.** `E10Of D T` already takes it
   this way. `UpperE10Envelope`, where the structure lives, imports `UpperE7Fexact`, so a field would create an import
   cycle once E7 is over `UpperDatum`. The instances are `virasoroTipThermalDatum` and `gwTipThermalDatum prob`
   (`UpperE10GW`). The proofs in E7, A5 and the assembly take `(D, T)`; the **statement `E7Of D` takes no `T`**.
+  A5 also needs `ThermalMatches D T` (`T.thermReal = tipThermalOf D` on `x > 0`; `gw_thermalMatches`, and at
+  Virasoro); the assembly carries it as a hypothesis on the pair, so `T` stays an argument.
 - **`ETauRegOf D` and `etauRegOf_of_E1Of`** (`UpperTauRegOf`; the core `etauRegFor_of_split` is in `UpperTauReg`) are done (U9-B0), with `gw_etauReg prob`
   (`UpperTauRegGW`). They are needed by A4 (Cell1Shell, LowCore, MidFinal) and A5 (Hat side).
 - **Coupling.** `UpperE7Main` imports `UpperA4Final` and calls `UpperA4MidFinal.a4_of_e7`. Keep those `a4_of_*`
@@ -153,6 +158,13 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
 `(w,Q)` mathematics**; the work needs only the `E7Of` statement, not its proof.
 
 - **40 files (7.1k lines) are untouched:** pure Airy, comb and order algebra.
+- **Two datum-level inputs found in batch 1 (lane `lane/fivew-a4b1`; Pref, PrefSharp, PrefLower, Neg, Cell done there):**
+  - Window, Slope, Shell need general-`D` σ̂ window monotonicity: `…Of` forms of `sigmaHat_window`,
+    `sigmaHat_strictMonoOn` (`UpperE7Tred`) and `tauHat_deriv_quarter` (`UpperE7ChartPsi`). They are on master (U9-B1), with no `E0Of` hypothesis (`UpperE0.e0Of` is unconditional).
+  - CpreLower's datum input is DONE (`UpperE4SaddleLowerOf`): `B0ev_saddle_re_lowerOf D`, `cpre_lowerOf D`, and the
+    stronger `B0ev_near_zero_re_lowerOf D` (both signs of `a`), from `hB0ev_eq` and joint continuity of the even part of
+    `ampB0Of D` at `(0,0)`; Virasoro forms are one-liners. `B0ev_zero_zero_posOf` serves `cpre_upperOf` (dedupe with the
+    lane's `B0ev_zero_zero_of` at integration). `UpperE4BC`'s inline `hB0_re_pos` (~52 lines) can become a call to it.
 - **42 files (8.0k lines) are mechanical**, with three small new datum-level arguments:
   - `CpreLower` and `Neg` (`B0_zero_zero_pos`, `B0ev_eq_B0raw_saddle`): use `D.hB0ev_eq`,
     `ampB0Of_zero_zero_pos` (`UpperE4Amp` ~962) and continuity from `ampB0Of_smooth`, about 80 lines.
@@ -175,7 +187,7 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
   - **B2** (19 files, 3.1k lines): Mid0, MidBk, MidBridge, MidCancel, MidEta, MidX, MidLin, MidMono, MidPts, MidData,
     MidBodies, MidNearW, MidCore, MidOv, MidAll, MidAux, MidShell, MidNode, Cell8.
   - **B3** (7 files, 2.1k lines): MidFarGeo, MidFarCell, MidNear, MidNearCell, MidFinal, Final, `UpperFinalA4`.
-    It exports `a4NOf D T (h7 : E7Of D T) : A4ConclNOf D` and `gw_a4`. Re-derive Virasoro `a4N` in the
+    It exports `a4NOf D (h7 : E7Of D) : A4ConclNOf D` (with `T` only if a proof needs it) and `gw_a4`. Re-derive Virasoro `a4N` in the
     `c12_regionII_vir` style (`UpperA1Final` 35-66), which needs the `chiSh`/`chiTilde ≥ ξ_*` side conditions.
 - **Order:** B1 can start as soon as the `E7Of` statement is frozen, so it runs in parallel with U9-B1..B4.
 
@@ -192,22 +204,27 @@ from `FPFinal`).
   band uses the real `O(1/c)` relative error (`V_rep`). There is no `a_2` and no second Cardy coefficient anywhere.
   At general weight the inputs are `cardyComplexExpansion D.prob`, the lower bound `A(x) ≳ (2x)^p Q(e^{-4πx})`
   replacing `Qfun`, and `UpperE3VRep.V_repOf prob`, which already exists.
-- **Key identity: density × comb amplitude is weight-free.** The general-weight density is
-  `(2x)^{w-1} Q(e^{-4πx}) …/FcOf D`, and `D.hWslit_eq` gives the slit weight `∝ (x/ξ_*)^{w-1/2} Q/Q(ξ_*)`.
-  Hence `windowCardyDensityOf D · combAmpOf D δ x = windowCardyDensity · combAmp δ x` for `x > ξ_*`, and across the
-  tip `T.thermReal · FexactOf D = tipThermalReal · Fexact`. This is the A5 analogue of
-  `gw_Ggeo_eq_virasoro_slit`. Prove it once in B0; then `slitVacuumMain`, `qSlit` and the slit primitives stay
-  weight-free.
+- **Key identity (proved, B0): density × comb amplitude is weight-free.** `density_mul_combAmpOf_eq D` gives the
+  closed form `c^{-1/3}/c_* · α_C · (1-y²)/y² · y'(x) · |m_δ(iy)|` for `x > ξ_*` (only `hWslit_eq`, `hWslit_pos`,
+  `gout_polar`, `FcOf_eq`), hence `density_combAmp_invariant`. Across the tip the density factors through
+  `tipThermalOf D` (`windowCardyDensityOf_eq_thermal`); for `T` with `ThermalMatches D T` (proved at general weight,
+  `gw_thermalMatches`) the comb weight is exactly Virasoro's (`windowCombWeightOf_eq_virasoro_slit`, and
+  `windowCombWeightOf_eq_virasoro` on the tip neighbourhood including the lobe). The unshifted transform side is also
+  weight-free (`transformWindowModelOf_eq_virasoro`). So `slitVacuumMain`, `qSlit`, `Tq` and the band primitives stay
+  weight-free, and the FP and comb-side batches rewrite at the boundary instead of duplicating `Ggeo` algebra.
 - **About 43 files (6.9k lines) are untouched**: FP Laurent and Gfin, freeze, Airy and Laplace window calculus.
   `UpperA5WindowSlit` and `UpperA5WindowTransformBound` have no importer, so delete them in B5 if they are still
   unused.
 - **Batches:**
-  - **B0, objects (Math; 10 files, 2.0k lines):** WindowCardy (relative error over `D.prob`; drop the `w = 1`
-    `Nat.sub_self` step), WindowDensity, Density, Skeleton, FPPwF, HatPw, GxDens, WindowPhysical, FPI2Def, GxAlg.
-    - Exports: `windowCardyDensityOf`, `windowCardyRelativeOf`, `window_cardy_c1Of`, `FcOf_eq`/`FcOf_pos`,
-      `cardy_slit_constantOf`, `bandAmplitude_cardyOf` (from `hWslit_eq`), `density_combAmp_invariant`.
+  - **B0, objects: DONE** (WindowCardy, WindowDensity, Density, Skeleton, FPPwF, HatPw, GxDens, GxAlg, ModelJac,
+    WindowPhysical, FPI2Def; general-weight instances in `UpperA5CoreGW`, checked at `probW2Q1`, `probFracMu`).
+    Exports: `windowCardyDensityOf`, `windowCardyRelativeOf`, `window_cardy_c1Of`, `FcOf_eq`/`FcOf_pos` (now in
+    `UpperA5Skeleton`, deduplicated from `UpperE3Clause3`), `cardy_slit_constantOf`, `bandAmplitude_cardyOf`, the
+    invariance identities above, `window_physical_pairingOf`, `F_boundsOf`, `pw_jetsOf`, `i2_pointwiseOf`,
+    `gx_splitOf`, `c14_assemblyOf`.
   - **B1, band (8 files, 1.5k lines):** Outer, Band, BandPoint, BandMean, Detuning, Slit, Reduce, Assemble.
-    - The integrability threshold becomes `c ≥ 12 · prob.totalShift`, and `Q(e^{-4πx}) ≥ Q(e^{-4πξ_*})` holds by
+    - `UpperA5BandMean` needs no change; `Slit` needs only `c14_combB_smallOf` with the `OuterDatum` hypothesis.
+    - The far-band threshold is that of `UpperE3VRep.V_repOf`, `c ≥ max 1 (24 · prob.totalShift)`, and `Q(e^{-4πx}) ≥ Q(e^{-4πξ_*})` holds by
       monotonicity of each factor.
     - Exports: `C14VacuumOf`, `C14WindowOf`, `c14_vacuum_of_windowOf`.
   - **B2, comb side (33 files, 6.7k lines, needs the `E7Of` statement):** WindowCombSide, WindowMultiplier,
@@ -216,11 +233,12 @@ from `FPFinal`).
     AiryJacobian, ShiftBound, JrawBound.
   - **B3, Hankel side (14 files, 3.6k lines, needs `E4Of` and `ETauRegOf`):** Hat{Win,Total,Assembly,Eodd,Etilde,J32,
     Jets,Remainder,DvX,Comb}, WindowHatSide, Gx{Err,Size,Win}.
-  - **B4, finite part (32 files, 5.8k lines, mostly `sigmaHatOf`/`GgeoOf`):** FP{AsmCore,Budget2,Budget3,Chart*,D2Pt,
+  - **B4, finite part (32 files, 5.8k lines; the `Ggeo`-side algebra is reused through `windowCombWeightOf_eq_virasoro`,
+    so only `sigmaHatOf`, `xsplitOf`, `windowCardyRelativeOf` and `Cpre` need threading):** FP{AsmCore,Budget2,Budget3,Chart*,D2Pt,
     Defect,FPEq,Final,FinalI1,I2Band,Inst,Jet,LaurentTip,Macro*,Match,Pair,PhiCalc,Q*,Range,Shift,TDecomp,WinGeom,
     Const,ConstData,TLaurent}.
   - **B5, top (with U12):** WinFP, WindowOf, FPFinal2 give `c14_vacuumOf D T` and `gw_c14_vacuum`.
-- **Order:** B0, then B1, B3 and B4 in parallel, then B2 once `E7Of` is frozen, then B5. The `Slit` lemma
+- **Order:** B1, B3, B4 and B2 can all run now (B0, `E7Of`, `ETauRegOf` are done); then B5. The `Slit` lemma
   `c14_combB_small` needs `OuterDatum D.Wslit (KedgeW w) D.g1 D.Gout` as a hypothesis (see U12).
 
 ### U12: general-weight assembly and the two-sided `ctu:main`
@@ -276,12 +294,11 @@ from `FPFinal`).
 - **Checks at each `gw_` headline:** `probW2Q1` (`c_0^* > 0`) and `probFracMu` (`μ < 1/4`), as for E6.
 
 **Order and estimate.** The critical path is:
-1. U9-B0, with the `E7Of` statement frozen and `ETauRegOf`.
-2. U9-B1, then B2a/B2b, then B3, then B4.
-3. U10-B3.
-4. U12.
+1. U9-B2a/B2b (B0, B1 done), then B3, then B4.
+2. U10-B3.
+3. U12.
 
-Run in parallel with steps 1-2: U10-B1/B2, all of U11 except B2, and U13 `ctu:table`.
+Run in parallel with step 1: U10-B1/B2, U11-B1..B4 (B0 done), and U13 `ctu:table`.
 
 About 60k lines are touched, of which about 3k are new content (U9 3 files, U10 about 100 lines, U11-B0 about
 1.5k, U12 about 0.5k).
@@ -301,6 +318,10 @@ About 60k lines are touched, of which about 3k are new content (U9 3 files, U10 
    - `cardyComplexExpansion` bounds the remainder after the leading term and does not identify `a_2/n`.
    - `gw_Ggeo_eq_virasoro_slit` identifies only the leading geometric factor (ratio form, `ctu:moduli`).
    - `ctu:Csub-wQ` cancels only `(ξ_*/x)^p` at fixed `Q`.
-6. **Off the critical path:** the two-term order-`p` Bessel/Hankel expansions. Region I needs only the holomorphic
+6. **Possible paper simplification (not an error).** `constant_term_universality.tex` `ctu:main` Step 3 (around line
+   512) splits off the second Cardy coefficient `a_2^{(w,Q)}(x)/c̃` of `ctu:V-exp`. The Lean A5 route needs only the
+   `C¹` relative `O(c̃^{-1})` bound on compact windows (`window_cardy_c1Of`) and the real `O(c̃^{-1})` bound on the far band
+   (`V_repOf`). The proof could cite those instead; whether to simplify the TeX is the owner's call.
+7. **Off the critical path:** the two-term order-`p` Bessel/Hankel expansions. Region I needs only the holomorphic
    relative `O(1/n)` Hankel error and Cauchy estimates; the lower edge used a complex two-term `I_p` lemma
    (`generalWeight_edge_hankel_two`).
