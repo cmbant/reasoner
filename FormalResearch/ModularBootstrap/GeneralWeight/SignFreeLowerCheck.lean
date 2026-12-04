@@ -5,6 +5,8 @@ public import FormalResearch.ModularBootstrap.GeneralWeight.Main
 public import FormalResearch.ModularBootstrap.Mixtures.O1
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasGeneralWeight
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedTrunc
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerDualId
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedDualR2Dm
 
 /-!
 # Non-Vacuity Check of the Sign-Free Lower Bootstrap Core at `w = 2, Q = 1` (`c₀* > 0`)
@@ -724,6 +726,96 @@ theorem pureSpin2_lowerPhase_of_dual_pairing (Q : LemmaQData pureSpin2Problem)
         (gamma0WA pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) C :=
   fixedWeight_lowerPhase_of_dual_pairing pureSpin2Problem Q hdual
 
+/-! ### Section 7: FIVE-W step 1c-B (`cts:dual-id`, `ctu:weight`, `ctu:strip` (2)) at `w = 2, Q = 1` -/
+
+/-- Exact subleading Cardy numerator at `w = 2, Q = 1` (`p = 1`, `4p² - 1 = 3`):
+`gwV1 pureSpin2Problem x = -9 / (16 π x)` (`ctu:weight`, `ctu:V-exp`). -/
+theorem pureSpin2_gwV1_eq (x : ℝ) :
+    gwV1 pureSpin2Problem x = -(9 / (16 * π * x)) := by
+  dsimp only [gwV1, pureSpin2Problem]
+  have huniv : (Finset.univ : Finset (Finset (Fin 0))) = {∅} := by decide
+  rw [huniv, Finset.sum_singleton]
+  simp only [Finset.card_empty, pow_zero, FixedWeightProblem.shiftSum, Finset.sum_empty]
+  norm_num
+
+/-- Exact slit weight `ω^{(2,1)}(x) = -9 / (16 π x)` at `w = 2, Q = 1` (`ctu:weight`). -/
+theorem pureSpin2_gwOmega_eq (x : ℝ) :
+    gwOmega pureSpin2Problem x = -(9 / (16 * π * x)) := by
+  unfold gwOmega nullAmp
+  rw [pureSpin2_gwV1_eq, pureSpin2Problem_nullPoly, div_one]
+
+/-- Exact complex `K_{edge,1}` weight `b₂C^{(2)}(z) = -9 / (16 π z)` at `w = 2, Q = 1`
+(`ctu:strip` (2), `ctu:main` Step 0). -/
+theorem pureSpin2_gwB2C_eq (z : ℂ) :
+    gwB2C pureSpin2Problem z = -(9 / (16 * (π : ℂ) * z)) := by
+  unfold gwB2C
+  simp only [pureSpin2Problem_w]
+  norm_num; ring
+
+/-- **FIVE-W step 1c-B (`cts:dual-id`, `ctu:five` lower half) at `w = 2, Q = 1`**:
+unconditional `ε = c⁻²` Cauchy dual identity at `pureSpin2Problem` with `GoutWA 2 (nullAmp pureSpin2Problem)`
+and `gwOmega pureSpin2Problem x = -9 / (16 π x)`. -/
+theorem pureSpin2_dual_id_eps :
+    ∃ cc C : ℝ, max 10000 (24 * pureSpin2Problem.totalShift) ≤ cc ∧ 0 ≤ C ∧
+      ∀ {c T : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+        pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+          |(∫ t in Ioi (virasoroDeltaChart c 0),
+              (g t * pureSpin2Problem.cardyV (c / 12) t / pureSpin2Problem.cardyNorm (c / 12) g) *
+                ((1 - gwOmega pureSpin2Problem (√(3 * t / c)) / c) *
+                  lowerSc (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem)) c (√(3 * t / c)))) +
+            (∫ t in Ioi (c * (xiStar / 2) ^ 2 / 3),
+              (g t * pureSpin2Problem.cardyV (c / 12) t / pureSpin2Problem.cardyNorm (c / 12) g) *
+                fixedWeightDualW pureSpin2Problem c t)| ≤
+            C * c ^ (-(4 / 3 : ℝ)) :=
+  fixedWeight_dual_id_eps pureSpin2Problem
+
+/-- **FIVE-W step 1c-B (`ctu:weight`, `ctu:strip` (2)) at `w = 2, Q = 1`**:
+holomorphic `V₁` and `K_{edge,1}` weights on `gwPhi` at `pureSpin2Problem`. -/
+theorem pureSpin2_v1Weights_xp :
+    let phi := gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)
+    ∃ r_xp B1 B2 : ℝ, 0 < r_xp ∧ 0 ≤ B1 ∧ 0 ≤ B2 ∧
+      (∀ z ∈ ball (0 : ℂ) r_xp,
+        DifferentiableAt ℂ (fun a => gwB1C pureSpin2Problem (virXPrime a)) z ∧
+        DifferentiableAt ℂ (fun a => gwB2C pureSpin2Problem (virXPrime a)) z ∧
+        xiStar / 2 ≤ (virXPrime z).re ∧
+        (virXPrime z ^ 2 / 3 = virasoroXiInf (((2 : ℝ) ^ (-(2 / 3 : ℝ)) : ℝ) * z))) ∧
+      (∀ z ∈ closedBall (0 : ℂ) (r_xp / 2),
+        ‖gwB1C pureSpin2Problem (virXPrime z)‖ ≤ B1 ∧ ‖gwB2C pureSpin2Problem (virXPrime z)‖ ≤ B2) ∧
+      (∀ {c x : ℝ}, 2 ≤ c → ‖lowerPhiInv phi c (x : ℂ)‖ < r_xp →
+        (lowerPhiInv phi c (x : ℂ)).im = 0 → (phi c (x : ℂ)).im = 0 →
+        (virXPrime (lowerPhiInv phi c (x : ℂ))).im = 0 ∧
+        (virXPrime (lowerPhiInv phi c (x : ℂ))).re =
+          √(3 * virasoroDeltaChart c ((phi c (x : ℂ)).re) / c) ∧
+        (gwB1C pureSpin2Problem (virXPrime (lowerPhiInv phi c (x : ℂ)))).im = 0 ∧
+        (gwB2C pureSpin2Problem (virXPrime (lowerPhiInv phi c (x : ℂ)))).im = 0 ∧
+        (gwB1C pureSpin2Problem (virXPrime (lowerPhiInv phi c (x : ℂ)))).re =
+          gwOmega pureSpin2Problem (√(3 * virasoroDeltaChart c ((phi c (x : ℂ)).re) / c)) ∧
+        (gwB2C pureSpin2Problem (virXPrime (lowerPhiInv phi c (x : ℂ)))).re =
+          -(3 * (4 * ((pureSpin2Problem.w - 1 : ℕ) : ℝ) ^ 2 - 1)) /
+            (16 * π * √(3 * virasoroDeltaChart c ((phi c (x : ℂ)).re) / c))) :=
+  gw_v1Weights_xp pureSpin2Problem
+
+/-- **FIVE-W step 1c-B (`cts:rosc-uncond`, `ctu:five`) at `w = 2, Q = 1`**:
+dual tail-mass and band first-moment bounds at `pureSpin2Problem` on `(gwPhi, gwUhat, gwJointC1)`. -/
+theorem pureSpin2_dual_mass (Q : LemmaQData pureSpin2Problem)
+    {c₂ : ℝ} (hc₂ : 0 < c₂) (hc₂1 : 4 * c₂ ≤ gwJointC1 pureSpin2Problem Q) :
+    let hA := jetAmplitude_nullAmp pureSpin2Problem
+    let phi := gwPhi pureSpin2Problem.w pureSpin2Problem.hw hA
+    ∃ cc K : ℝ, max (12 * pureSpin2Problem.totalShift) 10000 ≤ cc ∧ 0 ≤ K ∧
+      ∀ {c T R : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+        pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator phi c T →
+        T ≤ virasoroDeltaChart c (-virasoroAThr) →
+        c₂ ^ 2 * c ^ (2 / 3 : ℝ) ≤ R → R ≤ 4 * c₂ ^ 2 * c ^ (2 / 3 : ℝ) →
+          (-(virasoroAC c ^ 2) ≤ (phi c ((-R : ℝ) : ℂ)).re ∧
+            (phi c ((-R : ℝ) : ℂ)).re ≤ 0 ∧
+            virasoroDeltaChart c 0 ≤ virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re) ∧
+          (∫ t in Ioi (virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re), |fixedWeightDm pureSpin2Problem c g t|) ≤
+            K * c ^ (-(1 / 3 : ℝ)) ∧
+          (∫ t in Ioc (virasoroDeltaChart c 0) (virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re),
+            |fixedWeightDm pureSpin2Problem c g t| * |virasoroUT c t|) ≤ K * c ^ (1 / 3 : ℝ) :=
+  gw_dual_mass pureSpin2Problem Q hc₂ hc₂1
+
 end
 
 end FormalResearch.ModularBootstrap.GeneralWeight
@@ -775,3 +867,19 @@ end FormalResearch.ModularBootstrap.GeneralWeight
 /-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhase_of_dual_pairing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhase_of_dual_pairing
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_gwOmega_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_gwOmega_eq
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_id_eps' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_id_eps
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_v1Weights_xp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_v1Weights_xp
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_mass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_mass

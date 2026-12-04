@@ -3,11 +3,16 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedDualR2Base
 
 /-!
-# Auxiliary bounds for the two-circle dual pairing (`LowerCombinedDualR2Aux`)
+# Auxiliary Bounds for the Two-Circle Dual Pairing (`LowerCombinedDualR2Aux`)
 
-* `virasoroOmega_bdd`, `virasoroOmega_lip`: global bound and global Lipschitz bound
-  (`|ω(x) - ω(ξ_*)| ≤ L (x - ξ_*)` for `x ≥ ξ_*`) of the slit weight `ω(x) = V₁(x)/(1-e^{-4πx})²`;
-* `virasoroDeltaChart_lip`: `|Δ_c(u) - Δ_c(v)| ≤ C c^{1/3} |u - v|` on the chart interval;
+Generalises the global bound and global Lipschitz bound for the slit weight
+`ω^{(w,Q)}(x) = V₁^{(w,Q)}(x) / Q(e^{-4π x})` (`ctu:weight`, `cts:dual-id`) over any
+`prob : FixedWeightProblem`, and re-derives the Virasoro declarations verbatim:
+
+* `fixedWeight_omega_bdd`, `fixedWeight_omega_lip`: global uniform bound on `[ξ_*/2, ∞)` and
+  global Lipschitz bound `|gwOmega prob x - gwOmega prob xiStar| ≤ L (x - ξ_*)` on `[ξ_*, ∞)`;
+* `virasoroOmega`, `virasoroOmega_bdd`, `virasoroOmega_lip`: Virasoro specializations;
+* `virasoroDeltaChart_lip`: `|Δ_c(u) - Δ_c(v)| ≤ C c^{1/3} |u - v|` on the chart interval.
 -/
 
 @[expose] public section
@@ -23,6 +28,33 @@ open FormalResearch.ModularBootstrap.ConcreteBootstrap
 open FormalResearch.ModularBootstrap.Upper.Comb
 
 noncomputable section
+
+/-- General fixed-weight global bound `|gwOmega prob x| ≤ M` on `[ξ_*/2, ∞)` (`ctu:weight`). -/
+lemma fixedWeight_omega_bdd (prob : FixedWeightProblem) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ {x : ℝ}, xiStar / 2 ≤ x → |gwOmega prob x| ≤ M :=
+  gwOmega_abs_le prob (half_pos xiStar_pos)
+
+/-- General fixed-weight global Lipschitz bound
+`|gwOmega prob x - gwOmega prob xiStar| ≤ L (x - ξ_*)` on `[ξ_*, ∞)` (`ctu:weight`, `cts:dual-id`). -/
+lemma fixedWeight_omega_lip (prob : FixedWeightProblem) :
+    ∃ L : ℝ, 0 ≤ L ∧ ∀ {x : ℝ}, xiStar ≤ x →
+      |gwOmega prob x - gwOmega prob xiStar| ≤ L * (x - xiStar) := by
+  obtain ⟨L0, hL0, hlip⟩ := fixedWeight_phi1_lipschitz prob
+  obtain ⟨M, hM, hbdd⟩ := fixedWeight_omega_bdd prob
+  have hxi := xiStar_pos
+  refine ⟨max L0 (2 * M / xiStar), le_max_of_le_left hL0, fun {x} hx => ?_⟩
+  rcases le_total x (2 * xiStar) with h2 | h2
+  · exact (hlip hx h2).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sub_nonneg.mpr hx))
+  · have h1 := hbdd (by linarith : xiStar / 2 ≤ x)
+    have h2' := hbdd (by linarith : xiStar / 2 ≤ xiStar)
+    calc |gwOmega prob x - gwOmega prob xiStar|
+        ≤ |gwOmega prob x| + |gwOmega prob xiStar| := abs_sub _ _
+      _ ≤ 2 * M := by linarith
+      _ = (2 * M / xiStar) * xiStar := by field_simp
+      _ ≤ (2 * M / xiStar) * (x - xiStar) :=
+          mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ ≤ max L0 (2 * M / xiStar) * (x - xiStar) :=
+          mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
 
 /-- The slit weight `ω(x) = V₁(x) / (1 - e^{-4πx})²`. -/
 def virasoroOmega (x : ℝ) : ℝ := virasoroV1 x / (1 - Real.exp (-4 * π * x)) ^ 2
@@ -77,20 +109,10 @@ lemma virasoroOmega_bdd {x : ℝ} (hx : xiStar / 2 ≤ x) : |virasoroOmega x| �
 lemma virasoroOmega_lip :
     ∃ L : ℝ, 0 ≤ L ∧ ∀ {x : ℝ}, xiStar ≤ x →
       |virasoroOmega x - virasoroOmega xiStar| ≤ L * (x - xiStar) := by
-  obtain ⟨L0, hL0, hlip⟩ := virasoro_phi1_lipschitz
-  have hxi := xiStar_pos
-  refine ⟨max L0 (200 / xiStar), le_max_of_le_left hL0, fun {x} hx => ?_⟩
-  rcases le_total x (2 * xiStar) with h2 | h2
-  · exact (hlip hx h2).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sub_nonneg.mpr hx))
-  · have h1 := virasoroOmega_bdd (by linarith : xiStar / 2 ≤ x)
-    have h2' := virasoroOmega_bdd (by linarith : xiStar / 2 ≤ xiStar)
-    calc |virasoroOmega x - virasoroOmega xiStar| ≤ |virasoroOmega x| + |virasoroOmega xiStar| := abs_sub _ _
-      _ ≤ 200 := by linarith
-      _ = (200 / xiStar) * xiStar := by field_simp
-      _ ≤ (200 / xiStar) * (x - xiStar) := by
-          apply mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-      _ ≤ max L0 (200 / xiStar) * (x - xiStar) :=
-          mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
+  obtain ⟨L, hL, hlip⟩ := fixedWeight_omega_lip virasoroProblem
+  refine ⟨L, hL, fun {x} hx => ?_⟩
+  have h := hlip hx
+  rwa [gwOmega_virasoroProblem, gwOmega_virasoroProblem] at h
 
 /-- `Δ_c` is Lipschitz with constant `C c^{1/3}` on the chart interval `[-A_c², A_c²]`. -/
 lemma virasoroDeltaChart_lip :
@@ -123,3 +145,11 @@ lemma virasoroDeltaChart_lip :
 end
 
 end FormalResearch.ModularBootstrap.FiveTerm
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_omega_bdd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_omega_bdd
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_omega_lip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_omega_lip

@@ -1449,7 +1449,7 @@ lemma continuousOn_gwKedgeEps (prob : FixedWeightProblem) {c ε : ℝ}
 
 /-! ### 4. Left-edge reduction (`s = -i τ`) -/
 
-private lemma gwDualPsi_left_re_eq (prob : FixedWeightProblem) {c ε : ℝ} (hc : 0 < c)
+lemma gwDualPsi_left_re_eq (prob : FixedWeightProblem) {c ε : ℝ} (hc : 0 < c)
     {g : ℝ → ℝ} (hg : TestClass prob (c / 12) g) {τ : ℝ} (hτ : 0 < τ) :
     (gwDualPsi prob c ε 0 g (-((τ : ℂ) * Complex.I))).re =
       -gwDualPref prob c * g (c * xT τ ^ 2 / 3) * cardyLeading prob c (xT τ) *
@@ -1906,7 +1906,7 @@ private lemma gwDualPsi_left_integral_eq (prob : FixedWeightProblem) :
 
 /-! ### 5. Right-edge reduction (`s = 1 - i τ`) via `goutWA_coupling`, `generalWeight_edge_hankel_leading`, and Fubini -/
 
-private lemma gwDualRightCore_def_eq (prob : FixedWeightProblem) {c ε τ : ℝ} (hτ : 0 < τ)
+lemma gwDualRightCore_def_eq (prob : FixedWeightProblem) {c ε τ : ℝ} (hτ : 0 < τ)
     (g : ℝ → ℝ) :
     gwDualPsi prob c ε 0 g (1 - (τ : ℂ) * Complex.I) =
       (((π / (4 * √2 * xiStar ^ (prob.w - 1) * √xiStar * nullAmp prob xiStar) *
@@ -2082,14 +2082,14 @@ private lemma gwDualRightCore_def_eq (prob : FixedWeightProblem) {c ε τ : ℝ}
             ((-Complex.I * ((vT τ : ℂ) + Complex.I / 2)) ^ (prob.w - 1) / (xT τ : ℂ) ^ (prob.w - 1))) * _ * _ * _ = _
           rw [hcast]; dsimp [E_arg, y]; ring
 
-private def gwDualRightCore (prob : FixedWeightProblem) (ε τ : ℝ) : ℂ :=
+def gwDualRightCore (prob : FixedWeightProblem) (ε τ : ℝ) : ℂ :=
   (((π / (4 * √2 * xiStar ^ (prob.w - 1) * √xiStar * nullAmp prob xiStar) *
       nullAmp prob (xT τ) * √(edgeF' (vT τ)) * vD τ : ℝ) : ℂ) *
     lowerMt ε (Complex.I * (Real.tanh (π * τ / 4) : ℂ)) ^ 2 *
     Complex.exp (Complex.I * (Complex.arg (GoutWA prob.w (nullAmp prob)
       (Complex.I * (Real.tanh (π * τ / 4) : ℂ))) : ℂ)))
 
-private def gwDualRightBpow (prob : FixedWeightProblem) (τ : ℝ) : ℂ :=
+def gwDualRightBpow (prob : FixedWeightProblem) (τ : ℝ) : ℂ :=
   ((vT τ : ℂ) + Complex.I / 2) ^ (1 / 2 : ℂ) *
     (-Complex.I * ((vT τ : ℂ) + Complex.I / 2)) ^ (prob.w - 1)
 
