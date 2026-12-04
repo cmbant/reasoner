@@ -286,4 +286,82 @@ lemma gam_eq (P : CutoffParams) {c : ℝ} (hc : 0 < c) {x y : ℝ} (hxy : y ≠ 
 #guard_msgs (whitespace := lax) in
 #print axioms gam_eq
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+/-- **`γ` bounds for the true chart** (E7.8b (b)): for `c ≥ c_1` and `x, y, y' ∈ [ξ_* - ρ, ξ_* + 1]`,
+`|Γ_x(y)| ≤ M λ` and `|Γ_x(y) - Γ_x(y')| ≤ M λ |y - y'|`, with `Γ_x(y) = λ (τ̂''/τ̂')(y)/D_x(y)`. -/
+theorem gamma_winOf (D : OuterTipDatum) (P : CutoffParams) : ∃ ρ M c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 < M ∧ 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ x ∈ Icc (xiStar - ρ) (xiStar + 1), ∀ y ∈ Icc (xiStar - ρ) (xiStar + 1),
+      ∀ y' ∈ Icc (xiStar - ρ) (xiStar + 1),
+      |Gam (tauHatOf D P c) (deriv (tauHatOf D P c)) (deriv (deriv (tauHatOf D P c))) (lam c) x y| ≤ M * lam c ∧
+      |Gam (tauHatOf D P c) (deriv (tauHatOf D P c)) (deriv (deriv (tauHatOf D P c))) (lam c) x y -
+        Gam (tauHatOf D P c) (deriv (tauHatOf D P c)) (deriv (deriv (tauHatOf D P c))) (lam c) x y'| ≤
+        M * lam c * |y - y'| := by
+  obtain ⟨ρ1, M1, c1, hρ1, hρ1ξ, hM1, hc1, h1⟩ := tauHat_lipOf D P
+  obtain ⟨ρ2, M2, c2, hρ2, hρ2ξ, hM2, hc2, h2⟩ := tauHat_lip2Of D P
+  set ρ := min ρ1 ρ2 with hρ
+  have hρ0 : 0 < ρ := lt_min hρ1 hρ2
+  have hsub1 : Icc (xiStar - ρ) (xiStar + 1) ⊆ Icc (xiStar - ρ1) (xiStar + 2) := fun t ht =>
+    ⟨by linarith [ht.1, min_le_left ρ1 ρ2], by linarith [ht.2]⟩
+  have hsub2 : Icc (xiStar - ρ) (xiStar + 1) ⊆ Icc (xiStar - ρ2) (xiStar + 1) := fun t ht =>
+    ⟨by linarith [ht.1, min_le_right ρ1 ρ2], ht.2⟩
+  set A : ℝ := 16 * M2 with hA
+  set B : ℝ := 4 * (4 * M2 + 16 * M2 * M1) + 64 * M2 * M1 with hB
+  refine ⟨ρ, max A B, max c1 c2, hρ0, lt_of_le_of_lt (min_le_left _ _) hρ1ξ,
+    lt_of_lt_of_le (by positivity) (le_max_left _ _), le_max_of_le_left hc1, fun c hc x hx y hy y' hy' => ?_⟩
+  have hc1' : c1 ≤ c := (le_max_left _ _).trans hc
+  have hc2' : c2 ≤ c := (le_max_right _ _).trans hc
+  have hlam : 0 ≤ lam c := by
+    have hc0 : 0 < c := by linarith
+    exact (lam_pos7 hc0).le
+  have hf : ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1), HasDerivAt (tauHatOf D P c) (deriv (tauHatOf D P c) t) t :=
+    fun t ht => ((h1 c hc1' t (hsub1 ht)).1).hasDerivAt
+  have hq : ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1), 1 / 4 ≤ deriv (tauHatOf D P c) t :=
+    fun t ht => (h1 c hc1' t (hsub1 ht)).2.1
+  have hL : ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1), ∀ s ∈ Icc (xiStar - ρ) (xiStar + 1),
+      |deriv (tauHatOf D P c) t - deriv (tauHatOf D P c) s| ≤ M1 * |t - s| :=
+    fun t ht s hs => (h1 c hc1' t (hsub1 ht)).2.2 s (hsub1 hs)
+  have hM : ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1), |deriv (deriv (tauHatOf D P c)) t| ≤ M2 :=
+    fun t ht => (h2 c hc2' t (hsub2 ht)).2.2.1
+  have hL2 : ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1), ∀ s ∈ Icc (xiStar - ρ) (xiStar + 1),
+      |deriv (deriv (tauHatOf D P c)) t - deriv (deriv (tauHatOf D P c)) s| ≤ M2 * |t - s| :=
+    fun t ht s hs => (h2 c hc2' t (hsub2 ht)).2.2.2 s (hsub2 hs)
+  obtain ⟨b1, b2⟩ := gam_bounds (f := tauHatOf D P c) (f1 := deriv (tauHatOf D P c)) (f2 := deriv (deriv (tauHatOf D P c)))
+    hM1.le hM2.le hM2.le hlam hf hq hL hM hL2 hx hy hy'
+  have hAm : A ≤ max A B := le_max_left _ _
+  have hBm : B ≤ max A B := le_max_right _ _
+  constructor
+  · calc _ ≤ 16 * M2 * lam c := b1
+      _ ≤ _ := by rw [← hA]; exact mul_le_mul_of_nonneg_right hAm hlam
+  · calc _ ≤ lam c * B * |y - y'| := by
+          have : lam c * (4 * (4 * M2 + 16 * M2 * M1) + 64 * M2 * M1) * |y - y'| = lam c * B * |y - y'| := by
+            rw [hB]
+          linarith
+      _ ≤ max A B * lam c * |y - y'| := by
+          have : lam c * B ≤ max A B * lam c := by nlinarith [mul_le_mul_of_nonneg_right hBm hlam]
+          exact mul_le_mul_of_nonneg_right this (abs_nonneg _)
+
+
+/-- For `y ≠ x`, `Γ_x(y) = (τ̂''/τ̂')(y) (x - y)/(σ̂ x - σ̂ y)`. -/
+lemma gam_eqOf (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) {x y : ℝ} (hxy : y ≠ x) :
+    Gam (tauHatOf D P c) (deriv (tauHatOf D P c)) (deriv (deriv (tauHatOf D P c))) (lam c) x y =
+      deriv (deriv (tauHatOf D P c)) y / deriv (tauHatOf D P c) y * (x - y) / (sigmaHatOf D P c x - sigmaHatOf D P c y) := by
+  unfold Gam Dq sigmaHatOf
+  rw [if_neg hxy]
+  have hl : lam c ≠ 0 := (lam_pos7 hc).ne'
+  have hx' : x - y ≠ 0 := sub_ne_zero.2 (Ne.symm hxy)
+  by_cases hd : tauHatOf D P c x - tauHatOf D P c y = 0
+  · have h0 : tauHatOf D P c x / lam c - tauHatOf D P c y / lam c = 0 := by rw [← sub_div, hd, zero_div]
+    simp [hd, h0]
+  · have : tauHatOf D P c x / lam c - tauHatOf D P c y / lam c ≠ 0 := by
+      rw [← sub_div]; exact div_ne_zero hd hl
+    field_simp
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.gamma_winOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gamma_winOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

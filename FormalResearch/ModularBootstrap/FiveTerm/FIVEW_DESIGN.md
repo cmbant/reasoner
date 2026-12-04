@@ -131,9 +131,30 @@ lemmas that already have `Of` versions.
     `hsh`/`hct`): `uProf_eq_all`, `BD_real`, `pairProdR_pos`, `continuous_pairProdR`, `epsPrime_pos`, `uSite_eq_chart`,
     `u1_eq_chart`, `uProf_potential_all`, `tred_spec`, `epsU_pos`, `e7_E_window`, `ewin_potential`, `pairProdR_split`,
     `log_pairProdR_split`, `ewin_split`, `sigmaHat_strictMonoOn`, `tail_numer_pos` (shares `tail_numer_posG`).
-  - **B2a**, detuning (41 files, 7.2k lines): AiryGeom, C1Ext, Central, DeltaDeriv, Dense, DriftRem, Gamma*,
-    IntClause, IntMajorant, Integrable, Interp, LobeInt, Near{Cover,Site,Tau}, PairGlue*, SiteData, Spacing, TauLip*,
-    TauUpper, TipArg, Unif, Unpaired*, Xi*.
+  - **B2a** (done, U9-B2a), detuning (41 files, 7.2k lines): 33 files gained an `Of` section, 8 are weight-free and untouched
+    (AiryGeom, C1Ext, DeltaDeriv, Dense, IntMajorant, NearCover, UnpairedArith, XiCancel: no datum object). Route: *Of copy of the proof*
+    appended in the same file (as in B1 `Sites`/`Window`), generated mechanically from the Virasoro text and compiled unchanged except
+    for a `nlinarith only` in `DriftRem`. A statement is a copy only for the datum objects: `tauHat`, `sigmaHat`, `chiTilde`, `psiDelta`
+    become the `…Of D.toOuterTipDatum` objects, `epsPrime`, `Wtip`, `XiDet`, `dHat`, `epsTil`, `epsHat`, `sHat`, `coshm1`, `eta`,
+    `uSite`, `epsU` the `…Of D` ones; lemmas that need only the tip objects take `D : OuterTipDatum` (`tauHat_lipOf`,
+    `tauHat_lip2Of`, `tauHat_deriv_upperOf`, `tauHat_*_unifOf`, `chiTilde_gapOf`, `gamma_winOf`, ...), the rest `D : UpperDatum`.
+    The Virasoro statements are untouched. Naming: the copy of `foo` is `fooOf` (suffix, not infix), all in `UpperE7`.
+    **Exported interface for B2b-B4:**
+    - objects (`UpperE7`, over `D : UpperDatum`): `epsTilOf`, `dHatOf`, `dLanOf`, `XiDetOf`, `GPairOf`, `driftTermOf`, `driftRemOf` (PairGlue);
+    - window chart: `tauHat_lipOf`, `tauHat_lip2Of`, `tauHat_deriv_upperOf`, `tauHat_sub_geOf`, `tauHat_deriv_leOf`, `sigmaHat_bilipOf`,
+      `tauHat_xiStar_leOf`, `airyArg_xiStar_leOf`, `tauHat_deriv_quarter_unifOf`, `tauHat_lip_unifOf`, `tauHat_lip2_unifOf`,
+      `sigmaHat_window_unifOf`, `sigmaHat_c1_windowOf`, `sigmaHat_c1_window_unifOf`, `gamma_winOf`, `gam_eqOf`;
+    - sites: `chiTilde_deriv_boundOf`, `chiTilde_incrOf`, `chiTilde_deriv_two_sidedOf`, `chiTilde_gapOf`, `gamma_sitesOf`,
+      `chiTilde_cell_widthOf`, `sigmaHat_le_iffOf`;
+    - detuning: `xiPair_eq_detOf`, `ewin_split_detOf`, `xiDet_nearOf`, `xiDet_farOf`, `xiDet_near_winOf`, `xiDet_far_geOf`,
+      `xiDet_site_leOf`, `xiDet_hasDerivAtOf`, `xiDet_deriv_boundOf`, `xiDet_deriv_envelopeOf`, `xiDet_driftOf`, `xiDet_drift_winOf`,
+      `xiDet_mvt_farOf`, `xiDet_centralOf`, `xiDet_pair_sumOf`, `xiDet_pair_sum_wOf`, `driftRem_leOf`, `driftRem_sumOf`,
+      `xiDet_site_dataOf`, `xiDet_far_tailOf`, `xiDet_far_tail_leftOf`, `xiDet_unpairedOf`, `xiDet_unpaired_refOf`,
+      `xiDet_xiStar_sumOf`, `xiDet_xiStar_sum2NOf`, `xiDet_xiStar_siteOf`, `xiDet_xiStar_sum_MOf`, `xiDet_xiStar_instOf`;
+    - integrability: `continuous_WtipOf`, `e7_hintOf`, `e7_hint_unifOf`, `wtip_env_realOf`, `wtip_env_lobeOf`, `wtip_pt_realOf`,
+      `wtip_near_siteOf`, `e7_interpOf`.
+    Virasoro duplicates still carrying their own proofs (retire with the B1 list, after the B4 assembly): every Virasoro declaration
+    these `…Of` copies were made from.
   - **B2b**, cells and E7 assembly (28 files, 7.6k lines): Assembly, Below, BodyEsm, Cell*, Diff*, EsmWin, Final,
     Hb3, Near{Env,Int,Pt,SiteB,W}, PointSum, S1Bound, SigmaCell, Unif2-Unif7. `HeightHyps` (23 users) is the first
     definition to generalise.
@@ -142,6 +163,11 @@ lemmas that already have `Of` versions.
   - **B4**, tip-kernel chart and top (41 files, 7.4k lines): TauChart*, Main, Complete. Also a new `UpperE7GW` with
     `gw_e7 prob : E7Of (gwUpperDatum prob) (gwTipThermalDatum prob)`, checked at `probW2Q1` and `probFracMu`, as
     E6 was.
+- **B5, retire Virasoro duplicates (after B4 and U10/U11 consume the `Of` forms).** B1 (partly) and B2a used the
+  "Of copy" route: the Virasoro statements involve the tip lobe and `chiSh`/`chiTilde ≥ ξ_*`, so they are not instances
+  of the `Of` lemmas without comparison hypotheses. Once `e7 := e7_of_virasoro (e7Of virasoroUpperDatum …)` and the
+  A4/A5 Virasoro wrappers no longer call them, delete the Virasoro E7 proof chain (about 4k lines from B2a plus the B1
+  list) and keep only the re-derived Virasoro headlines. This is required by the in-place rule, not optional.
 - **Parallelism is limited.** The L0 TauChart leaves (B4) and the generic leaves of B2a can start early. B3 and B4
   overlap only if B3 first publishes the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo,
   PieceL2, TauCoreChart, TauTailCells, TauTailId).
