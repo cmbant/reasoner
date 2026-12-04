@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.O1
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasGeneralWeight
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedTrunc
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerDualId
-public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedDualR2Dm
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedDualR2Eprime
 
 /-!
 # Non-Vacuity Check of the Sign-Free Lower Bootstrap Core at `w = 2, Q = 1` (`c₀* > 0`)
@@ -816,6 +816,70 @@ theorem pureSpin2_dual_mass (Q : LemmaQData pureSpin2Problem)
             |fixedWeightDm pureSpin2Problem c g t| * |virasoroUT c t|) ≤ K * c ^ (1 / 3 : ℝ) :=
   gw_dual_mass pureSpin2Problem Q hc₂ hc₂1
 
+/-! ### Section 8: FIVE-W step 1c-C (first half) (`cts:Kedge-outer`, `cts:rosc-uncond`, `ctu:five`) at `w = 2, Q = 1` -/
+
+/-- **FIVE-W step 1c-C (`cts:Kedge-outer`, `ctu:main` Step 0) at `w = 2, Q = 1`**:
+uniform outer bound `|gwKedge1Eps 2 (nullAmp pureSpin2Problem) c ε x'| ≤ C` on `x' ≥ ξ_* + δ_hi`. -/
+theorem pureSpin2_kedge1_outer_of_delta {δ_hi : ℝ} (hδ_hi : 0 < δ_hi) :
+    ∃ c₀ C : ℝ, 1 ≤ c₀ ∧ 0 ≤ C ∧
+      ∀ {c ε x' : ℝ}, c₀ ≤ c → ε ∈ Ioo (0 : ℝ) (1 / 2) → xiStar + δ_hi ≤ x' →
+        |gwKedge1Eps pureSpin2Problem.w (nullAmp pureSpin2Problem) c ε x'| ≤ C :=
+  generalWeight_kedge1_outer_of_delta pureSpin2Problem hδ_hi
+
+/-- **FIVE-W step 1c-C (`cts:dual-id`, `ctu:five` lower half) at `w = 2, Q = 1`**:
+polynomial bound `|fixedWeightDualW pureSpin2Problem c t| ≤ C_W c³` on `t ≥ c (ξ_*/2)² / 3`. -/
+theorem pureSpin2_dualW_bdd :
+    ∃ C_W : ℝ, 0 < C_W ∧ ∀ {c t : ℝ}, 10000 ≤ c → c * (xiStar / 2) ^ 2 / 3 ≤ t →
+      |fixedWeightDualW pureSpin2Problem c t| ≤ C_W * c ^ 3 :=
+  fixedWeightDualW_bdd pureSpin2Problem
+
+/-- **FIVE-W step 1c-C (`cts:Kedge-outer`, `ctu:five` lower half) at `w = 2, Q = 1`**:
+outer dual estimate for `fixedWeightDualW pureSpin2Problem - lowerSc (GoutWA 2 (nullAmp pureSpin2Problem))`. -/
+theorem pureSpin2_dual_outer_est {δ : ℝ} (hδ : 0 < δ) :
+    ∃ cc D : ℝ, 10000 ≤ cc ∧ 0 ≤ D ∧ ∀ {c t₁ : ℝ} {m : ℝ → ℝ}, cc ≤ c →
+      xiStar + δ ≤ √(3 * t₁ / c) → IntegrableOn m (Ioi t₁) →
+        |∫ t in Ioi t₁, m t *
+          (fixedWeightDualW pureSpin2Problem c t -
+            lowerSc (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem)) c (√(3 * t / c)))| ≤
+          D * c⁻¹ * ∫ t in Ioi t₁, |m t| :=
+  fixedWeight_dual_outer_est pureSpin2Problem hδ
+
+/-- **FIVE-W step 1c-C (`cts:rosc-uncond`, `ctu:five` lower half) at `w = 2, Q = 1`**:
+omitted positive-lobe error bound on `(gwPhi, gwUhat, gwJointC1)`. -/
+theorem pureSpin2_dual_lobe_bound (Q : LemmaQData pureSpin2Problem)
+    {c₂ : ℝ} (hc₂ : 0 < c₂) (hc₂1 : 4 * c₂ ≤ gwJointC1 pureSpin2Problem Q) :
+    let hA := jetAmplitude_nullAmp pureSpin2Problem
+    let phi := gwPhi pureSpin2Problem.w pureSpin2Problem.hw hA
+    ∃ cc : ℝ, Q.cQ ≤ cc ∧ ∀ {c T R : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+      pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+      c₂ ^ 2 * c ^ (2 / 3 : ℝ) ≤ R → R ≤ 4 * c₂ ^ 2 * c ^ (2 / 3 : ℝ) →
+        virasoroDeltaChart c (phi c (R : ℂ)).re ≤ virasoroDeltaChart c 0 ∧
+        |∫ t in Ioc (c * (xiStar / 2) ^ 2 / 3) (virasoroDeltaChart c (phi c (R : ℂ)).re),
+            fixedWeightDm pureSpin2Problem c g t * fixedWeightDualW pureSpin2Problem c t| ≤
+          c ^ (-(4 / 3 : ℝ)) :=
+  gw_dual_lobe_bound pureSpin2Problem Q hc₂ hc₂1
+
+/-- **FIVE-W step 1c-C (`cts:rosc-uncond`, `cts:dual-id`, `ctu:five` lower half) at `w = 2, Q = 1`**:
+slit-weight variation `E'` bound with `GoutWA 2 (nullAmp pureSpin2Problem)`. -/
+theorem pureSpin2_dual_Eprime_bound :
+    ∃ Ce : ℝ, 0 ≤ Ce ∧ ∀ {c T : ℝ} {g : ℝ → ℝ} {ρ' K : ℝ},
+      10000 ≤ c → pureSpin2Problem.totalShift ≤ c / 12 →
+      pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+      -(virasoroAC c ^ 2) ≤ ρ' → ρ' ≤ 0 → 0 ≤ K →
+      ∫ t in Ioi (virasoroDeltaChart c ρ'), |fixedWeightDm pureSpin2Problem c g t| ≤
+        K * c ^ (-(1 / 3 : ℝ)) →
+      ∫ t in Ioc (virasoroDeltaChart c 0) (virasoroDeltaChart c ρ'),
+          |fixedWeightDm pureSpin2Problem c g t| * |virasoroUT c t| ≤ K * c ^ (1 / 3 : ℝ) →
+        IntegrableOn (fun t => fixedWeightDm pureSpin2Problem c g t *
+            ((gwOmega pureSpin2Problem (√(3 * t / c)) - gwOmega pureSpin2Problem xiStar) *
+              lowerSc (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem)) c (√(3 * t / c))))
+          (Ioi (virasoroDeltaChart c 0)) ∧
+        |∫ t in Ioi (virasoroDeltaChart c 0), fixedWeightDm pureSpin2Problem c g t *
+            ((gwOmega pureSpin2Problem (√(3 * t / c)) - gwOmega pureSpin2Problem xiStar) *
+              lowerSc (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem)) c (√(3 * t / c)))| ≤
+          Ce * K * c ^ (-(1 / 3 : ℝ)) :=
+  gw_dual_Eprime_bound pureSpin2Problem
+
 end
 
 end FormalResearch.ModularBootstrap.GeneralWeight
@@ -883,3 +947,23 @@ end FormalResearch.ModularBootstrap.GeneralWeight
 /-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_mass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_mass
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_kedge1_outer_of_delta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_kedge1_outer_of_delta
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dualW_bdd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dualW_bdd
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_outer_est' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_outer_est
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_lobe_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_lobe_bound
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_Eprime_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_Eprime_bound
