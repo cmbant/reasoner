@@ -23,18 +23,21 @@ open OuterStrip UpperDesign FormalResearch.ModularBootstrap FormalResearch.Modul
 open FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 set_option maxHeartbeats 1600000 in
-theorem mid0_le_II :
+/-- **The buffer-free mid height over the datum `D`**: `mid0_le_II` for `UpperDatum` `D`.  The conjunct
+`xiStar < χ̃_k` is returned so that the Virasoro instance can apply its bridge lemmas. -/
+theorem mid0Of (D : UpperDatum) :
     ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
       ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,
         Nsplit P.toCutoffParams c < 2 * k → k ≤ Nsplit P.toCutoffParams c →
-        Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
-            (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+        xiStar < chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) ∧
+        Upsilon c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) k *
+            (Rdel (delta P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) *
                 (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
-                  (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
-              qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) -
-          Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) /
-            (1 + epsTip c (chiTilde P.toCutoffParams c (k : ℝ))) ≤ 6 * (c ^ (-1 : ℝ) * Real.log c) := by
-  obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, hfacts⟩ := mid_facts
+                  (aOfX (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+              qSubOf D P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) -
+          Rdel (delta P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) /
+            (1 + epsTip c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) ≤ 6 * (c ^ (-1 : ℝ) * Real.log c) := by
+  obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, hfacts⟩ := mid_factsOf D
   have hkt := kTip_pos
   refine ⟨min (kTip / 10) (kTip * (rW / 8) ^ (3 / 2 : ℝ)), lt_min (by positivity) (by positivity),
     fun ν => 3 / (B3 * ((ν / 3) ^ (1 / 3 : ℝ)) ^ 2), fun P hνP hKP => ?_⟩
@@ -47,7 +50,7 @@ theorem mid0_le_II :
       _ = rW / 8 := by rw [← Real.rpow_mul (by positivity)]; norm_num
   have hν2 : (P.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ 1 / 8 := by linarith only [hu, hrW1]
   have hsm : 4 * (P.ν0 / kTip) ^ (2 / 3 : ℝ) < rW := by linarith only [hu, hrW]
-  obtain ⟨U0, T0, E1, c1s, hU0, hT0, hE1, hc1s, hsite⟩ := site_inputs P.toCutoffParams hν hν2
+  obtain ⟨U0, T0, E1, c1s, hU0, hT0, hE1, hc1s, hsite⟩ := site_inputsOf D.toOuterTipDatum P.toCutoffParams hν hν2
   obtain ⟨c1a, hc1a, hf⟩ := hfacts P.toCutoffParams hν hsm
   have hν0 := P.ν0_pos
   have hK := P.Kδ_pos
@@ -102,7 +105,7 @@ theorem mid0_le_II :
   have hδ0 := delta_pos P.toCutoffParams hc1'
   have hδ4 := delta_le_quarter P.toCutoffParams hc8
   obtain ⟨hR0, hR2, -⟩ := Rdel_facts hxi hδ0 hδ4
-  set x := chiTilde P.toCutoffParams c k with hxdef
+  set x := chiTildeOf D.toOuterTipDatum P.toCutoffParams c k with hxdef
   set R := Rdel (delta P.toCutoffParams c) x with hRdef
   set A : ℝ := 2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c (aOfX x) * |airyZero k| with hA
   set zk : ℝ := (k : ℝ) ^ (1 / 3 : ℝ) with hzk
@@ -163,7 +166,7 @@ theorem mid0_le_II :
     rw [this]
     have h3 : Q * zc ^ 6 ≤ Q * zc := mul_le_mul_of_nonneg_left h2 hQ.le
     nlinarith only [h1, h3, hℓ3, pow_pos hzc0 3]
-  have hq' : |qSub P.toCutoffParams c x| ≤ Q * zc ^ 9 * R := by
+  have hq' : |qSubOf D P.toCutoffParams c x| ≤ Q * zc ^ 9 * R := by
     refine hq.trans ?_
     have h1 : g ^ 2 ≤ 1 := by nlinarith only [hg1, hg0]
     have h2 : Q * g ^ 2 * Real.exp (-A) ≤ Q * 1 * zc ^ 9 := by
@@ -214,17 +217,49 @@ theorem mid0_le_II :
   have hη0 : 0 ≤ 4 * (u * (T0 * zc ^ 3)) := by positivity
   -- assemble
   have hfin := height_alg_up (R := R) (Υ := Upsilon c x k) (ε := ε) (η := 4 * (u * (T0 * zc ^ 3))) (Θ := Θ)
-    (q := qSub P.toCutoffParams c x) (CI := 0) (ℓ := ℓ) (θ' := Q * zc ^ 9) (S1 := 0) (S2 := 0) (A1 := 0) (A2 := 0)
+    (q := qSubOf D P.toCutoffParams c x) (CI := 0) (ℓ := ℓ) (θ' := Q * zc ^ 9) (S1 := 0) (S2 := 0) (A1 := 0) (A2 := 0)
     hR0.le (hR2.trans (by
       have : (√2 : ℝ) < 2 := by
         rw [Real.sqrt_lt' (by norm_num)]; norm_num
       exact this.le)) le_rfl hℓ0.le hℓ1 hε0' hΥ hΥ0 hη0 hηℓ (by rw [hΘ]; linarith only [hex0]) hq' hθ' (by positivity)
     (by simp) le_rfl (by simp) le_rfl le_rfl
   simp only [zero_mul, mul_zero, add_zero, mul_zero] at hfin
-  nlinarith only [hfin]
+  exact ⟨hxi, by nlinarith only [hfin]⟩
+
+
+set_option maxHeartbeats 1600000 in
+/-- **The buffer-free mid height** (Virasoro instance of `mid0Of`): `mid0_le_II` keeps its statement. -/
+theorem mid0_le_II :
+    ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
+      ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,
+        Nsplit P.toCutoffParams c < 2 * k → k ≤ Nsplit P.toCutoffParams c →
+        Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
+            (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
+                (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
+                  (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+              qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) -
+          Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) /
+            (1 + epsTip c (chiTilde P.toCutoffParams c (k : ℝ))) ≤ 6 * (c ^ (-1 : ℝ) * Real.log c) := by
+  obtain ⟨νs, hνs, Km, h⟩ := mid0Of virasoroUpperDatum
+  refine ⟨νs, hνs, Km, fun P hν hK => ?_⟩
+  obtain ⟨C, c1, hC, hc1, hc⟩ := h P hν hK
+  refine ⟨C, c1, hC, hc1, fun c hcc k h2k hkN => ?_⟩
+  obtain ⟨hxi, hin⟩ := hc c hcc k h2k hkN
+  have hc0 : 0 < c := by linarith
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
+  have hsh : xiStar ≤ chiSh P.toCutoffParams c (k : ℝ) :=
+    (chiSh_spec_half P.toCutoffParams hc0 (by linarith)).1.le
+  have hct := chiTildeOf_virasoro P.toCutoffParams c (k : ℝ) hsh
+  rw [virasoroUpperDatum_toOuterTipDatum, hct] at hxi hin
+  rw [qSubOf_virasoro P.toCutoffParams c hxi.le] at hin
+  exact hin
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.mid0_le_II' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms mid0_le_II
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.mid0Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid0Of
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE6
