@@ -264,7 +264,7 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     **Status (lane a4b1, 2026-12-04):** done and built: `Pref`, `PrefSharp`, `PrefLower`, `Neg` (`cpre_upper_gen`, `cpre_upperOf` via `B0ev_zero_zero_posOf`; the lane's duplicate `B0ev_zero_zero_of` is removed), `Cell`, `First` (`wtip_first_pref_gen`/`_tail_gen`/`_ge_gen`, `wtip_first_geOf`, `e8cellFirstOf`), `Wpt` (`wtip_pt_factor_gen`, `wtip_pt_factorOf`), `Window` (`kappa_sigmaHatOf_chi1`, `v_ge_firstOf` over `OuterTipDatum`), `Slope` (`sigma_slopeOf`), `Shell` (`A4CoreOf`, `A4ConclOf`, `a4_regionI_of_coreOf`; Virasoro `a4_regionI_of_core` through `a4Core_vir`), and `CpreLower` (the Virasoro instance of `cpre_lowerOf` / `B0ev_saddle_re_lowerOf`, `UpperE4SaddleLowerOf`). `MidBridge` updated for `prefOf`. `Low` (`eta_lowOf`, `low_ptOf`, `low_floor_offOf`, `low_floorOf`, `wtip_re_continuousOf`), `LowShell` (`e8cellLowOf Dt`) and `Cell1` (`cell1_ptOf D`) are done and built. The cores `low_pt_gen`, `low_floor_off_gen`, `low_floor_gen`, `wtip_re_continuous_gen` and `cell1_core` are stated over window sequences `u`, `ev` with the tail hypothesis, or over reals, so each Virasoro declaration is an instance with no bridge (`WtipOf` agrees with `Wtip` only for large `c`, so a bridge would not give the unconditional Virasoro statement). `LowShell`'s Virasoro `e8cellLow` is re-derived by `wtipOf_virasoro_eventually`. The direct importers (`MidAux`, `MidNode`, `Cell8`, `LowCmp`, `MidFarPt`, `LowCore`) build. Then done and built (lane a4b1, 2026-12-04): `Cell1Shell` (`Cell1CoreOf D`, `cell1_coreOf D (h7 : UpperE7.E7Of D)`; `E4` is `e4Of D`), `LowCmp` (real-valued core `low_core_real`; `low_pt` and `low_ptOf D` are its instances), `LowCore` (`LowCoreOf D`, `low_coreOf D h7`), `Core` (`MidCoreOf D`, `a4CoreOf_of_parts`, `a4CoreOf_ofE7`, `a4_regionI_ofParts`). **Hypotheses of the datum result: `E7Of D` and `MidCoreOf D`** (the latter is B2). Everything else is unconditional on `D`: `e4Of`, `e1Of`, `e4b`, `e8cellFirstOf`, `e8cellLowOf`, `window_constOf`, `a4PrefLowerOf_thm`, `cpre_upperOf`, `chi1Of_spec`, `v_ge_firstOf`, `sigma_slopeOf`, `xsplit_ltOf`, `ewin_small`, `neg_bdd_pt`. The Virasoro `cell1_core`, `low_core`, `a4_core_of_parts` and `a4_regionI` keep their own proofs (Of-copy route, as B1 partly did): `E7 → E7Of virasoroUpperDatum` is not available (only `e7_of_virasoro` the other way), so they are retired in B5, not made instances now.
   - **B2** (19 files, 3.1k lines): Mid0, MidBk, MidBridge, MidCancel, MidEta, MidX, MidLin, MidMono, MidPts, MidData,
     MidBodies, MidNearW, MidCore, MidOv, MidAll, MidAux, MidShell, MidNode, Cell8.
-    **Status (lane a4b2, 2026-12-04): 18 of 19 files done (built with their direct importers); `MidNearW` open.**
+    **Status (lane a4b1, 2026-12-04): all 19 files done (built with their direct importers).**
     Earlier (lane a4b1): `Mid0` (`mid0Of D`, with the conjunct `xiStar < chiTildeOf`, which lets `mid0_le_II` be an
     instance); `MidBk` (`coshm1Of_far_eq`); `MidCancel` (`csubOf_term_eq`); `MidBridge` (`sigmaHatOf_sub`, `prefA4Of_eq`,
     `prefA4Of_mul_upsilon`, `bridge_midOf`, `PrefA4_eq_Of`); `MidEta` (`eta_absOf`); `MidData` (`csub_lipOf D`); `MidX`
@@ -292,14 +292,14 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
       unchanged.
     **`MidCoreOf D` is not yet proved.** Its Virasoro form `mid_core` is in `UpperA4MidFinal` (B3), so it also needs the
     B3 far/near cell chain (`far_cell`, `near_cell`, `MidFarCell`, `MidNearCell`, `MidFinal`).
-    **Not started: `MidNearW`** (`near_weight`). Its datum inputs exist: `chiTildeOf_scaleHyp`, `weightHyp_wSharpOf`,
-    `epsUOf_eq`, `high_closeOf`, `tilde_log_derivOf`, `width_weight_midOf`, `taper_derivOf`, `chiShOf_sizes`. Missing:
-    `xj1_le_two_mulOf` (the proof of `UpperE8C5Width.xj1_le_two_mul` over `chiTildeOf`, with `taper_derivOf`, `chiShOf_jet`,
-    `chiShOf_sizes`). Then `near_weightOf D` (text-level change of `near_weight`) and `near_weight` as a transfer from it
-    (`wtipOf_virasoro_eventually`, `chiTildeOf_virasoro_pos`, `etaSharpOf_virasoro`, `epsUOf_virasoro`, `coshm1Of` ranges).
+    `MidNearW` (done): `near_weightOf D` (`D : UpperDatum`, the Virasoro proof with the datum inputs
+    `chiTildeOf_scaleHyp`, `weightHyp_wSharpOf`, `epsUOf_eq`, `high_closeOf`, `tilde_log_derivOf`, `width_weight_midOf`,
+    `xj1Of_le_two_mul`); the Virasoro `near_weight` (statement unchanged) is its transfer through
+    `wtipOf_virasoro_eventually`, `chiTildeOf_virasoro_fun`, `etaSharpOf_virasoro` and the bridge `xj1Of_virasoro_eq`
+    (`rfl`). The input `xj1Of_le_two_mul` was already on master (`UpperE8C5Width`); the Virasoro `xj1_le_two_mul` there is
+    still a duplicate proof of it (turn it into an instance in B5). `E8cellMidNearOf` is `near_weightOf`.
     The B3a consumers already have their datum forms: `E4BodyOf`, `ETauBodyOf`, `e8cellMidOf`, `mid_pt_allOf`, `mid_pt_ovOf`,
-    `mid_nodeOf`, `wtip_re_nonneg_cellOf`, `etaSharpOf_sq_le_etaOf`, `mid_pt_coreOf`. `MidNearCell`/`MidNear` still need
-    `E8cellMidNearOf` (`near_weightOf`).
+    `mid_nodeOf`, `wtip_re_nonneg_cellOf`, `etaSharpOf_sq_le_etaOf`, `mid_pt_coreOf`, `near_weightOf`.
     **Bridge rule, as applied in B2.** The sequence cores take the window and width as parameters, with their tail
     hypotheses. So no bridge (and no tip-side range condition) is needed inside any of them: the Virasoro form is the core
     at `uSite`, `epsU`, `deriv chiTilde`, `xj1`, and the datum form is the same core at `uSiteOf`, `epsUOf`, `chiTildeOf`,
@@ -313,6 +313,17 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     MidFinal; needs B2 complete). Prove `midCoreOf D (h7 : E7Of D) : MidCoreOf D` (E4 is `e4Of D`, unconditional) from
     `far_cell`/`near_cell` over `D`. `Mid0Stmt`/`mid0_stmt` (MidNearCell) generalise together with `mid0Of D`'s extra
     conjunct. Then `a4_regionI_ofParts D h7 (midCoreOf D h7) : A4ConclOf D`.
+    **Status (lane a4b1, 2026-12-04): not started; B2 is complete, so the prefix stops here.** Inventory of `mid_core`'s
+    inputs: already datum-form on master: `etauRegOf_of_E1Of D (e1Of D)`, `kappa_sigmaHatOf_xsplit`-type (`kappa_sigmaHat_xsplitOf`),
+    `mid0Of D`, `e8cellMidOf D`, `E7Of D`, `e4Of D`, `chi1Of_spec`, `sigmaHatOf_strictMonoOn`. `mid_geo_all` has no
+    hypothesis, so `midCoreOf` uses it unchanged. Still to write, in order: (1) `E8cellMidNearOf D` (`UpperA4MidNear`,
+    the `e8cellMidNear` proof, about 300 lines; its datum prerequisites on master are `wtip_re_nonneg_cellOf`, `mid_pt_allOf`,
+    `etaOf_nonneg`, `site_data3Of`, `e1Of`, `chiShOf_jet`, `McOf_pos_quantile`, and `near_weightOf` (done). Not on master, to
+    write first: `etaSharpOf_sinh` (from `etaSharp_sinh`), `etaSharpOf_nonneg`, `eta_nonneg'Of`); the Virasoro `e8cellMidNear` is then a transfer
+    through `wtipOf_virasoro_eventually` as `e8cellMid` is. (2) `Mid0StmtOf D` and `mid0_stmtOf D`. (3) `far_cell` and
+    `near_cell` over `D` (about 1,200 lines together; the datum forms of `chi1`, `xsplit`, `sigmaHat`, `hhatProf`, `uProf`,
+    `E4Body`, `E7Body`, `ETauBody`, `E8cellMid`, `E8cellMidNear` are on master except the last, from (1)). (4) `midCoreOf D`
+    (the `mid_core` body of MidFinal over `D`) and `a4_regionIOf D h7 := a4_regionI_ofParts D h7 (midCoreOf D h7)`.
   - **B3b, top** (Final, `UpperFinalA4`). It exports `a4NOf D (h7 : E7Of D) : A4ConclNOf D` (with `T` only if a proof
     needs it) and `gw_a4`. Re-derive Virasoro `a4N` in the `c12_regionII_vir` style (`UpperA1Final` 35-66), which needs
     the `chiSh`/`chiTilde ≥ ξ_*` side conditions.
@@ -362,10 +373,16 @@ from `FPFinal`).
     - Exports: `C14BandOf`, `C14WindowOf`, `C14VacuumOf`, `c14_comb_band_ofOf D h1 h5 h6`,
       `c14_vacuum_of_windowOf D hG h1 h3 h5 h6 h9 hwin`, `gw_c14_comb_band prob` (unconditional),
       `gw_c14_vacuum_of_window prob hwin`. A5 now reduces to the window clause `C14WindowOf` (B2–B5).
-  - **B2, comb side (33 files, 6.7k lines, needs the `E7Of` statement):** WindowCombSide, WindowMultiplier,
-    WindowPhysComb, WindowSigned, WindowSiteModel, WindowComb*, SiteError, Model*, Mid{Clean,ModelSum},
-    Pi0Pointwise, Chart*, Chi1Le, UpsReal, Window{Chart,Moments,Jets,Mass,Rate,Quad,Shell,FinitePart,J32},
-    AiryJacobian, ShiftBound, JrawBound.
+  - **B2, comb side (needs the `E7Of` statement):**
+    - **Part 1 DONE** (site model, midpoint, charts: WindowChart, ChartDeriv, ShiftBound, ChartReal, UpsReal, MidClean,
+      Pi0Pointwise, SiteError, WindowSiteModel, Model{Integrand,Cut,Jac,Pt,X}, Chi1Le; weight-free and untouched:
+      Mid{Core,Gronwall,Model,ModelSum,Weight}, WindowMidpoint, Model{Cov,Err}, AiryJacobian, JrawBound, WindowJets).
+      Exports `SiteModelOutOf D T …`, `window_site_model_ofOf`, `SiteModelOutOf.comb_hypotheses` (the `hwC`, `hrad`,
+      `hwin` inputs of `WindowHatSideOf`), `model_to_xOf_unif` (`T1` uniform in `P`), `chi1_le_chiTildeOf`, and the
+      bridge `e10Of_of_virasoro : E10 → E10Of virasoroOuterTipDatum virasoroTipThermalDatum`. No Of copies.
+    - **Part 2** (10 files, about 2.2k lines): Window{Quad,Mass,CombQuad,CombEstimate,Moments,Signed,Freeze,Multiplier,
+      PhysComb,CombSide}, ending in `C14CombSideOf D T`, `window_comb_side_ofOf D T (h7 : E7Of D)` and
+      `gw_window_comb_side`. Window{Rate,Shell,FinitePart,J32,Airy,Laplace,Slit,TransformBound} are weight-free.
   - **B3, Hankel side: DONE** (Hat{Win,Total,Assembly,Eodd,Etilde,J32,Jets,Remainder}, WindowHatSide, Gx{Err,Size,Win};
     HatDvX and HatComb are weight-free and unchanged; new `UpperA5HatChart` and `UpperA5HatGW`).
     - Export: `WindowHatSideOf D T τ0 T1` (the window split, the amplitude `Cpre` with the four pointwise conditions

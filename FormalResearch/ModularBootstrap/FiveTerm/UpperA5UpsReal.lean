@@ -1,12 +1,14 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Ups
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Real
 
-/-! # A5 step (3) input: the real-index formula of the `Υ` factor
+/-! # A5 step (3) input: the real-index formula of the `Υ` factor (`cts:upper-vac`,
+`ctu:upper-transfer`)
 
-`upsilon_wOn_real`: the `WOn (3 N)` function `U` of `upsilon_wOn` equals, at every REAL index `2 a_0 ≤ a ≤ 3N`,
-`(1 - s(1)/s(a)) exp(|a_1| λ/κ ∂_y 𝒦(χ̃_a, ξ_*))` (the design's `Υ` continued to real index).  Class: proved (the proof of
-`upsilon_wOn`, with the real clause kept). -/
+`upsilonOf_wOn_real D`: the `WOn (3 N)` function `U` of `upsilonOf_wOn D` equals, at every REAL
+index `2 a_0 ≤ a ≤ 3 N`, `(1 - s(1)/s(a)) exp(|a_1| λ/κ ∂_y 𝒦(χ̃^{(D)}_a, ξ_*))`. The Virasoro
+`upsilon_wOn_real` is re-derived from `upsilonOf_wOn_real virasoroOuterTipDatum`. Class: proved. -/
 
 @[expose] public section
 
@@ -15,13 +17,16 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 
-open UpperDesign UpperE1 UpperE6 FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Comb
-open FormalResearch.ModularBootstrap.Upper.Ramped
+open UpperDesign OuterStrip UpperE1 UpperE6 FormalResearch.Special
+open FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped
 
-theorem upsilon_wOn_real : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∃ U : ℝ → ℝ, WOn (3 * (Nsplit P c : ℝ)) U K ∧
-      ∀ a : ℝ, 2 * a0 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) → U a = (1 - airySite 1 / airySite a) *
-        Real.exp (|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK (chiTilde P c a) y) xiStar) := by
+/-- General-weight real-index `WOn (3 N)` representation of the `Υ` factor over `D : OuterTipDatum`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem upsilonOf_wOn_real (D : OuterTipDatum) :
+    ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+      ∀ c : ℝ, c1 ≤ c → ∃ U : ℝ → ℝ, WOn (3 * (Nsplit P c : ℝ)) U K ∧
+        ∀ a : ℝ, 2 * a0 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) → U a = (1 - airySite 1 / airySite a) *
+          Real.exp (|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK (chiTildeOf D P c a) y) xiStar) := by
   obtain ⟨Ce, hCe, hEps⟩ := epsTip_wOn (r := 1) one_pos
   obtain ⟨Ct, hCt, hTau⟩ := tauInv_wOn
   obtain ⟨a0, Kg, ha0, hKg, hgt⟩ := upsFactor_wOn
@@ -38,10 +43,10 @@ theorem upsilon_wOn_real : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧
     rw [← Real.rpow_mul (by positivity)] at h2
     norm_num at h2
     linarith only [h2]
-  obtain ⟨c1w, hc1w, hw⟩ := chiTilde_window P hν16
-  obtain ⟨c1m, hc1m, hm⟩ := chiTilde_mono P (by linarith)
-  obtain ⟨K, c1c, hK, hc1c, hc⟩ := chiTilde_comp P (by linarith)
-  obtain ⟨M, c1b, hM, hc1b, hbd⟩ := expo_bound P (by linarith)
+  obtain ⟨c1w, hc1w, hw⟩ := chiTildeOf_window D P hν16
+  obtain ⟨c1m, hc1m, hm⟩ := chiTildeOf_mono D P (by linarith)
+  obtain ⟨K, c1c, hK, hc1c, hc⟩ := chiTildeOf_comp D P (by linarith)
+  obtain ⟨M, c1b, hM, hc1b, hbd⟩ := expo_boundOf D P (by linarith)
   have hκ := kappaComb_pos
   have ha1 : 0 < |airyZero 1| := abs_pos.2 (airyZero_neg 1).ne
   refine ⟨Kg + (2 * (max (Ce * K + Ce * K ^ 2 + Ce * K) (Ct * K + Ct * K ^ 2 + Ct * K)) * M +
@@ -69,9 +74,9 @@ theorem upsilon_wOn_real : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧
     nlinarith only [hNge.2, h1, hν0, ha0]
   have h3c : 3 * N ≤ kTip / 4 * c := by nlinarith only [hNle, mul_nonneg (sub_nonneg.2 hν16) hc0.le, hk, hc0]
   obtain ⟨hmono, hxi⟩ := hm c hcm
-  set u1 := chiTilde P c 1 - xiStar with hu1
+  set u1 := chiTildeOf D P c 1 - xiStar with hu1
   have hu1p : 0 < u1 := sub_pos.2 (hxi 1 le_rfl)
-  have hrange : ∀ a : ℝ, 1 ≤ a → a ≤ 3 * N → 1 / (1 / u1) ≤ chiTilde P c a - xiStar ∧ chiTilde P c a - xiStar ≤ 1 := fun a ha haN =>
+  have hrange : ∀ a : ℝ, 1 ≤ a → a ≤ 3 * N → 1 / (1 / u1) ≤ chiTildeOf D P c a - xiStar ∧ chiTildeOf D P c a - xiStar ≤ 1 := fun a ha haN =>
     ⟨by rw [one_div_one_div]; exact sub_le_sub_right (hmono (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 ha) ha) _,
       (hw c hcw a ha haN).trans hνr⟩
   have hBpos : 0 < 1 / u1 := by positivity
@@ -82,37 +87,54 @@ theorem upsilon_wOn_real : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧
   have hfc := (hc c hcc1 (3 * N) (1 / u1) 1 Ce _ one_pos hBpos hfs (fun a ha haN => hrange a ha haN))
   have hgc := (hc c hcc1 (3 * N) (1 / u1) 1 Ct _ one_pos hBpos hgs (fun a ha haN => hrange a ha haN))
   have hlam : 0 < lam c := by unfold lam lambdaComb; positivity
-  have hfc' : WOn (3 * N) (fun a => epsTip c (chiTilde P c a)) (Ce * K + Ce * K ^ 2 + Ce * K) := by
+  have hfc' : WOn (3 * N) (fun a => epsTip c (chiTildeOf D P c a)) (Ce * K + Ce * K ^ 2 + Ce * K) := by
     refine hfc.congr_pos fun a _ => ?_
     simp only [div_div_cancel₀ one_ne_zero, add_sub_cancel]
-  have hgc' : WOn (3 * N) (fun a => |airyZero 1| * lam c / kappaComb * (langerTau (chiTilde P c a))⁻¹)
+  have hgc' : WOn (3 * N) (fun a => |airyZero 1| * lam c / kappaComb * (langerTau (chiTildeOf D P c a))⁻¹)
       (Ct * K + Ct * K ^ 2 + Ct * K) := by
     refine hgc.congr_pos fun a _ => ?_
     simp only [div_div_cancel₀ one_ne_zero, add_sub_cancel]
   set Cm := max (Ce * K + Ce * K ^ 2 + Ce * K) (Ct * K + Ct * K ^ 2 + Ct * K) with hCm
   have hf2 : WOn (3 * N) _ Cm := hfc'.mono (le_max_left _ _)
   have hg2 : WOn (3 * N) _ Cm := hgc'.mono (le_max_right _ _)
-  have hMb : ∀ a : ℝ, 1 ≤ a → a ≤ 3 * N → epsTip c (chiTilde P c a) ≤ M ∧
-      |airyZero 1| * lam c / kappaComb * (langerTau (chiTilde P c a))⁻¹ ≤ M := fun a ha haN => by
+  have hMb : ∀ a : ℝ, 1 ≤ a → a ≤ 3 * N → epsTip c (chiTildeOf D P c a) ≤ M ∧
+      |airyZero 1| * lam c / kappaComb * (langerTau (chiTildeOf D P c a))⁻¹ ≤ M := fun a ha haN => by
     obtain ⟨h1, h2⟩ := hbd c hcb a ha (haN.trans h3c) (hrange a ha haN).2
     refine ⟨h1, ?_⟩
-    rw [show |airyZero 1| * lam c / kappaComb * (langerTau (chiTilde P c a))⁻¹ =
-      |airyZero 1| * lam c / (kappaComb * langerTau (chiTilde P c a)) by field_simp]
+    rw [show |airyZero 1| * lam c / kappaComb * (langerTau (chiTildeOf D P c a))⁻¹ =
+      |airyZero 1| * lam c / (kappaComb * langerTau (chiTildeOf D P c a)) by field_simp]
     exact h2
   have hexp := WOn.exp_sub hM hf2 hg2 hMb
   obtain ⟨gt, hgtW, hgtE⟩ := hgt (3 * N) ha0N
   refine ⟨_, hgtW.mul hexp, fun a ha2 haN => ?_⟩
   have ha1 : 1 ≤ a := by linarith
-  have hkx : xiStar < chiTilde P c a := hxi a ha1
+  have hkx : xiStar < chiTildeOf D P c a := hxi a ha1
   have htip := tip_exponent_eq hc0 hkx
   show gt a * _ = _
   rw [hgtE a ha2]
-  have e2 : |airyZero 1| * lam c / kappaComb * (langerTau (chiTilde P c a))⁻¹ - epsTip c (chiTilde P c a) =
-      |airyZero 1| * lam c / kappaComb * deriv (fun y => langerK (chiTilde P c a) y) xiStar := by
-    have : |airyZero 1| * lam c / (kappaComb * langerTau (chiTilde P c a)) =
-      |airyZero 1| * lam c / kappaComb * (langerTau (chiTilde P c a))⁻¹ := by field_simp
+  have e2 : |airyZero 1| * lam c / kappaComb * (langerTau (chiTildeOf D P c a))⁻¹ - epsTip c (chiTildeOf D P c a) =
+      |airyZero 1| * lam c / kappaComb * deriv (fun y => langerK (chiTildeOf D P c a) y) xiStar := by
+    have : |airyZero 1| * lam c / (kappaComb * langerTau (chiTildeOf D P c a)) =
+      |airyZero 1| * lam c / kappaComb * (langerTau (chiTildeOf D P c a))⁻¹ := by field_simp
     linarith only [htip, this]
   rw [e2]
+
+/-- Virasoro real-index `WOn (3 N)` representation of `Υ` (re-derived from `upsilonOf_wOn_real`). -/
+theorem upsilon_wOn_real : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ P : CutoffParams, P.ν0 ≤ νs → ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∃ U : ℝ → ℝ, WOn (3 * (Nsplit P c : ℝ)) U K ∧
+      ∀ a : ℝ, 2 * a0 ≤ a → a ≤ 3 * (Nsplit P c : ℝ) → U a = (1 - airySite 1 / airySite a) *
+        Real.exp (|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK (chiTilde P c a) y) xiStar) := by
+  obtain ⟨a0, ha0, νs, hνs, h⟩ := upsilonOf_wOn_real virasoroOuterTipDatum
+  refine ⟨a0, ha0, νs, hνs, fun P hν => ?_⟩
+  obtain ⟨K, c1, hK, hc1, hc⟩ := h P hν
+  refine ⟨K, c1, hK, hc1, fun c hcc => ?_⟩
+  obtain ⟨U, hU, hUa⟩ := hc c hcc
+  have hfun := UpperE6.chiTildeOf_virasoro_fun P (show 0 < c by linarith)
+  exact ⟨U, hU, fun a ha2 haN => by simpa only [hfun] using hUa a ha2 haN⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.upsilonOf_wOn_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upsilonOf_wOn_real
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.upsilon_wOn_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

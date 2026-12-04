@@ -3,12 +3,13 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelCut
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowDensity
 
-/-! # A5 step (3.1b): the model integrand against the physical weight, exactly
+/-! # A5 step (3.1b): the model integrand against the physical weight, exactly (`cts:upper-vac`,
+`ctu:upper-transfer`)
 
-With `x = χ̃_t`, `τ = langerTau x`, `τ̂ = tauHat x = λ s_Ai(t)`, `v_u = κ τ / λ`, the exact identity
-`G_model(t) = cd(x) * combAmp(x) * Y(x) * (χ̃'(t)) * Jraw(t)`, where `cd = windowCardyDensity`, `χ̃'(t) = λ s'(t) / τ̂'`,
-`Y = R_δ Θ - q_sub` in the chart `κ σ̂(x)`, and `Jraw = v_u^{3/2} s' τ̂' / (π τ' s)`.  `Jraw = 1 + O(t^{-2} + c^{-1/3} t^{-2/3} + c^{-1})` is the
-product of the Airy-site Jacobian, `(τ/τ̂)^{3/2}` and `τ̂'/τ'` (separate bounds).  Class: proved (exact algebra from `window_density_unshifted`). -/
+With `x = χ̃^{(D)}_t`, `τ = langerTau x`, `τ̂ = tauHatOf D x = λ s_Ai(t)`, `v_u = κ τ / λ`, the exact
+identity `GmodelOf D T t = GxOf D x * (χ̃^{(D)'}(t)) * Jraw(t)`, where
+`Jraw = v_u^{3/2} s' τ̂' / (π τ' s)`. Generalised over `(D, T)` (`gmodel_eqOf`), with the Virasoro
+`gmodel_eq` re-derived from it. Class: proved. -/
 
 @[expose] public section
 
@@ -17,8 +18,8 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelJac
 
-open UpperDesign OuterStrip UpperA5WindowDensity UpperA5ModelCut UpperA5ModelIntegrand UpperE1 UpperE8
-  FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped
+open UpperDesign OuterStrip UpperA5WindowDensity UpperA5ModelCut UpperA5ModelIntegrand
+open UpperE1 UpperE8 UpperE10 FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped
 
 /-- General-weight `Y^{(D)}(x) = R_δ(x) (1 - e^{-2^{2/3} τ_reg κ σ̂^{(D)}}) - q_sub^{(D)}(x)`
 (`cts:upper-vac`, `ctu:upper-transfer`). -/
@@ -72,32 +73,65 @@ theorem alg_jac {Gg cdc ca Y κ la V τ' τh' s s' : ℝ} (hκ : 0 < κ) (hla : 
     rw [hd]; field_simp
   rw [hGg]; field_simp
 
-/-- **The model integrand in the physical variable** (pointwise, exact). -/
+/-- **General-weight model integrand in the physical variable** over `D : UpperDatum` and
+`T : TipThermalDatum D.toOuterTipDatum` (pointwise, exact; `cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem gmodel_eqOf (D : UpperDatum) (T : TipThermalDatum D.toOuterTipDatum)
+    (P : CutoffParams) {c t : ℝ} (hc : 0 < c) {τh' τ' s' : ℝ}
+    (hx : xiStar < chiTildeOf D.toOuterTipDatum P c t)
+    (hσ : sigmaHatOf D.toOuterTipDatum P c (chiTildeOf D.toOuterTipDatum P c t) = airySite t)
+    (hq : qsAmpOf D P c t = qSubOf D P c (chiTildeOf D.toOuterTipDatum P c t))
+    (hτ' : deriv langerTau (chiTildeOf D.toOuterTipDatum P c t) = τ')
+    (hτ'0 : τ' ≠ 0) (hτh : τh' ≠ 0) (hs : 0 < airySite t) (hs1 : airySite1 t = s') :
+    GmodelOf D T P c t = GxOf D P c (chiTildeOf D.toOuterTipDatum P c t) * (lam c * s' / τh') *
+      Jraw c (langerTau (chiTildeOf D.toOuterTipDatum P c t)) τ' τh' (airySite t) s' := by
+  have hκ := kappaComb_pos
+  have hla := UpperE7.lam_pos' hc
+  have hτpos := langerTau_pos_of_gt hx
+  have hV : 0 < (kappaComb * langerTau (chiTildeOf D.toOuterTipDatum P c t) / lam c) ^ (3 / 2 : ℝ) := by
+    positivity
+  have hd := window_density_unshiftedOf_GgeoOf D T P hc hx
+  have hd' : windowCardyDensityOf D c (chiTildeOf D.toOuterTipDatum P c t) *
+        combAmpOf D.toOuterStripDatum (delta P c) (chiTildeOf D.toOuterTipDatum P c t) =
+      GgeoOf D.toOuterTipDatum T P c (chiTildeOf D.toOuterTipDatum P c t) * (kappaComb * τ' / lam c) /
+        (2 * π * (kappaComb * langerTau (chiTildeOf D.toOuterTipDatum P c t) / lam c) ^ (3 / 2 : ℝ)) := by
+    rw [hd, ← hτ']
+    have : kappaComb * (langerTau (chiTildeOf D.toOuterTipDatum P c t) / lam c) =
+        kappaComb * langerTau (chiTildeOf D.toOuterTipDatum P c t) / lam c := by ring
+    rw [this]
+  have hGmodel : GmodelOf D T P c t =
+      GgeoOf D.toOuterTipDatum T P c (chiTildeOf D.toOuterTipDatum P c t) *
+        (kappaComb * s' ^ 2 / (2 * π ^ 2) / airySite t) *
+        YxOf D P c (chiTildeOf D.toOuterTipDatum P c t) := by
+    unfold GmodelOf YxOf
+    rw [hσ, hq, hs1]
+  rw [hGmodel]
+  unfold GxOf Jraw
+  exact alg_jac (Y := YxOf D P c (chiTildeOf D.toOuterTipDatum P c t)) (s := airySite t) (s' := s')
+    hκ hla hV hτ'0 hτh hs.ne' hd'
+
+/-- **The model integrand in the physical variable** (Virasoro specialization, re-derived from
+`gmodel_eqOf`). -/
 theorem gmodel_eq (P : CutoffParams) {c t : ℝ} (hc : 0 < c) {τh' τ' s' : ℝ}
     (hx : xiStar < chiTilde P c t) (hσ : sigmaHat P c (chiTilde P c t) = airySite t)
     (hq : qsAmp P c t = qSub P c (chiTilde P c t)) (hτ' : deriv langerTau (chiTilde P c t) = τ')
     (hτ'0 : τ' ≠ 0) (hτh : τh' ≠ 0) (hs : 0 < airySite t) (hs1 : airySite1 t = s') :
     Gmodel P c t = Gx P c (chiTilde P c t) * (lam c * s' / τh') *
       Jraw c (langerTau (chiTilde P c t)) τ' τh' (airySite t) s' := by
-  have hκ := kappaComb_pos
-  have hla := UpperE7.lam_pos' hc
-  have hτpos := langerTau_pos_of_gt hx
-  have hV : 0 < (kappaComb * langerTau (chiTilde P c t) / lam c) ^ (3 / 2 : ℝ) := by positivity
-  have hd := window_density_unshifted P hc hx
-  have hd' : windowCardyDensity c (chiTilde P c t) * combAmp (delta P c) (chiTilde P c t) =
-      Ggeo P c (chiTilde P c t) * (kappaComb * τ' / lam c) /
-        (2 * π * (kappaComb * langerTau (chiTilde P c t) / lam c) ^ (3 / 2 : ℝ)) := by
-    rw [hd, ← hτ']
-    have : kappaComb * (langerTau (chiTilde P c t) / lam c) = kappaComb * langerTau (chiTilde P c t) / lam c := by ring
-    rw [this]
-  have hGmodel : Gmodel P c t = Ggeo P c (chiTilde P c t) * (kappaComb * s' ^ 2 / (2 * π ^ 2) / airySite t) *
-      Yx P c (chiTilde P c t) := by
-    unfold Gmodel Yx
-    rw [hσ, hq, hs1]
-  rw [hGmodel]
-  unfold Gx Jraw
-  have := alg_jac (Y := Yx P c (chiTilde P c t)) (s := airySite t) (s' := s') hκ hla hV hτ'0 hτh hs.ne' hd'
-  rw [this]
+  have hct : chiTildeOf virasoroOuterTipDatum P c t = chiTilde P c t :=
+    UpperE6.chiTildeOf_virasoro_pos P hc t
+  have hq' : qsAmpOf virasoroUpperDatum P c t = qsAmp P c t :=
+    congrFun (qsAmpOf_virasoro_fun P hc) t
+  have hres := gmodel_eqOf virasoroUpperDatum virasoroTipThermalDatum P hc
+    (by rwa [virasoroUpperDatum_toOuterTipDatum, hct])
+    (by rwa [virasoroUpperDatum_toOuterTipDatum, hct, sigmaHatOf_virasoro P c hx.le])
+    (by rwa [virasoroUpperDatum_toOuterTipDatum, hct, hq', qSubOf_virasoro P c hx.le])
+    (by rwa [virasoroUpperDatum_toOuterTipDatum, hct]) hτ'0 hτh hs hs1
+  rwa [virasoroUpperDatum_toOuterTipDatum, hct, GmodelOf_virasoro P hc hx.le,
+    GxOf_virasoro P c hx.le] at hres
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelJac.gmodel_eqOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms gmodel_eqOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5ModelJac.gmodel_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
