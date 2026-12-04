@@ -70,4 +70,38 @@ theorem esm2Win_of_reg {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : ℝ} (hν : P.to
 #guard_msgs (whitespace := lax) in
 #print axioms esm2Win_of_reg
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+/-- `Esm2Win` with the quantitative content stated off the (finite) junk set. -/
+def Esm2RegOf (D : UpperDatum) (ρ₂ : ℝ) (P : UpperParams) (Ce Cs : ℝ) : Prop :=
+  ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHypsOf D P Ce c →
+    (∀ k : ℕ, 2 ≤ k → |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
+    (∀ k : ℕ, 2 ≤ k → UpperE8.epsUOf D P c k ^ 2 ≤ Cs * lam c) →
+    |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
+    ∀ lo : ℝ, xiStar - ρ₂ ≤ lo → lo ≤ xiStar → ∃ G Dd : ℝ → ℝ, ∃ B : Set ℝ, B.Finite ∧
+      (∀ x ∈ Icc lo (xsplitOf D.toOuterTipDatum P.toCutoffParams c), Bad7Of D.toOuterTipDatum P c x → x ∈ B) ∧
+      (∀ x ∈ Icc lo (xsplitOf D.toOuterTipDatum P.toCutoffParams c), HasDerivWithinAt G (Dd x) (Icc lo (xsplitOf D.toOuterTipDatum P.toCutoffParams c)) x) ∧
+      ContinuousOn Dd (Icc lo (xsplitOf D.toOuterTipDatum P.toCutoffParams c)) ∧
+      (∀ x ∈ Icc lo (xsplitOf D.toOuterTipDatum P.toCutoffParams c), ¬ Bad7Of D.toOuterTipDatum P c x → G x = Esm2Of D P c d x) ∧
+      ∀ x ∈ Ioo lo (xsplitOf D.toOuterTipDatum P.toCutoffParams c), x ∉ B → |Esm2Of D P c d x| + |deriv (Esm2Of D P c d) x| ≤ C₂ / c
+
+
+theorem esm2Win_of_regOf (D : UpperDatum) {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : ℝ} (hν : P.toCutoffParams.ν0 ≤ kTip / 10)
+    (h : Esm2RegOf D ρ₂ P Ce Cs) : Esm2WinOf D ρ₂ P Ce Cs := by
+  obtain ⟨C₂, c₂, hC, hc₂, h⟩ := h
+  obtain ⟨rg, hrg, c1g, hc1g, hg⟩ := UpperE1.xsplit_geOf D.toOuterTipDatum P.toCutoffParams hν
+  refine ⟨C₂, max c₂ c1g, hC, le_trans hc₂ (le_max_left _ _), fun c d hc hH hdisp heps hd hd3 lo hlo1 hlo2 => ?_⟩
+  obtain ⟨G, Dd, B, hBf, hBad, hGD, hDc, hGE, hbd⟩ := h c d ((le_max_left _ _).trans hc) hH hdisp heps hd hd3 lo hlo1 hlo2
+  have hX := hg c ((le_max_right _ _).trans hc)
+  have hab : lo < xsplitOf D.toOuterTipDatum P.toCutoffParams c := by linarith
+  refine ⟨G, Dd, hGD, hDc, hGE, ?_⟩
+  refine win_bound_of_offB hab hBf hGD hDc (fun x hx hxB => hGE x hx (fun hb => hxB (hBad x hx hb))) hbd
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.esm2Win_of_regOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms esm2Win_of_regOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

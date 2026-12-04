@@ -198,4 +198,137 @@ theorem pair_term_bound (P : UpperParams) {θ r b : ℝ} (hθ : 0 < θ) (hr : 0 
 #guard_msgs (whitespace := lax) in
 #print axioms pair_term_bound
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+lemma eta_pos_ofOf (D : UpperDatum) {P : UpperParams} {c : ℝ} {k : ℕ} (h : 0 < coshm1Of D P c k) : 0 < etaOf D P c k := by
+  unfold etaOf etaOfCoshm1
+  rw [max_eq_left h.le]
+  have := Real.arcosh_pos (x := 1 + coshm1Of D P c k) (by linarith)
+  positivity
+
+
+theorem pair_term_boundOf (D : UpperDatum) (P : UpperParams) {θ r b : ℝ} (hθ : 0 < θ) (hr : 0 < r) (hb : 0 < b) :
+    ∃ M c2 : ℝ, 0 ≤ M ∧ 1 ≤ c2 ∧ ∀ c : ℝ, c2 ≤ c → ∀ Ce : ℝ, HeightHypsOf D P Ce c → ∀ x : ℝ,
+      (∀ k : ℕ, 2 * Nsplit P.toCutoffParams c + 1 ≤ k →
+        θ * (chiTildeOf D.toOuterTipDatum P.toCutoffParams c k - xiStar) ≤ chiTildeOf D.toOuterTipDatum P.toCutoffParams c k - x ∧
+        θ * (chiTildeOf D.toOuterTipDatum P.toCutoffParams c k - xiStar) ≤ x + chiTildeOf D.toOuterTipDatum P.toCutoffParams c k ∧
+        r ≤ chiTildeOf D.toOuterTipDatum P.toCutoffParams c k - xiStar ∧
+        ((k : ℝ) / (Nsplit P.toCutoffParams c : ℝ)) ^ b * r ≤ chiTildeOf D.toOuterTipDatum P.toCutoffParams c k - xiStar) →
+      ∀ k : ℕ, 2 * Nsplit P.toCutoffParams c + 1 ≤ k →
+        0 < epsPrimeOf D P c k ∧ epsPrimeOf D P c k ≤ 1 / 8 ∧
+        epsPrimeOf D P c k ^ 2 * (1 / Real.sinh (π * (x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c k) / 2) ^ 2 +
+          1 / Real.sinh (π * (x + chiTildeOf D.toOuterTipDatum P.toCutoffParams c k) / 2) ^ 2) ≤ M / (k : ℝ) ^ 2 := by
+  obtain ⟨C, hC1, c1r, hc1r, hray⟩ := ray_boundsOf D.toOuterStripDatum P.toCutoffParams hr
+  have hpi := Real.pi_pos
+  have hν0 := P.ν0_pos
+  set z0 : ℝ := π * θ * r / 2 with hz0def
+  have hz0 : 0 < z0 := by positivity
+  set K1 : ℝ := 4 / (1 - Real.exp (-(2 * z0))) ^ 2 with hK1
+  set v0 : ℝ := π * θ * r with hv0def
+  have hv0 : 0 < v0 := by positivity
+  set m : ℕ := ⌈2 / b⌉₊ with hm
+  have hbm : 2 ≤ b * m := by
+    have h1 : 2 / b ≤ (m : ℝ) := Nat.le_ceil _
+    rw [div_le_iff₀ hb] at h1; linarith
+  set K3 : ℝ := K1 * ((m ! : ℝ) / v0 ^ m) * P.ν0 ^ 2 with hK3
+  have hK1p : 0 ≤ K1 := by positivity
+  have hK3p : 0 ≤ K3 := by positivity
+  refine ⟨C ^ 2 * K3 / 8, max (max c1r (2 / P.ν0)) 1, by positivity,
+    le_max_right _ _, fun c hc Ce hH x hsep k hk => ?_⟩
+  have hcc1 : c1r ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
+  have hcν : 2 / P.ν0 ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
+  have hc1 : 1 ≤ c := (le_max_right _ _).trans hc
+  have hc0 : 0 < c := by linarith
+  obtain ⟨hN1, hN2⟩ := nsplit_ge P.toCutoffParams hcν
+  set N : ℕ := Nsplit P.toCutoffParams c with hNdef
+  have hN0 : (0 : ℝ) < N := by linarith
+  have hNle : (N : ℝ) ≤ P.ν0 * c := Nat.floor_le (by positivity)
+  have hN1n : 1 ≤ N := by exact_mod_cast hN1
+  have hk2 : 2 ≤ k := by omega
+  have hkN : (N : ℝ) + 1 ≤ k := by exact_mod_cast (by omega : N + 1 ≤ k)
+  have hk0 : (0 : ℝ) < k := by linarith
+  obtain ⟨h1, h2, h3, h4⟩ := hsep k hk
+  set χ : ℝ := chiTildeOf D.toOuterTipDatum P.toCutoffParams c k with hχ
+  have hχc : χ = chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ) := UpperE2.chiTildeOf_eq_chiShOf D.toOuterTipDatum P.toCutoffParams c (by omega)
+  have hχr : xiStar + r ≤ χ := by linarith
+  obtain ⟨hMl, hMu, -⟩ := hray c hcc1 χ hχr
+  have hχ0 : 0 ≤ χ := by linarith [xiStar_pos]
+  have hMpos : 0 < deriv (McOf D.toOuterStripDatum P.toCutoffParams c) χ := by
+    refine lt_of_lt_of_le ?_ hMl
+    have : 0 < c * (1 + χ) := by positivity
+    exact mul_pos (inv_pos.mpr (by linarith)) this
+  obtain ⟨hcosh, hetalt, -, heps8⟩ := hH.1 k hk2
+  have hepsdef : epsPrimeOf D P c k = etaOf D P c k / deriv (McOf D.toOuterStripDatum P.toCutoffParams c) χ := by
+    unfold epsPrimeOf; rw [hχc]
+  have heta0 := eta_pos_ofOf D hcosh
+  have hε0 : 0 < epsPrimeOf D P c k := by rw [hepsdef]; positivity
+  refine ⟨hε0, heps8, ?_⟩
+  -- size of the detuning
+  have hεC : epsPrimeOf D P c k ≤ C / (4 * c) := by
+    rw [hepsdef, div_le_iff₀ hMpos]
+    have h1c : 0 < c * (1 + χ) := by positivity
+    have : C / (4 * c) * deriv (McOf D.toOuterStripDatum P.toCutoffParams c) χ ≥ C / (4 * c) * (C⁻¹ * (c * (1 + χ))) :=
+      mul_le_mul_of_nonneg_left hMl (by positivity)
+    have e : C / (4 * c) * (C⁻¹ * (c * (1 + χ))) = (1 + χ) / 4 := by
+      field_simp
+    have : (1 + χ) / 4 ≥ 1 / 4 := by linarith
+    linarith
+  have hε2 : epsPrimeOf D P c k ^ 2 ≤ (C / (4 * c)) ^ 2 := pow_le_pow_left₀ hε0.le hεC 2
+  -- the two sinh factors
+  set w : ℝ := χ - xiStar with hw
+  have hw0 : 0 < w := by linarith
+  have hgrowth : Real.exp (-(π * θ * w)) ≤ (m ! : ℝ) / v0 ^ m / ((k : ℝ) / N) ^ 2 := by
+    refine le_trans (Real.exp_le_exp.mpr ?_) (exp_neg_le_poly hb hv0 ?_ m hbm)
+    · have : v0 * ((k : ℝ) / N) ^ b = π * θ * (((k : ℝ) / N) ^ b * r) := by rw [hv0def]; ring
+      rw [this]
+      have : π * θ * (((k : ℝ) / N) ^ b * r) ≤ π * θ * w := by
+        apply mul_le_mul_of_nonneg_left h4 (by positivity)
+      linarith
+    · rw [le_div_iff₀ hN0]; linarith
+  have hbd : ∀ z : ℝ, π * θ * w / 2 ≤ z → 1 / Real.sinh z ^ 2 ≤ K3 * c ^ 2 / (k : ℝ) ^ 2 := by
+    intro z hz
+    have hz0' : z0 ≤ z := by
+      refine le_trans ?_ hz
+      rw [hz0def]
+      have : π * θ * r ≤ π * θ * w := mul_le_mul_of_nonneg_left h3 (by positivity)
+      linarith
+    refine (inv_sinh_sq_le hz0 hz0').trans ?_
+    have hex : Real.exp (-(2 * z)) ≤ Real.exp (-(π * θ * w)) := Real.exp_le_exp.mpr (by linarith)
+    have hq : (m ! : ℝ) / v0 ^ m / ((k : ℝ) / N) ^ 2 = (m ! : ℝ) / v0 ^ m * (N : ℝ) ^ 2 / (k : ℝ) ^ 2 := by
+      field_simp
+    have hN2' : (N : ℝ) ^ 2 ≤ P.ν0 ^ 2 * c ^ 2 := by
+      rw [← mul_pow]; exact pow_le_pow_left₀ hN0.le hNle 2
+    calc 4 / (1 - Real.exp (-(2 * z0))) ^ 2 * Real.exp (-(2 * z))
+        ≤ K1 * ((m ! : ℝ) / v0 ^ m * (N : ℝ) ^ 2 / (k : ℝ) ^ 2) := by
+          rw [← hq, hK1]
+          exact mul_le_mul_of_nonneg_left (hex.trans hgrowth) (by positivity)
+      _ ≤ K1 * ((m ! : ℝ) / v0 ^ m * (P.ν0 ^ 2 * c ^ 2) / (k : ℝ) ^ 2) := by
+          gcongr
+      _ = K3 * c ^ 2 / (k : ℝ) ^ 2 := by rw [hK3]; ring
+  have hs1 : 1 / Real.sinh (π * (x - χ) / 2) ^ 2 ≤ K3 * c ^ 2 / (k : ℝ) ^ 2 := by
+    rw [show π * (x - χ) / 2 = -(π * (χ - x) / 2) by ring, Real.sinh_neg, neg_sq]
+    refine hbd _ ?_
+    have : π * θ * w ≤ π * (χ - x) := by
+      calc π * θ * w = π * (θ * w) := by ring
+        _ ≤ π * (χ - x) := mul_le_mul_of_nonneg_left h1 hpi.le
+    linarith
+  have hs2 : 1 / Real.sinh (π * (x + χ) / 2) ^ 2 ≤ K3 * c ^ 2 / (k : ℝ) ^ 2 := by
+    refine hbd _ ?_
+    have : π * θ * w ≤ π * (x + χ) := by
+      calc π * θ * w = π * (θ * w) := by ring
+        _ ≤ π * (x + χ) := mul_le_mul_of_nonneg_left h2 hpi.le
+    linarith
+  have hsum := add_le_add hs1 hs2
+  calc epsPrimeOf D P c k ^ 2 * (1 / Real.sinh (π * (x - χ) / 2) ^ 2 + 1 / Real.sinh (π * (x + χ) / 2) ^ 2)
+      ≤ (C / (4 * c)) ^ 2 * (K3 * c ^ 2 / (k : ℝ) ^ 2 + K3 * c ^ 2 / (k : ℝ) ^ 2) := by
+        apply mul_le_mul hε2 hsum (by positivity) (by positivity)
+    _ = C ^ 2 * K3 / 8 / (k : ℝ) ^ 2 := by field_simp; ring
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.pair_term_boundOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pair_term_boundOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

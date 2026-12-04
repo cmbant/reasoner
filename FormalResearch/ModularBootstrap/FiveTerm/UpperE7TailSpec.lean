@@ -199,4 +199,34 @@ theorem wTail_log_bound (P : UpperParams) (c : ℝ) (K : ℕ) {Cs lam Ce c₀ : 
 #guard_msgs (whitespace := lax) in
 #print axioms wTail_log_bound
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+/-- The same bounds for the window tail `wTail P c K` (`f = 1 + K`), with the displacement and `ε` inputs
+in the `k ≥ 2` form of `site_data`. -/
+theorem wTail_log_boundOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (K : ℕ) {Cs lam Ce c₀ : ℝ}
+    (hCs : 0 ≤ Cs) (hlam : 0 ≤ lam) (hCe : 0 ≤ Ce) (hc₀ : 0 < c₀)
+    (hdisp : ∀ k : ℕ, 2 ≤ k →
+      |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam * (k : ℝ) ^ (-(2 / 3 : ℝ)))
+    (heps : ∀ k : ℕ, 2 ≤ k → UpperE8.epsUOf D P c k ^ 2 ≤ Ce * lam)
+    (u₀ : ℝ) {r : ℝ} (hr : 0 < r)
+    (hlow : ∀ z ∈ closedBall (u₀ : ℂ) r, ∀ k : ℕ, 1 + K < k →
+      c₀ * (k : ℝ) ^ (2 / 3 : ℝ) ≤ z.re - airyZero k)
+    (hsmall : tailBoundS (1 + K) Cs lam Ce c₀ ≤ 1 / 4) :
+    |wTailOf D P c K u₀ - 1| ≤ 2 * tailBoundS (1 + K) Cs lam Ce c₀ ∧
+      |deriv (wTailOf D P c K) u₀| ≤ 2 * tailBoundS (1 + K) Cs lam Ce c₀ / r ∧
+      |Real.log (wTailOf D P c K u₀)| +
+          |deriv (fun u : ℝ => Real.log (wTailOf D P c K u)) u₀| ≤
+        4 * tailBoundS (1 + K) Cs lam Ce c₀ * (1 + 1 / r) := by
+  have hH : AiryProdTailHypothesis (1 + K) (UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c) (UpperE8.epsUOf D P c) :=
+    tailHyp_mono (wtip_tail_hypOf D P c) (by omega)
+  exact airy_tail_spec (by omega) hH hCs hlam hCe hc₀
+    (fun k hk => hdisp k (by omega)) (fun k hk => heps k (by omega)) u₀ hr hlow hsmall
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.wTail_log_boundOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms wTail_log_boundOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
