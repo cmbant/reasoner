@@ -91,8 +91,32 @@ theorem low_arith {cS C n0 CI K V Cτ Kδ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn
     rw [hN0]; nlinarith only [this]
   linarith only [hU2, hneg, hH]
 
+/-- **Low cells, the comparison core** (real values at `x`): the `E7` window bound `hE7` (valid for `W ≥ 0`), `Pref ≥ c_* c'`,
+the floor `hW`, the negative-side bound `hH` and `τ_reg ≤ C_τ c'^{1/3} δ`, and `C_I ≥ C_I^{low}`, give `ĥ(x) ≤ u(x)`.
+The Virasoro and datum statements instantiate it (`low_pt`, `low_ptOf`). -/
+theorem low_core_real {cS C n0 CI K V Cτ Kδ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0) (hCI : 1 ≤ CI)
+    (hK : 0 ≤ K) (hV : 0 ≤ V) (hCτ : 0 ≤ Cτ) (hKδ : 0 < Kδ)
+    {c W Pr u hh ex τ : ℝ} (hc : 3 ≤ c) (hE7 : 0 ≤ W → 1 / 2 * Pr * W ≤ u * ex) (hex : 0 < ex)
+    (hPref : cS * c ≤ Pr)
+    (hW : C⁻¹ / n0 * (CI ^ 2 * c ^ (-(1 / 3) : ℝ) * (Kδ * c ^ (-1 : ℝ) * Real.log c)) ≤ W)
+    (hH : -(K * (1 + V)) * (c ^ (1 / 3 : ℝ) * τ + c ^ (-(1 / 3) : ℝ)) ≤ -hh * ex)
+    (hτ : τ ≤ Cτ * c ^ (1 / 3 : ℝ) * (Kδ * c ^ (-1 : ℝ) * Real.log c))
+    (hM : ciLow cS C n0 K V Cτ Kδ ≤ CI) : hh ≤ u := by
+  have hc0 : 0 < c := by linarith
+  have hlog0 : 0 ≤ Real.log c := Real.log_nonneg (by linarith)
+  have hWre : 0 ≤ W := le_trans (mul_nonneg (div_nonneg (inv_nonneg.2 hC.le) hn0.le)
+    (mul_nonneg (mul_nonneg (by positivity) (Real.rpow_nonneg hc0.le _))
+      (mul_nonneg (mul_nonneg hKδ.le (Real.rpow_nonneg hc0.le _)) hlog0))) hW
+  have hle := hE7 hWre
+  have hmain := low_arith hcS hC hn0 hCI hK hV hCτ hKδ hc hle hPref hW hH hτ hM
+  have : 0 ≤ (u - hh) * ex := by
+    have e : (u - hh) * ex = u * ex + -hh * ex := by ring
+    rw [e]; exact hmain
+  have := nonneg_of_mul_nonneg_left this hex
+  linarith only [this]
+
 open UpperA4Pref in
-/-- **Low cells, the comparison lemma** (pointwise in `x`): `ĥ_0(x) ≤ u(x)`. -/
+/-- **Low cells, the comparison lemma** (pointwise in `x`, Virasoro form): `ĥ_0(x) ≤ u(x)`; instance of `low_core_real`. -/
 theorem low_pt {cS C n0 K V Cτ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0) (hK : 0 ≤ K) (hV : 0 ≤ V)
     (hCτ : 0 ≤ Cτ) {P : UpperParams} {c d x Esm Xi τ : ℝ} (hc : 3 ≤ c)
     (hid : uProf P c d x * Real.exp (c * Lfun x) =
@@ -108,26 +132,37 @@ theorem low_pt {cS C n0 K V Cτ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0
       -hhatProf P c d x * Real.exp (c * Lfun x))
     (hτ : τ ≤ Cτ * c ^ (1 / 3 : ℝ) * delta P.toCutoffParams c)
     (hM : ciLow cS C n0 K V Cτ P.Kδ ≤ P.CI) :
-    hhatProf P c d x ≤ uProf P c d x := by
-  have hc0 : 0 < c := by linarith
-  have hWre : 0 ≤ (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re := by
-    refine le_trans ?_ hW
-    have := UpperE1.delta_nonneg P.toCutoffParams (show 1 ≤ c by linarith)
-    have := Real.rpow_nonneg hc0.le (-(1 / 3) : ℝ)
-    positivity
-  have hle := e7_window_lower hc0 hid hE hWre
-  have hmain := low_arith hcS hC hn0 P.one_le_CI hK hV hCτ P.Kδ_pos hc hle hPref
-    (by simpa [delta] using hW) hH (by simpa [delta] using hτ) hM
-  have hexp := Real.exp_pos (c * Lfun x)
-  have : 0 ≤ (uProf P c d x - hhatProf P c d x) * Real.exp (c * Lfun x) := by
-    have e : (uProf P c d x - hhatProf P c d x) * Real.exp (c * Lfun x) =
-        uProf P c d x * Real.exp (c * Lfun x) + -hhatProf P c d x * Real.exp (c * Lfun x) := by ring
-    rw [e]; exact hmain
-  have := nonneg_of_mul_nonneg_left this hexp
-  linarith only [this]
+    hhatProf P c d x ≤ uProf P c d x :=
+  low_core_real hcS hC hn0 P.one_le_CI hK hV hCτ P.Kδ_pos hc (fun hWr => e7_window_lower (by linarith) hid hE hWr)
+    (Real.exp_pos _) hPref (by simpa [delta] using hW) hH (by simpa [delta] using hτ) hM
+
+open UpperA4Pref in
+/-- **Low cells over `D : UpperDatum`** (`low_pt` with the `Of` objects; instance of `low_core_real` at `e7_window_lowerOf`). -/
+theorem low_ptOf (D : OuterStrip.UpperDatum) {cS C n0 K V Cτ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0)
+    (hK : 0 ≤ K) (hV : 0 ≤ V) (hCτ : 0 ≤ Cτ) {P : UpperParams} {c d x Esm Xi τ : ℝ} (hc : 3 ≤ c)
+    (hid : OuterStrip.uProfOf D P c d x * Real.exp (c * Lfun x) =
+      (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *
+        kappaComb * (UpperE8.WtipOf D P c d ((-(kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) : ℝ) : ℂ)).re *
+          UpperE10.FexactOf D.toOuterTipDatum P.toCutoffParams c x *
+          Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar) + (Esm + Xi)))
+    (hE : |Esm + Xi| ≤ Real.log 2)
+    (hPref : cS * c ≤ PrefA4Of D.toOuterTipDatum P.toCutoffParams c x)
+    (hW : C⁻¹ / n0 * (P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c) ≤
+      (UpperE8.WtipOf D P c d ((-(kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) : ℝ) : ℂ)).re)
+    (hH : -(K * (1 + V)) * (c ^ (1 / 3 : ℝ) * τ + c ^ (-(1 / 3) : ℝ)) ≤
+      -OuterStrip.hhatProfOf D P c d x * Real.exp (c * Lfun x))
+    (hτ : τ ≤ Cτ * c ^ (1 / 3 : ℝ) * delta P.toCutoffParams c)
+    (hM : ciLow cS C n0 K V Cτ P.Kδ ≤ P.CI) :
+    OuterStrip.hhatProfOf D P c d x ≤ OuterStrip.uProfOf D P c d x :=
+  low_core_real hcS hC hn0 P.one_le_CI hK hV hCτ P.Kδ_pos hc (fun hWr => e7_window_lowerOf D (by linarith) hid hE hWr)
+    (Real.exp_pos _) hPref (by simpa [delta] using hW) hH (by simpa [delta] using hτ) hM
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp.low_pt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms low_pt
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp.low_ptOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms low_ptOf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp

@@ -186,6 +186,10 @@ lemmas that already have `Of` versions.
   of the `Of` lemmas without comparison hypotheses. Once `e7 := e7_of_virasoro (e7Of virasoroUpperDatum …)` and the
   A4/A5 Virasoro wrappers no longer call them, delete the Virasoro E7 proof chain (about 4k lines from B2a plus the B1
   list) and keep only the re-derived Virasoro headlines. This is required by the in-place rule, not optional.
+  U10-B1 left the same kind of copy (about 400 lines): the Virasoro `cell1_core` (Cell1Shell), `low_core` (LowCore)
+  and the `a4_core_of_parts` chain keep their own proofs beside `cell1_coreOf`/`low_coreOf`. Once `E7Of
+  virasoroUpperDatum` is proved (B4), they become instances of the datum versions through the `a4Core_vir`
+  large-`c` bridge, with no `E7 → E7Of virasoroUpperDatum` converse needed; delete the copies then.
 - **Parallelism is limited.** The L0 TauChart leaves (B4) and the generic leaves of B2a can start early. B3 and B4
   overlap only if B3 first publishes the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo,
   PieceL2, TauCoreChart, TauTailCells, TauTailId).
@@ -221,6 +225,7 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
 - **Batches:**
   - **B1** (18 files, 3.2k lines): Window, Slope, Shell, Cell, Pref, PrefSharp, PrefLower, Neg, CpreLower, Cell1,
     LowCmp, Cell1Shell, First, Wpt, Low, LowShell, LowCore, Core.
+    **Status (lane a4b1, 2026-12-04):** done and built: `Pref`, `PrefSharp`, `PrefLower`, `Neg` (`cpre_upper_gen`, `cpre_upperOf` via `B0ev_zero_zero_posOf`; the lane's duplicate `B0ev_zero_zero_of` is removed), `Cell`, `First` (`wtip_first_pref_gen`/`_tail_gen`/`_ge_gen`, `wtip_first_geOf`, `e8cellFirstOf`), `Wpt` (`wtip_pt_factor_gen`, `wtip_pt_factorOf`), `Window` (`kappa_sigmaHatOf_chi1`, `v_ge_firstOf` over `OuterTipDatum`), `Slope` (`sigma_slopeOf`), `Shell` (`A4CoreOf`, `A4ConclOf`, `a4_regionI_of_coreOf`; Virasoro `a4_regionI_of_core` through `a4Core_vir`), and `CpreLower` (the Virasoro instance of `cpre_lowerOf` / `B0ev_saddle_re_lowerOf`, `UpperE4SaddleLowerOf`). `MidBridge` updated for `prefOf`. `Low` (`eta_lowOf`, `low_ptOf`, `low_floor_offOf`, `low_floorOf`, `wtip_re_continuousOf`), `LowShell` (`e8cellLowOf Dt`) and `Cell1` (`cell1_ptOf D`) are done and built. The cores `low_pt_gen`, `low_floor_off_gen`, `low_floor_gen`, `wtip_re_continuous_gen` and `cell1_core` are stated over window sequences `u`, `ev` with the tail hypothesis, or over reals, so each Virasoro declaration is an instance with no bridge (`WtipOf` agrees with `Wtip` only for large `c`, so a bridge would not give the unconditional Virasoro statement). `LowShell`'s Virasoro `e8cellLow` is re-derived by `wtipOf_virasoro_eventually`. The direct importers (`MidAux`, `MidNode`, `Cell8`, `LowCmp`, `MidFarPt`, `LowCore`) build. Then done and built (lane a4b1, 2026-12-04): `Cell1Shell` (`Cell1CoreOf D`, `cell1_coreOf D (h7 : UpperE7.E7Of D)`; `E4` is `e4Of D`), `LowCmp` (real-valued core `low_core_real`; `low_pt` and `low_ptOf D` are its instances), `LowCore` (`LowCoreOf D`, `low_coreOf D h7`), `Core` (`MidCoreOf D`, `a4CoreOf_of_parts`, `a4CoreOf_ofE7`, `a4_regionI_ofParts`). **Hypotheses of the datum result: `E7Of D` and `MidCoreOf D`** (the latter is B2). Everything else is unconditional on `D`: `e4Of`, `e1Of`, `e4b`, `e8cellFirstOf`, `e8cellLowOf`, `window_constOf`, `a4PrefLowerOf_thm`, `cpre_upperOf`, `chi1Of_spec`, `v_ge_firstOf`, `sigma_slopeOf`, `xsplit_ltOf`, `ewin_small`, `neg_bdd_pt`. The Virasoro `cell1_core`, `low_core`, `a4_core_of_parts` and `a4_regionI` keep their own proofs (Of-copy route, as B1 partly did): `E7 → E7Of virasoroUpperDatum` is not available (only `e7_of_virasoro` the other way), so they are retired in B5, not made instances now.
   - **B2** (19 files, 3.1k lines): Mid0, MidBk, MidBridge, MidCancel, MidEta, MidX, MidLin, MidMono, MidPts, MidData,
     MidBodies, MidNearW, MidCore, MidOv, MidAll, MidAux, MidShell, MidNode, Cell8.
   - **B3** (7 files, 2.1k lines): MidFarGeo, MidFarCell, MidNear, MidNearCell, MidFinal, Final, `UpperFinalA4`.
@@ -259,11 +264,15 @@ from `FPFinal`).
     `UpperA5Skeleton`, deduplicated from `UpperE3Clause3`), `cardy_slit_constantOf`, `bandAmplitude_cardyOf`, the
     invariance identities above, `window_physical_pairingOf`, `F_boundsOf`, `pw_jetsOf`, `i2_pointwiseOf`,
     `gx_splitOf`, `c14_assemblyOf`.
-  - **B1, band (8 files, 1.5k lines):** Outer, Band, BandPoint, BandMean, Detuning, Slit, Reduce, Assemble.
-    - `UpperA5BandMean` needs no change; `Slit` needs only `c14_combB_smallOf` with the `OuterDatum` hypothesis.
-    - The far-band threshold is that of `UpperE3VRep.V_repOf`, `c ≥ max 1 (24 · prob.totalShift)`, and `Q(e^{-4πx}) ≥ Q(e^{-4πξ_*})` holds by
-      monotonicity of each factor.
-    - Exports: `C14VacuumOf`, `C14WindowOf`, `c14_vacuum_of_windowOf`.
+  - **B1, band: DONE** (Outer, Band, BandPoint, BandMean, Detuning, Slit, Reduce, Assemble; general-weight
+    instances in `UpperA5BandGW`, checked at `probW2Q1`, `probFracMu`).
+    - `BandMean` needed only `c14_band_phase_boundOf D` (over `McOf`); `Slit` has `c14_combB_smallOf` with a bare
+      `OuterDatum W K g1 G` hypothesis (instantiated by `goutWA_outerDatum_g1OutWA` at general weight).
+    - The far-band threshold is that of `UpperE3VRep.V_repOf`, `c ≥ max 1 (24 · prob.totalShift)`; the Virasoro
+      pointwise bound is re-derived through a core lemma parametric in the profile value, so no `chiSh` side conditions.
+    - Exports: `C14BandOf`, `C14WindowOf`, `C14VacuumOf`, `c14_comb_band_ofOf D h1 h5 h6`,
+      `c14_vacuum_of_windowOf D hG h1 h3 h5 h6 h9 hwin`, `gw_c14_comb_band prob` (unconditional),
+      `gw_c14_vacuum_of_window prob hwin`. A5 now reduces to the window clause `C14WindowOf` (B2–B5).
   - **B2, comb side (33 files, 6.7k lines, needs the `E7Of` statement):** WindowCombSide, WindowMultiplier,
     WindowPhysComb, WindowSigned, WindowSiteModel, WindowComb*, SiteError, Model*, Mid{Clean,ModelSum},
     Pi0Pointwise, Chart*, Chi1Le, UpsReal, Window{Chart,Moments,Jets,Mass,Rate,Quad,Shell,FinitePart,J32},
@@ -335,7 +344,7 @@ from `FPFinal`).
 2. U10-B3.
 3. U12.
 
-Run in parallel with step 1: U10-B1/B2, U11-B1..B4 (B0 done), and U13 `ctu:table`.
+Run in parallel with step 1: U10-B1/B2, U11-B2..B4 (B0, B1 done), and U13 `ctu:table`.
 
 About 60k lines are touched, of which about 3k are new content (U9 3 files, U10 about 100 lines, U11-B0 about
 1.5k, U12 about 0.5k).

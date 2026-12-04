@@ -18,6 +18,11 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandPoint
 open UpperDesign UpperA5Slit UpperA5Density UpperA5Detuning UpperA5BandMean UpperE3 OuterStrip
 open FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Membership
 
+/-- General-weight normalized physical band integrand in the `x` coordinate
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+noncomputable def bandPhysicalDensityOf (D : UpperDatum) (P : UpperParams) (c d x : ℝ) : ℝ :=
+  uProfOf D P c d x * VkerOf D c (c * x ^ 2 / 3) * (2 * c * x / 3) / FcOf D c
+
 /-- The normalized physical band integrand in the (x) coordinate. -/
 noncomputable def bandPhysicalDensity (P : UpperParams) (c d x : ℝ) : ℝ :=
   uProf P c d x * Vker c (c * x ^ 2 / 3) * (2 * c * x / 3) / FcVir c
@@ -61,71 +66,77 @@ private theorem band_bracket_error {U A S q cosφ L C Cbuf E : ℝ}
   exact ((abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)).trans
     (add_le_add (add_le_add hfirst hsecond) hthird)
 
-private theorem c14_cardy_ratio {c x : ℝ} (hc : 48 + 4 / xiStar ≤ c) (hx : xiStar < x) :
-    ∃ r : ℝ, |r| ≤ ((96 + 60 / xiStar) / Qfun xiStar) / c ∧
-      Vker c (c * x ^ 2 / 3) * Real.exp (-(c * Lfun x)) =
-        Qfun x / √(2 * π * (c * Lfun x)) * (1 + r) := by
-  have hξ := xiStar_pos
-  have hcp : 0 < c := (by positivity : 0 < 48 + 4 / xiStar).trans_le hc
-  have hQ : 0 < Qfun xiStar := by
-    have := xiStar_pos
-    unfold Qfun
-    exact pow_pos (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity)))) 2
-  have hQx : Qfun xiStar ≤ Qfun x := by
-    unfold Qfun
-    have hmon : Real.exp (-(4 * π * x)) ≤ Real.exp (-(4 * π * xiStar)) :=
-      Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_left hx.le (by positivity)))
-    apply pow_le_pow_left₀ _ (sub_le_sub_left hmon 1)
-    exact sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity)))
-  obtain ⟨r, hr, h⟩ := V_rep xiStar_pos hx.le hc
+private theorem c14_cardy_ratioOf (prob : Crossing.FixedWeightProblem) :
+    ∃ V₀ : ℝ, 0 ≤ V₀ ∧ ∀ {c x : ℝ}, max 1 (24 * prob.totalShift) ≤ c → xiStar < x →
+      ∃ r : ℝ, |r| ≤ V₀ / c ∧
+        prob.cardyV (c / 12) (c * x ^ 2 / 3) * Real.exp (-(c * Lfun x)) =
+          (2 * x) ^ (prob.w - 1) * prob.nullPoly (Real.exp (-(4 * π * x))) /
+            √(2 * π * (c * Lfun x)) * (1 + r) := by
+  obtain ⟨CV, hCV, hVrep⟩ := V_repOf prob xiStar_pos
+  obtain ⟨hQ₀, hQmono⟩ := WeightAxioms.nullPoly_exp_bounds prob xiStar_pos
+  have hQ : 0 < prob.nullPoly (Real.exp (-(4 * π * xiStar))) := by
+    simpa only [show -(4 * π * xiStar) = -4 * π * xiStar by ring] using hQ₀
+  refine ⟨CV / prob.nullPoly (Real.exp (-(4 * π * xiStar))), div_nonneg hCV hQ.le,
+    fun {c x} hc hx => ?_⟩
+  have hQx : prob.nullPoly (Real.exp (-(4 * π * xiStar))) ≤ prob.nullPoly (Real.exp (-(4 * π * x))) := by
+    have h := (hQmono hx.le).1
+    simpa only [show -(4 * π * xiStar) = -4 * π * xiStar by ring,
+      show -(4 * π * x) = -4 * π * x by ring] using h
+  obtain ⟨rV, hrV, h⟩ := hVrep hc hx.le
   have hQxp := hQ.trans_le hQx
-  refine ⟨r / Qfun x, ?_, ?_⟩
+  refine ⟨rV / prob.nullPoly (Real.exp (-(4 * π * x))), ?_, ?_⟩
   · rw [abs_div, abs_of_pos hQxp]
-    calc |r| / Qfun x ≤ ((96 + 60 / xiStar) / c) / Qfun x := div_le_div_of_nonneg_right hr hQxp.le
-      _ ≤ ((96 + 60 / xiStar) / c) / Qfun xiStar :=
-        div_le_div_of_nonneg_left (by positivity) hQ hQx
+    calc |rV| / prob.nullPoly (Real.exp (-(4 * π * x)))
+        ≤ (CV / c) / prob.nullPoly (Real.exp (-(4 * π * x))) :=
+          div_le_div_of_nonneg_right hrV hQxp.le
+      _ ≤ (CV / c) / prob.nullPoly (Real.exp (-(4 * π * xiStar))) :=
+          div_le_div_of_nonneg_left (by
+            have hcpos : 0 < c := zero_lt_one.trans_le ((le_max_left _ _).trans hc)
+            positivity) hQ hQx
       _ = _ := by ring
-  · rw [h]
-    field_simp [hQxp.ne']
+  · rw [h, div_mul_eq_mul_div]
+    congr 1
+    have h1 : prob.nullPoly (Real.exp (-(4 * π * x))) *
+        (1 + rV / prob.nullPoly (Real.exp (-(4 * π * x)))) =
+        prob.nullPoly (Real.exp (-(4 * π * x))) + rV := by
+      rw [mul_add, mul_one, mul_div_cancel₀ _ hQxp.ne']
+    rw [mul_assoc ((2 * x) ^ (prob.w - 1)), h1]
 
-/-- After the Cardy normalization, E6 differs from the undetuned mean minus
-its cosine by an integrable error of order (c'^{-4/3}log c'). -/
-theorem c14_band_pointwise {r : ℝ} (hr : 0 < r) (P : UpperParams) {C : ℝ} (hC : 0 ≤ C) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ c d x : ℝ, Real.exp 1 ≤ c → 48 + 4 / xiStar ≤ c →
+/-- Core pointwise reduction of the comb band to its undetuned density for an arbitrary real value `u`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem c14_band_pointwise_core (D : UpperDatum) {r : ℝ} (hr : 0 < r)
+    (P : UpperParams) {C : ℝ} (hC : 0 ≤ C) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ c x u : ℝ, Real.exp 1 ≤ c → max 1 (24 * D.prob.totalShift) ≤ c →
       0 < delta P.toCutoffParams c → delta P.toCutoffParams c < 1 →
       xiStar + r ≤ x → epsTip c x ≤ 1 →
-      |uProf P c d x * Real.exp (c * Lfun x) /
-        (combAmp (delta P.toCutoffParams c) x * (1 + epsTip c x)) -
-          (1 + coshm1II P c x - Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2))| ≤ C * c⁻¹ * Real.log c →
-      |bandPhysicalDensity P c d x -
+      |u * Real.exp (c * Lfun x) /
+        (combAmpOf D.toOuterStripDatum (delta P.toCutoffParams c) x * (1 + epsTip c x)) -
+          (1 + coshm1II P c x - Real.cos (2 * π * UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c x + π / 2))| ≤
+        C * c⁻¹ * Real.log c →
+      |u * VkerOf D c (c * x ^ 2 / 3) * (2 * c * x / 3) / FcOf D c -
           slitBandScale c * (slitMeanDensity c x - slitOscDensity c x *
-            Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2))| ≤
+            Real.cos (2 * π * UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c x + π / 2))| ≤
         K * slitBandScale c * slitBandDensity (yOfX x) * (c⁻¹ * Real.log c) := by
   obtain ⟨y₀, hy₀, hybound⟩ := UpperE8.yOfX_lower hr
+  obtain ⟨V₀, hV₀, hVrat⟩ := c14_cardy_ratioOf D.prob
   let M : ℝ := 4 + (y₀ ^ 2)⁻¹
   let A₀ : ℝ := 8 + M
   let A₁ : ℝ := 2 * (P.Cbuf * (1 + M) + 3 * C)
-  let V₀ : ℝ := (96 + 60 / xiStar) / Qfun xiStar
   have hM : 0 ≤ M := by unfold M; positivity
   have hbuf : 0 ≤ P.Cbuf := zero_le_one.trans P.one_le_Cbuf
   have hA₀ : 0 ≤ A₀ := by unfold A₀; positivity
   have hA₁ : 0 ≤ A₁ := by unfold A₁; positivity
-  have hQ : 0 < Qfun xiStar := by
-    have := xiStar_pos
-    unfold Qfun
-    exact pow_pos (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity)))) 2
-  have hV₀ : 0 ≤ V₀ := by unfold V₀; have := xiStar_pos; positivity
   refine ⟨A₀ * P.Kδ + A₁ + V₀ * (5 + A₀ + A₁), by have := P.Kδ_pos; positivity,
-    fun c d x hc hcV hδ₀ hδ₁ hx hε hE => ?_⟩
+    fun c x u hc hcV hδ₀ hδ₁ hx hε hE => ?_⟩
   let δ := delta P.toCutoffParams c
   let y := yOfX x
   let U := ‖mEps δ (Complex.I * (y : ℂ))‖
   let A := ‖mEps δ (starRingEnd ℂ (wPt y))‖
   let S := 1 + epsTip c x
   let q := qSlit y
-  let φ := Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2)
+  let φ := Real.cos (2 * π * UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c x + π / 2)
   let L := c⁻¹ * Real.log c
-  let E := uProf P c d x * Real.exp (c * Lfun x) / (combAmp δ x * S) - (1 + coshm1II P c x - φ)
+  let E := u * Real.exp (c * Lfun x) / (combAmpOf D.toOuterStripDatum δ x * S) - (1 + coshm1II P c x - φ)
   let w := U * S * (1 + coshm1II P c x - φ + E)
   have hcp := (Real.exp_pos (1 : ℝ)).trans_le hc
   have hlog : 1 ≤ Real.log c := (Real.le_log_iff_exp_le hcp).mpr hc
@@ -139,7 +150,7 @@ theorem c14_band_pointwise {r : ℝ} (hr : 0 < r) (P : UpperParams) {C : ℝ} (h
   have hy : y ∈ Ioo (0 : ℝ) 1 := UpperE1.yOfX_mem hxt
   have hgap : 0 < 1 - y ^ 2 := by
     nlinarith only [mul_lt_mul_of_pos_left hy.2 hy.1, hy.2]
-  have hW := Wslit_pos' hy
+  have hW := D.hWslit_pos y hy
   have hU : 1 ≤ U := one_le_norm_mEps_slit hy.1 hy.2 hδ₀ hδ₁
   have hUpos := zero_lt_one.trans_le hU
   have hUs : |U - 1| ≤ 2 * δ := by
@@ -165,8 +176,8 @@ theorem c14_band_pointwise {r : ℝ} (hr : 0 < r) (P : UpperParams) {C : ℝ} (h
   have hq := (sq_nonneg _).trans hq'
   have hcos₀ : -1 ≤ φ := Real.neg_one_le_cos _
   have hcos₁ : φ ≤ 1 := Real.cos_le_one _
-  have hwidth := slit_modulus_product (δ := δ) hy
-  have hcG : ‖fDelta Gout δ (Complex.I * (y : ℂ))‖ = (1 - y ^ 2) / Wslit y * U := by
+  have hwidth := slit_modulus_productOf D.toOuterStripDatum (δ := δ) hy hW
+  have hcG : ‖fDelta D.Gout δ (Complex.I * (y : ℂ))‖ = (1 - y ^ 2) / D.Wslit y * U := by
     field_simp [hW.ne']
     nlinarith only [hwidth]
   have hR : Rdel δ x = q * A / U := rfl
@@ -196,7 +207,7 @@ theorem c14_band_pointwise {r : ℝ} (hr : 0 < r) (P : UpperParams) {C : ℝ} (h
     have h₀ := mul_le_mul_of_nonneg_left hδ₁.le hA₀
     have h₁ := mul_le_mul_of_nonneg_left hL₁ hA₁
     linarith only [hmain, h, hclose, h₀, h₁]
-  obtain ⟨v, hv, hV⟩ := c14_cardy_ratio hcV hxt
+  obtain ⟨v, hv, hV⟩ := hVrat hcV hxt
   have hvL : |v| ≤ V₀ * L := by
     refine hv.trans ?_
     calc V₀ / c = (V₀ * c⁻¹) * 1 := by ring
@@ -207,40 +218,46 @@ theorem c14_band_pointwise {r : ℝ} (hr : 0 < r) (P : UpperParams) {C : ℝ} (h
     exact mul_nonneg (div_nonneg hgap.le (sq_nonneg _))
       (div_nonneg (mul_nonneg (mul_nonneg Real.pi_pos.le hgap.le) (Real.sqrt_nonneg _))
         (by have := hy.1; positivity))
-  have hamp : combAmp δ x = 2 / y ^ 3 * ((1 - y ^ 2) / Wslit y * U) := by
-    unfold combAmp
+  have hamp : combAmpOf D.toOuterStripDatum δ x = 2 / y ^ 3 * ((1 - y ^ 2) / D.Wslit y * U) := by
+    unfold combAmpOf
     rw [TXi_eq hxt, hcG, rpow_neg_three_half_eq_inv_sqrt_cube (pow_pos hy.1 2),
       Real.sqrt_sq hy.1.le]
     ring
-  have hAmpPos : 0 < combAmp δ x := by rw [hamp]; have := hy.1; positivity
-  have hu : uProf P c d x * Real.exp (c * Lfun x) =
-      (combAmp δ x * S) * (1 + coshm1II P c x - φ + E) := by
+  have hAmpPos : 0 < combAmpOf D.toOuterStripDatum δ x := by rw [hamp]; have := hy.1; positivity
+  have hu : u * Real.exp (c * Lfun x) =
+      (combAmpOf D.toOuterStripDatum δ x * S) * (1 + coshm1II P c x - φ + E) := by
     unfold E
     field_simp [(mul_pos hAmpPos hS).ne']
     ring
-  have hrep : bandPhysicalDensity P c d x = slitBandScale c * slitBandDensity y * ((1 + v) * w) := by
-    have hphys : uProf P c d x * Vker c (c * x ^ 2 / 3) =
-        (uProf P c d x * Real.exp (c * Lfun x)) *
-          (Vker c (c * x ^ 2 / 3) * Real.exp (-(c * Lfun x))) := by
+  have hrep : u * VkerOf D c (c * x ^ 2 / 3) * (2 * c * x / 3) / FcOf D c =
+      slitBandScale c * slitBandDensity y * ((1 + v) * w) := by
+    have hphys : u * VkerOf D c (c * x ^ 2 / 3) =
+        (u * Real.exp (c * Lfun x)) *
+          (VkerOf D c (c * x ^ 2 / 3) * Real.exp (-(c * Lfun x))) := by
       calc
-        _ = (uProf P c d x * Vker c (c * x ^ 2 / 3)) *
+        _ = (u * VkerOf D c (c * x ^ 2 / 3)) *
             (Real.exp (c * Lfun x) * Real.exp (-(c * Lfun x))) := by
           rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
         _ = _ := by ring
-    unfold bandPhysicalDensity
-    rw [hphys, hu, hV, hamp]
-    have hd := bandAmplitude_cardy hcp hxt
-    change 2 / y ^ 3 * Qfun x / √(2 * π * (c * Lfun x)) * (2 * c * x / 3) / FcVir c =
-      slitBandScale c * (Wslit y / y ^ 2 * slitJacobian y) at hd
+    have hV' : VkerOf D c (c * x ^ 2 / 3) * Real.exp (-(c * Lfun x)) =
+        (2 * x) ^ (D.prob.w - 1) * D.prob.nullPoly (Real.exp (-(4 * π * x))) /
+          √(2 * π * (c * Lfun x)) * (1 + v) := hV
+    rw [hphys, hu, hV', hamp]
+    have hd := bandAmplitude_cardyOf D hcp hxt
+    change 2 / y ^ 3 * ((2 * x) ^ (D.prob.w - 1) * D.prob.nullPoly (Real.exp (-(4 * π * x)))) /
+        √(2 * π * (c * Lfun x)) * (2 * c * x / 3) / FcOf D c =
+      slitBandScale c * (D.Wslit y / y ^ 2 * slitJacobian y) at hd
     calc
-      _ = (2 / y ^ 3 * Qfun x / √(2 * π * (c * Lfun x)) * (2 * c * x / 3) / FcVir c) *
-          ((1 - y ^ 2) / Wslit y) * ((1 + v) * w) := by unfold w; ring
+      _ = (2 / y ^ 3 * ((2 * x) ^ (D.prob.w - 1) * D.prob.nullPoly (Real.exp (-(4 * π * x)))) /
+            √(2 * π * (c * Lfun x)) * (2 * c * x / 3) / FcOf D c) *
+          ((1 - y ^ 2) / D.Wslit y) * ((1 + v) * w) := by unfold w; ring
       _ = _ := by rw [hd]; unfold slitBandDensity; field_simp [hW.ne']
   have hbase : slitBandScale c * (slitMeanDensity c x - slitOscDensity c x * φ) =
       slitBandScale c * slitBandDensity y * (S * (1 - φ) + q) := by
     unfold slitMeanDensity slitOscDensity y q S
     ring
-  change |bandPhysicalDensity P c d x - slitBandScale c * (slitMeanDensity c x - slitOscDensity c x * φ)| ≤ _
+  change |u * VkerOf D c (c * x ^ 2 / 3) * (2 * c * x / 3) / FcOf D c -
+    slitBandScale c * (slitMeanDensity c x - slitOscDensity c x * φ)| ≤ _
   have hscale : 0 ≤ slitBandScale c := by
     unfold slitBandScale
     exact mul_nonneg (div_nonneg (Real.rpow_nonneg hcp.le _) cStar_pos.le) alphaC_pos.le
@@ -258,6 +275,54 @@ theorem c14_band_pointwise {r : ℝ} (hr : 0 < r) (P : UpperParams) {C : ℝ} (h
         ((A₀ * P.Kδ + A₁ + V₀ * (5 + A₀ + A₁)) * L) :=
       mul_le_mul_of_nonneg_left herr (mul_nonneg hscale hshape)
     _ = _ := by ring
+
+/-- General-weight pointwise reduction of the comb band to its undetuned density
+(`cts:upper-vac`, `ctu:upper-transfer`): after Cardy normalization by `FcOf D`, `E6Of D` differs
+from the undetuned mean minus its cosine by an integrable error of order `c'^{-4/3} log c'`. -/
+theorem c14_band_pointwiseOf (D : UpperDatum) {r : ℝ} (hr : 0 < r) (P : UpperParams) {C : ℝ}
+    (hC : 0 ≤ C) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ c d x : ℝ, Real.exp 1 ≤ c → max 1 (24 * D.prob.totalShift) ≤ c →
+      0 < delta P.toCutoffParams c → delta P.toCutoffParams c < 1 →
+      xiStar + r ≤ x → epsTip c x ≤ 1 →
+      |uProfOf D P c d x * Real.exp (c * Lfun x) /
+        (combAmpOf D.toOuterStripDatum (delta P.toCutoffParams c) x * (1 + epsTip c x)) -
+          (1 + coshm1II P c x - Real.cos (2 * π * UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c x + π / 2))| ≤
+        C * c⁻¹ * Real.log c →
+      |bandPhysicalDensityOf D P c d x -
+          slitBandScale c * (slitMeanDensity c x - slitOscDensity c x *
+            Real.cos (2 * π * UpperE1.McOf D.toOuterStripDatum P.toCutoffParams c x + π / 2))| ≤
+        K * slitBandScale c * slitBandDensity (yOfX x) * (c⁻¹ * Real.log c) := by
+  obtain ⟨K, hK, hcore⟩ := c14_band_pointwise_core D hr P hC
+  exact ⟨K, hK, fun c d x hc hcV hδ₀ hδ₁ hx hε hE =>
+    hcore c x (uProfOf D P c d x) hc hcV hδ₀ hδ₁ hx hε hE⟩
+
+/-- After the Cardy normalization, E6 differs from the undetuned mean minus
+its cosine by an integrable error of order (c'^{-4/3}log c'). -/
+theorem c14_band_pointwise {r : ℝ} (hr : 0 < r) (P : UpperParams) {C : ℝ} (hC : 0 ≤ C) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ c d x : ℝ, Real.exp 1 ≤ c → 48 + 4 / xiStar ≤ c →
+      0 < delta P.toCutoffParams c → delta P.toCutoffParams c < 1 →
+      xiStar + r ≤ x → epsTip c x ≤ 1 →
+      |uProf P c d x * Real.exp (c * Lfun x) /
+        (combAmp (delta P.toCutoffParams c) x * (1 + epsTip c x)) -
+          (1 + coshm1II P c x - Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2))| ≤ C * c⁻¹ * Real.log c →
+      |bandPhysicalDensity P c d x -
+          slitBandScale c * (slitMeanDensity c x - slitOscDensity c x *
+            Real.cos (2 * π * Mc P.toCutoffParams c x + π / 2))| ≤
+        K * slitBandScale c * slitBandDensity (yOfX x) * (c⁻¹ * Real.log c) := by
+  obtain ⟨K, hK, hcore⟩ := c14_band_pointwise_core virasoroUpperDatum hr P hC
+  refine ⟨K, hK, fun c d x hc hcV hδ₀ hδ₁ hx hε hE => ?_⟩
+  have hcV' : max 1 (24 * virasoroUpperDatum.prob.totalShift) ≤ c := by
+    rw [virasoroUpperDatum_prob, Crossing.virasoroProblem_totalShift]
+    have h4 : 0 ≤ 4 / xiStar := div_nonneg (by norm_num) xiStar_pos.le
+    exact max_le (by linarith only [hcV, h4]) (by linarith only [hcV, h4])
+  have h := hcore c x (uProf P c d x) hc hcV' hδ₀ hδ₁ hx hε hE
+  have hMc : UpperE1.McOf virasoroUpperDatum.toOuterStripDatum P.toCutoffParams c =
+      Mc P.toCutoffParams c := rfl
+  simpa only [bandPhysicalDensity, VkerOf_virasoro, FcOf_virasoro, hMc] using h
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandPoint.c14_band_pointwiseOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms c14_band_pointwiseOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandPoint.c14_band_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

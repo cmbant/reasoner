@@ -28,7 +28,7 @@ open scoped Real BigOperators
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowShell
 
-open FormalResearch.Special UpperDesign UpperA4Low UpperA4First UpperE8 UpperE1 UpperE6
+open FormalResearch.Special UpperDesign UpperA4Low UpperA4First UpperE8 UpperE1 UpperE6 OuterStrip
 
 /-- `N^{-1/3} (5 + log 2N) ≤ 11` for `N ≥ 1`. -/
 lemma nlog_le {N : ℕ} (hN : 1 ≤ N) : (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) ≤ 11 := by
@@ -54,12 +54,19 @@ lemma nlog_le {N : ℕ} (hN : 1 ≤ N) : (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Rea
   nlinarith
 
 
+/-- The datum form of `E8cellLow` (`WtipOf Dt`): the floor of the window product on the cells `2 ≤ n ≤ n_0`. -/
+def E8cellLowOf (Dt : OuterStrip.UpperDatum) (_rs C _C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
+  ∀ n : ℕ, 2 ≤ n → n ≤ P.n0 → ∀ v : ℝ, AiryCell n v →
+    C⁻¹ / (P.n0 : ℝ) * (P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c) ≤
+      (UpperE8.WtipOf Dt P c d ((-v : ℝ) : ℂ)).re
+
 set_option maxHeartbeats 1000000 in
-/-- **`E8cellLow`**: the floor of the window product on the cells `2 ≤ n ≤ n_0`. -/
-theorem e8cellLow : UniformEstBuf E8cellLow := by
+/-- **`E8cellLow` over `Dt : UpperDatum`**: the floor of the window product on the cells `2 ≤ n ≤ n_0`
+(`WtipOf Dt`, `etaOf Dt`, `epsUOf Dt`). -/
+theorem e8cellLowOf (Dt : OuterStrip.UpperDatum) : UniformEstBuf (E8cellLowOf Dt) := by
   obtain ⟨cA, hcA, hL1⟩ := UpperA4AiryCell.airy_cell_lower
-  obtain ⟨r0, hr0, hS3⟩ := site_data3
-  obtain ⟨a0, ha0, νs, hνs, Km, hbr⟩ := bridge_global
+  obtain ⟨r0, hr0, hS3⟩ := site_data3Of Dt
+  obtain ⟨a0, ha0, νs, hνs, Km, hbr⟩ := bridge_globalOf Dt
   have hkt := kTip_pos
   refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
   obtain ⟨R2, hR2, hP2⟩ := hS3 rs hrs hrs'
@@ -70,11 +77,11 @@ theorem e8cellLow : UniformEstBuf E8cellLow := by
   have hν10 : P0.ν0 ≤ kTip / 10 := hP0.1.trans ((min_le_right _ _).trans (min_le_right _ _))
   obtain ⟨Cs, hCs, hPS⟩ := hP2 P0 hok2
   obtain ⟨C0, hC0, Ch, hCh, hbrP⟩ := hbr P0 hνs0
-  obtain ⟨c1e, hc1e, he⟩ := epsU_eq P0 hν10
-  obtain ⟨C0c, c1c, hc1c, hcs⟩ := chiTilde_scaleHyp P0 hν10
-  obtain ⟨c1j, hc1j, hjet⟩ := chiSh_jet P0
-  obtain ⟨c1q, hc1q, hq⟩ := Mc_pos_quantile P0
-  obtain ⟨CE, hCE, c1T, hc1T, htap⟩ := taper_deriv P0 hν10
+  obtain ⟨c1e, hc1e, he⟩ := epsUOf_eq Dt P0 hν10
+  obtain ⟨C0c, c1c, hc1c, hcs⟩ := chiTildeOf_scaleHyp Dt.toOuterTipDatum P0 hν10
+  obtain ⟨c1j, hc1j, hjet⟩ := chiShOf_jet Dt.toOuterStripDatum P0
+  obtain ⟨c1q, hc1q, hq⟩ := McOf_pos_quantile Dt.toOuterStripDatum P0
+  obtain ⟨CE, hCE, c1T, hc1T, htap⟩ := taper_derivOf Dt.toOuterTipDatum P0 hν10
   have hCs0 : 0 ≤ Cs := by linarith only [hCs]
   have hQ : 0 < 1 + 2 * CE := by linarith only [hCE]
   set Q : ℝ := 1 + 2 * CE with hQdef
@@ -145,14 +152,14 @@ theorem e8cellLow : UniformEstBuf E8cellLow := by
   have ht1p : 0 ≤ t1 n := le_trans (by positivity) ht1'
   -- the scale of chi tilde and xi
   have hnR : (1 : ℝ) ≤ (n : ℝ) := hnr
-  have hdc : 0 < deriv (chiTilde P.toCutoffParams c) (n : ℝ) := hsc.pos (n : ℝ) hnR
-  have hxj : 0 < xj1 P.toCutoffParams c (n : ℝ) := by
+  have hdc : 0 < deriv (chiTildeOf Dt.toOuterTipDatum P.toCutoffParams c) (n : ℝ) := hsc.pos (n : ℝ) hnR
+  have hxj : 0 < xj1Of Dt.toOuterStripDatum P.toCutoffParams c (n : ℝ) := by
     have := (hq c hcq (n : ℝ) (by linarith only [hnR])).2.2.2
-    unfold xj1; exact inv_pos.2 this
+    unfold xj1Of; exact inv_pos.2 this
   have hn2N : (n : ℝ) ≤ 2 * (Nsplit P.toCutoffParams c : ℝ) := by
     have : n ≤ 2 * Nsplit P.toCutoffParams c := by omega
     exact_mod_cast this
-  have hQb : deriv (chiTilde P.toCutoffParams c) (n : ℝ) ≤ Q * xj1 P.toCutoffParams c (n : ℝ) := by
+  have hQb : deriv (chiTildeOf Dt.toOuterTipDatum P.toCutoffParams c) (n : ℝ) ≤ Q * xj1Of Dt.toOuterStripDatum P.toCutoffParams c (n : ℝ) := by
     have hd1 := (hjet c hcj (n : ℝ) (by linarith only [hnR])).1.deriv
     have ht := (htap c hcT (n : ℝ) hnR hn2N).2.1
     rw [hd1] at ht
@@ -162,26 +169,26 @@ theorem e8cellLow : UniformEstBuf E8cellLow := by
       have a2 : (n : ℝ) ^ (-(4 / 3) : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hnR (by norm_num)
       have a3 : 0 ≤ (n : ℝ) ^ (-(4 / 3) : ℝ) := Real.rpow_nonneg hn0.le _
       nlinarith [Real.rpow_nonneg hc0.le (-(2 / 3) : ℝ)]
-    have h2 : |deriv (chiTilde P.toCutoffParams c) (n : ℝ) / xj1 P.toCutoffParams c (n : ℝ) - 1| ≤ 2 * CE := by
+    have h2 : |deriv (chiTildeOf Dt.toOuterTipDatum P.toCutoffParams c) (n : ℝ) / xj1Of Dt.toOuterStripDatum P.toCutoffParams c (n : ℝ) - 1| ≤ 2 * CE := by
       refine ht.trans ?_
       nlinarith
     have h3 := (abs_le.mp h2).2
-    have : deriv (chiTilde P.toCutoffParams c) (n : ℝ) / xj1 P.toCutoffParams c (n : ℝ) ≤ Q := by
+    have : deriv (chiTildeOf Dt.toOuterTipDatum P.toCutoffParams c) (n : ℝ) / xj1Of Dt.toOuterStripDatum P.toCutoffParams c (n : ℝ) ≤ Q := by
       rw [hQdef]; linarith
     rwa [div_le_iff₀ hxj] at this
   -- epsU
   have hεeq := he c hce t t1 t2 t3 C0 hS hts1 P rfl n hn2 (by omega)
-  have hη0 : 0 ≤ eta P c n := etaOfCoshm1_nonneg _
+  have hη0 : 0 ≤ OuterStrip.etaOf Dt P c n := etaOfCoshm1_nonneg _
   have hεl := eps_lower_alg hη0 hεeq ht1p hxj hdc hQb
-  have hε : cL * eta P c n / r ≤ epsU P c n := by
+  have hε : cL * OuterStrip.etaOf Dt P c n / r ≤ UpperE8.epsUOf Dt P c n := by
     refine le_trans ?_ hεl
-    have : cL * eta P c n / r = Real.exp (-C0) / (2 * r) * eta P c n / Q := by
+    have : cL * OuterStrip.etaOf Dt P c n / r = Real.exp (-C0) / (2 * r) * OuterStrip.etaOf Dt P c n / Q := by
       rw [hcL]; field_simp
     rw [this]
     gcongr
-  have hfloor := low_floor P c d hn2 hnN hcA hcL0 (hL1 n hn2) hε hdabs (mul_nonneg hCs0 (lam_pos' hc0).le)
+  have hfloor := low_floorOf Dt P c d hn2 hnN hcA hcL0 (hL1 n hn2) hε hdabs (mul_nonneg hCs0 (lam_pos' hc0).le)
     (fun k hk => (hdisp k (by omega)).trans (le_of_eq (by ring))) hSbound hv
-  have hη2 := eta_low P hc1 hnn0 (by linarith only [P.one_le_CI])
+  have hη2 := eta_lowOf Dt P hc1 hnn0 (by linarith only [P.one_le_CI])
   rw [hη2] at hfloor
   have hX : 0 ≤ P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c := by
     have := UpperE1.delta_nonneg P.toCutoffParams hc1
@@ -201,6 +208,31 @@ theorem e8cellLow : UniformEstBuf E8cellLow := by
         (P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c / P.n0) := by ring
     _ ≤ _ := hmul
     _ ≤ _ := hfloor
+
+
+/-- **`E8cellLow`**: the Virasoro floor of the window product on the cells `2 ≤ n ≤ n_0`, the Virasoro instance of
+`e8cellLowOf` (for `c` large the Virasoro window agrees with `WtipOf virasoroUpperDatum`, `wtipOf_virasoro_eventually`). -/
+theorem e8cellLow : UniformEstBuf E8cellLow := by
+  obtain ⟨r0, hr0, hS⟩ := e8cellLowOf OuterStrip.virasoroUpperDatum
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
+  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
+  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
+  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
+  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
+  obtain ⟨cv, -, hvir⟩ := wtipOf_virasoro_eventually P0 hν
+  refine ⟨C, hC, fun P hPP hRok => ?_⟩
+  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
+  refine ⟨C', hC', fun Dr hDr => ?_⟩
+  obtain ⟨c0', hc0'⟩ := hD Dr hDr
+  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
+  have hW := (hvir c ((le_max_right _ _).trans hc)).2.2.1 P hPP d
+  have h := hc0' c ((le_max_left _ _).trans hc) d hd
+  unfold E8cellLowOf at h
+  unfold E8cellLow
+  simp only [hW] at h
+  exact h
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowShell.e8cellLow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

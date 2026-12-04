@@ -25,7 +25,8 @@ open scoped Real BigOperators
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low
 
-open FormalResearch.Special UpperDesign UpperA4Wpt
+open FormalResearch.Special UpperDesign UpperA4Wpt FormalResearch.ModularBootstrap.Upper.Window
+  FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 /-- `n^{-2/3} ≤ (n+1)^{-1/3}` for `n ≥ 2`. -/
 lemma rpow_two_thirds_le {n : ℕ} (hn : 2 ≤ n) :
@@ -90,20 +91,21 @@ theorem t1_lower {t t1 t2 t3 : ℝ → ℝ} {C0 Cd l : ℝ} (hS : ScaleHyp t t1 
     _ ≤ _ := this
 
 
-/-- For `n ≤ n_0`: `η_n² = C_I² c^{-1/3} δ`. -/
-lemma eta_low (P : UpperParams) {c : ℝ} (hc : 1 ≤ c) {n : ℕ} (hn : n ≤ P.n0) (hCI : 0 ≤ P.CI) :
-    eta P c n ^ 2 = P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c := by
+/-- For `n ≤ n_0`: `η_n² = C_I² c^{-1/3} δ` over `D : UpperDatum` (`etaOf`). -/
+lemma eta_lowOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 1 ≤ c) {n : ℕ} (hn : n ≤ P.n0)
+    (hCI : 0 ≤ P.CI) :
+    etaOf D P c n ^ 2 = P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c := by
   have hpi := Real.pi_pos
   have hc0 : 0 < c := by linarith
   have hδ := UpperE1.delta_nonneg P.toCutoffParams hc
   set y : ℝ := P.CI * c ^ (-(1 / 6) : ℝ) * (delta P.toCutoffParams c) ^ (1 / 2 : ℝ) with hy
   have hy0 : 0 ≤ y := by
     rw [hy]; have := Real.rpow_nonneg hc0.le (-(1 / 6) : ℝ); have := Real.rpow_nonneg hδ (1 / 2 : ℝ); positivity
-  have hco : coshm1 P c n = Real.cosh (2 * π * y) - 1 := by
-    unfold coshm1; exact if_pos hn
+  have hco : coshm1Of D P c n = Real.cosh (2 * π * y) - 1 := by
+    unfold coshm1Of; exact if_pos hn
   have hc1 : 1 ≤ Real.cosh (2 * π * y) := Real.one_le_cosh _
-  have hη : eta P c n = y := by
-    unfold eta etaOfCoshm1
+  have hη : etaOf D P c n = y := by
+    unfold etaOf etaOfCoshm1
     rw [hco, max_eq_left (by linarith), show 1 + (Real.cosh (2 * π * y) - 1) = Real.cosh (2 * π * y) by ring,
       Real.arcosh_cosh (by positivity)]
     field_simp
@@ -113,6 +115,12 @@ lemma eta_low (P : UpperParams) {c : ℝ} (hc : 1 ≤ c) {n : ℕ} (hn : n ≤ P
     rw [← Real.rpow_natCast, ← Real.rpow_mul hδ]; norm_num
   rw [hη, hy, mul_pow, mul_pow, h1, h2]
 
+/-- For `n ≤ n_0`: `η_n² = C_I² c^{-1/3} δ` (the Virasoro instance of `eta_lowOf`). -/
+lemma eta_low (P : UpperParams) {c : ℝ} (hc : 1 ≤ c) {n : ℕ} (hn : n ≤ P.n0) (hCI : 0 ≤ P.CI) :
+    eta P c n ^ 2 = P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c := by
+  rw [← OuterStrip.etaOf_virasoro_low P c hn]
+  exact eta_lowOf OuterStrip.virasoroUpperDatum P hc hn hCI
+
 /-- A finite product of factors `≥ 1` dominates each factor. -/
 lemma single_le_prod_of_one_le {s : Finset ℕ} {f : ℕ → ℝ} (h : ∀ k ∈ s, 1 ≤ f k) {n : ℕ} (hn : n ∈ s) :
     f n ≤ ∏ k ∈ s, f k := by
@@ -121,22 +129,20 @@ lemma single_le_prod_of_one_le {s : Finset ℕ} {f : ℕ → ℝ} (h : ∀ k ∈
   have h0 : 0 ≤ f n := zero_le_one.trans (h n hn)
   nlinarith
 
-theorem low_pt (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ Nsplit P.toCutoffParams c) {v : ℝ}
-    (hv : AiryCell n v) (hne : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {D : ℝ} (hD : 0 ≤ D)
-    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
-      |airyZero k - uSite P.toCutoffParams c k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
-    (hS : 4 * (5 * D * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
-      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * D ^ 2) ≤ 1 / 4)
+/-- **Sequence form of `low_pt`** (`cts:Wtip-vac`, Lemma C13 (3) Region I). For window data `(u, ev)` satisfying the
+tail hypothesis, with sites `u_k = a_k` for `2 ≤ k ≤ N` and widths `ev_k = 0` beyond `2N`: at `v` in the cell of `a_n`
+(`n ≤ N`), off the zeros, `½ Ai(-v)² pref ev_n²/(v - |a_n|)² ≤ Re W(-v)`, with `W = airyWindowProd 1 (a_1 - d) u ev`. -/
+theorem low_pt_gen (N : ℕ) {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 u ev) (d : ℝ) {n : ℕ} (hn : 2 ≤ n)
+    (hnN : n ≤ N) (hu0 : ∀ k : ℕ, 2 ≤ k → k ≤ N → u k = airyZero k) (he : ∀ k : ℕ, 2 * N < k → ev k = 0)
+    {v : ℝ} (hv : AiryCell n v) (hne : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {D : ℝ} (hD : 0 ≤ D)
+    (hdisp : ∀ k : ℕ, N < k → |airyZero k - u k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hS : 4 * (5 * D * (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) + 40 * D ^ 2) ≤ 1 / 4)
     (hpref : 0 ≤ v - |airyZero 1| - d) :
     1 / 2 * (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
-      (epsU P c n ^ 2 / (v - |airyZero n|) ^ 2)) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re := by
-  set N := Nsplit P.toCutoffParams c with hN
+      (ev n ^ 2 / (v - |airyZero n|) ^ 2)) ≤ (airyWindowProd 1 (airyZero 1 - d) u ev ((-v : ℝ) : ℂ)).re := by
   have hN1 : 1 ≤ N := by omega
-  obtain ⟨hsum, hle⟩ := pt_defect_le (u := uSite P.toCutoffParams c) hD hN1 hn hnN
-    (fun k _ hk => by unfold uSite; exact if_pos hk) hdisp hv
-  have hL : ∀ k : ℕ, 2 * N < k → epsU P c k = 0 := fun k hk => by
-    unfold epsU; rw [if_neg]; omega
-  obtain ⟨R, hW, hR, hT0⟩ := wtip_pt_factor P c d (L := 2 * N) hne hL hsum hle
+  obtain ⟨hsum, hle⟩ := pt_defect_le (u := u) hD hN1 hn hnN hu0 hdisp hv
+  obtain ⟨R, hW, hR, hT0⟩ := wtip_pt_factor_gen u ev hH d hne (L := 2 * N) he hsum hle
   rw [hW]
   have hexp : Real.exp (4 * (5 * D * (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) + 40 * D ^ 2)) - 1 ≤ 1 / 2 := by
     set S := 4 * (5 * D * (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) + 40 * D ^ 2)
@@ -150,31 +156,57 @@ theorem low_pt (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n �
     have h3 := le_abs_self (Real.exp S - 1)
     linarith
   have hR2 : -(1 / 2 : ℝ) ≤ R := by have := (abs_le.mp hR).1; linarith
-  have hcomb : (epsU P c n ^ 2 / (v - |airyZero n|) ^ 2) ≤
-      ∏ k ∈ Finset.Icc 2 (2 * N), (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2) := by
-    have hfac : ∀ k ∈ Finset.Icc 2 (2 * N), 1 ≤ 1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2 :=
+  have hcomb : (ev n ^ 2 / (v - |airyZero n|) ^ 2) ≤
+      ∏ k ∈ Finset.Icc 2 (2 * N), (1 + ev k ^ 2 / (-v - airyZero k) ^ 2) := by
+    have hfac : ∀ k ∈ Finset.Icc 2 (2 * N), 1 ≤ 1 + ev k ^ 2 / (-v - airyZero k) ^ 2 :=
       fun k _ => by
-        have : 0 ≤ epsU P c k ^ 2 / (-v - airyZero k) ^ 2 := by positivity
+        have : 0 ≤ ev k ^ 2 / (-v - airyZero k) ^ 2 := by positivity
         linarith
     have h1 := single_le_prod_of_one_le hfac (n := n) (Finset.mem_Icc.2 ⟨hn, by omega⟩)
-    have e : (-v - airyZero n) ^ 2 = (v - |airyZero n|) ^ 2 := by
+    have e' : (-v - airyZero n) ^ 2 = (v - |airyZero n|) ^ 2 := by
       rw [abs_of_neg (airyZero_neg n)]; ring
-    rw [e] at h1
-    have : 0 ≤ epsU P c n ^ 2 / (v - |airyZero n|) ^ 2 := by positivity
+    rw [e'] at h1
+    have : 0 ≤ ev n ^ 2 / (v - |airyZero n|) ^ 2 := by positivity
     linarith
-  set Pr := ∏ k ∈ Finset.Icc 2 (2 * N), (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2)
+  set Pr := ∏ k ∈ Finset.Icc 2 (2 * N), (1 + ev k ^ 2 / (-v - airyZero k) ^ 2)
   have hA : 0 ≤ airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) := by positivity
   have hPr0 : 0 ≤ Pr := Finset.prod_nonneg fun k _ => by positivity
-  have hTge : 1 / 2 * (epsU P c n ^ 2 / (v - |airyZero n|) ^ 2) ≤ Pr * (1 + R) := by
+  have hTge : 1 / 2 * (ev n ^ 2 / (v - |airyZero n|) ^ 2) ≤ Pr * (1 + R) := by
     have h1 : 1 / 2 * Pr ≤ Pr * (1 + R) := by nlinarith
-    have h2 : 1 / 2 * (epsU P c n ^ 2 / (v - |airyZero n|) ^ 2) ≤ 1 / 2 * Pr := by linarith
+    have h2 : 1 / 2 * (ev n ^ 2 / (v - |airyZero n|) ^ 2) ≤ 1 / 2 * Pr := by linarith
     linarith
   calc 1 / 2 * (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
-        (epsU P c n ^ 2 / (v - |airyZero n|) ^ 2))
+        (ev n ^ 2 / (v - |airyZero n|) ^ 2))
       = (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2)) *
-        (1 / 2 * (epsU P c n ^ 2 / (v - |airyZero n|) ^ 2)) := by ring
+        (1 / 2 * (ev n ^ 2 / (v - |airyZero n|) ^ 2)) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hTge hA
 
+/-- The Virasoro form of `low_pt_gen` (`Wtip`, `uSite`, `epsU`). -/
+theorem low_pt (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ Nsplit P.toCutoffParams c) {v : ℝ}
+    (hv : AiryCell n v) (hne : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {D : ℝ} (hD : 0 ≤ D)
+    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
+      |airyZero k - uSite P.toCutoffParams c k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hS : 4 * (5 * D * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
+      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * D ^ 2) ≤ 1 / 4)
+    (hpref : 0 ≤ v - |airyZero 1| - d) :
+    1 / 2 * (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
+      (epsU P c n ^ 2 / (v - |airyZero n|) ^ 2)) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re :=
+  low_pt_gen _ (UpperE8.wtip_tail_hyp P c) d hn hnN (fun k _ hk => by unfold uSite; exact if_pos hk)
+    (fun k hk => by unfold epsU; rw [if_neg]; omega) hv hne hD hdisp hS hpref
+
+/-- **`low_pt` over `D : UpperDatum`** (`WtipOf D`, `uSiteOf D`, `epsUOf D`). -/
+theorem low_ptOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
+    (hnN : n ≤ Nsplit P.toCutoffParams c) {v : ℝ}
+    (hv : AiryCell n v) (hne : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {Dl : ℝ} (hD : 0 ≤ Dl)
+    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
+      |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Dl * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hS : 4 * (5 * Dl * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
+      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * Dl ^ 2) ≤ 1 / 4)
+    (hpref : 0 ≤ v - |airyZero 1| - d) :
+    1 / 2 * (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
+      (UpperE8.epsUOf D P c n ^ 2 / (v - |airyZero n|) ^ 2)) ≤ (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re :=
+  low_pt_gen _ (UpperE8.wtip_tail_hypOf D P c) d hn hnN (fun k _ hk => by unfold UpperE8.uSiteOf; exact if_pos hk)
+    (fun k hk => by unfold UpperE8.epsUOf; rw [if_neg]; omega) hv hne hD hdisp hS hpref
 
 /-- `|a_{n+1}| ≤ 4 n^{2/3}` for `n ≥ 2`. -/
 lemma abs_zero_succ_le {n : ℕ} (hn : 2 ≤ n) : -airyZero (n + 1) ≤ 4 * ((n : ℝ) ^ (1 / 3 : ℝ)) ^ 2 := by
@@ -211,18 +243,20 @@ lemma cell_ne_zero {n : ℕ} (hn : 2 ≤ n) {v : ℝ} (hv : AiryCell n v) (hne :
     have h3 := hmono n (n + 1) (by omega) (by omega)
     linarith
 
-/-- The floor on the cell off the node. -/
-theorem low_floor_off (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ Nsplit P.toCutoffParams c)
+/-- **The floor off the node, sequence form** (`cts:Wtip-vac`, Lemma C13 (3) Region I): for window data `(u, ev)`
+with the tail hypothesis and the cut `N`, `η_n ≥ 0` with `c_L η_n n^{-1/3} ≤ ev_n`, and the cell lower bound
+`Ai(-v)² ≥ c_A n^{1/3}(v - |a_n|)²`: `c_A c_L² /16 · η_n²/n ≤ Re W(-v)` for `v` in the cell of `a_n`, `v ≠ |a_n|`. -/
+theorem low_floor_off_gen (N : ℕ) {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 u ev) (d : ℝ) {ηn : ℝ}
+    (hη0 : 0 ≤ ηn) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ N)
+    (hu0 : ∀ k : ℕ, 2 ≤ k → k ≤ N → u k = airyZero k) (he : ∀ k : ℕ, 2 * N < k → ev k = 0)
     {cA cL : ℝ} (hcA : 0 < cA) (hcL : 0 < cL)
     (hL1 : ∀ v : ℝ, AiryCell n v → cA * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2)
-    (hε : cL * eta P c n / (n : ℝ) ^ (1 / 3 : ℝ) ≤ epsU P c n)
+    (hε : cL * ηn / (n : ℝ) ^ (1 / 3 : ℝ) ≤ ev n)
     (hd : |d| ≤ (|airyZero 2| - |airyZero 1|) / 4) {D : ℝ} (hD : 0 ≤ D)
-    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
-      |airyZero k - uSite P.toCutoffParams c k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
-    (hS : 4 * (5 * D * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
-      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * D ^ 2) ≤ 1 / 4)
+    (hdisp : ∀ k : ℕ, N < k → |airyZero k - u k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hS : 4 * (5 * D * (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) + 40 * D ^ 2) ≤ 1 / 4)
     {v : ℝ} (hv : AiryCell n v) (hne : v ≠ |airyZero n|) :
-    cA * cL ^ 2 / 16 * (eta P c n ^ 2 / n) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re := by
+    cA * cL ^ 2 / 16 * (ηn ^ 2 / n) ≤ (airyWindowProd 1 (airyZero 1 - d) u ev ((-v : ℝ) : ℂ)).re := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   set r : ℝ := (n : ℝ) ^ (1 / 3 : ℝ) with hr
   have hr0 : 0 < r := Real.rpow_pos_of_pos hn0 _
@@ -263,7 +297,7 @@ theorem low_floor_off (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hn
     have h1 : 0 < v := by linarith
     nlinarith [mul_le_mul_of_nonneg_left hxd (by positivity : (0:ℝ) ≤ 8 * r ^ 2),
       mul_le_mul_of_nonneg_right hy_le hy0.le]
-  have hpt := low_pt P c d hn hnN hv (cell_ne_zero hn hv hne) hD hdisp hS hpref0
+  have hpt := low_pt_gen N hH d hn hnN hu0 he hv (cell_ne_zero hn hv hne) hD hdisp hS hpref0
   have hδ : 0 < (v - |airyZero n|) ^ 2 := by
     have : v - |airyZero n| ≠ 0 := sub_ne_zero.2 hne
     positivity
@@ -271,36 +305,111 @@ theorem low_floor_off (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hn
   set A2 := airyAi (-v) ^ 2 with hA2
   set pf := (v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2 with hpf
   set δ2 := (v - |airyZero n|) ^ 2 with hδ2
-  have hη0 : 0 ≤ eta P c n := UpperE1.etaOfCoshm1_nonneg _
-  have hε0 : cL * eta P c n / r ≤ epsU P c n := hε
-  have hq0 : 0 ≤ cL * eta P c n / r := by positivity
-  have hε2 : (cL * eta P c n / r) ^ 2 ≤ epsU P c n ^ 2 := pow_le_pow_left₀ hq0 hε0 2
+  have hq0 : 0 ≤ cL * ηn / r := by positivity
+  have hε2 : (cL * ηn / r) ^ 2 ≤ ev n ^ 2 := pow_le_pow_left₀ hq0 hε 2
   have hpf0 : 0 ≤ pf := le_trans (by positivity) hpref
   have h1 : cA * r * δ2 * pf ≤ A2 * pf := mul_le_mul_of_nonneg_right hAi hpf0
   have h2 : 1 / (8 * r ^ 2) * (cA * r * δ2) ≤ pf * (cA * r * δ2) :=
     mul_le_mul_of_nonneg_right hpref (by positivity)
-  have key : cA * r * δ2 * (1 / (8 * r ^ 2)) * ((cL * eta P c n / r) ^ 2 / δ2) ≤
-      A2 * pf * (epsU P c n ^ 2 / δ2) := by
+  have key : cA * r * δ2 * (1 / (8 * r ^ 2)) * ((cL * ηn / r) ^ 2 / δ2) ≤
+      A2 * pf * (ev n ^ 2 / δ2) := by
     have h3 : cA * r * δ2 * (1 / (8 * r ^ 2)) ≤ A2 * pf := by nlinarith
-    have h4 : (cL * eta P c n / r) ^ 2 / δ2 ≤ epsU P c n ^ 2 / δ2 := div_le_div_of_nonneg_right hε2 hδ.le
-    have h5 : 0 ≤ (cL * eta P c n / r) ^ 2 / δ2 := by positivity
+    have h4 : (cL * ηn / r) ^ 2 / δ2 ≤ ev n ^ 2 / δ2 := div_le_div_of_nonneg_right hε2 hδ.le
+    have h5 : 0 ≤ (cL * ηn / r) ^ 2 / δ2 := by positivity
     have h6 : 0 ≤ cA * r * δ2 * (1 / (8 * r ^ 2)) := by positivity
     exact mul_le_mul h3 h4 h5 (le_trans h6 h3)
-  have e : cA * r * δ2 * (1 / (8 * r ^ 2)) * ((cL * eta P c n / r) ^ 2 / δ2) =
-      (cA * cL ^ 2 / 16 * (eta P c n ^ 2 / n)) * 2 := by
+  have eqK : cA * r * δ2 * (1 / (8 * r ^ 2)) * ((cL * ηn / r) ^ 2 / δ2) =
+      (cA * cL ^ 2 / 16 * (ηn ^ 2 / n)) * 2 := by
     rw [← hr3]; field_simp; ring
-  rw [e] at key
+  rw [eqK] at key
   linarith
 
+/-- The Virasoro form of `low_floor_off_gen` (`eta`, `epsU`, `Wtip`, `uSite`). -/
+theorem low_floor_off (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ Nsplit P.toCutoffParams c)
+    {cA cL : ℝ} (hcA : 0 < cA) (hcL : 0 < cL)
+    (hL1 : ∀ v : ℝ, AiryCell n v → cA * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2)
+    (hε : cL * eta P c n / (n : ℝ) ^ (1 / 3 : ℝ) ≤ epsU P c n)
+    (hd : |d| ≤ (|airyZero 2| - |airyZero 1|) / 4) {D : ℝ} (hD : 0 ≤ D)
+    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
+      |airyZero k - uSite P.toCutoffParams c k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hS : 4 * (5 * D * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
+      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * D ^ 2) ≤ 1 / 4)
+    {v : ℝ} (hv : AiryCell n v) (hne : v ≠ |airyZero n|) :
+    cA * cL ^ 2 / 16 * (eta P c n ^ 2 / n) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re :=
+  low_floor_off_gen _ (UpperE8.wtip_tail_hyp P c) d (ηn := eta P c n) (UpperE1.etaOfCoshm1_nonneg _) hn hnN
+    (fun k _ hk => by unfold uSite; exact if_pos hk) (fun k hk => by unfold epsU; rw [if_neg]; omega)
+    hcA hcL hL1 hε hd hD hdisp hS hv hne
 
-/-- `v ↦ Re W_D^tip(-v)` is continuous. -/
-lemma wtip_re_continuous (P : UpperParams) (c d : ℝ) : Continuous fun v : ℝ => (Wtip P c d ((-v : ℝ) : ℂ)).re := by
-  have hW : Differentiable ℂ (Wtip P c d) :=
-    FormalResearch.ModularBootstrap.Upper.Window.airyWindowProd_differentiable 1 le_rfl (airyZero 1 - d) _ _
-      (UpperE8.wtip_tail_hyp P c)
+/-- **The floor off the node over `D : UpperDatum`** (`etaOf`, `epsUOf`, `WtipOf`). -/
+theorem low_floor_offOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
+    (hnN : n ≤ Nsplit P.toCutoffParams c)
+    {cA cL : ℝ} (hcA : 0 < cA) (hcL : 0 < cL)
+    (hL1 : ∀ v : ℝ, AiryCell n v → cA * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2)
+    (hε : cL * etaOf D P c n / (n : ℝ) ^ (1 / 3 : ℝ) ≤ UpperE8.epsUOf D P c n)
+    (hd : |d| ≤ (|airyZero 2| - |airyZero 1|) / 4) {Dl : ℝ} (hD : 0 ≤ Dl)
+    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
+      |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Dl * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hS : 4 * (5 * Dl * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
+      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * Dl ^ 2) ≤ 1 / 4)
+    {v : ℝ} (hv : AiryCell n v) (hne : v ≠ |airyZero n|) :
+    cA * cL ^ 2 / 16 * (etaOf D P c n ^ 2 / n) ≤ (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re :=
+  low_floor_off_gen _ (UpperE8.wtip_tail_hypOf D P c) d (ηn := etaOf D P c n) (UpperE1.etaOfCoshm1_nonneg _) hn hnN
+    (fun k _ hk => by unfold UpperE8.uSiteOf; exact if_pos hk)
+    (fun k hk => by unfold UpperE8.epsUOf; rw [if_neg]; omega)
+    hcA hcL hL1 hε hd hD hdisp hS hv hne
+
+/-- **Continuity of `v ↦ Re W(-v)`**, sequence form (`airyWindowProd` is holomorphic under the tail hypothesis). -/
+lemma wtip_re_continuous_gen {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 u ev) (d : ℝ) :
+    Continuous fun v : ℝ => (airyWindowProd 1 (airyZero 1 - d) u ev ((-v : ℝ) : ℂ)).re := by
+  have hW : Differentiable ℂ (airyWindowProd 1 (airyZero 1 - d) u ev) :=
+    FormalResearch.ModularBootstrap.Upper.Window.airyWindowProd_differentiable 1 le_rfl (airyZero 1 - d) _ _ hH
   exact Complex.continuous_re.comp (hW.continuous.comp (Complex.continuous_ofReal.comp continuous_neg))
 
-/-- **The floor on the whole cell** (the node `v = |a_n|` by continuity). -/
+/-- `v ↦ Re W_D^tip(-v)` is continuous (the Virasoro instance of `wtip_re_continuous_gen`). -/
+lemma wtip_re_continuous (P : UpperParams) (c d : ℝ) : Continuous fun v : ℝ => (Wtip P c d ((-v : ℝ) : ℂ)).re :=
+  wtip_re_continuous_gen (UpperE8.wtip_tail_hyp P c) d
+
+/-- `v ↦ Re W_D^tip(-v)` over `D : UpperDatum` is continuous. -/
+lemma wtip_re_continuousOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) :
+    Continuous fun v : ℝ => (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re :=
+  wtip_re_continuous_gen (UpperE8.wtip_tail_hypOf D P c) d
+
+/-- **The floor on the whole cell, sequence form** (the node `v = |a_n|` by continuity). -/
+theorem low_floor_gen (N : ℕ) {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 u ev) (d : ℝ) {ηn : ℝ}
+    (hη0 : 0 ≤ ηn) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ N)
+    (hu0 : ∀ k : ℕ, 2 ≤ k → k ≤ N → u k = airyZero k) (he : ∀ k : ℕ, 2 * N < k → ev k = 0)
+    {cA cL : ℝ} (hcA : 0 < cA) (hcL : 0 < cL)
+    (hL1 : ∀ v : ℝ, AiryCell n v → cA * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2)
+    (hε : cL * ηn / (n : ℝ) ^ (1 / 3 : ℝ) ≤ ev n)
+    (hd : |d| ≤ (|airyZero 2| - |airyZero 1|) / 4) {D : ℝ} (hD : 0 ≤ D)
+    (hdisp : ∀ k : ℕ, N < k → |airyZero k - u k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hS : 4 * (5 * D * (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) + 40 * D ^ 2) ≤ 1 / 4)
+    {v : ℝ} (hv : AiryCell n v) :
+    cA * cL ^ 2 / 16 * (ηn ^ 2 / n) ≤ (airyWindowProd 1 (airyZero 1 - d) u ev ((-v : ℝ) : ℂ)).re := by
+  by_cases hne : v = |airyZero n|
+  · subst hne
+    set z := |airyZero n| with hz
+    have hzn : z = -airyZero n := abs_of_neg (airyZero_neg n)
+    have hzz : z < |airyZero (n + 1)| := by
+      rw [hz, abs_of_neg (airyZero_neg n), abs_of_neg (airyZero_neg (n + 1))]
+      have := airyZero_strictAnti (n := n) (by omega); linarith
+    set g := (|airyZero (n + 1)| - z) / 2 with hg
+    have hg0 : 0 < g := by rw [hg]; linarith
+    have hev : ∀ᶠ w in nhdsWithin z (Ioi z), cA * cL ^ 2 / 16 * (ηn ^ 2 / n) ≤
+        (airyWindowProd 1 (airyZero 1 - d) u ev ((-w : ℝ) : ℂ)).re := by
+      filter_upwards [Ioo_mem_nhdsGT (show z < z + g by linarith)] with w hw
+      refine low_floor_off_gen N hH d hη0 hn hnN hu0 he hcA hcL hL1 hε hd hD hdisp hS ?_ hw.1.ne'
+      refine ⟨?_, ?_⟩
+      · have h1 : |airyZero (n - 1)| ≤ z := by
+          rw [hz, abs_of_neg (airyZero_neg n), abs_of_neg (airyZero_neg (n - 1))]
+          have := airyZero_anti (m := n - 1) (n := n) (by omega) (by omega); linarith
+        linarith [hw.1]
+      · show w ≤ (|airyZero n| + |airyZero (n + 1)|) / 2
+        have := hw.2; rw [hg] at this; rw [← hz]; linarith
+    exact ge_of_tendsto ((wtip_re_continuous_gen hH d).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hev
+  · exact low_floor_off_gen N hH d hη0 hn hnN hu0 he hcA hcL hL1 hε hd hD hdisp hS hv hne
+
+/-- The Virasoro form of `low_floor_gen` (`eta`, `epsU`, `Wtip`, `uSite`). -/
 theorem low_floor (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ Nsplit P.toCutoffParams c)
     {cA cL : ℝ} (hcA : 0 < cA) (hcL : 0 < cL)
     (hL1 : ∀ v : ℝ, AiryCell n v → cA * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2)
@@ -311,29 +420,32 @@ theorem low_floor (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : 
     (hS : 4 * (5 * D * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
       (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * D ^ 2) ≤ 1 / 4)
     {v : ℝ} (hv : AiryCell n v) :
-    cA * cL ^ 2 / 16 * (eta P c n ^ 2 / n) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re := by
-  by_cases hne : v = |airyZero n|
-  · subst hne
-    set z := |airyZero n| with hz
-    have hzn : z = -airyZero n := abs_of_neg (airyZero_neg n)
-    have hzz : z < |airyZero (n + 1)| := by
-      rw [hz, abs_of_neg (airyZero_neg n), abs_of_neg (airyZero_neg (n + 1))]
-      have := airyZero_strictAnti (n := n) (by omega); linarith
-    set g := (|airyZero (n + 1)| - z) / 2 with hg
-    have hg0 : 0 < g := by rw [hg]; linarith
-    have hev : ∀ᶠ w in nhdsWithin z (Ioi z), cA * cL ^ 2 / 16 * (eta P c n ^ 2 / n) ≤
-        (Wtip P c d ((-w : ℝ) : ℂ)).re := by
-      filter_upwards [Ioo_mem_nhdsGT (show z < z + g by linarith)] with w hw
-      refine low_floor_off P c d hn hnN hcA hcL hL1 hε hd hD hdisp hS ?_ hw.1.ne'
-      refine ⟨?_, ?_⟩
-      · have h1 : |airyZero (n - 1)| ≤ z := by
-          rw [hz, abs_of_neg (airyZero_neg n), abs_of_neg (airyZero_neg (n - 1))]
-          have := airyZero_anti (m := n - 1) (n := n) (by omega) (by omega); linarith
-        linarith [hw.1]
-      · show w ≤ (|airyZero n| + |airyZero (n + 1)|) / 2
-        have := hw.2; rw [hg] at this; rw [← hz]; linarith
-    exact ge_of_tendsto ((wtip_re_continuous P c d).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hev
-  · exact low_floor_off P c d hn hnN hcA hcL hL1 hε hd hD hdisp hS hv hne
+    cA * cL ^ 2 / 16 * (eta P c n ^ 2 / n) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re :=
+  low_floor_gen _ (UpperE8.wtip_tail_hyp P c) d (ηn := eta P c n) (UpperE1.etaOfCoshm1_nonneg _) hn hnN
+    (fun k _ hk => by unfold uSite; exact if_pos hk) (fun k hk => by unfold epsU; rw [if_neg]; omega)
+    hcA hcL hL1 hε hd hD hdisp hS hv
+
+/-- **The floor on the whole cell over `D : UpperDatum`** (`etaOf`, `epsUOf`, `WtipOf`). -/
+theorem low_floorOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
+    (hnN : n ≤ Nsplit P.toCutoffParams c)
+    {cA cL : ℝ} (hcA : 0 < cA) (hcL : 0 < cL)
+    (hL1 : ∀ v : ℝ, AiryCell n v → cA * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2)
+    (hε : cL * etaOf D P c n / (n : ℝ) ^ (1 / 3 : ℝ) ≤ UpperE8.epsUOf D P c n)
+    (hd : |d| ≤ (|airyZero 2| - |airyZero 1|) / 4) {Dl : ℝ} (hD : 0 ≤ Dl)
+    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
+      |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Dl * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hS : 4 * (5 * Dl * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
+      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * Dl ^ 2) ≤ 1 / 4)
+    {v : ℝ} (hv : AiryCell n v) :
+    cA * cL ^ 2 / 16 * (etaOf D P c n ^ 2 / n) ≤ (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re :=
+  low_floor_gen _ (UpperE8.wtip_tail_hypOf D P c) d (ηn := etaOf D P c n) (UpperE1.etaOfCoshm1_nonneg _) hn hnN
+    (fun k _ hk => by unfold UpperE8.uSiteOf; exact if_pos hk)
+    (fun k hk => by unfold UpperE8.epsUOf; rw [if_neg]; omega)
+    hcA hcL hL1 hε hd hD hdisp hS hv
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low.low_floorOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms low_floorOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low.low_floor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

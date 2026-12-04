@@ -172,7 +172,7 @@ theorem window_comb_normalization (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (h
         deriv (fun y => langerK x y) xiStar))) * (kappaComb * deriv langerTau x / lam c) := by
   have h := windowCardyDensityOf_mul_pref virasoroUpperDatum hc hx (Fexact P c x)
   rw [windowCardyDensityOf_virasoro, tipThermalOf_virasoro] at h
-  simpa only [PrefA4, Ggeo, UpperE10.tipThermalReal, div_pow] using h
+  simpa only [PrefA4, prefOf, Ggeo, UpperE10.tipThermalReal, div_pow] using h
 
 /-- **Exact closed-form slit identity for `windowCardyDensityOf D · combAmpOf D`** on `x > ξ_*`
 (`cts:upper-vac`, `ctu:moduli`, `ctu:upper-transfer`): the right-hand side is completely

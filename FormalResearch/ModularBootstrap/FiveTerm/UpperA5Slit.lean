@@ -83,20 +83,21 @@ theorem band_finite_part_at_split {s : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) :
       (fun y hy => hasDerivAt_bandTipPrimitive (hpos y (by rwa [uIcc_of_le hs₁.le] at hy))) ht]
     norm_num [bandTipPrimitive]
 
-/-- The functional appearing in C14 is itself within the error budget after
-multiplication by `c'^{-1/3}/c_*`. -/
-theorem c14_combB_small {K c : ℝ} (hc : 0 < c)
-    (hδ₀ : 0 < K * c ^ (-1 : ℝ) * Real.log c) (hδ₁ : K * c ^ (-1 : ℝ) * Real.log c < 1) :
+/-- General-weight size of the detuned band functional (`cts:upper-vac`, `cts:Jpf-lim`,
+`ctu:upper-transfer`): for any outer datum `hG : OuterDatum W K g1 G`, the functional
+`(c'^{-1/3}/c_*) 𝖡[F_δ]` is within the `O(c'^{-4/3} log c')` error budget. -/
+theorem c14_combB_smallOf {W : ℝ → ℝ} {K : ℝ → ℂ} {g1 : ℝ} {G : ℂ → ℂ}
+    (hG : OuterDatum W K g1 G) {Kc c : ℝ} (hc : 0 < c)
+    (hδ₀ : 0 < Kc * c ^ (-1 : ℝ) * Real.log c) (hδ₁ : Kc * c ^ (-1 : ℝ) * Real.log c < 1) :
     |(c ^ (-(1 / 3) : ℝ) / cStar) *
-      combB Wslit Kedge (fDelta Gout (K * c ^ (-1 : ℝ) * Real.log c))| ≤
-      ((alphaTip / 2 + 25 * alphaC) * K / cStar) * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by
-  let δ := K * c ^ (-1 : ℝ) * Real.log c
+      combB W K (fDelta G (Kc * c ^ (-1 : ℝ) * Real.log c))| ≤
+      ((alphaTip / 2 + 25 * alphaC) * Kc / cStar) * (c ^ (-(4 / 3) : ℝ) * Real.log c) := by
+  let δ := Kc * c ^ (-1 : ℝ) * Real.log c
   have hδ₀' : 0 < δ := hδ₀
   have hδ₁' : δ < 1 := hδ₁
-  let B := combB Wslit Kedge (fDelta Gout δ)
-  have houter : OuterDatum Wslit Kedge g1Vir Gout := g1Out_eq_g1Vir ▸ gout_outerDatum_g1Out
+  let B := combB W K (fDelta G δ)
   have hdet : |B + alphaTip / 2 * δ| ≤ 25 * alphaC * δ ^ 2 :=
-    combB_fDelta_bounds houter hδ₀' hδ₁'
+    combB_fDelta_bounds hG hδ₀' hδ₁'
   have h₁ : |B| ≤ 25 * alphaC * δ ^ 2 + alphaTip / 2 * δ := by
     calc |B| = |(B + alphaTip / 2 * δ) - alphaTip / 2 * δ| := by ring_nf
       _ ≤ |B + alphaTip / 2 * δ| + |alphaTip / 2 * δ| := abs_sub ..
@@ -114,6 +115,15 @@ theorem c14_combB_small {K c : ℝ} (hc : 0 < c)
   dsimp only [δ]
   rw [show (-(4 / 3) : ℝ) = -(1 / 3) + (-1) by norm_num, Real.rpow_add hc]
   ring
+
+/-- The functional appearing in C14 is itself within the error budget after
+multiplication by `c'^{-1/3}/c_*`. -/
+theorem c14_combB_small {K c : ℝ} (hc : 0 < c)
+    (hδ₀ : 0 < K * c ^ (-1 : ℝ) * Real.log c) (hδ₁ : K * c ^ (-1 : ℝ) * Real.log c < 1) :
+    |(c ^ (-(1 / 3) : ℝ) / cStar) *
+      combB Wslit Kedge (fDelta Gout (K * c ^ (-1 : ℝ) * Real.log c))| ≤
+      ((alphaTip / 2 + 25 * alphaC) * K / cStar) * (c ^ (-(4 / 3) : ℝ) * Real.log c) :=
+  c14_combB_smallOf (g1Out_eq_g1Vir ▸ gout_outerDatum_g1Out) hc hδ₀ hδ₁
 
 /-- The tip factor in the slit coordinate. -/
 noncomputable def slitTipFactor (c y : ℝ) : ℝ :=
@@ -187,6 +197,10 @@ theorem c14_slit_band_mean {c s : ℝ} (hc : 0 < c) (hs₀ : 0 < s) (hs₁ : s <
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Slit.band_finite_part_at_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms band_finite_part_at_split
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Slit.c14_combB_smallOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms c14_combB_smallOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5Slit.c14_combB_small' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -291,7 +291,7 @@ theorem window_comb_side_core (P : UpperParams)
   have hE : ∀ x ∈ Icc lo hi, uProf P c d x * Real.exp (c * Lfun x) = PrefA4 P.toCutoffParams c x * W x *
       Real.exp (Esm x + Xi x) := fun x hx => by
     rw [hid x hx, Real.exp_add]
-    unfold PrefA4
+    unfold PrefA4 prefOf
     simp only [hWdef]
     ring
   have hfr := window_physical_comb_freeze P (c := c) (d := d) (lo := lo) (hi := hi) (x₀ := xiStar)
