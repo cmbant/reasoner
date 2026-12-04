@@ -5,12 +5,20 @@ public import FormalResearch.ModularBootstrap.FiveTerm.LowerRoscMass
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasBandBridge
 
 /-!
-# Weighted Slit-Phase Cancellation (`LowerCombinedWindowExtra`)
+# General-Weight and Virasoro Weighted Slit-Phase Cancellation (`LowerCombinedWindowExtra`)
 
 Proves the weighted slit-phase cancellation needed on the `R`-dependent side of
-`cts:combined-residual`:
-* `virasoro_slit_phase_weighted_bound`: `|X_w(R) + Y_win^w(R)| ≤ C c^{-4/3}` for
-  `R ∈ [virasoroC1^2 c^{2/3}, 4 virasoroC1^2 c^{2/3}]`.
+`cts:combined-residual` at general fixed weight `(prob, Q)` and re-derives the spinless Virasoro
+declarations in place:
+
+* `uhat_continuousOn_band_gen` / `uhat_continuousOn_band` and
+  `uhat_sub_id_le_half_gen` / `virasoroUhat_sub_id_le_half`: continuity and uniform
+  `|uhat c ut - ut| ≤ 1 / 2` on the outer band;
+* `continuousOn_lowerSc_Ioi_delta0_gen` / `continuousOn_lowerSc_Ioi_delta0`: continuity of
+  `t ↦ lowerSc Gout c (√(3 t / c))` on `(Δ_c(0), ∞)` for any `BoasPhaseData Gout`;
+* `fixedWeight_slit_phase_weighted_bound` / `fixedWeight_slit_phase_weighted_bound_of_lemmaQ`:
+  `|X_w(R) + Y_win^w(R)| ≤ C c^{-4/3}` for `R ∈ [c1² c^{2/3}, 4 c1² c^{2/3}]`;
+* `virasoro_slit_phase_weighted_bound`: Virasoro specialization (original name and statement).
 -/
 
 @[expose] public section
@@ -142,54 +150,56 @@ lemma deltaChart_deriv_continuousOn {c a b : ℝ} (hc0 : 0 < c)
       (hd_at.comp_of_eq (h_of_mul.continuousAt (x := ut)) rfl))).continuousWithinAt
   exact hG.congr fun ut hut => (virasoroDeltaChart_hasDerivAt hc0 (hA2 ut hut)).deriv
 
-lemma uhat_continuousOn_band {c : ℝ} (hc_10000 : 10000 ≤ c)
-    (hc_min : 16 ≤ lowerRmin virasoroC1 c) :
-    ContinuousOn (virasoroUhat c) (Icc (-(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) := by
+lemma uhat_continuousOn_band_gen {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (cd : BoasChartData c0 γ0 c1 phi uhat) {c : ℝ} (hc_10000 : 10000 ≤ c)
+    (hc_min : 16 ≤ lowerRmin c1 c) :
+    ContinuousOn (uhat c) (Icc (-(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) := by
   have hc0 : 0 < c := by linarith only [hc_10000]
-  unfold virasoroUhat fjUhat virasoroPsiChart
+  have huhat_fn : uhat c = fjUhat virasoroLam virasoroMu (fun c z => cd.psiEps (c ^ (-2 : ℝ)) z) c :=
+    funext (cd.huhat_eq c)
+  rw [huhat_fn]
+  unfold fjUhat
   have hε0 : 0 ≤ c ^ (-2 : ℝ) := Real.rpow_nonneg hc0.le (-2)
   have hε1 : c ^ (-2 : ℝ) ≤ 1 / 4 := by
     rw [Real.rpow_neg hc0.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
     calc (c ^ 2)⁻¹ ≤ (10000 ^ 2 : ℝ)⁻¹ := inv_anti₀ (by norm_num) (by nlinarith only [hc_10000])
       _ ≤ 1 / 4 := by norm_num
-  have hψc := (chartParams.hψ_spec (c ^ (-2 : ℝ)) hε0 hε1).1.continuousOn
-  have hc1_r0 : 5 * virasoroC1 ^ 2 * betaTip⁻¹ ≤ chartParams.r_ψ := by
-    have h1 : virasoroC1 ≤ √(chartParams.r_ψ * betaTip / 16) := (min_le_right _ _).trans (min_le_left _ _)
-    have hnn : 0 ≤ chartParams.r_ψ * betaTip / 16 := by
-      have := chartParams.hrψ_pos; have := betaTip_pos; positivity
-    have hsq : virasoroC1 ^ 2 ≤ chartParams.r_ψ * betaTip / 16 :=
-      (pow_le_pow_left₀ virasoroC1_pos.le h1 2).trans_eq (Real.sq_sqrt hnn)
-    have hβ := betaTip_pos
-    calc 5 * virasoroC1 ^ 2 * betaTip⁻¹ ≤ 5 * (chartParams.r_ψ * betaTip / 16) * betaTip⁻¹ := by gcongr
-      _ = 5 / 16 * chartParams.r_ψ := by field_simp [hβ.ne']
-      _ ≤ chartParams.r_ψ := by linarith only [chartParams.hrψ_pos]
+  have hψc := (cd.hψ_spec (c ^ (-2 : ℝ)) hε0 hε1).1.continuousOn
+  have hc1_r0 : 5 * c1 ^ 2 * betaTip⁻¹ ≤ cd.r_ψ := by
+    have h4 := cd.hc1_rψ; have hr := cd.hrψ_pos; linarith only [h4, hr]
   have hmaps : MapsTo (fun w : ℝ => ((virasoroMu c * w : ℝ) : ℂ))
-      (Icc (-(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) (ball 0 chartParams.ρ_ψ) := by
+      (Icc (-(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) (ball 0 cd.ρ_ψ) := by
     intro w hw
     rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_mul,
       abs_of_pos (by unfold virasoroMu; have := betaTip_pos; positivity)]
-    have hmu_le : virasoroMu c * |w| ≤ 5 * virasoroC1 ^ 2 * betaTip⁻¹ := by
+    have hmu_le : virasoroMu c * |w| ≤ 5 * c1 ^ 2 * betaTip⁻¹ := by
       unfold virasoroMu
-      have hwabs : |w| ≤ 5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := by
-        have h12 : (1 / 2 : ℝ) ≤ 5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := by
+      have hwabs : |w| ≤ 5 * c1 ^ 2 * c ^ (2 / 3 : ℝ) := by
+        have h12 : (1 / 2 : ℝ) ≤ 5 * c1 ^ 2 * c ^ (2 / 3 : ℝ) := by
           unfold lowerRmin at hc_min; linarith only [hc_min]
         exact abs_le.mpr ⟨hw.1, hw.2.trans h12⟩
       have hmu_nn : 0 ≤ betaTip⁻¹ * c ^ (-(2 / 3 : ℝ)) := by
         have := betaTip_pos; positivity
       calc betaTip⁻¹ * c ^ (-(2 / 3 : ℝ)) * |w|
-          ≤ betaTip⁻¹ * c ^ (-(2 / 3 : ℝ)) * (5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) := by gcongr
-        _ = 5 * virasoroC1 ^ 2 * betaTip⁻¹ * (c ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ)) := by ring
-        _ = 5 * virasoroC1 ^ 2 * betaTip⁻¹ := by rw [← Real.rpow_add hc0]; norm_num
-    exact hmu_le.trans_lt (lt_of_le_of_lt hc1_r0 chartParams.hrψ_lt)
+          ≤ betaTip⁻¹ * c ^ (-(2 / 3 : ℝ)) * (5 * c1 ^ 2 * c ^ (2 / 3 : ℝ)) := by gcongr
+        _ = 5 * c1 ^ 2 * betaTip⁻¹ * (c ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ)) := by ring
+        _ = 5 * c1 ^ 2 * betaTip⁻¹ := by rw [← Real.rpow_add hc0]; norm_num
+    exact hmu_le.trans_lt (lt_of_le_of_lt hc1_r0 cd.hrψ_lt)
   refine continuousOn_id.add (continuousOn_const.mul (Complex.continuous_re.comp_continuousOn
     (hψc.comp (Complex.continuous_ofReal.continuousOn.comp
       (continuous_const.mul continuous_id).continuousOn (mapsTo_univ _ _)) hmaps)))
 
-lemma virasoroUhat_sub_id_le_half {c ut : ℝ} (hc_10000 : 10000 ≤ c)
-    (hc_min : 16 ≤ lowerRmin virasoroC1 c)
-    (hc_strip : (2 * betaTip * chartParams.M_ψ + 2) ^ 3 + 1 ≤ c)
-    (hut : -(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut) (hut0 : ut ≤ 1 / 2) :
-    |virasoroUhat c ut - ut| ≤ 1 / 2 := by
+lemma uhat_continuousOn_band {c : ℝ} (hc_10000 : 10000 ≤ c)
+    (hc_min : 16 ≤ lowerRmin virasoroC1 c) :
+    ContinuousOn (virasoroUhat c) (Icc (-(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) :=
+  uhat_continuousOn_band_gen virasoroBoasChartData hc_10000 hc_min
+
+lemma uhat_sub_id_le_half_gen {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (cd : BoasChartData c0 γ0 c1 phi uhat) {c ut : ℝ} (hc_10000 : 10000 ≤ c)
+    (hc_min : 16 ≤ lowerRmin c1 c)
+    (hc_strip : (2 * betaTip * cd.M_ψ + 2) ^ 3 + 1 ≤ c)
+    (hut : -(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut) (hut0 : ut ≤ 1 / 2) :
+    |uhat c ut - ut| ≤ 1 / 2 := by
   have hc0 : 0 < c := by linarith only [hc_10000]
   have hβ := betaTip_pos
   have hε0 : 0 ≤ c ^ (-2 : ℝ) := Real.rpow_nonneg hc0.le (-2)
@@ -197,136 +207,68 @@ lemma virasoroUhat_sub_id_le_half {c ut : ℝ} (hc_10000 : 10000 ≤ c)
     rw [Real.rpow_neg hc0.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
     calc (c ^ 2)⁻¹ ≤ (10000 ^ 2 : ℝ)⁻¹ := inv_anti₀ (by norm_num) (by nlinarith only [hc_10000])
       _ ≤ 1 / 4 := by norm_num
-  have h1_r0 : virasoroC1 ≤ √(chartParams.r_ψ * betaTip / 16) := (min_le_right _ _).trans (min_le_left _ _)
-  have hnn_r0 : 0 ≤ chartParams.r_ψ * betaTip / 16 := by have := chartParams.hrψ_pos; positivity
-  have hsq_r0 : virasoroC1 ^ 2 ≤ chartParams.r_ψ * betaTip / 16 :=
-    (pow_le_pow_left₀ virasoroC1_pos.le h1_r0 2).trans_eq (Real.sq_sqrt hnn_r0)
-  have h516 : 5 * virasoroC1 ^ 2 * betaTip⁻¹ ≤ chartParams.r_ψ := by
-    calc 5 * virasoroC1 ^ 2 * betaTip⁻¹
-        ≤ 5 * (chartParams.r_ψ * betaTip / 16) * betaTip⁻¹ := by gcongr
-      _ = 5 / 16 * chartParams.r_ψ := by field_simp [hβ.ne']
-      _ ≤ chartParams.r_ψ := by linarith only [chartParams.hrψ_pos]
-  have h_mu_le : virasoroMu c * |ut| ≤ chartParams.r_ψ := by
+  have h516 : 5 * c1 ^ 2 * betaTip⁻¹ ≤ cd.r_ψ := by
+    have h4 := cd.hc1_rψ; have hr := cd.hrψ_pos; linarith only [h4, hr]
+  have h_mu_le : virasoroMu c * |ut| ≤ cd.r_ψ := by
     unfold virasoroMu
-    have hut_abs : |ut| ≤ 5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := by
-      have h12 : (1 / 2 : ℝ) ≤ 5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := by
+    have hut_abs : |ut| ≤ 5 * c1 ^ 2 * c ^ (2 / 3 : ℝ) := by
+      have h12 : (1 / 2 : ℝ) ≤ 5 * c1 ^ 2 * c ^ (2 / 3 : ℝ) := by
         unfold lowerRmin at hc_min; linarith only [hc_min]
       exact abs_le.mpr ⟨hut, hut0.trans h12⟩
     calc betaTip⁻¹ * c ^ (-(2 / 3 : ℝ)) * |ut|
-        ≤ betaTip⁻¹ * c ^ (-(2 / 3 : ℝ)) * (5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) := by gcongr
-      _ = 5 * virasoroC1 ^ 2 * betaTip⁻¹ * (c ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ)) := by ring
-      _ = 5 * virasoroC1 ^ 2 * betaTip⁻¹ := by rw [← Real.rpow_add hc0]; norm_num
-      _ ≤ chartParams.r_ψ := h516
-  have hψ_cb : ((virasoroMu c * ut : ℝ) : ℂ) ∈ closedBall (0 : ℂ) chartParams.r_ψ := by
+        ≤ betaTip⁻¹ * c ^ (-(2 / 3 : ℝ)) * (5 * c1 ^ 2 * c ^ (2 / 3 : ℝ)) := by gcongr
+      _ = 5 * c1 ^ 2 * betaTip⁻¹ * (c ^ (-(2 / 3 : ℝ)) * c ^ (2 / 3 : ℝ)) := by ring
+      _ = 5 * c1 ^ 2 * betaTip⁻¹ := by rw [← Real.rpow_add hc0]; norm_num
+      _ ≤ cd.r_ψ := h516
+  have hψ_cb : ((virasoroMu c * ut : ℝ) : ℂ) ∈ closedBall (0 : ℂ) cd.r_ψ := by
     rw [mem_closedBall_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_mul,
       abs_of_pos (by unfold virasoroMu; exact mul_pos (inv_pos.mpr hβ) (Real.rpow_pos_of_pos hc0 _))]
     exact h_mu_le
-  have hψ_bd := ((chartParams.hψ_spec (c ^ (-2 : ℝ)) hε0 hε1).2.2.1 _ hψ_cb).1
-  have hre_bd : |(virasoroPsiEps (c ^ (-2 : ℝ)) ((virasoroMu c * ut : ℝ) : ℂ)).re| ≤ chartParams.M_ψ :=
+  have hψ_bd := ((cd.hψ_spec (c ^ (-2 : ℝ)) hε0 hε1).2 _ hψ_cb).1
+  have hre_bd : |(cd.psiEps (c ^ (-2 : ℝ)) ((virasoroMu c * ut : ℝ) : ℂ)).re| ≤ cd.M_ψ :=
     (Complex.abs_re_le_norm _).trans hψ_bd
-  have hlam_bd : virasoroLam c * chartParams.M_ψ ≤ 1 / 2 := by
-    have hmψ := chartParams.hMψ_nn
+  have hlam_bd : virasoroLam c * cd.M_ψ ≤ 1 / 2 := by
+    have hmψ := cd.hMψ_nn
     have hc13_pos : 0 < c ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hc0 _
-    have hbase : ((2 * betaTip * chartParams.M_ψ + 2 : ℝ) ^ (3 : ℕ)) ≤ c := by linarith only [hc_strip]
+    have hbase : ((2 * betaTip * cd.M_ψ + 2 : ℝ) ^ (3 : ℕ)) ≤ c := by linarith only [hc_strip]
     have hpw := Real.rpow_le_rpow (by positivity) hbase (by norm_num : (0 : ℝ) ≤ 1 / 3)
     rw [← Real.rpow_natCast _ 3, ← Real.rpow_mul (by positivity)] at hpw
     norm_num at hpw
-    have hbm : 2 * betaTip * chartParams.M_ψ ≤ c ^ (1 / 3 : ℝ) := by linarith only [hpw]
+    have hbm : 2 * betaTip * cd.M_ψ ≤ c ^ (1 / 3 : ℝ) := by linarith only [hpw]
     unfold virasoroLam
     rw [Real.rpow_neg hc0.le, ← div_eq_mul_inv]
-    calc betaTip * (c ^ (1 / 3 : ℝ))⁻¹ * chartParams.M_ψ
-        = (2 * betaTip * chartParams.M_ψ) / (2 * c ^ (1 / 3 : ℝ)) := by ring
+    calc betaTip * (c ^ (1 / 3 : ℝ))⁻¹ * cd.M_ψ
+        = (2 * betaTip * cd.M_ψ) / (2 * c ^ (1 / 3 : ℝ)) := by ring
       _ ≤ c ^ (1 / 3 : ℝ) / (2 * c ^ (1 / 3 : ℝ)) := by gcongr
       _ = 1 / 2 := by field_simp [hc13_pos.ne']
   have hlam_nn : 0 ≤ virasoroLam c := by unfold virasoroLam; positivity
-  unfold virasoroUhat fjUhat virasoroPsiChart
-  rw [show ut + virasoroLam c * (virasoroPsiEps (c ^ (-2 : ℝ)) ((virasoroMu c * ut : ℝ) : ℂ)).re - ut =
-    virasoroLam c * (virasoroPsiEps (c ^ (-2 : ℝ)) ((virasoroMu c * ut : ℝ) : ℂ)).re by ring,
+  rw [cd.huhat_eq c ut]
+  unfold fjUhat
+  rw [show ut + virasoroLam c * (cd.psiEps (c ^ (-2 : ℝ)) ((virasoroMu c * ut : ℝ) : ℂ)).re - ut =
+    virasoroLam c * (cd.psiEps (c ^ (-2 : ℝ)) ((virasoroMu c * ut : ℝ) : ℂ)).re by ring,
     abs_mul, abs_of_nonneg hlam_nn]
   exact (mul_le_mul_of_nonneg_left hre_bd hlam_nn).trans hlam_bd
 
-private lemma lowerEc_K_ut_sin_eq {c ut : ℝ} (hc2 : 2 ≤ c)
-    (hut_lo : -(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut) (hut_neg : ut < 0) :
-    let x := √(3 * virasoroDeltaChart c ut / c)
-    (Complex.exp ((4 / 3 : ℂ) * (ut : ℂ) * airyUpSqrt (ut : ℂ) +
-      2 * airyUpSqrt (ut : ℂ) * ((virasoroUhat c ut : ℂ) - (ut : ℂ)))).im =
-      Real.sin (lowerThetaEps Gout (c ^ (-2 : ℝ)) (lowerY x) - 2 * π * c * cumulN x) := by
-  intro x
-  have hc0 : 0 < c := by linarith only [hc2]
-  have hv_pos : 0 < -ut := by linarith only [hut_neg]
-  have hsqrt : airyUpSqrt (ut : ℂ) = ((√(-ut) : ℝ) : ℂ) * I := by
-    simpa only [neg_neg] using airyUpSqrt_ofReal_neg hv_pos
-  rw [hsqrt]
-  set u : ℝ := virasoroUhat c ut
-  have hexp_eq : (4 / 3 : ℂ) * (ut : ℂ) * (((√(-ut) : ℝ) : ℂ) * I) +
-      2 * (((√(-ut) : ℝ) : ℂ) * I) * ((u : ℂ) - (ut : ℂ)) =
-      (((2 * √(-ut) * (u - ut) - 4 / 3 * (-ut) ^ (3 / 2 : ℝ) : ℝ) : ℂ) * I) := by
-    have hpow : -ut * √(-ut) = (-ut) ^ (3 / 2 : ℝ) := by
-      rw [Real.sqrt_eq_rpow]
-      calc -ut * (-ut) ^ (1 / 2 : ℝ) = (-ut) ^ (1 : ℝ) * (-ut) ^ (1 / 2 : ℝ) := by simp
-        _ = (-ut) ^ (1 + 1 / 2 : ℝ) := (Real.rpow_add hv_pos 1 (1 / 2)).symm
-        _ = (-ut) ^ (3 / 2 : ℝ) := by norm_num
-    have hpowC : ((ut : ℂ) * ((√(-ut) : ℝ) : ℂ)) = -(((-ut) ^ (3 / 2 : ℝ) : ℝ) : ℂ) := by
-      rw [← Complex.ofReal_mul, show ut * √(-ut) = -(-ut * √(-ut)) by ring, hpow, Complex.ofReal_neg]
-    calc (4 / 3 : ℂ) * (ut : ℂ) * (((√(-ut) : ℝ) : ℂ) * I) +
-          2 * (((√(-ut) : ℝ) : ℂ) * I) * ((u : ℂ) - (ut : ℂ))
-        = (4 / 3 : ℂ) * ((ut : ℂ) * ((√(-ut) : ℝ) : ℂ)) * I +
-            2 * ((√(-ut) : ℝ) : ℂ) * ((u : ℂ) - (ut : ℂ)) * I := by ring
-      _ = (-(4 / 3 : ℂ) * (((-ut) ^ (3 / 2 : ℝ) : ℝ) : ℂ) +
-            2 * ((√(-ut) : ℝ) : ℂ) * ((u : ℂ) - (ut : ℂ))) * I := by rw [hpowC]; ring
-      _ = (((2 * √(-ut) * (u - ut) - 4 / 3 * (-ut) ^ (3 / 2 : ℝ) : ℝ) : ℂ) * I) := by
-          push_cast; ring
-  have him : (Complex.exp (((2 * √(-ut) * (u - ut) - 4 / 3 * (-ut) ^ (3 / 2 : ℝ) : ℝ) : ℂ) * I)).im =
-      Real.sin (2 * √(-ut) * (u - ut) - 4 / 3 * (-ut) ^ (3 / 2 : ℝ)) := by
-    rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
-      Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
-    ring
-  rw [hexp_eq, him]
-  have hpm := virasoroUhat_phase_match hc2 hut_lo hut_neg
-  have hth_eq : 2 * √(-ut) * (u - ut) = lowerThetaEps Gout (c ^ (-2 : ℝ)) (lowerY x) := by
-    unfold lowerThetaEps lowerMt lowerY
-    exact hpm.2.2
-  have htau : tauPhase x = -ut / (betaTip * c ^ (2 / 3 : ℝ)) :=
-    (lowerLangerPhase_band hc0 hut_lo hut_neg).1
-  have hcum_eq : 4 / 3 * (-ut) ^ (3 / 2 : ℝ) = 2 * π * c * cumulN x := by
-    have hbeta : betaTip ^ (3 / 2 : ℝ) = 3 * KTip / 4 := by
-      unfold betaTip
-      rw [← Real.rpow_mul (by unfold KTip kTip; have := Real.pi_pos; positivity)]
-      norm_num
-    have htau_pow : tauPhase x ^ (3 / 2 : ℝ) = cumulN x / kTip := by
-      unfold tauPhase
-      have hc_nn : 0 ≤ cumulN x := by
-        have hlt := (lowerLangerPhase_band hc0 hut_lo hut_neg).2.2
-        have h1 := cumulN_strictMonoOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hlt.le) hlt
-        rw [cumulN_xiStar] at h1; exact h1.le
-      rw [← Real.rpow_mul (div_nonneg hc_nn kTip_pos.le)]
-      norm_num
-    have hut_eq : -ut = betaTip * c ^ (2 / 3 : ℝ) * tauPhase x := by
-      rw [htau]; have hβ := betaTip_pos.ne'; have hc23 := (Real.rpow_pos_of_pos hc0 (2 / 3 : ℝ)).ne'
-      field_simp [hβ, hc23]
-    have htau_nn : 0 ≤ tauPhase x := by
-      rw [htau]; exact div_nonneg hv_pos.le (mul_nonneg betaTip_pos.le (Real.rpow_nonneg hc0.le _))
-    rw [hut_eq, Real.mul_rpow (mul_nonneg betaTip_pos.le (Real.rpow_nonneg hc0.le _)) htau_nn,
-      Real.mul_rpow betaTip_pos.le (Real.rpow_nonneg hc0.le _),
-      ← Real.rpow_mul hc0.le, show (2 / 3 : ℝ) * (3 / 2 : ℝ) = 1 by norm_num, Real.rpow_one,
-      hbeta, htau_pow]
-    unfold KTip
-    have hk := kTip_pos.ne'
-    field_simp [hk]
-  rw [hth_eq, hcum_eq]
+lemma virasoroUhat_sub_id_le_half {c ut : ℝ} (hc_10000 : 10000 ≤ c)
+    (hc_min : 16 ≤ lowerRmin virasoroC1 c)
+    (hc_strip : (2 * betaTip * chartParams.M_ψ + 2) ^ 3 + 1 ≤ c)
+    (hut : -(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut) (hut0 : ut ≤ 1 / 2) :
+    |virasoroUhat c ut - ut| ≤ 1 / 2 :=
+  uhat_sub_id_le_half_gen virasoroBoasChartData hc_10000 hc_min hc_strip hut hut0
 
-lemma continuousOn_lowerSc_Ioi_delta0 {c : ℝ} (hc_10000 : 10000 ≤ c) :
+lemma continuousOn_lowerSc_Ioi_delta0_gen {Gout : ℂ → ℂ} (pd : BoasPhaseData Gout)
+    {c : ℝ} (hc_10000 : 10000 ≤ c) :
     ContinuousOn (fun t : ℝ => lowerSc Gout c (√(3 * t / c))) (Ioi (virasoroDeltaChart c 0)) := by
   have hc0 : 0 < c := by linarith only [hc_10000]
   have hΔ0_pos : 0 < virasoroDeltaChart c 0 := virasoroDeltaChart_pos hc0 (by rw [abs_zero]; positivity)
   have hΔ0_eq : virasoroDeltaChart c 0 = c * xiStar ^ 2 / 3 := by
     rw [virasoroDeltaChart_zero]; unfold xiBar; ring
   have h3eq : 3 * virasoroDeltaChart c 0 / c = xiStar ^ 2 := by rw [hΔ0_eq]; field_simp [hc0.ne']
-  obtain ⟨_, _, hWθ⟩ := lowerWeps_unwrappedTheta_deriv_bounds
+  obtain ⟨_, _, hWθ⟩ := lowerWeps_unwrappedThetaG_deriv_bounds pd
   obtain ⟨_, _, θ', _, hspec⟩ := hWθ hc_10000
   have hW_c : ContinuousOn (fun ζ => lowerWeps (c ^ (-2 : ℝ)) (lowerY (xOfZeta c ζ))) (Ioi 0) :=
     fun ζ hζ => (hspec hζ).1.continuousAt.continuousWithinAt
-  have hθ_c : ContinuousOn (fun ζ => unwrappedTheta (c ^ (-2 : ℝ)) (xOfZeta c ζ)) (Ioi 0) :=
+  have hθ_c : ContinuousOn (fun ζ => unwrappedThetaG pd.thetaT (c ^ (-2 : ℝ)) (xOfZeta c ζ)) (Ioi 0) :=
     fun ζ hζ => (hspec hζ).2.2.1.continuousAt.continuousWithinAt
   let ζOfT : ℝ → ℝ := fun t => c * cumulN (√(3 * t / c))
   have hζ_cont : ContinuousOn ζOfT (Ioi (virasoroDeltaChart c 0)) := by
@@ -350,7 +292,7 @@ lemma continuousOn_lowerSc_Ioi_delta0 {c : ℝ} (hc_10000 : 10000 ≤ c) :
     exact mul_pos hc0 hcum
   have h_eq : EqOn (fun t : ℝ => lowerSc Gout c (√(3 * t / c)))
       (fun t : ℝ => lowerWeps (c ^ (-2 : ℝ)) (lowerY (xOfZeta c (ζOfT t))) *
-        Real.sin (unwrappedTheta (c ^ (-2 : ℝ)) (xOfZeta c (ζOfT t)) - 2 * π * ζOfT t))
+        Real.sin (unwrappedThetaG pd.thetaT (c ^ (-2 : ℝ)) (xOfZeta c (ζOfT t)) - 2 * π * ζOfT t))
       (Ioi (virasoroDeltaChart c 0)) := fun t ht => by
     have hlt : virasoroDeltaChart c 0 < t := mem_Ioi.mp ht
     have hx_gt : xiStar < √(3 * t / c) := by
@@ -363,11 +305,15 @@ lemma continuousOn_lowerSc_Ioi_delta0 {c : ℝ} (hc_10000 : 10000 ≤ c) :
       apply cumulN_strictMonoOn.injOn (Set.mem_Ici.mpr hxζ_gt.le) (Set.mem_Ici.mpr hx_gt.le)
       exact mul_left_cancel₀ hc0.ne' hcumζ
     dsimp only; unfold lowerSc
-    rw [hx_eq, sin_lowerThetaEps_eq (Real.rpow_nonneg hc0.le (-2)) hx_gt]
+    rw [hx_eq, sin_lowerThetaEps_gen pd (Real.rpow_nonneg hc0.le (-2)) hx_gt]
     congr 2; dsimp [ζOfT]; ring
   refine ContinuousOn.congr ?_ h_eq
   exact (hW_c.comp hζ_cont hζ_maps).mul
     (Real.continuous_sin.comp_continuousOn ((hθ_c.comp hζ_cont hζ_maps).sub (continuousOn_const.mul hζ_cont)))
+
+lemma continuousOn_lowerSc_Ioi_delta0 {c : ℝ} (hc_10000 : 10000 ≤ c) :
+    ContinuousOn (fun t : ℝ => lowerSc Gout c (√(3 * t / c))) (Ioi (virasoroDeltaChart c 0)) :=
+  continuousOn_lowerSc_Ioi_delta0_gen virasoroBoasPhaseData hc_10000
 
 lemma lowerWR_bd_of_abs_le {R w : ℝ} (hR0 : 0 < R) (hw : |w| ≤ R) :
     0 ≤ lowerWR R w ∧ lowerWR R w ≤ 1 ∧ lowerWR R w ≤ 2 * (w / R) ^ 12 := by
@@ -386,49 +332,53 @@ lemma lowerWR_bd_of_abs_le {R w : ℝ} (hR0 : 0 < R) (hw : |w| ≤ R) :
     rw [this]; linarith only [sq_nonneg (1 - (w / R) ^ 12)]
   · nlinarith only [hp0]
 
-/-! ### 1. Weighted slit-phase cancellation `virasoro_slit_phase_weighted_bound` -/
+/-! ### 1. General-weight weighted slit-phase cancellation helpers -/
 
-private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
-    (hc_10000 : 10000 ≤ c) (hR : LowerRadiusRange virasoroC1 c R)
+private lemma weighted_tail_v_int_bd_gen (prob : FixedWeightProblem) (D : RoscDiscData prob)
+    {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (cd : BoasChartData c0 γ0 c1 phi uhat)
+    {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
+    (hc_10000 : 10000 ≤ c) (hc_D : D.c_disc ≤ c)
+    (hR : LowerRadiusRange c1 c R)
     (hR_AThr : 2 * (virasoroAThr + 1) ≤ R) (hR_AC : R ≤ virasoroAC c ^ 2)
     (hT_lo : virasoroDeltaChart c 0 ≤ T) (hT_R : T ≤ virasoroDeltaChart c (-R))
     (hT_hi : T ≤ virasoroDeltaChart c (-virasoroAThr))
-    (hwf : virasoroProblem.IsWeaklyFeasible (c / 12) T g)
-    (hmom_bd : virasoroBandB1 c R T g + virasoroBandB2 c R g ≤ K_M * c ^ (-(1 / 3 : ℝ)))
-    (hM_pos : 0 < virasoroProblem.cardyNorm (c / 12) g)
+    (hwf : prob.IsWeaklyFeasible (c / 12) T g)
+    (hmom_bd : bandB1W prob c R T g + bandB2W prob c R g ≤ K_M * c ^ (-(1 / 3 : ℝ)))
+    (hM_pos : 0 < prob.cardyNorm (c / 12) g)
     (hv1_4 : 4 ≤ v₁) (hR_v1 : v₁ ≤ R) (hRR' : R < R')
-    (hf_diff : DifferentiableOn ℂ (lowerF virasoroProblem virasoroPhi c g) (ball 0 R'))
-    (hL1_neg : ∫ v in (0 : ℝ)..R, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ ≤ 1)
-    (hψ_re_cont_A2 : ContinuousOn (fun ut : ℝ => (psiTilde virasoroProblem c g (ut : ℂ)).re)
-      (Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2)))
-    (hφR_deriv : ∀ u : ℝ, u ∈ Icc (-R) R → HasDerivAt (fun x : ℝ => (virasoroPhi c (x : ℂ)).re)
-      ((deriv (virasoroPhi c) (u : ℂ)).re) u)
-    (hφR_deriv_pos : ∀ u : ℝ, u ∈ Icc (-R) R → (1 / 2 : ℝ) ≤ (deriv (virasoroPhi c) (u : ℂ)).re)
-    (hφR_deriv_cont : ContinuousOn (fun u : ℝ => (deriv (virasoroPhi c) (u : ℂ)).re) (Icc (-R) R))
-    (hφR_strictMono : StrictMonoOn (fun u : ℝ => (virasoroPhi c (u : ℂ)).re) (Icc (-R) R))
-    (h_phiR_diff : ∀ u : ℝ, u ∈ Icc (-R) R → |(virasoroPhi c (u : ℂ)).re - u| ≤ 1 / 4)
-    (h_band_phiR : ∀ u : ℝ, u ∈ Icc (-R) R → -(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ (virasoroPhi c (u : ℂ)).re ∧
-      |(virasoroPhi c (u : ℂ)).re| ≤ virasoroAC c ^ 2)
-    (hF_re_eq : ∀ u : ℝ, u ∈ Icc (-R) R → (lowerF virasoroProblem virasoroPhi c g (u : ℂ)).re =
-      (psiTilde virasoroProblem c g ((virasoroPhi c (u : ℂ)).re : ℂ)).re *
-        (deriv (virasoroPhi c) (u : ℂ)).re) :
-    ∫ v in v₁..R, (v / R) * |(lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)).re| ≤
-      (virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) + 2 * K_M * c ^ (-(1 / 3 : ℝ)) := by
+    (hf_diff : DifferentiableOn ℂ (lowerF prob phi c g) (ball 0 R'))
+    (hL1_neg : ∫ v in (0 : ℝ)..R, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ ≤ 1)
+    (hψ_re_cont_A2 : ContinuousOn (fun ut : ℝ => (psiTilde prob c g (ut : ℂ)).re)
+      (Icc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2)))
+    (hφR_deriv : ∀ u : ℝ, u ∈ Icc (-R) R → HasDerivAt (fun x : ℝ => (phi c (x : ℂ)).re)
+      ((deriv (phi c) (u : ℂ)).re) u)
+    (hφR_deriv_pos : ∀ u : ℝ, u ∈ Icc (-R) R → (1 / 2 : ℝ) ≤ (deriv (phi c) (u : ℂ)).re)
+    (hφR_deriv_cont : ContinuousOn (fun u : ℝ => (deriv (phi c) (u : ℂ)).re) (Icc (-R) R))
+    (hφR_strictMono : StrictMonoOn (fun u : ℝ => (phi c (u : ℂ)).re) (Icc (-R) R))
+    (h_phiR_diff : ∀ u : ℝ, u ∈ Icc (-R) R → |(phi c (u : ℂ)).re - u| ≤ 1 / 4)
+    (h_band_phiR : ∀ u : ℝ, u ∈ Icc (-R) R → -(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ (phi c (u : ℂ)).re ∧
+      |(phi c (u : ℂ)).re| ≤ chartACAt D.b_disc c ^ 2)
+    (hF_re_eq : ∀ u : ℝ, u ∈ Icc (-R) R → (lowerF prob phi c g (u : ℂ)).re =
+      (psiTilde prob c g ((phi c (u : ℂ)).re : ℂ)).re *
+        (deriv (phi c) (u : ℂ)).re) :
+    ∫ v in v₁..R, (v / R) * |(lowerF prob phi c g ((-v : ℝ) : ℂ)).re| ≤
+      (virasoroAThr + 1) * c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) + 2 * K_M * c ^ (-(1 / 3 : ℝ)) := by
   have hc0 : 0 < c := by linarith only [hc_10000]
-  have hc1_pos := virasoroC1_pos
-  have ha_shift : virasoroProblem.totalShift ≤ c / 12 := by rw [virasoroProblem_totalShift]; linarith only [hc_10000]
+  have hc1_pos := cd.hc1_pos
+  have ha_shift : prob.totalShift ≤ c / 12 := D.totalShift_le hc_D
+  have hA2_le_v : chartACAt D.b_disc c ^ 2 ≤ virasoroAC c ^ 2 := D.AC_sq_le_virasoro c hc0.le
   have hΔ0_pos : 0 < virasoroDeltaChart c 0 := virasoroDeltaChart_pos hc0 (by rw [abs_zero]; positivity)
   have hR0 : 0 < R := by linarith only [hv1_4, hR_v1]
   have hv1_pos : 0 < v₁ := by linarith only [hv1_4]
-  have hrmin_pos : 0 < lowerRmin virasoroC1 c := by unfold lowerRmin; positivity
-  let φR : ℝ → ℝ := fun u => (virasoroPhi c (u : ℂ)).re
-  let φR' : ℝ → ℝ := fun u => (deriv (virasoroPhi c) (u : ℂ)).re
-  let F_re : ℝ → ℝ := fun u => (lowerF virasoroProblem virasoroPhi c g (u : ℂ)).re
+  have hrmin_pos : 0 < lowerRmin c1 c := by unfold lowerRmin; positivity
+  let φR : ℝ → ℝ := fun u => (phi c (u : ℂ)).re
+  let φR' : ℝ → ℝ := fun u => (deriv (phi c) (u : ℂ)).re
+  let F_re : ℝ → ℝ := fun u => (lowerF prob phi c g (u : ℂ)).re
   have hF_re_cont : ContinuousOn F_re (Icc (-R) R) :=
     Complex.continuous_re.comp_continuousOn (hf_diff.continuousOn.comp Complex.continuous_ofReal.continuousOn
       fun u hu => by rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]; exact (abs_le.mpr hu).trans_lt hRR')
   let v₂ : ℝ := virasoroAThr + 1
-  have hv2_ge : v₁ ≤ v₂ ∨ v₂ ≤ v₁ := le_total v₁ v₂
   have hv2_le_R : v₂ ≤ R := by linarith only [hR_AThr, virasoroAThr_pos]
   have h_F_cont_neg : ContinuousOn (fun v : ℝ => (v / R) * |F_re (-v)|) (Icc 0 R) := by
     have hF_neg : ContinuousOn (fun v : ℝ => F_re (-v)) (Icc 0 R) :=
@@ -436,7 +386,6 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
     exact ((continuous_id.div_const R).continuousOn).mul hF_neg.abs
   have hi_vR : IntervalIntegrable (fun v => (v / R) * |F_re (-v)|) volume v₁ R :=
     (h_F_cont_neg.mono (Icc_subset_Icc_left hv1_pos.le)).intervalIntegrable_of_Icc hR_v1
-  -- Split at `max v₁ v₂`
   let v_cut : ℝ := max v₁ v₂
   have hvcut_mem : v_cut ∈ uIcc v₁ R := by
     rw [uIcc_of_le hR_v1]; exact ⟨le_max_left _ _, max_le hR_v1 hv2_le_R⟩
@@ -445,22 +394,22 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
     (hi_vR.mono_set (uIcc_subset_uIcc_right hvcut_mem))
   have hv_cut_le_R : v_cut ≤ R := max_le hR_v1 hv2_le_R
   have h_left_part : ∫ v in v₁..v_cut, (v / R) * |F_re (-v)| ≤
-      (virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by
+      (virasoroAThr + 1) * c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by
     rcases le_total v₂ v₁ with hle | hlt
     · have hvcut_eq : v_cut = v₁ := max_eq_left hle
       rw [hvcut_eq, intervalIntegral.integral_same]
       have := virasoroAThr_pos; positivity
     · have hvcut_eq : v_cut = v₂ := max_eq_right hlt
       rw [hvcut_eq]
-      have hi_norm : IntervalIntegrable (fun v => (v₂ / R) * ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖)
+      have hi_norm : IntervalIntegrable (fun v => (v₂ / R) * ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖)
           volume v₁ v₂ :=
         ((continuous_norm.comp_continuousOn (hf_diff.continuousOn.comp
           (Complex.continuous_ofReal.continuousOn.comp continuous_neg.continuousOn (mapsTo_univ _ _))
           fun v hv => mem_ball_zero_iff.mpr (by
             dsimp only [Function.comp_def]; rw [Complex.ofReal_neg, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hv1_pos.le.trans hv.1)]
             exact (hv.2.trans hv2_le_R).trans_lt hRR'))).const_mul _).intervalIntegrable_of_Icc hlt
-      have h_L1_sub : ∫ v in v₁..v₂, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ ≤ 1 := by
-        have hi_full : IntervalIntegrable (fun v => ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖) volume 0 R :=
+      have h_L1_sub : ∫ v in v₁..v₂, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ ≤ 1 := by
+        have hi_full : IntervalIntegrable (fun v => ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖) volume 0 R :=
           (continuous_norm.comp_continuousOn (hf_diff.continuousOn.comp
             (Complex.continuous_ofReal.continuousOn.comp continuous_neg.continuousOn (mapsTo_univ _ _))
             fun v hv => mem_ball_zero_iff.mpr (by
@@ -472,34 +421,33 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
         have hsp2 := intervalIntegral.integral_add_adjacent_intervals
           ((hi_full.mono_set (uIcc_subset_uIcc_right hv1m)).mono_set (uIcc_subset_uIcc_left hv2m))
           ((hi_full.mono_set (uIcc_subset_uIcc_right hv1m)).mono_set (uIcc_subset_uIcc_right hv2m))
-        have hnn1 : 0 ≤ ∫ v in (0 : ℝ)..v₁, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ :=
+        have hnn1 : 0 ≤ ∫ v in (0 : ℝ)..v₁, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ :=
           intervalIntegral.integral_nonneg hv1_pos.le fun _ _ => norm_nonneg _
-        have hnn2 : 0 ≤ ∫ v in v₂..R, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ :=
+        have hnn2 : 0 ≤ ∫ v in v₂..R, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ :=
           intervalIntegral.integral_nonneg hv2_le_R fun _ _ => norm_nonneg _
         linarith only [hsp1, hsp2, hnn1, hnn2, hL1_neg]
       have hv2_nn : 0 ≤ v₂ := by dsimp [v₂]; have := virasoroAThr_pos; positivity
-      have hv2R_le : v₂ / R ≤ (virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by
-        have h1 : R⁻¹ ≤ (virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))⁻¹ :=
+      have hv2R_le : v₂ / R ≤ (virasoroAThr + 1) * c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by
+        have h1 : R⁻¹ ≤ (c1 ^ 2 * c ^ (2 / 3 : ℝ))⁻¹ :=
           inv_anti₀ hrmin_pos hR.1
-        have h2 : (virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))⁻¹ = virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by
+        have h2 : (c1 ^ 2 * c ^ (2 / 3 : ℝ))⁻¹ = c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by
           rw [mul_inv, Real.rpow_neg hc1_pos.le, Real.rpow_neg hc0.le,
             show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
         calc v₂ / R = v₂ * R⁻¹ := div_eq_mul_inv _ _
-          _ ≤ v₂ * (virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ))) :=
+          _ ≤ v₂ * (c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ))) :=
               mul_le_mul_of_nonneg_left (h1.trans_eq h2) hv2_nn
-          _ = (virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by dsimp [v₂]; ring
+          _ = (virasoroAThr + 1) * c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by dsimp [v₂]; ring
       have hi_vR_12 : IntervalIntegrable (fun v => (v / R) * |F_re (-v)|) volume v₁ v₂ :=
         (h_F_cont_neg.mono (Icc_subset_Icc hv1_pos.le hv2_le_R)).intervalIntegrable_of_Icc hlt
       calc ∫ v in v₁..v₂, (v / R) * |F_re (-v)|
-          ≤ ∫ v in v₁..v₂, (v₂ / R) * ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ := by
+          ≤ ∫ v in v₁..v₂, (v₂ / R) * ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ := by
             refine intervalIntegral.integral_mono_on hlt hi_vR_12 hi_norm fun v hv => ?_
             exact mul_le_mul (div_le_div_of_nonneg_right hv.2 hR0.le) (Complex.abs_re_le_norm _)
               (abs_nonneg _) (div_nonneg hv2_nn hR0.le)
-        _ = (v₂ / R) * ∫ v in v₁..v₂, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ :=
+        _ = (v₂ / R) * ∫ v in v₁..v₂, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ :=
             intervalIntegral.integral_const_mul _ _
         _ ≤ (v₂ / R) * 1 := mul_le_mul_of_nonneg_left h_L1_sub (div_nonneg hv2_nn hR0.le)
-        _ ≤ (virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by linarith only [hv2R_le]
-  -- Right part: `[v_cut, R]`. Here `φR (-v) ≤ -virasoroAThr`, so `Δ(φR(-v)) ≥ T`, `F_re(-v) ≥ 0`
+        _ ≤ (virasoroAThr + 1) * c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) := by linarith only [hv2R_le]
   have h_right_part : ∫ v in v_cut..R, (v / R) * |F_re (-v)| ≤ 2 * K_M * c ^ (-(1 / 3 : ℝ)) := by
     have hvcut_ge_1 : 1 ≤ v_cut := by linarith only [hv1_4, le_max_left v₁ v₂]
     have h_phi_neg : ∀ v ∈ Icc v_cut R, φR (-v) ≤ -virasoroAThr ∧
@@ -511,27 +459,27 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
       refine ⟨by linarith only [h1.2, hv_ge_thr], by linarith only [h1.2, hv_ge_1], hv_mem⟩
     have h_F_eq_t : ∀ v ∈ Icc v_cut R,
         (v / R) * |F_re (-v)| =
-          (v / R) * (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re * φR' (-v) := fun v hv => by
+          (v / R) * (psiTilde prob c g (φR (-v) : ℂ)).re * φR' (-v) := fun v hv => by
       have hpn := h_phi_neg v hv
-      have hA2 := (h_band_phiR (-v) hpn.2.2).2
+      have hA2 := ((h_band_phiR (-v) hpn.2.2).2).trans hA2_le_v
       have hΔ_ge_T : T ≤ virasoroDeltaChart c (φR (-v)) := by
         have hthr_m : -virasoroAThr ∈ Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) := by
           have h1 := virasoroAThr_pos; have h2 : virasoroAThr ≤ R := by linarith only [hR_AThr, h1]
           exact ⟨by linarith only [h2, hR_AC], by linarith only [h1, sq_nonneg (virasoroAC c)]⟩
         exact hT_hi.trans ((virasoroDeltaChart_strictAnti hc0).antitoneOn (abs_le.mp hA2) hthr_m hpn.1)
-      have hψ_nn : 0 ≤ (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re := by
-        rw [psiTilde_re_ofReal virasoroProblem hc0 hwf.1 hA2]
+      have hψ_nn : 0 ≤ (psiTilde prob c g (φR (-v) : ℂ)).re := by
+        rw [psiTilde_re_ofReal prob hc0 hwf.1 hA2]
         have hΔ_pos := virasoroDeltaChart_pos hc0 hA2
         have hg_nn := hwf.2.2.2 _ hΔ_ge_T
-        have hV_nn := virasoroProblem.cardyV_nonneg ha_shift hΔ_pos.le
+        have hV_nn := prob.cardyV_nonneg ha_shift hΔ_pos.le
         have hder_nonpos : deriv (virasoroDeltaChart c) (φR (-v)) ≤ 0 :=
           (virasoroDeltaChart_deriv_le hc0 (abs_le.mp hA2)).trans (mul_nonpos_of_nonpos_of_nonneg
             (by have := cStar_pos; linarith only [this]) (Real.rpow_nonneg hc0.le _))
         have hneg_prod : g (virasoroDeltaChart c (φR (-v))) *
-            virasoroProblem.cardyV (c / 12) (virasoroDeltaChart c (φR (-v))) *
+            prob.cardyV (c / 12) (virasoroDeltaChart c (φR (-v))) *
             deriv (virasoroDeltaChart c) (φR (-v)) ≤ 0 :=
           mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hg_nn hV_nn) hder_nonpos
-        have hinv_pos : 0 < (virasoroProblem.cardyNorm (c / 12) g)⁻¹ := inv_pos.mpr hM_pos
+        have hinv_pos : 0 < (prob.cardyNorm (c / 12) g)⁻¹ := inv_pos.mpr hM_pos
         nlinarith only [hneg_prod, hinv_pos]
       have hφ'_pos : 0 ≤ φR' (-v) := by linarith only [hφR_deriv_pos (-v) hpn.2.2]
       dsimp only [F_re, φR, φR']
@@ -540,28 +488,24 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
     have h_le_ut :
         ∫ v in v_cut..R, (v / R) * |F_re (-v)| ≤
           2 * ∫ ut in (φR (-R))..(φR (-v_cut)),
-            min 1 ((-ut) / R) * (psiTilde virasoroProblem c g (ut : ℂ)).re := by
-      have hφ_le_cut : φR (-R) ≤ φR (-v_cut) :=
-        hφR_strictMono.monotoneOn ⟨le_rfl, by linarith only [hR0]⟩
-          ⟨by linarith only [hv_cut_le_R], by linarith only [hvcut_ge_1, hR0]⟩ (by linarith only [hv_cut_le_R])
-      -- Pull back `v ∈ [v_cut, R]` to `ut ∈ [φR(-R), φR(-v_cut)]`
+            min 1 ((-ut) / R) * (psiTilde prob c g (ut : ℂ)).re := by
       have h_F_le : ∀ v ∈ Icc v_cut R,
           (v / R) * |F_re (-v)| ≤
-            2 * (min 1 ((-φR (-v)) / R) * (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re) * φR' (-v) := by
+            2 * (min 1 ((-φR (-v)) / R) * (psiTilde prob c g (φR (-v) : ℂ)).re) * φR' (-v) := by
         intro v hv
         rw [h_F_eq_t v hv]
         have hpn := h_phi_neg v hv
-        have hA2 := (h_band_phiR (-v) hpn.2.2).2
+        have hA2 := ((h_band_phiR (-v) hpn.2.2).2).trans hA2_le_v
         have hΔ_ge_T : T ≤ virasoroDeltaChart c (φR (-v)) := by
           have hthr_m : -virasoroAThr ∈ Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) := by
             have h1 := virasoroAThr_pos; have h2 : virasoroAThr ≤ R := by linarith only [hR_AThr, h1]
             exact ⟨by linarith only [h2, hR_AC], by linarith only [h1, sq_nonneg (virasoroAC c)]⟩
           exact hT_hi.trans ((virasoroDeltaChart_strictAnti hc0).antitoneOn (abs_le.mp hA2) hthr_m hpn.1)
-        have hψ_nn : 0 ≤ (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re := by
-          rw [psiTilde_re_ofReal virasoroProblem hc0 hwf.1 hA2]
+        have hψ_nn : 0 ≤ (psiTilde prob c g (φR (-v) : ℂ)).re := by
+          rw [psiTilde_re_ofReal prob hc0 hwf.1 hA2]
           have hΔ_pos := virasoroDeltaChart_pos hc0 hA2
           have hg_nn := hwf.2.2.2 _ hΔ_ge_T
-          have hV_nn := virasoroProblem.cardyV_nonneg ha_shift hΔ_pos.le
+          have hV_nn := prob.cardyV_nonneg ha_shift hΔ_pos.le
           have hder_nonpos : deriv (virasoroDeltaChart c) (φR (-v)) ≤ 0 :=
             (virasoroDeltaChart_deriv_le hc0 (abs_le.mp hA2)).trans (mul_nonpos_of_nonpos_of_nonneg
               (by have := cStar_pos; linarith only [this]) (Real.rpow_nonneg hc0.le _))
@@ -574,32 +518,32 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
             _ ≤ 2 * 1 := by norm_num) (by
             rw [show 2 * ((-φR (-v)) / R) = (2 * (-φR (-v))) / R by ring]
             exact div_le_div_of_nonneg_right hpn.2.1 hR0.le)
-        calc (v / R) * (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re * φR' (-v)
-            ≤ (2 * min 1 ((-φR (-v)) / R)) * (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re * φR' (-v) := by
+        calc (v / R) * (psiTilde prob c g (φR (-v) : ℂ)).re * φR' (-v)
+            ≤ (2 * min 1 ((-φR (-v)) / R)) * (psiTilde prob c g (φR (-v) : ℂ)).re * φR' (-v) := by
               gcongr
-          _ = 2 * (min 1 ((-φR (-v)) / R) * (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re) * φR' (-v) := by ring
+          _ = 2 * (min 1 ((-φR (-v)) / R) * (psiTilde prob c g (φR (-v) : ℂ)).re) * φR' (-v) := by ring
       have h_neg_cov :
           ∫ v in v_cut..R, (2 * (min 1 ((-φR (-v)) / R) *
-              (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re) * φR' (-v)) =
+              (psiTilde prob c g (φR (-v) : ℂ)).re) * φR' (-v)) =
             2 * ∫ ut in (φR (-R))..(φR (-v_cut)),
-              min 1 ((-ut) / R) * (psiTilde virasoroProblem c g (ut : ℂ)).re := by
+              min 1 ((-ut) / R) * (psiTilde prob c g (ut : ℂ)).re := by
         have hcomp := intervalIntegral.integral_comp_neg (a := v_cut) (b := R)
-          (fun u => 2 * (min 1 ((-φR u) / R) * (psiTilde virasoroProblem c g (φR u : ℂ)).re) * φR' u)
+          (fun u => 2 * (min 1 ((-φR u) / R) * (psiTilde prob c g (φR u : ℂ)).re) * φR' u)
         rw [hcomp]
         have h_pull :
             ∫ u in (-R)..(-v_cut), 2 * (min 1 ((-φR u) / R) *
-                (psiTilde virasoroProblem c g (φR u : ℂ)).re) * φR' u =
+                (psiTilde prob c g (φR u : ℂ)).re) * φR' u =
               2 * ∫ u in (-R)..(-v_cut), (min 1 ((-φR u) / R) *
-                (psiTilde virasoroProblem c g (φR u : ℂ)).re) * φR' u := by
+                (psiTilde prob c g (φR u : ℂ)).re) * φR' u := by
           rw [← intervalIntegral.integral_const_mul]
           refine intervalIntegral.integral_congr fun u _ => by ring
         rw [h_pull]; congr 1
-        have himg_u : φR '' uIcc (-R) (-v_cut) ⊆ Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) := by
+        have himg_u : φR '' uIcc (-R) (-v_cut) ⊆ Icc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2) := by
           rintro ut ⟨u, hu, rfl⟩
           rw [uIcc_of_le (by linarith only [hv_cut_le_R])] at hu
           exact abs_le.mp (h_band_phiR u ⟨hu.1, hu.2.trans (by linarith only [hvcut_ge_1, hR0])⟩).2
         have hcont_ut : ContinuousOn (fun ut : ℝ => min 1 ((-ut) / R) *
-            (psiTilde virasoroProblem c g (ut : ℂ)).re) (φR '' uIcc (-R) (-v_cut)) :=
+            (psiTilde prob c g (ut : ℂ)).re) (φR '' uIcc (-R) (-v_cut)) :=
           ((continuous_const.min (continuous_neg.div_const R)).continuousOn).mul (hψ_re_cont_A2.mono himg_u)
         exact intervalIntegral.integral_comp_mul_deriv'
           (fun u hu => hφR_deriv u (by
@@ -610,10 +554,10 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
             exact Icc_subset_Icc_right (by linarith only [hvcut_ge_1, hR0])))
           hcont_ut
       have hi_rhs : IntervalIntegrable
-          (fun v => 2 * (min 1 ((-φR (-v)) / R) * (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re) * φR' (-v))
+          (fun v => 2 * (min 1 ((-φR (-v)) / R) * (psiTilde prob c g (φR (-v) : ℂ)).re) * φR' (-v))
           volume v_cut R := by
         have hcont_r : ContinuousOn (fun v => 2 * (min 1 ((-φR (-v)) / R) *
-            (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re) * φR' (-v)) (Icc v_cut R) := by
+            (psiTilde prob c g (φR (-v) : ℂ)).re) * φR' (-v)) (Icc v_cut R) := by
           have hφ_c : ContinuousOn φR (Icc (-R) R) :=
             fun u hu => (hφR_deriv u hu).continuousAt.continuousWithinAt
           have hφ_neg_c : ContinuousOn (fun v : ℝ => φR (-v)) (Icc v_cut R) :=
@@ -622,7 +566,7 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
           have hφ'_neg_c : ContinuousOn (fun v : ℝ => φR' (-v)) (Icc v_cut R) :=
             hφR_deriv_cont.comp continuous_neg.continuousOn
               fun v hv => ⟨by linarith only [hv.2], by linarith only [hv.1, hvcut_ge_1, hR0]⟩
-          have hψ_neg_c : ContinuousOn (fun v : ℝ => (psiTilde virasoroProblem c g (φR (-v) : ℂ)).re) (Icc v_cut R) :=
+          have hψ_neg_c : ContinuousOn (fun v : ℝ => (psiTilde prob c g (φR (-v) : ℂ)).re) (Icc v_cut R) :=
             hψ_re_cont_A2.comp hφ_neg_c fun v hv =>
               abs_le.mp (h_band_phiR (-v) ⟨by linarith only [hv.2], by linarith only [hv.1, hvcut_ge_1, hR0]⟩).2
           exact (continuousOn_const.mul (((continuous_const.min (continuous_neg.div_const R)).continuousOn.comp
@@ -630,18 +574,17 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
         exact hcont_r.intervalIntegrable_of_Icc hv_cut_le_R
       have hi_lhs := hi_vR.mono_set (uIcc_subset_uIcc_right hvcut_mem)
       exact (intervalIntegral.integral_mono_on hv_cut_le_R hi_lhs hi_rhs h_F_le).trans_eq h_neg_cov
-    -- Change variables `ut ↦ t` on `[φR(-R), φR(-v_cut)]` and compare with `B₁(R) + B₂(R)`
     have h_ut_to_B :
         ∫ ut in (φR (-R))..(φR (-v_cut)),
-            min 1 ((-ut) / R) * (psiTilde virasoroProblem c g (ut : ℂ)).re ≤
-          virasoroBandB1 c R T g + virasoroBandB2 c R g := by
+            min 1 ((-ut) / R) * (psiTilde prob c g (ut : ℂ)).re ≤
+          bandB1W prob c R T g + bandB2W prob c R g := by
       have hφ_le_cut : φR (-R) ≤ φR (-v_cut) :=
         hφR_strictMono.monotoneOn ⟨le_rfl, by linarith only [hR0]⟩
           ⟨by linarith only [hv_cut_le_R], by linarith only [hvcut_ge_1, hR0]⟩ (by linarith only [hv_cut_le_R])
       have hut_A2_cut : ∀ ut ∈ Icc (φR (-R)) (φR (-v_cut)), |ut| ≤ virasoroAC c ^ 2 := fun ut hut =>
-        abs_le.mpr ⟨(abs_le.mp (h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).2).1.trans hut.1,
-          hut.2.trans (abs_le.mp (h_band_phiR (-v_cut) ⟨by linarith only [hv_cut_le_R],
-            by linarith only [hvcut_ge_1, hR0]⟩).2).2⟩
+        abs_le.mpr ⟨(abs_le.mp (((h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).2).trans hA2_le_v)).1.trans hut.1,
+          hut.2.trans (abs_le.mp (((h_band_phiR (-v_cut) ⟨by linarith only [hv_cut_le_R],
+            by linarith only [hvcut_ge_1, hR0]⟩).2).trans hA2_le_v)).2⟩
       have hd_all : ∀ ut ∈ uIcc (φR (-R)) (φR (-v_cut)),
           HasDerivAt (virasoroDeltaChart c) (deriv (virasoroDeltaChart c) ut) ut := fun ut hut => by
         rw [uIcc_of_le hφ_le_cut] at hut
@@ -650,10 +593,6 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
       have h_uCh := uChart_continuousOn_deltaImg hc0 hφ_le_cut hut_A2_cut
       have himg_cut : virasoroDeltaChart c '' uIcc (φR (-R)) (φR (-v_cut)) =
           Icc (virasoroDeltaChart c (φR (-v_cut))) (virasoroDeltaChart c (φR (-R))) := by
-        have hΔ_le_cut : virasoroDeltaChart c (φR (-v_cut)) ≤ virasoroDeltaChart c (φR (-R)) :=
-          (virasoroDeltaChart_strictAnti hc0).antitoneOn
-            (abs_le.mp (hut_A2_cut (φR (-R)) ⟨le_rfl, hφ_le_cut⟩))
-            (abs_le.mp (hut_A2_cut (φR (-v_cut)) ⟨hφ_le_cut, le_rfl⟩)) hφ_le_cut
         refine Subset.antisymm ?_ ?_
         · rintro t ⟨ut, hut, rfl⟩
           rw [uIcc_of_le hφ_le_cut] at hut
@@ -667,35 +606,35 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
           obtain ⟨ut, hut, hut_eq⟩ := intermediate_value_Icc' hφ_le_cut hcont_Δ ht
           exact ⟨ut, by rwa [uIcc_of_le hφ_le_cut], hut_eq⟩
       have hcont_t : ContinuousOn
-          (fun t : ℝ => min 1 ((-virasoroUChart c (t / c)) / R) * (g t * virasoroProblem.cardyV (c / 12) t))
+          (fun t : ℝ => min 1 ((-virasoroUChart c (t / c)) / R) * (g t * prob.cardyV (c / 12) t))
           (virasoroDeltaChart c '' uIcc (φR (-R)) (φR (-v_cut))) := by
         rw [himg_cut] at h_uCh ⊢
         have hΔ_vcut_pos : 0 < virasoroDeltaChart c (φR (-v_cut)) :=
           virasoroDeltaChart_pos hc0 (hut_A2_cut (φR (-v_cut)) ⟨hφ_le_cut, le_rfl⟩)
-        have hgV_c : ContinuousOn (fun t => g t * virasoroProblem.cardyV (c / 12) t)
+        have hgV_c : ContinuousOn (fun t => g t * prob.cardyV (c / 12) t)
             (Icc (virasoroDeltaChart c (φR (-v_cut))) (virasoroDeltaChart c (φR (-R)))) :=
-          (hwf.1.cont.mul (continuous_cardyV virasoroProblem (c / 12)).continuousOn).mono
+          (hwf.1.cont.mul (continuous_cardyV prob (c / 12)).continuousOn).mono
             fun t (ht : t ∈ Icc _ _) => hΔ_vcut_pos.le.trans ht.1
         exact ((continuous_const.min (continuous_neg.div_const R)).continuousOn.comp
           h_uCh (mapsTo_univ _ _)).mul hgV_c
       have hfn_sub : EqOn
-          (fun ut : ℝ => min 1 ((-ut) / R) * (psiTilde virasoroProblem c g (ut : ℂ)).re)
-          (fun ut : ℝ => -((virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+          (fun ut : ℝ => min 1 ((-ut) / R) * (psiTilde prob c g (ut : ℂ)).re)
+          (fun ut : ℝ => -((prob.cardyNorm (c / 12) g)⁻¹ *
             ((min 1 ((-virasoroUChart c (virasoroDeltaChart c ut / c)) / R) *
-              (g (virasoroDeltaChart c ut) * virasoroProblem.cardyV (c / 12) (virasoroDeltaChart c ut))) *
+              (g (virasoroDeltaChart c ut) * prob.cardyV (c / 12) (virasoroDeltaChart c ut))) *
             deriv (virasoroDeltaChart c) ut)))
           (uIcc (φR (-R)) (φR (-v_cut))) := fun ut hut => by
         rw [uIcc_of_le hφ_le_cut] at hut
         dsimp only
-        rw [psiTilde_re_ofReal virasoroProblem hc0 hwf.1 (hut_A2_cut ut hut),
+        rw [psiTilde_re_ofReal prob hc0 hwf.1 (hut_A2_cut ut hut),
           virasoroUChart_deltaChart hc0 (hut_A2_cut ut hut)]
         ring
       have hcov :
           ∫ ut in (φR (-R))..(φR (-v_cut)),
-              min 1 ((-ut) / R) * (psiTilde virasoroProblem c g (ut : ℂ)).re =
-            (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+              min 1 ((-ut) / R) * (psiTilde prob c g (ut : ℂ)).re =
+            (prob.cardyNorm (c / 12) g)⁻¹ *
               ∫ t in (virasoroDeltaChart c (φR (-v_cut)))..(virasoroDeltaChart c (φR (-R))),
-                min 1 ((-virasoroUChart c (t / c)) / R) * (g t * virasoroProblem.cardyV (c / 12) t) := by
+                min 1 ((-virasoroUChart c (t / c)) / R) * (g t * prob.cardyV (c / 12) t) := by
         rw [intervalIntegral.integral_congr hfn_sub, intervalIntegral.integral_neg,
           intervalIntegral.integral_const_mul,
           intervalIntegral.integral_symm (virasoroDeltaChart c (φR (-R))) (virasoroDeltaChart c (φR (-v_cut))),
@@ -704,7 +643,6 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
         simpa only [Function.comp_def] using
           intervalIntegral.integral_comp_mul_deriv' hd_all hcont_der hcont_t
       rw [hcov]
-      -- Bound the `t`-integral over `[Δ(φR(-v_cut)), Δ(φR(-R))] ⊆ Ioi T` by `B₁(R) + B₂(R)`
       have hΔ_le_cut : virasoroDeltaChart c (φR (-v_cut)) ≤ virasoroDeltaChart c (φR (-R)) :=
         (virasoroDeltaChart_strictAnti hc0).antitoneOn
           (abs_le.mp (hut_A2_cut (φR (-R)) ⟨le_rfl, hφ_le_cut⟩))
@@ -717,42 +655,31 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
         exact hT_hi.trans ((virasoroDeltaChart_strictAnti hc0).antitoneOn
           (abs_le.mp (hut_A2_cut (φR (-v_cut)) ⟨hφ_le_cut, le_rfl⟩)) hthr_m h1)
       have h_dm_int : IntegrableOn (fun t => min 1 ((-virasoroUChart c (t / c)) / R) *
-          (g t * virasoroProblem.cardyV (c / 12) t / virasoroProblem.cardyNorm (c / 12) g))
+          (g t * prob.cardyV (c / 12) t / prob.cardyNorm (c / 12) g))
           (Ioc (virasoroDeltaChart c (φR (-v_cut))) (virasoroDeltaChart c (φR (-R)))) := by
         rw [himg_cut] at hcont_t
-        have h1 : ContinuousOn (fun t => (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
-            (min 1 ((-virasoroUChart c (t / c)) / R) * (g t * virasoroProblem.cardyV (c / 12) t)))
+        have h1 : ContinuousOn (fun t => (prob.cardyNorm (c / 12) g)⁻¹ *
+            (min 1 ((-virasoroUChart c (t / c)) / R) * (g t * prob.cardyV (c / 12) t)))
             (Icc (virasoroDeltaChart c (φR (-v_cut))) (virasoroDeltaChart c (φR (-R)))) :=
           continuousOn_const.mul hcont_t
         exact (h1.integrableOn_Icc.mono_set Ioc_subset_Icc_self).congr_fun
           (fun t _ => by ring) measurableSet_Ioc
-      have h_dm_full : IntegrableOn (fun t => g t * virasoroProblem.cardyV (c / 12) t /
-          virasoroProblem.cardyNorm (c / 12) g) (Ioi T) := by
-        have h1 : IntegrableOn (fun t => g t * virasoroProblem.cardyV (c / 12) t) (Ioi 0) := by
+      have h_dm_full : IntegrableOn (fun t => g t * prob.cardyV (c / 12) t /
+          prob.cardyNorm (c / 12) g) (Ioi T) := by
+        have h1 : IntegrableOn (fun t => g t * prob.cardyV (c / 12) t) (Ioi 0) := by
           refine hwf.1.int_cardy.mono'
-            (((hwf.1.cont.mono Ioi_subset_Ici_self).mul (continuous_cardyV virasoroProblem (c / 12)).continuousOn).aestronglyMeasurable
+            (((hwf.1.cont.mono Ioi_subset_Ici_self).mul (continuous_cardyV prob (c / 12)).continuousOn).aestronglyMeasurable
               measurableSet_Ioi) ?_
           filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (virasoroProblem.cardyV_nonneg ha_shift (mem_Ioi.mp ht).le)]
-        have h1' : IntegrableOn (fun t => g t * virasoroProblem.cardyV (c / 12) t /
-            virasoroProblem.cardyNorm (c / 12) g) (Ioi 0) := h1.div_const _
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (prob.cardyV_nonneg ha_shift (mem_Ioi.mp ht).le)]
+        have h1' : IntegrableOn (fun t => g t * prob.cardyV (c / 12) t /
+            prob.cardyNorm (c / 12) g) (Ioi 0) := h1.div_const _
         exact h1'.mono_set (Ioi_subset_Ioi (hT_lo.trans' hΔ0_pos.le))
-      have h_split_TR : Ioc (virasoroDeltaChart c (φR (-v_cut))) (virasoroDeltaChart c (φR (-R))) ⊆
-          Ioc T (virasoroDeltaChart c (-R)) ∪ Ioi (virasoroDeltaChart c (-R)) := fun t ht => by
-        rcases le_or_gt t (virasoroDeltaChart c (-R)) with hle | hgt
-        · exact Or.inl ⟨hT_le_vcut.trans_lt ht.1, hle⟩
-        · exact Or.inr hgt
-      let dm : ℝ → ℝ := fun t => g t * virasoroProblem.cardyV (c / 12) t / virasoroProblem.cardyNorm (c / 12) g
+      let dm : ℝ → ℝ := fun t => g t * prob.cardyV (c / 12) t / prob.cardyNorm (c / 12) g
       let F_maj : ℝ → ℝ := fun t =>
         (if t ≤ virasoroDeltaChart c (-R) then (-virasoroUT c t) / R else 1) * dm t
       have h_dm_TR : IntegrableOn (fun t => ((-virasoroUT c t) / R) * dm t)
           (Ioc T (virasoroDeltaChart c (-R))) := by
-        have h_eq_b1 : ∫ t in Ioc T (virasoroDeltaChart c (-R)), ((-virasoroUT c t) / R) * dm t =
-            virasoroBandB1 c R T g := by
-          rw [← intervalIntegral.integral_of_le hT_R]
-          unfold virasoroBandB1
-          rw [← intervalIntegral.integral_const_mul]
-          congr 1; ext t; dsimp [dm]; ring
         have hcont_ut : ContinuousOn (fun t => ((-virasoroUT c t) / R) * dm t)
             (Icc T (virasoroDeltaChart c (-R))) := by
           have hRm : -R ∈ Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) :=
@@ -779,7 +706,7 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
               (Complex.continuous_ofReal.comp (continuous_id.div_const c)).continuousAt rfl
             exact (continuousAt_const.mul (Complex.continuous_re.continuousAt.comp hcomp)).continuousWithinAt
           have hdm_c : ContinuousOn dm (Icc T (virasoroDeltaChart c (-R))) :=
-            ((hwf.1.cont.mul (continuous_cardyV virasoroProblem (c / 12)).continuousOn).div_const _).mono
+            ((hwf.1.cont.mul (continuous_cardyV prob (c / 12)).continuousOn).div_const _).mono
               fun t ht => hΔ0_pos.le.trans (hT_lo.trans ht.1)
           exact ((huc_TR.neg.div_const R).mul hdm_c)
         exact hcont_ut.integrableOn_Icc.mono_set Ioc_subset_Icc_self
@@ -795,9 +722,9 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
         · refine h_dm_tail.congr_fun (fun t ht => ?_) measurableSet_Ioi
           dsimp [F_maj]; simp only [not_le.mpr (mem_Ioi.mp ht), ↓reduceIte, one_mul]
       have h_eq_cov :
-          (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+          (prob.cardyNorm (c / 12) g)⁻¹ *
               ∫ t in (virasoroDeltaChart c (φR (-v_cut)))..(virasoroDeltaChart c (φR (-R))),
-                min 1 ((-virasoroUChart c (t / c)) / R) * (g t * virasoroProblem.cardyV (c / 12) t) =
+                min 1 ((-virasoroUChart c (t / c)) / R) * (g t * prob.cardyV (c / 12) t) =
             ∫ t in Ioc (virasoroDeltaChart c (φR (-v_cut))) (virasoroDeltaChart c (φR (-R))),
               min 1 ((-virasoroUChart c (t / c)) / R) * dm t := by
         rw [intervalIntegral.integral_of_le hΔ_le_cut, ← MeasureTheory.integral_const_mul]
@@ -817,7 +744,7 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
             (hT_le_vcut.trans_lt ht.1)) measurableSet_Ioc fun t ht => ?_
           have hT_t : T ≤ t := hT_le_vcut.trans ht.1.le
           have hdm_nn : 0 ≤ dm t := div_nonneg (mul_nonneg (hwf.2.2.2 t hT_t)
-            (virasoroProblem.cardyV_nonneg ha_shift (hΔ0_pos.le.trans (hT_lo.trans hT_t)))) hM_pos.le
+            (prob.cardyV_nonneg ha_shift (hΔ0_pos.le.trans (hT_lo.trans hT_t)))) hM_pos.le
           refine mul_le_mul_of_nonneg_right ?_ hdm_nn
           split_ifs with hle
           · have hu_eq : virasoroUChart c (t / c) = virasoroUT c t := rfl
@@ -831,7 +758,7 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
           filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
           have hT_t : T ≤ t := (mem_Ioi.mp ht).le
           have hdm_nn : 0 ≤ dm t := div_nonneg (mul_nonneg (hwf.2.2.2 t hT_t)
-            (virasoroProblem.cardyV_nonneg ha_shift (hΔ0_pos.le.trans (hT_lo.trans hT_t)))) hM_pos.le
+            (prob.cardyV_nonneg ha_shift (hΔ0_pos.le.trans (hT_lo.trans hT_t)))) hM_pos.le
           dsimp [F_maj]
           split_ifs with hle
           · have hRm : -R ∈ Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) :=
@@ -841,26 +768,26 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
             exact mul_nonneg (div_nonneg (by linarith only [hu.2]) hR0.le) hdm_nn
           · rw [one_mul]; exact hdm_nn
         exact h_mono_fn.trans h_mono_set
-      have h_F_maj_eq : ∫ t in Ioi T, F_maj t = virasoroBandB1 c R T g + virasoroBandB2 c R g := by
+      have h_F_maj_eq : ∫ t in Ioi T, F_maj t = bandB1W prob c R T g + bandB2W prob c R g := by
         have hU : Ioi T = Ioc T (virasoroDeltaChart c (-R)) ∪ Ioi (virasoroDeltaChart c (-R)) :=
           (Ioc_union_Ioi_eq_Ioi hT_R).symm
         rw [hU, MeasureTheory.setIntegral_union Ioc_disjoint_Ioi_same measurableSet_Ioi
           (h_F_maj_int.mono_set (Ioc_subset_Ioi_self.trans (Ioi_subset_Ioi le_rfl)))
           (h_F_maj_int.mono_set (Ioi_subset_Ioi hT_R))]
-        have h1 : ∫ t in Ioc T (virasoroDeltaChart c (-R)), F_maj t = virasoroBandB1 c R T g := by
+        have h1 : ∫ t in Ioc T (virasoroDeltaChart c (-R)), F_maj t = bandB1W prob c R T g := by
           have h1_eq : Set.EqOn F_maj (fun t => (-virasoroUT c t) / R * dm t)
               (Ioc T (virasoroDeltaChart c (-R))) := fun t ht => by
             dsimp only [F_maj]; simp only [ht.2, ↓reduceIte]
           rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioc h1_eq,
             ← intervalIntegral.integral_of_le hT_R]
-          unfold virasoroBandB1
+          unfold bandB1W
           rw [← intervalIntegral.integral_const_mul]
           congr 1; ext t; dsimp [dm]; ring
-        have h2 : ∫ t in Ioi (virasoroDeltaChart c (-R)), F_maj t = virasoroBandB2 c R g := by
+        have h2 : ∫ t in Ioi (virasoroDeltaChart c (-R)), F_maj t = bandB2W prob c R g := by
           have h2_eq : Set.EqOn F_maj dm (Ioi (virasoroDeltaChart c (-R))) := fun t ht => by
             dsimp only [F_maj]; simp only [not_le.mpr (mem_Ioi.mp ht), ↓reduceIte, one_mul]
           rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioi h2_eq]
-          unfold virasoroBandB2
+          unfold bandB2W
           rw [← MeasureTheory.setIntegral_congr_set Ioi_ae_eq_Ici, ← MeasureTheory.integral_const_mul]
           refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
           dsimp [dm]; ring
@@ -868,74 +795,77 @@ private lemma weighted_tail_v_int_bd {c T R K_M v₁ R' : ℝ} {g : ℝ → ℝ}
       exact h_le_maj.trans_eq h_F_maj_eq
     calc ∫ v in v_cut..R, (v / R) * |F_re (-v)|
         ≤ 2 * ∫ ut in (φR (-R))..(φR (-v_cut)),
-            min 1 ((-ut) / R) * (psiTilde virasoroProblem c g (ut : ℂ)).re := h_le_ut
-      _ ≤ 2 * (virasoroBandB1 c R T g + virasoroBandB2 c R g) := by gcongr
+            min 1 ((-ut) / R) * (psiTilde prob c g (ut : ℂ)).re := h_le_ut
+      _ ≤ 2 * (bandB1W prob c R T g + bandB2W prob c R g) := by gcongr
       _ ≤ 2 * (K_M * c ^ (-(1 / 3 : ℝ))) := by gcongr
       _ = 2 * K_M * c ^ (-(1 / 3 : ℝ)) := by ring
   linarith only [h_sp, h_left_part, h_right_part]
 
-private lemma weighted_slit_v1_R_bd {c T R K_M C_ch v₁ R' ρ_ch : ℝ} {g : ℝ → ℝ}
-    (hc_10000 : 10000 ≤ c)
-    (hR : LowerRadiusRange virasoroC1 c R) (hR_v1 : v₁ ≤ R)
+private lemma weighted_slit_v1_R_bd_gen (prob : FixedWeightProblem) (D : RoscDiscData prob)
+    {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (cd : BoasChartData c0 γ0 c1 phi uhat)
+    {c T R K_M C_ch v₁ R' ρ_ch : ℝ} {g : ℝ → ℝ}
+    (hc_10000 : 10000 ≤ c) (hc_D : D.c_disc ≤ c)
+    (hR : LowerRadiusRange c1 c R) (hR_v1 : v₁ ≤ R)
     (hR_AThr : 2 * (virasoroAThr + 1) ≤ R) (hR_AC : R ≤ virasoroAC c ^ 2)
     (hT_lo : virasoroDeltaChart c 0 ≤ T) (hT_R : T ≤ virasoroDeltaChart c (-R))
     (hT_hi : T ≤ virasoroDeltaChart c (-virasoroAThr))
-    (hwf : virasoroProblem.IsWeaklyFeasible (c / 12) T g)
-    (hmom_bd : virasoroBandB1 c R T g + virasoroBandB2 c R g ≤ K_M * c ^ (-(1 / 3 : ℝ)))
-    (hM_pos : 0 < virasoroProblem.cardyNorm (c / 12) g)
+    (hwf : prob.IsWeaklyFeasible (c / 12) T g)
+    (hmom_bd : bandB1W prob c R T g + bandB2W prob c R g ≤ K_M * c ^ (-(1 / 3 : ℝ)))
+    (hM_pos : 0 < prob.cardyNorm (c / 12) g)
     (hv1_4 : 4 ≤ v₁) (hRR' : R < R') (hR_lt_ρch : R < ρ_ch)
-    (hf_diff : DifferentiableOn ℂ (lowerF virasoroProblem virasoroPhi c g) (ball 0 R'))
-    (hφ_diff : DifferentiableOn ℂ (virasoroPhi c) (ball 0 ρ_ch))
-    (hφ_real_R : ∀ x : ℝ, |x| ≤ R → (virasoroPhi c (x : ℂ)).im = 0)
-    (hφ_close_R : ∀ z ∈ closedBall (0 : ℂ) R, ‖virasoroPhi c z - z‖ ≤ C_ch * c ^ (-(1 / 3 : ℝ)))
-    (hφ_der_R : ∀ z ∈ closedBall (0 : ℂ) R, ‖deriv (virasoroPhi c) z - 1‖ ≤ 1 / 2)
+    (hf_diff : DifferentiableOn ℂ (lowerF prob phi c g) (ball 0 R'))
+    (hφ_diff : DifferentiableOn ℂ (phi c) (ball 0 ρ_ch))
+    (hφ_real_R : ∀ x : ℝ, |x| ≤ R → (phi c (x : ℂ)).im = 0)
+    (hφ_close_R : ∀ z ∈ closedBall (0 : ℂ) R, ‖phi c z - z‖ ≤ C_ch * c ^ (-(1 / 3 : ℝ)))
+    (hφ_der_R : ∀ z ∈ closedBall (0 : ℂ) R, ‖deriv (phi c) z - 1‖ ≤ 1 / 2)
     (hCch_c13 : C_ch * c ^ (-(1 / 3 : ℝ)) ≤ 1 / 4)
     (hsq_bd_v1 : ∀ v : ℝ, v₁ ≤ v → 4 * v ^ (-(1 / 2 : ℝ)) * (C_ch * c ^ (-(1 / 3 : ℝ))) ^ 2 ≤ 1)
-    (h_L1_neg : ∫ v in (0 : ℝ)..R, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ ≤ 1)
-    (hψ_re_cont_A2 : ContinuousOn (fun ut : ℝ => (psiTilde virasoroProblem c g (ut : ℂ)).re)
-      (Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2)))
-    (hφR_deriv : ∀ u : ℝ, u ∈ Icc (-R) R → HasDerivAt (fun x : ℝ => (virasoroPhi c (x : ℂ)).re)
-      ((deriv (virasoroPhi c) (u : ℂ)).re) u)
-    (hφR_deriv_pos : ∀ u : ℝ, u ∈ Icc (-R) R → (1 / 2 : ℝ) ≤ (deriv (virasoroPhi c) (u : ℂ)).re)
-    (hφR_deriv_cont : ContinuousOn (fun u : ℝ => (deriv (virasoroPhi c) (u : ℂ)).re) (Icc (-R) R))
-    (hφR_strictMono : StrictMonoOn (fun u : ℝ => (virasoroPhi c (u : ℂ)).re) (Icc (-R) R))
-    (h_phiR_diff : ∀ u : ℝ, u ∈ Icc (-R) R → |(virasoroPhi c (u : ℂ)).re - u| ≤ 1 / 4)
-    (h_band_phiR : ∀ u : ℝ, u ∈ Icc (-R) R → -(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ (virasoroPhi c (u : ℂ)).re ∧
-      |(virasoroPhi c (u : ℂ)).re| ≤ virasoroAC c ^ 2)
-    (hF_re_eq : ∀ u : ℝ, u ∈ Icc (-R) R → (lowerF virasoroProblem virasoroPhi c g (u : ℂ)).re =
-      (psiTilde virasoroProblem c g ((virasoroPhi c (u : ℂ)).re : ℂ)).re *
-        (deriv (virasoroPhi c) (u : ℂ)).re)
+    (h_L1_neg : ∫ v in (0 : ℝ)..R, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ ≤ 1)
+    (hψ_re_cont_A2 : ContinuousOn (fun ut : ℝ => (psiTilde prob c g (ut : ℂ)).re)
+      (Icc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2)))
+    (hφR_deriv : ∀ u : ℝ, u ∈ Icc (-R) R → HasDerivAt (fun x : ℝ => (phi c (x : ℂ)).re)
+      ((deriv (phi c) (u : ℂ)).re) u)
+    (hφR_deriv_pos : ∀ u : ℝ, u ∈ Icc (-R) R → (1 / 2 : ℝ) ≤ (deriv (phi c) (u : ℂ)).re)
+    (hφR_deriv_cont : ContinuousOn (fun u : ℝ => (deriv (phi c) (u : ℂ)).re) (Icc (-R) R))
+    (hφR_strictMono : StrictMonoOn (fun u : ℝ => (phi c (u : ℂ)).re) (Icc (-R) R))
+    (h_phiR_diff : ∀ u : ℝ, u ∈ Icc (-R) R → |(phi c (u : ℂ)).re - u| ≤ 1 / 4)
+    (h_band_phiR : ∀ u : ℝ, u ∈ Icc (-R) R → -(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ (phi c (u : ℂ)).re ∧
+      |(phi c (u : ℂ)).re| ≤ chartACAt D.b_disc c ^ 2)
+    (hF_re_eq : ∀ u : ℝ, u ∈ Icc (-R) R → (lowerF prob phi c g (u : ℂ)).re =
+      (psiTilde prob c g ((phi c (u : ℂ)).re : ℂ)).re *
+        (deriv (phi c) (u : ℂ)).re)
     (h_diff_int : IntervalIntegrable (fun v : ℝ => lowerWR R v *
-      (lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)).re *
-      (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im) volume 0 R) :
-    |∫ v in v₁..R, lowerWR R v * (lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)).re *
-        (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
-      (16 * C_ch ^ 2 * virasoroC1 ^ (-3 : ℝ) * (virasoroAThr + 1) +
-        32 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ) * K_M) * c ^ (-(4 / 3 : ℝ)) := by
+      (lowerF prob phi c g ((-v : ℝ) : ℂ)).re *
+      (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im) volume 0 R) :
+    |∫ v in v₁..R, lowerWR R v * (lowerF prob phi c g ((-v : ℝ) : ℂ)).re *
+        (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
+      (16 * C_ch ^ 2 * c1 ^ (-3 : ℝ) * (virasoroAThr + 1) +
+        32 * C_ch ^ 2 * c1 ^ (-1 : ℝ) * K_M) * c ^ (-(4 / 3 : ℝ)) := by
   have hc0 : 0 < c := by linarith only [hc_10000]
   have hc1 : 1 ≤ c := by linarith only [hc_10000]
-  have hc1_pos := virasoroC1_pos
+  have hc1_pos := cd.hc1_pos
   have hv1_pos : 0 < v₁ := by linarith only [hv1_4]
   have hR0 : 0 < R := by linarith only [hv1_pos, hR_v1]
-  have hrmin_pos : 0 < lowerRmin virasoroC1 c := by unfold lowerRmin; positivity
+  have hrmin_pos : 0 < lowerRmin c1 c := by unfold lowerRmin; positivity
   have hv1_mem : v₁ ∈ uIcc 0 R := by rw [uIcc_of_le hR0.le]; exact ⟨hv1_pos.le, hR_v1⟩
-  let F_re : ℝ → ℝ := fun u => (lowerF virasoroProblem virasoroPhi c g (u : ℂ)).re
+  let F_re : ℝ → ℝ := fun u => (lowerF prob phi c g (u : ℂ)).re
   have hF_re_cont : ContinuousOn F_re (Icc (-R) R) :=
     Complex.continuous_re.comp_continuousOn (hf_diff.continuousOn.comp Complex.continuous_ofReal.continuousOn
       fun u hu => by rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]; exact (abs_le.mpr hu).trans_lt hRR')
-  let C_small : ℝ := 16 * C_ch ^ 2 * virasoroC1 ^ (-3 : ℝ) * (virasoroAThr + 1)
-  let C_main : ℝ := 32 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ) * K_M
-  let C_k := 16 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ)
+  let C_small : ℝ := 16 * C_ch ^ 2 * c1 ^ (-3 : ℝ) * (virasoroAThr + 1)
+  let C_main : ℝ := 32 * C_ch ^ 2 * c1 ^ (-1 : ℝ) * K_M
+  let C_k := 16 * C_ch ^ 2 * c1 ^ (-1 : ℝ)
   have hC_k_nn : 0 ≤ C_k := by dsimp [C_k]; positivity
   have h_pt_bd : ∀ v ∈ Icc v₁ R,
       |lowerWR R v * F_re (-v) *
-        (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
+        (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
         C_k * c ^ (-1 : ℝ) * (v / R) * |F_re (-v)| := fun v hv => by
     have hv4 : 4 ≤ v := hv1_4.trans hv.1
     have hv0 : 0 < v := by linarith only [hv4]
     have hvR : |v| ≤ R := by rw [abs_of_pos hv0]; exact hv.2
     have hwb := lowerWR_bd_of_abs_le hR0 hvR
-    have h_ec_circ := exp_lowerEc_sub_airyUpE_circle_bound (phi := virasoroPhi) (c := c) (R := v) (ρ := ρ_ch)
+    have h_ec_circ := exp_lowerEc_sub_airyUpE_circle_bound (phi := phi) (c := c) (R := v) (ρ := ρ_ch)
       (Cφ := C_ch) hv4 (hv.2.trans_lt hR_lt_ρch) hφ_diff
       (fun x hx => hφ_real_R x (hx.trans hv.2))
       (fun z hz => hφ_close_R z (mem_closedBall_zero_iff.mpr ((mem_closedBall_zero_iff.mp hz).trans hv.2)))
@@ -946,12 +876,12 @@ private lemma weighted_slit_v1_R_bd {c T R K_M C_ch v₁ R' ρ_ch : ℝ} {g : �
     have h_norm_e : ‖airyUpE ((-v : ℝ) : ℂ)‖ = 1 := by
       rw [norm_airyUpE (by simp), airyEnv_ofReal_neg (by linarith only [hv0] : -v < 0), inv_one]
     rw [h_circ_neg, h_norm_e, mul_one] at h_ec_circ
-    have him_ec : |(Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
+    have him_ec : |(Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
         8 * C_ch ^ 2 * c ^ (-(2 / 3 : ℝ)) * v ^ (-(1 / 2 : ℝ)) := by
       refine (Complex.abs_im_le_norm _).trans (h_ec_circ.trans_eq ?_)
       rw [mul_pow, ← Real.rpow_natCast (c ^ (-(1 / 3 : ℝ))) 2, ← Real.rpow_mul hc0.le]
       norm_num; ring
-    have hvr_pow : (v / R) ^ 11 * v ^ (-(1 / 2 : ℝ)) ≤ virasoroC1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ)) := by
+    have hvr_pow : (v / R) ^ 11 * v ^ (-(1 / 2 : ℝ)) ≤ c1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ)) := by
       have hvR_le1 : v / R ≤ 1 := (div_le_one hR0).mpr hv.2
       have hvR_pos : 0 < v / R := div_pos hv0 hR0
       have h11_le : (v / R) ^ 11 ≤ (v / R) ^ (1 / 2 : ℝ) := by
@@ -961,36 +891,36 @@ private lemma weighted_slit_v1_R_bd {c T R K_M C_ch v₁ R' ρ_ch : ℝ} {g : �
         rw [Real.div_rpow hv0.le hR0.le, Real.rpow_neg hv0.le, Real.rpow_neg hR0.le]
         have hvp : 0 < v ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos hv0 _
         field_simp [hvp.ne']
-      have hR12_le : R ^ (-(1 / 2 : ℝ)) ≤ virasoroC1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ)) := by
+      have hR12_le : R ^ (-(1 / 2 : ℝ)) ≤ c1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ)) := by
         have h1 := Real.rpow_le_rpow_of_nonpos hrmin_pos hR.1 (by norm_num : -(1 / 2 : ℝ) ≤ 0)
-        have h2 : (lowerRmin virasoroC1 c) ^ (-(1 / 2 : ℝ)) = virasoroC1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ)) := by
+        have h2 : (lowerRmin c1 c) ^ (-(1 / 2 : ℝ)) = c1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ)) := by
           unfold lowerRmin
           rw [Real.mul_rpow (by positivity) (by positivity),
-            ← Real.rpow_natCast virasoroC1 2, ← Real.rpow_mul hc1_pos.le, ← Real.rpow_mul hc0.le]
+            ← Real.rpow_natCast c1 2, ← Real.rpow_mul hc1_pos.le, ← Real.rpow_mul hc0.le]
           norm_num
         exact h1.trans_eq h2
       calc (v / R) ^ 11 * v ^ (-(1 / 2 : ℝ))
           ≤ (v / R) ^ (1 / 2 : ℝ) * v ^ (-(1 / 2 : ℝ)) := by gcongr
         _ = R ^ (-(1 / 2 : ℝ)) := h_eq_R
-        _ ≤ virasoroC1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ)) := hR12_le
+        _ ≤ c1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ)) := hR12_le
     have hc_m1 : c ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ)) = c ^ (-1 : ℝ) := by
       rw [← Real.rpow_add hc0]; norm_num
-    have h_comb_bd : lowerWR R v * |(Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
+    have h_comb_bd : lowerWR R v * |(Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
         C_k * c ^ (-1 : ℝ) * (v / R) := by
-      calc lowerWR R v * |(Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
+      calc lowerWR R v * |(Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
           ≤ (2 * (v / R) ^ 12) * (8 * C_ch ^ 2 * c ^ (-(2 / 3 : ℝ)) * v ^ (-(1 / 2 : ℝ))) :=
             mul_le_mul hwb.2.2 him_ec (abs_nonneg _) (by positivity)
         _ = 16 * C_ch ^ 2 * (v / R) * c ^ (-(2 / 3 : ℝ)) * ((v / R) ^ 11 * v ^ (-(1 / 2 : ℝ))) := by ring
-        _ ≤ 16 * C_ch ^ 2 * (v / R) * c ^ (-(2 / 3 : ℝ)) * (virasoroC1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ))) := by gcongr
-        _ = 16 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ) * (c ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ))) * (v / R) := by ring
+        _ ≤ 16 * C_ch ^ 2 * (v / R) * c ^ (-(2 / 3 : ℝ)) * (c1 ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ))) := by gcongr
+        _ = 16 * C_ch ^ 2 * c1 ^ (-1 : ℝ) * (c ^ (-(2 / 3 : ℝ)) * c ^ (-(1 / 3 : ℝ))) * (v / R) := by ring
         _ = C_k * c ^ (-1 : ℝ) * (v / R) := by dsimp [C_k]; rw [hc_m1]
     rw [abs_mul, abs_mul, abs_of_nonneg hwb.1]
-    calc lowerWR R v * |F_re (-v)| * |(Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
-        = (lowerWR R v * |(Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|) * |F_re (-v)| := by ring
+    calc lowerWR R v * |F_re (-v)| * |(Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
+        = (lowerWR R v * |(Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|) * |F_re (-v)| := by ring
       _ ≤ (C_k * c ^ (-1 : ℝ) * (v / R)) * |F_re (-v)| := by gcongr
   have h_v_int_bd : ∫ v in v₁..R, (v / R) * |F_re (-v)| ≤
-      (virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) + 2 * K_M * c ^ (-(1 / 3 : ℝ)) :=
-    weighted_tail_v_int_bd hc_10000 hR hR_AThr hR_AC hT_lo hT_R hT_hi hwf hmom_bd hM_pos hv1_4 hR_v1
+      (virasoroAThr + 1) * c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) + 2 * K_M * c ^ (-(1 / 3 : ℝ)) :=
+    weighted_tail_v_int_bd_gen prob D cd hc_10000 hc_D hR hR_AThr hR_AC hT_lo hT_R hT_hi hwf hmom_bd hM_pos hv1_4 hR_v1
       hRR' hf_diff h_L1_neg hψ_re_cont_A2 hφR_deriv hφR_deriv_pos hφR_deriv_cont hφR_strictMono
       h_phiR_diff h_band_phiR hF_re_eq
   have hi_abs := (h_diff_int.mono_set (uIcc_subset_uIcc_right hv1_mem)).abs
@@ -998,132 +928,143 @@ private lemma weighted_slit_v1_R_bd {c T R K_M C_ch v₁ R' ρ_ch : ℝ} {g : �
     have hF_neg : ContinuousOn (fun v : ℝ => F_re (-v)) (Icc v₁ R) :=
       hF_re_cont.comp continuous_neg.continuousOn fun v hv => ⟨by linarith only [hv.2], by linarith only [hv1_pos, hv.1, hR0]⟩
     exact (continuousOn_const.mul ((continuous_id.div_const R).continuousOn.mul hF_neg.abs)).intervalIntegrable_of_Icc hR_v1
-  have hc43_pow : c ^ (-1 : ℝ) * c ^ (-(2 / 3 : ℝ)) ≤ c ^ (-(1 / 3 : ℝ)) := by
-    rw [← Real.rpow_add hc0]
-    exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
   have hc43_m13 : c ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ)) = c ^ (-(4 / 3 : ℝ)) := by
     rw [← Real.rpow_add hc0]; norm_num
-  have h_m_43 : C_k * c ^ (-1 : ℝ) * ((virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) +
+  have h_m_43 : C_k * c ^ (-1 : ℝ) * ((virasoroAThr + 1) * c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) +
       2 * K_M * c ^ (-(1 / 3 : ℝ))) ≤ (C_small + C_main) * c ^ (-(4 / 3 : ℝ)) := by
     have h1 : c ^ (-1 : ℝ) * c ^ (-(2 / 3 : ℝ)) ≤ c ^ (-(4 / 3 : ℝ)) := by
       rw [← Real.rpow_add hc0]; exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
-    have h2 : C_k * ((virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ)) = C_small := by
-      have hpow : virasoroC1 ^ (-1 : ℝ) * virasoroC1 ^ (-2 : ℝ) = virasoroC1 ^ (-3 : ℝ) := by
+    have h2 : C_k * ((virasoroAThr + 1) * c1 ^ (-2 : ℝ)) = C_small := by
+      have hpow : c1 ^ (-1 : ℝ) * c1 ^ (-2 : ℝ) = c1 ^ (-3 : ℝ) := by
         rw [← Real.rpow_add hc1_pos]; norm_num
       dsimp [C_k, C_small]
-      calc 16 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ) * ((virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ))
-          = 16 * C_ch ^ 2 * (virasoroC1 ^ (-1 : ℝ) * virasoroC1 ^ (-2 : ℝ)) * (virasoroAThr + 1) := by ring
-        _ = 16 * C_ch ^ 2 * virasoroC1 ^ (-3 : ℝ) * (virasoroAThr + 1) := by rw [hpow]
+      calc 16 * C_ch ^ 2 * c1 ^ (-1 : ℝ) * ((virasoroAThr + 1) * c1 ^ (-2 : ℝ))
+          = 16 * C_ch ^ 2 * (c1 ^ (-1 : ℝ) * c1 ^ (-2 : ℝ)) * (virasoroAThr + 1) := by ring
+        _ = 16 * C_ch ^ 2 * c1 ^ (-3 : ℝ) * (virasoroAThr + 1) := by rw [hpow]
     have h3 : C_k * (2 * K_M) = C_main := by dsimp [C_k, C_main]; ring
-    calc C_k * c ^ (-1 : ℝ) * ((virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) +
+    calc C_k * c ^ (-1 : ℝ) * ((virasoroAThr + 1) * c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) +
           2 * K_M * c ^ (-(1 / 3 : ℝ)))
-        = C_k * ((virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ)) * (c ^ (-1 : ℝ) * c ^ (-(2 / 3 : ℝ))) +
+        = C_k * ((virasoroAThr + 1) * c1 ^ (-2 : ℝ)) * (c ^ (-1 : ℝ) * c ^ (-(2 / 3 : ℝ))) +
             C_k * (2 * K_M) * (c ^ (-1 : ℝ) * c ^ (-(1 / 3 : ℝ))) := by ring
       _ ≤ C_small * c ^ (-(4 / 3 : ℝ)) + C_main * c ^ (-(4 / 3 : ℝ)) := by
           rw [h2, h3, hc43_m13]
           exact add_le_add (mul_le_mul_of_nonneg_left h1 (by dsimp [C_small]; have := virasoroAThr_pos; positivity)) le_rfl
       _ = (C_small + C_main) * c ^ (-(4 / 3 : ℝ)) := by ring
   calc |∫ v in v₁..R, lowerWR R v * F_re (-v) *
-        (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
+        (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
       ≤ ∫ v in v₁..R, |lowerWR R v * F_re (-v) *
-          (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| :=
+          (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| :=
         intervalIntegral.abs_integral_le_integral_abs hR_v1
     _ ≤ ∫ v in v₁..R, C_k * c ^ (-1 : ℝ) * ((v / R) * |F_re (-v)|) := by
         refine intervalIntegral.integral_mono_on hR_v1 hi_abs hi_rhs fun v hv => ?_
         exact (h_pt_bd v hv).trans_eq (by ring)
     _ = C_k * c ^ (-1 : ℝ) * ∫ v in v₁..R, (v / R) * |F_re (-v)| :=
         intervalIntegral.integral_const_mul _ _
-    _ ≤ C_k * c ^ (-1 : ℝ) * ((virasoroAThr + 1) * virasoroC1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) +
+    _ ≤ C_k * c ^ (-1 : ℝ) * ((virasoroAThr + 1) * c1 ^ (-2 : ℝ) * c ^ (-(2 / 3 : ℝ)) +
           2 * K_M * c ^ (-(1 / 3 : ℝ))) := mul_le_mul_of_nonneg_left h_v_int_bd (by positivity)
     _ ≤ (C_small + C_main) * c ^ (-(4 / 3 : ℝ)) := h_m_43
 
-/-- **`cts:combined-residual` (weighted slit-phase cancellation)**:
-`|X_w(R) + Y_win^w(R)| ≤ C c^{-4/3}` for `R ∈ [virasoroC1^2 c^{2/3}, 4 virasoroC1^2 c^{2/3}]`. -/
-theorem virasoro_slit_phase_weighted_bound :
-    ∃ cc C : ℝ, virasoroCQEnv ≤ cc ∧ 0 ≤ C ∧
+/-! ### 2. Main general-weight and Virasoro weighted slit-phase theorems -/
+
+/-- **`cts:combined-residual` (general-weight weighted slit-phase cancellation)**:
+for every `prob : FixedWeightProblem`, `Q : LemmaQData prob`, Lemma `Q` disc data
+`D : RoscDiscData prob`, chart data `cd : BoasChartData c0 γ0 c1 phi uhat` with
+`10 * c1 ≤ D.b_disc`, and phase-transfer identity `pm : ChartPhaseMatch c1 uhat Gout`:
+`|X_w(R) + Y_win^w(R)| ≤ C c^{-4/3}` for `R ∈ [c1² c^{2/3}, 4 c1² c^{2/3}]`. -/
+theorem fixedWeight_slit_phase_weighted_bound (prob : FixedWeightProblem) (Q : LemmaQData prob)
+    (D : RoscDiscData prob)
+    {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (cd : BoasChartData c0 γ0 c1 phi uhat) (hc1_disc : 10 * c1 ≤ D.b_disc)
+    {Gout : ℂ → ℂ} (pm : ChartPhaseMatch c1 uhat Gout) :
+    ∃ cc C : ℝ, max D.c_disc Q.cQ ≤ cc ∧ 0 ≤ C ∧
       ∀ {c T R : ℝ} {g : ℝ → ℝ}, cc ≤ c →
-        virasoroProblem.IsWeaklyFeasible (c / 12) T g →
-        LowerViolator virasoroPhi c T →
+        prob.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator phi c T →
         T ≤ virasoroDeltaChart c (-virasoroAThr) →
-        LowerRadiusRange virasoroC1 c R →
+        LowerRadiusRange c1 c R →
           |(∫ v in (0 : ℝ)..R, lowerWR R v *
-              (lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)).re *
+              (lowerF prob phi c g ((-v : ℝ) : ℂ)).re *
               Real.sin (4 / 3 * v ^ (3 / 2 : ℝ))) +
-            (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
-              (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (virasoroPhi c ((-R : ℝ) : ℂ)).re),
-                lowerTaper virasoroPhi virasoroUhat c R t * (g t * virasoroProblem.cardyV (c / 12) t) *
+            (prob.cardyNorm (c / 12) g)⁻¹ *
+              (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re),
+                lowerTaper phi uhat c R t * (g t * prob.cardyV (c / 12) t) *
                   lowerSc Gout c (√(3 * t / c)))| ≤
             C * c ^ (-(4 / 3 : ℝ)) := by
-  obtain ⟨cc_h, _, hcc_hQ, _, hHolo⟩ := lowerF_virasoro_holo_real
-  obtain ⟨cc_ch, C_ch, hCch_nn, hCh⟩ := virasoroChart_holds
-  obtain ⟨c_M, K_M, hcM_max, hKM_pos, hMom⟩ := virasoro_moments_any_radius
+  obtain ⟨cc_h, _, hcc_hD, _, hHolo⟩ :=
+    lowerF_fixedWeight_holo_real prob D cd.hc1_pos hc1_disc cd.hchart
+  obtain ⟨cc_ch, C_ch, hCch_nn, hCh⟩ := cd.hchart
+  obtain ⟨c_M, K_M, hcM_max, hKM_pos, hMom⟩ :=
+    fixedWeight_moments_any_radius prob Q cd.hc1_pos cd.hc1_bv cd.hchart
+  have hc1_pos := cd.hc1_pos
   let v₁ : ℝ := max 4 (2 * C_ch + 2)
   have hv1_4 : 4 ≤ v₁ := le_max_left _ _
   have hv1_pos : 0 < v₁ := by linarith only [hv1_4]
-  let C_w := 4 / slitA (xiStar + chartParams.r_τ) ^ 2
-  let C_st := 2 * virasoroC1 ^ (-24 : ℝ)
-  let C_v1 := 4 * v₁ ^ 12 * virasoroC1 ^ (-24 : ℝ)
-  let C_small := 16 * C_ch ^ 2 * virasoroC1 ^ (-3 : ℝ) * (virasoroAThr + 1)
-  let C_main := 32 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ) * K_M
+  let C_w := 4 / slitA windowXHi ^ 2
+  let C_st := 2 * c1 ^ (-24 : ℝ)
+  let C_v1 := 4 * v₁ ^ 12 * c1 ^ (-24 : ℝ)
+  let C_small := 16 * C_ch ^ 2 * c1 ^ (-3 : ℝ) * (virasoroAThr + 1)
+  let C_main := 32 * C_ch ^ 2 * c1 ^ (-1 : ℝ) * K_M
   let C_tot : ℝ := C_w + C_st + C_v1 + C_small + C_main
   have hC_tot_nn : 0 ≤ C_tot := by
-    have := virasoroC1_pos; have := virasoroAThr_pos; positivity
+    have := virasoroAThr_pos; positivity
   let cc : ℝ := max (max (max cc_h cc_ch) c_M)
-    (max (max (((v₁ + 1) / virasoroC1 ^ 2) ^ (3 / 2 : ℝ) + 1)
-      ((max (4 * C_ch) (max (2 * betaTip * chartParams.M_ψ + 2) (4 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ))) + 2) ^ 3 + 1))
-      (max ((max 16 (2 * (virasoroAThr + 1)) / virasoroC1 ^ 2) ^ (3 / 2 : ℝ) + 1) 10000))
-  have hcc_Q : virasoroCQEnv ≤ cc :=
-    hcc_hQ.trans ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _)))
-  refine ⟨cc, C_tot, hcc_Q, hC_tot_nn, ?_⟩
+    (max (max (((v₁ + 1) / c1 ^ 2) ^ (3 / 2 : ℝ) + 1)
+      ((max (4 * C_ch) (max (2 * betaTip * cd.M_ψ + 2) (4 * C_ch ^ 2 * c1 ^ (-1 : ℝ))) + 2) ^ 3 + 1))
+      (max ((max 16 (2 * (virasoroAThr + 1)) / c1 ^ 2) ^ (3 / 2 : ℝ) + 1) 10000))
+  have hcc_DQ : max D.c_disc Q.cQ ≤ cc := by
+    refine max_le ?_ ?_
+    · exact hcc_hD.trans ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _)))
+    · exact (le_max_left Q.cQ 10000).trans (hcM_max.trans ((le_max_right _ _).trans (le_max_left _ _)))
+  refine ⟨cc, C_tot, hcc_DQ, hC_tot_nn, ?_⟩
   intro c T R g hc hwf hviol hT_hi hR
   have hc_h : cc_h ≤ c := ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))).trans hc
+  have hc_D : D.c_disc ≤ c := hcc_hD.trans hc_h
   have hc_ch : cc_ch ≤ c := ((le_max_right _ _).trans ((le_max_left _ _).trans (le_max_left _ _))).trans hc
   have hc_M : c_M ≤ c := ((le_max_right _ _).trans (le_max_left _ _)).trans hc
-  have hc_v1 : ((v₁ + 1) / virasoroC1 ^ 2) ^ (3 / 2 : ℝ) + 1 ≤ c :=
+  have hc_v1 : ((v₁ + 1) / c1 ^ 2) ^ (3 / 2 : ℝ) + 1 ≤ c :=
     ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_right _ _))).trans hc
-  have hc_c13 : (max (4 * C_ch) (max (2 * betaTip * chartParams.M_ψ + 2) (4 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ))) + 2) ^ 3 + 1 ≤ c :=
+  have hc_c13 : (max (4 * C_ch) (max (2 * betaTip * cd.M_ψ + 2) (4 * C_ch ^ 2 * c1 ^ (-1 : ℝ))) + 2) ^ 3 + 1 ≤ c :=
     ((le_max_right _ _).trans ((le_max_left _ _).trans (le_max_right _ _))).trans hc
-  have hc_rmin : (max 16 (2 * (virasoroAThr + 1)) / virasoroC1 ^ 2) ^ (3 / 2 : ℝ) + 1 ≤ c :=
+  have hc_rmin : (max 16 (2 * (virasoroAThr + 1)) / c1 ^ 2) ^ (3 / 2 : ℝ) + 1 ≤ c :=
     ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hc
   have hc_10000 : 10000 ≤ c :=
     ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hc
   have hc0 : 0 < c := by linarith only [hc_10000]
   have hc1 : 1 ≤ c := by linarith only [hc_10000]
   have hc2 : 2 ≤ c := by linarith only [hc_10000]
-  have hc1_pos := virasoroC1_pos
   have hc23_pos : 0 < c ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hc0 _
   have hc13_pos : 0 < c ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hc0 _
-  have ha_shift : virasoroProblem.totalShift ≤ c / 12 := by
-    rw [virasoroProblem_totalShift]; linarith only [hc_10000]
-  obtain ⟨hT_lo, hT_a1, hR_thr, hR_AC, hT_R, hmom_bd, hB1_nn, hB2_nn, hM_pos, _⟩ :=
+  have ha_shift : prob.totalShift ≤ c / 12 := D.totalShift_le hc_D
+  have hA2_le_v : chartACAt D.b_disc c ^ 2 ≤ virasoroAC c ^ 2 := D.AC_sq_le_virasoro c hc0.le
+  obtain ⟨hT_lo, hR_thr, hR_AC, hT_R, hmom_bd, hB1_nn, hB2_nn, hM_pos, _⟩ :=
     hMom hc_M hwf hviol hT_hi hR
-  have hRmin_ge : max 16 (2 * (virasoroAThr + 1)) ≤ lowerRmin virasoroC1 c := by
-    have hbase : (max 16 (2 * (virasoroAThr + 1)) / virasoroC1 ^ 2) ^ (3 / 2 : ℝ) ≤ c := by linarith only [hc_rmin]
+  have hRmin_ge : max 16 (2 * (virasoroAThr + 1)) ≤ lowerRmin c1 c := by
+    have hbase : (max 16 (2 * (virasoroAThr + 1)) / c1 ^ 2) ^ (3 / 2 : ℝ) ≤ c := by linarith only [hc_rmin]
     have hp := Real.rpow_le_rpow (by positivity) hbase (by norm_num : (0 : ℝ) ≤ 2 / 3)
     rw [← Real.rpow_mul (by positivity)] at hp; norm_num at hp
     unfold lowerRmin
     calc max 16 (2 * (virasoroAThr + 1))
-        = (max 16 (2 * (virasoroAThr + 1)) / virasoroC1 ^ 2) * virasoroC1 ^ 2 := by field_simp [hc1_pos.ne']
-      _ ≤ c ^ (2 / 3 : ℝ) * virasoroC1 ^ 2 := by gcongr
-      _ = virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := by ring
-  have hRmin_v1 : v₁ + 1 ≤ lowerRmin virasoroC1 c := by
-    have hbase : ((v₁ + 1) / virasoroC1 ^ 2) ^ (3 / 2 : ℝ) ≤ c := by linarith only [hc_v1]
+        = (max 16 (2 * (virasoroAThr + 1)) / c1 ^ 2) * c1 ^ 2 := by field_simp [hc1_pos.ne']
+      _ ≤ c ^ (2 / 3 : ℝ) * c1 ^ 2 := by gcongr
+      _ = c1 ^ 2 * c ^ (2 / 3 : ℝ) := by ring
+  have hRmin_v1 : v₁ + 1 ≤ lowerRmin c1 c := by
+    have hbase : ((v₁ + 1) / c1 ^ 2) ^ (3 / 2 : ℝ) ≤ c := by linarith only [hc_v1]
     have hp := Real.rpow_le_rpow (by positivity) hbase (by norm_num : (0 : ℝ) ≤ 2 / 3)
     rw [← Real.rpow_mul (by positivity)] at hp; norm_num at hp
     unfold lowerRmin
-    calc v₁ + 1 = ((v₁ + 1) / virasoroC1 ^ 2) * virasoroC1 ^ 2 := by field_simp [hc1_pos.ne']
-      _ ≤ c ^ (2 / 3 : ℝ) * virasoroC1 ^ 2 := by gcongr
-      _ = virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := by ring
-  have hmin16 : 16 ≤ lowerRmin virasoroC1 c := (le_max_left _ _).trans hRmin_ge
+    calc v₁ + 1 = ((v₁ + 1) / c1 ^ 2) * c1 ^ 2 := by field_simp [hc1_pos.ne']
+      _ ≤ c ^ (2 / 3 : ℝ) * c1 ^ 2 := by gcongr
+      _ = c1 ^ 2 * c ^ (2 / 3 : ℝ) := by ring
+  have hmin16 : 16 ≤ lowerRmin c1 c := (le_max_left _ _).trans hRmin_ge
   have hR_ge16 : 16 ≤ R := hmin16.trans hR.1
   have hR_AThr : 2 * (virasoroAThr + 1) ≤ R := (le_max_right _ _).trans (hRmin_ge.trans hR.1)
   have hR_v1 : v₁ ≤ R := by linarith only [hRmin_v1, hR.1]
   have hR4 : 4 ≤ R := hv1_4.trans hR_v1
   have hR0 : 0 < R := by linarith only [hR4]
-  have hR_hi : R ≤ lowerRmax virasoroC1 c := hR.2
-  have hc13_ge : max (4 * C_ch) (max (2 * betaTip * chartParams.M_ψ + 2) (4 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ))) + 2 ≤
+  have hR_hi : R ≤ lowerRmax c1 c := hR.2
+  have hc13_ge : max (4 * C_ch) (max (2 * betaTip * cd.M_ψ + 2) (4 * C_ch ^ 2 * c1 ^ (-1 : ℝ))) + 2 ≤
       c ^ (1 / 3 : ℝ) := by
-    have h1 : (max (4 * C_ch) (max (2 * betaTip * chartParams.M_ψ + 2) (4 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ))) + 2) ^ (3 : ℕ) ≤ c := by
+    have h1 : (max (4 * C_ch) (max (2 * betaTip * cd.M_ψ + 2) (4 * C_ch ^ 2 * c1 ^ (-1 : ℝ))) + 2) ^ (3 : ℕ) ≤ c := by
       linarith only [hc_c13]
     have hp := Real.rpow_le_rpow (by positivity) h1 (by norm_num : (0 : ℝ) ≤ 1 / 3)
     rwa [← Real.rpow_natCast _ 3, ← Real.rpow_mul (by positivity),
@@ -1132,11 +1073,11 @@ theorem virasoro_slit_phase_weighted_bound :
     rw [Real.rpow_neg hc0.le]
     have h4 : 4 * C_ch ≤ c ^ (1 / 3 : ℝ) := le_trans (le_trans (le_max_left _ _) (by linarith)) hc13_ge
     rw [← div_eq_mul_inv, div_le_iff₀ hc13_pos]; linarith only [h4]
-  have hc_strip : (2 * betaTip * chartParams.M_ψ + 2) ^ 3 + 1 ≤ c := by
-    have hbm : 0 ≤ 2 * betaTip * chartParams.M_ψ + 2 := by
-      have := betaTip_pos; have := chartParams.hMψ_nn; positivity
-    have hp : (2 * betaTip * chartParams.M_ψ + 2) ^ 3 ≤
-        (max (4 * C_ch) (max (2 * betaTip * chartParams.M_ψ + 2) (4 * C_ch ^ 2 * virasoroC1 ^ (-1 : ℝ))) + 2) ^ 3 :=
+  have hc_strip : (2 * betaTip * cd.M_ψ + 2) ^ 3 + 1 ≤ c := by
+    have hbm : 0 ≤ 2 * betaTip * cd.M_ψ + 2 := by
+      have := betaTip_pos; have := cd.hMψ_nn; positivity
+    have hp : (2 * betaTip * cd.M_ψ + 2) ^ 3 ≤
+        (max (4 * C_ch) (max (2 * betaTip * cd.M_ψ + 2) (4 * C_ch ^ 2 * c1 ^ (-1 : ℝ))) + 2) ^ 3 :=
       pow_le_pow_left₀ hbm (((le_max_left _ _).trans (le_max_right _ _)).trans (by linarith)) 3
     linarith only [hp, hc_c13]
   have hCch_c1 : C_ch * c ^ (-1 : ℝ) ≤ 1 / 2 := by
@@ -1146,7 +1087,6 @@ theorem virasoro_slit_phase_weighted_bound :
   have hsq_bd_v1 : ∀ v : ℝ, v₁ ≤ v → 4 * v ^ (-(1 / 2 : ℝ)) * (C_ch * c ^ (-(1 / 3 : ℝ))) ^ 2 ≤ 1 := by
     intro v hv
     have hv12 : v ^ (-(1 / 2 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by linarith only [hv1_4, hv]) (by norm_num)
-    have hc13_1 : c ^ (-(1 / 3 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num)
     have h1 : (C_ch * c ^ (-(1 / 3 : ℝ))) ^ 2 ≤ (1 / 4 : ℝ) ^ 2 := by
       exact pow_le_pow_left₀ (mul_nonneg hCch_nn (Real.rpow_nonneg hc0.le _)) hCch_c13 2
     calc 4 * v ^ (-(1 / 2 : ℝ)) * (C_ch * c ^ (-(1 / 3 : ℝ))) ^ 2
@@ -1156,14 +1096,14 @@ theorem virasoro_slit_phase_weighted_bound :
   obtain ⟨⟨R', hRR', hf_diff, _, hf_real, hf_A2, hφ_real_h⟩, hL1⟩ := hHolo hc_h hwf hR
   obtain ⟨⟨ρ_ch, hrm_lt_ρ, hφ_diff⟩, hφ_im_ch, hφ_bd_ch, hφ_uhat_ch, _⟩ := hCh c hc_ch
   have hR_lt_ρch : R < ρ_ch := hR_hi.trans_lt hrm_lt_ρ
-  have hφ_real_R : ∀ x : ℝ, |x| ≤ R → (virasoroPhi c (x : ℂ)).im = 0 := fun x hx =>
+  have hφ_real_R : ∀ x : ℝ, |x| ≤ R → (phi c (x : ℂ)).im = 0 := fun x hx =>
     hφ_im_ch x (hx.trans hR_hi)
-  have hφ_close_R : ∀ z ∈ closedBall (0 : ℂ) R, ‖virasoroPhi c z - z‖ ≤ C_ch * c ^ (-(1 / 3 : ℝ)) :=
+  have hφ_close_R : ∀ z ∈ closedBall (0 : ℂ) R, ‖phi c z - z‖ ≤ C_ch * c ^ (-(1 / 3 : ℝ)) :=
     fun z hz => (hφ_bd_ch z ((mem_closedBall_zero_iff.mp hz).trans hR_hi)).1
-  have hφ_der_R : ∀ z ∈ closedBall (0 : ℂ) R, ‖deriv (virasoroPhi c) z - 1‖ ≤ 1 / 2 :=
+  have hφ_der_R : ∀ z ∈ closedBall (0 : ℂ) R, ‖deriv (phi c) z - 1‖ ≤ 1 / 2 :=
     fun z hz => (hφ_bd_ch z ((mem_closedBall_zero_iff.mp hz).trans hR_hi)).2.trans hCch_c1
-  let φR : ℝ → ℝ := fun u => (virasoroPhi c (u : ℂ)).re
-  let φR' : ℝ → ℝ := fun u => (deriv (virasoroPhi c) (u : ℂ)).re
+  let φR : ℝ → ℝ := fun u => (phi c (u : ℂ)).re
+  let φR' : ℝ → ℝ := fun u => (deriv (phi c) (u : ℂ)).re
   have hφR_deriv : ∀ u ∈ Icc (-R) R, HasDerivAt φR (φR' u) u := fun u hu => by
     have hz_ball : (u : ℂ) ∈ ball (0 : ℂ) ρ_ch :=
       mem_ball_zero_iff.mpr (by rw [Complex.norm_real, Real.norm_eq_abs]; exact (abs_le.mpr hu).trans_lt hR_lt_ρch)
@@ -1172,9 +1112,9 @@ theorem virasoro_slit_phase_weighted_bound :
   have hφR_deriv_pos : ∀ u ∈ Icc (-R) R, (1 / 2 : ℝ) ≤ φR' u := fun u hu => by
     have hbd := hφ_der_R (u : ℂ) (mem_closedBall_zero_iff.mpr (by
       rw [Complex.norm_real, Real.norm_eq_abs]; exact abs_le.mpr hu))
-    have hre : 1 - φR' u ≤ ‖deriv (virasoroPhi c) (u : ℂ) - 1‖ := by
-      have h1 : |1 - φR' u| ≤ ‖(1 : ℂ) - deriv (virasoroPhi c) (u : ℂ)‖ := by
-        simpa [φR'] using Complex.abs_re_le_norm ((1 : ℂ) - deriv (virasoroPhi c) (u : ℂ))
+    have hre : 1 - φR' u ≤ ‖deriv (phi c) (u : ℂ) - 1‖ := by
+      have h1 : |1 - φR' u| ≤ ‖(1 : ℂ) - deriv (phi c) (u : ℂ)‖ := by
+        simpa [φR'] using Complex.abs_re_le_norm ((1 : ℂ) - deriv (phi c) (u : ℂ))
       rw [norm_sub_rev] at h1
       exact (le_abs_self _).trans h1
     linarith only [hbd, hre]
@@ -1186,7 +1126,7 @@ theorem virasoro_slit_phase_weighted_bound :
   have h_phiR_diff : ∀ u ∈ Icc (-R) R, |φR u - u| ≤ 1 / 4 := fun u hu => by
     have h1 := hφ_close_R (u : ℂ) (mem_closedBall_zero_iff.mpr (by
       rw [Complex.norm_real, Real.norm_eq_abs]; exact abs_le.mpr hu))
-    have h2 : φR u - u = (virasoroPhi c (u : ℂ) - (u : ℂ)).re := by simp [φR]
+    have h2 : φR u - u = (phi c (u : ℂ) - (u : ℂ)).re := by simp [φR]
     rw [h2]
     exact ((Complex.abs_re_le_norm _).trans h1).trans hCch_c13
   have hφR_negR : φR (-R) < 0 := by
@@ -1194,45 +1134,38 @@ theorem virasoro_slit_phase_weighted_bound :
     linarith only [h1, hR4]
   have hφR_0_abs : |φR 0| ≤ 1 / 4 := by
     simpa [φR] using h_phiR_diff 0 ⟨by linarith only [hR0], hR0.le⟩
-  have h_band_phiR : ∀ u ∈ Icc (-R) R, -(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ φR u ∧ |φR u| ≤ virasoroAC c ^ 2 := by
+  have h_band_phiR : ∀ u ∈ Icc (-R) R, -(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ φR u ∧
+      |φR u| ≤ chartACAt D.b_disc c ^ 2 := by
     intro u hu
     have h1 := (abs_le.mp (h_phiR_diff u hu)).1
     have hA2 := (hφ_real_h u (abs_le.mpr hu)).2.1
-    have h5 : 4 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) + 1 / 4 ≤ 5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := by
-      have hr : 16 ≤ virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := by
-        change 16 ≤ lowerRmin virasoroC1 c; exact hmin16
+    have h5 : 4 * c1 ^ 2 * c ^ (2 / 3 : ℝ) + 1 / 4 ≤ 5 * c1 ^ 2 * c ^ (2 / 3 : ℝ) := by
+      have hr : 16 ≤ c1 ^ 2 * c ^ (2 / 3 : ℝ) := by
+        change 16 ≤ lowerRmin c1 c; exact hmin16
       linarith only [hr]
     have hur : -R ≤ u := hu.1
-    have hrm : R ≤ 4 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := hR_hi
+    have hrm : R ≤ 4 * c1 ^ 2 * c ^ (2 / 3 : ℝ) := hR_hi
     refine ⟨by linarith only [h1, hur, hrm, h5], ?_⟩
-    linarith only [h1, hA2, hR_AC, show (0 : ℝ) ≤ virasoroAC c ^ 2 by positivity]
+    linarith only [hA2, show (0 : ℝ) ≤ chartACAt D.b_disc c ^ 2 by positivity]
   have hΔ0_pos : 0 < virasoroDeltaChart c 0 := virasoroDeltaChart_pos hc0 (by rw [abs_zero]; positivity)
   have hΔ0_eq : virasoroDeltaChart c 0 = c * xiStar ^ 2 / 3 := by
     rw [virasoroDeltaChart_zero]; unfold xiBar; ring
   have hΔ_le : virasoroDeltaChart c 0 ≤ virasoroDeltaChart c (φR (-R)) := by
-    have h1 := (h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).2
+    have h1 := ((h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).2).trans hA2_le_v
     exact (virasoroDeltaChart_strictAnti hc0).antitoneOn
       (abs_le.mp h1) ⟨neg_nonpos.mpr (sq_nonneg _), sq_nonneg _⟩ hφR_negR.le
   have hut_A2 : ∀ ut ∈ Icc (φR (-R)) 0, |ut| ≤ virasoroAC c ^ 2 := fun ut hut =>
-    abs_le.mpr ⟨(abs_le.mp (h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).2).1.trans hut.1,
+    abs_le.mpr ⟨(abs_le.mp (((h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).2).trans hA2_le_v)).1.trans hut.1,
       hut.2.trans (sq_nonneg _)⟩
-  have hut_A2_0 : ∀ ut ∈ Icc (φR (-R)) (φR 0), |ut| ≤ virasoroAC c ^ 2 := fun ut hut => by
-    have hA2_neg := (h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).2
-    have hA2_0 := (h_band_phiR 0 ⟨by linarith only [hR0], hR0.le⟩).2
-    exact abs_le.mpr ⟨(abs_le.mp hA2_neg).1.trans hut.1, hut.2.trans (abs_le.mp hA2_0).2⟩
-  have hut_A2_00 : ∀ ut ∈ Icc (min (φR 0) 0) (max (φR 0) 0), |ut| ≤ virasoroAC c ^ 2 := fun ut hut => by
-    have hA2_0 := (h_band_phiR 0 ⟨by linarith only [hR0], hR0.le⟩).2
-    exact abs_le.mpr ⟨(le_min (abs_le.mp hA2_0).1 (by linarith only [hA2_0, sq_nonneg (virasoroAC c)])).trans hut.1,
-      hut.2.trans (max_le (abs_le.mp hA2_0).2 (sq_nonneg _))⟩
-  let X_hi := xiStar + chartParams.r_τ
+  let X_hi := windowXHi
   let K_ut : ℝ → ℝ := fun ut =>
     (Complex.exp ((4 / 3 : ℂ) * (ut : ℂ) * airyUpSqrt (ut : ℂ) +
-      2 * airyUpSqrt (ut : ℂ) * ((virasoroUhat c ut : ℂ) - (ut : ℂ)))).im
-  have h_uhat_cont : ContinuousOn (virasoroUhat c) (Icc (-(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) :=
-    uhat_continuousOn_band hc_10000 hmin16
-  have hK_ut_cont : ContinuousOn K_ut (Icc (-(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) := by
+      2 * airyUpSqrt (ut : ℂ) * ((uhat c ut : ℂ) - (ut : ℂ)))).im
+  have h_uhat_cont : ContinuousOn (uhat c) (Icc (-(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) :=
+    uhat_continuousOn_band_gen cd hc_10000 hmin16
+  have hK_ut_cont : ContinuousOn K_ut (Icc (-(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) := by
     have hsqrt_c : ContinuousOn (fun ut : ℝ => airyUpSqrt (ut : ℂ))
-        (Icc (-(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) :=
+        (Icc (-(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) :=
       continuousOn_airyUpSqrt_half.comp Complex.continuous_ofReal.continuousOn fun _ _ => by simp
     dsimp [K_ut]
     exact Complex.continuous_im.comp_continuousOn
@@ -1240,15 +1173,13 @@ theorem virasoro_slit_phase_weighted_bound :
         ((continuousOn_const.mul hsqrt_c).mul
           ((Complex.continuous_ofReal.comp_continuousOn h_uhat_cont).sub
             Complex.continuous_ofReal.continuousOn))).cexp)
-  have hψ_re_cont_A2 : ContinuousOn (fun ut : ℝ => (psiTilde virasoroProblem c g (ut : ℂ)).re)
-      (Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2)) := by
-    rw [funext (psiTilde_virasoroProblem hc0.le g)]
-    exact Complex.continuous_re.comp_continuousOn
-      (((virasoroPsiTilde_analyticOnNhd (by linarith only [hc_10000]) hwf.1).continuousOn.mono
-        (virasoro_closedBall_subset_psiDom hc0)).comp Complex.continuous_ofReal.continuousOn
+  have hψ_re_cont_A2 : ContinuousOn (fun ut : ℝ => (psiTilde prob c g (ut : ℂ)).re)
+      (Icc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2)) :=
+    Complex.continuous_re.comp_continuousOn
+      (((D.analytic hc_D hwf.1).continuousOn.mono
+        (D.closedBall_subset_psiDom hc0)).comp Complex.continuous_ofReal.continuousOn
         fun ut hut => mem_closedBall_zero_iff.mpr (by simpa [Real.norm_eq_abs] using abs_le.mpr hut))
-  -- Bounds on `virasoroUhat c ut` for `ut ∈ [φR (-R), 0]`
-  have huhat_bd_on_neg : ∀ ut ∈ Icc (φR (-R)) 0, |virasoroUhat c ut| ≤ R := by
+  have huhat_bd_on_neg : ∀ ut ∈ Icc (φR (-R)) 0, |uhat c ut| ≤ R := by
     intro ut hut
     rcases le_total ut (φR 0) with hle | hge
     · have hcont_φR : ContinuousOn φR (Icc (-R) 0) := fun u hu =>
@@ -1256,16 +1187,16 @@ theorem virasoro_slit_phase_weighted_bound :
       obtain ⟨u, hu, hu_eq⟩ := intermediate_value_Icc (by linarith only [hR0]) hcont_φR ⟨hut.1, hle⟩
       rw [← hu_eq, hφ_uhat_ch u ((abs_le.mpr ⟨hu.1, hu.2.trans hR0.le⟩).trans hR_hi)]
       exact abs_le.mpr ⟨hu.1, hu.2.trans hR0.le⟩
-    · have hut_lo : -(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut :=
+    · have hut_lo : -(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut :=
         (h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).1.trans hut.1
-      have hsub := virasoroUhat_sub_id_le_half hc_10000 hmin16 hc_strip hut_lo (hut.2.trans (by norm_num))
+      have hsub := uhat_sub_id_le_half_gen cd hc_10000 hmin16 hc_strip hut_lo (hut.2.trans (by norm_num))
       have hut_abs : |ut| ≤ 1 / 4 := abs_le.mpr ⟨(abs_le.mp hφR_0_abs).1.trans hge, hut.2.trans (by norm_num)⟩
-      calc |virasoroUhat c ut| = |ut + (virasoroUhat c ut - ut)| := by ring_nf
-        _ ≤ |ut| + |virasoroUhat c ut - ut| := abs_add_le _ _
+      calc |uhat c ut| = |ut + (uhat c ut - ut)| := by ring_nf
+        _ ≤ |ut| + |uhat c ut - ut| := abs_add_le _ _
         _ ≤ 1 / 4 + 1 / 2 := add_le_add hut_abs hsub
         _ ≤ R := by linarith only [hR4]
-  let gV : ℝ → ℝ := fun t => g t * virasoroProblem.cardyV (c / 12) t
-  let tap : ℝ → ℝ := fun t => lowerTaper virasoroPhi virasoroUhat c R t
+  let gV : ℝ → ℝ := fun t => g t * prob.cardyV (c / 12) t
+  let tap : ℝ → ℝ := fun t => lowerTaper phi uhat c R t
   let sinF : ℝ → ℝ := fun t =>
     Real.sin (lowerThetaEps Gout (c ^ (-2 : ℝ)) (lowerY (√(3 * t / c))) -
       2 * π * c * cumulN (√(3 * t / c)))
@@ -1305,38 +1236,35 @@ theorem virasoro_slit_phase_weighted_bound :
       have hut0 : ut = 0 := le_antisymm hut.2 (not_lt.mp hge)
       rw [hut0] at hut_eq
       linarith only [ht.1, hut_eq]
-    have hut_lo : -(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut :=
+    have hut_lo : -(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut :=
       (h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).1.trans hut.1
-    have hlb := lowerLangerPhase_band hc0 hut_lo hut_neg
-    have hε0 : 0 ≤ c ^ (-2 : ℝ) := Real.rpow_nonneg hc0.le (-2)
-    have hε1 : c ^ (-2 : ℝ) ≤ 1 / 4 := by
-      rw [Real.rpow_neg hc0.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, one_div]
-      have : (4 : ℝ) ≤ c ^ (2 : ℕ) := by nlinarith only [hc_10000]
-      exact inv_anti₀ (by positivity) this
-    have hx_lt_X : √(3 * virasoroDeltaChart c ut / c) < X_hi :=
-      (chartParams.hψ_phase (c ^ (-2 : ℝ)) hε0 hε1 _ hlb.2.2 hlb.2.1).1
-    have hsin_eq := lowerEc_K_ut_sin_eq hc2 hut_lo hut_neg
+    have hlb := lowerLangerPhase_band_gen cd hc0 hut_lo hut_neg
+    have hx_le_X : √(3 * virasoroDeltaChart c ut / c) ≤ X_hi := by
+      have hdiv := (virasoroDeltaChart_div_mem hc0 hut_A2_pt).2
+      dsimp [X_hi, windowXHi]
+      exact Real.sqrt_le_sqrt (by rw [mul_div_assoc]; linarith only [hdiv])
+    have hsin_eq := lowerEc_ofReal_neg_sin_gen cd pm hc2 hut_lo hut_neg (rfl : uhat c ut = uhat c ut)
     have htap_bd : |tap t| ≤ 1 := by
-      have hcnd : virasoroDeltaChart c 0 ≤ t ∧ t ≤ virasoroDeltaChart c (virasoroPhi c ((-R : ℝ) : ℂ)).re :=
+      have hcnd : virasoroDeltaChart c 0 ≤ t ∧ t ≤ virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re :=
         ⟨ht.1.le, ht.2.le⟩
       dsimp [tap]; unfold lowerTaper
       simp only [hcnd.1, hcnd.2, and_self, ↓reduceIte, hut_uc]
       have hwb := lowerWR_bd_of_abs_le hR0 (by rw [abs_neg]; exact huhat_bd_on_neg ut hut)
       rw [abs_of_nonneg hwb.1]; exact hwb.2.1
-    rw [hut_eq] at hlb hx_lt_X hsin_eq
-    refine ⟨hlb.2.2, hx_lt_X.le, ?_, htap_bd⟩
+    rw [hut_eq] at hlb hx_le_X hsin_eq
+    refine ⟨hlb.2.2, hx_le_X, ?_, htap_bd⟩
     rw [hut_uc, ← hsin_eq]
   have htap_cont : ContinuousOn tap (Icc (virasoroDeltaChart c 0) (virasoroDeltaChart c (φR (-R)))) := by
     have h_uChart_c2 := uChart_continuousOn_deltaImg hc0 hφR_negR.le hut_A2
     rw [himg_eq] at h_uChart_c2
-    have heq_t : EqOn tap (fun t => lowerWR R (-virasoroUhat c (virasoroUChart c (t / c))))
+    have heq_t : EqOn tap (fun t => lowerWR R (-uhat c (virasoroUChart c (t / c))))
         (Icc (virasoroDeltaChart c 0) (virasoroDeltaChart c (φR (-R)))) := fun t ht => by
-      have hcnd : virasoroDeltaChart c 0 ≤ t ∧ t ≤ virasoroDeltaChart c (virasoroPhi c ((-R : ℝ) : ℂ)).re := ht
+      have hcnd : virasoroDeltaChart c 0 ≤ t ∧ t ≤ virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re := ht
       dsimp [tap]; unfold lowerTaper; simp only [hcnd.1, hcnd.2, and_self, ↓reduceIte]
     refine ContinuousOn.congr ?_ heq_t
     have h_uc_maps : MapsTo (fun t => virasoroUChart c (t / c))
         (Icc (virasoroDeltaChart c 0) (virasoroDeltaChart c (φR (-R))))
-        (Icc (-(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) := by
+        (Icc (-(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) := by
       intro t ht
       rw [← himg_eq] at ht
       rcases ht with ⟨ut, hut, rfl⟩
@@ -1353,11 +1281,11 @@ theorem virasoro_slit_phase_weighted_bound :
   have hcont_t_K : ContinuousOn (fun t => tap t * gV t * K_ut (virasoroUChart c (t / c)))
       (Icc (virasoroDeltaChart c 0) (virasoroDeltaChart c (φR (-R)))) := by
     have hcont_gV : ContinuousOn gV (Icc (virasoroDeltaChart c 0) (virasoroDeltaChart c (φR (-R)))) :=
-      (hwf.1.cont.mul (continuous_cardyV virasoroProblem (c / 12)).continuousOn).mono
+      (hwf.1.cont.mul (continuous_cardyV prob (c / 12)).continuousOn).mono
         fun t (ht : t ∈ Icc _ _) => hΔ0_pos.le.trans ht.1
     have h_uc_maps : MapsTo (fun t => virasoroUChart c (t / c))
         (Icc (virasoroDeltaChart c 0) (virasoroDeltaChart c (φR (-R))))
-        (Icc (-(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) := by
+        (Icc (-(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2)) := by
       intro t ht
       rw [← himg_eq] at ht
       rcases ht with ⟨ut, hut, rfl⟩
@@ -1403,7 +1331,7 @@ theorem virasoro_slit_phase_weighted_bound :
       · have hx_gt : xiStar < √(3 * t / c) := by
           rcases eq_or_lt_of_le ht.2 with rfl | ht_lt
           · have hut_lo := (h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).1
-            exact (lowerLangerPhase_band hc0 hut_lo hφR_negR).2.2
+            exact (lowerLangerPhase_band_gen cd hc0 hut_lo hφR_negR).2.2
           · exact (h_ut_props t ⟨ht_gt, ht_lt⟩).1
         exact lowerWeps_eq hε0 hx_gt
     refine ContinuousOn.congr ?_ h_eq
@@ -1440,19 +1368,19 @@ theorem virasoro_slit_phase_weighted_bound :
     have h1 := hi_t_sin.mul_continuousOn (hWf_cont.mono (by rw [uIcc_of_le hΔ_le]))
     exact h1.congr_ae (ae_of_all _ fun t => by ring)
   have hw_res :
-      |(virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+      |(prob.cardyNorm (c / 12) g)⁻¹ *
           (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
             tap t * gV t * (Wf t * sinF t)) -
-        (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+        (prob.cardyNorm (c / 12) g)⁻¹ *
           (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
             tap t * gV t * sinF t)| ≤
         C_w * c ^ (-(4 / 3 : ℝ)) := by
     rw [← mul_sub, ← intervalIntegral.integral_sub hi_t_wsin hi_t_sin, abs_mul,
       abs_of_pos (inv_pos.mpr hM_pos)]
     have h_norm_int : IntervalIntegrable
-        (fun t => (C_w * c ^ (-2 : ℝ)) * (|g t| * virasoroProblem.cardyV (c / 12) t))
+        (fun t => (C_w * c ^ (-2 : ℝ)) * (|g t| * prob.cardyV (c / 12) t))
         volume (virasoroDeltaChart c 0) (virasoroDeltaChart c (φR (-R))) :=
-      (((hwf.1.cont.abs.mul (continuous_cardyV virasoroProblem (c / 12)).continuousOn).mono
+      (((hwf.1.cont.abs.mul (continuous_cardyV prob (c / 12)).continuousOn).mono
         fun t (ht : t ∈ Icc _ _) => hΔ0_pos.le.trans ht.1).const_mul _).intervalIntegrable_of_Icc hΔ_le
     have h_le_norm :
         ‖∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
@@ -1465,7 +1393,7 @@ theorem virasoro_slit_phase_weighted_bound :
         |∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
             (tap t * gV t * (Wf t * sinF t) - tap t * gV t * sinF t)| ≤
           ∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
-            (C_w * c ^ (-2 : ℝ)) * (|g t| * virasoroProblem.cardyV (c / 12) t) := by
+            (C_w * c ^ (-2 : ℝ)) * (|g t| * prob.cardyV (c / 12) t) := by
       refine h_le_norm.trans (intervalIntegral.integral_mono_ae_restrict hΔ_le (hi_t_wsin.sub hi_t_sin).norm h_norm_int ?_)
       have hne0 : ∀ᵐ t : ℝ ∂volume, t ≠ virasoroDeltaChart c 0 := ae_iff.mpr (by simp)
       have hne1 : ∀ᵐ t : ℝ ∂volume, t ≠ virasoroDeltaChart c (φR (-R)) := ae_iff.mpr (by simp)
@@ -1473,51 +1401,50 @@ theorem virasoro_slit_phase_weighted_bound :
       filter_upwards [hne0, hne1] with t ht0 ht1 ht_mem
       have hp := h_ut_props t ⟨lt_of_le_of_ne ht_mem.1 ht0.symm, lt_of_le_of_ne ht_mem.2 ht1⟩
       have hw1 := one_sub_lowerWeps_le hc2 hp.1.le hp.2.1
-      have hV_pt : 0 ≤ virasoroProblem.cardyV (c / 12) t :=
-        virasoroProblem.cardyV_nonneg ha_shift (hΔ0_pos.le.trans ht_mem.1)
+      have hV_pt : 0 ≤ prob.cardyV (c / 12) t :=
+        prob.cardyV_nonneg ha_shift (hΔ0_pos.le.trans ht_mem.1)
       have hsin_le : |sinF t| ≤ 1 := Real.abs_sin_le_one _
       have h_alg : tap t * gV t * (Wf t * sinF t) - tap t * gV t * sinF t =
-          tap t * (g t * virasoroProblem.cardyV (c / 12) t) * (Wf t - 1) * sinF t := by
+          tap t * (g t * prob.cardyV (c / 12) t) * (Wf t - 1) * sinF t := by
         dsimp [gV]; ring
       calc ‖tap t * gV t * (Wf t * sinF t) - tap t * gV t * sinF t‖
-          = |tap t| * (|g t| * virasoroProblem.cardyV (c / 12) t) * |Wf t - 1| * |sinF t| := by
+          = |tap t| * (|g t| * prob.cardyV (c / 12) t) * |Wf t - 1| * |sinF t| := by
             rw [Real.norm_eq_abs, h_alg, abs_mul, abs_mul, abs_mul, abs_mul, abs_of_nonneg hV_pt]
-        _ ≤ 1 * (|g t| * virasoroProblem.cardyV (c / 12) t) * (C_w * c ^ (-2 : ℝ)) * 1 := by
+        _ ≤ 1 * (|g t| * prob.cardyV (c / 12) t) * (C_w * c ^ (-2 : ℝ)) * 1 := by
             gcongr; exact hp.2.2.2; rw [abs_sub_comm]; exact hw1
-        _ = (C_w * c ^ (-2 : ℝ)) * (|g t| * virasoroProblem.cardyV (c / 12) t) := by ring
+        _ = (C_w * c ^ (-2 : ℝ)) * (|g t| * prob.cardyV (c / 12) t) := by ring
     have hM_le : ∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
-          |g t| * virasoroProblem.cardyV (c / 12) t ≤ virasoroProblem.cardyNorm (c / 12) g := by
+          |g t| * prob.cardyV (c / 12) t ≤ prob.cardyNorm (c / 12) g := by
       rw [intervalIntegral.integral_of_le hΔ_le]
       change ∫ t in Ioc (virasoroDeltaChart c 0) (virasoroDeltaChart c (φR (-R))),
-          |g t| * virasoroProblem.cardyV (c / 12) t ≤
-        ∫ t in Ioi (0 : ℝ), |g t| * virasoroProblem.cardyV (c / 12) t
+          |g t| * prob.cardyV (c / 12) t ≤
+        ∫ t in Ioi (0 : ℝ), |g t| * prob.cardyV (c / 12) t
       refine setIntegral_mono_set hwf.1.int_cardy ?_
         ((Ioc_subset_Ioc_left hΔ0_pos.le).trans Ioc_subset_Ioi_self).eventuallySubset
       refine ae_restrict_of_forall_mem measurableSet_Ioi fun t ht =>
-        mul_nonneg (abs_nonneg _) (virasoroProblem.cardyV_nonneg ha_shift ht.le)
+        mul_nonneg (abs_nonneg _) (prob.cardyV_nonneg ha_shift ht.le)
     rw [intervalIntegral.integral_const_mul] at hint_diff
     have hC_w_nn : 0 ≤ C_w := by dsimp [C_w]; positivity
     have hcw_le : C_w * c ^ (-2 : ℝ) ≤ C_w * c ^ (-(4 / 3 : ℝ)) :=
       mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)) hC_w_nn
-    calc (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+    calc (prob.cardyNorm (c / 12) g)⁻¹ *
           |∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
               (tap t * gV t * (Wf t * sinF t) - tap t * gV t * sinF t)|
-        ≤ (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
-            ((C_w * c ^ (-2 : ℝ)) * virasoroProblem.cardyNorm (c / 12) g) := by
+        ≤ (prob.cardyNorm (c / 12) g)⁻¹ *
+            ((C_w * c ^ (-2 : ℝ)) * prob.cardyNorm (c / 12) g) := by
           gcongr; exact hint_diff.trans (mul_le_mul_of_nonneg_left hM_le (by positivity))
       _ = C_w * c ^ (-2 : ℝ) := by field_simp [hM_pos.ne']
       _ ≤ C_w * c ^ (-(4 / 3 : ℝ)) := hcw_le
-  -- Step 2: Pull back `∫_{Δ 0}^{Δ(φR(-R))} tap * gV * sinF` to `ut ∈ [φR (-R), 0]`
   have h_t_to_ut :
-      (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+      (prob.cardyNorm (c / 12) g)⁻¹ *
           ∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))), tap t * gV t * sinF t =
-        ∫ ut in (φR (-R))..0, lowerWR R (-virasoroUhat c ut) *
-          (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut := by
+        ∫ ut in (φR (-R))..0, lowerWR R (-uhat c ut) *
+          (psiTilde prob c g (ut : ℂ)).re * K_ut ut := by
     have h_sin_eq :
-        (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+        (prob.cardyNorm (c / 12) g)⁻¹ *
             ∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))), tap t * gV t * sinF t =
-          (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+          (prob.cardyNorm (c / 12) g)⁻¹ *
             ∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
               tap t * gV t * K_ut (virasoroUChart c (t / c)) := by
       congr 1
@@ -1536,8 +1463,8 @@ theorem virasoro_slit_phase_weighted_bound :
         (virasoroDeltaChart c '' uIcc (φR (-R)) 0) := by
       rw [himg_eq]; exact hcont_t_K
     have hfn_sub : EqOn
-        (fun ut : ℝ => lowerWR R (-virasoroUhat c ut) * (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut)
-        (fun ut : ℝ => -((virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+        (fun ut : ℝ => lowerWR R (-uhat c ut) * (psiTilde prob c g (ut : ℂ)).re * K_ut ut)
+        (fun ut : ℝ => -((prob.cardyNorm (c / 12) g)⁻¹ *
           ((tap (virasoroDeltaChart c ut) * gV (virasoroDeltaChart c ut) *
             K_ut (virasoroUChart c (virasoroDeltaChart c ut / c))) *
           deriv (virasoroDeltaChart c) ut)))
@@ -1545,13 +1472,13 @@ theorem virasoro_slit_phase_weighted_bound :
       rw [uIcc_of_le hφR_negR.le] at hut
       have hmem : virasoroDeltaChart c ut ∈ Icc (virasoroDeltaChart c 0) (virasoroDeltaChart c (φR (-R))) :=
         himg_eq ▸ mem_image_of_mem _ (by rwa [uIcc_of_le hφR_negR.le])
-      have htap_eq : tap (virasoroDeltaChart c ut) = lowerWR R (-virasoroUhat c ut) := by
+      have htap_eq : tap (virasoroDeltaChart c ut) = lowerWR R (-uhat c ut) := by
         dsimp [tap]; unfold lowerTaper
         dsimp only [φR] at hmem
         simp only [hmem.1, hmem.2, and_self, ↓reduceIte]
         rw [virasoroUChart_deltaChart hc0 (hut_A2 ut hut)]
       dsimp only [gV]
-      rw [htap_eq, psiTilde_re_ofReal virasoroProblem hc0 hwf.1 (hut_A2 ut hut),
+      rw [htap_eq, psiTilde_re_ofReal prob hc0 hwf.1 (hut_A2 ut hut),
         virasoroUChart_deltaChart hc0 (hut_A2 ut hut)]
       ring
     rw [intervalIntegral.integral_congr hfn_sub, intervalIntegral.integral_neg,
@@ -1561,19 +1488,18 @@ theorem virasoro_slit_phase_weighted_bound :
     congr 1; congr 1
     simpa only [Function.comp_def] using
       (intervalIntegral.integral_comp_mul_deriv' hd_all hcont_der h_tap_K_cont).symm
-  -- Step 3: Split `[φR (-R), 0]` at `φR 0`
   have hφR_neg_0 : φR (-R) ≤ φR 0 :=
     hφR_strictMono.monotoneOn ⟨le_rfl, by linarith only [hR0]⟩ ⟨by linarith only [hR0], hR0.le⟩ (by linarith only [hR0])
-  have h_int_ut_full : ContinuousOn (fun ut : ℝ => lowerWR R (-virasoroUhat c ut) *
-      (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut)
+  have h_int_ut_full : ContinuousOn (fun ut : ℝ => lowerWR R (-uhat c ut) *
+      (psiTilde prob c g (ut : ℂ)).re * K_ut ut)
       (Icc (min (φR (-R)) (φR 0)) (max (φR 0) 0)) := by
     have hband : Icc (min (φR (-R)) (φR 0)) (max (φR 0) 0) ⊆
-        Icc (-(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2) := fun ut hut =>
+        Icc (-(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ))) (1 / 2) := fun ut hut =>
       ⟨(le_min (h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).1
         (h_band_phiR 0 ⟨by linarith only [hR0], hR0.le⟩).1).trans hut.1,
        hut.2.trans (max_le ((abs_le.mp hφR_0_abs).2.trans (by norm_num)) (by norm_num))⟩
     have hA2_full : Icc (min (φR (-R)) (φR 0)) (max (φR 0) 0) ⊆
-        Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) := fun ut hut =>
+        Icc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2) := fun ut hut =>
       (by
         have h1 := (abs_le.mp (h_band_phiR (-R) ⟨le_rfl, by linarith only [hR0]⟩).2).1
         have h2 := abs_le.mp (h_band_phiR 0 ⟨by linarith only [hR0], hR0.le⟩).2
@@ -1583,55 +1509,51 @@ theorem virasoro_slit_phase_weighted_bound :
     exact ((hWR_c.continuousOn.comp (ContinuousOn.neg (h_uhat_cont.mono hband)) (mapsTo_univ _ _)).mul
       (hψ_re_cont_A2.mono hA2_full)).mul (hK_ut_cont.mono hband)
   have h_ut_split :
-      (∫ ut in (φR (-R))..0, lowerWR R (-virasoroUhat c ut) *
-          (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut) =
-        (∫ ut in (φR (-R))..(φR 0), lowerWR R (-virasoroUhat c ut) *
-          (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut) +
-        (∫ ut in (φR 0)..0, lowerWR R (-virasoroUhat c ut) *
-          (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut) := by
+      (∫ ut in (φR (-R))..0, lowerWR R (-uhat c ut) *
+          (psiTilde prob c g (ut : ℂ)).re * K_ut ut) =
+        (∫ ut in (φR (-R))..(φR 0), lowerWR R (-uhat c ut) *
+          (psiTilde prob c g (ut : ℂ)).re * K_ut ut) +
+        (∫ ut in (φR 0)..0, lowerWR R (-uhat c ut) *
+          (psiTilde prob c g (ut : ℂ)).re * K_ut ut) := by
     have hmin : min (φR (-R)) (φR 0) ≤ φR (-R) := min_le_left _ _
     have hmax : max (φR 0) 0 ≥ 0 := le_max_right _ _
-    have hi1 : IntervalIntegrable (fun ut => lowerWR R (-virasoroUhat c ut) *
-        (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut) volume (φR (-R)) (φR 0) :=
+    have hi1 : IntervalIntegrable (fun ut => lowerWR R (-uhat c ut) *
+        (psiTilde prob c g (ut : ℂ)).re * K_ut ut) volume (φR (-R)) (φR 0) :=
       (h_int_ut_full.mono (Icc_subset_Icc hmin (le_max_left _ _))).intervalIntegrable_of_Icc hφR_neg_0
-    have hi2 : IntervalIntegrable (fun ut => lowerWR R (-virasoroUhat c ut) *
-        (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut) volume (φR 0) 0 := by
+    have hi2 : IntervalIntegrable (fun ut => lowerWR R (-uhat c ut) *
+        (psiTilde prob c g (ut : ℂ)).re * K_ut ut) volume (φR 0) 0 := by
       rcases le_total (φR 0) 0 with h | h
       · exact (h_int_ut_full.mono (Icc_subset_Icc (min_le_right _ _) hmax)).intervalIntegrable_of_Icc h
       · exact ((h_int_ut_full.mono (Icc_subset_Icc ((min_le_left _ _).trans hφR_negR.le)
           (le_max_left _ _))).intervalIntegrable_of_Icc h).symm
     exact (intervalIntegral.integral_add_adjacent_intervals hi1 hi2).symm
-  -- Bound the short strip `[φR 0, 0]` by `C_st * c^{-4/3}`
-  have h_strip_bd : |∫ ut in (φR 0)..0, lowerWR R (-virasoroUhat c ut) *
-      (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut| ≤ C_st * c ^ (-(4 / 3 : ℝ)) := by
-    have hQ3_L1 : ∫ ut in (-(virasoroAC c ^ 2))..(virasoroAC c ^ 2),
-        ‖psiTilde virasoroProblem c g (ut : ℂ)‖ ≤ 1 := by
-      rw [funext (psiTilde_virasoroProblem hc0.le g)]
-      exact (lemmaQ_part3 (hcc_Q.trans hc) hwf).2.1
-    have hA2_pos : 0 < virasoroAC c ^ 2 := by rw [virasoroAC_sq c hc0.le]; have := virasoroBV_pos; positivity
-    have h_int_A2 : IntervalIntegrable (fun ut : ℝ => ‖psiTilde virasoroProblem c g (ut : ℂ)‖)
-        volume (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) := by
-      rw [funext (psiTilde_virasoroProblem hc0.le g)]
-      exact (continuous_norm.comp_continuousOn ((virasoroPsiTilde_analyticOnNhd (by linarith only [hc_10000]) hwf.1).continuousOn.comp
-        Complex.continuous_ofReal.continuousOn fun ut hut => virasoro_closedBall_subset_psiDom hc0
+  have h_strip_bd : |∫ ut in (φR 0)..0, lowerWR R (-uhat c ut) *
+      (psiTilde prob c g (ut : ℂ)).re * K_ut ut| ≤ C_st * c ^ (-(4 / 3 : ℝ)) := by
+    have hQ3_L1 : ∫ ut in (-(chartACAt D.b_disc c ^ 2))..(chartACAt D.b_disc c ^ 2),
+        ‖psiTilde prob c g (ut : ℂ)‖ ≤ 1 := D.l1_le_one hc_D hwf
+    have hA2_pos : 0 < chartACAt D.b_disc c ^ 2 := by rw [D.AC_sq c hc0.le]; have := D.hb_pos; positivity
+    have h_int_A2 : IntervalIntegrable (fun ut : ℝ => ‖psiTilde prob c g (ut : ℂ)‖)
+        volume (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2) :=
+      (continuous_norm.comp_continuousOn ((D.analytic hc_D hwf.1).continuousOn.comp
+        Complex.continuous_ofReal.continuousOn fun ut hut => D.closedBall_subset_psiDom hc0
           (mem_closedBall_zero_iff.mpr (by rw [Complex.norm_real, Real.norm_eq_abs]; exact abs_le.mpr hut)))).intervalIntegrable_of_Icc
         (by linarith only [hA2_pos])
-    have hlo : min (φR 0) 0 ∈ Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) := by
+    have hlo : min (φR 0) 0 ∈ Icc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2) := by
       have h1 := abs_le.mp (h_band_phiR 0 ⟨by linarith only [hR0], hR0.le⟩).2
       exact ⟨le_min h1.1 (by linarith only [hA2_pos]), (min_le_right _ _).trans hA2_pos.le⟩
-    have hhi : max (φR 0) 0 ∈ Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2) := by
+    have hhi : max (φR 0) 0 ∈ Icc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2) := by
       have h1 := abs_le.mp (h_band_phiR 0 ⟨by linarith only [hR0], hR0.le⟩).2
-      exact ⟨(by linarith only [hA2_pos] : -(virasoroAC c ^ 2) ≤ 0).trans (le_max_right _ _),
+      exact ⟨(by linarith only [hA2_pos] : -(chartACAt D.b_disc c ^ 2) ≤ 0).trans (le_max_right _ _),
         max_le h1.2 hA2_pos.le⟩
-    have h_norm_sub : ∫ ut in (min (φR 0) 0)..(max (φR 0) 0), ‖psiTilde virasoroProblem c g (ut : ℂ)‖ ≤ 1 := by
+    have h_norm_sub : ∫ ut in (min (φR 0) 0)..(max (φR 0) 0), ‖psiTilde prob c g (ut : ℂ)‖ ≤ 1 := by
       rw [intervalIntegral.integral_of_le min_le_max]
-      have hle : ∫ ut in Ioc (min (φR 0) 0) (max (φR 0) 0), ‖psiTilde virasoroProblem c g (ut : ℂ)‖ ≤
-          ∫ ut in Ioc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2), ‖psiTilde virasoroProblem c g (ut : ℂ)‖ :=
+      have hle : ∫ ut in Ioc (min (φR 0) 0) (max (φR 0) 0), ‖psiTilde prob c g (ut : ℂ)‖ ≤
+          ∫ ut in Ioc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2), ‖psiTilde prob c g (ut : ℂ)‖ :=
         setIntegral_mono_set
           ((intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith only [hA2_pos])).mp h_int_A2)
           (ae_of_all _ fun _ => norm_nonneg _) (Ioc_subset_Ioc hlo.1 hhi.2).eventuallySubset
-      have h_eq_A2 : ∫ ut in (-(virasoroAC c ^ 2))..(virasoroAC c ^ 2), ‖psiTilde virasoroProblem c g (ut : ℂ)‖ =
-          ∫ ut in Ioc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2), ‖psiTilde virasoroProblem c g (ut : ℂ)‖ :=
+      have h_eq_A2 : ∫ ut in (-(chartACAt D.b_disc c ^ 2))..(chartACAt D.b_disc c ^ 2), ‖psiTilde prob c g (ut : ℂ)‖ =
+          ∫ ut in Ioc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2), ‖psiTilde prob c g (ut : ℂ)‖ :=
         intervalIntegral.integral_of_le (by linarith only [hA2_pos])
       rw [← h_eq_A2] at hle
       exact hle.trans hQ3_L1
@@ -1640,83 +1562,83 @@ theorem virasoro_slit_phase_weighted_bound :
       rcases le_or_gt 0 ut with hut_nn | hut_neg
       · have hs : airyUpSqrt (ut : ℂ) = ((√ut : ℝ) : ℂ) := airyUpSqrt_ofReal_nonneg hut_nn
         have him0 : ((4 / 3 : ℂ) * (ut : ℂ) * ((√ut : ℝ) : ℂ) +
-            2 * ((√ut : ℝ) : ℂ) * ((virasoroUhat c ut : ℂ) - (ut : ℂ))).im = 0 := by simp
+            2 * ((√ut : ℝ) : ℂ) * ((uhat c ut : ℂ) - (ut : ℂ))).im = 0 := by simp
         rw [hs, Complex.exp_im, him0, Real.sin_zero, mul_zero, abs_zero]; norm_num
       · have hs : airyUpSqrt (ut : ℂ) = ((√(-ut) : ℝ) : ℂ) * I :=
           by simpa only [neg_neg] using airyUpSqrt_ofReal_neg (by linarith only [hut_neg] : 0 < -ut)
         have hre0 : ((4 / 3 : ℂ) * (ut : ℂ) * (((√(-ut) : ℝ) : ℂ) * I) +
-            2 * (((√(-ut) : ℝ) : ℂ) * I) * ((virasoroUhat c ut : ℂ) - (ut : ℂ))).re = 0 := by simp
+            2 * (((√(-ut) : ℝ) : ℂ) * I) * ((uhat c ut : ℂ) - (ut : ℂ))).re = 0 := by simp
         have hnorm1 : ‖Complex.exp ((4 / 3 : ℂ) * (ut : ℂ) * airyUpSqrt (ut : ℂ) +
-            2 * airyUpSqrt (ut : ℂ) * ((virasoroUhat c ut : ℂ) - (ut : ℂ)))‖ = 1 := by
+            2 * airyUpSqrt (ut : ℂ) * ((uhat c ut : ℂ) - (ut : ℂ)))‖ = 1 := by
           rw [hs, Complex.norm_exp, hre0, Real.exp_zero]
         exact (Complex.abs_im_le_norm _).trans_eq hnorm1
     have hWR_st : ∀ ut ∈ Icc (min (φR 0) 0) (max (φR 0) 0),
-        |lowerWR R (-virasoroUhat c ut)| ≤ C_st * c ^ (-(4 / 3 : ℝ)) := fun ut hut => by
+        |lowerWR R (-uhat c ut)| ≤ C_st * c ^ (-(4 / 3 : ℝ)) := fun ut hut => by
       have hut_abs : |ut| ≤ 1 / 4 := abs_le.mpr ⟨(le_min (abs_le.mp hφR_0_abs).1 (by norm_num)).trans hut.1,
         hut.2.trans (max_le (abs_le.mp hφR_0_abs).2 (by norm_num))⟩
-      have hut_lo : -(5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut := by
-        have : 16 ≤ 5 * virasoroC1 ^ 2 * c ^ (2 / 3 : ℝ) := by
+      have hut_lo : -(5 * c1 ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut := by
+        have : 16 ≤ 5 * c1 ^ 2 * c ^ (2 / 3 : ℝ) := by
           unfold lowerRmin at hmin16; linarith only [hmin16]
         linarith only [(abs_le.mp hut_abs).1, this]
-      have hsub := virasoroUhat_sub_id_le_half hc_10000 hmin16 hc_strip hut_lo ((abs_le.mp hut_abs).2.trans (by norm_num))
-      have huhat_le1 : |virasoroUhat c ut| ≤ 1 := by
-        calc |virasoroUhat c ut| = |ut + (virasoroUhat c ut - ut)| := by ring_nf
-          _ ≤ |ut| + |virasoroUhat c ut - ut| := abs_add_le _ _
+      have hsub := uhat_sub_id_le_half_gen cd hc_10000 hmin16 hc_strip hut_lo ((abs_le.mp hut_abs).2.trans (by norm_num))
+      have huhat_le1 : |uhat c ut| ≤ 1 := by
+        calc |uhat c ut| = |ut + (uhat c ut - ut)| := by ring_nf
+          _ ≤ |ut| + |uhat c ut - ut| := abs_add_le _ _
           _ ≤ 1 / 4 + 1 / 2 := add_le_add hut_abs hsub
           _ ≤ 1 := by norm_num
       have hwb := lowerWR_bd_of_abs_le hR0 (by rw [abs_neg]; exact huhat_le1.trans (by linarith only [hR_ge16]))
-      have hpow12 : (-virasoroUhat c ut / R) ^ 12 ≤ R ^ (-12 : ℝ) := by
-        have h1 : |-virasoroUhat c ut / R| ≤ 1 / R := by
+      have hpow12 : (-uhat c ut / R) ^ 12 ≤ R ^ (-12 : ℝ) := by
+        have h1 : |-uhat c ut / R| ≤ 1 / R := by
           rw [abs_div, abs_neg, abs_of_pos hR0]; exact div_le_div_of_nonneg_right huhat_le1 hR0.le
         have h12 := pow_le_pow_left₀ (abs_nonneg _) h1 12
         rwa [(by decide : Even 12).pow_abs, one_div, inv_pow, ← Real.rpow_natCast R 12,
           ← Real.rpow_neg hR0.le] at h12
-      have hrmin_pos : 0 < lowerRmin virasoroC1 c := by unfold lowerRmin; positivity
-      have hR12_le : R ^ (-12 : ℝ) ≤ virasoroC1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)) := by
+      have hrmin_pos : 0 < lowerRmin c1 c := by unfold lowerRmin; positivity
+      have hR12_le : R ^ (-12 : ℝ) ≤ c1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)) := by
         have h1 := Real.rpow_le_rpow_of_nonpos hrmin_pos hR.1 (by norm_num : (-12 : ℝ) ≤ 0)
-        have h2 : (lowerRmin virasoroC1 c) ^ (-12 : ℝ) = virasoroC1 ^ (-24 : ℝ) * c ^ (-8 : ℝ) := by
+        have h2 : (lowerRmin c1 c) ^ (-12 : ℝ) = c1 ^ (-24 : ℝ) * c ^ (-8 : ℝ) := by
           unfold lowerRmin
           rw [Real.mul_rpow (by positivity) (by positivity),
-            ← Real.rpow_natCast virasoroC1 2, ← Real.rpow_mul hc1_pos.le, ← Real.rpow_mul hc0.le]
+            ← Real.rpow_natCast c1 2, ← Real.rpow_mul hc1_pos.le, ← Real.rpow_mul hc0.le]
           norm_num
-        calc R ^ (-12 : ℝ) ≤ virasoroC1 ^ (-24 : ℝ) * c ^ (-8 : ℝ) := h1.trans_eq h2
-          _ ≤ virasoroC1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)) :=
+        calc R ^ (-12 : ℝ) ≤ c1 ^ (-24 : ℝ) * c ^ (-8 : ℝ) := h1.trans_eq h2
+          _ ≤ c1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)) :=
               mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)) (by positivity)
       rw [abs_of_nonneg hwb.1]
-      calc lowerWR R (-virasoroUhat c ut) ≤ 2 * (-virasoroUhat c ut / R) ^ 12 := hwb.2.2
+      calc lowerWR R (-uhat c ut) ≤ 2 * (-uhat c ut / R) ^ 12 := hwb.2.2
         _ ≤ 2 * R ^ (-12 : ℝ) := by gcongr
-        _ ≤ 2 * (virasoroC1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ))) := by gcongr
+        _ ≤ 2 * (c1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ))) := by gcongr
         _ = C_st * c ^ (-(4 / 3 : ℝ)) := by dsimp [C_st]; ring
     have h_abs_min_max : |∫ ut in (min (φR 0) 0)..(max (φR 0) 0),
-        lowerWR R (-virasoroUhat c ut) * (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut| ≤
+        lowerWR R (-uhat c ut) * (psiTilde prob c g (ut : ℂ)).re * K_ut ut| ≤
         C_st * c ^ (-(4 / 3 : ℝ)) := by
       have hC_st_nn : 0 ≤ C_st * c ^ (-(4 / 3 : ℝ)) := by dsimp [C_st]; positivity
-      have hi_l : IntervalIntegrable (fun ut => |lowerWR R (-virasoroUhat c ut) *
-          (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut|) volume (min (φR 0) 0) (max (φR 0) 0) :=
+      have hi_l : IntervalIntegrable (fun ut => |lowerWR R (-uhat c ut) *
+          (psiTilde prob c g (ut : ℂ)).re * K_ut ut|) volume (min (φR 0) 0) (max (φR 0) 0) :=
         ((h_int_ut_full.mono (Icc_subset_Icc ((min_le_left _ _).trans (le_min hφR_neg_0 hφR_negR.le))
           le_rfl)).abs).intervalIntegrable_of_Icc min_le_max
       have hi_r : IntervalIntegrable (fun ut => (C_st * c ^ (-(4 / 3 : ℝ))) *
-          ‖psiTilde virasoroProblem c g (ut : ℂ)‖) volume (min (φR 0) 0) (max (φR 0) 0) := by
+          ‖psiTilde prob c g (ut : ℂ)‖) volume (min (φR 0) 0) (max (φR 0) 0) := by
         rw [intervalIntegrable_iff_integrableOn_Ioc_of_le min_le_max]
-        have hiA : IntegrableOn (fun ut : ℝ => ‖psiTilde virasoroProblem c g (ut : ℂ)‖)
-            (Ioc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2)) :=
+        have hiA : IntegrableOn (fun ut : ℝ => ‖psiTilde prob c g (ut : ℂ)‖)
+            (Ioc (-(chartACAt D.b_disc c ^ 2)) (chartACAt D.b_disc c ^ 2)) :=
           (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith only [hA2_pos])).mp h_int_A2
         exact (hiA.mono_set (Ioc_subset_Ioc hlo.1 hhi.2)).const_mul _
       calc |∫ ut in (min (φR 0) 0)..(max (φR 0) 0),
-            lowerWR R (-virasoroUhat c ut) * (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut|
+            lowerWR R (-uhat c ut) * (psiTilde prob c g (ut : ℂ)).re * K_ut ut|
           ≤ ∫ ut in (min (φR 0) 0)..(max (φR 0) 0),
-              |lowerWR R (-virasoroUhat c ut) * (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut| :=
+              |lowerWR R (-uhat c ut) * (psiTilde prob c g (ut : ℂ)).re * K_ut ut| :=
             intervalIntegral.abs_integral_le_integral_abs min_le_max
         _ ≤ ∫ ut in (min (φR 0) 0)..(max (φR 0) 0),
-              (C_st * c ^ (-(4 / 3 : ℝ))) * ‖psiTilde virasoroProblem c g (ut : ℂ)‖ := by
+              (C_st * c ^ (-(4 / 3 : ℝ))) * ‖psiTilde prob c g (ut : ℂ)‖ := by
             refine intervalIntegral.integral_mono_on min_le_max hi_l hi_r fun ut hut => ?_
             rw [abs_mul, abs_mul]
-            calc |lowerWR R (-virasoroUhat c ut)| * |(psiTilde virasoroProblem c g (ut : ℂ)).re| * |K_ut ut|
-                ≤ (C_st * c ^ (-(4 / 3 : ℝ))) * ‖psiTilde virasoroProblem c g (ut : ℂ)‖ * 1 := by
+            calc |lowerWR R (-uhat c ut)| * |(psiTilde prob c g (ut : ℂ)).re| * |K_ut ut|
+                ≤ (C_st * c ^ (-(4 / 3 : ℝ))) * ‖psiTilde prob c g (ut : ℂ)‖ * 1 := by
                   gcongr; exact hWR_st ut hut; exact Complex.abs_re_le_norm _; exact hK_bd1 ut
               _ = _ := mul_one _
         _ = (C_st * c ^ (-(4 / 3 : ℝ))) *
-              ∫ ut in (min (φR 0) 0)..(max (φR 0) 0), ‖psiTilde virasoroProblem c g (ut : ℂ)‖ :=
+              ∫ ut in (min (φR 0) 0)..(max (φR 0) 0), ‖psiTilde prob c g (ut : ℂ)‖ :=
             intervalIntegral.integral_const_mul _ _
         _ ≤ (C_st * c ^ (-(4 / 3 : ℝ))) * 1 := mul_le_mul_of_nonneg_left h_norm_sub hC_st_nn
         _ = C_st * c ^ (-(4 / 3 : ℝ)) := mul_one _
@@ -1724,45 +1646,44 @@ theorem virasoro_slit_phase_weighted_bound :
     · simpa only [min_eq_left h, max_eq_right h] using h_abs_min_max
     · rw [intervalIntegral.integral_symm 0 (φR 0), abs_neg]
       simpa only [min_eq_right h, max_eq_left h] using h_abs_min_max
-  -- Step 4: Pull back `[φR (-R), φR 0]` to `v ∈ [0, R]`
-  let F_re : ℝ → ℝ := fun u => (lowerF virasoroProblem virasoroPhi c g (u : ℂ)).re
+  let F_re : ℝ → ℝ := fun u => (lowerF prob phi c g (u : ℂ)).re
   have hF_re_eq : ∀ u ∈ Icc (-R) R,
-      F_re u = (psiTilde virasoroProblem c g (φR u : ℂ)).re * φR' u := fun u hu => by
-    have him0 : (virasoroPhi c (u : ℂ)).im = 0 := hφ_real_R u (abs_le.mpr hu)
-    have hφ_c : virasoroPhi c (u : ℂ) = (φR u : ℂ) := Complex.ext rfl him0
-    have hA2 := (h_band_phiR u hu).2
-    have him_ψ : (psiTilde virasoroProblem c g (φR u : ℂ)).im = 0 :=
-      psiTilde_im_ofReal virasoroProblem hc0 hwf.1 hA2
-    have him_d : (deriv (virasoroPhi c) (u : ℂ)).im = 0 := (hφ_real_h u (abs_le.mpr hu)).2.2.2.2
+      F_re u = (psiTilde prob c g (φR u : ℂ)).re * φR' u := fun u hu => by
+    have him0 : (phi c (u : ℂ)).im = 0 := hφ_real_R u (abs_le.mpr hu)
+    have hφ_c : phi c (u : ℂ) = (φR u : ℂ) := Complex.ext rfl him0
+    have hA2 := ((h_band_phiR u hu).2).trans hA2_le_v
+    have him_ψ : (psiTilde prob c g (φR u : ℂ)).im = 0 :=
+      psiTilde_im_ofReal prob hc0 hwf.1 hA2
+    have him_d : (deriv (phi c) (u : ℂ)).im = 0 := (hφ_real_h u (abs_le.mpr hu)).2.2.2.2
     dsimp [F_re]; unfold lowerF
     rw [hφ_c, Complex.mul_re, him_ψ, him_d]; ring
   have hφR_deriv_cont : ContinuousOn φR' (Icc (-R) R) := by
-    have hd_an : AnalyticOnNhd ℂ (deriv (virasoroPhi c)) (ball 0 ρ_ch) :=
+    have hd_an : AnalyticOnNhd ℂ (deriv (phi c)) (ball 0 ρ_ch) :=
       (hφ_diff.analyticOnNhd isOpen_ball).deriv
     exact Complex.continuous_re.comp_continuousOn (hd_an.continuousOn.comp
       Complex.continuous_ofReal.continuousOn fun u hu => by
         rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
         exact (abs_le.mpr hu).trans_lt hR_lt_ρch)
   have h_ut_eq_ec :
-      (∫ ut in (φR (-R))..(φR 0), lowerWR R (-virasoroUhat c ut) *
-          (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut) =
+      (∫ ut in (φR (-R))..(φR 0), lowerWR R (-uhat c ut) *
+          (psiTilde prob c g (ut : ℂ)).re * K_ut ut) =
         ∫ v in (0 : ℝ)..R, lowerWR R v * F_re (-v) *
-          (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ))).im := by
+          (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ))).im := by
     have h_negR_0 :
-        (∫ ut in (φR (-R))..(φR 0), lowerWR R (-virasoroUhat c ut) *
-            (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut) =
+        (∫ ut in (φR (-R))..(φR 0), lowerWR R (-uhat c ut) *
+            (psiTilde prob c g (ut : ℂ)).re * K_ut ut) =
           ∫ u in (-R)..0, lowerWR R (-u) * F_re u *
-            (Complex.exp (lowerEc virasoroPhi c (u : ℂ))).im := by
-      have hfn : EqOn (fun u => lowerWR R (-u) * F_re u * (Complex.exp (lowerEc virasoroPhi c (u : ℂ))).im)
-          (fun u => (lowerWR R (-virasoroUhat c (φR u)) *
-            (psiTilde virasoroProblem c g (φR u : ℂ)).re * K_ut (φR u)) * φR' u)
+            (Complex.exp (lowerEc phi c (u : ℂ))).im := by
+      have hfn : EqOn (fun u => lowerWR R (-u) * F_re u * (Complex.exp (lowerEc phi c (u : ℂ))).im)
+          (fun u => (lowerWR R (-uhat c (φR u)) *
+            (psiTilde prob c g (φR u : ℂ)).re * K_ut (φR u)) * φR' u)
           (uIcc (-R) 0) := fun u hu => by
         rw [uIcc_of_le (by linarith only [hR0])] at hu
         have hu_in : u ∈ Icc (-R) R := ⟨hu.1, hu.2.trans hR0.le⟩
-        have him0 : (virasoroPhi c (u : ℂ)).im = 0 := hφ_real_R u (abs_le.mpr hu_in)
-        have hφ_c : virasoroPhi c (u : ℂ) = (φR u : ℂ) := Complex.ext rfl him0
-        have hu_eq : virasoroUhat c (φR u) = u := hφ_uhat_ch u ((abs_le.mpr hu_in).trans hR_hi)
-        have hK_eq : (Complex.exp (lowerEc virasoroPhi c (u : ℂ))).im = K_ut (φR u) := by
+        have him0 : (phi c (u : ℂ)).im = 0 := hφ_real_R u (abs_le.mpr hu_in)
+        have hφ_c : phi c (u : ℂ) = (φR u : ℂ) := Complex.ext rfl him0
+        have hu_eq : uhat c (φR u) = u := hφ_uhat_ch u ((abs_le.mpr hu_in).trans hR_hi)
+        have hK_eq : (Complex.exp (lowerEc phi c (u : ℂ))).im = K_ut (φR u) := by
           unfold lowerEc K_ut; rw [hφ_c, hu_eq]
         dsimp only
         rw [hK_eq, hF_re_eq u hu_in, hu_eq]; ring
@@ -1773,28 +1694,27 @@ theorem virasoro_slit_phase_weighted_bound :
         have hu_in : u ∈ Icc (-R) R := ⟨hu.1, hu.2.trans hR0.le⟩
         exact ⟨hφR_strictMono.monotoneOn ⟨le_rfl, by linarith only [hR0]⟩ hu_in hu.1,
           hφR_strictMono.monotoneOn hu_in ⟨by linarith only [hR0], hR0.le⟩ hu.2⟩
-      have hcont_ut : ContinuousOn (fun ut : ℝ => lowerWR R (-virasoroUhat c ut) *
-          (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut) (φR '' uIcc (-R) 0) := by
+      have hcont_ut : ContinuousOn (fun ut : ℝ => lowerWR R (-uhat c ut) *
+          (psiTilde prob c g (ut : ℂ)).re * K_ut ut) (φR '' uIcc (-R) 0) := by
         refine h_int_ut_full.mono (himg.trans (Icc_subset_Icc (min_le_left _ _) (le_max_left _ _)))
       exact (intervalIntegral.integral_comp_mul_deriv'
         (fun u hu => hφR_deriv u (by rw [uIcc_of_le (by linarith only [hR0])] at hu; exact ⟨hu.1, hu.2.trans hR0.le⟩))
         (hφR_deriv_cont.mono (by rw [uIcc_of_le (by linarith only [hR0])]; exact Icc_subset_Icc_right hR0.le))
         hcont_ut).symm
     have hcomp := intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := R)
-      (fun u => lowerWR R (-u) * F_re u * (Complex.exp (lowerEc virasoroPhi c (u : ℂ))).im)
+      (fun u => lowerWR R (-u) * F_re u * (Complex.exp (lowerEc phi c (u : ℂ))).im)
     simp only [neg_zero, neg_neg] at hcomp
     exact h_negR_0.trans hcomp.symm
-  -- Step 5: Combine `X_w` and `Y_win^w|_{W=1}` into `∫_0^R w_R(v) F_re(-v) (exp(lowerEc(-v)) - airyUpE(-v)).im dv`
   have hF_re_cont : ContinuousOn F_re (Icc (-R) R) :=
     Complex.continuous_re.comp_continuousOn (hf_diff.continuousOn.comp Complex.continuous_ofReal.continuousOn
       fun u hu => by rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]; exact (abs_le.mpr hu).trans_lt hRR')
   have hK_cont_ec := (lowerEc_holo_cont hR0.le hR_lt_ρch hφ_diff hφ_real_R hφ_der_R).1
   have hdiff_cont : ContinuousOn (fun v : ℝ => lowerWR R v * F_re (-v) *
-      (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im) (Icc 0 R) := by
+      (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im) (Icc 0 R) := by
     have hWR_c : Continuous (lowerWR R) := by unfold lowerWR lowerW6; fun_prop
     have hF_neg : ContinuousOn (fun v : ℝ => F_re (-v)) (Icc 0 R) :=
       hF_re_cont.comp continuous_neg.continuousOn fun v hv => ⟨by linarith only [hv.2], by linarith only [hv.1, hR0]⟩
-    have hEc_neg : ContinuousOn (fun v : ℝ => Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ))) (Icc 0 R) :=
+    have hEc_neg : ContinuousOn (fun v : ℝ => Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ))) (Icc 0 R) :=
       hK_cont_ec.cexp.comp (Complex.continuous_ofReal.continuousOn.comp continuous_neg.continuousOn (mapsTo_univ _ _))
         fun v hv => ⟨by rw [Complex.ofReal_neg, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hv.1]; exact hv.2, by simp⟩
     have hE_neg : ContinuousOn (fun v : ℝ => airyUpE ((-v : ℝ) : ℂ)) (Icc 0 R) :=
@@ -1804,9 +1724,9 @@ theorem virasoro_slit_phase_weighted_bound :
   have h_sum_eq_diff :
       (∫ v in (0 : ℝ)..R, lowerWR R v * F_re (-v) * Real.sin (4 / 3 * v ^ (3 / 2 : ℝ))) +
         (∫ v in (0 : ℝ)..R, lowerWR R v * F_re (-v) *
-          (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ))).im) =
+          (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ))).im) =
       ∫ v in (0 : ℝ)..R, lowerWR R v * F_re (-v) *
-        (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im := by
+        (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im := by
     have hi1 : IntervalIntegrable (fun v => lowerWR R v * F_re (-v) * Real.sin (4 / 3 * v ^ (3 / 2 : ℝ)))
         volume 0 R := by
       have hWR_c : Continuous (lowerWR R) := by unfold lowerWR lowerW6; fun_prop
@@ -1816,11 +1736,11 @@ theorem virasoro_slit_phase_weighted_bound :
         Real.continuous_sin.comp (continuous_const.mul (continuous_id.rpow_const fun _ => Or.inr (by norm_num)))
       exact ((hWR_c.continuousOn.mul hF_neg).mul hS.continuousOn).intervalIntegrable_of_Icc hR0.le
     have hi2 : IntervalIntegrable (fun v => lowerWR R v * F_re (-v) *
-        (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ))).im) volume 0 R := by
+        (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ))).im) volume 0 R := by
       have hWR_c : Continuous (lowerWR R) := by unfold lowerWR lowerW6; fun_prop
       have hF_neg : ContinuousOn (fun v : ℝ => F_re (-v)) (Icc 0 R) :=
         hF_re_cont.comp continuous_neg.continuousOn fun v hv => ⟨by linarith only [hv.2], by linarith only [hv.1, hR0]⟩
-      have hEc_neg : ContinuousOn (fun v : ℝ => (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ))).im) (Icc 0 R) :=
+      have hEc_neg : ContinuousOn (fun v : ℝ => (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ))).im) (Icc 0 R) :=
         Complex.continuous_im.comp_continuousOn (hK_cont_ec.cexp.comp
           (Complex.continuous_ofReal.continuousOn.comp continuous_neg.continuousOn (mapsTo_univ _ _))
           fun v hv => ⟨by rw [Complex.ofReal_neg, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hv.1]; exact hv.2, by simp⟩)
@@ -1834,19 +1754,18 @@ theorem virasoro_slit_phase_weighted_bound :
     rw [Complex.sub_im, airyUpE_im_real]
     simp only [hneg_lt, ↓reduceIte, neg_neg]
     ring
-  -- Step 6: Split `[0, R]` at `v₁`, bound `[0, v₁]` and `[v₁, R]`
   have h_diff_int : IntervalIntegrable (fun v : ℝ => lowerWR R v * F_re (-v) *
-      (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im) volume 0 R :=
+      (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im) volume 0 R :=
     hdiff_cont.intervalIntegrable_of_Icc hR0.le
   have hv1_mem : v₁ ∈ uIcc 0 R := by rw [uIcc_of_le hR0.le]; exact ⟨hv1_pos.le, hR_v1⟩
   have h_split_v1 := intervalIntegral.integral_add_adjacent_intervals
     (h_diff_int.mono_set (uIcc_subset_uIcc_left hv1_mem))
     (h_diff_int.mono_set (uIcc_subset_uIcc_right hv1_mem))
-  have h_L1_neg : ∫ v in (0 : ℝ)..R, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ ≤ 1 := by
+  have h_L1_neg : ∫ v in (0 : ℝ)..R, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ ≤ 1 := by
     have hcomp := intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := R)
-      (fun x => ‖lowerF virasoroProblem virasoroPhi c g (x : ℂ)‖)
+      (fun x => ‖lowerF prob phi c g (x : ℂ)‖)
     simp only [neg_zero] at hcomp
-    have hi_norm : IntervalIntegrable (fun x => ‖lowerF virasoroProblem virasoroPhi c g (x : ℂ)‖) volume (-R) R :=
+    have hi_norm : IntervalIntegrable (fun x => ‖lowerF prob phi c g (x : ℂ)‖) volume (-R) R :=
       (continuous_norm.comp_continuousOn (hf_diff.continuousOn.comp Complex.continuous_ofReal.continuousOn
         fun x hx => mem_ball_zero_iff.mpr (by
           rw [Complex.norm_real, Real.norm_eq_abs]; exact (abs_le.mpr hx).trans_lt hRR'))).intervalIntegrable_of_Icc
@@ -1854,50 +1773,50 @@ theorem virasoro_slit_phase_weighted_bound :
     have h0_mem : (0 : ℝ) ∈ uIcc (-R) R := by rw [uIcc_of_le (by linarith only [hR0])]; exact ⟨by linarith only [hR0], hR0.le⟩
     have hsp := intervalIntegral.integral_add_adjacent_intervals
       (hi_norm.mono_set (uIcc_subset_uIcc_left h0_mem)) (hi_norm.mono_set (uIcc_subset_uIcc_right h0_mem))
-    have hnn0R : 0 ≤ ∫ x in (0 : ℝ)..R, ‖lowerF virasoroProblem virasoroPhi c g (x : ℂ)‖ :=
+    have hnn0R : 0 ≤ ∫ x in (0 : ℝ)..R, ‖lowerF prob phi c g (x : ℂ)‖ :=
       intervalIntegral.integral_nonneg hR0.le fun _ _ => norm_nonneg _
     rw [← hcomp] at hsp
     linarith only [hsp, hnn0R, hL1]
-  have hrmin_pos : 0 < lowerRmin virasoroC1 c := by unfold lowerRmin; positivity
-  have hR12_le : R ^ (-12 : ℝ) ≤ virasoroC1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)) := by
+  have hrmin_pos : 0 < lowerRmin c1 c := by unfold lowerRmin; positivity
+  have hR12_le : R ^ (-12 : ℝ) ≤ c1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)) := by
     have h1 := Real.rpow_le_rpow_of_nonpos hrmin_pos hR.1 (by norm_num : (-12 : ℝ) ≤ 0)
-    have h2 : (lowerRmin virasoroC1 c) ^ (-12 : ℝ) = virasoroC1 ^ (-24 : ℝ) * c ^ (-8 : ℝ) := by
+    have h2 : (lowerRmin c1 c) ^ (-12 : ℝ) = c1 ^ (-24 : ℝ) * c ^ (-8 : ℝ) := by
       unfold lowerRmin
       rw [Real.mul_rpow (by positivity) (by positivity),
-        ← Real.rpow_natCast virasoroC1 2, ← Real.rpow_mul hc1_pos.le, ← Real.rpow_mul hc0.le]
+        ← Real.rpow_natCast c1 2, ← Real.rpow_mul hc1_pos.le, ← Real.rpow_mul hc0.le]
       norm_num
-    calc R ^ (-12 : ℝ) ≤ virasoroC1 ^ (-24 : ℝ) * c ^ (-8 : ℝ) := h1.trans_eq h2
-      _ ≤ virasoroC1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)) :=
+    calc R ^ (-12 : ℝ) ≤ c1 ^ (-24 : ℝ) * c ^ (-8 : ℝ) := h1.trans_eq h2
+      _ ≤ c1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)) :=
           mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)) (by positivity)
   have h_bd_0_v1 : |∫ v in (0 : ℝ)..v₁, lowerWR R v * F_re (-v) *
-      (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
+      (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
       C_v1 * c ^ (-(4 / 3 : ℝ)) := by
     have hC_v1_nn : 0 ≤ C_v1 * c ^ (-(4 / 3 : ℝ)) := by dsimp [C_v1]; positivity
     have hi_abs := (h_diff_int.mono_set (uIcc_subset_uIcc_left hv1_mem)).abs
     have hi_norm_0v1 : IntervalIntegrable (fun v => (C_v1 * c ^ (-(4 / 3 : ℝ))) *
-        ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖) volume 0 v₁ :=
+        ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖) volume 0 v₁ :=
       ((continuous_norm.comp_continuousOn (hf_diff.continuousOn.comp
         (Complex.continuous_ofReal.continuousOn.comp continuous_neg.continuousOn (mapsTo_univ _ _))
         fun v hv => mem_ball_zero_iff.mpr (by
           dsimp only [Function.comp_def]; rw [Complex.ofReal_neg, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hv.1]; exact (hv.2.trans hR_v1).trans_lt hRR'))).const_mul _).intervalIntegrable_of_Icc hv1_pos.le
-    have h_L1_0v1 : ∫ v in (0 : ℝ)..v₁, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ ≤ 1 := by
-      have hi_full : IntervalIntegrable (fun v => ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖) volume 0 R :=
+    have h_L1_0v1 : ∫ v in (0 : ℝ)..v₁, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ ≤ 1 := by
+      have hi_full : IntervalIntegrable (fun v => ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖) volume 0 R :=
         (continuous_norm.comp_continuousOn (hf_diff.continuousOn.comp
           (Complex.continuous_ofReal.continuousOn.comp continuous_neg.continuousOn (mapsTo_univ _ _))
           fun v hv => mem_ball_zero_iff.mpr (by
             dsimp only [Function.comp_def]; rw [Complex.ofReal_neg, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hv.1]; exact hv.2.trans_lt hRR'))).intervalIntegrable_of_Icc hR0.le
       have hsp := intervalIntegral.integral_add_adjacent_intervals
         (hi_full.mono_set (uIcc_subset_uIcc_left hv1_mem)) (hi_full.mono_set (uIcc_subset_uIcc_right hv1_mem))
-      have hnn : 0 ≤ ∫ v in v₁..R, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ :=
+      have hnn : 0 ≤ ∫ v in v₁..R, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ :=
         intervalIntegral.integral_nonneg hR_v1 fun _ _ => norm_nonneg _
       linarith only [hsp, hnn, h_L1_neg]
     calc |∫ v in (0 : ℝ)..v₁, lowerWR R v * F_re (-v) *
-          (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
+          (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
         ≤ ∫ v in (0 : ℝ)..v₁, |lowerWR R v * F_re (-v) *
-            (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| :=
+            (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| :=
           intervalIntegral.abs_integral_le_integral_abs hv1_pos.le
       _ ≤ ∫ v in (0 : ℝ)..v₁, (C_v1 * c ^ (-(4 / 3 : ℝ))) *
-            ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ := by
+            ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ := by
           refine intervalIntegral.integral_mono_on hv1_pos.le hi_abs hi_norm_0v1 fun v hv => ?_
           have hvR : |v| ≤ R := by rw [abs_of_nonneg hv.1]; exact hv.2.trans hR_v1
           have hwb := lowerWR_bd_of_abs_le hR0 hvR
@@ -1908,23 +1827,23 @@ theorem virasoro_slit_phase_weighted_bound :
               rw [div_pow, div_eq_mul_inv, ← Real.rpow_natCast R 12, ← Real.rpow_neg hR0.le]
               norm_num
             calc 2 * (v / R) ^ 12 ≤ 2 * (v₁ ^ 12 * R ^ (-12 : ℝ)) := by linarith only [hv12, h12_eq]
-              _ ≤ 2 * (v₁ ^ 12 * (virasoroC1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)))) := by gcongr
+              _ ≤ 2 * (v₁ ^ 12 * (c1 ^ (-24 : ℝ) * c ^ (-(4 / 3 : ℝ)))) := by gcongr
               _ = (C_v1 / 2) * c ^ (-(4 / 3 : ℝ)) := by dsimp [C_v1]; ring
-          have him_ec2 : |(Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤ 2 := by
-            have h_ec1 : |(Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ))).im| ≤ 1 := by
-              have h_im0 : (virasoroPhi c ((-v : ℝ) : ℂ)).im = 0 := hφ_real_R (-v) (by simpa using hvR)
-              set w := (virasoroPhi c ((-v : ℝ) : ℂ)).re
-              have hw_c : virasoroPhi c ((-v : ℝ) : ℂ) = (w : ℂ) := Complex.ext rfl h_im0
+          have him_ec2 : |(Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤ 2 := by
+            have h_ec1 : |(Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ))).im| ≤ 1 := by
+              have h_im0 : (phi c ((-v : ℝ) : ℂ)).im = 0 := hφ_real_R (-v) (by simpa using hvR)
+              set w := (phi c ((-v : ℝ) : ℂ)).re
+              have hw_c : phi c ((-v : ℝ) : ℂ) = (w : ℂ) := Complex.ext rfl h_im0
               rcases le_or_gt 0 w with hw_nn | hw_neg
               · have hs : airyUpSqrt (w : ℂ) = ((√w : ℝ) : ℂ) := airyUpSqrt_ofReal_nonneg hw_nn
-                have him0 : (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)).im = 0 := by
+                have him0 : (lowerEc phi c ((-v : ℝ) : ℂ)).im = 0 := by
                   unfold lowerEc; rw [hw_c, hs]; push_cast; simp
                 rw [Complex.exp_im, him0, Real.sin_zero, mul_zero, abs_zero]; norm_num
               · have hs : airyUpSqrt (w : ℂ) = ((√(-w) : ℝ) : ℂ) * I := by
                   simpa only [neg_neg] using airyUpSqrt_ofReal_neg (by linarith only [hw_neg] : 0 < -w)
-                have hre0 : (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)).re = 0 := by
+                have hre0 : (lowerEc phi c ((-v : ℝ) : ℂ)).re = 0 := by
                   unfold lowerEc; rw [hw_c, hs]; push_cast; simp
-                have hn1 : ‖Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ))‖ = 1 := by
+                have hn1 : ‖Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ))‖ = 1 := by
                   rw [Complex.norm_exp, hre0, Real.exp_zero]
                 exact (Complex.abs_im_le_norm _).trans_eq hn1
             have h_e1 : |(airyUpE ((-v : ℝ) : ℂ)).im| ≤ 1 := by
@@ -1936,46 +1855,44 @@ theorem virasoro_slit_phase_weighted_bound :
             exact (abs_sub _ _).trans (by linarith only [h_ec1, h_e1])
           rw [abs_mul, abs_mul, abs_of_nonneg hwb.1]
           calc lowerWR R v * |F_re (-v)| *
-                |(Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
-              ≤ ((C_v1 / 2) * c ^ (-(4 / 3 : ℝ))) * ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ * 2 := by
+                |(Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im|
+              ≤ ((C_v1 / 2) * c ^ (-(4 / 3 : ℝ))) * ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ * 2 := by
                 gcongr; exact hwb.2.2.trans hpow12; exact Complex.abs_re_le_norm _
-            _ = (C_v1 * c ^ (-(4 / 3 : ℝ))) * ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ := by ring
-      _ = (C_v1 * c ^ (-(4 / 3 : ℝ))) * ∫ v in (0 : ℝ)..v₁, ‖lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)‖ :=
+            _ = (C_v1 * c ^ (-(4 / 3 : ℝ))) * ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ := by ring
+      _ = (C_v1 * c ^ (-(4 / 3 : ℝ))) * ∫ v in (0 : ℝ)..v₁, ‖lowerF prob phi c g ((-v : ℝ) : ℂ)‖ :=
           intervalIntegral.integral_const_mul _ _
       _ ≤ (C_v1 * c ^ (-(4 / 3 : ℝ))) * 1 := mul_le_mul_of_nonneg_left h_L1_0v1 hC_v1_nn
       _ = C_v1 * c ^ (-(4 / 3 : ℝ)) := mul_one _
-  -- Step 7: Bound `[v₁, R]` by `(C_small + C_main) * c^{-4/3}`
   have h_bd_v1_R : |∫ v in v₁..R, lowerWR R v * F_re (-v) *
-      (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
+      (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
       (C_small + C_main) * c ^ (-(4 / 3 : ℝ)) :=
-    weighted_slit_v1_R_bd hc_10000 hR hR_v1 hR_AThr hR_AC hT_lo hT_R hT_hi hwf hmom_bd hM_pos hv1_4
+    weighted_slit_v1_R_bd_gen prob D cd hc_10000 hc_D hR hR_v1 hR_AThr hR_AC hT_lo hT_R hT_hi hwf hmom_bd hM_pos hv1_4
       hRR' hR_lt_ρch hf_diff hφ_diff hφ_real_R hφ_close_R hφ_der_R hCch_c13 hsq_bd_v1
       h_L1_neg hψ_re_cont_A2 hφR_deriv hφR_deriv_pos hφR_deriv_cont hφR_strictMono
       h_phiR_diff h_band_phiR hF_re_eq h_diff_int
-  -- Assemble all pieces
   have h_eq_all :
       (∫ v in (0 : ℝ)..R, lowerWR R v * F_re (-v) * Real.sin (4 / 3 * v ^ (3 / 2 : ℝ))) +
-        (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+        (prob.cardyNorm (c / 12) g)⁻¹ *
           (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
             tap t * gV t * (Wf t * sinF t)) =
-      ((virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+      ((prob.cardyNorm (c / 12) g)⁻¹ *
           (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))), tap t * gV t * (Wf t * sinF t)) -
-        (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+        (prob.cardyNorm (c / 12) g)⁻¹ *
           (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))), tap t * gV t * sinF t)) +
-      (∫ ut in (φR 0)..0, lowerWR R (-virasoroUhat c ut) *
-          (psiTilde virasoroProblem c g (ut : ℂ)).re * K_ut ut) +
+      (∫ ut in (φR 0)..0, lowerWR R (-uhat c ut) *
+          (psiTilde prob c g (ut : ℂ)).re * K_ut ut) +
       (∫ v in (0 : ℝ)..R, lowerWR R v * F_re (-v) *
-        (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im) := by
+        (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im) := by
     rw [← h_sum_eq_diff, ← h_ut_eq_ec, h_t_to_ut, h_ut_split]
     ring
   change |(∫ v in (0 : ℝ)..R, lowerWR R v * F_re (-v) * Real.sin (4 / 3 * v ^ (3 / 2 : ℝ))) +
-      (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+      (prob.cardyNorm (c / 12) g)⁻¹ *
         (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (φR (-R))),
           tap t * gV t * (Wf t * sinF t))| ≤ C_tot * c ^ (-(4 / 3 : ℝ))
   rw [h_eq_all]
   have h_bd_0_R :
       |∫ v in (0 : ℝ)..R, lowerWR R v * F_re (-v) *
-        (Complex.exp (lowerEc virasoroPhi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
+        (Complex.exp (lowerEc phi c ((-v : ℝ) : ℂ)) - airyUpE ((-v : ℝ) : ℂ)).im| ≤
       (C_v1 + (C_small + C_main)) * c ^ (-(4 / 3 : ℝ)) := by
     rw [← h_split_v1]
     exact ((abs_add_le _ _).trans (add_le_add h_bd_0_v1 h_bd_v1_R)).trans_eq (by ring)
@@ -1983,10 +1900,63 @@ theorem virasoro_slit_phase_weighted_bound :
   refine h_tri1.trans_eq ?_
   dsimp [C_tot]; ring
 
+/-- **`cts:combined-residual` (general-weight weighted slit-phase cancellation via `LemmaQData`)**:
+convenience specialization of `fixedWeight_slit_phase_weighted_bound` to `RoscDiscData.ofLemmaQ prob Q`. -/
+theorem fixedWeight_slit_phase_weighted_bound_of_lemmaQ (prob : FixedWeightProblem) (Q : LemmaQData prob)
+    {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (cd : BoasChartData c0 γ0 c1 phi uhat) (hc1_bV : 10 * c1 ≤ Q.bV)
+    {Gout : ℂ → ℂ} (pm : ChartPhaseMatch c1 uhat Gout) :
+    ∃ cc C : ℝ, Q.cQ ≤ cc ∧ 0 ≤ C ∧
+      ∀ {c T R : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+        prob.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator phi c T →
+        T ≤ virasoroDeltaChart c (-virasoroAThr) →
+        LowerRadiusRange c1 c R →
+          |(∫ v in (0 : ℝ)..R, lowerWR R v *
+              (lowerF prob phi c g ((-v : ℝ) : ℂ)).re *
+              Real.sin (4 / 3 * v ^ (3 / 2 : ℝ))) +
+            (prob.cardyNorm (c / 12) g)⁻¹ *
+              (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re),
+                lowerTaper phi uhat c R t * (g t * prob.cardyV (c / 12) t) *
+                  lowerSc Gout c (√(3 * t / c)))| ≤
+            C * c ^ (-(4 / 3 : ℝ)) := by
+  obtain ⟨cc, C, hcc, hC, h⟩ := fixedWeight_slit_phase_weighted_bound prob Q
+    (RoscDiscData.ofLemmaQ prob Q) cd hc1_bV pm
+  exact ⟨cc, C, (le_max_right _ _).trans hcc, hC, h⟩
+
+/-- **`cts:combined-residual` (weighted slit-phase cancellation)**:
+`|X_w(R) + Y_win^w(R)| ≤ C c^{-4/3}` for `R ∈ [virasoroC1^2 c^{2/3}, 4 virasoroC1^2 c^{2/3}]`. -/
+theorem virasoro_slit_phase_weighted_bound :
+    ∃ cc C : ℝ, virasoroCQEnv ≤ cc ∧ 0 ≤ C ∧
+      ∀ {c T R : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+        virasoroProblem.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator virasoroPhi c T →
+        T ≤ virasoroDeltaChart c (-virasoroAThr) →
+        LowerRadiusRange virasoroC1 c R →
+          |(∫ v in (0 : ℝ)..R, lowerWR R v *
+              (lowerF virasoroProblem virasoroPhi c g ((-v : ℝ) : ℂ)).re *
+              Real.sin (4 / 3 * v ^ (3 / 2 : ℝ))) +
+            (virasoroProblem.cardyNorm (c / 12) g)⁻¹ *
+              (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (virasoroPhi c ((-R : ℝ) : ℂ)).re),
+                lowerTaper virasoroPhi virasoroUhat c R t * (g t * virasoroProblem.cardyV (c / 12) t) *
+                  lowerSc Gout c (√(3 * t / c)))| ≤
+            C * c ^ (-(4 / 3 : ℝ)) := by
+  obtain ⟨Q⟩ := LemmaQData.nonempty virasoroProblem
+  obtain ⟨cc, C, hcc, hC, h⟩ := fixedWeight_slit_phase_weighted_bound virasoroProblem Q
+    virasoroRoscDiscData virasoroBoasChartData virasoroBoasChartData.hc1_bv virasoroChartPhaseMatch
+  exact ⟨cc, C, (le_max_left virasoroCQEnv 10000).trans ((le_max_left _ _).trans hcc), hC, h⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_slit_phase_weighted_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_slit_phase_weighted_bound
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_slit_phase_weighted_bound_of_lemmaQ' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_slit_phase_weighted_bound_of_lemmaQ
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.virasoro_slit_phase_weighted_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms virasoro_slit_phase_weighted_bound
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.virasoro_slit_phase_weighted_bound
 
 end
 

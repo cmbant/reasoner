@@ -4,6 +4,7 @@ public import FormalResearch.ModularBootstrap.FixedWeightBand.NearThresholdBoots
 public import FormalResearch.ModularBootstrap.GeneralWeight.Main
 public import FormalResearch.ModularBootstrap.Mixtures.O1
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasGeneralWeight
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedTrunc
 
 /-!
 # Non-Vacuity Check of the Sign-Free Lower Bootstrap Core at `w = 2, Q = 1` (`c₀* > 0`)
@@ -614,6 +615,115 @@ theorem pureSpin2_lowerPhase_of_comb (Q : LemmaQData pureSpin2Problem)
         (gamma0WA pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) C :=
   fixedWeight_lowerPhase_of_comb pureSpin2Problem Q hcomb
 
+/-! ### Section 6: FIVE-W step 1c-A instantiations at `w = 2, Q = 1` (`c₀* > 0`) -/
+
+/-- **FIVE-W step 1c-A (`cts:combined-residual`) at `w = 2, Q = 1`**: taper truncation bound
+at `pureSpin2Problem`. -/
+theorem pureSpin2_taper_truncation_bound (Q : LemmaQData pureSpin2Problem) :
+    ∃ cc C : ℝ, Q.cQ ≤ cc ∧ 0 ≤ C ∧
+      ∀ {c T R : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+        pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c T →
+        T ≤ virasoroDeltaChart c (-virasoroAThr) →
+        LowerRadiusRange (gwJointC1 pureSpin2Problem Q) c R →
+          |∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c (-(c ^ (4 / 7 : ℝ)))),
+              lowerTaper (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem))
+                (gwUhat pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c R t *
+                (g t * pureSpin2Problem.cardyV (c / 12) t / pureSpin2Problem.cardyNorm (c / 12) g) *
+                (1 + 2 * lowerSc (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem)) c (√(3 * t / c)))| ≤
+            C * c ^ (-(4 / 3 : ℝ)) :=
+  gw_taper_truncation_bound pureSpin2Problem Q
+
+/-- **FIVE-W step 1c-A (`cts:combined-residual`) at `w = 2, Q = 1`**: slit-phase window bound
+at `pureSpin2Problem`. -/
+theorem pureSpin2_slit_phase_window_bound (Q : LemmaQData pureSpin2Problem)
+    {cl : ℝ} (hcl : 0 < cl) :
+    ∃ cc C : ℝ, Q.cQ ≤ cc ∧ 0 ≤ C ∧
+      ∀ {c T R : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+        pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+        cl * c ^ (2 / 3 : ℝ) ≤ R → R ≤ lowerRmax (gwJointC1 pureSpin2Problem Q) c →
+          |((pureSpin2Problem.cardyNorm (c / 12) g)⁻¹ *
+              (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c
+                  (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)
+                    c ((-R : ℝ) : ℂ)).re),
+                (g t * pureSpin2Problem.cardyV (c / 12) t) *
+                  lowerWeps (c ^ (-2 : ℝ)) (lowerY (√(3 * t / c))) *
+                  Real.sin (lowerThetaEps (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem))
+                    (c ^ (-2 : ℝ)) (lowerY (√(3 * t / c))) - 2 * π * c * Upper.Comb.cumulN (√(3 * t / c))))) +
+            (∫ v in (0 : ℝ)..R,
+              (lowerF pureSpin2Problem (gwPhi pureSpin2Problem.w pureSpin2Problem.hw
+                (jetAmplitude_nullAmp pureSpin2Problem)) c g ((-v : ℝ) : ℂ)).re *
+                Real.sin (4 / 3 * v ^ (3 / 2 : ℝ)))| ≤
+            C * (c⁻¹ * lowerEta pureSpin2Problem (gwPhi pureSpin2Problem.w pureSpin2Problem.hw
+              (jetAmplitude_nullAmp pureSpin2Problem)) c g R + c ^ (-(4 / 3 : ℝ))) :=
+  gw_slit_phase_window_bound pureSpin2Problem Q hcl
+
+/-- **FIVE-W step 1c-A (`cts:combined-residual`) at `w = 2, Q = 1`**: weighted slit-phase bound
+at `pureSpin2Problem`. -/
+theorem pureSpin2_slit_phase_weighted_bound (Q : LemmaQData pureSpin2Problem) :
+    ∃ cc C : ℝ, Q.cQ ≤ cc ∧ 0 ≤ C ∧
+      ∀ {c T R : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+        pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c T →
+        T ≤ virasoroDeltaChart c (-virasoroAThr) →
+        LowerRadiusRange (gwJointC1 pureSpin2Problem Q) c R →
+          |(∫ v in (0 : ℝ)..R, lowerWR R v *
+              (lowerF pureSpin2Problem (gwPhi pureSpin2Problem.w pureSpin2Problem.hw
+                (jetAmplitude_nullAmp pureSpin2Problem)) c g ((-v : ℝ) : ℂ)).re *
+              Real.sin (4 / 3 * v ^ (3 / 2 : ℝ))) +
+            (pureSpin2Problem.cardyNorm (c / 12) g)⁻¹ *
+              (∫ t in (virasoroDeltaChart c 0)..(virasoroDeltaChart c
+                  (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)
+                    c ((-R : ℝ) : ℂ)).re),
+                lowerTaper (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem))
+                  (gwUhat pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c R t *
+                  (g t * pureSpin2Problem.cardyV (c / 12) t) *
+                  lowerSc (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem)) c (√(3 * t / c)))| ≤
+            C * c ^ (-(4 / 3 : ℝ)) :=
+  gw_slit_phase_weighted_bound pureSpin2Problem Q
+
+/-- **FIVE-W step 1c-A (`cts:rosc-uncond` (4), `ctu:five`) at `w = 2, Q = 1`**: untruncated `R_osc`
+band reduction at `pureSpin2Problem`. -/
+theorem pureSpin2_rosc_band_untrunc (Q : LemmaQData pureSpin2Problem) :
+    ∃ cc C : ℝ, Q.cQ ≤ cc ∧ 0 ≤ C ∧
+      ∀ {c T R : ℝ} {N : ℕ} {g : ℝ → ℝ}, cc ≤ c →
+        pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c T →
+        T ≤ virasoroDeltaChart c (-virasoroAThr) →
+        LowerGoodCircle N R →
+        LowerRadiusRange (gwJointC1 pureSpin2Problem Q) c R →
+          |lowerPNodes N (lowerH pureSpin2Problem
+              (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c g R) +
+              pureSpin2Problem.gVac (c / 12) g / (2 * π * pureSpin2Problem.cardyNorm (c / 12) g) +
+              lowerBand pureSpin2Problem (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem))
+                (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem))
+                (gwUhat pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c R g -
+              2 * ((pureSpin2Problem.cardyNorm (c / 12) g)⁻¹ *
+                ∫ t in Ioi (virasoroDeltaChart c 0),
+                  g t * pureSpin2Problem.cardyV (c / 12) t *
+                    lowerSc (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem)) c (√(3 * t / c)))| ≤
+            C * (c⁻¹ * lowerEta pureSpin2Problem (gwPhi pureSpin2Problem.w pureSpin2Problem.hw
+              (jetAmplitude_nullAmp pureSpin2Problem)) c g R + c ^ (-(4 / 3 : ℝ))) :=
+  gw_rosc_band_untrunc pureSpin2Problem Q
+
+/-- **FIVE-W step 1c-A reduction (`ctu:five`) at `w = 2, Q = 1` (`c₀* > 0`)**: reduces
+`LowerPhaseStatementSharp` for `pureSpin2Problem` to the `R`-independent dual pairing bound. -/
+theorem pureSpin2_lowerPhase_of_dual_pairing (Q : LemmaQData pureSpin2Problem)
+    (hdual : ∃ cc C : ℝ, ∀ c : ℝ, cc ≤ c → ∀ (T : ℝ) (g : ℝ → ℝ),
+      pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+      LowerViolator (gwPhi pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) c T →
+      T ≤ virasoroDeltaChart c (-virasoroAThr) →
+        |2 * ((pureSpin2Problem.cardyNorm (c / 12) g)⁻¹ *
+          ∫ t in Ioi (virasoroDeltaChart c 0),
+            g t * pureSpin2Problem.cardyV (c / 12) t *
+              lowerSc (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem)) c (√(3 * t / c)))| ≤
+          C * c ^ (-(4 / 3 : ℝ))) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      LowerPhaseStatementSharp pureSpin2Problem
+        (Mixtures.c0StarOf pureSpin2Problem.w pureSpin2Problem.hw pureSpin2Problem)
+        (gamma0WA pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) C :=
+  fixedWeight_lowerPhase_of_dual_pairing pureSpin2Problem Q hdual
+
 end
 
 end FormalResearch.ModularBootstrap.GeneralWeight
@@ -645,3 +755,23 @@ end FormalResearch.ModularBootstrap.GeneralWeight
 /-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhase_of_comb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhase_of_comb
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_taper_truncation_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_taper_truncation_bound
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_slit_phase_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_slit_phase_window_bound
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_slit_phase_weighted_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_slit_phase_weighted_bound
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_rosc_band_untrunc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_rosc_band_untrunc
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhase_of_dual_pairing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhase_of_dual_pairing
