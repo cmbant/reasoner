@@ -1,5 +1,6 @@
 module
 
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceL2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceTail
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailReg
@@ -48,7 +49,7 @@ theorem e7Of_of_tauCoreOf (D : UpperDatum) (hC : TauCoreRegOf D) : E7Of D := by
 /-- **`E7Of D` modulo the chart comparison `TauCoreChartOf D`** (the datum form of `e7_of_tauCoreChart`).  This is the interface from the
 tip-kernel chart (B4): `TauCoreChartOf D` is its only open input. -/
 theorem e7Of_of_tauCoreChartOf (D : UpperDatum) (h : TauCoreChartOf D) : E7Of D :=
-  e7Of_of_tauCoreOf D (tauCoreRegOf_of_chartOf D h)
+  e7Of_of_tauCoreOf D (tauCoreReg_of_chartOf D h)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.e7Of_of_tauCoreChartOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
