@@ -46,21 +46,6 @@ theorem qTip_contDiffAt {x : ℝ} (hx : 0 < x) (h : |langerTau x| < psiBase.rY) 
   have hτ : ContDiffAt ℝ 1 langerTau x := (contDiffOn_langerTau 1).contDiffAt (Ioi_mem_nhds hx)
   exact hτ.mul ((yr_contDiffAt h).comp x hτ)
 
-theorem therm_pos' {x : ℝ} (hx : 0 < x) : 0 < tipThermalReal x := by
-  have he : 0 < 1 - Real.exp (-(4 * π * x)) := by
-    rw [sub_pos, ← Real.exp_zero]; exact Real.exp_lt_exp.mpr (neg_lt_zero.mpr (by positivity))
-  have he0 : 0 < 1 - Real.exp (-(4 * π * xiStar)) := by
-    rw [sub_pos, ← Real.exp_zero]; exact Real.exp_lt_exp.mpr (neg_lt_zero.mpr (by have := xiStar_pos; positivity))
-  unfold tipThermalReal
-  exact mul_pos (Real.sqrt_pos.mpr (div_pos hx xiStar_pos)) (pow_pos (div_pos he he0) 2)
-
-theorem therm_contDiffAt {x : ℝ} (hx : 0 < x) : ContDiffAt ℝ 1 tipThermalReal x := by
-  have h1 : ContDiffAt ℝ 1 (fun y : ℝ => Real.sqrt (y / xiStar)) x :=
-    ContDiffAt.sqrt (contDiffAt_id.div_const _) (div_pos hx xiStar_pos).ne'
-  have h2 : ContDiffAt ℝ 1 (fun y : ℝ => ((1 - Real.exp (-(4 * π * y))) / (1 - Real.exp (-(4 * π * xiStar)))) ^ 2) x := by
-    fun_prop
-  exact h1.mul h2
-
 /-- The logarithm of the tip envelope as a function of `(δ, q)`. -/
 noncomputable def lgTip (δ q : ℝ) : ℝ :=
   2 * Real.log (1 - q) + 1 / 2 * Real.log (1 + 6 * q + q ^ 2) +
@@ -122,7 +107,6 @@ theorem lgTipD_bound {δ q : ℝ} (hq : |q| < 1 / 10) (hδ0 : 0 < δ) (hδ1 : δ
   rw [abs_le] at *
   obtain ⟨a1, a2⟩ := hA; obtain ⟨b1, b2⟩ := hB; obtain ⟨c1, c2⟩ := hC; obtain ⟨d1, d2⟩ := hD
   constructor <;> nlinarith
-
 
 theorem lgTip_eq {δ q : ℝ} (hq : |q| < 1 / 10) (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) :
     Real.log ((1 - q) ^ 2 * √(1 + 6 * q + q ^ 2) * ((1 + q) / (1 + (1 - δ) ^ 2 * q)) ^ (1 / 4 : ℝ)) = lgTip δ q := by
@@ -276,28 +260,5 @@ theorem logFexactOf_c1 (D : OuterTipDatum) (T : TipThermalDatum D) : ∃ ρ M : 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.logFexactOf_c1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms logFexactOf_c1
-
-/-- **`log F_even^exact` is `C¹` across `ξ_*`, with an absolute derivative bound.**  There are absolute `ρ, M` such that for every `P, c` with `0 < δ < 1/4`
-and every `x` with `|x - ξ_*| < ρ`, `y ↦ log Fexact P c y` is `C¹` at `x` and `|(log Fexact P c)'(x)| ≤ M`
-(Virasoro instance of `logFexactOf_c1`, through `virasoro_tip_window_eq`). -/
-theorem logFexact_c1 : ∃ ρ M : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ M ∧ ∀ (P : CutoffParams) (c : ℝ), 0 < delta P c →
-    delta P c < 1 / 4 → ∀ x : ℝ, |x - xiStar| < ρ →
-      ContDiffAt ℝ 1 (fun y => Real.log (Fexact P c y)) x ∧ |deriv (fun y => Real.log (Fexact P c y)) x| ≤ M := by
-  obtain ⟨ρ1, M, hρ1, hρξ, hM, h⟩ := logFexactOf_c1 virasoroOuterTipDatum virasoroTipThermalDatum
-  obtain ⟨ρ2, hρ2, hwin⟩ := virasoro_tip_window_eq
-  refine ⟨min ρ1 (ρ2 / 2), M, lt_min hρ1 (half_pos hρ2), (min_le_left _ _).trans_lt hρξ, hM,
-    fun P c hδ0 hδ1 x hx => ?_⟩
-  obtain ⟨h1, h2⟩ := h P c hδ0 hδ1 x (lt_of_lt_of_le hx (min_le_left _ _))
-  have hxρ : xiStar - ρ2 < x := by
-    have := (abs_lt.1 (lt_of_lt_of_le hx (min_le_right _ _))).1
-    linarith
-  have hev : (fun y => Real.log (Fexact P c y)) =ᶠ[𝓝 x] fun y => Real.log (FexactOf virasoroOuterTipDatum P c y) := by
-    filter_upwards [Ioi_mem_nhds hxρ] with y hy
-    rw [(hwin P c y hy).2]
-  exact ⟨h1.congr_of_eventuallyEq hev, by rw [hev.deriv_eq]; exact h2⟩
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.logFexact_c1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms logFexact_c1
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

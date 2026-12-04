@@ -24,88 +24,9 @@ open FormalResearch.Special FormalResearch.ModularBootstrap
   FormalResearch.ModularBootstrap.Upper.Comb
   FormalResearch.ModularBootstrap.Upper.Ramped
 
-/-- The exact count of `ctu:tip-kernel` (1) as a function of the unshifted
-Langer variable. The density is supported to the right of zero. -/
-noncomputable def tauChartExactCount (P : CutoffParams) (c w : ℝ) : ℝ :=
-  c * kTip * (max w 0) ^ (3 / 2 : ℝ) +
-    3 / 2 * kTip * √(max w 0) * psiDelta (delta P c) w
-
 /-- The model count of `ctu:tip-kernel` (1) in the unscaled shifted variable. -/
 noncomputable def tauChartModelCount (c s : ℝ) : ℝ :=
   c * kTip * (max s 0) ^ (3 / 2 : ℝ)
-
-/-- The physical count equals the exact Langer count on the positive branch. -/
-theorem Mc_eq_tauChartExactCount (P : CutoffParams) (c : ℝ) {y : ℝ} (hy : xiStar < y) :
-    Mc P c y = tauChartExactCount P c (langerTau y) := by
-  rw [Mc_eq_langer_count P c hy, tauChartExactCount, max_eq_left (langerTau_pos_of_gt hy).le]
-
-/-- At the two finite cuts in `ctu:tip-kernel` (1), the exact and model counts agree. -/
-theorem tauChartExactCount_cut_eq_model (P : CutoffParams) {c : ℝ} (hc : 0 < c)
-    (hY : xiStar < pieceYc P c) :
-    tauChartExactCount P c (langerTau (pieceYc P c)) =
-      tauChartModelCount c (lam c * (tauChartCut P c) ^ (2 / 3 : ℝ)) := by
-  have hA : 0 ≤ lam c * (tauChartCut P c) ^ (2 / 3 : ℝ) := by
-    unfold tauChartCut
-    have := lam_pos7 hc
-    positivity
-  rw [← Mc_eq_tauChartExactCount P c hY, tauChartModelCount, max_eq_left hA, tauChartCut_model_count P hc]
-
-private theorem hasDerivAt_tauChartExactCount (P : CutoffParams) (c : ℝ) {w : ℝ}
-    (hw : 0 < w) : HasDerivAt (tauChartExactCount P c)
-      (deriv (tauChartExactCount P c) w) w := by
-  have hD := (hasDerivAt_Mc P c (UpperE0.langerTauInv_gt hw)).comp w (hasDerivAt_langerTauInv hw)
-  have hev : (fun s => Mc P c (langerTauInv s)) =ᶠ[nhds w] tauChartExactCount P c := by
-    filter_upwards [Ioi_mem_nhds hw] with s hs
-    rw [Mc_eq_tauChartExactCount P c (UpperE0.langerTauInv_gt hs), langerTau_langerTauInv hs.le]
-  exact (hD.congr_of_eventuallyEq hev.symm).differentiableAt.hasDerivAt
-
-private theorem deriv_Mc_eq_deriv_tauChartExactCount (P : CutoffParams) (c : ℝ)
-    {y : ℝ} (hy : xiStar < y) :
-    deriv (Mc P c) y =
-      deriv (tauChartExactCount P c) (langerTau y) * deriv langerTau y := by
-  have hD := (hasDerivAt_tauChartExactCount P c (langerTau_pos_of_gt hy)).comp y
-    (hasDerivAt_langerTau_pos (xiStar_pos.trans hy))
-  refine (hD.congr_of_eventuallyEq ?_).deriv
-  filter_upwards [Ioi_mem_nhds hy] with z hz
-  exact Mc_eq_tauChartExactCount P c hz
-
-/-- The exact logarithmic potential in `ctu:tip-kernel` (1), after the substitution
-`w = τ(y)`. The shifted point in the log is written directly using `Ψ_δ`. -/
-theorem integral_Mc_shifted_log_eq (P : CutoffParams) (c t : ℝ) {Y : ℝ}
-    (hY : xiStar ≤ Y) :
-    (∫ y in Ioc xiStar Y, 2 * deriv (Mc P c) y * Real.log |tauHat P c y - t|) =
-      ∫ w in Ioc 0 (langerTau Y), 2 * deriv (tauChartExactCount P c) w *
-        Real.log |w + c⁻¹ * psiDelta (delta P c) w - t| := by
-  let G : ℝ → ℝ := fun w => 2 * deriv (tauChartExactCount P c) w *
-    Real.log |w + c⁻¹ * psiDelta (delta P c) w - t|
-  have hτpos : ∀ y ∈ Icc xiStar Y, 0 < y := fun _ hy => xiStar_pos.trans_le hy.1
-  have hm := langerTau_strictMonoOn.mono (show Icc xiStar Y ⊆ Ioi 0 from hτpos)
-  have hcont : ContinuousOn langerTau (Icc xiStar Y) :=
-    fun _ hy => (hasDerivAt_langerTau_pos (hτpos _ hy)).continuousAt.continuousWithinAt
-  have himg := hcont.image_Ioc_of_strictMonoOn hY hm
-  rw [langerTau_xiStar] at himg
-  have hD : ∀ y ∈ Ioc xiStar Y, HasDerivWithinAt langerTau (deriv langerTau y) (Ioc xiStar Y) y :=
-    fun _ hy => (hasDerivAt_langerTau_pos (xiStar_pos.trans hy.1)).hasDerivWithinAt
-  have H := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioc hD
-    (hm.injOn.mono Ioc_subset_Icc_self) G
-  rw [himg] at H
-  change _ = ∫ w in Ioc 0 (langerTau Y), G w
-  rw [H]
-  refine setIntegral_congr_fun measurableSet_Ioc fun y hy => ?_
-  rw [abs_of_pos (deriv_langerTau_pos (xiStar_pos.trans hy.1)), smul_eq_mul,
-    deriv_Mc_eq_deriv_tauChartExactCount P c hy.1, tauHat]
-  dsimp only [G]
-  ring
-
-/-- The exact count of `ctu:tip-kernel` (1) has zero density on the negative
-Langer branch. -/
-theorem deriv_tauChartExactCount_of_neg (P : CutoffParams) (c : ℝ) {w : ℝ}
-    (hw : w < 0) : deriv (tauChartExactCount P c) w = 0 := by
-  have heq : tauChartExactCount P c =ᶠ[nhds w] (fun _ => (0 : ℝ)) := by
-    filter_upwards [Iio_mem_nhds hw] with s hs
-    rw [tauChartExactCount, max_eq_right hs.le]
-    simp [Real.zero_rpow (by norm_num : (3 / 2 : ℝ) ≠ 0)]
-  rw [heq.deriv_eq, deriv_const]
 
 /-- The derivative of the model count of `ctu:tip-kernel` (1), including
 the joining point between the Airy band and lobe. -/
@@ -150,16 +71,6 @@ private theorem integral_from_nonpos_of_zero {a b : ℝ} (ha : a ≤ 0) (hb : 0 
   by_contra hne
   have hlt : 0 < s := lt_of_le_of_ne (le_of_not_gt fun h => hne (hg s h)) hs₀.symm
   exact hs.2 ⟨hlt, hs.1.2⟩
-
-/-- In the exact potential of `ctu:tip-kernel` (1) the lower limit can move
-to any nonpositive point. -/
-theorem integral_tauChartExactCount_from_nonpos (P : CutoffParams) (c : ℝ) (g : ℝ → ℝ)
-    {a b : ℝ} (ha : a ≤ 0) (hb : 0 ≤ b) :
-    (∫ s in a..b, 2 * deriv (tauChartExactCount P c) s * g s) =
-      ∫ s in 0..b, 2 * deriv (tauChartExactCount P c) s * g s := by
-  apply integral_from_nonpos_of_zero ha hb
-  intro s hs
-  rw [deriv_tauChartExactCount_of_neg P c hs, mul_zero, zero_mul]
 
 /-- In the model potential of `ctu:tip-kernel` (1) the lower limit can move
 to any nonpositive point. -/
@@ -263,77 +174,17 @@ theorem airyGcl_sub_log_eq_model_potential {c : ℝ} (hc : 0 < c) {a : ℝ} (ha 
   simp only [sub_zero, smul_eq_mul]
   ring
 
-/-- The finite-cut real-side comparison in `ctu:tip-kernel` (1), expressed
-in Langer variables. The exact and model potentials have the same total
-counts at their upper limits, and the two smooth endpoint terms retain
-their original normalization. -/
-theorem tauChartCont_eq_langer_potentials (P : UpperParams) {c : ℝ}
-    (hc : 0 < c) (hδ0 : 0 < delta P.toCutoffParams c) (hδ1 : delta P.toCutoffParams c < 1 / 4)
-    (d : ℝ) {x : ℝ} (hx : 0 < x) (hY : xiStar ≤ pieceYc P.toCutoffParams c)
-    (hcont : ContinuousOn (chartKer P.toCutoffParams c x) (Icc xiStar (pieceYc P.toCutoffParams c)))
-    (hhat : ∀ y ∈ Ioc xiStar (pieceYc P.toCutoffParams c), y ≠ x →
-      tauHat P.toCutoffParams c x ≠ tauHat P.toCutoffParams c y)
-    (hcut : tauHat P.toCutoffParams c x < lam c * (tauChartCut P.toCutoffParams c) ^ (2 / 3 : ℝ)) :
-    let Q := P.toCutoffParams
-    let t := tauHat Q c x
-    tauChartCont P c d x =
-      (∫ s in 0..(lam c * (tauChartCut Q c) ^ (2 / 3 : ℝ)),
-        2 * deriv (tauChartModelCount c) s * Real.log |s - t|) -
-      (∫ w in 0..(langerTau (pieceYc Q c)), 2 * deriv (tauChartExactCount Q c) w *
-        Real.log |w + c⁻¹ * psiDelta (delta Q c) w - t|) +
-      lobeTerm Q c x + 2 * π * c * kTip * (max (-t) 0) ^ (3 / 2 : ℝ) -
-      3 / 2 * chartKer Q c x xiStar -
-      |airyZero 1| * lam c / kappaComb * deriv (chartKer Q c x) xiStar := by
-  let Q := P.toCutoffParams
-  let t := tauHat Q c x
-  have hC : 0 ≤ tauChartCut Q c := by unfold tauChartCut; positivity
-  have hτY : 0 ≤ langerTau (pieceYc Q c) :=
-    langerTau_xiStar ▸ langerTau_strictMonoOn.monotoneOn xiStar_pos (xiStar_pos.trans_le hY) hY
-  have hEq : (∫ y in Ioc xiStar (pieceYc Q c),
-        2 * deriv (Mc Q c) y * Real.log |tauHat Q c x - tauHat Q c y|) =
-      ∫ w in 0..(langerTau (pieceYc Q c)), 2 * deriv (tauChartExactCount Q c) w *
-        Real.log |w + c⁻¹ * psiDelta (delta Q c) w - t| := by
-    rw [intervalIntegral.integral_of_le hτY, ← integral_Mc_shifted_log_eq Q c t hY]
-    simp only [t, Q, abs_sub_comm (tauHat P.toCutoffParams c x)]
-  dsimp only
-  rw [tauChartCont_eq_shifted_potential P hc hδ0 hδ1 d hx hY hcont hhat, sigmaHat,
-    airyGcl_sub_log_eq_model_potential hc hC hcut, hEq]
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.Mc_eq_tauChartExactCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Mc_eq_tauChartExactCount
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tauChartExactCount_cut_eq_model' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms tauChartExactCount_cut_eq_model
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.integral_Mc_shifted_log_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms integral_Mc_shifted_log_eq
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.airyGcl_sub_log_eq_model_potential' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms airyGcl_sub_log_eq_model_potential
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.deriv_tauChartExactCount_of_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms deriv_tauChartExactCount_of_neg
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.hasDerivAt_tauChartModelCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hasDerivAt_tauChartModelCount
 
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.integral_tauChartExactCount_from_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms integral_tauChartExactCount_from_nonpos
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.integral_tauChartModelCount_from_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms integral_tauChartModelCount_from_nonpos
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tauChartCont_eq_langer_potentials' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms tauChartCont_eq_langer_potentials
 
 /-! ### Over a datum (`FIVE-W` U9) -/
 
@@ -345,12 +196,10 @@ noncomputable def tauChartExactCountOf (D : OuterTipDatum) (P : CutoffParams) (c
   c * kTip * (max w 0) ^ (3 / 2 : ℝ) +
     3 / 2 * kTip * √(max w 0) * UpperE0.psiDeltaOf D (delta P c) w
 
-
 /-- The physical count equals the exact Langer count on the positive branch. -/
 theorem Mc_eq_tauChartExactCountOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {y : ℝ} (hy : xiStar < y) :
     McOf D.toOuterStripDatum P c y = tauChartExactCountOf D P c (langerTau y) := by
   rw [Mc_eq_langer_countOf D P c hy, tauChartExactCountOf, max_eq_left (langerTau_pos_of_gt hy).le]
-
 
 /-- At the two finite cuts in `ctu:tip-kernel` (1), the exact and model counts agree. -/
 theorem tauChartExactCount_cut_eq_modelOf (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c)
@@ -363,7 +212,6 @@ theorem tauChartExactCount_cut_eq_modelOf (D : OuterTipDatum) (P : CutoffParams)
     positivity
   rw [← Mc_eq_tauChartExactCountOf D P c hY, tauChartModelCount, max_eq_left hA, tauChartCut_model_countOf D P hc]
 
-
 private theorem hasDerivAt_tauChartExactCountOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {w : ℝ}
     (hw : 0 < w) : HasDerivAt (tauChartExactCountOf D P c)
       (deriv (tauChartExactCountOf D P c) w) w := by
@@ -372,7 +220,6 @@ private theorem hasDerivAt_tauChartExactCountOf (D : OuterTipDatum) (P : CutoffP
     filter_upwards [Ioi_mem_nhds hw] with s hs
     rw [Mc_eq_tauChartExactCountOf D P c (UpperE0.langerTauInv_gt hs), langerTau_langerTauInv hs.le]
   exact (hD.congr_of_eventuallyEq hev.symm).differentiableAt.hasDerivAt
-
 
 private theorem deriv_Mc_eq_deriv_tauChartExactCountOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ)
     {y : ℝ} (hy : xiStar < y) :
@@ -383,7 +230,6 @@ private theorem deriv_Mc_eq_deriv_tauChartExactCountOf (D : OuterTipDatum) (P : 
   refine (hD.congr_of_eventuallyEq ?_).deriv
   filter_upwards [Ioi_mem_nhds hy] with z hz
   exact Mc_eq_tauChartExactCountOf D P c hz
-
 
 /-- The exact logarithmic potential in `ctu:tip-kernel` (1), after the substitution
 `w = τ(y)`. The shifted point in the log is written directly using `Ψ_δ`. -/
@@ -413,7 +259,6 @@ theorem integral_Mc_shifted_log_eqOf (D : OuterTipDatum) (P : CutoffParams) (c t
   dsimp only [G]
   ring
 
-
 /-- The exact count of `ctu:tip-kernel` (1) has zero density on the negative
 Langer branch. -/
 theorem deriv_tauChartExactCount_of_negOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {w : ℝ}
@@ -424,7 +269,6 @@ theorem deriv_tauChartExactCount_of_negOf (D : OuterTipDatum) (P : CutoffParams)
     simp [Real.zero_rpow (by norm_num : (3 / 2 : ℝ) ≠ 0)]
   rw [heq.deriv_eq, deriv_const]
 
-
 /-- In the exact potential of `ctu:tip-kernel` (1) the lower limit can move
 to any nonpositive point. -/
 theorem integral_tauChartExactCount_from_nonposOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) (g : ℝ → ℝ)
@@ -434,7 +278,6 @@ theorem integral_tauChartExactCount_from_nonposOf (D : OuterTipDatum) (P : Cutof
   apply integral_from_nonpos_of_zero ha hb
   intro s hs
   rw [deriv_tauChartExactCount_of_negOf D P c hs, mul_zero, zero_mul]
-
 
 /-- The finite-cut real-side comparison in `ctu:tip-kernel` (1), expressed
 in Langer variables. The exact and model potentials have the same total
@@ -471,7 +314,6 @@ theorem tauChartCont_eq_langer_potentialsOf (D : OuterTipDatum) (P : UpperParams
   dsimp only
   rw [tauChartCont_eq_shifted_potentialOf D P hc hδ0 hδ1 d hx hY hcont hhat, sigmaHatOf,
     airyGcl_sub_log_eq_model_potential hc hC hcut, hEq]
-
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.Mc_eq_tauChartExactCountOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

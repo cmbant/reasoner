@@ -42,13 +42,6 @@ theorem continuousOn_upper_sqrt : ContinuousOn Complex.sqrt {z : ℂ | 0 ≤ z.i
   refine hc.continuousOn.congr fun z hz => ?_
   rw [Complex.sqrt_eq_real_add_ite, ite_eq_left (show 0 ≤ z.im from hz), one_mul]
 
-private theorem sqrt_hasDerivAt_inv {z : ℂ} (hz : z ∈ slitPlane) :
-    HasDerivAt Complex.sqrt (1 / (2 * Complex.sqrt z)) z := by
-  refine (Complex.hasDerivAt_sqrt hz).congr_deriv ?_
-  rw [show (-1 / 2 : ℂ) = -(2⁻¹) by ring, Complex.cpow_neg, ← Complex.sqrt,
-    show (1 / (2 * z.sqrt) : ℂ) = z.sqrt⁻¹ * 2⁻¹ by rw [div_eq_mul_inv, mul_inv_rev, one_mul]]
-  rw [div_eq_mul_inv]
-
 private theorem norm_sqrt_upper (z : ℂ) : ‖Complex.sqrt z‖ = √‖z‖ := by
   symm
   apply (Real.sqrt_eq_iff_eq_sq (norm_nonneg z) (norm_nonneg (Complex.sqrt z))).2
@@ -75,22 +68,6 @@ noncomputable def chartPhase (K : ℝ) (z v : ℂ) : ℂ :=
 /-- The phase derivative with respect to the old coordinate, where `dv` is the shifted chart derivative. -/
 noncomputable def chartPhaseSlope (K : ℝ) (z v dv : ℂ) : ℂ :=
   3 * (K : ℂ) * (dv * (Complex.sqrt z - Complex.sqrt v) + (v - z) / (2 * Complex.sqrt z))
-
-/-- Complex derivative of the phase defect used in `ctu:tip-kernel` (1). -/
-theorem hasDerivAt_chartPhase {K : ℝ} {f : ℂ → ℂ} {z df : ℂ}
-    (hz : z ∈ slitPlane) (hfz : f z ∈ slitPlane) (hf : HasDerivAt f df z) :
-    HasDerivAt (fun w => chartPhase K w (f w)) (chartPhaseSlope K z (f z) df) z := by
-  have hp := sqrt_hasDerivAt_inv hz
-  have hq := (sqrt_hasDerivAt_inv hfz).comp z hf
-  have h := ((((hp.pow 3).const_mul 2).add
-    (((hf.sub (hasDerivAt_id z)).mul hp).const_mul 3)).sub
-      ((hq.pow 3).const_mul 2)).const_mul (K : ℂ)
-  refine h.congr_deriv ?_
-  simp only [chartPhaseSlope, id, Function.comp_apply, Pi.sub_apply]
-  have hp0 := sqrt_ne_zero_upper (slitPlane_ne_zero hz)
-  have hq0 := sqrt_ne_zero_upper (slitPlane_ne_zero hfz)
-  field_simp
-  ring
 
 private theorem sqrt_ofReal_upper_pos {x : ℝ} (hx : 0 ≤ x) :
     Complex.sqrt (x : ℂ) = (√x : ℝ) := by
@@ -317,9 +294,5 @@ theorem chartPhaseSlope_bottom_bound {K M D E x ε : ℝ} {v dv : ℂ}
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.chartPhase_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms chartPhase_bounds
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.hasDerivAt_chartPhase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms hasDerivAt_chartPhase
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

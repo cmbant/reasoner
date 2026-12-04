@@ -88,11 +88,6 @@ lemma k3m_M2 {a a1 a2 b b1 b2 α α1 α2 β β1 β2 : ℝ → ℝ} {ε s : ℝ} 
   field_simp
   ring
 
-/-- Absolute value of a product bounded by `K * K`. -/
-lemma k3m_abs_mul_le {x y K : ℝ} (hx : |x| ≤ K) (hy : |y| ≤ K) (hK : 0 ≤ K) : |x * y| ≤ K * K := by
-  rw [abs_mul]
-  exact mul_le_mul hx hy (abs_nonneg _) hK
-
 /-- First-derivative bound: `|ε (N₁ D - N D₁) / D²| ≤ 64 ε (n₁ d₀ + n₀ d₁)` when `D ≥ 1/8`. -/
 lemma k3m_bound1 {ε N N1 D D1 n0 n1 d0 d1 : ℝ} (hε : 0 ≤ ε) (hD : 1 / 8 ≤ D) (hN : |N| ≤ n0)
     (hN1 : |N1| ≤ n1) (hDb : |D| ≤ d0) (hD1 : |D1| ≤ d1) :

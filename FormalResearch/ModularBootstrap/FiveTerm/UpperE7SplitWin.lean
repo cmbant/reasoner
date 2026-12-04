@@ -37,10 +37,6 @@ noncomputable def wPairG (uS eS : ℕ → ℝ) (k : ℕ) (u : ℝ) : ℝ := ((u 
 noncomputable def wTail (P : UpperParams) (c : ℝ) (K : ℕ) (u : ℝ) : ℝ :=
   (airyProdTail (1 + K) (uSite P.toCutoffParams c) (epsU P c) (u : ℂ)).re
 
-/-- The window pair factor at the real point `u`. -/
-noncomputable def wPair (P : UpperParams) (c : ℝ) (k : ℕ) (u : ℝ) : ℝ :=
-  ((u - uSite P.toCutoffParams c k) ^ 2 + epsU P c k ^ 2) / (u - airyZero k) ^ 2
-
 /-- The tail of the window product over `D : UpperDatum`. -/
 noncomputable def wTailOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (K : ℕ) (u : ℝ) : ℝ :=
   (airyProdTail (1 + K) (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (epsUOf D P c) (u : ℂ)).re
@@ -103,16 +99,6 @@ theorem sred_splitG {uS eS : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 uS eS) 
   rw [hwT]
   exact ⟨by rw [hS]; ring, hP'⟩
 
-
-/-- **E7.5 (window side).** -/
-theorem sred_split (P : UpperParams) (c d : ℝ) (K : ℕ) {u : ℝ} (hz : ∀ n : ℕ, 1 ≤ n → u ≠ airyZero n)
-    (hu1 : u ≠ airyZero 1 - d)
-    (hpos : ∀ k : ℕ, 1 < k → 0 < (u - uSite P.toCutoffParams c k) ^ 2 + epsU P c k ^ 2)
-    (hSid : wReal P c d u = -(u - (airyZero 1 - d)) * Sred P c d u) :
-    Sred P c d u = airyAi u ^ 2 / (u - airyZero 1) ^ 2 *
-        (∏ j ∈ Finset.range K, wPair P c (j + 2) u) * wTail P c K u ∧ 0 < wTail P c K u :=
-  sred_splitG (wtip_tail_hyp P c) d K hz hu1 hpos hSid
-
 /-- **E7.5 (window side) over `D : UpperDatum`** (instance of `sred_splitG`). -/
 theorem sred_splitOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) (K : ℕ) {u : ℝ}
     (hz : ∀ n : ℕ, 1 ≤ n → u ≠ airyZero n) (hu1 : u ≠ airyZero 1 - d)
@@ -125,9 +111,5 @@ theorem sred_splitOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) (K : ℕ) {u
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.sred_splitOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms sred_splitOf
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.sred_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms sred_split
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

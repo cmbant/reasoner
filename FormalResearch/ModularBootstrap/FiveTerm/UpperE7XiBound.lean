@@ -29,14 +29,6 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.Upper.Ramped
   FormalResearch.ModularBootstrap.Upper.Comb
 
-/-- `ε̃_k = τ̂'(χ̃_k) ε'_k`. -/
-lemma epsTil_eq (P : UpperParams) {c : ℝ} (hc : 0 < c) (k : ℕ) :
-    epsTil P c k = deriv (tauHat P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) * epsPrime P c k := by
-  have hl : lam c ≠ 0 := (lam_pos7 hc).ne'
-  unfold epsTil epsHat sigmaHat
-  rw [deriv_div_const]
-  field_simp
-
 /-- Linear approximation with a Lipschitz derivative. -/
 lemma lin_approx {f g : ℝ → ℝ} {a b L : ℝ} (hL0 : 0 ≤ L) (hf : ∀ t ∈ Icc a b, HasDerivAt f (g t) t)
     (hL : ∀ t ∈ Icc a b, ∀ s ∈ Icc a b, |g t - g s| ≤ L * |t - s|) {x y : ℝ} (hx : x ∈ Icc a b)
@@ -60,101 +52,6 @@ lemma lin_approx {f g : ℝ → ℝ} {a b L : ℝ} (hL0 : 0 ≤ L) (hf : ∀ t �
     _ ≤ L * |x - y| * |x - y| := key
     _ = L * (x - y) ^ 2 := by rw [mul_assoc, ← sq, sq_abs]
 
-
-/-- **Far pair**: `|XiDet| ≤ C ε² e^{-π|d|} + ε̃²/D̂²` for `|x - χ̃_k| ≥ 1/10`. -/
-theorem xiDet_far : ∃ C : ℝ, 0 < C ∧ ∀ (P : UpperParams) {c : ℝ} {k : ℕ} {x : ℝ}, 0 < x →
-    0 ≤ chiTilde P.toCutoffParams c (k : ℝ) → 1 / 10 ≤ |x - chiTilde P.toCutoffParams c (k : ℝ)| →
-    0 ≤ epsPrime P c k → epsPrime P c k ≤ 1 / 8 →
-    |XiDet P c k x| ≤ C * epsPrime P c k ^ 2 * Real.exp (-π * |x - chiTilde P.toCutoffParams c (k : ℝ)|) +
-      epsTil P c k ^ 2 / dHat P c k x ^ 2 := by
-  obtain ⟨C, hC, h⟩ := deltaDetune_le_of_dist_ge (d₀ := 1 / 10) (by norm_num)
-  refine ⟨C, hC, fun P c k x hx hy hd h0 h8 => ?_⟩
-  have hxy : x ≠ chiTilde P.toCutoffParams c (k : ℝ) := by
-    intro e; rw [e, sub_self, abs_zero] at hd; norm_num at hd
-  have hδ := h hy hx.le hd h0 h8
-  obtain ⟨hδ0, -⟩ := deltaDetune_bounds_universal hy hx.le hxy h0 h8
-  have hv : 0 ≤ epsTil P c k ^ 2 / dHat P c k x ^ 2 := by positivity
-  have hl0 : 0 ≤ Real.log (1 + epsTil P c k ^ 2 / dHat P c k x ^ 2) := Real.log_nonneg (by linarith)
-  have hl1 : Real.log (1 + epsTil P c k ^ 2 / dHat P c k x ^ 2) ≤ epsTil P c k ^ 2 / dHat P c k x ^ 2 := by
-    have := Real.log_le_sub_one_of_pos (show 0 < 1 + epsTil P c k ^ 2 / dHat P c k x ^ 2 by linarith)
-    linarith
-  have hE : 0 ≤ C * epsPrime P c k ^ 2 * Real.exp (-π * |x - chiTilde P.toCutoffParams c (k : ℝ)|) := by positivity
-  unfold XiDet
-  rw [abs_le]
-  constructor <;> linarith
-
-/-- **Near pair**: `|XiDet| ≤ C_R ε² e^{-π|d|} + 2(3 L|d|/c_τ + 2ε² + |d|) T`, `T = ε̃²/(D̂² + ε̃²)`. -/
-theorem xiDet_near : ∃ CR : ℝ, 0 < CR ∧ ∀ (P : UpperParams) {c : ℝ}, 0 < c → ∀ {k : ℕ} {x a b L cτ : ℝ},
-    0 < cτ → 0 ≤ L → (∀ t ∈ Icc a b, DifferentiableAt ℝ (tauHat P.toCutoffParams c) t) →
-    (∀ t ∈ Icc a b, ∀ s ∈ Icc a b, |deriv (tauHat P.toCutoffParams c) t - deriv (tauHat P.toCutoffParams c) s| ≤
-      L * |t - s|) →
-    (∀ t ∈ Icc a b, cτ ≤ deriv (tauHat P.toCutoffParams c) t) → x ∈ Icc a b →
-    chiTilde P.toCutoffParams c (k : ℝ) ∈ Icc a b → xiStar / 2 ≤ x → xiStar ≤ chiTilde P.toCutoffParams c (k : ℝ) →
-    x ≠ chiTilde P.toCutoffParams c (k : ℝ) → |x - chiTilde P.toCutoffParams c (k : ℝ)| ≤ 1 / 10 →
-    L * |x - chiTilde P.toCutoffParams c (k : ℝ)| ≤ cτ / 10 → 0 < epsPrime P c k → epsPrime P c k ≤ 1 / 8 →
-    |XiDet P c k x| ≤ CR * epsPrime P c k ^ 2 * Real.exp (-π * |x - chiTilde P.toCutoffParams c (k : ℝ)|) +
-      2 * (3 * (L * |x - chiTilde P.toCutoffParams c (k : ℝ)| / cτ) + 2 * epsPrime P c k ^ 2 +
-        |x - chiTilde P.toCutoffParams c (k : ℝ)|) * nearT (epsTil P c k) (dHat P c k x) := by
-  obtain ⟨CR, hCR, hR⟩ := detuneRem_bounds
-  refine ⟨CR, hCR, fun P c hc k x a b L cτ hcτ hL0 hdiff hLip hder hx hy hxs hys hxy hd hLd he0 he8 => ?_⟩
-  set y := chiTilde P.toCutoffParams c (k : ℝ) with hydef
-  set ε := epsPrime P c k with hε
-  set m := deriv (tauHat P.toCutoffParams c) y with hm
-  have hm0 : cτ ≤ m := hder y hy
-  have hmpos : 0 < m := lt_of_lt_of_le hcτ hm0
-  have hxpos : 0 < x := by linarith [xiStar_pos]
-  have hypos : 0 < y := by linarith [xiStar_pos]
-  have hxy' : x - y ≠ 0 := sub_ne_zero.mpr hxy
-  have hlin := lin_approx hL0 (fun t ht => (hdiff t ht).hasDerivAt) hLip hx hy
-  set D := dHat P c k x with hDdef
-  have hD : D = tauHat P.toCutoffParams c x - tauHat P.toCutoffParams c y := rfl
-  set ϑ : ℝ := D / ((x - y) * m) - 1 with hϑdef
-  have hDeq : D = (x - y) * m * (1 + ϑ) := by
-    rw [hϑdef]; field_simp; ring
-  have hϑ : |ϑ| ≤ L * |x - y| / cτ := by
-    have e1 : ϑ = (D - m * (x - y)) / ((x - y) * m) := by rw [hϑdef]; field_simp
-    rw [e1, abs_div, abs_mul, abs_of_pos hmpos, div_le_div_iff₀ (by positivity) hcτ]
-    have : |D - m * (x - y)| ≤ L * (x - y) ^ 2 := by
-      have := hlin
-      rw [hD]; convert this using 2
-    calc |D - m * (x - y)| * cτ ≤ L * (x - y) ^ 2 * cτ := by gcongr
-      _ = L * |x - y| * (|x - y| * cτ) := by rw [← sq_abs]; ring
-      _ ≤ L * |x - y| * (|x - y| * m) := by gcongr
-  have hϑ1 : |ϑ| ≤ 1 / 10 := by
-    refine hϑ.trans ?_
-    rw [div_le_iff₀ hcτ]; linarith
-  have hnl := near_log_bound (x := x) (y := y) (m := m) (ϑ := ϑ) (ε := ε) hmpos hxy hd he0 he8 hϑ1
-  have hεt : epsTil P c k = ε * m := by rw [epsTil_eq P hc k]; ring
-  have hA : epsTil P c k ^ 2 / D ^ 2 = (ε * m) ^ 2 / ((x - y) * m * (1 + ϑ)) ^ 2 := by
-    rw [hεt, hDeq]
-  have hT : nearT (epsTil P c k) D = nearT (ε * m) ((x - y) * m * (1 + ϑ)) := by rw [hεt, hDeq]
-  have hdelta := deltaDetune_eq_add hypos.le hxpos.le hxy he0.le he8
-  obtain ⟨hR0, hR1⟩ := hR hxs hys he0.le he8
-  have hT0 := nearT_nonneg (epsTil P c k) D
-  have hcoef : 2 * (3 * |ϑ| + 2 * ε ^ 2 + |x - y|) ≤
-      2 * (3 * (L * |x - y| / cτ) + 2 * ε ^ 2 + |x - y|) := by linarith
-  have hX : XiDet P c k x = (Real.log (1 + pairB y ε x) - Real.log (1 + epsTil P c k ^ 2 / D ^ 2)) +
-      detuneRem y ε x := by
-    unfold XiDet
-    rw [← hDdef, hdelta]; ring
-  rw [hX]
-  calc _ ≤ |Real.log (1 + pairB y ε x) - Real.log (1 + epsTil P c k ^ 2 / D ^ 2)| + |detuneRem y ε x| :=
-        abs_add_le _ _
-    _ ≤ 2 * (3 * |ϑ| + 2 * ε ^ 2 + |x - y|) * nearT (epsTil P c k) D + CR * ε ^ 2 * Real.exp (-π * |x - y|) := by
-        rw [hA, hT, abs_of_nonneg hR0]
-        linarith [hnl, hR1]
-    _ ≤ _ := by
-        rw [add_comm]
-        gcongr
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_near' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms xiDet_near
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_far' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms xiDet_far
-
 /-! ### Over a datum (`FIVE-W` U9) -/
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
@@ -166,7 +63,6 @@ lemma epsTil_eqOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (k :
   unfold epsTilOf epsHatOf sigmaHatOf
   rw [deriv_div_const]
   field_simp
-
 
 /-- **Far pair**: `|XiDet| ≤ C ε² e^{-π|d|} + ε̃²/D̂²` for `|x - χ̃_k| ≥ 1/10`. -/
 theorem xiDet_farOf (D : UpperDatum) : ∃ C : ℝ, 0 < C ∧ ∀ (P : UpperParams) {c : ℝ} {k : ℕ} {x : ℝ}, 0 < x →
@@ -189,7 +85,6 @@ theorem xiDet_farOf (D : UpperDatum) : ∃ C : ℝ, 0 < C ∧ ∀ (P : UpperPara
   unfold XiDetOf
   rw [abs_le]
   constructor <;> linarith
-
 
 /-- **Near pair**: `|XiDet| ≤ C_R ε² e^{-π|d|} + 2(3 L|d|/c_τ + 2ε² + |d|) T`, `T = ε̃²/(D̂² + ε̃²)`. -/
 theorem xiDet_nearOf (D : UpperDatum) : ∃ CR : ℝ, 0 < CR ∧ ∀ (P : UpperParams) {c : ℝ}, 0 < c → ∀ {k : ℕ} {x a b L cτ : ℝ},
@@ -254,7 +149,6 @@ theorem xiDet_nearOf (D : UpperDatum) : ∃ CR : ℝ, 0 < CR ∧ ∀ (P : UpperP
     _ ≤ _ := by
         rw [add_comm]
         gcongr
-
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_farOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

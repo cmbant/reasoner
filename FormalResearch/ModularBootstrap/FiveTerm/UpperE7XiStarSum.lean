@@ -119,63 +119,6 @@ lemma site_arith {C E B K l u d e et T : ℝ} (hC : 0 ≤ C) (hE : 0 ≤ E) (_hB
   rw [h3] at hT
   nlinarith only [hT, h4, h5, h6, hl4]
 
-/-- **`∑_{k=2}^{N+1} |XiDet_k(ξ_*)| ≤ C/c`** from the site data: for `2 ≤ k ≤ N + 1` (`N = N_split ≤ ν_0 c`),
-`χ̃_k ∈ [ξ_*, ξ_* + 1]`, `χ̃_k - ξ_* ≥ λ k^{2/3}/K`, `0 < ε'_k ≤ 1/8`, `ε'_k² ≤ E λ³`, `ε̃_k² ≤ B² ε'_k²`; and `λ ≤ 1`.
-(These are the `E1` clauses `chiSh_sizes`, `epsPrime ≤ Cλ`, `η² ≤ Cλ k^{2/3}`, `1/(M_c'(χ^sh - ξ_*)) ≤ C/k`, with `tilde_derivs`
-for `ε̃ = τ̂' ε'`, `τ̂' ≤ B`; they are instantiated in the shell.)  `C` depends on `(P, E, B, K)` only. -/
-theorem xiDet_xiStar_sum (P : UpperParams) {E B K : ℝ} (hE : 0 ≤ E) (hB : 0 ≤ B) (hK : 0 < K) :
-    ∃ C c1 : ℝ, 0 ≤ C ∧ ∀ c : ℝ, c1 ≤ c →
-      lam c ≤ 1 →
-      (∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P.toCutoffParams c + 1 →
-        chiTilde P.toCutoffParams c (k : ℝ) ∈ Set.Icc xiStar (xiStar + 1) ∧
-        lam c * (k : ℝ) ^ (2 / 3 : ℝ) / K ≤ chiTilde P.toCutoffParams c (k : ℝ) - xiStar ∧
-        0 < epsPrime P c k ∧ epsPrime P c k ≤ 1 / 8 ∧ epsPrime P c k ^ 2 ≤ E * lam c ^ 3 ∧
-        epsTil P c k ^ 2 ≤ B ^ 2 * epsPrime P c k ^ 2) →
-      ((Nsplit P.toCutoffParams c : ℕ) : ℝ) ≤ P.ν0 * c →
-      ∑ k ∈ Icc 2 (Nsplit P.toCutoffParams c + 1), |XiDet P c k xiStar| ≤ C / c := by
-  have hxs := xiStar_pos
-  obtain ⟨ρ, Cs, c1s, hρ, hρξ, hCs, hc1s, hsite⟩ := xiDet_site_le P
-  have hν : 0 < P.ν0 := P.ν0_pos
-  obtain ⟨Ca, hCa, hsum⟩ := xiStar_sum_arith (ν := P.ν0)
-    (a := Cs * E + Cs * B ^ 2 * E ^ 2 * K ^ 2) (b := Cs * B ^ 2 * E * K) hν (by positivity) (by positivity)
-  refine ⟨Ca, max c1s 1, hCa, fun c hc hl1 hdata hN => ?_⟩
-  have hcs : c1s ≤ c := (le_max_left _ _).trans hc
-  have hc1 : 1 ≤ c := (le_max_right _ _).trans hc
-  have hl0 : 0 < lam c := by
-    have := UpperE6.lam_cube (by linarith : 0 < c)
-    have hk := kTip_pos
-    by_contra h
-    push Not at h
-    have : lam c ^ 3 ≤ 0 := by nlinarith only [h, sq_nonneg (lam c)]
-    nlinarith only [this, UpperE6.lam_cube (by linarith : 0 < c), mul_pos hk (by linarith : (0:ℝ) < c)]
-  refine hsum hc1 hN _ (fun k hk2 hk1 => ?_)
-  obtain ⟨hy, hdlow, he0, he8, he2, het⟩ := hdata k hk2 hk1
-  set y := chiTilde P.toCutoffParams c (k : ℝ) with hydef
-  have hkpos : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (by omega : 1 ≤ k)
-  have hu : 1 ≤ (k : ℝ) ^ (2 / 3 : ℝ) := Real.one_le_rpow hkpos (by norm_num)
-  have hd0 : 0 < y - xiStar := lt_of_lt_of_le (by positivity) hdlow
-  have hxne : xiStar ≠ y := by intro h; linarith
-  have hab : |xiStar - y| = y - xiStar := by rw [abs_sub_comm]; exact abs_of_pos hd0
-  have hT := hsite c hcs (x := xiStar) ⟨by linarith, by linarith⟩ ⟨hy.1, by linarith [hy.2]⟩ hxne he0 he8
-  rw [hab] at hT
-  have hsq : (xiStar - y) ^ 2 = (y - xiStar) ^ 2 := by ring
-  rw [hsq] at hT
-  have hexp : Real.exp (-π * (y - xiStar)) ≤ 1 := by
-    rw [Real.exp_le_one_iff]; nlinarith only [Real.pi_pos, hd0]
-  have hT' : |XiDet P c k xiStar| ≤ Cs * epsPrime P c k ^ 2 + Cs * ((y - xiStar) + epsPrime P c k ^ 2) *
-      (epsTil P c k ^ 2 / (y - xiStar) ^ 2) := by
-    refine hT.trans ?_
-    have := mul_le_mul_of_nonneg_left hexp (by positivity : 0 ≤ Cs * epsPrime P c k ^ 2)
-    nlinarith only [this]
-  have := site_arith (C := Cs) (E := E) (B := B) (K := K) (l := lam c) (u := (k : ℝ) ^ (2 / 3 : ℝ))
-    (d := y - xiStar) (e := epsPrime P c k) (et := epsTil P c k) hCs.le hE hB hK hl0 hl1 hu hdlow he2 het hT'
-  rw [Real.rpow_neg (by positivity)]
-  exact this
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_xiStar_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms xiDet_xiStar_sum
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiStar_sum_arith' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms xiStar_sum_arith
@@ -236,7 +179,6 @@ theorem xiDet_xiStar_sumOf (D : UpperDatum) (P : UpperParams) {E B K : ℝ} (hE 
     (d := y - xiStar) (e := epsPrimeOf D P c k) (et := epsTilOf D P c k) hCs.le hE hB hK hl0 hl1 hu hdlow he2 het hT'
   rw [Real.rpow_neg (by positivity)]
   exact this
-
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_xiStar_sumOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

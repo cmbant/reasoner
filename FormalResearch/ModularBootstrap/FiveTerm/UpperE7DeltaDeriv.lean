@@ -214,55 +214,6 @@ theorem deltaDetune_hasDerivAt {χ ε y : ℝ} (hy : 0 ≤ y) (hχ : 0 ≤ χ) (
   filter_upwards [hev] with y' h'
   exact deltaDetune_eq_sum hε h'.1 h'.2
 
-open FormalResearch.ModularBootstrap.Upper.Comb in
-/-- **(a1)** For `0 ≤ y, χ`, `|y-χ| ≥ 1/10`, `|ε| ≤ 1/4`: `|∂_y deltaDetune χ ε y| ≤ 12000 ε² e^{-π|y-χ|}`. -/
-theorem deltaDetune_deriv_bound {χ ε y : ℝ} (hy : 0 ≤ y) (hχ : 0 ≤ χ) (hd : 1 / 10 ≤ |y - χ|)
-    (hε : |ε| ≤ 1 / 4) :
-    |deriv (deltaDetune χ ε) y| ≤ 12000 * ε ^ 2 * exp (-(π * |y - χ|)) := by
-  have hne : y ≠ χ := by
-    intro h; rw [h, sub_self, abs_zero] at hd; norm_num at hd
-  rw [(deltaDetune_hasDerivAt hy hχ hne hε).deriv]
-  obtain ⟨hs0, hs52, hs⟩ := sin_sq_eps_le hε
-  set s := sin (π * ε / 2) ^ 2
-  have hpi := Real.pi_pos
-  have hpi3 : 3 ≤ π := by linarith [Real.pi_gt_three]
-  have ha : 1 / 7 ≤ |π * (y - χ) / 2| := by
-    rw [abs_div, abs_mul, abs_of_pos hpi, abs_two]
-    nlinarith
-  have hb : |π * (y - χ) / 2| ≤ |π * (y + χ) / 2| := by
-    rw [abs_div, abs_mul, abs_of_pos hpi, abs_div, abs_mul, abs_of_pos hpi, abs_two]
-    have : |y - χ| ≤ |y + χ| := by
-      rw [abs_of_nonneg (by linarith : 0 ≤ y + χ)]
-      exact abs_le.mpr ⟨by linarith, by linarith⟩
-    gcongr
-  have hb' : 1 / 7 ≤ |π * (y + χ) / 2| := ha.trans hb
-  have e1 := ddDetune_bound hs0 hs ha
-  have e2 := ddDetune_bound hs0 hs hb'
-  have hexp : exp (-(2 * |π * (y + χ) / 2|)) ≤ exp (-(2 * |π * (y - χ) / 2|)) :=
-    Real.exp_le_exp.mpr (by linarith)
-  have hab : 2 * |π * (y - χ) / 2| = π * |y - χ| := by
-    rw [abs_div, abs_mul, abs_of_pos hpi, abs_two]; ring
-  rw [hab] at e1 hexp
-  rw [abs_mul, abs_of_pos (by positivity : 0 < π / 2)]
-  have := abs_add_le (ddDetune s (π * (y - χ) / 2)) (ddDetune s (π * (y + χ) / 2))
-  have hq0 : 0 ≤ exp (-(π * |y - χ|)) := (Real.exp_pos _).le
-  have hpi4 : π ≤ 3.15 := Real.pi_lt_d2.le
-  have hsq : s * exp (-(π * |y - χ|)) ≤ 5 / 2 * ε ^ 2 * exp (-(π * |y - χ|)) :=
-    mul_le_mul_of_nonneg_right hs52 hq0
-  have hsum : |ddDetune s (π * (y - χ) / 2) + ddDetune s (π * (y + χ) / 2)| ≤
-      3000 * s * exp (-(π * |y - χ|)) := by
-    have : 1500 * s * exp (-(2 * |π * (y + χ) / 2|)) ≤ 1500 * s * exp (-(π * |y - χ|)) :=
-      mul_le_mul_of_nonneg_left hexp (by positivity)
-    linarith
-  calc π / 2 * |ddDetune s (π * (y - χ) / 2) + ddDetune s (π * (y + χ) / 2)|
-      ≤ π / 2 * (3000 * s * exp (-(π * |y - χ|))) := by gcongr
-    _ ≤ 1.575 * (3000 * (5 / 2 * ε ^ 2 * exp (-(π * |y - χ|)))) := by
-        have : 3000 * s * exp (-(π * |y - χ|)) ≤ 3000 * (5 / 2 * ε ^ 2 * exp (-(π * |y - χ|))) := by
-          nlinarith
-        have h0 : 0 ≤ 3000 * s * exp (-(π * |y - χ|)) := by positivity
-        nlinarith
-    _ ≤ 12000 * ε ^ 2 * exp (-(π * |y - χ|)) := by nlinarith [mul_nonneg (sq_nonneg ε) hq0]
-
 lemma ddDetune_bound_small {s u : ℝ} (hs0 : 0 ≤ s) (hs : s ≤ 1 / 2) (hu0 : u ≠ 0) (hu : |u| ≤ 1 / 7) :
     |ddDetune s u| ≤ 10 * s / |u| ^ 3 := by
   set t := |u| with ht

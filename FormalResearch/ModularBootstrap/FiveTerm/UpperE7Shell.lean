@@ -28,13 +28,6 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap
 open FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped
 
-/-- The window identity of `E7` with `E_win` replaced by a function `E` (the right-hand side minus the `exp (E_win)` factor
-is `Pref`). -/
-noncomputable def prefE7 (P : UpperParams) (c d x : ℝ) : ℝ :=
-  (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *
-    kappaComb * (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re *
-      Fexact P.toCutoffParams c x
-
 /-- The tip exponent `-(|a_1| λ/κ) ∂_y 𝒦(x, ξ_*)`. -/
 noncomputable def tipE7 (c x : ℝ) : ℝ :=
   -(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar)
@@ -80,14 +73,6 @@ def E7Body (rs C : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
     ∫ x in (xiStar - rs)..(xsplit P0 c),
         ‖Wtip P c d ((-(kappaComb * sigmaHat P0 c x) : ℝ) : ℂ)‖ * |Xi x - Xi xiStar| * deriv (sigmaHat P0 c) x ≤
       C * c ^ (-(4 / 3) : ℝ) * Real.log c
-
-/-- `E7Body` is the instance `(uProf, Wtip, Fexact, sigmaHat, xsplit)` of `E7BodyG` (definitional). -/
-theorem e7Body_iff_G (rs C : ℝ) (P : UpperParams) (c d : ℝ) :
-    E7Body rs C P c d ↔ E7BodyG rs C c (uProf P c d) (fun s => Wtip P c d (s : ℂ)) (Fexact P.toCutoffParams c)
-      (sigmaHat P.toCutoffParams c) (xsplit P.toCutoffParams c) := Iff.rfl
-
-/-- `E7` is `UniformEstBuf` of `E7Body` with the second constant (definitional). -/
-theorem e7_iff : E7 ↔ UniformEstBuf (fun rs _C C P c d => E7Body rs C P c d) := Iff.rfl
 
 /-- **Single-function reduction of `E7`, abstract form** (`FIVE-W` U9).  Given a continuous `E` with the identity on the window
 (`u e^{cL} = pref(W, F) · exp(tip + E)`) and the three bounds (constant `C₁`), `E7BodyG` holds with `C = 2 C₁` (any `C ≥ 2 C₁`),
@@ -148,31 +133,8 @@ theorem e7BodyG_of_log_ratio {rs C C₁ c : ℝ} {u : ℝ → ℝ} {W : ℝ → 
     have h43 : 0 ≤ c ^ (-(4 / 3) : ℝ) * Real.log c := mul_nonneg (Real.rpow_nonneg hc0.le _) hlog
     nlinarith only [mul_nonneg (sub_nonneg.2 (show C₁ ≤ C by linarith)) h43]
 
-/-- **Single-function reduction of `E7`.**  Given a continuous `E` with the identity on the window and the three bounds
-(constant `C₁`), `E7Body` holds with `C = 2 C₁` (any `C ≥ 2 C₁`), for `c > 1`. -/
-theorem e7Body_of_log_ratio {rs C C₁ : ℝ} {P : UpperParams} {c d : ℝ} (hc : 1 < c) (hC₁ : 0 ≤ C₁) (hC : 2 * C₁ ≤ C)
-    (E : ℝ → ℝ) (hE : Continuous E)
-    (hid : ∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P.toCutoffParams c →
-      uProf P c d x * Real.exp (c * Lfun x) = prefE7 P c d x * Real.exp (tipE7 c x + E x))
-    (hb1 : |E xiStar| ≤ C₁ / c)
-    (hb2 : ∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P.toCutoffParams c →
-      |E x| ≤ C₁ * (c⁻¹ + lam c * (1 + |sigmaHat P.toCutoffParams c x|) ^ (-(1 / 2) : ℝ)))
-    (hint : IntervalIntegrable (fun x =>
-      ‖Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)‖ * |E x - E xiStar| *
-        deriv (sigmaHat P.toCutoffParams c) x) volume (xiStar - rs) (xsplit P.toCutoffParams c))
-    (hb3 : ∫ x in (xiStar - rs)..(xsplit P.toCutoffParams c),
-      ‖Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)‖ * |E x - E xiStar| *
-        deriv (sigmaHat P.toCutoffParams c) x ≤ C₁ * c ^ (-(4 / 3) : ℝ) * Real.log c) :
-    E7Body rs C P c d :=
-  (e7Body_iff_G rs C P c d).2 <| e7BodyG_of_log_ratio (u := uProf P c d) (W := fun s => Wtip P c d (s : ℂ))
-    (F := Fexact P.toCutoffParams c) (σ := sigmaHat P.toCutoffParams c) hc hC₁ hC E hE hid hb1 hb2 hint hb3
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.e7BodyG_of_log_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms e7BodyG_of_log_ratio
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.e7Body_of_log_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms e7Body_of_log_ratio
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

@@ -51,50 +51,6 @@ lemma logDetune_deriv_bound {D : ℝ → ℝ} {D' y : ℝ} (e : ℝ) (hD : HasDe
   apply div_le_div_of_nonneg_left (by positivity) (by positivity)
   nlinarith [sq_nonneg e]
 
-open FormalResearch.ModularBootstrap.Upper.Comb in
-/-- `∂_x XiDet_k` away from the site (`x ≥ 0`, `χ̃_k ≥ 0`, `x ≠ χ̃_k`, `D̂_k(x) ≠ 0`). -/
-lemma xiDet_hasDerivAt (P : UpperParams) (c : ℝ) (k : ℕ) {x T : ℝ} (hx : 0 ≤ x)
-    (hχ : 0 ≤ chiTilde P.toCutoffParams c (k : ℝ))
-    (hne : x ≠ chiTilde P.toCutoffParams c (k : ℝ)) (hε : |epsPrime P c k| ≤ 1 / 4)
-    (hT : HasDerivAt (tauHat P.toCutoffParams c) T x) (h0 : dHat P c k x ≠ 0) :
-    HasDerivAt (XiDet P c k)
-      (π / 2 * (ddDetune (sin (π * epsPrime P c k / 2) ^ 2)
-          (π * (x - chiTilde P.toCutoffParams c (k : ℝ)) / 2) +
-        ddDetune (sin (π * epsPrime P c k / 2) ^ 2)
-          (π * (x + chiTilde P.toCutoffParams c (k : ℝ)) / 2)) -
-        -2 * epsTil P c k ^ 2 * T / (dHat P c k x * (dHat P c k x ^ 2 + epsTil P c k ^ 2))) x := by
-  have h1 := deltaDetune_hasDerivAt hx hχ hne hε
-  have hD : HasDerivAt (dHat P c k) T x := by
-    unfold dHat; exact hT.sub_const _
-  have h2 := logDetune_hasDerivAt (epsTil P c k) hD h0
-  exact h1.sub h2
-
-open FormalResearch.ModularBootstrap.Upper.Comb in
-/-- **(a1 + a2)** `|∂_x XiDet_k(x)| ≤ 12000 ε'² (|x-χ̃_k|⁻³ + e^{-π|x-χ̃_k|}) + 2 ε̃² |T|/|D̂_k(x)|³`. -/
-theorem xiDet_deriv_bound (P : UpperParams) (c : ℝ) (k : ℕ) {x T : ℝ} (hx : 0 ≤ x)
-    (hχ : 0 ≤ chiTilde P.toCutoffParams c (k : ℝ))
-    (hne : x ≠ chiTilde P.toCutoffParams c (k : ℝ)) (hε : |epsPrime P c k| ≤ 1 / 4)
-    (hT : HasDerivAt (tauHat P.toCutoffParams c) T x) (h0 : dHat P c k x ≠ 0) :
-    |deriv (XiDet P c k) x| ≤ 12000 * epsPrime P c k ^ 2 * (1 / |x - chiTilde P.toCutoffParams c (k : ℝ)| ^ 3 +
-        exp (-(π * |x - chiTilde P.toCutoffParams c (k : ℝ)|))) +
-      2 * epsTil P c k ^ 2 * |T| / |dHat P c k x| ^ 3 := by
-  have hD : HasDerivAt (dHat P c k) T x := by
-    unfold dHat; exact hT.sub_const _
-  have h1 := deltaDetune_hasDerivAt hx hχ hne hε
-  have h2 := logDetune_hasDerivAt (epsTil P c k) hD h0
-  have hX : XiDet P c k = fun t => deltaDetune (chiTilde P.toCutoffParams c (k : ℝ)) (epsPrime P c k) t -
-      Real.log (1 + epsTil P c k ^ 2 / dHat P c k t ^ 2) := rfl
-  have hder : deriv (XiDet P c k) x = deriv (deltaDetune (chiTilde P.toCutoffParams c (k : ℝ)) (epsPrime P c k)) x -
-      deriv (fun t => Real.log (1 + epsTil P c k ^ 2 / dHat P c k t ^ 2)) x := by
-    rw [hX]; exact (h1.sub h2).deriv.trans (by rw [h1.deriv, h2.deriv])
-  rw [hder]
-  refine (abs_sub _ _).trans (add_le_add (deltaDetune_deriv_bound_gen hx hχ hne hε) ?_)
-  exact logDetune_deriv_bound (epsTil P c k) hD h0
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_deriv_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms xiDet_deriv_bound
-
 /-! ### Over a datum (`FIVE-W` U9) -/
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
@@ -138,7 +94,6 @@ theorem xiDet_deriv_boundOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (k : �
   rw [hder]
   refine (abs_sub _ _).trans (add_le_add (deltaDetune_deriv_bound_gen hx hχ hne hε) ?_)
   exact logDetune_deriv_bound (epsTilOf D P c k) hD h0
-
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_deriv_boundOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

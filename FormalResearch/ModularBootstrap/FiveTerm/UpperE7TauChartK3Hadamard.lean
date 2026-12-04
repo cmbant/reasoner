@@ -113,14 +113,6 @@ theorem k3_dslope_q_deriv2_bound {F : ℝ → ℝ} {c ρ q M : ℝ} (hF : ContDi
   rw [mul_one, abs_of_nonneg (mul_nonneg ht.1 ht.1)]
   nlinarith [ht.1, ht.2]
 
-/-- `|∂_c dslope F c q| ≤ M₂` (centre slot, by symmetry of the divided slope). -/
-theorem k3_dslope_c_deriv1_bound {F : ℝ → ℝ} {c ρ q M : ℝ} (hF : ContDiffOn ℝ 2 F (ball q ρ))
-    (hM : ∀ s ∈ ball q ρ, |deriv (deriv F) s| ≤ M) (hc : c ∈ ball q ρ) :
-    |deriv (fun c' => dslope F c' q) c| ≤ M := by
-  have e : (fun c' => dslope F c' q) = dslope F q := funext fun c' => k3_dslope_comm F c' q
-  rw [e]
-  exact k3_dslope_q_deriv1_bound hF hM hc
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.k3_hadInt_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms k3_hadInt_bound
@@ -136,10 +128,6 @@ theorem k3_dslope_c_deriv1_bound {F : ℝ → ℝ} {c ρ q M : ℝ} (hF : ContDi
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.k3_dslope_q_deriv2_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms k3_dslope_q_deriv2_bound
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.k3_dslope_c_deriv1_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms k3_dslope_c_deriv1_bound
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.k3_dslope_comm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

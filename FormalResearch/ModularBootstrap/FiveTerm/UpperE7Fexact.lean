@@ -151,18 +151,6 @@ theorem fexactOf_window (D : UpperDatum) (he0 : UpperE0.E0Of D.toOuterTipDatum) 
     (fun _ hδ0 hδ1 _ _ hlo => continuousOn_fnormOf D hδ0 hδ1 hlo)
     (fun _ hδ0 hδ1 _ hx => fnorm_posOf D hδ0 hδ1 hx) P
 
-/-- **`F_even^exact` on the window**: positive and continuous on `[lo, hi]`, `lo ≥ ξ_* - r_1`. -/
-theorem fexact_window (P : CutoffParams) : ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ lo hi : ℝ, xiStar - r1 ≤ lo →
-      ContinuousOn (Fexact P c) (Icc lo hi) ∧ ∀ x ∈ Icc lo hi, 0 < Fexact P c x :=
-  fexact_window_of_ext (fn := fun δ x => ‖fDelta Gout δ (zetaD (x : ℂ))‖) (ψ := psiDelta) psiDelta_near_zero
-    (fun _ hδ0 hδ1 _ _ hlo => continuousOn_fnorm hδ0 hδ1 hlo)
-    (fun _ hδ0 hδ1 _ hx => fnorm_pos hδ0 hδ1 hx) P
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.fexact_window' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fexact_window
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.fexactOf_window' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fexactOf_window

@@ -1,6 +1,7 @@
 module
 
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Main
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFinal
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartContProof
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7MainOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartNodeLoc

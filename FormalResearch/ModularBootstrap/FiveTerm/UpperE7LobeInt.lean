@@ -82,51 +82,6 @@ lemma exp_decay_aux {m t : ℝ} (hm : 0 < m) (ht : 0 ≤ t) :
     _ = (1 + t) / (1 + z) := by ring
     _ ≤ 2 + 1 / m := by rw [div_le_iff₀ (by linarith)]; linarith
 
-/-- `E8` (i) on the lobe `σ ≤ 0` (`u = -κσ ≥ 0`): the weight decays, `‖W(-κσ)‖ (1+|σ|) ≤ Cg' (1+|σ|)^{-3/2}`. -/
-theorem wtip_env_lobe {P : UpperParams} {c d C : ℝ} (hC : 0 ≤ C)
-    (h : ∀ u : ℂ, ‖Wtip P c d u‖ ≤ C * (1 + ‖u‖) ^ (-(3 / 2) : ℝ) * airyEnv u) (s : ℝ) (hs : s ≤ 0) :
-    ‖Wtip P c d ((-(kappaComb * s) : ℝ) : ℂ)‖ * (1 + |s|) ≤
-      (C * (min 1 kappaComb) ^ (-(3 / 2) : ℝ) * (2 + 1 / ((4 / 3) * kappaComb ^ (3 / 2 : ℝ)))) *
-        (1 + |s|) ^ (-(3 / 2) : ℝ) := by
-  have hκ := kappaComb_pos
-  set k0 := min 1 kappaComb with hk0
-  have hk0p : 0 < k0 := lt_min one_pos hκ
-  have hk01 : k0 ≤ 1 := min_le_left _ _
-  have hk0k : k0 ≤ kappaComb := min_le_right _ _
-  set t : ℝ := -s with ht
-  have ht0 : 0 ≤ t := by linarith
-  have habs : |s| = t := by rw [abs_of_nonpos hs]
-  have hu : (-(kappaComb * s) : ℝ) = kappaComb * t := by rw [ht]; ring
-  have h1 := h (((-(kappaComb * s) : ℝ)) : ℂ)
-  rw [hu, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity), airyEnv_ofReal_nonneg (by positivity)] at h1
-  rw [hu, habs]
-  have hlow : k0 * (1 + t) ≤ 1 + kappaComb * t := by nlinarith
-  have hrp : (1 + kappaComb * t) ^ (-(3 / 2) : ℝ) ≤ (k0 * (1 + t)) ^ (-(3 / 2) : ℝ) :=
-    Real.rpow_le_rpow_of_nonpos (by positivity) hlow (by norm_num)
-  rw [Real.mul_rpow hk0p.le (by positivity)] at hrp
-  have hm : 0 < (4 / 3) * kappaComb ^ (3 / 2 : ℝ) := by positivity
-  have hex : Real.exp (-(4 / 3) * (kappaComb * t) ^ (3 / 2 : ℝ)) = Real.exp (-(((4 / 3) * kappaComb ^ (3 / 2 : ℝ)) * t ^ (3 / 2 : ℝ))) := by
-    rw [Real.mul_rpow hκ.le ht0]; congr 1; ring
-  rw [hex] at h1
-  have hdec := exp_decay_aux hm ht0
-  have hp0 : 0 ≤ (1 + t) ^ (-(3 / 2) : ℝ) := Real.rpow_nonneg (by positivity) _
-  have hq : 0 ≤ (1 + kappaComb * t) ^ (-(3 / 2) : ℝ) := Real.rpow_nonneg (by positivity) _
-  have hE0 : 0 ≤ Real.exp (-(((4 / 3) * kappaComb ^ (3 / 2 : ℝ)) * t ^ (3 / 2 : ℝ))) := (Real.exp_pos _).le
-  calc ‖Wtip P c d (((kappaComb * t : ℝ)) : ℂ)‖ * (1 + t) ≤
-        C * (1 + kappaComb * t) ^ (-(3 / 2) : ℝ) * Real.exp (-(((4 / 3) * kappaComb ^ (3 / 2 : ℝ)) * t ^ (3 / 2 : ℝ))) * (1 + t) := by
-        exact mul_le_mul_of_nonneg_right h1 (by positivity)
-    _ = C * (1 + kappaComb * t) ^ (-(3 / 2) : ℝ) * ((1 + t) * Real.exp (-(((4 / 3) * kappaComb ^ (3 / 2 : ℝ)) * t ^ (3 / 2 : ℝ)))) := by ring
-    _ ≤ C * (k0 ^ (-(3 / 2) : ℝ) * (1 + t) ^ (-(3 / 2) : ℝ)) * (2 + 1 / ((4 / 3) * kappaComb ^ (3 / 2 : ℝ))) := by
-        have h5 : 0 ≤ (1 + t) * Real.exp (-(((4 / 3) * kappaComb ^ (3 / 2 : ℝ)) * t ^ (3 / 2 : ℝ))) := by positivity
-        have h6 : C * (1 + kappaComb * t) ^ (-(3 / 2) : ℝ) ≤ C * (k0 ^ (-(3 / 2) : ℝ) * (1 + t) ^ (-(3 / 2) : ℝ)) :=
-          mul_le_mul_of_nonneg_left hrp hC
-        exact mul_le_mul h6 hdec h5 (by positivity)
-    _ = _ := by ring
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.wtip_env_lobe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms wtip_env_lobe
-
 /-! ### Over a datum (`FIVE-W` U9) -/
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
@@ -171,7 +126,6 @@ theorem wtip_env_lobeOf (D : UpperDatum) {P : UpperParams} {c d C : ℝ} (hC : 0
           mul_le_mul_of_nonneg_left hrp hC
         exact mul_le_mul h6 hdec h5 (by positivity)
     _ = _ := by ring
-
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.wtip_env_lobeOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

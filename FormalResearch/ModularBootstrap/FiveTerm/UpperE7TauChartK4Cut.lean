@@ -27,39 +27,6 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap
   FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.ModularBootstrap.Upper.Ramped
 
-/-- `C^3` version of `cutoff_chartKer_contDiff` (K1): the cutoff kernel is `C^3` on `ℝ²`. -/
-theorem cutoff_chartKer_contDiff3 (P : CutoffParams) (c : ℝ) {U : Set ℝ} (hU : IsOpen U) (m R : ℝ)
-    (hIR : Icc (m - R) (m + R) ⊆ U) (χ : ℝ → ℝ) (hχ : ContDiff ℝ ∞ χ)
-    (hχ0 : ∀ t, t ∉ Icc (m - R) (m + R) → χ t = 0)
-    (hker : ContDiffOn ℝ 3 (fun p : ℝ × ℝ => chartKer P c p.1 p.2) (U ×ˢ U)) :
-    ContDiff ℝ 3 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKer P c p.1 p.2) := by
-  have hA : ContDiffOn ℝ 3 (fun p : ℝ × ℝ => χ p.1) univ :=
-    ((hχ.comp contDiff_fst).of_le (by norm_num)).contDiffOn
-  have hB : ContDiffOn ℝ 3 (fun p : ℝ × ℝ => χ p.2) univ :=
-    ((hχ.comp contDiff_snd).of_le (by norm_num)).contDiffOn
-  have hGU : ContDiffOn ℝ 3 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKer P c p.1 p.2) (U ×ˢ U) :=
-    (hA.mono (subset_univ _)).mul (hB.mono (subset_univ _)) |>.mul hker
-  have hGu : ContDiffOn ℝ 3 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKer P c p.1 p.2)
-      {p : ℝ × ℝ | p.1 ∉ Icc (m - R) (m + R)} :=
-    (contDiffOn_const (c := (0 : ℝ))).congr fun p hp => by
-      simp only [hχ0 p.1 hp, zero_mul]
-  have hGv : ContDiffOn ℝ 3 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKer P c p.1 p.2)
-      {p : ℝ × ℝ | p.2 ∉ Icc (m - R) (m + R)} :=
-    (contDiffOn_const (c := (0 : ℝ))).congr fun p hp => by
-      simp only [hχ0 p.2 hp, mul_zero, zero_mul]
-  have hUopen : IsOpen (U ×ˢ U) := hU.prod hU
-  have hu : IsOpen {p : ℝ × ℝ | p.1 ∉ Icc (m - R) (m + R)} :=
-    isClosed_Icc.isOpen_compl.preimage continuous_fst
-  have hv : IsOpen {p : ℝ × ℝ | p.2 ∉ Icc (m - R) (m + R)} :=
-    isClosed_Icc.isOpen_compl.preimage continuous_snd
-  rw [contDiff_iff_contDiffAt]
-  rintro ⟨a, b⟩
-  by_cases ha : a ∈ Icc (m - R) (m + R)
-  · by_cases hb : b ∈ Icc (m - R) (m + R)
-    · exact hGU.contDiffAt (hUopen.mem_nhds ⟨hIR ha, hIR hb⟩)
-    · exact hGv.contDiffAt (hv.mem_nhds hb)
-  · exact hGu.contDiffAt (hu.mem_nhds ha)
-
 /-- The `x`-partial derivative of a function on `ℝ²` at `(x, y)` is the derivative of its `x`-slice. -/
 theorem fderiv_pair_eq_deriv {F : ℝ × ℝ → ℝ} {x y : ℝ} (hF : DifferentiableAt ℝ F (x, y)) :
     fderiv ℝ F (x, y) (1, 0) = deriv (fun t : ℝ => F (t, y)) x := by
@@ -144,37 +111,6 @@ theorem cut_bounds {χ f : ℝ → ℝ} (hχ : ContDiff ℝ ∞ χ) {U : Set ℝ
       _ ≤ M2 * B + 2 * M1 * B + M0 * B := by linarith
       _ = (M2 + 2 * M1 + M0) * B := by ring
 
-/-- **`pieceL` is local**: it only sees its argument on `(ξ_*, Y_c]`, at the nodes, at `χ̃_1 = χ'_1` and near `ξ_*`. -/
-theorem pieceL_congr_of_eq (P : UpperParams) (c d s : ℝ) (hs : 0 < s) (g g' : ℝ → ℝ)
-    (hg : ∀ y ∈ Icc (xiStar - s) (xiStar + s), g y = g' y)
-    (hY : pieceYc P.toCutoffParams c ≤ xiStar + s)
-    (hn : ∀ j ∈ Finset.range (2 * Nsplit P.toCutoffParams c - 1),
-      chiTilde P.toCutoffParams c ((j + 2 : ℕ) : ℝ) ∈ Icc (xiStar - s) (xiStar + s))
-    (h1 : chi1 P.toCutoffParams c d ∈ Icc (xiStar - s) (xiStar + s)) :
-    pieceL P c d g = pieceL P c d g' := by
-  unfold pieceL
-  have hint : (∫ y in Ioc xiStar (pieceYc P.toCutoffParams c), 2 * deriv (Mc P.toCutoffParams c) y * g y) =
-      ∫ y in Ioc xiStar (pieceYc P.toCutoffParams c), 2 * deriv (Mc P.toCutoffParams c) y * g' y := by
-    refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc fun y hy => ?_
-    have hyI : y ∈ Icc (xiStar - s) (xiStar + s) :=
-      ⟨by linarith [hy.1], by linarith [hy.2, hY]⟩
-    simp only [hg y hyI]
-  have hsum : ∑ j ∈ Finset.range (2 * Nsplit P.toCutoffParams c - 1),
-      g (chiTilde P.toCutoffParams c ((j + 2 : ℕ) : ℝ)) =
-      ∑ j ∈ Finset.range (2 * Nsplit P.toCutoffParams c - 1),
-        g' (chiTilde P.toCutoffParams c ((j + 2 : ℕ) : ℝ)) :=
-    Finset.sum_congr rfl fun j hj => hg _ (hn j hj)
-  have hev : g =ᶠ[𝓝 xiStar] g' := by
-    filter_upwards [Ioo_mem_nhds (by linarith : xiStar - s < xiStar) (by linarith : xiStar < xiStar + s)]
-      with y hy using hg y ⟨hy.1.le, hy.2.le⟩
-  have hd : deriv g xiStar = deriv g' xiStar := hev.deriv_eq
-  have hx : g xiStar = g' xiStar := hg xiStar ⟨by linarith, by linarith⟩
-  rw [hint, hsum, hg _ h1, hx, hd]
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.cutoff_chartKer_contDiff3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms cutoff_chartKer_contDiff3
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.fderiv_pair_eq_deriv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fderiv_pair_eq_deriv
@@ -190,10 +126,6 @@ theorem pieceL_congr_of_eq (P : UpperParams) (c d s : ℝ) (hs : 0 < s) (g g' : 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.cut_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms cut_bounds
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.pieceL_congr_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms pieceL_congr_of_eq
 
 /-! ### Over a datum (`FIVE-W` U9) -/
 
@@ -232,7 +164,6 @@ theorem cutoff_chartKer_contDiff3Of (D : OuterTipDatum) (P : CutoffParams) (c : 
     · exact hGv.contDiffAt (hv.mem_nhds hb)
   · exact hGu.contDiffAt (hu.mem_nhds ha)
 
-
 /-- **`pieceL` is local**: it only sees its argument on `(ξ_*, Y_c]`, at the nodes, at `χ̃_1 = χ'_1` and near `ξ_*`. -/
 theorem pieceL_congr_of_eqOf (D : OuterTipDatum) (P : UpperParams) (c d s : ℝ) (hs : 0 < s) (g g' : ℝ → ℝ)
     (hg : ∀ y ∈ Icc (xiStar - s) (xiStar + s), g y = g' y)
@@ -259,7 +190,6 @@ theorem pieceL_congr_of_eqOf (D : OuterTipDatum) (P : UpperParams) (c d s : ℝ)
   have hd : deriv g xiStar = deriv g' xiStar := hev.deriv_eq
   have hx : g xiStar = g' xiStar := hg xiStar ⟨by linarith, by linarith⟩
   rw [hint, hsum, hg _ h1, hx, hd]
-
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.cutoff_chartKer_contDiff3Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

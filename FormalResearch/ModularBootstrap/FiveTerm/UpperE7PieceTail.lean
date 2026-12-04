@@ -195,145 +195,6 @@ lemma tail_D_bound {κ B l T0 S N nu c q g : ℝ} (hκ : 0 < κ) (hl : 0 < l) (h
   have : 60 * κ * B * T0 * (2 / nu / c) = 120 * κ * B * T0 / nu / c := by ring
   linarith
 
-/-- **`PieceReg` for `F_tail`** on a window of radius `r` for which the window geometry holds (`WindowGeo P r B c1g`). -/
-theorem pieceReg_tail_of_geo (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) (Ce Cs : ℝ) (hCs : 0 ≤ Cs)
-    (r B c1g : ℝ) (hr0 : 0 < r) (hB : 0 < B) (hc1g : 1 ≤ c1g) (hgeo : WindowGeo P r B c1g) :
-    ∀ ρ₂ : ℝ, ρ₂ ≤ r → PieceReg ρ₂ P Ce Cs (pieceFTail P) := by
-  obtain ⟨Cep, hCepdef⟩ : ∃ Cep : ℝ, Cep = Cs := ⟨Cs, rfl⟩
-  have hCep : 0 ≤ Cep := hCepdef ▸ hCs
-  obtain ⟨c1l, hc1l, hlams⟩ := UpperE1.lam_le_of_large (ε := 1) (by norm_num)
-  have hν0 := P.toCutoffParams.ν0_pos
-  have hk := kTip_pos
-  set T0 : ℝ := 5 * Cs + 25 / 4 * (Cs ^ 2 + Cep) with hT0
-  have hT00 : 0 ≤ T0 := by positivity
-  set A0 : ℝ := kTip ^ (-(2 / 3) : ℝ) * (2 / P.toCutoffParams.ν0) ^ (1 / 3 : ℝ) with hA0
-  have hA00 : 0 ≤ A0 := by positivity
-  refine fun ρ₂ hρ₂ => ?_
-  refine ⟨72 * T0 * A0 + 120 * kappaComb * B * T0 / P.toCutoffParams.ν0,
-    max (max (max 1 c1g) c1l) (max (2 / P.toCutoffParams.ν0) (12 * T0 * A0 + 1)),
-    by have := kappaComb_pos; positivity, (le_max_left (1 : ℝ) c1g).trans ((le_max_left _ _).trans (le_max_left _ _)), ?_⟩
-  intro c d hc hH hdisp heps0 hd hd3 lo hlo1 hlo2
-  simp only [max_le_iff] at hc
-  obtain ⟨⟨⟨hc1, hcg⟩, hcl⟩, hcN, hcS⟩ := hc
-  have hc0 : 0 < c := by linarith
-  have hlam0 := lam_pos7 hc0
-  have hlam1 : lam c ≤ 1 := hlams c hcl
-  have heps : ∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cep * lam c := hCepdef ▸ heps0
-  obtain ⟨hN2, hgeo'⟩ := hgeo c hcg
-  obtain ⟨hmono, hder, hcont, hge⟩ := hgeo' lo (by linarith) hlo2
-  set N := Nsplit P.toCutoffParams c with hNdef
-  have hNge := nsplit_ge P.toCutoffParams hcN
-  have hNpos : (0 : ℝ) < N := by linarith [hNge.1]
-  set K := 2 * N - 1 with hK
-  set xs := xsplit P.toCutoffParams c with hxs
-  -- rate of `S`
-  set tc := tailConst Cs (lam c) Cep (2 / 5) with htc
-  have htc1 : tc ≤ lam c * T0 := tailConst_le hCs hCep hlam0.le hlam1
-  have htc0 : 0 ≤ tc := by
-    rw [htc]; unfold tailConst
-    have := mul_nonneg hCs hlam0.le
-    have h2 : 0 ≤ (Cs * lam c) ^ 2 + Cep * lam c := by
-      have := mul_nonneg hCep hlam0.le; positivity
-    positivity
-  set S := tailBoundS (1 + K) Cs (lam c) Cep (2 / 5) with hSdef
-  have h1K : (N : ℝ) ≤ ((1 + K : ℕ) : ℝ) := by
-    have : N ≤ 1 + K := by omega
-    exact_mod_cast this
-  have hNm13 : ((1 + K : ℕ) : ℝ) ^ (-(1 / 3 : ℝ)) ≤ (N : ℝ) ^ (-(1 / 3 : ℝ)) :=
-    Real.rpow_le_rpow_of_nonpos hNpos h1K (by norm_num)
-  have hS1 : S ≤ 3 * (lam c * T0) * (N : ℝ) ^ (-(1 / 3 : ℝ)) := by
-    rw [hSdef]; unfold tailBoundS
-    have h0 : 0 ≤ ((1 + K : ℕ) : ℝ) ^ (-(1 / 3 : ℝ)) := Real.rpow_nonneg (Nat.cast_nonneg _) _
-    calc 3 * tc * ((1 + K : ℕ) : ℝ) ^ (-(1 / 3 : ℝ)) ≤ 3 * (lam c * T0) * ((1 + K : ℕ) : ℝ) ^ (-(1 / 3 : ℝ)) := by
-          gcongr
-      _ ≤ _ := by gcongr
-  have hNm : (N : ℝ) ^ (-(1 / 3 : ℝ)) ≤ (c / 2 * P.toCutoffParams.ν0) ^ (-(1 / 3 : ℝ)) := by
-    have : c / 2 * P.toCutoffParams.ν0 ≤ N := by linarith [hNge.2]
-    exact Real.rpow_le_rpow_of_nonpos (by positivity) this (by norm_num)
-  have hQ : lam c * (N : ℝ) ^ (-(1 / 3 : ℝ)) ≤ A0 / c := by
-    have e : (c / 2 * P.toCutoffParams.ν0) ^ (-(1 / 3 : ℝ)) =
-        c ^ (-(1 / 3 : ℝ)) * (2 / P.toCutoffParams.ν0) ^ (1 / 3 : ℝ) := by
-      rw [show c / 2 * P.toCutoffParams.ν0 = c * (2 / P.toCutoffParams.ν0)⁻¹ by field_simp,
-        Real.mul_rpow hc0.le (by positivity), Real.inv_rpow (by positivity), ← Real.rpow_neg (by positivity)]
-      norm_num
-    calc lam c * (N : ℝ) ^ (-(1 / 3 : ℝ)) ≤ lam c * (c ^ (-(1 / 3 : ℝ)) * (2 / P.toCutoffParams.ν0) ^ (1 / 3 : ℝ)) := by
-          rw [← e]; exact mul_le_mul_of_nonneg_left hNm hlam0.le
-      _ = (lam c * c ^ (-(1 / 3 : ℝ))) * (2 / P.toCutoffParams.ν0) ^ (1 / 3 : ℝ) := by ring
-      _ = A0 / c := by
-          rw [UpperE6.lam_mul_cm13 hc0, hA0]; ring
-  have hSle : S ≤ 3 * T0 * (A0 / c) := by
-    have : S ≤ 3 * T0 * (lam c * (N : ℝ) ^ (-(1 / 3 : ℝ))) := by nlinarith [hS1]
-    exact this.trans (mul_le_mul_of_nonneg_left hQ (by positivity))
-  have hS14 : S ≤ 1 / 4 := by
-    refine hSle.trans ?_
-    rw [← mul_div_assoc, div_le_iff₀ hc0]
-    nlinarith
-  have hS14' : tailBoundS (1 + (2 * Nsplit P.toCutoffParams c - 1)) Cs (lam c) Cep (2 / 5) ≤ 1 / 4 := hS14
-  have hS0 : 0 ≤ S := by
-    rw [hSdef]; unfold tailBoundS
-    exact mul_nonneg (mul_nonneg (by norm_num) htc0) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-  -- pointwise data on the window
-  have hcl_mem : ∀ x ∈ Icc lo xs, 0 < wTail P c K (-(kappaComb * sigmaHat P.toCutoffParams c x)) ∧
-      HasDerivAt (wTail P c K) (deriv (wTail P c K) (-(kappaComb * sigmaHat P.toCutoffParams c x)))
-        (-(kappaComb * sigmaHat P.toCutoffParams c x)) ∧
-      ContinuousAt (deriv (wTail P c K)) (-(kappaComb * sigmaHat P.toCutoffParams c x)) ∧
-      |Real.log (wTail P c K (-(kappaComb * sigmaHat P.toCutoffParams c x)))| ≤
-        4 * S * (1 + 1 / ((N : ℝ) ^ (2 / 3 : ℝ) / 5)) ∧
-      |deriv (wTail P c K) (-(kappaComb * sigmaHat P.toCutoffParams c x)) /
-          wTail P c K (-(kappaComb * sigmaHat P.toCutoffParams c x))| ≤ 4 * S / ((N : ℝ) ^ (2 / 3 : ℝ) / 5) := by
-    intro x hx
-    exact tail_pointwise P hc0 hCs hCep hN2 hdisp heps (hge x hx) hS14'
-  set u : ℝ → ℝ := fun x => -(kappaComb * sigmaHat P.toCutoffParams c x) with hu
-  set D : ℝ → ℝ := fun x => kappaComb * deriv (sigmaHat P.toCutoffParams c) x *
-    (deriv (wTail P c K) (u x) / wTail P c K (u x)) with hDdef
-  have hfin := bad7_window_finite P c lo (by omega) hmono hge
-  have hD : ∀ x ∈ Icc lo xs, HasDerivAt (pieceFTail P c d) (D x) x := by
-    intro x hx
-    obtain ⟨hwp, hdw, -, -, -⟩ := hcl_mem x hx
-    have hσ := (hder x hx).1
-    have hu' : HasDerivAt u (-(kappaComb * deriv (sigmaHat P.toCutoffParams c) x)) x := (hσ.const_mul kappaComb).neg
-    have hcomp := HasDerivAt.comp x hdw hu'
-    have hlog := (hcomp.log hwp.ne').neg
-    refine hlog.congr_deriv ?_
-    simp only [hDdef, Function.comp_apply]
-    ring
-  refine ⟨pieceFTail P c d, D, {x | x ∈ Icc lo xs ∧ Bad7 P c x}, hfin, fun x hx hb => ⟨hx, hb⟩,
-    fun x hx => (hD x hx).hasDerivWithinAt, ?_, fun x _ _ => rfl, ?_⟩
-  · intro x hx
-    obtain ⟨hwp, hdw, hdc, -, -⟩ := hcl_mem x hx
-    have huc : ContinuousAt u x := ((hder x hx).1.continuousAt.const_mul kappaComb).neg
-    have h1 : ContinuousAt (fun y => deriv (wTail P c K) (u y)) x := ContinuousAt.comp (f := u) hdc huc
-    have h2 : ContinuousAt (fun y => wTail P c K (u y)) x := ContinuousAt.comp (f := u) hdw.continuousAt huc
-    have h3 : ContinuousAt (fun y => deriv (wTail P c K) (u y) / wTail P c K (u y)) x := h1.div h2 hwp.ne'
-    exact ((continuousWithinAt_const.mul (hcont x hx)).mul h3.continuousWithinAt)
-  · intro x hx _
-    have hxI : x ∈ Icc lo xs := Ioo_subset_Icc_self hx
-    have hdv := (hD x hxI).deriv
-    rw [hdv]
-    obtain ⟨hwp, -, -, hlg, hdl⟩ := hcl_mem x hxI
-    have hN1 : (1 : ℝ) ≤ (N : ℝ) ^ (2 / 3 : ℝ) := Real.one_le_rpow (by exact_mod_cast (by omega : 1 ≤ N)) (by norm_num)
-    have hinv : 1 / ((N : ℝ) ^ (2 / 3 : ℝ) / 5) ≤ 5 := inv_five_le hN1
-    -- bound on `F`
-    have hF : |pieceFTail P c d x| ≤ 72 * T0 * A0 / c := by
-      have e : pieceFTail P c d x = -Real.log (wTail P c K (u x)) := rfl
-      rw [e, abs_neg]
-      have h24 := tail_F_bound hlg hinv hS0 hSle
-      calc _ ≤ 24 * (3 * T0 * (A0 / c)) := h24
-        _ = 72 * T0 * A0 / c := by ring
-    -- bound on `D`
-    have hDb : |D x| ≤ 120 * kappaComb * B * T0 / P.toCutoffParams.ν0 / c := by
-      have hq := (hder x hxI).2
-      have e : D x = kappaComb * deriv (sigmaHat P.toCutoffParams c) x *
-          (deriv (wTail P c K) (u x) / wTail P c K (u x)) := rfl
-      rw [e]
-      have hNc : c / 2 * P.toCutoffParams.ν0 ≤ (N : ℝ) := by linarith [hNge.2]
-      exact tail_D_bound (S := S) (N := (N : ℝ)) (T0 := T0) (B := B) (l := lam c) (nu := P.toCutoffParams.ν0) (c := c)
-        kappaComb_pos hlam0 hS0 hB hT00 hS1 hNpos hNc hc0 hν0 hq hdl
-    have : (72 * T0 * A0 + 120 * kappaComb * B * T0 / P.toCutoffParams.ν0) / c =
-        72 * T0 * A0 / c + 120 * kappaComb * B * T0 / P.toCutoffParams.ν0 / c := by ring
-    rw [this]
-    linarith
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.airyTail_real_c1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms airyTail_real_c1
@@ -341,23 +202,6 @@ theorem pieceReg_tail_of_geo (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ k
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tail_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms tail_pointwise
-
-/-- **`PieceReg` for `F_tail`, uniform**: an absolute radius `r` and range `ν₀ ≤ ν_s`, for all `Ce` and `Cs ≥ 0` (the site data
-enters through the hypotheses of `PieceReg`). -/
-theorem pieceReg_tail : ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
-    ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceReg ρ₂ P Ce Cs (pieceFTail P) := by
-  obtain ⟨r, hr0, -, hU⟩ := window_geo_unif
-  refine ⟨r, hr0, kTip / 10, by have := kTip_pos; positivity, fun ρ₂ hρ₂ P hP Ce Cs hCs => ?_⟩
-  obtain ⟨B, c1g, hB, hc1g, hgeo⟩ := hU P hP
-  exact pieceReg_tail_of_geo P hP Ce Cs hCs r B c1g hr0 hB hc1g hgeo ρ₂ hρ₂
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.pieceReg_tail_of_geo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms pieceReg_tail_of_geo
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.pieceReg_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms pieceReg_tail
 
 /-! ### Over a datum (`FIVE-W` U9) -/
 
@@ -439,7 +283,6 @@ theorem tail_pointwiseOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < 
       mul_le_mul_of_nonneg_left hw (by positivity)
     have h5 : 4 * S / r * (1 / 2) = 2 * S / r := by ring
     linarith
-
 
 /-- **`PieceReg` for `F_tail`** on a window of radius `r` for which the window geometry holds (`WindowGeo P r B c1g`). -/
 theorem pieceReg_tail_of_geoOf (D : UpperDatum) (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) (Ce Cs : ℝ) (hCs : 0 ≤ Cs)
@@ -580,7 +423,6 @@ theorem pieceReg_tail_of_geoOf (D : UpperDatum) (P : UpperParams) (hν : P.toCut
     rw [this]
     linarith
 
-
 /-- **`PieceReg` for `F_tail`, uniform**: an absolute radius `r` and range `ν₀ ≤ ν_s`, for all `Ce` and `Cs ≥ 0` (the site data
 enters through the hypotheses of `PieceReg`). -/
 theorem pieceReg_tailOf (D : UpperDatum) : ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
@@ -589,7 +431,6 @@ theorem pieceReg_tailOf (D : UpperDatum) : ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ,
   refine ⟨r, hr0, kTip / 10, by have := kTip_pos; positivity, fun ρ₂ hρ₂ P hP Ce Cs hCs => ?_⟩
   obtain ⟨B, c1g, hB, hc1g, hgeo⟩ := hU P hP
   exact pieceReg_tail_of_geoOf D P hP Ce Cs hCs r B c1g hr0 hB hc1g hgeo ρ₂ hρ₂
-
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tail_pointwiseOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -524,7 +524,6 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK4Cut
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK4Reg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartNodeLoc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7MainOf
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Main
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Complete
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartArc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartBottomMajorant

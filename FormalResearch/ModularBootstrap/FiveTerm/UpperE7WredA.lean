@@ -80,34 +80,6 @@ theorem uWKB_lt_airyZero : ∃ N0 : ℕ, ∀ N k : ℕ, N0 ≤ N → N < k → u
   have := (abs_le.mp hd).1
   linarith
 
-/-- `0 < ε_{k,u}` for `2 ≤ k ≤ 2 N_split` (given `0 < ε'_k`). -/
-theorem epsU_pos (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → (∀ k : ℕ, 2 ≤ k → 0 < epsPrime P c k) →
-      ∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c → 0 < epsU P c k := by
-  obtain ⟨r1, hr1, hr1ξ, c1a, hc1a, hq⟩ := tauHat_deriv_quarter P.toCutoffParams
-  obtain ⟨B, Kw, hB, hKw, c1t, hc1t, ht⟩ := tilde_derivs P.toCutoffParams hν
-  refine ⟨max (max c1a c1t) (2 / P.toCutoffParams.ν0), le_trans hc1a ((le_max_left _ _).trans (le_max_left _ _)),
-    fun c hc hpos k hk2 hkN => ?_⟩
-  have hca : c1a ≤ c := (le_max_left _ _).trans ((le_max_left _ _).trans hc)
-  have hct : c1t ≤ c := (le_max_right _ _).trans ((le_max_left _ _).trans hc)
-  have hc0 : 0 < c := by linarith
-  obtain ⟨t1, t2, t3, -, -, hN⟩ := ht c hct
-  obtain ⟨h1, h2, -⟩ := hN (k : ℝ) (by exact_mod_cast (by omega : 1 ≤ k)) (by exact_mod_cast hkN)
-  have hξ : xiStar < chiTilde P.toCutoffParams c (k : ℝ) := by
-    have : 0 < Kw / c := by positivity
-    linarith
-  obtain ⟨d, hd, hd4⟩ := hq c hca (chiTilde P.toCutoffParams c (k : ℝ)) (by linarith) h2
-  have hlam : 0 < lam c := lam_pos' hc0
-  have hder : deriv (sigmaHat P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) = d / lam c :=
-    (hd.div_const (lam c)).deriv
-  unfold epsU
-  have hcond : 2 ≤ k ∧ k ≤ 2 * Nsplit P.toCutoffParams c := ⟨hk2, hkN⟩
-  simp only [hcond, and_self, ↓reduceIte, hder]
-  have hκ : 0 < kappaComb := by unfold kappaComb; positivity
-  have := hpos k hk2
-  have : 0 < d := by linarith
-  positivity
-
 /-- `0 < ε_{k,u}^{(D)}` over `D : UpperDatum` (`FIVE-W` U9) for `2 ≤ k ≤ 2 N_split` (given `0 < ε'_k`). -/
 theorem epsUOf_pos (D : UpperDatum) (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) :
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → (∀ k : ℕ, 2 ≤ k → 0 < epsPrimeOf D P c k) →
@@ -143,9 +115,5 @@ theorem epsUOf_pos (D : UpperDatum) (P : UpperParams) (hν : P.toCutoffParams.ν
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.uWKB_lt_airyZero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms uWKB_lt_airyZero
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.epsU_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms epsU_pos
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
