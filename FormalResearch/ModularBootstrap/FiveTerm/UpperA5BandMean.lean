@@ -189,13 +189,14 @@ theorem slitOscDensity_differentiableAt (c : ℝ) {x : ℝ} (hx : xiStar < x) :
       funext fun x => (slitTipFactor_eq_epsTip c x).symm]
   exact (hf.comp x hd).mul (((hasDerivAt_const x (1 : ℝ)).differentiableAt.add ((ht.const_mul _).comp x hd)))
 
-/-- One integration by parts, with the two ray bounds from E1. -/
-theorem c14_band_phase_bound {r C : ℝ} (hr : 0 < r) (hC : 1 ≤ C) :
+/-- General-weight oscillatory band integral bound (`cts:upper-vac`, `ctu:upper-transfer`):
+one integration by parts against `McOf D`, using the two ray derivative bounds from `E1Of`. -/
+theorem c14_band_phase_boundOf (D : OuterStripDatum) {r C : ℝ} (hr : 0 < r) (hC : 1 ≤ C) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (P : CutoffParams) (c s : ℝ), 1 ≤ c → xiStar + r ≤ s →
       (∀ x : ℝ, s ≤ x →
-        C⁻¹ * (c * (1 + x)) ≤ deriv (Mc P c) x ∧
-        |deriv (deriv (Mc P c)) x| ≤ C * c) →
-      |∫ x in Ioi s, slitOscDensity c x * Real.cos (2 * π * Mc P c x + π / 2)| ≤ K / c := by
+        C⁻¹ * (c * (1 + x)) ≤ deriv (UpperE1.McOf D P c) x ∧
+        |deriv (deriv (UpperE1.McOf D P c)) x| ≤ C * c) →
+      |∫ x in Ioi s, slitOscDensity c x * Real.cos (2 * π * UpperE1.McOf D P c x + π / 2)| ≤ K / c := by
   obtain ⟨B, hB, hdec⟩ := c14_band_density_bounds hr
   let J := B / π
   let κ₀ := 2 * π / C
@@ -208,9 +209,9 @@ theorem c14_band_phase_bound {r C : ℝ} (hr : 0 < r) (hC : 1 ≤ C) :
   have hcp : 0 < c := zero_lt_one.trans_le hc
   have hsx : 0 < s := xiStar_pos.trans_le ((le_add_of_nonneg_right hr.le).trans hs)
   let G : ℝ → ℝ := fun x => B * Real.exp (-(π * x))
-  let Ω : ℝ → ℝ := fun x => 2 * π * Mc P c x + π / 2
-  let Ω₁ := fun x => 2 * π * deriv (Mc P c) x
-  let Ω₂ := fun x => 2 * π * deriv (deriv (Mc P c)) x
+  let Ω : ℝ → ℝ := fun x => 2 * π * UpperE1.McOf D P c x + π / 2
+  let Ω₁ := fun x => 2 * π * deriv (UpperE1.McOf D P c) x
+  let Ω₂ := fun x => 2 * π * deriv (deriv (UpperE1.McOf D P c)) x
   let f : ℝ → ℂ := fun x => (slitOscDensity c x : ℂ)
   let f' : ℝ → ℂ := fun x => ((deriv (slitOscDensity c) x : ℝ) : ℂ)
   have hxpos (x : ℝ) (hx : x ∈ Ici s) : xiStar < x :=
@@ -218,9 +219,9 @@ theorem c14_band_phase_bound {r C : ℝ} (hr : 0 < r) (hC : 1 ≤ C) :
   have hf : ∀ x ∈ Ici s, HasDerivAt f (f' x) x := fun x hx =>
     (slitOscDensity_differentiableAt c (hxpos x hx)).hasDerivAt.ofReal_comp
   have hΩ : ∀ x ∈ Ici s, HasDerivAt Ω (Ω₁ x) x := fun x hx =>
-    (((UpperE1.hasDerivAt_Mc P c (hxpos x hx)).differentiableAt.hasDerivAt).const_mul _).add_const _
+    (((UpperE1.hasDerivAt_McOf D P c (hxpos x hx)).differentiableAt.hasDerivAt).const_mul _).add_const _
   have hΩ₁ : ∀ x ∈ Ici s, HasDerivAt Ω₁ (Ω₂ x) x := fun x hx =>
-    ((UpperE1.hasDerivAt_deriv_Mc P c (hxpos x hx)).differentiableAt.hasDerivAt).const_mul _
+    ((UpperE1.hasDerivAt_deriv_McOf D P c (hxpos x hx)).differentiableAt.hasDerivAt).const_mul _
   have hlo : ∀ x ∈ Ici s, κ₀ * c ≤ Ω₁ x := by
     intro x hx
     have hcx : 0 ≤ x := (xiStar_pos.trans (hxpos x hx)).le
@@ -233,7 +234,7 @@ theorem c14_band_phase_bound {r C : ℝ} (hr : 0 < r) (hC : 1 ≤ C) :
     intro x hx
     unfold Ω₂ Λ₀
     rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * π)]
-    calc (2 * π) * |deriv (deriv (Mc P c)) x| ≤ (2 * π) * (C * c) :=
+    calc (2 * π) * |deriv (deriv (UpperE1.McOf D P c)) x| ≤ (2 * π) * (C * c) :=
       mul_le_mul_of_nonneg_left (hphase x hx).2 (by positivity)
       _ = _ := by ring
   have hG : IntegrableOn G (Ioi s) := by
@@ -290,6 +291,15 @@ theorem c14_band_phase_bound {r C : ℝ} (hr : 0 < r) (hC : 1 ≤ C) :
   refine (add_le_add (add_le_add h₁ h₂) h₃).trans_eq ?_
   field_simp [hκ₀.ne', hcp.ne']
 
+/-- One integration by parts, with the two ray bounds from E1. -/
+theorem c14_band_phase_bound {r C : ℝ} (hr : 0 < r) (hC : 1 ≤ C) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ (P : CutoffParams) (c s : ℝ), 1 ≤ c → xiStar + r ≤ s →
+      (∀ x : ℝ, s ≤ x →
+        C⁻¹ * (c * (1 + x)) ≤ deriv (Mc P c) x ∧
+        |deriv (deriv (Mc P c)) x| ≤ C * c) →
+      |∫ x in Ioi s, slitOscDensity c x * Real.cos (2 * π * Mc P c x + π / 2)| ≤ K / c :=
+  c14_band_phase_boundOf virasoroOuterStripDatum hr hC
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandMean.c14_band_density_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms c14_band_density_bounds
@@ -297,6 +307,10 @@ theorem c14_band_phase_bound {r C : ℝ} (hr : 0 < r) (hC : 1 ≤ C) :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandMean.c14_band_mean_Ioi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms c14_band_mean_Ioi
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandMean.c14_band_phase_boundOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms c14_band_phase_boundOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5BandMean.c14_band_phase_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
