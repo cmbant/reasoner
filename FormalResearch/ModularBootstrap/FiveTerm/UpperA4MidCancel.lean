@@ -52,6 +52,17 @@ theorem csub_term_eq (P0 : CutoffParams) (c : ℝ) {x : ℝ} (hA : 0 < combAmp (
   rw [← hA']
   field_simp
 
+/-- **The band cancellation over `D`** (`csub_term_eq` with the datum objects): `q_sub^{(D)}(x) · combAmp^{(D)}(x)`.
+`q_sub(x) · combAmp(x) = C^up_sub(x) c'^{-1/3} (2^{2/3} κσ̂)^{1/2} e^{-2^{2/3} τ_reg κσ̂}`. -/
+theorem csubOf_term_eq (D : OuterStrip.UpperDatum) (P0 : CutoffParams) (c : ℝ) {x : ℝ}
+    (hA : 0 < combAmpOf D.toOuterStripDatum (delta P0 c) x) :
+    OuterStrip.qSubOf D P0 c x * combAmpOf D.toOuterStripDatum (delta P0 c) x =
+      D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
+        ((2 ^ (2 / 3 : ℝ) * (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P0 c x)) ^ (1 / 2 : ℝ) *
+          Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P0 c (aOfX x) * (kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P0 c x)))) := by
+  unfold OuterStrip.qSubOf
+  field_simp
+
 /-- **Band clause at two points** (`Φ_x ≈ amp_x R_x`, `Φ_y ≈ amp_y R_y`): the ratio
 `amp_x R_x/(amp_y R_y)` is within the clause errors of `Φ_x/Φ_y`.  Stated multiplicatively:
 `amp_x R_x · Φ_y ≤ (1+ε_y)/(1-ε_x) · amp_y R_y · Φ_x`, and the reverse. -/
@@ -74,5 +85,9 @@ lemma amp_ratio_le {Φx Φy ax ay εx εy : ℝ} (hx : |Φx - ax| ≤ εx * ax) 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCancel.csub_term_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms csub_term_eq
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCancel.csubOf_term_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms csubOf_term_eq
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCancel

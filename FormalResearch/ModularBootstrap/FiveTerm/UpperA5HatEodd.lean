@@ -135,23 +135,23 @@ theorem intInt_of_bdd {a b B : ℝ} {g : ℝ → ℝ} (hab : a ≤ b) (hg : AESt
   rw [ae_restrict_iff' measurableSet_Icc]
   exact Filter.Eventually.of_forall fun x hx => by simpa [Real.norm_eq_abs] using hB x hx
 
-open UpperDesign in
-/-- **`E_odd` integrates to `O(c^{-4/3} log c)`** from first-derivative jets of the amplitude `pw A` and of `v' = κ σ̂'`:
-`|pw| <= A_pw L`, `|pw'| <= P_d L`, `|A| <= K_a L²`, `|A'| <= K_1 L²`, `|v''| <= K_v L^{-2}` (`L = c^{-1/3}`), `v' >= κ/(4λ)`. -/
-theorem eodd_integral (P : CutoffParams) {c lo hi W : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi) (hW : hi - lo ≤ W)
+open UpperDesign OuterStrip in
+/-- **`E_odd` integrates to `O(c^{-4/3} log c)`** for any chart function `σ : ℝ → ℝ` with
+first- and second-derivative jets (`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem eodd_integral_gen (σ : ℝ → ℝ) {c lo hi W : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi) (hW : hi - lo ≤ W)
     (pw Aa f : ℝ → ℝ) {Apw Pd Ka K1 Kv : ℝ} (hApw : 0 ≤ Apw) (hPd : 0 ≤ Pd) (hKa : 0 ≤ Ka) (hK1 : 0 ≤ K1) (hKv : 0 ≤ Kv)
-    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x)
-    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv (sigmaHat P c) x)
-    (hσc : ContinuousOn (deriv (sigmaHat P c)) (Icc lo hi))
-    (hv2 : ∀ x ∈ Icc lo hi, HasDerivAt (fun y => kappaComb * deriv (sigmaHat P c) y)
-      (deriv (fun y => kappaComb * deriv (sigmaHat P c) y) x) x ∧
-      |deriv (fun y => kappaComb * deriv (sigmaHat P c) y) x| ≤ Kv * c ^ (2 / 3 : ℝ))
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt σ (deriv σ x) x)
+    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv σ x)
+    (hσc : ContinuousOn (deriv σ) (Icc lo hi))
+    (hv2 : ∀ x ∈ Icc lo hi, HasDerivAt (fun y => kappaComb * deriv σ y)
+      (deriv (fun y => kappaComb * deriv σ y) x) x ∧
+      |deriv (fun y => kappaComb * deriv σ y) x| ≤ Kv * c ^ (2 / 3 : ℝ))
     (hpwd : ∀ x ∈ Icc lo hi, HasDerivAt pw (deriv pw x) x) (hAad : ∀ x ∈ Icc lo hi, HasDerivAt Aa (deriv Aa x) x)
     (hpw : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * c ^ (-(1 / 3) : ℝ) ∧ |deriv pw x| ≤ Pd * c ^ (-(1 / 3) : ℝ))
     (hAa : ∀ x ∈ Icc lo hi, |Aa x| ≤ Ka * c ^ (-(2 / 3) : ℝ) ∧ |deriv Aa x| ≤ K1 * c ^ (-(2 / 3) : ℝ))
-    (hva : kappaComb * sigmaHat P c lo ≤ 1) (hvb : 1 ≤ kappaComb * sigmaHat P c hi)
-    (hf : ∀ x ∈ Icc lo hi, f x = pw x * (Aa x * (airyAi (-(kappaComb * sigmaHat P c x)) *
-      airyAi' (-(kappaComb * sigmaHat P c x))) * (if 1 ≤ kappaComb * sigmaHat P c x then 1 else 0))) :
+    (hva : kappaComb * σ lo ≤ 1) (hvb : 1 ≤ kappaComb * σ hi)
+    (hf : ∀ x ∈ Icc lo hi, f x = pw x * (Aa x * (airyAi (-(kappaComb * σ x)) *
+      airyAi' (-(kappaComb * σ x))) * (if 1 ≤ kappaComb * σ x then 1 else 0))) :
     |∫ x in lo..hi, f x| ≤
       (18 * (2 * Apw * Ka * kTip ^ (-(2 / 3) : ℝ) / kappaComb) +
         9 * W * ((Pd * Ka + Apw * K1) * (2 * kTip ^ (-(2 / 3) : ℝ) / kappaComb) +
@@ -179,8 +179,8 @@ theorem eodd_integral (P : CutoffParams) {c lo hi W : ℝ} (hc : 3 ≤ c) (hlh :
   set m : ℝ := kappaComb / (4 * lam c) with hmdef
   have hm : 0 < m := by positivity
   have hmL : 1 / m = 4 * k0 * L ^ 2 / kappaComb := by rw [hmdef, hlam]; field_simp
-  set v : ℝ → ℝ := fun x => kappaComb * sigmaHat P c x with hvdef
-  set v' : ℝ → ℝ := fun x => kappaComb * deriv (sigmaHat P c) x with hv'def
+  set v : ℝ → ℝ := fun x => kappaComb * σ x with hvdef
+  set v' : ℝ → ℝ := fun x => kappaComb * deriv σ x with hv'def
   have hvd : ∀ x ∈ Icc lo hi, HasDerivAt v (v' x) x := fun x hx => (hσ x hx).const_mul kappaComb
   have hv'c : ContinuousOn v' (Icc lo hi) := continuousOn_const.mul hσc
   have hvm : ∀ x ∈ Icc lo hi, m ≤ v' x := by
@@ -202,7 +202,6 @@ theorem eodd_integral (P : CutoffParams) {c lo hi W : ℝ} (hc : 3 ≤ c) (hlh :
     intro x hx
     have := (hv'pos x hx).ne'
     simp only [hudef]; field_simp
-  -- bounds
   have hpwb : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * L := fun x hx => (hpw x hx).1
   have hAab : ∀ x ∈ Icc lo hi, |Aa x| ≤ Ka * L ^ 2 := fun x hx => by have := (hAa x hx).1; rwa [hL2] at this
   have hdpw : ∀ x ∈ Icc lo hi, |deriv pw x| ≤ Pd * L := fun x hx => (hpw x hx).2
@@ -261,7 +260,6 @@ theorem eodd_integral (P : CutoffParams) {c lo hi W : ℝ} (hc : 3 ≤ c) (hlh :
         have h2 := hdv x hx
         exact mul_le_mul h1 (by linarith only [h2]) (by positivity) (by positivity)
     refine hN.trans ?_
-    -- final algebra: with `1/m = 4 k0 L²/κ`
     have hinv : 1 / m * m = 1 := by field_simp
     have h1m : 1 ≤ 4 * k0 * L ^ 2 / kappaComb * Δ := by
       rw [← hmL]
@@ -275,7 +273,6 @@ theorem eodd_integral (P : CutoffParams) {c lo hi W : ℝ} (hc : 3 ≤ c) (hlh :
       rw [this, hLL]
     rw [e2]
     have hΔ2 : 1 ≤ q * Δ := h1m
-    -- target: ... ≤ U1c * L^5 * (2Δ)^2, with U1c L^5 = (α q/2 + β Kv q²/2) L^3 ...
     have hk : 8 * k0 ^ 2 / kappaComb ^ 2 * L ^ 4 = q ^ 2 / 2 := by rw [hq]; field_simp; ring
     have hk' : 2 * k0 / kappaComb * L ^ 2 = q / 2 := by rw [hq]; field_simp; ring
     have e3 : U1c * L ^ 5 = (Pd * Ka + Apw * K1) * L ^ 3 * (q / 2) + (Apw * Ka * Kv) * L * (q ^ 2 / 2) := by
@@ -286,7 +283,6 @@ theorem eodd_integral (P : CutoffParams) {c lo hi W : ℝ} (hc : 3 ≤ c) (hlh :
     nlinarith only [mul_le_mul_of_nonneg_left hΔ2 (by positivity : 0 ≤ (Pd * Ka + Apw * K1) * L ^ 3 * (2 * Δ) * q),
       mul_le_mul_of_nonneg_left (mul_le_mul hΔ2 hΔ2 zero_le_one (by positivity)) hβ,
       mul_nonneg hα (by positivity : 0 ≤ 2 * Δ * (q * Δ - 1)), hα, hβ, hΔ2, hq0, hv]
-  -- measurability and integrability of `u'`
   have hcont : ∀ g g' : ℝ → ℝ, (∀ x ∈ Icc lo hi, HasDerivAt g (g' x) x) → ContinuousOn g (Icc lo hi) :=
     fun g g' h x hx => (h x hx).continuousAt.continuousWithinAt
   have mpw : AEMeasurable pw (volume.restrict (Icc lo hi)) :=
@@ -325,6 +321,59 @@ theorem eodd_integral (P : CutoffParams) {c lo hi W : ℝ} (hc : 3 ≤ c) (hlh :
       (18 * (2 * Apw * Ka * k0 / kappaComb) + 9 * W * U1c) * (L ^ 4 * ℓ) :=
     mul_le_mul_of_nonneg_left hL5 hKc
   exact e1.trans e2
+
+open UpperDesign OuterStrip in
+/-- **General-weight `E_odd` integrates to `O(c^{-4/3} log c)`** over `D : OuterTipDatum`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem eodd_integralOf (D : OuterTipDatum) (P : CutoffParams) {c lo hi W : ℝ}
+    (hc : 3 ≤ c) (hlh : lo ≤ hi) (hW : hi - lo ≤ W)
+    (pw Aa f : ℝ → ℝ) {Apw Pd Ka K1 Kv : ℝ} (hApw : 0 ≤ Apw) (hPd : 0 ≤ Pd) (hKa : 0 ≤ Ka) (hK1 : 0 ≤ K1) (hKv : 0 ≤ Kv)
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (UpperE1.sigmaHatOf D P c) (deriv (UpperE1.sigmaHatOf D P c) x) x)
+    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv (UpperE1.sigmaHatOf D P c) x)
+    (hσc : ContinuousOn (deriv (UpperE1.sigmaHatOf D P c)) (Icc lo hi))
+    (hv2 : ∀ x ∈ Icc lo hi, HasDerivAt (fun y => kappaComb * deriv (UpperE1.sigmaHatOf D P c) y)
+      (deriv (fun y => kappaComb * deriv (UpperE1.sigmaHatOf D P c) y) x) x ∧
+      |deriv (fun y => kappaComb * deriv (UpperE1.sigmaHatOf D P c) y) x| ≤ Kv * c ^ (2 / 3 : ℝ))
+    (hpwd : ∀ x ∈ Icc lo hi, HasDerivAt pw (deriv pw x) x) (hAad : ∀ x ∈ Icc lo hi, HasDerivAt Aa (deriv Aa x) x)
+    (hpw : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * c ^ (-(1 / 3) : ℝ) ∧ |deriv pw x| ≤ Pd * c ^ (-(1 / 3) : ℝ))
+    (hAa : ∀ x ∈ Icc lo hi, |Aa x| ≤ Ka * c ^ (-(2 / 3) : ℝ) ∧ |deriv Aa x| ≤ K1 * c ^ (-(2 / 3) : ℝ))
+    (hva : kappaComb * UpperE1.sigmaHatOf D P c lo ≤ 1) (hvb : 1 ≤ kappaComb * UpperE1.sigmaHatOf D P c hi)
+    (hf : ∀ x ∈ Icc lo hi, f x = pw x * (Aa x * (airyAi (-(kappaComb * UpperE1.sigmaHatOf D P c x)) *
+      airyAi' (-(kappaComb * UpperE1.sigmaHatOf D P c x))) * (if 1 ≤ kappaComb * UpperE1.sigmaHatOf D P c x then 1 else 0))) :
+    |∫ x in lo..hi, f x| ≤
+      (18 * (2 * Apw * Ka * kTip ^ (-(2 / 3) : ℝ) / kappaComb) +
+        9 * W * ((Pd * Ka + Apw * K1) * (2 * kTip ^ (-(2 / 3) : ℝ) / kappaComb) +
+          Apw * Ka * Kv * (8 * (kTip ^ (-(2 / 3) : ℝ)) ^ 2 / kappaComb ^ 2))) *
+        (c ^ (-(4 / 3) : ℝ) * Real.log c) :=
+  eodd_integral_gen (UpperE1.sigmaHatOf D P c) hc hlh hW pw Aa f hApw hPd hKa hK1 hKv hσ hσm hσc hv2 hpwd hAad hpw hAa hva hvb hf
+
+open UpperDesign in
+/-- **`E_odd` integrates to `O(c^{-4/3} log c)`** from first-derivative jets of the amplitude `pw A` and of `v' = κ σ̂'`:
+`|pw| <= A_pw L`, `|pw'| <= P_d L`, `|A| <= K_a L²`, `|A'| <= K_1 L²`, `|v''| <= K_v L^{-2}` (`L = c^{-1/3}`), `v' >= κ/(4λ)`. -/
+theorem eodd_integral (P : CutoffParams) {c lo hi W : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi) (hW : hi - lo ≤ W)
+    (pw Aa f : ℝ → ℝ) {Apw Pd Ka K1 Kv : ℝ} (hApw : 0 ≤ Apw) (hPd : 0 ≤ Pd) (hKa : 0 ≤ Ka) (hK1 : 0 ≤ K1) (hKv : 0 ≤ Kv)
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x)
+    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv (sigmaHat P c) x)
+    (hσc : ContinuousOn (deriv (sigmaHat P c)) (Icc lo hi))
+    (hv2 : ∀ x ∈ Icc lo hi, HasDerivAt (fun y => kappaComb * deriv (sigmaHat P c) y)
+      (deriv (fun y => kappaComb * deriv (sigmaHat P c) y) x) x ∧
+      |deriv (fun y => kappaComb * deriv (sigmaHat P c) y) x| ≤ Kv * c ^ (2 / 3 : ℝ))
+    (hpwd : ∀ x ∈ Icc lo hi, HasDerivAt pw (deriv pw x) x) (hAad : ∀ x ∈ Icc lo hi, HasDerivAt Aa (deriv Aa x) x)
+    (hpw : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * c ^ (-(1 / 3) : ℝ) ∧ |deriv pw x| ≤ Pd * c ^ (-(1 / 3) : ℝ))
+    (hAa : ∀ x ∈ Icc lo hi, |Aa x| ≤ Ka * c ^ (-(2 / 3) : ℝ) ∧ |deriv Aa x| ≤ K1 * c ^ (-(2 / 3) : ℝ))
+    (hva : kappaComb * sigmaHat P c lo ≤ 1) (hvb : 1 ≤ kappaComb * sigmaHat P c hi)
+    (hf : ∀ x ∈ Icc lo hi, f x = pw x * (Aa x * (airyAi (-(kappaComb * sigmaHat P c x)) *
+      airyAi' (-(kappaComb * sigmaHat P c x))) * (if 1 ≤ kappaComb * sigmaHat P c x then 1 else 0))) :
+    |∫ x in lo..hi, f x| ≤
+      (18 * (2 * Apw * Ka * kTip ^ (-(2 / 3) : ℝ) / kappaComb) +
+        9 * W * ((Pd * Ka + Apw * K1) * (2 * kTip ^ (-(2 / 3) : ℝ) / kappaComb) +
+          Apw * Ka * Kv * (8 * (kTip ^ (-(2 / 3) : ℝ)) ^ 2 / kappaComb ^ 2))) *
+        (c ^ (-(4 / 3) : ℝ) * Real.log c) :=
+  eodd_integral_gen (sigmaHat P c) hc hlh hW pw Aa f hApw hPd hKa hK1 hKv hσ hσm hσc hv2 hpwd hAad hpw hAa hva hvb hf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatEodd.eodd_integralOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms eodd_integralOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatEodd.eodd_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

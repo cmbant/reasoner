@@ -16,7 +16,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatAssembly
 
-open UpperDesign FormalResearch.Special UpperA5WindowLaplace UpperA5WindowJ32 UpperA5HatRemainder
+open UpperDesign OuterStrip FormalResearch.Special UpperA5WindowLaplace UpperA5WindowJ32 UpperA5HatRemainder
 
 /-- The finite-part kernel `g(v) = √π (2^{2/3} v)^{-1/2}` (`v > 0`), `0` otherwise. -/
 noncomputable def gfin (w : ℝ) : ℝ :=
@@ -44,6 +44,41 @@ theorem mker_add_main (w τ : ℝ) : Mker w τ + windowLaplaceMain w τ = gfin w
   · have hw' := not_lt.mp hw
     simp only [windowLaplaceMain, gfin, hw, ite_false, mker_nonpos hw', add_zero]
 
+/-- Abstract pointwise remainder assembly for any chart value `v` (`cts:upper-vac`,
+`ctu:upper-transfer`). -/
+theorem remainder_identity_gen {c : ℝ} (v : ℝ) (x : ℝ) (pw Cpre Cs Aa τ hX Et : ℝ → ℝ)
+    (hEt : Et x = hX x - Cpre x * c ^ (1 / 3 : ℝ) * Ihalf (-v) (τ x) -
+        Cs x * c ^ (-(1 / 3) : ℝ) * J32 v (τ x) -
+        Aa x * (airyAi (-v) * airyAi' (-v)) * (if 1 ≤ v then 1 else 0)) :
+    pw x * Cpre x * c ^ (1 / 3 : ℝ) * (Ihalf (-v) (τ x) - windowLaplaceMain v (τ x)) +
+        pw x * (Cs x * c ^ (-(1 / 3) : ℝ) * (J32 v (τ x) - windowJ32Main v (τ x))) +
+        pw x * (Aa x * (airyAi (-v) * airyAi' (-v)) * (if 1 ≤ v then 1 else 0)) +
+        pw x * Et x =
+      pw x * hX x - pw x * Cpre x * c ^ (1 / 3 : ℝ) * gfin v +
+        pw x * (Cpre x * c ^ (1 / 3 : ℝ) * Mker v (τ x) -
+          Cs x * c ^ (-(1 / 3) : ℝ) * windowJ32Main v (τ x)) := by
+  rw [hEt, ← mker_add_main v (τ x)]
+  ring
+
+/-- General-weight pointwise remainder assembly over `D : OuterTipDatum`
+(`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem remainder_identityOf (D : OuterTipDatum) {c : ℝ} (P : CutoffParams) (x : ℝ) (pw Cpre Cs Aa τ hX Et : ℝ → ℝ)
+    (hEt : Et x = hX x - Cpre x * c ^ (1 / 3 : ℝ) * Ihalf (-(kappaComb * UpperE1.sigmaHatOf D P c x)) (τ x) -
+        Cs x * c ^ (-(1 / 3) : ℝ) * J32 (kappaComb * UpperE1.sigmaHatOf D P c x) (τ x) -
+        Aa x * (airyAi (-(kappaComb * UpperE1.sigmaHatOf D P c x)) * airyAi' (-(kappaComb * UpperE1.sigmaHatOf D P c x))) *
+          (if 1 ≤ kappaComb * UpperE1.sigmaHatOf D P c x then 1 else 0)) :
+    pw x * Cpre x * c ^ (1 / 3 : ℝ) * (Ihalf (-(kappaComb * UpperE1.sigmaHatOf D P c x)) (τ x) -
+          windowLaplaceMain (kappaComb * UpperE1.sigmaHatOf D P c x) (τ x)) +
+        pw x * (Cs x * c ^ (-(1 / 3) : ℝ) * (J32 (kappaComb * UpperE1.sigmaHatOf D P c x) (τ x) -
+          windowJ32Main (kappaComb * UpperE1.sigmaHatOf D P c x) (τ x))) +
+        pw x * (Aa x * (airyAi (-(kappaComb * UpperE1.sigmaHatOf D P c x)) * airyAi' (-(kappaComb * UpperE1.sigmaHatOf D P c x))) *
+          (if 1 ≤ kappaComb * UpperE1.sigmaHatOf D P c x then 1 else 0)) +
+        pw x * Et x =
+      pw x * hX x - pw x * Cpre x * c ^ (1 / 3 : ℝ) * gfin (kappaComb * UpperE1.sigmaHatOf D P c x) +
+        pw x * (Cpre x * c ^ (1 / 3 : ℝ) * Mker (kappaComb * UpperE1.sigmaHatOf D P c x) (τ x) -
+          Cs x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (kappaComb * UpperE1.sigmaHatOf D P c x) (τ x)) :=
+  remainder_identity_gen (kappaComb * UpperE1.sigmaHatOf D P c x) x pw Cpre Cs Aa τ hX Et hEt
+
 theorem remainder_identity {c : ℝ} (P : CutoffParams) (x : ℝ) (pw Cpre Cs Aa τ hX Et : ℝ → ℝ)
     (hEt : Et x = hX x - Cpre x * c ^ (1 / 3 : ℝ) * Ihalf (-(kappaComb * sigmaHat P c x)) (τ x) -
         Cs x * c ^ (-(1 / 3) : ℝ) * J32 (kappaComb * sigmaHat P c x) (τ x) -
@@ -58,9 +93,8 @@ theorem remainder_identity {c : ℝ} (P : CutoffParams) (x : ℝ) (pw Cpre Cs Aa
         pw x * Et x =
       pw x * hX x - pw x * Cpre x * c ^ (1 / 3 : ℝ) * gfin (kappaComb * sigmaHat P c x) +
         pw x * (Cpre x * c ^ (1 / 3 : ℝ) * Mker (kappaComb * sigmaHat P c x) (τ x) -
-          Cs x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (kappaComb * sigmaHat P c x) (τ x)) := by
-  rw [hEt, ← mker_add_main (kappaComb * sigmaHat P c x) (τ x)]
-  ring
+          Cs x * c ^ (-(1 / 3) : ℝ) * windowJ32Main (kappaComb * sigmaHat P c x) (τ x)) :=
+  remainder_identity_gen (kappaComb * sigmaHat P c x) x pw Cpre Cs Aa τ hX Et hEt
 
 
 /-- Transport of integrability and of an integral bound along a pointwise identity on `[lo, hi]`. -/
@@ -264,6 +298,10 @@ theorem T_small {Apw KC Cs0 Tm V1 μ : ℝ} (hApw : 0 ≤ Apw) (hKC : 0 ≤ KC) 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatAssembly.mker_add_main' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms mker_add_main
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatAssembly.remainder_identityOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms remainder_identityOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatAssembly.remainder_identity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

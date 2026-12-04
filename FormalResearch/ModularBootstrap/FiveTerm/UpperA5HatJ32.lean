@@ -67,22 +67,23 @@ theorem log_le_chart {c L V' b : ℝ} (hc : 3 ≤ c) (hL : L = c ^ (-(1 / 3) : �
   have h4 : Real.log V' ≤ V' - 1 := Real.log_le_sub_one_of_pos hV'0
   nlinarith only [h1, h2, h3, h4, hℓ, hV'0]
 
-open UpperDesign in
-/-- **The `J_{3/2}` comparator error integrates to `O(c^{-4/3} log c)`.** -/
-theorem j32_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi) (pw Cs g : ℝ → ℝ)
+open UpperDesign OuterStrip in
+/-- **The `J_{3/2}` comparator error integrates to `O(c^{-4/3} log c)`** for any chart function
+`σ : ℝ → ℝ` (`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem j32_integral_gen (σ : ℝ → ℝ) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi) (pw Cs g : ℝ → ℝ)
     {Cl Cj K4 Apw Cs0 Vb : ℝ} (hCl : 0 < Cl) (hCj : 0 ≤ Cj) (hK4 : 0 ≤ K4) (hApw : 0 ≤ Apw) (hCs0 : 0 ≤ Cs0)
     (hVb : 0 ≤ Vb)
-    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x)
-    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv (sigmaHat P c) x)
-    (hσc : ContinuousOn (deriv (sigmaHat P c)) (Icc lo hi))
-    (hva : kappaComb * sigmaHat P c lo ≤ -1)
-    (hvb : 1 ≤ kappaComb * sigmaHat P c hi) (hvbV : kappaComb * sigmaHat P c hi ≤ Vb / lam c)
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt σ (deriv σ x) x)
+    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv σ x)
+    (hσc : ContinuousOn (deriv σ) (Icc lo hi))
+    (hva : kappaComb * σ lo ≤ -1)
+    (hvb : 1 ≤ kappaComb * σ hi) (hvbV : kappaComb * σ hi ≤ Vb / lam c)
     (hpw : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * c ^ (-(1 / 3) : ℝ))
     (hCs : ∀ x ∈ Icc lo hi, |Cs x| ≤ Cs0)
-    (hg1 : ∀ x ∈ Icc lo hi, 1 ≤ kappaComb * sigmaHat P c x → |g x| ≤ Cj / (kappaComb * sigmaHat P c x))
-    (hg2 : ∀ x ∈ Icc lo hi, |kappaComb * sigmaHat P c x| ≤ 4 → |g x| ≤ K4)
-    (hg3 : ∀ x ∈ Icc lo hi, kappaComb * sigmaHat P c x ≤ -1 →
-      |g x| ≤ Cl * Real.exp (-(|kappaComb * sigmaHat P c x| ^ (3 / 2 : ℝ) / Cl))) :
+    (hg1 : ∀ x ∈ Icc lo hi, 1 ≤ kappaComb * σ x → |g x| ≤ Cj / (kappaComb * σ x))
+    (hg2 : ∀ x ∈ Icc lo hi, |kappaComb * σ x| ≤ 4 → |g x| ≤ K4)
+    (hg3 : ∀ x ∈ Icc lo hi, kappaComb * σ x ≤ -1 →
+      |g x| ≤ Cl * Real.exp (-(|kappaComb * σ x| ^ (3 / 2 : ℝ) / Cl))) :
     |∫ x in lo..hi, pw x * (Cs x * c ^ (-(1 / 3) : ℝ) * g x)| ≤
       (4 * Apw * Cs0 * kTip ^ (-(2 / 3) : ℝ) / kappaComb) *
         (Cl * Cl + 2 * (Cj + K4) + (Cj + K4) * (Vb / kTip ^ (-(2 / 3) : ℝ) + 1)) *
@@ -109,8 +110,8 @@ theorem j32_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo
   have hAb : 0 ≤ Ab := by positivity
   set K0 : ℝ := Cj + K4 with hK0def
   have hK0 : 0 ≤ K0 := by positivity
-  set v : ℝ → ℝ := fun x => kappaComb * sigmaHat P c x with hvdef
-  set v' : ℝ → ℝ := fun x => kappaComb * deriv (sigmaHat P c) x with hv'def
+  set v : ℝ → ℝ := fun x => kappaComb * σ x with hvdef
+  set v' : ℝ → ℝ := fun x => kappaComb * deriv σ x with hv'def
   have hvd : ∀ x ∈ Icc lo hi, HasDerivAt v (v' x) x := fun x hx => (hσ x hx).const_mul kappaComb
   have hv'c : ContinuousOn v' (Icc lo hi) := continuousOn_const.mul hσc
   have hvm : ∀ x ∈ Icc lo hi, m ≤ v' x := by
@@ -197,6 +198,55 @@ theorem j32_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo
   refine (add_le_add e1 e2).trans (e3.trans (le_of_eq ?_))
   rw [hAbdef, hmdef, hlam]
   field_simp
+
+open UpperDesign OuterStrip in
+/-- **General-weight `J_{3/2}` comparator error integrates to `O(c^{-4/3} log c)`** over
+`D : OuterTipDatum` (`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem j32_integralOf (D : OuterTipDatum) (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi) (pw Cs g : ℝ → ℝ)
+    {Cl Cj K4 Apw Cs0 Vb : ℝ} (hCl : 0 < Cl) (hCj : 0 ≤ Cj) (hK4 : 0 ≤ K4) (hApw : 0 ≤ Apw) (hCs0 : 0 ≤ Cs0)
+    (hVb : 0 ≤ Vb)
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (UpperE1.sigmaHatOf D P c) (deriv (UpperE1.sigmaHatOf D P c) x) x)
+    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv (UpperE1.sigmaHatOf D P c) x)
+    (hσc : ContinuousOn (deriv (UpperE1.sigmaHatOf D P c)) (Icc lo hi))
+    (hva : kappaComb * UpperE1.sigmaHatOf D P c lo ≤ -1)
+    (hvb : 1 ≤ kappaComb * UpperE1.sigmaHatOf D P c hi) (hvbV : kappaComb * UpperE1.sigmaHatOf D P c hi ≤ Vb / lam c)
+    (hpw : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * c ^ (-(1 / 3) : ℝ))
+    (hCs : ∀ x ∈ Icc lo hi, |Cs x| ≤ Cs0)
+    (hg1 : ∀ x ∈ Icc lo hi, 1 ≤ kappaComb * UpperE1.sigmaHatOf D P c x → |g x| ≤ Cj / (kappaComb * UpperE1.sigmaHatOf D P c x))
+    (hg2 : ∀ x ∈ Icc lo hi, |kappaComb * UpperE1.sigmaHatOf D P c x| ≤ 4 → |g x| ≤ K4)
+    (hg3 : ∀ x ∈ Icc lo hi, kappaComb * UpperE1.sigmaHatOf D P c x ≤ -1 →
+      |g x| ≤ Cl * Real.exp (-(|kappaComb * UpperE1.sigmaHatOf D P c x| ^ (3 / 2 : ℝ) / Cl))) :
+    |∫ x in lo..hi, pw x * (Cs x * c ^ (-(1 / 3) : ℝ) * g x)| ≤
+      (4 * Apw * Cs0 * kTip ^ (-(2 / 3) : ℝ) / kappaComb) *
+        (Cl * Cl + 2 * (Cj + K4) + (Cj + K4) * (Vb / kTip ^ (-(2 / 3) : ℝ) + 1)) *
+        (c ^ (-(4 / 3) : ℝ) * Real.log c) :=
+  j32_integral_gen (UpperE1.sigmaHatOf D P c) hc hlh pw Cs g hCl hCj hK4 hApw hCs0 hVb hσ hσm hσc hva hvb hvbV hpw hCs hg1 hg2 hg3
+
+open UpperDesign in
+/-- **The `J_{3/2}` comparator error integrates to `O(c^{-4/3} log c)`.** -/
+theorem j32_integral (P : CutoffParams) {c lo hi : ℝ} (hc : 3 ≤ c) (hlh : lo ≤ hi) (pw Cs g : ℝ → ℝ)
+    {Cl Cj K4 Apw Cs0 Vb : ℝ} (hCl : 0 < Cl) (hCj : 0 ≤ Cj) (hK4 : 0 ≤ K4) (hApw : 0 ≤ Apw) (hCs0 : 0 ≤ Cs0)
+    (hVb : 0 ≤ Vb)
+    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (sigmaHat P c) (deriv (sigmaHat P c) x) x)
+    (hσm : ∀ x ∈ Icc lo hi, 1 / (4 * lam c) ≤ deriv (sigmaHat P c) x)
+    (hσc : ContinuousOn (deriv (sigmaHat P c)) (Icc lo hi))
+    (hva : kappaComb * sigmaHat P c lo ≤ -1)
+    (hvb : 1 ≤ kappaComb * sigmaHat P c hi) (hvbV : kappaComb * sigmaHat P c hi ≤ Vb / lam c)
+    (hpw : ∀ x ∈ Icc lo hi, |pw x| ≤ Apw * c ^ (-(1 / 3) : ℝ))
+    (hCs : ∀ x ∈ Icc lo hi, |Cs x| ≤ Cs0)
+    (hg1 : ∀ x ∈ Icc lo hi, 1 ≤ kappaComb * sigmaHat P c x → |g x| ≤ Cj / (kappaComb * sigmaHat P c x))
+    (hg2 : ∀ x ∈ Icc lo hi, |kappaComb * sigmaHat P c x| ≤ 4 → |g x| ≤ K4)
+    (hg3 : ∀ x ∈ Icc lo hi, kappaComb * sigmaHat P c x ≤ -1 →
+      |g x| ≤ Cl * Real.exp (-(|kappaComb * sigmaHat P c x| ^ (3 / 2 : ℝ) / Cl))) :
+    |∫ x in lo..hi, pw x * (Cs x * c ^ (-(1 / 3) : ℝ) * g x)| ≤
+      (4 * Apw * Cs0 * kTip ^ (-(2 / 3) : ℝ) / kappaComb) *
+        (Cl * Cl + 2 * (Cj + K4) + (Cj + K4) * (Vb / kTip ^ (-(2 / 3) : ℝ) + 1)) *
+        (c ^ (-(4 / 3) : ℝ) * Real.log c) :=
+  j32_integral_gen (sigmaHat P c) hc hlh pw Cs g hCl hCj hK4 hApw hCs0 hVb hσ hσm hσc hva hvb hvbV hpw hCs hg1 hg2 hg3
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJ32.j32_integralOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms j32_integralOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJ32.j32_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

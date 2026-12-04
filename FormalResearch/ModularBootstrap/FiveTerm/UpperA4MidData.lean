@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubRegOf
 
 /-!
 # FIVE-U assembly A4, Mid cells: absolute regularity data used by the node comparison
@@ -20,7 +21,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidData
 
-open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped UpperA4MidPts
+open UpperDesign OuterStrip FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped UpperA4MidPts
 
 theorem Rdel_upper : ∃ KR : ℝ, 0 < KR ∧ ∀ δ x : ℝ, 0 < δ → δ ≤ 1 / 4 → xiStar < x → x ≤ xiStar + 1 →
     Rdel δ x ≤ KR * (x - xiStar) := by
@@ -33,11 +34,17 @@ theorem Rdel_upper : ∃ KR : ℝ, 0 < KR ∧ ∀ δ x : ℝ, 0 < δ → δ ≤ 
   have hx0 : 0 < x - xiStar := sub_pos.mpr hx
   nlinarith only [h1, h2, hx0]
 
-theorem csub_lip : ∃ r0 L : ℝ, 0 < r0 ∧ 0 ≤ L ∧ ∀ x y : ℝ, x ∈ Icc (xiStar - r0) (xiStar + r0) →
-    y ∈ Icc (xiStar - r0) (xiStar + r0) → |CsubUp x - CsubUp y| ≤ L * |x - y| := by
-  obtain ⟨r0, C, hr0, hC, hf, hb⟩ := ecsubReg
+/-- **`C_sub^{up}` is Lipschitz near `ξ_*` over `D`** (from the unconditional `ecsubRegOf D`). -/
+theorem csub_lipOf (D : OuterStrip.UpperDatum) : ∃ r0 L : ℝ, 0 < r0 ∧ 0 ≤ L ∧ ∀ x y : ℝ,
+    x ∈ Icc (xiStar - r0) (xiStar + r0) → y ∈ Icc (xiStar - r0) (xiStar + r0) →
+    |D.CsubUp x - D.CsubUp y| ≤ L * |x - y| := by
+  obtain ⟨r0, C, hr0, hC, hf, hb⟩ := ecsubRegOf D
   refine ⟨r0, C, hr0, hC.le, fun x y hx hy => ?_⟩
   exact lip_of_derivWithin_le hf (fun z hz => (hb z hz).2.1) hx hy
+
+theorem csub_lip : ∃ r0 L : ℝ, 0 < r0 ∧ 0 ≤ L ∧ ∀ x y : ℝ, x ∈ Icc (xiStar - r0) (xiStar + r0) →
+    y ∈ Icc (xiStar - r0) (xiStar + r0) → |CsubUp x - CsubUp y| ≤ L * |x - y| :=
+  csub_lipOf virasoroUpperDatum
 
 lemma lip_of_deriv {f : ℝ → ℝ} {a b M : ℝ} (hf : ContDiff ℝ 1 f) (hd : ∀ z ∈ Icc a b, |deriv f z| ≤ M)
     {x y : ℝ} (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) : |f x - f y| ≤ M * |x - y| := by

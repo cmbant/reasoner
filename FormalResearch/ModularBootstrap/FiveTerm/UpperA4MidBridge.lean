@@ -84,9 +84,17 @@ lemma ks_factor {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
   rw [e1, e2, e3]
   ring
 
-/-- **`PrefA4 = 2π (κσ)^{3/2} combAmp e^{-D}`** (exact), for `x > ξ_*`. -/
-theorem prefA4_eq (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
-    PrefA4 P0 c x = 2 * π * (kappaComb * (langerTau x / lam c)) ^ (3 / 2 : ℝ) * UpperDesign.combAmp (delta P0 c) x *
+/-- `σ̂^{(D)} - σ = c⁻¹ Ψ_δ^{(D)}(τ(x))/λ` over the tip datum `D`. -/
+lemma sigmaHatOf_sub (D : OuterTipDatum) (P0 : CutoffParams) (c x : ℝ) :
+    UpperE1.sigmaHatOf D P0 c x - langerTau x / lam c =
+      c⁻¹ * UpperE0.psiDeltaOf D (delta P0 c) (langerTau x) / lam c := by
+  unfold UpperE1.sigmaHatOf UpperE1.tauHatOf
+  ring
+
+/-- **`PrefA4^{(D)} = 2π (κσ)^{3/2} combAmp^{(D)} e^{-D}`** (exact), for `x > ξ_*`. -/
+theorem prefA4Of_eq (D : OuterTipDatum) (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
+    PrefA4Of D P0 c x = 2 * π * (kappaComb * (langerTau x / lam c)) ^ (3 / 2 : ℝ) *
+      combAmpOf D.toOuterStripDatum (delta P0 c) x *
       Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar)) := by
   have hκ : 0 < kappaComb := kappaComb_pos
   have hl : 0 < lam c := UpperE7.lam_pos' hc
@@ -96,19 +104,20 @@ theorem prefA4_eq (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x)
     Real.mul_rpow hκ.le (by positivity)
   have hk32 : kappaComb ^ (3 / 2 : ℝ) = Real.sqrt kappaComb * kappaComb := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add_one hκ.ne']; norm_num
-  unfold PrefA4 prefOf
-  rw [fexact_eq P0 c hx.le, hk, hk32]
+  unfold PrefA4Of prefOf
+  rw [UpperA4PrefLower.FexactOf_eq_norm_ge D P0 c hx.le, UpperE7.zetaD_ge hx.le, hk, hk32]
   have := ks_factor (c := c) hc hx
-  unfold UpperDesign.combAmp
+  unfold combAmpOf
   calc _ = ((2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x))) *
-        (4 * π * Real.sqrt kappaComb) * kappaComb * ‖fDelta Gout (delta P0 c) (Complex.I * (yOfX x : ℂ))‖ *
+        (4 * π * Real.sqrt kappaComb) * kappaComb * ‖fDelta D.Gout (delta P0 c) (Complex.I * (yOfX x : ℂ))‖ *
         Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar)) := by ring
     _ = _ := by rw [this]; ring
 
-/-- **`PrefA4 · Υ_k = 2π (κσ)^{3/2} combAmp (1 - |a_1|/|a_k|)`** (exact). -/
-theorem prefA4_mul_upsilon (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) {k : ℕ} (hk : 2 ≤ k) :
-    PrefA4 P0 c x * Upsilon c x k =
-      2 * π * (kappaComb * (langerTau x / lam c)) ^ (3 / 2 : ℝ) * UpperDesign.combAmp (delta P0 c) x *
+/-- **`PrefA4^{(D)} · Υ_k = 2π (κσ)^{3/2} combAmp^{(D)} (1 - |a_1|/|a_k|)`** (exact). -/
+theorem prefA4Of_mul_upsilon (D : OuterTipDatum) (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x)
+    {k : ℕ} (hk : 2 ≤ k) :
+    PrefA4Of D P0 c x * Upsilon c x k =
+      2 * π * (kappaComb * (langerTau x / lam c)) ^ (3 / 2 : ℝ) * combAmpOf D.toOuterStripDatum (delta P0 c) x *
         (1 - |airyZero 1| / |airyZero k|) := by
   have hk0 : 0 < |airyZero k| := lt_trans (abs_pos.mpr (airyZero_neg 1).ne) (UpperE1.abs_airyZero_lt hk)
   have hc' := upsilon_cancel c x k hk
@@ -120,11 +129,66 @@ theorem prefA4_mul_upsilon (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xi
     rw [div_eq_iff hne] at hc'
     rw [hc']
     field_simp
-  rw [prefA4_eq P0 hc hx]
+  rw [prefA4Of_eq D P0 hc hx]
   have : 1 - |airyZero 1| / |airyZero k| = (|airyZero k| - |airyZero 1|) / |airyZero k| := by
     field_simp
   rw [this, ← h1]
   ring
+
+/-- `bridge_mid` over the tip datum `D`: the same identity with `σ̂^{(D)}`, `combAmp^{(D)}`, `PrefA4^{(D)}`. -/
+theorem bridge_midOf (D : OuterTipDatum) (P0 : CutoffParams) {c x d : ℝ} (hc : 0 < c) (hx : xiStar < x) {n : ℕ}
+    (hn : 2 ≤ n) (hσ : 0 < UpperE1.sigmaHatOf D P0 c x) :
+    PrefA4Of D P0 c x * AbaseWtip d (kappaComb * UpperE1.sigmaHatOf D P0 c x) * Upsilon c x n =
+      2 * combAmpOf D.toOuterStripDatum (delta P0 c) x *
+        (((langerTau x / lam c) / UpperE1.sigmaHatOf D P0 c x) ^ (3 / 2 : ℝ) *
+          ((kappaComb * UpperE1.sigmaHatOf D P0 c x) * (1 - |airyZero 1| / |airyZero n|) *
+            ((kappaComb * UpperE1.sigmaHatOf D P0 c x - |airyZero 1| - d) /
+              (kappaComb * UpperE1.sigmaHatOf D P0 c x - |airyZero 1|) ^ 2))) := by
+  have hκ : 0 < kappaComb := kappaComb_pos
+  have hl : 0 < lam c := UpperE7.lam_pos' hc
+  have hτ : 0 < langerTau x := langerTau_pos_of_gt hx
+  set s : ℝ := UpperE1.sigmaHatOf D P0 c x with hs
+  set σ : ℝ := langerTau x / lam c with hσdef
+  have hσ0 : 0 < σ := by positivity
+  have hv : 0 < kappaComb * s := by positivity
+  have hmul : (kappaComb * σ) ^ (3 / 2 : ℝ) * (kappaComb * s) ^ (-(1 / 2) : ℝ) =
+      (σ / s) ^ (3 / 2 : ℝ) * (kappaComb * s) := by
+    have h1 : (kappaComb * σ) = (σ / s) * (kappaComb * s) := by field_simp
+    rw [h1, Real.mul_rpow (by positivity) hv.le, mul_assoc, ← Real.rpow_add hv]
+    norm_num
+  have hP := prefA4Of_mul_upsilon D P0 hc hx hn
+  have hπ : π ≠ 0 := Real.pi_pos.ne'
+  calc PrefA4Of D P0 c x * AbaseWtip d (kappaComb * s) * Upsilon c x n
+      = (PrefA4Of D P0 c x * Upsilon c x n) * AbaseWtip d (kappaComb * s) := by ring
+    _ = _ := by
+      rw [hP]
+      unfold AbaseWtip
+      calc _ = 2 * combAmpOf D.toOuterStripDatum (delta P0 c) x * (1 - |airyZero 1| / |airyZero n|) *
+            ((kappaComb * s - |airyZero 1| - d) / (kappaComb * s - |airyZero 1|) ^ 2) *
+            ((kappaComb * σ) ^ (3 / 2 : ℝ) * (kappaComb * s) ^ (-(1 / 2) : ℝ)) * (π / π) := by ring
+        _ = _ := by rw [div_self hπ, mul_one, hmul]; ring
+
+
+/-- `PrefA4 = PrefA4Of` at the Virasoro tip datum (for `x ≥ ξ_*`, through `FexactOf_virasoro_ge`). -/
+lemma PrefA4_eq_Of (P0 : CutoffParams) (c x : ℝ) (hx : xiStar ≤ x) :
+    PrefA4 P0 c x = PrefA4Of virasoroOuterTipDatum P0 c x := by
+  unfold PrefA4 PrefA4Of
+  rw [UpperE10.FexactOf_virasoro_ge P0 c hx]
+
+/-- **`PrefA4 = 2π (κσ)^{3/2} combAmp e^{-D}`** (exact), for `x > ξ_*`. -/
+theorem prefA4_eq (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
+    PrefA4 P0 c x = 2 * π * (kappaComb * (langerTau x / lam c)) ^ (3 / 2 : ℝ) * UpperDesign.combAmp (delta P0 c) x *
+      Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar)) := by
+  rw [PrefA4_eq_Of P0 c x hx.le]
+  exact prefA4Of_eq virasoroOuterTipDatum P0 hc hx
+
+/-- **`PrefA4 · Υ_k = 2π (κσ)^{3/2} combAmp (1 - |a_1|/|a_k|)`** (exact). -/
+theorem prefA4_mul_upsilon (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) {k : ℕ} (hk : 2 ≤ k) :
+    PrefA4 P0 c x * Upsilon c x k =
+      2 * π * (kappaComb * (langerTau x / lam c)) ^ (3 / 2 : ℝ) * UpperDesign.combAmp (delta P0 c) x *
+        (1 - |airyZero 1| / |airyZero k|) := by
+  rw [PrefA4_eq_Of P0 c x hx.le]
+  exact prefA4Of_mul_upsilon virasoroOuterTipDatum P0 hc hx hk
 
 /-- `v^{-1/2}/π · (v - |a_1| - d)/(v - |a_1|)²` is `AbaseWtip d v`; `(κσ)^{3/2} v^{-1/2} = v (σ/σ̂)^{3/2}` for `v = κσ̂`. -/
 theorem bridge_mid (P0 : CutoffParams) {c x d : ℝ} (hc : 0 < c) (hx : xiStar < x) {n : ℕ} (hn : 2 ≤ n)
@@ -134,30 +198,11 @@ theorem bridge_mid (P0 : CutoffParams) {c x d : ℝ} (hc : 0 < c) (hx : xiStar <
         (((langerTau x / lam c) / sigmaHat P0 c x) ^ (3 / 2 : ℝ) *
           ((kappaComb * sigmaHat P0 c x) * (1 - |airyZero 1| / |airyZero n|) *
             ((kappaComb * sigmaHat P0 c x - |airyZero 1| - d) / (kappaComb * sigmaHat P0 c x - |airyZero 1|) ^ 2))) := by
-  have hκ : 0 < kappaComb := kappaComb_pos
-  have hl : 0 < lam c := UpperE7.lam_pos' hc
-  have hτ : 0 < langerTau x := langerTau_pos_of_gt hx
-  set s : ℝ := sigmaHat P0 c x with hs
-  set σ : ℝ := langerTau x / lam c with hσdef
-  have hσ0 : 0 < σ := by positivity
-  have hv : 0 < kappaComb * s := by positivity
-  have hmul : (kappaComb * σ) ^ (3 / 2 : ℝ) * (kappaComb * s) ^ (-(1 / 2) : ℝ) =
-      (σ / s) ^ (3 / 2 : ℝ) * (kappaComb * s) := by
-    have h1 : (kappaComb * σ) = (σ / s) * (kappaComb * s) := by field_simp
-    rw [h1, Real.mul_rpow (by positivity) hv.le, mul_assoc, ← Real.rpow_add hv]
-    norm_num
-  have hP := prefA4_mul_upsilon P0 hc hx hn
-  have hπ : π ≠ 0 := Real.pi_pos.ne'
-  calc PrefA4 P0 c x * AbaseWtip d (kappaComb * s) * Upsilon c x n
-      = (PrefA4 P0 c x * Upsilon c x n) * AbaseWtip d (kappaComb * s) := by ring
-    _ = _ := by
-      rw [hP]
-      unfold AbaseWtip
-      calc _ = 2 * UpperDesign.combAmp (delta P0 c) x * (1 - |airyZero 1| / |airyZero n|) *
-            ((kappaComb * s - |airyZero 1| - d) / (kappaComb * s - |airyZero 1|) ^ 2) *
-            ((kappaComb * σ) ^ (3 / 2 : ℝ) * (kappaComb * s) ^ (-(1 / 2) : ℝ)) * (π / π) := by ring
-        _ = _ := by rw [div_self hπ, mul_one, hmul]; ring
-
+  have hσ' : 0 < UpperE1.sigmaHatOf virasoroOuterTipDatum P0 c x := by
+    rwa [UpperE1.sigmaHatOf_virasoro P0 c hx.le]
+  have h := bridge_midOf virasoroOuterTipDatum P0 (d := d) hc hx hn hσ'
+  rw [← PrefA4_eq_Of P0 c x hx.le, UpperE1.sigmaHatOf_virasoro P0 c hx.le] at h
+  exact h
 
 /-! ### The closeness of `ρ` to `1`, lower side -/
 
