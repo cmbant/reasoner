@@ -22,11 +22,20 @@ open FormalResearch.ModularBootstrap.FiveTerm FormalResearch.ModularBootstrap.Fi
   FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm.UpperE8
   UpperA4MidAux UpperA4MidAll
 
+/-- The datum form of `E8cellMid` (`UpperEstimatesA4.E8cellMid`): the pointwise cell floor of the Region-I window over
+`D : UpperDatum` (`WtipOf D`, `coshm1Of D`). -/
+def E8cellMidOf (D : OuterStrip.UpperDatum) (_rs C C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
+  ∀ n : ℕ, P.n0 < n → n ≤ Nsplit P.toCutoffParams c → ∀ v : ℝ, AiryCell n v →
+    |airyZero 1| + d ≤ v → 0 ≤ OuterStrip.coshm1Of D P c n →
+    (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
+        1 / 2 * AbaseWtip d v * OuterStrip.coshm1Of D P c n) * (1 - cellRelErr C C' P c n v) ≤
+      (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re
+
 set_option maxHeartbeats 4000000 in
-theorem e8cellMid : UniformEstBuf E8cellMid := by
-  obtain ⟨r1, hr1, hE1⟩ := e1
-  obtain ⟨r2, hr2, hS3⟩ := site_data3
-  obtain ⟨a0, ha0, νs, hνs, Km, hbr⟩ := bridge_global
+theorem e8cellMidOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellMidOf D) := by
+  obtain ⟨r1, hr1, hE1⟩ := UpperE1.e1Of D
+  obtain ⟨r2, hr2, hS3⟩ := UpperE8.site_data3Of D
+  obtain ⟨a0, ha0, νs, hνs, Km, hbr⟩ := UpperE8.bridge_globalOf D
   obtain ⟨Ca, hCa, na, hinv⟩ := inv_airyAi'_sq_close
   have hkt := kTip_pos
   refine ⟨min r1 r2, lt_min hr1 hr2, fun rs hrs hrs' => ?_⟩
@@ -46,9 +55,9 @@ theorem e8cellMid : UniformEstBuf E8cellMid := by
   obtain ⟨Cs, hCs, hPS⟩ := hP2 P0 hok2
   obtain ⟨C0, hC0, Ch, hCh, hbrP⟩ := hbr P0 hνs0
   obtain ⟨K0, c1l, hK0, hc1l, hlam⟩ := lam_eps_bounds P0
-  obtain ⟨c1e, hc1e, he⟩ := epsU_eq P0 hν10
-  obtain ⟨c1j, hc1j, hjet⟩ := chiSh_jet P0
-  obtain ⟨c1q, hc1q, hq⟩ := Mc_pos_quantile P0
+  obtain ⟨c1e, hc1e, he⟩ := UpperE8.epsUOf_eq D P0 hν10
+  obtain ⟨c1j, hc1j, hjet⟩ := UpperE1.chiShOf_jet D.toOuterStripDatum P0
+  obtain ⟨c1q, hc1q, hq⟩ := UpperE1.McOf_pos_quantile D.toOuterStripDatum P0
   have hν0 := P0.ν0_pos
   have hCs0 : 0 ≤ Cs := by linarith only [hCs]
   have hCE0 : 0 ≤ CE := by linarith only [hCE]
@@ -58,7 +67,7 @@ theorem e8cellMid : UniformEstBuf E8cellMid := by
   have hKn : 0 ≤ Kn := by rw [hKndef]; positivity
   set CT : ℝ := CE * (1 + (2 * P0.ν0) ^ (2 / 3 : ℝ)) with hCTdef
   have hCT : 0 ≤ CT := by rw [hCTdef]; positivity
-  obtain ⟨n1, A, B, B0, Ea, hA, hB, hB0, hEa, hmid⟩ := mid_pt_all (C0 := max C0 400000) (C1 := CE) (Cs := Cs)
+  obtain ⟨n1, A, B, B0, Ea, hA, hB, hB0, hEa, hmid⟩ := mid_pt_allOf D (C0 := max C0 400000) (C1 := CE) (Cs := Cs)
     (CT := CT) (Ca := Ca) (K := K) (a0 := a0) (na := na) (le_max_right _ _) (by linarith only [ha0]) hCE0 hCs0 hCT
     hCa hK
   obtain ⟨C, hCd⟩ : ∃ C : ℝ, C = 1 + 2 * (A + B0 + Ea) + n1 ^ 2 := ⟨_, rfl⟩
@@ -75,13 +84,13 @@ theorem e8cellMid : UniformEstBuf E8cellMid := by
   obtain ⟨Cθ, c1b, hCθ, hc1b, hbc⟩ := hbrP P rfl hKδ hCI
   obtain ⟨C', hC'd⟩ : ∃ C' : ℝ, C' = 2 * B * Cθ * (1 + Kn) := ⟨_, rfl⟩
   have hC'0 : 0 ≤ C' := by rw [hC'd]; positivity
-  refine ⟨C', hC'0, fun D hD => ?_⟩
+  refine ⟨C', hC'0, fun Dr hD => ?_⟩
   have hR1ok : R1.ok P := ⟨hok1, (add_le_add le_rfl ((le_max_left _ _).trans (le_max_left _ _))).trans hPR.2.1,
     (le_max_left _ _).trans ((le_max_left _ _).trans hPR.2.2)⟩
   have hR2ok : R2.ok P := ⟨hok2, (add_le_add le_rfl ((le_max_right _ _).trans (le_max_left _ _))).trans hPR.2.1,
     (le_max_right _ _).trans ((le_max_left _ _).trans hPR.2.2)⟩
-  obtain ⟨c0E, hEc⟩ := hPE P rfl hR1ok D hD
-  obtain ⟨c0S, hSc⟩ := hPS P rfl hR2ok D hD
+  obtain ⟨c0E, hEc⟩ := hPE P rfl hR1ok Dr hD
+  obtain ⟨c0S, hSc⟩ := hPS P rfl hR2ok Dr hD
   obtain ⟨cK, hcK3, hcK⟩ := eps_le_of_large (show 0 < 1 / (16 * (K + 1)) by positivity)
   refine Filter.eventually_atTop.1 ?_
   filter_upwards [Filter.eventually_ge_atTop c0E, Filter.eventually_ge_atTop c0S,
@@ -128,9 +137,9 @@ theorem e8cellMid : UniformEstBuf E8cellMid := by
     linarith only [hS5, hKε16]
   have hCs' : 0 ≤ Cs * lam c := mul_nonneg hCs0 (lam_pos' hc0).le
   -- the per-cell data
-  have hper : ∀ k : ℕ, P.n0 < k → k ≤ 2 * Nsplit P.toCutoffParams c → 0 < coshm1 P c k ∧ eta P c k < 1 / 4 ∧
-      eta P c k ^ 2 ≤ CE * lam c * (k : ℝ) ^ (2 / 3 : ℝ) ∧ 0 < xj1 P.toCutoffParams c k ∧
-      |deriv (chiTilde P.toCutoffParams c) k / xj1 P.toCutoffParams c k - 1| ≤ CT * (k : ℝ) ^ (-2 : ℝ) := by
+  have hper : ∀ k : ℕ, P.n0 < k → k ≤ 2 * Nsplit P.toCutoffParams c → 0 < OuterStrip.coshm1Of D P c k ∧ OuterStrip.etaOf D P c k < 1 / 4 ∧
+      OuterStrip.etaOf D P c k ^ 2 ≤ CE * lam c * (k : ℝ) ^ (2 / 3 : ℝ) ∧ 0 < UpperE1.xj1Of D.toOuterStripDatum P.toCutoffParams c k ∧
+      |deriv (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c) k / UpperE1.xj1Of D.toOuterStripDatum P.toCutoffParams c k - 1| ≤ CT * (k : ℝ) ^ (-2 : ℝ) := by
     intro k hk hk2N
     have hk2 : 2 ≤ k := by have := P.two_le_n0; omega
     have hk1r : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
@@ -138,7 +147,7 @@ theorem e8cellMid : UniformEstBuf E8cellMid := by
     obtain ⟨hco, hη, -⟩ := hI k hk2
     refine ⟨hco, hη, hJ k hk hk2N, ?_, ?_⟩
     · have := (hq c hcq (k : ℝ) (by linarith only [hk1r])).2.2.2
-      unfold xj1
+      unfold UpperE1.xj1Of
       exact inv_pos.2 this
     · have hd := (hjet c hcj (k : ℝ) (by linarith only [hk1r])).1.deriv
       have hk2Nr : (k : ℝ) ≤ 2 * (Nsplit P.toCutoffParams c : ℝ) := by exact_mod_cast hk2N
@@ -192,13 +201,13 @@ theorem e8cellMid : UniformEstBuf E8cellMid := by
     have : 0 < |airyZero n| := abs_pos.2 (airyZero_neg n).ne
     linarith only [h1, ‹0 < |airyZero (n - 1)|›, this]
   have hX : 0 ≤ airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
-      1 / 2 * AbaseWtip d v * coshm1 P c n := by
+      1 / 2 * AbaseWtip d v * OuterStrip.coshm1Of D P c n := by
     have hpref0 : 0 ≤ (v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2 := by positivity
     have : 0 ≤ AbaseWtip d v := by unfold AbaseWtip; positivity
     have := hcosh.le
     positivity
   have hN1 : 1 ≤ Nsplit P.toCutoffParams c := by exact_mod_cast hNge.1
-  have hW0 := wtip_re_nonneg_cell P c d hn2 hnN hCs' (fun k hk => hdisp k (by omega)) hSb hv hpref
+  have hW0 := wtip_re_nonneg_cellOf D P c d hn2 hnN hCs' (fun k hk => hdisp k (by omega)) hSb hv hpref
   unfold cellRelErr
   rw [habsn]
   have hCe0 : 0 ≤ C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
@@ -236,7 +245,7 @@ theorem e8cellMid : UniformEstBuf E8cellMid := by
           C' * (c⁻¹ * Real.log c / ((Nsplit P.toCutoffParams c : ℝ) - n + 1)) := by
         nlinarith only [hslot, hgate, h1]
       have : (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
-          1 / 2 * AbaseWtip d v * coshm1 P c n) * (1 - (C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) +
+          1 / 2 * AbaseWtip d v * OuterStrip.coshm1Of D P c n) * (1 - (C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) +
             c⁻¹ * Real.log c + lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0) +
             abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) +
           C' * (c⁻¹ * Real.log c / ((Nsplit P.toCutoffParams c : ℝ) - n + 1)))) ≤ 0 :=
@@ -261,15 +270,51 @@ theorem e8cellMid : UniformEstBuf E8cellMid := by
         mul_nonneg hC'0 (div_nonneg hε0 hmm.le)
       linarith only [hCn, h3, h4]
     have : (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
-          1 / 2 * AbaseWtip d v * coshm1 P c n) * (1 - (C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) +
+          1 / 2 * AbaseWtip d v * OuterStrip.coshm1Of D P c n) * (1 - (C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) +
             c⁻¹ * Real.log c + lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0) +
             abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) +
           C' * (c⁻¹ * Real.log c / ((Nsplit P.toCutoffParams c : ℝ) - n + 1)))) ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos hX (by linarith only [h2])
     linarith only [this, hW0]
 
+set_option maxHeartbeats 4000000 in
+/-- **`e8cellMid`** (the Virasoro instance): `e8cellMidOf virasoroUpperDatum`, with `WtipOf` and `coshm1Of` equal to `Wtip`
+and `coshm1` on the large-`c` range (`wtipOf_virasoro_eventually`). -/
+theorem e8cellMid : UniformEstBuf E8cellMid := by
+  obtain ⟨r0, hr0, hS⟩ := e8cellMidOf OuterStrip.virasoroUpperDatum
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
+  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
+  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
+  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
+  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
+  obtain ⟨cv, -, hvir⟩ := UpperE8.wtipOf_virasoro_eventually P0 hν
+  refine ⟨C, hC, fun P hPP hRok => ?_⟩
+  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
+  refine ⟨C', hC', fun Dr hDr => ?_⟩
+  obtain ⟨c0', hc0'⟩ := hD Dr hDr
+  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
+  have hv := hvir c ((le_max_right _ _).trans hc)
+  have hW := hv.2.2.1 P hPP d
+  have hco := hv.2.2.2.2.1 P hPP
+  have h := hc0' c ((le_max_left _ _).trans hc) d hd
+  unfold E8cellMidOf at h
+  unfold E8cellMid
+  intro n hn hnN v hv' hpref hcosh
+  have hN : Nsplit P0 c = Nsplit P.toCutoffParams c := by rw [hPP]
+  have hk := (hco n (by omega) (by omega)).1
+  have h' := h n hn hnN v hv' hpref (by rw [hk]; exact hcosh)
+  rw [hk, hW] at h'
+  exact h'
+
+
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShell.e8cellMid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms e8cellMid
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShell.e8cellMidOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e8cellMidOf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShell
