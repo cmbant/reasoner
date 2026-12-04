@@ -163,6 +163,11 @@ lemmas that already have `Of` versions.
   - **B4**, tip-kernel chart and top (41 files, 7.4k lines): TauChart*, Main, Complete. Also a new `UpperE7GW` with
     `gw_e7 prob : E7Of (gwUpperDatum prob) (gwTipThermalDatum prob)`, checked at `probW2Q1` and `probFracMu`, as
     E6 was.
+- **B5, retire Virasoro duplicates (after B4 and U10/U11 consume the `Of` forms).** B1 (partly) and B2a used the
+  "Of copy" route: the Virasoro statements involve the tip lobe and `chiSh`/`chiTilde ≥ ξ_*`, so they are not instances
+  of the `Of` lemmas without comparison hypotheses. Once `e7 := e7_of_virasoro (e7Of virasoroUpperDatum …)` and the
+  A4/A5 Virasoro wrappers no longer call them, delete the Virasoro E7 proof chain (about 4k lines from B2a plus the B1
+  list) and keep only the re-derived Virasoro headlines. This is required by the in-place rule, not optional.
 - **Parallelism is limited.** The L0 TauChart leaves (B4) and the generic leaves of B2a can start early. B3 and B4
   overlap only if B3 first publishes the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo,
   PieceL2, TauCoreChart, TauTailCells, TauTailId).
