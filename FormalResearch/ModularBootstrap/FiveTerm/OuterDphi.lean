@@ -1,6 +1,6 @@
 module
 
-public import FormalResearch.ModularBootstrap.FiveTerm.OuterX
+public import FormalResearch.ModularBootstrap.FiveTerm.OuterStripDatum
 
 /-!
 # FIVE-S, S4a: the phase bounds `δφ_δ'`, `δφ_δ''` (`cts:smooth-env` (3), first bullet)
@@ -22,13 +22,14 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 /-! ### The chain rule `F = Φ ∘ τ` with exponential decay in `τ` -/
 
-lemma chain_bounds {F Φ Φ1 Φ2 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
+lemma chain_bounds_of_rate {ατ αx : ℝ} (hατ_le : ατ ≤ π / 2) (hαx_pos : 0 < αx)
+    (hαx_le : αx ≤ 2 * ατ) {F Φ Φ1 Φ2 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
     (h1 : ∀ τ, HasDerivAt Φ (Φ1 τ) τ) (h2 : ∀ τ, HasDerivAt Φ1 (Φ2 τ) τ)
-    (hb : ∀ τ : ℝ, 0 ≤ τ → |Φ1 τ| ≤ D * Real.exp (-((π / 2) * τ)) ∧ |Φ2 τ| ≤ D * Real.exp (-((π / 2) * τ)))
+    (hb : ∀ τ : ℝ, 0 ≤ τ → |Φ1 τ| ≤ D * Real.exp (-(ατ * τ)) ∧ |Φ2 τ| ≤ D * Real.exp (-(ατ * τ)))
     (hF : ∀ x : ℝ, xiStar < x → F =ᶠ[𝓝 x] fun w => Φ (tauOfX w)) :
     ∀ x : ℝ, xiStar < x →
-      |deriv F x| ≤ (3 * D * KA) * ((min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(π * x))) ∧
-      |deriv (deriv F) x| ≤ (3 * D * (KA ^ 2 + KB)) * ((min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(π * x))) := by
+      |deriv F x| ≤ (3 * D * KA) * ((min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(αx * x))) ∧
+      |deriv (deriv F) x| ≤ (3 * D * (KA ^ 2 + KB)) * ((min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(αx * x))) := by
   have hKA := KA_pos
   have hKB := KB_pos
   have hpi := Real.pi_pos
@@ -51,19 +52,19 @@ lemma chain_bounds {F Φ Φ1 Φ2 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
   have hm1 : min (x - xiStar) 1 ≤ 1 := min_le_right _ _
   have hτ0 := tauOfX_nonneg hx
   have hbb := hb _ hτ0
-  have h2e := exp_tau_le hx
+  have h2e := exp_tau_le_of_rate hατ_le hαx_pos hαx_le hx
   have h3 := tx_le hx
   have h4 := tx_nonneg hx
   have h5 := abs_txx_le hx
   set m := min (x - xiStar) 1 with hmdef
   have hsm : 0 < √m := Real.sqrt_pos.mpr hm
   have hsm1 : √m ≤ 1 := by rw [Real.sqrt_le_one]; exact hm1
-  have hE := Real.exp_pos (-(π * x))
-  have hCe : D * Real.exp (-((π / 2) * tauOfX x)) ≤ D * (3 * Real.exp (-(π * x))) :=
+  have hE := Real.exp_pos (-(αx * x))
+  have hCe : D * Real.exp (-(ατ * tauOfX x)) ≤ D * (3 * Real.exp (-(αx * x))) :=
     mul_le_mul_of_nonneg_left h2e hD.le
   constructor
   · rw [hFd x hx, rpow_neg_half _ hm, abs_mul, abs_of_nonneg h4]
-    calc |Φ1 (tauOfX x)| * tx x ≤ (D * (3 * Real.exp (-(π * x)))) * (KA / √m) :=
+    calc |Φ1 (tauOfX x)| * tx x ≤ (D * (3 * Real.exp (-(αx * x)))) * (KA / √m) :=
           mul_le_mul (hbb.1.trans hCe) h3 h4 (by positivity)
       _ = _ := by ring
   · rw [(hFdd x hx).deriv, rpow_neg_three_half _ hm]
@@ -73,14 +74,23 @@ lemma chain_bounds {F Φ Φ1 Φ2 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
       rw [div_pow, Real.sq_sqrt hm.le, div_le_div_iff₀ hm (by positivity)]
       have : 0 ≤ KA ^ 2 * m := by positivity
       nlinarith
-    have hA : |Φ2 (tauOfX x) * tx x ^ 2| ≤ (D * (3 * Real.exp (-(π * x)))) * (KA ^ 2 / (m * √m)) := by
+    have hA : |Φ2 (tauOfX x) * tx x ^ 2| ≤ (D * (3 * Real.exp (-(αx * x)))) * (KA ^ 2 / (m * √m)) := by
       rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ tx x ^ 2)]
       exact mul_le_mul (hbb.2.trans hCe) htx2 (by positivity) (by positivity)
-    have hB : |Φ1 (tauOfX x) * txx x| ≤ (D * (3 * Real.exp (-(π * x)))) * (KB / (m * √m)) := by
+    have hB : |Φ1 (tauOfX x) * txx x| ≤ (D * (3 * Real.exp (-(αx * x)))) * (KB / (m * √m)) := by
       rw [abs_mul]
       exact mul_le_mul (hbb.1.trans hCe) h5 (abs_nonneg _) (by positivity)
     refine ((abs_add_le _ _).trans (add_le_add hA hB)).trans (le_of_eq ?_)
     ring
+
+lemma chain_bounds {F Φ Φ1 Φ2 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
+    (h1 : ∀ τ, HasDerivAt Φ (Φ1 τ) τ) (h2 : ∀ τ, HasDerivAt Φ1 (Φ2 τ) τ)
+    (hb : ∀ τ : ℝ, 0 ≤ τ → |Φ1 τ| ≤ D * Real.exp (-((π / 2) * τ)) ∧ |Φ2 τ| ≤ D * Real.exp (-((π / 2) * τ)))
+    (hF : ∀ x : ℝ, xiStar < x → F =ᶠ[𝓝 x] fun w => Φ (tauOfX w)) :
+    ∀ x : ℝ, xiStar < x →
+      |deriv F x| ≤ (3 * D * KA) * ((min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(π * x))) ∧
+      |deriv (deriv F) x| ≤ (3 * D * (KA ^ 2 + KB)) * ((min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(π * x))) :=
+  chain_bounds_of_rate le_rfl Real.pi_pos (by ring_nf; exact le_rfl) hD h1 h2 hb hF
 
 /-! ### The arctan part `g_a` -/
 
@@ -272,57 +282,76 @@ lemma yOfX_eq {x : ℝ} (hx : xiStar < x) : yOfX x = tt (tauOfX x) := by
   rw [← hsq]
   exact Real.sqrt_sq h0
 
-lemma dphi_eq {δ x : ℝ} (hx : xiStar < x) :
-    dphi δ x = -thetaOutT (tauOfX x) + gfun (1 - δ) (tauOfX x) := by
-  unfold dphi gfun thetaOutX
+lemma dphiOf_eq (D : OuterStripDatum) {δ x : ℝ} (hx : xiStar < x) :
+    D.dphi δ x = -D.thetaOutT (tauOfX x) + gfun (1 - δ) (tauOfX x) := by
+  unfold OuterStripDatum.dphi OuterStripDatum.thetaOutX gfun
   rw [yOfX_eq hx]
 
-/-- **`OuterS4a`** (`cts:smooth-env` (3), first bullet): the `δφ_δ'`, `δφ_δ''` bounds with `min(r,1)`.
-Class: proved. -/
-theorem outerS4a : OuterS4a := by
-  obtain ⟨C, hCpos, Θ1, Θ2, hd1, hd2, hb, -, -, -⟩ := thetaOutT_data
+lemma dphi_eq {δ x : ℝ} (hx : xiStar < x) :
+    dphi δ x = -thetaOutT (tauOfX x) + gfun (1 - δ) (tauOfX x) :=
+  dphiOf_eq virasoroOuterStripDatum hx
+
+/-- **Parametrised `OuterS4a`** (`cts:smooth-env` (3), `ctu:piece4-decay`): the `δφ_δ'`, `δφ_δ''`
+bounds with `min(r, 1)` and decay rate `D.decayRateX` for any `D : OuterStripDatum`. -/
+theorem outerS4aOf (D : OuterStripDatum) : OuterS4aOf D := by
+  obtain ⟨C, hCpos, Θ1, Θ2, _, hd1, hd2, _, hb⟩ := D.hThetaDeriv
   have hKA := KA_pos
   have hKB := KB_pos
   have hpi := Real.pi_pos
-  set D := C + 3 * π ^ 2 with hD
-  have hDpos : 0 < D := by positivity
-  refine ⟨3 * D * (KA + KA ^ 2 + KB), by positivity, ?_⟩
+  set M := C + 3 * π ^ 2 with hM
+  have hMpos : 0 < M := by positivity
+  refine ⟨3 * M * (KA + KA ^ 2 + KB), by positivity, ?_⟩
   intro δ hδ0 hδ1 x hx
   have ha0 : 0 ≤ 1 - δ := by linarith
   have ha1 : 1 - δ ≤ 1 := by linarith
-  have hb' := chain_bounds (F := dphi δ) (Φ := fun τ => -thetaOutT τ + gfun (1 - δ) τ)
-    (Φ1 := fun τ => -Θ1 τ + g1 (1 - δ) τ) (Φ2 := fun τ => -Θ2 τ + g2 (1 - δ) τ) hDpos
+  have hb' := chain_bounds_of_rate D.hDecayRateTau_le D.hDecayRateX_pos D.hDecayRateX_le
+    (F := D.dphi δ) (Φ := fun τ => -D.thetaOutT τ + gfun (1 - δ) τ)
+    (Φ1 := fun τ => -Θ1 τ + g1 (1 - δ) τ) (Φ2 := fun τ => -Θ2 τ + g2 (1 - δ) τ) hMpos
     (fun τ => ((hd1 τ).neg.add (hasDerivAt_gfun (1 - δ) τ)))
     (fun τ => ((hd2 τ).neg.add (hasDerivAt_g1 (1 - δ) τ)))
     (fun τ hτ => by
       have h1 := hb τ hτ
       have h2 := g_bounds ha0 ha1 hτ
+      have hexp : Real.exp (-((π / 2) * τ)) ≤ Real.exp (-(D.decayRateTau * τ)) :=
+        Real.exp_le_exp.mpr (by nlinarith [D.hDecayRateTau_le])
+      have hg1 : |g1 (1 - δ) τ| ≤ 3 * π ^ 2 * Real.exp (-(D.decayRateTau * τ)) :=
+        h2.1.trans (mul_le_mul_of_nonneg_left hexp (by positivity))
+      have hg2 : |g2 (1 - δ) τ| ≤ 3 * π ^ 2 * Real.exp (-(D.decayRateTau * τ)) :=
+        h2.2.trans (mul_le_mul_of_nonneg_left hexp (by positivity))
       constructor
       · calc |-Θ1 τ + g1 (1 - δ) τ| ≤ |-Θ1 τ| + |g1 (1 - δ) τ| := abs_add_le _ _
-          _ ≤ _ := by rw [abs_neg]; linarith [h1.1, h2.1]
+          _ ≤ _ := by rw [abs_neg]; linarith [h1.1, hg1]
       · calc |-Θ2 τ + g2 (1 - δ) τ| ≤ |-Θ2 τ| + |g2 (1 - δ) τ| := abs_add_le _ _
-          _ ≤ _ := by rw [abs_neg]; linarith [h1.2, h2.2])
+          _ ≤ _ := by rw [abs_neg]; linarith [h1.2.1, hg2])
     (fun y hy => by
       have hev : ∀ᶠ w in 𝓝 y, xiStar < w := Ioi_mem_nhds hy
-      exact hev.mono fun w hw => dphi_eq hw) x hx
+      exact hev.mono fun w hw => dphiOf_eq D hw) x hx
   have hr0 : 0 < x - xiStar := sub_pos.mpr hx
   have hm : 0 < min (x - xiStar) 1 := lt_min hr0 one_pos
-  have hE := Real.exp_pos (-(π * x))
-  have q1 : 0 ≤ (min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(π * x)) := by positivity
-  have q3 : 0 ≤ (min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(π * x)) := by positivity
-  have c1 : 3 * D * KA ≤ 3 * D * (KA + KA ^ 2 + KB) :=
+  have hE := Real.exp_pos (-(D.decayRateX * x))
+  have q1 : 0 ≤ (min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(D.decayRateX * x)) := by positivity
+  have q3 : 0 ≤ (min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(D.decayRateX * x)) := by positivity
+  have c1 : 3 * M * KA ≤ 3 * M * (KA + KA ^ 2 + KB) :=
     mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg KA]) (by positivity)
-  have c2 : 3 * D * (KA ^ 2 + KB) ≤ 3 * D * (KA + KA ^ 2 + KB) :=
+  have c2 : 3 * M * (KA ^ 2 + KB) ≤ 3 * M * (KA + KA ^ 2 + KB) :=
     mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   constructor
-  · calc |deriv (dphi δ) x| ≤ _ := hb'.1
-      _ ≤ (3 * D * (KA + KA ^ 2 + KB)) * ((min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(π * x))) :=
+  · calc |deriv (D.dphi δ) x| ≤ _ := hb'.1
+      _ ≤ (3 * M * (KA + KA ^ 2 + KB)) * ((min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(D.decayRateX * x))) :=
           mul_le_mul_of_nonneg_right c1 q1
       _ = _ := by ring
-  · calc |deriv (deriv (dphi δ)) x| ≤ _ := hb'.2
-      _ ≤ (3 * D * (KA + KA ^ 2 + KB)) * ((min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(π * x))) :=
+  · calc |deriv (deriv (D.dphi δ)) x| ≤ _ := hb'.2
+      _ ≤ (3 * M * (KA + KA ^ 2 + KB)) * ((min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(D.decayRateX * x))) :=
           mul_le_mul_of_nonneg_right c2 q3
       _ = _ := by ring
+
+/-- **`OuterS4a`** (`cts:smooth-env` (3), first bullet): the `δφ_δ'`, `δφ_δ''` bounds with `min(r,1)`.
+Class: proved. -/
+theorem outerS4a : OuterS4a := outerS4aOf virasoroOuterStripDatum
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.outerS4aOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms outerS4aOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.outerS4a' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
