@@ -356,4 +356,185 @@ theorem xiDet_drift_win (P : UpperParams) : ∃ ρ C1 CR d1 c1 : ℝ, 0 < ρ ∧
 #guard_msgs (whitespace := lax) in
 #print axioms xiDet_drift_win
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+/-- **Second-order near pair (E7.8a).**  With `m = τ̂'(χ̃_k)`, `F = τ̂''`, `T = ε̃²/(D̂² + ε̃²)`, `d = x - χ̃_k`:
+`|XiDet_k(x) - (F(χ̃_k)/m) d T| ≤ C_R ε'² e^{-π|d|} + (40 (L/c_τ)² + 40 + 2 L_3/c_τ)(d² + ε'²) T`,
+where `τ̂' ≥ c_τ`, `τ̂'` is `L`-Lipschitz, `τ̂''` is `L_3`-Lipschitz on `[a, b]`, `L|d| ≤ c_τ/10`. -/
+theorem xiDet_driftOf (D : UpperDatum) : ∃ CR : ℝ, 0 < CR ∧ ∀ (P : UpperParams) {c : ℝ}, 0 < c → ∀ {k : ℕ} {x a b L L3 cτ : ℝ},
+    0 < cτ → 0 ≤ L → 0 ≤ L3 → (∀ t ∈ Icc a b, DifferentiableAt ℝ (tauHatOf D.toOuterTipDatum P.toCutoffParams c) t) →
+    (∀ t ∈ Icc a b, DifferentiableAt ℝ (deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c)) t) →
+    (∀ t ∈ Icc a b, ∀ s ∈ Icc a b, |deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c) t - deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c) s| ≤
+      L * |t - s|) →
+    (∀ t ∈ Icc a b, ∀ s ∈ Icc a b, |deriv (deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c)) t -
+        deriv (deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c)) s| ≤ L3 * |t - s|) →
+    (∀ t ∈ Icc a b, cτ ≤ deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c) t) → x ∈ Icc a b →
+    chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) ∈ Icc a b → xiStar / 2 ≤ x → xiStar ≤ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) →
+    x ≠ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) → |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)| ≤ 1 / 10 →
+    L * |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)| ≤ cτ / 10 → 0 < epsPrimeOf D P c k → epsPrimeOf D P c k ≤ 1 / 8 →
+    |XiDetOf D P c k x - deriv (deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c)) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) /
+        deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) *
+        (x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) * nearT (epsTilOf D P c k) (dHatOf D P c k x)| ≤
+      CR * epsPrimeOf D P c k ^ 2 * Real.exp (-π * |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)|) +
+      (40 * (L / cτ) ^ 2 + 40 + 2 * (L3 / cτ)) *
+        ((x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) ^ 2 + epsPrimeOf D P c k ^ 2) * nearT (epsTilOf D P c k) (dHatOf D P c k x) := by
+  obtain ⟨CR, hCR, hR⟩ := detuneRem_bounds
+  refine ⟨CR, hCR, fun P c hc k x a b L L3 cτ hcτ hL0 hL30 hdiff hdiff2 hLip hLip3 hder hx hy hxs hys hxy hd hLd
+    he0 he8 => ?_⟩
+  set y := chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) with hydef
+  set ε := epsPrimeOf D P c k with hε
+  set m := deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c) y with hm
+  set F := deriv (deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c)) y with hFdef
+  have hm0 : cτ ≤ m := hder y hy
+  have hmpos : 0 < m := lt_of_lt_of_le hcτ hm0
+  have hxpos : 0 < x := by linarith [xiStar_pos]
+  have hypos : 0 < y := by linarith [xiStar_pos]
+  have hxy' : x - y ≠ 0 := sub_ne_zero.mpr hxy
+  have hlin := lin_approx hL0 (fun t ht => (hdiff t ht).hasDerivAt) hLip hx hy
+  have htay := taylor_second hL30 (fun t ht => (hdiff t ht).hasDerivAt) (fun t ht => (hdiff2 t ht).hasDerivAt)
+    hLip3 hx hy
+  set Dd := dHatOf D P c k x with hDdef
+  have hD : Dd = tauHatOf D.toOuterTipDatum P.toCutoffParams c x - tauHatOf D.toOuterTipDatum P.toCutoffParams c y := rfl
+  set ϑ : ℝ := Dd / ((x - y) * m) - 1 with hϑdef
+  have hDeq : Dd = (x - y) * m * (1 + ϑ) := by
+    rw [hϑdef]; field_simp; ring
+  have e1 : ϑ = (Dd - m * (x - y)) / ((x - y) * m) := by rw [hϑdef]; field_simp
+  have hϑ : |ϑ| ≤ L * |x - y| / cτ := by
+    rw [e1, abs_div, abs_mul, abs_of_pos hmpos, div_le_div_iff₀ (by positivity) hcτ]
+    have : |Dd - m * (x - y)| ≤ L * (x - y) ^ 2 := by
+      have := hlin
+      rw [hD]; convert this using 2
+    calc |Dd - m * (x - y)| * cτ ≤ L * (x - y) ^ 2 * cτ := by gcongr
+      _ = L * |x - y| * (|x - y| * cτ) := by rw [← sq_abs]; ring
+      _ ≤ L * |x - y| * (|x - y| * m) := by gcongr
+  have hϑ1 : |ϑ| ≤ 1 / 10 := by
+    refine hϑ.trans ?_
+    rw [div_le_iff₀ hcτ]; linarith
+  -- drift coefficient
+  have hdrift : |2 * ϑ - F / m * (x - y)| ≤ 2 * (L3 / cτ) * (x - y) ^ 2 := by
+    have e2 : 2 * ϑ - F / m * (x - y) = 2 * ((Dd - m * (x - y) - F / 2 * (x - y) ^ 2) / ((x - y) * m)) := by
+      rw [e1]; field_simp
+    have h3 : |Dd - m * (x - y) - F / 2 * (x - y) ^ 2| ≤ L3 * |x - y| ^ 3 := by
+      have := htay
+      rw [hD]; convert this using 2
+    rw [e2, abs_mul, abs_two, abs_div, abs_mul, abs_of_pos hmpos]
+    have hd0 : 0 < |x - y| := abs_pos.2 hxy'
+    have h4 : |Dd - m * (x - y) - F / 2 * (x - y) ^ 2| / (|x - y| * m) ≤ L3 * |x - y| ^ 3 / (|x - y| * m) :=
+      div_le_div_of_nonneg_right h3 (by positivity)
+    have h5 : L3 * |x - y| ^ 3 / (|x - y| * m) ≤ L3 / cτ * (x - y) ^ 2 := by
+      rw [div_le_iff₀ (by positivity)]
+      have : L3 / cτ * (x - y) ^ 2 * (|x - y| * m) = L3 * |x - y| ^ 3 * (m / cτ) := by
+        rw [← sq_abs (x - y)]; field_simp
+      rw [this]
+      have : 1 ≤ m / cτ := by rw [le_div_iff₀ hcτ]; linarith
+      nlinarith [mul_nonneg hL30 (pow_nonneg hd0.le 3)]
+    linarith
+  have hnl := near_log_second (x := x) (y := y) (m := m) (ϑ := ϑ) (ε := ε) hmpos hxy hd he0 he8 hϑ1
+  have hεt : epsTilOf D P c k = ε * m := by rw [epsTil_eqOf D P hc k]; ring
+  have hA : epsTilOf D P c k ^ 2 / Dd ^ 2 = (ε * m) ^ 2 / ((x - y) * m * (1 + ϑ)) ^ 2 := by
+    rw [hεt, hDeq]
+  have hT : nearT (epsTilOf D P c k) Dd = nearT (ε * m) ((x - y) * m * (1 + ϑ)) := by rw [hεt, hDeq]
+  have hdelta := deltaDetune_eq_add hypos.le hxpos.le hxy he0.le he8
+  obtain ⟨hR0, hR1⟩ := hR hxs hys he0.le he8
+  have hT0 := nearT_nonneg (epsTilOf D P c k) Dd
+  have hX : XiDetOf D P c k x = (Real.log (1 + pairB y ε x) - Real.log (1 + epsTilOf D P c k ^ 2 / Dd ^ 2)) +
+      detuneRem y ε x := by
+    unfold XiDetOf
+    rw [← hDdef, hdelta]; ring
+  rw [hA] at hX
+  rw [hT] at hT0 ⊢
+  set T := nearT (ε * m) ((x - y) * m * (1 + ϑ)) with hTdef
+  have hϑsq : ϑ ^ 2 ≤ (L / cτ) ^ 2 * (x - y) ^ 2 := by
+    have : |ϑ| ≤ L / cτ * |x - y| := by rw [← mul_div_right_comm]; exact hϑ
+    calc ϑ ^ 2 = |ϑ| ^ 2 := (sq_abs ϑ).symm
+      _ ≤ (L / cτ * |x - y|) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) this 2
+      _ = _ := by rw [mul_pow, sq_abs]
+  have hE0 := hR0
+  have hmain : |XiDetOf D P c k x - F / m * (x - y) * T| ≤ detuneRem y ε x +
+      (|(Real.log (1 + pairB y ε x) - Real.log (1 + (ε * m) ^ 2 / ((x - y) * m * (1 + ϑ)) ^ 2)) - 2 * ϑ * T| +
+        |2 * ϑ - F / m * (x - y)| * T) := by
+    have e : XiDetOf D P c k x - F / m * (x - y) * T = detuneRem y ε x +
+        (((Real.log (1 + pairB y ε x) - Real.log (1 + (ε * m) ^ 2 / ((x - y) * m * (1 + ϑ)) ^ 2)) - 2 * ϑ * T) +
+          (2 * ϑ - F / m * (x - y)) * T) := by rw [hX]; ring
+    rw [e]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_of_nonneg hR0]
+    have := abs_add_le (((Real.log (1 + pairB y ε x) - Real.log (1 + (ε * m) ^ 2 / ((x - y) * m * (1 + ϑ)) ^ 2)) -
+      2 * ϑ * T)) ((2 * ϑ - F / m * (x - y)) * T)
+    rw [abs_mul, abs_of_nonneg hT0] at this
+    linarith
+  refine hmain.trans ?_
+  have h1 : detuneRem y ε x ≤ CR * ε ^ 2 * Real.exp (-π * |x - y|) := hR1
+  have h2 := mul_le_mul_of_nonneg_right hdrift hT0
+  have h3 : 40 * (ϑ ^ 2 + ε ^ 2 + (x - y) ^ 2) * T ≤
+      40 * ((L / cτ) ^ 2 * (x - y) ^ 2 + ε ^ 2 + (x - y) ^ 2) * T :=
+    mul_le_mul_of_nonneg_right (by linarith) hT0
+  have hnl' := hnl
+  have h4 : 40 * ((L / cτ) ^ 2 * (x - y) ^ 2 + ε ^ 2 + (x - y) ^ 2) * T + 2 * (L3 / cτ) * (x - y) ^ 2 * T ≤
+      (40 * (L / cτ) ^ 2 + 40 + 2 * (L3 / cτ)) * ((x - y) ^ 2 + ε ^ 2) * T := by
+    have hq : 0 ≤ ε ^ 2 * T := mul_nonneg (sq_nonneg ε) hT0
+    have hq2 : 0 ≤ (L3 / cτ) * ε ^ 2 * T := by positivity
+    have hq3 : 0 ≤ (L / cτ) ^ 2 * ε ^ 2 * T := by positivity
+    nlinarith only [hq, hq2, hq3]
+  linarith
+
+
+/-- **Second-order near pairs on the window, absolute constants (E7.8a)**: for `x ∈ [ξ_* - ρ, ξ_* + 1]`, a site
+`χ̃_k ∈ [ξ_*, ξ_* + 1]` with `|x - χ̃_k| ≤ d_1` and `0 < ε'_k ≤ 1/8`:
+`|XiDet_k(x) - (τ̂''/τ̂')(χ̃_k)(x - χ̃_k) T_k| ≤ C_R ε'² e^{-π|d|} + C_1 (d² + ε'²) T_k`, `T_k = ε̃²/(D̂² + ε̃²)`.
+Constants depend only on the cutoff parameters. -/
+theorem xiDet_drift_winOf (D : UpperDatum) (P : UpperParams) : ∃ ρ C1 CR d1 c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 < C1 ∧ 0 < CR ∧ 0 < d1 ∧
+    d1 ≤ 1 / 10 ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ {k : ℕ} {x : ℝ}, x ∈ Icc (xiStar - ρ) (xiStar + 1) →
+      chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) ∈ Icc xiStar (xiStar + 1) → x ≠ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) →
+      |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)| ≤ d1 → 0 < epsPrimeOf D P c k → epsPrimeOf D P c k ≤ 1 / 8 →
+      |XiDetOf D P c k x - deriv (deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c)) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) /
+          deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) *
+          (x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) * nearT (epsTilOf D P c k) (dHatOf D P c k x)| ≤
+        CR * epsPrimeOf D P c k ^ 2 * Real.exp (-π * |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)|) +
+        C1 * ((x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) ^ 2 + epsPrimeOf D P c k ^ 2) *
+          nearT (epsTilOf D P c k) (dHatOf D P c k x) := by
+  have hxs := xiStar_pos
+  obtain ⟨ρ0, M, c1, hρ0, hρξ, hM, hc1, hlip⟩ := tauHat_lipOf D.toOuterTipDatum P.toCutoffParams
+  obtain ⟨ρ2, M2, c2, hρ2, hρ2ξ, hM2, hc2, hlip2⟩ := tauHat_lip2Of D.toOuterTipDatum P.toCutoffParams
+  obtain ⟨CR, hCR, hdr⟩ := xiDet_driftOf D
+  set ρ := min (min ρ0 ρ2) (xiStar / 2) with hρ
+  have hρp : 0 < ρ := lt_min (lt_min hρ0 hρ2) (by positivity)
+  set d1 : ℝ := min (1 / 10) (1 / (40 * M)) with hd1
+  have hd1p : 0 < d1 := lt_min (by norm_num) (by positivity)
+  refine ⟨ρ, 40 * (M / (1 / 4)) ^ 2 + 40 + 2 * (M2 / (1 / 4)), CR, d1, max c1 c2, hρp,
+    lt_of_le_of_lt ((min_le_left _ _).trans (min_le_left _ _)) hρξ, by positivity, hCR, hd1p, min_le_left _ _,
+    le_max_of_le_left hc1, fun c hc k x hx hy hxy hd he0 he8 => ?_⟩
+  have hc1' : c1 ≤ c := (le_max_left _ _).trans hc
+  have hc2' : c2 ≤ c := (le_max_right _ _).trans hc
+  have hρ0' : ρ ≤ ρ0 := (min_le_left _ _).trans (min_le_left _ _)
+  have hρ2' : ρ ≤ ρ2 := (min_le_left _ _).trans (min_le_right _ _)
+  have hρh : ρ ≤ xiStar / 2 := min_le_right _ _
+  have hI : ∀ z ∈ Icc (xiStar - ρ) (xiStar + 1), z ∈ Icc (xiStar - ρ0) (xiStar + 2) ∧
+      z ∈ Icc (xiStar - ρ2) (xiStar + 1) := fun z hz =>
+    ⟨⟨by linarith [hz.1], by linarith [hz.2]⟩, ⟨by linarith [hz.1], hz.2⟩⟩
+  have hy' : chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) ∈ Icc (xiStar - ρ) (xiStar + 1) := ⟨by linarith [hy.1], hy.2⟩
+  have hdd : |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)| ≤ 1 / 10 := hd.trans (min_le_left _ _)
+  have hMd : M * |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)| ≤ 1 / 4 / 10 := by
+    have h1 : |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)| ≤ 1 / (40 * M) := hd.trans (min_le_right _ _)
+    rw [le_div_iff₀ (by positivity)] at h1
+    linarith
+  exact hdr P (by linarith) (a := xiStar - ρ) (b := xiStar + 1) (L := M) (L3 := M2) (cτ := 1 / 4) (by norm_num)
+    hM.le hM2.le
+    (fun t ht => (hlip c hc1' t (hI t ht).1).1)
+    (fun t ht => (hlip2 c hc2' t (hI t ht).2).1)
+    (fun t ht s hs => (hlip c hc1' t (hI t ht).1).2.2 s (hI s hs).1)
+    (fun t ht s hs => (hlip2 c hc2' t (hI t ht).2).2.2.2 s (hI s hs).2)
+    (fun t ht => (hlip c hc1' t (hI t ht).1).2.1) (hx) hy' (by linarith [hx.1]) hy.1 hxy hdd hMd he0 he8
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_driftOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xiDet_driftOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_drift_winOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xiDet_drift_winOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

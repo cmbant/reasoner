@@ -95,4 +95,53 @@ theorem xiDet_deriv_bound (P : UpperParams) (c : ℝ) (k : ℕ) {x T : ℝ} (hx 
 #guard_msgs (whitespace := lax) in
 #print axioms xiDet_deriv_bound
 
+/-! ### Over a datum (`FIVE-W` U9) -/
+
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
+
+/-- `∂_x XiDet_k` away from the site (`x ≥ 0`, `χ̃_k ≥ 0`, `x ≠ χ̃_k`, `D̂_k(x) ≠ 0`). -/
+lemma xiDet_hasDerivAtOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ) {x T : ℝ} (hx : 0 ≤ x)
+    (hχ : 0 ≤ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))
+    (hne : x ≠ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) (hε : |epsPrimeOf D P c k| ≤ 1 / 4)
+    (hT : HasDerivAt (tauHatOf D.toOuterTipDatum P.toCutoffParams c) T x) (h0 : dHatOf D P c k x ≠ 0) :
+    HasDerivAt (XiDetOf D P c k)
+      (π / 2 * (ddDetune (sin (π * epsPrimeOf D P c k / 2) ^ 2)
+          (π * (x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) / 2) +
+        ddDetune (sin (π * epsPrimeOf D P c k / 2) ^ 2)
+          (π * (x + chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) / 2)) -
+        -2 * epsTilOf D P c k ^ 2 * T / (dHatOf D P c k x * (dHatOf D P c k x ^ 2 + epsTilOf D P c k ^ 2))) x := by
+  have h1 := deltaDetune_hasDerivAt hx hχ hne hε
+  have hD : HasDerivAt (dHatOf D P c k) T x := by
+    unfold dHatOf; exact hT.sub_const _
+  have h2 := logDetune_hasDerivAt (epsTilOf D P c k) hD h0
+  exact h1.sub h2
+
+open FormalResearch.ModularBootstrap.Upper.Comb in
+
+/-- **(a1 + a2)** `|∂_x XiDet_k(x)| ≤ 12000 ε'² (|x-χ̃_k|⁻³ + e^{-π|x-χ̃_k|}) + 2 ε̃² |T|/|D̂_k(x)|³`. -/
+theorem xiDet_deriv_boundOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ) {x T : ℝ} (hx : 0 ≤ x)
+    (hχ : 0 ≤ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))
+    (hne : x ≠ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) (hε : |epsPrimeOf D P c k| ≤ 1 / 4)
+    (hT : HasDerivAt (tauHatOf D.toOuterTipDatum P.toCutoffParams c) T x) (h0 : dHatOf D P c k x ≠ 0) :
+    |deriv (XiDetOf D P c k) x| ≤ 12000 * epsPrimeOf D P c k ^ 2 * (1 / |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)| ^ 3 +
+        exp (-(π * |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)|))) +
+      2 * epsTilOf D P c k ^ 2 * |T| / |dHatOf D P c k x| ^ 3 := by
+  have hD : HasDerivAt (dHatOf D P c k) T x := by
+    unfold dHatOf; exact hT.sub_const _
+  have h1 := deltaDetune_hasDerivAt hx hχ hne hε
+  have h2 := logDetune_hasDerivAt (epsTilOf D P c k) hD h0
+  have hX : XiDetOf D P c k = fun t => deltaDetune (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) (epsPrimeOf D P c k) t -
+      Real.log (1 + epsTilOf D P c k ^ 2 / dHatOf D P c k t ^ 2) := rfl
+  have hder : deriv (XiDetOf D P c k) x = deriv (deltaDetune (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) (epsPrimeOf D P c k)) x -
+      deriv (fun t => Real.log (1 + epsTilOf D P c k ^ 2 / dHatOf D P c k t ^ 2)) x := by
+    rw [hX]; exact (h1.sub h2).deriv.trans (by rw [h1.deriv, h2.deriv])
+  rw [hder]
+  refine (abs_sub _ _).trans (add_le_add (deltaDetune_deriv_bound_gen hx hχ hne hε) ?_)
+  exact logDetune_deriv_bound (epsTilOf D P c k) hD h0
+
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.xiDet_deriv_boundOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms xiDet_deriv_boundOf
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
