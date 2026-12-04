@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Sigma
 public import FormalResearch.ModularBootstrap.FiveTerm.VirasoroDatum
+public import FormalResearch.ModularBootstrap.FiveTerm.OuterTipDatum
 
 /-!
 # FIVE-U package E1, the first site `χ'_1(d)` (Lemma C11 (1), `cts:upper-design` (1))
@@ -77,23 +78,32 @@ lemma first_crossing {f : ℝ → ℝ} {s xm : ℝ} (hxm : xiStar < xm) (hcont :
 
 /-! ### 2. Bounds on the tip chart -/
 
-lemma c1Delta_abs_le : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 → |c1Delta δ| ≤ C := by
-  refine ⟨|g1Out| + 1, by positivity, fun δ hδ0 hδ1 => ?_⟩
-  unfold c1Delta
-  rw [slope0_fDelta gout_outerDatum_g1Out hδ0 hδ1, Complex.ofReal_re]
-  have : |-g1Out - δ / 2| ≤ |g1Out| + δ / 2 := by
-    calc |-g1Out - δ / 2| ≤ |-g1Out| + |δ / 2| := abs_sub _ _
-      _ = |g1Out| + δ / 2 := by rw [abs_neg, abs_of_pos (show (0 : ℝ) < δ / 2 by linarith)]
+/-- `|c₁(δ)| ≤ |g₁| + 1` for `0 < δ < 1`, over any `D : OuterTipDatum` (no sign of `c₁` or `g₁` is used). -/
+lemma c1DeltaOf_abs_le (D : OuterTipDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
+    |D.c1Delta δ| ≤ |D.g1| + 1 := by
+  rw [D.c1Delta_eq hδ0 hδ1]
+  have : |-D.g1 - δ / 2| ≤ |D.g1| + δ / 2 := by
+    calc |-D.g1 - δ / 2| ≤ |-D.g1| + |δ / 2| := abs_sub _ _
+      _ = |D.g1| + δ / 2 := by rw [abs_neg, abs_of_pos (show (0 : ℝ) < δ / 2 by linarith)]
   linarith
+
+lemma c1Delta_abs_le : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 → |c1Delta δ| ≤ C :=
+  ⟨|virasoroOuterTipDatum.g1| + 1, by positivity, fun _ hδ0 hδ1 =>
+    c1DeltaOf_abs_le virasoroOuterTipDatum hδ0 hδ1⟩
 
 lemma psiDelta_zero (δ : ℝ) : psiDelta δ 0 = 3 * c1Delta δ / (8 * √2) := by
   unfold psiDelta
   simp
 
-/-- `|δφ_δ(x)/(3π k_tip √τ(x))| ≤ C_Ψ` for all `x > ξ_*` (`Ψ_δ` bounded). -/
-lemma psi_bound : ∃ CΨ : ℝ, 0 < CΨ ∧ ∀ δ x : ℝ, 0 ≤ δ → δ ≤ 1 → xiStar < x →
-    |dphi δ x / (3 * π * kTip * √(langerTau x))| ≤ CΨ := by
-  obtain ⟨C1, hC1, hs⟩ := dphi_abs_le_sqrt
+lemma psiDeltaOf_at_zero (D : OuterTipDatum) (δ : ℝ) :
+    UpperE0.psiDeltaOf D δ 0 = 3 * D.c1Delta δ / (8 * √2) := by
+  unfold UpperE0.psiDeltaOf
+  simp
+
+/-- `|δφ_δ(x)/(3π k_tip √τ(x))| ≤ C_Ψ` for all `x > ξ_*` (`Ψ_δ` bounded), over `D : OuterStripDatum`. -/
+lemma psiOf_bound (D : OuterStripDatum) : ∃ CΨ : ℝ, 0 < CΨ ∧ ∀ δ x : ℝ, 0 ≤ δ → δ ≤ 1 → xiStar < x →
+    |D.dphi δ x / (3 * π * kTip * √(langerTau x))| ≤ CΨ := by
+  obtain ⟨C1, hC1, hs⟩ := dphiOf_abs_le_sqrt D
   have hk := kTip_pos
   have hpi := Real.pi_pos
   refine ⟨C1 / (2 * π * kTip), by positivity, fun δ x hδ0 hδ1 hx => ?_⟩
@@ -114,29 +124,46 @@ lemma psi_bound : ∃ CΨ : ℝ, 0 < CΨ ∧ ∀ δ x : ℝ, 0 ≤ δ → δ ≤
     field_simp
   rw [e]; linarith
 
+lemma tauHatOf_sub_tau_le (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) {CΨ : ℝ}
+    (hΨ : ∀ δ x : ℝ, 0 ≤ δ → δ ≤ 1 → xiStar < x → |D.dphi δ x / (3 * π * kTip * √(langerTau x))| ≤ CΨ)
+    (hδ0 : 0 ≤ delta P c) (hδ1 : delta P c ≤ 1) {x : ℝ} (hx : xiStar < x) :
+    |tauHatOf D P c x - langerTau x| ≤ CΨ / c := by
+  rw [tauHatOf_eq D P c hx, add_sub_cancel_left, abs_mul, abs_of_pos (inv_pos.mpr hc)]
+  have := hΨ (delta P c) x hδ0 hδ1 hx
+  calc c⁻¹ * |D.dphi (delta P c) x / (3 * π * kTip * √(langerTau x))| ≤ c⁻¹ * CΨ :=
+        mul_le_mul_of_nonneg_left this (inv_nonneg.mpr hc.le)
+    _ = CΨ / c := by ring
+
+lemma psi_bound : ∃ CΨ : ℝ, 0 < CΨ ∧ ∀ δ x : ℝ, 0 ≤ δ → δ ≤ 1 → xiStar < x →
+    |dphi δ x / (3 * π * kTip * √(langerTau x))| ≤ CΨ :=
+  psiOf_bound virasoroOuterStripDatum
+
 lemma tauHat_sub_tau_le (P : CutoffParams) {c : ℝ} (hc : 0 < c) {CΨ : ℝ}
     (hΨ : ∀ δ x : ℝ, 0 ≤ δ → δ ≤ 1 → xiStar < x → |dphi δ x / (3 * π * kTip * √(langerTau x))| ≤ CΨ)
     (hδ0 : 0 ≤ delta P c) (hδ1 : delta P c ≤ 1) {x : ℝ} (hx : xiStar < x) :
     |tauHat P c x - langerTau x| ≤ CΨ / c := by
-  rw [tauHat_eq P c hx, add_sub_cancel_left, abs_mul, abs_of_pos (inv_pos.mpr hc)]
-  have := hΨ (delta P c) x hδ0 hδ1 hx
-  calc c⁻¹ * |dphi (delta P c) x / (3 * π * kTip * √(langerTau x))| ≤ c⁻¹ * CΨ :=
-        mul_le_mul_of_nonneg_left this (inv_nonneg.mpr hc.le)
-    _ = CΨ / c := by ring
+  rw [← tauHatOf_virasoro P c hx.le]
+  exact tauHatOf_sub_tau_le virasoroOuterTipDatum P hc hΨ hδ0 hδ1 hx
 
-lemma continuousOn_tauHat (P : CutoffParams) (c : ℝ) : ContinuousOn (tauHat P c) (Ioi xiStar) := by
+lemma continuousOn_tauHatOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) :
+    ContinuousOn (tauHatOf D P c) (Ioi xiStar) := by
   have h1 : ContinuousOn langerTau (Ioi xiStar) :=
     (contDiffOn_langerTau 0).continuousOn.mono (fun y hy => lt_trans xiStar_pos hy)
-  have h2 : ContinuousOn (dphi (delta P c)) (Ioi xiStar) := (continuousOn_dphi _).mono Ioi_subset_Ici_self
+  have h2 : ContinuousOn (D.dphi (delta P c)) (Ioi xiStar) :=
+    (continuousOn_dphiOf D.toOuterStripDatum _).mono Ioi_subset_Ici_self
   have h3 : ContinuousOn (fun x => √(langerTau x)) (Ioi xiStar) := h1.sqrt
   have hk := kTip_pos
-  have heq : EqOn (tauHat P c) (fun x => langerTau x + c⁻¹ * (dphi (delta P c) x /
-      (3 * π * kTip * √(langerTau x)))) (Ioi xiStar) := fun x hx => tauHat_eq P c hx
+  have heq : EqOn (tauHatOf D P c) (fun x => langerTau x + c⁻¹ * (D.dphi (delta P c) x /
+      (3 * π * kTip * √(langerTau x)))) (Ioi xiStar) := fun x hx => tauHatOf_eq D P c hx
   refine ContinuousOn.congr ?_ heq
   refine h1.add (continuousOn_const.mul (h2.div (continuousOn_const.mul h3) fun x hx => ?_))
   have := Real.sqrt_pos.mpr (langerTau_pos_of_gt hx)
   have := Real.pi_pos
   positivity
+
+lemma continuousOn_tauHat (P : CutoffParams) (c : ℝ) : ContinuousOn (tauHat P c) (Ioi xiStar) :=
+  (continuousOn_tauHatOf virasoroOuterTipDatum P c).congr fun _ hx =>
+    (tauHatOf_virasoro P c (le_of_lt hx)).symm
 
 /-- `c λ` is large for large `c`: `(c λ)³ = c/k_tip²`. -/
 lemma lam_mul_large (M : ℝ) : ∃ c0 : ℝ, 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → M ≤ c * lam c := by
@@ -190,12 +217,13 @@ lemma langerTau_le_lin {x : ℝ} (hx : xiStar ≤ x) (hr : x - xiStar ≤ 1) :
 
 /-- **First crossing of `τ̂`**: for `c` large and every level `s ∈ [3λ/4, 1/2]`, `x_0 = τ̂^{-1}(s) = tauHatInv s`
 satisfies `ξ_* + λ/(4(1 + C_1)) < x_0 ≤ ξ_* + 1` and `τ̂(x_0) = s` (`C_1 = c1K0`).  Class: proved. -/
-theorem tauHatInv_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ s : ℝ,
+theorem tauHatInvOf_spec (D : OuterTipDatum) (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ s : ℝ,
     3 / 4 * lam c ≤ s → s ≤ 1 / 2 →
-    xiStar + lam c / (4 * (1 + c1K0)) < tauHatInv P c s ∧ tauHatInv P c s ≤ xiStar + 1 ∧
-      tauHat P c (tauHatInv P c s) = s := by
-  obtain ⟨CΨ, hCΨ, hΨ⟩ := psi_bound
-  obtain ⟨Cc, hCc, hc1D⟩ := c1Delta_abs_le
+    xiStar + lam c / (4 * (1 + c1K0)) < tauHatInvOf D P c s ∧ tauHatInvOf D P c s ≤ xiStar + 1 ∧
+      tauHatOf D P c (tauHatInvOf D P c s) = s := by
+  obtain ⟨CΨ, hCΨ, hΨ⟩ := psiOf_bound D.toOuterStripDatum
+  obtain ⟨Cc, hCc, hc1D⟩ : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ < 1 → |D.c1Delta δ| ≤ C :=
+    ⟨|D.g1| + 1, by positivity, fun _ hδ0 hδ1 => c1DeltaOf_abs_le D hδ0 hδ1⟩
   have hk := kTip_pos
   have hC := c1K0_pos
   obtain ⟨c0, hc0', hc0⟩ := lam_mul_large (4 * (max CΨ Cc))
@@ -236,20 +264,20 @@ theorem tauHatInv_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : �
   have hxm0 : xiStar < xm := by
     have : 0 < lam c / (4 * (1 + c1K0)) := by positivity
     rw [hxm]; linarith
-  have hlow : ∀ x : ℝ, xiStar ≤ x → x ≤ xm → tauHat P c x < s := by
+  have hlow : ∀ x : ℝ, xiStar ≤ x → x ≤ xm → tauHatOf D P c x < s := by
     intro x hx hxx
     rcases hx.eq_or_lt with rfl | hx
-    · unfold tauHat
-      rw [langerTau_xiStar, psiDelta_zero, zero_add]
+    · unfold tauHatOf
+      rw [langerTau_xiStar, psiDeltaOf_at_zero, zero_add]
       have h1 := hc1D (delta P c) hδ0 (by linarith)
       have h8 : (3 : ℝ) ≤ 8 * √2 := by
         have := Real.one_le_sqrt.mpr (by norm_num : (1 : ℝ) ≤ 2); linarith
-      have h2 : 3 * c1Delta (delta P c) / (8 * √2) ≤ Cc := by
+      have h2 : 3 * D.c1Delta (delta P c) / (8 * √2) ≤ Cc := by
         rw [div_le_iff₀ (by positivity)]
         have := mul_le_mul_of_nonneg_left h8 hCc.le
-        have := le_abs_self (c1Delta (delta P c))
+        have := le_abs_self (D.c1Delta (delta P c))
         nlinarith
-      calc c⁻¹ * (3 * c1Delta (delta P c) / (8 * √2)) ≤ c⁻¹ * Cc :=
+      calc c⁻¹ * (3 * D.c1Delta (delta P c) / (8 * √2)) ≤ c⁻¹ * Cc :=
             mul_le_mul_of_nonneg_left h2 (inv_nonneg.mpr hc0p.le)
         _ = Cc / c := by ring
         _ ≤ lam c / 4 := hCc'
@@ -265,30 +293,30 @@ theorem tauHatInv_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : �
         calc langerTau x ≤ (1 + c1K0) * (x - xiStar) := hτ
           _ ≤ (1 + c1K0) * (lam c / (4 * (1 + c1K0))) := mul_le_mul_of_nonneg_left hrxm (by positivity)
           _ = lam c / 4 := by field_simp
-      have hd' := tauHat_sub_tau_le P hc0p hΨ hδ0.le (by linarith) hx
+      have hd' := tauHatOf_sub_tau_le D P hc0p hΨ hδ0.le (by linarith) hx
       have := (abs_le.mp hd').2
       linarith
-  have hcont : ContinuousOn (tauHat P c) (Ici xm) :=
-    (continuousOn_tauHat P c).mono (fun y hy => lt_of_lt_of_le hxm0 hy)
-  have hone : s ≤ tauHat P c (xiStar + 1) := by
+  have hcont : ContinuousOn (tauHatOf D P c) (Ici xm) :=
+    (continuousOn_tauHatOf D P c).mono (fun y hy => lt_of_lt_of_le hxm0 hy)
+  have hone : s ≤ tauHatOf D P c (xiStar + 1) := by
     have hx : xiStar < xiStar + 1 := by linarith
-    have hd' := tauHat_sub_tau_le P hc0p hΨ hδ0.le (by linarith) hx
+    have hd' := tauHatOf_sub_tau_le D P hc0p hΨ hδ0.le (by linarith) hx
     have h1 := (abs_le.mp hd').1
     have h2 := langerTau_ge_lin hx.le
     have e : xiStar + 1 - xiStar = 1 := by ring
     rw [e] at h2
     linarith
-  have hne : ∃ x : ℝ, xiStar ≤ x ∧ s ≤ tauHat P c x := ⟨xiStar + 1, by linarith [xiStar_pos], hone⟩
+  have hne : ∃ x : ℝ, xiStar ≤ x ∧ s ≤ tauHatOf D P c x := ⟨xiStar + 1, by linarith [xiStar_pos], hone⟩
   obtain ⟨h1, h2, -⟩ := first_crossing hxm0 hcont hlow hne
-  have hchi : tauHatInv P c s = sInf {x : ℝ | xiStar ≤ x ∧ s ≤ tauHat P c x} := rfl
+  have hchi : tauHatInvOf D P c s = sInf {x : ℝ | xiStar ≤ x ∧ s ≤ tauHatOf D P c x} := rfl
   rw [hchi]
   refine ⟨h1, ?_, h2⟩
   exact csInf_le ⟨xiStar, fun x hx => hx.1⟩ ⟨by linarith [xiStar_pos], hone⟩
 
 /-- **First site** (`E1`: `ξ_* < χ'_1`, `τ̂(χ'_1) = λ(|a_1| + d)/κ_comb`), for `|d| ≤ 1/100` and `c` large. -/
-theorem chi1_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
-    xiStar < chi1 P c d ∧ tauHat P c (chi1 P c d) = lam c * (|airyZero 1| + d) / kappaComb := by
-  obtain ⟨c1, hc1, h⟩ := tauHatInv_spec P
+theorem chi1Of_spec (D : OuterTipDatum) (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+    xiStar < chi1Of D P c d ∧ tauHatOf D P c (chi1Of D P c d) = lam c * (|airyZero 1| + d) / kappaComb := by
+  obtain ⟨c1, hc1, h⟩ := tauHatInvOf_spec D P
   have hk := kTip_pos
   refine ⟨max c1 (3 / kTip + 1), le_trans hc1 (le_max_left _ _), fun c hc d hd => ?_⟩
   have hcc1 : c1 ≤ c := (le_max_left _ _).trans hc
@@ -323,8 +351,44 @@ theorem chi1_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c
   obtain ⟨h1, -, h3⟩ := h c hcc1 _ hs1 hs2
   refine ⟨?_, h3⟩
   have hpos : 0 < lam c / (4 * (1 + c1K0)) := by have := c1K0_pos; positivity
-  have : tauHatInv P c (lam c * (|airyZero 1| + d) / kappaComb) = chi1 P c d := rfl
+  have : tauHatInvOf D P c (lam c * (|airyZero 1| + d) / kappaComb) = chi1Of D P c d := rfl
   rw [← this]; linarith
+
+/-- **First crossing of `τ̂`**, Virasoro instance of `tauHatInvOf_spec`. -/
+theorem tauHatInv_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ s : ℝ,
+    3 / 4 * lam c ≤ s → s ≤ 1 / 2 →
+    xiStar + lam c / (4 * (1 + c1K0)) < tauHatInv P c s ∧ tauHatInv P c s ≤ xiStar + 1 ∧
+      tauHat P c (tauHatInv P c s) = s := by
+  obtain ⟨c1, hc1, h⟩ := tauHatInvOf_spec virasoroOuterTipDatum P
+  refine ⟨c1, hc1, fun c hc s h1 h2 => ?_⟩
+  obtain ⟨a, b, e⟩ := h c hc s h1 h2
+  rw [tauHatInvOf_virasoro] at a b e
+  have hpos : 0 < lam c / (4 * (1 + c1K0)) := by
+    have hC := c1K0_pos
+    have hk := kTip_pos
+    have hc0 : 0 < c := by linarith
+    have hl : 0 < lam c := by unfold lam lambdaComb; positivity
+    exact div_pos hl (by positivity)
+  refine ⟨a, b, ?_⟩
+  rw [← tauHatOf_virasoro P c (by linarith [xiStar_pos])]
+  exact e
+
+/-- **First site**, Virasoro instance of `chi1Of_spec`. -/
+theorem chi1_spec (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
+    xiStar < chi1 P c d ∧ tauHat P c (chi1 P c d) = lam c * (|airyZero 1| + d) / kappaComb := by
+  obtain ⟨c1, hc1, h⟩ := chi1Of_spec virasoroOuterTipDatum P
+  refine ⟨c1, hc1, fun c hc d hd => ?_⟩
+  obtain ⟨a, e⟩ := h c hc d hd
+  rw [chi1Of_virasoro] at a e
+  exact ⟨a, by rwa [← tauHatOf_virasoro P c a.le]⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.chi1Of_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms chi1Of_spec
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tauHatInvOf_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tauHatInvOf_spec
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.chi1_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

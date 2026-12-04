@@ -64,15 +64,15 @@ lemma lam_le_of_large {ε : ℝ} (hε : 0 < ε) : ∃ c0 : ℝ, 1 ≤ c0 ∧ ∀
     nlinarith
   exact (pow_le_pow_iff_left₀ hlam0.le hε.le (by norm_num)).mp h
 
-/-- `χ^sh_a - ξ_* ≤ (5/2) λ Φ_a` (`a ≥ 1`, `c` large). -/
-lemma radius_le (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a →
-    chiSh P c a - xiStar ≤ 5 / 2 * lam c * airySitePhi a := by
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
+/-- `χ^sh_a - ξ_* ≤ (5/2) λ Φ_a` (`a ≥ 1`, `c` large), over `D : OuterStripDatum`. -/
+lemma radiusOf_le (D : OuterStripDatum) (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a →
+    chiShOf D P c a - xiStar ≤ 5 / 2 * lam c * airySitePhi a := by
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_boundsOf D P
   have hk := kTip_pos
   refine ⟨c1q, hc1q, fun c hc a ha => ?_⟩
   have hc0 : 0 < c := by linarith
   obtain ⟨hlt, hM, hNlo, hNhi⟩ := hq c hc a ha
-  set x := chiSh P c a with hx
+  set x := chiShOf D P c a with hx
   set A : ℝ := a - 1 / 4 with hA
   have hA0 : 3 / 4 ≤ A := by rw [hA]; linarith
   set Φ := airySitePhi a with hΦ
@@ -101,17 +101,21 @@ lemma radius_le (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 
   have e : 5 / 2 * lam c * Φ = 5 / 4 * (2 * lam c * Φ) := by ring
   rw [e]; linarith only [hτr, hτle]
 
+lemma radius_le (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a →
+    chiSh P c a - xiStar ≤ 5 / 2 * lam c * airySitePhi a :=
+  radiusOf_le virasoroOuterStripDatum P
+
 /-- **Taper bound, `j = 0`** (`E1`, `|χ̃_a - χ^sh_a| ≤ Cλ(a^{-4/3} + c^{-2/3}a^{-2/3})` on `1 ≤ a ≤ 2N_split`), for
-`ν_0 ≤ k_tip/10` and `c` large.  Class: proved. -/
-theorem taper_zeroth (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
+`ν_0 ≤ k_tip/10` and `c` large, over `D : OuterTipDatum`.  Class: proved. -/
+theorem taperOf_zeroth (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P c : ℝ) →
-      |chiTilde P c a - chiSh P c a| ≤
+      |chiTildeOf D P c a - chiShOf D.toOuterStripDatum P c a| ≤
         C * lam c * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ)) := by
-  obtain ⟨Cs, hCs, c1s, hc1s, hs⟩ := sigmaHat_site_error P
-  obtain ⟨Kw, c1w, hKw, hc1w, hlip⟩ := tauHat_lip_below P
-  obtain ⟨c1t, hc1t, htinv⟩ := tauHatInv_spec P
-  obtain ⟨c1r, hc1r, hrad⟩ := radius_le P
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
+  obtain ⟨Cs, hCs, c1s, hc1s, hs⟩ := sigmaHatOf_site_error D P
+  obtain ⟨Kw, c1w, hKw, hc1w, hlip⟩ := tauHatOf_lip_below D P
+  obtain ⟨c1t, hc1t, htinv⟩ := tauHatInvOf_spec D P
+  obtain ⟨c1r, hc1r, hrad⟩ := radiusOf_le D.toOuterStripDatum P
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_boundsOf D.toOuterStripDatum P
   obtain ⟨c2, hc2, hrc⟩ := rc_large Kw
   have hk := kTip_pos
   have hC1 := c1K0_pos
@@ -135,7 +139,7 @@ theorem taper_zeroth (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C : �
   have hcL' : 4 * (1 + c1K0) * Kw ≤ c * lam c := hL c hc_L
   -- the data at `a`
   obtain ⟨hlt, hMc, hNlo, hNhi⟩ := hq c hc_q a ha
-  set y := chiSh P c a with hy
+  set y := chiShOf D.toOuterStripDatum P c a with hy
   set A : ℝ := a - 1 / 4 with hA
   have hA0 : 3 / 4 ≤ A := by rw [hA]; linarith
   set Φ := airySitePhi a with hΦ
@@ -171,20 +175,20 @@ theorem taper_zeroth (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C : �
   obtain ⟨hAi, -⟩ := airySite_close ha
   have hsA34 := airySite_ge ha
   set sA := airySite a with hsA
-  set σ := sigmaHat P c y with hσ
-  have hŝ : tauHat P c y = lam c * σ := by
-    rw [hσ]; unfold sigmaHat; field_simp
+  set σ := sigmaHatOf D P c y with hσ
+  have hŝ : tauHatOf D P c y = lam c * σ := by
+    rw [hσ]; unfold sigmaHatOf; field_simp
   obtain ⟨hθ0, hθ1⟩ := thetaCut_mem (a / (Nsplit P c : ℝ))
   set θ := thetaCut (a / (Nsplit P c : ℝ)) with hθ
-  set s' := θ * (lam c * sA) + (1 - θ) * tauHat P c y with hs'
-  have hct : chiTilde P c a = tauHatInv P c s' := by
-    unfold chiTilde; rw [if_pos haN]
+  set s' := θ * (lam c * sA) + (1 - θ) * tauHatOf D P c y with hs'
+  have hct : chiTildeOf D P c a = tauHatInvOf D P c s' := by
+    unfold chiTildeOf; rw [if_pos haN]
   have hΦσ : Φ ≤ σ := by linarith
   have hlow : 3 / 4 * lam c ≤ s' := by
     have h1 : 3 / 4 * lam c ≤ lam c * sA := by
       have := mul_le_mul_of_nonneg_left hsA34 hlam0.le
       linarith only [this]
-    have h2 : 3 / 4 * lam c ≤ tauHat P c y := by
+    have h2 : 3 / 4 * lam c ≤ tauHatOf D P c y := by
       rw [hŝ]
       have := mul_le_mul_of_nonneg_left (hΦ34.trans hΦσ) hlam0.le
       linarith only [this]
@@ -209,7 +213,7 @@ theorem taper_zeroth (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C : �
     have h1 : lam c * sA ≤ 1 / 2 := by
       have := mul_le_mul_of_nonneg_left hsA_le hlam0.le
       linarith only [this, hlamΦ, hlamM]
-    have h2 : tauHat P c y ≤ 1 / 2 := by
+    have h2 : tauHatOf D P c y ≤ 1 / 2 := by
       rw [hŝ]
       have := mul_le_mul_of_nonneg_left hσ_le hlam0.le
       linarith only [this, hlamΦ, hlamM]
@@ -217,24 +221,24 @@ theorem taper_zeroth (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C : �
     linarith only [mul_le_mul_of_nonneg_left h1 hθ0, mul_le_mul_of_nonneg_left h2 (sub_nonneg.mpr hθ1)]
   obtain ⟨hx0lo, hx0hi, hx0⟩ := htinv c hc_t s' hlow hup
   rw [hct]
-  set x0 := tauHatInv P c s' with hx0def
+  set x0 := tauHatInvOf D P c s' with hx0def
   have hKw : Kw / c ≤ lam c / (4 * (1 + c1K0)) := by
     rw [div_le_div_iff₀ hc0 (by positivity)]; linarith only [hcL']
   have hx0w : xiStar + Kw / c ≤ x0 := by linarith
-  have hlip' : |x0 - y| ≤ 2 * |s' - tauHat P c y| := by
+  have hlip' : |x0 - y| ≤ 2 * |s' - tauHatOf D P c y| := by
     rcases le_total y x0 with hle | hle
     · have h1 := hlip c hc_w y x0 (by linarith only [hKc]) hle hx0hi
       rw [hx0] at h1
       rw [abs_of_nonneg (by linarith only [hle] : 0 ≤ x0 - y)]
-      have h2 : s' - tauHat P c y ≤ |s' - tauHat P c y| := le_abs_self _
+      have h2 : s' - tauHatOf D P c y ≤ |s' - tauHatOf D P c y| := le_abs_self _
       linarith only [h1, h2]
     · have h1 := hlip c hc_w x0 y hx0w hle (by linarith only [hr1])
       rw [hx0] at h1
       rw [abs_of_nonpos (by linarith only [hle] : x0 - y ≤ 0)]
-      have h2 : -(s' - tauHat P c y) ≤ |s' - tauHat P c y| := neg_le_abs _
+      have h2 : -(s' - tauHatOf D P c y) ≤ |s' - tauHatOf D P c y| := neg_le_abs _
       linarith only [h1, h2]
-  have hdiff : |s' - tauHat P c y| ≤ lam c * M * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ)) := by
-    have e : s' - tauHat P c y = θ * (lam c * (sA - σ)) := by
+  have hdiff : |s' - tauHatOf D P c y| ≤ lam c * M * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ)) := by
+    have e : s' - tauHatOf D P c y = θ * (lam c * (sA - σ)) := by
       rw [hs', hŝ]; ring
     rw [e, abs_mul, abs_of_nonneg hθ0, abs_mul, abs_of_pos hlam0]
     have h1 : |sA - σ| ≤ |sA - Φ| + |σ - Φ| := by
@@ -258,9 +262,24 @@ theorem taper_zeroth (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C : �
       _ ≤ lam c * (M * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ))) :=
           mul_le_mul_of_nonneg_left (h1.trans h2) hlam0.le
       _ = _ := by ring
-  calc |x0 - y| ≤ 2 * |s' - tauHat P c y| := hlip'
+  calc |x0 - y| ≤ 2 * |s' - tauHatOf D P c y| := hlip'
     _ ≤ 2 * (lam c * M * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ))) := by linarith only [hdiff]
     _ = _ := by ring
+
+/-- **Taper bound, `j = 0`**, Virasoro instance of `taperOf_zeroth`. -/
+theorem taper_zeroth (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P c : ℝ) →
+      |chiTilde P c a - chiSh P c a| ≤
+        C * lam c * (a ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ)) := by
+  obtain ⟨C, hC, c1, hc1, h⟩ := taperOf_zeroth virasoroOuterTipDatum P hν
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
+  refine ⟨C, hC, max c1 c1q, hc1.trans (le_max_left _ _), fun c hc a ha haN => ?_⟩
+  rw [← chiTildeOf_virasoro P c a (hq c ((le_max_right _ _).trans hc) a ha).1.le]
+  exact h c ((le_max_left _ _).trans hc) a ha haN
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.taperOf_zeroth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms taperOf_zeroth
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.taper_zeroth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

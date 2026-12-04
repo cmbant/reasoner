@@ -54,12 +54,12 @@ lemma sum_rpow_neg_two_thirds_le (n : ℕ) :
     push_cast
     linarith only [ih, this]
 
-/-- `τ̂^{-1}` is `2`-Lipschitz on the levels `[3λ/4, 1/2]`. -/
-theorem tauHatInv_lip (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ s s' : ℝ,
+/-- `τ̂^{-1}` is `2`-Lipschitz on the levels `[3λ/4, 1/2]`, over `D : OuterTipDatum`. -/
+theorem tauHatInvOf_lip (D : OuterTipDatum) (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ s s' : ℝ,
     3 / 4 * lam c ≤ s → s ≤ 1 / 2 → 3 / 4 * lam c ≤ s' → s' ≤ 1 / 2 →
-    |tauHatInv P c s - tauHatInv P c s'| ≤ 2 * |s - s'| := by
-  obtain ⟨c1t, hc1t, htinv⟩ := tauHatInv_spec P
-  obtain ⟨Kw, c1w, hKw, hc1w, hlip⟩ := tauHat_lip_below P
+    |tauHatInvOf D P c s - tauHatInvOf D P c s'| ≤ 2 * |s - s'| := by
+  obtain ⟨c1t, hc1t, htinv⟩ := tauHatInvOf_spec D P
+  obtain ⟨Kw, c1w, hKw, hc1w, hlip⟩ := tauHatOf_lip_below D P
   have hC1 := c1K0_pos
   obtain ⟨cL, hcL, hL⟩ := lam_mul_large (4 * (1 + c1K0) * Kw)
   refine ⟨max (max c1t c1w) cL, le_trans hc1t (le_trans (le_max_left _ _) (le_max_left _ _)), fun c hc s s' h1 h2 h3 h4 => ?_⟩
@@ -72,18 +72,27 @@ theorem tauHatInv_lip (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : �
   have hKc : Kw / c ≤ lam c / (4 * (1 + c1K0)) := by
     rw [div_le_div_iff₀ hc0 (by positivity)]; linarith only [hL c hcL']
   have key : ∀ (u v : ℝ), xiStar + Kw / c ≤ u → u ≤ v → v ≤ xiStar + 1 →
-      |u - v| ≤ 2 * |tauHat P c u - tauHat P c v| := by
+      |u - v| ≤ 2 * |tauHatOf D P c u - tauHatOf D P c v| := by
     intro u v hu huv hv
     have := hlip c hcw u v hu huv hv
     rw [abs_of_nonpos (by linarith : u - v ≤ 0), abs_of_nonpos (by
-      have := hlip c hcw u v hu huv hv; linarith : tauHat P c u - tauHat P c v ≤ 0)]
+      have := hlip c hcw u v hu huv hv; linarith : tauHatOf D P c u - tauHatOf D P c v ≤ 0)]
     linarith
-  rcases le_total (tauHatInv P c s) (tauHatInv P c s') with h | h
+  rcases le_total (tauHatInvOf D P c s) (tauHatInvOf D P c s') with h | h
   · have := key _ _ (by linarith) h b2
     rwa [a3, b3] at this
   · have := key _ _ (by linarith) h a2
     rw [abs_sub_comm, abs_sub_comm s]
     rwa [a3, b3] at this
+
+/-- `τ̂^{-1}` is `2`-Lipschitz on the levels `[3λ/4, 1/2]` (Virasoro instance of `tauHatInvOf_lip`). -/
+theorem tauHatInv_lip (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ s s' : ℝ,
+    3 / 4 * lam c ≤ s → s ≤ 1 / 2 → 3 / 4 * lam c ≤ s' → s' ≤ 1 / 2 →
+    |tauHatInv P c s - tauHatInv P c s'| ≤ 2 * |s - s'| := by
+  obtain ⟨c1, hc1, h⟩ := tauHatInvOf_lip virasoroOuterTipDatum P
+  refine ⟨c1, hc1, fun c hc s s' h1 h2 h3 h4 => ?_⟩
+  have := h c hc s s' h1 h2 h3 h4
+  rwa [tauHatInvOf_virasoro, tauHatInvOf_virasoro] at this
 
 lemma thetaCut_one_of_le {t : ℝ} (ht : t ≤ 1) : thetaCut t = 1 := by
   unfold thetaCut
@@ -240,6 +249,10 @@ theorem chi_sum (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C : ℝ, 0 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.chi_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms chi_sum
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tauHatInvOf_lip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tauHatInvOf_lip
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tauHatInv_lip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

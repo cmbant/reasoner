@@ -1,6 +1,8 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Quantile
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Hol
+public import FormalResearch.ModularBootstrap.FiveTerm.OuterTipDatum
 public import FormalResearch.Special.AirySiteMain
 
 /-!
@@ -22,15 +24,96 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 open OuterStrip UpperDesign FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.Special
 
-lemma tauHat_eq (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar < x) :
-    tauHat P c x = langerTau x + c⁻¹ * (dphi (delta P c) x / (3 * π * kTip * √(langerTau x))) := by
-  unfold tauHat psiDelta
+/-! ### 0. The tip-chart objects over an `OuterTipDatum` -/
+
+/-- `τ̂(x) = τ(x) + c'^{-1} Ψ_δ^{(D)}(τ(x))` over `D : OuterTipDatum`. -/
+noncomputable def tauHatOf (D : OuterTipDatum) (P : CutoffParams) (c x : ℝ) : ℝ :=
+  langerTau x + c⁻¹ * UpperE0.psiDeltaOf D (delta P c) (langerTau x)
+
+/-- `σ̂ = τ̂/λ` over `D : OuterTipDatum`. -/
+noncomputable def sigmaHatOf (D : OuterTipDatum) (P : CutoffParams) (c x : ℝ) : ℝ :=
+  tauHatOf D P c x / lam c
+
+/-- First crossing of `τ̂` over `D : OuterTipDatum`. -/
+noncomputable def tauHatInvOf (D : OuterTipDatum) (P : CutoffParams) (c s : ℝ) : ℝ :=
+  sInf {x : ℝ | xiStar ≤ x ∧ s ≤ tauHatOf D P c x}
+
+/-- The tapered site curve over `D : OuterTipDatum`. -/
+noncomputable def chiTildeOf (D : OuterTipDatum) (P : CutoffParams) (c a : ℝ) : ℝ :=
+  if a ≤ 2 * (Nsplit P c : ℝ) then
+    tauHatInvOf D P c
+      (thetaCut (a / (Nsplit P c : ℝ)) * (lam c * airySite a) +
+        (1 - thetaCut (a / (Nsplit P c : ℝ))) * tauHatOf D P c (chiShOf D.toOuterStripDatum P c a))
+  else chiShOf D.toOuterStripDatum P c a
+
+/-- First site over `D : OuterTipDatum`. -/
+noncomputable def chi1Of (D : OuterTipDatum) (P : CutoffParams) (c d : ℝ) : ℝ :=
+  tauHatInvOf D P c (lam c * (|airyZero 1| + d) / kappaComb)
+
+/-- The split point over `D : OuterTipDatum`. -/
+noncomputable def xsplitOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) : ℝ :=
+  chiTildeOf D P c (Nsplit P c : ℝ)
+
+/-- On `x ≥ ξ_*` the Virasoro `τ̂` is `tauHatOf virasoroOuterTipDatum` (`τ(x) ≥ 0`). -/
+lemma tauHatOf_virasoro (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
+    tauHatOf virasoroOuterTipDatum P c x = tauHat P c x := by
+  have hτ := langerTau_nonneg hx
+  unfold tauHatOf tauHat
+  congr 2
+  rcases hτ.lt_or_eq with h | h
+  · unfold UpperE0.psiDeltaOf psiDelta
+    simp only [h, ↓reduceIte]
+    rfl
+  · rw [← h]
+    unfold UpperE0.psiDeltaOf psiDelta
+    simp only [lt_irrefl, ↓reduceIte]
+    rfl
+
+lemma sigmaHatOf_virasoro (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
+    sigmaHatOf virasoroOuterTipDatum P c x = sigmaHat P c x := by
+  unfold sigmaHatOf sigmaHat
+  rw [tauHatOf_virasoro P c hx]
+
+lemma tauHatInvOf_virasoro (P : CutoffParams) (c s : ℝ) :
+    tauHatInvOf virasoroOuterTipDatum P c s = tauHatInv P c s := by
+  unfold tauHatInvOf tauHatInv
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨h1, h2⟩; exact ⟨h1, by rwa [← tauHatOf_virasoro P c h1]⟩
+  · rintro ⟨h1, h2⟩; exact ⟨h1, by rwa [tauHatOf_virasoro P c h1]⟩
+
+lemma chi1Of_virasoro (P : CutoffParams) (c d : ℝ) :
+    chi1Of virasoroOuterTipDatum P c d = chi1 P c d := by
+  unfold chi1Of chi1
+  rw [tauHatInvOf_virasoro]
+
+lemma chiTildeOf_virasoro (P : CutoffParams) (c a : ℝ) (h : xiStar ≤ chiSh P c a) :
+    chiTildeOf virasoroOuterTipDatum P c a = chiTilde P c a := by
+  unfold chiTildeOf chiTilde
+  show (if _ then _ else _) = _
+  simp only [tauHatInvOf_virasoro]
+  have := tauHatOf_virasoro P c h
+  exact if_congr Iff.rfl (by rw [show chiShOf virasoroOuterTipDatum.toOuterStripDatum P c a = chiSh P c a from rfl, this]) rfl
+
+lemma xsplitOf_virasoro (P : CutoffParams) (c : ℝ) (h : xiStar ≤ chiSh P c (Nsplit P c : ℝ)) :
+    xsplitOf virasoroOuterTipDatum P c = xsplit P c :=
+  chiTildeOf_virasoro P c _ h
+
+lemma tauHatOf_eq (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar < x) :
+    tauHatOf D P c x = langerTau x + c⁻¹ * (D.dphi (delta P c) x / (3 * π * kTip * √(langerTau x))) := by
+  unfold tauHatOf UpperE0.psiDeltaOf
   rw [if_pos (langerTau_pos_of_gt hx), langerTauInv_langerTau hx.le]
 
+lemma tauHat_eq (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar < x) :
+    tauHat P c x = langerTau x + c⁻¹ * (dphi (delta P c) x / (3 * π * kTip * √(langerTau x))) := by
+  rw [← tauHatOf_virasoro P c hx.le]
+  exact tauHatOf_eq virasoroOuterTipDatum P c hx
+
 /-- `σ̂³ = (n + w)³/n` with `n = c N(x)`, `w = δφ_δ(x)/(3π)`. -/
-lemma sigmaHat_cube (P : CutoffParams) {c : ℝ} (hc : 0 < c) {x : ℝ} (hx : xiStar < x) :
-    sigmaHat P c x ^ 3 =
-      (c * cumulN x + dphi (delta P c) x / (3 * π)) ^ 3 / (c * cumulN x) := by
+lemma sigmaHatOf_cube (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) {x : ℝ} (hx : xiStar < x) :
+    sigmaHatOf D P c x ^ 3 =
+      (c * cumulN x + D.dphi (delta P c) x / (3 * π)) ^ 3 / (c * cumulN x) := by
   have hk := kTip_pos
   have hpi := Real.pi_pos
   have hτ := langerTau_pos_of_gt hx
@@ -40,11 +123,17 @@ lemma sigmaHat_cube (P : CutoffParams) {c : ℝ} (hc : 0 < c) {x : ℝ} (hx : xi
   have hss : s * s = τ := Real.mul_self_sqrt hτ.le
   have hN : cumulN x = kTip * (s * s * s) := by
     rw [cumulN_eq_kTip_mul_langerTau hx.le, ← hτdef, rpow_three_halves' hτ.le, ← hs, ← hss]
-  unfold sigmaHat
-  rw [tauHat_eq P c hx, ← hτdef, ← hs, div_pow]
+  unfold sigmaHatOf
+  rw [tauHatOf_eq D P c hx, ← hτdef, ← hs, div_pow]
   have hl : lam c ^ 3 = 1 / (kTip * c) ^ 2 := lambdaComb_cube hc
   rw [hl, hN, ← hss]
   field_simp
+
+lemma sigmaHat_cube (P : CutoffParams) {c : ℝ} (hc : 0 < c) {x : ℝ} (hx : xiStar < x) :
+    sigmaHat P c x ^ 3 =
+      (c * cumulN x + dphi (delta P c) x / (3 * π)) ^ 3 / (c * cumulN x) := by
+  rw [← sigmaHatOf_virasoro P c hx.le]
+  exact sigmaHatOf_cube virasoroOuterTipDatum P hc hx
 
 lemma cube_identity {n w : ℝ} (hn : n ≠ 0) :
     (n + w) ^ 3 / n - (n + 3 / 2 * w) ^ 2 = w ^ 2 * (3 / 4 + w / n) := by
@@ -70,11 +159,11 @@ lemma airySitePhi_cube {a : ℝ} (ha : 1 / 4 ≤ a) : airySitePhi a ^ 3 = (a - 1
 
 /-- **Site error** (`cts:sh-site-err`, `j = 0`): for `c` large and all real `a ≥ 1`,
 `0 ≤ σ̂(χ^sh_a) - Φ_a ≤ C c^{-2/3} a^{-2/3}`, `Φ_a = (a - 1/4)^{2/3}`.  Class: proved. -/
-theorem sigmaHat_site_error (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ a : ℝ, 1 ≤ a → 0 ≤ sigmaHat P c (chiSh P c a) - airySitePhi a ∧
-      |sigmaHat P c (chiSh P c a) - airySitePhi a| ≤ C * c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ) := by
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
-  obtain ⟨C1, hC1, hs⟩ := dphi_abs_le_sqrt
+theorem sigmaHatOf_site_error (E : OuterTipDatum) (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 1 ≤ a → 0 ≤ sigmaHatOf E P c (chiShOf E.toOuterStripDatum P c a) - airySitePhi a ∧
+      |sigmaHatOf E P c (chiShOf E.toOuterStripDatum P c a) - airySitePhi a| ≤ C * c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ) := by
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_boundsOf E.toOuterStripDatum P
+  obtain ⟨C1, hC1, hs⟩ := dphiOf_abs_le_sqrt E.toOuterStripDatum
   have hk := kTip_pos
   have hpi := Real.pi_pos
   set K : ℝ := kTip ^ (-(2 / 3) : ℝ) * (3 / 4 : ℝ) ^ (-(2 / 3) : ℝ) with hKdef
@@ -90,7 +179,7 @@ theorem sigmaHat_site_error (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 :
   have hδ0 := delta_nonneg P hc1'
   have hδ1 : delta P c ≤ 1 := (delta_le_quarter P hcK).trans (by norm_num)
   obtain ⟨hlt, hM, hNlo, hNhi⟩ := hq c hc1 a ha
-  set x := chiSh P c a with hx
+  set x := chiShOf E.toOuterStripDatum P c a with hx
   set A : ℝ := a - 1 / 4 with hA
   have hA0 : 3 / 4 ≤ A := by rw [hA]; linarith
   have hAa : 3 / 4 * a ≤ A := by rw [hA]; linarith
@@ -100,7 +189,7 @@ theorem sigmaHat_site_error (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 :
   have hΦ3 : Φ ^ 3 = A ^ 2 := airySitePhi_cube (by linarith)
   set N := cumulN x with hN
   have hN0 : 0 < N := cumulN_pos hlt
-  set D := dphi (delta P c) x with hD
+  set D := E.dphi (delta P c) x with hD
   set r := x - xiStar with hr
   have hr0 : 0 < r := sub_pos.mpr hlt
   set τ := langerTau x with hτ
@@ -158,38 +247,38 @@ theorem sigmaHat_site_error (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 :
   have hAn : A = n + 3 / 2 * w := by
     have hMc : c * N + D / (2 * π) = A := hM
     rw [← hMc, hn, hw]; field_simp
-  have hcube : sigmaHat P c x ^ 3 = (n + w) ^ 3 / n := sigmaHat_cube P hc0 hlt
-  have hdiff : sigmaHat P c x ^ 3 - A ^ 2 = w ^ 2 * (3 / 4 + w / n) := by
+  have hcube : sigmaHatOf E P c x ^ 3 = (n + w) ^ 3 / n := sigmaHatOf_cube E P hc0 hlt
+  have hdiff : sigmaHatOf E P c x ^ 3 - A ^ 2 = w ^ 2 * (3 / 4 + w / n) := by
     rw [hcube, hAn]
     exact cube_identity hn0.ne'
   have hw2 : 0 ≤ w ^ 2 := sq_nonneg w
   have hwn' := abs_le.mp hwn
-  have hlow : 0 ≤ sigmaHat P c x ^ 3 - A ^ 2 := by
+  have hlow : 0 ≤ sigmaHatOf E P c x ^ 3 - A ^ 2 := by
     rw [hdiff]; exact mul_nonneg hw2 (by linarith)
-  have hup : sigmaHat P c x ^ 3 - A ^ 2 ≤ 2 * w ^ 2 := by
+  have hup : sigmaHatOf E P c x ^ 3 - A ^ 2 ≤ 2 * w ^ 2 := by
     rw [hdiff]
     have h3 : 3 / 4 + w / n ≤ 2 := by linarith [hwn'.2]
     nlinarith only [mul_le_mul_of_nonneg_left h3 hw2]
-  have hσpos : 0 < sigmaHat P c x := by
+  have hσpos : 0 < sigmaHatOf E P c x := by
     by_contra hcon
     push Not at hcon
-    have h1 : sigmaHat P c x ^ 3 ≤ 0 := Odd.pow_nonpos (by decide) hcon
+    have h1 : sigmaHatOf E P c x ^ 3 ≤ 0 := Odd.pow_nonpos (by decide) hcon
     have h2 : 0 < A ^ 2 := by positivity
     linarith only [h1, h2, hlow]
-  have hΦσ : Φ ≤ sigmaHat P c x := by
-    have : Φ ^ 3 ≤ sigmaHat P c x ^ 3 := by rw [hΦ3]; linarith
+  have hΦσ : Φ ≤ sigmaHatOf E P c x := by
+    have : Φ ^ 3 ≤ sigmaHatOf E P c x ^ 3 := by rw [hΦ3]; linarith
     exact (pow_le_pow_iff_left₀ hΦ0.le hσpos.le (by norm_num)).mp this
   refine ⟨by linarith, ?_⟩
   rw [abs_of_nonneg (by linarith)]
   -- (σ̂ - Φ) Φ² ≤ σ̂³ - Φ³ ≤ 2 w²
-  have hkey : (sigmaHat P c x - Φ) * Φ ^ 2 ≤ 2 * w ^ 2 := by
-    have h1 : sigmaHat P c x ^ 3 - Φ ^ 3 =
-        (sigmaHat P c x - Φ) * (sigmaHat P c x ^ 2 + sigmaHat P c x * Φ + Φ ^ 2) := by ring
-    have h2 : (sigmaHat P c x - Φ) * Φ ^ 2 ≤
-        (sigmaHat P c x - Φ) * (sigmaHat P c x ^ 2 + sigmaHat P c x * Φ + Φ ^ 2) := by
+  have hkey : (sigmaHatOf E P c x - Φ) * Φ ^ 2 ≤ 2 * w ^ 2 := by
+    have h1 : sigmaHatOf E P c x ^ 3 - Φ ^ 3 =
+        (sigmaHatOf E P c x - Φ) * (sigmaHatOf E P c x ^ 2 + sigmaHatOf E P c x * Φ + Φ ^ 2) := by ring
+    have h2 : (sigmaHatOf E P c x - Φ) * Φ ^ 2 ≤
+        (sigmaHatOf E P c x - Φ) * (sigmaHatOf E P c x ^ 2 + sigmaHatOf E P c x * Φ + Φ ^ 2) := by
       apply mul_le_mul_of_nonneg_left _ (by linarith only [hΦσ])
       have h3 := mul_nonneg hσpos.le hΦ0.le
-      have h4 := sq_nonneg (sigmaHat P c x)
+      have h4 := sq_nonneg (sigmaHatOf E P c x)
       linarith only [h3, h4]
     rw [hΦ3] at h1
     linarith only [h1, h2, hup]
@@ -199,9 +288,9 @@ theorem sigmaHat_site_error (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 :
     calc w ^ 2 = D ^ 2 / (9 * π ^ 2) := by rw [hw]; field_simp; ring
       _ ≤ C1 ^ 2 * (5 / 2 * lam c * Φ) / (9 * π ^ 2) :=
         div_le_div_of_nonneg_right (hDsq.trans h1) (by positivity)
-  have hfin : sigmaHat P c x - Φ ≤ 5 * C1 ^ 2 / (9 * π ^ 2) * (lam c / Φ) := by
+  have hfin : sigmaHatOf E P c x - Φ ≤ 5 * C1 ^ 2 / (9 * π ^ 2) * (lam c / Φ) := by
     have hΦ2 : 0 < Φ ^ 2 := by positivity
-    have : sigmaHat P c x - Φ ≤ 2 * w ^ 2 / Φ ^ 2 := by
+    have : sigmaHatOf E P c x - Φ ≤ 2 * w ^ 2 / Φ ^ 2 := by
       rw [le_div_iff₀ hΦ2]; exact hkey
     refine this.trans ?_
     rw [div_le_iff₀ hΦ2]
@@ -226,7 +315,7 @@ theorem sigmaHat_site_error (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 :
         ≤ kTip ^ (-(2 / 3) : ℝ) * c ^ (-(2 / 3) : ℝ) * ((3 / 4 : ℝ) ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ)) :=
           mul_le_mul_of_nonneg_left (e3.trans e4.le) (by positivity)
       _ = K * c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ) := by rw [hKdef]; ring
-  calc sigmaHat P c x - Φ ≤ 5 * C1 ^ 2 / (9 * π ^ 2) * (lam c / Φ) := hfin
+  calc sigmaHatOf E P c x - Φ ≤ 5 * C1 ^ 2 / (9 * π ^ 2) * (lam c / Φ) := hfin
     _ ≤ 5 * C1 ^ 2 / (9 * π ^ 2) * (K * c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ)) :=
         mul_le_mul_of_nonneg_left hlamΦ (by positivity)
     _ = 5 * C1 ^ 2 / (9 * π ^ 2) * K * c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ) := by ring
@@ -304,12 +393,12 @@ lemma phi_gap {k : ℝ} (hk : 1 ≤ k) :
 
 /-- **Spacing** (`E1`, `σ̂(χ^sh_{k+1}) - σ̂(χ^sh_k) ≍ k^{-1/3}`): for `c` large and *every* integer `k ≥ 1`
 (in particular `1 ≤ k ≤ 4N`).  Class: proved. -/
-theorem sigmaHat_spacing (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 1 ≤ k →
+theorem sigmaHatOf_spacing (D : OuterTipDatum) (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 1 ≤ k →
     (12 : ℝ)⁻¹ * (k : ℝ) ^ (-(1 / 3) : ℝ) ≤
-        sigmaHat P c (chiSh P c ((k : ℝ) + 1)) - sigmaHat P c (chiSh P c (k : ℝ)) ∧
-      sigmaHat P c (chiSh P c ((k : ℝ) + 1)) - sigmaHat P c (chiSh P c (k : ℝ)) ≤
+        sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c ((k : ℝ) + 1)) - sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c (k : ℝ)) ∧
+      sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c ((k : ℝ) + 1)) - sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c (k : ℝ)) ≤
         12 * (k : ℝ) ^ (-(1 / 3) : ℝ) := by
-  obtain ⟨Cs, hCs, c1s, hc1s, hs⟩ := sigmaHat_site_error P
+  obtain ⟨Cs, hCs, c1s, hc1s, hs⟩ := sigmaHatOf_site_error D P
   obtain ⟨c0, hc0⟩ := exists_rpow_neg_two_thirds_lt (show 0 < 1 / (12 * Cs) by positivity)
   refine ⟨max c1s c0, le_trans hc1s (le_max_left _ _), fun c hc k hk => ?_⟩
   have hc1 : c1s ≤ c := (le_max_left _ _).trans hc
@@ -346,6 +435,39 @@ theorem sigmaHat_spacing (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c :
   constructor
   · rw [inv_eq_one_div]; linarith only [g1, e1u, e2l, b1]
   · linarith only [g2, e2u, e1l, b2, hkp]
+
+/-- **Site error** (`cts:sh-site-err`, `j = 0`), Virasoro instance of `sigmaHatOf_site_error`. -/
+theorem sigmaHat_site_error (P : CutoffParams) : ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ a : ℝ, 1 ≤ a → 0 ≤ sigmaHat P c (chiSh P c a) - airySitePhi a ∧
+      |sigmaHat P c (chiSh P c a) - airySitePhi a| ≤ C * c ^ (-(2 / 3) : ℝ) * a ^ (-(2 / 3) : ℝ) := by
+  obtain ⟨C, hC, c1, hc1, h⟩ := sigmaHatOf_site_error virasoroOuterTipDatum P
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
+  refine ⟨C, hC, max c1 c1q, hc1.trans (le_max_left _ _), fun c hc a ha => ?_⟩
+  rw [← sigmaHatOf_virasoro P c (hq c ((le_max_right _ _).trans hc) a ha).1.le]
+  exact h c ((le_max_left _ _).trans hc) a ha
+
+/-- **Spacing**, Virasoro instance of `sigmaHatOf_spacing`. -/
+theorem sigmaHat_spacing (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 1 ≤ k →
+    (12 : ℝ)⁻¹ * (k : ℝ) ^ (-(1 / 3) : ℝ) ≤
+        sigmaHat P c (chiSh P c ((k : ℝ) + 1)) - sigmaHat P c (chiSh P c (k : ℝ)) ∧
+      sigmaHat P c (chiSh P c ((k : ℝ) + 1)) - sigmaHat P c (chiSh P c (k : ℝ)) ≤
+        12 * (k : ℝ) ^ (-(1 / 3) : ℝ) := by
+  obtain ⟨c1, hc1, h⟩ := sigmaHatOf_spacing virasoroOuterTipDatum P
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P
+  refine ⟨max c1 c1q, hc1.trans (le_max_left _ _), fun c hc k hk => ?_⟩
+  have hcq : c1q ≤ c := (le_max_right _ _).trans hc
+  have hkR : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  rw [← sigmaHatOf_virasoro P c (hq c hcq _ hkR).1.le,
+    ← sigmaHatOf_virasoro P c (hq c hcq _ (by linarith)).1.le]
+  exact h c ((le_max_left _ _).trans hc) k hk
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.sigmaHatOf_site_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms sigmaHatOf_site_error
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.sigmaHatOf_spacing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms sigmaHatOf_spacing
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.sigmaHat_site_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

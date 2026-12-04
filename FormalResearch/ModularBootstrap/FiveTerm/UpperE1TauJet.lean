@@ -116,18 +116,18 @@ lemma tauHat_of_jets {T τ τ1 τ2 τ3 F0 F1 F2 F3 : ℝ → ℝ} {Bt B c : ℝ}
       have := mul_le_mul_of_nonneg_left f3 hc'.le
       nlinarith only [this]
 
-/-- **The jet of `τ̂`** near the tip.  Class: proved. -/
-theorem tauHat_jet (P : CutoffParams) : ∃ Bτ BΨ : ℝ, 0 < Bτ ∧ 0 < BΨ ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+/-- **The jet of `τ̂`** near the tip, over `D : OuterTipDatum`.  Class: proved. -/
+theorem tauHatOf_jet (D : OuterTipDatum) (P : CutoffParams) : ∃ Bτ BΨ : ℝ, 0 < Bτ ∧ 0 < BΨ ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∃ T1 T2 T3 : ℝ → ℝ,
-      (∀ x : ℝ, xiStar < x → HasDerivAt (tauHat P c) (T1 x) x ∧ HasDerivAt T1 (T2 x) x ∧ HasDerivAt T2 (T3 x) x) ∧
+      (∀ x : ℝ, xiStar < x → HasDerivAt (tauHatOf D P c) (T1 x) x ∧ HasDerivAt T1 (T2 x) x ∧ HasDerivAt T2 (T3 x) x) ∧
       ∀ x : ℝ, xiStar < x → x - xiStar ≤ 1 →
-        |tauHat P c x - langerTau x| ≤ BΨ * c⁻¹ ∧
+        |tauHatOf D P c x - langerTau x| ≤ BΨ * c⁻¹ ∧
         |T1 x - deriv langerTau x| ≤ BΨ * (c⁻¹ * (x - xiStar)⁻¹) ∧
         |T2 x - deriv (deriv langerTau) x| ≤ BΨ * (c⁻¹ * ((x - xiStar) ^ 2)⁻¹) ∧
         |T3 x - deriv (deriv (deriv langerTau)) x| ≤ BΨ * (c⁻¹ * ((x - xiStar) ^ 3)⁻¹) ∧
         |deriv langerTau x| ≤ Bτ ∧ |deriv (deriv langerTau) x| ≤ Bτ ∧ |deriv (deriv (deriv langerTau)) x| ≤ Bτ := by
   obtain ⟨Bt, hBt, hτj, hτb⟩ := tau_jet
-  obtain ⟨Bd, hBd, hdj⟩ := dphi_jet
+  obtain ⟨Bd, hBd, hdj⟩ := dphiOf_jet D.toOuterStripDatum
   have hk := kTip_pos
   have hpi := Real.pi_pos
   obtain ⟨g1, g2, g3, Bg, hBg, hgj⟩ := WJet.rpow_neg hBt.le hτj (fun x hx => langerTau_pos_of_gt hx)
@@ -141,11 +141,11 @@ theorem tauHat_jet (P : CutoffParams) : ∃ Bτ BΨ : ℝ, 0 < Bτ ∧ 0 < BΨ �
   have hδ1 := delta_lt_quarter P hc
   have hΨ := WJet.mul hBd.le (by positivity) (hdj (delta P c) hδ0 hδ1) hhj
   rw [show (1 / 2 : ℝ) + -(1 / 2) = 0 by norm_num] at hΨ
-  obtain ⟨T1, T2, T3, hd, hb⟩ := tauHat_of_jets (T := tauHat P c) hc0 hτj hΨ (fun x hx => by
-    rw [tauHat_eq P c hx]
+  obtain ⟨T1, T2, T3, hd, hb⟩ := tauHat_of_jets (T := tauHatOf D P c) hc0 hτj hΨ (fun x hx => by
+    rw [tauHatOf_eq D P c hx]
     have hτ0 := langerTau_pos_of_gt hx
-    have : dphi (delta P c) x / (3 * π * kTip * √(langerTau x)) =
-        dphi (delta P c) x * ((3 * π * kTip)⁻¹ * langerTau x ^ (-(1 / 2 : ℝ))) := by
+    have : D.dphi (delta P c) x / (3 * π * kTip * √(langerTau x)) =
+        D.dphi (delta P c) x * ((3 * π * kTip)⁻¹ * langerTau x ^ (-(1 / 2 : ℝ))) := by
       rw [Real.sqrt_eq_rpow, Real.rpow_neg hτ0.le]; field_simp
     rw [this])
   refine ⟨T1, T2, T3, hd, fun x hx hr => ?_⟩
@@ -159,6 +159,32 @@ theorem tauHat_jet (P : CutoffParams) : ∃ Bτ BΨ : ℝ, 0 < Bτ ∧ 0 < BΨ �
   have p3 : 0 ≤ c⁻¹ * ((x - xiStar) ^ 3)⁻¹ := by positivity
   refine ⟨b0.trans (mul_le_mul_of_nonneg_right hB hc'.le), b1.trans (mul_le_mul_of_nonneg_right hB p1),
     b2.trans (mul_le_mul_of_nonneg_right hB p2), b3.trans (mul_le_mul_of_nonneg_right hB p3), t1, t2, t3⟩
+
+/-- **The jet of `τ̂`** near the tip, Virasoro instance of `tauHatOf_jet`.  Class: proved. -/
+theorem tauHat_jet (P : CutoffParams) : ∃ Bτ BΨ : ℝ, 0 < Bτ ∧ 0 < BΨ ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∃ T1 T2 T3 : ℝ → ℝ,
+      (∀ x : ℝ, xiStar < x → HasDerivAt (tauHat P c) (T1 x) x ∧ HasDerivAt T1 (T2 x) x ∧ HasDerivAt T2 (T3 x) x) ∧
+      ∀ x : ℝ, xiStar < x → x - xiStar ≤ 1 →
+        |tauHat P c x - langerTau x| ≤ BΨ * c⁻¹ ∧
+        |T1 x - deriv langerTau x| ≤ BΨ * (c⁻¹ * (x - xiStar)⁻¹) ∧
+        |T2 x - deriv (deriv langerTau) x| ≤ BΨ * (c⁻¹ * ((x - xiStar) ^ 2)⁻¹) ∧
+        |T3 x - deriv (deriv (deriv langerTau)) x| ≤ BΨ * (c⁻¹ * ((x - xiStar) ^ 3)⁻¹) ∧
+        |deriv langerTau x| ≤ Bτ ∧ |deriv (deriv langerTau) x| ≤ Bτ ∧ |deriv (deriv (deriv langerTau)) x| ≤ Bτ := by
+  obtain ⟨Bτ, BΨ, hBτ, hBΨ, c1, hc1, h⟩ := tauHatOf_jet virasoroOuterTipDatum P
+  refine ⟨Bτ, BΨ, hBτ, hBΨ, c1, hc1, fun c hc => ?_⟩
+  obtain ⟨T1, T2, T3, hd, hb⟩ := h c hc
+  refine ⟨T1, T2, T3, fun x hx => ?_, fun x hx hr => ?_⟩
+  · obtain ⟨d0, d1, d2⟩ := hd x hx
+    exact ⟨d0.congr_of_eventuallyEq
+      ((show ∀ᶠ y in 𝓝 x, xiStar < y from Ioi_mem_nhds hx).mono fun y hy =>
+        (tauHatOf_virasoro P c hy.le).symm), d1, d2⟩
+  · obtain ⟨b0, b1⟩ := hb x hx hr
+    rw [tauHatOf_virasoro P c hx.le] at b0
+    exact ⟨b0, b1⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tauHatOf_jet' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tauHatOf_jet
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tauHat_jet' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

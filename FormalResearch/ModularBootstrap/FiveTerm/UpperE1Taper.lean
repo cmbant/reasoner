@@ -57,12 +57,12 @@ lemma langerTau_deriv_le {x : ℝ} (hx : xiStar < x) (hr : x - xiStar ≤ 1) : d
         mul_le_mul hτ hG hG0 (by positivity)
     _ = T1 := by unfold T1; field_simp
 
-/-- The derivative of `τ̂` at a point of `(ξ_*, ∞)`. -/
-lemma hasDerivAt_tauHat (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar < x) :
-    HasDerivAt (tauHat P c)
+/-- The derivative of `τ̂` at a point of `(ξ_*, ∞)`, over `D : OuterTipDatum`. -/
+lemma hasDerivAt_tauHatOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar < x) :
+    HasDerivAt (tauHatOf D P c)
       (deriv langerTau x + c⁻¹ *
-        ((deriv (dphi (delta P c)) x * (3 * π * kTip * √(langerTau x)) -
-            dphi (delta P c) x * (3 * π * kTip * (deriv langerTau x / (2 * √(langerTau x))))) /
+        ((deriv (D.dphi (delta P c)) x * (3 * π * kTip * √(langerTau x)) -
+            D.dphi (delta P c) x * (3 * π * kTip * (deriv langerTau x / (2 * √(langerTau x))))) /
           (3 * π * kTip * √(langerTau x)) ^ 2)) x := by
   have hk := kTip_pos
   have hpi := Real.pi_pos
@@ -77,12 +77,22 @@ lemma hasDerivAt_tauHat (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar < x)
   have hg : HasDerivAt (fun y => 3 * π * kTip * √(langerTau y))
       (3 * π * kTip * (deriv langerTau x / (2 * √(langerTau x)))) x := hsq.const_mul _
   have hs0 : 0 < √(langerTau x) := Real.sqrt_pos.mpr hτ0
-  have hq := (hasDerivAt_dphi (δ := delta P c) hx).div hg (by positivity)
+  have hq := (hasDerivAt_dphiOf D.toOuterStripDatum (δ := delta P c) hx).div hg (by positivity)
   have hf := hτd.add (hq.const_mul c⁻¹)
-  have heq : tauHat P c =ᶠ[𝓝 x] fun y => langerTau y + c⁻¹ *
-      (dphi (delta P c) y / (3 * π * kTip * √(langerTau y))) :=
-    (show ∀ᶠ y in 𝓝 x, xiStar < y from Ioi_mem_nhds hx).mono fun y hy => tauHat_eq P c hy
+  have heq : tauHatOf D P c =ᶠ[𝓝 x] fun y => langerTau y + c⁻¹ *
+      (D.dphi (delta P c) y / (3 * π * kTip * √(langerTau y))) :=
+    (show ∀ᶠ y in 𝓝 x, xiStar < y from Ioi_mem_nhds hx).mono fun y hy => tauHatOf_eq D P c hy
   exact hf.congr_of_eventuallyEq heq
+
+lemma hasDerivAt_tauHat (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar < x) :
+    HasDerivAt (tauHat P c)
+      (deriv langerTau x + c⁻¹ *
+        ((deriv (dphi (delta P c)) x * (3 * π * kTip * √(langerTau x)) -
+            dphi (delta P c) x * (3 * π * kTip * (deriv langerTau x / (2 * √(langerTau x))))) /
+          (3 * π * kTip * √(langerTau x)) ^ 2)) x :=
+  (hasDerivAt_tauHatOf virasoroOuterTipDatum P c hx).congr_of_eventuallyEq
+    ((show ∀ᶠ y in 𝓝 x, xiStar < y from Ioi_mem_nhds hx).mono fun _ hy =>
+      (tauHatOf_virasoro P c hy.le).symm)
 
 lemma abs_split {D' D g g' : ℝ} (hg : 0 < g) (hg' : 0 ≤ g') :
     |(D' * g - D * g') / g ^ 2| ≤ |D'| / g + |D| * g' / g ^ 2 := by
@@ -92,13 +102,13 @@ lemma abs_split {D' D g g' : ℝ} (hg : 0 < g) (hg' : 0 ≤ g') :
     _ = |D'| / g + |D| * g' / g ^ 2 := by
         rw [abs_div, abs_div, abs_mul, abs_of_pos hg, abs_of_nonneg hg', abs_of_pos (by positivity : 0 < g ^ 2)]
 
-/-- `|ψ'| ≤ K_1/r` for the tip-chart term `ψ = δφ_δ/(3π k_tip √τ)`, `0 < r = x - ξ_* ≤ 1`. -/
-lemma psi_deriv_bound : ∃ K1 : ℝ, 0 < K1 ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ x : ℝ, xiStar < x → x - xiStar ≤ 1 →
-    |(deriv (dphi δ) x * (3 * π * kTip * √(langerTau x)) -
-        dphi δ x * (3 * π * kTip * (deriv langerTau x / (2 * √(langerTau x))))) /
+/-- `|ψ'| ≤ K_1/r` for the tip-chart term `ψ = δφ_δ/(3π k_tip √τ)`, `0 < r = x - ξ_* ≤ 1`, for any `E : OuterStripDatum`. -/
+lemma psiOf_deriv_bound (E : OuterStripDatum) : ∃ K1 : ℝ, 0 < K1 ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ x : ℝ, xiStar < x → x - xiStar ≤ 1 →
+    |(deriv (E.dphi δ) x * (3 * π * kTip * √(langerTau x)) -
+        E.dphi δ x * (3 * π * kTip * (deriv langerTau x / (2 * √(langerTau x))))) /
       (3 * π * kTip * √(langerTau x)) ^ 2| ≤ K1 / (x - xiStar) := by
-  obtain ⟨C1, hC1, hs1⟩ := dphi_abs_le_sqrt
-  obtain ⟨C4, hC4, h4⟩ := outerS4a
+  obtain ⟨C1, hC1, hs1⟩ := dphiOf_abs_le_sqrt E
+  obtain ⟨C4, hC4, h4⟩ := outerS4aOf E
   have hk := kTip_pos
   have hpi := Real.pi_pos
   have hT1 := T1_pos
@@ -124,17 +134,18 @@ lemma psi_deriv_bound : ∃ K1 : ℝ, 0 < K1 ∧ ∀ δ : ℝ, 0 < δ → δ < 1
   have hg0 : 0 < g := by positivity
   set g' := 3 * π * kTip * (τ' / (2 * t)) with hg'
   have hg'0 : 0 ≤ g' := by positivity
-  set D := dphi δ x with hD
-  set D' := deriv (dphi δ) x with hD'
+  set D := E.dphi δ x with hD
+  set D' := deriv (E.dphi δ) x with hD'
   have hD1 : |D| ≤ C1 * √r := hs1 δ x hδ0.le (by linarith) hx
   have hD'1 : |D'| ≤ C4 / √r := by
     have := (h4 δ hδ0 hδ1 x hx).1
     rw [min_eq_left hr, rpow_neg_half r hr0] at this
-    have hE : Real.exp (-(π * x)) ≤ 1 := by
+    have hE : Real.exp (-(E.decayRateX * x)) ≤ 1 := by
       apply Real.exp_le_one_iff.mpr
       have : 0 < x := xiStar_pos.trans hx
+      have := E.hDecayRateX_pos
       nlinarith
-    calc |D'| ≤ C4 * (1 / √r) * Real.exp (-(π * x)) := this
+    calc |D'| ≤ C4 * (1 / √r) * Real.exp (-(E.decayRateX * x)) := this
       _ ≤ C4 * (1 / √r) * 1 := mul_le_mul_of_nonneg_left hE (by positivity)
       _ = C4 / √r := by ring
   have hgl : 3 * π * kTip * (√r / 2) ≤ g := by
@@ -169,10 +180,16 @@ lemma psi_deriv_bound : ∃ K1 : ℝ, 0 < K1 ∧ ∀ δ : ℝ, 0 < δ → δ < 1
   calc |(D' * g - D * g') / g ^ 2| ≤ |D'| / g + |D| * g' / g ^ 2 := hsplit
     _ ≤ _ := by rw [hrr]; linarith
 
-/-- `τ̂' ≥ 1/2` on `[ξ_* + (10/3) K_1/c, ξ_* + 1]`: `(y - x)/2 ≤ τ̂(y) - τ̂(x)` there. -/
-theorem tauHat_lip_below (P : CutoffParams) : ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x y : ℝ,
-    xiStar + K / c ≤ x → x ≤ y → y ≤ xiStar + 1 → (y - x) / 2 ≤ tauHat P c y - tauHat P c x := by
-  obtain ⟨K1, hK1, hψ⟩ := psi_deriv_bound
+lemma psi_deriv_bound : ∃ K1 : ℝ, 0 < K1 ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ x : ℝ, xiStar < x → x - xiStar ≤ 1 →
+    |(deriv (dphi δ) x * (3 * π * kTip * √(langerTau x)) -
+        dphi δ x * (3 * π * kTip * (deriv langerTau x / (2 * √(langerTau x))))) /
+      (3 * π * kTip * √(langerTau x)) ^ 2| ≤ K1 / (x - xiStar) :=
+  psiOf_deriv_bound virasoroOuterStripDatum
+
+/-- `τ̂' ≥ 1/2` on `[ξ_* + (10/3) K_1/c, ξ_* + 1]`: `(y - x)/2 ≤ τ̂(y) - τ̂(x)` there, over `D : OuterTipDatum`. -/
+theorem tauHatOf_lip_below (D : OuterTipDatum) (P : CutoffParams) : ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x y : ℝ,
+    xiStar + K / c ≤ x → x ≤ y → y ≤ xiStar + 1 → (y - x) / 2 ≤ tauHatOf D P c y - tauHatOf D P c x := by
+  obtain ⟨K1, hK1, hψ⟩ := psiOf_deriv_bound D.toOuterStripDatum
   refine ⟨10 / 3 * K1, max ((16 * P.Kδ) ^ 2 + 1) (10 / 3 * K1 + 1), by positivity,
     le_trans (by nlinarith [sq_nonneg (16 * P.Kδ), P.Kδ_pos]) (le_max_left _ _), fun c hc x y hx hxy hy => ?_⟩
   have hcK : (16 * P.Kδ) ^ 2 + 1 ≤ c := (le_max_left _ _).trans hc
@@ -187,11 +204,11 @@ theorem tauHat_lip_below (P : CutoffParams) : ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1
     linarith
   set W : Set ℝ := Icc (xiStar + 10 / 3 * K1 / c) (xiStar + 1) with hW
   have hconv : Convex ℝ W := convex_Icc _ _
-  have hcont : ContinuousOn (tauHat P c) W :=
-    (continuousOn_tauHat P c).mono (fun z hz => by
+  have hcont : ContinuousOn (tauHatOf D P c) W :=
+    (continuousOn_tauHatOf D P c).mono (fun z hz => by
       have : 0 < 10 / 3 * K1 / c := by positivity
       exact lt_of_lt_of_le (by linarith) hz.1)
-  have hderiv : ∀ z ∈ interior W, 1 / 2 ≤ deriv (tauHat P c) z := by
+  have hderiv : ∀ z ∈ interior W, 1 / 2 ≤ deriv (tauHatOf D P c) z := by
     intro z hz
     rw [hW, interior_Icc] at hz
     have hzs : xiStar < z := by
@@ -199,7 +216,7 @@ theorem tauHat_lip_below (P : CutoffParams) : ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1
       linarith [hz.1]
     have hr1 : z - xiStar ≤ 1 := by linarith [hz.2]
     have hr0 : 0 < z - xiStar := sub_pos.mpr hzs
-    have hd := hasDerivAt_tauHat P c hzs
+    have hd := hasDerivAt_tauHatOf D P c hzs
     rw [hd.deriv]
     have h1 := langerTau_deriv_ge hzs.le
     have h2 := hψ (delta P c) hδ0 hδ1 z hzs hr1
@@ -214,8 +231,8 @@ theorem tauHat_lip_below (P : CutoffParams) : ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1
       calc c⁻¹ * (-(K1 / (z - xiStar))) ≥ c⁻¹ * (-(3 / 10 * c)) :=
             mul_le_mul_of_nonneg_left this (inv_nonneg.mpr hc0.le)
         _ = -(3 / 10) := by field_simp
-    have h6 : c⁻¹ * (-(K1 / (z - xiStar))) ≤ c⁻¹ * ((deriv (dphi (delta P c)) z * (3 * π * kTip * √(langerTau z)) -
-        dphi (delta P c) z * (3 * π * kTip * (deriv langerTau z / (2 * √(langerTau z))))) /
+    have h6 : c⁻¹ * (-(K1 / (z - xiStar))) ≤ c⁻¹ * ((deriv (D.dphi (delta P c)) z * (3 * π * kTip * √(langerTau z)) -
+        D.dphi (delta P c) z * (3 * π * kTip * (deriv langerTau z / (2 * √(langerTau z))))) /
         (3 * π * kTip * √(langerTau z)) ^ 2) := mul_le_mul_of_nonneg_left h3 (inv_nonneg.mpr hc0.le)
     linarith
   have h := hconv.mul_sub_le_image_sub_of_le_deriv hcont (by
@@ -224,9 +241,25 @@ theorem tauHat_lip_below (P : CutoffParams) : ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1
       have hzs : xiStar < z := by
         have : 0 < 10 / 3 * K1 / c := by positivity
         linarith [hz.1]
-      exact (hasDerivAt_tauHat P c hzs).differentiableAt.differentiableWithinAt) hderiv x
+      exact (hasDerivAt_tauHatOf D P c hzs).differentiableAt.differentiableWithinAt) hderiv x
     ⟨hx, hxy.trans hy⟩ y ⟨hx.trans hxy, hy⟩ hxy
   linarith
+
+/-- Virasoro instance of `tauHatOf_lip_below`. -/
+theorem tauHat_lip_below (P : CutoffParams) : ∃ K c1 : ℝ, 0 < K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x y : ℝ,
+    xiStar + K / c ≤ x → x ≤ y → y ≤ xiStar + 1 → (y - x) / 2 ≤ tauHat P c y - tauHat P c x := by
+  obtain ⟨K, c1, hK, hc1, h⟩ := tauHatOf_lip_below virasoroOuterTipDatum P
+  refine ⟨K, c1, hK, hc1, fun c hc x y hx hxy hy => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hxs : xiStar ≤ x := by
+    have : 0 < K / c := by positivity
+    linarith
+  rw [← tauHatOf_virasoro P c hxs, ← tauHatOf_virasoro P c (hxs.trans hxy)]
+  exact h c hc x y hx hxy hy
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tauHatOf_lip_below' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms tauHatOf_lip_below
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.tauHat_lip_below' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
