@@ -1,0 +1,180 @@
+# SPIN-Z Part L Plan: Proving `SpinZSlackL8` in Lean
+
+agy plan 2026-12-04, revised after an independent review (Codex gpt-6.2-sol); section 5 gives the corrections and the current package order, and wins over sections 1-4 where they differ.
+
+Target: prove `SpinZSlackL8` (`Integrality/Lattice/LatReserve.lean`), discharging `SpinZLowerBound`, `isl:main` (`SpinZAssembly`, `SpinZWider`), `isl:finite`(a) (`SpinZFinite`), and Theorem INT-6 (`int5_lat_reserve`, `int6_int_spin`, `int6_int_spin_tendsto`), taking only the existing named inputs `SpinZEnclosures` and `SpinZAuxEnclosure` (`Spin/SpinZEnclosures.lean`; only `aux_d0`, `aux_plus` are needed on $\Omega_0^{\mathbb Z}$). No other named inputs are required: every standard tool (Montel, $\mathbb H$ Poisson–Jensen, Airy quadrature and sign uncertainty) is already on `master` or proved cleanly below.
+
+---
+
+## 1. Dependency Chain from `master` to `SpinZSlackL8`
+
+| Paper step | Status | Master declarations (`FormalResearch/ModularBootstrap/` unless noted) | What remains |
+|---|---|---|---|
+| `isl:F0`, `F1`(1)–(3), `eq:L1`–`L4`, `F9`–`F11` | **Partial** (pairing: `spinZ_eqL3_strip` needs `a ≥ 100`, `6 ∣ N`; arbitrary `N` only on the odd-Laguerre span) | `Poincare/{BottomRows,RowIndex,ChiralLaplace,CommonShiftInversion,Unfolding,CrossingContinuation}`, `NumberTheory/Kloosterman`, `Spin/SpinZ{ChiralKernel,Density,DensityFactor,DensityL6,DensityF11,DensityL7,H8Shift,H8Poincare,H8Pairing}` (`spinZ_eqL3_strip`, `h8F_eq_shift_real`, `norm_h8F_le_muPlus`) | None |
+| `isl:I2`(1)–(2), `eq:F20` | **Proved** | `Spin/SpinZ{VirasoroD,DensitySigma}` (`Da_lower`, `rhoV_pos`, `rhoV_ge`, `rhoSigTail_le`) | None |
+| `spinnotes:L0a`(1)–(2) | **Proved** | `Spin/SpinD3V` (`spinDV`), `Spin/SpinZL0a*` (`spinZ_L0a_dense`) | None |
+| `spinnotes:L0b`(1)–(2) | **Proved** | `Spin/SpinZ{NuV,BeffBound}` (`spinZ_L0b_part1`, `spinTestClass_exp_decay`), `Spin/SpinZH8{Kernel,Holo,Shift}` (`spinZ_L0b_part2`) | None |
+| `spinnotes:L0b`(3) | **Partial** | `eq:L3` full class: `spinZ_eqL3_strip`; $\mu_{\rm ref}$ pairing on $\mathcal L_{\rm odd}$ + conditional on `eq:L17`: `SpinZRefCrossing` (`spinZ_muRef_pairing_oddLagSpan`, `spinZ_muRef_pairing_of_sigmaErr_bound`) | Discharge `eq:L17` via `L.3`(1)–(2) (Pkg **L2**) |
+| `spinnotes:L1`(1)–(2), `L2`(1)–(3) | **Partial** (factorisation, `L11/L12`, thermal crossing proved; `L.1`(3) general-step multiplier compatibility and the full-class `L.2`(3) pairing/half-mass open) | `Spin/SpinZ{DensityFactor,DensityL6,DensityL7,VirasoroD,Narain*,Dominance*,RefCrossing,EqH13}` (`spinZ_L11_L12_narain`, `spinZ_muRef_thermal_crossing`, `eqH13_N`) | None beyond **L2** |
+| `isl:F3`(1)–(3), `eq:F21`–`F23`, `eq:F-I` | **Partial** | `Spin/SpinZ{SzC1Integrable,SzC1Mono,SzC1Tip,TipZero,TipDeriv}` (`szC1_mono`, `szC1_le_tip`, `szF12_kappaStar_zero`) | Derive `eq:F21` from Poisson `U_orig`; strict monotonicity `eq:F-I`; `F.3`(2) interior deficit `U+L < 0`; `F.3`(3) low-energy range (**L3a**) |
+| `isl:F4`, `eq:F29`, `eq:F29a` | **Open** | Building blocks: `PoissonJensen/HalfPlaneJensen` (`halfPlane_poissonJensen`), `HalfPlanePoisson` (`halfPlane_poisson_re`), `Spin/SpinZChartDescent` (`exists_descent`) | Slit $L^1$ bound `eq:F29` (**L1a**); outer-damped weighted Poisson–Jensen `eq:F29a` (**L1b**) |
+| `isl:H0`, `eq:H1`–`H4` | **Proved** (bounded holo) | `Spin/SpinZ{SlitChart,ChartBij,ChartSlit,ChartCover,ChartDescent,RhpPoisson,EqH2,EqH2Slit,MultiplierCauchy,MultiplierFamily}` | Log-growth `eq:H2` for $h_4, P_{4,0}(q_*)$ (**L1b**); `U_orig` defined directly as Poisson integral |
+| `isl:H1`(1)–(4), `eq:H5`–`H18` | **Partial** | `Spin/SpinZ{BromwichChiral,BromwichSeries,BromwichSubtract,BromwichAlgebra,BromwichH11,EqH13}` (`eqH13_N`, `eqH13_family_N`) | Generalize `eqH13_N` to Wiener $A^+(\mathbb D)$, prove `eq:H6`, `eq:H15`, `eq:H18` (**L4**) |
+| `isl:H2`(1)–(2), `eq:H25`–`H28` | **Proved** (`eq:H28` for `polyFam`) | `Spin/SpinZ{FStar*,D0Identity,SeriesInversion,MultiplierInverse,MultiplierSummable}` (`szD0_eq`, `hasDerivWithinAt_szF12_kappaStar_zero_szD0`, `multSymbol_inversion`) | Wiener-algebra `eq:H28` for $M_4, M_{4,0}$ (**L4**); `eq:H27` not needed by Part L |
+| `eq:K-aux1`–`K-aux` | **Proved** (analytic) | `Spin/SpinZAux{Tangent,Poisson,Integrable,Margin}` (`aux_margin_plus` from `SpinZAuxEnclosure`) | Automatic once `U_orig` is defined by the folded Poisson integral (**L1b**) |
+| `spinnotes:K1`, `K2`, `K4`, `K4a` | **Partial** | `Spin/SpinZ{Enclosures,P4Identities,D0Identity}` (`SpinZEnclosures`, `P4Data.P_sub_h_eq_K16`, `_K17`, `hasDerivAt_P_qs`) | `K.1`(1)–(4) (`eq:K11`–`K15`), `K.2`(1)–(2), `eq:L-symbol-jet`, analytic near-tip slit clamping, `K.4`(1)–(3) assembly (**L5**) |
+| `spinnotes:L3`(1)–(3), `eq:L16`–`L18a` | **Open** | `norm_h8F_le_muPlus`, `spinTestClass_exp_decay`, `thermal_le`, `spinZ_L11_L12_narain` | `eq:L19` (**L1a**); `eq:L18a` (**L1b**); `eq:L20`–`L21`, `L16`–`L18` (**L2**) |
+| `spinnotes:L3a`, `eq:L29a`–`L30`, `eq:L-scaled-tip` | **Open** | `SpinZChartBij`, `SpinZP4Identities`, `SpinZEnclosures` | Tip expansions `eq:L29a`–`L30` (**L3b**); circle averaging & small-spin `eq:L-scaled-tip` (**L6**) |
+| `spinnotes:L4`, `eq:L24a` | **Open** | `SpinZAuxMargin.aux_margin_plus`, `SpinZEnclosures` | Moving-tip comparison, 3 $\Delta$-regimes, `eq:L24a` & `L.4` (**L7**) |
+| `spinnotes:L5`–`L6`, `eq:L27`–`L29` | **Open** | `SpinZVirasoroD`, `SpinZDominanceNarain`, `SpinZRefCrossing` | Adjoint shift `eq:L27`, `eq:L28`, box localization `eq:L29` (**L8**) |
+| `spinnotes:L7`(1)–(5), `eq:L34`–`L41` | **Open** | `Constants` (`betaTip`, `cStar`, `Aopt`), `SpinZEnclosures` | Potential & unfolded Poisson `eq:L34`, `L37`, `L41` (**L9**); band calculus, inverse & averaging `L.7`(3)–(5) (**L10**) |
+| `ap:lemHp`, `ap:thmQ`(4), `ap:thmB` | **Partial** | `Special/AiryCft{QUnc,SignUncertainty,SignEqualityMain}` (`airyQ_hasSum_unc`, `airy_sign_uncertainty`, `airy_sign_equality_iff`); `Complex/Montel` (`montel`) | **`ap:lemHp` (Lemma H$'$, $s=0$) is NOT on master** (contradicting `SPINZ_ROUTE.md:152`; confirmed by `PLAN.md:999`); ~100-line proof in **L11** |
+| `spinnotes:L8` (`SpinZSlackL8`) | **Open** | `Integrality/Lattice/LatReserve` (`SpinZSlackL8`, `spinZLowerBound_of_slackL8`), `Spin/SpinZ{Assembly,Wider,Finite}` | Entire limit, Hardy + `ap:lemHp`, no-cancellation, `airy_sign_uncertainty` (**L11**) |
+| `isl:finite`(b)–(c), `spinnotes:L8a` | **Open** (off critical path) | `Spin/SpinDLPi`, `Spin/SpinDTensorCayley`, `airy_sign_equality_iff` | Follow-on packages **F1** (`isl:finite`(b)–(c)) and **F2** (`L.8a`) |
+
+---
+
+## 2. Work Packages, Simplifications, and Critical Path
+
+### Key simplifications over the paper's proof (all sound, zero new named inputs)
+1. **Outer-function damping `B_0(ζ)^M` replaces strip exhaustion (`L1b`, `L5`, `L9`):** On $\Omega_{b_t}$, $\zeta_{b_t}(b)^2 + 1 = (1 + A)/\cosh^2(\pi b)$ is an *exact* identity, and $B_0(\zeta) := (\zeta^2 + 1)/(\zeta + 1)^2$ satisfies $|B_0(\zeta)| \le 1$ on $\{\operatorname{Re}\zeta \ge 0\}$ (by 1-line algebra) with $|B_0(\zeta_{b_t}(R + iy))| \le (1 + A)/\sinh^2(\pi R)$. Thus any $h$ with $\log^+|h(R+iy)| \le K(1+R)$ gives a *globally bounded* holomorphic function $B_0(\zeta)^M \hat h(\zeta)$ on $\{\operatorname{Re}\zeta > 0\}$ ($M \ge K/(2\pi)$). Applying existing `halfPlane_poissonJensen` and cancelling the exact outer Poisson integral of $M \log |B_0|$ (proved from `halfPlane_poisson_re` on $\log((\zeta+\varepsilon\pm i)/(\zeta+1))$ as $\varepsilon \downarrow 0$) yields `eq:F29a`, log-growth `eq:H2` (via $\exp(\pm g)$ for $h_4, P_{4,0}(q_*)$), and `eq:L41` (applied to $(\zeta/c_j)(\zeta+1)^{-1} B_0^M \hat h$) with **no truncated strip $\Omega_{b_t,R}$ and no end-cap harmonic measure estimates**.
+2. **Define `U_orig` directly by the folded Poisson integral (`L1b`):** Defining $12 U_{\rm orig}^{(b_t)}(b) := -\frac{2}{\pi}\int_0^1 4\pi(x(v)+\sqrt{x(v)^2+\Delta})\operatorname{Re}\frac{\zeta}{\zeta^2+v^2}\,dv$ immediately identifies $-12 U_{\rm orig} = \mathrm{auxIntegral}$ (`SpinZAuxMargin.aux_margin_plus`) with no log-growth Dirichlet uniqueness theorem.
+3. **Even symmetrization in `L.3`(1) (`L2`):** Set $G(z) := H(b'+z)H(b'-z)$ on $\Omega_\delta$ ($\delta = 1/100$). Then $G$ is even, real-symmetric, bounded holomorphic with $\log|G(0)| = 2\log|H(b')|$, directly reusing `SpinZChartDescent.exists_descent` + `halfPlane_poissonJensen` without a non-even conformal map for $\Omega(b'; \delta)$.
+4. **Explicit half-strip bijection for `isl:F3`(2) (`L3a`):** On $H_{b_t} = \{\operatorname{Re} b > 0, |\operatorname{Im} b| < 1/2\} \setminus [b_t,\infty)$, $w(b) = \sqrt{A/\sinh^2(\pi b) - 1}$ maps $H_{b_t}$ conformally onto $\{\operatorname{Re} w > 0\}$. Applying `halfPlane_poissonJensen` to $\exp(-H_W \circ w^{-1})$ (since $\operatorname{Re}(b/\sqrt{b^2+\Delta}) > 0$ on $H_{b_t}$ and $W = (U+L)'$ is bounded below at $b_t$ when $C_1 \le 0$) proves $W > 0$ on $(0, b_t)$ without PDE maximum principles, Schwarz reflection, or corner barriers.
+5. **Unified Wiener-algebra `eqH13_N`/`eqH15`/`eqH18` (`L4`):** `SpinZEqH13.eqH13_N` already has a constant linear in $W_{\max}$. Extending it once to any $P(q) = \sum_{r\ge 1} a_r q^r \in A^+(\mathbb D)$ with $\sum |a_r| \le W$ covers `isl:H1`, `K.1` ($P_4$ with $W_4(-i/s) = O(1+u)$), and `K.2` ($P_{4,0}$) simultaneously.
+6. **Analytic near-tip clamping avoids editing `SpinZEnclosures` (`L5`):** Prove $T_{A,\Delta}(v) \le C\Delta^2 v^2$ (for $P_4$, via `eq:L-symbol-jet` + the 20-line angular/radial square completion on $v \le v_0$) and $S_{\rm slit} - \Delta\operatorname{Re} h \le C v^2$ (for $P_{4,0}, \mathrm{polyFam}$, via `eq:K5` + tip vanishing), then clamp $\min(T_m, C\Delta^2 v^2)$ on $(0, v_0]$ and $\min(E_m, W)$ on $(0, 1)$ to obtain $B_S$ and $\|E\|_1$ from `SpinZEnclosures` unchanged.
+
+### Dependency DAG
+
+```
+L1a (SlitL1: eq:F29, L19) ──┬──► L1b (SlitPJ: eq:F29a, log-H2, L18a) ──► L2 (L.3 + L.0b(3)) ──┐
+                            │                    │                                             │
+                            ├──► L4 (Wiener H1: H6, H15, H18, H28) ──► L5 (K.1, K.2, K.4) ────┼──► L7 (eq:L24a, L.4)
+                            │                                              │                   │         │
+L3a (F.3(1)-(3)) ───────────┼──► L3b (L29a-b, L30) ────────────────────────┴──► L6 (L.3a) ─────┘         ▼
+                            │           │                                                           L8 (L.5, L.6)
+                            │           └───────────────────► L9 (L.7(1)-(2), L41) ◄─────────────────────┤
+                            └───────────────────────────────► L10 (L.7(3)-(5)) ◄─────────────────────────┘
+                                                                    │
+                                                                    ▼
+                                                       L11 (ap:lemHp + L.8 => SpinZSlackL8)
+                                                        ├──► F1 (isl:finite(b)-(c), independent of L1-L10)
+                                                        └──► F2 (spinnotes:L8a, needs theta-taper in L10)
+```
+
+### Package Table (target ~250–380 lines each; total ~4.1k lines on critical path)
+
+| Pkg | Module (`Spin/` unless noted) | Est. | Class | Scope |
+|---|---|---|---|---|
+| **L1a** | `SpinZSlitL1.lean` | ~250 | **Mechanical (Haiku)** | `isl:eq-F29` (general $(N,\mu)$ with $N+\mu \le a$, shift $\ell \ge 0$, $2a(b_t^2+\Delta) \ge c_0 a$) and global `eq:L19` ($x \in \mathbb R$, arbitrary $j' \ge 0$, including $j'=0$ via `rhoV_ge`, `rhoFib_10_ge`, `narainBeff_ge`). |
+| **L1b** | `SpinZSlitPJ.lean` | ~320 | **New analysis** | Outer-damping $B_0(\zeta)^M$ on $\{\operatorname{Re}\zeta > 0\}$; Poisson definition of `U_orig` (matching `-auxIntegral`); weighted slit PJ `isl:eq-F29a`; log-growth `eq:H2` for $h_4, P_{4,0}(q_*)$; half-strip corner bound `eq:L18a` (via $w=e^{2\pi b}$ + `eq:L19`). |
+| **L2** | `SpinZL3.lean` | ~300 | Moderate analysis | `spinnotes:L3`(1)–(3): symmetrized $G(z)=H(b'+z)H(b'-z)$ on $\Omega_{1/100}$ $\Rightarrow$ `eq:L20`–`L21`; telescoping via `eq:L0c` $\Rightarrow$ `eq:L16`; `eq:L17` + **discharges `spinZ_muRef_pairing_of_sigmaErr_bound` (`L.0b`(3), `eq:L13` on all `SpinTestClass a`)**; `eq:L18` ($0.83 > 0.80$). |
+| **L3a** | `SpinZF3Interior.lean` | ~280 | Moderate analysis | `isl:F3`(1) derivation of `szC1` from Poisson `U_orig` and strict monotonicity `eq:F-I`; `F.3`(2) interior negativity $U_{\rm orig}+L_\Delta < 0$ on $[0, b_t)$ via $w(b)=\sqrt{A/\sinh^2(\pi b)-1}$; `F.3`(3) low-energy $4b_t^2+2\Delta \le 1/4$. |
+| **L3b** | `SpinZTipExpansion.lean` | ~260 | **Mechanical (Haiku)** | Odd holomorphic tip expansion `eq:L29a`–`L29b` ($\mathcal W_{b_t,\Delta}$ on $|\zeta|<r_0$, exact $c_3(\xi_*,0)=-32/(3\pi)$ via $F_{\rm anti}$); boundary Poisson expansion `eq:L30` for $(E, S)$ with $(e, B_S)$. |
+| **L4** | `SpinZWienerMult.lean` | ~320 | Moderate analysis | Wiener algebra $A^+(\mathbb D)$ exponential (`eq:K13`, Cauchy bounds, exact inversion `eq:H28` via `norm_h8F_le_muPlus`); generalize `eqH13_N` to $A^+(\mathbb D)$; prove `isl:H1`(1),(3),(4) (`eq:H6`, `eq:H15`/`K14`, `eq:H18`/`K15`). |
+| **L5** | `SpinZK1K2.lean` | ~360 | **New analysis** | `K.1`(1) end-cap `eq:K11` + `s=0` check + minimum principle via `k1_pos` $\Rightarrow |w|<1$; `K.1`(2)–(3) ($W_4 = O(1+R)$, `eq:K14`, `K15`); `K.2`(1)–(2); local jet `eq:L-symbol-jet`; analytic near-tip slit clamping ($B_S, \|E\|_1$); `K.4`(1)–(3) assembly from `SpinZEnclosures` + `szD0_eq`. |
+| **L6** | `SpinZL3a.lean` | ~300 | Moderate analysis | `spinnotes:L3a`: disc subharmonic averaging (`circleAverage_log_norm`) $\Rightarrow$ `eq:L-tip-average`, `eq:L29c`; small-spin specialization $f_\kappa \le d_0\Delta - 58.8\Delta^2 - 7\delta$ $\Rightarrow$ `eq:L-scaled-tip`. |
+| **L7** | `SpinZL4.lean` | ~350 | Moderate analysis | `dB_eff` bound (`eq:L25`, `aux_margin_plus`, `L.3`(3), `L.3`(1)); 3 $\Delta$-regimes against `d\tilde\nu_V` (including sliding-tip Lipschitz bound on $E_{\rm raw}$, $I < 82/75$, edge losses $<0.86, 0.77 < 0.9$); proves `eq:L24a` and `spinnotes:L4`. |
+| **L8** | `SpinZL5L6.lean` | ~280 | **Mechanical (Haiku)** | `spinnotes:L5` (`eq:L27` adjoint shift ratio, $\tilde\nu_V - \nu_V$ bound, `eq:L28` under $\Phi_{\rm vac} \ge -a^{-42}$) and `spinnotes:L6` (four $\Delta$-ranges at $\kappa_*$, box localization `eq:L29`). |
+| **L9** | `SpinZL7Core.lean` | ~360 | **Hardest step (New analysis)** | `spinnotes:L7`(1)–(2) (`eq:L34` with exact $-4/3$ matching `Constants.betaTip`, `eq:L37` with $O(a^{-1/13})$); unfolded Poisson bound `eq:L41` (near/far slit + edge Jensen); coarse circle bound `eq:L-polynomial-circle`. |
+| **L10** | `SpinZL7Transfer.lean` | ~380 | **Hardest step (New analysis)** | `spinnotes:L7`(3)–(5): band shift calculus & Poisson freezing (`eq:airy-band-mass`); inverse bounds at $|q|=6q_0$ and $3/2$ + real-lobe square completion (`eq:L-damped-inverse`); column freezing & averaging (`eq:L-raw-average`). |
+| **L11** | `Special/AiryHardyToClass.lean` + `Spin/SpinZL8Airy.lean` | ~320 | Moderate analysis | `ap:lemHp` ($s=0$, ~100 lines, disc area MVT + reflection); diagonal `montel`, Fatou, `eq:L41` Hardy bound, no-cancellation `eq:L-no-cancellation`, signed mass $\int f \le 0$, `airy_sign_uncertainty` $\Rightarrow$ **`SpinZSlackL8`** (and 1-line corollaries `isl_main`, `isl_finite_a`, `int6_int_spin`). |
+| **F1** | `SpinZFiniteBC.lean` | ~220 | **Mechanical (Haiku)** | *Off critical path:* `isl:finite`(b)–(c) (Cayley basis change + `spinDLPi`/`spinDLPii`). |
+| **F2** | `SpinZL8a.lean` | ~350 | Moderate analysis | *Off critical path:* `spinnotes:L8a` rigidity via `airy_sign_equality_iff` (add $\theta$-taper in **L10**). |
+
+**Hardest step:** **L9–L10 (`spinnotes:L7`)** — parameter-coupled Airy-window estimates (`eq:L41`, band Poisson freezing, two-radius inverse bounds, column freezing), with **L1b** and **L5** next. Splitting `L.7` cleanly at `eq:L41` + `eq:L-polynomial-circle` (L9) vs `L.7`(3)–(5) (L10) keeps both inside one agy run.
+
+---
+
+## 3. Audit of the Papers' Part L (and Part F/H/K) Arguments
+
+No mathematical errors or sign bugs were found; every algebraic identity (`eq:L29a`, $c_3(\xi_*,0)=-32/(3\pi)$, $-4/3$ Airy constant, $c_g = \sqrt{2}/(\pi\xi_*)-1$, moving-tip edge loss cancellation $2 \cdot \frac{1}{8} \cdot \frac{1}{2} = \frac{1}{8}$, real-lobe $-40\Delta^2\xi + 8\Delta\xi^2 \le \frac{2}{5}\xi^3$, and no-circularity of $C_*$ in `L.7`(4)) checked out. Gaps/omissions to close in Lean:
+
+1. **`spinning_integer_liouville.tex`, `L.3a` (lines 386–395) vs `SpinZEnclosures.k1_slit` (omission):** `L.3a` invokes `eq:L-local-slit` ($T_{A,\Delta}(v) \le C\Delta^2 v^2$ on $0 < v \le 0.86$) from the prose of `K.4`(1), which is *not* in `SpinZEnclosures.k1_slit` (nor is near-tip $S(v) = O(v^2)$ in `k2_slit`/`k3_cover`). **Closed analytically** in **L5** on $(0, v_0]$ via `eq:L-symbol-jet` / `K.2`(2) / `eq:K5` + clamping, keeping `SpinZEnclosures` untouched.
+2. **`spinning_integer_liouville.tex`, `L.3`(1) (line 201) vs `isl:eq-F29` (minor gap):** Line 201 cites `eq:F29` for `eq:L19`, but `eq:F29` assumes $\Delta \le 1$ and $t_L \ge c_0 a$, whereas `eq:L19` needs arbitrary $j' \ge 0$ and all $x \in \mathbb R$; in particular the $j'=0, r_L=0, r_R \ge 1$ terms of $H^{(8,N,M)}$ have $t_L < 1 \le t_R$ and require checking $\min(1, 4ax^2)/\sqrt{x^2 + r_R/(2a)} \ge c\min(1,x^2)/(1+x)$ separately (**L1a**).
+3. **`spinning_integer_liouville.tex`, `L.3`(1) (line 205, `eq:L20`) (unjustified step):** Applies the even slit density $d_0(u)$ to $H(b'+z)$ on $\Omega(b';\delta)$, although $z \mapsto H(b'+z)$ is not even. **Closed** in **L2** via $G(z)=H(b'+z)H(b'-z)$.
+4. **`spinning_integer_exact_slope.tex`, `K.1`(4) (line 137) vs `L.3a` (line 347) & `L.7` (line 941) (scope mismatch):** `K.1`(4) states `eq:H28` only on a real collar $\zeta = \xi$, whereas `L.3a` and `L.7` apply `eq:H28` at complex $\zeta$. Valid because $|w(\zeta)| < 1$ on $\{\operatorname{Re}\zeta > 0\}$ gives $M_4, M_4^{-1} \in A^+(\mathbb D)$ (**L4**–**L5**).
+5. **`spinning_integer_exact_slope.tex`, `K.1` (line 90) vs `SpinZEnclosures.k1_pos` (endpoint):** `k1_pos` asserts $\operatorname{Re} e_a(-i/s) > 0$ on $s \in (0, 1)$, omitting $s = 0$ ($\zeta = \infty$). Closed analytically in **L5**: $e_a(\infty) = \frac{1}{100}(1 - e^{-4\operatorname{arsinh} 1})^2 + \frac{1}{50} > 0$.
+6. **`spinning_integer_liouville.tex`, `L.7`(4) (lines 1058–1068) (implicit factor):** Passing from `eq:airypoly` to `eq:L-pointwise-inverse` replaces $(1+(\operatorname{Re}\zeta_j)^{-1})^P$ by $a^{P/3}(1+y^{-1})^P$, implicitly absorbing $a^{P/3}$ into the choice of $C_*$ (acyclic since $P$ is independent of $C_*$; keep explicit in **L10**).
+7. **Doc discrepancy (`SPINZ_ROUTE.md:152`):** Lists `ap:lemHp` as **EX**, but `PLAN.md:999` and a full repo grep confirm Lemma H$'$ is not formalized; **L11** supplies it directly (~100 lines).
+
+---
+
+## 4. Concrete Specification of First Package: **L1a (`Spin/SpinZSlitL1.lean`)**
+
+Create `FormalResearch/ModularBootstrap/Spin/SpinZSlitL1.lean` (target ~250 lines, axioms `[propext, Classical.choice, Quot.sound]`, imports `SpinZNuV`, `SpinZNarainFibre`, `SpinZNarainDensity`, `SpinZH8Shift`, `SpinZBeffBound`). Mechanical / Haiku-able; unblocks **L1b**, **L2**, **L4**, **L10**.
+
+```lean
+namespace FormalResearch.ModularBootstrap.Spin.SpinZ
+
+/-- `L_Δ(x) = (π / 3) * (√(x² + Δ) + |x|)` (`isl:F3`, `isl:F4`). -/
+noncomputable def spinL (Δ x : ℝ) : ℝ := π / 3 * (Real.sqrt (x ^ 2 + Δ) + |x|)
+
+/-- Slit polynomial weight `w₀(x) = min 1 (x²) / (1 + |x|)` (`isl:eq-F29`). -/
+noncomputable def slitW0 (x : ℝ) : ℝ := min 1 (x ^ 2) / (1 + |x|)
+
+/-- Single shifted-term slit `L¹` bound against `nuV a` (`rL, rR ≤ a`, `2 a (b_t² + Δ) ≥ c₀ a`
+or `rL + j + ℓ ≥ 1`, covering all 8 terms of `h8Shift` except `(j'=0, rL=0, rR=0)` on `2 a x² < 1`). -/
+theorem slit_single_term_nuV_le {a : ℝ} (ha : 2 ≤ a) {j ℓ rL rR : ℕ}
+    (hrL : (rL : ℝ) ≤ a) (hrR : (rR : ℝ) ≤ a) {b0 : ℝ} (hb0 : 0 ≤ b0)
+    (hmax : ∀ x : ℝ, b0 ≤ x → 1 ≤ 2 * a * x ^ 2 + (j + ℓ + rL : ℝ) ∨ 1 ≤ 2 * a * x ^ 2 + (rR : ℝ))
+    {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ) :
+    ∫⁻ x in Ioi b0, ENNReal.ofReal
+      (|spinEvalT Φ (2 * a * x ^ 2 + j + ℓ + rL, 2 * a * x ^ 2 + rR)| *
+        (min 1 (x ^ 2) / (1 + x + Real.sqrt ((j + ℓ : ℝ) / (2 * a)))) *
+        Real.exp (4 * π * a * (Real.sqrt (x ^ 2 + (j + ℓ : ℝ) / (2 * a)) + x))) ≤
+      ENNReal.ofReal (C_single * a * ∫ p, |spinEvalT Φ p| ∂(nuV a))
+
+/-- `(j' = 0, rL = 0, rR = 0)` small-`x` (`0 < x < 1/√(2a)`) bound against `narainBeff a`
+via `rhoFib_10_ge`, `fibre_10_le_narainBJ`, and `narainBeff_ge` (`a ≥ 100`). -/
+theorem slit_origin_beff_le {a : ℝ} (ha : 100 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ) :
+    ∫⁻ x in Ioo 0 (1 / Real.sqrt (2 * a)), ENNReal.ofReal
+      (|spinEvalT Φ (2 * a * x ^ 2, 2 * a * x ^ 2)| * (min 1 (x ^ 2) / (1 + x)) *
+        Real.exp (8 * π * a * x)) ≤
+      ENNReal.ofReal (C_orig * a * ∫ p, |spinEvalT Φ p| ∂(narainBeff a))
+
+/-- **`isl:eq-F29`** (weighted slit `L¹` bound for `H^{(8, N, μ)}_{Φ, j + ℓ}` on `[b_t, ∞)`):
+for `a ≥ 100`, `N + μ ≤ a`, `Δ = j/(2a) ≤ 1`, `b_t > 0` with `2 a (b_t² + Δ) ≥ c₀ a` (`c₀ > 0`,
+`a ≥ max 100 (1 / c₀)`), and `Φ ∈ SpinTestClass a`:
+`∫_{b_t}^∞ ‖h8F a Φ N μ (j + ℓ) x‖ * slitW0 x * exp(4πa(√(x²+Δ+ℓ/(2a)) + x)) dx ≤ C a (1 + √(ℓ/a)) M[Φ]`. -/
+theorem spinZ_eqF29 : ∃ C : ℝ, 0 < C ∧ ∀ {a c0 : ℝ}, 0 < c0 → max 100 (1 / c0) ≤ a →
+    ∀ {N μ j ℓ : ℕ}, (N + μ : ℝ) ≤ a → (j : ℝ) / (2 * a) ≤ 1 →
+    ∀ {bt : ℝ}, 0 < bt → c0 * a ≤ 2 * a * (bt ^ 2 + (j : ℝ) / (2 * a)) →
+    ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
+    let B : ℝ → ℝ := fun x => x ^ 2 + (j : ℝ) / (2 * a) + (ℓ : ℝ) / (2 * a)
+    IntegrableOn (fun x : ℝ => ‖h8F a Φ N μ (j + ℓ) (x : ℂ)‖ * slitW0 x *
+      Real.exp (4 * π * a * (Real.sqrt (B x) + x))) (Ioi bt) ∧
+    ∫ x in Ioi bt, ‖h8F a Φ N μ (j + ℓ) (x : ℂ)‖ * slitW0 x *
+      Real.exp (4 * π * a * (Real.sqrt (B x) + x)) ≤
+      C * a * (1 + Real.sqrt ((ℓ : ℝ) / a)) * ∫ p, |spinEvalT Φ p| ∂(muPlus a)
+
+/-- **`eq:L19`** (global two-sided slit `L¹` bound on `ℝ`, arbitrary `j' : ℕ`, `N + μ ≤ a`):
+`∫_ℝ ‖h8F a Φ N μ j' x‖ * (min 1 (x²) / (1 + |x| + √(j'/(2a)))) * exp(12 a spinL (j'/(2a)) x) dx ≤ C a M[Φ]`. -/
+theorem spinZ_eqL19 : ∃ C : ℝ, 0 < C ∧ ∀ {a : ℝ}, 100 ≤ a →
+    ∀ {N μ j' : ℕ}, (N + μ : ℝ) ≤ a → ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
+    Integrable (fun x : ℝ => ‖h8F a Φ N μ j' (x : ℂ)‖ *
+      (min 1 (x ^ 2) / (1 + |x| + Real.sqrt ((j' : ℝ) / (2 * a)))) *
+      Real.exp (12 * a * spinL ((j' : ℝ) / (2 * a)) x)) ∧
+    ∫ x : ℝ, ‖h8F a Φ N μ j' (x : ℂ)‖ *
+      (min 1 (x ^ 2) / (1 + |x| + Real.sqrt ((j' : ℝ) / (2 * a)))) *
+      Real.exp (12 * a * spinL ((j' : ℝ) / (2 * a)) x) ≤
+      C * a * ∫ p, |spinEvalT Φ p| ∂(muPlus a)
+```
+
+---
+
+## 5. Review corrections and current order (Codex gpt-6.2-sol, 2026-12-04)
+
+Review answer: `/home/user/scratch/codex/spinz_answer.md` (not in the repo; the points that matter are here).
+
+- **Status.** Rows 11 and 16 are partial (corrected above). F.3 also states the unique zero and `U^{(b_t)} < U^{(0)}`; `eq:H27` has no proof; `aux_margin_plus` has two square-root side conditions besides the enclosure. `ap:lemHp` is absent (confirmed; `airyQ_hardy_hyp` is the converse direction): prove the `s = 0` direction independently, reuse `montel_exhaustion_entire`.
+- **Simplification 1 (outer damping):** damp on the slit strip *before* `exists_descent` (it needs a globally bounded input); supply a.e. boundary limits; for log-growth `H2` require two-sided growth of `Re g`; in `L41` account for the Poisson integral of the `log|ζ+1|` term; `b_t = 0` via `-i tanh(π b)`.
+- **Simplification 2 (`U_orig` by the folded integral):** fine as the specification, but L.3a/L.7 still need holomorphy of the complex integral, and F.3 its boundary values and tip limit.
+- **Simplification 3 (even symmetrisation):** works; split the boundary logarithm and use reflection, then the single-factor `L19`; no product `L^1` estimate or damping needed. (Alternatively the TeX's own step is valid: harmonic measure at the translated midpoint is even by reflection.)
+- **Simplification 4 (`w` map):** correct map, but Jensen on `exp(-H_W)` still needs a global lower bound for `W` (as `Re b → ∞` and at the corners); keep the far-strip derivative estimate.
+- **Simplification 5 (Wiener algebra):** use Wiener data for `H13` (constant affine in `Wmax`; truncate and pass to the limit) and inversion (`multiplier_inversion` with a convolution identity from local power series), but general `A^+` gives no radius above 1: `H18`/`K15` and L.7 need the actual radii. Descend the even composition `b coth(π b)` for the global K symbols.
+- **Simplification 6 (clamping):** the jet's `O(v^3)` remainder is not enough; use the exact quadratic remainder (`P4Data.P_sub_h_eq_U` / `_K16`), angular coercivity then K5; on the edge clamp the full excess, and for K.1 the positive shifted excess `max 0 (edgeG …) - Δ*rStar`.
+- **`k1_pos` at `s = 0`:** use the limit as `s ↓ 0` of `eaOf (-I/s) (edgeFStar s)`, not totalised division at `0`.
+- **L1a (first package), corrected:** one change of variables `E = 4ax^2 + j' + r_L + r_R`, signed row `J = j' + r_L - r_R` (adapt `lintegral_Ioi_slice_change`; `lintegral_nuV`, `rhoV_ge`, the origin fibre, `tsum_lintegral_rhoB_le`), the eight terms via `h8F_eq_shift_real`, giving `eq:L19`; then `eq:F29` by `j' = j + ℓ`, restriction to `x > b_t` and `1 + √(j'/2a) ≤ 2 + √(ℓ/2a)`, with no `c_0` condition. Constants bound existentially outside the parameter quantifiers; `lintegral` internally, `Integrable` conclusions in the public lemmas. Two checkpoints: (i) Jacobian and single-row comparison; (ii) origin fibre and `L19`/`F29` assembly.
+- **`eq:H18` scope:** its TeX proof invokes `eq:F29` (`Δ ≤ 1`) while `H18` quantifies over all `j`; the Part L application needs only `Δ ≤ 1` (TeX fix on QIprojects main).
+- **Order after L1a:** bounded translated-slit Jensen and `eq:L17` / reference crossing (completes `L.0b`(3) on the full class); then L1b split into (generic weighted Poisson-Jensen) / (folded potential and corner estimates) / (K-symbol growth, with L5); L4/L5 split into H13 transfer, summable inversion, K-symbol growth and radii, certified boundary assembly; L9/L10 into Airy scaling and jet, `L41`, band mass, inverse and averaging; `ap:lemHp` independently before the L.8 assembly. Re-estimate sizes after L1a and the first Poisson package (the 4.1k total is optimistic). `isl:finite`(b)-(c) stay conditional on the lower bound; the L.8a taper stays off the L.8 path.

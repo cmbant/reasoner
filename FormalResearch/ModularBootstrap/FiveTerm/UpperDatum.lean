@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterTipDatum
+public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3Assembly
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Sigma
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperBandTarget
@@ -54,6 +55,23 @@ structure UpperDatum extends OuterTipDatum where
   CsubUp : ℝ → ℝ
   /-- Local boundedness of `C_sub^up` on a right tip window `(ξ_*, ξ_* + r₀)`. -/
   hCsubUp_bdd : ∃ r0 C : ℝ, 0 < r0 ∧ 0 < C ∧ ∀ x : ℝ, xiStar < x → x < xiStar + r0 → |CsubUp x| ≤ C
+  /-- Underlying fixed-weight crossing problem `(w, Q)` (`ctu:setup`, consumed by E5, A3, E9). -/
+  prob : Crossing.FixedWeightProblem
+  /-- Stripped regularised envelope `ℰ_δ^{(w,Q)}(b)` (`cts:smooth-env` (2), `ctu:strip`, consumed by E5, E9). -/
+  EeExt : ℝ → ℂ → ℂ
+  /-- Holomorphy of `ℰ_δ` on the thickened strip `{|Im b| < 1/2 + η_δ}` for `δ ∈ (0, 1/10)`. -/
+  hEeExt_diff : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 10 →
+    DifferentiableOn ℂ (EeExt δ) {b : ℂ | |b.im| < 1 / 2 + etaDelta δ}
+  /-- Evenness of `ℰ_δ` on `ℂ` for `δ ∈ (0, 1/4)`. -/
+  hEeExt_neg : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 4 → ∀ b : ℂ, EeExt δ (-b) = EeExt δ b
+  /-- Positivity and reality of `ℰ_δ` on `ℝ` for `δ ∈ (0, 1/4)`. -/
+  hEeExt_real : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 4 →
+    ∀ x : ℝ, 0 < (EeExt δ (x : ℂ)).re ∧ (EeExt δ (x : ℂ)).im = 0
+  /-- Uniform closed-strip bound `‖ℰ_δ(b)‖ ≤ C_E δ^{-1/2} e^{-2π|Re b|}` on `{|Im b| ≤ 1/2}`
+  for `0 < δ < δ_0` (`cts:smooth-env` (2), `ctu:strip`). -/
+  hEeExt_strip_le : ∃ δ0 CE : ℝ, 0 < δ0 ∧ δ0 < 1 / 10 ∧ 0 < CE ∧
+    ∀ δ : ℝ, 0 < δ → δ < δ0 → ∀ b : ℂ, |b.im| ≤ 1 / 2 →
+      ‖EeExt δ b‖ ≤ CE * δ ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π) * |b.re|)
 
 /-! ### 2. Parametrised E1 height objects over `UpperDatum` -/
 
@@ -99,6 +117,45 @@ noncomputable def etaOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ) :
 noncomputable def epsPrimeOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ) : ℝ :=
   etaOf D P c k / deriv (McOf D.toOuterStripDatum P.toCutoffParams c)
     (chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ))
+
+/-- Shift source associated to `D.prob`. -/
+noncomputable abbrev srcOf (D : UpperDatum) : Mixtures.ShiftSource :=
+  Mixtures.ShiftSource.ofProblem D.prob
+
+/-- Concrete Blaschke comb `B_D^{(D)}(b)` over `D : UpperDatum` (`cts:upper-design`, `ctu:tip-window`). -/
+noncomputable def BDOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) (b : ℂ) : ℂ :=
+  blaschkeT (chi1Of D.toOuterTipDatum P.toCutoffParams c d : ℂ) b *
+    ∏' j : ℕ, Upper.Design.pairT
+      (chiTildeOf D.toOuterTipDatum P.toCutoffParams c ((j + 2 : ℕ) : ℝ))
+      (epsPrimeOf D P c (j + 2)) b
+
+/-- Concrete dressed comb `h_0^{(D)}(b) = ℰ_δ^{(D)}(b) B_D^{(D)}(b)` over `D : UpperDatum`. -/
+noncomputable def h0Of (D : UpperDatum) (P : UpperParams) (c d : ℝ) (b : ℂ) : ℂ :=
+  D.EeExt (delta P.toCutoffParams c) b * BDOf D P c d b
+
+/-- Real profile `u^{(D)}(x) = Re(h_0^{(D)}(x))` on `ℝ_{≥ 0}` over `D : UpperDatum`. -/
+noncomputable def uProfOf (D : UpperDatum) (P : UpperParams) (c d x : ℝ) : ℝ :=
+  (h0Of D P c d (x : ℂ)).re
+
+/-- Order-`(w - 1)` Hankel transform `ĥ_0^{(D)}(c x²/3)` over `D : UpperDatum`. -/
+noncomputable def hhatProfOf (D : UpperDatum) (P : UpperParams) (c d x : ℝ) : ℝ :=
+  Upper.Membership.hankelTransform D.prob.w (envProfile c (h0Of D P c d)) (c * x ^ 2 / 3)
+
+/-- Cardy weight `V^{(D)}(t) = V_{c/12}^{(w,Q)}(t)` over `D : UpperDatum`. -/
+noncomputable def VkerOf (D : UpperDatum) (c t : ℝ) : ℝ :=
+  D.prob.cardyV (c / 12) t
+
+/-- **`E5` over `D : UpperDatum`** (`cts:upper-design` (3), `ctu:upper-transfer`): decay, continuity,
+and strip continuation of `h_0^{(D)}` and `ĥ_0^{(D)} = 𝓗_w h_0^{(D)}`. -/
+def E5Of (D : UpperDatum) : Prop := UniformEst fun _ _ P c d =>
+  ∃ C : ℝ, 0 ≤ C ∧
+    (∀ x : ℝ, 0 ≤ x → |uProfOf D P c d x| + |hhatProfOf D P c d x| ≤ C * Real.exp (-(c * Lfun x) - 2 * π * x)) ∧
+    ContinuousOn (envProfile c (h0Of D P c d)) (Ici 0) ∧
+    ContinuousOn (Upper.Membership.hankelTransform D.prob.w (envProfile c (h0Of D P c d))) (Ici 0) ∧
+    Upper.Membership.DecayBound c C (envProfile c (h0Of D P c d)) ∧
+    Upper.Membership.DecayBound c C
+      (Upper.Membership.hankelTransform D.prob.w (envProfile c (h0Of D P c d))) ∧
+    ∃ H0 : ℂ → ℂ, Upper.Membership.StripContinuation c (envProfile c (h0Of D P c d)) H0
 
 /-! ### 3. Generic closed-form target identity `combAmpOf_mul_Rdel` -/
 
@@ -195,8 +252,30 @@ lemma virasoro_Wslit_bdd : ∃ MW : ℝ, 0 < MW ∧ ∀ y : ℝ, 0 < y → y ≤
   have h3 : 0 ≤ √(Xm / xiStar) / e0 ^ 2 := by positivity
   nlinarith only [h1, h2, hD, h3]
 
+/-- Closed-strip upper bound for the Virasoro stripped envelope `EeExt` (`norm_EeExt_strip_le`). -/
+lemma virasoro_EeExt_strip_le :
+    ∃ δ0 CE : ℝ, 0 < δ0 ∧ δ0 < 1 / 10 ∧ 0 < CE ∧
+      ∀ δ : ℝ, 0 < δ → δ < δ0 → ∀ b : ℂ, |b.im| ≤ 1 / 2 →
+        ‖EeExt δ b‖ ≤ CE * δ ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π) * |b.re|) := by
+  obtain ⟨δ1, CE, hδ1, hδ1_4, _, hCE, hbound⟩ := norm_EeExt_strip_le
+  refine ⟨min δ1 (1 / 20), CE, lt_min hδ1 (by norm_num),
+    (min_le_right _ _).trans_lt (by norm_num), hCE, fun δ hδ0 hδlt b hb => ?_⟩
+  have hδ1' : δ < δ1 := hδlt.trans_le (min_le_left _ _)
+  have hη : 0 < etaDelta δ := (etaDelta_mem hδ0 (hδ1'.trans hδ1_4)).1
+  have hEst := hbound δ hδ0 hδ1' b (by linarith only [hb, hη])
+  have hm : 0 ≤ min 1 (min ‖b - Complex.I / 2‖ ‖b + Complex.I / 2‖) := by positivity
+  have hpow : (min 1 (min ‖b - Complex.I / 2‖ ‖b + Complex.I / 2‖) + δ) ^ (-(1 : ℝ) / 2) ≤
+      δ ^ (-(1 : ℝ) / 2) :=
+    Real.rpow_le_rpow_of_nonpos hδ0 (le_add_of_nonneg_left hm) (by norm_num)
+  have habs : (1 + |b.re|) ^ (-(1 : ℝ) / 2) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos (le_add_of_nonneg_right (abs_nonneg _)) (by norm_num)
+  refine hEst.trans ?_
+  rw [neg_mul]
+  calc _ ≤ CE * δ ^ (-(1 : ℝ) / 2) * (1 * Real.exp (-(2 * π * |b.re|))) := by gcongr
+    _ = _ := by rw [one_mul]
+
 /-- Virasoro `UpperDatum` (`w = 1`, `Q(q) = (1 - q)²`), built bottom-up from `virasoroOuterTipDatum`,
-`Wslit_pos'`, `virasoro_Wslit_bdd`, and `ecsubReg` (no import cycle). -/
+`Wslit_pos'`, `virasoro_Wslit_bdd`, `ecsubReg`, and `OuterS3Assembly` (no import cycle). -/
 noncomputable def virasoroUpperDatum : UpperDatum where
   toOuterTipDatum := virasoroOuterTipDatum
   hWslit_pos := fun _ hy => Wslit_pos' hy
@@ -205,6 +284,12 @@ noncomputable def virasoroUpperDatum : UpperDatum where
   hCsubUp_bdd := by
     obtain ⟨r0, C, hr0, hC, -, hreg⟩ := ecsubReg
     exact ⟨r0, C, hr0, hC, fun x hx hxr => (hreg x ⟨by linarith, by linarith⟩).1⟩
+  prob := Crossing.virasoroProblem
+  EeExt := OuterStrip.EeExt
+  hEeExt_diff := fun hδ0 hδ1 => differentiableOn_EeExt hδ0 hδ1
+  hEeExt_neg := fun hδ0 hδ4 => EeExt_neg hδ0 hδ4
+  hEeExt_real := fun hδ0 hδ4 => EeExt_real_pos hδ0 hδ4
+  hEeExt_strip_le := virasoro_EeExt_strip_le
 
 /-! ### 5. Virasoro bridge lemmas -/
 
@@ -274,6 +359,61 @@ lemma epsPrimeOf_virasoro_mid (P : UpperParams) (c : ℝ) {k : ℕ}
     epsPrimeOf virasoroUpperDatum P c k = epsPrime P c k := by
   unfold epsPrimeOf epsPrime
   rw [etaOf_virasoro_mid P c hsh hct]
+  rfl
+
+lemma virasoroUpperDatum_prob : virasoroUpperDatum.prob = Crossing.virasoroProblem := rfl
+
+lemma virasoroUpperDatum_EeExt : virasoroUpperDatum.EeExt = OuterStrip.EeExt := rfl
+
+lemma srcOf_virasoro : srcOf virasoroUpperDatum = srcVir := rfl
+
+lemma VkerOf_virasoro : VkerOf virasoroUpperDatum = Vker := rfl
+
+lemma BDOf_virasoro (P : UpperParams) (c d : ℝ)
+    (hsh : ∀ j : ℕ, xiStar ≤ chiSh P.toCutoffParams c ((j + 2 : ℕ) : ℝ))
+    (hct : ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P.toCutoffParams c →
+      xiStar ≤ chiTilde P.toCutoffParams c (k : ℝ)) :
+    BDOf virasoroUpperDatum P c d = BD P c d := by
+  ext b
+  unfold BDOf BD
+  rw [virasoroUpperDatum_toOuterTipDatum, chi1Of_virasoro]
+  congr 1
+  refine tprod_congr fun j => ?_
+  have hchi := chiTildeOf_virasoro P.toCutoffParams c ((j + 2 : ℕ) : ℝ) (hsh j)
+  have heps : epsPrimeOf virasoroUpperDatum P c (j + 2) = epsPrime P c (j + 2) := by
+    by_cases h1 : j + 2 ≤ P.n0
+    · unfold epsPrimeOf epsPrime; rw [etaOf_virasoro_low P c h1]; rfl
+    · by_cases h2 : j + 2 ≤ Nsplit P.toCutoffParams c
+      · exact epsPrimeOf_virasoro_mid P c (hsh j) (hct (j + 2) (by omega) h2)
+      · unfold epsPrimeOf epsPrime; rw [etaOf_virasoro_high P c h1 h2]; rfl
+  rw [hchi, heps]
+
+lemma h0Of_virasoro (P : UpperParams) (c d : ℝ)
+    (hsh : ∀ j : ℕ, xiStar ≤ chiSh P.toCutoffParams c ((j + 2 : ℕ) : ℝ))
+    (hct : ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P.toCutoffParams c →
+      xiStar ≤ chiTilde P.toCutoffParams c (k : ℝ)) :
+    h0Of virasoroUpperDatum P c d = h0Vir P c d := by
+  ext b
+  unfold h0Of h0Vir
+  rw [virasoroUpperDatum_EeExt, BDOf_virasoro P c d hsh hct]
+
+lemma uProfOf_virasoro (P : UpperParams) (c d : ℝ)
+    (hsh : ∀ j : ℕ, xiStar ≤ chiSh P.toCutoffParams c ((j + 2 : ℕ) : ℝ))
+    (hct : ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P.toCutoffParams c →
+      xiStar ≤ chiTilde P.toCutoffParams c (k : ℝ)) :
+    uProfOf virasoroUpperDatum P c d = uProf P c d := by
+  ext x
+  unfold uProfOf uProf
+  rw [h0Of_virasoro P c d hsh hct]
+
+lemma hhatProfOf_virasoro (P : UpperParams) (c d : ℝ)
+    (hsh : ∀ j : ℕ, xiStar ≤ chiSh P.toCutoffParams c ((j + 2 : ℕ) : ℝ))
+    (hct : ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P.toCutoffParams c →
+      xiStar ≤ chiTilde P.toCutoffParams c (k : ℝ)) :
+    hhatProfOf virasoroUpperDatum P c d = hhatProf P c d := by
+  ext x
+  unfold hhatProfOf hhatProf
+  rw [virasoroUpperDatum_prob, h0Of_virasoro P c d hsh hct]
   rfl
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.virasoroUpperDatum' depends on axioms: [propext, Classical.choice, Quot.sound] -/

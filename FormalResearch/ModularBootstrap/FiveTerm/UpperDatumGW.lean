@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Final
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterTipGW
+public import FormalResearch.ModularBootstrap.FiveTerm.OuterS3GW
 public import FormalResearch.ModularBootstrap.GeneralWeight.GwHalfCubic
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
 
@@ -668,14 +669,47 @@ lemma gwCsubUp_bdd (prob : FixedWeightProblem) :
 
 /-! ### 4. General-weight `UpperDatum` and full `E1` (`ctu:tip-window`) -/
 
+/-- Closed-strip upper bound for `gwEeExt prob` (`norm_gwEeExt_strip_le`). -/
+lemma gw_EeExt_strip_le (prob : FixedWeightProblem) :
+    ∃ δ0 CE : ℝ, 0 < δ0 ∧ δ0 < 1 / 10 ∧ 0 < CE ∧
+      ∀ δ : ℝ, 0 < δ → δ < δ0 → ∀ b : ℂ, |b.im| ≤ 1 / 2 →
+        ‖gwEeExt prob δ b‖ ≤ CE * δ ^ (-(1 : ℝ) / 2) * Real.exp (-(2 * π) * |b.re|) := by
+  obtain ⟨δ1, CE, hδ1, hδ1_10, _, hCE, hbound⟩ := norm_gwEeExt_strip_le prob
+  refine ⟨δ1, CE, hδ1, hδ1_10, hCE, fun δ hδ0 hδlt b hb => ?_⟩
+  have hη : 0 < etaDelta δ := (etaDelta_mem hδ0 (hδlt.trans (hδ1_10.trans (by norm_num)))).1
+  have hEst := hbound δ hδ0 hδlt b (by linarith only [hb, hη])
+  have hm : 0 ≤ min 1 (min ‖b - Complex.I / 2‖ ‖b + Complex.I / 2‖) := by positivity
+  have hpow : (min 1 (min ‖b - Complex.I / 2‖ ‖b + Complex.I / 2‖) + δ) ^ (-(1 : ℝ) / 2) ≤
+      δ ^ (-(1 : ℝ) / 2) :=
+    Real.rpow_le_rpow_of_nonpos hδ0 (le_add_of_nonneg_left hm) (by norm_num)
+  have habs : (1 + |b.re|) ^ (-(1 : ℝ) / 2) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos (le_add_of_nonneg_right (abs_nonneg _)) (by norm_num)
+  refine hEst.trans ?_
+  rw [neg_mul]
+  calc _ ≤ CE * δ ^ (-(1 : ℝ) / 2) * (1 * Real.exp (-(2 * π * |b.re|))) := by gcongr
+    _ = _ := by rw [one_mul]
+
 /-- General-weight `UpperDatum` for any `prob : FixedWeightProblem`, extending `gwOuterTipDatum prob`
-with positivity/tip-boundedness of `WslitWA` and `gwCsubUp prob` (`ctu:B0`, `ctu:Csub`, `ctu:tip-window`). -/
+with positivity/tip-boundedness of `WslitWA`, `gwCsubUp prob`, and the stripped envelope `gwEeExt prob`
+(`ctu:B0`, `ctu:Csub`, `ctu:strip`, `ctu:tip-window`). -/
 noncomputable def gwUpperDatum (prob : FixedWeightProblem) : UpperDatum where
   toOuterTipDatum := gwOuterTipDatum prob
   hWslit_pos := fun _ hy => gw_Wslit_pos prob hy
   hWslit_bdd := gw_Wslit_bdd prob
   CsubUp := gwCsubUp prob
   hCsubUp_bdd := gwCsubUp_bdd prob
+  prob := prob
+  EeExt := gwEeExt prob
+  hEeExt_diff := fun hδ0 hδ1 => differentiableOn_gwEeExt prob hδ0 hδ1
+  hEeExt_neg := fun hδ0 hδ4 => gwEeExt_neg prob hδ0 hδ4
+  hEeExt_real := fun hδ0 hδ4 => gwEeExt_real_pos prob hδ0 hδ4
+  hEeExt_strip_le := gw_EeExt_strip_le prob
+
+lemma gwUpperDatum_prob (prob : FixedWeightProblem) :
+    (gwUpperDatum prob).prob = prob := rfl
+
+lemma gwUpperDatum_EeExt (prob : FixedWeightProblem) :
+    (gwUpperDatum prob).EeExt = gwEeExt prob := rfl
 
 lemma gwUpperDatum_toOuterTipDatum (prob : FixedWeightProblem) :
     (gwUpperDatum prob).toOuterTipDatum = gwOuterTipDatum prob := rfl

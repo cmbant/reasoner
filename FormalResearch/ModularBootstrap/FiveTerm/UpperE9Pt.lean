@@ -95,4 +95,77 @@ theorem u_mul_V_le {rs : ℝ} (hrs : 0 < rs) (P0 : CutoffParams) : ∃ A B CE δ
 #guard_msgs (whitespace := lax) in
 #print axioms u_mul_V_le
 
+/-- **General-weight real profile times the Cardy weight** (`ctu:upper-transfer`):
+for every `D : UpperDatum` and `0 < x ≤ ξ_* - r_*`,
+`|(h_0^{(D)}(x)).re| * |V^{(D)}(c x²/3)| ≤ 2^{w - 1} C_E δ^{-1/2} exp(A + B (C_e + C_e²)) e^{-2.228 r_*^{3/2} c}`. -/
+theorem uOf_mul_V_le (D : OuterStrip.UpperDatum) {rs : ℝ} (hrs : 0 < rs) :
+    ∃ A B CE δ₀ : ℝ, 0 < CE ∧ 0 < δ₀ ∧ 0 ≤ B ∧
+      ∀ Ce : ℝ, 0 ≤ Ce → ∀ (P : UpperParams) (c d : ℝ),
+        max 1 (12 * D.prob.totalShift) ≤ c →
+        |UpperE1.chi1Of D.toOuterTipDatum P.toCutoffParams c d -
+            UpperE1.chiShOf D.toOuterStripDatum P.toCutoffParams c 1| +
+          ∑ k ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c),
+            |UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) -
+              UpperE1.chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ)| ≤ Ce * lam c →
+        (∀ k : ℕ, 2 ≤ k → 0 ≤ OuterStrip.epsPrimeOf D P c k ∧
+          OuterStrip.epsPrimeOf D P c k ≤ 1 / 8 ∧
+          OuterStrip.epsPrimeOf D P c k ≤ Ce * lam c) →
+        Ce * lam c ≤ min (rs / 2) 1 →
+        0 < delta P.toCutoffParams c → delta P.toCutoffParams c < δ₀ →
+        ∀ x : ℝ, 0 < x → x ≤ xiStar - rs →
+          |(OuterStrip.h0Of D P c d (x : ℂ)).re| * |OuterStrip.VkerOf D c (c * x ^ 2 / 3)| ≤
+            2 ^ (D.prob.w - 1) * CE * (delta P.toCutoffParams c) ^ (-(1 : ℝ) / 2) *
+              Real.exp (A + B * (Ce + Ce ^ 2)) *
+              Real.exp (-((2.228 : ℝ) * rs ^ ((3 : ℝ) / 2) * c)) := by
+  obtain ⟨A, B, hB, hbd⟩ := norm_BDOf_real_le D hrs
+  obtain ⟨δ0, CE, hδ0, -, hCE, hEE⟩ := D.hEeExt_strip_le
+  refine ⟨A, B, CE, δ0, hCE, hδ0, hB, fun Ce hCe P c d hc hchi hw hCes hδpos hδlt x hx hxr => ?_⟩
+  have hc1 : 1 ≤ c := (le_max_left _ _).trans hc
+  have hc0 : 0 < c := by linarith
+  have hBD := hbd Ce hCe P c d hc1 hchi hw hCes x hx hxr
+  have hEe := hEE (delta P.toCutoffParams c) hδpos hδlt (x : ℂ) (by simp)
+  obtain ⟨hV0, hV1⟩ := VkerOf_bounds D.prob hc hx.le
+  have hUL := majorant_add_L_le hx.le hrs hxr
+  have h1 : |(OuterStrip.h0Of D P c d (x : ℂ)).re| ≤
+      ‖D.EeExt (delta P.toCutoffParams c) (x : ℂ)‖ * ‖OuterStrip.BDOf D P c d (x : ℂ)‖ := by
+    refine (Complex.abs_re_le_norm _).trans ?_
+    unfold OuterStrip.h0Of; rw [norm_mul]
+  have hEe' : ‖D.EeExt (delta P.toCutoffParams c) (x : ℂ)‖ ≤
+      CE * (delta P.toCutoffParams c) ^ (-(1 : ℝ) / 2) := by
+    refine hEe.trans ?_
+    have : Real.exp (-(2 * π) * |((x : ℝ) : ℂ).re|) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by nlinarith [Real.pi_pos, abs_nonneg ((x : ℝ) : ℂ).re])
+    calc _ ≤ CE * (delta P.toCutoffParams c) ^ (-(1 : ℝ) / 2) * 1 := by gcongr
+      _ = _ := mul_one _
+  have h2x_le : (2 * x) ^ (D.prob.w - 1) ≤ (2 : ℝ) ^ (D.prob.w - 1) := by
+    have hx1 : x ≤ 1 := by linarith [xiStar_lt_one]
+    exact pow_le_pow_left₀ (by positivity) (by linarith) _
+  have hV1' : D.prob.cardyV (c / 12) (c * x ^ 2 / 3) ≤ 2 ^ (D.prob.w - 1) * Real.exp (c * Lfun x) :=
+    hV1.trans (mul_le_mul_of_nonneg_right h2x_le (Real.exp_pos _).le)
+  rw [show OuterStrip.VkerOf D c (c * x ^ 2 / 3) = D.prob.cardyV (c / 12) (c * x ^ 2 / 3) from rfl,
+    abs_of_nonneg hV0]
+  have hD0 : 0 ≤ (delta P.toCutoffParams c) ^ (-(1 : ℝ) / 2) := Real.rpow_nonneg hδpos.le _
+  calc |(OuterStrip.h0Of D P c d (x : ℂ)).re| * D.prob.cardyV (c / 12) (c * x ^ 2 / 3)
+      ≤ (CE * (delta P.toCutoffParams c) ^ (-(1 : ℝ) / 2) *
+            Real.exp (c * majorantReal x + A + B * (Ce + Ce ^ 2))) *
+          (2 ^ (D.prob.w - 1) * Real.exp (c * Lfun x)) :=
+        mul_le_mul (h1.trans (mul_le_mul hEe' hBD (norm_nonneg _) (by positivity))) hV1' hV0 (by positivity)
+    _ = 2 ^ (D.prob.w - 1) * CE * (delta P.toCutoffParams c) ^ (-(1 : ℝ) / 2) *
+          Real.exp (A + B * (Ce + Ce ^ 2)) * Real.exp (c * (majorantReal x + Lfun x)) := by
+        have e1 : Real.exp (c * majorantReal x + A + B * (Ce + Ce ^ 2)) =
+            Real.exp (A + B * (Ce + Ce ^ 2)) * Real.exp (c * majorantReal x) := by
+          rw [← Real.exp_add]; congr 1; ring
+        have e2 : Real.exp (c * (majorantReal x + Lfun x)) =
+            Real.exp (c * majorantReal x) * Real.exp (c * Lfun x) := by
+          rw [← Real.exp_add]; congr 1; ring
+        rw [e1, e2]; ring
+    _ ≤ _ := by
+        gcongr
+        have := mul_le_mul_of_nonneg_left hUL hc0.le
+        nlinarith only [this]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE9.uOf_mul_V_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms uOf_mul_V_le
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE9

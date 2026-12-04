@@ -5,6 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Decay
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Clause1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA3
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Final
 
 /-!
 # FIVE-U package E5 (Lemma C11 (3), `cts:upper-design`): decay, continuity and strip continuation of `h_0`, `ĥ_0`
@@ -29,6 +30,105 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
 open FormalResearch.ModularBootstrap.Upper.Membership FormalResearch.ModularBootstrap.FiveTerm.UpperE5
   FormalResearch.ModularBootstrap.Mixtures
   FormalResearch.ModularBootstrap.FiveTerm
+
+/-! ### 1. General-weight `E5` and `A3` over `D : UpperDatum` (`cts:upper-design` (3), `ctu:upper-transfer`) -/
+
+/-- **`E5TailOf D`**: the real-axis tail of `h_0^{(D)}`, `|u^{(D)}(x)| ≤ A e^{-c L(x) - 2π x}` for
+`x ≥ x_split^{(D)}` (open input from `E6` at general weight). -/
+def E5TailOf (D : OuterStrip.UpperDatum) : Prop := UniformEst fun _ _ P c d =>
+  ∃ A : ℝ, 0 ≤ A ∧ ∀ x : ℝ, UpperE1.xsplitOf D.toOuterTipDatum P.toCutoffParams c ≤ x →
+    |OuterStrip.uProfOf D P c d x| ≤ A * Real.exp (-(c * Lfun x) - 2 * π * x)
+
+/-- **`E5HatTailOf D`**: the Hankel tail of `ĥ_0^{(D)} = 𝓗_w h_0^{(D)}`,
+`|ĥ_0^{(D)}(c x²/3)| ≤ B e^{-c L(x) - 2π x}` for `x ≥ x_split^{(D)}` (supplied by `E3` at general weight). -/
+def E5HatTailOf (D : OuterStrip.UpperDatum) : Prop := UniformEst fun _ _ P c d =>
+  ∃ B : ℝ, 0 ≤ B ∧ ∀ x : ℝ, UpperE1.xsplitOf D.toOuterTipDatum P.toCutoffParams c ≤ x →
+    |OuterStrip.hhatProfOf D P c d x| ≤ B * Real.exp (-(c * Lfun x) - 2 * π * x)
+
+/-- The physical pair widths of `E1Of D`, as a shell statement. -/
+lemma e1Of_widths (D : OuterStrip.UpperDatum) (h1 : UpperE1.E1Of D) :
+    UniformEst fun _ _ P c _ => ∀ k : ℕ, 2 ≤ k → |OuterStrip.epsPrimeOf D P c k| ≤ 1 / 8 := by
+  refine UniformEst.imp h1 ⟨1, fun _ _ P c _ _ hS => ?_⟩
+  obtain ⟨-, -, -, -, -, -, -, -, hk, -⟩ := hS
+  intro k hk2
+  obtain ⟨-, -, h0, h8, -⟩ := hk k hk2
+  exact abs_le.mpr ⟨by linarith, h8⟩
+
+/-- **`E5` over any `D : UpperDatum`** (`cts:upper-design` (3), `ctu:upper-transfer`): decay, continuity,
+and strip continuation of `h_0^{(D)}` and `ĥ_0^{(D)} = 𝓗_w h_0^{(D)}`, from `E1Of D` and the real/Hankel tails. -/
+theorem e5Of (D : OuterStrip.UpperDatum) (h1 : UpperE1.E1Of D)
+    (ht : E5TailOf D) (hh : E5HatTailOf D) : OuterStrip.E5Of D := by
+  have hAll := ((e1Of_widths D h1).and ht (fun _ _ _ _ _ _ _ _ _ h => h)
+    (fun _ _ _ _ _ _ _ _ _ h => h)).and hh (fun _ _ _ _ _ _ _ _ _ h => h)
+    (fun _ _ _ _ _ _ _ _ _ h => h)
+  refine hAll.imp' fun P => ?_
+  obtain ⟨c4, hc4⟩ := eventually_atTop.mp ((UpperE3.tendsto_K_log_div (K := P.Kδ)).eventually
+    (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 10)))
+  refine ⟨max c4 2, fun _ _ c d hc hS => ?_⟩
+  obtain ⟨⟨hw, A, _, hu⟩, B, _, hhat⟩ := hS
+  have hc2 : 2 ≤ c := (le_max_right _ _).trans hc
+  have hc0 : 0 < c := by linarith
+  have hδK : delta P.toCutoffParams c = P.Kδ * Real.log c / c := by
+    unfold delta; rw [Real.rpow_neg_one]; field_simp
+  have hlog : 0 < Real.log c := Real.log_pos (by linarith)
+  have hδ0 : 0 < delta P.toCutoffParams c := by
+    rw [hδK]; exact div_pos (mul_pos P.Kδ_pos hlog) hc0
+  have hδ1 : delta P.toCutoffParams c < 1 / 10 := by
+    rw [hδK]; exact hc4 c ((le_max_left _ _).trans hc)
+  have hS0 := h0Of_stripContinuation D P hc0 d hδ0 hδ1 hw
+  obtain ⟨Cc, hC0, hbd, hcont, hcont', hd, hd'⟩ :=
+    e5_clausesOf D (P := P) (X := UpperE1.xsplitOf D.toOuterTipDatum P.toCutoffParams c)
+      hc0 (envProfileOf_continuousOn D P d hS0) hu hhat
+  exact ⟨Cc, hC0, hbd, hcont, hcont', hd, hd', OuterStrip.h0Of D P c d, hS0⟩
+
+/-- **General-weight A3 from tails**: `TestClass (srcOf D) (c/12) (upperTest ...)` over any `D : UpperDatum`. -/
+theorem membershipOf_of_tails (D : OuterStrip.UpperDatum) (h1 : UpperE1.E1Of D)
+    (ht : E5TailOf D) (hh : E5HatTailOf D) :
+    UniformEst fun _ _ P c d =>
+      TestClass (OuterStrip.srcOf D) (c / 12)
+        (upperTest (OuterStrip.srcOf D) (OuterStrip.h0Of D P c d) c) :=
+  a3_membershipOf D (e5Of D h1 ht hh)
+
+/-- Virasoro bridge: `E5Of virasoroUpperDatum` implies Virasoro `E5`. -/
+theorem e5_of_virasoro (h : OuterStrip.E5Of OuterStrip.virasoroUpperDatum) : E5 := by
+  obtain ⟨r0, hr0, hE⟩ := h
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hsr => ?_⟩
+  obtain ⟨R, hRν, hRP⟩ := hE rs hrs hsr
+  refine ⟨⟨min (kTip / 10) R.ν0max, R.Kmin, R.CIlin, R.n0min⟩, lt_min (by positivity) hRν, fun P0 hP0 => ?_⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_left _ _)
+  have hP0' : R.ok0 P0 := ⟨hP0.1.trans (min_le_right _ _), hP0.2⟩
+  obtain ⟨C, hC, hP⟩ := hRP P0 hP0'
+  obtain ⟨c1m, _, hm⟩ := UpperE1.mid_point P0 hν
+  refine ⟨C, hC, fun P hPP hok Db hDb => ?_⟩
+  subst hPP
+  obtain ⟨c0, hc0⟩ := hP P rfl ⟨hP0', hok.2.1, hok.2.2⟩ Db hDb
+  refine ⟨max (max c0 c1m) 1, fun c hc d hd => ?_⟩
+  have hc_c0 : c0 ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans hc
+  have hc_cm : c1m ≤ c := ((le_max_right _ _).trans (le_max_left _ _)).trans hc
+  have hcpos : 0 < c := lt_of_lt_of_le one_pos ((le_max_right _ _).trans hc)
+  have hsh : ∀ j : ℕ, xiStar ≤ chiSh P.toCutoffParams c ((j + 2 : ℕ) : ℝ) := fun j =>
+    (UpperE1.chiSh_spec_half P.toCutoffParams hcpos (by push_cast; linarith [Nat.cast_nonneg (α := ℝ) j])).1.le
+  have hct : ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P.toCutoffParams c →
+      xiStar ≤ chiTilde P.toCutoffParams c (k : ℝ) := fun k hk2 hkN =>
+    (hm c hc_cm k hk2 hkN).1.le
+  have hh0 := OuterStrip.h0Of_virasoro P c d hsh hct
+  have hu := OuterStrip.uProfOf_virasoro P c d hsh hct
+  have hhat := OuterStrip.hhatProfOf_virasoro P c d hsh hct
+  have hres := hc0 c hc_c0 d hd
+  dsimp only at hres ⊢
+  rw [hh0, hu, hhat] at hres
+  exact hres
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.e5Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e5Of
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperDesign.membershipOf_of_tails' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms membershipOf_of_tails
+
+/-! ### 2. Virasoro `E5` and `membership_of_tail` (exact original signatures preserved) -/
 
 /-- **`E5Tail`: the real-axis tail of `h_0`**, `|h_0(x)| ≤ A(c', d, P) e^{-c'L(x) - 2πx}` for `x ≥ x_split` (the constant may depend on
 `c'`, as in `E5`).  Open input of `e5` (a consequence of the two-sided asymptotics `E6`). -/
