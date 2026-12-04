@@ -1,5 +1,4 @@
 module
-
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimatesA4
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidPoint
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tred
@@ -7,11 +6,13 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tred
 /-!
 # FIVE-U assembly A4, step (δ): the cell assignment `v ↦ n(v)`
 
-* `kappa_sigmaHat_xsplit`: `κ σ̂(x_split) = |a_{N_split}|` (the site relation `τ̂(χ̃_N) = λ s_Ai(N)` of `E1`, `s_Ai(N) = |a_N|/κ`).
+* `kappa_sigmaHat_eq`: the site relation `κ (τ̂/λ) = |a_N|` for any `τ̂` value `T = λ s_Ai(N)` (value form).
+* `kappa_sigmaHat_xsplit`: `κ σ̂(x_split) = |a_{N_split}|` (`E1`, `mid_point` at `k = N_split`); general-`D` form
+  `kappa_sigmaHat_xsplitOf D` (`E1`, `mid_pointOf D`).
 * `cell_exists`: every `v ∈ [(|a_1| + |a_2|)/2, (|a_N| + |a_{N+1}|)/2]` lies in `AiryCell n` for some `2 ≤ n ≤ N`
   (the Voronoi cells of the zeros partition the half line; cell 1 is `[.., (|a_1| + |a_2|)/2]`, handled by `E8cellFirst`).
-* `window_cell`: for `c` large, every `v ∈ [(|a_1| + |a_2|)/2, κ σ̂(x_split)]` lies in `AiryCell n` for some `2 ≤ n ≤ N_split`.
-
+* `window_cell`, `window_cellOf D`: for `c` large, every `v ∈ [(|a_1| + |a_2|)/2, κ σ̂(x_split)]` lies in `AiryCell n` for some
+  `2 ≤ n ≤ N_split`.
 Class: proved.
 -/
 
@@ -41,6 +42,14 @@ theorem cell_exists {N : ℕ} (hN : 2 ≤ N) {v : ℝ} (h1 : (|airyZero 1| + |ai
     exact hnQ ⟨by omega, by simpa using not_le.mp hcon |>.le⟩
   · rw [heq]; exact h2
 
+/-- **Site relation, value form**: if `T = λ s_Ai(N)` with `s_Ai(N) = |a_N|/κ` (`2 ≤ N`), then `κ (T/λ) = |a_N|`. -/
+lemma kappa_sigmaHat_eq {c : ℝ} (hc0 : 0 < c) {N : ℕ} (hN : 2 ≤ N) {T : ℝ}
+    (hT : T = lam c * airySite N) : kappaComb * (T / lam c) = |airyZero N| := by
+  have hl : 0 < lam c := UpperE7.lam_pos' hc0
+  have hk : 0 < kappaComb := kappaComb_pos
+  rw [hT, mul_div_cancel_left₀ _ hl.ne', airySite_nodes (by omega)]
+  field_simp
+
 /-- `κ σ̂(x_split) = |a_{N_split}|` (`E1`, `mid_point` at `k = N_split`). -/
 theorem kappa_sigmaHat_xsplit (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c →
@@ -48,12 +57,29 @@ theorem kappa_sigmaHat_xsplit (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
   obtain ⟨c1, hc1, h⟩ := UpperE1.mid_point P0 hν
   refine ⟨c1, hc1, fun c hc hN => ?_⟩
   have ht := (h c hc (Nsplit P0 c) hN le_rfl).2.1
-  have hc0 : 0 < c := by linarith only [hc1, hc]
-  have hl : 0 < lam c := UpperE7.lam_pos' hc0
-  have hk : 0 < kappaComb := kappaComb_pos
-  unfold sigmaHat xsplit
-  rw [ht, airySite_nodes (by omega)]
-  field_simp
+  exact kappa_sigmaHat_eq (by linarith only [hc1, hc]) hN ht
+
+/-- General-`D` form of `kappa_sigmaHat_xsplit`: `κ σ̂^{(D)}(x_split^{(D)}) = |a_{N_split}|` (`mid_pointOf D`). -/
+theorem kappa_sigmaHat_xsplitOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c →
+      kappaComb * UpperE1.sigmaHatOf D P0 c (UpperE1.xsplitOf D P0 c) = |airyZero (Nsplit P0 c)| := by
+  obtain ⟨c1, hc1, h⟩ := UpperE1.mid_pointOf D P0 hν
+  refine ⟨c1, hc1, fun c hc hN => ?_⟩
+  have ht := (h c hc (Nsplit P0 c) hN le_rfl).2.1
+  exact kappa_sigmaHat_eq (by linarith only [hc1, hc]) hN ht
+
+/-- **(δ)** window covering, value form: every `v` between the end of cell 1 and `κ σ̂(x_split)` lies in an `AiryCell n`,
+`2 ≤ n ≤ N_split`, given the site relation for `κ σ̂(x_split)`. -/
+lemma window_cell_of_kappa {N : ℕ} {s : ℝ} (hN : 2 ≤ N) (hs : s = |airyZero N|) (v : ℝ)
+    (hv1 : (|airyZero 1| + |airyZero 2|) / 2 ≤ v) (hv2 : v ≤ s) :
+    ∃ n : ℕ, 2 ≤ n ∧ n ≤ N ∧ AiryCell n v := by
+  subst hs
+  refine cell_exists hN hv1 (hv2.trans ?_)
+  have : |airyZero N| ≤ |airyZero (N + 1)| := by
+    rw [abs_of_neg (airyZero_neg _), abs_of_neg (airyZero_neg _)]
+    have := airyZero_lt_of_lt (n := N) (m := N + 1) (by omega) (by omega)
+    linarith only [this]
+  linarith only [this]
 
 /-- **(δ)**: every `v` between the end of cell 1 and `κ σ̂(x_split)` lies in the cell of some `a_n`, `2 ≤ n ≤ N_split`. -/
 theorem window_cell (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
@@ -61,14 +87,17 @@ theorem window_cell (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
       (|airyZero 1| + |airyZero 2|) / 2 ≤ v → v ≤ kappaComb * sigmaHat P0 c (xsplit P0 c) →
       ∃ n : ℕ, 2 ≤ n ∧ n ≤ Nsplit P0 c ∧ AiryCell n v := by
   obtain ⟨c1, hc1, h⟩ := kappa_sigmaHat_xsplit P0 hν
-  refine ⟨c1, hc1, fun c hc hN v hv1 hv2 => ?_⟩
-  rw [h c hc hN] at hv2
-  refine cell_exists hN hv1 (hv2.trans ?_)
-  have : |airyZero (Nsplit P0 c)| ≤ |airyZero (Nsplit P0 c + 1)| := by
-    rw [abs_of_neg (airyZero_neg _), abs_of_neg (airyZero_neg _)]
-    have := airyZero_lt_of_lt (n := Nsplit P0 c) (m := Nsplit P0 c + 1) (by omega) (by omega)
-    linarith only [this]
-  linarith only [this]
+  exact ⟨c1, hc1, fun c hc hN v hv1 hv2 =>
+    window_cell_of_kappa hN (h c hc hN) v hv1 hv2⟩
+
+/-- General-`D` form of `window_cell`: the window covering over `D : OuterTipDatum` (`σ̂^{(D)}`, `x_split^{(D)}`). -/
+theorem window_cellOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c → ∀ v : ℝ,
+      (|airyZero 1| + |airyZero 2|) / 2 ≤ v → v ≤ kappaComb * UpperE1.sigmaHatOf D P0 c (UpperE1.xsplitOf D P0 c) →
+      ∃ n : ℕ, 2 ≤ n ∧ n ≤ Nsplit P0 c ∧ AiryCell n v := by
+  obtain ⟨c1, hc1, h⟩ := kappa_sigmaHat_xsplitOf D P0 hν
+  exact ⟨c1, hc1, fun c hc hN v hv1 hv2 =>
+    window_cell_of_kappa hN (h c hc hN) v hv1 hv2⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell.cell_exists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
