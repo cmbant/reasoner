@@ -373,10 +373,16 @@ from `FPFinal`).
     - Exports: `C14BandOf`, `C14WindowOf`, `C14VacuumOf`, `c14_comb_band_ofOf D h1 h5 h6`,
       `c14_vacuum_of_windowOf D hG h1 h3 h5 h6 h9 hwin`, `gw_c14_comb_band prob` (unconditional),
       `gw_c14_vacuum_of_window prob hwin`. A5 now reduces to the window clause `C14WindowOf` (B2–B5).
-  - **B2, comb side (33 files, 6.7k lines, needs the `E7Of` statement):** WindowCombSide, WindowMultiplier,
-    WindowPhysComb, WindowSigned, WindowSiteModel, WindowComb*, SiteError, Model*, Mid{Clean,ModelSum},
-    Pi0Pointwise, Chart*, Chi1Le, UpsReal, Window{Chart,Moments,Jets,Mass,Rate,Quad,Shell,FinitePart,J32},
-    AiryJacobian, ShiftBound, JrawBound.
+  - **B2, comb side (needs the `E7Of` statement):**
+    - **Part 1 DONE** (site model, midpoint, charts: WindowChart, ChartDeriv, ShiftBound, ChartReal, UpsReal, MidClean,
+      Pi0Pointwise, SiteError, WindowSiteModel, Model{Integrand,Cut,Jac,Pt,X}, Chi1Le; weight-free and untouched:
+      Mid{Core,Gronwall,Model,ModelSum,Weight}, WindowMidpoint, Model{Cov,Err}, AiryJacobian, JrawBound, WindowJets).
+      Exports `SiteModelOutOf D T …`, `window_site_model_ofOf`, `SiteModelOutOf.comb_hypotheses` (the `hwC`, `hrad`,
+      `hwin` inputs of `WindowHatSideOf`), `model_to_xOf_unif` (`T1` uniform in `P`), `chi1_le_chiTildeOf`, and the
+      bridge `e10Of_of_virasoro : E10 → E10Of virasoroOuterTipDatum virasoroTipThermalDatum`. No Of copies.
+    - **Part 2** (10 files, about 2.2k lines): Window{Quad,Mass,CombQuad,CombEstimate,Moments,Signed,Freeze,Multiplier,
+      PhysComb,CombSide}, ending in `C14CombSideOf D T`, `window_comb_side_ofOf D T (h7 : E7Of D)` and
+      `gw_window_comb_side`. Window{Rate,Shell,FinitePart,J32,Airy,Laplace,Slit,TransformBound} are weight-free.
   - **B3, Hankel side: DONE** (Hat{Win,Total,Assembly,Eodd,Etilde,J32,Jets,Remainder}, WindowHatSide, Gx{Err,Size,Win};
     HatDvX and HatComb are weight-free and unchanged; new `UpperA5HatChart` and `UpperA5HatGW`).
     - Export: `WindowHatSideOf D T τ0 T1` (the window split, the amplitude `Cpre` with the four pointwise conditions
