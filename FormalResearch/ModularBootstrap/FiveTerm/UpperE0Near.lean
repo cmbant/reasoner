@@ -16,6 +16,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE0
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.Upper.Ramped
+open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 /-- Cauchy estimates for `f` and `f'`. -/
 lemma cauchy_bounds {f : ℂ → ℂ} {R B : ℝ} (hR : 0 < R) (hd : DifferentiableOn ℂ f (ball (0 : ℂ) R))
@@ -99,6 +100,51 @@ theorem near_bounds {δ ρ0 MY : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (h : Rad �
   have hnτ : ‖(τ : ℂ)‖ = τ := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hτ0]
   refine ⟨?_, ?_, ?_⟩
   · have := (psiHol_bound hδ0.le hδ1.le h (τ := (τ : ℂ)) (by rw [hnτ]; linarith [h.pos]))
+    rw [← hre τ hτ0 hρ4]
+    exact (Complex.abs_re_le_norm _).trans this
+  · rw [hfirst τ hτ0 hρ4]
+    exact (Complex.abs_re_le_norm _).trans (c1 _ (by rw [hnτ]; linarith [h.pos]))
+  · rw [hsecond]
+    exact (Complex.abs_re_le_norm _).trans (c2 _ (by rw [hnτ]; exact hτ))
+
+/-- **Near-tip bounds for any `D : OuterTipDatum`** (`0 < τ ≤ ρ₀/4`):
+`|Ψ| ≤ B`, `|Ψ'| ≤ B/(ρ₀/4)`, `|Ψ''| ≤ B/(ρ₀/4)²`. -/
+theorem near_boundsOf (D : OuterTipDatum) {δ ρ0 MY : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (h : RadOf D ρ0 MY) {τ : ℝ} (hτ0 : 0 < τ) (hτ : τ ≤ ρ0 / 4) :
+    |psiDeltaOf D δ τ| ≤ MY ^ (1 / 2 : ℝ) * (D.Mout + 1) / tipC ∧
+      |deriv (psiDeltaOf D δ) τ| ≤ (MY ^ (1 / 2 : ℝ) * (D.Mout + 1) / tipC) / (ρ0 / 4) ∧
+      |deriv (deriv (psiDeltaOf D δ)) τ| ≤ (MY ^ (1 / 2 : ℝ) * (D.Mout + 1) / tipC) / (ρ0 / 4) / (ρ0 / 4) := by
+  set B : ℝ := MY ^ (1 / 2 : ℝ) * (D.Mout + 1) / tipC with hB
+  have hd := psiHolOf_differentiableOn D hδ0.le hδ1.le h
+  have hb : ∀ z ∈ ball (0 : ℂ) ρ0, ‖psiHolOf D δ z‖ ≤ B := fun z hz =>
+    psiHolOf_bound D hδ0.le hδ1.le h (mem_ball_zero_iff.mp hz).le
+  obtain ⟨c1, c2⟩ := cauchy_bounds h.pos hd hb
+  have hρ4 : τ < ρ0 := by linarith [h.pos]
+  have hreal : ∀ t : ℝ, 0 < t → t < ρ0 → psiHolOf D δ (t : ℂ) = ((psiDeltaOf D δ t : ℝ) : ℂ) := fun t ht0 ht1 => by
+    rw [psiHolOf_real D h (by rw [abs_of_pos ht0]; exact ht1.le), psiDeltaOf_pos D h ht0 ht1]
+  have hre : ∀ t : ℝ, 0 < t → t < ρ0 → (psiHolOf D δ (t : ℂ)).re = psiDeltaOf D δ t := fun t ht0 ht1 => by
+    rw [hreal t ht0 ht1]; simp
+  have hdiffAt : ∀ t : ℝ, 0 < t → t < ρ0 → DifferentiableAt ℂ (psiHolOf D δ) (t : ℂ) := fun t ht0 ht1 =>
+    hd.differentiableAt (isOpen_ball.mem_nhds (by
+      rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]; exact ht1))
+  have hevIoo : ∀ t : ℝ, 0 < t → t < ρ0 → ∀ᶠ x : ℝ in 𝓝 t, 0 < x ∧ x < ρ0 := fun t ht0 ht1 =>
+    Ioo_mem_nhds ht0 ht1
+  have hfirst : ∀ t : ℝ, 0 < t → t < ρ0 → deriv (psiDeltaOf D δ) t = (deriv (psiHolOf D δ) (t : ℂ)).re := by
+    intro t ht0 ht1
+    apply deriv_eq_re (hdiffAt t ht0 ht1)
+    filter_upwards [hevIoo t ht0 ht1] with x hx
+    exact (hre x hx.1 hx.2).symm
+  have hdd : DifferentiableOn ℂ (deriv (psiHolOf D δ)) (ball (0 : ℂ) ρ0) := hd.deriv isOpen_ball
+  have hsecond : deriv (deriv (psiDeltaOf D δ)) τ = (deriv (deriv (psiHolOf D δ)) (τ : ℂ)).re := by
+    have hdA : DifferentiableAt ℂ (deriv (psiHolOf D δ)) (τ : ℂ) :=
+      hdd.differentiableAt (isOpen_ball.mem_nhds (by
+        rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hτ0]; exact hρ4))
+    apply deriv_eq_re hdA
+    filter_upwards [hevIoo τ hτ0 hρ4] with x hx
+    exact hfirst x hx.1 hx.2
+  have hnτ : ‖(τ : ℂ)‖ = τ := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hτ0]
+  refine ⟨?_, ?_, ?_⟩
+  · have := (psiHolOf_bound D hδ0.le hδ1.le h (τ := (τ : ℂ)) (by rw [hnτ]; linarith [h.pos]))
     rw [← hre τ hτ0 hρ4]
     exact (Complex.abs_re_le_norm _).trans this
   · rw [hfirst τ hτ0 hρ4]

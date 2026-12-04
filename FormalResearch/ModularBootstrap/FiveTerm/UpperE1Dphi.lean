@@ -20,10 +20,13 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 open OuterStrip
 
-lemma continuousOn_dphi (δ : ℝ) : ContinuousOn (dphi δ) (Ici xiStar) := by
-  unfold dphi thetaOutX yOfX tauOfX
-  obtain ⟨_, -, _, _, hd1, -, -⟩ := thetaOutT_data
-  have hc_theta : Continuous thetaOutT := continuous_iff_continuousAt.mpr fun x => (hd1 x).continuousAt
+lemma dphiOf_xiStar (D : OuterStripDatum) (δ : ℝ) : D.dphi δ xiStar = 0 := by
+  unfold OuterStripDatum.dphi OuterStripDatum.thetaOutX
+  rw [tauOfX_xiStar, D.thetaOutT_zero, yOfX_xiStar, mul_zero, Real.arctan_zero, sub_self, mul_zero, neg_zero, add_zero]
+
+lemma continuousOn_dphiOf (D : OuterStripDatum) (δ : ℝ) : ContinuousOn (D.dphi δ) (Ici xiStar) := by
+  unfold OuterStripDatum.dphi OuterStripDatum.thetaOutX yOfX tauOfX
+  have hc_theta : Continuous D.thetaOutT := D.continuous_thetaOutT
   have hc_arcosh : ContinuousOn (fun x : ℝ => (2 / π) * Real.arcosh (Real.cosh (π * x) / √2)) (Ici xiStar) := by
     refine ContinuousOn.mul continuousOn_const ?_
     have h_eq : EqOn (fun x : ℝ => Real.arcosh (Real.cosh (π * x) / √2))
@@ -46,36 +49,43 @@ lemma continuousOn_dphi (δ : ℝ) : ContinuousOn (dphi δ) (Ici xiStar) := by
     (continuousOn_const.mul ((Real.continuous_arctan.comp (continuous_const.mul hc_y)).sub
       (Real.continuous_arctan.comp hc_y)).continuousOn)
 
-lemma hasDerivAt_dphi {δ y : ℝ} (hy : xiStar < y) :
-    HasDerivAt (dphi δ) (deriv (dphi δ) y) y := by
-  obtain ⟨_, -, Θ1, _, hd1, -, -⟩ := thetaOutT_data
-  have h1 : HasDerivAt (fun τ => -thetaOutT τ + gfun (1 - δ) τ) (-Θ1 (tauOfX y) + g1 (1 - δ) (tauOfX y)) (tauOfX y) :=
+lemma continuousOn_dphi (δ : ℝ) : ContinuousOn (dphi δ) (Ici xiStar) :=
+  continuousOn_dphiOf virasoroOuterStripDatum δ
+
+lemma hasDerivAt_dphiOf (D : OuterStripDatum) {δ y : ℝ} (hy : xiStar < y) :
+    HasDerivAt (D.dphi δ) (deriv (D.dphi δ) y) y := by
+  obtain ⟨_, -, Θ1, _, hd1, -, -⟩ := D.thetaOutT_data
+  have h1 : HasDerivAt (fun τ => -D.thetaOutT τ + gfun (1 - δ) τ) (-Θ1 (tauOfX y) + g1 (1 - δ) (tauOfX y)) (tauOfX y) :=
     (hd1 (tauOfX y)).neg.add (hasDerivAt_gfun _ (tauOfX y))
-  have hth : HasDerivAt (fun w => -thetaOutT (tauOfX w) + gfun (1 - δ) (tauOfX w))
+  have hth : HasDerivAt (fun w => -D.thetaOutT (tauOfX w) + gfun (1 - δ) (tauOfX w))
       ((-Θ1 (tauOfX y) + g1 (1 - δ) (tauOfX y)) * tx y) y :=
     h1.scomp y (hasDerivAt_tauOfX hy) |>.congr_deriv (by simp [smul_eq_mul, mul_comm])
   have hev : ∀ᶠ w in 𝓝 y, xiStar < w := Ioi_mem_nhds hy
-  have hF : dphi δ =ᶠ[𝓝 y] fun w => -thetaOutT (tauOfX w) + gfun (1 - δ) (tauOfX w) :=
-    hev.mono fun w hw => dphi_eq hw
+  have hF : D.dphi δ =ᶠ[𝓝 y] fun w => -D.thetaOutT (tauOfX w) + gfun (1 - δ) (tauOfX w) :=
+    hev.mono fun w hw => dphiOf_eq D hw
   exact (hth.congr_of_eventuallyEq hF).differentiableAt.hasDerivAt
 
-lemma differentiableAt_deriv_dphi {δ y : ℝ} (hy : xiStar < y) :
-    DifferentiableAt ℝ (deriv (dphi δ)) y := by
-  obtain ⟨_, -, Θ1, Θ2, hd1, hd2, -, -, -, -⟩ := thetaOutT_data
+lemma hasDerivAt_dphi {δ y : ℝ} (hy : xiStar < y) :
+    HasDerivAt (dphi δ) (deriv (dphi δ) y) y :=
+  hasDerivAt_dphiOf virasoroOuterStripDatum hy
+
+lemma differentiableAt_deriv_dphiOf (D : OuterStripDatum) {δ y : ℝ} (hy : xiStar < y) :
+    DifferentiableAt ℝ (deriv (D.dphi δ)) y := by
+  obtain ⟨_, -, Θ1, Θ2, hd1, hd2, -, -, -, -⟩ := D.thetaOutT_data
   have hev : ∀ᶠ w in 𝓝 y, xiStar < w := Ioi_mem_nhds hy
   have hFd : ∀ w, xiStar < w →
-      deriv (dphi δ) w = (-Θ1 (tauOfX w) + g1 (1 - δ) (tauOfX w)) * tx w := by
+      deriv (D.dphi δ) w = (-Θ1 (tauOfX w) + g1 (1 - δ) (tauOfX w)) * tx w := by
     intro w hw
-    have h1 : HasDerivAt (fun τ => -thetaOutT τ + gfun (1 - δ) τ)
+    have h1 : HasDerivAt (fun τ => -D.thetaOutT τ + gfun (1 - δ) τ)
         (-Θ1 (tauOfX w) + g1 (1 - δ) (tauOfX w)) (tauOfX w) :=
       (hd1 (tauOfX w)).neg.add (hasDerivAt_gfun _ (tauOfX w))
-    have hth : HasDerivAt (fun v => -thetaOutT (tauOfX v) + gfun (1 - δ) (tauOfX v))
+    have hth : HasDerivAt (fun v => -D.thetaOutT (tauOfX v) + gfun (1 - δ) (tauOfX v))
         ((-Θ1 (tauOfX w) + g1 (1 - δ) (tauOfX w)) * tx w) w :=
       h1.scomp w (hasDerivAt_tauOfX hw) |>.congr_deriv (by simp [smul_eq_mul, mul_comm])
-    have hF : dphi δ =ᶠ[𝓝 w] fun v => -thetaOutT (tauOfX v) + gfun (1 - δ) (tauOfX v) :=
-      (show ∀ᶠ v in 𝓝 w, xiStar < v from Ioi_mem_nhds hw).mono fun v hv => dphi_eq hv
+    have hF : D.dphi δ =ᶠ[𝓝 w] fun v => -D.thetaOutT (tauOfX v) + gfun (1 - δ) (tauOfX v) :=
+      (show ∀ᶠ v in 𝓝 w, xiStar < v from Ioi_mem_nhds hw).mono fun v hv => dphiOf_eq D hv
     exact (hF.deriv_eq).trans hth.deriv
-  have heq : deriv (dphi δ) =ᶠ[𝓝 y] fun w => (-Θ1 (tauOfX w) + g1 (1 - δ) (tauOfX w)) * tx w :=
+  have heq : deriv (D.dphi δ) =ᶠ[𝓝 y] fun w => (-Θ1 (tauOfX w) + g1 (1 - δ) (tauOfX w)) * tx w :=
     hev.mono fun w hw => hFd w hw
   refine DifferentiableAt.congr_of_eventuallyEq ?_ heq
   have h3 : HasDerivAt (fun w => -Θ1 (tauOfX w) + g1 (1 - δ) (tauOfX w))
@@ -84,6 +94,10 @@ lemma differentiableAt_deriv_dphi {δ y : ℝ} (hy : xiStar < y) :
       (hd2 (tauOfX y)).neg.add (hasDerivAt_g1 _ (tauOfX y))
     exact h2.scomp y (hasDerivAt_tauOfX hy) |>.congr_deriv (by simp [smul_eq_mul, mul_comm])
   exact (h3.mul (hasDerivAt_tx hy)).differentiableAt
+
+lemma differentiableAt_deriv_dphi {δ y : ℝ} (hy : xiStar < y) :
+    DifferentiableAt ℝ (deriv (dphi δ)) y :=
+  differentiableAt_deriv_dphiOf virasoroOuterStripDatum hy
 
 /-- `y(x)² ≤ D(x)²/8`. -/
 lemma yOfX_sq_le {x : ℝ} (hx : xiStar < x) : yOfX x ^ 2 ≤ Dx x ^ 2 / 8 := by
@@ -140,11 +154,13 @@ lemma arctan_sub_le {u v : ℝ} (h : u ≤ v) : Real.arctan v - Real.arctan u �
   have := image_sub_le_mul_sub_of_deriv_le (f := Real.arctan) Real.differentiable_arctan hd h
   linarith
 
-/-- **`|δφ_δ(x)| ≤ C √(x-ξ_*)`**, uniformly in `δ ∈ [0, 1]` and in `x > ξ_*`. -/
-theorem dphi_abs_le_sqrt : ∃ C : ℝ, 0 < C ∧ ∀ δ x : ℝ, 0 ≤ δ → δ ≤ 1 → xiStar < x →
-    |dphi δ x| ≤ C * √(x - xiStar) := by
-  obtain ⟨C0, hC0, hd⟩ := dphi_abs_le
-  obtain ⟨C2, hC2, hθ, -⟩ := outerS2
+/-- **`|D.dphi δ x| ≤ C √(x-ξ_*)`** (`cts:upper-design` (1), `ctu:tip-window`), uniformly in
+`δ ∈ [0, 1]` and in `x > ξ_*`, for any `D : OuterStripDatum`. -/
+theorem dphiOf_abs_le_sqrt (D : OuterStripDatum) :
+    ∃ C : ℝ, 0 < C ∧ ∀ δ x : ℝ, 0 ≤ δ → δ ≤ 1 → xiStar < x →
+      |D.dphi δ x| ≤ C * √(x - xiStar) := by
+  obtain ⟨C0, hC0, hd⟩ := dphiOf_abs_le D
+  obtain ⟨C2, hC2, hθ, -⟩ := outerS2Of D
   obtain ⟨K, hK, hyK⟩ := yOfX_le_sqrt
   refine ⟨C0 + C2 + K, by positivity, fun δ x hδ0 hδ1 hx => ?_⟩
   have hr0 : 0 < x - xiStar := sub_pos.mpr hx
@@ -159,7 +175,7 @@ theorem dphi_abs_le_sqrt : ∃ C : ℝ, 0 < C ∧ ∀ δ x : ℝ, 0 ≤ δ → �
     have hb := arctan_sub_le (u := (1 - δ) * yOfX x) (v := yOfX x) (by nlinarith)
     have hc : 0 ≤ Real.arctan (yOfX x) - Real.arctan ((1 - δ) * yOfX x) := by linarith
     have hδy : δ * yOfX x ≤ yOfX x := by nlinarith
-    unfold dphi
+    unfold OuterStripDatum.dphi
     rw [abs_le] at h1 ⊢
     constructor <;> nlinarith [h1.1, h1.2, hb, hc, hy, hδy, mul_nonneg hC0.le hs0]
   · push Not at hr
@@ -168,6 +184,15 @@ theorem dphi_abs_le_sqrt : ∃ C : ℝ, 0 < C ∧ ∀ δ x : ℝ, 0 ≤ δ → �
     have := hd δ x hx
     have : C0 ≤ C0 * √(x - xiStar) := by nlinarith
     nlinarith [mul_nonneg hC2.le hs0, mul_nonneg hK.le hs0]
+
+/-- **`|δφ_δ(x)| ≤ C √(x-ξ_*)`**, uniformly in `δ ∈ [0, 1]` and in `x > ξ_*`. -/
+theorem dphi_abs_le_sqrt : ∃ C : ℝ, 0 < C ∧ ∀ δ x : ℝ, 0 ≤ δ → δ ≤ 1 → xiStar < x →
+    |dphi δ x| ≤ C * √(x - xiStar) :=
+  dphiOf_abs_le_sqrt virasoroOuterStripDatum
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.dphiOf_abs_le_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms dphiOf_abs_le_sqrt
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.dphi_abs_le_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

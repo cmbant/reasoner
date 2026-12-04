@@ -291,4 +291,65 @@ lemma psiDelta_neg {δ ρ0 MY ρ1 : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (h 
   field_simp
   ring
 
+/-! ### Parametrised negative-side trace over `D : OuterTipDatum` -/
+
+lemma oddLogFOf_eq (D : OuterTipDatum) {δ u : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hu : |u| < 1) :
+    D.oddLogF δ u = -(u / 2) * aArcR δ (-u ^ 2) - u * (D.Tout ((-u ^ 2 : ℝ) : ℂ)).re := by
+  unfold OuterTipDatum.oddLogF
+  have hmu : |-u| < 1 := by rwa [abs_neg]
+  rw [Complex.div_ofNat_re, Complex.sub_re, re_log_mEps hδ0 hδ1 hu, re_log_mEps hδ0 hδ1 hmu]
+  have := log_sub_eq hδ0 hδ1 hu
+  have e3 : (1 : ℝ) - -u = 1 + u := by ring
+  have e4 : (1 : ℝ) - (1 - δ) * -u = 1 + (1 - δ) * u := by ring
+  rw [e3, e4]
+  linarith only [this]
+
+/-- **The real trace on `τ < 0` for any `D : OuterTipDatum`.** -/
+lemma psiDeltaOf_neg (D : OuterTipDatum) {δ ρ0 MY ρ1 : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (h : RadOf D ρ0 MY)
+    (hρ1 : ∀ τ : ℝ, -ρ1 < τ → τ < 0 →
+      ∃ x : ℝ, 0 < x ∧ x < xiStar ∧ langerTau x = τ ∧
+        (Real.cosh (π * x) - √2) / (Real.cosh (π * x) + √2) = τ * Yr τ)
+    {τ : ℝ} (hτ1 : -ρ1 < τ) (hτ2 : τ < 0) (hτ : |τ| ≤ ρ0) : psiDeltaOf D δ τ = realPsiOf D δ τ := by
+  obtain ⟨x, hx0, hxξ, hlt, hrat⟩ := hρ1 τ hτ1 hτ2
+  have hτr : |τ| < psiBase.rY := hτ.trans_lt h.ltY
+  have hYp := Yr_pos hτr
+  have hxN := xOfTauNeg_eq hx0 hxξ hlt
+  obtain ⟨_, hw2⟩ := w_abs_leOf h hτ
+  set w : ℝ := τ * Yr τ with hw
+  have hwneg : w < 0 := mul_neg_of_neg_of_pos hτ2 hYp
+  set u : ℝ := √(-w) with hu
+  have hu2 : u ^ 2 = -w := Real.sq_sqrt (by linarith)
+  have hu0 : 0 < u := Real.sqrt_pos.mpr (by linarith)
+  have hwu : -u ^ 2 = w := by rw [hu2]; ring
+  have hulim : |u| < 1 := by
+    rw [abs_of_pos hu0]
+    by_contra hcon
+    push Not at hcon
+    nlinarith only [hu2, hcon, hw2, abs_of_neg hwneg]
+  have hc : 0 < Real.cosh (π * x) + √2 := by have := Real.cosh_pos (π * x); positivity
+  have hq : (√2 - Real.cosh (π * x)) / (√2 + Real.cosh (π * x)) = -w := by
+    rw [← hrat]
+    have : √2 + Real.cosh (π * x) = Real.cosh (π * x) + √2 := by ring
+    rw [this]
+    have : Real.cosh (π * x) + √2 ≠ 0 := hc.ne'
+    field_simp
+    ring
+  have hzeta : (zetaD (xOfTauNeg τ : ℂ)).re = u := by
+    rw [hxN, zetaD_re (by rw [hq]; linarith), hq]
+  have hst : 0 < √(-τ) := Real.sqrt_pos.mpr (by linarith)
+  have hsq : u = √(-τ) * √(Yr τ) := by
+    rw [hu, ← Real.sqrt_mul (by linarith)]
+    congr 1
+    rw [hw]; ring
+  unfold psiDeltaOf
+  simp only [not_lt.mpr hτ2.le, hτ2, ↓reduceIte]
+  rw [hzeta, oddLogFOf_eq D hδ0 hδ1 hulim, hwu]
+  unfold realPsiOf
+  rw [← hw, hsq]
+  have hC := tipC_pos
+  have hk := kTip_pos
+  unfold tipC at hC ⊢
+  field_simp
+  ring
+
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE0

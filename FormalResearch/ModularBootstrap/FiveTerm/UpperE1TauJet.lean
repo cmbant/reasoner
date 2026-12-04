@@ -18,22 +18,24 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 open OuterStrip UpperDesign FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.Upper.Ramped
 
-/-- The jet of `δφ_δ`, weight `1/2` (`|δφ| ≤ C√r`, `|δφ'| ≤ C r^{-1/2}`, `|δφ''| ≤ C r^{-3/2}`, `|δφ'''| ≤ C r^{-5/2}`). -/
-lemma dphi_jet : ∃ B : ℝ, 0 < B ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
-    WJet (dphi δ) (deriv (dphi δ)) (deriv (deriv (dphi δ))) (deriv (deriv (deriv (dphi δ)))) (1 / 2) B := by
-  obtain ⟨C1, hC1, hs1⟩ := dphi_abs_le_sqrt
-  obtain ⟨C4, hC4, h4⟩ := outerS4a
-  obtain ⟨C3, hC3, h3⟩ := dphi_third
+/-- The jet of `δφ_δ` over an `OuterStripDatum`, weight `1/2`
+(`|δφ| ≤ C√r`, `|δφ'| ≤ C r^{-1/2}`, `|δφ''| ≤ C r^{-3/2}`, `|δφ'''| ≤ C r^{-5/2}`, `cts:upper-design`, `ctu:strip`). -/
+lemma dphiOf_jet (D : OuterStripDatum) : ∃ B : ℝ, 0 < B ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+    WJet (D.dphi δ) (deriv (D.dphi δ)) (deriv (deriv (D.dphi δ))) (deriv (deriv (deriv (D.dphi δ)))) (1 / 2) B := by
+  obtain ⟨C1, hC1, hs1⟩ := dphiOf_abs_le_sqrt D
+  obtain ⟨C4, hC4, h4⟩ := outerS4aOf D
+  obtain ⟨C3, hC3, h3⟩ := dphiOf_third D
   refine ⟨C1 + C4 + C3, by positivity, fun δ hδ0 hδ1 => ⟨fun x hx => ?_, fun x hx hr => ?_⟩⟩
-  · refine ⟨hasDerivAt_dphi hx, (differentiableAt_deriv_dphi hx).hasDerivAt,
+  · refine ⟨hasDerivAt_dphiOf D hx, (differentiableAt_deriv_dphiOf D hx).hasDerivAt,
       (h3 δ hδ0.le (by linarith) x hx).1.hasDerivAt⟩
   · have hr0 : 0 < x - xiStar := sub_pos.mpr hx
     set r := x - xiStar with hrdef
-    have hE : Real.exp (-(π * x)) ≤ 1 := by
+    have hE : Real.exp (-(D.decayRateX * x)) ≤ 1 := by
       apply Real.exp_le_one_iff.mpr
       have : 0 < x := xiStar_pos.trans hx
-      nlinarith [Real.pi_pos]
-    have hE0 : 0 ≤ Real.exp (-(π * x)) := (Real.exp_pos _).le
+      have := D.hDecayRateX_pos
+      nlinarith
+    have hE0 : 0 ≤ Real.exp (-(D.decayRateX * x)) := (Real.exp_pos _).le
     have hmin : min r 1 = r := min_eq_left hr
     obtain ⟨hd1, hd2⟩ := h4 δ hδ0 hδ1 x hx
     obtain ⟨-, hd3⟩ := h3 δ hδ0.le (by linarith) x hx
@@ -50,15 +52,20 @@ lemma dphi_jet : ∃ B : ℝ, 0 < B ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
     · have := hs1 δ x hδ0.le (by linarith) hx
       rw [Real.sqrt_eq_rpow] at this
       nlinarith only [this, p0, hC4, hC3]
-    · calc |deriv (dphi δ) x| ≤ C4 * r ^ (1 / 2 - 1 : ℝ) * Real.exp (-(π * x)) := hd1
+    · calc |deriv (D.dphi δ) x| ≤ C4 * r ^ (1 / 2 - 1 : ℝ) * Real.exp (-(D.decayRateX * x)) := hd1
         _ ≤ C4 * r ^ (1 / 2 - 1 : ℝ) * 1 := mul_le_mul_of_nonneg_left hE (by positivity)
         _ ≤ _ := by nlinarith only [p1, hC1, hC3]
-    · calc |deriv (deriv (dphi δ)) x| ≤ C4 * r ^ (1 / 2 - 2 : ℝ) * Real.exp (-(π * x)) := hd2
+    · calc |deriv (deriv (D.dphi δ)) x| ≤ C4 * r ^ (1 / 2 - 2 : ℝ) * Real.exp (-(D.decayRateX * x)) := hd2
         _ ≤ C4 * r ^ (1 / 2 - 2 : ℝ) * 1 := mul_le_mul_of_nonneg_left hE (by positivity)
         _ ≤ _ := by nlinarith only [p2, hC1, hC3]
-    · calc |deriv (deriv (deriv (dphi δ))) x| ≤ C3 * (r ^ (1 / 2 - 3 : ℝ) * Real.exp (-(π * x))) := hd3
+    · calc |deriv (deriv (deriv (D.dphi δ))) x| ≤ C3 * (r ^ (1 / 2 - 3 : ℝ) * Real.exp (-(D.decayRateX * x))) := hd3
         _ ≤ C3 * (r ^ (1 / 2 - 3 : ℝ) * 1) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hE p3) hC3.le
         _ ≤ _ := by nlinarith only [p3, hC1, hC4]
+
+/-- The jet of `δφ_δ`, weight `1/2` (`|δφ| ≤ C√r`, `|δφ'| ≤ C r^{-1/2}`, `|δφ''| ≤ C r^{-3/2}`, `|δφ'''| ≤ C r^{-5/2}`). -/
+lemma dphi_jet : ∃ B : ℝ, 0 < B ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
+    WJet (dphi δ) (deriv (dphi δ)) (deriv (deriv (dphi δ))) (deriv (deriv (deriv (dphi δ)))) (1 / 2) B :=
+  dphiOf_jet virasoroOuterStripDatum
 
 
 lemma tauHat_of_jets {T τ τ1 τ2 τ3 F0 F1 F2 F3 : ℝ → ℝ} {Bt B c : ℝ} (hc : 0 < c)

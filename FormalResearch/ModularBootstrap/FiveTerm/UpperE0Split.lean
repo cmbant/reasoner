@@ -15,7 +15,7 @@ open Complex Metric Set Filter Topology
 open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE0
-open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
+open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 lemma virasoroTM_zero {w : ℂ} (hw : ‖w‖ ≤ 1 / 16) : virasoroTM 0 w = 0 := by
   unfold virasoroTM
@@ -131,5 +131,62 @@ lemma psi0_hasDerivAt : HasDerivAt (virasoroPsiEps 0) (gamma0 : ℂ) 0 := by
   have := hd.hasDerivAt
   have e : deriv (virasoroPsiEps 0) 0 = (gamma0 : ℂ) := by apply Complex.ext <;> simp [him, hre]
   rwa [e] at this
+
+/-! ### Parametrised split `psiHolOf D = -D.psi0(-τ) + Edel` over `D : OuterTipDatum` -/
+
+lemma psi0Of_eq (D : OuterTipDatum) (τ : ℂ) :
+    D.psi0 (-τ) = psiBase.Y0 τ ^ ((1 / 2 : ℝ) : ℂ) / (tipC : ℂ) * D.Tout (τ * psiBase.Y0 τ) := by
+  unfold OuterTipDatum.psi0
+  simp only [neg_neg]
+  rw [tipC_eq]
+
+lemma psiHolOf_split (D : OuterTipDatum) (δ : ℝ) (τ : ℂ) :
+    psiHolOf D δ τ = -D.psi0 (-τ) + Edel δ τ := by
+  rw [psi0Of_eq D τ]
+  unfold psiHolOf Edel
+  ring
+
+lemma Edel_differentiableOnOf {D : OuterTipDatum} {δ ρ0 MY : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
+    (h : RadOf D ρ0 MY) :
+    DifferentiableOn ℂ (Edel δ) (ball (0 : ℂ) ρ0) := by
+  intro τ hτ
+  have hτn : ‖τ‖ < ρ0 := mem_ball_zero_iff.mp hτ
+  have hτY : τ ∈ ball (0 : ℂ) psiBase.rY := by
+    rw [mem_ball_zero_iff]; exact hτn.trans h.ltY
+  have hY : DifferentiableAt ℂ psiBase.Y0 τ := psiBase.hY0_diff.differentiableAt (isOpen_ball.mem_nhds hτY)
+  have hsl : psiBase.Y0 τ ∈ Complex.slitPlane := (psiBase.hY0_pos τ hτY).2
+  have hw : DifferentiableAt ℂ (fun τ => τ * psiBase.Y0 τ) τ := differentiableAt_id.mul hY
+  have hA : DifferentiableAt ℂ (aArc δ) (τ * psiBase.Y0 τ) :=
+    aArc_hasDerivAt hδ0 hδ1 (by have := (h.norm_w hτn.le).2; linarith)
+  unfold Edel
+  exact ((((hY.cpow_const hsl).neg).div_const _).mul ((hA.comp τ hw).div_const 2)).differentiableWithinAt
+
+lemma Edel_boundOf {D : OuterTipDatum} {δ ρ0 MY : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
+    (h : RadOf D ρ0 MY) {τ : ℂ} (hτ : ‖τ‖ ≤ ρ0) :
+    ‖Edel δ τ‖ ≤ MY ^ (1 / 2 : ℝ) / tipC * δ := by
+  unfold Edel
+  rw [norm_mul, norm_div, norm_neg, Complex.norm_cpow_real, Complex.norm_real, Real.norm_of_nonneg tipC_pos.le]
+  have h1 : ‖psiBase.Y0 τ‖ ^ (1 / 2 : ℝ) ≤ MY ^ (1 / 2 : ℝ) :=
+    Real.rpow_le_rpow (norm_nonneg _) (h.hY τ hτ) (by norm_num)
+  have hw := h.norm_w hτ
+  have hA : ‖aArc δ (τ * psiBase.Y0 τ)‖ ≤ 2 * δ := by
+    have := aArc_norm_le hδ0 hδ1 (ρ := 1 / 16) hw.2 (by norm_num)
+    have h3 : δ / (1 - 1 / 16) ≤ 2 * δ := by rw [div_le_iff₀ (by norm_num)]; linarith
+    linarith
+  have h2 : ‖aArc δ (τ * psiBase.Y0 τ) / 2‖ ≤ δ := by rw [norm_div]; norm_num; linarith
+  exact mul_le_mul (div_le_div_of_nonneg_right h1 tipC_pos.le) h2 (norm_nonneg _)
+    (div_nonneg (Real.rpow_nonneg h.hMY.le _) tipC_pos.le)
+
+lemma Edel_deriv_boundOf {D : OuterTipDatum} {δ ρ0 MY : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
+    (h : RadOf D ρ0 MY) :
+    ‖deriv (Edel δ) 0‖ ≤ MY ^ (1 / 2 : ℝ) / tipC * δ / (ρ0 / 2) := by
+  have hr : 0 < ρ0 / 2 := half_pos h.pos
+  have hd : DiffContOnCl ℂ (Edel δ) (ball (0 : ℂ) (ρ0 / 2)) := by
+    apply DifferentiableOn.diffContOnCl
+    rw [closure_ball _ hr.ne']
+    exact (Edel_differentiableOnOf hδ0 hδ1 h).mono (closedBall_subset_ball (by linarith [h.pos]))
+  refine Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hr hd (fun z hz => ?_)
+  have : ‖z‖ ≤ ρ0 := by rw [mem_sphere_zero_iff_norm] at hz; linarith [h.pos]
+  exact Edel_boundOf hδ0 hδ1 h this
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE0

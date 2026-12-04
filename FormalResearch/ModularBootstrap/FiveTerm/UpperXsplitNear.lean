@@ -1,7 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
-public import FormalResearch.ModularBootstrap.FiveTerm.OuterX
+public import FormalResearch.ModularBootstrap.FiveTerm.OuterStripDatum
 
 /-!
 # `x_split` is close to the tip (C11 (2), `cts:regI-vdC`; used by `E4`)
@@ -21,22 +21,25 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 open UpperDesign OuterStrip
 open FormalResearch.ModularBootstrap.Upper.Comb
 
-/-- The slit phase `δφ_δ(x)` is bounded on `x > ξ_*`, uniformly in `δ` (`OuterS2`). -/
-lemma dphi_abs_le : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ δ x : ℝ, xiStar < x → |dphi δ x| ≤ C₀ := by
-  obtain ⟨C, hC, h1, -, -, -, L, hL⟩ := outerS2
-  have hθ : ∀ x : ℝ, xiStar < x → |thetaOutX x| ≤ 3 * C := by
+/-- The slit phase `D.dphi δ x` is bounded on `x > ξ_*`, uniformly in `δ` (`OuterS2Of D`,
+`cts:smooth-env` (3), `ctu:piece4-decay`). -/
+lemma dphiOf_abs_le (D : OuterStripDatum) :
+    ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ δ x : ℝ, xiStar < x → |D.dphi δ x| ≤ C₀ := by
+  obtain ⟨C, hC, h1, -, -, -, L, hL⟩ := outerS2Of D
+  have hα := D.hDecayRateX_pos
+  have hθ : ∀ x : ℝ, xiStar < x → |D.thetaOutX x| ≤ 3 * C := by
     intro x hx
     have hL1 : |L| ≤ 2 * C := by
       have h1' := h1 (xiStar + 1) (by linarith) (by linarith)
       have h2' := hL (xiStar + 1) (by linarith)
-      have hexp : Real.exp (-(π * (xiStar + 1))) ≤ 1 := Real.exp_le_one_iff.mpr (by
-        have := Real.pi_pos; have := xiStar_pos; nlinarith)
+      have hexp : Real.exp (-(D.decayRateX * (xiStar + 1))) ≤ 1 := Real.exp_le_one_iff.mpr (by
+        have := xiStar_pos; nlinarith)
       have hsq : (xiStar + 1 - xiStar) ^ ((1 : ℝ) / 2) = 1 := by simp
       rw [hsq] at h1'
-      have : |L| ≤ |thetaOutX (xiStar + 1)| + |thetaOutX (xiStar + 1) - L| := by
-        have := abs_sub_abs_le_abs_sub L (thetaOutX (xiStar + 1))
+      have : |L| ≤ |D.thetaOutX (xiStar + 1)| + |D.thetaOutX (xiStar + 1) - L| := by
+        have := abs_sub_abs_le_abs_sub L (D.thetaOutX (xiStar + 1))
         rw [abs_sub_comm] at this
-        linarith [abs_nonneg (thetaOutX (xiStar + 1))]
+        linarith [abs_nonneg (D.thetaOutX (xiStar + 1))]
       nlinarith only [this, h1', h2', hexp, hC]
     by_cases hx1 : x ≤ xiStar + 1
     · have := h1 x hx hx1
@@ -44,26 +47,30 @@ lemma dphi_abs_le : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ δ x : ℝ, xiStar < x → 
         apply Real.rpow_le_one (by linarith) (by linarith) (by norm_num)
       nlinarith only [this, hs, hC]
     · have h2' := hL x hx
-      have hexp : Real.exp (-(π * x)) ≤ 1 := Real.exp_le_one_iff.mpr (by
-        have := Real.pi_pos; have := xiStar_pos; nlinarith)
-      have : |thetaOutX x| ≤ |L| + |thetaOutX x - L| := by
-        have := abs_sub_abs_le_abs_sub (thetaOutX x) L
+      have hexp : Real.exp (-(D.decayRateX * x)) ≤ 1 := Real.exp_le_one_iff.mpr (by
+        have := xiStar_pos; nlinarith)
+      have : |D.thetaOutX x| ≤ |L| + |D.thetaOutX x - L| := by
+        have := abs_sub_abs_le_abs_sub (D.thetaOutX x) L
         linarith
       nlinarith only [this, h2', hexp, hC, hL1]
   refine ⟨3 * C + π, by positivity, fun δ x hx => ?_⟩
-  unfold dphi
+  unfold OuterStripDatum.dphi
   have habs : ∀ t : ℝ, |Real.arctan t| ≤ π / 2 := fun t =>
     abs_le.mpr ⟨(Real.neg_pi_div_two_lt_arctan t).le, (Real.arctan_lt_pi_div_two t).le⟩
   have ha1 := habs ((1 - δ) * yOfX x)
   have ha2 := habs (yOfX x)
   have := hθ x hx
   have hπ := Real.pi_pos
-  calc |-thetaOutX x + 1 / 2 * (Real.arctan ((1 - δ) * yOfX x) - Real.arctan (yOfX x))|
-      ≤ |-thetaOutX x| + |1 / 2 * (Real.arctan ((1 - δ) * yOfX x) - Real.arctan (yOfX x))| := abs_add_le _ _
+  calc |-D.thetaOutX x + 1 / 2 * (Real.arctan ((1 - δ) * yOfX x) - Real.arctan (yOfX x))|
+      ≤ |-D.thetaOutX x| + |1 / 2 * (Real.arctan ((1 - δ) * yOfX x) - Real.arctan (yOfX x))| := abs_add_le _ _
     _ ≤ 3 * C + π := by
       rw [abs_neg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
       have := abs_sub (Real.arctan ((1 - δ) * yOfX x)) (Real.arctan (yOfX x))
-      nlinarith only [this, ha1, ha2, ‹|thetaOutX x| ≤ 3 * C›, hπ]
+      nlinarith only [this, ha1, ha2, ‹|D.thetaOutX x| ≤ 3 * C›, hπ]
+
+/-- The slit phase `δφ_δ(x)` is bounded on `x > ξ_*`, uniformly in `δ` (`OuterS2`). -/
+lemma dphi_abs_le : ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ δ x : ℝ, xiStar < x → |dphi δ x| ≤ C₀ :=
+  dphiOf_abs_le virasoroOuterStripDatum
 
 /-- **`x_split` is within `r` of the tip** from the two clauses of `E1` that concern `χ^sh_N` and `χ̃_N`
 (`M_c(χ^sh_N) = N - 1/4` and the taper bound), when `ν_0 ≤ r²/24`, `c` large.  Class: proved (input: `E1` clauses as

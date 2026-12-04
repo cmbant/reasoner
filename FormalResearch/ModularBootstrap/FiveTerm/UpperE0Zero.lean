@@ -15,7 +15,7 @@ open Complex Metric Set Filter Topology
 open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE0
-open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
+open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 lemma aArcR_zero (δ : ℝ) : aArcR δ 0 = δ := by
   unfold aArcR
@@ -69,6 +69,29 @@ lemma psiDelta_zero {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) : psiDelta δ 0 =
   unfold psiDelta
   simp only [lt_irrefl, ↓reduceIte]
   rw [hc1, realPsi_zero]
+  ring
+
+/-! ### Parametrised value at `τ = 0` over `D : OuterTipDatum` -/
+
+/-- `realPsiOf D δ 0 = -(3/(8√2)) (D.g1 + δ/2)`. -/
+lemma realPsiOf_zero (D : OuterTipDatum) (δ : ℝ) : realPsiOf D δ 0 = -(3 / (8 * √2)) * (D.g1 + δ / 2) := by
+  have hY : Yr 0 = slitY := by
+    unfold Yr
+    have := psiBase.hY0_0
+    simpa using congrArg Complex.re this
+  unfold realPsiOf
+  rw [hY, zero_mul]
+  have hT : (D.Tout (((0 : ℝ)) : ℂ)).re = D.g1 := by
+    have := D.toutPack.hTout_0
+    simpa using congrArg Complex.re this
+  rw [hT, aArcR_zero, ← sqrt_slitY_div_tipC]
+
+/-- `psiDeltaOf D δ 0 = realPsiOf D δ 0` for `0 < δ < 1` (`cts:cutoffs`, `ctu:tip-window`). -/
+lemma psiDeltaOf_zero (D : OuterTipDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
+    psiDeltaOf D δ 0 = realPsiOf D δ 0 := by
+  unfold psiDeltaOf
+  simp only [lt_irrefl, ↓reduceIte]
+  rw [D.c1Delta_eq hδ0 hδ1, realPsiOf_zero]
   ring
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE0

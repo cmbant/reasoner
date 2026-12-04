@@ -17,19 +17,20 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE0
 open OuterStrip FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Ramped
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.Upper.Comb
 
-lemma far_facts {T : ℝ} (hT : 0 < T) : ∃ A0 A1 A2 Cl CE : ℝ, 0 < A0 ∧ 0 < A1 ∧ 0 < A2 ∧ 0 < Cl ∧ 0 < CE ∧
-    ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, T ≤ τ →
-      |dphi δ (langerTauInv τ)| ≤ A0 ∧
-      |deriv (dphi δ) (langerTauInv τ)| ≤ A1 * Real.exp (-(π * langerTauInv τ)) ∧
-      |deriv (deriv (dphi δ)) (langerTauInv τ)| ≤ A2 * Real.exp (-(π * langerTauInv τ)) ∧
-      0 < (deriv langerTau (langerTauInv τ))⁻¹ ∧ (deriv langerTau (langerTauInv τ))⁻¹ ≤ 5 / 4 ∧
-      |deriv (deriv langerTau) (langerTauInv τ)| ≤ Cl * τ ∧
-      Real.exp (-(π * langerTauInv τ)) * τ ^ 3 ≤ CE := by
+lemma far_factsOf (D : OuterStripDatum) {T : ℝ} (hT : 0 < T) :
+    ∃ A0 A1 A2 Cl CE : ℝ, 0 < A0 ∧ 0 < A1 ∧ 0 < A2 ∧ 0 < Cl ∧ 0 < CE ∧
+      ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, T ≤ τ →
+        |D.dphi δ (langerTauInv τ)| ≤ A0 ∧
+        |deriv (D.dphi δ) (langerTauInv τ)| ≤ A1 * Real.exp (-(D.decayRateX * langerTauInv τ)) ∧
+        |deriv (deriv (D.dphi δ)) (langerTauInv τ)| ≤ A2 * Real.exp (-(D.decayRateX * langerTauInv τ)) ∧
+        0 < (deriv langerTau (langerTauInv τ))⁻¹ ∧ (deriv langerTau (langerTauInv τ))⁻¹ ≤ 5 / 4 ∧
+        |deriv (deriv langerTau) (langerTauInv τ)| ≤ Cl * τ ∧
+        Real.exp (-(D.decayRateX * langerTauInv τ)) * τ ^ 3 ≤ CE := by
   obtain ⟨rB, hrB, hrB1, hfar⟩ := xinv_far hT
-  obtain ⟨C0, hC0, hd0⟩ := dphi_abs_le
-  obtain ⟨C4, hC4, h4⟩ := outerS4a
+  obtain ⟨C0, hC0, hd0⟩ := dphiOf_abs_le D
+  obtain ⟨C4, hC4, h4⟩ := outerS4aOf D
   obtain ⟨Cl, hCl, hl⟩ := langerTau_large hrB
-  obtain ⟨CE, hCE, hE⟩ := exp_tau_cube
+  obtain ⟨CE, hCE, hE⟩ := exp_tau_cube_of_rate D.hDecayRateX_pos
   refine ⟨C0, C4 * rB ^ (-(1 : ℝ) / 2), C4 * rB ^ (-(3 : ℝ) / 2), Cl, CE, hC0, by positivity, by positivity, hCl, hCE,
     fun δ hδ0 hδ4 τ hτ => ?_⟩
   have hτ0 : 0 < τ := hT.trans_le hτ
@@ -43,15 +44,15 @@ lemma far_facts {T : ℝ} (hT : 0 < T) : ∃ A0 A1 A2 Cl CE : ℝ, 0 < A0 ∧ 0 
   have e2 : (min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) ≤ rB ^ (-(3 : ℝ) / 2) :=
     Real.rpow_le_rpow_of_nonpos hrB hmin (by norm_num)
   obtain ⟨h41, h42⟩ := h4 δ hδ0 hδ4 x hx
-  have hE0 : 0 ≤ Real.exp (-(π * x)) := (Real.exp_pos _).le
+  have hE0 : 0 ≤ Real.exp (-(D.decayRateX * x)) := (Real.exp_pos _).le
   have hx0 : 0 < x := xiStar_pos.trans hx
   have hD := langerTau_deriv_ge hx.le
   have hDpos := deriv_langerTau_pos hx0
   refine ⟨hd0 δ x hx, ?_, ?_, inv_pos.mpr hDpos, ?_, ?_, hE τ hτ0⟩
-  · calc |deriv (dphi δ) x| ≤ C4 * (min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(π * x)) := h41
-      _ ≤ C4 * rB ^ (-(1 : ℝ) / 2) * Real.exp (-(π * x)) := by gcongr
-  · calc |deriv (deriv (dphi δ)) x| ≤ C4 * (min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(π * x)) := h42
-      _ ≤ C4 * rB ^ (-(3 : ℝ) / 2) * Real.exp (-(π * x)) := by gcongr
+  · calc |deriv (D.dphi δ) x| ≤ C4 * (min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(D.decayRateX * x)) := h41
+      _ ≤ C4 * rB ^ (-(1 : ℝ) / 2) * Real.exp (-(D.decayRateX * x)) := by gcongr
+  · calc |deriv (deriv (D.dphi δ)) x| ≤ C4 * (min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(D.decayRateX * x)) := h42
+      _ ≤ C4 * rB ^ (-(3 : ℝ) / 2) * Real.exp (-(D.decayRateX * x)) := by gcongr
   · rw [inv_le_comm₀ hDpos (by norm_num)]
     linarith
   · have hτx : langerTau x = τ := langerTau_langerTauInv hτ0.le
@@ -60,6 +61,16 @@ lemma far_facts {T : ℝ} (hT : 0 < T) : ∃ A0 A1 A2 Cl CE : ℝ, 0 < A0 ∧ 0 
     have h2 : (1 + x) ^ 2 ≥ 1 := by nlinarith
     calc |deriv (deriv langerTau) x| ≤ Cl * τ / (1 + x) ^ 2 := h1
       _ ≤ Cl * τ := div_le_self (by positivity) h2
+
+lemma far_facts {T : ℝ} (hT : 0 < T) : ∃ A0 A1 A2 Cl CE : ℝ, 0 < A0 ∧ 0 < A1 ∧ 0 < A2 ∧ 0 < Cl ∧ 0 < CE ∧
+    ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, T ≤ τ →
+      |dphi δ (langerTauInv τ)| ≤ A0 ∧
+      |deriv (dphi δ) (langerTauInv τ)| ≤ A1 * Real.exp (-(π * langerTauInv τ)) ∧
+      |deriv (deriv (dphi δ)) (langerTauInv τ)| ≤ A2 * Real.exp (-(π * langerTauInv τ)) ∧
+      0 < (deriv langerTau (langerTauInv τ))⁻¹ ∧ (deriv langerTau (langerTauInv τ))⁻¹ ≤ 5 / 4 ∧
+      |deriv (deriv langerTau) (langerTauInv τ)| ≤ Cl * τ ∧
+      Real.exp (-(π * langerTauInv τ)) * τ ^ 3 ≤ CE :=
+  far_factsOf virasoroOuterStripDatum hT
 
 /-- The algebra of the second derivative: `q = τ^{-1/2}`. -/
 lemma alg2 {q q0 E CE F F1 F2 p D2 tc τ A0 A1 A2 Cl : ℝ} (hq : 0 < q) (hq0 : q ≤ q0) (htc : 0 < tc) (hτ : 0 < τ)
@@ -173,11 +184,13 @@ lemma rpow_neg_half_facts {τ : ℝ} (hτ : 0 < τ) :
   · rw [← Real.rpow_natCast, ← Real.rpow_mul hτ.le]; norm_num
   · rw [← Real.rpow_natCast, ← Real.rpow_mul hτ.le, ← Real.rpow_natCast τ 3, ← Real.rpow_add hτ]; norm_num
 
-/-- **Far bounds.**  For `τ ≥ T`: `|Ψ| ≤ K τ^{-1/2}`, `|Ψ'| ≤ K τ^{-3/2}`, `|Ψ''| ≤ K τ^{-5/2}`, uniformly in `δ ∈ (0, 1/4)`. -/
-theorem far_bounds {T : ℝ} (hT : 0 < T) : ∃ K : ℝ, 0 < K ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, T ≤ τ →
-    |psiDelta δ τ| ≤ K * τ ^ (-(1 / 2) : ℝ) ∧ |deriv (psiDelta δ) τ| ≤ K * τ ^ (-(3 / 2) : ℝ) ∧
-      |deriv (deriv (psiDelta δ)) τ| ≤ K * τ ^ (-(5 / 2) : ℝ) := by
-  obtain ⟨A0, A1, A2, Cl, CE, hA0, hA1, hA2, hCl, hCE, hfacts⟩ := far_facts hT
+/-- **Far bounds over any `D : OuterStripDatum`** (`E0 (iii)`): for `τ ≥ T`,
+`|Ψ| ≤ K τ^{-1/2}`, `|Ψ'| ≤ K τ^{-3/2}`, `|Ψ''| ≤ K τ^{-5/2}`, uniformly in `δ ∈ (0, 1/4)`. -/
+theorem far_boundsOf (D : OuterStripDatum) {T : ℝ} (hT : 0 < T) :
+    ∃ K : ℝ, 0 < K ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, T ≤ τ →
+      |psiPosOf D δ τ| ≤ K * τ ^ (-(1 / 2) : ℝ) ∧ |deriv (psiPosOf D δ) τ| ≤ K * τ ^ (-(3 / 2) : ℝ) ∧
+        |deriv (deriv (psiPosOf D δ)) τ| ≤ K * τ ^ (-(5 / 2) : ℝ) := by
+  obtain ⟨A0, A1, A2, Cl, CE, hA0, hA1, hA2, hCl, hCE, hfacts⟩ := far_factsOf D hT
   have hC := tipC_pos
   set tc : ℝ := tipC⁻¹ with htc
   have htc0 : 0 < tc := inv_pos.mpr hC
@@ -193,7 +206,7 @@ theorem far_bounds {T : ℝ} (hT : 0 < T) : ∃ K : ℝ, 0 < K ∧ ∀ δ : ℝ,
   obtain ⟨hq, hqτ, hq3, hq5, hq6⟩ := rpow_neg_half_facts hτ0
   set q : ℝ := τ ^ (-(1 / 2) : ℝ) with hqdef
   have hqle : q ≤ q0 := Real.rpow_le_rpow_of_nonpos hT hτ (by norm_num)
-  set E : ℝ := Real.exp (-(π * langerTauInv τ)) with hEdef
+  set E : ℝ := Real.exp (-(D.decayRateX * langerTauInv τ)) with hEdef
   have hEq : E ≤ CE * q ^ 6 := by
     calc E = E * τ ^ 3 * q ^ 6 := by
           have : q ^ 6 * τ ^ 3 = 1 := hq6
@@ -204,7 +217,7 @@ theorem far_bounds {T : ℝ} (hT : 0 < T) : ∃ K : ℝ, 0 < K ∧ ∀ δ : ℝ,
   have hq5' : 0 < q ^ 5 := by positivity
   have hq3' : 0 < q ^ 3 := by positivity
   refine ⟨?_, ?_, ?_⟩
-  · rw [psiDelta_eq_of_pos hτ0, hhh]
+  · rw [psiPosOf_eq D hτ0, hhh]
     have := alg0 hq htc0 hF
     calc _ ≤ A0 * tc * q := this
       _ ≤ (K0 + K1 + K2 + 1) * q := by
@@ -212,8 +225,8 @@ theorem far_bounds {T : ℝ} (hT : 0 < T) : ∃ K : ℝ, 0 < K ∧ ∀ δ : ℝ,
         have : 0 ≤ K1 := by positivity
         have : 0 ≤ K2 := by positivity
         linarith
-  · rw [deriv_psiDelta_eq hτ0, hq3]
-    unfold Psi1
+  · rw [deriv_psiPosOf_eq D hτ0, hq3]
+    unfold Psi1Of
     rw [hq3, hhh]
     have := alg1 hq hqle htc0 hEq hCE hF hF1 hp0 hp hA1
     refine this.trans ?_
@@ -221,8 +234,8 @@ theorem far_bounds {T : ℝ} (hT : 0 < T) : ∃ K : ℝ, 0 < K ∧ ∀ δ : ℝ,
     have : 0 ≤ K0 := by positivity
     have : 0 ≤ K2 := by positivity
     linarith
-  · rw [deriv2_psiDelta_eq hτ0, hq5]
-    simp only [Psi2]
+  · rw [deriv2_psiPosOf_eq D hτ0, hq5]
+    simp only [Psi2Of]
     rw [hq3, hq5, hhh]
     have := alg2 hq hqle htc0 hτ0 hqτ hEq hCE hF hF1 hF2 hp0 hp hD hA1 hA2 hCl
     refine this.trans ?_
@@ -230,5 +243,33 @@ theorem far_bounds {T : ℝ} (hT : 0 < T) : ∃ K : ℝ, 0 < K ∧ ∀ δ : ℝ,
     have : 0 ≤ K0 := by positivity
     have : 0 ≤ K1 := by positivity
     linarith
+
+/-- **Far bounds for `psiDeltaOf D`** (`D : OuterTipDatum`). -/
+theorem far_boundsOf_tip (D : OuterTipDatum) {T : ℝ} (hT : 0 < T) :
+    ∃ K : ℝ, 0 < K ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, T ≤ τ →
+      |psiDeltaOf D δ τ| ≤ K * τ ^ (-(1 / 2) : ℝ) ∧ |deriv (psiDeltaOf D δ) τ| ≤ K * τ ^ (-(3 / 2) : ℝ) ∧
+        |deriv (deriv (psiDeltaOf D δ)) τ| ≤ K * τ ^ (-(5 / 2) : ℝ) := by
+  obtain ⟨K, hK, H⟩ := far_boundsOf D.toOuterStripDatum hT
+  refine ⟨K, hK, fun δ hδ0 hδ4 τ hτ => ?_⟩
+  have hτ0 : 0 < τ := hT.trans_le hτ
+  have h0 : psiDeltaOf D δ τ = psiPosOf D.toOuterStripDatum δ τ := by
+    unfold psiDeltaOf psiPosOf; simp only [hτ0, ↓reduceIte]
+  rw [h0, deriv_psiDeltaOf_eq D hτ0, deriv2_psiDeltaOf_eq D hτ0,
+    ← deriv_psiPosOf_eq D.toOuterStripDatum hτ0, ← deriv2_psiPosOf_eq D.toOuterStripDatum hτ0]
+  exact H δ hδ0 hδ4 τ hτ
+
+/-- **Far bounds.**  For `τ ≥ T`: `|Ψ| ≤ K τ^{-1/2}`, `|Ψ'| ≤ K τ^{-3/2}`, `|Ψ''| ≤ K τ^{-5/2}`, uniformly in `δ ∈ (0, 1/4)`. -/
+theorem far_bounds {T : ℝ} (hT : 0 < T) : ∃ K : ℝ, 0 < K ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, T ≤ τ →
+    |psiDelta δ τ| ≤ K * τ ^ (-(1 / 2) : ℝ) ∧ |deriv (psiDelta δ) τ| ≤ K * τ ^ (-(3 / 2) : ℝ) ∧
+      |deriv (deriv (psiDelta δ)) τ| ≤ K * τ ^ (-(5 / 2) : ℝ) := by
+  obtain ⟨K, hK, H⟩ := far_boundsOf virasoroOuterStripDatum hT
+  refine ⟨K, hK, fun δ hδ0 hδ4 τ hτ => ?_⟩
+  have hτ0 : 0 < τ := hT.trans_le hτ
+  have h0 : psiDelta δ τ = psiPosOf virasoroOuterStripDatum δ τ := by
+    unfold psiDelta psiPosOf; simp only [hτ0, ↓reduceIte]; rfl
+  have h1 := H δ hδ0 hδ4 τ hτ
+  rw [deriv_psiPosOf_eq virasoroOuterStripDatum hτ0, deriv2_psiPosOf_eq virasoroOuterStripDatum hτ0] at h1
+  rw [h0, deriv_psiDelta_eq hτ0, deriv2_psiDelta_eq hτ0]
+  exact h1
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE0

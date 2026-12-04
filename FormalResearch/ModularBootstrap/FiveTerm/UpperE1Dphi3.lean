@@ -342,15 +342,17 @@ lemma rpow_neg_five_half (m : ℝ) (hm : 0 < m) : m ^ (-(5 : ℝ) / 2) = 1 / (m 
       Real.rpow_one]
   rw [this, one_div, ← Real.rpow_neg hm.le]; congr 1; ring
 
-/-- **Chain rule, third order**: `F = Φ ∘ τ` near every `x > ξ_*`, with `Φ` and its three derivatives `O(e^{-πτ/2})` on `τ ≥ 0`. -/
-lemma chain_bounds3 {F Φ Φ1 Φ2 Φ3 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
+/-- **Chain rule, third order, with general decay rates**: `F = Φ ∘ τ` near every `x > ξ_*`, with
+`Φ`'s three derivatives `O(e^{-α_τ τ})` on `τ ≥ 0` (`α_τ ≤ π / 2`, `0 < α_x ≤ 2 α_τ`). -/
+lemma chain_bounds3_of_rate {ατ αx : ℝ} (hατ_le : ατ ≤ π / 2) (hαx_pos : 0 < αx)
+    (hαx_le : αx ≤ 2 * ατ) {F Φ Φ1 Φ2 Φ3 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
     (h1 : ∀ τ, HasDerivAt Φ (Φ1 τ) τ) (h2 : ∀ τ, HasDerivAt Φ1 (Φ2 τ) τ) (h3 : ∀ τ, HasDerivAt Φ2 (Φ3 τ) τ)
-    (hb : ∀ τ : ℝ, 0 ≤ τ → |Φ1 τ| ≤ D * Real.exp (-((π / 2) * τ)) ∧ |Φ2 τ| ≤ D * Real.exp (-((π / 2) * τ)) ∧
-      |Φ3 τ| ≤ D * Real.exp (-((π / 2) * τ)))
+    (hb : ∀ τ : ℝ, 0 ≤ τ → |Φ1 τ| ≤ D * Real.exp (-(ατ * τ)) ∧ |Φ2 τ| ≤ D * Real.exp (-(ατ * τ)) ∧
+      |Φ3 τ| ≤ D * Real.exp (-(ατ * τ)))
     (hF : ∀ x : ℝ, xiStar < x → F =ᶠ[𝓝 x] fun w => Φ (tauOfX w)) :
     ∀ x : ℝ, xiStar < x → DifferentiableAt ℝ (deriv (deriv F)) x ∧
       |deriv (deriv (deriv F)) x| ≤
-        (3 * D * (KA ^ 3 + 3 * KA * KB + KC)) * ((min (x - xiStar) 1) ^ (-(5 : ℝ) / 2) * Real.exp (-(π * x))) := by
+        (3 * D * (KA ^ 3 + 3 * KA * KB + KC)) * ((min (x - xiStar) 1) ^ (-(5 : ℝ) / 2) * Real.exp (-(αx * x))) := by
   have hKA := KA_pos
   have hKB := KB_pos
   have hKC := KC_pos
@@ -390,7 +392,7 @@ lemma chain_bounds3 {F Φ Φ1 Φ2 Φ3 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
   have hm1 : min (x - xiStar) 1 ≤ 1 := min_le_right _ _
   have hτ0 := tauOfX_nonneg hx
   have hbb := hb _ hτ0
-  have h2e := exp_tau_le hx
+  have h2e := exp_tau_le_of_rate hατ_le hαx_pos hαx_le hx
   have h3 := tx_le hx
   have h4 := tx_nonneg hx
   have h5 := abs_txx_le hx
@@ -400,15 +402,15 @@ lemma chain_bounds3 {F Φ Φ1 Φ2 Φ3 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
   have hq1 : √m ≤ 1 := by rw [Real.sqrt_le_one]; exact hm1
   set q := √m with hqdef
   have hmq : m = q ^ 2 := (Real.sq_sqrt hm.le).symm
-  have hE := Real.exp_pos (-(π * x))
-  have hCe : D * Real.exp (-((π / 2) * tauOfX x)) ≤ D * (3 * Real.exp (-(π * x))) :=
+  have hE := Real.exp_pos (-(αx * x))
+  have hCe : D * Real.exp (-(ατ * tauOfX x)) ≤ D * (3 * Real.exp (-(αx * x))) :=
     mul_le_mul_of_nonneg_left h2e hD.le
   have hmq3 : m * q = q ^ 3 := by rw [hmq]; ring
   have hmq5 : m * (m * q) = q ^ 5 := by rw [hmq]; ring
   rw [hmq3] at h5
   rw [hmq5] at h6
   rw [(hFddd x hx).deriv, rpow_neg_five_half _ hm, hmq5]
-  set E := Real.exp (-(π * x)) with hEdef
+  set E := Real.exp (-(αx * x)) with hEdef
   have hq3 : 1 / q ^ 3 ≤ 1 / q ^ 5 := by
     apply one_div_le_one_div_of_le (by positivity)
     exact pow_le_pow_of_le_one hq.le hq1 (by norm_num)
@@ -442,28 +444,43 @@ lemma chain_bounds3 {F Φ Φ1 Φ2 Φ3 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
   refine ((abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add hA hB3)) hC)).trans (le_of_eq ?_)
   ring
 
-/-- **Third-derivative bound for `δφ_δ`** (input of the `M_c` third-derivative clause): for `δ ∈ [0,1]` and `x > ξ_*`,
-`deriv (deriv (dphi δ))` is differentiable at `x` and `|δφ_δ'''(x)| ≤ C min(r,1)^{-5/2} e^{-πx}`, `r = x - ξ_*`,
-with `C` independent of `δ` and `x`.  Class: proved. -/
-theorem dphi_third : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 → ∀ x : ℝ, xiStar < x →
-    DifferentiableAt ℝ (deriv (deriv (dphi δ))) x ∧
-      |deriv (deriv (deriv (dphi δ))) x| ≤ C * ((min (x - xiStar) 1) ^ (-(5 : ℝ) / 2) * Real.exp (-(π * x))) := by
-  obtain ⟨C, hCpos, Θ1, Θ2, Θ3, hd1, hd2, hd3, hb⟩ := thetaOutT_data3
+/-- **Chain rule, third order**: `F = Φ ∘ τ` near every `x > ξ_*`, with `Φ` and its three derivatives `O(e^{-πτ/2})` on `τ ≥ 0`. -/
+lemma chain_bounds3 {F Φ Φ1 Φ2 Φ3 : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
+    (h1 : ∀ τ, HasDerivAt Φ (Φ1 τ) τ) (h2 : ∀ τ, HasDerivAt Φ1 (Φ2 τ) τ) (h3 : ∀ τ, HasDerivAt Φ2 (Φ3 τ) τ)
+    (hb : ∀ τ : ℝ, 0 ≤ τ → |Φ1 τ| ≤ D * Real.exp (-((π / 2) * τ)) ∧ |Φ2 τ| ≤ D * Real.exp (-((π / 2) * τ)) ∧
+      |Φ3 τ| ≤ D * Real.exp (-((π / 2) * τ)))
+    (hF : ∀ x : ℝ, xiStar < x → F =ᶠ[𝓝 x] fun w => Φ (tauOfX w)) :
+    ∀ x : ℝ, xiStar < x → DifferentiableAt ℝ (deriv (deriv F)) x ∧
+      |deriv (deriv (deriv F)) x| ≤
+        (3 * D * (KA ^ 3 + 3 * KA * KB + KC)) * ((min (x - xiStar) 1) ^ (-(5 : ℝ) / 2) * Real.exp (-(π * x))) :=
+  chain_bounds3_of_rate le_rfl Real.pi_pos (by ring_nf; exact le_rfl) hD h1 h2 h3 hb hF
+
+/-- **Third-derivative bound for `D.dphi δ`** (`cts:upper-design` (1), `ctu:piece4-decay`):
+for any `D : OuterStripDatum`, `δ ∈ [0, 1]`, and `x > ξ_*`, `deriv (deriv (D.dphi δ))` is
+differentiable at `x` and `|(D.dphi δ)'''(x)| ≤ C min(r, 1)^{-5/2} exp (-(D.decayRateX * x))`,
+with `C` independent of `δ` and `x`. -/
+theorem dphiOf_third (D : OuterStripDatum) :
+    ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 → ∀ x : ℝ, xiStar < x →
+      DifferentiableAt ℝ (deriv (deriv (D.dphi δ))) x ∧
+        |deriv (deriv (deriv (D.dphi δ))) x| ≤
+          C * ((min (x - xiStar) 1) ^ (-(5 : ℝ) / 2) * Real.exp (-(D.decayRateX * x))) := by
+  obtain ⟨C, hCpos, Θ1, Θ2, Θ3, hd1, hd2, hd3, hb⟩ := D.hThetaDeriv
   have hKA := KA_pos
   have hKB := KB_pos
   have hKC := KC_pos
   have hpi := Real.pi_pos
-  set D := C + 3 * π ^ 2 + 2 * π ^ 3 with hD
-  have hDpos : 0 < D := by positivity
-  refine ⟨3 * D * (KA ^ 3 + 3 * KA * KB + KC), by positivity, ?_⟩
+  set M := C + 3 * π ^ 2 + 2 * π ^ 3 with hM
+  have hMpos : 0 < M := by positivity
+  refine ⟨3 * M * (KA ^ 3 + 3 * KA * KB + KC), by positivity, ?_⟩
   intro δ hδ0 hδ1 x hx
   have ha0 : 0 ≤ 1 - δ := by linarith
   have ha1 : 1 - δ ≤ 1 := by linarith
   have h2π : 0 ≤ π ^ 2 := by positivity
   have h3π : 0 ≤ π ^ 3 := by positivity
-  exact chain_bounds3 (F := dphi δ) (Φ := fun τ => -thetaOutT τ + gfun (1 - δ) τ)
+  exact chain_bounds3_of_rate D.hDecayRateTau_le D.hDecayRateX_pos D.hDecayRateX_le
+    (F := D.dphi δ) (Φ := fun τ => -D.thetaOutT τ + gfun (1 - δ) τ)
     (Φ1 := fun τ => -Θ1 τ + g1 (1 - δ) τ) (Φ2 := fun τ => -Θ2 τ + g2 (1 - δ) τ)
-    (Φ3 := fun τ => -Θ3 τ + g3 (1 - δ) τ) hDpos
+    (Φ3 := fun τ => -Θ3 τ + g3 (1 - δ) τ) hMpos
     (fun τ => ((hd1 τ).neg.add (hasDerivAt_gfun (1 - δ) τ)))
     (fun τ => ((hd2 τ).neg.add (hasDerivAt_g1 (1 - δ) τ)))
     (fun τ => ((hd3 τ).neg.add (hasDerivAt_g2 (1 - δ) τ)))
@@ -471,17 +488,37 @@ theorem dphi_third : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 
       have h1 := hb τ hτ
       have h2 := g_bounds ha0 ha1 hτ
       have h3 := abs_g3_le ha0 ha1 hτ
-      have hE := Real.exp_pos (-((π / 2) * τ))
+      have hE := Real.exp_pos (-(D.decayRateTau * τ))
+      have hEle : Real.exp (-((π / 2) * τ)) ≤ Real.exp (-(D.decayRateTau * τ)) :=
+        Real.exp_le_exp.mpr (by nlinarith [D.hDecayRateTau_le])
+      have hg1 : |g1 (1 - δ) τ| ≤ 3 * π ^ 2 * Real.exp (-(D.decayRateTau * τ)) :=
+        h2.1.trans (mul_le_mul_of_nonneg_left hEle (by positivity))
+      have hg2 : |g2 (1 - δ) τ| ≤ 3 * π ^ 2 * Real.exp (-(D.decayRateTau * τ)) :=
+        h2.2.trans (mul_le_mul_of_nonneg_left hEle (by positivity))
+      have hg3 : |g3 (1 - δ) τ| ≤ 2 * π ^ 3 * Real.exp (-(D.decayRateTau * τ)) :=
+        h3.trans (mul_le_mul_of_nonneg_left hEle (by positivity))
       refine ⟨?_, ?_, ?_⟩
       · calc |-Θ1 τ + g1 (1 - δ) τ| ≤ |-Θ1 τ| + |g1 (1 - δ) τ| := abs_add_le _ _
-          _ ≤ _ := by rw [abs_neg]; nlinarith only [h1.1, h2.1, hE, h2π, h3π, hCpos]
+          _ ≤ _ := by rw [abs_neg]; nlinarith only [h1.1, hg1, hE, h2π, h3π, hCpos]
       · calc |-Θ2 τ + g2 (1 - δ) τ| ≤ |-Θ2 τ| + |g2 (1 - δ) τ| := abs_add_le _ _
-          _ ≤ _ := by rw [abs_neg]; nlinarith only [h1.2.1, h2.2, hE, h2π, h3π, hCpos]
+          _ ≤ _ := by rw [abs_neg]; nlinarith only [h1.2.1, hg2, hE, h2π, h3π, hCpos]
       · calc |-Θ3 τ + g3 (1 - δ) τ| ≤ |-Θ3 τ| + |g3 (1 - δ) τ| := abs_add_le _ _
-          _ ≤ _ := by rw [abs_neg]; nlinarith only [h1.2.2, h3, hE, h2π, h3π, hCpos])
+          _ ≤ _ := by rw [abs_neg]; nlinarith only [h1.2.2, hg3, hE, h2π, h3π, hCpos])
     (fun y hy => by
       have hev : ∀ᶠ w in 𝓝 y, xiStar < w := Ioi_mem_nhds hy
-      exact hev.mono fun w hw => dphi_eq hw) x hx
+      exact hev.mono fun w hw => dphiOf_eq D hw) x hx
+
+/-- **Third-derivative bound for `δφ_δ`** (input of the `M_c` third-derivative clause): for `δ ∈ [0,1]` and `x > ξ_*`,
+`deriv (deriv (dphi δ))` is differentiable at `x` and `|δφ_δ'''(x)| ≤ C min(r,1)^{-5/2} e^{-πx}`, `r = x - ξ_*`,
+with `C` independent of `δ` and `x`.  Class: proved. -/
+theorem dphi_third : ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 → ∀ x : ℝ, xiStar < x →
+    DifferentiableAt ℝ (deriv (deriv (dphi δ))) x ∧
+      |deriv (deriv (deriv (dphi δ))) x| ≤ C * ((min (x - xiStar) 1) ^ (-(5 : ℝ) / 2) * Real.exp (-(π * x))) :=
+  dphiOf_third virasoroOuterStripDatum
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.dphiOf_third' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms dphiOf_third
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.OuterStrip.dphi_third' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

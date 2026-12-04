@@ -63,6 +63,22 @@ lemma xinv_far {T : ℝ} (hT : 0 < T) : ∃ rB : ℝ, 0 < rB ∧ rB ≤ 1 ∧ �
   rw [lt_div_iff₀ (by positivity)] at hr2
   linarith
 
+/-- `(1 + r)^6 ≤ (1 + 6/α)^6 e^{α r}` for any positive rate `α > 0`. -/
+lemma one_add_pow_le_of_rate {α : ℝ} (hα : 0 < α) {r : ℝ} (hr : 0 ≤ r) :
+    (1 + r) ^ 6 ≤ (1 + 6 / α) ^ 6 * Real.exp (α * r) := by
+  have h1 : 1 + r ≤ (1 + 6 / α) * (1 + α * r / 6) := by
+    have hαne : α ≠ 0 := hα.ne'
+    have hcalc : (1 + 6 / α) * (1 + α * r / 6) = 1 + r + (6 / α + α * r / 6) := by
+      field_simp [hαne]; ring
+    rw [hcalc]
+    have : 0 ≤ 6 / α + α * r / 6 := by positivity
+    linarith
+  have h2 : 1 + r ≤ (1 + 6 / α) * Real.exp (α * r / 6) :=
+    h1.trans (mul_le_mul_of_nonneg_left (by linarith [Real.add_one_le_exp (α * r / 6)]) (by positivity))
+  calc (1 + r) ^ 6 ≤ ((1 + 6 / α) * Real.exp (α * r / 6)) ^ 6 := pow_le_pow_left₀ (by linarith) h2 6
+    _ = (1 + 6 / α) ^ 6 * Real.exp (α * r) := by
+      rw [mul_pow, ← Real.exp_nat_mul]; congr 2; push_cast; ring
+
 /-- `(1 + r)^6 ≤ (6/π)^6 e^{π r}`. -/
 lemma one_add_pow_le {r : ℝ} (hr : 0 ≤ r) : (1 + r) ^ 6 ≤ (6 / π) ^ 6 * Real.exp (π * r) := by
   have hpi := Real.pi_pos
@@ -77,11 +93,11 @@ lemma one_add_pow_le {r : ℝ} (hr : 0 ≤ r) : (1 + r) ^ 6 ≤ (6 / π) ^ 6 * R
     _ = (6 / π) ^ 6 * Real.exp (π * r) := by
       rw [mul_pow, ← Real.exp_nat_mul]; congr 2; push_cast; ring
 
-/-- `e^{-πx(τ)} τ³ ≤ C_E`. -/
-lemma exp_tau_cube : ∃ CE : ℝ, 0 < CE ∧ ∀ τ : ℝ, 0 < τ → Real.exp (-(π * langerTauInv τ)) * τ ^ 3 ≤ CE := by
+/-- `e^{-α x(τ)} τ³ ≤ C_E` for any positive decay rate `α > 0` (`E0 (iii)`). -/
+lemma exp_tau_cube_of_rate {α : ℝ} (hα : 0 < α) :
+    ∃ CE : ℝ, 0 < CE ∧ ∀ τ : ℝ, 0 < τ → Real.exp (-(α * langerTauInv τ)) * τ ^ 3 ≤ CE := by
   have hc := c1K0_pos
-  have hpi := Real.pi_pos
-  refine ⟨(1 + c1K0) ^ 3 * (6 / π) ^ 6, by positivity, fun τ hτ => ?_⟩
+  refine ⟨(1 + c1K0) ^ 3 * (1 + 6 / α) ^ 6, by positivity, fun τ hτ => ?_⟩
   have hx := langerTauInv_gt hτ
   have hl := langerTau_langerTauInv hτ.le
   set x := langerTauInv τ with hxdef
@@ -93,18 +109,22 @@ lemma exp_tau_cube : ∃ CE : ℝ, 0 < CE ∧ ∀ τ : ℝ, 0 < τ → Real.exp 
     refine h1.trans ?_
     nlinarith [mul_pos hc hr0, sq_nonneg r]
   have h3 : τ ^ 3 ≤ ((1 + c1K0) * (1 + r) ^ 2) ^ 3 := pow_le_pow_left₀ hτ.le h2 3
-  have h4 : Real.exp (-(π * x)) ≤ Real.exp (-(π * r)) := by
+  have h4 : Real.exp (-(α * x)) ≤ Real.exp (-(α * r)) := by
     apply Real.exp_le_exp.mpr
     have : 0 < xiStar := xiStar_pos
     have : x = xiStar + r := by rw [hr]; ring
     nlinarith
-  have h5 := one_add_pow_le hr0.le
-  calc Real.exp (-(π * x)) * τ ^ 3 ≤ Real.exp (-(π * r)) * ((1 + c1K0) * (1 + r) ^ 2) ^ 3 :=
+  have h5 := one_add_pow_le_of_rate hα hr0.le
+  calc Real.exp (-(α * x)) * τ ^ 3 ≤ Real.exp (-(α * r)) * ((1 + c1K0) * (1 + r) ^ 2) ^ 3 :=
         mul_le_mul h4 h3 (by positivity) (Real.exp_pos _).le
-    _ = (1 + c1K0) ^ 3 * ((1 + r) ^ 6 * Real.exp (-(π * r))) := by ring
-    _ ≤ (1 + c1K0) ^ 3 * ((6 / π) ^ 6 * Real.exp (π * r) * Real.exp (-(π * r))) := by
+    _ = (1 + c1K0) ^ 3 * ((1 + r) ^ 6 * Real.exp (-(α * r))) := by ring
+    _ ≤ (1 + c1K0) ^ 3 * ((1 + 6 / α) ^ 6 * Real.exp (α * r) * Real.exp (-(α * r))) := by
         gcongr
-    _ = (1 + c1K0) ^ 3 * (6 / π) ^ 6 := by
+    _ = (1 + c1K0) ^ 3 * (1 + 6 / α) ^ 6 := by
         rw [mul_assoc, ← Real.exp_add]; simp
+
+/-- `e^{-πx(τ)} τ³ ≤ C_E`. -/
+lemma exp_tau_cube : ∃ CE : ℝ, 0 < CE ∧ ∀ τ : ℝ, 0 < τ → Real.exp (-(π * langerTauInv τ)) * τ ^ 3 ≤ CE :=
+  exp_tau_cube_of_rate Real.pi_pos
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE0

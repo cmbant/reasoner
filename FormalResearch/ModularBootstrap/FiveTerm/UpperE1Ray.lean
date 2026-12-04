@@ -20,12 +20,14 @@ open OuterStrip UpperDesign FormalResearch.ModularBootstrap FormalResearch.Modul
 open FormalResearch.ModularBootstrap.Upper.Ramped
 
 set_option maxHeartbeats 1000000 in
-/-- Weighted `M_c` bounds on the ray (see the module docstring); `T_l = 3 k_tip/2 + 4/3` bounds `ρ_U(ξ_* + r) ≤ T_l (1 + r)`. -/
-theorem ray_bounds (P : CutoffParams) {r0 : ℝ} (hr0 : 0 < r0) : ∃ C : ℝ, 1 ≤ C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar + r0 ≤ x →
-      C⁻¹ * (c * (1 + x)) ≤ deriv (Mc P c) x ∧ deriv (Mc P c) x ≤ C * (c * (1 + x)) ∧
-        |deriv (deriv (Mc P c)) x| ≤ C * c := by
-  obtain ⟨C4, hC4, h4⟩ := outerS4a
+/-- Weighted `M_c` bounds on the ray over an `OuterStripDatum` (`cts:upper-design`, `ctu:strip`);
+`T_l = 3 k_tip/2 + 4/3` bounds `ρ_U(ξ_* + r) ≤ T_l (1 + r)`. -/
+theorem ray_boundsOf (D : OuterStripDatum) (P : CutoffParams) {r0 : ℝ} (hr0 : 0 < r0) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
+      ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar + r0 ≤ x →
+        C⁻¹ * (c * (1 + x)) ≤ deriv (McOf D P c) x ∧ deriv (McOf D P c) x ≤ C * (c * (1 + x)) ∧
+          |deriv (deriv (McOf D P c)) x| ≤ C * c := by
+  obtain ⟨C4, hC4, h4⟩ := outerS4aOf D
   have hk := kTip_pos
   have hpi := Real.pi_pos
   have hxi := xiStar_pos
@@ -72,30 +74,31 @@ theorem ray_bounds (P : CutoffParams) {r0 : ℝ} (hr0 : 0 < r0) : ∃ C : ℝ, 1
   have hmin : m ≤ min (x - xiStar) 1 := le_min (by rw [hm]; exact (min_le_left _ _).trans hrr0) hm1
   have hmin0 : 0 < min (x - xiStar) 1 := lt_min hrpos one_pos
   obtain ⟨h41, h42⟩ := h4 (delta P c) (delta_pos P hc1') (delta_lt_quarter P hcK) x hxs
-  have hE : Real.exp (-(π * x)) ≤ 1 := by
+  have hE : Real.exp (-(D.decayRateX * x)) ≤ 1 := by
     apply Real.exp_le_one_iff.mpr
     have : 0 < x := hxi.trans hxs
+    have := D.hDecayRateX_pos
     nlinarith
-  have hE0 := Real.exp_pos (-(π * x))
-  have hd1 : |deriv (dphi (delta P c)) x| ≤ C4 * m ^ (-(1 : ℝ) / 2) := by
+  have hE0 := Real.exp_pos (-(D.decayRateX * x))
+  have hd1 : |deriv (D.dphi (delta P c)) x| ≤ C4 * m ^ (-(1 : ℝ) / 2) := by
     have h1 : (min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) ≤ m ^ (-(1 : ℝ) / 2) :=
       Real.rpow_le_rpow_of_nonpos hm0 hmin (by norm_num)
-    calc |deriv (dphi (delta P c)) x| ≤ C4 * (min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(π * x)) := h41
+    calc |deriv (D.dphi (delta P c)) x| ≤ C4 * (min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * Real.exp (-(D.decayRateX * x)) := h41
       _ ≤ C4 * (min (x - xiStar) 1) ^ (-(1 : ℝ) / 2) * 1 :=
           mul_le_mul_of_nonneg_left hE (by positivity)
       _ ≤ C4 * m ^ (-(1 : ℝ) / 2) := by
           rw [mul_one]; exact mul_le_mul_of_nonneg_left h1 hC4.le
-  have hd2 : |deriv (deriv (dphi (delta P c))) x| ≤ C4 * m ^ (-(3 : ℝ) / 2) := by
+  have hd2 : |deriv (deriv (D.dphi (delta P c))) x| ≤ C4 * m ^ (-(3 : ℝ) / 2) := by
     have h1 : (min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) ≤ m ^ (-(3 : ℝ) / 2) :=
       Real.rpow_le_rpow_of_nonpos hm0 hmin (by norm_num)
-    calc |deriv (deriv (dphi (delta P c))) x|
-        ≤ C4 * (min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(π * x)) := h42
+    calc |deriv (deriv (D.dphi (delta P c))) x|
+        ≤ C4 * (min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * Real.exp (-(D.decayRateX * x)) := h42
       _ ≤ C4 * (min (x - xiStar) 1) ^ (-(3 : ℝ) / 2) * 1 :=
           mul_le_mul_of_nonneg_left hE (by positivity)
       _ ≤ C4 * m ^ (-(3 : ℝ) / 2) := by
           rw [mul_one]; exact mul_le_mul_of_nonneg_left h1 hC4.le
   have hρ0 : 0 < rhoU x := rhoU_pos hxs
-  have hq1 : |deriv (dphi (delta P c)) x / (2 * π)| ≤ c * rhoU x / 4 := by
+  have hq1 : |deriv (D.dphi (delta P c)) x / (2 * π)| ≤ c * rhoU x / 4 := by
     rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * π), div_le_iff₀ (by positivity)]
     have h1 : 2 * C4 * m ^ (-(1 : ℝ) / 2) ≤ c * (π * q0) := by
       rw [div_le_iff₀ (by positivity)] at hcA; exact hcA
@@ -106,7 +109,7 @@ theorem ray_bounds (P : CutoffParams) {r0 : ℝ} (hr0 : 0 < r0) : ∃ C : ℝ, 1
       apply mul_le_mul_of_nonneg_left _ hc0.le
       exact mul_le_mul_of_nonneg_left h2 hpi.le
     linarith only [hd1, h1, h3]
-  have hq2 : |deriv (deriv (dphi (delta P c))) x / (2 * π)| ≤ c := by
+  have hq2 : |deriv (deriv (D.dphi (delta P c))) x / (2 * π)| ≤ c := by
     rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * π), div_le_iff₀ (by positivity)]
     rw [div_le_iff₀ (by positivity)] at hcB
     linarith only [hcB, hd2]
@@ -120,7 +123,7 @@ theorem ray_bounds (P : CutoffParams) {r0 : ℝ} (hr0 : 0 < r0) : ∃ C : ℝ, 1
   have hρ'0 : 0 < rhoUDeriv x := by have := rhoUDeriv_ge hxs; linarith
   have a1 := abs_le.mp hq1
   have a2 := abs_le.mp hq2
-  rw [deriv_Mc P c hxs, deriv_deriv_Mc P c hxs]
+  rw [deriv_McOf D P c hxs, deriv_deriv_McOf D P c hxs]
   have h1x : 0 < 1 + x := by linarith only [hxi, hxs]
   have e1 : 1 + r ≤ 1 + x := by rw [hr]; linarith
   have e2 : 1 + x ≤ (1 + xiStar) * (1 + r) := by rw [hr]; nlinarith
@@ -144,14 +147,14 @@ theorem ray_bounds (P : CutoffParams) {r0 : ℝ} (hr0 : 0 < r0) : ∃ C : ℝ, 1
     calc C⁻¹ * (c * (1 + x)) ≤ q0 / (4 * (1 + xiStar)) * (c * (1 + x)) :=
           mul_le_mul_of_nonneg_right hC' (mul_pos hc0 h1x).le
       _ ≤ c * rhoU x / 4 := h1.trans h3
-      _ ≤ c * rhoU x / 2 + deriv (dphi (delta P c)) x / (2 * π) := by linarith only [a1.1]
+      _ ≤ c * rhoU x / 2 + deriv (D.dphi (delta P c)) x / (2 * π) := by linarith only [a1.1]
   · have h1 : c * rhoU x ≤ c * (Kl * (1 + x)) := by
       apply mul_le_mul_of_nonneg_left _ hc0.le
       calc rhoU x ≤ Kl * (1 + r) := hρup
         _ ≤ Kl * (1 + x) := mul_le_mul_of_nonneg_left e1 hKl0.le
     have h2 : 3 * Kl / 4 * (c * (1 + x)) ≤ C * (c * (1 + x)) :=
       mul_le_mul_of_nonneg_right hCl (mul_pos hc0 h1x).le
-    calc c * rhoU x / 2 + deriv (dphi (delta P c)) x / (2 * π) ≤ 3 / 4 * (c * rhoU x) := by
+    calc c * rhoU x / 2 + deriv (D.dphi (delta P c)) x / (2 * π) ≤ 3 / 4 * (c * rhoU x) := by
           linarith only [a1.2]
       _ ≤ 3 / 4 * (c * (Kl * (1 + x))) := by linarith only [h1]
       _ = 3 * Kl / 4 * (c * (1 + x)) := by ring
@@ -163,6 +166,17 @@ theorem ray_bounds (P : CutoffParams) {r0 : ℝ} (hr0 : 0 < r0) : ∃ C : ℝ, 1
     constructor
     · linarith only [a2.1, h1, h2, h3, hPd0, hc0, mul_pos hc0 hPd0]
     · linarith only [a2.2, h1, h2, h3]
+
+/-- Weighted `M_c` bounds on the ray (see the module docstring); `T_l = 3 k_tip/2 + 4/3` bounds `ρ_U(ξ_* + r) ≤ T_l (1 + r)`. -/
+theorem ray_bounds (P : CutoffParams) {r0 : ℝ} (hr0 : 0 < r0) : ∃ C : ℝ, 1 ≤ C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar + r0 ≤ x →
+      C⁻¹ * (c * (1 + x)) ≤ deriv (Mc P c) x ∧ deriv (Mc P c) x ≤ C * (c * (1 + x)) ∧
+        |deriv (deriv (Mc P c)) x| ≤ C * c :=
+  ray_boundsOf virasoroOuterStripDatum P hr0
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.ray_boundsOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ray_boundsOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.ray_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
