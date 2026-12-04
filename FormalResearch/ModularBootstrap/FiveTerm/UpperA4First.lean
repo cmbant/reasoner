@@ -84,13 +84,13 @@ lemma site_bound {δ x e Cs l β y : ℝ} (hy : 1 ≤ y) (hβ : 0 < β) (hδ0 : 
   linarith only [h1, h2, this]
 
 /-- The factorisation of `W` on cell 1: `W(-v) = pref · T(-v)` with `pref ≥ c_A (v - |a_1| - d)`. -/
-lemma wtip_first_pref {cA : ℝ} (hcA : 0 < cA)
+lemma wtip_first_pref_gen {cA : ℝ} (hcA : 0 < cA)
     (hrat : ∀ v : ℝ, |airyZero 1| / 2 ≤ v → v ≤ (|airyZero 1| + |airyZero 2|) / 2 →
       cA * (v - |airyZero 1|) ^ 2 ≤ airyAi (-v) ^ 2)
-    (hder : cA ≤ airyAi' (airyZero 1) ^ 2) (P : UpperParams) (c d v : ℝ)
+    (hder : cA ≤ airyAi' (airyZero 1) ^ 2) (u e : ℕ → ℝ) (d v : ℝ)
     (hv1 : |airyZero 1| + d ≤ v) (hv2 : v ≤ (|airyZero 1| + |airyZero 2|) / 2) (hd : |d| ≤ |airyZero 1| / 2) :
-    ∃ pref : ℝ, Wtip P c d ((-v : ℝ) : ℂ) =
-        (pref : ℂ) * airyProdTail 1 (uSite P.toCutoffParams c) (epsU P c) ((-v : ℝ) : ℂ) ∧
+    ∃ pref : ℝ, airyWindowProd 1 (airyZero 1 - d) u e ((-v : ℝ) : ℂ) =
+        (pref : ℂ) * airyProdTail 1 u e ((-v : ℝ) : ℂ) ∧
       cA * (v - |airyZero 1| - d) ≤ pref := by
   have h1 : airyZero 1 < 0 := airyZero_neg 1
   have h2 : airyZero 2 < airyZero 1 := airyZero_lt_of_lt le_rfl (by norm_num)
@@ -103,8 +103,7 @@ lemma wtip_first_pref {cA : ℝ} (hcA : 0 < cA)
   · have hu : ((-v : ℝ) : ℂ) = (airyZero 1 : ℂ) := by
       rw [hva, ha1]; push_cast; ring
     refine ⟨-(airyAi' (airyZero 1) ^ 2 * d), ?_, ?_⟩
-    · unfold Wtip
-      rw [hu, Upper.Window.airyWindowProd_at_airyZero_le 1 (airyZero 1 - d) _ _ (n := 1) le_rfl le_rfl,
+    · rw [hu, Upper.Window.airyWindowProd_at_airyZero_le 1 (airyZero 1 - d) _ _ (n := 1) le_rfl le_rfl,
         deriv_airyAiC_ofReal]
       simp only [Finset.Icc_self, Finset.erase_singleton, Finset.prod_empty, div_one]
       push_cast
@@ -128,8 +127,7 @@ lemma wtip_first_pref {cA : ℝ} (hcA : 0 < cA)
         exact hva (by rw [ha1]; linarith only [h'])
     have hvne : v - |airyZero 1| ≠ 0 := sub_ne_zero.mpr hva
     refine ⟨airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2), ?_, ?_⟩
-    · unfold Wtip
-      rw [Upper.Window.airyWindowProd_eq_of_ne _ _ _ _ hne, airyAiC_ofReal]
+    · rw [Upper.Window.airyWindowProd_eq_of_ne _ _ _ _ hne, airyAiC_ofReal]
       simp only [Finset.Icc_self, Finset.prod_singleton]
       have hv' : v - |airyZero 1| = v + airyZero 1 := by rw [ha1]; ring
       have hne' : v + airyZero 1 ≠ 0 := by rw [← hv']; exact hvne
@@ -145,13 +143,24 @@ lemma wtip_first_pref {cA : ℝ} (hcA : 0 < cA)
       rw [mul_div_assoc', le_div_iff₀ hsq]
       nlinarith only [hr, hnn, mul_le_mul_of_nonneg_right hr hnn]
 
+/-- The Virasoro form of `wtip_first_pref_gen`. -/
+lemma wtip_first_pref {cA : ℝ} (hcA : 0 < cA)
+    (hrat : ∀ v : ℝ, |airyZero 1| / 2 ≤ v → v ≤ (|airyZero 1| + |airyZero 2|) / 2 →
+      cA * (v - |airyZero 1|) ^ 2 ≤ airyAi (-v) ^ 2)
+    (hder : cA ≤ airyAi' (airyZero 1) ^ 2) (P : UpperParams) (c d v : ℝ)
+    (hv1 : |airyZero 1| + d ≤ v) (hv2 : v ≤ (|airyZero 1| + |airyZero 2|) / 2) (hd : |d| ≤ |airyZero 1| / 2) :
+    ∃ pref : ℝ, Wtip P c d ((-v : ℝ) : ℂ) =
+        (pref : ℂ) * airyProdTail 1 (uSite P.toCutoffParams c) (epsU P c) ((-v : ℝ) : ℂ) ∧
+      cA * (v - |airyZero 1| - d) ≤ pref :=
+  wtip_first_pref_gen hcA hrat hder (uSite P.toCutoffParams c) (epsU P c) d v hv1 hv2 hd
+
 /-- On cell 1 the window tail is within `1/2` of `1`. -/
-theorem wtip_first_tail {P : UpperParams} {c d v Cs : ℝ} (hCs : 0 ≤ Cs)
-    (hdisp : ∀ k : ℕ, 2 ≤ k →
-      |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ))
-    (hAe : ∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) (hl0 : 0 ≤ lam c) (hl1 : lam c ≤ 1)
+theorem wtip_first_tail_gen {c v Cs : ℝ} (hCs : 0 ≤ Cs) (u e : ℕ → ℝ)
+    (hH : AiryProdTailHypothesis 1 u e)
+    (hdisp : ∀ k : ℕ, 2 ≤ k → |airyZero k - u k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hAe : ∀ k : ℕ, 2 ≤ k → e k ^ 2 ≤ Cs * lam c) (hl0 : 0 ≤ lam c) (hl1 : lam c ≤ 1)
     (hlS : Gc Cs * lam c * Zsum ≤ 1 / 4) (hv2 : v ≤ (|airyZero 1| + |airyZero 2|) / 2) :
-    ‖airyProdTail 1 (uSite P.toCutoffParams c) (epsU P c) ((-v : ℝ) : ℂ) - 1‖ ≤ 1 / 2 := by
+    ‖airyProdTail 1 u e ((-v : ℝ) : ℂ) - 1‖ ≤ 1 / 2 := by
   have h1 : airyZero 1 < 0 := airyZero_neg 1
   have h2 : airyZero 2 < airyZero 1 := airyZero_lt_of_lt le_rfl (by norm_num)
   have ha1 : |airyZero 1| = -airyZero 1 := abs_of_neg h1
@@ -198,12 +207,11 @@ theorem wtip_first_tail {P : UpperParams} {c d v Cs : ℝ} (hCs : 0 ≤ Cs)
       have : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
       positivity
     linarith only [hp, h0]
-  have hH := wtip_tail_hyp P c
   set g : ℕ → ℝ := fun m => Gc Cs * lam c * (((1 + 1 + m : ℕ) : ℝ)) ^ (-(4 / 3) : ℝ) with hg
   have hgs : Summable g := summable_k43.mul_left _
   have hsum : ∑' m, g m = Gc Cs * lam c * Zsum := by
     simp only [hg, Zsum]; rw [tsum_mul_left]
-  have hb : ∀ m : ℕ, |((-v - uSite P.toCutoffParams c (1 + 1 + m)) ^ 2 + epsU P c (1 + 1 + m) ^ 2) /
+  have hb : ∀ m : ℕ, |((-v - u (1 + 1 + m)) ^ 2 + e (1 + 1 + m) ^ 2) /
       (-v - airyZero (1 + 1 + m)) ^ 2 - 1| ≤ g m := by
     intro m
     set k : ℕ := 1 + 1 + m with hk
@@ -219,8 +227,8 @@ theorem wtip_first_tail {P : UpperParams} {c d v Cs : ℝ} (hCs : 0 ≤ Cs)
       norm_num
     have hyi : y⁻¹ = (k : ℝ) ^ (-(2 / 3) : ℝ) := by
       rw [hy, ← Real.rpow_neg hk0.le]
-    have hsb := site_bound (δ := |airyZero k - uSite P.toCutoffParams c k|) (x := -v - airyZero k)
-      (e := epsU P c k) (Cs := Cs) (l := lam c) (β := betaF) (y := y) hy1 hβ (abs_nonneg _)
+    have hsb := site_bound (δ := |airyZero k - u k|) (x := -v - airyZero k)
+      (e := e k) (Cs := Cs) (l := lam c) (β := betaF) (y := y) hy1 hβ (abs_nonneg _)
       (by rw [hyi]; exact hdisp k hk2) hCs hl0 hl1 (hAe k hk2) (hx k hk2)
     rw [hy2] at hsb
     simpa only [hg, Gc, hk] using hsb
@@ -234,7 +242,41 @@ theorem wtip_first_tail {P : UpperParams} {c d v Cs : ℝ} (hCs : 0 ≤ Cs)
   have h3 := le_abs_self (Real.exp (Gc Cs * lam c * Zsum) - 1)
   linarith only [hcl, this, h3, hS4]
 
+/-- The Virasoro form of `wtip_first_tail_gen`. -/
+theorem wtip_first_tail {P : UpperParams} {c d v Cs : ℝ} (hCs : 0 ≤ Cs)
+    (hdisp : ∀ k : ℕ, 2 ≤ k →
+      |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hAe : ∀ k : ℕ, 2 ≤ k → epsU P c k ^ 2 ≤ Cs * lam c) (hl0 : 0 ≤ lam c) (hl1 : lam c ≤ 1)
+    (hlS : Gc Cs * lam c * Zsum ≤ 1 / 4) (hv2 : v ≤ (|airyZero 1| + |airyZero 2|) / 2) :
+    ‖airyProdTail 1 (uSite P.toCutoffParams c) (epsU P c) ((-v : ℝ) : ℂ) - 1‖ ≤ 1 / 2 :=
+  wtip_first_tail_gen hCs (uSite P.toCutoffParams c) (epsU P c) (wtip_tail_hyp P c) hdisp hAe hl0 hl1 hlS hv2
+
 /-- `Re W(-v) ≥ (c_A/2)(v - |a_1| - d)` on cell 1. -/
+theorem wtip_first_ge_gen {cA : ℝ} (hcA : 0 < cA)
+    (hrat : ∀ v : ℝ, |airyZero 1| / 2 ≤ v → v ≤ (|airyZero 1| + |airyZero 2|) / 2 →
+      cA * (v - |airyZero 1|) ^ 2 ≤ airyAi (-v) ^ 2)
+    (hder : cA ≤ airyAi' (airyZero 1) ^ 2) {c d v Cs : ℝ} (u e : ℕ → ℝ)
+    (hH : AiryProdTailHypothesis 1 u e) (hCs : 0 ≤ Cs)
+    (hdisp : ∀ k : ℕ, 2 ≤ k → |airyZero k - u k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hAe : ∀ k : ℕ, 2 ≤ k → e k ^ 2 ≤ Cs * lam c) (hl0 : 0 ≤ lam c) (hl1 : lam c ≤ 1)
+    (hlS : Gc Cs * lam c * Zsum ≤ 1 / 4)
+    (hv1 : |airyZero 1| + d ≤ v) (hv2 : v ≤ (|airyZero 1| + |airyZero 2|) / 2)
+    (hd : |d| ≤ |airyZero 1| / 2) :
+    cA / 2 * (v - |airyZero 1| - d) ≤ (airyWindowProd 1 (airyZero 1 - d) u e ((-v : ℝ) : ℂ)).re := by
+  obtain ⟨pref, hW, hpref⟩ := wtip_first_pref_gen hcA hrat hder u e d v hv1 hv2 hd
+  have ht := wtip_first_tail_gen (c := c) (v := v) hCs u e hH hdisp hAe hl0 hl1 hlS hv2
+  have hre : 1 / 2 ≤ (airyProdTail 1 u e ((-v : ℝ) : ℂ)).re := by
+    have h := Complex.abs_re_le_norm
+      (airyProdTail 1 u e ((-v : ℝ) : ℂ) - 1)
+    rw [Complex.sub_re, Complex.one_re] at h
+    have := (abs_le.mp (h.trans ht)).1
+    linarith only [this]
+  have hnn : 0 ≤ v - |airyZero 1| - d := by linarith only [hv1]
+  have hp0 : 0 ≤ pref := le_trans (mul_nonneg hcA.le hnn) hpref
+  rw [hW, Complex.re_ofReal_mul]
+  nlinarith only [mul_le_mul_of_nonneg_left hre hp0, hpref]
+
+/-- The Virasoro form of `wtip_first_ge_gen`: `Re W(-v) ≥ (c_A/2)(v - |a_1| - d)` on cell 1. -/
 theorem wtip_first_ge {cA : ℝ} (hcA : 0 < cA)
     (hrat : ∀ v : ℝ, |airyZero 1| / 2 ≤ v → v ≤ (|airyZero 1| + |airyZero 2|) / 2 →
       cA * (v - |airyZero 1|) ^ 2 ≤ airyAi (-v) ^ 2)
@@ -245,19 +287,23 @@ theorem wtip_first_ge {cA : ℝ} (hcA : 0 < cA)
     (hlS : Gc Cs * lam c * Zsum ≤ 1 / 4)
     (hv1 : |airyZero 1| + d ≤ v) (hv2 : v ≤ (|airyZero 1| + |airyZero 2|) / 2)
     (hd : |d| ≤ |airyZero 1| / 2) :
-    cA / 2 * (v - |airyZero 1| - d) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re := by
-  obtain ⟨pref, hW, hpref⟩ := wtip_first_pref hcA hrat hder P c d v hv1 hv2 hd
-  have ht := wtip_first_tail (P := P) (c := c) (d := d) (v := v) hCs hdisp hAe hl0 hl1 hlS hv2
-  have hre : 1 / 2 ≤ (airyProdTail 1 (uSite P.toCutoffParams c) (epsU P c) ((-v : ℝ) : ℂ)).re := by
-    have h := Complex.abs_re_le_norm
-      (airyProdTail 1 (uSite P.toCutoffParams c) (epsU P c) ((-v : ℝ) : ℂ) - 1)
-    rw [Complex.sub_re, Complex.one_re] at h
-    have := (abs_le.mp (h.trans ht)).1
-    linarith only [this]
-  have hnn : 0 ≤ v - |airyZero 1| - d := by linarith only [hv1]
-  have hp0 : 0 ≤ pref := le_trans (mul_nonneg hcA.le hnn) hpref
-  rw [hW, Complex.re_ofReal_mul]
-  nlinarith only [mul_le_mul_of_nonneg_left hre hp0, hpref]
+    cA / 2 * (v - |airyZero 1| - d) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re :=
+  wtip_first_ge_gen hcA hrat hder (uSite P.toCutoffParams c) (epsU P c) (wtip_tail_hyp P c) hCs hdisp hAe
+    hl0 hl1 hlS hv1 hv2 hd
+
+/-- General-`D` form of `wtip_first_ge`: `Re W_D^{tip}(-v) ≥ (c_A/2)(v - |a_1| - d)` on cell 1. -/
+theorem wtip_first_geOf (D : OuterStrip.UpperDatum) {cA : ℝ} (hcA : 0 < cA)
+    (hrat : ∀ v : ℝ, |airyZero 1| / 2 ≤ v → v ≤ (|airyZero 1| + |airyZero 2|) / 2 →
+      cA * (v - |airyZero 1|) ^ 2 ≤ airyAi (-v) ^ 2)
+    (hder : cA ≤ airyAi' (airyZero 1) ^ 2) {P : UpperParams} {c d v Cs : ℝ} (hCs : 0 ≤ Cs)
+    (hdisp : ∀ k : ℕ, 2 ≤ k →
+      |airyZero k - uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ))
+    (hAe : ∀ k : ℕ, 2 ≤ k → epsUOf D P c k ^ 2 ≤ Cs * lam c) (hl0 : 0 ≤ lam c) (hl1 : lam c ≤ 1)
+    (hlS : Gc Cs * lam c * Zsum ≤ 1 / 4)
+    (hv1 : |airyZero 1| + d ≤ v) (hv2 : v ≤ (|airyZero 1| + |airyZero 2|) / 2)
+    (hd : |d| ≤ |airyZero 1| / 2) :
+    cA / 2 * (v - |airyZero 1| - d) ≤ (WtipOf D P c d ((-v : ℝ) : ℂ)).re :=
+  wtip_first_ge_gen hcA hrat hder _ _ (wtip_tail_hypOf D P c) hCs hdisp hAe hl0 hl1 hlS hv1 hv2 hd
 
 /-- `c^{-4/3} log c · D ≤ ε` for `c` large. -/
 lemma d_small {D ε : ℝ} (hD : 0 < D) (hε : 0 < ε) :
@@ -273,17 +319,22 @@ lemma d_small {D ε : ℝ} (hD : 0 < D) (hε : 0 < ε) :
     _ ≤ D * (ε / D) := by gcongr; exact h c hc
     _ = ε := by field_simp
 
-/-- **`E8cellFirst`**: the slope floor of the window product on cell 1. -/
-theorem e8cellFirst : UniformEstBuf E8cellFirst := by
+/-- **`E8cellFirst` over `D`**: the slope floor on cell 1, with the window `W_D^{tip}` (`WtipOf D`). -/
+def E8cellFirstOf (D : OuterStrip.UpperDatum) (_rs C _C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
+  ∀ v : ℝ, |airyZero 1| + d ≤ v → v ≤ (|airyZero 1| + |airyZero 2|) / 2 →
+    C⁻¹ * (v - |airyZero 1| - d) ≤ (WtipOf D P c d ((-v : ℝ) : ℂ)).re
+
+/-- The general-`D` slope floor on cell 1, from `wtip_first_geOf`. -/
+theorem e8cellFirstOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellFirstOf D) := by
   obtain ⟨cA, hcA, hrat, hder⟩ := airy_ratio_lower
-  obtain ⟨r0, hr0, hS3⟩ := site_data3
+  obtain ⟨r0, hr0, hS3⟩ := site_data3Of D
   refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
   obtain ⟨R, hR, hP⟩ := hS3 rs hrs hrs'
   refine ⟨R, hR, fun P0 hP0 => ?_⟩
   obtain ⟨Cs, hCs, hPs⟩ := hP P0 hP0
   have hCs0 : 0 ≤ Cs := by linarith only [hCs]
-  refine ⟨max 1 (2 / cA), le_max_left _ _, fun P hP hPR => ⟨0, le_rfl, fun D hD => ?_⟩⟩
-  obtain ⟨c0, hc0⟩ := hPs P hP hPR D hD
+  refine ⟨max 1 (2 / cA), le_max_left _ _, fun P hP hPR => ⟨0, le_rfl, fun Dr hDr => ?_⟩⟩
+  obtain ⟨c0, hc0⟩ := hPs P hP hPR Dr hDr
   have hG := Gc_nonneg hCs0
   have hZ := Zsum_nonneg
   have hgz : 0 ≤ Gc Cs * Zsum := mul_nonneg hG hZ
@@ -291,7 +342,7 @@ theorem e8cellFirst : UniformEstBuf E8cellFirst := by
     (show 0 < min 1 (1 / (4 * (Gc Cs * Zsum + 1))) from lt_min one_pos (by positivity))
   have ha1 : 0 < |airyZero 1| / 2 := by
     have := abs_pos.2 (airyZero_neg 1).ne; positivity
-  obtain ⟨cd, hcd1, hdd⟩ := d_small hD ha1
+  obtain ⟨cd, hcd1, hdd⟩ := d_small hDr ha1
   refine ⟨max (max c0 cl) cd, fun c hc d hd => ?_⟩
   have hc0' : c0 ≤ c := (le_max_left _ _).trans (le_max_left _ _) |>.trans hc
   have hcl' : cl ≤ c := (le_max_right _ _).trans (le_max_left _ _) |>.trans hc
@@ -311,12 +362,44 @@ theorem e8cellFirst : UniformEstBuf E8cellFirst := by
     nlinarith only [h3, hlam0, hgz]
   have hdabs : |d| ≤ |airyZero 1| / 2 := hd.trans (hdd c hcd')
   intro v hv1 hv2
-  have hge := wtip_first_ge hcA hrat hder hCs0 hdisp hAe hlam0 hl1 hlS hv1 hv2 hdabs
+  have hge := wtip_first_geOf D hcA hrat hder hCs0 hdisp hAe hlam0 hl1 hlS hv1 hv2 hdabs
   have hnn : 0 ≤ v - |airyZero 1| - d := by linarith only [hv1]
   have hC : (max 1 (2 / cA))⁻¹ ≤ cA / 2 := by
     have := inv_anti₀ (show 0 < 2 / cA by positivity) (le_max_right 1 (2 / cA))
     rwa [inv_div] at this
   exact (mul_le_mul_of_nonneg_right hC hnn).trans hge
+
+/-- **`E8cellFirst`**: the Virasoro slope floor on cell 1, the Virasoro instance of `e8cellFirstOf`
+(for `c` large the Virasoro window agrees with `WtipOf virasoroUpperDatum`, `wtipOf_virasoro_eventually`). -/
+theorem e8cellFirst : UniformEstBuf E8cellFirst := by
+  obtain ⟨r0, hr0, hS⟩ := e8cellFirstOf OuterStrip.virasoroUpperDatum
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
+  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
+  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
+  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
+  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
+  obtain ⟨cv, -, hvir⟩ := wtipOf_virasoro_eventually P0 hν
+  refine ⟨C, hC, fun P hPP hRok => ?_⟩
+  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
+  refine ⟨C', hC', fun Dr hDr => ?_⟩
+  obtain ⟨c0', hc0'⟩ := hD Dr hDr
+  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
+  have hW := (hvir c ((le_max_right _ _).trans hc)).2.2.1 P hPP d
+  have h := hc0' c ((le_max_left _ _).trans hc) d hd
+  unfold E8cellFirstOf at h
+  unfold E8cellFirst
+  simp only [hW] at h
+  exact h
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4First.e8cellFirstOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e8cellFirstOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4First.wtip_first_geOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms wtip_first_geOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4First.e8cellFirst' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
