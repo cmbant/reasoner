@@ -103,31 +103,48 @@ lemma tauReg_lip (P0 : CutoffParams) (c rs M : ℝ)
 #guard_msgs (whitespace := lax) in
 #print axioms tauReg_lip
 
+/-- **The sharp height against a general bound** (core of `etaSharp_sq_le_eta_sq` and its datum form): for any site value `t`
+with `0 < coshm1II P c t ≤ r`, `η♯(t)² ≤ η(r)²`, where `η♯(t) = arcosh(1 + coshm1II P c t)/(2π)` and `η(r) = etaOfCoshm1 r`. -/
+lemma etaSharp_sq_le_of_coshm1II (P : UpperParams) (c t r : ℝ)
+    (hII : coshm1II P c t ≤ r) (hpos : 0 < coshm1II P c t) :
+    (Real.arcosh (1 + coshm1II P c t) / (2 * π)) ^ 2 ≤ (etaOfCoshm1 r) ^ 2 := by
+  unfold etaOfCoshm1
+  have h1 : (1 : ℝ) ≤ 1 + coshm1II P c t := by linarith
+  have h2 : (1 : ℝ) ≤ 1 + max r 0 := by
+    have := le_max_right r 0
+    linarith
+  have h3 : Real.arcosh (1 + coshm1II P c t) ≤ Real.arcosh (1 + max r 0) := by
+    rw [Real.arcosh_le_arcosh (by linarith) (by linarith)]
+    have := le_max_left r 0
+    linarith
+  have h4 : 0 ≤ Real.arcosh (1 + coshm1II P c t) := Real.arcosh_nonneg h1
+  have hπ := Real.pi_pos
+  have h5 : Real.arcosh (1 + coshm1II P c t) / (2 * π) ≤ Real.arcosh (1 + max r 0) / (2 * π) :=
+    div_le_div_of_nonneg_right h3 (by positivity)
+  exact pow_le_pow_left₀ (div_nonneg h4 (by positivity)) h5 2
+
 /-- The sharp (`C_buf`) height lies below the mid height whenever `coshm1_ge_II` applies: `η♯_k ≤ η_k`, hence `η♯_k² ≤ η_k²`
 (so the sharp weight `ws = ρ η♯²` is a pointwise MINORANT of the mid heights `ε_k² = ρ η_k²` on `N < 2k, k ≤ N`, with no error term; this is
 the exact one-sided input of the monotone comparison that avoids the buffer jump at `N`). -/
 lemma etaSharp_sq_le_eta_sq (P : UpperParams) (c : ℝ) (k : ℕ)
     (hII : coshm1II P c (chiTilde P.toCutoffParams c k) ≤ coshm1 P c k)
     (hpos : 0 < coshm1II P c (chiTilde P.toCutoffParams c k)) :
-    etaSharp P c (k : ℝ) ^ 2 ≤ eta P c k ^ 2 := by
-  unfold etaSharp eta etaOfCoshm1
-  have h1 : (1 : ℝ) ≤ 1 + coshm1II P c (chiTilde P.toCutoffParams c k) := by linarith
-  have h2 : (1 : ℝ) ≤ 1 + max (coshm1 P c k) 0 := by
-    have := le_max_right (coshm1 P c k) 0
-    linarith
-  have h3 : Real.arcosh (1 + coshm1II P c (chiTilde P.toCutoffParams c k)) ≤
-      Real.arcosh (1 + max (coshm1 P c k) 0) := by
-    rw [Real.arcosh_le_arcosh (by linarith) (by linarith)]
-    have := le_max_left (coshm1 P c k) 0
-    linarith
-  have h4 : 0 ≤ Real.arcosh (1 + coshm1II P c (chiTilde P.toCutoffParams c k)) := Real.arcosh_nonneg h1
-  have hπ := Real.pi_pos
-  have h5 : Real.arcosh (1 + coshm1II P c (chiTilde P.toCutoffParams c k)) / (2 * π) ≤
-      Real.arcosh (1 + max (coshm1 P c k) 0) / (2 * π) := div_le_div_of_nonneg_right h3 (by positivity)
-  exact pow_le_pow_left₀ (div_nonneg h4 (by positivity)) h5 2
+    etaSharp P c (k : ℝ) ^ 2 ≤ eta P c k ^ 2 :=
+  etaSharp_sq_le_of_coshm1II P c _ _ hII hpos
+
+/-- The datum form of `etaSharp_sq_le_eta_sq`: `η♯^{(D)}_k² ≤ (η^{(D)}_k)²` over `D : UpperDatum`. -/
+lemma etaSharpOf_sq_le_etaOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ)
+    (hII : coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c k) ≤ OuterStrip.coshm1Of D P c k)
+    (hpos : 0 < coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c k)) :
+    UpperE6.etaSharpOf D.toOuterTipDatum P c (k : ℝ) ^ 2 ≤ OuterStrip.etaOf D P c k ^ 2 :=
+  etaSharp_sq_le_of_coshm1II P c _ _ hII hpos
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts.etaSharp_sq_le_eta_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms etaSharp_sq_le_eta_sq
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts.etaSharpOf_sq_le_etaOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms etaSharpOf_sq_le_etaOf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts
