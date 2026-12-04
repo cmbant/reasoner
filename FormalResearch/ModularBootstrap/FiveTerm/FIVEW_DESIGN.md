@@ -248,11 +248,15 @@ from `FPFinal`).
     `UpperA5Skeleton`, deduplicated from `UpperE3Clause3`), `cardy_slit_constantOf`, `bandAmplitude_cardyOf`, the
     invariance identities above, `window_physical_pairingOf`, `F_boundsOf`, `pw_jetsOf`, `i2_pointwiseOf`,
     `gx_splitOf`, `c14_assemblyOf`.
-  - **B1, band (8 files, 1.5k lines):** Outer, Band, BandPoint, BandMean, Detuning, Slit, Reduce, Assemble.
-    - `UpperA5BandMean` needs no change; `Slit` needs only `c14_combB_smallOf` with the `OuterDatum` hypothesis.
-    - The far-band threshold is that of `UpperE3VRep.V_repOf`, `c ≥ max 1 (24 · prob.totalShift)`, and `Q(e^{-4πx}) ≥ Q(e^{-4πξ_*})` holds by
-      monotonicity of each factor.
-    - Exports: `C14VacuumOf`, `C14WindowOf`, `c14_vacuum_of_windowOf`.
+  - **B1, band: DONE** (Outer, Band, BandPoint, BandMean, Detuning, Slit, Reduce, Assemble; general-weight
+    instances in `UpperA5BandGW`, checked at `probW2Q1`, `probFracMu`).
+    - `BandMean` needed only `c14_band_phase_boundOf D` (over `McOf`); `Slit` has `c14_combB_smallOf` with a bare
+      `OuterDatum W K g1 G` hypothesis (instantiated by `goutWA_outerDatum_g1OutWA` at general weight).
+    - The far-band threshold is that of `UpperE3VRep.V_repOf`, `c ≥ max 1 (24 · prob.totalShift)`; the Virasoro
+      pointwise bound is re-derived through a core lemma parametric in the profile value, so no `chiSh` side conditions.
+    - Exports: `C14BandOf`, `C14WindowOf`, `C14VacuumOf`, `c14_comb_band_ofOf D h1 h5 h6`,
+      `c14_vacuum_of_windowOf D hG h1 h3 h5 h6 h9 hwin`, `gw_c14_comb_band prob` (unconditional),
+      `gw_c14_vacuum_of_window prob hwin`. A5 now reduces to the window clause `C14WindowOf` (B2–B5).
   - **B2, comb side (33 files, 6.7k lines, needs the `E7Of` statement):** WindowCombSide, WindowMultiplier,
     WindowPhysComb, WindowSigned, WindowSiteModel, WindowComb*, SiteError, Model*, Mid{Clean,ModelSum},
     Pi0Pointwise, Chart*, Chi1Le, UpsReal, Window{Chart,Moments,Jets,Mass,Rate,Quad,Shell,FinitePart,J32},
@@ -324,7 +328,7 @@ from `FPFinal`).
 2. U10-B3.
 3. U12.
 
-Run in parallel with step 1: U10-B1/B2, U11-B1..B4 (B0 done), and U13 `ctu:table`.
+Run in parallel with step 1: U10-B1/B2, U11-B2..B4 (B0, B1 done), and U13 `ctu:table`.
 
 About 60k lines are touched, of which about 3k are new content (U9 3 files, U10 about 100 lines, U11-B0 about
 1.5k, U12 about 0.5k).
