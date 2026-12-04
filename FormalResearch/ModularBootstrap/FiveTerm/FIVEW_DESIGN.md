@@ -201,7 +201,7 @@ lemmas that already have `Of` versions.
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (fun c d x => pieceTauCoreOf D P c d x - airyCoreEOf D.toOuterTipDatum P c d x)`
     (`UpperE7TauCoreChart`). B4 proves `TauCoreChartOf D` (Virasoro: `tauCoreChart_of_kernel_cont tauChartKernel_reg tauChartCont_reg`, so
     `TauChartKernelOf D` and `TauChartContOf D` are the two B4 statements, both proved).
-  - **B4** (done, U9-B4), tip-kernel chart and top (41 files, 7.4k lines; 22 TauChart files gained an `Of` section, 2.7k lines added; 2 files edited by hand):
+  - **B4** (done, U9-B4), tip-kernel chart and top (41 files, 7.4k lines; 22 TauChart files gained an `Of` section, 2.7k lines added; `UpperE7Complete` edited, `UpperE7GW` new):
     **Sixteen TauChart files are datum-free and untouched** (pure chart/Airy/contour calculus: Arc, BottomMajorant, Boundary, ContCut, ContRegular, Contour, CutSep,
     K3Bound, K3Hadamard, K3Log, K3MixedAlg, Phase, Ratio, Rectangle, RectangleGeometry, SideReg). The other 22 (Decomp, Congr, First, Kernel, K1, K2, K3Jet, K3Bound2, K3Mixed,
     K4Cut, K4Reg, NodeLoc, Subtractions, ContReal, ContSubst, ContTrace, ContGlue, Hol, PieceReg, Window, ContProof, Assembly) use the *Of copy of the proof* route
