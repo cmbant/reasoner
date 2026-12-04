@@ -3,6 +3,8 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimates
 public import FormalResearch.Special.AiryKernelOpSharp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Shell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Amp
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperB0Limit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLink
 
@@ -275,17 +277,16 @@ lemma aOfX_xiStar : aOfX xiStar = 0 := by
   have h := (H xiStar (by simpa using hr)).2.2.2.2.2.2 le_rfl
   rw [h, langerTau_xiStar, mul_zero]
 
-/-- **`C_pre` is bounded near the tip** (anchor at `ξ_*` and the mean value theorem): from the `E4` data
-`C_pre ∈ C¹`, `|C_pre'| ≤ C` on `[ξ_*, x]` and the closeness clause at `x = ξ_*`
-(`a(ξ_*) = 0`, `B_{0,ev}(0;0) = L`), for `δ ≤ 1`, `c ≥ 1`, `x - ξ_* ≤ X`:
-`C_pre(x) ≤ (1 + 2C) · 2√(2/(3ξ_*)) L + C X`. -/
-theorem cpre_upper : ∃ L : ℝ, 0 < L ∧ ∀ (Cpre : ℝ → ℝ) (C δ c x X : ℝ), ContDiff ℝ 1 Cpre → 0 ≤ C → 0 ≤ δ → δ ≤ 1 →
+/-- **`C_pre` is bounded near the tip, for any `B` with `B 0 0 = L > 0`** (anchor at `ξ_*` and the mean value theorem): from
+the `E4` data `C_pre ∈ C¹`, `|C_pre'| ≤ C` on `[ξ_*, x]` and the closeness clause at `x = ξ_*` (`a(ξ_*) = 0`, `B(0;0) = L`).
+Generic in `B`: the Virasoro `cpre_upper` (`B0ev`) and the general `cpre_upperOf D` (`D.B0ev`) are instances. -/
+theorem cpre_upper_gen (B : ℂ → ℂ → ℂ) (L : ℝ) (hL : 0 < L) (hB : B 0 0 = (L : ℂ)) :
+    ∀ (Cpre : ℝ → ℝ) (C δ c x X : ℝ), ContDiff ℝ 1 Cpre → 0 ≤ C → 0 ≤ δ → δ ≤ 1 →
     1 ≤ c → xiStar ≤ x → x - xiStar ≤ X → (∀ y ∈ Icc xiStar x, |deriv Cpre y| ≤ C) →
-    |Cpre xiStar - 2 * Real.sqrt (2 / (3 * xiStar)) * (B0ev (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re| ≤
-      C * (δ + c⁻¹) * (2 * Real.sqrt (2 / (3 * xiStar)) * |(B0ev (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re|) →
+    |Cpre xiStar - 2 * Real.sqrt (2 / (3 * xiStar)) * (B (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re| ≤
+      C * (δ + c⁻¹) * (2 * Real.sqrt (2 / (3 * xiStar)) * |(B (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re|) →
     Cpre x ≤ (1 + 2 * C) * (2 * Real.sqrt (2 / (3 * xiStar)) * L) + C * X := by
-  obtain ⟨L, hL, -, hB, -⟩ := B0_zero_zero_pos
-  refine ⟨L, hL, fun Cpre C δ c x X hCd hC hδ0 hδ1 hc hx hxX hd hcl => ?_⟩
+  refine fun Cpre C δ c x X hCd hC hδ0 hδ1 hc hx hxX hd hcl => ?_
   have hξ := xiStar_pos
   rw [aOfX_xiStar] at hcl
   simp only [Complex.ofReal_zero, neg_zero, hB, Complex.ofReal_re] at hcl
@@ -304,6 +305,37 @@ theorem cpre_upper : ∃ L : ℝ, 0 < L ∧ ∀ (Cpre : ℝ → ℝ) (C δ c x X
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 hx)] at hmvt
   have h3 := (abs_le.mp (by simpa [Real.norm_eq_abs] using hmvt : |Cpre x - Cpre xiStar| ≤ C * (x - xiStar))).2
   nlinarith only [h1, h3, mul_le_mul_of_nonneg_left hxX hC]
+
+/-- **`C_pre` is bounded near the tip** (Virasoro `B0ev`): instance of `cpre_upper_gen`. -/
+theorem cpre_upper : ∃ L : ℝ, 0 < L ∧ ∀ (Cpre : ℝ → ℝ) (C δ c x X : ℝ), ContDiff ℝ 1 Cpre → 0 ≤ C → 0 ≤ δ → δ ≤ 1 →
+    1 ≤ c → xiStar ≤ x → x - xiStar ≤ X → (∀ y ∈ Icc xiStar x, |deriv Cpre y| ≤ C) →
+    |Cpre xiStar - 2 * Real.sqrt (2 / (3 * xiStar)) * (B0ev (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re| ≤
+      C * (δ + c⁻¹) * (2 * Real.sqrt (2 / (3 * xiStar)) * |(B0ev (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re|) →
+    Cpre x ≤ (1 + 2 * C) * (2 * Real.sqrt (2 / (3 * xiStar)) * L) + C * X := by
+  obtain ⟨L, hL, -, hB, -⟩ := B0_zero_zero_pos
+  exact ⟨L, hL, cpre_upper_gen B0ev L hL hB⟩
+
+/-- **`D.B0ev 0 0 = ampB0Of D 0 0`** over `D : UpperDatum` (the `hB0ev_eq` identification at `q = 0`, `a = 0`). -/
+lemma B0ev_zero_zero_of (D : OuterStrip.UpperDatum) : D.B0ev 0 0 = ampB0Of D 0 0 := by
+  obtain ⟨r, hr, h⟩ := D.hB0ev_eq
+  have := h 0 (by simpa using hr) 0 (by rw [norm_zero]; exact pow_pos hr 2)
+  simp only [Complex.ofReal_zero] at this
+  rw [this]
+  have h0 : ((0 : ℂ) ^ (2⁻¹ : ℂ)) = 0 := Complex.zero_cpow (by norm_num)
+  unfold EvenOddSplit.evenPart EvenOddSplit.evenKernel ampB0Of
+  simp only [h0, neg_zero]
+  ring
+
+/-- **`C_pre` is bounded near the tip over `D : UpperDatum`** (`D.B0ev`; `B_{0,ev}(0;0) = Re ampB0Of D 0 0 > 0`). -/
+theorem cpre_upperOf (D : OuterStrip.UpperDatum) : ∃ L : ℝ, 0 < L ∧ ∀ (Cpre : ℝ → ℝ) (C δ c x X : ℝ), ContDiff ℝ 1 Cpre → 0 ≤ C → 0 ≤ δ → δ ≤ 1 →
+    1 ≤ c → xiStar ≤ x → x - xiStar ≤ X → (∀ y ∈ Icc xiStar x, |deriv Cpre y| ≤ C) →
+    |Cpre xiStar - 2 * Real.sqrt (2 / (3 * xiStar)) * (D.B0ev (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re| ≤
+      C * (δ + c⁻¹) * (2 * Real.sqrt (2 / (3 * xiStar)) * |(D.B0ev (-(aOfX xiStar : ℂ)) (aOfX xiStar : ℂ)).re|) →
+    Cpre x ≤ (1 + 2 * C) * (2 * Real.sqrt (2 / (3 * xiStar)) * L) + C * X := by
+  obtain ⟨him, hre⟩ := ampB0Of_zero_zero_pos D
+  have hB : D.B0ev 0 0 = (((ampB0Of D 0 0).re : ℝ) : ℂ) := by
+    rw [B0ev_zero_zero_of D]; apply Complex.ext <;> simp [him]
+  exact ⟨_, hre, cpre_upper_gen D.B0ev _ hre hB⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg.neg_bdd_pt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
