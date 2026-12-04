@@ -96,7 +96,7 @@ theorem prefA4_eq (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x)
     Real.mul_rpow hκ.le (by positivity)
   have hk32 : kappaComb ^ (3 / 2 : ℝ) = Real.sqrt kappaComb * kappaComb := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add_one hκ.ne']; norm_num
-  unfold PrefA4
+  unfold PrefA4 prefOf
   rw [fexact_eq P0 c hx.le, hk, hk32]
   have := ks_factor (c := c) hc hx
   unfold UpperDesign.combAmp
