@@ -1198,6 +1198,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZWienerExp
 public import FormalResearch.ModularBootstrap.Spin.SpinZEqK13
 public import FormalResearch.ModularBootstrap.Spin.SpinZWienerH13
 public import FormalResearch.ModularBootstrap.Spin.SpinZEqK14
+public import FormalResearch.ModularBootstrap.Spin.SpinZFStarPos
+public import FormalResearch.ModularBootstrap.Spin.SpinZBCoth
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1

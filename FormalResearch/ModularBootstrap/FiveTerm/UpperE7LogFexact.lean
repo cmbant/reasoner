@@ -140,12 +140,30 @@ theorem lgTip_eq {δ q : ℝ} (hq : |q| < 1 / 10) (hδ0 : 0 < δ) (hδ1 : δ < 1
   push_cast
   ring
 
-/-- **`log F_even^exact` is `C¹` across `ξ_*`, with an absolute derivative bound.**  There are absolute `ρ, M` such that for every `P, c` with `0 < δ < 1/4`
-and every `x` with `|x - ξ_*| < ρ`, `y ↦ log Fexact P c y` is `C¹` at `x` and `|(log Fexact P c)'(x)| ≤ M`. -/
-theorem logFexact_c1 : ∃ ρ M : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ M ∧ ∀ (P : CutoffParams) (c : ℝ), 0 < delta P c →
+/-- A tip thermal datum is `C¹` in a neighbourhood of `ξ_*` (from the analyticity of `thermC` at `ξ_*` and the real trace). -/
+theorem therm_contDiffAtOf (D : OuterTipDatum) (T : TipThermalDatum D) :
+    ∀ᶠ x in 𝓝 xiStar, ContDiffAt ℝ 1 T.thermReal x := by
+  have hξ := xiStar_pos
+  have h1 : ∀ᶠ z : ℂ in 𝓝 (xiStar : ℂ), AnalyticAt ℂ T.thermC z := T.hAnalytic.eventually_analyticAt
+  have h2 : ∀ᶠ y : ℝ in 𝓝 xiStar, AnalyticAt ℂ T.thermC (y : ℂ) :=
+    Complex.continuous_ofReal.continuousAt.eventually h1
+  filter_upwards [h2, lt_mem_nhds hξ] with y hy hy0
+  have hC : ContDiffAt ℝ 1 T.thermC (y : ℂ) := (hy.contDiffAt (n := 1)).restrict_scalars ℝ
+  have h3 : ContDiffAt ℝ 1 (fun t : ℝ => T.thermC (t : ℂ)) y :=
+    ContDiffAt.comp y (g := T.thermC) (f := fun t : ℝ => (t : ℂ)) hC (Complex.ofRealCLM.contDiff.contDiffAt)
+  have h4 : ContDiffAt ℝ 1 (fun t : ℝ => (T.thermC (t : ℂ)).re) y :=
+    Complex.reCLM.contDiff.contDiffAt.comp y h3
+  refine h4.congr_of_eventuallyEq ?_
+  filter_upwards [lt_mem_nhds hy0] with t ht
+  rw [T.hTrace ht, Complex.ofReal_re]
+
+/-- **`log F_even^{exact,(D)}` is `C¹` across `ξ_*`, with an absolute derivative bound**, over `D : OuterTipDatum` and
+`T : TipThermalDatum D` (`FIVE-W` U9; the only weight-dependent step of `UpperE7LogFexact`, through `T.thermReal` and `tipEnvelopeOf D T`).  There are absolute `ρ, M` such that for every `P, c` with `0 < δ < 1/4`
+and every `x` with `|x - ξ_*| < ρ`, `y ↦ log FexactOf D P c y` is `C¹` at `x` and `|(log FexactOf D P c)'(x)| ≤ M`. -/
+theorem logFexactOf_c1 (D : OuterTipDatum) (T : TipThermalDatum D) : ∃ ρ M : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ M ∧ ∀ (P : CutoffParams) (c : ℝ), 0 < delta P c →
     delta P c < 1 / 4 → ∀ x : ℝ, |x - xiStar| < ρ →
-      ContDiffAt ℝ 1 (fun y => Real.log (Fexact P c y)) x ∧ |deriv (fun y => Real.log (Fexact P c y)) x| ≤ M := by
-  obtain ⟨r, hr, hrY, henv⟩ := tipEnvelope
+      ContDiffAt ℝ 1 (fun y => Real.log (FexactOf D P c y)) x ∧ |deriv (fun y => Real.log (FexactOf D P c y)) x| ≤ M := by
+  obtain ⟨r, hr, hrY, henv⟩ := tipEnvelopeOf D T
   have hξ := xiStar_pos
   have hτ0 : langerTau xiStar = 0 := by unfold langerTau; simp
   have hτc : ContinuousAt langerTau xiStar :=
@@ -153,10 +171,11 @@ theorem logFexact_c1 : ∃ ρ M : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ M ∧ �
   have hq0 : qTip xiStar = 0 := by unfold qTip; simp [hτ0]
   have hrYp := psiBase.hrY_pos
   have hqcd : ContDiffAt ℝ 1 qTip xiStar := qTip_contDiffAt hξ (by rw [hτ0]; simpa using hrYp)
-  have hHcd : ContDiffAt ℝ 1 (fun y => Real.log (tipThermalReal y)) xiStar :=
-    (therm_contDiffAt hξ).log (therm_pos' hξ).ne'
+  have e6 : ∀ᶠ y in 𝓝 xiStar, ContDiffAt ℝ 1 T.thermReal y := therm_contDiffAtOf D T
+  have hHcd : ContDiffAt ℝ 1 (fun y => Real.log (T.thermReal y)) xiStar :=
+    (e6.self_of_nhds).log (T.hPos hξ).ne'
   set B : ℝ := |deriv qTip xiStar| + 1 with hB
-  set B2 : ℝ := |deriv (fun y => Real.log (tipThermalReal y)) xiStar| + 1 with hB2
+  set B2 : ℝ := |deriv (fun y => Real.log (T.thermReal y)) xiStar| + 1 with hB2
   have e1 : ∀ᶠ y in 𝓝 xiStar, 0 < y := lt_mem_nhds hξ
   have e2 : ∀ᶠ y in 𝓝 xiStar, |langerTau y| < r := by
     have := hτc.eventually (Metric.ball_mem_nhds (langerTau xiStar) hr)
@@ -172,26 +191,26 @@ theorem logFexact_c1 : ∃ ρ M : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ M ∧ �
     rw [Real.dist_eq] at hy
     have := abs_sub_abs_le_abs_sub (deriv qTip y) (deriv qTip xiStar)
     rw [hB]; linarith
-  have e5 : ∀ᶠ y in 𝓝 xiStar, |deriv (fun y => Real.log (tipThermalReal y)) y| ≤ B2 := by
+  have e5 : ∀ᶠ y in 𝓝 xiStar, |deriv (fun y => Real.log (T.thermReal y)) y| ≤ B2 := by
     have := (continuousAt_deriv_of_contDiffAt hHcd).eventually
-      (Metric.ball_mem_nhds (deriv (fun y => Real.log (tipThermalReal y)) xiStar) (by norm_num : (0 : ℝ) < 1))
+      (Metric.ball_mem_nhds (deriv (fun y => Real.log (T.thermReal y)) xiStar) (by norm_num : (0 : ℝ) < 1))
     filter_upwards [this] with y hy
     rw [Real.dist_eq] at hy
-    have := abs_sub_abs_le_abs_sub (deriv (fun y => Real.log (tipThermalReal y)) y)
-      (deriv (fun y => Real.log (tipThermalReal y)) xiStar)
+    have := abs_sub_abs_le_abs_sub (deriv (fun y => Real.log (T.thermReal y)) y)
+      (deriv (fun y => Real.log (T.thermReal y)) xiStar)
     rw [hB2]; linarith
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 (e1.and (e2.and (e3.and (e4.and e5))))
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 (e1.and (e2.and (e3.and (e4.and (e5.and e6)))))
   have hBnn : 0 ≤ B := by rw [hB]; positivity
   have hB2nn : 0 ≤ B2 := by rw [hB2]; positivity
   refine ⟨min ε (xiStar / 2), 12 * B + B2, lt_min hε (by positivity), (min_le_right _ _).trans_lt (by linarith), by positivity,
     fun P c hδ0 hδ1 x hx => ?_⟩
   have hxε : dist x xiStar < ε := lt_of_lt_of_le (by rwa [Real.dist_eq]) (min_le_left _ _)
   -- the identity on the ball
-  have hid : ∀ y : ℝ, dist y xiStar < ε → Real.log (Fexact P c y) = lgTip (delta P c) (qTip y) - Real.log (tipThermalReal y) := by
+  have hid : ∀ y : ℝ, dist y xiStar < ε → Real.log (FexactOf D P c y) = lgTip (delta P c) (qTip y) - Real.log (T.thermReal y) := by
     intro y hy
-    obtain ⟨hy0, hyτ, hyq, -, -⟩ := hball hy
+    obtain ⟨hy0, hyτ, hyq, -, -, -⟩ := hball hy
     have hE := henv P c y hδ0 hδ1 hy0 hyτ
-    change tipThermalReal y * Fexact P c y = (1 - qTip y) ^ 2 * √(1 + 6 * qTip y + qTip y ^ 2) *
+    change T.thermReal y * FexactOf D P c y = (1 - qTip y) ^ 2 * √(1 + 6 * qTip y + qTip y ^ 2) *
       ((1 + qTip y) / (1 + (1 - delta P c) ^ 2 * qTip y)) ^ (1 / 4 : ℝ) at hE
     have hq1 := abs_lt.1 hyq
     have he0 : 0 < (1 - delta P c) ^ 2 := by nlinarith
@@ -202,24 +221,24 @@ theorem logFexact_c1 : ∃ ρ M : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ M ∧ �
     have hRpos : 0 < (1 - qTip y) ^ 2 * √(1 + 6 * qTip y + qTip y ^ 2) *
         ((1 + qTip y) / (1 + (1 - delta P c) ^ 2 * qTip y)) ^ (1 / 4 : ℝ) :=
       mul_pos (mul_pos (pow_pos h1 2) (Real.sqrt_pos.2 h2)) (Real.rpow_pos_of_pos (div_pos h3 h4) _)
-    have hT := therm_pos' hy0
-    have hF : 0 < Fexact P c y := by
+    have hT := T.hPos hy0
+    have hF : 0 < FexactOf D P c y := by
       by_contra hneg
-      have : tipThermalReal y * Fexact P c y ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hT.le (not_lt.1 hneg)
+      have : T.thermReal y * FexactOf D P c y ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hT.le (not_lt.1 hneg)
       linarith
     have := lgTip_eq hyq hδ0 hδ1
     rw [← hE, Real.log_mul hT.ne' hF.ne'] at this
     linarith
-  have hev : (fun y => Real.log (Fexact P c y)) =ᶠ[𝓝 x]
-      fun y => lgTip (delta P c) (qTip y) - Real.log (tipThermalReal y) := by
+  have hev : (fun y => Real.log (FexactOf D P c y)) =ᶠ[𝓝 x]
+      fun y => lgTip (delta P c) (qTip y) - Real.log (T.thermReal y) := by
     filter_upwards [Metric.ball_mem_nhds x (sub_pos.2 hxε)] with y hy
     refine hid y ?_
     have := dist_triangle y x xiStar
     rw [Metric.mem_ball] at hy
     linarith
-  obtain ⟨hx0, hxτ, hxq, hxB, hxB2⟩ := hball hxε
+  obtain ⟨hx0, hxτ, hxq, hxB, hxB2, hxT⟩ := hball hxε
   have hqx : ContDiffAt ℝ 1 qTip x := qTip_contDiffAt hx0 (hxτ.trans_le hrY)
-  have hHx : ContDiffAt ℝ 1 (fun y => Real.log (tipThermalReal y)) x := (therm_contDiffAt hx0).log (therm_pos' hx0).ne'
+  have hHx : ContDiffAt ℝ 1 (fun y => Real.log (T.thermReal y)) x := hxT.log (T.hPos hx0).ne'
   have hlg : ContDiffAt ℝ 1 (lgTip (delta P c)) (qTip x) := by
     have hq1 := abs_lt.1 hxq
     have he0 : 0 < (1 - delta P c) ^ 2 := by nlinarith
@@ -243,16 +262,39 @@ theorem logFexact_c1 : ∃ ρ M : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ M ∧ �
     have hd1 : HasDerivAt (fun y => lgTip (delta P c) (qTip y)) (lgTipD (delta P c) (qTip x) * deriv qTip x) x :=
       (lgTip_hasDerivAt hxq hδ0 hδ1).comp x (hqx.differentiableAt (by norm_num)).hasDerivAt
     have hd2 := (hHx.differentiableAt (by norm_num)).hasDerivAt
-    have hdd : HasDerivAt (fun y => lgTip (delta P c) (qTip y) - Real.log (tipThermalReal y))
-        (lgTipD (delta P c) (qTip x) * deriv qTip x - deriv (fun y => Real.log (tipThermalReal y)) x) x := hd1.sub hd2
+    have hdd : HasDerivAt (fun y => lgTip (delta P c) (qTip y) - Real.log (T.thermReal y))
+        (lgTipD (delta P c) (qTip x) * deriv qTip x - deriv (fun y => Real.log (T.thermReal y)) x) x := hd1.sub hd2
     rw [hdd.deriv]
     have hb := lgTipD_bound hxq hδ0 hδ1
-    calc |lgTipD (delta P c) (qTip x) * deriv qTip x - deriv (fun y => Real.log (tipThermalReal y)) x|
-        ≤ |lgTipD (delta P c) (qTip x) * deriv qTip x| + |deriv (fun y => Real.log (tipThermalReal y)) x| := abs_sub _ _
+    calc |lgTipD (delta P c) (qTip x) * deriv qTip x - deriv (fun y => Real.log (T.thermReal y)) x|
+        ≤ |lgTipD (delta P c) (qTip x) * deriv qTip x| + |deriv (fun y => Real.log (T.thermReal y)) x| := abs_sub _ _
       _ ≤ 12 * B + B2 := by
         rw [abs_mul]
         have := mul_le_mul hb hxB (abs_nonneg _) (by norm_num)
         linarith
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.logFexactOf_c1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms logFexactOf_c1
+
+/-- **`log F_even^exact` is `C¹` across `ξ_*`, with an absolute derivative bound.**  There are absolute `ρ, M` such that for every `P, c` with `0 < δ < 1/4`
+and every `x` with `|x - ξ_*| < ρ`, `y ↦ log Fexact P c y` is `C¹` at `x` and `|(log Fexact P c)'(x)| ≤ M`
+(Virasoro instance of `logFexactOf_c1`, through `virasoro_tip_window_eq`). -/
+theorem logFexact_c1 : ∃ ρ M : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ M ∧ ∀ (P : CutoffParams) (c : ℝ), 0 < delta P c →
+    delta P c < 1 / 4 → ∀ x : ℝ, |x - xiStar| < ρ →
+      ContDiffAt ℝ 1 (fun y => Real.log (Fexact P c y)) x ∧ |deriv (fun y => Real.log (Fexact P c y)) x| ≤ M := by
+  obtain ⟨ρ1, M, hρ1, hρξ, hM, h⟩ := logFexactOf_c1 virasoroOuterTipDatum virasoroTipThermalDatum
+  obtain ⟨ρ2, hρ2, hwin⟩ := virasoro_tip_window_eq
+  refine ⟨min ρ1 (ρ2 / 2), M, lt_min hρ1 (half_pos hρ2), (min_le_left _ _).trans_lt hρξ, hM,
+    fun P c hδ0 hδ1 x hx => ?_⟩
+  obtain ⟨h1, h2⟩ := h P c hδ0 hδ1 x (lt_of_lt_of_le hx (min_le_left _ _))
+  have hxρ : xiStar - ρ2 < x := by
+    have := (abs_lt.1 (lt_of_lt_of_le hx (min_le_right _ _))).1
+    linarith
+  have hev : (fun y => Real.log (Fexact P c y)) =ᶠ[𝓝 x] fun y => Real.log (FexactOf virasoroOuterTipDatum P c y) := by
+    filter_upwards [Ioi_mem_nhds hxρ] with y hy
+    rw [(hwin P c y hy).2]
+  exact ⟨h1.congr_of_eventuallyEq hev, by rw [hev.deriv_eq]; exact h2⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.logFexact_c1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

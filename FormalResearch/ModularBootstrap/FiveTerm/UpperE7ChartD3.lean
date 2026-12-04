@@ -17,7 +17,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 
-open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
+open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 /-- Real trace of a holomorphic function: a real derivative chain. -/
 lemma e7_real_trace {Ψc : ℂ → ℂ} {f : ℝ → ℝ} {r : ℝ} (_hr : 0 < r) (hdiff : DifferentiableOn ℂ Ψc (ball (0 : ℂ) r))
@@ -33,15 +33,20 @@ lemma e7_real_trace {Ψc : ℂ → ℂ} {f : ℝ → ℝ} {r : ℝ} (_hr : 0 < r
     rw [hreal x hx, Complex.ofReal_re]
   exact hd.real_of_complex.congr_of_eventuallyEq heq.symm
 
-theorem psiDelta_d3 : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, |τ| < τ0 / 8 →
-    HasDerivAt (psiDelta δ) (deriv (psiDelta δ) τ) τ ∧ HasDerivAt (deriv (psiDelta δ)) (deriv (deriv (psiDelta δ)) τ) τ ∧
-      HasDerivAt (deriv (deriv (psiDelta δ))) (deriv (deriv (deriv (psiDelta δ))) τ) τ ∧
-      |deriv (psiDelta δ) τ| ≤ M ∧ |deriv (deriv (psiDelta δ)) τ| ≤ M ∧
-      |deriv (deriv (deriv (psiDelta δ))) τ| ≤ M := by
-  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.e0
-  refine ⟨τ0, C / (τ0 / 2) + C / (τ0 / 2) / (τ0 / 4) + C / (τ0 / 2) / (τ0 / 4) / (τ0 / 8) + 1, hτ0,
+/-- **`Ψ_δ` has three bounded derivatives on `|τ| < τ_0/8`, abstract form** (`FIVE-W` U9): from a holomorphic extension `Ψ_c` on
+`ball 0 τ_0` bounded by `C` agreeing with `ψ δ` on `|τ| < τ_0` (Cauchy's estimate three times).  Instances: `psiDelta_d3`,
+`psiDeltaOf_d3`. -/
+theorem psi_d3_of_ext {ψ : ℝ → ℝ → ℝ} {τ0 C : ℝ} (hτ0 : 0 < τ0) (hC : 0 < C)
+    (hext : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∃ Ψc : ℂ → ℂ, DifferentiableOn ℂ Ψc (ball (0 : ℂ) τ0) ∧
+      (∀ τ : ℝ, |τ| < τ0 → Ψc (τ : ℂ) = (ψ δ τ : ℂ)) ∧ ∀ z ∈ ball (0 : ℂ) τ0, ‖Ψc z‖ ≤ C) :
+    ∃ M : ℝ, 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, |τ| < τ0 / 8 →
+    HasDerivAt (ψ δ) (deriv (ψ δ) τ) τ ∧ HasDerivAt (deriv (ψ δ)) (deriv (deriv (ψ δ)) τ) τ ∧
+      HasDerivAt (deriv (deriv (ψ δ))) (deriv (deriv (deriv (ψ δ))) τ) τ ∧
+      |deriv (ψ δ) τ| ≤ M ∧ |deriv (deriv (ψ δ)) τ| ≤ M ∧
+      |deriv (deriv (deriv (ψ δ))) τ| ≤ M := by
+  refine ⟨C / (τ0 / 2) + C / (τ0 / 2) / (τ0 / 4) + C / (τ0 / 2) / (τ0 / 4) / (τ0 / 8) + 1,
     by positivity, fun δ hδ0 hδ1 τ hτ => ?_⟩
-  obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
+  obtain ⟨Ψc, hdiff, hreal, hbd⟩ := hext δ hδ0 hδ1
   have p1 : 0 ≤ C / (τ0 / 2) := by positivity
   have p2 : 0 ≤ C / (τ0 / 2) / (τ0 / 4) := by positivity
   have p3 : 0 ≤ C / (τ0 / 2) / (τ0 / 4) / (τ0 / 8) := by positivity
@@ -66,25 +71,25 @@ theorem psiDelta_d3 : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < �
     hb1 _ (by rw [mem_ball, dist_zero_right]; linarith)
   have hτ0' : ∀ s : ℝ, |s| < τ0 / 2 → |s| < τ0 := fun s hs => by linarith
   -- real chain
-  have e1 : ∀ s : ℝ, |s| < τ0 → HasDerivAt (psiDelta δ) (deriv Ψc (s : ℂ)).re s :=
+  have e1 : ∀ s : ℝ, |s| < τ0 → HasDerivAt (ψ δ) (deriv Ψc (s : ℂ)).re s :=
     fun s hs => e7_real_trace hτ0 hdiff hreal hs
-  have eq1 : ∀ s : ℝ, |s| < τ0 → deriv (psiDelta δ) s = (deriv Ψc (s : ℂ)).re := fun s hs => (e1 s hs).deriv
-  have eq1ev : ∀ s : ℝ, |s| < τ0 → deriv (psiDelta δ) =ᶠ[𝓝 s] fun t : ℝ => (deriv Ψc (t : ℂ)).re := fun s hs => by
+  have eq1 : ∀ s : ℝ, |s| < τ0 → deriv (ψ δ) s = (deriv Ψc (s : ℂ)).re := fun s hs => (e1 s hs).deriv
+  have eq1ev : ∀ s : ℝ, |s| < τ0 → deriv (ψ δ) =ᶠ[𝓝 s] fun t : ℝ => (deriv Ψc (t : ℂ)).re := fun s hs => by
     filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds hs] with x hx using eq1 x hx
-  have e2 : ∀ s : ℝ, |s| < τ0 / 2 → HasDerivAt (deriv (psiDelta δ)) (deriv (deriv Ψc) (s : ℂ)).re s := by
+  have e2 : ∀ s : ℝ, |s| < τ0 / 2 → HasDerivAt (deriv (ψ δ)) (deriv (deriv Ψc) (s : ℂ)).re s := by
     intro s hs
     have hmem : (s : ℂ) ∈ ball (0 : ℂ) (τ0 / 2) := by
       rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hs
     have hd : HasDerivAt (deriv Ψc) (deriv (deriv Ψc) (s : ℂ)) (s : ℂ) :=
       (hd1'.differentiableAt (isOpen_ball.mem_nhds hmem)).hasDerivAt
     exact hd.real_of_complex.congr_of_eventuallyEq (eq1ev s (hτ0' s hs))
-  have eq2 : ∀ s : ℝ, |s| < τ0 / 2 → deriv (deriv (psiDelta δ)) s = (deriv (deriv Ψc) (s : ℂ)).re :=
+  have eq2 : ∀ s : ℝ, |s| < τ0 / 2 → deriv (deriv (ψ δ)) s = (deriv (deriv Ψc) (s : ℂ)).re :=
     fun s hs => (e2 s hs).deriv
-  have eq2ev : ∀ s : ℝ, |s| < τ0 / 4 → deriv (deriv (psiDelta δ)) =ᶠ[𝓝 s] fun t : ℝ => (deriv (deriv Ψc) (t : ℂ)).re :=
+  have eq2ev : ∀ s : ℝ, |s| < τ0 / 4 → deriv (deriv (ψ δ)) =ᶠ[𝓝 s] fun t : ℝ => (deriv (deriv Ψc) (t : ℂ)).re :=
     fun s hs => by
       filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds (show |s| < τ0 / 4 from hs)] with x hx
       exact eq2 x (by linarith)
-  have e3 : HasDerivAt (deriv (deriv (psiDelta δ))) (deriv (deriv (deriv Ψc)) (τ : ℂ)).re τ := by
+  have e3 : HasDerivAt (deriv (deriv (ψ δ))) (deriv (deriv (deriv Ψc)) (τ : ℂ)).re τ := by
     have hmem : (τ : ℂ) ∈ ball (0 : ℂ) (τ0 / 4) := by
       rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; linarith
     have hd : HasDerivAt (deriv (deriv Ψc)) (deriv (deriv (deriv Ψc)) (τ : ℂ)) (τ : ℂ) :=
@@ -100,6 +105,35 @@ theorem psiDelta_d3 : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < �
     exact ((Complex.abs_re_le_norm _).trans hb2z).trans (by linarith)
   · rw [e3.deriv]
     exact ((Complex.abs_re_le_norm _).trans hb3).trans (by linarith)
+
+
+/-- **`Ψ_δ^{(D)}` has three bounded derivatives on `|τ| < τ_0/8`** over `D : OuterTipDatum` (instance of `psi_d3_of_ext`). -/
+theorem psiDeltaOf_d3 (D : OuterTipDatum) : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, |τ| < τ0 / 8 →
+    HasDerivAt (UpperE0.psiDeltaOf D δ) (deriv (UpperE0.psiDeltaOf D δ) τ) τ ∧
+      HasDerivAt (deriv (UpperE0.psiDeltaOf D δ)) (deriv (deriv (UpperE0.psiDeltaOf D δ)) τ) τ ∧
+      HasDerivAt (deriv (deriv (UpperE0.psiDeltaOf D δ))) (deriv (deriv (deriv (UpperE0.psiDeltaOf D δ))) τ) τ ∧
+      |deriv (UpperE0.psiDeltaOf D δ) τ| ≤ M ∧ |deriv (deriv (UpperE0.psiDeltaOf D δ)) τ| ≤ M ∧
+      |deriv (deriv (deriv (UpperE0.psiDeltaOf D δ))) τ| ≤ M := by
+  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := UpperE0.e0Of D
+  obtain ⟨M, hM, hjet⟩ := psi_d3_of_ext (ψ := UpperE0.psiDeltaOf D) hτ0 hC (fun δ hδ0 hδ1 => by
+    obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
+    exact ⟨Ψc, hdiff, hreal, hbd⟩)
+  exact ⟨τ0, M, hτ0, hM, hjet⟩
+
+theorem psiDelta_d3 : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, |τ| < τ0 / 8 →
+    HasDerivAt (psiDelta δ) (deriv (psiDelta δ) τ) τ ∧ HasDerivAt (deriv (psiDelta δ)) (deriv (deriv (psiDelta δ)) τ) τ ∧
+      HasDerivAt (deriv (deriv (psiDelta δ))) (deriv (deriv (deriv (psiDelta δ))) τ) τ ∧
+      |deriv (psiDelta δ) τ| ≤ M ∧ |deriv (deriv (psiDelta δ)) τ| ≤ M ∧
+      |deriv (deriv (deriv (psiDelta δ))) τ| ≤ M := by
+  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.e0
+  obtain ⟨M, hM, hjet⟩ := psi_d3_of_ext (ψ := psiDelta) hτ0 hC (fun δ hδ0 hδ1 => by
+    obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
+    exact ⟨Ψc, hdiff, hreal, hbd⟩)
+  exact ⟨τ0, M, hτ0, hM, hjet⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDeltaOf_d3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms psiDeltaOf_d3
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDelta_d3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -106,35 +106,43 @@ lemma majorantReal_eq_chart {x : ℝ} (hx : 0 < x) :
     rw [hid.1, max_eq_right (by linarith), Real.zero_rpow (by norm_num)]
     ring
 
-/-- **The potential `Θ` on the whole window `x > 0`** (tip lobe included):
-`Θ(x) = -c L(x) - 2π k_tip c (max(-τ,0))^{3/2} + Re ΔΦ_δ(x)`. -/
-theorem thetaPot_unified (P : CutoffParams) {c : ℝ} (hc : 0 < c) (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
-    {x : ℝ} (hx : 0 < x) :
-    thetaPot P c x = -(c * Lfun x) - c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ)) +
-      (DeltaPhi (delta P c) (x : ℂ)).re := by
+/-- **The potential `Θ^{(D)}` on the whole window `x > 0`** (tip lobe included), over `D : OuterStripDatum` (`FIVE-W` U9):
+`Θ^{(D)}(x) = -c L(x) - 2π k_tip c (max(-τ,0))^{3/2} + Re ΔΦ_δ^{(D)}(x)`. -/
+theorem thetaPotOf_unified (D : OuterStripDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) (hδ0 : 0 < delta P c)
+    (hδ1 : delta P c < 1 / 4) {x : ℝ} (hx : 0 < x) :
+    thetaPotOf D P c x = -(c * Lfun x) - c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ)) +
+      (D.DeltaPhi (delta P c) (x : ℂ)).re := by
   have hint1 : IntegrableOn (fun y : ℝ => rhoU y * realLogT x y) (Ioi xiStar) :=
     integrableOn_rieszU (b := (x : ℂ)) (by simp)
-  have hint2 := integrableOn_dphi_realLogT hδ0 hδ1 x
-  have hpt : ∀ y ∈ Ioi xiStar, 2 * deriv (Mc P c) y * realLogT x y =
-      c * (rhoU y * realLogT x y) + (1 / π) * (deriv (OuterStrip.dphi (delta P c)) y * realLogT x y) := by
+  have hint2 := integrableOn_dphiOf_realLogT D hδ0 hδ1 x
+  have hpt : ∀ y ∈ Ioi xiStar, 2 * deriv (UpperE1.McOf D P c) y * realLogT x y =
+      c * (rhoU y * realLogT x y) + (1 / π) * (deriv (D.dphi (delta P c)) y * realLogT x y) := by
     intro y hy
-    rw [two_deriv_Mc P c hy]
+    rw [two_deriv_McOf D P c hy]
     have := Real.pi_pos
     field_simp
-  rw [thetaPot_eq_integral]
+  unfold thetaPotOf
   rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_add (hint1.const_mul c) (hint2.const_mul (1 / π)),
     integral_const_mul, integral_const_mul]
   have hid := riesz_real_identities hc hx.le 1 le_rfl
   have h3 : ∫ y in Ioi xiStar, rhoU y * realLogT x y = majorantReal x := mul_left_cancel₀ hc.ne' hid.1
-  rw [h3, majorantReal_eq_chart hx, re_DeltaPhi_real hδ0 hδ1 x]
+  rw [h3, majorantReal_eq_chart hx, re_DeltaPhiOf_real D hδ0 hδ1 x]
   have hL : slitL x = Lfun x := by
     unfold slitL Lfun; rw [abs_of_pos hx]
   rw [hL]
-  have : ∫ y in Ioi xiStar, deriv (OuterStrip.dphi (delta P c)) y * realLogT x y =
-      ∫ y in Ioi xiStar, deriv (OuterStrip.dphi (delta P c)) y *
+  have : ∫ y in Ioi xiStar, deriv (D.dphi (delta P c)) y * realLogT x y =
+      ∫ y in Ioi xiStar, deriv (D.dphi (delta P c)) y *
         Real.log |Real.tanh (π * (x - y) / 2) * Real.tanh (π * (x + y) / 2)| :=
     setIntegral_congr_fun measurableSet_Ioi (fun y _ => by rw [realLogT_eq])
   rw [this]; ring
+
+/-- **The potential `Θ` on the whole window `x > 0`** (tip lobe included):
+`Θ(x) = -c L(x) - 2π k_tip c (max(-τ,0))^{3/2} + Re ΔΦ_δ(x)` (Virasoro instance of `thetaPotOf_unified`). -/
+theorem thetaPot_unified (P : CutoffParams) {c : ℝ} (hc : 0 < c) (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
+    {x : ℝ} (hx : 0 < x) :
+    thetaPot P c x = -(c * Lfun x) - c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ)) +
+      (DeltaPhi (delta P c) (x : ℂ)).re :=
+  thetaPotOf_unified virasoroOuterStripDatum P hc hδ0 hδ1 hx
 
 /-- `‖ℰ_δ^{(D)}(x)‖ e^{Re ΔΦ_δ(x)} = ‖F_δ^{(D)}(ζ_D(x))‖` for every `x > 0` (lobe and slit), over `D : UpperDatum`
 (`ctu:strip`; the datum fields `hEeExt_modulus` and `hEeExt_modulus_lobe`). -/
@@ -184,6 +192,51 @@ theorem uProf_potential_all (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (
       = (EeExt (delta P.toCutoffParams c) (x : ℂ)).re * (firstFac P.toCutoffParams c d x * r) *
           Real.exp (c * Lfun x) * 1 := by ring
     _ = _ := by rw [← this]; ring
+
+/-- **E7.4 over `D : UpperDatum`: the profile in potential form on the whole window `x > 0`** (`FIVE-W` U9).  With `t = firstFacOf`,
+`r ≥ 0` the real pair product, `u^{(D)}(x) e^{cL(x)} = ‖F_δ^{(D)}(ζ_D(x))‖ · (t r) · exp(-Θ^{(D)}(x) - c · 2π k_tip (max(-τ,0))^{3/2})`. -/
+theorem uProfOf_potential_all (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ)
+    (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrimeOf D P c k) (h8 : ∀ k, 2 ≤ k → epsPrimeOf D P c k ≤ 1 / 8)
+    (hδ0 : 0 < delta P.toCutoffParams c) (hδ1 : delta P.toCutoffParams c < 1 / 4) {x : ℝ} (hx : 0 < x) :
+    ∃ r : ℝ, 0 ≤ r ∧ BDOf D P c d (x : ℂ) = ((firstFacOf D.toOuterTipDatum P.toCutoffParams c d x * r : ℝ) : ℂ) ∧
+      uProfOf D P c d x * Real.exp (c * Lfun x) =
+        ‖fDelta D.Gout (delta P.toCutoffParams c) (zetaD (x : ℂ))‖ *
+          (firstFacOf D.toOuterTipDatum P.toCutoffParams c d x * r) *
+          Real.exp (-thetaPotOf D.toOuterStripDatum P.toCutoffParams c x -
+            c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ))) := by
+  obtain ⟨r, hr0, hBD, hu⟩ := uProfOf_eq_all D P hc d h0 h8 x
+  refine ⟨r, hr0, hBD, ?_⟩
+  obtain ⟨hpos, him⟩ := D.hEeExt_real hδ0 hδ1 x
+  have hmod := EeExt_modulus_allOf D hδ0 hδ1 hx
+  have hnorm : ‖D.EeExt (delta P.toCutoffParams c) (x : ℂ)‖ = (D.EeExt (delta P.toCutoffParams c) (x : ℂ)).re := by
+    have : D.EeExt (delta P.toCutoffParams c) (x : ℂ) = (((D.EeExt (delta P.toCutoffParams c) (x : ℂ)).re : ℝ) : ℂ) :=
+      Complex.ext (by simp) (by simp [him])
+    conv_lhs => rw [this]
+    rw [Complex.norm_real, Real.norm_of_nonneg hpos.le]
+  rw [thetaPotOf_unified D.toOuterStripDatum P.toCutoffParams hc hδ0 hδ1 hx, hu]
+  rw [hnorm] at hmod
+  have hexp : Real.exp (-(-(c * Lfun x) - c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ)) +
+      (D.toOuterStripDatum.DeltaPhi (delta P.toCutoffParams c) (x : ℂ)).re) -
+        c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ))) =
+      Real.exp (c * Lfun x) * Real.exp (-(D.toOuterStripDatum.DeltaPhi (delta P.toCutoffParams c) (x : ℂ)).re) := by
+    rw [← Real.exp_add]; congr 1; ring
+  rw [hexp, ← hmod]
+  have : Real.exp ((D.toOuterStripDatum.DeltaPhi (delta P.toCutoffParams c) (x : ℂ)).re) *
+      Real.exp (-(D.toOuterStripDatum.DeltaPhi (delta P.toCutoffParams c) (x : ℂ)).re) = 1 := by
+    rw [← Real.exp_add]; simp
+  calc (D.EeExt (delta P.toCutoffParams c) (x : ℂ)).re *
+        (firstFacOf D.toOuterTipDatum P.toCutoffParams c d x * r) * Real.exp (c * Lfun x)
+      = (D.EeExt (delta P.toCutoffParams c) (x : ℂ)).re * (firstFacOf D.toOuterTipDatum P.toCutoffParams c d x * r) *
+          Real.exp (c * Lfun x) * 1 := by ring
+    _ = _ := by rw [← this]; ring
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.uProfOf_potential_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms uProfOf_potential_all
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.thetaPotOf_unified' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms thetaPotOf_unified
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.uProf_potential_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
