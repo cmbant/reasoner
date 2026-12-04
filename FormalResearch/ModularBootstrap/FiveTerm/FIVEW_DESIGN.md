@@ -161,7 +161,7 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
 - **Two datum-level inputs found in batch 1 (lane `lane/fivew-a4b1`; Pref, PrefSharp, PrefLower, Neg, Cell done there):**
   - Window, Slope, Shell need general-`D` σ̂ window monotonicity: `…Of` forms of `sigmaHat_window`,
     `sigmaHat_strictMonoOn` (`UpperE7Tred`) and `tauHat_deriv_quarter` (`UpperE7ChartPsi`), which take
-    `E0Of D.toOuterTipDatum`. They come from U9-B1; `a4NOf` may carry `E0Of` (discharged by `gw_e0`).
+    `E0Of D.toOuterTipDatum`. They come from U9-B1; these are now on master (U9-B1) with no `E0Of` hypothesis (`UpperE0.e0Of` is unconditional).
   - CpreLower needs a datum near-saddle lower bound `B0ev_saddle_re_lowerOf D` for `Re D.B0ev(-a, a)` (Virasoro:
     `B0ev_eq_B0raw_saddle`). The route is `D.hB0ev_eq`, `ampB0Of_oddPartI_saddle` and continuity from `ampB0Of_smooth`;
     this is a genuine lemma, larger than the 80 lines estimated below.
@@ -287,7 +287,7 @@ from `FPFinal`).
 - **Checks at each `gw_` headline:** `probW2Q1` (`c_0^* > 0`) and `probFracMu` (`μ < 1/4`), as for E6.
 
 **Order and estimate.** The critical path is:
-1. U9-B1 (B0 done), then B2a/B2b, then B3, then B4.
+1. U9-B2a/B2b (B0, B1 done), then B3, then B4.
 2. U10-B3.
 3. U12.
 
