@@ -81,7 +81,7 @@ structure GwSaddlePack (prob : FixedWeightProblem) (hw : 1 ≤ prob.w) where
           ((1 - Real.exp (-4 * π * edgeF (T s))) /
             (1 - Real.exp (-4 * π * (virXPrime (a : ℂ)).re))) ^ 2 : ℝ) : ℂ)))
 
-private lemma gwSaddleSetup (prob : FixedWeightProblem) (hw : 1 ≤ prob.w) :
+lemma gwSaddleSetup (prob : FixedWeightProblem) (hw : 1 ≤ prob.w) :
     Nonempty (GwSaddlePack prob hw) := by
   let d := gwHalfCubic prob hw
   let gp := gwPoly prob hw

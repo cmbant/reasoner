@@ -7,6 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasGeneralWeight
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedTrunc
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerDualId
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedDualR2Eprime
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedAssembly
 
 /-!
 # Non-Vacuity Check of the Sign-Free Lower Bootstrap Core at `w = 2, Q = 1` (`c₀* > 0`)
@@ -880,6 +881,74 @@ theorem pureSpin2_dual_Eprime_bound :
           Ce * K * c ^ (-(1 / 3 : ℝ)) :=
   gw_dual_Eprime_bound pureSpin2Problem
 
+/-! ### 9. Step 1c-C (second half) instantiation: `gw_dual_window_pairing`, `gw_dual_pairing_bound`,
+unconditional `LowerPhaseStatementSharp`, and `ctu:five` lower bound at `w = 2, Q = 1` (`c₀* > 0`) -/
+
+/-- **FIVE-W step 1c-C (`cts:Kedge-signed`, `cts:combined-residual`) at `w = 2, Q = 1`**:
+general-weight dual window pairing at `pureSpin2Problem`. -/
+theorem pureSpin2_dual_window_pairing (Q : LemmaQData pureSpin2Problem) :
+    let hA := jetAmplitude_nullAmp pureSpin2Problem
+    let phi := gwPhi pureSpin2Problem.w pureSpin2Problem.hw hA
+    ∃ rbar : ℝ, 0 < rbar ∧ ∀ {cl : ℝ}, 0 < cl → ∃ cc C : ℝ, 10000 ≤ cc ∧ 0 ≤ C ∧
+      ∀ {c T R : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+        pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+        cl * c ^ (2 / 3 : ℝ) ≤ R → R ≤ rbar * c ^ (2 / 3 : ℝ) →
+          c * (xiStar / 2) ^ 2 / 3 ≤ virasoroDeltaChart c (phi c (R : ℂ)).re ∧
+          |(∫ t in (virasoroDeltaChart c (phi c (R : ℂ)).re)..
+                (virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re),
+              (g t * pureSpin2Problem.cardyV (c / 12) t / pureSpin2Problem.cardyNorm (c / 12) g) *
+                fixedWeightDualW pureSpin2Problem c t) +
+            (∫ v in (0 : ℝ)..R, (lowerF pureSpin2Problem phi c g ((-v : ℝ) : ℂ)).re *
+              Real.sin (4 / 3 * v ^ (3 / 2 : ℝ)))| ≤
+            C * (c⁻¹ * lowerEta pureSpin2Problem phi c g R + c ^ (-(4 / 3 : ℝ))) :=
+  gw_dual_window_pairing pureSpin2Problem Q
+
+/-- **FIVE-W step 1c-C (`cts:rosc-uncond` (4), `ctu:five` lower half) at `w = 2, Q = 1`**:
+unconditional `R`-independent dual pairing bound at `pureSpin2Problem` (`c₀* > 0`). -/
+theorem pureSpin2_dual_pairing_bound (Q : LemmaQData pureSpin2Problem) :
+    let hA := jetAmplitude_nullAmp pureSpin2Problem
+    let phi := gwPhi pureSpin2Problem.w pureSpin2Problem.hw hA
+    ∃ cc C : ℝ, Q.cQ ≤ cc ∧ 0 ≤ C ∧
+      ∀ {c T : ℝ} {g : ℝ → ℝ}, cc ≤ c →
+        pureSpin2Problem.IsWeaklyFeasible (c / 12) T g →
+        LowerViolator phi c T →
+        T ≤ virasoroDeltaChart c (-virasoroAThr) →
+          |2 * ((pureSpin2Problem.cardyNorm (c / 12) g)⁻¹ *
+              ∫ t in Ioi (virasoroDeltaChart c 0),
+                g t * pureSpin2Problem.cardyV (c / 12) t *
+                  lowerSc (GoutWA pureSpin2Problem.w (nullAmp pureSpin2Problem)) c (√(3 * t / c)))| ≤
+            C * c ^ (-(4 / 3 : ℝ)) :=
+  gw_dual_pairing_bound pureSpin2Problem Q
+
+/-- **FIVE-W step 1c-C (`ctu:five` lower half) at `w = 2, Q = 1` (`c₀* > 0`)**:
+unconditional sharp log-free `LowerPhaseStatementSharp` for `pureSpin2Problem` given `Q`. -/
+theorem pureSpin2_lowerPhaseSharp (Q : LemmaQData pureSpin2Problem) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      LowerPhaseStatementSharp pureSpin2Problem
+        (Mixtures.c0StarOf pureSpin2Problem.w pureSpin2Problem.hw pureSpin2Problem)
+        (gamma0WA pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) C :=
+  generalWeight_lowerPhaseSharp pureSpin2Problem Q
+
+/-- **FIVE-W step 1c-C (`ctu:five` lower half) at `w = 2, Q = 1` (`c₀* > 0`)**:
+unconditional `Q`-free sharp log-free `LowerPhaseStatementSharp` for `pureSpin2Problem`. -/
+theorem pureSpin2_lowerPhaseSharp_uncond :
+    ∃ C : ℝ, 0 ≤ C ∧
+      LowerPhaseStatementSharp pureSpin2Problem
+        (Mixtures.c0StarOf pureSpin2Problem.w pureSpin2Problem.hw pureSpin2Problem)
+        (gamma0WA pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)) C :=
+  generalWeight_lowerPhaseSharp_uncond pureSpin2Problem
+
+/-- **Unconditional lower half of `ctu:five` (`ctu:main`, Paper II) at `w = 2, Q = 1` (`c₀* = α_tip (1 - 2/π) > 0`)**:
+sharp five-term lower bound on `pureSpin2Problem.Delta_best c` with `O(c⁻¹)` remainder. -/
+theorem pureSpin2_ctu_five_lower :
+    let c0 := Mixtures.c0StarOf pureSpin2Problem.w pureSpin2Problem.hw pureSpin2Problem
+    let γ0 := gamma0WA pureSpin2Problem.w pureSpin2Problem.hw (jetAmplitude_nullAmp pureSpin2Problem)
+    ∃ Cm c₁ : ℝ, ∀ c : ℝ, c₁ ≤ c →
+      c / lambdaV + Aopt * c ^ (1 / 3 : ℝ) + c0 + c1Langer * c ^ (-(1 / 3) : ℝ) +
+        d2Of c0 γ0 * c ^ (-(2 / 3) : ℝ) - Cm * c ^ (-1 : ℝ) ≤
+      pureSpin2Problem.Delta_best c :=
+  generalWeight_ctu_five_lower pureSpin2Problem
+
 end
 
 end FormalResearch.ModularBootstrap.GeneralWeight
@@ -967,3 +1036,23 @@ end FormalResearch.ModularBootstrap.GeneralWeight
 /-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_Eprime_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_Eprime_bound
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_window_pairing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_window_pairing
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_pairing_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_dual_pairing_bound
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhaseSharp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhaseSharp
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhaseSharp_uncond' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_lowerPhaseSharp_uncond
+
+/-- info: 'FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_ctu_five_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.GeneralWeight.pureSpin2_ctu_five_lower

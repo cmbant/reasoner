@@ -32,6 +32,106 @@ open FormalResearch.SignUncertainty.FineOrderSigned
 
 noncomputable section
 
+/-- General fixed-weight change of variables `t = Δ_c(φ_c(x))` on the window `x ∈ [-R, R]`,
+for `cl c^{2/3} ≤ R ≤ R_max` (`cts:combined-residual`, `ctu:five` lower half). -/
+theorem fixedWeight_window_cov (prob : FixedWeightProblem) (D : RoscDiscData prob)
+    {c0 γ0 c1 : ℝ} {phi : ℝ → ℂ → ℂ} {uhat : ℝ → ℝ → ℝ}
+    (hc1_pos : 0 < c1) (hc1_disc : 10 * c1 ≤ D.b_disc)
+    (hchart : LowerChart c0 γ0 c1 phi uhat)
+    {cl : ℝ} (hcl : 0 < cl) :
+    ∃ cc : ℝ, 10000 ≤ cc ∧ D.c_disc ≤ cc ∧
+      ∀ {c T R : ℝ} {g W_t : ℝ → ℝ}, cc ≤ c →
+        prob.IsWeaklyFeasible (c / 12) T g →
+        cl * c ^ (2 / 3 : ℝ) ≤ R → R ≤ lowerRmax c1 c →
+        ContinuousOn W_t (Icc (virasoroDeltaChart c (phi c (R : ℂ)).re)
+          (virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re)) →
+        ∫ t in (virasoroDeltaChart c (phi c (R : ℂ)).re)..
+            (virasoroDeltaChart c (phi c ((-R : ℝ) : ℂ)).re),
+            (g t * prob.cardyV (c / 12) t / prob.cardyNorm (c / 12) g) * W_t t =
+          ∫ x in (-R)..R, (lowerF prob phi c g (x : ℂ)).re *
+            W_t (virasoroDeltaChart c (phi c (x : ℂ)).re) := by
+  obtain ⟨cc_h, Cφ, hcc_D, hCφ, hHolo⟩ := lowerF_fixedWeight_holo_real prob D hc1_pos hc1_disc hchart
+  obtain ⟨cc_ch, C_ch, _, hch⟩ := hchart
+  let cc : ℝ := max (max cc_h cc_ch) (max ((1 / cl) ^ (3 / 2 : ℝ) + 1) 10000)
+  have hcc10000 : 10000 ≤ cc := (le_max_right _ _).trans (le_max_right _ _)
+  have hccD : D.c_disc ≤ cc := hcc_D.trans ((le_max_left _ _).trans (le_max_left _ _))
+  refine ⟨cc, hcc10000, hccD, fun {c T R g W_t} hc hwf hR_lo hR_hi hWt => ?_⟩
+  have hc_h : cc_h ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans hc
+  have hc_ch : cc_ch ≤ c := ((le_max_right _ _).trans (le_max_left _ _)).trans hc
+  have hc_D : D.c_disc ≤ c := hccD.trans hc
+  have hc_R : (1 / cl) ^ (3 / 2 : ℝ) + 1 ≤ c :=
+    ((le_max_left _ _).trans (le_max_right _ _)).trans hc
+  have hc10000 : 10000 ≤ c := hcc10000.trans hc
+  have hc0 : 0 < c := by linarith only [hc10000]
+  have hc23_pos : 0 < c ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hc0 _
+  have hR1 : 1 ≤ R := by
+    have hp := Real.rpow_le_rpow (by positivity) (by linarith only [hc_R] : (1 / cl) ^ (3 / 2 : ℝ) ≤ c)
+      (by norm_num : (0 : ℝ) ≤ 2 / 3)
+    rw [← Real.rpow_mul (by positivity)] at hp
+    norm_num at hp
+    calc (1 : ℝ) = cl * cl⁻¹ := by field_simp
+      _ ≤ cl * c ^ (2 / 3 : ℝ) := mul_le_mul_of_nonneg_left hp hcl.le
+      _ ≤ R := hR_lo
+  have hR0 : 0 < R := by linarith only [hR1]
+  let R_top := max R (lowerRmin c1 c)
+  have hR_top_range : LowerRadiusRange c1 c R_top := by
+    refine ⟨le_max_right _ _, max_le hR_hi ?_⟩
+    unfold lowerRmin lowerRmax
+    nlinarith only [hc23_pos, sq_nonneg c1]
+  have hR_le_top : R ≤ R_top := le_max_left _ _
+  obtain ⟨⟨R', hR_top_lt, hf_diff, _, hf_real, _, hφ_top⟩, _⟩ := hHolo hc_h hwf hR_top_range
+  obtain ⟨hφ_diff_ball, hφ_im, _, _, _⟩ := hch c hc_ch
+  obtain ⟨ρ, hρ_gt, hφ_d⟩ := hφ_diff_ball
+  have hphiR_diff : ∀ x ∈ Icc (-R) R,
+      HasDerivAt (fun x : ℝ => (phi c (x : ℂ)).re) (deriv (phi c) (x : ℂ)).re x := fun x hx => by
+    have hx_rm : |x| ≤ lowerRmax c1 c := (abs_le.mpr hx).trans hR_hi
+    have hd := (hφ_d.differentiableAt (isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr (by
+      rw [Complex.norm_real, Real.norm_eq_abs]; exact hx_rm.trans_lt hρ_gt)))).hasDerivAt
+    exact Complex.reCLM.hasFDerivAt.comp_hasDerivAt x hd.comp_ofReal
+  have hphiR_cont : ContinuousOn (fun x : ℝ => (phi c (x : ℂ)).re) (Icc (-R) R) := fun x hx =>
+    (hphiR_diff x hx).continuousAt.continuousWithinAt
+  have hphiR_deriv_cont : ContinuousOn (fun x : ℝ => (deriv (phi c) (x : ℂ)).re) (Icc (-R) R) :=
+    Complex.continuous_re.comp_continuousOn
+      (((hφ_d.analyticOnNhd isOpen_ball).deriv).continuousOn.comp
+        Complex.continuous_ofReal.continuousOn fun x hx => mem_ball_zero_iff.mpr (by
+          rw [Complex.norm_real, Real.norm_eq_abs]; exact ((abs_le.mpr hx).trans hR_hi).trans_lt hρ_gt))
+  have hphiR_strictMono : StrictMonoOn (fun x : ℝ => (phi c (x : ℂ)).re) (Icc (-R) R) := by
+    refine strictMonoOn_of_deriv_pos (convex_Icc (-R) R) hphiR_cont fun x hx => ?_
+    have hx_in : x ∈ Icc (-R) R := interior_subset hx
+    rw [(hphiR_diff x hx_in).deriv]
+    have hge := (hφ_top x ((abs_le.mpr hx_in).trans hR_le_top)).2.2.1
+    linarith only [hge]
+  have hAD_le : chartACAt D.b_disc c ^ 2 ≤ virasoroAC c ^ 2 := D.AC_sq_le_virasoro c hc0.le
+  have hAD_pos : 0 < chartACAt D.b_disc c ^ 2 := by
+    rw [D.AC_sq c hc0.le]; have := D.hb_pos; positivity
+  have hphiR_A2 : ∀ x ∈ Icc (-R) R, |(phi c (x : ℂ)).re| ≤ virasoroAC c ^ 2 := fun x hx => by
+    have h1 := (hφ_top x ((abs_le.mpr hx).trans hR_le_top)).2.1
+    linarith only [h1, hAD_pos, hAD_le]
+  have h_re_f_eq : ∀ x ∈ Icc (-R) R,
+      (lowerF prob phi c g (x : ℂ)).re =
+        (psiTilde prob c g (((phi c (x : ℂ)).re : ℝ) : ℂ)).re *
+          (deriv (phi c) (x : ℂ)).re := by
+    intro x hx
+    have hx_rm : |x| ≤ lowerRmax c1 c := (abs_le.mpr hx).trans hR_hi
+    have himφ : (phi c (x : ℂ)).im = 0 := hφ_im x hx_rm
+    have hφ_eq : phi c (x : ℂ) = (((phi c (x : ℂ)).re : ℝ) : ℂ) := Complex.ext rfl himφ
+    have hψ_im : (psiTilde prob c g (((phi c (x : ℂ)).re : ℝ) : ℂ)).im = 0 :=
+      psiTilde_im_ofReal prob hc0 hwf.1 (hphiR_A2 x hx)
+    have hF : lowerF prob phi c g (x : ℂ) =
+        psiTilde prob c g (((phi c (x : ℂ)).re : ℝ) : ℂ) * deriv (phi c) (x : ℂ) := by
+      unfold lowerF
+      exact congrArg (fun z => psiTilde prob c g z * deriv (phi c) (x : ℂ)) hφ_eq
+    rw [hF, Complex.mul_re, hψ_im, zero_mul, sub_zero]
+  have hψ_re_cont_A2 : ContinuousOn (fun ut : ℝ => (psiTilde prob c g (ut : ℂ)).re)
+      (Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2)) :=
+    Complex.continuous_re.comp_continuousOn
+      ((D.analytic hc_D hwf.1).continuousOn.comp
+        Complex.continuous_ofReal.continuousOn fun ut hut =>
+          virasoro_closedBall_subset_psiDom hc0 (mem_closedBall_zero_iff.mpr (by
+            rw [Complex.norm_real, Real.norm_eq_abs]; exact abs_le.mpr hut)))
+  exact fixedWeight_window_dm_to_F prob hc0 hR0 hwf.1 hψ_re_cont_A2 hphiR_diff hphiR_deriv_cont
+    hphiR_strictMono hphiR_A2 h_re_f_eq hWt
+
 /-- Change of variables `t = Δ_c(φ_c(x))` on the window `x ∈ [-R, R]`, for `cl c^{2/3} ≤ R ≤ R_max`. -/
 theorem virasoro_window_cov {cl : ℝ} (hcl : 0 < cl) :
     ∃ cc : ℝ, 10000 ≤ cc ∧ virasoroCQEnv ≤ cc ∧
@@ -45,90 +145,10 @@ theorem virasoro_window_cov {cl : ℝ} (hcl : 0 < cl) :
             (g t * virasoroProblem.cardyV (c / 12) t / virasoroProblem.cardyNorm (c / 12) g) * W_t t =
           ∫ x in (-R)..R, (lowerF virasoroProblem virasoroPhi c g (x : ℂ)).re *
             W_t (virasoroDeltaChart c (virasoroPhi c (x : ℂ)).re) := by
-  obtain ⟨cc_h, Cφ, hcc_Q, hCφ, hHolo⟩ := lowerF_virasoro_holo_real
-  obtain ⟨cc_ch, C_ch, _, hch⟩ := virasoroChart_holds
-  let cc : ℝ := max (max cc_h cc_ch) (max ((1 / cl) ^ (3 / 2 : ℝ) + 1) 10000)
-  have hcc10000 : 10000 ≤ cc := (le_max_right _ _).trans (le_max_right _ _)
-  refine ⟨cc, hcc10000, hcc_Q.trans ((le_max_left _ _).trans (le_max_left _ _)),
-    fun {c T R g W_t} hc hwf hR_lo hR_hi hWt => ?_⟩
-  have hc_h : cc_h ≤ c := ((le_max_left _ _).trans (le_max_left _ _)).trans hc
-  have hc_ch : cc_ch ≤ c := ((le_max_right _ _).trans (le_max_left _ _)).trans hc
-  have hc_R : (1 / cl) ^ (3 / 2 : ℝ) + 1 ≤ c :=
-    ((le_max_left _ _).trans (le_max_right _ _)).trans hc
-  have hc10000 : 10000 ≤ c := hcc10000.trans hc
-  have hc0 : 0 < c := by linarith only [hc10000]
-  have hc1000 : 1000 ≤ c := by linarith only [hc10000]
-  have hc23_pos : 0 < c ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos hc0 _
-  have hR1 : 1 ≤ R := by
-    have hp := Real.rpow_le_rpow (by positivity) (by linarith only [hc_R] : (1 / cl) ^ (3 / 2 : ℝ) ≤ c)
-      (by norm_num : (0 : ℝ) ≤ 2 / 3)
-    rw [← Real.rpow_mul (by positivity)] at hp
-    norm_num at hp
-    calc (1 : ℝ) = cl * cl⁻¹ := by field_simp
-      _ ≤ cl * c ^ (2 / 3 : ℝ) := mul_le_mul_of_nonneg_left hp hcl.le
-      _ ≤ R := hR_lo
-  have hR0 : 0 < R := by linarith only [hR1]
-  let R_top := max R (lowerRmin virasoroC1 c)
-  have hR_top_range : LowerRadiusRange virasoroC1 c R_top := by
-    refine ⟨le_max_right _ _, max_le hR_hi ?_⟩
-    unfold lowerRmin lowerRmax
-    nlinarith only [hc23_pos, sq_nonneg virasoroC1]
-  have hR_le_top : R ≤ R_top := le_max_left _ _
-  obtain ⟨⟨R', hR_top_lt, hf_diff, _, hf_real, _, hφ_top⟩, _⟩ := hHolo hc_h hwf hR_top_range
-  have hRR' : R < R' := hR_le_top.trans_lt hR_top_lt
-  obtain ⟨hφ_diff_ball, hφ_im, _, _, _⟩ := hch c hc_ch
-  obtain ⟨ρ, hρ_gt, hφ_d⟩ := hφ_diff_ball
-  have hphiR_diff : ∀ x ∈ Icc (-R) R,
-      HasDerivAt (fun x : ℝ => (virasoroPhi c (x : ℂ)).re) (deriv (virasoroPhi c) (x : ℂ)).re x := fun x hx => by
-    have hx_rm : |x| ≤ lowerRmax virasoroC1 c := (abs_le.mpr hx).trans hR_hi
-    have hd := (hφ_d.differentiableAt (isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr (by
-      rw [Complex.norm_real, Real.norm_eq_abs]; exact hx_rm.trans_lt hρ_gt)))).hasDerivAt
-    exact Complex.reCLM.hasFDerivAt.comp_hasDerivAt x hd.comp_ofReal
-  have hphiR_cont : ContinuousOn (fun x : ℝ => (virasoroPhi c (x : ℂ)).re) (Icc (-R) R) := fun x hx =>
-    (hphiR_diff x hx).continuousAt.continuousWithinAt
-  have hphiR_deriv_cont : ContinuousOn (fun x : ℝ => (deriv (virasoroPhi c) (x : ℂ)).re) (Icc (-R) R) :=
-    Complex.continuous_re.comp_continuousOn
-      (((hφ_d.analyticOnNhd isOpen_ball).deriv).continuousOn.comp
-        Complex.continuous_ofReal.continuousOn fun x hx => mem_ball_zero_iff.mpr (by
-          rw [Complex.norm_real, Real.norm_eq_abs]; exact ((abs_le.mpr hx).trans hR_hi).trans_lt hρ_gt))
-  have hphiR_strictMono : StrictMonoOn (fun x : ℝ => (virasoroPhi c (x : ℂ)).re) (Icc (-R) R) := by
-    refine strictMonoOn_of_deriv_pos (convex_Icc (-R) R) hphiR_cont fun x hx => ?_
-    have hx_in : x ∈ Icc (-R) R := interior_subset hx
-    rw [(hphiR_diff x hx_in).deriv]
-    have hge := (hφ_top x ((abs_le.mpr hx_in).trans hR_le_top)).2.2.1
-    linarith only [hge]
-  have hA2_pos : 0 < virasoroAC c ^ 2 := by
-    rw [virasoroAC_sq c hc0.le]; have := virasoroBV_pos; positivity
-  have hphiR_A2 : ∀ x ∈ Icc (-R) R, |(virasoroPhi c (x : ℂ)).re| ≤ virasoroAC c ^ 2 := fun x hx => by
-    have h1 := (hφ_top x ((abs_le.mpr hx).trans hR_le_top)).2.1
-    linarith only [h1, hA2_pos]
-  have h_re_f_eq : ∀ x ∈ Icc (-R) R,
-      (lowerF virasoroProblem virasoroPhi c g (x : ℂ)).re =
-        (psiTilde virasoroProblem c g (((virasoroPhi c (x : ℂ)).re : ℝ) : ℂ)).re *
-          (deriv (virasoroPhi c) (x : ℂ)).re := by
-    intro x hx
-    have hx_rm : |x| ≤ lowerRmax virasoroC1 c := (abs_le.mpr hx).trans hR_hi
-    have himφ : (virasoroPhi c (x : ℂ)).im = 0 := hφ_im x hx_rm
-    have hφ_eq : virasoroPhi c (x : ℂ) = (((virasoroPhi c (x : ℂ)).re : ℝ) : ℂ) := Complex.ext rfl himφ
-    have hψ_im : (psiTilde virasoroProblem c g (((virasoroPhi c (x : ℂ)).re : ℝ) : ℂ)).im = 0 :=
-      psiTilde_im_ofReal virasoroProblem hc0 hwf.1 (hphiR_A2 x hx)
-    have hF : lowerF virasoroProblem virasoroPhi c g (x : ℂ) =
-        psiTilde virasoroProblem c g (((virasoroPhi c (x : ℂ)).re : ℝ) : ℂ) * deriv (virasoroPhi c) (x : ℂ) := by
-      unfold lowerF
-      exact congrArg (fun z => psiTilde virasoroProblem c g z * deriv (virasoroPhi c) (x : ℂ)) hφ_eq
-    rw [hF, Complex.mul_re, hψ_im, zero_mul, sub_zero]
-  have hψ_re_cont_A2 : ContinuousOn (fun ut : ℝ => (psiTilde virasoroProblem c g (ut : ℂ)).re)
-      (Icc (-(virasoroAC c ^ 2)) (virasoroAC c ^ 2)) := by
-    have heq : psiTilde virasoroProblem c g = virasoroPsiTilde c g :=
-      funext (psiTilde_virasoroProblem hc0.le g)
-    rw [heq]
-    exact Complex.continuous_re.comp_continuousOn
-      ((virasoroPsiTilde_analyticOnNhd hc1000 hwf.1).continuousOn.comp
-        Complex.continuous_ofReal.continuousOn fun ut hut =>
-          virasoro_closedBall_subset_psiDom hc0 (mem_closedBall_zero_iff.mpr (by
-            rw [Complex.norm_real, Real.norm_eq_abs]; exact abs_le.mpr hut)))
-  exact virasoro_window_dm_to_F (hcc_Q.trans ((le_max_left _ _).trans (le_max_left _ _)) |>.trans hc)
-    hc1000 hR0 hwf.1 hψ_re_cont_A2 hphiR_diff hphiR_deriv_cont hphiR_strictMono hphiR_A2 h_re_f_eq hWt
+  obtain ⟨cc, hcc10000, hccD, hcov⟩ :=
+    fixedWeight_window_cov virasoroProblem virasoroRoscDiscData
+      virasoroC1_pos (virasoroC1_small.trans virasoroBVChoice_le) virasoroChart_holds hcl
+  exact ⟨cc, hcc10000, (le_max_left virasoroCQEnv 10000).trans hccD, hcov⟩
 
 /-- `∫_{-R}^R Re F(x) Im airyUpE(x) dx = -∫_0^R Re F(-v) sin(4/3 v^{3/2}) dv`. -/
 lemma airyUpE_pairing_eq {F : ℂ → ℂ} {R : ℝ} (hR0 : 0 < R)
@@ -168,6 +188,43 @@ lemma airyUpE_pairing_eq {F : ℂ → ℂ} {R : ℝ} (hR0 : 0 < R)
     · simp only [airyUpE_im_real, neg_lt_zero.mpr hv_pos, ↓reduceIte, neg_neg]; ring
   rw [← hsp, h_right, add_zero, h_left]
 
+private lemma etaF_le_lowerEta_of_cont {prob : FixedWeightProblem} {phi : ℝ → ℂ → ℂ}
+    {c R ρ : ℝ} {g : ℝ → ℝ} (hR0 : 0 < R) (hRρ : R < ρ)
+    (hψ_cont : ContinuousOn (psiTilde prob c g) (sphere 0 R))
+    (hF_diff : DifferentiableOn ℂ (lowerF prob phi c g) (ball 0 ρ)) :
+    ∫ θ in (0 : ℝ)..π, R * ‖lowerF prob phi c g (circleMap 0 R θ)‖ /
+        airyEnv (circleMap 0 R θ) ≤ lowerEta prob phi c g R := by
+  have hF_sph : ContinuousOn (lowerF prob phi c g) (sphere 0 R) :=
+    hF_diff.continuousOn.mono fun z hz => mem_ball_zero_iff.mpr (by
+      rw [mem_sphere_zero_iff_norm] at hz; linarith only [hz, hRρ])
+  have heta_half := ctEta_ge_half hR0 hψ_cont hF_sph
+  have heq_pi : (∫ θ in (0 : ℝ)..π, R * ‖lowerF prob phi c g (circleMap 0 R θ)‖ /
+      airyEnv (circleMap 0 R θ)) =
+      ∫ θ in (0 : ℝ)..π, R * ‖lowerF prob phi c g (circleMap 0 R θ)‖ *
+        ‖airyUpE (circleMap 0 R θ)‖ := by
+    refine intervalIntegral.integral_congr fun θ hθ => ?_
+    rw [uIcc_of_le Real.pi_pos.le] at hθ
+    have huim : 0 ≤ (circleMap 0 R θ).im := by
+      rw [circleMap_zero_im]; exact mul_nonneg hR0.le (Real.sin_nonneg_of_nonneg_of_le_pi hθ.1 hθ.2)
+    rw [div_eq_mul_inv, ← norm_airyUpE huim]
+  rw [heq_pi]
+  exact heta_half
+
+/-- General fixed-weight half-circle `F`-integral bound by `lowerEta`. -/
+lemma etaF_le_lowerEta_gen (prob : FixedWeightProblem) (D : RoscDiscData prob)
+    {phi : ℝ → ℂ → ℂ} {c T R ρ : ℝ} {g : ℝ → ℝ} (hc_D : D.c_disc ≤ c)
+    (hwf : prob.IsWeaklyFeasible (c / 12) T g) (hR0 : 0 < R) (hRρ : R < ρ)
+    (hR_A2 : R ≤ virasoroAC c ^ 2)
+    (hF_diff : DifferentiableOn ℂ (lowerF prob phi c g) (ball 0 ρ)) :
+    ∫ θ in (0 : ℝ)..π, R * ‖lowerF prob phi c g (circleMap 0 R θ)‖ /
+        airyEnv (circleMap 0 R θ) ≤ lowerEta prob phi c g R := by
+  have hc0 : 0 < c := by have := D.hc_10000; linarith only [this, hc_D]
+  have hψ_cont : ContinuousOn (psiTilde prob c g) (sphere 0 R) :=
+    (D.analytic hc_D hwf.1).continuousOn.mono fun z hz =>
+      virasoro_closedBall_subset_psiDom hc0 (mem_closedBall_zero_iff.mpr (by
+        rw [mem_sphere_zero_iff_norm] at hz; exact hz.le.trans hR_A2))
+  exact etaF_le_lowerEta_of_cont hR0 hRρ hψ_cont hF_diff
+
 /-- The half-circle `F`-integral against `1 / e` is bounded by `lowerEta`. -/
 lemma etaF_le_lowerEta {c T R ρ : ℝ} {g : ℝ → ℝ} (hc_1000 : 1000 ≤ c)
     (hwf : virasoroProblem.IsWeaklyFeasible (c / 12) T g) (hR0 : 0 < R) (hRρ : R < ρ)
@@ -184,21 +241,7 @@ lemma etaF_le_lowerEta {c T R ρ : ℝ} {g : ℝ → ℝ} (hc_1000 : 1000 ≤ c)
     refine virasoro_closedBall_subset_psiDom hc0 (mem_closedBall_zero_iff.mpr ?_)
     rw [mem_sphere_zero_iff_norm] at hz
     exact hz.le.trans hR_A2
-  have hF_sph : ContinuousOn (lowerF virasoroProblem virasoroPhi c g) (sphere 0 R) :=
-    hF_diff.continuousOn.mono fun z hz => mem_ball_zero_iff.mpr (by
-      rw [mem_sphere_zero_iff_norm] at hz; linarith only [hz, hRρ])
-  have heta_half := ctEta_ge_half hR0 hψ_cont hF_sph
-  have heq_pi : (∫ θ in (0 : ℝ)..π, R * ‖lowerF virasoroProblem virasoroPhi c g (circleMap 0 R θ)‖ /
-      airyEnv (circleMap 0 R θ)) =
-      ∫ θ in (0 : ℝ)..π, R * ‖lowerF virasoroProblem virasoroPhi c g (circleMap 0 R θ)‖ *
-        ‖airyUpE (circleMap 0 R θ)‖ := by
-    refine intervalIntegral.integral_congr fun θ hθ => ?_
-    rw [uIcc_of_le Real.pi_pos.le] at hθ
-    have huim : 0 ≤ (circleMap 0 R θ).im := by
-      rw [circleMap_zero_im]; exact mul_nonneg hR0.le (Real.sin_nonneg_of_nonneg_of_le_pi hθ.1 hθ.2)
-    rw [div_eq_mul_inv, ← norm_airyUpE huim]
-  rw [heq_pi]
-  exact heta_half
+  exact etaF_le_lowerEta_of_cont hR0 hRρ hψ_cont hF_diff
 
 lemma half_eta_eq {G : ℂ → ℂ} {R : ℝ} (hR0 : 0 < R) :
     (∫ θ in (0 : ℝ)..π, R * ‖G (circleMap 0 R θ)‖ / airyEnv (circleMap 0 R θ)) =
@@ -756,6 +799,10 @@ theorem virasoro_dual_window_pairing :
   exact dual_window_arith hu0 hu1 hP_nn hH_nn hH_le hCeta (add_nonneg hCrem hCext) hB1 hB2
     (by positivity) hJ0 hJ1 hJ2 hcD hcD1 hX1
 
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_window_cov' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FiveTerm.fixedWeight_window_cov
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.virasoro_dual_window_pairing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

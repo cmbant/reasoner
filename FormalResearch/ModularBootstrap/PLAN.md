@@ -100,7 +100,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    `AssemblyChart` needs only the two mesoscopic inputs), A4 (`LeadingCardyHankel`), A5 (`LeadingDualId`) and A6 (`KedgeOuter`, `GwHalfCubic`, `GwKedgeSaddle`, `CoarseCfuOuter`). A7 (`Mesoscopic{Rosc,Window,Tails,Combined}`), A8 (`MesoscopicBoas{,Growth,Freeze}`) and the wire-up (`GeneralWeight/Main`): **`pmix:liminf` is unconditional** (`pmix_liminf_unconditional`, every `MixtureData`) and so is the general-weight weak lower bound (`generalWeight_T_weak_c0_lower`: `T_weak >= T_* + c0StarOf - o(1)`, the lower half of `ctu:c0`). The one headline consumer of FIVE-W is `pmix:liminf`, and
    `pmix_liminf_of_component_c0` (`Mixtures/O1Liminf`) consumes only a component bound `T_weak >= T_* + c0_i - o(1)` (checked: no upper
    bound, no `c_1^Langer`, `d_2^*`, `gamma_0`; `c0_i` is an arbitrary real in the statement). FIVE-W proper (`ctu:main`, `ctu:O1`, `ctu:table`, ...)
-   is XL (section 2.1 has the revised size). First step: proposal (a) below (its route does not need (b) or (e)).
+   is XL (section 2.1 has the revised size). **Lower half of `ctu:five` DONE at general weight** (`FiveTerm/LowerCombinedAssembly.generalWeight_ctu_five_lower`, no sign hypothesis); upper half in progress over `OuterStripDatum`/`OuterTipDatum` (strip, E0, E1 mechanical done; next `UpperDatum` with the rest of E1, then E2-E10, A1-A5). Route: `FiveTerm/FIVEW_DESIGN.md` section 4.1.
 5. **Housekeeping (S).** `FiveTerm/LowerGoodMain.lean` is imported by no module (proposal (h)); the umbrella docstring and `LowerMainDefs`
    still list it. Docstrings of `Spin/SpinMoment{,Comb,Endpoint,Pair,Volterra}.lean` cite SD-M2 (5.4). Optional in-place edits listed in 2.1 and 2.2.
 
