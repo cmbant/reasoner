@@ -358,10 +358,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarQ
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarS
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBodies
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarGeo
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidGeoOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidSmall
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarR
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarCell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarCellOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearCell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFinal
