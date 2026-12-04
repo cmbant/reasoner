@@ -139,20 +139,19 @@ lemma tail_split_pt {u e : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 u e) {x :
 /-- **`wtip_pt_factor`: `Re W_D^tip` at a point `-v` off the Airy zeros** (the generic branch of `airyWindowProd`):
 `Re W(-v) = Ai(-v)² (v - |a_1| - d)/(v - |a_1|)² · T`, `T = (∏_{2 ≤ k ≤ L} (1 + ε_k²/(-v - a_k)²)) (1 + R) ≥ 0`, `|R| ≤ exp S - 1`,
 for any `S` bounding the displacement sum `defectPt` (`ε_k = 0` for `k > L`).  `L = 2 N_split` works for `epsU`. -/
-theorem wtip_pt_factor (P : UpperParams) (c d : ℝ) {v : ℝ} (hv : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {L : ℕ}
-    (hL : ∀ k : ℕ, L < k → epsU P c k = 0) {S : ℝ}
-    (hsum : Summable (defectPt (uSite P.toCutoffParams c) (-v)))
-    (hS : ∑' k, defectPt (uSite P.toCutoffParams c) (-v) k ≤ S) :
-    ∃ R : ℝ, (Wtip P c d ((-v : ℝ) : ℂ)).re =
+theorem wtip_pt_factor_gen (u w : ℕ → ℝ) (hH : AiryProdTailHypothesis 1 u w) (d : ℝ) {v : ℝ}
+    (hv : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {L : ℕ}
+    (hL : ∀ k : ℕ, L < k → w k = 0) {S : ℝ}
+    (hsum : Summable (defectPt u (-v)))
+    (hS : ∑' k, defectPt u (-v) k ≤ S) :
+    ∃ R : ℝ, (airyWindowProd 1 (airyZero 1 - d) u w ((-v : ℝ) : ℂ)).re =
         airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
-          ((∏ k ∈ Finset.Icc 2 L, (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R)) ∧
-      |R| ≤ Real.exp S - 1 ∧ 0 ≤ (∏ k ∈ Finset.Icc 2 L, (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R) := by
-  have hH := wtip_tail_hyp P c
+          ((∏ k ∈ Finset.Icc 2 L, (1 + w k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R)) ∧
+      |R| ≤ Real.exp S - 1 ∧ 0 ≤ (∏ k ∈ Finset.Icc 2 L, (1 + w k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R) := by
   obtain ⟨T, R, hT, hT0, hTe, hR⟩ := tail_split_pt hH (x := -v) (fun k hk => hv k (by omega)) hL hsum hS
   refine ⟨R, ?_, hR, hTe ▸ hT0⟩
   have hu : ∀ n : ℕ, 1 ≤ n → (((-v : ℝ)) : ℂ) ≠ (airyZero n : ℂ) := fun n hn h =>
     hv n hn (Complex.ofReal_injective h)
-  unfold Wtip
   rw [airyWindowProd_eq_of_ne 1 (airyZero 1 - d) _ _ hu, hT, ← hTe]
   have ha1 : |airyZero 1| = -airyZero 1 := abs_of_neg (airyZero_neg 1)
   have hne : v + airyZero 1 ≠ 0 := fun h => hv 1 le_rfl (by linarith)
@@ -169,6 +168,29 @@ theorem wtip_pt_factor (P : UpperParams) (c d : ℝ) {v : ℝ} (hv : ∀ k : ℕ
     field_simp
     ring
   rw [e, Complex.ofReal_re]
+
+/-- The Virasoro form of `wtip_pt_factor_gen` (`Re W(-v) = ...` at `Wtip`). -/
+theorem wtip_pt_factor (P : UpperParams) (c d : ℝ) {v : ℝ} (hv : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {L : ℕ}
+    (hL : ∀ k : ℕ, L < k → epsU P c k = 0) {S : ℝ}
+    (hsum : Summable (defectPt (uSite P.toCutoffParams c) (-v)))
+    (hS : ∑' k, defectPt (uSite P.toCutoffParams c) (-v) k ≤ S) :
+    ∃ R : ℝ, (Wtip P c d ((-v : ℝ) : ℂ)).re =
+        airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
+          ((∏ k ∈ Finset.Icc 2 L, (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R)) ∧
+      |R| ≤ Real.exp S - 1 ∧ 0 ≤ (∏ k ∈ Finset.Icc 2 L, (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R) :=
+  wtip_pt_factor_gen (uSite P.toCutoffParams c) (epsU P c) (wtip_tail_hyp P c) d hv hL hsum hS
+
+/-- The general-`D` form of `wtip_pt_factor` (`WtipOf D`, `uSiteOf D`, `epsUOf D`). -/
+theorem wtip_pt_factorOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c d : ℝ) {v : ℝ}
+    (hv : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {L : ℕ}
+    (hL : ∀ k : ℕ, L < k → epsUOf D P c k = 0) {S : ℝ}
+    (hsum : Summable (defectPt (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (-v)))
+    (hS : ∑' k, defectPt (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (-v) k ≤ S) :
+    ∃ R : ℝ, (WtipOf D P c d ((-v : ℝ) : ℂ)).re =
+        airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
+          ((∏ k ∈ Finset.Icc 2 L, (1 + epsUOf D P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R)) ∧
+      |R| ≤ Real.exp S - 1 ∧ 0 ≤ (∏ k ∈ Finset.Icc 2 L, (1 + epsUOf D P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R) :=
+  wtip_pt_factor_gen _ _ (wtip_tail_hypOf D P c) d hv hL hsum hS
 
 /-- The Voronoi cell: `|a_n - a_k| ≤ 2 |x - a_k|` for `x = -v`, `v` in the cell of `a_n`, `k ≠ n`. -/
 lemma cell_half {n : ℕ} (hn : 2 ≤ n) {v : ℝ} (hc : AiryCell n v) {k : ℕ} (hk : 1 ≤ k) (hkn : k ≠ n) :
@@ -253,6 +275,14 @@ theorem pt_defect_le {N n : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (hN 
   calc ∑' k, defectPt u (-v) k ≤ ∑' k, 4 * defectTerm u n k := hsum.tsum_le_tsum hle' hs4
     _ = 4 * ∑' k, defectTerm u n k := tsum_mul_left
     _ ≤ _ := by linarith only [hle]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt.wtip_pt_factor_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms wtip_pt_factor_gen
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt.wtip_pt_factorOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms wtip_pt_factorOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt.wtip_pt_factor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

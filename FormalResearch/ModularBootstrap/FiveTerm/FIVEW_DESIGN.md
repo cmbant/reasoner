@@ -145,8 +145,9 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     `cpre_upperOf`), `Cell`. `MidBridge` updated for `prefOf`. Not done: `Window`, `Slope`, `Shell` (need the general-`D`
     σ̂ window monotonicity `sigmaHat_window`/`tauHat_deriv_quarter`, U9-B1 Tred/ChartPsi, Virasoro-only today); `CpreLower`
     (needs a datum saddle identity for `D.B0ev(-a,a)`, the analogue of `B0ev_eq_B0raw_saddle`). Blocked behind these:
-    `Cell1`, `Cell1Shell`, `LowCmp`, `LowCore`, `Core`. Not started: `First`, `Wpt`, `Low`, `LowShell` (E8 family,
-    `uSite`/`epsU`/`Wtip`/`coshm1` need value-level forms; their Virasoro bridges need side conditions).
+    `Cell1`, `Cell1Shell`, `LowCmp`, `LowCore`, `Core`. Done (lane a4b1): `First` (`wtip_first_pref_gen`/`_tail_gen`/`_ge_gen`, `wtip_first_geOf`, `e8cellFirstOf`; Virasoro
+    `e8cellFirst` bridged by `wtipOf_virasoro_eventually`, no side conditions in the statements) and `Wpt` (`wtip_pt_factor_gen`,
+    `wtip_pt_factorOf`). Not started: `Low`, `LowShell` (need `etaOf`/`epsUOf` bridges, `eta_low` over `D`, `wtip_re_continuousOf`).
   - **B2** (19 files, 3.1k lines): Mid0, MidBk, MidBridge, MidCancel, MidEta, MidX, MidLin, MidMono, MidPts, MidData,
     MidBodies, MidNearW, MidCore, MidOv, MidAll, MidAux, MidShell, MidNode, Cell8.
   - **B3** (7 files, 2.1k lines): MidFarGeo, MidFarCell, MidNear, MidNearCell, MidFinal, Final, `UpperFinalA4`.
