@@ -297,8 +297,15 @@ from `FPFinal`).
     WindowPhysComb, WindowSigned, WindowSiteModel, WindowComb*, SiteError, Model*, Mid{Clean,ModelSum},
     Pi0Pointwise, Chart*, Chi1Le, UpsReal, Window{Chart,Moments,Jets,Mass,Rate,Quad,Shell,FinitePart,J32},
     AiryJacobian, ShiftBound, JrawBound.
-  - **B3, Hankel side (14 files, 3.6k lines, needs `E4Of` and `ETauRegOf`):** Hat{Win,Total,Assembly,Eodd,Etilde,J32,
-    Jets,Remainder,DvX,Comb}, WindowHatSide, Gx{Err,Size,Win}.
+  - **B3, Hankel side: DONE** (Hat{Win,Total,Assembly,Eodd,Etilde,J32,Jets,Remainder}, WindowHatSide, Gx{Err,Size,Win};
+    HatDvX and HatComb are weight-free and unchanged; new `UpperA5HatChart` and `UpperA5HatGW`).
+    - Export: `WindowHatSideOf D T τ0 T1` (the window split, the amplitude `Cpre` with the four pointwise conditions
+      `FinitePartWindowOf` needs, and the Hankel-side `O(c^{-4/3} log c)` comparison `H2` of `window_of_parts`, given
+      the comb-side window facts `hwC`, `hrad`, `hwin`, `hchi`, `hGint`, `hSum` as hypotheses), proved by
+      `window_hat_side_of_contracts D T h4 h5 hτ hcs` and unconditionally at general weight (`gw_window_hat_side`).
+    - `UpperA5HatChart` holds `window_chart_boundsOf`, `chart_derivOf`, `shift_boundsOf` over `OuterTipDatum`. B2 must
+      re-derive the Virasoro `window_chart_bounds` (WindowChart), `chart_deriv` (ChartDeriv), `shift_bounds`
+      (ShiftBound) from them, not prove a second datum copy.
   - **B4, finite part (32 files, 5.8k lines; the `Ggeo`-side algebra is reused through `windowCombWeightOf_eq_virasoro`,
     so only `sigmaHatOf`, `xsplitOf`, `windowCardyRelativeOf` and `Cpre` need threading):** FP{AsmCore,Budget2,Budget3,Chart*,D2Pt,
     Defect,FPEq,Final,FinalI1,I2Band,Inst,Jet,LaurentTip,Macro*,Match,Pair,PhiCalc,Q*,Range,Shift,TDecomp,WinGeom,
@@ -364,7 +371,7 @@ from `FPFinal`).
 2. U10-B3.
 3. U12.
 
-Run in parallel with step 1: U10-B1/B2, U11-B2..B4 (B0, B1 done), and U13 `ctu:table`.
+Run in parallel with step 1: U10-B1/B2, U11-B2, B4 (B0, B1, B3 done), and U13 `ctu:table`.
 
 About 60k lines are touched, of which about 3k are new content (U9 3 files, U10 about 100 lines, U11-B0 about
 1.5k, U12 about 0.5k).

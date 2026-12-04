@@ -17,28 +17,32 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJets
 
-open UpperDesign FormalResearch.Special
+open UpperDesign OuterStrip FormalResearch.Special
 
-theorem vprime_jets : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ P : CutoffParams, ∃ M c1 : ℝ, 0 < M ∧ 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1),
-      HasDerivAt (fun y => kappaComb * deriv (sigmaHat P c) y)
-        (deriv (fun y => kappaComb * deriv (sigmaHat P c) y) t) t ∧
-      |deriv (fun y => kappaComb * deriv (sigmaHat P c) y) t| ≤
-        (kappaComb * M / kTip ^ (-(2 / 3) : ℝ)) * c ^ (2 / 3 : ℝ) := by
-  obtain ⟨ρ, hρ, hρξ, h⟩ := UpperE7.tauHat_lip2_unif
+/-- General-weight jets of the chart derivative `v' = κ (σ̂^{(D)})'` on `[ξ_* - ρ, ξ_* + 1]`
+over `D : OuterTipDatum` (`cts:upper-vac`, `ctu:upper-transfer`). -/
+theorem vprime_jetsOf (D : OuterTipDatum) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ P : CutoffParams, ∃ M c1 : ℝ, 0 < M ∧ 1 ≤ c1 ∧
+      ∀ c : ℝ, c1 ≤ c → ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1),
+        HasDerivAt (fun y => kappaComb * deriv (UpperE1.sigmaHatOf D P c) y)
+          (deriv (fun y => kappaComb * deriv (UpperE1.sigmaHatOf D P c) y) t) t ∧
+        |deriv (fun y => kappaComb * deriv (UpperE1.sigmaHatOf D P c) y) t| ≤
+          (kappaComb * M / kTip ^ (-(2 / 3) : ℝ)) * c ^ (2 / 3 : ℝ) := by
+  obtain ⟨ρ, hρ, hρξ, h⟩ := UpperE7.tauHat_lip2_unifOf D
   refine ⟨ρ, hρ, hρξ, fun P => ?_⟩
   obtain ⟨M, c1, hM, hc1, hh⟩ := h P
   refine ⟨M, c1, hM, hc1, fun c hc t ht => ?_⟩
   obtain ⟨hd1, hd2, hb, -⟩ := hh c hc t ht
   have hc0 : 0 < c := by linarith only [hc1, hc]
   have hla := UpperE7.lam_pos' hc0
-  have hfun : (fun y => kappaComb * deriv (sigmaHat P c) y) = fun y => (kappaComb / lam c) * deriv (tauHat P c) y := by
+  have hfun : (fun y => kappaComb * deriv (UpperE1.sigmaHatOf D P c) y) =
+      fun y => (kappaComb / lam c) * deriv (UpperE1.tauHatOf D P c) y := by
     funext y
-    unfold sigmaHat
+    unfold UpperE1.sigmaHatOf
     rw [deriv_div_const]; ring
   rw [hfun]
-  have hder : HasDerivAt (fun y => (kappaComb / lam c) * deriv (tauHat P c) y)
-      ((kappaComb / lam c) * deriv (deriv (tauHat P c)) t) t := hd1.hasDerivAt.const_mul _
+  have hder : HasDerivAt (fun y => (kappaComb / lam c) * deriv (UpperE1.tauHatOf D P c) y)
+      ((kappaComb / lam c) * deriv (deriv (UpperE1.tauHatOf D P c)) t) t := hd1.hasDerivAt.const_mul _
   have hk0 : 0 < kTip ^ (-(2 / 3) : ℝ) := Real.rpow_pos_of_pos kTip_pos _
   have hκ := kappaComb_pos
   refine ⟨by rw [hder.deriv]; exact hder, ?_⟩
@@ -51,6 +55,37 @@ theorem vprime_jets : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ P : CutoffPar
     field_simp
   rw [← e]
   exact mul_le_mul_of_nonneg_left hb (div_pos hκ hla).le
+
+theorem vprime_jets : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ P : CutoffParams, ∃ M c1 : ℝ, 0 < M ∧ 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ t ∈ Icc (xiStar - ρ) (xiStar + 1),
+      HasDerivAt (fun y => kappaComb * deriv (sigmaHat P c) y)
+        (deriv (fun y => kappaComb * deriv (sigmaHat P c) y) t) t ∧
+      |deriv (fun y => kappaComb * deriv (sigmaHat P c) y) t| ≤
+        (kappaComb * M / kTip ^ (-(2 / 3) : ℝ)) * c ^ (2 / 3 : ℝ) := by
+  obtain ⟨ρ, hρ, hρξ, h⟩ := vprime_jetsOf virasoroOuterTipDatum
+  obtain ⟨ρe, hρe, heq⟩ := UpperE7.virasoro_tip_window_eq
+  refine ⟨min ρ (ρe / 2), lt_min hρ (half_pos hρe), (min_le_left _ _).trans_lt hρξ, fun P => ?_⟩
+  obtain ⟨M, c1, hM, hc1, hh⟩ := h P
+  refine ⟨M, c1, hM, hc1, fun c hc t ht => ?_⟩
+  have ht1 : t ∈ Icc (xiStar - ρ) (xiStar + 1) := ⟨by linarith [ht.1, min_le_left ρ (ρe / 2)], ht.2⟩
+  obtain ⟨hd, hbd⟩ := hh c hc t ht1
+  have htgt : xiStar - ρe < t := by linarith [ht.1, min_le_right ρ (ρe / 2), hρe]
+  have hσev : (fun y => kappaComb * deriv (UpperE1.sigmaHatOf virasoroOuterTipDatum P c) y) =ᶠ[nhds t]
+      fun y => kappaComb * deriv (sigmaHat P c) y := by
+    filter_upwards [Ioi_mem_nhds htgt] with y hy
+    have hev' : UpperE1.sigmaHatOf virasoroOuterTipDatum P c =ᶠ[nhds y] sigmaHat P c := by
+      filter_upwards [Ioi_mem_nhds hy] with z hz
+      unfold UpperE1.sigmaHatOf sigmaHat
+      rw [(heq P c z hz).1]
+    rw [hev'.deriv_eq]
+  refine ⟨?_, ?_⟩
+  · rw [← hσev.deriv_eq]
+    exact hd.congr_of_eventuallyEq hσev.symm
+  · rwa [← hσev.deriv_eq]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJets.vprime_jetsOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms vprime_jetsOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5HatJets.vprime_jets' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
