@@ -30,6 +30,19 @@ lemma rpow_third_sq {x : ℝ} (hx : 0 ≤ x) : x ^ (2 / 3 : ℝ) = (x ^ (1 / 3 :
 lemma rpow_neg_third_sq {x : ℝ} (hx : 0 ≤ x) : x ^ (-(2 / 3) : ℝ) = (x ^ (-(1 / 3) : ℝ)) ^ 2 := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hx]; norm_num
 
+/-- `q_sub · combAmp` over `D : UpperDatum` (cleared of its denominator). -/
+lemma qSubOf_mul_combAmp' (D : UpperDatum) (P : CutoffParams) (c x : ℝ)
+    (h : combAmpOf D.toOuterStripDatum (delta P c) x ≠ 0) :
+    qSubOf D P c x * combAmpOf D.toOuterStripDatum (delta P c) x =
+      D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
+        ((2 ^ (2 / 3 : ℝ) * (kappaComb * sigmaHatOf D.toOuterTipDatum P c x)) ^ (1 / 2 : ℝ) *
+          Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) *
+            (kappaComb * sigmaHatOf D.toOuterTipDatum P c x)))) := by
+  unfold qSubOf
+  rw [div_mul_cancel₀ _ h]
+  rw [mul_assoc (2 ^ (2 / 3 : ℝ)) kappaComb, mul_assoc (2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x)) kappaComb]
+  ring_nf
+
 /-- `q_sub · combAmp` (the definition of `qSub`, cleared of its denominator). -/
 lemma qSub_mul_combAmp' (P : CutoffParams) (c x : ℝ) (h : combAmp (delta P c) x ≠ 0) :
     qSub P c x * combAmp (delta P c) x =
@@ -44,22 +57,22 @@ lemma qSub_mul_combAmp' (P : CutoffParams) (c x : ℝ) (h : combAmp (delta P c) 
   rw [mul_assoc (2 ^ (2 / 3 : ℝ)) kappaComb, mul_assoc (2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x)) kappaComb]
   ring_nf
 
-
-theorem mid_facts : ∃ Q B3 B4 rW : ℝ, 0 < Q ∧ 0 < B3 ∧ 0 < B4 ∧ 0 < rW ∧ rW ≤ 1 ∧
+/-- Middle-band `q_sub` and `τ_reg` bounds over `D : UpperDatum` (`cts:design`). -/
+theorem mid_factsOf (D : UpperDatum) : ∃ Q B3 B4 rW : ℝ, 0 < Q ∧ 0 < B3 ∧ 0 < B4 ∧ 0 < rW ∧ rW ≤ 1 ∧
     ∃ Cσ : ℝ, 0 < Cσ ∧ ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 → 4 * (P.ν0 / kTip) ^ (2 / 3 : ℝ) < rW →
       ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P c →
-        (xiStar < chiTilde P c k ∧ chiTilde P c k - xiStar < rW) ∧
-        (0 < tauReg P c (aOfX (chiTilde P c k)) ∧
-          tauReg P c (aOfX (chiTilde P c k)) ≤ Cσ * (P.Kδ * Real.log c) * c ^ (-(2 / 3) : ℝ)) ∧
-        |qSub P c (chiTilde P c k)| ≤ Q * (c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ)) ^ 2 *
-            Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c k)) * |airyZero k|)) *
-            Rdel (delta P c) (chiTilde P c k) ∧
+        (xiStar < chiTildeOf D.toOuterTipDatum P c k ∧ chiTildeOf D.toOuterTipDatum P c k - xiStar < rW) ∧
+        (0 < tauReg P c (aOfX (chiTildeOf D.toOuterTipDatum P c k)) ∧
+          tauReg P c (aOfX (chiTildeOf D.toOuterTipDatum P c k)) ≤ Cσ * (P.Kδ * Real.log c) * c ^ (-(2 / 3) : ℝ)) ∧
+        |qSubOf D P c (chiTildeOf D.toOuterTipDatum P c k)| ≤ Q * (c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ)) ^ 2 *
+            Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf D.toOuterTipDatum P c k)) * |airyZero k|)) *
+            Rdel (delta P c) (chiTildeOf D.toOuterTipDatum P c k) ∧
         B3 * (P.Kδ * Real.log c) * (c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ)) ^ 2 ≤
-            2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c k)) * |airyZero k| ∧
-        2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c k)) * |airyZero k| ≤
+            2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf D.toOuterTipDatum P c k)) * |airyZero k| ∧
+        2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTildeOf D.toOuterTipDatum P c k)) * |airyZero k| ≤
             B4 * (P.Kδ * Real.log c) * (c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ)) ^ 2 := by
-  obtain ⟨rW, δ₀, Cσ, Cs, hrW, hrW1, hδ₀, hCσ, hCs, hwin⟩ := window_const
-  obtain ⟨a0, ha0, hcomb⟩ := comb_lower
+  obtain ⟨rW, δ₀, Cσ, Cs, hrW, hrW1, hδ₀, hCσ, hCs, hwin⟩ := window_constOf D
+  obtain ⟨a0, ha0, hcomb⟩ := comb_lowerOf D
   obtain ⟨cs, Cs', hcs, hCs', hsite⟩ := airySite_two_sided
   have hκ : 0 < kappaComb := by unfold kappaComb; positivity
   have hkt := kTip_pos
@@ -81,7 +94,7 @@ theorem mid_facts : ∃ Q B3 B4 rW : ℝ, 0 < Q ∧ 0 < B3 ∧ 0 < B4 ∧ 0 < rW
   have hc50 : 0 < c5 := by positivity
   refine ⟨Cs * B1 * B2 / a0, kappaComb * cs / Cσ, 2 * Cσ * kappaComb * Cs', rW, by positivity, by positivity,
     by positivity, hrW, hrW1, Cσ, hCσ, fun P hν hsm => ?_⟩
-  obtain ⟨c1m, hc1m, hm⟩ := mid_point P hν
+  obtain ⟨c1m, hc1m, hm⟩ := mid_pointOf D.toOuterTipDatum P hν
   obtain ⟨cL, hcL, hL⟩ := lam_mul_large (4 * P.Kδ ^ 2 / c5)
   have hK := P.Kδ_pos
   refine ⟨max (max (max c1m cL) ((16 * P.Kδ) ^ 2 + 1)) (max ((2 * P.Kδ / δ₀) ^ 2 + 1) ((8 * P.Kδ) ^ 2 + 1)),
@@ -91,7 +104,7 @@ theorem mid_facts : ∃ Q B3 B4 rW : ℝ, 0 < Q ∧ 0 < B3 ∧ 0 < B4 ∧ 0 < rW
   have hc1' : 1 < c := by nlinarith [sq_nonneg (16 * P.Kδ)]
   have hc0 : 0 < c := by linarith
   obtain ⟨hxi, htau, hx2, hx3, hlams, -⟩ := hm c hcm k hk2 hkN
-  set x := chiTilde P c k with hxdef
+  set x := chiTildeOf D.toOuterTipDatum P c k with hxdef
   have hxrW : x - xiStar < rW := by linarith only [hx2, hlams, hsm]
   obtain ⟨hσ, hCsx, hy12⟩ := hwin x hxi (by linarith only [hxrW])
   have hr1 : x - xiStar ≤ 1 := by linarith only [hxrW, hrW1]
@@ -157,15 +170,15 @@ theorem mid_facts : ∃ Q B3 B4 rW : ℝ, 0 < Q ∧ 0 < B3 ∧ 0 < B4 ∧ 0 < rW
   -- R and the comb amplitude
   obtain ⟨hR0, -, -⟩ := Rdel_facts hxi hδ0 hδ4
   set R := Rdel δ x with hRdef
-  have hcb : a0 / y ≤ combAmp δ x * R := hcomb δ x hδ0 hxi hδy hy12
-  have hD0 : 0 < combAmp δ x := by
+  have hcb : a0 / y ≤ combAmpOf D.toOuterStripDatum δ x * R := hcomb δ x hδ0 hxi hδy hy12
+  have hD0 : 0 < combAmpOf D.toOuterStripDatum δ x := by
     have h1 : 0 < a0 / y := by positivity
     have := lt_of_lt_of_le h1 hcb
     exact (pos_of_mul_pos_left this hR0.le)
   -- τ̂, σ̂ at the site
-  have hsig : sigmaHat P c x = s := by
-    unfold sigmaHat; rw [htau]; field_simp
-  have hksig : kappaComb * sigmaHat P c x = |airyZero k| := by
+  have hsig : sigmaHatOf D.toOuterTipDatum P c x = s := by
+    unfold sigmaHatOf; rw [htau]; field_simp
+  have hksig : kappaComb * sigmaHatOf D.toOuterTipDatum P c x = |airyZero k| := by
     rw [hsig, abs_airyZero_eq k (by omega)]
   -- the exponent `A`
   set A : ℝ := 2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX x) * |airyZero k| with hA
@@ -228,8 +241,8 @@ theorem mid_facts : ∃ Q B3 B4 rW : ℝ, 0 < Q ∧ 0 < B3 ∧ 0 < B4 ∧ 0 < rW
         2 * Cσ * kappaComb * Cs' * (P.Kδ * Real.log c) * (zc * zk) ^ 2 := by rw [hg2]; ring
     linarith only [h3, h4, e]
   -- the bound on q_sub
-  have hq : |qSub P c x| ≤ Cs * B1 * B2 / a0 * (zc * zk) ^ 2 * Real.exp (-A) * R := by
-    have hid := qSub_mul_combAmp' P c x hD0.ne'
+  have hq : |qSubOf D P c x| ≤ Cs * B1 * B2 / a0 * (zc * zk) ^ 2 * Real.exp (-A) * R := by
+    have hid := qSubOf_mul_combAmp' D P c x hD0.ne'
     rw [hksig, ← hA] at hid
     -- |E_q| ≤ Cs B1 g e^{-A}
     have hsq : (2 ^ (2 / 3 : ℝ) * |airyZero k|) ^ (1 / 2 : ℝ) ≤ B1 * zk := by
@@ -239,12 +252,12 @@ theorem mid_facts : ∃ Q B3 B4 rW : ℝ, 0 < Q ∧ 0 < B3 ∧ 0 < B4 ∧ 0 < rW
         have := mul_le_mul h2q (mul_le_mul_of_nonneg_left hsu hκ.le) (by positivity) (by norm_num)
         nlinarith only [this]
       exact (Real.sqrt_le_left (by positivity)).mpr h1
-    have hE : |CsubUp x * c ^ (-(1 / 3) : ℝ) *
+    have hE : |D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
         ((2 ^ (2 / 3 : ℝ) * |airyZero k|) ^ (1 / 2 : ℝ) * Real.exp (-A))| ≤ Cs * B1 * (zc * zk) * Real.exp (-A) := by
       have hex : 0 < Real.exp (-A) := Real.exp_pos _
       have hp : 0 ≤ (2 ^ (2 / 3 : ℝ) * |airyZero k|) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (by positivity) _
       rw [abs_mul, abs_mul, abs_of_pos hzc0, abs_of_nonneg (mul_nonneg hp hex.le)]
-      have h1 : |CsubUp x| * zc * ((2 ^ (2 / 3 : ℝ) * |airyZero k|) ^ (1 / 2 : ℝ) * Real.exp (-A)) ≤
+      have h1 : |D.CsubUp x| * zc * ((2 ^ (2 / 3 : ℝ) * |airyZero k|) ^ (1 / 2 : ℝ) * Real.exp (-A)) ≤
           Cs * zc * ((B1 * zk) * Real.exp (-A)) := by
         have h2 : (2 ^ (2 / 3 : ℝ) * |airyZero k|) ^ (1 / 2 : ℝ) * Real.exp (-A) ≤ (B1 * zk) * Real.exp (-A) :=
           mul_le_mul_of_nonneg_right hsq hex.le
@@ -252,29 +265,62 @@ theorem mid_facts : ∃ Q B3 B4 rW : ℝ, 0 < Q ∧ 0 < B3 ∧ 0 < B4 ∧ 0 < rW
       calc _ ≤ _ := h1
         _ = _ := by ring
     -- combine
-    have hDR : a0 / y ≤ combAmp δ x * R := hcb
-    have hqD : |qSub P c x| * combAmp δ x = |CsubUp x * c ^ (-(1 / 3) : ℝ) *
+    have hDR : a0 / y ≤ combAmpOf D.toOuterStripDatum δ x * R := hcb
+    have hqD : |qSubOf D P c x| * combAmpOf D.toOuterStripDatum δ x = |D.CsubUp x * c ^ (-(1 / 3) : ℝ) *
         ((2 ^ (2 / 3 : ℝ) * |airyZero k|) ^ (1 / 2 : ℝ) * Real.exp (-A))| := by
       rw [← hid, abs_mul, abs_of_pos hD0]
     have hex : 0 < Real.exp (-A) := Real.exp_pos _
     -- |q| D ≤ Cs B1 g e^{-A};  want |q| ≤ Q g² e^{-A} R, with  D R ≥ a0/y ≥ a0/(B2 g)
     have hg0 : 0 < zc * zk := by positivity
-    have hDR2 : a0 / (B2 * (zc * zk)) ≤ combAmp δ x * R := by
+    have hDR2 : a0 / (B2 * (zc * zk)) ≤ combAmpOf D.toOuterStripDatum δ x * R := by
       refine le_trans ?_ hDR
       exact div_le_div_of_nonneg_left ha0.le hy0 hy_B
     -- |q| * (D R) ≤ |E| R ≤ Cs B1 g e^{-A} R
-    have h1 : |qSub P c x| * (combAmp δ x * R) ≤ Cs * B1 * (zc * zk) * Real.exp (-A) * R := by
+    have h1 : |qSubOf D P c x| * (combAmpOf D.toOuterStripDatum δ x * R) ≤ Cs * B1 * (zc * zk) * Real.exp (-A) * R := by
       have := mul_le_mul_of_nonneg_right (hqD ▸ hE) hR0.le
-      calc |qSub P c x| * (combAmp δ x * R) = |qSub P c x| * combAmp δ x * R := by ring
+      calc |qSubOf D P c x| * (combAmpOf D.toOuterStripDatum δ x * R) =
+            |qSubOf D P c x| * combAmpOf D.toOuterStripDatum δ x * R := by ring
         _ ≤ _ := this
-    have h2 : |qSub P c x| * (a0 / (B2 * (zc * zk))) ≤ |qSub P c x| * (combAmp δ x * R) :=
+    have h2 : |qSubOf D P c x| * (a0 / (B2 * (zc * zk))) ≤ |qSubOf D P c x| * (combAmpOf D.toOuterStripDatum δ x * R) :=
       mul_le_mul_of_nonneg_left hDR2 (abs_nonneg _)
-    have h3 : |qSub P c x| * (a0 / (B2 * (zc * zk))) ≤ Cs * B1 * (zc * zk) * Real.exp (-A) * R := h2.trans h1
+    have h3 : |qSubOf D P c x| * (a0 / (B2 * (zc * zk))) ≤ Cs * B1 * (zc * zk) * Real.exp (-A) * R := h2.trans h1
     have hden : 0 < a0 / (B2 * (zc * zk)) := by positivity
-    have h4 : |qSub P c x| ≤ Cs * B1 * (zc * zk) * Real.exp (-A) * R / (a0 / (B2 * (zc * zk))) := by
+    have h4 : |qSubOf D P c x| ≤ Cs * B1 * (zc * zk) * Real.exp (-A) * R / (a0 / (B2 * (zc * zk))) := by
       rw [le_div_iff₀ hden]; exact h3
     refine h4.trans (le_of_eq ?_)
     field_simp
   exact ⟨⟨hxi, hxrW⟩, ⟨hτ0, hτu⟩, hq, hA_lo, hA_hi⟩
+
+/-- Middle-band `q_sub` and `τ_reg` bounds, Virasoro instance of `mid_factsOf`. -/
+theorem mid_facts : ∃ Q B3 B4 rW : ℝ, 0 < Q ∧ 0 < B3 ∧ 0 < B4 ∧ 0 < rW ∧ rW ≤ 1 ∧
+    ∃ Cσ : ℝ, 0 < Cσ ∧ ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 → 4 * (P.ν0 / kTip) ^ (2 / 3 : ℝ) < rW →
+      ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P c →
+        (xiStar < chiTilde P c k ∧ chiTilde P c k - xiStar < rW) ∧
+        (0 < tauReg P c (aOfX (chiTilde P c k)) ∧
+          tauReg P c (aOfX (chiTilde P c k)) ≤ Cσ * (P.Kδ * Real.log c) * c ^ (-(2 / 3) : ℝ)) ∧
+        |qSub P c (chiTilde P c k)| ≤ Q * (c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ)) ^ 2 *
+            Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c k)) * |airyZero k|)) *
+            Rdel (delta P c) (chiTilde P c k) ∧
+        B3 * (P.Kδ * Real.log c) * (c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ)) ^ 2 ≤
+            2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c k)) * |airyZero k| ∧
+        2 ^ (2 / 3 : ℝ) * tauReg P c (aOfX (chiTilde P c k)) * |airyZero k| ≤
+            B4 * (P.Kδ * Real.log c) * (c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ)) ^ 2 := by
+  obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, h⟩ := mid_factsOf virasoroUpperDatum
+  refine ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, fun P hν hsm => ?_⟩
+  obtain ⟨c1, hc1, hf⟩ := h P hν hsm
+  refine ⟨c1, hc1, fun c hc k hk2 hkN => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hk1 : (1 / 2 : ℝ) ≤ (k : ℝ) := by
+    have : (2 : ℝ) ≤ k := by exact_mod_cast hk2
+    linarith
+  obtain ⟨⟨hxi, hxrW⟩, hτ, hq, hAlo, hAhi⟩ := hf c hc k hk2 hkN
+  have ev := chiTildeOf_virasoro P c (k : ℝ) (chiSh_spec_half P hc0 hk1).1.le
+  rw [virasoroUpperDatum_toOuterTipDatum, ev] at hxi hxrW hτ hq hAlo hAhi
+  rw [qSubOf_virasoro P c hxi.le] at hq
+  exact ⟨⟨hxi, hxrW⟩, hτ, hq, hAlo, hAhi⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.mid_factsOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mid_factsOf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE1

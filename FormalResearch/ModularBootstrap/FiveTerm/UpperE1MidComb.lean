@@ -76,57 +76,24 @@ lemma xOf_le {y : ℝ} (hy0 : 0 < y) (hy : y ≤ 1 / 2) : xOf y ≤ Real.arsinh 
   rw [div_le_iff₀ (by positivity)]
   nlinarith only [hy, hy0, h1, mul_pos hy0 hy0]
 
-/-- **The slit weight is bounded near the tip**: `W_slit(y) ≤ M_W` for `0 < y ≤ 1/2`. -/
-lemma Wslit_le : ∃ MW : ℝ, 0 < MW ∧ ∀ y : ℝ, 0 < y → y ≤ 1 / 2 → Wslit y ≤ MW := by
-  have hξ := xiStar_pos
-  have hpi := Real.pi_pos
-  set e0 : ℝ := 1 - Real.exp (-(4 * π * xiStar)) with he0
-  have he0p : 0 < e0 := by
-    rw [he0, sub_pos]
-    have := Real.exp_lt_exp.mpr (show -(4 * π * xiStar) < 0 by nlinarith)
-    simpa using this
-  set Xm : ℝ := Real.arsinh 3 / π with hXm
-  have hXm0 : 0 < Xm := div_pos (Real.arsinh_pos_iff.mpr (by norm_num)) hpi
-  refine ⟨√(Xm / xiStar) / e0 ^ 2 * 2, by positivity, fun y hy0 hy => ?_⟩
-  have hy1 : y < 1 := by linarith
-  have hxp : 0 < xOf y := xOf_pos ⟨hy0, hy1⟩
-  have hxle := xOf_le hy0 hy
-  unfold Wslit
-  rw [← he0]
-  have hA : √(xOf y / xiStar) ≤ √(Xm / xiStar) :=
-    Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hxle hξ.le)
-  have hB0 : 0 ≤ (1 - Real.exp (-(4 * π * xOf y))) / e0 := by
-    apply div_nonneg _ he0p.le
-    rw [sub_nonneg]; apply Real.exp_le_one_iff.mpr; nlinarith
-  have hB1 : (1 - Real.exp (-(4 * π * xOf y))) / e0 ≤ 1 / e0 := by
-    apply div_le_div_of_nonneg_right _ he0p.le
-    have := Real.exp_pos (-(4 * π * xOf y)); linarith
-  have hB2 : ((1 - Real.exp (-(4 * π * xOf y))) / e0) ^ 2 ≤ (1 / e0) ^ 2 := pow_le_pow_left₀ hB0 hB1 2
-  have hD : 1 / 2 ≤ (1 - y ^ 2) * √(1 + 6 * y ^ 2 + y ^ 4) := by
-    have h1 : 1 ≤ √(1 + 6 * y ^ 2 + y ^ 4) := by
-      rw [Real.one_le_sqrt]; nlinarith [sq_nonneg y, sq_nonneg (y ^ 2)]
-    have h3 : 3 / 4 ≤ 1 - y ^ 2 := by nlinarith only [hy, hy0]
-    calc (1 : ℝ) / 2 ≤ 3 / 4 * 1 := by norm_num
-      _ ≤ (1 - y ^ 2) * √(1 + 6 * y ^ 2 + y ^ 4) := mul_le_mul h3 h1 (by norm_num) (by linarith)
-  have hD0 : 0 < (1 - y ^ 2) * √(1 + 6 * y ^ 2 + y ^ 4) := by linarith
-  have hsq : 0 ≤ √(xOf y / xiStar) := Real.sqrt_nonneg _
-  rw [div_le_iff₀ hD0]
-  have h1 : √(xOf y / xiStar) * ((1 - Real.exp (-(4 * π * xOf y))) / e0) ^ 2 ≤ √(Xm / xiStar) * (1 / e0) ^ 2 :=
-    mul_le_mul hA hB2 (sq_nonneg _) (Real.sqrt_nonneg _)
-  have h2 : √(Xm / xiStar) * (1 / e0) ^ 2 = √(Xm / xiStar) / e0 ^ 2 := by field_simp
-  have h3 : 0 ≤ √(Xm / xiStar) / e0 ^ 2 := by positivity
-  nlinarith only [h1, h2, hD, h3]
+/-- **The slit weight is bounded near the tip** over `D : UpperDatum`: `D.Wslit y ≤ M_W` for `0 < y ≤ 1/2`. -/
+lemma WslitOf_le (D : UpperDatum) : ∃ MW : ℝ, 0 < MW ∧ ∀ y : ℝ, 0 < y → y ≤ 1 / 2 → D.Wslit y ≤ MW :=
+  D.hWslit_bdd
 
-/-- **`combAmp_δ(x) R_δ(x) ≥ a_0/y`** for `0 < δ ≤ y(x) ≤ 1/2`. -/
-lemma comb_lower : ∃ a0 : ℝ, 0 < a0 ∧ ∀ δ x : ℝ, 0 < δ → xiStar < x → δ ≤ yOfX x → yOfX x ≤ 1 / 2 →
-    a0 / yOfX x ≤ combAmp δ x * Rdel δ x := by
-  obtain ⟨MW, hMW, hW⟩ := Wslit_le
+/-- **The slit weight is bounded near the tip**: `W_slit(y) ≤ M_W` for `0 < y ≤ 1/2` (Virasoro instance). -/
+lemma Wslit_le : ∃ MW : ℝ, 0 < MW ∧ ∀ y : ℝ, 0 < y → y ≤ 1 / 2 → Wslit y ≤ MW :=
+  WslitOf_le virasoroUpperDatum
+
+/-- **`combAmpOf D δ x * Rdel δ x ≥ a_0/y`** for `0 < δ ≤ y(x) ≤ 1/2` over `D : UpperDatum`. -/
+lemma comb_lowerOf (D : UpperDatum) : ∃ a0 : ℝ, 0 < a0 ∧ ∀ δ x : ℝ, 0 < δ → xiStar < x → δ ≤ yOfX x → yOfX x ≤ 1 / 2 →
+    a0 / yOfX x ≤ combAmpOf D.toOuterStripDatum δ x * Rdel δ x := by
+  obtain ⟨MW, hMW, hW⟩ := WslitOf_le D
   refine ⟨48 / (25 * MW), by positivity, fun δ x hδ0 hx hδy hy1 => ?_⟩
   obtain ⟨hy0, hy1'⟩ := yOfX_mem hx
   have hδ1 : δ < 1 := by linarith
-  rw [combAmp_mul_Rdel hδ0 hδ1 hx]
+  rw [combAmpOf_mul_Rdel D hδ0 hδ1 hx]
   set y := yOfX x with hy
-  have hWp := Wslit_pos' (⟨hy0, hy1'⟩ : y ∈ Ioo (0 : ℝ) 1)
+  have hWp := D.hWslit_pos y ⟨hy0, hy1'⟩
   have hWle := hW y hy0 hy1
   -- the modulus of the arc multiplier
   have hm : 1 / 2 ≤ ‖mEps δ (starRingEnd ℂ (wPt y))‖ := by
@@ -148,19 +115,28 @@ lemma comb_lower : ∃ a0 : ℝ, 0 < a0 ∧ ∀ δ x : ℝ, 0 < δ → xiStar < 
   have hnum : 3 ≤ 8 * (1 - y ^ 2) * ‖mEps δ (starRingEnd ℂ (wPt y))‖ := by
     have : y ^ 2 ≤ 1 / 4 := by nlinarith only [hy1, hy0]
     nlinarith only [this, hm]
-  have hden : y * (1 + y ^ 2) ^ 2 * Wslit y ≤ y * (25 / 16) * MW := by
+  have hden : y * (1 + y ^ 2) ^ 2 * D.Wslit y ≤ y * (25 / 16) * MW := by
     have h1 : (1 + y ^ 2) ^ 2 ≤ 25 / 16 := by
       have hy2 : y ^ 2 ≤ 1 / 4 := by nlinarith only [hy1, hy0]
       have : (1 + y ^ 2) ^ 2 ≤ (5 / 4) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith only [hy2]) 2
       linarith only [this]
-    have h2 : (1 + y ^ 2) ^ 2 * Wslit y ≤ 25 / 16 * MW :=
+    have h2 : (1 + y ^ 2) ^ 2 * D.Wslit y ≤ 25 / 16 * MW :=
       mul_le_mul h1 hWle hWp.le (by norm_num)
     nlinarith only [h2, hy0]
-  have hdp : 0 < y * (1 + y ^ 2) ^ 2 * Wslit y := by positivity
+  have hdp : 0 < y * (1 + y ^ 2) ^ 2 * D.Wslit y := by positivity
   rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) hdp]
-  have e : 48 / (25 * MW) * (y * (1 + y ^ 2) ^ 2 * Wslit y) ≤ 48 / (25 * MW) * (y * (25 / 16) * MW) :=
+  have e : 48 / (25 * MW) * (y * (1 + y ^ 2) ^ 2 * D.Wslit y) ≤ 48 / (25 * MW) * (y * (25 / 16) * MW) :=
     mul_le_mul_of_nonneg_left hden (by positivity)
   have e2 : 48 / (25 * MW) * (y * (25 / 16) * MW) = 3 * y := by field_simp; ring
   nlinarith only [e, e2, hnum, hy0]
+
+/-- **`combAmp_δ(x) R_δ(x) ≥ a_0/y`** for `0 < δ ≤ y(x) ≤ 1/2` (Virasoro instance of `comb_lowerOf`). -/
+lemma comb_lower : ∃ a0 : ℝ, 0 < a0 ∧ ∀ δ x : ℝ, 0 < δ → xiStar < x → δ ≤ yOfX x → yOfX x ≤ 1 / 2 →
+    a0 / yOfX x ≤ combAmp δ x * Rdel δ x :=
+  comb_lowerOf virasoroUpperDatum
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.comb_lowerOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms comb_lowerOf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE1

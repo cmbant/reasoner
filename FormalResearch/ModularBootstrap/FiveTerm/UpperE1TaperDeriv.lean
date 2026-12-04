@@ -21,17 +21,6 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 open OuterStrip UpperDesign FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.Special
 
-/-- **Taper derivative clauses** (`E1`, ninth conjunct, orders `1, 2, 3`) over `D : OuterTipDatum`, the statement of
-`E1TaperDeriv` with `χ̃, χ^sh` built from `D`. -/
-def E1TaperDerivOf (D : OuterTipDatum) : Prop :=
-  ∀ P0 : CutoffParams, P0.ν0 ≤ kTip / 10 → ∃ C : ℝ, 0 < C ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ a : ℝ, 1 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) →
-      0 ≤ deriv (chiTildeOf D P0 c) a ∧
-      |deriv (chiTildeOf D P0 c) a / deriv (chiShOf D.toOuterStripDatum P0 c) a - 1| ≤
-          C * (a ^ (-2 : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(4 / 3) : ℝ)) ∧
-      |deriv (deriv (chiTildeOf D P0 c)) a| ≤ C * deriv (chiTildeOf D P0 c) a / a ∧
-      |deriv (deriv (deriv (chiTildeOf D P0 c))) a| ≤ C * deriv (chiTildeOf D P0 c) a / a ^ 2
-
 /-- **Taper derivative clauses** over `D : OuterTipDatum`.  Class: proved. -/
 theorem taper_derivOf (D : OuterTipDatum) : E1TaperDerivOf D := by
   intro P hν

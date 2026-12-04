@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Xsplit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperDetuning
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatum
 
 /-!
 # FIVE-U package E1, the pair heights `η_k` outside the middle band (Lemma C11 (1), `cts:design`)
@@ -126,26 +127,40 @@ theorem invMc_le (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1
 #guard_msgs (whitespace := lax) in
 #print axioms invMcOf_le
 
-theorem eps_of_eta (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 1 ≤ k →
-    eta P c k ≤ 1 / 4 → 0 ≤ epsPrime P c k ∧ epsPrime P c k ≤ 1 / 8 ∧ epsPrime P c k ≤ 10 * lam c := by
-  obtain ⟨c1i, hc1i, hi⟩ := invMc_le P.toCutoffParams
+private lemma eps_of_eta_gen (D : OuterStripDatum) (P : CutoffParams) (η : ℝ → ℕ → ℝ)
+    (hη : ∀ c k, 0 ≤ η c k) :
+    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 1 ≤ k →
+      η c k ≤ 1 / 4 →
+      0 ≤ η c k / deriv (McOf D P c) (chiShOf D P c (k : ℝ)) ∧
+      η c k / deriv (McOf D P c) (chiShOf D P c (k : ℝ)) ≤ 1 / 8 ∧
+      η c k / deriv (McOf D P c) (chiShOf D P c (k : ℝ)) ≤ 10 * lam c := by
+  obtain ⟨c1i, hc1i, hi⟩ := invMcOf_le D P
   obtain ⟨cl, hcl, hL⟩ := lam_le_of_large (show 0 < 1 / 80 by norm_num)
   refine ⟨max c1i cl, le_trans hc1i (le_max_left _ _), fun c hc k hk he => ?_⟩
   obtain ⟨hMp, hMi⟩ := hi c ((le_max_left _ _).trans hc) (k : ℝ) (by exact_mod_cast hk)
   have hlam := hL c ((le_max_right _ _).trans hc)
-  have h0 : 0 ≤ eta P c k := etaOfCoshm1_nonneg _
+  have h0 : 0 ≤ η c k := hη c k
   have hlam0 : 0 < lam c := by
     have : 0 < c := by linarith [(le_max_left c1i cl).trans hc, hc1i]
     unfold lam lambdaComb; have := kTip_pos; positivity
-  unfold epsPrime
-  have e : eta P c k / deriv (Mc P.toCutoffParams c) (chiSh P.toCutoffParams c (k : ℝ)) =
-      eta P c k * (1 / deriv (Mc P.toCutoffParams c) (chiSh P.toCutoffParams c (k : ℝ))) := by ring
+  have e : η c k / deriv (McOf D P c) (chiShOf D P c (k : ℝ)) =
+      η c k * (1 / deriv (McOf D P c) (chiShOf D P c (k : ℝ))) := by ring
   rw [e]
   refine ⟨by positivity, ?_, ?_⟩
   · have := mul_le_mul he hMi (by positivity) (by norm_num)
     nlinarith only [this, hlam]
   · have := mul_le_mul he hMi (by positivity) (by norm_num)
     nlinarith only [this, hlam0]
+
+/-- `0 ≤ η ≤ 1/4` gives `0 ≤ ε'_k ≤ min(1/8, 10 λ)` over `D : UpperDatum`. -/
+theorem eps_of_etaOf (D : UpperDatum) (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 1 ≤ k →
+    etaOf D P c k ≤ 1 / 4 → 0 ≤ epsPrimeOf D P c k ∧ epsPrimeOf D P c k ≤ 1 / 8 ∧ epsPrimeOf D P c k ≤ 10 * lam c :=
+  eps_of_eta_gen D.toOuterStripDatum P.toCutoffParams (etaOf D P) (fun _ _ => etaOfCoshm1_nonneg _)
+
+/-- `0 ≤ η ≤ 1/4` gives `0 ≤ ε'_k ≤ min(1/8, 10 λ)`, Virasoro instance. -/
+theorem eps_of_eta (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 1 ≤ k →
+    eta P c k ≤ 1 / 4 → 0 ≤ epsPrime P c k ∧ epsPrime P c k ≤ 1 / 8 ∧ epsPrime P c k ≤ 10 * lam c :=
+  eps_of_eta_gen virasoroOuterStripDatum P.toCutoffParams (eta P) (fun _ _ => etaOfCoshm1_nonneg _)
 
 
 /-! ### `2 ≤ k ≤ n_0` -/
@@ -158,8 +173,9 @@ lemma rpow_third_mul_inv_sqrt {c : ℝ} (hc : 0 < c) :
   rw [Real.sqrt_eq_rpow, one_div (c ^ (1 / 2 : ℝ)), ← Real.rpow_neg hc.le, ← Real.rpow_add hc, ← Real.rpow_add hc]
   norm_num
 
-theorem heights_low (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 2 ≤ k → k ≤ P.n0 →
-    0 < coshm1 P c k ∧ eta P c k < 1 / 4 ∧ eta P c k ^ 2 ≤ lam c := by
+/-- Low-index pair heights (`2 ≤ k ≤ n_0`) over `D : UpperDatum`. -/
+theorem heights_lowOf (D : UpperDatum) (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 2 ≤ k → k ≤ P.n0 →
+    0 < coshm1Of D P c k ∧ etaOf D P c k < 1 / 4 ∧ etaOf D P c k ^ 2 ≤ lam c := by
   have hk := kTip_pos
   have hK := P.Kδ_pos
   have hCI := P.one_le_CI
@@ -180,19 +196,19 @@ theorem heights_low (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, 
   set y : ℝ := 2 * π * (P.CI * c ^ (-(1 / 6) : ℝ) * (delta P.toCutoffParams c) ^ (1 / 2 : ℝ)) with hy
   have hδh : 0 < (delta P.toCutoffParams c) ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos hδ0 _
   have hy0 : 0 < y := by rw [hy]; have := Real.pi_pos; positivity
-  have hcosh : coshm1 P c k = Real.cosh y - 1 := by
-    unfold coshm1; rw [if_pos hkn]
-  have hcpos : 0 < coshm1 P c k := by
+  have hcosh : coshm1Of D P c k = Real.cosh y - 1 := by
+    unfold coshm1Of; simp only [hkn, ↓reduceIte]; rfl
+  have hcpos : 0 < coshm1Of D P c k := by
     rw [hcosh]; have := (Real.one_lt_cosh.mpr hy0.ne'); linarith
-  have heta : eta P c k = P.CI * c ^ (-(1 / 6) : ℝ) * (delta P.toCutoffParams c) ^ (1 / 2 : ℝ) := by
-    unfold eta etaOfCoshm1
+  have heta : etaOf D P c k = P.CI * c ^ (-(1 / 6) : ℝ) * (delta P.toCutoffParams c) ^ (1 / 2 : ℝ) := by
+    unfold etaOf etaOfCoshm1
     rw [hcosh, max_eq_left (by linarith), add_sub_cancel, Real.arcosh_cosh hy0.le, hy]
     have := Real.pi_pos
     field_simp
-  have hη2 : eta P c k ^ 2 = P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c := by
+  have hη2 : etaOf D P c k ^ 2 = P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c := by
     rw [heta, mul_pow, mul_pow, rpow_neg_sixth_sq hc0, ← Real.sqrt_eq_rpow, Real.sq_sqrt hδ0.le]
   have hlam := lam_eq hc0
-  have hη2le : eta P c k ^ 2 ≤ lam c := by
+  have hη2le : etaOf D P c k ^ 2 ≤ lam c := by
     rw [hη2, hlam]
     have h1 : delta P.toCutoffParams c ≤ 2 * P.Kδ * (1 / √c) := by
       have := hδle; rw [mul_one_div]; exact this
@@ -215,11 +231,19 @@ theorem heights_low (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, 
       _ = A * c ^ (-(1 / 6) : ℝ) * c ^ (-(2 / 3) : ℝ) := h3
       _ ≤ kTip ^ (-(2 / 3) : ℝ) * c ^ (-(2 / 3) : ℝ) := mul_le_mul_of_nonneg_right h4 h5.le
   refine ⟨hcpos, ?_, hη2le⟩
-  have h0 : 0 ≤ eta P c k := etaOfCoshm1_nonneg _
+  have h0 : 0 ≤ etaOf D P c k := etaOfCoshm1_nonneg _
   have hl := hL c hccl
   by_contra hcon
   push Not at hcon
   nlinarith only [hcon, hη2le, hl, h0]
+
+/-- Low-index pair heights (`2 ≤ k ≤ n_0`), Virasoro instance of `heights_lowOf`. -/
+theorem heights_low (P : UpperParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 2 ≤ k → k ≤ P.n0 →
+    0 < coshm1 P c k ∧ eta P c k < 1 / 4 ∧ eta P c k ^ 2 ≤ lam c := by
+  obtain ⟨c1, hc1, h⟩ := heights_lowOf virasoroUpperDatum P
+  refine ⟨c1, hc1, fun c hc k hk2 hkn => ?_⟩
+  rw [← coshm1Of_virasoro_low P c hkn, ← etaOf_virasoro_low P c hkn]
+  exact h c hc k hk2 hkn
 
 
 /-! ### `k > N_split`: the Region-II profile -/
@@ -304,17 +328,18 @@ lemma coshm1II_facts (P : UpperParams) {c x : ℝ} (hc : 1 < c) (hx : xiStar < x
     rw [e]
     nlinarith only [h1]
 
-theorem heights_high : ∃ C : ℝ, 0 < C ∧ ∀ P : UpperParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+/-- High-index pair heights (`k > N_split`, Region-II profile) over `D : UpperDatum`. -/
+theorem heights_highOf (D : UpperDatum) : ∃ C : ℝ, 0 < C ∧ ∀ P : UpperParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
-      0 < coshm1 P c k ∧ eta P c k < 1 / 4 ∧ eta P c k ^ 2 ≤ C * lam c * (k : ℝ) ^ (2 / 3 : ℝ) := by
+      0 < coshm1Of D P c k ∧ etaOf D P c k < 1 / 4 ∧ etaOf D P c k ^ 2 ≤ C * lam c * (k : ℝ) ^ (2 / 3 : ℝ) := by
   have hpi := Real.pi_pos
   have hC1 : 0 < C1c := Real.cosh_pos _
   have hS1 := one_lt_S1c
   set Kr : ℝ := max (√2) (7 * (C1c * π * (S1c + 1)) / 8) with hKr
   have hKr0 : 0 < Kr := lt_of_lt_of_le (by positivity) (le_max_left _ _)
   refine ⟨Kr, hKr0, fun P => ?_⟩
-  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_bounds P.toCutoffParams
-  obtain ⟨c1r, hc1r, hr⟩ := radius_le P.toCutoffParams
+  obtain ⟨c1q, hc1q, hq⟩ := quantile_N_boundsOf D.toOuterStripDatum P.toCutoffParams
+  obtain ⟨c1r, hc1r, hr⟩ := radiusOf_le D.toOuterStripDatum P.toCutoffParams
   set s0 : ℝ := Real.cosh (π / 2) - 1 - √2 with hs0
   have hs0pos : 0 < s0 := by linarith [one_add_sqrt_two_lt_cosh]
   have hCb := P.one_le_Cbuf
@@ -341,10 +366,10 @@ theorem heights_high : ∃ C : ℝ, 0 < C ∧ ∀ P : UpperParams, ∃ c1 : ℝ,
     have h3 : (2 : ℝ) ≤ P.n0 := by exact_mod_cast P.two_le_n0
     nlinarith only [h1, h2, h3]
   have hn0N : P.n0 ≤ Nsplit P.toCutoffParams c := by exact_mod_cast hN0
-  have hcoshm1 : coshm1 P c k = coshm1II P c (chiSh P.toCutoffParams c (k : ℝ)) := by
-    unfold coshm1
-    rw [if_neg (by omega), if_neg (by omega)]
-  set x := chiSh P.toCutoffParams c (k : ℝ) with hx
+  have hcoshm1 : coshm1Of D P c k = coshm1II P c (chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ)) := by
+    unfold coshm1Of
+    simp only [show ¬ k ≤ P.n0 by omega, show ¬ k ≤ Nsplit P.toCutoffParams c by omega, ↓reduceIte]
+  set x := chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ) with hx
   obtain ⟨hpos, hle⟩ := coshm1II_facts P hc1' hxs hδ0 hδ1
   obtain ⟨-, hRs, hRy⟩ := Rdel_facts hxs hδ0 hδ1
   -- the buffer factor
@@ -381,7 +406,7 @@ theorem heights_high : ∃ C : ℝ, 0 < C ∧ ∀ P : UpperParams, ∃ c1 : ℝ,
     have h6 : √2 * (P.Cbuf * (c ^ (-1 : ℝ) * Real.log c)) ≤ 3 / 2 * (P.Cbuf * (2 / √c)) :=
       mul_le_mul h3 h4 hB0 (by norm_num)
     linarith only [h5, h6]
-  have heta : eta P c k = etaOfCoshm1 (coshm1II P c x) := by unfold eta; rw [hcoshm1]
+  have heta : etaOf D P c k = etaOfCoshm1 (coshm1II P c x) := by unfold etaOf; rw [hcoshm1]
   rw [hcoshm1, heta]
   have hRle : coshm1II P c x ≤ √2 * (1 + P.Cbuf * (c ^ (-1 : ℝ) * Real.log c)) :=
     hle.trans (mul_le_mul_of_nonneg_right hRs (by linarith))
@@ -423,6 +448,40 @@ theorem heights_high : ∃ C : ℝ, 0 < C ∧ ∀ P : UpperParams, ∃ c1 : ℝ,
     rw [div_le_iff₀ (by positivity)]
     have hq : 0 ≤ Kr * (lam c * (k : ℝ) ^ (2 / 3 : ℝ)) := by positivity
     nlinarith only [hfin, hπ2, hq]
+
+/-- High-index pair heights (`k > N_split`), Virasoro instance of `heights_highOf`. -/
+theorem heights_high : ∃ C : ℝ, 0 < C ∧ ∀ P : UpperParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
+    ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
+      0 < coshm1 P c k ∧ eta P c k < 1 / 4 ∧ eta P c k ^ 2 ≤ C * lam c * (k : ℝ) ^ (2 / 3 : ℝ) := by
+  obtain ⟨C, hC, h⟩ := heights_highOf virasoroUpperDatum
+  refine ⟨C, hC, fun P => ?_⟩
+  obtain ⟨c1, hc1, hP⟩ := h P
+  refine ⟨max c1 (2 * P.n0 / P.ν0 + 2), hc1.trans (le_max_left _ _), fun c hc k hk => ?_⟩
+  have hN0 : (P.n0 : ℝ) ≤ (Nsplit P.toCutoffParams c : ℝ) := by
+    have hν := P.ν0_pos
+    have h1 : 2 * P.n0 / P.ν0 ≤ c := by linarith [(le_max_right c1 _).trans hc]
+    rw [div_le_iff₀ hν] at h1
+    have h2 : P.ν0 * c - 1 < (Nsplit P.toCutoffParams c : ℝ) := by
+      unfold Nsplit; exact Nat.sub_one_lt_floor _
+    have h3 : (2 : ℝ) ≤ P.n0 := by exact_mod_cast P.two_le_n0
+    nlinarith only [h1, h2, h3]
+  have hn0N : P.n0 ≤ Nsplit P.toCutoffParams c := by exact_mod_cast hN0
+  have h1 : ¬ k ≤ P.n0 := by omega
+  have h2 : ¬ k ≤ Nsplit P.toCutoffParams c := by omega
+  rw [← coshm1Of_virasoro_high P c h1 h2, ← etaOf_virasoro_high P c h1 h2]
+  exact hP c ((le_max_left _ _).trans hc) k hk
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.heights_highOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms heights_highOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.heights_lowOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms heights_lowOf
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.eps_of_etaOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms eps_of_etaOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.heights_high' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

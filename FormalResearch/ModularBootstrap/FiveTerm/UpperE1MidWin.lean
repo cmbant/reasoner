@@ -21,14 +21,15 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 open OuterStrip UpperDesign FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.Special
 
-lemma window_const : ∃ rW δ₀ Cσ Cs : ℝ, 0 < rW ∧ rW ≤ 1 ∧ 0 < δ₀ ∧ 0 < Cσ ∧ 0 < Cs ∧
+/-- Tip window constants (`σ_δ ≍ δ`, `|D.CsubUp| ≤ C_s`, `y ≤ 1/2`) over `D : UpperDatum`. -/
+lemma window_constOf (D : UpperDatum) : ∃ rW δ₀ Cσ Cs : ℝ, 0 < rW ∧ rW ≤ 1 ∧ 0 < δ₀ ∧ 0 < Cσ ∧ 0 < Cs ∧
     ∀ x : ℝ, xiStar < x → x < xiStar + rW →
       (∀ δ : ℝ, 0 < δ → δ < δ₀ →
         δ / Cσ ≤ sigmaDelta δ (aOfX x) ∧ sigmaDelta δ (aOfX x) ≤ Cσ * δ) ∧
-      |CsubUp x| ≤ Cs ∧ yOfX x ≤ 1 / 2 := by
+      |D.CsubUp x| ≤ Cs ∧ yOfX x ≤ 1 / 2 := by
   obtain ⟨r₀, δ₀, Cσ, hr₀, hδ₀, hCσ, hσ⟩ := sigmaDelta_two_sided
   obtain ⟨rw1, hrw1, hA⟩ := aOfX_abs_lt r₀ hr₀
-  obtain ⟨r0e, Ce, hr0e, hCe, -, hC⟩ := ecsubReg
+  obtain ⟨r0e, Ce, hr0e, hCe, hC⟩ := D.hCsubUp_bdd
   have hpi := Real.pi_pos
   have hC1 : 0 < C1c := Real.cosh_pos _
   have hS1 : 0 < S1c + 1 := by
@@ -42,7 +43,7 @@ lemma window_const : ∃ rW δ₀ Cσ Cs : ℝ, 0 < rW ∧ rW ≤ 1 ∧ 0 < δ�
   simp only [lt_min_iff] at hm
   obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hm
   refine ⟨fun δ hδ hδ1 => hσ (aOfX x) δ (hA x (by rw [abs_of_pos (sub_pos.mpr hx)]; exact h1)) hδ hδ1, ?_, ?_⟩
-  · exact (hC x ⟨by linarith, by linarith⟩).1
+  · exact hC x hx (by linarith)
   · have hy := yOfX_sq_le' hx h3.le
     rw [← hCy] at hy
     have : yOfX x ^ 2 ≤ 1 / 4 := by
@@ -51,5 +52,17 @@ lemma window_const : ∃ rW δ₀ Cσ Cs : ℝ, 0 < rW ∧ rW ≤ 1 ∧ 0 < δ�
       linarith only [hy, h5, h6]
     have h7 := (yOfX_mem hx).1
     nlinarith only [this, h7]
+
+/-- Tip window constants, Virasoro instance of `window_constOf`. -/
+lemma window_const : ∃ rW δ₀ Cσ Cs : ℝ, 0 < rW ∧ rW ≤ 1 ∧ 0 < δ₀ ∧ 0 < Cσ ∧ 0 < Cs ∧
+    ∀ x : ℝ, xiStar < x → x < xiStar + rW →
+      (∀ δ : ℝ, 0 < δ → δ < δ₀ →
+        δ / Cσ ≤ sigmaDelta δ (aOfX x) ∧ sigmaDelta δ (aOfX x) ≤ Cσ * δ) ∧
+      |CsubUp x| ≤ Cs ∧ yOfX x ≤ 1 / 2 :=
+  window_constOf virasoroUpperDatum
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.window_constOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms window_constOf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE1

@@ -30,12 +30,13 @@ lemma abs_airyZero_lt {k : ℕ} (hk : 2 ≤ k) : |airyZero 1| < |airyZero k| := 
   rw [abs_of_neg hk0, abs_of_neg h10]
   linarith
 
-theorem upsilon_bounds : ∃ ΥM : ℝ, 0 < ΥM ∧ ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 → ∃ c1 : ℝ, 1 ≤ c1 ∧
+/-- Bounds on `Υ_k` in the middle band (`2 ≤ k ≤ N_split`) over `D : OuterTipDatum`. -/
+theorem upsilon_boundsOf (D : OuterTipDatum) : ∃ ΥM : ℝ, 0 < ΥM ∧ ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 → ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P c →
-      0 < Upsilon c (chiTilde P c k) k ∧ Upsilon c (chiTilde P c k) k ≤ ΥM := by
+      0 < Upsilon c (chiTildeOf D P c k) k ∧ Upsilon c (chiTildeOf D P c k) k ≤ ΥM := by
   have hκ : 0 < kappaComb := by unfold kappaComb; positivity
   refine ⟨Real.exp (2 * |airyZero 1| / kappaComb), Real.exp_pos _, fun P hν => ?_⟩
-  obtain ⟨c1m, hc1m, hm⟩ := mid_point P hν
+  obtain ⟨c1m, hc1m, hm⟩ := mid_pointOf D P hν
   refine ⟨c1m, hc1m, fun c hc k hk2 hkN => ?_⟩
   have hc0 : 0 < c := by linarith
   obtain ⟨hxi, -, -, -, -, hτ⟩ := hm c hc k hk2 hkN
@@ -54,21 +55,41 @@ theorem upsilon_bounds : ∃ ΥM : ℝ, 0 < ΥM ∧ ∀ P : CutoffParams, P.ν0 
   refine ⟨mul_pos hf0 (Real.exp_pos _), ?_⟩
   have hE := UpperDesign.tip_exponent_eq hc0 hxi
   have heps := epsTip_nonneg hxi hc0
-  have hτ0 : 0 < langerTau (chiTilde P c k) := by
+  have hτ0 : 0 < langerTau (chiTildeOf D P c k) := by
     have : 0 < lam c * airySite k := by positivity
     linarith
-  have hbound : |airyZero 1| * lam c / (kappaComb * langerTau (chiTilde P c k)) ≤ 2 * |airyZero 1| / kappaComb := by
+  have hbound : |airyZero 1| * lam c / (kappaComb * langerTau (chiTildeOf D P c k)) ≤ 2 * |airyZero 1| / kappaComb := by
     rw [div_le_div_iff₀ (by positivity) hκ]
-    have h1 : lam c / 2 ≤ langerTau (chiTilde P c k) := by nlinarith only [hτ, hs34, hlam0]
-    have h2 : kappaComb * (lam c / 2) ≤ kappaComb * langerTau (chiTilde P c k) :=
+    have h1 : lam c / 2 ≤ langerTau (chiTildeOf D P c k) := by nlinarith only [hτ, hs34, hlam0]
+    have h2 : kappaComb * (lam c / 2) ≤ kappaComb * langerTau (chiTildeOf D P c k) :=
       mul_le_mul_of_nonneg_left h1 hκ.le
     nlinarith only [h2, ha1, hκ]
-  have hexp : |airyZero 1| * lam c / kappaComb * deriv (fun y => langerK (chiTilde P c k) y) xiStar ≤
+  have hexp : |airyZero 1| * lam c / kappaComb * deriv (fun y => langerK (chiTildeOf D P c k) y) xiStar ≤
       2 * |airyZero 1| / kappaComb := by linarith only [hE, heps, hbound]
   calc (1 - |airyZero 1| / |airyZero k|) * Real.exp (|airyZero 1| * lam c / kappaComb *
-        deriv (fun y => langerK (chiTilde P c k) y) xiStar)
+        deriv (fun y => langerK (chiTildeOf D P c k) y) xiStar)
       ≤ 1 * Real.exp (2 * |airyZero 1| / kappaComb) :=
         mul_le_mul hf1 (Real.exp_le_exp.mpr hexp) (Real.exp_pos _).le (by norm_num)
     _ = _ := one_mul _
+
+/-- Bounds on `Υ_k` in the middle band, Virasoro instance of `upsilon_boundsOf`. -/
+theorem upsilon_bounds : ∃ ΥM : ℝ, 0 < ΥM ∧ ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 → ∃ c1 : ℝ, 1 ≤ c1 ∧
+    ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ, 2 ≤ k → k ≤ Nsplit P c →
+      0 < Upsilon c (chiTilde P c k) k ∧ Upsilon c (chiTilde P c k) k ≤ ΥM := by
+  obtain ⟨ΥM, hΥM, h⟩ := upsilon_boundsOf virasoroOuterTipDatum
+  refine ⟨ΥM, hΥM, fun P hν => ?_⟩
+  obtain ⟨c1, hc1, hP⟩ := h P hν
+  refine ⟨c1, hc1, fun c hc k hk2 hkN => ?_⟩
+  have hc0 : 0 < c := by linarith
+  have hk1 : (1 / 2 : ℝ) ≤ (k : ℝ) := by
+    have : (2 : ℝ) ≤ k := by exact_mod_cast hk2
+    linarith
+  have ev := chiTildeOf_virasoro P c (k : ℝ) (chiSh_spec_half P hc0 hk1).1.le
+  rw [← ev]
+  exact hP c hc k hk2 hkN
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.upsilon_boundsOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms upsilon_boundsOf
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE1

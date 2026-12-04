@@ -22,6 +22,26 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 open OuterStrip UpperDesign FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Upper.Comb
 open FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.Special
 
+lemma coshm1Of_mid_eq (D : UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ)
+    (h1 : ¬ k ≤ P.n0) (h2 : k ≤ Nsplit P.toCutoffParams c) :
+    coshm1Of D P c k = Upsilon c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) k *
+      (Rdel (delta P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) *
+          (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
+            (aOfX (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
+        qSubOf D P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) +
+        P.CI * Rdel (delta P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) *
+          (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
+            (aOfX (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) * |airyZero k|))) *
+          ((k : ℝ) ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
+            lam c * (k : ℝ) ^ (-(1 / 3) : ℝ) + c ^ (-1 : ℝ) * Real.log c) +
+        P.CI * (c ^ (-(2 / 3) : ℝ) *
+            tauReg P.toCutoffParams c (aOfX (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))) *
+            (k : ℝ) ^ (-(2 / 3) : ℝ) +
+          c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) + c ^ (-(5 / 3) : ℝ) * (k : ℝ) ^ (2 / 3 : ℝ) +
+          c ^ (-2 : ℝ) * (k : ℝ))) := by
+  unfold coshm1Of
+  simp only [h1, h2, ↓reduceIte]
+
 lemma coshm1_mid_eq (P : UpperParams) (c : ℝ) (k : ℕ) (h1 : ¬ k ≤ P.n0) (h2 : k ≤ Nsplit P.toCutoffParams c) :
     coshm1 P c k = Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
       (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
@@ -39,7 +59,7 @@ lemma coshm1_mid_eq (P : UpperParams) (c : ℝ) (k : ℕ) (h1 : ¬ k ≤ P.n0) (
           c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) + c ^ (-(5 / 3) : ℝ) * (k : ℝ) ^ (2 / 3 : ℝ) +
           c ^ (-2 : ℝ) * (k : ℝ))) := by
   unfold coshm1
-  rw [if_neg h1, if_pos h2]
+  simp only [h1, h2, ↓reduceIte]
 
 lemma small_zc (M : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ c0 : ℝ, 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → M * c ^ (-(1 / 3) : ℝ) ≤ ε := by
   obtain ⟨c0, hc0, h⟩ := exists_rpow_neg_le (p := 1 / 3) (ε := ε / (|M| + 1)) (by norm_num) (by positivity)
@@ -51,10 +71,11 @@ lemma small_zc (M : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ c0 : ℝ, 1 ≤ c0 ∧ 
   nlinarith only [h1, h3, h2, abs_nonneg M]
 
 
-/-- **The middle-band heights** (`E1`, twelfth and thirteenth conjuncts for `n_0 < k ≤ N_split`).  Class: proved. -/
-theorem e1MiddleBand : E1MiddleBand := by
-  obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, hfacts⟩ := mid_facts
-  obtain ⟨ΥM, hΥM, hups⟩ := upsilon_bounds
+/-- **The middle-band heights** (`E1Of D`, twelfth and thirteenth conjuncts for `n_0 < k ≤ N_split`)
+over `D : UpperDatum`.  Class: proved. -/
+theorem e1MiddleBandOf (D : UpperDatum) : E1MiddleBandOf D := by
+  obtain ⟨Q, B3, B4, rW, hQ, hB3, hB4, hrW, hrW1, Cσ, hCσ, hfacts⟩ := mid_factsOf D
+  obtain ⟨ΥM, hΥM, hups⟩ := upsilon_boundsOf D.toOuterTipDatum
   obtain ⟨cs, Cs', hcs, hCs', hsite⟩ := airySite_two_sided
   have hkt := kTip_pos
   have hpi := Real.pi_pos
@@ -90,7 +111,7 @@ theorem e1MiddleBand : E1MiddleBand := by
   have hCI := P.one_le_CI
   obtain ⟨c1a, hc1a, hf⟩ := hfacts P.toCutoffParams hν hsm
   obtain ⟨c1u, hc1u, hup⟩ := hups P.toCutoffParams hν
-  obtain ⟨c1m, hc1m, hm⟩ := mid_point P.toCutoffParams hν
+  obtain ⟨c1m, hc1m, hm⟩ := mid_pointOf D.toOuterTipDatum P.toCutoffParams hν
   -- thresholds
   set M1 : ℝ := 3 * B4 * P.Kδ + 1 + kTip ^ (-(2 / 3) : ℝ) + 3 with hM1
   have hM10 : 0 < M1 := by positivity
@@ -111,8 +132,8 @@ theorem e1MiddleBand : E1MiddleBand := by
   obtain ⟨⟨hxi, hxW⟩, ⟨hτ0, hτu⟩, hq, hAlo, hAhi⟩ := hf c hca k hk2 hkN
   obtain ⟨hΥ0, hΥM'⟩ := hup c hcu k hk2 hkN
   obtain ⟨-, htau, hx2, hx3, hlams, -⟩ := hm c hcm k hk2 hkN
-  have hr1 : chiTilde P.toCutoffParams c k - xiStar ≤ 1 := by linarith only [hxW, hrW1]
-  set x := chiTilde P.toCutoffParams c k with hxdef
+  have hr1 : chiTildeOf D.toOuterTipDatum P.toCutoffParams c k - xiStar ≤ 1 := by linarith only [hxW, hrW1]
+  set x := chiTildeOf D.toOuterTipDatum P.toCutoffParams c k with hxdef
   have hδ0 := delta_pos P.toCutoffParams hc1'
   have hδ4 := delta_le_quarter P.toCutoffParams hc8
   obtain ⟨hR0, -, hR7⟩ := Rdel_facts hxi hδ0 hδ4
@@ -172,7 +193,7 @@ theorem e1MiddleBand : E1MiddleBand := by
     linarith only [h1, h2]
   have hqT : Q * (zc * zk) ^ 2 * Real.exp (-A) ≤ Θ :=
     qTheta hQ.le (by positivity) hQg hAlo hlogL hA0
-  have hq' : |qSub P.toCutoffParams c x| ≤ R * Θ := by
+  have hq' : |qSubOf D P.toCutoffParams c x| ≤ R * Θ := by
     refine hq.trans ?_
     calc Q * (zc * zk) ^ 2 * Real.exp (-A) * R ≤ Θ * R := mul_le_mul_of_nonneg_right hqT hR0.le
       _ = R * Θ := by ring
@@ -243,7 +264,7 @@ theorem e1MiddleBand : E1MiddleBand := by
     rw [hZeq]
     linarith only [h3, h4, h6]
   -- assemble
-  have hcosh := coshm1_mid_eq P c k (by omega) hkN
+  have hcosh := coshm1Of_mid_eq D P c k (by omega) hkN
   rw [← hxdef] at hcosh
   rw [← hRdef, ← hA, ← hΘ] at hcosh
   have hS1nn : 0 ≤ (k : ℝ) ^ (-2 : ℝ) + c ^ (-(1 / 3) : ℝ) * (k : ℝ) ^ (-(2 / 3) : ℝ) +
@@ -271,7 +292,7 @@ theorem e1MiddleBand : E1MiddleBand := by
     have h1 : x - xiStar ≤ 4 * ustar := by linarith only [hx2, hlams, hu]
     have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 7 * Cy)
     nlinarith only [hRx, h2, hZu]
-  have hr_le1 : coshm1 P c k ≤ 1 := by
+  have hr_le1 : coshm1Of D P c k ≤ 1 := by
     have h1 := hle.trans (mul_le_mul_of_nonneg_left hRb hΥM.le)
     have h2 : ΥM * ((84 * Cy + 1) * ustar) ≤ 1 := by
       have : ustar * (ΥM * (84 * Cy + 1)) ≤ 1 := by
@@ -279,7 +300,7 @@ theorem e1MiddleBand : E1MiddleBand := by
       nlinarith only [this]
     linarith only [h1, h2]
   refine ⟨hpos, ?_, ?_⟩
-  · unfold eta
+  · unfold etaOf
     apply eta_lt_quarter hpos
     have h1 := one_add_sqrt_two_lt_cosh
     have h2 : (1 : ℝ) ≤ √2 := by rw [Real.one_le_sqrt]; norm_num
@@ -287,7 +308,7 @@ theorem e1MiddleBand : E1MiddleBand := by
   · have h1 := eta_sq_le hpos
     have hZ0 : 0 ≤ lam c * (k : ℝ) ^ (2 / 3 : ℝ) := by positivity
     have h2 := hle.trans (mul_le_mul_of_nonneg_left hRa hΥM.le)
-    have h3 : eta P c k ^ 2 ≤ coshm1 P c k := by
+    have h3 : etaOf D P c k ^ 2 ≤ coshm1Of D P c k := by
       refine h1.trans ?_
       have h0 := hpos.le
       have h9 : 9 ≤ π ^ 2 := by nlinarith only [Real.pi_gt_three]
@@ -296,6 +317,32 @@ theorem e1MiddleBand : E1MiddleBand := by
         (1 + ΥM * (42 * Cy * Cs' + 1)) * lam c * (k : ℝ) ^ (2 / 3 : ℝ) := by
       nlinarith only [hZ0]
     linarith only [h3, h2, h4]
+
+/-- **The middle-band heights** (`E1`, twelfth and thirteenth conjuncts for `n_0 < k ≤ N_split`),
+Virasoro instance of `e1MiddleBandOf`.  Class: proved. -/
+theorem e1MiddleBand : E1MiddleBand := by
+  obtain ⟨νM, hνM, KminM, CIlinM, n0minM, hM⟩ := e1MiddleBandOf virasoroUpperDatum
+  have hkt := kTip_pos
+  refine ⟨min νM (kTip / 10), lt_min hνM (by positivity), KminM, CIlinM, n0minM, fun P0 hν0 hK0 => ?_⟩
+  obtain ⟨C, hC, hMP⟩ := hM P0 (hν0.trans (min_le_left _ _)) hK0
+  obtain ⟨c1m, hc1m, hm⟩ := mid_point P0 (hν0.trans (min_le_right _ _))
+  refine ⟨C, hC, fun P hPP hCI hn0 => ?_⟩
+  subst hPP
+  obtain ⟨c1, hc1⟩ := hMP P rfl hCI hn0
+  refine ⟨max c1 (max c1m 1), fun c hc k hk hkN => ?_⟩
+  have hcpos : 0 < c := by have := ((le_max_right c1m 1).trans (le_max_right c1 _)).trans hc; linarith
+  have hk2 : 2 ≤ k := by have := P.two_le_n0; omega
+  have hk1 : (1 / 2 : ℝ) ≤ (k : ℝ) := by
+    have : (2 : ℝ) ≤ k := by exact_mod_cast hk2
+    linarith
+  have hsh := (chiSh_spec_half P.toCutoffParams hcpos hk1).1.le
+  have hct := (hm c (((le_max_left c1m 1).trans (le_max_right c1 _)).trans hc) k hk2 hkN).1.le
+  rw [← coshm1Of_virasoro_mid P c hsh hct, ← etaOf_virasoro_mid P c hsh hct]
+  exact hc1 c ((le_max_left _ _).trans hc) k hk hkN
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.e1MiddleBandOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e1MiddleBandOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.e1MiddleBand' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -13,12 +13,21 @@ heights (`e1MiddleBand`).  Class: proved.
 @[expose] public section
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE1
-open UpperDesign
+open OuterStrip UpperDesign
 
-/-- **`E1`** (`UpperDesign`/`UpperEstimates`): the near-tip estimates of the design, proved without hypotheses.
-The orders `1, 2, 3` of the taper clause are `taper_deriv`; the heights `n_0 < k ≤ N_split` are `e1MiddleBand`; everything
-else is assembled in `e1_of_hyps`.  Class: proved. -/
-theorem e1 : E1 := e1_of_hyps taper_deriv e1MiddleBand
+/-- **`E1` over any `D : UpperDatum`** (`cts:design`, `ctu:tip-window`): the near-tip estimates of the
+design, proved unconditionally from `taper_derivOf D.toOuterTipDatum` and `e1MiddleBandOf D`.
+Class: proved. -/
+theorem e1Of (D : UpperDatum) : E1Of D :=
+  e1_of_hypsOf D (taper_derivOf D.toOuterTipDatum) (e1MiddleBandOf D)
+
+/-- **`E1`** (`UpperDesign`/`UpperEstimates`): the near-tip estimates of the Virasoro design, re-derived
+unconditionally from `e1Of virasoroUpperDatum`.  Class: proved. -/
+theorem e1 : E1 := e1_of_virasoro (e1Of virasoroUpperDatum)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.e1Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms e1Of
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE1.e1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
