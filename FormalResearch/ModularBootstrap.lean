@@ -381,6 +381,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartPsi
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tred
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Lobe
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Pot
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperFexactOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Fexact
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Pair
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7WredA
@@ -717,6 +718,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperIbpVdc
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauChain
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauChart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauReg
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauRegOf
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauRegGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Skeleton
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowQuad
@@ -861,6 +864,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10TipWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Chart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Kernel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Envelope
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Of
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Geo
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Inverse
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Final

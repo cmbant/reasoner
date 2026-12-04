@@ -3,6 +3,8 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperTauWindow
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperXsplitNear
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimatesA5
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Mc
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3Shell
 
 /-!
 # `ETauReg` from `E1` (A5; `cts:regI-vdC`, C14 (d))
@@ -11,6 +13,10 @@ The deterministic window estimates are `tau_window` (`UpperTauWindow`): `δ/C �
 `|f'|, |f''| ≤ C c^{1/3} δ = C K_δ c^{-2/3} log c` on `|x - ξ_*| < r_1`.  Here the `UniformEst` shell is assembled: the window
 `[ξ_* - r_*, x_split]` lies in `|x - ξ_*| < r_1` once `x_split < ξ_* + r_1/2`, which is `xsplit_lt_of_E1` (the two `E1` clauses at
 `χ^sh_N`, `χ̃_N`) for `ν_0 ≤ (r_1/2)²/24` and `c` large.  So `ETauReg` is proved **from `E1`** (no other hypothesis).
+
+The proof is `etauRegFor_of_split`, which takes the two `E1` clauses at `χ^sh_N`, `χ̃_N` for an arbitrary split-point function (this module is
+below `UpperDatum`, so it cannot mention a datum); `etauReg_of_E1` is its Virasoro instance and `UpperTauRegOf.etauRegOf_of_E1Of` the
+instance over `D : UpperDatum`.
 -/
 
 @[expose] public section
@@ -48,11 +54,37 @@ lemma within_bounds {f : ℝ → ℝ} {I : Set ℝ} {a b : ℝ} (hI : I = Icc a 
     · rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDerivWithin_succ, derivWithin_zero_of_not_accPt hnacc]
       simpa using hB
 
-/-- **`ETauReg` from `E1`.**  Class: proved (input: `E1`, through `xsplit_lt_of_E1`; the chart is `upperTip_chart`/`aOfX_c2`, the branch height
-`sigmaDelta_eq_sigmaHol`, `sigmaHol_complex_bound`, `sigmaDelta_two_sided`). -/
-theorem etauReg_of_E1 (h1 : E1) : ETauReg := by
+/-- **`ETauReg` for a split-point function `xs`**: the statement of `ETauReg` with `xsplit` replaced by `xs`. -/
+def ETauRegFor (xs : CutoffParams → ℝ → ℝ) : Prop := UniformEst fun rs C P c _d =>
+  let P0 := P.toCutoffParams
+  let δ := delta P0 c
+  let I : Set ℝ := Icc (xiStar - rs) (xs P0 c)
+  let f : ℝ → ℝ := fun x => tauReg P0 c (aOfX x)
+  (∀ x ∈ I, δ / C ≤ sigmaDelta δ (aOfX x) ∧ sigmaDelta δ (aOfX x) ≤ C * δ) ∧
+  ContDiffOn ℝ 2 f I ∧
+  ∀ x ∈ I, |derivWithin f I x| ≤ C * c ^ (-(2 / 3) : ℝ) * Real.log c ∧
+    |iteratedDerivWithin 2 f I x| ≤ C * c ^ (-(2 / 3) : ℝ) * Real.log c
+
+/-- `ETauReg` is `ETauRegFor xsplit`. -/
+theorem etauReg_iff_for : ETauReg ↔ ETauRegFor xsplit := Iff.rfl
+
+/-- The two `E1` clauses that place the split point: `M_c(χ^sh_N) = N - 1/4` and the taper bound `|χ̃_N - χ^sh_N| ≤ C λ (N^{-4/3} + c^{-2/3} N^{-2/3})`
+(for `N ≥ 1`), for a split-point function `xs`, over `D : OuterStripDatum`. -/
+def E1SplitS (D : OuterStripDatum) (xs : CutoffParams → ℝ → ℝ) (C : ℝ) (P : UpperParams) (c : ℝ) : Prop :=
+  let P0 := P.toCutoffParams
+  let N := Nsplit P0 c
+  1 ≤ (N : ℝ) →
+    UpperE1.McOf D P0 c (UpperE1.chiShOf D P0 c (N : ℝ)) = (N : ℝ) - 1 / 4 ∧
+    |xs P0 c - UpperE1.chiShOf D P0 c (N : ℝ)| ≤
+      C * lam c * ((N : ℝ) ^ (-(4 / 3) : ℝ) + c ^ (-(2 / 3) : ℝ) * (N : ℝ) ^ (-(2 / 3) : ℝ))
+
+/-- **`ETauRegFor xs` from the two `E1` split clauses.**  Class: proved (input: `UniformEst (E1SplitS D xs)`, through
+`xsplit_lt_of_E1Of`; the chart is `upperTip_chart`/`aOfX_c2`, the branch height `sigmaDelta_eq_sigmaHol`, `sigmaHol_complex_bound`,
+`sigmaDelta_two_sided`). -/
+theorem etauRegFor_of_split (S : OuterStripDatum) (xs : CutoffParams → ℝ → ℝ)
+    (h1 : UniformEst fun _ C P c _d => E1SplitS S xs C P c) : ETauRegFor xs := by
   obtain ⟨r₁, δ₀, Cw, hr₁, hδ₀, hCw, hwin⟩ := tau_window
-  obtain ⟨C₀x, hC₀x, hxs⟩ := xsplit_lt_of_E1
+  obtain ⟨C₀x, hC₀x, hxs⟩ := xsplit_lt_of_E1Of S
   obtain ⟨r01, hr01, h1'⟩ := h1
   set rx : ℝ := r₁ / 2 with hrx
   have hrxpos : 0 < rx := half_pos hr₁
@@ -83,7 +115,7 @@ theorem etauReg_of_E1 (h1 : E1) : ETauReg := by
     ((le_max_right _ _).trans (le_max_right _ _)))).trans hc
   have hcx : 12 * C₀x / (π * rx ^ 2) + 1 ≤ c := ((le_max_right _ _).trans ((le_max_right _ _).trans
     ((le_max_right _ _).trans (le_max_right _ _)))).trans hc
-  obtain ⟨hA, -, -, -, hE, -, -, -, -, -, -, -⟩ := hc₁ c hcc₁ d hd
+  have hsplit := hc₁ c hcc₁ d hd
   have hδlt : delta P.toCutoffParams c < δ₀ := hc₃ c hcc₃
   have hlam1 := hc₅ c hcc₅
   set P0 : CutoffParams := P.toCutoffParams with hP0def
@@ -103,11 +135,12 @@ theorem etauReg_of_E1 (h1 : E1) : ETauReg := by
       linarith
     linarith
   have hN1' : (1 : ℝ) ≤ (Nsplit P0 c : ℝ) := by exact_mod_cast hN1
-  have hxs' : xsplit P0 c < xiStar + rx := by
-    refine hxs P0 c rx C1 hrxpos (by linarith) hν hc1.le hN1 ?_ ?_ (hA _ hN1').1 (hE _ hN1' (by linarith)).1
+  have hxs' : xs P0 c < xiStar + rx := by
+    obtain ⟨hMc, hbd⟩ := hsplit hN1'
+    refine hxs P0 c rx C1 (xs P0 c) (UpperE1.chiShOf S P0 c (Nsplit P0 c : ℝ)) hrxpos (by linarith) hν hc1.le hN1 ?_ ?_ hMc hbd
     · have := hlam1; linarith
     · linarith
-  have hxwin : ∀ x ∈ Icc (xiStar - rs) (xsplit P0 c), |x - xiStar| < r₁ := by
+  have hxwin : ∀ x ∈ Icc (xiStar - rs) (xs P0 c), |x - xiStar| < r₁ := by
     intro x hx
     rw [abs_lt]
     constructor <;> linarith [hx.1, hx.2]
@@ -124,7 +157,7 @@ theorem etauReg_of_E1 (h1 : E1) : ETauReg := by
     have : 0 < c ^ (-(2 / 3) : ℝ) := Real.rpow_pos_of_pos (by linarith) _
     positivity
   have hCw1 : Cw ≤ Cw * (1 + P0.Kδ) := by nlinarith only [hCw, hKδ]
-  have hder : ∀ x ∈ Icc (xiStar - rs) (xsplit P0 c), ContDiffAt ℝ 2 (fun y => tauReg P0 c (aOfX y)) x ∧
+  have hder : ∀ x ∈ Icc (xiStar - rs) (xs P0 c), ContDiffAt ℝ 2 (fun y => tauReg P0 c (aOfX y)) x ∧
       |deriv (fun y => tauReg P0 c (aOfX y)) x| ≤ Cw * (1 + P0.Kδ) * c ^ (-(2 / 3) : ℝ) * Real.log c ∧
       |deriv (deriv (fun y => tauReg P0 c (aOfX y))) x| ≤ Cw * (1 + P0.Kδ) * c ^ (-(2 / 3) : ℝ) * Real.log c := by
     intro x hx
@@ -145,6 +178,25 @@ theorem etauReg_of_E1 (h1 : E1) : ETauReg := by
     exact div_le_div_of_nonneg_left hδpos.le (by linarith) hCw1
   · obtain ⟨hc2, hd1, hd2⟩ := hder x hx
     exact within_bounds rfl hx hc2 hB0 hd1 hd2
+
+
+/-- **`E1` gives the split clauses** for the Virasoro `xsplit`. -/
+theorem e1split_of_E1 (h : E1) :
+    UniformEst fun _ C P c _d => E1SplitS virasoroOuterStripDatum xsplit C P c :=
+  UniformEst.imp h ⟨0, fun _ C P c d _ hS => by
+    obtain ⟨hA, -, -, -, hE, -, -, -, -, -, -, -⟩ := hS
+    intro hN
+    exact ⟨(hA _ hN).1, (hE _ hN (by
+      have : (Nsplit P.toCutoffParams c : ℝ) ≤ 2 * (Nsplit P.toCutoffParams c : ℝ) := by linarith
+      exact this)).1⟩⟩
+
+/-- **`ETauReg` from `E1`** (Virasoro instance of `etauRegFor_of_split`).  Class: proved (input: `E1`). -/
+theorem etauReg_of_E1 (h1 : E1) : ETauReg :=
+  etauRegFor_of_split virasoroOuterStripDatum xsplit (e1split_of_E1 h1)
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.etauRegFor_of_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms etauRegFor_of_split
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.etauReg_of_E1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
