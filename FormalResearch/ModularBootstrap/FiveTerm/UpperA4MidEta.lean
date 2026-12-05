@@ -47,14 +47,6 @@ theorem eta_absOf (D : OuterTipDatum) (P0 : CutoffParams) : ∃ CΨ : ℝ, 0 < C
   rw [this]
   nlinarith only [h1, hl]
 
-/-- **The phase-shift bound** (Virasoro instance of `eta_absOf`, with `σ̂^{(D)} = σ̂` for `x ≥ ξ_*`). -/
-theorem eta_abs (P0 : CutoffParams) : ∃ CΨ : ℝ, 0 < CΨ ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x →
-    |sigmaHat P0 c x - langerTau x / lam c| ≤ CΨ / (c * lam c) := by
-  obtain ⟨CΨ, hCΨ, c1, hc1, h⟩ := eta_absOf virasoroOuterTipDatum P0
-  refine ⟨CΨ, hCΨ, c1, hc1, fun c hc x hx => ?_⟩
-  have hσ := h c hc x hx
-  rwa [UpperE1.sigmaHatOf_virasoro P0 c hx.le] at hσ
-
 lemma inv_sqrt_le {σ P : ℝ} (hP : 0 < P) (hσ : P ≤ kappaComb * σ) :
     (1 + |σ|) ^ (-(1 / 2) : ℝ) ≤ kappaComb ^ (1 / 2 : ℝ) * P ^ (-(1 / 2) : ℝ) := by
   have hκ := kappaComb_pos
@@ -71,9 +63,5 @@ lemma inv_sqrt_le {σ P : ℝ} (hP : 0 < P) (hσ : P ≤ kappaComb * σ) :
   refine h4.trans (le_of_eq ?_)
   rw [Real.div_rpow hP.le hκ.le, Real.rpow_neg hκ.le, Real.rpow_neg hP.le]
   field_simp
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta.eta_abs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms eta_abs
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta

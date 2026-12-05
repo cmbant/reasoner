@@ -23,29 +23,6 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk
 
 open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped
 
-theorem near_Bk {Ups rn qn R Rt Cb Rmin cl : ℝ} (hU0 : 0 < Ups) (hU2 : Ups ≤ 2) (hrn0 : 0 ≤ rn) (hrn : rn ≤ R)
-    (hRmin : 0 < Rmin) (hR : Rmin ≤ R) (hCb : 12 / Rmin ≤ Cb) (hcl : 0 ≤ cl)
-    (hmid : Ups * (rn - qn) - Rt ≤ 6 * cl) :
-    Ups * (rn * (1 + Cb * (cl / 4)) - qn) ≤ Rt + Cb * R * cl := by
-  have h12 : 12 ≤ Cb * Rmin := by
-    rw [div_le_iff₀ hRmin] at hCb; linarith only [hCb]
-  have hCb0 : 0 ≤ Cb := by
-    by_contra h; push Not at h
-    have : 12 / Rmin > 0 := by positivity
-    linarith
-  have h1 : Ups * (rn * (1 + Cb * (cl / 4)) - qn) = Ups * (rn - qn) + Ups * (Cb * rn * (cl / 4)) := by ring
-  have h2 : Ups * (Cb * rn * (cl / 4)) ≤ 2 * (Cb * R * (cl / 4)) := by
-    have : Cb * rn * (cl / 4) ≤ Cb * R * (cl / 4) := by
-      have := mul_le_mul_of_nonneg_left hrn hCb0
-      nlinarith only [this, hcl]
-    have h3 := mul_le_mul hU2 this (by positivity) (by norm_num)
-    exact h3
-  have h4 : 6 * cl ≤ Cb * R * cl / 2 := by
-    have : 12 ≤ Cb * R := le_trans h12 (mul_le_mul_of_nonneg_left hR hCb0)
-    nlinarith only [this, hcl]
-  nlinarith only [h1, h2, h4, hmid, hcl]
-
-
 theorem ups_le_two : ∃ r : ℝ, 0 < r ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, x ∈ Icc xiStar (xiStar + r) →
     ∀ k : ℕ, 2 ≤ k → 0 < Upsilon c x k ∧ Upsilon c x k ≤ 2 := by
   obtain ⟨r, hr, C, hC, hL⟩ := UpperA4DerivK.derivK_lip
@@ -153,10 +130,6 @@ theorem theta_bound : ∃ r Kθ : ℝ, 0 < r ∧ 0 ≤ Kθ ∧ ∃ c1 : ℝ, 1 �
   have h3 := UpperA4MidArith.theta_close ht2
   refine h3.trans ?_
   nlinarith only [ht1, hlam1, mul_nonneg (show 0 ≤ |airyZero 1| / kappaComb * C by positivity) (abs_nonneg (x - y)), hlam0]
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk.near_Bk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms near_Bk
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk.ups_le_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

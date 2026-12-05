@@ -46,17 +46,6 @@ theorem mid_node_gen (W : ℝ → ℝ) (hW : Continuous W) (d E0 Ea q K : ℝ) {
   exact le_of_tendsto_of_tendsto (hF.tendsto.mono_left nhdsWithin_le_nhds)
     (hW.continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hev'
 
-/-- The node by continuity over `P` (`Wtip`): the Virasoro instance of `mid_node_gen`. -/
-theorem mid_node (P : UpperParams) (c d E0 Ea q K : ℝ) {z : ℝ} (hz1 : |airyZero 1| < z) {g : ℝ} (hg : 0 < g)
-    (hev : ∀ w : ℝ, z < w → w < z + g →
-      (1 - (E0 + Ea * (abs (w - z) * q))) *
-          (airyAi (-w) ^ 2 * ((w - |airyZero 1| - d) / (w - |airyZero 1|) ^ 2) + 1 / 2 * AbaseWtip d w * K) ≤
-        (Wtip P c d ((-w : ℝ) : ℂ)).re) :
-    (1 - (E0 + Ea * (abs (z - z) * q))) *
-        (airyAi (-z) ^ 2 * ((z - |airyZero 1| - d) / (z - |airyZero 1|) ^ 2) + 1 / 2 * AbaseWtip d z * K) ≤
-      (Wtip P c d ((-z : ℝ) : ℂ)).re :=
-  mid_node_gen (fun v => (Wtip P c d ((-v : ℝ) : ℂ)).re) (wtip_re_continuous P c d) d E0 Ea q K hz1 hg hev
-
 /-- The node by continuity over `D : UpperDatum` (`WtipOf D`): the datum form of `mid_node`. -/
 theorem mid_nodeOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c d E0 Ea q K : ℝ) {z : ℝ} (hz1 : |airyZero 1| < z)
     {g : ℝ} (hg : 0 < g)
@@ -68,10 +57,6 @@ theorem mid_nodeOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c d E0 Ea q K 
         (airyAi (-z) ^ 2 * ((z - |airyZero 1| - d) / (z - |airyZero 1|) ^ 2) + 1 / 2 * AbaseWtip d z * K) ≤
       (UpperE8.WtipOf D P c d ((-z : ℝ) : ℂ)).re :=
   mid_node_gen (fun v => (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re) (wtip_re_continuousOf D P c d) d E0 Ea q K hz1 hg hev
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNode.mid_node' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms mid_node
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNode.mid_nodeOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -228,36 +228,6 @@ theorem mid0Of (D : UpperDatum) :
 
 
 set_option maxHeartbeats 1600000 in
-/-- **The buffer-free mid height** (Virasoro instance of `mid0Of`): `mid0_le_II` keeps its statement. -/
-theorem mid0_le_II :
-    ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
-      ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,
-        Nsplit P.toCutoffParams c < 2 * k → k ≤ Nsplit P.toCutoffParams c →
-        Upsilon c (chiTilde P.toCutoffParams c (k : ℝ)) k *
-            (Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) *
-                (1 - Real.exp (-(2 ^ (2 / 3 : ℝ) * tauReg P.toCutoffParams c
-                  (aOfX (chiTilde P.toCutoffParams c (k : ℝ))) * |airyZero k|))) -
-              qSub P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))) -
-          Rdel (delta P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) /
-            (1 + epsTip c (chiTilde P.toCutoffParams c (k : ℝ))) ≤ 6 * (c ^ (-1 : ℝ) * Real.log c) := by
-  obtain ⟨νs, hνs, Km, h⟩ := mid0Of virasoroUpperDatum
-  refine ⟨νs, hνs, Km, fun P hν hK => ?_⟩
-  obtain ⟨C, c1, hC, hc1, hc⟩ := h P hν hK
-  refine ⟨C, c1, hC, hc1, fun c hcc k h2k hkN => ?_⟩
-  obtain ⟨hxi, hin⟩ := hc c hcc k h2k hkN
-  have hc0 : 0 < c := by linarith
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
-  have hsh : xiStar ≤ chiSh P.toCutoffParams c (k : ℝ) :=
-    (chiSh_spec_half P.toCutoffParams hc0 (by linarith)).1.le
-  have hct := chiTildeOf_virasoro P.toCutoffParams c (k : ℝ) hsh
-  rw [virasoroUpperDatum_toOuterTipDatum, hct] at hxi hin
-  rw [qSubOf_virasoro P.toCutoffParams c hxi.le] at hin
-  exact hin
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.mid0_le_II' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms mid0_le_II
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE6.mid0Of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms mid0Of

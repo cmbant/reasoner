@@ -278,41 +278,6 @@ theorem e8cellMidOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellMidOf D) 
     linarith only [this, hW0]
 
 set_option maxHeartbeats 4000000 in
-/-- **`e8cellMid`** (the Virasoro instance): `e8cellMidOf virasoroUpperDatum`, with `WtipOf` and `coshm1Of` equal to `Wtip`
-and `coshm1` on the large-`c` range (`wtipOf_virasoro_eventually`). -/
-theorem e8cellMid : UniformEstBuf E8cellMid := by
-  obtain ⟨r0, hr0, hS⟩ := e8cellMidOf OuterStrip.virasoroUpperDatum
-  have hkt := kTip_pos
-  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
-  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
-  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
-  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
-  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
-  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
-  obtain ⟨cv, -, hvir⟩ := UpperE8.wtipOf_virasoro_eventually P0 hν
-  refine ⟨C, hC, fun P hPP hRok => ?_⟩
-  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
-  refine ⟨C', hC', fun Dr hDr => ?_⟩
-  obtain ⟨c0', hc0'⟩ := hD Dr hDr
-  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
-  have hv := hvir c ((le_max_right _ _).trans hc)
-  have hW := hv.2.2.1 P hPP d
-  have hco := hv.2.2.2.2.1 P hPP
-  have h := hc0' c ((le_max_left _ _).trans hc) d hd
-  unfold E8cellMidOf at h
-  unfold E8cellMid
-  intro n hn hnN v hv' hpref hcosh
-  have hN : Nsplit P0 c = Nsplit P.toCutoffParams c := by rw [hPP]
-  have hk := (hco n (by omega) (by omega)).1
-  have h' := h n hn hnN v hv' hpref (by rw [hk]; exact hcosh)
-  rw [hk, hW] at h'
-  exact h'
-
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShell.e8cellMid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms e8cellMid
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShell.e8cellMidOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms e8cellMidOf

@@ -60,26 +60,6 @@ theorem mid_geoOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.�
 
 
 
-theorem mid_geo (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4 * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ r) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∃ k K : ℝ, 0 < k ∧ 0 < K ∧ ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, 2 ≤ n → n ≤ Nsplit P0 c →
-      xiStar < chiTilde P0 c (n : ℝ) ∧ chiTilde P0 c (n : ℝ) ≤ xiStar + r ∧
-      kappaComb * sigmaHat P0 c (chiTilde P0 c (n : ℝ)) = |airyZero n| ∧
-      k * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ≤ chiTilde P0 c (n : ℝ) - xiStar ∧
-      chiTilde P0 c (n : ℝ) - xiStar ≤ K * (lam c * (n : ℝ) ^ (2 / 3 : ℝ)) ∧
-      lam c * (n : ℝ) ^ (2 / 3 : ℝ) ≤ (P0.ν0 / kTip) ^ (2 / 3 : ℝ) := by
-  obtain ⟨c1, hc1, k, K, hk, hK, h⟩ := mid_geoOf OuterStrip.virasoroOuterTipDatum P0 hν hr
-  refine ⟨c1, hc1, k, K, hk, hK, fun c hc n hn hnN => ?_⟩
-  have hc0 : 0 < c := by linarith
-  have hn1 : (1 : ℝ) / 2 ≤ n := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
-  have hct := UpperE1.chiTildeOf_virasoro P0 c (n : ℝ) (UpperE1.chiSh_spec_half P0 hc0 hn1).1.le
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h c hc n hn hnN
-  rw [hct] at h1 h2 h3 h4 h5
-  have hsg := UpperE1.sigmaHatOf_virasoro P0 c h1.le
-  rw [hsg] at h3
-  exact ⟨h1, h2, h3, h4, h5, h6⟩
-
 /-- **The point `x` against the node**: for `n^{2/3} ≥ T`, `δ = |κσ̂(x) - |a_n|| ≤ 1`:
 `|x - χ̃_n| ≤ K₁ δ n^{-2/3}` and `R_δ(x) ≤ R_δ(χ̃_n) e^u`, `R_δ(χ̃_n) ≤ R_δ(x) e^u` with `0 ≤ u ≤ K₂ δ n^{-2/3}`, `u ≤ 1/3`. -/
 theorem x_linOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4 * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ r)
@@ -184,36 +164,5 @@ theorem x_linOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0
       rw [mul_assoc, ← Real.exp_add, hu]; simp
     linarith only [h2, e]
 
-
-/-- **The point `x` against the node**: for `n^{2/3} ≥ T`, `δ = |κσ̂(x) - |a_n|| ≤ 1`:
-`|x - χ̃_n| ≤ K₁ δ n^{-2/3}` and `R_δ(x) ≤ R_δ(χ̃_n) e^u`, `R_δ(χ̃_n) ≤ R_δ(x) e^u` with `0 ≤ u ≤ K₂ δ n^{-2/3}`, `u ≤ 1/3`. -/
-theorem x_lin (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) {r : ℝ} (hr : 4 * (P0.ν0 / kTip) ^ (2 / 3 : ℝ) ≤ r)
-    (hr1 : r ≤ 1) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∃ K1 K2 T : ℝ, 0 ≤ K1 ∧ 0 ≤ K2 ∧ ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ, 2 ≤ n → n ≤ Nsplit P0 c →
-      ∀ x : ℝ, xiStar ≤ x → x ≤ xiStar + r → T ≤ (n : ℝ) ^ (2 / 3 : ℝ) →
-      abs (kappaComb * sigmaHat P0 c x - |airyZero n|) ≤ 1 →
-      |x - chiTilde P0 c (n : ℝ)| ≤ K1 * (abs (kappaComb * sigmaHat P0 c x - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) ∧
-      ∃ u : ℝ, 0 ≤ u ∧ u ≤ 1 / 3 ∧ u ≤ K2 * (abs (kappaComb * sigmaHat P0 c x - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) ∧
-        Rdel (delta P0 c) x ≤ Rdel (delta P0 c) (chiTilde P0 c (n : ℝ)) * Real.exp u ∧
-        Rdel (delta P0 c) (chiTilde P0 c (n : ℝ)) ≤ Rdel (delta P0 c) x * Real.exp u := by
-  obtain ⟨c1, hc1, K1, K2, T, hK1, hK2, h⟩ := x_linOf OuterStrip.virasoroOuterTipDatum P0 hν hr hr1
-  refine ⟨c1, hc1, K1, K2, T, hK1, hK2, fun c hc n hn hnN x hx0 hxr hT hδ1 => ?_⟩
-  have hc0 : 0 < c := by linarith
-  have hn1 : (1 : ℝ) / 2 ≤ n := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
-  have hct := UpperE1.chiTildeOf_virasoro P0 c (n : ℝ) (UpperE1.chiSh_spec_half P0 hc0 hn1).1.le
-  have hsg := UpperE1.sigmaHatOf_virasoro P0 c hx0
-  have key := h c hc n hn hnN x hx0 hxr hT (by rw [hsg]; exact hδ1)
-  rw [hct, hsg] at key
-  exact key
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin.mid_geo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms mid_geo
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin.x_lin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms x_lin
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin

@@ -30,15 +30,6 @@ noncomputable def cellRelErrNear (C : ℝ) (c : ℝ) (n : ℕ) (v : ℝ) : ℝ :
   C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
     abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ))
 
-/-- **`E8cellMidNear`**: the pointwise cell floor on the near-`N` cells `3N/4 < n ≤ N`, with the SHARP height
-`coshm1II(χ̃_n)` (the `C_buf` comb) in place of `coshm1 n`; no `C'`, no `C_I`. -/
-def E8cellMidNear (_rs C _C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
-  ∀ n : ℕ, 3 * Nsplit P.toCutoffParams c < 4 * n → n ≤ Nsplit P.toCutoffParams c → ∀ v : ℝ, AiryCell n v →
-    |airyZero 1| + d ≤ v →
-    (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) +
-        1 / 2 * AbaseWtip d v * coshm1II P c (chiTilde P.toCutoffParams c (n : ℝ))) * (1 - cellRelErrNear C c n v) ≤
-      (Wtip P c d ((-v : ℝ) : ℂ)).re
-
 lemma sinh_arcosh_gen {r : ℝ} (h : 0 < r) :
     r = 2 * Real.sinh (π * (Real.arcosh (1 + r) / (2 * π))) ^ 2 := by
   have hpi := Real.pi_pos
@@ -51,11 +42,6 @@ lemma sinh_arcosh_gen {r : ℝ} (h : 0 < r) :
       Real.cosh_two_mul, Real.cosh_sq]; ring
   linarith only [h1, h2]
 
-lemma etaSharp_sinh {P : UpperParams} {c a : ℝ} (h : 0 < coshm1II P c (chiTilde P.toCutoffParams c a)) :
-    coshm1II P c (chiTilde P.toCutoffParams c a) = 2 * Real.sinh (π * etaSharp P c a) ^ 2 := by
-  unfold etaSharp
-  exact sinh_arcosh_gen h
-
 /-- The datum form of `etaSharp_sinh`: the sharp height over `D` is `2 sinh²(π η♯^{(D)})`. -/
 lemma etaSharpOf_sinh (D : OuterStrip.UpperDatum) {P : UpperParams} {c a : ℝ}
     (h : 0 < coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c a)) :
@@ -64,21 +50,12 @@ lemma etaSharpOf_sinh (D : OuterStrip.UpperDatum) {P : UpperParams} {c a : ℝ}
   unfold UpperE6.etaSharpOf
   exact sinh_arcosh_gen h
 
-lemma etaSharp_nonneg {P : UpperParams} {c a : ℝ} (h : 0 ≤ coshm1II P c (chiTilde P.toCutoffParams c a)) :
-    0 ≤ etaSharp P c a := by
-  unfold etaSharp
-  exact div_nonneg (Real.arcosh_nonneg (by linarith)) (by positivity)
-
 /-- The datum form of `etaSharp_nonneg`. -/
 lemma etaSharpOf_nonneg (D : OuterStrip.UpperDatum) {P : UpperParams} {c a : ℝ}
     (h : 0 ≤ coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c a)) :
     0 ≤ UpperE6.etaSharpOf D.toOuterTipDatum P c a := by
   unfold UpperE6.etaSharpOf
   exact div_nonneg (Real.arcosh_nonneg (by linarith)) (by positivity)
-
-lemma eta_nonneg' (P : UpperParams) (c : ℝ) (k : ℕ) : 0 ≤ eta P c k := by
-  unfold eta etaOfCoshm1
-  exact div_nonneg (Real.arcosh_nonneg (by linarith only [le_max_right (coshm1 P c k) 0])) (by positivity)
 
 lemma slot_near {A B0 B Ch Ea C Kn a b e J H q m : ℝ} (hA : 0 ≤ A) (hB0 : 0 ≤ B0) (hB : 0 ≤ B) (hCh : 0 ≤ Ch)
     (hEa : 0 ≤ Ea) (ha : 0 ≤ a) (hb : 0 ≤ b) (he : 0 ≤ e) (hH : 0 ≤ H) (hKn : 0 ≤ Kn)
@@ -485,38 +462,6 @@ theorem e8cellMidNearOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellMidNe
 
 
 set_option maxHeartbeats 4000000 in
-/-- **`E8cellMidNear`** (the Virasoro instance): `e8cellMidNearOf virasoroUpperDatum`, with `WtipOf` and `chiTildeOf` equal to
-`Wtip` and `chiTilde` on the large-`c` range (`wtipOf_virasoro_eventually`, `chiTildeOf_virasoro_fun`). -/
-theorem e8cellMidNear : UniformEstBuf E8cellMidNear := by
-  obtain ⟨r0, hr0, hS⟩ := e8cellMidNearOf OuterStrip.virasoroUpperDatum
-  have hkt := kTip_pos
-  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
-  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
-  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
-  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
-  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
-  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
-  obtain ⟨cv, hcv, hvir⟩ := UpperE8.wtipOf_virasoro_eventually P0 hν
-  refine ⟨C, hC, fun P hPP hRok => ?_⟩
-  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
-  refine ⟨C', hC', fun Dr hDr => ?_⟩
-  obtain ⟨c0', hc0'⟩ := hD Dr hDr
-  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
-  have hc1 : 1 ≤ c := hcv.trans ((le_max_right _ _).trans hc)
-  have hv := hvir c ((le_max_right _ _).trans hc)
-  have hW := hv.2.2.1 P hPP d
-  have hch : UpperE1.chiTildeOf OuterStrip.virasoroUpperDatum.toOuterTipDatum P.toCutoffParams c =
-      chiTilde P.toCutoffParams c := UpperE6.chiTildeOf_virasoro_fun P.toCutoffParams (c := c) (by linarith only [hc1])
-  have h := hc0' c ((le_max_left _ _).trans hc) d hd
-  unfold E8cellMidNearOf at h
-  unfold E8cellMidNear
-  rw [hch, hW] at h
-  exact h
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNear.e8cellMidNear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms e8cellMidNear
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNear.e8cellMidNearOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms e8cellMidNearOf

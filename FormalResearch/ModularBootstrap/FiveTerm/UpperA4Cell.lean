@@ -50,15 +50,6 @@ lemma kappa_sigmaHat_eq {c : ℝ} (hc0 : 0 < c) {N : ℕ} (hN : 2 ≤ N) {T : �
   rw [hT, mul_div_cancel_left₀ _ hl.ne', airySite_nodes (by omega)]
   field_simp
 
-/-- `κ σ̂(x_split) = |a_{N_split}|` (`E1`, `mid_point` at `k = N_split`). -/
-theorem kappa_sigmaHat_xsplit (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c →
-      kappaComb * sigmaHat P0 c (xsplit P0 c) = |airyZero (Nsplit P0 c)| := by
-  obtain ⟨c1, hc1, h⟩ := UpperE1.mid_point P0 hν
-  refine ⟨c1, hc1, fun c hc hN => ?_⟩
-  have ht := (h c hc (Nsplit P0 c) hN le_rfl).2.1
-  exact kappa_sigmaHat_eq (by linarith only [hc1, hc]) hN ht
-
 /-- General-`D` form of `kappa_sigmaHat_xsplit`: `κ σ̂^{(D)}(x_split^{(D)}) = |a_{N_split}|` (`mid_pointOf D`). -/
 theorem kappa_sigmaHat_xsplitOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c →
@@ -81,15 +72,6 @@ lemma window_cell_of_kappa {N : ℕ} {s : ℝ} (hN : 2 ≤ N) (hs : s = |airyZer
     linarith only [this]
   linarith only [this]
 
-/-- **(δ)**: every `v` between the end of cell 1 and `κ σ̂(x_split)` lies in the cell of some `a_n`, `2 ≤ n ≤ N_split`. -/
-theorem window_cell (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c → ∀ v : ℝ,
-      (|airyZero 1| + |airyZero 2|) / 2 ≤ v → v ≤ kappaComb * sigmaHat P0 c (xsplit P0 c) →
-      ∃ n : ℕ, 2 ≤ n ∧ n ≤ Nsplit P0 c ∧ AiryCell n v := by
-  obtain ⟨c1, hc1, h⟩ := kappa_sigmaHat_xsplit P0 hν
-  exact ⟨c1, hc1, fun c hc hN v hv1 hv2 =>
-    window_cell_of_kappa hN (h c hc hN) v hv1 hv2⟩
-
 /-- General-`D` form of `window_cell`: the window covering over `D : OuterTipDatum` (`σ̂^{(D)}`, `x_split^{(D)}`). -/
 theorem window_cellOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c → ∀ v : ℝ,
@@ -102,10 +84,6 @@ theorem window_cellOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell.cell_exists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms cell_exists
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell.window_cell' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms window_cell
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell.kappa_sigmaHat_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

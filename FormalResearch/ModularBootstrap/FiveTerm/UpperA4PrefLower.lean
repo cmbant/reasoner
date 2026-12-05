@@ -36,13 +36,6 @@ open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap FormalRe
 noncomputable def phiG (G : ℂ → ℂ) (δ : ℝ) (z : ℂ) : ℝ :=
   ‖fDelta G δ z‖ * Real.sqrt ‖(1 : ℂ) - (((1 - δ : ℝ)) : ℂ) * z‖
 
-/-- The Virasoro `δ`-twisted modulus `‖F_δ(z)‖ √‖1-(1-δ)z‖` (`Gout`). -/
-noncomputable def phi (δ : ℝ) (z : ℂ) : ℝ := phiG Gout δ z
-
-lemma norm_cpow_neg_half {w : ℂ} : ‖w ^ (-(1 / 2 : ℂ))‖ = (Real.sqrt ‖w‖)⁻¹ := by
-  have : (-(1 / 2 : ℂ)) = (((-(1 / 2) : ℝ)) : ℂ) := by push_cast; ring
-  rw [this, Complex.norm_cpow_real, Real.rpow_neg (norm_nonneg _), Real.sqrt_eq_rpow]
-
 lemma one_sub_ne_zero {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {z : ℂ} (hz : ‖z‖ < 1) :
     (1 : ℂ) - (((1 - δ : ℝ)) : ℂ) * z ≠ 0 := by
   intro h
@@ -101,10 +94,6 @@ lemma continuousOn_phiG {G : ℂ → ℂ} {δ : ℝ} (hf : ContinuousOn (fDelta 
   unfold phiG
   exact hf.norm.mul (Real.continuous_sqrt.comp_continuousOn (Continuous.continuousOn (by fun_prop)))
 
-lemma continuousOn_phi {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
-    ContinuousOn (phi δ) (closure halfDisc \ singPts) :=
-  continuousOn_phiG (fDelta_hAdm gout_outerDatum_g1Out hδ0 hδ1).cont
-
 /-- `phiG G δ` is `δ`-independent on the closure of the half-disc, given continuity of both sides there. -/
 lemma phiG_eq_closure (G : ℂ → ℂ) {δ δ0 : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) (hδ0 : 0 < δ0) (hδ01 : δ0 < 1)
     (hc : ContinuousOn (phiG G δ) (closure halfDisc \ singPts))
@@ -118,16 +107,6 @@ lemma phiG_eq_closure (G : ℂ → ℂ) {δ δ0 : ℝ} (hδ : 0 < δ) (hδ1 : δ
   have he : phiG G δ =ᶠ[𝓝[halfDisc] w] phiG G δ0 :=
     eventually_nhdsWithin_of_forall fun z hz => phiG_halfDisc_eq G hδ hδ1 hδ0 hδ01 hz
   exact tendsto_nhds_unique_of_eventuallyEq t1 t2 he
-
-/-- Virasoro `phi` is `δ`-independent on the closure of the half-disc. -/
-lemma phi_eq_closure {δ δ0 : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) (hδ0 : 0 < δ0) (hδ01 : δ0 < 1) {w : ℂ}
-    (hw : w ∈ closure halfDisc \ singPts) : phi δ w = phi δ0 w :=
-  phiG_eq_closure Gout hδ hδ1 hδ0 hδ01 (continuousOn_phi hδ hδ1) (continuousOn_phi hδ0 hδ01) hw
-
-/-- `phi δ` is `δ`-independent on the open half-disc (Virasoro). -/
-lemma phi_eq_halfDisc {δ δ0 : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) (hδ0 : 0 < δ0) (hδ01 : δ0 < 1) {z : ℂ}
-    (hz : z ∈ halfDisc) : phi δ z = phi δ0 z :=
-  phiG_halfDisc_eq Gout hδ hδ1 hδ0 hδ01 hz
 
 /-- On the slit, `‖F_δ^G(iy)‖ ≥ ½ ‖F_{δ0}^G(iy)‖` for `δ, δ0 ∈ (0,1)`, `y ∈ (0,1)`, given continuity. -/
 lemma fnorm_slit_geG {G : ℂ → ℂ} {δ δ0 : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) (hδ0 : 0 < δ0) (hδ01 : δ0 < 1)
@@ -155,12 +134,6 @@ lemma fnorm_slit_geG {G : ℂ → ℂ} {δ δ0 : ℝ} (hδ : 0 < δ) (hδ1 : δ 
   have hsp : 0 ≤ Real.sqrt ‖(1 : ℂ) - (((1 - δ : ℝ)) : ℂ) * (Complex.I * y)‖ := Real.sqrt_nonneg _
   nlinarith only [h, hs1, hs2, hp, hp0, hsp, mul_le_mul_of_nonneg_left hs2 hp, mul_le_mul_of_nonneg_left hs1 hp0]
 
-/-- Virasoro slit bound (`Gout`). -/
-lemma fnorm_slit_ge {δ δ0 : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) (hδ0 : 0 < δ0) (hδ01 : δ0 < 1) {y : ℝ}
-    (hy : y ∈ Ioo (0 : ℝ) 1) :
-    1 / 2 * ‖fDelta Gout δ0 (Complex.I * y)‖ ≤ ‖fDelta Gout δ (Complex.I * y)‖ :=
-  fnorm_slit_geG hδ hδ1 hδ0 hδ01 (continuousOn_phi hδ hδ1) (continuousOn_phi hδ0 hδ01) hy
-
 /-- General-`D` slit bound (`D.hfDelta_cont`, `δ, δ0 < 1/4`). -/
 lemma fnorm_slit_geOf (D : UpperDatum) {δ δ0 : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1 / 4) (hδ0 : 0 < δ0)
     (hδ01 : δ0 < 1 / 4) {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
@@ -177,18 +150,6 @@ lemma gout_zero_of (D : OuterTipDatum) : D.Gout 0 = 1 := by
   have h0 : (0 : ℂ) ∈ closure halfDisc := mem_closure_halfDisc (by simp) (by simp)
   have hnorm : ‖(0 : ℂ)‖ < D.ρLog := by simpa only [norm_zero] using D.hρLog_pos
   rw [D.hlogG_exp 0 h0 hnorm, D.hlogG_0, Complex.exp_zero]
-
-/-- `ζ_D(x) = i y(x)` on `x ≥ ξ_*`, and `F_even^exact = ‖F_δ(ζ_D)‖` there (the `Ψ` factor is `exp 0`). -/
-lemma Fexact_eq_norm_ge (P0 : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
-    Fexact P0 c x = ‖fDelta Gout (delta P0 c) (zetaD (x : ℂ))‖ := by
-  have hτ : 0 ≤ langerTau x := by
-    rcases hx.eq_or_lt with he | hl
-    · rw [← he, langerTau_xiStar]
-    · exact (langerTau_pos_of_gt hl).le
-  unfold Fexact
-  have hmx : max (-(langerTau x)) 0 = 0 := max_eq_right (by linarith)
-  rw [hmx, Real.zero_rpow (by norm_num)]
-  simp
 
 lemma FexactOf_eq_norm_ge (D : OuterTipDatum) (P0 : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
     UpperE10.FexactOf D P0 c x = ‖fDelta D.Gout (delta P0 c) (zetaD (x : ℂ))‖ := by
@@ -223,18 +184,6 @@ lemma fnorm_ge_gen {G : ℂ → ℂ} (hG0 : ∀ e : ℝ, 0 < e → e < 1 / 4 →
     have h := hslit δ (1 / 8) hδ0 hδ1 (by norm_num) (by norm_num) (yOfX x) (yOfX_mem hxs)
     linarith only [h, this]
 
-/-- **`Fexact ≥ m0/2` on `[lo, hi] ⊂ (ξ_*, ∞)`, uniformly in `δ ∈ (0, 1/4)`** (Virasoro). -/
-lemma fexact_ge {lo hi : ℝ} (hlo : xiStar ≤ lo) {m0 : ℝ}
-    (hm : ∀ x ∈ Icc lo hi, m0 ≤ ‖fDelta Gout (1 / 8) (zetaD (x : ℂ))‖) (P0 : CutoffParams) {c : ℝ}
-    (hc : (16 * P0.Kδ) ^ 2 + 1 ≤ c) {x : ℝ} (hx : x ∈ Icc lo hi) : 1 / 2 * m0 ≤ Fexact P0 c x := by
-  have hKd := P0.Kδ_pos
-  have hc1 : 1 < c := by nlinarith [sq_nonneg (16 * P0.Kδ)]
-  have hδ0 := UpperE1.delta_pos P0 hc1
-  have hδ1 := UpperE1.delta_lt_quarter P0 hc
-  rw [Fexact_eq_norm_ge P0 c (le_trans hlo hx.1)]
-  exact fnorm_ge_gen (fun e he he' => fDelta_zero gout_outerDatum_g1Out he (by linarith))
-    (fun e e0 h1 h2 h3 h4 y hy => fnorm_slit_ge h1 (by linarith) h3 (by linarith) hy) hlo hm hδ0 hδ1 hx
-
 /-- **`F_even^exact ≥ m0/2` on `[lo, hi]` over `D : UpperDatum`** (general-weight form of `fexact_ge`). -/
 lemma fexact_geOf (D : UpperDatum) {lo hi : ℝ} (hlo : xiStar ≤ lo) {m0 : ℝ}
     (hm : ∀ x ∈ Icc lo hi, m0 ≤ ‖fDelta D.Gout (1 / 8) (zetaD (x : ℂ))‖) (P0 : CutoffParams) {c : ℝ}
@@ -248,14 +197,6 @@ lemma fexact_geOf (D : UpperDatum) {lo hi : ℝ} (hlo : xiStar ≤ lo) {m0 : ℝ
   exact fnorm_ge_gen (fun e _ _ => fDelta_zero_of_G (gout_zero_of D.toOuterTipDatum) e)
     (fun e e0 h1 h2 h3 h4 y hy => fnorm_slit_geOf D h1 h2 h3 h4 hy) hlo hm hδ0 hδ1 hx
 
-lemma exists_fnorm_lower {lo hi : ℝ} (hlo : 0 < lo) :
-    ∃ m0 : ℝ, 0 < m0 ∧ ∀ x ∈ Icc lo hi, m0 ≤ ‖fDelta Gout (1 / 8) (zetaD (x : ℂ))‖ := by
-  rcases (Icc lo hi).eq_empty_or_nonempty with he | hne
-  · exact ⟨1, one_pos, by simp [he]⟩
-  obtain ⟨x0, hx0, hmin⟩ := isCompact_Icc.exists_isMinOn hne
-    (continuousOn_fnorm (δ := 1 / 8) (by norm_num) (by norm_num) hlo)
-  exact ⟨_, fnorm_pos (by norm_num) (by norm_num) (lt_of_lt_of_le hlo hx0.1), fun x hx => hmin hx⟩
-
 lemma exists_fnorm_lowerOf (D : UpperDatum) {lo hi : ℝ} (hlo : 0 < lo) :
     ∃ m0 : ℝ, 0 < m0 ∧ ∀ x ∈ Icc lo hi, m0 ≤ ‖fDelta D.Gout (1 / 8) (zetaD (x : ℂ))‖ := by
   rcases (Icc lo hi).eq_empty_or_nonempty with he | hne
@@ -263,14 +204,6 @@ lemma exists_fnorm_lowerOf (D : UpperDatum) {lo hi : ℝ} (hlo : 0 < lo) :
   obtain ⟨x0, hx0, hmin⟩ := isCompact_Icc.exists_isMinOn hne
     (UpperE7.continuousOn_fnormOf D (δ := 1 / 8) (by norm_num) (by norm_num) hlo)
   exact ⟨_, UpperE7.fnorm_posOf D (by norm_num) (by norm_num) (lt_of_lt_of_le hlo hx0.1), fun x hx => hmin hx⟩
-
-/-- The window lower bound for the Virasoro `Fexact`: `m0` and an `F`-threshold uniform in `P0`. -/
-lemma fexact_window_lower (lo hi : ℝ) (hlo : xiStar ≤ lo) :
-    ∃ m0 : ℝ, 0 < m0 ∧ ∀ P0 : CutoffParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-      ∀ x ∈ Icc lo hi, 1 / 2 * m0 ≤ Fexact P0 c x := by
-  obtain ⟨m0, hm0, hm⟩ := exists_fnorm_lower (hi := hi) (lt_of_lt_of_le xiStar_pos hlo)
-  exact ⟨m0, hm0, fun P0 => ⟨max 1 ((16 * P0.Kδ) ^ 2 + 1), le_max_left _ _,
-    fun c hc x hx => fexact_ge hlo hm P0 ((le_max_right _ _).trans hc) hx⟩⟩
 
 /-- The window lower bound for `FexactOf D`. -/
 lemma fexact_window_lowerOf (D : UpperDatum) (lo hi : ℝ) (hlo : xiStar ≤ lo) :
@@ -376,21 +309,11 @@ def A4PrefLowerOf (D : UpperDatum) : Prop :=
   ∀ lo hi : ℝ, xiStar ≤ lo → ∃ cStar : ℝ, 0 < cStar ∧ ∀ P0 : CutoffParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ x : ℝ, lo ≤ x → x ≤ hi → cStar * c ≤ PrefA4Of D.toOuterTipDatum P0 c x
 
-/-- **`PrefA4 ≥ c_* c'` on `[lo, hi] ⊂ (ξ_*, ∞)`, uniformly in `δ`** (Virasoro; instance of `a4Pref_gen`). -/
-theorem a4PrefLower : A4PrefLower := by
-  intro lo hi hlo
-  obtain ⟨m0, hm0, hb⟩ := fexact_window_lower lo hi hlo
-  exact a4Pref_gen (F := fun P0 c x => Fexact P0 c x) hlo hm0 hb
-
 /-- **General-`D` window lower bound**: `A4PrefLowerOf D` (instance of `a4Pref_gen` at `FexactOf`). -/
 theorem a4PrefLowerOf_thm (D : UpperDatum) : A4PrefLowerOf D := by
   intro lo hi hlo
   obtain ⟨m0, hm0, hb⟩ := fexact_window_lowerOf D lo hi hlo
   exact a4Pref_gen (F := fun P0 c x => UpperE10.FexactOf D.toOuterTipDatum P0 c x) hlo hm0 hb
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.a4PrefLower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms a4PrefLower
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.one_sub_z_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -416,21 +339,9 @@ theorem a4PrefLowerOf_thm (D : UpperDatum) : A4PrefLowerOf D := by
 #guard_msgs (whitespace := lax) in
 #print axioms phiG_eq_closure
 
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.phi_eq_closure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms phi_eq_closure
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.phi_eq_halfDisc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms phi_eq_halfDisc
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fnorm_slit_geG' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fnorm_slit_geG
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fnorm_slit_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fnorm_slit_ge
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fnorm_slit_geOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -444,10 +355,6 @@ theorem a4PrefLowerOf_thm (D : UpperDatum) : A4PrefLowerOf D := by
 #guard_msgs (whitespace := lax) in
 #print axioms gout_zero_of
 
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.Fexact_eq_norm_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Fexact_eq_norm_ge
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.FexactOf_eq_norm_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FexactOf_eq_norm_ge
@@ -456,25 +363,13 @@ theorem a4PrefLowerOf_thm (D : UpperDatum) : A4PrefLowerOf D := by
 #guard_msgs (whitespace := lax) in
 #print axioms fnorm_ge_gen
 
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fexact_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fexact_ge
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fexact_geOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fexact_geOf
 
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.exists_fnorm_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exists_fnorm_lower
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.exists_fnorm_lowerOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms exists_fnorm_lowerOf
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fexact_window_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fexact_window_lower
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4PrefLower.fexact_window_lowerOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

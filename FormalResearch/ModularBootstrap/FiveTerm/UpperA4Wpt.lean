@@ -169,17 +169,6 @@ theorem wtip_pt_factor_gen (u w : ℕ → ℝ) (hH : AiryProdTailHypothesis 1 u 
     ring
   rw [e, Complex.ofReal_re]
 
-/-- The Virasoro form of `wtip_pt_factor_gen` (`Re W(-v) = ...` at `Wtip`). -/
-theorem wtip_pt_factor (P : UpperParams) (c d : ℝ) {v : ℝ} (hv : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {L : ℕ}
-    (hL : ∀ k : ℕ, L < k → epsU P c k = 0) {S : ℝ}
-    (hsum : Summable (defectPt (uSite P.toCutoffParams c) (-v)))
-    (hS : ∑' k, defectPt (uSite P.toCutoffParams c) (-v) k ≤ S) :
-    ∃ R : ℝ, (Wtip P c d ((-v : ℝ) : ℂ)).re =
-        airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
-          ((∏ k ∈ Finset.Icc 2 L, (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R)) ∧
-      |R| ≤ Real.exp S - 1 ∧ 0 ≤ (∏ k ∈ Finset.Icc 2 L, (1 + epsU P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R) :=
-  wtip_pt_factor_gen (uSite P.toCutoffParams c) (epsU P c) (wtip_tail_hyp P c) d hv hL hsum hS
-
 /-- The general-`D` form of `wtip_pt_factor` (`WtipOf D`, `uSiteOf D`, `epsUOf D`). -/
 theorem wtip_pt_factorOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c d : ℝ) {v : ℝ}
     (hv : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {L : ℕ}
@@ -283,10 +272,6 @@ theorem pt_defect_le {N n : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (hN 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt.wtip_pt_factorOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms wtip_pt_factorOf
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt.wtip_pt_factor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms wtip_pt_factor
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt.pt_defect_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

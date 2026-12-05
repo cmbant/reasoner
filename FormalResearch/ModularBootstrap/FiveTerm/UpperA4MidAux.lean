@@ -65,24 +65,6 @@ theorem wtip_re_nonneg_cell_gen (W : ℝ → ℝ) (hW : Continuous W) (d : ℝ) 
     exact ge_of_tendsto (hW.continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hev
   · exact hoff v hv hne hpref
 
-/-- `Re W(-v) ≥ 0` on the cell of `a_n` (`2 ≤ n ≤ N`) when `v ≥ |a_1| + d`: the Virasoro instance of `wtip_re_nonneg_cell_gen`
-(off the node by `low_pt`). -/
-theorem wtip_re_nonneg_cell (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ Nsplit P.toCutoffParams c)
-    {D : ℝ} (hD : 0 ≤ D)
-    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
-      |airyZero k - uSite P.toCutoffParams c k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
-    (hS : 4 * (5 * D * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
-      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * D ^ 2) ≤ 1 / 4)
-    {v : ℝ} (hv : AiryCell n v) (hpref : 0 ≤ v - |airyZero 1| - d) :
-    0 ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re :=
-  wtip_re_nonneg_cell_gen (fun v => (Wtip P c d ((-v : ℝ) : ℂ)).re) (wtip_re_continuous P c d) d hn hv hpref
-    (fun w hw hne hp => by
-      show 0 ≤ (Wtip P c d ((-w : ℝ) : ℂ)).re
-      have h := low_pt P c d hn hnN hw (cell_ne hn hw hne) hD hdisp hS hp
-      refine le_trans ?_ h
-      have : 0 ≤ (w - |airyZero 1| - d) / (w - |airyZero 1|) ^ 2 := by positivity
-      positivity)
-
 /-- `Re W_D^tip(-v) ≥ 0` on the cell of `a_n` over `D : UpperDatum` (`WtipOf D`, `uSiteOf D`): the datum form of
 `wtip_re_nonneg_cell`, off the node by `low_ptOf`. -/
 theorem wtip_re_nonneg_cellOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
@@ -100,10 +82,6 @@ theorem wtip_re_nonneg_cellOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c d
       refine le_trans ?_ h
       have : 0 ≤ (w - |airyZero 1| - d) / (w - |airyZero 1|) ^ 2 := by positivity
       positivity)
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAux.wtip_re_nonneg_cell' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms wtip_re_nonneg_cell
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAux.wtip_re_nonneg_cellOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

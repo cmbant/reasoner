@@ -61,22 +61,6 @@ theorem v_ge_firstOf (D : OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ k
 
 /-! ### Virasoro instances -/
 
-/-- The first-site relation in the `σ̂` variable: `κ σ̂(χ'_1) = |a_1| + d` (from `tauHat χ'_1 = λ(|a_1| + d)/κ`, `λ > 0`). -/
-theorem kappa_sigmaHat_chi1 {P0 : CutoffParams} {c d : ℝ} (hc : 0 < c)
-    (h : tauHat P0 c (chi1 P0 c d) = lam c * (|airyZero 1| + d) / kappaComb) :
-    kappaComb * sigmaHat P0 c (chi1 P0 c d) = |airyZero 1| + d := by
-  unfold sigmaHat
-  exact kappa_div_lam_chi1 hc h
-
-/-- **A4.1: `v ≥ |a_1| + d` on the window** (Virasoro instance of `v_ge_firstOf`). -/
-theorem v_ge_first (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, xiStar < chi1 P0 c d →
-      kappaComb * sigmaHat P0 c (chi1 P0 c d) = |airyZero 1| + d →
-      ∀ x : ℝ, chi1 P0 c d ≤ x → x ≤ xsplit P0 c → |airyZero 1| + d ≤ kappaComb * sigmaHat P0 c x := by
-  obtain ⟨r1, hr1, -, c1, hc1, h⟩ := UpperE7.sigmaHat_strictMonoOn P0 hν
-  refine ⟨c1, hc1, fun c hc d hξ hκ x hx1 hx2 => ?_⟩
-  exact kappa_sigma_ge_of_monotoneOn ((h c hc xiStar (by linarith)).monotoneOn) hξ.le hx1 hx2 hκ
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4.kappa_div_lam_chi1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms kappa_div_lam_chi1
@@ -92,13 +76,5 @@ theorem v_ge_first (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4.v_ge_firstOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms v_ge_firstOf
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4.kappa_sigmaHat_chi1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms kappa_sigmaHat_chi1
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4.v_ge_first' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms v_ge_first
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4

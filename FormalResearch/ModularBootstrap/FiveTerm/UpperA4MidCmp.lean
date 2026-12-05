@@ -65,12 +65,6 @@ theorem mid_wire {U H Ps ReW e err ρ AiT Abase Ups Upx amp rn Z CI εb δ Ai2 g
   have h3 : (1 - E1) * amp * Bk = (1 - E1) * (amp * Bk) := by ring
   nlinarith only [hpos, h1, h2, h3, hmid, hH]
 
-/-- `0 ≤ u E + (-h E)`, `E > 0` gives `h ≤ u` (`U = u e^{cL}`, `H = -ĥ e^{cL}`). -/
-lemma le_of_UH {u h E : ℝ} (hE : 0 < E) (hUH : 0 ≤ u * E + -h * E) : h ≤ u := by
-  have : 0 ≤ (u - h) * E := by linarith only [hUH]
-  have := nonneg_of_mul_nonneg_left this hE
-  linarith only [this]
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCmp.mid_wire' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms mid_wire

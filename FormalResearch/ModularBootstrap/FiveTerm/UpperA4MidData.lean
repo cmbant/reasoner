@@ -42,10 +42,6 @@ theorem csub_lipOf (D : OuterStrip.UpperDatum) : ∃ r0 L : ℝ, 0 < r0 ∧ 0 �
   refine ⟨r0, C, hr0, hC.le, fun x y hx hy => ?_⟩
   exact lip_of_derivWithin_le hf (fun z hz => (hb z hz).2.1) hx hy
 
-theorem csub_lip : ∃ r0 L : ℝ, 0 < r0 ∧ 0 ≤ L ∧ ∀ x y : ℝ, x ∈ Icc (xiStar - r0) (xiStar + r0) →
-    y ∈ Icc (xiStar - r0) (xiStar + r0) → |CsubUp x - CsubUp y| ≤ L * |x - y| :=
-  csub_lipOf virasoroUpperDatum
-
 lemma lip_of_deriv {f : ℝ → ℝ} {a b M : ℝ} (hf : ContDiff ℝ 1 f) (hd : ∀ z ∈ Icc a b, |deriv f z| ≤ M)
     {x y : ℝ} (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) : |f x - f y| ≤ M * |x - y| := by
   have := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ) (f := f) (s := Icc a b) (C := M)
@@ -56,9 +52,5 @@ lemma lip_of_deriv {f : ℝ → ℝ} {a b M : ℝ} (hf : ContDiff ℝ 1 f) (hd :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidData.Rdel_upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Rdel_upper
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidData.csub_lip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms csub_lip
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidData

@@ -1,6 +1,10 @@
 module
 
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Of
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Main
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0ii
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Final
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFinal
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartContProof
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7MainOf
@@ -40,13 +44,5 @@ theorem e7 : E7 := e7_of_virasoro (e7Of virasoroUpperDatum)
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.e7' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms e7
-
-/-- **Lemma C13 (3), `cts:shifted-langer`.** The Region I positivity
-conclusion for the reference comb, in the `UpperA4.A4Concl` shell. -/
-theorem a4 : UpperA4.A4Concl := UpperA4MidFinal.a4_of_e7 e7
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.a4' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms a4
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

@@ -64,24 +64,4 @@ theorem sigma_slopeOf (D : OuterTipDatum) (P0 : CutoffParams) : ∃ c1 : ℝ, 1 
         field_simp
     _ ≤ _ := this
 
-/-- **Slope** (Virasoro instance of `sigma_slopeOf` at `virasoroOuterTipDatum`, through `chi1Of_virasoro`, `sigmaHatOf_virasoro`). -/
-theorem sigma_slope (P0 : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 →
-    ∀ x : ℝ, chi1 P0 c d ≤ x → x ≤ xiStar + 1 →
-      kappaComb * (x - chi1 P0 c d) / (4 * lam c) ≤ kappaComb * sigmaHat P0 c x - (|airyZero 1| + d) := by
-  obtain ⟨c1, hc1, h⟩ := sigma_slopeOf virasoroOuterTipDatum P0
-  obtain ⟨c1s, hc1s, hs⟩ := UpperE1.chi1_spec P0
-  refine ⟨max c1 c1s, le_trans hc1 (le_max_left _ _), fun c hc d hd x hx1 hx2 => ?_⟩
-  have hξ := (hs c ((le_max_right _ _).trans hc) d hd).1
-  have hxξ : xiStar ≤ x := by linarith
-  have := h c ((le_max_left _ _).trans hc) d hd x (by rwa [chi1Of_virasoro]) hx2
-  rwa [chi1Of_virasoro, sigmaHatOf_virasoro P0 c hxξ] at this
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Slope.sigma_slopeOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms sigma_slopeOf
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Slope.sigma_slope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms sigma_slope
-
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4Slope

@@ -210,32 +210,4 @@ theorem e8cellLowOf (Dt : OuterStrip.UpperDatum) : UniformEstBuf (E8cellLowOf Dt
     _ ≤ _ := hfloor
 
 
-/-- **`E8cellLow`**: the Virasoro floor of the window product on the cells `2 ≤ n ≤ n_0`, the Virasoro instance of
-`e8cellLowOf` (for `c` large the Virasoro window agrees with `WtipOf virasoroUpperDatum`, `wtipOf_virasoro_eventually`). -/
-theorem e8cellLow : UniformEstBuf E8cellLow := by
-  obtain ⟨r0, hr0, hS⟩ := e8cellLowOf OuterStrip.virasoroUpperDatum
-  have hkt := kTip_pos
-  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
-  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
-  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
-  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
-  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
-  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
-  obtain ⟨cv, -, hvir⟩ := wtipOf_virasoro_eventually P0 hν
-  refine ⟨C, hC, fun P hPP hRok => ?_⟩
-  obtain ⟨C', hC', hD⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩
-  refine ⟨C', hC', fun Dr hDr => ?_⟩
-  obtain ⟨c0', hc0'⟩ := hD Dr hDr
-  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
-  have hW := (hvir c ((le_max_right _ _).trans hc)).2.2.1 P hPP d
-  have h := hc0' c ((le_max_left _ _).trans hc) d hd
-  unfold E8cellLowOf at h
-  unfold E8cellLow
-  simp only [hW] at h
-  exact h
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowShell.e8cellLow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms e8cellLow
-
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowShell

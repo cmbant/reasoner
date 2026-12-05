@@ -44,19 +44,6 @@ theorem e7_window_sharp_core {c x u W F Esm Xi e : ℝ} (hc : 0 < c) (hF : 0 ≤
   have := mul_nonneg hpref hW
   nlinarith only [mul_le_mul_of_nonneg_left hexp this]
 
-theorem e7_window_lower_sharp {P : UpperParams} {c d x Esm Xi e : ℝ} (hc : 0 < c)
-    (hid : uProf P c d x * Real.exp (c * Lfun x) =
-      (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *
-        kappaComb * (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re *
-          Fexact P.toCutoffParams c x *
-          Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar) + (Esm + Xi)))
-    (hE : |Esm + Xi| ≤ e)
-    (hW : 0 ≤ (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re) :
-    (1 - e) * PrefA4 P.toCutoffParams c x *
-        (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re ≤
-      uProf P c d x * Real.exp (c * Lfun x) :=
-  e7_window_sharp_core hc (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le) hid hE hW
-
 /-- **Sharp window lower bound over `D : UpperDatum`** (general-weight form of `e7_window_lower_sharp`). -/
 theorem e7_window_lower_sharpOf (D : UpperDatum) {P : UpperParams} {c d x Esm Xi e : ℝ} (hc : 0 < c)
     (hid : uProfOf D P c d x * Real.exp (c * Lfun x) =
@@ -70,10 +57,6 @@ theorem e7_window_lower_sharpOf (D : UpperDatum) {P : UpperParams} {c d x Esm Xi
         (UpperE8.WtipOf D P c d ((-(kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) : ℝ) : ℂ)).re ≤
       uProfOf D P c d x * Real.exp (c * Lfun x) :=
   e7_window_sharp_core hc (FexactOf_nonneg _ _ _ _) hid hE hW
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.e7_window_lower_sharp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms e7_window_lower_sharp
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref.e7_window_sharp_core' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

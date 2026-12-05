@@ -78,15 +78,6 @@ lemma lip_of_derivWithin_le {f : ℝ → ℝ} {a b M : ℝ} (hf : ContDiffOn ℝ
   have := Convex.norm_image_sub_le_of_norm_derivWithin_le hdiff hb (convex_Icc a b) hy hx
   simpa only [Real.norm_eq_abs] using this
 
-/-- `x ↦ τ_reg(a(x))` is Lipschitz with constant `M` on the window as soon as `ETauReg`'s two clauses hold there. -/
-lemma tauReg_lip (P0 : CutoffParams) (c rs M : ℝ)
-    (hf : ContDiffOn ℝ 2 (fun x => tauReg P0 c (aOfX x)) (Icc (xiStar - rs) (xsplit P0 c)))
-    (hd : ∀ x ∈ Icc (xiStar - rs) (xsplit P0 c),
-      |derivWithin (fun x => tauReg P0 c (aOfX x)) (Icc (xiStar - rs) (xsplit P0 c)) x| ≤ M)
-    {x y : ℝ} (hx : x ∈ Icc (xiStar - rs) (xsplit P0 c)) (hy : y ∈ Icc (xiStar - rs) (xsplit P0 c)) :
-    |tauReg P0 c (aOfX x) - tauReg P0 c (aOfX y)| ≤ M * |x - y| :=
-  lip_of_derivWithin_le hf hd hx hy
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts.abs_logRdel_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms abs_logRdel_sub_le
@@ -98,10 +89,6 @@ lemma tauReg_lip (P0 : CutoffParams) (c rs M : ℝ)
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts.Rdel_le_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Rdel_le_mul_exp
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts.tauReg_lip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms tauReg_lip
 
 /-- **The sharp height against a general bound** (core of `etaSharp_sq_le_eta_sq` and its datum form): for any site value `t`
 with `0 < coshm1II P c t ≤ r`, `η♯(t)² ≤ η(r)²`, where `η♯(t) = arcosh(1 + coshm1II P c t)/(2π)` and `η(r) = etaOfCoshm1 r`. -/
@@ -123,25 +110,12 @@ lemma etaSharp_sq_le_of_coshm1II (P : UpperParams) (c t r : ℝ)
     div_le_div_of_nonneg_right h3 (by positivity)
   exact pow_le_pow_left₀ (div_nonneg h4 (by positivity)) h5 2
 
-/-- The sharp (`C_buf`) height lies below the mid height whenever `coshm1_ge_II` applies: `η♯_k ≤ η_k`, hence `η♯_k² ≤ η_k²`
-(so the sharp weight `ws = ρ η♯²` is a pointwise MINORANT of the mid heights `ε_k² = ρ η_k²` on `N < 2k, k ≤ N`, with no error term; this is
-the exact one-sided input of the monotone comparison that avoids the buffer jump at `N`). -/
-lemma etaSharp_sq_le_eta_sq (P : UpperParams) (c : ℝ) (k : ℕ)
-    (hII : coshm1II P c (chiTilde P.toCutoffParams c k) ≤ coshm1 P c k)
-    (hpos : 0 < coshm1II P c (chiTilde P.toCutoffParams c k)) :
-    etaSharp P c (k : ℝ) ^ 2 ≤ eta P c k ^ 2 :=
-  etaSharp_sq_le_of_coshm1II P c _ _ hII hpos
-
 /-- The datum form of `etaSharp_sq_le_eta_sq`: `η♯^{(D)}_k² ≤ (η^{(D)}_k)²` over `D : UpperDatum`. -/
 lemma etaSharpOf_sq_le_etaOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ)
     (hII : coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c k) ≤ OuterStrip.coshm1Of D P c k)
     (hpos : 0 < coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c k)) :
     UpperE6.etaSharpOf D.toOuterTipDatum P c (k : ℝ) ^ 2 ≤ OuterStrip.etaOf D P c k ^ 2 :=
   etaSharp_sq_le_of_coshm1II P c _ _ hII hpos
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts.etaSharp_sq_le_eta_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms etaSharp_sq_le_eta_sq
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts.etaSharpOf_sq_le_etaOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

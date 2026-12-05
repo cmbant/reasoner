@@ -22,7 +22,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Tau
 selection of the Voronoi cell and the same `far_cell` / `near_cell` split, with `E4 := e4Of Dt` (unconditional), the datum
 `E7Of Dt`, `E8cellMidOf Dt`, `E8cellMidNearOf Dt`, `ETauRegOf Dt` (`etauRegOf_of_E1Of`), `mid0_stmtOf Dt`, and the geometry
 `mid_geo_allOf Dt`.  `a4_regionIOf Dt : A4ConclOf Dt` is the headline `a4_regionI_ofParts` with `E7` from `UpperE7.e7Of`.
-The Virasoro `mid_core` keeps its own proof (B5 retires the copy).  Class: proved (given the datum inputs listed above).
+The Virasoro `mid_core` was retired in FIVE-W U10-B5 (its headline is the datum `a4_regionIOf`).  Class: proved (given the datum inputs listed above).
 -/
 
 @[expose] public section

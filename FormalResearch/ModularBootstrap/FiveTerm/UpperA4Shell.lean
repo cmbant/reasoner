@@ -212,9 +212,11 @@ theorem a4Core_vir (h : A4Core) : A4CoreOf virasoroUpperDatum := by
   rw [hxs] at hx2
   exact hcm c hcm' d hd x hx1 hx2
 
-/-- **A4.6 (Virasoro): `A4Core ⟹ A4Concl`**, the instance of `a4_regionI_of_coreOf virasoroUpperDatum`. -/
-theorem a4_regionI_of_core (h : A4Core) : A4Concl := by
-  obtain ⟨R, hR, H⟩ := a4_regionI_of_coreOf virasoroUpperDatum (a4Core_vir h)
+/-- **The Virasoro transfer of `A4ConclOf virasoroUpperDatum` to the shell `A4Concl`**: the side conditions `chiSh ≥ ξ_*` and
+`chiTilde ≥ ξ_*` hold for `c` large (`vir_hsh`, `vir_hsN`, `UpperE1.mid_point`), so the datum statement at `virasoroUpperDatum` gives
+the Virasoro one. Used by `a4_regionI_of_core` and by `UpperE7.a4` (`UpperFinalA4`). -/
+theorem a4Concl_of_vir (h : A4ConclOf virasoroUpperDatum) : A4Concl := by
+  obtain ⟨R, hR, H⟩ := h
   refine ⟨⟨min R.ν0max (kTip / 10), R.Kmin, R.CIlin, R.n0min⟩,
     lt_min hR (by have := kTip_pos; positivity), fun P0 hP0 => ?_⟩
   obtain ⟨hP0a, hP0b⟩ := hP0
@@ -243,6 +245,15 @@ theorem a4_regionI_of_core (h : A4Core) : A4Concl := by
   have hres := hcm c hcm' d hd t (by rw [hxc]; exact ht1) (by rw [hxs]; exact ht2)
   rw [srcOf_virasoro, h0Of_virasoro P c d hsh hct] at hres
   exact hres
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4.a4Concl_of_vir' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms a4Concl_of_vir
+
+/-- **A4.6 (Virasoro): `A4Core ⟹ A4Concl`**, the instance of `a4_regionI_of_coreOf virasoroUpperDatum` through
+`a4Concl_of_vir`. -/
+theorem a4_regionI_of_core (h : A4Core) : A4Concl :=
+  a4Concl_of_vir (a4_regionI_of_coreOf virasoroUpperDatum (a4Core_vir h))
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4.a4_regionI_of_coreOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

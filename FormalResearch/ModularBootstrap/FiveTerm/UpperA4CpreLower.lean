@@ -27,28 +27,4 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4CpreLower
 open UpperDesign
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip (virasoroUpperDatum)
 
-/-- **Real part at the saddle**: the Virasoro instance of `B0ev_saddle_re_lowerOf` (`UpperE4SaddleLowerOf`, `cts:regI-vdC`):
-there are `L > 0`, `ε > 0` with `Re B_{0,ev}(-a; a) ≥ L/2` for every `a ≤ 0` with `|a| < ε` (`L = B_0(0;0)`).  Class: proved. -/
-lemma B0ev_saddle_re_lower : ∃ L ε : ℝ, 0 < L ∧ 0 < ε ∧
-    ∀ a : ℝ, a ≤ 0 → |a| < ε → L / 2 ≤ (B0ev (-(a : ℂ)) (a : ℂ)).re :=
-  B0ev_saddle_re_lowerOf virasoroUpperDatum
-
-/-- **Lower bound for `C_pre` near the tip** (`E4` closeness clause, `λ = C(δ+c⁻¹) ≤ 1/2`): the Virasoro instance of
-`cpre_lowerOf` (`UpperE4SaddleLowerOf`, the datum-level proof over `D : UpperDatum`); there are absolute
-`X, e0 = 1/2, c0 > 0` with `c0 ≤ C_pre(x)` for `x ∈ [ξ_*, ξ_* + X]`. -/
-theorem cpre_lower : ∃ X e0 c0 : ℝ, 0 < X ∧ 0 < e0 ∧ 0 < c0 ∧
-    ∀ (Cpre : ℝ → ℝ) (C δ c x : ℝ), C * (δ + c⁻¹) ≤ e0 → xiStar ≤ x → x ≤ xiStar + X →
-      |Cpre x - 2 * Real.sqrt (2 / (3 * x)) * (B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re| ≤
-        C * (δ + c⁻¹) * (2 * Real.sqrt (2 / (3 * x)) * |(B0ev (-(aOfX x : ℂ)) (aOfX x : ℂ)).re|) →
-      c0 ≤ Cpre x :=
-  cpre_lowerOf virasoroUpperDatum
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4CpreLower.cpre_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms cpre_lower
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4CpreLower.B0ev_saddle_re_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms B0ev_saddle_re_lower
-
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4CpreLower

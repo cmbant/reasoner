@@ -116,26 +116,6 @@ theorem low_core_real {cS C n0 CI K V Cτ Kδ : ℝ} (hcS : 0 < cS) (hC : 0 < C)
   linarith only [this]
 
 open UpperA4Pref in
-/-- **Low cells, the comparison lemma** (pointwise in `x`, Virasoro form): `ĥ_0(x) ≤ u(x)`; instance of `low_core_real`. -/
-theorem low_pt {cS C n0 K V Cτ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0) (hK : 0 ≤ K) (hV : 0 ≤ V)
-    (hCτ : 0 ≤ Cτ) {P : UpperParams} {c d x Esm Xi τ : ℝ} (hc : 3 ≤ c)
-    (hid : uProf P c d x * Real.exp (c * Lfun x) =
-      (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *
-        kappaComb * (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re *
-          Fexact P.toCutoffParams c x *
-          Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar) + (Esm + Xi)))
-    (hE : |Esm + Xi| ≤ Real.log 2)
-    (hPref : cS * c ≤ PrefA4 P.toCutoffParams c x)
-    (hW : C⁻¹ / n0 * (P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c) ≤
-      (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re)
-    (hH : -(K * (1 + V)) * (c ^ (1 / 3 : ℝ) * τ + c ^ (-(1 / 3) : ℝ)) ≤
-      -hhatProf P c d x * Real.exp (c * Lfun x))
-    (hτ : τ ≤ Cτ * c ^ (1 / 3 : ℝ) * delta P.toCutoffParams c)
-    (hM : ciLow cS C n0 K V Cτ P.Kδ ≤ P.CI) :
-    hhatProf P c d x ≤ uProf P c d x :=
-  low_core_real hcS hC hn0 P.one_le_CI hK hV hCτ P.Kδ_pos hc (fun hWr => e7_window_lower (by linarith) hid hE hWr)
-    (Real.exp_pos _) hPref (by simpa [delta] using hW) hH (by simpa [delta] using hτ) hM
-
 open UpperA4Pref in
 /-- **Low cells over `D : UpperDatum`** (`low_pt` with the `Of` objects; instance of `low_core_real` at `e7_window_lowerOf`). -/
 theorem low_ptOf (D : OuterStrip.UpperDatum) {cS C n0 K V Cτ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0)
@@ -156,10 +136,6 @@ theorem low_ptOf (D : OuterStrip.UpperDatum) {cS C n0 K V Cτ : ℝ} (hcS : 0 < 
     OuterStrip.hhatProfOf D P c d x ≤ OuterStrip.uProfOf D P c d x :=
   low_core_real hcS hC hn0 P.one_le_CI hK hV hCτ P.Kδ_pos hc (fun hWr => e7_window_lowerOf D (by linarith) hid hE hWr)
     (Real.exp_pos _) hPref (by simpa [delta] using hW) hH (by simpa [delta] using hτ) hM
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp.low_pt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms low_pt
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp.low_ptOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -30,24 +30,10 @@ open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap FormalRe
   FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref FormalResearch.ModularBootstrap.FiveTerm.UpperE7
   FormalResearch.ModularBootstrap.Upper.Positivity
 
-lemma fexact_eq (P0 : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
-    Fexact P0 c x = ‖fDelta Gout (delta P0 c) (Complex.I * (yOfX x : ℂ))‖ := by
-  have hτ : 0 ≤ langerTau x := langerTau_nonneg hx
-  unfold Fexact
-  rw [zetaD_ge hx, max_eq_right (by linarith), Real.zero_rpow (by norm_num)]
-  simp
-
 lemma TXi_eq_tanh {x : ℝ} :
     TXi x = Real.tanh (π * (x - xiStar) / 2) * Real.tanh (π * (x + xiStar) / 2) := by
   unfold TXi
   rw [blaschkeT_ofReal_eq, Complex.ofReal_re]
-
-lemma TXi_pos {x : ℝ} (hx : xiStar < x) : 0 < TXi x := by
-  have hpi := Real.pi_pos
-  have hξ := xiStar_pos
-  have h1 : 0 < Real.tanh (π * (x - xiStar) / 2) := tanh_pos_of_pos (by nlinarith only [hpi, hx])
-  have h2 : 0 < Real.tanh (π * (x + xiStar) / 2) := tanh_pos_of_pos (by nlinarith only [hpi, hx, hξ])
-  rw [TXi_eq_tanh]; positivity
 
 /-- `e^{-(3/2) K_s(x)} (2√2/(πλ))^{3/2} = (τ(x)/λ)^{3/2} T_{ξ_*}(x)^{-3/2}`. -/
 lemma ks_factor {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :
@@ -182,35 +168,7 @@ theorem prefA4_eq (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x)
   rw [PrefA4_eq_Of P0 c x hx.le]
   exact prefA4Of_eq virasoroOuterTipDatum P0 hc hx
 
-/-- **`PrefA4 · Υ_k = 2π (κσ)^{3/2} combAmp (1 - |a_1|/|a_k|)`** (exact). -/
-theorem prefA4_mul_upsilon (P0 : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) {k : ℕ} (hk : 2 ≤ k) :
-    PrefA4 P0 c x * Upsilon c x k =
-      2 * π * (kappaComb * (langerTau x / lam c)) ^ (3 / 2 : ℝ) * UpperDesign.combAmp (delta P0 c) x *
-        (1 - |airyZero 1| / |airyZero k|) := by
-  rw [PrefA4_eq_Of P0 c x hx.le]
-  exact prefA4Of_mul_upsilon virasoroOuterTipDatum P0 hc hx hk
-
-/-- `v^{-1/2}/π · (v - |a_1| - d)/(v - |a_1|)²` is `AbaseWtip d v`; `(κσ)^{3/2} v^{-1/2} = v (σ/σ̂)^{3/2}` for `v = κσ̂`. -/
-theorem bridge_mid (P0 : CutoffParams) {c x d : ℝ} (hc : 0 < c) (hx : xiStar < x) {n : ℕ} (hn : 2 ≤ n)
-    (hσ : 0 < sigmaHat P0 c x) :
-    PrefA4 P0 c x * AbaseWtip d (kappaComb * sigmaHat P0 c x) * Upsilon c x n =
-      2 * UpperDesign.combAmp (delta P0 c) x *
-        (((langerTau x / lam c) / sigmaHat P0 c x) ^ (3 / 2 : ℝ) *
-          ((kappaComb * sigmaHat P0 c x) * (1 - |airyZero 1| / |airyZero n|) *
-            ((kappaComb * sigmaHat P0 c x - |airyZero 1| - d) / (kappaComb * sigmaHat P0 c x - |airyZero 1|) ^ 2))) := by
-  have hσ' : 0 < UpperE1.sigmaHatOf virasoroOuterTipDatum P0 c x := by
-    rwa [UpperE1.sigmaHatOf_virasoro P0 c hx.le]
-  have h := bridge_midOf virasoroOuterTipDatum P0 (d := d) hc hx hn hσ'
-  rw [← PrefA4_eq_Of P0 c x hx.le, UpperE1.sigmaHatOf_virasoro P0 c hx.le] at h
-  exact h
-
 /-! ### The closeness of `ρ` to `1`, lower side -/
-
-/-- `σ̂ - σ = c⁻¹ Ψ_δ(τ(x))/λ`. -/
-lemma sigmaHat_sub (P0 : CutoffParams) (c x : ℝ) :
-    sigmaHat P0 c x - langerTau x / lam c = c⁻¹ * psiDelta (delta P0 c) (langerTau x) / lam c := by
-  unfold sigmaHat tauHat
-  ring
 
 /-- `(σ/σ̂)^{3/2} ≥ 1 - (3/2) η` when `|σ̂ - σ| ≤ η σ̂`, `η ≤ 1/2`. -/
 lemma ratio_pow_lower {σ s η : ℝ} (hs : 0 < s) (hη : |s - σ| ≤ η * s) (hη1 : η ≤ 1 / 2) :
@@ -270,40 +228,8 @@ theorem rho_lower {σ s v a1 an d η : ℝ} (hs : 0 < s) (hη : |s - σ| ≤ η 
   nlinarith only [hm2, he10, he20, hη0, hx0, hy0, hq0, mul_nonneg he10 he20, mul_nonneg hη0 he10,
     mul_nonneg hη0 he20, mul_nonneg (mul_nonneg hη0 he10) he20]
 
-/-- **The Mid bridge, lower side** (`PrefA4 · A_base · Υ_n ≥ 2 combAmp (1 - err)`), with the three explicit relative errors:
-`η = |σ̂ - σ|/σ̂` (`= |Ψ_δ|/(c τ̂)`), `e₁` (the cell variation) and `e₂` (the shift `d`). -/
-theorem bridge_mid_lower (P0 : CutoffParams) {c x d η : ℝ} (hc : 0 < c) (hx : xiStar < x) {n : ℕ} (hn : 2 ≤ n)
-    (hσ : 0 < sigmaHat P0 c x)
-    (hη : |sigmaHat P0 c x - langerTau x / lam c| ≤ η * sigmaHat P0 c x) (hη1 : η ≤ 1 / 2)
-    (hva : |airyZero 1| < kappaComb * sigmaHat P0 c x)
-    (he1 : |airyZero 1| * abs (kappaComb * sigmaHat P0 c x - |airyZero n|) /
-        (|airyZero n| * (kappaComb * sigmaHat P0 c x - |airyZero 1|)) ≤ 1 / 2)
-    (he2 : |d| / (kappaComb * sigmaHat P0 c x - |airyZero 1|) ≤ 1 / 2) :
-    2 * UpperDesign.combAmp (delta P0 c) x *
-        (1 - 3 / 2 * η - |airyZero 1| * abs (kappaComb * sigmaHat P0 c x - |airyZero n|) /
-          (|airyZero n| * (kappaComb * sigmaHat P0 c x - |airyZero 1|)) -
-          |d| / (kappaComb * sigmaHat P0 c x - |airyZero 1|)) ≤
-      PrefA4 P0 c x * AbaseWtip d (kappaComb * sigmaHat P0 c x) * Upsilon c x n := by
-  have hamp : 0 ≤ UpperDesign.combAmp (delta P0 c) x := by
-    unfold UpperDesign.combAmp
-    have : 0 ≤ TXi x ^ (-(3 / 2) : ℝ) := Real.rpow_nonneg (TXi_pos hx).le _
-    positivity
-  rw [bridge_mid P0 hc hx hn hσ]
-  have han : 0 < |airyZero n| := lt_trans (abs_pos.mpr (airyZero_neg 1).ne) (UpperE1.abs_airyZero_lt hn)
-  have := rho_lower (σ := langerTau x / lam c) (s := sigmaHat P0 c x) (v := kappaComb * sigmaHat P0 c x)
-    (a1 := |airyZero 1|) (an := |airyZero n|) (d := d) hσ hη hη1 (abs_pos.mpr (airyZero_neg 1).ne) han hva he1 he2
-  exact mul_le_mul_of_nonneg_left this (by positivity)
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBridge.prefA4_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms prefA4_eq
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBridge.bridge_mid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms bridge_mid
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBridge.bridge_mid_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms bridge_mid_lower
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBridge

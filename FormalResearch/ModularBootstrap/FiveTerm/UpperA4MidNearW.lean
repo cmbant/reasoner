@@ -27,10 +27,6 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearW
 open FormalResearch.ModularBootstrap.FiveTerm UpperDesign UpperE1 UpperE6 UpperE8 OuterStrip FormalResearch.Special
   FormalResearch.ModularBootstrap.Upper.Comb
 
-/-- The Virasoro `xj1` is the Virasoro-datum `xj1Of` (`McOf` and `chiShOf` of the Virasoro strip datum are `Mc` and `chiSh`). -/
-lemma xj1Of_virasoro_eq (P : CutoffParams) (c a : ℝ) :
-    xj1Of virasoroOuterStripDatum P c a = xj1 P c a := rfl
-
 set_option maxHeartbeats 1600000 in
 /-- `near_weight` over an arbitrary datum `D : UpperDatum` (class: proved). -/
 theorem near_weightOf (D : OuterStrip.UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs →
@@ -151,61 +147,5 @@ theorem near_weightOf (D : OuterStrip.UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ �
       rw [abs_sub_comm]; exact hhc c hchc k hk hk2N
     have h1 := mul_le_mul (hρle k hk' hk2N) hclose (abs_nonneg _) (by positivity)
     nlinarith only [h1]
-
-set_option maxHeartbeats 1600000 in
-/-- The Virasoro `near_weight` (statement unchanged): the transfer of `near_weightOf virasoroUpperDatum` through the
-large-`c` Virasoro bridges (class: proved). -/
-theorem near_weight : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs →
-    ∃ C0 : ℝ, 0 ≤ C0 ∧ ∃ Ch : ℝ, 0 ≤ Ch ∧ ∀ P : UpperParams, P.toCutoffParams = P0 →
-      ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-        ∃ t t1 t2 t3 : ℝ → ℝ, ScaleHyp t t1 t2 t3 C0 ∧
-          (∀ k : ℕ, 1 ≤ k → k ≤ 2 * Nsplit P0 c → t k = -uSite P0 c k) ∧
-          (∀ a : ℝ, 1 ≤ a → 0 < deriv (chiTilde P0 c) a) ∧
-          (∀ a : ℝ, 1 ≤ a → 0 < coshm1II P c (chiTilde P0 c a)) ∧
-          (∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P0 c → epsU P c k = t1 (k : ℝ) / deriv (chiTilde P0 c) (k : ℝ) *
-            (eta P c k * xj1 P0 c (k : ℝ))) ∧
-          ∃ ws ws1 ws2 : ℝ → ℝ, WeightHyp ws ws1 ws2 C0 ∧
-            (∀ k : ℕ, 1 ≤ k → ws (k : ℝ) =
-              (t1 (k : ℝ) / deriv (chiTilde P0 c) (k : ℝ)) ^ 2 * xj1 P0 c (k : ℝ) ^ 2 * etaSharp P c (k : ℝ) ^ 2) ∧
-            ∀ k : ℕ, Nsplit P0 c < k → k ≤ 2 * Nsplit P0 c →
-              |ws (k : ℝ) - epsU P c k ^ 2| ≤ Ch * (c ^ (-1 : ℝ) * Real.log c) * t1 (k : ℝ) ^ 2 := by
-  obtain ⟨νs, hνs, hO⟩ := near_weightOf virasoroUpperDatum
-  have hkt := kTip_pos
-  refine ⟨min νs (kTip / 10), lt_min hνs (by positivity), fun P0 hν => ?_⟩
-  have hνs' : P0.ν0 ≤ νs := hν.trans (min_le_left _ _)
-  have hν10 : P0.ν0 ≤ kTip / 10 := hν.trans (min_le_right _ _)
-  obtain ⟨C0, hC0, Ch, hCh, hP⟩ := hO P0 hνs'
-  refine ⟨C0, hC0, Ch, hCh, fun P hPP => ?_⟩
-  obtain ⟨c1, hc1, hc⟩ := hP P hPP
-  obtain ⟨c2, hc2, hw⟩ := wtipOf_virasoro_eventually P0 hν10
-  refine ⟨max c1 c2, hc1.trans (le_max_left _ _), fun c hcmax => ?_⟩
-  have hcc1 : c1 ≤ c := (le_max_left _ _).trans hcmax
-  have hcc2 : c2 ≤ c := (le_max_right _ _).trans hcmax
-  have hc0 : 0 < c := by linarith
-  obtain ⟨t, t1, t2, t3, hS, hts2, hpos, hcosh, heps, ws, ws1, ws2, hW, hws, herr⟩ := hc c hcc1
-  obtain ⟨hu, hep, -, -, hee, -⟩ := hw c hcc2
-  have e0 : chiTildeOf virasoroUpperDatum.toOuterTipDatum P0 c = chiTilde P0 c := chiTildeOf_virasoro_fun P0 hc0
-  have hxj : ∀ a : ℝ, xj1Of virasoroUpperDatum.toOuterStripDatum P0 c a = xj1 P0 c a :=
-    fun a => xj1Of_virasoro_eq P0 c a
-  have hsa : ∀ a : ℝ, etaSharpOf virasoroUpperDatum.toOuterTipDatum P c a = etaSharp P c a :=
-    fun a => etaSharpOf_virasoro P hc0 a
-  refine ⟨t, t1, t2, t3, hS, fun k hk1 hk2 => ?_, fun a ha => ?_, fun a ha => ?_, fun k hk2 hk2N => ?_, ws, ws1, ws2,
-    hW, fun k hk => ?_, fun k hk1 hk2 => ?_⟩
-  · rw [hts2 k hk1 hk2, hu k]
-  · have h := hpos a ha
-    rw [e0] at h
-    exact h
-  · have h := hcosh a ha
-    rw [e0] at h
-    exact h
-  · have h := heps k hk2 hk2N
-    rw [hep P hPP k, (hee P hPP k (by omega) hk2N).2, hxj, e0] at h
-    exact h
-  · have h := hws k hk
-    rw [e0, hxj, hsa] at h
-    exact h
-  · have h := herr k hk1 hk2
-    rw [hep P hPP k] at h
-    exact h
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearW

@@ -115,12 +115,6 @@ lemma eta_lowOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 1 ≤ c) {n :
     rw [← Real.rpow_natCast, ← Real.rpow_mul hδ]; norm_num
   rw [hη, hy, mul_pow, mul_pow, h1, h2]
 
-/-- For `n ≤ n_0`: `η_n² = C_I² c^{-1/3} δ` (the Virasoro instance of `eta_lowOf`). -/
-lemma eta_low (P : UpperParams) {c : ℝ} (hc : 1 ≤ c) {n : ℕ} (hn : n ≤ P.n0) (hCI : 0 ≤ P.CI) :
-    eta P c n ^ 2 = P.CI ^ 2 * c ^ (-(1 / 3) : ℝ) * delta P.toCutoffParams c := by
-  rw [← OuterStrip.etaOf_virasoro_low P c hn]
-  exact eta_lowOf OuterStrip.virasoroUpperDatum P hc hn hCI
-
 /-- A finite product of factors `≥ 1` dominates each factor. -/
 lemma single_le_prod_of_one_le {s : Finset ℕ} {f : ℕ → ℝ} (h : ∀ k ∈ s, 1 ≤ f k) {n : ℕ} (hn : n ∈ s) :
     f n ≤ ∏ k ∈ s, f k := by
@@ -180,19 +174,6 @@ theorem low_pt_gen (N : ℕ) {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesis 1
       = (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2)) *
         (1 / 2 * (ev n ^ 2 / (v - |airyZero n|) ^ 2)) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hTge hA
-
-/-- The Virasoro form of `low_pt_gen` (`Wtip`, `uSite`, `epsU`). -/
-theorem low_pt (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ Nsplit P.toCutoffParams c) {v : ℝ}
-    (hv : AiryCell n v) (hne : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {D : ℝ} (hD : 0 ≤ D)
-    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
-      |airyZero k - uSite P.toCutoffParams c k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
-    (hS : 4 * (5 * D * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
-      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * D ^ 2) ≤ 1 / 4)
-    (hpref : 0 ≤ v - |airyZero 1| - d) :
-    1 / 2 * (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
-      (epsU P c n ^ 2 / (v - |airyZero n|) ^ 2)) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re :=
-  low_pt_gen _ (UpperE8.wtip_tail_hyp P c) d hn hnN (fun k _ hk => by unfold uSite; exact if_pos hk)
-    (fun k hk => by unfold epsU; rw [if_neg]; omega) hv hne hD hdisp hS hpref
 
 /-- **`low_pt` over `D : UpperDatum`** (`WtipOf D`, `uSiteOf D`, `epsUOf D`). -/
 theorem low_ptOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
@@ -324,22 +305,6 @@ theorem low_floor_off_gen (N : ℕ) {u ev : ℕ → ℝ} (hH : AiryProdTailHypot
   rw [eqK] at key
   linarith
 
-/-- The Virasoro form of `low_floor_off_gen` (`eta`, `epsU`, `Wtip`, `uSite`). -/
-theorem low_floor_off (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ Nsplit P.toCutoffParams c)
-    {cA cL : ℝ} (hcA : 0 < cA) (hcL : 0 < cL)
-    (hL1 : ∀ v : ℝ, AiryCell n v → cA * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2)
-    (hε : cL * eta P c n / (n : ℝ) ^ (1 / 3 : ℝ) ≤ epsU P c n)
-    (hd : |d| ≤ (|airyZero 2| - |airyZero 1|) / 4) {D : ℝ} (hD : 0 ≤ D)
-    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
-      |airyZero k - uSite P.toCutoffParams c k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
-    (hS : 4 * (5 * D * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
-      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * D ^ 2) ≤ 1 / 4)
-    {v : ℝ} (hv : AiryCell n v) (hne : v ≠ |airyZero n|) :
-    cA * cL ^ 2 / 16 * (eta P c n ^ 2 / n) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re :=
-  low_floor_off_gen _ (UpperE8.wtip_tail_hyp P c) d (ηn := eta P c n) (UpperE1.etaOfCoshm1_nonneg _) hn hnN
-    (fun k _ hk => by unfold uSite; exact if_pos hk) (fun k hk => by unfold epsU; rw [if_neg]; omega)
-    hcA hcL hL1 hε hd hD hdisp hS hv hne
-
 /-- **The floor off the node over `D : UpperDatum`** (`etaOf`, `epsUOf`, `WtipOf`). -/
 theorem low_floor_offOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
     (hnN : n ≤ Nsplit P.toCutoffParams c)
@@ -364,10 +329,6 @@ lemma wtip_re_continuous_gen {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesis 1
   have hW : Differentiable ℂ (airyWindowProd 1 (airyZero 1 - d) u ev) :=
     FormalResearch.ModularBootstrap.Upper.Window.airyWindowProd_differentiable 1 le_rfl (airyZero 1 - d) _ _ hH
   exact Complex.continuous_re.comp (hW.continuous.comp (Complex.continuous_ofReal.comp continuous_neg))
-
-/-- `v ↦ Re W_D^tip(-v)` is continuous (the Virasoro instance of `wtip_re_continuous_gen`). -/
-lemma wtip_re_continuous (P : UpperParams) (c d : ℝ) : Continuous fun v : ℝ => (Wtip P c d ((-v : ℝ) : ℂ)).re :=
-  wtip_re_continuous_gen (UpperE8.wtip_tail_hyp P c) d
 
 /-- `v ↦ Re W_D^tip(-v)` over `D : UpperDatum` is continuous. -/
 lemma wtip_re_continuousOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) :
@@ -409,22 +370,6 @@ theorem low_floor_gen (N : ℕ) {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesi
     exact ge_of_tendsto ((wtip_re_continuous_gen hH d).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hev
   · exact low_floor_off_gen N hH d hη0 hn hnN hu0 he hcA hcL hL1 hε hd hD hdisp hS hv hne
 
-/-- The Virasoro form of `low_floor_gen` (`eta`, `epsU`, `Wtip`, `uSite`). -/
-theorem low_floor (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n) (hnN : n ≤ Nsplit P.toCutoffParams c)
-    {cA cL : ℝ} (hcA : 0 < cA) (hcL : 0 < cL)
-    (hL1 : ∀ v : ℝ, AiryCell n v → cA * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2)
-    (hε : cL * eta P c n / (n : ℝ) ^ (1 / 3 : ℝ) ≤ epsU P c n)
-    (hd : |d| ≤ (|airyZero 2| - |airyZero 1|) / 4) {D : ℝ} (hD : 0 ≤ D)
-    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
-      |airyZero k - uSite P.toCutoffParams c k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ))
-    (hS : 4 * (5 * D * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
-      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * D ^ 2) ≤ 1 / 4)
-    {v : ℝ} (hv : AiryCell n v) :
-    cA * cL ^ 2 / 16 * (eta P c n ^ 2 / n) ≤ (Wtip P c d ((-v : ℝ) : ℂ)).re :=
-  low_floor_gen _ (UpperE8.wtip_tail_hyp P c) d (ηn := eta P c n) (UpperE1.etaOfCoshm1_nonneg _) hn hnN
-    (fun k _ hk => by unfold uSite; exact if_pos hk) (fun k hk => by unfold epsU; rw [if_neg]; omega)
-    hcA hcL hL1 hε hd hD hdisp hS hv
-
 /-- **The floor on the whole cell over `D : UpperDatum`** (`etaOf`, `epsUOf`, `WtipOf`). -/
 theorem low_floorOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
     (hnN : n ≤ Nsplit P.toCutoffParams c)
@@ -446,10 +391,7 @@ theorem low_floorOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low.low_floorOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms low_floorOf
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low.low_floor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms low_floor
+#print axioms low_floorOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low.t1_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -24,9 +24,6 @@ open FormalResearch.Special
 lemma airyAi_cont : Continuous airyAi :=
   continuous_iff_continuousAt.2 fun x => (hasDerivAt_airyAi x).continuousAt
 
-lemma airyAi'_cont : Continuous airyAi' :=
-  continuous_iff_continuousAt.2 fun x => (hasDerivAt_airyAi' x).continuousAt
-
 /-- `f s = Ai(-(r²+s))`, `f' s`. -/
 noncomputable def ff (r s : ℝ) : ℝ := airyAi (-(r ^ 2 + s))
 noncomputable def ff1 (r s : ℝ) : ℝ := -airyAi' (-(r ^ 2 + s))

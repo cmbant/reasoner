@@ -150,31 +150,6 @@ theorem cell1_core {cS Cw K V Cτ Kδ : ℝ} (hcS : 0 < cS) (hCw : 1 ≤ Cw) (hK
   linarith only [this]
 
 open UpperA4Pref in
-/-- **Cell 1, the comparison lemma consumed by `A4Core`** (pointwise in `x`, Virasoro form): `ĥ_0(x) ≤ u(x)` from the
-`E7` window identity (with `|E_sm + Ξ| ≤ log 2`), `E8cellFirst` (`Re W ≥ C_w^{-1}(v - |a_1| - d)`), `Pref ≥ c_* c'`, the
-slope bound, the negative-side bound (`neg_bdd_pt`) with `τ_reg ≤ C_τ c'^{1/3} δ`, and `x ≥ χ'_1 + C_1^x c'^{-2} log c'`. -/
-theorem cell1_pt {cS Cw K V Cτ : ℝ} (hcS : 0 < cS) (hCw : 1 ≤ Cw) (hK : 0 ≤ K) (hV : 0 ≤ V)
-    (hCτ : 0 ≤ Cτ) {P : UpperParams} {c d x Esm Xi τ : ℝ} (hc : 3 ≤ c)
-    (hid : uProf P c d x * Real.exp (c * Lfun x) =
-      (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *
-        kappaComb * (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re *
-          Fexact P.toCutoffParams c x *
-          Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar) + (Esm + Xi)))
-    (hE : |Esm + Xi| ≤ Real.log 2)
-    (hPref : cS * c ≤ PrefA4 P.toCutoffParams c x)
-    (hW : Cw⁻¹ * (kappaComb * sigmaHat P.toCutoffParams c x - (|airyZero 1| + d)) ≤
-      (Wtip P c d ((-(kappaComb * sigmaHat P.toCutoffParams c x) : ℝ) : ℂ)).re)
-    (hsl : kappaComb * (x - chi1 P.toCutoffParams c d) / (4 * lam c) ≤
-      kappaComb * sigmaHat P.toCutoffParams c x - (|airyZero 1| + d))
-    (hH : -(K * (1 + V)) * (c ^ (1 / 3 : ℝ) * τ + c ^ (-(1 / 3) : ℝ)) ≤
-      -hhatProf P c d x * Real.exp (c * Lfun x))
-    (hτ : τ ≤ Cτ * c ^ (1 / 3 : ℝ) * delta P.toCutoffParams c)
-    (hx : chi1 P.toCutoffParams c d + c1x cS Cw kappaComb kTip K V Cτ P.Kδ * (c ^ (-2 : ℝ) * Real.log c) ≤ x) :
-    hhatProf P c d x ≤ uProf P c d x :=
-  cell1_core hcS hCw hK hV hCτ P.Kδ_pos.le hc
-    (fun hWr => e7_window_lower (by linarith) hid hE hWr) (Real.exp_pos _) hPref hW hsl hH
-    (by simpa [delta] using hτ) hx
-
 open UpperA4Pref in
 /-- **Cell 1 over `D : UpperDatum`** (the datum form of `cell1_pt`: `uProfOf`, `hhatProfOf`, `WtipOf`, `chi1Of`,
 `sigmaHatOf`, `PrefA4Of`, `FexactOf`). -/
@@ -200,10 +175,6 @@ theorem cell1_ptOf (D : OuterStrip.UpperDatum) {cS Cw K V Cτ : ℝ} (hcS : 0 < 
   cell1_core hcS hCw hK hV hCτ P.Kδ_pos.le hc
     (fun hWr => e7_window_lowerOf D (by linarith) hid hE hWr) (Real.exp_pos _) hPref hW hsl hH
     (by simpa [delta] using hτ) hx
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell1.cell1_pt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms cell1_pt
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell1.cell1_arith' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
