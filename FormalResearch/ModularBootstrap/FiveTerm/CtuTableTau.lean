@@ -311,4 +311,37 @@ lemma I3Amp_three : I3Amp (Aexp 3) =
     -(π / 4) + 5 / 12 + (1 / 4 - M14) / (1 - (1 / 4) ^ 2) + (3 / 4 - M34) / (1 - (3 / 4) ^ 2) +
       15 * √2 / 8 * Real.arsinh 1 := good_ell_three.2.2.2
 
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.I1Amp_half' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms I1Amp_half
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.I3Amp_half' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms I3Amp_half
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.I1Amp_one'' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms I1Amp_one'
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.I3Amp_one'' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms I3Amp_one'
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.I1Amp_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms I1Amp_two
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.I3Amp_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms I3Amp_two
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.I1Amp_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms I1Amp_three
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.I3Amp_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms I3Amp_three
+
 end FormalResearch.ModularBootstrap.FiveTerm.CtuTable

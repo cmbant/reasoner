@@ -50,7 +50,7 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | A5 top (U11-B5), two-sided `ctu:main` (U12) | `gw_c14_window`, `gw_c14_vacuum`; `five_term_upper_gw_uncond`, `ctu_main_gw_uncond` | `UpperA5WindowGW`, `UpperGWUncond` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
 
-**Remaining:** the B5 retirement of Virasoro duplicates (A4 `a4NOf`/`gw_a4` and A5 `gw_c14_vacuum` are done; A5's duplicates are listed in U11-B5), and the companions (U13). The general-weight upper headline and the two-sided `ctu:main` are unconditional (`five_term_upper_gw_uncond`, `ctu_main_gw_uncond`, U12). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
+**Remaining:** the B5 retirement of Virasoro duplicates (A4 `a4NOf`/`gw_a4` and A5 `gw_c14_vacuum` are done; A5's duplicates are listed in U11-B5), and the optional `c`-centred form of U13 (the companions `ctu:O1`, `ctu:table` are done). The general-weight upper headline and the two-sided `ctu:main` are unconditional (`five_term_upper_gw_uncond`, `ctu_main_gw_uncond`, U12). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
 A5: no sign of `c_1(δ)` or `c_0^*`, no `p = 0` integrability, no `e^{-πx}` outer rate. Every `e^{-π|x-y|}` in E7 is
 Blaschke-pair geometry and weight-free. The genuinely weight-dependent content is small: E7 has 3 files, A4 none,
 and A5's weight dependence is carried by the invariance identities proved in U11-B0.
@@ -505,16 +505,34 @@ statements those of the `_of_vacuum` forms below minus `hV`.
   Check this with `rfl`/`unfold` first. State `ctu:main` with the paper's `g1, g3` named
   (`g1OutWA`, `g3OutWA` of `jetAmplitude_nullAmp prob`).
 
-### U13: companions
+### U13: companions (done, except the optional `c`-centred form)
 
-- **`ctu:O1`:** a corollary of `ctu:main` (both displays, about 60 lines). The bounded-remainder part already holds
-  independently: `pmix_o1_common (CommonSource.ofProblem prob)`.
+- **`ctu:O1`: done.** `CtuO1GW.ctu_O1_gw`: for every `prob`, `∃ c₀ C, 0 ≤ C ∧ ∀ c ≥ c₀`, both displays
+  (`|Δ_best - c/Λ_V - A_opt c^{1/3}| ≤ C`, `|... - c₀^*| ≤ C c^{-1/3}`) and the Theorem FW-C clause (every
+  `AdmissibleSpectrum prob (c/12)` with all levels `≥ T_gap` has `c/12 + T_gap ≤ c/Λ_V + A_opt c^{1/3} + c₀^* + C c^{-1/3}`,
+  from `theorem_fwC_le_T_V_unconditional` and `Δ_best = c/12 + T_V`). Both displays follow from `ctu_main_gw_uncond`
+  alone (error scales `c^{-2/3}, c^{-1}, c^{-1}log c ≤ (3/2) c^{-1/3}` for `c ≥ 1`); `pmix_o1_common` is not needed.
+- **`ctu:table`: done (closed forms).** `c_0^*` normalisation checked: `Mixtures.c0StarOf = jMinWA = alphaTip * g1OutWA`
+  and `alphaTip = ξ_*/(4√2)` as in the paper; the closed-form rows below reproduce the paper's `c_0^*`, and the decimals
+  of the paper's table agree with the closed forms (re-evaluated with `mpmath`, `verify_constant_term_universality.py`).
+  No error found in the paper's table or in `ctu:piece4`.
+  - `CtuTableBlocks`: the integrands are combinations of five blocks `q⁻²`, `1/(q(1+q))`, `1/(q(q+λ))`, `1/(a³b)`
+    (`a = √q`, `b = √(1+q)`, `r = t/(1+q)`), each `Good` (integrable, with `∫` and `∫ (f - f 0)/t²`): antiderivatives
+    `arctan t`, `r`, `arctan(κ r)`, `2π·shiftPrim`, and for `I₃` of `1/(a³b)` the antiderivative `Hr` in `r`; the `I₃`
+    integrands of `bl1`, `blLam` reduce pointwise to `I₁` blocks (`(B_λ - B_λ(0))/t² = (λB₁ - B_λ)/(1-λ²)`).
+  - `CtuTableTau`: `ℓ_μ = (n/2)/(((a+b)^n - 1) q a b)` (`n = 4μ`) is an explicit block combination for `μ = 1/2, 1, 2, 3`
+    (identity proved after the parametrisation `a = (1-s²)/(2s)`, `b = (1+s²)/(2s)`); `I1Amp_*`, `I3Amp_*` for the four `μ`.
+  - `CtuTable`: `tau1`, `tau3`, `g1_prob`, `g3_prob` (`ctu:g13`), and the rows `table_virasoro`, `table_ns`, `table_u1vir`,
+    `table_w3`, `table_w4` (jets for all five; `c_0^*`, `γ_0` for NS and `U(1)^k × Vir`).
+  - Not in Lean: the decimal values (quadrature evidence in the paper), the `c`-centred columns `B_0^*`, `d_{2,c}^*` (algebra
+    from `c_vac`, `Λ_V`, `A_opt`), and `c_0^*, γ_0, d_2^*` of `𝒲₃`, `𝒲₄` beyond the jets.
+  - Paper additions available (verified in Lean, not stated in the paper): `τ₁(2) = 2 + 4/π + 16√3/9 - 16√2 ξ_*`,
+    `τ₃(2) = 14/3 - 428/(9π) + 592√3/81 - (16√2/3) ξ_*`, `g₃(𝒲₃) = 91/3 - 130/π + 1184√3/81 - (64√2/3) ξ_*`, and the `μ = 3`
+    values through `M₁/₄ = (8/√15) arctan(√15/5)`, `M₃/₄ = (8√7/7) arctan(1/√7)`:
+    `τ₁(3) = 2 + 4/π + 8(M₁/₄ + M₃/₄)/π - 24√2 ξ_*`, `g₁(𝒲₄) = 27 + 46/π + 64√3/9 + 16(M₁/₄ + M₃/₄)/π - 160√2 ξ_*`.
 - **`c`-centred form:** `FixedWeightProblem` has no `c_vac`. Take `c_vac` as a parameter with
   `c̃ = c - c_vac`; `UpperFiveTermPaper`/`UpperFiveTermPhysical` hard-code `c_vac = 1`. This is optional; do it
   only if a consumer (`int:main` five-term corollary, `sr:single-level` first atom) needs it.
-- **`ctu:table`:** independent of U9-U12, about 400 lines plus the `μ = 2, 3` change of variables and rational
-  integration. It can run in parallel at any time. Check the `c_0^*` normalisation against `Mixtures/PmixJets.c0StarOf`
-  first.
 
 ## 3. Practice for the remaining packages
 
@@ -536,7 +554,7 @@ statements those of the `_of_vacuum` forms below minus `hV`.
 1. U10-B3 (U9 is done: `e7Of`, `gw_e7`).
 2. U12.
 
-Run in parallel with step 1: U10-B1/B2, U11-B2, and U13 `ctu:table`.
+Run in parallel with step 1: U10-B1/B2 and U11-B2 (U13 is done).
 
 About 60k lines are touched, of which about 3k are new content (U9 3 files, U10 about 100 lines, U11-B0 about
 1.5k, U12 about 0.5k).

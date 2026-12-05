@@ -481,4 +481,17 @@ lemma good_blRad : Good blRad (√2 * Real.arsinh 1) (-(1 / 4) - 5 * √2 / 8 * 
     rw [Hr_one]; field_simp; linear_combination (80 * Real.arsinh 1) * hs
   rwa [e1, e2] at h
 
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.good_blRad' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms good_blRad
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.good_bl1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms good_bl1
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTable.good_bl2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms good_bl2
+
 end FormalResearch.ModularBootstrap.FiveTerm.CtuTable
