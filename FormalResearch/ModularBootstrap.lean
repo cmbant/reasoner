@@ -1239,6 +1239,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL4TipNeg
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4PartISlice
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4PartIc
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4PartIa
+public import FormalResearch.ModularBootstrap.Spin.SpinZL4PartIb
+public import FormalResearch.ModularBootstrap.Spin.SpinZL4PartI
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuTildeShift
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuTildeIntegral
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra

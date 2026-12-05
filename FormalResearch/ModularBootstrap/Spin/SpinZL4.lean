@@ -314,12 +314,14 @@ tail sum) is `O(a^{-D}) M[Φ]` once `K` is large.  `F Φ Tcut x` is `partISum` (
 
 The statement is over the whole region, not only `t_L ≥ t_R`; as `ν_V`, `Φ` and `H^{(8,6,1)}` are
 swap symmetric this is twice the paper's quantity.  The Part II instance is proved
-(`l4PartIINuV`); the Part I instance `L4PartINuV` is a **named input, not proved in Lean**; see the
-plan (§10).  The transfer from a pointwise slice bound `|H(b')| e^{12aL(b')} ≤ β` to a `ν_V` integral
-is `partISum_nuV_le_of_slice`; the slice bound is proved for case (a) (`l4PartISlice_a`,
-`SpinZL4PartIa`) and case (c) (`l4PartISlice_c`, `SpinZL4PartIc`).  Open: case (b) (the box symbol
-`M = exp(aQ)` of `K.4`(2)-(3) in `tip_average` with the monotone-in-`κ̃` argument of `spinnotes:L4`
-(b)(i)-(iii)) and the combination of the three slice bounds. -/
+(`l4PartIINuV`); the Part I instance `L4PartINuV` is a **named input, not proved in this file**; see
+the plan (§10).  The transfer from a pointwise slice bound `|H(b')| e^{12aL(b')} ≤ β` to a `ν_V`
+integral is `partISum_nuV_le_of_slice`; the slice bound is proved for case (a) (`l4PartISlice_a`,
+`SpinZL4PartIa`), the sub-case `t' < 0.24 a` of case (b) (`l4PartISlice_b1`, `SpinZL4PartIb`) and
+case (c) (`l4PartISlice_c`, `SpinZL4PartIc`).  `l4PartINuV_of_box` (`SpinZL4PartI`) proves
+`L4PartINuV` from the named hypothesis `L4PartIBoxSlice`, the remaining sub-case of (b)
+(`0.24 a ≤ t' < T_cut`: the box symbol `M = exp(aQ)` of `K.4`(2)-(3) in `tip_average` with the
+monotone-in-`κ̃` argument of `spinnotes:L4` (b)(i)-(iii)). -/
 def L4SliceBound (F : (ℝ × ℝ → ℝ) → ℝ → ℝ × ℝ → ℝ) : Prop :=
   ∀ D : ℝ, ∃ K0 C : ℝ, 1 ≤ K0 ∧ 0 ≤ C ∧ ∀ K : ℝ, K0 ≤ K → ∃ a0 : ℝ, ∀ a : ℝ, a0 ≤ a →
     ∀ Φ : ℝ × ℝ → ℝ, SpinTestClass a Φ →
