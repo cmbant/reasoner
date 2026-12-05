@@ -26,6 +26,11 @@ for every `FixedWeightProblem`, with no sign hypothesis on `c_0^*` (checked at `
 `GeneralWeight/SignFreeLowerCheck`). FIVE-L was generalised in place, and every Virasoro declaration was re-derived
 under its old name.
 
+**Wiring into consumers: DONE.** `ctu:O1` identifies `T_V - T_* → c_0^*(w,Q)` (`SingleLevelC0Star.T_V_sub_TStar_tendsto`); this gives
+`sr:single-level` / `dsl:d1-asym` with `b = c_0^*` (`one_level_d1_asym_c0`, `one_level_near_opt_mass_c0`) and its integer-spectrum form
+(`IntMainFiveTerm.int_optimiser_first_cluster_c0`); `IntMainFiveTerm.int_main_five_term` is the five-term corollary of `int:main`;
+`pmix:main` liminf (`Mixtures/PmixMain.pmix_main_1_liminf`) is unconditional through `GeneralWeight.pmix_liminf_unconditional`, which does not use the upper half.
+
 **Upper half: DONE** (U12, `five_term_upper_gw_uncond`, `ctu_main_gw_uncond`). FIVE-U was generalised in place over the datum stack
 `OuterStripDatum ⊂ OuterTipDatum ⊂ UpperDatum`. The general-weight instances are `gwOuterStripDatum`
 (`OuterStripGW`), `gwOuterTipDatum` (`OuterTipGW`) and `gwUpperDatum prob` (`UpperDatumGW`). The Virasoro instances
