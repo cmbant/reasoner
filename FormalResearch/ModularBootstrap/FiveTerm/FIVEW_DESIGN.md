@@ -47,9 +47,10 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | A4 (top, `c13_regionI` with `nmin`) | `gw_a4 prob : A4ConclNOf (gwUpperDatum prob)`, from the unconditional `UpperFinalA4.a4NOf D` | `UpperA4GW`, `UpperFinalA4` |
 | ETauReg | `gw_etauReg` | `UpperTauRegGW` |
 | A5 Cardy/density objects (U11-B0) | `gw_thermalMatches` and the `gw_*` instances | `UpperA5CoreGW` |
+| A5 top (U11-B5), two-sided `ctu:main` (U12) | `gw_c14_window`, `gw_c14_vacuum`; `five_term_upper_gw_uncond`, `ctu_main_gw_uncond` | `UpperA5WindowGW`, `UpperGWUncond` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
 
-**Remaining:** A4 only its B5 retirement of Virasoro duplicates (the datum top `a4NOf` and `gw_a4` are done), A5 (U11; its one open input to the upper headline is `UniformEstBuf (C14VacuumOf (gwUpperDatum prob))`), the two-sided `ctu:main` (U12), and the companions (U13). The general-weight upper headline is done conditionally on that A5 input (U12 status below). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
+**Remaining:** the B5 retirement of Virasoro duplicates (A4 `a4NOf`/`gw_a4` and A5 `gw_c14_vacuum` are done; A5's duplicates are listed in U11-B5), and the companions (U13). The general-weight upper headline and the two-sided `ctu:main` are unconditional (`five_term_upper_gw_uncond`, `ctu_main_gw_uncond`, U12). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
 A5: no sign of `c_1(δ)` or `c_0^*`, no `p = 0` integrability, no `e^{-πx}` outer rate. Every `e^{-π|x-y|}` in E7 is
 Blaschke-pair geometry and weight-free. The genuinely weight-dependent content is small: E7 has 3 files, A4 none,
 and A5's weight dependence is carried by the invariance identities proved in U11-B0.
@@ -417,16 +418,35 @@ from `FPFinal`).
     - For B5: `FPSite τ0 rs Cm P.toCutoffParams c (sigmaHatOf ..) (xsplitOf ..) (windowCombWeightOf .. T ..)` is the
       projection `⟨A, g1, Mw, h0, hMwC, hNR, hσR, hAd, hAb, hAid, hg1, hTay⟩` of `SiteModelOutOf D T ...` (B2 part 1).
       `finitePartWindowOf` uses `UpperA5Chi1Le.chi1_le_of_sigmaOf` directly.
-  - **B5, top (with U12):** WinFP, WindowOf, FPFinal2 give `c14_vacuumOf D T` and `gw_c14_vacuum`.
+  - **B5, top: DONE (new module `UpperA5WindowGW`; `UpperGWUncond` for U12).**
+    - `window_of_packages D T (hpkg : UniformEstBuf (WindowCombPackageOf D T τ0 a0 T1)) (hhat : WindowHatSideOf D T τ0 T1)
+      (hfp : FinitePartWindowOf D T τ0) : UniformEstBuf fun rs _ C P c d => C14WindowOf D rs C P c d`. It is the datum form of
+      `UpperA5WindowOf.c14_window_of` with its glue split: the Hankel-side half is `window_hat_side_of_contracts` (B3), so the
+      assembly is a quantifier merge plus `window_parts_core` (abstract in the window split: `W = u - h`, `nh = -h` and the three
+      estimates give `|W + d - sv| ≤ B1 + B2 + B3`) and `fpSite_of_siteModelOutOf` (the `FPSite` projection of `SiteModelOutOf`).
+      **No reordering lemma was needed**: the comb package's `(C, C')` become `Cm` of the Hankel side and of `FPSite` and `Bmx` of
+      the sample-sum clause; the window constant is `C' + (K + C') + K₄` with `K` after `(P, Cm)` and `K₄` after `(P, rs, CE, Cm, KC0)`.
+    - `c14_windowOf D T hT h4 h5 hτ hcs` (Hankel-side contracts `E4Of`, `E5Of`, `ETauRegOf`, `ECsubRegOf`; the comb package and the finite
+      part are unconditional), `c14_vacuumOf D T hT hG h1 h3 h4 h5 h6 h9 hτ hcs : UniformEstBuf fun _ _ CV P c d => C14VacuumOf D CV P c d`,
+      and, unconditionally, `gw_c14_window prob`, **`gw_c14_vacuum prob`**, checked at `probW2Q1` and `probFracMu` (`probW2Q1_c14_vacuum`,
+      `probFracMu_c14_vacuum`). Axioms `[propext, Classical.choice, Quot.sound]`.
+    - **Virasoro `c14_vacuum` (`UpperA5FPFinal2`) is not re-derived**: it would need Virasoro-to-datum bridges for `E4`, `E8`, `E8vi`,
+      `ETauReg`, `ECsubReg` (only `e7Of_of_virasoro`, `e10Of_of_virasoro` exist, and a bridge holds only for large `c` since
+      `h0Of virasoroUpperDatum = h0Vir` only there), and the Virasoro hypotheses are what `UpperFinalAssembly` consumes. The Virasoro
+      A5 chain (`UpperA5WindowOf.c14_window_of` and `c14_vacuum_of`, `UpperA5FPFinal2`, `UpperA5WinFP.window_of_parts`) is therefore
+      kept; it is the cleanup target once the Virasoro `E`-statements are instances of datum ones (the glue of `c14_window_of`
+      duplicates `window_hat_side_of_contracts` plus `window_of_packages`; `window_of_parts` would become an instance of `window_parts_core`).
+      `UpperA5WindowSlit` and `UpperA5WindowTransformBound` (no importer) can be deleted by the reviewer.
 - **Order:** B1, B3, B4 and B2 can all run now (B0, `E7Of`, `ETauRegOf` are done); then B5. The `Slit` lemma
   `c14_combB_small` needs `OuterDatum D.Wslit (KedgeW w) D.g1 D.Gout` as a hypothesis (see U12).
 
 ### U12: general-weight assembly and the two-sided `ctu:main`
 
-**Status (2026-12-05).** Steps 1 and 2 are done. The upper assembly is generalised, the general-weight upper headline is proved
-conditionally on the A5 vacuum estimate (`UpperAssemblyGW`), and the two-sided `ctu:main` is proved conditionally on the same
-estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbrella). Open: `five_term_upper_gw_uncond` and
-`ctu_main_gw_uncond`, each one line once U11-B5 gives `gw_c14_vacuum`.
+**Status (2026-12-05).** U12 is done. The upper assembly is generalised (`UpperAssemblyGW`), the A5 vacuum estimate is proved at general
+weight (U11-B5, `UpperA5WindowGW.gw_c14_vacuum`), and both headlines are unconditional (module `FiveTerm/UpperGWUncond.lean`, imported from
+the umbrella): `five_term_upper_gw_uncond prob := five_term_upper_gw_of_vacuum prob (gw_c14_vacuum prob)` and
+`ctu_main_gw_uncond prob := ctu_main_gw_of_vacuum prob (gw_c14_vacuum prob)`, axioms `[propext, Classical.choice, Quot.sound]`, with
+statements those of the `_of_vacuum` forms below minus `hV`.
 
 - **Step 1, constants: done, all by `rfl`.** `Mixtures.c0StarOf w hw prob = FiveTerm.c0StarOf (gwUpperDatum prob).g1` (the
   `alphaTip` factor unfolds), `GeneralWeight.gamma0WA prob.w prob.hw (jetAmplitude_nullAmp prob) = (gwUpperDatum prob).gamma0`, and
@@ -447,7 +467,7 @@ estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbre
   `Mixtures.c0StarOf prob.w prob.hw prob` and `GeneralWeight.gamma0WA prob.w prob.hw (Mixtures.jetAmplitude_nullAmp prob)`. The other
   inputs are unconditional: `gw_membership` (A3), `gw_a1` (A1), `gw_a2` (A2), `gw_a4` (A4), `goutWA_outerDatum_g1OutWA` (`hG`).
   Axioms `[propext, Classical.choice, Quot.sound]`.
-- **Step 2, two-sided `ctu:main`: done conditionally (`FiveTerm/CtuMainGW.lean`, `CtuMainGW.ctu_main_gw_of_vacuum`).** Builds
+- **Step 2, two-sided `ctu:main`: done (`FiveTerm/CtuMainGW.lean`, `CtuMainGW.ctu_main_gw_of_vacuum`; unconditional form in `UpperGWUncond`).** Builds
   (`lake build FormalResearch.ModularBootstrap.FiveTerm.CtuMainGW`), axioms `[propext, Classical.choice, Quot.sound]`. Headline, with
   `g1 := Mixtures.g1OutWA prob.w prob.hw (Mixtures.jetAmplitude_nullAmp prob)` and `g3` likewise (`ctu:g13`):
   `∃ Cm Cp c₀, 0 < Cm ∧ 0 < Cp ∧ ∀ c, c₀ ≤ c →` `c/Λ_V + A_opt c^{1/3} + c0StarOf g1 + c1Langer c^{-1/3} + d2StarOf g1 g3 c^{-2/3} - Cm c^{-1}
@@ -458,9 +478,7 @@ estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbre
   `d2Of (c0StarOf g1) (gamma0Of g1 g3) = d2StarOf g1 g3`), so no reconciling lemma was needed. Proof: the two one-sided
   bounds (`generalWeight_ctu_five_lower`, `five_term_upper_gw_of_vacuum`) at the threshold `max (max c₀ c₁) 1`, with the constants
   replaced by `max · 1` (positivity is free: the bounds are monotone in `Cm`, `Cp` for `c ≥ 1`).
-- **Open.** (a) `five_term_upper_gw_uncond prob := five_term_upper_gw_of_vacuum prob (gw_c14_vacuum prob)` and
-  `ctu_main_gw_uncond prob := ctu_main_gw_of_vacuum prob (gw_c14_vacuum prob)`, once U11-B5 provides `gw_c14_vacuum` (one line each).
-  (b) `UpperFiveTermVir` (with `LowerMainVirasoro`) builds after the U12 assembly change.
+- **Open.** `UpperFiveTermVir` (with `LowerMainVirasoro`) builds after the U12 assembly change.
 
 **Plan (as written before U12 started; the status above supersedes it where they differ).**
 
