@@ -1202,6 +1202,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZWienerH13
 public import FormalResearch.ModularBootstrap.Spin.SpinZEqK14
 public import FormalResearch.ModularBootstrap.Spin.SpinZFStarPos
 public import FormalResearch.ModularBootstrap.Spin.SpinZBCoth
+public import FormalResearch.ModularBootstrap.Spin.SpinZK1Growth
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipAbstract
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipPoisson
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipSlit
