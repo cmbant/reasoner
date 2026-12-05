@@ -27,10 +27,12 @@ namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
 open FormalResearch.Special FormalResearch.ModularBootstrap
 
-/-- **The analytic input of the Theorem L.8 limit argument** (rows `H n j`, `F n j`, weights `ω n j`).
-Each field is one step of the proof of `spinnotes:L8`, stated for the weighted sums
-`𝓗 n = ∑_{j < J n} ω n j H n j`, `Ψ n = ∑_j ω n j F n j`. -/
-structure L8Limit (J : ℕ → ℕ) (H F : ℕ → ℕ → ℂ → ℂ) (ω : ℕ → ℕ → ℝ) (u₁ : ℝ)
+/-- **The row-level analytic input of the Theorem L.8 limit argument** (rows `H n j`, `F n j`,
+weights `ω n j`, near-slit densities `W n`): the facts about the concrete rows that do not involve
+the feasibility threshold `u₁`. Each field is one step of the proof of `spinnotes:L8`, stated for the
+weighted sums `𝓗 n = ∑_{j < J n} ω n j H n j`, `Ψ n = ∑_j ω n j F n j`. They are proved for the
+concrete Airy rows in `SpinZL8Rows` and `SpinZL8Hardy`. -/
+structure L8RowFacts (J : ℕ → ℕ) (H F : ℕ → ℕ → ℂ → ℂ) (ω : ℕ → ℕ → ℝ)
     (W : ℕ → ℝ → ℝ) : Prop where
   ω_nonneg : ∀ n j, 0 ≤ ω n j
   ω_le_one : ∀ n j, ω n j ≤ 1
@@ -45,15 +47,6 @@ structure L8Limit (J : ℕ → ℕ) (H F : ℕ → ℕ → ℂ → ℂ) (ω : �
   /-- `∫_{-R}^R |𝓗 n| ≤ C`, uniformly in `R` (Fatou step) -/
   l1 : ∃ C : ℝ, ∀ R : ℝ, 0 ≤ R → ∀ᶠ n in atTop,
     ∫ x in (-R)..R, ‖rowSum (J n) (ω n) (H n) (x : ℂ)‖ ≤ C
-  /-- the negative mass on the feasible band vanishes: `∑_j ω ∫_{-R}^{u₁} (Re H_j)_- → 0` -/
-  neg : ∀ R : ℝ, -R < u₁ → Tendsto (fun n => ∑ j ∈ Finset.range (J n),
-    ω n j * ∫ x in (-R)..u₁, max (-(H n j (x : ℂ)).re) 0) atTop (𝓝 0)
-  /-- the signed mass `∫_{-R}^R 𝓗 n ≤ C e^{-c R^{3/2}} + o(1)` -/
-  signed : ∃ C c : ℝ, 0 < c ∧ ∀ R : ℝ, 1 ≤ R → ∀ ε > 0, ∀ᶠ n in atTop,
-    ∫ x in (-R)..R, (rowSum (J n) (ω n) (H n) (x : ℂ)).re ≤ C * Real.exp (-c * R ^ (3 / 2 : ℝ)) + ε
-  /-- nontriviality: the weighted absolute mass on `[-R, R]` stays `≥ 1/16` -/
-  nontriv : ∃ R₁ : ℝ, ∀ R : ℝ, R₁ ≤ R → ∀ᶠ n in atTop,
-    1 / 16 ≤ ∑ j ∈ Finset.range (J n), ω n j * ∫ x in (-R)..R, ‖H n j (x : ℂ)‖
   /-- the raw average `Ψ n - 𝓗 n → 0` locally uniformly on the slit plane (`eq:L-raw-average`) -/
   raw : ∀ R : ℝ, 0 ≤ R → ∀ ε > 0, ∀ᶠ n in atTop, ∀ z ∈ ball (0 : ℂ) R, z ∈ Complex.slitPlane →
     ‖rowSum (J n) (ω n) (F n) z - rowSum (J n) (ω n) (H n) z‖ ≤ ε
@@ -67,6 +60,20 @@ structure L8Limit (J : ℕ → ℕ) (H F : ℕ → ℕ → ℂ → ℂ) (ω : �
     ENNReal.ofReal ‖airyQG (rowSum (J n) (ω n) (F n)) ((x : ℂ) + (y : ℂ) * I)‖ ≤
       ENNReal.ofReal (1 + ε) *
         (∫⁻ t, ENNReal.ofReal (poissonKernel x y t) * ENNReal.ofReal (W n t)) + ENNReal.ofReal ε
+
+/-- **The analytic input of the Theorem L.8 limit argument**: the row facts `L8RowFacts` together with
+the three facts about the feasible band `ũ ≤ u₁` (negative mass, signed mass, nontriviality). -/
+structure L8Limit (J : ℕ → ℕ) (H F : ℕ → ℕ → ℂ → ℂ) (ω : ℕ → ℕ → ℝ) (u₁ : ℝ)
+    (W : ℕ → ℝ → ℝ) : Prop extends L8RowFacts J H F ω W where
+  /-- the negative mass on the feasible band vanishes: `∑_j ω ∫_{-R}^{u₁} (Re H_j)_- → 0` -/
+  neg : ∀ R : ℝ, -R < u₁ → Tendsto (fun n => ∑ j ∈ Finset.range (J n),
+    ω n j * ∫ x in (-R)..u₁, max (-(H n j (x : ℂ)).re) 0) atTop (𝓝 0)
+  /-- the signed mass `∫_{-R}^R 𝓗 n ≤ C e^{-c R^{3/2}} + o(1)` -/
+  signed : ∃ C c : ℝ, 0 < c ∧ ∀ R : ℝ, 1 ≤ R → ∀ ε > 0, ∀ᶠ n in atTop,
+    ∫ x in (-R)..R, (rowSum (J n) (ω n) (H n) (x : ℂ)).re ≤ C * Real.exp (-c * R ^ (3 / 2 : ℝ)) + ε
+  /-- nontriviality: the weighted absolute mass on `[-R, R]` stays `≥ 1/16` -/
+  nontriv : ∃ R₁ : ℝ, ∀ R : ℝ, R₁ ≤ R → ∀ᶠ n in atTop,
+    1 / 16 ≤ ∑ j ∈ Finset.range (J n), ω n j * ∫ x in (-R)..R, ‖H n j (x : ℂ)‖
 
 /-! ### Measure-theoretic helpers for the Hardy step -/
 

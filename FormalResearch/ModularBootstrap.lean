@@ -1268,6 +1268,9 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL8NoCancel
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Limit
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Inputs
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Localisation
+public import FormalResearch.ModularBootstrap.Spin.SpinZL8Rows
+public import FormalResearch.ModularBootstrap.Spin.SpinZL8Hardy
+public import FormalResearch.ModularBootstrap.Spin.SpinZL8Cardy
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
