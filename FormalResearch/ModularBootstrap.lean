@@ -1234,6 +1234,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL6CircleBox
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6CirclePoly
 public import FormalResearch.ModularBootstrap.Spin.SpinZL7L41
 public import FormalResearch.ModularBootstrap.Spin.SpinZL7Band
+public import FormalResearch.ModularBootstrap.Spin.SpinZL7Inverse
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Scaled
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6ScaledFull
 public import FormalResearch.ModularBootstrap.Spin.SpinZL5Shift
