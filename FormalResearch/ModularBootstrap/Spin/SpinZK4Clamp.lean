@@ -1446,9 +1446,9 @@ theorem k3_cover_clamped (E : SpinZEnclosures) :
             volume 0 1 ∧
           IntervalIntegrable (fun v => Sm' v / v ^ 2) volume 0 1 ∧
           szF12 kappaStar Δ +
-              2 / π * ∫ s in (0 : ℝ)..1,
-                edgeG (polyFam K d (coef i) (isDelta i) Δ) Em' (fun _ => 0) s +
-              2 / π * ∫ v in (0 : ℝ)..1, Sm' v / v ^ 2 ≤ -cbox ∧
+              2 / π * (∫ s in (0 : ℝ)..1,
+                edgeG (polyFam K d (coef i) (isDelta i) Δ) Em' (fun _ => 0) s) +
+              2 / π * (∫ v in (0 : ℝ)..1, Sm' v / v ^ 2) ≤ -cbox ∧
           (∀ s ∈ Ioo (0 : ℝ) 1,
             (polyFam K d (coef i) (isDelta i) Δ).edgeW s ≤
                 (if Δ ≤ 125 / 10000 then 925 / 1000 else 76 / 100) ∧
@@ -1488,33 +1488,12 @@ theorem k3_cover_clamped (E : SpinZEnclosures) :
     simp [F, polyFam]
   · intro v hv
     simpa [polySlitCap, hv] using hSm'_cap v hv
-  · -- Note: `SpinZEnclosures.k3_cover` omits parentheses around the first integral, so Lean parses
-    -- the sum as `szF12 + 2/π * ∫ s, (edgeG ... s + 2/π * ∫ v, Sm v / v²)`. We preserve that exact
-    -- inequality by splitting via `intervalIntegral.integral_add`.
-    have hsplit_old :
-        ∫ s in (0 : ℝ)..1, (edgeG F Em (fun _ => 0) s + 2 / π * ∫ v in (0 : ℝ)..1, Sm v / v ^ 2) =
-        (∫ s in (0 : ℝ)..1, edgeG F Em (fun _ => 0) s) +
-          2 / π * ∫ v in (0 : ℝ)..1, Sm v / v ^ 2 := by
-      rw [intervalIntegral.integral_add hIntE intervalIntegrable_const,
-        intervalIntegral.integral_const, sub_zero, one_smul]
-    have hsplit_new :
-        ∫ s in (0 : ℝ)..1, (edgeG F Em' (fun _ => 0) s + 2 / π * ∫ v in (0 : ℝ)..1, Sm' v / v ^ 2) =
-        (∫ s in (0 : ℝ)..1, edgeG F Em' (fun _ => 0) s) +
-          2 / π * ∫ v in (0 : ℝ)..1, Sm' v / v ^ 2 := by
-      rw [intervalIntegral.integral_add hIntE' intervalIntegrable_const,
-        intervalIntegral.integral_const, sub_zero, one_smul]
-    change szF12 kappaStar Δ +
-        2 / π * ∫ s in (0 : ℝ)..1, (edgeG F Em' (fun _ => 0) s +
-          2 / π * ∫ v in (0 : ℝ)..1, Sm' v / v ^ 2) ≤ -cbox
-    rw [hsplit_old] at hMargin
-    rw [hsplit_new]
+  · -- The conclusion is parenthesised (`2/π * (∫ ...)`), so each integral is compared on its own:
+    -- the clamped edge integral is bounded by the original one (`hintE_le`), the clamped slit
+    -- integral by `hintS_le`, and both are scaled by `2/π ≥ 0`.
     have hpi : 0 ≤ 2 / π := by positivity
     have h1 := mul_le_mul_of_nonneg_left hintS_le hpi
-    have h2 : (∫ s in (0 : ℝ)..1, edgeG F Em' (fun _ => 0) s) +
-          2 / π * ∫ v in (0 : ℝ)..1, Sm' v / v ^ 2 ≤
-        (∫ s in (0 : ℝ)..1, edgeG F Em (fun _ => 0) s) +
-          2 / π * ∫ v in (0 : ℝ)..1, Sm v / v ^ 2 := add_le_add hintE_le h1
-    have h3 := mul_le_mul_of_nonneg_left h2 hpi
+    have h2 := mul_le_mul_of_nonneg_left hintE_le hpi
     linarith
 
 /-! ### Section 5: Instantiated `eq:K14`, `eq:K15`, and tip-slope consequences -/
