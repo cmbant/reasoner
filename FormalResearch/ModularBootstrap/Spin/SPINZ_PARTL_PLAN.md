@@ -262,6 +262,13 @@ Review answer: `/home/user/scratch/codex/spinz_answer.md` (not in the repo; the 
   asserts the tip-expansion radius and remainder uniformly on compact `b_t` ranges with `A > 0`; Lean's `tip_uniform` covers only a
   neighbourhood of `(1,0)`. Enough for the small-spin use; the fixed-radius use `eq:L29c` on wider cones (L.4) needs a compactness version
   of `tip_uniform` (same holomorphy argument at each `(A₀,Δ₀)`, then a finite cover).
+- **L.7(1)–(2) (done; `Spin/SpinZL7Chart`, `Spin/SpinZL7PotJet`, agy, reviewed).** Airy chart (`airyB`, `airyZeta`, `airyChartEta_bound`,
+  `airyZeta_cube_sub_le`, `airyZeta_realBand_slitFace`, exact `−4/3` = `betaTip`: `airy_cubic_coeff_eq`); `eq:L34` (`spinZ_L7_part1_of_enclosures`,
+  error `O(a^{−1/3}(log a)^{4/3})`, sharper than the paper's), witnesses at `κ_*` with the `−40Δ²` slope (`critical_slit_witnesses`); `eq:L37` on
+  the real band and on the complex disc (`spinZ_L7_part2`, `spinZ_L7_part2_disc`, unconditional), the Poisson split, and the Cauchy bounds at
+  `|q| = 3/2`, `|q̃| = 6`, `|q| = 6q₀` (constant 8). **Next (agy's split):** `SpinZL7L41` (`eq:L41` by damped Poisson–Jensen on `φh`, and
+  `eq:L-polynomial-circle` by `max_modulus_bound_disc`), `SpinZL7Band` (L.7(3), `eq:airy-band-mass`), `SpinZL7Inverse` (L.7(4),
+  `eq:L-damped-inverse` via `eq:L-MM`), `SpinZL7Average` (L.7(5), freezing the complex-disc jet `spinZ_L7_part2_disc`, no real-`j` derivative).
 - **L.7(5) linear-jet freezing.** With `F_j = aΔ_j(P₄ − h₄)` and `L_j = −λ_j u(Q−1)` on `|Q| ≤ 6`, `|u| ≤ R`:
   `|F_j − L_j| ≤ Ca^{−1/3}(λ_j²R + λ_jR^{3/2})` and `|e^F − e^L| ≤ |F − L| e^{max(Re F, Re L)}`; Cauchy gives
   `|c_jm − p_jm| ≤ 6^{−m}(…)e^{Cλ_jR}` and, since `λ_r − λ_j = mε`, `|p_jm − p_rm| ≤ C6^{−m}mεR e^{Cλ_rR}`. The shift `d_m = m/s_a` is exact;
