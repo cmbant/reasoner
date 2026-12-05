@@ -419,8 +419,10 @@ from `FPFinal`).
 
 ### U12: general-weight assembly and the two-sided `ctu:main`
 
-**Status (2026-12-04).** Step 1 is done. The upper assembly is generalised, and the general-weight upper headline is proved
-conditionally on the A5 vacuum estimate (`UpperAssemblyGW`). Open: the two-sided `ctu:main` and `five_term_upper_gw_uncond`.
+**Status (2026-12-05).** Steps 1 and 2 are done. The upper assembly is generalised, the general-weight upper headline is proved
+conditionally on the A5 vacuum estimate (`UpperAssemblyGW`), and the two-sided `ctu:main` is proved conditionally on the same
+estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbrella). Open: `five_term_upper_gw_uncond` and
+`ctu_main_gw_uncond`, each one line once U11-B5 gives `gw_c14_vacuum`.
 
 - **Step 1, constants: done, all by `rfl`.** `Mixtures.c0StarOf w hw prob = FiveTerm.c0StarOf (gwUpperDatum prob).g1` (the
   `alphaTip` factor unfolds), `GeneralWeight.gamma0WA prob.w prob.hw (jetAmplitude_nullAmp prob) = (gwUpperDatum prob).gamma0`, and
@@ -441,10 +443,21 @@ conditionally on the A5 vacuum estimate (`UpperAssemblyGW`). Open: the two-sided
   `Mixtures.c0StarOf prob.w prob.hw prob` and `GeneralWeight.gamma0WA prob.w prob.hw (Mixtures.jetAmplitude_nullAmp prob)`. The other
   inputs are unconditional: `gw_membership` (A3), `gw_a1` (A1), `gw_a2` (A2), `gw_a4` (A4), `goutWA_outerDatum_g1OutWA` (`hG`).
   Axioms `[propext, Classical.choice, Quot.sound]`.
-- **Open.** (a) `five_term_upper_gw_uncond prob := five_term_upper_gw_of_vacuum prob (gw_c14_vacuum prob)` once U11-B5 provides
-  `gw_c14_vacuum` (one line). (b) The two-sided `ctu:main`: `generalWeight_ctu_five_lower prob` with the upper headline, `Delta_best`
-  transported along `Mixtures.ofProblem_Delta_best`. (c) `UpperFiveTermVir` was not re-elaborated (its import `LowerMainVirasoro` has no
-  `.olean` in this overlay). The file is unchanged, and `UpperFinalUncond`, which carries the Virasoro assembly statement, builds.
+- **Step 2, two-sided `ctu:main`: done conditionally (`FiveTerm/CtuMainGW.lean`, `CtuMainGW.ctu_main_gw_of_vacuum`).** Builds
+  (`lake build FormalResearch.ModularBootstrap.FiveTerm.CtuMainGW`), axioms `[propext, Classical.choice, Quot.sound]`. Headline, with
+  `g1 := Mixtures.g1OutWA prob.w prob.hw (Mixtures.jetAmplitude_nullAmp prob)` and `g3` likewise (`ctu:g13`):
+  `∃ Cm Cp c₀, 0 < Cm ∧ 0 < Cp ∧ ∀ c, c₀ ≤ c →` `c/Λ_V + A_opt c^{1/3} + c0StarOf g1 + c1Langer c^{-1/3} + d2StarOf g1 g3 c^{-2/3} - Cm c^{-1}
+  ≤ prob.Delta_best c ∧ prob.Delta_best c ≤` (same main term) `+ Cp c^{-1} log c`. Matches `ctu:five` term by term: the main terms are
+  the paper's `c/Λ_V`, `A_opt c^{1/3}`, `c_0^* = α_tip g_1`, `c_1^Langer c^{-1/3}`, `d_2^* = 2c_0^*/A_opt c_1^Langer - A_opt γ_0`
+  with `γ_0 = gamma0Of g_1 g_3`; the errors are `-C_- c^{-1}` below (no logarithm, as the lower side gives) and `C_+ c^{-1} log c`
+  above. The two sides' constants agree by `rfl` (`Mixtures.c0StarOf = FiveTerm.c0StarOf g1`, `gamma0WA = gamma0Of g1 g3`,
+  `d2Of (c0StarOf g1) (gamma0Of g1 g3) = d2StarOf g1 g3`), so no reconciling lemma was needed. Proof: the two one-sided
+  bounds (`generalWeight_ctu_five_lower`, `five_term_upper_gw_of_vacuum`) at the threshold `max (max c₀ c₁) 1`, with the constants
+  replaced by `max · 1` (positivity is free: the bounds are monotone in `Cm`, `Cp` for `c ≥ 1`).
+- **Open.** (a) `five_term_upper_gw_uncond prob := five_term_upper_gw_of_vacuum prob (gw_c14_vacuum prob)` and
+  `ctu_main_gw_uncond prob := ctu_main_gw_of_vacuum prob (gw_c14_vacuum prob)`, once U11-B5 provides `gw_c14_vacuum` (one line each).
+  (b) `UpperFiveTermVir` was not re-elaborated (its import `LowerMainVirasoro` has no `.olean` in this overlay). The file is
+  unchanged, and `UpperFinalUncond`, which carries the Virasoro assembly statement, builds.
 
 **Plan (as written before U12 started; the status above supersedes it where they differ).**
 
