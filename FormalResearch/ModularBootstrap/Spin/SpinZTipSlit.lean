@@ -395,9 +395,8 @@ theorem tipW_eq_G_add_uOrigHolo {bt Δ : ℝ} (hbt : 0 < bt) (hΔ : 0 ≤ Δ) {�
 
 /-- The concrete slit data satisfies the hypotheses of the abstract tip expansion for some
 `(r, M, N)` (depending on `b_t`, `Δ`). -/
-theorem exists_tipHyp {bt Δ : ℝ} (hbt : 0 < bt) (hΔ : 0 ≤ Δ) :
-    ∃ r M N : ℝ, TipHyp (tipG (aOfBt bt) Δ) (tipF (aOfBt bt) Δ) r M N := by
-  have hA : 0 < aOfBt bt := aOfBt_pos hbt
+theorem exists_tipHyp_of_A {A Δ : ℝ} (hA : 0 < A) (hΔ : 0 ≤ Δ) :
+    ∃ r M N : ℝ, TipHyp (tipG A Δ) (tipF A Δ) r M N := by
   obtain ⟨ε, hε, hdiff⟩ := Metric.eventually_nhds_iff.1 (tipG_eventually_diff hA hΔ)
   set r := min (1 / 2 : ℝ) (√(ε / 8)) with hr
   have hr0 : 0 < r := lt_min (by norm_num) (Real.sqrt_pos.2 (by positivity))
@@ -407,13 +406,13 @@ theorem exists_tipHyp {bt Δ : ℝ} (hbt : 0 < bt) (hΔ : 0 ≤ Δ) :
           gcongr; exact min_le_right _ _
       _ = ε / 8 := Real.sq_sqrt (by positivity)
   have hsub : closedBall (0 : ℂ) (ε / 2) ⊆ ball 0 ε := closedBall_subset_ball (by linarith)
-  have hcont : ContinuousOn (tipG (aOfBt bt) Δ) (closedBall 0 (ε / 2)) := fun z hz =>
+  have hcont : ContinuousOn (tipG A Δ) (closedBall 0 (ε / 2)) := fun z hz =>
     (hdiff (by simpa using hsub hz)).continuousAt.continuousWithinAt
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : ℂ) (ε / 2)).exists_bound_of_continuousOn hcont
   have hball : ball (0 : ℂ) (4 * r ^ 2) ⊆ closedBall 0 (ε / 2) := by
     refine ball_subset_closedBall.trans (closedBall_subset_closedBall ?_)
     linarith
-  refine ⟨r, M, ∫ v in Ioo (0 : ℝ) 1, |tipF (aOfBt bt) Δ v|, ?_⟩
+  refine ⟨r, M, ∫ v in Ioo (0 : ℝ) 1, |tipF A Δ v|, ?_⟩
   refine ⟨hr0, hr1, ?_, fun z hz => hM z (hball hz), ?_, le_rfl, ?_⟩
   · intro z hz
     exact (hdiff (by simpa using hsub (hball hz))).differentiableWithinAt
@@ -422,6 +421,10 @@ theorem exists_tipHyp {bt Δ : ℝ} (hbt : 0 < bt) (hΔ : 0 ≤ Δ) :
   · intro v hv
     have hv1 : v < 1 := lt_of_le_of_lt (hv.2.trans (min_le_left _ _)) (by norm_num)
     rw [tipG_real hA.le hΔ hv.1.le hv1, tipF_eq hv.1.le hv1]
+
+theorem exists_tipHyp {bt Δ : ℝ} (hbt : 0 < bt) (hΔ : 0 ≤ Δ) :
+    ∃ r M N : ℝ, TipHyp (tipG (aOfBt bt) Δ) (tipF (aOfBt bt) Δ) r M N :=
+  exists_tipHyp_of_A (aOfBt_pos hbt) hΔ
 
 /-- **`eq:L29a`, first claim.**  On the chart `ζ = ζ_{b_t}(b)`, `Re b > 0`, `|ζ| < 1`:
 `𝒲(ζ) = 12 (L_Δ(b) + U_orig(b))` (complex identity), hence
