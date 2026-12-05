@@ -387,9 +387,12 @@ from `FPFinal`).
       Exports `SiteModelOutOf D T …`, `window_site_model_ofOf`, `SiteModelOutOf.comb_hypotheses` (the `hwC`, `hrad`,
       `hwin` inputs of `WindowHatSideOf`), `model_to_xOf_unif` (`T1` uniform in `P`), `chi1_le_chiTildeOf`, and the
       bridge `e10Of_of_virasoro : E10 → E10Of virasoroOuterTipDatum virasoroTipThermalDatum`. No Of copies.
-    - **Part 2** (10 files, about 2.2k lines): Window{Quad,Mass,CombQuad,CombEstimate,Moments,Signed,Freeze,Multiplier,
-      PhysComb,CombSide}, ending in `C14CombSideOf D T`, `window_comb_side_ofOf D T (h7 : E7Of D)` and
-      `gw_window_comb_side`. Window{Rate,Shell,FinitePart,J32,Airy,Laplace,Slit,TransformBound} are weight-free.
+    - **Part 2 DONE** (Window{Quad,Mass,CombQuad,CombEstimate,Moments,Signed,Multiplier,PhysComb,CombSide}; WindowFreeze
+      and Window{Rate,Shell,FinitePart,J32,Airy,Laplace,Slit,TransformBound} weight-free). Exports `C14CombSideOf D T`,
+      `window_comb_side_ofOf D T hT h7 h8 h8vi h10` (the `H1` input of `window_of_parts`), and in `UpperA5CombGW`:
+      `WindowCombPackageOf D T τ0 a0 T1` (bundling `C14CombSideOf`, `SiteModelOutOf` and the six comb hypotheses
+      `hwC`, `hrad`, `hwin`, `hchi`, `hGint`, `hSum` of `WindowHatSideOf`), `window_comb_packageOf D T hT`
+      (unconditional given `ThermalMatches D T`), `gw_window_comb_side prob`, `gw_window_comb_package prob`.
   - **B3, Hankel side: DONE** (Hat{Win,Total,Assembly,Eodd,Etilde,J32,Jets,Remainder}, WindowHatSide, Gx{Err,Size,Win};
     HatDvX and HatComb are weight-free and unchanged; new `UpperA5HatChart` and `UpperA5HatGW`).
     - Export: `WindowHatSideOf D T τ0 T1` (the window split, the amplitude `Cpre` with the four pointwise conditions
