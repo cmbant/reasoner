@@ -358,13 +358,17 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarQ
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarS
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBodies
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarGeo
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidGeoOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidSmall
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarR
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarCell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarCellOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearCell
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearCellOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFinal
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCoreOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Final
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Outer
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Slit
@@ -1974,6 +1978,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4A1A2GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7GW
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4GW
 public import FormalResearch.ModularBootstrap.GeneralWeight.SignFreeLowerCheck
 public import FormalResearch.ModularBootstrap.GeneralWeight.MesoscopicCircle
 public import FormalResearch.ModularBootstrap.GeneralWeight.Assembly
