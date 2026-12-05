@@ -1204,6 +1204,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZFStarPos
 public import FormalResearch.ModularBootstrap.Spin.SpinZBCoth
 public import FormalResearch.ModularBootstrap.Spin.SpinZK1Growth
 public import FormalResearch.ModularBootstrap.Spin.SpinZK1Slit
+public import FormalResearch.ModularBootstrap.Spin.SpinZCoefMult
 public import FormalResearch.ModularBootstrap.Spin.SpinZK2
 public import FormalResearch.ModularBootstrap.Spin.SpinZK4Clamp
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipAbstract
@@ -1228,7 +1229,9 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZNearTipSlit
 public import FormalResearch.ModularBootstrap.Spin.SpinZSmallSpinInputs
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6CircleGen
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Circle
+public import FormalResearch.ModularBootstrap.Spin.SpinZL6CircleCoef
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6CircleBox
+public import FormalResearch.ModularBootstrap.Spin.SpinZL6CirclePoly
 public import FormalResearch.ModularBootstrap.Spin.SpinZL7L41
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Scaled
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6ScaledFull
