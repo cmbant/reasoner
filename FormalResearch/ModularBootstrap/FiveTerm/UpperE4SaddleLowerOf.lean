@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4Amp
 /-!
 # General-weight near-saddle lower bound for `D.B0ev` and `C_pre` (`ctu:B0`, `ctu:Csub`, Lemma C13 (3))
 
-Datum-level counterparts of `UpperA4CpreLower.B0ev_saddle_re_lower` and `UpperA4CpreLower.cpre_lower`
+Datum-level forms of the saddle lower bound `B0ev_saddle_re_lower` and of `cpre_lower`
 (and the tip value `D.B0ev 0 0 = L > 0` consumed by `UpperA4Neg.cpre_upper`) for every
 `D : OuterStrip.UpperDatum`.
 
@@ -19,7 +19,7 @@ continuous at `(0, 0)` with universal positive real value `ampB0Of D 0 0 = ampB0
 * `B0ev_zero_zero_eqOf D`, `B0ev_zero_zero_posOf D`: `D.B0ev 0 0 = ampB0Of D 0 0 = (L : ℂ)` with `0 < L`;
 * `B0ev_near_zero_re_lowerOf D`: `L / 2 ≤ (D.B0ev (-a) a).re` for all small real `a` (either sign),
   without invoking `ampB0Of_oddPartI_saddle` or Cauchy integral representations;
-* `B0ev_saddle_re_lowerOf D`: the exact `a ≤ 0` signature of `UpperA4CpreLower.B0ev_saddle_re_lower`;
+* `B0ev_saddle_re_lowerOf D`: the exact `a ≤ 0` signature of `B0ev_saddle_re_lower_virasoro`;
 * `B0ev_eq_ampB0Of_saddle D`: the exact real-saddle identification `D.B0ev (-a) a = ampB0Of D (√(-a)) a`
   for small `a < 0` (datum analogue of `B0ev_eq_B0raw_saddle`, using `ampB0Of_oddPartI_saddle D`);
 * `cpre_lowerOf D`: the full A4 `CpreLower` theorem over `D`, with Virasoro re-derivations
@@ -140,7 +140,7 @@ theorem B0ev_near_zero_re_lowerOf (D : UpperDatum) :
 
 /-- **Real part of `D.B0ev` near the saddle** (`ctu:B0`, `ctu:Csub`, `cts:regI-vdC`,
 `constant_term_slit_strip.tex` Lemma C13 (3)): datum version of
-`UpperA4CpreLower.B0ev_saddle_re_lower`. There exist `L > 0`, `ε > 0` such that
+the saddle lower bound `B0ev_saddle_re_lower_virasoro`. There exist `L > 0`, `ε > 0` such that
 `L / 2 ≤ (D.B0ev (-a) a).re` for every real `a ≤ 0` with `|a| < ε`. -/
 theorem B0ev_saddle_re_lowerOf (D : UpperDatum) :
     ∃ L ε : ℝ, 0 < L ∧ 0 < ε ∧
@@ -152,7 +152,7 @@ theorem B0ev_saddle_re_lowerOf (D : UpperDatum) :
 
 /-- **Lower bound for `C_pre` near the tip over any `D : UpperDatum`** (`ctu:B0`, `ctu:Csub`,
 `cts:regI-vdC`, `constant_term_slit_strip.tex` Lemma C13 (3)): datum version of
-`UpperA4CpreLower.cpre_lower`. There exist `X, e0, c0 > 0` (depending only on `D`, with `e0 = 1/2`)
+the lower bound `cpre_lower_virasoro`. There exist `X, e0, c0 > 0` (depending only on `D`, with `e0 = 1/2`)
 such that, for `ξ_* ≤ x ≤ ξ_* + X` and `C (δ + c⁻¹) ≤ e0`, the `E4Of D` closeness clause implies
 `c0 ≤ Cpre x`. -/
 theorem cpre_lowerOf (D : UpperDatum) : ∃ X e0 c0 : ℝ, 0 < X ∧ 0 < e0 ∧ 0 < c0 ∧
@@ -195,13 +195,13 @@ theorem cpre_lowerOf (D : UpperDatum) : ∃ X e0 c0 : ℝ, 0 < X ∧ 0 < e0 ∧ 
     mul_le_mul (by linarith) hRe' (by linarith) (by positivity)
   linarith only [h3, hprod]
 
-/-- Virasoro re-derivation of `UpperA4CpreLower.B0ev_saddle_re_lower` from
+/-- Virasoro instance of the saddle lower bound, from
 `B0ev_saddle_re_lowerOf virasoroUpperDatum` (`cts:regI-vdC`, Lemma C13 (3)). -/
 theorem B0ev_saddle_re_lower_virasoro : ∃ L ε : ℝ, 0 < L ∧ 0 < ε ∧
     ∀ a : ℝ, a ≤ 0 → |a| < ε → L / 2 ≤ (UpperDesign.B0ev (-(a : ℂ)) (a : ℂ)).re :=
   B0ev_saddle_re_lowerOf virasoroUpperDatum
 
-/-- Virasoro re-derivation of `UpperA4CpreLower.cpre_lower` from
+/-- Virasoro instance of the lower bound `cpre_lowerOf`, from
 `cpre_lowerOf virasoroUpperDatum` (`cts:regI-vdC`, Lemma C13 (3)). -/
 theorem cpre_lower_virasoro : ∃ X e0 c0 : ℝ, 0 < X ∧ 0 < e0 ∧ 0 < c0 ∧
     ∀ (Cpre : ℝ → ℝ) (C δ c x : ℝ), C * (δ + c⁻¹) ≤ e0 → xiStar ≤ x → x ≤ xiStar + X →

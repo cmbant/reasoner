@@ -6,10 +6,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Cl5
 /-!
 # FIVE-U assembly A4: `E8cellMid` (the uniform assembly)
 
-`e8cellMid : UniformEstBuf E8cellMid`, in the shell of `UpperE8Cl5.e8cl5P` (same ranges, same `P_0`-constants, same data of the
+`e8cellMidOf : UniformEstBuf E8cellMid`, in the shell of `UpperE8Cl5.e8cl5P` (same ranges, same `P_0`-constants, same data of the
 cells).  The cell floor is `UpperA4MidAll.mid_pt_all`; the constants `(n_1, A, B, B_0, E_a)` it produces are `P_0`-constants, and
 `C = 1 + 2(A + B_0 + E_a) + n_1²`, `C' = 2 B C_θ (1 + K_n)` (`slot_mid` with `G = 2`).  If `n < n_1`, or if the gate `T ≤ 1/2` of
-`mid_pt_all` fails, then `cellRelErr ≥ 1` and the claim is `X (1 - cellRelErr) ≤ 0 ≤ Re W` (`wtip_re_nonneg_cell`).  Class: proved.
+`mid_pt_allOf` fails, then `cellRelErr ≥ 1` and the claim is `X (1 - cellRelErr) ≤ 0 ≤ Re W` (`wtip_re_nonneg_cellOf`).  Class: proved.
 -/
 
 @[expose] public section

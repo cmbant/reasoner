@@ -7,8 +7,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SiteData
 /-!
 # FIVE-U package E7, part 50: the `ξ_*` pair sum over `k ≤ M` (step (b))
 
-`xiDet_xiStar_site`: the per-site bound `|XiDet_k(ξ_*)| ≤ a λ³ + b λ² k^{-2/3}` (as inside `xiDet_xiStar_sum`).
-`xiDet_xiStar_sum_M`: for the three `E1` height clauses and every `M ≤ N_split`,
+`xiDet_xiStar_siteOf`: the per-site bound `|XiDet_k(ξ_*)| ≤ a λ³ + b λ² k^{-2/3}` (as inside `xiDet_xiStar_sumOf`).
+`xiDet_xiStar_sum_MOf`: for the three `E1` height clauses and every `M ≤ N_split`,
 `∑_{k=2}^{M+1} |XiDet_k(ξ_*)| ≤ a λ³ M + 3 b λ² (M+1)^{1/3}`.  With `M ≍ σ̂(x)^{3/2}` this is `O(λ² σ̂(x)^{1/2})`
 (using `λ M^{2/3} ≤ C`).  Class: proved.
 -/

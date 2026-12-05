@@ -7,14 +7,14 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauLip
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauLip2
 
 /-!
-# FIVE-U package E7, part 88: `PieceL2Bound` (item (B), proved) and the unconditional `pieceReg_FK`
+# FIVE-U package E7, part 88: `PieceL2BoundOf` (item (B), proved) and the unconditional `pieceReg_FKOf`
 
-`g2_jet`: for `g` `C²` near `[ξ_*, ξ_* + 1]` with `|g'|, |g''| ≤ Cg` there, the second-order remainder
+`g2_jetOf`: for `g` `C²` near `[ξ_*, ξ_* + 1]` with `|g'|, |g''| ≤ Cg` there, the second-order remainder
 `g₂ = g - g(ξ_*) - (g'(ξ_*)/τ̂'(ξ_*)) (τ̂ - τ̂(ξ_*))` has `g₂(ξ_*) = g₂'(ξ_*) = 0`, `|g₂'| ≤ A (y - ξ_*)`, `|g₂''| ≤ A`,
-`|g₂| ≤ A (y - ξ_*)²` on `[ξ_*, ξ_* + 1]`, `A = Cg (1 + 4M)` (from `tauHat_lip`, `tauHat_lip2`).
-`pieceL2Bound`: `|L g₂| ≤ B Cg / c`: `pieceL_decomp` splits `L g₂` into the comb-minus-cell defects of `piece_sites`
+`|g₂| ≤ A (y - ξ_*)²` on `[ξ_*, ξ_* + 1]`, `A = Cg (1 + 4M)` (from `tauHat_lipOf`, `tauHat_lip2Of`).
+`pieceL2BoundOf`: `|L g₂| ≤ B Cg / c`: `pieceL_decompOf` splits `L g₂` into the comb-minus-cell defects of `piece_sitesOf`
 (`O(A/c)`), the tip integral `O(A λ²)`, the half cell `[1, 3/2]` `O(A λ²)` and `g₂(χ'_1) = O(A λ²)`, `λ² ≤ k_tip^{-4/3} / c`.
-`pieceL2BoundAll`, `pieceReg_FK_unconditional`.  Class: proved.
+`pieceL2BoundAllOf`, `pieceReg_FK_unconditionalOf`.  Class: proved.
 -/
 
 @[expose] public section
@@ -45,7 +45,7 @@ lemma abs_setIntegral_mul_le {f g : ℝ → ℝ} {s : Set ℝ} {S Ca : ℝ} (hs 
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- The second-order remainder `g₂` (as in `PieceL2Bound`). -/
+/-- The second-order remainder `g₂` (as in `PieceL2BoundOf`). -/
 noncomputable def g2funOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) (g : ℝ → ℝ) : ℝ → ℝ := fun y =>
   g y - g xiStar - deriv g xiStar / deriv (tauHatOf D P c) xiStar * (tauHatOf D P c y - tauHatOf D P c xiStar)
 
@@ -158,7 +158,7 @@ theorem g2_jetOf (D : OuterTipDatum) (P : CutoffParams) : ∃ M c1 : ℝ, 0 ≤ 
   rw [Real.norm_eq_abs, Real.norm_eq_abs, hz0, sub_zero, abs_of_nonneg hyx] at this
   nlinarith only [this]
 
-/-- **Second-order Euler-Maclaurin bound**: `PieceL2Bound P` for `ν_0 ≤ k_tip/10`. -/
+/-- **Second-order Euler-Maclaurin bound**: `PieceL2BoundOf P` for `ν_0 ≤ k_tip/10`. -/
 theorem pieceL2BoundOf (D : OuterTipDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : PieceL2BoundOf D P := by
   obtain ⟨M, c1g, hM, hc1g, hjet⟩ := g2_jetOf D P.toCutoffParams
   obtain ⟨c1D, hc1D, hdec⟩ := pieceL_decompOf D P hν
@@ -290,7 +290,7 @@ theorem pieceL2BoundOf (D : OuterTipDatum) (P : UpperParams) (hν : P.ν0 ≤ kT
   rw [key]
   nlinarith only [m1, m2, m3]
 
-/-- **`PieceL2BoundAll`** (item (B) discharged). -/
+/-- **`PieceL2BoundAllOf`** (item (B) discharged). -/
 theorem pieceL2BoundAllOf (D : OuterTipDatum) : PieceL2BoundAllOf D := fun P hν => pieceL2BoundOf D P hν
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.g2_jetOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -309,7 +309,7 @@ theorem pieceL2BoundAllOf (D : OuterTipDatum) : PieceL2BoundAllOf D := fun P hν
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`PieceReg` for `F_K`, unconditional** (absolute radius). -/
+/-- **`PieceRegOf` for `F_K`, unconditional** (absolute radius). -/
 theorem pieceReg_FK_unconditionalOf (D : UpperDatum) : ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧
     ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs → ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (pieceFKOf D.toOuterTipDatum P) :=
   pieceReg_FKOf D (pieceL2BoundAllOf D.toOuterTipDatum)

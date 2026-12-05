@@ -8,7 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 For `n > 0` with `p = n^{-1/3}`, `q = (n+1)^{-1/3}`, one has `q^4 ≤ 3 (p - q)` (`tail_tele4`).
 Summing over `k = f+1+m` telescopes, so for `f ≥ 1` and every finite set `s` of indices,
 `∑_{m ∈ s} ((f+1+m)^{-1/3})^4 ≤ 3 f^{-1/3}` (`tail_sum_t4_le`).  This is the only analytic
-input in the tail estimate `log wTail = O(1/c)`.  Class: proved.
+input in the tail estimate `log wTailOf = O(1/c)`.  Class: proved.
 -/
 
 @[expose] public section

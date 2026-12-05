@@ -8,8 +8,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidArith
 /-!
 # FIVE-U assembly A4, Mid cells (near `N`): the height bracket and `Υ`
 
-* `near_Bk` : with `Bk = r_n (1 + C_buf ε_b) - q_n`, `ε_b = c^{-1} log c / 4`, `Υ_n (r_n - q_n) - R/(1+ε_tip) ≤ 6 c^{-1} log c`
-  (`mid0_le_II`), `R ≥ R_min`, `C_buf ≥ 12/R_min`, `0 < Υ_n ≤ 2`, `0 ≤ r_n ≤ R`: `Υ_n Bk ≤ coshm1II(χ̃_n) = R/(1+ε_tip) + C_buf R c^{-1} log c`;
+* The height bracket: with `Bk = r_n (1 + C_buf ε_b) - q_n`, `ε_b = c^{-1} log c / 4`, `Υ_n (r_n - q_n) - R/(1+ε_tip) ≤ 6 c^{-1} log c`
+  (`mid0Of`), `R ≥ R_min`, `C_buf ≥ 12/R_min`, `0 < Υ_n ≤ 2`, `0 ≤ r_n ≤ R`: `Υ_n Bk ≤ coshm1II(χ̃_n) = R/(1+ε_tip) + C_buf R c^{-1} log c`;
 * `ups_le_two`: `0 < Υ_k(x) ≤ 2` for `x ∈ [ξ_*, ξ_* + r]`, `c ≥ c_1`.
 Class: proved.
 -/

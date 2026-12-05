@@ -9,21 +9,21 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Site
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Final
 
 /-!
-# FIVE-U package E7, part 72: the wrapper `E7` from `Esm6`
+# FIVE-U package E7, part 72: the wrapper `E7` from `Esm6Of`
 
-`e7_of_esm6` proves the shell statement `E7` (`UniformEstBuf` of `E7Body`) from three inputs:
+`e7Of_of_esm6` proves the shell statement `E7` (`UniformEstBuf` of `E7BodyOf`) from three inputs:
 
-* `E1` (`UpperE1.e1`): the height clauses, giving `HeightHyps P C1 c` with `Ce := C1` (the `P`-free constant of `E1`);
+* `E1` (`UpperE1.e1`): the height clauses, giving `HeightHypsOf P C1 c` with `Ce := C1` (the `P`-free constant of `E1`);
 * `site_data3` (`UpperE8.site_data3`): the displacement bound `|a_k - u_k| ≤ Cs λ k^{-2/3}` with `Cs := C2`;
 * `E8` (`UpperE8.e8_final`): the envelope `‖W(u)‖ ≤ Cwe (1+|u|)^{-3/2} e(u)` with `Cwe := C3` (the first constant of `E8`).
 
-The range `R` is the merge of the ranges of `E1`, `site_data3`, `E8` and of the `e7Body_of_esm` range `(νs, Km)`; the first constant
+The range `R` is the merge of the ranges of `E1`, `site_data3`, `E8` and of the `e7Body_of_esmOf` range `(νs, Km)`; the first constant
 of `E7` is `1`; the second is the constant `C` of the body hypothesis; `d`-smallness `|d| ≤ 1/100` and `|d| ≤ c^{-1/3}` follow from
 `|d| ≤ D c^{-4/3} log c` for `c` large (`e7_dlim`, `e7_dlim3`); the site data (displacement, `ε_u² ≤ C_s λ`, constant `C2`) comes from `site_data3`.
 
-One input is an explicit hypothesis: `hS`, E7.6 in the shape of `Esm6` at one absolute radius `ρ₂ > 0`, for all `P` with
-`P.ν0 ≤ νS`, `KmS ≤ Kδ`, `2 Cbuf + 8 ≤ CI` and all `Ce`, `Cs ≥ 0`.  The window radius is uniform in `P` by `e7Body_of_esm_unif`.  `e7_of_win` is the same with
-`Esm2Win` (via `esm6_of_win`).
+One input is an explicit hypothesis: `hS`, E7.6 in the shape of `Esm6Of` at one absolute radius `ρ₂ > 0`, for all `P` with
+`P.ν0 ≤ νS`, `KmS ≤ Kδ`, `2 Cbuf + 8 ≤ CI` and all `Ce`, `Cs ≥ 0`.  The window radius is uniform in `P` by `e7Body_of_esm_unifOf`.  `e7Of_of_win` is the same with
+`Esm2WinOf` (via `esm6_of_winOf`).
 
 Class: proved modulo `hS`.
 -/
@@ -112,7 +112,7 @@ lemma e7_dlim3 {D : ℝ} (hD : 0 < D) :
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`E7Of D` from `Esm6Of D`** (`FIVE-W` U9; the Virasoro `e7_of_esm6` over a datum, with `e1Of D`, `site_data3Of D`, `e8Of D`).  `hS` is the E7.6 input in the shape of `Esm6`; `hBody` is `e7Body_of_esm` with the window radius
+/-- **`E7Of D` from `Esm6Of D`** (`FIVE-W` U9; with `e1Of D`, `site_data3Of D`, `e8Of D`).  `hS` is the E7.6 input in the shape of `Esm6Of`; `hBody` is `e7Body_of_esmOf` with the window radius
 prescribed (see the module docstring). -/
 theorem e7Of_of_esm6 (D : UpperDatum) (ρ₂ : ℝ) (hρ₂ : 0 < ρ₂)
     (hS : ∃ νS : ℝ, 0 < νS ∧ ∃ KmS : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νS → KmS P.ν0 ≤ P.Kδ →

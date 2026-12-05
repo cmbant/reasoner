@@ -5,19 +5,19 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKL
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7GPairExt
 
 /-!
-# FIVE-U package E7, part 95: `TauChartSite + TauChartFirst` as a smooth-kernel functional `pieceL`
+# FIVE-U package E7, part 95: `TauChartSiteOf + TauChartFirstOf` as a smooth-kernel functional `pieceLOf`
 
 With the chart kernel `g_x(y) = log (dslope τ y x) - log (dslope τ̂ y x) = log|(τ(x) - τ(y)) / (τ̂(x) - τ̂(y))|`,
 
-* every site term is `GPair_k - 2 log λ = 2 g_x(χ̃_k)` and `tauChartFirst = g_x(χ'_1)` (`tauChartFirst_eq_log_dslope`),
-* hence, with the functional `pieceL` of `PieceFK` (`-∫_{ξ_*}^{Y_c} 2 M_c' g + 2 Σ_{k=2}^{2N} g(χ̃_k) + g(χ'_1) + (3/2) g(ξ_*) + (|a_1| λ/κ) g'(ξ_*)`),
-  `Site + First = pieceL g_x + (∫_{ξ_*}^{Y_c} 2 M_c' g_x - (3/2) g_x(ξ_*) - (|a_1| λ/κ) g_x'(ξ_*))` exactly (`site_first_eq_pieceL`),
-* and therefore `pieceTauCore - airyCoreE = pieceL g_x + tauChartCont` (`core_sub_airy_eq_pieceL_add_cont`), where `tauChartCont` is `tauChartPot` plus the
+* every site term is `GPair_k - 2 log λ = 2 g_x(χ̃_k)` and `tauChartFirstOf = g_x(χ'_1)` (`tauChartFirst_eq_log_dslopeOf`),
+* hence, with the functional `pieceLOf` of `PieceFK` (`-∫_{ξ_*}^{Y_c} 2 M_c' g + 2 Σ_{k=2}^{2N} g(χ̃_k) + g(χ'_1) + (3/2) g(ξ_*) + (|a_1| λ/κ) g'(ξ_*)`),
+  `Site + First = pieceLOf g_x + (∫_{ξ_*}^{Y_c} 2 M_c' g_x - (3/2) g_x(ξ_*) - (|a_1| λ/κ) g_x'(ξ_*))` exactly (`site_first_eq_pieceLOf`),
+* and therefore `pieceTauCoreOf - airyCoreEOf = pieceLOf g_x + tauChartContOf` (`core_sub_airy_eq_pieceL_add_contOf`), where `tauChartContOf` is `tauChartPotOf` plus the
   continuum part of that bracket.
 
-`pieceL_bound` (proved, any `C²` kernel with bounded `g', g''`) is the Euler-Maclaurin estimate for the first summand; `tauChartCont` is the chart-defect
+`pieceL_boundOf` (proved, any `C²` kernel with bounded `g', g''`) is the Euler-Maclaurin estimate for the first summand; `tauChartContOf` is the chart-defect
 potential `∫ 2 dM_c log|τ̂(x) - λ M_c^{2/3}| - ∫ 2 dM_c log|τ̂(x) - τ̂(y)|` + lobe, i.e. `PV ∫ E(T)/(τ̂(x) - T) dT` for `E = M_c ∘ τ̂^{-1} - λ^{-3/2} T_+^{3/2}`.
-Class: proved (algebra); `TauChartKernel`, `TauChartCont` are the two remaining named inputs.
+Class: proved (algebra); `TauChartKernelOf`, `TauChartContOf` are the two remaining named inputs.
 -/
 
 @[expose] public section
@@ -38,7 +38,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularB
 noncomputable def chartKerOf (D : OuterTipDatum) (P : CutoffParams) (c x y : ℝ) : ℝ :=
   Real.log (dslope langerTau y x) - Real.log (dslope (tauHatOf D P c) y x)
 
-/-- The continuum part of the chart-defect functional: `tauChartPot` plus `∫_{ξ_*}^{Y_c} 2 M_c' g_x - (3/2) g_x(ξ_*) - (|a_1| λ/κ) g_x'(ξ_*)`. -/
+/-- The continuum part of the chart-defect functional: `tauChartPotOf` plus `∫_{ξ_*}^{Y_c} 2 M_c' g_x - (3/2) g_x(ξ_*) - (|a_1| λ/κ) g_x'(ξ_*)`. -/
 noncomputable def tauChartContOf (D : OuterTipDatum) (P : UpperParams) (c d x : ℝ) : ℝ :=
   tauChartPotOf D P c d x +
     ((∫ y in Ioc xiStar (pieceYcOf D P.toCutoffParams c), 2 * deriv (McOf D.toOuterStripDatum P.toCutoffParams c) y * chartKerOf D P.toCutoffParams c x y) -
@@ -50,7 +50,7 @@ noncomputable def tauChartContOf (D : OuterTipDatum) (P : UpperParams) (c d x : 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 /-- **Exact algebra**: at a point `x > 0` off the sites `χ̃_2, …, χ̃_{2N}`, where all the chart slopes are positive,
-`tauChartSite + tauChartFirst = pieceL g_x + (∫ 2 M_c' g_x - (3/2) g_x(ξ_*) - (|a_1| λ/κ) g_x'(ξ_*))`. -/
+`tauChartSiteOf + tauChartFirstOf = pieceLOf g_x + (∫ 2 M_c' g_x - (3/2) g_x(ξ_*) - (|a_1| λ/κ) g_x'(ξ_*))`. -/
 theorem site_first_eq_pieceLOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) {x : ℝ} (hx : 0 < x)
     (hne : ∀ j ∈ Finset.range (2 * Nsplit P.toCutoffParams c - 1),
       x ≠ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (((j + 2 : ℕ) : ℝ)))
@@ -88,7 +88,7 @@ theorem site_first_eq_pieceLOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc 
     chartKerOf D.toOuterTipDatum P.toCutoffParams c x y) = I
   ring
 
-/-- **The exact decomposition**: `pieceTauCore - airyCoreE = pieceL g_x + tauChartCont` (under the hypotheses of `site_first_eq_pieceL`). -/
+/-- **The exact decomposition**: `pieceTauCoreOf - airyCoreEOf = pieceLOf g_x + tauChartContOf` (under the hypotheses of `site_first_eq_pieceLOf`). -/
 theorem core_sub_airy_eq_pieceL_add_contOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (hN : 1 ≤ Nsplit P.toCutoffParams c) (d : ℝ)
     {x : ℝ} (hx : 0 < x)
     (hne : ∀ j ∈ Finset.range (2 * Nsplit P.toCutoffParams c - 1),
@@ -107,15 +107,15 @@ theorem core_sub_airy_eq_pieceL_add_contOf (D : UpperDatum) (P : UpperParams) {c
   unfold tauChartContOf
   linarith
 
-/-- Named input (a'): the smooth-kernel Euler-Maclaurin remainder `x ↦ pieceL g_x` is a `PieceReg`.  Content: `pieceL_bound` (value, for `C²` kernels with bounded
-`g', g''`) and `pieceL_hasDerivAt` (the `x`-derivative is `pieceL (∂_x g_x)`) applied to the kernel `g_x`, which needs `τ̂` to be `C³` jointly. -/
+/-- Named input (a'): the smooth-kernel Euler-Maclaurin remainder `x ↦ pieceLOf g_x` is a `PieceRegOf`.  Content: `pieceL_boundOf` (value, for `C²` kernels with bounded
+`g', g''`) and `pieceL_hasDerivAtOf` (the `x`-derivative is `pieceLOf (∂_x g_x)`) applied to the kernel `g_x`, which needs `τ̂` to be `C³` jointly. -/
 def TauChartKernelOf (D : UpperDatum) : Prop :=
   ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (fun c d x => pieceLOf D.toOuterTipDatum P c d (chartKerOf D.toOuterTipDatum P.toCutoffParams c x))
 
-/-- Named input (b'): the chart-defect potential `x ↦ tauChartCont` (the continuum comparison of the potentials of `dM_c` and of the Airy density `dν` in the chart `τ̂`,
-plus the lobe) is a `PieceReg`.  TeX `ctu:tip-kernel (1)` Step 3: `PV ∫ E(T)/(τ̂(x) - T) dT`, `E = M_c ∘ τ̂^{-1} - λ^{-3/2} T_+^{3/2}`; the leading power
-`E ∼ (3k/8) Ψ²/(c T^{1/2})` has vanishing Hilbert transform on `T > 0`, and the tip layer `|τ| ≲ 1/c` cancels `lobeTerm + (4/3) u_+^{3/2}`. -/
+/-- Named input (b'): the chart-defect potential `x ↦ tauChartContOf` (the continuum comparison of the potentials of `dM_c` and of the Airy density `dν` in the chart `τ̂`,
+plus the lobe) is a `PieceRegOf`.  TeX `ctu:tip-kernel (1)` Step 3: `PV ∫ E(T)/(τ̂(x) - T) dT`, `E = M_c ∘ τ̂^{-1} - λ^{-3/2} T_+^{3/2}`; the leading power
+`E ∼ (3k/8) Ψ²/(c T^{1/2})` has vanishing Hilbert transform on `T > 0`, and the tip layer `|τ| ≲ 1/c` cancels `lobeTermOf + (4/3) u_+^{3/2}`. -/
 def TauChartContOf (D : UpperDatum) : Prop :=
   ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (tauChartContOf D.toOuterTipDatum P)

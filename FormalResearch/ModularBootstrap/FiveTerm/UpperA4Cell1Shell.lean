@@ -20,16 +20,16 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref
 /-!
 # FIVE-U assembly A4, cell 1: the `UniformEst`-shell instantiation
 
-`Cell1Core` is the cell-1 part of `A4Core` (`UpperA4Shell`): `ĥ_0(x) ≤ u(x)` for
+`Cell1CoreOf` is the cell-1 part of `A4Core` (`UpperA4Shell`): `ĥ_0(x) ≤ u(x)` for
 `x ∈ [χ'_1 + C_1^x c'^{-2} log c', x_split]` with `κ σ̂(x) ≤ (|a_1| + |a_2|)/2` (the Voronoi cell of the first Airy zero), in the
 quantifier shape of `A4Core` without the data `n_0^*, C_b, C_I^{low}` (which cell 1 does not use):
 `∃ R, ∀ P_0 ∈ R, ∃ C_1^x, ∀ P over P_0 in R, ∀ D, ∃ c_min, ∀ c ≥ c_min, ∀ d, ∀ x, …`.
 
-`cell1_core : E4 → E7 → Cell1Core` combines the shells of `E4`, `E7`, `ETauReg` (`etauReg_of_E1 e1`), `E8cellFirst` (`e8cellFirst`)
-(each keeps its own constant: no monotonicity in `C` is needed), the proved `E4b`, `a4PrefLower` on `[ξ_*, ξ_* + 1]`,
-`UpperE1.window_const` (`C^up_sub`), `cpre_upper`, `neg_bdd_pt`, `cell1_pt`.
+`cell1_core : E4 → E7 → Cell1CoreOf` combines the shells of `E4`, `E7`, `ETauReg` (`etauReg_of_E1 e1`), `E8cellFirst` (`e8cellFirstOf`)
+(each keeps its own constant: no monotonicity in `C` is needed), the proved `E4b`, `a4PrefLowerOf_thm` on `[ξ_*, ξ_* + 1]`,
+`UpperE1.window_const` (`C^up_sub`), `cpre_upper`, `neg_bdd_pt`, `cell1_ptOf`.
 Quantifier check (A4 run 5): the constant `C_1^x = c1x …` depends on `P_0` only (through `C_{E4}, C_{ETauReg}, C_w`, `K_δ`), and is chosen before `P`;
-`C'` of `e8cellFirst` is not used.  No mismatch with `A4Core` was found; the cell window enters only as `κσ̂(x) ≤ V`, `V = (|a_1| + |a_2|)/2`.
+`C'` of `e8cellFirstOf` is not used.  No mismatch with `A4Core` was found; the cell window enters only as `κσ̂(x) ≤ V`, `V = (|a_1| + |a_2|)/2`.
 Class: proved (given `E4`, `E7`).
 -/
 
@@ -94,7 +94,7 @@ lemma mergeR_ok {R1 R2 : ParamRange} {P : UpperParams} (h : (mergeR R1 R2).ok P)
   ⟨⟨(mergeR_ok0 h.1).1, (add_le_add le_rfl (le_max_left _ _)).trans h.2.1, (le_max_left _ _).trans h.2.2⟩,
     ⟨(mergeR_ok0 h.1).2, (add_le_add le_rfl (le_max_right _ _)).trans h.2.1, (le_max_right _ _).trans h.2.2⟩⟩
 
-/-- The datum form of `Cell1Core` (the cell-1 part of `A4CoreOf D`). `E4` is `e4Of D` (unconditional); `E7Of D` is the input. -/
+/-- The cell-1 part of `A4CoreOf D`). `E4` is `e4Of D` (unconditional); `E7Of D` is the input. -/
 def Cell1CoreOf (D : OuterStrip.UpperDatum) : Prop :=
   ∃ R : ParamRange, 0 < R.ν0max ∧ ∀ P0 : CutoffParams, R.ok0 P0 →
     ∃ C1x : ℝ, 0 ≤ C1x ∧

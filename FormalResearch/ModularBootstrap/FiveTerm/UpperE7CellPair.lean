@@ -9,8 +9,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Central
 /-!
 # FIVE-U package E7, part 35: the paired sites of one cell (E7.8c)
 
-`xiDet_cell_pair`: for `x` in the `x`-cell `[χ̃(n - 1/2), χ̃(n + 1/2)]` of `n_1 ≤ n ≤ N`,
-`|Σ_{m=1}^{n/4} (Ξ_{n+m}(x) + Ξ_{n-m}(x))| ≤ C (λ n^{-1/3} + 1/c)`, for the parameter range of `e7_interp`
+`xiDet_cell_pairOf`: for `x` in the `x`-cell `[χ̃(n - 1/2), χ̃(n + 1/2)]` of `n_1 ≤ n ≤ N`,
+`|Σ_{m=1}^{n/4} (Ξ_{n+m}(x) + Ξ_{n-m}(x))| ≤ C (λ n^{-1/3} + 1/c)`, for the parameter range of `e7_interpOf`
 (`ν_0 ≤ ν_s`, `K_δ ≥ K_m(ν_0)`, `2 C_buf + 8 ≤ C_I`), given the three E1 height clauses.  The constants `C, n_1, c_1` depend on
 the parameters `P` (through `n_0`: the weights are exact only for `k > n_0`).  Class: proved.
 -/

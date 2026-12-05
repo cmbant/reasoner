@@ -6,7 +6,7 @@ public import FormalResearch.Special.AiryAsymPos
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7AiryC1
 
 /-!
-# FIVE-U package E7, part 90: the Airy lemma of `TauCoreReg` at the value level
+# FIVE-U package E7, part 90: the Airy lemma of `TauCoreRegOf` at the value level
 
 `airyFK K t = Σ_{k ≤ K} 2 log|t - a_k| - 2 log|Ai t|`, `G_K = airyGcl (K + 1/4)` (`∫_0^{K+1/4} 2 log|t + s(ν)| dν`),
 `R(t) = log 4π + (4/3) t₊^{3/2}`, `E_K = F_K - G_K - R`.  This file: the profile `R` and its `C¹` property, the removable-singularity

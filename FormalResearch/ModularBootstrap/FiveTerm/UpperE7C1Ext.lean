@@ -8,7 +8,7 @@ public import Mathlib
 `exists_contDiff_one_of_hasDerivWithinAt_Icc`: if `f` has the one-sided derivative `D x` within `Icc lo hi` at every point of
 `Icc lo hi` and `D` is continuous on `Icc lo hi`, then `g(x) = f(p x) + D(p x)(x - p x)` (`p` the projection to `Icc lo hi`) is `C¹` on
 `ℝ`, equals `f` on `Icc lo hi` and has `deriv g = D` there.  This is the extension used to pass from the window-only function
-`Esm2` (not `C¹` globally: junk logarithms outside) to the global `C¹` function required by `Esm6`.  Class: proved.
+`Esm2Of` (not `C¹` globally: junk logarithms outside) to the global `C¹` function required by `Esm6Of`.  Class: proved.
 -/
 
 @[expose] public section

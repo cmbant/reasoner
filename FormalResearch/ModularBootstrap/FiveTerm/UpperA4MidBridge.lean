@@ -8,10 +8,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimatesA4
 # FIVE-U assembly A4, Mid cells: the exact prefactor bridge (`PrefA4` against `combAmp`, `Υ_k`)
 
 For `x > ξ_*` (so `τ(x) = langerTau x > 0`), `σ(x) = τ(x)/λ`, `D(x) = (|a_1| λ/κ) ∂_y 𝒦(x, ξ_*)`:
-* `fexact_eq`: `F_even^exact(x) = ‖F_δ(i y(x))‖` (the `Ψ_δ` factor is `exp 0`);
 * `prefA4_eq`: `PrefA4 x = 2π (κ σ(x))^{3/2} · combAmp δ x · exp(-D(x))` (exact; `e^{-3K_s/2} (2√2/(πλ))^{3/2} = σ^{3/2} T_{ξ_*}^{-3/2}`);
-* `prefA4_mul_upsilon`: `PrefA4 x · Υ_k(x) = 2π (κσ(x))^{3/2} · combAmp δ x · (1 - |a_1|/|a_k|)` (the tip exponent cancels exactly);
-* `bridge_mid`: with `v = κσ̂(x) > 0`, `σ̂ > 0`: `PrefA4 x · A_base^{Wtip}(d, v) · Υ_n(x) = 2 combAmp δ x · ρ`,
+* `prefA4Of_mul_upsilon`: `PrefA4 x · Υ_k(x) = 2π (κσ(x))^{3/2} · combAmp δ x · (1 - |a_1|/|a_k|)` (the tip exponent cancels exactly);
+* `bridge_midOf`: with `v = κσ̂(x) > 0`, `σ̂ > 0`: `PrefA4 x · A_base^{Wtip}(d, v) · Υ_n(x) = 2 combAmp δ x · ρ`,
   `ρ = (σ/σ̂)^{3/2} · v (1 - |a_1|/|a_n|)(v - |a_1| - d)/(v - |a_1|)²`.
   So `½ PrefA4 · A_base · coshm1`-bracket is `combAmp · ρ ·` (bracket); `ρ = 1 + O(c^{-1}/τ̂ + |v - |a_n||/n + d/n^{2/3})`
   (`rho_close`), which is what `E4`'s band clause `C_pre c^{1/3} 2^{-1/3} √π v^{-1/2} ≈ combAmp R_δ` is compared against.
@@ -121,7 +120,7 @@ theorem prefA4Of_mul_upsilon (D : OuterTipDatum) (P0 : CutoffParams) {c x : ℝ}
   rw [this, ← h1]
   ring
 
-/-- `bridge_mid` over the tip datum `D`: the same identity with `σ̂^{(D)}`, `combAmp^{(D)}`, `PrefA4^{(D)}`. -/
+/-- `bridge_midOf` over the tip datum `D`: the same identity with `σ̂^{(D)}`, `combAmp^{(D)}`, `PrefA4^{(D)}`. -/
 theorem bridge_midOf (D : OuterTipDatum) (P0 : CutoffParams) {c x d : ℝ} (hc : 0 < c) (hx : xiStar < x) {n : ℕ}
     (hn : 2 ≤ n) (hσ : 0 < UpperE1.sigmaHatOf D P0 c x) :
     PrefA4Of D P0 c x * AbaseWtip d (kappaComb * UpperE1.sigmaHatOf D P0 c x) * Upsilon c x n =

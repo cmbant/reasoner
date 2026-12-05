@@ -5,11 +5,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7UnpairedArith
 /-!
 # FIVE-U package E7, part 31: the unpaired ranges of the pair sum (E7.7k)
 
-`xiDet_unpaired`: for `x` in the cell `χ̃(n - 1/2) ≤ x ≤ χ̃(n + 1/2)` (`2 ≤ n ≤ N_split`), `M ≥ n/5`,
+`xiDet_unpairedOf`: for `x` in the cell `χ̃(n - 1/2) ≤ x ≤ χ̃(n + 1/2)` (`2 ≤ n ≤ N_split`), `M ≥ n/5`,
 `∑_{2 ≤ k < n - M} |XiDet_k(x)| + ∑_{n + M < k ≤ 2N} |XiDet_k(x)| ≤ C (λ n^{-1/3} + c⁻¹)`.
-Per site `xiDet_site_le` gives `|XiDet_k| ≤ C ε'² + C (|d| + ε'²) ε̃²/d²`; the spacing `chiTilde_gap` gives
+Per site `xiDet_site_leOf` gives `|XiDet_k| ≤ C ε'² + C (|d| + ε'²) ε̃²/d²`; the spacing `chiTilde_gapOf` gives
 `|d_k| ≥ λ u_k/(12 L)` with `u_k = n^{2/3}` on the left and `u_k = k^{2/3}` on the right (no logarithm, since
-`|k - n| ≥ n/5` and `k - n ≥ k/6` there).  Input: the per-site data of `xiDet_site_data`.  Class: proved.
+`|k - n| ≥ n/5` and `k - n ≥ k/6` there).  Input: the per-site data of `xiDet_site_dataOf`.  Class: proved.
 -/
 
 @[expose] public section

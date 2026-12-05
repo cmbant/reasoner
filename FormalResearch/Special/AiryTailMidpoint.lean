@@ -12,7 +12,7 @@ For `φ` differentiable on `[a, ∞)` with monotone derivative `φ'` (so `φ` is
 
 uniformly in `n`: the cell defects telescope (`Hermite–Hadamard` per cell, then `δ²φ` summed), so the bound is
 the *boundary slope*, not a sum of second-derivative suprema.  Used for the tail comparison
-`Σ_{k>K} 1/(t + m_k)` versus `∫_{K+1/4}^∞ dν/(t + κ ν^{2/3})` of the Airy zeros (E7.6, `pieceTauCore`).
+`Σ_{k>K} 1/(t + m_k)` versus `∫_{K+1/4}^∞ dν/(t + κ ν^{2/3})` of the Airy zeros (E7.6, `pieceTauCoreOf`).
 All proved.
 -/
 

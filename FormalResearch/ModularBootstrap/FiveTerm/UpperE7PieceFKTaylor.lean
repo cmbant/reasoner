@@ -5,8 +5,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKL
 /-!
 # FIVE-U package E7, part 82: linearity of `L` and the first-order Taylor reduction
 
-`pieceL_lin`: `L(g + b h) = L(g) + b L(h)` for `g, h` differentiable at `ξ_*` with `2 M_c' g`, `2 M_c' h` integrable on `(ξ_*, Y_c]`.
-`pieceL_taylor`: for a chart function `ψ` (in the application `τ̂`) with `ψ'(ξ_*) = t` (division by `t = 0` is the junk value `0`; the reduction is only used for `t ≠ 0`),
+`pieceL_linOf`: `L(g + b h) = L(g) + b L(h)` for `g, h` differentiable at `ξ_*` with `2 M_c' g`, `2 M_c' h` integrable on `(ξ_*, Y_c]`.
+`pieceL_taylorOf`: for a chart function `ψ` (in the application `τ̂`) with `ψ'(ξ_*) = t` (division by `t = 0` is the junk value `0`; the reduction is only used for `t ≠ 0`),
 `L(g) = L(g₂) + (g'(ξ_*)/t) L(ψ)`, where `g₂ = g - g(ξ_*) - (g'(ξ_*)/t)(ψ - ψ(ξ_*))` vanishes to second order in `ψ`, by `L(1) = 0`.
 So `|L g| ≤ |L g₂| + |g'(ξ_*)/t| |L ψ|`: the two inputs left for `F_K` are the chart moment `L(τ̂) = O(1/c)` (extension of `tip_linear_moment`
 from `K ≤ N_split` to `K = 2N_split - 1` sites) and the Euler-Maclaurin bound for `L g₂`.  Class: proved.

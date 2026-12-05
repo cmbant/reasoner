@@ -256,7 +256,7 @@ theorem wtip_first_ge_gen {cA : ℝ} (hcA : 0 < cA)
   rw [hW, Complex.re_ofReal_mul]
   nlinarith only [mul_le_mul_of_nonneg_left hre hp0, hpref]
 
-/-- General-`D` form of `wtip_first_ge`: `Re W_D^{tip}(-v) ≥ (c_A/2)(v - |a_1| - d)` on cell 1. -/
+/-- `Re W_D^{tip}(-v) ≥ (c_A/2)(v - |a_1| - d)` on cell 1. -/
 theorem wtip_first_geOf (D : OuterStrip.UpperDatum) {cA : ℝ} (hcA : 0 < cA)
     (hrat : ∀ v : ℝ, |airyZero 1| / 2 ≤ v → v ≤ (|airyZero 1| + |airyZero 2|) / 2 →
       cA * (v - |airyZero 1|) ^ 2 ≤ airyAi (-v) ^ 2)

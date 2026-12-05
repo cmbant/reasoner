@@ -7,9 +7,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1TauJet
 /-!
 # FIVE-U package E7, part 22: `τ̂''` is bounded and Lipschitz on `[ξ_* - ρ, ξ_* + 1]` (E7.8 input)
 
-`tauHat_lip2`: there are `ρ ∈ (0, ξ_*)`, `M > 0`, `c_1` such that for `c ≥ c_1` and `s, t ∈ [ξ_* - ρ, ξ_* + 1]`:
+`tauHat_lip2Of`: there are `ρ ∈ (0, ξ_*)`, `M > 0`, `c_1` such that for `c ≥ c_1` and `s, t ∈ [ξ_* - ρ, ξ_* + 1]`:
 `τ̂'` is differentiable at `t` with `|τ̂''(t)| ≤ M` and `|τ̂''(t) - τ̂''(s)| ≤ M |t - s|`.
-Near the tip (`x < ξ_* + ρ_1`) this uses `τ̂ = τ + c^{-1} Ψ_δ(τ)` with `psiDelta_d3`; away from it (`x ≥ ξ_* + ρ_1`)
+Near the tip (`x < ξ_* + ρ_1`) this uses `τ̂ = τ + c^{-1} Ψ_δ(τ)` with `psiDeltaOf_d3`; away from it (`x ≥ ξ_* + ρ_1`)
 the `T_3` bound of `tauHat_jet`.  Constants depend only on the cutoff parameters.  Class: proved.
 -/
 

@@ -6,10 +6,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearSiteB
 /-!
 # FIVE-U package E7, part 65: the near-site bound for `W` on a whole Airy cell (E7.9b, assembled)
 
-`wtip_cell_bound`: given the displacement bound `|a_k - u_k| ≤ C_s λ k^{-2/3}` (`k ≥ 2`; the content of `site_data3`, passed as a
+`wtip_cell_boundOf`: given the displacement bound `|a_k - u_k| ≤ C_s λ k^{-2/3}` (`k ≥ 2`; the content of `site_data3`, passed as a
 hypothesis), for `c` large, `2 ≤ n ≤ N_split`, `v` in the Airy cell of `a_n` off the zeros, `|d| ≤ 1/100`:
 `‖W_D^tip(-v)‖ ≤ K n^{-1/3} ((v - |a_n|)² + ε_{n,u}²)` with `K = K(P, C_e, C_s)`.
-It combines `wtip_near_site`, `nearSite_B_bound` (the comb constant) and `pt_defect_le` (the displacement sum is `≤ 4(55 C_s + 40 C_s²)`
+It combines `wtip_near_siteOf`, `nearSite_B_boundOf` (the comb constant) and `pt_defect_le` (the displacement sum is `≤ 4(55 C_s + 40 C_s²)`
 for `λ ≤ 1`).  Class: proved.
 -/
 

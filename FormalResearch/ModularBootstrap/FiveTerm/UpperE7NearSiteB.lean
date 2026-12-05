@@ -10,9 +10,9 @@ public import FormalResearch.Special.AiryZeroSpacing
 /-!
 # FIVE-U package E7, part 47: the comb constant `B` of the near-site bound (E7.9b)
 
-`nearSite_B_bound` bounds the comb constant of `wtip_near_site` uniformly in `n` and `L`:
+`nearSite_B_boundOf` bounds the comb constant of `wtip_near_siteOf` uniformly in `n` and `L`:
 `∑_{k ∈ [2,L] ∖ {n}} ε_{k,u}²/(a_n - a_k)² ≤ B0` for `c ≥ c1`, with `B0`, `c1` depending only on `P` and `Ce`
-(`HeightHyps P Ce c` supplies the E1 height clauses).  Route:
+(`HeightHypsOf P Ce c` supplies the E1 height clauses).  Route:
 * `ε_{k,u}² ≤ K λ` for `k ≥ 2` (`eps_sq_bound`, fed with `tilde_derivs`, `chiSh_sizes`, `quantile_clauses`);
 * the pair separation `(a_n - a_k)² ≥ 3.24 (n-k)² / q²`, `q = max(n,k)^{1/3}` (`airyZero_abs_sub_ge`);
 * for `n ≤ 4 N_split`: `λ q² ≤ 1` (cube of `λ³ = 1/(k_tip c)²`), so the sum is `≤ (K/3.24) ∑_{j ∈ ℤ} 1/j²`;
@@ -94,9 +94,9 @@ lemma nearB_sum_inv_sq (n : ℕ) (S : Finset ℕ) :
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`nearSite_B_bound`: the comb constant of the near-site bound is uniformly bounded.**
+/-- **`nearSite_B_boundOf`: the comb constant of the near-site bound is uniformly bounded.**
 For `P` with `ν_0 ≤ k_tip/10` and any `Ce`, there are `B0 ≥ 0` and `c1` such that for `c ≥ c1` with the E1 height
-clauses `HeightHyps P Ce c`, and all `1 ≤ n ≤ L`, `∑_{k ∈ [2,L] ∖ {n}} ε_{k,u}²/(a_n - a_k)² ≤ B0`. -/
+clauses `HeightHypsOf P Ce c`, and all `1 ≤ n ≤ L`, `∑_{k ∈ [2,L] ∖ {n}} ε_{k,u}²/(a_n - a_k)² ≤ B0`. -/
 theorem nearSite_B_boundOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce : ℝ) :
     ∃ B0 c1 : ℝ, 0 ≤ B0 ∧ ∀ c : ℝ, c1 ≤ c → HeightHypsOf D P Ce c →
       ∀ n L : ℕ, 1 ≤ n → n ≤ L →

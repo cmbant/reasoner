@@ -133,13 +133,13 @@ structure UpperDatum extends OuterTipDatum where
     ‖EeExt δ (x : ℂ)‖ * Real.exp (toOuterStripDatum.DeltaPhi δ (x : ℂ)).re =
       ‖fDelta Gout δ (Complex.I * (yOfX x : ℂ))‖
   /-- Lobe modulus identity `‖ℰ_δ(x)‖ e^{Re ΔΦ_δ(x)} = ‖F_δ(ζ_D(x))‖` on the tip lobe `|x| < ξ_*`, where
-  `ζ_D(x) = zetaDReal x ∈ (0, 1)` is real (`cts:smooth-env` (2), `ctu:strip`, consumed by E7 `fnorm_pos`,
-  `uProf_potential_all`; companion of `hEeExt_modulus`, which covers `x ≥ ξ_*`). -/
+  `ζ_D(x) = zetaDReal x ∈ (0, 1)` is real (`cts:smooth-env` (2), `ctu:strip`, consumed by E7 `fnorm_posOf`,
+  `uProfOf_potential_all`; companion of `hEeExt_modulus`, which covers `x ≥ ξ_*`). -/
   hEeExt_modulus_lobe : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 4 → ∀ {x : ℝ}, |x| < xiStar →
     ‖EeExt δ (x : ℂ)‖ * Real.exp (toOuterStripDatum.DeltaPhi δ (x : ℂ)).re =
       ‖fDelta Gout δ (zetaDReal x : ℂ)‖
   /-- Continuity of `F_δ^{(D)}` on `closure halfDisc \ singPts` for `δ ∈ (0, 1/4)`
-  (`cts:smooth-env` (1), consumed by E7 `continuousOn_fnorm`, `tendsto_Estripped_real_lt`). -/
+  (`cts:smooth-env` (1), consumed by E7 `continuousOn_fnormOf`, `tendsto_Estripped_real_lt`). -/
   hfDelta_cont : ∀ {δ : ℝ}, 0 < δ → δ < 1 / 4 → ContinuousOn (fDelta Gout δ) (closure halfDisc \ singPts)
   /-- Even part of the `δ = 0` limiting amplitude `B_{0,ev}^{(D)}(q; a)` (`cts:regI-vdC`, `ctu:B0`,
   `ctu:Csub`, consumed by `E4`). -/

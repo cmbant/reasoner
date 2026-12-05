@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipMatch
 /-!
 # FIVE-U E7 continuum comparison on the real axis
 
-The logarithmic splitting of `ctu:tip-kernel` (1) at the finite cut `pieceYc`.
+The logarithmic splitting of `ctu:tip-kernel` (1) at the finite cut `pieceYcOf`.
 The exact continuum uses the corrected Langer chart, and the Airy continuum
 is retained in its closed form. The two endpoint subtractions are preserved.
 -/
@@ -80,7 +80,7 @@ theorem tauChart_model_lobeOf (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (
     (3 * π / 2) * (lam c ^ (3 / 2 : ℝ))⁻¹ from div_eq_mul_inv _ _, hscale]
   ring
 
-/-- The Airy cut in the unscaled chart has exactly the count of `pieceYc` in
+/-- The Airy cut in the unscaled chart has exactly the count of `pieceYcOf` in
 `ctu:tip-kernel` (1). -/
 theorem tauChartCut_model_countOf (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) :
     c * kTip * (lam c * (tauChartCut P c) ^ (2 / 3 : ℝ)) ^ (3 / 2 : ℝ) =

@@ -4,11 +4,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7BodyEsm
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7C1Ext
 
 /-!
-# FIVE-U package E7, part 73: `Esm6` from the window-only statement `Esm2Win`
+# FIVE-U package E7, part 73: `Esm6Of` from the window-only statement `Esm2WinOf`
 
-`Esm2Win ρ₂ P Ce` is E7.6 with no extension: on the window `[lo, x_split]`, a function `G` equal to `Esm2` off the junk set `Bad7` has a
-one-sided derivative `D` that is continuous on the window, and `|G| + |D| ≤ C₂/c`.  `esm6_of_win` supplies the `C¹` extension (`exists_contDiff_one_of_hasDerivWithinAt_Icc`) and
-`e7Body_of_win` is `e7Body_of_esm` with `Esm6` replaced by `Esm2Win`.  Class: proved (modulo `Esm2Win`, `hdisp`, `hWenv`).
+`Esm2WinOf ρ₂ P Ce` is E7.6 with no extension: on the window `[lo, x_split]`, a function `G` equal to `Esm2Of` off the junk set `Bad7Of` has a
+one-sided derivative `D` that is continuous on the window, and `|G| + |D| ≤ C₂/c`.  `esm6_of_winOf` supplies the `C¹` extension (`exists_contDiff_one_of_hasDerivWithinAt_Icc`) and
+`e7Body_of_winOf` is `e7Body_of_esmOf` with `Esm6Of` replaced by `Esm2WinOf`.  Class: proved (modulo `Esm2WinOf`, `hdisp`, `hWenv`).
 -/
 
 @[expose] public section
@@ -25,8 +25,8 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Modular
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **E7.6, window form** (radius `ρ₂` fixed before `P`): a function `G` (the continuous extension of `Esm2` over the junk set `Bad7`) with a
-one-sided derivative `D` continuous on the window, equal to `Esm2` off `Bad7`, and `|G| + |D| ≤ C₂/c`. -/
+/-- **E7.6, window form** (radius `ρ₂` fixed before `P`): a function `G` (the continuous extension of `Esm2Of` over the junk set `Bad7Of`) with a
+one-sided derivative `D` continuous on the window, equal to `Esm2Of` off `Bad7Of`, and `|G| + |D| ≤ C₂/c`. -/
 def Esm2WinOf (D : UpperDatum) (ρ₂ : ℝ) (P : UpperParams) (Ce Cs : ℝ) : Prop :=
   ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHypsOf D P Ce c →
     (∀ k : ℕ, 2 ≤ k → |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
@@ -51,7 +51,7 @@ theorem esm6_of_winOf (D : UpperDatum) {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : 
   · exact ⟨fun _ => 0, contDiff_const, fun x h1 h2 _ => absurd (h1.trans h2) hle,
       fun x h1 h2 => absurd (h1.trans h2) hle⟩
 
-/-- **`e7Body_of_esm` with the window form of E7.6.** -/
+/-- **`e7Body_of_esmOf` with the window form of E7.6.** -/
 theorem e7Body_of_winOf (D : UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs →
     Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ ρ₂ Ce Cs Cwe : ℝ, 0 < ρ₂ → 0 ≤ Cs → 0 ≤ Cwe → Esm2WinOf D ρ₂ P Ce Cs →
     ∃ rs C c0 : ℝ, 0 < rs ∧ rs < xiStar ∧ 0 ≤ C ∧ 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → HeightHypsOf D P Ce c →

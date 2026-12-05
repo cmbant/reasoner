@@ -7,10 +7,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tred
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartD2
 
 /-!
-# FIVE-U package E7, part 94: `TauChartFirst` (the first-site chart defect)
+# FIVE-U package E7, part 94: `TauChartFirstOf` (the first-site chart defect)
 
-`tauChartFirst = log T_red - 𝒦(x, χ'_1) - log λ = log dslope τ χ'_1 x - log dslope τ̂ χ'_1 x` (`tauChartFirst_eq_log_dslope`, exact, on the window), and
-`τ̂ = τ + h`, `h = c⁻¹ Ψ_δ ∘ τ`: on the tip window `h' = O(1/c)`, `h'' = O(1/c)` by `psiDelta_d2`, so `dslope_ratio` gives `|F| + |F'| ≤ C/c` (`tauChartFirst_reg`).
+`tauChartFirstOf = log T_red - 𝒦(x, χ'_1) - log λ = log dslope τ χ'_1 x - log dslope τ̂ χ'_1 x` (`tauChartFirst_eq_log_dslopeOf`, exact, on the window), and
+`τ̂ = τ + h`, `h = c⁻¹ Ψ_δ ∘ τ`: on the tip window `h' = O(1/c)`, `h'' = O(1/c)` by `psiDeltaOf_d2`, so `dslope_ratio` gives `|F| + |F'| ≤ C/c` (`tauChartFirst_regOf`).
 Class: proved.
 -/
 
@@ -49,7 +49,7 @@ theorem dslope_div_const' {f : ℝ → ℝ} {a : ℝ} (hf : DifferentiableAt ℝ
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- `tauChartFirst` as a log divided-slope ratio, at every `x > 0` where the slopes are positive. -/
+/-- `tauChartFirstOf` as a log divided-slope ratio, at every `x > 0` where the slopes are positive. -/
 theorem tauChartFirst_eq_log_dslopeOf (D : OuterTipDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) {x : ℝ} (hx : 0 < x)
     (hy : 0 < chi1Of D P.toCutoffParams c d)
     (hτ : 0 < dslope langerTau (chi1Of D P.toCutoffParams c d) x)
@@ -194,7 +194,7 @@ theorem tauHat_ratio_tipOf (D : OuterTipDatum) : ∃ ρ M0 : ℝ, 0 < ρ ∧ ρ 
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`TauChartFirst`**: the first-site chart defect is `O_{C¹}(1/c)` on the tip window. -/
+/-- **`TauChartFirstOf`**: the first-site chart defect is `O_{C¹}(1/c)` on the tip window. -/
 theorem tauChartFirst_regOf (D : UpperDatum) : TauChartFirstOf D := by
   obtain ⟨ρ, M0, hρ, hρξ, hM0, hR⟩ := tauHat_ratio_tipOf D.toOuterTipDatum
   obtain ⟨rg, hrg, hrgξ, hU⟩ := window_geo_unifOf D.toOuterTipDatum

@@ -11,9 +11,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts
 mid-height closeness) which is `P_0`-close to `ε_{k,u}²` on `(N, 2N]`:
 `|ws_k - ε_{k,u}²| ≤ C_h c⁻¹ log c t'(k)²`, `C_h = 4 C_hc` (`high_closeOf`, `P_0` only).  Class: proved.
 
-`near_weight` (the Virasoro statement, unchanged) is the transfer of `near_weightOf virasoroUpperDatum` through the
-large-`c` Virasoro bridges (`wtipOf_virasoro_eventually`, `chiTildeOf_virasoro_fun`, `etaSharpOf_virasoro`).  On `k ≤ N`
-the one-sided comparison `ws_k ≤ ε_{k,u}²` is `UpperA4MidPts.etaSharp_sq_le_eta_sq` (from `coshm1_ge_II`), with no error
+On `k ≤ N`
+the one-sided comparison `ws_k ≤ ε_{k,u}²` is `UpperA4MidPts.etaSharpOf_sq_le_etaOf` (from `coshm1_ge_II`), with no error
 term and no `C_I`.
 -/
 
@@ -28,7 +27,7 @@ open FormalResearch.ModularBootstrap.FiveTerm UpperDesign UpperE1 UpperE6 UpperE
   FormalResearch.ModularBootstrap.Upper.Comb
 
 set_option maxHeartbeats 1600000 in
-/-- `near_weight` over an arbitrary datum `D : UpperDatum` (class: proved). -/
+/-- `near_weightOf` over an arbitrary datum `D : UpperDatum` (class: proved). -/
 theorem near_weightOf (D : OuterStrip.UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ ∀ P0 : CutoffParams, P0.ν0 ≤ νs →
     ∃ C0 : ℝ, 0 ≤ C0 ∧ ∃ Ch : ℝ, 0 ≤ Ch ∧ ∀ P : UpperParams, P.toCutoffParams = P0 →
       ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →

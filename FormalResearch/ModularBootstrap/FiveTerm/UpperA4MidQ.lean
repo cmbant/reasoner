@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidRel
 /-!
 # FIVE-U assembly A4, Mid cells: the `q_sub` mismatch between the point `x` and the node `χ̃_n`
 
-`mid_q`: from `q_x amp_x = N_x`, `q_n amp_n = N_n` (the `C_sub` identities, `csub_term_eq`), the node-relative bound `N_rel`,
+`mid_q`: from `q_x amp_x = N_x`, `q_n amp_n = N_n` (the `C_sub` identities, `csubOf_term_eq`), the node-relative bound `N_rel`,
 `qdiff_le` and the amplitude ratio `|amp_n/amp_x - 1| ≤ r ≤ 1/2`, with the *normalised size* `k_{q0}` of `N_n` against `amp_n · r_n`:
 `|q_x - q_n| ≤ r_n (3/2 k_{q0}(8D + C_b(4η_v + 3η_A)) + C_b k_{q0} r)` and `|q_n| ≤ C_b k_{q0} r_n`.
 Class: proved (pure arithmetic).

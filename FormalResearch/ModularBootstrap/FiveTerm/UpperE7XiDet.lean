@@ -6,16 +6,16 @@ public import FormalResearch.ModularBootstrap.Upper.Design.PerturbP
 /-!
 # FIVE-U package E7, part 17: the pair defect splits into a detuning part and a smooth part (E7.7a)
 
-`XiPair` of `UpperE7SplitFinal` is *not* small pair by pair: its terms compare `log Q_k` with `log((σ̂-σ̂_k)^2 + ε̂_k^2)`
+`XiPairOf` of `UpperE7SplitFinal` is *not* small pair by pair: its terms compare `log Q_k` with `log((σ̂-σ̂_k)^2 + ε̂_k^2)`
 but subtract the `τ`-kernel `2𝒦`, so each carries `2 log λ - log(D̂²/D²)` with `D = τ(x) - τ(χ̃_k)`,
-`D̂ = τ̂(x) - τ̂(χ̃_k)`.  The exact one-pair split (`xiPair_eq_det`) is
+`D̂ = τ̂(x) - τ̂(χ̃_k)`.  The exact one-pair split (`xiPair_eq_detOf`) is
 
 `XiPair_k = XiDet_k + GPair_k`, `XiDet_k = δ(χ̃_k, ε'_k, x) - log(1 + ε̃_k²/D̂²)`, `GPair_k = 2 log λ - log(D̂²/D²)`,
 
 with `ε̃_k = λ ε̂_k = τ̂'(χ̃_k) ε'_k` and `δ` the detuning of Paper I (`deltaDetune`).  `GPair_k` is a smooth function of
 `χ̃_k` (a ratio of divided differences of `τ̂` and `τ`): its sum belongs with the smooth part (E7.6, Euler-Maclaurin).
 `XiDet_k` is the TeX's `δΞ_k`: it is concentrated at the site and carries the drift `T_k (τ̂''/τ̂')(x - χ̃_k)`.
-`ewin_split_det`: `E = ∑ XiDet_k + EsmK2`, `EsmK2 = EsmK + ∑ GPair_k`.  Class: proved.
+`ewin_split_detOf`: `E = ∑ XiDet_k + EsmK2`, `EsmK2 = EsmKOf + ∑ GPair_k`.  Class: proved.
 -/
 
 @[expose] public section
@@ -63,7 +63,7 @@ lemma sigma_pair_denOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c)
   unfold dHatOf epsTilOf sHatOf sigmaHatOf
   field_simp
 
-/-- **One-pair exact split**: `XiPair = XiDet + GPair`. -/
+/-- **One-pair exact split**: `XiPairOf = XiDetOf + GPairOf`. -/
 theorem xiPair_eq_detOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) {k : ℕ} {x : ℝ} (hx : 0 < x)
     (hy : 0 < chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) (hxy : x ≠ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ))
     (h0 : 0 ≤ epsPrimeOf D P c k) (h8 : epsPrimeOf D P c k ≤ 1 / 8) (hDh : dHatOf D P c k x ≠ 0) :
@@ -99,7 +99,7 @@ theorem xiPair_eq_detOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c
   rw [hR']
   ring
 
-/-- **E7.5 (detuning form)**: `E = ∑_{k=2}^{K+1} XiDet_k + EsmK2`, `EsmK2 = EsmK + ∑ GPair_k`, at a non-node `x` of
+/-- **E7.5 (detuning form)**: `E = ∑_{k=2}^{K+1} XiDet_k + EsmK2`, `EsmK2 = EsmKOf + ∑ GPair_k`, at a non-node `x` of
 the first `K` pairs. -/
 theorem ewin_split_detOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 2 ≤ k → 0 < epsPrimeOf D P c k)
     (h8 : ∀ k, 2 ≤ k → epsPrimeOf D P c k ≤ 1 / 8) (hδ0 : 0 < delta P.toCutoffParams c)

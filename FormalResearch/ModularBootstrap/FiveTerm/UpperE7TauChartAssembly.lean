@@ -8,12 +8,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipClose
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Xsplit
 
 /-!
-# FIVE-U package E7, part 97: `TauCoreChart` from `TauChartKernel` and `TauChartCont`
+# FIVE-U package E7, part 97: `TauCoreChartOf` from `TauChartKernelOf` and `TauChartContOf`
 
-On the window `[lo, x_split]` off `Bad7`, all site slopes of `τ` and `τ̂` are positive (`tauHat_ratio_tip` with base point a site, all sites lying in
-`(ξ_*, ξ_* + ρ]` for `ν_0` small), the sites `χ̃_m`, `N < m ≤ 2N`, lie strictly to the right of `x_split` (`chiTilde_gap`), and
-`Bad7` already contains the sites `χ̃_m`, `2 ≤ m ≤ N`.  So `core_sub_airy_eq_pieceL_add_cont` holds on the window off `Bad7`, and
-`pieceReg_congr_window` turns `PieceReg (pieceL g_x) + PieceReg tauChartCont` into `TauCoreChart`.  Class: proved.
+On the window `[lo, x_split]` off `Bad7Of`, all site slopes of `τ` and `τ̂` are positive (`tauHat_ratio_tipOf` with base point a site, all sites lying in
+`(ξ_*, ξ_* + ρ]` for `ν_0` small), the sites `χ̃_m`, `N < m ≤ 2N`, lie strictly to the right of `x_split` (`chiTilde_gapOf`), and
+`Bad7Of` already contains the sites `χ̃_m`, `2 ≤ m ≤ N`.  So `core_sub_airy_eq_pieceL_add_contOf` holds on the window off `Bad7Of`, and
+`pieceReg_congr_windowOf` turns `PieceRegOf (pieceLOf g_x) + PieceRegOf tauChartContOf` into `TauCoreChartOf`.  Class: proved.
 -/
 
 @[expose] public section
@@ -30,7 +30,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Special
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`TauCoreChart` from the two continuum/kernel inputs.** -/
+/-- **`TauCoreChartOf` from the two continuum/kernel inputs.** -/
 theorem tauCoreChart_of_kernel_contOf (D : UpperDatum) (hK : TauChartKernelOf D) (hC : TauChartContOf D) : TauCoreChartOf D := by
   obtain ⟨r₁, hr₁, ν₁, hν₁, H₁⟩ := hK
   obtain ⟨r₂, hr₂, ν₂, hν₂, H₂⟩ := hC

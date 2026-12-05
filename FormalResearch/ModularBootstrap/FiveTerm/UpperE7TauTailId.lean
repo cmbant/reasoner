@@ -6,11 +6,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailKernel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceTau
 
 /-!
-# FIVE-U package E7, part 97: `pieceTauTail` as the series of the far-pair terms (`TauTailReg`)
+# FIVE-U package E7, part 97: `pieceTauTailOf` as the series of the far-pair terms (`TauTailRegOf`)
 
-`gterm P c m x = log Q_k(x) - 2 realLogT x χ_k + 2 cellRK (realLogT x) χ̃ k`, `k = 2N + 1 + m` (the pair detuning plus twice the midpoint
-defect of the cell `k`).  `pieceTauTail_hasSum`: if `(gterm · x)` is summable, then `pieceTauTail P c d x = Σ_m gterm m x`
-(`logPairTail_hasSum`, `tail_integral_eq`, `tail_integrable`).  Class: proved.
+`gtermOf P c m x = log Q_k(x) - 2 realLogT x χ_k + 2 cellRK (realLogT x) χ̃ k`, `k = 2N + 1 + m` (the pair detuning plus twice the midpoint
+defect of the cell `k`).  `pieceTauTail_hasSumOf`: if `(gtermOf · x)` is summable, then `pieceTauTailOf P c d x = Σ_m gtermOf m x`
+(`logPairTail_hasSumOf`, `tail_integral_eqOf`, `tail_integrable`).  Class: proved.
 -/
 
 @[expose] public section

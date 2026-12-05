@@ -5,11 +5,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Central
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SiteData
 
 /-!
-# FIVE-U package E7, part 63: the sharp near-site envelope for `XiDet` (E7.9, near-site term)
+# FIVE-U package E7, part 63: the sharp near-site envelope for `XiDetOf` (E7.9, near-site term)
 
-`xiDet_nearsite_env`: for every site `2 ≤ k ≤ 2N` and every `x ∈ [ξ_* - ρ, ξ_* + 2]` off the site,
+`xiDet_nearsite_envOf`: for every site `2 ≤ k ≤ 2N` and every `x ∈ [ξ_* - ρ, ξ_* + 2]` off the site,
 `|XiDet_k(x)| ≤ C (ε'² + ε'²/(|x - χ̃_k| + ε'))` (`nearN ε' (x - χ̃_k)`).  Away from the site (`|d| ≥ ε'`) it is
-`xiDet_site_le` with `ε̃ ≤ B ε'`; on `|d| ≤ ε'` it is `xiDet_central` with `w = ε'` (`ε' ≤ d_1` since `ε'² ≤ E λ³`).
+`xiDet_site_leOf` with `ε̃ ≤ B ε'`; on `|d| ≤ ε'` it is `xiDet_centralOf` with `w = ε'` (`ε' ≤ d_1` since `ε'² ≤ E λ³`).
 This is the form whose product with `‖W‖ ≲ n^{-1/3}(d² + ε'²)/λ²` is integrable without a logarithm.  Class: proved.
 -/
 

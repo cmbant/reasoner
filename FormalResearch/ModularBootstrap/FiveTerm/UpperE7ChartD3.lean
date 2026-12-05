@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartD2
 /-!
 # FIVE-U package E7, part 21: `Ψ_δ` has three bounded derivatives on `|τ| < τ_0/8` (E7.8 input)
 
-`psiDelta_d3`: uniformly in `δ ∈ (0, 1/4)`, for `|τ| < τ_0/8`: `Ψ_δ, Ψ_δ', Ψ_δ''` are differentiable at `τ`
+`psiDeltaOf_d3`: uniformly in `δ ∈ (0, 1/4)`, for `|τ| < τ_0/8`: `Ψ_δ, Ψ_δ', Ψ_δ''` are differentiable at `τ`
 and `|Ψ_δ'|, |Ψ_δ''|, |Ψ_δ'''| ≤ M` (Cauchy's estimate three times on the holomorphic extension of `E0 (ii)`).
 Together with `tauHat_jet` away from the tip this gives the Lipschitz bound for `τ̂''` (`UpperE7TauLip2`). Class: proved.
 -/
@@ -34,8 +34,7 @@ lemma e7_real_trace {Ψc : ℂ → ℂ} {f : ℝ → ℝ} {r : ℝ} (_hr : 0 < r
   exact hd.real_of_complex.congr_of_eventuallyEq heq.symm
 
 /-- **`Ψ_δ` has three bounded derivatives on `|τ| < τ_0/8`, abstract form** (`FIVE-W` U9): from a holomorphic extension `Ψ_c` on
-`ball 0 τ_0` bounded by `C` agreeing with `ψ δ` on `|τ| < τ_0` (Cauchy's estimate three times).  Instances: `psiDelta_d3`,
-`psiDeltaOf_d3`. -/
+`ball 0 τ_0` bounded by `C` agreeing with `ψ δ` on `|τ| < τ_0` (Cauchy's estimate three times).  Instance: `psiDeltaOf_d3`. -/
 theorem psi_d3_of_ext {ψ : ℝ → ℝ → ℝ} {τ0 C : ℝ} (hτ0 : 0 < τ0) (hC : 0 < C)
     (hext : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∃ Ψc : ℂ → ℂ, DifferentiableOn ℂ Ψc (ball (0 : ℂ) τ0) ∧
       (∀ τ : ℝ, |τ| < τ0 → Ψc (τ : ℂ) = (ψ δ τ : ℂ)) ∧ ∀ z ∈ ball (0 : ℂ) τ0, ‖Ψc z‖ ≤ C) :

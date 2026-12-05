@@ -5,18 +5,18 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceTail
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Pot
 
 /-!
-# FIVE-U package E7, part 89: `pieceReg_tau` from the site/pair-tail piece and the lattice-vs-Airy core
+# FIVE-U package E7, part 89: `pieceReg_tauOf` from the site/pair-tail piece and the lattice-vs-Airy core
 
-`pieceFTau = pieceTauTail + pieceTauCore` with
+`pieceFTauOf = pieceTauTailOf + pieceTauCoreOf` with
 
-* `pieceTauTail = -∫_{Y_c}^∞ 2 M_c' log|T_y(x)| dy + log pairTail_K`: the site and pair tails beyond `Y_c` (a midpoint rule for the smooth
+* `pieceTauTailOf = -∫_{Y_c}^∞ 2 M_c' log|T_y(x)| dy + log pairTail_K`: the site and pair tails beyond `Y_c` (a midpoint rule for the smooth
   kernel `log|T_y(x)|`, `y ≥ Y_c > x_split`; TeX `cts:shifted-langer` proof, item *Site and pair tails*);
-* `pieceTauCore = pieceFTau - pieceTauTail`: the lobe/continuum-versus-Airy comparison (`ctu:tip-kernel (1)`, Cauchy on `D_T^+`), with the
-  finite Airy product, `Σ GPair`, `log T_red`, and the constants `-log A - log B - 2(K+1) log κ`.
+* `pieceTauCoreOf = pieceFTauOf - pieceTauTailOf`: the lobe/continuum-versus-Airy comparison (`ctu:tip-kernel (1)`, Cauchy on `D_T^+`), with the
+  finite Airy product, `Σ GPairOf`, `log T_red`, and the constants `-log A - log B - 2(K+1) log κ`.
 
-`TauTailReg` and `TauCoreReg` are the two named inputs (`PieceReg` statements in the shape of `pieceReg_tail`); `pieceReg_tau` is the conditional
-assembly.  `pieceReg_add`: `PieceReg` is additive.  `tau_potential_closed`: the exact elimination of the continuum potential, valid on the whole
-window (the lobe term cancels the lobe part of `Θ`).  Class: proved (algebra and closed form); `TauTailReg`, `TauCoreReg` open.
+`TauTailRegOf` and `TauCoreRegOf` are the two named inputs (`PieceRegOf` statements in the shape of `pieceReg_tailOf`); `pieceReg_tauOf` is the conditional
+assembly.  `pieceReg_addOf`: `PieceRegOf` is additive.  `tau_potential_closedOf`: the exact elimination of the continuum potential, valid on the whole
+window (the lobe term cancels the lobe part of `Θ`).  Class: proved (algebra and closed form); `TauTailRegOf`, `TauCoreRegOf` open.
 -/
 
 @[expose] public section
@@ -35,8 +35,8 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Modular
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **Exact elimination of the continuum potential on the whole window**: `-Θ + lobeTerm = c L(x) - Re ΔΦ_δ(x) + 3π k m^{1/2} Ψ_δ(τ)`,
-`m = (-τ)_+` (the lobe part of `Θ` cancels the first term of `lobeTerm`). -/
+/-- **Exact elimination of the continuum potential on the whole window**: `-Θ + lobeTermOf = c L(x) - Re ΔΦ_δ(x) + 3π k m^{1/2} Ψ_δ(τ)`,
+`m = (-τ)_+` (the lobe part of `Θ` cancels the first term of `lobeTermOf`). -/
 theorem tau_potential_closedOf (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
     {x : ℝ} (hx : 0 < x) :
     -thetaPotOf D.toOuterStripDatum P c x + lobeTermOf D P c x =
@@ -59,7 +59,7 @@ noncomputable def pieceTauTailOf (D : UpperDatum) (P : UpperParams) (c _d x : �
   -(∫ y in Ioi (pieceYcOf D.toOuterTipDatum P.toCutoffParams c), 2 * deriv (McOf D.toOuterStripDatum P.toCutoffParams c) y * realLogT x y) +
     Real.log (pairTailOf D P c (2 * Nsplit P.toCutoffParams c - 1) x)
 
-/-- The core of `F_τ`: everything except the tails (lobe/continuum vs Airy, the finite Airy product, `Σ GPair`, `T_red`, constants). -/
+/-- The core of `F_τ`: everything except the tails (lobe/continuum vs Airy, the finite Airy product, `Σ GPairOf`, `T_red`, constants). -/
 noncomputable def pieceTauCoreOf (D : UpperDatum) (P : UpperParams) (c d x : ℝ) : ℝ := pieceFTauOf D P c d x - pieceTauTailOf D P c d x
 
 theorem pieceFTau_splitOf (D : UpperDatum) (P : UpperParams) :
@@ -68,7 +68,7 @@ theorem pieceFTau_splitOf (D : UpperDatum) (P : UpperParams) :
   unfold pieceTauCoreOf
   ring
 
-/-- Named input 1 (site and pair tails; midpoint rule for the smooth kernel `realLogT`, same machinery as `PieceL2Bound`). -/
+/-- Named input 1 (site and pair tails; midpoint rule for the smooth kernel `realLogT`, same machinery as `PieceL2BoundOf`). -/
 def TauTailRegOf (D : UpperDatum) : Prop :=
   ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (pieceTauTailOf D P)
@@ -78,7 +78,7 @@ def TauCoreRegOf (D : UpperDatum) : Prop :=
   ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (pieceTauCoreOf D P)
 
-/-- `PieceReg` is additive. -/
+/-- `PieceRegOf` is additive. -/
 theorem pieceReg_addOf (D : UpperDatum) {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : ℝ} {F₁ F₂ : ℝ → ℝ → ℝ → ℝ}
     (h₁ : PieceRegOf D ρ₂ P Ce Cs F₁) (h₂ : PieceRegOf D ρ₂ P Ce Cs F₂) :
     PieceRegOf D ρ₂ P Ce Cs (fun c d x => F₁ c d x + F₂ c d x) := by
@@ -132,7 +132,7 @@ theorem pieceReg_addOf (D : UpperDatum) {ρ₂ : ℝ} {P : UpperParams} {Ce Cs :
     show |F₁ c d x + F₂ c d x| + _ ≤ _
     linarith
 
-/-- **`PieceReg` for `F_τ`, conditional on the two named inputs.** -/
+/-- **`PieceRegOf` for `F_τ`, conditional on the two named inputs.** -/
 theorem pieceReg_tauOf (D : UpperDatum) (hT : TauTailRegOf D) (hC : TauCoreRegOf D) :
     ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
       ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (pieceFTauOf D P) := by

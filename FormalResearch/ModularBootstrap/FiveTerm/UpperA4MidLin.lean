@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts
 /-!
 # FIVE-U assembly A4, Mid cells: the geometry of the node `χ̃_n` (`P_0`-level)
 
-`mid_geo`: for `2 ≤ n ≤ N_split` and `c ≥ c_1(P_0)`: `ξ_* < χ̃_n ≤ ξ_* + r`, `κσ̂(χ̃_n) = |a_n|`,
+`mid_geoOf`: for `2 ≤ n ≤ N_split` and `c ≥ c_1(P_0)`: `ξ_* < χ̃_n ≤ ξ_* + r`, `κσ̂(χ̃_n) = |a_n|`,
 `k λ n^{2/3} ≤ χ̃_n - ξ_* ≤ K λ n^{2/3}` and `λ n^{2/3} ≤ (ν_0/k_tip)^{2/3}`; `|a_n| ∈ [2.3, 3] n^{2/3}` is a library lemma.
 Class: proved.
 -/

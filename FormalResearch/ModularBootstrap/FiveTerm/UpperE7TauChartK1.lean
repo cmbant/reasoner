@@ -5,18 +5,18 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK2
 /-!
 # FIVE-U package E7, part 100 (K1): smooth cutoff of the chart kernel
 
-`chartKer` is only known to be `C^2` on an open set `U × U` (K2). `pieceL_hasDerivAt` wants a kernel that is
+`chartKerOf` is only known to be `C^2` on an open set `U × U` (K2). `pieceL_hasDerivAtOf` wants a kernel that is
 `C^2` on all of `(0, ∞)²`. Multiplying by a product of smooth cutoffs fixes this:
 
 * `χ` is `C^∞` on `ℝ`, `χ = 1` on the closed interval `I = [m - r, m + r]`, and `χ = 0` outside the
   compact interval `I' = [m - R, m + R]` (`0 < r < R`);
-* `I' ⊆ U`, so `G(x, y) = χ x · χ y · chartKer P c x y` is `C^2` on the open set `U × U`, and it vanishes on the
+* `I' ⊆ U`, so `G(x, y) = χ x · χ y · chartKerOf P c x y` is `C^2` on the open set `U × U`, and it vanishes on the
   open sets `{x ∉ I'}` and `{y ∉ I'}`; these three open sets cover `ℝ²`, so `G` is `C^2` on `ℝ²`;
-* `G = chartKer` on `I × I`.
+* `G = chartKerOf` on `I × I`.
 
 Parameters: the centre `m`, the radii `r < R` (the E7 agent chooses them; `I` is where the kernel is used, `I'` is
 inside `U`). `exists_chartCutoff` gives `χ` from a `ContDiffBump`. Hypotheses: `U` open, `I' ⊆ U`, and K2's
-conclusion (`hker`, `ContDiffOn ℝ 2` on `U × U`); `cutoff_chartKer_contDiff_of_window` discharges `hker`
+conclusion (`hker`, `ContDiffOn ℝ 2` on `U × U`); `cutoff_chartKer_contDiff_of_windowOf` discharges `hker`
 from K2's hypotheses. Class: proved.
 -/
 
@@ -54,9 +54,9 @@ theorem exists_chartCutoff (m r R : ℝ) (hr : 0 < r) (hrR : r < R) :
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 /-- **K1: the cutoff chart kernel is `C^2` on `ℝ²`.** Let `χ` be smooth with `χ = 1` on `I = [m - r, m + r]` and
-`χ = 0` off `I' = [m - R, m + R]`, `I' ⊆ U` with `U` open, and let `chartKer` be `C^2` on `U × U` (K2).
-Then `(x, y) ↦ χ x · χ y · chartKer P c x y` is `C^2` on all of `ℝ²` (only `χ = 0` off `I'` is used there; `χ = 1` on `I`
-gives the agreement `cutoff_chartKer_eq` on `I × I`). -/
+`χ = 0` off `I' = [m - R, m + R]`, `I' ⊆ U` with `U` open, and let `chartKerOf` be `C^2` on `U × U` (K2).
+Then `(x, y) ↦ χ x · χ y · chartKerOf P c x y` is `C^2` on all of `ℝ²` (only `χ = 0` off `I'` is used there; `χ = 1` on `I`
+gives the agreement `cutoff_chartKer_eqOf` on `I × I`). -/
 theorem cutoff_chartKer_contDiffOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {U : Set ℝ} (hU : IsOpen U) (m R : ℝ)
     (hIR : Icc (m - R) (m + R) ⊆ U) (χ : ℝ → ℝ) (hχ : ContDiff ℝ ∞ χ)
     (hχ0 : ∀ t, t ∉ Icc (m - R) (m + R) → χ t = 0)
@@ -66,7 +66,7 @@ theorem cutoff_chartKer_contDiffOf (D : OuterTipDatum) (P : CutoffParams) (c : �
     ((hχ.comp contDiff_fst).of_le (by norm_num)).contDiffOn
   have hB : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => χ p.2) (univ) :=
     ((hχ.comp contDiff_snd).of_le (by norm_num)).contDiffOn
-  -- on `U × U`: product of smooth factors and `chartKer`
+  -- on `U × U`: product of smooth factors and `chartKerOf`
   have hGU : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => χ p.1 * χ p.2 * chartKerOf D P c p.1 p.2) (U ×ˢ U) :=
     (hA.mono (subset_univ _)).mul (hB.mono (subset_univ _)) |>.mul hker
   -- on `{x ∉ I'}` and `{y ∉ I'}` the function vanishes
@@ -91,14 +91,14 @@ theorem cutoff_chartKer_contDiffOf (D : OuterTipDatum) (P : CutoffParams) (c : �
     · exact hGv.contDiffAt (hv.mem_nhds hb)
   · exact hGu.contDiffAt (hu.mem_nhds ha)
 
-/-- The cutoff kernel agrees with `chartKer` on `I × I`. -/
+/-- The cutoff kernel agrees with `chartKerOf` on `I × I`. -/
 theorem cutoff_chartKer_eqOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) (m r : ℝ) (χ : ℝ → ℝ)
     (hχ1 : ∀ t ∈ Icc (m - r) (m + r), χ t = 1) :
     ∀ p ∈ Icc (m - r) (m + r) ×ˢ Icc (m - r) (m + r),
       χ p.1 * χ p.2 * chartKerOf D P c p.1 p.2 = chartKerOf D P c p.1 p.2 :=
   fun p hp => by simp only [hχ1 p.1 hp.1, hχ1 p.2 hp.2, mul_one, one_mul]
 
-/-- **K1 from K2's hypotheses**: the same conclusion, with `hker` discharged by `chartKer_contDiffOn_two`. -/
+/-- **K1 from K2's hypotheses**: the same conclusion, with `hker` discharged by `chartKer_contDiffOn_twoOf`. -/
 theorem cutoff_chartKer_contDiff_of_windowOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {U : Set ℝ} (hU : IsOpen U)
     (hconv : Convex ℝ U) (hUpos : U ⊆ Ioi 0) (τ0 : ℝ)
     (hψ : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ContDiffOn ℝ ⊤ (UpperE0.psiDeltaOf D δ) (Ioo (-τ0) τ0))

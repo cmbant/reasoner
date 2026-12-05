@@ -5,11 +5,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DslopeC1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiDet
 
 /-!
-# FIVE-U package E7, part 75: `tauHat` is twice differentiable; the continuous extension of `GPair` over the chart sites
+# FIVE-U package E7, part 75: `tauHat` is twice differentiable; the continuous extension of `GPairOf` over the chart sites
 
-* `tauHat_d2`: at every `x > 0` with `τ(x) > -τ_0/4`, `τ̂` and `deriv τ̂` are differentiable (from `psiDelta_d2`).
-* `GPairExt P c k x := 2 log λ - log((dslope τ̂ χ̃_k x)² / (dslope τ χ̃_k x)²)`: equal to `GPair` off the site `x = χ̃_k` (`gpair_eq_ext`), and `C¹` through
-  it (`gpairExt_c1`: differentiable with derivative continuous), by `dslope_c1_at`.  This is the removable singularity of `GPair` at `Bad7`'s sites, with no
+* `tauHat_d2Of`: at every `x > 0` with `τ(x) > -τ_0/4`, `τ̂` and `deriv τ̂` are differentiable (from `psiDeltaOf_d2`).
+* `GPairExtOf P c k x := 2 log λ - log((dslope τ̂ χ̃_k x)² / (dslope τ χ̃_k x)²)`: equal to `GPairOf` off the site `x = χ̃_k` (`gpair_eq_extOf`), and `C¹` through
+  it (`gpairExt_c1Of`: differentiable with derivative continuous), by `dslope_c1_at`.  This is the removable singularity of `GPairOf` at `Bad7Of`'s sites, with no
   continuity of `τ̂''` used.  Class: proved.
 -/
 
@@ -111,12 +111,12 @@ theorem tauHat_d2Of (D : OuterTipDatum) : ∃ τ0 : ℝ, 0 < τ0 ∧ ∀ P : Cut
   have h2 := h1.mul (hasDerivAt_deriv_langerTau hx).differentiableAt
   exact (hasDerivAt_deriv_langerTau hx).differentiableAt.add (h2.const_mul c⁻¹)
 
-/-- The continuous extension of `GPair` over the site `x = χ̃_k`. -/
+/-- The continuous extension of `GPairOf` over the site `x = χ̃_k`. -/
 noncomputable def GPairExtOf (D : OuterTipDatum) (P : UpperParams) (c : ℝ) (k : ℕ) (x : ℝ) : ℝ :=
   2 * Real.log (lam c) - Real.log (dslope (tauHatOf D P.toCutoffParams c) (chiTildeOf D P.toCutoffParams c (k : ℝ)) x ^ 2 /
     dslope langerTau (chiTildeOf D P.toCutoffParams c (k : ℝ)) x ^ 2)
 
-/-- **`GPairExt` is `C¹` through the sites**: for `x` and the site `χ̃_k` in `(ξ_* - ρ, ξ_* + 2)`, `GPairExt` is differentiable at `x` with `deriv GPairExt`
+/-- **`GPairExtOf` is `C¹` through the sites**: for `x` and the site `χ̃_k` in `(ξ_* - ρ, ξ_* + 2)`, `GPairExtOf` is differentiable at `x` with `deriv GPairExtOf`
 continuous at `x`. -/
 theorem gpairExt_c1Of (D : OuterTipDatum) (P : UpperParams) : ∃ ρ c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,
     chiTildeOf D P.toCutoffParams c (k : ℝ) ∈ Ioo (xiStar - ρ) (xiStar + 2) → ∀ x ∈ Ioo (xiStar - ρ) (xiStar + 2),
@@ -194,7 +194,7 @@ theorem gpairExt_c1Of (D : OuterTipDatum) (P : UpperParams) : ∃ ρ c1 : ℝ, 0
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- `GPair = GPairExt` off the site. -/
+/-- `GPairOf = GPairExtOf` off the site. -/
 theorem gpair_eq_extOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ) {x : ℝ} (hx : x ≠ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)) :
     GPairOf D P c k x = GPairExtOf D.toOuterTipDatum P c k x := by
   set y := chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) with hy

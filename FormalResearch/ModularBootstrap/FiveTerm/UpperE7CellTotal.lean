@@ -7,9 +7,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellPair
 # FIVE-U package E7, part 38: the full site sum in one cell (E7.7o)
 
 For `x` in the `x`-cell `[χ̃(n - 1/2), χ̃(n + 1/2)]`, `2 ≤ n ≤ N`, `x ≠ χ̃_n`:
-`|Σ_{k=2}^{2N} Ξ_k(x)| ≤ C (λ n^{-1/3} + 1/c)` (`xiDet_cell_total`).  Cells `n ≥ n_1` combine the unpaired ranges
-(`xiDet_unpaired`), the central site (`xiDet_central`) and the paired sites (`xiDet_cell_pair`); the finitely many cells
-`n < n_1` use the absolute bounds (`xiDet_gap_abs`, constant depending on `n_1`).  The constant depends on the parameters `P`
+`|Σ_{k=2}^{2N} Ξ_k(x)| ≤ C (λ n^{-1/3} + 1/c)` (`xiDet_cell_totalOf`).  Cells `n ≥ n_1` combine the unpaired ranges
+(`xiDet_unpairedOf`), the central site (`xiDet_centralOf`) and the paired sites (`xiDet_cell_pairOf`); the finitely many cells
+`n < n_1` use the absolute bounds (`xiDet_gap_absOf`, constant depending on `n_1`).  The constant depends on the parameters `P`
 (through `n_1`, hence `n_0`).  Class: proved.
 -/
 

@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tred
 
 * `uWKB_lt_airyZero`: for `N` large and `k > N`, `u_k^W < a_N` (WKB sites beyond the `N`-th Airy zero lie to its left;
   `|δ_N| < Δ_N`).
-* `epsU_pos`: for `2 ≤ k ≤ 2 N_split`, `ε_{k,u} = κ σ̂'(χ̃_k) ε'_k > 0` when all `ε'_k > 0`.
+* `epsUOf_pos`: for `2 ≤ k ≤ 2 N_split`, `ε_{k,u} = κ σ̂'(χ̃_k) ε'_k > 0` when all `ε'_k > 0`.
 * `tail_real_pos`, `window_eq_neg_mul_pos`: the real value of `W_D^tip` is `-(u - u_1) S(u)`, `S > 0`, at every real `u`
   with `(u - u_k)^2 + ε_k^2 > 0` for `k > 1` (the zero-width tail `k > 2 N_split` forbids Paper I's `ε_k ≠ 0`).
 Class: proved.

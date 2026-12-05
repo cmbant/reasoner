@@ -6,9 +6,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SiteData
 /-!
 # FIVE-U package E7, part 30: the `ξ_*` pair sum over the doubled window `2 ≤ k ≤ 2 N_split`
 
-`xiDet_xiStar_sum` (E7.7f) sums `|XiDet_k(ξ_*)|` over `2 ≤ k ≤ N_split + 1`.  Here the same bound is proved over
-`2 ≤ k ≤ 2 N_split` (`xiDet_xiStar_sum2N`), by the same proof: `xiStar_sum_arith` is applied with `N = 2 N_split - 1`
-and `ν = 2 ν_0`.  `xiDet_xiStar_sum2N_of_data` combines it with the per-site data `xiDet_site_data` (E7.7i).
+`xiDet_xiStar_sumOf` (E7.7f) sums `|XiDet_k(ξ_*)|` over `2 ≤ k ≤ N_split + 1`.  Here the same bound is proved over
+`2 ≤ k ≤ 2 N_split` (`xiDet_xiStar_sum2NOf`), by the same proof: `xiStar_sum_arith` is applied with `N = 2 N_split - 1`
+and `ν = 2 ν_0`.  `xiDet_xiStar_sum2N_of_dataOf` combines it with the per-site data `xiDet_site_dataOf` (E7.7i).
 Class: proved.
 -/
 
@@ -27,7 +27,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Modular
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 /-- **`∑_{k=2}^{2N_split} |XiDet_k(ξ_*)| ≤ C/c`** from the per-site data on `2 ≤ k ≤ 2 N_split`: the hypotheses are those
-of `xiDet_xiStar_sum` with `N_split + 1` replaced by `2 N_split`.  `C` depends on `(P, E, B, K)` only. -/
+of `xiDet_xiStar_sumOf` with `N_split + 1` replaced by `2 N_split`.  `C` depends on `(P, E, B, K)` only. -/
 theorem xiDet_xiStar_sum2NOf (D : UpperDatum) (P : UpperParams) {E B K : ℝ} (hE : 0 ≤ E) (hB : 0 ≤ B) (hK : 0 < K) :
     ∃ C c1 : ℝ, 0 ≤ C ∧ ∀ c : ℝ, c1 ≤ c →
       lam c ≤ 1 →
@@ -93,9 +93,9 @@ theorem xiDet_xiStar_sum2NOf (D : UpperDatum) (P : UpperParams) {E B K : ℝ} (h
     exact this
 
 /-- **The `ξ_*` pair sum on `2 ≤ k ≤ 2 N_split`, from the site data.**  With the three E1 height hypotheses of
-`xiDet_site_data` (and `ν_0 ≤ k_tip/10`), `∑_{k=2}^{2N_split} |XiDet_k(ξ_*)| ≤ C/c` for all large `c`.  The hypothesis
-`N_split ≤ ν_0 c` of `xiDet_xiStar_sum2N` is automatic (`N_split = ⌊ν_0 c⌋`) and is not assumed.  `C` depends on
-`P` and `Ce` only (the constants of `xiDet_site_data`). -/
+`xiDet_site_dataOf` (and `ν_0 ≤ k_tip/10`), `∑_{k=2}^{2N_split} |XiDet_k(ξ_*)| ≤ C/c` for all large `c`.  The hypothesis
+`N_split ≤ ν_0 c` of `xiDet_xiStar_sum2NOf` is automatic (`N_split = ⌊ν_0 c⌋`) and is not assumed.  `C` depends on
+`P` and `Ce` only (the constants of `xiDet_site_dataOf`). -/
 theorem xiDet_xiStar_sum2N_of_dataOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) {Ce : ℝ} :
     ∃ C c1 : ℝ, 0 ≤ C ∧ ∀ c : ℝ, c1 ≤ c →
       (∀ k : ℕ, 2 ≤ k → 0 < coshm1Of D P c k ∧ etaOf D P c k < 1 / 4 ∧ 0 ≤ epsPrimeOf D P c k ∧ epsPrimeOf D P c k ≤ 1 / 8) →

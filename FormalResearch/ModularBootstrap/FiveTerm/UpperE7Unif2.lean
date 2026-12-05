@@ -4,15 +4,15 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7BodyEsm
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif
 
 /-!
-# FIVE-U package E7, part 74: uniform-radius versions of the radius feeders of `e7_assembly` and `e7_hb3`
+# FIVE-U package E7, part 74: uniform-radius versions of the radius feeders of `e7_assemblyOf` and `e7_hb3Of`
 
-Each `_unif` lemma here takes its window radius from the absolute lemmas of `UpperE7Unif` (`tauHat_lip_unif`,
-`sigmaHat_window_unif`, ...) and quantifies it before `P`; only the thresholds `c_1` depend on `P`.  The proofs are the
+Each `_unif` lemma here takes its window radius from the absolute lemmas of `UpperE7Unif` (`tauHat_lip_unifOf`,
+`sigmaHat_window_unifOf`, ...) and quantifies it before `P`; only the thresholds `c_1` depend on `P`.  The proofs are the
 original ones with the absolute facts moved before `intro P`.
 
-* `tauHat_sub_ge_unif` (radius of `tauHat_sub_ge`);
-* `tauHat_deriv_upper_unif` (radius of `tauHat_deriv_upper`);
-* `sigmaHat_le_iff_unif` (radius of `sigmaHat_le_iff`).
+* `tauHat_sub_ge_unifOf` (radius of `tauHat_sub_geOf`);
+* `tauHat_deriv_upper_unifOf` (radius of `tauHat_deriv_upperOf`);
+* `sigmaHat_le_iff_unifOf` (radius of `sigmaHat_le_iffOf`).
 
 Class: proved.
 -/

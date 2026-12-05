@@ -10,7 +10,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TipArg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiDeriv
 
 /-!
-# FIVE-U package E7, part 69: the integral of the near-site term over the right part of the window (E7.9, `nearSite_int`)
+# FIVE-U package E7, part 69: the integral of the near-site term over the right part of the window (E7.9, `nearSite_intOf`)
 
 The near-site term of the integral clause is `Nf = ∑_n 1_{Y_n} G_n` with `Y_n` the `σ̂`-preimage of the Airy cell of `a_n`
 (`n = 1`: the start region below its right end) and `G_n = ∑_{m ∈ {n-1,n,n+1}} C_n · nearN(ε'_m, x - χ̃_m)`; it dominates `|XiDet_{n'}|`

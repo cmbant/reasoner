@@ -12,7 +12,7 @@ and `a ∈ S`, the quotient `dslope f a x / dslope (f + h) a x` is the chart def
 * `dslope_ratio_value`: `|log dslope f a x - log dslope (f+h) a x| ≤ 2ε/m`;
 * `dslope_ratio_deriv`: the log ratio has derivative `D x` (continuous in `x`) with `|D x| ≤ 4 (M₁ + M₂) ε / m²`.
 
-Used for `tauChartFirst` (`a = χ'_1`) and, for the same chart pair, as the pointwise size of every site term of `tauChartSite`.  Class: proved.
+Used for `tauChartFirstOf` (`a = χ'_1`) and, for the same chart pair, as the pointwise size of every site term of `tauChartSiteOf`.  Class: proved.
 -/
 
 @[expose] public section

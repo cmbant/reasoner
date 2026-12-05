@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DeltaDeriv
 
 `logDetune_hasDerivAt`/`logDetune_deriv_bound`: for `D` differentiable at `y` with `D y ≠ 0`,
 `∂_y log(1 + e²/D²) = -2 e² D'/(D (D² + e²))`, of size `≤ 2 e² |D'|/|D|³`.
-`xiDet_hasDerivAt`/`xiDet_deriv_bound` (**a1 + a2**): for `0 ≤ x`, `0 ≤ χ̃_k`, `x ≠ χ̃_k`, `|ε'_k| ≤ 1/4`,
+`xiDet_hasDerivAtOf`/`xiDet_deriv_boundOf` (**a1 + a2**): for `0 ≤ x`, `0 ≤ χ̃_k`, `x ≠ χ̃_k`, `|ε'_k| ≤ 1/4`,
 `D̂_k(x) ≠ 0` and `τ̂` differentiable at `x` with derivative `T`:
 `|∂_x XiDet_k(x)| ≤ 12000 ε'_k² e^{-π|x-χ̃_k|} + 2 ε̃_k² |T|/|D̂_k(x)|³`.  Class: proved.
 -/

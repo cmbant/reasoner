@@ -3,7 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Far
 
 /-!
-# FIVE-U package E7, part 90: kernel and far-cell facts for the tail `pieceTauTail` (`TauTailReg`)
+# FIVE-U package E7, part 90: kernel and far-cell facts for the tail `pieceTauTailOf` (`TauTailRegOf`)
 
 * `combHThird`: `𝔥'''(z) = π³ (cosh²(πz) + 1)/sinh³(πz)`, `HasDerivAt 𝔥'' 𝔥''' z` for `z > 0`, `|𝔥'''(z)| ≤ 60/z³`.
 * The `x`-derivative of the real-axis kernel for `y > x > 0` (`realLogT x y = 𝔥(y - x) + 𝔥(x + y)`):

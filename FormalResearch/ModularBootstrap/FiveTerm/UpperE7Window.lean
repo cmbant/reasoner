@@ -12,9 +12,9 @@ public import FormalResearch.ModularBootstrap.Upper.Ramped.CombToAiryCont
 # FIVE-U package E7, part 12: the window identity with `E := log (ratio) - tip`, and its continuity
 
 On the window `[lo, x_split]` (`lo ≥ ξ_* - r_1`) put
-`Num = Re ℰ_δ · T_red · r · e^{cL}`, `Den = A e^{-3K_s/2} B κ κ S_red(-κσ̂) F_exact` (`A, B` the constants of `prefE7`).
+`Num = Re ℰ_δ · T_red · r · e^{cL}`, `Den = A e^{-3K_s/2} B κ κ S_red(-κσ̂) F_exact` (`A, B` the constants of `prefE7Of`).
 Both are continuous and strictly positive; the profile identity of `E7` then holds **by definition** for
-`E := log(Num/Den) - tipE7` (`e7_E_window`), and `E` extends to a continuous function on `ℝ`.
+`E := log(Num/Den) - tipE7` (`e7Of_E_window`), and `E` extends to a continuous function on `ℝ`.
 The continuity of the tip exponent `tipE7 c` on the window is `UpperE7Tip.continuousOn_tipE7`.  Class: proved.
 -/
 
@@ -67,7 +67,7 @@ lemma continuous_ee_reOf (D : UpperDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ 
     linarith
   exact Complex.continuous_re.comp h2
 
-/-- **The window identity of `E7Of` with `E := log (ratio) - tip`**, over `D : UpperDatum` (`FIVE-W` U9; Virasoro `e7_E_window`). -/
+/-- **The window identity of `E7Of` with `E := log (ratio) - tip`**, over `D : UpperDatum` (`FIVE-W` U9). -/
 theorem e7Of_E_window (D : UpperDatum) (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) :
     ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
       (∀ k : ℕ, 2 ≤ k → 0 < epsPrimeOf D P c k) → (∀ k : ℕ, 2 ≤ k → epsPrimeOf D P c k ≤ 1 / 8) → ∀ d : ℝ, |d| ≤ 1 / 100 →

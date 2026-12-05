@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Mc
 /-!
 # FIVE-U assembly A4, Mid cells: the phase shift `η` and the size of `E_win`
 
-`eta_abs`: `|σ̂(x) - τ(x)/λ| ≤ C_Ψ/(c λ)` for `x > ξ_*` (`σ̂ = τ̂/λ`, `τ̂ = τ + c⁻¹ Ψ_δ`, `|Ψ_δ(τ(x))| ≤ C_Ψ`, `psi_bound`);
+`eta_absOf`: `|σ̂(x) - τ(x)/λ| ≤ C_Ψ/(c λ)` for `x > ξ_*` (`σ̂ = τ̂/λ`, `τ̂ = τ + c⁻¹ Ψ_δ`, `|Ψ_δ(τ(x))| ≤ C_Ψ`, `psi_bound`);
 `inv_sqrt_le`: `(1 + |σ|)^{-1/2} ≤ κ^{1/2} (n^{2/3})^{-1/2}` when `κ σ ≥ n^{2/3}`.
 Class: proved.
 -/
@@ -21,7 +21,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta
 open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
   FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped
 
-/-- **The phase-shift bound over the tip datum `D`** (`eta_abs` with `σ̂^{(D)}`, `Ψ_δ^{(D)}`). -/
+/-- **The phase-shift bound over the tip datum `D`** (`eta_absOf` with `σ̂^{(D)}`, `Ψ_δ^{(D)}`). -/
 theorem eta_absOf (D : OuterTipDatum) (P0 : CutoffParams) : ∃ CΨ : ℝ, 0 < CΨ ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar < x →
     |UpperE1.sigmaHatOf D P0 c x - langerTau x / lam c| ≤ CΨ / (c * lam c) := by
   obtain ⟨CΨ, hCΨ, hΨ⟩ := UpperE1.psiOf_bound D.toOuterStripDatum

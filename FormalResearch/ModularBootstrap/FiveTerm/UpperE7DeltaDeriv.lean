@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.Upper.Comb.Factors
 
 With `s = sin²(π ε/2)` and `F_s(u) = (1 + s/sinh²u)/(1 - s/cosh²u)`, the explicit quotient of `blaschkePairQ_eq` gives
 `deltaDetune χ ε y = log F_s(π(y-χ)/2) + log F_s(π(y+χ)/2)`.  `deltaDetune_hasDerivAt` differentiates it away from the
-sites; `deltaDetune_deriv_bound`: for `0 ≤ y, χ`, `|y-χ| ≥ 1/10`, `|ε| ≤ 1/4`,
+sites; `deltaDetune_deriv_bound_gen`: for `0 ≤ y, χ`, `|y-χ| ≥ 1/10`, `|ε| ≤ 1/4`,
 `|∂_y deltaDetune χ ε y| ≤ 12000 ε² e^{-π|y-χ|}`.  Class: proved.  (Not in Paper I.)
 -/
 

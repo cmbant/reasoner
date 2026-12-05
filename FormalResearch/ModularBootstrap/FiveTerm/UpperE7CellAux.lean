@@ -7,8 +7,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SiteData
 /-!
 # FIVE-U package E7, part 37: absolute per-site bounds away from a site, and the cell decomposition (E7.7n)
 
-`xiDet_gap_abs`: if `|x - χ̃_k| ≥ δ λ` then `|Ξ_k(x)| ≤ A_δ λ` (sites `2 ≤ k ≤ 2N`; the generic estimate of
-`xiDet_unpaired` with `u = δ`).  `sum_split_cell`: `Σ_{Icc 2 (2N)} = Σ_{Ico 2 (n-M)} + Σ_{m ≤ M}(f(n+m) + f(n-m)) + f(n) +
+`xiDet_gap_absOf`: if `|x - χ̃_k| ≥ δ λ` then `|Ξ_k(x)| ≤ A_δ λ` (sites `2 ≤ k ≤ 2N`; the generic estimate of
+`xiDet_unpairedOf` with `u = δ`).  `sum_split_cell`: `Σ_{Icc 2 (2N)} = Σ_{Ico 2 (n-M)} + Σ_{m ≤ M}(f(n+m) + f(n-m)) + f(n) +
 Σ_{Ioc (n+M) (2N)}`.  Class: proved.
 -/
 

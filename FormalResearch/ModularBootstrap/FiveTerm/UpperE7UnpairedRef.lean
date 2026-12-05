@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiStarSum
 /-!
 # FIVE-U package E7, part 52: the unpaired ranges with a sharp per-site bound and a free upper limit (step (c))
 
-`xiDet_unpaired_ref`: as `xiDet_unpaired`, but with the sharp per-site bound `a λ³ + b λ² u⁻¹` (`site_arith`; no
+`xiDet_unpaired_refOf`: as `xiDet_unpairedOf`, but with the sharp per-site bound `a λ³ + b λ² u⁻¹` (`site_arith`; no
 `λ u⁻²` term) and the right range cut at an arbitrary `T ≤ 2N`:
 `∑_{2 ≤ k < n-M} |Ξ_k(x)| + ∑_{n+M < k ≤ T} |Ξ_k(x)| ≤ a λ³ (n + T) + b λ² (n^{1/3} + 3 T^{1/3})`.
 With `T = M_x ≍ 4 σ̂(x)^{3/2}` and `λ T^{2/3} ≲ 1` this is `O(λ² σ̂(x)^{1/2})`.  Class: proved.

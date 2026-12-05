@@ -4,11 +4,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EsmWin
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Dense
 
 /-!
-# FIVE-U package E7, part 76: `Esm2Win` from regularity plus bounds off the junk set
+# FIVE-U package E7, part 76: `Esm2WinOf` from regularity plus bounds off the junk set
 
 `win_bound_of_offB`: if `G` has a continuous one-sided derivative `D` on `[a, b]`, `G = Es` off a finite set `B`, and `|Es| + |Es'| ≤ K` at the points of `(a, b) \ B`, then
-`|G| + |D| ≤ K` on all of `[a, b]` (density plus continuity).  `Esm2Reg` is `Esm2Win` with the quantitative content moved off the junk set (where `Esm2` is an honest
-sum of differentiable terms, no `log 0` values) and the junk set only required to be finite; `esm2Win_of_reg` is the reduction.  Class: proved.
+`|G| + |D| ≤ K` on all of `[a, b]` (density plus continuity).  `Esm2RegOf` is `Esm2WinOf` with the quantitative content moved off the junk set (where `Esm2Of` is an honest
+sum of differentiable terms, no `log 0` values) and the junk set only required to be finite; `esm2Win_of_regOf` is the reduction.  Class: proved.
 -/
 
 @[expose] public section
@@ -46,7 +46,7 @@ theorem win_bound_of_offB {a b K : ℝ} {G D Es : ℝ → ℝ} {B : Set ℝ} (ha
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- `Esm2Win` with the quantitative content stated off the (finite) junk set. -/
+/-- `Esm2WinOf` with the quantitative content stated off the (finite) junk set. -/
 def Esm2RegOf (D : UpperDatum) (ρ₂ : ℝ) (P : UpperParams) (Ce Cs : ℝ) : Prop :=
   ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHypsOf D P Ce c →
     (∀ k : ℕ, 2 ≤ k → |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →

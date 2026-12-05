@@ -5,13 +5,13 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiSite
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6SmallK
 
 /-!
-# FIVE-U package E7, part 29: the remainder `driftRem` is `O(ε'² + ε̃²)` per site (E7.8b (c))
+# FIVE-U package E7, part 29: the remainder `driftRemOf` is `O(ε'² + ε̃²)` per site (E7.8b (c))
 
-`driftRem_le`: for `x ∈ [ξ_* - ρ, ξ_* + 1]` and a site `χ̃_k ∈ [ξ_*, ξ_* + 1]`, `x ≠ χ̃_k`, `0 < ε'_k ≤ 1/8`:
+`driftRem_leOf`: for `x ∈ [ξ_* - ρ, ξ_* + 1]` and a site `χ̃_k ∈ [ξ_*, ξ_* + 1]`, `x ≠ χ̃_k`, `0 < ε'_k ≤ 1/8`:
 `|driftRem_k(x)| ≤ A_1 ε'_k² + A_2 ε̃_k²`, `A_i` depending only on the cutoff parameters.  Near sites (`|x - χ̃_k| ≤ d_1`) from
-`xiDet_drift_win` (`d² T ≤ 16 ε̃²`, `T ≤ 1`), far sites from `xiDet_site_le` and `|driftTerm| ≤ 64 M_2 ε̃²/|d|`.
+`xiDet_drift_winOf` (`d² T ≤ 16 ε̃²`, `T ≤ 1`), far sites from `xiDet_site_leOf` and `|driftTermOf| ≤ 64 M_2 ε̃²/|d|`.
 Hence, with `ε'² ≤ E λ³`, `ε̃² ≤ B² ε'²`, the `T d²` remainder summed over `≤ 2N` sites is `≤ C/c`
-(`driftRem_sum`): it is NOT the `λ² s^{1/2}` of the TeX, it is smaller.  Class: proved.
+(`driftRem_sumOf`): it is NOT the `λ² s^{1/2}` of the TeX, it is smaller.  Class: proved.
 -/
 
 @[expose] public section
@@ -173,7 +173,7 @@ theorem driftRem_leOf (D : UpperDatum) (P : UpperParams) : ∃ ρ A1 A2 c1 : ℝ
     rw [this] at hdt
     linarith
 
-/-- **The `driftRem` sum on the paired range is `O(1/c)`.**  Per-site data as in `xiDet_xiStar_sum`:
+/-- **The `driftRemOf` sum on the paired range is `O(1/c)`.**  Per-site data as in `xiDet_xiStar_sumOf`:
 `ε'² ≤ E λ³`, `ε̃² ≤ B² ε'²`. -/
 theorem driftRem_sumOf (D : UpperDatum) (P : UpperParams) (E B ν : ℝ) (hE : 0 ≤ E) (hB : 0 ≤ B) (hν : 0 < ν) :
     ∃ ρ C c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ (n M : ℕ) (x : ℝ),

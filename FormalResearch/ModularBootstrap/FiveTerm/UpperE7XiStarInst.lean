@@ -10,7 +10,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1TaperBound
 /-!
 # FIVE-U package E7, part 23: the `ξ_*` pair sum from the E1 height data (E7.7g)
 
-`xiDet_xiStar_inst` instantiates `xiDet_xiStar_sum` with the `E1` data: for `2 ≤ k ≤ N + 1`
+`xiDet_xiStar_instOf` instantiates `xiDet_xiStar_sumOf` with the `E1` data: for `2 ≤ k ≤ N + 1`
 
 * `χ̃_k ∈ (ξ_* + K_w/c, ξ_* + 1]`, `τ̂(χ̃_k) = S(k)`, `|τ̂'| ≤ B` (`tilde_derivs`), so `ε̃_k = τ̂'(χ̃_k) ε'_k` gives `ε̃² ≤ B² ε'²`;
 * `ε'_k² ≤ K² M λ³` (`epsPrime_sq_le`, from `η_k² ≤ M λ k^{2/3}`);

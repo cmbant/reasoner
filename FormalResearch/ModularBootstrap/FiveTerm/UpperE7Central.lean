@@ -7,9 +7,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiSite
 /-!
 # FIVE-U package E7, part 32: the cell width and the central site (E7.7l)
 
-`chiTilde_cell_width`: for `x` in the cell `χ̃(n - 1/2) ≤ x ≤ χ̃(n + 1/2)` (`2 ≤ n ≤ N`),
+`chiTilde_cell_widthOf`: for `x` in the cell `χ̃(n - 1/2) ≤ x ≤ χ̃(n + 1/2)` (`2 ≤ n ≤ N`),
 `|x - χ̃_n| ≤ W λ n^{-1/3}` (`a χ̃'(a) ≤ U λ a^{2/3}`, mean value theorem on `[n - 1/2, n + 1/2]`).
-`xiDet_central`: for `x ≠ χ̃_n` in that cell, `|XiDet_n(x)| ≤ C (λ n^{-1/3} + ε'_n²)` (`xiDet_near_win`, `T ≤ 1`).
+`xiDet_centralOf`: for `x ≠ χ̃_n` in that cell, `|XiDet_n(x)| ≤ C (λ n^{-1/3} + ε'_n²)` (`xiDet_near_winOf`, `T ≤ 1`).
 Class: proved.
 -/
 
@@ -90,7 +90,7 @@ theorem chiTilde_cell_widthOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν
   rw [abs_le] at hup hdn ⊢
   constructor <;> nlinarith only [hup, hdn, hxl, hxu, hK0]
 
-/-- `σ̂` is strictly increasing on the window: `x ≤ y ↔ σ̂ x ≤ σ̂ y` (from `τ̂' ≥ 1/4`, `tauHat_lip`). -/
+/-- `σ̂` is strictly increasing on the window: `x ≤ y ↔ σ̂ x ≤ σ̂ y` (from `τ̂' ≥ 1/4`, `tauHat_lipOf`). -/
 theorem sigmaHat_le_iffOf (D : OuterTipDatum) (P : CutoffParams) : ∃ ρ c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ x ∈ Icc (xiStar - ρ) (xiStar + 2), ∀ y ∈ Icc (xiStar - ρ) (xiStar + 2),
       (x ≤ y ↔ sigmaHatOf D P c x ≤ sigmaHatOf D P c y) := by

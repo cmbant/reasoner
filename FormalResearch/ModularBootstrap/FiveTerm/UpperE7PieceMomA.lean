@@ -8,9 +8,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Sigma
 /-!
 # FIVE-U package E7, part 83: the linear moment of `τ̂` for all sites `k ≤ 2N` (item (A), sums)
 
-`tilde_site_defect`: for `2 ≤ k ≤ 2N_split`, `|τ̂(χ̃_k) - λ s_Ai(k)| ≤ A λ c^{-4/3}`; indeed `τ̂(χ̃_k) = R + θ (λ s_Ai - R)` with `R = τ̂(χ^sh_k)`,
+`tilde_site_defectOf`: for `2 ≤ k ≤ 2N_split`, `|τ̂(χ̃_k) - λ s_Ai(k)| ≤ A λ c^{-4/3}`; indeed `τ̂(χ̃_k) = R + θ (λ s_Ai - R)` with `R = τ̂(χ^sh_k)`,
 `θ = θ(k/N) = 1` for `k ≤ N`, and for `k > N ≥ ν_0 c/2` the difference is `λ(|σ̂(χ^sh_k) - Φ_k| + |Φ_k - s_Ai(k)|) ≲ λ(c^{-2/3} k^{-2/3} + k^{-4/3})`.
-`tip_linear_moment_ext`: `tip_linear_moment` for the last site `K = 2 N_split`:
+`tip_linear_moment_extOf`: `tip_linear_moment` for the last site `K = 2 N_split`:
 `τ̂(χ'_1) + 2 Σ_{k=2}^{2N} τ̂(χ̃_k) - ∫_{(ξ_*, χ^sh_1]} 2M_c' τ̂ - 2 ∫_1^{2N+1/2} τ̂(χ^sh_a) da = -λ|a_1|/κ + λ d/κ + O(1/c)`.
 Class: proved.
 -/

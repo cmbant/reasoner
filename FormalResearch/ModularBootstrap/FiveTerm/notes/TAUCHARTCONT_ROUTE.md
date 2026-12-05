@@ -1,3 +1,5 @@
+> Historical working notes (run logs of the FIVE-U/FIVE-W lanes). Declarations named here as Virasoro statements may have been retired since; `../FIVEW_DESIGN.md` records what is current.
+
 # TauChartCont via a finite rectangular logarithmic contour
 
 This is the finite-cut form of the comparison in `ctu:tip-kernel` (1),

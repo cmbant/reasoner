@@ -10,10 +10,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperFexactOf
 On `[x_-, x_split]` (tip lobe included) `Fexact = ‖F_δ(ζ_D(x))‖ exp(-3π k_tip (max(-τ,0))^{1/2} Ψ_δ(τ))` is continuous and
 positive: `ζ_D(x)` is the real point `zetaDReal x` for `x ≤ ξ_*` and `i y(x)` for `x ≥ ξ_*` (glued at `ζ_D(ξ_*) = 0`), it
 stays in `closure halfDisc \ singPts` where `F_δ` is continuous, `‖F_δ(ζ_D(x))‖ = ‖ℰ_δ(x)‖ e^{Re ΔΦ_δ(x)} > 0`, and `Ψ_δ` is
-continuous on `(-τ_0, ∞)` (`psiDelta_near_zero`).  Class: proved.
+continuous on `(-τ_0, ∞)` (`psiDeltaOf_near_zero`).  Class: proved.
 
 Over `D : UpperDatum` (`fexactOf_window`, input `E0Of D.toOuterTipDatum`): the continuity of `F_δ^{(D)}` is the datum field `hfDelta_cont`, the modulus
-identity on the lobe is `hEeExt_modulus_lobe`; the Virasoro `fexact_window` is the instance of the abstract `fexact_window_of_ext`.
+identity on the lobe is `hEeExt_modulus_lobe`; it is the instance of the abstract `fexact_window_of_ext`.
 -/
 
 @[expose] public section
@@ -84,9 +84,9 @@ lemma fnorm_posOf (D : UpperDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4
   positivity
 
 /-- **`F_even^exact` on the window, abstract form**: for a family `fn δ` of continuous positive moduli on `x > 0` and a tip slope
-`ψ δ` continuous on `(-τ_0, ∞)` with bounded derivative on `|τ| < τ_0/2` (`psiDelta_near_zero`), the product
+`ψ δ` continuous on `(-τ_0, ∞)` with bounded derivative on `|τ| < τ_0/2` (`psiDeltaOf_near_zero`), the product
 `fn δ x · exp(-3π k_tip (max(-τ(x),0))^{1/2} ψ δ (τ(x)))` is positive and continuous on `[lo, hi]`, `lo ≥ ξ_* - r_1`.
-Instances: `fexact_window` (Virasoro `Fexact`) and `fexactOf_window` (`FexactOf D`). -/
+Instance: `fexactOf_window` (`FexactOf D`). -/
 theorem fexact_window_of_ext {fn ψ : ℝ → ℝ → ℝ}
     (hψ : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
       ContinuousOn (ψ δ) (Ioi (-τ0)) ∧

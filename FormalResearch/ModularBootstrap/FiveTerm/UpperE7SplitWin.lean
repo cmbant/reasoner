@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Wred
 
 For real `u` that is no Airy zero, `u ≠ u_1`, with all tail numerators positive, the reduced window factor is
 `S_red(u) = (Ai(u)/(u - a_1))^2 · ∏_{k=2}^{K+1} ((u-u_k)^2+ε_k^2)/(u-a_k)^2 · tail_K(u)` with `tail_K > 0`
-(`sred_split`): the *Hadamard `Ai²` part* `(Ai/(u-a_1))^2`, the first `K` window pairs and a positive tail.
+(`sred_splitOf`): the *Hadamard `Ai²` part* `(Ai/(u-a_1))^2`, the first `K` window pairs and a positive tail.
 The tail is `Re ∏_{k>K+1} ((u-u_k)^2+ε_k^2)/(u-a_k)^2`.  Class: proved.
 -/
 

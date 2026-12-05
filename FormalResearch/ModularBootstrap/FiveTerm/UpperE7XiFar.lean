@@ -8,12 +8,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Spacing
 /-!
 # FIVE-U package E7, part 49: the far tail of `Ξ(x) - Ξ(ξ_*)` (step (a3), arithmetic)
 
-`xiDet_far_tail`: for `c` large, the three `E1` height clauses, `1 ≤ a`, `4a ≤ M`, `ξ_* ≤ x ≤ ξ_* + 1`, `x ≤ χ̃(a)`:
+`xiDet_far_tailOf`: for `c` large, the three `E1` height clauses, `1 ≤ a`, `4a ≤ M`, `ξ_* ≤ x ≤ ξ_* + 1`, `x ≤ χ̃(a)`:
 
 `∑_{M < k ≤ 2N} |XiDet_k(x) - XiDet_k(ξ_*)| ≤ C (x - ξ_*) λ (M+1)^{-1/3}`.
 
-Per site: mean value with the envelope `|∂_y XiDet_k| ≤ C ε'²/((y-χ̃_k)²+ε'²)` (`xiDet_deriv_envelope`), `ε'² ≤ E λ³`,
-and the gap `χ̃_k - x ≥ χ̃_k - χ̃(a) ≥ (3/(4L)) λ k^{2/3}` (`chiTilde_gap`, `k - a ≥ 3k/4`); then
+Per site: mean value with the envelope `|∂_y XiDet_k| ≤ C ε'²/((y-χ̃_k)²+ε'²)` (`xiDet_deriv_envelopeOf`), `ε'² ≤ E λ³`,
+and the gap `χ̃_k - x ≥ χ̃_k - χ̃(a) ≥ (3/(4L)) λ k^{2/3}` (`chiTilde_gapOf`, `k - a ≥ 3k/4`); then
 `∑_{k>M} k^{-4/3} ≤ 4 (M+1)^{-1/3}` (`tail_rpow43`).  With `x - ξ_* ≤ 4λ σ̂(x)` and `M ≥ 4 σ̂(x)^{3/2}` this is
 `≲ λ² σ̂(x)^{1/2}`, the TeX bound for the far sites.  Class: proved.
 -/

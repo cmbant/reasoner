@@ -6,13 +6,13 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKL
 /-!
 # FIVE-U package E7, part 101 (K4 cut): `C^3` cutoff, slice identities and product-rule bounds
 
-Support lemmas for the assembly `tauChartKernel_reg` (K4, file `UpperE7TauChartK4Reg`):
+Support lemmas for the assembly `tauChartKernel_regOf` (K4, file `UpperE7TauChartK4Reg`):
 
-* `cutoff_chartKer_contDiff3`: the cutoff kernel `χ(x) χ(y) chartKer(x, y)` is `C^3` on `ℝ²` (K1 with `C^3` input);
-* `fderiv_pair_eq_deriv`, `cut_slice_deriv`: the `x`-derivative of the cutoff kernel on the set `χ = 1` is `χ(y) · ∂_x chartKer`;
+* `cutoff_chartKer_contDiff3Of`: the cutoff kernel `χ(x) χ(y) chartKerOf(x, y)` is `C^3` on `ℝ²` (K1 with `C^3` input);
+* `fderiv_pair_eq_deriv`, `cut_slice_deriv`: the `x`-derivative of the cutoff kernel on the set `χ = 1` is `χ(y) · ∂_x chartKerOf`;
 * `deriv_cut_mul`, `cut_bounds`: product rule for `χ · f` and the resulting `|∂_y(χ f)| ≤ (M_1 + M_0) B`,
   `|∂_y²(χ f)| ≤ (M_2 + 2 M_1 + M_0) B` from bounds on `f, f', f''`, `χ, χ', χ''`;
-* `pieceL_congr_of_eq`: `pieceL` only sees its argument on the nodes, on `(ξ_*, Y_c]` and near `ξ_*`.
+* `pieceL_congr_of_eqOf`: `pieceLOf` only sees its argument on the nodes, on `(ξ_*, Y_c]` and near `ξ_*`.
 
 Class: proved (no new inputs).
 -/
@@ -131,7 +131,7 @@ theorem cut_bounds {χ f : ℝ → ℝ} (hχ : ContDiff ℝ ∞ χ) {U : Set ℝ
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- `C^3` version of `cutoff_chartKer_contDiff` (K1): the cutoff kernel is `C^3` on `ℝ²`. -/
+/-- `C^3` version of `cutoff_chartKer_contDiffOf` (K1): the cutoff kernel is `C^3` on `ℝ²`. -/
 theorem cutoff_chartKer_contDiff3Of (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {U : Set ℝ} (hU : IsOpen U) (m R : ℝ)
     (hIR : Icc (m - R) (m + R) ⊆ U) (χ : ℝ → ℝ) (hχ : ContDiff ℝ ∞ χ)
     (hχ0 : ∀ t, t ∉ Icc (m - R) (m + R) → χ t = 0)
@@ -164,7 +164,7 @@ theorem cutoff_chartKer_contDiff3Of (D : OuterTipDatum) (P : CutoffParams) (c : 
     · exact hGv.contDiffAt (hv.mem_nhds hb)
   · exact hGu.contDiffAt (hu.mem_nhds ha)
 
-/-- **`pieceL` is local**: it only sees its argument on `(ξ_*, Y_c]`, at the nodes, at `χ̃_1 = χ'_1` and near `ξ_*`. -/
+/-- **`pieceLOf` is local**: it only sees its argument on `(ξ_*, Y_c]`, at the nodes, at `χ̃_1 = χ'_1` and near `ξ_*`. -/
 theorem pieceL_congr_of_eqOf (D : OuterTipDatum) (P : UpperParams) (c d s : ℝ) (hs : 0 < s) (g g' : ℝ → ℝ)
     (hg : ∀ y ∈ Icc (xiStar - s) (xiStar + s), g y = g' y)
     (hY : pieceYcOf D P.toCutoffParams c ≤ xiStar + s)

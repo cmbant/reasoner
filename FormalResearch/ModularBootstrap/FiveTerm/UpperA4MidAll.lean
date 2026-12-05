@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNode
 /-!
 # FIVE-U assembly A4: the pointwise Mid cell floor on the closed Voronoi cell
 
-`mid_pt_all`: `mid_pt_ov` also at the node `v = |a_n|`, by `mid_node` (continuity from the right, the right half of the cell is
+`mid_pt_allOf`: `mid_pt_ov_genU` also at the node `v = |a_n|`, by `mid_node_gen` (continuity from the right, the right half of the cell is
 nondegenerate).  Class: proved.
 -/
 

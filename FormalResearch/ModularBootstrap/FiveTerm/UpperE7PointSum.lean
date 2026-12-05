@@ -7,10 +7,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SigmaCell
 /-!
 # FIVE-U package E7, part 39: the pointwise bound for the site sum on the window (E7.7p)
 
-`xiDet_sum_window`: for `x` in the window `[ξ_* - ρ, x_split]`, not a site, `|Σ_{k=2}^{2N} Ξ_k(x)| ≤ C (λ (1 + |σ̂ x|)^{-1/2} + 1/c)`
-(the pointwise clause of `E7` for `Ξ` off the sites).  The lobe and the first cell use `xiDet_sum_below` (`≤ C/c`), the cells
-`n ≥ 2` use `xiDet_cell_total`; the conversion `λ n^{-1/3} ≤ C λ (1 + |σ̂ x|)^{-1/2}` uses the size of
-`σ̂` on a cell from `sigmaHat_cell_le`.  Class: proved.
+`xiDet_sum_windowOf`: for `x` in the window `[ξ_* - ρ, x_split]`, not a site, `|Σ_{k=2}^{2N} Ξ_k(x)| ≤ C (λ (1 + |σ̂ x|)^{-1/2} + 1/c)`
+(the pointwise clause of `E7` for `Ξ` off the sites).  The lobe and the first cell use `xiDet_sum_belowOf` (`≤ C/c`), the cells
+`n ≥ 2` use `xiDet_cell_totalOf`; the conversion `λ n^{-1/3} ≤ C λ (1 + |σ̂ x|)^{-1/2}` uses the size of
+`σ̂` on a cell from `sigmaHat_cell_leOf`.  Class: proved.
 -/
 
 @[expose] public section

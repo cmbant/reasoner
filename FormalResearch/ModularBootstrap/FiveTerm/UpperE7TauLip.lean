@@ -6,10 +6,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiBound
 /-!
 # FIVE-U package E7, part 20: `τ̂'` is Lipschitz on `[ξ_* - ρ, ξ_* + 2]` (E7.7d)
 
-`tauHat_lip`: there are `ρ ∈ (0, ξ_*)`, `M > 0`, `c_1` such that for `c ≥ c_1` and `s, t ∈ [ξ_* - ρ, ξ_* + 2]`:
+`tauHat_lipOf`: there are `ρ ∈ (0, ξ_*)`, `M > 0`, `c_1` such that for `c ≥ c_1` and `s, t ∈ [ξ_* - ρ, ξ_* + 2]`:
 `τ̂` is differentiable at `t`, `τ̂'(t) ≥ 1/4` and `|τ̂'(t) - τ̂'(s)| ≤ M |t - s|`.  The constants depend only on the cutoff
-parameters (not on `c`, `d`).  The second derivative is `τ''(1 + Ψ'/c) + τ'² Ψ''/c` with the bounded jets of `psiDelta_d2`.
-With `lin_approx`/`xiDet_near` (`UpperE7XiBound`) this makes the near-pair bound instantiable on the window.  Class: proved.
+parameters (not on `c`, `d`).  The second derivative is `τ''(1 + Ψ'/c) + τ'² Ψ''/c` with the bounded jets of `psiDeltaOf_d2`.
+With `lin_approx`/`xiDet_nearOf` (`UpperE7XiBound`) this makes the near-pair bound instantiable on the window.  Class: proved.
 -/
 
 @[expose] public section

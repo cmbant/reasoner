@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6TipClose
 /-!
 # FIVE-U package E7, part 87: `L g` for `g` vanishing to second order at `ξ_*`, as comb-minus-cell defects (item (B), algebra)
 
-`pieceL_decomp`: if `g` is continuous on `[ξ_*, ξ_* + 1]` with `g(ξ_*) = 0 = g'(ξ_*)`, then for `c` large, `N_split ≥ 1`,
+`pieceL_decompOf`: if `g` is continuous on `[ξ_*, ξ_* + 1]` with `g(ξ_*) = 0 = g'(ξ_*)`, then for `c` large, `N_split ≥ 1`,
 `L g = 2 Σ_{k=2}^{2N} (g(χ̃_k) - ∫_{k-1/2}^{k+1/2} g(χ^sh_t) dt) - ∫_{(ξ_*, χ^sh_1]} 2 M_c' g - 2 ∫_1^{3/2} g(χ^sh_t) dt + g(χ'_1)`
 (the change of variables `y = χ^sh_a` on `(χ^sh_1, Y_c]` and the splitting of `[3/2, 2N + 1/2]` into unit cells).  Class: proved.
 -/

@@ -8,12 +8,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Xsplit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Cov
 
 /-!
-# FIVE-U package E7, part 98: the series bounds for `pieceTauTail` (`TauTailReg`)
+# FIVE-U package E7, part 98: the series bounds for `pieceTauTailOf` (`TauTailRegOf`)
 
-`tauTail_core`: for `ν₀ ≤ k_tip/10` there are `C, c₁` such that for `c ≥ c₁` the function `pieceTauTail P c d` is differentiable on
-`(0, x_split]` with a derivative `D` continuous there, and `|pieceTauTail| + |D| ≤ C/c`.
-The terms `gterm m` of `pieceTauTail_hasSum` have `x`-derivatives and are bounded together with their derivatives by `M'/k²`
-(`k = 2N+1+m`): the pair detuning by `pair_detune_decay` and `pair_term_bound`, the cell defects by `tail_cells`; the derivative of the
+`tauTail_coreOf`: for `ν₀ ≤ k_tip/10` there are `C, c₁` such that for `c ≥ c₁` the function `pieceTauTailOf P c d` is differentiable on
+`(0, x_split]` with a derivative `D` continuous there, and `|pieceTauTailOf| + |D| ≤ C/c`.
+The terms `gtermOf m` of `pieceTauTail_hasSumOf` have `x`-derivatives and are bounded together with their derivatives by `M'/k²`
+(`k = 2N+1+m`): the pair detuning by `pair_detune_decay` and `pair_term_boundOf`, the cell defects by `tail_cellsOf`; the derivative of the
 series follows from `hasDerivAt_tsum_of_isPreconnected`, and `Σ_{k > 2N} k^{-2} ≤ 1/(2N) = O(1/c)`.  Class: proved.
 -/
 

@@ -16,7 +16,7 @@ With `a ≥ 1/4` and `a + ε b ≥ 1/4` (the slopes of `τ` and `τ̂ = τ + ε 
 * `k3_logdiff_hasDerivAt2`: the derivative of the first-order formula, `ε (N' D - N D') / D²` with
   `N = a' b - b' a`, `N' = a'' b - b'' a`, `D = a (a + ε b)`, `D' = a' (a + ε b) + a (a' + ε b')`.
 
-The point of the closed forms: the `ε` in front is the `1/c` gain that `pieceL_bound` needs, and the constants
+The point of the closed forms: the `ε` in front is the `1/c` gain that `pieceL_boundOf` needs, and the constants
 depend only on the lower bounds `1/4` and on the sup bounds of `a, a', b, b'`, not on `ε`.
 Class: proved.
 -/

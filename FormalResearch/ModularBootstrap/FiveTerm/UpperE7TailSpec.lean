@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSum
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SplitWin
 
 /-!
-# FIVE-U package E7, tail estimate part 2: `log wTail = O(1/c)` on the Airy window, from explicit inputs
+# FIVE-U package E7, tail estimate part 2: `log wTailOf = O(1/c)` on the Airy window, from explicit inputs
 
 Inputs (all explicit hypotheses; no window geometry is derived here):
 * displacement `|a_k - u_k| ≤ Cs λ k^{-2/3}` and `ε_k² ≤ Ce λ` for the indices `k > f` (`λ ≥ 0`);
@@ -15,7 +15,7 @@ Inputs (all explicit hypotheses; no window geometry is derived here):
 Conclusion (`airy_tail_spec`): with `S = 3 K f^{-1/3}`, the bounds of `airy_tail_cauchy` hold:
 `|Re T(u₀) - 1| ≤ 2S`, `|∂_u Re T(u₀)| ≤ 2S/r`, `|log Re T(u₀)| + |∂_u log Re T(u₀)| ≤ 4S(1 + 1/r)`.
 Since `S` is linear in `λ` up to a `λ²` term and `f^{-1/3}`, with `f ≍ c` and `λ ≍ c^{-2/3}` this gives `O(1/c)`
-(the E7 agent discharges the inputs and this rate).  `wTail_log_bound` is the same statement for `wTail P c K`.
+(the E7 agent discharges the inputs and this rate).  `wTail_log_boundOf` is the same statement for `wTailOf P c K`.
 Class: proved (modulo the displayed hypotheses).
 -/
 
@@ -178,7 +178,7 @@ theorem airy_tail_spec {f : ℕ} (hf : 1 ≤ f) {uSite epsU : ℕ → ℝ}
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- The same bounds for the window tail `wTail P c K` (`f = 1 + K`), with the displacement and `ε` inputs
+/-- The same bounds for the window tail `wTailOf P c K` (`f = 1 + K`), with the displacement and `ε` inputs
 in the `k ≥ 2` form of `site_data`. -/
 theorem wTail_log_boundOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (K : ℕ) {Cs lam Ce c₀ : ℝ}
     (hCs : 0 ≤ Cs) (hlam : 0 ≤ lam) (hCe : 0 ≤ Ce) (hc₀ : 0 < c₀)

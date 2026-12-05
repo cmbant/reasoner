@@ -5,11 +5,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceMomB
 /-!
 # FIVE-U package E7, part 85: `|L g| ≲ C^2-norm(g) / c` from the second-order Euler-Maclaurin bound (item (B), reduction)
 
-`PieceL2Bound P` is the one remaining analytic statement of item (B) (the Euler-Maclaurin bound for the second-order remainder
+`PieceL2BoundOf P` is the one remaining analytic statement of item (B) (the Euler-Maclaurin bound for the second-order remainder
 `g₂ = g - g(ξ_*) - (g'(ξ_*)/τ̂'(ξ_*)) (τ̂ - τ̂(ξ_*))` of a `C²` function, see the TeX proof of `cts:shifted-langer`, smooth-kernel
 Euler-Maclaurin with the tip term; Paper II, `E7_WORKING_NOTES.md`, run 21-24 blocks).  Everything else is proved:
-`pieceYc_le` (`ξ_* < Y_c ≤ ξ_* + 1`) and `pieceL_bound`: under `PieceL2Bound P`, `|L g| ≤ C Cg / c` for every `g` that is `C²` near `[ξ_*, ξ_* + 1]`
-with `|g'|, |g''| ≤ Cg` there, from `pieceL_taylor` and `pieceL_tau`.  Class: proved under the explicit hypothesis `PieceL2Bound P`.
+`pieceYc_leOf` (`ξ_* < Y_c ≤ ξ_* + 1`) and `pieceL_boundOf`: under `PieceL2BoundOf P`, `|L g| ≤ C Cg / c` for every `g` that is `C²` near `[ξ_*, ξ_* + 1]`
+with `|g'|, |g''| ≤ Cg` there, from `pieceL_taylorOf` and `pieceL_tauOf`.  Class: proved under the explicit hypothesis `PieceL2BoundOf P`.
 -/
 
 @[expose] public section
@@ -36,9 +36,9 @@ lemma xiStar_mem_kerWin {y : ℝ} (h1 : xiStar ≤ y) (h2 : y ≤ xiStar + 1) : 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 /-- **Second-order Euler-Maclaurin bound (open analytic input of item (B)).**  For `c` large, `|d| ≤ c^{-1/3}`, and every `g` that is `C²` on `kerWin`
-with `|g'|, |g''| ≤ Cg` on `[ξ_*, ξ_* + 1]`, the functional `L = pieceL` kills the first-order Taylor part in the chart `τ̂` up to `O(Cg / c)`:
+with `|g'|, |g''| ≤ Cg` on `[ξ_*, ξ_* + 1]`, the functional `L = pieceLOf` kills the first-order Taylor part in the chart `τ̂` up to `O(Cg / c)`:
 `|L g₂| ≤ B Cg / c`, `g₂ = g - g(ξ_*) - (g'(ξ_*)/τ̂'(ξ_*)) (τ̂ - τ̂(ξ_*))`.  Proof route: midpoint rule on the cells `k = 2..2N`
-(`em_cell_C1`, `β_k ≲ λ² k^{-2/3}`), `χ̃`-versus-`χ^sh` difference, tip piece on `(ξ_*, χ^sh_1]`. -/
+(`β_k ≲ λ² k^{-2/3}`), `χ̃`-versus-`χ^sh` difference, tip piece on `(ξ_*, χ^sh_1]`. -/
 def PieceL2BoundOf (D : OuterTipDatum) (P : UpperParams) : Prop :=
   ∃ B c1 : ℝ, 0 ≤ B ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
     ∀ (g : ℝ → ℝ) (Cg : ℝ), 0 ≤ Cg → ContDiffOn ℝ 2 g kerWin →
@@ -73,7 +73,7 @@ theorem pieceYc_leOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTi
   have := hsz c hcs _ ha1 ha2
   exact ⟨this.1, by have := this.2.2.2.1; unfold pieceYcOf; linarith⟩
 
-/-- **`|L g| ≲ Cg / c`** under `PieceL2Bound`. -/
+/-- **`|L g| ≲ Cg / c`** under `PieceL2BoundOf`. -/
 theorem pieceL_boundOf (D : OuterTipDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (hL2 : PieceL2BoundOf D P) :
     ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
       ∀ (g : ℝ → ℝ) (Cg : ℝ), 0 ≤ Cg → ContDiffOn ℝ 2 g kerWin →
@@ -142,7 +142,7 @@ theorem pieceL_boundOf (D : OuterTipDatum) (P : UpperParams) (hν : P.ν0 ≤ kT
     rw [div_eq_mul_inv, div_eq_mul_inv]; ring
   linarith only [hg2b, e1, e2]
 
-/-- **`|F_K| ≤ C / c`** on `[ξ_*/2, ξ_* + 1]`, under `PieceL2Bound` (the kernel `𝒦(x, ·)` has `|∂_y 𝒦|, |∂_y² 𝒦| ≤ C₀` there). -/
+/-- **`|F_K| ≤ C / c`** on `[ξ_*/2, ξ_* + 1]`, under `PieceL2BoundOf` (the kernel `𝒦(x, ·)` has `|∂_y 𝒦|, |∂_y² 𝒦| ≤ C₀` there). -/
 theorem pieceFK_boundOf (D : OuterTipDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (hL2 : PieceL2BoundOf D P) :
     ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
       ∀ x ∈ Icc (xiStar / 2) (xiStar + 1), |pieceFKOf D P c d x| ≤ C / c := by

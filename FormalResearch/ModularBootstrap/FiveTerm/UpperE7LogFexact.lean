@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE10Envelope
 `tipEnvelope` (E10): `tipThermalReal x · Fexact P c x = (1 - q)² √(1 + 6q + q²) ((1+q)/(1+(1-δ)² q))^{1/4}`, `q = τ(x) Y_r(τ(x))`, on `|τ(x)| < r`.
 `tipThermalReal` is smooth and positive on `x > 0`, `τ` is smooth on `x > 0`, `Y_r = Re Y_0` is smooth on `|τ| < r_Y` (`Y_0` holomorphic).
 Hence on a window `|x - ξ_*| < ρ` (absolute `ρ`, independent of `P, c`) the function `log Fexact P c` is `C¹` (this is the gluing of `F_even^exact` across
-the branch point `x = ξ_*`, previously only continuity), and `|(log Fexact P c)'| ≤ M` with `M` absolute (`logFexact_c1`).  Class: proved.
+the branch point `x = ξ_*`, previously only continuity), and `|(log Fexact P c)'| ≤ M` with `M` absolute (`logFexactOf_c1`).  Class: proved.
 -/
 
 @[expose] public section

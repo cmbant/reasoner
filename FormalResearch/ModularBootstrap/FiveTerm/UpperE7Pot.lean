@@ -8,9 +8,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Pot
 # FIVE-U package E7, part 7: the continuum potential on the whole window, including the tip lobe
 
 * `zetaD_real_lt`, `zetaD_ge`: `ζ_D(x) = zetaDReal x` for `|x| < ξ_*` and `ζ_D(x) = i y(x)` for `x ≥ ξ_*`.
-* `thetaPot_unified`: for `x > 0`, `Θ(x) = -c L(x) - 2π k_tip c (max(-τ(x),0))^{3/2} + Re ΔΦ_δ(x)`
+* `thetaPotOf_unified`: for `x > 0`, `Θ(x) = -c L(x) - 2π k_tip c (max(-τ(x),0))^{3/2} + Re ΔΦ_δ(x)`
   (`x ≥ ξ_*`: `thetaPot_eq`; `0 < x ≤ ξ_*`: Paper I `langerTau_spec`, the harmonic majorant `U = -L - 2πk_tip|τ|^{3/2}`).
-* `uProf_potential_all`: for `x > 0` the profile is
+* `uProfOf_potential_all`: for `x > 0` the profile is
   `u(x) e^{c L(x)} = ‖F_δ(ζ_D(x))‖ · t(x) · r(x) · e^{-Θ(x)} · e^{-2π k_tip c (max(-τ,0))^{3/2}}`, `r ≥ 0`.
 Class: proved.
 -/

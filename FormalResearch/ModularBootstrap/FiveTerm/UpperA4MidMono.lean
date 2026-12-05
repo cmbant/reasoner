@@ -7,8 +7,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Tau
 /-!
 # FIVE-U assembly A4, Mid cells: the nodes lie in the window `[χ'_1, x_split]`
 
-`node_mem`: for `2 ≤ n ≤ N_split` the node `χ̃_n` satisfies `χ̃_n ≤ x_split` and (for `|d| ≤ 1/100`, `chi1 ≤ x ≤ ξ_* + 1`)
-`χ'_1(d) ≤ χ̃_n`; both from the strict monotonicity of `κσ̂` (`sigma_two_point`) and `κσ̂(χ̃_n) = |a_n|`.
+`node_memOf`: for `2 ≤ n ≤ N_split` the node `χ̃_n` satisfies `χ̃_n ≤ x_split` and (for `|d| ≤ 1/100`, `chi1 ≤ x ≤ ξ_* + 1`)
+`χ'_1(d) ≤ χ̃_n`; both from the strict monotonicity of `κσ̂` (`sigma_two_pointOf`) and `κσ̂(χ̃_n) = |a_n|`.
 Class: proved.
 -/
 

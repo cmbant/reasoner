@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SplitFinal
 /-!
 # FIVE-U package E7, part 25: the real-variable site curve and widths in the `σ̂` chart (E7.8b (a))
 
-`e7_interp`: for the parameter range of `E8`'s `bridge_global` there are global `ScaleHyp` function `s` with
+`e7_interpOf`: for the parameter range of `E8`'s `bridge_global` there are global `ScaleHyp` function `s` with
 `s a = σ̂(χ̃(a))` on `[1, 2N]` and global `WeightHyp` function `w` with `w k = ε̂_k²` exactly for `n_0 < k ≤ N`, `2a_0 ≤ k`, and
 `|w k - ε̂_k²| ≤ C_θ (c⁻¹ log c + N⁻²) s'(k)²` for `N < k ≤ 3N/2`.  It is `bridge_global` rescaled by `κ_comb⁻¹`
 (`ε_{k,u} = κ_comb ε̂_k`).  Class: proved.

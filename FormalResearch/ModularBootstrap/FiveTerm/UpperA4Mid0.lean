@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6HeightUp
 /-!
 # FIVE-U assembly A4: the buffer-free mismatch `mid_0 - II_0 ≤ 6 c⁻¹ log c`
 
-`mid0_le_II`: for `N < 2k`, `k ≤ N` the buffer-free mid height `Υ_k (R_δ(χ̃_k)(1 - e^{-A_k}) - q_sub(χ̃_k))` (the `C_I = 0` part of
+`mid0Of`: for `N < 2k`, `k ≤ N` the buffer-free mid height `Υ_k (R_δ(χ̃_k)(1 - e^{-A_k}) - q_sub(χ̃_k))` (the `C_I = 0` part of
 `coshm1`) satisfies `mid_0 - R_δ(χ̃_k)/(1 + ε_tip(χ̃_k)) ≤ 6 c⁻¹ log c`.  This is `UpperE6.coshm1_le_II` with `C_I = 0`
 (its constant `2 + 2(2 + 2 C_I A_1 + C_I A_2)` is `6`; `height_alg_up` with `C_I = 0`, `S_1 = S_2 = 0`); the proof replays the
 set-up of `coshm1_le_II` without the `S_1, S_2` estimates.  Hence `coshm1II(χ̃_k) = II_0 + C_buf R ε ≥ mid_0 + (C_buf R - 6) ε`:
@@ -23,8 +23,8 @@ open OuterStrip UpperDesign FormalResearch.ModularBootstrap FormalResearch.Modul
 open FormalResearch.ModularBootstrap.Upper.Ramped FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 set_option maxHeartbeats 1600000 in
-/-- **The buffer-free mid height over the datum `D`**: `mid0_le_II` for `UpperDatum` `D`.  The conjunct
-`xiStar < χ̃_k` is returned so that the Virasoro instance can apply its bridge lemmas. -/
+/-- **The buffer-free mid height over the datum `D`**.  The conjunct
+`xiStar < χ̃_k` is returned for the callers' bridge lemmas. -/
 theorem mid0Of (D : UpperDatum) :
     ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
       ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,

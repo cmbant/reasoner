@@ -9,15 +9,15 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif3
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif2
 
 /-!
-# FIVE-U package E7, part 74: uniform-radius versions of the radius feeders of `e7_assembly` and `e7_hb3`
+# FIVE-U package E7, part 74: uniform-radius versions of the radius feeders of `e7_assemblyOf` and `e7_hb3Of`
 
-Each `_unif` lemma here takes its window radius from the absolute lemmas of `UpperE7Unif` (`tauHat_lip_unif`,
-`sigmaHat_window_unif`, ...) and quantifies it before `P`; only the thresholds `c_1` depend on `P`.  The proofs are the
+Each `_unif` lemma here takes its window radius from the absolute lemmas of `UpperE7Unif` (`tauHat_lip_unifOf`,
+`sigmaHat_window_unifOf`, ...) and quantifies it before `P`; only the thresholds `c_1` depend on `P`.  The proofs are the
 original ones with the absolute facts moved before `intro P`.
 
-* `tauHat_sub_ge_unif` (radius of `tauHat_sub_ge`);
-* `tauHat_deriv_upper_unif` (radius of `tauHat_deriv_upper`);
-* `sigmaHat_le_iff_unif` (radius of `sigmaHat_le_iff`).
+* `tauHat_sub_ge_unifOf` (radius of `tauHat_sub_geOf`);
+* `tauHat_deriv_upper_unifOf` (radius of `tauHat_deriv_upperOf`);
+* `sigmaHat_le_iff_unifOf` (radius of `sigmaHat_le_iffOf`).
 
 Class: proved.
 -/
@@ -39,8 +39,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularB
 
 /-- **Uniform positivity window, abstract form.**  If `ψ δ` is continuous on `(-τ_0, ∞)` with bounded derivative on `|τ| < τ_0/2`, and
 `fn δ` is continuous and positive on `x > 0`, then `fn δ x · exp(-3π k_tip (max(-τ(x),0))^{1/2} ψ δ (τ(x)))` is positive and continuous
-on `[lo, hi]` for `lo ≥ ξ_* - r_1`, with `r_1` absolute (from `langerTau_near_tip`); `c_1` depends on `P`.  Instances: `fexact_window_unif`
-(Virasoro `Fexact`) and `fexact_window_unifOf` (`FexactOf D`).  Class: proved. -/
+on `[lo, hi]` for `lo ≥ ξ_* - r_1`, with `r_1` absolute (from `langerTau_near_tip`); `c_1` depends on `P`.  Instance: `fexact_window_unifOf` (`FexactOf D`).  Class: proved. -/
 theorem fexact_window_unif_of_ext {fn ψ : ℝ → ℝ → ℝ}
     (hψ : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
       ContinuousOn (ψ δ) (Ioi (-τ0)) ∧
@@ -93,7 +92,7 @@ theorem fexact_window_unif_of_ext {fn ψ : ℝ → ℝ → ℝ}
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **Uniform strict monotonicity of `σ̂` on a window.**  The radius is absolute (from `sigmaHat_window_unif`). -/
+/-- **Uniform strict monotonicity of `σ̂` on a window.**  The radius is absolute (from `sigmaHat_window_unifOf`). -/
 theorem sigmaHat_strictMonoOn_unifOf (D : OuterTipDatum) : ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 →
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ lo : ℝ, xiStar - r1 ≤ lo →
       StrictMonoOn (sigmaHatOf D P c) (Icc lo (xsplitOf D P c)) := by
@@ -111,7 +110,7 @@ theorem sigmaHat_strictMonoOn_unifOf (D : OuterTipDatum) : ∃ r1 : ℝ, 0 < r1 
     obtain ⟨d, hdx, hd0⟩ := hd x (by linarith [hx.1]) hx.2.le
     rw [hdx.deriv]; exact hd0
 
-/-- **Uniform `Tred` window.**  The radius is `min r1 r1'` of the absolute `σ̂` windows; `c_1` depends on `P`. -/
+/-- **Uniform `TredOf` window.**  The radius is `min r1 r1'` of the absolute `σ̂` windows; `c_1` depends on `P`. -/
 theorem tred_spec_unifOf (D : OuterTipDatum) : ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 →
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ lo : ℝ, xiStar - r1 ≤ lo → lo ≤ xiStar →
       ∀ d : ℝ, |d| ≤ 1 / 100 →

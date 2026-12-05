@@ -4,11 +4,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Split
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5Strip
 
 /-!
-# FIVE-U package E7, part 93: `log pairTail` as a sum of the logarithms of the pair moduli (`TauTailReg`)
+# FIVE-U package E7, part 93: `log pairTailOf` as a sum of the logarithms of the pair moduli (`TauTailRegOf`)
 
-`logPairTail_hasSum`: for `ε'_k ≤ 1/8` (`k ≥ 2`) and `0 < ε'_k` (`k ≥ K + 2`), `HasSum (j ↦ log Q_{j+K+2}(x)) (log pairTail_K(x))`, `Q_k = pairQ`.
+`logPairTail_hasSumOf`: for `ε'_k ≤ 1/8` (`k ≥ 2`) and `0 < ε'_k` (`k ≥ K + 2`), `HasSum (j ↦ log Q_{j+K+2}(x)) (log pairTail_K(x))`, `Q_k = pairQOf`.
 The real pair product is the limit of the finite products of the positive moduli (`pairProd_real`), and `log` is continuous at
-`pairTail_K(x) > 0` (`pairProdR_split`).  Class: proved.
+`pairTail_K(x) > 0` (`pairProdROf_split`).  Class: proved.
 -/
 
 @[expose] public section

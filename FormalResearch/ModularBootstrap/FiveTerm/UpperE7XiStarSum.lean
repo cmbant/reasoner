@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiSite
 /-!
 # FIVE-U package E7, part 22: the arithmetic of the `ξ_*` pair sum (E7.7f)
 
-At `x = ξ_*` the per-site bound of `xiDet_site_le` reads `|XiDet_k(ξ_*)| ≤ a λ³ + b λ² k^{-2/3}` (`ε'² ≤ Eλ³`, `χ̃_k - ξ_* ≥ λ k^{2/3}/K`).
+At `x = ξ_*` the per-site bound of `xiDet_site_leOf` reads `|XiDet_k(ξ_*)| ≤ a λ³ + b λ² k^{-2/3}` (`ε'² ≤ Eλ³`, `χ̃_k - ξ_* ≥ λ k^{2/3}/K`).
 `xiStar_sum_arith` sums such a bound over `2 ≤ k ≤ N + 1`, `N ≤ ν c`: the sum is `≤ C/c`.  The two exact identities used are
 `(κ c)² λ³ = 1` and `λ² c^{1/3} = κ^{-4/3} c^{-1}`.  Class: proved.
 -/
@@ -74,7 +74,7 @@ theorem xiStar_sum_arith {ν a b : ℝ} (hν : 0 < ν) (ha : 0 ≤ a) (hb : 0 �
       ≤ a * ν / kTip ^ 2 / c + 3 * b * (ν + 1) ^ (1 / 3 : ℝ) * kTip ^ (-(4 / 3) : ℝ) / c := add_le_add h1 h2
     _ = _ := by ring
 
-/-- **One site at `ξ_*`, arithmetic**: from `T ≤ C ε² + C (d + ε²) ε̃²/d²` (the `e^{-πd} ≤ 1` form of `xiDet_site_le`),
+/-- **One site at `ξ_*`, arithmetic**: from `T ≤ C ε² + C (d + ε²) ε̃²/d²` (the `e^{-πd} ≤ 1` form of `xiDet_site_leOf`),
 `ε² ≤ E λ³`, `ε̃² ≤ B² ε²`, `d ≥ λ u/K` (`u = k^{2/3} ≥ 1`) and `λ ≤ 1`: `T ≤ a λ³ + b λ² u⁻¹`. -/
 lemma site_arith {C E B K l u d e et T : ℝ} (hC : 0 ≤ C) (hE : 0 ≤ E) (_hB : 0 ≤ B) (hK : 0 < K) (hl : 0 < l)
     (hl1 : l ≤ 1) (hu : 1 ≤ u) (hd : l * u / K ≤ d) (he2 : e ^ 2 ≤ E * l ^ 3) (het : et ^ 2 ≤ B ^ 2 * e ^ 2)

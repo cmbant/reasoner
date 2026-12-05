@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Xsplit
 /-!
 # FIVE-U package E7, part 91: the far midpoint cells `k ≥ 2 N_split + 1` of `realLogT x` and `∂_x realLogT x`
 
-`tail_cells`: for `ν_0 ≤ k_tip/10` there are `q > 1`, `A ≥ 0`, `c_1` such that for `c ≥ c_1` and every
+`tail_cellsOf`: for `ν_0 ≤ k_tip/10` there are `q > 1`, `A ≥ 0`, `c_1` such that for `c ≥ c_1` and every
 `0 < x ≤ ξ_* + q (x_split - ξ_*)` the midpoint defects of the cells `k = 2N + 1 + m` (`N = N_split`) of the kernel `y ↦ realLogT x y`
 and of `y ↦ ∂_x realLogT x y` along the taper `χ̃` (`= χ^sh` there) are at most `A/k²`, uniformly in `x`.
 Proof: `far_cell_sum` with `ScaleHyp`, `TailHyp`, `LowerHyp` of `χ̃` (`UpperE6`), separation `|x - χ̃_t| ≥ θ (χ̃_t - ξ_*)`

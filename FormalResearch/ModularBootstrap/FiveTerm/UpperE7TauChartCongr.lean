@@ -3,10 +3,10 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartDecomp
 
 /-!
-# FIVE-U package E7, part 96: window-level congruence for `PieceReg`
+# FIVE-U package E7, part 96: window-level congruence for `PieceRegOf`
 
-`PieceReg` only constrains the function off a finite set `B ⊇ Bad7 ∩ window`, so equality of two families off `Bad7` on the window
-(for `c ≥ c₀`, under the `PieceReg` hypotheses) transfers `PieceReg`.  Class: proved.
+`PieceRegOf` only constrains the function off a finite set `B ⊇ Bad7Of ∩ window`, so equality of two families off `Bad7Of` on the window
+(for `c ≥ c₀`, under the `PieceRegOf` hypotheses) transfers `PieceRegOf`.  Class: proved.
 -/
 
 @[expose] public section
@@ -21,7 +21,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Modular
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- `PieceReg` is invariant under changing the family by one that agrees off `Bad7` on the window. -/
+/-- `PieceRegOf` is invariant under changing the family by one that agrees off `Bad7Of` on the window. -/
 theorem pieceReg_congr_windowOf (D : UpperDatum) {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : ℝ} {F F' : ℝ → ℝ → ℝ → ℝ}
     (hF : PieceRegOf D ρ₂ P Ce Cs F)
     (h : ∃ c0 : ℝ, ∀ c d : ℝ, c0 ≤ c → HeightHypsOf D P Ce c →

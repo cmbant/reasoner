@@ -6,9 +6,9 @@ public import FormalResearch.ModularBootstrap.Upper.Window.AiryProdPositive
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7GPairExt
 
 /-!
-# FIVE-U package E7, part 78: the Airy-zero part of `Esm2` is `C¹` across the zeros (removable singularities)
+# FIVE-U package E7, part 78: the Airy-zero part of `Esm2Of` is `C¹` across the zeros (removable singularities)
 
-`airyPartK K v = 2 log Ai v - 2 log (v - a_1) - Σ_{j<K} 2 log (v - a_{j+2})` is the Airy part of `EsmK`.  At `v = a_m`, `1 ≤ m ≤ K+1`, both `log Ai` and `log (v - a_m)` are
+`airyPartK K v = 2 log Ai v - 2 log (v - a_1) - Σ_{j<K} 2 log (v - a_{j+2})` is the Airy part of `EsmKOf`.  At `v = a_m`, `1 ≤ m ≤ K+1`, both `log Ai` and `log (v - a_m)` are
 junk (`0`) but their combination is `2 log |dslope Ai a_m v|`.  `airyPart_c1_zero`: for `u` `C¹` at `x0` with `u x0 = a_m` there is `G`, `C¹` at `x0`, equal to
 `airyPartK K ∘ u` at every nearby point where `u` is not one of `a_1, …, a_{K+1}`.  `airyPart_c1_off` is the case of a non-zero.  Class: proved.
 -/
@@ -21,7 +21,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 
-/-- The Airy part of `EsmK`. -/
+/-- The Airy part of `EsmKOf`. -/
 noncomputable def airyPartK (K : ℕ) (v : ℝ) : ℝ :=
   2 * Real.log (airyAi v) - 2 * Real.log (v - airyZero 1) - ∑ j ∈ Finset.range K, 2 * Real.log (v - airyZero (j + 2))
 

@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Interp
 /-!
 # FIVE-U package E7, part 34: the width-to-spacing ratio on the interpolated curve (E7.8c)
 
-`eps_le_spacing`: if `s` is a `ScaleHyp` function with `s = σ̂ ∘ χ̃` on `[1, 2N]` (as produced by `e7_interp`) then for
+`eps_le_spacingOf`: if `s` is a `ScaleHyp` function with `s = σ̂ ∘ χ̃` on `[1, 2N]` (as produced by `e7_interpOf`) then for
 `2 ≤ n`, `n + 1 ≤ 2N`: `ε̂_n² ≤ W_b s'(n)²` with `W_b = (K L / 4)²` depending only on the cutoff parameters
 (`ε'_n = η_n (χ^sh)'_n`, `n (χ^sh)'_n ≤ K λ n^{2/3}`, `λ n^{2/3} ≤ L n χ̃'_n`, `η_n < 1/4`).  Class: proved.
 -/

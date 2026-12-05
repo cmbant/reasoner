@@ -25,8 +25,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.ModularBoot
 
 /-- **`Ψ_δ` near `0`, abstract form**: if for every `δ ∈ (0, 1/4)` the real function `ψ δ` is continuous on `τ > 0` and
 agrees on `|τ| < τ_0` with the restriction of a holomorphic `Ψ_c` on `ball 0 τ_0` with `‖Ψ_c‖ ≤ C`, then `ψ δ` is continuous on
-`(-τ_0, ∞)` and differentiable on `|τ| < τ_0/2` with `|ψ δ'| ≤ 2C/τ_0`.  Instances: `psiDelta` (Virasoro, `psiDelta_near_zero`) and
-`psiDeltaOf D` (`psiDeltaOf_near_zero`). -/
+`(-τ_0, ∞)` and differentiable on `|τ| < τ_0/2` with `|ψ δ'| ≤ 2C/τ_0`.  Instance: `psiDeltaOf D` (`psiDeltaOf_near_zero`). -/
 theorem psi_near_zero_of_ext {ψ : ℝ → ℝ → ℝ} {τ0 C : ℝ} (hτ0 : 0 < τ0)
     (hcont : ∀ δ τ : ℝ, 0 < τ → ContinuousAt (ψ δ) τ)
     (h : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∃ Ψc : ℂ → ℂ, DifferentiableOn ℂ Ψc (ball (0 : ℂ) τ0) ∧

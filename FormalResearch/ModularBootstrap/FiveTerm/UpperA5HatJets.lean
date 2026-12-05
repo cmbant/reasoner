@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperTipLink
 /-! # A5 step (3.2b): jets of the chart derivative and of the `E_odd` amplitude
 
 `vprime_jets`: on `[ξ_* - ρ, ξ_* + 1]` the chart derivative `v' = κ σ̂' = (κ/λ) τ̂'` is differentiable with `|v''| <= (κ M / k_0) c^{2/3}`
-(`tauHat_lip2_unif`).  `amp_jets`: the amplitude `A(x) = 4π √(2π/(3x)) B_1(a(x))` is differentiable near the tip with `|A| <= K_a M` and `|A'| <= K_1 M` when
+(`tauHat_lip2_unifOf`).  `amp_jets`: the amplitude `A(x) = 4π √(2π/(3x)) B_1(a(x))` is differentiable near the tip with `|A| <= K_a M` and `|A'| <= K_1 M` when
 `|B_1(a(x))|, |B_1'(a(x))| <= M` (`aOfX` is `C^1` with `|a'| <= 1/κ`, `upperTip_chart`).  Class: proved. -/
 
 @[expose] public section

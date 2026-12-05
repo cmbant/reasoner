@@ -10,8 +10,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Pos
 
 The tapered Airy product `W_D^tip` has sites `u_k = a_k` (`k ≤ N_split`), `u_k = -κ σ̂(χ̃_k)` (`N_split < k ≤ 2N_split`)
 and first zero `u_1 = a_1 - d`.  This module proves that **all of these are the image of the comb sites under the chart
-`x ↦ u(x) = -κ σ̂(x)`**: `u_k = -κ σ̂(χ̃_k)` for every `2 ≤ k ≤ 2N_split` (`uSite_eq_chart`), `u_1 = -κ σ̂(χ'_1)`
-(`u1_eq_chart`); hence `ε_{k,u} = κ σ̂'(χ̃_k) ε'_k` (the definition of `epsU`) is the width of the *same* pair factor in the chart.
+`x ↦ u(x) = -κ σ̂(x)`**: `u_k = -κ σ̂(χ̃_k)` for every `2 ≤ k ≤ 2N_split` (`uSiteOf_eq_chart`), `u_1 = -κ σ̂(χ'_1)`
+(`u1Of_eq_chart`); hence `ε_{k,u} = κ σ̂'(χ̃_k) ε'_k` (the definition of `epsU`) is the width of the *same* pair factor in the chart.
 This is what makes the pair-by-pair comparison `Ξ_k^tip` of the TeX proof (1) possible.  Class: proved.
 -/
 

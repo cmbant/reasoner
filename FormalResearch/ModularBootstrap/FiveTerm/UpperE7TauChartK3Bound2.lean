@@ -7,23 +7,23 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK2
 /-!
 # FIVE-U package E7, part 102 (K3 bound, headline): uniform bounds for the chart kernel near the tip
 
-Headline `k3_chartKer_bounds`: there are `ρ > 0`, `c₀ ≥ 1` and `Cg ≥ 0` such that for every `UpperParams` `P`,
+Headline `k3_chartKer_boundsOf`: there are `ρ > 0`, `c₀ ≥ 1` and `Cg ≥ 0` such that for every `UpperParams` `P`,
 `c ≥ c₀` with `0 < delta P c < 1/4`, and `x, y ∈ [ξ* - ρ, ξ* + ρ]`:
 
-* `|chartKer P c x y| ≤ Cg / c`,
-* `|∂_y chartKer P c x y| ≤ Cg / c`, `|∂_y² chartKer P c x y| ≤ Cg / c`,
-* `|∂_x chartKer P c x y| ≤ Cg / c`.
+* `|chartKerOf P c x y| ≤ Cg / c`,
+* `|∂_y chartKerOf P c x y| ≤ Cg / c`, `|∂_y² chartKerOf P c x y| ≤ Cg / c`,
+* `|∂_x chartKerOf P c x y| ≤ Cg / c`.
 
-The four bounds are the inputs `pieceL_bound` needs for `g = chartKer P c x` on the tip window (value, first and second
-`y`-derivative) and for `g = ∂_x chartKer P c · y` (value).  The mixed bounds `∂_y ∂_x chartKer` and
-`∂_y² ∂_x chartKer` (the `g'`, `g''` of the `∂_x` kernel) are not in this file.
+The four bounds are the inputs `pieceL_boundOf` needs for `g = chartKerOf P c x` on the tip window (value, first and second
+`y`-derivative) and for `g = ∂_x chartKerOf P c · y` (value).  The mixed bounds `∂_y ∂_x chartKerOf` and
+`∂_y² ∂_x chartKerOf` (the `g'`, `g''` of the `∂_x` kernel) are not in this file.
 
 Route: `dslope (τ̂) y x = dslope τ y x + c⁻¹ dslope (Ψ∘τ) y x` at a centre where both are differentiable
 (`k3_dslope_add_smul`), and `dslope_comm` moves the centre to `x` (for the `y`-slots).  The four bounds are then the
 abstract log-difference bounds with `a = dslope τ c`, `b = dslope (Ψ∘τ) c` on the ball `ball c (3ρ)`, centre `c ∈ [ξ*-ρ, ξ*+ρ]`.
-The window radius `m` comes from `tau_psi_jet_near_tip` (its `Mτ`, `MH` bounds), `exists_psiDelta_window` (the `Ψ_δ`
+The window radius `m` comes from `tau_psi_jet_near_tipOf` (its `Mτ`, `MH` bounds), `exists_psiDelta_windowOf` (the `Ψ_δ`
 smoothness window) and continuity at `ξ*` (`langerTau ξ* = 0`, `langerTau' ξ* = 1`).
-Class: proved (no inputs beyond `tau_psi_jet_near_tip`, `exists_psiDelta_window` and the Hadamard lemmas).
+Class: proved (no inputs beyond `tau_psi_jet_near_tipOf`, `exists_psiDelta_windowOf` and the Hadamard lemmas).
 -/
 
 @[expose] public section
@@ -223,7 +223,7 @@ lemma k3_chartKer_eq_centre_yOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ)
 
 /-- **Headline (K3 chart kernel bounds).** There are a radius `ρ > 0`, a threshold `c₀ ≥ 1` and a constant `Cg ≥ 0`
 such that for every `UpperParams` `P`, every `c ≥ c₀` with `0 < delta P c < 1/4`, and all `x, y ∈ [ξ* - ρ, ξ* + ρ]`:
-the value `|chartKer P c x y|`, the first and second `y`-derivatives, and the `x`-derivative of `chartKer P c · y` at `x`
+the value `|chartKerOf P c x y|`, the first and second `y`-derivatives, and the `x`-derivative of `chartKerOf P c · y` at `x`
 are all bounded by `Cg / c`. -/
 theorem k3_chartKer_boundsOf (D : OuterTipDatum) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∃ Cg : ℝ, 0 ≤ Cg ∧

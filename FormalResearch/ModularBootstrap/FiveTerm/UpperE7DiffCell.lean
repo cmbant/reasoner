@@ -11,7 +11,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiStar2N
 For `x` in the `x`-cell of site `n` (`2 ≤ n ≤ N`) and `T = min(4n+2, 2N)` (a cell-based `M_x`: no `σ̂`-bookkeeping needed
 because `x ≤ χ̃_{n+1/2}`):
 `|Σ_{k ≤ 2N} Ξ_k(x) - Σ_{k ≤ 2N} Ξ_k(ξ_*)| ≤ |Ξ_n(x)| + C (λ² n^{1/3} + λ³ n + λ n^{-1/3}(x - ξ_*) + λ n^{-1/3} c⁻¹ (1+log c)²)`
-(`xiDet_diff_cell`), from `xiDet_cell_sumT` (sites `≤ T` at `x`), `xiDet_xiStar_sum_M`/`2N` (sites `≤ T` at `ξ_*`) and `xiDet_far_tail`
+(`xiDet_diff_cellOf`), from `xiDet_cell_sumTOf` (sites `≤ T` at `x`), `xiDet_xiStar_sum_MOf`/`2N` (sites `≤ T` at `ξ_*`) and `xiDet_far_tailOf`
 (sites `> T`).  `cinv_le_cell`: `c⁻¹ ≤ C λ² n^{1/3}` in the cells `n > (N-1)/4`.  Class: proved.
 -/
 

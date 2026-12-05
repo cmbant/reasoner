@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiStarInst
 /-!
 # FIVE-U package E7, part 29: the per-site data on all sites `2 ≤ k ≤ 2N` (E7.7i)
 
-`xiDet_site_data` is the per-site data of `xiDet_xiStar_inst` (`χ̃_k ∈ [ξ_*, ξ_*+1]`, the gap `χ̃_k - ξ_* ≥ λ k^{2/3}/L`,
+`xiDet_site_dataOf` is the per-site data of `xiDet_xiStar_instOf` (`χ̃_k ∈ [ξ_*, ξ_*+1]`, the gap `χ̃_k - ξ_* ≥ λ k^{2/3}/L`,
 `0 < ε'_k ≤ 1/8`, `ε'_k² ≤ E λ³`, `ε̃_k² ≤ B² ε'_k²`) extracted for every `2 ≤ k ≤ 2 N_split` (the sites of the window splitting),
 together with `λ ≤ 1`.  Class: proved.
 -/

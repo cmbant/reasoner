@@ -9,9 +9,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Factor
 
 The upper analogue of A4's point factorisation (`UpperA4Wpt.wtip_pt_factor`): at a real point `-v` of the Airy cell of `a_n`
 (`n ≥ 2`), off the zero `a_n`,
-`‖W_D^tip(-v; d)‖ ≤ K e^{4B + S} n^{-1/3} ((v - |a_n|)² + ε_n²)`  (`wtip_near_site`),
+`‖W_D^tip(-v; d)‖ ≤ K e^{4B + S} n^{-1/3} ((v - |a_n|)² + ε_n²)`  (`wtip_near_siteOf`),
 where `B` bounds `∑_{k ≠ n} ε_k²/(a_n - a_k)²` and `S` the point displacement sum (`pt_defect_le`).
-Ingredients: `W` is real on the real axis (`wtip_pt_real`, the complex form of `wtip_pt_factor`); the cell
+Ingredients: `W` is real on the real axis (`wtip_pt_realOf`, the complex form of `wtip_pt_factor_gen`); the cell
 `Ai(-v)² ≤ K n^{1/3} (v - |a_n|)²` (`airyAi_sq_le_cell`, mean value with `Ai'(-w)² ≤ K √w`); the prefactor
 `(v - |a_1| - d)/(v - |a_1|)² ≤ 5 n^{-2/3}` (`pref_le`); the comb `∏_{k ≠ n} ≤ e^{4B}` (`comb_erase_le`, `cell_half`).
 Class: proved.
@@ -182,7 +182,7 @@ lemma comb_erase_le {n L : ℕ} (hn : 2 ≤ n) {v : ℝ} (hc : AiryCell n v) (e 
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- `W_D^tip` is real at a real point off the Airy zeros: the complex form of `wtip_pt_factor`. -/
+/-- `W_D^tip` is real at a real point off the Airy zeros: the complex form of `wtip_pt_factor_gen`. -/
 theorem wtip_pt_realOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {v : ℝ} (hv : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {L : ℕ}
     (hL : ∀ k : ℕ, L < k → UpperE8.epsUOf D P c k = 0) {S : ℝ}
     (hsum : Summable (defectPt (UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c) (-v)))
@@ -214,7 +214,7 @@ theorem wtip_pt_realOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {v : ℝ} 
     ring
   exact e
 
-/-- **`wtip_near_site`: the near-site upper bound.**  For `n ≥ 2`, `|d| ≤ 1/100`, `v` in the Airy cell of `a_n` with `-v` off the
+/-- **`wtip_near_siteOf`: the near-site upper bound.**  For `n ≥ 2`, `|d| ≤ 1/100`, `v` in the Airy cell of `a_n` with `-v` off the
 zeros, `S` bounding the point displacement sum and `B` bounding `∑_{k ≠ n} ε_k²/(a_n - a_k)²` (`k ∈ [2, L]`, `n ≤ L`):
 `‖W_D^tip(-v; d)‖ ≤ 5 K e^{4B + S} n^{-1/3} ((v - |a_n|)² + ε_n²)` with `K` absolute. -/
 theorem wtip_near_siteOf (D : UpperDatum) : ∃ K : ℝ, 0 ≤ K ∧ ∀ (P : UpperParams) (c d : ℝ), |d| ≤ 1 / 100 → ∀ {n L : ℕ}, 2 ≤ n → n ≤ L →

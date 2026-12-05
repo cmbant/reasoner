@@ -7,8 +7,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7CellRatio
 /-!
 # FIVE-U package E7, part 36: the lobe and the first cell (E7.7m)
 
-`xiDet_sum_below`: for `x ≤ χ̃(3/2)` in the window (the lobe `x < ξ_*` and the cell `n = 1`), every site `k ≥ 2` has
-`χ̃_k - x ≥ λ k^{2/3}/K` (`chiTilde_gap`), and `Σ_{k=2}^{2N} |Ξ_k(x)| ≤ C/c`: the per-site bound of `xiDet_xiStar_sum`
+`xiDet_sum_belowOf`: for `x ≤ χ̃(3/2)` in the window (the lobe `x < ξ_*` and the cell `n = 1`), every site `k ≥ 2` has
+`χ̃_k - x ≥ λ k^{2/3}/K` (`chiTilde_gapOf`), and `Σ_{k=2}^{2N} |Ξ_k(x)| ≤ C/c`: the per-site bound of `xiDet_xiStar_sumOf`
 with `ξ_*` replaced by `x`, summed over all sites of the window splitting.  Class: proved.
 -/
 

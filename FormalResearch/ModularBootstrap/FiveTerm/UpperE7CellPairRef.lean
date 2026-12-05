@@ -10,10 +10,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DriftRem
 /-!
 # FIVE-U package E7, part 51: the refined cell weight (step (c))
 
-`eps_le_spacing_ref`: the width-to-spacing ratio with the true size of the E1 height clause,
-`ε̂_n² ≤ W λ n^{2/3} s'(n)²` (`W = max(C_e,1)(K L)²`), instead of the constant weight `W_b` of `eps_le_spacing`.
-`driftRem_sum_ref`: the drift remainder over `m ≤ M` is `≤ C λ³ M` (not `C/c`).
-`xiDet_cell_pair_ref`: the paired sum of one cell is `≤ C (λ² n^{1/3} + λ n^{-1/3} c⁻¹ (1+log c)²)`, the TeX's
+`eps_le_spacing_refOf`: the width-to-spacing ratio with the true size of the E1 height clause,
+`ε̂_n² ≤ W λ n^{2/3} s'(n)²` (`W = max(C_e,1)(K L)²`), instead of the constant weight `W_b` of `eps_le_spacingOf`.
+`driftRem_sum_refOf`: the drift remainder over `m ≤ M` is `≤ C λ³ M` (not `C/c`).
+`xiDet_cell_pair_refOf`: the paired sum of one cell is `≤ C (λ² n^{1/3} + λ n^{-1/3} c⁻¹ (1+log c)²)`, the TeX's
 `λ s'(n) W̄ = O(λ² n^{1/3})` plus the (exponentially smaller) interpolation mismatch.  Class: proved.
 -/
 

@@ -6,9 +6,9 @@ public import Mathlib
 # FIVE-U assembly A4, Mid cells: the positive side as `amp · Bk`
 
 Pure arithmetic assembling the three positive-side inputs of the Mid comparison at a point `x` of the cell of `a_n`:
-* `U ≥ (1 - e) P_s Re W` (`e7_window_lower_sharp`, `0 ≤ e`),
-* `Re W ≥ (Ai² T + ½ A_base · cm)(1 - err)` (`E8cellMid`/`E8cellMidNear`, `0 ≤ err`, with `cm = Υ_n Bk`, `Bk ≥ 0` the height bracket),
-* `P_s A_base Υ_x ≥ 2 amp (1 - ε_ρ)` (`bridge_mid_lower`), `ϑ = Υ_n/Υ_x`;
+* `U ≥ (1 - e) P_s Re W` (`e7_window_lower_sharpOf`, `0 ≤ e`),
+* `Re W ≥ (Ai² T + ½ A_base · cm)(1 - err)` (`E8cellMid`/`E8cellMidNearOf`, `0 ≤ err`, with `cm = Υ_n Bk`, `Bk ≥ 0` the height bracket),
+* `P_s A_base Υ_x ≥ 2 amp (1 - ε_ρ)` (`bridge_mid_lowerOf`), `ϑ = Υ_n/Υ_x`;
 conclusion `U ≥ (1 - e - err) (amp (1 - ε_ρ) ϑ Bk + P_s Ai² T)` when `e + err ≤ 1`.  Class: proved.
 -/
 

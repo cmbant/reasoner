@@ -7,8 +7,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tred
 /-!
 # FIVE-U package E7, part 64: `σ̂` is bi-Lipschitz on `[ξ_*, ξ_* + 1]` with constants `1/λ`
 
-`tauHat_deriv_le`: `τ̂' ≤ B_d` on `[ξ_*, ξ_* + 1]` (`τ̂'` is `M`-Lipschitz, `τ̂'(ξ_* + 1) = t_1 ≤ B`).
-`sigmaHat_bilip`: for `x, y ∈ [ξ_*, ξ_* + 1]`, `|x - y| ≤ 4 λ |σ̂(x) - σ̂(y)|` and `|σ̂(x) - σ̂(y)| ≤ (B_d/λ) |x - y|`;
+`tauHat_deriv_leOf`: `τ̂' ≤ B_d` on `[ξ_*, ξ_* + 1]` (`τ̂'` is `M`-Lipschitz, `τ̂'(ξ_* + 1) = t_1 ≤ B`).
+`sigmaHat_bilipOf`: for `x, y ∈ [ξ_*, ξ_* + 1]`, `|x - y| ≤ 4 λ |σ̂(x) - σ̂(y)|` and `|σ̂(x) - σ̂(y)| ≤ (B_d/λ) |x - y|`;
 pointwise `0 ≤ σ̂'(t) ≤ B_d/λ`.  These convert the `σ̂`-cell of an Airy cell into an `x`-interval of length `O(λ n^{-1/3})`.
 Class: proved.
 -/

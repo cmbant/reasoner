@@ -6,15 +6,15 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SplitWin
 /-!
 # FIVE-U package E7, part 16: the exact log splitting of the window `E` (E7.5)
 
-`ewin_split`: for `K` pairs split off and a non-node window point `x`,
+`ewin_splitOf`: for `K` pairs split off and a non-node window point `x`,
 
 `E(x) = ∑_{k=2}^{K+1} Ξ_k(x) + E_smK(x)`,
 
-where `Ξ_k = log Q_k - log((σ̂ - σ̂_k)^2 + ε̂_k^2) - 2𝒦(x, χ̃_k)` (`XiPair`) compares the comb pair `k` with the window pair `k`
-in the chart `σ̂`, and the remainder is the explicit `EsmK`: the continuum potential `-Θ`, the lobe/tip terms, `log T_red`,
+where `Ξ_k = log Q_k - log((σ̂ - σ̂_k)^2 + ε̂_k^2) - 2𝒦(x, χ̃_k)` (`XiPairOf`) compares the comb pair `k` with the window pair `k`
+in the chart `σ̂`, and the remainder is the explicit `EsmKOf`: the continuum potential `-Θ`, the lobe/tip terms, `log T_red`,
 the positive comb tail, the constants, the Hadamard `Ai²` part `-2 log Ai(u) + 2 log(u - a_1) + 2∑ log(u - a_k)`, `2∑𝒦(x, χ̃_k)`,
 the positive window tail and the tip exponent.  The terms `log((σ̂ - σ̂_k)^2 + ε̂_k^2)` cancel exactly.  The bounds
-(B1)-(B3) reduce to bounds on `∑ Ξ_k` (E7.7, E7.8) and on `EsmK` (E7.6).  Class: proved.
+(B1)-(B3) reduce to bounds on `∑ Ξ_k` (E7.7, E7.8) and on `EsmKOf` (E7.6).  Class: proved.
 -/
 
 @[expose] public section

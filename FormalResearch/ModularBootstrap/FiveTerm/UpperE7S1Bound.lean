@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Central
 /-!
 # FIVE-U package E7, part 33: the size of the site spacing `s'(n)` in the `σ̂` chart (E7.8c)
 
-`scale_s1_le`: if `s` is a `ScaleHyp` function with `s a = σ̂(χ̃ a)` on `[1, 2N]` (as produced by `e7_interp`), then for
+`scale_s1_leOf`: if `s` is a `ScaleHyp` function with `s a = σ̂(χ̃ a)` on `[1, 2N]` (as produced by `e7_interpOf`), then for
 `2 ≤ n`, `n + 1 ≤ 2N`: `s'(n) ≤ B_s n^{-1/3}` (`s = τ̂(χ̃)/λ`, `τ̂' ≤ B`, `a χ̃'(a) ≤ U λ a^{2/3}`).  Class: proved.
 -/
 

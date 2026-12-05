@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 # FIVE-U package E7, part 43: interval integrability of the `E7` integrand
 
 For a continuous `Ξ`, the integrand `‖W(-κ σ̂)‖ |Ξ - Ξ(ξ_*)| σ̂'` of the integral clause of `E7` is continuous on the window
-(`σ̂' = τ̂'/λ` is Lipschitz by `tauHat_lip`, `W` is entire), hence interval integrable (`e7_hint`).  Class: proved.
+(`σ̂' = τ̂'/λ` is Lipschitz by `tauHat_lipOf`, `W` is entire), hence interval integrable (`e7_hintOf`).  Class: proved.
 -/
 
 @[expose] public section

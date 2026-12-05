@@ -7,7 +7,7 @@ public import Mathlib
 
 Let `f : ℝ → ℝ` be differentiable near `y` with `deriv f` differentiable at `y` (value `m`).  Then `dslope f y` has derivative `m/2` at `y`
 (Peano's remainder, `slope_peano`), and `deriv (dslope f y)` is continuous at `y` (`dslope_deriv_continuousAt`).  No continuity of `f''` is used: this is what
-`psiDelta_d2` provides, and it is all that the removable singularities of `GPair`/`XiDet` at the chart sites need.  Class: proved.
+`psiDeltaOf_d2` provides, and it is all that the removable singularities of `GPairOf`/`XiDetOf` at the chart sites need.  Class: proved.
 -/
 
 @[expose] public section

@@ -7,11 +7,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7UnpairedRef
 /-!
 # FIVE-U package E7, part 57: the cell sum up to a free limit `T` with the refined weights (step (c-rest))
 
-* `xiDet_gap_abs_sq`: sharp version of `xiDet_gap_abs`: `|x - χ̃_k| ≥ δλ ⇒ |Ξ_k(x)| ≤ A λ²` (`site_arith`).
-* `xiDet_cell_sumT`: for `x` in the `x`-cell `n`, `2 ≤ n ≤ N`, and `2n ≤ T ≤ 2N`:
+* `xiDet_gap_abs_sqOf`: sharp version of `xiDet_gap_absOf`: `|x - χ̃_k| ≥ δλ ⇒ |Ξ_k(x)| ≤ A λ²` (`site_arith`).
+* `xiDet_cell_sumTOf`: for `x` in the `x`-cell `n`, `2 ≤ n ≤ N`, and `2n ≤ T ≤ 2N`:
   `|∑_{k=2}^{T} Ξ_k(x) - Ξ_n(x)| ≤ C (λ² n^{1/3} + λ³ (n + T) + λ² T^{1/3} + λ n^{-1/3} c⁻¹ (1+log c)²)`.
-  Cells `n ≥ n_1` combine `xiDet_unpaired_ref` and `xiDet_cell_pair_ref`; the finitely many cells `n < n_1` use
-  `xiDet_gap_abs_sq`.  The central site `Ξ_n` is left out (it is the near-site term of the integral clause).
+  Cells `n ≥ n_1` combine `xiDet_unpaired_refOf` and `xiDet_cell_pair_refOf`; the finitely many cells `n < n_1` use
+  `xiDet_gap_abs_sqOf`.  The central site `Ξ_n` is left out (it is the near-site term of the integral clause).
 Class: proved.
 -/
 

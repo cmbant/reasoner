@@ -5,17 +5,17 @@ public import FormalResearch.ModularBootstrap.Upper.Ramped.CombToAiryPair
 public import FormalResearch.ModularBootstrap.Upper.Ramped.CombToAiryNearSum
 
 /-!
-# FIVE-U package E7, part 18: pointwise bounds for the pair detuning `XiDet` (E7.7b)
+# FIVE-U package E7, part 18: pointwise bounds for the pair detuning `XiDetOf` (E7.7b)
 
 For the pair `k` with site `y = χ̃_k`, width `ε = ε'_k`, `m = τ̂'(y)`, `ε̃ = ε m`, `d = x - y`, `D̂ = τ̂(x) - τ̂(y)`
 and `T = ε̃²/(D̂² + ε̃²)` (the TeX's `T_k(s)`):
 
-* **far** (`|d| ≥ 1/10`, `xiDet_far`): `|XiDet| ≤ C ε² e^{-π|d|} + ε̃²/D̂²`;
-* **near** (`|d| ≤ 1/10`, `xiDet_near`): `|XiDet| ≤ C_R ε² e^{-π|d|} + 2(3 L|d|/c_τ + 2ε² + |d|) T`,
+* **far** (`|d| ≥ 1/10`, `xiDet_farOf`): `|XiDetOf| ≤ C ε² e^{-π|d|} + ε̃²/D̂²`;
+* **near** (`|d| ≤ 1/10`, `xiDet_nearOf`): `|XiDetOf| ≤ C_R ε² e^{-π|d|} + 2(3 L|d|/c_τ + 2ε² + |d|) T`,
   where `τ̂' ≥ c_τ` and `τ̂'` is `L`-Lipschitz on an interval containing `x, y`, and `L|d| ≤ c_τ/10`.
 
 `C`, `C_R` are absolute (Paper I: `deltaDetune_le_of_dist_ge`, `detuneRem_bounds`, `near_log_bound`).
-Both reduce `XiDet` to the first-order drift `T·|d|` (the TeX's `T_k (τ̂''/τ̂')(x - χ'_k)`) plus exponentially small terms.
+Both reduce `XiDetOf` to the first-order drift `T·|d|` (the TeX's `T_k (τ̂''/τ̂')(x - χ'_k)`) plus exponentially small terms.
 Class: proved.
 -/
 
@@ -64,7 +64,7 @@ lemma epsTil_eqOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (k :
   rw [deriv_div_const]
   field_simp
 
-/-- **Far pair**: `|XiDet| ≤ C ε² e^{-π|d|} + ε̃²/D̂²` for `|x - χ̃_k| ≥ 1/10`. -/
+/-- **Far pair**: `|XiDetOf| ≤ C ε² e^{-π|d|} + ε̃²/D̂²` for `|x - χ̃_k| ≥ 1/10`. -/
 theorem xiDet_farOf (D : UpperDatum) : ∃ C : ℝ, 0 < C ∧ ∀ (P : UpperParams) {c : ℝ} {k : ℕ} {x : ℝ}, 0 < x →
     0 ≤ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) → 1 / 10 ≤ |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)| →
     0 ≤ epsPrimeOf D P c k → epsPrimeOf D P c k ≤ 1 / 8 →
@@ -86,7 +86,7 @@ theorem xiDet_farOf (D : UpperDatum) : ∃ C : ℝ, 0 < C ∧ ∀ (P : UpperPara
   rw [abs_le]
   constructor <;> linarith
 
-/-- **Near pair**: `|XiDet| ≤ C_R ε² e^{-π|d|} + 2(3 L|d|/c_τ + 2ε² + |d|) T`, `T = ε̃²/(D̂² + ε̃²)`. -/
+/-- **Near pair**: `|XiDetOf| ≤ C_R ε² e^{-π|d|} + 2(3 L|d|/c_τ + 2ε² + |d|) T`, `T = ε̃²/(D̂² + ε̃²)`. -/
 theorem xiDet_nearOf (D : UpperDatum) : ∃ CR : ℝ, 0 < CR ∧ ∀ (P : UpperParams) {c : ℝ}, 0 < c → ∀ {k : ℕ} {x a b L cτ : ℝ},
     0 < cτ → 0 ≤ L → (∀ t ∈ Icc a b, DifferentiableAt ℝ (tauHatOf D.toOuterTipDatum P.toCutoffParams c) t) →
     (∀ t ∈ Icc a b, ∀ s ∈ Icc a b, |deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c) t - deriv (tauHatOf D.toOuterTipDatum P.toCutoffParams c) s| ≤

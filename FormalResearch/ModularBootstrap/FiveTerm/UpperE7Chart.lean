@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperDatum
 
 `UpperE6Real.uProf_eq` gives `u = Re ℰ_δ · B_D(x)` with `B_D(x) ≥ 0` only for `x > χ'_1` (Region II).  The window `[x_-, x_split]`
 also contains `x ≤ χ'_1`, where the first Blaschke factor `T_{χ'_1}(x) = tanh(π(x-χ'_1)/2) tanh(π(x+χ'_1)/2)` is `≤ 0`.
-`uProf_eq_all`: for **every** real `x`, `B_D(x) = t(x) r` with `t = tanh·tanh` the real first factor and `r ≥ 0` the real pair
+`uProfOf_eq_all`: for **every** real `x`, `B_D(x) = t(x) r` with `t = tanh·tanh` the real first factor and `r ≥ 0` the real pair
 product, and `u(x) = Re ℰ_δ(x) · t(x) · r`.  Class: proved.
 -/
 
@@ -29,7 +29,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 noncomputable def firstFacOf (D : OuterTipDatum) (P0 : CutoffParams) (c d x : ℝ) : ℝ :=
   Real.tanh (π * (x - chi1Of D P0 c d) / 2) * Real.tanh (π * (x + chi1Of D P0 c d) / 2)
 
-/-- **The profile on the whole real axis over `D : UpperDatum`** (`FIVE-W` U9; the Virasoro `uProf_eq_all`):
+/-- **The profile on the whole real axis over `D : UpperDatum`** (`FIVE-W` U9):
 `B_D^{(D)}(x) = t(x) r`, `r ≥ 0` the real pair product, and `u^{(D)} = Re ℰ_δ^{(D)} · t · r`. -/
 theorem uProfOf_eq_all (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ)
     (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrimeOf D P c k) (h8 : ∀ k, 2 ≤ k → epsPrimeOf D P c k ≤ 1 / 8) (x : ℝ) :

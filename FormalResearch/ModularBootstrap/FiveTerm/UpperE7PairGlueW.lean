@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PairGlue
 /-!
 # FIVE-U package E7, part 28: drift cancellation with inexact weights (E7.8b (c), paired range)
 
-`xiDet_pair_sum_w`: as `xiDet_pair_sum`, but the weight function `w` (`WeightHyp`) matches the true widths `ε̂_j²` only up to
+`xiDet_pair_sum_wOf`: as `xiDet_pair_sumOf`, but the weight function `w` (`WeightHyp`) matches the true widths `ε̂_j²` only up to
 `|w(j) - ε̂_j²| ≤ J_m s'(n)²` for `j = n ± m` (E8's bridge across `N` and across `n_0`).  The mismatch costs
 `C λ s'(n) ∑_m J_m / m` (`fpair_W_lip`, `ScaleHyp.dist_right/left`).  Class: proved.
 -/

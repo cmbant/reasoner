@@ -7,7 +7,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 # E7 window regularity from a smooth representative
 
 The open-neighborhood representative in the contour argument for
-`ctu:tip-kernel` (1) gives the `PieceReg` contract on the closed E7 window.
+`ctu:tip-kernel` (1) gives the `PieceRegOf` contract on the closed E7 window.
 The finite exceptional set comes from the existing window geometry.
 -/
 
@@ -25,8 +25,8 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 /-- A quantitative `C¹` representative on an open neighborhood gives the
-E7 `PieceReg` bound used in `ctu:tip-kernel` (1). Agreement with the original
-function is only needed on the window off `Bad7`. -/
+E7 `PieceRegOf` bound used in `ctu:tip-kernel` (1). Agreement with the original
+function is only needed on the window off `Bad7Of`. -/
 theorem pieceReg_of_contDiffOn_windowOf (D : UpperDatum)
     {ρ₂ r B cgeo Ce Cs : ℝ} {P : UpperParams} {F : ℝ → ℝ → ℝ → ℝ}
     (hρ₂ : ρ₂ ≤ r) (hgeo : WindowGeoOf D.toOuterTipDatum P r B cgeo)

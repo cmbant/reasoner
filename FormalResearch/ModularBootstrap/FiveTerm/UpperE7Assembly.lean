@@ -12,11 +12,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiSite
 /-!
 # FIVE-U package E7, part 42: assembly of `E_win = E_sm + Ξ` (E7.6 reduced to the smooth part)
 
-With `K = 2N - 1`, `Esm2 := EsmK K + Σ_{j<K} GPair_{j+2}` (the smooth object of E7.6) and `E` the continuous function of
-`e7_E_window`, `ewin_split_det` gives `E - Esm2 = Σ_{k=2}^{2N} XiDet_k` off a finite exceptional set `Z` (the sites and the
-points where `-κσ̂` is an Airy zero or `a_1 - d`).  `e7_assembly` then yields, for any continuous `Esm` equal to `Esm2` on
-the window: `|E - Esm| ≤ C(λ(1+|σ̂|)^{-1/2} + 1/c)` on the window (by `xiDet_sum_window` and `le_on_Icc_of_off_finite`) and
-`|E(ξ_*) - Esm(ξ_*)| ≤ C/c` (by `xiDet_xiStar_sum2N_of_data`).  Class: proved.
+With `K = 2N - 1`, `Esm2Of := EsmKOf K + Σ_{j<K} GPair_{j+2}` (the smooth object of E7.6) and `E` the continuous function of
+`e7Of_E_window`, `ewin_split_detOf` gives `E - Esm2Of = Σ_{k=2}^{2N} XiDet_k` off a finite exceptional set `Z` (the sites and the
+points where `-κσ̂` is an Airy zero or `a_1 - d`).  `e7_assemblyOf` then yields, for any continuous `Esm` equal to `Esm2Of` on
+the window: `|E - Esm| ≤ C(λ(1+|σ̂|)^{-1/2} + 1/c)` on the window (by `xiDet_sum_windowOf` and `le_on_Icc_of_off_finite`) and
+`|E(ξ_*) - Esm(ξ_*)| ≤ C/c` (by `xiDet_xiStar_sum2N_of_dataOf`).  Class: proved.
 -/
 
 @[expose] public section
@@ -34,8 +34,8 @@ open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularB
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- The points of the window where `Esm2` has junk (`log 0 = 0`) values: `-κσ̂(x)` an Airy zero (the terms `2 log Ai(u)`, `2 log(u - a_k)` are
-both junk there, so `Esm2` has a removable jump of `2 log |Ai'(a_k)|`) or `x` a chart site (`GPair`).  `Esm2` is only the smooth function
+/-- The points of the window where `Esm2Of` has junk (`log 0 = 0`) values: `-κσ̂(x)` an Airy zero (the terms `2 log Ai(u)`, `2 log(u - a_k)` are
+both junk there, so `Esm2Of` has a removable jump of `2 log |Ai'(a_k)|`) or `x` a chart site (`GPairOf`).  `Esm2Of` is only the smooth function
 `Esm` OFF this set. -/
 def Bad7Of (D : OuterTipDatum) (P : UpperParams) (c x : ℝ) : Prop :=
   (∃ k : ℕ, 1 ≤ k ∧ -(kappaComb * sigmaHatOf D P.toCutoffParams c x) = airyZero k) ∨
@@ -45,7 +45,7 @@ def Bad7Of (D : OuterTipDatum) (P : UpperParams) (c x : ℝ) : Prop :=
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- The smooth object of E7.6: `Esm2 = EsmK (2N-1) + Σ_{j<2N-1} GPair_{j+2}` (`E_sm` of the TeX, up to the cutoff
+/-- The smooth object of E7.6: `Esm2Of = EsmKOf (2N-1) + Σ_{j<2N-1} GPair_{j+2}` (`E_sm` of the TeX, up to the cutoff
 extension). -/
 noncomputable def Esm2Of (D : UpperDatum) (P : UpperParams) (c d x : ℝ) : ℝ :=
   EsmKOf D P c d (2 * Nsplit P.toCutoffParams c - 1) x +
@@ -304,9 +304,9 @@ theorem e7_assemblyOf (D : UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip
     intro x hx1 hx2
     exact hle x ⟨hx1, hx2⟩
 
-/-- **`E7Body` from the split.**  Given the continuous `E` (identity on the window), a `C¹` function `Esm` with
-`|Esm| + |Esm'| ≤ C₂/c` on the window, and for `Xi := E - Esm` the pointwise clauses (`e7_assembly`) and the integral
-clause, `E7Body rs C P c d` holds for every `C ≥ C₁ + C₂`.  This is the last mechanical step of `E7`: what remains is
+/-- **`E7BodyOf` from the split.**  Given the continuous `E` (identity on the window), a `C¹` function `Esm` with
+`|Esm| + |Esm'| ≤ C₂/c` on the window, and for `Xi := E - Esm` the pointwise clauses (`e7_assemblyOf`) and the integral
+clause, `E7BodyOf rs C P c d` holds for every `C ≥ C₁ + C₂`.  This is the last mechanical step of `E7`: what remains is
 E7.6 (`Esm`) and the integral clause. -/
 theorem e7Body_of_splitOf (D : UpperDatum) {rs C C₁ C₂ : ℝ} {P : UpperParams} {c d : ℝ} (hc : 1 < c) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
     (hC : C₁ + C₂ ≤ C) (E Esm : ℝ → ℝ) (hE : Continuous E) (hEsm : ContDiff ℝ 1 Esm)

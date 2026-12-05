@@ -8,11 +8,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell
 /-!
 # FIVE-U assembly A4: the low cells `2 ≤ n ≤ n_0` in the `UniformEst` shell
 
-`LowCore` is the low-cell part of `A4Core` (`UpperA4Shell`): for every `n_0^* ≥ 2` there is a threshold `C_I^{low}(n_0^*)`
+`LowCoreOf` is the low-cell part of `A4Core` (`UpperA4Shell`): for every `n_0^* ≥ 2` there is a threshold `C_I^{low}(n_0^*)`
 (`UpperA4LowCmp.ciLow`) such that for every `P` over `P_0` with `P.n_0 = n_0^*`, `C_I ≥ C_I^{low}`, `ĥ_0(x) ≤ u(x)` for
 `x ∈ [χ'_1, x_split]` with `κσ̂(x) ∈ [(|a_1|+|a_2|)/2, (|a_{n_0}| + |a_{n_0+1}|)/2]` (the union of the Voronoi cells `2..n_0`).
-`low_core : E4 → E7 → LowCore` is `cell1_core` with `E8cellLow` (`UpperA4LowShell.e8cellLow`) in place of `E8cellFirst`
-and `UpperA4LowCmp.low_pt` in place of `cell1_pt`.  Quantifier order (checked against `A4Core`): the constants
+`low_coreOf : E4 → E7 → LowCoreOf` is `cell1_core` with `E8cellLow` (`UpperA4LowShell.e8cellLow`) in place of `E8cellFirst`
+and `UpperA4LowCmp.low_pt` in place of `cell1_ptOf`.  Quantifier order (checked against `A4Core`): the constants
 `C` (`E8cellLow`), `C_{E4}, C_τ, C_{E7}, K, c_S` depend on `P_0` only; `V` and `C_I^{low}` on `n_0^*`; `c_min` on `P, D`.
 Class: proved (given `E4`, `E7`).
 -/
@@ -27,7 +27,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCore
 open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped UpperA4Cell1 UpperA4Pref
   UpperA4Cell1Shell UpperA4LowCmp
 
-/-- The datum form of `LowCore` (the low-cell part of `A4CoreOf D`). `E4` is `e4Of D`; `E7Of D` is the input. -/
+/-- The low-cell part of `A4CoreOf D`). `E4` is `e4Of D`; `E7Of D` is the input. -/
 def LowCoreOf (D : OuterStrip.UpperDatum) : Prop :=
   ∃ R : ParamRange, 0 < R.ν0max ∧ ∀ P0 : CutoffParams, R.ok0 P0 → ∀ n0s : ℕ, 2 ≤ n0s →
     ∃ CIlow : ℝ,
@@ -39,7 +39,7 @@ def LowCoreOf (D : OuterStrip.UpperDatum) : Prop :=
                 kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P0 c x ≤ (|airyZero n0s| + |airyZero (n0s + 1)|) / 2 →
                   OuterStrip.hhatProfOf D P c d x ≤ OuterStrip.uProfOf D P c d x
 
-/-- **Low-cell core over `D`** (datum form of `low_core`): the Virasoro proof with the `Of` objects. -/
+/-- **Low-cell core over `D`** (the cell-1 comparison with `E8cellLowOf`). -/
 theorem low_coreOf (D : OuterStrip.UpperDatum) (h7 : UpperE7.E7Of D) : LowCoreOf D := by
   obtain ⟨r4, hr4, H4⟩ := e4Of D
   obtain ⟨r7, hr7, H7⟩ := h7

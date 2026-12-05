@@ -10,12 +10,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauLip2
 The E7 shell chooses its window radius before the cutoff parameters `P`.  The lemmas here give the window radius
 as an absolute constant, quantified before `P`; only the threshold `c_1` (and the amplitude `M` where it depends on
 the jet of `τ̂` at `P`) is chosen after `P`.  Absolute sources: `langerTau_near_tip` with the `δ`-uniform radii of
-`psiDelta_near_zero`, `psiDelta_d2`, `psiDelta_d3`, and `langerTau_deriv_bound_compact3`.
+`psiDeltaOf_near_zero`, `psiDeltaOf_d2`, `psiDeltaOf_d3`, and `langerTau_deriv_bound_compact3`.
 
-* `tauHat_deriv_quarter_unif` (the radius of `tauHat_deriv_quarter` is absolute);
-* `tauHat_lip_unif` (the radius and the Lipschitz constant of `tauHat_lip` are absolute);
-* `tauHat_lip2_unif` (the radius of `tauHat_lip2` is absolute; its constant `M` depends on the `P`-jet `tauHat_jet P`);
-* `sigmaHat_window_unif`, `sigmaHat_c1_window_unif`, `e7_hint_unif`: the window statements built on them.
+* `tauHat_deriv_quarter_unifOf` (the radius of `tauHatOf_deriv_quarter` is absolute);
+* `tauHat_lip_unifOf` (the radius and the Lipschitz constant of `tauHat_lipOf` are absolute);
+* `tauHat_lip2_unifOf` (the radius of `tauHat_lip2Of` is absolute; its constant `M` depends on the `P`-jet `tauHat_jet P`);
+* `sigmaHat_window_unifOf`, `sigmaHat_c1_window_unifOf`, `e7_hint_unifOf`: the window statements built on them.
 
 Each proof is the original proof with the absolute facts moved before `intro P`.  Class: proved.
 -/

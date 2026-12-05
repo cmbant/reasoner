@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Slope
 
 The comparison of the TeX proof of C13 (3), cell `n = 1`, as pointwise arithmetic on explicit real inputs, all of which are
 instances of proved statements:
-* `U = u e^{c'L} ≥ ½ Pref · Re W` (`UpperA4Pref.e7_window_lower`), `Pref ≥ c_* c'` (`a4PrefLower`),
+* `U = u e^{c'L} ≥ ½ Pref · Re W` (`UpperA4Pref.e7_window_lowerOf`), `Pref ≥ c_* c'` (`UpperA4PrefLower.a4PrefLowerOf_thm`),
   `Re W ≥ C_w^{-1}(v - |a_1| - d)` (`E8cellFirst`);
 * `v - |a_1| - d ≥ κ (x - χ'_1)/(4λ)` (`UpperA4Slope.sigma_slope`), `1/λ = (k_tip c')^{2/3}`;
 * `H = -ĥ e^{c'L} ≥ -K(1+V)(c'^{1/3} τ_reg + c'^{-1/3})` (`UpperA4Neg.neg_bdd_pt`), `τ_reg ≤ C_τ c'^{1/3} δ`
@@ -151,7 +151,7 @@ theorem cell1_core {cS Cw K V Cτ Kδ : ℝ} (hcS : 0 < cS) (hCw : 1 ≤ Cw) (hK
 
 open UpperA4Pref in
 open UpperA4Pref in
-/-- **Cell 1 over `D : UpperDatum`** (the datum form of `cell1_pt`: `uProfOf`, `hhatProfOf`, `WtipOf`, `chi1Of`,
+/-- **Cell 1 over `D : UpperDatum`** (`uProfOf`, `hhatProfOf`, `WtipOf`, `chi1Of`,
 `sigmaHatOf`, `PrefA4Of`, `FexactOf`). -/
 theorem cell1_ptOf (D : OuterStrip.UpperDatum) {cS Cw K V Cτ : ℝ} (hcS : 0 < cS) (hCw : 1 ≤ Cw) (hK : 0 ≤ K) (hV : 0 ≤ V)
     (hCτ : 0 ≤ Cτ) {P : UpperParams} {c d x Esm Xi τ : ℝ} (hc : 3 ≤ c)

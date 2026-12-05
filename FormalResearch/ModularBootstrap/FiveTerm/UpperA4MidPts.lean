@@ -12,7 +12,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimatesA5
   `Rdel_ge_mul_exp`, `Rdel_le_mul_exp`: the multiplicative forms.  This is the comparison of `R_δ(x)` (the point of E4's band clause)
   with `R_δ(χ̃_n)` (the point of the heights).  NB `combAmp(x)` needs no regularity: E4's band clause and `PrefA4` both carry
   `combAmp(x)` at the SAME point `x` (`prefA4_eq`), and the heights carry only `R_δ(χ̃_n)`.
-* `lip_of_derivWithin_le`, `tauReg_lip`: a function `C²` on a closed interval with `|derivWithin| ≤ M` is `M`-Lipschitz there; in
+* `lip_of_derivWithin_le`: a function `C²` on a closed interval with `|derivWithin| ≤ M` is `M`-Lipschitz there; in
   particular `x ↦ τ_reg(a(x))` with `M = C c^{-2/3} log c` (the clauses of `ETauReg`).
 Class: proved.
 -/
@@ -90,7 +90,7 @@ lemma lip_of_derivWithin_le {f : ℝ → ℝ} {a b M : ℝ} (hf : ContDiffOn ℝ
 #guard_msgs (whitespace := lax) in
 #print axioms Rdel_le_mul_exp
 
-/-- **The sharp height against a general bound** (core of `etaSharp_sq_le_eta_sq` and its datum form): for any site value `t`
+/-- **The sharp height against a general bound** (core of `etaSharpOf_sq_le_etaOf`): for any site value `t`
 with `0 < coshm1II P c t ≤ r`, `η♯(t)² ≤ η(r)²`, where `η♯(t) = arcosh(1 + coshm1II P c t)/(2π)` and `η(r) = etaOfCoshm1 r`. -/
 lemma etaSharp_sq_le_of_coshm1II (P : UpperParams) (c t r : ℝ)
     (hII : coshm1II P c t ≤ r) (hpos : 0 < coshm1II P c t) :
@@ -110,7 +110,7 @@ lemma etaSharp_sq_le_of_coshm1II (P : UpperParams) (c t r : ℝ)
     div_le_div_of_nonneg_right h3 (by positivity)
   exact pow_le_pow_left₀ (div_nonneg h4 (by positivity)) h5 2
 
-/-- The datum form of `etaSharp_sq_le_eta_sq`: `η♯^{(D)}_k² ≤ (η^{(D)}_k)²` over `D : UpperDatum`. -/
+/-- `η♯^{(D)}_k² ≤ (η^{(D)}_k)²` over `D : UpperDatum`. -/
 lemma etaSharpOf_sq_le_etaOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c : ℝ) (k : ℕ)
     (hII : coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c k) ≤ OuterStrip.coshm1Of D P c k)
     (hpos : 0 < coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c k)) :

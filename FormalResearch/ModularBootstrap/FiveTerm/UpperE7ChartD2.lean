@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE0Deriv
 /-!
 # FIVE-U package E7, part 19: `Ψ_δ` is twice differentiable with bounded jets on `(-τ_0/4, ∞)`
 
-`psiDelta_d2`: uniformly in `δ ∈ (0, 1/4)`, `Ψ_δ` and `Ψ_δ'` are differentiable at every `τ > -τ_0/4` and
+`psiDeltaOf_d2`: uniformly in `δ ∈ (0, 1/4)`, `Ψ_δ` and `Ψ_δ'` are differentiable at every `τ > -τ_0/4` and
 `|Ψ_δ'|, |Ψ_δ''| ≤ M` there.  Near `τ = 0` (`|τ| < τ_0/4`) this is Cauchy's estimate twice on the holomorphic extension
 `Ψ_c` of `E0 (ii)`; for `τ > 0` it is `E0 (iii)` with `psiDelta_hasDerivAt`.  Class: proved.
 -/
@@ -36,7 +36,7 @@ lemma e7_cauchy_deriv_bound {f : ℂ → ℂ} {r R C : ℝ} {z : ℂ} (hR : 0 < 
 /-- **`Ψ_δ` has bounded second jets on `(-τ_0/4, ∞)`, abstract form** (`FIVE-W` U9): for a family `ψ δ` with a holomorphic extension
 `Ψ_c` on `ball 0 τ_0` bounded by `C` (agreeing with `ψ δ` on `|τ| < τ_0`) and, for `τ > 0`, differentiable `ψ δ`, `deriv (ψ δ)`
 with `|ψ δ'| ≤ C (1+τ)^{-3/2}`, `|ψ δ''| ≤ C (1+τ)^{-5/2}`, the real jets `ψ δ'`, `ψ δ''` are bounded by `M` and exist at every
-`τ > -τ_0/4`.  Instances: `psiDelta_d2` and `psiDeltaOf_d2`. -/
+`τ > -τ_0/4`.  Instance: `psiDeltaOf_d2`. -/
 theorem psi_d2_of_ext {ψ : ℝ → ℝ → ℝ} {τ0 C : ℝ} (hτ0 : 0 < τ0) (hC : 0 < C)
     (hext : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∃ Ψc : ℂ → ℂ, DifferentiableOn ℂ Ψc (ball (0 : ℂ) τ0) ∧
       (∀ τ : ℝ, |τ| < τ0 → Ψc (τ : ℂ) = (ψ δ τ : ℂ)) ∧ ∀ z ∈ ball (0 : ℂ) τ0, ‖Ψc z‖ ≤ C)

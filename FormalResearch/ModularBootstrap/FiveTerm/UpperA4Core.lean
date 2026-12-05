@@ -9,8 +9,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCore
 `MidCoreOf D` is the Mid-cell part of `A4CoreOf D` (`n_0^* < n ≤ N_split`, i.e. `κσ̂(x) ≥ (|a_{n_0}| + |a_{n_0+1}|)/2`), in the
 same quantifier shape as `Cell1CoreOf`/`LowCoreOf`, with the data `(n_0^*, C_b, C_I^{mid})` it chooses.  `a4CoreOf_of_parts`
 merges the three parts by `mergeR` and splits `x` by the value of `κσ̂(x)`; `a4_regionI_ofParts` is the `t`-window statement
-`A4ConclOf D` from `E7Of D` and `MidCoreOf D`.  The Virasoro `MidCore`, `a4_core_of_parts` and `a4_regionI` were retired in
-FIVE-W U10-B5 (their datum forms are the headlines).  Class: proved (given `E7Of D` and `MidCoreOf D`).
+`A4ConclOf D` from `E7Of D` and `MidCoreOf D`.  The Virasoro statements are transfers of these (`UpperA4Shell.a4Core_vir`, `UpperFinalA4.a4`).  Class: proved (given `E7Of D` and `MidCoreOf D`).
 -/
 
 @[expose] public section
@@ -22,7 +21,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4Core
 
 open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap.Upper.Ramped UpperA4 UpperA4Cell1Shell UpperA4LowCore
 
-/-- The Mid-cell part of `A4CoreOf D`: the datum form of `MidCore` (its proof is the Mid batch, B2). -/
+/-- The Mid-cell part of `A4CoreOf D`: its proof is the Mid batch. -/
 def MidCoreOf (D : OuterStrip.UpperDatum) : Prop :=
   ∃ R : ParamRange, 0 < R.ν0max ∧ ∀ P0 : CutoffParams, R.ok0 P0 → ∀ nmin : ℕ,
     ∃ (n0s : ℕ) (Cb CImid : ℝ), nmin ≤ n0s ∧ 2 ≤ n0s ∧ R.n0min ≤ n0s ∧ 1 ≤ Cb ∧
@@ -33,7 +32,7 @@ def MidCoreOf (D : OuterStrip.UpperDatum) : Prop :=
               (|airyZero n0s| + |airyZero (n0s + 1)|) / 2 ≤ kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P0 c x →
                 OuterStrip.hhatProfOf D P c d x ≤ OuterStrip.uProfOf D P c d x
 
-/-- **The merge over `D`** (datum form of `a4_core_of_parts`): `Cell1CoreOf D`, `LowCoreOf D`, `MidCoreOf D` give `A4CoreOf D`. -/
+/-- **The merge over `D`** (`a4CoreOf_ofE7`, `a4CoreOf_of_parts`): `Cell1CoreOf D`, `LowCoreOf D`, `MidCoreOf D` give `A4CoreOf D`. -/
 theorem a4CoreOf_of_parts (D : OuterStrip.UpperDatum) (h1 : Cell1CoreOf D) (hl : LowCoreOf D) (hm : MidCoreOf D) :
     A4CoreOf D := by
   obtain ⟨R1, hR1, H1⟩ := h1
@@ -86,7 +85,7 @@ theorem a4CoreOf_ofE7 (D : OuterStrip.UpperDatum) (h7 : UpperE7.E7Of D) (hm : Mi
 #guard_msgs (whitespace := lax) in
 #print axioms a4CoreOf_ofE7
 
-/-- **A4 over the datum `D`** (`ctu`-general form of `a4_regionI`): the `t`-window statement `A4ConclOf D` from `E7Of D` and
+/-- **A4 over the datum `D`** (`ctu`-general): the `t`-window statement `A4ConclOf D` from `E7Of D` and
 `MidCoreOf D` (through `a4_regionI_of_coreOf`). -/
 theorem a4_regionI_ofParts (D : OuterStrip.UpperDatum) (h7 : UpperE7.E7Of D) (hm : MidCoreOf D) : A4ConclOf D :=
   a4_regionI_of_coreOf D (a4CoreOf_ofE7 D h7 hm)

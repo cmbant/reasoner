@@ -5,15 +5,15 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif2
 
 /-!
-# FIVE-U package E7, part 74: uniform-radius versions of the radius feeders of `e7_assembly` and `e7_hb3`
+# FIVE-U package E7, part 74: uniform-radius versions of the radius feeders of `e7_assemblyOf` and `e7_hb3Of`
 
-Each `_unif` lemma here takes its window radius from the absolute lemmas of `UpperE7Unif` (`tauHat_lip_unif`,
-`sigmaHat_window_unif`, ...) and quantifies it before `P`; only the thresholds `c_1` depend on `P`.  The proofs are the
+Each `_unif` lemma here takes its window radius from the absolute lemmas of `UpperE7Unif` (`tauHat_lip_unifOf`,
+`sigmaHat_window_unifOf`, ...) and quantifies it before `P`; only the thresholds `c_1` depend on `P`.  The proofs are the
 original ones with the absolute facts moved before `intro P`.
 
-* `tauHat_sub_ge_unif` (radius of `tauHat_sub_ge`);
-* `tauHat_deriv_upper_unif` (radius of `tauHat_deriv_upper`);
-* `sigmaHat_le_iff_unif` (radius of `sigmaHat_le_iff`).
+* `tauHat_sub_ge_unifOf` (radius of `tauHat_sub_geOf`);
+* `tauHat_deriv_upper_unifOf` (radius of `tauHat_deriv_upperOf`);
+* `sigmaHat_le_iff_unifOf` (radius of `sigmaHat_le_iffOf`).
 
 Class: proved.
 -/
@@ -35,7 +35,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularB
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **Uniform near-tip window for `XiDet`.**  The radius `ρ` and the constants `C1`, `CR`, `d1` are absolute (they depend
+/-- **Uniform near-tip window for `XiDetOf`.**  The radius `ρ` and the constants `C1`, `CR`, `d1` are absolute (they depend
 only on the absolute Lipschitz data `M`); `c_1` depends on `P`. -/
 theorem xiDet_near_win_unifOf (D : UpperDatum) : ∃ ρ C1 CR d1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 < C1 ∧ 0 < CR ∧ 0 < d1 ∧ d1 ≤ 1 / 10 ∧
     ∀ P : UpperParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ {k : ℕ} {x : ℝ}, x ∈ Icc (xiStar - ρ) (xiStar + 2) →
@@ -79,7 +79,7 @@ theorem xiDet_near_win_unifOf (D : UpperDatum) : ∃ ρ C1 CR d1 : ℝ, 0 < ρ �
   have := mul_le_mul_of_nonneg_right hcoef hT0
   linarith
 
-/-- **Uniform site bound for `XiDet`.**  Radius and constant are absolute; `c_1` depends on `P`. -/
+/-- **Uniform site bound for `XiDetOf`.**  Radius and constant are absolute; `c_1` depends on `P`. -/
 theorem xiDet_site_le_unifOf (D : UpperDatum) : ∃ ρ C : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 < C ∧ ∀ P : UpperParams, ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ {k : ℕ} {x : ℝ}, x ∈ Icc (xiStar - ρ) (xiStar + 2) →
       chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) ∈ Icc xiStar (xiStar + 2) → x ≠ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) →

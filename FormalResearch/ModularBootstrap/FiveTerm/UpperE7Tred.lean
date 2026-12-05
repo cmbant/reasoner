@@ -8,9 +8,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Xsplit
 # FIVE-U package E7, part 5: `σ̂` strictly increasing on the window, and the reduced first factor `T_red`
 
 On `[x_-, x_split]`, `x_- = ξ_* - r_*` (including the tip lobe `x < ξ_*`) the chart `σ̂` is differentiable with
-`σ̂' > 0` (`sigmaHat_window`).  The first Blaschke factor `t(x) = tanh(π(x-χ'_1)/2) tanh(π(x+χ'_1)/2)` vanishes exactly
-at `χ'_1` as does `σ̂(x) - σ̂(χ'_1)`; `Tred := t / (σ̂ - σ̂(χ'_1))` (defined by `dslope`s) is continuous and positive on the
-window, with `t = (σ̂ - σ̂(χ'_1)) Tred` (`tred_spec`).  Class: proved.
+`σ̂' > 0` (`sigmaHatOf_window`).  The first Blaschke factor `t(x) = tanh(π(x-χ'_1)/2) tanh(π(x+χ'_1)/2)` vanishes exactly
+at `χ'_1` as does `σ̂(x) - σ̂(χ'_1)`; `TredOf := t / (σ̂ - σ̂(χ'_1))` (defined by `dslope`s) is continuous and positive on the
+window, with `t = (σ̂ - σ̂(χ'_1)) TredOf` (`tredOf_spec`).  Class: proved.
 -/
 
 @[expose] public section

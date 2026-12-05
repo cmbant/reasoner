@@ -7,11 +7,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tred
 # FIVE-U assembly A4, step (δ): the cell assignment `v ↦ n(v)`
 
 * `kappa_sigmaHat_eq`: the site relation `κ (τ̂/λ) = |a_N|` for any `τ̂` value `T = λ s_Ai(N)` (value form).
-* `kappa_sigmaHat_xsplit`: `κ σ̂(x_split) = |a_{N_split}|` (`E1`, `mid_point` at `k = N_split`); general-`D` form
-  `kappa_sigmaHat_xsplitOf D` (`E1`, `mid_pointOf D`).
+* `kappa_sigmaHat_xsplitOf D`: `κ σ̂(x_split) = |a_{N_split}|` (`E1`, `mid_pointOf D` at `k = N_split`).
 * `cell_exists`: every `v ∈ [(|a_1| + |a_2|)/2, (|a_N| + |a_{N+1}|)/2]` lies in `AiryCell n` for some `2 ≤ n ≤ N`
   (the Voronoi cells of the zeros partition the half line; cell 1 is `[.., (|a_1| + |a_2|)/2]`, handled by `E8cellFirst`).
-* `window_cell`, `window_cellOf D`: for `c` large, every `v ∈ [(|a_1| + |a_2|)/2, κ σ̂(x_split)]` lies in `AiryCell n` for some
+* `window_cellOf D`: for `c` large, every `v ∈ [(|a_1| + |a_2|)/2, κ σ̂(x_split)]` lies in `AiryCell n` for some
   `2 ≤ n ≤ N_split`.
 Class: proved.
 -/
@@ -50,7 +49,7 @@ lemma kappa_sigmaHat_eq {c : ℝ} (hc0 : 0 < c) {N : ℕ} (hN : 2 ≤ N) {T : �
   rw [hT, mul_div_cancel_left₀ _ hl.ne', airySite_nodes (by omega)]
   field_simp
 
-/-- General-`D` form of `kappa_sigmaHat_xsplit`: `κ σ̂^{(D)}(x_split^{(D)}) = |a_{N_split}|` (`mid_pointOf D`). -/
+/-- `κ σ̂^{(D)}(x_split^{(D)}) = |a_{N_split}|` (`mid_pointOf D`). -/
 theorem kappa_sigmaHat_xsplitOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c →
       kappaComb * UpperE1.sigmaHatOf D P0 c (UpperE1.xsplitOf D P0 c) = |airyZero (Nsplit P0 c)| := by
@@ -72,7 +71,7 @@ lemma window_cell_of_kappa {N : ℕ} {s : ℝ} (hN : 2 ≤ N) (hs : s = |airyZer
     linarith only [this]
   linarith only [this]
 
-/-- General-`D` form of `window_cell`: the window covering over `D : OuterTipDatum` (`σ̂^{(D)}`, `x_split^{(D)}`). -/
+/-- The window covering over `D : OuterTipDatum` (`σ̂^{(D)}`, `x_split^{(D)}`). -/
 theorem window_cellOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c → ∀ v : ℝ,
       (|airyZero 1| + |airyZero 2|) / 2 ≤ v → v ≤ kappaComb * UpperE1.sigmaHatOf D P0 c (UpperE1.xsplitOf D P0 c) →

@@ -3,13 +3,13 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Hb3
 
 /-!
-# FIVE-U package E7, part 71: `E7Body` from the smooth part `Esm`
+# FIVE-U package E7, part 71: `E7BodyOf` from the smooth part `Esm`
 
-`Esm6 P Ce` is the E7.6 statement in the form `E7Body` needs: for `c` large, `|d| ≤ 1/100`, `|d| ≤ c^{-1/3}`, the site data (displacement and `ε_u² ≤ C_s λ`) and the window `[ξ_* - ρ₂, x_split]`
-there is a `C¹` function `Esm` equal to `Esm2` on the window with `|Esm| + |Esm'| ≤ C₂/c`.  `e7Body_of_esm` combines `e7_assembly`
-(pointwise clauses and the exceptional set `Z`), `e7_hb3` (the integral clause) and `e7Body_of_split`.  The two remaining inputs
+`Esm6Of P Ce` is the E7.6 statement in the form `E7BodyOf` needs: for `c` large, `|d| ≤ 1/100`, `|d| ≤ c^{-1/3}`, the site data (displacement and `ε_u² ≤ C_s λ`) and the window `[ξ_* - ρ₂, x_split]`
+there is a `C¹` function `Esm` equal to `Esm2Of` on the window with `|Esm| + |Esm'| ≤ C₂/c`.  `e7Body_of_esmOf` combines `e7_assemblyOf`
+(pointwise clauses and the exceptional set `Z`), `e7_hb3Of` (the integral clause) and `e7Body_of_splitOf`.  The two remaining inputs
 are the displacement bound `site_data3` (`hdisp`) and the envelope of `W` (`E8` (i), `hWenv`), supplied as hypotheses.  Class: proved
-(modulo `Esm6`, `hdisp`, `hWenv`).
+(modulo `Esm6Of`, `hdisp`, `hWenv`).
 -/
 
 @[expose] public section
@@ -26,9 +26,9 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Modular
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **E7.6 in the form used by `E7Body`**: for `lo ≥ ξ_* - ρ₂` (the radius `ρ₂` is fixed before `P`), a `C¹` function equal to `Esm2` on the window
-off the junk set `Bad7` (Airy-zero points and sites, where `Esm2` takes `log 0 = 0` values and has a removable jump), with
-`|Esm| + |Esm'| ≤ C₂/c` on the window.  (Equality at every window point is false: `Esm2` is discontinuous at `-κσ̂ = a_k`.) -/
+/-- **E7.6 in the form used by `E7BodyOf`**: for `lo ≥ ξ_* - ρ₂` (the radius `ρ₂` is fixed before `P`), a `C¹` function equal to `Esm2Of` on the window
+off the junk set `Bad7Of` (Airy-zero points and sites, where `Esm2Of` takes `log 0 = 0` values and has a removable jump), with
+`|Esm| + |Esm'| ≤ C₂/c` on the window.  (Equality at every window point is false: `Esm2Of` is discontinuous at `-κσ̂ = a_k`.) -/
 def Esm6Of (D : UpperDatum) (ρ₂ : ℝ) (P : UpperParams) (Ce Cs : ℝ) : Prop :=
   ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHypsOf D P Ce c →
     (∀ k : ℕ, 2 ≤ k → |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →

@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Tilde
 /-!
 # FIVE-U package E7, part 86: comb sites against cells up to `K = 2 N_split` (item (B), sites)
 
-`piece_sites`: the statement of `UpperE6.tip_sites` for every `K ≤ 2 N_split` (the proof is the same: the shift `|χ̃_k - χ^sh_k|` is
+`piece_sitesOf`: the statement of `UpperE6.tip_sites` for every `K ≤ 2 N_split` (the proof is the same: the shift `|χ̃_k - χ^sh_k|` is
 `taper_zeroth` for `k ≤ 2N`, `ξ_* < χ̃_k` is `tilde_derivs`, and the cell windows stay below `k_tip c / 4`).
 Class: proved.
 -/

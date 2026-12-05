@@ -7,9 +7,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TipArg
 /-!
 # FIVE-U package E7, part 59: the cell bound in the `σ̂`-variable (cell-to-`x` bookkeeping, step (c-rest))
 
-With `r = 1 + |σ̂(x)|` and `x` in the cell of site `n`: `r ≥ m₀ n^{2/3}` (`onePlusSigma_ge`, `σ̂(χ̃_{n-1}) = |a_{n-1}|/κ`),
-`x - ξ_* ≤ 4 λ (σ̂(x) + 1/κ)` (`x_sub_xiStar_le`), `σ̂(x) ≤ C n^{2/3}` (`sigmaHat_cell_le`), `λ³ n^{1/3} ≤ B c^{-5/3}`
-(`lam3_n13_le`), `c⁻¹(1+log c)² ≤ C λ` (`mis_le_lam`).  Hence (`xiDet_diff_sigma`)
+With `r = 1 + |σ̂(x)|` and `x` in the cell of site `n`: `r ≥ m₀ n^{2/3}` (`onePlusSigma_geOf`, `σ̂(χ̃_{n-1}) = |a_{n-1}|/κ`),
+`x - ξ_* ≤ 4 λ (σ̂(x) + 1/κ)` (`x_sub_xiStar_leOf`), `σ̂(x) ≤ C n^{2/3}` (`sigmaHat_cell_leOf`), `λ³ n^{1/3} ≤ B c^{-5/3}`
+(`lam3_n13_le`), `c⁻¹(1+log c)² ≤ C λ` (`mis_le_lam`).  Hence (`xiDet_diff_sigmaOf`)
 `|Ξ(x) - Ξ(ξ_*)| ≤ |Ξ_n(x)| + A λ² r^{1/2} + B c^{-5/3} r`.  Class: proved.
 -/
 

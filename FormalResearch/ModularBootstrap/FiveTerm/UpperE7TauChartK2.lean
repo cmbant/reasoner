@@ -9,14 +9,14 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7ChartD4
 
 For an open convex set `U ⊆ (0, ∞)` whose `τ`-image lies in a window `(-τ0, τ0)` where `Ψ_δ` is smooth
 (`psiDelta_smooth`), and on which both divided slopes are positive, the chart kernel
-`chartKer P c x y = log dslope τ y x - log dslope τ̂ y x` is `C^3` jointly on `U ×ˢ U`.
+`chartKerOf P c x y = log dslope τ y x - log dslope τ̂ y x` is `C^3` jointly on `U ×ˢ U`.
 
 Route: `τ` is `C^4` on `U` (`contDiffOn_langerTau`); `τ̂ = τ + c⁻¹ Ψ_δ ∘ τ` is `C^4` on `U`
 (composition with `psiDelta` on the window); `contDiffOn_dslope_joint` with `m = 3` makes both
 `(x, y) ↦ dslope · y x` `C^3` on `U × U`; `ContDiffOn.log` applies to the positive slopes.
 
 Hypotheses: the window `τ0` and smoothness of `Ψ_δ` are taken as the conclusion of `psiDelta_smooth`
-(`exists_psiDelta_window` below packages it); `0 < δ < 1/4` is the range of `psiDelta_smooth`
+(`exists_psiDelta_windowOf` below packages it); `0 < δ < 1/4` is the range of `psiDelta_smooth`
 (`delta P c` is in it for `c` large, to be discharged by the E7 agent); positivity of both slopes is a hypothesis.
 Class: proved (no new inputs beyond the listed hypotheses).
 -/
@@ -78,7 +78,7 @@ theorem chartKer_contDiffOn_threeOf (D : OuterTipDatum) (P : CutoffParams) (c : 
     (hpos p.1 hp.1 p.2 hp.2).2.ne'
   exact (hDτ.log hne1).sub (hDH.log hne2)
 
-/-- The `C^2` version of K2 (the regularity `pieceL_hasDerivAt` needs), by restriction. -/
+/-- The `C^2` version of K2 (the regularity `pieceL_hasDerivAtOf` needs), by restriction. -/
 theorem chartKer_contDiffOn_twoOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {U : Set ℝ} (hU : IsOpen U) (hconv : Convex ℝ U)
     (hUpos : U ⊆ Ioi 0) (τ0 : ℝ)
     (hψ : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ContDiffOn ℝ ⊤ (UpperE0.psiDeltaOf D δ) (Ioo (-τ0) τ0))

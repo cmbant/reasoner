@@ -13,8 +13,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Pos
 `u(x) e^{c'L(x)} = PrefA4 · Re W(-κσ̂(x); d) · exp(E_sm + Ξ)`.
 
 * `ewin_small`: from the `E7` bound `|E_sm + Ξ| ≤ C(c'^{-1} + λ (1 + |σ̂|)^{-1/2})`: `|E_sm + Ξ| ≤ log 2` for `c' ≥ c_1(C)`.
-* `e7_window_lower`: if `|E_sm + Ξ| ≤ log 2` and `Re W ≥ 0` then `u e^{c'L} ≥ (1/2) PrefA4 Re W`.
-* `A4PrefLower` (statement; proved in `UpperA4PrefLower`): `PrefA4 ≥ c_* c'` on compact windows in `(ξ_*, ∞)`.
+* `e7_window_lowerOf`: if `|E_sm + Ξ| ≤ log 2` and `Re W ≥ 0` then `u e^{c'L} ≥ (1/2) PrefA4 Re W`.
+* `A4PrefLowerOf` (statement; proved in `UpperA4PrefLower`): `PrefA4 ≥ c_* c'` on compact windows in `(ξ_*, ∞)`.
 
 Class: proved.
 -/
@@ -111,7 +111,7 @@ theorem e7_window_core {c x u W F Esm Xi : ℝ} (hc : 0 < c) (hF : 0 ≤ F)
   have := mul_nonneg hpref hW
   nlinarith only [mul_le_mul_of_nonneg_left hexp this]
 
-/-- **`u e^{c'L} ≥ (1/2) PrefA4Of Re W` over `D : UpperDatum`** (general-weight form of `e7_window_lower`; the `E7Of`
+/-- **`u e^{c'L} ≥ (1/2) PrefA4Of Re W` over `D : UpperDatum`** (the `E7Of`
 identity). -/
 theorem e7_window_lowerOf (D : UpperDatum) {P : UpperParams} {c d x Esm Xi : ℝ} (hc : 0 < c)
     (hid : uProfOf D P c d x * Real.exp (c * Lfun x) =

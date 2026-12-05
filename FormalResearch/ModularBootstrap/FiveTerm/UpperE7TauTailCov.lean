@@ -6,13 +6,13 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Ray
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FInt
 
 /-!
-# FIVE-U package E7, part 94: the tail integral as twice the sum of the cell integrals (`TauTailReg`)
+# FIVE-U package E7, part 94: the tail integral as twice the sum of the cell integrals (`TauTailRegOf`)
 
-`cov_Ioc_shift`: for `g` continuous on `[χ^sh_{a₀}, ∞)` and `a₀ ≤ b`, `2 M_c' g` is integrable on `(χ^sh_{a₀}, χ^sh_b]` with integral
-`2 ∫_{a₀}^b g(χ^sh_a) da` (the change of variables `chiSh_cov_Ioc` for `g ∘ max(·, χ^sh_{a₀})`, subtracted at `a₀`).
-`tail_integral_eq`: if `2 M_c' g` is integrable on `(χ^sh_{a₀}, ∞)` and the unit cell integrals are summable,
+`cov_Ioc_shiftOf`: for `g` continuous on `[χ^sh_{a₀}, ∞)` and `a₀ ≤ b`, `2 M_c' g` is integrable on `(χ^sh_{a₀}, χ^sh_b]` with integral
+`2 ∫_{a₀}^b g(χ^sh_a) da` (the change of variables `chiSh_cov_IocOf` for `g ∘ max(·, χ^sh_{a₀})`, subtracted at `a₀`).
+`tail_integral_eqOf`: if `2 M_c' g` is integrable on `(χ^sh_{a₀}, ∞)` and the unit cell integrals are summable,
 `∫_{(χ^sh_{a₀}, ∞)} 2 M_c' g = 2 Σ_m ∫_{a₀+m}^{a₀+m+1} g(χ^sh_t) dt`.
-`integrableOn_tail_ext`: integrability on a final ray `(χ^sh_b, ∞)` extends to `(χ^sh_{a₀}, ∞)`.  Class: proved.
+`integrableOn_tail_extOf`: integrability on a final ray `(χ^sh_b, ∞)` extends to `(χ^sh_{a₀}, ∞)`.  Class: proved.
 -/
 
 @[expose] public section

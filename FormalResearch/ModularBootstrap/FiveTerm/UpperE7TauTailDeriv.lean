@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauTailKernel
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6FInt
 
 /-!
-# FIVE-U package E7, part 96: `x`-derivatives of the cell integrals and of the pair detuning (`TauTailReg`)
+# FIVE-U package E7, part 96: `x`-derivatives of the cell integrals and of the pair detuning (`TauTailRegOf`)
 
 `cell_integral_deriv`: for a continuous site curve `s` on `[a, b]` and an open set `U ⊂ (0, ∞)` with `x + ρ ≤ s t` for all `x ∈ U`,
 `t ∈ [a, b]` (`ρ > 0`): `x ↦ ∫_a^b realLogT x (s t) dt` has the derivative `∫_a^b realLogTx x (s t) dt` at `x ∈ U`, and the latter

@@ -7,10 +7,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBridge
 
 * `cpre_mker_two_sided`: the `E4` band clause turns `C_pre c'^{1/3} M(v, τ)` into `combAmp · R_δ(x) · (1 - e^{-2^{2/3} τ v})` up to the
   relative error `ε = C(c'^{-1} + c'^{-1/3} v^{-1})` of the clause: `(1 ∓ ε) amp R (1 - e^{-A}) ≷ C_pre c'^{1/3} M`.
-* `csub_term_eq`: `C^up_sub(x) c'^{-1/3} (2^{2/3} v)^{1/2} e^{-2^{2/3} τ v} = q_sub(x) · combAmp(x)` EXACTLY, for `v = κ σ̂(x)`,
+* `csubOf_term_eq`: `C^up_sub(x) c'^{-1/3} (2^{2/3} v)^{1/2} e^{-2^{2/3} τ v} = q_sub(x) · combAmp(x)` EXACTLY, for `v = κ σ̂(x)`,
   `τ = τ_reg(a(x))` (definition of `q_sub`, `combAmp > 0`, i.e. `x > ξ_*`).
-* `amp_ratio_le`: the `E4` band clause at two points `x, y` gives `combAmp(x)/combAmp(y)` in terms of `C_pre(x)/C_pre(y)`,
-  `v_x/v_y`, `R(x)/R(y)` and the clause errors (no regularity of `‖F_δ(iy)‖` is needed).
 
 Class: proved.
 -/
@@ -40,7 +38,7 @@ lemma cpre_mker_two_sided {Φ a ε E : ℝ} (h : |Φ - a| ≤ ε * a) (hE1 : E �
   · nlinarith only [h1.1, h2]
   · nlinarith only [h1.2, h2]
 
-/-- **The band cancellation over `D`** (`csub_term_eq` with the datum objects): `q_sub^{(D)}(x) · combAmp^{(D)}(x)`.
+/-- **The band cancellation over `D`** (`csubOf_term_eq`): `q_sub^{(D)}(x) · combAmp^{(D)}(x)`.
 `q_sub(x) · combAmp(x) = C^up_sub(x) c'^{-1/3} (2^{2/3} κσ̂)^{1/2} e^{-2^{2/3} τ_reg κσ̂}`. -/
 theorem csubOf_term_eq (D : OuterStrip.UpperDatum) (P0 : CutoffParams) (c : ℝ) {x : ℝ}
     (hA : 0 < combAmpOf D.toOuterStripDatum (delta P0 c) x) :

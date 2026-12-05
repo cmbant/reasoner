@@ -76,7 +76,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularB
 
 /-- **E7 continuum input, `ctu:tip-kernel` (1).** The finite exact continuum
 and lobe comparison with the shifted Airy model satisfies the full
-`TauChartCont` window contract. The proof uses the bounded holomorphic
+`TauChartContOf` window contract. The proof uses the bounded holomorphic
 chart from E0 and the exact finite cut appearing in the Lean potential. -/
 theorem tauChartCont_regOf (D : UpperDatum) : TauChartContOf D := by
   obtain ⟨R, C, hR, hC, hHol⟩ := exists_chartShiftOf D.toOuterTipDatum

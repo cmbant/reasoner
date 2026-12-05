@@ -1,3 +1,5 @@
+> Historical working notes (run logs of the FIVE-U/FIVE-W lanes). Declarations named here as Virasoro statements may have been retired since; `../FIVEW_DESIGN.md` records what is current.
+
 > **Lead (2026-12-01):** for `TauChartCont` use the rectangular logarithmic contour route in `TAUCHARTCONT_ROUTE.md` (replaces C2-C4 of the Run 6 plan below).
 
 # E7 piece F_tau (branch lean-fiveu-e7tau) -- notes

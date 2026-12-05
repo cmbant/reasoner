@@ -4,7 +4,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6PairLog
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Pot
 
 /-!
-# FIVE-U package E7, part 92: the detuning of one pair factor, with its `x`-derivative (`TauTailReg`)
+# FIVE-U package E7, part 92: the detuning of one pair factor, with its `x`-derivative (`TauTailRegOf`)
 
 For `χ ≥ 0`, `|ε| ≤ 1/8`, `S = sin(πε/2)`, the exact identity (`blaschkePairQ_eq`, `realLogT_eq`), for `x ≠ χ`, `x + χ > 0`:
 `log Q(χ, ε, x) - 2 realLogT x χ = g_S(π(x-χ)/2) + g_S(π(x+χ)/2)`, `g_S(z) = log(1 + S²/sinh² z) - log(1 - S²/cosh² z)`.

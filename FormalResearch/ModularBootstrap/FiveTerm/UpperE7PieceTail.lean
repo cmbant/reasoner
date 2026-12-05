@@ -5,9 +5,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceDefs
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TailSpec
 
 /-!
-# FIVE-U package E7, part 80: `PieceReg` for `F_tail = -log wTail`
+# FIVE-U package E7, part 80: `PieceRegOf` for `F_tail = -log wTailOf`
 
-`wTail_log_bound` (`UpperE7TailSpec`) on the disc `closedBall (u₀, N^{2/3}/5)` with `c₀ = 2/5`, where `u₀ = -κ σ̂(x) ≥ a_N` on the window and `N = N_split`;
+`wTail_log_boundOf` (`UpperE7TailSpec`) on the disc `closedBall (u₀, N^{2/3}/5)` with `c₀ = 2/5`, where `u₀ = -κ σ̂(x) ≥ a_N` on the window and `N = N_split`;
 the rate `S ≤ C/c` and `(B/λ) S / r ≤ C/c`.  Class: proved, given the site data `|a_k - u_k| ≤ C_s λ k^{-2/3}`, `ε_{k,u}² ≤ C_ε λ` (`site_data3`).
 -/
 
@@ -127,7 +127,7 @@ lemma tail_D_bound {κ B l T0 S N nu c q g : ℝ} (hκ : 0 < κ) (hl : 0 < l) (h
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 /-- **Pointwise tail data.**  At `u₀ ≥ a_N` (`N = N_split ≥ 2`, `K = 2N - 1`), with `r = N^{2/3}/5`, `c₀ = 2/5` and the site data of
-`site_data3`: `w = wTail` is positive, differentiable with derivative continuous at `u₀`, `|log w| ≤ 4S(1 + 1/r)` and `|w'/w| ≤ 4 S / r`. -/
+`site_data3`: `w = wTailOf` is positive, differentiable with derivative continuous at `u₀`, `|log w| ≤ 4S(1 + 1/r)` and `|w'/w| ≤ 4 S / r`. -/
 theorem tail_pointwiseOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) {Cs Ce : ℝ} (hCs : 0 ≤ Cs) (hCe : 0 ≤ Ce)
     (hN2 : 2 ≤ Nsplit P.toCutoffParams c)
     (hdisp : ∀ k : ℕ, 2 ≤ k → |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3 : ℝ)))
@@ -203,7 +203,7 @@ theorem tail_pointwiseOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < 
     have h5 : 4 * S / r * (1 / 2) = 2 * S / r := by ring
     linarith
 
-/-- **`PieceReg` for `F_tail`** on a window of radius `r` for which the window geometry holds (`WindowGeo P r B c1g`). -/
+/-- **`PieceRegOf` for `F_tail`** on a window of radius `r` for which the window geometry holds (`WindowGeoOf P r B c1g`). -/
 theorem pieceReg_tail_of_geoOf (D : UpperDatum) (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) (Ce Cs : ℝ) (hCs : 0 ≤ Cs)
     (r B c1g : ℝ) (hr0 : 0 < r) (hB : 0 < B) (hc1g : 1 ≤ c1g) (hgeo : WindowGeoOf D.toOuterTipDatum P r B c1g) :
     ∀ ρ₂ : ℝ, ρ₂ ≤ r → PieceRegOf D ρ₂ P Ce Cs (pieceFTailOf D P) := by
@@ -342,8 +342,8 @@ theorem pieceReg_tail_of_geoOf (D : UpperDatum) (P : UpperParams) (hν : P.toCut
     rw [this]
     linarith
 
-/-- **`PieceReg` for `F_tail`, uniform**: an absolute radius `r` and range `ν₀ ≤ ν_s`, for all `Ce` and `Cs ≥ 0` (the site data
-enters through the hypotheses of `PieceReg`). -/
+/-- **`PieceRegOf` for `F_tail`, uniform**: an absolute radius `r` and range `ν₀ ≤ ν_s`, for all `Ce` and `Cs ≥ 0` (the site data
+enters through the hypotheses of `PieceRegOf`). -/
 theorem pieceReg_tailOf (D : UpperDatum) : ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (pieceFTailOf D P) := by
   obtain ⟨r, hr0, -, hU⟩ := window_geo_unifOf D.toOuterTipDatum

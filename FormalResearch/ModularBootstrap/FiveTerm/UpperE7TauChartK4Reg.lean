@@ -7,20 +7,20 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceL2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceGeo
 
 /-!
-# FIVE-U package E7, part 102 (K4): `TauChartKernel` from the uniform node location
+# FIVE-U package E7, part 102 (K4): `TauChartKernelOf` from the uniform node location
 
-`tauChartKernel_reg`-type assembly: with the cutoff kernel `Ψ̃(x, y) = χ(x) χ(y) chartKer P c x y`,
+`tauChartKernel_regOf`-type assembly: with the cutoff kernel `Ψ̃(x, y) = χ(x) χ(y) chartKerOf P c x y`,
 
-* `chartKer` is `C^3` on the tip window `U × U`, `U = (ξ_* - σ, ξ_* + σ)` (K2; slope positivity from `τ' ≥ 1/2`
+* `chartKerOf` is `C^3` on the tip window `U × U`, `U = (ξ_* - σ, ξ_* + σ)` (K2; slope positivity from `τ' ≥ 1/2`
   and `τ̂' ≥ 1/4` for `c ≥ 4 M_H`; `δ ∈ (0, 1/4)` for `(16 K_δ)² + 1 ≤ c`);
-* `Ψ̃` is `C^3` on `ℝ²` (K4 cut), equal to `chartKer` on `I × I`, `I = [ξ_* - σ/4, ξ_* + σ/4]`;
-* on the `PieceReg` window `[lo, x_split]` (inside `ξ_* ± σ/8`), `pieceL (Ψ̃ x ·) = pieceL (chartKer x ·)` and the `x`-derivative
-  is `pieceL (∂_x Ψ̃(x, ·))`; both are bounded by `pieceL_bound` with the six K3 bounds (`k3_chartKer_bounds_full`).
+* `Ψ̃` is `C^3` on `ℝ²` (K4 cut), equal to `chartKerOf` on `I × I`, `I = [ξ_* - σ/4, ξ_* + σ/4]`;
+* on the `PieceRegOf` window `[lo, x_split]` (inside `ξ_* ± σ/8`), `pieceLOf (Ψ̃ x ·) = pieceLOf (chartKerOf x ·)` and the `x`-derivative
+  is `pieceLOf (∂_x Ψ̃(x, ·))`; both are bounded by `pieceL_boundOf` with the six K3 bounds (`k3_chartKer_bounds_fullOf`).
 
-The one input not proved here is `NodeLocAll`: the nodes `χ̃_k` (`2 ≤ k ≤ 2N`), `χ'_1(d)`, `x_split` and `Y_c` lie within
+The one input not proved here is `NodeLocAllOf`: the nodes `χ̃_k` (`2 ≤ k ≤ 2N`), `χ'_1(d)`, `x_split` and `Y_c` lie within
 `w` of `ξ_*` *uniformly in `P`* with `ν_0 ≤ ν_n(w)`. The library gives this for `k ≤ N` (`mid_point`), for `Y_c`
 (`chiSh_sizes`), but the tapered sites `N < k ≤ 2N` and `k = 1` only with constants existential in `P` (`taper_zeroth`,
-`sigmaHat_site_error`).  Class: proved modulo `NodeLocAll`.
+`sigmaHat_site_error`).  Class: proved modulo `NodeLocAllOf`.
 -/
 
 @[expose] public section
@@ -211,7 +211,7 @@ theorem k4_windowOf (D : OuterTipDatum) (ρ3 : ℝ) (hρ3 : 0 < ρ3) : ∃ σ T 
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`PieceReg` for `pieceL ∘ chartKer`**, from the uniform node location `NodeLocAll`. -/
+/-- **`PieceRegOf` for `pieceLOf ∘ chartKerOf`**, from the uniform node location `NodeLocAllOf`. -/
 theorem tauChartKernel_of_nodeLocOf (D : UpperDatum) (hN : NodeLocAllOf D.toOuterTipDatum) : TauChartKernelOf D := by
   obtain ⟨ρ3, hρ3, c3, hc3, Cg, hCg, hK3⟩ := k3_chartKer_bounds_fullOf D.toOuterTipDatum
   obtain ⟨σ, T, MH, hσ, hσρ, hσ1, hσξ, hT, hMH, hψ, hτ, hD⟩ := k4_windowOf D.toOuterTipDatum ρ3 hρ3
@@ -304,7 +304,7 @@ theorem tauChartKernel_of_nodeLocOf (D : UpperDatum) (hN : NodeLocAllOf D.toOute
         fun t => χ t * χ y * chartKerOf D.toOuterTipDatum P.toCutoffParams c t y := funext fun t => hΨdef t y
     rw [hfun]
     exact cut_slice_deriv χ hχ1 (hxI x hx) y
-  -- `pieceL` is unchanged by the cutoff on the window
+  -- `pieceLOf` is unchanged by the cutoff on the window
   have hGE : ∀ x ∈ Ioo (xiStar - σ / 4) (xiStar + σ / 4),
       pieceLOf D.toOuterTipDatum P c d (Ψ x) = pieceLOf D.toOuterTipDatum P c d (chartKerOf D.toOuterTipDatum P.toCutoffParams c x) := by
     intro x hx
@@ -345,7 +345,7 @@ theorem tauChartKernel_of_nodeLocOf (D : UpperDatum) (hN : NodeLocAllOf D.toOute
     have hM1' : ∀ t ∈ Ioo (xiStar - σ) (xiStar + σ), |deriv χ t| ≤ M1 := fun t ht => hM1 t (hUsub ht)
     have hM2' : ∀ t ∈ Ioo (xiStar - σ) (xiStar + σ), |deriv (deriv χ) t| ≤ M2 := fun t ht => hM2 t (hUsub ht)
     have hxχ : χ x = 1 := hχ1 x ⟨(hxI x hx).1.le, (hxI x hx).2.le⟩
-    -- value slice: `Ψ x · = χ · · chartKer x ·`
+    -- value slice: `Ψ x · = χ · · chartKerOf x ·`
     have hfU : ContDiffOn ℝ 2 (fun y' => chartKerOf D.toOuterTipDatum P.toCutoffParams c x y') (Ioo (xiStar - σ) (xiStar + σ)) := by
       have h3 : ContDiffOn ℝ 3 (fun y' => chartKerOf D.toOuterTipDatum P.toCutoffParams c x y') (Ioo (xiStar - σ) (xiStar + σ)) :=
         hK2c.comp ((contDiffOn_const (c := x)).prodMk contDiffOn_id) (fun y hy => ⟨hxU, hy⟩)
@@ -358,7 +358,7 @@ theorem tauChartKernel_of_nodeLocOf (D : UpperDatum) (hN : NodeLocAllOf D.toOute
       rw [hΨx]
       exact cut_slice_all hχC isOpen_Ioo hfU hIR hχ0 hKge hKB hB hM0' hM1' hM2'
         (fun t ht => (hK6 t ht).1) (fun t ht => (hK6 t ht).2.1) (fun t ht => (hK6 t ht).2.2.1) y
-    -- derivative slice: `∂_x Ψ(x, ·) = χ · ∂_x chartKer(x, ·)`
+    -- derivative slice: `∂_x Ψ(x, ·) = χ · ∂_x chartKerOf(x, ·)`
     have hFd : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => fderiv ℝ (fun q : ℝ × ℝ => chartKerOf D.toOuterTipDatum P.toCutoffParams c q.1 q.2) p (1, 0))
         (Ioo (xiStar - σ) (xiStar + σ) ×ˢ Ioo (xiStar - σ) (xiStar + σ)) :=
       (hK2c.fderiv_of_isOpen (isOpen_Ioo.prod isOpen_Ioo) (m := 2) (by norm_num)).clm_apply contDiffOn_const

@@ -7,9 +7,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Quantile
 /-!
 # FIVE-U package E7, part 81: `F_K` as a linear functional of the kernel, and the count identity `L(1) = 0`
 
-`pieceL P c d g` is the linear functional (in the test function `g : ℝ → ℝ`)
+`pieceLOf P c d g` is the linear functional (in the test function `g : ℝ → ℝ`)
 `L g = -∫_{(ξ_*, Y_c]} 2 M_c' g + 2 Σ_{j<2N-1} g(χ̃_{j+2}) + g(χ'_1) + (3/2) g(ξ_*) + (|a_1| λ/κ) g'(ξ_*)`,
-`N = N_split`, `Y_c = χ^sh_{2N+1/2}`.  `pieceFK_eq_pieceL`: `F_K(x) = L(𝒦(x, ·))`.  `pieceL_one`: `L(1) = 0`
+`N = N_split`, `Y_c = χ^sh_{2N+1/2}`.  `pieceFK_eq_pieceLOf`: `F_K(x) = L(𝒦(x, ·))`.  `pieceL_oneOf`: `L(1) = 0`
 (the masses `2(M_c(Y_c) - M_c(ξ_*)) = 4N + 1/2` of the integral and `2(2N-1) + 1 + 3/2` of the sites agree), hence `L(g + a) = L(g)`
 for integrable `g`.  Class: proved.
 -/

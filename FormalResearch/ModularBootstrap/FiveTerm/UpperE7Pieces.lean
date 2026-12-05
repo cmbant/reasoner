@@ -4,11 +4,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EsmReg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Assembly
 
 /-!
-# FIVE-U package E7, part 77: `Esm2Reg` from a three-piece decomposition
+# FIVE-U package E7, part 77: `Esm2RegOf` from a three-piece decomposition
 
-`PieceReg ρ₂ P Ce F` is `Esm2Reg` for an arbitrary family `F c d : ℝ → ℝ` in place of `Esm2 P c d`: a `C¹` extension `G` (derivative `D`)
-of `F` across the finite junk set `B ⊇ Bad7`, and `|F| + |F'| ≤ C/c` off `B`.  `esm2Reg_of_pieces`: if `Esm2 = F₁ + F₂ + F₃` off `Bad7`
-and each `Fᵢ` is a `PieceReg`, then `Esm2Reg`.  The pieces of the TeX proof of `cts:shifted-langer` (smooth-kernel Euler-Maclaurin with the
+`PieceRegOf ρ₂ P Ce F` is `Esm2RegOf` for an arbitrary family `F c d : ℝ → ℝ` in place of `Esm2Of P c d`: a `C¹` extension `G` (derivative `D`)
+of `F` across the finite junk set `B ⊇ Bad7Of`, and `|F| + |F'| ≤ C/c` off `B`.  `esm2Reg_of_piecesOf`: if `Esm2Of = F₁ + F₂ + F₃` off `Bad7Of`
+and each `Fᵢ` is a `PieceRegOf`, then `Esm2RegOf`.  The pieces of the TeX proof of `cts:shifted-langer` (smooth-kernel Euler-Maclaurin with the
 tip term, lattice-vs-Airy comparison, site/pair tails) are the three `Fᵢ`; see the run-21 block of `E7_WORKING_NOTES.md`.  Class: proved.
 -/
 
@@ -24,7 +24,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Modular
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- `Esm2Reg` for a general family of functions (the quantitative content off a finite junk set containing `Bad7`). -/
+/-- `Esm2RegOf` for a general family of functions (the quantitative content off a finite junk set containing `Bad7Of`). -/
 def PieceRegOf (D : UpperDatum) (ρ₂ : ℝ) (P : UpperParams) (Ce Cs : ℝ) (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∃ C₂ c₂ : ℝ, 0 ≤ C₂ ∧ 1 ≤ c₂ ∧ ∀ c d : ℝ, c₂ ≤ c → HeightHypsOf D P Ce c →
     (∀ k : ℕ, 2 ≤ k → |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →

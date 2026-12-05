@@ -9,7 +9,7 @@ public import FormalResearch.Special.AiryPwsClass
 
 On the lobe the integral weight decays like `(1+|σ|)^{-5/2}` (`airyEnv`), so the integral clause needs no `σ_m`-dependent
 bound: if `W D ≤ Cg (a - σ)^{-3/2}` with `a - σ ≥ 1` on `[lo, X₀]` then `∫_{lo}^{X₀} W D σ' ≤ 2 Cg`
-(`lobe_integral_clause`, FTC for `x ↦ 2 (a - σ(x))^{-1/2}`); `wtip_env_lobe`: `‖W(-κσ)‖ (1+|σ|) ≤ Cg' (1+|σ|)^{-3/2}` for `σ ≤ 0` from `airyEnv`'s decay.  Class: proved.
+(`lobe_integral_clause`, FTC for `x ↦ 2 (a - σ(x))^{-1/2}`); `wtip_env_lobeOf`: `‖W(-κσ)‖ (1+|σ|) ≤ Cg' (1+|σ|)^{-3/2}` for `σ ≤ 0` from `airyEnv`'s decay.  Class: proved.
 -/
 
 @[expose] public section

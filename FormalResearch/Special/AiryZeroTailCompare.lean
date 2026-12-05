@@ -13,7 +13,7 @@ Notation: `m_k = |a_k|` (`airyZeroAbs`), `κ = (3π/2)^{2/3}` (`airyKap`), `s(ν
 `|Σ_{k=K+1}^{K+n} 1/(t + m_k) - ∫_{K+1/4}^{K+1/4+n} dν/(t + s(ν))| ≤ C K^{-1/3} (t + s(K+1/4))^{-2}`  (`airy_tail_h`),
 
 uniformly in `n`: the integrand `ν ↦ 1/(t + s(ν))` is convex decreasing, so `AiryTailMidpoint.tail_midpoint` gives a
-boundary term, and the zero displacement contributes `Σ k^{-4/3} ≲ K^{-1/3}`.  (E7.6, `pieceTauCore`, Airy part.)
+boundary term, and the zero displacement contributes `Σ k^{-4/3} ≲ K^{-1/3}`.  (E7.6, `pieceTauCoreOf`, Airy part.)
 -/
 
 @[expose] public section

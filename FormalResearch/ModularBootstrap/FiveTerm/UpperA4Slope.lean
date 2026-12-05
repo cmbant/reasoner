@@ -11,7 +11,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Window
 `τ̂' ≥ 1/4` on `[ξ_* - r_1, ξ_* + 1]` (`tauHatOf_deriv_quarter`) and `σ̂ = τ̂/λ` give, for `χ'_1(d) ≤ x ≤ ξ_* + 1`,
 `κ σ̂(x) - (|a_1| + d) ≥ κ (x - χ'_1)/(4λ)`, `1/λ = (k_tip c')^{2/3}`.  This is the passage from "`u_1 - û ≥ C c'^{-1/3} δ`" to
 "`x ≥ χ'_1 + C c'^{-2} log c'`" of the TeX proof of C13 (3), cell 1.  The proof is over the tip datum `D : OuterTipDatum`
-(`sigma_slopeOf`); the Virasoro `sigma_slope` is its instance at `virasoroOuterTipDatum`.  Class: proved.
+(`sigma_slopeOf`).  Class: proved.
 -/
 
 @[expose] public section

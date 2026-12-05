@@ -1,3 +1,5 @@
+> Historical working notes (run logs of the FIVE-U/FIVE-W lanes). Declarations named here as Virasoro statements may have been retired since; `../FIVEW_DESIGN.md` records what is current.
+
 # A4 notes: `c13_regionI` (CFT Paper II, Lemma C13 (3)) from E1, E4, E4b, E7, E8
 Worktree /home/user/scratch/wt/reasoner-fiveu-e4ibp, branch `lean-fiveu-a4`.  Written before any proof attempt of the core.
 

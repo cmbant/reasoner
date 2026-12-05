@@ -3,11 +3,11 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauLip
 
 /-!
-# FIVE-U package E7, part 21: the per-site bound for `XiDet` away from the site (E7.7e)
+# FIVE-U package E7, part 21: the per-site bound for `XiDetOf` away from the site (E7.7e)
 
-`xiDet_site_le`: for `x ∈ [ξ_* - ρ, ξ_* + 2]`, a site `y = χ̃_k ∈ [ξ_*, ξ_* + 2]`, `x ≠ y`, `0 < ε'_k ≤ 1/8`:
-`|XiDet_k(x)| ≤ C ε'² e^{-π|d|} + C (|d| + ε'²) ε̃²/d²`, `d = x - y`.  It merges the near bound `xiDet_near_win` and the far bound
-(`xiDet_far_ge`, for any threshold `d_0 > 0`) using `|D̂| ≥ |d|/4` (`τ̂' ≥ 1/4` on `[ξ_* - ρ, ξ_* + 2]`), so that
+`xiDet_site_leOf`: for `x ∈ [ξ_* - ρ, ξ_* + 2]`, a site `y = χ̃_k ∈ [ξ_*, ξ_* + 2]`, `x ≠ y`, `0 < ε'_k ≤ 1/8`:
+`|XiDet_k(x)| ≤ C ε'² e^{-π|d|} + C (|d| + ε'²) ε̃²/d²`, `d = x - y`.  It merges the near bound `xiDet_near_winOf` and the far bound
+(`xiDet_far_geOf`, for any threshold `d_0 > 0`) using `|D̂| ≥ |d|/4` (`τ̂' ≥ 1/4` on `[ξ_* - ρ, ξ_* + 2]`), so that
 `T ≤ ε̃²/D̂² ≤ 16 ε̃²/d²` and, on the far range, `1 ≤ |d|/d_1`.  Away from the site (`|d| ≫ ε`) this is the form summed
 over `k` in E7.7.  Class: proved.
 -/
@@ -55,7 +55,7 @@ theorem tauHat_sub_geOf (D : OuterTipDatum) (P : CutoffParams) : ∃ ρ c1 : ℝ
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **Far pair, any threshold**: `|XiDet| ≤ C ε² e^{-π|d|} + ε̃²/D̂²` for `|x - χ̃_k| ≥ d₀`; `C` depends on `d₀` only. -/
+/-- **Far pair, any threshold**: `|XiDetOf| ≤ C ε² e^{-π|d|} + ε̃²/D̂²` for `|x - χ̃_k| ≥ d₀`; `C` depends on `d₀` only. -/
 theorem xiDet_far_geOf (D : UpperDatum) {d₀ : ℝ} (hd₀ : 0 < d₀) : ∃ C : ℝ, 0 < C ∧ ∀ (P : UpperParams) {c : ℝ} {k : ℕ} {x : ℝ}, 0 < x →
     0 ≤ chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) → d₀ ≤ |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ)| →
     0 ≤ epsPrimeOf D P c k → epsPrimeOf D P c k ≤ 1 / 8 →

@@ -3,19 +3,19 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Pieces
 
 /-!
-# FIVE-U package E7, part 78: the concrete pieces `F_K`, `F_τ`, `F_tail` of `Esm2` and the identity `hsplit`
+# FIVE-U package E7, part 78: the concrete pieces `F_K`, `F_τ`, `F_tail` of `Esm2Of` and the identity `hsplit`
 
 With `K = 2N-1` (`N = N_split`), `u = -κ σ̂(x)` and the cutoff `Y_c = χ^sh_{2N+1/2}` (`M_c(Y_c) = 2N + 1/4`):
 
-* `pieceFK`   `= -Θ_K + 2 Σ_{k=2}^{2N} 𝒦(x, χ̃_k) + 𝒦(x, χ'_1) + (3/2) 𝒦(x, ξ_*) - tipE7`, with the smooth-kernel potential
-  `Θ_K(x) = ∫_{ξ_*}^{Y_c} 2 M_c'(y) 𝒦(x, y) dy` (`pieceThetaK`); this is the Euler-Maclaurin piece carrying the tip cancellation;
-* `pieceFTail` `= - log wTail_K(u)` (the Airy-window product tail);
-* `pieceFTau`  the explicit remainder: `-(Θ - Θ_K) + lobeTerm + (log T_red - 𝒦(x, χ'_1)) + log pairTail_K - log A + (3/2) Ks - (3/2) 𝒦(x, ξ_*)
-  - log B - 2 (K+1) log κ - (2 log Ai(u) - 2 log (u - a_1) - Σ 2 log(u - a_{j+2})) + Σ GPair`.
+* `pieceFKOf`   `= -Θ_K + 2 Σ_{k=2}^{2N} 𝒦(x, χ̃_k) + 𝒦(x, χ'_1) + (3/2) 𝒦(x, ξ_*) - tipE7`, with the smooth-kernel potential
+  `Θ_K(x) = ∫_{ξ_*}^{Y_c} 2 M_c'(y) 𝒦(x, y) dy` (`pieceThetaKOf`); this is the Euler-Maclaurin piece carrying the tip cancellation;
+* `pieceFTailOf` `= - log wTail_K(u)` (the Airy-window product tail);
+* `pieceFTauOf`  the explicit remainder: `-(Θ - Θ_K) + lobeTermOf + (log T_red - 𝒦(x, χ'_1)) + log pairTail_K - log A + (3/2) Ks - (3/2) 𝒦(x, ξ_*)
+  - log B - 2 (K+1) log κ - (2 log Ai(u) - 2 log (u - a_1) - Σ 2 log(u - a_{j+2})) + Σ GPairOf`.
 
-`pieceFTau` contains `-Θ_τ`-type terms (log|τ(x) - τ(y)| over the cut integral and the tail beyond `Y_c`), the lattice-versus-Airy comparison
-(item 3 of `E7_WORKING_NOTES.md`), the site and pair tails, and, on the lobe side `x < ξ_*`, `lobeTerm` (which matches `-2 log Ai(u)`,
-`u > 0`); so the identity `pieceSplit` holds for every `c d x` by unfolding, with the same (junk-valued) logarithms on both sides.
+`pieceFTauOf` contains `-Θ_τ`-type terms (log|τ(x) - τ(y)| over the cut integral and the tail beyond `Y_c`), the lattice-versus-Airy comparison
+(item 3 of `E7_WORKING_NOTES.md`), the site and pair tails, and, on the lobe side `x < ξ_*`, `lobeTermOf` (which matches `-2 log Ai(u)`,
+`u > 0`); so the identity `pieceSplitOf` holds for every `c d x` by unfolding, with the same (junk-valued) logarithms on both sides.
 Class: proved (definitions and algebra).
 -/
 
@@ -68,14 +68,14 @@ noncomputable def pieceFTauOf (D : UpperDatum) (P : UpperParams) (c d x : ℝ) :
       ∑ j ∈ Finset.range K, 2 * Real.log (u - airyZero (j + 2))) +
     ∑ j ∈ Finset.range K, GPairOf D P c (j + 2) x
 
-/-- **`hsplit`**: `Esm2 = F_K + F_τ + F_tail`, for every `c d x` (pure algebra). -/
+/-- **`hsplit`**: `Esm2Of = F_K + F_τ + F_tail`, for every `c d x` (pure algebra). -/
 theorem pieceSplitOf (D : UpperDatum) (P : UpperParams) (c d x : ℝ) :
     Esm2Of D P c d x = pieceFKOf D.toOuterTipDatum P c d x + pieceFTauOf D P c d x + pieceFTailOf D P c d x := by
   unfold Esm2Of EsmKOf pieceFKOf pieceFTauOf pieceFTailOf
   simp only
   ring
 
-/-- `Esm2Reg` from the three `PieceReg`s of the concrete pieces. -/
+/-- `Esm2RegOf` from the three `PieceRegOf`s of the concrete pieces. -/
 theorem esm2Reg_of_concreteOf (D : UpperDatum) {ρ₂ : ℝ} {P : UpperParams} {Ce Cs : ℝ} (h₁ : PieceRegOf D ρ₂ P Ce Cs (pieceFKOf D.toOuterTipDatum P))
     (h₂ : PieceRegOf D ρ₂ P Ce Cs (pieceFTauOf D P)) (h₃ : PieceRegOf D ρ₂ P Ce Cs (pieceFTailOf D P)) : Esm2RegOf D ρ₂ P Ce Cs :=
   esm2Reg_of_piecesOf D _ _ _ (fun c d x _ => pieceSplitOf D P c d x) h₁ h₂ h₃

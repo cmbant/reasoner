@@ -8,14 +8,14 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperEstimates
 `E7` asks for two functions `E_sm` (`C^1`) and `Ξ` (continuous) with `E_win = E_sm + Ξ`.  Only the sum enters the identity,
 and the other clauses are bounds on `E_win` and on its variation from `E_win(ξ_*)`; so the pair can be taken as
 `E_sm := E_win(ξ_*)` (a constant) and `Ξ := E_win - E_win(ξ_*)`.  This module proves that reduction
-(`e7Body_of_log_ratio`): `E7` at a point `(P, c, d, r_*)` follows from **one continuous function `E`** with
+(`e7BodyOf_of_log_ratio`): `E7` at a point `(P, c, d, r_*)` follows from **one continuous function `E`** with
 
 * the identity `h_0 e^{c'L} = pref · Re W · F_even^exact · exp(tip + E)` on the window (this is the content of `E7.2`-`E7.5`),
 * `|E(ξ_*)| ≤ C/c'`,
 * the pointwise bound `|E| ≤ C(c'^{-1} + λ (1+|σ̂|)^{-1/2})`,
 * `∫ |W| |E - E(ξ_*)| σ̂' dx ≤ C c'^{-4/3} log c'` (with interval integrability).
 
-`E7Body` is the body of `E7` after the shell `UniformEstBuf` (second constant; `e7_iff`).  Class: proved (pure reduction; no analysis).
+`E7BodyOf` is the body of `E7` after the shell `UniformEstBuf` (second constant; `e7Of_iff`).  Class: proved (pure reduction; no analysis).
 -/
 
 @[expose] public section
@@ -33,7 +33,7 @@ noncomputable def tipE7 (c x : ℝ) : ℝ :=
   -(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar)
 
 /-- **The body of `E7`, abstract in the five weight-dependent objects** (`FIVE-W` U9): the profile `u`, the window product `W`
-(a real-argument section `s ↦ W_D^tip(s)`), the exact outer factor `F`, the chart `σ` and the split point `xs`.  `E7Body` and the
+(a real-argument section `s ↦ W_D^tip(s)`), the exact outer factor `F`, the chart `σ` and the split point `xs`.  `E7BodyOf` and the
 general-weight body `E7BodyOf D` (`UpperE7Of`) are the instances `(uProf, Wtip, Fexact, sigmaHat, xsplit)` and
 `(uProfOf D, WtipOf D, FexactOf D, sigmaHatOf D, xsplitOf D)`. -/
 def E7BodyG (rs C c : ℝ) (u : ℝ → ℝ) (W : ℝ → ℂ) (F σ : ℝ → ℝ) (xs : ℝ) : Prop :=
@@ -55,7 +55,7 @@ def E7BodyG (rs C c : ℝ) (u : ℝ → ℝ) (W : ℝ → ℂ) (F σ : ℝ → �
 
 /-- **Single-function reduction of `E7`, abstract form** (`FIVE-W` U9).  Given a continuous `E` with the identity on the window
 (`u e^{cL} = pref(W, F) · exp(tip + E)`) and the three bounds (constant `C₁`), `E7BodyG` holds with `C = 2 C₁` (any `C ≥ 2 C₁`),
-for `c > 1`.  Instances: `e7Body_of_log_ratio` (Virasoro) and `e7BodyOf_of_log_ratio` (`UpperE7Of`). -/
+for `c > 1`.  Instance: `e7BodyOf_of_log_ratio` (`UpperE7Of`). -/
 theorem e7BodyG_of_log_ratio {rs C C₁ c : ℝ} {u : ℝ → ℝ} {W : ℝ → ℂ} {F σ : ℝ → ℝ} {xs : ℝ} (hc : 1 < c)
     (hC₁ : 0 ≤ C₁) (hC : 2 * C₁ ≤ C) (E : ℝ → ℝ) (hE : Continuous E)
     (hid : ∀ x : ℝ, xiStar - rs ≤ x → x ≤ xs →

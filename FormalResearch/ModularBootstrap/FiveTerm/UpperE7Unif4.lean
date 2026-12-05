@@ -6,15 +6,15 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif2
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif3
 
 /-!
-# FIVE-U package E7, part 74: uniform-radius versions of the radius feeders of `e7_assembly` and `e7_hb3`
+# FIVE-U package E7, part 74: uniform-radius versions of the radius feeders of `e7_assemblyOf` and `e7_hb3Of`
 
-Each `_unif` lemma here takes its window radius from the absolute lemmas of `UpperE7Unif` (`tauHat_lip_unif`,
-`sigmaHat_window_unif`, ...) and quantifies it before `P`; only the thresholds `c_1` depend on `P`.  The proofs are the
+Each `_unif` lemma here takes its window radius from the absolute lemmas of `UpperE7Unif` (`tauHat_lip_unifOf`,
+`sigmaHat_window_unifOf`, ...) and quantifies it before `P`; only the thresholds `c_1` depend on `P`.  The proofs are the
 original ones with the absolute facts moved before `intro P`.
 
-* `tauHat_sub_ge_unif` (radius of `tauHat_sub_ge`);
-* `tauHat_deriv_upper_unif` (radius of `tauHat_deriv_upper`);
-* `sigmaHat_le_iff_unif` (radius of `sigmaHat_le_iff`).
+* `tauHat_sub_ge_unifOf` (radius of `tauHat_sub_geOf`);
+* `tauHat_deriv_upper_unifOf` (radius of `tauHat_deriv_upperOf`);
+* `sigmaHat_le_iff_unifOf` (radius of `sigmaHat_le_iffOf`).
 
 Class: proved.
 -/
@@ -76,7 +76,7 @@ theorem xiStar_sub_x_le_unifOf (D : OuterTipDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **Uniform derivative envelope of `XiDet`.**  The radius is absolute; `C`, `c_1` depend on `P`. -/
+/-- **Uniform derivative envelope of `XiDetOf`.**  The radius is absolute; `C`, `c_1` depend on `P`. -/
 theorem xiDet_deriv_envelope_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ P : UpperParams, ∃ C c1 : ℝ, 0 < C ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ (k : ℕ) (y : ℝ), y ∈ Icc (xiStar - ρ) (xiStar + 2) →
       chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) ∈ Icc (xiStar - ρ) (xiStar + 2) →
@@ -308,7 +308,7 @@ theorem xiDet_far_tail_left_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ �
         have : 0 ≤ (xiStar - x) * lam c := by positivity
         nlinarith
 
-/-- **Uniform lobe bound for `XiDet` differences.**  The radius is absolute; `A`, `c_1` depend on `P`, `ν`, `Ce`. -/
+/-- **Uniform lobe bound for `XiDetOf` differences.**  The radius is absolute; `A`, `c_1` depend on `P`, `ν`, `Ce`. -/
 theorem xiDet_diff_lobe_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce : ℝ),
     ∃ A c1 : ℝ, 0 ≤ A ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → HeightHypsOf D P Ce c →
       ∀ x : ℝ, xiStar - ρ ≤ x → x ≤ xiStar →
@@ -362,7 +362,7 @@ theorem xiDet_diff_lobe_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < 
         mul_le_mul_of_nonneg_left h6 hCl.le
     _ = _ := by ring
 
-/-- **Uniform below-window sum of `XiDet`.**  The radius is absolute (from `xiDet_site_le_unif`); `C`, `c_1` depend on `P`, `ν`, `Ce`. -/
+/-- **Uniform below-window sum of `XiDetOf`.**  The radius is absolute (from `xiDet_site_le_unifOf`); `C`, `c_1` depend on `P`, `ν`, `Ce`. -/
 theorem xiDet_sum_below_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce : ℝ),
     ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
       (∀ k : ℕ, 2 ≤ k → 0 < coshm1Of D P c k ∧ etaOf D P c k < 1 / 4 ∧ 0 ≤ epsPrimeOf D P c k ∧ epsPrimeOf D P c k ≤ 1 / 8) →
@@ -445,7 +445,7 @@ theorem xiDet_sum_below_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < 
   rw [Real.rpow_neg (by positivity)]
   exact this
 
-/-- **Uniform window sum of `XiDet`.**  The radius is absolute; `Km`, `νs`, `C`, `c_1` as in `xiDet_sum_window`. -/
+/-- **Uniform window sum of `XiDetOf`.**  The radius is absolute; `Km`, `νs`, `C`, `c_1` as in `xiDet_sum_windowOf`. -/
 theorem xiDet_sum_window_unifOf (D : UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10 ∧ ∃ Km : ℝ → ℝ, ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧
     ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI → ∀ Ce : ℝ, ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧
       ∀ c : ℝ, c1 ≤ c → HeightHypsOf D P Ce c → ∀ x : ℝ, xiStar - ρ ≤ x → x ≤ xsplitOf D.toOuterTipDatum P.toCutoffParams c →

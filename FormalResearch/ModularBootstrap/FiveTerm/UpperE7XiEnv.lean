@@ -8,10 +8,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiBound
 /-!
 # FIVE-U package E7, part 48: the envelope for `∂_y XiDet_k`
 
-`xiDet_deriv_envelope`: there are `ρ, C, c₁` such that for `c ≥ c₁`, `y` and the site `χ̃_k` in `[ξ_* - ρ, ξ_* + 2]`,
+`xiDet_deriv_envelopeOf`: there are `ρ, C, c₁` such that for `c ≥ c₁`, `y` and the site `χ̃_k` in `[ξ_* - ρ, ξ_* + 2]`,
 `y ≠ χ̃_k`, `0 < ε'_k ≤ 1/8`: `XiDet_k` is differentiable at `y` and
 `|∂_y XiDet_k(y)| ≤ C ε'_k²/((y - χ̃_k)² + ε'_k²)`.  For `|d| ≤ d₀` the leading terms `∓2ε'²/(d(d²+ε'²))` of the
-`δ`-side and the `log(1 + ε̃²/D̂²)`-side cancel (`env_core`); for `|d| ≥ d₀` the crude bound `xiDet_deriv_bound` is
+`δ`-side and the `log(1 + ε̃²/D̂²)`-side cancel (`env_core`); for `|d| ≥ d₀` the crude bound `xiDet_deriv_boundOf` is
 `O(ε'²)`.  Class: proved.
 -/
 

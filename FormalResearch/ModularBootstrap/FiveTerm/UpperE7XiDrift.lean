@@ -3,11 +3,11 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauLip2
 
 /-!
-# FIVE-U package E7, part 23: second-order expansion of the pair detuning `XiDet` (E7.8a)
+# FIVE-U package E7, part 23: second-order expansion of the pair detuning `XiDetOf` (E7.8a)
 
 For the pair `k` with site `y = χ̃_k`, `d = x - y`, `m = τ̂'(y)`, `T = ε̃²/(D̂² + ε̃²)` and `F = τ̂''`:
 
-`|XiDet_k(x) - (F(y)/m) d T| ≤ C_R ε'² e^{-π|d|} + C_1 (d² + ε'²) T`   (`xiDet_drift`),
+`|XiDet_k(x) - (F(y)/m) d T| ≤ C_R ε'² e^{-π|d|} + C_1 (d² + ε'²) T`   (`xiDet_driftOf`),
 
 the TeX's `δΞ_k(x) = T_k (τ̂''/τ̂')(χ'_k)(x - χ'_k) + O(T_k((x-χ'_k)² + λ³))` (with `ε'² ≲ λ³` giving the `λ³`; the
 exponentially small `C_R ε'² e^{-π|d|}` is the detuning remainder).  Abstract part `near_log_second`:

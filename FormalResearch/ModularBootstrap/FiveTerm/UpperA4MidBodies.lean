@@ -7,8 +7,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Sigma
 /-!
 # FIVE-U assembly A4, Mid cells: the bodies of `E4` and `ETauReg` as named predicates
 
-`E4Body rs C P c d` and `ETauBody rs C P c d` are the statements inside the `UniformEst` shell of `E4` and `ETauReg` (copied
-verbatim); `e4_eq`, `etau_eq` (`rfl`) check this.  They let the pointwise Mid theorems take the evaluated clauses as hypotheses.
+`E4BodyOf rs C P c d` and `ETauBodyOf rs C P c d` are the statements inside the `UniformEst` shell of `E4` and `ETauReg` (copied
+verbatim); they let the pointwise Mid theorems take the evaluated clauses as hypotheses.
 Class: proved (definitional).
 -/
 
@@ -26,7 +26,7 @@ open FormalResearch.ModularBootstrap.Upper.Membership
 open FormalResearch.ModularBootstrap.Crossing FormalResearch.ModularBootstrap.Mixtures
 
 /-- The body of `E4Of D` as a named predicate over `D : UpperDatum` (copied verbatim from the `UniformEst` shell of
-`UpperE4Of.E4Of`, so `E4Of D = UniformEst (E4BodyOf D)` holds by `rfl`).  The datum form of `E4Body`. -/
+`UpperE4Of.E4Of`, so `E4Of D = UniformEst (E4BodyOf D)` holds by `rfl`). -/
 def E4BodyOf (D : OuterStrip.UpperDatum) (rs C : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
   let P0 := P.toCutoffParams
   let δ := delta P0 c
@@ -55,7 +55,7 @@ def E4BodyOf (D : OuterStrip.UpperDatum) (rs C : ℝ) (P : UpperParams) (c d : �
          (v ≤ -1 → |Etilde| ≤ C * (c ^ (-(2 / 3) : ℝ) * Real.exp (-(|v| ^ (3 / 2 : ℝ) / C)) +
               c ^ (-(3 / 2) : ℝ)))))
 
-/-- The body of `ETauReg` over `D : OuterTipDatum`: `ETauBody` with the window split `xsplitOf D P0 c` (the datum form). -/
+/-- The body of `ETauReg` over `D : OuterTipDatum`: `ETauBodyOf` with the window split `xsplitOf D P0 c`. -/
 def ETauBodyOf (D : OuterStrip.OuterTipDatum) (rs C : ℝ) (P : UpperParams) (c _d : ℝ) : Prop :=
   let P0 := P.toCutoffParams
   let δ := delta P0 c

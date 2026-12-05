@@ -7,8 +7,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1TauD
 /-!
 # FIVE-U package E7, part 45: `τ̂'` is bounded above on the window
 
-`tauHat_deriv_upper`: `∃ ρ B c₁`, for `c ≥ c₁` and `t ∈ [ξ_* - ρ, ξ_* + 2]`: `τ̂` is differentiable at `t` with
-`1/4 ≤ τ̂'(t) ≤ B`.  From `tauHat_lip` (Lipschitz `τ̂'`, lower bound `1/4`) and the jet bound `|t₁| ≤ B` at `ξ_* + 1`
+`tauHat_deriv_upperOf`: `∃ ρ B c₁`, for `c ≥ c₁` and `t ∈ [ξ_* - ρ, ξ_* + 2]`: `τ̂` is differentiable at `t` with
+`1/4 ≤ τ̂'(t) ≤ B`.  From `tauHat_lipOf` (Lipschitz `τ̂'`, lower bound `1/4`) and the jet bound `|t₁| ≤ B` at `ξ_* + 1`
 (`tauHat_jet2`).  Class: proved.
 -/
 

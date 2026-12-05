@@ -5,9 +5,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Window
 /-!
 # FIVE-U package E7, part 14: the window log-ratio in potential form (E7.5, step 1)
 
-On the window the log-ratio `Ewin = log (numE7/denE7) - tipE7` of `e7_E_window` is rewritten *exactly* in terms of the
-continuum potential `Θ = thetaPot`: the exact outer function `‖F_δ(ζ_D)‖` and `Re ℰ_δ` cancel (`EeExt_modulus_all`,
-`thetaPot_unified`), leaving (`ewin_potential`)
+On the window the log-ratio `EwinOf = log (numE7Of/denE7Of) - tipE7` of `e7Of_E_window` is rewritten *exactly* in terms of the
+continuum potential `Θ = thetaPot`: the exact outer function `‖F_δ(ζ_D)‖` and `Re ℰ_δ` cancel (`EeExt_modulus_allOf`,
+`thetaPotOf_unified`), leaving (`ewin_potentialOf`)
 
 `E = -Θ - c 2π k m^{3/2} + 3π k m^{1/2} Ψ_δ(τ) + log T_red + log r - log A + (3/2) K_s - log B - 2 log κ - log S_red(-κσ̂) - tip`,
 

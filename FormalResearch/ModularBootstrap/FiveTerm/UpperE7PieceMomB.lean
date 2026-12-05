@@ -9,11 +9,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE2Tip
 /-!
 # FIVE-U package E7, part 84: `L(τ̂) = O(1/c)` (item (A), complete)
 
-`chiSh_cov_Ioc`: change of variables `y = χ^sh_a`: for `g` continuous on `(ξ_*, ∞)` and `b ≥ 1`,
+`chiSh_cov_IocOf`: change of variables `y = χ^sh_a`: for `g` continuous on `(ξ_*, ∞)` and `b ≥ 1`,
 `∫_{(χ^sh_1, χ^sh_b]} 2 M_c' g = 2 ∫_1^b g(χ^sh_a) da` (both sides integrable).
-`tauHat_deriv_xiStar`: `τ̂'(ξ_*) = 1 + O(1/c)`.
-`pieceL_tau`: `|L τ̂| ≤ C/c` for `|d| ≤ c^{-1/3}` (`L = pieceL`), together with the integrability of `2 M_c' τ̂`, `2 M_c'` on `(ξ_*, Y_c]`
-needed by `pieceL_taylor`.  Class: proved.
+`tauHat_deriv_xiStarOf`: `τ̂'(ξ_*) = 1 + O(1/c)`.
+`pieceL_tauOf`: `|L τ̂| ≤ C/c` for `|d| ≤ c^{-1/3}` (`L = pieceLOf`), together with the integrability of `2 M_c' τ̂`, `2 M_c'` on `(ξ_*, Y_c]`
+needed by `pieceL_taylorOf`.  Class: proved.
 -/
 
 @[expose] public section
@@ -130,7 +130,7 @@ theorem tauHat_deriv_xiStarOf (D : OuterTipDatum) (P : CutoffParams) : ∃ M c1 
   rw [this, abs_div, abs_of_pos hc0]
   exact div_le_div_of_nonneg_right hdM hc0.le
 
-/-- **`L(τ̂) = O(1/c)`** (with the integrability facts used by `pieceL_taylor`). -/
+/-- **`L(τ̂) = O(1/c)`** (with the integrability facts used by `pieceL_taylorOf`). -/
 theorem pieceL_tauOf (D : OuterTipDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) : ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ, |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
       IntegrableOn (fun y => 2 * deriv (McOf D.toOuterStripDatum P.toCutoffParams c) y) (Ioc xiStar (pieceYcOf D P.toCutoffParams c)) ∧

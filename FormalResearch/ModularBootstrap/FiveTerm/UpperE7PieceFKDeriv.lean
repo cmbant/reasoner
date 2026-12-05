@@ -6,8 +6,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7LangerJoint
 # FIVE-U package E7, part 87: differentiation of `x ↦ L(Ψ(x, ·))` for a jointly `C²` kernel (item (C), first half)
 
 `hasDerivAt_weighted_integral`: `d/dx ∫_S w(y) Φ(x, y) dy = ∫_S w(y) ∂_xΦ(x, y) dy` for a weight `w ∈ L¹(S)` and a kernel with locally bounded `∂_xΦ`.
-`pieceL_hasDerivAt`: for `Ψ` jointly `C²` on `(0, ∞)²`, `x ↦ pieceL P c d (Ψ x)` is differentiable on `kerWin` with derivative
-`pieceL P c d (∂_xΨ(x, ·))` (sum terms termwise, integral term by `hasDerivAt_weighted_integral`, the tip-derivative term by symmetry of mixed partials).
+`pieceL_hasDerivAtOf`: for `Ψ` jointly `C²` on `(0, ∞)²`, `x ↦ pieceLOf P c d (Ψ x)` is differentiable on `kerWin` with derivative
+`pieceLOf P c d (∂_xΨ(x, ·))` (sum terms termwise, integral term by `hasDerivAt_weighted_integral`, the tip-derivative term by symmetry of mixed partials).
 Class: proved.
 -/
 

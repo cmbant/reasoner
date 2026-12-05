@@ -17,7 +17,7 @@ The `δ`-independence of `F_δ` up to a factor `√‖1-z‖` is now proved from
 `‖m_δ(z)‖ √‖1-(1-δ)z‖ = √‖1-z‖` on the unit disc, so `phiG G δ z = √‖1-z‖ ‖F^*_G(z)‖` for every `G`.  This replaces the
 `Gout`-specific `fDelta_factor` (plan item `PrefLower`); the general statements need only continuity of `F_δ` on the closed
 half-disc minus the singular points (`D.hfDelta_cont`, `δ < 1/4`) and `G 0 = 1`.  The window lower bound is proved once for an
-arbitrary value `F` (`a4Pref_gen`), and `a4PrefLower` (Virasoro) and `a4PrefLowerOf D` (general) are its instances.  Class: proved.
+arbitrary value `F` (`a4Pref_gen`), and `a4PrefLowerOf D` is its instance.  Class: proved.
 -/
 
 @[expose] public section
@@ -184,7 +184,7 @@ lemma fnorm_ge_gen {G : ℂ → ℂ} (hG0 : ∀ e : ℝ, 0 < e → e < 1 / 4 →
     have h := hslit δ (1 / 8) hδ0 hδ1 (by norm_num) (by norm_num) (yOfX x) (yOfX_mem hxs)
     linarith only [h, this]
 
-/-- **`F_even^exact ≥ m0/2` on `[lo, hi]` over `D : UpperDatum`** (general-weight form of `fexact_ge`). -/
+/-- **`F_even^exact ≥ m0/2` on `[lo, hi]` over `D : UpperDatum`**. -/
 lemma fexact_geOf (D : UpperDatum) {lo hi : ℝ} (hlo : xiStar ≤ lo) {m0 : ℝ}
     (hm : ∀ x ∈ Icc lo hi, m0 ≤ ‖fDelta D.Gout (1 / 8) (zetaD (x : ℂ))‖) (P0 : CutoffParams) {c : ℝ}
     (hc : (16 * P0.Kδ) ^ 2 + 1 ≤ c) {x : ℝ} (hx : x ∈ Icc lo hi) :
@@ -246,8 +246,7 @@ lemma dk_bound {lo hi : ℝ} (hlo : xiStar ≤ lo) :
   exact (hb x hmem xiStar le_rfl).1
 
 /-- **The window lower bound for an arbitrary value `F` of `F_even^exact`**: if `F P0 c x ≥ m0/2` on `[lo, hi]` for
-`c ≥ c_1(P0)`, then `prefOf c x (F P0 c x) ≥ c_* c` there, uniformly in `P0`.  Both `a4PrefLower` and `a4PrefLowerOf`
-are instances. -/
+`c ≥ c_1(P0)`, then `prefOf c x (F P0 c x) ≥ c_* c` there, uniformly in `P0`.  `a4PrefLowerOf D` is an instance. -/
 theorem a4Pref_gen {F : CutoffParams → ℝ → ℝ → ℝ} {lo hi : ℝ} (hlo : xiStar ≤ lo) {m0 : ℝ} (hm0 : 0 < m0)
     (hF : ∀ P0 : CutoffParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x ∈ Icc lo hi, 1 / 2 * m0 ≤ F P0 c x) :
     ∃ cStar : ℝ, 0 < cStar ∧ ∀ P0 : CutoffParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
@@ -304,7 +303,7 @@ theorem a4Pref_gen {F : CutoffParams → ℝ → ℝ → ℝ} {lo hi : ℝ} (hlo
         (4 * π * Real.sqrt kappaComb) * kappaComb * (1 / 2 * m0) * Real.exp (-1) := by ring
     _ ≤ _ := by gcongr
 
-/-- The window lower bound `A4PrefLower` for the general datum: `PrefA4Of D ≥ c_* c` on compact windows. -/
+/-- The window lower bound `A4PrefLowerOf` for the general datum: `PrefA4Of D ≥ c_* c` on compact windows. -/
 def A4PrefLowerOf (D : UpperDatum) : Prop :=
   ∀ lo hi : ℝ, xiStar ≤ lo → ∃ cStar : ℝ, 0 < cStar ∧ ∀ P0 : CutoffParams, ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
     ∀ x : ℝ, lo ≤ x → x ≤ hi → cStar * c ≤ PrefA4Of D.toOuterTipDatum P0 c x

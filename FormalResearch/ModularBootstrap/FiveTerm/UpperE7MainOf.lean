@@ -13,7 +13,7 @@ Over a datum `D : UpperDatum`, `Esm2Of D = pieceFKOf + pieceFTauOf + pieceFTailO
 for every `D`: `pieceReg_FK_unconditionalOf` (Euler-Maclaurin for the smooth kernel), `pieceReg_tailOf` (window-product tail) and
 `tauTailRegOf` (site and pair tails of `pieceFTauOf`).  The remaining input is the chart comparison `TauCoreChartOf D`
 (`UpperE7TauCoreChart`: `pieceTauCoreOf - airyCoreEOf` is a `PieceRegOf`; the Airy half `pieceReg_airyCoreOf` is proved).  So
-`e7Of_of_tauCoreChartOf D : TauCoreChartOf D → E7Of D`, the datum form of `e7_of_tauCoreChart`; the tip-kernel chart (B4) proves
+`e7Of_of_tauCoreChartOf D : TauCoreChartOf D → E7Of D`: the tip-kernel chart (B4) proves
 `TauCoreChartOf D`.  Class: proved modulo `TauCoreChartOf D`.
 -/
 
@@ -24,7 +24,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
   FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`E7Of D` modulo `TauCoreRegOf D`** (the datum form of `e7_of_tauCore`). -/
+/-- **`E7Of D` modulo `TauCoreRegOf D`**. -/
 theorem e7Of_of_tauCoreOf (D : UpperDatum) (hC : TauCoreRegOf D) : E7Of D := by
   obtain ⟨r₁, hr₁, ν₁, hν₁, H₁⟩ := pieceReg_FK_unconditionalOf D
   obtain ⟨r₂, hr₂, ν₂, hν₂, H₂⟩ := pieceReg_tauOf D (tauTailRegOf D) hC
@@ -46,7 +46,7 @@ theorem e7Of_of_tauCoreOf (D : UpperDatum) (hC : TauCoreRegOf D) : E7Of D := by
 #guard_msgs (whitespace := lax) in
 #print axioms e7Of_of_tauCoreOf
 
-/-- **`E7Of D` modulo the chart comparison `TauCoreChartOf D`** (the datum form of `e7_of_tauCoreChart`).  This is the interface from the
+/-- **`E7Of D` modulo the chart comparison `TauCoreChartOf D`**.  This is the interface from the
 tip-kernel chart (B4): `TauCoreChartOf D` is its only open input. -/
 theorem e7Of_of_tauCoreChartOf (D : UpperDatum) (h : TauCoreChartOf D) : E7Of D :=
   e7Of_of_tauCoreOf D (tauCoreReg_of_chartOf D h)

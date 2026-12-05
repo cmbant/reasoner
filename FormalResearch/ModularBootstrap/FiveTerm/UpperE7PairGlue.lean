@@ -7,10 +7,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperPairGamma
 /-!
 # FIVE-U package E7, part 24: drift cancellation for the paired range, glue to `pair_drift_gamma` (E7.8b)
 
-With `driftTerm_j(x) = (τ̂''/τ̂')(χ̃_j)(x - χ̃_j) T_j` (the first-order part of `XiDet_j`, `xiDet_drift_win`),
+With `driftTerm_j(x) = (τ̂''/τ̂')(χ̃_j)(x - χ̃_j) T_j` (the first-order part of `XiDet_j`, `xiDet_drift_winOf`),
 `driftRem_j = XiDet_j - driftTerm_j`, and `s_j = σ̂(χ̃_j)`, `w_j = ε̂_j²`, `γ_j = (τ̂''/τ̂')(χ̃_j)(x - χ̃_j)/(σ̂(x) - s_j)`:
-`driftTerm_j = γ_j · w_j/((s_j - σ̂(x))² + w_j) · (σ̂(x) - s_j)`  (`driftTerm_eq`), which is the summand of
-`UpperPairGamma.pair_drift_gamma` with `θ = 0`.  `xiDet_pair_sum`: for the pairs `n ± m`, `1 ≤ m ≤ M ≤ n/2`, in cell `n`
+`driftTerm_j = γ_j · w_j/((s_j - σ̂(x))² + w_j) · (σ̂(x) - s_j)`  (`driftTerm_eqOf`), which is the summand of
+`UpperPairGamma.pair_drift_gamma` with `θ = 0`.  `xiDet_pair_sumOf`: for the pairs `n ± m`, `1 ≤ m ≤ M ≤ n/2`, in cell `n`
 (`s(n - 1/2) ≤ σ̂(x) ≤ s(n + 1/2)`): `|∑_m (Ξ_{n+m} + Ξ_{n-m})(x)| ≤ C λ s'(n) W_b + ∑_m (|driftRem_{n+m}| + |driftRem_{n-m}|)`.
 The analytic inputs (`ScaleHyp`/`WeightHyp` for the real-variable interpolation of `s_j, w_j`, and the `γ` bounds
 `|γ_n| ≤ C₀λ`, `|γ_{n±m} - γ_n| ≤ C₀ λ m/n`) are hypotheses.  Class: proved.
@@ -66,7 +66,7 @@ lemma driftTerm_eqOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (
   rw [hT]
   field_simp
 
-/-- The `pair_drift_gamma` summand at a site equals `driftTerm`. -/
+/-- The `pair_drift_gamma` summand at a site equals `driftTermOf`. -/
 lemma pair_summand_eqOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (j : ℕ) (x : ℝ) (s w γ : ℝ → ℝ) (a : ℝ)
     (haj : (j : ℝ) = a)
     (hs : s a = sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (j : ℝ))) (hw : w a = epsHatOf D P c j ^ 2)

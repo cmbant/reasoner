@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubRegOf
 # FIVE-U assembly A4, Mid cells: absolute regularity data used by the node comparison
 
 * `Rdel_upper`: `R_δ(x) ≤ K_R (x - ξ_*)` for `ξ_* < x ≤ ξ_* + 1`, `0 < δ ≤ 1/4` (`Rdel_facts`: `R ≤ 7 y²`, and `y² ≤ C_y (x - ξ_*)`);
-* `csub_lip`: `C_sub^up` is Lipschitz on `[ξ_* - r_0, ξ_* + r_0]` (`ecsubReg`, `lip_of_derivWithin_le`);
+* `csub_lipOf`: `C_sub^up` is Lipschitz on `[ξ_* - r_0, ξ_* + r_0]` (`ecsubReg`, `lip_of_derivWithin_le`);
 * `lip_of_deriv`: a `C^1` function with `|f'| ≤ M` on an interval is `M`-Lipschitz there.
 Class: proved.
 -/

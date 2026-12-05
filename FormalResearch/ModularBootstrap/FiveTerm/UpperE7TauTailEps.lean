@@ -6,9 +6,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Ray
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Xsplit
 
 /-!
-# FIVE-U package E7, part 95: the summed detunings of the far pairs `k > 2 N_split` (`TauTailReg`)
+# FIVE-U package E7, part 95: the summed detunings of the far pairs `k > 2 N_split` (`TauTailRegOf`)
 
-`pair_term_bound`: given the separation data of the tail (`θ (χ_k - ξ_*) ≤ χ_k ∓ x`, `r ≤ χ_k - ξ_*`, and the polynomial growth
+`pair_term_boundOf`: given the separation data of the tail (`θ (χ_k - ξ_*) ≤ χ_k ∓ x`, `r ≤ χ_k - ξ_*`, and the polynomial growth
 `(k/N)^b r ≤ χ_k - ξ_*`), for `c` large and `k ≥ 2N + 1`: `0 < ε'_k ≤ 1/8` and
 `ε'_k² (sinh^{-2}(π(χ_k - x)/2) + sinh^{-2}(π(χ_k + x)/2)) ≤ M / k²`.
 Proof: `ε'_k ≤ 1/(4 M_c'(χ_k)) ≤ C/(4c)` (`UpperE1.ray_bounds`), `sinh^{-2} z ≤ C' e^{-2z}` for `z ≥ z₀`, and

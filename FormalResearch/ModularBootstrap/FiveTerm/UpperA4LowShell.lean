@@ -12,11 +12,11 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Scale
 /-!
 # FIVE-U assembly A4: `E8cellLow` (the uniform assembly)
 
-`e8cellLow : UniformEstBuf E8cellLow` (`C` depends on the cutoff parameters `P_0` only, `C' = 0`).  Ingredients: the cell
+`e8cellLowOf : UniformEstBuf E8cellLow` (`C` depends on the cutoff parameters `P_0` only, `C' = 0`).  Ingredients: the cell
 floor `UpperA4Low.low_floor` (comb `≥ 1`, `Ai(-v)² ≥ c_A n^{1/3}(v-|a_n|)²` from `UpperA4AiryCell.airy_cell_lower`,
 `pref ≥ 1/(8 n^{2/3})`, `ε_n ≥ c_L η_n n^{-1/3}`), with (L2) `ε_n = (t'/χ̃')(η_n ξ_1) ≥ η_n t'(n)/Q`, `Q = 1 + 2C_E`
 (`epsU_eq`, `taper_deriv`, `chiSh_jet`), `t'(n) ≥ e^{-C_0}(n+1)^{-1/3}` (`t1_lower`, scale `t` of `bridge_global`),
-`η_n² = C_I² c^{-1/3} δ` (`eta_low`).
+`η_n² = C_I² c^{-1/3} δ` (`eta_lowOf`).
 
 Class: proved.
 -/

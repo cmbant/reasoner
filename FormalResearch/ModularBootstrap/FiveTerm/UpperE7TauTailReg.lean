@@ -5,10 +5,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceGeo
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceTau
 
 /-!
-# FIVE-U package E7, part 99: `TauTailReg`
+# FIVE-U package E7, part 99: `TauTailRegOf`
 
-`tauTailReg : TauTailReg`: `PieceReg` for the site and pair tails `pieceTauTail` (`UpperE7PieceTau`), on the uniform window of
-`window_geo_unif`.  `G = pieceTauTail` itself, `D` is the termwise derivative (`tauTail_core`), `B` the finite `Bad7` window set.
+`tauTailRegOf : TauTailRegOf`: `PieceRegOf` for the site and pair tails `pieceTauTailOf` (`UpperE7PieceTau`), on the uniform window of
+`window_geo_unifOf`.  `G = pieceTauTailOf` itself, `D` is the termwise derivative (`tauTail_coreOf`), `B` the finite `Bad7Of` window set.
 Unconditional: no decay input is needed (the integrability of `2 M_c' realLogT x` follows from the sign and the cell sums,
 `tail_integrable`).  Class: proved.
 -/

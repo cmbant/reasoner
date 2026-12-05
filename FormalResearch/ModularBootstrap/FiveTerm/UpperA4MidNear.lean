@@ -4,7 +4,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearW
 
 /-!
-# FIVE-U assembly A4: `E8cellMidNear` (the near-`N` Mid cells, sharp comb)
+# FIVE-U assembly A4: `E8cellMidNearOf` (the near-`N` Mid cells, sharp comb)
 
 Repair (B) of FIVEU_DESIGN §5 ("C13 (3), Mid cells near `N_split`").  For the cells `3N/4 < n ≤ N` the comparison weight is the
 SHARP (`C_buf`) weight `ws = ρ η♯²`, and the effective width is `ε'_k = √min(ε_{k,u}², ws_k)`: `ε'_k² = ws_k` for `N < 2k`, `k ≤ N`
@@ -24,7 +24,7 @@ open FormalResearch.ModularBootstrap.FiveTerm FormalResearch.ModularBootstrap.Fi
   FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm.UpperE8
   UpperA4MidAux UpperA4MidAll UpperA4MidNearW UpperA4MidPts UpperE6
 
-/-- The relative error of `E8cellMidNear`: `C (n^{-2} + λ n^{-1/3} + c⁻¹ log c + |v - |a_n|| n^{-2/3})`
+/-- The relative error of `E8cellMidNearOf`: `C (n^{-2} + λ n^{-1/3} + c⁻¹ log c + |v - |a_n|| n^{-2/3})`
 (`P_0`-constant; no buffer-jump term). -/
 noncomputable def cellRelErrNear (C : ℝ) (c : ℝ) (n : ℕ) (v : ℝ) : ℝ :=
   C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
@@ -42,7 +42,7 @@ lemma sinh_arcosh_gen {r : ℝ} (h : 0 < r) :
       Real.cosh_two_mul, Real.cosh_sq]; ring
   linarith only [h1, h2]
 
-/-- The datum form of `etaSharp_sinh`: the sharp height over `D` is `2 sinh²(π η♯^{(D)})`. -/
+/-- The sharp height over `D` is `2 sinh²(π η♯^{(D)})`. -/
 lemma etaSharpOf_sinh (D : OuterStrip.UpperDatum) {P : UpperParams} {c a : ℝ}
     (h : 0 < coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c a)) :
     coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c a) =
@@ -50,7 +50,7 @@ lemma etaSharpOf_sinh (D : OuterStrip.UpperDatum) {P : UpperParams} {c a : ℝ}
   unfold UpperE6.etaSharpOf
   exact sinh_arcosh_gen h
 
-/-- The datum form of `etaSharp_nonneg`. -/
+/-- Nonnegativity of the sharp height over `D`. -/
 lemma etaSharpOf_nonneg (D : OuterStrip.UpperDatum) {P : UpperParams} {c a : ℝ}
     (h : 0 ≤ coshm1II P c (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c a)) :
     0 ≤ UpperE6.etaSharpOf D.toOuterTipDatum P c a := by
@@ -78,7 +78,7 @@ lemma slot_near {A B0 B Ch Ea C Kn a b e J H q m : ℝ} (hA : 0 ≤ A) (hB0 : 0 
     mul_nonneg hB0 hb, mul_nonneg h5 (add_nonneg (add_nonneg ha hb) hH), mul_nonneg hB0 ha, mul_nonneg hB0 he,
     mul_nonneg hB0 hH, mul_nonneg hEa ha, mul_nonneg hEa hb, mul_nonneg hEa he, mul_nonneg hA hH]
 
-/-- The datum form of `E8cellMidNear` (near-`N` cells with the sharp height `coshm1II(χ̃_n^{(D)})`, over `D`). -/
+/-- The near-`N` Mid cell statement (near-`N` cells with the sharp height `coshm1II(χ̃_n^{(D)})`, over `D`). -/
 def E8cellMidNearOf (D : OuterStrip.UpperDatum) (_rs C _C' : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
   ∀ n : ℕ, 3 * Nsplit P.toCutoffParams c < 4 * n → n ≤ Nsplit P.toCutoffParams c → ∀ v : ℝ, AiryCell n v →
     |airyZero 1| + d ≤ v →
@@ -87,7 +87,7 @@ def E8cellMidNearOf (D : OuterStrip.UpperDatum) (_rs C _C' : ℝ) (P : UpperPara
       (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re
 
 
-/-- The sequence-level cell floor with an effective width `ew` over `D`: `mid_pt_all_gen` on the datum sites
+/-- The sequence-level cell floor with an effective width `ew` over `D`: `mid_pt_all_genU` on the datum sites
 `uSiteOf D`, widths `epsUOf D` (`mid_pt_all_genU`). -/
 theorem mid_pt_all_ewOf (D : OuterStrip.UpperDatum) {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (ha0 : 0 ≤ a0) (hC1 : 0 ≤ C1)
     (hCs : 0 ≤ Cs) (hCT : 0 ≤ CT) (hCa : 0 ≤ Ca) (hK : 0 ≤ K) :
@@ -145,7 +145,7 @@ theorem mid_pt_all_ewOf (D : OuterStrip.UpperDatum) {C0 C1 Cs CT Ca K a0 : ℝ} 
       (n := m) h3 h4 hA)
 
 set_option maxHeartbeats 4000000 in
-/-- **`E8cellMidNearOf D`** (class: proved): the datum form of `e8cellMidNear`, the pointwise cell floor on the near-`N`
+/-- **`E8cellMidNearOf D`** (class: proved): the pointwise cell floor on the near-`N`
 cells with the sharp height over `D : UpperDatum`. -/
 theorem e8cellMidNearOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellMidNearOf D) := by
   obtain ⟨r1, hr1, hE1⟩ := UpperE1.e1Of D

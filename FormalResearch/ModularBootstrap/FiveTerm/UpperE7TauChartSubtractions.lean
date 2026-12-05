@@ -28,7 +28,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 /-- The two smooth kernel terms subtracted from the continuum defect of
-`ctu:tip-kernel` (1), with the coefficients in `tauChartCont`. -/
+`ctu:tip-kernel` (1), with the coefficients in `tauChartContOf`. -/
 noncomputable def tauChartSubtractionsOf (D : OuterTipDatum) (P : UpperParams) (c x : ℝ) : ℝ :=
   3 / 2 * chartKerOf D P.toCutoffParams c x xiStar +
     |airyZero 1| * lam c / kappaComb * deriv (chartKerOf D P.toCutoffParams c x) xiStar

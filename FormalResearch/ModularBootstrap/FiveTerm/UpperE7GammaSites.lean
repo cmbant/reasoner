@@ -8,9 +8,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6Scale
 /-!
 # FIVE-U package E7, part 27: the site increments `|χ̃(n ± m) - χ̃(n)| ≤ K m/n` and `γ` on the sites (E7.8b (b))
 
-`chiTilde_deriv_bound`: `a χ̃'(a) ≤ C_d` for `1 ≤ a ≤ 2N_split` (`tilde_derivs`: `χ̃' = S'/τ̂'(χ̃)`, `τ̂' ≥ 1/2`;
-`S_sizes`: `a S' ≤ C ε`, `ε = λ a^{2/3} ≤ 2/5`).  `chiTilde_incr`: `|χ̃(n ± m) - χ̃(n)| ≤ 2 C_d m/n` for `2m ≤ n`, `n + m ≤ 2N`.
-`gamma_sites`: with `γ(a) = Γ_x(χ̃(a))`: `|γ(n)| ≤ Mλ`, `|γ(n ± m) - γ(n)| ≤ M' λ m/n`.  Class: proved.
+`chiTilde_deriv_boundOf`: `a χ̃'(a) ≤ C_d` for `1 ≤ a ≤ 2N_split` (`tilde_derivs`: `χ̃' = S'/τ̂'(χ̃)`, `τ̂' ≥ 1/2`;
+`S_sizes`: `a S' ≤ C ε`, `ε = λ a^{2/3} ≤ 2/5`).  `chiTilde_incrOf`: `|χ̃(n ± m) - χ̃(n)| ≤ 2 C_d m/n` for `2m ≤ n`, `n + m ≤ 2N`.
+`gamma_sitesOf`: with `γ(a) = Γ_x(χ̃(a))`: `|γ(n)| ≤ Mλ`, `|γ(n ± m) - γ(n)| ≤ M' λ m/n`.  Class: proved.
 -/
 
 @[expose] public section

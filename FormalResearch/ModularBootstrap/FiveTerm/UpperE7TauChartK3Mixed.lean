@@ -6,21 +6,21 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauChartK3MixedAlg
 /-!
 # FIVE-U package E7, part 104 (K3 mixed, headline): the mixed `x`-`y` derivatives of the chart kernel
 
-Items (5) and (6) of the K3 chart-kernel bounds: with `ρ`, `c₀` as in `k3_chartKer_bounds`,
+Items (5) and (6) of the K3 chart-kernel bounds: with `ρ`, `c₀` as in `k3_chartKer_boundsOf`,
 
-* `|∂_y (∂_x chartKer P c x' y') at (x, y)| ≤ Cg / c`,
-* `|∂_y² (∂_x chartKer P c x' y') at (x, y)| ≤ Cg / c`,
+* `|∂_y (∂_x chartKerOf P c x' y') at (x, y)| ≤ Cg / c`,
+* `|∂_y² (∂_x chartKerOf P c x' y') at (x, y)| ≤ Cg / c`,
 
-and the combined headline `k3_chartKer_bounds_full`, which gives all six items (items 1–4 from `k3_chartKer_bounds`).
+and the combined headline `k3_chartKer_bounds_fullOf`, which gives all six items (items 1–4 from `k3_chartKer_boundsOf`).
 
-Route. Fix the `y`-centre `s` and the variable `x`. Then `∂_x chartKer(·, s)` at `x` is
+Route. Fix the `y`-centre `s` and the variable `x`. Then `∂_x chartKerOf(·, s)` at `x` is
 `ε (α b - β a) / (a (a + ε b))` with `a = dslope τ s x`, `b = dslope G s x`, `α = hadInt(t·1) τ'' s x`,
 `β = hadInt(t·1) G'' s x` (`k3_dslope_hasDerivAt_q`, `ε = c⁻¹`). Its `s`-derivatives come from the centre-slot
 derivatives of the Hadamard integrals (`k3_hasDerivAt_c`), which need the fourth derivatives of `τ = langerTau` and
-`G = Ψ_δ ∘ τ` on a tip window (`k3m_tip_window`, reproving `k3_tip_window` with the fourth-order bounds). The
+`G = Ψ_δ ∘ τ` on a tip window (`k3m_tip_windowOf`, reproving `k3_tip_windowOf` with the fourth-order bounds). The
 abstract quotient bounds are `k3m_mixed_bounds` (file `UpperE7TauChartK3MixedAlg`).
 
-Class: proved (no inputs beyond `tau_psi_jet_near_tip`, `exists_psiDelta_window` and the Hadamard lemmas).
+Class: proved (no inputs beyond `tau_psi_jet_near_tipOf`, `exists_psiDelta_windowOf` and the Hadamard lemmas).
 -/
 
 @[expose] public section
@@ -157,7 +157,7 @@ lemma k3m_lower {m : ℝ} (hm : 0 < m) (hF : ContDiffOn ℝ 4 langerTau (Ioo (xi
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- Tip window with the fourth-order bounds (copy of `k3_tip_window`, extended to `k = 4`). -/
+/-- Tip window with the fourth-order bounds (extended to `k = 4`). -/
 theorem k3m_tip_windowOf (D : OuterTipDatum) :
     ∃ m : ℝ, 0 < m ∧ ∃ Mt Mh : ℝ, 0 ≤ Mt ∧ 0 ≤ Mh ∧
       ContDiffOn ℝ 4 langerTau (Ioo (xiStar - m) (xiStar + m)) ∧
@@ -246,7 +246,7 @@ theorem k3m_tip_windowOf (D : OuterTipDatum) :
       h4.trans (le_max_left _ _)⟩
 
 /-- **Mixed chart-kernel bounds at one point.** For `c > 0` with `c⁻¹ (Mt + Mh + 1) ≤ 1/4`, the mixed derivatives
-`∂_y (∂_x chartKer)` and `∂_y² (∂_x chartKer)` at `(x, y)` in `[ξ* - m/10, ξ* + m/10]` are bounded by
+`∂_y (∂_x chartKerOf)` and `∂_y² (∂_x chartKerOf)` at `(x, y)` in `[ξ* - m/10, ξ* + m/10]` are bounded by
 `1024 c⁻¹ K⁴` and `98304 c⁻¹ K⁶` with `K = Mt + Mh + 1`. -/
 theorem k3m_mixed_ptOf (D : OuterTipDatum) (Q : CutoffParams) {m Mt Mh : ℝ} (hm : 0 < m) (hMt : 0 ≤ Mt) (hMh : 0 ≤ Mh)
     (hV4 : ContDiffOn ℝ 4 langerTau (Ioo (xiStar - m) (xiStar + m)))
@@ -279,7 +279,7 @@ theorem k3m_mixed_ptOf (D : OuterTipDatum) (Q : CutoffParams) {m Mt Mh : ℝ} (h
   have hc0 : c ≠ 0 := hc.ne'
   have hyU : y ∈ Ioo (xiStar - m / 5) (xiStar + m / 5) :=
     ⟨by linarith [hy.1], by linarith [hy.2]⟩
-  -- the `x`-derivative of `chartKer · s` at `x`, for `s` in the centre set
+  -- the `x`-derivative of `chartKerOf · s` at `x`, for `s` in the centre set
   have hstep : ∀ s ∈ Ioo (xiStar - m / 5) (xiStar + m / 5),
       HasDerivAt (fun x' => chartKerOf D Q c x' s)
         (c⁻¹ * (hadInt (fun t => t * 1) (deriv (deriv langerTau)) s x * dslope G s x -
@@ -368,8 +368,8 @@ theorem k3m_mixed_ptOf (D : OuterTipDatum) (Q : CutoffParams) {m Mt Mh : ℝ} (h
 
 /-- **K3 mixed chart-kernel bounds (full headline).** There are `ρ > 0`, `c₀ ≥ 1` and `Cg ≥ 0` such that for every
 `UpperParams` `P`, `c ≥ c₀` with `0 < delta P c < 1/4` and `x, y ∈ [ξ* - ρ, ξ* + ρ]`, all six bounds hold with
-right-hand side `Cg / c`: the value `|chartKer P c x y|`, the first and second `y`-derivatives, the `x`-derivative
-`∂_x chartKer P c · y` at `x`, and the two mixed derivatives `∂_y ∂_x` and `∂_y² ∂_x` at `(x, y)`. -/
+right-hand side `Cg / c`: the value `|chartKerOf P c x y|`, the first and second `y`-derivatives, the `x`-derivative
+`∂_x chartKerOf P c · y` at `x`, and the two mixed derivatives `∂_y ∂_x` and `∂_y² ∂_x` at `(x, y)`. -/
 theorem k3_chartKer_bounds_fullOf (D : OuterTipDatum) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∃ Cg : ℝ, 0 ≤ Cg ∧
       ∀ P : UpperParams, ∀ c : ℝ, c₀ ≤ c → 0 < delta P.toCutoffParams c → delta P.toCutoffParams c < 1 / 4 →

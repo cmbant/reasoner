@@ -14,7 +14,7 @@ public import FormalResearch.Special.LangerHadamard
 * `k3_dslope_comm`: `dslope F a b = dslope F b a`, so the centre slot of `dslope F · q` is the second slot of `dslope F q ·`;
 * `k3_dslope_q_deriv1_bound`, `k3_dslope_q_deriv2_bound`: `|∂_q dslope F c q| ≤ M₂`, `|∂_q² dslope F c q| ≤ M₃`
   (`M_k` bounds `|F^{(k)}|` on the ball);
-* `k3_dslope_c_deriv1_bound`: `|∂_c dslope F c q| ≤ M₂`.
+* The `c`-derivative bound `|∂_c dslope F c q| ≤ M₂`.
 
 The balls are the reason for the hypotheses: a derivative at `q` of the Hadamard integral with centre `c` needs
 `F ∈ C^k` on `ball c ρ ∋ q`.  The chart application chooses a ball containing the working interval with margin.

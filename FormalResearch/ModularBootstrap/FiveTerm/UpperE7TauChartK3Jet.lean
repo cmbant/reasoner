@@ -13,8 +13,8 @@ Faà di Bruno estimate `norm_iteratedFDerivWithin_comp_le`: the derivatives of `
 on `(-τ0/16, τ0/16)` are bounded by `cauchyConst C τ0 n` (from `psiDelta_smooth`, since
 `τ0/16 ≤ τ0/2^n` for `n ≤ 4`), uniformly in `δ ∈ (0, 1/4)`.
 
-Headline: `tau_psi_jet_near_tip`. Its window `τ0` and Cauchy constant `C` come from `psiDelta_smooth`
-(whose first component is `exists_psiDelta_window`).
+Headline: `tau_psi_jet_near_tipOf`. Its window `τ0` and Cauchy constant `C` come from `psiDelta_smooth`
+(whose first component is `exists_psiDelta_windowOf`).
 Class: proved (no inputs beyond `psiDelta_smooth` and the Mathlib composition estimate).
 -/
 

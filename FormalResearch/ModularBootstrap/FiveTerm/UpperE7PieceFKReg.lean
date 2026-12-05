@@ -4,10 +4,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceFKDeriv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceGeo
 
 /-!
-# FIVE-U package E7, part 88: `pieceReg_FK` (item (C), assembly)
+# FIVE-U package E7, part 88: `pieceReg_FKOf` (item (C), assembly)
 
 `kernel_y_bounds`: a function `Θ` of class `C²` on `(0, ∞)²` has `y`-slices `Θ(x, ·)` that are `C²` on `kerWin` with `|∂_y Θ|, |∂_y² Θ| ≤ Cg` on
-`[ξ_*, ξ_* + 1]`, uniformly in `x` in a compact interval inside `(0, ∞)`.  Then `pieceReg_FK` (under `PieceL2Bound`).  Class: proved under `PieceL2Bound`.
+`[ξ_*, ξ_* + 1]`, uniformly in `x` in a compact interval inside `(0, ∞)`.  Then `pieceReg_FKOf` (under `PieceL2BoundOf`).  Class: proved under `PieceL2BoundOf`.
 -/
 
 @[expose] public section
@@ -65,14 +65,14 @@ lemma kernel_y_bounds {Θ : ℝ × ℝ → ℝ} (hΘ : ContDiffOn ℝ 2 Θ (Ioi 
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- `PieceL2Bound` for all admissible `P` (the uniform form used by `pieceReg_FK`). -/
+/-- `PieceL2BoundOf` for all admissible `P` (the uniform form used by `pieceReg_FKOf`). -/
 def PieceL2BoundAllOf (D : OuterTipDatum) : Prop := ∀ P : UpperParams, P.ν0 ≤ kTip / 10 → PieceL2BoundOf D P
 
 /-! ### Over a datum (`FIVE-W` U9) -/
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`PieceReg` for `F_K`, absolute radius**, under the second-order Euler-Maclaurin input `PieceL2BoundAll`. -/
+/-- **`PieceRegOf` for `F_K`, absolute radius**, under the second-order Euler-Maclaurin input `PieceL2BoundAllOf`. -/
 theorem pieceReg_FKOf (D : UpperDatum) (hL2 : PieceL2BoundAllOf D.toOuterTipDatum) : ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧
     ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs → ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (pieceFKOf D.toOuterTipDatum P) := by
   obtain ⟨rg, hrg, hrgξ, hU⟩ := window_geo_unifOf D.toOuterTipDatum

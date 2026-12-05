@@ -7,10 +7,10 @@ public import FormalResearch.Special.AiryCftWeights
 /-!
 # FIVE-U package E7, part 48: the integral clause from its envelopes (E7.9d)
 
-* `wtip_env_real`: `E8` (i) read on the real axis in the `σ̂`-variable:
+* `wtip_env_realOf`: `E8` (i) read on the real axis in the `σ̂`-variable:
   `‖W(-κ s)‖ ≤ Cg (1 + |s|)^{-3/2}` with `Cg = C min(1, κ)^{-3/2}` (`airyEnv ≤ 1` on `ℝ`).
-* `integral_clause_split`: if `|Ξ(x) - Ξ(ξ_*)| ≤ A (1 + |σ̂|)^{1/2} + B (1 + |σ̂|) + N(x)` on the window, with `N ≥ 0` the near-site
-  term, then the integral of `E7Body` is at most
+* The integral-clause split: if `|Ξ(x) - Ξ(ξ_*)| ≤ A (1 + |σ̂|)^{1/2} + B (1 + |σ̂|) + N(x)` on the window, with `N ≥ 0` the near-site
+  term, then the integral of `E7BodyOf` is at most
   `Cg A (1 + σm) log (1 + σm + σ̂ X) + 2 Cg B √(1 + σm) √(1 + σm + σ̂ X) + ∫ ‖W‖ N σ̂'`.
 Class: proved (abstract assembly; the inputs `A`, `B`, `N` are the content of the remaining pointwise estimates).
 -/

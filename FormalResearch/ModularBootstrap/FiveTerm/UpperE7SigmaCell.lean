@@ -10,7 +10,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Cut
 # FIVE-U package E7, part 31: `σ̂` on an x-cell of a site is `O(n^{2/3})`
 
 For a site `n` (`2 ≤ n`, the cell `[χ̃_{n-1/2}, χ̃_{n+1/2}]`, with the cell inside the tapered range `n + 1/2 ≤ 2 N_split`),
-`σ̂(x) ≤ C n^{2/3}` for every `x` in the cell.  Route: `σ̂` is increasing on the window (`sigmaHat_le_iff`), so it suffices
+`σ̂(x) ≤ C n^{2/3}` for every `x` in the cell.  Route: `σ̂` is increasing on the window (`sigmaHat_le_iffOf`), so it suffices
 to bound `σ̂(χ̃_a)` at the right endpoint `a = n + 1/2`.  There `τ̂(χ̃_a) = S(a)` (`tilde_derivs`), and `S(a)/λ = (1 - θ) σ̂(χ^sh_a)
 + θ s_Ai(a)` with `θ ∈ [0,1]`; both terms are `≤ a^{2/3} + C` (`sigmaHat_site_error`, `airySite_close`, `airySitePhi_le_rpow`).
 Class: proved.

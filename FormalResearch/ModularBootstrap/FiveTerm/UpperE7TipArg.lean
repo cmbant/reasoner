@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE6SmallK
 /-!
 # FIVE-U package E7, part 41: the Airy argument at the tip, and finite fibres of `σ̂`
 
-* `airyArg_xiStar_le`: `|κ σ̂(ξ_*)| ≤ 1` for large `c` (`τ̂(ξ_*) = O(1/c)` by the tip chart, `c λ → ∞`).  So `-κ σ̂(ξ_*)` is
+* `airyArg_xiStar_leOf`: `|κ σ̂(ξ_*)| ≤ 1` for large `c` (`τ̂(ξ_*) = O(1/c)` by the tip chart, `c λ → ∞`).  So `-κ σ̂(ξ_*)` is
   not an Airy zero and not `a_1 - d`: the exact splitting of `E7.5` applies at `x = ξ_*`.
 * `finite_fiber_of_strictMonoOn`, `sum_Icc_two_eq_range`: bookkeeping for the exceptional set and the pair sum.
 

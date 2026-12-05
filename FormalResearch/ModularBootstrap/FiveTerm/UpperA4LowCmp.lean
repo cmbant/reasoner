@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell1
 /-!
 # FIVE-U assembly A4, cells `2 ≤ n ≤ n_0`: the pointwise comparison
 
-As `UpperA4Cell1` (`cell1_arith`, `cell1_pt`) with the floor of `E8cellLow`, `Re W ≥ C⁻¹ n_0⁻¹ C_I² c^{-1/3} δ`, in place of
+As `UpperA4Cell1` (`cell1_arith`, `cell1_ptOf`) with the floor of `E8cellLow`, `Re W ≥ C⁻¹ n_0⁻¹ C_I² c^{-1/3} δ`, in place of
 the slope bound of `E8cellFirst`.  With `δ = K_δ c^{-1} log c`, `U ≥ ½ cS c · floor = (cS K_δ C_I²/(2 C n_0)) c^{-1/3} log c`
 and the negative side is `≤ N_0 c^{-1/3} log c`, `N_0 = K(1+V)(C_τ K_δ + 1)`, `V = (|a_{n_0}| + |a_{n_0+1}|)/2`
 (the constant `K` of `neg_bdd_pt` has no `V`-dependence).  The comparison holds as soon as
@@ -93,7 +93,7 @@ theorem low_arith {cS C n0 CI K V Cτ Kδ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn
 
 /-- **Low cells, the comparison core** (real values at `x`): the `E7` window bound `hE7` (valid for `W ≥ 0`), `Pref ≥ c_* c'`,
 the floor `hW`, the negative-side bound `hH` and `τ_reg ≤ C_τ c'^{1/3} δ`, and `C_I ≥ C_I^{low}`, give `ĥ(x) ≤ u(x)`.
-The Virasoro and datum statements instantiate it (`low_pt`, `low_ptOf`). -/
+The datum statement `low_ptOf` instantiates it. -/
 theorem low_core_real {cS C n0 CI K V Cτ Kδ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0) (hCI : 1 ≤ CI)
     (hK : 0 ≤ K) (hV : 0 ≤ V) (hCτ : 0 ≤ Cτ) (hKδ : 0 < Kδ)
     {c W Pr u hh ex τ : ℝ} (hc : 3 ≤ c) (hE7 : 0 ≤ W → 1 / 2 * Pr * W ≤ u * ex) (hex : 0 < ex)
@@ -117,7 +117,7 @@ theorem low_core_real {cS C n0 CI K V Cτ Kδ : ℝ} (hcS : 0 < cS) (hC : 0 < C)
 
 open UpperA4Pref in
 open UpperA4Pref in
-/-- **Low cells over `D : UpperDatum`** (`low_pt` with the `Of` objects; instance of `low_core_real` at `e7_window_lowerOf`). -/
+/-- **Low cells over `D : UpperDatum`** (instance of `low_core_real` at `e7_window_lowerOf`). -/
 theorem low_ptOf (D : OuterStrip.UpperDatum) {cS C n0 K V Cτ : ℝ} (hcS : 0 < cS) (hC : 0 < C) (hn0 : 0 < n0)
     (hK : 0 ≤ K) (hV : 0 ≤ V) (hCτ : 0 ≤ Cτ) {P : UpperParams} {c d x Esm Xi τ : ℝ} (hc : 3 ≤ c)
     (hid : OuterStrip.uProfOf D P c d x * Real.exp (c * Lfun x) =

@@ -6,8 +6,8 @@ public import FormalResearch.ModularBootstrap.Upper.Ramped.RampedDesignPhase
 /-!
 # FIVE-U package E7, part 28: the spacing of the sites in the `x` chart (E7.7h)
 
-`chiTilde_deriv_two_sided`: `λ a^{2/3} ≤ L (a χ̃'(a))` and `a χ̃'(a) ≤ U λ a^{2/3}` for `1 ≤ a ≤ 2N_split`
-(`tilde_derivs`, `S_sizes`).  `chiTilde_gap`: `λ (b - a) ≤ L b^{1/3} (χ̃(b) - χ̃(a))` for `1 ≤ a ≤ b ≤ 2N`.
+`chiTilde_deriv_two_sidedOf`: `λ a^{2/3} ≤ L (a χ̃'(a))` and `a χ̃'(a) ≤ U λ a^{2/3}` for `1 ≤ a ≤ 2N_split`
+(`tilde_derivs`, `S_sizes`).  `chiTilde_gapOf`: `λ (b - a) ≤ L b^{1/3} (χ̃(b) - χ̃(a))` for `1 ≤ a ≤ b ≤ 2N`.
 `tail_rpow`: `∑_{m < k ≤ N} k^{-4/3} ≤ 3 m^{-1/3}`.  Class: proved.
 -/
 

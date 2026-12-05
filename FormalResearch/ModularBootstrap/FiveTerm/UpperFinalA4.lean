@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCoreOf
 
 `A4Concl` fixes `P.n_0 = n_0^*` where `n_0^*` is chosen after `P_0` but only above the `n0min` of its own range, so
 the ranges of the other packages (A1, A3, A5) cannot be merged with it at one `P`.  `A4ConclN` is `A4Concl` with a
-universally quantified lower bound `nmin` for `n_0^*` (`MidCore` already accepts one; larger `n_0^*` is harmless).
+universally quantified lower bound `nmin` for `n_0^*` (`MidCoreOf` already accepts one; larger `n_0^*` is harmless).
 The datum statement is `a4NOf D : A4ConclNOf D` for every `D : UpperDatum` (the merge `a4CoreNOf_of_parts` of the cell-1,
 low and Mid parts, then `a4_regionI_of_coreNOf`); the Virasoro `a4N : E7 → A4ConclN` is its transfer at
 `virasoroUpperDatum`, and the Virasoro `UpperE7.a4 : A4Concl` (`UpperA4.a4Concl_of_vir` of `a4_regionIOf`) is at the end.
@@ -38,7 +38,7 @@ def A4ConclN : Prop :=
 
 /-! ### Datum form with the lower bound `nmin` (over every `D : UpperDatum`) -/
 
-/-- The datum form of `A4CoreN`: the pointwise `x`-statement with the lower bound `nmin` for `n_0^*`, over `D`. -/
+/-- The pointwise `x`-statement with the lower bound `nmin` for `n_0^*`, over `D`. -/
 def A4CoreNOf (D : OuterStrip.UpperDatum) : Prop :=
   ∃ R : ParamRange, 0 < R.ν0max ∧ ∀ P0 : CutoffParams, R.ok0 P0 → ∀ nmin : ℕ,
     ∃ (n0s : ℕ) (Cb CIlow C1x : ℝ), 1 ≤ Cb ∧ 0 ≤ C1x ∧ nmin ≤ n0s ∧ R.n0min ≤ n0s ∧
@@ -60,7 +60,7 @@ def A4ConclNOf (D : OuterStrip.UpperDatum) : Prop :=
               t ≤ c / 3 * UpperE1.xsplitOf D.toOuterTipDatum P0 c ^ 2 →
                 0 ≤ upperTest (OuterStrip.srcOf D) (OuterStrip.h0Of D P c d) c t
 
-/-- **The merge over `D` with `nmin`** (datum form of `a4_core_of_partsN`). Only `MidCoreOf D` takes `nmin`. -/
+/-- **The merge over `D` with `nmin`** (`a4CoreNOf_of_parts`). Only `MidCoreOf D` takes `nmin`. -/
 theorem a4CoreNOf_of_parts (D : OuterStrip.UpperDatum) (h1 : UpperA4Cell1Shell.Cell1CoreOf D)
     (hl : UpperA4LowCore.LowCoreOf D) (hm : UpperA4Core.MidCoreOf D) : A4CoreNOf D := by
   obtain ⟨R1, hR1, H1⟩ := h1
@@ -99,7 +99,7 @@ theorem a4CoreNOf_of_parts (D : OuterStrip.UpperDatum) (h1 : UpperA4Cell1Shell.C
     · push Not at hb
       exact K3 c hc3 d hd x hx1' hx2 hb.le
 
-/-- **The `t`-window with `nmin` over `D`** (datum form of `a4_regionI_of_coreN`, `A4CoreNOf D ⟹ A4ConclNOf D`). -/
+/-- **The `t`-window with `nmin` over `D`** (`a4_regionI_of_coreNOf`, `A4CoreNOf D ⟹ A4ConclNOf D`). -/
 theorem a4_regionI_of_coreNOf (D : OuterStrip.UpperDatum) (h : A4CoreNOf D) : A4ConclNOf D := by
   obtain ⟨R, hR, H⟩ := h
   refine ⟨⟨min R.ν0max (kTip / 10), R.Kmin, R.CIlin, R.n0min⟩,

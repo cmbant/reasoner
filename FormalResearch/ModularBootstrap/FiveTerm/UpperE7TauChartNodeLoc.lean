@@ -6,10 +6,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1TaperBound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1XSize
 
 /-!
-# FIVE-U package E7, part 103 (K4): the uniform node location `NodeLocAll`
+# FIVE-U package E7, part 103 (K4): the uniform node location `NodeLocAllOf`
 
-This discharges the one input of `UpperE7TauChartK4Reg`: `NodeLocAll`, hence
-`tauChartKernel_reg : TauChartKernel`.
+This discharges the one input of `UpperE7TauChartK4Reg`: `NodeLocAllOf`, hence
+`tauChartKernel_regOf : TauChartKernelOf`.
 
 Route.  Fix a window `w > 0` and choose `ν > 0` (uniform in `P`) with `ν ≤ k_tip/12` and
 `(5/2)(3ν/k_tip)^{2/3} ≤ w/2`.  For `P` with `ν_0 ≤ ν` and `c` large (threshold `c_1` depending on `P`):
@@ -99,7 +99,7 @@ theorem nl_chiSh_unifOf (D : OuterTipDatum) (P : CutoffParams) {ν w : ℝ} (hν
     mul_le_mul_of_nonneg_left he (by norm_num)
   exact ⟨hs.1, by linarith [hs.2.2.1]⟩
 
-/-- **Uniform node location** for every window `w > 0` (the statement of `NodeLoc w`). -/
+/-- **Uniform node location** for every window `w > 0` (the statement of `NodeLocOf w`). -/
 theorem nl_nodeLocOf (D : OuterTipDatum) (w : ℝ) (hw : 0 < w) : NodeLocOf D w := by
   obtain ⟨ν, hν0, hνk, hνg⟩ := nl_exists_nu hw
   have hk := kTip_pos
@@ -189,7 +189,7 @@ theorem nl_nodeLocOf (D : OuterTipDatum) (w : ℝ) (hw : 0 < w) : NodeLocOf D w 
       rw [abs_le]
       constructor <;> linarith
 
-/-- **The uniform node location input**, `NodeLocAll`. -/
+/-- **The uniform node location input**, `NodeLocAllOf`. -/
 theorem nodeLocAllOf (D : OuterTipDatum) : NodeLocAllOf D := fun w hw => nl_nodeLocOf D w hw
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.nl_chiSh_unifOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -208,7 +208,7 @@ theorem nodeLocAllOf (D : OuterTipDatum) : NodeLocAllOf D := fun w hw => nl_node
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`TauChartKernel`, unconditionally**: the regular-chart kernel input, from the uniform node location. -/
+/-- **`TauChartKernelOf`, unconditionally**: the regular-chart kernel input, from the uniform node location. -/
 theorem tauChartKernel_regOf (D : UpperDatum) : TauChartKernelOf D := tauChartKernel_of_nodeLocOf D (nodeLocAllOf D.toOuterTipDatum)
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tauChartKernel_regOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/

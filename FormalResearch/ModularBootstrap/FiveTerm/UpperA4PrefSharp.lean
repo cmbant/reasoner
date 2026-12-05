@@ -5,8 +5,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Pref
 /-!
 # FIVE-U assembly A4, Mid cells: the sharp `E7` window lower bound
 
-`e7_window_lower_sharp`: `(1 - e) PrefA4 Re W ≤ u e^{c'L}` when `|E_sm + Ξ| ≤ e` and `Re W ≥ 0` (`exp t ≥ 1 + t`).  The Mid comparison is
-tight (leading terms cancel exactly), so the factor `1/2` of `e7_window_lower` is not available there; `e` is `C(c'^{-1} + λ n^{-1/3})`,
+`e7_window_lower_sharpOf`: `(1 - e) PrefA4 Re W ≤ u e^{c'L}` when `|E_sm + Ξ| ≤ e` and `Re W ≥ 0` (`exp t ≥ 1 + t`).  The Mid comparison is
+tight (leading terms cancel exactly), so the factor `1/2` of `e7_window_lowerOf` is not available there; `e` is `C(c'^{-1} + λ n^{-1/3})`,
 absorbed by the buffer terms.  Over `D : UpperDatum` the statement is `e7_window_lower_sharpOf D` (`E7Of` objects); the Virasoro
 statement is its value-form core `e7_window_sharp_core` at the Virasoro objects.  Class: proved.
 -/
@@ -44,7 +44,7 @@ theorem e7_window_sharp_core {c x u W F Esm Xi e : ℝ} (hc : 0 < c) (hF : 0 ≤
   have := mul_nonneg hpref hW
   nlinarith only [mul_le_mul_of_nonneg_left hexp this]
 
-/-- **Sharp window lower bound over `D : UpperDatum`** (general-weight form of `e7_window_lower_sharp`). -/
+/-- **Sharp window lower bound over `D : UpperDatum`**. -/
 theorem e7_window_lower_sharpOf (D : UpperDatum) {P : UpperParams} {c d x Esm Xi e : ℝ} (hc : 0 < c)
     (hid : uProfOf D P c d x * Real.exp (c * Lfun x) =
       (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *

@@ -9,8 +9,8 @@ public import FormalResearch.ModularBootstrap.Upper.Bump.Value
 For widths `0 < ε_k ≤ 1/8` and `χ_k ≥ 0` with `∑ e^{-π χ_k} < ∞`, the pair product `r(x) = Re ∏'_k pairT(χ_k, ε_k)(x)` is
 a continuous function of the real `x` (`continuous_pairR`) and is strictly positive (`pairR_pos`): every factor
 `blaschkePairQ` is positive at real points and `‖pairT - 1‖` is summable (`blaschkeT_pair_sub_one_le`).
-Concrete comb: `pairProdR P c x` (`pairProdR_pos`, `continuous_pairProdR`, `BD_real`), with `0 < ε'_k` from `0 < cosh_m1`
-(`epsPrime_pos`).  Class: proved.
+Concrete comb: `pairProdROf P c x` (`pairProdROf_pos`, `continuous_pairProdROf`, `BD_realOf`), with `0 < ε'_k` from `0 < cosh_m1`
+(`epsPrimeOf_pos`).  Class: proved.
 -/
 
 @[expose] public section

@@ -12,7 +12,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7SiteData
 
 For `x` in the `σ̂`-preimage of the Airy cell of `a_n` (`2 ≤ n ≤ N`) and a site `m ∈ {n-1, n, n+1}` (`2 ≤ m ≤ N`), off the site,
 `‖W(-κσ̂(x))‖ · C_n · nearN(ε'_m, x - χ̃_m) · σ̂'(x) ≤ K (λ p² + λ√λ p + λ²)`, `p = n^{-1/3}` (`near_pt`).
-The central site (`m = n`) uses `‖W‖ ≲ p λ^{-2}(d² + ε'²)` (`wtip_cell_bound`, `σ̂` bi-Lipschitz) against `ε'² + ε'²/(|d|+ε')`
+The central site (`m = n`) uses `‖W‖ ≲ p λ^{-2}(d² + ε'²)` (`wtip_cell_boundOf`, `σ̂` bi-Lipschitz) against `ε'² + ε'²/(|d|+ε')`
 (`self_alg`: `(d²+ε'²) nearN ≤ 2 ε'² (|d|+ε')`); the neighbours use `|x - χ̃_m| ≳ λ p` from the Airy-cell distance
 (`airy_cell_far`, `nbr_alg`).  Class: proved.
 -/

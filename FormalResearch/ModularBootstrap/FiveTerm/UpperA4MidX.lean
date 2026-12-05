@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell
 /-!
 # FIVE-U assembly A4, Mid cells: the distance `|x - χ̃_n|` in terms of the node distance `|v - |a_n||`
 
-`τ̂' ≥ 1/4` (`tauHat_deriv_quarter`) and `κ σ̂(χ̃_n) = |a_n|` (`E1`, `mid_point`, `2 ≤ n ≤ N_split`) give, for `x` in the window,
+`τ̂' ≥ 1/4` (`tauHatOf_deriv_quarter`) and `κ σ̂(χ̃_n) = |a_n|` (`E1`, `mid_point`, `2 ≤ n ≤ N_split`) give, for `x` in the window,
 `|x - χ̃_n| ≤ (4 λ/κ) |κ σ̂(x) - |a_n||`: every `x`-regularity bound (Lipschitz in `x` of `R_δ`, `τ_reg(a(x))`, `C^up_sub`,
 `C_pre`, `∂_y 𝒦(x, ξ_*)`) is therefore *linear in the node distance* `δv = |v - |a_n||`, which is what the `Ai²` gain absorbs.
 Class: proved.
@@ -51,8 +51,7 @@ theorem sigma_two_pointOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) : �
     _ ≤ _ := this
 
 
-/-- **`|x - χ̃_n| ≤ … over the tip datum `D`** (`node_dist` with `χ̃^{(D)}`, `σ̂^{(D)}`). Its Virasoro
-instance is `node_dist`.
+/-- **`|x - χ̃_n| ≤ … over the tip datum `D`** (with `χ̃^{(D)}`, `σ̂^{(D)}`).
 `|x - χ̃_n| (4λ/κ) |κσ̂(x) - |a_n||`** for `2 ≤ n ≤ N_split`, `x, χ̃_n ∈ [ξ_*, ξ_* + 1]`. -/
 theorem node_distOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ n : ℕ,
     2 ≤ n → n ≤ Nsplit P0 c → ∀ x : ℝ, xiStar ≤ x → x ≤ xiStar + 1 →

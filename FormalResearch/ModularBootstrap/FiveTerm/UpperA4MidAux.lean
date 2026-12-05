@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAll
 # FIVE-U assembly A4: two helpers of the `E8cellMid` shell
 
 * `slot_mid`: the bookkeeping of the error budget against `cellRelErr` (`slot_low` with the extra `E_a |v - |a_n|| n^{-2/3}` term);
-* `wtip_re_nonneg_cell`: `Re W_D^tip(-v) ≥ 0` on a Mid/Low cell (off the node by `low_pt`, at the node by continuity).
+* `wtip_re_nonneg_cellOf`: `Re W_D^tip(-v) ≥ 0` on a Mid/Low cell (off the node by `low_ptOf`, at the node by continuity).
 
 Class: proved.
 -/
@@ -40,7 +40,7 @@ lemma slot_mid {G A B0 B Cθ Ea C C' Kn a b e J H q m : ℝ} (hG : 0 ≤ G) (hA 
 
 /-- **`Re W(-v) ≥ 0` on a cell, against a general continuous window** `W` (`W v` stands for `Re W^tip(-v)`): the off-node floor
 `hoff` (`W w ≥ 0` for `w` in the cell, off `|a_n|`, with `w ≥ |a_1| + d`) and continuity of `W` give the floor at the node.
-The Virasoro and datum forms are instances (`wtip_re_nonneg_cell`, `wtip_re_nonneg_cellOf`). -/
+The datum form is `wtip_re_nonneg_cellOf`. -/
 theorem wtip_re_nonneg_cell_gen (W : ℝ → ℝ) (hW : Continuous W) (d : ℝ) {n : ℕ} (hn : 2 ≤ n) {v : ℝ} (hv : AiryCell n v)
     (hpref : 0 ≤ v - |airyZero 1| - d)
     (hoff : ∀ w : ℝ, AiryCell n w → w ≠ |airyZero n| → 0 ≤ w - |airyZero 1| - d → 0 ≤ W w) :
@@ -66,7 +66,7 @@ theorem wtip_re_nonneg_cell_gen (W : ℝ → ℝ) (hW : Continuous W) (d : ℝ) 
   · exact hoff v hv hne hpref
 
 /-- `Re W_D^tip(-v) ≥ 0` on the cell of `a_n` over `D : UpperDatum` (`WtipOf D`, `uSiteOf D`): the datum form of
-`wtip_re_nonneg_cell`, off the node by `low_ptOf`. -/
+`wtip_re_nonneg_cellOf`, off the node by `low_ptOf`. -/
 theorem wtip_re_nonneg_cellOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
     (hnN : n ≤ Nsplit P.toCutoffParams c) {Dl : ℝ} (hD : 0 ≤ Dl)
     (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →

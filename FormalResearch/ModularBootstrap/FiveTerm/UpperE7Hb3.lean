@@ -7,13 +7,13 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DiffSigma
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Assembly
 
 /-!
-# FIVE-U package E7, part 70: the integral clause `hb3` of `E7Body`
+# FIVE-U package E7, part 70: the integral clause `hb3` of `E7BodyOf`
 
-* `integral_clause_split_ae`: `integral_clause_split` with the pointwise bound `Df ≤ A(1+|σ|)^{1/2} + B(1+|σ|) + Nf` required only off a
+* `integral_clause_split_ae`: the integral-clause split with the pointwise bound `Df ≤ A(1+|σ|)^{1/2} + B(1+|σ|) + Nf` required only off a
   finite set `Z`.
-* `lobe_integral_bound`: the lobe `[lo, ξ_*]`: `∫ W · A λ² (1+|σ̂|) σ̂' ≤ C A λ²` (`lobe_integral_clause`, `wtip_env_lobe`, `wtip_env_real`).
-* `e7_hb3`: the integral over `[ξ_* - r_*, x_split]` of `‖W‖ |ΔΞ| σ̂'` is `≲ c^{-4/3} log c`, from the lobe bound, the right-part clause with
-  `A λ²`, `B c^{-5/3}` and the near-site term `nearSite_int`.  Class: proved.
+* `lobe_integral_bound`: the lobe `[lo, ξ_*]`: `∫ W · A λ² (1+|σ̂|) σ̂' ≤ C A λ²` (`lobe_integral_clause`, `wtip_env_lobeOf`, `wtip_env_realOf`).
+* `e7_hb3Of`: the integral over `[ξ_* - r_*, x_split]` of `‖W‖ |ΔΞ| σ̂'` is `≲ c^{-4/3} log c`, from the lobe bound, the right-part clause with
+  `A λ²`, `B c^{-5/3}` and the near-site term `nearSite_intOf`.  Class: proved.
 -/
 
 @[expose] public section

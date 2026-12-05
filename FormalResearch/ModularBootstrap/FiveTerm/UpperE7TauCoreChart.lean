@@ -4,12 +4,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauCoreAiry
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7PieceTau
 
 /-!
-# FIVE-U package E7, part 91: `PieceReg` for the Airy comparison `E_{2N}(u(x))` and `TauCoreReg` from the chart identity
+# FIVE-U package E7, part 91: `PieceRegOf` for the Airy comparison `E_{2N}(u(x))` and `TauCoreRegOf` from the chart identity
 
-`airyCoreE P c d x = (F_{2N} - G_{2N} - R)(u(x))`, `u = -κ σ̂(x)`, `N = N_split` (the Airy lemma `airy_FG_value`).  `pieceReg_airyCore`: it is a
-`PieceReg` (rate `1/c`, `C¹` extension across the zeros of `Ai` by `airyEK_c1_ext`).  `TauCoreChart` is the remaining chart bookkeeping
-(`pieceTauCore - airyCoreE` is a `PieceReg`: the lattice sites versus `a_k`, `GPair`/`T_red`/`lobeTerm` versus `-R`, `tau_potential_closed`;
-TeX `ctu:tip-kernel (1)`, proof Step 3), and `tauCoreReg_of_chart : TauCoreChart → TauCoreReg`.  Class: proved; `TauCoreChart` open.
+`airyCoreEOf P c d x = (F_{2N} - G_{2N} - R)(u(x))`, `u = -κ σ̂(x)`, `N = N_split` (the Airy lemma `airy_FG_value`).  `pieceReg_airyCoreOf`: it is a
+`PieceRegOf` (rate `1/c`, `C¹` extension across the zeros of `Ai` by `airyEK_c1_ext`).  `TauCoreChartOf` is the remaining chart bookkeeping
+(`pieceTauCoreOf - airyCoreEOf` is a `PieceRegOf`: the lattice sites versus `a_k`, `GPairOf`/`T_red`/`lobeTermOf` versus `-R`, `tau_potential_closedOf`;
+TeX `ctu:tip-kernel (1)`, proof Step 3), and `tauCoreReg_of_chartOf : TauCoreChartOf → TauCoreRegOf`.  Class: proved; `TauCoreChartOf` open.
 -/
 
 @[expose] public section
@@ -93,7 +93,7 @@ noncomputable def airyCoreEOf (D : OuterTipDatum) (P : UpperParams) (c _d x : �
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- **`PieceReg` for the Airy comparison term** on a window with `WindowGeo`. -/
+/-- **`PieceRegOf` for the Airy comparison term** on a window with `WindowGeoOf`. -/
 theorem pieceReg_airyCore_of_geoOf (D : UpperDatum) (P : UpperParams) (Ce Cs : ℝ) (r B c1g : ℝ) (hB : 0 < B) (hc1g : 1 ≤ c1g)
     (hgeo : WindowGeoOf D.toOuterTipDatum P r B c1g) : ∀ ρ₂ : ℝ, ρ₂ ≤ r → PieceRegOf D ρ₂ P Ce Cs (airyCoreEOf D.toOuterTipDatum P) := by
   intro ρ₂ hρ₂
@@ -217,7 +217,7 @@ theorem pieceReg_airyCore_of_geoOf (D : UpperDatum) (P : UpperParams) (Ce Cs : �
     show |airyEK K (u x)| + _ ≤ _
     linarith
 
-/-- **`PieceReg` for the Airy comparison term, uniform** (same shape as `pieceReg_tail`). -/
+/-- **`PieceRegOf` for the Airy comparison term, uniform** (same shape as `pieceReg_tailOf`). -/
 theorem pieceReg_airyCoreOf (D : UpperDatum) : ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (airyCoreEOf D.toOuterTipDatum P) := by
   obtain ⟨r, hr0, -, hU⟩ := window_geo_unifOf D.toOuterTipDatum
@@ -225,17 +225,17 @@ theorem pieceReg_airyCoreOf (D : UpperDatum) : ∃ r : ℝ, 0 < r ∧ ∃ νs : 
   obtain ⟨B, c1g, hB, hc1g, hgeo⟩ := hU P hP
   exact pieceReg_airyCore_of_geoOf D P Ce Cs r B c1g hB hc1g hgeo ρ₂ hρ₂
 
-/-- **Named input (chart bookkeeping of `TauCoreReg`)**: `pieceTauCore` equals the Airy comparison term `(F_{2N} - G_{2N} - R)(u(x))`
-up to a `PieceReg` (`O_{C¹}(1/c)`).  TeX: `ctu:tip-kernel (1)`, proof Step 3 (`constant_term_universality.tex`), and the `lobe and
+/-- **Named input (chart bookkeeping of `TauCoreRegOf`)**: `pieceTauCoreOf` equals the Airy comparison term `(F_{2N} - G_{2N} - R)(u(x))`
+up to a `PieceRegOf` (`O_{C¹}(1/c)`).  TeX: `ctu:tip-kernel (1)`, proof Step 3 (`constant_term_universality.tex`), and the `lobe and
 continuum` bullet of `cts:shifted-langer` (`constant_term_slit_strip.tex`).  Content: the lattice sites `χ̃_k` versus `a_k` and the
-continuum `Θ_K` versus `G_{2N}` in the chart `σ̂` (`dM_c = dν`), `GPair`, `T_red`, `lobeTerm` and the constants versus `-R`; the
-continuum side is the closed form `tau_potential_closed`, the `C¹` extensions across `ξ_*` and `Bad7` are `gpairExt_c1`, `logFexact_c1`,
-`c1_log_dslope`, `dslope_c1_at`, `airyPart_c1_zero/off`. -/
+continuum `Θ_K` versus `G_{2N}` in the chart `σ̂` (`dM_c = dν`), `GPairOf`, `T_red`, `lobeTermOf` and the constants versus `-R`; the
+continuum side is the closed form `tau_potential_closedOf`, the `C¹` extensions across `ξ_*` and `Bad7Of` are `gpairExt_c1Of`, `logFexactOf_c1`,
+`dslope_c1_at`, `airyPart_c1_zero/off`. -/
 def TauCoreChartOf (D : UpperDatum) : Prop :=
   ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (fun c d x => pieceTauCoreOf D P c d x - airyCoreEOf D.toOuterTipDatum P c d x)
 
-/-- **`TauCoreReg` from the chart identity**: the Airy comparison is proved (`airy_FG_value`), so only `TauCoreChart` remains. -/
+/-- **`TauCoreRegOf` from the chart identity**: the Airy comparison is proved (`airy_FG_value`), so only `TauCoreChartOf` remains. -/
 theorem tauCoreReg_of_chartOf (D : UpperDatum) (h : TauCoreChartOf D) : TauCoreRegOf D := by
   obtain ⟨r₁, hr₁, ν₁, hν₁, H₁⟩ := h
   obtain ⟨r₂, hr₂, ν₂, hν₂, H₂⟩ := pieceReg_airyCoreOf D
@@ -247,7 +247,7 @@ theorem tauCoreReg_of_chartOf (D : UpperDatum) (h : TauCoreChartOf D) : TauCoreR
   rw [e] at this
   exact this
 
-/-- `pieceReg_tau`, conditional on the chart identity only (`pieceReg_tail` and `tauTailReg` are proved). -/
+/-- `pieceReg_tauOf`, conditional on the chart identity only (`pieceReg_tailOf` and `tauTailRegOf` are proved). -/
 theorem pieceReg_tau_of_chartOf (D : UpperDatum) (hT : TauTailRegOf D) (h : TauCoreChartOf D) :
     ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
       ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (pieceFTauOf D P) :=

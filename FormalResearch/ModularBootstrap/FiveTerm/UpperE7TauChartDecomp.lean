@@ -4,19 +4,19 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7TauCoreChart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiDet
 
 /-!
-# FIVE-U package E7, part 92: exact reduction of `TauCoreChart` to three chart-defect inputs
+# FIVE-U package E7, part 92: exact reduction of `TauCoreChartOf` to three chart-defect inputs
 
-`pieceTauCore - airyCoreE = tauChartPot + tauChartSite + tauChartFirst` for every `c > 0` with `N_split ≥ 1` and every `d, x`
-(`pieceTauCore_sub_airy`: pure algebra, the continuum potential, `T_red`, the pair product and the lobe are kept literal).  All the constants
+`pieceTauCoreOf - airyCoreEOf = tauChartPotOf + tauChartSiteOf + tauChartFirstOf` for every `c > 0` with `N_split ≥ 1` and every `d, x`
+(`pieceTauCore_sub_airyOf`: pure algebra, the continuum potential, `T_red`, the pair product and the lobe are kept literal).  All the constants
 (`A`, `B`, `κ`, `λ`, `Ks`, `log 4π`) and the finite Airy product `F_{2N}` cancel exactly.  With `u = -κ σ̂(x)`, `N = N_split`:
 
-* `tauChartPot = G_{2N}(u) - (4N + 1/2) log(κ/λ) + (Θ_K - Θ + ∫_{Y_c}^∞ 2M_c' log|T_y(x)|) + lobeTerm + (4/3) u_+^{3/2}`: the continuum
-  potential (the cut integral `-∫_{ξ_*}^{Y_c} 2M_c' log|τ(x) - τ(y)| dy`, resp. the closed form `tau_potential_closed`) and the lobe versus the
+* `tauChartPotOf = G_{2N}(u) - (4N + 1/2) log(κ/λ) + (Θ_K - Θ + ∫_{Y_c}^∞ 2M_c' log|T_y(x)|) + lobeTermOf + (4/3) u_+^{3/2}`: the continuum
+  potential (the cut integral `-∫_{ξ_*}^{Y_c} 2M_c' log|τ(x) - τ(y)| dy`, resp. the closed form `tau_potential_closedOf`) and the lobe versus the
   Airy continuum `G_{2N}` in the chart `σ̂`, `dM_c = dν`;
-* `tauChartSite = Σ_{k=2}^{2N} (GPair_k - 2 log λ) = Σ_k log(D_k²/D̂_k²)`: the sites `χ̃_k` in the chart `σ̂` versus `τ`;
-* `tauChartFirst = log T_red - 𝒦(x, χ'_1) - log λ = log|D_1/D̂_1|`: the first site.
+* `tauChartSiteOf = Σ_{k=2}^{2N} (GPair_k - 2 log λ) = Σ_k log(D_k²/D̂_k²)`: the sites `χ̃_k` in the chart `σ̂` versus `τ`;
+* `tauChartFirstOf = log T_red - 𝒦(x, χ'_1) - log λ = log|D_1/D̂_1|`: the first site.
 
-`TauChartPot`, `TauChartSite`, `TauChartFirst` are the three named `PieceReg` inputs, `tauCoreChart_of_parts` the assembly.
+`TauChartPotOf`, `TauChartSiteOf`, `TauChartFirstOf` are the three named `PieceRegOf` inputs, `tauCoreChart_of_partsOf` the assembly.
 Class: proved (algebra); the three inputs open.
 -/
 
@@ -39,7 +39,7 @@ noncomputable def tauChartCut (P : CutoffParams) (c : ℝ) : ℝ := ((2 * Nsplit
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- The continuum-and-lobe chart defect `tauChartPot`. -/
+/-- The continuum-and-lobe chart defect `tauChartPotOf`. -/
 noncomputable def tauChartPotOf (D : OuterTipDatum) (P : UpperParams) (c _d x : ℝ) : ℝ :=
   airyGcl (tauChartCut P.toCutoffParams c) (-(kappaComb * sigmaHatOf D P.toCutoffParams c x)) -
       (4 * (Nsplit P.toCutoffParams c : ℝ) + 1 / 2) * Real.log (kappaComb / lam c) +
@@ -59,7 +59,7 @@ open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularB
 noncomputable def tauChartSiteOf (D : UpperDatum) (P : UpperParams) (c _d x : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (2 * Nsplit P.toCutoffParams c - 1), (GPairOf D P c (j + 2) x - 2 * Real.log (lam c))
 
-/-- **Exact reduction**: `pieceTauCore - airyCoreE = tauChartPot + tauChartSite + tauChartFirst`. -/
+/-- **Exact reduction**: `pieceTauCoreOf - airyCoreEOf = tauChartPotOf + tauChartSiteOf + tauChartFirstOf`. -/
 theorem pieceTauCore_sub_airyOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c) (hN : 1 ≤ Nsplit P.toCutoffParams c) (d x : ℝ) :
     pieceTauCoreOf D P c d x - airyCoreEOf D.toOuterTipDatum P c d x = tauChartPotOf D.toOuterTipDatum P c d x + tauChartSiteOf D P c d x + tauChartFirstOf D.toOuterTipDatum P c d x := by
   have hl : 0 < lam c := lam_pos7 hc
@@ -108,7 +108,7 @@ theorem pieceTauCore_sub_airyOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc
   simp only [hK2, hc23]
   ring
 
-/-- `PieceReg` is invariant under changing the function for `c ≥ c₀`. -/
+/-- `PieceRegOf` is invariant under changing the function for `c ≥ c₀`. -/
 theorem pieceReg_congrOf (D : UpperDatum) {ρ₂ : ℝ} {P : UpperParams} {Ce Cs c0 : ℝ} {F F' : ℝ → ℝ → ℝ → ℝ}
     (h : ∀ c d x, c0 ≤ c → F c d x = F' c d x) (hF : PieceRegOf D ρ₂ P Ce Cs F) : PieceRegOf D ρ₂ P Ce Cs F' := by
   obtain ⟨C, c₂, hC, hc₂, H⟩ := hF
@@ -122,7 +122,7 @@ theorem pieceReg_congrOf (D : UpperDatum) {ρ₂ : ℝ} {P : UpperParams} {Ce Cs
   exact hb x hx hxB
 
 /-- Named input (a): the continuum and lobe versus the Airy continuum `G_{2N}` in the chart `σ̂` (`dM_c = dν`;
-TeX `ctu:tip-kernel (1)`, Step 3).  The tip layer `|τ| ≲ 1/c` carries an `O(c^{-1/2})` cancellation between `lobeTerm`, `(4/3) u_+^{3/2}`
+TeX `ctu:tip-kernel (1)`, Step 3).  The tip layer `|τ| ≲ 1/c` carries an `O(c^{-1/2})` cancellation between `lobeTermOf`, `(4/3) u_+^{3/2}`
 and the continuum, so it is a single input. -/
 def TauChartPotOf (D : UpperDatum) : Prop :=
   ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
@@ -138,7 +138,7 @@ def TauChartFirstOf (D : UpperDatum) : Prop :=
   ∃ r : ℝ, 0 < r ∧ ∃ νs : ℝ, 0 < νs ∧ ∀ ρ₂ : ℝ, ρ₂ ≤ r → ∀ P : UpperParams, P.ν0 ≤ νs →
     ∀ Ce Cs : ℝ, 0 ≤ Cs → PieceRegOf D ρ₂ P Ce Cs (tauChartFirstOf D.toOuterTipDatum P)
 
-/-- **`TauCoreChart` from the three chart-defect inputs.** -/
+/-- **`TauCoreChartOf` from the three chart-defect inputs.** -/
 theorem tauCoreChart_of_partsOf (D : UpperDatum) (h1 : TauChartPotOf D) (h2 : TauChartSiteOf D) (h3 : TauChartFirstOf D) : TauCoreChartOf D := by
   obtain ⟨r₁, hr₁, ν₁, hν₁, H₁⟩ := h1
   obtain ⟨r₂, hr₂, ν₂, hν₂, H₂⟩ := h2

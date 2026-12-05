@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7XiSite
 /-!
 # FIVE-U package E7, part 46: mean value for a far site (step (a3), per-site part)
 
-`xiDet_mvt_far`: there are `ρ, B, c₁` such that for `c ≥ c₁`, a site `χ̃_k ∈ [ξ_* - ρ, ξ_* + 2]` with
+`xiDet_mvt_farOf`: there are `ρ, B, c₁` such that for `c ≥ c₁`, a site `χ̃_k ∈ [ξ_* - ρ, ξ_* + 2]` with
 `|ε'_k| ≤ 1/4`, `ε̃_k² ≤ Bt² ε'_k²`, and `x ∈ [ξ_*, ξ_* + 2]` with `|y - χ̃_k| ≥ m > 0` for every `y ∈ [ξ_*, x]`:
 `|XiDet_k(x) - XiDet_k(ξ_*)| ≤ (x - ξ_*) ε'_k² (12000 (m⁻³ + e^{-π m}) + 128 Bt² B m⁻³)`.
 The sum over `k > M_x` of this per-site bound is the remaining arithmetic of step (a3).  Class: proved.

@@ -11,7 +11,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Unif5
 
 For a fixed cutoff `P` with `ν₀ ≤ k_tip/10` there are `r, c₁` such that for `c ≥ c₁` and `lo ∈ [ξ_* - r, ξ_*]` on the window
 `[lo, x_split]`: `σ̂` is strictly increasing, `C¹` with `|σ̂'| ≤ B/λ`, the Airy chart satisfies `-κ σ̂(x) ≥ a_N` (`N = N_split`),
-and the junk set `Bad7` meets the window in a finite set.  Class: proved.
+and the junk set `Bad7Of` meets the window in a finite set.  Class: proved.
 -/
 
 @[expose] public section
@@ -121,7 +121,7 @@ theorem window_geoOf (D : OuterTipDatum) (P : UpperParams) (hν : P.toCutoffPara
     have := mul_le_mul_of_nonneg_left hmx (kappaComb_pos.le)
     linarith
 
-/-- The conclusion of `window_geo` for given constants `r, B, c₁` (the `∀ c ≥ c₁` clause). -/
+/-- The conclusion of `window_geoOf` for given constants `r, B, c₁` (the `∀ c ≥ c₁` clause). -/
 def WindowGeoOf (D : OuterTipDatum) (P : UpperParams) (r B c1 : ℝ) : Prop :=
   ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P.toCutoffParams c ∧
       ∀ lo : ℝ, xiStar - r ≤ lo → lo ≤ xiStar →
@@ -198,7 +198,7 @@ theorem window_geo_unifOf (D : OuterTipDatum) : ∃ r : ℝ, 0 < r ∧ r < xiSta
     have := mul_le_mul_of_nonneg_left hmx (kappaComb_pos.le)
     linarith
 
-/-- **`Bad7` meets the window in a finite set** (the `σ̂`-preimages of the Airy zeros `a_1, …, a_N` and the sites `χ̃_2, …, χ̃_N`). -/
+/-- **`Bad7Of` meets the window in a finite set** (the `σ̂`-preimages of the Airy zeros `a_1, …, a_N` and the sites `χ̃_2, …, χ̃_N`). -/
 theorem bad7_window_finiteOf (D : OuterTipDatum) (P : UpperParams) (c lo : ℝ) (hN : 1 ≤ Nsplit P.toCutoffParams c)
     (hmono : StrictMonoOn (sigmaHatOf D P.toCutoffParams c) (Icc lo (xsplitOf D P.toCutoffParams c)))
     (hge : ∀ x ∈ Icc lo (xsplitOf D P.toCutoffParams c),
