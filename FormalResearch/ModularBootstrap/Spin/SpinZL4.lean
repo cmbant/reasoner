@@ -315,12 +315,11 @@ tail sum) is `O(a^{-D}) M[Φ]` once `K` is large.  `F Φ Tcut x` is `partISum` (
 The statement is over the whole region, not only `t_L ≥ t_R`; as `ν_V`, `Φ` and `H^{(8,6,1)}` are
 swap symmetric this is twice the paper's quantity.  The Part II instance is proved
 (`l4PartIINuV`); the Part I instance `L4PartINuV` is a **named input, not proved in Lean**; see the
-plan (§10): case (a) needs `spinZ_scaledTip_full` and the plain tip with the compactness of
-`isl:F3`(2); case (b) needs the box symbol `M = exp(aQ)` of `K.4`(2)-(3) in `tip_average` with
-the monotone-in-`κ̃` argument of `spinnotes:L4` (b)(i)-(iii); case (c) needs the compactness
-argument with `eq:L29a`, `K.4a`(2), `isl:F3`(2); all of them need the transfer from a
-pointwise slice bound `|H(b')| e^{12aL(b')}` to a `ν_V` integral (density bound for
-`ρ_V` and the shift ratio). -/
+plan (§10).  The transfer from a pointwise slice bound `|H(b')| e^{12aL(b')} ≤ β` to a `ν_V` integral
+is `partISum_nuV_le_of_slice`; the slice bound is proved for case (a) (`l4PartISlice_a`,
+`SpinZL4PartIa`) and case (c) (`l4PartISlice_c`, `SpinZL4PartIc`).  Open: case (b) (the box symbol
+`M = exp(aQ)` of `K.4`(2)-(3) in `tip_average` with the monotone-in-`κ̃` argument of `spinnotes:L4`
+(b)(i)-(iii)) and the combination of the three slice bounds. -/
 def L4SliceBound (F : (ℝ × ℝ → ℝ) → ℝ → ℝ × ℝ → ℝ) : Prop :=
   ∀ D : ℝ, ∃ K0 C : ℝ, 1 ≤ K0 ∧ 0 ≤ C ∧ ∀ K : ℝ, K0 ≤ K → ∃ a0 : ℝ, ∀ a : ℝ, a0 ≤ a →
     ∀ Φ : ℝ × ℝ → ℝ, SpinTestClass a Φ →

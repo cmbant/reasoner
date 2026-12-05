@@ -298,21 +298,28 @@ Statement shape: `spinZ_L4_core`: for `K ≥ 1`, `a ≥ a₀`, `Φ ∈ SpinTestC
 | (b)(iii) `E_raw` Lipschitz bound | `edge_envelope_lipschitz` (abstract convex-combination argument), `exp_lower_of_logderiv`; the explicit `|∂_u log D| ≤ C_{Δ'}` for `D = α₁ + α₂ sin²(θ - θ_*)` is **not formalised** |
 | Part II against `dν_V` (Virasoro shift ratio) | `l4PartIINuV` (`partIITailSum_nuV_le`, `nuV_shift_abs_le`, `lintegral_nuV_shift_le`, `nuTildeG_product_le`, `rate_ge`) |
 | Part I against `dν_V`, transfer step | `partISum_nuV_le_of_slice` (`rhoV_le_exp`, `lintegral_nuV_le_of_density`) |
+| Part I against `dν_V`, slice bound, cases (a), (c) | `l4PartISlice_a` (`l4PartISlice_a1`, `l4PartISlice_a2`), `l4PartISlice_c` (`SpinZL4PartIa`, `SpinZL4PartIc`; shared `tip_deficit_uniform`, `partI_geom`, `partITerm_le_of_deficit`, `partITerm_le_of_corner`); case (b) open |
 | assembly, asymptotics | `l4_core`, `l4_eventually`, `spinZ_L4_core` |
 
 **Part II against `dν_V`: proved** (`Spin/SpinZL4NuVShift`, `Spin/SpinZL4`: `l4PartIINuV`). Slice by slice, `½ g(t_L)g(t_R) ≤ ρ_V ≤ g(t_L)g(t_R)` (`g = nuTildeG`, `rhoV_le_nuTildeG`, `nuTildeG_mul_le_rhoV`); for an integer shift `σ ∈ ℕ²`, `σ_L+σ_R ≥ 2`, `∫_S f(x+σ) dν_V ≤ 2R ∫ f dν_V` whenever `g g ≤ R g(·+σ_L) g(·+σ_R)` on `S` (`lintegral_nuV_shift_le`: the translation `(E, J) ↦ (E+σ_L+σ_R, J+σ_L-σ_R)` of the slices); the ratio is `nuTildeG_product_le` (`R = e^{-A S/(2√(T+S))}`, `S = σ_L+σ_R`) with `A S/(2√(T+S)) ≥ √2 √S √min(S,a)` (`rate_ge`), so `|H^{(8,6,1)}|` is split into its eight `|Φ|` values (`abs_h8ShiftOp_le_sum`) and each is bounded by `2 e^{-(√2/2)(P+√S)} M[Φ]` (`nuV_shift_abs_le`), `P = T_cut - T`; the triple sum over `(p,q,r)` is `summable_triple_exp_neg_mul_sqrt` with `c = 0.4`. Result `partIITailSum_nuV_le`: `≤ 16(1+48/0.4⁴)³ e^{-(√2/2)P} M[Φ]` for `0 < T ≤ a`, `2 ≤ P ≤ a`; with `P = δ_c a/12 = (K/12)a^{1/3}(log a)^{2/3}` this is the paper's `e^{-cKa^{1/3}(log a)^{2/3}}`, and `l4PartIINuV` uses `P ≥ a^{1/3}/12` against `a^{-D}`. Deviation from the paper: no `C a⁴ √(1+t+P)` prefactor and no `K ≥ K₀(D)` (any `K ≥ 1`): the exact `g`-ratio of `spinZ_eqL27`'s `nuTildeG_product_le` replaces the `D_a`-comparison, and the multiplicity is absorbed by the `0.4`-decay; `L4PartIINuV` as stated (`∀ D ∃ K₀ C`) was not too strong. The `dν_V` Part II also does not use the `eq:L21`/`eq:L18` pointwise decay: it pairs the shifted `|Φ|` with `M[Φ]` directly.
 
-**Missing link (named input, not proved).** `L4PartINuV` (Part I against `dν_V`, cases (a), (b), (c)), in the form `∀ D ∃ K₀ C, ∀ K ≥ K₀, ∃ a₀, ∀ a ≥ a₀, ∀ Φ:
-∫_{Ω_0^ℤ ∩ {t<T}} partISum dν_V ≤ C a^{-D} M[Φ]`.  The transfer step (item 1 below) is proved as `partISum_nuV_le_of_slice`: from a pointwise bound `partITerm Φ T_cut x n ≤ β e^{-2Y(x')}` (`2Y(x') = 4πa(b'+√(b'²+Δ')) = 12aL_{Δ'}(b')`, i.e. the paper's `|H(b')|e^{12aL_{Δ'}(b')} ≤ β`) for `x ∈ Ω_0^ℤ ∩ {t<T}`, `n ∈ partIIdx T_cut`, it gives `∫ partISum dν_V ≤ 32π⁴T²(2⌈T⌉+1)(⌈T_cut⌉+1)³β` (`rhoV_le_exp`, monotonicity of `Y`, the count `2⌈T⌉+1` of spin slices).  So `L4PartINuV` is reduced to the pointwise slice bound with `β = O(a^{-D'})M[Φ]` for each `x'`, items 2-4:
+**Missing link (named input, not proved; cases (a) and (c) of the slice bound are proved, case (b) and the combination remain).** `L4PartINuV` (Part I against `dν_V`, cases (a), (b), (c)), in the form `∀ D ∃ K₀ C, ∀ K ≥ K₀, ∃ a₀, ∀ a ≥ a₀, ∀ Φ:
+∫_{Ω_0^ℤ ∩ {t<T}} partISum dν_V ≤ C a^{-D} M[Φ]`.  The transfer step (item 1 below) is proved as `partISum_nuV_le_of_slice`: from a pointwise bound `partITerm Φ T_cut x n ≤ β e^{-2Y(x')}` (`2Y(x') = 4πa(b'+√(b'²+Δ')) = 12aL_{Δ'}(b')`, i.e. the paper's `|H(b')|e^{12aL_{Δ'}(b')} ≤ β`) for `x ∈ Ω_0^ℤ ∩ {t<T}`, `n ∈ partIIdx T_cut`, it gives `∫ partISum dν_V ≤ 32π⁴T²(2⌈T⌉+1)(⌈T_cut⌉+1)³β` (`rhoV_le_exp`, monotonicity of `Y`, the count `2⌈T⌉+1` of spin slices).  So `L4PartINuV` is reduced to the pointwise slice bound with `β = O(a^{-D'})M[Φ]` for each `x'`, items 2-4 (2 and 4 done):
 1. (done) the transfer;
-2. case (a) (`Δ' ≤ 5·10⁻⁵`): `κ' ≥ κ_* - 10⁻⁴` is `spinZ_scaledTip_full` at `b' = b_t` (`d ≳ K a^{-2/3}(log a)^{2/3}`); `κ' < κ_* - 10⁻⁴`
-   needs a uniform negative bound on `12(U_orig + L_Δ)(b')` for `b' ≤ b_t(κ_p, Δ') - η` (continuity of `U_orig` in `(b_t, Δ, b')` plus
-   compactness, from `uOrig_add_spinL_neg`, `szF12_small_spin`), then `plainRow_bound_all`;
+2. (done, `Spin/SpinZL4PartIa`: `l4PartISlice_a`) case (a) (`Δ' ≤ 5·10⁻⁵`): the slice bound `partITerm Φ (l4Tcut K a) x n ≤ C a^{-D} M[Φ] e^{-2Y(x')}`
+   for `K ≥ K₀(D)`, `a ≥ a₀(K)`, every `x ∈ Ω_0^ℤ`.  `κ' ≥ κ_* - 10⁻⁴` (`l4PartISlice_a1`) is `spinZ_scaledTip_poly_full` at `b' = b_t(κ', Δ')`
+   (`d = κ_* - κ' + Δ'² ≥ (11/12) δ_c`, `a d^{3/2} ≥ (K/2) log a`; `K₀ = 2(6 + 2m + D⁺)/c`); `κ' < κ_* - 10⁻⁴` (`l4PartISlice_a2`) puts the plain tip at
+   `κ_p = κ_* - 5·10⁻⁵` (`szF12_small_spin`: `12 C₁ ≤ -10⁻⁴`) and uses `tip_deficit_uniform` and `partITerm_le_of_deficit` with `ε₀ = 2·10⁻⁵`;
 3. case (b) (`0.24 < κ' < κ`, `Δ' ∈ [5·10⁻⁵, 0.072]`): `tip_average_p4` for the polynomial box symbol `exp(aQ)` of `K.4`(2)-(3) (the `pk0` family of `SpinZK2`
    with its tip continuations) at the evaluation tip, the certificate `12 C₁^eff(κ_*, Δ') ≤ -c_box` (`k3_cover_clamped`), and the monotone-in-`κ̃`
    argument: `plain_slope_gain` + slit monotonicity (`f_x` decreasing in `x`, `L.9`) + `edge_envelope_lipschitz` with the explicit `C_{Δ'}`;
    only then `tip_mm_scaled_zetaB`/`circle_hyps` for the shifted symbol;
-4. case (c) (`Δ' ≥ 0.072`): compactness of the continuous negative quotient `12(U_orig + L_Δ')/ξ'` with `eq:L29a`, `K.4a`(2), `isl:F3`(2), and `spinZ_eqL18a` for
-   `b_t < r/8`.
+4. (done, `Spin/SpinZL4PartIc`: `l4PartISlice_c`) case (c) (`Δ' ≥ 0.072`): the slice bound `partITerm ≤ a^{-D} M[Φ] e^{-2Y(x')}` for every `K ≥ 1`.  The paper's
+   continuity-plus-compactness of the quotient `12(U_orig + L_Δ')/ξ'` is replaced by `tip_deficit_uniform` (`Spin/SpinZL4TipNeg`): the uniform tip expansion
+   `eq:L29a` (`tip_uniform_compact`, `tipW_taylor`, `tipC1_eq`) for `ξ ≤ ξ₀` plus the monotonicity of `b' ↦ U_orig + L_Δ` on `[0, b_t)`
+   (`uOrig_add_spinL_strictMonoOn`, `isl:F3`(2)) for `ξ > ξ₀`; the tip input is `12 C₁^orig ≤ -1/200` (`szF12_far_le`, `K.4a`(2) and `szC1` increasing in `b_t`);
+   `b_t ≤ r/4` is `eq:L18a` (`partITerm_le_of_corner`, `spinZ_eqL18a`).
+   Remaining for `L4PartINuV`: case (b) in the same form (`partIDelta ∈ [5·10⁻⁵, 0.072]`), then one combination step
+   (`∀ D ∃ K₀ C`, take the largest `K₀`, `a₀`, `C` of the three ranges, `partISum_nuV_le_of_slice` with `β = C a^{-D} M[Φ]`).
 Existing consumers: `plainRow_bound_all` and `partI_beff_bound` also serve the `dB_eff` parts of L.5/L.6 (`eq:L24a`); `lintegral_nuV_shift_le` (with `nuTildeG_mul_le_rhoV`) is the shift change of variables that `eq:L28` needs for `ν_V` against `ν̃_V`.
 
