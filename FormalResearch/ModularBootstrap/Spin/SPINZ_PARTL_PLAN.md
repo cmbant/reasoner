@@ -216,9 +216,44 @@ Review answer: `/home/user/scratch/codex/spinz_answer.md` (not in the repo; the 
   (L.3a localisation, L.7 critical penalty) need only `c1_P4 > 40`. Weakening a named-input field only weakens the assumption; do it when
   the K.4 assembly is written, together with the measurable-representative clamping (edge cap `[−W, W]` by the measurable total Wiener
   norm, slit caps `2W` and the local quadratic cap from `K16`; overwrite the null disagreement set by the valid cap).
-- **L.8 / L.8a.** Extract the no-cancellation lemma once (real-on-real holomorphic rows `H_nj`, `D_nj ≥ 0`, `ΣD ≤ C`, `|H_nj| ≤ C_R D_nj`,
-  weights in `[0,1]`, vanishing weighted negative mass on one open interval, weighted sum `→ 0` locally uniformly ⇒
-  `Σ weight·∫_K |H| → 0`), via `Q_n = Σ weight·H²/D` (omit `D = 0` rows); use it for both the nontriviality and the spin-taper steps.
+- **L.8 / L.8a (no-cancellation, subweight form; supersedes the `Q_n = Σ weight·H²/D` route).** Hypotheses: real-on-real holomorphic
+  rows with `Σ_j sup_K |H_nj| ≤ C_K` on each compact disc, weights `0 ≤ v_nj ≤ 1`, `Σ_j v_nj H_nj → 0` locally uniformly, and
+  `Σ_j v_nj ∫_I H_nj⁻ → 0` on one real open interval `I`. For any moving subweights `0 ≤ w_nj ≤ v_nj`, a normal-family sublimit `g`
+  of `Σ w H` and the complementary limit `−g` both have vanishing negative mass on `I`, so `g = 0` on `I`, hence `g = 0`; a bad-subsequence
+  argument gives `Σ w H → 0` locally uniformly for every choice. With `w_nj = v_nj 1{H_nj(x_n) ≥ 0}` at bad points `x_n` this gives
+  `sup_{x∈K∩ℝ} Σ_j v_nj |H_nj(x)| → 0`, which implies `eq:L-no-cancellation`; no division by `D`, no square sums, no dominated
+  convergence. One normal-family extraction lemma for weighted finite sums suffices. For L.8a the same moving-point step upgrades the final
+  pointwise defect to uniform convergence (it does not replace the Hardy argument for arbitrary subweights).
 - **Already done differently.** `eq:L29b` uniformity (`SpinZTipUnif`, complex-parameter Cauchy route rather than difference data);
   L6 averaging (`tip_average`, Möbius–Jensen with chart hypotheses rather than a `|sin(θ/2)|` boundary bound).
+
+## 9. External review addendum (2026-12-05, against reasoner `a0c72e9c`): adopted points
+
+- **Maximum-modulus circle-to-disc lemma (TeX adopted: `eq:L-MM`, QIprojects `01b7d0eb`).** For `F` holomorphic near the closed unit
+  disc, `e = ±1`, `y ≥ η|1−ex|` and `|F| ≤ B(1+1/y)^P exp(U − D y)` on the circle minus `e`: multiply by the entire
+  `(1−ex)^m exp(Dη(1−ex))`, `m ≥ max(1,P)`, apply `Complex.norm_le_of_forall_mem_frontier_norm_le` (as in `tipK_bound`), and divide:
+  `sup_{|x|≤θ} |F| ≤ B((2+1/η)/(1−θ))^m exp(U − Dη(1−θ))`. One lemma with an affine rescaling of the disc. Use it for **the L6 circle
+  step** (`x = (b−b_t)/r`, `e = 1`, `η = c₀√r/2` from `zetaB_chart`, `D = aσ`, `θ = 1/4`) and for **L.7(4)** `eq:L-damped-inverse` and
+  `eq:L-polynomial-circle` (`x = u/S`, `e = −1`, `η = √S/2`, from the exact `y = (√S/2)|1+u/S|` on `|u| = S`). It acts on the analytic
+  original/shifted `H` rows, never on slit-domain multiplied `F` rows.
+- **`tip_average` zero-log issue.** `hcirc` of `tip_average`/`tip_average_scaled`/`*_zetaB` is stated with `Real.log ‖Φ b‖` at every
+  circle point; since `Real.log 0 = 0`, a norm bound does not imply it at a zero of `Φ` (the right side may be negative). The theorems are
+  correct but their hypothesis cannot be discharged for arbitrary rows. Prefer a new MM wrapper `tip_mm_zetaB` (norm hypothesis, no
+  logarithm) for the L6 assembly; keep `tip_average` as is (do not add the `Φ b ≠ 0` a.e. variant unless a consumer needs Jensen).
+- **Near-tip slit cap and tip jet (in progress, `Spin/SpinZTipJet`).** Local analytic form of `FStarHatQ`/`bCothHat` near `ζ = 0` from
+  `fN, fD, fE, fU, fB` (`SpinZFStarDescent`); `g₁q_* = −c_gζ² + O(ζ⁴)`, `eq:L-symbol-jet`, `K = O(Δ)`; and the analytic local slit cap
+  `T_{A,Δ}(v) ≤ CΔ²v²` on `0 < v ≤ v₀` (`|P₄(q)−P₄(q')| ≤ Cv²|q−q'|`, K.16 on the reference circle, then the trial radius), so the
+  near-tip part of `B_S` needs no new enclosure field. Clamp `k1_slit`'s witness by this cap on `v ≤ v₀`; budgets only improve.
+- **Measurable clamping wrapper (K.4).** Use a measurable representative of the integrable clamped *corrected* envelope
+  `e₀ = max 0 (edgeG F Em shift)` with the measurable cap `2W + shift`, overwritten by the cap on a measurable null superset of the
+  disagreement set; recover a raw witness as `Em' = e + Re h − shift` if needed. Same for `Tm/v²` (cap `2W`, plus the local quadratic cap).
+  `smallSpin_sigma_ge_seven` keeps its conclusion for clamped witnesses by monotonicity of the integral corrections. At `δ = 0` the same
+  arithmetic gives the L.7(1) critical penalty `−40Δ²`.
+- **L.7(5) linear-jet freezing.** With `F_j = aΔ_j(P₄ − h₄)` and `L_j = −λ_j u(Q−1)` on `|Q| ≤ 6`, `|u| ≤ R`:
+  `|F_j − L_j| ≤ Ca^{−1/3}(λ_j²R + λ_jR^{3/2})` and `|e^F − e^L| ≤ |F − L| e^{max(Re F, Re L)}`; Cauchy gives
+  `|c_jm − p_jm| ≤ 6^{−m}(…)e^{Cλ_jR}` and, since `λ_r − λ_j = mε`, `|p_jm − p_rm| ≤ C6^{−m}mεR e^{Cλ_rR}`. The shift `d_m = m/s_a` is exact;
+  never Cauchy in `u` across the slit on multiplied rows; sum columnwise. Frozen columns have `Σ_m p_rm = P_r(1) = 1`, so the missing
+  `m > r` and half weight are `≤ CεR e^{Cλ_rR}` (Cauchy on `P_r − 1`), and no separate `C_r(1) − 1` estimate is needed. L.7(3)'s real-band
+  Poisson convolution stays.
+- **Not adopted.** Replacing the named budgets by weaker ones beyond §8's `k1_edge` relaxation (owner decision); L.41's Hardy argument stays.
 
