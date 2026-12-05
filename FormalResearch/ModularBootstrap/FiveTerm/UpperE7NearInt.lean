@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearPt
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearCover
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Integrable
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Amp
@@ -256,30 +257,6 @@ noncomputable def cellSetOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) (n 
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- Window covering over `D : OuterTipDatum` (instance of the `UpperA4Cell.window_cell` argument with `σ̂^{(D)}`, `x_split^{(D)}`):
-every `v` between the end of cell 1 and `κ σ̂^{(D)}(x_split^{(D)})` lies in an `AiryCell n`, `2 ≤ n ≤ N_split`. -/
-theorem windowCellOf (D : OuterTipDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) :
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → 2 ≤ Nsplit P0 c → ∀ v : ℝ,
-      (|airyZero 1| + |airyZero 2|) / 2 ≤ v → v ≤ kappaComb * sigmaHatOf D P0 c (xsplitOf D P0 c) →
-      ∃ n : ℕ, 2 ≤ n ∧ n ≤ Nsplit P0 c ∧ AiryCell n v := by
-  obtain ⟨c1, hc1, h⟩ := mid_pointOf D P0 hν
-  refine ⟨c1, hc1, fun c hc hN v hv1 hv2 => ?_⟩
-  have ht := (h c hc (Nsplit P0 c) hN le_rfl).2.1
-  have hc0 : 0 < c := by linarith only [hc1, hc]
-  have hl : 0 < lam c := lam_pos' hc0
-  have hk : 0 < kappaComb := kappaComb_pos
-  have hs : kappaComb * sigmaHatOf D P0 c (xsplitOf D P0 c) = |airyZero (Nsplit P0 c)| := by
-    unfold sigmaHatOf xsplitOf
-    rw [ht, airySite_nodes (by omega)]
-    field_simp
-  rw [hs] at hv2
-  refine UpperA4Cell.cell_exists hN hv1 (hv2.trans ?_)
-  have : |airyZero (Nsplit P0 c)| ≤ |airyZero (Nsplit P0 c + 1)| := by
-    rw [abs_of_neg (airyZero_neg _), abs_of_neg (airyZero_neg _)]
-    have := airyZero_lt_of_lt (n := Nsplit P0 c) (m := Nsplit P0 c + 1) (by omega) (by omega)
-    linarith only [this]
-  linarith only [this]
-
 theorem start_ptOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce Cn Cw : ℝ) (hCn : 0 ≤ Cn) (hCw : 0 ≤ Cw) :
     ∃ K c1 : ℝ, 0 ≤ K ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → HeightHypsOf D P Ce c → 2 ≤ Nsplit P.toCutoffParams c →
       ∀ x : ℝ, xiStar ≤ x → x ≤ xsplitOf D.toOuterTipDatum P.toCutoffParams c →
@@ -431,7 +408,7 @@ theorem nearSite_intOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip 
   obtain ⟨c1u, hc1u, hU⟩ := uSiteOf_eq_chart D.toOuterTipDatum P.toCutoffParams hν'
   obtain ⟨c1m, hc1m, hχm⟩ := UpperE8.chiTildeOf_mono D.toOuterTipDatum P.toCutoffParams hν'
   obtain ⟨ρm, c1n, hρm, hρmξ, hc1n, hσle⟩ := sigmaHat_le_iffOf D.toOuterTipDatum P.toCutoffParams
-  obtain ⟨c1w, hc1w, hwc⟩ := windowCellOf D.toOuterTipDatum P.toCutoffParams hν'
+  obtain ⟨c1w, hc1w, hwc⟩ := UpperA4Cell.window_cellOf D.toOuterTipDatum P.toCutoffParams hν'
   obtain ⟨c1x, hc1x, hxarg⟩ := airyArg_xiStar_leOf D.toOuterTipDatum P.toCutoffParams
   obtain ⟨ρσ, c1σ, hρσ, hρσξ, hc1σ, hσc⟩ := sigmaHat_c1_windowOf D.toOuterTipDatum P.toCutoffParams
   obtain ⟨Bt, Kw, hBt, hKw, c1t, hc1t, htd⟩ := tilde_derivsOf D.toOuterTipDatum P.toCutoffParams hν'

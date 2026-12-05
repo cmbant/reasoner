@@ -126,11 +126,7 @@ lemmas that already have `Of` versions.
       `uSiteOf_eq_chart`, `u1Of_eq_chart`, `pairProdROf_pos`, `BD_realOf`, `epsPrimeOf_pos`, `pairProdROf_split`,
       `log_pairProdROf_split`, `sred_splitOf`, `tauHatOf_deriv_quarter`, `psiDeltaOf_near_zero`, `psiDeltaOf_d2`, `psiDeltaOf_d3`,
       `psiDeltaOf_smooth` (E0Of is `UpperE0.e0Of D`, unconditional, called inside), `logFexactOf_c1`.
-    Virasoro duplicates still carrying their own proofs (their `…Of` form exists; retire when U10/U11 and the B4 assembly no
-    longer call them; they cannot be wrappers because their objects differ from `…Of virasoro` on the lobe or only under
-    `hsh`/`hct`): `uProf_eq_all`, `BD_real`, `pairProdR_pos`, `continuous_pairProdR`, `epsPrime_pos`, `uSite_eq_chart`,
-    `u1_eq_chart`, `uProf_potential_all`, `tred_spec`, `epsU_pos`, `e7_E_window`, `ewin_potential`, `pairProdR_split`,
-    `log_pairProdR_split`, `ewin_split`, `sigmaHat_strictMonoOn`, `tail_numer_pos` (shares `tail_numer_posG`).
+    The Virasoro twins of these statements are retired (U9-B5, below).
   - **B2a** (done, U9-B2a), detuning (41 files, 7.2k lines): 33 files gained an `Of` section, 8 are weight-free and untouched
     (AiryGeom, C1Ext, DeltaDeriv, Dense, IntMajorant, NearCover, UnpairedArith, XiCancel: no datum object). Route: *Of copy of the proof*
     appended in the same file (as in B1 `Sites`/`Window`), generated mechanically from the Virasoro text and compiled unchanged except
@@ -153,14 +149,13 @@ lemmas that already have `Of` versions.
       `xiDet_xiStar_sumOf`, `xiDet_xiStar_sum2NOf`, `xiDet_xiStar_siteOf`, `xiDet_xiStar_sum_MOf`, `xiDet_xiStar_instOf`;
     - integrability: `continuous_WtipOf`, `e7_hintOf`, `e7_hint_unifOf`, `wtip_env_realOf`, `wtip_env_lobeOf`, `wtip_pt_realOf`,
       `wtip_near_siteOf`, `e7_interpOf`.
-    Virasoro duplicates still carrying their own proofs (retire with the B1 list, after the B4 assembly): every Virasoro declaration
-    these `…Of` copies were made from.
+    The Virasoro declarations these copies were made from are retired (U9-B5, below).
   - **B2b** (done, U9-B2b), cells and E7 assembly (28 files, 7.6k lines, all gained an `Of` section; 2.9k lines added): Assembly, Below, BodyEsm,
     Cell*, Diff*, EsmWin, Final, Hb3, Near{Env,Int,Pt,SiteB,W}, PointSum, S1Bound, SigmaCell, Unif2-Unif7. Route: *Of copy of the proof*
     appended in the same file, generated from the Virasoro text exactly as in B2a (no Virasoro statement touched). Two exceptions: (a) `Unif5`:
     the uniform radius `fexact_window_unif` is now an instance of the new abstract `fexact_window_unif_of_ext` (as `fexact_window` is of
     `fexact_window_of_ext`), and `fexact_window_unifOf D` is the other instance, so that Virasoro proof is not duplicated (`fexact_window_of_ext`
-    itself can be re-derived from the uniform one in B5); `e7_E_window_unifOf` is the `e7Of_E_window` proof with the uniform radii;
+    itself could be re-derived from the uniform one, but after U9-B5 only the dead `fexactOf_window` uses it); `e7_E_window_unifOf` is the `e7Of_E_window` proof with the uniform radii;
     (b) `NearInt`: `windowCellOf D` (the `UpperA4Cell.window_cell` argument with `σ̂^{(D)}`, `x_split^{(D)}`) is a local copy of the U10-B1
     `UpperA4Cell.window_cellOf` (dedupe at integration). `Assembly` now imports `UpperE7Of` (for `E7BodyOf`).
     **Exported interface for B3-B4** (`UpperE7` namespace, over `D : UpperDatum` unless noted):
@@ -174,8 +169,7 @@ lemmas that already have `Of` versions.
       `hS : ∃ νS > 0, ∃ KmS, ∀ P, P.ν0 ≤ νS → KmS P.ν0 ≤ P.Kδ → 2 Cbuf + 8 ≤ CI → ∀ Ce, ∀ Cs ≥ 0, Esm2WinOf D ρ₂ P Ce Cs`. No tip thermal
       datum `T` and no `ECsubReg` enter: `e1Of D`, `site_data3Of D`, `e8Of D` are called inside. So `E7Of D` reduces to the window statement `Esm2WinOf`,
       which B3 (`UpperE7Pieces`, `Esm2Reg`) proves from the pieces and B4 (the tip-kernel chart) feeds.
-    Virasoro duplicates still carrying their own proofs (retire with the B1 and B2a lists, B5): every Virasoro declaration these `…Of` copies were
-    made from, in the 28 files; `HeightHyps` is the first to go.
+    The Virasoro declarations these copies were made from are retired (U9-B5, below).
   - **B3** (done, U9-B3), pieces and τ-tail (34 files, 6.7k lines; 26 files gained an `Of` section, 3.8k lines added): EsmReg, Pieces, PieceDefs,
     PieceFK{L,Taylor,Bound,Deriv,Reg}, PieceMom{A,B}, PieceDecomp, PieceSites, PieceGeo, PieceL2, PieceTail, PieceTau, GPairExt, TailSpec,
     TauCoreChart, TauTail{Cells,Cov,Eps,Id,Sum,Core,Reg}. **Eight files are datum-free and untouched:** AiryC1, LangerJoint, TailCauchy, TailSum,
@@ -213,20 +207,27 @@ lemmas that already have `Of` versions.
     `tauCoreChart_of_kernel_contOf D` (`Assembly`), and in `UpperE7Complete`: `e7Of D : E7Of D` (unconditional for every `D : UpperDatum`); the Virasoro `e7` is now
     `e7_of_virasoro (e7Of virasoroUpperDatum)` and `a4` follows through `UpperA4MidFinal.a4_of_e7 e7`. `UpperE7GW.gw_e7 prob : E7Of (gwUpperDatum prob)`, with the
     concrete checks `probW2Q1_e7`, `probFracMu_e7` (no `T` is needed).
-    **For B5:** the Virasoro twin of every `…Of` declaration in the 22 files is now dead (`e7_of_cont`, `e7_of_kernel_cont`, `e7_of_tauCoreChart`, `tauChartKernel_reg`, `tauChartCont_reg`,
-    `tauCoreChart_of_kernel_cont` and their chain; `UpperE7Main` keeps them until then).
-- **B5, retire Virasoro duplicates (after B4 and U10/U11 consume the `Of` forms).** B1 (partly) and B2a used the
-  "Of copy" route: the Virasoro statements involve the tip lobe and `chiSh`/`chiTilde ≥ ξ_*`, so they are not instances
-  of the `Of` lemmas without comparison hypotheses. Once `e7 := e7_of_virasoro (e7Of virasoroUpperDatum …)` and the
-  A4/A5 Virasoro wrappers no longer call them, delete the Virasoro E7 proof chain (about 4k lines from B2a plus the B1
-  list) and keep only the re-derived Virasoro headlines. This is required by the in-place rule, not optional.
-  U10-B1 left the same kind of copy (about 400 lines): the Virasoro `cell1_core` (Cell1Shell), `low_core` (LowCore)
-  and the `a4_core_of_parts` chain keep their own proofs beside `cell1_coreOf`/`low_coreOf`. Once `E7Of
-  virasoroUpperDatum` is proved (B4), they become instances of the datum versions through the `a4Core_vir`
-  large-`c` bridge, with no `E7 → E7Of virasoroUpperDatum` converse needed; delete the copies then.
-  Also drop `UpperE7NearInt.windowCellOf`, which has the same statement as `UpperA4Cell.window_cellOf`.
-  The B3 duplicates are the Virasoro twins of every `…Of` declaration added in the 26 B3 files (about 3.4k lines: `PieceReg`, `pieceFK`, `pieceL*`, `window_geo*`, `piece_sites`,
-  `tail_pointwise`, `pieceReg_tail`, `tauTail_core`, `tail_cells`, `airyCoreE`, `TauCoreChart`, ...); `e7_of_tauCore`/`e7_of_cont` in `UpperE7Main` are re-derived from `e7Of_of_tauCoreChartOf`.
+    The Virasoro chain (`e7_of_cont`, `e7_of_kernel_cont`, `tauChartKernel_reg`, `tauChartCont_reg`, `tauCoreChart_of_kernel_cont`, ...) is retired (U9-B5, below).
+- **B5, retire the Virasoro E7 duplicates (E7 part done, U9-B5).** The compiled environment of the 170 `UpperE7*` modules gave, for every
+  declaration, the constants its type and proof use. Roots: a declaration whose name occurs (comments stripped) in any file outside `UpperE7*`
+  (A4, A5, E8, E10, UpperFinal*, UpperDatum*, ...), every `…Of` declaration, and the statement files `UpperE7Complete`, `UpperE7GW`, `UpperE7Of`.
+  Everything unreachable was deleted: 367 declarations, 17.4k lines, from about 130 modules (`UpperE7Main` removed whole: `e7_of_tauCore`,
+  `e7_of_cont`, `a4_of_cont`, ...; `UpperE7Complete` imports `UpperA4Final`, `UpperA4MidFinal` itself), the B3/B4 Virasoro twins (`PieceReg`,
+  `pieceFK`, `tauChartCont*`, `TauChartKernel`, `window_geo*`, ...), the B2 twins and the datum-free helpers only they used.
+  `UpperE7NearInt.windowCellOf` is dropped for `UpperA4Cell.window_cellOf`. `e7`, `a4`, `e7_of_virasoro` stay. Changed modules and their
+  direct importers build.
+  **Kept Virasoro declarations (each used by a file outside the E7 chain, hence A4/A5/E10/Final lanes still to move):**
+  wrappers of the `…Of` form (through `virasoro_tip_window_eq` or at `virasoroUpperDatum`, at most 20 lines): `tauHat_deriv_quarter` (A4MidX),
+  `sigmaHat_window` (UpperFinalA4), `sigmaHat_strictMonoOn` (A4Window, A4MidFinal), `sigmaHat_window_unif` (A5WindowCombSide; re-derived in
+  U9-B5, it was a 28-line copy resting on a 46-line `tauHat_deriv_quarter_unif`), `fnorm_pos`, `continuousOn_fnorm` (A4PrefLower); thin instances of the abstract cores, not copies: `psiDelta_d2` (A5WindowMultiplier),
+  `psiDelta_smooth` (A5FPChartE, A5FPFinal); statements: `E7Body` (A4MidFarCell, A4MidNearCell), `continuous_Wtip` (A5WindowCombSide,
+  A5WindowMoments, A5WindowSigned, 4 lines), `e7`, `a4`. When those A4/A5 files use the `…Of` forms at `virasoroUpperDatum`, these ten go too.
+  Kept because they are `…Of` declarations that nothing uses (interface for U10/U11, 41 declarations, about 2.0k lines: `e7_assemblyOf`,
+  `e7_hb3Of`, `e7Of_E_window`, `e7Body_of_esmOf`, `e7Body_of_winOf`, `e7_hintOf`, `fexactOf_window`, `logFexactOf_c1`, `window_geoOf`,
+  `tau_potential_closedOf`, `uProfOf_potential_all`, `tredOf_spec`, the `xiDet_*Of` cell/sum lemmas, `TauChartFirstOf`, `TauChartPotOf`,
+  `TauChartSiteOf`, `pieceReg_tau_of_chartOf`, ...) plus the 30 helpers only they use (about 0.8k lines): the reviewer may delete them once U10/U11 are done.
+  Stale text (not edited, to avoid rebuilding A4/A5): the `tauHat_lip2_unif` mention in the `UpperA5HatJets` docstring and the `uProf_potential_all`
+  comment in `UpperDatum`. U10-B1's copies (`cell1_core`, `low_core`, `a4_core_of_parts`) are in A4 files, untouched here.
 - **Parallelism.** B3 is done, so the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo, PieceL2, TauCoreChart,
   TauTailCells, TauTailId) are on the branch. B4 imports them and proves `TauCoreChartOf D`.
 - **The `E7Of D` statement is frozen** (`UpperE7Of`, U9-B0). It needs no `T`: the Virasoro objects `uProf`, `Wtip`,
