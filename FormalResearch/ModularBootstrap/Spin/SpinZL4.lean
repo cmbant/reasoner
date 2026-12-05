@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4Beff
 public import FormalResearch.ModularBootstrap.Spin.SpinZFullPairing
+public import FormalResearch.ModularBootstrap.Spin.SpinZL4NuVShift
 
 /-!
 # SPIN-Z Part L (L7): Lemma L.4 (`spinnotes:L4`), the sharp Liouville-cone leading slope
@@ -21,10 +22,6 @@ namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 open FormalResearch.ModularBootstrap
 
 /-! ### Section 1: `|Φ| ≤ Part I + Part II` on `Ω_0^ℤ` -/
-
-lemma partIITailTerm_nonneg (Φ : ℝ × ℝ → ℝ) (Tcut : ℝ) (x : ℝ × ℝ) (n : ℕ × ℕ × ℕ) :
-    0 ≤ partIITailTerm Φ Tcut x n := by
-  unfold partIITailTerm; split_ifs <;> positivity
 
 lemma partITerm_add_partIITailTerm (Φ : ℝ × ℝ → ℝ) (Tcut : ℝ) (x : ℝ × ℝ) (n : ℕ × ℕ × ℕ) :
     partITerm Φ Tcut x n + partIITailTerm Φ Tcut x n =
@@ -309,15 +306,16 @@ lemma l4T_eq {K a : ℝ} (ha : 0 < a) (hl : 0 ≤ Real.log a) :
 
 /-! ### Section 3: the named inputs against `ν_V` -/
 
-/-- **Named input (`spinnotes:L4`, "Part II against `dν_V`" and "Part I against `dν_V`",
+/-- **Slice-bound form (`spinnotes:L4`, "Part II against `dν_V`" and "Part I against `dν_V`",
 cases (a), (b), (c))**: the `ν_V`-integral over `Ω_0^ℤ ∩ {t < T}` of the Part I sum (resp. the Part II
 tail sum) is `O(a^{-D}) M[Φ]` once `K` is large.  `F Φ Tcut x` is `partISum` (the regimes
 (a) small spin, (b) medium spin, (c) large spin, for the shifted points `t' < T_cut`) or
 `partIITailSum` (the Virasoro shift ratio for `t' ≥ T_cut`).
 
 The statement is over the whole region, not only `t_L ≥ t_R`; as `ν_V`, `Φ` and `H^{(8,6,1)}` are
-swap symmetric this is twice the paper's quantity.  It is **not proved in Lean**; see the plan
-(§10): case (a) needs `spinZ_scaledTip_full` and the plain tip with the compactness of
+swap symmetric this is twice the paper's quantity.  The Part II instance is proved
+(`l4PartIINuV`); the Part I instance `L4PartINuV` is a **named input, not proved in Lean**; see the
+plan (§10): case (a) needs `spinZ_scaledTip_full` and the plain tip with the compactness of
 `isl:F3`(2); case (b) needs the box symbol `M = exp(aQ)` of `K.4`(2)-(3) in `tip_average` with
 the monotone-in-`κ̃` argument of `spinnotes:L4` (b)(i)-(iii); case (c) needs the compactness
 argument with `eq:L29a`, `K.4a`(2), `isl:F3`(2); all of them need the transfer from a
@@ -333,7 +331,7 @@ def L4SliceBound (F : (ℝ × ℝ → ℝ) → ℝ → ℝ × ℝ → ℝ) : Pro
 /-- Part I against `dν_V` (`spinnotes:L4`, cases (a)-(c)); a named input. -/
 def L4PartINuV : Prop := L4SliceBound partISum
 
-/-- Part II against `dν_V` (`spinnotes:L4`, the Virasoro shift ratio); a named input. -/
+/-- Part II against `dν_V` (`spinnotes:L4`, the Virasoro shift ratio); proved as `l4PartIINuV`. -/
 def L4PartIINuV : Prop := L4SliceBound partIITailSum
 
 /-! ### Section 4: the `eq:L24` chain at fixed `(a, δ_c)` -/
@@ -590,20 +588,111 @@ lemma l4T_eq_kappa (K a : ℝ) : l4T K a = (kappaStar - l4Delta K a) * a := by
 lemma l4Tcut_eq_kappa (K a : ℝ) : l4Tcut K a = (kappaStar - 11 / 12 * l4Delta K a) * a := by
   unfold l4Tcut l4Kappa l4Eps; ring
 
+lemma kappaStar_lt_one : kappaStar < 1 := by
+  unfold kappaStar xiStar
+  have h1 := arsinh_one_lt_089
+  have hpi := Real.pi_gt_three
+  have h0 : 0 ≤ Real.arsinh 1 / π :=
+    div_nonneg (Real.arsinh_nonneg_iff.2 zero_le_one) Real.pi_pos.le
+  have : Real.arsinh 1 / π < 1 / 2 := by
+    rw [div_lt_iff₀ Real.pi_pos]; linarith
+  nlinarith
+
+lemma l4Delta_nonneg {K a : ℝ} (hK : 0 ≤ K) (ha : 1 ≤ a) : 0 ≤ l4Delta K a := by
+  unfold l4Delta
+  exact mul_nonneg hK (Real.rpow_nonneg (div_nonneg (Real.log_nonneg ha) (by linarith)) _)
+
+/-- **Part II against `dν_V` is proved** (`spinnotes:L4`, "Part II ($t' \ge T_{\rm cut}$)": the Virasoro
+shift ratio).  For every `D` and every `K ≥ 1` (so `K₀ = 1`) there is `a₀` such that for `a ≥ a₀` and
+`Φ ∈ SpinTestClass a`, `∫_{Ω_0^ℤ ∩ {t<T}} Part II dν_V ≤ C a^{-D} M[Φ]` with `C = 16(1 + 48/0.4⁴)³`
+absolute.  From `partIITailSum_nuV_le` with `T_cut - T = δ_c a/12 = (K/12) a^{1/3}(log a)^{2/3}` (here
+only `≥ a^{1/3}/12` is used). -/
+theorem l4PartIINuV : L4PartIINuV := by
+  intro D
+  refine ⟨1, 16 * (1 + 48 / (0.4 : ℝ) ^ 4) ^ 3, le_rfl, by positivity, fun K hK => ?_⟩
+  have hc : 0 < Real.sqrt 2 / 24 / (|D| + 1) := by positivity
+  have hlog := (isLittleO_log_rpow_atTop (r := (1 : ℝ) / 3) (by norm_num)).def hc
+  have hev : ∀ᶠ a : ℝ in atTop, 216 ≤ a ∧ l4Delta K a < 1 / 100 ∧ 24 ≤ a ^ ((1 : ℝ) / 3) ∧
+      Real.log a ≤ Real.sqrt 2 / 24 / (|D| + 1) * a ^ ((1 : ℝ) / 3) := by
+    filter_upwards [eventually_ge_atTop (216 : ℝ), (delta_tendsto (K := K)).eventually
+      (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 100)),
+      (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 3)).eventually_ge_atTop 24,
+      hlog] with a h1 h2 h3 h4
+    refine ⟨h1, h2, h3, ?_⟩
+    have ha0 : 0 < a := by linarith
+    have : 0 ≤ a ^ ((1 : ℝ) / 3) := Real.rpow_nonneg ha0.le _
+    rwa [Real.norm_of_nonneg (Real.log_nonneg (by linarith)), Real.norm_of_nonneg this] at h4
+  obtain ⟨a0, ha0⟩ := eventually_atTop.1 hev
+  refine ⟨a0, fun a ha Φ hΦ => ?_⟩
+  obtain ⟨h216, hδ, hy, hlg⟩ := ha0 a ha
+  have ha0' : 0 < a := by linarith
+  have hlog0 : 1 ≤ Real.log a := by
+    rw [Real.le_log_iff_exp_le ha0']
+    have := Real.exp_one_lt_d9
+    linarith
+  have hδ0 : 0 ≤ l4Delta K a := l4Delta_nonneg (by linarith) (by linarith)
+  -- `δ a = K a^{1/3} (log a)^{2/3} ≥ a^{1/3}`
+  have hda : l4Delta K a * a = K * a ^ ((1 : ℝ) / 3) * Real.log a ^ ((2 : ℝ) / 3) := by
+    have h1 := l4T_eq (K := K) ha0' (by linarith)
+    rw [l4T_eq_kappa] at h1
+    linarith
+  have hda_ge : a ^ ((1 : ℝ) / 3) ≤ l4Delta K a * a := by
+    have hl : 1 ≤ Real.log a ^ ((2 : ℝ) / 3) := Real.one_le_rpow hlog0 (by norm_num)
+    have hy0 : 0 ≤ a ^ ((1 : ℝ) / 3) := Real.rpow_nonneg ha0'.le _
+    rw [hda]
+    nlinarith [mul_le_mul hK hl zero_le_one (by linarith), mul_nonneg hy0 (by linarith : (0 : ℝ) ≤ K - 1)]
+  set P : ℝ := l4Tcut K a - l4T K a with hP
+  have hPeq : P = l4Delta K a * a / 12 := by
+    rw [hP, l4T_eq_kappa, l4Tcut_eq_kappa]; ring
+  have hκ := kappaStar_sub_pos
+  have hκ1 := kappaStar_lt_one
+  have hT0 : 0 < l4T K a := by
+    rw [l4T_eq_kappa]; exact mul_pos (by linarith) ha0'
+  have hTa : l4T K a ≤ a := by
+    rw [l4T_eq_kappa]; nlinarith
+  have hP2 : 2 ≤ P := by rw [hPeq]; linarith
+  have hPa : P ≤ a := by rw [hPeq]; nlinarith
+  obtain ⟨hint, hle⟩ := partIITailSum_nuV_le (by linarith) hT0 hTa
+    (by rw [← hP]; exact hP2) (by rw [← hP]; exact hPa) hΦ
+  refine ⟨hint, hle.trans ?_⟩
+  set M : ℝ := ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) with hM
+  have hM0 : 0 ≤ M := integral_nonneg fun _ => abs_nonneg _
+  -- `exp(-(√2/2) P) ≤ a^{-D}`
+  have hexp : Real.exp (-(Real.sqrt 2 / 2) * (l4Tcut K a - l4T K a)) ≤ a ^ (-D) := by
+    rw [← hP, Real.rpow_def_of_pos ha0']
+    refine Real.exp_le_exp.2 ?_
+    have hs2 := Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2)
+    have hPy : a ^ ((1 : ℝ) / 3) / 12 ≤ P := by rw [hPeq]; linarith
+    have hDl : D * Real.log a ≤ |D| * Real.log a :=
+      mul_le_mul_of_nonneg_right (le_abs_self D) (by linarith)
+    have hD2 : |D| * Real.log a ≤ Real.sqrt 2 / 24 * a ^ ((1 : ℝ) / 3) := by
+      have := mul_le_mul_of_nonneg_left hlg (abs_nonneg D)
+      have e : |D| * (Real.sqrt 2 / 24 / (|D| + 1) * a ^ ((1 : ℝ) / 3)) =
+          (|D| / (|D| + 1)) * (Real.sqrt 2 / 24 * a ^ ((1 : ℝ) / 3)) := by
+        field_simp
+      rw [e] at this
+      have hfrac : |D| / (|D| + 1) ≤ 1 := by
+        rw [div_le_one (by positivity)]; linarith
+      have hpos : 0 ≤ Real.sqrt 2 / 24 * a ^ ((1 : ℝ) / 3) := by positivity
+      nlinarith [mul_le_mul_of_nonneg_right hfrac hpos]
+    nlinarith [mul_le_mul_of_nonneg_left hPy hs2.le]
+  have hC : 0 ≤ 16 * (1 + 48 / (0.4 : ℝ) ^ 4) ^ 3 := by positivity
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp hC) hM0
+
 /-- **Lemma L.4 (`spinnotes:L4`), the non-existence form** (`eq:L22` before the translation to
-`Δ_best`): conditional on the named inputs `L4PartINuV`, `L4PartIINuV` (Part I and Part II against
-`dν_V`) and the certified enclosures `SpinZAuxEnclosure`, there are `K ≥ 1` and `a₀` such that
+`Δ_best`): conditional on the named input `L4PartINuV` (Part I against `dν_V`; Part II is
+`l4PartIINuV`) and the certified enclosures `SpinZAuxEnclosure`, there are `K ≥ 1` and `a₀` such that
 for every `a ≥ a₀` and every `Φ ∈ Ā_spin` which is `≥ 0` on `Ω_0^ℤ(T)`,
 `T = (κ_* - δ_c) a = κ_* a - K a^{1/3} (log a)^{2/3}` (`l4T_eq`),
 `Φ_vac + M[Φ]/2 ≤ 0`.  In particular there is no such `Φ` with `Φ_vac ≥ 0` and `M[Φ] > 0`,
 nor with `Φ_vac > 0`. -/
-theorem spinZ_L4_core (E : SpinZAuxEnclosure) (hI : L4PartINuV) (hII : L4PartIINuV) :
+theorem spinZ_L4_core (E : SpinZAuxEnclosure) (hI : L4PartINuV) :
     ∃ K c0 : ℝ, 1 ≤ K ∧ ∀ a : ℝ, c0 ≤ a → ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
       (∀ p ∈ narOmega, l4T K a ≤ p.1 + p.2 → 0 ≤ spinEvalT Φ p) →
       spinPhiVac a Φ + (1 / 2) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) ≤ 0 := by
   obtain ⟨C4, C5, Cb, P, hC4, hC5, hCb, hP, hcore⟩ := l4_core E
   obtain ⟨K1, C1, hK1, hC1, hI5⟩ := hI 5
-  obtain ⟨K2, C2, hK2, hC2, hII5⟩ := hII 5
+  obtain ⟨K2, C2, hK2, hC2, hII5⟩ := l4PartIINuV 5
   set K : ℝ := max K1 K2 with hKdef
   have hK : 1 ≤ K := le_trans hK1 (le_max_left _ _)
   obtain ⟨aI, haI⟩ := hI5 K (le_max_left _ _)
@@ -646,14 +735,14 @@ theorem spinZ_L4_core (E : SpinZAuxEnclosure) (hI : L4PartINuV) (hII : L4PartIIN
 /-- **Lemma L.4 (`spinnotes:L4`)**, in the form of the paper: there is no
 `Φ ∈ Ā_spin` with `Φ_vac ≥ 0`, `M[Φ] > 0` and `Φ ≥ 0` on `Ω_0^ℤ(T)`,
 `T = κ_* a - K a^{1/3} (log a)^{2/3}`, for all large `a = (c - 1)/12`
-(conditional on `L4PartINuV`, `L4PartIINuV`, `SpinZAuxEnclosure`). -/
-theorem spinZ_L4 (E : SpinZAuxEnclosure) (hI : L4PartINuV) (hII : L4PartIINuV) :
+(conditional on `L4PartINuV`, `SpinZAuxEnclosure`). -/
+theorem spinZ_L4 (E : SpinZAuxEnclosure) (hI : L4PartINuV) :
     ∃ K c0 : ℝ, 1 ≤ K ∧ ∀ a : ℝ, c0 ≤ a → ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
       0 ≤ spinPhiVac a Φ → 0 < ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) →
       ¬ ∀ p ∈ narOmega,
         kappaStar * a - K * a ^ ((1 : ℝ) / 3) * Real.log a ^ ((2 : ℝ) / 3) ≤ p.1 + p.2 →
           0 ≤ spinEvalT Φ p := by
-  obtain ⟨K, c0, hK, hcore⟩ := spinZ_L4_core E hI hII
+  obtain ⟨K, c0, hK, hcore⟩ := spinZ_L4_core E hI
   refine ⟨K, max c0 3, hK, fun a ha Φ hΦ hvac hM hfeas => ?_⟩
   have ha0 : 0 < a := by have := le_max_right c0 3; linarith
   have hlog : 0 ≤ Real.log a := Real.log_nonneg (by have := le_max_right c0 3; linarith)
@@ -664,13 +753,13 @@ theorem spinZ_L4 (E : SpinZAuxEnclosure) (hI : L4PartINuV) (hII : L4PartIINuV) :
 /-- **Lemma L.4 in terms of the optimal integer-spin gap** (`eq:L22`): if the feasibility set
 defining `T(Ā_spin; Ω_ℤ)` is non-empty (it is, by `spinThrInf_int_le_certified` of `SpinZAssembly`,
 not imported here), `κ_* a - K a^{1/3}(log a)^{2/3} ≤ spinThrInf` for all large `a`
-(conditional on `L4PartINuV`, `L4PartIINuV`, `SpinZAuxEnclosure`). -/
-theorem spinZ_L4_thr (E : SpinZAuxEnclosure) (hI : L4PartINuV) (hII : L4PartIINuV) :
+(conditional on `L4PartINuV`, `SpinZAuxEnclosure`). -/
+theorem spinZ_L4_thr (E : SpinZAuxEnclosure) (hI : L4PartINuV) :
     ∃ K c0 : ℝ, 1 ≤ K ∧ ∀ a : ℝ, c0 ≤ a →
       {T : ℝ | 0 < T ∧ ∃ Φ, SpinIsFeasible (SpinTestClass a) integerSpinCone a T Φ}.Nonempty →
       kappaStar * a - K * a ^ ((1 : ℝ) / 3) * Real.log a ^ ((2 : ℝ) / 3) ≤
         spinThrInf (SpinTestClass a) integerSpinCone a := by
-  obtain ⟨K, c0, hK, hcore⟩ := spinZ_L4_core E hI hII
+  obtain ⟨K, c0, hK, hcore⟩ := spinZ_L4_core E hI
   refine ⟨K, max c0 3, hK, fun a ha hne => ?_⟩
   have ha3 : 3 ≤ a := le_trans (le_max_right _ _) ha
   have ha0 : 0 < a := by linarith
@@ -687,13 +776,13 @@ theorem spinZ_L4_thr (E : SpinZAuxEnclosure) (hI : L4PartINuV) (hII : L4PartIINu
 /-- `eq:L22` in the variable `c` (`a = (c - 1)/12`, `(1 + κ_*)(c-1)/12 = (c - 1)/Λ_V`):
 `spinDeltaInt c ≥ (1 + κ_*) (c - 1)/12 - K ((c-1)/12)^{1/3} (log ((c-1)/12))^{2/3}`
 (same hypotheses as `spinZ_L4_thr`). -/
-theorem spinZ_L4_gap (E : SpinZAuxEnclosure) (hI : L4PartINuV) (hII : L4PartIINuV) :
+theorem spinZ_L4_gap (E : SpinZAuxEnclosure) (hI : L4PartINuV) :
     ∃ K c0 : ℝ, 1 ≤ K ∧ ∀ c : ℝ, c0 ≤ c →
       {T : ℝ | 0 < T ∧ ∃ Φ, SpinIsFeasible (SpinTestClass ((c - 1) / 12)) integerSpinCone
         ((c - 1) / 12) T Φ}.Nonempty →
       (1 + kappaStar) * ((c - 1) / 12) - K * ((c - 1) / 12) ^ ((1 : ℝ) / 3) *
           Real.log ((c - 1) / 12) ^ ((2 : ℝ) / 3) ≤ spinDeltaInt c := by
-  obtain ⟨K, a0, hK, h⟩ := spinZ_L4_thr E hI hII
+  obtain ⟨K, a0, hK, h⟩ := spinZ_L4_thr E hI
   refine ⟨K, 12 * a0 + 1, hK, fun c hc hne => ?_⟩
   have ha : a0 ≤ (c - 1) / 12 := by linarith
   have := h ((c - 1) / 12) ha hne
@@ -701,6 +790,10 @@ theorem spinZ_L4_gap (E : SpinZAuxEnclosure) (hI : L4PartINuV) (hII : L4PartIINu
   linarith
 
 /-! ### Axiom checks -/
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.l4PartIINuV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.l4PartIINuV
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.abs_spinEvalT_le_partSums' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

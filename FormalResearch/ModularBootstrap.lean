@@ -1232,6 +1232,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL6ScaledFull
 public import FormalResearch.ModularBootstrap.Spin.SpinZL5Shift
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4Beff
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4Calc
+public import FormalResearch.ModularBootstrap.Spin.SpinZL4NuVShift
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuTildeShift
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuTildeIntegral
