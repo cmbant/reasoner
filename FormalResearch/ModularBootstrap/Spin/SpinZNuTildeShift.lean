@@ -38,8 +38,8 @@ Main results:
 Class: **proved, unconditional** for the shift algebra and the change of variables. Scope relative
 to the paper (see the report):
 * The LHS of `spinZ_eqL28_shift` is written as the slice decomposition (`lintegral_nuTildeV`'s
-  right-hand side) of `∫_{t≤10a}|H_n - F| dν̃_V`, not as a `ν̃_V`-integral: measurability of `H_n`
-  (through `round`, `natAbs`, `sqrt`) is not formalised. The pointwise identification of `H_n` with
+  right-hand side) of `∫_{t≤10a}|H_n - F| dν̃_V`; its `ν̃_V`-integral form, with `H_n` measurable,
+  is `spinZ_eqL28_shift_integral` (`Spin/SpinZNuTildeIntegral`). The pointwise identification of `H_n` with
   `h8ShiftOp` holds on the slices `E > |J|`, where `t_L, t_R > 0` and `t_L - t_R = J ∈ ℤ`.
 * The right-hand side is the honest `ν̃_V`-integral of the measurable `1_{t≤T} |F|`.
 * `F` is any measurable swap-symmetric function of `(t_L, t_R)`; `F = spinEvalT Φ` gives `Φ_n`.
