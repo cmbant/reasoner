@@ -1236,6 +1236,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL5Shift
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4Beff
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4Calc
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4Edge
+public import FormalResearch.ModularBootstrap.Spin.SpinZL4BoxSlope
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4NuVShift
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4TipNeg

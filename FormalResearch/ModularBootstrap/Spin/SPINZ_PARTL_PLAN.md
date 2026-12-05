@@ -296,6 +296,7 @@ Statement shape: `spinZ_L4_core`: for `K ≥ 1`, `a ≥ a₀`, `Φ ∈ SpinTestC
 | (b)(i) plain slope `> 0.9`, `I < 82/75` | `szF_I_lt_82_75`, `plain_slope_gain` |
 | (b)(iii) edge losses `< 0.86`, `< 0.77 < 0.9` | `edge_loss_k4b`, `edge_loss_k4c`, `edge_losses_lt_gain` |
 | (b)(iii) `E_raw` Lipschitz bound | `edge_envelope_lipschitz` (abstract convex-combination argument), `exp_lower_of_logderiv`; the explicit `|∂_u log D| ≤ C_{Δ'}` is `lEdgeD_logderiv_le`, `lEdgeD_envelope_lipschitz` (`Spin/SpinZL4Edge`) |
+| (b)(i)+(iii) monotone-in-`κ̃` step, `12C₁^eff(κ',Δ') ≤ -cbox` for `κ' ∈ [0.24, κ_*]` | `SpinZL4BoxSlope`: `plain_gain_integrated`, `monotone_gain_loss`, `effLinearCoeff_le_of_cert` (named: `EdgeLossInG`, the slit and edge endpoint bounds; `edge_envelope_kappa_lipschitz`) |
 | Part II against `dν_V` (Virasoro shift ratio) | `l4PartIINuV` (`partIITailSum_nuV_le`, `nuV_shift_abs_le`, `lintegral_nuV_shift_le`, `nuTildeG_product_le`, `rate_ge`) |
 | Part I against `dν_V`, transfer step | `partISum_nuV_le_of_slice` (`rhoV_le_exp`, `lintegral_nuV_le_of_density`) |
 | Part I against `dν_V`, circle bound for the `K.4`(2) box symbol; slit transport (b)(ii) | `pk0BoxRows`, `isSlitMajCauchy_mono` (`SpinZL6CircleBox`), via `circle_bound_gen`/`tip_average_gen` (`SpinZL6CircleGen`) |
