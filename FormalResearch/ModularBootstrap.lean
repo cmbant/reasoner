@@ -1227,6 +1227,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL7PotJet
 public import FormalResearch.ModularBootstrap.Spin.SpinZNearTipSlit
 public import FormalResearch.ModularBootstrap.Spin.SpinZSmallSpinInputs
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Circle
+public import FormalResearch.ModularBootstrap.Spin.SpinZL7L41
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Scaled
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6ScaledFull
 public import FormalResearch.ModularBootstrap.Spin.SpinZL5Shift
