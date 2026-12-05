@@ -214,8 +214,8 @@ Review answer: `/home/user/scratch/codex/spinz_answer.md` (not in the repo; the 
   (`verify_spinning_integer_p4_edge_full.py`, captured log: `D_e < 4.759`, `D_tot < 15.70`, `c1_P4 > 43.10`): relax
   `SpinZEnclosures.k1_edge` from `3.73 Δ²` to `4.76 Δ²` (or state the consumed combined budget `D_tot ≤ 16.46`), since the consumers
   (L.3a localisation, L.7 critical penalty) need only `c1_P4 > 40`. Weakening a named-input field only weakens the assumption; do it when
-  the K.4 assembly is written, together with the measurable-representative clamping (edge cap `[−W, W]` by the measurable total Wiener
-  norm, slit caps `2W` and the local quadratic cap from `K16`; overwrite the null disagreement set by the valid cap).
+  the K.4 assembly is written, together with the measurable-representative clamping (done: `Spin/SpinZK4Clamp`; the raw edge witness is capped by `[−W, W]`, the corrected
+  envelope only by `W − Re h + shift ≤ 2W + shift`).
 - **L.8 / L.8a (no-cancellation, subweight form; supersedes the `Q_n = Σ weight·H²/D` route).** Hypotheses: real-on-real holomorphic
   rows with `Σ_j sup_K |H_nj| ≤ C_K` on each compact disc, weights `0 ≤ v_nj ≤ 1`, `Σ_j v_nj H_nj → 0` locally uniformly, and
   `Σ_j v_nj ∫_I H_nj⁻ → 0` on one real open interval `I`. For any moving subweights `0 ≤ w_nj ≤ v_nj`, a normal-family sublimit `g`
@@ -246,11 +246,14 @@ Review answer: `/home/user/scratch/codex/spinz_answer.md` (not in the repo; the 
   `fN, fD, fE, fU, fB` (`SpinZFStarDescent`); `g₁q_* = −c_gζ² + O(ζ⁴)`, `eq:L-symbol-jet`, `K = O(Δ)`; and the analytic local slit cap
   `T_{A,Δ}(v) ≤ CΔ²v²` on `0 < v ≤ v₀` (`|P₄(q)−P₄(q')| ≤ Cv²|q−q'|`, K.16 on the reference circle, then the trial radius), so the
   near-tip part of `B_S` needs no new enclosure field. Clamp `k1_slit`'s witness by this cap on `v ≤ v₀`; budgets only improve.
-- **Measurable clamping wrapper (K.4).** Use a measurable representative of the integrable clamped *corrected* envelope
-  `e₀ = max 0 (edgeG F Em shift)` with the measurable cap `2W + shift`, overwritten by the cap on a measurable null superset of the
-  disagreement set; recover a raw witness as `Em' = e + Re h − shift` if needed. Same for `Tm/v²` (cap `2W`, plus the local quadratic cap).
-  `smallSpin_sigma_ge_seven` keeps its conclusion for clamped witnesses by monotonicity of the integral corrections. At `δ = 0` the same
-  arithmetic gives the L.7(1) critical penalty `−40Δ²`.
+- **Measurable clamping wrapper (K.4): done** (`Spin/SpinZK4Clamp`, agy, reviewed). Abstract cores `clamp_isSlitMajTrial`,
+  `clamp_isSlitMajCauchy`, `clamp_isP4SlitMajCauchy`, `clamp_isEdgeMaj_nonneg`, `clamp_isEdgeMaj` (measurable witness, same predicate, integral
+  not larger, explicit caps: edge `cap = W − Re h + shift`, which keeps `|Em'| ≤ W`; slit `2ΔW`); clamped forms of every enclosure field
+  (`k1_edge_clamped`, `k1_slit_clamped`, `k2_*_clamped`, `k3_cover_clamped`); `eq:K15`/`eq:K14` instances with no measurability hypothesis
+  (`k1_slit_eqK15`, `k2_slit_eqK15`, `k1_edge_eqK14(_uniform)`, `k2_edge_eqK14(_uniform)`); `k1_boundary_budget_clamped` and
+  `smallSpin_sigma_ge_seven_clamped_of_quad` (`≤ −7δ − 40Δ²`; at `δ = 0` the L.7(1) penalty). Still to combine with the near-tip clamp of
+  `SpinZNearTipSlit` (take the minimum of both caps). Found: `k3_cover`'s two integrals were unparenthesised (the slit term carried
+  `(2/π)²`); fixed in `SpinZEnclosures`.
 - **L.7(5) linear-jet freezing.** With `F_j = aΔ_j(P₄ − h₄)` and `L_j = −λ_j u(Q−1)` on `|Q| ≤ 6`, `|u| ≤ R`:
   `|F_j − L_j| ≤ Ca^{−1/3}(λ_j²R + λ_jR^{3/2})` and `|e^F − e^L| ≤ |F − L| e^{max(Re F, Re L)}`; Cauchy gives
   `|c_jm − p_jm| ≤ 6^{−m}(…)e^{Cλ_jR}` and, since `λ_r − λ_j = mε`, `|p_jm − p_rm| ≤ C6^{−m}mεR e^{Cλ_rR}`. The shift `d_m = m/s_a` is exact;
