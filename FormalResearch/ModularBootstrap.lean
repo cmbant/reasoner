@@ -1970,6 +1970,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5CombGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowGW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperGWUncond
 public import FormalResearch.ModularBootstrap.FiveTerm.CtuO1GW
+public import FormalResearch.ModularBootstrap.FiveTerm.SingleLevelC0Star
+public import FormalResearch.ModularBootstrap.FiveTerm.IntMainFiveTerm
 public import FormalResearch.ModularBootstrap.FiveTerm.CtuTable
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5A3E9GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE9GWUncond

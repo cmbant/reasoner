@@ -13,6 +13,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.DominatedHB
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveMixture
 public import FormalResearch.ModularBootstrap.Integrality.IntegerObstructionSrc
+public import FormalResearch.ModularBootstrap.GeneralWeight.Main
 
 /-!
 # Assembly of `pmix:main` (Theorem PM) and `pmix:dominated` (Corollary PM-S) from proved Lean theorems
@@ -24,9 +25,9 @@ Each declaration's docstring gives its paper label, its scope, and where its Lea
 ## Theorem PM (`pmix:main`), positive finite mixtures `M : MixtureData`
 
 * **(1), two-sided `O(1)` law:** `pmix_main_1_two_sided` (`MixtureData.pmix_o1_mixture`), and the
-  level clause `pmix_main_1_levels`. The explicit liminf sharpening is `pmix_main_1_liminf`, conditional on
-  the component hypothesis `hcomp` (the weak lower bound `T_weak(n) >= T_*(n) + c0_i - o(1)` of each
-  component, which the paper gets from `ctu:c0` with `int:strict-weak`; that input is FIVE-W and is not in Lean).
+  level clause `pmix_main_1_levels`. The explicit liminf sharpening is `pmix_main_1_liminf`, unconditional: the
+  component weak lower bounds `T_weak,i(n) >= T_*(n) + c_0^*(w,Q_i) - o(1)` (the paper's `ctu:c0` with `int:strict-weak`)
+  are the general-weight `generalWeight_T_weak_c0_lower` (FIVE-W), consumed through `GeneralWeight.pmix_liminf_unconditional`.
 * **(2), duality and attainment:** `pmix_main_2_duality` (`pmix_duality_mixture`, attainment of the
   positive-measure optimum and strong duality in the rebased parameter), `pmix_main_2_weak_eq`
   (`T_weak = T_mix` for all large `n`), and `pmix_main_2_integer` (`int_obstr_a_mixture`: integer optimum,
@@ -120,22 +121,21 @@ theorem pmix_main_1_levels (M : MixtureData) :
 #guard_msgs (whitespace := lax) in
 #print axioms pmix_main_1_levels
 
-/-- **`pmix:main` (1), sharp liminf, conditional.** Under the component hypothesis `hcomp` (for each component `i`,
-`T_weak,i(n) >= T_*(n) + c0_i - o(1)`), the liminf of `T_mix(c) - T_*(c)` is at least
-`min_i (c0_i - 12 xi_bar r_i)`, the paper's `pmix:main-liminf` with `c0_i = c_0^*(w, Q_i)`. The paper derives `hcomp`
-from `ctu:c0` and `int:strict-weak`; that input (FIVE-W, `ctu:c0`) is not in Lean, so this clause is conditional on
-`hcomp`, which is an explicit argument. Lean: `pmix_liminf_of_component_c0` (its first conjunct is the
-eventual two-sided bound with the same `m0`; the second conjunct is the liminf chain). -/
-theorem pmix_main_1_liminf (M : MixtureData) (c0 : Fin M.s → ℝ)
-    (hcomp : ∀ i : Fin M.s, ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℝ in atTop,
-      TStar n + c0 i - ε ≤ (M.Q i).T_weak n) :
+/-- **`pmix:main` (1), sharp liminf** (`pmix:main-liminf`, unconditional). With `c0_i = c_0^*(w, Q_i)`
+(`c0StarOf`) and `m0 = min_i (c0_i - 12 xi_bar r_i)`, the liminf of `T_mix(c) - T_*(c)` is at least `m0`. The component
+hypothesis `T_weak,i(n) >= T_*(n) + c0_i - o(1)` (the paper's `ctu:c0` with `int:strict-weak`) is the general-weight
+lower bound `generalWeight_T_weak_c0_lower` (FIVE-W, mesoscopic-circle route), so no hypothesis remains. The first
+conjunct is the eventual two-sided bound `m0 - eps <= T_weak - T_* <= T_V - T_*`; the second is the liminf chain.
+Lean: `GeneralWeight.pmix_liminf_unconditional`. -/
+theorem pmix_main_1_liminf (M : MixtureData) :
+    let c0 : Fin M.s → ℝ := fun i => c0StarOf (M.Q i).w (M.Q i).hw (M.Q i)
     let m0 := Finset.univ.inf' ⟨⟨0, M.hs⟩, Finset.mem_univ _⟩ (fun i => c0 i - 12 * xiBar * M.r i)
     (∀ ε : ℝ, 0 < ε → ∀ᶠ c : ℝ in atTop,
       m0 - ε ≤ M.toSource.T_weak c - TStar c ∧ M.toSource.T_weak c - TStar c ≤ M.toSource.T_V c - TStar c) ∧
     (m0 ≤ Filter.liminf (fun c : ℝ => M.toSource.T_weak c - TStar c) atTop ∧
       Filter.liminf (fun c : ℝ => M.toSource.T_weak c - TStar c) atTop ≤
         Filter.liminf (fun c : ℝ => M.toSource.T_V c - TStar c) atTop) :=
-  pmix_liminf_of_component_c0 M c0 hcomp
+  GeneralWeight.pmix_liminf_unconditional M
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.pmix_main_1_liminf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
