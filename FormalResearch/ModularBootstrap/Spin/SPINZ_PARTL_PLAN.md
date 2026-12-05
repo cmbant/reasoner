@@ -321,7 +321,7 @@ Statement shape: `spinZ_L4_core`: for `K ≥ 1`, `a ≥ a₀`, `Φ ∈ SpinTestC
    monotone argument, `isSlitMajCauchy_mono` (`Sm` at `κ_*` is a majorant at every `κ' ≤ κ_*`, so `B_S(κ_loc) ≤ B_S(κ_*)`).
    Still open: (1) a `BoxRows` instance for the `K.4`(3) family `polyFam` (`σφ₃(ζ)p_r(τ(ζ))`, `h = 0`; `W` bounded; the `pk0` K2 §3-§4 chain adapted: multiplied slice, `eq:K14`, `eq:K15`, tip inversion; the
    `BoxRows.growth` already reads `exp(a(Δ+1)C(1+|Re b|))`, which covers the `Δ`-independent scale `σ = 1`; the multiplier there is `exp(a c P₀)` with `c = Δ` or `1` and `P₀ = Σ φ₃ p_r q^r`, so the chain is that of `pk0` with `Δ ↦ c`, `h = 0`);
-   (2) the edge half: transport of `Em` from `κ_*` to `κ'` via `edge_envelope_lipschitz` with the explicit `C_{Δ'} = 4 + 4/(3√Δ')` (taken as a named hypothesis; formalised separately), and
+   (2) the edge half: transport of `Em` from `κ_*` to `κ'` via `lEdgeD_envelope_lipschitz` (`Spin/SpinZL4Edge`, `C_{Δ'} = lEdgeC Δ' = 4 + 4/(3√Δ')`; to bridge: its `b_L` is defined by components (`lEdgeB`, `lEdgeB_sq`) rather than as `csqrt`, and `edgeQuad`/`qEdge` use `r̃` not the `A`-independent `ρ_q` coordinate), and
    `∂_κ̃ u_A = (1/8) tanh(πu_A)tanh(πb_t)/b_t`; (3) `σ(κ') ≥ c_box'` by integrating `plain_slope_gain` against the edge loss (`edge_loss_k4b/c`, `edge_losses_lt_gain`);
    (4) the instantiation: `CircleBase` caps from `k2_*_clamped`/`k3_cover_clamped`, uniform `TipHyp` (`tip_uniform_compact`), `v₀`, `B₁` (slit cap `O(v³)` via the trial radius, `eq:K5`),
    fixed `ρ` with `D₃ρ^{3/2} + D₂ρ < c σ √ρ`, and the conversion `‖H_j(b')e^{12aL}‖ ≤ ...` to `partITerm` (as in `l4PartISlice_a1`);

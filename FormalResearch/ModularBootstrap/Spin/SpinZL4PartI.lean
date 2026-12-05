@@ -21,7 +21,8 @@ family), the monotone-in-`κ̃` argument of `spinnotes:L4` (b)(i)-(iii) and the 
 Lipschitz constant `C_{Δ'} = 4 + 4/(3 √Δ')`.  The circle bound is generic (`SpinZL6CircleGen`) and holds
 for the `K.4`(2) symbol `P_{K,0}` (`pk0BoxRows`, `SpinZL6CircleBox`, with the slit transport
 `isSlitMajCauchy_mono`); the `K.4`(3) polynomial family, the edge transport and the assembly into
-the slice bound are not formalised.  The sub-case `t' < 0.24 a` of (b) is proved
+the slice bound are not formalised (the explicit edge Lipschitz constant is `lEdgeD_envelope_lipschitz`,
+`SpinZL4Edge`, not yet bridged to `edgeQuad`).  The sub-case `t' < 0.24 a` of (b) is proved
 (`l4PartISlice_b1`, `SpinZL4PartIb`).
 
 **Proved** (guards `[propext, Classical.choice, Quot.sound]`; assumes `SpinZEnclosures`, and
@@ -46,7 +47,8 @@ are `K₀ ≥ 1`, `C ≥ 0` such that for every `K ≥ K₀` there is `a₀` wit
 `Φ ∈ SpinTestClass a`, `x ∈ Ω_0^ℤ` and every shift `n` with `5·10⁻⁵ ≤ Δ' ≤ 0.072` and
 `0.24 a ≤ t' < T_cut`, `partITerm Φ T_cut x n ≤ C a^{-D} M[Φ] e^{-2Y(x')}`.  The paper proves this in
 `spinnotes:L4` (b)(i)-(iii) from the box symbol of `K.4`(2)-(3), the tip average with the circle
-bound for the polynomial family, and the edge Lipschitz bound `C_{Δ'} = 4 + 4/(3√Δ')`. -/
+bound for the polynomial family, and the edge Lipschitz bound `C_{Δ'} = 4 + 4/(3√Δ')`
+(`lEdgeD_envelope_lipschitz`). -/
 def L4PartIBoxSlice : Prop :=
   ∀ D : ℝ, ∃ K0 C : ℝ, 1 ≤ K0 ∧ 0 ≤ C ∧ ∀ K : ℝ, K0 ≤ K → ∃ a0 : ℝ, ∀ a : ℝ, a0 ≤ a →
     ∀ Φ : ℝ × ℝ → ℝ, SpinTestClass a Φ → ∀ x ∈ narOmega, ∀ n : ℕ × ℕ × ℕ,
