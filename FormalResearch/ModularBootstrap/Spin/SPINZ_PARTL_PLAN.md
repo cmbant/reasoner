@@ -254,6 +254,14 @@ Review answer: `/home/user/scratch/codex/spinz_answer.md` (not in the repo; the 
   `smallSpin_sigma_ge_seven_clamped_of_quad` (`≤ −7δ − 40Δ²`; at `δ = 0` the L.7(1) penalty). Still to combine with the near-tip clamp of
   `SpinZNearTipSlit` (take the minimum of both caps). Found: `k3_cover`'s two integrals were unparenthesised (the slit term carried
   `(2/π)²`); fixed in `SpinZEnclosures`.
+- **L6 circle bound (done, conditional; `Spin/SpinZL6Circle`).** `circle_bound`, `circle_hyps` (the inputs of `tip_mm_zetaB`),
+  `tip_average_p4`, `tip_average_scaled_p4` (`eq:L-tip-average`, `eq:L-scaled-tip`), bridges `edge_dom_EhOf`, `circleSigma_ge`,
+  `circleD2_le_sqrt`. Inputs still hypotheses: `CircleData` (measurable clamped witnesses with linear caps: supply from `SpinZK4Clamp`
+  composed with the near-tip clamp of `SpinZNearTipSlit`) and `TipHyp` with fixed `(r, M, N)`. **Next:** the small-spin instantiation
+  (`smallSpin_L6iii_inputs` + clamping + `tip_uniform` near `(A,Δ) = (1,0)`, giving `eq:L-scaled-tip` outright). **Gap vs paper:** the paper
+  asserts the tip-expansion radius and remainder uniformly on compact `b_t` ranges with `A > 0`; Lean's `tip_uniform` covers only a
+  neighbourhood of `(1,0)`. Enough for the small-spin use; the fixed-radius use `eq:L29c` on wider cones (L.4) needs a compactness version
+  of `tip_uniform` (same holomorphy argument at each `(A₀,Δ₀)`, then a finite cover).
 - **L.7(5) linear-jet freezing.** With `F_j = aΔ_j(P₄ − h₄)` and `L_j = −λ_j u(Q−1)` on `|Q| ≤ 6`, `|u| ≤ R`:
   `|F_j − L_j| ≤ Ca^{−1/3}(λ_j²R + λ_jR^{3/2})` and `|e^F − e^L| ≤ |F − L| e^{max(Re F, Re L)}`; Cauchy gives
   `|c_jm − p_jm| ≤ 6^{−m}(…)e^{Cλ_jR}` and, since `λ_r − λ_j = mε`, `|p_jm − p_rm| ≤ C6^{−m}mεR e^{Cλ_rR}`. The shift `d_m = m/s_a` is exact;
