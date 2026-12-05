@@ -1264,6 +1264,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZNuTildeIntegral
 public import FormalResearch.ModularBootstrap.Spin.SpinZL5Diff
 public import FormalResearch.ModularBootstrap.Spin.SpinZL5Sign
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Box
+public import FormalResearch.ModularBootstrap.Spin.SpinZL6RangeIII
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8NoCancel
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Limit
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Inputs
