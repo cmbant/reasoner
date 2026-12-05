@@ -11,15 +11,16 @@ open scoped Real BigOperators
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMass
 
-open UpperDesign UpperE8 FormalResearch.Special
+open UpperDesign OuterStrip UpperE8 FormalResearch.Special
 open FormalResearch.ModularBootstrap.Upper.Window
 
-/-- A crude local sample bound suffices for freezing the smooth factors.
-At every site through the split the position defect vanishes exactly. -/
-theorem window_samples_mass_bound :
+/-- A crude local sample bound over `D : UpperDatum` suffices for freezing the smooth factors
+(`cts:upper-vac`, `ctu:upper-transfer`). At every site through the split the position defect
+vanishes exactly. -/
+theorem window_samples_mass_boundOf (D : UpperDatum) :
     UniformEst fun _ C P c _ =>
-      ∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c), Pi0 P c n ≤ C * c ^ (-(1 / 3) : ℝ) := by
-  obtain ⟨r, hr, hS⟩ := site_data
+      ∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c), Pi0Of D P c n ≤ C * c ^ (-(1 / 3) : ℝ) := by
+  obtain ⟨r, hr, hS⟩ := site_dataOf D
   obtain ⟨C0, hC0, hZ⟩ := deltaWKB_le_exists
   refine ⟨r, hr, fun rs hrs hrsr => ?_⟩
   obtain ⟨R, hR, hS⟩ := hS rs hrs hrsr
@@ -35,35 +36,36 @@ theorem window_samples_mass_bound :
   let A := CT * Cs * (10 / 9)
   have hA : 0 ≤ A := by dsimp only [A]; positivity
   let B := 3 * A * kTip ^ (-(2 / 3) : ℝ) * P0.ν0 ^ (1 / 3 : ℝ)
-  refine ⟨max 1 B, le_max_left _ _, fun P hP hPR D hD => ?_⟩
-  obtain ⟨c₁, hS⟩ := hS P hP hPR D hD
+  refine ⟨max 1 B, le_max_left _ _, fun P hP hPR Dv hD => ?_⟩
+  obtain ⟨c₁, hS⟩ := hS P hP hPR Dv hD
   refine ⟨max c₁ 1, fun c hc d hd => ?_⟩
   have hc0 : 0 < c := zero_lt_one.trans_le ((le_max_right _ _).trans hc)
   have hLam := lam_pos' hc0
   obtain ⟨hδ, hε⟩ := hS c ((le_max_left _ _).trans hc) d hd
   let N := Nsplit P.toCutoffParams c
   have hT : ∀ n : ℕ, 2 ≤ n →
-      ∀ T : ℝ, airyProdTailExcept 1 n (uSite P.toCutoffParams c) (epsU P c) (airyZero n : ℂ) = (T : ℂ) →
-        T ≤ CT := by
+      ∀ T : ℝ, airyProdTailExcept 1 n (uSiteOf D.toOuterTipDatum P.toCutoffParams c)
+        (epsUOf D P c) (airyZero n : ℂ) = (T : ℂ) → T ≤ CT := by
     intro n hn T hTn
     exact hTT _ _ (by
       dsimp only [CH, Kr]
       rw [← hP]
-      exact sites_unif P hc0 hCs0 hC0.le hZ hδ hε) n (by omega) T hTn
-  have hpoint (n : ℕ) (hn : n ∈ Finset.Icc 2 N) : Pi0 P c n ≤ A * lam c * (n : ℝ) ^ (-(2 / 3) : ℝ) := by
+      exact sites_unifOf D P hc0 hCs0 hC0.le hZ hδ hε) n (by omega) T hTn
+  have hpoint (n : ℕ) (hn : n ∈ Finset.Icc 2 N) :
+      Pi0Of D P c n ≤ A * lam c * (n : ℝ) ^ (-(2 / 3) : ℝ) := by
     obtain ⟨hn2, hnN⟩ := Finset.mem_Icc.mp hn
     have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
     have hg : 0 < airyZero 1 - airyZero n :=
       sub_pos.mpr (airyZero_lt_of_lt le_rfl (by omega))
-    have he : uSite P.toCutoffParams c n = airyZero n := by
-      unfold uSite
+    have he : uSiteOf D.toOuterTipDatum P.toCutoffParams c n = airyZero n := by
+      unfold uSiteOf
       exact ite_eq_left hnN
     have hlow := g_ge hn2
     have hquo : 0 < 9 / 10 * (n : ℝ) ^ (2 / 3 : ℝ) := by positivity
     simpa only [he, sub_self, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_add] using
       (calc
-        Pi0 P c n ≤ CT * ((airyZero n - uSite P.toCutoffParams c n) ^ 2 + epsU P c n ^ 2) /
-            (airyZero 1 - airyZero n) := pi0_le P c hT hn2
+        Pi0Of D P c n ≤ CT * ((airyZero n - uSiteOf D.toOuterTipDatum P.toCutoffParams c n) ^ 2 +
+            epsUOf D P c n ^ 2) / (airyZero 1 - airyZero n) := pi0_leOf D P c hT hn2
         _ ≤ CT * (Cs * lam c) / (9 / 10 * (n : ℝ) ^ (2 / 3 : ℝ)) := by
           rw [he, sub_self, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_add]
           exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hε n hn2) hCT.le) hg.le).trans
@@ -96,6 +98,35 @@ theorem window_samples_mass_bound :
       dsimp only [B]
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hc0.le _)
+
+/-- A crude local sample bound suffices for freezing the smooth factors (Virasoro specialization,
+re-derived from `window_samples_mass_boundOf virasoroUpperDatum`). -/
+theorem window_samples_mass_bound :
+    UniformEst fun _ C P c _ =>
+      ∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c), Pi0 P c n ≤ C * c ^ (-(1 / 3) : ℝ) := by
+  obtain ⟨r0, hr0, hS⟩ := window_samples_mass_boundOf virasoroUpperDatum
+  have hkt := kTip_pos
+  refine ⟨r0, hr0, fun rs hrs hrs' => ?_⟩
+  obtain ⟨R, hR, hRP⟩ := hS rs hrs hrs'
+  refine ⟨{ R with ν0max := min R.ν0max (kTip / 10) }, lt_min hR (by positivity), fun P0 hP0 => ?_⟩
+  have hok0 : R.ok0 P0 := ⟨hP0.1.trans (min_le_left _ _), hP0.2⟩
+  have hν : P0.ν0 ≤ kTip / 10 := hP0.1.trans (min_le_right _ _)
+  obtain ⟨C, hC, hP⟩ := hRP P0 hok0
+  obtain ⟨cv, -, hvir⟩ := wtipOf_virasoro_eventually P0 hν
+  refine ⟨C, hC, fun P hPP hRok Dv hDv => ?_⟩
+  obtain ⟨c0', hP1c⟩ := hP P hPP ⟨hPP ▸ hok0, hRok.2.1, hRok.2.2⟩ Dv hDv
+  refine ⟨max c0' cv, fun c hc d hd => ?_⟩
+  have h1 := hP1c c ((le_max_left _ _).trans hc) d hd
+  obtain ⟨-, -, -, hPi, -, -⟩ := hvir c ((le_max_right _ _).trans hc)
+  have hsum : ∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c), Pi0Of virasoroUpperDatum P c n =
+      ∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c), Pi0 P c n :=
+    Finset.sum_congr rfl fun n _ => hPi P hPP n
+  dsimp only at h1 ⊢
+  rwa [hsum] at h1
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMass.window_samples_mass_boundOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms window_samples_mass_boundOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMass.window_samples_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
