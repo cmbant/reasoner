@@ -1229,6 +1229,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZSmallSpinInputs
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Circle
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Scaled
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6ScaledFull
+public import FormalResearch.ModularBootstrap.Spin.SpinZL5Shift
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
