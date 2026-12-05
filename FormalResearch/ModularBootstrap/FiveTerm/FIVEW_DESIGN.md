@@ -49,8 +49,7 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | A5 Cardy/density objects (U11-B0) | `gw_thermalMatches` and the `gw_*` instances | `UpperA5CoreGW` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
 
-**Remaining:** A4 only its B5 retirement of Virasoro duplicates (the datum top `a4NOf` and `gw_a4` are done), A5 (U11), the general-weight assembly and the two-sided `ctu:main` (U12), and the
-companions (U13). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
+**Remaining:** A4 only its B5 retirement of Virasoro duplicates (the datum top `a4NOf` and `gw_a4` are done), A5 (U11; its one open input to the upper headline is `UniformEstBuf (C14VacuumOf (gwUpperDatum prob))`), the two-sided `ctu:main` (U12), and the companions (U13). The general-weight upper headline is done conditionally on that A5 input (U12 status below). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
 A5: no sign of `c_1(δ)` or `c_0^*`, no `p = 0` integrability, no `e^{-πx}` outer rate. Every `e^{-π|x-y|}` in E7 is
 Blaschke-pair geometry and weight-free. The genuinely weight-dependent content is small: E7 has 3 files, A4 none,
 and A5's weight dependence is carried by the invariance identities proved in U11-B0.
@@ -420,6 +419,47 @@ from `FPFinal`).
   `c14_combB_small` needs `OuterDatum D.Wslit (KedgeW w) D.g1 D.Gout` as a hypothesis (see U12).
 
 ### U12: general-weight assembly and the two-sided `ctu:main`
+
+**Status (2026-12-05).** Steps 1 and 2 are done. The upper assembly is generalised, the general-weight upper headline is proved
+conditionally on the A5 vacuum estimate (`UpperAssemblyGW`), and the two-sided `ctu:main` is proved conditionally on the same
+estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbrella). Open: `five_term_upper_gw_uncond` and
+`ctu_main_gw_uncond`, each one line once U11-B5 gives `gw_c14_vacuum`.
+
+- **Step 1, constants: done, all by `rfl`.** `Mixtures.c0StarOf w hw prob = FiveTerm.c0StarOf (gwUpperDatum prob).g1` (the
+  `alphaTip` factor unfolds), `GeneralWeight.gamma0WA prob.w prob.hw (jetAmplitude_nullAmp prob) = (gwUpperDatum prob).gamma0`, and
+  `(gwUpperDatum prob).gamma0 = gamma0Of (gwUpperDatum prob).g1 (gwUpperDatum prob).g3`. No lemma is needed.
+- **Abstract assembly core (`UpperFinalAssembly`).** `UpperAssemblyConclusionG src W K G g1 γ0 h0F chiF xsF FcF`, `C14G`, `A4ConclG`
+  and `assembly_of_packagesG` take the source, slit data, comb `h0F`, first site `chiF`, split `xsF` and `FcF` as parameters. The
+  proof is the Virasoro proof with the names substituted. `assembly_of_packages` and `UpperAssemblyConclusion` keep their statements;
+  they are now the instance at `(srcVir, h0Vir, chi1, xsplit, FcVir)`. **The core is abstract in `h0F`, not `h0Of D`:** the record fixes
+  `I.h0 c d = h0Vir P c d` for every `c`, while `h0Of virasoroUpperDatum = h0Vir` only for `c` large (`h0Of_virasoro` takes `hsh`, `hct`).
+  A datum instance cannot give the Virasoro conclusion for all `c`, so the Virasoro record uses the Virasoro functions directly.
+- **`T` is not an argument of the assembly.** `C14VacuumOf D` takes no `T`. The upper assembly and headline are over `D` alone. `T`
+  enters only through `c14_vacuumOf D T` (U11-B5), which supplies the hypothesis in the `C14VacuumOf` form.
+- **Datum layer (`UpperAssemblyGW`, new module).** `UpperAssemblyConclusionOf D` (the core at `srcOf D`, `D.Wslit`,
+  `KedgeW D.prob.w`, `D.Gout`, `D.g1`, `D.gamma0`, `h0Of D`, `chi1Of`, `xsplitOf`, `FcOf D`); `assembly_of_packagesOf D`; and
+  `sharp_upper_of_packagesOf D hG …` (`sharp_upper_of_inputs` with `hG` a hypothesis, since `hG` is not an `UpperDatum` field).
+  **Headline:** `UpperAssemblyGW.five_term_upper_gw_of_vacuum (prob : FixedWeightProblem) (hV : UniformEstBuf fun _ _ CV P c d =>
+  UpperA5Assemble.C14VacuumOf (gwUpperDatum prob) CV P c d) : ∃ Cp c₀, ∀ c ≥ c₀, prob.Delta_best c ≤ P5(c) + Cp c⁻¹ log c`, stated with
+  `Mixtures.c0StarOf prob.w prob.hw prob` and `GeneralWeight.gamma0WA prob.w prob.hw (Mixtures.jetAmplitude_nullAmp prob)`. The other
+  inputs are unconditional: `gw_membership` (A3), `gw_a1` (A1), `gw_a2` (A2), `gw_a4` (A4), `goutWA_outerDatum_g1OutWA` (`hG`).
+  Axioms `[propext, Classical.choice, Quot.sound]`.
+- **Step 2, two-sided `ctu:main`: done conditionally (`FiveTerm/CtuMainGW.lean`, `CtuMainGW.ctu_main_gw_of_vacuum`).** Builds
+  (`lake build FormalResearch.ModularBootstrap.FiveTerm.CtuMainGW`), axioms `[propext, Classical.choice, Quot.sound]`. Headline, with
+  `g1 := Mixtures.g1OutWA prob.w prob.hw (Mixtures.jetAmplitude_nullAmp prob)` and `g3` likewise (`ctu:g13`):
+  `∃ Cm Cp c₀, 0 < Cm ∧ 0 < Cp ∧ ∀ c, c₀ ≤ c →` `c/Λ_V + A_opt c^{1/3} + c0StarOf g1 + c1Langer c^{-1/3} + d2StarOf g1 g3 c^{-2/3} - Cm c^{-1}
+  ≤ prob.Delta_best c ∧ prob.Delta_best c ≤` (same main term) `+ Cp c^{-1} log c`. Matches `ctu:five` term by term: the main terms are
+  the paper's `c/Λ_V`, `A_opt c^{1/3}`, `c_0^* = α_tip g_1`, `c_1^Langer c^{-1/3}`, `d_2^* = 2c_0^*/A_opt c_1^Langer - A_opt γ_0`
+  with `γ_0 = gamma0Of g_1 g_3`; the errors are `-C_- c^{-1}` below (no logarithm, as the lower side gives) and `C_+ c^{-1} log c`
+  above. The two sides' constants agree by `rfl` (`Mixtures.c0StarOf = FiveTerm.c0StarOf g1`, `gamma0WA = gamma0Of g1 g3`,
+  `d2Of (c0StarOf g1) (gamma0Of g1 g3) = d2StarOf g1 g3`), so no reconciling lemma was needed. Proof: the two one-sided
+  bounds (`generalWeight_ctu_five_lower`, `five_term_upper_gw_of_vacuum`) at the threshold `max (max c₀ c₁) 1`, with the constants
+  replaced by `max · 1` (positivity is free: the bounds are monotone in `Cm`, `Cp` for `c ≥ 1`).
+- **Open.** (a) `five_term_upper_gw_uncond prob := five_term_upper_gw_of_vacuum prob (gw_c14_vacuum prob)` and
+  `ctu_main_gw_uncond prob := ctu_main_gw_of_vacuum prob (gw_c14_vacuum prob)`, once U11-B5 provides `gw_c14_vacuum` (one line each).
+  (b) `UpperFiveTermVir` (with `LowerMainVirasoro`) builds after the U12 assembly change.
+
+**Plan (as written before U12 started; the status above supersedes it where they differ).**
 
 - **The upper assembly.** `UpperAssemblyConclusion` (`UpperEstimatesA5` ~242), `assembly_of_packages` and
   `upperAssemblyGoalA5` become `…Of D T`, with
