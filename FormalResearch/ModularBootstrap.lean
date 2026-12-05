@@ -1233,6 +1233,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL5Shift
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4Beff
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4Calc
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4
+public import FormalResearch.ModularBootstrap.Spin.SpinZNuTildeShift
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
