@@ -134,26 +134,23 @@ variable {Sym : ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ
   {Srow Erow : ℝ → ℝ → (ℝ × ℝ → ℝ) → ℕ → ℕ → ℕ → ℕ → ℝ → ℂ}
 
 set_option maxHeartbeats 1600000 in
-/-- **The tip bound for a box symbol at `κ'`** (`spinnotes:L4`(b), "place the tip at `b_tip = b'`
-and apply `spinnotes:L3a`").  Let `BR` be a circle-bound instance with majorant predicate `Sym`
-that holds for `(Em'', Eh'', Sm)` whenever `Em''` is an edge majorant of the family `Fm Δ`,
-`Eh''` dominates `max(Em'', W - γ) - Re h` and `Sm` is a Cauchy slit majorant (`hSym`).  For the
-uniform parameters of `BoxWitness` there are `C, c > 0` such that for `a ≥ 100`, `Φ ∈ SpinTestClass a`,
-`Δ = j/(2a) ∈ [Δ₀, 0.072]`, `κ' ∈ [0.24, κ_*]` and a witness at `κ_*`,
-`‖H_j(b_t(κ', Δ)) e^{12 a L_Δ}‖ ≤ C a⁶ e^{-c a} M[Φ]` for every shift pair `(N, μ)` with `6 ∣ N`, `1 ≤ μ`, `N + μ ≤ a`; the constant is uniform in
-`(N, μ)` since `N² μ a² log(2+a) ≤ 2a⁶` (`prefactor_le_a_pow`). -/
-theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
+/-- **`box_tip_bound` on a disc**: `box_tip_bound` with the evaluation point `b_t(κ', Δ)` replaced by
+any `b'` with `‖b' - b_t(κ', Δ)‖ ≤ R/4`, `R = t²` the fixed radius of `finish_fixed`.  The proof
+applies `tip_average_gen` at `b'` (the exponent does not depend on the point).  The point form
+`box_tip_bound` is the corollary `b' = b_t`. -/
+theorem box_tip_bound_disc (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
     {Δ0 cbox E1 S1 B1 v0 KS CW : ℝ} (hΔ0 : 0 < Δ0) (hcbox : 0 < cbox) (hE1 : 0 ≤ E1)
     (hS1 : 0 ≤ S1) (hB1 : 0 ≤ B1) (hv0 : 0 < v0) (hv01 : v0 ≤ 1) (hKS : 0 ≤ KS) (hCW : 0 ≤ CW)
     (hSym : ∀ {κ Δ : ℝ} {Em Eh Tm : ℝ → ℝ}, Δ0 ≤ Δ → Δ ≤ 0.072 → IsEdgeMaj (Fm Δ) κ Δ Em →
       (∀ s ∈ Ioo (0 : ℝ) 1, max (Em s) ((Fm Δ).edgeW s - gammaK) - ((Fm Δ).edgeH s).re ≤ Eh s) →
       IsSlitMajCauchy (Fm Δ) κ Δ Tm → Sym κ Δ Em Eh Tm) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
-      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
+    ∃ C c R : ℝ, 0 < C ∧ 0 < c ∧ 0 < R ∧
+      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ} {b' : ℂ},
         100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a → SpinTestClass a Φ →
         Δ = (j : ℝ) / (2 * a) → Δ0 ≤ Δ → Δ ≤ 0.072 →
         κ' ∈ Icc kLo kappaStar → BoxWitness (Fm Δ) Δ cbox E1 S1 B1 v0 KS CW Em Eh Sm →
-        ‖tipRow a Φ N μ j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+        ‖b' - ((btOf κ' Δ : ℝ) : ℂ)‖ ≤ R / 4 →
+        ‖tipRow a Φ N μ j Δ b'‖ ≤
           C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
   obtain ⟨r, Mt, Nt, Cc, hr, hr1, hCc, hTU⟩ :=
     tip_uniform_compact (A₁ := 1 / 9) (A₂ := 1) (Δ₂ := 72 / 1000) (by norm_num) (by norm_num)
@@ -184,8 +181,8 @@ theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
   have hQc0 : 0 ≤ Qc := by positivity
   set KE : ℝ := (2 + 11 / 4 * lEdgeC Δ0) * CW with hKE
   have hKE0 : 0 ≤ KE := by have := lEdgeC_pos hΔ0; positivity
-  refine ⟨2 * CA * Qc ^ m, c0, by positivity, hc0, ?_⟩
-  intro a N μ j Φ Δ κ' Em Eh Sm ha hN6 hN1 hμ hNμ hΦ hΔdef hΔlo hΔhi hκ' hW
+  refine ⟨2 * CA * Qc ^ m, c0, t ^ 2, by positivity, hc0, by positivity, ?_⟩
+  intro a N μ j Φ Δ κ' Em Eh Sm b' ha hN6 hN1 hμ hNμ hΦ hΔdef hΔlo hΔhi hκ' hW hbd
   subst hΔdef
   set Δ : ℝ := (j : ℝ) / (2 * a) with hΔ
   have ha0 : 0 < a := by linarith
@@ -272,10 +269,8 @@ theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
   have hρbt : 2 * t ^ 2 < bt := by nlinarith
   have hρζ : √Mc * √(t ^ 2) ≤ ζA := by rw [Real.sqrt_sq ht0.le]; exact htζ
   have hσ0 : 0 ≤ circleSigma bt Δ Sm (transEh F Δ κ' Eh) := by linarith
-  have hb' : ‖((bt : ℝ) : ℂ) - ((bt : ℝ) : ℂ)‖ ≤ t ^ 2 / 4 := by
-    rw [sub_self, norm_zero]; positivity
   have h1 := hA (vc := vc) (Mc := Mc) (ρ := t ^ 2) (m := m) hD hsym hbt19 hbtx hH hB1 hW.Sm_int hintT
-    hW.Sm_tip hvc hvc' hM' hρ ht2 hρbt hρζ hσ0 hm hb'
+    hW.Sm_tip hvc hvc' hM' hρ ht2 hρbt hρζ hσ0 hm hbd
   rw [Real.sqrt_sq ht0.le] at h1
   -- the exponent
   have hD3 : 0 ≤ circleD3 r Mt Nt bt Δ (transEh F Δ κ' Eh) := by
@@ -317,6 +312,39 @@ theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
   have h5 := mul_le_mul h4 hexp (Real.exp_pos _).le (by positivity)
   refine h5.trans (le_of_eq ?_)
   ring
+
+
+set_option maxHeartbeats 1600000 in
+/-- **The tip bound for a box symbol at `κ'`** (`spinnotes:L4`(b), "place the tip at `b_tip = b'`
+and apply `spinnotes:L3a`").  Let `BR` be a circle-bound instance with majorant predicate `Sym`
+that holds for `(Em'', Eh'', Sm)` whenever `Em''` is an edge majorant of the family `Fm Δ`,
+`Eh''` dominates `max(Em'', W - γ) - Re h` and `Sm` is a Cauchy slit majorant (`hSym`).  For the
+uniform parameters of `BoxWitness` there are `C, c > 0` such that for `a ≥ 100`, `Φ ∈ SpinTestClass a`,
+`Δ = j/(2a) ∈ [Δ₀, 0.072]`, `κ' ∈ [0.24, κ_*]` and a witness at `κ_*`,
+`‖H_j(b_t(κ', Δ)) e^{12 a L_Δ}‖ ≤ C a⁶ e^{-c a} M[Φ]` for every shift pair `(N, μ)` with `6 ∣ N`, `1 ≤ μ`, `N + μ ≤ a`; the constant is uniform in
+`(N, μ)` since `N² μ a² log(2+a) ≤ 2a⁶` (`prefactor_le_a_pow`). -/
+theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
+    {Δ0 cbox E1 S1 B1 v0 KS CW : ℝ} (hΔ0 : 0 < Δ0) (hcbox : 0 < cbox) (hE1 : 0 ≤ E1)
+    (hS1 : 0 ≤ S1) (hB1 : 0 ≤ B1) (hv0 : 0 < v0) (hv01 : v0 ≤ 1) (hKS : 0 ≤ KS) (hCW : 0 ≤ CW)
+    (hSym : ∀ {κ Δ : ℝ} {Em Eh Tm : ℝ → ℝ}, Δ0 ≤ Δ → Δ ≤ 0.072 → IsEdgeMaj (Fm Δ) κ Δ Em →
+      (∀ s ∈ Ioo (0 : ℝ) 1, max (Em s) ((Fm Δ).edgeW s - gammaK) - ((Fm Δ).edgeH s).re ≤ Eh s) →
+      IsSlitMajCauchy (Fm Δ) κ Δ Tm → Sym κ Δ Em Eh Tm) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
+      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
+        100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a → SpinTestClass a Φ →
+        Δ = (j : ℝ) / (2 * a) → Δ0 ≤ Δ → Δ ≤ 0.072 →
+        κ' ∈ Icc kLo kappaStar → BoxWitness (Fm Δ) Δ cbox E1 S1 B1 v0 KS CW Em Eh Sm →
+        ‖tipRow a Φ N μ j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+          C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
+  obtain ⟨C, c, R, hC, hc, hR, h⟩ := box_tip_bound_disc BR (Fm := Fm) (Δ0 := Δ0) (cbox := cbox)
+    (E1 := E1) (S1 := S1) (B1 := B1) (v0 := v0) (KS := KS) (CW := CW) hΔ0 hcbox hE1 hS1 hB1 hv0 hv01
+    hKS hCW hSym
+  refine ⟨C, c, hC, hc, fun {a N μ j Φ Δ κ' Em Eh Sm} ha hN6 hN1 hμ hNμ hΦ hΔ hΔlo hΔhi hκ' hW => ?_⟩
+  exact h ha hN6 hN1 hμ hNμ hΦ hΔ hΔlo hΔhi hκ' hW (by rw [sub_self, norm_zero]; linarith)
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_bound_disc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_bound_disc
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

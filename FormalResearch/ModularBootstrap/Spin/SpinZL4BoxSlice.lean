@@ -30,6 +30,42 @@ namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
 open FormalResearch.ModularBootstrap
 
+/-- **The tip bound on the whole medium-spin range, on a disc**: `box_tip_all_gen` at any `b'` with
+`‖b' - b_t(κ', Δ)‖ ≤ R/4`; with `κ' = κ_*` the disc reaches points `b' > b_t(κ_*, Δ)`, i.e. slices
+with `t > κ_* a`. -/
+theorem box_tip_all_disc (E : SpinZEnclosures) :
+    ∃ C c R : ℝ, 0 < C ∧ 0 < c ∧ 0 < R ∧
+      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {b' : ℂ},
+        100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a → SpinTestClass a Φ →
+        Δ = (j : ℝ) / (2 * a) → 1 / 20000 ≤ Δ → Δ ≤ 72 / 1000 →
+        κ' ∈ Icc kLo kappaStar →
+        ‖b' - ((btOf κ' Δ : ℝ) : ℂ)‖ ≤ R / 4 →
+        ‖tipRow a Φ N μ j Δ b'‖ ≤
+          C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
+  obtain ⟨C1, c1, R1, hC1, hc1, hR1, h1⟩ := box_tip_k42_disc E
+  obtain ⟨C2, c2, R2, hC2, hc2, hR2, h2⟩ := box_tip_k43_disc E
+  refine ⟨C1 + C2, min c1 c2, min R1 R2, by positivity, lt_min hc1 hc2, lt_min hR1 hR2, ?_⟩
+  intro a N μ j Φ Δ κ' b' ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ' hb'
+  have ha0 : 0 < a := by linarith
+  have hI : 0 ≤ ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := integral_nonneg fun _ => abs_nonneg _
+  have hpa : 0 ≤ a ^ 6 := by positivity
+  rcases le_total Δ (38 / 10000) with hs | hs
+  · refine (h1 ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hs hκ' (hb'.trans (by have := min_le_left R1 R2; linarith))).trans ?_
+    have e : Real.exp (-(c1 * a)) ≤ Real.exp (-(min c1 c2 * a)) :=
+      Real.exp_le_exp.2 (by nlinarith [min_le_left c1 c2])
+    have : C1 * a ^ 6 * Real.exp (-(c1 * a)) ≤ (C1 + C2) * a ^ 6 * Real.exp (-(min c1 c2 * a)) := by
+      gcongr
+      linarith
+    exact mul_le_mul_of_nonneg_right this hI
+  · refine (h2 ha hN6 hN1 hμ hNμ hΦ hΔ hs hΔ1 hκ' (hb'.trans (by have := min_le_right R1 R2; linarith))).trans ?_
+    have e : Real.exp (-(c2 * a)) ≤ Real.exp (-(min c1 c2 * a)) :=
+      Real.exp_le_exp.2 (by nlinarith [min_le_right c1 c2])
+    have : C2 * a ^ 6 * Real.exp (-(c2 * a)) ≤ (C1 + C2) * a ^ 6 * Real.exp (-(min c1 c2 * a)) := by
+      gcongr
+      linarith
+    exact mul_le_mul_of_nonneg_right this hI
+
+
 /-- **The tip bound on the whole medium-spin range** `Δ ∈ [5·10⁻⁵, 0.072]`, `κ' ∈ [0.24, κ_*]`. -/
 theorem box_tip_all_gen (E : SpinZEnclosures) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
@@ -39,28 +75,9 @@ theorem box_tip_all_gen (E : SpinZEnclosures) :
         κ' ∈ Icc kLo kappaStar →
         ‖tipRow a Φ N μ j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
           C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
-  obtain ⟨C1, c1, hC1, hc1, h1⟩ := box_tip_k42_gen E
-  obtain ⟨C2, c2, hC2, hc2, h2⟩ := box_tip_k43_gen E
-  refine ⟨C1 + C2, min c1 c2, by positivity, lt_min hc1 hc2, ?_⟩
-  intro a N μ j Φ Δ κ' ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ'
-  have ha0 : 0 < a := by linarith
-  have hI : 0 ≤ ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := integral_nonneg fun _ => abs_nonneg _
-  have hpa : 0 ≤ a ^ 6 := by positivity
-  rcases le_total Δ (38 / 10000) with hs | hs
-  · refine (h1 ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hs hκ').trans ?_
-    have e : Real.exp (-(c1 * a)) ≤ Real.exp (-(min c1 c2 * a)) :=
-      Real.exp_le_exp.2 (by nlinarith [min_le_left c1 c2])
-    have : C1 * a ^ 6 * Real.exp (-(c1 * a)) ≤ (C1 + C2) * a ^ 6 * Real.exp (-(min c1 c2 * a)) := by
-      gcongr
-      linarith
-    exact mul_le_mul_of_nonneg_right this hI
-  · refine (h2 ha hN6 hN1 hμ hNμ hΦ hΔ hs hΔ1 hκ').trans ?_
-    have e : Real.exp (-(c2 * a)) ≤ Real.exp (-(min c1 c2 * a)) :=
-      Real.exp_le_exp.2 (by nlinarith [min_le_right c1 c2])
-    have : C2 * a ^ 6 * Real.exp (-(c2 * a)) ≤ (C1 + C2) * a ^ 6 * Real.exp (-(min c1 c2 * a)) := by
-      gcongr
-      linarith
-    exact mul_le_mul_of_nonneg_right this hI
+  obtain ⟨C, c, R, hC, hc, hR, h⟩ := box_tip_all_disc E
+  refine ⟨C, c, hC, hc, fun {a N μ j Φ Δ κ'} ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ' => ?_⟩
+  exact h ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ' (by rw [sub_self, norm_zero]; linarith)
 
 /-- **The tip bound on the whole medium-spin range** `Δ ∈ [5·10⁻⁵, 0.072]`, `κ' ∈ [0.24, κ_*]`,
 the `(N, μ) = (6, 1)` instance of `box_tip_all_gen`. -/
@@ -197,6 +214,10 @@ theorem spinZ_L4_gap_unconditional (E : SpinZAuxEnclosure) (E' : SpinZEnclosures
       (1 + kappaStar) * ((c - 1) / 12) - K * ((c - 1) / 12) ^ ((1 : ℝ) / 3) *
           Real.log ((c - 1) / 12) ^ ((2 : ℝ) / 3) ≤ spinDeltaInt c :=
   spinZ_L4_gap_of_box E E' (l4PartIBoxSlice_of_enclosures E')
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_all_disc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_all_disc
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
