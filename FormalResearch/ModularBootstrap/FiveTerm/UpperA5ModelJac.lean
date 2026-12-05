@@ -52,14 +52,6 @@ lemma GxOf_virasoro (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar ≤ x) :
   rw [windowCardyDensityOf_virasoro, virasoroUpperDatum_toOuterStripDatum, combAmpOf_virasoro,
     YxOf_virasoro P c hx]
 
-/-- On `x > ξ_*`, the density-amplitude prefactor of `GxOf D` is weight-free
-(`cts:upper-vac`, `ctu:moduli`, `ctu:upper-transfer`). -/
-theorem GxOf_eq_virasoro_prefactor (D : UpperDatum) (P : CutoffParams) {c x : ℝ}
-    (hc : 0 < c) (hx : xiStar < x) :
-    GxOf D P c x = windowCardyDensity c x * combAmp (delta P c) x * YxOf D P c x := by
-  unfold GxOf
-  rw [density_combAmp_invariant D hc hx]
-
 /-- The Jacobian factor `v_u^{3/2} s' τ̂' / (π τ' s)`. -/
 noncomputable def Jraw (c τ τ' τh' s s' : ℝ) : ℝ :=
   (kappaComb * τ / lam c) ^ (3 / 2 : ℝ) * s' * τh' / (π * τ' * s)

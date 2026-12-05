@@ -146,14 +146,6 @@ theorem ggeoOf_le (D : OuterTipDatum) (T : UpperE10.TipThermalDatum D) (P : Cuto
         mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le
     _ ≤ Mw * Real.exp Z := mul_le_mul hMw h1 (Real.exp_pos _).le ((abs_nonneg _).trans hMw)
 
-/-- `G_geo <= M_w e^{Z}` when `|w| <= M_w` and `|a_1| λ/(κ τ) <= Z` (`w = G_geo e^{ε_tip - |a_1|λ/(κτ)}`, `ε_tip >= 0`). -/
-theorem ggeo_le (P : CutoffParams) {c x Mw Z : ℝ} (hc : 0 < c) (hx : xiStar < x) (hMw : |windowCombWeight P c x| ≤ Mw)
-    (hZ : |airyZero 1| * lam c / (kappaComb * langerTau x) ≤ Z) :
-    Ggeo P c x ≤ Mw * Real.exp Z := by
-  have h := ggeoOf_le virasoroOuterTipDatum UpperE10.virasoroTipThermalDatum P (Mw := Mw) hc hx
-    (by rwa [windowCombWeightOf_eq_virasoro_slit virasoroOuterTipDatum UpperE10.virasoroTipThermalDatum P c hx.le]) hZ
-  rwa [(UpperE10.GgeoOf_eq_virasoro_slit virasoroOuterTipDatum UpperE10.virasoroTipThermalDatum P c hx.le).2] at h
-
 /-- **General-weight size input at a chart point** (`cts:upper-vac`, `ctu:upper-transfer`):
 `a^{(D)} k^{(D)} ≤ C_k λ (v^{(D)})^{-1/2} (v^{(D)})'` with `C_k = 5 √2 M_w e^{2|a_1|} K_R / (4 π κ)`. -/
 theorem ak_pointOf (D : UpperDatum) (T : UpperE10.TipThermalDatum D.toOuterTipDatum)

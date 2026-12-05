@@ -131,12 +131,6 @@ theorem cardy_slit_constantOf (D : UpperDatum) :
     rw [show π * 4 * xiStar = 4 * π * xiStar by ring]; exact hQ.ne'
   field_simp [cStar_pos.ne', (Real.sqrt_pos.mpr xiStar_pos).ne', hQ.ne', hQ', h2x]
 
-theorem cardy_slit_constant :
-    (8 * √2 / π) * (√xiStar * Qfun xiStar / (√3 * π)) / FcConst = alphaC / cStar := by
-  have h := cardy_slit_constantOf virasoroUpperDatum
-  rw [FcConstOf_virasoro] at h
-  simpa [virasoroUpperDatum, Crossing.virasoroProblem_nullPoly, Qfun] using h
-
 /-- General-weight band density identity before inserting the slit modulus or the mean height
 (`cts:upper-vac`, `ctu:moduli`, `ctu:upper-transfer`). -/
 theorem bandAmplitude_cardyOf (D : UpperDatum) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) :

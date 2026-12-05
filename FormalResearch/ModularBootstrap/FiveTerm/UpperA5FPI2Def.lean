@@ -43,10 +43,6 @@ theorem wCDOf_nonneg (D : UpperDatum) {c x : ℝ} (hc : 0 < c) (hx : 0 < x) :
   unfold windowCardyDensityOf
   positivity
 
-theorem wCD_nonneg {c x : ℝ} (hc : 0 < c) (hx : 0 < x) : 0 ≤ windowCardyDensity c x := by
-  rw [← windowCardyDensityOf_virasoro]
-  exact wCDOf_nonneg virasoroUpperDatum hc hx
-
 /-- **General-weight pointwise `I2` defect** in the tip region (`cts:upper-vac`, `ctu:upper-transfer`),
 comparing against the weight-free slit tail `Tq`. -/
 theorem i2_pointwiseOf (D : UpperDatum) :

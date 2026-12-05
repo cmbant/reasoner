@@ -95,10 +95,6 @@ theorem cdOf_nonneg (D : UpperDatum) {c x : ℝ} (hc : 0 < c) (hx : 0 < x) :
   have hS : 0 ≤ Real.sqrt (2 * π * (c * Lfun x)) := Real.sqrt_nonneg _
   positivity
 
-theorem cd_nonneg {c x : ℝ} (hc : 0 < c) (hx : 0 < x) : 0 ≤ windowCardyDensity c x := by
-  rw [← windowCardyDensityOf_virasoro]
-  exact cdOf_nonneg virasoroUpperDatum hc hx
-
 /-- **General-weight `G_x^{(D)} - T^{(D)}`, concrete** (`cts:upper-vac`, `ctu:upper-transfer`). -/
 theorem gx_sub_TOf (D : UpperDatum) (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x)
     (hv : 0 < kappaComb * sigmaHatOf D.toOuterTipDatum P c x) (hδ0 : 0 < delta P c)

@@ -73,12 +73,6 @@ theorem jr_aesmOf (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {T N : ℝ} (
       (deriv (tauHatOf D P c) (chiTildeOf D P c t)) (airySite t) (airySite1 t)) (volume.restrict (Icc T N)) :=
   jr_aesm_gen c hT hxs hχc
 
-theorem jr_aesm (P : CutoffParams) (c : ℝ) {T N : ℝ} (hT : 1 ≤ T)
-    (hxs : ∀ t ∈ Icc T N, xiStar < chiTilde P c t) (hχc : ContinuousOn (chiTilde P c) (Icc T N)) :
-    AEStronglyMeasurable (fun t => Jraw c (langerTau (chiTilde P c t)) (deriv langerTau (chiTilde P c t))
-      (deriv (tauHat P c) (chiTilde P c t)) (airySite t) (airySite1 t)) (volume.restrict (Icc T N)) :=
-  jr_aesm_gen c hT hxs hχc
-
 /-- **General-weight model sum against the physical-weight integral `∫ G_x^{(D)} dx`** over
 `D : UpperDatum` and `T : TipThermalDatum D.toOuterTipDatum`, with the cutoff `T₁ ≥ 2` uniform in
 `P` (`cts:upper-vac`, `ctu:upper-transfer`). Produces the `T₁`, `xiStar < χ̃^{(D)}(T₁)`, `hGint`,

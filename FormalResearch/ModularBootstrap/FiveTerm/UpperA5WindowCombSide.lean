@@ -582,19 +582,6 @@ theorem sigma_xiStar_boundOf (D : OuterTipDatum) (P : CutoffParams) {c C0 : ℝ}
   rw [this]
   exact mul_le_mul_of_nonneg_right hψ hlam.le
 
-/-- `σ̂(ξ_*) = c⁻¹ Ψ_δ(0) / λ`. -/
-theorem sigma_xiStar_bound (P : CutoffParams) {c C0 : ℝ} (hc : 0 < c)
-    (hψ : |psiDelta (delta P c) 0| ≤ C0) :
-    |sigmaHat P c xiStar| ≤ C0 / (c * lam c) := by
-  have hlam : 0 < lam c := UpperE8.lam_pos' hc
-  unfold sigmaHat tauHat
-  rw [langerTau_xiStar, zero_add, abs_div, abs_of_pos hlam, abs_mul, abs_inv, abs_of_pos hc,
-    div_le_div_iff₀ hlam (by positivity)]
-  have : c⁻¹ * |psiDelta (delta P c) 0| * (c * lam c) = |psiDelta (delta P c) 0| * lam c := by
-    field_simp
-  rw [this]
-  exact mul_le_mul_of_nonneg_right hψ hlam.le
-
 /-- Monotonicity in both constants. -/
 def MonoSt (S : ℝ → ℝ → ℝ → UpperParams → ℝ → ℝ → Prop) : Prop :=
   ∀ rs C C' D D' P c d, 1 ≤ c → 1 ≤ C → C ≤ D → 0 ≤ C' → C' ≤ D' → S rs C C' P c d → S rs D D' P c d

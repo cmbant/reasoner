@@ -60,22 +60,6 @@ theorem qsAmpOf_eq_qSubOf_real (D : UpperDatum) (P : CutoffParams) (hν : P.ν0 
   simp only [div_eq_mul_inv, mul_inv_rev, neg_div]
   ring_nf
 
-/-- Virasoro chart equation `τ̂(χ̃_a) = λ s_Ai(a)` at real index (re-derived from
-`tauHatOf_chiTildeOf_real`). -/
-theorem tauHat_chiTilde_real (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ a : ℝ, 1 ≤ a → a ≤ (Nsplit P c : ℝ) → tauHat P c (chiTilde P c a) = lam c * airySite a := by
-  obtain ⟨c1, hc1, h⟩ := tauHatOf_chiTildeOf_real virasoroOuterTipDatum P hν
-  obtain ⟨c1m, hc1m, hm⟩ := chiTildeOf_mono virasoroOuterTipDatum P hν
-  refine ⟨max c1 c1m, le_trans hc1 (le_max_left _ _), fun c hc a ha haN => ?_⟩
-  have hc1' : c1 ≤ c := (le_max_left _ _).trans hc
-  have hcm : c1m ≤ c := (le_max_right _ _).trans hc
-  have hc0 : 0 < c := lt_of_lt_of_le one_pos (hc1.trans hc1')
-  have hct : chiTildeOf virasoroOuterTipDatum P c a = chiTilde P c a :=
-    UpperE6.chiTildeOf_virasoro_pos P hc0 a
-  have hxi : xiStar < chiTilde P c a := hct ▸ (hm c hcm).2 a ha
-  have h1 := h c hc1' a ha haN
-  rwa [hct, tauHatOf_virasoro P c hxi.le] at h1
-
 /-- Virasoro Langer chart equation `σ̂(χ̃_a) = s_Ai(a)` at real index (re-derived from
 `sigmaHatOf_chiTildeOf_real`). -/
 theorem sigmaHat_chiTilde_real (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →

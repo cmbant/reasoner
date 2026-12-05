@@ -60,28 +60,6 @@ theorem cd_eq {c x : ℝ} (hc : 0 < c) (hx : 0 < x) :
   rw [windowCardyDensityOf_virasoro, FcConstOf_virasoro] at h
   simpa [virasoroUpperDatum, Crossing.virasoroProblem_nullPoly, Qfun] using h
 
-theorem qfun_hasDeriv (x : ℝ) : HasDerivAt Qfun (2 * (1 - Real.exp (-(4 * π * x))) * (4 * π * Real.exp (-(4 * π * x)))) x := by
-  unfold Qfun
-  have h1 : HasDerivAt (fun x : ℝ => -(4 * π * x)) (-(4 * π)) x :=
-    ((hasDerivAt_id x).const_mul (4 * π)).neg.congr_deriv (by simp)
-  have h2 := h1.exp
-  have h3 := (h2.const_sub 1).pow 2
-  refine h3.congr_deriv ?_
-  push_cast; ring
-
-theorem qfun_deriv_bound {x : ℝ} (hx : 0 ≤ x) :
-    |2 * (1 - Real.exp (-(4 * π * x))) * (4 * π * Real.exp (-(4 * π * x)))| ≤ 8 * π := by
-  have hpi := Real.pi_pos
-  have h0 : 0 < Real.exp (-(4 * π * x)) := Real.exp_pos _
-  have h1 : Real.exp (-(4 * π * x)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith only [hpi, hx])
-  have h2 : 0 ≤ 1 - Real.exp (-(4 * π * x)) := by linarith only [h1]
-  have h3 : 0 ≤ (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x)) := mul_nonneg h2 h0.le
-  have h4 : (1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x)) ≤ 1 := by nlinarith only [h0, h1]
-  have e : 2 * (1 - Real.exp (-(4 * π * x))) * (4 * π * Real.exp (-(4 * π * x))) =
-      8 * π * ((1 - Real.exp (-(4 * π * x))) * Real.exp (-(4 * π * x))) := by ring
-  rw [e, abs_of_nonneg (by positivity)]
-  nlinarith only [h4, hpi]
-
 /-- General-weight jets of the physical weight `pw^{(D)} = cd^{(D)} (1 + r^{(D)})` on `[x_0, X]`,
 `0 < x_0` (`cts:upper-vac`, `ctu:upper-transfer`). -/
 theorem pw_jetsOf (D : UpperDatum) {x0 X : ℝ} (hx0 : 0 < x0) (hX : x0 ≤ X) :

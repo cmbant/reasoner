@@ -246,50 +246,6 @@ private theorem window_signed_raw_gen {N : ℕ} {c d lo hi R' C8 Cj G M3 Sm E2 E
   rw [abs_mul]
   exact mul_le_mul hK0 hIW (abs_nonneg _) hM3
 
-/-- The raw bound on the signed window integral over `D : UpperDatum` and
-`T : TipThermalDatum D.toOuterTipDatum` (`cts:upper-vac`, `ctu:upper-transfer`). -/
-theorem window_signed_rawOf (D : UpperDatum) (T : TipThermalDatum D.toOuterTipDatum)
-    (P : UpperParams) {c d lo hi R' C8 Cj G M3 Sm E2 E7 : ℝ}
-    {A : ℂ → ℂ} {g1 : ℝ} (hlam : 0 < lam c) (hlo : lo ≤ hi) (hC8 : 0 ≤ C8) (hCj : 0 ≤ Cj)
-    (hG : 0 ≤ G) (hR' : 0 < R')
-    (hσ : ∀ x ∈ Icc lo hi, HasDerivAt (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c)
-      (deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) x) x)
-    (hσ' : ContinuousOn (deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c)) (Icc lo hi))
-    (hσ0 : ∀ x ∈ Icc lo hi, 0 ≤ deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) x)
-    (huhi : -(kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c hi) =
-      airyZero (Nsplit P.toCutoffParams c))
-    (hL : 0 < -(kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c lo))
-    (hch : ∀ x ∈ Icc lo hi, |-(kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x)| < R')
-    (h8 : ∀ z : ℂ, ‖WtipOf D P c d z‖ ≤ C8 * (1 + ‖z‖) ^ (-(3 / 2) : ℝ) * airyEnv z)
-    (hint : Integrable (fun u : ℝ => (WtipOf D P c d (u : ℂ)).re))
-    (hvac : |(∫ u : ℝ, (WtipOf D P c d (u : ℂ)).re) + d -
-      ∑ n ∈ Finset.Icc 2 (2 * Nsplit P.toCutoffParams c), Pi0Of D P c n| ≤ E2)
-    (htail : |(∫ s in Ioi (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c hi),
-        kappaComb * (WtipOf D P c d ((-(kappaComb * s) : ℝ) : ℂ)).re) -
-      (1 / (π * Real.sqrt kappaComb) * (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c hi) ^ (-(1 / 2) : ℝ) +
-        |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) *
-          (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c hi) ^ (-(3 / 2) : ℝ) +
-        ∑ n ∈ Finset.Icc (Nsplit P.toCutoffParams c + 1) (2 * Nsplit P.toCutoffParams c), Pi0Of D P c n)| ≤ E7)
-    (hmass : |∑ n ∈ Finset.Icc 2 (Nsplit P.toCutoffParams c), Pi0Of D P c n| ≤ Sm)
-    (hA : DifferentiableOn ℂ A (ball (0 : ℂ) R')) (hAb : ∀ z ∈ ball (0 : ℂ) R', ‖A z‖ ≤ M3)
-    (hid : ∀ x ∈ Icc lo hi, A (((-(kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) : ℝ) : ℂ)) =
-      (windowCombWeightOf D.toOuterTipDatum T P.toCutoffParams c x : ℂ))
-    (hjet : ∀ z ∈ ball (0 : ℂ) R', ‖A z - 1 - (lam c : ℂ) * ((cSmTip : ℂ) - (g1 : ℂ) * z / (kappaComb : ℂ))‖ ≤
-      Cj * (lam c ^ 2 * (1 + ‖z‖ ^ 2) + c⁻¹))
-    (hg1 : |g1| ≤ G) (hc : 0 ≤ c⁻¹) (hN : 2 ≤ Nsplit P.toCutoffParams c) :
-    |∫ x in lo..hi, windowCombWeightOf D.toOuterTipDatum T P.toCutoffParams c x *
-        (WtipOf D P c d ((-(kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) : ℝ) : ℂ)).re *
-        (kappaComb * deriv (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) x)| ≤
-      M3 * (|d| + Sm + E2 + E7 +
-        (1 / (π * Real.sqrt kappaComb) * (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c hi) ^ (-(1 / 2) : ℝ) +
-          |airyZero 1| / (3 * π * kappaComb ^ (3 / 2 : ℝ)) *
-            (UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c hi) ^ (-(3 / 2) : ℝ)) +
-        2 * C8 * (-(kappaComb * UpperE1.sigmaHatOf D.toOuterTipDatum P.toCutoffParams c lo)) ^ (-(1 / 2) : ℝ)) +
-      C8 * ((lam c * G / kappaComb + Cj * lam c ^ 2 * R') * (4 * (1 + R') ^ (1 / 2 : ℝ)) +
-        4 * (2 * Cj * lam c ^ 2 + 2 * Cj * c⁻¹)) :=
-  window_signed_raw_gen hlam hlo hC8 hCj hG hR' (UpperE7.continuous_WtipOf D P c d)
-    hσ hσ' hσ0 huhi hL hch h8 hint hvac htail hmass hA hAb hid hjet hg1 hc hN
-
 /-- The raw bound on the signed window integral. -/
 theorem window_signed_raw (P : UpperParams) {c d lo hi R' C8 Cj G M3 Sm E2 E7 : ℝ}
     {A : ℂ → ℂ} {g1 : ℝ} (hlam : 0 < lam c) (hlo : lo ≤ hi) (hC8 : 0 ≤ C8) (hCj : 0 ≤ Cj)
@@ -648,13 +604,6 @@ theorem sigma_split_lowerOf (D : OuterTipDatum) (P : CutoffParams) {c hi : ℝ} 
     (huhi : -(kappaComb * UpperE1.sigmaHatOf D P c hi) = airyZero (Nsplit P c)) :
     (9 / 10 * (P.ν0 / 2) ^ (2 / 3 : ℝ) / kappaComb) * c ^ (2 / 3 : ℝ) ≤
       UpperE1.sigmaHatOf D P c hi :=
-  sigma_split_lower_gen P hc hN hNlo huhi
-
-/-- The split point sits at `σ̂ ≥ s₀ c^(2/3)`. -/
-theorem sigma_split_lower (P : CutoffParams) {c hi : ℝ} (hc : 0 < c) (hN : 2 ≤ Nsplit P c)
-    (hNlo : P.ν0 * c / 2 ≤ (Nsplit P c : ℝ))
-    (huhi : -(kappaComb * sigmaHat P c hi) = airyZero (Nsplit P c)) :
-    (9 / 10 * (P.ν0 / 2) ^ (2 / 3 : ℝ) / kappaComb) * c ^ (2 / 3 : ℝ) ≤ sigmaHat P c hi :=
   sigma_split_lower_gen P hc hN hNlo huhi
 
 /-- Smallness of the charge: `D log c ≤ c` gives `|d| ≤ c^(-1/3)`. -/

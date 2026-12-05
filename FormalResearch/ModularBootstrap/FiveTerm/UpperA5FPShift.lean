@@ -46,10 +46,6 @@ variable {A e : ℝ → ℝ} {W B δ1 δ2 e0 : ℝ}
 theorem Hyp.diffA (H : Hyp A e W B δ1 δ2 e0) : Differentiable ℝ A := H.hA.differentiable (by norm_num)
 theorem Hyp.diffe (H : Hyp A e W B δ1 δ2 e0) : Differentiable ℝ e := H.he.differentiable (by norm_num)
 
-theorem Hyp.contA' (H : Hyp A e W B δ1 δ2 e0) : Continuous (deriv A) := by
-  have h2 : ContDiff ℝ (1 + 1) A := by norm_num; exact H.hA
-  exact ((contDiff_succ_iff_deriv (n := 1)).mp h2).2.2.continuous
-
 theorem Hyp.conte' (H : Hyp A e W B δ1 δ2 e0) : Continuous (deriv e) := by
   have h2 : ContDiff ℝ (1 + 1) e := by norm_num; exact H.he
   exact ((contDiff_succ_iff_deriv (n := 1)).mp h2).2.2.continuous

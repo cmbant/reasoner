@@ -59,10 +59,6 @@ theorem wcd_mul_eqOf (D : UpperDatum) {c x : ℝ} (hc : 0 < c) (hx : 0 < x) :
   rw [mul_assoc, h2]
   ring
 
-theorem wcd_mul_eq {c x : ℝ} (hc : 0 < c) (hx : 0 < x) : windowCardyDensity c x * c ^ (1 / 3 : ℝ) = gtil x := by
-  rw [← windowCardyDensityOf_virasoro, ← gtilOf_virasoro]
-  exact wcd_mul_eqOf virasoroUpperDatum hc hx
-
 /-- `gtilOf D` is `C¹` on `(0, ∞)` (`cts:upper-vac`, `ctu:V-exp`). -/
 theorem gtilOf_contDiffOn (D : UpperDatum) : ContDiffOn ℝ 1 (gtilOf D) (Ioi 0) := by
   unfold gtilOf
@@ -114,12 +110,6 @@ theorem physFOf_eq (D : UpperDatum) {c x : ℝ} (hc : 0 < c) (hx : 0 < x) (Cpre 
   unfold windowPhysicalWeightOf
   rw [← wcd_mul_eqOf D hc hx]
   ring
-
-/-- The physical density times `c^{1/3}`: `F = gtil (1 + rel) C_pre`. -/
-theorem physF_eq {c x : ℝ} (hc : 0 < c) (hx : 0 < x) (Cpre : ℝ → ℝ) :
-    windowPhysicalWeight c x * Cpre x * c ^ (1 / 3 : ℝ) = gtil x * (1 + windowCardyRelative c x) * Cpre x := by
-  rw [← windowPhysicalWeightOf_virasoro, ← gtilOf_virasoro, ← windowCardyRelativeOf_virasoro]
-  exact physFOf_eq virasoroUpperDatum hc hx Cpre
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPPwF.relOf_contDiffOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

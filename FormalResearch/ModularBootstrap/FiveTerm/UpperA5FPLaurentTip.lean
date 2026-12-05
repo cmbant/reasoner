@@ -33,10 +33,6 @@ theorem bandTip_eq {y : ℝ} (hy : 0 < y) : bandTipPrimitive y = (y ^ 3)⁻¹ * 
   unfold bandTipPrimitive Rb
   field_simp
 
-theorem rp32 {τ : ℝ} (hτ : 0 < τ) : τ ^ (-(3 / 2) : ℝ) = (τ * √τ)⁻¹ := by
-  rw [Real.rpow_neg hτ.le, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hτ, Real.rpow_one,
-    ← Real.sqrt_eq_rpow]
-
 theorem Ra_cd {u : ℝ → ℝ} {τ : ℝ} {n : WithTop ℕ∞} (hu : ContDiffAt ℝ n u τ) (h : 1 + u τ ≠ 0) :
     ContDiffAt ℝ n (fun τ => Ra (u τ)) τ := by
   unfold Ra

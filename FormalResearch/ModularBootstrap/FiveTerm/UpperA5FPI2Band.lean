@@ -38,13 +38,6 @@ theorem wcd_comb_ROf (D : UpperDatum) (P : CutoffParams) {c x : ℝ} (hc : 0 < c
   field_simp
 
 
-theorem wcd_comb_R (P : CutoffParams) {c x : ℝ} (hc : 0 < c) (hx : xiStar < x) {x' : ℝ}
-    (hU : Udet (delta P c) (yOfX x) ≠ 0) :
-    windowCardyDensity c x * (UpperDesign.combAmp (delta P c) x * Rdel (delta P c) x) * x' =
-      Tq c (yOfX x) x' * ‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ := by
-  simpa only [windowCardyDensityOf_virasoro, combAmpOf_virasoro, virasoroUpperDatum_toOuterStripDatum] using
-    wcd_comb_ROf virasoroUpperDatum P hc hx (x' := x') hU
-
 theorem dev_mul {a b s t : ℝ} (ha : |a - 1| ≤ s) (hb : |b - 1| ≤ t) : |a * b - 1| ≤ (1 + s) * (1 + t) - 1 := by
   have hs0 : 0 ≤ s := (abs_nonneg _).trans ha
   have ht0 : 0 ≤ t := (abs_nonneg _).trans hb
