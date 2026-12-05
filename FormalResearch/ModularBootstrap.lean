@@ -1278,6 +1278,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL8Assembly
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6LowE
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6LowSlice
 public import FormalResearch.ModularBootstrap.Spin.SpinZL4TipPointwise
+public import FormalResearch.ModularBootstrap.Spin.SpinZL6LowUncovered
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
