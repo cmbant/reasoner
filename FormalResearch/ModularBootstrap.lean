@@ -1213,6 +1213,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZTipCritical
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipUnifG
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipUnifF
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipUnif
+public import FormalResearch.ModularBootstrap.Spin.SpinZTipCompact
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipAverage
 public import FormalResearch.ModularBootstrap.Spin.SpinZChartSqrt
 public import FormalResearch.ModularBootstrap.Spin.SpinZChartSqrtW
@@ -1227,6 +1228,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZNearTipSlit
 public import FormalResearch.ModularBootstrap.Spin.SpinZSmallSpinInputs
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Circle
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Scaled
+public import FormalResearch.ModularBootstrap.Spin.SpinZL6ScaledFull
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
