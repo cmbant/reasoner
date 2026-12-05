@@ -456,8 +456,7 @@ estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbre
   replaced by `max · 1` (positivity is free: the bounds are monotone in `Cm`, `Cp` for `c ≥ 1`).
 - **Open.** (a) `five_term_upper_gw_uncond prob := five_term_upper_gw_of_vacuum prob (gw_c14_vacuum prob)` and
   `ctu_main_gw_uncond prob := ctu_main_gw_of_vacuum prob (gw_c14_vacuum prob)`, once U11-B5 provides `gw_c14_vacuum` (one line each).
-  (b) `UpperFiveTermVir` was not re-elaborated (its import `LowerMainVirasoro` has no `.olean` in this overlay). The file is
-  unchanged, and `UpperFinalUncond`, which carries the Virasoro assembly statement, builds.
+  (b) `UpperFiveTermVir` (with `LowerMainVirasoro`) builds after the U12 assembly change.
 
 **Plan (as written before U12 started; the status above supersedes it where they differ).**
 
