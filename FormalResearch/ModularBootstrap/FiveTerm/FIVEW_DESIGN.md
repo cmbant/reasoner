@@ -478,7 +478,7 @@ statements those of the `_of_vacuum` forms below minus `hV`.
   `d2Of (c0StarOf g1) (gamma0Of g1 g3) = d2StarOf g1 g3`), so no reconciling lemma was needed. Proof: the two one-sided
   bounds (`generalWeight_ctu_five_lower`, `five_term_upper_gw_of_vacuum`) at the threshold `max (max c₀ c₁) 1`, with the constants
   replaced by `max · 1` (positivity is free: the bounds are monotone in `Cm`, `Cp` for `c ≥ 1`).
-- **Open.** `UpperFiveTermVir` (with `LowerMainVirasoro`) builds after the U12 assembly change.
+- **Virasoro check.** `UpperFiveTermVir` and `LowerMainVirasoro` build after the U12 assembly change (checked on the commit that adds `UpperA5WindowGW`).
 
 **Plan (as written before U12 started; the status above supersedes it where they differ).**
 
