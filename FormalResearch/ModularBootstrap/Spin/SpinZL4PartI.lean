@@ -14,16 +14,13 @@ Paper: `CFT/modular_bootstrap/paper/spinning_integer_liouville.tex`, Lemma L.4 (
 Part I against `dν_V`, cases (a) `Δ' ≤ 5·10⁻⁵`, (b) medium spin, (c) `Δ' ≥ 0.072`; the transfer from
 the pointwise slice bound to the `ν_V`-integral is `partISum_nuV_le_of_slice` (`SpinZL4NuVShift`).
 
-**Named hypothesis.**  `L4PartIBoxSlice` is the slice bound of case (b)(ii)-(iii), `Δ' ∈
-[5·10⁻⁵, 0.072]` and `0.24 a ≤ t' < T_cut`.  It is **not proved in Lean**: the paper obtains it from
-the box symbol `e^{aQ}` of `K.4`(2)-(3) (`tip_average` with the circle bound for the polynomial
-family), the monotone-in-`κ̃` argument of `spinnotes:L4` (b)(i)-(iii) and the explicit edge
-Lipschitz constant `C_{Δ'} = 4 + 4/(3 √Δ')`.  The circle bound is generic (`SpinZL6CircleGen`) and holds
-for the `K.4`(2) symbol `P_{K,0}` (`pk0BoxRows`, `SpinZL6CircleBox`, with the slit transport
-`isSlitMajCauchy_mono`); the `K.4`(3) polynomial family, the edge transport and the assembly into
-the slice bound are not formalised (the explicit edge Lipschitz constant is `lEdgeD_envelope_lipschitz`,
-`SpinZL4Edge`, not yet bridged to `edgeQuad`).  The sub-case `t' < 0.24 a` of (b) is proved
-(`l4PartISlice_b1`, `SpinZL4PartIb`).
+**The case-(b)(ii)-(iii) slice bound.**  `L4PartIBoxSlice` is the slice bound of case (b)(ii)-(iii),
+`Δ' ∈ [5·10⁻⁵, 0.072]` and `0.24 a ≤ t' < T_cut`.  It is proved from `SpinZEnclosures` in
+`SpinZL4BoxSlice` (`l4PartIBoxSlice_of_enclosures`: the box symbol `e^{aQ}` of `K.4`(2)-(3), the
+averaged tip bound `box_tip_bound` at `κ' ∈ [0.24, κ_*]` with the edge majorant transported from
+`κ_*` by the explicit Lipschitz constant `C_{Δ'} = 4 + 4/(3 √Δ')`).  The `_of_box` statements below
+take it as a hypothesis, so that this file does not import the box modules.  The sub-case
+`t' < 0.24 a` of (b) is proved (`l4PartISlice_b1`, `SpinZL4PartIb`).
 
 **Proved** (guards `[propext, Classical.choice, Quot.sound]`; assumes `SpinZEnclosures`, and
 `L4PartIBoxSlice` where stated):
@@ -42,13 +39,11 @@ namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
 open FormalResearch.ModularBootstrap
 
-/-- **Case (b)(ii)-(iii) of Part I (named hypothesis, not proved in Lean).**  For every `D` there
+/-- **Case (b)(ii)-(iii) of Part I** (`spinnotes:L4` (b)(i)-(iii)).  For every `D` there
 are `K₀ ≥ 1`, `C ≥ 0` such that for every `K ≥ K₀` there is `a₀` with: for `a ≥ a₀`,
 `Φ ∈ SpinTestClass a`, `x ∈ Ω_0^ℤ` and every shift `n` with `5·10⁻⁵ ≤ Δ' ≤ 0.072` and
-`0.24 a ≤ t' < T_cut`, `partITerm Φ T_cut x n ≤ C a^{-D} M[Φ] e^{-2Y(x')}`.  The paper proves this in
-`spinnotes:L4` (b)(i)-(iii) from the box symbol of `K.4`(2)-(3), the tip average with the circle
-bound for the polynomial family, and the edge Lipschitz bound `C_{Δ'} = 4 + 4/(3√Δ')`
-(`lEdgeD_envelope_lipschitz`). -/
+`0.24 a ≤ t' < T_cut`, `partITerm Φ T_cut x n ≤ C a^{-D} M[Φ] e^{-2Y(x')}`.  Proved from
+`SpinZEnclosures` as `l4PartIBoxSlice_of_enclosures` (`SpinZL4BoxSlice`). -/
 def L4PartIBoxSlice : Prop :=
   ∀ D : ℝ, ∃ K0 C : ℝ, 1 ≤ K0 ∧ 0 ≤ C ∧ ∀ K : ℝ, K0 ≤ K → ∃ a0 : ℝ, ∀ a : ℝ, a0 ≤ a →
     ∀ Φ : ℝ × ℝ → ℝ, SpinTestClass a Φ → ∀ x ∈ narOmega, ∀ n : ℕ × ℕ × ℕ,
