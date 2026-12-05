@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Assemble
 public import FormalResearch.ModularBootstrap.GeneralWeight.OuterPhaseChart
 
 /-!
-# General-weight FIVE-U assembly: the upper headline conditional on the A5 vacuum estimate (`ctu:main`, `ctu:upper-transfer`)
+# General-weight FIVE-U assembly: the upper headline from the A5 vacuum estimate (`ctu:main`, `ctu:upper-transfer`)
 
 The assembly of `UpperFinalAssembly.assembly_of_packagesG` at a datum `D : UpperDatum`: `UpperAssemblyConclusionOf D`
 (the conclusion over `srcOf D`, `D.Wslit`, `KedgeW D.prob.w`, `D.Gout`, `D.g₁`, `D.γ₀`, `h0Of D`, `chi1Of`, `xsplitOf`,
@@ -17,10 +17,10 @@ The assembly of `UpperFinalAssembly.assembly_of_packagesG` at a datum `D : Upper
 datum `hG` as a hypothesis (it is not an `UpperDatum` field).
 
 The packages at `gwUpperDatum prob` are proved unconditionally (`gw_membership` (A3), `gw_a1` (A1), `gw_a2` (A2), `gw_a4` (A4)).
-The one input that is still open is the A5 vacuum estimate `C14VacuumOf`, which is taken as the hypothesis `hV` of the headline
-`five_term_upper_gw_of_vacuum`.  Once that estimate is proved at general weight, `five_term_upper_gw_uncond` is one line.
+The A5 vacuum estimate `C14VacuumOf` is the hypothesis `hV` of the headline `five_term_upper_gw_of_vacuum`; it is proved at general weight
+by `UpperA5WindowGW.gw_c14_vacuum`, which gives `UpperGWUncond.five_term_upper_gw_uncond` in one line.
 
-Class: proved conditional on `hV` (the A5 vacuum expansion, `cts:upper-vac`).
+Class: proved given `hV` (the A5 vacuum expansion, `cts:upper-vac`; discharged in `UpperGWUncond`).
 -/
 
 @[expose] public section
@@ -102,7 +102,7 @@ for every `prob : FixedWeightProblem` and `c` large, `Δ_best(c) ≤ P5(c) + C c
 `c₀^* = Mixtures.c0StarOf` and `γ₀ = GeneralWeight.gamma0WA` (`c0StarOf D.g₁ = c0StarOf` and `D.γ₀ = gamma0WA` by `rfl`).
 
 The hypothesis `hV` is the A5 vacuum expansion `UniformEstBuf (C14VacuumOf (gwUpperDatum prob))` (Lemma C14 `cts:upper-vac`,
-the general-weight `c14_vacuumOf`, still open).  Every other input is unconditional: A3 `gw_membership`, A1 `gw_a1`, A2
+proved at general weight by `UpperA5WindowGW.gw_c14_vacuum`).  Every other input is unconditional: A3 `gw_membership`, A1 `gw_a1`, A2
 `gw_a2`, A4 `gw_a4`, and the outer datum `goutWA_outerDatum_g1OutWA`. -/
 theorem five_term_upper_gw_of_vacuum (prob : FixedWeightProblem)
     (hV : UniformEstBuf fun _ _ CV P c d => UpperA5Assemble.C14VacuumOf (OuterStrip.gwUpperDatum prob) CV P c d) :

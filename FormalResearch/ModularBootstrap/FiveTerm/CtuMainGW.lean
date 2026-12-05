@@ -15,11 +15,12 @@ there are `C₋, C₊ > 0` and `c₀` such that for all `c ≥ c₀`
 
 The lower side is `LowerCombinedAssembly.generalWeight_ctu_five_lower` (unconditional, error `-C c^{-1}`, no logarithm, as in
 the paper's `ctu:main` Step 4); the upper side is `UpperAssemblyGW.five_term_upper_gw_of_vacuum` (error `C c^{-1} log c`).
-The upper side is conditional on the A5 vacuum estimate `hV` (`cts:upper-vac`, the general-weight `C14VacuumOf`, still open).
+The upper side takes the A5 vacuum estimate `hV` (`cts:upper-vac`, the general-weight `C14VacuumOf`) as a hypothesis; it is proved
+by `UpperA5WindowGW.gw_c14_vacuum`, and `UpperGWUncond.ctu_main_gw_uncond` is the unconditional theorem.
 The two sides' constants agree by `rfl` (`Mixtures.c0StarOf = FiveTerm.c0StarOf g₁`, `gamma0WA = gamma0Of g₁ g₃`,
 `d2Of (c0StarOf g₁) (gamma0Of g₁ g₃) = d2StarOf g₁ g₃`).
 
-Class: proved conditional on `hV` (the A5 vacuum expansion, `cts:upper-vac`); every other input is unconditional.
+Class: proved given `hV` (the A5 vacuum expansion, `cts:upper-vac`; discharged in `UpperGWUncond`); every other input is unconditional.
 -/
 
 @[expose] public section
@@ -33,11 +34,11 @@ open UpperDesign FormalResearch.Special
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.CtuMainGW
 
-/-- **`ctu:main` (`ctu:five`), general weight, two-sided, conditional on the A5 vacuum estimate** (`hV`).
+/-- **`ctu:main` (`ctu:five`), general weight, two-sided, from the A5 vacuum estimate** (`hV`).
 For every `prob : FixedWeightProblem` there are positive constants `C₋, C₊` and a threshold `c₀` such that for all `c ≥ c₀`,
 `-C₋ c^{-1} ≤ Δ_best(c) - (c/Λ_V + A_opt c^{1/3} + c₀* + c₁^Langer c^{-1/3} + d₂* c^{-2/3}) ≤ C₊ c^{-1} log c`, with
 `g₁ = g1OutWA`, `g₃ = g3OutWA` of `jetAmplitude_nullAmp prob`, `c₀* = c0StarOf g₁`, `d₂* = d2StarOf g₁ g₃`. The lower bound
-is unconditional (`generalWeight_ctu_five_lower`); the upper bound is `five_term_upper_gw_of_vacuum`, conditional on `hV`. -/
+is unconditional (`generalWeight_ctu_five_lower`); the upper bound is `five_term_upper_gw_of_vacuum`, given `hV`. -/
 theorem ctu_main_gw_of_vacuum (prob : FixedWeightProblem)
     (hV : UniformEstBuf fun _ _ CV P c d =>
       UpperA5Assemble.C14VacuumOf (OuterStrip.gwUpperDatum prob) CV P c d) :

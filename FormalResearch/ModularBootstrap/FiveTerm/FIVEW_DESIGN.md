@@ -47,9 +47,10 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | A4 (top, `c13_regionI` with `nmin`) | `gw_a4 prob : A4ConclNOf (gwUpperDatum prob)`, from the unconditional `UpperFinalA4.a4NOf D` | `UpperA4GW`, `UpperFinalA4` |
 | ETauReg | `gw_etauReg` | `UpperTauRegGW` |
 | A5 Cardy/density objects (U11-B0) | `gw_thermalMatches` and the `gw_*` instances | `UpperA5CoreGW` |
+| A5 top (U11-B5), two-sided `ctu:main` (U12) | `gw_c14_window`, `gw_c14_vacuum`; `five_term_upper_gw_uncond`, `ctu_main_gw_uncond` | `UpperA5WindowGW`, `UpperGWUncond` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
 
-**Remaining:** A5 (U11; its one open input to the upper headline is `UniformEstBuf (C14VacuumOf (gwUpperDatum prob))`), the two-sided `ctu:main` (U12), and the companions (U13). The general-weight upper headline is done conditionally on that A5 input (U12 status below). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
+**Remaining:** the B5 retirement of the Virasoro A5 duplicates (listed in U11-B5; the dead A4 chain and the E7 declarations only A4 used are retired, U10-B5), and the optional `c`-centred form of U13 (the companions `ctu:O1`, `ctu:table` are done). The general-weight upper headline and the two-sided `ctu:main` are unconditional (`five_term_upper_gw_uncond`, `ctu_main_gw_uncond`, U12). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
 A5: no sign of `c_1(δ)` or `c_0^*`, no `p = 0` integrability, no `e^{-πx}` outer rate. Every `e^{-π|x-y|}` in E7 is
 Blaschke-pair geometry and weight-free. The genuinely weight-dependent content is small: E7 has 3 files, A4 none,
 and A5's weight dependence is carried by the invariance identities proved in U11-B0.
@@ -431,16 +432,35 @@ from `FPFinal`).
     - For B5: `FPSite τ0 rs Cm P.toCutoffParams c (sigmaHatOf ..) (xsplitOf ..) (windowCombWeightOf .. T ..)` is the
       projection `⟨A, g1, Mw, h0, hMwC, hNR, hσR, hAd, hAb, hAid, hg1, hTay⟩` of `SiteModelOutOf D T ...` (B2 part 1).
       `finitePartWindowOf` uses `UpperA5Chi1Le.chi1_le_of_sigmaOf` directly.
-  - **B5, top (with U12):** WinFP, WindowOf, FPFinal2 give `c14_vacuumOf D T` and `gw_c14_vacuum`.
+  - **B5, top: DONE (new module `UpperA5WindowGW`; `UpperGWUncond` for U12).**
+    - `window_of_packages D T (hpkg : UniformEstBuf (WindowCombPackageOf D T τ0 a0 T1)) (hhat : WindowHatSideOf D T τ0 T1)
+      (hfp : FinitePartWindowOf D T τ0) : UniformEstBuf fun rs _ C P c d => C14WindowOf D rs C P c d`. It is the datum form of
+      `UpperA5WindowOf.c14_window_of` with its glue split: the Hankel-side half is `window_hat_side_of_contracts` (B3), so the
+      assembly is a quantifier merge plus `window_parts_core` (abstract in the window split: `W = u - h`, `nh = -h` and the three
+      estimates give `|W + d - sv| ≤ B1 + B2 + B3`) and `fpSite_of_siteModelOutOf` (the `FPSite` projection of `SiteModelOutOf`).
+      **No reordering lemma was needed**: the comb package's `(C, C')` become `Cm` of the Hankel side and of `FPSite` and `Bmx` of
+      the sample-sum clause; the window constant is `C' + (K + C') + K₄` with `K` after `(P, Cm)` and `K₄` after `(P, rs, CE, Cm, KC0)`.
+    - `c14_windowOf D T hT h4 h5 hτ hcs` (Hankel-side contracts `E4Of`, `E5Of`, `ETauRegOf`, `ECsubRegOf`; the comb package and the finite
+      part are unconditional), `c14_vacuumOf D T hT hG h1 h3 h4 h5 h6 h9 hτ hcs : UniformEstBuf fun _ _ CV P c d => C14VacuumOf D CV P c d`,
+      and, unconditionally, `gw_c14_window prob`, **`gw_c14_vacuum prob`**, checked at `probW2Q1` and `probFracMu` (`probW2Q1_c14_vacuum`,
+      `probFracMu_c14_vacuum`). Axioms `[propext, Classical.choice, Quot.sound]`.
+    - **Virasoro `c14_vacuum` (`UpperA5FPFinal2`) is not re-derived**: it would need Virasoro-to-datum bridges for `E4`, `E8`, `E8vi`,
+      `ETauReg`, `ECsubReg` (only `e7Of_of_virasoro`, `e10Of_of_virasoro` exist, and a bridge holds only for large `c` since
+      `h0Of virasoroUpperDatum = h0Vir` only there), and the Virasoro hypotheses are what `UpperFinalAssembly` consumes. The Virasoro
+      A5 chain (`UpperA5WindowOf.c14_window_of` and `c14_vacuum_of`, `UpperA5FPFinal2`, `UpperA5WinFP.window_of_parts`) is therefore
+      kept; it is the cleanup target once the Virasoro `E`-statements are instances of datum ones (the glue of `c14_window_of`
+      duplicates `window_hat_side_of_contracts` plus `window_of_packages`; `window_of_parts` would become an instance of `window_parts_core`).
+      `UpperA5WindowSlit` and `UpperA5WindowTransformBound` (no importer) can be deleted by the reviewer.
 - **Order:** B1, B3, B4 and B2 can all run now (B0, `E7Of`, `ETauRegOf` are done); then B5. The `Slit` lemma
   `c14_combB_small` needs `OuterDatum D.Wslit (KedgeW w) D.g1 D.Gout` as a hypothesis (see U12).
 
 ### U12: general-weight assembly and the two-sided `ctu:main`
 
-**Status (2026-12-05).** Steps 1 and 2 are done. The upper assembly is generalised, the general-weight upper headline is proved
-conditionally on the A5 vacuum estimate (`UpperAssemblyGW`), and the two-sided `ctu:main` is proved conditionally on the same
-estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbrella). Open: `five_term_upper_gw_uncond` and
-`ctu_main_gw_uncond`, each one line once U11-B5 gives `gw_c14_vacuum`.
+**Status (2026-12-05).** U12 is done. The upper assembly is generalised (`UpperAssemblyGW`), the A5 vacuum estimate is proved at general
+weight (U11-B5, `UpperA5WindowGW.gw_c14_vacuum`), and both headlines are unconditional (module `FiveTerm/UpperGWUncond.lean`, imported from
+the umbrella): `five_term_upper_gw_uncond prob := five_term_upper_gw_of_vacuum prob (gw_c14_vacuum prob)` and
+`ctu_main_gw_uncond prob := ctu_main_gw_of_vacuum prob (gw_c14_vacuum prob)`, axioms `[propext, Classical.choice, Quot.sound]`, with
+statements those of the `_of_vacuum` forms below minus `hV`.
 
 - **Step 1, constants: done, all by `rfl`.** `Mixtures.c0StarOf w hw prob = FiveTerm.c0StarOf (gwUpperDatum prob).g1` (the
   `alphaTip` factor unfolds), `GeneralWeight.gamma0WA prob.w prob.hw (jetAmplitude_nullAmp prob) = (gwUpperDatum prob).gamma0`, and
@@ -461,7 +481,7 @@ estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbre
   `Mixtures.c0StarOf prob.w prob.hw prob` and `GeneralWeight.gamma0WA prob.w prob.hw (Mixtures.jetAmplitude_nullAmp prob)`. The other
   inputs are unconditional: `gw_membership` (A3), `gw_a1` (A1), `gw_a2` (A2), `gw_a4` (A4), `goutWA_outerDatum_g1OutWA` (`hG`).
   Axioms `[propext, Classical.choice, Quot.sound]`.
-- **Step 2, two-sided `ctu:main`: done conditionally (`FiveTerm/CtuMainGW.lean`, `CtuMainGW.ctu_main_gw_of_vacuum`).** Builds
+- **Step 2, two-sided `ctu:main`: done (`FiveTerm/CtuMainGW.lean`, `CtuMainGW.ctu_main_gw_of_vacuum`; unconditional form in `UpperGWUncond`).** Builds
   (`lake build FormalResearch.ModularBootstrap.FiveTerm.CtuMainGW`), axioms `[propext, Classical.choice, Quot.sound]`. Headline, with
   `g1 := Mixtures.g1OutWA prob.w prob.hw (Mixtures.jetAmplitude_nullAmp prob)` and `g3` likewise (`ctu:g13`):
   `∃ Cm Cp c₀, 0 < Cm ∧ 0 < Cp ∧ ∀ c, c₀ ≤ c →` `c/Λ_V + A_opt c^{1/3} + c0StarOf g1 + c1Langer c^{-1/3} + d2StarOf g1 g3 c^{-2/3} - Cm c^{-1}
@@ -472,9 +492,7 @@ estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbre
   `d2Of (c0StarOf g1) (gamma0Of g1 g3) = d2StarOf g1 g3`), so no reconciling lemma was needed. Proof: the two one-sided
   bounds (`generalWeight_ctu_five_lower`, `five_term_upper_gw_of_vacuum`) at the threshold `max (max c₀ c₁) 1`, with the constants
   replaced by `max · 1` (positivity is free: the bounds are monotone in `Cm`, `Cp` for `c ≥ 1`).
-- **Open.** (a) `five_term_upper_gw_uncond prob := five_term_upper_gw_of_vacuum prob (gw_c14_vacuum prob)` and
-  `ctu_main_gw_uncond prob := ctu_main_gw_of_vacuum prob (gw_c14_vacuum prob)`, once U11-B5 provides `gw_c14_vacuum` (one line each).
-  (b) `UpperFiveTermVir` (with `LowerMainVirasoro`) builds after the U12 assembly change.
+- **Virasoro check.** `UpperFiveTermVir` and `LowerMainVirasoro` build after the U12 assembly change (checked on the commit that adds `UpperA5WindowGW`).
 
 **Plan (as written before U12 started; the status above supersedes it where they differ).**
 
@@ -501,16 +519,34 @@ estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbre
   Check this with `rfl`/`unfold` first. State `ctu:main` with the paper's `g1, g3` named
   (`g1OutWA`, `g3OutWA` of `jetAmplitude_nullAmp prob`).
 
-### U13: companions
+### U13: companions (done, except the optional `c`-centred form)
 
-- **`ctu:O1`:** a corollary of `ctu:main` (both displays, about 60 lines). The bounded-remainder part already holds
-  independently: `pmix_o1_common (CommonSource.ofProblem prob)`.
+- **`ctu:O1`: done.** `CtuO1GW.ctu_O1_gw`: for every `prob`, `∃ c₀ C, 0 ≤ C ∧ ∀ c ≥ c₀`, both displays
+  (`|Δ_best - c/Λ_V - A_opt c^{1/3}| ≤ C`, `|... - c₀^*| ≤ C c^{-1/3}`) and the Theorem FW-C clause (every
+  `AdmissibleSpectrum prob (c/12)` with all levels `≥ T_gap` has `c/12 + T_gap ≤ c/Λ_V + A_opt c^{1/3} + c₀^* + C c^{-1/3}`,
+  from `theorem_fwC_le_T_V_unconditional` and `Δ_best = c/12 + T_V`). Both displays follow from `ctu_main_gw_uncond`
+  alone (error scales `c^{-2/3}, c^{-1}, c^{-1}log c ≤ (3/2) c^{-1/3}` for `c ≥ 1`); `pmix_o1_common` is not needed.
+- **`ctu:table`: done (closed forms).** `c_0^*` normalisation checked: `Mixtures.c0StarOf = jMinWA = alphaTip * g1OutWA`
+  and `alphaTip = ξ_*/(4√2)` as in the paper; the closed-form rows below reproduce the paper's `c_0^*`, and the decimals
+  of the paper's table agree with the closed forms (re-evaluated with `mpmath`, `verify_constant_term_universality.py`).
+  No error found in the paper's table or in `ctu:piece4`.
+  - `CtuTableBlocks`: the integrands are combinations of five blocks `q⁻²`, `1/(q(1+q))`, `1/(q(q+λ))`, `1/(a³b)`
+    (`a = √q`, `b = √(1+q)`, `r = t/(1+q)`), each `Good` (integrable, with `∫` and `∫ (f - f 0)/t²`): antiderivatives
+    `arctan t`, `r`, `arctan(κ r)`, `2π·shiftPrim`, and for `I₃` of `1/(a³b)` the antiderivative `Hr` in `r`; the `I₃`
+    integrands of `bl1`, `blLam` reduce pointwise to `I₁` blocks (`(B_λ - B_λ(0))/t² = (λB₁ - B_λ)/(1-λ²)`).
+  - `CtuTableTau`: `ℓ_μ = (n/2)/(((a+b)^n - 1) q a b)` (`n = 4μ`) is an explicit block combination for `μ = 1/2, 1, 2, 3`
+    (identity proved after the parametrisation `a = (1-s²)/(2s)`, `b = (1+s²)/(2s)`); `I1Amp_*`, `I3Amp_*` for the four `μ`.
+  - `CtuTable`: `tau1`, `tau3`, `g1_prob`, `g3_prob` (`ctu:g13`), and the rows `table_virasoro`, `table_ns`, `table_u1vir`,
+    `table_w3`, `table_w4` (jets for all five; `c_0^*`, `γ_0` for NS and `U(1)^k × Vir`).
+  - Not in Lean: the decimal values (quadrature evidence in the paper), the `c`-centred columns `B_0^*`, `d_{2,c}^*` (algebra
+    from `c_vac`, `Λ_V`, `A_opt`), and `c_0^*, γ_0, d_2^*` of `𝒲₃`, `𝒲₄` beyond the jets.
+  - Paper additions available (verified in Lean, not stated in the paper): `τ₁(2) = 2 + 4/π + 16√3/9 - 16√2 ξ_*`,
+    `τ₃(2) = 14/3 - 428/(9π) + 592√3/81 - (16√2/3) ξ_*`, `g₃(𝒲₃) = 91/3 - 130/π + 1184√3/81 - (64√2/3) ξ_*`, and the `μ = 3`
+    values through `M₁/₄ = (8/√15) arctan(√15/5)`, `M₃/₄ = (8√7/7) arctan(1/√7)`:
+    `τ₁(3) = 2 + 4/π + 8(M₁/₄ + M₃/₄)/π - 24√2 ξ_*`, `g₁(𝒲₄) = 27 + 46/π + 64√3/9 + 16(M₁/₄ + M₃/₄)/π - 160√2 ξ_*`.
 - **`c`-centred form:** `FixedWeightProblem` has no `c_vac`. Take `c_vac` as a parameter with
   `c̃ = c - c_vac`; `UpperFiveTermPaper`/`UpperFiveTermPhysical` hard-code `c_vac = 1`. This is optional; do it
   only if a consumer (`int:main` five-term corollary, `sr:single-level` first atom) needs it.
-- **`ctu:table`:** independent of U9-U12, about 400 lines plus the `μ = 2, 3` change of variables and rational
-  integration. It can run in parallel at any time. Check the `c_0^*` normalisation against `Mixtures/PmixJets.c0StarOf`
-  first.
 
 ## 3. Practice for the remaining packages
 
@@ -532,7 +568,7 @@ estimate (`CtuMainGW`, module `FiveTerm/CtuMainGW.lean`, imported from the umbre
 1. U10-B3 (U9 is done: `e7Of`, `gw_e7`).
 2. U12.
 
-Run in parallel with step 1: U10-B1/B2, U11-B2, and U13 `ctu:table`.
+Run in parallel with step 1: U10-B1/B2 and U11-B2 (U13 is done).
 
 About 60k lines are touched, of which about 3k are new content (U9 3 files, U10 about 100 lines, U11-B0 about
 1.5k, U12 about 0.5k).
