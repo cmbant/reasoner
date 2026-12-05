@@ -267,7 +267,7 @@ Review answer: `/home/user/scratch/codex/spinz_answer.md` (not in the repo; the 
   the real band and on the complex disc (`spinZ_L7_part2`, `spinZ_L7_part2_disc`, unconditional), the Poisson split, and the Cauchy bounds at
   `|q| = 3/2`, `|q̃| = 6`, `|q| = 6q₀` (constant 8). **`SpinZL7L41` (done, agy, reviewed):** `spinZ_L7_eqL41` (`eq:L41`, for all `j ≤ J₂`, with `M[Φ]` kept explicit), `spinZ_L7_eqAirypoly`
   (`eq:airypoly`), `airyHShifted_inversion`, `csqrt_re_eq_circle_identity`, `spinZ_L7_polynomial_circle` (`eq:L-polynomial-circle` via `max_modulus_bound_disc`),
-  `critical_slit_circle_witnesses`, the unfolded chart `unfoldedW_*`; from `SpinZEnclosures` only. **Next (agy's split):** `SpinZL7Band` (L.7(3), `eq:airy-band-mass`), `SpinZL7Inverse` (L.7(4),
+  `critical_slit_circle_witnesses`, the unfolded chart `unfoldedW_*`; from `SpinZEnclosures` only. **`SpinZL7Band` (done, agy, reviewed):** L.7(3) `spinZ_L7_band_mass` (`eq:airy-band-mass`, `M[Φ]` explicit), `spinZ_L7_chart_ratio_band`/`_disc` (`eq:L-chart-ratio`, exact by rationalisation; the disc form serves L.7(5)), `airyBandMass_eq_slit_integral`, and the unconditional raw band mass `spinZ_L7_raw_band_mass` (`≤ 32 M[Φ]` from `nuTildeG_shift_le`, `nuTildeG_mul_le_rhoV`, so L.7(3) does not need L.5(2)). **Next (agy's split):** `SpinZL7Inverse` (L.7(4),
   `eq:L-damped-inverse` via `eq:L-MM`), `SpinZL7Average` (L.7(5), freezing the complex-disc jet `spinZ_L7_part2_disc`, no real-`j` derivative).
 - **L.7(5) linear-jet freezing.** With `F_j = aΔ_j(P₄ − h₄)` and `L_j = −λ_j u(Q−1)` on `|Q| ≤ 6`, `|u| ≤ R`:
   `|F_j − L_j| ≤ Ca^{−1/3}(λ_j²R + λ_jR^{3/2})` and `|e^F − e^L| ≤ |F − L| e^{max(Re F, Re L)}`; Cauchy gives
