@@ -391,8 +391,8 @@ structure SpinZEnclosures where
           IntervalIntegrable (edgeG (polyFam K d (coef i) (isDelta i) Δ) Em (fun _ => 0)) volume 0 1 ∧
           IntervalIntegrable (fun v => Sm v / v ^ 2) volume 0 1 ∧
           szF12 kappaStar Δ +
-              2 / π * ∫ s in (0 : ℝ)..1, edgeG (polyFam K d (coef i) (isDelta i) Δ) Em (fun _ => 0) s +
-              2 / π * ∫ v in (0 : ℝ)..1, Sm v / v ^ 2 ≤ -cbox ∧
+              2 / π * (∫ s in (0 : ℝ)..1, edgeG (polyFam K d (coef i) (isDelta i) Δ) Em (fun _ => 0) s) +
+              2 / π * (∫ v in (0 : ℝ)..1, Sm v / v ^ 2) ≤ -cbox ∧
           (∀ s ∈ Ioo (0 : ℝ) 1,
             (polyFam K d (coef i) (isDelta i) Δ).edgeW s ≤
                 (if Δ ≤ 125 / 10000 then 925 / 1000 else 76 / 100) ∧

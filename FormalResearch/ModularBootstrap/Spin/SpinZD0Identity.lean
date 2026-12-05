@@ -10,12 +10,12 @@ formula `isl:eq-H26` (step 5 of half (B), and assembly with half (A) from `SpinZ
 
 * **Step 5 (`slit_integral_eq`)**:
   `∫_0^1 (1 / slitX 1 v - 1 / xi_*) / v^2 dv = 1 / xi_* - (1 / pi) ∫_0^∞ ds / szX xi_* s ^ 2`.
-  Using the smooth parameterisation `slitV s = sinh s / sqrt(1 + cosh^2 s)` (`s in (0, ∞)`),
-  which satisfies `slitX 1 (slitV s) = szX xi_* s` and `(szX xi_*)' s = slitV s / pi`, the
-  function `slitK s = (1 / xi_* - 1 / szX xi_* s) / slitV s` has derivative
-  `1 / (pi * szX xi_* s ^ 2) + ((1 / slitX 1 (slitV s) - 1 / xi_*) / slitV s ^ 2) * slitV' s`.
+  Using the smooth parameterisation `d0SlitV s = sinh s / sqrt(1 + cosh^2 s)` (`s in (0, ∞)`),
+  which satisfies `slitX 1 (d0SlitV s) = szX xi_* s` and `(szX xi_*)' s = d0SlitV s / pi`, the
+  function `slitK s = (1 / xi_* - 1 / szX xi_* s) / d0SlitV s` has derivative
+  `1 / (pi * szX xi_* s ^ 2) + ((1 / slitX 1 (d0SlitV s) - 1 / xi_*) / d0SlitV s ^ 2) * d0SlitV' s`.
   Integrating on `[a, b]` combines the fundamental theorem of calculus and substitution
-  `u = slitV s`, and letting `a -> 0+`, `b -> +∞` gives `slit_integral_eq`.
+  `u = d0SlitV s`, and letting `a -> 0+`, `b -> +∞` gives `slit_integral_eq`.
 * **Half (B) (`szD0_eq`)**: substituting `slit_integral_eq` into `FStar_poisson_tip_limit` gives
   `szD0 = (4 / pi) * ∫_0^∞ ds / szX xi_* s ^ 2 - 4 * sqrt 2 / xi_*`.
 * **Full `d_0` identity (`hasDerivWithinAt_szF12_kappaStar_zero_szD0`)**: combining `szD0_eq`
@@ -32,40 +32,40 @@ namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
 open FormalResearch.ModularBootstrap
 
-/-! ### Smooth parameterisation `slitV` of the slit coordinate by `s in (0, ∞)` -/
+/-! ### Smooth parameterisation `d0SlitV` of the slit coordinate by `s in (0, ∞)` -/
 
 /-- Smooth bijection `(0, ∞) -> (0, 1)` mapping `s` to `v = sinh s / sqrt(1 + cosh^2 s)`,
-so that `slitX 1 (slitV s) = szX xi_* s`. -/
-noncomputable def slitV (s : ℝ) : ℝ :=
+so that `slitX 1 (d0SlitV s) = szX xi_* s`. -/
+noncomputable def d0SlitV (s : ℝ) : ℝ :=
   Real.sinh s / √(1 + Real.cosh s ^ 2)
 
-/-- Derivative of `slitV`: `2 cosh s / ((1 + cosh^2 s) * sqrt(1 + cosh^2 s))`. -/
-noncomputable def slitV' (s : ℝ) : ℝ :=
+/-- Derivative of `d0SlitV`: `2 cosh s / ((1 + cosh^2 s) * sqrt(1 + cosh^2 s))`. -/
+noncomputable def d0SlitV' (s : ℝ) : ℝ :=
   2 * Real.cosh s / ((1 + Real.cosh s ^ 2) * √(1 + Real.cosh s ^ 2))
 
-/-- Boundary term `K(s) = (1 / xi_* - 1 / szX xi_* s) / slitV s` for integration by parts. -/
+/-- Boundary term `K(s) = (1 / xi_* - 1 / szX xi_* s) / d0SlitV s` for integration by parts. -/
 noncomputable def slitK (s : ℝ) : ℝ :=
-  (1 / xiStar - 1 / szX xiStar s) / slitV s
+  (1 / xiStar - 1 / szX xiStar s) / d0SlitV s
 
 lemma one_add_cosh_sq_pos (s : ℝ) : 0 < 1 + Real.cosh s ^ 2 := by positivity
 
-lemma slitV_zero : slitV 0 = 0 := by simp [slitV]
+lemma slitV_zero : d0SlitV 0 = 0 := by simp [d0SlitV]
 
-lemma slitV_pos {s : ℝ} (hs : 0 < s) : 0 < slitV s := by
-  unfold slitV
+lemma slitV_pos {s : ℝ} (hs : 0 < s) : 0 < d0SlitV s := by
+  unfold d0SlitV
   exact div_pos (Real.sinh_pos_iff.mpr hs) (Real.sqrt_pos.mpr (one_add_cosh_sq_pos s))
 
-lemma slitV_nonneg {s : ℝ} (hs : 0 ≤ s) : 0 ≤ slitV s := by
-  unfold slitV
+lemma slitV_nonneg {s : ℝ} (hs : 0 ≤ s) : 0 ≤ d0SlitV s := by
+  unfold d0SlitV
   exact div_nonneg (Real.sinh_nonneg_iff.mpr hs) (Real.sqrt_nonneg _)
 
 lemma slitV_sq (s : ℝ) :
-    slitV s ^ 2 = Real.sinh s ^ 2 / (1 + Real.cosh s ^ 2) := by
-  unfold slitV
+    d0SlitV s ^ 2 = Real.sinh s ^ 2 / (1 + Real.cosh s ^ 2) := by
+  unfold d0SlitV
   rw [div_pow, Real.sq_sqrt (one_add_cosh_sq_pos s).le]
 
 lemma one_sub_slitV_sq (s : ℝ) :
-    1 - slitV s ^ 2 = 2 / (1 + Real.cosh s ^ 2) := by
+    1 - d0SlitV s ^ 2 = 2 / (1 + Real.cosh s ^ 2) := by
   rw [slitV_sq]
   have hden : 1 + Real.cosh s ^ 2 ≠ 0 := (one_add_cosh_sq_pos s).ne'
   have hcs := Real.cosh_sq_sub_sinh_sq s
@@ -73,43 +73,43 @@ lemma one_sub_slitV_sq (s : ℝ) :
   linarith
 
 lemma one_add_slitV_sq (s : ℝ) :
-    1 + slitV s ^ 2 = 2 * Real.cosh s ^ 2 / (1 + Real.cosh s ^ 2) := by
+    1 + d0SlitV s ^ 2 = 2 * Real.cosh s ^ 2 / (1 + Real.cosh s ^ 2) := by
   rw [slitV_sq]
   have hden : 1 + Real.cosh s ^ 2 ≠ 0 := (one_add_cosh_sq_pos s).ne'
   have hcs := Real.cosh_sq_sub_sinh_sq s
   field_simp [hden]
   linarith
 
-lemma slitV_lt_one (s : ℝ) : slitV s < 1 := by
-  have hsq : slitV s ^ 2 < 1 := by
-    have hpos : 0 < 1 - slitV s ^ 2 := by
+lemma slitV_lt_one (s : ℝ) : d0SlitV s < 1 := by
+  have hsq : d0SlitV s ^ 2 < 1 := by
+    have hpos : 0 < 1 - d0SlitV s ^ 2 := by
       rw [one_sub_slitV_sq]
       exact div_pos zero_lt_two (one_add_cosh_sq_pos s)
     linarith
-  nlinarith [sq_nonneg (slitV s - 1)]
+  nlinarith [sq_nonneg (d0SlitV s - 1)]
 
-/-- Exact chart identity: `slitX 1 (slitV s) = szX xi_* s` for every `s : ℝ`. -/
-lemma slitX_one_slitV (s : ℝ) : slitX 1 (slitV s) = szX xiStar s := by
+/-- Exact chart identity: `slitX 1 (d0SlitV s) = szX xi_* s` for every `s : ℝ`. -/
+lemma slitX_one_slitV (s : ℝ) : slitX 1 (d0SlitV s) = szX xiStar s := by
   rw [szX_xiStar]
   unfold slitX
   congr 1
-  have hrat : (1 + slitV s ^ 2) / (1 - slitV s ^ 2) = Real.cosh s ^ 2 := by
+  have hrat : (1 + d0SlitV s ^ 2) / (1 - d0SlitV s ^ 2) = Real.cosh s ^ 2 := by
     rw [one_add_slitV_sq, one_sub_slitV_sq]
     have hden : 1 + Real.cosh s ^ 2 ≠ 0 := (one_add_cosh_sq_pos s).ne'
     field_simp [hden]
   rw [hrat, Real.sqrt_sq (Real.cosh_pos s).le]
 
-lemma continuous_slitV : Continuous slitV := by
-  unfold slitV
+lemma continuous_slitV : Continuous d0SlitV := by
+  unfold d0SlitV
   refine Real.continuous_sinh.div (by fun_prop) fun s =>
     (Real.sqrt_pos.mpr (one_add_cosh_sq_pos s)).ne'
 
-lemma continuous_slitV' : Continuous slitV' := by
-  unfold slitV'
+lemma continuous_slitV' : Continuous d0SlitV' := by
+  unfold d0SlitV'
   refine (continuous_const.mul Real.continuous_cosh).div (by fun_prop) fun s =>
     mul_ne_zero (one_add_cosh_sq_pos s).ne' (Real.sqrt_pos.mpr (one_add_cosh_sq_pos s)).ne'
 
-lemma hasDerivAt_slitV (s : ℝ) : HasDerivAt slitV (slitV' s) s := by
+lemma hasDerivAt_slitV (s : ℝ) : HasDerivAt d0SlitV (d0SlitV' s) s := by
   have hsh : HasDerivAt Real.sinh (Real.cosh s) s := Real.hasDerivAt_sinh s
   have hch : HasDerivAt Real.cosh (Real.sinh s) s := Real.hasDerivAt_cosh s
   have hch2 : HasDerivAt (fun t : ℝ => 1 + Real.cosh t ^ 2) (2 * Real.cosh s * Real.sinh s) s := by
@@ -123,7 +123,7 @@ lemma hasDerivAt_slitV (s : ℝ) : HasDerivAt slitV (slitV' s) s := by
   have hdiv := hsh.div hsq (Real.sqrt_pos.mpr hden_pos).ne'
   convert hdiv using 1
   · rfl
-  · unfold slitV'
+  · unfold d0SlitV'
     have hsq_ne : √(1 + Real.cosh s ^ 2) ≠ 0 := (Real.sqrt_pos.mpr hden_pos).ne'
     have hsq2 : √(1 + Real.cosh s ^ 2) ^ 2 = 1 + Real.cosh s ^ 2 := Real.sq_sqrt hden_pos.le
     have hcs := Real.cosh_sq_sub_sinh_sq s
@@ -131,7 +131,7 @@ lemma hasDerivAt_slitV (s : ℝ) : HasDerivAt slitV (slitV' s) s := by
     rw [hsq2]
     nlinarith
 
-lemma hasDerivAt_szX_xiStar (s : ℝ) : HasDerivAt (szX xiStar) (slitV s / π) s := by
+lemma hasDerivAt_szX_xiStar (s : ℝ) : HasDerivAt (szX xiStar) (d0SlitV s / π) s := by
   have hfun : szX xiStar = fun t : ℝ => Real.arsinh (Real.cosh t) / π := funext szX_xiStar
   rw [hfun]
   have h1 : HasDerivAt (fun t : ℝ => Real.arsinh (Real.cosh t))
@@ -139,19 +139,19 @@ lemma hasDerivAt_szX_xiStar (s : ℝ) : HasDerivAt (szX xiStar) (slitV s / π) s
     simpa [Function.comp_def] using (Real.hasDerivAt_arsinh (Real.cosh s)).comp s (Real.hasDerivAt_cosh s)
   have h2 := h1.div_const π
   convert h2 using 1
-  unfold slitV
+  unfold d0SlitV
   ring
 
 lemma hasDerivAt_slitK {s : ℝ} (hs : 0 < s) :
     HasDerivAt slitK
       (1 / (π * szX xiStar s ^ 2) +
-        (1 / slitX 1 (slitV s) - 1 / xiStar) / slitV s ^ 2 * slitV' s) s := by
+        (1 / slitX 1 (d0SlitV s) - 1 / xiStar) / d0SlitV s ^ 2 * d0SlitV' s) s := by
   have hx_pos : 0 < szX xiStar s := szX_pos xiStar_pos s
-  have hv_pos : 0 < slitV s := slitV_pos hs
-  have hinv : HasDerivAt (fun t : ℝ => (szX xiStar t)⁻¹) (-(slitV s / π) / szX xiStar s ^ 2) s :=
+  have hv_pos : 0 < d0SlitV s := slitV_pos hs
+  have hinv : HasDerivAt (fun t : ℝ => (szX xiStar t)⁻¹) (-(d0SlitV s / π) / szX xiStar s ^ 2) s :=
     (hasDerivAt_szX_xiStar s).inv hx_pos.ne'
   have hnum : HasDerivAt (fun t : ℝ => 1 / xiStar - 1 / szX xiStar t)
-      (slitV s / π / szX xiStar s ^ 2) s := by
+      (d0SlitV s / π / szX xiStar s ^ 2) s := by
     have h := (hasDerivAt_const s (1 / xiStar)).sub hinv
     convert h using 1
     · funext t; simp [one_div]
@@ -163,7 +163,7 @@ lemma hasDerivAt_slitK {s : ℝ} (hs : 0 < s) :
     field_simp [hv_pos.ne', hx_pos.ne', Real.pi_ne_zero]
     ring
 
-lemma tendsto_slitV_atTop : Tendsto slitV atTop (𝓝 1) := by
+lemma tendsto_slitV_atTop : Tendsto d0SlitV atTop (𝓝 1) := by
   have hcosh : Tendsto Real.cosh atTop atTop := by
     refine tendsto_atTop_mono (fun s => ?_) (Real.tendsto_exp_atTop.atTop_div_const zero_lt_two)
     rw [Real.cosh_eq]
@@ -174,12 +174,12 @@ lemma tendsto_slitV_atTop : Tendsto slitV atTop (𝓝 1) := by
     exact tendsto_atTop_add_const_left atTop 1 hsq
   have hfrac : Tendsto (fun s : ℝ => 2 / (1 + Real.cosh s ^ 2)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop hden
-  have hsq : Tendsto (fun s : ℝ => slitV s ^ 2) atTop (𝓝 1) := by
+  have hsq : Tendsto (fun s : ℝ => d0SlitV s ^ 2) atTop (𝓝 1) := by
     have h1 : Tendsto (fun s : ℝ => 1 - 2 / (1 + Real.cosh s ^ 2)) atTop (𝓝 1) := by
       simpa using tendsto_const_nhds.sub hfrac
     refine h1.congr' (Eventually.of_forall fun s => ?_)
     linarith [one_sub_slitV_sq s]
-  have hsqrt : Tendsto (fun s : ℝ => √(slitV s ^ 2)) atTop (𝓝 1) := by
+  have hsqrt : Tendsto (fun s : ℝ => √(d0SlitV s ^ 2)) atTop (𝓝 1) := by
     have h := (Real.continuous_sqrt.tendsto 1).comp hsq
     rw [Real.sqrt_one] at h
     exact h
@@ -204,7 +204,7 @@ lemma continuousOn_slit_integrand :
     (continuousOn_id.pow 2) fun u hu => (sq_pos_of_pos hu.1).ne'
 
 lemma slit_integral_ab {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
-    ∫ u in slitV a..slitV b, (1 / slitX 1 u - 1 / xiStar) / u ^ 2 =
+    ∫ u in d0SlitV a..d0SlitV b, (1 / slitX 1 u - 1 / xiStar) / u ^ 2 =
       slitK b - slitK a - 1 / π * ∫ s in a..b, 1 / szX xiStar s ^ 2 := by
   have hIcc : uIcc a b = Icc a b := uIcc_of_le hab
   have hcont_inv_szX : ContinuousOn (fun s : ℝ => 1 / (π * szX xiStar s ^ 2)) (Icc a b) := by
@@ -215,33 +215,33 @@ lemma slit_integral_ab {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     refine continuousOn_const.div
       (continuousOn_const.mul (hx.continuousOn.pow 2)) fun s _ => ?_
     exact mul_ne_zero Real.pi_ne_zero (sq_pos_of_pos (szX_pos xiStar_pos s)).ne'
-  have himg : slitV '' Icc a b ⊆ Ioo (0 : ℝ) 1 := by
+  have himg : d0SlitV '' Icc a b ⊆ Ioo (0 : ℝ) 1 := by
     rintro u ⟨s, hs, rfl⟩
     exact ⟨slitV_pos (ha.trans_le hs.1), slitV_lt_one s⟩
   have hcont_g : ContinuousOn (fun u : ℝ => (1 / slitX 1 u - 1 / xiStar) / u ^ 2)
-      (slitV '' uIcc a b) := by
+      (d0SlitV '' uIcc a b) := by
     rw [hIcc]
     exact continuousOn_slit_integrand.mono himg
   have hcont_comp : ContinuousOn
-      (fun s : ℝ => (1 / slitX 1 (slitV s) - 1 / xiStar) / slitV s ^ 2 * slitV' s) (Icc a b) := by
-    have h1 : ContinuousOn ((fun u : ℝ => (1 / slitX 1 u - 1 / xiStar) / u ^ 2) ∘ slitV) (Icc a b) :=
+      (fun s : ℝ => (1 / slitX 1 (d0SlitV s) - 1 / xiStar) / d0SlitV s ^ 2 * d0SlitV' s) (Icc a b) := by
+    have h1 : ContinuousOn ((fun u : ℝ => (1 / slitX 1 u - 1 / xiStar) / u ^ 2) ∘ d0SlitV) (Icc a b) :=
       (continuousOn_slit_integrand.mono himg).comp continuous_slitV.continuousOn (mapsTo_image _ _)
     exact h1.mul continuous_slitV'.continuousOn
   have hi1 : IntervalIntegrable (fun s : ℝ => 1 / (π * szX xiStar s ^ 2)) volume a b :=
     (hcont_inv_szX.mono (by rw [hIcc])).intervalIntegrable
   have hi2 : IntervalIntegrable
-      (fun s : ℝ => (1 / slitX 1 (slitV s) - 1 / xiStar) / slitV s ^ 2 * slitV' s) volume a b :=
+      (fun s : ℝ => (1 / slitX 1 (d0SlitV s) - 1 / xiStar) / d0SlitV s ^ 2 * d0SlitV' s) volume a b :=
     (hcont_comp.mono (by rw [hIcc])).intervalIntegrable
   have hftc : ∫ s in a..b,
       (1 / (π * szX xiStar s ^ 2) +
-        (1 / slitX 1 (slitV s) - 1 / xiStar) / slitV s ^ 2 * slitV' s) =
+        (1 / slitX 1 (d0SlitV s) - 1 / xiStar) / d0SlitV s ^ 2 * d0SlitV' s) =
       slitK b - slitK a := by
     refine intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s hs => ?_) (hi1.add hi2)
     rw [hIcc] at hs
     exact hasDerivAt_slitK (ha.trans_le hs.1)
   have hsub : ∫ s in a..b,
-      (1 / slitX 1 (slitV s) - 1 / xiStar) / slitV s ^ 2 * slitV' s =
-      ∫ u in slitV a..slitV b, (1 / slitX 1 u - 1 / xiStar) / u ^ 2 := by
+      (1 / slitX 1 (d0SlitV s) - 1 / xiStar) / d0SlitV s ^ 2 * d0SlitV' s =
+      ∫ u in d0SlitV a..d0SlitV b, (1 / slitX 1 u - 1 / xiStar) / u ^ 2 := by
     exact intervalIntegral.integral_comp_mul_deriv'
       (fun s _ => hasDerivAt_slitV s) continuous_slitV'.continuousOn hcont_g
   have hpi : ∫ s in a..b, 1 / (π * szX xiStar s ^ 2) =
@@ -276,41 +276,41 @@ theorem slit_integral_eq :
   have hb_top : Tendsto b atTop atTop :=
     tendsto_atTop_add_const_right atTop 1 tendsto_natCast_atTop_atTop
   have ha_zero : Tendsto a atTop (𝓝 0) := tendsto_inv_atTop_zero.comp hb_top
-  have hva_zero : Tendsto (fun n => slitV (a n)) atTop (𝓝 0) := by
+  have hva_zero : Tendsto (fun n => d0SlitV (a n)) atTop (𝓝 0) := by
     rw [← slitV_zero]
     exact (continuous_slitV.tendsto 0).comp ha_zero
-  have hvb_one : Tendsto (fun n => slitV (b n)) atTop (𝓝 1) :=
+  have hvb_one : Tendsto (fun n => d0SlitV (b n)) atTop (𝓝 1) :=
     tendsto_slitV_atTop.comp hb_top
-  -- Left-hand side limit: `∫_{slitV(a n)}^{slitV(b n)} g u -> ∫_0^1 g u`
+  -- Left-hand side limit: `∫_{d0SlitV(a n)}^{d0SlitV(b n)} g u -> ∫_0^1 g u`
   let g : ℝ → ℝ := fun u => (1 / slitX 1 u - 1 / xiStar) / u ^ 2
   have hP_cont : ContinuousOn (fun t : ℝ => ∫ u in (0 : ℝ)..t, g u) (Icc (0 : ℝ) 1) := by
     have h := intervalIntegral.continuousOn_primitive_interval slit_integrand_div_pi_integrableOn
     rw [uIcc_of_le zero_le_one] at h
     exact h
-  have hva_mem : ∀ n : ℕ, slitV (a n) ∈ Icc (0 : ℝ) 1 := fun n =>
+  have hva_mem : ∀ n : ℕ, d0SlitV (a n) ∈ Icc (0 : ℝ) 1 := fun n =>
     ⟨(slitV_pos (ha_pos n)).le, (slitV_lt_one (a n)).le⟩
-  have hvb_mem : ∀ n : ℕ, slitV (b n) ∈ Icc (0 : ℝ) 1 := fun n =>
+  have hvb_mem : ∀ n : ℕ, d0SlitV (b n) ∈ Icc (0 : ℝ) 1 := fun n =>
     ⟨(slitV_pos (lt_of_lt_of_le (ha_pos n) (hab n))).le, (slitV_lt_one (b n)).le⟩
-  have hPa : Tendsto (fun n => ∫ u in (0 : ℝ)..slitV (a n), g u) atTop (𝓝 0) := by
+  have hPa : Tendsto (fun n => ∫ u in (0 : ℝ)..d0SlitV (a n), g u) atTop (𝓝 0) := by
     have h := (hP_cont.continuousWithinAt (left_mem_Icc.mpr zero_le_one)).tendsto.comp
       (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hva_zero
         (Eventually.of_forall hva_mem))
     rwa [intervalIntegral.integral_same] at h
-  have hPb : Tendsto (fun n => ∫ u in (0 : ℝ)..slitV (b n), g u) atTop
+  have hPb : Tendsto (fun n => ∫ u in (0 : ℝ)..d0SlitV (b n), g u) atTop
       (𝓝 (∫ u in (0 : ℝ)..1, g u)) :=
     (hP_cont.continuousWithinAt (right_mem_Icc.mpr zero_le_one)).tendsto.comp
       (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hvb_one
         (Eventually.of_forall hvb_mem))
-  have hlhs_lim : Tendsto (fun n => ∫ u in slitV (a n)..slitV (b n), g u) atTop
+  have hlhs_lim : Tendsto (fun n => ∫ u in d0SlitV (a n)..d0SlitV (b n), g u) atTop
       (𝓝 (∫ u in (0 : ℝ)..1, g u)) := by
-    have hdiff : Tendsto (fun n => (∫ u in (0 : ℝ)..slitV (b n), g u) -
-        (∫ u in (0 : ℝ)..slitV (a n), g u)) atTop (𝓝 (∫ u in (0 : ℝ)..1, g u)) := by
+    have hdiff : Tendsto (fun n => (∫ u in (0 : ℝ)..d0SlitV (b n), g u) -
+        (∫ u in (0 : ℝ)..d0SlitV (a n), g u)) atTop (𝓝 (∫ u in (0 : ℝ)..1, g u)) := by
       simpa using hPb.sub hPa
     refine hdiff.congr fun n => ?_
-    have hia : IntervalIntegrable g volume 0 (slitV (a n)) :=
+    have hia : IntervalIntegrable g volume 0 (d0SlitV (a n)) :=
       (slit_integrand_div_pi_integrableOn.mono_set
         (by rw [uIcc_of_le zero_le_one, uIcc_of_le (hva_mem n).1]; exact Icc_subset_Icc_right (hva_mem n).2)).intervalIntegrable
-    have hiab : IntervalIntegrable g volume (slitV (a n)) (slitV (b n)) :=
+    have hiab : IntervalIntegrable g volume (d0SlitV (a n)) (d0SlitV (b n)) :=
       (slit_integrand_div_pi_integrableOn.mono_set
         (by rw [uIcc_of_le zero_le_one]; exact uIcc_subset_Icc (hva_mem n) (hvb_mem n))).intervalIntegrable
     have := intervalIntegral.integral_add_adjacent_intervals hia hiab
@@ -329,8 +329,8 @@ theorem slit_integral_eq :
       have hv1 := slitV_lt_one (a n)
       have hb := (slit_integrand_bound hv0 hv1).2
       rw [← slitX_one_slitV (a n)]
-      have heq : (1 / xiStar - 1 / slitX 1 (slitV (a n))) / slitV (a n) =
-          ((π / xiStar - π / slitX 1 (slitV (a n))) / slitV (a n) ^ 2) / π * slitV (a n) := by
+      have heq : (1 / xiStar - 1 / slitX 1 (d0SlitV (a n))) / d0SlitV (a n) =
+          ((π / xiStar - π / slitX 1 (d0SlitV (a n))) / d0SlitV (a n) ^ 2) / π * d0SlitV (a n) := by
         field_simp [Real.pi_ne_zero, hv0.ne']
       rw [heq]
       exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hb Real.pi_pos.le) hv0.le
@@ -383,7 +383,7 @@ theorem slit_integral_eq :
       1 / π * ∫ s in a n..b n, 1 / szX xiStar s ^ 2) atTop
       (𝓝 (1 / xiStar - 1 / π * ∫ s in Ioi (0 : ℝ), 1 / szX xiStar s ^ 2)) := by
     simpa using (hKb.sub hKa).sub (hint_lim.const_mul (1 / π))
-  have heq_n : (fun n => ∫ u in slitV (a n)..slitV (b n), g u) =
+  have heq_n : (fun n => ∫ u in d0SlitV (a n)..d0SlitV (b n), g u) =
       fun n => slitK (b n) - slitK (a n) - 1 / π * ∫ s in a n..b n, 1 / szX xiStar s ^ 2 :=
     funext fun n => slit_integral_ab (ha_pos n) (hab n)
   rw [heq_n] at hlhs_lim

@@ -21,7 +21,7 @@ open Real Complex Filter Topology Set MeasureTheory Metric
 
 namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
-lemma slitX_mono_A {A A' v : ℝ} (_hA : 0 ≤ A) (hAA : A ≤ A') (hv1 : v < 1) (hv0 : 0 ≤ v) :
+lemma tipUnif_slitX_mono_A {A A' v : ℝ} (_hA : 0 ≤ A) (hAA : A ≤ A') (hv1 : v < 1) (hv0 : 0 ≤ v) :
     slitX A v ≤ slitX A' v := by
   have h1v : 0 < 1 - v ^ 2 := by nlinarith
   unfold slitX
@@ -107,7 +107,7 @@ lemma tipF_nonneg {A Δ v : ℝ} (_hΔ : 0 ≤ Δ) (hv0 : 0 ≤ v) (hv1 : v < 1)
 lemma tipF_mono {A A' Δ Δ' v : ℝ} (hA : 0 ≤ A) (hAA : A ≤ A') (_hΔ : 0 ≤ Δ) (hΔΔ : Δ ≤ Δ')
     (hv0 : 0 ≤ v) (hv1 : v < 1) : tipF A Δ v ≤ tipF A' Δ' v := by
   rw [tipF_eq hv0 hv1, tipF_eq hv0 hv1]
-  have hx := slitX_mono_A hA hAA hv1 hv0
+  have hx := tipUnif_slitX_mono_A hA hAA hv1 hv0
   have hx0 := slitX_nonneg_of_mem (A := A) (v := v)
   have h1 : √(slitX A v ^ 2 + Δ) ≤ √(slitX A' v ^ 2 + Δ') :=
     Real.sqrt_le_sqrt (by nlinarith)
