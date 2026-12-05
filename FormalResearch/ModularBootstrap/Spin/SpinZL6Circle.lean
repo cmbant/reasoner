@@ -533,11 +533,16 @@ theorem h8F_bound_of_rows (hk : K1PosHyp) :
 theorem p4BoxRows (hk : K1PosHyp) : BoxRows p4Sym rowG slitRow edgeRow := by
   refine ⟨fun {bt a} hbt ha {N μ j k} hN hN1 hμ {Φ} hΦ => rowG_differentiableOn hk hbt ha hN hN1 hμ hΦ,
     fun {bt a} ha {Φ} hΦ {N} hN1 μ j k b => rowG_neg ha hΦ hN1 μ j k b,
-    fun {bt a} hbt Φ N μ j k {b} hb => rowG_conj hk hbt Φ N μ j k hb, rowG_growth hk,
+    fun {bt a} hbt Φ N μ j k {b} hb => rowG_conj hk hbt Φ N μ j k hb, ?_,
     fun {bt a} hbt ha {N μ j k} hN hN1 hμ {Φ} hΦ {x} hx =>
       rowG_tendsto_slit hk hbt ha hN hN1 hμ hΦ hx,
     fun {bt a} hbt ha {N μ j k} hN hN1 hμ {Φ} hΦ {u} hu =>
       rowG_tendsto_edge hk hbt ha hN hN1 hμ hΦ hu, ?_, ?_, h8F_bound_of_rows hk⟩
+  · obtain ⟨Cg, hCg, hG⟩ := rowG_growth hk
+    refine ⟨Cg, hCg, fun {bt a} hbt ha {N μ j k} hN hN1 hμ {Φ} hΦ {b} hb => (hG hbt ha hN hN1 hμ hΦ hb).trans ?_⟩
+    have ha0 : 0 < a := by linarith
+    have h0 : 0 ≤ a * Cg * (1 + |b.re|) := by positivity
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith [h0])) (by positivity)
   · obtain ⟨CE, hCE, hE⟩ := edgeRow_bound hk
     exact ⟨CE, hCE, fun {κ a} ha {N μ j k} hN hN1 hμ hΔ hκ {Φ} hΦ {Em Eh Tm} hs {u} hu =>
       hE ha hN hN1 hμ hΔ hκ hΦ hs.1 hs.2.1 hu⟩

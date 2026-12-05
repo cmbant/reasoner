@@ -431,13 +431,18 @@ theorem pk0BoxRows {K : ℕ} (hK : 1 ≤ K) (d : ℕ) (coef : ℕ → ℕ → �
       pk0Row_differentiableOn hK d coef hbt ha hN hN1 hμ hΦ,
     fun {bt a} ha {Φ} hΦ {N} hN1 μ j k b => pk0Row_neg d coef ha hΦ hN1 μ j k b,
     fun {bt a} hbt Φ N μ j k {b} hb => pk0Row_conj hK d coef hbt Φ N μ j k hb,
-    pk0Row_growth hK d coef,
+    ?_,
     fun {bt a} hbt ha {N μ j k} hN hN1 hμ {Φ} hΦ {x} hx =>
       pk0Row_tendsto_slit hK d coef hbt ha hN hN1 hμ hΦ hx,
     fun {bt a} hbt ha {N μ j k} hN hN1 hμ {Φ} hΦ {u} hu =>
       pk0Row_tendsto_edge hK d coef hbt ha hN hN1 hμ hΦ hu,
     pk0EdgeRow_bound hK d coef, fun {bt_lo} hlo => pk0SlitRow_bound hK d coef hlo,
     pk0_inversion_bound hK d coef⟩
+  obtain ⟨Cg, hCg, hG⟩ := pk0Row_growth hK d coef
+  refine ⟨Cg, hCg, fun {bt a} hbt ha {N μ j k} hN hN1 hμ {Φ} hΦ {b} hb => (hG hbt ha hN hN1 hμ hΦ hb).trans ?_⟩
+  have ha0 : 0 < a := by linarith
+  have h0 : 0 ≤ a * Cg * (1 + |b.re|) := by positivity
+  exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith [h0])) (by positivity)
 
 /-! ### Section 6: monotone transport of the slit majorant in `κ` (`spinnotes:L4` (b)(ii)) -/
 

@@ -378,7 +378,7 @@ structure BoxRows
       ‖Grow bt a Φ N μ j k b‖ ≤
         204800 * π ^ 2 * (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 *
           (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
-        Real.exp (a * ((j : ℝ) / (2 * a)) * C * (1 + |b.re|))
+        Real.exp (a * (((j : ℝ) / (2 * a)) + 1) * C * (1 + |b.re|))
   slit_lim : ∀ {bt a : ℝ}, 0 < bt → 100 ≤ a → ∀ {N μ j k : ℕ}, 6 ∣ N → 1 ≤ N → 1 ≤ μ →
     ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ → ∀ {x : ℝ}, bt < x →
       Tendsto (Grow bt a Φ N μ j k) (𝓝[quarterStrip] (x : ℂ)) (𝓝 (Srow bt a Φ N μ j k x))
@@ -498,7 +498,7 @@ theorem rowG_bound_gen (BR : BoxRows Sym Grow Srow Erow) {bt_lo B0 Z : ℝ} (hlo
       Real.exp (K * (1 + |w.re|)) := by
     set B : ℝ := 204800 * π ^ 2 * (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * M with hB
     have hlog : 0 ≤ Real.log (max 1 B) := Real.log_nonneg (le_max_left 1 B)
-    refine ⟨Real.log (max 1 B) + a * Δ * Cg, by positivity, fun w hw => ?_⟩
+    refine ⟨Real.log (max 1 B) + a * (Δ + 1) * Cg, by positivity, fun w hw => ?_⟩
     have h1 := hG (j := j) (k := k) hbt hD.ha hD.hN hD.hN1 hD.hμ hD.hΦ hw
     have hB_le : B ≤ Real.exp (Real.log (max 1 B)) := by
       rw [Real.exp_log (lt_of_lt_of_le zero_lt_one (le_max_left 1 B))]
@@ -506,11 +506,11 @@ theorem rowG_bound_gen (BR : BoxRows Sym Grow Srow Erow) {bt_lo B0 Z : ℝ} (hlo
     have hlog_le : Real.log (max 1 B) ≤ Real.log (max 1 B) * (1 + |w.re|) :=
       le_mul_of_one_le_right hlog (by linarith [abs_nonneg w.re])
     refine h1.trans ?_
-    calc B * Real.exp (a * Δ * Cg * (1 + |w.re|))
-        ≤ Real.exp (Real.log (max 1 B)) * Real.exp (a * Δ * Cg * (1 + |w.re|)) :=
+    calc B * Real.exp (a * (Δ + 1) * Cg * (1 + |w.re|))
+        ≤ Real.exp (Real.log (max 1 B)) * Real.exp (a * (Δ + 1) * Cg * (1 + |w.re|)) :=
           mul_le_mul_of_nonneg_right hB_le (Real.exp_pos _).le
-      _ = Real.exp (Real.log (max 1 B) + a * Δ * Cg * (1 + |w.re|)) := (Real.exp_add _ _).symm
-      _ ≤ Real.exp ((Real.log (max 1 B) + a * Δ * Cg) * (1 + |w.re|)) := by
+      _ = Real.exp (Real.log (max 1 B) + a * (Δ + 1) * Cg * (1 + |w.re|)) := (Real.exp_add _ _).symm
+      _ ≤ Real.exp ((Real.log (max 1 B) + a * (Δ + 1) * Cg) * (1 + |w.re|)) := by
           refine Real.exp_le_exp.mpr ?_
           nlinarith
   obtain ⟨K, hK0, hK⟩ := hgrowthK
