@@ -1218,6 +1218,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZChartSqrtW
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipAverageChart
 public import FormalResearch.ModularBootstrap.Spin.SpinZSmallSpin
 public import FormalResearch.ModularBootstrap.Spin.SpinZTipJet
+public import FormalResearch.ModularBootstrap.Spin.SpinZMaxMod
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
