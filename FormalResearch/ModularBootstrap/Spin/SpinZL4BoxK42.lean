@@ -292,12 +292,13 @@ theorem k42_witness (E : SpinZEnclosures) :
 /-- **`spinnotes:L4`(b), `K.4`(2) box** (`5·10⁻⁵ ≤ Δ' ≤ 0.0038`): for `a ≥ 100`, `Φ ∈ SpinTestClass a`,
 `Δ = j/(2a)` and `κ' ∈ [0.24, κ_*]`, the averaged tip bound at `b_t(κ', Δ)`,
 `‖H_j(b_t) e^{12 a L_Δ(b_t)}‖ ≤ C a⁶ e^{-c a} M[Φ]`, from `SpinZEnclosures` alone. -/
-theorem box_tip_k42 (E : SpinZEnclosures) :
+theorem box_tip_k42_gen (E : SpinZEnclosures) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
-      ∀ {a : ℝ} {j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ},
-        100 ≤ a → SpinTestClass a Φ → Δ = (j : ℝ) / (2 * a) → 1 / 20000 ≤ Δ → Δ ≤ 38 / 10000 →
+      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ},
+        100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a → SpinTestClass a Φ →
+        Δ = (j : ℝ) / (2 * a) → 1 / 20000 ≤ Δ → Δ ≤ 38 / 10000 →
         κ' ∈ Icc kLo kappaStar →
-        ‖tipRow a Φ 6 1 j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+        ‖tipRow a Φ N μ j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
           C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
   obtain ⟨E1, S1, B1, KS, CW, hE1, hS1, hB1, hKS, hCW, hw⟩ := k42_witness E
   obtain ⟨C, c, hC, hc, h⟩ := box_tip_bound (pk0BoxRows (K := 4) (by norm_num) 2 p40Coef)
@@ -306,9 +307,22 @@ theorem box_tip_k42 (E : SpinZEnclosures) :
     (by norm_num) hKS hCW
     (fun _ _ hE hD hS => pk0Sym_of_p40Fam hE hD hS)
   refine ⟨C, c, hC, hc, ?_⟩
-  intro a j Φ Δ κ' ha hΦ hΔ hΔ0 hΔ1 hκ'
+  intro a N μ j Φ Δ κ' ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ'
   obtain ⟨Em, Eh, Sm, hW⟩ := hw hΔ0 hΔ1
-  exact h ha hΦ hΔ hΔ0 (by linarith) hκ' hW
+  exact h ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 (by linarith) hκ' hW
+
+/-- **`spinnotes:L4`(b), `K.4`(2) box** (`5·10⁻⁵ ≤ Δ' ≤ 0.0038`), the `(N, μ) = (6, 1)` instance of
+`box_tip_k42_gen`: `‖H_j(b_t) e^{12 a L_Δ(b_t)}‖ ≤ C a⁶ e^{-c a} M[Φ]`, from `SpinZEnclosures`. -/
+theorem box_tip_k42 (E : SpinZEnclosures) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
+      ∀ {a : ℝ} {j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ},
+        100 ≤ a → SpinTestClass a Φ → Δ = (j : ℝ) / (2 * a) → 1 / 20000 ≤ Δ → Δ ≤ 38 / 10000 →
+        κ' ∈ Icc kLo kappaStar →
+        ‖tipRow a Φ 6 1 j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+          C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
+  obtain ⟨C, c, hC, hc, h⟩ := box_tip_k42_gen E
+  refine ⟨C, c, hC, hc, fun {a j Φ Δ κ'} ha hΦ hΔ hΔ0 hΔ1 hκ' =>
+    h ha (by norm_num) (by norm_num) (by norm_num) (by norm_num; linarith) hΦ hΔ hΔ0 hΔ1 hκ'⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.k42_witness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -317,5 +331,10 @@ theorem box_tip_k42 (E : SpinZEnclosures) :
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_k42' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_k42
+
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_k42_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_k42_gen
 
 end FormalResearch.ModularBootstrap.Spin.SpinZ

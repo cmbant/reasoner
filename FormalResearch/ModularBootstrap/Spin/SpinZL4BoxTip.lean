@@ -140,7 +140,8 @@ that holds for `(Em'', Eh'', Sm)` whenever `Em''` is an edge majorant of the fam
 `Eh''` dominates `max(Em'', W - γ) - Re h` and `Sm` is a Cauchy slit majorant (`hSym`).  For the
 uniform parameters of `BoxWitness` there are `C, c > 0` such that for `a ≥ 100`, `Φ ∈ SpinTestClass a`,
 `Δ = j/(2a) ∈ [Δ₀, 0.072]`, `κ' ∈ [0.24, κ_*]` and a witness at `κ_*`,
-`‖H_j(b_t(κ', Δ)) e^{12 a L_Δ}‖ ≤ C a⁶ e^{-c a} M[Φ]` (`N = 6`, `μ = 1`). -/
+`‖H_j(b_t(κ', Δ)) e^{12 a L_Δ}‖ ≤ C a⁶ e^{-c a} M[Φ]` for every shift pair `(N, μ)` with `6 ∣ N`, `1 ≤ μ`, `N + μ ≤ a`; the constant is uniform in
+`(N, μ)` since `N² μ a² log(2+a) ≤ 2a⁶` (`prefactor_le_a_pow`). -/
 theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
     {Δ0 cbox E1 S1 B1 v0 KS CW : ℝ} (hΔ0 : 0 < Δ0) (hcbox : 0 < cbox) (hE1 : 0 ≤ E1)
     (hS1 : 0 ≤ S1) (hB1 : 0 ≤ B1) (hv0 : 0 < v0) (hv01 : v0 ≤ 1) (hKS : 0 ≤ KS) (hCW : 0 ≤ CW)
@@ -148,10 +149,11 @@ theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
       (∀ s ∈ Ioo (0 : ℝ) 1, max (Em s) ((Fm Δ).edgeW s - gammaK) - ((Fm Δ).edgeH s).re ≤ Eh s) →
       IsSlitMajCauchy (Fm Δ) κ Δ Tm → Sym κ Δ Em Eh Tm) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
-      ∀ {a : ℝ} {j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
-        100 ≤ a → SpinTestClass a Φ → Δ = (j : ℝ) / (2 * a) → Δ0 ≤ Δ → Δ ≤ 0.072 →
+      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
+        100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a → SpinTestClass a Φ →
+        Δ = (j : ℝ) / (2 * a) → Δ0 ≤ Δ → Δ ≤ 0.072 →
         κ' ∈ Icc kLo kappaStar → BoxWitness (Fm Δ) Δ cbox E1 S1 B1 v0 KS CW Em Eh Sm →
-        ‖tipRow a Φ 6 1 j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+        ‖tipRow a Φ N μ j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
           C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
   obtain ⟨r, Mt, Nt, Cc, hr, hr1, hCc, hTU⟩ :=
     tip_uniform_compact (A₁ := 1 / 9) (A₂ := 1) (Δ₂ := 72 / 1000) (by norm_num) (by norm_num)
@@ -183,7 +185,7 @@ theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
   set KE : ℝ := (2 + 11 / 4 * lEdgeC Δ0) * CW with hKE
   have hKE0 : 0 ≤ KE := by have := lEdgeC_pos hΔ0; positivity
   refine ⟨2 * CA * Qc ^ m, c0, by positivity, hc0, ?_⟩
-  intro a j Φ Δ κ' Em Eh Sm ha hΦ hΔdef hΔlo hΔhi hκ' hW
+  intro a N μ j Φ Δ κ' Em Eh Sm ha hN6 hN1 hμ hNμ hΦ hΔdef hΔlo hΔhi hκ' hW
   subst hΔdef
   set Δ : ℝ := (j : ℝ) / (2 * a) with hΔ
   have ha0 : 0 < a := by linarith
@@ -258,8 +260,8 @@ theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
       _ ≤ _ := h2
       _ ≤ _ := h3
       _ = KE * (1 + u) := by rw [hKE]; ring
-  have hD : CircleBase κ' a 6 1 j Φ (transEh F Δ κ' Eh) Sm KS KE :=
-    ⟨ha, ⟨1, rfl⟩, by norm_num, le_rfl, by push_cast; linarith, hΔ2, hκ2, hΦ, hW.Sm_meas, hmeasT, hKS,
+  have hD : CircleBase κ' a N μ j Φ (transEh F Δ κ' Eh) Sm KS KE :=
+    ⟨ha, hN6, hN1, hμ, hNμ, hΔ2, hκ2, hΦ, hW.Sm_meas, hmeasT, hKS,
       hKE0, fun x hx => hW.Sm_lin hbt19 x hx, fun u hu => hCapE u hu⟩
   -- the circle bound
   have hvc' : vc ≤ 2 * π * Real.tanh (π * bt) :=
@@ -305,9 +307,9 @@ theorem box_tip_bound (BR : BoxRows Sym Grow Srow Erow) {Fm : ℝ → Fam}
     (D2 := circleD2 v0 B1 K' Δ Sm) (σ := circleSigma bt Δ Sm (transEh F Δ κ' Eh)) ha0.le hD3 hD3le hD2
     hD2le hσ
   have hM0 : 0 ≤ ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := integral_nonneg fun _ => abs_nonneg _
-  have hpre := prefactor_le_a_pow (N := 6) (μ := 1) ha (by push_cast; linarith)
+  have hpre := prefactor_le_a_pow (a := a) (N := N) (μ := μ) ha hNμ
   refine h1.trans ?_
-  have h4 : CA * (((6 : ℕ) : ℝ) ^ 2 * ((1 : ℕ) : ℝ) * a ^ 2 * Real.log (2 + a) *
+  have h4 : CA * (((N : ℕ) : ℝ) ^ 2 * ((μ : ℕ) : ℝ) * a ^ 2 * Real.log (2 + a) *
       ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) * Qc ^ m ≤
       CA * (2 * a ^ 6 * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) * Qc ^ m := by
     refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ hCA.le) (by positivity)

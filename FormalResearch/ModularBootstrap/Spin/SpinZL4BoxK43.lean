@@ -289,12 +289,13 @@ box witnesses. -/
 theorem box_tip_poly {K d : ℕ} (hK : 1 ≤ K) (coef : ℕ → ℕ → ℝ) (isDelta : Bool) {cbox : ℝ}
     (hcbox : 0 < cbox) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
-      ∀ {a : ℝ} {j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
-        100 ≤ a → SpinTestClass a Φ → Δ = (j : ℝ) / (2 * a) → 38 / 10000 ≤ Δ → Δ ≤ 72 / 1000 →
+      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
+        100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a → SpinTestClass a Φ →
+        Δ = (j : ℝ) / (2 * a) → 38 / 10000 ≤ Δ → Δ ≤ 72 / 1000 →
         κ' ∈ Icc kLo kappaStar →
         BoxWitness (polyFam K d coef isDelta Δ) Δ cbox 1 (149 * polyWm K d coef)
           (297 * polyWm K d coef) (1 / 2) (polyWm K d coef) 1 Em Eh Sm →
-        ‖tipRow a Φ 6 1 j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+        ‖tipRow a Φ N μ j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
           C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
   have hWm0 := polyWm_nonneg K d coef
   obtain ⟨C, c, hC, hc, h⟩ := box_tip_bound (polyBoxRows hK d coef isDelta (Δ₀ := 38 / 10000)
@@ -308,58 +309,61 @@ theorem box_tip_poly {K d : ℕ} (hK : 1 ≤ K) (coef : ℕ → ℕ → ℝ) (is
         have e : ((polyFam K d coef isDelta Δ).edgeH s).re = 0 := by simp [polyFam]
         rw [e, sub_zero] at this
         exact this) hS)
-  exact ⟨C, c, hC, hc, fun {a j Φ Δ κ' Em Eh Sm} ha hΦ hΔ hΔ0 hΔ1 hκ' hW =>
-    h ha hΦ hΔ hΔ0 (by linarith) hκ' hW⟩
+  exact ⟨C, c, hC, hc, fun {a N μ j Φ Δ κ' Em Eh Sm} ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ' hW =>
+    h ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 (by linarith) hκ' hW⟩
 
 /-- `box_tip_poly` for every `K` (the case `K = 0` is the zero family `polyFam 1 d 0`). -/
 theorem box_tip_poly' (K d : ℕ) (coef : ℕ → ℕ → ℝ) (isDelta : Bool) {cbox : ℝ}
     (hcbox : 0 < cbox) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
-      ∀ {a : ℝ} {j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
-        100 ≤ a → SpinTestClass a Φ → Δ = (j : ℝ) / (2 * a) → 38 / 10000 ≤ Δ → Δ ≤ 72 / 1000 →
+      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
+        100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a → SpinTestClass a Φ →
+        Δ = (j : ℝ) / (2 * a) → 38 / 10000 ≤ Δ → Δ ≤ 72 / 1000 →
         κ' ∈ Icc kLo kappaStar →
         BoxWitness (polyFam K d coef isDelta Δ) Δ cbox 1 (149 * polyWm K d coef)
           (297 * polyWm K d coef) (1 / 2) (polyWm K d coef) 1 Em Eh Sm →
-        ‖tipRow a Φ 6 1 j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+        ‖tipRow a Φ N μ j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
           C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
   rcases Nat.eq_zero_or_pos K with rfl | hK
   · obtain ⟨C, c, hC, hc, h⟩ := box_tip_poly (K := 1) (d := d) le_rfl (fun _ _ => 0) isDelta hcbox
     have e : polyWm 0 d coef = polyWm 1 d (fun _ _ => 0) := by simp [polyWm]
-    refine ⟨C, c, hC, hc, fun {a j Φ Δ κ' Em Eh Sm} ha hΦ hΔ hΔ0 hΔ1 hκ' hW => ?_⟩
+    refine ⟨C, c, hC, hc, fun {a N μ j Φ Δ κ' Em Eh Sm} ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ' hW => ?_⟩
     rw [polyFam_zero, e] at hW
-    exact h ha hΦ hΔ hΔ0 hΔ1 hκ' hW
+    exact h ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ' hW
   · exact box_tip_poly hK coef isDelta hcbox
 
 /-- **Theorem L.4 (b), `K.4`(3) range**: the tip bound `‖tipRow‖ ≤ C a⁶ e^{-ca} ∫|spinEvalT Φ| dμ₊`
 for `κ' ∈ [0.24, κ_*]`, `Δ = j/(2a) ∈ [0.0038, 0.072]`, from `SpinZEnclosures.k3_cover`. -/
-theorem box_tip_k43 (E : SpinZEnclosures) :
+theorem box_tip_k43_gen (E : SpinZEnclosures) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
-      ∀ {a : ℝ} {j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ},
-        100 ≤ a → SpinTestClass a Φ → Δ = (j : ℝ) / (2 * a) → 38 / 10000 ≤ Δ → Δ ≤ 72 / 1000 →
+      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ},
+        100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a → SpinTestClass a Φ →
+        Δ = (j : ℝ) / (2 * a) → 38 / 10000 ≤ Δ → Δ ≤ 72 / 1000 →
         κ' ∈ Icc kLo kappaStar →
-        ‖tipRow a Φ 6 1 j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+        ‖tipRow a Φ N μ j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
           C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
   obtain ⟨n, lo, hi, K, d, coef, isDelta, cbox, hcbox, hcov, hbox⟩ := k3_cover_clamped E
   have hcb : 0 < cbox := lt_of_lt_of_le (by norm_num) hcbox
   have hex : ∀ i : Fin n, ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
-      ∀ {a : ℝ} {j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
-        100 ≤ a → SpinTestClass a Φ → Δ = (j : ℝ) / (2 * a) → 38 / 10000 ≤ Δ → Δ ≤ 72 / 1000 →
+      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ} {Em Eh Sm : ℝ → ℝ},
+        100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a → SpinTestClass a Φ →
+        Δ = (j : ℝ) / (2 * a) → 38 / 10000 ≤ Δ → Δ ≤ 72 / 1000 →
         κ' ∈ Icc kLo kappaStar →
         BoxWitness (polyFam K d (coef i) (isDelta i) Δ) Δ cbox 1 (149 * polyWm K d (coef i))
           (297 * polyWm K d (coef i)) (1 / 2) (polyWm K d (coef i)) 1 Em Eh Sm →
-        ‖tipRow a Φ 6 1 j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+        ‖tipRow a Φ N μ j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
           C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) :=
     fun i => box_tip_poly' K d (coef i) (isDelta i) hcb
   choose C c hC hc h using hex
   have hsC : 0 ≤ ∑ i, C i := Finset.sum_nonneg fun i _ => (hC i).le
   have hsc : 0 ≤ ∑ i, 1 / c i := Finset.sum_nonneg fun i _ => (one_div_pos.2 (hc i)).le
   refine ⟨∑ i, C i + 1, 1 / (1 + ∑ i, 1 / c i), by linarith, by positivity, ?_⟩
-  intro a j Φ Δ κ' ha hΦ hΔ hΔ0 hΔ1 hκ'
+  intro a N μ j Φ Δ κ' ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ'
   obtain ⟨i, hlo, hhi⟩ := hcov Δ ⟨hΔ0, hΔ1⟩
   obtain ⟨Em, Sm, hEm_m, hSm_m, hEm, hSm, hbd, hcap, hIntE, hIntS, hcert, hWb⟩ :=
     hbox i Δ ⟨hlo, hhi⟩ ⟨hΔ0, hΔ1⟩
   have hW := k43_witness_of_data hΔ0 hΔ1 hEm_m hSm_m hEm hSm hbd hcap hIntE hIntS hcert (fun s hs => (hWb s hs).1) (fun s hs => (hWb s hs).2)
-  have h1 := h i ha hΦ hΔ hΔ0 hΔ1 hκ' hW
+  have h1 := h i ha hN6 hN1 hμ hNμ hΦ hΔ hΔ0 hΔ1 hκ' hW
   have ha0 : 0 < a := by linarith
   have hI : 0 ≤ ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) :=
     integral_nonneg fun _ => abs_nonneg _
@@ -381,6 +385,21 @@ theorem box_tip_k43 (E : SpinZEnclosures) :
     _ ≤ _ := by
       gcongr
 
+
+/-- **Theorem L.4 (b), `K.4`(3) range**, the `(N, μ) = (6, 1)` instance of `box_tip_k43_gen`:
+`‖tipRow‖ ≤ C a⁶ e^{-ca} ∫|spinEvalT Φ| dμ₊` for `κ' ∈ [0.24, κ_*]`, `Δ = j/(2a) ∈ [0.0038, 0.072]`,
+from `SpinZEnclosures.k3_cover`. -/
+theorem box_tip_k43 (E : SpinZEnclosures) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
+      ∀ {a : ℝ} {j : ℕ} {Φ : ℝ × ℝ → ℝ} {Δ κ' : ℝ},
+        100 ≤ a → SpinTestClass a Φ → Δ = (j : ℝ) / (2 * a) → 38 / 10000 ≤ Δ → Δ ≤ 72 / 1000 →
+        κ' ∈ Icc kLo kappaStar →
+        ‖tipRow a Φ 6 1 j Δ ((btOf κ' Δ : ℝ) : ℂ)‖ ≤
+          C * a ^ 6 * Real.exp (-(c * a)) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := by
+  obtain ⟨C, c, hC, hc, h⟩ := box_tip_k43_gen E
+  refine ⟨C, c, hC, hc, fun {a j Φ Δ κ'} ha hΦ hΔ hΔ0 hΔ1 hκ' =>
+    h ha (by norm_num) (by norm_num) (by norm_num) (by norm_num; linarith) hΦ hΔ hΔ0 hΔ1 hκ'⟩
+
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.k43_witness_of_data' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.k43_witness_of_data
@@ -388,5 +407,10 @@ theorem box_tip_k43 (E : SpinZEnclosures) :
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_k43' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_k43
+
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_k43_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.box_tip_k43_gen
 
 end FormalResearch.ModularBootstrap.Spin.SpinZ
