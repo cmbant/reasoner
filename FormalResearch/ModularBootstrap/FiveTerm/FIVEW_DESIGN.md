@@ -49,7 +49,7 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | A5 Cardy/density objects (U11-B0) | `gw_thermalMatches` and the `gw_*` instances | `UpperA5CoreGW` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
 
-**Remaining:** A4 only its B5 retirement of Virasoro duplicates (the datum top `a4NOf` and `gw_a4` are done), A5 (U11; its one open input to the upper headline is `UniformEstBuf (C14VacuumOf (gwUpperDatum prob))`), the two-sided `ctu:main` (U12), and the companions (U13). The general-weight upper headline is done conditionally on that A5 input (U12 status below). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
+**Remaining:** A5 (U11; its one open input to the upper headline is `UniformEstBuf (C14VacuumOf (gwUpperDatum prob))`), the two-sided `ctu:main` (U12), and the companions (U13). The general-weight upper headline is done conditionally on that A5 input (U12 status below). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
 A5: no sign of `c_1(δ)` or `c_0^*`, no `p = 0` integrability, no `e^{-πx}` outer rate. Every `e^{-π|x-y|}` in E7 is
 Blaschke-pair geometry and weight-free. The genuinely weight-dependent content is small: E7 has 3 files, A4 none,
 and A5's weight dependence is carried by the invariance identities proved in U11-B0.
@@ -69,8 +69,9 @@ to copy.
   Virasoro); the assembly carries it as a hypothesis on the pair, so `T` stays an argument.
 - **`ETauRegOf D` and `etauRegOf_of_E1Of`** (`UpperTauRegOf`; the core `etauRegFor_of_split` is in `UpperTauReg`) are done (U9-B0), with `gw_etauReg prob`
   (`UpperTauRegGW`). They are needed by A4 (Cell1Shell, LowCore, MidFinal) and A5 (Hat side).
-- **Coupling.** `UpperE7Main` imports `UpperA4Final` and calls `UpperA4MidFinal.a4_of_e7`. Keep those `a4_of_*`
-  Virasoro wrappers working throughout U9; generalise them in U10.
+- **Coupling (resolved in U10-B5).** `UpperE7Main` (removed in U9-B5) imported `UpperA4Final` and called `a4_of_e7`. The Virasoro
+  headline `UpperE7.a4` now lives in `UpperFinalA4` (it needs `UpperA4MidCoreOf`, which imports `UpperE7Complete` for `e7Of`, so it
+  cannot stay there); `UpperA4Final` is deleted.
 
 ### U9: E7 (`UpperE7*`, 167 files, 32.1k lines; Lemma C13 shifted Langer and `ctu:tip-kernel`)
 
@@ -208,26 +209,23 @@ lemmas that already have `Of` versions.
     `e7_of_virasoro (e7Of virasoroUpperDatum)` and `a4` follows through `UpperA4MidFinal.a4_of_e7 e7`. `UpperE7GW.gw_e7 prob : E7Of (gwUpperDatum prob)`, with the
     concrete checks `probW2Q1_e7`, `probFracMu_e7` (no `T` is needed).
     The Virasoro chain (`e7_of_cont`, `e7_of_kernel_cont`, `tauChartKernel_reg`, `tauChartCont_reg`, `tauCoreChart_of_kernel_cont`, ...) is retired (U9-B5, below).
-- **B5, retire the Virasoro E7 duplicates (E7 part done, U9-B5).** The compiled environment of the 170 `UpperE7*` modules gave, for every
-  declaration, the constants its type and proof use. Roots: a declaration whose name occurs (comments stripped) in any file outside `UpperE7*`
-  (A4, A5, E8, E10, UpperFinal*, UpperDatum*, ...), every `…Of` declaration, and the statement files `UpperE7Complete`, `UpperE7GW`, `UpperE7Of`.
-  Everything unreachable was deleted: 367 declarations, 17.4k lines, from about 130 modules (`UpperE7Main` removed whole: `e7_of_tauCore`,
-  `e7_of_cont`, `a4_of_cont`, ...; `UpperE7Complete` imports `UpperA4Final`, `UpperA4MidFinal` itself), the B3/B4 Virasoro twins (`PieceReg`,
-  `pieceFK`, `tauChartCont*`, `TauChartKernel`, `window_geo*`, ...), the B2 twins and the datum-free helpers only they used.
-  `UpperE7NearInt.windowCellOf` is dropped for `UpperA4Cell.window_cellOf`. `e7`, `a4`, `e7_of_virasoro` stay. Changed modules and their
-  direct importers build.
-  **Kept Virasoro declarations (each used by a file outside the E7 chain, hence A4/A5/E10/Final lanes still to move):**
-  wrappers of the `…Of` form (through `virasoro_tip_window_eq` or at `virasoroUpperDatum`, at most 20 lines): `tauHat_deriv_quarter` (A4MidX),
-  `sigmaHat_window` (UpperFinalA4), `sigmaHat_strictMonoOn` (A4Window, A4MidFinal), `sigmaHat_window_unif` (A5WindowCombSide; re-derived in
-  U9-B5, it was a 28-line copy resting on a 46-line `tauHat_deriv_quarter_unif`), `fnorm_pos`, `continuousOn_fnorm` (A4PrefLower); thin instances of the abstract cores, not copies: `psiDelta_d2` (A5WindowMultiplier),
-  `psiDelta_smooth` (A5FPChartE, A5FPFinal); statements: `E7Body` (A4MidFarCell, A4MidNearCell), `continuous_Wtip` (A5WindowCombSide,
-  A5WindowMoments, A5WindowSigned, 4 lines), `e7`, `a4`. When those A4/A5 files use the `…Of` forms at `virasoroUpperDatum`, these ten go too.
-  Kept because they are `…Of` declarations that nothing uses (interface for U10/U11, 41 declarations, about 2.0k lines: `e7_assemblyOf`,
-  `e7_hb3Of`, `e7Of_E_window`, `e7Body_of_esmOf`, `e7Body_of_winOf`, `e7_hintOf`, `fexactOf_window`, `logFexactOf_c1`, `window_geoOf`,
-  `tau_potential_closedOf`, `uProfOf_potential_all`, `tredOf_spec`, the `xiDet_*Of` cell/sum lemmas, `TauChartFirstOf`, `TauChartPotOf`,
-  `TauChartSiteOf`, `pieceReg_tau_of_chartOf`, ...) plus the 30 helpers only they use (about 0.8k lines): the reviewer may delete them once U10/U11 are done.
-  Stale text (not edited, to avoid rebuilding A4/A5): the `tauHat_lip2_unif` mention in the `UpperA5HatJets` docstring and the `uProf_potential_all`
-  comment in `UpperDatum`. U10-B1's copies (`cell1_core`, `low_core`, `a4_core_of_parts`) are in A4 files, untouched here.
+- **B5, retire the Virasoro E7 duplicates (done: U9-B5, then the E7 part of U10-B5).** U9-B5 (first sweep): the compiled
+  environment of the 170 `UpperE7*` modules gave, for every declaration, the constants its type and proof use; roots were the
+  declarations named outside `UpperE7*`, every `…Of` declaration and the statement files. 367 declarations (17.4k lines) were
+  deleted, the B3/B4 Virasoro twins, the B2 twins and the datum-free helpers only they used; `UpperE7NearInt.windowCellOf` became
+  `UpperA4Cell.window_cellOf`. U10-B5 (second sweep, after the A4 retirement, same method on the text reference graph with import-closure
+  visibility; `UpperA4` and `UpperFinalA4` declarations were roots only where named as headlines): ten more Virasoro declarations that
+  only A4 used were deleted: `tauHat_deriv_quarter`, `sigmaHat_window`, `sigmaHat_strictMonoOn`, `sigmaHat_window_unif`, `fnorm_pos`,
+  `continuousOn_fnorm`, `E7Body`, `psiDelta_d2`, `em_cell_C1`, `em_sum_C1` (the `psiDelta_d2` and `sigmaHat_window_unif` mentions
+  left in `UpperE10TipWin` and `FIVEW_DESIGN` notes are comments only).
+  **Kept Virasoro E7 declarations (19), each used outside E7 by a live declaration** (A5 files, which are not edited in U10, `UpperE10*`,
+  `UpperDatum*`, `UpperFinalUncond`, and the live A4 datum chain): headlines `e7` (`UpperE7Complete`), `gw_e7` (`UpperE7GW`);
+  the Virasoro instances of generic cores that A5 uses (`langerTau_near_tip`, `virasoro_tip_window_eq`, `contDiffOn_dslope_joint`,
+  `zetaD_ge`, `zetaD_le`, `continuous_Wtip`, `cauchyConst`, `psiDelta_smooth`, `sum_rpow_neg_third_le`, `lam_pos7`, `lam_pos'`,
+  `hadInt_swap`, `continuousOn_derivD_xiStar`, `real_mem_diff`, `hev_zetaD_mem_diff`, `EeExt_modulus_identity_lobe`); `E7BodyG` (generic
+  body used by the datum far/near cells). When A5 moves to the `…Of` forms at `virasoroUpperDatum`, these go too (U11).
+  **Dead `…Of` declarations in E7: none.** Every E7 datum form is kept as the interface of U11.
+  Stale text (not edited, outside the E7 and A4 sets): the `tauHat_lip2_unif` mention in the `UpperA5HatJets` docstring and the `uProf_potential_all` comment in `UpperDatum`.
 - **Parallelism.** B3 is done, so the `Of` signatures of the 7 files B4 imports (GPairExt, PieceFKL, PieceGeo, PieceL2, TauCoreChart,
   TauTailCells, TauTailId) are on the branch. B4 imports them and proves `TauCoreChartOf D`.
 - **The `E7Of D` statement is frozen** (`UpperE7Of`, U9-B0). It needs no `T`: the Virasoro objects `uProf`, `Wtip`,
@@ -298,7 +296,7 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     `xj1Of_le_two_mul`); the Virasoro `near_weight` (statement unchanged) is its transfer through
     `wtipOf_virasoro_eventually`, `chiTildeOf_virasoro_fun`, `etaSharpOf_virasoro` and the bridge `xj1Of_virasoro_eq`
     (`rfl`). The input `xj1Of_le_two_mul` was already on master (`UpperE8C5Width`); the Virasoro `xj1_le_two_mul` there is
-    still a duplicate proof of it (turn it into an instance in B5). `E8cellMidNearOf` is `near_weightOf`.
+    still a duplicate proof of it (outside the A4 set, so untouched by U10-B5). `E8cellMidNearOf` is `near_weightOf`.
     The B3a consumers already have their datum forms: `E4BodyOf`, `ETauBodyOf`, `e8cellMidOf`, `mid_pt_allOf`, `mid_pt_ovOf`,
     `mid_nodeOf`, `wtip_re_nonneg_cellOf`, `etaSharpOf_sq_le_etaOf`, `mid_pt_coreOf`, `near_weightOf`.
     **Bridge rule, as applied in B2.** The sequence cores take the window and width as parameters, with their tail
@@ -306,7 +304,7 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     at `uSite`, `epsU`, `deriv chiTilde`, `xj1`, and the datum form is the same core at `uSiteOf`, `epsUOf`, `chiTildeOf`,
     `xj1Of`. The range-dependent bridges (`chiTildeOf_virasoro`, `sigmaHatOf_virasoro`, `wtipOf_virasoro_eventually`) are used
     only for the Virasoro re-derivations (`e8cellMid`, the B5 step).
-    **Of copies (duplicate proofs, to delete in B5):** `coshm1_far_eq` (MidBk), `csub_term_eq` (MidCancel), `sigma_two_point`
+    **Of copies (the Virasoro copies were deleted in U10-B5; the datum forms are kept):** `coshm1_far_eq` (MidBk), `csub_term_eq` (MidCancel), `sigma_two_point`
     (MidX: its range reaches below `xiStar`, where the tip bridge fails), `node_mem` (MidMono), and the datum monotonicity
     lemmas `first_monoOf`, `low_monoOf`, `mid_monoOf` (Cell8: text copies of the Virasoro lemmas over `E8cellFirstOf`,
     `E8cellLowOf`, `E8cellMidOf`).
@@ -318,9 +316,9 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     the Virasoro form is its transfer; with `etaSharpOf_sinh`, `etaSharpOf_nonneg`, `mid_pt_all_ewOf`), `UpperA4MidGeoOf`
     (`MidGeoConclOf Dt`, `CpreLowerAtOf Dt`, `mid_geo_allOf Dt`), `UpperA4MidFarCellOf` (`far_cellOf Dt`, `bridge_mid_lowerOf Dt`,
     `tauReg_lip_gen`), `UpperA4MidNearCellOf` (`near_cellOf Dt`, `Mid0StmtOf Dt`, `mid0_stmtOf Dt`) and `UpperA4MidCoreOf`.
-    The Virasoro `far_cell`, `near_cell`, `mid_geo_all` and `mid_core` keep their own proofs; the umbrella imports the new
-    modules next to their Virasoro siblings.
-    **Of copies (duplicate proofs, to delete in B5 once the Virasoro statements are instances):** `far_cellOf` (`far_cell`),
+    The Virasoro `far_cell`, `near_cell`, `mid_geo_all` and `mid_core` were deleted in U10-B5; the umbrella imports the new
+    modules.
+    **Of copies (the Virasoro statements were deleted in U10-B5; the datum forms are kept):** `far_cellOf` (`far_cell`),
     `bridge_mid_lowerOf` (`bridge_mid_lower`), `tauReg_lip_gen` (`tauReg_lip` becomes its instance at `b = xsplit P0 c`),
     `near_cellOf` (`near_cell`), `Mid0StmtOf` / `mid0_stmtOf` (`mid0_stmt`), `MidGeoConclOf` / `CpreLowerAtOf` /
     `mid_geo_allOf` (`MidGeoConcl`, `CpreLowerAt`, `mid_geo_all`), `midCoreOf` (`mid_core`, in `UpperA4MidFinal`).
@@ -331,9 +329,25 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     keeps its statement and is now the transfer of `a4NOf virasoroUpperDatum` (the `UpperA4.a4_regionI_of_core` pattern,
     with `vir_hsh`, `vir_hsN`, `mid_point`); so `a4N` no longer uses `cell1_core`, `low_core`, `mid_core`.
     `UpperA4GW.gw_a4 prob : A4ConclNOf (gwUpperDatum prob)` (`cts:shifted-langer`, `ctu:main`), checked at `probW2Q1_a4`
-    and `probFracMu_a4`. Of copies to delete in B5: `a4CoreNOf_of_parts` (Virasoro `a4_core_of_partsN`) and
-    `a4_regionI_of_coreNOf` (Virasoro `a4_regionI_of_coreN`); the Virasoro `a4_core_of_partsN` and `a4_regionI_of_coreN`
-    are now unused by `a4N` and can be deleted at B5 if no other caller remains.
+    and `probFracMu_a4`. The Virasoro `A4CoreN`, `a4_core_of_partsN` and `a4_regionI_of_coreN` were deleted in U10-B5; the
+    datum forms `a4CoreNOf_of_parts` and `a4_regionI_of_coreNOf` are kept (they prove `a4NOf`).
+  - **B5, retire the Virasoro A4 duplicates (done, U10-B5; branch `lane/fivew-a4b5x`).** The same method as U9-B5, on the text reference
+    graph: a declaration of an A4 module is live if a declaration outside the A4 set uses it, or it is a headline (`a4N`, `a4NOf`,
+    `a4_regionIOf`, `a4_regionI_of_core`, `a4_regionI_ofParts`), transitively; an identifier counts as a use only if its module is in
+    the importing file's import closure, and `#print`/`#guard_msgs` lines are not uses. Deleted: every dead declaration of the A4
+    modules that has no `…Of` form (`a4_regionI`, `a4_core_of_parts`, `MidCore`, `mid_core`, `a4_regionI'`, `far_cell`, `near_cell`,
+    `mid_geo_all`, `e8cell`, `near_weight`, `mid_pt_core`, `mid_pt_ov`, `mid_node`, `node_mem`, `sigma_two_point`, `E4Body`, `ETauBody`, ... 104
+    declarations) and `UpperA4Final.lean` (its `a4_of_e7` is replaced by the headline below); `UpperA4MidFinal` keeps `cell_exists_ge`,
+    which `midCoreOf` uses. **Headline moves:** `UpperE7.a4 : UpperA4.A4Concl` moved from `UpperE7Complete` to `UpperFinalA4`, with proof
+    `UpperA4.a4Concl_of_vir (UpperA4MidCoreOf.a4_regionIOf OuterStrip.virasoroUpperDatum)` (`UpperE7Complete` cannot import
+    `UpperA4MidCoreOf`, which imports it for `e7Of`). `a4Concl_of_vir` is the transfer factored out of `a4_regionI_of_core`, which keeps
+    its name and statement and is now `a4Concl_of_vir (a4_regionI_of_coreOf virasoroUpperDatum (a4Core_vir h))`. `a4N` and `gw_a4` are
+    unchanged. **Kept Virasoro A4 declarations (non-`Of`, used outside A4):** `defectPt`, `tail_split_pt`, `cell_half`, `pt_defect_le`
+    (E7NearSite, E7NearW, E7AiryGeom), `PrefA4` (A5 window files), `deriv_sq_lower` (A5Pi0Pointwise), `env_bound` (E7NearSite),
+    `cpre_upper` and `d_small` (A5WindowOf), `prefA4_eq` (A5WindowDensity), `A4ConclN` and `a4N` (UpperFinalAssembly). **Dead datum
+    forms, kept as the interface (not Virasoro; a reviewer may drop them):** `low_floor_offOf`, `mid_pt_coreOf`, `mid_pt_ovOf`,
+    `mid_nodeOf`, `E8cellOf`, `e8cellOf`, `first_monoOf`, `low_monoOf`, `mid_monoOf`, `wtip_pt_factorOf`. **Not done:** docstrings of kept
+    declarations still name some retired declarations (about 100 `grep -w` hits in comments; code has none). A docs pass should reword them.
   - **Bridge rule found in B2.** The Virasoro bridges (`chiTildeOf_virasoro`, `qSubOf_virasoro`, `sigmaHatOf_virasoro`,
     `FexactOf_virasoro_ge`, `psiDeltaOf_virasoro_eq_near`) hold only on the tip side (`x ≥ ξ_*`, `k ≥ 2`, τ near 0). A
     Virasoro lemma whose range stays there is an instance of its `…Of` form; one whose range reaches below `ξ_*` needs
