@@ -298,6 +298,7 @@ Statement shape: `spinZ_L4_core`: for `K ≥ 1`, `a ≥ a₀`, `Φ ∈ SpinTestC
 | (b)(iii) `E_raw` Lipschitz bound | `edge_envelope_lipschitz` (abstract convex-combination argument), `exp_lower_of_logderiv`; the explicit `|∂_u log D| ≤ C_{Δ'}` for `D = α₁ + α₂ sin²(θ - θ_*)` is **not formalised** |
 | Part II against `dν_V` (Virasoro shift ratio) | `l4PartIINuV` (`partIITailSum_nuV_le`, `nuV_shift_abs_le`, `lintegral_nuV_shift_le`, `nuTildeG_product_le`, `rate_ge`) |
 | Part I against `dν_V`, transfer step | `partISum_nuV_le_of_slice` (`rhoV_le_exp`, `lintegral_nuV_le_of_density`) |
+| Part I against `dν_V`, circle bound for the `K.4`(2) box symbol; slit transport (b)(ii) | `pk0BoxRows`, `isSlitMajCauchy_mono` (`SpinZL6CircleBox`), via `circle_bound_gen`/`tip_average_gen` (`SpinZL6CircleGen`) |
 | Part I against `dν_V`, slice bound, cases (a), (b)(i), (c) | `l4PartISlice_a` (`l4PartISlice_a1`, `l4PartISlice_a2`), `l4PartISlice_b1`, `l4PartISlice_c` (`SpinZL4PartIa`, `SpinZL4PartIb`, `SpinZL4PartIc`; shared `tip_deficit_uniform`, `partI_geom`, `partITerm_le_of_deficit`, `partITerm_le_of_corner`); case (b)(ii)-(iii) is the named hypothesis `L4PartIBoxSlice` |
 | Part I against `dν_V`, combination | `l4PartISlice_all`, `l4PartINuV_of_box`, `spinZ_L4_of_box` (`SpinZL4PartI`) |
 | assembly, asymptotics | `l4_core`, `l4_eventually`, `spinZ_L4_core` |
@@ -313,10 +314,17 @@ Statement shape: `spinZ_L4_core`: for `K ≥ 1`, `a ≥ a₀`, `Φ ∈ SpinTestC
    `κ_p = κ_* - 5·10⁻⁵` (`szF12_small_spin`: `12 C₁ ≤ -10⁻⁴`) and uses `tip_deficit_uniform` and `partITerm_le_of_deficit` with `ε₀ = 2·10⁻⁵`;
 3. case (b) (`Δ' ∈ [5·10⁻⁵, 0.072]`).  (i) (done, `Spin/SpinZL4PartIb`: `l4PartISlice_b1`) `t' < 0.24 a`: the plain tip at `κ = 1/4`, `4b_t² + 2Δ = 1/4`,
    `szC1_low_energy_neg` gives `12 C₁^orig ≤ -γ` for every `Δ ≥ 0`, then `tip_deficit_uniform` and `partITerm_le_of_deficit` with `ε₀ = 4·10⁻³`, bound `C a³ e^{-ca}`.
-   (ii)-(iii) (OPEN, the named hypothesis `L4PartIBoxSlice` of `Spin/SpinZL4PartI`; `0.24 a ≤ t' < T_cut`): `tip_average_p4` for the polynomial box symbol `exp(aQ)` of `K.4`(2)-(3) (the `pk0` family of `SpinZK2`
-   with its tip continuations) at the evaluation tip, the certificate `12 C₁^eff(κ_*, Δ') ≤ -c_box` (`k3_cover_clamped`), and the monotone-in-`κ̃`
-   argument: `plain_slope_gain` + slit monotonicity (`f_x` decreasing in `x`, `L.9`) + `edge_envelope_lipschitz` with the explicit `C_{Δ'}`;
-   only then `tip_mm_scaled_zetaB`/`circle_hyps` for the shifted symbol;
+   (ii)-(iii) (OPEN, the named hypothesis `L4PartIBoxSlice` of `Spin/SpinZL4PartI`; `0.24 a ≤ t' < T_cut`): `tip_average_gen` for the polynomial box symbol `exp(aQ)` of `K.4`(2)-(3) at the evaluation tip,
+   the certificate `12 C₁^eff(κ_*, Δ') ≤ -c_box` (`k3_cover_clamped`), and the monotone-in-`κ̃` argument; only then the shifted-symbol bound.  Done so far:
+   the circle bound is generic (`Spin/SpinZL6CircleGen`: `BoxRows`, `circle_bound_gen`, `circle_hyps_gen`, `tip_average_gen`, `tip_average_scaled_gen`; `P_4` re-derived from it in `SpinZL6Circle`),
+   and `Spin/SpinZL6CircleBox` proves `pk0BoxRows` (the `K.4`(2) symbol `P_{K,0}`, every `K ≥ 1`, `d`, real coefficients, no `k1_pos`) and the slit half of the
+   monotone argument, `isSlitMajCauchy_mono` (`Sm` at `κ_*` is a majorant at every `κ' ≤ κ_*`, so `B_S(κ_loc) ≤ B_S(κ_*)`).
+   Still open: (1) a `BoxRows` instance for the `K.4`(3) family `polyFam` (`σφ₃(ζ)p_r(τ(ζ))`, `h = 0`; `W` bounded; the `pk0` K2 §3-§4 chain adapted: multiplied slice, `eq:K14`, `eq:K15`, tip inversion; the
+   growth field must then read `exp(a(Δ+1)C(1+|Re b|))`);
+   (2) the edge half: transport of `Em` from `κ_*` to `κ'` via `edge_envelope_lipschitz` with the explicit `C_{Δ'} = 4 + 4/(3√Δ')` (taken as a named hypothesis; formalised separately), and
+   `∂_κ̃ u_A = (1/8) tanh(πu_A)tanh(πb_t)/b_t`; (3) `σ(κ') ≥ c_box'` by integrating `plain_slope_gain` against the edge loss (`edge_loss_k4b/c`, `edge_losses_lt_gain`);
+   (4) the instantiation: `CircleBase` caps from `k2_*_clamped`/`k3_cover_clamped`, uniform `TipHyp` (`tip_uniform_compact`), `v₀`, `B₁` (slit cap `O(v³)` via the trial radius, `eq:K5`),
+   fixed `ρ` with `D₃ρ^{3/2} + D₂ρ < c σ √ρ`, and the conversion `‖H_j(b')e^{12aL}‖ ≤ ...` to `partITerm` (as in `l4PartISlice_a1`);
 4. (done, `Spin/SpinZL4PartIc`: `l4PartISlice_c`) case (c) (`Δ' ≥ 0.072`): the slice bound `partITerm ≤ a^{-D} M[Φ] e^{-2Y(x')}` for every `K ≥ 1`.  The paper's
    continuity-plus-compactness of the quotient `12(U_orig + L_Δ')/ξ'` is replaced by `tip_deficit_uniform` (`Spin/SpinZL4TipNeg`): the uniform tip expansion
    `eq:L29a` (`tip_uniform_compact`, `tipW_taylor`, `tipC1_eq`) for `ξ ≤ ξ₀` plus the monotonicity of `b' ↦ U_orig + L_Δ` on `[0, b_t)`
@@ -325,6 +333,6 @@ Statement shape: `spinZ_L4_core`: for `K ≥ 1`, `a ≥ a₀`, `Φ ∈ SpinTestC
 5. (done, `Spin/SpinZL4PartI`) the combination: `l4PartISlice_all` (the largest `K₀`, `a₀`, `C` of the four ranges; `t' ≥ T_cut` terms vanish) and
    `l4PartINuV_of_box` (`partISum_nuV_le_of_slice` with `β = C a^{-(D+6)} M[Φ]`, polynomial factor `≤ 32 a⁶`), hence `spinZ_L4_of_box`
    (inputs `SpinZAuxEnclosure`, `SpinZEnclosures`, `L4PartIBoxSlice`).
-   Remaining for the unconditional `spinZ_L4`: item 3 (ii)-(iii), i.e. `L4PartIBoxSlice`.
+   Remaining for the unconditional `spinZ_L4`: item 3 (ii)-(iii), i.e. `L4PartIBoxSlice` (open sub-items (1)-(4) there).
 Existing consumers: `plainRow_bound_all` and `partI_beff_bound` also serve the `dB_eff` parts of L.5/L.6 (`eq:L24a`); `lintegral_nuV_shift_le` (with `nuTildeG_mul_le_rhoV`) is the shift change of variables that `eq:L28` needs for `ν_V` against `ν̃_V`.
 

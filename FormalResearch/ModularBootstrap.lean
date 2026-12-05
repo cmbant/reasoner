@@ -1226,7 +1226,9 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL7Chart
 public import FormalResearch.ModularBootstrap.Spin.SpinZL7PotJet
 public import FormalResearch.ModularBootstrap.Spin.SpinZNearTipSlit
 public import FormalResearch.ModularBootstrap.Spin.SpinZSmallSpinInputs
+public import FormalResearch.ModularBootstrap.Spin.SpinZL6CircleGen
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Circle
+public import FormalResearch.ModularBootstrap.Spin.SpinZL6CircleBox
 public import FormalResearch.ModularBootstrap.Spin.SpinZL7L41
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6Scaled
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6ScaledFull

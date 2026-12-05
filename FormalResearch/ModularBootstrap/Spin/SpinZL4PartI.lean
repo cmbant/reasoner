@@ -18,8 +18,10 @@ the pointwise slice bound to the `ν_V`-integral is `partISum_nuV_le_of_slice` (
 [5·10⁻⁵, 0.072]` and `0.24 a ≤ t' < T_cut`.  It is **not proved in Lean**: the paper obtains it from
 the box symbol `e^{aQ}` of `K.4`(2)-(3) (`tip_average` with the circle bound for the polynomial
 family), the monotone-in-`κ̃` argument of `spinnotes:L4` (b)(i)-(iii) and the explicit edge
-Lipschitz constant `C_{Δ'} = 4 + 4/(3 √Δ')`; the circle bound for the polynomial family is on
-master only for the `P_4` family.  The sub-case `t' < 0.24 a` of (b) is proved
+Lipschitz constant `C_{Δ'} = 4 + 4/(3 √Δ')`.  The circle bound is generic (`SpinZL6CircleGen`) and holds
+for the `K.4`(2) symbol `P_{K,0}` (`pk0BoxRows`, `SpinZL6CircleBox`, with the slit transport
+`isSlitMajCauchy_mono`); the `K.4`(3) polynomial family, the edge transport and the assembly into
+the slice bound are not formalised.  The sub-case `t' < 0.24 a` of (b) is proved
 (`l4PartISlice_b1`, `SpinZL4PartIb`).
 
 **Proved** (guards `[propext, Classical.choice, Quot.sound]`; assumes `SpinZEnclosures`, and
