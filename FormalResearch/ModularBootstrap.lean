@@ -1271,6 +1271,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL6Localisation
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Rows
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Hardy
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Cardy
+public import FormalResearch.ModularBootstrap.Spin.SpinZL8Assembly
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichAlgebra
 public import FormalResearch.ModularBootstrap.Spin.SpinZBromwichH11
 public import FormalResearch.ModularBootstrap.Spin.SpinZDominanceC1
