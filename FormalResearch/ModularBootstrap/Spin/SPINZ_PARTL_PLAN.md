@@ -236,10 +236,12 @@ Review answer: `/home/user/scratch/codex/spinz_answer.md` (not in the repo; the 
   step** (`x = (b−b_t)/r`, `e = 1`, `η = c₀√r/2` from `zetaB_chart`, `D = aσ`, `θ = 1/4`) and for **L.7(4)** `eq:L-damped-inverse` and
   `eq:L-polynomial-circle` (`x = u/S`, `e = −1`, `η = √S/2`, from the exact `y = (√S/2)|1+u/S|` on `|u| = S`). It acts on the analytic
   original/shifted `H` rows, never on slit-domain multiplied `F` rows.
-- **`tip_average` zero-log issue.** `hcirc` of `tip_average`/`tip_average_scaled`/`*_zetaB` is stated with `Real.log ‖Φ b‖` at every
-  circle point; since `Real.log 0 = 0`, a norm bound does not imply it at a zero of `Φ` (the right side may be negative). The theorems are
-  correct but their hypothesis cannot be discharged for arbitrary rows. Prefer a new MM wrapper `tip_mm_zetaB` (norm hypothesis, no
-  logarithm) for the L6 assembly; keep `tip_average` as is (do not add the `Φ b ≠ 0` a.e. variant unless a consumer needs Jensen).
+- **`tip_average` zero-log issue (resolved by a norm-form wrapper).** `hcirc` of `tip_average`/`tip_average_scaled`/`*_zetaB` is stated
+  with `Real.log ‖Φ b‖` at every circle point; since `Real.log 0 = 0`, a norm bound does not imply it at a zero of `Φ`. The wrapper
+  `tip_mm_zetaB` / `tip_mm_scaled_zetaB` (`Spin/SpinZTipMM`) is the L6 circle step: `hcirc` in norm form (no logarithm), applied to
+  `eq:L-MM` (`max_modulus_bound_disc`, `Spin/SpinZMaxMod`) with `x = (b-b_t)/r`, `e = 1`, `η = √v₀√r/4` from `zetaB_chart`, `D = aσ`,
+  `θ = 1/4`. `tip_average` and the `*_zetaB` versions are kept unchanged (do not add the `Φ b ≠ 0` a.e. variant unless a consumer
+  needs Jensen). The circle bound itself remains an input.
 - **Near-tip slit cap and tip jet (in progress, `Spin/SpinZTipJet`).** Local analytic form of `FStarHatQ`/`bCothHat` near `ζ = 0` from
   `fN, fD, fE, fU, fB` (`SpinZFStarDescent`); `g₁q_* = −c_gζ² + O(ζ⁴)`, `eq:L-symbol-jet`, `K = O(Δ)`; and the analytic local slit cap
   `T_{A,Δ}(v) ≤ CΔ²v²` on `0 < v ≤ v₀` (`|P₄(q)−P₄(q')| ≤ Cv²|q−q'|`, K.16 on the reference circle, then the trial radius), so the
