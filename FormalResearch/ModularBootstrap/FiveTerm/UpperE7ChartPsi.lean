@@ -179,23 +179,6 @@ lemma virasoro_tip_window_eq : ∃ ρ : ℝ, 0 < ρ ∧ ∀ (P : CutoffParams) (
       rw [hψ]
       rfl
 
-/-- **`τ̂' ≥ 1/4` on `[ξ_* - r_1, ξ_* + 1]`**, including the tip lobe `x < ξ_*` (Virasoro instance of `tauHatOf_deriv_quarter`,
-through `virasoro_tip_window_eq`). -/
-theorem tauHat_deriv_quarter (P : CutoffParams) : ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧
-    ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, xiStar - r1 ≤ x → x ≤ xiStar + 1 →
-      ∃ d : ℝ, HasDerivAt (tauHat P c) d x ∧ 1 / 4 ≤ d := by
-  obtain ⟨r, hr, hrξ, c1, hc1, h⟩ := tauHatOf_deriv_quarter virasoroOuterTipDatum P
-  obtain ⟨ρ, hρ, hwin⟩ := virasoro_tip_window_eq
-  refine ⟨min r (ρ / 2), lt_min hr (half_pos hρ), (min_le_left _ _).trans_lt hrξ, c1, hc1, fun c hc x hx1 hx2 => ?_⟩
-  obtain ⟨d, hd, h4⟩ := h c hc x (by linarith [min_le_left r (ρ / 2)]) hx2
-  refine ⟨d, hd.congr_of_eventuallyEq ?_, h4⟩
-  filter_upwards [Ioi_mem_nhds (show xiStar - ρ < x by linarith [min_le_right r (ρ / 2)])] with y hy
-  exact (hwin P c y hy).1.symm
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tauHat_deriv_quarter' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms tauHat_deriv_quarter
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDeltaOf_near_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms psiDeltaOf_near_zero

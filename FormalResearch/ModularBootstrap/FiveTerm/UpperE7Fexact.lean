@@ -76,21 +76,12 @@ lemma continuousOn_fnormOf (D : UpperDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : �
     rwa [← inter_union_distrib_left, Iic_union_Ici, inter_univ] at this
   exact (hcont.comp hz (fun x hx => zetaD_mem_diff (lt_of_lt_of_le hlo hx.1))).norm
 
-/-- `x ↦ ‖F_δ(ζ_D(x))‖` is continuous on `x > 0` windows. -/
-lemma continuousOn_fnorm {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {lo hi : ℝ} (hlo : 0 < lo) :
-    ContinuousOn (fun x : ℝ => ‖fDelta Gout δ (zetaD (x : ℂ))‖) (Icc lo hi) :=
-  continuousOn_fnormOf virasoroUpperDatum hδ0 hδ1 hlo
-
 lemma fnorm_posOf (D : UpperDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {x : ℝ} (hx : 0 < x) :
     0 < ‖fDelta D.Gout δ (zetaD (x : ℂ))‖ := by
   rw [← EeExt_modulus_allOf D hδ0 hδ1 hx]
   have h := (D.hEeExt_real hδ0 hδ1 x).1
   have : 0 < ‖D.EeExt δ (x : ℂ)‖ := lt_of_lt_of_le h (Complex.re_le_norm _)
   positivity
-
-lemma fnorm_pos {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {x : ℝ} (hx : 0 < x) :
-    0 < ‖fDelta Gout δ (zetaD (x : ℂ))‖ :=
-  fnorm_posOf virasoroUpperDatum hδ0 hδ1 hx
 
 /-- **`F_even^exact` on the window, abstract form**: for a family `fn δ` of continuous positive moduli on `x > 0` and a tip slope
 `ψ δ` continuous on `(-τ_0, ∞)` with bounded derivative on `|τ| < τ_0/2` (`psiDelta_near_zero`), the product

@@ -461,31 +461,6 @@ theorem sigmaHat_c1_window_unifOf (D : OuterTipDatum) : ∃ ρ : ℝ, 0 < ρ ∧
 #guard_msgs (whitespace := lax) in
 #print axioms sigmaHat_window_unifOf
 
-/-- **Uniform `σ̂' > 0` window** (Virasoro instance of `sigmaHat_window_unifOf`, through `virasoro_tip_window_eq` and
-`xsplitOf_virasoro_pos`).  The radius `r1` is absolute; `c_1` depends on `P`. -/
-theorem sigmaHat_window_unif : ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∀ P : CutoffParams, P.ν0 ≤ kTip / 10 →
-    ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-      xsplit P c ≤ xiStar + 1 ∧ ∀ x : ℝ, xiStar - r1 ≤ x → x ≤ xsplit P c →
-        ∃ d : ℝ, HasDerivAt (sigmaHat P c) d x ∧ 0 < d := by
-  obtain ⟨r, hr, hrξ, h⟩ := sigmaHat_window_unifOf virasoroOuterTipDatum
-  obtain ⟨ρ, hρ, hwin⟩ := virasoro_tip_window_eq
-  refine ⟨min r (ρ / 2), lt_min hr (half_pos hρ), (min_le_left _ _).trans_lt hrξ, fun P hν => ?_⟩
-  obtain ⟨c1, hc1, h⟩ := h P hν
-  refine ⟨c1, hc1, fun c hc => ?_⟩
-  have hxs := UpperE6.xsplitOf_virasoro_pos P (by linarith : 0 < c)
-  obtain ⟨h1, h2⟩ := h c hc
-  rw [hxs] at h1 h2
-  refine ⟨h1, fun x hx1 hx2 => ?_⟩
-  obtain ⟨d, hd, hd0⟩ := h2 x (by linarith [min_le_left r (ρ / 2)]) hx2
-  refine ⟨d, hd.congr_of_eventuallyEq ?_, hd0⟩
-  filter_upwards [Ioi_mem_nhds (show xiStar - ρ < x by linarith [min_le_right r (ρ / 2)])] with y hy
-  unfold sigmaHat sigmaHatOf
-  rw [(hwin P c y hy).1]
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.sigmaHat_window_unif' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms sigmaHat_window_unif
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.sigmaHat_c1_window_unifOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms sigmaHat_c1_window_unifOf

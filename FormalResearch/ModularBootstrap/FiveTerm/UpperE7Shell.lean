@@ -53,27 +53,6 @@ def E7BodyG (rs C c : ℝ) (u : ℝ → ℝ) (W : ℝ → ℂ) (F σ : ℝ → �
     ∫ x in (xiStar - rs)..xs, ‖W (-(kappaComb * σ x))‖ * |Xi x - Xi xiStar| * deriv σ x ≤
       C * c ^ (-(4 / 3) : ℝ) * Real.log c
 
-/-- The body of `E7` after the shell: the statement `S r_* C P c d`. -/
-def E7Body (rs C : ℝ) (P : UpperParams) (c d : ℝ) : Prop :=
-  let P0 := P.toCutoffParams
-  ∃ Esm Xi : ℝ → ℝ, ContDiff ℝ 1 Esm ∧ Continuous Xi ∧
-    IntervalIntegrable (fun x => ‖Wtip P c d ((-(kappaComb * sigmaHat P0 c x) : ℝ) : ℂ)‖ * |Xi x - Xi xiStar| *
-      deriv (sigmaHat P0 c) x) volume (xiStar - rs) (xsplit P0 c) ∧
-    (∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P0 c →
-      uProf P c d x * Real.exp (c * Lfun x) =
-        (2 * Real.sqrt 2 / (π * lam c)) ^ (3 / 2 : ℝ) * Real.exp (-(3 / 2 * Ks x)) * (4 * π * Real.sqrt kappaComb) *
-          kappaComb * (Wtip P c d ((-(kappaComb * sigmaHat P0 c x) : ℝ) : ℂ)).re * Fexact P0 c x *
-          Real.exp (-(|airyZero 1| * lam c / kappaComb * deriv (fun y => langerK x y) xiStar) +
-            (Esm x + Xi x))) ∧
-    (∀ x : ℝ, xiStar - rs ≤ x → x ≤ xsplit P0 c →
-        |Esm x| + |deriv Esm x| ≤ C / c ∧
-        |Xi x| ≤ C * (lam c * (1 + |sigmaHat P0 c x|) ^ (-(1 / 2) : ℝ) + c⁻¹) ∧
-        |Esm x + Xi x| ≤ C * (c⁻¹ + lam c * (1 + |sigmaHat P0 c x|) ^ (-(1 / 2) : ℝ))) ∧
-    |Xi xiStar| ≤ C / c ∧
-    ∫ x in (xiStar - rs)..(xsplit P0 c),
-        ‖Wtip P c d ((-(kappaComb * sigmaHat P0 c x) : ℝ) : ℂ)‖ * |Xi x - Xi xiStar| * deriv (sigmaHat P0 c) x ≤
-      C * c ^ (-(4 / 3) : ℝ) * Real.log c
-
 /-- **Single-function reduction of `E7`, abstract form** (`FIVE-W` U9).  Given a continuous `E` with the identity on the window
 (`u e^{cL} = pref(W, F) · exp(tip + E)`) and the three bounds (constant `C₁`), `E7BodyG` holds with `C = 2 C₁` (any `C ≥ 2 C₁`),
 for `c > 1`.  Instances: `e7Body_of_log_ratio` (Virasoro) and `e7BodyOf_of_log_ratio` (`UpperE7Of`). -/

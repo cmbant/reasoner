@@ -127,30 +127,8 @@ theorem psiDeltaOf_d2 (D : OuterTipDatum) :
       exact heq.differentiableAt_iff.2 hd.2.differentiableAt)
   exact ⟨τ0, M, hτ0, hM, hjet⟩
 
-theorem psiDelta_d2 : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, -(τ0 / 4) < τ →
-    DifferentiableAt ℝ (psiDelta δ) τ ∧ DifferentiableAt ℝ (deriv (psiDelta δ)) τ ∧
-      |deriv (psiDelta δ) τ| ≤ M ∧ |deriv (deriv (psiDelta δ)) τ| ≤ M := by
-  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.e0
-  obtain ⟨M, hM, hjet⟩ := psi_d2_of_ext (ψ := psiDelta) hτ0 hC
-    (fun δ hδ0 hδ1 => by
-      obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
-      exact ⟨Ψc, hdiff, hreal, hbd⟩)
-    (fun δ hδ0 hδ1 τ hpos => by
-      obtain ⟨-, hf1, hf2⟩ := ((h δ hδ0 hδ1).2 τ hpos)
-      have hd := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.psiDelta_hasDerivAt δ hpos
-      refine ⟨hd.1.differentiableAt, ?_, hf1, hf2⟩
-      have heq : deriv (psiDelta δ) =ᶠ[𝓝 τ] FormalResearch.ModularBootstrap.FiveTerm.UpperE0.Psi1 δ := by
-        filter_upwards [Ioi_mem_nhds hpos] with s hs
-        exact FormalResearch.ModularBootstrap.FiveTerm.UpperE0.deriv_psiDelta_eq hs
-      exact heq.differentiableAt_iff.2 hd.2.differentiableAt)
-  exact ⟨τ0, M, hτ0, hM, hjet⟩
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDeltaOf_d2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms psiDeltaOf_d2
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDelta_d2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms psiDelta_d2
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

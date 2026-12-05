@@ -73,41 +73,6 @@ theorem sigmaHatOf_strictMonoOn (D : OuterTipDatum) (P : CutoffParams) (hν : P.
     obtain ⟨d, hdx, hd0⟩ := hd x (by linarith [hx.1]) hx.2.le
     rw [hdx.deriv]; exact hd0
 
-/-- **`σ̂' > 0` on `[ξ_* - r_1, x_split]`** (Virasoro instance of `sigmaHatOf_window`, through `virasoro_tip_window_eq`). -/
-theorem sigmaHat_window (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
-    ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-      xsplit P c ≤ xiStar + 1 ∧ ∀ x : ℝ, xiStar - r1 ≤ x → x ≤ xsplit P c →
-        ∃ d : ℝ, HasDerivAt (sigmaHat P c) d x ∧ 0 < d := by
-  obtain ⟨r1, hr1, hr1ξ, c1, hc1, h⟩ := sigmaHatOf_window virasoroOuterTipDatum P hν
-  obtain ⟨ρ, hρ, hwin⟩ := virasoro_tip_window_eq
-  refine ⟨min r1 (ρ / 2), lt_min hr1 (half_pos hρ), (min_le_left _ _).trans_lt hr1ξ, c1, hc1, fun c hc => ?_⟩
-  have hc0 : 0 < c := by linarith
-  have hxs := UpperE6.xsplitOf_virasoro_pos P hc0
-  obtain ⟨h1, h2⟩ := h c hc
-  rw [hxs] at h1 h2
-  refine ⟨h1, fun x hx1 hx2 => ?_⟩
-  obtain ⟨d, hd, hd0⟩ := h2 x (by linarith [min_le_left r1 (ρ / 2)]) hx2
-  refine ⟨d, hd.congr_of_eventuallyEq ?_, hd0⟩
-  filter_upwards [Ioi_mem_nhds (show xiStar - ρ < x by linarith [min_le_right r1 (ρ / 2)])] with y hy
-  unfold sigmaHat sigmaHatOf
-  rw [(hwin P c y hy).1]
-
-/-- A strict-monotone `σ̂` on any window `[lo, x_split]` with `lo ≥ ξ_* - r_1`. -/
-theorem sigmaHat_strictMonoOn (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) :
-    ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ lo : ℝ, xiStar - r1 ≤ lo →
-      StrictMonoOn (sigmaHat P c) (Icc lo (xsplit P c)) := by
-  obtain ⟨r1, hr1, hr1ξ, c1, hc1, h⟩ := sigmaHat_window P hν
-  refine ⟨r1, hr1, hr1ξ, c1, hc1, fun c hc lo hlo => ?_⟩
-  obtain ⟨-, hd⟩ := h c hc
-  refine strictMonoOn_of_deriv_pos (convex_Icc _ _) ?_ ?_
-  · intro x hx
-    obtain ⟨d, hdx, -⟩ := hd x (by linarith [hx.1]) hx.2
-    exact hdx.continuousAt.continuousWithinAt
-  · intro x hx
-    rw [interior_Icc] at hx
-    obtain ⟨d, hdx, hd0⟩ := hd x (by linarith [hx.1]) hx.2.le
-    rw [hdx.deriv]; exact hd0
-
 lemma tanh_sign {u : ℝ} (hu : 0 < u) : 0 < Real.tanh u := by
   rw [Real.tanh_eq_sinh_div_cosh]; exact div_pos (Real.sinh_pos_iff.2 hu) (Real.cosh_pos u)
 
@@ -240,9 +205,5 @@ theorem tredOf_spec (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.sigmaHatOf_strictMonoOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms sigmaHatOf_strictMonoOn
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.sigmaHat_strictMonoOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms sigmaHat_strictMonoOn
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
