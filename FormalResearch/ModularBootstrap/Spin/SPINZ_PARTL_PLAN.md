@@ -295,7 +295,7 @@ Statement shape: `spinZ_L4_core`: for `K ≥ 1`, `a ≥ a₀`, `Φ ∈ SpinTestC
 | `eq:L24a` second bound | `eqL24a_beff` (`eq:L16` on `[T_cut, T_n)`, margin `eqL18_margin_gt`) |
 | (b)(i) plain slope `> 0.9`, `I < 82/75` | `szF_I_lt_82_75`, `plain_slope_gain` |
 | (b)(iii) edge losses `< 0.86`, `< 0.77 < 0.9` | `edge_loss_k4b`, `edge_loss_k4c`, `edge_losses_lt_gain` |
-| (b)(iii) `E_raw` Lipschitz bound | `edge_envelope_lipschitz` (abstract convex-combination argument), `exp_lower_of_logderiv`; the explicit `|∂_u log D| ≤ C_{Δ'}` for `D = α₁ + α₂ sin²(θ - θ_*)` is **not formalised** |
+| (b)(iii) `E_raw` Lipschitz bound | `edge_envelope_lipschitz` (abstract convex-combination argument), `exp_lower_of_logderiv`; the explicit `|∂_u log D| ≤ C_{Δ'}` is `lEdgeD_logderiv_le`, `lEdgeD_envelope_lipschitz` (`Spin/SpinZL4Edge`) |
 | Part II against `dν_V` (Virasoro shift ratio) | `l4PartIINuV` (`partIITailSum_nuV_le`, `nuV_shift_abs_le`, `lintegral_nuV_shift_le`, `nuTildeG_product_le`, `rate_ge`) |
 | Part I against `dν_V`, transfer step | `partISum_nuV_le_of_slice` (`rhoV_le_exp`, `lintegral_nuV_le_of_density`) |
 | Part I against `dν_V`, slice bound, cases (a), (b)(i), (c) | `l4PartISlice_a` (`l4PartISlice_a1`, `l4PartISlice_a2`), `l4PartISlice_b1`, `l4PartISlice_c` (`SpinZL4PartIa`, `SpinZL4PartIb`, `SpinZL4PartIc`; shared `tip_deficit_uniform`, `partI_geom`, `partITerm_le_of_deficit`, `partITerm_le_of_corner`); case (b)(ii)-(iii) is the named hypothesis `L4PartIBoxSlice` |
