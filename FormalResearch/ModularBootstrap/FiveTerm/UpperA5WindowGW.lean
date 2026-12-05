@@ -15,7 +15,7 @@ Assembles the three window packages of A5 over a datum `D : UpperDatum` and `T :
 * the Hankel side `WindowHatSideOf D T τ0 T1` (`UpperA5HatGW`: the window split, `C_pre`, the comparison `H2`),
 * the finite part `FinitePartWindowOf D T τ0` (`UpperA5FPFinalOf`: `H3`),
 
-into the window clause `C14WindowOf D` (`window_of_packages`, the datum form of `UpperA5WindowOf.c14_window_of`), then with the band
+into the window clause `C14WindowOf D` (`window_of_packages`, the datum form of `UpperA5WindowOf.c14_window_of`, with the bookkeeping `UpperA5WinFP.window_parts_core`), then with the band
 reduction `UpperA5Assemble.c14_vacuum_of_windowOf` into the vacuum estimate `C14VacuumOf D` (`c14_vacuumOf`), and instantiates it
 unconditionally at `gwUpperDatum prob` (`gw_c14_window`, `gw_c14_vacuum`), checked at `probW2Q1` and `probFracMu`.
 
@@ -38,16 +38,6 @@ open UpperDesign OuterStrip UpperE1 UpperE10 UpperA5WinFP UpperA5WindowOf UpperA
 open FormalResearch.Special FormalResearch.ModularBootstrap.Crossing FormalResearch.ModularBootstrap.GeneralWeight
   FormalResearch.ModularBootstrap.Mixtures FormalResearch.ModularBootstrap.Upper.Comb
   FormalResearch.ModularBootstrap.Upper.Ramped
-
-/-- Pure bookkeeping, abstract in the window split: if `W = u - h`, `nh = -h`, and the comb side, the Hankel side and the finite part
-estimate `u + d ≈ S + J`, `S + nh ≈ L`, `J + L ≈ sv`, then `W + d ≈ sv` with the sum of the three errors.  This is the datum form of
-`UpperA5WinFP.window_of_parts` (which has this proof with the Virasoro objects). -/
-theorem window_parts_core {W u h nh d S J L sv B1 B2 B3 : ℝ} (hW : W = u - h) (hnh : nh = -h)
-    (H1 : |u + d - (S + J)| ≤ B1) (H2 : |S + nh - L| ≤ B2) (H3 : |J + L - sv| ≤ B3) :
-    |W + d - sv| ≤ B1 + B2 + B3 := by
-  subst hW hnh
-  rw [abs_le] at H1 H2 H3 ⊢
-  constructor <;> linarith only [H1.1, H1.2, H2.1, H2.2, H3.1, H3.2]
 
 /-- `FPSite` is the projection of `SiteModelOutOf D T` (the fields the finite-part estimate uses). -/
 theorem fpSite_of_siteModelOutOf {D : UpperDatum} {T : TipThermalDatum D.toOuterTipDatum} {τ0 a0 rs C C' : ℝ}

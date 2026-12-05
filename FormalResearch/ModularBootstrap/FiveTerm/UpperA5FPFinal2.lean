@@ -6,7 +6,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowOf
 /-! # A5 step (6): `c14_window` and `c14_vacuum` with the finite-part statement discharged
 
 `UpperA5FPFinal.finitePartWindow` proves `FinitePartWindow τ0 a0` for all `τ0 > 0`, `a0 ≥ 1`, so the conditional theorems `c14_window_of` and `c14_vacuum_of`
-hold with `hfp` removed; the remaining hypotheses are the E-contracts. Class: proved given the E-contracts. -/
+hold with `hfp` removed; the remaining hypotheses are the Virasoro E-contracts. The general-weight counterparts are `UpperA5WindowGW.gw_c14_window` and
+`gw_c14_vacuum`, which have no hypotheses.  Class: proved given the E-contracts. -/
 
 @[expose] public section
 

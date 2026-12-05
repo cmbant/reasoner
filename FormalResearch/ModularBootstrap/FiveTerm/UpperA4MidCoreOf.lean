@@ -19,10 +19,10 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Tau
 # FIVE-U assembly A4 over the datum: the Mid-cell part `midCoreOf` and `a4_regionIOf`
 
 `midCoreOf Dt (h7 : E7Of Dt) : MidCoreOf Dt` is `UpperA4MidFinal.mid_core` over the datum `Dt : UpperDatum`: the same
-selection of the Voronoi cell and the same `far_cell` / `near_cell` split, with `E4 := e4Of Dt` (unconditional), the datum
+selection of the Voronoi cell and the same `far_cellOf` / `near_cellOf` split, with `E4 := e4Of Dt` (unconditional), the datum
 `E7Of Dt`, `E8cellMidOf Dt`, `E8cellMidNearOf Dt`, `ETauRegOf Dt` (`etauRegOf_of_E1Of`), `mid0_stmtOf Dt`, and the geometry
 `mid_geo_allOf Dt`.  `a4_regionIOf Dt : A4ConclOf Dt` is the headline `a4_regionI_ofParts` with `E7` from `UpperE7.e7Of`.
-The Virasoro `mid_core` was retired in FIVE-W U10-B5 (its headline is the datum `a4_regionIOf`).  Class: proved (given the datum inputs listed above).
+The headline is the datum `a4_regionIOf`.  Class: proved (given the datum inputs listed above).
 -/
 
 @[expose] public section
@@ -33,11 +33,11 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidCoreOf
 
 open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm.OuterStrip UpperA4Cell1Shell UpperA4Core
-  UpperA4MidFarGeo UpperA4MidFinal
+  UpperA4MidFinal
   UpperA4MidFarCellOf UpperA4MidNearCellOf UpperA4MidGeoOf
 
 set_option maxHeartbeats 4000000 in
-/-- **`MidCore` from `E4`, `E7`** (the other inputs are proved). -/
+/-- **`MidCoreOf` from `E4`, `E7`** (the other inputs are proved). -/
 theorem midCoreOf (Dt : UpperDatum) (h7 : UpperE7.E7Of Dt) : MidCoreOf Dt := by
   obtain ⟨r4, hr4, H4⟩ := e4Of Dt
   obtain ⟨r7, hr7, H7⟩ := h7

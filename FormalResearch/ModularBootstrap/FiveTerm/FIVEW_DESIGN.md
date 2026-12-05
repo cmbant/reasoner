@@ -19,14 +19,14 @@ Companions: `ctu:O1` (corollary: bounded remainder and the constant term `c0` to
 (closed forms at `μ = 1/2, 1, 2, 3` and the five families), and the `c`-centred form (`B_0^* = c_0^* - c_vac/Λ_V`,
 `d_{2,c}^* = d_2^* - (c_vac/3) A_opt`).
 
-## 1. Status (reasoner `master`, 2026-12-04)
+## 1. Status (reasoner `master`, 2026-12-05)
 
 **Lower half: DONE.** `LowerCombinedAssembly.generalWeight_ctu_five_lower prob` is the left inequality of `ctu:five`
 for every `FixedWeightProblem`, with no sign hypothesis on `c_0^*` (checked at `w = 2, Q = 1`, where `c_0^* > 0`,
 `GeneralWeight/SignFreeLowerCheck`). FIVE-L was generalised in place, and every Virasoro declaration was re-derived
 under its old name.
 
-**Upper half: in progress.** FIVE-U is being generalised in place over the datum stack
+**Upper half: DONE** (U12, `five_term_upper_gw_uncond`, `ctu_main_gw_uncond`). FIVE-U was generalised in place over the datum stack
 `OuterStripDatum ⊂ OuterTipDatum ⊂ UpperDatum`. The general-weight instances are `gwOuterStripDatum`
 (`OuterStripGW`), `gwOuterTipDatum` (`OuterTipGW`) and `gwUpperDatum prob` (`UpperDatumGW`). The Virasoro instances
 are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-derived as
@@ -50,12 +50,12 @@ are `virasoro*Datum`. For each contract `X` there is an `XOf D`, Virasoro is re-
 | A5 top (U11-B5), two-sided `ctu:main` (U12) | `gw_c14_window`, `gw_c14_vacuum`; `five_term_upper_gw_uncond`, `ctu_main_gw_uncond` | `UpperA5WindowGW`, `UpperGWUncond` |
 | E4b, E4bLobe, E4cAll | weight-free; `e4b`, `e4bLobe`, `UpperE4cAll.e4cAll` used as they are | |
 
-**Remaining:** the B5 retirement of the Virasoro A5 duplicates (listed in U11-B5; the dead A4 chain and the E7 declarations only A4 used are retired, U10-B5), and the optional `c`-centred form of U13 (the companions `ctu:O1`, `ctu:table` are done). The general-weight upper headline and the two-sided `ctu:main` are unconditional (`five_term_upper_gw_uncond`, `ctu_main_gw_uncond`, U12). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
+**Remaining:** only the optional `c`-centred form of U13 (the companions `ctu:O1`, `ctu:table` are done). The general-weight upper headline and the two-sided `ctu:main` are unconditional (`five_term_upper_gw_uncond`, `ctu_main_gw_uncond`, U12), and the retirement of the Virasoro duplicates (U9-B5, U10-B5, U11-B5) is finished; the Virasoro A5 window chain is kept on purpose (U11-B5). The 2026-12-04 survey of the Lean below found **no hidden Virasoro-only hypothesis** in E7, A4 or
 A5: no sign of `c_1(δ)` or `c_0^*`, no `p = 0` integrability, no `e^{-πx}` outer rate. Every `e^{-π|x-y|}` in E7 is
 Blaschke-pair geometry and weight-free. The genuinely weight-dependent content is small: E7 has 3 files, A4 none,
 and A5's weight dependence is carried by the invariance identities proved in U11-B0.
 
-## 2. Remaining packages
+## 2. Packages
 
 Sizes are measured line counts of the files touched. "Mechanical" means threading `D` (and `T`) through definitions
 and replacing each Virasoro object by its existing `…Of` form. "New" means a statement with no Virasoro counterpart
@@ -288,15 +288,12 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
       with the datum inputs `e1Of`, `site_data3Of`, `bridge_globalOf`, `epsUOf_eq`, `chiShOf_jet`, `McOf_pos_quantile`,
       `mid_pt_allOf`, `wtip_re_nonneg_cellOf`); Virasoro `e8cellMid` re-derived by transfer through
       `wtipOf_virasoro_eventually` (for large `c`, `WtipOf = Wtip` and `coshm1Of = coshm1` on `1 ≤ k ≤ 2N`).
-    - `Cell8`: `E8cellOf D`, `e8cellOf D : UniformEstBuf (E8cellOf D)`; the Virasoro `e8cell` and its monotonicity lemmas
-      unchanged.
-    **`MidCoreOf D` is not yet proved.** Its Virasoro form `mid_core` is in `UpperA4MidFinal` (B3), so it also needs the
-    B3 far/near cell chain (`far_cell`, `near_cell`, `MidFarCell`, `MidNearCell`, `MidFinal`).
+    - `Cell8` (`E8cellOf D`, `e8cellOf D`, and the monotonicity lemmas) was assembled from the three shells, but nothing used it
+      (`midCoreOf` takes the shells directly); the module is deleted (U11-B5).
+    **`MidCoreOf D` is proved** (B3a below, `UpperA4MidCoreOf.midCoreOf`).
     `MidNearW` (done): `near_weightOf D` (`D : UpperDatum`, the Virasoro proof with the datum inputs
     `chiTildeOf_scaleHyp`, `weightHyp_wSharpOf`, `epsUOf_eq`, `high_closeOf`, `tilde_log_derivOf`, `width_weight_midOf`,
-    `xj1Of_le_two_mul`); the Virasoro `near_weight` (statement unchanged) is its transfer through
-    `wtipOf_virasoro_eventually`, `chiTildeOf_virasoro_fun`, `etaSharpOf_virasoro` and the bridge `xj1Of_virasoro_eq`
-    (`rfl`). The input `xj1Of_le_two_mul` was already on master (`UpperE8C5Width`); the Virasoro `xj1_le_two_mul` there is
+    `xj1Of_le_two_mul`); the Virasoro `near_weight` was deleted in U10-B5. The input `xj1Of_le_two_mul` was already on master (`UpperE8C5Width`); the Virasoro `xj1_le_two_mul` there is
     still a duplicate proof of it (outside the A4 set, so untouched by U10-B5). `E8cellMidNearOf` is `near_weightOf`.
     The B3a consumers already have their datum forms: `E4BodyOf`, `ETauBodyOf`, `e8cellMidOf`, `mid_pt_allOf`, `mid_pt_ovOf`,
     `mid_nodeOf`, `wtip_re_nonneg_cellOf`, `etaSharpOf_sq_le_etaOf`, `mid_pt_coreOf`, `near_weightOf`.
@@ -306,9 +303,7 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     `xj1Of`. The range-dependent bridges (`chiTildeOf_virasoro`, `sigmaHatOf_virasoro`, `wtipOf_virasoro_eventually`) are used
     only for the Virasoro re-derivations (`e8cellMid`, the B5 step).
     **Of copies (the Virasoro copies were deleted in U10-B5; the datum forms are kept):** `coshm1_far_eq` (MidBk), `csub_term_eq` (MidCancel), `sigma_two_point`
-    (MidX: its range reaches below `xiStar`, where the tip bridge fails), `node_mem` (MidMono), and the datum monotonicity
-    lemmas `first_monoOf`, `low_monoOf`, `mid_monoOf` (Cell8: text copies of the Virasoro lemmas over `E8cellFirstOf`,
-    `E8cellLowOf`, `E8cellMidOf`).
+    (MidX: its range reaches below `xiStar`, where the tip bridge fails) and `node_mem` (MidMono).
   - **B3a, `MidCoreOf D`: done (lane a4b1, 2026-12-04; each module built with its direct importers).** Headline:
     `UpperA4MidCoreOf.a4_regionIOf Dt : UpperA4.A4ConclOf Dt` (Lemma C13 (3), `cts:shifted-langer`; axioms
     `[propext, Classical.choice, Quot.sound]`), `= a4_regionI_ofParts Dt (e7Of Dt) (midCoreOf Dt (e7Of Dt))`, with
@@ -346,9 +341,11 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     unchanged. **Kept Virasoro A4 declarations (non-`Of`, used outside A4):** `defectPt`, `tail_split_pt`, `cell_half`, `pt_defect_le`
     (E7NearSite, E7NearW, E7AiryGeom), `PrefA4` (A5 window files), `deriv_sq_lower` (A5Pi0Pointwise), `env_bound` (E7NearSite),
     `cpre_upper` and `d_small` (A5WindowOf), `prefA4_eq` (A5WindowDensity), `A4ConclN` and `a4N` (UpperFinalAssembly). **Dead datum
-    forms, kept as the interface (not Virasoro; a reviewer may drop them):** `low_floor_offOf`, `mid_pt_coreOf`, `mid_pt_ovOf`,
-    `mid_nodeOf`, `E8cellOf`, `e8cellOf`, `first_monoOf`, `low_monoOf`, `mid_monoOf`, `wtip_pt_factorOf`. **Not done:** docstrings of kept
-    declarations still name some retired declarations (about 100 `grep -w` hits in comments; code has none). A docs pass should reword them.
+    forms** (`low_floor_offOf`, `mid_pt_coreOf`, `mid_pt_ovOf`, `mid_nodeOf`, `E8cellOf`, `e8cellOf`, `first_monoOf`, `low_monoOf`,
+    `mid_monoOf`, `wtip_pt_factorOf`) were deleted in U11-B5, with the module `UpperA4Cell8` (it held only the last five) and the two empty
+    plumbing modules `UpperA4MidFarGeo`, `UpperA4CpreLower` (importers import their imports directly); the generic cores (`low_floor_off_gen`,
+    `mid_pt_core_genU`, `mid_pt_ov_genU`, `mid_node_gen`, `wtip_pt_factor_gen`) stay, because the Virasoro-side and datum-side declarations
+    that are used are instances of them.
   - **Bridge rule found in B2.** The Virasoro bridges (`chiTildeOf_virasoro`, `qSubOf_virasoro`, `sigmaHatOf_virasoro`,
     `FexactOf_virasoro_ge`, `psiDeltaOf_virasoro_eq_near`) hold only on the tip side (`x ≥ ξ_*`, `k ≥ 2`, τ near 0). A
     Virasoro lemma whose range stays there is an instance of its `…Of` form; one whose range reaches below `ξ_*` needs
@@ -377,8 +374,7 @@ from `FPFinal`).
   weight-free (`transformWindowModelOf_eq_virasoro`). So `slitVacuumMain`, `qSlit`, `Tq` and the band primitives stay
   weight-free, and the FP and comb-side batches rewrite at the boundary instead of duplicating `Ggeo` algebra.
 - **About 43 files (6.9k lines) are untouched**: FP Laurent and Gfin, freeze, Airy and Laplace window calculus.
-  `UpperA5WindowSlit` and `UpperA5WindowTransformBound` have no importer, so delete them in B5 if they are still
-  unused.
+  `UpperA5WindowSlit` and `UpperA5WindowTransformBound` had no importer and are deleted (U11-B5).
 - **Batches:**
   - **B0, objects: DONE** (WindowCardy, WindowDensity, Density, Skeleton, FPPwF, HatPw, GxDens, GxAlg, ModelJac,
     WindowPhysical, FPI2Def; general-weight instances in `UpperA5CoreGW`, checked at `probW2Q1`, `probFracMu`).
@@ -432,6 +428,16 @@ from `FPFinal`).
     - For B5: `FPSite τ0 rs Cm P.toCutoffParams c (sigmaHatOf ..) (xsplitOf ..) (windowCombWeightOf .. T ..)` is the
       projection `⟨A, g1, Mw, h0, hMwC, hNR, hσR, hAd, hAb, hAid, hg1, hTay⟩` of `SiteModelOutOf D T ...` (B2 part 1).
       `finitePartWindowOf` uses `UpperA5Chi1Le.chi1_le_of_sigmaOf` directly.
+  - **B5, final cleanup (U11-B5, branch `lane/fivew-b5final`): DONE.** Deleted: the unimported `UpperA5WindowSlit`,
+    `UpperA5WindowTransformBound`, `UpperA4Cell8` and the empty modules `UpperA4MidFarGeo`, `UpperA4CpreLower`, `UpperE7EulerMac`; the five dead
+    datum forms listed under U10-B5. `UpperA5WinFP.window_parts_core` (moved from `UpperA5WindowGW`) is the one bookkeeping proof: the Virasoro
+    `window_of_parts` is its instance and `window_of_packages` uses it. About 800 docstring and comment mentions of retired declarations in kept
+    files were rewritten (to the `…Of` form when one exists, otherwise reworded). **Kept on purpose:** the Virasoro A5 window chain
+    (`UpperA5WindowOf.c14_window_of` and `c14_vacuum_of`, `UpperA5FPFinal2.c14_window` and `c14_vacuum`). Its hypotheses are the Virasoro
+    `E`-statements (`E4`, `E8`, `E8vi`, `ETauReg`, `ECsubReg`, ...) that `UpperFinalAssembly` consumes, and the datum forms
+    (`E4Of`, ...) are bridged to them only for large `c`, so `c14_vacuum` cannot be re-derived from `c14_vacuumOf` without the large-`c`
+    bridges for those statements (only `e7Of_of_virasoro`, `e10Of_of_virasoro` exist). `joinR` and `d_small` of `UpperA5WindowOf` are shared with
+    the datum assembly. The Virasoro headline `c14_vacuum` and `c14_window` keep their names and statements.
   - **B5, top: DONE (new module `UpperA5WindowGW`; `UpperGWUncond` for U12).**
     - `window_of_packages D T (hpkg : UniformEstBuf (WindowCombPackageOf D T τ0 a0 T1)) (hhat : WindowHatSideOf D T τ0 T1)
       (hfp : FinitePartWindowOf D T τ0) : UniformEstBuf fun rs _ C P c d => C14WindowOf D rs C P c d`. It is the datum form of
@@ -447,10 +453,9 @@ from `FPFinal`).
     - **Virasoro `c14_vacuum` (`UpperA5FPFinal2`) is not re-derived**: it would need Virasoro-to-datum bridges for `E4`, `E8`, `E8vi`,
       `ETauReg`, `ECsubReg` (only `e7Of_of_virasoro`, `e10Of_of_virasoro` exist, and a bridge holds only for large `c` since
       `h0Of virasoroUpperDatum = h0Vir` only there), and the Virasoro hypotheses are what `UpperFinalAssembly` consumes. The Virasoro
-      A5 chain (`UpperA5WindowOf.c14_window_of` and `c14_vacuum_of`, `UpperA5FPFinal2`, `UpperA5WinFP.window_of_parts`) is therefore
-      kept; it is the cleanup target once the Virasoro `E`-statements are instances of datum ones (the glue of `c14_window_of`
-      duplicates `window_hat_side_of_contracts` plus `window_of_packages`; `window_of_parts` would become an instance of `window_parts_core`).
-      `UpperA5WindowSlit` and `UpperA5WindowTransformBound` (no importer) can be deleted by the reviewer.
+      A5 chain (`UpperA5WindowOf.c14_window_of` and `c14_vacuum_of`, `UpperA5FPFinal2`) is therefore kept (see the cleanup bullet above);
+      it is the cleanup target once the Virasoro `E`-statements are instances of datum ones (the glue of `c14_window_of`
+      duplicates `window_hat_side_of_contracts` plus `window_of_packages`).
 - **Order:** B1, B3, B4 and B2 can all run now (B0, `E7Of`, `ETauRegOf` are done); then B5. The `Slit` lemma
   `c14_combB_small` needs `OuterDatum D.Wslit (KedgeW w) D.g1 D.Gout` as a hypothesis (see U12).
 
@@ -548,7 +553,7 @@ statements those of the `_of_vacuum` forms below minus `hV`.
   `c̃ = c - c_vac`; `UpperFiveTermPaper`/`UpperFiveTermPhysical` hard-code `c_vac = 1`. This is optional; do it
   only if a consumer (`int:main` five-term corollary, `sr:single-level` first atom) needs it.
 
-## 3. Practice for the remaining packages
+## 3. Practice for the packages
 
 - **Generalise in place.** In each touched file, define `fooOf D …`. Re-derive the Virasoro declaration under its old
   name and statement at `virasoroUpperDatum` (and `virasoroTipThermalDatum`). Downstream Virasoro files (and

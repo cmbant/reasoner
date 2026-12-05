@@ -11,8 +11,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Tred
 # FIVE-U assembly A4: the Voronoi cell selection `cell_exists_ge`
 
 `cell_exists_ge` selects the Voronoi cell `n_0 < n ≤ N_split` of `v = κ σ̂(x)` (`AiryCell n v`) between the two cell
-boundaries. It is used by the datum Mid-cell assembly `UpperA4MidCoreOf.midCoreOf`. The Virasoro `mid_core` and
-`a4_regionI'` were retired in FIVE-W U10-B5; the Virasoro `A4` headlines are `UpperFinalA4.a4N` and `UpperFinalA4.a4`.
+boundaries. It is used by the datum Mid-cell assembly `UpperA4MidCoreOf.midCoreOf`. The Virasoro `A4` headlines are `UpperFinalA4.a4N` and `UpperFinalA4.a4`.
 -/
 
 @[expose] public section
@@ -22,7 +21,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFinal
 
-open UpperDesign FormalResearch.Special UpperA4Cell1Shell UpperA4Core UpperA4MidFarGeo UpperA4MidNearCell UpperA4MidFarCell
+open UpperDesign FormalResearch.Special UpperA4Cell1Shell UpperA4Core UpperA4MidNearCell UpperA4MidFarCell
 
 /-- The Voronoi cells of `a_{n_0 + 1}, …, a_N` cover `[(|a_{n_0}| + |a_{n_0+1}|)/2, (|a_N| + |a_{N+1}|)/2]`. -/
 theorem cell_exists_ge {n0 N : ℕ} (hN : n0 + 1 ≤ N) {v : ℝ} (h1 : (|airyZero n0| + |airyZero (n0 + 1)|) / 2 ≤ v)

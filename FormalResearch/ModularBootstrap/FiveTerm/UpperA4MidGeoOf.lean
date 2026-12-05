@@ -1,6 +1,13 @@
 module
 
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarGeo
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidX
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidMono
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidData
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperB0Limit
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperEdgeSaddleData
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4SaddleLowerOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidWin
@@ -8,8 +15,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidWin
 /-!
 # FIVE-U assembly A4, Mid cells: the `P_0`-level geometry over the datum `D`
 
-`MidGeoConclOf Dt P0 r` and `CpreLowerAtOf Dt r c0 e0` are the datum forms of `MidGeoConcl` and `CpreLowerAt`
-(`chiTildeOf`, `sigmaHatOf`, `chi1Of`, `xsplitOf`, `Dt.CsubUp`, `Dt.B0ev`), and `mid_geo_allOf Dt` is `mid_geo_all` over `Dt`
+`MidGeoConclOf Dt P0 r` and `CpreLowerAtOf Dt r c0 e0` are the datum statements
+(`chiTildeOf`, `sigmaHatOf`, `chi1Of`, `xsplitOf`, `Dt.CsubUp`, `Dt.B0ev`), and `mid_geo_allOf Dt` is the geometry lemma over `Dt`
 (the datum lemmas `mid_geoOf`, `x_linOf`, `node_memOf`, `eta_absOf`, `csub_lipOf`, `window_constOf`, `cpre_lowerOf`; the
 datum-free `ups_le_two`, `theta_bound`, `Rdel_upper` are reused). Class: proved.
 -/
@@ -22,8 +29,8 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidGeoOf
 
 open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
-  FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped UpperA4MidFarGeo UpperA4MidLin
-  UpperA4MidMono UpperA4MidNearBk UpperA4MidData UpperA4MidEta UpperA4CpreLower
+  FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped UpperA4MidLin
+  UpperA4MidMono UpperA4MidNearBk UpperA4MidData UpperA4MidEta
 open FormalResearch.ModularBootstrap.FiveTerm
 
 def MidGeoConclOf (Dt : UpperDatum) (P0 : CutoffParams) (r : ℝ) : Prop :=

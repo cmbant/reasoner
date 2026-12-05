@@ -2,7 +2,15 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarR
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarGeo
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidX
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidMono
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidWin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperB0Limit
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperEdgeSaddleData
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4SaddleLowerOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBodies
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAiLow
@@ -31,10 +39,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Tau
 /-!
 # FIVE-U assembly A4, near Mid cells over the datum `Dt`: `near_cellOf`
 
-The datum form of `UpperA4MidNearCell.near_cell`, with the datum Mid-height hypothesis `Mid0StmtOf Dt` (the conjunct-free
+The near-`N` Mid cell over a datum, with the datum Mid-height hypothesis `Mid0StmtOf Dt` (the conjunct-free
 `mid0Of Dt`, `mid0_stmtOf`), `E8cellMidNearOf Dt`, `E4BodyOf Dt`, `E7BodyOf Dt`, `ETauBodyOf Dt`, and the geometry
-`MidGeoConclOf Dt`, `CpreLowerAtOf Dt`.  The datum variable is `Dt`.  The Virasoro `near_cell` keeps its own proof (B5
-retires the copy).  Class: proved.
+`MidGeoConclOf Dt`, `CpreLowerAtOf Dt`.  The datum variable is `Dt`.  Class: proved.
 -/
 
 @[expose] public section
@@ -45,12 +52,12 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearCellOf
 
 open UpperDesign UpperA4MidNear UpperA4MidNearPt UpperE8 FormalResearch.Special FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
-  FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped UpperA4MidFarGeo UpperA4MidFarPt
+  FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped UpperA4MidFarPt
   UpperA4MidFarR UpperA4MidCmp UpperE7 UpperE6 UpperA4Pref UpperA4MidNegPt UpperA4MidBridge UpperA4MidBk UpperA4Neg
   UpperA4MidPts UpperA4MidBud UpperA4MidSmall UpperA4MidOrd UpperA4MidData UpperA4MidCancel UpperA4MidNearCell
   UpperA4MidGeoOf UpperA4MidShell UpperA4MidFarCellOf
 
-/-- The statement of `mid0_le_II` for given `νs`, `Km`. -/
+/-- The statement of `mid0Of` for given `νs`, `Km`. -/
 def Mid0StmtOf (Dt : UpperDatum) (νs : ℝ) (Km : ℝ → ℝ) : Prop := ∀ P : UpperParams, P.ν0 ≤ νs → Km P.ν0 ≤ P.Kδ →
       ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ k : ℕ,
         Nsplit P.toCutoffParams c < 2 * k → k ≤ Nsplit P.toCutoffParams c →
@@ -62,7 +69,7 @@ def Mid0StmtOf (Dt : UpperDatum) (νs : ℝ) (Km : ℝ → ℝ) : Prop := ∀ P 
           Rdel (delta P.toCutoffParams c) (UpperE1.chiTildeOf Dt.toOuterTipDatum P.toCutoffParams c (k : ℝ)) /
             (1 + epsTip c (UpperE1.chiTildeOf Dt.toOuterTipDatum P.toCutoffParams c (k : ℝ))) ≤ 6 * (c ^ (-1 : ℝ) * Real.log c)
 
-/-- `mid0Of` without its `xiStar < χ̃_k` conjunct: the datum form of `mid0_stmt` used by `near_cellOf`. -/
+/-- `mid0Of` without its `xiStar < χ̃_k` conjunct: used by `near_cellOf`. -/
 theorem mid0_stmtOf (Dt : UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, Mid0StmtOf Dt νs Km := by
   obtain ⟨νs, hνs, Km, h⟩ := UpperE6.mid0Of Dt
   refine ⟨νs, hνs, Km, fun P hν hK => ?_⟩

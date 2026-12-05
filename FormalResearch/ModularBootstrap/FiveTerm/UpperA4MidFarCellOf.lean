@@ -2,7 +2,15 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarR
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarGeo
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidX
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidLin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidMono
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearBk
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEta
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1MidWin
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperB0Limit
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperEdgeSaddleData
+public import FormalResearch.ModularBootstrap.FiveTerm.UpperE4SaddleLowerOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBodies
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7Shell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAiLow
@@ -29,7 +37,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Tau
 The datum form of `UpperA4MidFarCell.far_cell`: the same proof with `E4BodyOf Dt`, `E7BodyOf Dt`, `E8cellMidOf Dt`,
 `ETauBodyOf Dt`, `chi1Of`, `xsplitOf`, `sigmaHatOf`, `WtipOf`, `hhatProfOf`, `uProfOf`, `qSubOf`, `PrefA4Of` and the
 geometry `MidGeoConclOf Dt`, `CpreLowerAtOf Dt`.  The datum variable is `Dt` (the real `D` of the statement is unchanged).
-The Virasoro `far_cell` keeps its own proof (B5 retires the copy). Class: proved (assembly of the scalar lemmas).
+Class: proved (assembly of the scalar lemmas).
 -/
 
 @[expose] public section
@@ -40,13 +48,13 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarCellOf
 
 open UpperDesign FormalResearch.Special FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
-  FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped UpperA4MidFarGeo UpperA4MidFarPt
+  FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Ramped UpperA4MidFarPt
   UpperA4MidFarR UpperA4MidCmp UpperE7 UpperE6 UpperA4Pref UpperA4MidNegPt UpperA4MidBridge UpperA4MidBk UpperA4Neg
   UpperA4MidPts UpperA4MidBud UpperA4MidSmall UpperA4MidOrd UpperA4MidData UpperA4MidCancel UpperA4MidFarCell
   UpperA4MidGeoOf UpperA4MidShell
 
-/-- `bridge_mid_lower` over the datum `D` (the lower Mid bridge with `combAmpOf`, `PrefA4Of`, `sigmaHatOf`): the datum
-form of `UpperA4MidBridge.bridge_mid_lower`, through `bridge_midOf` and the datum-free `rho_lower`. -/
+/-- `bridge_mid_lowerOf` over the datum `D` (the lower Mid bridge with `combAmpOf`, `PrefA4Of`, `sigmaHatOf`): the lower
+Mid bridge, through `bridge_midOf` and the datum-free `rho_lower`. -/
 theorem bridge_mid_lowerOf (Dt : UpperDatum) (P0 : CutoffParams) {c x d η : ℝ} (hc : 0 < c) (hx : xiStar < x) {n : ℕ}
     (hn : 2 ≤ n) (hδ0 : 0 < delta P0 c) (hδ1 : delta P0 c < 1)
     (hσ : 0 < UpperE1.sigmaHatOf Dt.toOuterTipDatum P0 c x)
@@ -67,8 +75,7 @@ theorem bridge_mid_lowerOf (Dt : UpperDatum) (P0 : CutoffParams) {c x d η : ℝ
     (a1 := |airyZero 1|) (an := |airyZero n|) (d := d) hσ hη hη1 (abs_pos.mpr (airyZero_neg 1).ne) han hva he1 he2
   exact mul_le_mul_of_nonneg_left this (by linarith [hamp])
 
-/-- `tauReg_lip` with an arbitrary right endpoint `b` (the datum window `xsplitOf`): the same
-`lip_of_derivWithin_le` argument as `UpperA4MidPts.tauReg_lip`, which is its instance at `b = xsplit P0 c`. -/
+/-- The `lip_of_derivWithin_le` argument for `x ↦ τ_reg(a(x))` with an arbitrary right endpoint `b` (the datum window `xsplitOf`). -/
 lemma tauReg_lip_gen (P0 : CutoffParams) (c rs M b : ℝ)
     (hf : ContDiffOn ℝ 2 (fun x => tauReg P0 c (aOfX x)) (Icc (xiStar - rs) b))
     (hd : ∀ x ∈ Icc (xiStar - rs) b,

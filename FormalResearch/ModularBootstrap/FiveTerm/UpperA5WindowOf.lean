@@ -6,11 +6,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Neg
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Xsplit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Assemble
 
-/-! # A5 step (5): `c14_window_of`, conditional on the finite-part statement
+/-! # A5 step (5): `c14_window_of` and `c14_vacuum_of`, the Virasoro window assembly
 
 `c14_window_of` merges, in the `UniformEstBuf` shell, the comb side (`window_comb_side_of`), the site model (`window_site_model_of`), the E4/ETauReg/E5 data and the total
-estimate `window_total` (the comb side against the hat side), and closes with the finite-part statement `FinitePartWindow`.  So the only analytic input still missing for
-`C14Window` is `FinitePartWindow τ0 a0` (steps (4a), (4b)).  Class: proved given `FinitePartWindow`. -/
+estimate `window_total` (the comb side against the hat side), and closes with the finite-part statement `FinitePartWindow` (a hypothesis here,
+discharged in `UpperA5FPFinal2`).  The datum form of this assembly is `UpperA5WindowGW.window_of_packages`; the Virasoro chain is kept because its hypotheses are the
+Virasoro `E`-statements that `UpperFinalAssembly` consumes, and `joinR`, `d_small` are shared with the datum assembly.  Class: proved given `FinitePartWindow`. -/
 
 @[expose] public section
 

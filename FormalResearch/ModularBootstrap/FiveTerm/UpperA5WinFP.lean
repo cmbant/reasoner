@@ -5,12 +5,14 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Reduce
 
 /-! # A5 step (4): the finite-part statement and the abstract window assembly
 
-* `FinitePartWindow τ0 a0`: the **remaining analytic statement** of A5 (steps (4a), (4b)): the continuous Airy-kernel integral of the comb weight plus the finite-part
-  integral `∫ pw C_pre c^{1/3} g(κ σ̂)` equals the slit vacuum mean `slitVacuumMain c (yOfX x_split)` up to `O(c^{-4/3} log c)`.  Its hypotheses are exactly the E4 pointwise
-  facts on `C_pre` (positivity, `|C_pre'|`, the `B_{0,ev}` clause, the band clause) and a `SiteModelOut` witness (the weight `A`, its jet at `0`).  Not proved here.
+* `FinitePartWindow τ0 a0`, `FinitePartWindowGen`, `FinitePartWindowOf`: the finite-part estimate of A5 (steps (4a), (4b)): the continuous Airy-kernel
+  integral of the comb weight plus the finite-part integral `∫ pw C_pre c^{1/3} g(κ σ̂)` equals the slit vacuum mean `slitVacuumMain c (yOfX x_split)` up to
+  `O(c^{-4/3} log c)`, under the E4 pointwise facts on `C_pre` (positivity, `|C_pre'|`, the `B_{0,ev}` clause, the band clause) and a site-model
+  witness (`FPSite`: the weight `A`, its jet at `0`).  `FinitePartWindowGen` is abstract in the tip chart; `FinitePartWindow` is its Virasoro instance
+  (proved in `UpperA5FPFinal.finitePartWindow`) and `FinitePartWindowOf D T` the datum instance (`UpperA5FPFinalOf`).
 * `SiteModelOut_mono`: `SiteModelOut` is monotone in its two constants (for `c ≥ 1`).
-* `window_of_parts`: pure bookkeeping.  The comb-side estimate, the total estimate `window_total` and the finite-part estimate give `C14Window`.
-Class: `FinitePartWindow` is a hypothesis (open); the rest is proved. -/
+* `window_parts_core`, `window_of_parts`: pure bookkeeping.  The comb-side estimate, the total estimate `window_total` and the finite-part estimate give `C14Window`.
+Class: definitions and proved bookkeeping. -/
 
 @[expose] public section
 
@@ -104,7 +106,22 @@ theorem SiteModelOut_mono {τ0 a0 rs C C₁ C' C₁' : ℝ} {P : UpperParams} {c
     fun t ht1 ht2 => (h15 t ht1 ht2).trans (mul_le_mul_of_nonneg_right hC' hε), h16,
     h17.trans (mul_le_mul_of_nonneg_right hC' hε)⟩
 
-/-- Pure bookkeeping: comb side + total + finite part give the window estimate. -/
+/-- Pure bookkeeping, abstract in the window split: if `W = u - h`, `nh = -h`, and the comb side, the Hankel side and the finite part
+estimate `u + d ≈ S + J`, `S + nh ≈ L`, `J + L ≈ sv`, then `W + d ≈ sv` with the sum of the three errors.  It serves the Virasoro
+`window_of_parts` and the datum assembly `UpperA5WindowGW.window_of_packages`. -/
+theorem window_parts_core {W u h nh d S J L sv B1 B2 B3 : ℝ} (hW : W = u - h) (hnh : nh = -h)
+    (H1 : |u + d - (S + J)| ≤ B1) (H2 : |S + nh - L| ≤ B2) (H3 : |J + L - sv| ≤ B3) :
+    |W + d - sv| ≤ B1 + B2 + B3 := by
+  subst hW hnh
+  rw [abs_le] at H1 H2 H3 ⊢
+  constructor <;> linarith only [H1.1, H1.2, H2.1, H2.2, H3.1, H3.2]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5WinFP.window_parts_core' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms window_parts_core
+
+/-- Pure bookkeeping: comb side + total + finite part give the window estimate (an instance of `window_parts_core` at the window split
+of `window_split_of_continuous`). -/
 theorem window_of_parts (P : UpperParams) {c d lo hi : ℝ} (hc : 0 < c) (hlo : 0 < lo) (hlh : lo ≤ hi)
     (hu : ContinuousOn (envProfile c (h0Vir P c d)) (Ici 0))
     (hh : ContinuousOn (hankelTransform srcVir.w (envProfile c (h0Vir P c d))) (Ici 0))
@@ -120,18 +137,7 @@ theorem window_of_parts (P : UpperParams) {c d lo hi : ℝ} (hc : 0 < c) (hlo : 
       -∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x)) := by
     rw [← intervalIntegral.integral_neg]
     exact intervalIntegral.integral_congr fun x _ => by ring
-  rw [hneg] at H2
-  have e : (∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) -
-        (∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x))) + d - sv =
-      ((∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) + d - (S + Jint)) +
-        (S + -(∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x))) - Lg) +
-        (Jint + Lg - sv) := by ring
-  rw [e]
-  have := abs_add_le (((∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) + d - (S + Jint)) +
-        (S + -(∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x))) - Lg)) (Jint + Lg - sv)
-  have h2 := abs_add_le ((∫ x in lo..hi, windowPhysicalWeight c x * (uProf P c d x * Real.exp (c * Lfun x))) + d - (S + Jint))
-    (S + -(∫ x in lo..hi, windowPhysicalWeight c x * (hhatProf P c d x * Real.exp (c * Lfun x))) - Lg)
-  linarith only [this, h2, H1, H2, H3]
+  exact window_parts_core rfl hneg H1 H2 H3
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5WinFP.SiteModelOut_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

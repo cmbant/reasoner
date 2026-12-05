@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Pos
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell
 
 /-!
-# FIVE-U assembly A4: the window product at a point of a cell (`wtip_pt_factor`)
+# FIVE-U assembly A4: the window product at a point of a cell (`wtip_pt_factor_gen`)
 
 The point analogue of `pi0_split`/`pi0_factor` (`UpperE8C5Alg`, `UpperE8C5CellR`), through the generic branch of `airyWindowProd`
 (`airyWindowProd_eq_of_ne`): for `v` off the Airy zeros,
@@ -136,7 +136,7 @@ lemma tail_split_pt {u e : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 u e) {x :
   field_simp
   ring
 
-/-- **`wtip_pt_factor`: `Re W_D^tip` at a point `-v` off the Airy zeros** (the generic branch of `airyWindowProd`):
+/-- **`wtip_pt_factor_gen`: `Re W_D^tip` at a point `-v` off the Airy zeros** (the generic branch of `airyWindowProd`):
 `Re W(-v) = Ai(-v)² (v - |a_1| - d)/(v - |a_1|)² · T`, `T = (∏_{2 ≤ k ≤ L} (1 + ε_k²/(-v - a_k)²)) (1 + R) ≥ 0`, `|R| ≤ exp S - 1`,
 for any `S` bounding the displacement sum `defectPt` (`ε_k = 0` for `k > L`).  `L = 2 N_split` works for `epsU`. -/
 theorem wtip_pt_factor_gen (u w : ℕ → ℝ) (hH : AiryProdTailHypothesis 1 u w) (d : ℝ) {v : ℝ}
@@ -168,18 +168,6 @@ theorem wtip_pt_factor_gen (u w : ℕ → ℝ) (hH : AiryProdTailHypothesis 1 u 
     field_simp
     ring
   rw [e, Complex.ofReal_re]
-
-/-- The general-`D` form of `wtip_pt_factor` (`WtipOf D`, `uSiteOf D`, `epsUOf D`). -/
-theorem wtip_pt_factorOf (D : OuterStrip.UpperDatum) (P : UpperParams) (c d : ℝ) {v : ℝ}
-    (hv : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {L : ℕ}
-    (hL : ∀ k : ℕ, L < k → epsUOf D P c k = 0) {S : ℝ}
-    (hsum : Summable (defectPt (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (-v)))
-    (hS : ∑' k, defectPt (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (-v) k ≤ S) :
-    ∃ R : ℝ, (WtipOf D P c d ((-v : ℝ) : ℂ)).re =
-        airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
-          ((∏ k ∈ Finset.Icc 2 L, (1 + epsUOf D P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R)) ∧
-      |R| ≤ Real.exp S - 1 ∧ 0 ≤ (∏ k ∈ Finset.Icc 2 L, (1 + epsUOf D P c k ^ 2 / (-v - airyZero k) ^ 2)) * (1 + R) :=
-  wtip_pt_factor_gen _ _ (wtip_tail_hypOf D P c) d hv hL hsum hS
 
 /-- The Voronoi cell: `|a_n - a_k| ≤ 2 |x - a_k|` for `x = -v`, `v` in the cell of `a_n`, `k ≠ n`. -/
 lemma cell_half {n : ℕ} (hn : 2 ≤ n) {v : ℝ} (hc : AiryCell n v) {k : ℕ} (hk : 1 ≤ k) (hkn : k ≠ n) :
@@ -268,10 +256,6 @@ theorem pt_defect_le {N n : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (hN 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt.wtip_pt_factor_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms wtip_pt_factor_gen
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt.wtip_pt_factorOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms wtip_pt_factorOf
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Wpt.pt_defect_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

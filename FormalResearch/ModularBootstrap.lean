@@ -304,7 +304,6 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowShell
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCmp
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4LowCore
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4CpreLower
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4AiryPt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidEuler
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidComb
@@ -324,7 +323,6 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidOv
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAll
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAux
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidShell
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4Cell8
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBridge
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidPts
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidNearW
@@ -357,7 +355,6 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarE
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarQ
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarS
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidBodies
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarGeo
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidGeoOf
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidSmall
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarPt
@@ -467,7 +464,6 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7NearInt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7UnpairedRef
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7C1Ext
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EsmWin
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EulerMac
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7DslopeC1
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7GPairExt
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7EsmReg
@@ -729,7 +725,6 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5Skeleton
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowQuad
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowAiry
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowDensity
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowSlit
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowCombQuad
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowChart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowRate
@@ -741,7 +736,6 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowPhysical
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowFreeze
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowLaplace
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowJ32
-public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowTransformBound
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowFinitePart
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowPhysComb
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowMoments

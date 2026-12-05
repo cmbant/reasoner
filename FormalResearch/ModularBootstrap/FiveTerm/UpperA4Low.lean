@@ -11,9 +11,9 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE1Height
 * `t1_lower` (L2, step 1): for a scale `t` (`ScaleHyp`) whose values at the integers `1 ≤ k ≤ 2N` are the displaced zeros
   `|u_k|` with `|a_k - u_k| ≤ C_d λ k^{-2/3}`, `C_d λ ≤ 1/4`: `e^{-C_0} (n+1)^{-1/3} ≤ t'(n)` (MVT on `[n, n+1]`, the gap bound
   `a_n - a_{n+1} ≥ 1.8 (n+1)^{-1/3}` and `ratio_bounds` for `t'`).
-* `eta_low`: for `n ≤ n_0`, `η_n² = C_I² c^{-1/3} δ`.
-* `low_pt`: the pointwise lower bound `½ Ai(-v)² pref ε_n²/(v - |a_n|)² ≤ Re W_D^tip(-v)` for `v` in the cell of `a_n`,
-  `n ≤ N_split`, off the zeros (comb `≥ 1`, `wtip_pt_factor`, `pt_defect_le`).
+* `eta_lowOf`: for `n ≤ n_0`, `η_n² = C_I² c^{-1/3} δ`.
+* `low_ptOf`: the pointwise lower bound `½ Ai(-v)² pref ε_n²/(v - |a_n|)² ≤ Re W_D^tip(-v)` for `v` in the cell of `a_n`,
+  `n ≤ N_split`, off the zeros (comb `≥ 1`, `wtip_pt_factor_gen`, `pt_defect_le`).
 
 Class: proved.
 -/
@@ -90,7 +90,6 @@ theorem t1_lower {t t1 t2 t3 : ℝ → ℝ} {C0 Cd l : ℝ} (hS : ScaleHyp t t1 
         mul_le_mul_of_nonneg_left hgap (Real.exp_pos _).le
     _ ≤ _ := this
 
-
 /-- For `n ≤ n_0`: `η_n² = C_I² c^{-1/3} δ` over `D : UpperDatum` (`etaOf`). -/
 lemma eta_lowOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 1 ≤ c) {n : ℕ} (hn : n ≤ P.n0)
     (hCI : 0 ≤ P.CI) :
@@ -123,7 +122,7 @@ lemma single_le_prod_of_one_le {s : Finset ℕ} {f : ℕ → ℝ} (h : ∀ k ∈
   have h0 : 0 ≤ f n := zero_le_one.trans (h n hn)
   nlinarith
 
-/-- **Sequence form of `low_pt`** (`cts:Wtip-vac`, Lemma C13 (3) Region I). For window data `(u, ev)` satisfying the
+/-- **Sequence form of `low_ptOf`** (`cts:Wtip-vac`, Lemma C13 (3) Region I). For window data `(u, ev)` satisfying the
 tail hypothesis, with sites `u_k = a_k` for `2 ≤ k ≤ N` and widths `ev_k = 0` beyond `2N`: at `v` in the cell of `a_n`
 (`n ≤ N`), off the zeros, `½ Ai(-v)² pref ev_n²/(v - |a_n|)² ≤ Re W(-v)`, with `W = airyWindowProd 1 (a_1 - d) u ev`. -/
 theorem low_pt_gen (N : ℕ) {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 u ev) (d : ℝ) {n : ℕ} (hn : 2 ≤ n)
@@ -175,7 +174,7 @@ theorem low_pt_gen (N : ℕ) {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesis 1
         (1 / 2 * (ev n ^ 2 / (v - |airyZero n|) ^ 2)) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hTge hA
 
-/-- **`low_pt` over `D : UpperDatum`** (`WtipOf D`, `uSiteOf D`, `epsUOf D`). -/
+/-- **`low_ptOf` over `D : UpperDatum`** (`WtipOf D`, `uSiteOf D`, `epsUOf D`). -/
 theorem low_ptOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
     (hnN : n ≤ Nsplit P.toCutoffParams c) {v : ℝ}
     (hv : AiryCell n v) (hne : ∀ k : ℕ, 1 ≤ k → -v ≠ airyZero k) {Dl : ℝ} (hD : 0 ≤ Dl)
@@ -305,24 +304,6 @@ theorem low_floor_off_gen (N : ℕ) {u ev : ℕ → ℝ} (hH : AiryProdTailHypot
   rw [eqK] at key
   linarith
 
-/-- **The floor off the node over `D : UpperDatum`** (`etaOf`, `epsUOf`, `WtipOf`). -/
-theorem low_floor_offOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 2 ≤ n)
-    (hnN : n ≤ Nsplit P.toCutoffParams c)
-    {cA cL : ℝ} (hcA : 0 < cA) (hcL : 0 < cL)
-    (hL1 : ∀ v : ℝ, AiryCell n v → cA * (n : ℝ) ^ (1 / 3 : ℝ) * (v - |airyZero n|) ^ 2 ≤ airyAi (-v) ^ 2)
-    (hε : cL * etaOf D P c n / (n : ℝ) ^ (1 / 3 : ℝ) ≤ UpperE8.epsUOf D P c n)
-    (hd : |d| ≤ (|airyZero 2| - |airyZero 1|) / 4) {Dl : ℝ} (hD : 0 ≤ Dl)
-    (hdisp : ∀ k : ℕ, Nsplit P.toCutoffParams c < k →
-      |airyZero k - UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Dl * (k : ℝ) ^ (-(2 / 3) : ℝ))
-    (hS : 4 * (5 * Dl * (Nsplit P.toCutoffParams c : ℝ) ^ (-(1 / 3) : ℝ) *
-      (5 + Real.log (2 * (Nsplit P.toCutoffParams c : ℝ))) + 40 * Dl ^ 2) ≤ 1 / 4)
-    {v : ℝ} (hv : AiryCell n v) (hne : v ≠ |airyZero n|) :
-    cA * cL ^ 2 / 16 * (etaOf D P c n ^ 2 / n) ≤ (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re :=
-  low_floor_off_gen _ (UpperE8.wtip_tail_hypOf D P c) d (ηn := etaOf D P c n) (UpperE1.etaOfCoshm1_nonneg _) hn hnN
-    (fun k _ hk => by unfold UpperE8.uSiteOf; exact if_pos hk)
-    (fun k hk => by unfold UpperE8.epsUOf; rw [if_neg]; omega)
-    hcA hcL hL1 hε hd hD hdisp hS hv hne
-
 /-- **Continuity of `v ↦ Re W(-v)`**, sequence form (`airyWindowProd` is holomorphic under the tail hypothesis). -/
 lemma wtip_re_continuous_gen {u ev : ℕ → ℝ} (hH : AiryProdTailHypothesis 1 u ev) (d : ℝ) :
     Continuous fun v : ℝ => (airyWindowProd 1 (airyZero 1 - d) u ev ((-v : ℝ) : ℂ)).re := by
@@ -396,7 +377,6 @@ theorem low_floorOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low.t1_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms t1_lower
-
 
 /-- `1/(2 n^{1/3}) ≤ (n+1)^{-1/3}` for `n ≥ 1`. -/
 lemma succ_rpow_ge {n : ℕ} (hn : 1 ≤ n) :
