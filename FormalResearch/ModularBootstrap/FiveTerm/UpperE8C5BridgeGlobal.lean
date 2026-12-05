@@ -392,7 +392,16 @@ theorem bridge_global : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ �
   obtain ⟨Cs, c1s, hc1s, hs⟩ := weightHyp_wSharp P0 hν10
   obtain ⟨C0c, c1c, hc1c, hcs⟩ := chiTilde_scaleHyp P0 hν10
   obtain ⟨c1e, hc1e, he⟩ := epsU_eq P0 hν10
-  obtain ⟨c1x, hc1x, hx⟩ := xj1_le_two_mul P0 hν10
+  obtain ⟨c1x, hc1x, hx0⟩ := xj1Of_le_two_mul virasoroOuterTipDatum P0 hν10
+  have hx : ∀ c : ℝ, c1x ≤ c → ∀ a : ℝ, P0.ν0 * c / 4 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) →
+      0 < xj1 P0 c a ∧ xj1 P0 c a ≤ 2 * deriv (chiTilde P0 c) a := by
+    intro c hc a ha ha2
+    have hc0 : 0 < c := lt_of_lt_of_le one_pos (hc1x.trans hc)
+    have e : chiTildeOf virasoroOuterTipDatum P0 c = chiTilde P0 c :=
+      funext fun b => UpperE6.chiTildeOf_virasoro_pos P0 hc0 b
+    have h := hx0 c hc a ha ha2
+    rw [e] at h
+    exact h
   obtain ⟨c1y, hc1y, hy⟩ := xj1_two_thirds P0 hν10
   obtain ⟨g, hg, hgN⟩ := etaSharp_N_bounds P0 hν10
   set Css : ℝ := wrL Cs Cm C0c + wrL Cs Cm C0c ^ 2 with hCss

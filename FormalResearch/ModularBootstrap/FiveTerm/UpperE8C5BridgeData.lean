@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8C5Lower
 /-!
 # FIVE-U package E8, part 86: size inputs for the global bridge
 
-* `xj1_two_thirds`: `(χ^sh)' ≥ (2/3) χ̃'` on `[ν_0 c/4, 2 N_split]` (the companion of `xj1_le_two_mul`);
+* `xj1_two_thirds`: `(χ^sh)' ≥ (2/3) χ̃'` on `[ν_0 c/4, 2 N_split]` (the companion of `xj1Of_le_two_mul`);
 * `etaSharp_N_bounds`: there is `g > 0` (depending on `P_0` only) with `g ≤ η♯_N² ≤ 1` for `N = N_split`, `c` large.
 
 Class: proved.

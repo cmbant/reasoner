@@ -81,63 +81,6 @@ lemma xj1Of_le_two_mul (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν :
   rw [le_div_iff₀ hxpos] at h8
   exact ⟨hxpos, by linarith only [h8]⟩
 
-/-- `(χ^sh)' ≤ 2 χ̃'` on `[ν_0 c/4, 2N]`. -/
-lemma xj1_le_two_mul (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
-    ∀ a : ℝ, P0.ν0 * c / 4 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) → 0 < xj1 P0 c a ∧ xj1 P0 c a ≤ 2 * deriv (chiTilde P0 c) a := by
-  obtain ⟨Cd, hCd, c1d, hc1d, hd⟩ := taper_deriv P0 hν
-  obtain ⟨c1j, hc1j, hj⟩ := chiSh_jet P0
-  obtain ⟨Ks, hKs, c1x, hc1x, hxs⟩ := chiSh_sizes P0
-  have hν0 := P0.ν0_pos
-  refine ⟨max (max (max c1d c1j) (max c1x (4 / P0.ν0))) (max (16 * Cd / P0.ν0 + 1) (2 / P0.ν0)), le_trans hc1d
-    ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))), fun c hc a ha ha2 => ?_⟩
-  simp only [max_le_iff] at hc
-  obtain ⟨⟨⟨hcd, hcj⟩, hcx, hc4⟩, hc16, hcN⟩ := hc
-  have hc0 : 0 < c := by
-    have : 0 < 4 / P0.ν0 := by positivity
-    linarith
-  have ha1 : 1 ≤ a := by
-    have : 4 ≤ P0.ν0 * c := by rw [div_le_iff₀ hν0] at hc4; linarith
-    linarith
-  have ha0 : 0 < a := by linarith
-  obtain ⟨-, hr, -⟩ := hd c hcd a ha1 ha2
-  have hxj : deriv (chiSh P0 c) a = xj1 P0 c a := (hj c hcj a (by linarith)).1.deriv
-  have hxpos : 0 < xj1 P0 c a := by
-    obtain ⟨-, -, -, -, -, h6, -⟩ := hxs c hcx a ha1 (by
-      have h1 : (Nsplit P0 c : ℝ) ≤ P0.ν0 * c := Nat.floor_le (by positivity)
-      nlinarith only [ha2, h1, hν, hc0, kTip_pos])
-    exact h6
-  rw [hxj] at hr
-  have h1 : a ^ (-2 : ℝ) ≤ a ^ (-1 : ℝ) := Real.rpow_le_rpow_of_exponent_le ha1 (by norm_num)
-  have h2 : a ^ (-(4 / 3) : ℝ) ≤ a ^ (-1 : ℝ) := Real.rpow_le_rpow_of_exponent_le ha1 (by norm_num)
-  have h3 : c ^ (-(2 / 3) : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
-  have hp : 0 < a ^ (-1 : ℝ) := Real.rpow_pos_of_pos ha0 _
-  have h4 : a ^ (-1 : ℝ) ≤ 4 / (P0.ν0 * c) := by
-    rw [Real.rpow_neg_one, ← one_div, div_le_div_iff₀ ha0 (by positivity)]
-    nlinarith only [ha, hν0, hc0]
-  have h5 : c ^ (-(2 / 3) : ℝ) * a ^ (-(4 / 3) : ℝ) ≤ a ^ (-1 : ℝ) := by
-    calc c ^ (-(2 / 3) : ℝ) * a ^ (-(4 / 3) : ℝ) ≤ 1 * a ^ (-1 : ℝ) :=
-          mul_le_mul h3 h2 (Real.rpow_nonneg ha0.le _) zero_le_one
-      _ = a ^ (-1 : ℝ) := one_mul _
-  have h6 : Cd * (a ^ (-2 : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(4 / 3) : ℝ)) ≤ 1 / 2 := by
-    have : a ^ (-2 : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(4 / 3) : ℝ) ≤ 8 / (P0.ν0 * c) := by
-      have : 8 / (P0.ν0 * c) = 4 / (P0.ν0 * c) + 4 / (P0.ν0 * c) := by ring
-      linarith only [h1, h4, h5, this]
-    calc Cd * (a ^ (-2 : ℝ) + c ^ (-(2 / 3) : ℝ) * a ^ (-(4 / 3) : ℝ)) ≤ Cd * (8 / (P0.ν0 * c)) :=
-          mul_le_mul_of_nonneg_left this hCd.le
-      _ ≤ 1 / 2 := by
-        rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
-        have : 16 * Cd / P0.ν0 + 1 ≤ c := hc16
-        rw [div_add_one hν0.ne', div_le_iff₀ hν0] at this
-        nlinarith only [this, hCd, hν0]
-  have h7 := (abs_le.mp (hr.trans h6)).1
-  have h8 : 1 / 2 ≤ deriv (chiTilde P0 c) a / xj1 P0 c a := by linarith only [h7]
-  rw [le_div_iff₀ hxpos] at h8
-  exact ⟨hxpos, by linarith only [h8]⟩
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE8.xj1_le_two_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms xj1_le_two_mul
-
 theorem width_weightOf (D : OuterStrip.UpperDatum) :
     ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ → ℝ, ∀ P0 : CutoffParams, P0.ν0 ≤ νs →
     ∃ C0 : ℝ, 0 ≤ C0 ∧ ∀ P : UpperParams, P.toCutoffParams = P0 → Km P0.ν0 ≤ P.Kδ → 2 * P.Cbuf + 8 ≤ P.CI →
@@ -368,7 +311,16 @@ theorem width_weight : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ, 0 < νs ∧ ∃
   obtain ⟨Cs, c1s, hc1s, hs⟩ := weightHyp_wSharp P0 hν10
   obtain ⟨C0c, c1c, hc1c, hcs⟩ := chiTilde_scaleHyp P0 hν10
   obtain ⟨c1e, hc1e, he⟩ := epsU_eq P0 hν10
-  obtain ⟨c1x, hc1x, hx⟩ := xj1_le_two_mul P0 hν10
+  obtain ⟨c1x, hc1x, hx0⟩ := xj1Of_le_two_mul virasoroOuterTipDatum P0 hν10
+  have hx : ∀ c : ℝ, c1x ≤ c → ∀ a : ℝ, P0.ν0 * c / 4 ≤ a → a ≤ 2 * (Nsplit P0 c : ℝ) →
+      0 < xj1 P0 c a ∧ xj1 P0 c a ≤ 2 * deriv (chiTilde P0 c) a := by
+    intro c hc a ha ha2
+    have hc0 : 0 < c := lt_of_lt_of_le one_pos (hc1x.trans hc)
+    have e : chiTildeOf virasoroOuterTipDatum P0 c = chiTilde P0 c :=
+      funext fun b => UpperE6.chiTildeOf_virasoro_pos P0 hc0 b
+    have h := hx0 c hc a ha ha2
+    rw [e] at h
+    exact h
   set Css : ℝ := wrL Cs Cm C0c + wrL Cs Cm C0c ^ 2 with hCss
   set Cj : ℝ := max (Cm + Cm ^ 2) (Css + Css ^ 2) with hCj
   set BD : ℝ := Cm + Css + Real.log 2 with hBD
