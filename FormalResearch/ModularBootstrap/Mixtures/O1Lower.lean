@@ -21,8 +21,8 @@ half of `pmix:o1` for every positive mixture with *no* rebasing and no use of `(
   `T ≥ T_*(c) - D_-`; `pmix_o1_component_comparison`: the comparison `T_weak,mix ≥ min_i T_{w,i}(n - 12 r_i)`
   (and for the strict thresholds), `n ≥ 12 S_max`.
 
-All results are proved unconditionally; the liminf bound with the constant `c_0^*` (`pmix:liminf`) is not covered
-(it needs `ctu:c0`, `int:strict-weak`).
+All results are proved unconditionally; the liminf bound with the constant `c_0^*` (`pmix:liminf`) is in
+`Mixtures/PmixMain` (`pmix_main_1_liminf`), not here.
 -/
 
 @[expose] public section

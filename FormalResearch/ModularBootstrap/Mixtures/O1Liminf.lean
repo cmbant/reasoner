@@ -21,7 +21,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.Duality
 * `pmix_liminf_of_component_c0`: `pmix:liminf` from single-component weak asymptotic lower bounds
   `(M.Q i).T_weak n ≥ T_*(n) + c₀*(i) - o(1)` (discharged from `ctu:c0` + `int:strict-weak`).
 
-Each result is proved; `pmix_liminf_of_component_c0` is conditional on the component lower bounds `hcomp` (the identification `c0 i = c₀*(w, Q_i)`, via `ctu:c0` and `int:strict-weak`, is not formalised).
+Each result is proved; `pmix_liminf_of_component_c0` is conditional on the component lower bounds `hcomp` (the identification `c0 i = c₀*(w, Q_i)`, via `ctu:c0` and `int:strict-weak`, is an input here). The unconditional liminf with `c_0^*` is `Mixtures/PmixMain.pmix_main_1_liminf`, through `GeneralWeight.pmix_liminf_unconditional`.
 -/
 
 @[expose] public section

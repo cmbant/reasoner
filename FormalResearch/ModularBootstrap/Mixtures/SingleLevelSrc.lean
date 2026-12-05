@@ -13,9 +13,9 @@ Packaging of the source one-level results for `CommonSource`, with `b`-free stat
 * part (b), `sr_single_level_src_b`: the raw first-cluster mass of exponentially near-optimal crossing measures
   obeys `sr:ed1-exact` (from `src_one_level_near_opt_mass`).
 
-The asymptotic `sr:ed1-asym` (with `b = c_0^*` or `b = T_mix - T_*`) is not stated here: its `b`-dependence is
-the Cardy asymptote in `src_one_level_near_opt_mass`, which is already proved for `CommonSource` with
-`b = T_V - T_*`; see the report for the mixture form.
+The asymptotic `sr:ed1-asym` with `b = c_0^*` at `(H_w)` is not stated here: it is `FiveTerm/SingleLevelC0Star`
+(`one_level_near_opt_mass_c0`). Its `b`-dependence for `CommonSource` is the Cardy asymptote in
+`src_one_level_near_opt_mass`, proved with `b = T_V - T_*`; the mixture form `b = T_mix - T_*` is not stated here.
 -/
 
 @[expose] public section

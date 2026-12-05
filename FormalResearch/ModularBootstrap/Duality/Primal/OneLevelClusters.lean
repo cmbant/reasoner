@@ -17,8 +17,8 @@ Hermite–Biehler datum `H = HermiteBiehlerData.airy` (`F_n = ∅`, `B_n = T_V(n
   to `airyMeasure`.
 
 Paper scope note: in `dual_spectrum_limit.tex` `dsl:one-level-clusters`(b), the offset `b_n` in
-`dsl:d1-asym` is written as `c_0^*(w, Q)` at `(H_w)` (using `ctu:main`, package `FIVE-W`, not yet
-formalized). Here we prove the unconditional `dsl:d1-asym` statement with
+`dsl:d1-asym` is written as `c_0^*(w, Q)` at `(H_w)` (using `ctu:main`). That form is proved in
+`FiveTerm/SingleLevelC0Star` (`one_level_d1_asym_c0`). Here we prove the unconditional `dsl:d1-asym` statement with
 `b_n = T_V(c_n) - T_*(c_n)` together with `|b_n| ≤ B₀` (`O(1)`).
 -/
 

@@ -24,8 +24,8 @@ public import FormalResearch.ModularBootstrap.Mixtures.O1Lower
   `Q_0 = Q`, `d_λ = 1`).
 
 Not covered: the lower half for a general signed common source (needs Theorem `W1'(1)` on `SourceUniformAxioms`, not re-run),
-and the `liminf` bound (`pmix:liminf`) with `c_0^*` (needs `ctu:c0` and `int:strict-weak`).  All results are proved
-unconditionally.
+and the `liminf` bound (`pmix:liminf`) with `c_0^*`, which is in `Mixtures/PmixMain` (`pmix_main_1_liminf`, unconditional).
+All results listed here are proved unconditionally.
 -/
 
 @[expose] public section

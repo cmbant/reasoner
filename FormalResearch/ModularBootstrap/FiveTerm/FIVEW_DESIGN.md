@@ -81,7 +81,8 @@ to copy.
 
 ### U9: E7 (`UpperE7*`, 167 files, 32.1k lines; Lemma C13 shifted Langer and `ctu:tip-kernel`)
 
-The top statement is `UpperE7Complete.e7 : E7 := e7_of_cont tauChartCont_reg`. The `E7` statement
+The top statement is `UpperE7Complete.e7 : E7 := e7_of_virasoro (e7Of virasoroUpperDatum)` (`e7Of D` is the datum form, with
+`tauChartCont_regOf` in place of the retired Virasoro `tauChartCont_reg`, which is not restored). The `E7` statement
 (`UpperEstimates.lean` ~378) reads only `uProf`, `Wtip`, `Fexact`, `sigmaHat`, `xsplit`, and each has an `…Of`.
 The contracts E7 consumes (`e0`, `e1`, `e8_final`) all have proved `…Of` forms. E2, E4 and E6 enter only through
 lemmas that already have `Of` versions.
@@ -212,7 +213,7 @@ lemmas that already have `Of` versions.
     (`NodeLoc`). No heartbeat raise. **No datum field was missing.**
     Exported: `tauChartKernel_regOf D : TauChartKernelOf D` (`NodeLoc`), `tauChartCont_regOf D : TauChartContOf D` (`ContProof`),
     `tauCoreChart_of_kernel_contOf D` (`Assembly`), and in `UpperE7Complete`: `e7Of D : E7Of D` (unconditional for every `D : UpperDatum`); the Virasoro `e7` is now
-    `e7_of_virasoro (e7Of virasoroUpperDatum)` and `a4` follows through `UpperA4MidFinal.a4_of_e7 e7`. `UpperE7GW.gw_e7 prob : E7Of (gwUpperDatum prob)`, with the
+    `e7_of_virasoro (e7Of virasoroUpperDatum)` and the Virasoro `a4` is `UpperFinalA4.a4`. `UpperE7GW.gw_e7 prob : E7Of (gwUpperDatum prob)`, with the
     concrete checks `probW2Q1_e7`, `probFracMu_e7` (no `T` is needed).
     The Virasoro chain (`e7_of_cont`, `e7_of_kernel_cont`, `tauChartKernel_reg`, `tauChartCont_reg`, `tauCoreChart_of_kernel_cont`, ...) is retired (U9-B5, below).
 - **B5, retire the Virasoro E7 duplicates (done: U9-B5, then the E7 part of U10-B5).** U9-B5 (first sweep): the compiled
@@ -298,8 +299,8 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     **`MidCoreOf D` is proved** (B3a below, `UpperA4MidCoreOf.midCoreOf`).
     `MidNearW` (done): `near_weightOf D` (`D : UpperDatum`, the Virasoro proof with the datum inputs
     `chiTildeOf_scaleHyp`, `weightHyp_wSharpOf`, `epsUOf_eq`, `high_closeOf`, `tilde_log_derivOf`, `width_weight_midOf`,
-    `xj1Of_le_two_mul`); the Virasoro `near_weight` was deleted in U10-B5. The input `xj1Of_le_two_mul` was already on master (`UpperE8C5Width`); the Virasoro `xj1_le_two_mul` there is
-    still a duplicate proof of it (outside the A4 set, so untouched by U10-B5). `E8cellMidNearOf` is `near_weightOf`.
+    `xj1Of_le_two_mul`); the Virasoro `near_weight` was deleted in U10-B5. The input `xj1Of_le_two_mul` was already on master (`UpperE8C5Width`); the Virasoro duplicate `xj1_le_two_mul`
+    was deleted in the cleanup pass, and its two users apply `xj1Of_le_two_mul` at `virasoroOuterTipDatum`. `E8cellMidNearOf` is `near_weightOf`.
     The B3a consumers already have their datum forms: `E4BodyOf`, `ETauBodyOf`, `e8cellMidOf`, `mid_pt_allOf`, `mid_pt_ovOf`,
     `mid_nodeOf`, `wtip_re_nonneg_cellOf`, `etaSharpOf_sq_le_etaOf`, `mid_pt_coreOf`, `near_weightOf`.
     **Bridge rule, as applied in B2.** The sequence cores take the window and width as parameters, with their tail

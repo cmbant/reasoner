@@ -15,7 +15,7 @@ public import FormalResearch.ModularBootstrap.Integrality.ReserveMeasure
 
 **Scope.**  Fixed-weight problems `(H_w)` (`prob : FixedWeightProblem`, integer weight `w ≥ 1`),
 the gap bound only.  Not covered: positive mixtures and dominated sources (the reserve
-`int:reserve` is formalised only at `(H_w)`), the five-term agreement for fixed `(w, Q)` (FIVE-W),
+`int:reserve` is formalised only at `(H_w)`), the five-term agreement for fixed `(w, Q)` (FIVE-W, `FiveTerm/IntMainFiveTerm`),
 the Airy-rigidity and cluster-mass / exponential-concentration clauses (PA2:
 `dsl:one-level-clusters`, `dsl:hb-mass`, `dsl:near-opt-mass`).  The constant `C` and the threshold
 `c̃₂` are existential, as in the paper.
