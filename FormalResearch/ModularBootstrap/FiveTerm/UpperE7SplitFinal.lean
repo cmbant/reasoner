@@ -29,14 +29,6 @@ open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.Modular
   FormalResearch.ModularBootstrap.FiveTerm.UpperE6 FormalResearch.Special
   FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- The chart site `σ̂_k = σ̂(χ̃_k)`. -/
-noncomputable def sHat (P : UpperParams) (c : ℝ) (k : ℕ) : ℝ :=
-  sigmaHat P.toCutoffParams c (chiTilde P.toCutoffParams c (k : ℝ))
-
-/-- The chart width `ε̂_k = σ̂'(χ̃_k) ε'_k`. -/
-noncomputable def epsHat (P : UpperParams) (c : ℝ) (k : ℕ) : ℝ :=
-  deriv (sigmaHat P.toCutoffParams c) (chiTilde P.toCutoffParams c (k : ℝ)) * epsPrime P c k
-
 /-! ### Over a datum (`FIVE-W` U9) -/
 
 /-- The chart site `σ̂_k = σ̂^{(D)}(χ̃_k^{(D)})`. -/

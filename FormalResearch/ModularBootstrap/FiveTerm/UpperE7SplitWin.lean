@@ -33,10 +33,6 @@ noncomputable def wTailG (uS eS : ℕ → ℝ) (K : ℕ) (u : ℝ) : ℝ := (air
 /-- The window pair factor at the real point `u`, abstract form. -/
 noncomputable def wPairG (uS eS : ℕ → ℝ) (k : ℕ) (u : ℝ) : ℝ := ((u - uS k) ^ 2 + eS k ^ 2) / (u - airyZero k) ^ 2
 
-/-- The tail of the window product: `Re ∏_{k > K+1} ((u-u_k)^2+ε_k^2)/(u-a_k)^2`. -/
-noncomputable def wTail (P : UpperParams) (c : ℝ) (K : ℕ) (u : ℝ) : ℝ :=
-  (airyProdTail (1 + K) (uSite P.toCutoffParams c) (epsU P c) (u : ℂ)).re
-
 /-- The tail of the window product over `D : UpperDatum`. -/
 noncomputable def wTailOf (D : UpperDatum) (P : UpperParams) (c : ℝ) (K : ℕ) (u : ℝ) : ℝ :=
   (airyProdTail (1 + K) (uSiteOf D.toOuterTipDatum P.toCutoffParams c) (epsUOf D P c) (u : ℂ)).re

@@ -86,19 +86,6 @@ theorem psiDeltaOf_near_zero (D : OuterTipDatum) (h : UpperE0.E0Of D) :
         obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
         exact ⟨Ψc, hdiff, hreal, hbd⟩) hδ0 hδ1⟩
 
-/-- **`Ψ_δ` near `0`**: continuity on `(-τ_0, ∞)` and a derivative of size `≤ M` on `|τ| < τ_0/2`, uniformly in `δ`
-(Virasoro instance of `psi_near_zero_of_ext`). -/
-theorem psiDelta_near_zero : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 →
-    ContinuousOn (psiDelta δ) (Ioi (-τ0)) ∧
-      ∀ τ : ℝ, |τ| < τ0 / 2 → ∃ d : ℝ, HasDerivAt (psiDelta δ) d τ ∧ |d| ≤ M := by
-  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.e0
-  exact ⟨τ0, 2 * C / τ0, hτ0, by positivity, fun δ hδ0 hδ1 =>
-    psi_near_zero_of_ext hτ0
-      (fun δ τ hτ => (FormalResearch.ModularBootstrap.FiveTerm.UpperE0.psiDelta_hasDerivAt δ hτ).1.continuousAt)
-      (fun δ hδ0 hδ1 => by
-        obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
-        exact ⟨Ψc, hdiff, hreal, hbd⟩) hδ0 hδ1⟩
-
 /-- Near the tip: `|τ| < τ_0/2` and `τ' ≥ 1/2` on `|x - ξ_*| ≤ ρ`, `ρ > 0`, `ρ < ξ_*`. -/
 lemma langerTau_near_tip {τ0 : ℝ} (hτ0 : 0 < τ0) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ x : ℝ, |x - xiStar| ≤ ρ →
     |langerTau x| < τ0 / 2 ∧ 1 / 2 ≤ deriv langerTau x := by
@@ -208,10 +195,6 @@ theorem tauHat_deriv_quarter (P : CutoffParams) : ∃ r1 : ℝ, 0 < r1 ∧ r1 < 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.tauHat_deriv_quarter' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms tauHat_deriv_quarter
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDelta_near_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms psiDelta_near_zero
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDeltaOf_near_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

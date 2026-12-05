@@ -106,7 +106,6 @@ theorem psi_d3_of_ext {ψ : ℝ → ℝ → ℝ} {τ0 C : ℝ} (hτ0 : 0 < τ0) 
   · rw [e3.deriv]
     exact ((Complex.abs_re_le_norm _).trans hb3).trans (by linarith)
 
-
 /-- **`Ψ_δ^{(D)}` has three bounded derivatives on `|τ| < τ_0/8`** over `D : OuterTipDatum` (instance of `psi_d3_of_ext`). -/
 theorem psiDeltaOf_d3 (D : OuterTipDatum) : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, |τ| < τ0 / 8 →
     HasDerivAt (UpperE0.psiDeltaOf D δ) (deriv (UpperE0.psiDeltaOf D δ) τ) τ ∧
@@ -120,23 +119,8 @@ theorem psiDeltaOf_d3 (D : OuterTipDatum) : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M �
     exact ⟨Ψc, hdiff, hreal, hbd⟩)
   exact ⟨τ0, M, hτ0, hM, hjet⟩
 
-theorem psiDelta_d3 : ∃ τ0 M : ℝ, 0 < τ0 ∧ 0 < M ∧ ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ τ : ℝ, |τ| < τ0 / 8 →
-    HasDerivAt (psiDelta δ) (deriv (psiDelta δ) τ) τ ∧ HasDerivAt (deriv (psiDelta δ)) (deriv (deriv (psiDelta δ)) τ) τ ∧
-      HasDerivAt (deriv (deriv (psiDelta δ))) (deriv (deriv (deriv (psiDelta δ))) τ) τ ∧
-      |deriv (psiDelta δ) τ| ≤ M ∧ |deriv (deriv (psiDelta δ)) τ| ≤ M ∧
-      |deriv (deriv (deriv (psiDelta δ))) τ| ≤ M := by
-  obtain ⟨-, τ0, C, hτ0, hC, h⟩ := FormalResearch.ModularBootstrap.FiveTerm.UpperE0.e0
-  obtain ⟨M, hM, hjet⟩ := psi_d3_of_ext (ψ := psiDelta) hτ0 hC (fun δ hδ0 hδ1 => by
-    obtain ⟨⟨Ψc, hdiff, hreal, hbd, -⟩, -⟩ := h δ hδ0 hδ1
-    exact ⟨Ψc, hdiff, hreal, hbd⟩)
-  exact ⟨τ0, M, hτ0, hM, hjet⟩
-
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDeltaOf_d3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms psiDeltaOf_d3
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.psiDelta_d3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms psiDelta_d3
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

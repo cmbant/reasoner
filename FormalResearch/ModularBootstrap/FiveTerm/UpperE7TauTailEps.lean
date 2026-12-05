@@ -71,12 +71,6 @@ lemma exp_neg_le_poly {b v0 s : ℝ} (_hb : 0 < b) (hv0 : 0 < v0) (hs : 1 ≤ s)
   refine div_le_div_of_nonneg_left hf.le (by positivity) ?_
   nlinarith [pow_pos hv0 m, h2]
 
-lemma eta_pos_of {P : UpperParams} {c : ℝ} {k : ℕ} (h : 0 < coshm1 P c k) : 0 < eta P c k := by
-  unfold eta etaOfCoshm1
-  rw [max_eq_left h.le]
-  have := Real.arcosh_pos (x := 1 + coshm1 P c k) (by linarith)
-  positivity
-
 /-! ### Over a datum (`FIVE-W` U9) -/
 
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1

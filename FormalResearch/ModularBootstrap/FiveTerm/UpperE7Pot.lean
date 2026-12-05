@@ -136,14 +136,6 @@ theorem thetaPotOf_unified (D : OuterStripDatum) (P : CutoffParams) {c : ℝ} (h
     setIntegral_congr_fun measurableSet_Ioi (fun y _ => by rw [realLogT_eq])
   rw [this]; ring
 
-/-- **The potential `Θ` on the whole window `x > 0`** (tip lobe included):
-`Θ(x) = -c L(x) - 2π k_tip c (max(-τ,0))^{3/2} + Re ΔΦ_δ(x)` (Virasoro instance of `thetaPotOf_unified`). -/
-theorem thetaPot_unified (P : CutoffParams) {c : ℝ} (hc : 0 < c) (hδ0 : 0 < delta P c) (hδ1 : delta P c < 1 / 4)
-    {x : ℝ} (hx : 0 < x) :
-    thetaPot P c x = -(c * Lfun x) - c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ)) +
-      (DeltaPhi (delta P c) (x : ℂ)).re :=
-  thetaPotOf_unified virasoroOuterStripDatum P hc hδ0 hδ1 hx
-
 /-- `‖ℰ_δ^{(D)}(x)‖ e^{Re ΔΦ_δ(x)} = ‖F_δ^{(D)}(ζ_D(x))‖` for every `x > 0` (lobe and slit), over `D : UpperDatum`
 (`ctu:strip`; the datum fields `hEeExt_modulus` and `hEeExt_modulus_lobe`). -/
 lemma EeExt_modulus_allOf (D : UpperDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {x : ℝ} (hx : 0 < x) :
@@ -153,45 +145,6 @@ lemma EeExt_modulus_allOf (D : UpperDatum) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ
   · rw [zetaD_ge h]; exact D.hEeExt_modulus hδ0 hδ1 h
   · have habs : |x| < xiStar := by rw [abs_of_pos hx]; exact h
     rw [zetaD_real_lt habs]; exact D.hEeExt_modulus_lobe hδ0 hδ1 habs
-
-/-- `‖ℰ_δ(x)‖ e^{Re ΔΦ_δ(x)} = ‖F_δ(ζ_D(x))‖` for every `x > 0` (lobe and slit). -/
-lemma EeExt_modulus_all {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) {x : ℝ} (hx : 0 < x) :
-    ‖EeExt δ (x : ℂ)‖ * Real.exp (DeltaPhi δ (x : ℂ)).re = ‖fDelta Gout δ (zetaD (x : ℂ))‖ :=
-  EeExt_modulus_allOf virasoroUpperDatum hδ0 hδ1 hx
-
-/-- **E7.4: the profile in potential form on the whole window `x > 0`.**  With `t = firstFac`, `r ≥ 0` the real pair product,
-`u(x) e^{cL(x)} = ‖F_δ(ζ_D(x))‖ · (t r) · exp(-Θ(x) - c · 2π k_tip (max(-τ,0))^{3/2})`. -/
-theorem uProf_potential_all (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrime P c k)
-    (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) (hδ0 : 0 < delta P.toCutoffParams c)
-    (hδ1 : delta P.toCutoffParams c < 1 / 4) {x : ℝ} (hx : 0 < x) :
-    ∃ r : ℝ, 0 ≤ r ∧ BD P c d (x : ℂ) = ((firstFac P.toCutoffParams c d x * r : ℝ) : ℂ) ∧
-      uProf P c d x * Real.exp (c * Lfun x) =
-        ‖fDelta Gout (delta P.toCutoffParams c) (zetaD (x : ℂ))‖ * (firstFac P.toCutoffParams c d x * r) *
-          Real.exp (-thetaPot P.toCutoffParams c x -
-            c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ))) := by
-  obtain ⟨r, hr0, hBD, hu⟩ := uProf_eq_all P hc d h0 h8 x
-  refine ⟨r, hr0, hBD, ?_⟩
-  obtain ⟨hpos, him⟩ := EeExt_real_pos hδ0 hδ1 x
-  have hmod := EeExt_modulus_all hδ0 hδ1 hx
-  have hnorm : ‖EeExt (delta P.toCutoffParams c) (x : ℂ)‖ = (EeExt (delta P.toCutoffParams c) (x : ℂ)).re := by
-    have : EeExt (delta P.toCutoffParams c) (x : ℂ) = (((EeExt (delta P.toCutoffParams c) (x : ℂ)).re : ℝ) : ℂ) :=
-      Complex.ext (by simp) (by simp [him])
-    conv_lhs => rw [this]
-    rw [Complex.norm_real, Real.norm_of_nonneg hpos.le]
-  rw [thetaPot_unified P.toCutoffParams hc hδ0 hδ1 hx, hu]
-  rw [hnorm] at hmod
-  have hexp : Real.exp (-(-(c * Lfun x) - c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ)) +
-      (DeltaPhi (delta P.toCutoffParams c) (x : ℂ)).re) - c * (2 * π * kTip * (max (-(langerTau x)) 0) ^ (3 / 2 : ℝ))) =
-      Real.exp (c * Lfun x) * Real.exp (-(DeltaPhi (delta P.toCutoffParams c) (x : ℂ)).re) := by
-    rw [← Real.exp_add]; congr 1; ring
-  rw [hexp, ← hmod]
-  have : Real.exp ((DeltaPhi (delta P.toCutoffParams c) (x : ℂ)).re) *
-      Real.exp (-(DeltaPhi (delta P.toCutoffParams c) (x : ℂ)).re) = 1 := by
-    rw [← Real.exp_add]; simp
-  calc (EeExt (delta P.toCutoffParams c) (x : ℂ)).re * (firstFac P.toCutoffParams c d x * r) * Real.exp (c * Lfun x)
-      = (EeExt (delta P.toCutoffParams c) (x : ℂ)).re * (firstFac P.toCutoffParams c d x * r) *
-          Real.exp (c * Lfun x) * 1 := by ring
-    _ = _ := by rw [← this]; ring
 
 /-- **E7.4 over `D : UpperDatum`: the profile in potential form on the whole window `x > 0`** (`FIVE-W` U9).  With `t = firstFacOf`,
 `r ≥ 0` the real pair product, `u^{(D)}(x) e^{cL(x)} = ‖F_δ^{(D)}(ζ_D(x))‖ · (t r) · exp(-Θ^{(D)}(x) - c · 2π k_tip (max(-τ,0))^{3/2})`. -/
@@ -237,13 +190,5 @@ theorem uProfOf_potential_all (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc :
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.thetaPotOf_unified' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms thetaPotOf_unified
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.uProf_potential_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms uProf_potential_all
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.thetaPot_unified' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms thetaPot_unified
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7

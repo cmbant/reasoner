@@ -25,30 +25,6 @@ open FormalResearch.ModularBootstrap.Upper.Positivity FormalResearch.ModularBoot
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE6
 open FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-/-- The real first factor `t(x) = tanh(π(x-χ'_1)/2) tanh(π(x+χ'_1)/2)`. -/
-noncomputable def firstFac (P0 : CutoffParams) (c d x : ℝ) : ℝ :=
-  Real.tanh (π * (x - chi1 P0 c d) / 2) * Real.tanh (π * (x + chi1 P0 c d) / 2)
-
-/-- **The profile on the whole real axis**: `B_D(x) = t(x) r`, `r ≥ 0` (the real pair product), and `u = Re ℰ_δ · t · r`. -/
-theorem uProf_eq_all (P : UpperParams) {c : ℝ} (hc : 0 < c) (d : ℝ) (h0 : ∀ k, 2 ≤ k → 0 ≤ epsPrime P c k)
-    (h8 : ∀ k, 2 ≤ k → epsPrime P c k ≤ 1 / 8) (x : ℝ) :
-    ∃ r : ℝ, 0 ≤ r ∧ BD P c d (x : ℂ) = ((firstFac P.toCutoffParams c d x * r : ℝ) : ℂ) ∧
-      uProf P c d x = (EeExt (delta P.toCutoffParams c) (x : ℂ)).re * (firstFac P.toCutoffParams c d x * r) := by
-  have hb : ∀ k, |epsPrime P c (k + 2)| ≤ 1 / 8 := fun k => by
-    rw [abs_of_nonneg (h0 _ (by omega))]; exact h8 _ (by omega)
-  obtain ⟨r, hr0, hr, -⟩ := pairProd_real
-    (fun j => chiTilde P.toCutoffParams c ((j + 2 : ℕ) : ℝ)) (fun j => epsPrime P c (j + 2))
-    (fun _ => chiTilde_nn ..) hb
-    (by simpa only [neg_mul] using summable_exp_neg_pi_chiTilde P.toCutoffParams hc) x
-  have hT : blaschkeT (chi1 P.toCutoffParams c d : ℂ) (x : ℂ) = ((firstFac P.toCutoffParams c d x : ℝ) : ℂ) :=
-    blaschkeT_ofReal_eq _ _
-  have hBD : BD P c d (x : ℂ) = ((firstFac P.toCutoffParams c d x * r : ℝ) : ℂ) := by
-    unfold BD; rw [hT, hr]; push_cast; ring
-  refine ⟨r, hr0, hBD, ?_⟩
-  unfold uProf h0Vir
-  rw [hBD, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
-  ring
-
 /-- The real first factor `t(x) = tanh(π(x-χ'_1)/2) tanh(π(x+χ'_1)/2)` over `D : OuterTipDatum` (`χ'_1 = chi1Of D`). -/
 noncomputable def firstFacOf (D : OuterTipDatum) (P0 : CutoffParams) (c d x : ℝ) : ℝ :=
   Real.tanh (π * (x - chi1Of D P0 c d) / 2) * Real.tanh (π * (x + chi1Of D P0 c d) / 2)
@@ -80,9 +56,5 @@ theorem uProfOf_eq_all (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < c)
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.uProfOf_eq_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms uProfOf_eq_all
-
-/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperE7.uProf_eq_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms uProf_eq_all
 
 end FormalResearch.ModularBootstrap.FiveTerm.UpperE7
