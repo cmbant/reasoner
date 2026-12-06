@@ -104,6 +104,18 @@ lemma signWitness_radius_nonneg {d : ℕ} {ε R : ℝ} {f : Euc d → ℝ} (hε 
   obtain ⟨x, hx⟩ := hw.nonzero
   exact hx (by simp [hf0])
 
+/-- `0 ≤ A_sign^+(d)` for every `d : ℕ`. -/
+theorem aSignPos_nonneg (d : ℕ) : 0 ≤ aSignPos d := by
+  refine Real.sInf_nonneg ?_
+  rintro R ⟨f, hw, hf0⟩
+  exact signWitness_radius_nonneg (Or.inl rfl) hw (by simpa using hf0)
+
+/-- `0 ≤ A_sign^-(d)` for every `d : ℕ`. -/
+theorem aSignNeg_nonneg (d : ℕ) : 0 ≤ aSignNeg d := by
+  refine Real.sInf_nonneg ?_
+  rintro R ⟨f, hw, hf0⟩
+  exact signWitness_radius_nonneg (Or.inr rfl) hw (by rw [hf0]; simp)
+
 /-! ### Elementary estimates -/
 
 /-- `(d/2)^{-a} = 2^a d^{-a}`. -/
@@ -270,11 +282,14 @@ under the single explicit hypothesis `CtUpperCEInputs` (`fct:main-ce`), proved a
 
 (i) For `ε = ±1` and real `c ≥ c₀`: `Δ₅^ε(c) - C c⁻¹ ≤ T_c^ε ≤ Δ₅^ε(c) + C c^{-3/4}`, the same for `T_c^CE` with `ε = -1`,
 `0 ≤ T_c^CE - T_c^- ≤ C c^{-3/4}`, and `T_c^{+1} - T_c^{-1} = -1/π + π A c^{-2/3} + O(c^{-3/4})`.
-(ii) For integer `d ≥ 2c₀`, `c = d/2`: `½ A_sign^ε(d)² = Δ₅^ε(c) + O(d^{-3/4})`, `½ r_CE(d)² = Δ₅^-(c) + O(d^{-3/4})`,
-`0 ≤ r_CE(d)² - A_sign^-(d)² = O(d^{-3/4})`, `0 ≤ r_CE(d) - A_sign^-(d) = O(d^{-5/4})`; the Schwartz radius is
-`r_CE(d)` (`ce_schwartz_radius_eq_L1_radius`). -/
+(ii) For integer `d ≥ 2c₀`, `c = d/2`: the same asymmetric two-sided bounds
+`Δ₅^ε(c) - C d⁻¹ ≤ ½ A_sign^ε(d)² ≤ Δ₅^ε(c) + C d^{-3/4}` and
+`Δ₅^-(c) - C d⁻¹ ≤ ½ r_CE(d)² ≤ Δ₅^-(c) + C d^{-3/4}` (note `d⁻¹ < c⁻¹` and `d^{-3/4} < c^{-3/4}`),
+`0 ≤ r_CE(d)² - A_sign^-(d)² = O(d^{-3/4})`, `0 ≤ r_CE(d) - A_sign^-(d) = O(d^{-5/4})`.
+The Schwartz and `L¹` Cohn--Elkies radii coincide for every `d ≥ 1` (`ce_schwartz_radius_eq_L1_radius`). -/
 theorem ct_upper_of_inputs (E : CtUpperCEInputs) :
-    ∃ c₀ C : ℝ, 1 ≤ c₀ ∧ 0 < C ∧
+    (∀ d : ℕ, 1 ≤ d → optimalSchwartzCERadius d = optimalL1CERadius d) ∧
+    (∃ c₀ C : ℝ, 1 ≤ c₀ ∧ 0 < C ∧
     (∀ c : ℝ, c₀ ≤ c →
       (∀ ε : ℝ, (ε = 1 ∨ ε = -1) →
         ctDelta5 ε c - C * c⁻¹ ≤ hankelT ε c ∧
@@ -285,14 +300,17 @@ theorem ct_upper_of_inputs (E : CtUpperCEInputs) :
       |hankelT 1 c - hankelT (-1) c - (-(1 / π) + π * airyOrderCoeff * c ^ (-(2 / 3 : ℝ)))|
         ≤ C * c ^ (-(3 / 4 : ℝ))) ∧
     (∀ d : ℕ, 2 * c₀ ≤ (d : ℝ) →
-      |aSignPos d ^ 2 / 2 - ctDelta5 1 ((d : ℝ) / 2)| ≤ C * (d : ℝ) ^ (-(3 / 4 : ℝ)) ∧
-      |aSignNeg d ^ 2 / 2 - ctDelta5 (-1) ((d : ℝ) / 2)| ≤ C * (d : ℝ) ^ (-(3 / 4 : ℝ)) ∧
-      |optimalL1CERadius d ^ 2 / 2 - ctDelta5 (-1) ((d : ℝ) / 2)| ≤ C * (d : ℝ) ^ (-(3 / 4 : ℝ)) ∧
+      (ctDelta5 1 ((d : ℝ) / 2) - C * (d : ℝ)⁻¹ ≤ aSignPos d ^ 2 / 2 ∧
+        aSignPos d ^ 2 / 2 ≤ ctDelta5 1 ((d : ℝ) / 2) + C * (d : ℝ) ^ (-(3 / 4 : ℝ))) ∧
+      (ctDelta5 (-1) ((d : ℝ) / 2) - C * (d : ℝ)⁻¹ ≤ aSignNeg d ^ 2 / 2 ∧
+        aSignNeg d ^ 2 / 2 ≤ ctDelta5 (-1) ((d : ℝ) / 2) + C * (d : ℝ) ^ (-(3 / 4 : ℝ))) ∧
+      (ctDelta5 (-1) ((d : ℝ) / 2) - C * (d : ℝ)⁻¹ ≤ optimalL1CERadius d ^ 2 / 2 ∧
+        optimalL1CERadius d ^ 2 / 2 ≤ ctDelta5 (-1) ((d : ℝ) / 2) + C * (d : ℝ) ^ (-(3 / 4 : ℝ))) ∧
       (0 ≤ optimalL1CERadius d ^ 2 - aSignNeg d ^ 2 ∧
         optimalL1CERadius d ^ 2 - aSignNeg d ^ 2 ≤ C * (d : ℝ) ^ (-(3 / 4 : ℝ))) ∧
       (0 ≤ optimalL1CERadius d - aSignNeg d ∧
-        optimalL1CERadius d - aSignNeg d ≤ C * (d : ℝ) ^ (-(5 / 4 : ℝ))) ∧
-      optimalSchwartzCERadius d = optimalL1CERadius d) := by
+        optimalL1CERadius d - aSignNeg d ≤ C * (d : ℝ) ^ (-(5 / 4 : ℝ))))) := by
+  refine ⟨fun _ hd => ce_schwartz_radius_eq_L1_radius hd, ?_⟩
   obtain ⟨c₀, S, hc₀, hS, hcore⟩ := ct_upper_real E
   refine ⟨c₀, 13 * S + 1, hc₀, by linarith, fun c hc => ?_, fun d hd => ?_⟩
   · obtain ⟨hT, hCl, hCu, hle, hdiff, -⟩ := hcore c hc
@@ -329,12 +347,6 @@ theorem ct_upper_of_inputs (E : CtUpperCEInputs) :
     have hc : c₀ ≤ c := by rw [hcdef]; linarith
     obtain ⟨hT, hCl, hCu, hle, hdiff, hgt⟩ := hcore c hc
     have hc0 : 0 < c := by linarith
-    have hinv34 : c⁻¹ ≤ c ^ (-(3 / 4 : ℝ)) := by
-      rw [← Real.rpow_neg_one]; exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
-    have hp0 : 0 ≤ c ^ (-(3 / 4 : ℝ)) := Real.rpow_nonneg hc0.le _
-    have hinvS : S * c⁻¹ ≤ 4 * S * c ^ (-(3 / 4 : ℝ)) := by
-      calc S * c⁻¹ ≤ S * c ^ (-(3 / 4 : ℝ)) := mul_le_mul_of_nonneg_left hinv34 hS
-        _ ≤ 4 * S * c ^ (-(3 / 4 : ℝ)) := by nlinarith [hS, hp0]
     -- conversion `c^{-a} = 2^a d^{-a}`
     have hc34 : c ^ (-(3 / 4 : ℝ)) ≤ 2 * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
       rw [hcdef, half_rpow_neg hd0]
@@ -356,24 +368,25 @@ theorem ct_upper_of_inputs (E : CtUpperCEInputs) :
     have hrad := ce_radius d hd2
     rw [← hcdef] at hp hn hrad
     rw [hT0] at hn
-    -- abs bounds
-    have habs : ∀ x D : ℝ, D - S * c⁻¹ ≤ x → x ≤ D + S * c ^ (-(3 / 4 : ℝ)) →
-        |x - D| ≤ (13 * S + 1) * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
+    -- asymmetric two-sided bounds keeping `S c⁻¹ = 2 S d⁻¹`
+    have hasym : ∀ x D : ℝ, D - S * c⁻¹ ≤ x → x ≤ D + S * c ^ (-(3 / 4 : ℝ)) →
+        D - (13 * S + 1) * (d : ℝ)⁻¹ ≤ x ∧ x ≤ D + (13 * S + 1) * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
       intro x D h1 h2
-      have : 8 * S * (d : ℝ) ^ (-(3 / 4 : ℝ)) ≤ (13 * S + 1) * (d : ℝ) ^ (-(3 / 4 : ℝ)) :=
-        mul_le_mul_right' hd34 (by linarith)
-      have h3 : S * c ^ (-(3 / 4 : ℝ)) ≤ 2 * S * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
-        calc S * c ^ (-(3 / 4 : ℝ)) ≤ S * (2 * (d : ℝ) ^ (-(3 / 4 : ℝ))) := mul_le_mul_of_nonneg_left hc34 hS
-          _ = 2 * S * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by ring
-      have h4 : 4 * S * c ^ (-(3 / 4 : ℝ)) ≤ 8 * S * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
-        calc 4 * S * c ^ (-(3 / 4 : ℝ)) ≤ 4 * S * (2 * (d : ℝ) ^ (-(3 / 4 : ℝ))) :=
-              mul_le_mul_of_nonneg_left hc34 (by linarith)
-          _ = 8 * S * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by ring
-      rw [abs_le]; constructor <;> linarith
-    have hA : 0 ≤ aSignNeg d := by
-      refine Real.sInf_nonneg ?_
-      rintro R ⟨f, hw, hf0⟩
-      exact signWitness_radius_nonneg (Or.inr rfl) hw (by rw [hf0]; simp)
+      have hinv_eq : c⁻¹ = 2 * (d : ℝ)⁻¹ := by rw [hcdef]; field_simp
+      have hdinv0 : 0 ≤ (d : ℝ)⁻¹ := inv_nonneg.2 hd0.le
+      have hlo : S * c⁻¹ ≤ (13 * S + 1) * (d : ℝ)⁻¹ := by
+        rw [hinv_eq]
+        have : 2 * S * (d : ℝ)⁻¹ ≤ (13 * S + 1) * (d : ℝ)⁻¹ := mul_le_mul_right' hdinv0 (by linarith)
+        linarith
+      have hup : S * c ^ (-(3 / 4 : ℝ)) ≤ (13 * S + 1) * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
+        have h3 : S * c ^ (-(3 / 4 : ℝ)) ≤ 2 * S * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
+          calc S * c ^ (-(3 / 4 : ℝ)) ≤ S * (2 * (d : ℝ) ^ (-(3 / 4 : ℝ))) := mul_le_mul_of_nonneg_left hc34 hS
+            _ = 2 * S * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by ring
+        have h4 : 2 * S * (d : ℝ) ^ (-(3 / 4 : ℝ)) ≤ (13 * S + 1) * (d : ℝ) ^ (-(3 / 4 : ℝ)) :=
+          mul_le_mul_right' hd34 (by linarith)
+        linarith
+      exact ⟨by linarith, by linarith⟩
+    have hA : 0 ≤ aSignNeg d := aSignNeg_nonneg d
     have hR : 0 ≤ optimalL1CERadius d := by
       refine Real.sInf_nonneg ?_
       rintro R ⟨h, hh⟩
@@ -392,10 +405,10 @@ theorem ct_upper_of_inputs (E : CtUpperCEInputs) :
     have hsq0 : 0 ≤ optimalL1CERadius d ^ 2 - aSignNeg d ^ 2 := by rw [hsq]; linarith [hle]
     have hsq1 : optimalL1CERadius d ^ 2 - aSignNeg d ^ 2 ≤ (13 * S + 1) * (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
       rw [hsq]; linarith [hdiff]
-    refine ⟨?_, ?_, ?_, ⟨hsq0, hsq1⟩, ⟨?_, ?_⟩, ce_schwartz_radius_eq_L1_radius (by omega)⟩
-    · rw [hp]; exact habs _ _ h1l h1u
-    · rw [hn]; exact habs _ _ h2l h2u
-    · rw [hrad]; exact habs _ _ hCl hCu
+    refine ⟨?_, ?_, ?_, ⟨hsq0, hsq1⟩, ⟨?_, ?_⟩⟩
+    · rw [hp]; exact hasym _ _ h1l h1u
+    · rw [hn]; exact hasym _ _ h2l h2u
+    · rw [hrad]; exact hasym _ _ hCl hCu
     · by_contra hlt
       push Not at hlt
       have := mul_self_lt_mul_self hR (by linarith : optimalL1CERadius d < aSignNeg d)

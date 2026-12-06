@@ -1,14 +1,16 @@
 module
 
 public import FormalResearch.SignUncertainty.FctCeMainCE
+public import FormalResearch.SignUncertainty.CtIntroRadii
 public import FormalResearch.CohnElkies.CohnElkiesRadius
 
 /-!
 # `gt:7.12a`: the Cohn-Elkies density expansion (Paper I)
 
 Source: `CFT/sign_uncertainty/paper/ce_radius.tex`, `gt:7.12a` (`cor:ce-density`), equations `eq:ce-density-exact`,
-`eq:ce-density-ratios` and the first clause of `eq:ce-radius-differences`, with the inputs of `thm:ct-upper` (`ct_upper`,
-`FctCeMainCE.lean`) and the volume identity `volume_half_ball_eq` (`FiniteGaussianBase.lean`).
+`eq:ce-density-ratios` and `eq:ce-radius-differences`, with the inputs of `thm:ct-upper` (`ct_upper`,
+`FctCeMainCE.lean`), the square-root expansions of `CtIntroRadii.lean`, and the volume identity
+`volume_half_ball_eq` (`FiniteGaussianBase.lean`).
 
 Notation: `c = d/2`, `A = airyOrderCoeff`, `θ₁^ε = CtOuter.ctTheta1 ε`, `θ₃^ε = CtOuter.ctTheta3 ε`, `Δ₅^ε = ctDelta5 ε`.
 For a real radius `r` the ball of radius `|r|/2` in `ℝ^d` has volume `(πT/2)^c / Γ(c+1)` with `T = r²/2`.
@@ -24,15 +26,15 @@ Proved here, unconditionally (from `ct_upper`):
 * `ce_density_ratio_CE_minus` (first clause of `eq:ce-density-ratios`): `V_CE(d)/V_-(d) = 1 + O(c^{-3/4})`.
 * `ce_density_ratio_plus_minus` (second clause): `V_+(d)/V_-(d) = e^{-π}(1 + 2π³A c^{-2/3} + O(c^{-3/4}))`, from
   `θ₁^+ - θ₁^- = -π` and `θ₃^+ - θ₃^- = π³/6` (`ctTheta1_sub`, `ctTheta3_sub`).
+* `ce_radius_diff_plus_minus` (second clause of `eq:ce-radius-differences`):
+  `A_sign^+(d) - A_sign^-(d) = d^{-1/2}(-1 + (3/2)π²A c^{-2/3} + O(c^{-3/4}))` with `c = d/2`.
+* `ce_radius_differences` (`eq:ce-radius-differences`, both clauses): combines `0 ≤ r_CE(d) - A_sign^-(d) = O(d^{-5/4})`
+  (from `ct_upper` (ii)) with `ce_radius_diff_plus_minus`.
 
-Radii: `V_±(d)` use `|A_sign^±(d)|/2`. The paper takes `A_sign^± ≥ 0`; the Lean infima `aSignPos`, `aSignNeg` are not shown
-nonnegative, so the absolute value is used (it changes nothing when the radius is positive).
+Radii: `V_±(d)` use `A_sign^±(d)/2` (`0 ≤ A_sign^±(d)` for every `d` by `aSignPos_nonneg`, `aSignNeg_nonneg`).
 
 Not formalised here:
-* the second clause of `eq:ce-radius-differences`, `A_+ - A_- = d^{-1/2}(-1 + (3/2)π²A c^{-2/3} + O(c^{-3/4}))` (it needs the
-  square-root expansion of `A_±`; not done);
-* `eq:ce-log-density`, the bound on the sphere-packing density `Δ_d ≤ V_CE(d)` (`gt:7.10`, planned, not in Lean);
-* the first clause of `eq:ce-radius-differences`, `0 ≤ r_CE(d) - A_sign^-(d) = O(d^{-5/4})`, is `ct_upper` (ii).
+* `eq:ce-log-density`, the bound on the sphere-packing density `Δ_d ≤ V_CE(d)` (`gt:7.10`, planned, not in Lean).
 
 The constants are not effective (as in `ct_upper`). Axioms: `[propext, Classical.choice, Quot.sound]`.
 -/
@@ -417,6 +419,24 @@ theorem ce_density_wrapper (ε K : ℝ) :
 lemma rpow_neg34_le_half {d : ℝ} (hd : 0 < d) : d ^ (-(3 / 4 : ℝ)) ≤ (d / 2) ^ (-(3 / 4 : ℝ)) :=
   Real.rpow_le_rpow_of_nonpos (by positivity) (by linarith) (by norm_num)
 
+/-- From the asymmetric bound `Δ₅ - C d⁻¹ ≤ x ≤ Δ₅ + C d^{-3/4}` (`d ≥ 1`, `C ≥ 0`), deduce
+`|x - Δ₅| ≤ C (d/2)^{-3/4}`. -/
+lemma abs_sub_le_half_rpow34 {d : ℕ} {C x D : ℝ} (hd1 : (1 : ℝ) ≤ d) (hC : 0 ≤ C)
+    (hlo : D - C * (d : ℝ)⁻¹ ≤ x) (hhi : x ≤ D + C * (d : ℝ) ^ (-(3 / 4 : ℝ))) :
+    |x - D| ≤ C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) := by
+  have hd0 : (0 : ℝ) < d := by linarith
+  have hinv : (d : ℝ)⁻¹ ≤ (d : ℝ) ^ (-(3 / 4 : ℝ)) := by
+    rw [← Real.rpow_neg_one]; exact Real.rpow_le_rpow_of_exponent_le hd1 (by norm_num)
+  have h34 : (d : ℝ) ^ (-(3 / 4 : ℝ)) ≤ ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) := rpow_neg34_le_half hd0
+  rw [abs_le]
+  constructor
+  · have : C * (d : ℝ)⁻¹ ≤ C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) :=
+      mul_le_mul_of_nonneg_left (hinv.trans h34) hC
+    linarith
+  · have : C * (d : ℝ) ^ (-(3 / 4 : ℝ)) ≤ C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) :=
+      mul_le_mul_of_nonneg_left h34 hC
+    linarith
+
 /-- `(c^{-2/3})² = c^{-4/3}`. -/
 lemma rpow_neg_two_third_sq {c : ℝ} (hc : 0 < c) : (c ^ (-(2 / 3) : ℝ)) ^ 2 = c ^ (-(4 / 3) : ℝ) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hc.le]
@@ -430,33 +450,31 @@ theorem ce_density_exact :
     ∃ C : ℝ, ∃ d₀ : ℕ, 0 ≤ C ∧ ∀ d : ℕ, d₀ ≤ d →
       |Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (optimalL1CERadius d / 2))) -
         ceDensityLogModel (-1) ((d : ℝ) / 2)| ≤ C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) := by
-  obtain ⟨c₀, C, hc₀, hC, -, hdim⟩ := ct_upper
+  obtain ⟨-, c₀, C, hc₀, hC, -, hdim⟩ := ct_upper
   obtain ⟨C₂, c₁, hc₁, hC₂, hW⟩ := ce_density_wrapper (-1) C
   refine ⟨C₂, ⌈2 * max c₀ c₁⌉₊, hC₂, fun d hd => ?_⟩
   have hd' : 2 * max c₀ c₁ ≤ (d : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast hd)
   have hcd : c₁ ≤ (d : ℝ) / 2 := by linarith [le_max_right c₀ c₁]
   have h2c₀ : 2 * c₀ ≤ (d : ℝ) := by linarith [le_max_left c₀ c₁]
-  have hdpos : (0 : ℝ) < d := by linarith
   have hdn : 1 ≤ d := by
     have : (1 : ℝ) ≤ d := by linarith
     exact_mod_cast this
   have hr : 0 < optimalL1CERadius d := (optimalCERadius_pos_and_bound_ge hdn).2.1
   have hbd : |optimalL1CERadius d ^ 2 / 2 - ctDelta5 (-1) ((d : ℝ) / 2)| ≤
       C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) :=
-    ((hdim d h2c₀).2.2.1).trans (mul_le_mul_of_nonneg_left (rpow_neg34_le_half hdpos) hC.le)
+    abs_sub_le_half_rpow34 (by linarith) hC.le (hdim d h2c₀).2.2.1.1 (hdim d h2c₀).2.2.1.2
   obtain ⟨hpos, hlog⟩ := hW d hcd (optimalL1CERadius d) hbd
   rw [abs_of_pos hr] at hlog
   exact hlog
 
 /-- **First ratio of `gt:7.12a`** (`eq:ce-density-ratios`): `V_CE(d)/V_-(d) = 1 + O((d/2)^{-3/4})`, with `V_-(d)` the
-volume of the ball of radius `|A_sign^-(d)|/2` (the paper's `A_sign^-(d) ≥ 0`; `|·|` is used since the Lean infimum is
-not shown nonnegative). Unconditional, from `ct_upper` (ii). -/
+volume of the ball of radius `A_sign^-(d)/2` (`0 ≤ A_sign^-(d)` by `aSignNeg_nonneg`). Unconditional, from `ct_upper` (ii). -/
 theorem ce_density_ratio_CE_minus :
     ∃ C : ℝ, ∃ d₀ : ℕ, 0 ≤ C ∧ ∀ d : ℕ, d₀ ≤ d →
       |(volume : Measure (Euc d)).real (Metric.ball 0 (optimalL1CERadius d / 2)) /
-        (volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2)) - 1| ≤
+        (volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2)) - 1| ≤
         C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) := by
-  obtain ⟨c₀, C, hc₀, hC, -, hdim⟩ := ct_upper
+  obtain ⟨-, c₀, C, hc₀, hC, -, hdim⟩ := ct_upper
   obtain ⟨C₂, c₁, hc₁, hC₂, hW⟩ := ce_density_wrapper (-1) C
   obtain ⟨c₃, hc₃⟩ := ce_exists_rpow_neg_le (y := 3 / 4) (δ := 1 / (4 * C₂ + 1)) (by norm_num) (by positivity)
   refine ⟨4 * C₂, ⌈2 * max (max c₀ c₁) c₃⌉₊, by positivity, fun d hd => ?_⟩
@@ -464,20 +482,20 @@ theorem ce_density_ratio_CE_minus :
   have hcd : c₁ ≤ (d : ℝ) / 2 := by linarith [le_max_right c₀ c₁, le_max_left (max c₀ c₁) c₃]
   have hc3 : c₃ ≤ (d : ℝ) / 2 := by linarith [le_max_right (max c₀ c₁) c₃]
   have h2c₀ : 2 * c₀ ≤ (d : ℝ) := by linarith [le_max_left c₀ c₁, le_max_left (max c₀ c₁) c₃]
-  have hdpos : (0 : ℝ) < d := by linarith
   have hdn : 1 ≤ d := by
     have : (1 : ℝ) ≤ d := by linarith
     exact_mod_cast this
   have hr : 0 < optimalL1CERadius d := (optimalCERadius_pos_and_bound_ge hdn).2.1
   have hbdCE : |optimalL1CERadius d ^ 2 / 2 - ctDelta5 (-1) ((d : ℝ) / 2)| ≤
       C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) :=
-    ((hdim d h2c₀).2.2.1).trans (mul_le_mul_of_nonneg_left (rpow_neg34_le_half hdpos) hC.le)
+    abs_sub_le_half_rpow34 (by linarith) hC.le (hdim d h2c₀).2.2.1.1 (hdim d h2c₀).2.2.1.2
   have hbdN : |aSignNeg d ^ 2 / 2 - ctDelta5 (-1) ((d : ℝ) / 2)| ≤
       C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) :=
-    ((hdim d h2c₀).2.1).trans (mul_le_mul_of_nonneg_left (rpow_neg34_le_half hdpos) hC.le)
+    abs_sub_le_half_rpow34 (by linarith) hC.le (hdim d h2c₀).2.1.1 (hdim d h2c₀).2.1.2
   obtain ⟨hposCE, hlogCE⟩ := hW d hcd (optimalL1CERadius d) hbdCE
   rw [abs_of_pos hr] at hlogCE hposCE
   obtain ⟨hposN, hlogN⟩ := hW d hcd (aSignNeg d) hbdN
+  rw [abs_of_nonneg (aSignNeg_nonneg d)] at hlogN hposN
   set c : ℝ := (d : ℝ) / 2 with hc_def
   have hc1 : 1 ≤ c := le_trans hc₁ hcd
   have hW0 : 0 ≤ c ^ (-(3 / 4 : ℝ)) := Real.rpow_nonneg (by linarith) _
@@ -490,19 +508,19 @@ theorem ce_density_ratio_CE_minus :
       linarith
     linarith
   set u : ℝ := Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (optimalL1CERadius d / 2))) -
-    Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2))) with hu
+    Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2))) with hu
   have hu_bd : |u| ≤ 2 * C₂ * c ^ (-(3 / 4 : ℝ)) := by
     have h1 := abs_sub (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (optimalL1CERadius d / 2))) -
-      ceDensityLogModel (-1) c) (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2))) -
+      ceDensityLogModel (-1) c) (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2))) -
       ceDensityLogModel (-1) c)
     have h2 : u = (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (optimalL1CERadius d / 2))) -
-      ceDensityLogModel (-1) c) - (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2))) -
+      ceDensityLogModel (-1) c) - (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2))) -
       ceDensityLogModel (-1) c) := by
       rw [hu]; ring
     rw [h2]
     linarith [hlogCE, hlogN, h1]
   have hratio : (volume : Measure (Euc d)).real (Metric.ball 0 (optimalL1CERadius d / 2)) /
-      (volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2)) = Real.exp u := by
+      (volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2)) = Real.exp u := by
     rw [hu, Real.exp_sub, Real.exp_log hposCE, Real.exp_log hposN]
   rw [hratio]
   have hu1 : |u| ≤ 1 := by linarith [hu_bd, hu_small]
@@ -511,15 +529,16 @@ theorem ce_density_ratio_CE_minus :
   linarith [hexp, hfin]
 
 /-- **Second ratio of `gt:7.12a`** (`eq:ce-density-ratios`): `V_+(d)/V_-(d) = e^{-π}(1 + 2π³A c^{-2/3} + O(c^{-3/4}))`, with
-`c = d/2`, `V_±` the volumes of the balls of radii `|A_sign^±(d)|/2`. Unconditional, from `ct_upper` (i)-(ii) at `ε = ±1`
+`c = d/2`, `V_±` the volumes of the balls of radii `A_sign^±(d)/2` (`0 ≤ A_sign^±(d)` by `aSignPos_nonneg`, `aSignNeg_nonneg`).
+Unconditional, from `ct_upper` (i)-(ii) at `ε = ±1`
 (the difference of the constants `θ₁^+ - θ₁^- = -π`, `θ₃^+ - θ₃^- = π³/6`, `ctTheta1_sub`, `ctTheta3_sub`). -/
 theorem ce_density_ratio_plus_minus :
     ∃ C : ℝ, ∃ d₀ : ℕ, 0 ≤ C ∧ ∀ d : ℕ, d₀ ≤ d →
-      |(volume : Measure (Euc d)).real (Metric.ball 0 (|aSignPos d| / 2)) /
-        (volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2)) -
+      |(volume : Measure (Euc d)).real (Metric.ball 0 (aSignPos d / 2)) /
+        (volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2)) -
         Real.exp (-π) * (1 + 2 * π ^ 3 * airyOrderCoeff * ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ)))| ≤
         C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) := by
-  obtain ⟨c₀, C, hc₀, hC, -, hdim⟩ := ct_upper
+  obtain ⟨-, c₀, C, hc₀, hC, -, hdim⟩ := ct_upper
   obtain ⟨Cp, cp, hcp, hCp, hWp⟩ := ce_density_wrapper 1 C
   obtain ⟨Cm, cm, hcm, hCm, hWm⟩ := ce_density_wrapper (-1) C
   set M : ℝ := 2 * (Cp + Cm) + 2 * π ^ 3 * |airyOrderCoeff| + 1 with hM
@@ -537,13 +556,14 @@ theorem ce_density_ratio_plus_minus :
   have hcm' : cm ≤ (d : ℝ) / 2 := by linarith
   have hc3 : c₃ ≤ (d : ℝ) / 2 := by linarith
   have hc0' : c₀ ≤ (d : ℝ) / 2 := by linarith
-  have hdpos : (0 : ℝ) < d := by linarith
   have hbdP : |aSignPos d ^ 2 / 2 - ctDelta5 1 ((d : ℝ) / 2)| ≤ C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) :=
-    ((hdim d (by linarith)).1).trans (mul_le_mul_of_nonneg_left (rpow_neg34_le_half hdpos) hC.le)
+    abs_sub_le_half_rpow34 (by linarith) hC.le (hdim d (by linarith)).1.1 (hdim d (by linarith)).1.2
   have hbdN : |aSignNeg d ^ 2 / 2 - ctDelta5 (-1) ((d : ℝ) / 2)| ≤ C * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) :=
-    ((hdim d (by linarith)).2.1).trans (mul_le_mul_of_nonneg_left (rpow_neg34_le_half hdpos) hC.le)
+    abs_sub_le_half_rpow34 (by linarith) hC.le (hdim d (by linarith)).2.1.1 (hdim d (by linarith)).2.1.2
   obtain ⟨hposP, hlogP⟩ := hWp d hcp' (aSignPos d) hbdP
+  rw [abs_of_nonneg (aSignPos_nonneg d)] at hlogP hposP
   obtain ⟨hposN, hlogN⟩ := hWm d hcm' (aSignNeg d) hbdN
+  rw [abs_of_nonneg (aSignNeg_nonneg d)] at hlogN hposN
   set c : ℝ := (d : ℝ) / 2 with hc_def
   have hc1 : 1 ≤ c := le_trans hc₀ hc0'
   have hc0 : 0 < c := by linarith
@@ -557,22 +577,22 @@ theorem ce_density_ratio_plus_minus :
       -π + 2 * π ^ 3 * airyOrderCoeff * c ^ (-(2 / 3 : ℝ)) := by
     unfold ceDensityLogModel
     linear_combination ctTheta1_sub + 12 * airyOrderCoeff * c ^ (-(2 / 3 : ℝ)) * ctTheta3_sub
-  set E : ℝ := (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignPos d| / 2))) -
-      ceDensityLogModel 1 c) - (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2))) -
+  set E : ℝ := (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignPos d / 2))) -
+      ceDensityLogModel 1 c) - (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2))) -
       ceDensityLogModel (-1) c) with hE
   have hE_bd : |E| ≤ (Cp + Cm) * c ^ (-(3 / 4 : ℝ)) := by
-    have h6 := abs_sub (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignPos d| / 2))) -
-      ceDensityLogModel 1 c) (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2))) -
+    have h6 := abs_sub (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignPos d / 2))) -
+      ceDensityLogModel 1 c) (Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2))) -
       ceDensityLogModel (-1) c)
     have h7 : Cp * c ^ (-(3 / 4 : ℝ)) + Cm * c ^ (-(3 / 4 : ℝ)) = (Cp + Cm) * c ^ (-(3 / 4 : ℝ)) := by ring
     rw [hE]
     linarith [hlogP, hlogN, h6, h7]
   -- the exponent `log V_+ - log V_- = -π + w`
   set w : ℝ := E + 2 * π ^ 3 * airyOrderCoeff * c ^ (-(2 / 3 : ℝ)) with hw
-  have hu : Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignPos d| / 2))) -
-      Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2))) = -π + w := by
-    have h8 : Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignPos d| / 2))) -
-        Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2))) =
+  have hu : Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignPos d / 2))) -
+      Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2))) = -π + w := by
+    have h8 : Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignPos d / 2))) -
+        Real.log ((volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2))) =
         E + (ceDensityLogModel 1 c - ceDensityLogModel (-1) c) := by
       rw [hE]; ring
     rw [h8, hdiff, hw]
@@ -598,8 +618,8 @@ theorem ce_density_ratio_plus_minus :
   -- the ratio as `e^{-π} · exp(w)`
   have he0 : 0 < Real.exp (-π) := Real.exp_pos _
   have he1 : Real.exp (-π) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [Real.pi_pos])
-  have hratio : (volume : Measure (Euc d)).real (Metric.ball 0 (|aSignPos d| / 2)) /
-      (volume : Measure (Euc d)).real (Metric.ball 0 (|aSignNeg d| / 2)) = Real.exp (-π) * Real.exp w := by
+  have hratio : (volume : Measure (Euc d)).real (Metric.ball 0 (aSignPos d / 2)) /
+      (volume : Measure (Euc d)).real (Metric.ball 0 (aSignNeg d / 2)) = Real.exp (-π) * Real.exp w := by
     rw [← Real.exp_add, ← hu, Real.exp_sub, Real.exp_log hposP, Real.exp_log hposN]
   have hex := Real.abs_exp_sub_one_sub_id_le hw1
   have hw2 : w ^ 2 ≤ M ^ 2 * c ^ (-(3 / 4 : ℝ)) := by
@@ -631,6 +651,225 @@ theorem ce_density_ratio_plus_minus :
   rw [hC2]
   linarith [htri2, hb1, hb2, hw2, hE_bd]
 
+/-! ### Radius differences (`eq:ce-radius-differences`) -/
+
+/-- Rewriting the `d^{-2/3}` coefficient of `r(d)/√d` in terms of `c = d/2` and `A = airyOrderCoeff`:
+`|a₁|(6π)^{-1/3} d^{-2/3} = (1 / π) * ((π² A c^{-2/3}) / 2)`. -/
+private lemma airyRadiusTerm_eq_half_u {d : ℕ} (hd : 2 ≤ d) :
+    |airyZero 1| * (6 * π) ^ (-(1 / 3 : ℝ)) * (d : ℝ) ^ (-(2 / 3 : ℝ)) =
+      (1 / π) * (π ^ 2 * airyOrderCoeff * ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ)) / 2) := by
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
+  have hc0 : (0 : ℝ) < (d : ℝ) / 2 := by linarith
+  have hπ : π ≠ 0 := Real.pi_ne_zero
+  have h1 := two_div_d_mul_airyOrderModel hd
+  have h2 : (2 / (d : ℝ)) * airyOrderModel d =
+      1 / π ^ 2 + airyOrderCoeff * ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ)) := by
+    unfold airyOrderModel
+    have hexp : ((d : ℝ) / 2)⁻¹ * ((d : ℝ) / 2) ^ (1 / 3 : ℝ) = ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ)) := by
+      rw [← Real.rpow_neg_one, ← Real.rpow_add hc0]; norm_num
+    rw [mul_add]
+    have ha : (2 / (d : ℝ)) * ((d : ℝ) / (2 * π ^ 2)) = 1 / π ^ 2 := by field_simp
+    have hb : (2 / (d : ℝ)) * (airyOrderCoeff * ((d : ℝ) / 2) ^ (1 / 3 : ℝ)) =
+        airyOrderCoeff * (((d : ℝ) / 2)⁻¹ * ((d : ℝ) / 2) ^ (1 / 3 : ℝ)) := by
+      field_simp
+    rw [ha, hb, hexp]
+  have heq : (2 / π) * (|airyZero 1| * (6 * π) ^ (-(1 / 3 : ℝ))) * (d : ℝ) ^ (-(2 / 3 : ℝ)) =
+      airyOrderCoeff * ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ)) := by linarith
+  have hmul := congrArg (fun t => (π / 2) * t) heq
+  have hl : (π / 2) * ((2 / π) * (|airyZero 1| * (6 * π) ^ (-(1 / 3 : ℝ))) * (d : ℝ) ^ (-(2 / 3 : ℝ))) =
+      |airyZero 1| * (6 * π) ^ (-(1 / 3 : ℝ)) * (d : ℝ) ^ (-(2 / 3 : ℝ)) := by
+    field_simp
+  have hr : (π / 2) * (airyOrderCoeff * ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ))) =
+      (1 / π) * (π ^ 2 * airyOrderCoeff * ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ)) / 2) := by
+    field_simp
+  linarith
+
+/-- **Second clause of `eq:ce-radius-differences`** (`gt:7.12a`, `ce_radius.tex`):
+`A_sign^+(d) - A_sign^-(d) = d^{-1/2} (-1 + (3/2) π² A c^{-2/3} + O(c^{-3/4}))`, with `c = d/2`,
+`A = airyOrderCoeff`. Unconditional, from `ct_upper` (ii), `ctDelta5_pos_sub_neg`, and the square-root
+expansions `aSignPos_div_sqrt_airy_order` and `aSignNeg_div_sqrt_airy_order`. -/
+theorem ce_radius_diff_plus_minus :
+    ∃ C : ℝ, ∃ d₀ : ℕ, 0 ≤ C ∧ ∀ d : ℕ, d₀ ≤ d →
+      |aSignPos d - aSignNeg d -
+          (d : ℝ) ^ (-(1 / 2 : ℝ)) *
+            (-1 + (3 / 2) * π ^ 2 * airyOrderCoeff * ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ)))| ≤
+        C * (d : ℝ) ^ (-(1 / 2 : ℝ)) * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) := by
+  obtain ⟨-, c₀, Cct, hc₀, hCct, -, hdim⟩ := ct_upper
+  obtain ⟨Cp, hCp⟩ := aSignPos_div_sqrt_airy_order
+  obtain ⟨Cm, hCm⟩ := aSignNeg_div_sqrt_airy_order
+  set C₅ : ℝ := |Cp| + |Cm| with hC₅
+  have hC₅_nn : 0 ≤ C₅ := by positivity
+  set A : ℝ := airyOrderCoeff with hA
+  have hA_pos : 0 < A := airyOrderCoeff_pos
+  have hπ : 0 < π := Real.pi_pos
+  set Knum : ℝ := 4 * Cct + (3 / (2 * π)) * (π ^ 2 * A) ^ 2 + (1 + (3 / 2) * π ^ 2 * A) * C₅ with hKnum
+  have hKnum_nn : 0 ≤ Knum := by positivity
+  refine ⟨π * Knum, max 2 ⌈2 * max c₀ (π * C₅ + 1)⌉₊, by positivity, fun d hd => ?_⟩
+  have hd2_nat : 2 ≤ d := le_trans (le_max_left _ _) hd
+  have hd_ceil : 2 * max c₀ (π * C₅ + 1) ≤ (d : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast le_trans (le_max_right _ _) hd)
+  set c : ℝ := (d : ℝ) / 2 with hc_def
+  have hc_ge_c₀ : c₀ ≤ c := by linarith [le_max_left c₀ (π * C₅ + 1)]
+  have hc_ge_C₅ : π * C₅ + 1 ≤ c := by linarith [le_max_right c₀ (π * C₅ + 1)]
+  have hc1 : 1 ≤ c := hc₀.trans hc_ge_c₀
+  have hc0 : 0 < c := by linarith
+  have hd0 : (0 : ℝ) < d := by linarith
+  have hd1 : (1 : ℝ) ≤ d := by linarith
+  have h2c₀ : 2 * c₀ ≤ (d : ℝ) := by linarith
+  have hsqrt_pos : 0 < Real.sqrt d := Real.sqrt_pos.2 hd0
+  set u : ℝ := π ^ 2 * A * c ^ (-(2 / 3 : ℝ)) with hu_def
+  have hu_nn : 0 ≤ u := by positivity
+  have hu_le : u ≤ π ^ 2 * A := by
+    rw [hu_def]
+    exact mul_le_of_le_one_right (by positivity) (Real.rpow_le_one_of_one_le_of_nonpos hc1 (by norm_num))
+  -- Expansion of `A_+ + A_-` from Item 5
+  have hterm : |airyZero 1| * (6 * π) ^ (-(1 / 3 : ℝ)) * (d : ℝ) ^ (-(2 / 3 : ℝ)) =
+      (1 / π) * (u / 2) := by
+    simpa [hu_def, hA, hc_def] using airyRadiusTerm_eq_half_u hd2_nat
+  have hP5 : |aSignPos d / Real.sqrt d - (1 / π + (1 / π) * (u / 2))| ≤ |Cp| * (d : ℝ)⁻¹ := by
+    rw [← hterm]
+    exact (hCp d hd2_nat).trans (mul_le_mul_of_nonneg_right (le_abs_self Cp) (inv_nonneg.2 hd0.le))
+  have hN5 : |aSignNeg d / Real.sqrt d - (1 / π + (1 / π) * (u / 2))| ≤ |Cm| * (d : ℝ)⁻¹ := by
+    rw [← hterm]
+    exact (hCm d hd2_nat).trans (mul_le_mul_of_nonneg_right (le_abs_self Cm) (inv_nonneg.2 hd0.le))
+  set S : ℝ := (aSignPos d + aSignNeg d) / Real.sqrt d with hS_def
+  set E₂ : ℝ := S - (2 / π) * (1 + u / 2) with hE₂_def
+  have hE₂_eq : E₂ = (aSignPos d / Real.sqrt d - (1 / π + (1 / π) * (u / 2))) +
+      (aSignNeg d / Real.sqrt d - (1 / π + (1 / π) * (u / 2))) := by
+    rw [hE₂_def, hS_def]; ring
+  have hd_inv_le : (d : ℝ)⁻¹ ≤ c⁻¹ := by
+    rw [hc_def]; field_simp; linarith
+  have hE₂_bd : |E₂| ≤ C₅ * c⁻¹ := by
+    rw [hE₂_eq]
+    have htri := abs_add_le (aSignPos d / Real.sqrt d - (1 / π + (1 / π) * (u / 2)))
+      (aSignNeg d / Real.sqrt d - (1 / π + (1 / π) * (u / 2)))
+    have h1 : |Cp| * (d : ℝ)⁻¹ + |Cm| * (d : ℝ)⁻¹ = C₅ * (d : ℝ)⁻¹ := by rw [hC₅]; ring
+    have h2 : C₅ * (d : ℝ)⁻¹ ≤ C₅ * c⁻¹ := mul_le_mul_of_nonneg_left hd_inv_le hC₅_nn
+    linarith
+  have hE₂_small : |E₂| ≤ 1 / π := by
+    have h1 : C₅ * c⁻¹ ≤ 1 / π := by
+      rw [mul_inv_le_iff₀ hc0, one_div, le_inv_mul_iff₀ hπ]
+      linarith
+    exact hE₂_bd.trans h1
+  have hS_ge : 1 / π ≤ S := by
+    have hE2_lo : -(1 / π) ≤ E₂ := by linarith [(abs_le.mp hE₂_small).1]
+    have h1 : (2 / π) * (1 + u / 2) ≥ 2 / π := by
+      have : 0 ≤ (2 / π) * (u / 2) := by positivity
+      linarith
+    have h2 : 2 / π = 1 / π + 1 / π := by ring
+    rw [hE₂_def] at hE2_lo
+    linarith
+  have hS_pos : 0 < S := lt_of_lt_of_le (by positivity) hS_ge
+  -- Expansion of `2 (T_+ - T_-)` from `ct_upper` (ii)
+  have hbdP := abs_sub_le_half_rpow34 hd1 hCct.le (hdim d h2c₀).1.1 (hdim d h2c₀).1.2
+  have hbdN := abs_sub_le_half_rpow34 hd1 hCct.le (hdim d h2c₀).2.1.1 (hdim d h2c₀).2.1.2
+  set E₁ : ℝ := 2 * (aSignPos d ^ 2 / 2 - aSignNeg d ^ 2 / 2) - (2 / π) * (-1 + u) with hE₁_def
+  have hE₁_eq : E₁ = 2 * ((aSignPos d ^ 2 / 2 - ctDelta5 1 c) - (aSignNeg d ^ 2 / 2 - ctDelta5 (-1) c)) := by
+    have hdelta := ctDelta5_pos_sub_neg c
+    have hdu : ctDelta5 1 c - ctDelta5 (-1) c = (1 / π) * (-1 + u) := by
+      rw [hdelta, hu_def, hA]
+      field_simp
+    rw [hE₁_def]
+    linear_combination 2 * hdu
+  have hE₁_bd : |E₁| ≤ 4 * Cct * c ^ (-(3 / 4 : ℝ)) := by
+    rw [hE₁_eq, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    have htri := abs_sub (aSignPos d ^ 2 / 2 - ctDelta5 1 c) (aSignNeg d ^ 2 / 2 - ctDelta5 (-1) c)
+    linarith
+  -- Clear denominator: exact algebraic identity for `√d (A_+ - A_-) - (-1 + 3u/2)`
+  have hident : Real.sqrt d * (aSignPos d - aSignNeg d) - (-1 + (3 / 2) * u) =
+      (E₁ - (2 / π) * ((3 / 4) * u ^ 2) - (-1 + (3 / 2) * u) * E₂) / S := by
+    have hprod : Real.sqrt d * (aSignPos d - aSignNeg d) * S =
+        2 * (aSignPos d ^ 2 / 2 - aSignNeg d ^ 2 / 2) := by
+      rw [hS_def]
+      field_simp [hsqrt_pos.ne']
+      ring
+    rw [eq_div_iff hS_pos.ne', sub_mul, hprod, hE₁_def, hE₂_def]
+    ring
+  -- Bound the numerator
+  have hc_inv_le_34 : c⁻¹ ≤ c ^ (-(3 / 4 : ℝ)) := by
+    rw [← Real.rpow_neg_one]; exact Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
+  have hc_43_le_34 : c ^ (-(4 / 3 : ℝ)) ≤ c ^ (-(3 / 4 : ℝ)) :=
+    Real.rpow_le_rpow_of_exponent_le hc1 (by norm_num)
+  have hu_sq_bd : |(2 / π) * ((3 / 4) * u ^ 2)| ≤ (3 / (2 * π)) * (π ^ 2 * A) ^ 2 * c ^ (-(3 / 4 : ℝ)) := by
+    rw [abs_of_nonneg (by positivity : 0 ≤ (2 / π) * ((3 / 4) * u ^ 2))]
+    have husq : u ^ 2 = (π ^ 2 * A) ^ 2 * c ^ (-(4 / 3 : ℝ)) := by
+      rw [hu_def, mul_pow, rpow_neg_two_third_sq hc0]
+    rw [husq]
+    have h1 : (2 / π) * ((3 / 4) * ((π ^ 2 * A) ^ 2 * c ^ (-(4 / 3 : ℝ)))) =
+        (3 / (2 * π)) * (π ^ 2 * A) ^ 2 * c ^ (-(4 / 3 : ℝ)) := by ring
+    rw [h1]
+    exact mul_le_mul_of_nonneg_left hc_43_le_34 (by positivity)
+  have hE2_term_bd : |(-1 + (3 / 2) * u) * E₂| ≤ (1 + (3 / 2) * π ^ 2 * A) * C₅ * c ^ (-(3 / 4 : ℝ)) := by
+    rw [abs_mul]
+    have hcoeff : |-1 + (3 / 2) * u| ≤ 1 + (3 / 2) * π ^ 2 * A := by
+      rw [abs_le]; constructor <;> linarith
+    have hE2_34 : |E₂| ≤ C₅ * c ^ (-(3 / 4 : ℝ)) :=
+      hE₂_bd.trans (mul_le_mul_of_nonneg_left hc_inv_le_34 hC₅_nn)
+    calc |-1 + (3 / 2) * u| * |E₂|
+        ≤ (1 + (3 / 2) * π ^ 2 * A) * (C₅ * c ^ (-(3 / 4 : ℝ))) :=
+          mul_le_mul hcoeff hE2_34 (abs_nonneg _) (by positivity)
+      _ = (1 + (3 / 2) * π ^ 2 * A) * C₅ * c ^ (-(3 / 4 : ℝ)) := by ring
+  have hnum_bd : |E₁ - (2 / π) * ((3 / 4) * u ^ 2) - (-1 + (3 / 2) * u) * E₂| ≤
+      Knum * c ^ (-(3 / 4 : ℝ)) := by
+    have h1 := abs_sub (E₁ - (2 / π) * ((3 / 4) * u ^ 2)) ((-1 + (3 / 2) * u) * E₂)
+    have h2 := abs_sub E₁ ((2 / π) * ((3 / 4) * u ^ 2))
+    have hK : Knum * c ^ (-(3 / 4 : ℝ)) =
+        4 * Cct * c ^ (-(3 / 4 : ℝ)) + (3 / (2 * π)) * (π ^ 2 * A) ^ 2 * c ^ (-(3 / 4 : ℝ)) +
+        (1 + (3 / 2) * π ^ 2 * A) * C₅ * c ^ (-(3 / 4 : ℝ)) := by
+      rw [hKnum]; ring
+    linarith [h1, h2, hE₁_bd, hu_sq_bd, hE2_term_bd]
+  have hscaled_bd : |Real.sqrt d * (aSignPos d - aSignNeg d) - (-1 + (3 / 2) * u)| ≤
+      π * Knum * c ^ (-(3 / 4 : ℝ)) := by
+    rw [hident, abs_div, abs_of_pos hS_pos, div_le_iff₀ hS_pos]
+    have hfac : 1 ≤ π * S := by
+      have := mul_le_mul_of_nonneg_left hS_ge hπ.le
+      rwa [mul_one_div_cancel hπ.ne'] at this
+    have hnn : 0 ≤ Knum * c ^ (-(3 / 4 : ℝ)) := by positivity
+    calc |E₁ - (2 / π) * ((3 / 4) * u ^ 2) - (-1 + (3 / 2) * u) * E₂|
+        ≤ Knum * c ^ (-(3 / 4 : ℝ)) := hnum_bd
+      _ = Knum * c ^ (-(3 / 4 : ℝ)) * 1 := (mul_one _).symm
+      _ ≤ Knum * c ^ (-(3 / 4 : ℝ)) * (π * S) := mul_le_mul_of_nonneg_left hfac hnn
+      _ = π * Knum * c ^ (-(3 / 4 : ℝ)) * S := by ring
+  -- Multiply by `d^{-1/2} = (√d)⁻¹`
+  have hd_neg_half : (d : ℝ) ^ (-(1 / 2 : ℝ)) = (Real.sqrt d)⁻¹ := by
+    rw [Real.rpow_neg hd0.le, ← Real.sqrt_eq_rpow]
+  have hfactor : aSignPos d - aSignNeg d - (d : ℝ) ^ (-(1 / 2 : ℝ)) * (-1 + (3 / 2) * u) =
+      (d : ℝ) ^ (-(1 / 2 : ℝ)) * (Real.sqrt d * (aSignPos d - aSignNeg d) - (-1 + (3 / 2) * u)) := by
+    rw [hd_neg_half]
+    field_simp [hsqrt_pos.ne']
+  have hrew : -1 + (3 / 2) * π ^ 2 * airyOrderCoeff * ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ)) = -1 + (3 / 2) * u := by
+    rw [hu_def, hA]; ring
+  rw [hrew, hfactor, abs_mul, abs_of_nonneg (Real.rpow_nonneg hd0.le _)]
+  have hfin := mul_le_mul_of_nonneg_left hscaled_bd (Real.rpow_nonneg hd0.le (-(1 / 2 : ℝ)))
+  calc (d : ℝ) ^ (-(1 / 2 : ℝ)) * |Real.sqrt d * (aSignPos d - aSignNeg d) - (-1 + (3 / 2) * u)|
+      ≤ (d : ℝ) ^ (-(1 / 2 : ℝ)) * (π * Knum * c ^ (-(3 / 4 : ℝ))) := hfin
+    _ = π * Knum * (d : ℝ) ^ (-(1 / 2 : ℝ)) * c ^ (-(3 / 4 : ℝ)) := by ring
+
+/-- **Radius differences `eq:ce-radius-differences`** (`gt:7.12a`, `ce_radius.tex`), both clauses:
+`0 ≤ r_CE(d) - A_sign^-(d) = O(d^{-5/4})` and
+`A_sign^+(d) - A_sign^-(d) = d^{-1/2} (-1 + (3/2) π² A c^{-2/3} + O(c^{-3/4}))` (`c = d/2`). Unconditional. -/
+theorem ce_radius_differences :
+    ∃ C : ℝ, ∃ d₀ : ℕ, 0 ≤ C ∧ ∀ d : ℕ, d₀ ≤ d →
+      (0 ≤ optimalL1CERadius d - aSignNeg d ∧
+        optimalL1CERadius d - aSignNeg d ≤ C * (d : ℝ) ^ (-(5 / 4 : ℝ))) ∧
+      |aSignPos d - aSignNeg d -
+          (d : ℝ) ^ (-(1 / 2 : ℝ)) *
+            (-1 + (3 / 2) * π ^ 2 * airyOrderCoeff * ((d : ℝ) / 2) ^ (-(2 / 3 : ℝ)))| ≤
+        C * (d : ℝ) ^ (-(1 / 2 : ℝ)) * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) := by
+  obtain ⟨-, c₀, C₁, hc₀, hC₁, -, hdim⟩ := ct_upper
+  obtain ⟨C₂, d₂, hC₂, hdiff⟩ := ce_radius_diff_plus_minus
+  refine ⟨max C₁ C₂, max ⌈2 * c₀⌉₊ d₂, le_trans hC₂ (le_max_right _ _), fun d hd => ?_⟩
+  have h2c₀ : 2 * c₀ ≤ (d : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast le_trans (le_max_left _ _) hd)
+  have hd2 : d₂ ≤ d := le_trans (le_max_right _ _) hd
+  have hd0 : (0 : ℝ) < d := by linarith
+  have h1 := (hdim d h2c₀).2.2.2.2
+  have h2 := hdiff d hd2
+  refine ⟨⟨h1.1, h1.2.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hd0.le _))⟩, ?_⟩
+  refine h2.trans ?_
+  have hfac : 0 ≤ (d : ℝ) ^ (-(1 / 2 : ℝ)) * ((d : ℝ) / 2) ^ (-(3 / 4 : ℝ)) := by positivity
+  have := mul_le_mul_of_nonneg_right (le_max_right C₁ C₂) hfac
+  linarith
+
 /-- info: 'FormalResearch.SignUncertainty.ce_density_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.ce_density_exact
@@ -642,6 +881,14 @@ theorem ce_density_ratio_plus_minus :
 /-- info: 'FormalResearch.SignUncertainty.ce_density_ratio_plus_minus' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.ce_density_ratio_plus_minus
+
+/-- info: 'FormalResearch.SignUncertainty.ce_radius_diff_plus_minus' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.ce_radius_diff_plus_minus
+
+/-- info: 'FormalResearch.SignUncertainty.ce_radius_differences' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.ce_radius_differences
 
 /-- info: 'FormalResearch.SignUncertainty.ce_density_core' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

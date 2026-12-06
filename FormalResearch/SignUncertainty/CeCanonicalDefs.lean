@@ -126,14 +126,15 @@ noncomputable def ceShellRho (D : ShellHBData) (r : ℝ → ℕ → ℝ) (d : �
 def LaplaceNonneg (D : ShellHBData) : Prop :=
   ∀ y : ℝ, 0 < y → 0 ≤ airyLaplace (fun u => -(D.G (u : ℂ)).re) y
 
-/-- `thm:ce-canonical-iff` (3)(ii): for every offset bound `R_off ≥ 0` and prescribed shells with offsets
+/-- `thm:ce-canonical-iff` (3)(ii): for every offset bound `R_off ≥ 0`, uniformly over prescribed shells with offsets
 `|r_{j,c}| ≤ R_off`, `(R_d^{CE})²/2 = d/(2π²) - (t_m/β₁)(d/2)^{1/3} + O(1)`, where `R_d^{CE}` is the infimum of the
 radii of the shell class (the class is nonempty for large `d`, so that `R_d^{CE}` is finite). -/
 def ShellBoundedRemainder (D : ShellHBData) : Prop :=
-  ∀ R_off : ℝ, 0 ≤ R_off → ∀ r : ℝ → ℕ → ℝ, (∀ t d', |r t d'| ≤ R_off) →
-    ∃ (C : ℝ) (d₀ : ℕ), ∀ d : ℕ, d₀ ≤ d → (ceShellRadiusSet D r d).Nonempty ∧
-      |(sInf (ceShellRadiusSet D r d)) ^ 2 / 2 -
-        ((d : ℝ) / (2 * π ^ 2) - (D.tm / hankelBeta1) * ((d : ℝ) / 2) ^ (1 / 3 : ℝ))| ≤ C
+  ∀ R_off : ℝ, 0 ≤ R_off →
+    ∃ (C : ℝ) (d₀ : ℕ), ∀ r : ℝ → ℕ → ℝ, (∀ t d', |r t d'| ≤ R_off) →
+      ∀ d : ℕ, d₀ ≤ d → (ceShellRadiusSet D r d).Nonempty ∧
+        |(sInf (ceShellRadiusSet D r d)) ^ 2 / 2 -
+          ((d : ℝ) / (2 * π ^ 2) - (D.tm / hankelBeta1) * ((d : ℝ) / 2) ^ (1 / 3 : ℝ))| ≤ C
 
 /-- `thm:ce-canonical-iff` (3)(iii): `lim ρ_d = -t_m/β₁` for all prescribed shells with offsets `o(c^{1/3})`. -/
 def ShellLimit (D : ShellHBData) : Prop :=
@@ -250,10 +251,13 @@ structure AiryActiveHeight (D : ShellHBData) : Prop where
   strictify : ∀ v : ℝ, v < D.tm → ∀ H : ℂ → ℂ, OneProfileFeasibleWitness D v H →
     (∀ y : ℝ, 0 < y → 0 < laplaceL (fun u => (H (u : ℂ)).re) y) → (v : EReal) < uSh D
   /-- (2) if `u_LP < t_m` there is a common positive height `y_*` at which every optimizer has a Laplace
-  zero, of even order; in particular `L_H(y_*) = L_H'(y_*) = 0`. -/
+  zero, of finite positive even order (so `L_H` is not identically zero near `y_*`); in particular
+  `L_H(y_*) = L_H'(y_*) = 0`. -/
   laplace_zero : uLP D < (D.tm : EReal) → ∃ y : ℝ, 0 < y ∧ ∀ b : ℝ, uLP D = (b : EReal) →
     ∀ H : ℂ → ℂ, OneProfileFeasibleWitness D b H →
       AnalyticAt ℝ (laplaceL (fun u => (H (u : ℂ)).re)) y ∧
+      analyticOrderAt (laplaceL (fun u => (H (u : ℂ)).re)) y ≠ ⊤ ∧
+      0 < analyticOrderNatAt (laplaceL (fun u => (H (u : ℂ)).re)) y ∧
       Even (analyticOrderNatAt (laplaceL (fun u => (H (u : ℂ)).re)) y) ∧
       laplaceL (fun u => (H (u : ℂ)).re) y = 0 ∧
       deriv (laplaceL (fun u => (H (u : ℂ)).re)) y = 0

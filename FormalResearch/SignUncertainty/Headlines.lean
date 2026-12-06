@@ -770,10 +770,10 @@ lemma qpow_tendsto : Tendsto (fun d : ℕ => ((d : ℝ) / 2) ^ (1 / 3 : ℝ)) at
 
 lemma shell_i_to_ii (D : ShellHBData) :
     LaplaceNonneg D → ShellBoundedRemainder D := by
-  intro hi R_off hR r hr
+  intro hi R_off hR
   obtain ⟨C₁, d₁, h₁⟩ := shellReduction_proved D R_off hR
   obtain ⟨K₀, d₂, h₂⟩ := ce_hb_lift_proved D hi R_off hR
-  refine ⟨max C₁ K₀, max d₁ d₂, fun d hd => ?_⟩
+  refine ⟨max C₁ K₀, max d₁ d₂, fun r hr d hd => ?_⟩
   obtain ⟨R, hRm, hRle⟩ := h₂ d (le_trans (le_max_right _ _) hd) r hr
   have hne : (ceShellRadiusSet D r d).Nonempty := ⟨R, hRm⟩
   refine ⟨hne, ?_⟩
@@ -819,8 +819,8 @@ lemma ceShellRho_tendsto_of_bound {D : ShellHBData} {r : ℝ → ℕ → ℝ} {C
 
 lemma shell_ii_to_iii_liminf {D : ShellHBData} (h : ShellBoundedRemainder D) : ShellLiminf D := by
   refine ⟨fun _ _ => 0, fun s => by simp, ?_⟩
-  obtain ⟨C, d₀, hC⟩ := h 0 le_rfl (fun _ _ => 0) (fun _ _ => by simp)
-  exact (ceShellRho_tendsto_of_bound hC).liminf_eq
+  obtain ⟨C, d₀, hC⟩ := h 0 le_rfl
+  exact (ceShellRho_tendsto_of_bound (hC (fun _ _ => 0) (fun _ _ => by simp))).liminf_eq
 
 lemma shell_iii_to_iv {D : ShellHBData} (h : ShellLimit D) : ShellLiminf D :=
   ⟨fun _ _ => 0, fun s => by simp,
@@ -903,17 +903,16 @@ Hermite–Biehler data `D` (`m = D.S.card`, sites `shellSites D`) with the zero 
 
 (1) `u_LP ≤ t_m`, with equality iff `ℒ_y(-G_N) ≥ 0` for all `y > 0`; for `m ≥ 2`,
 `Λ_M ≤ λ < u_sh ≤ u_LP` (`M ≥ m`), `Λ_m > a_m`, `λ > τ_N > t_{m+e}`; if `u_LP < t_m` there is a common positive
-height at which every optimizer has a Laplace zero of even order (`L = L' = 0`) and the deflation obstruction
+height at which every optimizer has a Laplace zero of finite positive even order (`analyticOrderAt ≠ ⊤`,
+`0 < analyticOrderNatAt`, `Even`, so `L = L' = 0`) and the deflation obstruction
 `eq:airy-deflation-obstruction` holds. (2) `u_sh = u_LP` under the integral criterion (a) or the node-sign criterion
 (b), whenever `u_LP ≥ t_{m+2}`, and for every configuration with `m ≤ 5`. (3) the equivalence of (i)
-`ℒ_y(-G_N) ≥ 0` for all `y > 0` (`LaplaceNonneg`), (ii) the bounded remainder `eq:ce-canonical-iff`
-(`ShellBoundedRemainder`), (iii) `lim ρ_d = -t_m/β₁` for offsets `o(c^{1/3})` (`ShellLimit`) and (iv) `liminf ρ_d =
--t_m/β₁` for some such shells (`ShellLiminf`); (i) forces `m` odd.
+`ℒ_y(-G_N) ≥ 0` for all `y > 0` (`LaplaceNonneg`), (ii) the bounded remainder `eq:ce-canonical-iff` uniformly over
+offsets `|r_{j,c}| ≤ R_off` (`ShellBoundedRemainder`), (iii) `lim ρ_d = -t_m/β₁` for offsets `o(c^{1/3})` (`ShellLimit`)
+and (iv) `liminf ρ_d = -t_m/β₁` for some such shells (`ShellLiminf`); (i) forces `m` odd.
 
-Unconditional. Differences from the
-paper's text: `d` is an integer here
-(`ρ_d` is `+∞` for an empty shell class); in (ii) the offsets are fixed per statement, and the quotient integrals in
-(1) and (2)(a) are required to exist; the hypothesis `IsHbZeroEnum` on `t` is
+Unconditional. Scope note: `d` is an integer here
+(`ρ_d` is `+∞` for an empty shell class); the hypothesis `IsHbZeroEnum` on `t` is
 satisfiable for every `D` (`exists_isHbZeroEnum`, unique by `IsHbZeroEnum.unique`; `hbZeroEnum D` is that `t`). (4) the
 remaining clauses of `thm:ce-shell-gap` (Hankel form; the origin floor `eq:ce-origin-floor` is `HankelOriginFloor`, in
 `thm_ce_shell_gap_full`): the origin mass identity `0 < h(0) = M[ĥ] ≤ M[h]` for Hankel
@@ -938,6 +937,8 @@ theorem thm_ce_canonical_iff (D : ShellHBData) (t : ℕ → ℝ) (ht : IsHbZeroE
       (uLP D < (D.tm : EReal) →
         (∃ y : ℝ, 0 < y ∧ ∀ b : ℝ, uLP D = (b : EReal) → ∀ H : ℂ → ℂ, OneProfileFeasibleWitness D b H →
           AnalyticAt ℝ (laplaceL (fun u => (H (u : ℂ)).re)) y ∧
+          analyticOrderAt (laplaceL (fun u => (H (u : ℂ)).re)) y ≠ ⊤ ∧
+          0 < analyticOrderNatAt (laplaceL (fun u => (H (u : ℂ)).re)) y ∧
           Even (analyticOrderNatAt (laplaceL (fun u => (H (u : ℂ)).re)) y) ∧
           laplaceL (fun u => (H (u : ℂ)).re) y = 0 ∧
           deriv (laplaceL (fun u => (H (u : ℂ)).re)) y = 0) ∧
@@ -946,8 +947,7 @@ theorem thm_ce_canonical_iff (D : ShellHBData) (t : ℕ → ℝ) (ht : IsHbZeroE
             ∫ u : ℝ, (H (u : ℂ)).re / (u - z) < 0))) ∧
     -- (2) weak equals strict
     ((∀ b : ℝ, uLP D = (b : EReal) → b < D.tm → ∀ H : ℂ → ℂ, OneProfileFeasibleWitness D b H →
-        ((MeasureTheory.Integrable (fun u : ℝ => (H (u : ℂ)).re / (u - b)) ∧
-            0 ≤ ∫ u : ℝ, (H (u : ℂ)).re / (u - b)) ∨
+        ((0 ≤ ∫ u : ℝ, (H (u : ℂ)).re / (u - b)) ∨
           ¬ ∃ t₁ t₂ t₃ : ℝ, t₁ < t₂ ∧ t₂ < t₃ ∧ b < t₁ ∧ t₃ ≤ D.tm ∧ at47_Nf D.P D.Q t₁ = 0 ∧
             at47_Nf D.P D.Q t₂ = 0 ∧ at47_Nf D.P D.Q t₃ = 0 ∧ 0 < (H (t₁ : ℂ)).re ∧
             (H (t₂ : ℂ)).re < 0 ∧ 0 < (H (t₃ : ℂ)).re) → uSh D = (b : EReal)) ∧
@@ -992,7 +992,7 @@ theorem thm_ce_canonical_iff (D : ShellHBData) (t : ℕ → ℝ) (ht : IsHbZeroE
     exact ⟨y, hy, h⟩
   · exact fun b hb H hH z hz hz0 hs => (airy_active_height D).deflation hlt b hb H hH z hz hz0 hs
   · intro b hb hbt H hH hc
-    rcases hc with ⟨-, hnn⟩ | hno
+    rcases hc with hnn | hno
     · exact (airy_active_height D).quotient_mass b hb H hH hnn
     · exact (airy_node_sign D ht).1 b hb hbt H hH hno
   · exact fun h => uSh_eq_of_node_bound ht h

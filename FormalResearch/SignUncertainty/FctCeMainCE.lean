@@ -44,7 +44,8 @@ theorem ctUpperCEInputs : CtUpperCEInputs :=
 `gt:7.12`, `thm:ce-radius`, parts (i), (ii)), **unconditional**: `ct_upper_of_inputs` with the proved Cohn–Elkies input
 `ctUpperCEInputs`. See `ct_upper_of_inputs` (`CtUpper`) for the statement in words. -/
 theorem ct_upper :
-    ∃ c₀ C : ℝ, 1 ≤ c₀ ∧ 0 < C ∧
+    (∀ d : ℕ, 1 ≤ d → optimalSchwartzCERadius d = optimalL1CERadius d) ∧
+    (∃ c₀ C : ℝ, 1 ≤ c₀ ∧ 0 < C ∧
     (∀ c : ℝ, c₀ ≤ c →
       (∀ ε : ℝ, (ε = 1 ∨ ε = -1) →
         ctDelta5 ε c - C * c⁻¹ ≤ hankelT ε c ∧
@@ -55,14 +56,16 @@ theorem ct_upper :
       |hankelT 1 c - hankelT (-1) c - (-(1 / π) + π * airyOrderCoeff * c ^ (-(2 / 3 : ℝ)))|
         ≤ C * c ^ (-(3 / 4 : ℝ))) ∧
     (∀ d : ℕ, 2 * c₀ ≤ (d : ℝ) →
-      |aSignPos d ^ 2 / 2 - ctDelta5 1 ((d : ℝ) / 2)| ≤ C * (d : ℝ) ^ (-(3 / 4 : ℝ)) ∧
-      |aSignNeg d ^ 2 / 2 - ctDelta5 (-1) ((d : ℝ) / 2)| ≤ C * (d : ℝ) ^ (-(3 / 4 : ℝ)) ∧
-      |optimalL1CERadius d ^ 2 / 2 - ctDelta5 (-1) ((d : ℝ) / 2)| ≤ C * (d : ℝ) ^ (-(3 / 4 : ℝ)) ∧
+      (ctDelta5 1 ((d : ℝ) / 2) - C * (d : ℝ)⁻¹ ≤ aSignPos d ^ 2 / 2 ∧
+        aSignPos d ^ 2 / 2 ≤ ctDelta5 1 ((d : ℝ) / 2) + C * (d : ℝ) ^ (-(3 / 4 : ℝ))) ∧
+      (ctDelta5 (-1) ((d : ℝ) / 2) - C * (d : ℝ)⁻¹ ≤ aSignNeg d ^ 2 / 2 ∧
+        aSignNeg d ^ 2 / 2 ≤ ctDelta5 (-1) ((d : ℝ) / 2) + C * (d : ℝ) ^ (-(3 / 4 : ℝ))) ∧
+      (ctDelta5 (-1) ((d : ℝ) / 2) - C * (d : ℝ)⁻¹ ≤ optimalL1CERadius d ^ 2 / 2 ∧
+        optimalL1CERadius d ^ 2 / 2 ≤ ctDelta5 (-1) ((d : ℝ) / 2) + C * (d : ℝ) ^ (-(3 / 4 : ℝ))) ∧
       (0 ≤ optimalL1CERadius d ^ 2 - aSignNeg d ^ 2 ∧
         optimalL1CERadius d ^ 2 - aSignNeg d ^ 2 ≤ C * (d : ℝ) ^ (-(3 / 4 : ℝ))) ∧
       (0 ≤ optimalL1CERadius d - aSignNeg d ∧
-        optimalL1CERadius d - aSignNeg d ≤ C * (d : ℝ) ^ (-(5 / 4 : ℝ))) ∧
-      optimalSchwartzCERadius d = optimalL1CERadius d) :=
+        optimalL1CERadius d - aSignNeg d ≤ C * (d : ℝ) ^ (-(5 / 4 : ℝ))))) :=
   ct_upper_of_inputs ctUpperCEInputs
 
 /-- info: 'FormalResearch.SignUncertainty.ct_upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/

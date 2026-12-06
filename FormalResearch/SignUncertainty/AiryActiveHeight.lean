@@ -1112,11 +1112,13 @@ theorem airy_active_height_strictify_buffer (D : ShellHBData) {v v₁ Y_B : ℝ}
     (le_iSup₂ (f := fun (u : ℝ) (_ : OneProfileStrictFeasible D u) => (u : EReal)) v' hstrict)
 
 /-- Real-analytic function `f ≥ 0` on `(0, ∞)` not identically zero near `y > 0` with `f y = 0`
-has `Even (analyticOrderNatAt f y)` and `deriv f y = 0`. -/
+has finite positive even `analyticOrderNatAt f y` (`analyticOrderAt f y ≠ ⊤` and `0 < analyticOrderNatAt f y`)
+and `deriv f y = 0`. -/
 private lemma even_analyticOrderNatAt_of_nonneg {f : ℝ → ℝ} {y : ℝ} (hy : 0 < y)
     (hf_an : AnalyticAt ℝ f y) (hnot_ev0 : ¬ (f =ᶠ[𝓝 y] 0))
     (hf_nn : ∀ t : ℝ, 0 < t → 0 ≤ f t) (hfy : f y = 0) :
-    Even (analyticOrderNatAt f y) ∧ deriv f y = 0 := by
+    analyticOrderAt f y ≠ ⊤ ∧ 0 < analyticOrderNatAt f y ∧
+      Even (analyticOrderNatAt f y) ∧ deriv f y = 0 := by
   have hmin : IsLocalMin f y := by
     filter_upwards [isOpen_Ioi.mem_nhds hy] with t ht
     rw [hfy]
@@ -1126,7 +1128,12 @@ private lemma even_analyticOrderNatAt_of_nonneg {f : ℝ → ℝ} {y : ℝ} (hy 
   set n : ℕ := analyticOrderNatAt f y
   have hord : analyticOrderAt f y = (n : ℕ∞) := (Nat.cast_analyticOrderNatAt hne_top).symm
   obtain ⟨g, hg_an, hg_ne, hfg⟩ := (hf_an.analyticOrderAt_eq_natCast).mp hord
-  refine ⟨?_, hderiv0⟩
+  have hn_pos : 0 < n := by
+    refine Nat.pos_of_ne_zero fun hn0 => hg_ne ?_
+    have hself := hfg.self_of_nhds
+    rw [hn0, pow_zero, one_smul] at hself
+    exact hself.symm.trans hfy
+  refine ⟨hne_top, hn_pos, ?_, hderiv0⟩
   by_contra hn_not_even
   have hn_odd : Odd n := Nat.not_even_iff_odd.mp hn_not_even
   -- Near `y`, `f x = (x - y)^n * g x` and `g` has the sign of `g y ≠ 0`.
@@ -1340,9 +1347,9 @@ theorem airy_active_height (D : ShellHBData) : AiryActiveHeight D := by
       intro hev
       obtain ⟨z₀, hz₀⟩ := hH.2.1
       exact hz₀ (laplaceL_eq_zero_of_eventuallyEq_zero hH.1 hystar_pos hev z₀)
-    obtain ⟨heven, hderiv0⟩ := even_analyticOrderNatAt_of_nonneg hystar_pos han hnot_ev0
+    obtain ⟨hne_top, hord_pos, heven, hderiv0⟩ := even_analyticOrderNatAt_of_nonneg hystar_pos han hnot_ev0
       (fun t ht => hH.2.2.2.2 t ht.le) hLy0
-    exact ⟨han, heven, hLy0, hderiv0⟩
+    exact ⟨han, hne_top, hord_pos, heven, hLy0, hderiv0⟩
   -- Part (3): quotient_mass (`∫ H/(u - b) ≥ 0 ⇒ u_sh = b`, valid for all `b ≤ D.tm` including `b = D.tm`)
   · intro b hb H hH hmass_nn
     have hbtm : b ≤ D.tm := EReal.coe_le_coe_iff.mp (hb ▸ uLP_le_tm_aux D)
