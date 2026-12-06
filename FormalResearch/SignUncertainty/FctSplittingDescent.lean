@@ -18,12 +18,11 @@ Paper I (`constant_terms_five.tex`), Lemma FCT.6 `fct:splitting`, items (1) and 
   and integrates by parts twice, with `W, W', W''` bounded on the interior rectangle `5/16 ≤ Re ≤ 7/16` by `C|A₀(ζ)|(1+s)^C e^{-πs}`
   (hyperbolic factors of `H_*`, the Binet bounds for `B_c`, `(fct:gD-int)` for `D_{τ₁}`, `fct:phikill` (1) for `φ_kill`), `|Φ'| ≳ log(2+y)`
   (`Re g_tan(σ+iu) = -log(πu/2) + O(1)`) and `Re Φ_Mel` non-increasing along the ray.  The interior-strip estimates of these factors (`Re ≠ 0`)
-  are not in Lean (the existing bounds are on the edges `Re = 0, 1`), so `(fct:F-38-bnd)` is a named input: the field `descent` of `FctMainHankelInputs`.
+  are `FctDescentOfRay`, `FctRayShift` (`fctRayStmt_uncond`), and `(fct:F-38-bnd)` is proved as `fctDescent_uncond`.
 * `fctKsp_div_le`: the elementary kernel bound `|K_sp(t, ζ)/(t - ζ)| ≤ K (1+|y|)⁻²` on `Re t = σ`, `3/8 ≤ σ ≤ 7/16`, `Re ζ ≠ σ`.
-* `fctCauchy_norm_le`, `fctSplittingNorm_of_descent`: **`N_c = 1 + O(c⁻¹)`** (`fct:splitting` (2)), proved from `FctDescentStmt`; this is the former field
-  `splitting_norm`.
+* `fctCauchy_norm_le`, `fctSplittingNorm_of_descent`: **`N_c = 1 + O(c⁻¹)`** (`fct:splitting` (2)), proved from `FctDescentStmt`.
 
-Class: `FctDescentStmt` is a named input (open); the rest is proved from it.
+Class: proved; `FctDescentStmt` is the hypothesis of the lemmas here, discharged by `fctDescent_uncond`.
 -/
 @[expose] public section
 
@@ -39,7 +38,7 @@ def FctDescentStmtP (kind : StripKernelChoice) (K4 : ℝ) (L1 α : ℝ → ℝ �
   ∃ C c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 →
     ‖fctFintK kind K4 ε c (L1 ε c) (α ε c) ((σ : ℂ) + y * Complex.I)‖ ≤ C * c⁻¹ / Real.log (2 + |y|)
 
-/-- **`(fct:F-38-bnd)` for the kernel `kind`** (`fct:splitting` (1); named input): for `c ≥ c₀`, `ε ∈ kindEps kind`, uniformly in
+/-- **`(fct:F-38-bnd)` for the kernel `kind`** (`fct:splitting` (1); proved: `fctDescent_uncondK`): for `c ≥ c₀`, `ε ∈ kindEps kind`, uniformly in
 `y ∈ ℝ` and `σ ∈ [5/16, 7/16]`, `|F(σ+iy)| ≤ C c⁻¹/log(2+|y|)`, where `F = Φ_c - 1 = fctFintK` for the chosen zero pair of
 `fct:warp-asymp` (1). -/
 def FctDescentStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=

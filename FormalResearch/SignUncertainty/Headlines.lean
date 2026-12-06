@@ -30,27 +30,21 @@ public import FormalResearch.SignUncertainty.HbConstruction
 public import FormalResearch.SignUncertainty.HbUpperM1
 
 /-!
-# Paper I headline theorems from one input structure each (M0 skeleton)
+# Paper I headline theorems
 
 Source: `CFT/sign_uncertainty/paper/sign_uncertainty_core.tex`, introduction:
 `thm:intro-radii`, `thm:intro-hb`, `thm:intro-gap`. (The old `thm:intro-separation` (removed in QIprojects `41a108334`; superseded by `thm:ct-upper`) was deleted from the paper; its
-conditional proof is kept, not as a headline, in `SignSeparationLimsup.lean`.)
+proof is kept, not as a headline, in `SignSeparationLimsup.lean`.)
 
 Each headline is stated on the concrete objects of `Radii.lean` (Euclidean `A_sign^±(d)`, `r_CE(d)`,
-the prescribed-shell class, the Bessel-kernel Hankel thresholds) with the paper's constants, and is
-proved from an input structure whose fields are, one-to-one, the TeX theorems the paper's proof cites
-(field names are the TeX labels where the paper has one: `hb_thresholds_lower/upper`, `shell_reduction`,
-`ce_hb_lift`, ...; `gt:7.9`, the Euclidean radii as Hankel thresholds, is the theorem
-`hankel_euclid_dictionary` and no longer a field; `hb_thresholds_lower` (`HankelThresholds.lean`) and
-`shell_reduction_m1` (`shell_reduction_m1_proved`, `CEShellReduction.lean`) are theorems and no longer fields,
-and `shell_reduction_airy : ShellReduction ShellHBData.airy` is proved).
-**A field is an open theorem about the concrete objects**; progress is the number of open fields, and a
-field is discharged only by proving it (then it is dropped from the structure). The input structures
-deliberately have no `*_nonvacuous` witness: each field is an open theorem of the paper, so a witness
-would be the theorem itself (deliberate deviation from the usual non-vacuity requirement); where a field's
-satisfiability is in doubt the docstring says so. The three headlines are stated as in the paper.
+the prescribed-shell class, the Bessel-kernel Hankel thresholds) with the paper's constants and is proved
+unconditionally; no hypothesis structure is left on a headline path.  The statements equal the paper's
+(`SignUncertainty/PLAN.md` §1.1).  `gt:7.9`, the Euclidean radii as Hankel thresholds, is the theorem
+`hankel_euclid_dictionary`; `hb_thresholds_lower` (`HankelThresholds.lean`) and `shell_reduction_m1`
+(`shell_reduction_m1_proved`, `CEShellReduction.lean`) are theorems, and `shell_reduction_airy :
+ShellReduction ShellHBData.airy` is proved.
 
-Headlines and their inputs (open fields in bold):
+Headlines and the theorems they use:
 
 * `thm_intro_radii` (`thm:intro-radii`, `gt:7.9`, `gt:7.12`, `gt:7.12a`, the `O(1)` shape, part (iii) of
   `thm:ct-upper`), unconditional: the upper half `thm:hb-thresholds` at `(P,Q) = (1,0)` (`u1co:O9p`) is the theorem
@@ -63,20 +57,20 @@ Headlines and their inputs (open fields in bold):
 * `thm_intro_hb` (`thm:intro-hb` = `u1cl:multilevel` = `thm:hb-thresholds`, all Hermite–Biehler levels), unconditional:
   `hbMultilevelLower_proved D` (`HankelBootMultilevel.lean`), `hbConstruction_proved D` (`HbConstruction.lean`),
   `hankelAttainment_proved` (`HankelAttainment.lean`), and `hankelExactOrigin_proved` (`HankelExactOrigin.lean`)
-  discharge all fields of the former `HbMultilevelInputs D`.
+  are its inputs.
 * `thm_ce_canonical_iff` (`thm:intro-gap` = `thm:ce-canonical-iff`, parts (1)-(4), with (i)-(iv); the zero enumeration `t` exists and is unique: `HbZeroEnum.lean`), unconditional (
   `thm:ce-shell-reduction` is proved as `shellReduction_proved` in `CeShellReductionProved.lean`);
-  `ce_hb_lift` (`thm:ce-hb-lift`, weak positivity) is proved as `ce_hb_lift_proved` (`CeHbLift.lean`) and no longer a field,
-  and `shifted_lift` (`thm:ce-shifted-lift`) is proved as `ce_shifted_lift_proved` (`CeShiftedLift.lean`) and no longer
-  a field, giving unconditional `ce_airy_transfer_upper` (`thm:ce-airy-transfer`(1) upper bound,
+  `ce_hb_lift` (`thm:ce-hb-lift`, weak positivity) is proved as `ce_hb_lift_proved` (`CeHbLift.lean`),
+  and `shifted_lift` (`thm:ce-shifted-lift`) is proved as `ce_shifted_lift_proved` (`CeShiftedLift.lean`),
+  giving unconditional `ce_airy_transfer_upper` (`thm:ce-airy-transfer`(1) upper bound,
   `AiryRationalDensity.lean`). The extraction and
   constraint system `eq:ce-laplace-constraint` of `thm:ce-shell-gap` (Hankel form `HankelShellGapLimit`) is the
-  theorem `hankelShellGapLimit_proved` (`ShellGapExtract.lean`) and no longer a field; `thm:airy-square-attained` (1), (3) is the theorem `airySquareAttained` (`CeCanonicalDefs.lean`, from
-  `AirySquareSimple.lean`) and no longer a field, nor are `lem:airy-square-bound` (`Λ_m > a_m`: `airyLambdaSection_hb_gt_airyZero`, `AirySquareBound.lean`),
+  theorem `hankelShellGapLimit_proved` (`ShellGapExtract.lean`); `thm:airy-square-attained` (1), (3) is the theorem `airySquareAttained` (`CeCanonicalDefs.lean`, from
+  `AirySquareSimple.lean`), and so are `lem:airy-square-bound` (`Λ_m > a_m`: `airyLambdaSection_hb_gt_airyZero`, `AirySquareBound.lean`),
   `lem:airy-node-square` (`λ > τ_N > t_{m+e}`: `airy_node_square`, `AiryNodeSquare.lean`), `lem:airy-active-height`
   (`airy_active_height`, `AiryActiveHeight.lean`), `thm:airy-node-sign` (`airy_node_sign`, `airy_node_sum`,
   `AiryNodeSign.lean`), or `lem:ce-terminal-deflation` (`terminal_cardinal_integral`, `ce_terminal_deflation_full`, `CeTerminalDeflation.lean`); the `v = t_m` endpoint clause
-  `ShellGapEndpoint D` is the theorem `shellGapEndpoint_proved` (`ShellGapEndpoint.lean`) and no longer a field, and
+  `ShellGapEndpoint D` is the theorem `shellGapEndpoint_proved` (`ShellGapEndpoint.lean`), and
   `thm_ce_shell_gap` is proved; `one_profile_envelope` (`gt:3.1` envelope used in `prop:ce-one-profile`) is a theorem
   (`OneProfileEnvelope.lean`). Proved here: `one_profile_feasible_iff`, `one_profile_maximizer_exists`,
   `one_profile_threshold_le_and_endpoint_iff` (`prop:ce-one-profile`, `uLP_eq_tm_iff`), `even_m_laplace_sign`,
@@ -147,7 +141,7 @@ def OneProfileEnvelope (D : ShellHBData) : Prop :=
 /-- `prop:ce-one-profile`, attainment step: proved (`one_profile_envelope_aux`, `OneProfileEnvelope.lean`). -/
 theorem one_profile_envelope (D : ShellHBData) : OneProfileEnvelope D := one_profile_envelope_aux D
 
-/-! ### Input structures -/
+/-! ### Auxiliary facts -/
 
 /-- The concrete Bessel kernel `hankelPhi c` is a `HankelKernelData c` for `c ≥ 1`: proved
 (`hankelKernelData`, `HankelBesselData.lean`; no input needed). -/

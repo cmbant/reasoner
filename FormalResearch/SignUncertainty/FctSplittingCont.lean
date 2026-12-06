@@ -27,7 +27,7 @@ three elementary facts with no smoothness of `𝔰_c`:
 * `fctPhiHatAt_cubic`: `‖Φ̂_c(ζ)‖ ≤ M ‖ζ‖³` on `S̄ ∩ {‖ζ‖ ≤ 1}`.
 * `fctPhiHat_cont_cubic`: both clauses for `fctPhiHat h`, from `FctDescentStmt h` (`K₄ ≥ 1`).
 
-Class: proved from `FctDescentStmt` (named input).
+Class: proved from `FctDescentStmt` (a hypothesis here; proved as `fctDescent_uncond`).
 -/
 @[expose] public section
 

@@ -24,7 +24,7 @@ is defined on the closed strip without branch conventions.
 * `seedW_stripM1`: (M1) of `uct:admiss` for `W^seed` (holomorphic on `S`, continuous on `S̄`, real-symmetric, `O((1+|τ|)⁻²)`),
   from `uctSeedZ_bound` (`e^{-π|τ|}` decay of `H_*`), `norm_exp_neg_outerHbar_le` (`uct:outer-growth`) and the bound of `T`.
 
-**Proved.**  Not yet formalised: (M2) Hölder at `ζ=0,1` and (M3) for `W^seed`.
+**Proved.**  (M2) Hölder at `ζ=0,1` and (M3) for `W^seed` are `UctSeedWHolder`, `UctSeedEdge*`, assembled as `seedW_stripAdmissFull` (`UctSeedAdmiss`).
 -/
 
 @[expose] public section

@@ -17,7 +17,7 @@ Source: `CFT/sign_uncertainty/paper/general_theorems.tex`, `thm:ct-upper` (= `th
 * `IsHankelCEFeasible c T h g`, `hankelTCE c` (`CeHankelDefs.lean`): the Cohn--Elkies Hankel problem of
   `fourier_mellin.tex`.
 * `ce_nonzero_neg` (`CeNonzeroNeg.lean`) and `ce_radius` (`CeRadiusEq.lean`) are **proved** unconditionally.
-* `CtUpperCEInputs`: the single remaining TeX input `main_ce` (`fct:main-ce`, the CE upper bound with nonemptiness).
+* `CtUpperCEInputs`: the single hypothesis `main_ce` (`fct:main-ce`, the CE upper bound with nonemptiness), proved as `ctUpperCEInputs` (`FctCeMainCE`).
 * `ct_upper_of_inputs`: parts (i), (ii) of the theorem, proved from the unconditional `ct_lower`, `ce_nonzero_neg`,
   `ce_radius`, `physical_positive_exists`, `fct_main_hankel_of_positive`, and `CtUpperCEInputs` (`main_ce`); the integer-`d`
   statements for `A_sign^±` use the proved `hankel_euclid_dictionary`, `hankelT0_eq_hankelT`, and the Schwartz/`L¹`
@@ -165,10 +165,10 @@ lemma ctDelta5_pos_sub_neg (c : ℝ) :
 
 /-! ### The theorem -/
 
-/-- **The TeX result used by `thm:ct-upper` and not yet in Lean** (`general_theorems.tex`, proof of `thm:ct-upper`):
+/-- **The TeX result used by `thm:ct-upper` as a hypothesis structure** (`general_theorems.tex`, proof of `thm:ct-upper`; proved as `ctUpperCEInputs`, `FctCeMainCE`):
 * `main_ce` (`fct:main-ce`, `constant_terms_five.tex`): the Cohn--Elkies upper bound
   `T_c^CE ≤ Δ₅^-(c) + C c^{-3/4}` for real `c ≥ c₀`, together with nonemptiness of the feasible set.
-(`ce_nonzero_neg` and `ce_radius` are now proved unconditionally in `CeNonzeroNeg` and `CeRadiusEq`.) -/
+(`ce_nonzero_neg` and `ce_radius` are proved unconditionally in `CeNonzeroNeg` and `CeRadiusEq`.) -/
 structure CtUpperCEInputs : Prop where
   main_ce : ∃ Cp c₀ : ℝ, ∀ c : ℝ, c₀ ≤ c →
     (∃ T h g, IsHankelCEFeasible c T h g) ∧ hankelTCE c ≤ ctDelta5 (-1) c + Cp * c ^ (-(3 / 4 : ℝ))

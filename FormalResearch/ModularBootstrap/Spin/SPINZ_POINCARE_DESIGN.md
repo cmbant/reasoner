@@ -1,5 +1,7 @@
 # SPIN-Z route 2.2: design of the Poincare / Kloosterman / signed-Liouville / Narain layer
 
+**Status:** the targets of this design are all proved (the `done` / `open` tags below are those of the run that wrote each row). The current status and module map are in `SPINZ_PARTL_PLAN.md`.
+
 Written in SPIN-Z run 6.  Sources: `CFT/modular_bootstrap/paper/spinning_integer_{poincare,liouville,multipliers}.tex`
 (`isl:F0`, `isl:F1`, `isl:I2`, `spinnotes:L0a`, `L0b`, `L1`, `L2`, `L3`, `isl:H1`).  Sizes: S < 100 lines, M 100-400, L 400-1500, XL > 1500 (Lean lines, rough).
 Legend as in `SPINZ_ROUTE.md` (EX = already in Lean, ENC = assumed enclosure, NEW = to prove).

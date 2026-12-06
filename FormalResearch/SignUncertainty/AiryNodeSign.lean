@@ -26,9 +26,7 @@ Main results:
   (2) in particular `u_sh = b` whenever `t_{m+2} ≤ b = u_LP < t_m` (optimizer existence from
       `one_profile_envelope_aux` and `one_profile_maximizer_exists`).
 
-These theorems discharge the former `node_sum` and `node_sign` fields of `CeCanonicalInputs`
-(making the implicit zero-enumeration hypothesis `ht : IsHbZeroEnum D.P D.Q t` explicit where `t`
-appears).
+The zero-enumeration hypothesis `ht : IsHbZeroEnum D.P D.Q t` is explicit where `t` appears.
 -/
 
 @[expose] public section
@@ -237,8 +235,7 @@ theorem not_exists_airy_node_sum_gt (D : ShellHBData) {t : ℕ → ℝ} (ht : Is
   linarith
 
 /-- **`thm:airy-node-sign`, cumulative node-sum criterion (`ce_airy_lp_proofs.tex`, lines 611–626):**
-proves the former `node_sum` field of `CeCanonicalInputs` (with the zero-enumeration hypothesis
-`ht : IsHbZeroEnum D.P D.Q t`). -/
+for the zero enumeration `ht : IsHbZeroEnum D.P D.Q t`. -/
 theorem airy_node_sum (D : ShellHBData) {t : ℕ → ℝ} (ht : IsHbZeroEnum D.P D.Q t) :
     ∀ b : ℝ, uLP D = (b : EReal) → b < D.tm → ∀ H : ℂ → ℂ, OneProfileFeasibleWitness D b H →
       (∃ c : ℝ, b ≤ c ∧ c < D.tm ∧ (H (c : ℂ)).re = 0 ∧
@@ -360,8 +357,7 @@ private lemma exists_optimizer_of_uLP_eq (D : ShellHBData) {b : ℝ} (hb : uLP D
 
 /-- **`thm:airy-node-sign` (`ce_airy_lp_proofs.tex`, lines 607–643):**
 (1) three-alternation node-sign criterion for any weak optimizer `H` at `b = u_LP < t_m`, and
-(2) `u_sh = b` whenever `t_{m+2} ≤ b = u_LP < t_m` (`ht : IsHbZeroEnum D.P D.Q t`).
-Proves the former `node_sign` field of `CeCanonicalInputs`. -/
+(2) `u_sh = b` whenever `t_{m+2} ≤ b = u_LP < t_m` (`ht : IsHbZeroEnum D.P D.Q t`). -/
 theorem airy_node_sign (D : ShellHBData) {t : ℕ → ℝ} (ht : IsHbZeroEnum D.P D.Q t) :
     (∀ b : ℝ, uLP D = (b : EReal) → b < D.tm → ∀ H : ℂ → ℂ, OneProfileFeasibleWitness D b H →
       (¬ ∃ t₁ t₂ t₃ : ℝ, t₁ < t₂ ∧ t₂ < t₃ ∧ b < t₁ ∧ t₃ ≤ D.tm ∧ at47_Nf D.P D.Q t₁ = 0 ∧

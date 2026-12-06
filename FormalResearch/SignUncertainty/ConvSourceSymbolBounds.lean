@@ -20,9 +20,9 @@ function calculus `convWdGood`).
   `‖z‖^{-k-1}` for `‖z‖ ≥ 1` and the bound `‖z‖^{1/2-k}` for `‖z‖ ≤ 1` for `k = 1, 2, 3`, and the Hölder
   estimate at `0` (class: proved, unconditional).
 
-Not formalised here: the passage `δ ↓ 0` to the boundary `Re z = 0` (`ŵ_h(q) = L w_h(iq)` as a
+Not in this module: the passage `δ ↓ 0` to the boundary `Re z = 0` (`ŵ_h(q) = L w_h(iq)` as a
 derivative of continuous extensions), the term `γ ε/(1+iq)` of `ŵ_c` beyond `convS_lapW_exp`, and the
-Leibniz combination with the seed symbol `W_{g_1}` (item (4) of `ceo:conv`).
+Leibniz combination with the seed symbol `W_{g_1}` (item (4) of `ceo:conv`); these are `ConvSourceEdge*`.
 
 The moments `y^k w_h` need the derivative bounds of the product, which the good-function calculus
 `convWdGood` of `ConvSourceWeightDeriv` gives directly (`convS_momentData`), so the bounds do not

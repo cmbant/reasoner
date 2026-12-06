@@ -18,7 +18,7 @@ Paper I (`constant_terms_five.tex`), `fct:splitting` (2) ("`Φ̂_c` ... is real-
 * `fctPhiWarp_conj`, `fctPhiHatAt_conj`: the glued `Φ^warp_c` and `Φ̂_c = Φ^warp_c/N_c + β_c q₁` are real-symmetric on `S̄` (`N_c`, `β_c` are real).
 * `fctPhiHat_conj`: the `conj` clause of `SplittingData` for `fctPhiHat h`, from `FctDescentStmt h`.
 
-Class: proved from `FctDescentStmt` (named input).
+Class: proved from `FctDescentStmt` (a hypothesis here; proved as `fctDescent_uncond`).
 -/
 @[expose] public section
 

@@ -25,7 +25,7 @@ Paper I (`constant_terms_five.tex`), `fct:splitting` (2), `left_c2` clause of `S
 * `fctPhiHat_left_c2`: discharges `SplittingRest.left_c2` for `fctPhiHat h` from `FctDescentStmt` (`K₄ ≥ 1`).
 
 Class: `fctPsi_contDiffOn_left` is unconditional in `D_{τ₁}` data (`CompData`), `fctPhiHat_left_c2` is proved
-from `FctDescentStmt` (named input).
+from `FctDescentStmt` (a hypothesis here; proved as `fctDescent_uncond`).
 -/
 
 @[expose] public section

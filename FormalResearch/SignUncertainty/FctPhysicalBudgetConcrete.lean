@@ -33,7 +33,7 @@ of the warp-zero statement (`physL1_leK kind`); `L₁ ≍ δ_L ≍ c^{-1/2}` is 
 
 **Remaining named inputs.**  `T₁`, `α` come with `|T₁ - Δ₅| ≤ C c⁻¹`, `|α| ≤ C c^{-2/3}`
 (`FctWarpZeroStmt`, `fct:warp-asymp` (1)) and `n_c = 1/N_c` with `N_c = 1 + O(c⁻¹)` (`FctSplittingNormStmt`, `fct:splitting` (2); `nc_inv_boundK kind`).
-Left: `hdef` (`B = (fct:B-physical)`) and the symbol-class input `hR` of Lemma FCT.7b (b); `hT` is proved (`physT_symWK kind`).
+Left: `hdef` (`B = (fct:B-physical)`) and the symbol-class input `hR` of Lemma FCT.7b (b) (proved in `FctRSymbol`); `hT` is proved (`physT_symWK kind`).
 
 Class: proved under the explicit hypotheses `hdef`, `hR` (and the fields of `I`); `hvac`, `hsize` (scales), `hα`, `hn` and `hO` are proved.
 -/

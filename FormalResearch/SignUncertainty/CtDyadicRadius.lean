@@ -15,12 +15,12 @@ public import FormalResearch.ModularBootstrap.FiveTerm.LowerDyadic
 `constant_terms_lower.tex`, `ct:dyadic` (2) (since PR 298, unconditional): there is a good Airy radius
 `R ∈ [c₁²c^{2/3}, 4c₁²c^{2/3}]` with `η(R) ≤ C c^{-1/3}`, for the concrete `η = ctEta` and good radii `ctGoodRadius`
 (`CtDyadicEta`).  The proof of the paper (two Cauchy moments, an area bound, averaging over a positive-measure set of good
-radii) is formalised here down to two named hypotheses about the concrete objects:
+radii) is formalised here down to two hypotheses about the concrete objects (both proved for small `c₁`):
 
 * `CtChartComplex c₁` (`CtDyadicEta`): the complex chart facts of `ct:cfu` / `ct:phic-exp`; **proved** for every small `c₁`
-  (`ct_chart_complex`, `CtChartPsiAnalytic`), so only `CtBandData` remains in `ct_dyadic_radius_small`;
+  (`ct_chart_complex`, `CtChartPsiAnalytic`);
 * `CtBandData c₁` (`CtDyadicGReg`): the two top-scale outputs of `ct:dyadic` (1) used by (2): `(ct:cov)` on the circle
-  `|ũ'| = R_J` and the first `v`-moment of `(ct:half)` at `R_J`, for `A = √R_J`;
+  `|ũ'| = R_J` and the first `v`-moment of `(ct:half)` at `R_J`, for `A = √R_J`; proved as `ctBandData_small` (`CtBandTop`);
 
 Proved from `CtBandData c₁` and the Type-(I) envelope (`CtDyadicGReg`, `ctGRegData_of_band`): the boundary inputs `CtGRegData c₁` of
 the Cauchy-moment argument for `G_reg` (`ctGReg`) at `A = √R_J`: the arc mass `∫_0^π ‖G_reg(Ae^{iy})‖ A dy ≤ C/A` and the absolute
@@ -203,8 +203,8 @@ theorem ct_eta_transfer {c₁ : ℝ} (hc₁ : 0 < c₁) (hch : CtChartComplex c�
 
 /-- **`ct:dyadic` (2)**, for the concrete `η = ctEta` and good radii `ctGoodRadius`: for `c ≥ c₀`, `ε = ±1` and every feasible `f` with
 `M[f] = 1` and `ũ₁ > φ_c(a₁)`, there is a good Airy radius `R ∈ [c₁²c^{2/3}, 4c₁²c^{2/3}]` with `η(R) ≤ C c^{-1/3}`
-(`C, c₀` independent of `c`, `ε`, `f`, `T`).  Conditional on the two named hypotheses `CtChartComplex c₁`, `CtBandData c₁`
-(see the module docstring); the proof is `ctGRegData_of_band`, the Cauchy-moment area bound, Markov selection on Paper II's
+(`C, c₀` independent of `c`, `ε`, `f`, `T`).  Conditional on the two hypotheses `CtChartComplex c₁`, `CtBandData c₁`
+(see the module docstring; discharged in `CtBandTop`); the proof is `ctGRegData_of_band`, the Cauchy-moment area bound, Markov selection on Paper II's
 positive-measure set of good radii, and the unfolding `ct_eta_transfer`. -/
 theorem ct_dyadic_radius {c₁ : ℝ} (hc₁ : 0 < c₁) (hch : CtChartComplex c₁) (hband : CtBandData c₁) :
     ∃ C c₀ : ℝ, ∀ c : ℝ, c₀ ≤ c → ∀ ε : ℝ, (ε = 1 ∨ ε = -1) →

@@ -88,8 +88,9 @@ there are constants `θ₃` and `C` such that, with
 `θ_1^- = 2π ∫_0^∞ u_r(t) cosh(πt)/sinh²(πt) dt - 1` and `θ_1^+ = θ_1^- - π`,
 `|θ_ε(τ) - θ_1^ε τ - θ_3^ε τ³| ≤ C |τ|⁵` for `|τ| ≤ 1` (`θ_3^ε = θ_ε'''(0)/6`).
 
-Scope: the Taylor structure, oddness and the exact linear coefficient *as an integral*.  **Not proved:** the closed forms
-`θ_1^- = -3 log 2 + I_0` (evaluation of the integral) and `θ_3^- = ζ(3)/2 + c_{3,mp}`, `θ_3^+ = θ_3^- + π³/6`; see the report. -/
+Scope: the Taylor structure, oddness and the exact linear coefficient *as an integral*.  The closed forms
+`θ_1^- = -3 log 2 + I_0` and `θ_3^- = ζ(3)/2 + c_{3,mp}`, `θ_3^+ = θ_3^- + π³/6` are `CtOuterTheta1` and
+`CtOuterTheta3` (`CtOuterTheta3.ct_outer_part2_taylor_values`). -/
 theorem ct_outer_part2_taylor (ε : ℝ) :
     ∃ θ₁ θ₃ C : ℝ,
       θ₁ = 2 * (∫ t in Set.Ioi (0 : ℝ), π * uR t * Real.cosh (π * t) / Real.sinh (π * t) ^ 2) - 1 -

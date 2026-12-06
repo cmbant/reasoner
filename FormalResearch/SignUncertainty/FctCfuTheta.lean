@@ -9,13 +9,12 @@ public import FormalResearch.SignUncertainty.FctChart
 /-!
 # The abstract phase-perturbation data and the chart (F2a, `fct:comp-cfu`, Steps 1-3)
 
-`CfuTheta` is the hypothesis structure whose fields are the bounds that `fct:comp-D` will provide (the rescaled `Θ_X`, and the
+`CfuTheta` is the hypothesis structure whose fields are the bounds that `fct:comp-D` provides (the rescaled `Θ_X`, and the
 smooth remainders `m̃`, `θ̃`, all `C^18` with bounds `M`).  `CfuTheta.r` is the resulting phase perturbation on the parameter
 box `OmT t` of `(ℓ, λ, α)`, `cfuR_jc` its `C^18` bound `C₀ t²` (`t = c^{-1/4}`), and `cfu_chart` the chart of `cfu_chart_core`
 with all `C^16` bounds `≤ C t² = C c^{-1/2}`.
 
-Class: proved under the explicit hypothesis `CfuTheta` (satisfiable: all-zero instance; the genuine instance needs `fct:comp-D`
-and the Whitney extension, not yet formalised).
+Class: proved under the explicit hypothesis `CfuTheta` (satisfiable: all-zero instance; the genuine instance is `concrete_cfu_exist`, `FctConcreteCfu`).
 -/
 
 @[expose] public section

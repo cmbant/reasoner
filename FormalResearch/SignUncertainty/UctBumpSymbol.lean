@@ -13,13 +13,13 @@ Notation: `bumpLaplace B s = B̂(s) = ∫ e^{-sx} B(x) dx`, `bumpLambda α δ = 
 Formalised here: `bump_laplace_decay` (the estimate, with `C_r` depending only on `b, α, β, r, K`; the restriction `σ ≤ 1` is not needed), proved as in the TeX
 (`r₁`-fold integration by parts retaining `e^{-bcσδ}`, `laplace_ibp`, `laplace_pow`; `L¹` bounds of `B` and `B^{(r₁)}`, `l1_le`, `J0_le`, `l1_big`; minimum of the two bounds).
 
-Not formalised (rest of `uct:bump-symbol`): (i) admissibility of `ΔW_c(ζ) = c^{-1/3} B̂(cζ)` in the sense of `uct:admiss` with Hölder exponent `1/2`
+Not in this module (rest of `uct:bump-symbol`; (i) is `UctBumpSymbolAdmiss`, `UctBumpEdge`, (ii) is `UctBumpMain`, (iii) is `UctBumpRefl`, (iv) is `UctBumpE0`): (i) admissibility of `ΔW_c(ζ) = c^{-1/3} B̂(cζ)` in the sense of `uct:admiss` with Hölder exponent `1/2`
 (hypotheses `StripAdmissData` of `StripAdmiss.lean`: (M1) follows from the present estimate with `r = 2` (holomorphy on the open strip and continuity on the closed strip of a
 Laplace transform of an integrable profile are not yet recorded for this `B̂`), (M2) at `ζ = 1`, (M3) at `ζ = 0`: the split of `x^j B` at `x = 1/|s|` and the
 `j+1` integrations by parts for `j = 1, 2`); (ii) the bound `C M (cδ)^{-1} Λ_α(δ) e^{-κ c δ^{3/2}}` of the main density for `L ≤ bδ/2` (vertical representation
 `admiss_vert_rep` on `σ = k√δ` plus the phase bound `im_stripG_ge_gaussian` of `mat:T3`(3) in the form needed for this `σ`); (iii) the reflected-density bound `C M (cδ)^{-1} Λ_α(δ) e^{-bcδ/2} min(1, L_+^{-2})`
 (boundary derivatives of `B̂(c(1 - iτ))`, two integrations by parts against `e^{icLτ}` with the Binet and `m`-bounds `ct:binet-decay`); (iv) the exact Fourier inversion
-identity `(uct:E0-def)`.  Items (ii)-(iv) rest on the strip-kernel machinery of `StripAdmiss*`, `MellinLift*` for a general (non-seed) symbol and on `ct:binet-decay`.
+identity `(uct:E0-def)`.  Items (ii)-(iv) rest on the strip-kernel machinery of `StripAdmiss*`, `MellinLift*` and on `ct:binet-decay`.
 
 Class: proved, no hypotheses.  Axiom guards are at the end.
 -/

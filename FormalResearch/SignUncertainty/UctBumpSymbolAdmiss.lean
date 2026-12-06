@@ -11,8 +11,8 @@ With `BumpProfile` and `bump_laplace_decay` of `UctBumpSymbol`:
 * `bump_stripM1`: `StripM1` of `StripAdmissLift` (holomorphic on the open strip, continuous on the closed strip, real-symmetric, `(1+|τ|)^{-2}` decay; the constant depends on `c, δ, M`).
   Ingredients: holomorphy on `Re s > 0` and continuity on `Re s ≥ 0` of the Laplace transform of an integrable profile (`differentiableOn_laplace`, `continuousOn_laplace`).
 * `bump_holder_one`: the Hölder bound at `ζ = 1` (exponent `1/2`, via a Cauchy estimate, in fact Lipschitz).
-Not formalised: (M3) at `ζ = 0` (`StripEdge0` with `α = 1/2`: the boundary derivatives of `B̂(icτ)`, i.e. conditionally convergent Laplace transforms of `xB`, `x²B`, to be
-handled by integrating by parts after damping and passing to the limit, as in the TeX), the density bounds and `(uct:E0-def)`.
+Not in this module: (M3) at `ζ = 0` (`UctBumpEdge`; `StripEdge0` with `α = 1/2`: the boundary derivatives of `B̂(icτ)`, i.e. conditionally convergent Laplace transforms of `xB`, `x²B`, to be
+handled by integrating by parts after damping and passing to the limit, as in the TeX), the density bounds (`UctBumpMain`, `UctBumpRefl`) and `(uct:E0-def)` (`UctBumpE0`).
 
 Class: proved, no hypotheses.  Axiom guards are at the end.
 -/

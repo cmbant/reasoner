@@ -17,7 +17,8 @@ threshold `T_{δ_gap}`), `u₁ = a₁ + δ_gap / c_tip ∈ (a₁, a₁/2]`, `a_n
 `M[Φ_n] = 1`, feasible on `Ω_0^ℤ(T_n)` with `Φ_{n,vac} ≥ -a_n^{-42}`, `N = 6K`, `μ = 3K`.
 `L8Feasible u₁ s` is exactly this data; `spinZSlackL8_of_signFacts` shows that it is `L8Seq.Admissible`,
 applies `L8Seq.rowFacts` and `le_airyZero`, and so proves `SpinZSlackL8` from `SpinZEnclosures` and
-the single named Prop `L8SignFacts` (the `neg`, `signed`, `nontriv` fields at `u₁`).
+the single Prop `L8SignFacts` (the `neg`, `signed`, `nontriv` fields at `u₁`), which `SpinZL8Sign`
+(`l8SignFacts_of_localisation`) proves from `SpinZL6Localisation`.
 -/
 
 @[expose] public section
@@ -54,7 +55,7 @@ structure L8Feasible (u₁ : ℝ) (s : L8Seq) : Prop where
     0 ≤ spinEvalT (s.Φ n) p
   vac : ∀ n, -(s.a n ^ 42)⁻¹ ≤ spinPhiVac (s.a n) (s.Φ n)
 
-/-- **Named input `L8SignFacts`** (`spinnotes:L8`: the feasibility, signed-mass and nontriviality steps).
+/-- **`L8SignFacts`**, proved in `SpinZL8Sign` (`spinnotes:L8`: the feasibility, signed-mass and nontriviality steps).
 For every `u₁ ∈ (a₁, a₁/2]` there is a spin cutoff constant `C₁ > 0` (the `C₁` of `spinnotes:L6`) such
 that for every contradiction sequence at `u₁` with this `C₁`, the rows `H̃_j` have: vanishing negative
 mass on `[-R, u₁]` (`spinnotes:L5`, `eq:L28`, and the Cardy ratio `cardyRatio_close`), signed mass
@@ -102,7 +103,7 @@ lemma spinZGapThr_mono {c δ ε : ℝ} (hc : 1 ≤ c) (h : δ ≤ ε) : spinZGap
 
 /-! ### The skeleton -/
 
-/-- **Theorem L.8 (`spinnotes:L8`) from the named sign facts**: `SpinZSlackL8` follows from
+/-- **Theorem L.8 (`spinnotes:L8`) from `L8SignFacts`**: `SpinZSlackL8` follows from
 `SpinZEnclosures` and `L8SignFacts`, by the contradiction sequence, `L8Seq.rowFacts`, `L8Limit.ofRows`
 and `L8Limit.le_airyZero`. -/
 theorem spinZSlackL8_of_signFacts (E_enc : SpinZEnclosures) (h : L8SignFacts) : SpinZSlackL8 := by

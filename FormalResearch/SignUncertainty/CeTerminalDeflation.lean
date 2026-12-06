@@ -20,8 +20,7 @@ Main results:
 * `ce_terminal_deflation_full` (`lem:ce-terminal-deflation`, full statement): under
   `∀ y > 0, 0 ≤ airyLaplace (-D.G) y`, the above plus the Laplace lower bound `(eq:ce-deflation-pos)`
   `airyLaplace H_N y ≥ I_N exp(t_m y - y³ / 12) > 0` for all `y ≥ 0`. The Laplace hypothesis is used only for
-  this last clause (and implies `m` odd); `terminal_cardinal_integral` proves the former `terminal_deflation`
-  field of `CeCanonicalInputs` and makes `Headlines.uSh_eq_tm_of_canonical` unconditional.
+  this last clause (and implies `m` odd); `terminal_cardinal_integral` makes `Headlines.uSh_eq_tm_of_canonical` unconditional.
 -/
 
 @[expose] public section

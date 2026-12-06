@@ -15,7 +15,7 @@ public import FormalResearch.SignUncertainty.FctWarpTailBounds
 /-!
 # Macroscopic-band physical positivity (`fct:physical-positive` (iii))
 
-`fct_physical_mac_pos`, **conditional on the open input `FctWarpMacStmt h`** (`fct:warp-asymp` (3), lower-bound form):
+`fct_physical_mac_pos`, **conditional on `FctWarpMacStmt h`** (proved as `fctWarpMacStmt_proved`; `fct:warp-asymp` (3), lower-bound form):
 on `3δ_L ≤ L ≤ ¼ log c` the bump `physBump_mac_lower` compensates the warp expansion, leaving the margin
 `½ c^{-1} n γ η (O + F) ≥ (K₁/32) c^{-1} I_fl (c^{-1} + c^{-2} L^{-2})`, which beats the warp/bump errors for
 `K₁ ≥ K₁^{mac}` (independent of `K_d`) and the `g₁` term `K_d c^{-13/12} h_{g₁} = O(K_d c^{-1/4}) · c^{-2} L^{-3/2}`.

@@ -31,7 +31,7 @@ Paper I (`constant_terms_five.tex`), Section FCT.3 (`fct:s3-warp`, `(fct:A-Psi-d
 (`Classical.epsilon`; the junk value for `c < c₀` is never used), `fctWarpT1`, `fctWarpAlpha` the data `T₁`, `α`; `fctWarpZero_of_solve` recovers
 the size statement `FctWarpZeroStmt`, which the rest of `fct:main-hankel` consumes.  The exact IBP identity `(fct:exact-ibp)` is not part of this file.
 
-Class: definitions; `FctWarpSolveStmt` is a named input (open).
+Class: definitions; `FctWarpSolveStmt` is proved as `fctWarpSolve_uncond` (`FctWarpSolve`).
 -/
 @[expose] public section
 

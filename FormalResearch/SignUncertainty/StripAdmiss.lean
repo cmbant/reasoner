@@ -563,7 +563,7 @@ Fix `c ≥ 2`, `0 < α < 1` and `W̃` with `StripAdmissData α W` ((M1), (M2) at
     `F ∈ L¹((0,∞), ρ₀ dΔ)`; and `|F(r²/2)| ≤ C'' (1+r)^{-2c} (log(2+r))^{-1-α}` (`r ≥ 0`), which for `d = 2c ∈ ℕ` is the decay bound of the radial function
     `x ↦ f(|x|²/2)` on `ℝ^d`.
 
-Scope and limits: part (3) (Hankel reflection) is not formalised; the hypotheses are those of the paper's statement except that (M2) at `ζ = 0` and (M3) at the edge `ζ = 1`, used only for (3),
+Scope and limits: part (3) (Hankel reflection) is not in this theorem (`uct_admiss_part3`, `uct_admiss_full`); the hypotheses are those of the paper's statement except that (M2) at `ζ = 0` and (M3) at the edge `ζ = 1`, used only for (3),
 are not assumed.  The paper's constants `C'`, `C''` depend on `c`, `α` and `W̃`; here they are existentially quantified. -/
 theorem uct_admiss {c α : ℝ} {W : ℂ → ℂ} (hc : 2 ≤ c) (hα0 : 0 < α) (hα1 : α < 1) (hW : StripAdmissData α W) :
     -- (1)

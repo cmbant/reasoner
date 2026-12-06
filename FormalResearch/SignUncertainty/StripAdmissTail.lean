@@ -14,7 +14,7 @@ Source: `CFT/sign_uncertainty/paper/mellin_airy_toolkit.tex`, proof of Lemma T.8
 (`outerK`), the vertical representation at `σ = 0` reads `(f ρ₀)(cξ) = (2πξ)⁻¹ ∫ g(τ) e^{ic Φ_Ph(τ; L)} dτ`, `L = log π²ξ`, and the oscillatory tail lemma
 `osc_tail` (`StripAdmissOsc`) with the phase facts `Φ_Ph' ≥ L/2` on `|τ| ≤ τ_*(L)`, `|Φ_Ph''| ≤ 2`, `|Φ_Ph'''| ≤ π²/3` gives `L^{-1-α}`.
 
-* `StripEdge0`: hypothesis (M3) for the edge trace `g_0(τ) = W̃(iτ)` (the edge `ζ = 1` enters only part (3) of `uct:admiss`, not formalised here);
+* `StripEdge0`: hypothesis (M3) for the edge trace `g_0(τ) = W̃(iτ)` (the edge `ζ = 1` enters only part (3) of `uct:admiss`, `uct_admiss_part3`);
 * `oscData_mul`: `p_c · g_0` satisfies the amplitude hypotheses of `osc_tail`;
 * `admiss_tail`: `|(f ρ₀)(cξ)| ≤ C' ξ⁻¹ L^{-1-α}` for `L ≥ 4`.
 

@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
   obtained by the mean value inequality along the segment from the weighted jets `E_jets` of `∂_v V` (`FctHomotopyJets`);
 * `ChartSetup.V_diff_jets`: the same for the chart of `FctChartSetup`.
 
-The `ℓ`-derivative line (weights `3 - j`) and the comparison `A_λ ≍ A_0` are in `FctEJetsU`/`FctChartAcomp`; `(fct:dJ-jets)` is not formalised.
+The `ℓ`-derivative line (weights `3 - j`) and the comparison `A_λ ≍ A_0` are in `FctEJetsU`/`FctChartAcomp`; `(fct:dJ-jets)` is `FctDJet*`.
 
 Class: proved, no hypotheses beyond those stated.
 -/

@@ -9,7 +9,7 @@ A pair `(h, ĥ)` with `ĥ = 𝓗_c h` is the sum and difference of the `σ = ±1
 `f_σ ∈ 𝒜_c^σ`.  `ceHankelPair_of_eigenfns` records the algebra: if `f₋(0) = 0 < f₊(0)` (the tuning of `η_c` in `thm:ce-hb-lift`),
 `f₊ ≥ f₋` on `[0, ∞)` (`ĥ ≥ 0`) and `f₊ + f₋ ≤ 0` on `[T, ∞)` (`h ≤ 0`), then `G = (f₊ + f₋)/2` has every property required in
 `CeHankelPair` for the dimension `d = 2c` except the bound on `T`.  The signs `f₊ ≥ f₋` and `f₊ + f₋ ≤ 0` are the Fourier and physical sign
-theorems (pre-edge, window, post-edge; `O.6`) of the paper, not proved here.
+theorems (pre-edge, window, post-edge; `O.6`) of the paper (`CeLiftSignMain`, `CePostEdge`).
 -/
 
 @[expose] public section

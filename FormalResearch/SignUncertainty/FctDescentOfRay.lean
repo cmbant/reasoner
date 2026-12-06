@@ -24,11 +24,11 @@ Paper I (`constant_terms_five.tex`), Lemma FCT.6 `fct:splitting` (1), proof, ste
   4. `(d)` `|W^{(j)}(ζ+is)| ≤ B₀ |A₀(ζ)| e^{-3s}`, `j = 0,1,2` (the paper's `C|A₀(ζ)|(1+s)^C e^{-πs}` is below `C' e^{-3s}`; `|A₀(ζ)|` is
      `‖N(ζ)‖/‖e^{cΦ(ζ)}‖`), `W = K₀A_ε/(e^{cΦ}Φ')`;
   5. `|W(ζ)/A₀(ζ) - 1| ≤ B₀ c⁻¹/log(2+y)` (`W(ζ)/A₀(ζ) = 1 - L₁(1-φ_kill)/(g_tan+L₁)`, `fct:phikill` (1)).
-* `FctRayStmt h`: these estimates hold uniformly in `ε = ±1`, `c ≥ c₀`, `σ`, `y ≥ 0`, for the chosen zero pair.  This is the named input replacing `FctDescentStmt`.
+* `FctRayStmt h`: these estimates hold uniformly in `ε = ±1`, `c ≥ c₀`, `σ`, `y ≥ 0`, for the chosen zero pair.  It is proved as `fctRayStmt_uncond` (`FctRayShift`) and replaces `FctDescentStmt` as the hypothesis of `fctDescent_of_ray`.
 * `fctDescent_of_ray`: **`FctRayStmt h → FctDescentStmt h`**: the two integrations by parts (`fctRay_ibp_bound`, `fctPhiC_ray_bound`), the monotone phase, and the
   reflection `y ↦ -y` (real symmetry of `F`).
 
-Class: proved from `FctRayStmt` (named input).
+Class: proved from `FctRayStmt` (itself proved: `fctRayStmt_uncond`).
 -/
 @[expose] public section
 
@@ -58,13 +58,13 @@ structure FctRayData (kind : StripKernelChoice) (K4 ε c L1 α B0 q0 : ℝ) (ζ 
   W_near_one : ‖fctRayE c L1 ζ * fctRayWK kind K4 ε c L1 α ζ / fctRayNK kind K4 ε c L1 α ζ - 1‖ ≤
     B0 / (c * Real.log (2 + ζ.im))
 
-/-- **The named input replacing `FctDescentStmt`** for the kernel `kind` (`fct:splitting` (1), steps (a)-(e)): the interior-strip ray
+/-- **The hypothesis of `fctDescent_of_ray`** (proved: `fctRayStmt_uncondK`) for the kernel `kind` (`fct:splitting` (1), steps (a)-(e)): the interior-strip ray
 estimates `FctRayData` hold uniformly for `ε ∈ kindEps kind`, `c ≥ c₀`, `5/16 ≤ σ ≤ 7/16`, `y ≥ 0`, for the zero pair of the solve `h`. -/
 def FctRayStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : FctWarpSolveStmtK kind K4) : Prop :=
   ∃ B0 q0 c₀ : ℝ, 0 < q0 ∧ ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → ∀ σ y : ℝ, 5 / 16 ≤ σ → σ ≤ 7 / 16 → 0 ≤ y →
     FctRayData kind K4 ε c (fctWarpL1K kind h ε c) (fctWarpAlphaK kind h ε c) B0 q0 ((σ : ℂ) + y * Complex.I)
 
-/-- The star case `FctRayStmtK .star` (the named input for `H_*`). -/
+/-- The star case `FctRayStmtK .star` (the hypothesis for `H_*`; `fctRayStmt_uncond`). -/
 def FctRayStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop := FctRayStmtK StripKernelChoice.star h
 
 /-- `N^{(kind)}(ζ) ≠ 0` on the band `0 < Re ζ < 1/2` (`H_0/G_ε` nonvanishing from the kernel bundle). -/

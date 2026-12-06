@@ -25,24 +25,25 @@ energy cut `l6Low K1 a = κ_* a - K1 a^{1/3} (log a)^{2/3}`, the box cut
 
 **Status.**
 * Part (b) is **proved**: `spinZ_L6_eqL29_slice` from `L6OutsideBox`, and `spinZ_L6_eqL29_of_missing`
-  from the named missing pieces. It uses `L5`(4) (`spinZ_L5_eqL28`), the ENNReal split of the region
+  from the pieces of `L6OutsideMissing`. It uses `L5`(4) (`spinZ_L5_eqL28`), the ENNReal split of the region
   into box and outside, and the spin-slice box sum `l6_box_le_slice_sum`. The constant obtained is
   `1/2 - O(a^{-20})`, which implies the paper's `1/4`.
-* Part (a) is **reduced to named pieces**, `L6OutsideMissing CT` (`l6_outside_of_missing`):
-  - proved: range (i) `Δ = j/(2a) ≤ 5·10⁻⁵` on the Airy window (`l6_rangeI`, from
+* Part (a) is reduced to the pieces of `L6OutsideMissing CT` (`l6_outside_of_missing`), each proved from
+  `SpinZEnclosures` in a later module (`l6OutsideBox_of_lowE`, `SpinZL6RangeII`):
+  - range (i) `Δ = j/(2a) ≤ 5·10⁻⁵` on the Airy window (`l6_rangeI`, from
     `spinZ_scaledTip_poly_full`); range (iv) `b' ≤ ρ` (`l6_rangeIV`, from `spinZ_eqL18a`); the
     `ν̃_V` slice transfer `lintegral_nuTildeV_le_of_slice` (from `lintegral_nuTildeV`, the density
     bound `gg ≤ 2ρ_V` and `rhoV_le_exp`); the window `0 < T ≤ 2a` (`l6_window`);
-  - named (not proved in Lean): the low-energy bound `L6LowE K1` on `{t < max(l6Low, 2)}` (paper:
-    `eq:L24a` for `H_n`), range (ii) `L6RangeII CT K1 ρ` (`5·10⁻⁵ < Δ ≤ 0.072`, the `(6K,3K)`
-    box-symbol range; `L4PartIBoxSlice` is for the `(6,1)` operator of `partITerm` and is not used),
-    and range (iii) `L6RangeIII CT K1 ρ` (`Δ > 0.072`).
-  The common threshold `ρ` must satisfy `L6RangeIV ρ`; `l6_rangeIV_exists` gives such a `ρ`, but
-  `L6OutsideMissing` keeps `ρ` as a joint parameter, so the reviewer must check that the named
-  ranges (ii), (iii) are stated for a `ρ` at which range (iv) holds.
+  - the low-energy bound `L6LowE K1` on `{t < max(l6Low, 2)}` (paper: `eq:L24a` for `H_n`;
+    `L6LowE_holds`, `SpinZL6LowUncovered`), range (ii) `L6RangeII CT K1 ρ` (`5·10⁻⁵ < Δ ≤ 0.072`, the
+    `(6K,3K)` box-symbol range; `l6_rangeII`; `L4PartIBoxSlice` is for the `(6,1)` operator of
+    `partITerm` and is not used), and range (iii) `L6RangeIII CT K1 ρ` (`Δ > 0.072`; `l6_rangeIII`).
+  The common threshold `ρ` must satisfy `L6RangeIV ρ`; `l6_rangeIV_exists` gives such a `ρ`, and
+  `l6_rangeIII_iv` (`SpinZL6RangeIII`) shows that it serves range (iii) as well.
 
-Named inputs: `SpinZAuxEnclosure` (through `spinZ_L5_eqL28`), `SpinZEnclosures` (through
-`spinZ_scaledTip_poly_full`), and the named Props `L6LowE`, `L6RangeII`, `L6RangeIII`.
+This module takes `L6OutsideBox`, `L6LowE`, `L6RangeII`, `L6RangeIII` as hypotheses (Props below).
+Enclosure inputs: `SpinZAuxEnclosure` (through `spinZ_L5_eqL28`), `SpinZEnclosures` (through
+`spinZ_scaledTip_poly_full`).
 -/
 
 @[expose] public section
@@ -76,10 +77,11 @@ def l6Box (K1 C1 a : ℝ) : Set (ℝ × ℝ) :=
 noncomputable def l6Neg (a : ℝ) (Φ : ℝ × ℝ → ℝ) (N M : ℕ) (p : ℝ × ℝ) : ENNReal :=
   ENNReal.ofReal (max (-nuTildeHn a (spinEvalT Φ) N M p) 0)
 
-/-- **Named input: the outside-box estimate of `spinnotes:L6`, part (a)** (not proved in Lean).
+/-- **The outside-box estimate of `spinnotes:L6`, part (a)** (proved from `SpinZEnclosures` as
+`l6OutsideBox_of_lowE`, `SpinZL6RangeII`).
 For a window `|T - κ_* a| ≤ CT a^{1/3}` of `T_n`, there are `K₁, C₁ > 0` such that for all large
 `a` the absolute mass of `H_n = nuTildeHn a Φ (6K) (3K)` against `dν̃_V` on `{t < T}` outside the
-box is `≤ C a^{-20} M[Φ]`. See the module docstring for the open pieces. -/
+box is `≤ C a^{-20} M[Φ]`. See the module docstring for its pieces. -/
 def L6OutsideBox (CT : ℝ) : Prop :=
   ∃ K1 C1 : ℝ, 0 < K1 ∧ 0 < C1 ∧ ∃ a0 C : ℝ, 0 < C ∧ ∀ a : ℝ, a0 ≤ a →
     ∀ T : ℝ, |T - kappaStar * a| ≤ CT * a ^ ((1 : ℝ) / 3) →
@@ -1095,8 +1097,9 @@ lemma l6_window {CT : ℝ} (hCT : 0 ≤ CT) : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∀ a :
     have hka : kappaStar * a ≤ a := by nlinarith
     linarith [hT.2]
 
-/-- **Named input: the low-energy bound at `(6K, 3K)`** (`spinnotes:L6` part (a), the first
-region; the paper cites `eq:L24a` for `H_n`). Region `{t < max(l6Low, 2)}`. Not proved in Lean. -/
+/-- **The low-energy bound at `(6K, 3K)`** (`spinnotes:L6` part (a), the first
+region; the paper cites `eq:L24a` for `H_n`). Region `{t < max(l6Low, 2)}`. Proved from
+`SpinZEnclosures` as `L6LowE_holds` (`SpinZL6LowUncovered`). -/
 def L6LowE (K1 : ℝ) : Prop :=
   ∃ a0 C : ℝ, 0 < C ∧ ∀ a : ℝ, a0 ≤ a → ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
     ∫⁻ p in {p : ℝ × ℝ | p.1 + p.2 < max (l6Low K1 a) 2},
@@ -1115,8 +1118,8 @@ def l6RegIII (K1 ρ a T : ℝ) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | l6Low K1 a ≤ p.1 + p.2 ∧ p.1 + p.2 < T ∧ 2 ≤ p.1 + p.2 ∧
     ρ < Real.sqrt (min p.1 p.2 / (2 * a)) ∧ 72 / 1000 < ((round (p.1 - p.2)).natAbs : ℝ) / (2 * a)}
 
-/-- **Named input: range (ii)** (`spinnotes:L6` (a), `5·10⁻⁵ ≤ Δ ≤ 0.072`, the `(6K,3K)` box-symbol
-range; not proved in Lean). -/
+/-- **Range (ii)** (`spinnotes:L6` (a), `5·10⁻⁵ ≤ Δ ≤ 0.072`, the `(6K,3K)` box-symbol
+range; proved from `SpinZEnclosures` as `l6_rangeII`, `SpinZL6RangeII`). -/
 def L6RangeII (CT K1 ρ : ℝ) : Prop :=
   ∃ a0 C : ℝ, 0 < C ∧ ∀ a : ℝ, a0 ≤ a → ∀ T : ℝ, |T - kappaStar * a| ≤ CT * a ^ ((1 : ℝ) / 3) →
     ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
@@ -1125,8 +1128,8 @@ def L6RangeII (CT K1 ρ : ℝ) : Prop :=
             ∂(nuTildeV a)
         ≤ ENNReal.ofReal (C * (a ^ 20)⁻¹ * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a))
 
-/-- **Named input: range (iii)** (`spinnotes:L6` (a), `Δ ≥ 0.072`, the plain-row range; not proved
-in Lean). -/
+/-- **Range (iii)** (`spinnotes:L6` (a), `Δ ≥ 0.072`, the plain-row range; proved from
+`SpinZEnclosures` as `l6_rangeIII`, `SpinZL6RangeIII`). -/
 def L6RangeIII (CT K1 ρ : ℝ) : Prop :=
   ∃ a0 C : ℝ, 0 < C ∧ ∀ a : ℝ, a0 ≤ a → ∀ T : ℝ, |T - kappaStar * a| ≤ CT * a ^ ((1 : ℝ) / 3) →
     ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
@@ -1149,8 +1152,8 @@ lemma l6_rangeIV_exists : ∃ ρ : ℝ, 0 < ρ ∧ L6RangeIV ρ := by
   obtain ⟨ρ, hρ, h⟩ := l6_rangeIV
   exact ⟨ρ, hρ, h⟩
 
-/-- The named missing pieces of Lemma L.6(a): the low-energy bound, and ranges (ii), (iii), for a
-common `ρ` at which range (iv) holds. Ranges (i) and (iv) are proved. -/
+/-- The pieces of Lemma L.6(a): the low-energy bound, and ranges (ii), (iii), for a
+common `ρ` at which range (iv) holds. Ranges (i) and (iv) are proved in this file. -/
 def L6OutsideMissing (CT : ℝ) : Prop :=
   ∃ K1 ρ : ℝ, 0 < K1 ∧ 0 < ρ ∧ L6RangeIV ρ ∧ L6LowE K1 ∧ L6RangeII CT K1 ρ ∧ L6RangeIII CT K1 ρ
 
@@ -1184,7 +1187,7 @@ lemma l6_ofReal_sum5 {x1 x2 x3 x4 x5 : ℝ} (h1 : 0 ≤ x1) (h2 : 0 ≤ x2) (h3 
   rw [← ENNReal.ofReal_add h1 h2, ← ENNReal.ofReal_add (by linarith) h3,
     ← ENNReal.ofReal_add (by linarith) h4, ← ENNReal.ofReal_add (by linarith) h5]
 
-/-- **Lemma L.6(a) from the named missing pieces.** Ranges (i) and (iv) are proved; the outside
+/-- **Lemma L.6(a) from `L6OutsideMissing`.** Ranges (i) and (iv) are proved here; the outside
 region `{t < T} \ box` is covered by the low-energy region, range (iv), and ranges (i), (ii), (iii),
 each with its `O(a^{-20})` bound. -/
 theorem l6_outside_of_missing (E : SpinZEnclosures) {CT : ℝ} (hCT : 0 ≤ CT)
@@ -1295,7 +1298,7 @@ theorem l6_outside_of_missing (E : SpinZEnclosures) {CT : ℝ} (hCT : 0 ≤ CT)
           ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) :=
         ENNReal.ofReal_le_ofReal (le_of_eq (by ring))
 
-/-- **Lemma L.6, `eq:L29` from the named missing pieces** (slice form). -/
+/-- **Lemma L.6, `eq:L29` from `L6OutsideMissing`** (slice form). -/
 theorem spinZ_L6_eqL29_of_missing (E : SpinZAuxEnclosure) (E' : SpinZEnclosures) {CT : ℝ}
     (hCT : 0 ≤ CT) (h : L6OutsideMissing CT) :
     ∃ K1 C1 : ℝ, 0 < K1 ∧ 0 < C1 ∧ ∃ a0 C : ℝ, 0 < C ∧ 100 ≤ a0 ∧ ∀ a : ℝ, a0 ≤ a →

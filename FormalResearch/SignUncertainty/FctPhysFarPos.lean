@@ -15,7 +15,7 @@ public import FormalResearch.SignUncertainty.FctWarpTailBounds
 /-!
 # Far-band physical positivity (`fct:physical-positive` (iv))
 
-`fct_physical_far_pos`, **conditional on the open input `FctWarpFarStmt h`** (`fct:warp-asymp` (4), lower-bound form; for `K₁` above a threshold `K1far` that absorbs the floor-scale left tail):
+`fct_physical_far_pos`, **conditional on `FctWarpFarStmt h`** (proved as `fctWarpFar_proved`; `fct:warp-asymp` (4), lower-bound form; for `K₁` above a threshold `K1far` that absorbs the floor-scale left tail):
 for every `K₁ > 0`, `K₀ ≥ 0`, `K_d > 0` and large `c`, the total density is nonnegative on `L ≥ ¼ log c`.
 The margin is `c^{-1} n γ η F ≥ (K₁ α_fl / 12) c^{-2} L^{-3/2}` (`η ≥ K₁ c^{-1}`), which beats the warp and bump errors
 `O_{K₁}(c^{-2} L^{-2})` because `L^{-1/2} ≤ (¼ log c)^{-1/2} → 0`, and the `g₁` term `O(K_d c^{-3/4}) · c^{-2} L^{-3/2}`.

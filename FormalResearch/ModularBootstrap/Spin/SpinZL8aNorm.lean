@@ -4,7 +4,7 @@ public import Mathlib
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8aTight
 
 /-!
-# SPIN-Z Part L (F2, step 4): sub-weight rigidity, pointwise no-cancellation, normalisation `c = 1/(2 A_*)`, and full-sequence convergence (`spinnotes:L8a`)
+# SPIN-Z Part L (L.8a, step 4): sub-weight rigidity, pointwise no-cancellation, normalisation `c = 1/(2 A_*)`, and full-sequence convergence (`spinnotes:L8a`)
 
 Paper: `CFT/modular_bootstrap/paper/spinning_integer_liouville.tex`, Corollary L.8a
 (`spinnotes:L8a`), paragraphs 5–6 of the proof (lines 1489–1545).

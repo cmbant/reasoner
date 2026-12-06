@@ -23,7 +23,7 @@ Source:
 * `CFT/sign_uncertainty/paper/ce_shifted_witnesses.tex`:
   - Theorem `thm:ce-shifted-lift`: its Hankel-level statement `CeShiftedLift : Prop` and seed class
     `IsAiryLiftSeed` are in `CeShiftedLiftDefs.lean`, and `ce_shifted_lift_proved : CeShiftedLift` is
-    proved in `CeShiftedLift.lean`; `shifted_lift` is no longer a field of `CeCanonicalInputs`.
+    proved in `CeShiftedLift.lean`.
 -/
 
 @[expose] public section
@@ -1407,7 +1407,7 @@ theorem airyUStrict_eq_airyUSh {S : Set ℝ} (hS : IsCompact S) :
 
 /-! ### Section 4: `CeShiftedLift` (`thm:ce-shifted-lift`) and Conditional `ce_airy_transfer_upper` -/
 
-/-- **`CeCanonicalInputs.ce_airy_transfer_upper` (`thm:ce-airy-transfer`(1), upper bound) from
+/-- **`ce_airy_transfer_upper` (`thm:ce-airy-transfer`(1), upper bound) from
 `CeShiftedLift`** (`ce_airy_lp_proofs.tex` lines 975–981):
 combines the unconditional `thm_al_rational_density` with `CeShiftedLift` (`thm:ce-shifted-lift`)
 and the Euclidean radial lift `ceAdmissible_of_hankelPair`. -/
@@ -1530,8 +1530,7 @@ theorem ce_airy_transfer_upper_of_shifted_lift (hLift : CeShiftedLift) (D : Shel
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.ce_airy_transfer_upper_of_shifted_lift
 
-/-- Unconditional upper bound of `thm:ce-airy-transfer`(1) (`ce_airy_transfer_upper`, formerly a field of
-`CeCanonicalInputs`), proved from `ce_shifted_lift_proved : CeShiftedLift` and
+/-- Unconditional upper bound of `thm:ce-airy-transfer`(1) (`ce_airy_transfer_upper`), proved from `ce_shifted_lift_proved : CeShiftedLift` and
 `ce_airy_transfer_upper_of_shifted_lift`. -/
 theorem ce_airy_transfer_upper (D : ShellHBData) :
     ∀ v : ℝ, (v : EReal) < uSh D → ∀ r : ℝ → ℕ → ℝ, ShellOffsetsSmall r →

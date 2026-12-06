@@ -13,7 +13,7 @@ Source: `CFT/sign_uncertainty/paper/constant_terms_lower.tex`, `ct:outer` (2) ("
 `θ'_-(0) = 2π ∫_0^∞ u_r(t) cosh(πt)/sinh²(πt) dt - 1`, `θ'_+(0) = θ'_-(0) - π` (`deriv_outerTheta_zero`).
 
 **Not proved here:** the closed forms `θ_1^- = -3 log 2 + I_0` (evaluation of the integral above) and `θ_3^±`
-(see the report).
+(`CtOuterTheta1`, `CtOuterTheta3`).
 -/
 
 @[expose] public section

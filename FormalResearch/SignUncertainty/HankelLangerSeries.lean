@@ -28,7 +28,7 @@ Contents and classes (all proved here; the Mathlib inputs are named in the proof
   `langerB 0 = 1`. For `k ≥ 1`: `0 < langerA k ≤ 6/π²` and `0 < langerB k ≤ 36/(5π²)`.
   These are the coefficients of `ε(z) = ∑_{j≥1} langerA j z^(2j)` in `(12/π²) g(z) = z²(1+ε(z))`
   and of `E(z) = ∑_{j≥0} langerB j z^(2j)` in `m(z)³ = z³E(z)`. The identities relating `g`, `ε`, `E`
-  to `etaC` are NOT proved here (see below).
+  to `etaC` are in `HankelLangerIdentity`.
 * Series bounds: `abs_eps_tsum_le`, `abs_E_sub_one_le` (general radius `r < 1`), and
   `abs_eps_le`, `abs_E_sub_one_le_035` (`‖z‖ ≤ 0.035`, giving `≤ 7.46·10⁻⁴` and `≤ 8.95·10⁻⁴`).
   Decimal constants `epsH_le`, `epsE_le` use `Real.pi_gt_d4`.
@@ -36,10 +36,8 @@ Contents and classes (all proved here; the Mathlib inputs are named in the proof
   Proved from `Complex.one_add_cpow_hasFPowerSeriesOnBall_zero` and the sign of the generalized
   binomial coefficients `Ring.choose α (m+1)`, which alternate with `m` (`choose_real_sign`).
 
-Not proved here: the Langer series identity `g'(z) = π/sin(πz) - 1/z = 2∑ η_D(2j+2) z^(2j+1)`
-(`hasDerivAt_gD_series` of the brief). The route is `π/sin(πz) = π cot(πz/2) - π cot(πz)` with
-Mathlib's `cot_series_rep`, then the log-derivative of `tan`, then summation of the double series;
-it was judged to exceed the brief's 300-line budget, so it is left open.
+Not proved here: the Langer series identity `g'(z) = π/sin(πz) - 1/z = 2∑ η_D(2j+2) z^(2j+1)`;
+it is `langer_eta_identity` (and `langer_g_hasDerivAt`) in `HankelLangerIdentity`.
 -/
 
 @[expose] public section

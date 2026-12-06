@@ -25,7 +25,8 @@ paragraph "Part II (`t' ≥ T_cut`)" against `dν_V`, and the transfer from a po
   `a^{-D}` form at `T = (κ_* - δ_c) a`, `T_cut = (κ_* - 11δ_c/12) a`.
 * `partISum_nuV_le_of_slice` (Part I against `dν_V`, transfer only): a pointwise slice bound
   `partITerm ≤ β e^{-2Y(x')}` (`2Y(x') = 12 a L_{Δ'}(b')`) gives the `ν_V`-integral bound; the slice
-  bound itself (`L.4` cases (a)-(c)) is not proved here.
+  bound itself (`L.4` cases (a)-(c)) is proved elsewhere (`SpinZL4PartIa`, `SpinZL4PartIb`, `SpinZL4PartIc`,
+  `SpinZL4BoxSlice`).
 -/
 
 @[expose] public section

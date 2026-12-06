@@ -247,7 +247,7 @@ theorem ceSourceFamily_convSource_paper : CeSourceFamily (convSourceFamily (3 / 
 /-- **The physical half of `thm:ce-hb-lift` at `m₀ = 1`, unconditional** (`ceLift_physical` with `O6Bricks 4` from `o6Bricks_holds` and `CeSourceFamily` from
 `ceSourceFamily_convSource_paper`, i.e. the convolution source with the paper's parameters): there are `K₁, c₁` such that for every `c ≥ c₁` there are Hankel
 eigenfunctions `f₊` (`σ = +1`), `f₋` (`σ = -1`) with `f₋(0) = 0 < f₊(0)` and `f₊ + f₋ ≤ 0` on `[T, ∞)`, `T ≤ c/π² + A c^{1/3} + K₁`.  Not included: the Fourier sign
-`f₋ ≤ f₊` on `[0, ∞)` (`ĥ ≥ 0`; `thm:ce-post-edge`, `cepe:general`), hence `CeHankelPair` and `ce_hb_lift_m1` are still open. -/
+`f₋ ≤ f₊` on `[0, ∞)` (`ĥ ≥ 0`; `thm:ce-post-edge`, `cepe:general`; `CePostEdge`). -/
 theorem ceLift_physical_unconditional :
     ∃ K₁ c₁ : ℝ, ∀ {c : ℝ}, c₁ ≤ c → ∃ (fp fm : ℝ → ℝ) (T : ℝ),
       IsHankelEigenfn c 1 fp ∧ IsHankelEigenfn c (-1) fm ∧ fm 0 = 0 ∧ 0 < fp 0 ∧

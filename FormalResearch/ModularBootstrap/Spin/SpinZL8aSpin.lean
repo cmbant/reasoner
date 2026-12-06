@@ -4,7 +4,7 @@ public import Mathlib
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8a
 
 /-!
-# SPIN-Z Part L (F2, step 2): spin concentration and local high-spin vanishing (`spinnotes:L8a`)
+# SPIN-Z Part L (L.8a, step 2): spin concentration and local high-spin vanishing (`spinnotes:L8a`)
 
 Paper: `CFT/modular_bootstrap/paper/spinning_integer_liouville.tex`, Corollary L.8a
 (`spinnotes:L8a`), paragraphs 2–3 of the proof (lines 1416–1448).

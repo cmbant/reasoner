@@ -20,7 +20,7 @@ Source: `CFT/sign_uncertainty/paper/mellin_airy_toolkit.tex`, `cegt:GT2a`; proof
   quotient bound `o4QuotientBound` (`o4_normal_form`).
 
 Status: proved; `middle_transfer` is conditional on `O4NormalForm L τ` (the existence of the `O.4` normal map) and on the `GT.1`
-symbol bounds, which are hypotheses; `middle_transfer_gt1` is conditional only on the `GT.1` bounds (the normal form comes from `o4QuotientBound`).  Not formalised: the verification of the `GT.1` bounds for the spline-multiplied seeds.
+symbol bounds, which are hypotheses; `middle_transfer_gt1` is conditional only on the `GT.1` bounds (the normal form comes from `o4QuotientBound`).  The `GT.1` bounds for the spline-multiplied seeds are `gt1BasisInput` and `gt1Bounds_convSource`.
 -/
 
 @[expose] public section
@@ -177,8 +177,8 @@ lemma gt1_hyp {C : ℝ} (hC : 0 ≤ C) {W W1 W2 W3 : ℝ → ℂ}
 
 /-- **The `GT.1` bounds for a symbol `W`** (`(cegt:eqGT1)`): there are derivatives `W1 = ∂W`, `W2 = ∂²W`, `W3 = ∂³W` off `0` with
 `|∂^j W| ≤ A|v|^{1/2-j}` for `0 < |v| ≤ 1`, `j = 1, 2, 3`; `|∂^j W| ≤ A|v|^{-5/2-j}` for `|v| ≥ 1`, `j = 0, …, 3`;
-`|W(0)| ≤ A` and `|W(v) - W(0)| ≤ A|v|^{1/2}` for `0 < |v| ≤ 1`.  This is the single named input of the middle band (`middle_transfer_gt1`,
-`o5_e6`, `o6`, `o9p_m1`): discharging it for the spline-multiplied seeds (task `gt1_plan.md`) changes no downstream statement. -/
+`|W(0)| ≤ A` and `|W(v) - W(0)| ≤ A|v|^{1/2}` for `0 < |v| ≤ 1`.  This is the hypothesis of the middle band lemmas (`middle_transfer_gt1`,
+`o5_e6`, `o6`, `o9p_m1`); it holds for the spline-multiplied seeds used (`gt1BasisInput`, `gt1Bounds_convSource`). -/
 def Gt1Bounds (A : ℝ) (W : ℝ → ℂ) : Prop :=
   ∃ W1 W2 W3 : ℝ → ℂ,
     (∀ s, s ≠ 0 → HasDerivAt W (W1 s) s ∧ HasDerivAt W1 (W2 s) s ∧ HasDerivAt W2 (W3 s) s) ∧

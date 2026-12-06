@@ -14,8 +14,8 @@ slice `E > |J|`, from `Da_le` alone, since `g(u) = D_a(2u)/√u ≤ 8π²√u e^
 `√(t_L t_R) ≤ E/2`. So no separate small-energy input is needed.
 
 * `nuTildeDens_le_exp`: `ν̃_V`-density `≤ 32π⁴E exp(2π√(2a t_L) + 2π√(2a t_R))` on all slices.
-* `L6LowSlice K1`: the named pointwise slice bound for `H_n` below the cut (paper: `eq:L24a`,
-  `N, M = O(log a)`). Not proved here.
+* `L6LowSlice K1`: the pointwise slice bound for `H_n` below the cut (paper: `eq:L24a`,
+  `N, M = O(log a)`). Proved from `SpinZEnclosures` in `SpinZL6LowUncovered` (`L6LowE_holds`).
 * `L6LowE_of_slice`: `L6LowSlice K1 → L6LowE K1`, by `lintegral_nuTildeV_le_of_slice`.
 -/
 
@@ -77,13 +77,13 @@ lemma nuTildeDens_le_exp {a E : ℝ} {J : ℤ} (ha : 2 ≤ a) (hEJ : |(J : ℝ)|
         rw [Real.exp_add]; ring
 
 
-/-- **Named input: the low-energy slice bound at `(N, μ) = (6K, 3K)`, `K = nuTildeK a`** (`L6`, the
+/-- **The low-energy slice bound at `(N, μ) = (6K, 3K)`, `K = nuTildeK a`** (`L6`, the
 `eq:L24a` first bound for `H_n`). For every slice `|J| < E < max(l6Low K₁ a, 2)` (all `E`, including
 `E < 2`), `|H_n(t_L, t_R)| e^{2π(√(2a t_L) + √(2a t_R))} ≤ C a^{-23} M[Φ]`. Its cases are: the
 scaled tip (`δ = κ_* - E/a` small, `spinZ_scaledTip_poly_full`), the box range
 (`E/a ∈ [0.24, κ_*]`, `Δ ∈ [5·10⁻⁵, 0.072]`, `box_tip_all_gen`), the `b' ≤ r/4` range
 (`spinZ_eqL18a`), and the L.4 deficit cases (`Δ < 5·10⁻⁵` with `E/a < κ_* - 10⁻⁴`, `E/a < 0.24`,
-`Δ > 0.072`), which are `(6,1)`-specific at present. Not proved here. -/
+`Δ > 0.072`), which are `(6,1)`-specific. Proved from `SpinZEnclosures` in `SpinZL6LowUncovered`. -/
 def L6LowSlice (K1 : ℝ) : Prop :=
   ∃ a0 C : ℝ, 0 < C ∧ 2 ≤ a0 ∧ ∀ a : ℝ, a0 ≤ a → ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
     ∀ (J : ℤ) (E : ℝ), |(J : ℝ)| < E → E < max (l6Low K1 a) 2 →

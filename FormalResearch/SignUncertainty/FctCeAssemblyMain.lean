@@ -10,10 +10,10 @@ public import FormalResearch.SignUncertainty.FctCeAssemblyOrigin
 
 `ctUpperCEInputs_of_bands` proves `CtUpperCEInputs` (the single field `main_ce`, `fct:main-ce`) from two named
 hypotheses:
-* `CeNeghMacBand χ` (`FctCeAssemblyBands`): the macroscopic band of `-h_c`, the only missing `-h_c` band;
+* `CeNeghMacBand χ` (`FctCeAssemblyBands`): the macroscopic band of `-h_c` (proved as `fct_ce_negh_mac_pos`);
 * `CeHhatOriginInputs χ` (below): the matched origin `h_c(0) = ĥ_c(0) > 0` for some `d = d(c) ∈ [0, K_d c^{-13/12}]`
   (`fct:ce-band`, "Origin matching") together with `ĥ_c ≥ 0` on `[0, ∞)` (`fct:ce-band` `ĥ_c` bands and
-  `fct:ce-preedge`), for the concrete `W̃_{-h_c}`.
+  `fct:ce-preedge`), for the concrete `W̃_{-h_c}` (proved by `ceOriginPart` and `ceHhatPos_proved`).
 
 The glue proved here: the lift `ceFeasible_of_strip` (`uct:admiss`), the admissibility of the total pair
 `ceWnegh_stripAdmiss`, the band cover `ceNegh_pos_of_mac` and the threshold `T = T₁ + (2K_d/β₁) c^{-3/4} ≤
@@ -30,7 +30,7 @@ open FormalResearch.CohnElkies FormalResearch.Special FormalResearch.SignUncerta
 namespace FormalResearch.SignUncertainty
 
 /-- **Origin matching and `ĥ_c ≥ 0` for the concrete pair** (`fct:ce-band` origin matching, `ĥ_c` bands, and
-`fct:ce-preedge`; **open**).  Constants in the paper's order: after `K₄, K_fl, K₀, K₁` (from the `-h_c` side), choose
+`fct:ce-preedge`; proved by `ceOriginPart` and `ceHhatPos_proved`).  Constants in the paper's order: after `K₄, K_fl, K₀, K₁` (from the `-h_c` side), choose
 `K₂, K₃ ≥ 0` and `K_d > 0` so that for large `c` there is `d ∈ [0, K_d c^{-13/12}]` (the root `d(c)`,
 `ceOrigin_unique_solve`) with `h_c(0) = ĥ_c(0) > 0` (`(W̃ 1).re = (W̃ 0).re`, `(W̃ 0).re < 0`) and
 `ĥ_c = -admissF c W̃(1 - ·) ≥ 0` on `[0, ∞)`, for `W̃ = ceWnegh ..` with `g₁ = ctWg1K .ce (-1)`, `B_{-h} = cePhysBump`,

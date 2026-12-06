@@ -9,7 +9,9 @@ Paper II `spinning_integer_overview.tex`, Theorem ISL (`isl:main`).  The chain
 `Delta^{Abar}(Omega_0^Z) <= Delta^B(Omega_{-eta}^Z) <= Delta_best^{spinless}(c)
 <= n/Lambda_V + A_opt n^{1/3} + O(1)` is proved here from existing Lean (`spinDSD_cone`,
 `corollary_E1_exact_gap`, `spinLiftTToR_mem_SpinTestClassJ`, `spinS4`); the lower end is the named
-hypothesis `SpinZLowerBound` (Part L, to be proved from `SpinZEnclosures`; see `SPINZ_ROUTE.md`).
+hypothesis `SpinZLowerBound` (Part L), which `spinZLowerBound_of_enclosures` (`SpinZL8Final`) proves from
+`SpinZAuxEnclosure` and `SpinZEnclosures`; the forms conditional only on the enclosure structures are in
+`SpinZL8Corollaries` (`isl_main_of_enclosures`).
 
 * `spinIntSet a eta`: the closed integer-spin cone `Omega_{-eta}^Z` without the gap constraint
   (`t_L, t_R >= -eta a`, `t_L - t_R in Z`); its slices are `spinConeSlice (spinIntSet a eta) T`.
@@ -98,10 +100,10 @@ theorem certifiedThr_Delta_best_le {a η : ℝ} (ha : 2 ≤ a) (hη : 0 ≤ η)
   rw [hdel]
   linarith
 
-/-- **Named input (Part L, `spinnotes:L8`, `eq:L38`)**: `Delta_best^{Abar}(Omega_0^Z) >=
-n/Lambda_V + (A_opt - eps) n^{1/3}` for every `eps > 0` and all large `c`, `n = c - 1`.  To be
-proved from `SpinZEnclosures`, `SpinZAuxEnclosure` and the NEW steps of `SPINZ_ROUTE.md` section 2;
-not proved.  Nothing here assumes the conclusion of the sandwich below: the sandwich proves the
+/-- **Part L lower bound (`spinnotes:L8`, `eq:L38`)**: `Delta_best^{Abar}(Omega_0^Z) >=
+n/Lambda_V + (A_opt - eps) n^{1/3}` for every `eps > 0` and all large `c`, `n = c - 1`.  Proved from
+`SpinZEnclosures` and `SpinZAuxEnclosure` as `spinZLowerBound_of_enclosures` (`SpinZL8Final`); the
+theorems of this file take it as a hypothesis.  Nothing here assumes the conclusion of the sandwich below: the sandwich proves the
 upper chain and attainment from it. -/
 def SpinZLowerBound : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ c₀ : ℝ, ∀ c : ℝ, c₀ ≤ c →

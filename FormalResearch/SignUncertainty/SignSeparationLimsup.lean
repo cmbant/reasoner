@@ -10,8 +10,8 @@ Paper I no longer states this result: the old `thm:intro-separation` (removed in
 `CFT/sign_uncertainty/paper/` (archived in QIprojects
 `CFT/sign_uncertainty/history/notes/archived_sign_separation.md`). It is superseded by the paper's
 `eq:ct-split` (in `thm:ct-upper`): `T_c^{+1} - T_c^{-1} = -1/π + π A c^{-2/3} + O(c^{-3/4})`, which gives
-the sharp `limsup = -1/π` (`2/π² < 1/π`). That sharp form needs the five-term bounds (plan milestone M10),
-not the intertwiner argument below, and will be a corollary there rather than a separate headline.
+the sharp `limsup = -1/π` (`2/π² < 1/π`). That sharp form comes from the five-term bounds (`ct_upper`, `FctCeMainCE`),
+not the intertwiner argument below.
 
 The proof goes through `SeparationInputs`, whose one field `hb_thresholds_upper` is now the theorem
 `hbThresholdsUpper` (`HbUpperM1.lean`); `separation_neg_two_div_pi_sq_unconditional` records the resulting

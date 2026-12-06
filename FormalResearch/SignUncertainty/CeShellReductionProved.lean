@@ -8,8 +8,7 @@ public import FormalResearch.ModularBootstrap.FoldTip.HankelChartCompactness
 
 Derives `ShellReduction D` at every Hermite–Biehler configuration `D : ShellHBData` from
 `hbMultilevelLower_proved D` via the Euclidean-to-Hankel radial projection
-`shellAdmissible_isHankelPrescribed` (`ModularBootstrap.FoldTip.HankelChartCompactness`),
-discharging the last field `shell_reduction` of `CeCanonicalInputs`.
+`shellAdmissible_isHankelPrescribed` (`ModularBootstrap.FoldTip.HankelChartCompactness`).
 -/
 
 @[expose] public section

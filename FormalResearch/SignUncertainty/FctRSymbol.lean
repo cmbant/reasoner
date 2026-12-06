@@ -26,7 +26,7 @@ So `R = (1 + Q̃)(1 + Ñ)` where
 constants independent of `c`, the paper's `O_{K₄}(L^{1-r})`, resp. `C_r min(L^3, c^{-2/3}L^{-1}) L^{-r} ≤ C_r L^{1-r}`):
 the classes are combined by the calculus of `FctSymCal` (`(1+Q̃)(1+Ñ) - 1 = Q̃ + Ñ + Q̃Ñ`, class arithmetic `(-1,0)+(-1,0)=(-2,0) ≤ (-1,0)`).
 `hN` is **proved** (`hN_physical`, `FctHN.lean`: `τ₀'/τ₀` is a scale-invariant symbol, `FctTauA.lean`, composed with `φ_kill(it; a)`, `FctNSymbol.lean`);
-`physR_symW_of_factors` is `physR_symW_of_QN` with it inserted, so `hQ` is the only remaining symbol-class input.
+`physR_symW_of_factors` is `physR_symW_of_QN` with it inserted, so `hQ` is the only remaining hypothesis of that lemma.
 `hQ` is itself proved (`hQ_of_alpha`, `FctQTSym.lean`, from `fct:comp-D` (1), `(fct:th-tail)`), so
 `fctMainHankel_bump_fields_concrete_of_factors` below has `hdef` and the two size statements as its only inputs.
 

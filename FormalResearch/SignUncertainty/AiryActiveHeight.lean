@@ -26,8 +26,7 @@ Main results:
   with `L_B(0) > 0` and `L_B(y) > 0` for all `y ≥ Y_B` (`Y_B > 0`).
 * `airy_active_height_strictify_buffer` and **`airy_active_height`** (`lem:airy-active-height` (1)–(4)):
   proves `AiryActiveHeight D` unconditionally (both the general buffer strictification of part (1)
-  and the field type of `CeCanonicalDefs.AiryActiveHeight`), discharging the former `active_height`
-  field of `CeCanonicalInputs`.
+  and the field type of `CeCanonicalDefs.AiryActiveHeight`).
 
 Not formalised: the generalised `(J, S)` form of `lem:airy-shell-buffer` (arbitrary node set `J` and
 finite site set `S`; only `J = {1, …, m}`, `S = shellSites D` is proved) and the location clause
@@ -1215,8 +1214,7 @@ private lemma uSh_le_uLP_aux (D : ShellHBData) : uSh D ≤ uLP D :=
     le_iSup₂ (f := fun (u : ℝ) (_ : OneProfileFeasible D u) => (u : EReal)) u ⟨H, hH⟩
 
 /-- **`lem:airy-active-height` (`ce_airy_lp_proofs.tex` lines 139–212), proved unconditionally:**
-instantiates `AiryActiveHeight D` for every `D : ShellHBData` (discharging the former
-`active_height` field of `CeCanonicalInputs`). -/
+instantiates `AiryActiveHeight D` for every `D : ShellHBData`. -/
 theorem airy_active_height (D : ShellHBData) : AiryActiveHeight D := by
   -- Part (1): strictify
   have h_strictify : ∀ v : ℝ, v < D.tm → ∀ H : ℂ → ℂ, OneProfileFeasibleWitness D v H →

@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL8Final
 public import FormalResearch.Special.AiryCftSignEqualityMain
 
 /-!
-# SPIN-Z Part L (F2, first step): equality case of the Theorem L.8 limit (`spinnotes:L8a`)
+# SPIN-Z Part L (L.8a, step 1): equality case of the Theorem L.8 limit (`spinnotes:L8a`)
 
 Paper: `CFT/modular_bootstrap/paper/spinning_integer_liouville.tex`, Corollary L.8a
 (`spinnotes:L8a`), first paragraph of the proof.

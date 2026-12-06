@@ -10,7 +10,7 @@ public import FormalResearch.SignUncertainty.FctCeNeghMid
 `fct:ce-band`: `-h_c(Δ) > 0` for all `Δ ≥ T = T₁ + (2K_d/β₁) c^{-3/4}`.  The four bands of `fct:physical-positive` for
 `H_CE` are the Airy window `L ≤ S_w c^{-2/3}` (`fct_ce_negh_win_pos`, needs `Δ ≥ T`), the middle band
 `S_w c^{-2/3} ≤ L ≤ 3δ_L` (`fct_ce_negh_mid_pos_final`), the macroscopic band `3δ_L ≤ L ≤ ¼ log c`
-(`CeNeghMacBand`, **not yet proved**, named hypothesis), and the far band `L ≥ ¼ log c` (`fct_ce_negh_far_pos`);
+(`CeNeghMacBand`, a hypothesis here; proved as `fct_ce_negh_mac_pos`, `FctCeNeghMac`), and the far band `L ≥ ¼ log c` (`fct_ce_negh_far_pos`);
 `L = log(π² Δ / c)`.  The paper's transition zone `¾δ_L ≤ L ≤ 3δ_L` belongs to the `ĥ_c` side only; for `-h_c` the
 middle band runs to `3δ_L` (`constant_terms_five.tex`, proof of `fct:ce-band`).
 
@@ -27,8 +27,8 @@ open FormalResearch.CohnElkies FormalResearch.Special FormalResearch.SignUncerta
 namespace FormalResearch.SignUncertainty
 
 /-- **The macroscopic band of `-h_c`** (`fct:ce-band`, "Band positivity of `-h_c`", macroscopic band
-`3δ_L ≤ L ≤ ¼ log c`, the CE case of `fct:physical-positive` (iii); **open**: the statement the `FctWarpMac*`
-kind-generalisation will prove).  Same shape as `fct_ce_negh_far_pos`: for `K_fl` large and `K₁ ≥ K₁^{mac}` (after
+`3δ_L ≤ L ≤ ¼ log c`, the CE case of `fct:physical-positive` (iii); proved as
+`fct_ce_negh_mac_pos`, `FctCeNeghMac`).  Same shape as `fct_ce_negh_far_pos`: for `K_fl` large and `K₁ ≥ K₁^{mac}` (after
 `K₄`), `K₀, K₂, K₃ ≥ 0`, `K_d > 0`, large `c`, every `d ∈ [0, K_d c^{-13/12}]`, strict positivity of the normalised
 density and of `admissF` of the concrete `W̃_{-h_c}`. -/
 def CeNeghMacBand (χ : ℝ → ℝ) : Prop :=

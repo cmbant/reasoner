@@ -22,8 +22,8 @@ Paper references:
 1. **Named slack input (`spinnotes:L8`) and implication to `SpinZLowerBound`**:
    - `spinZMass a Φ := ∫ p, |spinEvalT Φ p| ∂(muPlus a)` (`M[Φ]`, `spinnotes:L0b`(1), `eq:L0b`).
    - `spinZGapThr c ε := xiBar * (c - 1) + (Aopt - ε) * (c - 1)^(1/3)` (`T_ε`, `spinnotes:L8`).
-   - `SpinZSlackL8 : Prop`: exact paper slack assertion of `spinnotes:L8` (not proved in Lean; the
-     remaining SPIN-Z Part L input).
+   - `SpinZSlackL8 : Prop`: exact paper slack assertion of `spinnotes:L8` (proved from the two enclosure
+     structures `SpinZAuxEnclosure`, `SpinZEnclosures` in `Spin/SpinZL8Final`; here it is a hypothesis).
    - `spinZLowerBound_of_slackL8`: proves `SpinZSlackL8 → SpinZLowerBound` unconditionally from
      master (`spinDM`, `spinZ_L0b_part1`, `rhoV_pos`), using the radial majorant `Φ_h` to rule out
      the `M[Φ] = 0` case without needing `eq:L17`.
@@ -38,7 +38,8 @@ Paper references:
      `ENNReal.ofReal (a ^ (-42 : ℝ)) • (muPlus a).restrict (integerSpinCone T_ε) ≤ meas0.ν`
      and the exact majorant budget `∫ hMaj a β₀ (t_L + t_R) dmeas0.ν = dualC0 a β₀` (`sd:P`).
 
-3. **Theorem INT-6 (`int:int-spin`, `int:int-spin-eq`) conditional only on `SpinZSlackL8`**:
+3. **Theorem INT-6 (`int:int-spin`, `int:int-spin-eq`) conditional only on `SpinZSlackL8`** (so, by
+   `Spin/SpinZL8Corollaries`, only on the two enclosure structures):
    - `xiBar_gt_one_fortieth` (`1 / 40 < xiBar`, ensuring `T_ε ≥ (3 / 10) a` for large `c`).
    - `int6_exists_int_spectrum` and `int6_exists_swap_int_spectrum`: existence of integer-spin,
      integer-degeneracy `PSL(2, ℤ)` crossing spectra on `Ω_0^ℤ(T_ε)` (unrestricted and
@@ -87,8 +88,9 @@ such that for all `c ≥ c₀(ε)` (with `a = (c - 1) / 12` and
 `Φ ∈ \overline{\mathcal A}_{\rm spin}` (`SpinTestClass a`, which carries `IsD4Invariant`) with
 `M[Φ] = 1`, `Φ ≥ 0` on `Ω_0^ℤ(T_ε)`, and `Φ_vac ≥ -a^{-42}`.
 
-Remaining SPIN-Z Part L input (not yet proved in Lean), analogous to `SpinZLowerBound`; as proved
-in `spinZLowerBound_of_slackL8` below, `SpinZSlackL8` implies `SpinZLowerBound`. -/
+SPIN-Z Part L statement, analogous to `SpinZLowerBound`; as proved in `spinZLowerBound_of_slackL8`
+below, `SpinZSlackL8` implies `SpinZLowerBound`. `SpinZSlackL8` is proved from the enclosure structures
+`SpinZAuxEnclosure` and `SpinZEnclosures` in `Spin/SpinZL8Final` (`spinZSlackL8_of_enclosures`). -/
 def SpinZSlackL8 : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ c₀ : ℝ, ∀ c : ℝ, c₀ ≤ c →
     let a := (c - 1) / 12

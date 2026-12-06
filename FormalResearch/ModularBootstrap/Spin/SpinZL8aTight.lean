@@ -4,7 +4,7 @@ public import Mathlib
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8aSpin
 
 /-!
-# SPIN-Z Part L (F2, step 3): tightness, vanishing `B_eff`/`Φ_vac`, spin concentration and energy tightness (`spinnotes:L8a`)
+# SPIN-Z Part L (L.8a, step 3): tightness, vanishing `B_eff`/`Φ_vac`, spin concentration and energy tightness (`spinnotes:L8a`)
 
 Paper: `CFT/modular_bootstrap/paper/spinning_integer_liouville.tex`, Corollary L.8a
 (`spinnotes:L8a`), paragraph 4 of the proof (lines 1450–1488).

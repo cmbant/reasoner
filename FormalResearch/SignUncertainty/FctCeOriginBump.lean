@@ -12,8 +12,8 @@ public import FormalResearch.SignUncertainty.FctWarpAdmissCE
 * `ceWnegh_zero_defect`: the `d = 0` origin defect `A = (W̃⁰ 0).re - (W̃⁰ 1).re` of `ceWnegh` is the explicit sum of
   the warp corner `-(W̃^{warp} 1).re`, the floor differences `(K₀ + K₂) c^{-4/3}`-terms and the two bump masses with
   their edge corrections (`fct:ce-band`, "Origin matching": `A = c^{-1/3}[(π²/4)|C_Ai| + ∫B_{-h} + ∫B_ĥ] + ...`).
-  With `ctWwarpK_ce_one_value` this reduces `CeOriginDefect` to the three mass estimates `∫B_{-h}`, `∫B_ĥ` (not in
-  Lean; `PLAN.md` item 2 (E)).
+  With `ctWwarpK_ce_one_value` this reduces `CeOriginDefect` to the mass estimates `∫B_{-h}`, `∫B_ĥ` (`FctCeOriginMass`,
+  `FctCeOriginHatMass`; assembled in `FctCeOriginAssemble`).
 -/
 
 @[expose] public section
