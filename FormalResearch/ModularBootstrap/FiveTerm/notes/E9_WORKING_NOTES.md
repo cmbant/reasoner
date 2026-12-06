@@ -1,3 +1,5 @@
+> Status: done; proof route retained for reference. `E9` is proved (`UpperE9Final.e9`; general weight `gw_e9_uncond`). Declarations are in `THEOREM_MAP.md` (`FiveTerm/Upper*`); the current state is in `../FIVEU_DESIGN.md` (section 4.5) and `../FIVEW_DESIGN.md`. Historical run log: sentences below about work that is planned, open, blocked, remaining or not yet done are those of the run in which they were written.
+
 # E9 notes (branch lean-fiveu-e9, worktree /home/user/scratch/wt/reasoner-fiveu-e1)
 
 Statement E9 (UpperEstimates.lean): integrability and  int_{(0,t_-]} (|u| + |uhat|) |V| dt <= C e^{-c/C}, t_- = c/3 (xi*-rs)^2.
@@ -13,15 +15,15 @@ Exponent bookkeeping, x in (0, x_-], x_- = xi* - rs, L(x) = 2 pi x/3:
   (monotone sum<=integral for log|T_y(x)| increasing in y, quantile change of variables, pair detune, site shift (E1))  [UpperE9Real]
 * integrability: bounded & measurable (uhat continuous, V continuous) on a finite interval.
 * assembly: exp bounds -> C e^{-c/C} with C ~ 1/kappa.
-## Status log at bottom.
+## Log at bottom (all items done).
 - [done, committed] UpperE9V (|V|<=2e^{cL}), UpperE9Phi (Re Phi0 <= -(4pi/3)h(xi*-h) at Im b = 1/2-h), UpperE9Edge (SD_H lowered edge + bound),
   UpperE9Hat (hhat_facts; hhat_mul_V_le: |hhat| V <= A e^{C2} c^{1/2} delta^{-1/2} x^{-1/2} e^{-kappa c}, kappa=(2pi/3) h rs).
-- [todo] UpperE9Real*: real-axis |BD(x)| <= exp(cU(x)+err): Fr x y = log tanh(pi(y-x)/2)+log tanh(pi(y+x)/2); pair bound via
+- [done] UpperE9Real*: real-axis |BD(x)| <= exp(cU(x)+err): Fr x y = log tanh(pi(y-x)/2)+log tanh(pi(y+x)/2); pair bound via
   |tanh(u+iv)|^2=(cosh2u-cos2v)/(cosh2u+cos2v); monotone sum<=integral over quantiles chiSh; change of variables (real G);
   2M' = c rho_U + dphi'/pi; rieszU(x)=majorantReal x <= -slitL x - 2.228(xi*-x)^{3/2}.
 - [done, committed] UpperE9Real: norm_BD_real_le (||BD(x)|| <= exp(c*majorantReal x + A + B*Ce), 0<x<=xi*-rs, under E1 data and Ce*lam<=rs/2),
   via quantile shift chiSh_le_chiQuantile (|dphi|<=C0), monotone sum<=integral (sum_realLogT_quantile_le), riesz_real_identities, pair_real_core.
   (Switched to simpler route: no dphi' change of variables needed.)
-- [todo] UpperE9Final: h0 bound on real axis (EeExt bound * norm_BD_real_le * Vker_bounds * majorantReal_g_deficit/slitDeficit_ge), assembly of e9.
+- [done] UpperE9Final: h0 bound on real axis (EeExt bound * norm_BD_real_le * Vker_bounds * majorantReal_g_deficit/slitDeficit_ge), assembly of e9.
 - [DONE] UpperE9Pt (u_mul_V_le), UpperE9Final (e9 : E9, axioms: propext, Classical.choice, Quot.sound). lake build UpperE9Final succeeds.
   Assembly: e9 from e1, e2 (range meet, r0 = min r1 r2 xi*/2), integrand <= a1 + a2 t^{-1/4}, integral <= a1 T + (4/3) a2 T^{3/4} <= C e^{-c/C}, C = max 1 (2/kappa').

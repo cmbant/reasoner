@@ -1,6 +1,8 @@
+> Status: done; proof route retained for reference. `TauChartCont` and `TauCoreChart` are proved (`UpperE7TauChartContProof.tauChartCont_regOf`, `UpperE7MainOf.e7Of_of_tauCoreChartOf`, assembled in `UpperE7Complete.e7Of`).
+>
 > Historical working notes (run logs of the FIVE-U/FIVE-W lanes). Declarations named here as Virasoro statements may have been retired since; `../FIVEW_DESIGN.md` records what is current.
 
-> **Lead (2026-12-01):** for `TauChartCont` use the rectangular logarithmic contour route in `TAUCHARTCONT_ROUTE.md` (replaces C2-C4 of the Run 6 plan below).
+> **Lead (2026-12-01):** for `TauChartCont` use the rectangular logarithmic contour route in `TAUCHARTCONT_ROUTE.md`.
 
 # E7 piece F_tau (branch lean-fiveu-e7tau) -- notes
 
@@ -16,45 +18,6 @@ DONE (commits 7bbd4d4e, ac9cf880; all axiom-clean, modules build):
  * FiveTerm/UpperE7ChartD4.lean: psiDelta_smooth: ContDiffOn R top (psiDelta delta) on (-tau0,tau0) and |iteratedDeriv n psiDelta| <= cauchyConst C tau0 n
    on |tau|<tau0/2^n, uniform in delta in (0,1/4) (Cauchy n times on E0(ii) holomorphic extension).
  So E7 chain: tauCoreChart_of_kernel_cont + tauChartKernel_reg + tauChartCont_reg  => TauCoreChart => e7_of_tauCoreChart.
-
-## TauChartKernel: what is left (plan, ~600-900 lines; psiDelta smoothness near tau=0 is now available)
- Needed regularity was MISCOUNTED in Run 5: pieceReg_FK shows the pattern.  pieceL_hasDerivAt needs the kernel Psi(x,y)=chartKer jointly C^2 on (0,oo)^2 and
- the bound of the derivative pieceL(d_x Psi) uses pieceL_bound on d_x Psi(x,.), i.e. C^2 in y of d_x Psi with |d_y d_xPsi|,|d_y^2 d_x Psi| <= Cg: so Psi is C^3 jointly,
- hence dslope tauHat jointly C^3, hence tauHat in C^4 (contDiffOn_dslope_joint with m=3).  tauHat = tau + c^-1 psiDelta o tau: C^4 on |tau|<tau0/16 fine (psiDelta_smooth).
- STEPS
- K1 (cutoff, ~120 l): pieceL only sees g on [xi*-small, Y_c] (sites, chi1, xi*, deriv at xi*, integral on (xi*,Y_c], Y_c-xi*<=pieceYc_le small).  pieceL_hasDerivAt wants
-    Psi in C^2 on ALL (0,oo)^2, so use Psi~(x,y)=chi(x) chi(y) chartKer with chi smooth bump =1 on [xi*-rho',xi*+rho'], supp in the tau-window (|tau|<tau0/16)
-    (Real.smoothTransition / exists_contDiff_zero_one_nhds...).  pieceL P c d (Psi~ x) = pieceL P c d (chartKer x) for x in window (need Y_c<=xi*+rho' and sites<=xi*+rho':
-    already used in the Assembly file).  Alternatively state pieceL_hasDerivAt/pieceL_bound with kernels defined on a nbhd only (re-prove, ~150 l): not recommended.
- K2 (C^3 joint of chartKer on U x U, U=(xi*-rho',xi*+rho'), ~120 l): tauHat in C^4(U); dslope tau, dslope tauHat jointly C^3 (contDiffOn_dslope_joint, U convex open);
-    positive on UxU for c>=c0 (strictly increasing tau, tauHat there: tauHat_deriv_quarter_unif or tauHat_ratio_tip positivity) => log is C^3.
- K3 (UNIFORM-in-c bounds, the real work, ~350 l): pieceL_bound needs Cg with |d_y g|,|d_y^2 g|<=Cg and (for the derivative) |d_y^j d_x g|<=Cg (j=1,2), uniform in c.  g=log dslope tau - log dslope tauHat,
-    tauHat=tau+eps H, eps=1/c, H=psiDelta o tau, |H^{(j)}|<=M (j<=4, from psiDelta_smooth + tau jets on compact).  Cheapest route: Hadamard integral derivative formulas
-    d_x^a d_y^b dslope F = int_0^1 (1-t)^a t^b F^{(a+b+1)}(x+t(y-x)) dt (|.|<= sup|F^{(a+b+1)}|, a+b<=3) -- prove by induction using hasDerivAt_hadInt-style differentiation under the integral
-    (Special/LangerHadamard.lean has hadInt with weights w; extend to joint x,y), then log chain rule: derivatives of log S up to order 3 are polynomials in (d^alpha S)/S with
-    S>=1/4 (slope lower bound).  Constants only O(1) (g itself is O(eps) but the Euler-Maclaurin gain 1/c from pieceL_bound is all that is needed).
-    Alternative for K3: use norm_iteratedFDeriv_comp_le (Faa di Bruno) for log o S on the compact UxU -- bounds on iteratedFDeriv of S=dslope F needs the same integral formula.
- K4 (assembly, ~100 l): copy pieceReg_FK (UpperE7PieceFKReg.lean) with Theta=Psi~(c) ; value: pieceL_bound; derivative: pieceL_hasDerivAt + pieceL_bound on d_xPsi~; G=pieceL(Psi~ x), D=pieceL(d_xPsi~).
-    The kernel depends on (P,c): hypotheses of pieceL_hasDerivAt/pieceL_bound are per c with explicit c1 thresholds, so uniformity only enters through Cg (K3) and the window rho'.
- Class: all proved statements, no new inputs.  Risk: K3 is the bulk; psiDelta far zone (tau>tau0/16, i.e. y up to xi*+1) is avoided by the cutoff (K1), which is why tau-window smallness (rho') matters.
-
-## TauChartCont: precise proof plan (not started; ~900-1300 lines)
- Statement: PieceReg (rate 1/c) of tauChartCont = tauChartPot + [int_{xi*}^{Y_c} 2 Mc' g_x - 3/2 g_x(xi*) - (|a_1| lam/kappa) g_x'(xi*)], g_x=chartKer.
- Ingredients and Lean lemmas needed:
- C1 (Mc vs cumulN, ~80 l): Mc = c*cumulN + dphi/(2 pi) (UpperDesign.Mc, def).  cumulN(xi*+r)=kTip r^{3/2}(1+O(r)) (Langer.cumulN_tip_expansion) and the Langer chart
-    (kTip^{-1} cumulN)^{2/3} = tau (Langer.lean ~l.416: |(cumulN/kTip)^{2/3} - r - pi r^2/(30 sqrt2)| <= 2 r^3; the exact identity is cumulN(x)=kTip tau(x)^{3/2}: find/prove tau_three_halves).
-    So Mc o tauHat^{-1}(T) = c kTip (tau o tauHat^{-1}(T))^{3/2} + dphi o ../(2pi); with tauHat = tau + Psi(tau)/c and dphi(x)=3 pi kTip sqrt(tau) Psi(tau) (psiDelta def, tau>0):
-    Mc = c kTip tau^{3/2} + (3/2) kTip tau^{1/2} Psi(tau) = kTip[(tau+Psi/c)^{3/2} c - (3/2)... ] i.e. Mc = c kTip tauHat^{3/2} + O(Psi^2 tau^{-1/2}/c): Taylor of s^{3/2}.
-    Exact: E(T)=Mc(tauHat^{-1}T)-c kTip... leading E ~ (3 kTip/8) Psi^2/(c T^{1/2}) as in Run 5 numerics.
- C2 (the PV identity, ~250 l): PV int_0^oo T^{-1/2}/(T0 - T) dT = 0 for T0>0 (Hilbert transform of T^{-1/2} on T>0 vanishes; =pi cot(pi/2)... Beta-function/contour; Lean: substitute T=s^2,
-    PV int_0^oo 2/(T0 - s^2) ds = 0 by partial fractions 1/(a-s)+1/(a+s) over (0,oo) = log|(a+s)/(a-s)| -> 0).  Gives that the Psi(0)^2 term of the leading power drops; remainder
-    is Psi(tau)^2-Psi(0)^2 = O(tau), integrable against T^{-1/2}, with the (x-dependent) singular kernel handled by dslope smoothness (C^1-in-x bound by dslope_ratio style).
- C3 (tip layer |tau|<~1/c, ~350 l): Mc(xi*)=0 but (tauHat/lam)^{3/2}(xi*) = O(c^{-1/2}) (Psi(0)!=0): lobeTerm + (4/3) u_+^{3/2} alone is c^{-1/2} (derivative c^{1/2}) and cancels
-    against the continuum Theta by tau_potential_closed (UpperE7PieceTau): -Theta+lobe = c L - Re DeltaPhi + 3 pi kTip m^{1/2} Psi.  Needs Cauchy/analytic estimate of DeltaPhi on the
-    holomorphic extension near xi* (psiHol, E0(ii)); bounds |DeltaPhi| ... in the tip layer; TeX ctu:tip-kernel (1) Step 3 (Cauchy on D_T^+).
- C4 (C^1 in x: ~150 l): derivative of each piece in x: potentials are Hilbert transforms => derivative = Hilbert transform of E'(T)-type; uses E in C^1 off tip layer.
- Dependencies not in tree: Hilbert transform (PV) calculus; an exact statement tau^{3/2}=cumulN/kTip; second-order Taylor of s^{3/2} with Psi uniform bounds (psiDelta_d2/psiDelta_smooth).
- Recommendation: Cont is the hardest input; the numerics say c*Cont = 0.72..0.95 (all of the O(1/c)), so there is NO slack: the leading 1/c coefficient must be computed exactly (the Hilbert-transform vanishing in C2 is what makes it O(1/c) rather than O(1)).
 
 ## RUN 5 BLOCK
 STEP 1 DONE (numerics with model chart shift; scripts /home/user/scratch/e7tau/psi_model.py, psi_tab.py, output psi_tab.out):
@@ -103,8 +66,6 @@ Why 3 inputs and not more (sizes at delta>0 cannot be computed numerically: Psi_
  * Pot: tip-layer (|tau|<~1/c) has an O(c^{-1/2}) mismatch because Mc(xi*)=0 but (tauHat/lam)^{3/2}(xi*)=O(c^{-1/2}) (Psi(0)!=0):
    lobeTerm + (4/3)u_+^{3/2} alone is c^{-1/2} (derivative c^{1/2}); it cancels against the continuum Theta (closed form tau_potential_closed:
    -Theta+lobe = cL - Re DeltaPhi + 3 pi k m^{1/2} Psi).  Hence lobe+Theta+G must stay ONE input (= TeX ctu:tip-kernel (1) Step 3, Cauchy on D_T^+).
-Next: (1) First (needs C^2 bounds on Psi o tau: derive from E0 psiDelta bounds); (2) Site+Pot via smooth-kernel midpoint machinery of PieceFK
- (same shape: pieceL applied to g = log(D/Dhat)); (3) tip layer: Cauchy/analytic estimate of DeltaPhi_delta near xi*.
 
 ## RUN 3 BLOCK (rewritten in place)
 Done (commits 68a2d465, next): value level of (A) is PROVED.
@@ -116,10 +77,6 @@ Done (commits 68a2d465, next): value level of (A) is PROVED.
   (not the shortcut: the anchor at infinity needs only log Ai asymptotic + closed form of G_K, no chart input).
 * FiveTerm/UpperE7TauCoreChart.lean: airyCoreE = E_{2N}(u(x)), pieceReg_airyCore (PieceReg, rate 1/c, C1 ext across Bad7 zeros),
   TauCoreChart (named Prop: PieceReg of pieceTauCore - airyCoreE), tauCoreReg_of_chart, pieceReg_tau_of_chart.
-OPEN: TauCoreChart (chart bookkeeping, TeX ctu:tip-kernel(1) Step 3).  Numerics: c*(core - E_2N(u)) = 0.04, c*d/dx = -0.07..-0.10 (red_check.py).
-Plan for it: Core = [-Theta+lobe closed form (tau_potential_closed) = cL - Re DeltaPhi + 3 pi k m^{1/2} Psi(tau)] + Theta_K + ... ;
-sub-lemmas: (i) Theta_K vs G_{2N}(u) via dM_c = d nu (cut M_c(Y_c)=2N+1/4) and kernel langerK = log|tau-tau'| + smooth (midpoint sums as PieceFK),
-(ii) sites chi~_k vs a_k (site_data3), (iii) GPair/Tred/lobe vs -R, (iv) C1 across xi*, Bad7.
 
 ## RUN 2 BLOCK (rewritten in place)
 ### Exact Airy statement (numerically pinned; scripts /home/user/scratch/e7tau/{airy_FG,airy_unif,red_check}.py, mpmath 30 digits)
@@ -155,10 +112,6 @@ Committed on branch lean-fiveu-e7tau (all axiom-clean [propext, Classical.choice
 * Special/AiryLogDerivTail.lean: `airyBeta_tendsto` (beta_M -> 0: the regularised sum of 1/m_k, from Ai'/Ai ~ -sqrt and Mittag-Leffler), `airy_logderiv_comparison`:
   |sum_{i<K} 1/(t+m_{i+1}) - Ai'(t)/Ai(t) - P_t(K+1/4) - sqrt t| <= (kappa/6+6C) K^{-1/3}/(t+s(K+1/4))^2 for K>=K0, t >= -(2/3)s(K+1/4), Ai(t) != 0.
   This is E_K'(t)/2 for E_K = F_K - G_K - R with G_K' = 2 P_t(K+1/4): derivative level of (A), rate K^{-5/3}.
-OPEN (value level of (A)): E_K(u) = O(1/K).  Needs (V1) closed form G_K(u) with d/du = 2 P_u(K+1/4) (u>0: (4/pi)[(W^3/3)log(u+W^2) - (2/9)W^3 + (2/3)uW - (2/3)u^{3/2}arctan(W/sqrt u)];
- u<0, v=sqrt(-u): (4/pi)[(W^3/3)log(W^2-v^2) - (2/9)W^3 + (2/3)uW - (v^3/3)log((W-v)/(W+v))], W=sqrt(kappa)(K+1/4)^{1/3}) and its identification with int_0^{K+1/4} 2log|u+s(nu)|dnu;
- (V2) anchor E_K(U)->0 as U->oo at fixed K (log Ai asymptotic `airyAi_sub_leading_le` + G_K(U)=2(K+1/4)log U+O(1/U)); (V3) integrate E' from u to oo (decay (t+s)^{-2}: int = O(K^{-1/3}/(u+S)) = O(1/K)) across the zeros of Ai
- (E_K is C^1 across them: `airyPart_c1_zero`) and across t=0 (G_K is C^1, closed-form derivative continuous).  ~500-800 lines.  Alternative: value anchor from any single point of the window (derivative bound O(c^{-1}) in x integrates over the O(1) window).
 
 ## RUN 1 (previous)
 
@@ -179,7 +132,7 @@ constant (log lambda, log kappa, log pi, 3/2 weights) cancels inside Core only; 
 pieceFTau = pieceTauTail + pieceTauCore (UpperE7PieceTau, exact, funext+ring), Core := Tau - Tail (explicit form below).
 * Ttail: -int_{Ioi Yc} 2Mc' realLogT + log pairTail_K. Smooth kernel (y>=Yc > x_split), midpoint rule per cell k>2N,
   beta_k <~ lam^2 k^{-2/3} g'', sum to y~O(1) (k<~c): lam^2 c^{1/3} = c^{-1}. Plus pair detuning sum eps'^2 <~ lam^3 c^{1/3}.
-  NO Cauchy; same machinery as PieceL2Bound (open for FK) with infinite range; ~900-1200 lines, not done.
+  NO Cauchy; same machinery as PieceL2Bound (open for FK at that time) with infinite range; ~900-1200 lines, not done.
 * Core: -int_{Ioc xi* Yc} 2Mc' log|tau(x)-tau(y)| + lobeTerm + (log Tred - K(x,chi1)) + consts + (3/2)(Ks-K(x,xi*)) [= const]
   + Airy finite product part + sum GPair. This is E_Gamma of ctu:tip-kernel(1) (Step 3, Cauchy on D_T^+) + shift s0 chart.
 
@@ -199,7 +152,7 @@ Facts found:
    Hadamard (AiryCftMittagLeffler) + EM. A purely real route via N_nu fails: int N_nu/(s-t) ~ c^{-2/3}, the Lambda terms are needed
    for O(1/c): this is exactly why TeX uses Cauchy.
  - Estimate: Airy-only lemma (~600-900 lines) + chart bookkeeping linking tauHat/GPair/Tred to it (~600) + C1 extension across xi*, Bad7
-   (airyPart_c1_zero/off, gpairExt_c1, logFexact_c1, c1_log_dslope, dslope_c1_at: exist) (~400). Total ~1500-2000 lines. Not started.
+   (airyPart_c1_zero/off, gpairExt_c1, logFexact_c1, c1_log_dslope, dslope_c1_at: exist) (~400). Total ~1500-2000 lines. Not started at that run.
  - site_data3 (hdisp, epsU^2<=Cs lam), airyProdTail bounds, tipEnvelope: used for pieceFTail, not for Core (Core only sees a_k, k<=2N).
 
 ## Contract notes

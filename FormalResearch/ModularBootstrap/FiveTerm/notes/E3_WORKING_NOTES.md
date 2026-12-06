@@ -1,3 +1,5 @@
+> Status: done; proof route retained for reference. `E3` is proved (`UpperE4Final.e3_final`, from `UpperE3.e3` with `E1`, `E2`; general weight `gw_e3`, `UpperE3GW`). Declarations are in `THEOREM_MAP.md` (`FiveTerm/Upper*`); the current state is in `../FIVEU_DESIGN.md` (section 4.5) and `../FIVEW_DESIGN.md`. Historical run log: sentences below about work that is planned, open, blocked, remaining or not yet done are those of the run in which they were written.
+
 # FIVE-U E3 plan (worktree reasoner-fiveu-e4ibp, branch lean-fiveu-e3, files FiveTerm/UpperE3*.lean)
 
 ## What E3 says (UpperEstimates.lean) and TeX
@@ -38,17 +40,6 @@ Local diagonal: Paper I localPosIntegral_asymp only uses hA.holo/nonzero/logDeri
  S9 E3(2,3): Cardy V asymptotics, integrability, IBP in cos Theta_x using theta' = O(lambda).
 Size: E3(1) ~4-6k lines, E3(3) ~2k (design said 2-3k total; underestimate as for E4).
 
-## Status at handback
-Committed: UpperE3Local (local Gaussian lemma), Contour (dipped contour identity), Pieces (chord/vertical/outer bounds),
-Axis (Re of axis piece = 0), Descent (`slit_two_saddle`: abstract slit two-saddle descent, edgeIntegral = 2P(cos Θ + err)).
-Remaining for E3(1): instantiate slit_two_saddle for A_x (analyticity off the cut, growth K~η^{-1/2}, log-derivative bounds on a
-disc, edge reflection, integrability/closing decay, K_δ ≥ Kmin), x_split−ξ_* lower bound, modulus identity, phase identification.
-Then E3(2),(3): Cardy V asymptotics, integrability, IBP with θ'=O(λ).
+## Final status
 
-## Status (end of session)
-Committed on lean-fiveu-e3 (not pushed): GrowthHyp restriction; slit geometry + LocalAmp calculus; smooth amplitude / slit factor as LocalAmp;
-edge phase, decay, tails, reflection; growth/analyticity/decay of Aamp; e3_descent (slit_two_saddle instantiated for Aamp delta F k, guard in place).
-NOT done: (i) comb/Hankel export with Hermiticity from E1+E2 (CombData for the F of upperCfu_hankel_of_e1_e2; UpperCfuComb helpers are private);
-(ii) modulus identity |Ee(b_x)| = |F_delta(e^{-i psi})| and phase identification Theta = 2 pi Mc + pi/2 + DphiPh + theta, |theta| <= C c^{-2/3};
-(iii) shell assembly: numeric hypotheses of e3_descent for x >= xsplit, delta = K log c / c, Kmin(nu0) via xsplit_ge;
-(iv) clause 2 IntegrableOn; (v) clause 3 band integral (needs theta' = O(lambda), i.e. an x-derivative phase analysis not supplied by clause 1).
+`UpperE3Local`, `UpperE3Contour`, `UpperE3Pieces`, `UpperE3Axis`, `UpperE3Descent` (`slit_two_saddle`, abstract slit two-saddle descent) and the later `UpperE3*` modules (slit geometry, amplitude, edge phase, decay, tails, reflection, comb/Hankel export, modulus identity and phase identification, shell assembly, clauses 2 and 3) prove `E3(1)`-`E3(3)`.

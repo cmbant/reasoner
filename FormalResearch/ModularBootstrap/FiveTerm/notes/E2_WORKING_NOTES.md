@@ -1,3 +1,5 @@
+> Status: done; proof route retained for reference. `E2` is proved (`UpperE2Final.e2`). Declarations are in `THEOREM_MAP.md` (`FiveTerm/Upper*`); the current state is in `../FIVEU_DESIGN.md` (section 4.5) and `../FIVEW_DESIGN.md`. Historical run log: sentences below about work that is planned, open, blocked, remaining or not yet done are those of the run in which they were written.
+
 # FIVE-U E2 plan (worktree reasoner-fiveu-e1, branch lean-fiveu-e2)
 
 ## TeX structure (C11 (2) first part, line 961; K3 comb_estimates.tex l.120-137)
@@ -31,7 +33,7 @@ Phi~ := L - c Phi0 - DeltaPhi - (i pi - 3/2 phi_{xi*}) splits as
  UpperE2Final   Cauchy, shell, theorem e2 : E2
 Size estimate 2.5k lines.
 
-## STATUS (final)
+## Final status
 e2 : E2 PROVED (UpperE2Final.lean; e2_of_e1 (h : E1) : E2, e2 := e2_of_e1 e1). Axioms: propext, Classical.choice, Quot.sound.
 Files: UpperE2{Comb,EM,Cov,Fpp,Pot,Tip,Sites,EMsite,Det,Bound,Final}.lean (~2450 lines), branch lean-fiveu-e2, not pushed.
 Statement notes: E2's range R is E1's with ν0max := min(E1.ν0max, kTip/10) (so 2*Nsplit <= kTip c/4 - 1); allowed since R is existential.

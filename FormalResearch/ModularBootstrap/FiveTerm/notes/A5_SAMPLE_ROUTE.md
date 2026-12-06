@@ -1,3 +1,5 @@
+> Status: done; proof route retained for reference. Declarations are in `THEOREM_MAP.md` (`FiveTerm/UpperA5*`); the current state is in `../FIVEW_DESIGN.md` (U11). This route is the one used by `UpperA5Pi0Pointwise` (`pi_model_size`, `pi_model_size_buf`) and the A5 window chain.
+
 # A5 step (2): flat bound on the E8(iii) model sample
 
 Lead checks (done): with z = (n/c)^{2/3}, R(1-e^{-A_n}) <= R A_n <~ z * z log c and |qSub| <~ z^2 give coshm1_n <~ z^2 log c
@@ -23,6 +25,3 @@ Use the existing inverse Airy derivative bounds in `UpperE8C5VPrime` ($\Ai'(a_n)
 - $n\le n_0$ costs $O(c^{-1/3}\delta)$ directly by E8. Replacing $\Ai'(a_n)^{-4}$ by $\pi^2/|a_n|$ uses the flat bound against its summable relative error.
 
 Also remove the explicit $C_I$ buffers from the model **before** midpoint quadrature: $n^{-4/3}R(1-e^{-A_n})\lesssim c^{-4/3}\log c$ times $S_1$ has bounded total $S_1$ except the $c^{-1}\log c$ slot, which uses the coarse mass bound. The four weighted $S_2$ terms sum respectively as $c^{-4/3}\log c\sum n^{-2}$, $c^{-4/3}\sum n^{-1}$, $c^{-5/3}\sum n^{-2/3}$, $c^{-2}\sum n^{-1/3}$: all acceptable. This is why the small additive $c^{-4/3}n^{1/3}$ buffer produces a logarithm.
-
-**Direct agent target:** export a `UniformEstBuf` bound for the model sum and these weighted errors, using `mid_facts`, `upsilon_bounds`, `coshm1_mid_eq`, not a new hypothesis on E8. For the smooth midpoint step use the two unbuffered summands separately, with their scaled $C^2$ bounds (`UpperE8C5{Amp,QSig,Height}`, ETauReg, ECsubReg). The flat size suggests $|F''(a)|\lesssim c^{-4/3}\log c/a^2$; prove it by the existing relative jet bounds and the pointwise size of the positive comparison $R(1-e^{-A})$, rather than using only a charge-independent `WOn` bound. This continuous-index estimate still has to be supplied. Fixed end cells cost the flat bound. Keep the identical `CsubUp` in both sides of `window_hat_decomp`; use E4's $O(\delta+c^{-1})$ `B0ev` comparison, not an $O(\lambda)$ replacement. The final slit primitive match uses `UpperA5Slit.c14_slit_band_mean` and `weighted_window_finite_part`; `tip_match` is only a vanishing-cutoff identity. In TeX name the two primitives once: $-1/y-y+4y/(1+y^2)$ and $-1/(3y^3)+1/y-y+y^3/3$, both zero at 1.
-

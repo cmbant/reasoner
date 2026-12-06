@@ -3,6 +3,8 @@
 This note is rewritten, not appended to, as packages land. Git holds the history, including the original agy plan
 (2026-12-03) and its three external reviews.
 
+Status: done. Both halves of `ctu:five` and the two-sided `ctu:main` are proved for every `FixedWeightProblem` (`generalWeight_ctu_five_lower`, `five_term_upper_gw_uncond`, `ctu_main_gw_uncond`), with `ctu:O1` and the `ctu:table` closed forms; the construction below is retained for reference and the declarations are in `THEOREM_MAP.md`.
+
 ## 0. Target
 
 Paper II, `CFT/modular_bootstrap/paper/constant_term_universality.tex`, Theorem `ctu:main`, eq. `ctu:five`. For
@@ -356,7 +358,6 @@ through `hhatProf`, which is consumed only through E4's Laplace-Airy representat
     `FexactOf_virasoro_ge`, `psiDeltaOf_virasoro_eq_near`) hold only on the tip side (`x ≥ ξ_*`, `k ≥ 2`, τ near 0). A
     Virasoro lemma whose range stays there is an instance of its `…Of` form; one whose range reaches below `ξ_*` needs
     a real-valued core or (last resort) an Of copy.
-- **Order:** B1 can start as soon as the `E7Of` statement is frozen, so it runs in parallel with U9-B1..B4.
 
 ### U11: A5 (`UpperA5*` 144 files, 27.0k lines; Lemma C14 vacuum expansion, `cts:upper-vac`)
 
@@ -462,8 +463,6 @@ from `FPFinal`).
       A5 chain (`UpperA5WindowOf.c14_window_of` and `c14_vacuum_of`, `UpperA5FPFinal2`) is therefore kept (see the cleanup bullet above);
       it is the cleanup target once the Virasoro `E`-statements are instances of datum ones (the glue of `c14_window_of`
       duplicates `window_hat_side_of_contracts` plus `window_of_packages`).
-- **Order:** B1, B3, B4 and B2 can all run now (B0, `E7Of`, `ETauRegOf` are done); then B5. The `Slit` lemma
-  `c14_combB_small` needs `OuterDatum D.Wslit (KedgeW w) D.g1 D.Gout` as a hypothesis (see U12).
 
 ### U12: general-weight assembly and the two-sided `ctu:main`
 
@@ -504,31 +503,6 @@ statements those of the `_of_vacuum` forms below minus `hV`.
   bounds (`generalWeight_ctu_five_lower`, `five_term_upper_gw_of_vacuum`) at the threshold `max (max c₀ c₁) 1`, with the constants
   replaced by `max · 1` (positivity is free: the bounds are monotone in `Cm`, `Cp` for `c ≥ 1`).
 - **Virasoro check.** `UpperFiveTermVir` and `LowerMainVirasoro` build after the U12 assembly change (checked on the commit that adds `UpperA5WindowGW`).
-
-**Plan (as written before U12 started; the status above supersedes it where they differ).**
-
-- **The upper assembly.** `UpperAssemblyConclusion` (`UpperEstimatesA5` ~242), `assembly_of_packages` and
-  `upperAssemblyGoalA5` become `…Of D T`, with
-  `I : UpperMainInputs (srcOf D) D.Wslit (KedgeW D.prob.w) D.Gout D.g1 D.gamma0` and `h0 = h0Of D P`,
-  `x1 = chi1Of`, `xs = xsplitOf`, `Fc = FcOf D`. The inputs are `gw_membership`, `gw_a1`, `gw_a2`, `a4NOf`
-  and `c14_vacuumOf`.
-- **The `OuterDatum` hypothesis.** `sharp_upper_of_inputs` needs `hG : OuterDatum …`, which is not an
-  `UpperDatum` field. Take it as a hypothesis.
-  - General weight: `goutWA_outerDatum_g1OutWA` (`gwUpperDatum` has `Gout = GoutWA`, `Wslit = WslitWA`).
-  - Virasoro: `gout_outerDatum_g1Out`. `KedgeW 1 = Kedge` is propositional, not `rfl`, so the Virasoro
-    re-derivation needs a `funext` step.
-- **Quantifier order.** The order is `prob → ParamRange_i → P → CV → D → c`. It already absorbs
-  `(w,Q)`-dependent `ν0(Q)` and `Kmin`, the A5 condition `ν0max ≤ kTip/10`, and `c ≥ 24 · prob.totalShift`.
-  Fixing `prob` first is all that `ctu:Csub-wQ` needs.
-- **Upper headline:** `five_term_upper_gw_uncond prob`. Re-derive `five_term_upper_vir_uncond` unchanged, including
-  `UpperFinalUncond.upperAssemblyConclusion`.
-- **`ctu:main` (new top file, about 100 lines):** combine `generalWeight_ctu_five_lower` with the upper headline and
-  transport `Delta_best` along `ofProblem_Delta_best`. The constants agree after unfolding:
-  - `Mixtures.c0StarOf w hw prob = jMinWA … = alphaTip * g1OutWA … = FiveTerm.c0StarOf (gwUpperDatum prob).g1`;
-  - `gamma0WA = gamma0Of g1OutWA g3OutWA = (gwUpperDatum prob).gamma0`.
-
-  Check this with `rfl`/`unfold` first. State `ctu:main` with the paper's `g1, g3` named
-  (`g1OutWA`, `g3OutWA` of `jetAmplitude_nullAmp prob`).
 
 ### U13: companions (done, except the optional `c`-centred form)
 
@@ -575,14 +549,7 @@ statements those of the `_of_vacuum` forms below minus `hV`.
   the main agent.
 - **Checks at each `gw_` headline:** `probW2Q1` (`c_0^* > 0`) and `probFracMu` (`μ < 1/4`), as for E6.
 
-**Order and estimate.** The critical path is:
-1. U10-B3 (U9 is done: `e7Of`, `gw_e7`).
-2. U12.
-
-Run in parallel with step 1: U10-B1/B2 and U11-B2 (U13 is done).
-
-About 60k lines are touched, of which about 3k are new content (U9 3 files, U10 about 100 lines, U11-B0 about
-1.5k, U12 about 0.5k).
+**Size.** About 60k lines were touched, of which about 3k are new content (U9 3 files, U10 about 100 lines, U11-B0 about 1.5k, U12 about 0.5k).
 
 ## 4. Findings kept from earlier rounds
 

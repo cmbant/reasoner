@@ -59,10 +59,11 @@ splitting lemmas of `VacuumCore`/`VacuumMain` (`split_integral_le`, `window_part
   constant `‖λ‖_TV/A(ξ_*)` (`int_abs_src_le`), and the window by `cmp_window` (`twoZeroBump_window_comb_src`,
   `twoZeroBump_window_limit_src`, using the uniform bound `twoZero_Wr_bound` of `C_* κ² W_2` on `𝒦 × [-R, R]`).  The vacuum identity is
   `k7_src` (`twoZeroBump_gVac_bounds_src`: `|g_vac + π ∫ h V_s| ≤ ‖λ‖_TV`).  The second limit is one-sided, as at `triv`.
-* general `(f, r)`, in particular `(m, m-1)`, `m ≥ 3`, and the Hermite-Biehler taper `(m_0, m_0 - 1)` of `pmix:rigidity`(c):
-  **not in Lean**: the design side at `(w, Q ≡ 1)` itself is open (W-T2w, general `m`).  The comparison/transfer
-  step proved here is design-independent, so each new design-side result at `triv` of the same shape (lobe, window, band, far)
-  transfers verbatim.
+* every other `(f, r)`, in particular `(m, m-1)`, `m ≥ 3` (the families `𝓕_m` of `ut:ideal`), and the Hermite-Biehler taper `(m_0, m_0 - 1)` of
+  `pmix:hbphase`, `pmix:hbtap` (not used by `pmix:rigidity`(c), which needs `𝓕_2` only): **not in Lean**.  The fixed-design side at `(w, Q ≡ 1)` itself
+  exists only for `(1, 0)` (`designPropertyP_probW`) and `(2, 1)` (`twoSimpleZeroTransfer_all`), with no general-`m` design or comb
+  (`ModularBootstrap/PLAN.md`, W-T2w general `m`).  The comparison/transfer step proved here is design-independent, so each new
+  design-side result at `triv` of the same shape (lobe, window, band, far) transfers verbatim.
 
 ## Modules (all build; headline declarations carry `#print axioms` guards, all `[propext, Classical.choice, Quot.sound]`)
 

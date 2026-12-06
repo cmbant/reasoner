@@ -2,9 +2,11 @@
 
 Scope: PLAN.md row FIVE-U (`cts:smooth-env`, `cts:tip-shared`, `cts:upper-design`, `cts:regionII-floor`,
 `cts:shifted-langer`, `pm:tip-match`, `cts:upper-vac`, `cts:transfer` upper half, `thm:spinless-expansion` upper
-half). New files in `FiveTerm/Upper*.lean`; the one planned edit of an existing file is U-S's change to `UpperMainInputs` (section 4.2); U-Ai adds `Special/AirySiteCurve.lean`. Source:
+half). New files in `FiveTerm/Upper*.lean` (`UpperMainInputs` is unchanged, section 4.7); package U-Ai is `Special/AirySite{Bump,Main,Curve}.lean`. Source:
 `CFT/modular_bootstrap/paper/constant_term_slit_strip.tex` (Lemmas C10-C15), `five_term_roadmap.tex`
 (`app:gp-construct`...`app:gp-assembly`), `modular_bootstrap_gap_proof.tex` (reduction to a phase threshold).
+
+Status: done. The Virasoro upper bound is unconditional (`UpperFiveTermVir.five_term_upper_vir_uncond`, hence `spinless_expansion` with FIVE-L), and it is generalised in place to every `FixedWeightProblem` (`UpperGWUncond.five_term_upper_gw_uncond`, `ctu_main_gw_uncond`; see `FIVEW_DESIGN.md`). The construction and the package split below are retained for reference; declarations are in `THEOREM_MAP.md` (`FiveTerm/Upper*`).
 
 ## 1. What the upper bound is, and where the work is
 
@@ -24,7 +26,7 @@ the phase-locked detuning `R_delta`. The assembly (`app:gp-assembly`) has three 
   representation, shifted Langer identity, quantile and pair-height bookkeeping), the vacuum expansion with the
   tip-dipole cancellation `pm:tip-match`.
 
-A and B are done (section 3), and so is `cts:smooth-env` (2)-(3) (`outerS3`, `outerS4`). C is the bulk of the work and is **not** done: it is the content of C11-C14; section 4 fixes the construction and splits it into packages.
+A and B are done (section 3), and so is `cts:smooth-env` (2)-(3) (`outerS3`, `outerS4`). C, the content of C11-C14 and the bulk of the work, is done too: section 4 records the construction and its package split, and `UpperFinalUncond.upperAssemblyConclusion` assembles the estimates.
 
 ## 2. Interface decisions (generic in `(W, K, g_1, G)`, and in the source)
 
@@ -54,19 +56,19 @@ A and B are done (section 3), and so is `cts:smooth-env` (2)-(3) (`outerS3`, `ou
 | `UpperTipMatch` | `tip_match` (unconditional): the slit coordinate expansion from `cosh(pi x) = sqrt2 (1+y^2)/(1-y^2)`, `kTip = 32 (sqrt Y)^3/(9 pi^2)`, and the tip-dipole estimate `O(c'^{-1} (lambda S)^{1/2})` in the paper's variables, `kappaComb` (`kappa^{3/2} = 3 pi/2`) | `pm:tip-match` (C14_0) |
 | `UpperDetuning` | `fStar_edge_eq` (`K F_*(e^{-i psi}) = q F_*(iy)`, generic in the datum), `fDelta_edge_ratio` (`|F_d(iy)+K F_d| = D_d |F_d(iy)|`, `|K F_d| = R_d |F_d(iy)|`), `detuneD_bounds` (`1 < D <= 1+R`, `R/10 <= D-1`, `D <= 1+sqrt2`), `detuneR_pow4_bounds`, `1+sqrt2 < cosh(pi/2)` | `cts:smooth-env` (3), `R_delta`, `D_delta` |
 | `UpperPairPhi`, `UpperPairTaylor`, `UpperPairDrift`, `UpperPairGamma`, `UpperTipSharedD` | `pair_cancel`, `ScaleHyp.taylor`, `pair_drift` (b1, explicit constants, with weight-jump terms), `pair_drift_gamma` (b2), `tipShared_d` | `cts:tip-shared` (b1), (b2), (d) |
-| `UpperMainInputs` | skeleton: `UpperMainInputs` (fields `c11_membership`, `c11_first_site`, `c12_regionII`, `c13_regionI`, `c14_vacuum` over an abstract comb `h0`; the test is `upperTest = pairOdd u (hankelTransform w u)`), `sharpUpperFamily_of_inputs`, `sharp_upper_of_inputs`, `spinless_upper_of_inputs`; concrete open statements `AiryLinearMoment` (tip-shared (a)), `AiryPrimitiveDecay` (tip-shared (c)) | skeleton |
+| `UpperMainInputs` | skeleton: `UpperMainInputs` (fields `c11_membership`, `c11_first_site`, `c12_regionII`, `c13_regionI`, `c14_vacuum` over an abstract comb `h0`; the test is `upperTest = pairOdd u (hankelTransform w u)`), `sharpUpperFamily_of_inputs`, `sharp_upper_of_inputs`, `spinless_upper_of_inputs`; the statements `AiryLinearMoment` (tip-shared (a)), `AiryPrimitiveDecay` (tip-shared (c)), proved in `UpperAiryMoment`, `UpperAiryPrimitive` (next rows) | skeleton, now the input record of the assembly |
 | `Asymptotics/RiccatiBarrier`, `Asymptotics/MidpointRule` | phase-free cores: `nonpos_of_deriv_ge_mul`, `abs_le_of_riccati_barrier` (comparison for the unstable branch of a Riccati equation: `e' = p e - r`, `p >= 1`, `|r| <= p rho - rho'` gives `|e| <= rho`); `midpoint_remainder` (`|f(c) - int_cell f| <= B/12` from `|f''| <= B`) | shared (Paper I may use) |
 | `Special/AiryLogDerivAsym` | `riccG_threeTerm`: `|Ai'/Ai + sqrt x + 1/(4x) - 5/(32 x^{5/2})| <= x^{-4}` (`x >= 1`); `airy_sq_sub_x_asymp`: `|(Ai'/Ai)^2 - x - 1/(2 sqrt x) + 1/(4x^2)| <= 5 x^{-7/2}`; `airy_zero_sum_asymp`: the Hadamard sum rule with this two-term asymptotics | `cts:tip-shared` (a), input |
 | `Special/AiryMomentCells`, `AiryMomentLimit`, `AiryZeroLinearMoment` | cell estimates (`cphi_cell`, `dcell_bound`, `dcell_tendsto`, `cphi_integral = 1/(2 sqrt x)`), the limits `x^3 * (...)` as `x -> infinity` (`head_tendsto`, `diff_tsum_tendsto`, `dcell_tsum_tendsto`), **`moment_identity`** `sum_n (m_n - kappa c_n^{2/3}) + kappa sum_n d_0(c_n) = kappa int_0^{1/4} u^{2/3}` and `moment_finite`; `airyZero_linear_moment` | `cts:tip-shared` (a) / `cts:airy-sum-zero` |
 | `UpperAiryMoment` | **`airyLinearMoment : AiryLinearMoment`** (unconditional) | `cts:tip-shared` (a) |
 | `Special/AiryPrimitiveNeg`, `UpperAiryPrimitive` | `Bneg_decay` (`|B| <= 16 |t|^{-3/4}`, `|tB - Ai'| <= 16 |t|^{-5/4}`, one integration by parts with `Ai'' = x Ai`, envelope bounds only), **`airyPrimitiveDecay : AiryPrimitiveDecay`** (unconditional) | `cts:tip-shared` (c) |
-| `UpperAssembly` | `SharpUpperFamily`; **`sharp_upper_of_family`** (any `ShiftSource`) and **`spinless_upper_of_family`** (`Delta_best <= ... + c0Star + c1Langer c^{-1/3} + d2Star c^{-2/3} + C c^{-1} log c`) | `cts:transfer` and `thm:spinless-expansion`, upper half, **modulo `SharpUpperFamily`** |
+| `UpperAssembly` | `SharpUpperFamily`; **`sharp_upper_of_family`** (any `ShiftSource`) and **`spinless_upper_of_family`** (`Delta_best <= ... + c0Star + c1Langer c^{-1/3} + d2Star c^{-2/3} + C c^{-1} log c`) | `cts:transfer` and `thm:spinless-expansion`, upper half, **modulo `SharpUpperFamily`**, which is supplied by section 4 (`UpperFinalUncond.upperAssemblyConclusion`, then `UpperFiveTermVir.five_term_upper_vir_uncond`) |
 
-## 4. What remains: the concrete construction and the package split (design of 2026-11-30)
+## 4. The concrete construction and the package split (design of 2026-11-30, all packages done)
 
-`SharpUpperFamily` is reached through `UpperMainInputs` (`sharpUpperFamily_of_inputs`). What is missing is (i) the
-concrete comb `h_0 = E_delta B_D` and (ii) the analytic lemmas C11-C14 for it. This section fixes (i) exactly and splits
-(ii) into packages that can run in parallel once one statements package (U-S) is on a branch. TeX: `constant_term_slit_strip.tex`
+`SharpUpperFamily` is reached through `UpperMainInputs` (`sharpUpperFamily_of_inputs`). The two ingredients are (i) the
+concrete comb `h_0 = E_delta B_D` and (ii) the analytic lemmas C11-C14 for it. This section records (i) exactly and the split of
+(ii) into packages around one statements package (U-S); all of them are proved. TeX: `constant_term_slit_strip.tex`
 lines 682-1300 (`cts:s6`); every symbol below is defined there.
 
 ### 4.1 Already in Lean (do not redo)
@@ -77,15 +79,14 @@ lines 682-1300 (`cts:s6`); every symbol below is defined there.
   `Ee = (1-(1-δ)ζ_D)^{-1/2} Esm` on `bandUpper (1/16)` with two-sided `Esm` bounds and `C^2` log bounds, the global strip
   bound, both boundary modulus identities; `dphi δ` (`δφ_δ`) with the `C^2` bounds (`OuterS4a`, with the corrected
   `min(r,1)` form), `DeltaPhi δ` (`ΔΦ_δ`) holomorphic with `Re ΔΦ = 0` on `E_+` and `C^2` bounds (`OuterS4b`); `zetaD`,
-  `etaDelta` (`η_δ`). These are for `Gout` only (FIVE-W needs the same for the `(w,Q)` datum). Earlier text calling
-  C10 (2)-(3) open is superseded.
+  `etaDelta` (`η_δ`). These are stated for `Gout`; the general-weight envelope is `gwEeExt` (`OuterS3GW`).
 * Comb machinery: `Upper/Comb/Factors` (`blaschkeT`, `comb_pairProd_hasProdLocallyUniformlyOn`: K1(a) for **arbitrary**
   sites `χ_k ≥ 0` with `∑ e^{-πχ_k} < ∞` and `|ε_k| ≤ 1/8`, holomorphic on `|Im b| < 7/8`, `blaschkePairQ_mono_eps`),
   `Upper/Design/PerturbP` (`pairT`, `designSite`, but `designComb` has a *fixed reference tail*, which the FIVE-U comb does
   not: all its sites are shifted and its heights vary to infinity, so FIVE-U uses its own `∏'`).
 * Coordinates: `cumulN` (`N(x)`), `lambdaComb` (`λ`), `chiQuantile`, `siteGap` (`Upper/Comb/ZeroLaw`); `langerTau` (the
   analytic signed Langer `τ(x)`, `Upper/Ramped/LangerTau*`, inverse in `LangerTauInv`) and `tauPhase = (N/k_tip)^{2/3}`
-  (`UpperPhaseChart`). They agree on `x ≥ ξ_*`; there is no bridge lemma yet: U-S states it, and the design uses
+  (`UpperPhaseChart`). They agree on `x ≥ ξ_*` (`UpperDesign.langerTau_eq_tauPhase`), and the design uses
   `langerTau` (it is the paper's `τ`, analytic across `ξ_*`).
 * Airy zeros: `airyZero_second_order` (`|a_n + T^{2/3}(1 + 5/(48T²))| ≤ 2T^{-10/3}`, `T = airyZeroT n`), enough for a
   smooth site curve (4.3).
@@ -155,10 +156,7 @@ alone does not give it), `∑ e^{-πχ^sh_k} < ∞`, and that the height clip is
 bounds); `E3` `cts:SDV-upper`; `E4` `cts:regI-vdC` with `E^up_CFU` bounds and `cts:Ihalf-bnds`; `E5` C11 (3) decay bounds
 for `h_0`, `ĥ_0`; `E6` `cts:regII-fl`, `cts:regII-2side`; `E7` `cts:sh-langer` with the `E_win` bounds; `E8` C13 (2)
 (`|W_D^tip| ≤ C(1+|u|)^{-3/2} e(u)`, `cts:Wtip-vac`, `cts:Pin-asymp`, `cts:Wtip-local`, `cts:Wtip-tail`).
-Plus the target theorem, stated with the proof left to the A-packages:
-`upperMainInputs_virasoro : UpperMainInputs (ShiftSource.ofProblem virasoroProblem) Wslit Kedge Gout g1Vir gamma0`, built
-from `E1 ∧ … ∧ E8` (U-S states `upperMainInputs_of_estimates : E1 → … → E8 → UpperMainInputs …` with fields proved by
-A1-A5 below, so U-S itself contains no proof obligations beyond definitional ones).
+The target was stated with its proof left to the A-packages (`UpperAssemblyGoal`: an `UpperMainInputs (ShiftSource.ofProblem virasoroProblem) Wslit Kedge Gout g1Vir gamma0` built from `E1 ∧ … ∧ E8`, fields proved by A1-A5 below, so that U-S itself contains no proof obligations beyond definitional ones); it is discharged by `UpperFinalUncond.upperAssemblyConclusion`.
 Each `E_i` exports what its consumers use, which is more than the TeX display: A4 needs the cellwise pair floor and first-cell
 slope from the proof of C13 (2)-(3) and the pointwise `E_win` bound from the proof of C13 (1); A5 needs the signed band
 integral (or a differentiable slow amplitude; the pointwise `O(λ)` phase of `cts:SDV-upper` does not survive the integration by
@@ -191,30 +189,9 @@ the assembly vacuous or false, and that is the main risk of this split.
 | E0 | tip chart `a(x)`, holomorphic `Ψ_δ` on `|τ| < τ_0` (E0 (ii)), `Ψ_δ` bounds (E0 (iii)); 4.7 "E-packages must add" | U-S | 1-2k (est.) | estimate; proved |
 | E9 | C14 fixed-gap lobe | E2 | 0.5-1k (est.) | estimate; proved |
 | E10 | holomorphic `G_geo^full ∘ x(u)` for A5 (4.7 remaining issue 2) | U-S | 1.7k | estimate; proved (`UpperE10Final.e10`) |
-| close | `upperMainInputs_virasoro`, hence `spinless_upper_of_inputs` unconditional | all | S | assembly |
+| close | `UpperFinalUncond.upperAssemblyConclusion`, hence `spinless_upper_of_inputs` and `five_term_upper_vir_uncond` | all | S | assembly |
 
-Order: U-S and U-Ai in parallel first (one agent each). Before U-S is frozen, prototype the two highest-risk consumers
-against draft statements: A5's branch/secant cancellation (the `q_sub` heights against the `J_{3/2}` term of E4, C14 (d)) and
-A4's one-sided Region-I bound (E4's `ΔI - M ≤ ½ c_A Ai²` line); they fix the final shape of E4, E7, E8. After the U-S review, A1-A5 and E1 can all start (assemblies against
-the `E_i` Props are independent of the estimates' proofs); then E2, E6, E7, E8 in parallel after E1; E3, E4 after E2; E5
-after E3. A5 is the C14 work of the earlier plan, now unblocked by the statements rather than by C11-C13's proofs. Every
-assembly package may find that an `E_i` is too weak for its use: it then states the precise strengthening, checks it
-against the TeX, and asks the lead to amend U-S (never weakens the target). Total about 25-35k lines as before; the critical
-path is U-S -> E1 -> E2 -> E4. No second CFU stack: the exact CFU map of `cts:cauchy-dual` Step 4 is already in Lean on the
-lower side (`LowerKedgeCfu.virV`, `virXPrime`, the exact cubic identity), so E1/E4/E7 reuse it (check its conjugation and phase
-conventions; add the imaginary-axis inverse for the branch point `-iσ_δ(a)`), not Paper I's perturbative chart, whose `M_c`
-rewrite (section 7) would cost 1-3k more. This refines the PLAN.md section 6 rule (which aimed at one CFU stack).
-
-**Status and risks (review of 2026-11-30).**
-* Done: U-S, U-Ai, `E4b`, `E4c`. E4 partial: `upperE4_cpre` (all clauses except the `Ẽ` remainders and `B1`), the general complex-path
-  double IBP with endpoint cancellation (`Analysis/OscIbp*`, branch `lean-fiveu-e4-ibp`); in progress Lemma BC and S1-S2 + tail.
-* Critical-path risk: all E4 work is conditional on `E0`, `E1`, `E2`, which have no owner. `E1` is upstream of `E2, E6, E7, E8`: start it next.
-* Shape risk: the order above asked for A4/A5 prototypes against draft `E4` before freezing. A4's need (one-sided `ΔI − M`) was adopted;
-  A5's (`q_sub` against the `J_{3/2}` term, C14 (d)) has not been tested against the `Ẽ` clauses now being proved. Prototype A5 first.
-* Statement gaps: A4 cellwise floor (4.7 issue 1, resolved by `E8cell`), A5 `E10` (issue 2), E1 should state `xsplit − ξ* → 0` (Lean derives it,
-  `xsplit_lt_of_E1`, under `ν_0max ≤ r²/24`). The S3 boundary terms `F(P_0)` at the `Γ_Ai` junction are `O(c'^{-1}e^{-c' Im φ(P_0)})` and
-  must be absorbed when the arcs are replaced by the full Airy line (S6); the TeX's `O(c'^{-3/2})` does not mention them.
-* Size: E4 with E4b/E4c is about 15k lines against the 3-5k estimate; scale the remaining estimates accordingly.
+All packages of the table are proved: U-S, U-Ai (`exists_airySiteCurve`), A1-A5 (`UpperA5Assemble`, `UpperFinalAssembly`, `UpperFinalA4`), E0-E10 (`UpperE0.e0`, `UpperE1.e1`, `UpperE2Final`, `e3_final`, `e4_final`, `e5_of_e6`, `UpperE6.e6`, `UpperE7.e7`, `UpperE8.e8`, `UpperE9.e9`, `UpperE10.e10`; with `E4b`, `E4bLobe`, `E4c`, `E4cAll`), and the close. The exact CFU map of `cts:cauchy-dual` Step 4 is shared with the lower side (`LowerKedgeCfu.virV`, `virXPrime`), so there is no second CFU stack. The consumers are fed by the contract `UpperEstimatesA5.UpperAssemblyGoalA5`, `E_i` exporting what the consumers use (more than the TeX display).
 
 ### 4.6 External review (codex `gpt-6.2-sol`, high, 2026-11-30) and what was adopted
 
@@ -228,10 +205,7 @@ consumer prototypes before freezing U-S; reuse of `virV`. Also:
   does not serve E4, E7 on the lobe); A2 needs the cubic outer jet (`VirasoroG3Taylor`) as well as the phase bounds. `B_D(i/2) = -1`:
   normalise E2's logarithm there (value `iπ`). E3/E4 need the slit-domain continuation of the upper envelope off the cut from
   `EsmExt` and the square-root factor (`OuterS3` gives holomorphy only on the smaller strip).
-* **FIVE-W now (0.5-1.5k in U-S):** parametrise the outer/amplitude inputs as one structure (strip continuation with its branch
-  factor, analytic `Ψ_δ` and jets, normalised Cardy density with its correction, Hankel amplitude and saddle identities, `F_c`),
-  with a Virasoro instance; the counting law, chart, Airy product and transfer stay shared. `OuterDatum` and `ShiftSource` alone
-  carry too little (the general `F_c` has `(2ξ_*)^{w-1} Q(e^{-4πξ_*})`; E4's amplitude has the reciprocal normalised `Q` factor).
+* **FIVE-W** was done by generalising these contracts in place over the datum stack `OuterStripDatum ⊂ OuterTipDatum ⊂ UpperDatum` (`FIVEW_DESIGN.md`).
 * *Optional simplifications, each to be checked first:* coarsen the eight height buffers on `n_0 < k ≤ N` to
   `C[H_k(c'^{-1/3}k^{-2/3} + c'^{-1} log c') + c'^{-4/3}(log c' + k^{1/3})]`, `H_k = R_k(1 - e^{-2^{2/3}τ_k|a_k|})` (0.3-0.8k; recheck
   the `C_I`/`C_buf` comparison); *speculative:* a sharp site join instead of the taper (site error `O(c'^{-2})` against spacing
@@ -250,8 +224,7 @@ UpperMainInputs (ShiftSource.ofProblem virasoroProblem) Wslit Kedge Gout g1Vir g
 `I.x1 = chi1 P`, `I.xs = xsplit P`, `I.Fc = FcVir`, so the fields are about the concrete comb and an explicit `Fc`. The
 design 4.2 change 2 (Virasoro `c14`) is the choice of `srcVir`. `E2` (C11 (2) first part) and `E9` (the fixed-gap lobe of C14) were added in
 the review below: `E2` is an input of the proofs of `E3, E4, E5, E9` (not a hypothesis of the goal), `E9` is a hypothesis of the goal (A5).
-Not delivered: the FIVE-W outer-input structure (optional item 4), `D_c(v)` (an intermediate of the C14 proof, not a statement), a
-non-vacuity witness.
+Not stated in U-S: `D_c(v)` (an intermediate of the C14 proof, not a statement) and a non-vacuity witness; the FIVE-W outer-input structure was later added as `UpperDatum` (`FIVEW_DESIGN.md`).
 
 **Quantifier shell (`UniformEst`).** `∃ r_0>0, ∀ r_*∈(0,r_0], ∃ R (ν0max>0), ∀ (ν_0,K_δ) in range, ∃ C ≥ 1, ∀ (C_buf,C_I,n_0) in range,
 ∀ D>0, ∃ c_0, ∀ c' ≥ c_0, ∀ |d| ≤ D c'^{-4/3} log c', S`. `C` depends on `(r_*,ν_0,K_δ)` only, **not** on `C_buf, C_I, n_0, D`: this is
@@ -349,7 +322,7 @@ before `D`.
   `Φ_{1,sh} = iπ - (3/2)φ_{ξ_*} + Φ̃_1` with `‖Φ̃_1‖_{C^2(N_0)} ≤ Cλ`, `Φ̃_1(i/2) = 0`, `Re Φ̃_1 = 0` on `E_+` (this implies the TeX edge bound `|Φ_{1,sh} - (iπ + 3iψ)| ≤ Cc'^{-2/3}|v|`).
 * `E9` (as stated): `∫_{t ≤ t(x_-)} (|h_0| + |ĥ_0|)|V| dt ≤ C e^{-c'/C}` with integrability; it is the "fixed-gap lobe" bullet of the C14 proof, which no `E_i` contained.
 
-**Remaining issues found in review (not fixed; prioritised).**
+**Issues found in review of U-S (all resolved: item 1 by `E8cell`, item 2 by `E10`, the rest needed no change).**
 1. *(A4 blocker, TOO-WEAK)* `E8` exports only node values `Π_n(0)` and the quadrature, but `c13_regionI` (C13 (3)) needs the **cellwise floor** of the window
    product on every cell, `W(-v;d) = A_base(v)[sin²(πξ) + ½(cosh 2πη_n - 1)] e^{E_off(v)}` with `|E_off| ≤ C(λ n^{-1/3} + λ 1_{n ≤ 2n_0} + c'^{-1}log c')`
    (`ξ = p(v) - n` the Airy phase offset, `A_base` the equispaced-comb amplitude; proof of C13 (2)), for `n_0 < n ≤ N`, the cell-`n ≤ n_0` lower bounds
@@ -360,8 +333,8 @@ before `D`.
 2. *(A5 blocker, missing)* C14 step (a) applies `cts:Wtip-local` with `A(u) = G_geo^full(x(u))`, `x(u) = τ̂^{-1}(-λu/κ)`, which needs a holomorphic extension of
    `G_geo^full = G_geo exp(-(|a_1|λ/κ)∂_y𝒦)` to `|u| ≤ R'` (`R' ≈ 4κ N^{2/3}`, i.e. `|τ| ≲ τ_0/2`), uniformly bounded, for **both signs of `u`**. `E0` exports
    only `Ψ_δ`; the extension of `F_even^exact` (even part of the analytic `log F_δ ∘ ζ_D`), of the kernel `𝒦(·, ξ_*)` (removable diagonal) and of the inverse of
-   `τ̂` (`tauHatInv` is defined for `x ≥ ξ_*` only) are not stated. Add an `E10` of the form `∃ A : ℂ → ℂ, DifferentiableOn ℂ A (ball 0 R')` bounded by `C`, equal to
-   `G_geo^full ∘ x(u)` on real `u` with `x(u) ∈ [x_-, x_split]`.
+   `τ̂` (`tauHatInv` is defined for `x ≥ ξ_*` only) were not stated. **Resolved** by `E10` (`∃ A : ℂ → ℂ, DifferentiableOn ℂ A (ball 0 R')` bounded by `C`, equal to
+   `G_geo^full ∘ x(u)` on real `u` with `x(u) ∈ [x_-, x_split]`; proved, `UpperE10Final.e10`).
 3. *(A1)* none: with `C` independent of `D, C_buf, C_I, n_0` (`E3`, `E6`) the argument of C12 (2) closes; the phases (`θ`, `ε_ph`, `u'` vs `M_c`) do not enter (only `cos ≤ 1`).
    `E3`'s `θ`-statement is not used by A1 and may be dropped.
 4. *(A2)* `E0 + E1` suffice; A2 must prove `c1Delta δ = -g1Vir - δ/2` (`fDelta_hAdm`). The `Ψ_δ(0)` clause of the TeX is encoded by `psiDelta δ 0 = 3 c1Delta δ/(8√2)` and `Ψc 0 = psiDelta δ 0`.
@@ -380,18 +353,17 @@ before `D`.
 The A5 prototype (`UpperA5Skeleton.lean`, which proves the algebraic half of `c14_vacuum` against `E0`-`E9`) found that the analytic half needs seven statements the
 `E_i` do not contain.  They are **new Props in `UpperEstimatesA5.lean`** (`UpperEstimates.lean` is not edited, so every existing proof keeps working); each has a docstring with
 the TeX lines, the consumer in A4/A5/E4 and the deviation from the TeX.  `UpperAssemblyGoalA5` is `UpperAssemblyGoal` with them as extra hypotheses (same conclusion
-`UpperAssemblyConclusion`; `upperAssemblyGoalA5_of_goal` checks that the amended goal follows from the old one); `UpperAssemblyGoal` is kept as is, and once the Props are proved the goal
-to deliver is the amended one (`E4c` is redundant there: `e4cAll_toE4c`).  `E2` is still not a hypothesis of the goal.
+`UpperAssemblyConclusion`; `upperAssemblyGoalA5_of_goal` checks that the amended goal follows from the old one); `UpperAssemblyGoal` is kept as is, and the goal delivered is the amended one (all Props are proved; `E4c` is redundant there: `e4cAll_toE4c`).  `E2` is still not a hypothesis of the goal.
 
 | Prop | statement (shell) | owner of the proof | status |
 |---|---|---|---|
-| `E0ii'` | `‖ψ̃ - ψ_0‖ ≤ Cδ` on `ball 0 (K min(τ_0, τ_1))` for every holomorphic `Ψ_c` with real trace `psiDelta` (own constants; `psiTilde_close_of_E0` combines it with `E0`) | package `E0` (with `E0`: same identity-theorem continuation of `ψ^up_δ - ψ_0 = (arctan y - arctan((1-δ)y))/(2 s_*)`, `psiUp_spec`) | open; unblocks `B_1 = O(c'^{-2/3})`, BC, `csub_secant_close` |
-| `E10` | `∃ τ_0`, `UniformEst`: `A` holomorphic and `≤ C` on `ball 0 (κτ_0/(2λ))`, `A(-κσ̂(x)) = G_geo^full(x)` on `[x_-, x_split]`, jet `‖A - 1 - λ(c_Sm - g_1 u/κ)‖ ≤ C(λ²(1+|u|²) + c'^{-1})`, `|g_1 + 4π/(15√2)| ≤ Cδ` | **new package** (`E10`): analytic continuation of `F_even^exact`, `𝒦(·,ξ_*)`, `x(τ)`, the inverse of `τ̂ = τ + c'^{-1}Ψ_c`; uses `E0`, `E1` | open |
-| `ETauReg` | `UniformEst`: `δ/C ≤ σ_δ(a(x)) ≤ Cδ`, `x ↦ τ_reg(a(x))` is `C²` on `[x_-, x_split]`, `|∂^j| ≤ C c'^{-2/3} log c'` (`j = 1, 2`) | package `E4` (it has the upper bound already inside the proof of `E4`; add the lower bound and the derivatives) | open |
-| `ECsubReg` | `∃ r_0 C`: `C^up_sub ∈ C²[ξ_* ± r_0]`, `|C^up_sub| + |C'| + |C''| ≤ C` (no shell: `C^up_sub` is a function of `x` alone) | package `E4` (property of `B_0`: `ampB0_smooth`, `B0ev_eq_evenPart`) | open |
+| `E0ii'` | `‖ψ̃ - ψ_0‖ ≤ Cδ` on `ball 0 (K min(τ_0, τ_1))` for every holomorphic `Ψ_c` with real trace `psiDelta` (own constants; `psiTilde_close_of_E0` combines it with `E0`) | package `E0` (with `E0`: same identity-theorem continuation of `ψ^up_δ - ψ_0 = (arctan y - arctan((1-δ)y))/(2 s_*)`, `psiUp_spec`) | **proved** (`UpperE0.e0ii'`; unblocks `B_1 = O(c'^{-2/3})`, BC, `csub_secant_close`) |
+| `E10` | `∃ τ_0`, `UniformEst`: `A` holomorphic and `≤ C` on `ball 0 (κτ_0/(2λ))`, `A(-κσ̂(x)) = G_geo^full(x)` on `[x_-, x_split]`, jet `‖A - 1 - λ(c_Sm - g_1 u/κ)‖ ≤ C(λ²(1+|u|²) + c'^{-1})`, `|g_1 + 4π/(15√2)| ≤ Cδ` | **new package** (`E10`): analytic continuation of `F_even^exact`, `𝒦(·,ξ_*)`, `x(τ)`, the inverse of `τ̂ = τ + c'^{-1}Ψ_c`; uses `E0`, `E1` | **proved** (`UpperE10.e10`) |
+| `ETauReg` | `UniformEst`: `δ/C ≤ σ_δ(a(x)) ≤ Cδ`, `x ↦ τ_reg(a(x))` is `C²` on `[x_-, x_split]`, `|∂^j| ≤ C c'^{-2/3} log c'` (`j = 1, 2`) | package `E4` (it has the upper bound already inside the proof of `E4`; add the lower bound and the derivatives) | **proved** (`etauReg_of_E1`, `UpperTauReg`) |
+| `ECsubReg` | `∃ r_0 C`: `C^up_sub ∈ C²[ξ_* ± r_0]`, `|C^up_sub| + |C'| + |C''| ≤ C` (no shell: `C^up_sub` is a function of `x` alone) | package `E4` (property of `B_0`: `ampB0_smooth`, `B0ev_eq_evenPart`) | **proved** (`ecsubReg`, `UpperCsubHolo`) |
 | `E4bLobe` | `∃ C`, `τ ∈ (0,1)`, `v ≤ -1`: `|I_half(-v,τ)| + |J_{3/2}(v,τ)| ≤ C e^{-|v|^{3/2}/C}` | package `E4b` | **proved** (`e4bLobe`) |
 | `E4cAll` | `∃ C`, `τ ∈ (0,1]`: `|P| ≤ C(1+v_+)^{-1}`, `|∂_τ P| ≤ C(1+v_+)^{-1/2}` for all `v`; both `≤ C e^{-|v|^{3/2}/C}` for `v ≤ -1`; `P` continuous, `∂_v P = -(2^{2/3}/√π)(I_half(-v,τ) - 1_{v>0} √π (2^{2/3}v)^{-1/2} e^{-2^{2/3}τv})` for `v ≠ 0` | package `E4c` | **proved** (`UpperE4cAll.e4cAll`: the `E4c` clause and the lobe clause via `e4cAll_toE4c`, `pprim_lobe_bound`; the bounded window (i) and the `v`-derivative form (iii) via `UpperE4cAllWindow`, `UpperE4cAllDeriv`) |
-| `E8vi` | `UniformEst`: `|W^tip(a_1; d)/Ai'(a_1)² + d| ≤ C|d|(λ + c'^{-1} log c')` (Lemma V: `Π_1 = -d R_1`, `R_1 = ∏_{k ≥ 2}((a_1-u_k)² + ε_{k,u}²)/(a_1 - a_k)²`) | package `E8` (from `E1`'s `η_k` bounds and `airyWindowProd_at_airyZero_le`) | open |
+| `E8vi` | `UniformEst`: `|W^tip(a_1; d)/Ai'(a_1)² + d| ≤ C|d|(λ + c'^{-1} log c')` (Lemma V: `Π_1 = -d R_1`, `R_1 = ∏_{k ≥ 2}((a_1-u_k)² + ε_{k,u}²)/(a_1 - a_k)²`) | package `E8` (from `E1`'s `η_k` bounds and `airyWindowProd_at_airyZero_le`) | **proved** (`UpperE8.e8vi`) |
 
 **Deviations from the prototype (`a5_prototype.md` section 4).**
 * *`E10` jet.* The prototype's jet `‖A - 1 - λ(c_Sm - g_1 u/κ)‖ ≤ Cλ²(1+|u|²)` is false: `G_geo^full` is a function of `τ = langerTau`, while `u` is the hatted coordinate
