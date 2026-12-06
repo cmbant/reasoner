@@ -3,7 +3,7 @@ module
 public import FormalResearch.SignUncertainty.CeFiniteNonempty
 public import FormalResearch.SignUncertainty.HankelSitesFeasible
 public import FormalResearch.SignUncertainty.CtUpper
-import FormalResearch.SignUncertainty.CeNonzeroNeg
+public import FormalResearch.SignUncertainty.CeNonzeroNeg
 
 /-!
 # `prop:ce-finite-attainment`: `T_c^CE` is finite and positive for every real `c > 1/2` (Paper I)

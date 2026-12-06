@@ -908,6 +908,10 @@ public import FormalResearch.SignUncertainty.CeHbLiftStrict
 public import FormalResearch.SignUncertainty.CeSchwartzSmoothing
 public import FormalResearch.SignUncertainty.CeSchwartzShells
 public import FormalResearch.SignUncertainty.HankelSitesFeasible
+public import FormalResearch.SignUncertainty.CeSchwartzShellRadii
+public import FormalResearch.SignUncertainty.CeFiniteNonempty
+public import FormalResearch.SignUncertainty.CeFiniteThreshold
+public import FormalResearch.SignUncertainty.CeFiniteTerminal
 public import FormalResearch.SignUncertainty.UctOuterGrowth
 public import FormalResearch.SignUncertainty.UctGenPreedge
 public import FormalResearch.SignUncertainty.UctCeBandRef
@@ -1393,6 +1397,17 @@ carries only the constant `K4`.  The clause `eq:ce-log-density` is proved condit
   a feasible `f` with `f(0) = 0` and `f > 0` at the sites: `V_b - 2V_B + V_{2B}` of reciprocal-scale Gaussians),
   `hankelAttainment_sites` (attainment with nonnegative sign constraints on any finite set of positive sites, with no
   feasibility hypothesis) and `hankelT_thresholds` (`0 < T_c^{+1} < T_c^{-1} < ∞`, both attained).
+* `FormalResearch.SignUncertainty.CeSchwartzShellRadii` (`cor:ce-schwartz-shells` (1); proved, unconditional):
+  `ce_schwartz_shells_chain` (compact `X ⊆ ℝ^d`, `d ≥ 1`, with or without radial competitors: `R_int^w(X) ≤ R_S^w(X) ≤ R_S^s(X) =
+  R_int^s(X)` in `EReal`, from `ce_schwartz_smoothing`), `ce_schwartz_shells_chain_real` (the same for real `sInf` when
+  the strict class is nonempty) and `ce_schwartz_shells_empty` (`X = ∅`: the four infima agree).
+* `FormalResearch.SignUncertainty.CeFiniteNonempty`, `CeFiniteThreshold`, `CeFiniteTerminal` (`prop:ce-finite-attainment`, partial;
+  proved, unconditional): `ceFeasible_sites_nonempty` (every real `c > 1/2` and every site set `δ ≤ s ≤ B`, `δ > 0`, including `∅`:
+  a feasible Cohn-Elkies Hankel pair with `h < 0` at the sites and `g > 0`; Gaussian buffer with a two-exponential base pair),
+  `exists_pos_le_of_ceFeasible` (sites are bounded away from zero), `hankelTCE_finite_pos` (`T_c^CE` finite, `T_c^{-1} ≤
+  T_c^CE`, `0 < T_c^CE` for every real `c > 1/2`), `ce_minimizer_terminal_zero` (a pair attaining the infimal threshold with
+  sites has `h(T) = 0`, and `g(T) = 0` when the threshold equals the negative Hankel threshold with the same sites). Not
+  proved: existence of a minimising pair (compactness), the convergence clauses and the Schwartz clause for integer `d`.
 * `FormalResearch.SignUncertainty.CeHbLiftStrict`, `CeSchwartzSmoothing`, `CeSchwartzShells` (`lem:ce-schwartz` for compact `X`,
   `cor:ce-schwartz-shells` (2) bounded-remainder clause; proved, unconditional): `ce_hb_lift_strict_proved` (`CeHbLift`
   with `h < 0` at the shells), `ce_schwartz_smoothing` (`lem:ce-schwartz`: Schwartz pair with strict signs on a compact
