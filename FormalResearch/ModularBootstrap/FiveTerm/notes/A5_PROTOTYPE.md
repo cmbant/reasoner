@@ -1,3 +1,5 @@
+> Status: done; proof route retained for reference. Declarations are in `THEOREM_MAP.md` (`FiveTerm/UpperA5*`); the current state is in `../FIVEW_DESIGN.md` (U11). The skeleton `UpperA5Skeleton.lean` and the statements `E0`-`E10` it was checked against are all proved; this note is the prototype that fixed their shape.
+
 # A5 prototype: `c14_vacuum` from `E3, E4, E4b, E4c, E6-E9` (+ `E10`)
 
 Branch `lean-fiveu-e4`, commits `475d9ef5`, `b59e2cde`; Lean skeleton
