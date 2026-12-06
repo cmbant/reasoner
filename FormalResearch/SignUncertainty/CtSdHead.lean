@@ -66,7 +66,7 @@ lemma subst_head {s1 : ℝ} (hs1 : 0 < s1) {T T1 : ℝ → ℝ} {g : ℝ → ℂ
 
 /-- The head integral in the `w`-plane. -/
 theorem head_eq {c lam s1 R a U KB : ℝ} {T T1 : ℝ → ℝ} {B : ℝ → ℂ} {ϕ : ℝ → ℝ} {gs : ℂ → ℂ} {Nc N1 : ℂ}
-    (hc : 0 < c) (hlam : 0 < lam) (hlc : c * lam ^ 3 = 1) (hs1 : 0 < s1) (hsR : s1 = lam * R)
+    (_hc : 0 < c) (hlam : 0 < lam) (hlc : c * lam ^ 3 = 1) (hs1 : 0 < s1) (hsR : s1 = lam * R)
     (hU : a = kap * U * lam ^ 2) (hNc : Nc * ((lam * Real.sqrt lam : ℝ) : ℂ) = N1)
     (hT : ∀ s ∈ Icc 0 s1, HasDerivAt T (T1 s) s) (hT1 : ∀ s ∈ Icc 0 s1, 0 < T1 s) (hT0 : T 0 = 0)
     (hBc : ContinuousOn B (Ioi 0)) (hϕc : ContinuousOn ϕ (Ioi 0)) (hKB : 0 ≤ KB)

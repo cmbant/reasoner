@@ -196,7 +196,7 @@ lemma norm_gcutC_le {δ : ℝ} (hδ : 0 ≤ δ) {ζ : ℂ} (hζ : ζ ∈ closedS
   nlinarith [mul_nonneg hδ this]
 
 /-- Conjugation symmetry of `W̃_c` on the closed strip. -/
-theorem hankelWtS_conj {c ε : ℝ} (hc : 3 / 2 < c) {f : ℝ → ℝ} (hf : IsHankelEigenfn c ε f) (hε : ε = 1 ∨ ε = -1)
+theorem hankelWtS_conj {c ε : ℝ} (hc : 3 / 2 < c) {f : ℝ → ℝ} (hf : IsHankelEigenfn c ε f) (_hε : ε = 1 ∨ ε = -1)
     {ζ : ℂ} (hζ : ζ ∈ closedStrip) :
     hankelWtS c ε f (starRingEnd ℂ ζ) = starRingEnd ℂ (hankelWtS c ε f ζ) := by
   have hcl : ∀ z ∈ closedStrip, starRingEnd ℂ z ∈ closedStrip := fun z hz =>

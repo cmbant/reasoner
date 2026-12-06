@@ -498,10 +498,10 @@ lemma H_bound {v : ℝ} (hv : v ∈ Ioo (0 : ℝ) 1) :
 
 lemma integrableOn_e0 : IntegrableOn (fun v : ℝ => (((f v : ℝ) : ℂ) - G 0) / (v : ℂ) ^ 2)
     (Ioo 0 1) :=
-  h.integrableOn_of_bound h.aesm_e0 (fun v hv => h.e0_bound hv)
+  h.integrableOn_of_bound h.aesm_e0 (fun _v hv => h.e0_bound hv)
 
 lemma integrableOn_H : IntegrableOn (tipH G f) (Ioo 0 1) :=
-  h.integrableOn_of_bound h.aesm_H (fun v hv => h.H_bound hv)
+  h.integrableOn_of_bound h.aesm_H (fun _v hv => h.H_bound hv)
 
 end TipHyp
 
@@ -516,7 +516,7 @@ lemma ae_sq_add_ne_zero (ζ : ℂ) : ∀ᵐ v : ℝ, (v : ℂ) ^ 2 + ζ ^ 2 ≠ 
     have hfin : {v : ℝ | (v : ℂ) ^ 2 + ζ ^ 2 = 0}.Finite := by
       refine (Set.toFinite {v0, -v0}).subset ?_
       intro v hv
-      have h1 : (v : ℂ) ^ 2 = (v0 : ℂ) ^ 2 := by simp only [mem_setOf_eq] at hv; linear_combination hv - hv0
+      have h1 : (v : ℂ) ^ 2 = (v0 : ℂ) ^ 2 := by simp only [Set.mem_ofPred_eq] at hv; linear_combination hv - hv0
       have h2 : v ^ 2 = v0 ^ 2 := by exact_mod_cast h1
       rcases sq_eq_sq_iff_eq_or_eq_neg.1 h2 with h | h
       · simp [h]
@@ -524,7 +524,7 @@ lemma ae_sq_add_ne_zero (ζ : ℂ) : ∀ᵐ v : ℝ, (v : ℂ) ^ 2 + ζ ^ 2 ≠ 
     have := hfin.measure_zero volume
     rw [ae_iff]
     simpa using this
-  · push_neg at hex
+  · push Not at hex
     exact Eventually.of_forall hex
 
 lemma neg_sq_norm_lt {r : ℝ} {ζ : ℂ} (hζ : ζ ∈ ball (0 : ℂ) r) : ‖-ζ ^ 2‖ < r ^ 2 := by

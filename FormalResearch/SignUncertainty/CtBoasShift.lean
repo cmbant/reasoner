@@ -118,12 +118,12 @@ theorem windowCoeff_gauss_shift {h : ℝ → ℝ} (hh : Integrable h) {W : ℝ} 
   have hsubc : ∀ ζ ∈ closedStrip, Complex.I * a * ζ - ν ∈ {z : ℂ | 0 ≤ z.im ∧ z.im ≤ a} := by
     intro ζ hζ
     have : (Complex.I * a * ζ - ν).im = a * ζ.re := by simp [Complex.mul_im]
-    simp only [mem_setOf_eq, this]
+    simp only [Set.mem_ofPred_eq, this]
     exact ⟨by nlinarith [hζ.1], by nlinarith [hζ.2]⟩
   have hsubd : ∀ ζ ∈ strip, Complex.I * a * ζ - ν ∈ {z : ℂ | 0 < z.im ∧ z.im < a} := by
     intro ζ hζ
     have : (Complex.I * a * ζ - ν).im = a * ζ.re := by simp [Complex.mul_im]
-    simp only [mem_setOf_eq, this]
+    simp only [Set.mem_ofPred_eq, this]
     exact ⟨by nlinarith [hζ.1], by nlinarith [hζ.2]⟩
   have hc : ContinuousOn f closedStrip := by
     refine ContinuousOn.mul (by fun_prop) ?_
@@ -171,7 +171,7 @@ theorem windowCoeff_gauss_shift {h : ℝ → ℝ} (hh : Integrable h) {W : ℝ} 
     have := (integrable_exp_neg_mul_sq (mul_pos hb0 (pow_pos ha 2))).const_mul
       (M * Real.exp (b * a ^ 2 + 2 * π * a * |x₀|))
     refine this.congr (ae_of_all _ fun y => ?_)
-    simp only [hBdef]; try ring
+    simp only [hBdef]
   have hBt : ∀ F : Filter ℝ, F ≤ cocompact ℝ → Tendsto B F (𝓝 0) := by
     intro F hF
     have h1 : Tendsto (fun y : ℝ => y ^ 2) (cocompact ℝ) atTop := by
@@ -182,10 +182,10 @@ theorem windowCoeff_gauss_shift {h : ℝ → ℝ} (hh : Integrable h) {W : ℝ} 
       have := Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
         ((tendsto_id.const_mul_atTop (mul_pos hb0 (pow_pos ha 2))).comp h1))
       refine this.congr (fun y => ?_)
-      simp; try ring_nf
+      simp
     have h3 := h2.const_mul (M * Real.exp (b * a ^ 2 + 2 * π * a * |x₀|))
     simp only [mul_zero] at h3
-    exact (h3.mono_left hF).congr (fun y => by simp only [hBdef]; try ring)
+    exact (h3.mono_left hF).congr (fun y => by simp only [hBdef])
   have hmain := CtDual.vertical_lines_eq_cts hc hd hB hBint
     (hBt atTop atTop_le_cocompact) (hBt atBot atBot_le_cocompact)
   have e0 : ∀ y : ℝ, f ((y : ℂ) * Complex.I) = Φ (((-(a * y) : ℝ)) : ℂ) := by

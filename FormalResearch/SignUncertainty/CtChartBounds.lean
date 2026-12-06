@@ -94,7 +94,7 @@ lemma taylor_s_bounds {F : ℂ × ℂ → ℂ} (hF : ContDiffAt ℂ ∞' F (0, 0
       have e : F (s, 0) - F (0, 0) - dyF F (0, 0) * s =
           s * ∫ t in (0 : ℝ)..1, (dyF F ((t : ℂ) * s, 0) - dyF F (0, 0)) := by
         rw [intervalIntegral.integral_sub hii intervalIntegrable_const, intervalIntegral.integral_const]
-        simp only [sub_zero, one_smul, smul_eq_mul]
+        simp only [sub_zero, one_smul]
         linear_combination hT'
       rw [e, norm_mul]
       calc ‖s‖ * ‖∫ t in (0 : ℝ)..1, (dyF F ((t : ℂ) * s, 0) - dyF F (0, 0))‖ ≤ ‖s‖ * (K2 * ‖s‖) :=

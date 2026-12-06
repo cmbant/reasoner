@@ -411,7 +411,7 @@ theorem ct_trans_E1 {ε c R ρ M K LJ Lmin : ℝ} {f : ℝ → ℝ} (hW : PsiWin
     have hvδ : ctTaperV ε c L = ctVprime c L + δ := by rw [hV]; ring
     have hδ12 : δ ≤ 1 / 2 := by have := hB.v_le L hL0' hLΛ'; linarith
     have hwt : ctTaper ε c R L = taperW R (ctVprime c L + δ) := by
-      unfold ctTaper; rw [if_neg (not_le.2 hL0'), if_pos hLΛ', hvδ]
+      unfold ctTaper; rw [ite_eq_right (not_le.2 hL0'), ite_eq_left hLΛ', hvδ]
     have hw0 : 0 ≤ taperW R (ctVprime c L + δ) := taperW_nonneg hR0 _
     have hwb := trans_weight_bound hR0 hv1 hvR hδ0.le hδ12
     have hδ2 : δ ^ 2 ≤ (ctLam c * M) ^ 2 := pow_le_pow_left₀ hδ0.le hδM 2
@@ -485,7 +485,7 @@ theorem ct_trans_decomp {ε c R ρ M K LJ c₁ : ℝ} {f : ℝ → ℝ} (hW : Ps
     intro L hL
     have hV := ctTaperV_eq hc0 hr0.le hrA hL.1 hL.2
     have hwt : ctTaper ε c R L = taperW R (ctTaperV ε c L) := by
-      unfold ctTaper; rw [if_neg (not_le.2 hL.1), if_pos hL.2]
+      unfold ctTaper; rw [ite_eq_right (not_le.2 hL.1), ite_eq_left hL.2]
     simp only [hg, hG]
     rw [hwt, ← hV]
     ring

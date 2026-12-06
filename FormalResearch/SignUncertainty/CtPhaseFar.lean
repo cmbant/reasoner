@@ -219,7 +219,7 @@ theorem sj_tail {T : ℝ} (hT : 0 ≤ T) :
 
 lemma edgePhiDeriv_zero_eq {u : ℝ} (hu : 0 < u) : edgePhiDeriv 0 u = -hankelEdgeM u := by
   unfold edgePhiDeriv hankelEdgeM ceEll
-  rw [if_neg hu.ne', abs_of_pos hu, zero_add, ← Real.log_inv, inv_div]
+  rw [ite_eq_right hu.ne', abs_of_pos hu, zero_add, ← Real.log_inv, inv_div]
 
 lemma mderiv_eq {u : ℝ} (hu : 0 < u) : u * uctMderiv u = 1 - sj (π * u) := by
   unfold uctMderiv uctEllDeriv sj
@@ -258,7 +258,7 @@ theorem edgePhi_at_crit {τ : ℝ} (hτ : 0 ≤ τ) :
   have h3 := hftc
   rw [hP0, sub_zero, intervalIntegral.integral_sub intervalIntegrable_const hint,
     intervalIntegral.integral_comp_mul_left (fun y => sj y) hpi.ne'] at h3
-  simp only [intervalIntegral.integral_const, smul_eq_mul, mul_zero, sub_zero, one_mul] at h3
+  simp only [intervalIntegral.integral_const, smul_eq_mul, mul_zero, sub_zero] at h3
   rw [hEq]
   linarith
 

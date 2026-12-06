@@ -770,8 +770,7 @@ theorem physBump_pretrans_boundK (kind : StripKernelChoice) {χ : ℝ → ℝ} (
     have h4 : ‖bumpHmain c B ξ‖ * c ^ 3 ≤ (c ^ 2)⁻¹ * c ^ 3 := by
       dsimp only [C_exp] at hcexp'; linarith only [hm_bd, hcr_nn, hcexp', h3]
     exact le_of_mul_le_mul_right h4 hc3_pos
-  · change |normDensity (ctWbump B ε c) c ξ| ≤ c ^ (-2 : ℝ)
-    rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof]
+  · rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof]
     have hnorm_sum : ‖bumpHmain c B ξ + (ε : ℂ) * bumpHrefl c B ξ‖ ≤ ‖bumpHmain c B ξ‖ + ‖bumpHrefl c B ξ‖ := by
       refine (norm_add_le _ _).trans_eq ?_
       congr 1

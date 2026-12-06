@@ -63,7 +63,7 @@ lemma exp_le_lam6 {δ : ℝ} (hδ : 0 < δ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ {c la
         rw [this, hl3]; field_simp
 
 /-- Monotonicity of the steepest-descent constant in `‖ψ‖`. -/
-lemma sdC_mono {CQ CE CB Cm CU Cend ρ0 q1 p1 p2 : ℝ} (hCQ : 0 ≤ CQ) (hCE : 0 ≤ CE) (hCB : 0 ≤ CB) (hCm : 0 ≤ Cm)
+lemma sdC_mono {CQ CE CB Cm CU Cend ρ0 q1 p1 p2 : ℝ} (hCQ : 0 ≤ CQ) (_hCE : 0 ≤ CE) (_hCB : 0 ≤ CB) (hCm : 0 ≤ Cm)
     (hCU : 0 ≤ CU) (hρ0 : 0 ≤ ρ0) (hq1 : 0 ≤ q1) (hp : 0 ≤ p1) (hp12 : p1 ≤ p2) :
     sdC CQ CE CB Cm CU Cend ρ0 q1 p1 ≤ sdC CQ CE CB Cm CU Cend ρ0 q1 p2 := by
   unfold sdC

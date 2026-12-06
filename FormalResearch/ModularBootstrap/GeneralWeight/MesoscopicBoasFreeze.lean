@@ -786,7 +786,7 @@ lemma gwTaperWζ_properties (prob : FixedWeightProblem) (hw : 1 ≤ prob.w) :
         (hv_le.trans (h2c13_c12.trans huR_lo))
     obtain ⟨_, htv_lo, htv_hi, _, _, htv_le⟩ := hv_props hζ_half hζ_le_R
     have hv_pos : 0 < gwTaperV prob hw c ζ := lt_of_lt_of_le (by have := vOfZeta_pos hζ_pos; positivity) htv_lo
-    unfold gwTaperWζ; rw [if_pos hζ_le_R]
+    unfold gwTaperWζ; rw [ite_eq_left hζ_le_R]
     have hwr : 1 - lowerW6 R (gwTaperV prob hw c ζ) ≤ 2 * (gwTaperV prob hw c ζ / R) ^ 12 := by
       unfold lowerW6; nlinarith [sq_nonneg ((gwTaperV prob hw c ζ / R) ^ 12)]
     have hrat : gwTaperV prob hw c ζ / R ≤ 400 * c ^ (-(1 / 6 : ℝ)) := by

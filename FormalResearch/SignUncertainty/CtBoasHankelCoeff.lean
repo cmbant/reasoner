@@ -102,8 +102,7 @@ theorem hankel_gauss_coeff_bound {c ε : ℝ} (hc : 3 / 2 < c) {f : ℝ → ℝ}
   have hGi : Integrable G := by
     have i1 : Integrable (Set.indicator (Ioo (ν' - r) (ν' + r)) (fun _ : ℝ => CB)) :=
       (integrable_indicator_iff measurableSet_Ioo).2 (by
-        simpa using (integrableOn_const (μ := volume) (s := Ioo (ν' - r) (ν' + r)) (C := CB)
-          (by simp) ).2 (Or.inr (by simp)))
+        simp)
     exact (i1.add ((integrable_exp_neg_mul_sq hb0).const_mul CA)).const_mul K
   have hmono : ∀ ω : ℝ, Real.exp (-b * (ω ^ 2 - a ^ 2) + 2 * π * a * L0) *
       ‖hankelHcoord c f (((ω : ℂ) + a * Complex.I) - ν')‖ ≤ G ω := by
@@ -114,10 +113,10 @@ theorem hankel_gauss_coeff_bound {c ε : ℝ} (hc : 3 / 2 < c) {f : ℝ → ℝ}
     rw [hσe] at hshape
     rw [hshape]
     have hbound := hankelHhat_bound hc hf hε hσ0.le hσ4 τ
-    have hωτ : ω = ν' - c * τ / (2 * π) := by rw [hτ]; field_simp <;> ring
-    have hba : b * a ^ 2 = W ^ 2 * c ^ 2 * σ ^ 2 / 2 := by rw [hb, ha]; field_simp <;> ring
+    have hωτ : ω = ν' - c * τ / (2 * π) := by rw [hτ]; field_simp; ring
+    have hba : b * a ^ 2 = W ^ 2 * c ^ 2 * σ ^ 2 / 2 := by rw [hb, ha]; field_simp
     have hbω : b * ω ^ 2 = W ^ 2 * c ^ 2 * (k * τ0 - τ) ^ 2 / 2 := by
-      rw [hb, hωτ, hν']; field_simp <;> ring
+      rw [hb, hωτ, hν']; field_simp
     have h2πa : 2 * π * a * L0 = c * σ * L0 := by rw [ha]; field_simp
     have hexp_nn := Real.exp_pos (-b * (ω ^ 2 - a ^ 2) + 2 * π * a * L0)
     have hmain : Real.exp (-b * (ω ^ 2 - a ^ 2) + 2 * π * a * L0) *
@@ -206,8 +205,7 @@ theorem hankel_gauss_coeff_bound {c ε : ℝ} (hc : 3 / 2 < c) {f : ℝ → ℝ}
     have : 2 * r = 3 * c * τ0 / (2 * π) := by rw [hr]; field_simp; ring
     rw [this, hK]
   · exact (integrable_indicator_iff measurableSet_Ioo).2 (by
-      simpa using (integrableOn_const (μ := volume) (s := Ioo (ν' - r) (ν' + r)) (C := CB)
-        (by simp)).2 (Or.inr (by simp)))
+      simp)
   · exact (integrable_exp_neg_mul_sq hb0).const_mul CA
 
 /-- The windowed Hankel density `g(L) = G_W(L - L₀) h(L)` is integrable. -/

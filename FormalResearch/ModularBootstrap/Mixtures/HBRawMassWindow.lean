@@ -120,7 +120,7 @@ lemma tentIn_hasCompactSupport {z r δ R : ℝ} (hδ : 0 < δ) (hrR : r ≤ R) :
   refine HasCompactSupport.intro (isCompact_Icc (a := z - R) (b := z + R)) fun u hu => ?_
   apply tentIn_eq_zero_of_far hδ
   by_contra h
-  push_neg at h
+  push Not at h
   apply hu
   have := abs_le.mp h.le
   constructor <;> linarith [this.1, this.2]
@@ -130,7 +130,7 @@ lemma tentOut_hasCompactSupport {z r δ R : ℝ} (hδ : 0 < δ) (hR : r + δ ≤
   refine HasCompactSupport.intro (isCompact_Icc (a := z - R) (b := z + R)) fun u hu => ?_
   apply tentOut_eq_zero_of_far hδ
   by_contra h
-  push_neg at h
+  push Not at h
   apply hu
   have := abs_le.mp h.le
   constructor <;> linarith [this.1, this.2]
@@ -144,7 +144,7 @@ lemma tentIn_le_indicator {z r δ : ℝ} (hδ : 0 < δ) (u : ℝ) :
     apply le_of_eq
     apply tentIn_eq_zero_of_far hδ
     by_contra h
-    push_neg at h
+    push Not at h
     have := abs_lt.mp h
     exact hu ⟨by linarith [this.1], by linarith [this.2]⟩
 

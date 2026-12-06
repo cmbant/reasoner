@@ -47,7 +47,7 @@ lemma integrable_of_lintegral_ofReal_lt {μ : Measure (ℝ × ℝ)} {g : ℝ × 
     (h : ∫⁻ p, ENNReal.ofReal |g p| ∂μ < ⊤) : Integrable g μ := by
   refine ⟨hg.aestronglyMeasurable, ?_⟩
   unfold HasFiniteIntegral
-  simpa [Real.enorm_eq_ofReal_abs] using h
+  simpa [Real.eNorm_eq_ofReal_abs] using h
 
 lemma real_integral_le_of_lintegral {μ : Measure (ℝ × ℝ)} {g : ℝ × ℝ → ℝ} (hg : Integrable g μ)
     (hnn : ∀ p, 0 ≤ g p) {c : ℝ} (hc : 0 ≤ c)
@@ -61,7 +61,7 @@ lemma nuTildeV_omega (a : ℝ) : nuTildeV a narOmegaᶜ = 0 := by
   have hmeas : Measurable (narOmegaᶜ.indicator (1 : ℝ × ℝ → ENNReal)) :=
     measurable_one.indicator measurableSet_narOmega.compl
   rw [← lintegral_indicator_one measurableSet_narOmega.compl, lintegral_nuTildeV a hmeas]
-  refine ENNReal.tsum_eq_zero.2 fun J => ?_
+  refine tsum_eq_zero_iff.2 fun J => ?_
   refine (setLIntegral_congr_fun measurableSet_Ioi (fun E hE => ?_)).trans lintegral_zero
   have hE' : |(J : ℝ)| < E := hE
   have hmem : sliceMap J E ∈ narOmega := sliceMap_mem_narOmega hE'

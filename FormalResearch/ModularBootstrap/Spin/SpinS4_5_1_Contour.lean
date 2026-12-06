@@ -28,7 +28,7 @@ noncomputable def spinCalFacC (b : ℂ) : ℂ :=
     (b ^ 2 - ((xiStar ^ 2 : ℝ) : ℂ)) ^ 2)
 
 lemma spinCalFacC_neg (b : ℂ) : spinCalFacC (-b) = spinCalFacC b := by
-  unfold spinCalFacC; simp [neg_sq]
+  unfold spinCalFacC; simp
 
 noncomputable def spinCalFacStripConst : ℝ :=
   Real.exp ((|spinAlpha1 / (2 * xiStar)| + 1) ^ 2 / 4 + 1 / 4 + xiStar ^ 2)
@@ -144,8 +144,8 @@ lemma norm_complex_sinh_le' (w : ℂ) : ‖Complex.sinh w‖ ≤ Real.cosh w.re 
   have hsin_eq : Complex.sinh w =
       (Real.sinh w.re * Real.cos w.im : ℝ) + (Real.cosh w.re * Real.sin w.im : ℝ) * I := by
     apply Complex.ext
-    · simp [Complex.sinh, Complex.exp_re, Real.sinh_eq, Real.cos_neg, ← Complex.ofReal_cos]; ring
-    · simp [Complex.sinh, Complex.exp_im, Real.cosh_eq, Real.sin_neg, ← Complex.ofReal_sin,
+    · simp [Complex.sinh, Complex.exp_re, Real.sinh_eq, Real.cos_neg, -Complex.ofReal_cos]; ring
+    · simp [Complex.sinh, Complex.exp_im, Real.cosh_eq, Real.sin_neg, -Complex.ofReal_sin,
         ← Complex.ofReal_exp]; ring
   have hsq : ‖Complex.sinh w‖ ^ 2 ≤ Real.cosh w.re ^ 2 := by
     rw [← Complex.normSq_eq_norm_sq, hsin_eq, Complex.normSq_add_mul_I]

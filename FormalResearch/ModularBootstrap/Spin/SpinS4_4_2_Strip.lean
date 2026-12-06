@@ -267,7 +267,7 @@ private lemma hasDerivAt_spinDaC_diag_and_bound {a : ℝ} (ha : 2 ≤ a) {Φ : �
           Complex.cos_sub_cos _ _
         rw [h1]; congr 2
         · congr 1; push_cast; ring
-        · congr 1; push_cast; ring
+        · push_cast; ring
       rw [heq]
       set U : ℂ := ((π * r * (Real.sqrt a + Real.sqrt (a - 2)) : ℝ) : ℂ)
       set V : ℂ := ((π * r * (Real.sqrt a - Real.sqrt (a - 2)) : ℝ) : ℂ)

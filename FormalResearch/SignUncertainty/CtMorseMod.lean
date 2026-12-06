@@ -49,7 +49,7 @@ theorem modulus_alg {b0 b2 b4 b6 s M m₀ κ : ℝ} {R : ℂ} (hs0 : 0 < s) (hs1
   set y : ℝ := -(b2 * s / 2) + e with hy
   have hz : (((b0 - b4 * s ^ 2 / 8 : ℝ) : ℂ) + ((-(b2 * s / 2) + b6 * s ^ 3 / 48 : ℝ) : ℂ) * Complex.I) + R =
       ⟨x, y⟩ := by
-    apply Complex.ext <;> simp [hx, hy, he, ← Complex.ofReal_pow] <;> ring
+    apply Complex.ext <;> simp [hx, hy, he, -Complex.ofReal_pow]; ring
   rw [hz]
   have hRre : |R.re| ≤ κ * s ^ 4 := (Complex.abs_re_le_norm R).trans hR
   have hRim : |R.im| ≤ κ * s ^ 4 := (Complex.abs_im_le_norm R).trans hR
@@ -121,7 +121,7 @@ theorem modulus_alg {b0 b2 b4 b6 s M m₀ κ : ℝ} {R : ℂ} (hs0 : 0 < s) (hs1
       rw [Complex.sq_norm, Complex.normSq_apply]; simp; ring
     have hr : 0 ≤ x + y ^ 2 / (2 * x) := by positivity
     by_contra h
-    push_neg at h
+    push Not at h
     have h1 : (x + y ^ 2 / (2 * x)) ^ 2 < ‖(⟨x, y⟩ : ℂ)‖ ^ 2 := pow_lt_pow_left₀ h hr two_ne_zero
     have h2 : (x + y ^ 2 / (2 * x)) ^ 2 = x ^ 2 + y ^ 2 + (y ^ 2 / (2 * x)) ^ 2 := by field_simp; ring
     linarith [sq_nonneg (y ^ 2 / (2 * x))]
@@ -182,7 +182,6 @@ lemma sum_four (b : ℕ → ℝ) {μ : ℝ} (hμ : 0 < μ) :
       (((b 0 - b 4 * (μ⁻¹) ^ 2 / 8 : ℝ) : ℂ) + ((-(b 2 * μ⁻¹ / 2) + b 6 * (μ⁻¹) ^ 3 / 48 : ℝ) : ℂ) * Complex.I) := by
   have hμ' : (μ : ℂ) ≠ 0 := by exact_mod_cast hμ.ne'
   simp [Finset.sum_range_succ, Nat.factorial]
-  push_cast
   field_simp
   ring_nf
   simp [Complex.I_sq]

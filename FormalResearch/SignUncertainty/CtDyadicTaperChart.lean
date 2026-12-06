@@ -84,9 +84,9 @@ lemma TaperChartInputs.profile (I : TaperChartInputs ε c R A) : TaperProfile R 
     unfold ctTaperVbar
     by_cases h' : L' ≤ ctTaperLam ε c R
     · have h : L ≤ ctTaperLam ε c R := hLL.trans h'
-      rw [if_pos h, if_pos h']
+      rw [ite_eq_left h, ite_eq_left h']
       exact min_le_min le_rfl (I.v_mono L L' hL hLL h')
-    · rw [if_neg h', min_self]; exact min_le_left _ _
+    · rw [ite_eq_right h', min_self]; exact min_le_left _ _
   v_ratio := by
     intro L L' hL hLL
     have hL' : 0 < L' := lt_of_lt_of_le hL hLL
@@ -96,7 +96,7 @@ lemma TaperChartInputs.profile (I : TaperChartInputs ε c R A) : TaperProfile R 
     unfold ctTaperVbar
     by_cases h' : L' ≤ ctTaperLam ε c R
     · have h : L ≤ ctTaperLam ε c R := hLL.trans h'
-      rw [if_pos h, if_pos h']
+      rw [ite_eq_left h, ite_eq_left h']
       have hv := I.v_pos L hL h
       have hr := I.v_ratio L L' hL hLL h'
       by_cases hVR : ctTaperV ε c L ≤ R
@@ -106,9 +106,9 @@ lemma TaperChartInputs.profile (I : TaperChartInputs ε c R A) : TaperProfile R 
         have hm := I.v_mono L L' hL hLL h'
         rw [min_eq_left hVR.le, min_eq_left (hVR.le.trans hm)]
         nlinarith
-    · rw [if_neg h', min_self]
+    · rw [ite_eq_right h', min_self]
       by_cases h : L ≤ ctTaperLam ε c R
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         by_cases hVR : ctTaperV ε c L ≤ R
         · rw [min_eq_right hVR]
           have h1 := I.v_ratio L (ctTaperLam ε c R) hL h le_rfl
@@ -121,7 +121,7 @@ lemma TaperChartInputs.profile (I : TaperChartInputs ε c R A) : TaperProfile R 
             _ ≤ (L' / L) ^ A * ctTaperV ε c L := mul_le_mul_of_nonneg_right h2 hv.le
         · rw [not_le] at hVR
           rw [min_eq_left hVR.le]; nlinarith
-      · rw [if_neg h, min_self]; nlinarith
+      · rw [ite_eq_right h, min_self]; nlinarith
 
 lemma taper_min_eq (R x : ℝ) : taperW R (min R x) = taperW R x := by
   unfold taperW taperX
@@ -131,7 +131,7 @@ lemma taper_min_eq (R x : ℝ) : taperW R (min R x) = taperW R x := by
 lemma ctTaper_eq_of_pos (ε c R : ℝ) {L : ℝ} (hL : 0 < L) :
     ctTaper ε c R L = taperW R (ctTaperVbar ε c R L) := by
   unfold ctTaper ctTaperVbar
-  rw [if_neg (not_le.2 hL), taper_min_eq]
+  rw [ite_eq_right (not_le.2 hL), taper_min_eq]
 
 /-- **`TaperReg` for the concrete taper** (the taper Harnack bounds): from the chart inputs. -/
 theorem TaperChartInputs.reg (I : TaperChartInputs ε c R A) : TaperReg (ctTaper ε c R) A (taperKw A) := by
@@ -170,7 +170,7 @@ theorem ctTaper_hwt1 (hc : 1 < c) (I : TaperChartInputs ε c R A) :
     rw [Real.log_lt_iff_lt_exp (by positivity)]; exact h1
   have hLam : ctTaperLam ε c R < L := lt_of_le_of_lt I.Lam_le h2
   unfold ctTaper
-  rw [if_neg (not_le.2 (I.Lam_pos.trans hLam)), if_neg (not_le.2 hLam)]
+  rw [ite_eq_right (not_le.2 (I.Lam_pos.trans hLam)), ite_eq_right (not_le.2 hLam)]
   exact taperW_of_ge I.R_pos le_rfl
 
 end
