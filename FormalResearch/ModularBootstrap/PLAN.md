@@ -50,7 +50,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    any measures carried by `Omega_L(tau_max)`: first displacement `O(log n)`, later second moments `O(n^{1/3} log n)`, rms `O(n^{1/6} sqrt(log n))`).
    Not covered, so `sd:R` stays partial: "every conclusion of `sr:cor` holds for the marginals" (`sr:cor` is itself partial; `SigmaConclusion`
    is what `spinDR` gives), and the near-optimality premise paragraph (`liminf (tau_j - T^B_Omega)/n^{1/3} >= 0` for closed swap-invariant
-   `Omega_j` containing the quadrant or the integer-spin cone: the cone inclusion and `isl:main` are not in Lean; Lean takes (Gap) as the premise,
+   `Omega_j` containing the quadrant or the integer-spin cone: the cone inclusion is not in Lean (`isl:main` is, conditional on the SPIN-Z enclosure structures); Lean takes (Gap) as the premise,
    and the rates only at `tau_j = tau_max(Omega_L)`).
 2. **PM-5 assembly (partly done; `Mixtures/PmixMain.lean`, 2026-12-02).** Assembled and compiled, each as a packaging
    theorem with its paper label, scope and Lean-vs-TeX differences in its docstring: Theorem PM (1) `pmix_main_1_two_sided`,
@@ -166,15 +166,15 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   the proved contracts E0-E10 and assemblies A1-A5 at one common parameter (`UpperFinalUncond.upperAssemblyConclusion` instantiates `UpperMainInputs`). `spinless_expansion` combines them
   (Lean's `c` is the paper's `c'`; the `c`-centred form, `c = c' + 1`, is `UpperFiveTermPhysical.spinless_expansion_physical`). Nothing at general `(w,Q)`.
 - *Spin (headline 1):* SPIN-F complete (`spinS3` unconditional); seven `sd:*` labels done; `sd:spinmoment` (Theorem SD-AG since QIprojects PR 316) partial: its `k = 2` moment clause is SPIN-M; `sd:R` partial (the Airy law of the dimension marginals and its concentration clause with the rates at the Liouville optimum, `Spin/SpinDRConc*`; the `sr:cor` consequences and the near-optimality premise for general cones are not formalised);
-  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z): runs 1-9 done in part (`SpinZEnclosures`, conditional sandwich `isl_main_of_lower`, `isl_main_Abar_of_lower`, `isl_finite_a_of_lower`, `P_4` identities; Bromwich `eq:H8`-`H11`; route 2.2 Part A densities and dominance `eq:L4`-`L12`, `eq:F20`, the Narain measure `B` with `B_eff`, `spinZ_L11_L12_narain`; lower bound `SpinZLowerBound` not proved: Part A A8-A10, Part B, 2.4, 2.5 open);
+  all fourteen `s4:*` results proved (`spinS4_4_4`, `spinS4` unconditional); integer spin (SPIN-Z): Part L complete, so `SpinZLowerBound`, `isl:main`, `isl:finite`(a)-(c), INT-5/INT-6 and `spinnotes:L8a` are proved conditional only on the enclosure structures `SpinZAuxEnclosure`, `SpinZEnclosures` (`Spin/SpinZL8Final`, `Spin/SpinZL8Corollaries`, `Spin/SpinZL8a*`; module map `Spin/SPINZ_PARTL_PLAN.md`);
   integrality: INT-T tools including `int:repair` and `int:sonine` at integer weights (`hankel_repair`, `hankelSonine_inv`), INT-4 at
   `(H_w)`, `int:atom` unconditional.
 - *Mixtures (headline 4):* PM-0, PM-1, PM-2 to stated scopes (partial), PM-4 done at every fixed charge in range; `pmix:o1` two-sided for every common source (`pmix_o1_common`) with the component comparison (`pmix_o1_component_comparison_unconditional`); PM-2 consumer ports and `pmix:rigidity` (a), and (b) at zero offset (`src_sigma_unconditional`, `src_two_level_exclusion`, `src_theorem_two_six`); `pmix:liminf` conditional on component `c_0^*` lower bounds (`pmix_liminf_of_component_c0`); PM-0b done (`pmix_jets_common`, `pmix_jensen_full`); FT-CC done with its Hankel-prescribed and fixed-weight instances (`hankelPrescribed_chartCompactness`,
   `fixedWeight_chartCompactness`); the HB path is done for `CommonSource` and finite mixtures in the original parameter (PM-S0 at atomic scope: `CommonSource.ofCriterion`; PM-3A: `abstract_recovery`; PM-3R: `src_hb_threshold`; INT-2HB: `int_hb_reserve_*`; HB1: `gt_hb_levels`, `dsl:hb-clusters`, `dsl:hb-mass`; `int:hb-integer`: `int_hb_integer_gap`), with the open clauses listed under Best next steps; `pmix:main` is assembled in `Mixtures/PmixMain` for the clauses proved ((1)-(3), (5) in part; see Best next steps item 2); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
 **Counts** (recounted from Appendix A by script). 267 stated results (label rows; several labels on one result are one row). State on `master`:
-**133 done, 68 partial, 35 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
-`dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `int:cont-spin` planned -> done (INT-7); `spinnotes:K3` left the paper (now in the note
+**136 done, 83 partial, 17 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
+`dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `int:cont-spin` planned -> done (INT-7); SPIN-Z: `spinnotes:L0a`, `L0b`, `L3` planned -> done, fifteen further SPIN-Z labels planned -> partial (from the enclosure structures); `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
 `cts:boas`, `cts:cauchy-dual` planned -> partial; FIVE-U: `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac` planned -> partial; HB path: `dsl:hb-clusters`, `dsl:hb-mass`, `int:hb-integer`,
@@ -236,7 +236,7 @@ the paper's number). Package details are in section 2.
 | **3** | **Five-term expansion** `thm:fixed-weight-expansion`, `thm:spinless-expansion`: `Delta_best = c'/Lambda_V + A_opt c'^{1/3} + c_0^* + c_1^Langer c'^{-1/3} + d_2^* c'^{-2/3} + E`, `-C_- c'^{-1} <= E <= C_+ c'^{-1} log c'` | **Weaker.** `O(1)` law at every `(w,Q)`. The Virasoro expansion is complete and unconditional: constants (FIVE-0), lower half (FIVE-L: `spinless_lower_of_inputs`, first display of `cts:lower-main`), upper half (FIVE-U: `five_term_upper_vir_uncond`), combined in `spinless_expansion` (the `c`-centred replacements are not stated). Nothing at general `(w,Q)` | FIVE-W |
 | **2** | **Extremal spectrum**: attainment and atomicity (`ds:primal`), Airy clusters (`sr:Sigma`, `sr:cor`, `sr:single-level`), Clark curve (`gt:2.1`, `gt:2.4`-`gt:2.6`) | **Weaker or special.** `Sigma_0`, `Sigma` for the extremal measures at every weight (paper: any measure satisfying `Gap`); `gt:2.1` matches; `gt:2.5`, `gt:2.6`, `ut:T2`, `wone:clark`(c) at every weight for two-zero designs; `ds:E` done; `ds:primal` and `dsl:strip-fixed`(a) at every fixed charge `12 S <= c~`; `sr:cor` cluster masses, positions and barycentre; `se:3.1` both assertions; `se:cdual` and `se:terminal-stability` (multilevel) done; `dsl:one-level-clusters` and `dsl:near-opt-mass` at `(H_w)`; `dsl:hb-clusters`, `dsl:hb-mass` for common sources and fixed weight at every strict level; `sr:single-level` for common sources and positive mixtures with `b = T_V - T_*` | PA2 rest (non-atomic `lambda`, mixture forms) |
 | **4** | **Universality across chiral algebras**: fixed weight (`n1:T5`), `N = 1` (`n1:T3`), positive mixtures (`pmix:main`), prescribed HB levels (`gt:hb`) | **Partly.** `O(1)` law and duality at every `(w,Q)`, `N = 1`; PM-4 duality for sources and mixtures; `bl:norm` for any `HermiteBiehlerData` (`hb_blnorm`, `hb_blnorm_s`); stability slopes (`se:3.1`, `se:terminal-stability`); `pmix:o1` two-sided for every common source with the component comparison; mixtures PM-0..PM-2 partial, with PM-0b (jets at general amplitude, `pmix_jets_common`, unconditional `pmix_jensen_full`); `pmix:rigidity` (a), the zero-offset part of (b) and (c) (PM-3R) for `CommonSource` (thresholds and occupancy also for finite mixtures); the HB path PM-S0 (atomic), PM-3A, PM-3R, INT-2HB, HB1 (`gt_hb_levels`, `ftlfw_hb_commonSource`) at every strict level; FT-CC with its Hankel-prescribed and fixed-weight instances; FT-H4b (`ft_C5c` conditional on `FTH4b D X` at general `D : ShellHBData`, `fwH4bW` unconditional at every integer weight for `ShellHBData.airy` only). Five-term, general HB levels: none | PM-5 assembly (`pmix:main`, `pmix:dominated`; open inside: `D_2` clauses, non-atomic `lambda`); `pmix:liminf` (done: `pmix_liminf_unconditional`); five-term at `(w,Q)` is FIVE-W (done) |
-| **1** | **Spin does not help**: continuous spin (`s4:S4`, `spinnotes:S3`, `sd:R`, `sd:spinmoment`), integer spin (`isl:main`, `spinnotes:L8a`), finite-order programmes (`isl:finite`); integrality shifts the spinless optimum exponentially little (`int:main`) and by `O(log c')` with continuous spin (`int:cont-spin`) | **Partly.** `spinnotes:S3` unconditional (`spinS3`: `(c-1)/Lambda_V - C (c-1)^{1/3} log(c-1)^{2/3} <= Delta_L <= Delta_spin <= Delta_best <= (c-1)/Lambda_V + A_opt (c-1)^{1/3} + C_+`); `sd:*` done except `sd:R` (partial: the Airy law and the concentration clause with rates are in Lean; the `sr:cor` consequences and the near-optimality premise for general cones are not); `s4:S4` and all `s4:*` unconditional (`spinS4`); `int:obstr`(a), `int:atom` unconditional (with `int:repair`, `int:sonine` at integer weights); INT-2 at `(H_w)`, `m_0 = 1` (`int:reserve`, `int:reserve-var` done); `int:hb-reserve` at every strict HB level and the `int:hb-integer` gap for `CommonSource` and finite mixtures (INT-2HB, INT-3; `int:hb-reserve`, `int:strict-weak` partial); INT-S: `int:axis-trace`, `int:cheb2d-explicit` done, `int:cos2d-repair`, `int:obstr`(b) partial. `sd:spinmoment` (SD-AG) partial: the second moment, unconditional (`spinMoment_vagueLimit`, `spinMoment_cluster_ratio_tendsto`; steps `spinMoment_endpoint_tendsto`, `spinMoment_pair`); the joint Gaussian law and higher moments are not planned for now. Integer spin and `int:cont-spin`: none; `int:main`: gap bound at `(H_w)` only | INT-7 (`int:cont-spin`), SPIN-Z; `sd:R` remainder (`sr:cor` consequences, near-optimality premise) |
+| **1** | **Spin does not help**: continuous spin (`s4:S4`, `spinnotes:S3`, `sd:R`, `sd:spinmoment`), integer spin (`isl:main`, `spinnotes:L8a`), finite-order programmes (`isl:finite`); integrality shifts the spinless optimum exponentially little (`int:main`) and by `O(log c')` with continuous spin (`int:cont-spin`) | **Partly.** `spinnotes:S3` unconditional (`spinS3`: `(c-1)/Lambda_V - C (c-1)^{1/3} log(c-1)^{2/3} <= Delta_L <= Delta_spin <= Delta_best <= (c-1)/Lambda_V + A_opt (c-1)^{1/3} + C_+`); `sd:*` done except `sd:R` (partial: the Airy law and the concentration clause with rates are in Lean; the `sr:cor` consequences and the near-optimality premise for general cones are not); `s4:S4` and all `s4:*` unconditional (`spinS4`); `int:obstr`(a), `int:atom` unconditional (with `int:repair`, `int:sonine` at integer weights); INT-2 at `(H_w)`, `m_0 = 1` (`int:reserve`, `int:reserve-var` done); `int:hb-reserve` at every strict HB level and the `int:hb-integer` gap for `CommonSource` and finite mixtures (INT-2HB, INT-3; `int:hb-reserve`, `int:strict-weak` partial); INT-S: `int:axis-trace`, `int:cheb2d-explicit` done, `int:cos2d-repair`, `int:obstr`(b) partial. `sd:spinmoment` (SD-AG) partial: the second moment, unconditional (`spinMoment_vagueLimit`, `spinMoment_cluster_ratio_tendsto`; steps `spinMoment_endpoint_tendsto`, `spinMoment_pair`); the joint Gaussian law and higher moments are not planned for now. Integer spin: `isl:main`, `isl:finite`(a)-(c) and `spinnotes:L8a` are proved conditional only on the enclosure structures `SpinZAuxEnclosure`, `SpinZEnclosures` (`Spin/SpinZL8Corollaries`, `Spin/SpinZL8a*`); `int:cont-spin` done (`int_cont_spin`); `int:main`: gap bound at `(H_w)` only | SPIN-Z certificates (discharge `SpinZAuxEnclosure`, `SpinZEnclosures`); `sd:R` remainder (`sr:cor` consequences, near-optimality premise) |
 
 ### 1.1 Next steps per headline, smallest first
 
@@ -283,10 +283,10 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
    (`alpha < L(xi_*)` for `k = 1`, `< L(xi_*)/2` for `k > 1`), via `dsl:one-level-clusters`, `dsl:hb-mass` (PA2; done for `CommonSource`); the
    five-term corollary needs FIVE-W.
 3. *INT-4 (a) for sources and mixtures:* done (`Integrality/IntegerObstructionSrc`). Optional: rederive the fixed-weight `int_obstr_a` from `int_obstr_a_floor` (needs an `AdmissibleCrossingMeasure prob` <-> `SourceCrossingMeasure (ShiftSource.ofProblem prob)` equivalence), removing the parallel proof.
-4. *SPIN-Z* (`int:cont-spin`, INT-7, is done: Best next steps, item 3; section 2.1). SD-AG beyond SPIN-M stays below integer
+4. *SPIN-Z:* the analytic part is complete (section 2.1, row SPIN-Z); what remains is discharging `SpinZAuxEnclosure` and `SpinZEnclosures` by kernel-checked certificates. `int:cont-spin` (INT-7) is done (Best next steps, item 3). SD-AG beyond SPIN-M stays below integer
    spin and the five-term work; when taken up: radial Fourier parity via `(I +- F)/2` on the radial subspace, Gaussian span from
    `Crossing/MehlerOddClosure`, cutoff removal factored out of `FoldTip/WindowPairing` (keep the `SeqDesign` wrapper), Gaussian
-   identification by the order-`2r-1` Taylor remainder of `exp(itx)` and characteristic-function uniqueness (no Carleman). INT-7: Best next steps, item 3 (drafts on branch `wip-int7-spincont`, `wip/int7-spincont/`, not on master).
+   identification by the order-`2r-1` Taylor remainder of `exp(itx)` and characteristic-function uniqueness (no Carleman).
 5. *`sd:R` remainder:* the concentration clause is done (Best next steps, item 1); open are the `sr:cor` consequences for the marginals and the near-optimality premise for general cones.
 
 ## 2. Work packages
@@ -403,13 +403,13 @@ coefficientwise comparison is part of the label: prove it before marking the lab
 **PM-5** (headline 4; S for the clauses already in Lean). `pmix:main` (assembly), `pmix:dominated` (Corollary PM-S, general `lambda`; finitely atomic `lambda` through `CommonSource.ofCriterion`). `Mixtures/PmixMain` packages the proved clauses (`pmix_main_*`, `pmix_dominated_*`); what remains is listed in Best next steps item 2. All inputs are in Lean: PM-0 to PM-4, PM-S0 (atomic), PA2 HB forms, INT-2HB,
 INT-3 (`int:hb-integer`), INT-4, PM-0b, and the `pmix:liminf` clause of (1) (`pmix_main_1_liminf`, unconditional); (4) and the offset and `pmix:D1` parts of (3) also contain the mixture forms of the `D_2` and positive-mass clauses of `pmix:rigidity`.
 
-**SPIN-Z** (headline 1; M analytic part, certificates later). `isl:main`, `isl:finite`, `spinnotes:K1`, `K2`, `K4`, `K4a`,
+**SPIN-Z** (headline 1; analytic part done, certificates open). `isl:main`, `isl:finite`, `spinnotes:K1`, `K2`, `K4`, `K4a`,
 `L0a`-`L9`, `L3a`, `L8a` (`spinnotes:K3` left the paper at PR 311; it and the explicit real-collar bounds are in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`). Computer-assisted in the paper: exact-rational whole-slit bounds and the first
 intermediate-spin regime (K.4(2)); Arb enclosures for the small-spin edge excess (K.4(1)) and the remaining intermediate boxes
 (K.4(3)); exact-rational plain bounds (K.4a). `spinnotes:L8a` (sharp-cutoff rigidity: the tapered sum tends to the normalised Airy
 profile `G_Ai/(2 A_*)`, `G_Ai = -Ai^2/(u - a_1)`, with total-variation limits of the signed and absolute energy measures) and
-`spinnotes:L3a` (variable-radius unslit tip averaging, the scaled tip bound `C a^P d^{-P} e^{-c a d^{3/2}}`) are planned here; L.8a
+`spinnotes:L3a` (variable-radius unslit tip averaging, the scaled tip bound `C a^P d^{-P} e^{-c a d^{3/2}}`) are proved (`Spin/SpinZL8a*`, `SpinZL6ScaledFull`); L.8a
 rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sign_equality_iff`).
 - *Decision:* in Lean the enclosures are one named hypothesis structure `SpinZEnclosures`, one field per item, each stated
   exactly as the paper's check asserts it, with its box; SPIN-Z proves `isl:main`, `isl:finite` (and L.8a) from it. Kernel-checked
@@ -440,45 +440,12 @@ rests on L.5-L.7, `ap:lemHp`, `ap:thmQ`(4), `lam:thmB` (equality case, `airy_sig
   (`verify_spinning_integer_plain_global.py`); the explicit real collar of the alternative-proofs note is a further, now optional,
   route. The single-anchor homotopies are notes-level, not consumed by Part L. A field discharged by one of these routes is stated
   with that route's constants and says so; the paper's form stays the default.
-- *Run 1 (done):* route outline `Spin/SPINZ_ROUTE.md`; `Spin/SpinZEnclosures.lean` (`SpinZEnclosures`, `SpinZAuxEnclosure`, with the explicit
-  closed-form definitions they use; fields not discharged); `Spin/SpinZAssembly.lean` (`isl_main_of_lower`: the sandwich for the certified class
-  `B`, every `eta >= 0`, with attainment, from the named input `SpinZLowerBound`). Finding: `eq:K-aux3` (16 endpoint checks of the auxiliary
-  measure, section K) is a computer-assisted check not in the field list above; it is `SpinZAuxEnclosure` pending the owner's decision.
-  `int_cont_spin` is for integer multiplicities and does not give the integer-spin lower bound; no Lean exists for the Poincare/Kloosterman
-  layer.
-- *Run 2 (done):* `Spin/SpinZWider.lean` (`spinWiderIntThr`, `spinWiderIntThr_sandwich`, `isl_main_Abar_of_lower`: the `C = Abar`,
-  `0 <= eta < 1/2` middle term of `isl:main`, from `SpinZLowerBound`), with `SpinZWiderEval` (`spinEvalWider_lift_certified`: the bistrip
-  continuation of every certified test, odd Laguerre and radial `hMaj` generators), `SpinZHMajHolo` (`hMaj_exists_holo`: `hMaj` extends
-  holomorphically to `Re z > -2a`), `SpinWiderHelpers` (leaf module, the formerly private `SpinS4Assembly` helpers made public; run 3 removed the run-2 copies); `Spin/SpinZFinite.lean`
-  (`isl_finite_a_of_lower`, `isl:finite`(a)); `Spin/SpinZP4Identities.lean` (`eq:K16`, `eq:K17`, the `q = q_* U` identity, `P_4'(q_*) = g_1`);
-  `Spin/SpinZTipZero.lean` (`szF12 kappaStar 0 = 0`). The `d_0` identity `szD0 = d/dDelta szF12` at `0+` (route 2.3f, through the
-  Poisson formula `eq:H2` for `F_*`) is done: `Spin/SpinZD0Identity.lean` (`hasDerivWithinAt_szF12_kappaStar_zero_szD0`). *Next:* the NEW chain in the order of `SPINZ_ROUTE.md` section 4
-  (slit-strip tip coefficient 2.3a-2.3g, Bromwich estimates, Poincare layer, L.3a-L.8a; `isl:finite`(b), (c)).
-- *Run 3 (done):* dedup (`SpinWiderHelpers` leaf, `SpinZWiderHelpers` deleted); analytic part of K-aux (`SpinZAuxTangent`, `SpinZAuxPoisson`,
-  `SpinZAuxIntegrable`, `SpinZAuxMargin`: `x(v) - b >= v^2/(2 pi)`, `eq:K-aux1`, `eq:K-aux2`, endpoint-minimum principle, `aux_margin_plus/minus`);
-  tip coefficient (`SpinZSzC1Integrable`, `SpinZSzC1Mono`, `SpinZSzC1Tip`: `szC1` integrand integrable, `eq:F22`, `eq:F23`).
-- *Run 4 (done):* Poisson layer of `isl:H0`: `PoissonJensen/HalfPlanePoisson` (`halfPlane_poisson_repr`, generic bounded holomorphic Poisson formula),
-  `SpinZRhpPoisson` (`rhp_poisson_folded`), `SpinZSlitChart` (`zetaB`, `zetaB_real`, `zetaB_edge`, `zetaB_slit_tendsto`), `SpinZEqH2` (`eq_H2` for pull-backs
-  `Re(Ghat o zeta_{b_t})`), `SpinZMultiplierCauchy` (`eq:H4`). Open: bijectivity of `zeta_{b_t}` (full `eq:H2`), Bromwich `H1`, `eq:H28`.
-- *Run 5 (done):* `eq:H2` for every bounded even real-symmetric holomorphic `G` on the slit strip: `SpinZCsqrt`, `SpinZChartBij` (`zetaB_bijOn`, `psiB`),
-  `SpinZChartSlit`, `SpinZChartCover` (`zetaB_surj`, `zetaB_fiber`), `SpinZChartDescent` (`exists_descent`), `SpinZEqH2Slit` (`eq_H2_slit` with `h_slit`, `h_edge`
-  as boundary limits); `SpinZSeriesInversion`, `SpinZMultiplierInverse` (`M^{-1} M = 1`, `multiplier_inversion_exp`, the Fubini step of `eq:H28`),
-  `SpinZMultiplierFamily` (`isl:eq-H3` bounds/holomorphy, `eq:H4` for the family). Gating `SpinZLowerBound` and not started: the Poincare/Kloosterman layer
-  (section 2.2, no Lean), `L_odd` density and the pairings (2.1), Bromwich `H1` (`eq:H8`-`eq:H18`, and `sup |H^{(8)}| < infinity` which `eq:H28` consumes),
-  `K1`/`K2` multipliers, `L.3a`-`L.8a`; `isl:finite`(b), (c), the `d_0` identity and strict monotonicity of `C_1` are off that path. *Next:* the Poincare layer.
-- *Run 6 (done):* `SpinZMultiplierSummable` (uniform `l^1` bounds `|m_n|, |m_n^{-1}| <= C 2^{-n}` on `Re zeta >= 0` from `eq:H4` at `rho = 2`; `multSymbol_inversion`: `eq:H28` for the family and every bounded
-  `H`); `SpinZChiralKernel` (`chiC`, `eq:F9` `norm_chiC_sub_le`); `SpinZChiralLaplace` (`integral_chiC_sq_gaussian`); `SpinZBromwichChiral` (`integral_Ioi_chiC_laplace`, `fourier_bromwichF`, **`bromwich_chiral`** =
-  `eq:H20`, by Fourier inversion); `SpinZBromwichSeries` (**`bromwich_series`** = `eq:H8` for summable `m`); design note `Spin/SPINZ_POINCARE_DESIGN.md` (route 2.2 split into Part A explicit
-  densities/estimates and Part B identification; 2.1b, 2.1d independent of 2.2). Open in 2.3e: `eq:H9`, `eq:H13`, `eq:H15`, `eq:H18`, `sup_m |H^{(8)}| < infinity`. *Next:* Part A of the design note (Kloosterman
-  definition, densities `rho^{(c)}`, `eq:F10`-`eq:L12`), then `eq:H9`/`eq:H13`.
-- *Run 7 (Part A, in progress):* `NumberTheory/Kloosterman` (`kloo`, `|S| <= c`, periodicity), `SpinZDensity` (`rhoC` = `eq:L4`, `eq:F-common`), `SpinZDensityFactor` (`eq:L5`), `SpinZDensityL6` (`eq:L6`, `eq:F10`),
-  `SpinZDensityF11` (`eq:F11`, summability), `SpinZDensityL7` (`eq:L7`, `C_0 = 3200 pi^2/3`), `SpinZVirasoroD` (`D_a` bounds, `rho_V > 0`, `rho_V >= D_a D_a/sqrt`), `SpinZNarainIntervals` (disjoint intervals of `eq:L8`).
-  Remaining Part A: `eq:F20`, Narain weights/`B_eff`, `eq:L14`/`L15`, dominance `eq:L11`/`L12`, then `L.0b`, `L.3`.
-- *Run 7 (partial):* `eq:H9` (`SpinZBromwichSubtract`) and `eq:H10` (`SpinZBromwichAlgebra`) proved; route 2.1d (`SpinZH8Kernel`, `SpinZH8Holo`, `spinZ_H8_strip`) proved; route 2.1b blocked (no `L^1` dual in Mathlib, see `SPINZ_ROUTE.md`); `eq:H13`, `eq:H15`, `eq:H18` open.
-- *Run 8 (Haiku):* `eq:H11` (`SpinZBromwichH11.eqH11`) proved; 2.1d completed with closed-strip continuity and real symmetry (`h8F_continuousOn_strip`, `h8F_conj`); the identification of the Fourier form `h8F` with the shift form stays open (see `SPINZ_ROUTE.md` 2.1d).
-- *Run 8 (Sonnet, Part A):* `eq:F20` and the `c >= 2` sigma density bound (`SpinZDensitySigma`, constant as in the paper); Narain weights and fibre floors `eq:L14`, `eq:L15`, (1,0) fibre (`SpinZNarainWeights`, `SpinZNarainFibre`); `eq:L12` and the `c >= 2` line of `eq:L11` on `{Y <= gamma a}` with explicit constants under the named Narain floor `NarainDominates` (`SpinZDominanceLow`). Left for run 9: `eq:L11` high-`Y` and the `c = 1` line, the Narain measure `B`.
-- *Run 9 (Sonnet, Part A, done):* `eq:L11` complete for `a >= 100` (`SpinZDominanceC1`, `SpinZDominanceSing`, `SpinZDominanceHigh`, `SpinZDominance`: `c = 1` all `E`, `c >= 2` high `Y`, combined with `eq:L12`); the Narain measure `B` (`SpinZNarainTheta` `Theta_R(i) <= 14(R + 1/R)`, `SpinZNarainNorm` `int g = 1`, `SpinZNarainCSing` `C_sing < infinity`, `SpinZNarainMeasure` `B`, `B_eff >= B/2`, thermal bound) and the identification of its energy density with the fibre densities, discharging `NarainDominates` (`SpinZNarainDensity`, `SpinZDominanceNarain`). Remaining Part A after run 10: `L.0b`(1), `L.3`, `eq:H15`, `eq:H18`; absolute continuity of `narainBJ` (not needed for the bounds).
-- *Run 10 (Sonnet, Part A, partly done):* `eq:H13` (cases A and B; `SpinZH13Integrals` power-law integral, `SpinZH13Core` real cores `coreA`/`coreB`, `SpinZH13Setup` `eRaw`/`K1M`/`bL_bounds`/Taylor identity, `SpinZH13Line` pointwise Bromwich bounds and the `E_raw` matching via `eqH11`, `SpinZEqH13` `eqH13`, `eqH13_family`); the `L.0b`(1), `eq:H15`, `eq:H18` infrastructure was analysed and not started (`SPINZ_ROUTE.md` 2.1c, 2.3e). Left: `eq:H15` (needs `N`-step series Bromwich identities, `nu_V` as a measure, the Part B pairing `eq:H6`), `eq:H18` (also `eq:F29`), `L.0b`(1), `L.3`; then Part B.
+- *Status:* Part L is complete. `SpinZSlackL8`, `SpinZLowerBound` (`Spin/SpinZL8Final`), `isl_main_of_enclosures`, `isl_main_Abar_of_enclosures`,
+  `isl_finite_{a,b,c}_of_enclosures`, the INT-5/INT-6 corollaries (`Spin/SpinZL8Corollaries`) and L.8a (`Spin/SpinZL8a*`) are proved from the two
+  enclosure structures `SpinZAuxEnclosure` and `SpinZEnclosures` (`Spin/SpinZEnclosures.lean`), which are the only inputs. The paper-step table and
+  module map are `Spin/SPINZ_PARTL_PLAN.md` section 1; the run-by-run history is in git (this file at reasoner `61945405`). Open: kernel-checked
+  certificates for the enclosure fields (routes above), and `spinnotes:L9` as a Lean statement (its identities are used inside the L.1-L.8 modules;
+  not audited label by label).
 - Needs SPIN-S4 (done), SPIN-D (done).
 
 **INT-T, rest** (headline 1; L, about 5.1k done). `int:cheb` is **done** at the paper's floor `640 N^2` (`cheb_filtered`, `corr_filtered`, `Integrality/{FejerKernel,FilteredKernel,CorrFiltered,ChebFiltered}`), so `int:main`'s polynomial prefactor can use the quadratic floor. Remaining: `int:sonine` and `int:repair` for real `w >= 1` (Lean has
@@ -731,7 +698,7 @@ Unconditional, pinned axioms. "Scope" is the Lean statement's scope, sometimes s
   longer states it (the former Proposition 2.3; `pmix:rigidity`(c) is the current statement).
 - `wone:ftlfw` (since PR 299) no longer assumes W4 and allows normalised vacuum slack; Theorem W1'(1), W1'(2) and J are its
   corollaries. Lean's `FixedWeightLowerBoundInput`, `theoremFTLFW_W_of_YVFor` have the W4 shape, now a special case.
-- Named input structures that are still hypotheses somewhere: `DesignPropertyP` for non-design families and the planned `SpinZEnclosures`. `UpperMainInputs` (and the derived `SharpUpperFamily`) is no longer a hypothesis at Virasoro (`upperAssemblyConclusion` builds it) and stays the interface for FIVE-W. Proved inputs that earlier plans listed: `MehlerOddMomentInput`,
+- Named input structures that are still hypotheses somewhere: `DesignPropertyP` for non-design families and the enclosure structures `SpinZEnclosures`, `SpinZAuxEnclosure` (the paper's computer-assisted checks, stated as hypotheses; `isl:main`, `isl:finite`, INT-5/INT-6 and L.8a depend on them). `UpperMainInputs` (and the derived `SharpUpperFamily`) is no longer a hypothesis at Virasoro (`upperAssemblyConclusion` builds it) and stays the interface for FIVE-W. Proved inputs that earlier plans listed: `MehlerOddMomentInput`,
   `BesselI0Asymptotic`, `BesselComplexExpansion`, `SDVAmplitudeInput` (design combs), `ShiftSumEstimate`, `TwoZeroIdealApprox`,
   `DesignTailBounds`, `TwoSimpleZeroTransfer`.
 - Spin skeleton: `SpinS22b` as first stated used the Bochner slice integral (0 where the paper's `S_d = infty`), stronger than
@@ -970,9 +937,9 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
 ### 7.9 Spin
 - **SPINF** (`spinnotes:S21`, `S22`, `S22b`, `S23`, `S24`, `S3`, `scal:C1`, `scal:C3` done; `spinnotes:S1` done to stated skeleton scope with `spinS1a`, `spinS1b`, `spinS1c`, `spinS1d`, `spinS1e`, partial relative to the `T`-invariance remark of S1(a)).
 - **SPIND** (seven `sd:*` done; `sd:spinmoment` partial (SD-AG second moment, SPIN-M); `sd:R` partial: the concentration clause and rates are in Lean (`SpinDRConc*`); open: `sr:cor` consequences, near-optimality premise).
-- **SPIN4** (all fourteen `s4:*` done: `spinS4_2_1`-`spinS4_6_1`, `spinS4_4_4`, `spinS4` in `Spin/SpinS4*.lean`; the statements of `s4:2.3`, `s4:5.2` and the truncated inverse were corrected to match `spinning_s4.tex`). **SPINZ** (nineteen labels planned, including `spinnotes:L3a`, `L8a`; enclosures as `SpinZEnclosures`).
+- **SPIN4** (all fourteen `s4:*` done: `spinS4_2_1`-`spinS4_6_1`, `spinS4_4_4`, `spinS4` in `Spin/SpinS4*.lean`; the statements of `s4:2.3`, `s4:5.2` and the truncated inverse were corrected to match `spinning_s4.tex`). **SPINZ** (`spinnotes:L0a`, `L0b`, `L3` done; `spinnotes:L1`, `L2` partial (proved as used by Part L); `spinnotes:K1`, `K2`, `K4`, `K4a`, `L3a`, `L4`-`L8`, `L8a`, `isl:main`, `isl:finite` partial: proved from the enclosure structures `SpinZAuxEnclosure`, `SpinZEnclosures`; `spinnotes:L9` planned; table in `Spin/SPINZ_PARTL_PLAN.md` section 1).
 
-- **INTS** (`Spin/{SpinAxisTrace,SpinCheb2D,SpinCos2DOp,SpinCos2DRepair,SpinIntObstruction}.lean`): `spin_axis_trace` (`int:axis-trace`, slightly stronger), `cheb2d_explicit` (`int:cheb2d-explicit`) done; `cos2DOp_inv` ((int:AR2d-inv)) and `cos2d_repair` (`int:cos2d-repair`) partial: existence of a crossing-exact continuous exterior density with the (int:r2d-bound) estimate, `sigma(R^2) + mu(R^2)` for `||eta||_TV`, operator form `D^{2D}[eta]` not stated; `int_obstr_b`, `int_obstr_b_sym` (`int:obstr`(b) partial: `Delta_best^R` taken as `a + T^B`, a certified threshold; identification with the real optimum via `spinDSD` not part of the theorem). Not formalised: `int:cheb2d`, `int:cont-spin` (INT-7; drafts `wip/int7-spincont/SpinCont*.lean.wip` on branch `wip-int7-spincont`).
+- **INTS** (`Spin/{SpinAxisTrace,SpinCheb2D,SpinCos2DOp,SpinCos2DRepair,SpinIntObstruction}.lean`): `spin_axis_trace` (`int:axis-trace`, slightly stronger), `cheb2d_explicit` (`int:cheb2d-explicit`) done; `cos2DOp_inv` ((int:AR2d-inv)) and `cos2d_repair` (`int:cos2d-repair`) partial: existence of a crossing-exact continuous exterior density with the (int:r2d-bound) estimate, `sigma(R^2) + mu(R^2)` for `||eta||_TV`, operator form `D^{2D}[eta]` not stated; `int_obstr_b`, `int_obstr_b_sym` (`int:obstr`(b) partial: `Delta_best^R` taken as `a + T^B`, a certified threshold; identification with the real optimum via `spinDSD` not part of the theorem). Not formalised: `int:cheb2d`. `int:cont-spin` is done (INT-7, `Spin/SpinContMain`, `Spin/SpinContSwap`).
 
 ### 7.10 Results recalled from Paper I (`recalled_paper1.tex`)
 
@@ -1123,14 +1090,16 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - P / SPINF: `spinnotes:S1` ((a), (b), (c), (d), (e) all proved to stated skeleton scope; `T`-invariance remark of (a) omitted)
 
 **`spinning_integer_exact_slope.tex`** (4)
-- PL / SPINZ: `spinnotes:K1`, `spinnotes:K2`, `spinnotes:K4`, `spinnotes:K4a`
+- P / SPINZ: `spinnotes:K1`, `spinnotes:K2`, `spinnotes:K4`, `spinnotes:K4a` (from `SpinZEnclosures`)
 
 **`spinning_integer_liouville.tex`** (13)
-- PL / SPINZ: `spinnotes:L0a`, `spinnotes:L0b`, `spinnotes:L1`, `spinnotes:L2`, `spinnotes:L3`, `spinnotes:L3a`, `spinnotes:L4`,
-  `spinnotes:L5`, `spinnotes:L6`, `spinnotes:L7`, `spinnotes:L8`, `spinnotes:L8a`, `spinnotes:L9`
+- D / SPINZ: `spinnotes:L0a`, `spinnotes:L0b`, `spinnotes:L3`
+- P / SPINZ: `spinnotes:L1`, `spinnotes:L2` (as used by Part L); `spinnotes:L3a`, `spinnotes:L4`, `spinnotes:L5`, `spinnotes:L6`, `spinnotes:L7`,
+  `spinnotes:L8`, `spinnotes:L8a` (from `SpinZAuxEnclosure`, `SpinZEnclosures`)
+- PL / SPINZ: `spinnotes:L9`
 
 **`spinning_integer_overview.tex`** (2)
-- PL / SPINZ: `isl:main`, `isl:finite`
+- P / SPINZ: `isl:main`, `isl:finite` (from `SpinZAuxEnclosure`, `SpinZEnclosures`)
 
 **`spinning_s4.tex`** (14)
 - D / SPIN4: `s4:S4`, `s4:4.4`, `s4:2.1`, `s4:2.2`, `s4:2.3`, `s4:2.4`, `s4:3.3`, `s4:3.4`, `s4:4.1`, `s4:4.2`, `s4:4.3`, `s4:5.1`,
