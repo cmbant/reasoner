@@ -90,7 +90,7 @@ lemma hasDerivAt_conj_conj {f : ℂ → ℂ} {z f' : ℂ} (hd : HasDerivAt f f' 
   rw [Asymptotics.isLittleO_iff] at h2 ⊢
   intro c hc
   filter_upwards [h2 hc] with k hk
-  simp only [Function.comp, id] at hk ⊢
+  simp only [Function.comp] at hk ⊢
   have e : starRingEnd ℂ (f (starRingEnd ℂ (starRingEnd ℂ z + k))) - starRingEnd ℂ (f (starRingEnd ℂ (starRingEnd ℂ z))) -
       k • starRingEnd ℂ f' = starRingEnd ℂ (f (z + starRingEnd ℂ k) - f z - starRingEnd ℂ k • f') := by
     simp [smul_eq_mul]

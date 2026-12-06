@@ -43,7 +43,7 @@ lemma nuTildeV_l6RoundBad (a : ℝ) : nuTildeV a l6RoundBad = 0 := by
   have hmeas : Measurable (l6RoundBad.indicator (1 : ℝ × ℝ → ENNReal)) :=
     measurable_one.indicator measurableSet_l6RoundBad
   rw [← lintegral_indicator_one measurableSet_l6RoundBad, lintegral_nuTildeV a hmeas]
-  refine ENNReal.tsum_eq_zero.2 fun J => ?_
+  refine tsum_eq_zero_iff.2 fun J => ?_
   refine (setLIntegral_congr_fun measurableSet_Ioi (fun E _ => ?_)).trans lintegral_zero
   have hdiff : (sliceMap J E).1 - (sliceMap J E).2 = (J : ℝ) := by
     simp only [sliceMap]; ring

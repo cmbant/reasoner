@@ -38,7 +38,7 @@ lemma arctan_slit_arg {z : ℂ} (hz : 0 < z.re) : (1 + z * I) / (1 - z * I) ∈ 
     rw [Complex.div_im]
     simp only [Complex.add_re, Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.I_re,
       Complex.I_im, mul_zero, mul_one, Complex.add_im, Complex.sub_im, Complex.one_im,
-      Complex.mul_im, zero_sub, zero_add, add_zero, sub_zero]
+      Complex.mul_im, zero_sub, zero_add, add_zero]
     ring
   rw [e]
   exact (div_pos (by linarith) hn).ne'
@@ -178,7 +178,7 @@ lemma tipG_eventually_diff {A Δ : ℝ} (hA : 0 < A) (hΔ : 0 ≤ Δ) :
   have hS0 : tipS A 0 = ((√A : ℝ) : ℂ) := by
     unfold tipS; rw [hq0, csqrt_ofReal hA.le]
   have hsc : ContinuousAt (tipS A) 0 :=
-    (hs_diff 0 (by simp) (by beta_reduce; rw [hq0]; exact hslit A hA)).continuousAt
+    (hs_diff 0 (by simp) (by rw [hq0]; exact hslit A hA)).continuousAt
   -- stage w
   have hw_diff : ∀ z : ℂ, DifferentiableAt ℂ (tipS A) z →
       DifferentiableAt ℂ (fun z : ℂ => 1 + tipS A z ^ 2) z := fun z hz =>
@@ -193,7 +193,7 @@ lemma tipG_eventually_diff {A Δ : ℝ} (hA : 0 < A) (hΔ : 0 ≤ Δ) :
   have ht_diff : ∀ z : ℂ, DifferentiableAt ℂ (tipS A) z → 1 + tipS A z ^ 2 ∈ Complex.slitPlane →
       DifferentiableAt ℂ (tipT A) z := fun z h1 h2 => csqrt_differentiableAt (hw_diff z h1) h2
   have htc : ContinuousAt (tipT A) 0 :=
-    (ht_diff 0 (hs_diff 0 (by simp) (by beta_reduce; rw [hq0]; exact hslit A hA)) (by beta_reduce; rw [hw0]; exact hslit _ (by linarith))).continuousAt
+    (ht_diff 0 (hs_diff 0 (by simp) (by rw [hq0]; exact hslit A hA)) (by rw [hw0]; exact hslit _ (by linarith))).continuousAt
   -- stage y
   have hY0 : tipY A 0 = ((√A + √(1 + A) : ℝ) : ℂ) := by
     unfold tipY; rw [hS0, hT0]; rw [Complex.ofReal_add]
@@ -207,11 +207,11 @@ lemma tipG_eventually_diff {A Δ : ℝ} (hA : 0 < A) (hΔ : 0 ≤ Δ) :
       DifferentiableAt ℂ (tipX A) z := fun z h1 h2 => (h1.clog h2).div_const _
   have hy0pos : 0 < √A + √(1 + A) := by
     have := Real.sqrt_pos.2 hA; have := Real.sqrt_pos.2 (by linarith : 0 < 1 + A); positivity
-  have hd0 : DifferentiableAt ℂ (tipS A) 0 := hs_diff 0 (by simp) (by beta_reduce; rw [hq0]; exact hslit A hA)
+  have hd0 : DifferentiableAt ℂ (tipS A) 0 := hs_diff 0 (by simp) (by rw [hq0]; exact hslit A hA)
   have hdT0 : DifferentiableAt ℂ (tipT A) 0 :=
-    ht_diff 0 hd0 (by beta_reduce; rw [hw0]; exact hslit _ (by linarith))
+    ht_diff 0 hd0 (by rw [hw0]; exact hslit _ (by linarith))
   have hxc : ContinuousAt (tipX A) 0 :=
-    (hx_diff 0 (hy_diff 0 hd0 hdT0) (by beta_reduce; rw [hY0]; exact hslit _ hy0pos)).continuousAt
+    (hx_diff 0 (hy_diff 0 hd0 hdT0) (by rw [hY0]; exact hslit _ hy0pos)).continuousAt
   have hX0 : tipX A 0 = ((Real.log (√A + √(1 + A)) / π : ℝ) : ℂ) := by
     unfold tipX; rw [hY0, ← Complex.ofReal_log hy0pos.le, ← Complex.ofReal_div]
   have hxpos : 0 < Real.log (√A + √(1 + A)) / π := by
@@ -327,7 +327,7 @@ noncomputable def tipF (A Δ : ℝ) (v : ℝ) : ℝ := 12 * spinL Δ (slitX A v)
 /-- The holomorphic exponent `L_Δ(b) = (π/3)(√(b²+Δ) + b)` (principal root) for `Re b > 0`. -/
 noncomputable def spinLC (Δ : ℝ) (b : ℂ) : ℂ := (π / 3 : ℂ) * (csqrt (b ^ 2 + (Δ : ℂ)) + b)
 
-lemma tipF_eq {A Δ : ℝ} {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v < 1) :
+lemma tipF_eq {A Δ : ℝ} {v : ℝ} (_hv0 : 0 ≤ v) (_hv1 : v < 1) :
     tipF A Δ v = 4 * π * (√(slitX A v ^ 2 + Δ) + slitX A v) := by
   unfold tipF spinL
   rw [abs_of_nonneg (slitX_nonneg_of_mem (A := A) (v := v))]
@@ -347,8 +347,8 @@ lemma integrableOn_folded {ζ : ℂ} (hζ : 0 < ζ.re) :
 /-- Complex form of `eq:L29a`'s first claim: for `Re ζ > 0`, `|ζ| < 1`,
 `𝒲(ζ) = f(iζ) + 12 · U_orig(ζ)` where `f(iζ) = G(-ζ²)` and `U_orig` is the folded Poisson
 potential `uOrigHolo`. -/
-theorem tipW_eq_G_add_uOrigHolo {bt Δ : ℝ} (hbt : 0 < bt) (hΔ : 0 ≤ Δ) {ζ : ℂ}
-    (hζ : 0 < ζ.re) (hn : ‖ζ‖ < 1) :
+theorem tipW_eq_G_add_uOrigHolo {bt Δ : ℝ} (_hbt : 0 < bt) (hΔ : 0 ≤ Δ) {ζ : ℂ}
+    (hζ : 0 < ζ.re) (_hn : ‖ζ‖ < 1) :
     tipW (tipG (aOfBt bt) Δ) (tipF (aOfBt bt) Δ) ζ =
       tipG (aOfBt bt) Δ (-ζ ^ 2) + 12 * uOrigHolo bt Δ ζ := by
   set A := aOfBt bt with hA

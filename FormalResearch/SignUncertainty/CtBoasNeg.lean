@@ -34,7 +34,7 @@ theorem hankelHL_nonneg_of_tail {c ε T : ℝ} (hc : 0 < c) {f : ℝ → ℝ} (h
   positivity
 
 /-- `∫_ℝ |h| = M[f]`. -/
-theorem integral_abs_hankelHL {c ε : ℝ} (hc : 0 < c) {f : ℝ → ℝ} (hf : IsHankelEigenfn c ε f) :
+theorem integral_abs_hankelHL {c ε : ℝ} (hc : 0 < c) {f : ℝ → ℝ} (_hf : IsHankelEigenfn c ε f) :
     ∫ L, |hankelHL c f L| = hankelMass c f := by
   have hpi : (0 : ℝ) < π ^ 2 := by positivity
   set φ : ℝ → ℝ := fun L => Real.exp L / π ^ 2 with hφ

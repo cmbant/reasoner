@@ -23,7 +23,7 @@ namespace FormalResearch.ModularBootstrap.Spin
 open Real MeasureTheory Filter Topology Set
 open scoped Real ENNReal
 
-private lemma box_cov_integral_eq {ε M W : ℝ} (hε : 0 < ε) (hM : 0 ≤ M) (hW : 0 ≤ W)
+private lemma box_cov_integral_eq {ε M W : ℝ} (hε : 0 < ε) (_hM : 0 ≤ M) (hW : 0 ≤ W)
     {F : ℝ × ℝ → ℝ} (hF_cont : Continuous F) (hF_nn : ∀ p : ℝ × ℝ, 0 ≤ F p) :
     let B : Set (ℝ × ℝ) := Icc (-M) M ×ˢ Icc (-W) W
     let e : ℝ × ℝ ≃ᵐ ℝ × ℝ :=
@@ -43,8 +43,8 @@ private lemma box_cov_integral_eq {ε M W : ℝ} (hε : 0 < ε) (hM : 0 ≤ M) (
   let e1 : ℝ × ℝ ≃ᵐ ℝ × ℝ :=
     { toFun := fun p => (xiStar + ε * p.1, p.2)
       invFun := fun q => ((q.1 - xiStar) / ε, q.2)
-      left_inv := fun ⟨u, d⟩ => by ext <;> dsimp <;> field_simp [hε.ne'] <;> ring
-      right_inv := fun ⟨x, d⟩ => by ext <;> dsimp <;> field_simp [hε.ne'] <;> ring
+      left_inv := fun ⟨u, d⟩ => by ext <;> dsimp; field_simp [hε.ne']; ring
+      right_inv := fun ⟨x, d⟩ => by ext <;> dsimp; field_simp [hε.ne']; ring
       measurable_toFun := (measurable_const.add (measurable_const.mul measurable_fst)).prodMk measurable_snd
       measurable_invFun := ((measurable_fst.sub measurable_const).div_const ε).prodMk measurable_snd }
   let e2 : ℝ × ℝ ≃ᵐ ℝ × ℝ :=
@@ -302,7 +302,7 @@ lemma spin_neg_mass_box_lower {C₀ R V C₃₃ c_exp : ℝ} (hC₀ : 0 < C₀) 
       ext q
       change e q ∈ E2 ↔ q ∈ E1
       rw [heq]
-      simp only [E2, E1, E_rem, E_disc, Set.mem_setOf_eq, spinLongDist, abs_neg]
+      simp only [E2, E1, E_rem, E_disc, Set.mem_ofPred_eq, spinLongDist, abs_neg]
       constructor
       · rintro ⟨⟨h1, h2⟩, hq1, hq2⟩; exact ⟨⟨by linarith only [h1], h2⟩, by linarith only [hq1], hq2⟩
       · rintro ⟨⟨h1, h2⟩, hq1, hq2⟩; exact ⟨⟨by linarith only [h1], h2⟩, by linarith only [hq1], hq2⟩
@@ -323,7 +323,7 @@ lemma spin_neg_mass_box_lower {C₀ R V C₃₃ c_exp : ℝ} (hC₀ : 0 < C₀) 
       ext q
       change e q ∈ E3 ↔ q ∈ E1
       rw [heq]
-      simp only [E3, E1, E_rem, E_disc, Set.mem_setOf_eq, spinLongDist, abs_neg]
+      simp only [E3, E1, E_rem, E_disc, Set.mem_ofPred_eq, spinLongDist, abs_neg]
       constructor
       · rintro ⟨⟨h1, h2⟩, hq1, hq2⟩; exact ⟨⟨by linarith only [h1], h2⟩, hq1, by linarith only [hq2]⟩
       · rintro ⟨⟨h1, h2⟩, hq1, hq2⟩; exact ⟨⟨by linarith only [h1], h2⟩, hq1, by linarith only [hq2]⟩
@@ -344,7 +344,7 @@ lemma spin_neg_mass_box_lower {C₀ R V C₃₃ c_exp : ℝ} (hC₀ : 0 < C₀) 
       ext q
       change e q ∈ E4 ↔ q ∈ E1
       rw [heq]
-      simp only [E4, E1, E_rem, E_disc, Set.mem_setOf_eq, spinLongDist, abs_neg]
+      simp only [E4, E1, E_rem, E_disc, Set.mem_ofPred_eq, spinLongDist, abs_neg]
       constructor
       · rintro ⟨⟨h1, h2⟩, hq1, hq2⟩; exact ⟨⟨by linarith only [h1], h2⟩, by linarith only [hq1], by linarith only [hq2]⟩
       · rintro ⟨⟨h1, h2⟩, hq1, hq2⟩; exact ⟨⟨by linarith only [h1], h2⟩, by linarith only [hq1], by linarith only [hq2]⟩
