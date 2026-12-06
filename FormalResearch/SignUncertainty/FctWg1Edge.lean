@@ -163,7 +163,7 @@ lemma cuspAmplitude_mul_bdd {η C_A M : ℝ} {A f : ℝ → ℂ} (hCA : 0 ≤ C_
     nlinarith [mul_nonneg (mul_nonneg hCA hM) hexp0]
 
 private lemma cexp_deriv3_bdd {f : ℝ → ℂ} {M0 M1 M2 M3 : ℝ}
-    (hM0 : 0 ≤ M0) (hM1 : 0 ≤ M1) (hM2 : 0 ≤ M2) (hM3 : 0 ≤ M3)
+    (hM0 : 0 ≤ M0) (hM1 : 0 ≤ M1) (hM2 : 0 ≤ M2) (_hM3 : 0 ≤ M3)
     (hcd : ContDiff ℝ 3 f)
     (hb0 : ∀ t, ‖Complex.exp (f t)‖ ≤ M0) (hb1 : ∀ t, ‖deriv f t‖ ≤ M1)
     (hb2 : ∀ t, ‖iteratedDeriv 2 f t‖ ≤ M2) (hb3 : ∀ t, ‖iteratedDeriv 3 f t‖ ≤ M3) :

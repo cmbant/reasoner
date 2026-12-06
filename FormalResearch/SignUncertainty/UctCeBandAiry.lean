@@ -97,7 +97,7 @@ private lemma hasDerivAt_cauchy_seg {a b : ℝ} {g γ : ℝ → ℂ} {w : ℂ}
 /-- Boundary uniqueness on a closed lower half-disc `{z | ‖z‖ ≤ r ∧ z.im ≤ 0}`:
 a function continuous on the closed lower half-disc, holomorphic on its open interior, and
 vanishing on the real diameter `[-r, r]` vanishes identically on the open lower half-disc. -/
-theorem half_disc_zero_of_real_segment_zero {r : ℝ} (hr : 0 < r) {F : ℂ → ℂ}
+theorem half_disc_zero_of_real_segment_zero {r : ℝ} (_hr : 0 < r) {F : ℂ → ℂ}
     (hcont : ContinuousOn F {z : ℂ | ‖z‖ ≤ r ∧ z.im ≤ 0})
     (hhol : DifferentiableOn ℂ F {z : ℂ | ‖z‖ < r ∧ z.im < 0})
     (hreal : ∀ x : ℝ, |x| ≤ r → F (x : ℂ) = 0) :
@@ -708,7 +708,7 @@ theorem uct_hhat_ref_shifted {c : ℝ} (hc : 0 < c) (x : ℝ) :
     have ha_le : a ≤ 1 + ς ^ 2 := by dsimp [a]; linarith
     have ha_pos : 0 < a := lt_of_lt_of_le hς2_pos ha_ge
     have hw_eq : (ς ^ 2 : ℂ) + Complex.I * u = (a : ℂ) + (u.re : ℂ) * Complex.I := by
-      apply Complex.ext <;> simp [a, ← Complex.ofReal_pow] <;> ring
+      apply Complex.ext <;> simp [a, ← Complex.ofReal_pow]; ring
     have hpow_le : ‖((ς ^ 2 : ℂ) + Complex.I * u) ^ (-(1 / 2 : ℂ))‖ ≤ (ς ^ 2) ^ (-(1 / 2 : ℝ)) := by
       rw [hw_eq]
       have hne : (a : ℂ) + (u.re : ℂ) * Complex.I ≠ 0 := fun h0 => by
@@ -928,7 +928,7 @@ set_option maxHeartbeats 400000 in
 to the lower half-disc plus Taylor expansion of `edgePhiC`, `Θ`, `A_ext`, and the reference's
 extra exponential yields `O_{U, S_w, C_A}(c^{-4/3})`. -/
 private lemma airy_window_core_diff {U S_w r₀ C_A : ℝ}
-    (hU : 1 ≤ U) (hSw : 0 < S_w) (hr₀ : 0 < r₀) (hCA : 0 ≤ C_A) :
+    (_hU : 1 ≤ U) (_hSw : 0 < S_w) (hr₀ : 0 < r₀) (hCA : 0 ≤ C_A) :
     ∃ (c₁ C_core : ℝ), 60 ≤ c₁ ∧ 0 < C_core ∧
       ∀ {c L : ℝ} {W A_ext : ℂ → ℂ} {A : ℝ → ℂ} {η_W : ℝ},
         c₁ ≤ c → 0 < η_W → StripW1 η_W W →
@@ -973,8 +973,7 @@ private lemma airy_window_core_diff {U S_w r₀ C_A : ℝ}
     (Real.exp M_dp * (2 * C_A + (10 + M_θ)) + Real.exp 64 * 2)
   set C_core : ℝ := max 1 ((π ^ 2 / 4 * |uctCAi|) / (2 * π) * C_pt * I5)
   refine ⟨c₁, C_core, hc₁_ge60, lt_of_lt_of_le one_pos (le_max_left _ _), ?_⟩
-  intro c L W A_ext A η_W hc hηW hW hL_lo hL_hi hfac hAext_cont hAext_hol hAext_real hAext_bd
-  intro ς V x
+  intro c L W A_ext A η_W hc hηW hW hL_lo hL_hi hfac hAext_cont hAext_hol hAext_real hAext_bd ς V x
   have hc60 : 60 ≤ c := hc₁_ge60.trans hc
   have hc0 : 0 < c := by linarith
   have hς_pos : 0 < ς := Real.rpow_pos_of_pos hc0 _
@@ -1114,7 +1113,7 @@ private lemma airy_window_core_diff {U S_w r₀ C_A : ℝ}
       have hsm := intervalIntegral.integral_comp_mul_left
         (f := fun t : ℝ => mellinK0 c ((ς : ℂ) + (t : ℂ) * Complex.I) ξ * W ((ς : ℂ) + (t : ℂ) * Complex.I))
         (a := -V) (b := V) hς_pos.ne'
-      simp only [mul_neg, smul_eq_mul] at hsm
+      simp only [mul_neg] at hsm
       rw [show (ς : ℂ) * ∫ v in (-V)..V, mellinK0 c ((ς : ℂ) + ((ς * v : ℝ) : ℂ) * Complex.I) ξ *
             W ((ς : ℂ) + ((ς * v : ℝ) : ℂ) * Complex.I) =
           (ς : ℂ) * ((ς⁻¹ : ℝ) • ∫ t in (-(ς * V))..(ς * V),
@@ -1165,7 +1164,7 @@ private lemma airy_window_core_diff {U S_w r₀ C_A : ℝ}
         _ < r := h2ςV_lt
     have hτ_im : τ.im < 0 := by simp [τ, hς_pos]
     have hIτ : Complex.I * τ = (ς : ℂ) + ((ς * v : ℝ) : ℂ) * Complex.I := by
-      apply Complex.ext <;> simp [τ] <;> ring
+      apply Complex.ext <;> simp [τ]
     have hKW := sub_eq_zero.mp (hF_zero τ hτ_lt hτ_im)
     rw [hIτ] at hKW
     -- Factor `(1/c + I * τ)^{-1/2} = ς^{-1/2} * R_v v`:
@@ -1515,7 +1514,7 @@ private lemma airy_window_core_diff {U S_w r₀ C_A : ℝ}
 /-! ### Section 4: Airy-window tails (`|v| > ς^{-2/5}`) -/
 
 /-- Reference tail on `|v| > ς^{-2/5}`: Gaussian decay gives `O_{S_w}(c^{-4/3})`. -/
-private lemma airy_window_ref_tail {U S_w : ℝ} (hU : 1 ≤ U) (hSw : 0 < S_w) :
+private lemma airy_window_ref_tail {U S_w : ℝ} (_hU : 1 ≤ U) (_hSw : 0 < S_w) :
     ∃ C_rt : ℝ, 0 < C_rt ∧ ∀ {c L : ℝ},
       60 ≤ c → -(π ^ 2 * U) ≤ c ^ (2 / 3 : ℝ) * L → c ^ (2 / 3 : ℝ) * L ≤ π ^ 2 * S_w →
       let ς : ℝ := c ^ (-(1 / 3 : ℝ))
@@ -1674,7 +1673,7 @@ set_option maxHeartbeats 400000 in
 `MellinPhaseBounds` (`integral_im_stripG_ge`, `re_mellinPhi_real_le`, `binetDiff_norm_le`) plus
 the polynomial bound `‖W(ς + i t)‖ ≤ C_W c^N (1 + |t|)^N` yields `O(c^{-4/3})`. -/
 private lemma airy_window_actual_tail {U S_w C_W : ℝ} {N : ℕ}
-    (hU : 1 ≤ U) (hSw : 0 < S_w) (hCW : 0 ≤ C_W) :
+    (_hU : 1 ≤ U) (_hSw : 0 < S_w) (hCW : 0 ≤ C_W) :
     ∃ (c₂ C_at : ℝ), 60 ≤ c₂ ∧ 0 < C_at ∧
       ∀ {c L : ℝ} {W : ℂ → ℂ} {η_W : ℝ},
         c₂ ≤ c → 0 < η_W → StripW1 η_W W →
@@ -1697,8 +1696,7 @@ private lemma airy_window_actual_tail {U S_w C_W : ℝ} {N : ℕ}
   set K_fac : ℝ := (k.factorial : ℝ) / κ ^ k
   set C_at : ℝ := max 1 ((1 / (2 * π)) * K_base * (2 + 2) * K_fac)
   refine ⟨c₂, C_at, hc₂_ge60, lt_of_lt_of_le one_pos (le_max_left _ _), ?_⟩
-  intro c L W η_W hc hηW hW hL_lo hL_hi hW_poly
-  intro ς V
+  intro c L W η_W hc hηW hW hL_lo hL_hi hW_poly ς V
   have hc60 : 60 ≤ c := hc₂_ge60.trans hc
   have hc0 : 0 < c := by linarith
   have hc1 : 1 ≤ c := by linarith
@@ -1864,7 +1862,7 @@ private lemma airy_window_actual_tail {U S_w C_W : ℝ} {N : ℕ}
       have hexp_le : Real.exp (-(2 * κ * c ^ (2 / 3 : ℝ) * ((1 / 2 : ℝ) * min (t ^ 2) 1 + max 0 (Real.log |t|)))) ≤
           Real.exp (-(κ * c ^ (4 / 15 : ℝ))) := Real.exp_le_exp.mpr (by linarith)
       dsimp only [M_at, K_base]
-      rw [if_pos ht1, mul_one]
+      rw [ite_eq_left ht1, mul_one]
       calc ‖mellinK0 c ((ς : ℂ) + (t : ℂ) * Complex.I) ξ‖ * ‖W ((ς : ℂ) + (t : ℂ) * Complex.I)‖
           ≤ (2 * Real.exp (1 + π ^ 2 * S_w) * Real.exp (-(κ * c ^ (4 / 15 : ℝ)))) * (C_W * c ^ N * (2 : ℝ) ^ N) := by
             exact mul_le_mul (hK.trans (mul_le_mul_of_nonneg_left hexp_le (by positivity)))
@@ -1894,7 +1892,7 @@ private lemma airy_window_actual_tail {U S_w C_W : ℝ} {N : ℕ}
         rw [hsplit, Real.exp_add]
         exact mul_le_mul (Real.exp_le_exp.mpr (by nlinarith)) hpow_log (Real.exp_pos _).le (Real.exp_pos _).le
       dsimp only [M_at, K_base]
-      rw [if_neg ht1]
+      rw [ite_eq_right ht1]
       calc ‖mellinK0 c ((ς : ℂ) + (t : ℂ) * Complex.I) ξ‖ * ‖W ((ς : ℂ) + (t : ℂ) * Complex.I)‖
           ≤ (2 * Real.exp (1 + π ^ 2 * S_w) * (Real.exp (-(κ * c ^ (4 / 15 : ℝ))) * |t| ^ (-((N : ℝ) + 2)))) *
               (C_W * c ^ N * ((2 : ℝ) ^ N * |t| ^ N)) :=
