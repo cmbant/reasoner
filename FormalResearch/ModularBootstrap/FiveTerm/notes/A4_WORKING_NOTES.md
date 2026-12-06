@@ -1,3 +1,5 @@
+> Status: done; proof route retained for reference. `UpperFinalA4.a4N` (datum form `a4NOf`) proves `c13_regionI`; declarations are in `THEOREM_MAP.md` (`FiveTerm/UpperA4*`) and the current state is in `../FIVEW_DESIGN.md` (U10). Sentences below about work that is open, remaining or next are those of the run in which they were written.
+
 > Historical working notes (run logs of the FIVE-U/FIVE-W lanes). Declarations named here as Virasoro statements may have been retired since; `../FIVEW_DESIGN.md` records what is current.
 
 # A4 notes: `c13_regionI` (CFT Paper II, Lemma C13 (3)) from E1, E4, E4b, E7, E8
@@ -38,7 +40,7 @@ Notation: `l = c^{-1}log c`, `v = κσ̂(x)`, `x ∈ [χ'_1 + C c^{-2}log c, x_s
        with `E_odd = 4π√(2π/3x) B_1 Ai Ai'`, `|B_1| ≤ C c^{-2/3}`, completing the square `|B_1 Ai Ai'| ≤ ε Ai² + B_1² Ai'²/(4ε)` (`Ai'(-v)² ≈ √v/π`: needs Airy
        envelope `|Ai'|² ≤ C√v`, available in `AiryEnvelope`).  0.8-1.2k
  A4.3  Cells `2 ≤ n ≤ n_0`, `v` bounded: negative part `≤ C'_neg c^{2/3}δ` (A4.2 with `τ_reg ≲ δ`, from E4 `ETauReg`/the proof of E4; **not** an
-       exported clause: E4 gives `|Ẽ|` in terms of `τ_reg` but not `τ_reg ≤ Cδ`; `ETauReg` in `UpperEstimatesA5` is OPEN) versus the positive
+       exported clause: E4 gives `|Ẽ|` in terms of `τ_reg` but not `τ_reg ≤ Cδ`; `ETauReg` in `UpperEstimatesA5` was open at the time and is now proved, `etauReg_of_E1`) versus the positive
        side floor `W ≥ (c_dip/n_0)·…·C_I² c^{2/3}δ` (needs the **pointwise cell floor of `W` at `ε_n² ≍ C_I² c^{-1/3}δ`**: NEW INPUT, §(c) E8cell-low).
        Choose `C_I² ≥ 2 n_0 C'_neg/c_dip`.  0.5k given the input
  A4.4  First cell: `h_0e^{cL} ≥ c_0 c (u_1 - û)` (NEW INPUT, E8cell-first: slope of `W` at the simple zero `u_1 = a_1 - d`, with `Fexact`, `exp(..)`,
@@ -49,7 +51,7 @@ Notation: `l = c^{-1}log c`, `v = κσ̂(x)`, `x ∈ [χ'_1 + C c^{-2}log c, x_s
        errors against the `C_I` buffer terms of `coshm1`.  This is the bulk: 1.5-2.5k.
  A4.6  Shell/quantifiers: §(b).  0.3k
 Total ≈ 3-4.5k lines **plus** the new input E8cell (the pointwise analogue of the E8 clause-(iii) proof, ≥ 3-5k, it needs the pair-sum
-`tip-shared (b1)` on a continuum `v`, not only at `ξ = 0`, and Airy-phase `p(v) - n` with `Ai(-v)² ≍ sin²`), and `ETauReg` (open, A5 also needs it).
+`tip-shared (b1)` on a continuum `v`, not only at `ξ = 0`, and Airy-phase `p(v) - n` with `Ai(-v)² ≍ sin²`), and `ETauReg` (now proved, `etauReg_of_E1`).
 
 ## (b) Quantifiers and constants
 
@@ -85,13 +87,7 @@ New Props in a new file (like `UpperEstimatesA5`), with `UniformEstBuf` shell, `
    `ξ = p_Ai(v) - n`, with `Abase` the explicit equispaced-comb amplitude (`Ai(-v)²`-comparable: `Abase(v) ≥ Ai(-v)²·(…)`); plus the matching upper form is NOT needed by A4.
  * `E8cellLow`: for `2 ≤ n ≤ n_0` and `v` within half a gap of `|a_n|`: `(Wtip …).re ≥ (c_dip/n_0)·(prefactor⁻¹)·coshm1-scale`, i.e. `≥ c_dip n_0^{-1} Ai'(a_n)^{-2}…`·`η_n²`.
  * `E8cellFirst`: `(Wtip …).re ≥ c_0 (v - (|a_1| + d))` for `v ∈ [|a_1|+d, |a_1|+d + r]`.
- * `E4`-side: `τ_reg(a(x)) ≤ C δ` (the `ETauReg` Prop of `UpperEstimatesA5`, currently open) and `Ai'(-v)² ≤ C√v` (envelope; available).
-Until these exist, a conditional `a4_regionI` would have to take them as hypotheses; I did **not** write that, because with the cell floors as hypotheses the remaining A4.2-A4.5 inequality is a specific
-`coshm1`-vs-`M` matching whose form should be reviewed against the final E8cell statement first (writing it now risks a mismatched hypothesis).
-
-## Next step
-Lead decides the form of `E8cellMid/Low/First` (suggest: one package `E8cell`, proved by re-running the clause-(iii) proof (`UpperE8Cl5*`) with `v` continuous: the `ξ`-dependence enters only through `sin²(πξ)`
-and the finite factor `Π_{k≠n}` evaluated at `v` instead of `a_n`, controlled by the same pair-sum `UpperPairDrift/Gamma` estimates).  Then A4.1-A4.5 (≈ 3-4k lines).
+ * `E4`-side: `τ_reg(a(x)) ≤ C δ` (the `ETauReg` Prop of `UpperEstimatesA5`, now proved, `etauReg_of_E1`) and `Ai'(-v)² ≤ C√v` (envelope; available).
 
 # FIVE-U A4 run 2 (E8cell contract + A4 pieces): `UpperEstimatesA4.lean`, `UpperA4Window.lean`, `UpperA4Shell.lean`
 Branch `lean-fiveu-a4`, commits 956d1da3 (E8cell), 3d74d97f (explicit amplitude), 9b4c3fc5 (A4.1 window), 71c2c85f (A4.6 shell).
@@ -156,7 +152,7 @@ Proved (guards [propext, Classical.choice, Quot.sound]; all modules build):
   The statement is monotone in `C` for `v ≥ |a_1|+d`, so `UniformEstBuf.and` (UpperE8Shell) applies for the final `E8cell`.
 * `UpperA4Cell.lean` (δ): `cell_exists`, `kappa_sigmaHat_xsplit` (`κσ̂(x_split)=|a_N|`, from `UpperE1.mid_point`), `window_cell` (every `v ∈ [(|a_1|+|a_2|)/2, κσ̂(x_split)]` is in `AiryCell n`, `2 ≤ n ≤ N`).
 * `UpperA4Pref.lean` (β): `PrefA4` (E7 prefactor), `ewin_small` (`|E_sm+Ξ| ≤ C(c⁻¹+λ(1+|σ̂|)^{-1/2}) ⇒ ≤ log 2`), `e7_window_lower` (E7 identity ⇒ `½ PrefA4 Re W ≤ u e^{cL}` when `Re W ≥ 0`), `A4PrefLower` (statement only; open).
-NOT done at end of run 3: `E8cellLow`, `Pref/c ≥ c_*` (`A4PrefLower`), (γ); the first and third are done in run 4 (below).
+Not done by the end of run 3 (all done later): `E8cellLow`, `Pref/c ≥ c_*` (`A4PrefLower`), (γ); the first and third are done in run 4 (below).
 ## Why `E8cellLow` is not elementary (for the lead)
 Statement: `C⁻¹/n0 · C_I² c^{-1/3} δ ≤ Re W(-v)`, `v` in cell `n`, `2 ≤ n ≤ n0`, `C` absolute (before `P`, i.e. independent of `n0`).  The proof needs
  (L1) a *uniform in n* Airy cell bound `Ai(-v)² ≥ c n^{-1/3} (v-|a_n|)²` (true size `n^{1/3}`; only `n^{-1/3}` is needed since `ε_n² ≍ η_n² n^{-2/3}`).
@@ -185,15 +181,6 @@ Proved, all guarded `[propext, Classical.choice, Quot.sound]`, all modules build
 * `UpperA4Slope.sigma_slope`: `κσ̂(x) - (|a_1|+d) ≥ κ(x-χ'_1)/(4λ)` for `χ'_1 ≤ x ≤ ξ_*+1` (from `τ̂' ≥ 1/4`).
 * `UpperA4Cell1`: `cell1_arith` (pure arithmetic), `cell1_pt`: `ĥ_0(x) ≤ u(x)` from (E7 identity instance, `|E_sm+Ξ| ≤ log 2`, `Pref ≥ cS c`, `Re W ≥ Cw⁻¹(v-|a_1|-d)` [E8cellFirst],
   slope bound, `H ≥ -K(1+V)(c^{1/3}τ+c^{-1/3})`, `τ ≤ Cτ c^{1/3} δ` [ETauReg], `x ≥ χ'_1 + c1x · c^{-2}log c`, `c ≥ 3`).  `c1x = K(1+V)(CτKδ+1)/(cS κ kTip^{2/3}/(8Cw))`.
-## What is left (precise)
-1. Shell instantiation of cell 1 (not done): from `E1, E4, E4b, E7, E8cellFirst, ETauReg, A4PrefLower` build `∀ x ∈ [χ'_1 + C1x c^{-2}log c, x_split ∩ cell 1]` statement: needs
-   (a) `UniformEst.and` of E4 (monotone in C: easy but long body), ETauReg (`etauReg_of_E1`), E7, E8cellFirst (UniformEstBuf) -- via `UniformEst.toBuf`/`UniformEstBuf.and`;
-   (b) instantiate E4 at `x` (x ≥ ξ_*, `x ≤ xsplit ≤ ξ_*+1`, `1 ≤ v`, `v ≤ (|a_1|+|a_2|)/2`), E4b at `τ = tauReg` with `0<τ<1` (`τ = c^{1/3}σ_δ ≥ c^{1/3}δ/Cσ > 0`, `< 1` since `c^{1/3}δ → 0`), E7 identity at `x`, `ewin_small`;
-   (c) `Cpre` bound via `cpre_upper` (derivative bound on `[ξ_*, x]` is inside E4's range `[ξ_*-rs, xsplit]`), `CsubUp` via `window_const`, `a4PrefLower` on `[ξ_*, ξ_*+1]`.
-2. (resolved in the same run) `a4PrefLower` holds on `[lo, hi]` with `lo ≥ ξ_*` (so also on the shrinking cell-1 window): at `x = ξ_*` `Fexact = ‖F_δ(0)‖ = 1`, and `∂_y 𝒦(x, ξ_*)` is bounded by `langerK_deriv_bounds`.
-3. Low cells (`E8cellLow`, contract unchanged): needs (L1) uniform Airy lower bound, (L2) `ε_n ≥ c η_n n^{-1/3}`, (L3) generic-branch product (`wtip_pt_factor`); then the comparison is `cell1_arith` with `U ≥ c c^{-1/3}δ C_I² ...` vs the same `neg_bdd_pt` (with `V = (|a_{n0}|+|a_{n0+1}|)/2`, `K` independent of `V`).
-4. Mid cells: `wtip_pt_factor`, `euler_shift` (`Σ_m log(1+W/(m+ς)²) = log((sin²πς+sinh²π√W)/sin²πς)` via `Complex.tendsto_euler_sin_prod`; not started), prefactor bridge (α), `E8cellMid` proof; the Mid negative side needs a lower bound `Cpre ≥ c_0` to complete the square against `E_odd` (not in E4; follows from the band-ratio clause + `combAmp Rdel` lower bounds, or from `B0ev_saddle_norm_lower` + closeness clause: `Cpre ≥ (1 - C(δ+1/c)) cpreScale b_0`).
-
 # Run 5 (cell-1 shell, euler_shift, wtip_pt_factor): branch `lean-fiveu-a4`
 Proved, all guarded `[propext, Classical.choice, Quot.sound]`, no sorry, modules built and imported after `UpperA4Cell1`:
 * `UpperA4Cell1Shell.cell1_core (h4 : E4) (h7 : E7) : Cell1Core`.  `Cell1Core := ∃ R, 0<ν0max ∧ ∀ P0 ok0, ∃ C1x ≥ 0, ∀ P over P0, R.ok P → ∀ D>0, ∃ cmin, ∀ c≥cmin, ∀ d, |d|≤…,
@@ -204,12 +191,6 @@ Proved, all guarded `[propext, Classical.choice, Quot.sound]`, no sorry, modules
 * `UpperA4Euler`: `euler_shift_tendsto` (pairProd ς W M → (sin²πς+sinh²π√W)/sin²πς, ς∉ℤ, W≥0), `pairProd_eq_icc` (symmetric window m∈[-M,M]), `pairProd_le_limit` (partial ≤ limit).
 * `UpperA4Wpt`: `defectPt`, `tail_split_pt` (generic-branch tail split), `wtip_pt_factor` (Re W(-v) = Ai(-v)² (v-|a1|-d)/(v-|a1|)² · (∏_{2≤k≤L}(1+ε_k²/(-v-a_k)²))(1+R), |R|≤e^S-1, any S bounding defectPt),
   `cell_half`, `defectPt_le_node` (≤ 4× node defect), `pt_defect_le` (n ≤ N, u_k=a_k k≤N, |a_k-u_k|≤Dk^{-2/3} k>N: summable, sum ≤ 4(5DN^{-1/3}(5+log 2N)+40D²)).
-## What is left (precise, after run 5)
-1. Low cells: (L1) uniform Airy lower bound `Ai(-v)² ≥ c n^{-1/3}(v-|a_n|)²` or per-n compactness with `C'` (statement change); (L2) `ε_n ≥ c η_n n^{-1/3}`; then `wtip_pt_factor` with
-   `pt_defect_le` (L=2N, S small) and comb ≥ 1·(1+ε_n²/(v-|a_n|)²) gives the floor.  Then compare as `cell1_arith` vs `neg_bdd_pt` with `V = (|a_{n0}|+|a_{n0+1}|)/2`.
-2. Mid cells: Euler at ς = ξ of the cell needs the comb's `ε_k²` in the form `W` const + sums of `(m+ς)` (the `pair_drift` at a point, `UpperPairDrift/Gamma`), then `euler_shift_tendsto`/`pairProd_le_limit`.
-3. Assembly of `A4Core`: cells split, merge ranges, Cb/CIlow/n0s data.
-
 # Run 6 (L1, L2, E8cellLow): branch `lean-fiveu-a4`
 * L1 DONE: `UpperA4AiryHalf.half_lower` (abstract concave half-cell bound), `UpperA4AiryCell.airy_cell_lower : ∃ c>0, ∀ n≥2, ∀ v∈AiryCell n, c n^{1/3}(v-|a_n|)² ≤ Ai(-v)²` (absolute c).  No asymptotics: concave bump between consecutive zeros, slope `Ai'(a_n)² ≥ n^{1/3}/(36π²)` (from `airyZero_inv_deriv_sq_le`), gap `≤ 6 n^{-1/3}`.
   NOTE: the lead's `n^{-1/3}` form is too weak for Low: Low needs W ≥ c η²/n0 and pref ~ n^{-2/3}, ε² ~ η² n^{-2/3}, so Ai²/δ² ≳ n^{1/3} is exactly needed (true size).  Proved in that form.
@@ -218,13 +199,13 @@ Proved, all guarded `[propext, Classical.choice, Quot.sound]`, no sorry, modules
   `LowCore := ∃ R, 0<ν0max ∧ ∀ P0 ok0, ∀ n0s ≥ 2, ∃ CIlow, ∀ P over P0, R.ok P → P.n0 = n0s → CIlow ≤ P.CI → ∀ D>0, ∃ cmin, ∀ c ≥ cmin, ∀ d, |d|≤…, ∀ x, chi1 ≤ x → x ≤ xsplit → (|a1|+|a2|)/2 ≤ κσ̂ x → κσ̂ x ≤ (|a_{n0s}|+|a_{n0s+1}|)/2 → ĥ ≤ u`.
   Quantifier order vs A4Core: C (E8cellLow), K, Cτ, cS, C_E4 depend on P0 only; CIlow on n0s; commits 78efea93 + this.  CIlow is a function of n0s chosen AFTER the Mid n0^* (so C_I^{low} := max(ciLow(n0^*), Mid's C_I)); no circularity because K, C, cS, Cτ do not depend on C_I.
 
-## Status after run 10 / next steps (rewritten in place)
+## Run 10 (rewritten in place)
 Runs 1-9: see above (cell 1, Low, `E8cell` proved).  Run 10 (commit 26fcf232): `UpperA4MidBridge` (built, imported after `UpperA4Cell8`), guards ok:
 * `prefA4_eq`: `PrefA4 x = 2π (κ τ(x)/λ)^{3/2} · combAmp δ x · exp(-D(x))`, `D = (|a_1|λ/κ) ∂_y𝒦(x,ξ_*)` (exact; `Fexact = ‖F_δ(iy)‖` for x>ξ_*, `ks_factor`, `TXi_eq_tanh`).
 * `prefA4_mul_upsilon`: `PrefA4 x · Υ_k(x) = 2π(κσ)^{3/2} combAmp (1-|a_1|/|a_k|)` (tip exponent cancels exactly, via `upsilon_cancel`).
 * `bridge_mid`: `PrefA4 · AbaseWtip d v · Υ_n = 2 combAmp · ρ`, `v = κσ̂`, `ρ = (σ/σ̂)^{3/2} v(1-|a_1|/|a_n|)(v-|a_1|-d)/(v-|a_1|)²` (exact; NB `½ PrefA4·Abase·coshm1 = combAmp·ρ·[bracket]`, factor 2 matches E4's band clause).
 * `bridge_mid_lower`: `2 combAmp (1 - 3η/2 - e1 - e2) ≤ PrefA4·Abase·Υ_n`, `η = |σ̂-σ|/σ̂ (= |Ψ_δ|/(cτ̂), sigmaHat_sub)`, `e1 = |a_1||v-|a_n||/(|a_n|(v-|a_1|))`, `e2 = |d|/(v-|a_1|)`; `rho_lower`, `ratio_pow_lower`.
-NOT in the bridge (still to do for the Mid comparison): (i) `combAmp(x)Rdel(x)` at the point `x` vs `Rdel(χ̃_n)` (heights are at `χ̃_n`, band clause is at `x`): use the band clause at `x_n = χ̃_n` (there `κσ̂(x_n) = |a_n|` exactly, θ=1 for n ≤ N) + `|Cpre'| ≤ C` (E4) + combAmp(x)/combAmp(x_n) = 1+O(cell) (needs a derivative bound for ‖F_δ(iy)‖T^{-3/2}; not in any E-clause, not found);
+Not in the bridge (treated in the later runs, items (i)-(iii) of the bridge points below): (i) `combAmp(x)Rdel(x)` at the point `x` vs `Rdel(χ̃_n)` (heights are at `χ̃_n`, band clause is at `x`): use the band clause at `x_n = χ̃_n` (there `κσ̂(x_n) = |a_n|` exactly, θ=1 for n ≤ N) + `|Cpre'| ≤ C` (E4) + combAmp(x)/combAmp(x_n) = 1+O(cell) (needs a derivative bound for ‖F_δ(iy)‖T^{-3/2}; not in any E-clause, not found);
 (ii) `Υ_n` is at `χ̃_n`, `PrefA4` at `x`: `D(x)-D(χ̃_n)` (derivative of `1/τ + sinh` terms); (iii) `τ_reg(a(x))` vs `τ_reg(a(χ̃_n))` in `1-e^{-2^{2/3}τ|a_n|}` vs `M`'s `1-e^{-2^{2/3}τ v}`.
 ## BLOCKER for the Mid comparison (reported to lead): `C'` of `E8cellMid` is circular in `C_I`
 The Mid deficit is `cellRelErr·X`, containing `C' c^{-1}log c/(|n-N|+1)·X`, `X ≈ combAmp·Υ... R(1-e)` (n=N: no decay).  The gain is the buffer term of `coshm1`, `C_I R(1-e) c^{-1}log c` (times the same prefactor), so one needs `C_I ≥ C + C'(P)`.
@@ -282,7 +263,7 @@ NOT DONE
   `contDiffAt_langerD` (fixed x, in y), `contDiffOn_langerD m hx`, `langerD x y = dslope τ x y`.  Missing: joint regularity.  Plan: `D(x,y) = ∫₀¹ τ'(y + s(x-y)) ds`, `∂_yD(x,ξ) = ∫₀¹ (1-s) τ''(ξ + s(x-ξ)) ds`
   (use `intervalIntegral` + FTC for the dslope, or the Hadamard lemma for `τ` smooth on `(0,∞)`), then `|∂_yD(x) - ∂_yD(x')| ≤ sup|τ'''| |x-x'|/6`, `D ≥ D_min > 0`, `L', H'` Lipschitz (smooth).  ~250-350 lines.
   (Alternative that avoids it: compare E4's band clause and the heights at the node `x_n = χ̃_n` instead of `x`, but then `Ai(-v)²`, `Wtip` at `v` vs the node values needs the same Lipschitz.)
-* Task 4 (Mid comparison) and Task 5 (`A4Core` assembly): not started.  Ingredients now in the tree: far cells `e8cellMid` (C_I buffer, `C'` term absorbed by `c ≥ c0(P)` since `|n-N|+1 ≥ N/4`);
+* Task 4 (Mid comparison) and Task 5 (`A4Core` assembly): done in runs 14-17 (the names `mid_core`, `a4_regionI'` were later replaced by `a4NOf`).  Ingredients now in the tree: far cells `e8cellMid` (C_I buffer, `C'` term absorbed by `c ≥ c0(P)` since `|n-N|+1 ≥ N/4`);
   near cells `e8cellMidNear` + `mid0_le_II` + `bridge_mid_lower` (+ `Rdel_ge_mul_exp/le_mul_exp`, `tauReg_lip` for (i), (iii)); E4b line 3 `Ai²` term; `cpre_lower`; `neg_bdd_pt`.
   Quantifier plan for the assembly: `C_buf ≥ max(Cb_A1, 6/R_min(P0), ...)` (near), `C_I ≥ max(ciLow(n0*), far-Mid's)`, `n0*` before them.
 
@@ -362,17 +343,6 @@ THE PLAN FOR `mid_core` (checked at the level of orders, no hole found; everythi
 * H1: `s0+m0+e0(1+kq) ≤ CI εb/8`; H2: `amp·rn·a1² ≤ Gt CI εb/2` with `a1 ≤ Ka n^{-2/3}`, `amp rn ≤ K Φ_x`, `Gt = (κ_A/4)Cpre c^{1/3} g n^{2/3} v^{-1/2}`, `Φ_x = Cpre c^{1/3}2^{-1/3}√π v^{-1/2}` (Cpre cancels; needs only `n^{-2} ≤ εb`); H3 pieces: `E_a1 = Cpre c^{1/3}C4 τ v^{-5/2} ≲ amp Z1` (Cpre ≤ Cp from `cpre_upper`, amp ≥ K c/n from band clause + `R ≤ Kλn^{2/3}` [Rdel_facts: R ≤ 7 y² and y² ≲ x-ξ*]), `E_a2` (τ²v^{-3/2}) `≲ amp rn εb` (needs `amp rn ≥ K c^{1/3}n^{-1/3}` from `cpre_lower`), `E_b ≲ amp Z2`, `E_c ≲ amp Z3` (n ≤ c), `E_d1 ≲ amp Z3`, `E_d2 ≲ amp Z4`, `E_d3 = c^{-4/3}log c (1+v)^{1/2}e^{-A} ≲ amp Z2` via `exp_pow_le` with `A³L e^{-κA²L}`, A=(n/c)^{1/3}, `A_exp ≥ κ'(n/c)^{2/3}log c` (τ ≥ (Kδ/Cτ)c^{-2/3}log c).
 * NEAR cells (3N/4<n≤N): `CI := P.Cbuf`, `Z := 0`, `εb := c^{-1}log c/4`; `Bk := rn(1+Cbuf εb) - qn` satisfies `Ups·Bk ≤ coshm1II(χ̃_n)` by `mid0_le_II` once `Rdel(χ̃_n) ≥ R_min` (`Rdel_lower`, χ̃_n-ξ* ≥ kλn^{2/3} ≥ const since n ≥ 3N/4 ≥ ν0c/2·3/4) and `Cbuf ≥ 12/R_min`, `Ups ≤ 2`; all errors are `≤ K c^{-1}log c` (n~c), so `Cb := max(8K.., 12/R_min, 1)`. `mid_wire`'s `hBk` is an equality definition: define `Bk := rn(1+CI εb) - qn + CI Z` and prove `hW` for it (far: `coshm1 = Ups·Bk` by `ring` after unfolding; near: inequality, valid because `hW` is monotone in Bk when `1-err ≥ 0`).
 * Cell selection: `window_cell` gives n ∈ [2,N] with `AiryCell n v`; if n ≤ n0 then `v = (|a_n0|+|a_{n0+1}|)/2` and `n0+1` is also a cell (need small lemma); then split `4n ≤ 3N` (far, E8cellMid) vs near (E8cellMidNear). `cell_near` (UpperA4MidGeom): δ ≤ (5/8)κσ1(n) ≲ n^{-1/3} ≤ 1 for n ≥ 4K0g and large.
-* STILL TO WRITE (in order): (1) P0-level `UpperA4MidData`: Lipschitz of Cpre (E4 deriv bound; Convex.norm_image_sub_le_of_norm_deriv_le on Icc) and CsubUp (ecsubReg), `θ` from `derivK_lip`, τ facts from ETauReg (δ/Cτ ≤ σδ ≤ Cτδ, |τ'| ≤ Cτ c^{-2/3}log c), `R ≤ Kλn^{2/3}` (R ≤ 7y², y² ≤ K(x-ξ*)); (2) the budget lemmas H1-H3 far/near (use `absorb_*`, `exp_pow_le`); (3) the shell `mid_core` (stage 0: E4/E7/ETauReg/e8cellMid/e8cellMidNear/e4b/window_const/cpre_*/ecsubReg/derivK_lip + `Rcap` with ν0max ≤ kTip(r/4)^{3/2}; stage 1: P0 consts; stage 2: n0s ≥ max(nmin, thresholds of x_lin T, cell δ ≤ 1, airy_sq_lower_node n1, 2K...), Cb, CImid; stage 3: C7, C', cmin; stage 4: pointwise), (4) `a4_regionI'`.
-
-### Run 16 status / exact next steps
-Remaining for `mid_core` (all pieces below have their arithmetic cores proved; what is left is instantiation):
-1. E-part scalar lemmas (not written): `e7_n` (E7: `|Esm+Xi| ≤ C7(c^{-1}+λ(1+|σ̂|)^{-1/2}) ≤ C7(c^{-1} + κ^{1/2}λ n^{-1/3})` via `inv_sqrt_le`, v ≥ n^{2/3}); `rho` (bridge_mid_lower hyps: η := CΨ/(cλσ̂) from `eta_abs`, e1p = |a1|δ/(|a_n|(v-|a1|)) ≤ Kδ n^{-4/3}, e2p = |d|/(v-|a1|) ≤ D c^{-1}log c);
-   `err` (cellRelErr C C' = C(A0 + δ n^{-2/3}) + C' c^{-1}log c/(|n-N|+1); far: |n-N|+1 ≥ N/4 ≥ ν0c/8; `λn^{2/3}/(n-n0) ≤ 2λ n^{-1/3} + 1_{n<2n0}λ(2n0)^{2/3}`).
-2. `mid_pt` (pointwise, far): `e7_window_lower_sharp` (hU) + E8cellMid (hW, `Ups*Bk = coshm1` by `coshm1_far_eq`) + `bridge_mid_lower` (hPA) + `neg_side` + `x_lin`/`theta_bound`/`phi_ratio`/`R_ratio`/`A_diff`/`mid_q`/`kq0_bound`/`amp_ratio_close`/`P1_bound`/`qdiff_le` for hE, hP1, hq, hqn; `airy_sq_lower_node` (hAi, Gt := gA·g n^{2/3}/√v); `budget_H1/H2`, `erem_far`+`amp_lower` (H3, drop the rn term).
-   Needs band clause at x and at the node (`node_mem` gives chi1 ≤ χ̃_n, χ̃_n ≤ xsplit), amp>0 from the band clause (Φ>0, amp≥0), `cpre_lower` (xsplit ≤ ξ*+X from ν0max), `Cpre ≤ Cp` (`cpre_upper`), τ bounds (ETauReg), `lip_of_deriv` for Cpre, `csub_lip`.
-3. `mid_pt_near`: same with CI := Cbuf, Z := 0, εb := c^{-1}log c/4, `near_Bk` + `mid0_le_II` (hW), `erem_near`, `ups_le_two`, rn ≥ R_min/2 (A_n ≥ log 2 on near cells since τ ≥ kτ c^{-2/3}L and |a_n| ≥ 2.3 n^{2/3}, n ≥ 3ν0c/8), amp·rn ≥ const.
-4. Cell selection: `cell_exists`/`window_cell` + `cell_gt` (n ≤ n0 ⇒ n0+1 is a cell) + `cell_near` (δ ≤ 1 for n ≥ n_δ).
-5. Shell `mid_core` and `a4_regionI'`.  Quantifier plan in the Run-16 section above (n0s ≥ max(nmin, thresholds: x_lin T, airy_sq_lower_node n1, cell δ ≤ 1, `n0 ≥ ...` for uR ≤ 1/3), Cb ≥ max(1, 12/R_min, 64K0...), CImid ≥ 16K0, 4(...)/Kamp, 2KφKa²/G0, 8K...).
 
 ## Run 17 (commits on `lean-fiveu-a4`; all modules below compile, guards on headline lemmas, no sorry)
 New leaf modules (imported in `ModularBootstrap.lean` after `UpperA4MidBk`):
