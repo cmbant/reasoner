@@ -76,7 +76,7 @@ theorem L8Limit.ofRowsSign {J : ℕ → ℕ} {H F : ℕ → ℕ → ℂ → ℂ}
 lemma kappaStar_mul_eq (c : ℝ) : kappaStar * ((c - 1) / 12) = xiBar * (c - 1) := by
   unfold kappaStar xiBar; ring
 
-lemma airyScale_eq (c : ℝ) (hc : 1 ≤ c) : airyScale ((c - 1) / 12) = cStar * (c - 1) ^ (1 / 3 : ℝ) := by
+lemma airyScale_eq (c : ℝ) (_hc : 1 ≤ c) : airyScale ((c - 1) / 12) = cStar * (c - 1) ^ (1 / 3 : ℝ) := by
   unfold airyScale
   congr 2
   ring

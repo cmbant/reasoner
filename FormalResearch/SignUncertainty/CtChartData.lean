@@ -169,7 +169,7 @@ lemma Hf_taylor : ∀ᶠ q in 𝓝 ((0 : ℂ), (0 : ℂ)),
     intro t ht
     have hc := (convex_ball (0 : ℂ) r) hβ hz (by linarith [ht.2] : (0 : ℝ) ≤ 1 - t) ht.1 (by ring)
     convert hc using 1
-    simp only [smul_eq_mul, Complex.real_smul, Complex.ofReal_sub, Complex.ofReal_one]
+    simp only [Complex.real_smul, Complex.ofReal_sub, Complex.ofReal_one]
     ring
   have hHf : Hf q = -∫ t in (0 : ℝ)..1, (1 - (t : ℂ)) * pC2 (q.2 + (t : ℂ) * (q.1 - q.2)) := rfl
   have hT := taylor2_seg (p := pC) (p1 := deriv pC) (p2 := pC2) (z := q.1) (β := q.2)

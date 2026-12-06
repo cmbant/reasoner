@@ -129,12 +129,12 @@ theorem uniform_L (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
       have h3 : (1 / 4 : ℝ) * sg τ ≤ m τ - L := by linarith
       exact h3.trans (le_abs_self _))
     exact ⟨I, hI, hb.trans (by linarith only [hKb1, n1, n2])⟩
-  · push_neg at hL
+  · push Not at hL
     obtain ⟨τ0, hτ0, rfl⟩ := hroot hL
     by_cases hμ : c * min 1 (τ0 ^ 3) < 1
     · have hτ1 : τ0 < 1 := by
         by_contra h
-        push_neg at h
+        push Not at h
         rw [min_eq_left (one_le_pow₀ h)] at hμ
         linarith
       rw [min_eq_right (pow_le_one₀ hτ0.le hτ1.le)] at hμ
@@ -144,11 +144,11 @@ theorem uniform_L (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
         exact lt_of_mul_lt_mul_left this hc0.le
       obtain ⟨I, hI, hb⟩ := Ht hM hA hc hlam hcl hϕ (fun τ hτ => hp_two hM hτ0 (by linarith))
       exact ⟨I, hI, hb.trans (by linarith only [hKb1, n1, n2])⟩
-    · push_neg at hμ
+    · push Not at hμ
       by_cases hMM : M0 ≤ c * min 1 (τ0 ^ 3)
       · obtain ⟨I, hI, hb⟩ := H1 hM hA hτ0 hc0 hϕ hMM
         exact ⟨I, hI, hb.trans (by linarith only [hCt, n1, n2])⟩
-      · push_neg at hMM
+      · push Not at hMM
         by_cases h1 : τ0 ≤ 1
         · have hmin : min 1 (τ0 ^ 3) = τ0 ^ 3 := min_eq_right (pow_le_one₀ hτ0.le h1)
           rw [hmin] at hμ hMM
@@ -157,7 +157,7 @@ theorem uniform_L (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
           have hsq : Real.sqrt (c * τ0 ^ 3) ≤ Real.sqrt M0 := Real.sqrt_le_sqrt hMM.le
           have := mul_le_mul_of_nonneg_left hsq hCs
           nlinarith only [this, hCt, hKb1, n2]
-        · push_neg at h1
+        · push Not at h1
           have hmin : min 1 (τ0 ^ 3) = 1 := min_eq_left (one_le_pow₀ h1.le)
           rw [hmin, mul_one] at hMM
           obtain ⟨I, hI, hb⟩ := Hl hM hA hc h1.le hϕ

@@ -168,7 +168,7 @@ lemma continuous_gcut2 (δ : ℝ) : Continuous (gcut2 δ) := by
   unfold gcut2 gcut
   fun_prop
 
-lemma exp_neg_aux1 {x : ℝ} (hx : 0 ≤ x) : (1 + x) * Real.exp (-x) ≤ 1 := by
+lemma exp_neg_aux1 {x : ℝ} (_hx : 0 ≤ x) : (1 + x) * Real.exp (-x) ≤ 1 := by
   have h := Real.add_one_le_exp x
   have hp := Real.exp_pos x
   rw [Real.exp_neg, ← div_eq_mul_inv, div_le_one hp]

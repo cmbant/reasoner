@@ -340,7 +340,7 @@ theorem ct_boas_moments_top : ∃ K c₀ : ℝ, 0 ≤ K ∧ ∀ (c ε T : ℝ) (
 lemma integrableOn_vprime_mul_abs {c LJ : ℝ} {h : ℝ → ℝ} (hh : Integrable h) (hLJ : Real.exp LJ - 1 ≤ 5e-4) :
     IntegrableOn (fun L => ctVprime c L * |h L|) (Icc 0 LJ) :=
   (hh.abs.integrableOn.mul_continuousOn (ctVprime_continuousOn hLJ) isCompact_Icc).congr_fun
-    (fun L _ => mul_comm _ _) measurableSet_Icc
+    (fun _L _ => mul_comm _ _) measurableSet_Icc
 
 /-- **Chebyshev for the tail** (`B₂(R') ≤ R'⁻¹ ∫ v'|dm| + B₂(R_J)`): if `v' ≥ R' > 0` on `(Λ, L_J]`, `0 ≤ Λ ≤ L_J`, then
 `∫_{L > Λ}|h| ≤ M/R' + B` from `∫_{(0, L_J]} v'|h| ≤ M` and `∫_{L > L_J}|h| ≤ B`. -/

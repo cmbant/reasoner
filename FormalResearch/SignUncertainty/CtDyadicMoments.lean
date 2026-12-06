@@ -113,7 +113,7 @@ lemma ctTaper_le_pow {ε c R A : ℝ} (I : TaperChartInputs ε c R A) {L : ℝ} 
   exact taperW_le_pow I.R_pos (I.profile.v_pos L hL).le
 
 lemma ctTaper_nonpos (ε c R : ℝ) {L : ℝ} (hL : L ≤ 0) : ctTaper ε c R L = 0 := by
-  unfold ctTaper; rw [if_pos hL]
+  unfold ctTaper; rw [ite_eq_left hL]
 
 /-- **The field `trunc_lo` of `BoasInputs`** (the taper estimate of `ct:dyadic` (1)): if `w̃ ≤ 2(v/R)^{12}` and `0 ≤ v ≤ V₀`
 on `(0, L_min)`, `w̃ = 0` on `L ≤ 0` and `∫_{(0,L_min)} v|h| ≤ M_v`, then
