@@ -64,40 +64,6 @@ lemma multSlice_trivP4 (a : ℝ) (Φ : ℝ × ℝ → ℝ) (N μ j : ℕ) (c : �
   · simp
   · intro n hn; simp [hn]
 
-/-- `eq:K14` for the plain row on the strip edge (trivial symbol, `E = 0`):
-`‖H_j(u + i/2)‖ ≤ 2·10⁶ π² N² μ a² log(2+a) (1+u)³ M[Φ]`. -/
-lemma plainEdge_bound {a : ℝ} (ha : 100 ≤ a) {N μ j : ℕ} (hN : 6 ∣ N) (hN1 : 1 ≤ N) (hμ : 1 ≤ μ)
-    (hΔ : (j : ℝ) / (2 * a) ≤ 2 / 25) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ) {u : ℝ}
-    (hu : 0 < u) :
-    ‖h8F a Φ N μ j ((u : ℂ) + Complex.I / 2)‖ ≤
-      2000000 * π ^ 2 * ((N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) *
-        ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) * (1 + u) ^ 3 := by
-  have ha0 : 0 < a := by linarith
-  have hΔ0 : 0 ≤ (j : ℝ) / (2 * a) := by positivity
-  have hw : ‖trivP4.w‖ < 1 := by simp [trivP4]
-  have hqs : ‖trivP4.qs‖ ≤ 1 := by simp [trivP4]
-  have h := spinZ_eqK14_majorant (k := 0) trivP4 hw hqs (u := u) (Emaj := 0) ha hu.le hN hN1 hμ hΔ hΦ
-    (fun r hr θ hθ => by
-      simp only [trivP4_P, mul_zero, Complex.zero_re, add_zero]
-      exact edgeQuad_nonpos hu.le hΔ0 (by linarith) hr)
-  dsimp only at h
-  rw [multSlice_trivP4, trivP4_W] at h
-  have hγ : 0 < gammaK := by have := gammaK_gt; linarith
-  have hm : max (0 : ℝ) ((j : ℝ) / (2 * a) * 0 - gammaK) = 0 := max_eq_left (by nlinarith)
-  rw [hm] at h
-  simp only [mul_zero, add_zero, Real.exp_zero, mul_one] at h
-  have hM0 : 0 ≤ ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := integral_nonneg fun _ => abs_nonneg _
-  have hL0 : 0 ≤ Real.log (2 + a) := Real.log_nonneg (by linarith)
-  have hu1 : (1 + u) ^ 2 ≤ (1 + u) ^ 3 := pow_le_pow_right₀ (by linarith) (by norm_num)
-  refine h.trans ?_
-  have hnn : 0 ≤ 2000000 * π ^ 2 * ((N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) *
-      ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) := by positivity
-  calc 2000000 * π ^ 2 * (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * (1 + u) ^ 2 * Real.log (2 + a) *
-        ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)
-      = (2000000 * π ^ 2 * ((N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) *
-          ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a))) * (1 + u) ^ 2 := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hu1 hnn
-
 /-- `isl:eq-F29` for the plain row, in the `slitWeight 8` form that `isl:eq-F29a` consumes
 (`ℓ = 0`, `S = 0`): `∫_{b_t}^∞ ‖H_j(x)‖ w_8(x) exp(12 a L_Δ(x)) dx ≤ C a M[Φ]`. -/
 lemma plainSlit_bound : ∃ C : ℝ, 0 < C ∧ ∀ {a : ℝ}, 100 ≤ a →
@@ -163,12 +129,13 @@ lemma plainSlit_bound : ∃ C : ℝ, 0 < C ∧ ∀ {a : ℝ}, 100 ≤ a →
 
 
 /-- **The row estimate of `spinnotes:L3a` for the plain row** (`M ≡ 1`, `E = S = 0`; `isl:eq-F29a`
-applied to `H_j` itself with the `eq:F29`/`eq:K14` boundary data): for `b ∈ Ω_{b_t}` with
-`‖ζ‖ ≤ Z`, `‖H_j(b)‖ ≤ C (1 + (Re ζ)⁻¹)^P N² μ a² log(2+a) M[Φ] exp(a V(b))`,
-`V` the harmonic extension of `-12 L_Δ` on the slit, `0` on the edge. -/
+applied to `H_j` itself with the `eq:F29`/`eq:K14` boundary data), for every `Δ = j/(2a) ≤ 1`: for
+`b ∈ Ω_{b_t}` with `‖ζ‖ ≤ Z`, `‖H_j(b)‖ ≤ C (1 + (Re ζ)⁻¹)^P N² μ a² log(2+a) M[Φ] exp(a V(b))`, `V` the
+harmonic extension of `-12 L_Δ` on the slit, `0` on the edge.  The strip-edge input is the `M[Φ]` bound
+`norm_h8F_le_muPlus` (`spinnotes:L2`(2)), valid for every `j`. -/
 theorem plainRow_bound {B0 Z : ℝ} (hB0 : 0 ≤ B0) (hZ : 0 < Z) :
     ∃ C P : ℝ, 0 < C ∧ 0 ≤ P ∧ ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ}, 100 ≤ a → 6 ∣ N → 1 ≤ N →
-      1 ≤ μ → (N + μ : ℝ) ≤ a → (j : ℝ) / (2 * a) ≤ 2 / 25 → SpinTestClass a Φ →
+      1 ≤ μ → (N + μ : ℝ) ≤ a → (j : ℝ) / (2 * a) ≤ 1 → SpinTestClass a Φ →
       ∀ {bt : ℝ}, 0 < bt → bt ≤ B0 → ∀ {b : ℂ}, b ∈ slitStrip bt →
         ‖zetaB (aOfBt bt) b‖ ≤ Z →
         ‖h8F a Φ N μ j b‖ ≤
@@ -215,7 +182,7 @@ theorem plainRow_bound {B0 Z : ℝ} (hB0 : 0 ≤ B0) (hZ : 0 < Z) :
     have h2 : CE ≤ max CS CE := le_max_right _ _
     exact mul_le_mul_of_nonneg_right h2 hT0
   -- hypotheses of `eq:F29a`
-  have hΔ1 : Δ ≤ 1 := by linarith
+  have hΔ1 : Δ ≤ 1 := hΔ
   have hgrowthK : ∃ K : ℝ, 0 ≤ K ∧ ∀ w ∈ slitStrip bt, ‖h8F a Φ N μ j w‖ ≤
       Real.exp (K * (1 + |w.re|)) := by
     set B : ℝ := 2 * ((4 * a + 8 * π ^ 2) * N) ^ 2 * spinM2 a Φ with hB
@@ -233,13 +200,20 @@ theorem plainRow_bound {B0 Z : ℝ} (hB0 : 0 ≤ B0) (hZ : 0 < Z) :
   have hedge : ∀ u : ℝ, 0 < u → ‖h8F a Φ N μ j ((u : ℂ) + Complex.I / 2)‖ ≤
       Be * (1 + u) ^ (3 : ℝ) * Real.exp (a * (fun _ : ℝ => (0 : ℝ)) u) := by
     intro u hu
-    have h1 := plainEdge_bound ha hN hN1 hμ hΔ hΦ hu
-    have h3 : (1 + u) ^ (3 : ℝ) = (1 + u) ^ 3 := by
-      rw [← Real.rpow_natCast]; norm_num
-    rw [h3]
+    have h1 := norm_h8F_le_muPlus ha hN hN1 hμ j (b := (u : ℂ) + Complex.I / 2)
+      (by simp) hΦ
+    have h3 : (1 : ℝ) ≤ (1 + u) ^ (3 : ℝ) := Real.one_le_rpow (by linarith) (by norm_num)
     simp only [mul_zero, Real.exp_zero, mul_one]
-    refine h1.trans (le_of_eq ?_)
+    have hX0 : 0 ≤ (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * M := by positivity
+    have hlogX : (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * M ≤
+        (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) * M := by
+      have : 0 ≤ (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * M := hX0
+      nlinarith [mul_le_mul_of_nonneg_left hL1 this]
+    have hBe1 : Be ≤ Be * (1 + u) ^ (3 : ℝ) := le_mul_of_one_le_right hBe0 h3
+    have hπ : 0 < π ^ 2 := by positivity
+    refine h1.trans (le_trans ?_ hBe1)
     rw [hBe, hCE, hTdef]
+    nlinarith [mul_le_mul_of_nonneg_left hlogX hπ.le]
   have hhol : DifferentiableOn ℂ (h8F a Φ N μ j) (slitStrip bt) :=
     (spinZ_H8_strip (by linarith) hΦ hN1 μ j).1.mono (fun w hw => by
       have : |w.im| < 1 / 2 := hw.1
@@ -293,7 +267,7 @@ for `cs d ≤ σ = -12 C₁^orig`, `‖b' - b_t‖ ≤ ε² d / 4`. -/
 theorem tip_average_scaled_plain {B0 r Mt Nt : ℝ} (hB0 : 0 ≤ B0) (hr : 0 < r) :
     ∃ C P ζ0 : ℝ, 0 < C ∧ 0 ≤ P ∧ 0 < ζ0 ∧
       ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {bt : ℝ}, 100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ →
-      (N + μ : ℝ) ≤ a → (j : ℝ) / (2 * a) ≤ 2 / 25 → SpinTestClass a Φ → 0 < bt → bt ≤ B0 →
+      (N + μ : ℝ) ≤ a → (j : ℝ) / (2 * a) ≤ 1 → SpinTestClass a Φ → 0 < bt → bt ≤ B0 →
       TipHyp (tipG (aOfBt bt) ((j : ℝ) / (2 * a))) (tipF (aOfBt bt) ((j : ℝ) / (2 * a))) r Mt Nt →
       ∀ {vc Mc d ε cs : ℝ} {m : ℕ},
         0 < vc → vc ≤ 2 * π * Real.tanh (π * bt) → 24 * π * (1 + aOfBt bt) ≤ Mc → 0 < d → 0 < ε →
@@ -925,7 +899,7 @@ theorem spinZ_scaledTip (E : SpinZEnclosures) :
       have := szF12_le_neg_two_d E.k4a_quad (by linarith) hΔ0 hΔ1 hΔδ
       have h12 : szF12 (kappaStar - δ) Δ = 12 * szC1 bt Δ := rfl
       linarith
-    have h1 := hB ha hN hN1 hμ hNμ hΔ2 hΦ hb0 hbx hH hvc hvc' hM' hd0 hε0 hεd hρbt
+    have h1 := hB ha hN hN1 hμ hNμ (by linarith : Δ ≤ 1) hΦ hb0 hbx hH hvc hvc' hM' hd0 hε0 hεd hρbt
       (hsqrt.trans (min_le_right _ _)) (cs := 2) (m := m) (by norm_num) hσ hmB hb'
     have hD3 : 0 ≤ ‖tipC3 (tipG (aOfBt bt) Δ) (tipF (aOfBt bt) Δ)‖ + tipCbound r Mt Nt :=
       add_nonneg (norm_nonneg _) hCb0

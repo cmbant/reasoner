@@ -21,7 +21,7 @@ obtain `β` from a negative bound on the exponent
 * `partITerm_le_of_deficit`: if `12(U_orig + L_Δ)(b') ≤ -θ min(ξ, ξ₀)` for the shifted points
   of the spin class `S` (slit tip at `κ ≤ κ_*`, `T_cut ≤ (κ - 5ε₀/2) a`), then
   `partITerm ≤ C (1 + ε₀^{-1/2})^P a² log(2+a) M[Φ] e^{-aθ min(√ε₀, ξ₀)} e^{-2Y(x')}` (`eq:L25`,
-  `plainRow_bound_all`).
+  `plainRow_bound`).
 -/
 
 @[expose] public section
@@ -225,7 +225,7 @@ theorem partITerm_le_of_deficit : ∃ C P : ℝ, 0 < C ∧ 0 ≤ P ∧
           Real.exp (-(a * θ * min (√ε0) ξ₀)) *
           Real.exp (-(2 * (π * (√(2 * a * (x.1 + 6 * (n.1 : ℝ) + (n.2.2 : ℝ))) +
             √(2 * a * (x.2 + 6 * (n.2.1 : ℝ) + (n.2.2 : ℝ))))))) := by
-  obtain ⟨CF, PF, hCF, hPF, hF⟩ := plainRow_bound_all (B0 := xiStar) (Z := 1)
+  obtain ⟨CF, PF, hCF, hPF, hF⟩ := plainRow_bound (B0 := xiStar) (Z := 1)
     xiStar_pos.le one_pos
   refine ⟨CF * 36, PF, by positivity, hPF, ?_⟩
   intro a ε0 κ Tcut θ ξ₀ S ha hε hκ hTcut hθ hdef Φ hΦ x hx n hS

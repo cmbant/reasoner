@@ -141,7 +141,7 @@ theorem spinZ_scaledTip_full (E : SpinZEnclosures) :
       have := szF12_le_neg_two_d E.k4a_quad (by linarith) hΔ0 hΔ1 hΔδ
       have h12 : szF12 (kappaStar - δ) Δ = 12 * szC1 bt Δ := rfl
       linarith
-    have h1 := hB ha hN hN1 hμ hNμ hΔ2 hΦ hb0 hbx hH hvc hvc' hM' hd0 hε0 hεd hρbt
+    have h1 := hB ha hN hN1 hμ hNμ (by linarith : Δ ≤ 1) hΦ hb0 hbx hH hvc hvc' hM' hd0 hε0 hεd hρbt
       (hsqrt.trans (min_le_right _ _)) (cs := 2) (m := m) (by norm_num) hσ hmB hb'
     have hD3 : 0 ≤ ‖tipC3 (tipG (aOfBt bt) Δ) (tipF (aOfBt bt) Δ)‖ + tipCbound r Mt Nt :=
       add_nonneg (norm_nonneg _) hCb0

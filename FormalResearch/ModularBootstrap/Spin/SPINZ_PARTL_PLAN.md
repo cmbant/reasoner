@@ -23,7 +23,7 @@ The previous planning text (package table, four external reviews, step maps) is 
 | `spinnotes:L0b`(3) | **Proved** | `spinZ_eqL3_strip`; `Spin/SpinZ{SlitJensen,EqL21,EqL16,EqL17,FullPairing,RefCrossing}` (full-class `μ_ref` pairing and `eq:L13`) |
 | `spinnotes:L1`(1)–(2), `L2`(1)–(3) | **Proved** (as used by Part L) | `Spin/SpinZ{DensityFactor,DensityL6,DensityL7,VirasoroD,Narain*,Dominance*,RefCrossing,EqH13}` (`spinZ_L11_L12_narain`, `spinZ_muRef_thermal_crossing`, `eqH13_N`) |
 | `isl:F3`(1)–(3), `eq:F21`–`F23`, `eq:F-I` | **Proved** | `Spin/SpinZ{UOrig,F3Mono,F3LowEnergy,F3FarStrip,F3Interior,F3Compare}`, `SpinZSzC1*` |
-| `isl:F4`, `eq:F29`, `eq:F29a` | **Proved** | `Spin/SpinZSlitL1` (`spinZ_eqF29`), `Spin/SpinZSlitPJ` (`spinZ_eqF29a`), `plainRow_bound_all` |
+| `isl:F4`, `eq:F29`, `eq:F29a` | **Proved** | `Spin/SpinZSlitL1` (`spinZ_eqF29`), `Spin/SpinZSlitPJ` (`spinZ_eqF29a`), `plainRow_bound` (`SpinZL6Scaled`) |
 | `isl:H0`, `eq:H1`–`H4` | **Proved** | `Spin/SpinZ{SlitChart,ChartBij,ChartSlit,ChartCover,ChartDescent,RhpPoisson,EqH2,EqH2Slit,MultiplierCauchy,MultiplierFamily,SlitPJ}`; `U_orig` by the folded Poisson integral (`SpinZUOrig`) |
 | `isl:H1`(1)–(4), `eq:H5`–`H18` | **Proved** (Wiener form) | `Spin/SpinZ{BromwichChiral,BromwichSeries,BromwichSubtract,BromwichAlgebra,BromwichH11,EqH13,WienerH13,EqK14}` |
 | `isl:H2`(1)–(2), `eq:H25`–`H28` | **Proved** (`eq:H27` not needed) | `Spin/SpinZ{FStar*,D0Identity,SeriesInversion,MultiplierInverse,MultiplierSummable,MultiplierLocal,WienerExp,EqK13}` |
@@ -63,5 +63,4 @@ All differences are proof routes; no stated result differs. TeX changes found on
 - **F2** (`spinnotes:L8a`) is done (`SpinZL8a*`).
 - **Enclosures**: `SpinZEnclosures` and `SpinZAuxEnclosure` are the computer-assisted certificates of `spinnotes:K4`, `K4a`
   and `eq:K-aux3`; discharging them in Lean needs kernel-checked interval arithmetic (owner decision).
-- **Cleanups**: `tip_average_scaled_plain_all` (`SpinZL6RangeIII`) re-proves `tip_average_scaled_plain` for `Δ ≤ 1` and
-  should replace it in `SpinZL6Scaled`; other duplicates found in review go here.
+- **Cleanups**: duplicates found in review go here.

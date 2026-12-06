@@ -22,140 +22,7 @@ namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
 open FormalResearch.ModularBootstrap
 
-/-! ### Section 1: the plain row bound for every `Δ ≤ 1` -/
-
-/-- **`isl:eq-F29a` for the plain row, all `Δ = j/(2a) ≤ 1`.**  This is `plainRow_bound` with the
-`Δ ≤ 2/25` restriction removed: the strip-edge input is the `M[Φ]` bound `norm_h8F_le_muPlus`
-(`spinnotes:L2`(2)), valid for every `j`, instead of the Wiener edge bound `plainEdge_bound`. -/
-theorem plainRow_bound_all {B0 Z : ℝ} (hB0 : 0 ≤ B0) (hZ : 0 < Z) :
-    ∃ C P : ℝ, 0 < C ∧ 0 ≤ P ∧ ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ}, 100 ≤ a → 6 ∣ N → 1 ≤ N →
-      1 ≤ μ → (N + μ : ℝ) ≤ a → (j : ℝ) / (2 * a) ≤ 1 → SpinTestClass a Φ →
-      ∀ {bt : ℝ}, 0 < bt → bt ≤ B0 → ∀ {b : ℂ}, b ∈ slitStrip bt →
-        ‖zetaB (aOfBt bt) b‖ ≤ Z →
-        ‖h8F a Φ N μ j b‖ ≤
-          C * (1 + (zetaB (aOfBt bt) b).re⁻¹) ^ P *
-            ((N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) *
-              ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
-            Real.exp (a * slitHarmonicExt (aOfBt bt) ((j : ℝ) / (2 * a)) (fun _ => 0) (fun _ => 0)
-              (zetaB (aOfBt bt) b)) := by
-  obtain ⟨CF, PF, hCF, hPF, hF⟩ := spinZ_eqF29a B0 Z 3 8 hB0 hZ (by norm_num) (by norm_num)
-  obtain ⟨CS, hCS, hS⟩ := plainSlit_bound
-  have hCm : 0 < max CS 2000000 := lt_max_of_lt_left hCS
-  refine ⟨CF * max CS (2000000 * π ^ 2), PF, by positivity, hPF, ?_⟩
-  intro a N μ j Φ ha hN hN1 hμ hNμ hΔ hΦ bt hbt hbtB b hb hZb
-  set Δ : ℝ := (j : ℝ) / (2 * a) with hΔdef
-  have ha0 : 0 < a := by linarith
-  have hΔ0 : 0 ≤ Δ := by positivity
-  set M : ℝ := ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) with hMdef
-  have hM0 : 0 ≤ M := integral_nonneg fun _ => abs_nonneg _
-  have hL1 := log_two_add_ge_one ha
-  have hN1' : (1 : ℝ) ≤ N := by exact_mod_cast hN1
-  have hμ1' : (1 : ℝ) ≤ μ := by exact_mod_cast hμ
-  set T : ℝ := (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) * M with hTdef
-  have hT0 : 0 ≤ T := by positivity
-  have hfac : (1 : ℝ) ≤ (N : ℝ) ^ 2 * (μ : ℝ) * Real.log (2 + a) := by
-    have h1 : (1 : ℝ) ≤ (N : ℝ) ^ 2 := one_le_pow₀ hN1'
-    have h2 : (1 : ℝ) ≤ (N : ℝ) ^ 2 * (μ : ℝ) := by nlinarith
-    nlinarith
-  set CE : ℝ := 2000000 * π ^ 2 with hCE
-  set Bs : ℝ := CS * a * M with hBs
-  set Be : ℝ := CE * T with hBe
-  have hBs0 : 0 ≤ Bs := by positivity
-  have hBe0 : 0 ≤ Be := by positivity
-  set Bmax : ℝ := max CS CE * T with hBmax
-  have hBmax0 : 0 ≤ Bmax := by positivity
-  have hBs_le : Bs ≤ Bmax := by
-    have h1 : CS * a * M ≤ CS * (a * M * ((N : ℝ) ^ 2 * (μ : ℝ) * Real.log (2 + a))) * a := by
-      have : 0 ≤ CS * (a * M) := by positivity
-      nlinarith [mul_le_mul_of_nonneg_left hfac this]
-    have h2 : CS ≤ max CS CE := le_max_left _ _
-    calc Bs ≤ CS * (a * M * ((N : ℝ) ^ 2 * (μ : ℝ) * Real.log (2 + a))) * a := h1
-      _ = CS * T := by rw [hTdef]; ring
-      _ ≤ Bmax := by rw [hBmax]; exact mul_le_mul_of_nonneg_right h2 hT0
-  have hBe_le : Be ≤ Bmax := by
-    have h2 : CE ≤ max CS CE := le_max_right _ _
-    exact mul_le_mul_of_nonneg_right h2 hT0
-  -- hypotheses of `eq:F29a`
-  have hΔ1 : Δ ≤ 1 := hΔ
-  have hgrowthK : ∃ K : ℝ, 0 ≤ K ∧ ∀ w ∈ slitStrip bt, ‖h8F a Φ N μ j w‖ ≤
-      Real.exp (K * (1 + |w.re|)) := by
-    set B : ℝ := 2 * ((4 * a + 8 * π ^ 2) * N) ^ 2 * spinM2 a Φ with hB
-    have hlog : 0 ≤ Real.log (max 1 B) := Real.log_nonneg (le_max_left 1 B)
-    refine ⟨Real.log (max 1 B), hlog, fun w hw => ?_⟩
-    have h1 := (spinZ_H8_strip (by linarith) hΦ hN1 μ j).2.1 w (le_of_lt hw.1)
-    have hB_le : B ≤ Real.exp (Real.log (max 1 B)) := by
-      rw [Real.exp_log (lt_of_lt_of_le zero_lt_one (le_max_left 1 B))]
-      exact le_max_right 1 B
-    have hlog_le : Real.log (max 1 B) ≤ Real.log (max 1 B) * (1 + |w.re|) :=
-      le_mul_of_one_le_right hlog (by linarith [abs_nonneg w.re])
-    exact h1.trans (hB_le.trans (Real.exp_le_exp.2 hlog_le))
-  obtain ⟨K, hK0, hK⟩ := hgrowthK
-  obtain ⟨hint, hle⟩ := hS ha hNμ hΔ1 hbt.le hΦ
-  have hedge : ∀ u : ℝ, 0 < u → ‖h8F a Φ N μ j ((u : ℂ) + Complex.I / 2)‖ ≤
-      Be * (1 + u) ^ (3 : ℝ) * Real.exp (a * (fun _ : ℝ => (0 : ℝ)) u) := by
-    intro u hu
-    have h1 := norm_h8F_le_muPlus ha hN hN1 hμ j (b := (u : ℂ) + Complex.I / 2)
-      (by simp) hΦ
-    have h3 : (1 : ℝ) ≤ (1 + u) ^ (3 : ℝ) := Real.one_le_rpow (by linarith) (by norm_num)
-    simp only [mul_zero, Real.exp_zero, mul_one]
-    have hX0 : 0 ≤ (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * M := by positivity
-    have hlogX : (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * M ≤
-        (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) * M := by
-      have : 0 ≤ (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * M := hX0
-      nlinarith [mul_le_mul_of_nonneg_left hL1 this]
-    have hBe1 : Be ≤ Be * (1 + u) ^ (3 : ℝ) := le_mul_of_one_le_right hBe0 h3
-    have hπ : 0 < π ^ 2 := by positivity
-    refine h1.trans (le_trans ?_ hBe1)
-    rw [hBe, hCE, hTdef]
-    nlinarith [mul_le_mul_of_nonneg_left hlogX hπ.le]
-  have hhol : DifferentiableOn ℂ (h8F a Φ N μ j) (slitStrip bt) :=
-    (spinZ_H8_strip (by linarith) hΦ hN1 μ j).1.mono (fun w hw => by
-      have : |w.im| < 1 / 2 := hw.1
-      exact this)
-  have hcont := h8F_continuousOn_strip (by linarith : 2 ≤ a) hΦ hN1 μ j
-  have hmain := hF hbt hbtB (a := a) (Δ := Δ) (Bs := Bs) (Be := Be) (K := K) (KS := 0) (KE := 0)
-    hΔ0 hBs0 hBe0 hK0 le_rfl le_rfl (S := fun _ => 0) (E := fun _ => 0) measurable_const
-    measurable_const (fun x _ => by simp) (fun u _ => by simp) (h := h8F a Φ N μ j)
-    (h_slit := fun x => h8F a Φ N μ j (x : ℂ)) (h_edge := fun u => h8F a Φ N μ j ((u : ℂ) + Complex.I / 2))
-    hhol (fun w _ => (spinZ_H8_strip (by linarith) hΦ hN1 μ j).2.2 w)
-    (fun w _ => h8F_conj a Φ N μ j w) hK
-    (fun x _ => by
-      have hx : (x : ℂ) ∈ {b : ℂ | |b.im| ≤ 1 / 2} := by simp
-      exact ((hcont _ hx).tendsto).mono_left (nhdsWithin_mono _ (fun w hw => by
-        have h1 := hw.2.2; have h2 := hw.2.1
-        show |w.im| ≤ 1 / 2; rw [abs_of_pos h2]; linarith)))
-    (fun u _ => by
-      have hx : ((u : ℂ) + Complex.I / 2) ∈ {b : ℂ | |b.im| ≤ 1 / 2} := by
-        simp
-      exact ((hcont _ hx).tendsto).mono_left (nhdsWithin_mono _ (fun w hw => by
-        have h1 := hw.2.2; have h2 := hw.2.1
-        show |w.im| ≤ 1 / 2; rw [abs_of_pos h2]; linarith)))
-    hint hle hedge hb hZb
-  dsimp only at hmain
-  set ζ : ℂ := zetaB (aOfBt bt) b with hζdef
-  have hζ : 0 < ζ.re := zetaB_re_pos hbt hb
-  set m : ℝ := slitHarmonicMass ζ with hm
-  have hm0 : 0 < m := slitHarmonicMass_pos hζ
-  have hm1 : m < 1 := slitHarmonicMass_lt_one hζ
-  have hprod : Bs ^ m * Be ^ (1 - m) ≤ Bmax := by
-    calc Bs ^ m * Be ^ (1 - m) ≤ Bmax ^ m * Bmax ^ (1 - m) :=
-          mul_le_mul (Real.rpow_le_rpow hBs0 hBs_le hm0.le)
-            (Real.rpow_le_rpow hBe0 hBe_le (by linarith)) (by positivity) (by positivity)
-      _ = Bmax ^ (m + (1 - m)) := (Real.rpow_add' hBmax0 (by linarith)).symm
-      _ = Bmax := by rw [add_sub_cancel, Real.rpow_one]
-  have hX : 0 ≤ (1 + ζ.re⁻¹) ^ PF := Real.rpow_nonneg (by have := inv_pos.2 hζ; linarith) _
-  have hexp := (Real.exp_pos (a * slitHarmonicExt (aOfBt bt) Δ (fun _ => 0) (fun _ => 0) ζ)).le
-  calc ‖h8F a Φ N μ j b‖
-      ≤ CF * (1 + ζ.re⁻¹) ^ PF * Bs ^ m * Be ^ (1 - m) * Real.exp (a * slitHarmonicExt (aOfBt bt) Δ
-          (fun _ => 0) (fun _ => 0) ζ) := hmain
-    _ = CF * (1 + ζ.re⁻¹) ^ PF * (Bs ^ m * Be ^ (1 - m)) * Real.exp (a * slitHarmonicExt (aOfBt bt) Δ
-          (fun _ => 0) (fun _ => 0) ζ) := by ring
-    _ ≤ CF * (1 + ζ.re⁻¹) ^ PF * Bmax * Real.exp (a * slitHarmonicExt (aOfBt bt) Δ
-          (fun _ => 0) (fun _ => 0) ζ) := by gcongr
-    _ = _ := by rw [hBmax, hCE]; ring
-
-
-/-! ### Section 2: `eq:L25`, the distance of the evaluation point from the slit tip -/
+/-! ### Section 1: `eq:L25`, the distance of the evaluation point from the slit tip -/
 
 /-- `sinh² x - sinh² y = sinh (x + y) sinh (x - y)`. -/
 lemma sinh_sq_sub_sinh_sq (x y : ℝ) :
@@ -219,7 +86,7 @@ theorem eqL25_xi_lower {bt b' ε0 : ℝ} (hbt : 0 ≤ bt) (hb' : 0 ≤ b') (hb'x
   rw [le_div_iff₀ hc]
   exact Real.le_sqrt_of_sq_le hnum
 
-/-! ### Section 3: the exponent on the real chart -/
+/-! ### Section 2: the exponent on the real chart -/
 
 /-- On the positive real chart the harmonic extension of `-12 L_Δ` (zero edge data) is
 `-auxIntegral b_t Δ ξ` (`eq:K-aux`'s `I`, `-12 U_orig`). -/
@@ -230,7 +97,7 @@ theorem slitHarmonicExt_real_eq {bt Δ ξ : ℝ} (hΔ : 0 ≤ Δ) (hξ : 0 < ξ)
   unfold auxIntegral
   ring
 
-/-! ### Section 4: the Part I terms and their pointwise bound -/
+/-! ### Section 3: the Part I terms and their pointwise bound -/
 
 /-- Part I term of the outward triple telescoping at `x = (t_L, t_R)` and index `n = (p, q, r)`:
 `|H^{(8,6,1)}_{Φ,|j'|}(b')|` if `t' < Tcut`, else `0` (`spinnotes:L4`, "Part I"); the complement of
@@ -324,7 +191,7 @@ theorem partITerm_le (E : SpinZAuxEnclosure) : ∃ C P : ℝ, 0 < C ∧ 0 ≤ P 
         C * (1 + (√ε0)⁻¹) ^ P *
           (a ^ 2 * Real.log (2 + a) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
           Real.exp (-(a * (2 * π * kappaStar + 2 * gammaK + 1 / 20))) := by
-  obtain ⟨CF, PF, hCF, hPF, hF⟩ := plainRow_bound_all (B0 := xiStar) (Z := 1)
+  obtain ⟨CF, PF, hCF, hPF, hF⟩ := plainRow_bound (B0 := xiStar) (Z := 1)
     xiStar_pos.le one_pos
   refine ⟨CF * 36, PF, by positivity, hPF, ?_⟩
   intro a ε0 κ Tcut ha hε hκlo hκhi hTcut Φ hΦ x hx n
@@ -482,7 +349,7 @@ theorem partITerm_le (E : SpinZAuxEnclosure) : ∃ C P : ℝ, 0 < C ∧ 0 ≤ P 
         gcongr
     _ = _ := by push_cast; ring
 
-/-! ### Section 5: integration against `B_eff` -/
+/-! ### Section 4: integration against `B_eff` -/
 
 lemma measurable_partITerm {a : ℝ} {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ) (Tcut : ℝ)
     (n : ℕ × ℕ × ℕ) : Measurable fun x => partITerm Φ Tcut x n := by
@@ -518,7 +385,7 @@ lemma integrableOn_and_integral_le {α : Type*} [MeasurableSpace α] {μ : Measu
 /-- **`dB_eff` bound for Part I** (`spinnotes:L4`, "Part I geometry and `dB_eff`").  With
 `κ_* - 10⁻⁴ ≤ κ ≤ κ_*`, `ε₀ > 0`, `T ≤ κ_* a` and `Tcut ≤ (κ - 5ε₀/2) a` the Part I sum
 `∑_{t' < Tcut} |H^{(8,6,1)}_{Φ,|j'|}(b')|` is `B_eff`-integrable on `Ω_0^ℤ ∩ {t < T}` with
-`∫ ≤ C (1 + ε₀^{-1/2})^P a⁵ log(2+a) M[Φ] e^{-a/20}`: `isl:eq-F29a` (`plainRow_bound_all`) gives each
+`∫ ≤ C (1 + ε₀^{-1/2})^P a⁵ log(2+a) M[Φ] e^{-a/20}`: `isl:eq-F29a` (`plainRow_bound`) gives each
 term `≲ exp(-a·I)`, `eq:L25` (`eqL25_xi_lower`) keeps the polynomial prefactor, `eq:K-aux`
 (`aux_margin_plus`) gives `2π κ_* + 2γ + 1/20 < I`, and `B_eff{t < T} ≲ e^{2πT + 2γa}`
 (`narainBeff_lt_le`). -/
@@ -613,10 +480,6 @@ theorem partI_beff_bound (E : SpinZAuxEnclosure) : ∃ C P : ℝ, 0 < C ∧ 0 �
         gcongr
 
 /-! ### Axiom checks -/
-
-/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.plainRow_bound_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.ModularBootstrap.Spin.SpinZ.plainRow_bound_all
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.eqL25_xi_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

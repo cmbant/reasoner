@@ -44,7 +44,7 @@ theorem tipRow_le_of_deficit : ∃ C P : ℝ, 0 < C ∧ 0 ≤ P ∧
         C * (1 + (√ε0)⁻¹) ^ P * ((N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) *
           ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
         Real.exp (-(a * θ * min (√ε0) ξ₀)) := by
-  obtain ⟨CF, PF, hCF, hPF, hF⟩ := plainRow_bound_all (B0 := xiStar) (Z := 1)
+  obtain ⟨CF, PF, hCF, hPF, hF⟩ := plainRow_bound (B0 := xiStar) (Z := 1)
     xiStar_pos.le one_pos
   refine ⟨CF, PF, hCF, hPF, ?_⟩
   intro a ε0 κ θ ξ₀ Δ N μ j Φ b ha hε hκ hθ hN6 hN1 hμ hNμ hΦ hΔj hΔ1 hΔκ hb0 hbt hξ_ge hdef

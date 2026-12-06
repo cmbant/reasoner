@@ -17,8 +17,6 @@ Proves the named Prop `L6RangeIII CT K1 ρ` of `SpinZL6Box` (the absolute `ν̃_
 `(6K, 3K)` row `H_n` on `l6RegIII`: `Δ = j/(2a) > 0.072`, `b' > ρ`, `l6Low ≤ t < T`) for **every**
 `ρ > 0`, so the threshold of `L6RangeIV` (`l6_rangeIV_exists`) can be used: `l6_rangeIII_iv`.
 
-**Route.**
-* `tip_average_scaled_plain_all`: `tip_average_scaled_plain` with `plainRow_bound_all` (all
   `Δ ≤ 1`) in place of `plainRow_bound` (`Δ ≤ 2/25`); the proof is that of `SpinZL6Scaled`.
 * `plainTip_fixed` (`eq:L29c` for the plain row): at `κ = κ_*`, `Δ ∈ [0.072, 1]`, `b_t ≥ ρ/2`,
   `‖H_j e^{12 a L_Δ}‖ ≤ C N² μ a² log(2+a) M[Φ] e^{-ca}` on `|b' - b_t| ≤ R/4`, from the uniform
@@ -42,145 +40,7 @@ namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
 open FormalResearch.ModularBootstrap
 
-/-! ### Section 1: the plain tip average for every `Δ ≤ 1` -/
-
-/-- **`eq:L-scaled-tip` for the plain row, `Δ ≤ 1`** (`tip_average_scaled_plain` with
-`plainRow_bound_all` in place of `plainRow_bound`: the strip-edge input is the `M[Φ]` bound, valid
-for every `j`). -/
-theorem tip_average_scaled_plain_all {B0 r Mt Nt : ℝ} (hB0 : 0 ≤ B0) (hr : 0 < r) :
-    ∃ C P ζ0 : ℝ, 0 < C ∧ 0 ≤ P ∧ 0 < ζ0 ∧
-      ∀ {a : ℝ} {N μ j : ℕ} {Φ : ℝ × ℝ → ℝ} {bt : ℝ}, 100 ≤ a → 6 ∣ N → 1 ≤ N → 1 ≤ μ →
-      (N + μ : ℝ) ≤ a → (j : ℝ) / (2 * a) ≤ 1 → SpinTestClass a Φ → 0 < bt → bt ≤ B0 →
-      TipHyp (tipG (aOfBt bt) ((j : ℝ) / (2 * a))) (tipF (aOfBt bt) ((j : ℝ) / (2 * a))) r Mt Nt →
-      ∀ {vc Mc d ε cs : ℝ} {m : ℕ},
-        0 < vc → vc ≤ 2 * π * Real.tanh (π * bt) → 24 * π * (1 + aOfBt bt) ≤ Mc → 0 < d → 0 < ε →
-        ε ^ 2 * d ≤ vc / (64 * Mc) → 2 * (ε ^ 2 * d) < bt → √Mc * √(ε ^ 2 * d) ≤ ζ0 → 0 ≤ cs →
-        cs * d ≤ -(12 * szC1 bt ((j : ℝ) / (2 * a))) → max 1 P ≤ (m : ℝ) →
-        ∀ {b' : ℂ}, ‖b' - bt‖ ≤ ε ^ 2 * d / 4 →
-          ‖tipRow a Φ N μ j ((j : ℝ) / (2 * a)) b'‖ ≤
-            C * ((N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) *
-              ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
-            ((2 + (√vc / 2 * (ε * √d) / 2)⁻¹) / (1 - 1 / 4)) ^ m *
-            Real.exp (a * ((‖tipC3 (tipG (aOfBt bt) ((j : ℝ) / (2 * a)))
-                (tipF (aOfBt bt) ((j : ℝ) / (2 * a)))‖ + tipCbound r Mt Nt) *
-                (√Mc * (ε * √d)) ^ 3 + 0 * (√Mc * (ε * √d)) ^ 2) -
-              a * cs * d * (√vc / 2 * (ε * √d) / 2) * (1 - 1 / 4)) := by
-  set ζ0 : ℝ := min (r / 2) (1 / 2) with hζ0
-  have hζ0pos : 0 < ζ0 := lt_min (by linarith) (by norm_num)
-  obtain ⟨CF, PF, hCF, hPF, hF⟩ := plainRow_bound_all hB0 hζ0pos
-  refine ⟨CF, PF, ζ0, hCF, hPF, hζ0pos, ?_⟩
-  intro a N μ j Φ bt ha hN hN1 hμ hNμ hΔ hΦ hbt hbtB hH vc Mc d ε cs m hvc hv hM hd hε hρ0 hρbt hρζ
-    hcs hσ hm b' hb'
-  set Δ : ℝ := (j : ℝ) / (2 * a) with hΔdef
-  have ha0 : 0 < a := by linarith
-  have hΔ0 : 0 ≤ Δ := by positivity
-  have hρ : 0 < ε ^ 2 * d := mul_pos (pow_pos hε 2) hd
-  set M : ℝ := ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) with hMdef
-  have hM0 : 0 ≤ M := integral_nonneg fun _ => abs_nonneg _
-  have hL1 := log_two_add_ge_one ha
-  set T : ℝ := (N : ℝ) ^ 2 * (μ : ℝ) * a ^ 2 * Real.log (2 + a) * M with hTdef
-  have hT0 : 0 ≤ T := by positivity
-  have hD3 : 0 ≤ ‖tipC3 (tipG (aOfBt bt) Δ) (tipF (aOfBt bt) Δ)‖ + tipCbound r Mt Nt :=
-    add_nonneg (norm_nonneg _) (tipCbound_nonneg hH)
-  -- the pointwise bound of `‖H_j e^{12 a L}‖`
-  have hpt : ∀ {b : ℂ}, b ∈ slitStrip bt → 0 < b.re → ‖zetaB (aOfBt bt) b‖ ≤ ζ0 →
-      ‖tipRow a Φ N μ j Δ b‖ ≤ CF * T * (1 + ((zetaB (aOfBt bt) b).re)⁻¹) ^ PF *
-        Real.exp (a * (-(-(12 * szC1 bt Δ)) * (zetaB (aOfBt bt) b).re +
-          (‖tipC3 (tipG (aOfBt bt) Δ) (tipF (aOfBt bt) Δ)‖ + tipCbound r Mt Nt) *
-            ‖zetaB (aOfBt bt) b‖ ^ 3)) := by
-    intro b hb hre hn
-    set ζ : ℂ := zetaB (aOfBt bt) b with hζdef
-    have hζre : 0 < ζ.re := zetaB_re_pos hbt hb
-    have h1 := hF ha hN hN1 hμ hNμ hΔ hΦ hbt hbtB hb hn
-    have hexpo := exponent_bound (bt := bt) (Δ := Δ) (r := r) (M := Mt) (N := Nt) (v0 := 1) (B1 := 0)
-      (KS := 0) hbt hΔ0 hH one_pos le_rfl le_rfl le_rfl (Tm := fun _ => 0) (Eh := fun _ => 0)
-      measurable_const (by simp) (by simp) (fun v _ => by simp) (fun x _ => by simp) hb hre
-      (hn.trans (by simp [hζ0]))
-    simp only [integral_zero, abs_zero, add_zero, zero_div, mul_zero, zero_mul] at hexpo
-    rw [norm_tipRow]
-    have hX : 0 ≤ (1 + ζ.re⁻¹) ^ PF := Real.rpow_nonneg (by have := inv_pos.2 hζre; linarith) _
-    have hV : 0 ≤ CF * (1 + ζ.re⁻¹) ^ PF * T := by positivity
-    calc ‖h8F a Φ N μ j b‖ * Real.exp (12 * a * (spinLC Δ b).re)
-        ≤ (CF * (1 + ζ.re⁻¹) ^ PF * T * Real.exp (a * slitHarmonicExt (aOfBt bt) Δ (fun _ => 0)
-            (fun _ => 0) ζ)) * Real.exp (12 * a * (spinLC Δ b).re) :=
-          mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
-      _ = CF * T * (1 + ζ.re⁻¹) ^ PF * Real.exp (a * (slitHarmonicExt (aOfBt bt) Δ (fun _ => 0)
-            (fun _ => 0) ζ + 12 * (spinLC Δ b).re)) := by
-          rw [mul_add, Real.exp_add]; ring_nf
-      _ ≤ _ := by
-          refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
-          have := mul_le_mul_of_nonneg_left hexpo ha0.le
-          nlinarith [this]
-  -- geometry of the closed disc
-  have hgeo := fun (b : ℂ) (hb : ‖b - bt‖ ≤ ε ^ 2 * d) =>
-    circle_disc_geometry hbt hvc hv hM hρ hρ0 hρbt hb
-  have hΦdiff : DifferentiableOn ℂ (tipRow a Φ N μ j Δ) (closedBall (bt : ℂ) (ε ^ 2 * d)) := by
-    intro b hb
-    have hb' : ‖b - bt‖ ≤ ε ^ 2 * d := by simpa [dist_eq_norm] using hb
-    obtain ⟨him, hre⟩ := hgeo b hb'
-    have h1 : DifferentiableWithinAt ℂ (h8F a Φ N μ j) (closedBall (bt : ℂ) (ε ^ 2 * d)) b :=
-      ((spinZ_H8_strip (by linarith) hΦ hN1 μ j).1.mono
-        (fun x hx => by
-          have hx' : ‖x - bt‖ ≤ ε ^ 2 * d := by simpa [dist_eq_norm] using hx
-          exact (hgeo x hx').1)) b hb
-    have hmem : b ^ 2 + (Δ : ℂ) ∈ Complex.slitPlane := by
-      rw [Complex.mem_slitPlane_iff]
-      left
-      have : (b ^ 2 + (Δ : ℂ)).re = b.re ^ 2 - b.im ^ 2 + Δ := by
-        simp [sq, Complex.mul_re]
-      rw [this]
-      have h3 : b.im ^ 2 < b.re ^ 2 := by
-        have := abs_lt.mp (show |b.im| < b.re from hre)
-        nlinarith [this.1, this.2]
-      linarith
-    have h2 : DifferentiableAt ℂ (spinLC Δ) b := by
-      unfold spinLC
-      exact (differentiableAt_const _).mul
-        ((csqrt_differentiableAt (f := fun b : ℂ => b ^ 2 + (Δ : ℂ)) (by fun_prop) hmem).add
-          differentiableAt_id)
-    have h3 : DifferentiableAt ℂ (fun b => Complex.exp (((12 * a : ℝ) : ℂ) * spinLC Δ b)) b :=
-      ((differentiableAt_const _).mul h2).cexp
-    exact h1.mul h3.differentiableWithinAt
-  have hcirc : ∀ b : ℂ, ‖b - bt‖ = ε ^ 2 * d → b ≠ (bt : ℂ) + (ε ^ 2 * d : ℝ) →
-      ‖tipRow a Φ N μ j Δ b‖ ≤ (CF * T) * (1 + ((zetaB (aOfBt bt) b).re)⁻¹) ^ PF *
-        Real.exp (a * (-(-(12 * szC1 bt Δ)) * (zetaB (aOfBt bt) b).re +
-          (‖tipC3 (tipG (aOfBt bt) Δ) (tipF (aOfBt bt) Δ)‖ + tipCbound r Mt Nt) *
-            ‖zetaB (aOfBt bt) b‖ ^ 3 + 0 * ‖zetaB (aOfBt bt) b‖ ^ 2)) := by
-    intro b hb hne
-    obtain ⟨him, hre⟩ := hgeo b hb.le
-    have hbmem : b ∈ slitStrip bt := by
-      refine ⟨him, ?_⟩
-      rintro ⟨h0, hle⟩
-      have hbr : b = ((b.re : ℝ) : ℂ) := Complex.ext (by simp) (by simpa using h0)
-      have hnorm : |b.re - bt| = ε ^ 2 * d := by
-        have : ‖b - bt‖ = |b.re - bt| := by
-          rw [hbr]
-          simp [← Complex.ofReal_sub, Complex.norm_real]
-        rw [← this]; exact hb
-      rcases abs_cases (b.re - bt) with ⟨h1, _⟩ | ⟨h1, _⟩
-      · apply hne
-        rw [hbr]
-        have : b.re = bt + ε ^ 2 * d := by linarith
-        rw [this]; push_cast; rfl
-      · rw [abs_of_pos (by linarith)] at hle
-        linarith
-    have hzn := (zetaB_chart hbt hvc hv hM hρ hρ0).2 b hb
-    have h := hpt hbmem (lt_of_le_of_lt (abs_nonneg _) hre) (hzn.trans hρζ)
-    refine h.trans (le_of_eq ?_)
-    ring_nf
-  have hσ' : cs * d ≤ -(12 * szC1 bt Δ) := hσ
-  have hB : 0 ≤ CF * T := by positivity
-  exact tip_mm_scaled_zetaB hbt hvc hv hM hρ0 hd hε ha0.le hcs hσ' hD3 le_rfl hB hm hΦdiff hcirc hb'
-
-
-
-
-lemma aOfBt_mono_of_le {x y : ℝ} (hx : 0 ≤ x) (h : x ≤ y) : aOfBt x ≤ aOfBt y := by
-  unfold aOfBt
-  have h1 : 0 ≤ Real.sinh (π * x) := Real.sinh_nonneg_iff.2 (by positivity)
-  exact pow_le_pow_left₀ h1 (Real.sinh_le_sinh.2 (mul_le_mul_of_nonneg_left h Real.pi_pos.le)) 2
-
-/-! ### Section 2: the fixed-radius tip bound for the plain row at `κ = κ_*`, `Δ ≥ 0.072` -/
+/-! ### Section 1: the fixed-radius tip bound for the plain row at `κ = κ_*`, `Δ ≥ 0.072` -/
 
 /-- **`eq:L29c` for the plain row, `Δ ∈ [0.072, 1]`** (`spinnotes:L3a` with `M ≡ 1`, `E = S = 0`,
 `K = 0`; `spinnotes:K4a`(2) through `szF12_far_le`).  For every `ρ > 0` there are `R, c, C > 0`
@@ -206,7 +66,7 @@ theorem plainTip_fixed (E : SpinZEnclosures) {ρ : ℝ} (hρ : 0 < ρ) :
   obtain ⟨r, Mt, Nt, Cc, hr, hr1, hCc, hTU⟩ :=
     tip_uniform_compact (A₁ := A₁) (A₂ := 1) (Δ₂ := 1) hA₁pos (min_le_right _ _) zero_le_one
   have hξ := xiStar_pos
-  obtain ⟨CB, PB, ζB, hCB, hPB, hζB, hB⟩ := tip_average_scaled_plain_all (B0 := xiStar) (r := r)
+  obtain ⟨CB, PB, ζB, hCB, hPB, hζB, hB⟩ := tip_average_scaled_plain (B0 := xiStar) (r := r)
     (Mt := Mt) (Nt := Nt) hξ.le hr
   have hπ := Real.pi_pos
   set vc : ℝ := 2 * π * Real.tanh (π * (ρ / 2)) with hvcdef
@@ -286,7 +146,7 @@ theorem plainTip_fixed (E : SpinZEnclosures) {ρ : ℝ} (hρ : 0 < ρ) :
   rw [show c * a * (d * √d) = c * (d * √d) * a by ring]
   ring
 
-/-! ### Section 3: the `ν̃_V` transfer for an arbitrary measurable region -/
+/-! ### Section 2: the `ν̃_V` transfer for an arbitrary measurable region -/
 
 /-- **Slice transfer** (the `ν̃_V` mass of a region from a pointwise slice bound).  If
 `S ⊆ {t < T} ∩ {t ≥ 2}` is measurable and `|H_n| e^{2π(√(2a t_L) + √(2a t_R))} ≤ Bnd` at every slice
@@ -355,7 +215,7 @@ lemma l6_transfer {a T : ℝ} (ha : 2 ≤ a) (hT0 : 0 < T) {N μ : ℕ} {Φ : �
   rw [hLHS]
   exact key
 
-/-! ### Section 4: the window and the region -/
+/-! ### Section 3: the window and the region -/
 
 lemma measurableSet_l6RegIII (K1 ρ a T : ℝ) : MeasurableSet (l6RegIII K1 ρ a T) := by
   have hn : Measurable (fun p : ℝ × ℝ => (((round (p.1 - p.2)).natAbs : ℕ) : ℝ)) :=
@@ -448,7 +308,7 @@ lemma l6_window_small {K1 CT θ : ℝ} (hK1 : 0 ≤ K1) (hθ : 0 < θ) :
       _ ≤ _ := h4
   linarith
 
-/-! ### Section 5: range (iii) -/
+/-! ### Section 4: range (iii) -/
 
 /-- **Range (iii) of Lemma L.6 (proved from `plainTip_fixed`).**  For every `ρ > 0` and `K₁ > 0`,
 the absolute mass of `H_n = nuTildeHn a Φ (6K) (3K)` against `dν̃_V` on `l6RegIII K1 ρ a T`
@@ -663,10 +523,6 @@ theorem l6_rangeIII_iv (E : SpinZEnclosures) :
     ∃ ρ : ℝ, 0 < ρ ∧ L6RangeIV ρ ∧ ∀ CT K1 : ℝ, 0 < K1 → L6RangeIII CT K1 ρ := by
   obtain ⟨ρ, hρ, h4⟩ := l6_rangeIV_exists
   exact ⟨ρ, hρ, h4, fun CT K1 hK1 => l6_rangeIII E hρ hK1⟩
-
-/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.tip_average_scaled_plain_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms tip_average_scaled_plain_all
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.plainTip_fixed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
