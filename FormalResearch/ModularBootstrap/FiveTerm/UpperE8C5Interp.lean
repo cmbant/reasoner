@@ -20,7 +20,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 
 open UpperE1 UpperE6
 
-lemma thS1_eq_zero {N : ℝ} (hN : 0 < N) {a : ℝ} (h : a < N ∨ 2 * N < a)
+lemma thS1_eq_zero {N : ℝ} (_hN : 0 < N) {a : ℝ} (h : a < N ∨ 2 * N < a)
     (hd : HasDerivAt (UpperE1.thS N) (UpperE1.thS1 N a) a)
     (h1 : ∀ a : ℝ, a ≤ N → UpperE1.thS N a = 1) (h2 : ∀ a : ℝ, 2 * N ≤ a → UpperE1.thS N a = 0) :
     UpperE1.thS1 N a = 0 := by

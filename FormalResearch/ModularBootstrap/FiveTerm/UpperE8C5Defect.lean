@@ -23,7 +23,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 
 open FormalResearch.Special
 
-lemma defect_term_le {N n k : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (hN : 1 ≤ N) (hn : 2 ≤ n) (hnN : n ≤ 2 * N)
+lemma defect_term_le {N n k : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (_hN : 1 ≤ N) (hn : 2 ≤ n) (hnN : n ≤ 2 * N)
     (hk : N < k) (hkn : k ≠ n) (hu : |airyZero k - u k| ≤ D * (k : ℝ) ^ (-(2 / 3) : ℝ)) :
     defectTerm u n k ≤ 5 / 2 * D * (k : ℝ) ^ (-(1 / 3) : ℝ) / |(n : ℝ) - k| + 2 * D ^ 2 / ((n : ℝ) - k) ^ 2 := by
   have hk2 : 2 ≤ k := by omega
@@ -73,7 +73,7 @@ lemma defect_term_le {N n k : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (h
   rw [e2] at hu
   have hms : (n - k : ℝ) ^ 2 = m ^ 2 := by rw [hmdef, sq_abs]
   unfold defectTerm
-  rw [if_pos ⟨hk2, hkn⟩]
+  rw [ite_eq_left ⟨hk2, hkn⟩]
   have hA : 2 * |airyZero k - u k| / |airyZero n - airyZero k| ≤ 5 / 2 * D * s / m := by
     rw [div_le_div_iff₀ hden0 hm]
     have h1 : 2 * |airyZero k - u k| * m ≤ 2 * (D * s ^ 2) * m := by
@@ -208,7 +208,7 @@ theorem defect_sum_le {N n : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (hN
         5 / 2 * D * a * (1 + Real.log n) + 4 * D ^ 2 := by
       refine le_trans (sum_shift_le_inj (n := n) _ (fun k => n - k) ?_ ?_ h g hh0 ?_) hsh
       · intro k hk k' hk' hkk
-        simp only [coe_filter, mem_filter, Set.mem_setOf_eq, hA, mem_range] at hk hk'
+        simp only [coe_filter, mem_filter, Set.mem_ofPred_eq, hA, mem_range] at hk hk'
         simp only at hkk
         omega
       · intro k hk
@@ -233,7 +233,7 @@ theorem defect_sum_le {N n : ℕ} {u : ℕ → ℝ} {D : ℝ} (hD : 0 ≤ D) (hN
         5 / 2 * D * a * (1 + Real.log n) + 4 * D ^ 2 := by
       refine le_trans (sum_shift_le_inj (n := n) _ (fun k => k - n) ?_ ?_ h g hh0 ?_) hsh
       · intro k hk k' hk' hkk
-        simp only [coe_filter, mem_filter, Set.mem_setOf_eq, hA, mem_range] at hk hk'
+        simp only [coe_filter, mem_filter, Set.mem_ofPred_eq, hA, mem_range] at hk hk'
         simp only at hkk
         omega
       · intro k hk

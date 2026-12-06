@@ -57,7 +57,7 @@ theorem chiTildeOf_eps_lower (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (
     exact hε.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith))
   · have h2 := not_le.mp h
     have hca : chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := by
-      unfold chiTildeOf; rw [if_neg (not_le.mpr h2)]
+      unfold chiTildeOf; rw [ite_eq_right (not_le.mpr h2)]
     obtain ⟨hlt, hlow, -⟩ := hsz c hcx a ha hac
     rw [hca]
     have : epsA c a ≤ K * (chiShOf D.toOuterStripDatum P c a - xiStar) := by
@@ -101,7 +101,7 @@ theorem chiTilde_eps_lower (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ 
     exact hε.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith))
   · have h2 := not_le.mp h
     have hca : chiTilde P c a = chiSh P c a := by
-      unfold chiTilde; rw [if_neg (not_le.mpr h2)]
+      unfold chiTilde; rw [ite_eq_right (not_le.mpr h2)]
     obtain ⟨hlt, hlow, -⟩ := hsz c hcx a ha hac
     rw [hca]
     have : epsA c a ≤ K * (chiSh P c a - xiStar) := by
