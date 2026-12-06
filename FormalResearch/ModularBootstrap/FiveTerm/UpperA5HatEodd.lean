@@ -56,7 +56,7 @@ theorem eodd_ibp {lo hi : ℝ} (hlh : lo ≤ hi) {v v' : ℝ → ℝ} {m : ℝ} 
       have hv1 : v x < 1 := by
         have := hsm ⟨hxI.1.le, hxI.2.trans hx1.2⟩ hx1 hxlt
         rwa [hvx1] at this
-      rw [hf x hxm, if_neg (not_le.mpr hv1)]; ring
+      rw [hf x hxm, ite_eq_right (not_le.mpr hv1)]; ring
     rw [this]; simp
   rw [h0, zero_add]
   -- integration by parts on `[x1, hi]`
@@ -83,7 +83,7 @@ theorem eodd_ibp {lo hi : ℝ} (hlh : lo ≤ hi) {v v' : ℝ → ℝ} {m : ℝ} 
     have hv1 : 1 ≤ v x := by
       have := hsm.monotoneOn hx1 hxm hx.1
       rwa [hvx1] at this
-    rw [hf x hxm, if_pos hv1]
+    rw [hf x hxm, ite_eq_left hv1]
     have := hrel x hxm
     simp only [hG']
     linear_combination (airyAi (-(v x)) * airyAi' (-(v x))) * this

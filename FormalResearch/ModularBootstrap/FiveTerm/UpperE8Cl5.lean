@@ -30,7 +30,7 @@ lemma one_le_log_three {c : ℝ} (h : 3 ≤ c) : 1 ≤ Real.log c := by
   have h3 : Real.exp 1 ≤ c := by have := Real.exp_one_lt_d9; linarith only [this, h]
   simpa using Real.log_le_log (Real.exp_pos 1) h3
 
-lemma taper_conv {a c κ : ℝ} (ha : 0 < a) (hc : 0 < c) (hκ : 0 < κ) (hac : a ≤ κ * c) :
+lemma taper_conv {a c κ : ℝ} (ha : 0 < a) (_hc : 0 < c) (hκ : 0 < κ) (hac : a ≤ κ * c) :
     c ^ (-(2 / 3) : ℝ) * a ^ (-(4 / 3) : ℝ) ≤ κ ^ (2 / 3 : ℝ) * a ^ (-2 : ℝ) := by
   have hca : a / κ ≤ c := by rw [div_le_iff₀ hκ]; linarith only [hac]
   have h1 : c ^ (-(2 / 3) : ℝ) ≤ (a / κ) ^ (-(2 / 3) : ℝ) :=

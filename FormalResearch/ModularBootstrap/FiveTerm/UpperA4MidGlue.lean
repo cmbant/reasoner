@@ -27,7 +27,7 @@ lemma prod_erase_exp {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {L n : ℕ} (hn :
   refine prod_congr rfl fun k _ => ?_
   rw [Real.exp_log (by linarith [ha k])]
 
-lemma exp_sum_pair {ς W : ℝ} (hW : 0 ≤ W) (hς : ∀ m : ℤ, ς ≠ m) (M : ℕ) :
+lemma exp_sum_pair {ς W : ℝ} (hW : 0 ≤ W) (_hς : ∀ m : ℤ, ς ≠ m) (M : ℕ) :
     Real.exp (∑ m ∈ Icc 1 M, (Real.log (1 + W / ((m : ℝ) + ς) ^ 2) + Real.log (1 + W / ((m : ℝ) - ς) ^ 2))) =
       ∏ j ∈ range M, ((1 + W / (ς + ((j : ℝ) + 1)) ^ 2) * (1 + W / (ς - ((j : ℝ) + 1)) ^ 2)) := by
   induction M with

@@ -22,7 +22,7 @@ noncomputable def SserC (a : ℕ) (y : ℂ) : ℂ := ∑' j : ℕ, y ^ j / (((2 
 
 private lemma ofScalars_sum_eqC (c : ℕ → ℂ) (y : ℂ) :
     (FormalMultilinearSeries.ofScalars ℂ c).sum y = ∑' j : ℕ, c j * y ^ j := by
-  simp [FormalMultilinearSeries.sum, FormalMultilinearSeries.ofScalars_apply_eq, mul_comm]
+  simp [FormalMultilinearSeries.sum, mul_comm]
 
 private lemma radius_topC (a : ℕ) :
     (FormalMultilinearSeries.ofScalars ℂ (fun j : ℕ => 1 / (((2 * j + a).factorial : ℕ) : ℂ))).radius = ⊤ := by

@@ -109,7 +109,7 @@ theorem tilde_log_derivOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 �
     have heq : chiTildeOf D P c =ᶠ[𝓝 a] chiShOf D.toOuterStripDatum P c := by
       filter_upwards [Ioi_mem_nhds h2] with x hx
       unfold chiTildeOf
-      rw [if_neg (not_le.mpr hx)]
+      rw [ite_eq_right (not_le.mpr hx)]
     have hca : chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := heq.eq_of_nhds
     have hdd : deriv (chiTildeOf D P c) a = xj1Of D.toOuterStripDatum P c a := by
       rw [heq.deriv_eq]; exact (hjet c hcj a (by linarith)).1.deriv

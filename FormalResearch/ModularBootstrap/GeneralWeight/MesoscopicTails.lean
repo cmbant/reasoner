@@ -179,7 +179,7 @@ private lemma gw_continuousOn_lowerTaper
   let fSub : Icc (-R) x₀ → Icc (virasoroDeltaChart c 0) (virasoroDeltaChart c (phiR (-R))) :=
     fun x => ⟨tMap x.1, ht_maps x.1 x.2⟩
   have hfSub_cont : Continuous fSub :=
-    (continuousOn_iff_continuous_restrict.mp ht_cont).subtype_mk _
+    (continuousOn_iff_continuous_domRestrict.mp ht_cont).subtype_mk _
   have hfSub_bij : Function.Bijective fSub := by
     refine ⟨fun x y hxy => Subtype.ext (ht_anti.injOn x.2 y.2 (congrArg Subtype.val hxy)), fun y => ?_⟩
     have hy_in : y.1 ∈ Icc (tMap x₀) (tMap (-R)) := by
@@ -188,7 +188,7 @@ private lemma gw_continuousOn_lowerTaper
     exact ⟨⟨x, hx⟩, Subtype.ext htx⟩
   let e := Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective fSub hfSub_bij) hfSub_cont
   have hWR_c : Continuous (fun x : ℝ => lowerWR R (-x)) := by unfold lowerWR lowerW6; fun_prop
-  refine continuousOn_iff_continuous_restrict.mpr ?_
+  refine continuousOn_iff_continuous_domRestrict.mpr ?_
   have heq : (fun y : Icc (virasoroDeltaChart c 0) (virasoroDeltaChart c (phiR (-R))) =>
       lowerTaper phi uhat c R y.1) = fun y => lowerWR R (-(e.symm y).1) := by
     funext y
@@ -196,7 +196,7 @@ private lemma gw_continuousOn_lowerTaper
     have hx := (e.symm y).2
     rw [← hy]
     unfold lowerTaper
-    rw [if_pos (by rw [hy]; exact y.2)]
+    rw [ite_eq_left (by rw [hy]; exact y.2)]
     dsimp only [tMap]
     rw [virasoroUChart_deltaChart hc0 (abs_le.mpr (hA2_mem _ ⟨hx.1, hx.2.trans hx₀_Icc.2⟩)),
       hφ_uhat _ ⟨hx.1, hx.2.trans hx₀_Icc.2⟩]
@@ -780,7 +780,7 @@ theorem gw_mesoscopic_neg_taper (prob : FixedWeightProblem) (hw : 1 ≤ prob.w) 
           (hphiR_mono.monotoneOn ⟨le_rfl, by linarith⟩ ⟨hx.1, hx.2.trans hx₀_Icc.2⟩ hx.1)
     unfold lowerTaper
     dsimp only [phiR] at ht_mem ⊢
-    rw [if_pos (mem_Icc.mp ht_mem), virasoroUChart_deltaChart hc0 (abs_le.mpr (hA2_mem x ⟨hx.1, hx.2.trans hx₀_Icc.2⟩))]
+    rw [ite_eq_left (mem_Icc.mp ht_mem), virasoroUChart_deltaChart hc0 (abs_le.mpr (hA2_mem x ⟨hx.1, hx.2.trans hx₀_Icc.2⟩))]
     dsimp only [uhat, phi]
     rw [hφ_uhat x (hx_R.trans (hRR'.le.trans hR'_rmax)), mul_comm]
   have hfst_eq : (∫ v in (0 : ℝ)..R, lowerWR R v * (lowerF prob phi c g ((-v : ℝ) : ℂ)).re) =
@@ -1114,7 +1114,7 @@ theorem gw_mesoscopic_taper_osc (prob : FixedWeightProblem) (hw : 1 ≤ prob.w) 
           (hphiR_mono.monotoneOn ⟨le_rfl, by linarith⟩ ⟨hx.1, hx.2.trans hx₀_Icc.2⟩ hx.1)
     unfold lowerTaper
     dsimp only [tMap, phiR] at ht_mem ⊢
-    rw [if_pos (mem_Icc.mp ht_mem), virasoroUChart_deltaChart hc0
+    rw [ite_eq_left (mem_Icc.mp ht_mem), virasoroUChart_deltaChart hc0
       (abs_le.mpr (hA2_mem x ⟨hx.1, hx.2.trans hx₀_Icc.2⟩))]
     dsimp only [uhat, phi]
     rw [hφ_uhat x (hx_R.trans (hRR'.le.trans hR'_rmax))]; ring
@@ -1587,7 +1587,7 @@ theorem gw_mesoscopic_taper_trunc (prob : FixedWeightProblem) (hw : 1 ≤ prob.w
       dsimp [phiR] at hx_eq; rw [hx_eq] at h1
       rw [abs_neg, abs_le]; constructor <;> linarith [(abs_le.mp h1).1, (abs_le.mp h1).2, hut_Icc.1, hut_Icc.2]
     have htap_bd : |lowerTaper phi uhat c R t| ≤ 2 * (200 : ℝ) ^ 12 * c ^ (-2 : ℝ) := by
-      unfold lowerTaper; rw [if_pos ht_mem, huhat_x]
+      unfold lowerTaper; rw [ite_eq_left ht_mem, huhat_x]
       obtain ⟨hw_nn, _, hw_ub⟩ := lowerWR_bounds hR0 (by rwa [abs_neg])
       rw [abs_of_nonneg hw_nn]
       have hrat : |-x| / R ≤ 200 * c ^ (-(1 / 6 : ℝ)) := by

@@ -176,7 +176,7 @@ theorem log_assemblyOf (D : OuterStrip.OuterTipDatum) (P0 : CutoffParams) (hν :
     (hint.mono_set (Ioi_subset_Ioi ha1)) (fun t ht => by
       have : chiTildeOf D P0 c t = chiShOf D.toOuterStripDatum P0 c t := by
         unfold chiTildeOf
-        rw [if_neg (not_le.mpr (by linarith))]
+        rw [ite_eq_right (not_le.mpr (by linarith))]
       simp only [this])
   have hs5' := hs5 c hcs x hxξ.le ((K1 : ℝ) + 1 / 2) ha0lo ha0hi
   have htail : ∀ m : ℕ, realLogT x (chiTildeOf D P0 c (((n + (n - 1) / 2 + 1 + m : ℕ) : ℝ))) =

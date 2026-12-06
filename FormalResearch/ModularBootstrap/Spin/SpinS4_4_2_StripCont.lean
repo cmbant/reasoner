@@ -24,7 +24,7 @@ open FormalResearch.ModularBootstrap
 open FormalResearch.ModularBootstrap.PoissonJensen
 open FormalResearch.Special
 
-private lemma one_sub_mul_le_pow_s4 {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+private lemma one_sub_mul_le_pow_s4 {x : ℝ} (_hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     ∀ k : ℕ, 1 - (k : ℝ) * x ≤ (1 - x) ^ k := by
   intro k
   induction k with

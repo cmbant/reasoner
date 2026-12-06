@@ -16,7 +16,7 @@ open scoped Real
 
 namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
-lemma alg_S_one {a ε θ0 θ1 R1 A1 G0 L C0 CR CA : ℝ} (ha : 1 ≤ a) (hε : 0 < ε) (hL : 1 ≤ L) (hC0 : 0 ≤ C0)
+lemma alg_S_one {a ε θ0 θ1 R1 A1 G0 L C0 CR CA : ℝ} (ha : 1 ≤ a) (hε : 0 < ε) (hL : 1 ≤ L) (_hC0 : 0 ≤ C0)
     (hθ0 : 0 ≤ θ0) (hθ0' : θ0 ≤ 1) (hθ1s : 2 * L * C0 * |θ1| ≤ 1)
     (hG0 : |G0| * a ≤ C0 * ε) (hR1lo : ε ≤ L * (a * R1)) (hR1hi : a * R1 ≤ CR * ε)
     (hA1lo : ε ≤ L * (a * A1)) (hA1hi : a * A1 ≤ CA * ε) :
@@ -65,8 +65,8 @@ lemma alg_S_one {a ε θ0 θ1 R1 A1 G0 L C0 CR CA : ℝ} (ha : 1 ≤ a) (hε : 0
 
 
 /-- `|S_2| a² ≤ K ε`. -/
-lemma alg_S_two {a ε θ0 θ1 θ2 R1 A1 R2 A2 G0 Bθ C0 CR CA : ℝ} (ha : 1 ≤ a) (hε : 0 < ε) (hBθ : 0 ≤ Bθ)
-    (hC0 : 0 ≤ C0) (hCR : 0 ≤ CR) (hCA : 0 ≤ CA) (hθ0 : 0 ≤ θ0) (hθ0' : θ0 ≤ 1) (hθ1 : |θ1| * a ≤ Bθ)
+lemma alg_S_two {a ε θ0 θ1 θ2 R1 A1 R2 A2 G0 Bθ C0 CR CA : ℝ} (ha : 1 ≤ a) (_hε : 0 < ε) (hBθ : 0 ≤ Bθ)
+    (_hC0 : 0 ≤ C0) (hCR : 0 ≤ CR) (hCA : 0 ≤ CA) (hθ0 : 0 ≤ θ0) (hθ0' : θ0 ≤ 1) (hθ1 : |θ1| * a ≤ Bθ)
     (hθ2 : |θ2| * a ^ 2 ≤ Bθ) (hG0 : |G0| * a ≤ C0 * ε) (hR1 : 0 ≤ R1) (hA1 : 0 ≤ A1)
     (hR1hi : a * R1 ≤ CR * ε) (hA1hi : a * A1 ≤ CA * ε) (hR2 : |R2| * a ≤ CR * R1) (hA2 : |A2| * a ≤ CA * A1) :
     |R2 + θ2 * G0 + 2 * (θ1 * (A1 - R1)) + θ0 * (A2 - R2)| * a ^ 2 ≤
@@ -129,8 +129,8 @@ lemma alg_S_two {a ε θ0 θ1 θ2 R1 A1 R2 A2 G0 Bθ C0 CR CA : ℝ} (ha : 1 ≤
 
 
 /-- `|S_3| a³ ≤ K ε`. -/
-lemma alg_S_three {a ε θ0 θ1 θ2 θ3 R1 A1 R2 A2 R3 A3 G0 Bθ C0 CR CA : ℝ} (ha : 1 ≤ a) (hε : 0 < ε)
-    (hBθ : 0 ≤ Bθ) (hC0 : 0 ≤ C0) (hCR : 0 ≤ CR) (hCA : 0 ≤ CA) (hθ0 : 0 ≤ θ0) (hθ0' : θ0 ≤ 1)
+lemma alg_S_three {a ε θ0 θ1 θ2 θ3 R1 A1 R2 A2 R3 A3 G0 Bθ C0 CR CA : ℝ} (ha : 1 ≤ a) (_hε : 0 < ε)
+    (hBθ : 0 ≤ Bθ) (_hC0 : 0 ≤ C0) (hCR : 0 ≤ CR) (hCA : 0 ≤ CA) (hθ0 : 0 ≤ θ0) (hθ0' : θ0 ≤ 1)
     (hθ1 : |θ1| * a ≤ Bθ) (hθ2 : |θ2| * a ^ 2 ≤ Bθ) (hθ3 : |θ3| * a ^ 3 ≤ Bθ) (hG0 : |G0| * a ≤ C0 * ε)
     (hR1 : 0 ≤ R1) (hA1 : 0 ≤ A1) (hR1hi : a * R1 ≤ CR * ε) (hA1hi : a * A1 ≤ CA * ε)
     (hR2 : |R2| * a ≤ CR * R1) (hA2 : |A2| * a ≤ CA * A1) (hR3 : |R3| * a ^ 2 ≤ CR * R1)

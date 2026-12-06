@@ -305,7 +305,7 @@ lemma tip_poisson_slit {v0 B1 : ℝ} (hv0 : 0 < v0) (hv01 : v0 ≤ 1) (hB1 : 0 �
   have hfar : ∫ v in Ioo (0 : ℝ) 1 \ Iic T, |S v * (foldedSlitKernel ζ v - c / v ^ 2)| ≤
       q ^ 3 * B1 * T⁻¹ + q ^ 3 / v0 ^ 2 * ∫ v in Ioo (0 : ℝ) 1, |S v| / v ^ 2 := by
     have hset : Ioo (0 : ℝ) 1 \ Iic T = Ioo T 1 := by
-      ext v; simp only [mem_diff, mem_Ioo, mem_Iic, not_le]
+      ext v; simp only [Set.mem_sdiff, mem_Ioo, mem_Iic, not_le]
       constructor
       · rintro ⟨⟨_, h2⟩, h3⟩; exact ⟨h3, h2⟩
       · rintro ⟨h1, h2⟩; exact ⟨⟨by linarith, h2⟩, h1⟩

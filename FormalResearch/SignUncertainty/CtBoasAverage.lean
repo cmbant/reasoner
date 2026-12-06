@@ -138,7 +138,7 @@ theorem block_average
     (hω0 : ∀ L, 0 ≤ ω L) (hω1 : ∀ L, ω L ≤ 1) (hωi : Integrable ω)
     (hF : ∀ L, |F L| ≤ 3) (hT : ∀ L0 L, |T L0 L| ≤ 3)
     {Pb : ℝ} (hP : ∀ L0, 0 < ω L0 → -Pb ≤ ∫ L, gaussK W (L - L0) * h L * T L0 L)
-    {Q : Set ℝ} (hQ : MeasurableSet Q) {A B Kd : ℝ} (hA : 0 ≤ A) (hKd : 0 ≤ Kd)
+    {Q : Set ℝ} (hQ : MeasurableSet Q) {A B Kd : ℝ} (hA : 0 ≤ A) (_hKd : 0 ≤ Kd)
     (hD : ∀ L L0, |ω L * F L - ω L0 * T L0 L| ≤
       Q.indicator (fun L => A * |L - L0| + B * (L - L0) ^ 2) L + Kd * (L - L0) ^ 2) :
     -(Pb * ∫ L, ω L) - ((∫ L in Q, |h L|) * (A * W + B * W ^ 2) + Kd * W ^ 2 * ∫ L, |h L|) ≤
@@ -251,7 +251,7 @@ theorem block_average
       have hrhs : Integrable (fun L => |h L| * (Q.indicator (fun _ => A * W + B * W ^ 2) L + Kd * W ^ 2)) := by
         have e : ∀ L, |h L| * (Q.indicator (fun _ => A * W + B * W ^ 2) L + Kd * W ^ 2) =
             Q.indicator (fun L => |h L| * (A * W + B * W ^ 2)) L + |h L| * (Kd * W ^ 2) := fun L => by
-          by_cases hL : L ∈ Q <;> simp [hL, Set.indicator] <;> ring
+          by_cases hL : L ∈ Q <;> simp [hL, Set.indicator] ; ring
         simp_rw [e]
         exact ((hh.abs.mul_const _).indicator hQ).add (hh.abs.mul_const _)
       refine integral_mono_of_nonneg (ae_of_all _ fun L => integral_nonneg fun _ => norm_nonneg _) hrhs
@@ -282,7 +282,7 @@ theorem block_average
       (∫ L in Q, |h L|) * (A * W + B * W ^ 2) + Kd * W ^ 2 * ∫ L, |h L| := by
     have e : ∀ L, |h L| * (Q.indicator (fun _ => A * W + B * W ^ 2) L + Kd * W ^ 2) =
         Q.indicator (fun L => |h L| * (A * W + B * W ^ 2)) L + |h L| * (Kd * W ^ 2) := fun L => by
-      by_cases hL : L ∈ Q <;> simp [hL, Set.indicator] <;> ring
+      by_cases hL : L ∈ Q <;> simp [hL, Set.indicator] ; ring
     simp_rw [e]
     rw [integral_add ((hh.abs.mul_const _).indicator hQ) (hh.abs.mul_const _),
       integral_indicator hQ, integral_mul_const, integral_mul_const]

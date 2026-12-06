@@ -249,7 +249,7 @@ theorem gt_hb_shrinking_raw_terminal_src (C : CommonSource) (D : ShellHBData)
       · exact h1
     have hfarI : h n < |t - constrainedThresholdS C.src (c n) (hbPrescribedSet s n)| := by
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       exact hmem.2 ⟨htpos, hcon⟩
     have hgt : h n + constrainedThresholdS C.src (c n) (hbPrescribedSet s n) < t := by
       rcases lt_abs.mp hfarI with h1 | h1
@@ -370,7 +370,7 @@ theorem gt_hb_shrinking_raw_double_src (C : CommonSource) (D : ShellHBData)
     refine ae_of_all _ fun t ht => ?_
     have hfar : h n < |t - tStar n| := by
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       exact ht.2 ⟨ht.1.1, hcon⟩
     have hsq : (h n) ^ 2 < (t - tStar n) ^ 2 := by
       rw [sq_lt_sq, abs_of_pos hhn]
@@ -482,7 +482,7 @@ theorem gt_hb_shrinking_raw_nonS_src (C : CommonSource) (D : ShellHBData)
       analyticOrderNatAt (psiTildeSrc C.src (c n) gs) (chartUT (c n) (tS k n) : ℂ) = 2 := by
     filter_upwards [hC] with n hn gs hgs
     have := hn gs hgs k
-    rw [if_neg hkS] at this
+    rw [ite_eq_right hkS] at this
     exact this
   have hlim := gt_hb_shrinking_raw_double_src C D hc hs K hK ha_lo ha_hi hb CD hCD hη_nn hη_o
     hh_pos hh_o hrate k hkS (tStar := fun n => tS k n) (hA k).1 hzero hr_pos hr_a hr_b hr_sep ν hν

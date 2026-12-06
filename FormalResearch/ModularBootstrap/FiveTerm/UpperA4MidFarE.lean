@@ -21,9 +21,9 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarE
 open UpperA4MidOrd
 
 theorem e_sum {c nr l δ e err ρ θ' Kl κh C7 C C' Kη Ke1 D2 Kθ ν n0f Nf : ℝ}
-    (hc : 3 ≤ c) (hnr : 1 ≤ nr) (hδ : 0 ≤ δ) (hl : l = Kl * c ^ (-(2 / 3) : ℝ)) (hKl : 0 ≤ Kl)
-    (hκh : 0 ≤ κh) (hC7 : 0 ≤ C7) (hC : 0 ≤ C) (hC' : 0 ≤ C') (hKη : 0 ≤ Kη) (hKe1 : 0 ≤ Ke1) (hD2 : 0 ≤ D2)
-    (hKθ : 0 ≤ Kθ) (hν : 0 < ν)
+    (hc : 3 ≤ c) (hnr : 1 ≤ nr) (_hδ : 0 ≤ δ) (hl : l = Kl * c ^ (-(2 / 3) : ℝ)) (hKl : 0 ≤ Kl)
+    (hκh : 0 ≤ κh) (hC7 : 0 ≤ C7) (hC : 0 ≤ C) (hC' : 0 ≤ C') (hKη : 0 ≤ Kη) (_hKe1 : 0 ≤ Ke1) (hD2 : 0 ≤ D2)
+    (_hKθ : 0 ≤ Kθ) (hν : 0 < ν)
     (he : e ≤ C7 * (c ^ (-1 : ℝ) + κh * l * nr ^ (-(1 / 3) : ℝ)))
     (herr : err ≤ C * (nr ^ (-2 : ℝ) + l * nr ^ (-(1 / 3) : ℝ) + c ^ (-1 : ℝ) * Real.log c +
         l * nr ^ (2 / 3 : ℝ) / (nr - n0f) + δ * nr ^ (-(2 / 3) : ℝ)) +
@@ -73,14 +73,14 @@ theorem e_sum {c nr l δ e err ρ θ' Kl κh C7 C C' Kη Ke1 D2 Kθ ν n0f Nf : 
       2 * (l * nr ^ (-(1 / 3) : ℝ)) + (if nr ≤ 2 * n0f then Kl * (c ^ (-(2 / 3) : ℝ) * nr ^ (2 / 3 : ℝ)) else 0) := by
     have hpos : 0 < nr - n0f := by linarith
     by_cases hcase : nr ≤ 2 * n0f
-    · rw [if_pos hcase]
+    · rw [ite_eq_left hcase]
       have h4 : l * nr ^ (2 / 3 : ℝ) / (nr - n0f) ≤ l * nr ^ (2 / 3 : ℝ) := by
         rw [div_le_iff₀ hpos]
         have : 0 ≤ l * nr ^ (2 / 3 : ℝ) := mul_nonneg hl0 hpc
         nlinarith only [this, hn0, hn0']
       have h5 : l * nr ^ (2 / 3 : ℝ) = Kl * (c ^ (-(2 / 3) : ℝ) * nr ^ (2 / 3 : ℝ)) := by rw [hl]; ring
       linarith only [h4, h5, hlnr]
-    · rw [if_neg hcase]
+    · rw [ite_eq_right hcase]
       push Not at hcase
       have h4 : l * nr ^ (2 / 3 : ℝ) / (nr - n0f) ≤ 2 * (l * nr ^ (-(1 / 3) : ℝ)) := by
         rw [div_le_iff₀ hpos]

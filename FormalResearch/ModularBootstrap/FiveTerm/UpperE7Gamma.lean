@@ -38,7 +38,7 @@ lemma Dq_near (hL0 : 0 ≤ L) (hf : ∀ t ∈ Icc a b, HasDerivAt f (f1 t) t)
   · have hl := lin_approx hL0 hf hL hy hx
     have hyx : y - x ≠ 0 := sub_ne_zero.2 h
     have e : Dq f f1 x y - f1 x = (f y - f x - f1 x * (y - x)) / (y - x) := by
-      unfold Dq; rw [if_neg h]
+      unfold Dq; rw [ite_eq_right h]
       have : x - y ≠ 0 := sub_ne_zero.2 (Ne.symm h)
       field_simp
       ring
@@ -83,9 +83,9 @@ lemma Dq_side (hL0 : 0 ≤ L) (hf : ∀ t ∈ Icc a b, HasDerivAt f (f1 t) t)
         _ = L * |(x - t) ^ 2| := by rw [abs_of_nonneg (sq_nonneg _)])
     (left_mem_uIcc) (right_mem_uIcc)
   have e1 : Dq f f1 x y = (f x - f y) / (x - y) := by
-    unfold Dq; rw [if_neg (hne y left_mem_uIcc)]
+    unfold Dq; rw [ite_eq_right (hne y left_mem_uIcc)]
   have e2 : Dq f f1 x y' = (f x - f y') / (x - y') := by
-    unfold Dq; rw [if_neg (hne y' right_mem_uIcc)]
+    unfold Dq; rw [ite_eq_right (hne y' right_mem_uIcc)]
   rw [e1, e2]
   have := key
   rw [Real.norm_eq_abs, Real.norm_eq_abs] at this
@@ -106,25 +106,25 @@ lemma Dq_lip (hL0 : 0 ≤ L) (hf : ∀ t ∈ Icc a b, HasDerivAt f (f1 t) t)
       · rcases le_total y' x with h' | h'
         · have : y = x ∨ y' = x := by
             by_contra hc
-            push_neg at hc
+            push Not at hc
             have a1 : y - x < 0 := lt_of_le_of_ne (by linarith) (sub_ne_zero.2 hc.1)
             have a2 : y' - x < 0 := lt_of_le_of_ne (by linarith) (sub_ne_zero.2 hc.2)
             nlinarith
           rcases this with h0 | h0
           · subst h0; simp [abs_sub_comm]
-          · subst h0; simp [abs_sub_comm]
+          · subst h0; simp
         · rw [abs_of_nonpos (by linarith), abs_of_nonneg (by linarith), abs_of_nonpos (by linarith)]; ring
       · rcases le_total y' x with h' | h'
         · rw [abs_of_nonneg (by linarith), abs_of_nonpos (by linarith), abs_of_nonneg (by linarith)]; ring
         · have : y = x ∨ y' = x := by
             by_contra hc
-            push_neg at hc
+            push Not at hc
             have a1 : 0 < y - x := lt_of_le_of_ne (by linarith) (Ne.symm (sub_ne_zero.2 hc.1))
             have a2 : 0 < y' - x := lt_of_le_of_ne (by linarith) (Ne.symm (sub_ne_zero.2 hc.2))
             nlinarith
           rcases this with h0 | h0
           · subst h0; simp [abs_sub_comm]
-          · subst h0; simp [abs_sub_comm]
+          · subst h0; simp
     have h3 : |Dq f f1 x y - Dq f f1 x y'| ≤ |Dq f f1 x y - f1 x| + |Dq f f1 x y' - f1 x| := by
       have := abs_sub_le (Dq f f1 x y) (f1 x) (Dq f f1 x y')
       rwa [abs_sub_comm (f1 x) (Dq f f1 x y')] at this
@@ -134,8 +134,8 @@ lemma Dq_lip (hL0 : 0 ≤ L) (hf : ∀ t ∈ Icc a b, HasDerivAt f (f1 t) t)
 lemma Dq_ge (hf : ∀ t ∈ Icc a b, HasDerivAt f (f1 t) t) (hq : ∀ t ∈ Icc a b, 1 / 4 ≤ f1 t) {x y : ℝ}
     (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) : 1 / 4 ≤ Dq f f1 x y := by
   by_cases h : y = x
-  · simp only [Dq, h, if_true]; exact hq x hx
-  · unfold Dq; rw [if_neg h]
+  · simp only [Dq, h, ite_true]; exact hq x hx
+  · unfold Dq; rw [ite_eq_right h]
     have hsub : uIcc y x ⊆ Icc a b := uIcc_subset_Icc hy hx
     rcases lt_or_gt_of_ne h with hlt | hgt
     · obtain ⟨ξ, hξ, hd⟩ := exists_hasDerivAt_eq_slope f f1 hlt
@@ -170,7 +170,7 @@ lemma quot_lip {u u' v v' U A B : ℝ} (hv : 1 / 4 ≤ v) (hv' : 1 / 4 ≤ v') (
   exact (abs_add_le _ _).trans (add_le_add h1 h2)
 
 /-- `Γ` is `O(M_2 λ)` and `O(λ)`-Lipschitz in the site variable. -/
-theorem gam_bounds {M L L2 lam : ℝ} (hL0 : 0 ≤ L) (hM : 0 ≤ M) (hL2 : 0 ≤ L2) (hlam : 0 ≤ lam)
+theorem gam_bounds {M L L2 lam : ℝ} (hL0 : 0 ≤ L) (hM : 0 ≤ M) (_hL2 : 0 ≤ L2) (hlam : 0 ≤ lam)
     (hf : ∀ t ∈ Icc a b, HasDerivAt f (f1 t) t) (hq : ∀ t ∈ Icc a b, 1 / 4 ≤ f1 t)
     (hL : ∀ t ∈ Icc a b, ∀ s ∈ Icc a b, |f1 t - f1 s| ≤ L * |t - s|)
     (hM2 : ∀ t ∈ Icc a b, |f2 t| ≤ M)
@@ -273,7 +273,7 @@ lemma gam_eqOf (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc : 0 < c) {x 
     Gam (tauHatOf D P c) (deriv (tauHatOf D P c)) (deriv (deriv (tauHatOf D P c))) (lam c) x y =
       deriv (deriv (tauHatOf D P c)) y / deriv (tauHatOf D P c) y * (x - y) / (sigmaHatOf D P c x - sigmaHatOf D P c y) := by
   unfold Gam Dq sigmaHatOf
-  rw [if_neg hxy]
+  rw [ite_eq_right hxy]
   have hl : lam c ≠ 0 := (lam_pos7 hc).ne'
   have hx' : x - y ≠ 0 := sub_ne_zero.2 (Ne.symm hxy)
   by_cases hd : tauHatOf D P c x - tauHatOf D P c y = 0

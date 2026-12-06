@@ -139,8 +139,8 @@ theorem mid_pt_all_ewOf (D : OuterStrip.UpperDatum) {C0 C1 Cs CT Ca K a0 : ℝ} 
   exact h P c Cθ t t1 t2 t3 w w1 w2 n d v ew η cm (UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c)
     (UpperE8.epsUOf D P c) (deriv (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c) (n : ℝ))
     (UpperE1.xj1Of D.toOuterStripDatum P.toCutoffParams c (n : ℝ)) (UpperE8.wtip_tail_hypOf D P c)
-    (fun k _ hk => by unfold UpperE8.uSiteOf; rw [if_pos hk])
-    (fun k hk => by unfold UpperE8.epsUOf; rw [if_neg (fun h => absurd h.2 (by omega))]) hCθ hν hc h3a hS hnode hW hwex hwbr hxd hesm hdisp
+    (fun k _ hk => by unfold UpperE8.uSiteOf; rw [ite_eq_left hk])
+    (fun k hk => by unfold UpperE8.epsUOf; rw [ite_eq_right (fun h => absurd h.2 (by omega))]) hCθ hν hc h3a hS hnode hW hwex hwbr hxd hesm hdisp
     (fun m h3 h4 hA => UpperE8.t1_rel_airyOf D.toOuterTipDatum hC0 hS P.toCutoffParams c hnode (Cd := Cs) (Λ := lam c) hdisp
       (n := m) h3 h4 hA)
 
@@ -349,7 +349,7 @@ theorem e8cellMidNearOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellMidNe
     exact div_nonneg (Real.arcosh_nonneg (by linarith only [le_max_right (OuterStrip.coshm1Of D P c n) 0])) (by positivity)
   have hηs4 : UpperE6.etaSharpOf D.toOuterTipDatum P c (n : ℝ) < 1 / 4 := by
     by_contra h
-    push_neg at h
+    push Not at h
     nlinarith only [h, hηs, hη4, hη0']
   have hηs2 : UpperE6.etaSharpOf D.toOuterTipDatum P c (n : ℝ) ^ 2 ≤ CE * lam c * (n : ℝ) ^ (2 / 3 : ℝ) := hηs.trans hη2
   have hcmη := etaSharpOf_sinh D (P := P) (c := c) (a := (n : ℝ)) hcm
@@ -429,7 +429,7 @@ theorem e8cellMidNearOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellMidNe
       refine le_trans (mul_le_mul_of_nonneg_left ?_ hX) hmain
       have h1 : 0 ≤ Ea * (abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := mul_nonneg hEa hH0
       nlinarith only [hslot, hCe0, hgate, h1]
-    · push_neg at hgate
+    · push Not at hgate
       have h1 : 0 ≤ Ea * (abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := mul_nonneg hEa hH0
       have h2 : 1 < C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
           abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by
@@ -440,7 +440,7 @@ theorem e8cellMidNearOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellMidNe
             abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ))) ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos hX (by linarith only [h2])
       linarith only [this, hW0]
-  · push_neg at hn1
+  · push Not at hn1
     have h2 : 1 ≤ C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
           abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := by
       have hC0' : 0 ≤ C := by linarith only [hC1]

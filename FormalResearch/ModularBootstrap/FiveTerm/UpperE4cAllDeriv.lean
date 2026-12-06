@@ -40,10 +40,10 @@ lemma weight_tail_eq_indicator (p τ s X : ℝ) :
   unfold aiTail airyPrimB
   by_cases hs : s ≤ X
   · have ht : ¬ 0 < s - X := not_lt.mpr (by linarith only [hs])
-    rw [Set.indicator_of_mem (show s ∈ Iic X from hs), if_neg ht]
+    rw [Set.indicator_of_mem (show s ∈ Iic X from hs), ite_eq_right ht]
     ring
   · have ht : 0 < s - X := sub_pos.mpr (lt_of_not_ge hs)
-    rw [Set.indicator_of_notMem (show s ∉ Iic X from hs), if_pos ht]
+    rw [Set.indicator_of_notMem (show s ∉ Iic X from hs), ite_eq_left ht]
     ring
 
 /-- The indicator part `H(X) = ∫_0^∞ 1_{s ≤ X} w(s) ds`. -/
@@ -176,9 +176,9 @@ lemma hasDerivAt_e4cH_neg {τ : ℝ} {X₀ : ℝ} (h0 : X₀ < 0) : HasDerivAt (
 lemma hasDerivAt_e4cH {τ : ℝ} (hτ : 0 < τ) {X₀ : ℝ} (h0 : X₀ ≠ 0) :
     HasDerivAt (e4cH τ) (if 0 < X₀ then airyLaplaceWeight (-(1 / 2)) τ X₀ else 0) X₀ := by
   rcases lt_or_gt_of_ne h0 with hn | hp
-  · rw [if_neg (not_lt.mpr hn.le)]
+  · rw [ite_eq_right (not_lt.mpr hn.le)]
     exact hasDerivAt_e4cH_neg hn
-  · rw [if_pos hp]
+  · rw [ite_eq_left hp]
     exact hasDerivAt_e4cH_pos hτ hp
 
 /-- `H` is continuous everywhere (dominated convergence: the indicator is locally constant in `X` at each `s ≠ X₀`). -/
@@ -245,7 +245,7 @@ theorem hasDerivAt_pprim_v {τ : ℝ} (hτ : 0 < τ) {v : ℝ} (hv : v ≠ 0) :
   have hsp : Real.sqrt π ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
   by_cases hv' : 0 < v
   · have hkv : 0 < (2 : ℝ) ^ (2 / 3 : ℝ) * v := mul_pos hk hv'
-    rw [if_pos hv', if_pos hkv]
+    rw [ite_eq_left hv', ite_eq_left hkv]
     unfold airyLaplaceWeight
     have he : Real.exp (-((2 : ℝ) ^ (2 / 3 : ℝ) * τ * v)) =
         Real.exp (-(τ * ((2 : ℝ) ^ (2 / 3 : ℝ) * v))) := by ring_nf
@@ -253,7 +253,7 @@ theorem hasDerivAt_pprim_v {τ : ℝ} (hτ : 0 < τ) {v : ℝ} (hv : v ≠ 0) :
     field_simp
     ring
   · have hkv : ¬ 0 < (2 : ℝ) ^ (2 / 3 : ℝ) * v := fun h => hv' ((mul_pos_iff_of_pos_left hk).mp h)
-    rw [if_neg hv', if_neg hkv]
+    rw [ite_eq_right hv', ite_eq_right hkv]
     field_simp
     ring
 

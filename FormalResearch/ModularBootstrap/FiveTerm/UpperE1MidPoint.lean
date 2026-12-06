@@ -142,7 +142,7 @@ theorem mid_pointOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kTip
   have hkle2 : (k : ℝ) ≤ 2 * (Nsplit P c : ℝ) := by linarith
   have hchi : chiTildeOf D P c k = tauHatInvOf D P c (lam c * airySite k) := by
     unfold chiTildeOf
-    rw [if_pos hkle2, hθ]; ring_nf
+    rw [ite_eq_left hkle2, hθ]; ring_nf
   obtain ⟨hx1, hx2, hx3⟩ := htinv c hct (lam c * airySite k) hlams1 hlams2
   rw [← hchi] at hx1 hx2 hx3
   have hxi : xiStar < chiTildeOf D P c k := by

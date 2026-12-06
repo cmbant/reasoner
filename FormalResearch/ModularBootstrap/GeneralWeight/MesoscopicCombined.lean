@@ -914,7 +914,7 @@ theorem generalWeight_mesoscopicCombined (prob : FixedWeightProblem) (hw : 1 ≤
       dsimp only [tMap, phiR, t0] at hle ⊢; rwa [hx₀_zero] at hle,
       ht_anti.antitoneOn ⟨le_rfl, hx₀_Icc.1⟩ hx hx.1⟩
     let fSub : Icc (-R) x₀ → Icc t0 tL := fun x => ⟨tMap x.1, ht_maps x.1 x.2⟩
-    have hfSub_cont : Continuous fSub := (continuousOn_iff_continuous_restrict.mp ht_cont).subtype_mk _
+    have hfSub_cont : Continuous fSub := (continuousOn_iff_continuous_domRestrict.mp ht_cont).subtype_mk _
     have hfSub_bij : Function.Bijective fSub := by
       refine ⟨fun x y hxy => Subtype.ext (ht_anti.injOn x.2 y.2 (congrArg Subtype.val hxy)), fun y => ?_⟩
       have hy_in : y.1 ∈ Icc (tMap x₀) (tMap (-R)) := by
@@ -924,14 +924,14 @@ theorem generalWeight_mesoscopicCombined (prob : FixedWeightProblem) (hw : 1 ≤
     let e := Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective fSub hfSub_bij) hfSub_cont
     have htap_c : ContinuousOn tap (Icc t0 tL) := by
       have hWR_c' : Continuous (fun x : ℝ => lowerWR R (-x)) := by unfold lowerWR lowerW6; fun_prop
-      refine continuousOn_iff_continuous_restrict.mpr ?_
+      refine continuousOn_iff_continuous_domRestrict.mpr ?_
       have heq : (fun y : Icc t0 tL => tap y.1) = fun y => lowerWR R (-(e.symm y).1) := by
         funext y
         have hy : tMap (e.symm y).1 = y.1 := congrArg Subtype.val (e.apply_symm_apply y)
         have hx := (e.symm y).2
         have hx_R : |(e.symm y).1| ≤ R := abs_le.mpr ⟨hx.1, hx.2.trans hx₀_Icc.2⟩
         rw [← hy]; dsimp only [tap]; unfold lowerTaper
-        rw [if_pos (mem_Icc.mp (by rw [hy]; exact y.2))]
+        rw [ite_eq_left (mem_Icc.mp (by rw [hy]; exact y.2))]
         dsimp only [tMap, phiR, uhat, phi]
         rw [virasoroUChart_deltaChart hc0 (abs_le.mpr (hA2_mem _ ⟨hx.1, hx.2.trans hx₀_Icc.2⟩)),
           hφ_uhat _ (hx_R.trans (hRR'.le.trans hR'_rmax))]
@@ -943,7 +943,7 @@ theorem generalWeight_mesoscopicCombined (prob : FixedWeightProblem) (hw : 1 ≤
       have htx' : tMap x = t := congrArg Subtype.val htx
       have hx_R : |x| ≤ R := abs_le.mpr ⟨hx.1, hx.2.trans hx₀_Icc.2⟩
       rw [← htx']; dsimp only [tap]; unfold lowerTaper
-      rw [if_pos (mem_Icc.mp (by rw [htx']; exact ht_mem))]
+      rw [ite_eq_left (mem_Icc.mp (by rw [htx']; exact ht_mem))]
       dsimp only [tMap, phiR, uhat, phi]
       rw [virasoroUChart_deltaChart hc0 (abs_le.mpr (hA2_mem x ⟨hx.1, hx.2.trans hx₀_Icc.2⟩)),
         hφ_uhat x (hx_R.trans (hRR'.le.trans hR'_rmax))]
@@ -980,7 +980,7 @@ theorem generalWeight_mesoscopicCombined (prob : FixedWeightProblem) (hw : 1 ≤
     have htap_one_Ioi : EqOn (fun t => tap t * dm t * (1 + 2 * sc t)) (fun t => dm t + 2 * (dm t * sc t)) (Ioi tL) := by
       intro t ht
       have hnot : ¬(t0 ≤ t ∧ t ≤ tL) := fun h => not_le.mpr (mem_Ioi.mp ht) h.2
-      dsimp [tap]; unfold lowerTaper; rw [if_neg hnot]; ring
+      dsimp [tap]; unfold lowerTaper; rw [ite_eq_right hnot]; ring
     have hband_Ioi_L_int : IntegrableOn (fun t => tap t * dm t * (1 + 2 * sc t)) (Ioi tL) :=
       ((hdm_int.mono_set (Ioi_subset_Ioi ht0_le_tL)).add
         ((hdm_sc_int.mono_set (Ioi_subset_Ioi ht0_le_tL)).const_mul 2)).congr_fun htap_one_Ioi.symm measurableSet_Ioi

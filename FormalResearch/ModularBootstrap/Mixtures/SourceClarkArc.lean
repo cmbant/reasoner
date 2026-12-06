@@ -126,7 +126,7 @@ lemma clark_airyPQM_eq (α : ℝ) (hα : Real.sin α ≠ 0) (u : ℂ) :
 `z_1(α) < R`, and the arc estimate holds at the node sum of `ShellHBData.clark`. -/
 def ClarkArcSrcData {C : CommonSource} (Q : LemmaQSrcData C) (σ μ₀ : ℝ) (k₀ : ℕ) : Prop :=
   ∀ k : ℕ, k₀ ≤ k → ∃ R : ℝ, (k : ℝ) ≤ R ∧ R ≤ k + 1 ∧
-    (∀ α : ℝ, ∀ hsin : Real.sin α ≠ 0, σ ≤ |Real.sin α| → clarkNode α 1 < R →
+    (∀ α : ℝ, ∀ _hsin : Real.sin α ≠ 0, σ ≤ |Real.sin α| → clarkNode α 1 < R →
       ∀ n : ℕ, 1 ≤ n → clarkNode α n ≠ -R) ∧
     ∀ α : ℝ, ∀ hsin : Real.sin α ≠ 0, σ ≤ |Real.sin α| →
       ∀ {c' T L' ℓ : ℝ}, Q.cQ ≤ c' → (3 * π) ^ (12 : ℕ) ≤ c' →

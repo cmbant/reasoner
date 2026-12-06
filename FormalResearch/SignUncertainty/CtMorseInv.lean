@@ -143,7 +143,7 @@ theorem exists_inv_chart (hw : 0 < w) (hd : ∀ y ∈ Icc (1 - w) (1 + w), HasDe
     · intro h; rw [h] at hXt; linarith [hZ.2]
   set T : ℝ → ℝ := fun Z => if hZ : Z ∈ Ioo (-(w / 2)) (w / 2) then (hsurj Z hZ).choose else 0 with hT
   have h1 : ∀ Z ∈ Ioo (-(w / 2)) (w / 2), T Z ∈ Ioo (1 - w) (1 + w) ∧ X (T Z) = Z := fun Z hZ => by
-    simp only [hT, dif_pos hZ]; exact (hsurj Z hZ).choose_spec
+    simp only [hT, dite_eq_left hZ]; exact (hsurj Z hZ).choose_spec
   have h2 : ∀ y ∈ Ioo (1 - w) (1 + w), X y ∈ Ioo (-(w / 2)) (w / 2) → T (X y) = y := fun y hy hXy => by
     obtain ⟨hI, hs⟩ := h1 _ hXy
     exact hmono.injOn (Ioo_subset_Icc_self hI) (Ioo_subset_Icc_self hy) hs
