@@ -30,7 +30,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE7
 open FormalResearch.ModularBootstrap.FiveTerm.UpperDesign FormalResearch.ModularBootstrap.FiveTerm.UpperE1
   FormalResearch.Special
 
-lemma vol_le_of_diam {Y : Set ℝ} {ℓ : ℝ} (hℓ : 0 ≤ ℓ) (h : ∀ x ∈ Y, ∀ y ∈ Y, |x - y| ≤ ℓ) :
+lemma vol_le_of_diam {Y : Set ℝ} {ℓ : ℝ} (_hℓ : 0 ≤ ℓ) (h : ∀ x ∈ Y, ∀ y ∈ Y, |x - y| ≤ ℓ) :
     volume Y ≤ ENNReal.ofReal ℓ := by
   refine (Real.volume_le_diam Y).trans ?_
   exact Metric.ediam_le_of_forall_dist_le fun x hx y hy => by rw [Real.dist_eq]; exact h x hx y hy
@@ -176,7 +176,7 @@ lemma sum_Q_le {Kp Ks κ L : ℝ} {N : ℕ} (hN : 2 ≤ N) (hKp : 0 ≤ Kp) (hKs
     intro n hn
     have hn2 := (Finset.mem_Icc.1 hn).1
     have hn1 : n ≠ 1 := by omega
-    rw [if_neg hn1, if_neg hn1]
+    rw [ite_eq_right hn1, ite_eq_right hn1]
     have h3 := rpow_third_cube n (by omega)
     have h2 := rpow_third_sq n
     set p : ℝ := (n : ℝ) ^ (-(1 / 3) : ℝ) with hp
@@ -220,7 +220,7 @@ lemma sum_Q_le {Kp Ks κ L : ℝ} {N : ℕ} (hN : 2 ≤ N) (hKp : 0 ≤ Kp) (hKs
   have hfin := mul_le_mul_of_nonneg_left hmid hK60
   have hone : (if (1 : ℕ) = 1 then Ks * L else 3 * Kp * (L * (((1 : ℕ) : ℝ) ^ (-(1 / 3) : ℝ)) ^ 2 + L * √L * ((1 : ℕ) : ℝ) ^ (-(1 / 3) : ℝ) + L ^ 2)) *
       (if (1 : ℕ) = 1 then 19 * L / κ else 20 * L * ((1 : ℕ) : ℝ) ^ (-(1 / 3) : ℝ) / κ) = 19 * Ks / κ * L ^ 2 := by
-    simp only [if_true]; field_simp
+    simp only [ite_true]; field_simp
   rw [hone]
   have hK19 : 0 ≤ 19 * Ks / κ := by positivity
   nlinarith [mul_nonneg hK19 (mul_nonneg (sq_nonneg L) hlog), hfin, hsum2, hext, hfull, mul_nonneg hK19 (sq_nonneg L)]
@@ -284,7 +284,7 @@ theorem start_ptOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10
   obtain ⟨hy, -, he0, he8, heE, -⟩ := hdata 2 le_rfl (by omega)
   have hs2 : kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c ((2 : ℕ) : ℝ)) = |airyZero 2| := by
     have h1 := hU c hcu 2 le_rfl (by omega)
-    have h2 : UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c 2 = airyZero 2 := by unfold UpperE8.uSiteOf; exact if_pos (by omega)
+    have h2 : UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c 2 = airyZero 2 := by unfold UpperE8.uSiteOf; exact ite_eq_left (by omega)
     rw [h2] at h1
     rw [abs_of_neg (airyZero_neg 2)]; linarith
   obtain ⟨hbl, hder⟩ := hbil c hcb
@@ -440,7 +440,7 @@ theorem nearSite_intOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip 
     intro k hk hkN
     refine ⟨(hdata k hk (by omega)).1, ?_⟩
     have h1 := hU c hcu k hk (by omega)
-    have h2 : UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k = airyZero k := by unfold UpperE8.uSiteOf; exact if_pos hkN
+    have h2 : UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k = airyZero k := by unfold UpperE8.uSiteOf; exact ite_eq_left hkN
     rw [h2] at h1
     rw [abs_of_neg (airyZero_neg k)]; linarith
   obtain ⟨hchi_mono, -⟩ := hχm c hcm
@@ -582,7 +582,7 @@ theorem nearSite_intOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip 
         unfold nearGOf; rw [hfil, Finset.sum_singleton]
       have hxm := (hZ x hx.1 hx.2 hxZ).2 2 le_rfl h2N
       have := hst c hcst hH h2N x hx.1 hx.2 hxY.2.2 hxm ‖UpperE8.WtipOf D P c d ((-(kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x) : ℝ) : ℂ)‖ (norm_nonneg _) (hWC _)
-      simp only [if_true]
+      simp only [ite_true]
       rw [hG1]; exact this
     · have hn2 : 2 ≤ n := by have := (Finset.mem_Icc.1 hn).1; omega
       have hnN := (Finset.mem_Icc.1 hn).2
@@ -590,7 +590,7 @@ theorem nearSite_intOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip 
         obtain ⟨-, h1, h2⟩ := hxY
         exact ⟨h1.resolve_left hn1, h2⟩
       have hne := (hZ x hx.1 hx.2 hxZ).1
-      simp only [if_neg hn1]
+      simp only [ite_eq_right hn1]
       have hq : 0 ≤ Kp * (L * ((n : ℝ) ^ (-(1 / 3) : ℝ)) ^ 2 + L * √L * (n : ℝ) ^ (-(1 / 3) : ℝ) + L ^ 2) := by
         have := Real.rpow_nonneg (Nat.cast_nonneg n) (-(1 / 3) : ℝ)
         positivity
@@ -633,7 +633,7 @@ theorem nearSite_intOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip 
     have h1 := (hbl x hxI y hyI).1
     by_cases hn1 : n = 1
     · subst hn1
-      simp only [if_true]
+      simp only [ite_true]
       have hl := hxarg c hcx
       have hxl : -1 ≤ kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x := by
         have := mul_le_mul_of_nonneg_left (hσmono _ ⟨le_rfl, by linarith [xiStar_pos]⟩ _ hxI hx.1.1) hκ.le
@@ -660,7 +660,7 @@ theorem nearSite_intOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip 
         _ ≤ 19 * L / kappaComb := by
           rw [show 4 * L * (23 / 5 / kappaComb) = (92 / 5) * L / kappaComb by ring]
           exact div_le_div_of_nonneg_right (by nlinarith [hl0]) hκ.le
-    · simp only [if_neg hn1]
+    · simp only [ite_eq_right hn1]
       have hn2 : 2 ≤ n := by have := (Finset.mem_Icc.1 hn).1; omega
       have hw := airy_cell_width hn2
       obtain ⟨-, hx1, hx2⟩ := hx

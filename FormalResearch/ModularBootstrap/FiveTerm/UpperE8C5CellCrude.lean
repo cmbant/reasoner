@@ -23,7 +23,7 @@ open FormalResearch.ModularBootstrap.FiveTerm FormalResearch.ModularBootstrap.Fi
   FormalResearch.ModularBootstrap.Upper.Comb
 
 theorem pi0_crudeOf (D : OuterStrip.UpperDatum) {Cs Cq Dδ Vl K : ℝ} (hCs : 0 ≤ Cs) (hCq : 0 ≤ Cq)
-    (hDδ : 0 ≤ Dδ) (hVl : 0 < Vl) (hK : 0 ≤ K) :
+    (hDδ : 0 ≤ Dδ) (hVl : 0 < Vl) (_hK : 0 ≤ K) :
     ∀ (P : UpperParams) (c : ℝ) (n : ℕ), P.toCutoffParams.ν0 ≤ kTip → 1 ≤ c →
       (∀ k : ℕ, 2 ≤ k →
         |airyZero k - uSiteOf D.toOuterTipDatum P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →
@@ -172,7 +172,7 @@ theorem pi0_crudeOf (D : OuterStrip.UpperDatum) {Cs Cq Dδ Vl K : ℝ} (hCs : 0 
   rw [← mul_div_assoc]
   exact div_le_div_of_nonneg_right hnum hG.le
 
-theorem pi0_crude {Cs Cq Dδ Vl K : ℝ} (hCs : 0 ≤ Cs) (hCq : 0 ≤ Cq) (hDδ : 0 ≤ Dδ) (hVl : 0 < Vl) (hK : 0 ≤ K) :
+theorem pi0_crude {Cs Cq Dδ Vl K : ℝ} (hCs : 0 ≤ Cs) (hCq : 0 ≤ Cq) (hDδ : 0 ≤ Dδ) (hVl : 0 < Vl) (_hK : 0 ≤ K) :
     ∀ (P : UpperParams) (c : ℝ) (n : ℕ), P.toCutoffParams.ν0 ≤ kTip → 1 ≤ c →
       (∀ k : ℕ, 2 ≤ k →
         |airyZero k - uSite P.toCutoffParams c k| ≤ Cs * lam c * (k : ℝ) ^ (-(2 / 3) : ℝ)) →

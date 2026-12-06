@@ -213,7 +213,7 @@ theorem fexact_window_unifOf (D : UpperDatum) : ∃ r1 : ℝ, 0 < r1 ∧ r1 < xi
     (fun _ hδ0 hδ1 _ hx => fnorm_posOf D hδ0 hδ1 hx)
 
 /-- **Uniform `E`-window of `E7`.**  The radius is the minimum of absolute window radii; `c_1` depends on `P`, `ν`. -/
-theorem e7_E_window_unifOf (D : UpperDatum) : ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∀ (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10),
+theorem e7_E_window_unifOf (D : UpperDatum) : ∃ r1 : ℝ, 0 < r1 ∧ r1 < xiStar ∧ ∀ (P : UpperParams) (_hν : P.toCutoffParams.ν0 ≤ kTip / 10),
     ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
       (∀ k : ℕ, 2 ≤ k → 0 < epsPrimeOf D P c k) → (∀ k : ℕ, 2 ≤ k → epsPrimeOf D P c k ≤ 1 / 8) → ∀ d : ℝ, |d| ≤ 1 / 100 →
       ∀ lo : ℝ, xiStar - r1 ≤ lo → lo ≤ xiStar →

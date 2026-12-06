@@ -502,7 +502,7 @@ theorem upperIbp_left_tail {lam ah s₁ s₂ d x' Wa : ℝ} {V V1 V2 : ℝ → �
     have h2 := h1.star
     have e : (fun u => starRingEnd ℂ ((fun t => starRingEnd ℂ (BL (-t))) (-u))) = BL := by
       funext u; simp
-    simp only [Function.comp_def, e] at h2
+    simp only [Function.comp_def] at h2
     have hval : BLd = star ((-1 : ℝ) • B1t (-V (-s₁))) := by
       rw [hBLd, neg_smul, one_smul, star_neg]; rfl
     have hfun : (fun x : ℝ => star ((starRingEnd ℂ) (BL (- -x)))) = BL := by
@@ -558,7 +558,7 @@ theorem upperIbp_left_tail {lam ah s₁ s₂ d x' Wa : ℝ} {V V1 V2 : ℝ → �
       Real.norm_of_nonneg hlam.le]
     simp
   have hc1c : starRingEnd ℂ (1 / (Complex.I * (lam : ℂ))) = -(1 / (Complex.I * (lam : ℂ))) := by
-    simp only [map_div₀, map_one, map_mul, Complex.conj_I, Complex.conj_ofReal, one_div, neg_mul, inv_neg, map_inv₀]
+    simp only [map_mul, Complex.conj_I, Complex.conj_ofReal, one_div, neg_mul, inv_neg, map_inv₀]
   have hc2c : starRingEnd ℂ ((1 / (Complex.I * (lam : ℂ))) ^ 2) = (1 / (Complex.I * (lam : ℂ))) ^ 2 := by
     rw [map_pow, hc1c, neg_sq]
   refine ⟨Rarc + (1 / (Complex.I * (lam : ℂ))) ^ 2 * starRingEnd ℂ Q, ?_, ?_⟩
@@ -657,7 +657,7 @@ theorem upperIbp_c11_tail {lam ah s₁ s₂ d x' Wa : ℝ} {V V1 V2 : ℝ → �
     refine ⟨?_, ?_⟩
     · change (((y : ℂ) + (t : ℂ) * Complex.I).re) ∈ uIcc (-s₁) s₁
       simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-        Complex.ofReal_im, mul_zero, sub_zero, mul_one, sub_self, add_zero]
+        Complex.ofReal_im, mul_zero, mul_one, sub_self, add_zero]
       rw [Set.uIcc_of_le (by linarith)]
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
       rcases hy with h | h <;> (rw [h]; constructor <;> linarith)

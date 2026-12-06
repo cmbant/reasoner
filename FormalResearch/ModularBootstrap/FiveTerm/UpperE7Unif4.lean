@@ -221,7 +221,7 @@ theorem xiDet_deriv_envelope_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ 
           rw [h]; exact le_add_of_nonneg_left (by positivity)
 
 /-- **Uniform far-tail bound on the left of `ξ_*`.**  The radius is absolute; `C`, `c_1` depend on `P`, `ν`, `Ce`. -/
-theorem xiDet_far_tail_left_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ (P : UpperParams) (hν : P.ν0 ≤ kTip / 10)
+theorem xiDet_far_tail_left_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ (P : UpperParams) (_hν : P.ν0 ≤ kTip / 10)
     (Ce : ℝ), ∃ C c1 : ℝ, 0 < C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
       (∀ k : ℕ, 2 ≤ k → 0 < coshm1Of D P c k ∧ etaOf D P c k < 1 / 4 ∧ 0 ≤ epsPrimeOf D P c k ∧ epsPrimeOf D P c k ≤ 1 / 8) →
       (∀ k : ℕ, P.n0 < k → k ≤ 2 * Nsplit P.toCutoffParams c →
@@ -309,7 +309,7 @@ theorem xiDet_far_tail_left_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ �
         nlinarith
 
 /-- **Uniform lobe bound for `XiDetOf` differences.**  The radius is absolute; `A`, `c_1` depend on `P`, `ν`, `Ce`. -/
-theorem xiDet_diff_lobe_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce : ℝ),
+theorem xiDet_diff_lobe_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ (P : UpperParams) (_hν : P.ν0 ≤ kTip / 10) (Ce : ℝ),
     ∃ A c1 : ℝ, 0 ≤ A ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → HeightHypsOf D P Ce c →
       ∀ x : ℝ, xiStar - ρ ≤ x → x ≤ xiStar →
         |∑ k ∈ Icc 2 (2 * Nsplit P.toCutoffParams c), XiDetOf D P c k x -
@@ -363,7 +363,7 @@ theorem xiDet_diff_lobe_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < 
     _ = _ := by ring
 
 /-- **Uniform below-window sum of `XiDetOf`.**  The radius is absolute (from `xiDet_site_le_unifOf`); `C`, `c_1` depend on `P`, `ν`, `Ce`. -/
-theorem xiDet_sum_below_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ (P : UpperParams) (hν : P.ν0 ≤ kTip / 10) (Ce : ℝ),
+theorem xiDet_sum_below_unifOf (D : UpperDatum) : ∃ ρ : ℝ, 0 < ρ ∧ ρ < xiStar ∧ ∀ (P : UpperParams) (_hν : P.ν0 ≤ kTip / 10) (Ce : ℝ),
     ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c →
       (∀ k : ℕ, 2 ≤ k → 0 < coshm1Of D P c k ∧ etaOf D P c k < 1 / 4 ∧ 0 ≤ epsPrimeOf D P c k ∧ epsPrimeOf D P c k ≤ 1 / 8) →
       (∀ k : ℕ, P.n0 < k → k ≤ 2 * Nsplit P.toCutoffParams c →
