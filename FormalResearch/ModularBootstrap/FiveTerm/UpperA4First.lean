@@ -84,7 +84,7 @@ lemma site_bound {δ x e Cs l β y : ℝ} (hy : 1 ≤ y) (hβ : 0 < β) (hδ0 : 
   linarith only [h1, h2, this]
 
 /-- The factorisation of `W` on cell 1: `W(-v) = pref · T(-v)` with `pref ≥ c_A (v - |a_1| - d)`. -/
-lemma wtip_first_pref_gen {cA : ℝ} (hcA : 0 < cA)
+lemma wtip_first_pref_gen {cA : ℝ} (_hcA : 0 < cA)
     (hrat : ∀ v : ℝ, |airyZero 1| / 2 ≤ v → v ≤ (|airyZero 1| + |airyZero 2|) / 2 →
       cA * (v - |airyZero 1|) ^ 2 ≤ airyAi (-v) ^ 2)
     (hder : cA ≤ airyAi' (airyZero 1) ^ 2) (u e : ℕ → ℝ) (d v : ℝ)

@@ -25,7 +25,7 @@ theorem sqrt_one_add_le {m : ℝ} (hm : 0 ≤ m) : Real.sqrt (1 + m) ≤ 1 + Rea
   calc Real.sqrt (1 + m) ≤ Real.sqrt ((1 + Real.sqrt m) ^ 2) := Real.sqrt_le_sqrt h1
     _ = 1 + Real.sqrt m := Real.sqrt_sq (by positivity)
 
-theorem etilde_right_pt {v τ L ℓ C b0 β : ℝ} (hC : 0 ≤ C) (hL : 0 ≤ L) (hℓ : 0 ≤ ℓ) (hb0 : 0 ≤ b0) (hτ : b0 ≤ β * τ) :
+theorem etilde_right_pt {v τ L ℓ C b0 β : ℝ} (hC : 0 ≤ C) (_hL : 0 ≤ L) (hℓ : 0 ≤ ℓ) (_hb0 : 0 ≤ b0) (hτ : b0 ≤ β * τ) :
     C * (L ^ 2 * (1 + max v 0) ^ (-(1 / 2) : ℝ) + L ^ 3 +
         L ^ 4 * ℓ * (1 + max v 0) ^ (1 / 2 : ℝ) * Real.exp (-(β * τ * max v 0))) ≤
       C * (L ^ 2 * invSqrtC v + L ^ 3 + L ^ 4 * ℓ * (expC b0 v + sqrtExpC b0 v)) := by
@@ -57,7 +57,7 @@ theorem etilde_right_pt {v τ L ℓ C b0 β : ℝ} (hC : 0 ≤ C) (hL : 0 ≤ L)
   have h4 : L ^ 2 * (1 + max v 0) ^ (-(1 / 2) : ℝ) ≤ L ^ 2 * invSqrtC v := mul_le_mul_of_nonneg_left h1 (by positivity)
   linarith only [h3, h4]
 
-theorem etilde_left_pt {v L C c : ℝ} (hC : 0 < C) (hL : 0 ≤ L) (hv : v ≤ -1) (hc : 1 ≤ c) (hLc : L = c ^ (-(1 / 3) : ℝ)) :
+theorem etilde_left_pt {v L C c : ℝ} (hC : 0 < C) (_hL : 0 ≤ L) (hv : v ≤ -1) (hc : 1 ≤ c) (hLc : L = c ^ (-(1 / 3) : ℝ)) :
     C * (L ^ 2 * Real.exp (-(|v| ^ (3 / 2 : ℝ) / C)) + c ^ (-(3 / 2) : ℝ)) ≤
       C * (L ^ 2 * lobeC C v + L ^ 4) := by
   refine mul_le_mul_of_nonneg_left ?_ hC.le
@@ -80,7 +80,7 @@ theorem etilde_left_pt {v L C c : ℝ} (hC : 0 < C) (hL : 0 ≤ L) (hv : v ≤ -
 
 /-- The scalar part of the dominator integral (`L = c^{-1/3}`, `ℓ = log c`, `V' = V_b/k_0`, `b_0 = β t_m L² ℓ`). -/
 theorem etilde_arith {L ℓ C V' β tm A0 bb : ℝ} (hL : 0 < L) (hL1 : L ≤ 1) (hℓ : 1 ≤ ℓ) (hC : 0 < C) (hV' : 0 ≤ V')
-    (hβ : 0 < β) (htm : 0 < tm) (hA0 : 0 ≤ A0) (hbb1 : 1 ≤ bb) (hA0V : A0 ≤ V' / L ^ 2) (hbbV : bb ≤ V' / L ^ 2) :
+    (hβ : 0 < β) (htm : 0 < tm) (_hA0 : 0 ≤ A0) (hbb1 : 1 ≤ bb) (hA0V : A0 ≤ V' / L ^ 2) (hbbV : bb ≤ V' / L ^ 2) :
     C * (L ^ 2 * C + L ^ 4 * A0) +
       (C * (L ^ 2 * (1 + C) + L ^ 4 * (bb + 1)) +
         C * (L ^ 2 * (2 + 2 * Real.sqrt bb) + L ^ 3 * (bb + 1) +
@@ -185,7 +185,7 @@ theorem Bm_nonneg {C L ℓ b0 : ℝ} (hC : 0 ≤ C) (hL : 0 ≤ L) (hℓ : 0 ≤
   have := sqrtExpC_nonneg b0 w
   positivity
 
-theorem Bl_nonneg {C L : ℝ} (hC : 0 ≤ C) (hL : 0 ≤ L) (w : ℝ) : 0 ≤ Bl C L w := by
+theorem Bl_nonneg {C L : ℝ} (hC : 0 ≤ C) (_hL : 0 ≤ L) (w : ℝ) : 0 ≤ Bl C L w := by
   unfold Bl
   have := lobeC_nonneg C w
   positivity
@@ -202,7 +202,7 @@ theorem Bl_continuous (C L : ℝ) : Continuous (Bl C L) := by
   have := lobeC_continuous C
   fun_prop
 
-theorem int_Bm {C L ℓ b0 q : ℝ} (hC : 0 ≤ C) (hL : 0 ≤ L) (hℓ : 0 ≤ ℓ) (hb0 : 0 < b0) (hq : 1 ≤ q) :
+theorem int_Bm {C L ℓ b0 q : ℝ} (hC : 0 ≤ C) (_hL : 0 ≤ L) (hℓ : 0 ≤ ℓ) (hb0 : 0 < b0) (hq : 1 ≤ q) :
     ∫ w in (-1)..q, Bm C L ℓ b0 w ≤
       C * (L ^ 2 * (2 + 2 * Real.sqrt q) + L ^ 3 * (q + 1) + L ^ 4 * ℓ * (1 + 1 / b0 + 2 / (b0 * Real.sqrt b0))) := by
   have h1 := invSqrtC_continuous

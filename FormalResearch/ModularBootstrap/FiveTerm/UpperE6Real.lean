@@ -133,7 +133,7 @@ private lemma dphiOf_div_bound_e6 (D : OuterStripDatum) :
         linarith only [hθ, harg ((1 - δ) * yOfX x), harg (yOfX x)]
 
 private lemma chiShOf_set_nonempty_e6 (D : OuterStripDatum) {P : CutoffParams} {c a M : ℝ} (hc : 0 < c)
-    (hM : 0 ≤ M) (hbound : ∀ x : ℝ, xiStar ≤ x → |D.dphi (delta P c) x / (2 * π)| ≤ M) :
+    (_hM : 0 ≤ M) (hbound : ∀ x : ℝ, xiStar ≤ x → |D.dphi (delta P c) x / (2 * π)| ≤ M) :
     {x : ℝ | xiStar ≤ x ∧ a - 1 / 4 ≤ UpperE1.McOf D P c x}.Nonempty := by
   have hindex : 1 / 4 ≤ max (1 / 4) (a + M) := le_max_left _ _
   obtain ⟨hx, hN⟩ := chiQuantile_spec hc hindex

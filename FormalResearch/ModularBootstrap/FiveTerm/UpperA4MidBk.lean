@@ -32,7 +32,7 @@ theorem coshm1Of_far_eq (D : OuterStrip.UpperDatum) (P : UpperParams) (c : ℝ) 
             (k : ℝ) ^ (-(2 / 3) : ℝ) + c ^ (-(4 / 3) : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) +
             c ^ (-(5 / 3) : ℝ) * (k : ℝ) ^ (2 / 3 : ℝ) + c ^ (-2 : ℝ) * (k : ℝ)))) := by
   unfold OuterStrip.coshm1Of epsB
-  rw [if_neg (by omega), if_pos h2]
+  rw [ite_eq_right (by omega), ite_eq_left h2]
   ring
 
 

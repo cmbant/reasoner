@@ -110,7 +110,7 @@ theorem hasDerivAt_pprim_curve (h : E4cAll) {x V' T' : ℝ} {V T : ℝ → ℝ}
   have hd := ((hd1.add hd2).add hR).sub_const (Pprim (V x) (T x))
   convert hd using 1
   · funext y
-    simp only [Pi.add_apply, Function.comp_apply, R]
+    simp only [Pi.add_apply, R]
     ring
   · ring
 

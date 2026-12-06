@@ -92,7 +92,7 @@ lemma tau_jet : ∃ B : ℝ, 0 < B ∧ WJet langerTau (deriv langerTau) (deriv (
 
 
 /-- `|a|·u^q` with `|a| ≤ A r^s`, `u^q ≤ K r^q`. -/
-lemma term_bd {r s q A K a uq : ℝ} (hr : 0 < r) (hA : 0 ≤ A) (hK : 0 ≤ K) (ha : |a| ≤ A * r ^ s)
+lemma term_bd {r s q A K a uq : ℝ} (hr : 0 < r) (hA : 0 ≤ A) (_hK : 0 ≤ K) (ha : |a| ≤ A * r ^ s)
     (hu : uq ≤ K * r ^ q) (hu0 : 0 ≤ uq) : |a| * uq ≤ A * K * r ^ (s + q) := by
   rw [Real.rpow_add hr]
   have := mul_le_mul ha hu hu0 (by positivity)

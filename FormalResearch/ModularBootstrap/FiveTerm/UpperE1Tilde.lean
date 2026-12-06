@@ -111,7 +111,7 @@ theorem tilde_derivsOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ k
     intro a' ha'
     by_cases h2 : a' ≤ 2 * (Nsplit P c : ℝ)
     · unfold chiTildeOf
-      rw [if_pos h2]
+      rw [ite_eq_left h2]
       congr 1
       unfold SfunOf GfunOf RfunOf thS
       ring
@@ -125,7 +125,7 @@ theorem tilde_derivsOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ k
         rw [hth2 a' h2'.le]; unfold GfunOf RfunOf; ring
       obtain ⟨hw1, hw2, hw3, -⟩ := hV (SfunOf D P c a') hs1 hs2
       unfold chiTildeOf
-      rw [if_neg h2]
+      rw [ite_eq_right h2]
       have hXw : xiStar + Kw / c < chiShOf D.toOuterStripDatum P c a' := by
         have : Kw / c < chiShOf D.toOuterStripDatum P c a' - xiStar := by
           rw [div_lt_iff₀ hc0]; linarith

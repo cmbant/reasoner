@@ -257,7 +257,7 @@ theorem chiTildeOf_scaleHyp (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 
   have hNge := nsplit_ge P hcN
   have hNle : (Nsplit P c : ℝ) ≤ P.ν0 * c := Nat.floor_le (by positivity)
   have heq : ∀ a : ℝ, 2 * (Nsplit P c : ℝ) < a → chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := fun a ha => by
-    unfold chiTildeOf; rw [if_neg (not_le.mpr ha)]
+    unfold chiTildeOf; rw [ite_eq_right (not_le.mpr ha)]
   set N : ℝ := (Nsplit P c : ℝ) with hN
   have hN1 := hNge.1
   have h2N : 2 * N ≤ kTip / 5 * c := by nlinarith only [hNle, hν, hc0]
