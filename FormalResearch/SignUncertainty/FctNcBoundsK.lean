@@ -13,7 +13,7 @@ public import FormalResearch.SignUncertainty.FctKernelCEBand
 # Normalisation bounds `1/2 ≤ N_c ≤ 3/2` for every kernel kind
 
 `fctNcBoundsK kind`: for the kind-indexed warp solution `h` and `c` large, `1/2 ≤ N_c ≤ 3/2`, where
-`N_c = fctNcK kind h ε c` is the kind-indexed normalisation. It discharges the named input
+`N_c = fctNcK kind h ε c` is the kind-indexed normalisation. It discharges the hypothesis
 `FctNcBoundsStmtK` (`fct:splitting` (2) for the kernel `kind`), from the kind-generic descent
 `fctDescent_uncondK` (which needs the band facts `KernelBandFacts kind`) and the kind-generic
 normalisation estimate `fctSplittingNorm_of_descentK` (`|N_c - 1| ≤ C c⁻¹`).

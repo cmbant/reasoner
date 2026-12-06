@@ -23,8 +23,8 @@ public import FormalResearch.SignUncertainty.CtDyadicTaperChart
 
 **Proved.**  The pointwise inputs are proved in `CtDyadicPointwise` and `CtDyadicSigma` (`ctE_moment_pointwise`: `e ≤ α_e v'` for `L ≤ Λ`,
 `e ≤ β_e` for `L > Λ`, from `τ₀ ≍ L^{1/2}`, `τ₀ ≍ e^L`; `boas_s_classes`: the two classes of `s_j`) from `TaperBand`
-(`CtDyadicTaperBuild`).  Not done: the moments `ct:half`, `B₂ = O(c^{-1/3})` (`ct:dyadic` (1), the multiscale bootstrap, not in Lean),
-and the final `O(c^{-4/3} log c)` accounting.
+(`CtDyadicTaperBuild`).  Not in this module: the moments of `ct:dyadic` (1) (`ct_boas_moments_top`, `CtBoasMoments`, `CtBandTop`)
+and the final `O(c^{-4/3} log c)` accounting (`boas_sharp_proved`, `CtBoasExactAssembly`).
 -/
 
 @[expose] public section

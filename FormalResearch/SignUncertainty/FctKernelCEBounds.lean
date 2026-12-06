@@ -19,7 +19,7 @@ Paper I, `constant_terms_five.tex`, Section 3: for `H_0 = H_CE` and `ε = -1` th
 * `ctHGk_ce_far`: `‖ctHGk .ce (-1) ζ‖ ≤ K (1+|Im ζ|)⁶ e^{-π|Im ζ|}` on the closed strip for `|Im ζ| ≥ 1/2`;
 * `ctHGk_ce_continuousOn`: continuity on `closedStrip ∖ {0, 1}`.
 
-Not proved here: the near-zero bound `‖ctHGk .ce (-1) ζ‖ ≤ M ‖ζ‖^{-5/2}` (needed for integrability at `0`).
+Not in this file: the near-zero bound `‖ctHGk .ce (-1) ζ‖ ≤ M ‖ζ‖^{-5/2}` (needed for integrability at `0`; `ctHGk_ce_norm_near_closed`, `FctCePreEdgePsiPrep`).
 
 Class: proved, unconditional; no numerical input.
 -/

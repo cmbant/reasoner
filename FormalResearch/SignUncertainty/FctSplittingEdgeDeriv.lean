@@ -20,7 +20,7 @@ From `FctDescentStmt h` (`(fct:F-38-bnd)`), `1 ≤ K₄`, and `fctCauchy_line_de
 * `fctLeftTail`, `fctPhiHatAt_left_eq_add_tail`, `fctPhiHat_left_tail_EJ`: the left-edge `F_-`/`q₁` tail
   `-fctCauchy (7/16) (iτ) / N_c + β_c q₁(iτ)` belongs to `EJ · 0 1 0 M` (`fct:s4-proof` Step 1 on `|τ| ≥ 1/2`).
 
-Class: proved from `FctDescentStmt` (named input).
+Class: proved from `FctDescentStmt` (a hypothesis here; proved as `fctDescent_uncond`).
 -/
 
 @[expose] public section

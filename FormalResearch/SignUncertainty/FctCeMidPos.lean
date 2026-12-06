@@ -23,10 +23,10 @@ on `S_w c^{-2/3} ≤ L = log(π² Δ / c) ≤ 3 δ_L`, specialising to the Cohn-
 (`kind = .ce`, `ε = -1`, right factor `q_λ`, normalisation `n_c = q_λ(1) / N_c^{CE} = fctNinvK .ce`,
 warped seed `ceWwarpNegh` of `(fct:Wce-warp)`, total multiplier `ceWnegh` of `(fct:Wce-negh)`).
 
-* `FctG1MidHyp`: explicitly named hypothesis for the `g₁`-shift middle-band upper bound
-  `(fct:hg1-ce-mid)` (satisfied both by the paper's `κ₀(L)` + `O(c^{-1} L^{-1/2})` form
+* `FctG1MidHyp`: hypothesis for the `g₁`-shift middle-band upper bound
+  `(fct:hg1-ce-mid)` (proved for the CE kernel as `fctG1MidHyp_ce`, `FctCeMidG1`; satisfied both by the paper's `κ₀(L)` + `O(c^{-1} L^{-1/2})` form
   and by the `FctWg1Mid` linear-argument + `O(c^{-13/24} + c^{-1/6} L^{3/4})` form).
-* `ReflBumpProfileHyp`: uniform `BumpProfile` hypothesis for the reflected bump `B_{ĥ}` of `(fct:Bh-def)`.
+* `ReflBumpProfileHyp`: uniform `BumpProfile` hypothesis for the reflected bump `B_{ĥ}` of `(fct:Bh-def)` (proved as `ceHhatBump_reflBumpProfileHyp`, `FctBhatProfile`).
 * `fct_mid_pos_sumK`: kind-indexed middle-band strict positivity (with explicit `c_margin c^{-7/3} L^{-3/2}`
   positive lower bound, `K₀^{mid}` independent of `K₁, K₂, K_d, G, B_{ĥ}`, and any `d ∈ [0, K_d c^{-13/12}]`).
 * `fct_ce_negh_mid_pos_sum`: Cohn--Elkies `-h_c` middle-band strict positivity at the density-sum level

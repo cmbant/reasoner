@@ -9,9 +9,9 @@ public import FormalResearch.SignUncertainty.FctCePreEdge
 # `main_ce` from `ĥ_c ≥ 0`
 
 With the band cover of `−h_c` (`fct_ce_negh_mac_pos`, which closes `ceNegh_pos_of_mac`) and the origin matching
-(`ceOriginPart`) proved, the Cohn–Elkies input `CtUpperCEInputs` of `thm:ct-upper` reduces to the single open statement
+(`ceOriginPart`), the Cohn–Elkies input `CtUpperCEInputs` of `thm:ct-upper` reduces to the single statement
 `CeHhatPos χ` (`ĥ_c ≥ 0` on `[0, ∞)`: the `ĥ_c` bands of Proposition FCT.8 `fct:ce-band` and the pre-edge positivity of
-Proposition FCT.9 `fct:ce-preedge`).
+Proposition FCT.9 `fct:ce-preedge`), which is `ceHhatPos_proved`; `ctUpperCEInputs` is unconditional.
 -/
 
 @[expose] public section

@@ -10,7 +10,7 @@ The origin part `CeOriginPart χ` of `fct:ce-band` reduces, through the affine s
 proved `g₁`-slope `ceWg1_origin_slope`, to two estimates for the multiplier `W̃⁰ = ceWnegh .. 0` at `d = 0` (the
 paper's `(h_c(0) - ĥ_c(0))|_{d=0} ∈ [½, C] c^{-13/12}` and the vacuum `ĥ_c(0) = -(W̃⁰ 0).re ≥ η c^{-1/3}`):
 
-* `CeOriginDefect χ` (open): `0 ≤ (W̃⁰ 0).re - (W̃⁰ 1).re ≤ C c^{-13/12}` and `(W̃⁰ 0).re ≤ -η c^{-1/3}`, for
+* `CeOriginDefect χ` (proved as `ceOriginDefect`, `FctCeOriginAssemble`): `0 ≤ (W̃⁰ 0).re - (W̃⁰ 1).re ≤ C c^{-13/12}` and `(W̃⁰ 0).re ≤ -η c^{-1/3}`, for
   `K_3` above a threshold (the paper's "`K_3` large after `K_4, K_1`");
 * `ceOriginPart_of_defect`: `CeOriginDefect χ → CeOriginPart χ` (proved; `K_d = 2C/k + 1`, `d = A/s`).
 -/
@@ -24,7 +24,7 @@ open FormalResearch.CohnElkies FormalResearch.Special FormalResearch.SignUncerta
 
 namespace FormalResearch.SignUncertainty
 
-/-- **The `d = 0` defect and vacuum estimates of the origin matching** (`fct:ce-band`; **open**): for `K_3 ≥ 0`
+/-- **The `d = 0` defect and vacuum estimates of the origin matching** (`fct:ce-band`; proved as `ceOriginDefect`): for `K_3 ≥ 0`
 above a threshold there are `C`, `η > 0` and, for large `c`, with `W̃⁰ = ceWnegh .. d = 0`,
 `0 ≤ (W̃⁰ 0).re - (W̃⁰ 1).re ≤ C c^{-13/12}` (`h_c(0) - ĥ_c(0)` at `d = 0`) and `(W̃⁰ 0).re ≤ -η c^{-1/3}`
 (`ĥ_c(0) ≥ η c^{-1/3}`). -/

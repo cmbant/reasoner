@@ -20,7 +20,7 @@ open scoped Real
 
 namespace FormalResearch.SignUncertainty
 
-/-- **Origin mass identity** (proof of `thm:ce-physical-profile`, first step of `eq:ce-origin-floor`, which is not formalised; `d = n + 1 ≥ 2`, `c = d/2`):
+/-- **Origin mass identity** (proof of `thm:ce-physical-profile`, first step of `eq:ce-origin-floor`, which is `hankelOriginFloor_proved` (`ShellGapOriginFloor`); `d = n + 1 ≥ 2`, `c = d/2`):
 for a Hankel Cohn–Elkies profile `G` (`ĥ ≥ 0`, `h(0) = ĥ(0) > 0`), the mass of the Fourier profile equals the
 origin value, `M[ĥ] = h(0) = ĥ(0) = ∫ h ρ₀`, which is positive and at most `M[h]`. -/
 theorem hankelShellProfile_origin_mass {n : ℕ} (hn : 1 ≤ n) {T : ℝ} {G : ℝ → ℝ}

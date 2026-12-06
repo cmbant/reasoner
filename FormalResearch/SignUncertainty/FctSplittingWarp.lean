@@ -13,14 +13,14 @@ public import FormalResearch.SignUncertainty.FctKernelBandStar
 
 Paper I (`constant_terms_five.tex`), `(fct:Phiwarp-def)` and the proof of `fct:splitting` (2) ("the two branches glue holomorphically across `Re ζ = 3/8`").
 
-From the descent bound `FctDescentStmt h` (`(fct:F-38-bnd)`, a named input) and `K₄ ≥ 1`, for `c ≥ c₀` and `ε = ±1`:
+From the descent bound `FctDescentStmt h` (`(fct:F-38-bnd)`, a hypothesis here; proved as `fctDescent_uncond`) and `K₄ ≥ 1`, for `c ≥ c₀` and `ε = ±1`:
 
 * `fctPhiWarp_eq_left` / `fctPhiWarp_eq_right`: Lean's `fctPhiWarp` (`F_-` on the contour `7/16`) equals the paper's definition: `Φ_c - F_-^{3/8}` on `0 < Re ζ < 3/8` and
   `1 - F_+^{3/8}` on `Re ζ > 3/8`.  Uses the shift `F_-^{7/16} = F_-^{3/8}` (`Re ζ < 3/8`) and `F_-^{7/16} - F_+^{3/8} = F` (`3/8 < Re ζ < 7/16`, residue).
 * `fctPhiWarp_differentiableOn`: `Φ^warp_c` is holomorphic on `{Re ζ > 0}` (the glued function).
 * `fctPhiHat_differentiableOn`: `Φ̂_c = Φ^warp_c/N_c + β_c q₁` is holomorphic on `{Re ζ > 0}`: the clause `hol` of `SplittingData`.
 
-Class: proved from `FctDescentStmt` (named input).
+Class: proved from `FctDescentStmt` (a hypothesis here; proved as `fctDescent_uncond`).
 -/
 @[expose] public section
 

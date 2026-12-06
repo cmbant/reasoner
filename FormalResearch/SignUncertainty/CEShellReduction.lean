@@ -14,8 +14,7 @@ uncertainty principle `fourier_compact_support_eq_zero`), and its `O(d)`-average
 
 * `ce_admissible_signWitness`, `ce_admissible_hankelFeasible`: the competitor and the feasible profile;
 * `ce_admissible_radius_lower`: `airyOrderModel d - C ≤ r²/2` for every admissible `(h, r)`, `d ≥ d₀`;
-* `shell_reduction_m1_proved`: `∃ C d₀, ∀ d ≥ d₀, airyOrderModel d - C ≤ optimalL1CERadius d ^ 2 / 2`
-  (the field `shell_reduction_m1` of `RadiiInputs`);
+* `shell_reduction_m1_proved`: `∃ C d₀, ∀ d ≥ d₀, airyOrderModel d - C ≤ optimalL1CERadius d ^ 2 / 2`;
 * `shell_reduction_airy`: `ShellReduction ShellHBData.airy` (no shells, so the shell constraints play no role).
 -/
 

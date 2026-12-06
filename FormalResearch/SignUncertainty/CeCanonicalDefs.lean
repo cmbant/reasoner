@@ -26,13 +26,12 @@ Concrete objects (no free data):
 * `hbNodeWeight`, `hbNodeSquareBound`: `ω_n` and `τ_N` of `eq:hb-node-bound`.
 
 * `ProfileConv Φ L`, `ShellGapEndpoint D`: the `v = t_m` endpoint clause of `thm:ce-shell-gap` (proved:
-  `shellGapEndpoint_proved`, `ShellGapEndpoint.lean`; no longer a field of `CeCanonicalInputs`).
-* `AiryActiveHeight D`: `lem:airy-active-height` (proved: `airy_active_height`, `AiryActiveHeight.lean`; no longer a
-  field of `CeCanonicalInputs`; `lem:airy-node-square`, `lem:ce-terminal-deflation`, and `thm:airy-node-sign` are
-  proved in `AiryNodeSquare.lean`, `CeTerminalDeflation.lean`, and `AiryNodeSign.lean`, and are also no longer fields).
+  `shellGapEndpoint_proved`, `ShellGapEndpoint.lean`).
+* `AiryActiveHeight D`: `lem:airy-active-height` (proved: `airy_active_height`, `AiryActiveHeight.lean`); `lem:airy-node-square`, `lem:ce-terminal-deflation`, and
+  `thm:airy-node-sign` are proved in `AiryNodeSquare.lean`, `CeTerminalDeflation.lean`, and `AiryNodeSign.lean`.
 
-`thm_ce_canonical_iff` (in `Headlines.lean`) is unconditional; its former input fields are proved (`shell_reduction` as
-`shellReduction_proved`, `CeShellReductionProved.lean`).
+`thm_ce_canonical_iff` (in `Headlines.lean`) is unconditional (`shell_reduction` is `shellReduction_proved`,
+`CeShellReductionProved.lean`).
 -/
 
 @[expose] public section

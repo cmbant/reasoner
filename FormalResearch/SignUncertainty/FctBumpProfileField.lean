@@ -28,7 +28,7 @@ only per-`c` constants).  The inputs are the named paper facts, supplied per `(�
 None of these is the field; the field is a consequence of the symbol calculus (`FctSymCal`) applied to the explicit factors
 `χ`, `γ(L̃)`, `L̃/(L − L₁)`, `I_fl(L̃)`, `η`.
 
-Class: proved under the explicit hypotheses `hsize`, `hR`, `hT` (the instantiated `fct:comp-D` datum is not yet in Lean).
+Class: proved under the explicit hypotheses `hsize`, `hR`, `hT` (proved for `physBump` in `FctBumpDecomp`, `FctBumpMidSym`, `FctBumpPhysBounds`).
 -/
 
 @[expose] public section

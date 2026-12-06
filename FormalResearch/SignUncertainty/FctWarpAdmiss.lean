@@ -13,11 +13,11 @@ Source: `CFT/sign_uncertainty/paper/constant_terms_five.tex`, `fct:s4-proof` ("E
 `|H_*/G_ε| = O((1+|τ|)² e^{-π|τ|})`", `uct:outer-growth`) and `fct:comp-D`.
 
 * `fctWarp_admissible`: for `c ≥ c₀`, `ε = ±1`, `ctWwarp Φ̂ (fctDcomp K4 alpha) ε c` satisfies `StripAdmissFullData (1/2)` and
-  `W(1-ζ) = εW(ζ)` on `S̄`.  This was the field `warp_admissible` of `FctMainHankelInputs`.
+  `W(1-ζ) = εW(ζ)` on `S̄`.
 * Proved parts: `D_{τ₁}` (`fctDcomp_compData`: holomorphy, continuity, bound, `D(1-ζ) = D(ζ)`, real symmetry, `C²` left edge trace from `fct_comp_D_part1`);
   `H_*/G_ε` (`ctHG_oneSub`, `ctHG_conj`, `ctHG_differentiableOn`, `ctHG_continuousOn`, `ctHG_near`, `ctHG_far`); the assembly
   `warpMul_admissible` for abstract `SplittingData Φ`, `CompData D`, with the edge calculus `EJ` of `FctWarpEdge`.
-* Named input: `FctSplittingStmt` (`fct:splitting` (1)-(2) for `Φ̂_c`); its holomorphy and real-symmetry clauses are proved from the descent bound (`FctSplittingWarp`, `FctSplittingConj`), the rest is the field `splitting_rest` of `FctMainHankelInputs`.
+* Hypothesis: `FctSplittingStmt` (`fct:splitting` (1)-(2) for `Φ̂_c`; proved as `fctSplitting_uncond`); its holomorphy and real-symmetry clauses are proved from the descent bound (`FctSplittingWarp`, `FctSplittingConj`), the rest is `FctSplittingRest`.
 
 Class: proved under the explicit hypothesis `FctSplittingStmt`.
 -/
@@ -727,7 +727,7 @@ real-symmetric (on `S̄`, the edge values being the continuous extension), conti
 on `S̄`, and the edge traces `τ ↦ Φ̂_c(iτ)` (`C²` off `0`) and `τ ↦ Φ̂_c(1 - iτ)` have first and second derivatives bounded as in
 `(fct:Fminus-edge)`/`(fct:Eminus-edge)` (`≤ M min(1, |τ|²)`, `≤ M min(1, |τ|)` at the left edge, `≤ M` at the right edge).  The constants may depend on `(ε, c)`
 (the paper's are uniform in `c`).  `Φ̂_c` carries no `ε`-symmetry of its own: `Φ̂_c(ζ) Φ̂_c(1 - ζ)` is symmetric, and the `ε` in
-`W(1 - ζ) = ε W(ζ)` comes from `H_*/G_ε`.  This is the only part of the former field `warp_admissible` that is not proved. -/
+`W(1 - ζ) = ε W(ζ)` comes from `H_*/G_ε`.  -/
 def FctSplittingStmtK (kind : StripKernelChoice) (PhiHat : ℝ → ℝ → ℂ → ℂ) : Prop :=
   ∃ c₀ : ℝ, ∀ ε c : ℝ, kindEps kind ε → c₀ ≤ c → SplittingData (PhiHat ε c)
 

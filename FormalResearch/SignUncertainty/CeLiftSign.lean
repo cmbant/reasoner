@@ -11,8 +11,7 @@ Coefficients of the dual-side seed `D_η = airySeedU2 (1 + γ₂δ) (b₀ + η) 
 admissible tuning predicate `CeTune`, and its existence (`ceTune_exists`) from `ceLift_tune`.
 
 `CeSourceFamily S` is the **hypothesis structure** under which `ceLift_physical` (in `CeLiftSignMain`) holds: it collects the consequences of Lemma `O.12`
-(`ceo:conv`) that the lift uses.  It is not discharged in this file; it is instantiated for `convSource` in `ConvSourceFamily.lean`. `CeHankelPair` and the headline `ce_hb_lift_m1`
-remain open.  Field by field (TeX item behind it; see `ConvSourceFamily.lean` for the proofs of the weak forms used here):
+(`ceo:conv`) that the lift uses.  It is not discharged in this file; it is instantiated for `convSource` in `ConvSourceFamily.lean`.  Field by field (TeX item behind it; see `ConvSourceFamily.lean` for the proofs of the weak forms used here):
 * `hasU2`: `hasU2_convSource` (proved, `O.12(1)`, `(3)`);
 * `mass`: `O.12(1)`-`(2)`: `γ ε ≤ ∫ S_c = ∫ w_c ≤ (γ + θ C_p √λ) ε` for every `c` (from `‖w_h‖₁ ≤ C_p √h`; `convSource_mass` gives the asymptotic form for `ε ≤ 1/√λ`);
 * `tail`: `ConvTailData` at the spline width `β₁ K ε / 2`, order `m = 4`: `I_main[S_c]` from `O.12(7)` (far transfer; the range `L ≤ L_F` from `middle_transfer_gt1`),

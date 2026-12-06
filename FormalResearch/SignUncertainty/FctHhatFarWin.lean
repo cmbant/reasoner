@@ -18,8 +18,7 @@ Source: `constant_terms_five.tex`, `fct:ce-band`, "Band and Airy-window positivi
 (`StripW1`, shifted-line polynomial bound) and the factorization `(uct:KW-hhat-edge)`.
 `fctHhatFar_of_amp` and `fctHhatWin_of_airy_input` derive `FctHhatFarStmt` and `FctHhatWinStmt` from them.
 
-Class: proved under the explicit hypotheses `FctHhatAmpRegStmt`, `FctHhatAiryInputStmt` (the amplitude and multiplier data of the CE splitting
-function are not yet in Lean: the CE edge bounds of `Φ̂_c^{CE}` are the star-only `fctPhiHat_right_deriv` etc.).
+Class: proved under the explicit hypotheses `FctHhatAmpRegStmt`, `FctHhatAiryInputStmt` (proved for the CE datum as `fctHhatAmpReg_ce`, `fctHhatAiryInput_ce`).
 -/
 
 @[expose] public section

@@ -26,12 +26,12 @@ Source: `CFT/sign_uncertainty/paper/constant_terms_five.tex`, Lemma FCT.7b (`fct
   margin `(…c^{-2}, α_Φ + 2, β_Φ + 2)` (`(7/2, 7/2)`) and `(…c^{-1}, α_Φ, β_Φ)` (`(3/2, 3/2)`), `B_tr ∈ (·, -1/2, 3/2)`.
 * `physBump_profile`: the bump itself is a `BumpProfile (3/2) δ M (7/2) (3/2) K`, with `K` independent of `c`.
 
-**Hypotheses (named after the paper's inputs, not proved here).**  `hR` (`R = O/F`, `R − 1 ∈ (M_R, -1, 0)` on `[3δ/2, ∞)`):
+**Hypotheses (named after the paper's inputs; hypotheses of the lemmas here).**  `hR` (`R = O/F`, `R − 1 ∈ (M_R, -1, 0)` on `[3δ/2, ∞)`):
 the paper's "`r₀ e^v (1 + Δ_curv) · |1 − L₁ φ_kill/L̃| − 1` has `r`-th `L`-derivative `O_{K₄}(L^{1-r})` on `[3δ/2, 1]` and is a symbol of
 order `0` beyond", i.e. Lemma 7b (b) (`fct:comp-D` (1), `(fct:th-tail)`, `fct:phikill` (1), super-exponential decay of `I_osc`);
 `hT` (`τ₀⁴ I_fl ∈ (M_T, -1/2, 3/2)` on `[3δ/2, 6δ]`, from `m(t) = t² n₂(t²)`).
 
-Class: proved under the explicit hypotheses `hR`, `hT`.  Axiom guards at the end.
+Class: proved under the explicit hypotheses `hR`, `hT` (proved for `physBump` in `FctBumpDecomp`, `FctBumpMidSym`, `FctBumpPhysBounds`).  Axiom guards at the end.
 -/
 
 @[expose] public section

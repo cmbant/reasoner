@@ -22,8 +22,8 @@ derivatives (`fctPhiHat_left_near_deriv`, `(fct:Psi-edge)`), the `F_-`/`q₁` le
 (`fctPhiHat_left_tail_EJ`, `(fct:Fminus-edge)`), and far-edge `Ψ_c` exponential decay
 (`fctPsi_far`) are **proved** from `FctDescentStmt` (`K₄ ≥ 1`).
 
-The remaining open clause of `fct:splitting` (2) is collected in `SplittingRest` /
-`FctSplittingRestStmt`:
+The `log log` clause of `fct:splitting` (2) is collected in `SplittingRest` /
+`FctSplittingRestStmt` (proved as `fctSplittingRest_uncond`, `FctSplittingLogLog`):
 * `loglog` (`|Φ̂_c| ≤ M log log(4 + |τ|)` on `S̄`).
 
 `fctSplitting_of_rest` produces `FctSplittingStmt (fctPhiHat h)` and `fctWarp_far_of_rest`
@@ -41,8 +41,8 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.CtOuter FormalRese
 
 namespace FormalResearch.SignUncertainty
 
-/-- The clause of `SplittingData Φ` not yet proved from the descent bound:
-the `log log` growth on `S̄`.
+/-- The clause of `SplittingData Φ` not obtained from the descent bound:
+the `log log` growth on `S̄` (`FctSplittingLogLog`).
 (Holomorphy, real symmetry, continuity on `S̄`, `O(ζ³)` at `0`, `C²` left-edge trace off `0`,
 `(fct:Psi-edge)` small-`|τ|` left-edge derivatives, and `(fct:Eminus-edge)` right-edge
 derivative bounds are **proved** from `FctDescentStmt`.) -/
@@ -53,7 +53,7 @@ structure SplittingRest (Φ : ℂ → ℂ) : Prop where
 def FctSplittingRestStmtK (kind : StripKernelChoice) {K4 : ℝ} (h : (FctWarpSolveStmtK kind) K4) : Prop :=
   ∃ c₀ : ℝ, ∀ ε c : ℝ, (kindEps kind ε) → c₀ ≤ c → SplittingRest ((fctPhiHatK kind) h ε c)
 
-/-- The remaining open clause of `fct:splitting` (2) for `fctPhiHat h` (`log log` growth on `S̄`). -/
+/-- The `log log` clause of `fct:splitting` (2) for `fctPhiHat h` (`log log` growth on `S̄`). -/
 def FctSplittingRestStmt {K4 : ℝ} (h : FctWarpSolveStmt K4) : Prop :=
   FctSplittingRestStmtK StripKernelChoice.star ((FctWarpSolveStmtK_star K4).mpr h)
 

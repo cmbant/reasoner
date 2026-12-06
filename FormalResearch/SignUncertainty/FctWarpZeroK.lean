@@ -22,10 +22,9 @@ This file adds the kind-indexed versions (suffix `K`, `kind` first), built on `c
 **Proved here.** The star instances are definitional: `fctWarpAK_star`, `fctWarpIntegrandK_star`, `fctWarpIK_star`, `FctWarpZeroK_star`,
 `FctWarpSolveStmtK_star` (all `rfl`/`Iff.rfl`), so every existing `H_*` statement is the `.star` instance.
 
-**Not proved here.** `FctWarpSolveStmtK .ce K4` (the CE zero solve, `fct:warp-asymp` (1) for `H_CE`) is not proved; see
-`haiku_maince_report.md`, Addendum, the classes (c) of the inventory. The `H_*` zero solve `fctWarpSolve_uncond` is unchanged.
+**Not proved here.** `FctWarpSolveStmtK .ce K4` (the CE zero solve, `fct:warp-asymp` (1) for `H_CE`) is proved as `fctWarpSolve_uncondK` (`FctWarpSolveK`, with the instance `ceBandFacts`); the `H_*` zero solve is `fctWarpSolve_uncond`.
 
-Class: definitional layer; no analytic claim is made for `.ce`.
+Class: definitional layer; no analytic claim is made in this file.
 -/
 @[expose] public section
 

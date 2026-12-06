@@ -11,7 +11,7 @@ public import FormalResearch.SignUncertainty.FctCeMidPos
 paper: if the `g₁`-slope `s = (W̃_{g₁} 0).re - (W̃_{g₁} 1).re` is positive and the `d = 0` defect
 `-Δ₀ = (W̃ 0).re - (W̃ 1).re` lies in `[lo·s, hi·s]`, there is exactly one `d ∈ [lo, hi]` with
 `(W̃ 1).re = (W̃ 0).re`.  The estimates `s = k(1 + O(c^{-5/6}))` and `-Δ₀ ∈ [½, C] c^{-13/12}` are the
-analytic inputs (not in Lean; see `PLAN.md` item 2 (E)).
+analytic inputs (proved in `FctCeOriginAssemble`: `ceOriginPart`).
 -/
 
 @[expose] public section

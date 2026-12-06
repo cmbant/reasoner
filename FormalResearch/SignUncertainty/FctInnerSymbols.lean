@@ -10,7 +10,7 @@ public import FormalResearch.Special.AiryBiReal
 public import FormalResearch.Special.AiryZeroOrder
 
 /-!
-# Lemma `fct:inner-symbols` (FCT.5b): the symbol map `𝒮[·]` and the inner amplitude (statements and named inputs)
+# Lemma `fct:inner-symbols` (FCT.5b): the symbol map `𝒮[·]` and the inner amplitude (statements)
 
 Paper I (`constant_terms_five.tex`), Lemma `fct:inner-symbols`.
 
@@ -27,12 +27,12 @@ Paper I (`constant_terms_five.tex`), Lemma `fct:inner-symbols`.
 * `FctInnerSymbolsG0`: `𝒮[1] = G_0` (contour rotation to `arg u = -π/6`, the ODE `G_0''' = 4ûG_0' + 2G_0`, uniqueness); **proved** (`fctInnerSymbolsG0` in `FctInnerSymbolsG0Init`): the ODE and uniqueness are in `FctInnerSymbolsG0`, which reduces it to the three initial values `FctInnerSymbolsG0Init`, proved in `FctInnerSymbolsG0Init` by the contour rotation of `FctInnerSymbolsRot`.
 The "in particular" clauses of (a) (`fctInnerSymbolsA_box`, `fctInnerSymbolsA_tail_c`) are proved in `FctInnerSymbolsA`.
 
-**Part (b)** (`FctInnerB2Symbol` is a Prop proved in `FctInnerB2` (`fctInnerB2Symbol`); `FctInnerB3`, `FctInnerB4`: named inputs about the inner amplitude family; `(b1)` is proved in `FctInnerCoord`/`FctInnerB1` for an
+**Part (b)** (`FctInnerB2Symbol` is a Prop proved in `FctInnerB2` (`fctInnerB2Symbol`); `FctInnerB3`, `FctInnerB4`: statements about the inner amplitude family, proved as `concreteInnerB3`, `concreteInnerB4` (`FctInnerConcrete`); `(b1)` is proved in `FctInnerCoord`/`FctInnerB1` for an
 abstract perturbed phase): (b2) is stated for the concrete objects (`T̃(u) = s V(Y)`, `χ = χ_in(T/τ₁)`; its support, size and plateau clauses are proved in `FctInnerB2`); (b3) and (b4) are stated for an abstract family
-`FctInnerFamily` of amplitudes `μ`, `e_A`, `e_B` attached to the admissible pairs `(c, L₁, α)` (the objects `𝔞`, `ω₁`, `ω₂`, `J`, `v₁`, `B_c`, `φ_kill` of the
-paper are not yet defined in Lean as functions of `(c, L₁, α)`, so the identity linking `μ` to `𝔞` is part of the instantiation, not of these Props).
+`FctInnerFamily` of amplitudes `μ`, `e_A`, `e_B` attached to the admissible pairs `(c, L₁, α)` (the identity linking `μ` to the paper's objects `𝔞`, `ω₁`, `ω₂`, `J`, `v₁`, `B_c`, `φ_kill` is part of the
+instantiation `concreteInnerFamily` of `FctInnerConcreteSetup`, not of these Props).
 
-Class: definitions; (a) existence and bounds proved in `FctInnerSymbolsA`; the monomial clause of (a) is proved in `FctInnerSymbolsMono`; the closed form is proved (`FctInnerSymbolsG0`, `FctInnerSymbolsRot`, `FctInnerSymbolsG0Init`); (b3), (b4) are named inputs (open); the class lemmas are proved.
+Class: definitions; (a) existence and bounds proved in `FctInnerSymbolsA`; the monomial clause of (a) is proved in `FctInnerSymbolsMono`; the closed form is proved (`FctInnerSymbolsG0`, `FctInnerSymbolsRot`, `FctInnerSymbolsG0Init`); (b3), (b4) are proved as `concreteInnerB3`, `concreteInnerB4`; the class lemmas are proved.
 -/
 @[expose] public section
 
@@ -148,7 +148,7 @@ def FctInnerB2Symbol : Prop :=
 
 /-- **The inner-amplitude family** of Lemma `fct:inner-symbols` (b): for every `c` and admissible `(L₁, α)` (`adm`: the paper's "admissible", `|û - a₁| ≤ c^{-7/6}`,
 `|α̃| ≤ c^{-7/6}`) the amplitude `μ(u)` of (b3), the constant `c₂ = 2^{-4/3} V(0)²`, and the error terms `e_A`, `e_B` of (b4).  The paper's objects (`𝔞`, `ω₁`, `ω₂`, `J`, `v₁`,
-`B_c`, `φ_kill`, `ϑ^{(1)}`) are not yet functions of `(c, L₁, α)` in Lean, so this is the interface that `(fct:RI-bounds)` consumes; the defining identities
+`B_c`, `φ_kill`, `ϑ^{(1)}`) enter through the instantiation `concreteInnerFamily` (`FctInnerConcreteSetup`); this is the interface that `(fct:RI-bounds)` consumes; the defining identities
 (`𝔞(T) T̃'(s) = (π²/12) √V(0) s^{-1/2} μ(u)`, `c^{2/3} ω₁(T) = c_2^* u² + e_B`, `ω₂(T)/û_L = -iu + e_A`) belong to the instantiation. -/
 structure FctInnerFamily where
   adm : ℝ → ℝ → ℝ → Prop
@@ -157,14 +157,14 @@ structure FctInnerFamily where
   eA : ℝ → ℝ → ℝ → ℝ → ℂ
   eB : ℝ → ℝ → ℝ → ℝ → ℂ
 
-/-- **`fct:inner-symbols` (b3)** (named input): `δμ = μ - 1 - α̃ c₂ u²` (`α̃ = c^{-2/3} α`) satisfies `|∂_u^r δμ| ≤ C c^{-4/3}(1+u)^{10-r}` on `[0, U_c]`, `0 ≤ r ≤ 8`,
+/-- **`fct:inner-symbols` (b3)** (proved: `concreteInnerB3`): `δμ = μ - 1 - α̃ c₂ u²` (`α̃ = c^{-2/3} α`) satisfies `|∂_u^r δμ| ≤ C c^{-4/3}(1+u)^{10-r}` on `[0, U_c]`, `0 ≤ r ≤ 8`,
 uniformly over admissible pairs. -/
 def FctInnerB3 (F : FctInnerFamily) : Prop :=
   ∃ C c₀ : ℝ, ∀ c : ℝ, c₀ ≤ c → ∀ L1 α : ℝ, F.adm c L1 α →
     FctSymClsOn (Icc 0 (fctUc c)) 8 10 (C * c ^ (-(4 / 3 : ℝ)))
       (fun u => F.mu c L1 α u - 1 - ((c ^ (-(2 / 3 : ℝ)) * α * F.c2 c L1 α * u ^ 2 : ℝ) : ℂ))
 
-/-- **`fct:inner-symbols` (b4)** (named input): `e_B ∈ 𝒮^{11}(C c^{-1/2})` and `e_A ∈ 𝒮^{3}(C c^{-2/3})` on `[0, U_c]` (`n = 8`), uniformly over admissible pairs. -/
+/-- **`fct:inner-symbols` (b4)** (proved: `concreteInnerB4`): `e_B ∈ 𝒮^{11}(C c^{-1/2})` and `e_A ∈ 𝒮^{3}(C c^{-2/3})` on `[0, U_c]` (`n = 8`), uniformly over admissible pairs. -/
 def FctInnerB4 (F : FctInnerFamily) : Prop :=
   ∃ C c₀ : ℝ, ∀ c : ℝ, c₀ ≤ c → ∀ L1 α : ℝ, F.adm c L1 α →
     FctSymClsOn (Icc 0 (fctUc c)) 8 11 (C * c ^ (-(1 / 2 : ℝ))) (F.eB c L1 α) ∧

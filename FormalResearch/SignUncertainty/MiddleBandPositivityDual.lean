@@ -12,8 +12,7 @@ in `thm:ce-hb-lift`, with `D = -S_c` (convolution source; `O.12(5)` and `GT.2b` 
 * `O6DualEst m D`: the two dual-seed estimates for the family `D K c` (the seed used at width `δ₀ = β₁ K ε / 2`, scale `c`): `e3` (the display `(e3)` for
   `I_dual[D K c]`) and `e5` (the window bound, for `K ≥ 1`).
 * `o6_positivity_dual`: `Re (I_main[X] + I_dual[D K c]) > 0` for `S_eff ≥ s_min`, `K ≥ K₀`, `c ≥ c₀`, from `O6Est m R g0` for the main seed family and `O6DualEst m D`.
-  Proved, as the case of `o6_positivity_dual_Kc` with coefficients depending on `K ε` only.  `O6Est` and `O6DualEst` are hypothesis structures.  For `D = -S_c` the structure `O6DualEst` would be discharged
-  by `O.12(5)` and `GT.2b`; that is not formalised.
+  Proved, as the case of `o6_positivity_dual_Kc` with coefficients depending on `K ε` only.  `O6Est` and `O6DualEst` are hypothesis structures.  For `D = -S_c` the structure `O6DualEst` is the `dual` field of `CeSourceFamily` (`convSourceFamily_dual`, `ConvSourceFamily`).
 * `o6_positivity_dual_Kc`: the same with main-seed coefficients `fa K c`, `fb K c`, `fc K c` depending on `K` and `c` (the form `ceLift_physical` uses; the proof
   is that of `o6_positivity` with the dual term replaced).  `o6_positivity_dual` is its corollary for coefficients depending on `K ε` only.
 * `o6DualEst_of_oneLevel_family`, `o6DualEst_of_oneLevel`: non-vacuity witnesses, a one-level dual `D K c = X_c`, `X_c ∈ airySeedU2` with bounded coefficients

@@ -848,7 +848,7 @@ with the first derivative (`gt:7.5`, identification of the limit, and `lem:radia
 `C¹` clause is the content of this field). The Langer chart is not used (`gt:7.9c` (removed in QIprojects `d7cd63198`; superseded by `thm:ct-upper`) no longer needs it).
 
 Content of the fields: see `Headlines.lean` and `SignSeparationLimsup.lean` (`radial_rigidity_lower` and `radial_profile_c1` are theorems
-there, from `radial_compactness`; `hb_thresholds_upper` is the one open input). -/
+there, from `radial_compactness`; `hb_thresholds_upper` is the theorem `hbThresholdsUpper`, `HbUpperM1`). -/
 structure SignSeparationPackage where
   c₀ : ℝ
   hc₀ : 0 < c₀

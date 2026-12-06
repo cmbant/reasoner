@@ -26,7 +26,7 @@ For the CE datum `h : FctWarpSolveStmtK .ce K4` (zero pair, `Φ̂_c^{CE}`, `D^{C
 * `FctHhatFarStmt`, far band `L ≥ ¼ log c`: `Re h_norm ≥ c^{-1} I_fl^{ĥ}(L̃) - C c^{-2} L^{-2}` (`uct:ce-band` (1) with `fct:bump-5` (3)).
 
 The bump `B_ĥ` (`(fct:Bh-def)`), the reflected floor, the reflected bump and the `g₁` term of `W̃_{ĥ_c}` are *not* in this file: they are the
-assembly step (component (E)).  Class: statements (open inputs unless a theorem below proves them).
+assembly step (component (E)).  Class: statements, proved for the CE datum in `FctHhatAmpReg` (`fctHhatFar_ce`), `FctHhatAiry` (`fctHhatWin_ce`), `FctHhatMidRem` (`fctHhatMid_ce`) and `FctHhatCurvAbsorb` (`fctHhatMac_ce`).
 -/
 
 @[expose] public section

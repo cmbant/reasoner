@@ -16,7 +16,7 @@ For any smooth compactly supported real density `w : ℝ → ℝ`:
   `w(τ) ± i ϑ_D[w](τ)` on `Re ζ = 0` resp. `Re ζ = 1`;
 * `iteratedDeriv_stripCompG`: `iteratedDeriv r (stripCompG w) ζ = (-i)^r * stripCompG (iteratedDeriv r w) ζ` on `S`;
 * `norm_stripCompGExt_le`: maximum modulus principle on `S̄` for `stripCompGExt w`, yielding global `S̄` bounds for
-  `g_D`, `g_D'`, `g_D''`, and in fact `g_D^{(r)}` for every `r ≥ 0` (repairing the `g_D''` gap noted in `PLAN.md` for `fct:ce-band`);
+  `g_D`, `g_D'`, `g_D''`, and in fact `g_D^{(r)}` for every `r ≥ 0` (repairing the `g_D''` omission in the paper's proof of `fct:ce-band`);
 * `norm_iteratedDeriv_stripCompG_interior`: interior strip bound `(fct:gD-int)` on `Re ζ ∈ [1/8, 7/8]` for all `r ≥ 0`;
 * `abs_iteratedDeriv_fctThetaD_tail`: boundary tail bound `(fct:th-tail)` for `|t| ≥ 12 τ_1` for all `r ≥ 0`.
 

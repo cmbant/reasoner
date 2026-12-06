@@ -16,7 +16,7 @@ public import FormalResearch.SignUncertainty.FctSplittingSegment
 public import FormalResearch.SignUncertainty.FctSplittingLogLog
 
 /-!
-# `fct:main-hankel`: the five-term upper bound for the Hankel thresholds (F2a skeleton)
+# `fct:main-hankel`: the five-term upper bound for the Hankel thresholds (F2a)
 
 Paper I, Theorem FCT.1 (`constant_terms_five.tex`, label `fct:main-hankel`; part of `thm:ct-upper` (i)):
 there are `c₀, C₊ > 0` with `T_c^ε ≤ Δ₅^ε(c) + C₊ c^{-3/4}` for `ε = ±1` and all real `c ≥ c₀`.
@@ -24,8 +24,8 @@ there are `c₀, C₊ > 0` with `T_c^ε ≤ Δ₅^ε(c) + C₊ c^{-3/4}` for `ε
 **Statement.** `fct_main_hankel_of_positive` (given `FctMainHankelInputs.PhysicalPositive`, proved unconditionally for a suitable `K4` in `FctPhysicalPositive`), with `hankelT ε c = T_c^ε` (`Radii.lean`) and the five-term expansion `ctDelta5`
 (`CtLower.lean`, `(eq:ct-delta5)` of `general_theorems.tex`; the constants `c₀^ε`, `c₁^Langer`, `d₂^{*,ε}` are `CtLower`'s).
 
-**Proof (the deliverable).** The paper's proof of `fct:main-hankel` (`fct:s4-proof`) in four steps, all proved here from the fields of
-`FctMainHankelInputs`:
+**Proof (the deliverable).** The paper's proof of `fct:main-hankel` (`fct:s4-proof`) in four steps, all proved here from `FctMainHankelInputs`
+(the constant `K4`) and the hypothesis `PhysicalPositive`:
 
 1. *The lift* (`hankel_feasible_of_strip`, proved from `uct_admiss_full`): a strip multiplier `W̃` with `(M1)`-`(M3)` at `α = 1/2`,
    `W̃(1-ζ) = ε W̃(ζ)`, `Re W̃(0) < 0` and `f_W = admissF c W̃ ≥ 0` on `[T, ∞)` gives `IsHankelFeasible c ε T f_W`.
@@ -51,18 +51,12 @@ with it because the limit is `0`.)
 `K4 ≥ 1` (`fct:comp-D`).  The physical bump `Bphys` is **not** data: `fctBphys` is the definition `(fct:B-physical)` with `H₀ = H_*`, `n_c = 1/N_c`
 (`(fct:B-five-def)`).  Likewise the compensator `D_{τ₁}` is the definition `fctDcomp K4 alpha` (`FctDcomp.lean`).
 
-**Conditional on the hypothesis `FctMainHankelInputs.PhysicalPositive`** (`fct:physical-positive` for the concrete multipliers; proved for a suitable `K4` from the stationary-phase lower bounds of `fct:warp-asymp` (3)-(4), `fctWarpMacStmt_proved`, `fctWarpFar_proved`).  The former field `physical_positive` is now this `def`; the former fields `bump_profile` and `physical_budget` are
-**proved** for `fctBphys` (`fctBphys_bumpProfile`, `fctBphys_physicalBudget`, from `fctMainHankel_bump_fields_concrete_of_factors`), the former field `warp_admissible` is
-**proved** (`fctWarp_admissible`, `FctWarpAdmiss.lean`: Step 1 of `fct:s4-proof` for the warp summand, from `fct:comp-D`, `uct:outer-growth` and `splitting`), and the former fields
-`descent_ray` (`fctRayStmt_uncond` in `FctRayShift.lean`) and `splitting_rest` (`fctSplittingRest_uncond` in `FctSplittingLogLog.lean`) are **proved** unconditionally from `FctWarpSolveStmt K4` (`fctDescent_uncond`, `fctSplitting_uncond`).  Proved lemmas
+**Conditional on the hypothesis `FctMainHankelInputs.PhysicalPositive`** (`fct:physical-positive` for the concrete multipliers; discharged for a suitable `K4` in `FctPhysicalPositive` from the stationary-phase lower bounds of `fct:warp-asymp` (3)-(4), `fctWarpMacStmt_proved`, `fctWarpFar_proved`).  The bump statements are proved for `fctBphys` (`fctBphys_bumpProfile`, `fctBphys_physicalBudget`, from `fctMainHankel_bump_fields_concrete_of_factors`), the warp admissibility is `fctWarp_admissible` (`FctWarpAdmiss.lean`: Step 1 of `fct:s4-proof` for the warp summand, from `fct:comp-D`, `uct:outer-growth` and `splitting`), and the descent and splitting statements are `fctDescent_uncond`, `fctSplitting_uncond` (from `fctRayStmt_uncond` in `FctRayShift.lean` and `fctSplittingRest_uncond` in `FctSplittingLogLog.lean`).  Proved lemmas
 (`uct:admiss` = `uct_admiss_full`, `mat:T7`, `hb_thresholds_lower`, `uct:airy-trans`, `uct:pos-floor`, `uct:outer-growth`,
-`fct:bump-5`, `uct:seed-asymp` (1), `fct:moment-solver`, `fct:phikill`, `fct:edge-ibp`, `fct:bump-sym-check`, `fct:physical-budget`) are used directly or enter through the
-discharge of a field, not as fields.
+`fct:bump-5`, `uct:seed-asymp` (1), `fct:moment-solver`, `fct:phikill`, `fct:edge-ibp`, `fct:bump-sym-check`, `fct:physical-budget`) are used directly.
 
-**Satisfiability.** `Φ̂_c`, `N_c` are definitions (`fctPhiHat`, `fctNc`), as are `T₁`, `α` (chosen from `warp_solve`, whose zero condition `I_ε(L₁, α) = 0` is the paper's, `FctWarpZero.lean`);
-no field has been shown consistent in Lean.  Doubtful points: `warp_solve` is `fct:warp-asymp` (1), which hides `fct:comp-D`/`fct:comp-cfu`/
-`fct:inner-symbols`, and `splitting` is `fct:splitting` (1)-(2) read as in `FctSplittingStmt` (including edge-trace derivative bounds for `Φ̂_c(iτ)`); `PhysicalPositive` is `fct:physical-positive`, proved (`physical_positive_exists`).  The `T_c^ε` set is bounded below by
-`hb_thresholds_lower`, so no field is needed for that.  The `ctWg1`, floor and bump parts of the admissibility of the total are proved (`ctWg1_stripAdmissFull`, a real combination of three
+**Definitions.** `Φ̂_c`, `N_c` are `fctPhiHat`, `fctNc`, and the zero pair `(L₁, α)` of `fct:warp-asymp` (1) is `fctWarpSolve_uncond` (the zero condition `I_ε(L₁, α) = 0` is the paper's, `FctWarpZero.lean`).  The `T_c^ε` set is bounded below by
+`hb_thresholds_lower`.  The `ctWg1`, floor and bump parts of the admissibility of the total are proved (`ctWg1_stripAdmissFull`, a real combination of three
 `seedW_stripAdmissFull` by polarisation; `ctWfl_stripAdmissFull`; `ctWbump_stripAdmissFull`; assembled in `ctWtot_admissible`).
 
 Class: proved under the explicit hypothesis `FctMainHankelInputs.PhysicalPositive` (discharged unconditionally in `FctPhysicalPositive`).
@@ -109,18 +103,15 @@ theorem fctBphys_physicalBudget {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ
 
 /-! ### The inputs -/
 
-/-- **The open inputs of `fct:main-hankel`.**  The multipliers `ctWg1`, `ctWfl`, `ctWbump`, `ctWwarp`, `ctWtot` the physical bump `fctBphys`
-(`(fct:B-physical)`) and the compensator `fctDcomp` (`fct:comp-D`, built from `K4` and `alpha`) are concrete; the remaining data are the objects not yet in Lean, each named after its TeX label:
+/-- **The data of `fct:main-hankel`.**  The multipliers `ctWg1`, `ctWfl`, `ctWbump`, `ctWwarp`, `ctWtot` the physical bump `fctBphys`
+(`(fct:B-physical)`) and the compensator `fctDcomp` (`fct:comp-D`, built from `K4` and `alpha`) are concrete; the data are:
 
-* `PhiHat = fctPhiHat warp_solve`, the splitting function `Φ̂_c` (`fct:splitting`, `(fct:Phihat-def)`), is the **definition** of `FctSplittingDefs.lean` (not data);
-* the zero pair `(L₁, α)` of `fct:warp-asymp` (1) is **not** data: the field `warp_solve : FctWarpSolveStmt K4` states that it exists and is unique in the paper's
-  class (`I_ε(L₁, α) = 0`, `FctWarpZero.lean`), and `T₁ = (c/π²)e^{L₁}`, `α` are the chosen pair (`FctMainHankelInputs.T1`, `.alpha`); the IBP identity
-  `(fct:exact-ibp)` is not stated;
-* `Nc = fctNc warp_solve`, the normalisation `N_c = Φ^warp_c(1) = 1 - F₊(1)` of `fct:splitting` (`(fct:Phihat-def)`), likewise a definition; the physical bump uses `n_c = 1/N_c`;
-* the deliberate parameter `K4 ≥ 1` (the absolute constant of `fct:comp-D`; `chi := fctChi` is now fixed concretely via `fctChi_isCutoff`).
+* `PhiHat = fctPhiHat (fctWarpSolve_uncond ..)`, the splitting function `Φ̂_c` (`fct:splitting`, `(fct:Phihat-def)`), is the **definition** of `FctSplittingDefs.lean` (not data);
+* the zero pair `(L₁, α)` of `fct:warp-asymp` (1) is **not** data: it is `fctWarpSolve_uncond` (`I_ε(L₁, α) = 0`, `FctWarpZero.lean`), with `T₁ = (c/π²)e^{L₁}`;
+* `Nc = fctNc (fctWarpSolve_uncond ..)`, the normalisation `N_c = Φ^warp_c(1) = 1 - F₊(1)` of `fct:splitting` (`(fct:Phihat-def)`), likewise a definition; the physical bump uses `n_c = 1/N_c`;
+* the deliberate parameter `K4 ≥ 1` (the absolute constant of `fct:comp-D`; `chi := fctChi` is fixed concretely via `fctChi_isCutoff`).
 
-The fields are the TeX statements about these (the order of constants `K_* → K₄ → K₀ → K₁ → K_d → c₀` is built into the
-quantifiers). -/
+The order of constants `K_* → K₄ → K₀ → K₁ → K_d → c₀` is built into the quantifiers of `PhysicalPositive`. -/
 structure FctMainHankelInputs where
   /-- The absolute constant `K₄ ≥ 1` (`fct:comp-D`; a deliberate parameter). -/
   K4 : ℝ
@@ -196,9 +187,9 @@ theorem FctMainHankelInputs.physical_budget (I : FctMainHankelInputs) : FctPhysi
 
 /-! ### The assembly -/
 
-/-- **`fct:main-hankel`** (Paper I, `constant_terms_five.tex`): conditional on `FctMainHankelInputs`,
-`T_c^ε ≤ Δ₅^ε(c) + C₊ c^{-3/4}` for `ε = ±1` and all real `c ≥ c₀`.  Proved (assembly) under the explicit hypothesis
-structure; the fields are the not-yet-discharged TeX lemmas (the physical bump is the concrete `fctBphys`). -/
+/-- **`fct:main-hankel`** (Paper I, `constant_terms_five.tex`): conditional on `PhysicalPositive`,
+`T_c^ε ≤ Δ₅^ε(c) + C₊ c^{-3/4}` for `ε = ±1` and all real `c ≥ c₀` (the physical bump is the concrete `fctBphys`; the
+hypothesis is discharged in `FctPhysicalPositive`). -/
 theorem fct_main_hankel_of_positive (I : FctMainHankelInputs) (hphys : I.PhysicalPositive) :
     ∃ Cp c₀ : ℝ, 0 < Cp ∧ ∀ ε c : ℝ, (ε = 1 ∨ ε = -1) → c₀ ≤ c →
       hankelT ε c ≤ ctDelta5 ε c + Cp * c ^ (-(3 / 4 : ℝ)) := by

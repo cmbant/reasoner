@@ -12,9 +12,9 @@ public import FormalResearch.SignUncertainty.CtChartInverse
 `constant_terms_lower.tex`, `ct:phic-exp`, Lemma `ct:cfu` (analytic continuation of `ψ_ε` to a fixed disc `|a| ≤ a₀`) and the
 definition `φ_c := û⁻¹` on `|u| ≤ R_max = 4c₁²c^{2/3}`.
 
-* `CtPsiAnalytic ε` (the one **named input**, not proved here): the Lean `ctPsi ε` (`ψ_ε = θ_ε(τ₀(a))/√(-a)`, `a < 0`) is the
+* `CtPsiAnalytic ε` (the one hypothesis here; proved as `ctPsiAnalytic`, `CtChartPsiAnalytic`): the Lean `ctPsi ε` (`ψ_ε = θ_ε(τ₀(a))/√(-a)`, `a < 0`) is the
   restriction to `(-ρ, 0)` of a function `Ψ` holomorphic on a disc `|a| < ρ`, with `Ψ(ā) = conj Ψ(a)`.  This is `ct:cfu` Step 2
-  (`ψ_ε(a) := h_ε(-a, a)` is real-analytic on `|a| ≤ a₀`); in Lean `ctPsi_window`/`cfu_psi_langer` give only `C^∞` at `0`.
+  (`ψ_ε(a) := h_ε(-a, a)` is real-analytic on `|a| ≤ a₀`); `ctPsi_window`/`cfu_psi_langer` give only `C^∞` at `0`.
 * `ct_chart_complex_of_analytic`: **proved** from `CtPsiAnalytic (1)` and `CtPsiAnalytic (-1)`: for `c₁ ≤ c₁₀`, the complex chart
   `φ_c` exists on a disc of radius `> R_max` (`CtChartComplex c₁`), via the holomorphic inverse of `a ↦ a + c⁻¹ Ψ(a)`
   (`ct_inv_chart`) and the identity theorem (`ctChartExt_unique`).
@@ -27,7 +27,7 @@ open scoped Real
 
 namespace FormalResearch.SignUncertainty
 
-/-- **Analyticity of `ψ_ε` across `a = 0`** (`ct:cfu` Step 2, `ct:psi-def`; named input, not proved): the Lean `ctPsi ε` is the
+/-- **Analyticity of `ψ_ε` across `a = 0`** (`ct:cfu` Step 2, `ct:psi-def`; hypothesis here, proved as `ctPsiAnalytic`): the Lean `ctPsi ε` is the
 restriction to `(-ρ, 0)` of a function holomorphic on `ball 0 ρ` that is real-symmetric (`Ψ(ā) = conj Ψ(a)`, i.e. real on the
 real axis). -/
 def CtPsiAnalytic (ε : ℝ) : Prop :=

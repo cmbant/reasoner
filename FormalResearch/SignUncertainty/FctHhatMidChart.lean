@@ -1314,7 +1314,7 @@ restriction), there exist `C_cusp, C_out ≥ 0` and `c₀ ≥ 15000` such that f
    (`hhatMidChartInt_eq_s_var`), and splits by `hhatMid_bleistein_split` into the exact Airy-energy
    form of `hhatReg_halfline_re` minus the cutoff tail plus the divided-remainder integral.
 
-**What the next steps must supply to complete `FctHhatMidStmt h`:**
+**What the later steps (`FctHhatMidCoeff`, `FctHhatMidRem`; `fctHhatMid_ce`) supply to complete `FctHhatMidStmt h`:**
 * *Step 2 (Bleistein coefficients & Airy-energy lower bound):* choose
   `A = (Re(hhatMidSmAmp(u₀)) - 1) / u₀²`, `B = Im(hhatMidSmAmp(u₀)) / u₀` at `u₀ = 2 √v̂`
   (equivalently `α₁ = 2^{4/3} c^{2/3} A`, `γ₁ = 2^{2/3} c^{1/3} B`), prove the `ĥ` saddle identity

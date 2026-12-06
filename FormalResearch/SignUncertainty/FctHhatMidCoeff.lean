@@ -21,7 +21,7 @@ This module proves:
   `c_* * c⁻¹ * √L` (via `hhatMid_bleistein_coeff_bounds`, `hhatReg_rhs_lower`, and
   `hhatAiry_energy_lower`).
 * **`HhatMidCutoffTailStmt`** and **`HhatMidDivRemStmt`**: the exact statements of the two
-  remaining Step 3 bounds (cutoff tail `O(c^{-5/2})` and divided remainder `O(c^{-13/8})`).
+  Step 3 bounds (cutoff tail `O(c^{-5/2})` and divided remainder `O(c^{-13/8})`), proved in `FctHhatMidRem`.
 * **`fctHhatMid_of_remainders`**: combines `hhatMid_chart_pullback`, `hhatMid_bleistein_split`,
   and `hhatMid_main_lower` with `HhatMidCutoffTailStmt h` and `HhatMidDivRemStmt h` to prove
   `FctHhatMidStmt h`.

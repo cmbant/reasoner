@@ -155,7 +155,7 @@ theorem deriv_outerTheta_zero_eq_ctTheta1 {ε : ℝ} (hε : ε = 1 ∨ ε = -1) 
     rw [theta_one_minus]; simp [ctTheta1, hne]
 
 /-- **`ct:outer` (2): `θ_ε(τ) = θ_1^ε τ + θ_3 τ³ + O(τ⁵)` with the paper's `θ_1^ε`** (`ctTheta1`) and some constant `θ₃`
-(its closed form `ctTheta3` is not proved). -/
+(its closed form `ctTheta3` is `CtOuterTheta3`). -/
 theorem ct_outer_part2_taylor_theta1 {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     ∃ θ₃ C : ℝ, ∀ τ : ℝ, |τ| ≤ 1 → |outerTheta ε τ - ctTheta1 ε * τ - θ₃ * τ ^ 3| ≤ C * |τ| ^ 5 := by
   obtain ⟨C, hC⟩ := outerTheta_taylor ε

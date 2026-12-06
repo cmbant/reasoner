@@ -29,8 +29,7 @@ For strict Hermite–Biehler data `D : ShellHBData` of level `m = D.S.card ≥ 2
   enlargement of `T`, and strictly below `λ(S) = airyLambdaOf S` (proved algebraically from the
   Lagrange-multiplier representation `(eq:airy-square-rep)` and infinitely many poles of `Ai'/Ai`).
 * `airy_node_square`: for `S = shellSites D = {t_1, …, t_{m-1}}` and
-  `T_0 = {m, …, m + e}`, the constant polynomial `1` gives `λ > τ_N > t_{m+e}` (discharging the
-  former `airy_node_square` field of `CeCanonicalInputs`).
+  `T_0 = {m, …, m + e}`, the constant polynomial `1` gives `λ > τ_N > t_{m+e}`.
 
 **Not formalised here:** the asymptotic truncation rate `0 < λ(S) - τ_{T_M}(S) ≤ C M^{-α_m}`
 (`eq:hb-node-truncation`, `ce_airy_lp_proofs.tex` lines 484–490, 534–605), which rests on the
@@ -1381,9 +1380,7 @@ theorem lem_airy_node_square (D : ShellHBData) {t : ℕ → ℝ} (ht : IsHbZeroE
 /-- **`lem:airy-node-square` (`T_0 = {m, …, m + e}` constant-polynomial bound,
 `ce_airy_lp_proofs.tex` line 495 / `ce_canonical_iff.tex` `eq:hb-node-bound`).**
 For `m = D.S.card ≥ 2` and the zero enumeration `t` (`ht : IsHbZeroEnum D.P D.Q t`),
-`t_{m+e} < τ_N < λ(t_1, …, t_{m-1})`. This proves the former `airy_node_square` field of
-`CeCanonicalInputs` (with the implicit enumeration hypothesis `ht : IsHbZeroEnum D.P D.Q t`
-made explicit). -/
+`t_{m+e} < τ_N < λ(t_1, …, t_{m-1})`. -/
 theorem airy_node_square (D : ShellHBData) {t : ℕ → ℝ} (ht : IsHbZeroEnum D.P D.Q t)
     (hm : 2 ≤ D.S.card) :
     hbTauN D t < airyLambdaOf (shellSites D) ∧

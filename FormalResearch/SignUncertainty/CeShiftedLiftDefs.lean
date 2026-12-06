@@ -12,8 +12,7 @@ Source: `CFT/sign_uncertainty/paper/ce_shifted_witnesses.tex`, Theorem `thm:ce-s
 * `IsAiryLiftSeed S u_* H₀`: hypotheses (a)-(c) of `thm:ce-shifted-lift` on a real
   `H₀ ∈ ℛ_Ai^gen` (`InGenRationalAiry`, `(e22)`-(e23)`).
 * `CeShiftedLift : Prop`: the Hankel-level conclusion of `thm:ce-shifted-lift`, for every compact `S`
-  and every lift seed. **Not proved** (open M6 Mellin-Hankel lift work, parallel to
-  `CeHbLiftAssembly.CeHankelPair`); it is the field `shifted_lift` of `CeCanonicalInputs`.
+  and every lift seed. Proved as `ce_shifted_lift_proved` (`CeShiftedLift.lean`).
 
 This file holds only definitions, so that `CeCanonicalDefs` can import it; the consequences
 (`thm_al_rational_density`, `airyUStrict_eq_airyUSh`, `ce_airy_transfer_upper_of_shifted_lift`) are in
@@ -45,8 +44,8 @@ def IsAiryLiftSeed (S : Set ℝ) (u_star : ℝ) (H₀ : ℂ → ℂ) : Prop :=
   0 < airyBetaPlus H₀ ∧
   (∀ y : ℝ, 0 < y → 0 ≤ airyLaplace (fun u => (H₀ (u : ℂ)).re) y)
 
-/-- **Statement of `thm:ce-shifted-lift`** (`ce_shifted_witnesses.tex`), at Hankel level; **not proved**
-(open M6 Mellin-Hankel lift work, parallel to `CeHbLiftAssembly.CeHankelPair`).
+/-- **Statement of `thm:ce-shifted-lift`** (`ce_shifted_witnesses.tex`), at Hankel level; proved as
+`ce_shifted_lift_proved` (`CeShiftedLift.lean`).
 
 For every compact `S ⊆ ℝ` (possibly empty), every `u_*` and every lift seed `IsAiryLiftSeed S u_* H₀`,
 there are `K₀ > 0`, a radius `ρ₁ > 0` and `d₀` such that for every dimension `d ≥ d₀` (`c = d/2`) there is

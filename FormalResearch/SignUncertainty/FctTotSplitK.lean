@@ -15,7 +15,7 @@ of `uct:admiss`.
 
 * `normDensity_ctWtotK`: for every `kind`, if the four summands `ctWwarpK`, `ctWg1K`, `ctWfl`, `ctWbump` are admissible (`StripAdmissFullData (1/2)`), the density of
   `ctWtotK` is the sum of the summand densities with the weights `1, -d, η₀, 1`.  The `.star` case is `normDensity_ctWtot` (`FctTotSplit`); both are instances of
-  `normDensity_split4`.  The admissibility of each summand is a hypothesis (for `.ce`, the admissibility of `ctWwarpK .ce` and `ctWg1K .ce` is not yet proved).
+  `normDensity_split4`.  The admissibility of each summand is a hypothesis (for `.ce` it is proved in `FctCeHhatPos` and `FctCeAssemblyAdmiss`).
 
 Class: proved.
 -/

@@ -86,7 +86,7 @@ structure BoasSetting (h X ν wt sf : ℝ → ℝ) : Prop where
 
 * `mass` — `∫|h| = M[f] = 1` (`integral_abs_hankelHL`).
 * `far`, `εfar` — Step 1, `ℬ_far ≥ -O(c^{-8.8} log c)` (`hankel_psiT_fejer` and the bookkeeping `ℬ_far = ∫ψ̃(1 + 2cos(2πΔ + φ_∞)) + O(c^{-8.8}log c)`
-  through `ct:phase-far`, `ct:outer`(3); not yet assembled).
+  through `ct:phase-far`, `ct:outer`(3)).
 * `trunc_hi`, `εhi` — Step 3 truncation above `L_far + 1`: `Ω_near ≤ 1 - 𝔰_far ≤ e^{-2(log c)²}` there and `∫|h| ≤ 1`.
 * `trunc_lo`, `εlo` — Step 3 truncation below `L_min`: the taper estimate `∫_{ξ(0)}^{ξ(-v₀)} w̃_R |dm| = O(c^{-29/21})` of `ct:dyadic`(1),
   with `Ω_near ≤ w̃_R` (the taper `w̃_R` is extended by `0` below `ξ(0)`).

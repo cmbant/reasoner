@@ -16,8 +16,8 @@ The kind-indexed left-edge bound `fctPhiC_left_edge_boundK .ce` (`FctLeftEdgeBou
 `‖Φ_c^{CE}(iτ)‖ ≤ M` for every CE zero solve. This module states it in the two forms the CE Fourier-side
 lane uses:
 
-* `fctPhiC_left_edge_bound_ce`: the named input `FctHhatLeftEdgeStmt h` of the Airy window (`FctHhatFarWin`),
-  for every `h : FctWarpSolveStmtK .ce K4`; so `FctHhatLeftEdgeStmt` is now a proved statement;
+* `fctPhiC_left_edge_bound_ce`: the hypothesis `FctHhatLeftEdgeStmt h` of the Airy window (`FctHhatFarWin`),
+  for every `h : FctWarpSolveStmtK .ce K4`; so `FctHhatLeftEdgeStmt` is a proved statement;
 * `ce_left_edge_bound`: the same bound for the concrete CE zero solve `fctWarpSolveStmtK_ce`, without any hypothesis.
 
 The CE imaginary-axis facts are the product rule with `ρ = rhoCE` (`ctHGk_ce_imag_eq`); the band is `ceBandFacts`.

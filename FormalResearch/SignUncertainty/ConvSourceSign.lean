@@ -23,7 +23,7 @@ before the parameters they must be uniform in (the compact floor and the lower t
 absolute, the upper tail constant depends on `γ`, the mass constants on `p, λ`), matching the
 uniformity in `c ≥ 2` and `θ` of `ceo:conv`. Not covered here: membership `S_c ∈ 𝒢` (real
 entire, `‖S_c‖₁ = ‖w_c‖₁` is `convSource_integral`; entireness is not stated), and items (3)-(7)
-of `ceo:conv` apart from the Laplace product formula of `ConvSourceLaplace`.
+of `ceo:conv` (other `ConvSource*` modules).
 
 Positivity and the floor come from `g₁ > 0` on `[a₁, ∞)` and compactness; the upper tail splits the
 integral at `y = x/2` and uses `g₁ ≤ C(1+|u|)^{-5/2}` and `∫ g₁ = 1`; the lower tail uses the window

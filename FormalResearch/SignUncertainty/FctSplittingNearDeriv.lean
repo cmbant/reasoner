@@ -21,7 +21,7 @@ Proof:
 * Applied to `fctCauchy ... (7/16)` (`F_-`) and `fctQ1` (`q₁`) for `fctLeftTail`, combined with
   `FctSplittingPsiNear.fctPhiC_near_ejOn` on `(0, 1]` and reflected to `[-1, 0)` by `fctPhiHat_conj`.
 
-Class: proved from `FctDescentStmt` (named input).
+Class: proved from `FctDescentStmt` (a hypothesis here; proved as `fctDescent_uncond`).
 -/
 
 @[expose] public section
