@@ -41,9 +41,9 @@ theorem nearN_prod_le {t e : ℝ} (ht : 0 ≤ t) (he : 0 < e) (hte : t + e ≤ 1
 
 theorem self_alg {W e t p L R σ Kw κ Bd Cn E : ℝ}
     (hKw : 0 ≤ Kw) (hκ : 0 < κ) (hBd : 0 ≤ Bd) (hCn : 0 ≤ Cn) (hE : 0 ≤ E)
-    (hp0 : 0 < p) (hL : 0 < L) (hW0 : 0 ≤ W) (hWb : W * L ^ 2 ≤ Kw * κ ^ 2 * Bd ^ 2 * p * (t ^ 2 + e ^ 2))
+    (hp0 : 0 < p) (hL : 0 < L) (_hW0 : 0 ≤ W) (hWb : W * L ^ 2 ≤ Kw * κ ^ 2 * Bd ^ 2 * p * (t ^ 2 + e ^ 2))
     (ht0 : 0 ≤ t) (he0 : 0 < e) (hts : t ≤ 12 * L * p / κ) (hw : 12 * L * p / κ ≤ 1 / 2) (he8 : e ≤ 1 / 8)
-    (heE : e ^ 2 ≤ E * L ^ 3) (heR : e ≤ √E * R) (hR : 0 ≤ R)
+    (heE : e ^ 2 ≤ E * L ^ 3) (heR : e ≤ √E * R) (_hR : 0 ≤ R)
     (hσ0 : 0 ≤ σ) (hσ : σ * L ≤ Bd) :
     W * (Cn * (e ^ 2 + e ^ 2 / (t + e))) * σ ≤
       (24 * Kw * κ * Bd ^ 3 * Cn * E) * (L * p ^ 2) + (2 * Kw * κ ^ 2 * Bd ^ 3 * Cn * E * √E) * (R * p) := by
@@ -209,7 +209,7 @@ theorem near_ptOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10)
     intro k hk hkN
     refine ⟨(hdata k hk (by omega)).1, ?_⟩
     have h1 := hU c hcu k hk (by omega)
-    have h2 : UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k = airyZero k := by unfold UpperE8.uSiteOf; exact if_pos hkN
+    have h2 : UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c k = airyZero k := by unfold UpperE8.uSiteOf; exact ite_eq_left hkN
     rw [h2] at h1
     rw [abs_of_neg (airyZero_neg k)]; linarith
   obtain ⟨hbl, hder⟩ := hbil c hcb
@@ -232,7 +232,7 @@ theorem near_ptOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kTip / 10)
   set ds := deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (n : ℝ)) with hds
   have hdsn := hdsig _ hsn.1
   have heU : UpperE8.epsUOf D P c n = kappaComb * (ds * epsPrimeOf D P c n) := by
-    unfold UpperE8.epsUOf; rw [if_pos ⟨hn, by omega⟩]
+    unfold UpperE8.epsUOf; rw [ite_eq_left ⟨hn, by omega⟩]
   set v := kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c x with hv
   set tn := |x - chiTildeOf D.toOuterTipDatum P.toCutoffParams c (n : ℝ)| with htn
   have hΔ := hbl x hxI _ hsn.1

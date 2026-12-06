@@ -21,7 +21,7 @@ namespace FormalResearch.SignUncertainty.CtSd
 lemma integral_lin {α lam : ℝ} (hα : -1 < α) (hlam : 0 < lam) :
     ∫ t in Ioi (0 : ℝ), t ^ α * Real.exp (-(lam * t)) = lam ^ (-(α + 1)) * Real.Gamma (α + 1) := by
   have h := integral_rpow_mul_exp_neg_mul_rpow (p := 1) (q := α) (b := lam) one_pos hα hlam
-  simp only [Real.rpow_one, div_one, mul_one, one_div, inv_one] at h
+  simp only [Real.rpow_one, div_one, mul_one] at h
   have e : ∀ t : ℝ, Real.exp (-lam * t) = Real.exp (-(lam * t)) := fun t => by ring_nf
   simp_rw [e] at h
   exact h

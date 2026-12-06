@@ -86,7 +86,7 @@ lemma factor_lo {b1 b2 ex en : ℝ} (h1 : 0 ≤ b1) (h2 : 0 ≤ b2) (h3 : 0 ≤ 
     mul_nonneg h1 h4, mul_nonneg h2 h4, mul_nonneg h3 h4, hb1, hb2, hx, he, h1, h2, h3, h4]
 
 /-- **The `combAmp` ratio from the band clause at `x` and at the node** (`a = combAmp`, `Φ = C_pre c^{1/3} 2^{-1/3} √π v^{-1/2}`). -/
-theorem amp_ratio_close {ax an Rx Rn Φx Φn εx εn b1 b2 : ℝ} (hax : 0 < ax) (han : 0 < an) (hRx : 0 < Rx)
+theorem amp_ratio_close {ax an Rx Rn Φx Φn εx εn b1 b2 : ℝ} (hax : 0 < ax) (_han : 0 < an) (hRx : 0 < Rx)
     (hRn : 0 < Rn) (hΦx : 0 < Φx) (hεx : 0 ≤ εx) (hεn : 0 ≤ εn) (hb1 : 0 ≤ b1) (hb2 : 0 ≤ b2)
     (hs : b1 + b2 + εx + εn ≤ 1 / 8)
     (hx : |Φx - ax * Rx| ≤ εx * (ax * Rx)) (hn : |Φn - an * Rn| ≤ εn * (an * Rn))

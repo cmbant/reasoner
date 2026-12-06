@@ -64,7 +64,7 @@ lemma hadQ_phase {p : ℝ → ℝ} (hp : ContDiff ℝ ∞ p) (h0 : p 1 = 0) (h1 
   rw [this]; ring
 
 /-- `q(1) = -p''(1)`. -/
-lemma hadQ_one {p : ℝ → ℝ} (hp : ContDiff ℝ ∞ p) : hadQ p 1 = -iteratedDeriv 2 p 1 := by
+lemma hadQ_one {p : ℝ → ℝ} (_hp : ContDiff ℝ ∞ p) : hadQ p 1 = -iteratedDeriv 2 p 1 := by
   unfold hadQ
   rw [sub_self]
   have hs : hadamardRem 2 (fun x : ℝ => p (1 + x)) 0 =

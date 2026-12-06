@@ -63,7 +63,7 @@ lemma hasDerivAt_sqrtPiLam' {y : ℝ} (hy : y ≠ 0) (lam : ℝ) :
   field_simp
   ring
 
-lemma norm_sqrtPiLam'_le {y : ℝ} (hy : 0 < y) (lam : ℝ) (hlam : 0 ≤ lam) :
+lemma norm_sqrtPiLam'_le {y : ℝ} (hy : 0 < y) (lam : ℝ) (_hlam : 0 ≤ lam) :
     ‖(3 / 4 : ℂ) * sqrtPiLam y lam / ((lam : ℂ) - Complex.I * y) ^ 2‖ ≤ (3 / 4) * Real.sqrt π * y ^ (-(5 / 2 : ℝ)) := by
   set z : ℂ := (lam : ℂ) - Complex.I * y with hz
   have hzy : y ≤ ‖z‖ := by
@@ -292,7 +292,7 @@ lemma hasDerivAt_f7 {y : ℝ} (hy : y ≠ 0) (lam : ℝ) :
   field_simp
   ring
 
-lemma norm_f7'_le {y : ℝ} (hy : 0 < y) (lam : ℝ) (hlam : 0 ≤ lam) :
+lemma norm_f7'_le {y : ℝ} (hy : 0 < y) (lam : ℝ) (_hlam : 0 ≤ lam) :
     ‖-(7 / 2 : ℂ) * sqrtPiLam y lam / ((lam : ℂ) - Complex.I * y) ^ 4‖ ≤ (7 / 2) * Real.sqrt π * y ^ (-(9 / 2 : ℝ)) := by
   set z : ℂ := (lam : ℂ) - Complex.I * y with hz
   have hzy : y ≤ ‖z‖ := by
@@ -424,7 +424,7 @@ theorem farModelCubic_integral_close {c y : ℝ} (hy : 0 < y) :
     push_cast
     field_simp
     ring_nf
-    simp [Complex.I_sq]
+    simp
   set T0 := ∫ τ in Ioi (0 : ℝ), farModelAmp τ * Complex.exp (Complex.I * ((y * τ : ℝ) : ℂ)) with hT0
   have hmain : T0 - (Complex.I * (k : ℂ)) * (((π ^ 2 / 12 : ℝ) : ℂ) * ((15 / 8 : ℂ) * (2 * f1 - f2))) -
       ((π ^ 2 / 12 : ℝ) : ℂ) * (Complex.exp (Complex.I * (π / 4 : ℝ)) * (Real.sqrt (π / y) : ℂ)) *

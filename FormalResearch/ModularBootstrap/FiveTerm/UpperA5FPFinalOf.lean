@@ -52,7 +52,7 @@ theorem finitePartWindowOf (D : UpperDatum) (T : TipThermalDatum D.toOuterTipDat
     (ψ := UpperE0.psiDeltaOf D.toOuterTipDatum) (fun _ _ _ => rfl) (UpperE7.psiDeltaOf_smooth D.toOuterTipDatum)
     (UpperE10Disc.psiDeltaOf_zero_uniform D.toOuterTipDatum) (winChartBounds_of D.toOuterTipDatum)
     (fun P hν => xsplit_geOf D.toOuterTipDatum P hν) (fun P0 => UpperA5Chi1Le.chi1_le_of_sigmaOf D.toOuterTipDatum P0)
-    (fun P c x hx => UpperA5WindowPhysical.windowCombWeightOf_eq_virasoro_slit D.toOuterTipDatum T P c hx) τ0 h0
+    (fun P c _x hx => UpperA5WindowPhysical.windowCombWeightOf_eq_virasoro_slit D.toOuterTipDatum T P c hx) τ0 h0
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA5FPFinalOf.finitePartWindowOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

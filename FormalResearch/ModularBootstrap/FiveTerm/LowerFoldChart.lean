@@ -465,7 +465,7 @@ theorem fj_inverse_chart
         (c⁻¹ : ℂ) * ψ c (starRingEnd ℂ (G ((mu c : ℂ) * u))) =
         (mu c : ℂ) * starRingEnd ℂ u := by
       rw [hψ_conj c hccψ _ hG_mem_ρ]
-      have hcinv : starRingEnd ℂ (c⁻¹ : ℂ) = (c⁻¹ : ℂ) := by push_cast; simp
+      have hcinv : starRingEnd ℂ (c⁻¹ : ℂ) = (c⁻¹ : ℂ) := by simp
       calc starRingEnd ℂ (G ((mu c : ℂ) * u)) + (c⁻¹ : ℂ) * starRingEnd ℂ (ψ c (G ((mu c : ℂ) * u)))
           = starRingEnd ℂ (G ((mu c : ℂ) * u) + (c⁻¹ : ℂ) * ψ c (G ((mu c : ℂ) * u))) := by
             simp only [map_add, map_mul, hcinv]

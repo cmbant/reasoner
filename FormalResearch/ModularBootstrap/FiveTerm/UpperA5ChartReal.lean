@@ -57,7 +57,7 @@ theorem qsAmpOf_eq_qSubOf_real (D : UpperDatum) (P : CutoffParams) (hν : P.ν0 
   have hsig := h c hc a ha haN
   unfold qsAmpOf gAmpOf eAmpOf ampAvOf qSubOf phiFOf combAmpOf
   rw [hsig, mul_assoc (2 ^ (2 / 3 : ℝ)) kappaComb (airySite a)]
-  simp only [div_eq_mul_inv, mul_inv_rev, neg_div]
+  simp only [div_eq_mul_inv, mul_inv_rev]
   ring_nf
 
 /-- Virasoro Langer chart equation `σ̂(χ̃_a) = s_Ai(a)` at real index (re-derived from

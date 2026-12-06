@@ -36,7 +36,7 @@ lemma tauHatOf_eq_lam_mul (D : OuterTipDatum) (P : CutoffParams) {c : ℝ} (hc :
   unfold sigmaHatOf
   field_simp
 
-lemma mul_rpow_le_eps {c a : ℝ} (ha : 1 ≤ a) {p : ℝ} (hp : 1 + p ≤ 2 / 3) :
+lemma mul_rpow_le_eps {_c a : ℝ} (ha : 1 ≤ a) {p : ℝ} (hp : 1 + p ≤ 2 / 3) :
     a * a ^ p ≤ a ^ (2 / 3 : ℝ) := by
   have ha0 : 0 < a := by linarith
   have h1 : a * a ^ p = a ^ (1 + p) := by
@@ -67,8 +67,8 @@ lemma G0Of_bound (D : OuterTipDatum) (P : CutoffParams) : ∃ C0 : ℝ, 0 < C0 �
   have hc23' : 0 ≤ c ^ (-(2 / 3) : ℝ) := (Real.rpow_pos_of_pos hc0 _).le
   have hp1 : 0 ≤ a ^ (-(4 / 3) : ℝ) := (Real.rpow_pos_of_pos ha0 _).le
   have hp2 : 0 ≤ a ^ (-(2 / 3) : ℝ) := (Real.rpow_pos_of_pos ha0 _).le
-  have m1 := mul_rpow_le_eps (c := c) ha (p := -(4 / 3)) (by norm_num)
-  have m2 := mul_rpow_le_eps (c := c) ha (p := -(2 / 3)) (by norm_num)
+  have m1 := mul_rpow_le_eps (_c := c) ha (p := -(4 / 3)) (by norm_num)
+  have m2 := mul_rpow_le_eps (_c := c) ha (p := -(2 / 3)) (by norm_num)
   have hE : 0 < a ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos ha0 _
   rw [e, abs_mul, abs_of_pos hl]
   have h3 : |airySite a - sigmaHatOf D P c (chiShOf D.toOuterStripDatum P c a)| * a ≤ (50000 + Cs) * a ^ (2 / 3 : ℝ) := by

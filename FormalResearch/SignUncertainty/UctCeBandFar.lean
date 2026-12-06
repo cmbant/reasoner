@@ -90,7 +90,7 @@ private lemma deriv_mul_norm {f g : ℝ → ℂ} (hf : ContDiff ℝ 1 f) (hg : C
   rw [hd.deriv]
   exact (norm_add_le _ _).trans_eq (by simp only [norm_mul])
 
-private lemma smoothCutoff0_scale_derivs {s : ℝ} (hs : 0 < s) (τ : ℝ) :
+private lemma smoothCutoff0_scale_derivs {s : ℝ} (_hs : 0 < s) (τ : ℝ) :
     deriv (fun t : ℝ => smoothCutoff0 (t / s)) τ = s⁻¹ * deriv smoothCutoff0 (τ / s) ∧
     iteratedDeriv 2 (fun t : ℝ => smoothCutoff0 (t / s)) τ = s ^ (-(2 : ℝ)) * iteratedDeriv 2 smoothCutoff0 (τ / s) := by
   have hd1 : ∀ x : ℝ, deriv (fun t : ℝ => smoothCutoff0 (t / s)) x = s⁻¹ * deriv smoothCutoff0 (x / s) := fun x => by
@@ -283,7 +283,7 @@ lemma ctTheta1_neg_le : CtOuter.ctTheta1 (-1) ≤ 12 := by
     have h2 : IntegrableOn (fun y : ℝ => 9 * y * Real.exp (-y)) (Ioi (1 : ℝ)) := by
       refine (IntegrableOn.mono_set (hGamma2.1.const_mul 9) (Ioi_subset_Ioi zero_le_one)).congr_fun ?_ measurableSet_Ioi
       intro y _; ring
-    exact h2.congr_fun (fun y hy => by dsimp [g]; rw [if_neg (not_le.mpr hy)]) measurableSet_Ioi
+    exact h2.congr_fun (fun y hy => by dsimp [g]; rw [ite_eq_right (not_le.mpr hy)]) measurableSet_Ioi
   have hg_int : IntegrableOn g (Ioi (0 : ℝ)) := by
     rw [show Ioi (0 : ℝ) = Ioc (0 : ℝ) 1 ∪ Ioi (1 : ℝ) from (Ioc_union_Ioi_eq_Ioi zero_le_one).symm]
     exact hg_int_left.union hg_int_right
@@ -316,7 +316,7 @@ lemma ctTheta1_neg_le : CtOuter.ctTheta1 (-1) ≤ 12 := by
       have heq : ∫ y in Ioi (1 : ℝ), g y = 9 * ∫ y in Ioi (1 : ℝ), y * Real.exp (-y) := by
         rw [← integral_const_mul]
         refine setIntegral_congr_fun measurableSet_Ioi fun y hy => ?_
-        dsimp [g]; rw [if_neg (not_le.mpr hy)]; ring
+        dsimp [g]; rw [ite_eq_right (not_le.mpr hy)]; ring
       rw [heq]
       have hmono : ∫ y in Ioi (1 : ℝ), y * Real.exp (-y) ≤ ∫ y in Ioi (0 : ℝ), y * Real.exp (-y) :=
         setIntegral_mono_set hGamma2.1 (by filter_upwards [ae_restrict_mem measurableSet_Ioi] with y (hy : 0 < y); positivity)
@@ -346,7 +346,7 @@ lemma outerTheta_neg_deriv_uniform_bounds :
         rw [show -π * |τ| = -(π * |τ|) by ring, Real.exp_neg, ← div_eq_mul_inv, div_le_one (Real.exp_pos _)]
         have h2 := Real.sum_le_exp_of_nonneg (by positivity : 0 ≤ π * |τ|) 3
         simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_one,
-          Nat.cast_ofNat, pow_zero, pow_one, div_one, zero_add] at h2
+          pow_zero, pow_one, div_one, zero_add] at h2
         have hpi : (3 : ℝ) < π := Real.pi_gt_three
         have hpi2 : (9 : ℝ) ≤ π ^ 2 := by nlinarith only [hpi]
         have hsq : 9 * |τ| ^ 2 ≤ (π * |τ|) ^ 2 := by rw [mul_pow]; nlinarith only [hpi2, sq_nonneg |τ|]
@@ -439,7 +439,7 @@ private lemma edgePhi_sub_linear_bounds (L τ : ℝ) :
     rw [Real.norm_eq_abs, sub_zero] at hbd
     exact hbd.trans_eq (by rw [← sq_abs t]; ring)
   have h0_val : edgePhi L 0 - L * 0 = 0 := by
-    simp [edgePhi, stripS0Tilde]
+    simp [edgePhi]
   have hdiff0 : ∀ s : ℝ, HasDerivAt (fun u => edgePhi L u - L * u) (edgePhiDeriv L s - L) s := fun s =>
     (hasDerivAt_edgePhi L s).sub (((hasDerivAt_id s).const_mul L).congr_deriv (mul_one L))
   have hcont1 : Continuous (fun s => edgePhiDeriv L s - L) := by
@@ -693,7 +693,7 @@ private lemma linear_ref_eq_uctIflHhat {c Ltilde : ℝ} (hc : 0 < c) (hL : 0 < L
 /-- For `L ≥ 6`, `tauStar L / 2 ≥ 1`. -/
 private lemma one_le_tauStar_half {L : ℝ} (hL : 6 ≤ L) : 1 ≤ tauStar L / 2 := by
   have hL1 : ¬(L ≤ 1) := by linarith
-  rw [tauStar, if_neg hL1, div_div, one_le_div (by positivity)]
+  rw [tauStar, ite_eq_right hL1, div_div, one_le_div (by positivity)]
   have hexp52 : 2 * π ≤ Real.exp (5 / 2 : ℝ) := by
     have h1 : (3 / 2 : ℝ) ≤ Real.exp (1 / 2 : ℝ) := by linarith [Real.add_one_le_exp (1 / 2 : ℝ)]
     have h2 : (2.7 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
@@ -835,7 +835,7 @@ private lemma far_tail_bound {η C₀ : ℝ} (hη : 0 < η) (hC₀ : 0 ≤ C₀)
       have hL2 : L ^ 2 ≤ Real.exp (8 * L) := by
         have hs := Real.sum_le_exp_of_nonneg (by linarith : 0 ≤ 8 * L) 3
         simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_one,
-          Nat.cast_ofNat, pow_zero, pow_one, div_one, zero_add] at hs
+          pow_zero, pow_one, div_one, zero_add] at hs
         nlinarith
       calc c ^ 2 * L ^ 2 ≤ Real.exp (8 * L) * Real.exp (8 * L) := mul_le_mul hc2 hL2 (sq_nonneg _) (Real.exp_pos _).le
         _ = Real.exp (16 * L) := by rw [← Real.exp_add]; ring_nf
@@ -2232,7 +2232,7 @@ private lemma far_inner_diff_bound {C₀ C₁ C₂ : ℝ} (hC₀ : 0 ≤ C₀) (
                   (mul_le_mul hR0' hg1' (norm_nonneg _) (by positivity))
             _ = 16 * Kg * ς ^ (-(3 / 2 : ℝ)) + 4 * Kg * (ς ^ (-(1 / 2 : ℝ)) * ς⁻¹) := by ring
             _ = 20 * Kg * ς ^ (-(3 / 2 : ℝ)) := by rw [hm]; ring
-        rw [if_pos hge] at hχ1 hχ2
+        rw [ite_eq_left hge] at hχ1 hχ2
         have hm1 : ς ^ (-(2 : ℝ)) * ς ^ (-(1 / 2 : ℝ)) = ς ^ (-(5 / 2 : ℝ)) := by rw [← Real.rpow_add hς_pos]; norm_num
         have hm2 : ς⁻¹ * ς ^ (-(3 / 2 : ℝ)) = ς ^ (-(5 / 2 : ℝ)) := by rw [← Real.rpow_neg_one, ← Real.rpow_add hς_pos]; norm_num
         calc ‖iteratedDeriv 2 χς τ‖ * ‖h τ‖ + 2 * ‖deriv χς τ‖ * ‖deriv h τ‖
@@ -2243,7 +2243,7 @@ private lemma far_inner_diff_bound {C₀ C₁ C₂ : ℝ} (hC₀ : 0 ≤ C₀) (
           _ = 4 * Bχ * Kg * (ς ^ (-(2 : ℝ)) * ς ^ (-(1 / 2 : ℝ))) +
               40 * Bχ * Kg * (ς⁻¹ * ς ^ (-(3 / 2 : ℝ))) := by ring
           _ = 44 * Bχ * Kg * ς ^ (-(5 / 2 : ℝ)) := by rw [hm1, hm2]; ring
-      · rw [if_neg hge] at hχ1 hχ2
+      · rw [ite_eq_right hge] at hχ1 hχ2
         have h1 : ‖deriv χς τ‖ = 0 := le_antisymm hχ1 (norm_nonneg _)
         have h2 : ‖iteratedDeriv 2 χς τ‖ = 0 := le_antisymm hχ2 (norm_nonneg _)
         rw [h1, h2]; simp

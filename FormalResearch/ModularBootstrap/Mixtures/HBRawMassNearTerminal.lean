@@ -140,7 +140,7 @@ theorem gt_hb_near_raw_terminal_src (C : CommonSource) (D : ShellHBData)
     obtain ⟨c₀, hc₀, H⟩ := sw_diff_le_window C (M := |CD.z k| + r) (by positivity) hε
     filter_upwards [hc.eventually_ge_atTop (max c₀ c₁), hcs, hloc, hfin, hTW, hae, hν, hη_nn, hBpos,
       hmomC] with n hcn hcs_n hl hfin_n hTW_n hae_n hν_n hηn hBn hm_n
-    haveI := hl
+    have := hl
     obtain ⟨meas, hνn, hcov⟩ := hν_n
     obtain ⟨hint_n, hle_n⟩ := hm_n meas hcov
     have hc0 : c₀ ≤ c n := le_trans (le_max_left _ _) hcn

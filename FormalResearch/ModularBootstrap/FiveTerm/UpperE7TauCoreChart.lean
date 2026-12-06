@@ -94,7 +94,7 @@ noncomputable def airyCoreEOf (D : OuterTipDatum) (P : UpperParams) (c _d x : �
 open FormalResearch.ModularBootstrap.FiveTerm.OuterStrip FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 /-- **`PieceRegOf` for the Airy comparison term** on a window with `WindowGeoOf`. -/
-theorem pieceReg_airyCore_of_geoOf (D : UpperDatum) (P : UpperParams) (Ce Cs : ℝ) (r B c1g : ℝ) (hB : 0 < B) (hc1g : 1 ≤ c1g)
+theorem pieceReg_airyCore_of_geoOf (D : UpperDatum) (P : UpperParams) (Ce Cs : ℝ) (r B c1g : ℝ) (hB : 0 < B) (_hc1g : 1 ≤ c1g)
     (hgeo : WindowGeoOf D.toOuterTipDatum P r B c1g) : ∀ ρ₂ : ℝ, ρ₂ ≤ r → PieceRegOf D ρ₂ P Ce Cs (airyCoreEOf D.toOuterTipDatum P) := by
   intro ρ₂ hρ₂
   obtain ⟨CA, hCA, K0, hK0, hAiry⟩ := airy_FG_value

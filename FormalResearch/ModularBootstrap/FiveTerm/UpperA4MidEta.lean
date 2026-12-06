@@ -38,7 +38,7 @@ theorem eta_absOf (D : OuterTipDatum) (P0 : CutoffParams) : ∃ CΨ : ℝ, 0 < C
   rw [UpperA4MidBridge.sigmaHatOf_sub]
   have hpsi : |UpperE0.psiDeltaOf D (delta P0 c) (langerTau x)| ≤ CΨ := by
     unfold UpperE0.psiDeltaOf
-    rw [if_pos (langerTau_pos_of_gt hx), langerTauInv_langerTau hx.le]
+    rw [ite_eq_left (langerTau_pos_of_gt hx), langerTauInv_langerTau hx.le]
     exact hΨ _ x hδ0 hδ1 hx
   rw [abs_div, abs_mul, abs_of_pos hl, abs_inv, abs_of_pos hc0, div_le_div_iff₀ hl (by positivity)]
   have h1 : |UpperE0.psiDeltaOf D (delta P0 c) (langerTau x)| ≤ CΨ := hpsi

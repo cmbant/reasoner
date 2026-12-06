@@ -122,7 +122,7 @@ lemma re_rot_ge {u : ℂ} (hu : 0 ≤ u.im) : -(1 / 2) * ‖u‖ ≤ (airyOmega 
   have key : u.re - √3 * u.im ≤ √(u.re ^ 2 + u.im ^ 2) := by
     by_cases hx : u.re - √3 * u.im ≤ 0
     · exact hx.trans (Real.sqrt_nonneg _)
-    · push_neg at hx
+    · push Not at hx
       apply Real.le_sqrt_of_sq_le
       have hy : u.im ≤ √3 * u.re := by nlinarith
       nlinarith [mul_nonneg hu h3.le]
@@ -187,7 +187,7 @@ lemma hasDerivAt_hplus (u : ℂ) : HasDerivAt hplus (hplus' u) u := by
 lemma hasDerivAt_hplus_sq (u : ℂ) :
     HasDerivAt (fun u => hplus u ^ 2) (2 * hplus u * hplus' u) u := by
   have := (hasDerivAt_hplus u).pow 2
-  convert this using 1 <;> simp
+  convert this using 1; simp
 
 lemma kap_bound {a c t : ℝ} (ht : 0 < t) (ha : 0 ≤ a) (hac : a * (80 / 7) ≤ c) :
     a / ((1 / 2) ^ 3 * √(1 / 2) * t) ≤ c / t := by
@@ -199,7 +199,7 @@ lemma kap_bound {a c t : ℝ} (ht : 0 < t) (ha : 0 ≤ a) (hac : a * (80 / 7) �
     _ = a * (80 / 7) / t := by field_simp
     _ ≤ c / t := by gcongr
 
-lemma sector_bounds {u : ℂ} (hu : 0 ≤ u.im) (h0 : u ≠ 0) (hR : 1 ≤ ‖u‖) :
+lemma sector_bounds {u : ℂ} (hu : 0 ≤ u.im) (_h0 : u ≠ 0) (hR : 1 ≤ ‖u‖) :
     ‖airyAiC (airyOmega ^ 2 * u) - airyAiLead (airyOmega ^ 2 * u)‖ ≤
         6 / 5 * ‖u‖ ^ (-(3 / 2 : ℝ)) * ‖airyAiLead (airyOmega ^ 2 * u)‖ ∧
     ‖deriv airyAiC (airyOmega ^ 2 * u) - airyAiDerivLead (airyOmega ^ 2 * u)‖ ≤
@@ -413,13 +413,13 @@ theorem calD_im_real (x : ℝ) :
   rcases lt_trichotomy x 0 with hx | hx | hx
   · have := cpow_three_halves_neg (v := -x) (by linarith)
     rw [neg_neg] at this
-    rw [if_pos hx, this]
+    rw [ite_eq_left hx, this]
     have e : (4 / 3 : ℂ) * -(I * (((-x) ^ (3 / 2 : ℝ) : ℝ) : ℂ)) =
         ((-((4 / 3) * (-x) ^ (3 / 2 : ℝ)) : ℝ) : ℂ) * I := by push_cast; ring
     rw [e, Complex.exp_ofReal_mul_I_im, Real.sin_neg]; ring
   · subst hx
     simp [Complex.cpow_def]
-  · rw [if_neg (not_lt.mpr hx.le)]
+  · rw [ite_eq_right (not_lt.mpr hx.le)]
     have : (x : ℂ) ^ (3 / 2 : ℂ) = ((x ^ (3 / 2 : ℝ) : ℝ) : ℂ) := by
       have := Complex.ofReal_cpow hx.le (3 / 2 : ℝ)
       push_cast at this

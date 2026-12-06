@@ -86,7 +86,7 @@ lemma tail_F_bound {S A L inv : ℝ} (hlg : L ≤ 4 * S * (1 + inv)) (hinv : inv
   linarith
 
 /-- Real-variable arithmetic of the `x`-derivative bound. -/
-lemma tail_D_bound {κ B l T0 S N nu c q g : ℝ} (hκ : 0 < κ) (hl : 0 < l) (hS0 : 0 ≤ S) (hB0 : 0 < B) (hT0 : 0 ≤ T0)
+lemma tail_D_bound {κ B l T0 S N nu c q g : ℝ} (hκ : 0 < κ) (hl : 0 < l) (_hS0 : 0 ≤ S) (hB0 : 0 < B) (hT0 : 0 ≤ T0)
     (hS : S ≤ 3 * (l * T0) * N ^ (-(1 / 3 : ℝ))) (hN : 0 < N) (hNc : c / 2 * nu ≤ N) (hc : 0 < c) (hnu : 0 < nu)
     (hq : |q| ≤ B / l) (hg : |g| ≤ 4 * S / (N ^ (2 / 3 : ℝ) / 5)) :
     |κ * q * g| ≤ 120 * κ * B * T0 / nu / c := by
@@ -204,8 +204,8 @@ theorem tail_pointwiseOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 0 < 
     linarith
 
 /-- **`PieceRegOf` for `F_tail`** on a window of radius `r` for which the window geometry holds (`WindowGeoOf P r B c1g`). -/
-theorem pieceReg_tail_of_geoOf (D : UpperDatum) (P : UpperParams) (hν : P.toCutoffParams.ν0 ≤ kTip / 10) (Ce Cs : ℝ) (hCs : 0 ≤ Cs)
-    (r B c1g : ℝ) (hr0 : 0 < r) (hB : 0 < B) (hc1g : 1 ≤ c1g) (hgeo : WindowGeoOf D.toOuterTipDatum P r B c1g) :
+theorem pieceReg_tail_of_geoOf (D : UpperDatum) (P : UpperParams) (_hν : P.toCutoffParams.ν0 ≤ kTip / 10) (Ce Cs : ℝ) (hCs : 0 ≤ Cs)
+    (r B c1g : ℝ) (_hr0 : 0 < r) (hB : 0 < B) (_hc1g : 1 ≤ c1g) (hgeo : WindowGeoOf D.toOuterTipDatum P r B c1g) :
     ∀ ρ₂ : ℝ, ρ₂ ≤ r → PieceRegOf D ρ₂ P Ce Cs (pieceFTailOf D P) := by
   obtain ⟨Cep, hCepdef⟩ : ∃ Cep : ℝ, Cep = Cs := ⟨Cs, rfl⟩
   have hCep : 0 ≤ Cep := hCepdef ▸ hCs

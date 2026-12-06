@@ -129,7 +129,7 @@ lemma ctBudget_nodes {ε c C ρ M R : ℝ} {f : ℝ → ℝ} (H : CtRealChartHyp
   have haR : -ctRmax ctChartC1 c < airyZero k := by linarith
   have habs : |airyZero k| < ctRmax ctChartC1 c := abs_lt.2 ⟨haR, by linarith [H.Rm_pos]⟩
   simp only [ht, hk']
-  rw [if_pos (by linarith)]
+  rw [ite_eq_left (by linarith)]
   rw [deriv_airyAiC_ofReal, H.ctFcC_ofReal habs, ← ctFc_eq_ctFr H W f ha1 haR]
   unfold ctH ctW6
   rw [deriv_airyAi]

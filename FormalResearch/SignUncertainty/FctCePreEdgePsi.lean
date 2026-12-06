@@ -58,11 +58,11 @@ private lemma stripGReal_two_sided_38 :
       exact stripGDerivReal_pos hu.1 hu.2
   have hre_eq : ∀ {u : ℝ}, 0 < u → u < 1 → (stripG (u : ℂ)).re = stripGReal u := fun {u} hu0 hu1 => by
     unfold stripG stripGReal
-    rw [if_neg (Complex.ofReal_ne_zero.mpr hu0.ne')]
+    rw [ite_eq_right (Complex.ofReal_ne_zero.mpr hu0.ne')]
     have harg : (π : ℂ) * (u : ℂ) / 2 = ((π * u / 2 : ℝ) : ℂ) := by push_cast; ring
     have htan_pos : 0 < Real.tan (π * u / 2) / (π * u / 2) :=
       div_pos (Real.tan_pos_of_pos_of_lt_pi_div_two (by positivity) (by nlinarith)) (by positivity)
-    rw [if_neg hu0.ne', harg, ← Complex.ofReal_tan, ← Complex.ofReal_div, ← Complex.ofReal_log htan_pos.le, Complex.ofReal_re]
+    rw [ite_eq_right hu0.ne', harg, ← Complex.ofReal_tan, ← Complex.ofReal_div, ← Complex.ofReal_log htan_pos.le, Complex.ofReal_re]
   have hlo_small : ∀ {u : ℝ}, 0 < u → u ≤ 1 / 25 → (π ^ 2 / 24) * u ^ 2 ≤ stripGReal u := fun {u} hu0 hu1 => by
     have h1 := stripG_sub_le (z := (u : ℂ)) (by
       rw [Complex.norm_real, Real.norm_of_nonneg hu0.le]; linarith)
@@ -252,7 +252,7 @@ private lemma hasDerivAt_mellinPhi_re {L1 u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) :
   simp only [Complex.reCLM_apply]
   unfold fctRayP stripG stripGReal
   simp only [Complex.add_re, Complex.ofReal_re]
-  rw [if_neg (Complex.ofReal_ne_zero.mpr hu0.ne'), if_neg hu0.ne']
+  rw [ite_eq_right (Complex.ofReal_ne_zero.mpr hu0.ne'), ite_eq_right hu0.ne']
   have harg : (π : ℂ) * (u : ℂ) / 2 = ((π * u / 2 : ℝ) : ℂ) := by push_cast; ring
   have htan_pos : 0 < Real.tan (π * u / 2) / (π * u / 2) :=
     div_pos (Real.tan_pos_of_pos_of_lt_pi_div_two (by positivity) (by nlinarith [Real.pi_pos])) (by positivity)
@@ -518,7 +518,7 @@ with strictly absolute constants `c_re, C_re > 0`, for `c ≥ c₀(K₄)` and `0
 * `2 ≤ x → c_re x^{-5/2} ≤ c^{1/6} (Ψ_c^{CE}(s)).re ≤ C_re x^{-5/2}`. -/
 theorem fctPsiCE_real_bounds :
     ∃ c_re C_re : ℝ, 0 < c_re ∧ 0 < C_re ∧
-      ∀ {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4),
+      ∀ {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4),
         ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ {c s : ℝ}, c₀ ≤ c → 0 < s → s ≤ 3 / 8 →
           let L1 := fctWarpL1K .ce h (-1) c
           let α := fctWarpAlphaK .ce h (-1) c
@@ -593,7 +593,7 @@ theorem fctPsiCE_real_bounds :
       unfold phiKill; exact hphi_real.1
     have hsg_real : stripG (t : ℂ) = (stripGReal t : ℂ) := by
       unfold stripG stripGReal
-      rw [if_neg (Complex.ofReal_ne_zero.mpr ht0.ne'), if_neg ht0.ne']
+      rw [ite_eq_right (Complex.ofReal_ne_zero.mpr ht0.ne'), ite_eq_right ht0.ne']
       have harg : (π : ℂ) * (t : ℂ) / 2 = ((π * t / 2 : ℝ) : ℂ) := by push_cast; ring
       have htan_pos : 0 < Real.tan (π * t / 2) / (π * t / 2) :=
         div_pos (Real.tan_pos_of_pos_of_lt_pi_div_two (by positivity) (by nlinarith [Real.pi_pos])) (by positivity)
@@ -916,7 +916,7 @@ with a strictly absolute constant `C_seg > 0`, for `c ≥ c₀(K₄)` and every 
 `c^{1/6} ‖Ψ_c^{CE}(w)‖ ≤ C_seg (c^{1/3} ‖w‖)^{1/2}`. -/
 theorem fctPsiCE_segment_small_bound :
     ∃ C_seg : ℝ, 0 < C_seg ∧
-      ∀ {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4),
+      ∀ {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4),
         ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ {c : ℝ} {w : ℂ}, c₀ ≤ c →
           0 ≤ w.re → w.re ≤ 13 / 32 → w ≠ 0 → ‖w‖ ≤ 5 * c ^ (-(1 / 3 : ℝ)) →
           let L1 := fctWarpL1K .ce h (-1) c
@@ -1585,7 +1585,7 @@ private lemma fctRayP_norm_ub_far {s v L1 : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 13 /
   set t : ℂ := (s : ℂ) + (v : ℂ) * Complex.I
   have ht_ne : t ≠ 0 := fun h0 => by have := congrArg Complex.re h0; simp [t] at this; linarith only [this, hs0]
   unfold fctRayP stripG
-  rw [if_neg ht_ne]
+  rw [ite_eq_right ht_ne]
   set z : ℂ := Complex.tan ((π : ℂ) * t / 2) / ((π : ℂ) * t / 2)
   have hz_tan_ub : ‖Complex.tan ((π : ℂ) * t / 2)‖ ≤ 1 := norm_complex_tan_le_one hs0.le (by linarith only [hs1])
   have hz_tan_lb : 1 / 2 ≤ ‖Complex.tan ((π : ℂ) * t / 2)‖ := by
@@ -1787,7 +1787,7 @@ private lemma fctPsiCE_ray_U'_bound_aux {K4 c L1 α s y C_W : ℝ}
     have hmono := setIntegral_mono_on hU'_int (hexp_int.const_mul C_W) measurableSet_Ioi fun u hu => by
       have h1 := hdom_pt u hu
       have hnot : ¬ (y + u ≤ 1) := by linarith only [hy1, mem_Ioi.mp hu]
-      rw [if_neg hnot] at h1
+      rw [ite_eq_right hnot] at h1
       exact h1
     rw [integral_const_mul] at hmono
     have h2 : C_W * ∫ u in Ioi (0 : ℝ), (1 + y + u) * Real.exp (-(π * (y + u))) ≤
@@ -1805,7 +1805,7 @@ Case (II) (`0 < s ≤ 2 c^{-1/3}, 4 c^{-1/3} ≤ y`):
 * for `1 ≤ y`: `c^{1/6} ‖Ψ_c^{CE}(s + i y)‖ ≤ C_ray c^{-5/6} (1 + y)^{3/2} exp(-π y)`. -/
 theorem fctPsiCE_ray_ibp_bound :
     ∃ C_ray : ℝ, 0 < C_ray ∧
-      ∀ {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4),
+      ∀ {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4),
         ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ {c s y : ℝ}, c₀ ≤ c →
           0 < s → s ≤ 13 / 32 → 0 ≤ y →
           (c ^ (-(1 / 3 : ℝ)) ≤ s ∨ (s ≤ 2 * c ^ (-(1 / 3 : ℝ)) ∧ 4 * c ^ (-(1 / 3 : ℝ)) ≤ y)) →
@@ -2524,7 +2524,7 @@ private lemma cePreEdge_T1_rangeB_vert_aux {K4 c σ c_m C_seg C_ray Λ_vert Λ�
   have hΛ1b_ge : 2 * Λ_vert ≤ Λ₁b := by rw [hΛ1b_def]; exact le_max_right _ _
   have hΛ1b_ge1 : 1 ≤ Λ₁b := by rw [hΛ1b_def]; exact le_max_left _ _
   by_cases hx2 : 2 < x
-  · rw [if_pos hx2, add_zero]
+  · rw [ite_eq_left hx2, add_zero]
     have hs_ge_c : c ^ (-(1 / 3 : ℝ)) ≤ s := by
       have h1 : 1 ≤ x := by linarith only [hx2]
       have h2 := mul_le_mul_of_nonneg_left h1 (Real.rpow_pos_of_pos hc0 (-(1 / 3 : ℝ))).le
@@ -2566,14 +2566,14 @@ private lemma cePreEdge_T1_rangeB_vert_aux {K4 c σ c_m C_seg C_ray Λ_vert Λ�
       _ = (2 * Λ_vert) * (ceT1 h c (σ : ℂ)).re := by ring
       _ ≤ Λ₁b * (ceT1 h c (σ : ℂ)).re := mul_le_mul_of_nonneg_right hΛ1b_ge hT1_pos.le
   · push Not at hx2
-    rw [if_neg (not_lt.mpr hx2)]
+    rw [ite_eq_right (not_lt.mpr hx2)]
     have hs_le_2c : s ≤ 2 * c ^ (-(1 / 3 : ℝ)) := by
       have h1 := mul_le_mul_of_nonneg_left hx2 (Real.rpow_pos_of_pos hc0 (-(1 / 3 : ℝ))).le
       have heq : c ^ (-(1 / 3 : ℝ)) * x = s := by
         dsimp only [x]; rw [← mul_assoc, ← Real.rpow_add hc0, neg_add_cancel, Real.rpow_zero, one_mul]
       linarith only [h1, heq]
     by_cases hy_half : s / 2 < y
-    · rw [if_pos hy_half]
+    · rw [ite_eq_left hy_half]
       have hMain_add : ‖ceT1Main h c ζ‖ ≤ Λadd₁b * min (c ^ (1 / 6 : ℝ) * y ^ (1 / 2 : ℝ)) 1 := by
         rcases le_or_gt y (4 * c ^ (-(1 / 3 : ℝ))) with hy_sm | hy_lg
         · have hw_le_5y : ‖w‖ ≤ Real.sqrt 5 * y := by
@@ -2666,7 +2666,7 @@ private lemma cePreEdge_T1_rangeB_vert_aux {K4 c σ c_m C_seg C_ray Λ_vert Λ�
         have h1 : (1 / 4 : ℝ) * (ceT1Main h c (σ : ℂ)).re ≤ (ceT1 h c (σ : ℂ)).re := by linarith only [hMain_le_2T1, hMain_pos]
         exact hsp.trans (h1.trans (by nlinarith only [hΛ1b_ge1, hT1_pos]))
       exact (norm_add_le _ _).trans (by linarith only [hMain_add, hsp_le])
-    · rw [if_neg hy_half, add_zero]
+    · rw [ite_eq_right hy_half, add_zero]
       push Not at hy_half
       have hw_le_s : ‖w‖ ≤ Real.sqrt (5 / 4) * s := by
         have hsq : ‖w‖ ^ 2 ≤ (Real.sqrt (5 / 4) * s) ^ 2 := by

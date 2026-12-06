@@ -56,7 +56,7 @@ theorem hankelHhat_eq_mel (c : ℝ) (f : ℝ → ℝ) (ζ : ℂ) :
   have hinj : InjOn φ univ := by
     intro a _ b _ hab
     simp only [hφ] at hab
-    have := (div_left_inj' hpi.ne').1 hab
+    have := (div_left_inj₀ hpi.ne').1 hab
     exact Real.exp_injective this
   rw [← himg, integral_image_eq_integral_abs_deriv_smul MeasurableSet.univ hd hinj, setIntegral_univ]
   unfold hankelHhat
@@ -85,7 +85,6 @@ theorem hankelKernel_inv_eq (c : ℝ) {ζ : ℂ} (h1 : ζ.re < 1) (ξ : ℝ) :
   rw [Complex.cpow_neg, mul_inv, mul_inv, inv_inv, ← Complex.exp_neg, ← Complex.exp_neg]
   have : -((c : ℂ) * (stripS0Tilde ζ + ζ * Complex.log ((Real.pi : ℂ) ^ 2 * (ξ : ℂ)))) =
       -((c : ℂ) * stripS0Tilde ζ) + -((c : ℂ) * ζ * Complex.log ((Real.pi : ℂ) ^ 2 * (ξ : ℂ))) := by ring
-  push_cast
   rw [this, Complex.exp_add]
   ring
 

@@ -134,7 +134,7 @@ theorem epsUOf_eq (D : OuterStrip.UpperDatum) (P0 : CutoffParams) (hν : P0.ν0 
   have hder : deriv (sigmaHatOf D.toOuterTipDatum P.toCutoffParams c) (chiTildeOf D.toOuterTipDatum P.toCutoffParams c k) =
       u1 (chiTildeOf D.toOuterTipDatum P.toCutoffParams c k) / lam c := hσ.deriv
   unfold epsUOf OuterStrip.epsPrimeOf xj1Of
-  rw [if_pos ⟨hk2, hkN⟩, hu, hder, div_eq_mul_inv]
+  rw [ite_eq_left ⟨hk2, hkN⟩, hu, hder, div_eq_mul_inv]
   field_simp
 
 /-- **C5.2 headline (mid band) over `D : UpperDatum`**. -/
@@ -252,7 +252,7 @@ theorem epsU_eq (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ c1 : ℝ,
   have hder : deriv (sigmaHat P.toCutoffParams c) (chiTilde P.toCutoffParams c k) =
       u1 (chiTilde P.toCutoffParams c k) / lam c := hσ.deriv
   unfold epsU epsPrime xj1 
-  rw [if_pos ⟨hk2, hkN⟩, hu, hder, div_eq_mul_inv]
+  rw [ite_eq_left ⟨hk2, hkN⟩, hu, hder, div_eq_mul_inv]
   field_simp
 
 /-- **C5.2 headline (mid band)**: global `ScaleHyp`/`WeightHyp` functions `t`, `w` with a common constant `C_0` (depending on `P_0` only) such that

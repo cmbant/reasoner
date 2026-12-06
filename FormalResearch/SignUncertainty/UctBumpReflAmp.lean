@@ -72,7 +72,7 @@ lemma env2_cpowI_half : Env2 (cpowI (-(1 / 2 : ℂ))) (fun _ => 1) := by
   · rw [deriv_cpowI, norm_mul]
     have h1 : ‖cpowI (-(1 / 2 : ℂ) - 1) τ‖ ≤ 1 := by
       unfold cpowI; exact norm_cpow_le_one (one_le_norm_one_sub_I τ) (by norm_num) (by norm_num)
-    have h2 : ‖-(Complex.I * -(1 / 2 : ℂ))‖ ≤ 1 := by simp <;> norm_num
+    have h2 : ‖-(Complex.I * -(1 / 2 : ℂ))‖ ≤ 1 := by simp; norm_num
     nlinarith [norm_nonneg (cpowI (-(1 / 2 : ℂ) - 1) τ), norm_nonneg (-(Complex.I * -(1 / 2 : ℂ)))]
   · rw [deriv_cpowI]
     have hfun : deriv (fun τ => -(Complex.I * -(1 / 2 : ℂ)) * cpowI (-(1 / 2 : ℂ) - 1) τ) =
@@ -82,8 +82,8 @@ lemma env2_cpowI_half : Env2 (cpowI (-(1 / 2 : ℂ))) (fun _ => 1) := by
     rw [hfun, norm_mul, norm_mul]
     have h1 : ‖cpowI (-(1 / 2 : ℂ) - 1 - 1) τ‖ ≤ 1 := by
       unfold cpowI; exact norm_cpow_le_one (one_le_norm_one_sub_I τ) (by norm_num) (by norm_num)
-    have h2 : ‖-(Complex.I * -(1 / 2 : ℂ))‖ = 1 / 2 := by simp <;> norm_num
-    have h3 : ‖-(Complex.I * (-(1 / 2 : ℂ) - 1))‖ = 3 / 2 := by simp <;> norm_num
+    have h2 : ‖-(Complex.I * -(1 / 2 : ℂ))‖ = 1 / 2 := by simp
+    have h3 : ‖-(Complex.I * (-(1 / 2 : ℂ) - 1))‖ = 3 / 2 := by simp; norm_num
     rw [h2, h3]
     nlinarith [norm_nonneg (cpowI (-(1 / 2 : ℂ) - 1 - 1) τ)]
 

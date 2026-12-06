@@ -60,7 +60,7 @@ theorem e7_interpOf (D : UpperDatum) : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∃ νs : ℝ,
   have hue : ∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c →
       UpperE8.epsUOf D P c k = kappaComb * epsHatOf D P c k := fun k hk2 hk2N => by
     unfold UpperE8.epsUOf epsHatOf
-    rw [if_pos ⟨hk2, hk2N⟩]
+    rw [ite_eq_left ⟨hk2, hk2N⟩]
   have hsq : ∀ k : ℕ, 2 ≤ k → k ≤ 2 * Nsplit P.toCutoffParams c →
       (kappaComb⁻¹) ^ 2 * UpperE8.epsUOf D P c k ^ 2 = epsHatOf D P c k ^ 2 := fun k hk hkN => by
     rw [hue k hk hkN]; field_simp

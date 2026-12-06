@@ -124,7 +124,7 @@ private lemma abs_tanh_ge_min' (s : ℝ) : (Real.cosh 1)⁻¹ * min |s| 1 ≤ |R
   · have hnp : Real.tanh s ≤ 0 := by
       rw [Real.tanh_eq_sinh_div_cosh]; exact div_nonpos_of_nonpos_of_nonneg (Real.sinh_nonpos_iff.mpr h2.le) (Real.cosh_pos _).le
     rw [h1, abs_of_nonpos hnp, show -Real.tanh s = Real.tanh (-s) by
-      simp only [Real.tanh_eq_sinh_div_cosh, Real.sinh_neg, Real.cosh_neg, neg_div, neg_neg]]
+      simp only [Real.tanh_eq_sinh_div_cosh, Real.sinh_neg, Real.cosh_neg, neg_div]]
     exact h_pos (-s) (by linarith)
 
 private lemma integrableOn_abs_rpow_Icc :
@@ -194,7 +194,7 @@ private lemma integrable_min_rpow_neg_three_quarters_exp (u : ℝ) :
       · have hgt : u + 1 < y := by by_contra h; exact hy_nA ⟨hge, not_lt.mp h⟩
         rw [abs_of_neg (by linarith)]; linarith
     rw [Real.norm_of_nonneg (by positivity), min_eq_right h1_le, Real.one_rpow, one_mul]
-  have hunion : Ioi xiStar = (Ioi xiStar ∩ A) ∪ (Ioi xiStar \ A) := (Set.inter_union_diff _ _).symm
+  have hunion : Ioi xiStar = (Ioi xiStar ∩ A) ∪ (Ioi xiStar \ A) := (Set.inter_union_sdiff _ _).symm
   rw [hunion]
   exact h1.union h2
 
@@ -207,8 +207,8 @@ private lemma setIntegral_min_rpow_exp_le (u : ℝ) :
   have h_int1 : IntegrableOn (fun y => (min |u - y| 1) ^ (-(3 / 4 : ℝ)) * Real.exp (-(π * y))) (Ioi xiStar ∩ A) :=
     h_int.mono_set Set.inter_subset_left
   have h_int2 : IntegrableOn (fun y => (min |u - y| 1) ^ (-(3 / 4 : ℝ)) * Real.exp (-(π * y))) (Ioi xiStar \ A) :=
-    h_int.mono_set Set.diff_subset
-  have hunion : Ioi xiStar = (Ioi xiStar ∩ A) ∪ (Ioi xiStar \ A) := (Set.inter_union_diff _ _).symm
+    h_int.mono_set Set.sdiff_subset
+  have hunion : Ioi xiStar = (Ioi xiStar ∩ A) ∪ (Ioi xiStar \ A) := (Set.inter_union_sdiff _ _).symm
   conv_lhs => rw [hunion]
   rw [setIntegral_union (disjoint_sdiff_self_right.mono_left Set.inter_subset_right) (measurableSet_Ioi.diff measurableSet_Icc) h_int1 h_int2]
   have h1_le : ∫ y in Ioi xiStar ∩ A, (min |u - y| 1) ^ (-(3 / 4 : ℝ)) * Real.exp (-(π * y)) ≤
@@ -252,7 +252,7 @@ private lemma setIntegral_min_rpow_exp_le (u : ℝ) :
       (integrableOn_exp_mul_Ioi (show -π < 0 by linarith) xiStar).congr_fun (fun y _ => by ring_nf) measurableSet_Ioi
     have h_mono1 : ∫ y in Ioi xiStar \ A, (min |u - y| 1) ^ (-(3 / 4 : ℝ)) * Real.exp (-(π * y)) ≤
         ∫ y in Ioi xiStar \ A, Real.exp (-(π * y)) := by
-      apply setIntegral_mono_on h_int2 (hexp_int.mono_set Set.diff_subset) (measurableSet_Ioi.diff measurableSet_Icc)
+      apply setIntegral_mono_on h_int2 (hexp_int.mono_set Set.sdiff_subset) (measurableSet_Ioi.diff measurableSet_Icc)
       intro y hy
       have hy_nA : ¬ (u - 1 ≤ y ∧ y ≤ u + 1) := hy.2
       have h1_le : 1 ≤ |u - y| := by
@@ -322,9 +322,9 @@ lemma abs_re_DeltaPhi_interior_le :
     have hs1_ne : s1 ≠ 0 := by dsimp only [s1]; intro h; apply hne1; have := mul_eq_zero.mp (div_eq_zero_iff.mp h |>.resolve_right (by norm_num)); linarith [this.resolve_left hpi.ne']
     have hs2_ne : s2 ≠ 0 := by dsimp only [s2]; intro h; apply hne2; have := mul_eq_zero.mp (div_eq_zero_iff.mp h |>.resolve_right (by norm_num)); linarith [this.resolve_left hpi.ne']
     have hw1 : (π : ℂ) * (b - (y : ℂ)) / 2 = (s1 : ℂ) + (v : ℂ) * Complex.I := by
-      rw [hb_eq]; apply Complex.ext <;> simp [s1, v] <;> ring
+      rw [hb_eq]; apply Complex.ext <;> simp [s1, v]
     have hw2 : (π : ℂ) * (b + (y : ℂ)) / 2 = (s2 : ℂ) + (v : ℂ) * Complex.I := by
-      rw [hb_eq]; apply Complex.ext <;> simp [s2, v] <;> ring
+      rw [hb_eq]; apply Complex.ext <;> simp [s2, v]
     rw [hw1, hw2]
     obtain ⟨h1_lo, h1_hi⟩ := norm_tanh_ge_abs_tanh (u := s1) hv0 hv1
     obtain ⟨h2_lo, h2_hi⟩ := norm_tanh_ge_abs_tanh (u := s2) hv0 hv1

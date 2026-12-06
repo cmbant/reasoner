@@ -116,7 +116,7 @@ lemma ceAmp_cuspAmplitude :
   rwa [heq] at h4
 
 /-- Edge identity: the CE `g_1` edge integrand is `e^{i c edgePhi} · ceAmp · Y_A`. -/
-lemma ceAmp_edge_eq {ε c ξ : ℝ} (hc : 0 < c) (hξ : 0 < ξ) (τ : ℝ) :
+lemma ceAmp_edge_eq {ε c ξ : ℝ} (_hc : 0 < c) (hξ : 0 < ξ) (τ : ℝ) :
     mellinK0 c ((τ : ℂ) * Complex.I) ξ * ctWg1K .ce ε c ((τ : ℂ) * Complex.I) =
       Complex.exp (Complex.I * ((c * edgePhi (Real.log (Real.pi ^ 2 * ξ)) τ : ℝ) : ℂ)) *
         ceAmp c τ * wg1YA (c ^ (1 / 3 : ℝ) * τ) := by

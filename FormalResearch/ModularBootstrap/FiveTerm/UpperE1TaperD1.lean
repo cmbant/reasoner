@@ -135,8 +135,8 @@ lemma alg_D1 {w ty tX X1 e s1 : ℝ} (hw : w * ty = 1) (hw0 : 0 < w) (hw2 : w �
   exact (abs_add_le _ _).trans (add_le_add h1 h2)
 
 /-- Pure algebra for the second clause (`w = 1/t_1(y)`): with `|t_2| ε ≤ Bt`, `a s_1 ≤ Cc ε`, `|s_2| a ≤ Cc s_1`. -/
-lemma alg_D2 {w τ2 s1 s2 a ε Cc Bt : ℝ} (hw0 : 0 < w) (hw2 : w ≤ 2) (ha : 0 < a) (hs1 : 0 < s1) (hε : 0 < ε)
-    (hCc : 0 ≤ Cc) (hBt : 0 ≤ Bt) (ht2 : |τ2| * ε ≤ Bt) (hs1u : a * s1 ≤ Cc * ε) (hs2 : |s2| * a ≤ Cc * s1) :
+lemma alg_D2 {w τ2 s1 s2 a ε Cc Bt : ℝ} (hw0 : 0 < w) (hw2 : w ≤ 2) (ha : 0 < a) (hs1 : 0 < s1) (_hε : 0 < ε)
+    (hCc : 0 ≤ Cc) (_hBt : 0 ≤ Bt) (ht2 : |τ2| * ε ≤ Bt) (hs1u : a * s1 ≤ Cc * ε) (hs2 : |s2| * a ≤ Cc * s1) :
     |-(τ2 * w ^ 3) * s1 ^ 2 + w * s2| ≤ (4 * Bt * Cc + Cc) * (w * s1) / a := by
   rw [le_div_iff₀ ha]
   have h1 : |-(τ2 * w ^ 3) * s1 ^ 2 + w * s2| ≤ |τ2| * w ^ 3 * s1 ^ 2 + w * |s2| := by
@@ -164,7 +164,7 @@ lemma alg_D2 {w τ2 s1 s2 a ε Cc Bt : ℝ} (hw0 : 0 < w) (hw2 : w ≤ 2) (ha : 
 
 /-- Pure algebra for the third clause. -/
 lemma alg_D3 {w τ2 τ3 s1 s2 s3 a ε Cc Bt : ℝ} (hw0 : 0 < w) (hw2 : w ≤ 2) (ha : 0 < a) (hs1 : 0 < s1) (hε : 0 < ε)
-    (hCc : 0 ≤ Cc) (hBt : 0 ≤ Bt) (ht2 : |τ2| * ε ≤ Bt) (ht3 : |τ3| * ε ^ 2 ≤ Bt) (hs1u : a * s1 ≤ Cc * ε)
+    (hCc : 0 ≤ Cc) (_hBt : 0 ≤ Bt) (ht2 : |τ2| * ε ≤ Bt) (ht3 : |τ3| * ε ^ 2 ≤ Bt) (hs1u : a * s1 ≤ Cc * ε)
     (hs2 : |s2| * a ≤ Cc * s1) (hs3 : |s3| * a ^ 2 ≤ Cc * s1) :
     |-(τ3 * w ^ 4 + 3 * τ2 * w ^ 2 * (-(τ2 * w ^ 3))) * s1 ^ 3 + 3 * (-(τ2 * w ^ 3) * (s1 * s2)) + w * s3| ≤
       (Cc ^ 2 * (8 * Bt + 48 * Bt ^ 2) + 12 * Cc ^ 2 * Bt + Cc) * (w * s1) / a ^ 2 := by

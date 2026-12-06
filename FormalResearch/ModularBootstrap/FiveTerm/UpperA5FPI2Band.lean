@@ -48,8 +48,8 @@ theorem dev_mul {a b s t : ℝ} (ha : |a - 1| ≤ s) (hb : |b - 1| ≤ t) : |a *
     _ ≤ s * t + s + t := by rw [abs_mul]; gcongr
     _ = _ := by ring
 
-theorem i2_bandOf (D : UpperDatum) (P : CutoffParams) {c x w vh Cpre ρ E1 MA e2 : ℝ} (hc : 0 < c) (hx : xiStar < x) (hw : 0 < w)
-    (hvh : 0 < vh) (hτ : langerTau x = lam c / kappaComb * w) (hU : Udet (delta P c) (yOfX x) ≠ 0)
+theorem i2_bandOf (D : UpperDatum) (P : CutoffParams) {c x w vh Cpre ρ E1 MA e2 : ℝ} (hc : 0 < c) (hx : xiStar < x) (_hw : 0 < w)
+    (hvh : 0 < vh) (_hτ : langerTau x = lam c / kappaComb * w) (hU : Udet (delta P c) (yOfX x) ≠ 0)
     (hA : |‖mEps (delta P c) (starRingEnd ℂ (wPt (yOfX x)))‖ - 1| ≤ MA) (hE1 : 0 < E1)
     (hband : |Cpre * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * √π * vh ^ (-(1 / 2) : ℝ)) -
         combAmpOf D.toOuterStripDatum (delta P c) x * Rdel (delta P c) x| ≤

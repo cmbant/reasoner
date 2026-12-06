@@ -64,7 +64,7 @@ lemma norm_binetDiff_le_lin {c : ℝ} (hc : 0 < c) {ζ : ℂ} (hζ : ζ.re ≤ 1
     ‖binetDiff c ζ‖ ≤ ‖ζ‖ / (3 * c) := by
   have hconv : Convex ℝ {z : ℂ | z.re ≤ 1 / 2} := by
     intro x hx y hy a b ha hb hab
-    simp only [mem_setOf_eq, Complex.add_re, Complex.smul_re, smul_eq_mul] at *
+    simp only [Set.mem_ofPred_eq, Complex.add_re, Complex.smul_re, smul_eq_mul] at *
     nlinarith
   have hdiff : ∀ x ∈ {z : ℂ | z.re ≤ 1 / 2}, DifferentiableAt ℂ (binetDiff c) x := fun x hx =>
     (hasDerivAt_binetDiff hc (by have : x.re ≤ 1 / 2 := hx; linarith)).differentiableAt

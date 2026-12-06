@@ -21,7 +21,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm
 noncomputable section
 
 /-- The variation of an `L`-Lipschitz function on `[a,b]` is at most `L (b - a)`. -/
-lemma eVariationOn_lipschitz_le {a b L : ℝ} (hab : a ≤ b) (hL : 0 ≤ L) {h : ℝ → ℂ}
+lemma eVariationOn_lipschitz_le {a b L : ℝ} (_hab : a ≤ b) (hL : 0 ≤ L) {h : ℝ → ℂ}
     (hlip : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, ‖h x - h y‖ ≤ L * |x - y|) :
     eVariationOn h (Icc a b) ≤ ENNReal.ofReal (L * (b - a)) := by
   have hl : LipschitzOnWith L.toNNReal h (Icc a b) := by

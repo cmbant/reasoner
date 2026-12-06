@@ -81,7 +81,7 @@ lemma vert_tendsto {f : ℂ → ℂ} {u₀ E : ℝ} (hu₀ : 0 ≤ u₀)
   exact hbd R t hR ht.1.le ht.2
 
 lemma saddleIntegrand_reflect {Φ₀ : ℂ → ℂ} {δ C₃ C₄ : ℝ} {A : ℂ → ℂ} {x n : ℝ}
-    (hΦ : EdgePhaseData δ C₃ C₄ Φ₀) (hΦe : ∀ v : ℝ, phiX Φ₀ x ((-v : ℂ) + Complex.I / 2) =
+    (_hΦ : EdgePhaseData δ C₃ C₄ Φ₀) (hΦe : ∀ v : ℝ, phiX Φ₀ x ((-v : ℂ) + Complex.I / 2) =
       starRingEnd ℂ (phiX Φ₀ x ((v : ℂ) + Complex.I / 2)))
     (hA : ∀ v : ℝ, A ((-v : ℂ) + Complex.I / 2) = Complex.I * starRingEnd ℂ (A ((v : ℂ) + Complex.I / 2)))
     (v : ℝ) :

@@ -19,8 +19,8 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE1
 
 /-- `r ≥ q ε` for the radius of the quantile. -/
 lemma alg_r_lower {k c a ε r M ρ Kρ : ℝ} (hk : 0 < k) (hc : 0 < c) (ha : 0 < a) (hε : 0 < ε)
-    (hεc : (k * c) ^ 2 * ε ^ 3 = a ^ 2) (hr : 0 < r) (hKρ : 0 < Kρ) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ Kρ * √r)
-    (hM : 0 < M) (hMhi : M ≤ 16 * (c * ρ)) (h4 : a ≤ 16 * (M * r)) :
+    (hεc : (k * c) ^ 2 * ε ^ 3 = a ^ 2) (hr : 0 < r) (hKρ : 0 < Kρ) (_hρ0 : 0 ≤ ρ) (hρ : ρ ≤ Kρ * √r)
+    (_hM : 0 < M) (hMhi : M ≤ 16 * (c * ρ)) (h4 : a ≤ 16 * (M * r)) :
     min 1 ((k / (256 * Kρ)) ^ 2) * ε ≤ r := by
   have hs0 : 0 ≤ √r := Real.sqrt_nonneg r
   have hss : √r * √r = r := Real.mul_self_sqrt hr.le
@@ -60,7 +60,7 @@ lemma alg_r_lower {k c a ε r M ρ Kρ : ℝ} (hk : 0 < k) (hc : 0 < c) (ha : 0 
 
 /-- `X' = M^{-1} ≍ ε/a`. -/
 lemma alg_x1 {k c a ε r M ρ Kρ : ℝ} (hk : 0 < k) (hc : 0 < c) (ha : 0 < a) (hε : 0 < ε)
-    (hεc : (k * c) ^ 2 * ε ^ 3 = a ^ 2) (hr : 0 < r) (hr2 : r ≤ 5 / 2 * ε) (hKρ : 0 < Kρ) (hρ0 : 0 ≤ ρ)
+    (hεc : (k * c) ^ 2 * ε ^ 3 = a ^ 2) (hr : 0 < r) (hr2 : r ≤ 5 / 2 * ε) (hKρ : 0 < Kρ) (_hρ0 : 0 ≤ ρ)
     (hρ : ρ ≤ Kρ * √r) (hM : 0 < M) (hMhi : M ≤ 16 * (c * ρ)) (h4 : a ≤ 16 * (M * r)) :
     M⁻¹ * a ≤ 40 * ε ∧ ε ≤ (27 * Kρ / k + 1) * (a * M⁻¹) := by
   have hs0 : 0 ≤ √r := Real.sqrt_nonneg r
@@ -116,7 +116,7 @@ lemma alg_x1 {k c a ε r M ρ Kρ : ℝ} (hk : 0 < k) (hc : 0 < c) (ha : 0 < a) 
 
 
 /-- `|X''| a ≤ 16 X'` for `X'' = -M_2 M^{-3}`. -/
-lemma alg_x2 {a M M2 : ℝ} (ha : 0 < a) (hM : 0 < M) (h6 : |M2| * a ≤ 16 * M ^ 2) :
+lemma alg_x2 {a M M2 : ℝ} (_ha : 0 < a) (hM : 0 < M) (h6 : |M2| * a ≤ 16 * M ^ 2) :
     |-(M2 * (M⁻¹) ^ 3)| * a ≤ 16 * M⁻¹ := by
   rw [abs_neg, abs_mul, abs_of_pos (by positivity : 0 < (M⁻¹) ^ 3)]
   have : |M2| * (M⁻¹) ^ 3 * a = (|M2| * a) * (M⁻¹) ^ 3 := by ring
@@ -171,7 +171,7 @@ lemma alg_m3 {k c a r M M3 ρ Cρ D : ℝ} (hk : 0 < k) (hc : 0 < c) (ha : 0 < a
 
 /-- `|X'''| a² ≤ K X'` for `X''' = -(M_3 M^{-4} + 3 M_2 M^{-2} X'')`, `X'' = -M_2 M^{-3}`. -/
 lemma alg_x3 {a M M2 M3 K : ℝ} (ha : 0 < a) (hM : 0 < M) (h6 : |M2| * a ≤ 16 * M ^ 2)
-    (h3 : |M3| * a ^ 2 ≤ K * M ^ 3) (hK : 0 ≤ K) :
+    (h3 : |M3| * a ^ 2 ≤ K * M ^ 3) (_hK : 0 ≤ K) :
     |-(M3 * (M⁻¹) ^ 4 + 3 * M2 * (M⁻¹) ^ 2 * (-(M2 * (M⁻¹) ^ 3)))| * a ^ 2 ≤ (K + 768) * M⁻¹ := by
   have hY : 0 < M⁻¹ := inv_pos.mpr hM
   rw [abs_neg]

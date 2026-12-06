@@ -154,7 +154,7 @@ theorem tip_basic (P : CutoffParams) : ∃ Ca c1 : ℝ, 0 ≤ Ca ∧ 1 ≤ c1 �
 #print axioms tip_basic
 
 lemma continuousOn_tau_Icc : ContinuousOn langerTau (Ici xiStar) :=
-  (contDiffOn_langerTau 0).continuousOn.mono (fun y hy => lt_of_lt_of_le xiStar_pos hy)
+  (contDiffOn_langerTau 0).continuousOn.mono (fun _y hy => lt_of_lt_of_le xiStar_pos hy)
 
 lemma continuousOn_dtau_Icc : ContinuousOn (deriv langerTau) (Ici xiStar) := by
   have h1 : ContDiffOn ℝ 1 (deriv langerTau) (Ioi 0) :=

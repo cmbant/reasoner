@@ -80,7 +80,7 @@ theorem summable_chiTildeOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 
         nlinarith
       have := (abs_le.mp h).1
       linarith
-    · unfold chiTildeOf; rw [if_neg haN]; linarith
+    · unfold chiTildeOf; rw [ite_eq_right haN]; linarith
   -- comparison with the unshifted quantiles
   set m : ℕ := ⌈M0⌉₊ with hm
   have hmM : M0 ≤ (m : ℝ) := Nat.le_ceil M0

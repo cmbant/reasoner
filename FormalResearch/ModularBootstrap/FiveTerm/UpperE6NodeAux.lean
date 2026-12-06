@@ -69,18 +69,18 @@ theorem aTildeOf_continuousOn (D : OuterStrip.OuterTipDatum) (P : CutoffParams) 
     simp only [hg]
     by_cases hx : xsplitOf D P c ≤ x
     · have hy : xsplitOf D P c ≤ y := le_trans hx hxy
-      rw [if_pos hx, if_pos hy]
+      rw [ite_eq_left hx, ite_eq_left hy]
       obtain ⟨hx1, hxχ, hxN⟩ := hspec x hx
       obtain ⟨hy1, hyχ, hyN⟩ := hspec y hy
       by_contra hlt
       have := hmono (mem_Ici.2 hy1) (mem_Ici.2 hx1) (not_le.1 hlt)
       linarith
-    · rw [if_neg hx]
+    · rw [ite_eq_right hx]
       by_cases hy : xsplitOf D P c ≤ y
-      · rw [if_pos hy]
+      · rw [ite_eq_left hy]
         have := (hspec y hy).2.2
         linarith [not_le.1 hx]
-      · rw [if_neg hy]; linarith
+      · rw [ite_eq_right hy]; linarith
   have hgsurj : Function.Surjective g := by
     intro b
     by_cases hb : N ≤ b
@@ -91,11 +91,11 @@ theorem aTildeOf_continuousOn (D : OuterStrip.OuterTipDatum) (P : CutoffParams) 
       obtain ⟨ha1, haχ, -⟩ := hspec _ hxs
       have hab : aTildeOf D P c (chiTildeOf D P c b) = b :=
         hmono.injOn (mem_Ici.2 ha1) (mem_Ici.2 hb1) haχ
-      exact ⟨chiTildeOf D P c b, by simp only [hg]; rw [if_pos hxs]; exact hab⟩
-    · exact ⟨xsplitOf D P c + (b - N), by simp only [hg]; rw [if_neg (by linarith)]; ring⟩
+      exact ⟨chiTildeOf D P c b, by simp only [hg]; rw [ite_eq_left hxs]; exact hab⟩
+    · exact ⟨xsplitOf D P c + (b - N), by simp only [hg]; rw [ite_eq_right (by linarith)]; ring⟩
   have hgc := hgmono.continuous_of_surjective hgsurj
   refine hgc.continuousOn.congr fun x hx => ?_
-  simp only [hg]; exact (if_pos hx).symm
+  simp only [hg]; exact (ite_eq_left hx).symm
 
 theorem aTilde_continuousOn (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) : ∃ c1 : ℝ, 1 ≤ c1 ∧
     ∀ c : ℝ, c1 ≤ c → ContinuousOn (aTilde P c) (Ici (xsplit P c)) := by

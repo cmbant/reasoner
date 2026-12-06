@@ -46,7 +46,7 @@ theorem env2_holo_line {F : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hF : Dif
     intro G hG τ
     have h1 : HasDerivAt G (deriv G (ℓ τ)) (ℓ τ) := (hG.differentiableAt (hU.mem_nhds (hmem τ))).hasDerivAt
     have := h1.scomp τ (hℓd τ)
-    exact this.congr_deriv (by simp [smul_eq_mul, mul_comm])
+    exact this.congr_deriv (by simp [smul_eq_mul])
   have hd1 : deriv (fun τ : ℝ => F (ℓ τ)) = fun τ => d * deriv F (ℓ τ) := by
     funext τ; exact (hder F hF τ).deriv
   have hd2 : deriv (deriv (fun τ : ℝ => F (ℓ τ))) = fun τ => d * (d * deriv (deriv F) (ℓ τ)) := by

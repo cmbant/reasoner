@@ -198,7 +198,7 @@ theorem ceHat_G {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .ce K4) :
       have hu0 : 0 < u := lt_trans ha hu
       have hge : 10 * c ^ (-(1 / 4 : ℝ)) ≤ tau0 u := by
         by_contra hlt
-        push_neg at hlt
+        push Not at hlt
         have h1 := tau0_sq_ge hu0
         have h2 : tau0 u ^ 2 < (10 * c ^ (-(1 / 4 : ℝ))) ^ 2 := pow_lt_pow_left₀ hlt (tau0_pos hu0).le two_ne_zero
         have : a < u := hu

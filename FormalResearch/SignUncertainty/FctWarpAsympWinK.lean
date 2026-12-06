@@ -131,7 +131,7 @@ lemma warpSqDensity_at_L1K (kind : StripKernelChoice) {K4 : ℝ} (h : (FctWarpSo
   unfold warpSqDensityK
   rw [hint0, Complex.zero_re, mul_zero]
 
-lemma airySq_divided_diff_boundK (kind : StripKernelChoice) {M : ℝ} (hM : |airyZero 1| ≤ M) :
+lemma airySq_divided_diff_boundK (_kind : StripKernelChoice) {M : ℝ} (hM : |airyZero 1| ≤ M) :
     ∃ C_A : ℝ, 0 ≤ C_A ∧ ∀ {u u₁ : ℝ}, |u| ≤ M → |u₁| ≤ M → u ≠ u₁ →
       |(airyAi u ^ 2 - airyAi u₁ ^ 2) / (u₁ - u) - winAiryQuot u| ≤ C_A * |u₁ - airyZero 1| := by
   let g : ℝ → ℝ := fun x => airyAi x ^ 2

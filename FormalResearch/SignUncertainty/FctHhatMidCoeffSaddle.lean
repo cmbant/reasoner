@@ -585,7 +585,7 @@ lemma hhatMidSmAmp_at_saddleU {K4 c L1 α L : ℝ} (hv : 0 < -(winUhatK .ce K4 (
     field_simp [hu0]; ring
   · simp only [A, B, u₀, hhatMidCoeffA, hhatMidCoeffB, Complex.add_im, Complex.one_im, Complex.mul_im,
       Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, pow_two, mul_zero, zero_mul,
-      add_zero, sub_zero, one_mul]
+      add_zero, one_mul]
     field_simp [hu0]; ring
 
 /-- Exact rescaling recovery `2^{-4/3} c^{-2/3} α₁ = A` and `2^{-2/3} c^{-1/3} γ₁ = B`. -/
