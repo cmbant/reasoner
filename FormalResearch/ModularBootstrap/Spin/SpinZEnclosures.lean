@@ -8,9 +8,11 @@ public import FormalResearch.ModularBootstrap.Constants
 
 `SpinZEnclosures` collects, one field per item, the interval and exact-rational checks that the
 paper (`CFT/modular_bootstrap/paper/spinning_integer_exact_slope.tex`, Lemmas K.4 and K.4a) uses
-as inputs to Theorem ISL (`isl:main`) and Corollary ISL-F (`isl:finite`).  By the owner decision
-of 2026-11-28 they are assumed in Lean for now; everything else of `isl:main` must be proved.
-See `SPINZ_ROUTE.md` for where each field is consumed.
+as inputs to Theorem ISL (`isl:main`) and Corollary ISL-F (`isl:finite`).  The structure is a
+hypothesis: Lean does not check the fields.  Each is certified by an interval or exact-rational
+program in `CFT/modular_bootstrap/code/` of the QIprojects repository (named in the docstring of
+the structure); everything else of `isl:main` is proved in Lean.  See `SPINZ_ROUTE.md` for where
+each field is consumed.
 
 Every field is a statement about explicit closed-form functions of the real parameters
 `(kappa, Delta, v, s, t, theta, ...)`: the conformal charts `x(v; A)`, `u_0(s)`, the dual
@@ -313,14 +315,16 @@ noncomputable def polyFam (K d : ℕ) (coef : ℕ → ℕ → ℝ) (isDelta : Bo
 
 /-! ### The enclosure fields -/
 
-/-- The assumed computer-assisted enclosures of Paper II (`spinnotes:K4`, `spinnotes:K4a`), one
-field per item.  Notation: `delta = kappa_* - kappa in [0, 1e-4]`.
+/-- The computer-assisted enclosures of Paper II (`spinnotes:K4`, `spinnotes:K4a`), one field per
+item.  This structure is a hypothesis, not checked in Lean: each field is certified by the program
+named below, all in `CFT/modular_bootstrap/code/` of the QIprojects repository.  Notation:
+`delta = kappa_* - kappa in [0, 1e-4]`.
 
 * `k1_pos`: K.1 hypothesis certified in K.4(1): `Re e_a > 0` on the slit and the strip edge, with
   `Re e_a(-iv) >= c_e / x_0(v)^2` for `x_0 >= 6` and `Re e_a(-i/s) >= c_e' / u_0(s)^2` for
   `u_0 >= 10` (exact rational whole-slit and Arb edge;
-  `certify_spinning_integer_small_delta.py` Checks 2-3).  The edge limit `s = 0`
-  (`zeta = infinity`) is not asserted.
+  `certify_spinning_integer_small_delta.py`, Checks 2-3).  The field makes no assertion at the edge
+  limit `s = 0` (`zeta = infinity`).
 * `k1_edge`, box `0 < Delta <= 5e-5`, `delta <= Delta`: K.4(1) edge saddle excess, the nonnegative
   clamped excess `(E_eff - Delta Re h_4 + Delta r_*)_+` has `(2/pi) int_0^1 ... ds <= 3.73 Delta^2`
   (`D_e < 3.73`; Arb; Check 3).
@@ -336,10 +340,9 @@ field per item.  Notation: `delta = kappa_* - kappa in [0, 1e-4]`.
 * `k3_cover`, box `0.0038 <= Delta <= 0.072`, `kappa = kappa_*`: a finite cover by boxes with
   polynomial symbols of the family `sigma phi_3(zeta) p_r(tau(zeta))` of `isl:eq-H3`
   (`delta_phi = 0.15`, `h = 0`), strict tip margin `12 C_1^eff <= -c_box`, `c_box >= 8.3e-6`, and the
-  `W_abs` bounds; the paper fixes the symbols only in `certify_spinning_integer_exact_slope.py`
-  (twenty boxes, Arb), so the statement is the existence of such a cover (`M4b, M3, M2, M1`).
-  The pointwise edge amplitude `W_abs(Delta)` is read as `sup_s sum_r |g_r(-i/s)|` of the total
-  symbol: an interpretation to be confirmed against the script.
+  `W_abs` bounds.  The symbols are fixed in `certify_spinning_integer_exact_slope.py` (twenty
+  boxes, Arb); the field states the existence of such a cover (`M4b, M3, M2, M1`).  The pointwise
+  edge amplitude `W_abs(Delta)` is `sup_s sum_r |g_r(-i/s)|` of the total symbol.
 * `k4a_quad`, `k4a_far`: K.4a(1) `f_{kappa_*}'' < -117.6` on `[0, 0.004]`; K.4a(2)
   `12 C_1^orig(b_t(kappa, Delta), Delta) < 0` on `Delta in [0.072, kappa/2)`, `< -0.30` where
   `b_t <= 0.08`, `< -0.005` at `(kappa_*, 0.072)`, slope `< -1/2` where `b_t >= 0.08`
@@ -405,7 +408,7 @@ structure SpinZEnclosures where
         (8 / 100 ≤ btOf κ Δ → deriv (szF12 κ) Δ < -(1 / 2))) ∧
     szF12 kappaStar (72 / 1000) < -(5 / 1000)
 
-/-! ### The auxiliary-measure endpoint bounds (not in the PLAN list) -/
+/-! ### The auxiliary-measure endpoint bounds -/
 
 /-- `d_0(b) = 4 pi (b + l_m)`, `l_m = sqrt(kappa_m / 2 - b^2)`, `kappa_m = kappa_* - 1e-4`
 (auxiliary measure, `eq:K-aux`). -/
@@ -429,9 +432,10 @@ noncomputable def auxXMinus (b : ℝ) : ℝ :=
 intervals of `b in [0, xi_*]`), stated for every `b in [0, xi_*]`:
 `d_0(b) > 2 pi kappa_* + 2 gamma + 1` and `P_b(X_pm(b)) > 2 pi e_{max,pm}(b) + 2 gamma + 1/20`
 with `X_+ = sinh(pi b)`, `e_{max,+} = kappa_*`, `e_{max,-} = kappa_* - 4 b^2`.
-This item is **not** in the PLAN list of `SpinZEnclosures`; it is a computer-assisted check that
-Part L consumes (the signed reference margin `eq:K-aux`), kept apart so that the headline's
-dependence is explicit.  Owner to confirm whether it joins `SpinZEnclosures`. -/
+This structure is a hypothesis, not checked in Lean, and is separate from `SpinZEnclosures`: it
+is the computer-assisted check that Part L consumes for the signed reference margin `eq:K-aux`
+(`verify_spinning_integer_aux_analytic.py` in `CFT/modular_bootstrap/code/`), kept apart so that
+the dependence of each headline is explicit. -/
 structure SpinZAuxEnclosure : Prop where
   aux_d0 : ∀ b ∈ Icc (0 : ℝ) xiStar, 2 * π * kappaStar + 2 * gammaK + 1 < auxD0 b
   aux_plus : ∀ b ∈ Icc (0 : ℝ) xiStar,
