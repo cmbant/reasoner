@@ -1276,6 +1276,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL8Cardy
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Slices
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Sign
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Final
+public import FormalResearch.ModularBootstrap.Spin.SpinZL8a
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Corollaries
 public import FormalResearch.ModularBootstrap.Spin.SpinZL8Assembly
 public import FormalResearch.ModularBootstrap.Spin.SpinZL6LowE

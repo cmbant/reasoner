@@ -37,7 +37,7 @@ The previous planning text (package table, four external reviews, step maps) is 
 | `ap:lemHp`, `ap:thmQ`(4), `ap:thmB` | **Proved** | `Special/AiryCftLemHp` (`airy_lemHp`, `airy_lemHp_class`), `Special/AiryCft{QUnc,SignUncertainty,SignEqualityMain}` (`airyQ_hasSum_unc`, `airy_sign_uncertainty`, `airy_sign_equality_iff`); `Complex/Montel` (`montel`) |
 | `spinnotes:L8` (`SpinZSlackL8`) | **Proved** (from `SpinZAuxEnclosure`, `SpinZEnclosures`) | `SpinZL8{NoCancel,Limit,Inputs,Rows,Hardy,Cardy,Assembly,Slices,Sign,Final}`; headlines `spinZSlackL8_of_enclosures`, `spinZLowerBound_of_enclosures` (`SpinZL8Final`) |
 | `isl:finite`(b)–(c) | **Proved** (from the enclosures) | `Spin/SpinZFiniteBC` (`isl_finite_b/c_of_lower`), `Spin/SpinZL8Corollaries` |
-| `spinnotes:L8a` (qualitative rigidity at `u₁ → a₁`) | **Open** (follow-on F2) | inputs in Lean: `L8Limit`, `spinZ_L7_raw_average_tapered`, `airy_sign_equality_iff` |
+| `spinnotes:L8a` (qualitative rigidity at `u₁ → a₁`) | **Partial** (follow-on F2): first paragraph proved (every subsequential limit of `𝓗_n` is `c · G_Ai`, `c > 0`, `∫ f = 0`); normalisation `c = 1/(2A_*)`, tightness and the measure conclusions open | `Spin/SpinZL8a` (`L8aLimit`, `spinZ_L8a_subseq_eq_smul_airyExtremal`), moving-cutoff sign facts `l8_sign_{neg,nontriv,signed}_moving` (`SpinZL8Sign`) |
 
 ## 2. Where Lean differs from the paper
 
@@ -60,8 +60,11 @@ All differences are proof routes; no stated result differs. TeX changes found on
 
 ## 3. Follow-on work
 
-- **F2**, `spinnotes:L8a` (`SpinZL8a.lean`, ~350 lines): the equality case via `airy_sign_equality_iff`, using the tapered
-  average `spinZ_L7_raw_average_tapered` and the L.8 limit machinery.
+- **F2**, `spinnotes:L8a`: the first paragraph (equality case for moving cutoffs) is in `SpinZL8a`. Remaining, in order:
+  (a) `f_θ = 0` for the high-spin taper and local high-spin `L¹` vanishing (keep the spin penalty in `airyPotV_cancel`;
+  rule out `c · G_Ai` from the `e^{-cδ²√u}` decay); (b) tightness, the `B_eff`, vacuum and sign-mass limits; (c) every
+  sub-weight limit is a nonnegative multiple of `G_Ai`, pointwise no-cancellation and `c = 1/(2A_*)`, full-sequence
+  convergence; (d) total-variation convergence of the pushforwards.
 - **Enclosures**: `SpinZEnclosures` and `SpinZAuxEnclosure` are the computer-assisted certificates of `spinnotes:K4`, `K4a`
   and `eq:K-aux3`; discharging them in Lean needs kernel-checked interval arithmetic (owner decision).
 - **Cleanups**: `tip_average_scaled_plain_all` (`SpinZL6RangeIII`) re-proves `tip_average_scaled_plain` for `Δ ≤ 1` and
