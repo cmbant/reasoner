@@ -66,7 +66,7 @@ lemma abs_fst_le_norm_euclideanSpaceSuccEquiv_symm (m : ℕ) (x₀ : ℝ)
 `closedBall 0 R`. -/
 theorem fourier_concentration_euclidean {m : ℕ} {R : ℝ} (hR : 0 < R)
     {F : EuclideanSpace ℝ (Fin (m + 1)) → ℂ}
-    (hF_meas : AEStronglyMeasurable F volume) (hF_mem : MemLp F 2 volume)
+    (_hF_meas : AEStronglyMeasurable F volume) (hF_mem : MemLp F 2 volume)
     (hF_supp : ∀ x : EuclideanSpace ℝ (Fin (m + 1)), R < ‖x‖ → F x = 0) :
     ∫ ξ in Metric.closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) R, ‖𝓕 F ξ‖ ^ 2 ≤
       (1 - min (1 / 2 : ℝ) (1 / (256 * π ^ 2 * R ^ 4 * Real.exp (8 * π * R ^ 2)))) *

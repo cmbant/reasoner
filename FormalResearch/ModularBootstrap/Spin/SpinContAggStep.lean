@@ -46,7 +46,7 @@ private lemma one_le_spinW18 (a : ℝ) (r : ℝ × ℝ) : 1 ≤ spinW18 a r := b
   unfold spinW18
   exact one_le_mul_of_one_le_of_one_le (Real.one_le_cosh _) (Real.one_le_cosh _)
 
-private lemma exp_le_two_mul_spinW18_fst {a : ℝ} (ha : 0 ≤ a) (r : ℝ × ℝ) :
+private lemma exp_le_two_mul_spinW18_fst {a : ℝ} (_ha : 0 ≤ a) (r : ℝ × ℝ) :
     Real.exp (π / 2 * Real.sqrt a * r.1) ≤ 2 * spinW18 a r := by
   have hc1 : Real.exp (π / 2 * Real.sqrt a * r.1) ≤ 2 * Real.cosh (π / 2 * Real.sqrt a * r.1) := by
     rw [Real.cosh_eq]
@@ -57,7 +57,7 @@ private lemma exp_le_two_mul_spinW18_fst {a : ℝ} (ha : 0 ≤ a) (r : ℝ × �
     exact le_mul_of_one_le_right (Real.cosh_pos _).le (Real.one_le_cosh _)
   linarith [hc1, hc2]
 
-private lemma exp_le_two_mul_spinW18_snd {a : ℝ} (ha : 0 ≤ a) (r : ℝ × ℝ) :
+private lemma exp_le_two_mul_spinW18_snd {a : ℝ} (_ha : 0 ≤ a) (r : ℝ × ℝ) :
     Real.exp (π / 2 * Real.sqrt a * r.2) ≤ 2 * spinW18 a r := by
   have hc1 : Real.exp (π / 2 * Real.sqrt a * r.2) ≤ 2 * Real.cosh (π / 2 * Real.sqrt a * r.2) := by
     rw [Real.cosh_eq]
@@ -201,7 +201,7 @@ lemma spinShellSetup_aggStep {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (h
   have hT0 : 0 < T_log := by linarith only [hT32]
   have hκ_pos : 0 < κ := by linarith only [hκ0]
   set S := spinShellSetup (ha4096.trans ha) hT1 hκ_pos hκ1 ν₀ hres
-  haveI : SigmaFinite S.ν0 := sigmaFinite_spinShellSetup_nu0 _ _ _ _ _ _
+  have : SigmaFinite S.ν0 := sigmaFinite_spinShellSetup_nu0 _ _ _ _ _ _
   have hcX : IsClosed (staircaseR T_log) := isClosed_staircaseR hT0
   have hembX : MeasurableEmbedding (Subtype.val : ↥(staircaseR T_log) → ℝ × ℝ) :=
     MeasurableEmbedding.subtype_coe hcX.measurableSet
@@ -373,7 +373,7 @@ lemma spinShellSetup_aggStep {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (h
           ∫⁻ x, ENNReal.ofReal (S.e γ x) ∂(∑ i, (d i : ℝ≥0∞) • Measure.dirac (pts i)) ≤
             ENNReal.ofReal (S.C γ) * ∫⁻ x, ENNReal.ofReal (S.e (S.γ' γ) x) ∂(ext.μ_cell pq)) :=
     fun pq hpq => by
-      haveI := ext.hfin pq hpq
+      have := ext.hfin pq hpq
       exact spin_cell_moment_match (ha4096.trans ha) hT1 hκ_pos hκ1 ν₀ hres hκ0 hM1 hpq
         (ext.hN_pos pq hpq) (ext.hmass pq hpq) (ext.hsupp pq hpq) (ext.hfloor pq hpq)
         fun r hr => hFloor_pt r (hclosed_T pq hpq r hr).1 (hclosed_T pq hpq r hr).2.1
@@ -455,13 +455,13 @@ lemma spinShellSetup_aggStep {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (h
         · have : aR = R - 2 := min_eq_right hmin
           rw [this]; linarith [hbox.2.2]
       exact ⟨⟨haL1, haL2⟩, ⟨haR1, haR2⟩⟩
-    haveI : IsFiniteMeasure (σ_R pq) := by
+    have : IsFiniteMeasure (σ_R pq) := by
       simp only [σ_R, hpq, ↓reduceDIte]
       have : ∀ i : κ_i pq hpq,
           IsFiniteMeasure ((d_i pq hpq i : ℝ≥0∞) • Measure.dirac (pts_i pq hpq i).1) :=
         fun _ => ⟨by simp⟩
       infer_instance
-    haveI : IsFiniteMeasure ((ext.μ_cell pq).map Subtype.val) :=
+    have : IsFiniteMeasure ((ext.μ_cell pq).map Subtype.val) :=
       haveI := ext.hfin pq hpq
       Measure.isFiniteMeasure_map _ Subtype.val
     have hσ_supp : (σ_R pq) (Icc aL (aL + 2) ×ˢ Icc aR (aR + 2))ᶜ = 0 := by
@@ -561,7 +561,7 @@ lemma spinShellSetup_aggStep {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (h
     have hσ_eq_μ : ∀ pq ∈ spinShellCells T_log j,
         (σ_R pq).real univ = ((ext.μ_cell pq).map Subtype.val).real univ := fun pq hpq => by
       have h0 := hmom_i pq hpq 1 1 (by simp) (by simp)
-      simp only [Polynomial.eval_one, one_mul, integral_const, smul_eq_mul, mul_one] at h0
+      simp only [Polynomial.eval_one, integral_const, smul_eq_mul, mul_one] at h0
       simpa [σ_R, hpq] using h0
     have hsum_σμ : ∑ pq ∈ spinShellCells T_log j,
         ((σ_R pq).real univ + ((ext.μ_cell pq).map Subtype.val).real univ) =
@@ -798,7 +798,7 @@ lemma spinShellSetup_aggStep {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (h
           fun i => ⟨(hpts_i pq hpq i).1, (hpts_i pq hpq i).2.1⟩, rfl⟩
       exact hat.integrable (S.K_cont α)
     have hμ_cell_int : ∀ pq ∈ spinShellCells T_log j, Integrable (S.K α) (ext.μ_cell pq) := fun pq hpq => by
-      haveI := ext.hfin pq hpq
+      have := ext.hfin pq hpq
       have hc0 : ContinuousOn (fun r : ℝ × ℝ => spinThermalX α.1.1 α.1.2 (r.1 ^ 2 / 2) (r.2 ^ 2 / 2))
           (spinClosedCell h pq) := hcK.continuousOn
       have hsupR : ((ext.μ_cell pq).map Subtype.val) (spinClosedCell h pq)ᶜ = 0 := by
