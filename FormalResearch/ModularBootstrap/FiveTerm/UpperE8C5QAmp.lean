@@ -103,7 +103,7 @@ theorem chi_upperOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P.�
     unfold epsA at hup h3 ⊢
     nlinarith only [h3, hup]
   · have hca : chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := by
-      unfold chiTildeOf; rw [if_neg h]
+      unfold chiTildeOf; rw [ite_eq_right h]
     rw [hca]
     have hep0 : 0 ≤ epsA c a := by rw [hep]; positivity
     have := mul_nonneg hC.le hep0

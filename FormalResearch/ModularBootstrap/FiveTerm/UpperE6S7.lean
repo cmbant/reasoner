@@ -63,7 +63,7 @@ theorem aTildeOf_spec (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P
     refine (chiShOf_tendsto_atTop (D := D.toOuterStripDatum) (P := P) hc0).congr' ?_
     filter_upwards [eventually_gt_atTop (2 * (Nsplit P c : ℝ))] with a ha
     unfold UpperE1.chiTildeOf
-    rw [if_neg (not_le.2 ha)]
+    rw [ite_eq_right (not_le.2 ha)]
   obtain ⟨A, hA⟩ := (htend.eventually_ge_atTop x).and (eventually_ge_atTop (1 : ℝ)) |>.exists
   have hxN : UpperE1.chiTildeOf D P c (Nsplit P c : ℝ) ≤ x := hx
   have h1N : UpperE1.chiTildeOf D P c 1 ≤ x := le_trans (hmono.monotoneOn (mem_Ici.2 le_rfl) (mem_Ici.2 hN1r) hN1r) hxN

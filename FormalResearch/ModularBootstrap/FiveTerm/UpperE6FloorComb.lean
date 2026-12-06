@@ -78,7 +78,7 @@ theorem etaOf_far (D : UpperDatum) (P : UpperParams) (_hν : P.ν0 ≤ kTip / 10
     nlinarith only [hNge.2, h3, this, h5]
   have hcosh : coshm1Of D P c k = coshm1II P c (chiShOf D.toOuterStripDatum P.toCutoffParams c k) := by
     unfold coshm1Of
-    rw [if_neg hn0, if_neg (by omega)]
+    rw [ite_eq_right hn0, ite_eq_right (by omega)]
   have hδ0 := delta_pos P.toCutoffParams hc1
   have hδ1 := (delta_lt_quarter P.toCutoffParams hcd).le
   have hxs : xiStar < chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ) := (chiShOf_spec D.toOuterStripDatum P.toCutoffParams (by linarith) hk1).1
@@ -129,9 +129,9 @@ theorem floorCombOf_close (D : UpperDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤
   have hT0 : 0 ≤ Real.log c / c := by
     have : 0 ≤ Real.log c := Real.log_nonneg (by linarith)
     positivity
-  refine ⟨fun k hk => by unfold floorCombOf; rw [if_pos hk], fun k hk => ?_, fun k hk => ?_⟩
+  refine ⟨fun k hk => by unfold floorCombOf; rw [ite_eq_left hk], fun k hk => ?_, fun k hk => ?_⟩
   · unfold floorCombOf
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     split_ifs with h1
     · have hk1 : (1 : ℝ) ≤ k := by
         have : 1 ≤ k := by omega
@@ -154,7 +154,7 @@ theorem floorCombOf_close (D : UpperDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤
         nlinarith only [h3, h4]
       nlinarith only [mul_le_mul_of_nonneg_right this (hxj k)]
   · unfold floorCombOf
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     split_ifs with h1
     · have : (etaSharpOf D.toOuterTipDatum P c (k : ℝ) * xj1Of D.toOuterStripDatum P.toCutoffParams c (k : ℝ)) ^ 2 = cmbWOf D.toOuterTipDatum P c (k : ℝ) := rfl
       rw [this, sub_self, abs_zero]
@@ -171,7 +171,7 @@ theorem floorCombOf_close (D : UpperDatum) (P0 : CutoffParams) (hν : P0.ν0 ≤
               mul_le_mul_of_nonneg_left hh (hxj k)
           _ = _ := by ring
       · obtain ⟨hX, hel⟩ := hfar c hcf k (by omega)
-        have hceq : chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) = chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ) := by unfold chiTildeOf; rw [if_neg (not_le.mpr (by exact_mod_cast (by omega : 2 * Nsplit P.toCutoffParams c < k)))]
+        have hceq : chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) = chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ) := by unfold chiTildeOf; rw [ite_eq_right (not_le.mpr (by exact_mod_cast (by omega : 2 * Nsplit P.toCutoffParams c < k)))]
         have : epsPrimeOf D P c k ^ 2 - cmbWOf D.toOuterTipDatum P c (k : ℝ) = 0 := by
           rw [epsPrimeOf_eq D, hel]; unfold cmbWOf etaSharpOf; rw [hceq]; ring
         rw [this, abs_zero]

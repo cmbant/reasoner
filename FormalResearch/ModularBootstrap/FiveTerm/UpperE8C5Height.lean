@@ -25,7 +25,7 @@ open OuterStrip UpperDesign UpperE1 FormalResearch.Special FormalResearch.Modula
 open FormalResearch.ModularBootstrap.Upper.Ramped
 
 /-- Pointwise bounds of `U q`. -/
-lemma prod_jets {a KU D U U1 U2 qs q1 q2 T : ℝ} (ha : 1 ≤ a) (hKU : 0 ≤ KU) (hD : 0 ≤ D) (hU : 0 < U) (hT : 0 ≤ T)
+lemma prod_jets {a KU D U U1 U2 qs q1 q2 T : ℝ} (ha : 1 ≤ a) (hKU : 0 ≤ KU) (_hD : 0 ≤ D) (hU : 0 < U) (_hT : 0 ≤ T)
     (hU1 : |U1| ≤ KU * U / a) (hU2 : |U2| ≤ KU * U / a ^ 2) (hq : |qs| ≤ T / 2) (hq1 : |q1| ≤ D * T / a)
     (hq2 : |q2| ≤ D * T / a ^ 2) :
     |U * qs| ≤ U * T / 2 ∧ |U1 * qs + U * q1| ≤ (KU / 2 + D) * (U * T) / a ∧

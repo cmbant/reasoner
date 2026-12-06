@@ -139,7 +139,7 @@ theorem high_closeOf (D : OuterStrip.UpperDatum) (P0 : CutoffParams) (hν : P0.�
     nlinarith only [hNge.2, h3, this, hkN']
   have hcosh : coshm1Of D P c k = coshm1II P c (chiShOf D.toOuterStripDatum P.toCutoffParams c k) := by
     unfold coshm1Of
-    rw [if_neg hn0, if_neg (by omega)]
+    rw [ite_eq_right hn0, ite_eq_right (by omega)]
   obtain ⟨t1, t2, t3, -, -, hav⟩ := htd c hct
   have hxt : xiStar < chiTildeOf D.toOuterTipDatum P.toCutoffParams c k := by
     have h1 : 0 < Kw' / c := div_pos (by linarith) hc0
@@ -292,7 +292,7 @@ theorem high_close (P0 : CutoffParams) (hν : P0.ν0 ≤ kTip / 10) : ∃ C : �
     nlinarith only [hNge.2, h3, this, hkN']
   have hcosh : coshm1 P c k = coshm1II P c (chiSh P.toCutoffParams c k) := by
     unfold coshm1
-    rw [if_neg hn0, if_neg (by omega)]
+    rw [ite_eq_right hn0, ite_eq_right (by omega)]
   obtain ⟨t1, t2, t3, -, -, hav⟩ := htd c hct
   have hxt : xiStar < chiTilde P.toCutoffParams c k := by
     have h1 : 0 < Kw' / c := div_pos (by linarith) hc0
