@@ -40,6 +40,11 @@ namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
 open FormalResearch.ModularBootstrap
 
+lemma aOfBt_mono_of_le {x y : ℝ} (hx : 0 ≤ x) (h : x ≤ y) : aOfBt x ≤ aOfBt y := by
+  unfold aOfBt
+  have h1 : 0 ≤ Real.sinh (π * x) := Real.sinh_nonneg_iff.2 (by positivity)
+  exact pow_le_pow_left₀ h1 (Real.sinh_le_sinh.2 (mul_le_mul_of_nonneg_left h Real.pi_pos.le)) 2
+
 /-! ### Section 1: the fixed-radius tip bound for the plain row at `κ = κ_*`, `Δ ≥ 0.072` -/
 
 /-- **`eq:L29c` for the plain row, `Δ ∈ [0.072, 1]`** (`spinnotes:L3a` with `M ≡ 1`, `E = S = 0`,
