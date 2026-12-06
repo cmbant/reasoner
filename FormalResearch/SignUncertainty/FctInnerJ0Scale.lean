@@ -629,7 +629,7 @@ lemma Jfun_scale_eq {r_star : ℝ} (hr_pos : 0 < r_star)
     {K4 c τ₁ : ℝ} (hτ₁_pos : 0 < τ₁)
     {T : CfuTheta} {S : ChartSetup (ℝ × ℝ × ℝ)}
     (hTmt : T.mt = concreteMt) (hTθt : T.θt = θt)
-    (hSΩ : S.Ω = OmT τ₁) (hSℓ : S.ℓ = fun p => p.1) (hSr : S.r = T.r τ₁ K4)
+    (_hSΩ : S.Ω = OmT τ₁) (hSℓ : S.ℓ = fun p => p.1) (hSr : S.r = T.r τ₁ K4)
     {ell1 α : ℝ} (hq0 : (ell1, 0, α) ∈ S.Ω)
     (hlam_pos : 0 < τ₁ ^ 2 / r_star ^ 2) (hlam_16 : τ₁ ^ 2 / r_star ^ 2 ≤ 1 / 6)
     (hprs : (τ₁ ^ 2 / r_star ^ 2 * ell1, τ₁ ^ 4 / r_star ^ 2) ∈ fctOmegaRs)
@@ -866,7 +866,7 @@ lemma Jfun_scale_eq {r_star : ℝ} (hr_pos : 0 < r_star)
       have hp_emb : ContDiffOn ℝ 1 (fun z : ℝ => (p_rs, z)) (Ioo (-1 : ℝ) 6) := by fun_prop
       have hD_cd : ContDiffOn ℝ 1 (fun z => S_rs.D (p_rs, z)) (Ioo (-1 : ℝ) 6) :=
         (((S_rs.out.2.2.2.2.2.2.1.1.add (contDiffOn_const (c := dStar))).of_le (by norm_num)).congr
-          fun x _ => by simp [ChartSetup.D]).comp hp_emb fun z hz => ⟨hp_rs, hz⟩
+          fun x _ => by simp).comp hp_emb fun z hz => ⟨hp_rs, hz⟩
       apply strictMonoOn_of_deriv_pos (convex_Ioo (-1 : ℝ) 6)
       · exact ContinuousOn.mul continuousOn_id (hD_cd.continuousOn.pow 2)
       · intro z hz
@@ -975,7 +975,7 @@ private lemma hadamard_second_order {f : ℝ → ℝ} (hf : ContDiffOn ℝ 3 f Y
           (contDiffOn_const (c := (1 : ℝ)))).congr fun y _ => by simp
       have h2 := (hcd1.fderiv_of_isOpen isOpen_Ioo (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).clm_apply
         (contDiffOn_const (c := (1 : ℝ)))
-      exact h2.congr fun y _ => by simp [iteratedDeriv_succ, iteratedDeriv_one]
+      exact h2.congr fun y _ => by simp [iteratedDeriv_succ]
     have hcomp := hcd2.continuousOn.comp (continuousOn_id.mul continuousOn_const) fun σ hσ => hmap σ hσ
     exact ((continuousOn_const.sub continuousOn_id).mul continuousOn_const).mul hcomp
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hφ_deriv hφ_cont.intervalIntegrable

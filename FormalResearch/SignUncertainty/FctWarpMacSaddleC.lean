@@ -165,7 +165,7 @@ theorem saddle_exists (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) :
   obtain ⟨s, hs, hsL⟩ := intermediate_value_Icc hsA0 hcont hmem
   refine ⟨s, hs, hsL, fun h3 => ?_⟩
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   have hs0 : 0 < s := lt_of_lt_of_le hτ₂0 hs.1
   have := hF2 s hs0 hlt.le
   rw [hsL] at this

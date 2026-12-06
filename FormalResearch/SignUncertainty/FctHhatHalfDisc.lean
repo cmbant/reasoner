@@ -30,7 +30,7 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctCompD FormalRes
 /-- Telescoping bound for a product of four factors close to one. -/
 lemma norm_prod4_sub_one_le {X1 X2 X3 X4 : ℂ} {d1 d2 d3 d4 K2 K3 K4 : ℝ}
     (h1 : ‖X1 - 1‖ ≤ d1) (h2 : ‖X2 - 1‖ ≤ d2) (h3 : ‖X3 - 1‖ ≤ d3) (h4 : ‖X4 - 1‖ ≤ d4)
-    (k2 : ‖X2‖ ≤ K2) (k3 : ‖X3‖ ≤ K3) (k4 : ‖X4‖ ≤ K4) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) :
+    (k2 : ‖X2‖ ≤ K2) (k3 : ‖X3‖ ≤ K3) (k4 : ‖X4‖ ≤ K4) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (_hK4 : 0 ≤ K4) :
     ‖X1 * X2 * X3 * X4 - 1‖ ≤ K2 * K3 * K4 * d1 + K3 * K4 * d2 + K4 * d3 + d4 := by
   have e : X1 * X2 * X3 * X4 - 1 = (X1 - 1) * X2 * X3 * X4 + (X2 - 1) * X3 * X4 + (X3 - 1) * X4 + (X4 - 1) := by ring
   have hd1 : 0 ≤ d1 := (norm_nonneg _).trans h1
@@ -144,7 +144,7 @@ theorem fctHhatHalfDisc_ce {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK .c
     rw [norm_mul, Complex.norm_I, one_mul] at hX1
     have hzI : z * Complex.I ∈ closedStrip := by
       have := (abs_le.mp ((Complex.abs_im_le_norm z).trans hz8))
-      simp only [closedStrip, mem_setOf_eq, Complex.mul_re, Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_sub, sub_zero]
+      simp only [closedStrip, Set.mem_ofPred_eq, Complex.mul_re, Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_sub]
       constructor <;> linarith [this.1, this.2]
     have hX2 := (hDq' (z * Complex.I) hzI).1
     rw [norm_mul, Complex.norm_I, mul_one] at hX2

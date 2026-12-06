@@ -138,7 +138,7 @@ lemma normDensity_ctWtot (PhiHat D : ℝ → ℝ → ℂ → ℂ) (B : ℝ → �
         Kd * c ^ (-(13 / 12 : ℝ)) * normDensity (ctWg1 ε c) c ξ +
         K0 * c ^ (-(4 / 3 : ℝ)) * normDensity (ctWfl Kfl ε c) c ξ +
         normDensity (ctWbump (B ε c K1) ε c) c ξ :=
-  normDensity_split4 hc hξ hwarp hg hfl hb fun ζ => rfl
+  normDensity_split4 hc hξ hwarp hg hfl hb fun _ζ => rfl
 
 end Basic
 

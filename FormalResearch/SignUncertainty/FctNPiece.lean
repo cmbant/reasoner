@@ -38,12 +38,12 @@ lemma USym.mono_hyp {P : Type*} {H H' : P → Prop} {S : P → Set ℝ} {w f : P
 
 lemma pw_neg_one_zero_of_le {M x : ℝ} (hx : x ≤ 1) : pw M (-1) 0 x = M * x := by
   unfold pw
-  rw [if_pos hx]
+  rw [ite_eq_left hx]
   simp
 
 lemma pw_neg_one_zero_of_gt {M x : ℝ} (hx : 1 < x) : pw M (-1) 0 x = M := by
   unfold pw
-  rw [if_neg (not_le.mpr hx)]
+  rw [ite_eq_right (not_le.mpr hx)]
   simp
 
 lemma pw_ge_half {M x : ℝ} (hM : 0 ≤ M) (hx : 1 / 2 ≤ x) : M / 2 ≤ pw M (-1) 0 x := by

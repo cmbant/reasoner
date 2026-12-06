@@ -43,7 +43,7 @@ lemma poly_term_bound {s L U : ℝ} (hs : 1 ≤ s) (hL : 0 < L) (hU : 1 ≤ U) (
   have e1 : (s⁻¹) ^ d0 * s ^ d1 * ((s ^ 2) ^ (d1 + 1))⁻¹ * (L ^ d1)⁻¹ = (s ^ (d0 + 2))⁻¹ * u ^ d1 := by
     have hs' : s ≠ 0 := hs0.ne'
     have hL' : L ≠ 0 := hL.ne'
-    simp only [hu_def, mul_inv, mul_pow, inv_pow, ← pow_mul, pow_add, pow_succ]
+    simp only [hu_def, mul_inv, mul_pow, inv_pow, ← pow_mul, pow_succ]
     field_simp
     ring
   have e2 : ((s ^ 2) ^ 2)⁻¹ * L⁻¹ + ((s ^ 2) ^ 3)⁻¹ * (L ^ 3)⁻¹ = (s ^ 3)⁻¹ * (u + u ^ 3) := by

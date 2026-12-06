@@ -44,7 +44,7 @@ lemma hhatMacAmp_norm (K4 c L1 α s : ℝ) :
 lemma hhatSqrtProfile_sq {s : ℝ} (hs : 0 < s) :
     hhatSqrtProfile s ^ 2 = π ^ 2 * s / (6 * uctMderiv s) := by
   unfold hhatSqrtProfile
-  rw [if_neg hs.ne', abs_of_pos hs, Real.sq_sqrt]
+  rw [ite_eq_right hs.ne', abs_of_pos hs, Real.sq_sqrt]
   · field_simp
   · exact div_nonneg hs.le (mul_nonneg (by positivity) (uctMderiv_pos hs).le)
 

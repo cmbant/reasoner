@@ -32,7 +32,7 @@ open FormalResearch.SignUncertainty.FctMoment
 namespace FormalResearch.SignUncertainty
 
 /-- `|L₁ φ_kill(iτ; c^{-1/12}) / m(τ)| ≤ K τ²` for `0 < τ ≤ c^{-1/2}`, `|L₁| ≤ 3 c^{-1/2}`, `c ≥ 64`. -/
-lemma farEnd_facK (kind : StripKernelChoice) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c L1 τ : ℝ}, 64 ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
+lemma farEnd_facK (_kind : StripKernelChoice) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {c L1 τ : ℝ}, 64 ≤ c → |L1| ≤ 3 * c ^ (-(1 / 2 : ℝ)) →
     0 < τ → τ ≤ c ^ (-(1 / 2 : ℝ)) →
     ‖(L1 : ℂ) * FctPhiKill.phiKill (c ^ (-(1 / 12 : ℝ))) ((τ : ℂ) * Complex.I) / (uctM τ : ℂ)‖ ≤ K * τ ^ 2 := by
   obtain ⟨Cpk, hCpk, hpk⟩ : ∃ C ≥ (0 : ℝ), ∀ {a : ℝ} {z : ℂ}, 0 < a → 0 ≤ z.re →

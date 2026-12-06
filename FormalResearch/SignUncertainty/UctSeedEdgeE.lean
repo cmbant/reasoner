@@ -145,12 +145,12 @@ lemma outerHbar_edge (τ : ℝ) :
   apply Complex.ext
   · have := re_outerHbar_left τ
     simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-      zero_mul, one_mul, mul_zero, zero_sub, sub_zero, zero_add, add_zero, neg_zero, sub_self]
+      zero_mul, mul_zero, add_zero, sub_self]
     linarith
   · have h := outerTheta_minus τ
     have : (outerHbar (Complex.I * (τ : ℂ))).im = outerTheta (-1) τ + Real.arctan τ := by linarith
     simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-      zero_mul, one_mul, mul_zero, zero_sub, sub_zero, zero_add, add_zero, neg_zero]
+      one_mul, mul_zero, zero_add]
     linarith
 
 lemma one_add_abs_le_sq (τ : ℝ) : 1 + |τ| ≤ (1 + |τ|) ^ 2 := by
