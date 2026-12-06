@@ -59,7 +59,7 @@ private lemma norm_fullLineSrc_eq (src : ShiftSource) {c : ℝ} (hc : 0 < c) {g 
   unfold fullLineSrc fullLineB
   by_cases hb : 0 < b
   · have hbpos : b ∈ Ioi (0 : ℝ) := hb
-    rw [if_pos hb, Set.indicator_of_mem hbpos, hankelContinuationW_ofReal src.hw hc hg.cont hg.int_lift
+    rw [ite_eq_left hb, Set.indicator_of_mem hbpos, hankelContinuationW_ofReal src.hw hc hg.cont hg.int_lift
       hg.fourier_odd b]
     have ht : 0 ≤ c * b ^ 2 / 3 := by positivity
     have hVt := hV _ ht
@@ -70,7 +70,7 @@ private lemma norm_fullLineSrc_eq (src : ShiftSource) {c : ℝ} (hc : 0 < c) {g 
       exact mul_nonneg (mul_nonneg hε.le this) hVt
     rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg hfac, Real.norm_eq_abs]
     ring
-  · rw [if_neg hb, Set.indicator_of_notMem (fun h => hb h), norm_zero]
+  · rw [ite_eq_right hb, Set.indicator_of_notMem (fun h => hb h), norm_zero]
     simp
 
 /-- **Full-line normalisation of the source profile.** `∫_ℝ ‖Φ_{c̃}‖ = 1` exactly, i.e. the paper's

@@ -188,7 +188,7 @@ lemma nuTildeG_shift_le_mul {a u r : ℝ} (ha : 2 ≤ a) (hu : 0 < u) (hr : 0 �
   have hA : 0 ≤ nuTildeA a := nuTildeA_nonneg ha
   have hB : 0 < nuTildeB a := nuTildeB_pos ha
   unfold nuTildeG
-  rw [if_pos hur, if_pos hu, Da_two_mul ha, Da_two_mul ha]
+  rw [ite_eq_left hur, ite_eq_left hu, Da_two_mul ha, Da_two_mul ha]
   have hS : Real.sinh (nuTildeA a * Real.sqrt (u - r))
       ≤ Real.exp (-(nuTildeA a * (Real.sqrt u - Real.sqrt (u - r))))
         * Real.sinh (nuTildeA a * Real.sqrt u) := by
@@ -238,7 +238,7 @@ lemma nuTildeG_shift_le {a u r : ℝ} (ha : 2 ≤ a) (hu : 0 < u) (hr : 0 ≤ r)
     rw [mul_div_assoc]
     exact neg_le_neg (mul_le_mul_of_nonneg_left (sqrt_gap_ge hu hur) (nuTildeA_nonneg ha))
   · have h0 : nuTildeG a (u - r) = 0 := by
-      unfold nuTildeG; exact if_neg hur
+      unfold nuTildeG; exact ite_eq_right hur
     rw [h0]
     exact mul_nonneg (Real.exp_pos _).le (nuTildeG_nonneg ha u)
 
@@ -322,17 +322,17 @@ theorem spinZ_eqL27 :
   have hTpos : 0 < 10 * a + 2 * ((6 * nuTildeK a + 3 * nuTildeK a : ℕ) : ℝ) := by positivity
   rcases le_or_gt tL 0 with hL | hL
   · have h0 : nuTildeG a tL = 0 := by
-      unfold nuTildeG; exact if_neg (not_lt.2 hL)
+      unfold nuTildeG; exact ite_eq_right (not_lt.2 hL)
     have h1 : nuTildeG a (tL - nuTildeShift a εL η) = 0 := by
       unfold nuTildeG
-      exact if_neg (not_lt.2 (by linarith [nuTildeShift_nonneg a εL η]))
+      exact ite_eq_right (not_lt.2 (by linarith [nuTildeShift_nonneg a εL η]))
     rw [h0, h1]; simp
   rcases le_or_gt tR 0 with hR | hR
   · have h0 : nuTildeG a tR = 0 := by
-      unfold nuTildeG; exact if_neg (not_lt.2 hR)
+      unfold nuTildeG; exact ite_eq_right (not_lt.2 hR)
     have h1 : nuTildeG a (tR - nuTildeShift a εR η) = 0 := by
       unfold nuTildeG
-      exact if_neg (not_lt.2 (by linarith [nuTildeShift_nonneg a εR η]))
+      exact ite_eq_right (not_lt.2 (by linarith [nuTildeShift_nonneg a εR η]))
     rw [h0, h1]; simp
   -- main case: t_L, t_R > 0
   set T := 10 * a + 2 * ((6 * nuTildeK a + 3 * nuTildeK a : ℕ) : ℝ) with hTdef
@@ -341,7 +341,7 @@ theorem spinZ_eqL27 :
   -- the translation sum: Δ_L + Δ_R = 6K σ with σ = ε_L + ε_R + η ≥ 1
   have hσnat : 1 ≤ εL + εR + η := by
     by_contra h
-    push_neg at h
+    push Not at h
     apply hne
     have e1 : εL = 0 := by omega
     have e2 : εR = 0 := by omega

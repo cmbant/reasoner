@@ -146,7 +146,7 @@ lemma lintegral_nuTildeV_le_of_slice {a T c : ℝ} (hc0 : 0 ≤ c) (hT : 0 < T)
       if |(J : ℝ)| < T then ENNReal.ofReal (c * T) else 0 := by
     intro J
     by_cases hJT : |(J : ℝ)| < T
-    · rw [if_pos hJT]
+    · rw [ite_eq_left hJT]
       calc _ ≤ ∫⁻ E in Ioi |(J : ℝ)|, (Iio T).indicator (fun _ => ENNReal.ofReal c) E := by
             refine setLIntegral_mono' measurableSet_Ioi fun E hE => ?_
             have hEJ : |(J : ℝ)| < E := hE
@@ -163,7 +163,7 @@ lemma lintegral_nuTildeV_le_of_slice {a T c : ℝ} (hc0 : 0 ≤ c) (hT : 0 < T)
         _ ≤ ENNReal.ofReal c * ENNReal.ofReal T :=
             by gcongr; linarith [abs_nonneg (J : ℝ)]
         _ = ENNReal.ofReal (c * T) := (ENNReal.ofReal_mul hc0).symm
-    · rw [if_neg hJT]
+    · rw [ite_eq_right hJT]
       have hT' : T ≤ |(J : ℝ)| := not_lt.1 hJT
       calc _ ≤ ∫⁻ E in Ioi |(J : ℝ)|, (0 : ENNReal) := by
             refine setLIntegral_mono' measurableSet_Ioi fun E hE => ?_
@@ -176,7 +176,7 @@ lemma lintegral_nuTildeV_le_of_slice {a T c : ℝ} (hc0 : 0 ≤ c) (hT : 0 < T)
   calc ∑' J : ℤ, ∫⁻ E in Ioi |(J : ℝ)|,
         S.indicator F (sliceMap J E) * ENNReal.ofReal (nuTildeDens a (sliceMap J E))
       ≤ ∑' J : ℤ, (if |(J : ℝ)| < T then ENNReal.ofReal (c * T) else 0) :=
-        ENNReal.tsum_le_tsum hJ
+        tsum_le_tsum hJ
     _ ≤ ENNReal.ofReal (c * T * (2 * (⌈T⌉₊ : ℝ) + 1)) := by
         set N : ℕ := ⌈T⌉₊ with hNdef
         have hN : T ≤ (N : ℝ) := Nat.le_ceil T
@@ -194,7 +194,7 @@ lemma lintegral_nuTildeV_le_of_slice {a T c : ℝ} (hc0 : 0 ≤ c) (hT : 0 < T)
                   ENNReal.ofReal_natCast, ENNReal.ofReal_mul hc0]
                 ring
         · intro J hJ
-          rw [if_neg]
+          rw [ite_eq_right]
           intro hlt
           apply hJ
           rw [Finset.mem_Icc]
@@ -212,7 +212,7 @@ lemma measurableSet_l6Box (K1 C1 a : ℝ) : MeasurableSet (l6Box K1 C1 a) := by
   have hEq : l6Box K1 C1 a = {p : ℝ × ℝ | l6Low K1 a ≤ p.1 + p.2} ∩
       {p : ℝ × ℝ | (((round (p.1 - p.2)).natAbs : ℕ) : ℝ) ≤ ((l6Jmax C1 a : ℕ) : ℝ)} := by
     ext p
-    simp only [l6Box, mem_setOf_eq, mem_inter_iff, Nat.cast_le]
+    simp only [l6Box, Set.mem_ofPred_eq, mem_inter_iff, Nat.cast_le]
   rw [hEq]
   exact (measurableSet_le measurable_const (measurable_fst.add measurable_snd)).inter
     (measurableSet_le hnat measurable_const)
@@ -266,7 +266,7 @@ lemma l6_box_le_slice_sum (a : ℝ) (Φ : ℝ × ℝ → ℝ) (hΦ : Continuous 
         {p : ℝ × ℝ | p.1 + p.2 < T} ∩
         {p : ℝ × ℝ | (((round (p.1 - p.2)).natAbs : ℕ) : ℝ) = (j : ℝ)} := by
       ext p
-      simp only [mem_setOf_eq, mem_inter_iff, Nat.cast_inj]
+      simp only [Set.mem_ofPred_eq, mem_inter_iff, Nat.cast_inj]
       tauto
     rw [hEq]
     exact (((measurableSet_le measurable_const (measurable_fst.add measurable_snd)).inter
@@ -643,7 +643,7 @@ lemma measurableSet_l6RegI (K1 C1 ρ a T : ℝ) : MeasurableSet (l6RegI K1 C1 ρ
       {p : ℝ × ℝ | ((l6Jmax C1 a : ℕ) : ℝ) < (((round (p.1 - p.2)).natAbs : ℕ) : ℝ)} ∩
       {p : ℝ × ℝ | (((round (p.1 - p.2)).natAbs : ℕ) : ℝ) / (2 * a) ≤ 1 / 20000} := by
     ext p
-    simp only [l6RegI, mem_setOf_eq, mem_inter_iff, Nat.cast_lt]
+    simp only [l6RegI, Set.mem_ofPred_eq, mem_inter_iff, Nat.cast_lt]
     tauto
   rw [hEq]
   exact (((((measurableSet_le measurable_const (measurable_fst.add measurable_snd)).inter
@@ -723,7 +723,7 @@ theorem l6_rangeI (E : SpinZEnclosures) {K1 CT : ℝ} (hK1 : 0 < K1) (hCT : 0 �
     intro J E hJE hET
     by_cases hmem : sliceMap J E ∈ l6RegI K1 C1 ρ a T
     · have hmem0 := hmem
-      simp only [l6RegI, Set.mem_setOf_eq] at hmem0
+      simp only [l6RegI, Set.mem_ofPred_eq] at hmem0
       obtain ⟨hlow, _, h2, hρb, hjm, hΔ⟩ := hmem0
       have hsumE : (sliceMap J E).1 + (sliceMap J E).2 = E := by
         simp only [sliceMap]; ring
@@ -962,7 +962,7 @@ theorem l6_rangeI (E : SpinZEnclosures) {K1 CT : ℝ} (hK1 : 0 < K1) (hCT : 0 �
       rw [← hnu] at hHB
       have hmax : 2 ≤ E + (J : ℝ) ∨ 2 ≤ E - (J : ℝ) := by
         by_contra hcon
-        push_neg at hcon
+        push Not at hcon
         linarith [hcon.1, hcon.2]
       have hρ := rhoV_le_exp (a := a) (E := E) (J := J) hA2 hJE
       have hG := nuTildeG_mul_le_rhoV (a := a) (E := E) (J := J) hA2 hJE hmax
@@ -1072,7 +1072,7 @@ lemma l6_window {CT : ℝ} (hCT : 0 ≤ CT) : ∃ a0 : ℝ, 1 ≤ a0 ∧ ∀ a :
   have ht0 : 0 ≤ t := Real.rpow_nonneg ha0.le _
   have htX : X ≤ t := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have : t ^ 3 < X ^ 3 := pow_lt_pow_left₀ hcon ht0 (by norm_num)
     linarith
   have ht2 : CT + 1 ≤ kappaStar * t ^ 2 := by
@@ -1230,7 +1230,7 @@ theorem l6_outside_of_missing (E : SpinZEnclosures) {CT : ℝ} (hCT : 0 ≤ CT)
       have h2 : (2 : ℝ) ≤ p.1 + p.2 := le_trans (le_max_right _ _) (not_lt.1 hlt)
       have hJ : l6Jmax C1 a < (round (p.1 - p.2)).natAbs := by
         by_contra hc
-        push_neg at hc
+        push Not at hc
         exact hpbox ⟨hlow, hc⟩
       by_cases hb : Real.sqrt (min p.1 p.2 / (2 * a)) ≤ ρ
       · exact Or.inl (Or.inl (Or.inl (Or.inr ⟨hpT', h2, hb⟩)))

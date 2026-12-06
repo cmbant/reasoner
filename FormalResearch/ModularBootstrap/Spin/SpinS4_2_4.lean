@@ -394,7 +394,7 @@ theorem spinS4_2_4 : SpinS4_2_4 := by
     have hGm_supp : ∀ q : ℝ × ℝ, q ∉ E_far ∪ E_near → Gminus q = 0 := by
       intro q hq
       have hge : x₁ ^ 2 ≤ (q.1 ^ 2 + q.2 ^ 2) / 2 := by
-        by_contra hlt; push_neg at hlt
+        by_contra hlt; push Not at hlt
         rcases lt_or_ge (spinLongDist q) (xiStar - δ) with hL | hL
         · exact hq (Or.inl ⟨hlt, hL⟩)
         · exact hq (Or.inr ⟨hlt, hL⟩)

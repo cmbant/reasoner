@@ -106,7 +106,7 @@ private lemma spinKbCl_continuousOn_b {a : ℝ} (ha : 2 ≤ a) (rL rR : ℝ) :
     simpa [div_eq_mul_inv, mul_comm] using integrable_exp_neg_mul_sq hpos
   let C_bound : ℝ := 4 * (1 + xiStar ^ 2) / Real.tanh (xiStar / 2) ^ 4 * (Real.cos (5 / 4))⁻¹ ^ 4 *
     Real.exp (2 * π * Real.sqrt a * (|rL| + |rR|))
-  rw [continuousOn_iff_continuous_restrict]
+  rw [continuousOn_iff_continuous_domRestrict]
   refine continuous_of_dominated
     (F := fun (b : {b : ℂ | |b.im| ≤ 1 / 2}) (d : ℝ) =>
       spinHb b.1 d * Complex.cos (4 * π * (Real.sqrt a : ℂ) * (rL : ℂ) * (b.1 + (d : ℂ))) *
@@ -168,7 +168,7 @@ private lemma spinKbCl_continuous_p {a : ℝ} (ha : 2 ≤ a) {b : ℂ} (hb : |b.
   refine ContinuousOn.continuousAt ?_ hmem
   let C_loc : ℝ := 4 * (1 + xiStar ^ 2) / Real.tanh (xiStar / 2) ^ 4 * (Real.cos (5 / 4))⁻¹ ^ 4 *
     Real.exp (4 * π * Real.sqrt a * (‖p₀‖ + 1))
-  rw [continuousOn_iff_continuous_restrict]
+  rw [continuousOn_iff_continuous_domRestrict]
   refine continuous_of_dominated
     (F := fun (p : Metric.closedBall p₀ 1) (d : ℝ) =>
       spinHb b d * Complex.cos (4 * π * (Real.sqrt a : ℂ) * (p.1.1 : ℂ) * (b + (d : ℂ))) *
@@ -490,7 +490,7 @@ lemma spinGcalCl_props {c : ℝ} (hc : 40 ≤ c) {Φ : ℝ × ℝ → ℝ}
     dsimp [bound]; ring
   have hgeff_cont : ContinuousOn (spinGeffCl a Φ) {b : ℂ | |b.im| ≤ 1 / 2} := by
     refine continuousOn_const.mul ?_
-    rw [continuousOn_iff_continuous_restrict]
+    rw [continuousOn_iff_continuous_domRestrict]
     refine continuous_of_dominated
       (F := fun (b : {b : ℂ | |b.im| ≤ 1 / 2}) (p : ℝ × ℝ) => (Φ p : ℂ) * spinKbCl a b.1 p.1 p.2)
       (bound := bound)
@@ -501,7 +501,7 @@ lemma spinGcalCl_props {c : ℝ} (hc : 40 ≤ c) {Φ : ℝ × ℝ → ℝ}
         exact mul_le_mul_of_nonneg_left (spinKbCl_bound ha p.1 p.2 b.2) (abs_nonneg _))
       hbound_int
       (Eventually.of_forall fun p =>
-        Continuous.mul continuous_const (spinKbCl_continuousOn_b ha p.1 p.2).restrict)
+        Continuous.mul continuous_const (spinKbCl_continuousOn_b ha p.1 p.2).domRestrict)
   have hfac_cont : Continuous (fun b : ℂ =>
       ((4 * spinCalF xiStar ^ 2 * Real.sqrt π * spinSigma0 : ℝ) : ℂ) * spinCalFacC b) := by
     unfold spinCalFacC; fun_prop
