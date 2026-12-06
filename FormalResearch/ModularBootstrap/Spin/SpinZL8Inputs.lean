@@ -5,12 +5,12 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZL7Average
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuTildeShift
 
 /-!
-# SPIN-Z Part L (L11): the named input of the Theorem L.8 assembly
+# SPIN-Z Part L (L11): the Lemma L.6 input of the Theorem L.8 assembly
 
 Paper: `CFT/modular_bootstrap/paper/spinning_integer_liouville.tex`, Lemma L.6 (`spinnotes:L6`,
-`eq:L29`). It is still being formalised; the Theorem L.8 assembly (`SpinZL8Assembly`) takes it as a
-hypothesis, stated here as the exact paper claim, normalised to `M[Φ] = 1` as in `spinZ_L5_eqL28`.
-(Lemma L.7(5) is no longer a named input: `spinZ_L7_part5` in `SpinZL7Average`.)
+`eq:L29`). The Theorem L.8 assembly (`SpinZL8Sign`) takes it as a hypothesis, stated here as the exact
+paper claim, normalised to `M[Φ] = 1` as in `spinZ_L5_eqL28`; it is proved from `SpinZEnclosures` as
+`spinZL6Localisation_holds` (`SpinZL8Final`).
 
 * `SpinZL6Localisation` (`spinnotes:L6`): the absolute mass of `H_n` against `dν̃_V` on `{t < T}`
   outside the box `|t_L - t_R| ≤ J_max`, `t ≥ κ_* a - K_1 a^{1/3} (log a)^{2/3}` is `O(a^{-20})`, for
@@ -26,7 +26,8 @@ open scoped Real ENNReal
 
 namespace FormalResearch.ModularBootstrap.Spin.SpinZ
 
-/-- **Named input: Lemma L.6 (`spinnotes:L6`), box localisation of the `a^{-20}` absolute mass.**
+/-- **Lemma L.6 (`spinnotes:L6`), box localisation of the `a^{-20}` absolute mass** (proved from
+`SpinZEnclosures` as `spinZL6Localisation_holds`).
 For every `U₀ > 0` there are constants `K₁, C₁, C > 0` and `a₀` such that for all `a ≥ a₀`, every
 `T` with `|T - κ_* a| ≤ U₀ a^{1/3}` and every `Φ ∈ SpinTestClass a` with `Φ ≥ 0` on
 `Ω_0^ℤ(T)`, `Φ_vac ≥ -a^{-42}` and `M[Φ] = 1`, the absolute mass of

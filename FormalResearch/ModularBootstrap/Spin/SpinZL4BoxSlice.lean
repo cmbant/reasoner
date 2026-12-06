@@ -11,7 +11,7 @@ Part I against `dν_V`, case (b) (ii)-(iii): `Δ' ∈ [5·10⁻⁵, 0.072]`, `0.
 
 * `box_tip_all`: the tip bound `‖tipRow a Φ 6 1 j Δ (b_t(κ', Δ))‖ ≤ C a⁶ e^{-ca} M[Φ]` for
   `Δ = j/(2a) ∈ [5·10⁻⁵, 0.072]`, `κ' ∈ [0.24, κ_*]` (`box_tip_k42` and `box_tip_k43`).
-* `l4PartIBoxSlice_of_enclosures`: `L4PartIBoxSlice` (the formerly named hypothesis) from
+* `l4PartIBoxSlice_of_enclosures`: `L4PartIBoxSlice` from
   `SpinZEnclosures`: the tip row at `b' = b_t(κ', Δ')` (`κ' = t'/a`) times `e^{-2Y(x')}`,
   the polynomial factor `a⁶ e^{-ca}` absorbed in `a^{-D}`.
 * `l4PartINuV_unconditional`, `spinZ_L4_unconditional`, `spinZ_L4_core_unconditional`,

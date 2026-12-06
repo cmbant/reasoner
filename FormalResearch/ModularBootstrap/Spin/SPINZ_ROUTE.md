@@ -1,5 +1,7 @@
 # SPIN-Z route: dependency outline of `isl:main`, `isl:finite`, `spinnotes:L8a`
 
+**Status:** the route's targets are all proved, with `SpinZAuxEnclosure` and `SpinZEnclosures` (the ENC items) as hypotheses; alternative routes marked blocked were not needed. The current status and module map are in `SPINZ_PARTL_PLAN.md`; this file keeps the original dependency outline, whose DONE / NEW / open tags are those of the run that wrote each entry.
+
 Source: `CFT/modular_bootstrap/paper/spinning_integer_overview.tex` (`isl:main`, `isl:finite`) and the inputs
 `spinning_integer_{poincare,multipliers,exact_slope,liouville}.tex`; K3 and the real collar are in
 `notes/tex/spinning_integer_alternative_proofs.tex` and are **not** inputs of the paper's proof.

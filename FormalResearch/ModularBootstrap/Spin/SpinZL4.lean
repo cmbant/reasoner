@@ -314,14 +314,15 @@ tail sum) is `O(a^{-D}) M[Φ]` once `K` is large.  `F Φ Tcut x` is `partISum` (
 
 The statement is over the whole region, not only `t_L ≥ t_R`; as `ν_V`, `Φ` and `H^{(8,6,1)}` are
 swap symmetric this is twice the paper's quantity.  The Part II instance is proved
-(`l4PartIINuV`); the Part I instance `L4PartINuV` is a **named input, not proved in this file**; see
-the plan (§10).  The transfer from a pointwise slice bound `|H(b')| e^{12aL(b')} ≤ β` to a `ν_V`
+(`l4PartIINuV`); the Part I instance `L4PartINuV` is a hypothesis of the theorems in this file, proved from
+`SpinZEnclosures` as `l4PartINuV_unconditional` (`SpinZL4BoxSlice`).  The transfer from a pointwise slice bound `|H(b')| e^{12aL(b')} ≤ β` to a `ν_V`
 integral is `partISum_nuV_le_of_slice`; the slice bound is proved for case (a) (`l4PartISlice_a`,
 `SpinZL4PartIa`), the sub-case `t' < 0.24 a` of case (b) (`l4PartISlice_b1`, `SpinZL4PartIb`) and
 case (c) (`l4PartISlice_c`, `SpinZL4PartIc`).  `l4PartINuV_of_box` (`SpinZL4PartI`) proves
-`L4PartINuV` from the named hypothesis `L4PartIBoxSlice`, the remaining sub-case of (b)
+`L4PartINuV` from `L4PartIBoxSlice`, the remaining sub-case of (b)
 (`0.24 a ≤ t' < T_cut`: the box symbol `M = exp(aQ)` of `K.4`(2)-(3) in `tip_average` with the
-monotone-in-`κ̃` argument of `spinnotes:L4` (b)(i)-(iii)). -/
+monotone-in-`κ̃` argument of `spinnotes:L4` (b)(i)-(iii)); `l4PartIBoxSlice_of_enclosures`
+(`SpinZL4BoxSlice`) proves that from `SpinZEnclosures`. -/
 def L4SliceBound (F : (ℝ × ℝ → ℝ) → ℝ → ℝ × ℝ → ℝ) : Prop :=
   ∀ D : ℝ, ∃ K0 C : ℝ, 1 ≤ K0 ∧ 0 ≤ C ∧ ∀ K : ℝ, K0 ≤ K → ∃ a0 : ℝ, ∀ a : ℝ, a0 ≤ a →
     ∀ Φ : ℝ × ℝ → ℝ, SpinTestClass a Φ →
@@ -329,7 +330,8 @@ def L4SliceBound (F : (ℝ × ℝ → ℝ) → ℝ → ℝ × ℝ → ℝ) : Pro
       ∫ x in narOmega ∩ {x : ℝ × ℝ | x.1 + x.2 < l4T K a}, F Φ (l4Tcut K a) x ∂(nuV a) ≤
         C * a ^ (-D) * ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)
 
-/-- Part I against `dν_V` (`spinnotes:L4`, cases (a)-(c)); a named input. -/
+/-- Part I against `dν_V` (`spinnotes:L4`, cases (a)-(c)); proved from `SpinZEnclosures` as
+`l4PartINuV_unconditional`. -/
 def L4PartINuV : Prop := L4SliceBound partISum
 
 /-- Part II against `dν_V` (`spinnotes:L4`, the Virasoro shift ratio); proved as `l4PartIINuV`. -/
@@ -681,7 +683,7 @@ theorem l4PartIINuV : L4PartIINuV := by
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp hC) hM0
 
 /-- **Lemma L.4 (`spinnotes:L4`), the non-existence form** (`eq:L22` before the translation to
-`Δ_best`): conditional on the named input `L4PartINuV` (Part I against `dν_V`; Part II is
+`Δ_best`): conditional on `L4PartINuV` (Part I against `dν_V`, proved in `l4PartINuV_unconditional`; Part II is
 `l4PartIINuV`) and the certified enclosures `SpinZAuxEnclosure`, there are `K ≥ 1` and `a₀` such that
 for every `a ≥ a₀` and every `Φ ∈ Ā_spin` which is `≥ 0` on `Ω_0^ℤ(T)`,
 `T = (κ_* - δ_c) a = κ_* a - K a^{1/3} (log a)^{2/3}` (`l4T_eq`),

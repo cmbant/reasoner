@@ -17,7 +17,9 @@ Proves the named Prop `L6RangeIII CT K1 ρ` of `SpinZL6Box` (the absolute `ν̃_
 `(6K, 3K)` row `H_n` on `l6RegIII`: `Δ = j/(2a) > 0.072`, `b' > ρ`, `l6Low ≤ t < T`) for **every**
 `ρ > 0`, so the threshold of `L6RangeIV` (`l6_rangeIV_exists`) can be used: `l6_rangeIII_iv`.
 
-  `Δ ≤ 1`) in place of `plainRow_bound` (`Δ ≤ 2/25`); the proof is that of `SpinZL6Scaled`.
+Contents.
+* `tip_average_scaled_plain` and `plainRow_bound` (`SpinZL6Scaled`) hold for all `Δ ≤ 1`, so the plain
+  row serves the whole range `Δ ∈ [0.072, 1]`.
 * `plainTip_fixed` (`eq:L29c` for the plain row): at `κ = κ_*`, `Δ ∈ [0.072, 1]`, `b_t ≥ ρ/2`,
   `‖H_j e^{12 a L_Δ}‖ ≤ C N² μ a² log(2+a) M[Φ] e^{-ca}` on `|b' - b_t| ≤ R/4`, from the uniform
   tip expansion (`tip_uniform_compact`, `A ∈ [sinh²(πρ/2) ∧ 1, 1]`), `szF12_far_le`
