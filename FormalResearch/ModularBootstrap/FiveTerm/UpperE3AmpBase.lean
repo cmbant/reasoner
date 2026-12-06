@@ -49,7 +49,7 @@ lemma band16_subset_imStrip : bandUpper (1 / 16) ⊆ imStrip := fun b hb =>
 lemma band_mono {ε ε' : ℝ} (h : ε ≤ ε') : bandUpper ε ⊆ bandUpper ε' := fun b hb =>
   lt_of_lt_of_le (show |b.im - 1 / 2| < ε from hb) h
 
-lemma bandS_subset_imStrip : bandS ⊆ imStrip := fun b hb =>
+lemma bandS_subset_imStrip : bandS ⊆ imStrip := fun _b hb =>
   band16_subset_imStrip (bandS_subset_band16 hb)
 
 /-- The `δ`-independent smooth envelope `Ê = (1+ζ_D²)² / (R4 e^{log Ĝ})`. -/

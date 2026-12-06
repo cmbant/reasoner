@@ -85,7 +85,7 @@ lemma tauReg_lip_gen (P0 : CutoffParams) (c rs M b : ℝ)
   UpperA4MidPts.lip_of_derivWithin_le hf hd hx hy
 
 set_option maxHeartbeats 4000000 in
-theorem far_cellOf (Dt : UpperDatum) (P0 : CutoffParams) (r c0p e0p : ℝ) (hr0 : 0 < r) (hr1 : r ≤ 1) (hc0p : 0 < c0p) (he0p : 0 < e0p)
+theorem far_cellOf (Dt : UpperDatum) (P0 : CutoffParams) (r c0p e0p : ℝ) (_hr0 : 0 < r) (hr1 : r ≤ 1) (hc0p : 0 < c0p) (he0p : 0 < e0p)
     (hcpl : CpreLowerAtOf Dt r c0p e0p) (hgeo : MidGeoConclOf Dt P0 r) (hν1 : P0.ν0 ≤ 1)
     (rs C4 Cτ CF : ℝ) (hrs : 0 < rs) (hC4 : 1 ≤ C4) (hCτ : 1 ≤ Cτ) (hCF : 1 ≤ CF) :
     ∃ nmin CIfar : ℝ, ∀ P : UpperParams, P.toCutoffParams = P0 → CIfar ≤ P.CI → nmin ≤ (P.n0 : ℝ) →

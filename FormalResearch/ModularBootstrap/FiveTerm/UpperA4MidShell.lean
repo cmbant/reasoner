@@ -238,7 +238,7 @@ theorem e8cellMidOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellMidOf D) 
       refine le_trans (mul_le_mul_of_nonneg_left ?_ hX) hmain
       have h1 : 0 ≤ Ea * (abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := mul_nonneg hEa hH0
       nlinarith only [hslot, hCe0, hgate, h1]
-    · push_neg at hgate
+    · push Not at hgate
       have h1 : 0 ≤ Ea * (abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) := mul_nonneg hEa hH0
       have h2 : 1 < C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
           lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0) + abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) +
@@ -251,7 +251,7 @@ theorem e8cellMidOf (D : OuterStrip.UpperDatum) : UniformEstBuf (E8cellMidOf D) 
           C' * (c⁻¹ * Real.log c / ((Nsplit P.toCutoffParams c : ℝ) - n + 1)))) ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos hX (by linarith only [h2])
       linarith only [this, hW0]
-  · push_neg at hn1
+  · push Not at hn1
     have hn1pos : 0 < n1 := lt_of_le_of_lt hn0r.le hn1
     have h2 : 1 ≤ C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) + c⁻¹ * Real.log c +
           lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0) + abs (v - |airyZero n|) * (n : ℝ) ^ (-(2 / 3) : ℝ)) +

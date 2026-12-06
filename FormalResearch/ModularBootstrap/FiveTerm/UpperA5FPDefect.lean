@@ -96,11 +96,11 @@ theorem defectEps_integral {a M K K' w1 W : ℝ} (ha : 0 ≤ a) (hK : 0 ≤ K) (
   have he1 : (uIoo (0 : ℝ) w1).EqOn (defectEps a M K K' w1) g1 := by
     intro w hw
     rw [uIoo_of_le hw1.le] at hw
-    simp only [defectEps, hw.2.le, if_true, hg1]
+    simp only [defectEps, hw.2.le, ite_true, hg1]
   have he2 : (uIoo w1 W).EqOn (defectEps a M K K' w1) g2 := by
     intro w hw
     rw [uIoo_of_le hW] at hw
-    simp only [defectEps, not_le.mpr hw.1, if_false, hg2]
+    simp only [defectEps, not_le.mpr hw.1, ite_false, hg2]
   have hI1 : IntervalIntegrable (defectEps a M K K' w1) volume 0 w1 :=
     hi1.congr_uIoo (fun w hw => (he1 hw).symm)
   have hI2 : IntervalIntegrable (defectEps a M K K' w1) volume w1 W :=

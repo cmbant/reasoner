@@ -101,7 +101,7 @@ lemma eta_lowOf (D : UpperDatum) (P : UpperParams) {c : ℝ} (hc : 1 ≤ c) {n :
   have hy0 : 0 ≤ y := by
     rw [hy]; have := Real.rpow_nonneg hc0.le (-(1 / 6) : ℝ); have := Real.rpow_nonneg hδ (1 / 2 : ℝ); positivity
   have hco : coshm1Of D P c n = Real.cosh (2 * π * y) - 1 := by
-    unfold coshm1Of; exact if_pos hn
+    unfold coshm1Of; exact ite_eq_left hn
   have hc1 : 1 ≤ Real.cosh (2 * π * y) := Real.one_le_cosh _
   have hη : etaOf D P c n = y := by
     unfold etaOf etaOfCoshm1
@@ -185,8 +185,8 @@ theorem low_ptOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn : 
     (hpref : 0 ≤ v - |airyZero 1| - d) :
     1 / 2 * (airyAi (-v) ^ 2 * ((v - |airyZero 1| - d) / (v - |airyZero 1|) ^ 2) *
       (UpperE8.epsUOf D P c n ^ 2 / (v - |airyZero n|) ^ 2)) ≤ (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re :=
-  low_pt_gen _ (UpperE8.wtip_tail_hypOf D P c) d hn hnN (fun k _ hk => by unfold UpperE8.uSiteOf; exact if_pos hk)
-    (fun k hk => by unfold UpperE8.epsUOf; rw [if_neg]; omega) hv hne hD hdisp hS hpref
+  low_pt_gen _ (UpperE8.wtip_tail_hypOf D P c) d hn hnN (fun k _ hk => by unfold UpperE8.uSiteOf; exact ite_eq_left hk)
+    (fun k hk => by unfold UpperE8.epsUOf; rw [ite_eq_right]; omega) hv hne hD hdisp hS hpref
 
 /-- `|a_{n+1}| ≤ 4 n^{2/3}` for `n ≥ 2`. -/
 lemma abs_zero_succ_le {n : ℕ} (hn : 2 ≤ n) : -airyZero (n + 1) ≤ 4 * ((n : ℝ) ^ (1 / 3 : ℝ)) ^ 2 := by
@@ -365,8 +365,8 @@ theorem low_floorOf (D : UpperDatum) (P : UpperParams) (c d : ℝ) {n : ℕ} (hn
     {v : ℝ} (hv : AiryCell n v) :
     cA * cL ^ 2 / 16 * (etaOf D P c n ^ 2 / n) ≤ (UpperE8.WtipOf D P c d ((-v : ℝ) : ℂ)).re :=
   low_floor_gen _ (UpperE8.wtip_tail_hypOf D P c) d (ηn := etaOf D P c n) (UpperE1.etaOfCoshm1_nonneg _) hn hnN
-    (fun k _ hk => by unfold UpperE8.uSiteOf; exact if_pos hk)
-    (fun k hk => by unfold UpperE8.epsUOf; rw [if_neg]; omega)
+    (fun k _ hk => by unfold UpperE8.uSiteOf; exact ite_eq_left hk)
+    (fun k hk => by unfold UpperE8.epsUOf; rw [ite_eq_right]; omega)
     hcA hcL hL1 hε hd hD hdisp hS hv
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.UpperA4Low.low_floorOf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
