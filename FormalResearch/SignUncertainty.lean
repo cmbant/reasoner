@@ -1057,7 +1057,7 @@ Status.  The three introduction theorems of Paper I are proved in Lean, with hea
 paper's (`SignUncertainty/PLAN.md` §1.1): `thm_intro_hb` and `thm_ce_canonical_iff` (`Headlines`),
 `thm_intro_radii_five_term` and `thm_unconditioned_airy` (`CtIntroRadii`) and `ct_upper` (`FctCeMainCE`).  The
 upper bound `fct_main_hankel` (`FctMainHankel`, `FctPhysicalPositive`) is unconditional: `FctMainHankelInputs`
-carries only the constant `K4`.  The clause `eq:ce-log-density` is not formalised.  Modules:
+carries only the constant `K4`.  The clause `eq:ce-log-density` is proved conditionally on the classical Cohn-Elkies packing bound `[CE2003]` (`CeLogDensity`).  Modules:
 
 * `FormalResearch.SignUncertainty.ClarkTwoNode`: Clark two-node sign uncertainty and equality
   characterization (`CFT/common/clark_airy.tex`, Theorem 1.2).
