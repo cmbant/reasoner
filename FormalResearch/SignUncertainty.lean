@@ -1431,9 +1431,9 @@ carries only the constant `K4`.  The clause `eq:ce-log-density` is proved condit
   `X`, radius `+ η₀`, radial if `h` is; local uniform convergence `h_η → h` transported through the dilation),
   `ce_hb_lift_strict_schwartz` (radius bookkeeping `R η₀ + η₀²/2`, `η₀ = d^{-1/2}`) and `thm_ce_canonical_iff_schwartz`
   (`LaplaceNonneg D ↔ ShellBoundedRemainder` for the strict-Schwartz, weak-Schwartz, strict continuous and weak continuous
-  shell classes). `CeHbLiftStrict` and `CeSchwartzSmoothing` use `import all` for private helper lemmas of
-  `CeHbLift` and `CohnElkiesRadius`; `ce_hb_lift_proved` and `ce_mollify_approx` are re-derivable from them at the next
-  rebuild of those modules.
+  shell classes). The strict lift and the Schwartz smoothing are proved in `CeHbLift` and
+  `CohnElkiesRadius`, where `ce_hb_lift_proved` and `ce_mollify_approx` are derived from them; `CeHbLiftStrict` and
+  `CeSchwartzSmoothing` are thin re-exports kept as import paths.
 * `FormalResearch.SignUncertainty.CeLogDensity` (`eq:ce-log-density`; **conditional** on the classical `[CE2003]` bound as an
   explicit hypothesis, see `ce_log_density_of_cohnElkies`).
 * `FormalResearch.CohnElkies`: Stieltjes/cardinal resolvent, Mellin–Airy, lobe saddle,

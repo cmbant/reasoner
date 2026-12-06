@@ -14,7 +14,7 @@ prescribed nonnegative signs at `S`, then every minimizing pair also satisfies `
 * `ce_minimizer_terminal_zero`: a feasible pair at `T = hankelTCESites c S` has `h(T) = 0`, and `g(T) = 0` if also
   `T = hankelTSites (-1) c S`.  The proof is the paper's continuity argument; positivity of `T` is `hankelTCE_finite_pos`.
 
-Existence of a minimising pair (compactness) is not proved here; the statement is about any pair that attains the infimum,
+Existence of a minimising pair is `ce_finite_attainment` (`CeFiniteAttainment`); the statement here is about any pair that attains the infimum,
 for an arbitrary set `S` of sites.
 -/
 

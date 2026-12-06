@@ -173,16 +173,16 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   `fixedWeight_chartCompactness`); the HB path is done for `CommonSource` and finite mixtures in the original parameter (PM-S0 at atomic scope: `CommonSource.ofCriterion`; PM-3A: `abstract_recovery`; PM-3R: `src_hb_threshold`; INT-2HB: `int_hb_reserve_*`; HB1: `gt_hb_levels`, `dsl:hb-clusters`, `dsl:hb-mass`; `int:hb-integer`: `int_hb_integer_gap`), with the open clauses listed under Best next steps; `pmix:main` is assembled in `Mixtures/PmixMain` for the clauses proved ((1)-(3), (5) in part; see Best next steps item 2); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
 **Counts** (recounted from Appendix A by script). 267 stated results (label rows; several labels on one result are one row). State on `master`:
-**136 done, 83 partial, 17 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
+**139 done, 88 partial, 9 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
 `dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `int:cont-spin` planned -> done (INT-7); SPIN-Z: `spinnotes:L0a`, `L0b`, `L3` planned -> done, fifteen further SPIN-Z labels planned -> partial (from the enclosure structures); `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 partial (PM-0b: (b), (c) and product additivity at general `(w,A)`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
 `cts:boas`, `cts:cauchy-dual` planned -> partial; FIVE-U: `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac` planned -> partial; HB path: `dsl:hb-clusters`, `dsl:hb-mass`, `int:hb-integer`,
-`sr:single-level`, `pmix:dominated` planned -> partial; `sd:spinmoment` done -> partial (its Appendix row now agrees with its text). FIVE-U item 0: `thm:spinless-expansion` and `cts:lower-main` partial -> done.
+`sr:single-level`, `pmix:dominated` planned -> partial; `sd:spinmoment` done -> partial (its Appendix row now agrees with its text). FIVE-U item 0: `thm:spinless-expansion` and `cts:lower-main` partial -> done. FIVE-W: `ctu:main`, `thm:fixed-weight-expansion` planned -> done, `ctu:O1` partial -> done (`ctu_main_gw_uncond`, `ctu_O1_gw`); `ctu:table` (the `c`-centred columns are not formalised), `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel` (proved inside the generalised chain, not as separate statements) and `ctu:piece4` (the stated values `tau1_half` ... `tau3_three`; the general-`mu` expansion is `ctu:jets` (a)) planned -> partial.
 
 *Counting rule.* A label moves only when its row says so and its whole statement changes class. A general-`m` or general-factor
 part still open, a statement proved in a different variable, or one proved under a hypothesis the paper omits keeps it partial or
-planned; a proved proof step that is not part of the statement moves nothing (`ctu:piece4` at Virasoro,
+planned; a proved proof step that is not part of the statement moves nothing (
 `ctl:dyadic` exponent bookkeeping and top-scale moments, `lowerFirstGood_of_chart_on_band`). Calls that need the rule spelled out:
 - *Partial, modulo a named hypothesis:* `pmix:rebase` (local finiteness of the push-forwards).
 - *Partial, proved at Virasoro, part not formalised (FIVE-U):* `cts:transfer` (`spinless_expansion`, both inequalities; `thm:spinless-expansion` itself is done, its `c`-centred form is `spinless_expansion_physical`);
@@ -202,7 +202,7 @@ planned; a proved proof step that is not part of the statement moves nothing (`c
   `dsl:strip-fixed` (evenness of `G` and analyticity of `g` on `(-a',inf)` not stated), `ds:primal` (analyticity clause and class `(H_{w,lambda})`), `dsl:one-level-clusters`, `dsl:near-opt-mass` (`(H_w)`, `CommonSource` (finitely atomic `FloorData` sources) and rebased mixtures; general dominated `lambda` and the `c_0^*` form of `dsl:d1-asym` not formalised), `pmix:duality` (see `ds:primal`), `pmix:rigidity` ((a); (b) at zero offset), `rem:corL`, `sd:R` (`spinDR` proves the Airy law of the dimension marginals; `SpinDRConc` the concentration clauses and `SpinDRConcRates` the rates at the Liouville optimum; not formalised: the `sr:cor` consequences for the marginals and the near-optimality premise for general cones and the integer-spin cone), `sr:single-level` (`CommonSource` and positive mixtures with `b = T_V - T_*`; `b = c_0^*` needs FIVE-W), `dsl:hb-clusters`, `dsl:hb-mass` (`CommonSource` and fixed weight at every strict level), `int:hb-integer` (`CommonSource` and finite mixtures in the original parameter), `pmix:dominated` (finitely atomic `lambda` through `CommonSource.ofCriterion`; general non-atomic signed `lambda` not formalised), `sr:P`,
   `sr:Sigma0`, `sr:Sigma`, `ctu:O1`, `ut:ideal`, `ut:IIF`, `ut:I`, `ut:III`, `ut:Vac`, `gt:2.4`-`gt:2.6` (the missing part is named
   in each row).
-- *Planned although Lean has a related object or step:* `ctu:piece4` (Virasoro jets only; the general-amplitude jets are `ctu:jets`); `ctl:dyadic` (exponent bookkeeping, Markov selection
+- *Planned although Lean has a related object or step:* `ctl:dyadic` (exponent bookkeeping, Markov selection
   and the top-scale moments `virasoro_top_moments`; the multiscale bootstrap is off the headline path).
 - *Done although proved in a different form:* `cts:langer` (`lowerLangerPhase_holds` links the chart to the comb phase on the real
   band); `cts:main` (Virasoro data; the decimal `-0.0713...` is numerical); `cts:tip-shared` (every part, `cts:BC-id` under the
@@ -917,7 +917,7 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   as `dslReserve`.
 
 ### 7.6 Five-term expansion
-- **FIVE0** (`cts:langer`, `cts:phaselock`, `cts:main` done; `cts:involution`, `ctu:common-functional`, `ctu:jets` partial; `ctu:piece4`,
+- **FIVE0** (`cts:langer`, `cts:phaselock`, `cts:main` done; `cts:involution`, `ctu:common-functional`, `ctu:jets`, `ctu:piece4` partial;
   `cts:base-jets` planned): the Virasoro data (weight one, `A = 1`) for `cts:*`; `ctu:common-functional` and `ctu:jets` at general `(w,A)` through `Mixtures/Jets*` and `PmixJets` (PM-0b): `JetAmplitude` carries the amplitude conditions; `ctu:jets` (b) `g1OutWA_eq`, `g3OutWA_eq` for all `w >= 1`, product additivity `I1Amp_mul`, `I3Amp_mul`, `goutWA_factor`, `c0Star_WA_succ`; (c) pointwise form `goutWA_sigma_formula`; (a) with `G_{A,4}` defined through the strip transform, its identification with `exp L_f(P(z))` and the `z^2` coefficient not stated; `ctu:common-functional` defect, minimum and equality (`comb_*_WA`) match, regularisation `comb_regularisation_WA` is the bound only (`eps` in `(0,1)`; two-sided `D_eps` estimates and smoothness at `z = 1` not formalised). `OuterDatum` records only what `cts:main` uses, with
   the weaker endpoint bound `c <= |G| <= C|1+z^2|^{-5/4}` near `+-i` (`gout_near_I`) in place of the paper's two-sided
   `|1+z^2|^{-1} (log)^{1/2}`; `gout_near_one` is the two-sided `|z-1|^{1/2}` bound; `cts:R-id` holds by construction. Lean's
@@ -1027,10 +1027,10 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - P / FIVEU: `cts:smooth-env`, `cts:transfer`, `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac`
 
 **`constant_term_universality.tex`** (10)
-- PL / FIVEW: `ctu:main`, `ctu:table`, `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel`
-- P / FIVEW: `ctu:O1` (`ctu:Airy`, `ctu:c0`)
+- D / FIVEW: `ctu:main`, `ctu:O1` (`ctu:Airy`, `ctu:c0`)
+- P / FIVEW: `ctu:table`, `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel`
 - P / FIVE0: `ctu:common-functional`, `ctu:jets`
-- PL / FIVE0: `ctu:piece4`
+- P / FIVE0: `ctu:piece4`
 
 **`crossing_sum_rule.tex`** (3)
 - D / CR: `fw:abel`, `fw:crossing`, `fw:FWC`
@@ -1147,10 +1147,10 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 
 **`modular_bootstrap_gap_proof.tex`** (2)
 - D / FIVEU: `thm:spinless-expansion` (both inequalities at Virasoro, `c`-centred form `spinless_expansion_physical`)
-- PL / FIVEW: `thm:fixed-weight-expansion`
+- D / FIVEW: `thm:fixed-weight-expansion`
 
 Files with no stated result: `modular_bootstrap_main.tex`, `five_term_roadmap.tex`, `spinning_airy_moment_proof.tex`,
-`spinning_integer_poincare.tex`, `spinning_integer_multipliers.tex`. Totals: 267 results; done 130, partial 70, planned 36, not
+`spinning_integer_poincare.tex`, `spinning_integer_multipliers.tex`. Totals: 267 results; done 139, partial 88, planned 9, not
 planned 6, recalled 25 (recounted by script from the rows above).
 
 ## Appendix B. Calibration (lines of Lean under `FormalResearch/ModularBootstrap/`, `master` `80d61662`, measured with `find ... -name '*.lean' | xargs cat | wc -l`)

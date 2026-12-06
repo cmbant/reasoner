@@ -14,7 +14,7 @@ Positivity is not argued through the paper's compactness estimate but through th
 gives the `(-1)`-feasible eigenfunction `(g - h)/2` at the same threshold (`ceFeasible_negProj_feasible`; nonzero by
 `ce_nonzero_neg`), so `T_c^{-1} ≤ T_c^CE`, and `0 < T_c^{-1}` is `hankelT_thresholds`.  This gives the finite
 and positive threshold for every real `c > 1/2`; attainment of `T_c^CE` (compactness, Fatou and the buffer argument of the
-proof) is not proved here.
+proof) is `hankelTCE_attained` in `CeFiniteAttainment`.
 -/
 
 @[expose] public section
@@ -24,7 +24,7 @@ open Set
 namespace FormalResearch.SignUncertainty
 
 /-- **`prop:ce-finite-attainment`, finiteness and positivity of `T_c^CE`** (real `c > 1/2`): the feasible class of
-`hankelTCE` is nonempty, `T_c^{-1} ≤ T_c^CE`, hence `0 < T_c^CE`.  Proved (unconditional); attainment is not included. -/
+`hankelTCE` is nonempty, `T_c^{-1} ≤ T_c^CE`, hence `0 < T_c^CE`.  Proved (unconditional); attainment is `hankelTCE_attained` (`CeFiniteAttainment`). -/
 theorem hankelTCE_finite_pos {c : ℝ} (hc : 1 / 2 < c) :
     (∃ (T : ℝ) (h g : ℝ → ℝ), IsHankelCEFeasible c T h g) ∧ hankelT (-1) c ≤ hankelTCE c ∧
       0 < hankelTCE c := by

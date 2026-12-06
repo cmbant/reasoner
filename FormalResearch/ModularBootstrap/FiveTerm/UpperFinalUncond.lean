@@ -24,7 +24,8 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperCsubHolo
 instantiated by its proof: `E0` (`UpperE0.e0`), `E0ii'` (`UpperE0.e0ii'`), `E1` (`UpperE1.e1`), `E3` (`e3_final`), `E4` (`e4_final`),
 `E4b` (`e4b`), `E4bLobe` (`e4bLobe`), `E4c` (`e4c`), `E5` (`e5_of_e6`), `E6` (`UpperE6.e6`), `E7` (`UpperE7.e7`), `E8`
 (`UpperE8.e8`), `E8vi` (`UpperE8.e8vi`), `E9` (`UpperE9.e9`), `E10` (`UpperE10.e10`), `ETauReg` (`etauReg_of_E1 e1`), `ECsubReg`
-(`ecsubReg`).  The only remaining hypothesis is `E4cAll`.  Class: proved modulo `E4cAll`.
+(`ecsubReg`).  The only hypothesis of this step is `E4cAll`, which is proved as `UpperE4cAll.e4cAll`; the unconditional
+upper bound is `five_term_upper_vir_uncond` (`UpperFiveTermVir`).
 -/
 
 @[expose] public section

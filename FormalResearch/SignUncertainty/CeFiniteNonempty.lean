@@ -23,7 +23,8 @@ the sites and strict transform positivity", proved there by the Gaussian buffer 
 * `exists_pos_lt_of_ceFeasible`: the converse clause: a site set carrying a feasible pair with `h ≤ 0` on `S` is bounded away
   from zero.
 
-Not covered here: attainment, compactness and the terminal-zero clauses of the proposition; the Schwartz clause for integer `d`.
+The other clauses are in `CeFiniteThreshold`, `CeFiniteTerminal`, `CeFiniteAttainment` (attainment and compactness) and
+`CeFiniteEuclid` (integer `d`).
 -/
 
 @[expose] public section
