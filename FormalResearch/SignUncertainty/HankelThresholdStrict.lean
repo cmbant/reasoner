@@ -23,8 +23,8 @@ Proved here, unconditionally, for every real `c > 1/2`:
 * `aSignPos_lt_aSignNeg`: `A_sign^+(d) < A_sign^-(d)` for every integer `d ≥ 2`, from the dictionary
   `hankel_euclid_dictionary` and `aSignNeg_sq_div_two_eq_hankelT`.
 
-Not restated: `0 < T_c^{+1}` with the explicit lower bound and the finiteness `T_c^{-1} < ∞` of the paper's
-`0 < T_c^{+1} < T_c^{-1} < ∞` (finiteness is the nonemptiness lemma; the infimum is attained by `hankelAttainment_proved`).
+The remaining clauses of `gt:7.9a` (3) (`0 < T_c^{+1}`, `T_c^{-1} < ∞`, attainment, nonemptiness with prescribed sites) are in
+`HankelSitesFeasible.lean`, which imports this module.
 Axioms: `[propext, Classical.choice, Quot.sound]`.
 -/
 

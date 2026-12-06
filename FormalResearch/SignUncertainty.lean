@@ -904,6 +904,10 @@ public import FormalResearch.SignUncertainty.CtUpper
 public import FormalResearch.SignUncertainty.CtIntroRadii
 public import FormalResearch.SignUncertainty.CeDensity
 public import FormalResearch.SignUncertainty.CeLogDensity
+public import FormalResearch.SignUncertainty.CeHbLiftStrict
+public import FormalResearch.SignUncertainty.CeSchwartzSmoothing
+public import FormalResearch.SignUncertainty.CeSchwartzShells
+public import FormalResearch.SignUncertainty.HankelSitesFeasible
 public import FormalResearch.SignUncertainty.UctOuterGrowth
 public import FormalResearch.SignUncertainty.UctGenPreedge
 public import FormalResearch.SignUncertainty.UctCeBandRef
@@ -1384,6 +1388,20 @@ carries only the constant `K4`.  The clause `eq:ce-log-density` is not formalise
   `hankelFeasible_neg_nonempty` (the `(-1)`-feasible class, even with `f(0) = 0`, is nonempty for every real `c > 1/2`,
   via reciprocal-scale Gaussians), `hankelT_pos_lt_neg` (`T_c^{+1} < T_c^{-1}` for every real `c > 1/2`) and
   `aSignPos_lt_aSignNeg` (`A_sign^+(d) < A_sign^-(d)` for every integer `d ≥ 2`).
+* `FormalResearch.SignUncertainty.HankelSitesFeasible` (`gt:7.9a` (3), remaining clauses; proved, unconditional):
+  `hankelFeasible_sites_nonempty` (for every real `c > 1/2`, both signs, and every set of sites `a ≤ s ≤ B_S`, `a > 0`,
+  a feasible `f` with `f(0) = 0` and `f > 0` at the sites: `V_b - 2V_B + V_{2B}` of reciprocal-scale Gaussians),
+  `hankelAttainment_sites` (attainment with nonnegative sign constraints on any finite set of positive sites, with no
+  feasibility hypothesis) and `hankelT_thresholds` (`0 < T_c^{+1} < T_c^{-1} < ∞`, both attained).
+* `FormalResearch.SignUncertainty.CeHbLiftStrict`, `CeSchwartzSmoothing`, `CeSchwartzShells` (`lem:ce-schwartz` for compact `X`,
+  `cor:ce-schwartz-shells` (2) bounded-remainder clause; proved, unconditional): `ce_hb_lift_strict_proved` (`CeHbLift`
+  with `h < 0` at the shells), `ce_schwartz_smoothing` (`lem:ce-schwartz`: Schwartz pair with strict signs on a compact
+  `X`, radius `+ η₀`, radial if `h` is; local uniform convergence `h_η → h` transported through the dilation),
+  `ce_hb_lift_strict_schwartz` (radius bookkeeping `R η₀ + η₀²/2`, `η₀ = d^{-1/2}`) and `thm_ce_canonical_iff_schwartz`
+  (`LaplaceNonneg D ↔ ShellBoundedRemainder` for the strict-Schwartz, weak-Schwartz, strict continuous and weak continuous
+  shell classes). `CeHbLiftStrict` and `CeSchwartzSmoothing` use `import all` for private helper lemmas of
+  `CeHbLift` and `CohnElkiesRadius`; `ce_hb_lift_proved` and `ce_mollify_approx` are re-derivable from them at the next
+  rebuild of those modules.
 * `FormalResearch.SignUncertainty.CeLogDensity` (`eq:ce-log-density`; **conditional** on the classical `[CE2003]` bound as an
   explicit hypothesis, see `ce_log_density_of_cohnElkies`).
 * `FormalResearch.CohnElkies`: Stieltjes/cardinal resolvent, Mellin–Airy, lobe saddle,

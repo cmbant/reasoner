@@ -15,8 +15,7 @@ on `X`").
 * `CeHbLiftStrict D`: the statement of `CeHbLift D` (`HeadlineDefs.lean`) with `R ∈ ceShellStrictRadiusSet D r d`.
 * `ce_hb_lift_strict_proved D : CeHbLiftStrict D` (proved, unconditional).  It is `ce_hb_lift_proved` with its last
   stanza unweakened; the private lemmas of `CeHbLift.lean` are used through `import all`.  At the next rebuild
-  of `CeHbLift.lean` the weak theorem should be re-derived from this one (`ceShellStrictRadiusSet ⊆ ceShellRadiusSet`,
-  `CeHbLiftStrict.toWeak`) and the copy of the proof deleted.
+  of `CeHbLift.lean` the weak theorem should be re-derived from this one (`ceShellStrictRadiusSet_subset`) and the copy of the proof deleted.
 -/
 
 @[expose] public section
