@@ -101,7 +101,7 @@ lemma hasDerivAt_Tpp (t : ℝ) : HasDerivAt Tpp (Tppp t) t := by
       ((-(2 * Tt t * Tp t)) * vD2 t + (1 - Tt t ^ 2) * vD3 t) t := by
     have h := ((hT.pow 2).const_sub 1).mul hD2
     refine h.congr_deriv ?_
-    simp only [Pi.neg_apply, Pi.mul_apply, Pi.pow_apply, Pi.sub_apply, Pi.one_apply]
+    simp only [Pi.pow_apply]
     rw [hTpdef]; push_cast; ring
   have h := (h1.add h2).const_mul π
   unfold Tpp Tppp
@@ -182,7 +182,7 @@ lemma hasDerivAt_Wpp (t : ℝ) : HasDerivAt Wpp (Wppp t) t := by
   have h := ((hA.add hB).add hC).const_mul (-(2 * π))
   unfold Wpp Wppp
   refine h.congr_deriv ?_
-  simp only [Pi.mul_apply, Pi.add_apply]
+  simp only [Pi.mul_apply]
   rw [hTpdef]
   unfold Wp
   ring

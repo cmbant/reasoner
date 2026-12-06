@@ -67,8 +67,8 @@ lemma lam_mul_cbrt_le {c : ℝ} (hc : 1 ≤ c) : lam c * c ^ (1 / 3 : ℝ) ≤ k
 /-- Pure algebra of one site: with `q = k^{2/3}`, `k² = q³`, `W ≤ 5 λ q`, `D = C_z λ (q⁻² + cc q⁻¹)`,
 `u = 4 K₀ λ q / k`, `v = 8 K₀² λ q / k²`. -/
 lemma site_alg {A lam q kr e Cz K0 cc W D u v : ℝ} (hA : 0 ≤ A) (hlam : 0 < lam) (hq : 1 ≤ q)
-    (hkq : kr ^ 2 = q ^ 3) (hkr : 0 < kr) (he : 0 ≤ e) (hcc : 0 ≤ cc) (hcc1 : cc ≤ 1) (hCz : 0 ≤ Cz)
-    (hK0 : 0 ≤ K0) (hW0 : 0 ≤ W) (hW : W ≤ 5 * lam * q) (hD : D = Cz * lam * ((q⁻¹) ^ 2 + cc * q⁻¹))
+    (hkq : kr ^ 2 = q ^ 3) (_hkr : 0 < kr) (he : 0 ≤ e) (hcc : 0 ≤ cc) (hcc1 : cc ≤ 1) (hCz : 0 ≤ Cz)
+    (_hK0 : 0 ≤ K0) (_hW0 : 0 ≤ W) (hW : W ≤ 5 * lam * q) (hD : D = Cz * lam * ((q⁻¹) ^ 2 + cc * q⁻¹))
     (hu : u = 4 * K0 * lam * q / kr) (hv : v = 8 * K0 ^ 2 * lam * q / kr ^ 2) :
     A * (W + D + e) * D + (A * u ^ 2 + A * (W + e) * v) / 12 ≤
       A * (lam ^ 2 * ((Cz * (5 + 2 * Cz) + 14 / 3 * K0 ^ 2) * q⁻¹ + Cz * (5 + 2 * Cz) * cc) +
@@ -114,8 +114,8 @@ lemma site_alg {A lam q kr e Cz K0 cc W D u v : ℝ} (hA : 0 ≤ A) (hlam : 0 < 
 lemma sites_final {A lam c cc K13 Kr Nn M1 M2 M3 Cz k43 k23 S : ℝ} (hA : 0 ≤ A) (hlam : 0 ≤ lam)
     (hc : 0 < c) (hcc0 : 0 ≤ cc) (hcc1 : cc ≤ 1) (hM1 : 0 ≤ M1) (hM2 : 0 ≤ M2) (hM3 : 0 ≤ M3) (hCz : 0 ≤ Cz)
     (hS : 0 ≤ S) (hSle : S ≤ 3 * K13) (hK13 : K13 ≤ Nn * c ^ (1 / 3 : ℝ)) (hKr : Kr ≤ Nn * c)
-    (hKr0 : 0 ≤ Kr) (hNn : 0 ≤ Nn) (hF1 : lam ^ 2 * c ^ (1 / 3 : ℝ) = k43 * c⁻¹)
-    (hF2 : lam * c ^ (1 / 3 : ℝ) ≤ k23) (hF3 : cc * c = c ^ (1 / 3 : ℝ)) (hk23 : 0 ≤ k23) (hk43 : 0 ≤ k43) :
+    (_hKr0 : 0 ≤ Kr) (hNn : 0 ≤ Nn) (hF1 : lam ^ 2 * c ^ (1 / 3 : ℝ) = k43 * c⁻¹)
+    (hF2 : lam * c ^ (1 / 3 : ℝ) ≤ k23) (hF3 : cc * c = c ^ (1 / 3 : ℝ)) (_hk23 : 0 ≤ k23) (_hk43 : 0 ≤ k43) :
     (A * (lam ^ 2 * M1 + c⁻¹ * lam * (M3 + Cz * cc))) * S + (A * lam ^ 2 * M2 * cc) * Kr ≤
       A * (Nn * (3 * M1 * k43 + 3 * (M3 + Cz) * k23 + M2 * k43)) * c⁻¹ := by
   have hci : 0 < c⁻¹ := inv_pos.mpr hc

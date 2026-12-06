@@ -70,7 +70,7 @@ theorem integral_clause_split_ae {lo X : ℝ} (hlo : lo ≤ X) {σ σ' Wf Df Nf 
 #guard_msgs (whitespace := lax) in
 #print axioms integral_clause_split_ae
 
-lemma lobe_pointwise {Wv s κ C1 C2 : ℝ} (hκ : 0 < κ) (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2) (hW : 0 ≤ Wv) (hs : s ≤ 1 / κ)
+lemma lobe_pointwise {Wv s κ C1 C2 : ℝ} (hκ : 0 < κ) (hC1 : 0 ≤ C1) (hC2 : 0 ≤ C2) (_hW : 0 ≤ Wv) (hs : s ≤ 1 / κ)
     (h1 : s ≤ 0 → Wv * (1 + |s|) ≤ C1 * (1 + |s|) ^ (-(3 / 2) : ℝ))
     (h2 : Wv ≤ C2 * (1 + |s|) ^ (-(3 / 2) : ℝ)) :
     Wv * (1 + |s|) ≤ ((C1 + C2) * (1 + 1 / κ) ^ (3 / 2 : ℝ)) * (1 + 1 / κ - s) ^ (-(3 / 2) : ℝ) := by
@@ -373,7 +373,7 @@ theorem e7_hb3Of (D : UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip / 10
       -airyZero (Nsplit P.toCutoffParams c) := by
     have h1 := hU c hcu (Nsplit P.toCutoffParams c) hN2' (by omega)
     have h2 : UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c (Nsplit P.toCutoffParams c) = airyZero (Nsplit P.toCutoffParams c) := by
-      unfold UpperE8.uSiteOf; exact if_pos (le_refl _)
+      unfold UpperE8.uSiteOf; exact ite_eq_left (le_refl _)
     rw [h2] at h1
     show kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (Nsplit P.toCutoffParams c : ℝ)) = _
     linarith
