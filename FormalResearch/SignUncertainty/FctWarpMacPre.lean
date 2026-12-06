@@ -29,7 +29,7 @@ namespace FormalResearch.SignUncertainty
 
 open FormalResearch.SignUncertainty.FctCompD
 
-theorem macPre (kind : StripKernelChoice) {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4)
+theorem macPre (kind : StripKernelChoice) {K4 : ℝ} (_hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK kind K4)
     (hNcB : FctNcBoundsStmtK kind h) (hMain : FctWarpMainStmtK kind h) :
     ∃ KL c₀ : ℝ, 0 ≤ KL ∧ 16 ≤ c₀ ∧ ∀ {ε c ξ : ℝ}, kindEps kind ε → c₀ ≤ c → 0 < ξ →
       |fctWarpL1K kind h ε c| ≤ KL * c ^ (-(2 / 3 : ℝ)) ∧ |fctWarpAlphaK kind h ε c| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 ∧

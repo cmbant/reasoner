@@ -166,7 +166,7 @@ lemma fctW_zero (v u : ℝ) : fctW (-v) 0 u = Complex.I * (ph v u : ℂ) := by
 
 /-- `fctSEps (-v) ε κ → e^{-iπ/4} ∫₀^W (u² - 4v) H e^{iφ}` when `u^{-1/2} κ = (u² - 4v) H` and `H`
 vanishes on `[W, ∞)`; no regulator is needed. -/
-lemma mid_limit {v W B0 : ℝ} (hW : 0 < W) {κ H : ℝ → ℂ}
+lemma mid_limit {v W B0 : ℝ} (_hW : 0 < W) {κ H : ℝ → ℂ}
     (hκ : ∀ u, 0 < u → fctRho u * κ u = ((u ^ 2 - 4 * v : ℝ) : ℂ) * H u)
     (hHc : ContinuousOn H (Ioi 0)) (hH0 : ∀ u, W ≤ u → H u = 0)
     (hbd : ∀ u ∈ Ioc 0 W, ‖((u ^ 2 - 4 * v : ℝ) : ℂ) * H u‖ ≤ B0) :
@@ -293,7 +293,7 @@ lemma ibp_pt {n : ℕ} (hn : n ≤ 2) {v : ℝ} {U : Set ℝ} (hU : IsOpen U) {h
 
 lemma rpow_two_nat (x : ℝ) : x ^ (2 : ℝ) = x ^ 2 := Real.rpow_two x
 
-lemma regI {u0 v D p σ : ℝ} (hv : v = u0 ^ 2 / 4) (hu0 : 20 ≤ u0) (hD : 0 ≤ D)
+lemma regI {u0 v D p σ : ℝ} (hv : v = u0 ^ 2 / 4) (hu0 : 20 ≤ u0) (_hD : 0 ≤ D)
     (hσ : 0 < σ) {H : ℝ → ℂ} (hH : MidAmp u0 D p σ H) :
     ‖∫ u in (0 : ℝ)..(4 / u0 ^ 2), ((u ^ 2 - 4 * v : ℝ) : ℂ) * H u *
         Complex.exp (Complex.I * (ph v u : ℂ))‖ ≤
@@ -493,7 +493,7 @@ lemma mid_sup {u0 D p σ : ℝ} (hu0 : 0 < u0) (hp : 0 ≤ p) {H : ℝ → ℂ} 
         gcongr
     _ = _ := by ring
 
-lemma regIII {u0 v D p σ : ℝ} (hv : v = u0 ^ 2 / 4) (hu0 : 20 ≤ u0) (hD : 0 ≤ D) (hp : 0 ≤ p)
+lemma regIII {u0 v D p σ : ℝ} (_hv : v = u0 ^ 2 / 4) (hu0 : 20 ≤ u0) (hD : 0 ≤ D) (hp : 0 ≤ p)
     {H : ℝ → ℂ} (hH : MidAmp u0 D p σ H) :
     ‖∫ u in (3 / 4 * u0)..(21 / 20 * u0), deriv H u * Complex.exp (Complex.I * (ph v u : ℂ))‖ ≤
       8 * (D * max ((3 / 4 : ℝ) ^ (σ - 1)) ((21 / 20 : ℝ) ^ (σ - 1)) * u0 ^ (σ - 1) * (21 / 20 * u0) ^ p +

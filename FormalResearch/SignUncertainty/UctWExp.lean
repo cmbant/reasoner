@@ -98,7 +98,7 @@ lemma wev_wmono (h v : ℝ) (n k : ℕ) (a : ℂ) : wev h v (wmono n k a) = a * 
 
 lemma wmono_eq (n k : ℕ) (a : ℂ) : wmono n k a = MvPolynomial.monomial (Finsupp.single 0 n + Finsupp.single 1 k) a := by
   rw [wmono, MvPolynomial.X_pow_eq_monomial, MvPolynomial.X_pow_eq_monomial, MvPolynomial.C_mul_monomial,
-    MvPolynomial.monomial_mul]
+    MvPolynomial.monomial_mul_monomial]
   simp
 
 lemma WPoly.wmono {n k : ℕ} (hk : k ≤ 3 * n) (hk1 : k = 0 → n = 0) (a : ℂ) : WPoly (wmono n k a) := by

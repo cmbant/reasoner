@@ -28,7 +28,7 @@ open FormalResearch.SignUncertainty.CtOuter FormalResearch.SignUncertainty.FctMo
 namespace FormalResearch.SignUncertainty
 
 /-- **Exact derivatives of `R`**: `R^{(j)} = m^{(j)} + c⁻¹ θ_ε^{(j+1)} - c⁻¹ ϑ_D^{(j+1)}` on `t > 0`. -/
-lemma iteratedDeriv_farR_eq (kind : StripKernelChoice) {K4 ε c α : ℝ} (hK4 : 1 ≤ K4) (hε : ε = 1 ∨ ε = -1) (hc : 16 ≤ c)
+lemma iteratedDeriv_farR_eq (kind : StripKernelChoice) {K4 ε c α : ℝ} (hK4 : 1 ≤ K4) (_hε : ε = 1 ∨ ε = -1) (hc : 16 ≤ c)
     (hτD : c ^ (-(1 / 4 : ℝ)) ≤ (fct_comp_D_part1 kind).choose)
     (hK4τ : K4 * (c ^ (-(1 / 4 : ℝ))) ^ 2 ≤ 1) (hα : |α| ≤ 2 * (c ^ (-(1 / 4 : ℝ))) ^ 2)
     (j : ℕ) {t : ℝ} (ht : 0 < t) :

@@ -67,7 +67,7 @@ lemma hhatRgC_eq {c : ℝ} (hc : 0 < c) {z : ℂ} (hz : 0 < z.re) (hcz : 2 ≤ c
   have hxim : x.im < 0 := by
     rw [hx, Complex.div_im]
     have h1 : 0 < Complex.normSq w := Complex.normSq_pos.mpr hw0
-    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, zero_div, add_zero]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, zero_div]
     have : 0 < 1 / c * w.im := by positivity
     have h2 : -(1 / c * w.im) / Complex.normSq w < 0 := div_neg_of_neg_of_pos (by linarith) h1
     simpa [neg_div, mul_comm] using h2

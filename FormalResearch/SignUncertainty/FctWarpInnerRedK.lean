@@ -180,7 +180,7 @@ lemma hasDerivAt_fctG0Deriv2Fn (u : ℝ) : HasDerivAt fctG0Deriv2Fn (fctG0Deriv3
   · dsimp only [fctG0Deriv2Fn, Pi.sub_apply]
   · dsimp only [fctG0Deriv3Fn]
 
-lemma fctG0_lipschitz_near_airyZeroK (kind : StripKernelChoice) :
+lemma fctG0_lipschitz_near_airyZeroK (_kind : StripKernelChoice) :
     ∃ C_g : ℝ, 0 ≤ C_g ∧ ∀ {k : ℕ}, k ≤ 2 → ∀ û : ℝ, |û - airyZero 1| ≤ 1 →
       ‖iteratedDeriv k fctG0 û - iteratedDeriv k fctG0 (airyZero 1)‖ ≤ C_g * |û - airyZero 1| := by
   let S : Set ℝ := Icc (airyZero 1 - 1) (airyZero 1 + 1)

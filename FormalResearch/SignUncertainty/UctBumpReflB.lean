@@ -93,7 +93,7 @@ theorem bump_refl_env2 {b α β : ℝ} (hb : 0 < b) (hβ : 3 / 2 ≤ β) (K : �
     rw [h1] at hre him
     simp only [Complex.sub_re, Complex.add_re, Complex.one_re, Complex.mul_re, Complex.neg_re, Complex.I_re,
       Complex.neg_im, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, neg_zero, zero_mul, mul_zero, sub_zero, add_zero,
-      Complex.sub_im, Complex.add_im, Complex.one_im, Complex.mul_im, zero_add, neg_mul, one_mul, mul_one, zero_sub] at hre him
+      Complex.sub_im, Complex.add_im, Complex.one_im, Complex.mul_im, zero_add, neg_mul, one_mul] at hre him
     rw [abs_le] at hre
     have hzre : 3 / 4 ≤ z.re := by nlinarith [hre.1]
     have hzim : |τ| - R ≤ |z.im| := by

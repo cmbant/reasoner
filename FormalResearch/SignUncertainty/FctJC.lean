@@ -89,7 +89,7 @@ lemma JC.comp (hU : UniqueDiffOn ℝ U) {X : Type*} [NormedAddCommGroup X] [Norm
     (ht : UniqueDiffOn ℝ t) {g : X → W} {f : Y → X} {C b : ℝ} (hC0 : 0 ≤ C) (hg : JC k t g C)
     (hf : JC k U f b) (hst : MapsTo f U t) :
     JC k U (fun y => g (f y)) (k.factorial * C * (max 1 b) ^ k) :=
-  ⟨hg.1.comp hf.1 hst, JB.comp hU ht hg.1 hf.1 hst hC0 (fun y hy i hi => hg.2 i hi _ (hst hy))
+  ⟨hg.1.comp hf.1 hst, JB.comp hU ht hg.1 hf.1 hst hC0 (fun _y hy i hi => hg.2 i hi _ (hst hy))
     (fun i _ hi y hy => hf.2 i hi y hy)⟩
 
 /-- Composition `g(u(y), w(y))` where only the derivatives (orders `≥ 1`) of `u`, `w` are controlled
@@ -103,7 +103,7 @@ lemma JC.comp_pair (hU : UniqueDiffOn ℝ U) {X1 X2 : Type*} [NormedAddCommGroup
     (hst : MapsTo (fun y => (u y, w y)) U t) :
     JC k U (fun y => g (u y, w y)) (k.factorial * C * (max 1 (max b1 b2)) ^ k) :=
   ⟨hg.1.comp (hu.prodMk hw) hst,
-    JB.comp hU ht hg.1 (hu.prodMk hw) hst hC0 (fun y hy i hi => hg.2 i hi _ (hst hy))
+    JB.comp hU ht hg.1 (hu.prodMk hw) hst hC0 (fun _y hy i hi => hg.2 i hi _ (hst hy))
       (norm_iteratedFDerivWithin_pair_le hU hu hw hu1 hw1)⟩
 
 lemma JC.comp_clm (hU : UniqueDiffOn ℝ U) {X' : Type*} [NormedAddCommGroup X'] [NormedSpace ℝ X'] {t : Set X'}

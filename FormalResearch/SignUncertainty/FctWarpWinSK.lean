@@ -95,7 +95,7 @@ lemma win_fctInnerY_deriv_bounds {c : ℝ} (hc : 1 ≤ c) :
     rw [hYeq, hd3, abs_zero]
     positivity
 
-lemma win_g_Y_sym_0K (kind : StripKernelChoice) {c B_g : ℝ} (hc1 : 1 ≤ c) (hBg0 : 0 ≤ B_g)
+lemma win_g_Y_sym_0K (_kind : StripKernelChoice) {c B_g : ℝ} (hc1 : 1 ≤ c) (hBg0 : 0 ≤ B_g)
     {g : ℝ → ℝ} (hg : JC 8 (Icc (0 : ℝ) 3.5) g B_g) :
     FctSymClsOn (Icc 0 (fctUc c)) 8 0 ((Nat.factorial 8 : ℝ) * 32 ^ 8 * B_g)
       (fun u => ((g (fctInnerY c u) : ℝ) : ℂ)) := by
