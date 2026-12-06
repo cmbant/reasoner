@@ -178,7 +178,7 @@ private lemma mac_p1_bound {a₀ a₁ M1 Cloc1 C_mac δ c ξ : ℝ} {K1_k : ℕ 
 
 private lemma mac_p4_bound {χ : ℝ → ℝ} {a₀ a₁ M4 Cloc4 C_mac δ c ξ K4 : ℝ} {K4_k : ℕ → ℝ} {p4 : ℝ → ℝ}
     (hχ1 : ∀ x : ℝ, 1 ≤ x → χ x = 1) (hp4 : ∀ x : ℝ, p4 x = 2 * K4 * (χ (x / (3 * δ)) * ((1 - χ (x / (6 * δ))) * (tau0 x ^ 4 * uctIfl x))))
-    (ha₀ : 0 < a₀) (ha₁ : 0 < a₁) (hM4 : 0 ≤ M4) (hCloc4 : 0 ≤ Cloc4)
+    (_ha₀ : 0 < a₀) (_ha₁ : 0 < a₁) (hM4 : 0 ≤ M4) (hCloc4 : 0 ≤ Cloc4)
     (hαfl : 0 < uctAlphaFl) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδ32 : 3 / 2 * δ ≤ 1) (h6δ : 6 * δ ≤ 1)
     (hsqrt_δ : a₀ ≤ Real.sqrt c * δ) (hδ_hi : δ ≤ a₁ * c ^ (-(1 / 2 : ℝ)))
     (hc2 : 2 ≤ c) (hξ : 0 < ξ) (hL_lo : 3 * δ ≤ Real.log (Real.pi ^ 2 * ξ))
@@ -697,8 +697,7 @@ theorem physBump_mac_lowerK (kind : StripKernelChoice) {χ : ℝ → ℝ} (hχ :
   refine ⟨?_, ?_⟩
   · have := (le_abs_self _).trans href_abs
     linarith only [hre_main, this]
-  · change _ ≤ normDensity (ctWbump B ε c) c ξ
-    rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof, Complex.add_re]
+  · rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof, Complex.add_re]
     exact hre_main
 
 /-- **Regime 4 (`(1/4) log c ≤ L`)**, kind-indexed with bump normalisation `nf = n_c`: both `(bumpHmain c B ξ).re` and `normDensity (ctWbump B ε c) c ξ ≥ c⁻¹ n_c γ ((1 + η) O - (1 - η) F) - C(K₄, K₁) c⁻² L⁻²`. -/
@@ -860,8 +859,7 @@ theorem physBump_far_lowerK (kind : StripKernelChoice) {χ : ℝ → ℝ} (hχ :
   refine ⟨?_, ?_⟩
   · dsimp only [C_far]
     linarith only [h1', hE]
-  · change _ ≤ normDensity (ctWbump B ε c) c ξ
-    rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof, Complex.add_re]
+  · rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof, Complex.add_re]
     dsimp only [C_far]
     linarith only [h1', h2']
 

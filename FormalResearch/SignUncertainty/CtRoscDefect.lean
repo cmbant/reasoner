@@ -132,8 +132,8 @@ theorem airy_defect_identity {N : ℕ} {R R' : ℝ}
         Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
       congr 2; ring
     have hmem : w s ∈ ball (0 : ℂ) R' := cft2_mem_ball hR hRR s
-    simp only [hJ, hRm, hRp, hws, map_mul, map_sub, map_div₀, map_add, Complex.conj_I,
-      conj_airyBiC, conj_airyAiC, Complex.conj_conj]
+    simp only [hJ, hRm, hRp, hws, map_mul, map_sub, map_div₀, Complex.conj_I,
+      conj_airyBiC, conj_airyAiC]
     rw [hsym _ hmem]
     ring
   have hA2 : A2 = -(starRingEnd ℂ) A1 := by
@@ -148,9 +148,9 @@ theorem airy_defect_identity {N : ℕ} {R R' : ℝ}
   have hfin : ((-(airyArcPlus R H).im : ℝ) : ℂ) = (I / 2) * (A1 + A2) := by
     rw [hA2, ← hA1]
     apply Complex.ext
-    · simp [Complex.mul_re, Complex.mul_im]
+    · simp [Complex.mul_re]
       ring
-    · simp [Complex.mul_re, Complex.mul_im]
+    · simp [Complex.mul_im]
   rw [← hsum, key]
   exact hfin.symm
 
