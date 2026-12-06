@@ -58,7 +58,7 @@ theorem mc_chiTildeOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν : P
   have ha1 : 1 ≤ a := by linarith
   by_cases h2N : a ≤ 2 * (N : ℝ)
   swap
-  · have : chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := by unfold chiTildeOf; rw [if_neg h2N]
+  · have : chiTildeOf D P c a = chiShOf D.toOuterStripDatum P c a := by unfold chiTildeOf; rw [ite_eq_right h2N]
     rw [this, (chiShOf_spec D.toOuterStripDatum P hc0 ha1).2.1, sub_self, abs_zero]
     positivity
   -- the shift

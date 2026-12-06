@@ -136,7 +136,7 @@ theorem tilde_ratioOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kT
     have hev : chiTildeOf D P c =ᶠ[nhds a] chiShOf D.toOuterStripDatum P c := by
       filter_upwards [Ioi_mem_nhds ha] with y hy
       unfold chiTildeOf
-      rw [if_neg (not_le.mpr hy)]
+      rw [ite_eq_right (not_le.mpr hy)]
     rw [hev.deriv_eq]
     have hN1 : (1 : ℝ) ≤ (Nsplit P c : ℝ) := by
       have h1 : 1 ≤ P.ν0 * c := by

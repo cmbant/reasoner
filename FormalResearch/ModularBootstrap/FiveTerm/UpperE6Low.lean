@@ -195,13 +195,13 @@ theorem lower_largeOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ kT
     have heq : chiTildeOf D P c =ᶠ[𝓝 a] chiShOf D.toOuterStripDatum P c := by
       filter_upwards [Ioi_mem_nhds ha2N] with x hx
       unfold chiTildeOf
-      rw [if_neg (not_le.mpr hx)]
+      rw [ite_eq_right (not_le.mpr hx)]
     have hca : chiTildeOf D P c a = y := heq.eq_of_nhds
     rw [heq.deriv_eq]
     exact (hjet c hcj a (by linarith)).1.deriv
   have hca : chiTildeOf D P c a = y := by
     unfold chiTildeOf
-    rw [if_neg (not_le.mpr ha2N)]
+    rw [ite_eq_right (not_le.mpr ha2N)]
   rw [hdd, hca, ← one_div, div_le_div_iff₀ ha0 hMp]
   set Mp := deriv (McOf D.toOuterStripDatum P c) y with hMpdef
   set Δy := y - xiStar with hΔy

@@ -263,13 +263,13 @@ theorem h_hole (C0 : ℝ) (hC0 : 0 ≤ C0) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {s s1 
     have hKA0 : 0 ≤ KA * (σ ^ 2 + σ / n) := by positivity
     by_cases hm1 : m = 1
     · subst hm1
-      simp only [if_true]
+      simp only [ite_true]
       have a1 := cellRG_lip (k := (n : ℝ) + (1 : ℕ)) hs hnr hL0.le hGl' (by simp)
       have a2 := cellRG_lip (k := (n : ℝ) - (1 : ℕ)) hs hnr hL0.le hGl' (by simp)
       linarith
     · have hm2 : 2 ≤ m := by omega
       have hm2r : (2 : ℝ) ≤ m := by exact_mod_cast hm2
-      simp only [hm1, if_false, add_zero]
+      simp only [hm1, ite_false, add_zero]
       have b1 := hout hs hs0 (x := x) (n := n) (k := (n : ℝ) + m) (G := G) hx hnr
         (fun y hy hne => hGe y hy.le hne) (by rw [add_sub_cancel_left, abs_of_nonneg (by positivity)]; exact hmr)
         (fun t ht => by
@@ -336,7 +336,7 @@ lemma int_hfun_eq {s s1 s2 s3 : ℝ → ℝ} {C0 x : ℝ} (hs : ScaleHyp s s1 s2
   rw [ae_iff]
   refine measure_mono_null ?_ hnull
   intro t ht
-  simp only [mem_setOf_eq, not_imp, not_forall] at ht
+  simp only [mem_ofPred_eq, not_imp] at ht
   obtain ⟨hmem, hne⟩ := ht
   have h1 : 1 ≤ t := by
     rw [uIoc_eq_union] at hmem
@@ -360,7 +360,7 @@ lemma hfun_s_intervalIntegrable {s s1 s2 s3 : ℝ → ℝ} {C0 x : ℝ} (hs : Sc
   rw [ae_iff]
   refine measure_mono_null ?_ hnull
   intro t ht
-  simp only [mem_setOf_eq, not_imp] at ht
+  simp only [mem_ofPred_eq, not_imp] at ht
   obtain ⟨hmem, hne⟩ := ht
   have h1 : 1 ≤ t := by
     rw [uIoc_eq_union] at hmem

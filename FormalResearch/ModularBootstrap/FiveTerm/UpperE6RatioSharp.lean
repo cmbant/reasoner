@@ -63,7 +63,7 @@ theorem tilde_ratio_sharpOf (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 
     have hev : chiTildeOf D P c =ᶠ[nhds a] chiShOf D.toOuterStripDatum P c := by
       filter_upwards [Ioi_mem_nhds h2] with y hy
       unfold chiTildeOf
-      rw [if_neg (not_le.mpr hy)]
+      rw [ite_eq_right (not_le.mpr hy)]
     rw [hev.deriv_eq, (hjet c hcj a (by linarith)).1.deriv, div_self hx0.ne', sub_self, abs_zero]
     positivity
 

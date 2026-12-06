@@ -194,7 +194,7 @@ theorem epsPrimeOf_close (D : UpperDatum) :
           rw [hT] at hh
           refine hh.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hT0)
         · obtain ⟨hX, hel⟩ := hfar c hcf k (by omega)
-          have hceq : chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) = chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ) := by unfold chiTildeOf; rw [if_neg (not_le.mpr (by exact_mod_cast (by omega : 2 * Nsplit P.toCutoffParams c < k)))]
+          have hceq : chiTildeOf D.toOuterTipDatum P.toCutoffParams c (k : ℝ) = chiShOf D.toOuterStripDatum P.toCutoffParams c (k : ℝ) := by unfold chiTildeOf; rw [ite_eq_right (not_le.mpr (by exact_mod_cast (by omega : 2 * Nsplit P.toCutoffParams c < k)))]
           have : etaOf D P c k ^ 2 - etaSharpOf D.toOuterTipDatum P c (k : ℝ) ^ 2 = 0 := by
             rw [hel]; unfold etaSharpOf; rw [hceq]; ring
           rw [this, abs_zero]
