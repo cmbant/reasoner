@@ -14,6 +14,10 @@ for any offset bound `R_off ≥ 0`, all sufficiently large dimensions `d` posses
 radial continuous `L¹` Cohn–Elkies function of radius `R` with
 `R²/2 ≤ d/(2π²) - (D.tm / β₁)(d/2)^{1/3} + K₀` and `h(x) ≤ 0` at every prescribed
 shell `‖x‖²/2 = shellSite t (r t) d` (`t ∈ D.S \ {D.tm}`).
+
+The proof goes through the strict-sign statement `CeHbLiftStrict D` (`h < 0` at the shells, classes
+`IsShellStrictAdmissible`, `ceShellStrictRadiusSet`): `ce_hb_lift_strict_proved` is the proof, and
+`ce_hb_lift_proved` is derived from it.
 -/
 
 @[expose] public section
@@ -511,9 +515,39 @@ private lemma ceHb_window_pos_exists {D : ShellHBData} (sys : CeHbDualSystem D) 
       _ ≤ targ := htarg_lo
   exact re_pos_of_norm_lt hnorm_tot
 
-/-- **Theorem `thm:ce-hb-lift`** (`ce_hb_lift.tex`, all Hermite–Biehler levels `m₀ ≥ 1`):
-unconditional proof of `CeHbLift D` for every `D : ShellHBData`. -/
-theorem ce_hb_lift_proved (D : ShellHBData) : CeHbLift D := by
+/-- The prescribed-shell Cohn-Elkies class with strict signs: as `IsShellAdmissible`, but `h < 0` at the shells
+`‖x‖²/2 = shellSite t (r t) d`, `t ∈ D.S`, `t ≠ D.tm`. -/
+structure IsShellStrictAdmissible (D : ShellHBData) (r : ℝ → ℕ → ℝ) (d : ℕ) (R : ℝ) (h : Euc d → ℝ) : Prop
+    extends IsContinuousL1CEAdmissible d R h where
+  radial : ∀ x y : Euc d, ‖x‖ = ‖y‖ → h x = h y
+  shells_strict : ∀ t ∈ D.S, t ≠ D.tm → ∀ x : Euc d, ‖x‖ ^ 2 / 2 = shellSite t (r t) d → h x < 0
+
+/-- A strict-shell admissible pair is a (weak-shell) admissible pair. -/
+theorem IsShellStrictAdmissible.toWeak {D : ShellHBData} {r : ℝ → ℕ → ℝ} {d : ℕ} {R : ℝ} {h : Euc d → ℝ}
+    (H : IsShellStrictAdmissible D r d R h) : IsShellAdmissible D r d R h :=
+  ⟨H.toIsContinuousL1CEAdmissible, H.radial, fun t ht htm x hx => (H.shells_strict t ht htm x hx).le⟩
+
+/-- The admissible radii of the strict-shell problem. -/
+def ceShellStrictRadiusSet (D : ShellHBData) (r : ℝ → ℕ → ℝ) (d : ℕ) : Set ℝ :=
+  {R : ℝ | ∃ h : Euc d → ℝ, IsShellStrictAdmissible D r d R h}
+
+theorem ceShellStrictRadiusSet_subset (D : ShellHBData) (r : ℝ → ℕ → ℝ) (d : ℕ) :
+    ceShellStrictRadiusSet D r d ⊆ ceShellRadiusSet D r d :=
+  fun _ ⟨h, H⟩ => ⟨h, H.toWeak⟩
+
+/-- `thm:ce-hb-lift` with strict shell signs: the statement of `CeHbLift D` with the radius in
+`ceShellStrictRadiusSet D r d`, i.e. `h < 0` at every prescribed shell. -/
+def CeHbLiftStrict (D : ShellHBData) : Prop :=
+  (∀ y : ℝ, 0 < y → 0 ≤ airyLaplace (fun u => -(D.G (u : ℂ)).re) y) →
+    ∀ R_off : ℝ, 0 ≤ R_off → ∃ (K₀ : ℝ) (d₀ : ℕ), ∀ d : ℕ, d₀ ≤ d →
+      ∀ r : ℝ → ℕ → ℝ, (∀ t d', |r t d'| ≤ R_off) →
+        ∃ (R : ℝ), R ∈ ceShellStrictRadiusSet D r d ∧
+          R ^ 2 / 2 ≤ (d : ℝ) / (2 * π ^ 2) - (D.tm / hankelBeta1) * ((d : ℝ) / 2) ^ (1 / 3 : ℝ) + K₀
+
+/-- **Theorem `thm:ce-hb-lift`, strict shell signs** (`ce_hb_lift.tex`; `ce_radius.tex`, `cor:ce-schwartz-shells`
+(2)): unconditional proof of `CeHbLiftStrict D` for every `D : ShellHBData`. This is the proof of the theorem; the
+weak statement `CeHbLift D` is derived from it in `ce_hb_lift_proved`. -/
+theorem ce_hb_lift_strict_proved (D : ShellHBData) : CeHbLiftStrict D := by
   intro hL R_off hR
   obtain ⟨sys⟩ := ce_hb_dual_system_exists D hL
   obtain ⟨K_o6, hKo6, htail_of_K⟩ := ceHb_tail_pos_exists sys
@@ -587,7 +621,7 @@ theorem ce_hb_lift_proved (D : ShellHBData) : CeHbLift D := by
   have hL1d : IsContinuousL1CEAdmissible d (√(2 * T)) (fun x : Euc d => G (‖x‖ ^ 2 / 2)) := by
     have hd_eq : n + 1 = d := hnd
     rw [← hd_eq]; exact hL1
-  have hsh : IsShellAdmissible D r d (√(2 * T)) (fun x : Euc d => G (‖x‖ ^ 2 / 2)) := by
+  have hsh : IsShellStrictAdmissible D r d (√(2 * T)) (fun x : Euc d => G (‖x‖ ^ 2 / 2)) := by
     refine ⟨hL1d, fun x y hxy => by rw [hxy], fun t htS htm x hx => ?_⟩
     rw [hx]
     have hsite_eq : shellSite t (r t) d = c / π ^ 2 - (t / hankelBeta1) * c ^ (1 / 3 : ℝ) + r t d := by
@@ -608,6 +642,20 @@ theorem ce_hb_lift_proved (D : ShellHBData) : CeHbLift D := by
   refine ⟨√(2 * T), ⟨_, hsh⟩, ?_⟩
   rw [Real.sq_sqrt (by linarith)]
   dsimp [T]; linarith
+
+/-- info: 'FormalResearch.SignUncertainty.ce_hb_lift_strict_proved' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.SignUncertainty.ce_hb_lift_strict_proved
+
+/-- **Theorem `thm:ce-hb-lift`** (`ce_hb_lift.tex`, all Hermite–Biehler levels `m₀ ≥ 1`):
+unconditional proof of `CeHbLift D` for every `D : ShellHBData`, from the strict-sign theorem
+`ce_hb_lift_strict_proved` by weakening `ceShellStrictRadiusSet` to `ceShellRadiusSet`. -/
+theorem ce_hb_lift_proved (D : ShellHBData) : CeHbLift D := by
+  intro hL R_off hR
+  obtain ⟨K₀, d₀, hK⟩ := ce_hb_lift_strict_proved D hL R_off hR
+  refine ⟨K₀, d₀, fun d hd r hr => ?_⟩
+  obtain ⟨R, hR', hb⟩ := hK d hd r hr
+  exact ⟨R, ceShellStrictRadiusSet_subset D r d hR', hb⟩
 
 /-- info: 'FormalResearch.SignUncertainty.ce_hb_lift_proved' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
