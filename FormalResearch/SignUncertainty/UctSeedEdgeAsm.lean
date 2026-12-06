@@ -199,7 +199,7 @@ theorem edge_prod_near {Y : ℝ → ℂ} {CY : ℝ}
   have hVc : ContDiffOn ℝ 2 (fun t : ℝ => seedV δ (a * t)) {τ : ℝ | τ ≠ 0} :=
     (seedV_contDiffOn δ 2).comp (contDiff_const.mul contDiff_id).contDiffOn
       (fun τ hτ => mul_ne_zero ha.ne' hτ)
-  have hVb : ∀ τ : ℝ, ‖seedV δ (a * τ)‖ ≤ B := fun τ => hB _ (by simp [seedV])
+  have hVb : ∀ τ : ℝ, ‖seedV δ (a * τ)‖ ≤ B := fun τ => hB _ (by simp)
   refine ⟨max (P1 * CT * a ^ (1 / 2 : ℝ) + P1 * B) (max (P1 * B + P1 * (a * Cu))
     (P1 * B + 2 * (P1 * (a * Cu)) + P1 * (a * (a * Cu)))), fun τ hτ hτ1 => ?_⟩
   have hy : 0 < |τ| := abs_pos.mpr hτ
@@ -223,7 +223,7 @@ theorem edge_prod_near {Y : ℝ → ℂ} {CY : ℝ}
   · -- value
     have hVh : ‖seedV δ (a * τ) - seedV δ (a * 0)‖ ≤ CT * (a ^ (1 / 2 : ℝ) * |τ| ^ (1 / 2 : ℝ)) := by
       have := hCT (((a * τ : ℝ) : ℂ) * Complex.I) (by simp)
-      have hn : ‖((a * τ : ℝ) : ℂ) * Complex.I‖ = a * |τ| := by simp [abs_mul, abs_of_pos ha]
+      have hn : ‖((a * τ : ℝ) : ℂ) * Complex.I‖ = a * |τ| := by simp [abs_of_pos ha]
       rw [hn, Real.mul_rpow ha.le hy.le] at this
       have e : seedV δ (a * 0) = seedT δ 0 := by simp [seedV]
       rw [e]

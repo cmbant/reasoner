@@ -204,7 +204,7 @@ lemma integrable_warpMainNoRightK (kind : StripKernelChoice) [KernelBandFacts ki
             _ ≤ (2 * Mlg * (max r⁻¹ 1) ^ (5 / 2 : ℝ)) * (1 + |τ|) ^ 12 * Real.exp (-(π * |τ|)) := by gcongr
       _ ≤ M * (1 + |τ|) ^ 12 * Real.exp (-(π * |τ|)) := by gcongr; exact le_max_right _ _
 
-lemma warp_ibp_limitK (kind : StripKernelChoice) {P g : ℝ → ℂ} {ω : ℝ} (hω : ω ≠ 0)
+lemma warp_ibp_limitK (_kind : StripKernelChoice) {P g : ℝ → ℂ} {ω : ℝ} (hω : ω ≠ 0)
     (hg_int : IntegrableOn g (Ioi 0))
     (hP_exp_int : IntegrableOn (fun τ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * P τ) (Ioi 0))
     (hG_exp_int : IntegrableOn (fun τ => Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) * g τ) (Ioi 0))

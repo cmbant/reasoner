@@ -178,7 +178,7 @@ lemma hhatMid_saddle_real_factors {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveS
     {Sw : ℝ} (hSw : 0 < Sw) :
     ∃ C_r c₀ : ℝ, 0 ≤ C_r ∧ 15000 ≤ c₀ ∧
       ∀ {c L : ℝ}, c₀ ≤ c → Sw * c ^ (-(2 / 3 : ℝ)) ≤ L → L ≤ 3 / 4 * physDelta c →
-        ∀ (hg : MidChartGeomK .ce h (-1) c L Sw),
+        ∀ (_hg : MidChartGeomK .ce h (-1) c L Sw),
           let α := fctWarpAlphaK .ce h (-1) c
           let S := concreteBoxSK .ce K4 (-1) c
           let τ₁ := c ^ (-(1 / 4 : ℝ))

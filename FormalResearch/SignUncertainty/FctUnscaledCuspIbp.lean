@@ -150,10 +150,10 @@ theorem ibp_norm_one {α β : ℝ} (hαβ : α ≤ β) {Φ D1 D2 : ℝ → ℝ} 
       ∫ x in α..β, ‖ibpG D1 D2 h h1 x‖ := by
     refine (intervalIntegral.norm_integral_le_integral_norm hαβ).trans (le_of_eq ?_)
     refine intervalIntegral.integral_congr fun x _ => ?_
-    simp [norm_mul, Complex.norm_exp_I_mul_ofReal]
+    simp [Complex.norm_exp_I_mul_ofReal]
   have hb : ∀ x : ℝ, ‖Complex.exp (Complex.I * (Φ x : ℂ)) * (h x / (Complex.I * (D1 x : ℂ)))‖ = ‖h x‖ / |D1 x| := by
     intro x
-    simp [norm_mul, Complex.norm_exp_I_mul_ofReal, norm_div]
+    simp [Complex.norm_exp_I_mul_ofReal]
   calc _ ≤ ‖Complex.exp (Complex.I * (Φ β : ℂ)) * (h β / (Complex.I * (D1 β : ℂ))) -
         Complex.exp (Complex.I * (Φ α : ℂ)) * (h α / (Complex.I * (D1 α : ℂ)))‖ +
         ‖Complex.I * ∫ x in α..β, Complex.exp (Complex.I * (Φ x : ℂ)) * ibpG D1 D2 h h1 x‖ := norm_add_le _ _
@@ -185,7 +185,7 @@ theorem ibp_norm_two {α β : ℝ} (hαβ : α ≤ β) {Φ D1 D2 D3 : ℝ → �
   have hgc := ibpG_continuousOn hD1c hD2c hne hhc hh1c
   have hb : ∀ x : ℝ, ‖Complex.exp (Complex.I * (Φ x : ℂ)) * (h x / (Complex.I * (D1 x : ℂ)))‖ = ‖h x‖ / |D1 x| := by
     intro x
-    simp [norm_mul, Complex.norm_exp_I_mul_ofReal, norm_div]
+    simp [Complex.norm_exp_I_mul_ofReal]
   rw [hstep]
   calc _ ≤ ‖Complex.exp (Complex.I * (Φ β : ℂ)) * (h β / (Complex.I * (D1 β : ℂ))) -
         Complex.exp (Complex.I * (Φ α : ℂ)) * (h α / (Complex.I * (D1 α : ℂ)))‖ +

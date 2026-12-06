@@ -111,7 +111,7 @@ theorem macLeft_geom (kind : StripKernelChoice) (K4 : ℝ) (hK4 : 1 ≤ K4) (w :
   have hs1 : s ≤ 1 / 10 := hsB'.trans hsB1
   have hτ₁1 : τ₁ ≤ 1 / 10 := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have h4 : τ₁ ^ 4 = c⁻¹ := by
       rw [hτ₁, ← Real.rpow_natCast, ← Real.rpow_mul hc0'.le, ← Real.rpow_neg_one]; norm_num
     have h5 : (1 / 10 : ℝ) ^ 4 < τ₁ ^ 4 := pow_lt_pow_left₀ hcon (by norm_num) (by norm_num)

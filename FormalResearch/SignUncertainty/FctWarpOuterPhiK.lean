@@ -107,7 +107,7 @@ private lemma sq_iteratedDeriv_bound {t : ℝ} (ht : 0 < t) (j : ℕ) :
       rw [h0, abs_zero]
       positivity
 
-lemma uctM_deriv_edgeW_smallK (kind : StripKernelChoice) :
+lemma uctM_deriv_edgeW_smallK (_kind : StripKernelChoice) :
     ∃ C : ℕ → ℝ, (∀ k, 0 ≤ C k) ∧ ∀ k, 1 ≤ k → ∀ τ ∈ Ioc (0 : ℝ) (1 / 8),
       |iteratedDeriv k uctM τ| ≤ C k * τ ^ 2 * edgeW τ ^ (-(k : ℤ)) := by
   have hB : ∀ j : ℕ, ∃ B : ℝ, 0 ≤ B ∧ ∀ τ ∈ Icc (0 : ℝ) (1 / 8), |iteratedDeriv j mQ τ| ≤ B := by

@@ -208,7 +208,7 @@ private lemma stripG_imag_contDiffOn :
   have hlin : ContDiff ℝ 2 (fun τ : ℝ => (τ : ℂ) * Complex.I) :=
     Complex.ofRealCLM.contDiff.mul contDiff_const
   refine (hcd.restrict_scalars ℝ).comp hlin.contDiffOn fun τ hτ => ?_
-  simp only [mem_setOf_eq, Complex.mul_re, Complex.ofReal_re, Complex.I_re, mul_zero,
+  simp only [mem_ofPred_eq, Complex.mul_re, Complex.ofReal_re, Complex.I_re, mul_zero,
     Complex.ofReal_im, Complex.I_im, mul_one, sub_zero, abs_zero, zero_lt_one, true_and]
   exact mul_ne_zero (Complex.ofReal_ne_zero.mpr hτ) Complex.I_ne_zero
 

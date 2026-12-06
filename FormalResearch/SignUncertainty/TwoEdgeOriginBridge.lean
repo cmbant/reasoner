@@ -25,7 +25,7 @@ theorem pe3OriginData_of_twoEdge {ι : Type*} (s : Finset ι) (B : ι → ℂ �
     (hB : ∀ i ∈ s, HasGenRationalAiryCoeffs (B i) (b₀₀ i) (b₁₁ i))
     (α : ι → ℝ → ℝ) {R c_min w_cut b_J C_S C_δ Δ₁ : ℝ}
     (hR : 0 ≤ R) (hc_min : 4 ≤ c_min) (hw_cut : w_cut ≤ 0) (hb_J : 0 < b_J)
-    (hCS : 0 ≤ C_S) (hCδ : 0 ≤ C_δ) (hΔ₁ : 0 < Δ₁)
+    (hCS : 0 ≤ C_S) (hCδ : 0 ≤ C_δ) (_hΔ₁ : 0 < Δ₁)
     (m : ℕ) (hm : 1 ≤ m) (δ₀ : ℝ → ℝ)
     (hδ0 : ∀ {c : ℝ}, c_min ≤ c → 0 ≤ δ₀ c) (hδ_bd : ∀ {c : ℝ}, c_min ≤ c → δ₀ c ≤ C_δ * liftEps c)
     (S : ℝ → ℝ → ℝ) (hUS : ∀ {c : ℝ}, c_min ≤ c → HasU2 (S c))
@@ -148,7 +148,7 @@ theorem pe3OriginData_of_twoEdge {ι : Type*} (s : Finset ι) (B : ι → ℂ �
           fun y : ℝ => Complex.exp (-(Complex.I * (y : ℂ)) * ((Real.log 4 : ℝ) : ℂ)) := funext fun y => by
         rw [Complex.cpow_def_of_ne_zero (by norm_num),
           show Complex.log (4 : ℂ) = ((Real.log 4 : ℝ) : ℂ) by
-            simpa using (Complex.ofReal_log (by norm_num : (0 : ℝ) ≤ 4)).symm, mul_comm]
+            simp, mul_comm]
       rw [heq]; fun_prop
     have hGam : AEStronglyMeasurable (fun y : ℝ => Complex.Gamma (Complex.I * (y : ℂ))) volume := by
       rw [← MeasureTheory.restrict_compl_singleton (μ := volume) 0]

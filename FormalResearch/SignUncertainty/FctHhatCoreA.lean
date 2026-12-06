@@ -31,7 +31,7 @@ open FormalResearch.SignUncertainty.FctSym FormalResearch.SignUncertainty.FctEdg
 namespace FormalResearch.SignUncertainty
 
 set_option maxHeartbeats 800000 in
-theorem hhatCoreA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) (KL : ℝ) (hKL : 0 ≤ KL) :
+theorem hhatCoreA {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKernelChoice.ce K4) (KL : ℝ) (_hKL : 0 ≤ KL) :
     ∃ C sm c₀ K K' K'' : ℝ, 0 ≤ C ∧ 0 < sm ∧ sm ≤ 1 / 10 ∧ 1048576 ≤ c₀ ∧ 0 ≤ K ∧ 0 ≤ K' ∧ 0 ≤ K'' ∧
       ∀ {c L1 α L u sa : ℝ}, c₀ ≤ c → hhatAdm h K4 c L1 α → |L1| ≤ KL * c ^ (-(2 / 3 : ℝ)) →
         |α| ≤ (c ^ (-(1 / 4 : ℝ))) ^ 2 → 3 / 4 * physDelta c ≤ L → c ^ (-(1 / 4 : ℝ)) ≤ 2 * sa → sa ≤ sm →

@@ -530,7 +530,7 @@ lemma ibp_two_linear {M ω : ℝ} (hM : 0 < M) (hω : ω ≠ 0) {f : ℝ → ℂ
   have hψ : ContDiff ℝ 2 (fun t : ℝ => ω * t) := contDiff_const.mul contDiff_id
   have hψ' : ∀ τ : ℝ, deriv (fun t : ℝ => ω * t) τ = ω := fun τ => by
     have := ((hasDerivAt_id τ).const_mul ω).deriv
-    simpa using this
+    simp
   have hstep1 := ibp_one_phase hM (hf.of_le (by decide)) hψ hsupp (fun τ _ => by rw [hψ']; exact hω)
   have hstep2 := ibp_one_phase hM hf1 hψ hsupp_f' (fun τ _ => by rw [hψ']; exact hω)
   have h1_simp : ∀ τ : ℝ, deriv (fun t : ℝ => f t / ((deriv (fun s => ω * s) t : ℝ) : ℂ)) τ =
@@ -987,7 +987,7 @@ private lemma regSqrt_diff_cutoff_bound :
       have heven : ∫ τ : ℝ, G0 τ = 2 * ∫ t in Ioi (0 : ℝ), G0 t := by
         have h1 := integral_comp_abs (f := fun t : ℝ => if ς / 2 ≤ t then 3 * t ^ (-(5 / 2 : ℝ)) else 0)
         rw [show (fun τ : ℝ => G0 τ) = fun τ => if ς / 2 ≤ |τ| then 3 * |τ| ^ (-(5 / 2 : ℝ)) else 0 from rfl, h1]
-        congr 1; refine setIntegral_congr_fun measurableSet_Ioi fun t ht => by simp [G0, abs_of_pos ht]
+        congr 1; refine setIntegral_congr_fun measurableSet_Ioi fun t ht => by simp [abs_of_pos ht]
       rw [heven]
       have h2 : ∫ t in Ioi (0 : ℝ), G0 t = ∫ t in Ici (ς / 2), 3 * t ^ (-(5 / 2 : ℝ)) := by
         have hcongr : ∫ t in Ioi (0 : ℝ), G0 t =
