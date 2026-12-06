@@ -78,10 +78,9 @@ noncomputable def invS (a : ℕ → ℝ) : ℕ → ℝ
   | k + 1 => -∑ i ∈ (range (k + 1)).attach, a (i.1 + 1) * invS a (k - i.1)
 termination_by k => k
 decreasing_by
-  all_goals
-    have hi := i.2
-    simp only [Finset.mem_range] at hi
-    omega
+  have hi := i.2
+  simp only [Finset.mem_range] at hi
+  omega
 
 /-- The coefficients of `D h = h'/X'` from those `h` of `h` and `E` of `1/X'`. -/
 noncomputable def dS (E h : ℕ → ℝ) (k : ℕ) : ℝ := ∑ i ∈ range (k + 1), ((i : ℝ) + 1) * h (i + 1) * E (k - i)
@@ -176,7 +175,7 @@ lemma tc_eq_sqS {s : ℝ → ℝ} {Q : ℕ → ℝ} (hs1 : s 1 = 1) (hQ : ∀ k,
         rw [show k + 1 - (i + 1) = k - i by omega, ih (i + 1) (by omega), ih (k - i) (by omega)]
       rw [hmid] at h
       rw [sqS_succ]
-      simp only [h0, Nat.sub_self, Nat.sub_zero, mul_one, one_mul, Nat.add_sub_cancel] at h
+      simp only [h0, Nat.sub_self, Nat.sub_zero, mul_one, one_mul] at h
       linarith
 
 lemma tc_const_one (k : ℕ) : tc (fun _ : ℝ => (1 : ℝ)) (k + 1) = 0 := by
@@ -555,12 +554,12 @@ theorem jetB_lipschitz (j : ℕ) (hj : j ≤ 4) (M : ℝ) : ∃ K : ℝ, 0 ≤ K
   set v' := toVec P' γ'
   have hv : ∀ i : Fin 12, |v i| ≤ max M 0 := fun i => by
     by_cases hi : i.1 < 7
-    · simp only [v, toVec, hi, if_true]; exact (hP i.1 (by omega)).1.trans (le_max_left _ _)
-    · simp only [v, toVec, hi, if_false]; exact (hγ (i.1 - 7) (by omega)).1.trans (le_max_left _ _)
+    · simp only [v, toVec, hi, ite_true]; exact (hP i.1 (by omega)).1.trans (le_max_left _ _)
+    · simp only [v, toVec, hi, ite_false]; exact (hγ (i.1 - 7) (by omega)).1.trans (le_max_left _ _)
   have hv' : ∀ i : Fin 12, |v' i| ≤ max M 0 := fun i => by
     by_cases hi : i.1 < 7
-    · simp only [v', toVec, hi, if_true]; exact (hP i.1 (by omega)).2.1.trans (le_max_left _ _)
-    · simp only [v', toVec, hi, if_false]; exact (hγ (i.1 - 7) (by omega)).2.1.trans (le_max_left _ _)
+    · simp only [v', toVec, hi, ite_true]; exact (hP i.1 (by omega)).2.1.trans (le_max_left _ _)
+    · simp only [v', toVec, hi, ite_false]; exact (hγ (i.1 - 7) (by omega)).2.1.trans (le_max_left _ _)
   have hmem : v ∈ Metric.closedBall (0 : Fin 12 → ℝ) (max M 0) := by
     rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (le_max_right _ _)]
     exact fun i => by rw [Real.norm_eq_abs]; exact hv i
@@ -573,8 +572,8 @@ theorem jetB_lipschitz (j : ℕ) (hj : j ≤ 4) (M : ℝ) : ∃ K : ℝ, 0 ≤ K
     intro i
     rw [Real.norm_eq_abs]
     by_cases hi : i.1 < 7
-    · simp only [v, v', toVec, hi, if_true, Pi.sub_apply]; exact (hP i.1 (by omega)).2.2
-    · simp only [v, v', toVec, hi, if_false, Pi.sub_apply]; exact (hγ (i.1 - 7) (by omega)).2.2
+    · simp only [v, v', toVec, hi, ite_true, Pi.sub_apply]; exact (hP i.1 (by omega)).2.2
+    · simp only [v, v', toVec, hi, ite_false, Pi.sub_apply]; exact (hγ (i.1 - 7) (by omega)).2.2
   have hl := hK.dist_le_mul v hmem v' hmem'
   have e1 : jetB P γ j = jetB (vecP v) (vecG v) j := by
     refine jetB_congr j (fun k hk => ?_) (fun k hk => ?_)

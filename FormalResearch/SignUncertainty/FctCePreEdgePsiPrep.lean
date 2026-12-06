@@ -337,7 +337,7 @@ private lemma stripG_ne_zero_quad {t : ℂ} (hre0 : 0 ≤ t.re) (hre1 : t.re ≤
       have hre_g : (stripG (t.re : ℂ)).re = stripGReal t.re := by
         unfold stripG stripGReal
         have hne' : (t.re : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hre_pos.ne'
-        rw [if_neg hne', if_neg hre_pos.ne']
+        rw [ite_eq_right hne', ite_eq_right hre_pos.ne']
         have harg : (π : ℂ) * (t.re : ℂ) / 2 = ((π * t.re / 2 : ℝ) : ℂ) := by push_cast; ring
         have hq_pos : 0 < Real.tan (π * t.re / 2) / (π * t.re / 2) := by
           have hx0 : 0 < π * t.re / 2 := by positivity
@@ -779,9 +779,9 @@ private lemma integrable_exp_neg_pi_abs : Integrable (fun t : ℝ => Real.exp (-
   rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ)), integrableOn_union]
   refine ⟨?_, ?_⟩
   · refine (integrableOn_exp_mul_Iic (by positivity : (0 : ℝ) < π) 0).congr_fun
-      (fun t ht => by rw [abs_of_nonpos ht]; congr 1; ring) measurableSet_Iic
+      (fun t ht => by rw [abs_of_nonpos ht]; ring) measurableSet_Iic
   · refine (integrableOn_exp_mul_Ioi (by linarith : -π < 0) 0).congr_fun
-      (fun t ht => by rw [abs_of_pos ht]; congr 1; ring) measurableSet_Ioi
+      (fun t ht => by rw [abs_of_pos ht]; ring) measurableSet_Ioi
 
 /-- `‖∫_{-1}^1 1 / sin(π(σ - i u)) du‖ ≤ 1` uniformly for `σ ∈ (0, 1)`. -/
 private lemma norm_integral_inv_sin_Icc_le_one {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) :
@@ -815,12 +815,12 @@ private lemma norm_integral_inv_sin_Icc_le_one {σ : ℝ} (hσ0 : 0 < σ) (hσ1 
     apply Complex.ext
     · simp only [Complex.one_re, Complex.mul_re, Complex.add_re, Complex.sub_re,
         Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-        mul_zero, sub_zero, zero_mul, add_zero, mul_one, Complex.add_im, Complex.sub_im, Complex.mul_im]
+        mul_zero, sub_zero, add_zero, mul_one, Complex.add_im, Complex.sub_im, Complex.mul_im]
       field_simp [(hdenom_pos u).ne']
       nlinarith [hch, hsc]
     · simp only [Complex.one_im, Complex.mul_im, Complex.add_re, Complex.sub_re,
         Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-        mul_zero, sub_zero, zero_mul, add_zero, mul_one, Complex.add_im, Complex.sub_im, Complex.mul_re]
+        mul_zero, sub_zero, add_zero, mul_one, Complex.add_im, Complex.sub_im, Complex.mul_re]
       field_simp [(hdenom_pos u).ne']
       ring
   let fR : ℝ → ℝ := fun u => Real.sin (π * σ) * Real.cosh (π * u) / (Real.sin (π * σ) ^ 2 + Real.sinh (π * u) ^ 2)
@@ -997,9 +997,9 @@ theorem norm_deriv_outerH_le_strip :
         rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ)), integrableOn_union]
         refine ⟨?_, ?_⟩
         · refine (integrableOn_exp_mul_Iic (by positivity : (0 : ℝ) < π / 2) 0).congr_fun
-            (fun t ht => by rw [abs_of_nonpos ht]; congr 1; ring) measurableSet_Iic
+            (fun t ht => by rw [abs_of_nonpos ht]; ring) measurableSet_Iic
         · refine (integrableOn_exp_mul_Ioi (by linarith : -(π / 2) < 0) 0).congr_fun
-            (fun t ht => by rw [abs_of_pos ht]; congr 1; ring) measurableSet_Ioi
+            (fun t ht => by rw [abs_of_pos ht]; ring) measurableSet_Ioi
       exact hbase.comp_sub_left y
     -- On `|y - t| ≥ 1`, `‖f_orig t‖ ≤ C * (1 + |y - t|) * exp(-π |y - t|) ≤ C' * exp(-(π/2) |y - t|)`
     set A : ℝ := |uR 0| + C1 * |y| + C1
@@ -1112,7 +1112,7 @@ theorem norm_deriv_outerH_le_strip :
       have hsin_d : HasDerivAt (fun s : ℝ => Complex.sin ((π : ℂ) * (ζ - Complex.I * (s : ℂ))))
           (Complex.cos ((π : ℂ) * (ζ - Complex.I * (t : ℂ))) * (-(π : ℂ) * Complex.I)) t := by
         have hs := ((Complex.hasDerivAt_sin ((π : ℂ) * (ζ - Complex.I * (t : ℂ)))).hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt t harg
-        exact hs.congr_deriv (by simp [ContinuousLinearMap.smulRight_apply]; ring)
+        exact hs.congr_deriv (by simp; ring)
       refine ((hasDerivAt_const t (1 : ℂ)).div hsin_d (hsin_ne t)).congr_deriv ?_
       dsimp only [v']; ring
     have hfin : ∀ R : ℝ, ∫ t in (-R)..R, f_orig t =
@@ -1433,7 +1433,7 @@ theorem ctHGk_ce_strip_bounds :
       Complex.norm_exp, Complex.neg_re, norm_mul, norm_mul, norm_pow,
       Complex.norm_cpow_of_ne_zero h0, Complex.norm_cpow_of_ne_zero h1]
     simp only [Complex.div_ofNat_re, Complex.one_re, Complex.div_ofNat_im,
-      Complex.one_im, zero_div, mul_zero, neg_zero, Real.exp_zero, mul_one, div_one]
+      Complex.one_im, zero_div, mul_zero, Real.exp_zero, div_one]
     have hexp_bd : Real.exp (-(outerH ζ).re) ≤ 4 * Real.exp Cge := by
       have hge := hCge ζ (strip_subset_closedStrip hζ)
       rw [outerHbar_of_mem_strip hζ, abs_of_nonneg him0] at hge

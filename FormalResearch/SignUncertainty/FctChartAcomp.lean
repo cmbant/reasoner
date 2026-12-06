@@ -124,7 +124,7 @@ lemma A_comp (hρ : ∀ p ∈ S.Ω, ∀ z ∈ Ioo (-1 : ℝ) 6, |rhoF S.r (p, z)
     mul_le_mul hdp3 hBp1 (by positivity) (sq_nonneg _)
   nlinarith
 
-lemma max_two_pow_le {Y A0 : ℝ} (hY : 0 ≤ Y) (hA : 0 ≤ A0) {m : ℕ} (hm : m ≤ 4) :
+lemma max_two_pow_le {Y A0 : ℝ} (hY : 0 ≤ Y) (_hA : 0 ≤ A0) {m : ℕ} (hm : m ≤ 4) :
     max Y (2 * A0) ^ m ≤ 16 * max Y A0 ^ m := by
   have h1 : max Y (2 * A0) ≤ 2 * max Y A0 := max_le (by linarith [le_max_left Y A0]) (by linarith [le_max_right Y A0])
   have h0 : 0 ≤ max Y (2 * A0) := le_max_of_le_left hY
