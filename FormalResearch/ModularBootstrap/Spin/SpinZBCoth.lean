@@ -6,8 +6,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZEnclosures
 # SPIN-Z: the patched function `b coth(pi b)` (`spinnotes:K1`, `spinnotes:K2`)
 
 Paper II, `CFT/modular_bootstrap/paper/spinning_integer_exact_slope.tex`, Lemma K.1
-(`spinnotes:K1`, `eq:K8`) and Lemma K.2 (`spinnotes:K2`, `eq:K18`), and `SPINZ_PARTL_PLAN.md` §7
-("Removable value"):
+(`spinnotes:K1`, `eq:K8`) and Lemma K.2 (`spinnotes:K2`, `eq:K18`):
 
 `cothC` in `SpinZEnclosures` is totalised at `0`, so `b * cothC b` has a removable singularity at
 `b = 0`.  This module defines the patched function

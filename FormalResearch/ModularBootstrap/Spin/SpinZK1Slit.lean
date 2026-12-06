@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZSlitL1
 
 Paper II, `CFT/modular_bootstrap/paper/spinning_integer_exact_slope.tex`, Lemma K.1
 (`spinnotes:K1`) item (3), equation `eq:K15`, equation `eq:K5`, and the witness remark after the
-proof of K.1(3); `SPINZ_PARTL_PLAN.md` §6 ("K15/H18 by witnesses") and §7 ("K15").
+proof of K.1(3).
 
 1. **Cauchy estimate on the full holomorphy disc `|w q| < 1`:**
    * `P4Data.differentiableOn_P_of_mul_lt_one`, `P4Data.hasSum_multCoeff_of_mul_lt_one`, and

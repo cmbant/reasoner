@@ -10,7 +10,7 @@ Paper: `CFT/modular_bootstrap/paper/spinning_integer_liouville.tex`, Lemma L.7 (
 part (5) (statement item "(Averaging.)" and display `eq:L-raw-average`, lines 821–845; proof "(5)
 Freeze the exact multiplier in each column", lines 1171–1250).
 
-Following `SPINZ_PARTL_PLAN.md` §9 ("L.7(5) linear-jet freezing"), we freeze the complex-disc
+We freeze the complex-disc
 linear jet `L_j(qt; u) = -λ_j u (qt - 1)` rather than differentiating `C_j` in real `j`:
 1. Averaging weights `airyW`, `airyChi`, `airyOmega`, Gaussian square-completion absorption,
    and exact column reindexing.
@@ -393,7 +393,7 @@ noncomputable def airyFwdCoeff (a : ℝ) (j : ℕ) (ζ : ℂ) (m : ℕ) : ℂ :=
 
 /-- Linear-jet Taylor coefficient
 `p_m(λ, u) = [qt^m] exp(-λ u (qt - 1)) = e^{λ u} (-λ u)^m / m!`
-(`SPINZ_PARTL_PLAN.md` §9). Satisfies `∑' m, p_m(λ, u) = 1` identically. -/
+(`spinnotes:L7`(5)). Satisfies `∑' m, p_m(λ, u) = 1` identically. -/
 noncomputable def airyLinJetCoeff (lam : ℝ) (u : ℂ) (m : ℕ) : ℂ :=
   Complex.exp ((lam : ℂ) * u) * (-((lam : ℂ) * u)) ^ m / (m.factorial : ℂ)
 
@@ -474,7 +474,7 @@ lemma airyLinJetCoeff_zero_zero (u : ℂ) : airyLinJetCoeff 0 u 0 = 1 := by
   unfold airyLinJetCoeff; simp
 
 /-- Exact generating-function identity at `qt = 1`: `∑' m, p_m(λ, u) = 1` identically
-(`SPINZ_PARTL_PLAN.md` §9). -/
+(`spinnotes:L7`(5)). -/
 theorem airyLinJetCoeff_hasSum_one (lam : ℝ) (u : ℂ) :
     HasSum (airyLinJetCoeff lam u) 1 := by
   have h1 : HasSum (fun m : ℕ => (-((lam : ℂ) * u)) ^ m / (m.factorial : ℂ))
@@ -643,7 +643,7 @@ lemma norm_airyLinJetCoeff_pos_le {lam R : ℝ} (hlam : 0 ≤ lam) {u : ℂ} (hu
     _ = (6 : ℝ)⁻¹ ^ m * (7 * lam * R) * Real.exp (7 * lam * R) * m.factorial := by
         rw [inv_pow]; field_simp
 
-/-- Linear-jet spin-shift comparison (`SPINZ_PARTL_PLAN.md` §9):
+/-- Linear-jet spin-shift comparison (`spinnotes:L7`(5)):
 for `r = j + m`, since `λ_r - λ_j = m ε`,
 `‖p_{j, m}(u) - p_{r, m}(u)‖ ≤ 6^{-m} (7 m ε R) exp(7 m ε R + 7 λ_r R)`. -/
 lemma norm_airyLinJetCoeff_sub_le {a R : ℝ} (ha : 0 < a) (j m : ℕ) {u : ℂ} (hu : ‖u‖ ≤ R) :
@@ -719,7 +719,7 @@ lemma norm_airyLinJetCoeff_sub_le {a R : ℝ} (ha : 0 < a) (j m : ℕ) {u : ℂ}
         rw [inv_pow]; field_simp
 
 /-- Cauchy bound on `‖qt‖ = 6` comparing the exact forward coefficient `c_{j, m}(ζ)` with the
-linear-jet coefficient `p_{j, m}(u)` (`SPINZ_PARTL_PLAN.md` §9):
+linear-jet coefficient `p_{j, m}(u)` (`spinnotes:L7`(5)):
 given `‖(p4DataHat ζ).w‖ ≤ 1/2` and `‖airyRem a j ζ u qt‖ ≤ E_rem` on `‖qt‖ = 6`,
 `‖c_{j, m}(ζ) - p_{j, m}(u)‖ ≤ 6^{-m} E_rem exp(E_rem + 7 λ_j R)`. -/
 lemma norm_airyFwdCoeff_sub_airyLinJetCoeff_le {a R E_rem : ℝ} (ha : 0 < a) (hE : 0 ≤ E_rem)
@@ -800,7 +800,7 @@ lemma norm_airyFwdCoeff_sub_airyLinJetCoeff_le {a R E_rem : ℝ} (ha : 0 < a) (h
     _ = (6 : ℝ)⁻¹ ^ m * E_rem * Real.exp (E_rem + 7 * airyLambda a j * R) * m.factorial := by
         rw [inv_pow]; field_simp
 
-/-- Elementary frozen-column bracket bound (`SPINZ_PARTL_PLAN.md` §9, `spinnotes:L7`(5) lines
+/-- Elementary frozen-column bracket bound (`spinnotes:L7`(5), lines
 1226–1246): for every receiving row `r ≥ 1`, using `∑' m, p_{r, m}(u) = 1` directly. -/
 lemma frozen_column_bracket_le {C1 a R Lθ : ℝ} (ha : 0 < a) (hJ : 1 ≤ airyJMax C1 a)
     (hR0 : 0 ≤ R) {θ : ℝ → ℝ} (hθ01 : ∀ x : ℝ, 0 ≤ x → 0 ≤ θ x ∧ θ x ≤ 1)

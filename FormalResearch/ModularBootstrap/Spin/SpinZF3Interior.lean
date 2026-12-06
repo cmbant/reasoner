@@ -7,8 +7,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZF3FarStrip
 /-!
 # SPIN-Z Part L (L3a, part 3b): Half-strip conformal map and interior negativity `isl:F3`(2)
 
-Paper II, `spinning_integer_poincare.tex`, Section `isl:F3`(2), and `SPINZ_PARTL_PLAN.md`
-Section 5 (Simplification 4).
+Paper II, `spinning_integer_poincare.tex`, Section `isl:F3`(2).
 
 When `b_t > 0`, `Δ ≥ 0`, and `szC1 bt Δ ≤ 0`, we prove that
 `W(x) = (U_orig^{(b_t)} + L_Δ)'(x) > 0` for all `x ∈ (0, b_t)` and hence

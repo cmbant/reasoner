@@ -8,8 +8,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZF3Interior
 /-!
 # SPIN-Z Part L (L3a, part 2b): Comparison `U^{(b_t)} < U^{(0)}` on `slitStrip 0`
 
-Paper II, `spinning_integer_poincare.tex`, Section `isl:F3`(1), and `SPINZ_PARTL_PLAN.md`
-Section 5.
+Paper II, `spinning_integer_poincare.tex`, Section `isl:F3`(1).
 
 When `b_t > 0`, `Δ ≥ 0`, and `C_1(b_t, Δ) ≤ 0`, the interior negativity theorem
 `uOrig_add_spinL_neg` (`isl:F3`(2)) gives `U_orig^{(b_t)}(t) + L_Δ(t) < 0` for `t ∈ (-b_t, b_t)`.

@@ -11,10 +11,10 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZMultiplierFamily
 # SPIN-Z: global `P_4` symbol, `Re e_a > 0`, corner bounds, and `W_4 = O(1 + R)` (`spinnotes:K1`(1)–(2))
 
 Paper II, `CFT/modular_bootstrap/paper/spinning_integer_exact_slope.tex`, Lemma K.1
-(`spinnotes:K1`) parts (1)–(2) (and `K.1`(4) inversion instantiation), following
-`SPINZ_PARTL_PLAN.md` §§6–7:
+(`spinnotes:K1`) parts (1)–(2) (and `K.1`(4) inversion instantiation), in the form of the
+corner bounds `eq:K11`:
 
-1. **Global `bCothHat` on the reference chart (`§7`, "Removable value"):**
+1. **Global `bCothHat` on the reference chart (removable value of `b coth(πb)` at `b = 0`):**
    `bCothHat ζ := if ζ.im ≤ 0 then bCoth (fB ζ) else conj (bCoth (fB (conj ζ)))`.
    Holomorphy on `{Re ζ > 0}` and the pullback identity `bCothHat (zetaB (aOfBt xiStar) b) = bCoth b`
    are proved by applying `exists_descent` to the bounded even real-symmetric function
@@ -245,7 +245,7 @@ lemma fB_eq_psiB_one {ζ : ℂ} (hζ : ζ ∈ fourthQuadrant) : fB ζ = psiB 1 �
   norm_num
 
 /-- **Holomorphy of `bCothHat` on `{Re ζ > 0}` and pullback identity on `Omega_{xi_*}`**
-(`spinnotes:K1`, `eq:K8`, `SPINZ_PARTL_PLAN.md` §7 "Removable value"):
+(`spinnotes:K1`, `eq:K8`, removable value of `b coth(πb)` at `b = 0`):
 constructed by applying `exists_descent` to the bounded even real-symmetric function
 `outerB0 (zetaB (aOfBt xiStar) b) * bCoth b`, then dividing by `outerB0 ζ ≠ 0`. -/
 theorem bCothHat_differentiableOn_and_zetaB :
@@ -1268,7 +1268,7 @@ lemma p4DataHat_W_conj {ζ : ℂ} (hζ : 0 ≤ ζ.re) :
 
 /-! ### Section 3: Generic Poisson-mass corner lower bound and corner bounds near `ζ = -i` -/
 
-/-- **Generic right-half-plane Poisson-mass corner lower bound (`SPINZ_PARTL_PLAN.md` §7):**
+/-- **Generic right-half-plane Poisson-mass corner lower bound (`spinnotes:K1`, `eq:K11`):**
 if `Ghat` is continuous and bounded on `{Re ζ ≥ 0}`, holomorphic on `{Re ζ > 0}`, with
 `Re Ghat (-i t) ≥ 0` on `ℝ` and `Re Ghat (-i t) ≥ c / (1 + |log |t - 1||)^p` on `[1/2, 3/2] \ {1}`,
 then for every `ζ` with `0 < ζ.re` and `‖ζ + i‖ ≤ 1/4`:
@@ -1574,7 +1574,7 @@ lemma FStarHat_imag_re_corner_lower :
           div_le_div_of_nonneg_left hc_pos.le (by linarith) h1u
       _ ≤ rStar (edgeU0 t⁻¹) / 2 := rStar_half_ge hu_nn
 
-/-- **Quantitative corner lower bound for `Re FStarHat`** near `ζ = -i` (`SPINZ_PARTL_PLAN.md` §7):
+/-- **Quantitative corner lower bound for `Re FStarHat`** near `ζ = -i` (`spinnotes:K1`, `eq:K11`):
 `∃ c > 0, ∀ ζ, 0 < ζ.re → ‖ζ + i‖ ≤ 1/4 → c / (1 + |log ‖ζ + i‖|) ≤ Re FStarHat ζ`. -/
 theorem FStarHat_re_corner_lower :
     ∃ c : ℝ, 0 < c ∧ ∀ ζ : ℂ, 0 < ζ.re → ‖ζ + Complex.I‖ ≤ 1 / 4 →
@@ -1762,7 +1762,7 @@ lemma eaHat_imag_re_corner_lower (hk : K1PosHyp) :
         _ ≤ m₂ := (min_le_right _ _).trans (min_le_left _ _)
         _ ≤ (eaHat (-Complex.I * (t : ℂ))).re := hm_le
 
-/-- **Quantitative corner lower bound for `Re eaHat`** near `ζ = -i` (`SPINZ_PARTL_PLAN.md` §7):
+/-- **Quantitative corner lower bound for `Re eaHat`** near `ζ = -i` (`spinnotes:K1`, `eq:K11`):
 `∃ c > 0, ∀ ζ, 0 < ζ.re → ‖ζ + i‖ ≤ 1/4 → c / (1 + |log ‖ζ + i‖|)^2 ≤ Re eaHat ζ`. -/
 theorem eaHat_re_corner_lower (hk : K1PosHyp) :
     ∃ c : ℝ, 0 < c ∧ ∀ ζ : ℂ, 0 < ζ.re → ‖ζ + Complex.I‖ ≤ 1 / 4 →
@@ -1953,7 +1953,7 @@ theorem norm_bCothHat_corner_le :
         nlinarith
     _ = Cb * (1 + 2 / π) * (1 + |Real.log ‖ζ + Complex.I‖|) := by ring
 
-/-- **Corner upper bound for `FStarHat ζ - 2 π i` near `ζ = -i`** (`SPINZ_PARTL_PLAN.md` §7):
+/-- **Corner upper bound for `FStarHat ζ - 2 π i` near `ζ = -i`** (`spinnotes:K1`, `eq:K11`):
 reusing the eventual logarithmic identity `FStarHatQ ζ = 2 π i + (-2 i log (W ζ)) / fB ζ` inside
 `FStarHatQ_continuousWithinAt_neg_I` together with `‖fB ζ‖ ≥ (1/(8 π))(1 + |log ‖ζ + i‖|)`. -/
 theorem norm_FStarHat_sub_two_pi_I_corner_le :
@@ -2131,7 +2131,7 @@ theorem norm_FStarHat_sub_two_pi_I_corner_le :
           mul_le_mul hnorm_sub hL_le hden_pos.le (by positivity)
       _ ≤ C_big := le_max_right _ _
 
-/-- **Corner upper bound `|1 - q_*(ζ)| ≲ 1 / (1 + |log ‖ζ + i‖|)`** (`SPINZ_PARTL_PLAN.md` §7):
+/-- **Corner upper bound `|1 - q_*(ζ)| ≲ 1 / (1 + |log ‖ζ + i‖|)`** (`spinnotes:K1`, `eq:K11`):
 valid on the entire closed fourth-quadrant corner `closedFourthQuad \ {-i}` with `‖ζ + i‖ ≤ 1/4`
 (covering both `{0 < Re ζ}` and boundary points `-i v`, `-i / s`). -/
 theorem norm_one_sub_qsHat_corner_le :

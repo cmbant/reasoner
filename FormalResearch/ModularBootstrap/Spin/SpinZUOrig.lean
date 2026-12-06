@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZSzC1Integrable
 
 Paper II, `spinning_integer_poincare.tex`, Section `isl:F3`(1), `isl:eq-F21`.
 
-Following `SPINZ_PARTL_PLAN.md` (Simplification 2 and Section 5 review), we define the complex
+We define the complex
 potential on the right half-plane `{Re ζ > 0}` by the folded slit Poisson integral
 `uOrigHolo bt Δ ζ = -(2 / π) ∫_{0}^{1} L_Δ(slitX A v) * (ζ / (ζ² + v²)) dv`
 (with `A = aOfBt bt = sinh(π b_t)²` and `L_Δ = spinL Δ`), and pull it back to the slit strip
@@ -43,8 +43,7 @@ open FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.PoissonJens
 
 /-! ### Section 1: Definitions and basic properties -/
 
-/-- Complex folded slit Poisson potential on `{Re ζ > 0}` (`isl:F3`, `SPINZ_PARTL_PLAN.md`
-Simplification 2):
+/-- Complex folded slit Poisson potential on `{Re ζ > 0}` (`isl:F3`):
 `uOrigHolo bt Δ ζ = -(2 / π) ∫ v in Ioo 0 1, L_Δ(slitX (aOfBt bt) v) * (ζ / (ζ² + v²))`. -/
 noncomputable def uOrigHolo (bt Δ : ℝ) (ζ : ℂ) : ℂ :=
   -(2 / (π : ℂ)) *

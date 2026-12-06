@@ -8,8 +8,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZCsqrt
 # SPIN-Z: Wiener-algebra extension of `isl:eq-H13` (`K1M_N` for holomorphic symbols on a disc)
 
 Paper II, `spinning_integer_multipliers.tex`, `isl:H1`(2), eq. `isl:eq-H13`;
-`spinning_integer_exact_slope.tex`, Lemma K.1(2) (`spinnotes:K1`, `eq:K14`);
-`SPINZ_PARTL_PLAN.md` §5 (Simplification 5).
+`spinning_integer_exact_slope.tex`, Lemma K.1(2) (`spinnotes:K1`, `eq:K14`).
 
 The Bromwich representations `bromwich_series_N` / `bromwich_subtracted_N` (`SpinZBromwichSeries`,
 `SpinZBromwichSubtract`) already accept any absolutely summable coefficient sequence `m`, and the

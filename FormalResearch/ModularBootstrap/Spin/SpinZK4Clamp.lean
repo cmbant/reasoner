@@ -7,8 +7,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZK2
 
 Paper II, `CFT/modular_bootstrap/paper/spinning_integer_exact_slope.tex`, Lemma K.4
 (`spinnotes:K4`) — specifically the clamped edge envelope
-`Ẽ₀ = (E_eff - Δ Re h_4 + Δ r_*)_+ - Δ r_*` and the slit trial/Cauchy witnesses — together with
-`SPINZ_PARTL_PLAN.md` §8–§9 ("Measurable clamping wrapper").
+`Ẽ₀ = (E_eff - Δ Re h_4 + Δ r_*)_+ - Δ r_*` and the slit trial/Cauchy witnesses — (measurable representatives of the witnesses).
 
 The enclosure fields of `SpinZEnclosures` (`k1_edge`, `k1_slit`, `k2_slit`, `k2_edge`, `k3_cover`)
 supply pointwise majorants (`Em`, `Tm`, `Sm`) together with `IntervalIntegrable` on `(0, 1)` for
@@ -1809,8 +1808,7 @@ theorem k1_boundary_budget_clamped (E : SpinZEnclosures) {κ Δ : ℝ}
   rw [hr]
   linarith
 
-/-- **Measurable clamped small-spin effective tip slope (`spinnotes:K4`(1), `spinnotes:L3a`,
-`SPINZ_PARTL_PLAN.md` §9):** given the quadratic plain tip bound
+/-- **Measurable clamped small-spin effective tip slope (`spinnotes:K4`(1), `spinnotes:L3a`):** given the quadratic plain tip bound
 `szF12 (kappaStar - δ) Δ ≤ szD0 * Δ - 588 / 10 * Δ² - 7 * δ` (supplied by `szF12_small_spin`),
 upgrades `smallSpin_sigma_ge_seven` to measurable clamped witnesses `(Em', Etilde0, Tm')`, giving
 `12 C₁^eff ≤ -7 (δ + Δ²)` for `0 ≤ δ ≤ Δ ≤ 1/20000` (and at `δ = 0`, `≤ -40 Δ²`). -/

@@ -5,8 +5,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZMultiplierLocal
 /-!
 # SPIN-Z: Wiener-algebra `ℓ¹` bound for exponential multipliers (`spinnotes:K1`(2), `eq:K13`)
 
-Paper II, `spinning_integer_exact_slope.tex`, Lemma K.1(2) (`spinnotes:K1`, `eq:K13`) and
-`SPINZ_PARTL_PLAN.md` §5 (Simplification 5) / §6 ("H13 / K13 finite-polynomial pass").
+Paper II, `spinning_integer_exact_slope.tex`, Lemma K.1(2) (`spinnotes:K1`, `eq:K13`).
 
 If `P` is holomorphic on a disc `Metric.ball 0 ρ` (`0 < ρ`, in particular any `ρ > 1`), vanishes
 at `0`, and its Taylor coefficients `p_r = P^{(r)}(0) / r!` satisfy `∑' r, ‖p_r‖ ≤ W`, then for

@@ -39,7 +39,7 @@ open FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.PoissonJens
 /-! ### Section 1: Outer damping factor `B₀(ζ)` and exact Poisson cancellation -/
 
 /-- Outer damping function `B₀(ζ) = (ζ² + 1) / (ζ + 1)²` on the closed right half-plane
-(`SPINZ_PARTL_PLAN.md`, Simplification 1). -/
+(outer damping: `|B₀(ζ_{b_t}(R + iy))| ≤ (1+A)/sinh²(πR)`). -/
 noncomputable def outerB0 (ζ : ℂ) : ℂ :=
   (ζ ^ 2 + 1) / (ζ + 1) ^ 2
 
