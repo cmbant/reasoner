@@ -1,3 +1,5 @@
+> Status: done; proof route retained for reference. `TauChartCont` is proved by this route (`UpperE7TauChartCont*`, `UpperE7TauChartContProof.tauChartCont_regOf`).
+>
 > Historical working notes (run logs of the FIVE-U/FIVE-W lanes). Declarations named here as Virasoro statements may have been retired since; `../FIVEW_DESIGN.md` records what is current.
 
 # TauChartCont via a finite rectangular logarithmic contour

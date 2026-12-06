@@ -1,3 +1,5 @@
+> Status: done; proof route retained for reference. `E4` is proved (`UpperE4Final.e4_final`, datum form `e4Of`; general weight `gw_e4`), with `E4b`, `E4c`, `E4cAll` (`UpperIhalfE4b`, `UpperIhalfPrimitiveBounds`, `UpperE4cAll`). Declarations are in `THEOREM_MAP.md` (`FiveTerm/Upper*`); the current state is in `../FIVEU_DESIGN.md` (section 4.5) and `../FIVEW_DESIGN.md`. Historical run log: sentences below that say work was open, not started or still to do are those of the run in which they were written, and module or declaration names may have been renamed or removed since (`git grep` before citing).
+
 # FIVE-U E4 stage 2 statement and proof findings
 
 ## Reviewed Lean contract
@@ -167,11 +169,8 @@ Statement issues / obstacles for the E4 shell (what is NOT yet derivable):
    `a(x)` to `τ(x)` with `a(x) = -K τ(x)(1+o(1))` (the tip chart) should be added to E0 or proved in the band-clause leaf.
 2. `ψ^up_δ(a)` is defined (and bounded) only for `a ≤ 0`; for `a>0` the clause is not needed by `CsubUp` branch `a ≥ 0` only through `∂_q B0ev(0;0)`, but `C¹`
    regularity of `Cpre` in `x` needs `B(s;a)` jointly holomorphic in `a`, while `upperCfu_amplitude_split` is existential per parameter.  A joint-holomorphy statement is the gap for the `C¹` clause.
-3. Not started: `Etilde`/secant pieces, band clause (needs E0 plus identification of the tip-chart `β/κ/λ` constants and the coupling identity `|B| = combAmp·Rdel`), double-IBP tail.
+3. Not started at that session (done later): `Etilde`/secant pieces, band clause (needs E0 plus identification of the tip-chart `β/κ/λ` constants and the coupling identity `|B| = combAmp·Rdel`), double-IBP tail.
 
-Plan (task 4, next concrete step): (a) band clause: with `â = -Kτ̂` (now proved), apply the Airy form of `B0ev` in the tip chart to get
-`B0ev(-a;a) = Ai-type amplitude · (1+O(λ))` using `Lower*`/`Upper*` Langer expansions; needs obstacle 1 first.  (b) double-IBP tail: reduce to the E3 Hankel remainder
-bounds on `|Im b - 1/2| ≥ 1/16` plus the secant integrability; start from `UpperCfuSecant`.
 
 ## Session findings (tip link, xsplit, Cpre smoothness)
 
@@ -182,9 +181,9 @@ bounds on `|Im b - 1/2| ≥ 1/16` plus the secant integrability; start from `Upp
 - Cpre smoothness (`UpperGamma.lean`, `UpperCpreSmooth.lean`): `upperCpre_smooth` proves cpreExp C^1 near tip with
   |deriv| <= C0 exp(M + Psi r), through explicit Gamma(a)=B_e(-ahat;a) holomorphic on ball 0 (gammaRad r) (no Hartogs).
   Hypotheses: F holomorphic bounded by M on ball(i/2,1/32); phase psi_t holomorphic on ball 0 r, |psi_t|<=Psi, Psi <= c*gammaRad r.
-- Remaining issues: E0(ii) phase psi_t is a hypothesis; k_x dependence; a>0 positivity/closeness not proved; global extension
+- Issues at that session: E0(ii) phase psi_t is a hypothesis; k_x dependence; a>0 positivity/closeness not proved; global extension
   (ContDiffOn on open interval -> ContDiff R 1 via cutoff) not done; link of cpreExp to upperCfu_Cpre_clause via cauchyEven_eq/ampB_edge.
-- Band clause (chi1 <= x) plan: not started. First step: state band hypothesis on a(x)>0 side (xi* > x region), reuse
+- Band clause (chi1 <= x) plan (done later): First step: state band hypothesis on a(x)>0 side (xi* > x region), reuse
   sigmaHol/regRoot with a>0 where sigma real-preimage branch changes; then repeat Gamma/Cauchy bound with ball radius shrunk.
 
 ## Session: Cpre link, global C^1, band clause plan (branch `lean-fiveu-e4`)
@@ -212,11 +211,11 @@ Set `a = a(x) < 0`, `s_* = √(-a)`, `v_x = V(s_*;a)`, `y = yOfX x`, `A0(y) = 8(
 * **B1 (done, `UpperBandTarget`)**: `T_{ξ*}(x) = y²` (`TXi_eq`) and `combAmp δ x · Rdel δ x = A0(y) ‖m_δ(e^{-iψ})‖` (`combAmp_mul_Rdel`).
 * **B2 (done, `UpperBandModulus`)**: `‖B‖ = B0raw·(‖s+iσ‖^{1/2}/√s)·‖m_δ(e^{-iψ})‖·‖1+ε_H(kb)‖` and `‖B‖(1 - (2(‖W-1‖+1/(2k))+Θ)²/2) ≤ Re B ≤ ‖B‖` at a real-edge point with `B0raw > 0`
   (`upperCfu_edge_re_modulus`).  So the regulariser enters through exactly `‖m_δ(e^{-iψ})‖` (cancels against B1) and the phase errors enter *quadratically* (`(δ+1/k+M)² ≲ c⁻¹`).
-* **B3 (open)**: `2√(2π/(3x)) B0raw(s_*;a)/s_* = A0(y(x))` exactly.  Ingredients: `V_s(s_*;a)² = 3 s_*/(2π F'(v_x))` (differentiate `virPhiDualC_virV_eq`, `virPhiDualC(v;x') = (4π/3)∫(F-x')`,
+* **B3 (done later)**: `2√(2π/(3x)) B0raw(s_*;a)/s_* = A0(y(x))` exactly.  Ingredients: `V_s(s_*;a)² = 3 s_*/(2π F'(v_x))` (differentiate `virPhiDualC_virV_eq`, `virPhiDualC(v;x') = (4π/3)∫(F-x')`,
   twice in `s`; `φ_v = 0` at the saddle since `F(v_x) = x'` by `virV_saddle_real`), `F(v_x) = x`, `y(v_x) = yOfX x`, the definition of `B0raw`, `|Gout(iy)| = W_slit(y)`.
-* **B4 (open)**: `Re Be(-a) = Re B(s_*)` (Hermitian symmetry of `Be, Bo`, already in `upperCfu_Be_B0ev_clause`'s tuple but not re-exported by `upperCfu_Cpre_clause`), `B0raw(s_*;a) > 0` near the tip
+* **B4 (done later)**: `Re Be(-a) = Re B(s_*)` (Hermitian symmetry of `Be, Bo`, already in `upperCfu_Be_B0ev_clause`'s tuple but not re-exported by `upperCfu_Cpre_clause`), `B0raw(s_*;a) > 0` near the tip
   (inside the proof of `B0ev_saddle_norm_lower`: `|B0raw - L| < L/2`; not exported), and the shift `-â → -a`: `|Be(-â) - Be(-a)| ≤ (Ψ/c)·2‖Be‖_∞/ρ²`, relative `O(1/c)` since `|Be(-a)| ≥ L/4`.
-* **B5 (open)**: constants and the E1/E0 side.  `2^{-1/3} c^{1/3} (κσ)^{-1/2} = 1/s_*` needs `β_tip = κ k_tip^{2/3}` (from `K√K = 3π k_tip`, `K = 2^{2/3}β_tip`, `κ = (3π/2)^{2/3}`, `λ = (k_tip c)^{-2/3}`);
+* **B5 (done later)**: constants and the E1/E0 side.  `2^{-1/3} c^{1/3} (κσ)^{-1/2} = 1/s_*` needs `β_tip = κ k_tip^{2/3}` (from `K√K = 3π k_tip`, `K = 2^{2/3}β_tip`, `κ = (3π/2)^{2/3}`, `λ = (k_tip c)^{-2/3}`);
   `v = κσ̂` versus `κσ`: `(τ/τ̂)^{1/2} = 1 + O(c⁻¹ |Ψ_δ|/τ) = 1 + O(c^{-1/3} v⁻¹)`; `(‖s_*+iσ‖/s_*)^{1/2} = 1 + O(σ²/s_*²)` with `σ_δ ≲ δ`, `s_*² = Kτ`; and `x ≥ chi1` gives `κσ̂(x) ≥ |a_1| + d` (definition of `chi1` and monotonicity of `τ̂`).
 * **Numerical check (mpmath, 30 digits)**: the `δ = 0` tip limit of the band identity.  With `a → 0⁻`: `y² ≈ Yτ`, `Y = π/(2√2)`, `-a = Kτ`, `K^{3/2} = 3π k_tip`, `k_tip = 32 Y^{3/2}/(9π²)`, `W_slit(0) = 1`,
   `2√(2π/(3ξ*)) L/√(-a) → 8/y = A0(y)` requires `L = 4√(3ξ*/(2π))·(32/(3π))^{1/3}`; evaluates to `2.2003683064368573255564271081`, equal to `B0ev(0;0) = 8·6^{1/6}π^{-5/6}√ξ* = 2.20036830643685732555642710` (30 digits).  So the constants of the clause (including `T^{-3/2} = y^{-3}`, `q = 4y²/(1+y²)²`) are consistent at the tip; a full off-tip check needs `G_outer` (no standalone numerics in the repository).
@@ -241,15 +240,6 @@ New leaves (`FormalResearch/ModularBootstrap/FiveTerm/`, none imported by `Modul
   needed), `upperCpre_band` and `upperCpre_band_chi1` (E4's exact band clause for `cpreExp delta c c F psi_t`).
 * E0(i) is not needed as a hypothesis: `upperTip_chart` proves `x'(a(x))=x`, `a(x)<0`, `a(x) = -2^{2/3} beta_tip tau(x)` on `|x-xi*|<r`.
 
-Remaining hypotheses of `upperCpre_band_chi1` (what the E4 assembly must still supply):
-1. `F` from `upperCfu_comb_data` with `M <= C_M lam c` (E2: `||Phi_t|| <= C lam c`; `lam c = (kTip c)^{-2/3}` so `M <= C_M lam`).
-2. `psi_t`: the unproved E0(ii) input (holomorphic, bounded by `Psi`, equal to `psiUp delta` on `-a0<a<0`), as in `upperCpre_global`.
-   NB the two theorems use independent witnesses `r` of the existential `ampB_smooth`; restrict `psi_t` to the smaller ball.
-3. E1: `xi* < chi1`, `tauHat (chi1) = lam c (|a1|+d)/kappa`; E0(iii): `|psiDelta delta tau| <= C_Psi` for `tau>0`.
-4. `x < xi* + rx` for `x<=xsplit` (`xsplit_lt_of_E1`, shrink `nu0max`); `Cpre =ᶠ cpreExp` near `x` (`upperCpre_global`).
-Statement observations: the TeX/E4 band clause holds with `k = c` (no `k_x`); `kappa sigma_hat >= |a_1|/2` is all that is needed of the band
-(the factor `(1-e^{-...})`-type terms do not occur); `delta^2/lambda ~ c^{-4/3} log^2 c <= C/c` is what makes the regulariser modulus harmless
-(`sigma^2/(2 s_*^2)` term), while the arc multiplier `||m_delta(e^{-i psi})||` is cancelled exactly against `Rdel`.
 
 ## Session: ψt from E0, free-phase C_pre clauses, E4 assembly without `Ẽ`; plan for the `Ẽ` clauses (branch `lean-fiveu-e4`)
 
@@ -266,48 +256,11 @@ Statement observations: the TeX/E4 band clause holds with `k = c` (no `k_x`); `k
   `ψt a = psiUp δ a` for `-α<a<0` from `psiUp_eq_psiDelta`, `α = min a1 (K τ0)`; `psiUp` is only used for `a < 0`).  (2) `k := c` is used (TeX's `k_x` is not needed).
   (3) `E4`'s `C` must dominate `C_g(2 + C_c² kp²)` (the `1/k + M² + 1/c` bracket with `M = C_c λ`): this is how the clause `C(δ + c⁻¹)` follows.
 
-### Plan for the `Ẽ` clauses and `B_1` (TeX C11 (2), lines 975-1000)
-
-Target: `∃ B1 ∈ C¹(ℝ)`, `|B1(a)| + |B1'(a)| ≤ C c^{-2/3}`, and the two `Ẽ` bounds, where `Ẽ = -ĥ_0 e^{cL} - Cpre c^{1/3} Ihalf - CsubUp c^{-1/3} J32 - E_odd(B1)`.
-Notation: `B = ampB δ c F ψt (·, a)`, `B(s) = Be(s²) + i s Bo(s²)` (`oddPartI`, real on reals), `â = a + ψt(a)/c`, `σ = σ_δ(a)`.
-
-| TeX step | Lean status | size of what is missing |
-|---|---|---|
-| S0 Hankel edge representation `-ĥ e^{cL} = √(2c/3x) e^{iπ/4} ∫_ℝ conj(upperAmp(v+i/2)) e^{icφ}dv` | **done**: `upperCfu_hankel_of_e1_e2` | - |
-| S1 chart `v = V(s;a)`, `cφ = c(a s + s³/3)`, `B = ampB`, `ampB·(s+iσ)^{-1/2} = conj(upperAmp)·V_s·e^{-iψ s}` for real `s` | **done** for real `|s|<r`: `ampB_edge`, `ampB_smooth_le`, `virPhiDualC_virV_eq`, `psiUp_eq_psiDelta` | change of variables `∫_{|v|<u1} dv → ∫_{|s|<s1} V_s ds` and splitting at `±u1` (Mathlib `integral_comp_mul_deriv`): ~150 lines |
-| S2 deform `[-s1,s1]` above `-iσ` to `Γ_arc^- ∪ Γ_Ai ∪ Γ_arc^+`, `(s+iσ)^{-1/2}` continued with a downward cut | primitive/branch lemmas **done**: `downwardInvSqrt_*`, `upperCfu_laplace_branch`, `upperCfu_rotated_cpow` | Cauchy theorem for `B(s)(s+iσ)^{-1/2}e^{ic(âs+s³/3 + O(s^5))}` on the explicit contour (use rectangle/trapezoid contours, Mathlib `integral_boundary_rect_eq_zero_of_differentiableOn`, not arcs): ~400 lines. NB the exact phase is `c·phiDual(V(s;a);x)`, not the cubic: `ampB` absorbs the difference? No: `virPhiDualC_virV_eq` gives exactly `a s + s³/3` after the chart, so the phase is *exactly* cubic (checked in `UpperBandIdentity` for the saddle) |
-| S3 double IBP on `Γ̃_arc^± ∪ {|u| ≥ u1}` (endpoint terms cancel; `|∂^j Ã| ≤ C e^{-2π|Re u|}`, `φ' ≥ c(1+|u|)`) giving `O(c^{-3/2})` | real-line IBP exists: `ibp_twice_ae`, `phiDual_tail_ibp2` (`LowerKedgeTailIBP`; `CtOsc.ibp_twice`) | (a) complex-path IBP lemma (path `γ` piecewise `C²`, phase `φ∘γ`, `Im φ ≥ 0` on γ): ~250 lines; (b) the amplitude bounds `|∂_u^j Ã| ≤ Ce^{-2π|Re u|}` on the outer half strips from `norm_EeExt_strip_le`, `bd_strip` (`UpperCfuProduct`), `hankelEps` bounds, Cauchy for `j=1,2`: ~300 lines; (c) `φ' ≥ c(1+|u|)` on the outer region (`edgeF` monotonicity, `UpperEdgeSaddle`): ~100 lines |
-| S4 shift `ψ s → â`: `â = -K τ̂` | **done**: `hatA_eq_neg_scale_tauHat`, `gammaFun` | - |
-| S5 secant: `B(s) = Be(-â) + (s²+â)Q_sec + (s²+â)(s²+σ²)R_ev + i s B1 + i s(s²+â)Q_odd`, cross term `q(q+a)` | **done**: `upperCfu_secant`, `upperCfu_secant_remainder_bound`, `upperCfu_cross_term` | the `W_×` bookkeeping (`ϑ1` real, `‖ϑ1‖ ≤ Cλ`) is *not* needed if `Be, Bo` are taken from `evenPart/oddPartI` of the explicit `ampB` directly (as `gammaFun`) |
-| S6 Laplace-Airy: leading `Cpre c^{1/3} Ihalf`, `J32` term, odd term `K1` | **done** on the full line `Im s = d`: `upperCfu_leading_Ihalf`, `upperCfu_secant_J32`, `upperCfu_odd_airy_deriv` (`UpperCfuAiryTerms`), `upperCfu_laplace_*` | replace `Γ_arc ∪ Γ_Ai` by the full line `Im s = d`: tail `O(e^{-c(s1)(c^{2/3}+|v|^{3/2})})`: ~250 lines |
-| S7 remainders `R_ev, Q_odd` on `Γ_Ai`: one IBP, then `∫|w|^{-1/2}e^{-c|w|...}` on the contours `Γ_w` (`-1<v≤2`: `Im w = 2`; `v>2`: reflected saddle segments + `w = ±ξ - iξ`); lobe `v ≤ -1`: horizontal chord | inverse-half-power bounds **done**: `upperCfu_saddle_inverse_half_bound`, `upperCfu_join_inverse_half_bound`, `upperCfu_branch_separation` (`UpperCfuContourBounds`) | contour construction, exponent bound `Re(i c(âs+s³/3))` along `Γ_w`, assembly of `O(c^{-2/3}(1+v₊)^{-1/2})`: ~800 lines (the largest block); lobe: ~300 |
-| S8 `Cpre`: `Be(-â)`, `C¹`, `|Cpre'| ≤ C`, `B0ev` closeness, band | **done**: `upperE4_cpre` | - |
-| S9 `CsubUp`: `Q_sec ≈ (B0ev(0;a) - B0ev(-a;a))/a` up to `C(δ + 1/c)` | **missing** | needs **Lemma BC** (below) at `q = 0` and `q = -a` plus Cauchy divided differences: ~200 lines after BC |
-| S10 `B1(a) := Re Bo(-â;a)`: definition, `C¹` (`oddPart` Cauchy integral in `a`), `|B1|+|B1'| ≤ Cc^{-2/3}`; `K1` bound `|K1 - 2π Ai Ai'| ≤ Cτ v^{-1/2}` (`E4b`-type) | `oddPartI`, `norm_oddPartI_le`, `oddPartI_conj` **done**; `E4b/E4c` **done**; `B1` itself: this session starts it (`UpperB1Param`) | C¹: ~400 lines (copy of `UpperEvenPartParam/UpperGamma/UpperCpreSmooth/UpperCpreGlobal` with the kernel `w/(w²-q)`); smallness needs BC |
-| S11 `E4b` kernel bounds `ΔI, J32`, `Ihalf` | **done**: `e4b`, `e4c` | - |
-
-**Lemma BC (the single missing analytic input of S9, S10; the real bottleneck).**  On a polydisc `|s|,|a| < r_BC` (`δ<δ_BC`, `k ≥ 4`, `‖F‖ ≤ M`,
-`ψ = ψ^up_δ`): `‖B(s;a) e^{iψ(a)s} - B_0(s;a)‖_{C²} ≤ C(δ + 1/k + M)` and `|B_{0,odd}(-a;a)| = 0` for real `a`, where
-`B_0` is the limiting amplitude (`B0raw` for `s ≠ 0`, `B0` at `s = 0`).  Today only the *real saddle value* of the even part is compared
-(`upperCfu_Be_B0ev_clause`, `upperCpre_band`); a polydisc statement needs (i) holomorphy of `B0` across `s = 0` (`B0 = limUnder`; only the
-value `B0 0 0 = L > 0` is proved: `B0_zero_zero_pos`), (ii) the complex-chart edge identity (`ampFix_edge_identity` is real-edge only; extend
-`ampFix` to `|Im b - 1/2| ≤ 1/16` and compare `EeExt_δ/EeExt_0`, `ΔΦ_δ`, `e^F`, `1+ε_H(kb)` with their limits: all explicit and holomorphic), (iii) the regulariser
-root `R_δ/R_0 = 1 + O(δ)` (Lipschitz in `δ`; `regRoot_explicit` is per-`δ`).  Estimate: 600-1000 lines; none of it needs contour integrals.
-Without BC the clauses `|B1| + |B1'| ≤ C c^{-2/3}` and the `CsubUp` identification cannot be proved (a bound at the single point `q=-a`
-does not give `∂_a B1`, and Landau-type interpolation loses a power).
-
-Order of work (each step a new leaf, none changes `UpperDesign/UpperEstimates`):
-1. `B1` definition and `C¹` (S10, structural part; no estimates beyond Cauchy): `UpperB1Param` (odd Cauchy integral), `UpperGammaOdd`, then global `C¹` extension.
-2. Lemma BC (even part first: `CsubUp`, then odd: smallness of `B1`).
-3. S1 change of variables + S2 contour deformation + S6 full-line replacement (the "main term" `Ẽ ≈ remainders` for `v ≤ -1` is then the horizontal chord, shortest).
-4. S3 complex-path double IBP (independent of BC, can start at any time) and S7 remainder bounds.
-The `v ≤ -1` bound `C(c^{-2/3}e^{-|v|^{3/2}/C} + c^{-3/2})` is the cheapest `Ẽ` clause (single horizontal chord `s = σ + i√â`, no secant remainder balance needed beyond sup bounds): suggest proving it first after S1-S3.
-
 ### B1: first structural piece (done; `UpperOddPartParam`, `UpperGammaOdd`, `UpperB1Global`)
 `cauchyOdd_eq` (`oddPart H q = ∫_0^1 H(w_t) w_t/(w_t²-q) dt`, all `‖q‖<ρ²`; `q=0` by continuity), `contDiffAt_cauchyOddP`;
 `gamma1Fun = oddPartI (ampB · a) (-â)` holomorphic on `ball 0 (gammaRad r)`, bounded by `C e^{M+Ψ r}/(r/2)` (`gamma1Fun_holo_of`);
 `upperB1_global(_le)`: `B1 ∈ C¹(ℝ)`, `= b1Exp = Re Γ_1` near each point of `[-A,A]`, crude bounds `|B1| ≤ B`, `|B1'| ≤ 2B/gammaRad r`.
-Still open: `|B1|+|B1'| ≤ C c^{-2/3}` (needs Lemma BC), then the `Ẽ` bounds (S1-S3, S6, S7 above).
+Open at that session: `|B1|+|B1'| ≤ C c^{-2/3}` (needs Lemma BC), then the `Ẽ` bounds (S1-S3, S6, S7 above).
 `E4` as stated is consistent with this: B1 enters only through `E_odd` and the `|B1|` bound, so the `C¹` clause of B1 is done independently of the estimates.
 
 ## S3 (IBP agent)
@@ -373,8 +326,6 @@ Statement observations:
 2. The far end `P_0` (junction with `Γ_Ai`): the leftover boundary terms are `F_g(P_0), F_H(P_0)`; these are `O(λ^{-1} e^{-λ Im φ(P_0)})` and must be absorbed in the "replace `Γ_arc ∪ Γ_Ai` by the full line" step (S6); the TeX's `O(c'^{-3/2})` clause is silent about them.
 3. `Im φ ≥ 0` on the arcs and `|â + s²| ≥ m` (arcs avoid the saddles `±√(-â)`) are contour-design requirements: the arc must start at `±s_1` with `s_1 > s_*` (`m ≥ s_1²/2` when `|â| ≤ s_1²/2`).
 
-Remaining for the S3 clause (hypotheses of the above, not proved here): (i) `‖Ã^{(j)}‖ ≤ C e^{-2π|Re u|}`, `j ≤ 2`, on the outer half strips (strip bound `norm_EeExt_strip_le`/`bd_strip` plus `cauchy_weighted_bounds`; needs holomorphy of `u ↦ conj(A(conj u + i/2))` on the strip minus the cut and `hankelEps` derivative bounds); (ii) `φ'(u) ≥ c(1+|u|)`, `|φ''|,|φ'''| ≤ C`, `Im φ ≥ 0` for `phiDual`/`virPhiDualC` on the real ray (real ray: `edgeF`, `phiDual_tail_ibp2` already gives the real-ray piece with the `OscAmpBound` hypotheses); (iii) the s-chart amplitude `B(s;a)(s+iσ)^{-1/2}` holomorphic on a neighbourhood of the arcs with `C^2` bounds (Lemma BC); (iv) the arc contour itself (S2: use polygonal arcs, `PathData` for segments is `HasDerivAt` of an affine map).
-Next concrete step: S2/S1 (change of variable + deformation to the explicit polygonal contour), then instantiate `upperIbp_cubic_arc` + `upperIbp_tail_arc_ray` (or `phiDual_tail_ibp2`) and absorb `F(P_0)` in S6.
 
 ### Session result: Lemma BC, `CsubUp`, `B1` (branch `lean-fiveu-e4`, commits 77c13bfe .. 8aa7ae4a; all modules `lake build` clean, guards `[propext, Classical.choice, Quot.sound]`)
 
@@ -481,7 +432,7 @@ Done.
   **`upperIbp_etilde_decomp`** (the E4 `Ẽ` *exactly* equals `(P₀-C_pre)c^{1/3}I + (S₀-C_sub)c^{-1/3}J + O₀B₁(K₁-2πAiAi'·1_{1≤v}) + R`), `secC0_eq_gammaFun`, `secB1_eq_gamma1Fun`, `cpreScale_secC0_eq_cpreExp` (`P₀ = cpreExp` when `k = c`).
 * `UpperIbpEtildeBound`: `etilde_bound_arith` (the `v > -1` clause of E4 from the five named inputs below, pure real arithmetic).
 
-**Named inputs still open for `E4`'s `Ẽ`** (none is hidden in a hypothesis restating the conclusion):
+**Named inputs that were open at that session for `E4`'s `Ẽ`** (none is hidden in a hypothesis restating the conclusion):
 1. `hHank`: `H = √(2c/(3x)) e^{iπ/4}·edgePieces` with `k = k_x = 4πcx/3`, `λ = c`, `a = a(x)`.  `upperCfu_hankel_of_e1_e2` gives the integral over all of `ℝ`; the split at `±V(s₁)` needs integrability of the edge integrand, and `(virXPrime a).re = x` (E0).
 2. **`k` mismatch (statement issue):** `E4`'s `C_pre` is `cpreExp δ c c`, i.e. built with `k = c`, while the Hankel identity has `k_x = 4πcx/3` in `1+ε_H(k b)`.  `P₀^{(k_x)} - C_pre = O(c^{-1})` is needed (a Lipschitz-in-`1/k` statement of BC; not proved).  Either define `C_pre` with `k_x` in E4/`E0..` or add this one-line link.
 3. `C_sub` precision: `|S₀ - CsubUp| ≤ C(δ+c^{-1})`.  Only the coarse `csub_secant_close` exists (`O(δ+1/k+M+ε_ψ+Ψ/c+|σ²|)`, linear in `M = O(λ)`); `ECsubReg` of the A5 branch states exactly this.
@@ -525,7 +476,7 @@ same `F` that enters `C_pre`.  Fix (one conjunct each): make `upperE4_cpre` also
 component `-` of `hc₂` in its proof) and the pair-width `∀ k ≥ 2, |epsPrime P c k| ≤ 1/8`; then `upperCfu_hankel_of_edgeHyp` (any `F` with the `BD` identity)
 and `h0Vir_edgeHankelHyp` give the Hankel identity for that `F` inside a re-packed shell.  (`F` is in fact unique: `exp(F₁ - F₂) = 1` on the connected band, `F(i/2) = 0`.)
 
-**S7 (still open); precise reduction.**  `remInt = ∫_{-s₁}^{s₁} (s²+â) H(s) e^{iλΦ̂(s)} dx`, `s = x + i s₁/2`, `Φ̂ = âs + s³/3`,
+**S7 (open at that session); precise reduction.**  `remInt = ∫_{-s₁}^{s₁} (s²+â) H(s) e^{iλΦ̂(s)} dx`, `s = x + i s₁/2`, `Φ̂ = âs + s³/3`,
 `H = [(s²+σ²)R_ev(s²) + i s Q_odd(s²)](s+iσ)^{-1/2}` (the factor `e^{iψ s}` is absorbed in `Φ̂`).  Since `(s²+â)e^{iλΦ̂} = (iλ)⁻¹ ∂_s e^{iλΦ̂}` and `|H'| ≲ |s+iσ|^{-1/2}`
 (on `Im s ≥ 0`: `|s-iσ| ≤ |s+iσ|`, `|s| ≤ |s+iσ|`), for ANY horizontal line `Im s = h ∈ (0, s₁/2]` (rectangle deformation `h ≤ y ≤ s₁/2`, vertical sides `e^{-cλ}`):
 `‖remInt‖ ≲ λ⁻¹ K (λh)^{-1/2} h^{-1/2} exp(-λ h (â - h²/3))` + `e^{-cλ}`.  Choices: `h = 2c^{-1/3}` for `-1 < v ≤ 2` gives `√c‖remInt‖ ≲ c^{-2/3}`; `h = √â` for `v ≤ -1`
