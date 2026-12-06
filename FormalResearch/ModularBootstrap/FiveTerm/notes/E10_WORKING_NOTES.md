@@ -1,3 +1,5 @@
+> Status: done; proof route retained for reference. `E10` is proved (`UpperE10Final.e10`; general weight `gw_e10`, `UpperE10GW`). Declarations are in `THEOREM_MAP.md` (`FiveTerm/Upper*`); the current state is in `../FIVEU_DESIGN.md` (section 4.5) and `../FIVEW_DESIGN.md`.
+
 # FIVE-U E10
 
 ## Design

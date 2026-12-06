@@ -1,8 +1,10 @@
+> Status: done; proof route retained for reference. `E1` is proved (`UpperE1Final.e1`, `e1Of` at the datum level; `e1_of_hyps` and its two hypotheses `E1TaperDeriv` and `E1MiddleBand` were discharged in `UpperE1TaperDeriv` and the later modules). Declarations are in `THEOREM_MAP.md` (`FiveTerm/Upper*`); the current state is in `../FIVEU_DESIGN.md` (section 4.5) and `../FIVEW_DESIGN.md`. Historical run log: sentences below about work that is planned, open, blocked, remaining or not yet done are those of the run in which they were written.
+
 # E1 plan (Lemma C11 (1)); branch lean-fiveu-e1; files FiveTerm/UpperE1*.lean
 
 Conjuncts of `E1` (UpperEstimates.lean l.198) -> TeX (constant_term_slit_strip.tex, proof l.959-961 "(1) Near the tip..."):
 
-| # | conjunct | source / reuse | status |
+| # | conjunct | source / reuse | status at planning (all proved) |
 |---|----------|----------------|--------|
 | 1 | a>=1: Mc(chiSh a)=a-1/4 | Mc continuous, Mc(xi*)=0 (`thetaOutT_zero`, `outerS2`) ; first crossing | planned UpperE1Mc |
 | 2 | Mc''(chiSh a)>0 | `rhoUDeriv_ge` (rho_U'>4/3), `outerS4a` (|dphi''|<=C rt^{-3/2}e^{-pi x}) , r_a>=c lambda | planned |
@@ -28,16 +30,14 @@ Conjuncts of `E1` (UpperEstimates.lean l.198) -> TeX (constant_term_slit_strip.t
    the two clauses; without it `deriv` of a non-differentiable function is `0` and the clauses would be vacuous/garbage, so they must not be "proved" that way.
 3. Heights n0<k<=N: positivity of coshm1 involves `q_sub` (CsubUp, B0 = limUnder ...). Needs `|CsubUp x| <= C` near the tip: E0/E4 input, not E1.
 
-## Status (end of session)
-Proved (all guarded, axioms propext/Classical.choice/Quot.sound; `lake build` of UpperE1Ray and UpperE1Summable, which import the whole chain, succeeds):
+## First session: proved (all guarded, axioms propext/Classical.choice/Quot.sound; `lake build` of UpperE1Ray and UpperE1Summable, which import the whole chain, succeeds):
 - Dphi: `dphi_abs_le_sqrt`. Mc: `chiSh_spec`, `quantile_N_bounds`. Rho: `rc_large`.
 - Quantile: `quantile_clauses` (conjuncts 1-5, constant 16), `first_site_slope` (6).
 - Sigma: `sigmaHat_site_error`, `sigmaHat_spacing` (8, all a>=1 / k>=1).
 - Tau: `chi1_spec` (11), `psi_bound`. Taper: `tauHat_lip_below`. TaperBound: `taper_zeroth` (9, 0th order, a<=2N, nu0<=kTip/10).
 - Summable: `summable_chiTilde` (14). Ray: `ray_bounds` (7: Mc', Mc'' parts only; uses set_option maxHeartbeats 1000000).
-Not done: `xsplit_ge` (to feed ray_bounds), Mc''' and taper derivative clauses (need dphi'''), sum clause 10, height clauses 12-13 (k<=n0, k>N feasible; middle band needs CsubUp), final `e1` assembly.
 
-## Status update (end of second session)
+## Second session: proved
 Branch `lean-fiveu-e1` (not pushed). New since the first status: 
 - `UpperE1Xsplit`: `nsplit_ge`, `xsplit_ge`, `xsplit_lt`.
 - `UpperE1Sum`: `chi_sum` (conjunct 10), plus `tauHatInv_lip`, `chi1_close`.
@@ -45,7 +45,7 @@ Branch `lean-fiveu-e1` (not pushed). New since the first status:
 - `UpperE1Theta3`: `thetaOutT_data3` (Theta''' with decay). `UpperE1Dphi3`: `dphi_third` (|dphi'''| <= C min(r,1)^{-5/2} e^{-pi x}, differentiability of dphi'').
 - `UpperE1Ray3`: `ray_third` (Mc''' <= C c/(1+x) on x >= xi*+r0, Mc'' differentiable).
 - `UpperE1`: `d_small`, `e1_of_hyps (hT : E1TaperDeriv) (hM : E1MiddleBand) : E1`.
-Open (exactly the two hypotheses of `e1_of_hyps`):
+The two hypotheses of `e1_of_hyps` (both discharged later):
 1. `E1TaperDeriv`: chiTilde' >= 0, |chiTilde'/chiSh' - 1| <= C(a^-2 + c^-2/3 a^-4/3), |chiTilde''| <= C chiTilde'/a, |chiTilde'''| <= C chiTilde'/a^2 (a<=2N).
    Needs: j=1 site error for sigmaHat(chiSh a) - airySitePhi (derivative of `sigmaHat_site_error`, uses `exists_airySiteCurve` s1 and phi1 bounds),
    C^3 regularity of tauHat on [xi*+K lam, inf) (psiDelta', psiDelta'', psiDelta''' from dphi', dphi'', dphi''' and langerTauInv derivatives; only psi_deriv_bound exists), IFT/derivative formula for tauHatInv
