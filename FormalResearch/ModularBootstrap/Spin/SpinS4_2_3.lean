@@ -123,7 +123,7 @@ lemma spinS4_2_1_all_quads {C_x p : ℝ} (hp : 0 < p) :
   let E4 : Set (ℝ × ℝ) := {q ∈ E | q.1 < 0 ∧ q.2 < 0}
   have hE1_eq : E1 = E_pp := by
     ext q
-    simp only [E1, E, E_pp, Set.mem_sep_iff, Set.mem_ofPred_eq, spinLongDist]
+    simp only [E1, E, E_pp, Set.mem_ofPred_eq, spinLongDist]
     constructor
     · rintro ⟨⟨h1, h2⟩, hp1, hp2⟩
       rw [abs_of_pos hp1, abs_of_pos hp2] at h2
@@ -175,7 +175,7 @@ lemma spinS4_2_1_all_quads {C_x p : ℝ} (hp : 0 < p) :
       (fun q => by
         change (q ∈ E ∧ q.1 < 0 ∧ 0 < q.2) ↔ ((-q.1, q.2) ∈ E ∧ 0 < -q.1 ∧ 0 < q.2)
         dsimp [E, spinLongDist]
-        simp only [Set.mem_ofPred_eq, neg_sq, abs_neg, Left.neg_pos_iff])
+        simp only [neg_sq, abs_neg, Left.neg_pos_iff])
   have hE3_eq : ∫ q in E3, g q = ∫ q in E1, g q := by
     let e : ℝ × ℝ ≃ᵐ ℝ × ℝ := (MeasurableEquiv.refl ℝ).prodCongr (MeasurableEquiv.neg ℝ)
     have hmp : Measure.map e (volume : Measure (ℝ × ℝ)) = volume := by
@@ -187,7 +187,7 @@ lemma spinS4_2_1_all_quads {C_x p : ℝ} (hp : 0 < p) :
       (fun q => by
         change (q ∈ E ∧ 0 < q.1 ∧ q.2 < 0) ↔ ((q.1, -q.2) ∈ E ∧ 0 < q.1 ∧ 0 < -q.2)
         dsimp [E, spinLongDist]
-        simp only [Set.mem_ofPred_eq, neg_sq, abs_neg, Left.neg_pos_iff])
+        simp only [neg_sq, abs_neg, Left.neg_pos_iff])
   have hE4_eq : ∫ q in E4, g q = ∫ q in E1, g q := by
     let e : ℝ × ℝ ≃ᵐ ℝ × ℝ := (MeasurableEquiv.neg ℝ).prodCongr (MeasurableEquiv.neg ℝ)
     have hmp : Measure.map e (volume : Measure (ℝ × ℝ)) = volume := by
@@ -198,7 +198,7 @@ lemma spinS4_2_1_all_quads {C_x p : ℝ} (hp : 0 < p) :
       (fun q => by
         change (q ∈ E ∧ q.1 < 0 ∧ q.2 < 0) ↔ ((-q.1, -q.2) ∈ E ∧ 0 < -q.1 ∧ 0 < -q.2)
         dsimp [E, spinLongDist]
-        simp only [Set.mem_ofPred_eq, neg_sq, abs_neg, Left.neg_pos_iff])
+        simp only [neg_sq, abs_neg, Left.neg_pos_iff])
   have hax : volume {q : ℝ × ℝ | q.1 = 0 ∨ q.2 = 0} = 0 := by
     have h1 : volume {q : ℝ × ℝ | q.1 = 0} = 0 := by
       have : {q : ℝ × ℝ | q.1 = 0} = {(0 : ℝ)} ×ˢ Set.univ := by ext q; simp
@@ -607,7 +607,7 @@ theorem spinS4_2_3 : SpinS4_2_3 := by
   have hGm_supp : ∀ p : ℝ × ℝ, p ∉ E_far ∪ E_near → Gm p = 0 := by
     intro p hp
     have hge : x₁ ^ 2 ≤ (p.1 ^ 2 + p.2 ^ 2) / 2 := by
-      by_contra hlt; push_neg at hlt
+      by_contra hlt; push Not at hlt
       rcases lt_or_ge (spinLongDist p) (xiStar - δ) with hL | hL
       · exact hp (Or.inl ⟨hlt, hL⟩)
       · exact hp (Or.inr ⟨hlt, hL⟩)

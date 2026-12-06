@@ -106,7 +106,6 @@ theorem hbSitesSrc_vague (K : ℕ) (hK : D.S.card ≤ K) {a b : ℝ}
       s_pos := fun j => (hN (j + N) (by omega)).2.1
       τ_pos := fun j => (hN (j + N) (by omega)).2.2.1
       supp := fun j => by
-        change (m j).ν (hbSiteSet D (hbSiteFun D s (j + N)) ∪ Ici (τ (j + N)))ᶜ = 0
         rw [hbSiteSet_hbSiteFun]
         exact (hm j).2
       s_asymp := fun z hz hzt ε hε => hsh.eventually (hbSiteAsymp_hbSiteFun D hs z hz hzt ε hε)

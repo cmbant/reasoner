@@ -142,7 +142,7 @@ lemma transition_total {δ c a₁ M4 : ℝ} {K4k : ℕ → ℝ} {p4 : ℝ → �
 /-- Real arithmetic of the assembly: `n (C + e + M + T)` with `n ∈ [1/2, 2]`, `|n - 1| ≤ C_n c⁻¹`, `|e| ≤ A X`,
 `c₁' K₁ X ≤ M ≤ C_m K₁ X`, `0 ≤ T ≤ C_t X`, `c⁻¹ ≤ X`. -/
 lemma mass_arith {n Cfl e M T X K1 Cn A Cm Ct c1 cinv : ℝ} (hn1 : 1 / 2 ≤ n) (hn2 : n ≤ 2) (hnC : |n - 1| ≤ Cn * cinv)
-    (hX : 0 < X) (hcinv : cinv ≤ X) (hCn : 0 ≤ Cn) (he : |e| ≤ A * X) (hA : 0 ≤ A) (hK1 : 0 ≤ K1) (hc1 : 0 < c1)
+    (hX : 0 < X) (hcinv : cinv ≤ X) (hCn : 0 ≤ Cn) (he : |e| ≤ A * X) (_hA : 0 ≤ A) (hK1 : 0 ≤ K1) (hc1 : 0 < c1)
     (hMlo : c1 * K1 * X ≤ M) (hMhi : M ≤ Cm * K1 * X) (hT0 : 0 ≤ T) (hT1 : T ≤ Ct * X) :
     Cfl + (c1 / 2 * K1 - (2 * A + |Cfl| * Cn + 2 * Ct)) * X ≤ n * (Cfl + e + M + T) ∧
       n * (Cfl + e + M + T) ≤ Cfl + (2 * Cm * K1 + (2 * A + |Cfl| * Cn + 2 * Ct)) * X := by

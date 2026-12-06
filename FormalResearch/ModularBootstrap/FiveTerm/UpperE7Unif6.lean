@@ -391,7 +391,7 @@ theorem e7_hb3_unifOf (D : UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ νs ≤ kTip
       -airyZero (Nsplit P.toCutoffParams c) := by
     have h1 := hU c hcu (Nsplit P.toCutoffParams c) hN2' (by omega)
     have h2 : UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c (Nsplit P.toCutoffParams c) = airyZero (Nsplit P.toCutoffParams c) := by
-      unfold UpperE8.uSiteOf; exact if_pos (le_refl _)
+      unfold UpperE8.uSiteOf; exact ite_eq_left (le_refl _)
     rw [h2] at h1
     show kappaComb * sigmaHatOf D.toOuterTipDatum P.toCutoffParams c (chiTildeOf D.toOuterTipDatum P.toCutoffParams c (Nsplit P.toCutoffParams c : ℝ)) = _
     linarith

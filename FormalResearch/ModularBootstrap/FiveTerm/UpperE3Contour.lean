@@ -183,33 +183,33 @@ theorem contour_identity {f : ℂ → ℂ} {ud u₀ v₁ vx R : ℝ}
   -- P₁ pieces
   have e1 : ∫ v in (0 : ℝ)..v₁, f ((v : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)) =
       P₁ ((v₁ : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)) - P₁ (((0 : ℝ) : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)) :=
-    hseg_h hc₁ hP₁ hv₁ fun t ht => hm1 _ (by simp [ht.1]) (by simpa using ht.2) (by simp <;> linarith) (by simp; linarith)
+    hseg_h hc₁ hP₁ hv₁ fun t ht => hm1 _ (by simp [ht.1]) (by simpa using ht.2) (by simp) (by simp; linarith)
   have e2 : Complex.I * ∫ t in (1 / 2 : ℝ)..(1 / 2 + ud), f (((0 : ℝ) : ℂ) + (t : ℂ) * Complex.I) =
       P₁ (((0 : ℝ) : ℂ) + ((1 / 2 + ud : ℝ) : ℂ) * Complex.I) - P₁ (((0 : ℝ) : ℂ) + ((1 / 2 : ℝ) : ℂ) * Complex.I) :=
-    hseg_v hc₁ hP₁ (by linarith) fun t ht => hm1 _ (by simp <;> linarith) (by simpa using hv₁) (by simpa using ht.1)
+    hseg_v hc₁ hP₁ (by linarith) fun t ht => hm1 _ (by simp) (by simpa using hv₁) (by simpa using ht.1)
       (by simpa using ht.2)
   have e3 : ∫ v in (0 : ℝ)..v₁, f ((v : ℂ) + Complex.I * ((1 / 2 + ud : ℝ) : ℂ)) =
       P₁ ((v₁ : ℂ) + Complex.I * ((1 / 2 + ud : ℝ) : ℂ)) - P₁ (((0 : ℝ) : ℂ) + Complex.I * ((1 / 2 + ud : ℝ) : ℂ)) :=
     hseg_h hc₁ hP₁ hv₁ fun t ht => hm1 _ (by simp [ht.1]) (by simpa using ht.2) (by simp; linarith)
-      (by simp <;> linarith)
+      (by simp)
   have e4 : Complex.I * ∫ t in (1 / 2 : ℝ)..(1 / 2 + ud), f ((v₁ : ℂ) + (t : ℂ) * Complex.I) =
       P₁ ((v₁ : ℂ) + ((1 / 2 + ud : ℝ) : ℂ) * Complex.I) - P₁ ((v₁ : ℂ) + ((1 / 2 : ℝ) : ℂ) * Complex.I) :=
-    hseg_v hc₁ hP₁ (by linarith) fun t ht => hm1 _ (by simpa using hv₁) (by simp <;> linarith) (by simpa using ht.1)
+    hseg_v hc₁ hP₁ (by linarith) fun t ht => hm1 _ (by simpa using hv₁) (by simp) (by simpa using ht.1)
       (by simpa using ht.2)
   -- P₂ pieces
   have f1 : Complex.I * ∫ t in (1 / 2 : ℝ)..(1 / 2 + ud), f ((v₁ : ℂ) + (t : ℂ) * Complex.I) =
       P₂ ((v₁ : ℂ) + ((1 / 2 + ud : ℝ) : ℂ) * Complex.I) - P₂ ((v₁ : ℂ) + ((1 / 2 : ℝ) : ℂ) * Complex.I) :=
-    hseg_v hc₂ hP₂ (by linarith) fun t ht => hm2 _ (by simp <;> linarith) (by simp; linarith) (by simp; linarith [ht.1])
+    hseg_v hc₂ hP₂ (by linarith) fun t ht => hm2 _ (by simp) (by simp; linarith) (by simp; linarith [ht.1])
       (by simp; linarith [ht.2])
   have f2 : Complex.I * ∫ t in (1 / 2 + ud : ℝ)..(1 / 2 + u₀), f ((v₁ : ℂ) + (t : ℂ) * Complex.I) =
       P₂ ((v₁ : ℂ) + ((1 / 2 + u₀ : ℝ) : ℂ) * Complex.I) - P₂ ((v₁ : ℂ) + ((1 / 2 + ud : ℝ) : ℂ) * Complex.I) :=
-    hseg_v hc₂ hP₂ (by linarith) fun t ht => hm2 _ (by simp <;> linarith) (by simp; linarith) (by simp; linarith [ht.1])
+    hseg_v hc₂ hP₂ (by linarith) fun t ht => hm2 _ (by simp) (by simp; linarith) (by simp; linarith [ht.1])
       (by simp; linarith [ht.2])
   have f3 : ∫ v in v₁..(vx - u₀), f ((v : ℂ) + Complex.I * ((1 / 2 + u₀ : ℝ) : ℂ)) =
       P₂ (((vx - u₀ : ℝ) : ℂ) + Complex.I * ((1 / 2 + u₀ : ℝ) : ℂ)) -
         P₂ ((v₁ : ℂ) + Complex.I * ((1 / 2 + u₀ : ℝ) : ℂ)) :=
     hseg_h hc₂ hP₂ hv₂ fun t ht => hm2 _ (by simp; linarith [ht.1]) (by simp; linarith [ht.2])
-      (by simp; linarith) (by simp <;> linarith)
+      (by simp; linarith) (by simp)
   set D : ℂ := Complex.exp (-Complex.I * (Real.pi / 4 : ℂ)) with hDdef
   have hdir_re : D.re = √2 / 2 := by
     rw [hDdef, exp_neg_I_pi_div_four_eq']; simp
@@ -256,19 +256,19 @@ theorem contour_identity {f : ℂ → ℂ} {ud u₀ v₁ vx R : ℝ}
       P₂ ((R : ℂ) + Complex.I * ((1 / 2 - u₀ : ℝ) : ℂ)) -
         P₂ (((vx + u₀ : ℝ) : ℂ) + Complex.I * ((1 / 2 - u₀ : ℝ) : ℂ)) :=
     hseg_h hc₂ hP₂ hR fun t ht => hm2 _ (by simp; linarith [ht.1]) (by simp; linarith [ht.2])
-      (by simp <;> linarith) (by simp; linarith)
+      (by simp) (by simp; linarith)
   have f6 : Complex.I * ∫ t in (1 / 2 - u₀ : ℝ)..(1 / 2), f ((R : ℂ) + (t : ℂ) * Complex.I) =
       P₂ ((R : ℂ) + ((1 / 2 : ℝ) : ℂ) * Complex.I) - P₂ ((R : ℂ) + ((1 / 2 - u₀ : ℝ) : ℂ) * Complex.I) :=
-    hseg_v hc₂ hP₂ (by linarith) fun t ht => hm2 _ (by simp; linarith) (by simp <;> linarith)
+    hseg_v hc₂ hP₂ (by linarith) fun t ht => hm2 _ (by simp; linarith) (by simp)
       (by simp; linarith [ht.1]) (by simp; linarith [ht.2])
   have f7 : ∫ v in v₁..(vx - u₀), f ((v : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)) =
       P₂ (((vx - u₀ : ℝ) : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)) - P₂ ((v₁ : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)) :=
     hseg_h hc₂ hP₂ hv₂ fun t ht => hm2 _ (by simp; linarith [ht.1]) (by simp; linarith [ht.2])
-      (by simp <;> linarith) (by simp; linarith)
+      (by simp; linarith) (by simp; linarith)
   have f8 : ∫ v in (vx - u₀)..R, f ((v : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)) =
       P₂ ((R : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)) - P₂ (((vx - u₀ : ℝ) : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)) :=
     hseg_h hc₂ hP₂ (by linarith) fun t ht => hm2 _ (by simp; linarith [ht.1]) (by simp; linarith [ht.2])
-      (by simp <;> linarith) (by simp; linarith)
+      (by simp; linarith) (by simp; linarith)
   have f9 : Complex.I * ∫ t in (1 / 2 : ℝ)..(1 / 2 + u₀), f (((vx - u₀ : ℝ) : ℂ) + (t : ℂ) * Complex.I) =
       P₂ (((vx - u₀ : ℝ) : ℂ) + ((1 / 2 + u₀ : ℝ) : ℂ) * Complex.I) -
         P₂ (((vx - u₀ : ℝ) : ℂ) + ((1 / 2 : ℝ) : ℂ) * Complex.I) :=
@@ -281,11 +281,11 @@ theorem contour_identity {f : ℂ → ℂ} {ud u₀ v₁ vx R : ℝ}
     fun hc hab hmem =>
       ((hc.comp (by fun_prop : Continuous fun v : ℝ => (v : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ)).continuousOn
         hmem).mono (by rw [Set.uIcc_of_le hab])).intervalIntegrable
-  have i1 := hcont hc₁ hv₁ fun t ht => hm1 _ (by simp [ht.1]) (by simpa using ht.2) (by simp) (by simp <;> linarith)
+  have i1 := hcont hc₁ hv₁ fun t ht => hm1 _ (by simp [ht.1]) (by simpa using ht.2) (by simp) (by simp; linarith)
   have i2 := hcont hc₂ hv₂ fun t ht => hm2 _ (by simp; linarith [ht.1]) (by simp; linarith [ht.2])
-    (by simp <;> linarith) (by simp <;> linarith)
+    (by simp; linarith) (by simp; linarith)
   have i3 := hcont hc₂ (by linarith : vx - u₀ ≤ R) fun t ht => hm2 _ (by simp; linarith [ht.1]) (by simp; linarith [ht.2])
-    (by simp <;> linarith) (by simp <;> linarith)
+    (by simp; linarith) (by simp; linarith)
   have hsum : ∫ v in (0 : ℝ)..R, f ((v : ℂ) + Complex.I / 2) =
       (∫ v in (0 : ℝ)..v₁, f ((v : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ))) +
       (∫ v in v₁..(vx - u₀), f ((v : ℂ) + Complex.I * ((1 / 2 : ℝ) : ℂ))) +

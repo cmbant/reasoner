@@ -101,7 +101,7 @@ private lemma spinM2_eq_zero_imp {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → �
   have hseq_lim : Tendsto seq atTop (𝓝 p) := by
     have hnat : Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop :=
       (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)).congr
-        (fun n => by simp [Function.comp_def])
+        (fun n => by simp)
     have hinv : Tendsto (fun n : ℕ => (1 : ℝ) / (n + 1 : ℝ)) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop hnat
     have h1 : Tendsto (fun n : ℕ => p.1 + (if 0 ≤ p.1 then (1 : ℝ) else -1) / (n + 1 : ℝ))
@@ -212,7 +212,7 @@ private lemma integrable_g_one24 {a : ℝ} (ha : 2 ≤ a) :
   have hr₁ : 0 < r₁ := inv_pos.mpr hsqa
   have hint_core : IntegrableOn g {r : ℝ | |r| < r₁} volume := by
     have hset : {r : ℝ | |r| < r₁} = Set.Ioo (-r₁) 0 ∪ ({0} ∪ Set.Ioo 0 r₁) := by
-      ext r; simp only [Set.mem_setOf_eq, Set.mem_union, Set.mem_Ioo, Set.mem_singleton_iff, abs_lt]
+      ext r; simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_Ioo, Set.mem_singleton_iff, abs_lt]
       constructor
       · intro ⟨h1, h2⟩
         rcases lt_trichotomy r 0 with hr | rfl | hr
@@ -259,7 +259,7 @@ private lemma integrable_g_one24 {a : ℝ} (ha : 2 ≤ a) :
     refine hdom.integrableOn.mono' hg_meas.restrict ?_
     refine ae_restrict_of_forall_mem (measurableSet_le measurable_const continuous_abs.measurable) fun r hr => ?_
     have hr0 : r ≠ 0 := by
-      intro heq; subst heq; simp only [Set.mem_setOf_eq, abs_zero] at hr; linarith
+      intro heq; subst heq; simp only [Set.mem_ofPred_eq, abs_zero] at hr; linarith
     have hmin1 : min 1 (Real.sqrt a * |r|) = 1 := min_eq_left (by
       have hr' : (Real.sqrt a)⁻¹ ≤ |r| := hr
       calc 1 = Real.sqrt a * (Real.sqrt a)⁻¹ := (mul_inv_cancel₀ hsqa.ne').symm
@@ -269,7 +269,7 @@ private lemma integrable_g_one24 {a : ℝ} (ha : 2 ≤ a) :
     rw [hmin1, Real.one_rpow, mul_one] at h1
     exact h1
   have huniv : (univ : Set ℝ) = {r : ℝ | |r| < r₁} ∪ {r : ℝ | r₁ ≤ |r|} := by
-    ext r; simp only [Set.mem_univ, Set.mem_union, Set.mem_setOf_eq, true_iff]; exact lt_or_ge |r| r₁
+    ext r; simp only [Set.mem_univ, Set.mem_union, Set.mem_ofPred_eq, true_iff]; exact lt_or_ge |r| r₁
   rw [← integrableOn_univ, huniv]
   exact hint_core.union hint_tail
 
@@ -749,7 +749,7 @@ private lemma spinITheta_le {a : ℝ} (ha : 2 ≤ a) {θ : ℝ} (hθ0 : 0 < θ) 
           · have hgy_eq : ∫ y : ℝ, g (x, y) = ∫ y in Set.Icc (-ρ) ρ, f (x, y) := by
               rw [← integral_indicator measurableSet_Icc]
               congr 1; ext y
-              simp only [g, Set.indicator, S₃, Set.mem_setOf_eq, Set.mem_Icc, abs_le]
+              simp only [g, Set.indicator, S₃, Set.mem_ofPred_eq, Set.mem_Icc, abs_le]
               split_ifs with h1 h2 h2 <;> simp_all
             have hcont_y : Continuous (fun y : ℝ => |Ψ (x, y)|) :=
               (hΨ.cont.comp (continuous_const.prodMk continuous_id)).abs
@@ -888,7 +888,7 @@ private lemma spinITheta_le {a : ℝ} (ha : 2 ≤ a) {θ : ℝ} (hθ0 : 0 < θ) 
         exact hS₃_bd
       have huniv : (univ : Set (ℝ × ℝ)) = S₁ ∪ S₂ ∪ S₃ ∪ S₄ := by
         ext p
-        simp only [Set.mem_univ, Set.mem_union, Set.mem_prod, Set.mem_Icc, Set.mem_setOf_eq,
+        simp only [Set.mem_univ, Set.mem_union, Set.mem_prod, Set.mem_Icc, Set.mem_ofPred_eq,
           true_iff, S₁, S₂, S₃, S₄]
         rcases le_or_gt |p.1| ρ with h1 | h1 <;> rcases le_or_gt |p.2| ρ with h2 | h2
         · left; left; left; exact ⟨abs_le.mp h1, abs_le.mp h2⟩
@@ -919,7 +919,7 @@ private lemma spinITheta_le {a : ℝ} (ha : 2 ≤ a) {θ : ℝ} (hθ0 : 0 < θ) 
 
 /-! ### Section 3: Separate holomorphy, real agreement, and bounds for `spinGC` -/
 
-private lemma spinGC_ofReal {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ)
+private lemma spinGC_ofReal {a : ℝ} (_ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ)
     (xL xR : ℝ) : spinGC a Φ (xL : ℂ) (xR : ℂ) = ((spinG a Φ xL xR : ℝ) : ℂ) := by
   unfold spinGC spinG
   have heq : -(∫ p : ℝ × ℝ, (Φ p : ℂ) *
@@ -931,7 +931,7 @@ private lemma spinGC_ofReal {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (
     ext p
     congr 1
     · congr 1; push_cast; ring
-    · push_cast; ring
+    · ring
   rw [heq]
   simpa using spinSliceC_ofReal hΦ (2 * Real.sqrt a * xL) (2 * Real.sqrt a * xR)
 
@@ -1240,7 +1240,7 @@ private lemma spinGC_continuousAt_zero {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ
 
 /-! ### Section 4: Schwarz-squared bound `‖spinDaC a Φ bL bR‖ ≤ 64 M₂[Φ] ‖bL‖² ‖bR‖²` -/
 
-private lemma schwarz_sq_of_even_zero {f : ℂ → ℂ} {M : ℝ} (hM : 0 ≤ M)
+private lemma schwarz_sq_of_even_zero {f : ℂ → ℂ} {M : ℝ} (_hM : 0 ≤ M)
     (hd : DifferentiableOn ℂ f (Metric.ball 0 (1 / 2)))
     (heven : ∀ z : ℂ, f (-z) = f z) (hzero : f 0 = 0)
     (hbd : ∀ z ∈ Metric.ball (0 : ℂ) (1 / 2), ‖f z‖ ≤ M) :
@@ -1433,7 +1433,7 @@ private lemma norm_spinDaC_le_64 {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → �
       have hinv : Tendsto (fun n : ℕ => (1 : ℝ) / (n + 2 : ℝ)) atTop (𝓝 0) :=
         tendsto_const_nhds.div_atTop
           ((tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2)).congr
-            (fun n => by simp [Function.comp_def]))
+            (fun n => by simp))
       have hr : Tendsto (fun n : ℕ => 1 - 1 / (n + 2 : ℝ)) atTop (𝓝 (1 - 0 : ℝ)) :=
         tendsto_const_nhds.sub hinv
       have hc := Complex.continuous_ofReal.continuousAt.tendsto.comp hr
@@ -1800,15 +1800,15 @@ private lemma spinDaC_summable {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ
     positivity
   rcases lt_or_ge q.1 N with hq1 | hq1 <;> rcases lt_or_ge q.2 N with hq2 | hq2
   · exact le_trans (hbd_all q.1 q.2) (by
-      have ha1 : (if q.1 < N ∧ q.2 < N then C_unif else 0) = C_unif := if_pos ⟨hq1, hq2⟩
+      have ha1 : (if q.1 < N ∧ q.2 < N then C_unif else 0) = C_unif := ite_eq_left ⟨hq1, hq2⟩
       linarith)
   · exact le_trans (hbd_strip_R q.1 q.2 hq2) (by
       have ha2 : (if q.1 < N then (1 : ℝ) else 0) * (4 * C_unif * ‖bR‖ ^ 2 * (γ ^ 2) ^ q.2) =
-          4 * C_unif * ‖bR‖ ^ 2 * (γ ^ 2) ^ q.2 := by rw [if_pos hq1, one_mul]
+          4 * C_unif * ‖bR‖ ^ 2 * (γ ^ 2) ^ q.2 := by rw [ite_eq_left hq1, one_mul]
       linarith)
   · exact le_trans (hbd_strip_L q.1 q.2 hq1) (by
       have ha3 : (4 * C_unif * ‖bL‖ ^ 2 * (γ ^ 2) ^ q.1) * (if q.2 < N then (1 : ℝ) else 0) =
-          4 * C_unif * ‖bL‖ ^ 2 * (γ ^ 2) ^ q.1 := by rw [if_pos hq2, mul_one]
+          4 * C_unif * ‖bL‖ ^ 2 * (γ ^ 2) ^ q.1 := by rw [ite_eq_left hq2, mul_one]
       linarith)
   · exact le_trans (hbd_tail q.1 q.2 hq1 hq2) (by
       have ha4 : (64 * spinM2 a Φ * ‖bL‖ ^ 2 * ‖bR‖ ^ 2 * (γ ^ 2) ^ q.1) * (γ ^ 2) ^ q.2 =

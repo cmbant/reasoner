@@ -34,7 +34,7 @@ lemma spinThermalXVac_swap_eq (a βL βR : ℝ) :
 
 lemma liouvilleCone_swap_iff (τ : ℝ) (p : ℝ × ℝ) :
     p.swap ∈ liouvilleCone τ ↔ p ∈ liouvilleCone τ := by
-  simp only [liouvilleCone, mem_setOf_eq, Prod.fst_swap, Prod.snd_swap]
+  simp only [liouvilleCone, Set.mem_ofPred_eq, Prod.fst_swap, Prod.snd_swap]
   constructor
   · rintro ⟨h1, h2, h3⟩
     exact ⟨h2, h1, by linarith⟩
@@ -45,7 +45,7 @@ lemma isClosed_liouvilleCone (τ : ℝ) : IsClosed (liouvilleCone τ) := by
   have h : liouvilleCone τ = {p : ℝ × ℝ | 0 ≤ p.1} ∩
       ({p : ℝ × ℝ | 0 ≤ p.2} ∩ {p : ℝ × ℝ | τ ≤ p.1 + p.2}) := by
     ext p
-    simp [liouvilleCone, and_assoc]
+    simp [liouvilleCone]
   rw [h]
   exact (isClosed_le continuous_const continuous_fst).inter
     ((isClosed_le continuous_const continuous_snd).inter
@@ -85,15 +85,15 @@ theorem spin_swap_symmetrize {a τ : ℝ} (μ : Measure (ℝ × ℝ))
       atomMeasure (Sum.elim (x j) (Prod.swap ∘ x j)) (Sum.elim (d j) (d j))) := by
     rw [hmap]
     refine Measure.ext fun A hA => ?_
-    rw [Measure.add_apply, hμ, Measure.sum_apply _ hA, Measure.sum_apply _ hA,
-      Measure.sum_apply _ hA, ← ENNReal.tsum_add]
+    rw [add_apply, hμ, Measure.sum_apply _ hA, Measure.sum_apply _ hA,
+      Measure.sum_apply _ hA, ← tsum_add]
     refine tsum_congr fun j => ?_
-    rw [atomMeasure_sum_type, Measure.add_apply]
+    rw [atomMeasure_sum_type, add_apply]
   have hIC : IsIntegerCounting (μ + μ.map Prod.swap) := by
     rw [hsum]
     refine isIntegerCounting_tsum_atoms _ _ (fun j i => ?_) (fun K hK => ?_)
     · rcases i with i | i <;> simp [hd j i]
-    · rw [← hsum, Measure.add_apply, Measure.map_apply measurable_swap hK.isClosed.measurableSet]
+    · rw [← hsum, add_apply, Measure.map_apply measurable_swap hK.isClosed.measurableSet]
       have hpre : Prod.swap ⁻¹' K = Prod.swap '' K := (congrFun image_swap_eq_preimage_swap K).symm
       rw [hpre]
       exact ENNReal.add_lt_top.2 ⟨hfin K hK, hfin _ (hK.image continuous_swap)⟩
@@ -106,7 +106,7 @@ theorem spin_swap_symmetrize {a τ : ℝ} (μ : Measure (ℝ × ℝ))
       ext p
       simp only [mem_preimage, mem_compl_iff]
       rw [liouvilleCone_swap_iff]
-    rw [Measure.add_apply, Measure.map_apply measurable_swap (isClosed_liouvilleCone τ).measurableSet.compl,
+    rw [add_apply, Measure.map_apply measurable_swap (isClosed_liouvilleCone τ).measurableSet.compl,
       hpre, hsupp, add_zero]
   refine ⟨μ + μ.map Prod.swap, hIC, hinv, hsupp', ?_, ?_⟩
   · intro β hβ

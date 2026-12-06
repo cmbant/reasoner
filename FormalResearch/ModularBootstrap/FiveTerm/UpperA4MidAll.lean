@@ -177,8 +177,8 @@ theorem mid_pt_allOf (D : OuterStrip.UpperDatum) {C0 C1 Cs CT Ca K a0 : ℝ} {na
     (UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c) (UpperE8.epsUOf D P c)
     (deriv (UpperE1.chiTildeOf D.toOuterTipDatum P.toCutoffParams c) (n : ℝ))
     (UpperE1.xj1Of D.toOuterStripDatum P.toCutoffParams c (n : ℝ)) (UpperE8.wtip_tail_hypOf D P c)
-    (fun k _ hk => by unfold UpperE8.uSiteOf; rw [if_pos hk])
-    (fun k hk => by unfold UpperE8.epsUOf; rw [if_neg (fun h => absurd h.2 (by omega))]) hCθ hν hc h3a hS hnode hW
+    (fun k _ hk => by unfold UpperE8.uSiteOf; rw [ite_eq_left hk])
+    (fun k hk => by unfold UpperE8.epsUOf; rw [ite_eq_right (fun h => absurd h.2 (by omega))]) hCθ hν hc h3a hS hnode hW
     (fun k hk0 hk1 hk2 => hwex k hk0 (by have h3 : (P.n0 : ℝ) < k := (by exact_mod_cast hk0); linarith only [h3, h3a, ha0]) hk2) hwbr (hxd n hn2 (by omega)) (fun k _ _ => le_rfl) hdisp (fun m h3 h4 hA => UpperE8.t1_rel_airyOf D.toOuterTipDatum hC0 hS P.toCutoffParams c hnode (Cd := Cs) (Λ := lam c) hdisp
       (n := m) h3 h4 hA) (fun k => ?_) hS5 hS1 hinv hn hnN hnn0 hcosh hη0
     (coshm1_eq_sinh_gen hcosh) hη4 hη2 hxj hq hΛ hcell hpref

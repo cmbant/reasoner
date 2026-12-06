@@ -426,7 +426,6 @@ theorem tip_linear_moment (P : CutoffParams) (hν : P.ν0 ≤ kTip / 10) (M : �
       ∫ y in Ioc xiStar (chiSh P c 1), 2 * deriv (Mc P c) y * tauHat P c y := by
     change ∫ y in Ioc xiStar (chiSh P c 1), 2 * deriv (Mc P c) y * tauHatOf virasoroOuterTipDatum P c y = _
     exact setIntegral_congr_fun measurableSet_Ioc fun y hy => by
-      change 2 * deriv (Mc P c) y * tauHatOf virasoroOuterTipDatum P c y = 2 * deriv (Mc P c) y * tauHat P c y
       rw [tauHatOf_virasoro P c hy.1.le]
   have hint2 : ∫ a in (1 : ℝ)..((K : ℝ) + 1 / 2),
         tauHatOf virasoroOuterTipDatum P c (chiShOf virasoroOuterTipDatum.toOuterStripDatum P c a) =

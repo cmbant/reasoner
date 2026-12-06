@@ -343,7 +343,7 @@ private lemma shifted_tail_o6_witness {X_base : ℂ → ℂ} {β₀₀ β₁₁ 
     (hF_base : HasGenRationalAiryCoeffs X_base β₀₀ β₁₁) (hneg_bi : 0 < -(β₀₀ + β₁₁))
     {p γ θ lam : ℝ} (hp : 1 / 2 < p) (hp1 : p < 1) (hγ : 0 ≤ γ) (hθ : 0 ≤ θ) (hlam : 0 < lam)
     {u_star M_α_unif K_post δ₁ c₁_u c₂_u U1 : ℝ}
-    (hM_α : 0 < M_α_unif) (hKp : 1 ≤ K_post) (hδ₁ : 0 < δ₁) (hc₁_u : 0 < c₁_u) (hc₂_u : 0 < c₂_u) (hU1_nn : 0 ≤ U1)
+    (hM_α : 0 < M_α_unif) (_hKp : 1 ≤ K_post) (hδ₁ : 0 < δ₁) (hc₁_u : 0 < c₁_u) (hc₂_u : 0 < c₂_u) (hU1_nn : 0 ≤ U1)
     (W_of : ∀ K : ℝ, K_post ≤ K → ∃ W : CeTwoEdgeLiftWitness X_base p γ θ lam K, W.M_α ≤ M_α_unif)
     (hlow_all : ∀ {K c : ℝ}, 1 ≤ K → 2000 ≤ c → 8 * K ^ 3 ≤ c → (K / δ₁) ^ 3 ≤ c →
       ∀ {α_val : ℝ}, 0 ≤ α_val → α_val ≤ M_α_unif →
@@ -469,7 +469,7 @@ private lemma shifted_tail_o6_witness {X_base : ℂ → ℂ} {β₀₀ β₁₁ 
     rw [Fin.sum_univ_two]
     have h10 : (1 : Fin 2) ≠ 0 := by decide
     simp only [h10, ↓reduceIte]
-    split_ifs <;> first | exact absurd hKp_K ‹_› | exact absurd hc_min ‹_› | (dsimp [W]; ring)
+    split_ifs; first | (dsimp [W]; ring)
   have hD_fun : D_src K c = fun u : ℝ => (-lam_β) * convSourceFamily p γ θ lam c u := by
     ext u; dsimp [D_src]; ring
   rw [hF_fun, hD_fun] at hpos

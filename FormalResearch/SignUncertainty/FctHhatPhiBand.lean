@@ -172,7 +172,7 @@ theorem fctPhiHat_band_taylorK (kind : StripKernelChoice) [KernelBandFacts kind]
       change 7 / 16 < z.re; rw [this]; norm_num
     have hlconv : Convex ℝ {z : ℂ | z.re = 1} := by
       intro x hx y hy a b _ _ hab
-      simp only [Set.mem_setOf_eq, Complex.add_re, Complex.smul_re, smul_eq_mul] at hx hy ⊢
+      simp only [Set.mem_ofPred_eq, Complex.add_re, Complex.smul_re, smul_eq_mul] at hx hy ⊢
       rw [hx, hy]; linarith only [hab]
     have hq := quad_of_second_bound hU hlconv (show (1 : ℂ) ∈ {z : ℂ | z.re = 1} by simp) hlsub hΦd hΦ'1
       (M := (2 * K2 * (|Cd| / Real.log 2) + 4000 * Kβ) * c⁻¹) (fun z hz => by

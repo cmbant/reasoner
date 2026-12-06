@@ -135,12 +135,12 @@ lemma far_sum_le {n L : ℕ} (hn : 2 ≤ n) :
     have h := inv_dist_cube_le (n := n) (k := k) (by omega) (by omega) hk.1
     refine h.trans ?_
     by_cases hkn : k < n
-    · rw [if_pos hkn]
+    · rw [ite_eq_left hkn]
       have hkr : (k : ℝ) ≤ n := by exact_mod_cast hkn.le
       have : |(n : ℝ) - k| = ((n - k : ℕ) : ℝ) := by
         rw [Nat.cast_sub hkn.le]; exact abs_of_nonneg (by linarith only [hkr])
       simp only [hφ]; rw [this]
-    · rw [if_neg hkn]
+    · rw [ite_eq_right hkn]
       have hk' : n < k := lt_of_le_of_ne (not_lt.1 hkn) (Ne.symm hk.1)
       have hkr : (n : ℝ) ≤ k := by exact_mod_cast hk'.le
       have : |(n : ℝ) - k| = ((k - n : ℕ) : ℝ) := by
@@ -223,7 +223,7 @@ theorem prod_shift_airy {n L : ℕ} (hn : 2 ≤ n) {e : ℕ → ℝ} {v v' δ ρ
     · subst hkn
       have h1 := inv_sq_diff_le (D := -v - airyZero k) (D' := -v' - airyZero k) hρ
         (by rw [abs1]; exact hv) (by rw [abs1]; exact hv') hD
-      simp only [if_true]
+      simp only [ite_true]
       calc e k * |1 / (-v' - airyZero k) ^ 2 - 1 / (-v - airyZero k) ^ 2| ≤ e k * (2 * δ / ρ ^ 3) :=
             mul_le_mul_of_nonneg_left h1 (he k)
         _ = 2 * δ * e k / ρ ^ 3 + 0 := by ring
@@ -233,7 +233,7 @@ theorem prod_shift_airy {n L : ℕ} (hn : 2 ≤ n) {e : ℕ → ℝ} {v v' δ ρ
       have hρk' : |airyZero k - airyZero n| / 4 ≤ |-v' - airyZero k| := by
         rw [abs1]; linarith only [hk' k hkm'.1 hkn]
       have h1 := inv_sq_diff_le (D := -v - airyZero k) (D' := -v' - airyZero k) (by positivity) hρk hρk' hD
-      simp only [hkn, if_false, zero_add]
+      simp only [hkn, ite_false, zero_add]
       calc e k * |1 / (-v' - airyZero k) ^ 2 - 1 / (-v - airyZero k) ^ 2|
           ≤ Eb * (2 * δ / (|airyZero k - airyZero n| / 4) ^ 3) := by
             refine mul_le_mul (hEb k) h1 (abs_nonneg _) hEb0
@@ -254,7 +254,7 @@ theorem prod_shift_airy {n L : ℕ} (hn : 2 ≤ n) {e : ℕ → ℝ} {v v' δ ρ
       rw [← Finset.sum_erase (Icc 2 L) (f := fun k => if k = n then (0 : ℝ) else
         128 * Eb * δ * (1 / |airyZero k - airyZero n| ^ 3)) (a := n) (by simp)]
       refine Finset.sum_congr rfl fun k hk => ?_
-      rw [if_neg (Finset.ne_of_mem_erase hk)]
+      rw [ite_eq_right (Finset.ne_of_mem_erase hk)]
     rw [e2, ← Finset.mul_sum]
     have := far_sum_le (n := n) (L := L) hn
     have h128 : 0 ≤ 128 * Eb * δ := by positivity

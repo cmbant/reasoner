@@ -54,7 +54,7 @@ theorem chart_phase_derivs {V V1 V2 : ℝ → ℝ} {s₂ x' ah : ℝ}
     have h2 : HasDerivAt (fun r : ℝ => ah * r + r ^ 3 / 3) (ah + t ^ 2) t := by
       have := ((hasDerivAt_id t).const_mul ah).add ((hasDerivAt_pow 3 t).div_const 3)
       refine this.congr_deriv ?_
-      simp only [id, Nat.cast_ofNat]
+      simp only [Nat.cast_ofNat]
       ring
     have h3 : HasDerivAt (fun r => phiDual (V r) x') (ah + t ^ 2) t :=
       h2.congr_of_eventuallyEq (by filter_upwards [hopen t ht] with r hr using hph r hr)

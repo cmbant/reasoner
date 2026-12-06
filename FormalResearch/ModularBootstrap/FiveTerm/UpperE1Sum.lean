@@ -142,7 +142,7 @@ theorem chi1Of_close (D : OuterTipDatum) (P : CutoffParams) : ∃ c1 : ℝ, 1 �
     have hN1 : (1 : ℝ) ≤ 2 * (Nsplit P c : ℝ) := by
       have : (1 : ℝ) ≤ (Nsplit P c : ℝ) := by exact_mod_cast hN
       linarith
-    rw [if_pos hN1]  -- deprecated alias is fine
+    rw [ite_eq_left hN1]  -- deprecated alias is fine
     have hθ : thetaCut (1 / (Nsplit P c : ℝ)) = 1 := by
       apply thetaCut_one_of_le
       have : (1 : ℝ) ≤ (Nsplit P c : ℝ) := by exact_mod_cast hN

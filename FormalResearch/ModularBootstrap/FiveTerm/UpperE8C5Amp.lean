@@ -68,7 +68,7 @@ theorem chiTildeOf_window (D : OuterStrip.OuterTipDatum) (P : CutoffParams) (hν
   have hle : chiTildeOf D P c a ≤ chiTildeOf D P c (3 * N) := hmono ha h3N haN
   have heq : chiTildeOf D P c (3 * N) = chiShOf D.toOuterStripDatum P c (3 * N) := by
     unfold chiTildeOf
-    rw [if_neg (not_le.mpr (by linarith [hNge.1]))]
+    rw [ite_eq_right (not_le.mpr (by linarith [hNge.1]))]
   have h3c : 3 * N ≤ kTip / 4 * c := by nlinarith only [hNle, mul_nonneg (sub_nonneg.2 hν) hc0.le, hk, hc0]
   obtain ⟨-, -, hup, -⟩ := hsz c hcx (3 * N) h3N h3c
   have hl := lam_rpow_le hc0 (by positivity : 0 < 3 * P.ν0) (by linarith : 0 ≤ 3 * N) (by nlinarith only [hNle, hc0])

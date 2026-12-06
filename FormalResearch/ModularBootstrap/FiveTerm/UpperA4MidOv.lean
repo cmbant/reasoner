@@ -24,7 +24,7 @@ open FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm UpperA4MidG
 /-- The three overflow terms against `λ q` and `δv`, `q = n^{-1/3}`. -/
 lemma ov_bound {κ K0 Cs lam q σ n en D : ℝ} (hκ : 0 < κ) (hK0 : 1 ≤ K0) (hCs : 0 ≤ Cs) (hlam : 0 < lam)
     (hq : 0 < q) (hq3 : q ^ 3 * n = 1) (hn : 1 ≤ n) (hσ1 : κ * q / 8 ≤ σ) (hσ2 : σ ≤ 60000 * (κ * q))
-    (hen0 : 0 ≤ en) (hen : en ≤ Cs * lam) (hD : 3 / 8 * σ ≤ D) :
+    (_hen0 : 0 ≤ en) (hen : en ≤ Cs * lam) (hD : 3 / 8 * σ ≤ D) :
     4 * π * (2 * σ * K0 / n / σ) + 2 * (2 * σ * K0 / n) * en / (3 / 8 * σ) ^ 3 +
         128 * (Cs * lam) * (2 * σ * K0 / n) * (n + 1) ≤
       (2048 * 64 / 27 * K0 * Cs / κ ^ 2 + 512 * 60000 * κ * Cs * K0) * (lam * q) +

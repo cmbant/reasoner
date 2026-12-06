@@ -66,7 +66,7 @@ theorem spin_int_measure {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (ha : 
   have hT0 : 0 < T_log := by linarith only [hT32]
   have hκ_pos : 0 < κ := by linarith only [hκ0]
   set S := spinShellSetup (ha4096.trans ha) hT1 hκ_pos hκ1 ν₀ hres with hSdef
-  haveI : SigmaFinite S.ν0 := sigmaFinite_spinShellSetup_nu0 _ _ _ _ _ _
+  have : SigmaFinite S.ν0 := sigmaFinite_spinShellSetup_nu0 _ _ _ _ _ _
   have hstep : ∀ (j : ℕ) (Sg lam : Measure ↥(staircaseR T_log)), S.Inv j Sg lam →
       ∃ σ μ Rp Rm : Measure ↥(staircaseR T_log), S.AggStep j lam σ μ Rp Rm :=
     fun j Sg lam hI => spinShellSetup_aggStep ha4096 ha hT_lo hT_hi hκ0 hκ1 hasymp ν₀ hres hI
@@ -90,9 +90,9 @@ theorem spin_int_measure {a₄ a T_log κ : ℝ} (ha4096 : 4096 ≤ a₄) (ha : 
     rw [hμR, Measure.map_apply measurable_subtype_coe hA, hνX, Measure.sum_apply _ hAp,
       Measure.sum_apply _ hA]
     refine tsum_congr fun j => ?_
-    rw [hσeq j, atomMeasure_apply _ _ hA, Measure.coe_finsetSum, Finset.sum_apply]
+    rw [hσeq j, atomMeasure_apply _ _ hA, FunLike.coe_sum, Finset.sum_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hAp]
+    rw [smul_apply, smul_eq_mul, Measure.dirac_apply' _ hAp]
     simp [Set.indicator_apply]
   have hloc : ∀ K : Set (ℝ × ℝ), IsCompact K →
       Measure.sum (fun j => atomMeasure (fun i => (x j i : ℝ × ℝ)) (d j)) K < ∞ := by

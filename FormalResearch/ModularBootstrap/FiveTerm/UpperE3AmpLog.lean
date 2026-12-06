@@ -195,7 +195,7 @@ lemma localAmp_negI_mul_pow (p : ℕ) {S : Set ℂ} {m : ℝ} (hm : 0 < m)
     have hopen : {z : ℂ | 0 < z.im} ∈ 𝓝 b :=
       (isOpen_lt continuous_const Complex.continuous_im).mem_nhds (hS b hb).1
     filter_upwards [hopen] with z hz
-    have hz0 : z ≠ 0 := fun h => by simpa [h] using hz
+    have hz0 : z ≠ 0 := fun h => by simp [h] at hz
     have hd : HasDerivAt (fun w : ℂ => (-Complex.I * w) ^ p)
         ((p : ℂ) * (-Complex.I * z) ^ (p - 1) * (-Complex.I)) z := by
       have h1 : HasDerivAt (fun w : ℂ => -Complex.I * w) (-Complex.I) z := by

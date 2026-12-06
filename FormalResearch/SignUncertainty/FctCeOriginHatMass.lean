@@ -43,7 +43,7 @@ lemma BSym.weaken {δ M α β : ℝ} {K : ℕ → ℝ} {p : ℝ → ℝ} (h : BS
 /-- Integrability and `|∫ p| ≤ 2 K₀ M (3a₀/2)^{-(β-1)} c^{(β-1)/2}/(β-1)` for a `BSym` piece with `1 < β`. -/
 lemma hat_bsym_bound {δ c a₀ M α β : ℝ} {K : ℕ → ℝ} {p : ℝ → ℝ} (hc : 0 < c) (ha₀ : 0 < a₀)
     (hδa : a₀ * c ^ (-(1 / 2 : ℝ)) ≤ δ) (hδ32 : 3 / 2 * δ ≤ 1) (hM : 0 ≤ M) (hβ : 1 < β)
-    (h : BSym δ M α β K p) (hαβ : α ≤ β) :
+    (h : BSym δ M α β K p) (_hαβ : α ≤ β) :
     Integrable p ∧ |∫ x, p x| ≤ 2 * K 0 * M * ((3 * a₀ / 2) ^ (-(β - 1)) * c ^ ((β - 1) / 2)) / (β - 1) := by
   have hδ : 0 < δ := lt_of_lt_of_le (by positivity) hδa
   obtain ⟨hi, hl⟩ := l1_profile_eq ((h.weaken hM).profile hM) (h.K_nonneg 0) hM hδ hδ32 hβ

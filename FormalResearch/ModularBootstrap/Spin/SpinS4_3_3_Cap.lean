@@ -26,7 +26,7 @@ open scoped Real ENNReal
 
 namespace FormalResearch.ModularBootstrap.Spin
 
-lemma lintegral_xi_d_s4_3 {f : ℝ × ℝ → ℝ≥0∞} (hf : Measurable f) :
+lemma lintegral_xi_d_s4_3 {f : ℝ × ℝ → ℝ≥0∞} (_hf : Measurable f) :
     ∫⁻ y : ℝ × ℝ, f y = ENNReal.ofReal 2 * ∫⁻ q : ℝ × ℝ, f (q.1 + q.2, q.1 - q.2) := by
   let e₁ : ℝ × ℝ ≃ᵐ ℝ × ℝ :=
     { toEquiv :=
@@ -67,7 +67,7 @@ lemma lintegral_xi_d_s4_3 {f : ℝ × ℝ → ℝ≥0∞} (hf : Measurable f) :
     have hmap_s1 : Measure.map s1 (volume : Measure (ℝ × ℝ)) =
         ENNReal.ofReal (1 / 2) • (volume : Measure (ℝ × ℝ)) := by
       ext s hs
-      rw [Measure.map_apply s1.measurable hs, Measure.smul_apply, smul_eq_mul,
+      rw [Measure.map_apply s1.measurable hs, smul_apply, smul_eq_mul,
         ← lintegral_indicator_one hs]
       have h_lhs : ∀ g : ℝ × ℝ → ℝ≥0∞, Measurable g →
           ∫⁻ q : ℝ × ℝ, g (s1 q) = ENNReal.ofReal (1 / 2) * ∫⁻ q : ℝ × ℝ, g q := by

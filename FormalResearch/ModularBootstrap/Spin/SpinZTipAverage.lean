@@ -169,7 +169,7 @@ The averaging density is that of the paper (`P_u(φ)` between `3/5` and `5/3`), 
 along the real Möbius automorphism `w ↦ (w + u)/(1 + u w)`, `u = (b' - t)/r`. -/
 theorem tip_average {t r a σ L0 P D3 D2 c0 c1 : ℝ} {Φ ζ : ℂ → ℂ}
     (hr : 0 < r) (ha : 0 ≤ a) (hσ : 0 ≤ σ) (hP : 0 ≤ P) (hD3 : 0 ≤ D3) (hD2 : 0 ≤ D2)
-    (hc0 : 0 < c0) (hc1 : 0 ≤ c1)
+    (hc0 : 0 < c0) (_hc1 : 0 ≤ c1)
     (hΦ : DifferentiableOn ℂ Φ (ball (t : ℂ) (5 * r)))
     (hcirc : ∀ b : ℂ, ‖b - t‖ = r → b ≠ t + r →
       Real.log ‖Φ b‖ ≤ L0 + P * Real.log (1 + ((ζ b).re)⁻¹) +

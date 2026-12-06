@@ -50,8 +50,8 @@ theorem scalar_ift {g : ℂ × (ℂ × ℂ) → ℂ} {x0 : ℂ} {q0 : ℂ × ℂ
       (ContinuousLinearMap.snd ℂ ℂ (ℂ × ℂ))
   have hl : ∀ v, finv (f' v) = v := by
     intro v
-    simp only [finv, f', ContinuousLinearMap.prod_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.comp_apply,
+    simp only [finv, f', ContinuousLinearMap.prod_apply, smul_apply,
+      sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.coe_snd', ContinuousLinearMap.inr_apply]
     refine Prod.ext ?_ rfl
     show g1⁻¹ • (g' v - g' (0, v.2)) = v.1
@@ -61,8 +61,8 @@ theorem scalar_ift {g : ℂ × (ℂ × ℂ) → ℂ} {x0 : ℂ} {q0 : ℂ × ℂ
     ring
   have hr : ∀ w, f' (finv w) = w := by
     intro w
-    simp only [finv, f', ContinuousLinearMap.prod_apply, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.comp_apply,
+    simp only [finv, f', ContinuousLinearMap.prod_apply, smul_apply,
+      sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.coe_snd', ContinuousLinearMap.inr_apply]
     refine Prod.ext ?_ rfl
     show g' ((g1⁻¹ • (w.1 - g' (0, w.2)), w.2)) = w.1

@@ -35,7 +35,7 @@ lemma rpow_cube_data {k : ℝ} (hk : 0 < k) : ∃ q : ℝ, 0 < q ∧ q ^ 3 = k �
   · rw [← Real.rpow_natCast, ← Real.rpow_mul hk.le]; norm_num
   · rw [← Real.rpow_natCast, ← Real.rpow_mul hk.le, Real.rpow_neg hk.le]; norm_num
 
-lemma far_arith {Ce E L l q e2 : ℝ} (hCe : 0 ≤ Ce) (hE : 0 ≤ E) (hL : 0 < L) (hl : 0 < l) (hq : 0 < q)
+lemma far_arith {Ce E L l q e2 : ℝ} (hCe : 0 ≤ Ce) (_hE : 0 ≤ E) (hL : 0 < L) (hl : 0 < l) (hq : 0 < q)
     (he : e2 ≤ E * l ^ 3) :
     Ce * (e2 / (3 * l * q ^ 2 / (4 * L)) ^ 2) ≤ (16 * Ce * E * L ^ 2 / 9) * (l * (1 / q ^ 4)) := by
   have hm : 0 < (3 * l * q ^ 2 / (4 * L)) ^ 2 := by positivity

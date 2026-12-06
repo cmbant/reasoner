@@ -591,7 +591,6 @@ lemma fctWarpFJ_center_epsK (kind : StripKernelChoice) {K4 ε : ℝ} (hK4 : 1 �
       max_at_crit_of_antitone (lo := τ_lo) (hi := τ_hi) (ctr := τ_1)
         (fun τ hτ => (hPhi1_deriv_eq τ (hIcc_sq hτ).2.1 (hIcc_sq hτ).2.2.1).1)
         hPhi1_tau_anti (by
-          change (L_ctr - c⁻¹ * ctTheta1 ε) - fjFcrit nfun θt c⁻¹ (τ_1 ^ 2) + c⁻¹ * deriv (fctThetaD v01) τ_1 = 0
           rw [← (hPhi1_deriv_eq τ_1 hτ1_pos hτ1_4_lt).2]
           exact hPB.crit (L_ctr, 0) hL_mem_dom)
         hτ1_in hτ0_in

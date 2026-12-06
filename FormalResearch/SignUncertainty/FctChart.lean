@@ -160,7 +160,7 @@ lemma step_B : ∃ c : ℝ, 0 ≤ c ∧ ∃ ε0 : ℝ, 0 < ε0 ∧ ∀ {Ω : Set
     exact ⟨by linarith [this.1], this.2⟩
   · intro p hp
     have h1 := (hwspec p hp).2.1
-    simp only [neg_mul] at h1
+    simp only at h1
     have h2 : m0 * (a0 * ℓ p) = ℓ p := by
       rw [hm0def, ha0def]
       have : Real.pi ^ 2 ≠ 0 := by positivity

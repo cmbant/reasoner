@@ -62,9 +62,9 @@ Mismatches are *constant plus linear in the node distance δ*: `E₁ ≤ e0 + e1
 `(H1)` the constant mismatches are `≤ C_I εb/8`; `(H2)` the AM-GM remainder of the linear ones is `≤ C_I εb/8` (per unit);
 `(H3)` the absolute errors `Erem ≤ amp C_I Z/4 + amp rn C_I εb/8`. -/
 theorem mid_final {amp rn Z CI εb δ Ai2 gA Gt Bk qn qx P1 E1 Erem e0 e1 m0 m1 s0 s1 kq : ℝ}
-    (hamp : 0 ≤ amp) (hrn : 0 ≤ rn) (hZ : 0 ≤ Z) (hCI : 0 ≤ CI) (hεb : 0 ≤ εb) (hδ : 0 ≤ δ) (hGt : 0 < Gt)
-    (he0 : 0 ≤ e0) (he1 : 0 ≤ e1) (hs1 : 0 ≤ s1) (hm1 : 0 ≤ m1) (hkq : 0 ≤ kq)
-    (hBk : Bk = rn * (1 + CI * εb) - qn + CI * Z) (hBk0 : 0 ≤ Bk)
+    (hamp : 0 ≤ amp) (hrn : 0 ≤ rn) (hZ : 0 ≤ Z) (hCI : 0 ≤ CI) (hεb : 0 ≤ εb) (_hδ : 0 ≤ δ) (hGt : 0 < Gt)
+    (_he0 : 0 ≤ e0) (he1 : 0 ≤ e1) (hs1 : 0 ≤ s1) (hm1 : 0 ≤ m1) (hkq : 0 ≤ kq)
+    (hBk : Bk = rn * (1 + CI * εb) - qn + CI * Z) (_hBk0 : 0 ≤ Bk)
     (hE0 : 0 ≤ E1) (hE1 : E1 ≤ 1 / 2) (hE : E1 ≤ e0 + e1 * δ)
     (hP1 : P1 ≤ rn * (1 + m0 + m1 * δ)) (hq : |qn - qx| ≤ rn * (s0 + s1 * δ)) (hqn : |qn| ≤ kq * rn)
     (hAi : Gt * δ ^ 2 ≤ gA * Ai2)

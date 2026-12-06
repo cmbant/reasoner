@@ -61,7 +61,7 @@ theorem theta_at_saddle {ε : ℝ} {ϑ : ℂ → ℂ} {ρ : ℝ} (hreg : ChartRe
   exact_mod_cast h6
 
 /-- The algebraic form of `(ct:theta-cfu-match)`: `2 v'^{1/2}(v - v') = -s_* ψ`, where `v' = -Û_a`, `v = -Û`. -/
-theorem match_algebra {lam a psi : ℝ} (hlam : 0 < lam) (ha : a ≤ 0) :
+theorem match_algebra {lam a psi : ℝ} (hlam : 0 < lam) (_ha : a ≤ 0) :
     2 * Real.sqrt (-(a / (kap * lam ^ 2))) * (-(Uhat lam a psi) - -(a / (kap * lam ^ 2))) =
       -(Real.sqrt (-a) * psi) := by
   have hk := kap_pos

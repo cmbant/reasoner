@@ -288,7 +288,7 @@ def MomOK {R₀ : ℝ} {p : ℂ} (C U : ℝ) (ch : Chain3 R₀ p) : Prop :=
 lemma one_le_rpow_half (U : ℝ) : 1 ≤ (1 + |U|) ^ (1 / 2 : ℝ) :=
   Real.one_le_rpow (by linarith [abs_nonneg U]) (by norm_num)
 
-theorem chainA_momOK : ∃ C : ℝ, 0 ≤ C ∧ ∀ (U R R₀ : ℝ) (hU : -1 ≤ U) (hR : 0 ≤ R) (hRR : R < R₀),
+theorem chainA_momOK : ∃ C : ℝ, 0 ≤ C ∧ ∀ (U R R₀ : ℝ) (_hU : -1 ≤ U) (hR : 0 ≤ R) (hRR : R < R₀),
     MomOK C U (chainA hR hRR) := by
   obtain ⟨C1, hC1, h1⟩ := momA_const (α := 1 / 2) (by norm_num)
   obtain ⟨C2, hC2, h2⟩ := momA_const (α := 3 / 2) (by norm_num)
@@ -313,7 +313,7 @@ lemma kap_ge_one : 1 ≤ kap := by
   unfold kap CtAiry.kap
   exact Real.one_le_rpow (by norm_num) (by norm_num)
 
-lemma abs_U_B {v : ℝ} (hv : 0 ≤ v) : |-(v ^ 2) / kap| = v ^ 2 / kap := by
+lemma abs_U_B {v : ℝ} (_hv : 0 ≤ v) : |-(v ^ 2) / kap| = v ^ 2 / kap := by
   rw [neg_div, abs_neg, abs_of_nonneg (by have := kap_pos; positivity)]
 
 lemma inv_v_le {v : ℝ} (hv : 0 < v) (hvk : kap ≤ v ^ 2) :
@@ -340,7 +340,7 @@ lemma v_le_sqrt {v : ℝ} (hv : 0 < v) :
   have : kap * (1 + v ^ 2 / kap) = kap + v ^ 2 := by field_simp
   rw [this]; nlinarith
 
-theorem chainB_momOK : ∃ C : ℝ, 0 ≤ C ∧ ∀ (v R R₀ : ℝ) (hv : 0 < v) (hvk : kap ≤ v ^ 2)
+theorem chainB_momOK : ∃ C : ℝ, 0 ≤ C ∧ ∀ (v R R₀ : ℝ) (hv : 0 < v) (_hvk : kap ≤ v ^ 2)
     (hR : (1 + Real.sqrt 3) * v ≤ R) (hRR : R < R₀) (h3 : 3 * v < R₀),
     MomOK C (-(v ^ 2) / kap) (chainB hv hR hRR h3) := by
   obtain ⟨A1, hA1, a1⟩ := momB1 (α := -(1 / 2 : ℝ)) (by norm_num)

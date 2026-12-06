@@ -38,7 +38,7 @@ noncomputable def nearQ (c z r : ℝ) : ℝ :=
 /-- **Real limit lemma.** If `e_n → 0`, `e_n ≥ 0`, `A_n → ω`, and the ratio estimate
 `|B_n - A_n| ≤ ε A_n + (ε + 1)(C e_n + e_n A_n)` holds for every `ε > 0` eventually, then `B_n → ω`. -/
 lemma tendsto_of_ratio_bound {A B e : ℕ → ℝ} {ω C : ℝ} (hA : Tendsto A atTop (𝓝 ω))
-    (he : Tendsto e atTop (𝓝 0)) (he_nn : ∀ᶠ n in atTop, 0 ≤ e n) (hC : 0 ≤ C)
+    (he : Tendsto e atTop (𝓝 0)) (he_nn : ∀ᶠ n in atTop, 0 ≤ e n) (_hC : 0 ≤ C)
     (hbound : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
       |B n - A n| ≤ ε * A n + (ε + 1) * (C * e n + e n * A n)) :
     Tendsto B atTop (𝓝 ω) := by
@@ -74,7 +74,7 @@ lemma tendsto_of_ratio_bound {A B e : ℕ → ℝ} {ω C : ℝ} (hA : Tendsto A 
 `|u| ≤ M`), for every `ε > 0` and eventually in the charge, the spectral weights satisfy
 `|w(T) - w(t)| ≤ (ε + (ε + 1) K |t - T|) w(t)` with `K = (e^{qD} - 1)/D`, whenever `|t - T| ≤ D`,
 `π/√(3t/c) ≤ q` and `π/√(3T/c) ≤ q`. -/
-theorem sw_diff_le_window (C : CommonSource) {M : ℝ} (hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
+theorem sw_diff_le_window (C : CommonSource) {M : ℝ} (_hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
     ∃ c₀ : ℝ, max (max 1 (24 * C.a₀)) (12 * C.a₀) ≤ c₀ ∧
       ∀ {c t T D q : ℝ}, c₀ ≤ c → 0 < t → 0 < T → |uAiry c t| ≤ M → |uAiry c T| ≤ M →
         |t - T| ≤ D → 0 ≤ q → Real.pi / Real.sqrt (3 * t / c) ≤ q →
@@ -137,7 +137,7 @@ theorem sw_diff_le_window (C : CommonSource) {M : ℝ} (hM : 0 ≤ M) {ε : ℝ}
 
 /-- **Quadratic window comparison** (second-order version of `sw_diff_le_window`): for `|t - T| ≤ D`,
 `|w(T) - w(t)| ≤ (ε + (ε+1)(q|t-T| + (e^{qD}/D²)(t-T)²)) w(t)`, eventually in the charge. -/
-theorem sw_diff_le_window_quad (C : CommonSource) {M : ℝ} (hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
+theorem sw_diff_le_window_quad (C : CommonSource) {M : ℝ} (_hM : 0 ≤ M) {ε : ℝ} (hε : 0 < ε) :
     ∃ c₀ : ℝ, max (max 1 (24 * C.a₀)) (12 * C.a₀) ≤ c₀ ∧
       ∀ {c t T D q : ℝ}, c₀ ≤ c → 0 < t → 0 < T → |uAiry c t| ≤ M → |uAiry c T| ≤ M →
         |t - T| ≤ D → 0 ≤ q → Real.pi / Real.sqrt (3 * t / c) ≤ q →

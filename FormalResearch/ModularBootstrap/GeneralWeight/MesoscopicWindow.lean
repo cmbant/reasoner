@@ -45,7 +45,7 @@ private lemma gw_lowerEc_ofReal_neg_sin (prob : FixedWeightProblem) (hw : 1 ≤ 
     (hut_lo : -(5 * (gwC1 prob.w hw (jetAmplitude_nullAmp prob)) ^ 2 * c ^ (2 / 3 : ℝ)) ≤ ut)
     (hut_neg : ut < 0)
     (hu_eq : gwUhat prob.w hw (jetAmplitude_nullAmp prob) c ut = u) :
-    let hA := jetAmplitude_nullAmp prob
+    let _hA := jetAmplitude_nullAmp prob
     let Gout := GoutWA prob.w (nullAmp prob)
     let x := √(3 * virasoroDeltaChart c ut / c)
     (Complex.exp ((4 / 3 : ℂ) * (ut : ℂ) * airyUpSqrt (ut : ℂ) +

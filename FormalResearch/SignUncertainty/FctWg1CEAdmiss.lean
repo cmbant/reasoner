@@ -162,7 +162,7 @@ lemma ctWg1K_ce_eq (ε c : ℝ) (ζ : ℂ) :
     rw [Complex.exp_neg, Complex.cpow_neg]
     ring
 
-lemma ceR_base_re {c : ℝ} (hc : 0 < c) {ζ : ℂ} (h1 : ζ.re ≤ 1) : 1 / c ≤ ((((1 / c : ℝ) : ℂ) + 1 - ζ)).re := by
+lemma ceR_base_re {c : ℝ} (_hc : 0 < c) {ζ : ℂ} (h1 : ζ.re ≤ 1) : 1 / c ≤ ((((1 / c : ℝ) : ℂ) + 1 - ζ)).re := by
   simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.one_re]
   linarith
 

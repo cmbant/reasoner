@@ -43,7 +43,7 @@ theorem gW_data {gs : ℂ → ℂ} {s1 lam R C : ℝ} (hs1 : 0 < s1) (hlam : 0 <
     ‖(lam : ℂ) ^ 2 * deriv (deriv gs) ((lam : ℂ) * w)‖ ≤ 2 * C / R ^ 2 := by
   have hR : 0 < R := by
     by_contra h
-    push_neg at h
+    push Not at h
     nlinarith [hsR, hlam, hs1]
   have hz : ‖(lam : ℂ) * w‖ ≤ s1 := by
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hlam, hsR]
@@ -75,7 +75,7 @@ theorem gW_data {gs : ℂ → ℂ} {s1 lam R C : ℝ} (hs1 : 0 < s1) (hlam : 0 <
     simpa [smul_eq_mul, Function.comp_def] using this
   · have := (hgs1.scomp w hlin).const_mul (lam : ℂ)
     convert this using 1
-    simp [smul_eq_mul]; ring
+    simp; ring
   · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hlam]
     calc lam * ‖deriv gs ((lam : ℂ) * w)‖ ≤ lam * (C / (9 / 10 * s1)) :=
           mul_le_mul_of_nonneg_left hd1 hlam.le

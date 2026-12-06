@@ -43,7 +43,7 @@ lemma kappaStar_gt_three_tenths : (3 / 10 : ℝ) < kappaStar := by
   nlinarith
 
 /-- The exponent of `nuTildeDens_le_exp` in the `(m, |J|)` form of `l6_weight_identity`. -/
-lemma l6_exp_sym {a E J : ℝ} (hEJ : |J| < E) :
+lemma l6_exp_sym {a E J : ℝ} (_hEJ : |J| < E) :
     2 * π * Real.sqrt (2 * a * ((E + J) / 2)) + 2 * π * Real.sqrt (2 * a * ((E - J) / 2)) =
       2 * π * (Real.sqrt (2 * a * ((E - |J|) / 2 + |J|)) + Real.sqrt (2 * a * ((E - |J|) / 2))) := by
   rcases abs_cases J with ⟨habs, _⟩ | ⟨habs, _⟩
@@ -350,22 +350,22 @@ lemma L6LowSlice_of_uncovered (E' : SpinZEnclosures) :
     mul_le_mul_of_nonneg_right kappaStar_gt_three_tenths.le ha0.le
   by_cases h1 : E < kLo * a
   · exact le_trans (hUn a ha0u' hΦ J E hJE hElow (Or.inl h1)) (hbig Cu (by linarith))
-  push_neg at h1
+  push Not at h1
   by_cases h2 : 72 / 1000 < (J.natAbs : ℝ) / (2 * a)
   · exact le_trans (hUn a ha0u' hΦ J E hJE hElow (Or.inr (Or.inr h2))) (hbig Cu (by linarith))
-  push_neg at h2
+  push Not at h2
   by_cases h3 : (J.natAbs : ℝ) / (2 * a) < 1 / 20000
   · by_cases h4 : E < kappaStar * a - a / 10000
     · exact le_trans (hUn a ha0u' hΦ J E hJE hElow (Or.inr (Or.inl ⟨h4, h3⟩)))
         (hbig Cu (by linarith))
-    push_neg at h4
+    push Not at h4
     have hE2 : ¬ E < 2 := by intro h; linarith
     have hEl : E < l6Low K1 a := by
       rcases lt_max_iff.1 hElow with h | h
       · exact h
       · exact absurd h hE2
     exact le_trans (hSc ha1s' hΦ J E hJE h4 hEl h3.le) (hbig Cs (by linarith))
-  push_neg at h3
+  push Not at h3
   have hEk : E ≤ kappaStar * a := by
     rcases lt_max_iff.1 hElow with h | h
     · linarith [l6Low_le_kappa hK1nn ha1]

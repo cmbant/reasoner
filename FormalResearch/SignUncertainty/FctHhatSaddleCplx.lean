@@ -68,7 +68,7 @@ theorem hhatZeta_dev {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKer
     (isOpen_lt continuous_const Complex.continuous_im)
   have hmapsto : ∀ z ∈ U, (1 : ℂ) - z * Complex.I ∈ {w : ℂ | 7 / 16 < w.re} := fun z hz => by
     show (7 / 16 : ℝ) < ((1 : ℂ) - z * Complex.I).re
-    simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero]
+    simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.I_re, Complex.I_im, mul_zero, mul_one]
     linarith only [hz.2]
   have hgU : DifferentiableOn ℂ g U := by
     have h1 : DifferentiableOn ℂ (fun z : ℂ => Φ (1 - z * Complex.I)) U :=
@@ -94,7 +94,7 @@ theorem hhatZeta_dev {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarpSolveStmtK StripKer
       filter_upwards [isOpen_Ioi.mem_nhds (show t ∈ Ioi (0 : ℝ) from ht0)] with τ hτ using hline τ hτ
     rw [hderiv, iteratedDeriv_line_ofReal hUo hgU 0 1 isOpen_Ioi
       (fun τ hτ => ⟨by simpa using (show 0 < τ from hτ), by simp⟩) j (show t ∈ Ioi (0 : ℝ) from ht0)]
-    simp only [one_pow, one_mul, norm_one, zero_add, one_mul]
+    simp only [one_pow, one_mul, zero_add, one_mul]
     have hsub : closedBall (t : ℂ) (s / 4) ⊆ U := fun z hz => by
       have h1 : ‖z - t‖ ≤ s / 4 := by simpa [dist_eq_norm] using mem_closedBall.mp hz
       have h2 := abs_le.mp ((Complex.abs_re_le_norm (z - t)).trans h1)

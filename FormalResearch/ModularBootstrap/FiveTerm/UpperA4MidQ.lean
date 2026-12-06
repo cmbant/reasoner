@@ -27,7 +27,7 @@ theorem mid_q {qx qn Nx Nn ax an Cx Cn Cb D cm k vx vn Ax An ηv ηA r kq0 rn : 
     (hcm : 0 ≤ cm) (hk : 0 < k) (hvn : 0 < vn) (hvx : 0 < vx) (hC : |Cx - Cn| ≤ D) (hCn : |Cn| ≤ Cb)
     (hv : |vx - vn| ≤ ηv * vn) (hηv : ηv ≤ 1) (hA : |Ax - An| ≤ ηA) (hηA : ηA ≤ 1)
     (hD : 0 ≤ D) (hCb : 0 ≤ Cb) (hηv0 : 0 ≤ ηv) (hηA0 : 0 ≤ ηA)
-    (hr : |an / ax - 1| ≤ r) (hr1 : r ≤ 1 / 2) (hr0 : 0 ≤ r)
+    (hr : |an / ax - 1| ≤ r) (hr1 : r ≤ 1 / 2) (_hr0 : 0 ≤ r)
     (hkq0 : cm * ((k * vn) ^ (1 / 2 : ℝ) * Real.exp (-An)) ≤ kq0 * (an * rn)) (hkq00 : 0 ≤ kq0) (hrn : 0 ≤ rn) :
     |qx - qn| ≤ rn * (3 / 2 * kq0 * (8 * D + Cb * (4 * ηv + 3 * ηA)) + Cb * kq0 * r) ∧ |qn| ≤ Cb * kq0 * rn := by
   have hS : 0 ≤ cm * ((k * vn) ^ (1 / 2 : ℝ) * Real.exp (-An)) := by positivity
