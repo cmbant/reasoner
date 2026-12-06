@@ -102,7 +102,6 @@ lemma rpow_neg_ge_inv_pow {D a : ℝ} (ha : 1 ≤ a) :
     rw [Real.rpow_neg ha0.le, Real.rpow_natCast]
   rw [← e]; exact h2
 
-set_option maxHeartbeats 1000000 in
 /-- **Part I against `dν_V`, case (c)** (`spinnotes:L4`; large spin `Δ' ≥ 0.072`).  For every `D`
 and every `K ≥ 1` (so `K₀ = 1`) there is `a₀` such that for `a ≥ a₀`, `Φ ∈ SpinTestClass a`,
 `x ∈ Ω_0^ℤ` and every shift `n` whose spin is `Δ' = |j'|/(2a) ≥ 0.072`,

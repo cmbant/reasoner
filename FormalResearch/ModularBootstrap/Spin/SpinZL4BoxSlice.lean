@@ -92,7 +92,6 @@ theorem box_tip_all (E : SpinZEnclosures) :
   refine ⟨C, c, hC, hc, fun {a j Φ Δ κ'} ha hΦ hΔ hΔ0 hΔ1 hκ' =>
     h ha (by norm_num) (by norm_num) (by norm_num) (by norm_num; linarith) hΦ hΔ hΔ0 hΔ1 hκ'⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **`L4PartIBoxSlice` (Lemma L.4, Part I, case (b)(ii)-(iii))** from `SpinZEnclosures`: for every
 `D` there are `K₀ = 1`, `C = 1` such that for `K ≥ 1` and all large `a`, `Φ ∈ SpinTestClass a`,
 `x ∈ Ω_0^ℤ`, shifts `n` with `5·10⁻⁵ ≤ Δ' ≤ 0.072`, `0.24 a ≤ t' < T_cut`,

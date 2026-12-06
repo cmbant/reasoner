@@ -222,7 +222,6 @@ lemma a1_quant {a K s c d D Cs : ℝ} {m : ℕ} (hCs : 0 < Cs) (ha : 216 ≤ a) 
     _ ≤ Cs * ((12 / 11) ^ m * a ^ (-D)) := mul_le_mul_of_nonneg_left hpoly hCs.le
     _ = Cs * (12 / 11) ^ m * a ^ (-D) := by ring
 
-set_option maxHeartbeats 1000000 in
 /-- **Part I slice bound, case (a), `κ' ≥ κ_* - 10⁻⁴`** (`eq:L-scaled-tip` at `b_t(κ', Δ') = b'`).
 For every `D` there are `K₀ ≥ 1` and `C ≥ 0` such that for `K ≥ K₀` there is `a₀` with:
 for `a ≥ a₀`, `x ∈ Ω_0^ℤ`, shifts `n` with `Δ' ≤ 5·10⁻⁵` and `t' ≥ (κ_* - 10⁻⁴) a`,

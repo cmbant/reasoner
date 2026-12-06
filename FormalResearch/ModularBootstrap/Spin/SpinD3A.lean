@@ -778,7 +778,6 @@ private lemma spinCertifiedThr_quadrant_F_nonempty {a : ℝ} (ha : 2 ≤ a)
 
 /-! ### Section 5: Main Theorem `spinDA` (`sd:A`) -/
 
-set_option maxHeartbeats 600000 in
 /-- **`sd:A`** (Proposition SD-A: attainment of the continuous-spin test infimum on the quadrant
 with optional compact prescribed sites `F`, and complementary slackness), proved unconditionally
 for all `a ≥ 2`. -/

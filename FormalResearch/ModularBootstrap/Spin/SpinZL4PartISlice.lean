@@ -86,7 +86,6 @@ lemma twelve_mul_spinL_eq {a tL tR : ℝ} (ha : 0 < a) (htL : 0 ≤ tL) (htR : 0
   field_simp
   ring
 
-set_option maxHeartbeats 800000 in
 /-- **Part I geometry** (`spinnotes:L4`, "Part I geometry", `eq:L25`).  Let `κ ≤ κ_*`, `ε₀ > 0`,
 `T_cut ≤ (κ - 5ε₀/2) a`, `x ∈ Ω_0^ℤ` and `n = (p, q, r)` with `t' < T_cut` (`t' = t_L' + t_R'`).
 With `j' = |t_L' - t_R'|` (`natAbs ⌊t_L' - t_R'⌋`), `Δ' = j'/(2a)`, `b' = √(min(t_L', t_R')/(2a))` and the slit
