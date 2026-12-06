@@ -68,7 +68,7 @@ lemma contDiff_L_one_sub_phiKill {a : ℝ} (ha : 0 < a) (L : ℂ →L[ℝ] ℝ) 
 
 lemma contDiffOn_comp_tau0 {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) (s : ℝ) :
     ContDiffOn ℝ ∞ (fun x => g (tau0 (x - s))) (Ioi s) :=
-  hg.contDiffOn.comp (contDiffOn_tau0.comp (contDiffOn_id.sub contDiffOn_const) (fun y hy => sub_pos.mpr hy))
+  hg.contDiffOn.comp (contDiffOn_tau0.comp (contDiffOn_id.sub contDiffOn_const) (fun _y hy => sub_pos.mpr hy))
     (fun _ _ => mem_univ _)
 
 /-- **Small regime**: `L(φ_kill(iτ₀(x - s); a)) ∈ SymW [x₀, 1/2]` of weight `Θ a^{-8} x⁴`. -/

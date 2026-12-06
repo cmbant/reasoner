@@ -329,7 +329,7 @@ lemma divDiff1_contDiffOn_two {f : ℝ → ℝ} {lo hi a : ℝ}
   exact ⟨fun w hw => (hd2 w hw).differentiableAt.differentiableWithinAt, by norm_num, contDiffOn_zero.mpr hd2_cont⟩
 
 /-- Uniform bound on `|∫ t in 0..1, t^k * g (a + t(w - a))|` when `|g| ≤ M` on `Icc 0 R`. -/
-private lemma abs_paramIntegral_pow_le {g : ℝ → ℝ} {R a w M : ℝ} (k : ℕ) (hM : 0 ≤ M)
+private lemma abs_paramIntegral_pow_le {g : ℝ → ℝ} {R a w M : ℝ} (k : ℕ) (_hM : 0 ≤ M)
     (ha : a ∈ Icc (0 : ℝ) R) (hw : w ∈ Icc (0 : ℝ) R)
     (hbd : ∀ x ∈ Icc (0 : ℝ) R, |g x| ≤ M) :
     |∫ t in (0 : ℝ)..1, t ^ k * g (a + t * (w - a))| ≤ M := by

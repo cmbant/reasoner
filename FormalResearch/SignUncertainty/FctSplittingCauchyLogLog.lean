@@ -300,7 +300,7 @@ private lemma fctCauchy_zone2_piece {kind : StripKernelChoice} [KernelBandFacts 
 
 private lemma fctCauchy_loglog_fixed {kind : StripKernelChoice} [KernelBandFacts kind] {K4 ε c L1 α C σ Ksmall : ℝ} (hc : 0 < c) (hC : 0 ≤ C)
     (hDc : ContinuousOn (fctDcompAtK kind K4 c α) closedStrip)
-    (hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAtK kind K4 c α ζ‖ ≤ B)
+    (_hDb : ∃ B : ℝ, ∀ ζ ∈ closedStrip, ‖fctDcompAtK kind K4 c α ζ‖ ≤ B)
     (hσ : 3 / 8 ≤ σ) (hσ' : σ ≤ 7 / 16)
     (hKsm0 : 0 ≤ Ksmall)
     (hKsm : ∀ ζ : ℂ, ‖ζ‖ ≤ 5 → 1 ≤ ‖ζ + 1‖ → 1 / 32 ≤ |ζ.re - σ| → ∀ y : ℝ,

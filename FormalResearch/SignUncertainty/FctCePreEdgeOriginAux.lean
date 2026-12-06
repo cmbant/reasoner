@@ -589,7 +589,7 @@ lemma ceT3m_origin_exact_floor {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ}
         rw [hmul_abs] at h1e
         have hmain : ‖Complex.Gamma ((p.1 : ℂ) * Complex.I)‖ *
             ‖(1 : ℂ) - Complex.exp (-(((p.1 * p.2 : ℝ) : ℂ) * Complex.I))‖ * B_neg p.2 ≤ g₁ p.1 * h₁ p.2 := by
-          dsimp only [g₁, h₁]; rw [if_pos h1, if_pos hLa]
+          dsimp only [g₁, h₁]; rw [ite_eq_left h1, ite_eq_left hLa]
           calc ‖Complex.Gamma ((p.1 : ℂ) * Complex.I)‖ *
                 ‖(1 : ℂ) - Complex.exp (-(((p.1 * p.2 : ℝ) : ℂ) * Complex.I))‖ * B_neg p.2
               ≤ (1 / |p.1|) * (2 * (|p.1| ^ (1 / 4 : ℝ) * p.2 ^ (1 / 4 : ℝ))) * (4 * uctAlphaFl * p.2 ^ (-(3 / 2 : ℝ))) :=
@@ -606,7 +606,7 @@ lemma ceT3m_origin_exact_floor {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ}
           _ = 2 := by norm_num
       have hmain : ‖Complex.Gamma ((p.1 : ℂ) * Complex.I)‖ *
           ‖(1 : ℂ) - Complex.exp (-((p.1 : ℂ) * Complex.I) * (p.2 : ℂ))‖ * B_neg p.2 ≤ g₂ p.1 * B_neg p.2 := by
-        dsimp only [g₂]; rw [if_pos h1]
+        dsimp only [g₂]; rw [ite_eq_left h1]
         calc ‖Complex.Gamma ((p.1 : ℂ) * Complex.I)‖ *
               ‖(1 : ℂ) - Complex.exp (-((p.1 : ℂ) * Complex.I) * (p.2 : ℂ))‖ * B_neg p.2
             ≤ (Real.sqrt (3 * π) * |p.1| ^ (-(1 / 2 : ℝ)) * Real.exp (-(π / 2) * |p.1|)) * 2 * B_neg p.2 :=
@@ -1437,8 +1437,8 @@ private lemma fctWarpAK_near_zero_asymp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarp
         t ^ (-(5 / 2 : ℂ)) * (fA * fB * fC - 1) by ring, norm_mul]
     have ht52_norm : ‖t ^ (-(5 / 2 : ℂ))‖ = ‖t‖ ^ (-(5 / 2 : ℝ)) := by
       rw [Complex.norm_cpow_of_ne_zero ht_ne]
-      simp only [Complex.neg_re, Complex.div_ofNat_re, Complex.ofReal_re, Complex.neg_im,
-        Complex.div_ofNat_im, Complex.ofReal_im, zero_div, neg_zero, mul_zero, Real.exp_zero, div_one]
+      simp only [Complex.neg_re, Complex.div_ofNat_re, Complex.neg_im,
+        Complex.div_ofNat_im]
       norm_num
     have hB_ub : ‖fB‖ ≤ Real.exp (C_oh / 16) := by
       dsimp only [fB]; rw [Complex.norm_exp, Complex.neg_re]
@@ -1497,8 +1497,8 @@ private lemma fctWarpAK_near_zero_asymp {K4 : ℝ} (hK4 : 1 ≤ K4) (h : FctWarp
       have := norm_add_le (t ^ (-(5 / 2 : ℂ))) (ctHGk .ce (-1) t - t ^ (-(5 / 2 : ℂ))); simpa using this
     have ht52 : ‖t ^ (-(5 / 2 : ℂ))‖ = ‖t‖ ^ (-(5 / 2 : ℝ)) := by
       rw [Complex.norm_cpow_of_ne_zero ht_ne]
-      simp only [Complex.neg_re, Complex.div_ofNat_re, Complex.ofReal_re, Complex.neg_im,
-        Complex.div_ofNat_im, Complex.ofReal_im, zero_div, neg_zero, mul_zero, Real.exp_zero, div_one]; norm_num
+      simp only [Complex.neg_re, Complex.div_ofNat_re, Complex.neg_im,
+        Complex.div_ofNat_im]; norm_num
     have h32_52 : ‖t‖ ^ (-(3 / 2 : ℝ)) ≤ ‖t‖ ^ (-(5 / 2 : ℝ)) :=
       Real.rpow_le_rpow_of_exponent_ge htn_pos (htn.trans (by norm_num)) (by norm_num)
     rw [ht52] at h1

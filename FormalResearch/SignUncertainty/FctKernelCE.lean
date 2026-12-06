@@ -59,7 +59,7 @@ theorem uctSeedZ_neg_one_eq {ζ : ℂ} (hs : Complex.sin (π * ζ) ≠ 0) :
     exact hs
   have hcos : Complex.cos (π * ζ) = seedA (-1) ζ := by
     unfold seedA
-    rw [if_neg (by norm_num : (-1 : ℝ) ≠ 1)]
+    rw [ite_eq_right (by norm_num : (-1 : ℝ) ≠ 1)]
   have hH : uctHstar ζ = (π : ℂ) ^ 2 * Complex.cos (π * ζ) / Complex.sin (π * ζ) ^ 2 := rfl
   unfold uctSeedZ
   split_ifs
@@ -75,7 +75,7 @@ theorem uctSeedZ_neg_one_eq {ζ : ℂ} (hs : Complex.sin (π * ζ) ≠ 0) :
     have hsin1 : Complex.sin (π * (1 - ζ)) = Complex.sin (π * ζ) := by
       rw [show (π : ℂ) * (1 - ζ) = π - π * ζ by ring, Complex.sin_pi_sub]
     unfold seedA
-    rw [sincInv_of_ne hz, hsin1, if_neg (by norm_num : (-1 : ℝ) ≠ 1), hH]
+    rw [sincInv_of_ne hz, hsin1, ite_eq_right (by norm_num : (-1 : ℝ) ≠ 1), hH]
     field_simp
 
 /-- The kernel ratio on the imaginary-axis-free part: `H_CE/G_- = (H_*/G_-)·(H_CE/H_*)`, stated as `ctHGk .ce (-1) ζ · H_* = ctHG (-1) ζ · H_CE`. -/
