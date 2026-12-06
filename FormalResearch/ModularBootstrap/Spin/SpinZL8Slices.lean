@@ -2209,48 +2209,39 @@ theorem l8_slice_eqL29_and_nontriv {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ →
               (intervalIntegral.integral_nonneg (hRu1.trans hu1R) fun _ _ => norm_nonneg _)
   exact ⟨hpart1, hpart2, by linarith⟩
 
-/-- **Headline (`spinnotes:L8`, serves `L8Limit.signed`):**
-from the `eq:L28`(1)–(3) bounds on `{t ≤ 10 a}` and the `SpinZL6Localisation` complement bound on
-`{t < T} \ Box`, with `T = κ_* a - s_a u₁`, `E_lo = κ_* a - s_a u_hi`, `-R ≤ u₁ ≤ R ≤ u_hi`,
-`J_max ≤ J₁`, `J₁ < κ_* a - s_a R`, `J_max < E_lo`, `κ_* a + s_a R ≤ 10 a`, taper `χ` satisfying
-`0 ≤ χ j ≤ 1` (`j ≤ J₁`) and `χ j = 1` (`j ≤ J_max`), and Cardy bounds `c_lo ≤ ρ`, `|ρ - 1| ≤ δ`
-on `j ≤ J₁, u ∈ [-R, R]` and `ρ ≤ c_hi` on `j ≤ J_max, u ∈ [R, u_hi]`:
+/-- **Omitted negative-mass bound on `{t ≤ 10 a}` (`spinnotes:L8`, `spinnotes:L8a`):**
+with `W = {p | p.1 + p.2 ∈ [κ_* a - s_a R, κ_* a + s_a R] ∧ |p.1 - p.2| ≤ J₁}` and retention
+weight `α = W.indicator (fun p => χ (round (p.1 - p.2)).natAbs)` (`0 ≤ χ ≤ 1` on `j ≤ J₁`,
+`χ = 1` on `j ≤ J_max`), the omitted negative mass satisfies
 ```
-∫ u in (-R)..R, (rowSum (J₁ + 1) (fun j => airyW j * χ j) (fun j => airyHShifted a Φ N M j 0) (u : ℂ)).re
-  ≤ (B_signed + B_neg + B_out) / 2
-    + c_hi * ∑ j ∈ Finset.range (J_max + 1), airyW j * ∫ u in R..u_hi, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖
-    + δ * (M_abs / (2 * c_lo)).
+∫_{t ≤ 10 a} (1 - α) * max (-H_n) 0 dν̃_V
+  ≤ B_neg + B_out + 2 * c_hi * ∑_{j ≤ J_max} airyW j * ∫_R^{u_hi} ‖H̃_j‖.
 ``` -/
-theorem l8_slice_signed_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ)
-    (N M J_max J₁ : ℕ) (hJ : J_max ≤ J₁) {R u₁ u_hi M_abs B_signed B_neg B_out c_lo c_hi δ : ℝ}
-    (hRu1 : -R ≤ u₁) (hu1R : u₁ ≤ R) (hRhi : R ≤ u_hi)
-    (hM0 : 0 ≤ M_abs) (hBneg0 : 0 ≤ B_neg) (hBout0 : 0 ≤ B_out)
-    (hclo : 0 < c_lo) (hchi : 0 < c_hi) (hδ0 : 0 ≤ δ)
+theorem l8_slice_omitted_neg_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ)
+    (N M J_max J₁ : ℕ) (hJ : J_max ≤ J₁) {R u₁ u_hi M_abs B_neg B_out c_hi : ℝ}
+    (hRu1 : -R ≤ u₁) (hRhi : R ≤ u_hi)
+    (hBneg0 : 0 ≤ B_neg) (hBout0 : 0 ≤ B_out) (hchi : 0 < c_hi)
     (hJ1κ : (J₁ : ℝ) ≤ kappaStar * a)
-    (hER : (J₁ : ℝ) < kappaStar * a - airyScale a * R)
     (hElo : (J_max : ℝ) < kappaStar * a - airyScale a * u_hi)
-    (hEhi : kappaStar * a + airyScale a * R ≤ 10 * a)
     {χ : ℕ → ℝ} (hχ0 : ∀ j, 0 ≤ χ j) (hχ_le1 : ∀ j ≤ J₁, χ j ≤ 1) (hχ_eq1 : ∀ j ≤ J_max, χ j = 1)
-    (hcardy_R : ∀ j ≤ J₁, ∀ u ∈ Icc (-R) R, c_lo ≤ cardySliceRatio a j u ∧ |cardySliceRatio a j u - 1| ≤ δ)
     (hcardy_lobe : ∀ j ≤ J_max, ∀ u ∈ Icc R u_hi, cardySliceRatio a j u ≤ c_hi)
     (habs : ∫⁻ p in {p : ℝ × ℝ | p.1 + p.2 ≤ 10 * a},
         ENNReal.ofReal |nuTildeHn a (spinEvalT Φ) N M p| ∂(nuTildeV a) ≤ ENNReal.ofReal M_abs)
-    (hsigned : ∫ p in {p : ℝ × ℝ | p.1 + p.2 ≤ 10 * a},
-        nuTildeHn a (spinEvalT Φ) N M p ∂(nuTildeV a) ≤ B_signed)
     (hneg_hi : ∫⁻ p in {p : ℝ × ℝ | kappaStar * a - airyScale a * u₁ ≤ p.1 + p.2 ∧ p.1 + p.2 ≤ 10 * a},
         ENNReal.ofReal (max (-nuTildeHn a (spinEvalT Φ) N M p) 0) ∂(nuTildeV a) ≤ ENNReal.ofReal B_neg)
     (hout : ∫⁻ p in {p : ℝ × ℝ | p.1 + p.2 < kappaStar * a - airyScale a * u₁ ∧
         ¬ (|p.1 - p.2| ≤ (J_max : ℝ) ∧ kappaStar * a - airyScale a * u_hi ≤ p.1 + p.2)},
         ENNReal.ofReal |nuTildeHn a (spinEvalT Φ) N M p| ∂(nuTildeV a) ≤ ENNReal.ofReal B_out) :
-    ∫ u in (-R)..R,
-        (rowSum (J₁ + 1) (fun j => airyW j * χ j) (fun j => airyHShifted a Φ N M j 0) (u : ℂ)).re ≤
-      (B_signed + B_neg + B_out) / 2 +
-        (c_hi * ∑ j ∈ Finset.range (J_max + 1), airyW j *
-          ∫ u in R..u_hi, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) +
-        δ * (M_abs / (2 * c_lo)) := by
+    ∫ p in {p : ℝ × ℝ | p.1 + p.2 ≤ 10 * a},
+        (1 - {p : ℝ × ℝ | p.1 + p.2 ∈ Icc (kappaStar * a - airyScale a * R)
+            (kappaStar * a - airyScale a * (-R)) ∧ |p.1 - p.2| ≤ (J₁ : ℝ)}.indicator
+          (fun p => χ (round (p.1 - p.2)).natAbs) p) *
+          max (-nuTildeHn a (spinEvalT Φ) N M p) 0 ∂(nuTildeV a) ≤
+      B_neg + B_out +
+        2 * c_hi * ∑ j ∈ Finset.range (J_max + 1), airyW j *
+          ∫ u in R..u_hi, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ := by
   have ha0 : 0 < a := by linarith
   have hs_pos : 0 < airyScale a := airyScale_pos ha0
-  have hR_nn : -R ≤ R := hRu1.trans hu1R
   have hF_meas : Measurable (spinEvalT Φ) := (continuous_spinEvalT hΦ).measurable
   have hH_meas : Measurable (nuTildeHn a (spinEvalT Φ) N M) := measurable_nuTildeHn a N M hF_meas
   set Hn := nuTildeHn a (spinEvalT Φ) N M
@@ -2259,16 +2250,11 @@ theorem l8_slice_signed_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (h
   set E_lo := kappaStar * a - airyScale a * u_hi
   set E_Rlo := kappaStar * a - airyScale a * R
   set E_Rhi := kappaStar * a - airyScale a * (-R)
-  have hE_Rhi_eq : E_Rhi = kappaStar * a + airyScale a * R := by dsimp only [E_Rhi]; ring
   set W : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 + p.2 ∈ Icc E_Rlo E_Rhi ∧ |p.1 - p.2| ≤ (J₁ : ℝ)}
   have hS10m : MeasurableSet S10 := measurableSet_le (measurable_fst.add measurable_snd) measurable_const
   have hWm : MeasurableSet W :=
     ((measurable_fst.add measurable_snd) measurableSet_Icc).inter
       (measurableSet_le (continuous_abs.measurable.comp (measurable_fst.sub measurable_snd)) measurable_const)
-  have hW_sub : W ⊆ S10 := fun p hp => by
-    show p.1 + p.2 ≤ 10 * a
-    linarith [hp.1.2, hE_Rhi_eq]
-  -- Define retention weight `α ∈ [0, 1]` supported on `W ⊆ S10`
   let α : ℝ × ℝ → ℝ := W.indicator (fun p => χ (round (p.1 - p.2)).natAbs)
   have hχ_meas : Measurable (fun p : ℝ × ℝ => χ (round (p.1 - p.2)).natAbs) := by
     have hr : Measurable (fun p : ℝ × ℝ => round (p.1 - p.2)) := by
@@ -2282,18 +2268,12 @@ theorem l8_slice_signed_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (h
     · simp only [α, Set.indicator_of_mem hp]
       exact ⟨hχ0 _, hχ_le1 _ (natAbs_round_le_of_abs_le hp.2)⟩
     · simp only [α, Set.indicator_of_notMem hp]; exact ⟨le_rfl, zero_le_one⟩
-  -- Integrability of `Hn`, `α * Hn`, and `(1 - α) * max (-Hn) 0` on `S10`
   have hHn_int : IntegrableOn Hn S10 (nuTildeV a) := by
     refine ⟨hH_meas.aestronglyMeasurable, ?_⟩
     unfold HasFiniteIntegral
     have hcongr : ∀ p, ‖Hn p‖ₑ = ENNReal.ofReal |Hn p| := fun p => Real.eNorm_eq_ofReal_abs _
     simp_rw [hcongr]
     exact lt_of_le_of_lt habs ENNReal.ofReal_lt_top
-  have hαH_int : IntegrableOn (fun p => α p * Hn p) S10 (nuTildeV a) := by
-    refine hHn_int.abs.mono' (hα_meas.mul hH_meas).aestronglyMeasurable (ae_of_all _ fun p => ?_)
-    simp only [Real.norm_eq_abs]
-    rw [abs_mul, abs_of_nonneg (hα01 p).1]
-    exact mul_le_of_le_one_left (abs_nonneg _) (hα01 p).2
   have hrem_int : IntegrableOn (fun p => (1 - α p) * max (-Hn p) 0) S10 (nuTildeV a) := by
     refine hHn_int.abs.mono' ((measurable_const.sub hα_meas).mul (hH_meas.neg.max measurable_const)).aestronglyMeasurable
       (ae_of_all _ fun p => ?_)
@@ -2302,34 +2282,6 @@ theorem l8_slice_signed_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (h
     calc (1 - α p) * max (-Hn p) 0 ≤ 1 * |Hn p| :=
           mul_le_mul (by linarith [(hα01 p).1]) (max_le (neg_le_abs _) (abs_nonneg _)) (le_max_right _ _) zero_le_one
       _ = |Hn p| := one_mul _
-  -- Step 1: `∫_W χ * Hn = ∫_{S10} α * Hn ≤ ∫_{S10} Hn + ∫_{S10} (1 - α) * max (-Hn) 0`
-  have hW_eq_S10 : ∫ p in W, χ (round (p.1 - p.2)).natAbs * Hn p ∂(nuTildeV a) =
-      ∫ p in S10, α p * Hn p ∂(nuTildeV a) := by
-    rw [← MeasureTheory.integral_indicator hWm, ← MeasureTheory.integral_indicator hS10m]
-    congr 1; ext p
-    by_cases hpW : p ∈ W
-    · simp [α, Set.indicator_of_mem hpW, Set.indicator_of_mem (hW_sub hpW)]
-    · by_cases hpS : p ∈ S10
-      · simp [α, Set.indicator_of_notMem hpW, Set.indicator_of_mem hpS]
-      · simp [α, Set.indicator_of_notMem hpW, Set.indicator_of_notMem hpS]
-  have hkey_pt : ∀ p, α p * Hn p ≤ Hn p + (1 - α p) * max (-Hn p) 0 := by
-    intro p
-    have h1 := (hα01 p).2
-    have h2 : -Hn p ≤ max (-Hn p) 0 := le_max_left _ _
-    have h3 : (1 - α p) * (-Hn p) ≤ (1 - α p) * max (-Hn p) 0 :=
-      mul_le_mul_of_nonneg_left h2 (by linarith)
-    linarith
-  have hmain_2D : ∫ p in W, χ (round (p.1 - p.2)).natAbs * Hn p ∂(nuTildeV a) ≤
-      B_signed + ∫ p in S10, (1 - α p) * max (-Hn p) 0 ∂(nuTildeV a) := by
-    rw [hW_eq_S10]
-    calc ∫ p in S10, α p * Hn p ∂(nuTildeV a)
-        ≤ ∫ p in S10, (Hn p + (1 - α p) * max (-Hn p) 0) ∂(nuTildeV a) :=
-          integral_mono hαH_int (hHn_int.add hrem_int) hkey_pt
-      _ = (∫ p in S10, Hn p ∂(nuTildeV a)) + ∫ p in S10, (1 - α p) * max (-Hn p) 0 ∂(nuTildeV a) :=
-          integral_add hHn_int hrem_int
-      _ ≤ B_signed + ∫ p in S10, (1 - α p) * max (-Hn p) 0 ∂(nuTildeV a) :=
-          add_le_add hsigned le_rfl
-  -- Step 2: bound `∫_{S10} (1 - α) * max (-Hn) 0` by `B_neg + B_out + lobe`
   set A1 : Set (ℝ × ℝ) := {p : ℝ × ℝ | T ≤ p.1 + p.2 ∧ p.1 + p.2 ≤ 10 * a}
   set A2 : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 + p.2 < T ∧ ¬ (|p.1 - p.2| ≤ (J_max : ℝ) ∧ E_lo ≤ p.1 + p.2)}
   set A3 : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 + p.2 ∈ Ico E_lo E_Rlo ∧ |p.1 - p.2| ≤ (J_max : ℝ)}
@@ -2364,7 +2316,6 @@ theorem l8_slice_signed_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (h
             (mul_le_of_le_one_left (le_max_right _ _) h1le).trans (max_le (neg_le_abs _) (abs_nonneg _))
           exact (ENNReal.ofReal_le_ofReal hle).trans le_add_self
         · push Not at hRcut
-          -- Inside retained part of `Box ∩ {t < T}`: `p ∈ W` and `|round(p₁ - p₂)| ≤ J_max`, so `α p = 1`!
           have hpW : p ∈ W := by
             refine ⟨⟨hRcut, ?_⟩, hbox.1.trans (by exact_mod_cast hJ)⟩
             have hT_le : T ≤ E_Rhi := by
@@ -2415,50 +2366,62 @@ theorem l8_slice_signed_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (h
     exact intervalIntegral.integral_mono_on hRhi (hcontR.intervalIntegrable_of_Icc hRhi)
       ((hcontH.intervalIntegrable_of_Icc hRhi).const_mul c_hi)
       fun u hu => mul_le_mul_of_nonneg_right (hcardy_lobe j hjle u hu) (norm_nonneg _)
-  have hrem_le : ∫ p in S10, (1 - α p) * max (-Hn p) 0 ∂(nuTildeV a) ≤
-      B_neg + B_out + 2 * c_hi * S_lobe := by
-    have hnn_rhs : 0 ≤ B_neg + B_out + 2 * c_hi * S_lobe := by positivity
-    refine (ENNReal.ofReal_le_ofReal_iff hnn_rhs).1 ?_
-    rw [ofReal_integral_eq_lintegral_ofReal hrem_int
-      (ae_of_all _ fun p => mul_nonneg (by linarith [(hα01 p).2]) (le_max_right _ _))]
-    have hm1 : Measurable (A1.indicator (fun q => ENNReal.ofReal (max (-Hn q) 0))) :=
-      (ENNReal.measurable_ofReal.comp (hH_meas.neg.max measurable_const)).indicator hA1m
-    have hm2 : Measurable (A2.indicator (fun q => ENNReal.ofReal |Hn q|)) :=
-      (ENNReal.measurable_ofReal.comp (continuous_abs.measurable.comp hH_meas)).indicator hA2m
-    have hm12 : Measurable (fun p => A1.indicator (fun q => ENNReal.ofReal (max (-Hn q) 0)) p +
-        A2.indicator (fun q => ENNReal.ofReal |Hn q|) p) := hm1.add hm2
-    calc ∫⁻ p in S10, ENNReal.ofReal ((1 - α p) * max (-Hn p) 0) ∂(nuTildeV a)
-        ≤ ∫⁻ p in S10, (A1.indicator (fun q => ENNReal.ofReal (max (-Hn q) 0)) p +
-            A2.indicator (fun q => ENNReal.ofReal |Hn q|) p +
-            A3.indicator (fun q => ENNReal.ofReal |Hn q|) p) ∂(nuTildeV a) :=
-          setLIntegral_mono' hS10m hpt_rem
-      _ = (∫⁻ p in S10, A1.indicator (fun q => ENNReal.ofReal (max (-Hn q) 0)) p ∂(nuTildeV a)) +
-          (∫⁻ p in S10, A2.indicator (fun q => ENNReal.ofReal |Hn q|) p ∂(nuTildeV a)) +
-          (∫⁻ p in S10, A3.indicator (fun q => ENNReal.ofReal |Hn q|) p ∂(nuTildeV a)) := by
-            rw [lintegral_add_left hm12, lintegral_add_left hm1]
-      _ ≤ (∫⁻ p in A1, ENNReal.ofReal (max (-Hn p) 0) ∂(nuTildeV a)) +
-          (∫⁻ p in A2, ENNReal.ofReal |Hn p| ∂(nuTildeV a)) +
-          (∫⁻ p in A3, ENNReal.ofReal |Hn p| ∂(nuTildeV a)) := by
-            refine add_le_add (add_le_add ?_ ?_) ?_
-            · rw [← lintegral_indicator hA1m]; exact lintegral_mono' Measure.restrict_le_self le_rfl
-            · rw [← lintegral_indicator hA2m]; exact lintegral_mono' Measure.restrict_le_self le_rfl
-            · rw [← lintegral_indicator hA3m]; exact lintegral_mono' Measure.restrict_le_self le_rfl
-      _ ≤ ENNReal.ofReal B_neg + ENNReal.ofReal B_out + ENNReal.ofReal (2 * c_hi * S_lobe) :=
-            add_le_add (add_le_add hneg_hi hout) hA3_le
-      _ = ENNReal.ofReal (B_neg + B_out + 2 * c_hi * S_lobe) := by
-            rw [← ENNReal.ofReal_add hBneg0 hBout0, ← ENNReal.ofReal_add (by linarith) (by positivity)]
-  -- Step 3: convert `∫_W χ * Hn` to `2 ∑ (airyW * χ) ∫_{-R}^R cardySliceRatio * (H̃_j).re`,
-  -- and replace `cardySliceRatio` by `1` with error `δ * l1`
+  have hnn_rhs : 0 ≤ B_neg + B_out + 2 * c_hi * S_lobe := by positivity
+  refine (ENNReal.ofReal_le_ofReal_iff hnn_rhs).1 ?_
+  rw [ofReal_integral_eq_lintegral_ofReal hrem_int
+    (ae_of_all _ fun p => mul_nonneg (by linarith [(hα01 p).2]) (le_max_right _ _))]
+  have hm1 : Measurable (A1.indicator (fun q => ENNReal.ofReal (max (-Hn q) 0))) :=
+    (ENNReal.measurable_ofReal.comp (hH_meas.neg.max measurable_const)).indicator hA1m
+  have hm2 : Measurable (A2.indicator (fun q => ENNReal.ofReal |Hn q|)) :=
+    (ENNReal.measurable_ofReal.comp (continuous_abs.measurable.comp hH_meas)).indicator hA2m
+  have hm12 : Measurable (fun p => A1.indicator (fun q => ENNReal.ofReal (max (-Hn q) 0)) p +
+      A2.indicator (fun q => ENNReal.ofReal |Hn q|) p) := hm1.add hm2
+  calc ∫⁻ p in S10, ENNReal.ofReal ((1 - α p) * max (-Hn p) 0) ∂(nuTildeV a)
+      ≤ ∫⁻ p in S10, (A1.indicator (fun q => ENNReal.ofReal (max (-Hn q) 0)) p +
+          A2.indicator (fun q => ENNReal.ofReal |Hn q|) p +
+          A3.indicator (fun q => ENNReal.ofReal |Hn q|) p) ∂(nuTildeV a) :=
+        setLIntegral_mono' hS10m hpt_rem
+    _ = (∫⁻ p in S10, A1.indicator (fun q => ENNReal.ofReal (max (-Hn q) 0)) p ∂(nuTildeV a)) +
+        (∫⁻ p in S10, A2.indicator (fun q => ENNReal.ofReal |Hn q|) p ∂(nuTildeV a)) +
+        (∫⁻ p in S10, A3.indicator (fun q => ENNReal.ofReal |Hn q|) p ∂(nuTildeV a)) := by
+          rw [lintegral_add_left hm12, lintegral_add_left hm1]
+    _ ≤ (∫⁻ p in A1, ENNReal.ofReal (max (-Hn p) 0) ∂(nuTildeV a)) +
+        (∫⁻ p in A2, ENNReal.ofReal |Hn p| ∂(nuTildeV a)) +
+        (∫⁻ p in A3, ENNReal.ofReal |Hn p| ∂(nuTildeV a)) := by
+          refine add_le_add (add_le_add ?_ ?_) ?_
+          · rw [← lintegral_indicator hA1m]; exact lintegral_mono' Measure.restrict_le_self le_rfl
+          · rw [← lintegral_indicator hA2m]; exact lintegral_mono' Measure.restrict_le_self le_rfl
+          · rw [← lintegral_indicator hA3m]; exact lintegral_mono' Measure.restrict_le_self le_rfl
+    _ ≤ ENNReal.ofReal B_neg + ENNReal.ofReal B_out + ENNReal.ofReal (2 * c_hi * S_lobe) :=
+          add_le_add (add_le_add hneg_hi hout) hA3_le
+    _ = ENNReal.ofReal (B_neg + B_out + 2 * c_hi * S_lobe) := by
+          rw [← ENNReal.ofReal_add hBneg0 hBout0, ← ENNReal.ofReal_add (by linarith) (by positivity)]
+
+/-- **Signed window integral vs `2 ∫_{-R}^R (rowSum ...).re` (`spinnotes:L8`, `spinnotes:L8a`):**
+with `|cardySliceRatio a j u - 1| ≤ δ` and `c_lo ≤ cardySliceRatio a j u` on `j ≤ J₁, u ∈ [-R, R]`,
+`|∫_W χ * H_n dν̃_V - 2 ∫_{-R}^R (rowSum ...).re| ≤ δ * (M_abs / c_lo)`. -/
+theorem l8_slice_window_signed_sub_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ)
+    (N M J₁ : ℕ) {R M_abs c_lo δ : ℝ}
+    (hR0 : 0 ≤ R) (hM0 : 0 ≤ M_abs) (hclo : 0 < c_lo) (hδ0 : 0 ≤ δ)
+    (hJ1κ : (J₁ : ℝ) ≤ kappaStar * a)
+    (hER : (J₁ : ℝ) < kappaStar * a - airyScale a * R)
+    (hEhi : kappaStar * a + airyScale a * R ≤ 10 * a)
+    {χ : ℕ → ℝ} (hχ0 : ∀ j, 0 ≤ χ j) (hχ_le1 : ∀ j ≤ J₁, χ j ≤ 1)
+    (hcardy_R : ∀ j ≤ J₁, ∀ u ∈ Icc (-R) R, c_lo ≤ cardySliceRatio a j u ∧ |cardySliceRatio a j u - 1| ≤ δ)
+    (habs : ∫⁻ p in {p : ℝ × ℝ | p.1 + p.2 ≤ 10 * a},
+        ENNReal.ofReal |nuTildeHn a (spinEvalT Φ) N M p| ∂(nuTildeV a) ≤ ENNReal.ofReal M_abs) :
+    |∫ p in {p : ℝ × ℝ | p.1 + p.2 ∈ Icc (kappaStar * a - airyScale a * R)
+          (kappaStar * a - airyScale a * (-R)) ∧ |p.1 - p.2| ≤ (J₁ : ℝ)},
+        χ (round (p.1 - p.2)).natAbs * nuTildeHn a (spinEvalT Φ) N M p ∂(nuTildeV a) -
+      2 * ∫ u in (-R)..R,
+        (rowSum (J₁ + 1) (fun j => airyW j * χ j) (fun j => airyHShifted a Φ N M j 0) (u : ℂ)).re| ≤
+      δ * (M_abs / c_lo) := by
+  have ha0 : 0 < a := by linarith
+  have hR_nn : -R ≤ R := by linarith
   have hW_1D := setIntegral_nuTildeV_signed_airyHShifted_Icc ha hΦ N M J₁ hR_nn hJ1κ hER hχ0
-  have hcardy_sum : 2 * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
-        ∫ u in (-R)..R, cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re ≤
-      B_signed + B_neg + B_out + 2 * c_hi * S_lobe := by
-    have h1 : ∫ p in W, χ (round (p.1 - p.2)).natAbs * Hn p ∂(nuTildeV a) =
-        2 * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
-          ∫ u in (-R)..R, cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re := hW_1D
-    linarith [hmain_2D, hrem_le]
   have hl1 := (l8_slice_l1_le ha hΦ N M J₁ hR_nn hM0 hclo hJ1κ hER
-    (by linarith [hE_Rhi_eq]) hχ0 hχ_le1 (fun j hj u hu => (hcardy_R j hj u hu).1) habs).1
+    (by linarith : kappaStar * a - airyScale a * (-R) ≤ 10 * a) hχ0 hχ_le1
+    (fun j hj u hu => (hcardy_R j hj u hu).1) habs).1
   have hcont_re : ∀ j ∈ Finset.range (J₁ + 1),
       ContinuousOn (fun u : ℝ => (airyHShifted a Φ N M j 0 (u : ℂ)).re) (Icc (-R) R) := fun j hj => by
     have hjr : (j : ℝ) ≤ (J₁ : ℝ) := by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
@@ -2476,13 +2439,15 @@ theorem l8_slice_signed_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (h
     rw [intervalIntegral_sum_local _ fun j hj =>
       ((hcont_re j hj).intervalIntegrable_of_Icc hR_nn).const_mul _]
     refine Finset.sum_congr rfl fun j _ => intervalIntegral.integral_const_mul _ _
-  have hreplace : ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
-        ∫ u in (-R)..R, (airyHShifted a Φ N M j 0 (u : ℂ)).re ≤
-      (∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
-        ∫ u in (-R)..R, cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re) +
+  rw [hW_1D, hrow_re, ← mul_sub, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
+    ← Finset.sum_sub_distrib]
+  have hsum_le : |∑ j ∈ Finset.range (J₁ + 1),
+        (((airyW j * χ j) * ∫ u in (-R)..R, cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re) -
+          ((airyW j * χ j) * ∫ u in (-R)..R, (airyHShifted a Φ N M j 0 (u : ℂ)).re))| ≤
       δ * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
         ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ := by
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun j hj => ?_
     have hjle : j ≤ J₁ := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
     have hjr : (j : ℝ) ≤ (J₁ : ℝ) := by exact_mod_cast hjle
@@ -2496,32 +2461,266 @@ theorem l8_slice_signed_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (h
       (hcontR.mul (hcont_re j hj)).intervalIntegrable_of_Icc hR_nn
     have hI_norm : IntervalIntegrable (fun u : ℝ => δ * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) volume (-R) R :=
       (hcontH.norm.intervalIntegrable_of_Icc hR_nn).const_mul δ
-    rw [show δ * ((airyW j * χ j) * ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) =
-        (airyW j * χ j) * (δ * ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) by ring,
-      ← mul_add]
+    rw [← mul_sub, abs_mul, abs_of_nonneg (mul_nonneg (airyW_nonneg j) (hχ0 j)),
+      ← intervalIntegral.integral_sub hI_R hI_re,
+      show δ * ((airyW j * χ j) * ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) =
+        (airyW j * χ j) * (δ * ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) by ring]
     refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg (airyW_nonneg j) (hχ0 j))
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add hI_R hI_norm]
-    refine intervalIntegral.integral_mono_on hR_nn hI_re (hI_R.add hI_norm) fun u hu => ?_
-    have h1 : (airyHShifted a Φ N M j 0 (u : ℂ)).re -
-        cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re =
-        (1 - cardySliceRatio a j u) * (airyHShifted a Φ N M j 0 (u : ℂ)).re := by ring
-    have h2 : |(1 - cardySliceRatio a j u) * (airyHShifted a Φ N M j 0 (u : ℂ)).re| ≤
-        δ * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ := by
-      rw [abs_mul, abs_sub_comm]
-      exact mul_le_mul (hcardy_R j hjle u hu).2 (Complex.abs_re_le_norm _) (abs_nonneg _) hδ0
-    have h3 := (le_abs_self _).trans h2
+    rw [← intervalIntegral.integral_const_mul]
+    calc |∫ u in (-R)..R, (cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re -
+            (airyHShifted a Φ N M j 0 (u : ℂ)).re)|
+        ≤ ∫ u in (-R)..R, |cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re -
+            (airyHShifted a Φ N M j 0 (u : ℂ)).re| :=
+          intervalIntegral.abs_integral_le_integral_abs hR_nn
+      _ ≤ ∫ u in (-R)..R, δ * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ := by
+          refine intervalIntegral.integral_mono_on hR_nn (hI_R.sub hI_re).abs hI_norm fun u hu => ?_
+          rw [show cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re -
+              (airyHShifted a Φ N M j 0 (u : ℂ)).re =
+              (cardySliceRatio a j u - 1) * (airyHShifted a Φ N M j 0 (u : ℂ)).re by ring, abs_mul]
+          exact mul_le_mul (hcardy_R j hjle u hu).2 (Complex.abs_re_le_norm _) (abs_nonneg _) hδ0
+  calc 2 * |∑ j ∈ Finset.range (J₁ + 1),
+          (((airyW j * χ j) * ∫ u in (-R)..R, cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re) -
+            ((airyW j * χ j) * ∫ u in (-R)..R, (airyHShifted a Φ N M j 0 (u : ℂ)).re))|
+      ≤ 2 * (δ * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
+          ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) :=
+        mul_le_mul_of_nonneg_left hsum_le (by norm_num)
+    _ ≤ 2 * (δ * (M_abs / (2 * c_lo))) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hl1 hδ0) (by norm_num)
+    _ = δ * (M_abs / c_lo) := by field_simp [hclo.ne']
+
+/-- **Absolute window integral vs `2 ∑ ω_j ∫_{-R}^R ‖H̃_j‖` (`spinnotes:L8a`):**
+with `|cardySliceRatio a j u - 1| ≤ δ` and `c_lo ≤ cardySliceRatio a j u` on `j ≤ J₁, u ∈ [-R, R]`,
+`|∫_W χ * |H_n| dν̃_V - 2 ∑_{j ≤ J₁} (airyW j * χ j) ∫_{-R}^R ‖H̃_j‖| ≤ δ * (M_abs / c_lo)`. -/
+theorem l8_slice_window_abs_sub_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ)
+    (N M J₁ : ℕ) {R M_abs c_lo δ : ℝ}
+    (hR0 : 0 ≤ R) (hM0 : 0 ≤ M_abs) (hclo : 0 < c_lo) (hδ0 : 0 ≤ δ)
+    (hJ1κ : (J₁ : ℝ) ≤ kappaStar * a)
+    (hER : (J₁ : ℝ) < kappaStar * a - airyScale a * R)
+    (hEhi : kappaStar * a + airyScale a * R ≤ 10 * a)
+    {χ : ℕ → ℝ} (hχ0 : ∀ j, 0 ≤ χ j) (hχ_le1 : ∀ j ≤ J₁, χ j ≤ 1)
+    (hcardy_R : ∀ j ≤ J₁, ∀ u ∈ Icc (-R) R, c_lo ≤ cardySliceRatio a j u ∧ |cardySliceRatio a j u - 1| ≤ δ)
+    (habs : ∫⁻ p in {p : ℝ × ℝ | p.1 + p.2 ≤ 10 * a},
+        ENNReal.ofReal |nuTildeHn a (spinEvalT Φ) N M p| ∂(nuTildeV a) ≤ ENNReal.ofReal M_abs) :
+    |∫ p in {p : ℝ × ℝ | p.1 + p.2 ∈ Icc (kappaStar * a - airyScale a * R)
+          (kappaStar * a - airyScale a * (-R)) ∧ |p.1 - p.2| ≤ (J₁ : ℝ)},
+        χ (round (p.1 - p.2)).natAbs * |nuTildeHn a (spinEvalT Φ) N M p| ∂(nuTildeV a) -
+      2 * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
+        ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖| ≤
+      δ * (M_abs / c_lo) := by
+  have ha0 : 0 < a := by linarith
+  have hR_nn : -R ≤ R := by linarith
+  set W : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 + p.2 ∈ Icc (kappaStar * a - airyScale a * R)
+      (kappaStar * a - airyScale a * (-R)) ∧ |p.1 - p.2| ≤ (J₁ : ℝ)}
+  have hW_lint := setLIntegral_nuTildeV_abs_airyHShifted_Icc ha hΦ N M J₁ hR_nn hJ1κ hER hχ0
+  have hW_int : IntegrableOn (fun p => χ (round (p.1 - p.2)).natAbs * |nuTildeHn a (spinEvalT Φ) N M p|)
+      W (nuTildeV a) := by
+    have hF_meas : Measurable (spinEvalT Φ) := (continuous_spinEvalT hΦ).measurable
+    have hH_meas : Measurable (nuTildeHn a (spinEvalT Φ) N M) := measurable_nuTildeHn a N M hF_meas
+    have hχ_meas : Measurable (fun p : ℝ × ℝ => χ (round (p.1 - p.2)).natAbs) := by
+      have hr : Measurable (fun p : ℝ × ℝ => round (p.1 - p.2)) := by
+        simp only [round_eq]
+        exact Int.measurable_floor.comp ((measurable_fst.sub measurable_snd).add_const _)
+      exact (Measurable.of_discrete (f := fun n : ℤ => χ n.natAbs)).comp hr
+    refine ⟨(hχ_meas.mul (continuous_abs.measurable.comp hH_meas)).aestronglyMeasurable, ?_⟩
+    unfold HasFiniteIntegral
+    have hcongr : ∀ p, ‖χ (round (p.1 - p.2)).natAbs * |nuTildeHn a (spinEvalT Φ) N M p|‖ₑ =
+        ENNReal.ofReal (χ (round (p.1 - p.2)).natAbs * |nuTildeHn a (spinEvalT Φ) N M p|) := fun p => by
+      rw [Real.eNorm_eq_ofReal (mul_nonneg (hχ0 _) (abs_nonneg _))]
+    simp_rw [hcongr]
+    rw [show ∫⁻ p in W, ENNReal.ofReal (χ (round (p.1 - p.2)).natAbs * |nuTildeHn a (spinEvalT Φ) N M p|)
+          ∂(nuTildeV a) = _ from hW_lint]
+    exact ENNReal.ofReal_lt_top
+  have hW_1D : ∫ p in W, χ (round (p.1 - p.2)).natAbs * |nuTildeHn a (spinEvalT Φ) N M p| ∂(nuTildeV a) =
+      2 * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
+        ∫ u in (-R)..R, cardySliceRatio a j u * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ := by
+    have hnn_rhs : 0 ≤ 2 * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
+        ∫ u in (-R)..R, cardySliceRatio a j u * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ := by
+      refine mul_nonneg (by norm_num) (Finset.sum_nonneg fun j hj => ?_)
+      have hjle : j ≤ J₁ := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+      refine mul_nonneg (mul_nonneg (airyW_nonneg j) (hχ0 j)) ?_
+      exact intervalIntegral.integral_nonneg hR_nn fun u hu =>
+        mul_nonneg (le_trans hclo.le (hcardy_R j hjle u hu).1) (norm_nonneg _)
+    have hnn_lhs : 0 ≤ ∫ p in W, χ (round (p.1 - p.2)).natAbs * |nuTildeHn a (spinEvalT Φ) N M p|
+        ∂(nuTildeV a) :=
+      integral_nonneg fun _ => mul_nonneg (hχ0 _) (abs_nonneg _)
+    have hof : ENNReal.ofReal (∫ p in W, χ (round (p.1 - p.2)).natAbs * |nuTildeHn a (spinEvalT Φ) N M p|
+          ∂(nuTildeV a)) =
+        ENNReal.ofReal (2 * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
+          ∫ u in (-R)..R, cardySliceRatio a j u * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) := by
+      rw [ofReal_integral_eq_lintegral_ofReal hW_int
+        (ae_of_all _ fun _ => mul_nonneg (hχ0 _) (abs_nonneg _))]
+      exact hW_lint
+    exact (ENNReal.ofReal_eq_ofReal_iff hnn_lhs hnn_rhs).1 hof
+  have hl1 := (l8_slice_l1_le ha hΦ N M J₁ hR_nn hM0 hclo hJ1κ hER
+    (by linarith : kappaStar * a - airyScale a * (-R) ≤ 10 * a) hχ0 hχ_le1
+    (fun j hj u hu => (hcardy_R j hj u hu).1) habs).1
+  rw [hW_1D, ← mul_sub, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), ← Finset.sum_sub_distrib]
+  have hsum_le : |∑ j ∈ Finset.range (J₁ + 1),
+        (((airyW j * χ j) * ∫ u in (-R)..R, cardySliceRatio a j u * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) -
+          ((airyW j * χ j) * ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖))| ≤
+      δ * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
+        ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun j hj => ?_
+    have hjle : j ≤ J₁ := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+    have hjr : (j : ℝ) ≤ (J₁ : ℝ) := by exact_mod_cast hjle
+    have hcontH := (continuousOn_airyHShifted_real (c := -R) ha0 hΦ N M j (hjr.trans hJ1κ)
+      (lt_of_le_of_lt hjr hER).le).norm
+    have hcontR := continuousOn_cardySliceRatio (c := -R) ha j (lt_of_le_of_lt hjr hER)
+    have hI_H : IntervalIntegrable (fun u : ℝ => ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) volume (-R) R :=
+      hcontH.intervalIntegrable_of_Icc hR_nn
+    have hI_R : IntervalIntegrable (fun u : ℝ => cardySliceRatio a j u *
+        ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) volume (-R) R :=
+      (hcontR.mul hcontH).intervalIntegrable_of_Icc hR_nn
+    have hI_norm : IntervalIntegrable (fun u : ℝ => δ * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) volume (-R) R :=
+      hI_H.const_mul δ
+    rw [← mul_sub, abs_mul, abs_of_nonneg (mul_nonneg (airyW_nonneg j) (hχ0 j)),
+      ← intervalIntegral.integral_sub hI_R hI_H,
+      show δ * ((airyW j * χ j) * ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) =
+        (airyW j * χ j) * (δ * ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) by ring]
+    refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg (airyW_nonneg j) (hχ0 j))
+    rw [← intervalIntegral.integral_const_mul]
+    calc |∫ u in (-R)..R, (cardySliceRatio a j u * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ -
+            ‖airyHShifted a Φ N M j 0 (u : ℂ)‖)|
+        ≤ ∫ u in (-R)..R, |cardySliceRatio a j u * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ -
+            ‖airyHShifted a Φ N M j 0 (u : ℂ)‖| :=
+          intervalIntegral.abs_integral_le_integral_abs hR_nn
+      _ ≤ ∫ u in (-R)..R, δ * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ := by
+          refine intervalIntegral.integral_mono_on hR_nn (hI_R.sub hI_H).abs hI_norm fun u hu => ?_
+          rw [show cardySliceRatio a j u * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ -
+              ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ =
+              (cardySliceRatio a j u - 1) * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ by ring, abs_mul,
+            abs_of_nonneg (norm_nonneg _)]
+          exact mul_le_mul_of_nonneg_right (hcardy_R j hjle u hu).2 (norm_nonneg _)
+  calc 2 * |∑ j ∈ Finset.range (J₁ + 1),
+          (((airyW j * χ j) * ∫ u in (-R)..R, cardySliceRatio a j u * ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) -
+            ((airyW j * χ j) * ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖))|
+      ≤ 2 * (δ * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
+          ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) :=
+        mul_le_mul_of_nonneg_left hsum_le (by norm_num)
+    _ ≤ 2 * (δ * (M_abs / (2 * c_lo))) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hl1 hδ0) (by norm_num)
+    _ = δ * (M_abs / c_lo) := by field_simp [hclo.ne']
+
+/-- **Headline (`spinnotes:L8`, serves `L8Limit.signed`):**
+from the `eq:L28`(1)–(3) bounds on `{t ≤ 10 a}` and the `SpinZL6Localisation` complement bound on
+`{t < T} \ Box`, with `T = κ_* a - s_a u₁`, `E_lo = κ_* a - s_a u_hi`, `-R ≤ u₁ ≤ R ≤ u_hi`,
+`J_max ≤ J₁`, `J₁ < κ_* a - s_a R`, `J_max < E_lo`, `κ_* a + s_a R ≤ 10 a`, taper `χ` satisfying
+`0 ≤ χ j ≤ 1` (`j ≤ J₁`) and `χ j = 1` (`j ≤ J_max`), and Cardy bounds `c_lo ≤ ρ`, `|ρ - 1| ≤ δ`
+on `j ≤ J₁, u ∈ [-R, R]` and `ρ ≤ c_hi` on `j ≤ J_max, u ∈ [R, u_hi]`:
+```
+∫ u in (-R)..R, (rowSum (J₁ + 1) (fun j => airyW j * χ j) (fun j => airyHShifted a Φ N M j 0) (u : ℂ)).re
+  ≤ (B_signed + B_neg + B_out) / 2
+    + c_hi * ∑ j ∈ Finset.range (J_max + 1), airyW j * ∫ u in R..u_hi, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖
+    + δ * (M_abs / (2 * c_lo)).
+``` -/
+theorem l8_slice_signed_le {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass a Φ)
+    (N M J_max J₁ : ℕ) (hJ : J_max ≤ J₁) {R u₁ u_hi M_abs B_signed B_neg B_out c_lo c_hi δ : ℝ}
+    (hRu1 : -R ≤ u₁) (hu1R : u₁ ≤ R) (hRhi : R ≤ u_hi)
+    (hM0 : 0 ≤ M_abs) (hBneg0 : 0 ≤ B_neg) (hBout0 : 0 ≤ B_out)
+    (hclo : 0 < c_lo) (hchi : 0 < c_hi) (hδ0 : 0 ≤ δ)
+    (hJ1κ : (J₁ : ℝ) ≤ kappaStar * a)
+    (hER : (J₁ : ℝ) < kappaStar * a - airyScale a * R)
+    (hElo : (J_max : ℝ) < kappaStar * a - airyScale a * u_hi)
+    (hEhi : kappaStar * a + airyScale a * R ≤ 10 * a)
+    {χ : ℕ → ℝ} (hχ0 : ∀ j, 0 ≤ χ j) (hχ_le1 : ∀ j ≤ J₁, χ j ≤ 1) (hχ_eq1 : ∀ j ≤ J_max, χ j = 1)
+    (hcardy_R : ∀ j ≤ J₁, ∀ u ∈ Icc (-R) R, c_lo ≤ cardySliceRatio a j u ∧ |cardySliceRatio a j u - 1| ≤ δ)
+    (hcardy_lobe : ∀ j ≤ J_max, ∀ u ∈ Icc R u_hi, cardySliceRatio a j u ≤ c_hi)
+    (habs : ∫⁻ p in {p : ℝ × ℝ | p.1 + p.2 ≤ 10 * a},
+        ENNReal.ofReal |nuTildeHn a (spinEvalT Φ) N M p| ∂(nuTildeV a) ≤ ENNReal.ofReal M_abs)
+    (hsigned : ∫ p in {p : ℝ × ℝ | p.1 + p.2 ≤ 10 * a},
+        nuTildeHn a (spinEvalT Φ) N M p ∂(nuTildeV a) ≤ B_signed)
+    (hneg_hi : ∫⁻ p in {p : ℝ × ℝ | kappaStar * a - airyScale a * u₁ ≤ p.1 + p.2 ∧ p.1 + p.2 ≤ 10 * a},
+        ENNReal.ofReal (max (-nuTildeHn a (spinEvalT Φ) N M p) 0) ∂(nuTildeV a) ≤ ENNReal.ofReal B_neg)
+    (hout : ∫⁻ p in {p : ℝ × ℝ | p.1 + p.2 < kappaStar * a - airyScale a * u₁ ∧
+        ¬ (|p.1 - p.2| ≤ (J_max : ℝ) ∧ kappaStar * a - airyScale a * u_hi ≤ p.1 + p.2)},
+        ENNReal.ofReal |nuTildeHn a (spinEvalT Φ) N M p| ∂(nuTildeV a) ≤ ENNReal.ofReal B_out) :
+    ∫ u in (-R)..R,
+        (rowSum (J₁ + 1) (fun j => airyW j * χ j) (fun j => airyHShifted a Φ N M j 0) (u : ℂ)).re ≤
+      (B_signed + B_neg + B_out) / 2 +
+        (c_hi * ∑ j ∈ Finset.range (J_max + 1), airyW j *
+          ∫ u in R..u_hi, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖) +
+        δ * (M_abs / (2 * c_lo)) := by
+  have hR0 : 0 ≤ R := by linarith
+  have hF_meas : Measurable (spinEvalT Φ) := (continuous_spinEvalT hΦ).measurable
+  have hH_meas : Measurable (nuTildeHn a (spinEvalT Φ) N M) := measurable_nuTildeHn a N M hF_meas
+  set Hn := nuTildeHn a (spinEvalT Φ) N M
+  set S10 : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 + p.2 ≤ 10 * a}
+  set W : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 + p.2 ∈ Icc (kappaStar * a - airyScale a * R)
+      (kappaStar * a - airyScale a * (-R)) ∧ |p.1 - p.2| ≤ (J₁ : ℝ)}
+  have hS10m : MeasurableSet S10 := measurableSet_le (measurable_fst.add measurable_snd) measurable_const
+  have hWm : MeasurableSet W :=
+    ((measurable_fst.add measurable_snd) measurableSet_Icc).inter
+      (measurableSet_le (continuous_abs.measurable.comp (measurable_fst.sub measurable_snd)) measurable_const)
+  have hW_sub : W ⊆ S10 := fun p hp => by show p.1 + p.2 ≤ 10 * a; linarith [hp.1.2]
+  let α : ℝ × ℝ → ℝ := W.indicator (fun p => χ (round (p.1 - p.2)).natAbs)
+  have hχ_meas : Measurable (fun p : ℝ × ℝ => χ (round (p.1 - p.2)).natAbs) := by
+    have hr : Measurable (fun p : ℝ × ℝ => round (p.1 - p.2)) := by
+      simp only [round_eq]
+      exact Int.measurable_floor.comp ((measurable_fst.sub measurable_snd).add_const _)
+    exact (Measurable.of_discrete (f := fun n : ℤ => χ n.natAbs)).comp hr
+  have hα_meas : Measurable α := hχ_meas.indicator hWm
+  have hα01 : ∀ p, 0 ≤ α p ∧ α p ≤ 1 := by
+    intro p
+    by_cases hp : p ∈ W
+    · simp only [α, Set.indicator_of_mem hp]
+      exact ⟨hχ0 _, hχ_le1 _ (natAbs_round_le_of_abs_le hp.2)⟩
+    · simp only [α, Set.indicator_of_notMem hp]; exact ⟨le_rfl, zero_le_one⟩
+  have hHn_int : IntegrableOn Hn S10 (nuTildeV a) := by
+    refine ⟨hH_meas.aestronglyMeasurable, ?_⟩
+    unfold HasFiniteIntegral
+    have hcongr : ∀ p, ‖Hn p‖ₑ = ENNReal.ofReal |Hn p| := fun p => Real.eNorm_eq_ofReal_abs _
+    simp_rw [hcongr]
+    exact lt_of_le_of_lt habs ENNReal.ofReal_lt_top
+  have hαH_int : IntegrableOn (fun p => α p * Hn p) S10 (nuTildeV a) := by
+    refine hHn_int.abs.mono' (hα_meas.mul hH_meas).aestronglyMeasurable (ae_of_all _ fun p => ?_)
+    simp only [Real.norm_eq_abs]
+    rw [abs_mul, abs_of_nonneg (hα01 p).1]
+    exact mul_le_of_le_one_left (abs_nonneg _) (hα01 p).2
+  have hrem_int : IntegrableOn (fun p => (1 - α p) * max (-Hn p) 0) S10 (nuTildeV a) := by
+    refine hHn_int.abs.mono' ((measurable_const.sub hα_meas).mul (hH_meas.neg.max measurable_const)).aestronglyMeasurable
+      (ae_of_all _ fun p => ?_)
+    simp only [Real.norm_eq_abs]
+    rw [abs_mul, abs_of_nonneg (by linarith [(hα01 p).2]), abs_of_nonneg (le_max_right _ _)]
+    calc (1 - α p) * max (-Hn p) 0 ≤ 1 * |Hn p| :=
+          mul_le_mul (by linarith [(hα01 p).1]) (max_le (neg_le_abs _) (abs_nonneg _)) (le_max_right _ _) zero_le_one
+      _ = |Hn p| := one_mul _
+  have hW_eq_S10 : ∫ p in W, χ (round (p.1 - p.2)).natAbs * Hn p ∂(nuTildeV a) =
+      ∫ p in S10, α p * Hn p ∂(nuTildeV a) := by
+    rw [← MeasureTheory.integral_indicator hWm, ← MeasureTheory.integral_indicator hS10m]
+    congr 1; ext p
+    by_cases hpW : p ∈ W
+    · simp [α, Set.indicator_of_mem hpW, Set.indicator_of_mem (hW_sub hpW)]
+    · by_cases hpS : p ∈ S10
+      · simp [α, Set.indicator_of_notMem hpW, Set.indicator_of_mem hpS]
+      · simp [α, Set.indicator_of_notMem hpW, Set.indicator_of_notMem hpS]
+  have hmain_2D : ∫ p in W, χ (round (p.1 - p.2)).natAbs * Hn p ∂(nuTildeV a) ≤
+      B_signed + ∫ p in S10, (1 - α p) * max (-Hn p) 0 ∂(nuTildeV a) := by
+    rw [hW_eq_S10]
+    calc ∫ p in S10, α p * Hn p ∂(nuTildeV a)
+        ≤ ∫ p in S10, (Hn p + (1 - α p) * max (-Hn p) 0) ∂(nuTildeV a) :=
+          integral_mono hαH_int (hHn_int.add hrem_int) fun p => by
+            have h3 : (1 - α p) * (-Hn p) ≤ (1 - α p) * max (-Hn p) 0 :=
+              mul_le_mul_of_nonneg_left (le_max_left (-Hn p) 0) (by linarith [(hα01 p).2])
+            linarith
+      _ = (∫ p in S10, Hn p ∂(nuTildeV a)) + ∫ p in S10, (1 - α p) * max (-Hn p) 0 ∂(nuTildeV a) :=
+          integral_add hHn_int hrem_int
+      _ ≤ B_signed + ∫ p in S10, (1 - α p) * max (-Hn p) 0 ∂(nuTildeV a) :=
+          add_le_add hsigned le_rfl
+  have hrem_le := l8_slice_omitted_neg_le ha hΦ N M J_max J₁ hJ hRu1 hRhi hBneg0 hBout0 hchi
+    hJ1κ hElo hχ0 hχ_le1 hχ_eq1 hcardy_lobe habs hneg_hi hout
+  have hwin_sub := l8_slice_window_signed_sub_le ha hΦ N M J₁ hR0 hM0 hclo hδ0 hJ1κ hER hEhi
+    hχ0 hχ_le1 hcardy_R habs
+  have hsub_ge : (2 * ∫ u in (-R)..R,
+        (rowSum (J₁ + 1) (fun j => airyW j * χ j) (fun j => airyHShifted a Φ N M j 0) (u : ℂ)).re) -
+      (∫ p in W, χ (round (p.1 - p.2)).natAbs * Hn p ∂(nuTildeV a)) ≤ δ * (M_abs / c_lo) := by
+    have := (abs_le.1 hwin_sub).1
+    dsimp only [W, Hn]
     linarith
-  rw [hrow_re]
-  have hδ_mul : δ * ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
-      ∫ u in (-R)..R, ‖airyHShifted a Φ N M j 0 (u : ℂ)‖ ≤ δ * (M_abs / (2 * c_lo)) :=
-    mul_le_mul_of_nonneg_left hl1 hδ0
-  have hcardy_half : ∑ j ∈ Finset.range (J₁ + 1), (airyW j * χ j) *
-        ∫ u in (-R)..R, cardySliceRatio a j u * (airyHShifted a Φ N M j 0 (u : ℂ)).re ≤
-      (B_signed + B_neg + B_out) / 2 + c_hi * S_lobe := by
-    have h2 : 2 * c_hi * S_lobe = 2 * (c_hi * S_lobe) := by ring
-    linarith [hcardy_sum, h2]
-  dsimp only [S_lobe] at hcardy_half
-  exact hreplace.trans (add_le_add hcardy_half hδ_mul)
+  have hdiv : δ * (M_abs / c_lo) / 2 = δ * (M_abs / (2 * c_lo)) := by ring
+  dsimp only [W, Hn, S10, α] at hmain_2D hsub_ge
+  linarith [hmain_2D, hrem_le, hsub_ge, hdiv]
 
 /-! ### Dependency checks -/
 

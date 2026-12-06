@@ -1853,7 +1853,14 @@ private lemma average_telescoping_core
         C_sup * MΦ * Real.exp (E_exp * R ^ (3 / 2 : ℝ))) ∧
     (‖∑ j ∈ Finset.range (J1 + 1), ((airyOmega C1 a j * θ (airyLambda a j) : ℝ) : ℂ) * F j -
       ∑ j ∈ Finset.range (J1 + 1), ((airyOmega C1 a j * θ (airyLambda a j) : ℝ) : ℂ) * H j 0‖ ≤
-        C_avg * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp (E_exp * R ^ (3 / 2 : ℝ))) := by
+        C_avg * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp (E_exp * R ^ (3 / 2 : ℝ))) ∧
+    (∀ {d : ℝ}, 0 < d → d ≤ 1 → ∀ {v : ℕ → ℝ}, (∀ j, 0 ≤ v j ∧ v j ≤ 1) →
+      ‖∑ j ∈ Finset.range (J1 + 1),
+          (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * F j else 0) -
+        ∑ j ∈ Finset.range (J1 + 1),
+          (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * H j 0 else 0)‖ ≤
+        (C_trunc + (15 * C_jet + 10) * C_inv * C_D) * (a ^ (-(1 / 3 : ℝ)) + d) * MΦ *
+          Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) := by
   intro J1 cmin E_exp C_trunc C_sup C_avg
   have ha_pos : 0 < a := by linarith
   have hR0 : 0 ≤ R := by linarith
@@ -2169,26 +2176,19 @@ private lemma average_telescoping_core
     refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun j _ => ?_).trans hpart_trunc)
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hwt01 j).1]
     exact mul_le_of_le_one_left (norm_nonneg _) (hwt01 j).2
-  -- Difference B: `‖T2 - T3‖ ≤ 15 C_jet C_inv C_D a^{-1/3} MΦ exp(...)`
-  have hdiffB : ‖T2 - T3‖ ≤
+  -- Unweighted jet-difference bound: `∑_j ∑_m ‖(c j m - p_m(λ_j, u)) * H (j + m) 0‖ ≤ 15 C_jet C_inv C_D a^{-1/3} MΦ exp(...)`
+  have hjet_unwt : ∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
+        ‖(c j m - airyLinJetCoeff (airyLambda a j) u m) * H (j + m) 0‖ ≤
       (15 * C_jet * C_inv * C_D) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp (E_exp * R ^ (3 / 2 : ℝ)) := by
-    have hsub : T2 - T3 = ∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
-        ((wt j : ℝ) : ℂ) * ((c j m - airyLinJetCoeff (airyLambda a j) u m) * H (j + m) 0) := by
-      dsimp only [T2, T3]
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [← mul_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun m _ => by ring
-    rw [hsub]
     have hterm : ∀ j ∈ Finset.range (J1 + 1), ∀ m ∈ Finset.range (K + 1),
-        ‖((wt j : ℝ) : ℂ) * ((c j m - airyLinJetCoeff (airyLambda a j) u m) * H (j + m) 0)‖ ≤
+        ‖(c j m - airyLinJetCoeff (airyLambda a j) u m) * H (j + m) 0‖ ≤
           (6 : ℝ)⁻¹ ^ m *
             (12 * C_jet * C_inv * a ^ (-(1 / 3 : ℝ)) * D (j + m) *
               Real.exp (E_exp * R ^ (3 / 2 : ℝ))) := fun j hj_m m hm_m => by
       have hj : j ≤ J1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj_m)
       have hm : m ≤ K := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm_m)
       have hr : j + m ≤ J1 + K := Nat.add_le_add hj hm
-      rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (hwt01 j).1]
+      rw [norm_mul]
       have h1 := hc_sub_p j hj m hm
       have h2 := hH_inv (j + m) hr
       have h3 := habs_inv (j + m)
@@ -2216,20 +2216,18 @@ private lemma average_telescoping_core
         exact mul_le_mul hexp1_le3 (Real.exp_le_exp.2 (by nlinarith only [hlam_le, hR0]))
           (Real.exp_pos _).le (by norm_num)
       have hDr0 := hD0 (j + m)
-      calc wt j * (‖c j m - airyLinJetCoeff (airyLambda a j) u m‖ * ‖H (j + m) 0‖)
-          ≤ 1 * (((6 : ℝ)⁻¹ ^ m * (C_jet * a ^ (-(1 / 3 : ℝ)) *
+      calc ‖c j m - airyLinJetCoeff (airyLambda a j) u m‖ * ‖H (j + m) 0‖
+          ≤ ((6 : ℝ)⁻¹ ^ m * (C_jet * a ^ (-(1 / 3 : ℝ)) *
                 (airyLambda a j ^ 2 * R + airyLambda a j * R ^ (3 / 2 : ℝ))) *
                 Real.exp (1 + 7 * airyLambda a j * R)) *
               (C_inv * D (j + m) *
-                Real.exp (C_inv * R ^ (3 / 2 : ℝ) - c_inv * airyLambda a (j + m) ^ 2 * √R))) := by
-            refine mul_le_mul (hwt01 j).2 (mul_le_mul h1 h2 (norm_nonneg _) (by positivity))
-              (mul_nonneg (norm_nonneg _) (norm_nonneg _)) zero_le_one
+                Real.exp (C_inv * R ^ (3 / 2 : ℝ) - c_inv * airyLambda a (j + m) ^ 2 * √R)) :=
+            mul_le_mul h1 h2 (norm_nonneg _) (by positivity)
         _ ≤ ((6 : ℝ)⁻¹ ^ m * (C_jet * a ^ (-(1 / 3 : ℝ)) *
               ((1 + airyLambda a (j + m) + airyLambda a (j + m) ^ 2) * Real.exp (R ^ (3 / 2 : ℝ)))) *
               (3 * Real.exp (7 * airyLambda a (j + m) * R))) *
             (C_inv * D (j + m) *
-              Real.exp (C_inv * R ^ (3 / 2 : ℝ) - c_inv * airyLambda a (j + m) ^ 2 * √R)) := by
-            rw [one_mul]; gcongr
+              Real.exp (C_inv * R ^ (3 / 2 : ℝ) - c_inv * airyLambda a (j + m) ^ 2 * √R)) := by gcongr
         _ = (3 * (6 : ℝ)⁻¹ ^ m * C_jet * C_inv * a ^ (-(1 / 3 : ℝ)) * D (j + m)) *
               ((1 + airyLambda a (j + m) + airyLambda a (j + m) ^ 2) *
                 Real.exp ((C_inv * R ^ (3 / 2 : ℝ) - c_inv * airyLambda a (j + m) ^ 2 * √R) +
@@ -2241,14 +2239,13 @@ private lemma average_telescoping_core
         _ = (6 : ℝ)⁻¹ ^ m *
               (12 * C_jet * C_inv * a ^ (-(1 / 3 : ℝ)) * D (j + m) *
                 Real.exp (E_exp * R ^ (3 / 2 : ℝ))) := by ring
-    calc ‖∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
-            ((wt j : ℝ) : ℂ) * ((c j m - airyLinJetCoeff (airyLambda a j) u m) * H (j + m) 0)‖
+    calc ∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
+            ‖(c j m - airyLinJetCoeff (airyLambda a j) u m) * H (j + m) 0‖
         ≤ ∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
             (6 : ℝ)⁻¹ ^ m *
               (12 * C_jet * C_inv * a ^ (-(1 / 3 : ℝ)) * D (j + m) *
                 Real.exp (E_exp * R ^ (3 / 2 : ℝ))) :=
-          (norm_sum_le _ _).trans (Finset.sum_le_sum fun j hj =>
-            (norm_sum_le _ _).trans (Finset.sum_le_sum fun m hm => hterm j hj m hm))
+          Finset.sum_le_sum fun j hj => Finset.sum_le_sum fun m hm => hterm j hj m hm
       _ ≤ ∑ r ∈ Finset.range (J1 + K + 1), ∑ m ∈ Finset.range (K + 1),
             (6 : ℝ)⁻¹ ^ m *
               (12 * C_jet * C_inv * a ^ (-(1 / 3 : ℝ)) * D r *
@@ -2273,6 +2270,21 @@ private lemma average_telescoping_core
           have hnn : 0 ≤ C_jet * C_inv * C_D * a ^ (-(1 / 3 : ℝ)) * MΦ *
               Real.exp (E_exp * R ^ (3 / 2 : ℝ)) := by positivity
           nlinarith only [hnn]
+  -- Difference B: `‖T2 - T3‖ ≤ 15 C_jet C_inv C_D a^{-1/3} MΦ exp(...)`
+  have hdiffB : ‖T2 - T3‖ ≤
+      (15 * C_jet * C_inv * C_D) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp (E_exp * R ^ (3 / 2 : ℝ)) := by
+    have hsub : T2 - T3 = ∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
+        ((wt j : ℝ) : ℂ) * ((c j m - airyLinJetCoeff (airyLambda a j) u m) * H (j + m) 0) := by
+      dsimp only [T2, T3]
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [← mul_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun m _ => by ring
+    rw [hsub]
+    refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ =>
+      (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ => ?_))).trans hjet_unwt
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hwt01 j).1]
+    exact mul_le_of_le_one_left (norm_nonneg _) (hwt01 j).2
   -- Difference C: `‖T3 - T4‖ ≤ 84 C_eps C_inv C_D a^{-1/3} MΦ exp(...)`
   have hdiffC : ‖T3 - T4‖ ≤
       (84 * C_eps * C_inv * C_D) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp (E_exp * R ^ (3 / 2 : ℝ)) := by
@@ -2490,19 +2502,241 @@ private lemma average_telescoping_core
         C_avg * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp (E_exp * R ^ (3 / 2 : ℝ)) := by
       dsimp only [C_avg]; ring
     linarith only [htri, hA', hB', hC', hdiffD, hsum_eq]
-  exact ⟨hpart_trunc, hper_row, hsum_U, hS_match⟩
+  -- (4) Low-spin (`λ_j ≤ d`) arbitrary-subweight bound (no smooth taper needed; `spinnotes:L8a`)
+  have hlow_spin : ∀ {d : ℝ}, 0 < d → d ≤ 1 → ∀ {v : ℕ → ℝ}, (∀ j, 0 ≤ v j ∧ v j ≤ 1) →
+      ‖∑ j ∈ Finset.range (J1 + 1),
+          (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * F j else 0) -
+        ∑ j ∈ Finset.range (J1 + 1),
+          (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * H j 0 else 0)‖ ≤
+        (C_trunc + (15 * C_jet + 10) * C_inv * C_D) * (a ^ (-(1 / 3 : ℝ)) + d) * MΦ *
+          Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by
+    intro d hd hd1 v hv
+    let w : ℕ → ℝ := fun j => if airyLambda a j ≤ d then v j else 0
+    have hw01 : ∀ j, 0 ≤ w j ∧ w j ≤ 1 := fun j => by
+      dsimp only [w]; split_ifs; exact hv j; exact ⟨le_rfl, zero_le_one⟩
+    have hEqF : ∑ j ∈ Finset.range (J1 + 1),
+        (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * F j else 0) =
+        ∑ j ∈ Finset.range (J1 + 1), ((w j : ℝ) : ℂ) * F j :=
+      Finset.sum_congr rfl fun j _ => by dsimp only [w]; split_ifs <;> simp
+    have hEqH : ∑ j ∈ Finset.range (J1 + 1),
+        (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * H j 0 else 0) =
+        ∑ j ∈ Finset.range (J1 + 1), ((w j : ℝ) : ℂ) * H j 0 :=
+      Finset.sum_congr rfl fun j _ => by dsimp only [w]; split_ifs <;> simp
+    rw [hEqF, hEqH]
+    set SFw : ℂ := ∑ j ∈ Finset.range (J1 + 1), ((w j : ℝ) : ℂ) * F j
+    set T2w : ℂ := ∑ j ∈ Finset.range (J1 + 1), ((w j : ℝ) : ℂ) *
+      ∑ m ∈ Finset.range (K + 1), c j m * H (j + m) 0
+    set T3w : ℂ := ∑ j ∈ Finset.range (J1 + 1), ((w j : ℝ) : ℂ) *
+      ∑ m ∈ Finset.range (K + 1), airyLinJetCoeff (airyLambda a j) u m * H (j + m) 0
+    set SHw : ℂ := ∑ j ∈ Finset.range (J1 + 1), ((w j : ℝ) : ℂ) * H j 0
+    have hA : ‖SFw - T2w‖ ≤ C_trunc * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp (E_exp * R ^ (3 / 2 : ℝ)) := by
+      have hsub : SFw - T2w = ∑ j ∈ Finset.range (J1 + 1),
+          ((w j : ℝ) : ℂ) * (F j - ∑ m ∈ Finset.range (K + 1), c j m * H (j + m) 0) := by
+        dsimp only [SFw, T2w]; rw [← Finset.sum_sub_distrib]
+        exact Finset.sum_congr rfl fun j _ => by ring
+      rw [hsub]
+      refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun j _ => ?_).trans hpart_trunc)
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hw01 j).1]
+      exact mul_le_of_le_one_left (norm_nonneg _) (hw01 j).2
+    have hB : ‖T2w - T3w‖ ≤
+        (15 * C_jet * C_inv * C_D) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp (E_exp * R ^ (3 / 2 : ℝ)) := by
+      have hsub : T2w - T3w = ∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
+          ((w j : ℝ) : ℂ) * ((c j m - airyLinJetCoeff (airyLambda a j) u m) * H (j + m) 0) := by
+        dsimp only [T2w, T3w]; rw [← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [← mul_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun m _ => by ring
+      rw [hsub]
+      refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ =>
+        (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ => ?_))).trans hjet_unwt
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hw01 j).1]
+      exact mul_le_of_le_one_left (norm_nonneg _) (hw01 j).2
+    -- `T3w - SHw`: split `m = 0` (`p_0(λ_j, u) - 1 = exp(λ_j u) - 1`) and `1 ≤ m ≤ K` (`norm_airyLinJetCoeff_pos_le`)
+    have hCinv_le_E : C_inv ≤ E_exp := by
+      have : 0 ≤ 16 / cmin + 1 := by positivity
+      dsimp only [E_exp]; linarith only [le_max_right C_sh C_inv, this]
+    have hH_simple : ∀ r ≤ J1 + K, ‖H r 0‖ ≤ C_inv * D r * Real.exp (E_exp * R ^ (3 / 2 : ℝ)) := fun r hr => by
+      have h1 := hH_inv r hr
+      have hsub_le : C_inv * R ^ (3 / 2 : ℝ) - c_inv * airyLambda a r ^ 2 * √R ≤ E_exp * R ^ (3 / 2 : ℝ) := by
+        have hnn : 0 ≤ c_inv * airyLambda a r ^ 2 * √R := by positivity
+        have h2 := mul_le_mul_of_nonneg_right hCinv_le_E hR32_nn
+        linarith only [hnn, h2]
+      exact h1.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hsub_le) (mul_nonneg hC_inv.le (hD0 r)))
+    have hRexp7 : R * Real.exp (7 * R) ≤ Real.exp (8 * R ^ (3 / 2 : ℝ)) := by
+      have h1 : Real.exp (7 * R) ≤ Real.exp (7 * R ^ (3 / 2 : ℝ)) :=
+        Real.exp_le_exp.2 (by linarith only [hR_le_R32])
+      calc R * Real.exp (7 * R) ≤ Real.exp (R ^ (3 / 2 : ℝ)) * Real.exp (7 * R ^ (3 / 2 : ℝ)) :=
+            mul_le_mul hR_le_exp h1 (Real.exp_pos _).le (Real.exp_pos _).le
+        _ = Real.exp (8 * R ^ (3 / 2 : ℝ)) := by rw [← Real.exp_add]; congr 1; ring
+    have hRexp1 : R * Real.exp R ≤ Real.exp (8 * R ^ (3 / 2 : ℝ)) :=
+      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by linarith only [hR0])) hR0).trans hRexp7
+    have hsplit3 : T3w - SHw =
+        (∑ j ∈ Finset.range (J1 + 1),
+          ((w j : ℝ) : ℂ) * ((airyLinJetCoeff (airyLambda a j) u 0 - 1) * H j 0)) +
+        (∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
+          if m = 0 then (0 : ℂ) else ((w j : ℝ) : ℂ) * (airyLinJetCoeff (airyLambda a j) u m * H (j + m) 0)) := by
+      dsimp only [T3w, SHw]
+      rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      have hsum_m : ∑ m ∈ Finset.range (K + 1),
+            (if m = 0 then (0 : ℂ) else ((w j : ℝ) : ℂ) * (airyLinJetCoeff (airyLambda a j) u m * H (j + m) 0)) =
+          ((w j : ℝ) : ℂ) * (∑ m ∈ Finset.range (K + 1), airyLinJetCoeff (airyLambda a j) u m * H (j + m) 0) -
+            ((w j : ℝ) : ℂ) * (airyLinJetCoeff (airyLambda a j) u 0 * H j 0) := by
+        rw [Finset.sum_range_succ', Finset.sum_range_succ', mul_add, add_zero, add_sub_cancel_right]
+        simp only [↓reduceIte, add_zero, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun m _ => by simp only [Nat.succ_ne_zero, ↓reduceIte]
+      rw [hsum_m]; ring
+    have hT3_m0 : ‖∑ j ∈ Finset.range (J1 + 1),
+          ((w j : ℝ) : ℂ) * ((airyLinJetCoeff (airyLambda a j) u 0 - 1) * H j 0)‖ ≤
+        (1 * C_inv * C_D) * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by
+      have hterm0 : ∀ j ∈ Finset.range (J1 + 1),
+          ‖((w j : ℝ) : ℂ) * ((airyLinJetCoeff (airyLambda a j) u 0 - 1) * H j 0)‖ ≤
+            (d * C_inv * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) * D j := fun j hj_m => by
+        have hj : j ≤ J1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj_m)
+        by_cases hlam : airyLambda a j ≤ d
+        · have hlam0 := airyLambda_nonneg ha_pos j
+          have hp0 : airyLinJetCoeff (airyLambda a j) u 0 = Complex.exp (((airyLambda a j : ℝ) : ℂ) * u) := by
+            unfold airyLinJetCoeff; simp
+          have harg : ‖((airyLambda a j : ℝ) : ℂ) * u‖ ≤ d * R := by
+            rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hlam0]
+            exact mul_le_mul hlam hu (norm_nonneg u) hd.le
+          have hp0_bd : ‖airyLinJetCoeff (airyLambda a j) u 0 - 1‖ ≤ d * Real.exp (8 * R ^ (3 / 2 : ℝ)) := by
+            rw [hp0]
+            calc ‖Complex.exp (((airyLambda a j : ℝ) : ℂ) * u) - 1‖
+                ≤ ‖((airyLambda a j : ℝ) : ℂ) * u‖ * Real.exp ‖((airyLambda a j : ℝ) : ℂ) * u‖ :=
+                  norm_exp_sub_one_le_mul_exp _
+              _ ≤ (d * R) * Real.exp (d * R) :=
+                  mul_le_mul harg (Real.exp_le_exp.2 harg) (Real.exp_pos _).le (by positivity)
+              _ ≤ (d * R) * Real.exp R :=
+                  mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith only [hd1, hR0])) (by positivity)
+              _ = d * (R * Real.exp R) := by ring
+              _ ≤ d * Real.exp (8 * R ^ (3 / 2 : ℝ)) := mul_le_mul_of_nonneg_left hRexp1 hd.le
+          rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (hw01 j).1]
+          calc w j * (‖airyLinJetCoeff (airyLambda a j) u 0 - 1‖ * ‖H j 0‖)
+              ≤ 1 * ((d * Real.exp (8 * R ^ (3 / 2 : ℝ))) *
+                  (C_inv * D j * Real.exp (E_exp * R ^ (3 / 2 : ℝ)))) :=
+                mul_le_mul (hw01 j).2 (mul_le_mul hp0_bd (hH_simple j (by omega)) (norm_nonneg _)
+                  (by positivity)) (mul_nonneg (norm_nonneg _) (norm_nonneg _)) zero_le_one
+            _ = (d * C_inv * (Real.exp (E_exp * R ^ (3 / 2 : ℝ)) * Real.exp (8 * R ^ (3 / 2 : ℝ)))) * D j := by
+                ring
+            _ = (d * C_inv * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) * D j := by
+                rw [← Real.exp_add]; congr 3; ring
+        · have hw0 : w j = 0 := by simp [w, hlam]
+          rw [hw0, Complex.ofReal_zero, zero_mul, norm_zero]
+          have := hD0 j; positivity
+      have hsumD_le : ∑ j ∈ Finset.range (J1 + 1), D j ≤ C_D * MΦ := by
+        refine (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega : J1 + 1 ≤ J1 + K + 1))
+          fun r _ _ => hD0 r).trans hD_sum
+      calc ‖∑ j ∈ Finset.range (J1 + 1),
+              ((w j : ℝ) : ℂ) * ((airyLinJetCoeff (airyLambda a j) u 0 - 1) * H j 0)‖
+          ≤ ∑ j ∈ Finset.range (J1 + 1),
+              (d * C_inv * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) * D j :=
+            (norm_sum_le _ _).trans (Finset.sum_le_sum hterm0)
+        _ = (d * C_inv * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) * ∑ j ∈ Finset.range (J1 + 1), D j := by
+            rw [← Finset.mul_sum]
+        _ ≤ (d * C_inv * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) * (C_D * MΦ) :=
+            mul_le_mul_of_nonneg_left hsumD_le (by positivity)
+        _ = (1 * C_inv * C_D) * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by ring
+    have hT3_mpos : ‖∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
+          if m = 0 then (0 : ℂ) else ((w j : ℝ) : ℂ) * (airyLinJetCoeff (airyLambda a j) u m * H (j + m) 0)‖ ≤
+        (9 * C_inv * C_D) * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by
+      have hterm1 : ∀ j ∈ Finset.range (J1 + 1), ∀ m ∈ Finset.range (K + 1),
+          ‖if m = 0 then (0 : ℂ) else ((w j : ℝ) : ℂ) * (airyLinJetCoeff (airyLambda a j) u m * H (j + m) 0)‖ ≤
+            (6 : ℝ)⁻¹ ^ m * (7 * d * C_inv * D (j + m) * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) := by
+        intro j hj_m m hm_m
+        have hj : j ≤ J1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj_m)
+        have hm : m ≤ K := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm_m)
+        by_cases hm0 : m = 0
+        · simp only [hm0, ↓reduceIte, norm_zero]; have := hD0 (j + 0); positivity
+        · simp only [hm0, ↓reduceIte]
+          by_cases hlam : airyLambda a j ≤ d
+          · have hlam0 := airyLambda_nonneg ha_pos j
+            have hp_bd := norm_airyLinJetCoeff_pos_le hlam0 hu (Nat.one_le_iff_ne_zero.mpr hm0)
+            have hp_bd' : ‖airyLinJetCoeff (airyLambda a j) u m‖ ≤
+                (6 : ℝ)⁻¹ ^ m * (7 * d) * Real.exp (8 * R ^ (3 / 2 : ℝ)) := by
+              calc ‖airyLinJetCoeff (airyLambda a j) u m‖
+                  ≤ (6 : ℝ)⁻¹ ^ m * (7 * airyLambda a j * R) * Real.exp (7 * airyLambda a j * R) := hp_bd
+                _ ≤ (6 : ℝ)⁻¹ ^ m * (7 * d * R) * Real.exp (7 * R) := by
+                    have h1 : 7 * airyLambda a j * R ≤ 7 * d * R := by nlinarith only [hlam, hR0]
+                    have h2 : 7 * airyLambda a j * R ≤ 7 * R := by nlinarith only [hlam, hd1, hR0]
+                    exact mul_le_mul (mul_le_mul_of_nonneg_left h1 (by positivity))
+                      (Real.exp_le_exp.2 h2) (Real.exp_pos _).le (by positivity)
+                _ = (6 : ℝ)⁻¹ ^ m * (7 * d) * (R * Real.exp (7 * R)) := by ring
+                _ ≤ (6 : ℝ)⁻¹ ^ m * (7 * d) * Real.exp (8 * R ^ (3 / 2 : ℝ)) :=
+                    mul_le_mul_of_nonneg_left hRexp7 (by positivity)
+            rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (hw01 j).1]
+            calc w j * (‖airyLinJetCoeff (airyLambda a j) u m‖ * ‖H (j + m) 0‖)
+                ≤ 1 * (((6 : ℝ)⁻¹ ^ m * (7 * d) * Real.exp (8 * R ^ (3 / 2 : ℝ))) *
+                    (C_inv * D (j + m) * Real.exp (E_exp * R ^ (3 / 2 : ℝ)))) :=
+                  mul_le_mul (hw01 j).2 (mul_le_mul hp_bd' (hH_simple (j + m) (Nat.add_le_add hj hm))
+                    (norm_nonneg _) (by positivity)) (mul_nonneg (norm_nonneg _) (norm_nonneg _)) zero_le_one
+              _ = (6 : ℝ)⁻¹ ^ m * (7 * d * C_inv * D (j + m) *
+                    (Real.exp (E_exp * R ^ (3 / 2 : ℝ)) * Real.exp (8 * R ^ (3 / 2 : ℝ)))) := by ring
+              _ = (6 : ℝ)⁻¹ ^ m * (7 * d * C_inv * D (j + m) * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) := by
+                  rw [← Real.exp_add]; congr 3; ring
+          · have hw0 : w j = 0 := by simp [w, hlam]
+            rw [hw0, Complex.ofReal_zero, zero_mul, norm_zero]
+            have := hD0 (j + m); positivity
+      calc ‖∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
+              if m = 0 then (0 : ℂ) else ((w j : ℝ) : ℂ) * (airyLinJetCoeff (airyLambda a j) u m * H (j + m) 0)‖
+          ≤ ∑ j ∈ Finset.range (J1 + 1), ∑ m ∈ Finset.range (K + 1),
+              (6 : ℝ)⁻¹ ^ m * (7 * d * C_inv * D (j + m) * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) :=
+            (norm_sum_le _ _).trans (Finset.sum_le_sum fun j hj =>
+              (norm_sum_le _ _).trans (Finset.sum_le_sum fun m hm => hterm1 j hj m hm))
+        _ ≤ ∑ r ∈ Finset.range (J1 + K + 1), ∑ m ∈ Finset.range (K + 1),
+              (6 : ℝ)⁻¹ ^ m * (7 * d * C_inv * D r * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) :=
+            double_sum_diag_le_column
+              (f := fun r m => (6 : ℝ)⁻¹ ^ m * (7 * d * C_inv * D r * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))))
+              fun r m => by have := hD0 r; positivity
+        _ = (∑ m ∈ Finset.range (K + 1), (6 : ℝ)⁻¹ ^ m) *
+              (7 * d * C_inv * (∑ r ∈ Finset.range (J1 + K + 1), D r) *
+                Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) := by
+            rw [Finset.sum_comm]
+            simp_rw [sum_mul_factor_r, ← Finset.sum_mul]
+        _ ≤ (6 / 5 : ℝ) * (7 * d * C_inv * (C_D * MΦ) * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ))) := by
+            have hsumD_nn : 0 ≤ ∑ r ∈ Finset.range (J1 + K + 1), D r := Finset.sum_nonneg fun r _ => hD0 r
+            have h65 := sum_inv_six_pow_le (K + 1)
+            gcongr
+        _ ≤ (9 * C_inv * C_D) * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by
+            have hnn : 0 ≤ C_inv * C_D * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by positivity
+            nlinarith only [hnn]
+    have hE_le8 : Real.exp (E_exp * R ^ (3 / 2 : ℝ)) ≤ Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) :=
+      Real.exp_le_exp.2 (by nlinarith only [hR32_nn])
+    have htele : SFw - SHw = (SFw - T2w) + (T2w - T3w) + (T3w - SHw) := by ring
+    rw [htele]
+    have hT3_le : ‖T3w - SHw‖ ≤
+        (10 * C_inv * C_D) * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by
+      rw [hsplit3]
+      have h1 := (norm_add_le _ _).trans (add_le_add hT3_m0 hT3_mpos)
+      linarith only [h1]
+    have htri : ‖(SFw - T2w) + (T2w - T3w) + (T3w - SHw)‖ ≤
+        ‖SFw - T2w‖ + ‖T2w - T3w‖ + ‖T3w - SHw‖ :=
+      (norm_add_le ((SFw - T2w) + (T2w - T3w)) (T3w - SHw)).trans
+        (add_le_add (norm_add_le (SFw - T2w) (T2w - T3w)) le_rfl)
+    have hA' : ‖SFw - T2w‖ ≤ C_trunc * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) :=
+      hA.trans (mul_le_mul_of_nonneg_left hE_le8 (by positivity))
+    have hB' : ‖T2w - T3w‖ ≤ (15 * C_jet * C_inv * C_D) * a ^ (-(1 / 3 : ℝ)) * MΦ *
+        Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) :=
+      hB.trans (mul_le_mul_of_nonneg_left hE_le8 (by positivity))
+    have hnn1 : 0 ≤ C_trunc * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by positivity
+    have hnn2 : 0 ≤ (15 * C_jet * C_inv * C_D) * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by
+      positivity
+    have hnn3 : 0 ≤ (10 * C_inv * C_D) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by
+      positivity
+    have hrhs : (C_trunc + (15 * C_jet + 10) * C_inv * C_D) * (a ^ (-(1 / 3 : ℝ)) + d) * MΦ *
+          Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) =
+        C_trunc * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) +
+        (15 * C_jet * C_inv * C_D) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) +
+        (10 * C_inv * C_D) * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) +
+        C_trunc * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) +
+        (15 * C_jet * C_inv * C_D) * d * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) +
+        (10 * C_inv * C_D) * a ^ (-(1 / 3 : ℝ)) * MΦ * Real.exp ((E_exp + 8) * R ^ (3 / 2 : ℝ)) := by ring
+    linarith only [htri, hA', hB', hT3_le, hnn1, hnn2, hnn3, hrhs]
+  exact ⟨hpart_trunc, hper_row, hsum_U, hS_match, hlow_spin⟩
 
-/-- **Unified Lemma L.7(5) averaging theorem for arbitrary admissible conformal coordinates `ζ`**
-(`spinnotes:L7`(5), `eq:L-raw-average`, lines 821–842 & 1171–1250):
-provides a single `a₀ ≥ 100` and `C > 0` (independent of `θ` and `L_θ`), and for every `a ≥ a₀`,
-`6 ∣ N`, `1 ≤ N`, `1 ≤ μ`, `N + μ ≤ a`, `Φ ∈ SpinTestClass a`, `1 ≤ R ≤ (log a)^{2/3}`,
-a `u`-independent per-row majorant `U : ℕ → ℝ` with `∑_{j ≤ J_1} U j ≤ C M[Φ] exp(C R^{3/2})`
-such that for ANY `u : ℂ` with `‖u‖ ≤ R` and ANY admissible family `ζ : ℕ → ℂ`
-(`0 ≤ (ζ j).re`, `(ζ j)² = chartSq b_{t,j} (b_{t,j} - b_j(u))`):
-1. `‖airyFTildeAt a Φ N μ j u (ζ j)‖ ≤ U j` for every `j ≤ J_1`;
-2. for every Lipschitz taper `θ : ℝ → ℝ` with `0 ≤ θ ≤ 1` on `[0, ∞)` and Lipschitz constant `L_θ ≥ 0`:
-   `‖∑_{j ≤ J_1} ω_j θ(λ_j) \widetilde{\mathcal F}_{n, j}(u; ζ j) - ∑_{j ≤ J_1} ω_j θ(λ_j) \widetilde H_j(u)‖ ≤ C (1 + L_θ) a^{-1/3} M[Φ] exp(C R^{3/2})`. -/
-theorem spinZ_L7_raw_average_at (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < C1) :
+/-- Auxiliary version of `spinZ_L7_raw_average_at` also returning the untapered low-spin
+arbitrary-subweight matching bound (`spinnotes:L8a`, lines 1503–1516). -/
+private theorem spinZ_L7_raw_average_at_aux (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < C1) :
     ∃ a₀ C : ℝ, 100 ≤ a₀ ∧ 0 < C ∧
       ∀ {a : ℝ}, a₀ ≤ a → ∀ {N μ : ℕ},
         6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a →
@@ -2528,6 +2762,14 @@ theorem spinZ_L7_raw_average_at (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < 
                   ((airyOmega C1 a j * θ (airyLambda a j) : ℝ) : ℂ) *
                     airyHShifted a Φ N μ j 0 u‖ ≤
                 C * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) *
+                  (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
+                  Real.exp (C * R ^ (3 / 2 : ℝ))) ∧
+            (∀ {d : ℝ}, 0 < d → d ≤ 1 → ∀ {v : ℕ → ℝ}, (∀ j, 0 ≤ v j ∧ v j ≤ 1) →
+              ‖∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
+                  (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * airyFTildeAt a Φ N μ j u (ζ j) else 0) -
+                ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
+                  (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * airyHShifted a Φ N μ j 0 u else 0)‖ ≤
+                C * (a ^ (-(1 / 3 : ℝ)) + d) *
                   (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
                   Real.exp (C * R ^ (3 / 2 : ℝ))) := by
   obtain ⟨Cs_sh, hCs_sh, hShift⟩ := spinZ_L7_shifted_row_diff E_enc hC1
@@ -2575,8 +2817,9 @@ theorem spinZ_L7_raw_average_at (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < 
   set C_trunc : ℝ := C_tail + 16 * C_sh * C_p4
   set C_sup : ℝ := C_tail + 20 * C_sh * C_p4
   set C_avg : ℝ := C_trunc + (15 * C_jet + 84 * C_eps + 4 * C_col) * C_p4 * C_p4
-  set C : ℝ := max (max C_sup C_avg) E_exp
-  have hC_pos : 0 < C := lt_of_lt_of_le (by positivity : 0 < E_exp) (le_max_right _ _)
+  set C_low : ℝ := C_trunc + (15 * C_jet + 10) * C_p4 * C_p4
+  set C : ℝ := max (max (max C_sup C_avg) C_low) (E_exp + 8)
+  have hC_pos : 0 < C := lt_of_lt_of_le (by positivity : 0 < E_exp + 8) (le_max_right _ _)
   refine ⟨a₀, C, ha₀100, hC_pos, ?_⟩
   intro a ha N μ hN hN1 hμ hNμ Φ hΦ R hR1 hR_log
   have ha_base : a_base ≤ a := ((le_max_left _ _).trans (le_max_left _ _)).trans ha
@@ -2843,8 +3086,9 @@ theorem spinZ_L7_raw_average_at (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < 
   -- Prove the summed bound on `U` once (using `average_telescoping_core` or direct calculation)
   have hU_sum : ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), U j ≤
       C * MΦ * Real.exp (C * R ^ (3 / 2 : ℝ)) := by
-    have hE_le : E_exp ≤ C := le_max_right _ _
-    have hCsup_le : C_sup ≤ C := (le_max_left C_sup C_avg).trans (le_max_left _ _)
+    have hE_le : E_exp ≤ C := (by linarith : E_exp ≤ E_exp + 8).trans (le_max_right _ _)
+    have hCsup_le : C_sup ≤ C :=
+      ((le_max_left C_sup C_avg).trans (le_max_left _ _)).trans (le_max_left _ _)
     have hJ1_tail : ((2 * airyJMax C1 a + 1 : ℕ) : ℝ) * a ^ (-(3 : ℝ)) ≤ 1 := by
       have hp : a * a ^ (-(3 : ℝ)) = a ^ (-(2 : ℝ)) := by
         rw [show a * a ^ (-(3 : ℝ)) = a ^ (1 : ℝ) * a ^ (-(3 : ℝ)) by rw [Real.rpow_one],
@@ -2978,42 +3222,92 @@ theorem spinZ_L7_raw_average_at (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < 
     (fun _ _ => ⟨zero_le_one, le_rfl⟩) (fun _ _ _ _ => by simp)
     hu (fun r => airyD_nonneg ha_pos.le Φ N μ Cstar r) hD_sum hJ1_le_a hErem_le1 hshift_eps_le1
     heps_le hcol_0 htail_j hsh_d hsh_n hH_inv_r hc_sub_p
-  refine ⟨hcore0.2.1, ?_⟩
-  intro θ Lθ hLθ hθ01 hθlip
-  have hcol_L : (airyJMax C1 a : ℝ)⁻¹ + Lθ * airyEps a + 14 * airyEps a * R +
-      (6 : ℝ)⁻¹ ^ airyKn Cstar a ≤ C_col * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by
-    have hL1 : 1 ≤ 1 + Lθ := by linarith only [hLθ]
-    have h1 : (airyJMax C1 a : ℝ)⁻¹ ≤ C1⁻¹ * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by
-      have hnn : 0 ≤ C1⁻¹ * a ^ (-(1 / 3 : ℝ)) := by positivity
-      calc (airyJMax C1 a : ℝ)⁻¹ ≤ C1⁻¹ * a ^ (-(1 / 3 : ℝ)) * 1 * 1 := by linarith only [hJinv_le]
-        _ ≤ C1⁻¹ * a ^ (-(1 / 3 : ℝ)) * (1 + Lθ) * R := by gcongr
-        _ = C1⁻¹ * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by ring
-    have h2 : (6 : ℝ)⁻¹ ^ airyKn Cstar a ≤ 1 * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by
-      have hnn : 0 ≤ a ^ (-(1 / 3 : ℝ)) := by positivity
-      calc (6 : ℝ)⁻¹ ^ airyKn Cstar a ≤ a ^ (-(1 / 3 : ℝ)) * 1 * 1 := by linarith only [h6K_le]
-        _ ≤ a ^ (-(1 / 3 : ℝ)) * (1 + Lθ) * R := by gcongr
-        _ = 1 * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by ring
-    have h3 : Lθ * airyEps a + 14 * airyEps a * R ≤ 15 * C_eps * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by
-      have h3a : Lθ * airyEps a ≤ Lθ * (C_eps * a ^ (-(1 / 3 : ℝ))) * R := by
-        have h3a1 : Lθ * airyEps a ≤ Lθ * (C_eps * a ^ (-(1 / 3 : ℝ))) :=
-          mul_le_mul_of_nonneg_left heps_le hLθ
-        have hnn : 0 ≤ Lθ * (C_eps * a ^ (-(1 / 3 : ℝ))) := by positivity
-        nlinarith only [h3a1, hnn, hR1]
-      have h3b : 14 * airyEps a * R ≤ 14 * (C_eps * a ^ (-(1 / 3 : ℝ))) * R := by gcongr
-      have hnn : 0 ≤ C_eps * a ^ (-(1 / 3 : ℝ)) * R := by positivity
-      nlinarith only [h3a, h3b, hnn, hLθ]
-    dsimp only [C_col]; linarith only [h1, h2, h3]
-  have hcore := average_telescoping_core (C1 := C1) (θ := θ) (Lθ := Lθ)
-    ha_ge1 hR1 hLθ hJ1_ge1 hC_tail.le hC_sh hc_sh hC_p4 hc_inv hC_jet hC_p4 hC_eps hC_col hMΦ0
-    hθ01 hθlip hu (fun r => airyD_nonneg ha_pos.le Φ N μ Cstar r) hD_sum hJ1_le_a hErem_le1
-    hshift_eps_le1 heps_le hcol_L htail_j hsh_d hsh_n hH_inv_r hc_sub_p
-  have hCavg_le : C_avg ≤ C := (le_max_right C_sup C_avg).trans (le_max_left _ _)
-  have hE_le : E_exp ≤ C := le_max_right _ _
-  exact hcore.2.2.2.trans (mul_le_mul
-    (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCavg_le (by linarith)) (by positivity))
-      hMΦ0)
-    (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hE_le hR32_nn)) (Real.exp_pos _).le (by positivity))
+  refine ⟨hcore0.2.1, ?_, ?_⟩
+  · intro θ Lθ hLθ hθ01 hθlip
+    have hcol_L : (airyJMax C1 a : ℝ)⁻¹ + Lθ * airyEps a + 14 * airyEps a * R +
+        (6 : ℝ)⁻¹ ^ airyKn Cstar a ≤ C_col * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by
+      have hL1 : 1 ≤ 1 + Lθ := by linarith only [hLθ]
+      have h1 : (airyJMax C1 a : ℝ)⁻¹ ≤ C1⁻¹ * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by
+        have hnn : 0 ≤ C1⁻¹ * a ^ (-(1 / 3 : ℝ)) := by positivity
+        calc (airyJMax C1 a : ℝ)⁻¹ ≤ C1⁻¹ * a ^ (-(1 / 3 : ℝ)) * 1 * 1 := by linarith only [hJinv_le]
+          _ ≤ C1⁻¹ * a ^ (-(1 / 3 : ℝ)) * (1 + Lθ) * R := by gcongr
+          _ = C1⁻¹ * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by ring
+      have h2 : (6 : ℝ)⁻¹ ^ airyKn Cstar a ≤ 1 * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by
+        have hnn : 0 ≤ a ^ (-(1 / 3 : ℝ)) := by positivity
+        calc (6 : ℝ)⁻¹ ^ airyKn Cstar a ≤ a ^ (-(1 / 3 : ℝ)) * 1 * 1 := by linarith only [h6K_le]
+          _ ≤ a ^ (-(1 / 3 : ℝ)) * (1 + Lθ) * R := by gcongr
+          _ = 1 * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by ring
+      have h3 : Lθ * airyEps a + 14 * airyEps a * R ≤ 15 * C_eps * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) * R := by
+        have h3a : Lθ * airyEps a ≤ Lθ * (C_eps * a ^ (-(1 / 3 : ℝ))) * R := by
+          have h3a1 : Lθ * airyEps a ≤ Lθ * (C_eps * a ^ (-(1 / 3 : ℝ))) :=
+            mul_le_mul_of_nonneg_left heps_le hLθ
+          have hnn : 0 ≤ Lθ * (C_eps * a ^ (-(1 / 3 : ℝ))) := by positivity
+          nlinarith only [h3a1, hnn, hR1]
+        have h3b : 14 * airyEps a * R ≤ 14 * (C_eps * a ^ (-(1 / 3 : ℝ))) * R := by gcongr
+        have hnn : 0 ≤ C_eps * a ^ (-(1 / 3 : ℝ)) * R := by positivity
+        nlinarith only [h3a, h3b, hnn, hLθ]
+      dsimp only [C_col]; linarith only [h1, h2, h3]
+    have hcore := average_telescoping_core (C1 := C1) (θ := θ) (Lθ := Lθ)
+      ha_ge1 hR1 hLθ hJ1_ge1 hC_tail.le hC_sh hc_sh hC_p4 hc_inv hC_jet hC_p4 hC_eps hC_col hMΦ0
+      hθ01 hθlip hu (fun r => airyD_nonneg ha_pos.le Φ N μ Cstar r) hD_sum hJ1_le_a hErem_le1
+      hshift_eps_le1 heps_le hcol_L htail_j hsh_d hsh_n hH_inv_r hc_sub_p
+    have hCavg_le : C_avg ≤ C := ((le_max_right C_sup C_avg).trans (le_max_left _ _)).trans (le_max_left _ _)
+    have hE_le : E_exp ≤ C := (by linarith : E_exp ≤ E_exp + 8).trans (le_max_right _ _)
+    exact hcore.2.2.2.1.trans (mul_le_mul
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCavg_le (by linarith)) (by positivity))
+        hMΦ0)
+      (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hE_le hR32_nn)) (Real.exp_pos _).le (by positivity))
+  · intro d hd hd1 v hv
+    have hClow_le : C_low ≤ C := (le_max_right _ _).trans (le_max_left _ _)
+    have hE8_le : E_exp + 8 ≤ C := le_max_right _ _
+    exact (hcore0.2.2.2.2 hd hd1 hv).trans (mul_le_mul
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hClow_le (by positivity)) hMΦ0)
+      (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hE8_le hR32_nn)) (Real.exp_pos _).le (by positivity))
+
+/-- **Unified Lemma L.7(5) averaging theorem for arbitrary admissible conformal coordinates `ζ`**
+(`spinnotes:L7`(5), `eq:L-raw-average`, lines 821–842 & 1171–1250):
+provides a single `a₀ ≥ 100` and `C > 0` (independent of `θ` and `L_θ`), and for every `a ≥ a₀`,
+`6 ∣ N`, `1 ≤ N`, `1 ≤ μ`, `N + μ ≤ a`, `Φ ∈ SpinTestClass a`, `1 ≤ R ≤ (log a)^{2/3}`,
+a `u`-independent per-row majorant `U : ℕ → ℝ` with `∑_{j ≤ J_1} U j ≤ C M[Φ] exp(C R^{3/2})`
+such that for ANY `u : ℂ` with `‖u‖ ≤ R` and ANY admissible family `ζ : ℕ → ℂ`
+(`0 ≤ (ζ j).re`, `(ζ j)² = chartSq b_{t,j} (b_{t,j} - b_j(u))`):
+1. `‖airyFTildeAt a Φ N μ j u (ζ j)‖ ≤ U j` for every `j ≤ J_1`;
+2. for every Lipschitz taper `θ : ℝ → ℝ` with `0 ≤ θ ≤ 1` on `[0, ∞)` and Lipschitz constant `L_θ ≥ 0`:
+   `‖∑_{j ≤ J_1} ω_j θ(λ_j) \widetilde{\mathcal F}_{n, j}(u; ζ j) - ∑_{j ≤ J_1} ω_j θ(λ_j) \widetilde H_j(u)‖ ≤ C (1 + L_θ) a^{-1/3} M[Φ] exp(C R^{3/2})`. -/
+theorem spinZ_L7_raw_average_at (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < C1) :
+    ∃ a₀ C : ℝ, 100 ≤ a₀ ∧ 0 < C ∧
+      ∀ {a : ℝ}, a₀ ≤ a → ∀ {N μ : ℕ},
+        6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a →
+      ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
+      ∀ {R : ℝ}, 1 ≤ R → R ≤ (Real.log a) ^ (2 / 3 : ℝ) →
+        ∃ U : ℕ → ℝ,
+          (∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), U j ≤
+            C * (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) * Real.exp (C * R ^ (3 / 2 : ℝ))) ∧
+          ∀ {u : ℂ}, ‖u‖ ≤ R →
+          ∀ {ζ : ℕ → ℂ},
+            (∀ j ≤ 2 * airyJMax C1 a,
+              0 ≤ (ζ j).re ∧
+              (ζ j) ^ 2 = chartSq (btOf kappaStar ((j : ℝ) / (2 * a)))
+                ((btOf kappaStar ((j : ℝ) / (2 * a)) : ℂ) - airyB a ((j : ℝ) / (2 * a)) u)) →
+            (∀ j ≤ 2 * airyJMax C1 a, ‖airyFTildeAt a Φ N μ j u (ζ j)‖ ≤ U j) ∧
+            (∀ {θ : ℝ → ℝ} {Lθ : ℝ}, 0 ≤ Lθ →
+              (∀ x : ℝ, 0 ≤ x → 0 ≤ θ x ∧ θ x ≤ 1) →
+              (∀ x y : ℝ, 0 ≤ x → 0 ≤ y → |θ x - θ y| ≤ Lθ * |x - y|) →
+              ‖∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
+                  ((airyOmega C1 a j * θ (airyLambda a j) : ℝ) : ℂ) *
+                    airyFTildeAt a Φ N μ j u (ζ j) -
+                ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
+                  ((airyOmega C1 a j * θ (airyLambda a j) : ℝ) : ℂ) *
+                    airyHShifted a Φ N μ j 0 u‖ ≤
+                C * (1 + Lθ) * a ^ (-(1 / 3 : ℝ)) *
+                  (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
+                  Real.exp (C * R ^ (3 / 2 : ℝ))) := by
+  obtain ⟨a₀, C, ha₀, hC, haux⟩ := spinZ_L7_raw_average_at_aux E_enc hC1
+  refine ⟨a₀, C, ha₀, hC, ?_⟩
+  intro a ha N μ hN hN1 hμ hNμ Φ hΦ R hR1 hR_log
+  obtain ⟨U, hU_sum, hU_at⟩ := haux ha hN hN1 hμ hNμ hΦ hR1 hR_log
+  exact ⟨U, hU_sum, fun {u} hu {ζ} hζ => ⟨(hU_at hu hζ).1, (hU_at hu hζ).2.1⟩⟩
 
 /-- **Lemma L.7(5) with Lipschitz taper (`spinnotes:L7`(5), `eq:L-raw-average`, lines 821–842):**
 uniformly for `a ≥ a₀`, `6 ∣ N`, `1 ≤ N`, `1 ≤ μ`, `N + μ ≤ a`, `Φ ∈ SpinTestClass a`,
@@ -3328,7 +3622,127 @@ theorem spinZ_L7_raw_average_growing_disc (E_enc : SpinZEnclosures) {C1 : ℝ} (
         = C * (a ^ (-(1 / 3 : ℝ)) * Real.exp (C * R ^ (3 / 2 : ℝ))) * MΦ := by ring
       _ ≤ C * a ^ (-(1 / 6 : ℝ)) * MΦ := by gcongr
 
+/-- **Low-spin arbitrary-subweight forward-vs-original bound (`spinnotes:L8a`, lines 1503–1516):**
+uniformly for `a ≥ a₀`, `6 ∣ N`, `1 ≤ N`, `1 ≤ μ`, `N + μ ≤ a`, `Φ ∈ SpinTestClass a`,
+`1 ≤ R ≤ (log a)^{2/3}`, `0 < d ≤ 1`, and ANY weights `0 ≤ v j ≤ 1` (no smooth taper needed),
+on `‖u‖ ≤ R`:
+`‖∑_{j ≤ 2 J_max, λ_j ≤ d} v_j (F̃_{n,j}(u) - H̃_j(u))‖ ≤ C (a^{-1/3} + d) M[Φ] exp(C R^{3/2})`. -/
+theorem spinZ_L7_low_spin_subweight_diff (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < C1) :
+    ∃ a₀ C : ℝ, 100 ≤ a₀ ∧ 0 < C ∧
+      ∀ {a : ℝ}, a₀ ≤ a → ∀ {N μ : ℕ},
+        6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a →
+      ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ →
+      ∀ {R : ℝ}, 1 ≤ R → R ≤ (Real.log a) ^ (2 / 3 : ℝ) →
+      ∀ {d : ℝ}, 0 < d → d ≤ 1 →
+      ∀ {v : ℕ → ℝ}, (∀ j, 0 ≤ v j ∧ v j ≤ 1) →
+      ∀ {u : ℂ}, ‖u‖ ≤ R →
+        ‖∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
+            (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * airyFTilde a Φ N μ j 0 u else 0) -
+          ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
+            (if airyLambda a j ≤ d then ((v j : ℝ) : ℂ) * airyHShifted a Φ N μ j 0 u else 0)‖ ≤
+          C * (a ^ (-(1 / 3 : ℝ)) + d) *
+            (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) * Real.exp (C * R ^ (3 / 2 : ℝ)) := by
+  obtain ⟨a₁, C, ha₁100, hC, hAt⟩ := spinZ_L7_raw_average_at_aux E_enc hC1
+  obtain ⟨a_j2, CJ1, _, hCJ1, hJ2⟩ := airyJ2_div_two_a_le hC1 one_pos
+  have hξ := xiStar_pos
+  have hrho0 := airyChartRho0_pos
+  set a₀ : ℝ := max (max a₁ a_j2) (max (Real.exp 1) (max ((4 * CJ1 / xiStar ^ 2) ^ 6) ((4 / airyChartRho0) ^ 3)))
+  have ha₀100 : 100 ≤ a₀ := ha₁100.trans ((le_max_left a₁ a_j2).trans (le_max_left _ _))
+  refine ⟨a₀, C, ha₀100, hC, ?_⟩
+  intro a ha N μ hN hN1 hμ hNμ Φ hΦ R hR1 hR_log d hd hd1 v hv u hu
+  have ha₁ : a₁ ≤ a := ((le_max_left a₁ a_j2).trans (le_max_left _ _)).trans ha
+  have ha_j2 : a_j2 ≤ a := ((le_max_right a₁ a_j2).trans (le_max_left _ _)).trans ha
+  have ha_Δ : (4 * CJ1 / xiStar ^ 2) ^ 6 ≤ a :=
+    ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans ha
+  have ha_ρ : (4 / airyChartRho0) ^ 3 ≤ a :=
+    ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans ha
+  have ha_ge1 : 1 ≤ a := by linarith only [ha₀100, ha]
+  have ha_pos : 0 < a := by linarith only [ha₀100, ha]
+  have hlog0 : 0 ≤ Real.log a := Real.log_nonneg ha_ge1
+  have hlog_half : Real.log a ≤ 2 * a ^ (1 / 2 : ℝ) := by
+    have := log_le_rpow_div_avg ha_ge1 (by norm_num : (0 : ℝ) < 1 / 2); linarith
+  have hlog_13 : (Real.log a) ^ (1 / 3 : ℝ) ≤ 2 * a ^ (1 / 6 : ℝ) := by
+    have h1 := Real.rpow_le_rpow hlog0 hlog_half (by norm_num : (0 : ℝ) ≤ 1 / 3)
+    rw [Real.mul_rpow (by norm_num) (by positivity), ← Real.rpow_mul ha_pos.le] at h1
+    norm_num at h1
+    have h2 : (2 : ℝ) ^ (1 / 3 : ℝ) ≤ 2 := by
+      calc (2 : ℝ) ^ (1 / 3 : ℝ) ≤ (2 : ℝ) ^ (1 : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+        _ = 2 := Real.rpow_one 2
+    exact h1.trans (mul_le_mul_of_nonneg_right h2 (by positivity))
+  have hlog_23 : (Real.log a) ^ (2 / 3 : ℝ) ≤ 4 * a ^ (1 / 3 : ℝ) := by
+    have hsq : (Real.log a) ^ (2 / 3 : ℝ) = ((Real.log a) ^ (1 / 3 : ℝ)) ^ 2 := by
+      rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hlog0]; norm_num
+    rw [hsq]
+    have hsq2 : (2 * a ^ (1 / 6 : ℝ)) ^ 2 = 4 * a ^ (1 / 3 : ℝ) := by
+      rw [mul_pow, ← Real.rpow_natCast (a ^ (1 / 6 : ℝ)) 2, ← Real.rpow_mul ha_pos.le]; norm_num
+    rw [← hsq2]; exact pow_le_pow_left₀ (by positivity) hlog_13 2
+  have hR_rho0 : a ^ (-(2 / 3 : ℝ)) * R ≤ airyChartRho0 := by
+    have hp : a ^ (-(2 / 3 : ℝ)) * a ^ (1 / 3 : ℝ) = a ^ (-(1 / 3 : ℝ)) := by
+      rw [← Real.rpow_add ha_pos]; norm_num
+    have h1 : a ^ (-(2 / 3 : ℝ)) * R ≤ 4 * a ^ (-(1 / 3 : ℝ)) := by
+      calc a ^ (-(2 / 3 : ℝ)) * R ≤ a ^ (-(2 / 3 : ℝ)) * (Real.log a) ^ (2 / 3 : ℝ) :=
+            mul_le_mul_of_nonneg_left hR_log (by positivity)
+        _ ≤ a ^ (-(2 / 3 : ℝ)) * (4 * a ^ (1 / 3 : ℝ)) :=
+            mul_le_mul_of_nonneg_left hlog_23 (by positivity)
+        _ = 4 * (a ^ (-(2 / 3 : ℝ)) * a ^ (1 / 3 : ℝ)) := by ring
+        _ = 4 * a ^ (-(1 / 3 : ℝ)) := by rw [hp]
+    have hbase : 4 / airyChartRho0 ≤ a ^ (1 / 3 : ℝ) := by
+      rw [one_div]; exact rpow_inv_nat_ge_of_pow_le (n := 3) (by positivity) (by norm_num) ha_ρ
+    rw [div_le_iff₀ hrho0] at hbase
+    have h2 : 4 * a ^ (-(1 / 3 : ℝ)) ≤ airyChartRho0 := by
+      rw [Real.rpow_neg ha_pos.le, ← div_eq_mul_inv, div_le_iff₀ (Real.rpow_pos_of_pos ha_pos _)]
+      linarith only [hbase]
+    exact h1.trans h2
+  obtain ⟨U, _, hU_at⟩ := hAt ha₁ hN hN1 hμ hNμ hΦ hR1 hR_log
+  have hζ_disc : ∀ j ≤ 2 * airyJMax C1 a,
+      0 ≤ (airyZeta a ((j : ℝ) / (2 * a)) u).re ∧
+      (airyZeta a ((j : ℝ) / (2 * a)) u) ^ 2 =
+        chartSq (btOf kappaStar ((j : ℝ) / (2 * a)))
+          ((btOf kappaStar ((j : ℝ) / (2 * a)) : ℂ) - airyB a ((j : ℝ) / (2 * a)) u) := by
+    intro j hj
+    refine ⟨?_, by unfold airyZeta; exact zetaB_sq_eq⟩
+    by_cases hslit : u ∈ Complex.slitPlane
+    · have hj_J2 : j ≤ airyJ2 C1 1 a := by unfold airyJ2; omega
+      have hΔ_bd := hJ2 ha_j2 hj_J2
+      have hp : a ^ (-(1 / 3 : ℝ)) * a ^ (1 / 6 : ℝ) = a ^ (-(1 / 6 : ℝ)) := by
+        rw [← Real.rpow_add ha_pos]; norm_num
+      have hΔ_xi : (j : ℝ) / (2 * a) ≤ xiStar ^ 2 / 2 := by
+        have h1 : (j : ℝ) / (2 * a) ≤ 2 * CJ1 * a ^ (-(1 / 6 : ℝ)) := by
+          calc (j : ℝ) / (2 * a) ≤ CJ1 * (a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ)) := by
+                linarith only [hΔ_bd]
+            _ ≤ CJ1 * (a ^ (-(1 / 3 : ℝ)) * (2 * a ^ (1 / 6 : ℝ))) :=
+                mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlog_13 (by positivity)) hCJ1.le
+            _ = 2 * CJ1 * (a ^ (-(1 / 3 : ℝ)) * a ^ (1 / 6 : ℝ)) := by ring
+            _ = 2 * CJ1 * a ^ (-(1 / 6 : ℝ)) := by rw [hp]
+        have hbase : 4 * CJ1 / xiStar ^ 2 ≤ a ^ (1 / 6 : ℝ) := by
+          rw [one_div]; exact rpow_inv_nat_ge_of_pow_le (n := 6) (by positivity) (by norm_num) ha_Δ
+        rw [div_le_iff₀ (sq_pos_of_pos hξ)] at hbase
+        have h2 : 2 * CJ1 * a ^ (-(1 / 6 : ℝ)) ≤ xiStar ^ 2 / 2 := by
+          rw [Real.rpow_neg ha_pos.le, ← div_eq_mul_inv, div_le_iff₀ (Real.rpow_pos_of_pos ha_pos _)]
+          linarith only [hbase]
+        exact h1.trans h2
+      have hu_rho : a ^ (-(2 / 3 : ℝ)) * ‖u‖ ≤ airyChartRho0 :=
+        (mul_le_mul_of_nonneg_left hu (by positivity)).trans hR_rho0
+      have hb_mem := airyB_mem_slitStrip ha_pos (by positivity) hΔ_xi hu_rho hslit
+      have hbt_pos : 0 < btOf kappaStar ((j : ℝ) / (2 * a)) := by
+        linarith only [btOf_kappaStar_ge hΔ_xi, xiStar_pos]
+      exact (zetaB_re_pos hbt_pos hb_mem).le
+    · rw [Complex.mem_slitPlane_iff] at hslit
+      push Not at hslit
+      have hu_eq : u = (u.re : ℂ) := Complex.ext rfl (by simp [hslit.2])
+      rw [hu_eq]
+      have hsf := airyZeta_realBand_slitFace (Δ := (j : ℝ) / (2 * a)) ha_pos hslit.1
+      rw [hsf.2.2.2.2.1]
+      exact hsf.2.2.2.2.2.1.1
+  have h1 := (hU_at hu hζ_disc).2.2 hd hd1 hv
+  simpa [airyFTilde_eq_airyFTildeAt] using h1
+
 /-! ### Dependency guards (`#guard_msgs`) -/
+
+/-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.spinZ_L7_low_spin_subweight_diff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms spinZ_L7_low_spin_subweight_diff
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.spinZ_L7_shifted_row_diff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

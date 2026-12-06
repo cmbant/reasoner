@@ -138,12 +138,12 @@ lemma lintegral_poisson_transform_le {y : ℝ} (hy : 0 < y) {W : ℝ → ℝ} (h
     ENNReal.measurable_ofReal.comp (by unfold poissonKernel; fun_prop)
   rw [lintegral_mul_const _ hmx, lintegral_poissonKernel_x hy t, one_mul]
 
-namespace L8Limit
+namespace L8RowFacts
 
-variable {J : ℕ → ℕ} {H F : ℕ → ℕ → ℂ → ℂ} {ω : ℕ → ℕ → ℝ} {u₁ : ℝ} {W : ℕ → ℝ → ℝ}
+variable {J : ℕ → ℕ} {H F : ℕ → ℕ → ℂ → ℂ} {ω : ℕ → ℕ → ℝ} {W : ℕ → ℝ → ℝ}
 
-/-- Diagonal Montel for `𝓗 n`. -/
-lemma exists_limit (h : L8Limit J H F ω u₁ W) :
+/-- Diagonal Montel for `𝓗 n` from `L8RowFacts` alone. -/
+lemma exists_limit (h : L8RowFacts J H F ω W) :
     ∃ (θ : ℕ → ℕ) (f : ℂ → ℂ), StrictMono θ ∧ Differentiable ℂ f ∧
       TendstoLocallyUniformlyOn (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ := by
   have hhol : ∀ R : ℝ, 0 ≤ R → ∀ᶠ n in atTop,
@@ -169,6 +169,27 @@ lemma exists_limit (h : L8Limit J H F ω u₁ W) :
   obtain ⟨θ, f, hθ, hf, hlim⟩ := montel_exhaustion_entire (fun n => rowSum (J n) (ω n) (H n)) hhol hbdd
   exact ⟨θ, f, hθ, hf, hlim⟩
 
+/-- Reindexing `L8RowFacts` along a strictly monotone subsequence preserves all fields. -/
+lemma comp_strictMono (h : L8RowFacts J H F ω W) {φ : ℕ → ℕ} (hφ : StrictMono φ) :
+    L8RowFacts (J ∘ φ) (H ∘ φ) (F ∘ φ) (ω ∘ φ) (W ∘ φ) := by
+  have ht := hφ.tendsto_atTop
+  refine ⟨fun n j => h.ω_nonneg (φ n) j, fun n j => h.ω_le_one (φ n) j,
+    fun R hR => ht.eventually (h.hol R hR),
+    fun R hR => ht.eventually (h.conj_symm R hR),
+    fun R hR => let ⟨C, hC⟩ := h.bdd R hR; ⟨C, ht.eventually hC⟩,
+    let ⟨C, hC⟩ := h.l1; ⟨C, fun R hR => ht.eventually (hC R hR)⟩,
+    fun R hR ε hε => ht.eventually (h.raw R hR ε hε),
+    fun n => h.W_meas (φ n), fun n t => h.W_nonneg (φ n) t,
+    let ⟨CW, hCW⟩ := h.W_mass; ⟨CW, fun n => hCW (φ n)⟩,
+    fun y hy X hX ε hε => ht.eventually (h.hardy y hy X hX ε hε)⟩
+
+/-- Every subsequence of `𝓗 n` admits a further locally uniformly convergent entire subsequence. -/
+lemma exists_subseq_limit (h : L8RowFacts J H F ω W) {φ : ℕ → ℕ} (hφ : StrictMono φ) :
+    ∃ (ψ : ℕ → ℕ) (f : ℂ → ℂ), StrictMono ψ ∧ Differentiable ℂ f ∧
+      TendstoLocallyUniformlyOn
+        (fun m => rowSum (J (φ (ψ m))) (ω (φ (ψ m))) (H (φ (ψ m)))) f atTop univ :=
+  (h.comp_strictMono hφ).exists_limit
+
 section limit
 variable {θ : ℕ → ℕ} {f : ℂ → ℂ}
 
@@ -186,7 +207,7 @@ lemma unif_closedBall (hlim : TendstoLocallyUniformlyOn
   exact this.le
 
 /-- The limit is real-symmetric. -/
-lemma limit_conj (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ)
+lemma limit_conj (h : L8RowFacts J H F ω W) (hθ : StrictMono θ)
     (hlim : TendstoLocallyUniformlyOn
       (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ) (z : ℂ) :
     f (conj z) = conj (f z) := by
@@ -207,7 +228,7 @@ lemma limit_conj (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ)
   exact tendsto_nhds_unique (h1.congr' hev) h2
 
 /-- Eventually `𝓗 (θ m)` is continuous on the real segment `[-R, R]`. -/
-lemma eventually_continuousOn (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (R : ℝ) (hR : 0 ≤ R) :
+lemma eventually_continuousOn (h : L8RowFacts J H F ω W) (hθ : StrictMono θ) (R : ℝ) (hR : 0 ≤ R) :
     ∀ᶠ m in atTop, ContinuousOn (fun x : ℝ => rowSum (J (θ m)) (ω (θ m)) (H (θ m)) (x : ℂ))
       (Icc (-R) R) := by
   have hmem : ∀ y ∈ Icc (-R) R, (y : ℂ) ∈ ball (0 : ℂ) (R + 1) := by
@@ -223,7 +244,7 @@ lemma eventually_continuousOn (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ
   exact hd.continuousOn.comp Complex.continuous_ofReal.continuousOn (fun y hy => hmem y hy)
 
 /-- `∫_{-R}^R ‖f‖ ≤ C` for the limit. -/
-lemma limit_l1_bound (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (hf : Differentiable ℂ f)
+lemma limit_l1_bound (h : L8RowFacts J H F ω W) (hθ : StrictMono θ) (hf : Differentiable ℂ f)
     (hlim : TendstoLocallyUniformlyOn
       (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ) :
     ∃ C : ℝ, ∀ R : ℝ, 0 ≤ R → ∫ x in (-R)..R, ‖f (x : ℂ)‖ ≤ C := by
@@ -263,7 +284,7 @@ lemma limit_l1_bound (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (hf : D
         linarith
 
 /-- The limit is integrable on `ℝ`. -/
-lemma limit_integrable (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (hf : Differentiable ℂ f)
+lemma limit_integrable (h : L8RowFacts J H F ω W) (hθ : StrictMono θ) (hf : Differentiable ℂ f)
     (hlim : TendstoLocallyUniformlyOn
       (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ) :
     Integrable (fun x : ℝ => f (x : ℂ)) := by
@@ -275,6 +296,182 @@ lemma limit_integrable (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (hf :
     (tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop) tendsto_natCast_atTop_atTop ?_
   filter_upwards [Eventually.of_forall fun i : ℕ => (Nat.cast_nonneg i : (0 : ℝ) ≤ i)] with i hi
   simpa using hC (i : ℝ) hi
+
+/-- The raw average `Ψ n → f` pointwise on the slit plane. -/
+lemma psi_tendsto (h : L8RowFacts J H F ω W) (hθ : StrictMono θ)
+    (hlim : TendstoLocallyUniformlyOn
+      (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ)
+    {w : ℂ} (hw : w ∈ Complex.slitPlane) :
+    Tendsto (fun m => rowSum (J (θ m)) (ω (θ m)) (F (θ m)) w) atTop (𝓝 (f w)) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have hR : (0 : ℝ) ≤ ‖w‖ + 1 := by positivity
+  have hwb : w ∈ ball (0 : ℂ) (‖w‖ + 1) := by rw [mem_ball_zero_iff]; linarith
+  filter_upwards [hθ.tendsto_atTop.eventually (h.raw (‖w‖ + 1) hR (ε / 3) (by positivity)),
+    unif_closedBall hlim (‖w‖ + 1) (show 0 < ε / 3 by positivity)] with m h1 h2
+  have h3 := h1 w hwb hw
+  have h4 := h2 w (mem_closedBall_zero_iff.2 (mem_ball_zero_iff.1 hwb).le)
+  rw [dist_eq_norm]
+  calc ‖rowSum (J (θ m)) (ω (θ m)) (F (θ m)) w - f w‖
+      = ‖(rowSum (J (θ m)) (ω (θ m)) (F (θ m)) w - rowSum (J (θ m)) (ω (θ m)) (H (θ m)) w) +
+          (rowSum (J (θ m)) (ω (θ m)) (H (θ m)) w - f w)‖ := by congr 1; ring
+    _ ≤ ε / 3 + ε / 3 := (norm_add_le _ _).trans (add_le_add h3 h4)
+    _ < ε := by linarith
+
+/-- `-z²` lies in the slit plane for `Im z > 0`. -/
+lemma neg_sq_mem_slitPlane {z : ℂ} (hz : 0 < z.im) : -(z ^ 2) ∈ Complex.slitPlane := by
+  rw [Complex.mem_slitPlane_iff]
+  by_cases hx : z.re = 0
+  · left
+    have : (-(z ^ 2)).re = z.im ^ 2 := by simp [sq, hx]
+    rw [this]; positivity
+  · right
+    have : (-(z ^ 2)).im = -(2 * z.re * z.im) := by simp [sq]; ring
+    rw [this]
+    have : z.re * z.im ≠ 0 := mul_ne_zero hx hz.ne'
+    intro h0; apply this; linarith
+
+/-- **Hardy control of the limit** (the `∫|z f(-z²) E₁|` bound of the paper). -/
+lemma limit_hardy (h : L8RowFacts J H F ω W) (hθ : StrictMono θ) (hf : Differentiable ℂ f)
+    (hlim : TendstoLocallyUniformlyOn
+      (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ y : ℝ, 0 < y →
+      ∫⁻ x : ℝ, ‖airyQG f ((x : ℂ) + (y : ℂ) * I)‖ₑ ≤ ENNReal.ofReal B := by
+  obtain ⟨CW, hCW⟩ := h.W_mass
+  set B : ℝ := max CW 0 with hBdef
+  have hB0 : 0 ≤ B := le_max_right _ _
+  refine ⟨B, hB0, fun y hy => ?_⟩
+  set φ : ℝ → ℝ≥0∞ := fun x => ENNReal.ofReal ‖airyQG f ((x : ℂ) + (y : ℂ) * I)‖ with hφ
+  have hφm : Measurable φ := by
+    refine ENNReal.measurable_ofReal.comp ?_
+    refine Continuous.measurable ?_
+    unfold airyQG
+    have : Continuous fun x : ℝ => ((x : ℂ) + (y : ℂ) * I) := by fun_prop
+    have hfc := hf.continuous
+    fun_prop
+  -- the bound on `[-X, X]`
+  have hX : ∀ X : ℝ, 0 < X → ∫⁻ x in Icc (-X) X, φ x ≤ ENNReal.ofReal B := by
+    intro X hXpos
+    refine ENNReal.le_of_forall_pos_le_add fun ε' hε' _ => ?_
+    set ε : ℝ := (ε' : ℝ) / (B + 2 * X + 1) with hε
+    have hε0 : 0 < ε := by
+      have : (0 : ℝ) < ε' := by exact_mod_cast hε'
+      rw [hε]; positivity
+    have hmain := fatou_poisson (φ := φ) (X := X)
+      (Qe := fun m x => ∫⁻ t, ENNReal.ofReal (poissonKernel x y t) * ENNReal.ofReal (W (θ m) t))
+      (a := fun m x => ENNReal.ofReal ‖airyQG (rowSum (J (θ m)) (ω (θ m)) (F (θ m)))
+        ((x : ℂ) + (y : ℂ) * I)‖)
+      (c := ENNReal.ofReal (1 + ε)) (e := ENNReal.ofReal ε) (M := ENNReal.ofReal B)
+      (by
+        intro m
+        have hWs : AEMeasurable (fun p : ℝ × ℝ => ENNReal.ofReal (W (θ m) p.2)) (volume.prod volume) :=
+          (ENNReal.measurable_ofReal.comp_aemeasurable (h.W_meas (θ m))).comp_quasiMeasurePreserving
+            Measure.quasiMeasurePreserving_snd
+        have hjoint : AEMeasurable (fun p : ℝ × ℝ =>
+            ENNReal.ofReal (poissonKernel p.1 y p.2) * ENNReal.ofReal (W (θ m) p.2))
+            (volume.prod volume) := by
+          refine (Measurable.aemeasurable ?_).mul hWs
+          refine ENNReal.measurable_ofReal.comp ?_
+          unfold poissonKernel; fun_prop
+        exact hjoint.lintegral_prod_right')
+      (by
+        intro x _
+        have hz : 0 < ((x : ℂ) + (y : ℂ) * I).im := by simpa using hy
+        have hpsi := psi_tendsto h hθ hlim (neg_sq_mem_slitPlane hz)
+        refine ENNReal.tendsto_ofReal ?_
+        unfold airyQG
+        exact (((tendsto_const_nhds.mul hpsi).mul tendsto_const_nhds).norm))
+      (by
+        filter_upwards [hθ.tendsto_atTop.eventually (h.hardy y hy X hXpos ε hε0)] with m hm x hx
+        exact hm x hx)
+      (by
+        intro m
+        rw [lintegral_poisson_transform_le hy (h.W_meas (θ m))]
+        exact (hCW (θ m)).trans (ENNReal.ofReal_le_ofReal (le_max_left _ _)))
+    refine hmain.trans ?_
+    rw [← ENNReal.ofReal_mul (by linarith), ← ENNReal.ofReal_mul hε0.le, ← ENNReal.ofReal_add
+      (mul_nonneg (by linarith) hB0) (mul_nonneg hε0.le (by linarith))]
+    have h1 : (1 + ε) * B + ε * (X - -X) = B + ε * (B + 2 * X) := by ring
+    have h2 : ε * (B + 2 * X) ≤ (ε' : ℝ) := by
+      rw [hε, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+      have : 0 ≤ (ε' : ℝ) := ε'.2
+      nlinarith
+    calc ENNReal.ofReal ((1 + ε) * B + ε * (X - -X)) ≤ ENNReal.ofReal (B + ε') := by
+          apply ENNReal.ofReal_le_ofReal; linarith
+      _ = ENNReal.ofReal B + ε' := by
+          rw [ENNReal.ofReal_add hB0 (NNReal.coe_nonneg ε'), ENNReal.ofReal_coe_nnreal]
+  -- `X → ∞`
+  have hpt : ∀ x : ℝ, Tendsto (fun k : ℕ => Set.indicator (Icc (-(k : ℝ)) k) φ x) atTop (𝓝 (φ x)) := by
+    intro x
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop ⌈|x|⌉₊] with k hk
+    have : |x| ≤ k := (Nat.le_ceil _).trans (by exact_mod_cast hk)
+    rw [Set.indicator_of_mem (by exact ⟨by linarith [(abs_le.1 this).1], (abs_le.1 this).2⟩)]
+  have hfat := lintegral_liminf_le (μ := volume)
+    (f := fun (k : ℕ) x => Set.indicator (Icc (-(k : ℝ)) k) φ x) (u := atTop)
+    (fun k => hφm.indicator measurableSet_Icc)
+  have heq : (fun x => liminf (fun k : ℕ => Set.indicator (Icc (-(k : ℝ)) k) φ x) atTop) = φ :=
+    funext fun x => (hpt x).liminf_eq
+  rw [heq] at hfat
+  have hrhs : liminf (fun k : ℕ => ∫⁻ x, Set.indicator (Icc (-(k : ℝ)) k) φ x) atTop ≤
+      ENNReal.ofReal B := by
+    refine liminf_le_of_frequently_le' ?_
+    refine (Filter.eventually_ge_atTop 1).frequently.mono fun k hk => ?_
+    rw [lintegral_indicator measurableSet_Icc]
+    exact hX k (by exact_mod_cast hk)
+  have hfin : ∫⁻ x, φ x ≤ ENNReal.ofReal B := hfat.trans hrhs
+  simpa [hφ, ofReal_norm] using hfin
+
+end limit
+
+end L8RowFacts
+
+namespace L8Limit
+
+variable {J : ℕ → ℕ} {H F : ℕ → ℕ → ℂ → ℂ} {ω : ℕ → ℕ → ℝ} {u₁ : ℝ} {W : ℕ → ℝ → ℝ}
+
+/-- Diagonal Montel for `𝓗 n`. -/
+lemma exists_limit (h : L8Limit J H F ω u₁ W) :
+    ∃ (θ : ℕ → ℕ) (f : ℂ → ℂ), StrictMono θ ∧ Differentiable ℂ f ∧
+      TendstoLocallyUniformlyOn (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ :=
+  h.toL8RowFacts.exists_limit
+
+section limit
+variable {θ : ℕ → ℕ} {f : ℂ → ℂ}
+
+/-- Uniform convergence of the extracted subsequence on closed discs. -/
+lemma unif_closedBall (hlim : TendstoLocallyUniformlyOn
+      (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ) (R : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ m in atTop, ∀ z ∈ closedBall (0 : ℂ) R,
+      ‖rowSum (J (θ m)) (ω (θ m)) (H (θ m)) z - f z‖ ≤ ε :=
+  L8RowFacts.unif_closedBall hlim R hε
+
+/-- The limit is real-symmetric. -/
+lemma limit_conj (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ)
+    (hlim : TendstoLocallyUniformlyOn
+      (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ) (z : ℂ) :
+    f (conj z) = conj (f z) :=
+  h.toL8RowFacts.limit_conj hθ hlim z
+
+/-- Eventually `𝓗 (θ m)` is continuous on the real segment `[-R, R]`. -/
+lemma eventually_continuousOn (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (R : ℝ) (hR : 0 ≤ R) :
+    ∀ᶠ m in atTop, ContinuousOn (fun x : ℝ => rowSum (J (θ m)) (ω (θ m)) (H (θ m)) (x : ℂ))
+      (Icc (-R) R) :=
+  h.toL8RowFacts.eventually_continuousOn hθ R hR
+
+/-- `∫_{-R}^R ‖f‖ ≤ C` for the limit. -/
+lemma limit_l1_bound (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (hf : Differentiable ℂ f)
+    (hlim : TendstoLocallyUniformlyOn
+      (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ) :
+    ∃ C : ℝ, ∀ R : ℝ, 0 ≤ R → ∫ x in (-R)..R, ‖f (x : ℂ)‖ ≤ C :=
+  h.toL8RowFacts.limit_l1_bound hθ hf hlim
+
+/-- The limit is integrable on `ℝ`. -/
+lemma limit_integrable (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (hf : Differentiable ℂ f)
+    (hlim : TendstoLocallyUniformlyOn
+      (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ) :
+    Integrable (fun x : ℝ => f (x : ℂ)) :=
+  h.toL8RowFacts.limit_integrable hθ hf hlim
 
 /-- Signed mass: `∫_ℝ Re f ≤ 0`. -/
 lemma limit_signed (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (hf : Differentiable ℂ f)
@@ -411,125 +608,20 @@ lemma psi_tendsto (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ)
     (hlim : TendstoLocallyUniformlyOn
       (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ)
     {w : ℂ} (hw : w ∈ Complex.slitPlane) :
-    Tendsto (fun m => rowSum (J (θ m)) (ω (θ m)) (F (θ m)) w) atTop (𝓝 (f w)) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  have hR : (0 : ℝ) ≤ ‖w‖ + 1 := by positivity
-  have hwb : w ∈ ball (0 : ℂ) (‖w‖ + 1) := by rw [mem_ball_zero_iff]; linarith
-  filter_upwards [hθ.tendsto_atTop.eventually (h.raw (‖w‖ + 1) hR (ε / 3) (by positivity)),
-    unif_closedBall hlim (‖w‖ + 1) (show 0 < ε / 3 by positivity)] with m h1 h2
-  have h3 := h1 w hwb hw
-  have h4 := h2 w (mem_closedBall_zero_iff.2 (mem_ball_zero_iff.1 hwb).le)
-  rw [dist_eq_norm]
-  calc ‖rowSum (J (θ m)) (ω (θ m)) (F (θ m)) w - f w‖
-      = ‖(rowSum (J (θ m)) (ω (θ m)) (F (θ m)) w - rowSum (J (θ m)) (ω (θ m)) (H (θ m)) w) +
-          (rowSum (J (θ m)) (ω (θ m)) (H (θ m)) w - f w)‖ := by congr 1; ring
-    _ ≤ ε / 3 + ε / 3 := (norm_add_le _ _).trans (add_le_add h3 h4)
-    _ < ε := by linarith
+    Tendsto (fun m => rowSum (J (θ m)) (ω (θ m)) (F (θ m)) w) atTop (𝓝 (f w)) :=
+  h.toL8RowFacts.psi_tendsto hθ hlim hw
 
 /-- `-z²` lies in the slit plane for `Im z > 0`. -/
-lemma neg_sq_mem_slitPlane {z : ℂ} (hz : 0 < z.im) : -(z ^ 2) ∈ Complex.slitPlane := by
-  rw [Complex.mem_slitPlane_iff]
-  by_cases hx : z.re = 0
-  · left
-    have : (-(z ^ 2)).re = z.im ^ 2 := by simp [sq, hx]
-    rw [this]; positivity
-  · right
-    have : (-(z ^ 2)).im = -(2 * z.re * z.im) := by simp [sq]; ring
-    rw [this]
-    have : z.re * z.im ≠ 0 := mul_ne_zero hx hz.ne'
-    intro h0; apply this; linarith
+lemma neg_sq_mem_slitPlane {z : ℂ} (hz : 0 < z.im) : -(z ^ 2) ∈ Complex.slitPlane :=
+  L8RowFacts.neg_sq_mem_slitPlane hz
 
 /-- **Hardy control of the limit** (the `∫|z f(-z²) E₁|` bound of the paper). -/
 lemma limit_hardy (h : L8Limit J H F ω u₁ W) (hθ : StrictMono θ) (hf : Differentiable ℂ f)
     (hlim : TendstoLocallyUniformlyOn
       (fun m => rowSum (J (θ m)) (ω (θ m)) (H (θ m))) f atTop univ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ y : ℝ, 0 < y →
-      ∫⁻ x : ℝ, ‖airyQG f ((x : ℂ) + (y : ℂ) * I)‖ₑ ≤ ENNReal.ofReal B := by
-  obtain ⟨CW, hCW⟩ := h.W_mass
-  set B : ℝ := max CW 0 with hBdef
-  have hB0 : 0 ≤ B := le_max_right _ _
-  refine ⟨B, hB0, fun y hy => ?_⟩
-  set φ : ℝ → ℝ≥0∞ := fun x => ENNReal.ofReal ‖airyQG f ((x : ℂ) + (y : ℂ) * I)‖ with hφ
-  have hφm : Measurable φ := by
-    refine ENNReal.measurable_ofReal.comp ?_
-    refine Continuous.measurable ?_
-    unfold airyQG
-    have : Continuous fun x : ℝ => ((x : ℂ) + (y : ℂ) * I) := by fun_prop
-    have hfc := hf.continuous
-    fun_prop
-  -- the bound on `[-X, X]`
-  have hX : ∀ X : ℝ, 0 < X → ∫⁻ x in Icc (-X) X, φ x ≤ ENNReal.ofReal B := by
-    intro X hXpos
-    refine ENNReal.le_of_forall_pos_le_add fun ε' hε' _ => ?_
-    set ε : ℝ := (ε' : ℝ) / (B + 2 * X + 1) with hε
-    have hε0 : 0 < ε := by
-      have : (0 : ℝ) < ε' := by exact_mod_cast hε'
-      rw [hε]; positivity
-    have hmain := fatou_poisson (φ := φ) (X := X)
-      (Qe := fun m x => ∫⁻ t, ENNReal.ofReal (poissonKernel x y t) * ENNReal.ofReal (W (θ m) t))
-      (a := fun m x => ENNReal.ofReal ‖airyQG (rowSum (J (θ m)) (ω (θ m)) (F (θ m)))
-        ((x : ℂ) + (y : ℂ) * I)‖)
-      (c := ENNReal.ofReal (1 + ε)) (e := ENNReal.ofReal ε) (M := ENNReal.ofReal B)
-      (by
-        intro m
-        have hWs : AEMeasurable (fun p : ℝ × ℝ => ENNReal.ofReal (W (θ m) p.2)) (volume.prod volume) :=
-          (ENNReal.measurable_ofReal.comp_aemeasurable (h.W_meas (θ m))).comp_quasiMeasurePreserving
-            Measure.quasiMeasurePreserving_snd
-        have hjoint : AEMeasurable (fun p : ℝ × ℝ =>
-            ENNReal.ofReal (poissonKernel p.1 y p.2) * ENNReal.ofReal (W (θ m) p.2))
-            (volume.prod volume) := by
-          refine (Measurable.aemeasurable ?_).mul hWs
-          refine ENNReal.measurable_ofReal.comp ?_
-          unfold poissonKernel; fun_prop
-        exact hjoint.lintegral_prod_right')
-      (by
-        intro x _
-        have hz : 0 < ((x : ℂ) + (y : ℂ) * I).im := by simpa using hy
-        have hpsi := psi_tendsto h hθ hlim (neg_sq_mem_slitPlane hz)
-        refine ENNReal.tendsto_ofReal ?_
-        unfold airyQG
-        exact (((tendsto_const_nhds.mul hpsi).mul tendsto_const_nhds).norm))
-      (by
-        filter_upwards [hθ.tendsto_atTop.eventually (h.hardy y hy X hXpos ε hε0)] with m hm x hx
-        exact hm x hx)
-      (by
-        intro m
-        rw [lintegral_poisson_transform_le hy (h.W_meas (θ m))]
-        exact (hCW (θ m)).trans (ENNReal.ofReal_le_ofReal (le_max_left _ _)))
-    refine hmain.trans ?_
-    rw [← ENNReal.ofReal_mul (by linarith), ← ENNReal.ofReal_mul hε0.le, ← ENNReal.ofReal_add
-      (mul_nonneg (by linarith) hB0) (mul_nonneg hε0.le (by linarith))]
-    have h1 : (1 + ε) * B + ε * (X - -X) = B + ε * (B + 2 * X) := by ring
-    have h2 : ε * (B + 2 * X) ≤ (ε' : ℝ) := by
-      rw [hε, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-      have : 0 ≤ (ε' : ℝ) := ε'.2
-      nlinarith
-    calc ENNReal.ofReal ((1 + ε) * B + ε * (X - -X)) ≤ ENNReal.ofReal (B + ε') := by
-          apply ENNReal.ofReal_le_ofReal; linarith
-      _ = ENNReal.ofReal B + ε' := by
-          rw [ENNReal.ofReal_add hB0 (NNReal.coe_nonneg ε'), ENNReal.ofReal_coe_nnreal]
-  -- `X → ∞`
-  have hpt : ∀ x : ℝ, Tendsto (fun k : ℕ => Set.indicator (Icc (-(k : ℝ)) k) φ x) atTop (𝓝 (φ x)) := by
-    intro x
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_ge_atTop ⌈|x|⌉₊] with k hk
-    have : |x| ≤ k := (Nat.le_ceil _).trans (by exact_mod_cast hk)
-    rw [Set.indicator_of_mem (by exact ⟨by linarith [(abs_le.1 this).1], (abs_le.1 this).2⟩)]
-  have hfat := lintegral_liminf_le (μ := volume)
-    (f := fun (k : ℕ) x => Set.indicator (Icc (-(k : ℝ)) k) φ x) (u := atTop)
-    (fun k => hφm.indicator measurableSet_Icc)
-  have heq : (fun x => liminf (fun k : ℕ => Set.indicator (Icc (-(k : ℝ)) k) φ x) atTop) = φ :=
-    funext fun x => (hpt x).liminf_eq
-  rw [heq] at hfat
-  have hrhs : liminf (fun k : ℕ => ∫⁻ x, Set.indicator (Icc (-(k : ℝ)) k) φ x) atTop ≤
-      ENNReal.ofReal B := by
-    refine liminf_le_of_frequently_le' ?_
-    refine (Filter.eventually_ge_atTop 1).frequently.mono fun k hk => ?_
-    rw [lintegral_indicator measurableSet_Icc]
-    exact hX k (by exact_mod_cast hk)
-  have hfin : ∫⁻ x, φ x ≤ ENNReal.ofReal B := hfat.trans hrhs
-  simpa [hφ, ofReal_norm] using hfin
+      ∫⁻ x : ℝ, ‖airyQG f ((x : ℂ) + (y : ℂ) * I)‖ₑ ≤ ENNReal.ofReal B :=
+  h.toL8RowFacts.limit_hardy hθ hf hlim
 
 end limit
 

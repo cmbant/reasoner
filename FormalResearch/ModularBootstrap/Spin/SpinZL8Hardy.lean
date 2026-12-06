@@ -40,6 +40,40 @@ lemma norm_E1 (z : ℂ) : ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖ = Real.e
   congr 1
   simp [Complex.mul_re, Complex.mul_im]
 
+/-- **`eq:L34` against `E₁`, retaining the spin penalty** (`spinnotes:L8`, `spinnotes:L8a`):
+for the critical-slit witnesses of `CriticalSlitWitness` there are `δ₀, ρ₀, C_err > 0` with
+`V_j(-z²) - (4/3) Im z³ ≤ -40 a Δ² Re ζ_j(b_j(-z²)) + C_err (a^{1/3} Δ² ‖z‖² + Δ ‖z‖³ + a^{-2/3} ‖z‖⁵)`
+for `Im z > 0`, `Δ ≤ δ₀`, `a^{-2/3} ‖z‖² ≤ ρ₀`. -/
+theorem airyPotV_cancel_penalty {v₁ Ccap : ℝ} (hv₁ : 0 < v₁) (hv₁h : v₁ ≤ 1 / 2) (hCcap : 0 ≤ Ccap) :
+    ∃ δ₀ ρ₀ Cerr : ℝ, 0 < δ₀ ∧ 0 < ρ₀ ∧ 0 < Cerr ∧
+      ∀ {a Δ : ℝ}, 0 < a → 0 ≤ Δ → Δ ≤ δ₀ →
+      ∀ {E S : ℝ → ℝ}, CriticalSlitWitness Δ v₁ Ccap E S →
+      ∀ {z : ℂ}, 0 < z.im → a ^ (-(2 / 3 : ℝ)) * ‖z‖ ^ 2 ≤ ρ₀ →
+        airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im) ≤
+          -40 * a * Δ ^ 2 * (airyZeta a Δ (-z ^ 2)).re +
+          Cerr * (a ^ (1 / 3 : ℝ) * Δ ^ 2 * ‖z‖ ^ 2 + Δ * (‖z‖ ^ 2) ^ (3 / 2 : ℝ) +
+            a ^ (-(2 / 3 : ℝ)) * (‖z‖ ^ 2) ^ (5 / 2 : ℝ)) := by
+  obtain ⟨δ₀, ρ₀, Cerr, hδ₀, hρ₀, hCerr, hPot⟩ := airyPotV_le_of_witness hv₁ hv₁h hCcap
+  have hξ := xiStar_pos
+  refine ⟨min δ₀ (xiStar ^ 2 / 2), min ρ₀ airyChartRho0, Cerr, lt_min hδ₀ (by positivity),
+    lt_min hρ₀ airyChartRho0_pos, hCerr, ?_⟩
+  intro a Δ ha hΔ0 hΔ E S hW z hz hzρ
+  have hΔ₀ : Δ ≤ δ₀ := hΔ.trans (min_le_left _ _)
+  have hu : -z ^ 2 ∈ Complex.slitPlane := L8Limit.neg_sq_mem_slitPlane hz
+  have hun : ‖-z ^ 2‖ = ‖z‖ ^ 2 := by rw [norm_neg, norm_pow]
+  have hρ1 : a ^ (-(2 / 3 : ℝ)) * ‖-z ^ 2‖ ≤ ρ₀ := by rw [hun]; exact hzρ.trans (min_le_left _ _)
+  have h1 := hPot ha hΔ0 hΔ₀ hW hu hρ1
+  -- the cubic term cancels `E₁`
+  have hcube : -(4 / 3) * (csqrt (-z ^ 2) ^ 3).re + (-(4 / 3) * (z ^ 3).im) = 0 := by
+    rw [csqrt_neg_sq_of_im_pos hz]
+    have : (-I * z) ^ 3 = I * z ^ 3 := by
+      have : (-I * z) ^ 3 = (-I) ^ 3 * z ^ 3 := by ring
+      rw [this]; congr 1; simp [pow_succ, Complex.I_mul_I]
+    rw [this]
+    simp [Complex.mul_re]
+  rw [hun] at h1
+  linarith
+
 /-- **`eq:L34` against `E₁`** (`spinnotes:L8`, Hardy control): for the critical-slit witnesses of
 `CriticalSlitWitness` there are `δ₀, ρ₀, C_err > 0` with
 `V_j(-z²) - (4/3) Im z³ ≤ C_err (a^{1/3} Δ² ‖z‖² + Δ ‖z‖³ + a^{-2/3} ‖z‖⁵)`
@@ -52,28 +86,17 @@ theorem airyPotV_cancel {v₁ Ccap : ℝ} (hv₁ : 0 < v₁) (hv₁h : v₁ ≤ 
         airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im) ≤
           Cerr * (a ^ (1 / 3 : ℝ) * Δ ^ 2 * ‖z‖ ^ 2 + Δ * (‖z‖ ^ 2) ^ (3 / 2 : ℝ) +
             a ^ (-(2 / 3 : ℝ)) * (‖z‖ ^ 2) ^ (5 / 2 : ℝ)) := by
-  obtain ⟨δ₀, ρ₀, Cerr, hδ₀, hρ₀, hCerr, hPot⟩ := airyPotV_le_of_witness hv₁ hv₁h hCcap
+  obtain ⟨δ₀, ρ₀, Cerr, hδ₀, hρ₀, hCerr, hPot⟩ := airyPotV_cancel_penalty hv₁ hv₁h hCcap
   have hξ := xiStar_pos
   refine ⟨min δ₀ (xiStar ^ 2 / 2), min ρ₀ airyChartRho0, Cerr, lt_min hδ₀ (by positivity),
     lt_min hρ₀ airyChartRho0_pos, hCerr, ?_⟩
   intro a Δ ha hΔ0 hΔ E S hW z hz hzρ
-  have hΔ₀ : Δ ≤ δ₀ := hΔ.trans (min_le_left _ _)
-  have hΔξ : Δ ≤ xiStar ^ 2 / 2 := hΔ.trans (min_le_right _ _)
+  have h1 := hPot ha hΔ0 (hΔ.trans (min_le_left _ _)) hW hz (hzρ.trans (min_le_left _ _))
   have hu : -z ^ 2 ∈ Complex.slitPlane := L8Limit.neg_sq_mem_slitPlane hz
   have hun : ‖-z ^ 2‖ = ‖z‖ ^ 2 := by rw [norm_neg, norm_pow]
-  have hρ1 : a ^ (-(2 / 3 : ℝ)) * ‖-z ^ 2‖ ≤ ρ₀ := by rw [hun]; exact hzρ.trans (min_le_left _ _)
   have hρ2 : a ^ (-(2 / 3 : ℝ)) * ‖-z ^ 2‖ ≤ airyChartRho0 := by
     rw [hun]; exact hzρ.trans (min_le_right _ _)
-  have h1 := hPot ha hΔ0 hΔ₀ hW hu hρ1
-  -- the cubic term cancels `E₁`
-  have hcube : -(4 / 3) * (csqrt (-z ^ 2) ^ 3).re + (-(4 / 3) * (z ^ 3).im) = 0 := by
-    rw [csqrt_neg_sq_of_im_pos hz]
-    have : (-I * z) ^ 3 = I * z ^ 3 := by
-      have : (-I * z) ^ 3 = (-I) ^ 3 * z ^ 3 := by ring
-      rw [this]; congr 1; simp [pow_succ, Complex.I_mul_I]
-    rw [this]
-    simp [Complex.mul_re]
-  -- `Re ζ ≥ 0`
+  have hΔξ : Δ ≤ xiStar ^ 2 / 2 := hΔ.trans (min_le_right _ _)
   have hbt : 0 < btOf kappaStar Δ :=
     btOf_pos_of_sub_pos (by unfold kappaStar; nlinarith [xiStar_pos])
   have hζ : 0 ≤ (airyZeta a Δ (-z ^ 2)).re :=
@@ -81,10 +104,6 @@ theorem airyPotV_cancel {v₁ Ccap : ℝ} (hv₁ : 0 < v₁) (hv₁h : v₁ ≤ 
   have hneg : -40 * a * Δ ^ 2 * (airyZeta a Δ (-z ^ 2)).re ≤ 0 := by
     have : 0 ≤ 40 * a * Δ ^ 2 * (airyZeta a Δ (-z ^ 2)).re := by positivity
     linarith
-  rw [hun] at h1
-  have h2 : ‖z‖ ^ (3 : ℕ) = ‖z‖ ^ 3 := rfl
-  have hrw : (‖z‖ ^ 2) ^ (3 / 2 : ℝ) = ‖z‖ ^ 3 := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]; norm_num
   linarith
 
 /-! ### The error function `Θ(a) → 1` -/
@@ -153,6 +172,249 @@ lemma one_le_hardyTheta {C₁ Cerr CJ Z a : ℝ} (hC₁ : 0 ≤ C₁) (hCerr : 0
 lemma norm_sq_add_mul_I (x y : ℝ) : ‖(x : ℂ) + (y : ℂ) * I‖ ^ 2 = x ^ 2 + y ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_add_mul_I]
 
+/-- **Per-row Hardy bound at finite `a`, retaining the spin penalty** (`spinnotes:L8`,
+`spinnotes:L8a`; `eq:L41` with `eq:L34` against `E₁`): for each `j ≤ 2 J_max`, bounds
+`‖z‖ ‖F̃_{n,j}(-z²)‖ ‖E₁(z)‖` by `exp(-40 a Δ_j² Re ζ_j(-z²)) · Θ(a) · (∫ P_y |t| ‖F̂‖ + e₂)`. -/
+theorem hardy_finite_row (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < C1) {y Z : ℝ} (hy : 0 < y)
+    (_hZ : 0 < Z) :
+    ∃ a₀ C₁ C₂ Cerr CJ : ℝ, 100 ≤ a₀ ∧ 0 ≤ C₁ ∧ 0 < C₂ ∧ 0 < Cerr ∧ 0 < CJ ∧
+      ∀ {a : ℝ}, a₀ ≤ a → ∀ {N μ : ℕ}, 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a →
+      ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ → ∀ x : ℝ, x ^ 2 + y ^ 2 ≤ Z →
+      ∀ j ≤ 2 * airyJMax C1 a,
+        IntegrableOn
+          (fun t : ℝ => poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖)
+          (Ioo (-√(airyLn a)) (√(airyLn a))) ∧
+        ‖(x : ℂ) + (y : ℂ) * I‖ * ‖airyFTilde a Φ N μ j 0 (-((x : ℂ) + (y : ℂ) * I) ^ 2)‖ *
+            ‖Complex.exp ((4 / 3 : ℂ) * I * ((x : ℂ) + (y : ℂ) * I) ^ 3)‖ ≤
+          Real.exp (-40 * a * ((j : ℝ) / (2 * a)) ^ 2 *
+              (airyZeta a ((j : ℝ) / (2 * a)) (-((x : ℂ) + (y : ℂ) * I) ^ 2)).re) *
+            hardyTheta C₁ Cerr CJ Z a *
+            ((∫ t in Ioo (-√(airyLn a)) (√(airyLn a)),
+                poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) +
+              C₂ * a ^ (-(2 : ℝ)) * (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
+                (y / √(airyLn a))) := by
+  obtain ⟨a₁, C₁, C₂, v₁, Ccap, KS, KE, ha₁, hC₁, hC₂, hv₁, hv₁h, hCcap, hKS, hKE, hL41⟩ :=
+    spinZ_L7_eqL41 E_enc (K2 := 1) (C1 := C1) (Cstar := 1) one_pos hC1 one_pos
+  obtain ⟨δ₀, ρ₀, Cerr, hδ₀, hρ₀, hCerr, hPot⟩ := airyPotV_cancel_penalty hv₁ hv₁h hCcap
+  obtain ⟨a₂, CJ, ha₂, hCJ, hJ2⟩ := airyJ2_div_two_a_le hC1 one_pos
+  have hΔev : ∀ᶠ a : ℝ in atTop, CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ) ≤ δ₀ := by
+    have h := (tendsto_rpow_neg_mul_log_rpow (q := 1 / 3) (by norm_num : (0 : ℝ) < 1 / 3)).const_mul CJ
+    rw [mul_zero] at h
+    filter_upwards [h.eventually (ge_mem_nhds hδ₀)] with a ha
+    simpa [mul_assoc] using ha
+  obtain ⟨a₃, ha₃⟩ := eventually_atTop.1 (hΔev.and
+    ((eventually_rpow_neg_mul_le (by norm_num : (0 : ℝ) < 2 / 3) Z ρ₀ hρ₀).and
+      (eventually_le_log_rpow 1 Z one_pos)))
+  refine ⟨max (max a₁ a₂) a₃, C₁, C₂, Cerr, CJ, ha₁.trans ((le_max_left _ _).trans (le_max_left _ _)),
+    hC₁.le, hC₂, hCerr, hCJ, ?_⟩
+  intro a ha N μ hN hN1 hμ hNμ Φ hΦ x hx j hj
+  have ha1 : a₁ ≤ a := ((le_max_left _ _).trans (le_max_left _ _)).trans ha
+  have ha2 : a₂ ≤ a := ((le_max_right _ _).trans (le_max_left _ _)).trans ha
+  have ha3 : a₃ ≤ a := (le_max_right _ _).trans ha
+  obtain ⟨hΔm, hρ, hlogZ⟩ := ha₃ a ha3
+  have ha0 : 0 < a := by linarith [ha₁, ha1, ha₂]
+  set z : ℂ := (x : ℂ) + (y : ℂ) * I with hz
+  have hzim : 0 < z.im := by simpa [hz] using hy
+  have hzre : z.re = x := by simp [hz]
+  have hzim' : z.im = y := by simp [hz]
+  have hz2 : ‖z‖ ^ 2 ≤ Z := by rw [hz, norm_sq_add_mul_I]; exact hx
+  have hz2K : ‖z‖ ^ 2 ≤ 1 * (Real.log a) ^ (2 / 3 : ℝ) := hz2.trans hlogZ
+  set M : ℝ := ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) with hM
+  have hM0 : 0 ≤ M := integral_nonneg fun _ => abs_nonneg _
+  set L : ℝ := √(airyLn a) with hL
+  have hL0 : 0 ≤ L := Real.sqrt_nonneg _
+  set e₂ : ℝ := C₂ * a ^ (-(2 : ℝ)) * M * (y / L) with he₂
+  have he₂0 : 0 ≤ e₂ := by positivity
+  have hjJ : j ≤ airyJ2 C1 1 a := hj.trans (airyJMax_two_mul_le_airyJ2 C1 1 a)
+  obtain ⟨Em, E, S, hWit, hr⟩ := hL41 ha1 hjJ
+  obtain ⟨hint, hbd⟩ := hr hN hN1 hμ hNμ (k := 0) (Nat.zero_le _) hΦ (z := z) hzim
+    (by simpa using hz2K)
+  rw [hzre, hzim'] at hint hbd
+  refine ⟨hint, ?_⟩
+  have hΔ0 : (0 : ℝ) ≤ (j : ℝ) / (2 * a) := by positivity
+  have hΔm' : (j : ℝ) / (2 * a) ≤ CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ) := hJ2 ha2 hjJ
+  have hρz : a ^ (-(2 / 3 : ℝ)) * ‖z‖ ^ 2 ≤ ρ₀ :=
+    (mul_le_mul_of_nonneg_left hz2 (by positivity)).trans hρ
+  have hcancel := hPot ha0 hΔ0 (hΔm'.trans hΔm) hWit.crit hzim hρz
+  set Δ : ℝ := (j : ℝ) / (2 * a) with hΔ
+  set Δm : ℝ := CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ) with hΔmdef
+  set pen : ℝ := -40 * a * Δ ^ 2 * (airyZeta a Δ (-z ^ 2)).re with hpen
+  have hη : airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im) ≤
+      pen + Cerr * (a ^ (1 / 3 : ℝ) * Δm ^ 2 * Z + Δm * Z ^ (3 / 2 : ℝ) + a ^ (-(2 / 3 : ℝ)) * Z ^ (5 / 2 : ℝ)) := by
+    refine hcancel.trans ?_
+    have hz0 : 0 ≤ ‖z‖ ^ 2 := by positivity
+    have hlog0 : 0 ≤ Real.log a := Real.log_nonneg (by linarith [ha₁, ha1])
+    have hΔm0 : 0 ≤ Δm := by
+      rw [hΔmdef]; exact mul_nonneg (by positivity) (Real.rpow_nonneg hlog0 _)
+    gcongr
+  have hFhat : ‖airyFHat a Φ N μ j 0 (-z ^ 2)‖ = ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖ := by
+    rw [norm_airyFHat]; simp
+  rw [hFhat] at hbd
+  have hI0 : 0 ≤ ∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖ :=
+    setIntegral_nonneg measurableSet_Ioo fun t _ => by
+      have : 0 ≤ poissonKernel x y t := by
+        unfold poissonKernel; positivity
+      positivity
+  have hc0 : 0 ≤ 1 + C₁ * a ^ (-(1 / 13 : ℝ)) := by positivity
+  rw [norm_E1]
+  calc ‖z‖ * ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖ * Real.exp (-(4 / 3) * (z ^ 3).im)
+      ≤ ((1 + C₁ * a ^ (-(1 / 13 : ℝ))) * Real.exp (airyPotV a Δ E S (-z ^ 2)) *
+          ((∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) +
+            C₂ * a ^ (-(2 : ℝ)) * M * (y / L))) * Real.exp (-(4 / 3) * (z ^ 3).im) :=
+        mul_le_mul_of_nonneg_right hbd (Real.exp_pos _).le
+    _ = (1 + C₁ * a ^ (-(1 / 13 : ℝ))) * Real.exp (airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im)) *
+          ((∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) + e₂) := by
+        rw [Real.exp_add]; ring
+    _ ≤ Real.exp pen * hardyTheta C₁ Cerr CJ Z a *
+          ((∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) + e₂) := by
+        unfold hardyTheta
+        have hexp : Real.exp (airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im)) ≤
+            Real.exp pen *
+              Real.exp (Cerr * (a ^ (1 / 3 : ℝ) * (CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ)) ^ 2 * Z +
+                (CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ)) * Z ^ (3 / 2 : ℝ) +
+                a ^ (-(2 / 3 : ℝ)) * Z ^ (5 / 2 : ℝ))) := by
+          rw [← Real.exp_add]; exact Real.exp_le_exp.2 hη
+        have hQ : 0 ≤ (∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) + e₂ := by
+          positivity
+        have h1 : (1 + C₁ * a ^ (-(1 / 13 : ℝ))) *
+              Real.exp (airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im)) ≤
+            Real.exp pen * ((1 + C₁ * a ^ (-(1 / 13 : ℝ))) *
+              Real.exp (Cerr * (a ^ (1 / 3 : ℝ) * (CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ)) ^ 2 * Z +
+                (CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ)) * Z ^ (3 / 2 : ℝ) +
+                a ^ (-(2 / 3 : ℝ)) * Z ^ (5 / 2 : ℝ)))) := by
+          calc (1 + C₁ * a ^ (-(1 / 13 : ℝ))) *
+                Real.exp (airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im))
+              ≤ (1 + C₁ * a ^ (-(1 / 13 : ℝ))) * (Real.exp pen *
+                  Real.exp (Cerr * (a ^ (1 / 3 : ℝ) * (CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ)) ^ 2 * Z +
+                    (CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ)) * Z ^ (3 / 2 : ℝ) +
+                    a ^ (-(2 / 3 : ℝ)) * Z ^ (5 / 2 : ℝ)))) :=
+                mul_le_mul_of_nonneg_left hexp hc0
+            _ = _ := by ring
+        exact mul_le_mul_of_nonneg_right h1 hQ
+
+/-- **Weighted Hardy bound at finite `a`** (`spinnotes:L8`, `spinnotes:L8a`): same bound as
+`hardy_finite` for any sub-weights `0 ≤ v j ≤ airyOmega C1 a j`. -/
+theorem hardy_finite_weights (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < C1) {y Z : ℝ} (hy : 0 < y)
+    (hZ : 0 < Z) :
+    ∃ a₀ C₁ C₂ Cerr CJ : ℝ, 100 ≤ a₀ ∧ 0 ≤ C₁ ∧ 0 < C₂ ∧ 0 < Cerr ∧ 0 < CJ ∧
+      ∀ {a : ℝ}, a₀ ≤ a → ∀ {N μ : ℕ}, 6 ∣ N → 1 ≤ N → 1 ≤ μ → (N + μ : ℝ) ≤ a →
+      ∀ {Φ : ℝ × ℝ → ℝ}, SpinTestClass a Φ → ∀ x : ℝ, x ^ 2 + y ^ 2 ≤ Z →
+      ∀ {v : ℕ → ℝ}, (∀ j, 0 ≤ v j) → (∀ j, v j ≤ airyOmega C1 a j) →
+        (∀ j ≤ 2 * airyJMax C1 a, IntegrableOn
+          (fun t : ℝ => poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖)
+          (Ioo (-√(airyLn a)) (√(airyLn a)))) ∧
+        ‖airyQG (rowSum (2 * airyJMax C1 a + 1) v
+            (fun j => airyFTilde a Φ N μ j 0)) ((x : ℂ) + (y : ℂ) * I)‖ ≤
+          hardyTheta C₁ Cerr CJ Z a *
+            ((∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j *
+                ∫ t in Ioo (-√(airyLn a)) (√(airyLn a)),
+                  poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) +
+              ((2 * airyJMax C1 a + 1 : ℕ) : ℝ) *
+                (C₂ * a ^ (-(2 : ℝ)) * (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
+                  (y / √(airyLn a)))) := by
+  obtain ⟨a₁, C₁, C₂, Cerr, CJ, ha₁, hC₁, hC₂, hCerr, hCJ, hRow⟩ :=
+    hardy_finite_row E_enc hC1 hy hZ
+  obtain ⟨a₂, CJ₂, ha₂, hCJ₂, hJ2⟩ := airyJ2_div_two_a_le hC1 one_pos
+  have hξ := xiStar_pos
+  have hΔev : ∀ᶠ a : ℝ in atTop,
+      CJ₂ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ) ≤ xiStar ^ 2 / 2 := by
+    have h := (tendsto_rpow_neg_mul_log_rpow (q := 1 / 3) (by norm_num : (0 : ℝ) < 1 / 3)).const_mul CJ₂
+    rw [mul_zero] at h
+    filter_upwards [h.eventually (ge_mem_nhds (by positivity : (0 : ℝ) < xiStar ^ 2 / 2))] with a ha
+    simpa [mul_assoc] using ha
+  obtain ⟨a₃, ha₃⟩ := eventually_atTop.1 (hΔev.and
+    (eventually_rpow_neg_mul_le (by norm_num : (0 : ℝ) < 2 / 3) Z airyChartRho0 airyChartRho0_pos))
+  refine ⟨max (max a₁ a₂) a₃, C₁, C₂, Cerr, CJ, ha₁.trans ((le_max_left _ _).trans (le_max_left _ _)),
+    hC₁, hC₂, hCerr, hCJ, ?_⟩
+  intro a ha N μ hN hN1 hμ hNμ Φ hΦ x hx v hv0 hvω
+  have ha1 : a₁ ≤ a := ((le_max_left _ _).trans (le_max_left _ _)).trans ha
+  have ha2 : a₂ ≤ a := ((le_max_right _ _).trans (le_max_left _ _)).trans ha
+  have ha3 : a₃ ≤ a := (le_max_right _ _).trans ha
+  obtain ⟨hΔξ_m, hρ_m⟩ := ha₃ a ha3
+  have ha0 : 0 < a := by linarith [ha₁, ha1]
+  set z : ℂ := (x : ℂ) + (y : ℂ) * I with hz
+  have hzim : 0 < z.im := by simpa [hz] using hy
+  have hz2 : ‖z‖ ^ 2 ≤ Z := by rw [hz, norm_sq_add_mul_I]; exact hx
+  set L : ℝ := √(airyLn a)
+  set e₂ : ℝ := C₂ * a ^ (-(2 : ℝ)) * (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) * (y / L)
+  have he₂0 : 0 ≤ e₂ := by
+    have : 0 ≤ ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) := integral_nonneg fun _ => abs_nonneg _
+    positivity
+  set Θ : ℝ := hardyTheta C₁ Cerr CJ Z a
+  have hΘ0 : 0 ≤ Θ := by
+    have := one_le_hardyTheta hC₁ hCerr.le hCJ.le hZ.le (by linarith [ha₁, ha1] : (1 : ℝ) ≤ a)
+    linarith
+  set Ij : ℕ → ℝ := fun j => ∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖
+  have hIj0 : ∀ j, 0 ≤ Ij j := fun j => setIntegral_nonneg measurableSet_Ioo fun t _ => by
+    have : 0 ≤ poissonKernel x y t := by unfold poissonKernel; positivity
+    positivity
+  have hrow' : ∀ j ≤ 2 * airyJMax C1 a,
+      IntegrableOn (fun t : ℝ => poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) (Ioo (-L) L) ∧
+      ‖z‖ * ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖ * ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖ ≤
+        Θ * (Ij j + e₂) := by
+    intro j hj
+    obtain ⟨hint, hbd⟩ := hRow ha1 hN hN1 hμ hNμ hΦ x hx j hj
+    refine ⟨hint, hbd.trans ?_⟩
+    have hjJ : j ≤ airyJ2 C1 1 a := hj.trans (airyJMax_two_mul_le_airyJ2 C1 1 a)
+    have hΔξ : (j : ℝ) / (2 * a) ≤ xiStar ^ 2 / 2 := (hJ2 ha2 hjJ).trans hΔξ_m
+    have hbt : 0 < btOf kappaStar ((j : ℝ) / (2 * a)) :=
+      btOf_pos_of_sub_pos (by unfold kappaStar; nlinarith [xiStar_pos])
+    have hu : -z ^ 2 ∈ Complex.slitPlane := L8Limit.neg_sq_mem_slitPlane hzim
+    have hρz : a ^ (-(2 / 3 : ℝ)) * ‖-z ^ 2‖ ≤ airyChartRho0 := by
+      rw [norm_neg, norm_pow]; exact (mul_le_mul_of_nonneg_left hz2 (by positivity)).trans hρ_m
+    have hζ : 0 ≤ (airyZeta a ((j : ℝ) / (2 * a)) (-z ^ 2)).re :=
+      (zetaB_re_pos hbt (airyB_mem_slitStrip ha0 (by positivity) hΔξ hρz hu)).le
+    have hexp1 : Real.exp (-40 * a * ((j : ℝ) / (2 * a)) ^ 2 *
+        (airyZeta a ((j : ℝ) / (2 * a)) (-z ^ 2)).re) ≤ 1 := by
+      apply Real.exp_le_one_iff.2
+      have : 0 ≤ 40 * a * ((j : ℝ) / (2 * a)) ^ 2 * (airyZeta a ((j : ℝ) / (2 * a)) (-z ^ 2)).re := by
+        positivity
+      linarith
+    have hQ : 0 ≤ Θ * (Ij j + e₂) := mul_nonneg hΘ0 (add_nonneg (hIj0 j) he₂0)
+    calc Real.exp (-40 * a * ((j : ℝ) / (2 * a)) ^ 2 * (airyZeta a ((j : ℝ) / (2 * a)) (-z ^ 2)).re) *
+          Θ * (Ij j + e₂)
+        = Real.exp (-40 * a * ((j : ℝ) / (2 * a)) ^ 2 * (airyZeta a ((j : ℝ) / (2 * a)) (-z ^ 2)).re) *
+            (Θ * (Ij j + e₂)) := by ring
+      _ ≤ 1 * (Θ * (Ij j + e₂)) := mul_le_mul_of_nonneg_right hexp1 hQ
+      _ = Θ * (Ij j + e₂) := one_mul _
+  refine ⟨fun j hj => (hrow' j hj).1, ?_⟩
+  have hmain : ‖airyQG (rowSum (2 * airyJMax C1 a + 1) v (fun j => airyFTilde a Φ N μ j 0)) z‖ ≤
+      ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j * (Θ * (Ij j + e₂)) := by
+    unfold airyQG rowSum
+    rw [norm_mul, norm_mul]
+    calc ‖z‖ * ‖∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
+            ((v j : ℝ) : ℂ) * airyFTilde a Φ N μ j 0 (-z ^ 2)‖ *
+          ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖
+        ≤ ‖z‖ * (∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
+            v j * ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖) *
+          ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖ := by
+          gcongr
+          refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun j _ => ?_))
+          rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hv0 j)]
+      _ = ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), v j *
+            (‖z‖ * ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖ * ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖) := by
+          rw [Finset.mul_sum, Finset.sum_mul]
+          exact Finset.sum_congr rfl fun j _ => by ring
+      _ ≤ ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j * (Θ * (Ij j + e₂)) := by
+          refine Finset.sum_le_sum fun j hj => ?_
+          have hle := (hrow' j (by simpa [Nat.lt_succ_iff] using hj)).2
+          calc v j * (‖z‖ * ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖ * ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖)
+              ≤ v j * (Θ * (Ij j + e₂)) := mul_le_mul_of_nonneg_left hle (hv0 j)
+            _ ≤ airyOmega C1 a j * (Θ * (Ij j + e₂)) :=
+                mul_le_mul_of_nonneg_right (hvω j) (mul_nonneg hΘ0 (add_nonneg (hIj0 j) he₂0))
+  refine hmain.trans ?_
+  have hsplit : ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j * (Θ * (Ij j + e₂)) =
+      Θ * ((∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j * Ij j) +
+        (∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j) * e₂) := by
+    rw [Finset.sum_mul, ← Finset.sum_add_distrib, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  rw [hsplit]
+  gcongr
+  calc ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j
+      ≤ ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), (1 : ℝ) :=
+        Finset.sum_le_sum fun j _ => airyOmega_le_one _ _ _
+    _ = ((2 * airyJMax C1 a + 1 : ℕ) : ℝ) := by simp
+
 /-- **Hardy bound at finite `a`** (`spinnotes:L8`, "Hardy control"; `eq:L41` summed over the rows with
 `e^{V_j}|E₁| ≤ e^{o(1)}`): for `y > 0` and `Z > 0` there are constants such that, for `a ≥ a₀`,
 `6 ∣ N`, `1 ≤ N`, `1 ≤ μ`, `N + μ ≤ a`, `Φ ∈ SpinTestClass a` and every `x` with `x² + y² ≤ Z`:
@@ -176,135 +438,11 @@ theorem hardy_finite (E_enc : SpinZEnclosures) {C1 : ℝ} (hC1 : 0 < C1) {y Z : 
               ((2 * airyJMax C1 a + 1 : ℕ) : ℝ) *
                 (C₂ * a ^ (-(2 : ℝ)) * (∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a)) *
                   (y / √(airyLn a)))) := by
-  obtain ⟨a₁, C₁, C₂, v₁, Ccap, KS, KE, ha₁, hC₁, hC₂, hv₁, hv₁h, hCcap, hKS, hKE, hL41⟩ :=
-    spinZ_L7_eqL41 E_enc (K2 := 1) (C1 := C1) (Cstar := 1) one_pos hC1 one_pos
-  obtain ⟨δ₀, ρ₀, Cerr, hδ₀, hρ₀, hCerr, hPot⟩ := airyPotV_cancel hv₁ hv₁h hCcap
-  obtain ⟨a₂, CJ, ha₂, hCJ, hJ2⟩ := airyJ2_div_two_a_le hC1 one_pos
-  have hΔev : ∀ᶠ a : ℝ in atTop, CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ) ≤ δ₀ := by
-    have h := (tendsto_rpow_neg_mul_log_rpow (q := 1 / 3) (by norm_num : (0 : ℝ) < 1 / 3)).const_mul CJ
-    rw [mul_zero] at h
-    filter_upwards [h.eventually (ge_mem_nhds hδ₀)] with a ha
-    simpa [mul_assoc] using ha
-  obtain ⟨a₃, ha₃⟩ := eventually_atTop.1 (hΔev.and
-    ((eventually_rpow_neg_mul_le (by norm_num : (0 : ℝ) < 2 / 3) Z ρ₀ hρ₀).and
-      (eventually_le_log_rpow 1 Z one_pos)))
-  refine ⟨max (max a₁ a₂) a₃, C₁, C₂, Cerr, CJ, ha₁.trans ((le_max_left _ _).trans (le_max_left _ _)),
-    hC₁.le, hC₂, hCerr, hCJ, ?_⟩
-  intro a ha N μ hN hN1 hμ hNμ Φ hΦ x hx
-  have ha1 : a₁ ≤ a := ((le_max_left _ _).trans (le_max_left _ _)).trans ha
-  have ha2 : a₂ ≤ a := ((le_max_right _ _).trans (le_max_left _ _)).trans ha
-  have ha3 : a₃ ≤ a := (le_max_right _ _).trans ha
-  obtain ⟨hΔm, hρ, hlogZ⟩ := ha₃ a ha3
-  have ha0 : 0 < a := by linarith [ha₁, ha1, ha₂]
-  set z : ℂ := (x : ℂ) + (y : ℂ) * I with hz
-  have hzim : 0 < z.im := by simpa [hz] using hy
-  have hzre : z.re = x := by simp [hz]
-  have hzim' : z.im = y := by simp [hz]
-  have hz2 : ‖z‖ ^ 2 ≤ Z := by rw [hz, norm_sq_add_mul_I]; exact hx
-  have hz2K : ‖z‖ ^ 2 ≤ 1 * (Real.log a) ^ (2 / 3 : ℝ) := hz2.trans hlogZ
-  set M : ℝ := ∫ p : ℝ × ℝ, |spinEvalT Φ p| ∂(muPlus a) with hM
-  have hM0 : 0 ≤ M := integral_nonneg fun _ => abs_nonneg _
-  set L : ℝ := √(airyLn a) with hL
-  have hL0 : 0 ≤ L := Real.sqrt_nonneg _
-  set e₂ : ℝ := C₂ * a ^ (-(2 : ℝ)) * M * (y / L) with he₂
-  have he₂0 : 0 ≤ e₂ := by positivity
-  -- row estimate
-  have hrow : ∀ j ≤ 2 * airyJMax C1 a,
-      IntegrableOn (fun t : ℝ => poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖)
-        (Ioo (-L) L) ∧
-      ‖z‖ * ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖ * ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖ ≤
-        hardyTheta C₁ Cerr CJ Z a *
-          ((∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) + e₂) := by
-    intro j hj
-    have hjJ : j ≤ airyJ2 C1 1 a := hj.trans (airyJMax_two_mul_le_airyJ2 C1 1 a)
-    obtain ⟨Em, E, S, hWit, hr⟩ := hL41 ha1 hjJ
-    obtain ⟨hint, hbd⟩ := hr hN hN1 hμ hNμ (k := 0) (Nat.zero_le _) hΦ (z := z) hzim
-      (by simpa using hz2K)
-    rw [hzre, hzim'] at hint hbd
-    refine ⟨hint, ?_⟩
-    have hΔ0 : (0 : ℝ) ≤ (j : ℝ) / (2 * a) := by positivity
-    have hΔm' : (j : ℝ) / (2 * a) ≤ CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ) := hJ2 ha2 hjJ
-    have hρz : a ^ (-(2 / 3 : ℝ)) * ‖z‖ ^ 2 ≤ ρ₀ :=
-      (mul_le_mul_of_nonneg_left hz2 (by positivity)).trans hρ
-    have hcancel := hPot ha0 hΔ0 (hΔm'.trans hΔm) hWit.crit hzim hρz
-    set Δ : ℝ := (j : ℝ) / (2 * a) with hΔ
-    set Δm : ℝ := CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ) with hΔmdef
-    have hη : airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im) ≤
-        Cerr * (a ^ (1 / 3 : ℝ) * Δm ^ 2 * Z + Δm * Z ^ (3 / 2 : ℝ) + a ^ (-(2 / 3 : ℝ)) * Z ^ (5 / 2 : ℝ)) := by
-      refine hcancel.trans ?_
-      have hz0 : 0 ≤ ‖z‖ ^ 2 := by positivity
-      have hlog0 : 0 ≤ Real.log a := Real.log_nonneg (by linarith [ha₁, ha1])
-      have hΔm0 : 0 ≤ Δm := by
-        rw [hΔmdef]; exact mul_nonneg (by positivity) (Real.rpow_nonneg hlog0 _)
-      gcongr
-    have hFhat : ‖airyFHat a Φ N μ j 0 (-z ^ 2)‖ = ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖ := by
-      rw [norm_airyFHat]; simp
-    rw [hFhat] at hbd
-    have hI0 : 0 ≤ ∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖ :=
-      setIntegral_nonneg measurableSet_Ioo fun t _ => by
-        have : 0 ≤ poissonKernel x y t := by
-          unfold poissonKernel; positivity
-        positivity
-    have hc0 : 0 ≤ 1 + C₁ * a ^ (-(1 / 13 : ℝ)) := by positivity
-    rw [norm_E1]
-    calc ‖z‖ * ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖ * Real.exp (-(4 / 3) * (z ^ 3).im)
-        ≤ ((1 + C₁ * a ^ (-(1 / 13 : ℝ))) * Real.exp (airyPotV a Δ E S (-z ^ 2)) *
-            ((∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) +
-              C₂ * a ^ (-(2 : ℝ)) * M * (y / L))) * Real.exp (-(4 / 3) * (z ^ 3).im) :=
-          mul_le_mul_of_nonneg_right hbd (Real.exp_pos _).le
-      _ = (1 + C₁ * a ^ (-(1 / 13 : ℝ))) * Real.exp (airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im)) *
-            ((∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) + e₂) := by
-          rw [Real.exp_add]; ring
-      _ ≤ hardyTheta C₁ Cerr CJ Z a *
-            ((∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) + e₂) := by
-          unfold hardyTheta
-          have : Real.exp (airyPotV a Δ E S (-z ^ 2) + (-(4 / 3) * (z ^ 3).im)) ≤
-              Real.exp (Cerr * (a ^ (1 / 3 : ℝ) * (CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ)) ^ 2 * Z +
-                (CJ * a ^ (-(1 / 3 : ℝ)) * (Real.log a) ^ (1 / 3 : ℝ)) * Z ^ (3 / 2 : ℝ) +
-                a ^ (-(2 / 3 : ℝ)) * Z ^ (5 / 2 : ℝ))) := Real.exp_le_exp.2 hη
-          have hQ : 0 ≤ (∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖) + e₂ := by
-            positivity
-          gcongr
-  refine ⟨fun j hj => (hrow j hj).1, ?_⟩
-  set Θ : ℝ := hardyTheta C₁ Cerr CJ Z a with hΘ
-  have hΘ0 : 0 ≤ Θ := by
-    have := one_le_hardyTheta hC₁.le hCerr.le hCJ.le hZ.le (by linarith [ha₁, ha1] : (1 : ℝ) ≤ a)
-    rw [hΘ]; linarith
-  set Ij : ℕ → ℝ := fun j => ∫ t in Ioo (-L) L, poissonKernel x y t * |t| * ‖airyFHatSlit a Φ N μ j 0 t‖
-    with hIj
-  have hmain : ‖airyQG (rowSum (2 * airyJMax C1 a + 1) (airyOmega C1 a)
-      (fun j => airyFTilde a Φ N μ j 0)) z‖ ≤
-      ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j * (Θ * (Ij j + e₂)) := by
-    unfold airyQG rowSum
-    rw [norm_mul, norm_mul]
-    calc ‖z‖ * ‖∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
-            ((airyOmega C1 a j : ℝ) : ℂ) * airyFTilde a Φ N μ j 0 (-z ^ 2)‖ *
-          ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖
-        ≤ ‖z‖ * (∑ j ∈ Finset.range (2 * airyJMax C1 a + 1),
-            airyOmega C1 a j * ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖) *
-          ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖ := by
-          gcongr
-          refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun j _ => ?_))
-          rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (airyOmega_nonneg _ _ _)]
-      _ = ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j *
-            (‖z‖ * ‖airyFTilde a Φ N μ j 0 (-z ^ 2)‖ * ‖Complex.exp ((4 / 3 : ℂ) * I * z ^ 3)‖) := by
-          rw [Finset.mul_sum, Finset.sum_mul]
-          exact Finset.sum_congr rfl fun j _ => by ring
-      _ ≤ _ := Finset.sum_le_sum fun j hj =>
-          mul_le_mul_of_nonneg_left (hrow j (by simpa [Nat.lt_succ_iff] using hj)).2
-            (airyOmega_nonneg _ _ _)
-  refine hmain.trans ?_
-  have hsplit : ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j * (Θ * (Ij j + e₂)) =
-      Θ * ((∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j * Ij j) +
-        (∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j) * e₂) := by
-    rw [Finset.sum_mul, ← Finset.sum_add_distrib, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => by ring
-  rw [hsplit]
-  gcongr
-  calc ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), airyOmega C1 a j
-      ≤ ∑ j ∈ Finset.range (2 * airyJMax C1 a + 1), (1 : ℝ) :=
-        Finset.sum_le_sum fun j _ => airyOmega_le_one _ _ _
-    _ = ((2 * airyJMax C1 a + 1 : ℕ) : ℝ) := by simp
+  obtain ⟨a₀, C₁, C₂, Cerr, CJ, ha₀, hC₁, hC₂, hCerr, hCJ, hW⟩ :=
+    hardy_finite_weights E_enc hC1 hy hZ
+  exact ⟨a₀, C₁, C₂, Cerr, CJ, ha₀, hC₁, hC₂, hCerr, hCJ,
+    fun {_a} ha {_N _μ} hN hN1 hμ hNμ {_Φ} hΦ x hx => hW ha hN hN1 hμ hNμ hΦ x hx
+      (airyOmega_nonneg C1 _) (fun _ => le_rfl)⟩
 
 /-! ### The near-slit densities `W_n` -/
 
@@ -444,22 +582,24 @@ lemma eventually_J_le (hC1 : 0 < s.C1) :
   push_cast at h
   linarith
 
-/-- **The row facts of Theorem L.8 for the concrete Airy rows** (`spinnotes:L8`): for an admissible
-sequence (`a_n → ∞`, `Φ_n` in the test class, admissible shifts, `M[Φ_n] ≤ M_b`; all eventually) the
-rows `H̃_j`, `F̃_{n,j}` (`j ≤ J_1 = 2 J_max`), the weights `ω_j` of `spinnotes:L7`(5) and the near-slit
-densities `W_n(t) = |t| ∑_j ω_j ‖F̂_{n,j}(-t²)‖` satisfy all the fields of `L8RowFacts`:
-holomorphy and real symmetry on fixed discs, the local `ℓ¹` bound, the `L¹(ℝ)` bound, the raw
-average `Ψ_n - 𝓗_n → 0` on the slit plane, the bounded `W_n`-mass and the Hardy control
-`‖z Ψ_n(-z²) E₁(z)‖ ≤ (1 + ε) P_y * W_n + ε` (`eq:L41`). `W` is the paper's `W_n` for large `n`
-(and `0` before, so that the `∀ n` fields hold); it is only a tool of the Hardy step. -/
-theorem rowFacts (E_enc : SpinZEnclosures) (hs : s.Admissible Mb) :
-    ∃ W : ℕ → ℝ → ℝ, (∀ᶠ n in atTop, W n = s.W n) ∧ L8RowFacts s.J s.H s.F s.ω W := by
+/-- **Hardy bound for arbitrary sub-weights `0 ≤ v n j ≤ s.ω n j`** (`spinnotes:L8`,
+`spinnotes:L8a`): every sub-weight sum `rowSum (s.J n) (v n) (s.F n)` satisfies the same Hardy
+control with the same near-slit densities `W` as `L8Seq.rowFacts`. -/
+theorem rowFacts_subweight_hardy (E_enc : SpinZEnclosures) (hs : s.Admissible Mb) :
+    ∃ W : ℕ → ℝ → ℝ, (∀ᶠ n in atTop, W n = s.W n) ∧
+      (∀ n, AEMeasurable (W n) volume) ∧ (∀ n t, 0 ≤ W n t) ∧
+      (∃ CW : ℝ, ∀ n, ∫⁻ t, ENNReal.ofReal (W n t) ≤ ENNReal.ofReal CW) ∧
+      (∀ (v : ℕ → ℕ → ℝ), (∀ n j, 0 ≤ v n j) → (∀ n j, v n j ≤ s.ω n j) →
+        ∀ y : ℝ, 0 < y → ∀ X : ℝ, 0 < X → ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ x ∈ Icc (-X) X,
+          ENNReal.ofReal ‖airyQG (rowSum (s.J n) (v n) (s.F n)) ((x : ℂ) + (y : ℂ) * I)‖ ≤
+            ENNReal.ofReal (1 + ε) *
+              (∫⁻ t, ENNReal.ofReal (poissonKernel x y t) * ENNReal.ofReal (W n t)) +
+              ENNReal.ofReal ε) := by
   obtain ⟨Cs, C, c5, Cb, hCs, hC, hc5, hCb, hpk⟩ := package E_enc hs
   obtain ⟨a₀', C₁', C₂', Cerr', CJ', ha₀', -, -, -, -, hH1⟩ :=
     hardy_finite E_enc hs.hC1 (y := 1) (Z := 1) one_pos one_pos
   obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 ((hs.eventually_good a₀').and (hpk 1 le_rfl))
   set M' : ℝ := max Mb 0 with hM'
-  -- integrability of the near-slit rows for `n ≥ n₀`
   have hQ : ∀ n, n₀ ≤ n → ∀ j ≤ 2 * airyJMax s.C1 (s.a n), IntegrableOn
       (fun t : ℝ => |t| * ‖airyFHatSlit (s.a n) (s.Φ n) (s.N n) (s.μ n) j 0 t‖)
       (Ioo (-√(airyLn (s.a n))) (√(airyLn (s.a n)))) := by
@@ -468,26 +608,19 @@ theorem rowFacts (E_enc : SpinZEnclosures) (hs : s.Admissible Mb) :
     obtain ⟨hint, -⟩ := hH1 ha hN6 hN1 hμ1 hNμ hΦ 0 (by norm_num)
     exact integrableOn_of_poisson (x := 0) (y := 1) one_pos (by
       simpa [mul_assoc] using hint j hj)
-  refine ⟨fun n => if n₀ ≤ n then s.W n else 0, ?_, ?_⟩
-  · exact eventually_atTop.2 ⟨n₀, fun n hn => by simp [hn]⟩
-  refine ⟨fun n j => s.ω_nonneg n j, fun n j => s.ω_le_one n j, fun R _ => hol hs R,
-    fun R _ => conj_symm hs R, fun R _ => bdd E_enc hs R, l1 E_enc hs,
-    fun R _ ε hε => raw E_enc hs R hε, ?_, ?_, ?_, ?_⟩
-  · -- W_meas
-    intro n
+  refine ⟨fun n => if n₀ ≤ n then s.W n else 0,
+    eventually_atTop.2 ⟨n₀, fun n hn => by simp [hn]⟩, ?_, ?_, ?_, ?_⟩
+  · intro n
     by_cases hn : n₀ ≤ n
-    · simp only [hn, if_true]
-      exact l8SlitW_aemeasurable (hQ n hn)
-    · simp only [hn, if_false]; exact aemeasurable_const
-  · -- W_nonneg
-    intro n t
+    · simp only [hn, ite_true]; exact l8SlitW_aemeasurable (hQ n hn)
+    · simp only [hn, ite_false]; exact aemeasurable_const
+  · intro n t
     by_cases hn : n₀ ≤ n
-    · simp only [hn, if_true]; exact l8SlitW_nonneg _ _ _ _ _ _
+    · simp only [hn, ite_true]; exact l8SlitW_nonneg _ _ _ _ _ _
     · simp [hn]
-  · -- W_mass
-    refine ⟨Cb * M', fun n => ?_⟩
+  · refine ⟨Cb * M', fun n => ?_⟩
     by_cases hn : n₀ ≤ n
-    · simp only [hn, if_true]
+    · simp only [hn, ite_true]
       obtain ⟨⟨ha, hΦ, hsh, hM⟩, hp⟩ := hn₀ n hn
       obtain ⟨-, -, -, -, hband, -⟩ := hp
       have ha0 : 0 < s.a n := by linarith [ha₀', ha]
@@ -503,10 +636,9 @@ theorem rowFacts (E_enc : SpinZEnclosures) (hs : s.Admissible Mb) :
         _ ≤ Cb * s.mass n := hband
         _ ≤ Cb * M' := by gcongr; exact hM.trans (le_max_left _ _)
     · simp [hn]
-  · -- hardy
-    intro y hy X hX ε hε
+  · intro v hv0 hvω y hy X hX ε hε
     obtain ⟨a₀, C₁, C₂, Cerr, CJ, ha₀, hC₁, hC₂, hCerr, hCJ, hHF⟩ :=
-      hardy_finite E_enc hs.hC1 hy (Z := X ^ 2 + y ^ 2) (by positivity)
+      hardy_finite_weights E_enc hs.hC1 hy (Z := X ^ 2 + y ^ 2) (by positivity)
     set ε' : ℝ := min ε 1 with hε'
     have hε'0 : 0 < ε' := lt_min hε one_pos
     have hΘ : ∀ᶠ a : ℝ in atTop, hardyTheta C₁ Cerr CJ (X ^ 2 + y ^ 2) a ≤ 1 + ε' :=
@@ -526,9 +658,9 @@ theorem rowFacts (E_enc : SpinZEnclosures) (hs : s.Admissible Mb) :
     have hx2 : x ^ 2 + y ^ 2 ≤ X ^ 2 + y ^ 2 := by
       have : x ^ 2 ≤ X ^ 2 := by nlinarith [hx.1, hx.2]
       linarith
-    obtain ⟨hP, hbd⟩ := hHF ha₀n hN6 hN1 hμ1 hNμ hΦ x hx2
-    simp only [hn, if_true]
-    show ENNReal.ofReal ‖airyQG (rowSum (2 * airyJMax s.C1 (s.a n) + 1) (airyOmega s.C1 (s.a n))
+    obtain ⟨hP, hbd⟩ := hHF ha₀n hN6 hN1 hμ1 hNμ hΦ x hx2 (hv0 n) (hvω n)
+    simp only [hn, ite_true]
+    show ENNReal.ofReal ‖airyQG (rowSum (2 * airyJMax s.C1 (s.a n) + 1) (v n)
         (fun j => airyFTilde (s.a n) (s.Φ n) (s.N n) (s.μ n) j 0)) ((x : ℂ) + (y : ℂ) * I)‖ ≤
       ENNReal.ofReal (1 + ε) *
         (∫⁻ t, ENNReal.ofReal (poissonKernel x y t) *
@@ -544,7 +676,6 @@ theorem rowFacts (E_enc : SpinZEnclosures) (hs : s.Admissible Mb) :
       positivity
     rw [← ENNReal.ofReal_mul (by linarith), ← ENNReal.ofReal_add (by positivity) hε.le]
     refine ENNReal.ofReal_le_ofReal (hbd.trans ?_)
-    -- real arithmetic
     set Θ := hardyTheta C₁ Cerr CJ (X ^ 2 + y ^ 2) (s.a n) with hΘdef
     have hΘ1 : 1 ≤ Θ := one_le_hardyTheta hC₁ hCerr.le hCJ.le (by positivity) (by linarith)
     have hΘε : Θ ≤ 1 + ε := hΘn.trans (by linarith [min_le_left ε 1])
@@ -553,7 +684,6 @@ theorem rowFacts (E_enc : SpinZEnclosures) (hs : s.Admissible Mb) :
       (C₂ * s.a n ^ (-(2 : ℝ)) * (∫ p : ℝ × ℝ, |spinEvalT (s.Φ n) p| ∂(muPlus (s.a n))) *
         (y / √(airyLn (s.a n)))) with hT
     have hT0 : 0 ≤ T := by
-      have := s.mass_nonneg n
       have : 0 ≤ ∫ p : ℝ × ℝ, |spinEvalT (s.Φ n) p| ∂(muPlus (s.a n)) := integral_nonneg fun _ => abs_nonneg _
       positivity
     have hTε : T ≤ ε' / 2 := by
@@ -581,11 +711,26 @@ theorem rowFacts (E_enc : SpinZEnclosures) (hs : s.Admissible Mb) :
             exact div_le_div_of_nonneg_right (by linarith) ha0.le
         _ ≤ ε' / 2 := hsmn
     calc Θ * (S + T) = Θ * S + Θ * T := by ring
-      _ ≤ (1 + ε) * S + 2 * (ε' / 2) := by
-          gcongr
+      _ ≤ (1 + ε) * S + 2 * (ε' / 2) := by gcongr
       _ ≤ (1 + ε) * S + ε := by
           have : ε' ≤ ε := min_le_left _ _
           nlinarith
+
+/-- **The row facts of Theorem L.8 for the concrete Airy rows** (`spinnotes:L8`): for an admissible
+sequence (`a_n → ∞`, `Φ_n` in the test class, admissible shifts, `M[Φ_n] ≤ M_b`; all eventually) the
+rows `H̃_j`, `F̃_{n,j}` (`j ≤ J_1 = 2 J_max`), the weights `ω_j` of `spinnotes:L7`(5) and the near-slit
+densities `W_n(t) = |t| ∑_j ω_j ‖F̂_{n,j}(-t²)‖` satisfy all the fields of `L8RowFacts`:
+holomorphy and real symmetry on fixed discs, the local `ℓ¹` bound, the `L¹(ℝ)` bound, the raw
+average `Ψ_n - 𝓗_n → 0` on the slit plane, the bounded `W_n`-mass and the Hardy control
+`‖z Ψ_n(-z²) E₁(z)‖ ≤ (1 + ε) P_y * W_n + ε` (`eq:L41`). `W` is the paper's `W_n` for large `n`
+(and `0` before, so that the `∀ n` fields hold); it is only a tool of the Hardy step. -/
+theorem rowFacts (E_enc : SpinZEnclosures) (hs : s.Admissible Mb) :
+    ∃ W : ℕ → ℝ → ℝ, (∀ᶠ n in atTop, W n = s.W n) ∧ L8RowFacts s.J s.H s.F s.ω W := by
+  obtain ⟨W, hWev, hWm, hW0, hWmass, hWhardy⟩ := rowFacts_subweight_hardy E_enc hs
+  exact ⟨W, hWev, ⟨fun n j => s.ω_nonneg n j, fun n j => s.ω_le_one n j, fun R _ => hol hs R,
+    fun R _ => conj_symm hs R, fun R _ => bdd E_enc hs R, l1 E_enc hs,
+    fun R _ ε hε => raw E_enc hs R hε, hWm, hW0, hWmass,
+    hWhardy s.ω (fun n j => s.ω_nonneg n j) (fun _ _ => le_rfl)⟩⟩
 
 end L8Seq
 
