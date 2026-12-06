@@ -13,7 +13,7 @@ Source: `CFT/sign_uncertainty/paper/ce_radius.tex`, proof of `prop:ce-finite-att
 
 * `ce_pair_compactness`: a sequence of `IsHankelPairFn c (h n) (g n)` with `M[h n] + M[g n] ≤ M₀` has a subsequence converging
   locally uniformly on `(0, ∞)` (both members) to an `IsHankelPairFn c h' g'`.
-* `besselHankelTransform_sub`, `hankelMass_add_le`, `hankelMass_sub_le`: linearity and the triangle inequality for the
+* `besselHankelTransform_sub`, `hankelMass_add_le_of_int`, `hankelMass_sub_le_of_int`: linearity and the triangle inequality for the
   Hankel transform and mass.
 
 Proved (unconditional).  The limit's mass bound and sign properties are not part of this lemma.
@@ -71,7 +71,7 @@ lemma integrableOn_rho0_sub {c : ℝ} {f g : ℝ → ℝ}
     IntegrableOn (fun s => (f s - g s) * hankelRho0 c s) (Ioi 0) :=
   (hf.sub hg).congr_fun (fun s _ => by simp only [Pi.sub_apply]; ring) measurableSet_Ioi
 
-lemma hankelMass_add_le {c : ℝ} (hc : 0 < c) {f g : ℝ → ℝ}
+lemma hankelMass_add_le_of_int {c : ℝ} (hc : 0 < c) {f g : ℝ → ℝ}
     (hf : IntegrableOn (fun s => f s * hankelRho0 c s) (Ioi 0))
     (hg : IntegrableOn (fun s => g s * hankelRho0 c s) (Ioi 0)) :
     hankelMass c (fun s => f s + g s) ≤ hankelMass c f + hankelMass c g := by
@@ -83,7 +83,7 @@ lemma hankelMass_add_le {c : ℝ} (hc : 0 < c) {f g : ℝ → ℝ}
   have h0 := hankelRho0_nonneg hc hs.le
   nlinarith only [abs_add_le (f s) (g s), h0]
 
-lemma hankelMass_sub_le {c : ℝ} (hc : 0 < c) {f g : ℝ → ℝ}
+lemma hankelMass_sub_le_of_int {c : ℝ} (hc : 0 < c) {f g : ℝ → ℝ}
     (hf : IntegrableOn (fun s => f s * hankelRho0 c s) (Ioi 0))
     (hg : IntegrableOn (fun s => g s * hankelRho0 c s) (Ioi 0)) :
     hankelMass c (fun s => f s - g s) ≤ hankelMass c f + hankelMass c g := by
@@ -167,10 +167,10 @@ theorem ce_pair_compactness {c M₀ : ℝ} (hc : 1 / 2 < c) (hM₀ : 0 ≤ M₀)
   have hc0 : 0 < c := by linarith
   obtain ⟨φ₁, F, hφ₁, hF, -, hFu⟩ := finite_hankel_compactness (c := c) (ε := 1) (M₀ := M₀) hc (Or.inl rfl) hM₀
     (f := fun n s => h n s + g n s) (fun n => (H n).isEigen_add hc)
-    (fun n => (hankelMass_add_le hc0 (H n).h_int (H n).g_int).trans (hM n))
+    (fun n => (hankelMass_add_le_of_int hc0 (H n).h_int (H n).g_int).trans (hM n))
   obtain ⟨φ₂, G, hφ₂, hG, -, hGu⟩ := finite_hankel_compactness (c := c) (ε := -1) (M₀ := M₀) hc (Or.inr rfl) hM₀
     (f := fun n s => h (φ₁ n) s - g (φ₁ n) s) (fun n => (H (φ₁ n)).isEigen_sub hc)
-    (fun n => (hankelMass_sub_le hc0 (H (φ₁ n)).h_int (H (φ₁ n)).g_int).trans (hM (φ₁ n)))
+    (fun n => (hankelMass_sub_le_of_int hc0 (H (φ₁ n)).h_int (H (φ₁ n)).g_int).trans (hM (φ₁ n)))
   refine ⟨φ₁ ∘ φ₂, fun s => (F s + G s) / 2, fun s => (F s - G s) / 2, hφ₁.comp hφ₂,
     isHankelPairFn_of_eigen hc hF hG, fun a b ha hab => ?_, fun a b ha hab => ?_⟩
   · have hF2 : TendstoUniformlyOn (fun k s => h (φ₁ (φ₂ k)) s + g (φ₁ (φ₂ k)) s) F atTop (Icc a b) := by

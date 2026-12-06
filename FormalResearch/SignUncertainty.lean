@@ -912,6 +912,12 @@ public import FormalResearch.SignUncertainty.CeSchwartzShellRadii
 public import FormalResearch.SignUncertainty.CeFiniteNonempty
 public import FormalResearch.SignUncertainty.CeFiniteThreshold
 public import FormalResearch.SignUncertainty.CeFiniteTerminal
+public import FormalResearch.SignUncertainty.CePairCompactness
+public import FormalResearch.SignUncertainty.CeWeightedLimits
+public import FormalResearch.SignUncertainty.CeFiniteLimit
+public import FormalResearch.SignUncertainty.CeFiniteBuffer
+public import FormalResearch.SignUncertainty.CeFiniteAttainment
+public import FormalResearch.SignUncertainty.CeFiniteEuclid
 public import FormalResearch.SignUncertainty.UctOuterGrowth
 public import FormalResearch.SignUncertainty.UctGenPreedge
 public import FormalResearch.SignUncertainty.UctCeBandRef
@@ -1401,13 +1407,24 @@ carries only the constant `K4`.  The clause `eq:ce-log-density` is proved condit
   `ce_schwartz_shells_chain` (compact `X ⊆ ℝ^d`, `d ≥ 1`, with or without radial competitors: `R_int^w(X) ≤ R_S^w(X) ≤ R_S^s(X) =
   R_int^s(X)` in `EReal`, from `ce_schwartz_smoothing`), `ce_schwartz_shells_chain_real` (the same for real `sInf` when
   the strict class is nonempty) and `ce_schwartz_shells_empty` (`X = ∅`: the four infima agree).
-* `FormalResearch.SignUncertainty.CeFiniteNonempty`, `CeFiniteThreshold`, `CeFiniteTerminal` (`prop:ce-finite-attainment`, partial;
-  proved, unconditional): `ceFeasible_sites_nonempty` (every real `c > 1/2` and every site set `δ ≤ s ≤ B`, `δ > 0`, including `∅`:
-  a feasible Cohn-Elkies Hankel pair with `h < 0` at the sites and `g > 0`; Gaussian buffer with a two-exponential base pair),
-  `exists_pos_le_of_ceFeasible` (sites are bounded away from zero), `hankelTCE_finite_pos` (`T_c^CE` finite, `T_c^{-1} ≤
-  T_c^CE`, `0 < T_c^CE` for every real `c > 1/2`), `ce_minimizer_terminal_zero` (a pair attaining the infimal threshold with
-  sites has `h(T) = 0`, and `g(T) = 0` when the threshold equals the negative Hankel threshold with the same sites). Not
-  proved: existence of a minimising pair (compactness), the convergence clauses and the Schwartz clause for integer `d`.
+* `FormalResearch.SignUncertainty.CeFiniteNonempty`, `CeFiniteThreshold`, `CeFiniteTerminal`, `CePairCompactness`,
+  `CeWeightedLimits`, `CeFiniteLimit`, `CeFiniteBuffer`, `CeFiniteAttainment`, `CeFiniteEuclid` (`prop:ce-finite-attainment`,
+  partial; proved, unconditional): `ceFeasible_sites_nonempty` (every real `c > 1/2` and every site set `δ ≤ s ≤ B`, `δ > 0`,
+  including `∅`: a feasible Cohn-Elkies Hankel pair with `h < 0` at the sites and `g > 0`; Gaussian buffer with a two-exponential
+  base pair), `exists_pos_le_of_ceFeasible` (sites are bounded away from zero), `hankelTCE_finite_pos` (`T_c^CE` finite,
+  `T_c^{-1} ≤ T_c^CE`, `0 < T_c^CE`), `ce_minimizer_terminal_zero` (a pair attaining the infimal threshold with sites has
+  `h(T) = 0`, and `g(T) = 0` when the threshold equals the negative Hankel threshold with the same sites),
+  `ce_pair_compactness` (`finite_hankel_compactness` for `h + g`, `h - g`), `weighted_fatou`, `weighted_scheffe`,
+  `ce_minimizing_limit` (Fatou / dominated-convergence limit of a normalised minimising sequence: `g(0) = ∫ h ρ₀ ≥ 1 ≥ h(0) =
+  M[g] > 0`, all signs), `ce_buffer_origin_eq` (the buffer repair of `g(0) > h(0)`), `ce_finite_attainment` (for `S ⊆ (0, ∞)`
+  with a nonempty weak class the infimal threshold `hankelTCESites c S` is positive and attained), `hankelTCE_attained`
+  (`T_c^CE` finite, positive, attained for every real `c > 1/2`), `ce_minimizing_sequence_compact` (every minimising sequence
+  normalised by `h(0) = 1` has a subsequence converging in weighted `L¹`, `hankelMass c (h_k - h) → 0` for both members, and
+  uniformly on `[0, ∞)` to a feasible pair at the infimal threshold with `h(0) = g(0) = 1`), `ce_euclid_attainment` and
+  `ce_radius_attained` (integer `d = n + 1 ≥ 2`: the radial lift is a continuous-`L¹` Cohn-Elkies function of radius `√(2T*)` with
+  `h ≤ 0` on the shell spheres, and `r_CE(d) = √(2 T_{d/2}^CE)` is attained). Not proved: the convergence clause for the Euclidean
+  `L¹(ℝ^d)` norm of radial lifts and compactness of minimising sequences of Euclidean radial pairs, the remark that the buffer
+  pairs are Schwartz in integer dimension, and the real-`c` Gaussian pair of `thm:ce-gaussian`.
 * `FormalResearch.SignUncertainty.CeHbLiftStrict`, `CeSchwartzSmoothing`, `CeSchwartzShells` (`lem:ce-schwartz` for compact `X`,
   `cor:ce-schwartz-shells` (2) bounded-remainder clause; proved, unconditional): `ce_hb_lift_strict_proved` (`CeHbLift`
   with `h < 0` at the shells), `ce_schwartz_smoothing` (`lem:ce-schwartz`: Schwartz pair with strict signs on a compact
