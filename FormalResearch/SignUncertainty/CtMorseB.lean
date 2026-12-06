@@ -55,7 +55,7 @@ theorem symW_G {P : ℕ → ℝ} {p : ℝ → ℝ} {m₁ : ℝ} {g : ℝ → ℝ
 lemma chartWin_sub_win0 (P : ℕ → ℝ) (m₁ : ℝ) : chartWin (chartW P m₁) ⊆ win0 :=
   Icc_sub_win0 (chartW_le_quarter P m₁)
 
-lemma Ioo_sub_chartWin (w : ℝ) : Ioo (1 - w) (1 + w) ⊆ chartWin w := fun y hy => ⟨hy.1.le, hy.2.le⟩
+lemma Ioo_sub_chartWin (w : ℝ) : Ioo (1 - w) (1 + w) ⊆ chartWin w := fun _y hy => ⟨hy.1.le, hy.2.le⟩
 
 /-- **Jets of the pulled-back amplitude.**  For `B(Z) = (g/X')(T Z)`: `B^{(j)}(Z) = (D^j (g/X'))(T Z)`, bounded by `K_j`. -/
 theorem chart_B_jets {P : ℕ → ℝ} {p : ℝ → ℝ} {m₁ : ℝ} {g : ℝ → ℝ} {Kg : ℕ → ℝ} (hp : ContDiff ℝ ∞ p)

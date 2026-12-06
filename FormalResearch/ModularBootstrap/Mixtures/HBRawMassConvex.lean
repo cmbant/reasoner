@@ -19,7 +19,7 @@ namespace FormalResearch.ModularBootstrap.Mixtures
 open Set
 
 /-- Convexity of the exponential on `[0, D]` at slope `q ≥ 0`. -/
-theorem exp_mul_sub_one_le {q y D : ℝ} (hq : 0 ≤ q) (hy : 0 ≤ y) (hyD : y ≤ D) :
+theorem exp_mul_sub_one_le {q y D : ℝ} (_hq : 0 ≤ q) (hy : 0 ≤ y) (hyD : y ≤ D) :
     Real.exp (q * y) - 1 ≤ ((Real.exp (q * D) - 1) / D) * y := by
   rcases eq_or_lt_of_le (hy.trans hyD) with hD | hD
   · have hy0 : y = 0 := by linarith

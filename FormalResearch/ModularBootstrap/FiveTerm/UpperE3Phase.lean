@@ -182,7 +182,7 @@ lemma arg_eq_arctan_of_re_pos' {z : ℂ} (hz : 0 < z.re) : z.arg = Real.arctan (
   rw [← htan, Real.arctan_tan (abs_lt.mp harg_lt).1 (abs_lt.mp harg_lt).2]
 
 /-- The phase of the regulariser on the imaginary axis: `arg m_δ(iy) = ½(arctan((1-δ)y) - arctan y)`. -/
-lemma exp_arg_mEps_iy (δ y : ℝ) (hδ : δ < 1) :
+lemma exp_arg_mEps_iy (δ y : ℝ) (_hδ : δ < 1) :
     Complex.exp ((Complex.arg (mEps δ (Complex.I * (y : ℂ))) : ℝ) * Complex.I) =
       Complex.exp (((1 / 2 : ℝ) * (Real.arctan ((1 - δ) * y) - Real.arctan y) : ℝ) * Complex.I) := by
   unfold mEps

@@ -47,7 +47,7 @@ theorem amp_ratio_pt {c v an ax ann Rx Rn Cx Cn εx εn K1 K2 C4 c0 w : ℝ}
   linarith only [h]
 
 theorem P1_pt {Rx Rn Ax An εx uR ηA K2 KA w : ℝ} (hRn : 0 ≤ Rn) (hAn : 0 < An) (hε : 0 ≤ εx) (hε1 : εx ≤ 1)
-    (hw : 0 ≤ w) (hK2 : 0 ≤ K2) (hKA : 0 ≤ KA) (hu : 0 ≤ uR) (hu1 : uR ≤ 1 / 3) (huw : uR ≤ K2 * w)
+    (_hw : 0 ≤ w) (_hK2 : 0 ≤ K2) (_hKA : 0 ≤ KA) (hu : 0 ≤ uR) (hu1 : uR ≤ 1 / 3) (huw : uR ≤ K2 * w)
     (hηA : ηA ≤ KA * w) (hηA1 : ηA ≤ 1) (hRR : Rx ≤ Rn * Real.exp uR)
     (hA : |Ax - An| ≤ ηA * An) (hf : 0 ≤ 1 - Real.exp (-Ax)) :
     (1 + εx) * (Rx * (1 - Real.exp (-Ax))) ≤
@@ -59,7 +59,7 @@ theorem P1_pt {Rx Rn Ax An εx uR ηA K2 KA w : ℝ} (hRn : 0 ≤ Rn) (hAn : 0 <
   refine h.trans (mul_le_mul_of_nonneg_left ?_ hrn)
   nlinarith only [huw, hηA]
 
-theorem q_pt {qx qn Nx Nn ax ann Csx Csn Cs cm k vx vn Ax An ηA r kq0 rn Lc K1 Kq K3 Kr εx εn w : ℝ}
+theorem q_pt {qx qn Nx Nn ax ann Csx Csn Cs cm k vx vn Ax An ηA _r kq0 rn Lc K1 Kq K3 Kr εx εn w : ℝ}
     (hax : 0 < ax) (hann : 0 < ann) (hx : qx * ax = Nx) (hn : qn * ann = Nn)
     (hNx : Nx = Csx * cm * ((k * vx) ^ (1 / 2 : ℝ) * Real.exp (-Ax)))
     (hNn : Nn = Csn * cm * ((k * vn) ^ (1 / 2 : ℝ) * Real.exp (-An)))
@@ -70,7 +70,7 @@ theorem q_pt {qx qn Nx Nn ax ann Csx Csn Cs cm k vx vn Ax An ηA r kq0 rn Lc K1 
     (hr : |ann / ax - 1| ≤ 4 * (εx + εn) + Kr * w) (hr1 : 4 * (εx + εn) + Kr * w ≤ 1 / 2) (hεx : 0 ≤ εx) (hεn : 0 ≤ εn)
     (hKr : 0 ≤ Kr)
     (hkq0 : cm * ((k * vn) ^ (1 / 2 : ℝ) * Real.exp (-An)) ≤ kq0 * (ann * rn)) (hkq00 : 0 ≤ kq0) (hrn : 0 ≤ rn)
-    (hKq : kq0 ≤ Kq) (hKq0 : 0 ≤ Kq) (hkA : kq0 * ηA ≤ K3 * w) :
+    (hKq : kq0 ≤ Kq) (_hKq0 : 0 ≤ Kq) (hkA : kq0 * ηA ≤ K3 * w) :
     |qx - qn| ≤ rn * (4 * Cs * Kq * (εx + εn) +
         (3 / 2 * (8 * Kq * Lc * K1 + 8 / 5 * Cs * Kq + 3 * Cs * K3) + Cs * Kq * Kr) * w) ∧
       |qn| ≤ Cs * Kq * rn := by
@@ -97,7 +97,7 @@ theorem A_bounds {c nr v an δ τx τn dxn K1 Cτ kt Kt Kv L c0 : ℝ}
     (hv : v ≤ Kv * nr ^ (2 / 3 : ℝ)) (hv0 : 0 ≤ v) (han : 5 / 2 * nr ^ (2 / 3 : ℝ) ≤ an)
     (hτn : kt * (c ^ (-(2 / 3) : ℝ) * L) ≤ τn) (hτn1 : τn ≤ Kt * (c ^ (-(2 / 3) : ℝ) * L))
     (hδd : |v - an| = δ) (hdx : dxn ≤ K1 * (δ * nr ^ (-(2 / 3) : ℝ)))
-    (hτ : |τx - τn| ≤ Cτ * (c ^ (-(2 / 3) : ℝ) * L) * dxn) (hd0 : 0 ≤ dxn) :
+    (hτ : |τx - τn| ≤ Cτ * (c ^ (-(2 / 3) : ℝ) * L) * dxn) (_hd0 : 0 ≤ dxn) :
     |2 ^ (2 / 3 : ℝ) * τx * v - 2 ^ (2 / 3 : ℝ) * τn * an| ≤
         2 ^ (2 / 3 : ℝ) * c ^ (-(2 / 3) : ℝ) * L * δ * (Cτ * K1 * Kv + Kt) ∧
       |2 ^ (2 / 3 : ℝ) * τx * v - 2 ^ (2 / 3 : ℝ) * τn * an| ≤

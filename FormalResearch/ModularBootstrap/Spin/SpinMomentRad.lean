@@ -217,7 +217,7 @@ lemma spinMoment_fubini_on_Ici {ν₀ : Measure ℝ} (hν₀_supp : ν₀ (Iio 0
         intro r hr
         dsimp [F]
         by_cases hrt : r ≤ t
-        · simp only [if_pos hrt, Set.indicator_of_mem (mem_Iic.2 hrt)]
+        · simp only [ite_eq_left hrt, Set.indicator_of_mem (mem_Iic.2 hrt)]
           rw [← ofReal_norm, Real.norm_eq_abs, abs_mul,
             ENNReal.ofReal_le_ofReal_iff (mul_nonneg ht0 (abs_nonneg _))]
           refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)

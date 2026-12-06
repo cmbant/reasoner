@@ -179,7 +179,7 @@ theorem chart_facts_gen {ψ : ℝ → ℝ → ℝ} {σf : CutoffParams → ℝ �
     (hchE : ∀ δ : ℝ, 0 < δ → δ < 1 / 4 → ∀ s c R0 : ℝ, 0 < s → 0 < c → 0 < R0 → s * (R0 + 1) < τe / 4 →
       ∃ e : ℝ → ℝ, ContDiff ℝ 2 e ∧ (∀ w : ℝ, |w| < R0 + 1 → e w = ψ δ (s * w) / (c * s)) ∧
         ∀ w : ℝ, |w| ≤ R0 → |e w| ≤ B0 / (c * s) ∧ |deriv e w| ≤ B1 / c ∧ |deriv (deriv e) w| ≤ B2 * s / c)
-    (hB0 : 0 < B0) (hB1 : 0 < B1) :
+    (_hB0 : 0 < B0) (_hB1 : 0 < B1) :
     ∃ τs ν1r rc : ℝ, 0 < τs ∧ 0 < ν1r ∧ 0 < rc ∧ ∀ (P : CutoffParams), P.ν0 ≤ kTip / 10 → P.ν0 ≤ ν1r →
       ∀ rs : ℝ, 0 < rs → rs ≤ rc → rs ≤ xiStar / 2 → ∃ wr : ℝ, 0 < wr ∧ ∀ᶠ c : ℝ in Filter.atTop,
         ∃ (W : ℝ) (e : ℝ → ℝ), 3 ≤ W ∧ wr * c ^ (2 / 3 : ℝ) ≤ W ∧ W ≤ 7 * c ^ (2 / 3 : ℝ) ∧

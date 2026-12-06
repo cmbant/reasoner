@@ -83,7 +83,7 @@ lemma exists_tent_delta {K : ℕ} (z : Fin K → ℝ) (k : Fin K) {A B r : ℝ} 
 
 lemma abs_gt_of_notMem_Icc {u z R : ℝ} (hu : u ∉ Icc (z - R) (z + R)) : R < |u - z| := by
   by_contra h
-  push_neg at h
+  push Not at h
   exact hu ⟨by linarith [(abs_le.mp h).1], by linarith [(abs_le.mp h).2]⟩
 
 /-- **Markov tail.** If `G ≥ 1` a.e. on `W \ I` and `G w` is integrable on `Wc`, the mass of `w` on `W \ I`
@@ -249,7 +249,7 @@ lemma eventually_xi_half_le {c T : ℕ → ℝ} {z : ℝ} (hc : Tendsto c atTop 
   have hid : uAiry (c n) (T n) = -(betaTip * (c n) ^ ((2 : ℝ) / 3)) *
       (Real.sqrt (3 * T n / c n) - xiStar) := by unfold uAiry; ring
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have hgap : xiStar / 2 < xiStar - Real.sqrt (3 * T n / c n) := by linarith
   have habs : |Real.sqrt (3 * T n / c n) - xiStar| > xiStar / 2 := by
     rw [abs_sub_comm, abs_of_pos (by linarith)]; linarith
@@ -394,7 +394,7 @@ theorem inner_integral_tendsto (C : CommonSource) {c T h : ℕ → ℝ} {z r ω 
     shrinkI_subset_eventually hc hr hT hTpos hh_pos hh_o
   have hW_int : ∀ᶠ n in atTop, IntegrableOn (spectralWeightSrc C.src (c n)) (shrinkW (c n) z r) (ν n) := by
     filter_upwards [hloc, hcs] with n hl hcn
-    haveI := hl
+    have := hl
     exact spectralWeight_integrableOn_shrinkW C hcn.2 hcn.1 (ν n) hr
   have hWval : Tendsto (fun n => ∫ t in shrinkW (c n) z r, spectralWeightSrc C.src (c n) t ∂(ν n))
       atTop (𝓝 ω) := by
@@ -543,7 +543,7 @@ theorem shrink_mass_tendsto (C : CommonSource) {c T h : ℕ → ℝ} {z r ω : �
   have hI_int : ∀ᶠ n in atTop,
       IntegrableOn (spectralWeightSrc C.src (c n)) (shrinkI (T n) (h n)) (ν n) := by
     filter_upwards [hloc, hcs, hsub] with n hl hcn hsn
-    haveI := hl
+    have := hl
     exact (spectralWeight_integrableOn_shrinkW C hcn.1 hcn.2 (ν n) hr).mono_set hsn
   have hA_nn : ∀ᶠ n in atTop, 0 ≤ ∫ t in shrinkI (T n) (h n), spectralWeightSrc C.src (c n) t ∂(ν n) := by
     filter_upwards [hcs] with n hcn
@@ -611,7 +611,7 @@ lemma shrink_final_icc (C : CommonSource) {c T h : ℕ → ℝ} {ω : ℝ} (ν :
   have hset : ν n (Icc (T n - h n) (T n + h n)) = ν n (shrinkI (T n) (h n)) := by
     apply measure_congr
     filter_upwards [hn] with t ht
-    simp only [shrinkI, Set.mem_Icc, Set.mem_setOf_eq, Set.mem_Ioi, ht, true_and, abs_sub_le_iff]
+    simp only [shrinkI, Set.mem_Icc, Set.mem_ofPred_eq, Set.mem_Ioi, ht, true_and, abs_sub_le_iff]
     constructor <;> intro hh <;> constructor <;> linarith [hh.1, hh.2]
   rw [hset]
   unfold spectralWeightSrc

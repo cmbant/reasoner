@@ -48,7 +48,7 @@ lemma saddle_integrable (w : ℝ) (hw : 0 < w) {χ : ℝ → ℝ} (hχ : ContDif
     intro y hy
     by_contra hn
     apply hy
-    have hρ : saddleCut w χ p y = 0 := if_neg hn
+    have hρ : saddleCut w χ p y = 0 := ite_eq_right hn
     simp [hf, hρ]
   have hcont : ContinuousOn f (Ioo (1 - w) (1 + w)) := by
     have h1 : ContinuousOn (fun y => saddleCut w χ p y) (Ioo (1 - w) (1 + w)) := by

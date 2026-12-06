@@ -334,7 +334,7 @@ theorem bdd_tiny (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
   refine ⟨I, hI, ?_⟩
   have hl1 : lam < 1 := by
     by_contra h
-    push_neg at h
+    push Not at h
     have : 1 ≤ lam ^ 3 := one_le_pow₀ h
     nlinarith
   obtain ⟨r, hr, rfl⟩ : ∃ r : ℝ, 0 < r ∧ c = r ^ 2 := ⟨Real.sqrt c, Real.sqrt_pos.2 hc0, (Real.sq_sqrt hc0.le).symm⟩
@@ -399,7 +399,7 @@ lemma A_bv {CA Lc a b : ℝ} {A A1 A2 : ℝ → ℂ} (hA : AmpBd CA A A1 A2) (ha
     · exact fun x hx => (hA.d1 x (lt_of_lt_of_le ha hx.1)).hasDerivWithinAt
     · intro x hx
       have := hb x hx
-      rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ hLc]; exact this
+      rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hLc]; exact this
   have hmaps : MapsTo (id : ℝ → ℝ) (Icc a b) (Icc a b) := fun x hx => hx
   have hle := hlip.comp_eVariationOn_le hmaps
   have hid : eVariationOn (id : ℝ → ℝ) (Icc a b) = ENNReal.ofReal (b - a) := by
@@ -861,7 +861,7 @@ theorem bdd_large (C0 CA : ℝ) (hC0 : 0 < C0) (hCA : 0 ≤ CA) :
     by_cases h2 : τ0 < 2
     · refine ⟨τ0 / 2, by linarith, by linarith, le_rfl, ?_⟩
       rw [intervalIntegral.integral_same, norm_zero]; exact hKI0
-    · push_neg at h2
+    · push Not at h2
       refine ⟨1, zero_le_one, le_rfl, by linarith, ?_⟩
       have := mid_ibp hM hA hc h2 hϕ
       refine this.trans ?_
@@ -925,7 +925,7 @@ theorem ct_cfu_outer_bdd {ε : ℝ} (hε : ε = -1 ∨ ε = 1) (M0 : ℝ) :
     refine ⟨I, hI, (red I _ hb).trans (hmono _ ?_)⟩
     have hsq : Real.sqrt (c * τ0 ^ 3) ≤ Real.sqrt M0 := Real.sqrt_le_sqrt hμ2.le
     nlinarith [mul_nonneg hM0 hCl]
-  · push_neg at h1
+  · push Not at h1
     have hmin : min 1 (τ0 ^ 3) = 1 := min_eq_left (one_le_pow₀ h1.le)
     rw [hmin, mul_one] at hμ2
     obtain ⟨I, hI, hb⟩ := Hl hMd hA hc2 h1.le hϕ

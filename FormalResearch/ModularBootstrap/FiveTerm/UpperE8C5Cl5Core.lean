@@ -22,9 +22,9 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE8
 open FormalResearch.ModularBootstrap.FiveTerm FormalResearch.ModularBootstrap.FiveTerm.UpperDesign
   FormalResearch.ModularBootstrap.FiveTerm.UpperE1 FormalResearch.Special
 
-lemma slot_low {G A B0 B Cθ C C' Kn a b e J H q m : ℝ} (hG : 0 ≤ G) (hA : 0 ≤ A) (hB0 : 0 ≤ B0) (hB : 0 ≤ B)
+lemma slot_low {G A B0 B Cθ C C' Kn a b e J H q m : ℝ} (hG : 0 ≤ G) (hA : 0 ≤ A) (_hB0 : 0 ≤ B0) (hB : 0 ≤ B)
     (hCθ : 0 ≤ Cθ) (ha : 0 ≤ a) (hb : 0 ≤ b) (he : 0 ≤ e) (hJ : 0 ≤ J) (hH : 0 ≤ H) (hq : q ≤ Kn * e)
-    (hq0 : 0 ≤ q) (hm : 0 < m) (hC1 : G * A ≤ C) (hC2 : G * B0 ≤ C) (hC' : G * B * Cθ * (1 + Kn) ≤ C') :
+    (_hq0 : 0 ≤ q) (hm : 0 < m) (hC1 : G * A ≤ C) (hC2 : G * B0 ≤ C) (hC' : G * B * Cθ * (1 + Kn) ≤ C') :
     G * (A * (a + b + e) + B * Cθ * (e + q) / m + B0 * J) ≤ C * (a + b + e + J + H) + C' * (e / m) := by
   have h1 : G * (B * Cθ * (e + q) / m) ≤ C' * (e / m) := by
     have hGB : 0 ≤ G * B * Cθ := by positivity
@@ -40,8 +40,8 @@ lemma slot_low {G A B0 B Cθ C C' Kn a b e J H q m : ℝ} (hG : 0 ≤ G) (hA : 0
   have h4 : 0 ≤ C * H := mul_nonneg hC0 hH
   nlinarith only [h1, h2, h3, h4]
 
-lemma slot_high {G A A2 B Cθ C C' a b e J s m : ℝ} (hG : 0 ≤ G) (hA : 0 ≤ A) (hA2 : 0 ≤ A2) (hB : 0 ≤ B)
-    (hCθ : 0 ≤ Cθ) (ha : 0 ≤ a) (hb : 0 ≤ b) (he : 0 ≤ e) (hJ : 0 ≤ J) (hs : 0 < s) (hm : 0 < m)
+lemma slot_high {G A A2 B Cθ C C' a b e J s m : ℝ} (hG : 0 ≤ G) (hA : 0 ≤ A) (_hA2 : 0 ≤ A2) (_hB : 0 ≤ B)
+    (_hCθ : 0 ≤ Cθ) (ha : 0 ≤ a) (hb : 0 ≤ b) (he : 0 ≤ e) (hJ : 0 ≤ J) (hs : 0 < s) (hm : 0 < m)
     (hC1 : G * A ≤ C) (hC2 : G * A2 ≤ C) (hC' : G * B * Cθ ≤ C') :
     G * (A * (a + b + e) + A2 / s + B * Cθ * e / m) ≤ C * (a + b + e + J + 1 / s) + C' * (e / m) := by
   have h1 : G * (B * Cθ * e / m) ≤ C' * (e / m) := by
@@ -251,7 +251,7 @@ theorem cl5_coreOf (D : OuterStrip.UpperDatum) {C0 C1 Cs CT Ca K Kn g Ch a0 Vl :
       have hg1 := abs_sub_le_gate (Cr := Cr) hPi0 hM0 hX0 hcr hcl
       rw [hGCr] at hg1
       refine hfin _ hg1 ?_
-      rw [if_neg hif, habsn]
+      rw [ite_eq_right hif, habsn]
       have := slot_low (G := G) (A := AL) (B0 := B0L) (B := BL) (Cθ := Cθ) (C := C) (C' := C') (Kn := Kn)
         (a := (n : ℝ) ^ (-2 : ℝ)) (b := lam c * (n : ℝ) ^ (-(1 / 3) : ℝ)) (e := c⁻¹ * Real.log c)
         (J := lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) (H := 0)
@@ -267,7 +267,7 @@ theorem cl5_coreOf (D : OuterStrip.UpperDatum) {C0 C1 Cs CT Ca K Kn g Ch a0 Vl :
         linarith only [h2, h3]
       have hg1 := abs_sub_le_of_crude hPi0 hM0 hcr
       refine hfin _ hg1 ?_
-      rw [if_neg hif, habsn]
+      rw [ite_eq_right hif, habsn]
       have h5 : 0 ≤ C' * (c⁻¹ * Real.log c / ((Nsplit P.toCutoffParams c : ℝ) - n + 1)) :=
         mul_nonneg hC'0 (div_nonneg hε0 hmm.le)
       have h6 : C * (n : ℝ) ^ (-2 : ℝ) ≤ C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) +
@@ -307,7 +307,7 @@ theorem cl5_coreOf (D : OuterStrip.UpperDatum) {C0 C1 Cs CT Ca K Kn g Ch a0 Vl :
       have hg1 := abs_sub_le_gate (Cr := Cr) hPi0 hM0 hX0 hcr hcl
       rw [hGCr] at hg1
       refine hfin _ hg1 ?_
-      rw [if_pos hif, habsn]
+      rw [ite_eq_left hif, habsn]
       have := slot_high (G := G) (A := AH) (A2 := A2H) (B := BH) (Cθ := Cθ) (C := C) (C' := C')
         (a := (n : ℝ) ^ (-2 : ℝ)) (b := lam c * (n : ℝ) ^ (-(1 / 3) : ℝ)) (e := c⁻¹ * Real.log c)
         (J := lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) (s := 2 * (Nsplit P.toCutoffParams c : ℝ) - n + 1)
@@ -318,7 +318,7 @@ theorem cl5_coreOf (D : OuterStrip.UpperDatum) {C0 C1 Cs CT Ca K Kn g Ch a0 Vl :
         rw [hn2N]; push_cast; ring
       have hg1 := abs_sub_le_of_crude hPi0 hM0 hcr
       refine hfin _ hg1 ?_
-      rw [if_pos hif, habsn, hs1]
+      rw [ite_eq_left hif, habsn, hs1]
       have h5 : 0 ≤ C' * (c⁻¹ * Real.log c / ((n : ℝ) - Nsplit P.toCutoffParams c + 1)) :=
         mul_nonneg hC'0 (div_nonneg hε0 hmm.le)
       have h6 : C * 1 ≤ C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) +
@@ -522,7 +522,7 @@ theorem cl5_core {C0 C1 Cs CT Ca K Kn g Ch a0 Vl : ℝ} {na : ℕ}
       have hg1 := abs_sub_le_gate (Cr := Cr) hPi0 hM0 hX0 hcr hcl
       rw [hGCr] at hg1
       refine hfin _ hg1 ?_
-      rw [if_neg hif, habsn]
+      rw [ite_eq_right hif, habsn]
       have := slot_low (G := G) (A := AL) (B0 := B0L) (B := BL) (Cθ := Cθ) (C := C) (C' := C') (Kn := Kn)
         (a := (n : ℝ) ^ (-2 : ℝ)) (b := lam c * (n : ℝ) ^ (-(1 / 3) : ℝ)) (e := c⁻¹ * Real.log c)
         (J := lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) (H := 0)
@@ -539,7 +539,7 @@ theorem cl5_core {C0 C1 Cs CT Ca K Kn g Ch a0 Vl : ℝ} {na : ℕ}
         linarith only [h2, h3]
       have hg1 := abs_sub_le_of_crude hPi0 hM0 hcr
       refine hfin _ hg1 ?_
-      rw [if_neg hif, habsn]
+      rw [ite_eq_right hif, habsn]
       have h5 : 0 ≤ C' * (c⁻¹ * Real.log c / ((Nsplit P.toCutoffParams c : ℝ) - n + 1)) :=
         mul_nonneg hC'0 (div_nonneg hε0 hmm.le)
       have h6 : C * (n : ℝ) ^ (-2 : ℝ) ≤ C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) +
@@ -580,7 +580,7 @@ theorem cl5_core {C0 C1 Cs CT Ca K Kn g Ch a0 Vl : ℝ} {na : ℕ}
       have hg1 := abs_sub_le_gate (Cr := Cr) hPi0 hM0 hX0 hcr hcl
       rw [hGCr] at hg1
       refine hfin _ hg1 ?_
-      rw [if_pos hif, habsn]
+      rw [ite_eq_left hif, habsn]
       have := slot_high (G := G) (A := AH) (A2 := A2H) (B := BH) (Cθ := Cθ) (C := C) (C' := C')
         (a := (n : ℝ) ^ (-2 : ℝ)) (b := lam c * (n : ℝ) ^ (-(1 / 3) : ℝ)) (e := c⁻¹ * Real.log c)
         (J := lam c * (n : ℝ) ^ (2 / 3 : ℝ) / ((n : ℝ) - P.n0)) (s := 2 * (Nsplit P.toCutoffParams c : ℝ) - n + 1)
@@ -592,7 +592,7 @@ theorem cl5_core {C0 C1 Cs CT Ca K Kn g Ch a0 Vl : ℝ} {na : ℕ}
         rw [hn2N]; push_cast; ring
       have hg1 := abs_sub_le_of_crude hPi0 hM0 hcr
       refine hfin _ hg1 ?_
-      rw [if_pos hif, habsn, hs1]
+      rw [ite_eq_left hif, habsn, hs1]
       have h5 : 0 ≤ C' * (c⁻¹ * Real.log c / ((n : ℝ) - Nsplit P.toCutoffParams c + 1)) :=
         mul_nonneg hC'0 (div_nonneg hε0 hmm.le)
       have h6 : C * 1 ≤ C * ((n : ℝ) ^ (-2 : ℝ) + lam c * (n : ℝ) ^ (-(1 / 3) : ℝ) +

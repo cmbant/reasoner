@@ -48,7 +48,7 @@ theorem chart_xsplitOf (D : OuterTipDatum) (P : UpperParams) (hν : P.toCutoffPa
   refine ⟨hN2, ?_⟩
   have h := hU c hc1' (Nsplit P.toCutoffParams c) hN2 (by omega)
   have h2 : UpperE8.uSiteOf D P.toCutoffParams c (Nsplit P.toCutoffParams c) = airyZero (Nsplit P.toCutoffParams c) := by
-    unfold UpperE8.uSiteOf; exact if_pos le_rfl
+    unfold UpperE8.uSiteOf; exact ite_eq_left le_rfl
   rw [h2] at h
   unfold xsplitOf
   rw [h]
@@ -107,7 +107,7 @@ theorem window_geoOf (D : OuterTipDatum) (P : UpperParams) (hν : P.toCutoffPara
     by_cases hge : xiStar ≤ x
     · have := (hbd c hcd x ⟨hge, by linarith [hxm.2]⟩).2.2
       nlinarith [mul_pos hM (xiStar_pos)]
-    · push_neg at hge
+    · push Not at hge
       have h1 := (hbd c hcd xiStar ⟨le_rfl, by linarith⟩).2.2
       obtain ⟨-, -, hL⟩ := hlip c hcl x (hsub hxm)
       have h2 := hL xiStar ⟨by linarith [hxm.1, hρ], by linarith [xiStar_pos]⟩
@@ -184,7 +184,7 @@ theorem window_geo_unifOf (D : OuterTipDatum) : ∃ r : ℝ, 0 < r ∧ r < xiSta
     by_cases hge : xiStar ≤ x
     · have := (hbd c hcd x ⟨hge, by linarith [hxm.2]⟩).2.2
       nlinarith [mul_pos hM (xiStar_pos)]
-    · push_neg at hge
+    · push Not at hge
       have h1 := (hbd c hcd xiStar ⟨le_rfl, by linarith⟩).2.2
       obtain ⟨-, -, hL⟩ := hlip c hcl x (hsub hxm)
       have h2 := hL xiStar ⟨by linarith [hxm.1, hρ], by linarith [xiStar_pos]⟩
@@ -211,10 +211,10 @@ theorem bad7_window_finiteOf (D : OuterTipDatum) (P : UpperParams) (c lo : ℝ) 
     rintro x ⟨hx, hb⟩
     rcases hb with ⟨k, hk1, hk⟩ | ⟨m, hm2, hmN, hxm⟩
     · left
-      simp only [Set.mem_iUnion, Set.mem_setOf_eq, Finset.mem_Icc]
+      simp only [Set.mem_iUnion, Set.mem_ofPred_eq, Finset.mem_Icc]
       refine ⟨k, ⟨hk1, ?_⟩, hx, hk⟩
       by_contra hlt
-      push_neg at hlt
+      push Not at hlt
       have := airyZero_lt_of_lt hN hlt
       have h2 := hge x hx
       rw [hk] at h2

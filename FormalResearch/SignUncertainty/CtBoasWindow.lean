@@ -108,7 +108,7 @@ lemma sWin_repr {D : ℝ} {W : ℝ} (hW : 0 < W) (Δ : ℝ) :
       have : Integrable (fun _ : ℝ => (1 : ℝ)) μ := integrable_const _
       exact this.mul_prod hb
     refine Integrable.mono' hg ?_ (ae_of_all _ fun p => ?_)
-    · exact (by simp only [hE, Function.uncurry]; fun_prop : Continuous (Function.uncurry E)).aestronglyMeasurable
+    · exact (by simp only [hE]; fun_prop : Continuous (Function.uncurry E)).aestronglyMeasurable
     · have hre : (-(2 * (π : ℂ) ^ 2 * (W : ℂ) ^ 2) * (p.2 : ℂ) ^ 2 +
           2 * π * Complex.I * ((Δ - p.1 : ℝ) : ℂ) * (p.2 : ℂ)).re = -(2 * π ^ 2 * W ^ 2) * p.2 ^ 2 := by
         have : (-(2 * (π : ℂ) ^ 2 * (W : ℂ) ^ 2) * (p.2 : ℂ) ^ 2 +

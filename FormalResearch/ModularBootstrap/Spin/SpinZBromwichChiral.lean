@@ -334,7 +334,7 @@ noncomputable def bromwichG (c N : ℝ) (s : ℂ) (ξ : ℝ) : ℂ :=
     (cexp (-(2 * π * s) / ((c : ℂ) + ξ * I)) - cexp (-(2 * π * (s + N)) / ((c : ℂ) + ξ * I)))
 
 /-- The Fourier transform of `bromwichF` is `bromwichG`. -/
-theorem fourier_bromwichF {c N : ℝ} (hc : 0 < c) (hN : 0 ≤ N) (s : ℂ) (ξ : ℝ) :
+theorem fourier_bromwichF {c N : ℝ} (hc : 0 < c) (_hN : 0 ≤ N) (s : ℂ) (ξ : ℝ) :
     𝓕 (bromwichF c N s) ξ = bromwichG c N s ξ := by
   set q : ℂ := (c : ℂ) + ξ * I with hq
   have hqre : q.re = c := by simp [hq]
@@ -383,7 +383,7 @@ lemma norm_exp_sub_one_le' (b : ℂ) : ‖cexp b - 1‖ ≤ 2 * ‖b‖ * Real.e
   · have := Complex.norm_exp_sub_one_le hb
     have h1 : 1 ≤ Real.exp ‖b‖ := Real.one_le_exp (norm_nonneg _)
     nlinarith [norm_nonneg b]
-  · push_neg at hb
+  · push Not at hb
     have h1 : ‖cexp b‖ ≤ Real.exp ‖b‖ := by
       rw [Complex.norm_exp]; exact Real.exp_le_exp.mpr (Complex.re_le_norm b)
     have h2 : ‖cexp b - 1‖ ≤ ‖cexp b‖ + 1 := by simpa using norm_sub_le (cexp b) 1
@@ -501,7 +501,7 @@ theorem bromwich_chiral {c N : ℝ} (hc : 0 < c) (hN : 0 ≤ N) (s : ℂ) {t : �
       ((π * Real.sqrt (2 * t) : ℝ) : ℂ) := by simp [bromwichF, ht]
   rw [hft] at hinv
   have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-  have hin : ∀ v : ℝ, inner ℝ v t = t * v := by intro v; simp [real_inner_comm]
+  have hin : ∀ v : ℝ, inner ℝ v t = t * v := by intro v; simp
   simp only [hin, smul_eq_mul] at hinv
   have hint : ∀ y : ℝ, ((c : ℂ) + y * I) ^ (-(1 / 2 : ℂ)) *
         cexp (2 * π * t * ((c : ℂ) + y * I) - 2 * π * s / ((c : ℂ) + y * I)) *

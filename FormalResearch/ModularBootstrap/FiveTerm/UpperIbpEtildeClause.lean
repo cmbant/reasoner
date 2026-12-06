@@ -293,7 +293,7 @@ theorem etilde_clause_lobe (C₁ Cx Cg : ℝ) (hC₁ : 1 ≤ C₁) (hCx : 0 ≤ 
     linarith only [h1]
   have hK' : |K1ker v τ - 2 * π * airyAi (-v) * airyAi' (-v) * (if 1 ≤ v then 1 else 0)| ≤ C * G := by
     have hvn : ¬ (1 ≤ v) := by linarith only [hv1]
-    have e : (if 1 ≤ v then (1 : ℝ) else 0) = 0 := if_neg hvn
+    have e : (if 1 ≤ v then (1 : ℝ) else 0) = 0 := ite_eq_right hvn
     rw [e, mul_zero, sub_zero]
     calc |K1ker v τ| ≤ CK * Real.exp (-(|v| ^ (3 / 2 : ℝ))) := hKb'
       _ ≤ CK * G := mul_le_mul_of_nonneg_left hKG hCK.le

@@ -27,7 +27,7 @@ open FormalResearch.SignUncertainty.FctSym FormalResearch.SignUncertainty.FctEdg
 namespace FormalResearch.SignUncertainty
 
 /-- Log-Lipschitz bound for a positive function with `|g'| ≤ K g`. -/
-lemma ratio_lip {g g' : ℝ → ℝ} {K a b x y : ℝ} (hK : 0 ≤ K) (hg : ∀ t ∈ Icc a b, 0 < g t ∧ HasDerivAt g (g' t) t)
+lemma ratio_lip {g g' : ℝ → ℝ} {K a b x y : ℝ} (_hK : 0 ≤ K) (hg : ∀ t ∈ Icc a b, 0 < g t ∧ HasDerivAt g (g' t) t)
     (hb : ∀ t ∈ Icc a b, |g' t| ≤ K * g t) (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) (hKd : K * |x - y| ≤ 1) :
     |g x / g y - 1| ≤ 2 * (K * |x - y|) := by
   have hd : ∀ t ∈ Icc a b, HasDerivAt (fun t => Real.log (g t)) (g' t / g t) t := fun t ht =>
@@ -110,7 +110,7 @@ lemma uctM_lower_slope {a b x y : ℝ} (ha : 0 < a) (hax : a ≤ x) (hxy : x ≤
     (right_mem_Icc.2 hxy) hxy
 
 /-- `τ₀(u)` is within `O((1+s)² δ)` of `s` when `|m(s) - u| ≤ δ`. -/
-lemma s_tau_close (kind : StripKernelChoice) {τa : ℝ} (hτa : 0 < τa) :
+lemma s_tau_close (_kind : StripKernelChoice) {τa : ℝ} (hτa : 0 < τa) :
     ∃ K1 δ0 : ℝ, 0 < K1 ∧ 0 < δ0 ∧ ∀ {s u δ : ℝ}, τa ≤ s → 0 < u → |uctM s - u| ≤ δ → δ ≤ δ0 →
       s / 2 < tau0 u ∧ tau0 u < 2 * s ∧ |s - tau0 u| ≤ K1 * (1 + s) ^ 2 * δ := by
   refine ⟨8 / τa, τa ^ 2 / (8 * (1 + 4 * τa ^ 2)), by positivity, by positivity, ?_⟩

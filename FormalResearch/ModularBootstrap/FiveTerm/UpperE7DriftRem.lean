@@ -175,7 +175,7 @@ theorem driftRem_leOf (D : UpperDatum) (P : UpperParams) : ∃ ρ A1 A2 c1 : ℝ
 
 /-- **The `driftRemOf` sum on the paired range is `O(1/c)`.**  Per-site data as in `xiDet_xiStar_sumOf`:
 `ε'² ≤ E λ³`, `ε̃² ≤ B² ε'²`. -/
-theorem driftRem_sumOf (D : UpperDatum) (P : UpperParams) (E B ν : ℝ) (hE : 0 ≤ E) (hB : 0 ≤ B) (hν : 0 < ν) :
+theorem driftRem_sumOf (D : UpperDatum) (P : UpperParams) (E B ν : ℝ) (hE : 0 ≤ E) (_hB : 0 ≤ B) (hν : 0 < ν) :
     ∃ ρ C c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ (n M : ℕ) (x : ℝ),
       x ∈ Icc (xiStar - ρ) (xiStar + 1) → (M : ℝ) ≤ ν * c →
       (∀ m ∈ Finset.Icc 1 M, ∀ j : ℕ, (j = n + m ∨ j = n - m) →

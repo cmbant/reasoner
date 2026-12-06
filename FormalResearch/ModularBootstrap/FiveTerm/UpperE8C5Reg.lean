@@ -162,7 +162,7 @@ theorem weightOn_comp {A : ℝ} {f f1 f2 ρ x x1 x2 : ℝ → ℝ} {Cf Cx : ℝ}
     (hfb1 : ∀ a : ℝ, 1 ≤ a → a ≤ A → |f1 (x a)| ≤ Cf * f (x a) / ρ (x a))
     (hfb2 : ∀ a : ℝ, 1 ≤ a → a ≤ A → |f2 (x a)| ≤ Cf * f (x a) / ρ (x a) ^ 2)
     (hx0 : ∀ a : ℝ, 1 ≤ a → a ≤ A → HasDerivAt x (x1 a) a)
-    (hx1 : ∀ a : ℝ, 1 ≤ a → a ≤ A → HasDerivAt x1 (x2 a) a)
+    (_hx1 : ∀ a : ℝ, 1 ≤ a → a ≤ A → HasDerivAt x1 (x2 a) a)
     (hxb1 : ∀ a : ℝ, 1 ≤ a → a ≤ A → |x1 a| ≤ Cx * ρ (x a) / a)
     (hxb2 : ∀ a : ℝ, 1 ≤ a → a ≤ A → |x2 a| ≤ Cx * ρ (x a) / a ^ 2)
     (hd : ∀ a : ℝ, 1 ≤ a → a ≤ A → HasDerivAt (fun a => f1 (x a) * x1 a) (f2 (x a) * x1 a * x1 a + f1 (x a) * x2 a) a) :

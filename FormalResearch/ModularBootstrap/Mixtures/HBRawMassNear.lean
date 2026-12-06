@@ -149,7 +149,7 @@ theorem gt_hb_near_raw_double_src (C : CommonSource) (D : ShellHBData)
         M2 n / (2 * δ) := by
     intro δ hδ
     filter_upwards [hcs, hloc, hc.eventually_ge_atTop c₁, hTW, hmomC, hν] with n hcn hl hc1n hTWn hm hν_n
-    haveI := hl
+    have := hl
     obtain ⟨meas, hνn, hcov⟩ := hν_n
     obtain ⟨hint, _⟩ := hm meas hcov
     have hint2 : IntegrableOn (fun t => (t - tStar n) ^ 2 * spectralWeightSrc C.src (c n) t)
@@ -200,7 +200,7 @@ theorem gt_hb_near_raw_double_src (C : CommonSource) (D : ShellHBData)
     obtain ⟨c₀, hc₀, H⟩ := sw_diff_le_window_quad C (M := |CD.z k| + r) (by positivity) hε
     filter_upwards [hc.eventually_ge_atTop (max c₀ c₁), hcs, hloc, hfin, hTW, hν, hTpos, hmomC]
       with n hcn hcs_n hl hfin_n hTW_n hν_n hTp hm_n
-    haveI := hl
+    have := hl
     obtain ⟨meas, hνn, hcov⟩ := hν_n
     obtain ⟨hint, _⟩ := hm_n meas hcov
     have hint2 : IntegrableOn (fun t => (t - tStar n) ^ 2 * spectralWeightSrc C.src (c n) t)
@@ -317,7 +317,7 @@ theorem gt_hb_near_raw_double_nonS_src (C : CommonSource) (D : ShellHBData)
       analyticOrderNatAt (psiTildeSrc C.src (c n) gs) (chartUT (c n) (tS k n) : ℂ) = 2 := by
     filter_upwards [hC] with n hn gs hgs
     have := hn gs hgs k
-    rw [if_neg hkS] at this
+    rw [ite_eq_right hkS] at this
     exact this
   have hend : Tendsto (fun n => uAiry (c n) (tS k n)) atTop (𝓝 (CD.z k)) := (hA k).1
   have hrate := hnear (fun n => tS k n) hend hzero

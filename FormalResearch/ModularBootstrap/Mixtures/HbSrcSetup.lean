@@ -158,7 +158,7 @@ lemma spectralMeasureSrc_bump_pos (C : CommonSource) {c : ℝ} (hc : 0 < c)
 
 lemma hurwitz_window_isolation_src (C : CommonSource) (H : HermiteBiehlerData)
     (CD : HbClusterData H) {c : ℕ → ℝ} (hc : Tendsto c atTop atTop)
-    {s : HbNodes H → ℕ → ℝ} (hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
+    {s : HbNodes H → ℕ → ℝ} (_hs_pos : ∀ i : HbNodes H, ∀ᶠ n in atTop, 0 < s i n)
     (hs_tend : ∀ i : HbNodes H, Tendsto (fun n => uAiry (c n) (s i n)) atTop (𝓝 i.1))
     (hB_tend : Tendsto (fun n => uAiry (c n) (constrainedThresholdS C.src (c n) (hbPrescribedSet s n)))
       atTop (𝓝 H.tm))

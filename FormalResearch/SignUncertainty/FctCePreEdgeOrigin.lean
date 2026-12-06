@@ -93,7 +93,7 @@ private lemma origin_exp_crush_le {p q κ η : ℝ} (hq : 0 < q) (hκ : 0 < κ) 
 private lemma cePreEdge_origin_Rlo_pt_bound
     {c Δ d C_H C_W C_1rem C_3'' C_fl_var C_5 C_lo K0 K2 Kd C_lead : ℝ}
     {W T1 T3m T3p T2 T4p T4m T5 : ℂ → ℂ} {y : ℝ}
-    (hc1 : 1 ≤ c) (hd0 : 0 ≤ d) (hd_hi : d ≤ Kd * c ^ (-(13 / 12 : ℝ)))
+    (hc1 : 1 ≤ c) (_hd0 : 0 ≤ d) (hd_hi : d ≤ Kd * c ^ (-(13 / 12 : ℝ)))
     (hΔ_pos : 0 < Δ) (hK0 : 0 ≤ K0) (hK2 : 0 ≤ K2) (hKd : 0 ≤ Kd)
     (hCH : 0 < C_H) (hCW : 0 < C_W) (hC1rem : 0 < C_1rem) (hC3'' : 0 ≤ C_3'')
     (hCfl_v : 0 < C_fl_var) (hC5 : 0 < C_5)

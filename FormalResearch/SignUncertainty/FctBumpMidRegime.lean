@@ -425,11 +425,9 @@ theorem physBump_mid_lowerK (kind : StripKernelChoice) {χ : ℝ → ℝ} (hχ :
   have hcB_nn : 0 ≤ c⁻¹ * B L := mul_nonneg (inv_nonneg.mpr hc0.le) hBnn
   have hEr_nn : 0 ≤ (Er0 + Er1 * K1) * c ^ (-(7 / 4 : ℝ)) := by positivity
   refine ⟨?_, ?_⟩
-  · change -(C0 + C1 * K1) * c ^ (-(7 / 4 : ℝ)) ≤ (bumpHmain c B ξ).re
-    dsimp only [C0, C1]
+  · dsimp only [C0, C1]
     linarith only [hmain_re, hcB_nn, hEr_nn]
-  · change -(C0 + C1 * K1) * c ^ (-(7 / 4 : ℝ)) ≤ normDensity (ctWbump B ε c) c ξ
-    rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof, Complex.add_re]
+  · rw [normDensity_ctWbump hc1 hδ0 hδ32 le_rfl hM0' hξ hprof, Complex.add_re]
     dsimp only [C0, C1]
     linarith only [hmain_re, href_re, hcB_nn]
 

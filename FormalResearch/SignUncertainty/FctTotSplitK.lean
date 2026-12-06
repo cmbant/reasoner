@@ -38,7 +38,7 @@ lemma normDensity_ctWtotK (kind : StripKernelChoice) (PhiHat D : ℝ → ℝ →
         Kd * c ^ (-(13 / 12 : ℝ)) * normDensity (ctWg1K kind ε c) c ξ +
         K0 * c ^ (-(4 / 3 : ℝ)) * normDensity (ctWfl Kfl ε c) c ξ +
         normDensity (ctWbump (B ε c K1) ε c) c ξ :=
-  normDensity_split4 hc hξ hwarp hg hfl hb fun ζ => rfl
+  normDensity_split4 hc hξ hwarp hg hfl hb fun _ζ => rfl
 
 /-- info: 'FormalResearch.SignUncertainty.normDensity_ctWtotK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

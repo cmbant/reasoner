@@ -30,7 +30,7 @@ noncomputable def atomMeasure {κ : Type} [Fintype κ] (x : κ → ℝ × ℝ) (
 lemma atomMeasure_apply {κ : Type} [Fintype κ] (x : κ → ℝ × ℝ) (d : κ → ℕ)
     {A : Set (ℝ × ℝ)} (hA : MeasurableSet A) :
     atomMeasure x d A = ∑ i, (d i : ℝ≥0∞) * A.indicator 1 (x i) := by
-  simp only [atomMeasure, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
+  simp only [atomMeasure, FunLike.coe_sum, Finset.sum_apply, smul_apply,
     smul_eq_mul, Measure.dirac_apply' _ hA]
 
 /-- Pushing a finite atomic measure forward along a measurable map moves its atoms. -/
@@ -68,7 +68,7 @@ theorem isIntegerCounting_tsum_atoms (x : (j : ℕ) → ι j → ℝ × ℝ) (d 
   have hmass : ∀ A : Set (ℝ × ℝ), MeasurableSet A →
       ν A = ∑' p : (Σ j, ι j), (g p : ℝ≥0∞) * A.indicator 1 (pos p) := by
     intro A hA
-    rw [hν, Measure.sum_apply _ hA, ENNReal.tsum_sigma']
+    rw [hν, Measure.sum_apply _ hA, tsum_sigma']
     refine tsum_congr fun j => ?_
     rw [atomMeasure_apply _ _ hA, tsum_fintype]
   have hpt : ∀ y : ℝ × ℝ, ν {y} =
@@ -88,7 +88,7 @@ theorem isIntegerCounting_tsum_atoms (x : (j : ℕ) → ι j → ℝ × ℝ) (d 
             refine Finset.sum_congr rfl fun p hp => ?_
             have hp' : pos p = y := hFsub hp
             simp [hp']
-        _ ≤ _ := ENNReal.sum_le_tsum _
+        _ ≤ _ := sum_le_tsum _
     have h2 : (N : ℝ≥0∞) ≤ ∑ p ∈ F, (g p : ℝ≥0∞) := by
       have hc : (N : ℝ≥0∞) = ∑ p ∈ F, (1 : ℝ≥0∞) := by
         rw [Finset.sum_const, nsmul_eq_mul, mul_one, ← hFcard]
@@ -107,7 +107,7 @@ theorem isIntegerCounting_tsum_atoms (x : (j : ℕ) → ι j → ℝ × ℝ) (d 
       simp [hp']
     · intro p hp
       have hne : pos p ≠ y := fun h => hp ((hfinP y).mem_toFinset.2 h)
-      simp [Set.indicator_apply, hne]
+      simp [hne]
   have hD_pos : ∀ y ∈ Set.range pos, 1 ≤ D y := by
     rintro y ⟨p, rfl⟩
     have hmem : p ∈ (hfinP (pos p)).toFinset := (hfinP (pos p)).mem_toFinset.2 rfl
@@ -145,13 +145,13 @@ theorem isIntegerCounting_tsum_atoms (x : (j : ℕ) → ι j → ℝ × ℝ) (d 
   refine ⟨Set.range pos, D, hfinS, hD_pos, ?_⟩
   refine Measure.ext fun A hA => ?_
   rw [hmass A hA, Measure.sum_apply _ hA]
-  simp only [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hA]
+  simp only [smul_apply, smul_eq_mul, Measure.dirac_apply' _ hA]
   have hR : ∑' y : Set.range pos, (D y : ℝ≥0∞) * A.indicator 1 (y : ℝ × ℝ) =
       ∑' y : Set.range pos, ∑' p : (Σ j, ι j), (g p : ℝ≥0∞) *
         ({(y : ℝ × ℝ)} : Set (ℝ × ℝ)).indicator 1 (pos p) * A.indicator 1 (y : ℝ × ℝ) := by
     refine tsum_congr fun y => ?_
     rw [hDcast, hpt, ENNReal.tsum_mul_right]
-  rw [hR, ENNReal.tsum_comm]
+  rw [hR, tsum_comm]
   refine tsum_congr fun p => ?_
   rw [tsum_eq_single ⟨pos p, ⟨p, rfl⟩⟩]
   · simp [Set.indicator_apply]

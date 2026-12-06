@@ -19,7 +19,7 @@ open scoped Real
 
 namespace FormalResearch.SignUncertainty
 
-lemma ibp_line {g : ℝ → ℂ} (hg : Differentiable ℝ g) (hg1 : Continuous (deriv g)) (hi : Integrable g) (hi1 : Integrable (deriv g))
+lemma ibp_line {g : ℝ → ℂ} (hg : Differentiable ℝ g) (_hg1 : Continuous (deriv g)) (hi : Integrable g) (hi1 : Integrable (deriv g))
     {ω : ℝ} (hω : ω ≠ 0) :
     ∫ τ : ℝ, g τ * Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) =
       -(1 / (Complex.I * (ω : ℂ))) * ∫ τ : ℝ, deriv g τ * Complex.exp (Complex.I * ((ω * τ : ℝ) : ℂ)) := by

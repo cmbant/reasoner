@@ -167,7 +167,7 @@ theorem auxPoissonG_endpoint_min {d0 d2 : ℝ} (hd2 : 0 ≤ d2) {ξ X : ℝ} (h0
   rw [← mul_min_of_nonneg _ _ hπ.le]
   apply mul_le_mul_of_nonneg_left _ hπ.le
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   have hlt0 : S ξ < S 0 := lt_of_lt_of_le hlt (min_le_left _ _)
   have hltX : S ξ < S X := lt_of_lt_of_le hlt (min_le_right _ _)
   have hξ0 : 0 < ξ := by

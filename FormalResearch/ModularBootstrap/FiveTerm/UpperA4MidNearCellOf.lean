@@ -77,7 +77,7 @@ theorem mid0_stmtOf (Dt : UpperDatum) : ∃ νs : ℝ, 0 < νs ∧ ∃ Km : ℝ 
   exact ⟨C, c1, hC, hc1, fun c hc k h1 h2 => (H c hc k h1 h2).2⟩
 
 set_option maxHeartbeats 4000000 in
-theorem near_cellOf (Dt : UpperDatum) (P0 : CutoffParams) (r c0p e0p : ℝ) (hr0 : 0 < r) (hr1 : r ≤ 1) (hc0p : 0 < c0p) (he0p : 0 < e0p)
+theorem near_cellOf (Dt : UpperDatum) (P0 : CutoffParams) (r c0p e0p : ℝ) (_hr0 : 0 < r) (hr1 : r ≤ 1) (hc0p : 0 < c0p) (he0p : 0 < e0p)
     (hcpl : CpreLowerAtOf Dt r c0p e0p) (hgeo : MidGeoConclOf Dt P0 r) (hν1 : P0.ν0 ≤ 1) (νs : ℝ) (Km : ℝ → ℝ)
     (hm0 : Mid0StmtOf Dt νs Km) (hνs : P0.ν0 ≤ νs)
     (rs C4 Cτ CF : ℝ) (hrs : 0 < rs) (hC4 : 1 ≤ C4) (hCτ : 1 ≤ Cτ) (hCF : 1 ≤ CF) :

@@ -37,7 +37,7 @@ lemma cpow_half_div_re {b d : ℂ} (hb : 0 ≤ b.re) (hd : 0 < d.re) :
   have h1 : |b.arg| ≤ π / 2 := Complex.abs_arg_le_pi_div_two_iff.mpr hb
   have h2 : |d.arg| < π / 2 := Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hd)
   have hcond : b.arg + (d⁻¹).arg ∈ Set.Ioc (-π) π := by
-    rw [Complex.arg_inv, if_neg hdarg]
+    rw [Complex.arg_inv, ite_eq_right hdarg]
     have a1 := abs_le.mp h1
     have a2 := abs_lt.mp h2
     constructor <;> linarith [a1.1, a1.2, a2.1, a2.2, Real.pi_pos]
@@ -338,7 +338,7 @@ lemma whatMul_bound (hc : 0 < c) (hΦ : HatSplitData Φ) (hD : CompData Dd) :
 theorem whatMul_stripM1 (hc : 0 < c) (hΦ : HatSplitData Φ) (hD : CompData Dd) : StripM1 (whatMul c Φ Dd) where
   hol := whatMul_hol hc hΦ hD
   cont := whatMul_cont hc hΦ hD
-  real := fun ζ h0 h1 => whatMul_conj hc hΦ hD ⟨h0, h1⟩
+  real := fun _ζ h0 h1 => whatMul_conj hc hΦ hD ⟨h0, h1⟩
   bound := whatMul_bound hc hΦ hD
 
 end Strip

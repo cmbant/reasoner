@@ -35,7 +35,7 @@ theorem cinv_le_cell (P : CutoffParams) : ∃ C c1 : ℝ, 0 < C ∧ 1 ≤ c1 ∧
   have hc0 : 0 < c := by linarith
   have hcN : 8 / P.ν0 ≤ c := (le_max_right _ _).trans hc
   have hNge := nsplit_ge P (c := c) (by
-    have : 2 / P.ν0 ≤ 8 / P.ν0 := by gcongr <;> norm_num
+    have : 2 / P.ν0 ≤ 8 / P.ν0 := by gcongr ; norm_num
     linarith)
   have hn' : (Nsplit P c : ℝ) + 1 < 4 * n + 2 := by exact_mod_cast hn
   have h8 : 8 ≤ P.ν0 * c := by rwa [div_le_iff₀ hν, mul_comm] at hcN

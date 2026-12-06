@@ -25,7 +25,7 @@ open FormalResearch.CohnElkies FormalResearch.SignUncertainty.FctSym
 namespace FormalResearch.SignUncertainty
 
 lemma hat_trunc_mass {χ : ℝ → ℝ} (hχ : IsCutoff χ) {δ s κ I₀ A Bn Bm Bf : ℝ} {G : ℝ → ℝ} (hδ : 0 < δ)
-    (hs : |s| ≤ 3 / 2 * δ / 2) (hκ : 0 ≤ κ) (hBn : 0 ≤ Bn) (hBm : 0 ≤ Bm) (hBf : 0 ≤ Bf)
+    (hs : |s| ≤ 3 / 2 * δ / 2) (hκ : 0 ≤ κ) (_hBn : 0 ≤ Bn) (_hBm : 0 ≤ Bm) (_hBf : 0 ≤ Bf)
     (hγ : ∀ u, 3 / 4 * δ ≤ u → 1 / 2 ≤ 1 - κ * u ^ (-3 : ℝ))
     (hG : IntegrableOn G (Ioi 0)) (hmass : |(∫ u in Ioi 0, G u) - I₀| ≤ A)
     (hnear : ∀ u ∈ Ioc 0 (4 * δ), |G u| ≤ Bn * u ^ (1 / 2 : ℝ) + Bm * u ^ (-(1 / 2 : ℝ)))

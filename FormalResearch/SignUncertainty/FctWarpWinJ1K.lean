@@ -51,7 +51,7 @@ structure WinDJPropsK (kind : StripKernelChoice) (Sw_ell c α : ℝ) (S : ChartS
     ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ S.A ((ell, 0, α) + t • ((0 : ℝ), (1 : ℝ), (0 : ℝ))) ∧
       S.A ((ell, 0, α) + t • ((0 : ℝ), (1 : ℝ), (0 : ℝ))) ≤ max 8 (2 * Sw_ell) * c ^ (-(1 / 6 : ℝ))
 
-lemma rho_bound_of_15K (kind : StripKernelChoice) {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+lemma rho_bound_of_15K (_kind : StripKernelChoice) {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     {S : ChartSetup P} (h15 : 15 * S.ε ≤ 1 / 2) (hr0 : ∀ p ∈ S.Ω, S.r (p, 0) = 0)
     {p : P} (hp : p ∈ S.Ω) {z : ℝ} (hz : z ∈ Ioo (-1 : ℝ) 6) :
     |rhoF S.r (p, z)| ≤ 1 / 2 * |z| := by

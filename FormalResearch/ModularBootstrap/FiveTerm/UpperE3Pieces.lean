@@ -256,7 +256,7 @@ lemma out_point {δ C₃ C₄ M M' K x n ud : ℝ} {Φ₀ : ℂ → ℂ} {A : �
               (norm_nonneg _).trans this
             simpa using hK)
 
-lemma exp_int_le {A vx a b u₀ : ℝ} (hA : 0 < A) (hab : a ≤ b) (hb : b ≤ vx - u₀) :
+lemma exp_int_le {A vx a b u₀ : ℝ} (hA : 0 < A) (_hab : a ≤ b) (hb : b ≤ vx - u₀) :
     ∫ v in a..b, Real.exp (-A * (vx - v)) ≤ Real.exp (-A * u₀) / A := by
   have hd : ∀ v ∈ uIcc a b, HasDerivAt (fun t => Real.exp (-A * (vx - t)) / A)
       (Real.exp (-A * (vx - v))) v := fun v _ => by
@@ -273,7 +273,7 @@ lemma exp_int_le {A vx a b u₀ : ℝ} (hA : 0 < A) (hab : a ≤ b) (hb : b ≤ 
       ≤ Real.exp (-A * (vx - b)) / A := by linarith
     _ ≤ _ := by gcongr
 
-lemma exp_int_out_le {A vx R u₀ : ℝ} (hA : 0 < A) (hR : vx + u₀ ≤ R) :
+lemma exp_int_out_le {A vx R u₀ : ℝ} (hA : 0 < A) (_hR : vx + u₀ ≤ R) :
     ∫ v in (vx + u₀)..R, Real.exp (-A * (v - vx)) ≤ Real.exp (-A * u₀) / A := by
   have hd : ∀ v ∈ uIcc (vx + u₀) R, HasDerivAt (fun t => -Real.exp (-A * (t - vx)) / A)
       (Real.exp (-A * (v - vx))) v := fun v _ => by

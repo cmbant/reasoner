@@ -26,7 +26,7 @@ lemma A_diff (τx τn v a : ℝ) :
   calc |(τx - τn) * v + τn * (v - a)| ≤ |(τx - τn) * v| + |τn * (v - a)| := abs_add_le _ _
     _ = _ := by rw [abs_mul, abs_mul]
 
-lemma R_ratio {Rx Rn u : ℝ} (hRn : 0 < Rn) (hRx : 0 < Rx) (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 3)
+lemma R_ratio {Rx Rn u : ℝ} (hRn : 0 < Rn) (_hRx : 0 < Rx) (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 3)
     (h1 : Rx ≤ Rn * Real.exp u) (h2 : Rn ≤ Rx * Real.exp u) : |Rx / Rn - 1| ≤ 3 * u := by
   have hu : |u| ≤ 1 := by rw [abs_of_nonneg hu0]; linarith
   have hum : |-u| ≤ 1 := by rw [abs_neg]; exact hu
@@ -47,7 +47,7 @@ lemma theta_close {t : ℝ} (ht : |t| ≤ 1) : |Real.exp t - 1| ≤ 3 * |t| := U
 
 /-- `Φ_n/Φ_x` with `Φ = C_p c^{1/3} (2^{-1/3} √π v^{-1/2})`: `|Φ_n/Φ_x - 1| ≤ 2 L d/c_0 + η_v` for `|C_n - C_x| ≤ L d`,
 `C_x, C_n ≥ c_0 > 0`, `|v_x - v_n| ≤ η_v v_n`, `η_v ≤ 1/2`. -/
-lemma phi_ratio {Cx Cn vx vn c L d c0 η : ℝ} (hc : 0 < c) (hc0 : 0 < c0) (hCx : c0 ≤ Cx) (hCn : c0 ≤ Cn)
+lemma phi_ratio {Cx Cn vx vn c L d c0 η : ℝ} (hc : 0 < c) (hc0 : 0 < c0) (hCx : c0 ≤ Cx) (_hCn : c0 ≤ Cn)
     (hC : |Cn - Cx| ≤ L * d) (hd : 0 ≤ d) (hL : 0 ≤ L) (hvn : 0 < vn) (hvx : 0 < vx) (hv : |vx - vn| ≤ η * vn)
     (hη : η ≤ 1 / 2) :
     |Cn * c ^ (1 / 3 : ℝ) * (2 ^ (-(1 / 3) : ℝ) * Real.sqrt π * vn ^ (-(1 / 2) : ℝ)) /

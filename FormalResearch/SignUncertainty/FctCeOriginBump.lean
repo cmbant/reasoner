@@ -45,7 +45,7 @@ lemma bumpDW_one_re_abs_le {c a : ℝ} (hc : 0 < c) (B : ℝ → ℝ) (hB : Inte
     · have : Real.exp (-(c : ℂ) * (x : ℂ)).re ≤ Real.exp (-(c * a)) := by
         apply Real.exp_le_exp.mpr
         simp only [Complex.mul_re, Complex.neg_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
-          sub_zero, neg_mul, zero_mul, neg_zero, add_zero]
+          sub_zero, neg_mul]
         nlinarith
       calc Real.exp (-(c : ℂ) * (x : ℂ)).re * |B x| ≤ Real.exp (-(c * a)) * |B x| :=
             mul_le_mul_of_nonneg_right this (abs_nonneg _)
@@ -68,7 +68,7 @@ lemma ceWnegh_zero_defect {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) (Wg1 : ℝ �
         ((bumpDW c B_hat 0).re - (bumpDW c B_hat 1).re) := by
   unfold ceWnegh ctWflRefl
   simp only [ctWwarpK_ce_zero, sub_zero, Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-    Complex.ofReal_im, zero_mul, Complex.zero_re, Complex.zero_im, sub_self, zero_sub]
+    Complex.ofReal_im, zero_mul, sub_self, zero_sub]
   norm_num
   ring
 

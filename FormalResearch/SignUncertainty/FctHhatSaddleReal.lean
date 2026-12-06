@@ -62,7 +62,7 @@ lemma hhatSqrtProfile_zero : hhatSqrtProfile 0 = 1 := by simp [hhatSqrtProfile]
 
 lemma hhatSqrtProfile_pos {t : ℝ} (ht : 0 < t) : 0 < hhatSqrtProfile t := by
   unfold hhatSqrtProfile
-  rw [if_neg ht.ne', Real.sqrt_pos, abs_of_pos ht]
+  rw [ite_eq_right ht.ne', Real.sqrt_pos, abs_of_pos ht]
   exact div_pos ht (mul_pos (by positivity) (uctMderiv_pos ht))
 
 lemma hhatSech_pos (t : ℝ) : 0 < hhatSech t := by unfold hhatSech; positivity

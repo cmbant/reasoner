@@ -39,7 +39,7 @@ lemma hp_eventually {C0 L : ℝ} {m m1 m2 m3 : ℝ → ℝ} (hM : MData C0 m m1 
     have h2 := hm0 (1 / 2 * τ) (by positivity)
     have h3 : (1 / 4 : ℝ) * sg τ ≤ m τ - L := by linarith
     exact h3.trans (le_abs_self _)
-  · push_neg at hL
+  · push Not at hL
     obtain ⟨τ0, hτ0, rfl⟩ := hroot hL
     exact ⟨max 2 (2 * τ0), le_max_left _ _, fun τ hτ => hp_two hM hτ0 (le_trans (le_max_right _ _) hτ)⟩
 

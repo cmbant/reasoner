@@ -76,7 +76,7 @@ theorem bootstrapWeakHB_of_YVForClassSrc {C : CommonSource} (Q : LemmaQSrcData C
     {b C_fb c_YV C_gap κ_gap C_line D_1 δ κ C₁ Cs ws κs ηs W_top : ℝ}
     (hμ₀ : 0 < μ₀) (hb_pos : 0 < b) (hb_le : b ≤ Q.bV)
     (hC_fb : 1 ≤ C_fb) (hC_gap : 0 < C_gap) (hκ_gap : 0 < κ_gap) (hD_1 : 0 < D_1)
-    (hδ_pos : 0 < δ) (hδ_half : δ ≤ 1 / 2) (hκ : 0 < κ) (hC₁ : 0 < C₁)
+    (hδ_pos : 0 < δ) (hδ_half : δ ≤ 1 / 2) (_hκ : 0 < κ) (_hC₁ : 0 < C₁)
     (hCs_pos : 0 < Cs) (hws_pos : 0 < ws) (hκs_pos : 0 < κs) (hηs_pos : 0 < ηs)
     (hC_line : lineCaW (|clarkNode α 2| + 1) ≤ C_line)
     (hYVat : YVInputAtForSrcThr C.src (|clarkNode α 2| + 1) b (psiTildeSrc C.src) C_fb c_YV)

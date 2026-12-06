@@ -199,7 +199,7 @@ theorem ctE_small {ε c R : ℝ} (hB : TaperBand ε c R) (hc3 : 3 ≤ c) {L : �
   have hvbar_pos := hI.profile.v_pos L hL
   have hvbar : ctTaperVbar ε c R L ≤ 2 * X := by
     unfold ctTaperVbar
-    rw [if_pos hLΛ]
+    rw [ite_eq_left hLΛ]
     exact (min_le_right _ _).trans hv
   have hwt : ctTaper ε c R L ≤ 2 * (2 * X / R) ^ 12 := by
     refine (ctTaper_le_pow hI hL).trans ?_
@@ -332,7 +332,7 @@ lemma boasBracket_large {c L Λ₀ : ℝ} (hc : 3 ≤ c) (hΛ0 : 0 < Λ₀) (hΛ
 lemma ctTaper_eq_one_of_gt {ε c R A : ℝ} (I : TaperChartInputs ε c R A) {L : ℝ} (hL : ctTaperLam ε c R < L) :
     ctTaper ε c R L = 1 := by
   unfold ctTaper
-  rw [if_neg (not_le.2 (I.Lam_pos.trans hL)), if_neg (not_le.2 hL)]
+  rw [ite_eq_right (not_le.2 (I.Lam_pos.trans hL)), ite_eq_right (not_le.2 hL)]
   exact taperW_of_ge I.R_pos le_rfl
 
 /-- **the pointwise block bounds (f), `L > Λ`**: for `0 < Λ₀ ≤ Λ` (`Λ₀ ≤ 1` automatic as `Λ ≤ 5·10⁻⁴`) and `L > Λ`,

@@ -215,7 +215,7 @@ lemma margin_integral_lower {χ : ℝ → ℝ} (hχ : IsCutoff χ) {c δ s L1 w�
 
 /-- **The transition bump has mass `O(δ^{3/2})`**: a nonnegative `p` with `|p x| ≤ K M x^{1/2}` on `[3δ/2, 6δ]` vanishing outside,
 and continuous, has `0 ≤ ∫ p ≤ K M (6δ)^{1/2} (9δ/2)`. -/
-lemma transition_integral_le {δ M K : ℝ} {p : ℝ → ℝ} (hδ : 0 < δ) (hM : 0 ≤ M) (hK : 0 ≤ K) (hc : Continuous p)
+lemma transition_integral_le {δ M K : ℝ} {p : ℝ → ℝ} (hδ : 0 < δ) (hM : 0 ≤ M) (hK : 0 ≤ K) (_hc : Continuous p)
     (h0 : ∀ x, 0 ≤ p x) (hsup : ∀ x, x < 3 / 2 * δ → p x = 0) (hsup2 : ∀ x, 6 * δ ≤ x → p x = 0)
     (hb : ∀ x, 3 / 2 * δ ≤ x → p x ≤ K * M * x ^ (1 / 2 : ℝ)) :
     0 ≤ ∫ x, p x ∧ ∫ x, p x ≤ K * M * (6 * δ) ^ (1 / 2 : ℝ) * (9 / 2 * δ) := by

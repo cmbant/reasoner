@@ -33,7 +33,7 @@ open FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.ConcreteBoo
   FormalResearch.ModularBootstrap.WeightAxioms FormalResearch.ModularBootstrap.Blowup
 
 /-- Eventually in `c`, the window facts hold for all `|s| ≤ R`: `c > 0`, `|β s| ≤ AC(c)²`, `c^{-2/3}|s| ≤ ξ_*/4`. -/
-lemma psiS_chart_window_eventually (R : ℝ) (hR : 0 < R) :
+lemma psiS_chart_window_eventually (R : ℝ) (_hR : 0 < R) :
     ∀ᶠ c in atTop, 0 < c ∧ ∀ s ∈ Icc (-R) R,
       |betaTip * s| ≤ virasoroAC c ^ 2 ∧ c ^ (-(2 / 3 : ℝ)) * |s| ≤ xiStar / 4 := by
   have hβ := betaTip_pos
@@ -89,7 +89,7 @@ lemma psiS_eq_deriv_mul_fullLine {src : ShiftSource} {c : ℝ} (hc : 0 < c) {g :
     hcb2]
   unfold fullLineSrc
   have hpos : 0 < xiStar + c ^ (-(2 / 3 : ℝ)) * langerShift c s := by rw [hσb]; exact hb
-  rw [if_pos hpos, hσb, hankelContinuationW_ofReal src.hw hc hg.cont hg.int_lift hg.fourier_odd,
+  rw [ite_eq_left hpos, hσb, hankelContinuationW_ofReal src.hw hc hg.cont hg.int_lift hg.fourier_odd,
     hcb]
   set Δ' := deriv (virasoroDeltaChart c) (-(betaTip * s)) with hΔ'def
   set b := langerPos c s with hbdef
@@ -139,10 +139,10 @@ lemma measurable_fullLineSrc {src : ShiftSource} {c : ℝ} (hc : 0 < c) {g : ℝ
       have hpw : Set.piecewise (Ici (0 : ℝ)) g (fun _ => (0 : ℝ)) (c * (xiStar + c ^ (-(2 / 3 : ℝ)) * s) ^ 2 / 3) =
           g (c * (xiStar + c ^ (-(2 / 3 : ℝ)) * s) ^ 2 / 3) :=
         Set.piecewise_eq_of_mem _ _ _ hT0
-      rw [if_pos h, if_pos h, hpw, hankelContinuationW_ofReal src.hw hc hg.cont hg.int_lift hg.fourier_odd]
+      rw [ite_eq_left h, ite_eq_left h, hpw, hankelContinuationW_ofReal src.hw hc hg.cont hg.int_lift hg.fourier_odd]
       push_cast
       ring
-    · rw [if_neg h, if_neg h]
+    · rw [ite_eq_right h, ite_eq_right h]
       simp
   rw [hfun]
   exact Complex.measurable_ofReal.comp hHm

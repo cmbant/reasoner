@@ -31,7 +31,7 @@ lemma invKer_eq (ρ : ℝ) : (fun w : ℂ => invKer ρ w) =
   ext w
   by_cases h : ‖w‖ < ρ <;> simp [invKer, indicator, h]
 
-lemma invKer_integrable {ρ : ℝ} (hρ : 0 < ρ) : Integrable (invKer ρ) volume := by
+lemma invKer_integrable {ρ : ℝ} (_hρ : 0 < ρ) : Integrable (invKer ρ) volume := by
   have h := (integrableOn_fun_norm_addHaar (volume : Measure ℂ) (f := fun y : ℝ => 1 / (π * y))
     (r := ρ)).2 (by
       have : IntegrableOn (fun _ : ℝ => (1 / π : ℝ)) (Ioo 0 ρ) volume := by

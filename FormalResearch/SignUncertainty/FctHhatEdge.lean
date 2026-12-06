@@ -47,7 +47,7 @@ lemma hhatSqrtProfile_eq_exp_uR (τ : ℝ) :
     have hmd : uctMderiv t = CtOuter.mPrime t := uctMderiv_eq_mPrime' ht
     have hmp : 0 < CtOuter.mPrime t := mPrime_pos ht
     unfold hhatSqrtProfile
-    rw [if_neg ht.ne', abs_of_pos ht, hmd]
+    rw [ite_eq_right ht.ne', abs_of_pos ht, hmd]
     have hq : 0 < 6 / π ^ 2 * CtOuter.mPrime t := by positivity
     rw [show t / (6 / π ^ 2 * CtOuter.mPrime t) = (Real.sqrt t / Real.sqrt (6 / π ^ 2 * CtOuter.mPrime t)) ^ 2 by
       rw [div_pow, Real.sq_sqrt ht.le, Real.sq_sqrt hq.le], Real.sqrt_sq (by positivity), ← h1, Real.exp_neg]
@@ -81,7 +81,7 @@ lemma whatMul_line_bound {c : ℝ} (hc : 8 ≤ c) {Φ Dd : ℂ → ℂ} {M B C :
     norm_num
   have hσle : σ ≤ 1 / 2 := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have h1 : (1 / 2 : ℝ) ^ 3 < σ ^ 3 := pow_lt_pow_left₀ hcon (by norm_num) (by norm_num)
     rw [hσ3] at h1
     have : c⁻¹ ≤ 1 / 8 := by rw [inv_le_comm₀ hc0 (by norm_num)]; linarith
@@ -159,7 +159,7 @@ lemma whatMul_line_bound {c : ℝ} (hc : 8 ≤ c) {Φ Dd : ℂ → ℂ} {M B C :
   ring
 
 /-- **Imaginary-edge factorization `(uct:KW-hhat-edge)`** for the regularised multiplier `whatMul` (exact algebra). Proved. -/
-theorem whatMul_edge {c : ℝ} (hc : 0 < c) (Φ Dd : ℂ → ℂ) {ξ : ℝ} (hξ : 0 < ξ) (τ : ℝ) :
+theorem whatMul_edge {c : ℝ} (_hc : 0 < c) (Φ Dd : ℂ → ℂ) {ξ : ℝ} (hξ : 0 < ξ) (τ : ℝ) :
     mellinK0 c ((τ : ℂ) * Complex.I) ξ * whatMul c Φ Dd ((τ : ℂ) * Complex.I) =
       ((π ^ 2 / 4 * |uctCAi| * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) *
         Complex.exp (Complex.I * ((c * edgePhi (Real.log (π ^ 2 * ξ)) τ - outerTheta (-1) τ : ℝ) : ℂ)) *

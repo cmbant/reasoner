@@ -69,7 +69,7 @@ lemma cells_Icc {F : ℝ → ℝ} {a0 : ℝ} (hF : IntegrableOn F (Ici a0)) {p q
   have e1 : ∀ i : ℕ, ∫ t in (((p + i : ℕ) : ℝ) - 1 / 2)..(((p + i : ℕ) : ℝ) + 1 / 2), F t =
       ∫ t in ((p : ℝ) - 1 / 2 + i)..((p : ℝ) - 1 / 2 + i + 1), F t := by
     intro i; push_cast
-    congr 1 <;> [congr 1; ring_nf] <;> ring_nf
+    congr 1 <;> [congr 1; ring_nf] ; ring_nf
   simp only [e1]
   rw [h]
   have : (p : ℝ) - 1 / 2 + ((q + 1 - p : ℕ) : ℝ) = (q : ℝ) + 1 / 2 := by
@@ -85,7 +85,7 @@ lemma cells_right {F : ℝ → ℝ} {a0 : ℝ} (hF : IntegrableOn F (Ici a0)) {n
   have e1 : ∀ i : ℕ, ∫ t in (((n : ℝ) + ((j + 1 + i : ℕ) : ℝ)) - 1 / 2)..(((n : ℝ) + ((j + 1 + i : ℕ) : ℝ)) + 1 / 2), F t =
       ∫ t in ((n : ℝ) + j + 1 / 2 + i)..((n : ℝ) + j + 1 / 2 + i + 1), F t := by
     intro i; push_cast
-    congr 1 <;> [congr 1; ring_nf] <;> ring_nf
+    congr 1 <;> [congr 1; ring_nf] ; ring_nf
   have e2 : L + 1 - (j + 1) = L - j := by omega
   rw [e2]
   simp only [e1]
@@ -111,7 +111,7 @@ lemma cells_left {F : ℝ → ℝ} {a0 : ℝ} (hF : IntegrableOn F (Ici a0)) {n 
       have : j + 1 + (L - j - 1 - i) = L - i := by omega
       rw [this, Nat.cast_sub (by omega)]
     rw [this]
-    congr 1 <;> [congr 1; ring_nf] <;> ring_nf
+    congr 1 <;> [congr 1; ring_nf] ; ring_nf
   rw [Finset.sum_congr rfl e1, h]
   have : (n : ℝ) - L - 1 / 2 + ((L - j : ℕ) : ℝ) = (n : ℝ) - j - 1 / 2 := by
     rw [Nat.cast_sub hjL]; ring
