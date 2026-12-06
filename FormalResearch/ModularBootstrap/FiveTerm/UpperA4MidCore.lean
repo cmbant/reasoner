@@ -104,7 +104,7 @@ lemma coshm1_eq_sinh_gen {r : ℝ} (h : 0 < r) : r = 2 * Real.sinh (π * etaOfCo
   linarith only [h1, h2]
 
 set_option maxHeartbeats 1600000 in
-theorem mid_pt_core_genU {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (ha0 : 0 ≤ a0) (hC1 : 0 ≤ C1)
+theorem mid_pt_core_genU {C0 C1 Cs CT Ca K a0 : ℝ} {na : ℕ} (hC0 : 400000 ≤ C0) (_ha0 : 0 ≤ a0) (hC1 : 0 ≤ C1)
     (hCs : 0 ≤ Cs) (hCT : 0 ≤ CT) (hCa : 0 ≤ Ca) (hK : 0 ≤ K) :
     ∃ n1 A B B0 Ea : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ 0 ≤ B0 ∧ 0 ≤ Ea ∧
       ∀ (P : UpperParams) (c Cθ : ℝ) (t t1 t2 t3 w w1 w2 : ℝ → ℝ) (n : ℕ) (d v v' Eov : ℝ) (ew : ℕ → ℝ) (η cm : ℝ) (u e : ℕ → ℝ) (dchi x1 : ℝ),

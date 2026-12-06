@@ -23,7 +23,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidChain
 open UpperA4MidAlg UpperA4MidSinh
 
 theorem mid_chain {Rw A2 pref v ς W η δ Pr R ea Ec ρ cm : ℝ} (hv : 0 < v) (hpref : 0 ≤ pref) (hA2 : 0 ≤ A2)
-    (hs : Real.sin (π * ς) ≠ 0) (hW : 0 ≤ W) (hη : 0 < η) (hη1 : η ≤ 1 / 4) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
+    (hs : Real.sin (π * ς) ≠ 0) (_hW : 0 ≤ W) (hη : 0 < η) (hη1 : η ≤ 1 / 4) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
     (hWη : (1 - δ) * η ^ 2 ≤ W) (hea : 0 ≤ ea) (hEc : 0 ≤ Ec) (hρ : 0 ≤ ρ) (hR : |R| ≤ ρ)
     (h0 : 0 ≤ Pr * (1 + R)) (h1 : Rw = A2 * pref * (Pr * (1 + R)))
     (h2 : (Real.sin (π * ς) ^ 2 + Real.sinh (π * Real.sqrt W) ^ 2) / Real.sin (π * ς) ^ 2 * Real.exp (-Ec) ≤ Pr)

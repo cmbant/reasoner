@@ -95,7 +95,7 @@ lemma chiShOf_continuousAt (D : OuterStripDatum) (P : CutoffParams) {c a0 : ℝ}
     push Not at hcon
     have hmem : chiShOf D P c a ∈ Icc xiStar (x0 - η2) := ⟨hlta.le, hcon⟩
     have := hmax hmem
-    simp only [mem_setOf_eq] at this
+    simp only [mem_ofPred_eq] at this
     linarith
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith

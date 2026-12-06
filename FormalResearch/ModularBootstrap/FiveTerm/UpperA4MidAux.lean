@@ -20,9 +20,9 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidAux
 
 open FormalResearch.Special FormalResearch.ModularBootstrap.FiveTerm UpperDesign UpperA4Low UpperA4MidCore UpperE8
 
-lemma slot_mid {G A B0 B Cθ Ea C C' Kn a b e J H q m : ℝ} (hG : 0 ≤ G) (hA : 0 ≤ A) (hB0 : 0 ≤ B0) (hB : 0 ≤ B)
-    (hCθ : 0 ≤ Cθ) (hEa : 0 ≤ Ea) (ha : 0 ≤ a) (hb : 0 ≤ b) (he : 0 ≤ e) (hJ : 0 ≤ J) (hH : 0 ≤ H)
-    (hq : q ≤ Kn * e) (hq0 : 0 ≤ q) (hm : 0 < m) (hC1 : G * A ≤ C) (hC2 : G * B0 ≤ C) (hC3 : G * Ea ≤ C)
+lemma slot_mid {G A B0 B Cθ Ea C C' Kn a b e J H q m : ℝ} (hG : 0 ≤ G) (_hA : 0 ≤ A) (_hB0 : 0 ≤ B0) (hB : 0 ≤ B)
+    (hCθ : 0 ≤ Cθ) (_hEa : 0 ≤ Ea) (ha : 0 ≤ a) (hb : 0 ≤ b) (he : 0 ≤ e) (hJ : 0 ≤ J) (hH : 0 ≤ H)
+    (hq : q ≤ Kn * e) (_hq0 : 0 ≤ q) (hm : 0 < m) (hC1 : G * A ≤ C) (hC2 : G * B0 ≤ C) (hC3 : G * Ea ≤ C)
     (hC' : G * B * Cθ * (1 + Kn) ≤ C') :
     G * (A * (a + b + e) + Ea * H + B * Cθ * (e + q) / m + B0 * J) ≤ C * (a + b + e + J + H) + C' * (e / m) := by
   have h1 : G * (B * Cθ * (e + q) / m) ≤ C' * (e / m) := by

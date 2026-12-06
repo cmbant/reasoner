@@ -182,7 +182,7 @@ theorem taperOf_zeroth (D : OuterTipDatum) (P : CutoffParams) (hν : P.ν0 ≤ k
   set θ := thetaCut (a / (Nsplit P c : ℝ)) with hθ
   set s' := θ * (lam c * sA) + (1 - θ) * tauHatOf D P c y with hs'
   have hct : chiTildeOf D P c a = tauHatInvOf D P c s' := by
-    unfold chiTildeOf; rw [if_pos haN]
+    unfold chiTildeOf; rw [ite_eq_left haN]
   have hΦσ : Φ ≤ σ := by linarith
   have hlow : 3 / 4 * lam c ≤ s' := by
     have h1 : 3 / 4 * lam c ≤ lam c * sA := by

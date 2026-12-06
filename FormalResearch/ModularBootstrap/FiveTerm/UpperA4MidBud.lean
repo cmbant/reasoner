@@ -59,7 +59,7 @@ lemma log_sq_le {b : ℝ} (hb : 1 ≤ b) : Real.log (b ^ 3) ^ 2 ≤ 36 * b := by
 theorem erem_far_core {a b L τ v amp CI Cp C4 Cs Kc CE Kv kt Kt Kamp : ℝ}
     (ha : 1 ≤ a) (hab : a ≤ b) (hL1 : 1 ≤ L) (hL2 : L ^ 2 ≤ 36 * b)
     (hv1 : a ^ 2 ≤ v) (hv2 : v ≤ Kv * a ^ 2) (hKv : 0 ≤ Kv)
-    (hτ0 : kt * (b⁻¹ ^ 2 * L) ≤ τ) (hτ1 : τ ≤ Kt * (b⁻¹ ^ 2 * L)) (hkt : 0 < kt) (hKt : 0 ≤ Kt)
+    (hτ0 : kt * (b⁻¹ ^ 2 * L) ≤ τ) (hτ1 : τ ≤ Kt * (b⁻¹ ^ 2 * L)) (hkt : 0 < kt) (_hKt : 0 ≤ Kt)
     (hamp : Kamp * (b ^ 3 * a⁻¹ ^ 3) ≤ amp) (hKamp : 0 < Kamp)
     (hCp : 0 ≤ Cp) (hC4 : 0 ≤ C4) (hCs : 0 ≤ Cs) (hKc : 0 ≤ Kc) (hCE : 0 ≤ CE)
     (hCI : (Cp * C4 + 36 * Cp * C4 * Kt ^ 2 + Cs * C4 + Kc * (1 + Kv) ^ (1 / 2 : ℝ) + 2 * CE +
@@ -294,8 +294,8 @@ theorem erem_far {Cs CB CE C4 c0 S Cp Cpre c v τ nr Kv kt Kt Kamp CI amp : ℝ}
     (hv1 : nr ^ (2 / 3 : ℝ) ≤ v) (hv2 : v ≤ Kv * nr ^ (2 / 3 : ℝ)) (hKv : 0 ≤ Kv)
     (hτ0 : kt * (c ^ (-(2 / 3) : ℝ) * Real.log c) ≤ τ) (hτ1 : τ ≤ Kt * (c ^ (-(2 / 3) : ℝ) * Real.log c))
     (hkt : 0 < kt) (hKt : 0 ≤ Kt) (hamp : Kamp * (c / nr) ≤ amp) (hKamp : 0 < Kamp)
-    (hCpre0 : 0 ≤ Cpre) (hCpre : Cpre ≤ Cp) (hCp : 0 ≤ Cp) (hC4 : 0 ≤ C4) (hCs : 0 ≤ Cs) (hCE : 0 ≤ CE)
-    (hS : 0 ≤ S) (hCB : 0 ≤ CB) (hc0 : 0 < c0)
+    (_hCpre0 : 0 ≤ Cpre) (hCpre : Cpre ≤ Cp) (hCp : 0 ≤ Cp) (hC4 : 0 ≤ C4) (hCs : 0 ≤ Cs) (hCE : 0 ≤ CE)
+    (_hS : 0 ≤ S) (_hCB : 0 ≤ CB) (hc0 : 0 < c0)
     (hCI : (Cp * C4 + 36 * Cp * C4 * Kt ^ 2 + Cs * C4 +
         (4 * π * S * CB) ^ 2 * 25 / (2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ) * c0) * (1 + Kv) ^ (1 / 2 : ℝ) + 2 * CE +
         CE * (1 + Kv) ^ (1 / 2 : ℝ) * (1 + 6 / (2 ^ (2 / 3 : ℝ) * kt) ^ 3)) / Kamp ≤ CI / 4) :
@@ -378,9 +378,9 @@ theorem erem_far {Cs CB CE C4 c0 S Cp Cpre c v τ nr Kv kt Kt Kamp CI amp : ℝ}
 /-- **H2** (the AM-GM remainder): `amp rn a₁² ≤ Gt C_I ε_b/2` with `Gt = G₀ Φ n^{2/3}`, `amp rn ≤ K_φ Φ`, `a₁ ≤ K_a n^{-2/3}`,
 `n^{-2} ≤ ε_b`, `C_I ≥ 2 K_φ K_a²/G₀` (`Φ > 0` cancels). -/
 theorem budget_H2 {amp rn a1 Gt Φ Kφ Ka G0 CI nr eb : ℝ} (hΦ : 0 < Φ) (hamprn : amp * rn ≤ Kφ * Φ)
-    (hamp0 : 0 ≤ amp * rn) (ha1 : 0 ≤ a1) (ha1b : a1 ≤ Ka * nr ^ (-(2 / 3) : ℝ))
+    (_hamp0 : 0 ≤ amp * rn) (ha1 : 0 ≤ a1) (ha1b : a1 ≤ Ka * nr ^ (-(2 / 3) : ℝ))
     (hGt : Gt = G0 * Φ * nr ^ (2 / 3 : ℝ)) (hG0 : 0 < G0) (hnr : 0 < nr) (heb : nr ^ (-2 : ℝ) ≤ eb)
-    (hCI : 2 * Kφ * Ka ^ 2 / G0 ≤ CI) (hKφ : 0 ≤ Kφ) (hKa : 0 ≤ Ka) :
+    (hCI : 2 * Kφ * Ka ^ 2 / G0 ≤ CI) (hKφ : 0 ≤ Kφ) (_hKa : 0 ≤ Ka) :
     amp * rn * a1 ^ 2 ≤ Gt * (CI * eb) / 2 := by
   set t : ℝ := nr ^ (-(2 / 3) : ℝ) with ht
   have ht0 : 0 < t := Real.rpow_pos_of_pos hnr _
@@ -514,8 +514,8 @@ theorem erem_near {Cs CB CE C4 c0 S Cp Cpre c v τ nr Kv Kt μ : ℝ}
     (hL1 : 1 ≤ Real.log c) (hc3 : Real.log c ^ 2 ≤ 36 * c ^ (1 / 3 : ℝ))
     (hv1 : nr ^ (2 / 3 : ℝ) ≤ v) (hv2 : v ≤ Kv * nr ^ (2 / 3 : ℝ)) (hKv : 0 ≤ Kv)
     (hτ0 : 0 < τ) (hτ1 : τ ≤ Kt * (c ^ (-(2 / 3) : ℝ) * Real.log c)) (hKt : 0 ≤ Kt)
-    (hCpre0 : 0 ≤ Cpre) (hCpre : Cpre ≤ Cp) (hCp : 0 ≤ Cp) (hC4 : 0 ≤ C4) (hCs : 0 ≤ Cs) (hCE : 0 ≤ CE)
-    (hS : 0 ≤ S) (hCB : 0 ≤ CB) (hc0 : 0 < c0) :
+    (_hCpre0 : 0 ≤ Cpre) (hCpre : Cpre ≤ Cp) (hCp : 0 ≤ Cp) (hC4 : 0 ≤ C4) (hCs : 0 ≤ Cs) (hCE : 0 ≤ CE)
+    (_hS : 0 ≤ S) (_hCB : 0 ≤ CB) (hc0 : 0 < c0) :
     Erem Cs CB CE C4 c0 S Cpre c v τ ≤
       (Cp * C4 * Kt * μ⁻¹ ^ 5 + 36 * Cp * C4 * Kt ^ 2 * μ⁻¹ ^ 3 + Cs * C4 * μ⁻¹ ^ 2 +
         (4 * π * S * CB) ^ 2 * 25 / (2 ^ (2 / 3 : ℝ) * π ^ (3 / 2 : ℝ) * c0) * (1 + Kv) ^ (1 / 2 : ℝ) +
