@@ -262,7 +262,7 @@ theorem tip_uniform_taylor : ∃ δ r K C : ℝ, 0 < δ ∧ 0 < r ∧ r < 1 ∧ 
     positivity
   intro A Δ hA hΔ0 hΔ
   obtain ⟨hh, hc3⟩ := h A Δ hA hΔ0 hΔ
-  exact ⟨hh.tipW_differentiableOn, fun ζ hζ => hh.tipW_neg hζ, fun ζ hζ => hh.tipW_taylor hζ, hc3⟩
+  exact ⟨hh.tipW_differentiableOn, fun ζ hζ => TipHyp.tipW_neg hζ, fun ζ hζ => hh.tipW_taylor hζ, hc3⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.SpinZ.tip_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
