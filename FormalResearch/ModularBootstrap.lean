@@ -1005,6 +1005,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinDMP
 public import FormalResearch.ModularBootstrap.Spin.SpinDAssembly
 public import FormalResearch.ModularBootstrap.Spin.SpinDRConc
 public import FormalResearch.ModularBootstrap.Spin.SpinDRConcRates
+public import FormalResearch.ModularBootstrap.Spin.SpinDRPremise
+public import FormalResearch.ModularBootstrap.Spin.SpinDRPaper
 public import FormalResearch.ModularBootstrap.Spin.SpinD2Reserve
 public import FormalResearch.ModularBootstrap.Spin.SpinD2SD
 public import FormalResearch.ModularBootstrap.Spin.SpinD2SDQuad
@@ -1447,6 +1449,7 @@ public import FormalResearch.ModularBootstrap.Upper.Rigidity.ClusterBarycentre
 public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumCorollaryRefine
 public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumDegeneracy
 public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumDecimals
+public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumCorollaryPaper
 public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumRatioLimit
 public import FormalResearch.ModularBootstrap.Crossing.Setup
 public import FormalResearch.ModularBootstrap.Crossing.SumRule
