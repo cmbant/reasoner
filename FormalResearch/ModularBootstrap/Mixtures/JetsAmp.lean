@@ -1,6 +1,6 @@
 module
 
-public import FormalResearch.ModularBootstrap.Mixtures.Jets
+public import FormalResearch.ModularBootstrap.Mixtures.JetsBase
 public import FormalResearch.ModularBootstrap.FiveTerm.VirasoroDatum
 public import FormalResearch.ModularBootstrap.FiveTerm.VirasoroBounds
 public import FormalResearch.ModularBootstrap.FiveTerm.VirasoroJet
