@@ -129,7 +129,8 @@ lemma spinV1_ge_inv_four_a_exp_min_sq {a : ℝ} (ha : 2 ≤ a) (r : ℝ) :
     have hmin : (1 / a) * min 1 y ≤ (1 / 2 : ℝ) * min 1 (2 * π * y / a) := by
       have hle2 : (2 / a) * min 1 y ≤ min 1 (2 * π * y / a) := by
         refine le_min ?_ ?_
-        · exact mul_le_one₀ ((div_le_one ha0).mpr ha) (le_min zero_le_one hy) (min_le_left _ _)
+        · exact (mul_le_mul_of_nonneg_right ((div_le_one ha0).mpr ha) (le_min zero_le_one hy)).trans
+            (by rw [one_mul]; exact min_le_left _ _)
         · have h2 : min 1 y ≤ y := min_le_right _ _
           have hpi : (1 : ℝ) ≤ π := by linarith [Real.pi_gt_d4]
           calc (2 / a) * min 1 y ≤ (2 / a) * y := mul_le_mul_of_nonneg_left h2 (by positivity)

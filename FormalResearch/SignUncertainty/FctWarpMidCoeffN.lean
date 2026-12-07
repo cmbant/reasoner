@@ -24,7 +24,7 @@ namespace FormalResearch.SignUncertainty
 
 lemma mid_F_numeric {τ₁ τ c m0 Cθ Bθ Cb0 Cm0 Ca Cb1 Cm1 K4 α L : ℝ}
     (hτ₁ : 0 < τ₁) (hτ₁1 : τ₁ ≤ 1) (hc : 0 < c) (hcτ : τ₁ ^ 4 * c = 1) (hτ : 0 < τ)
-    (hτ2 : τ ≤ 2 * τ₁) (hτL : τ ^ 2 ≤ 4 * L) (hm0 : 0 < m0) (hCθ : 0 ≤ Cθ) (hBθ : 0 ≤ Bθ)
+    (hτ2 : τ ≤ 2 * τ₁) (hτL : τ ^ 2 ≤ 4 * L) (hm0 : 0 < m0) (hCθ : 0 ≤ Cθ) (_hBθ : 0 ≤ Bθ)
     (hCb0 : 0 ≤ Cb0) (hCm0 : 0 ≤ Cm0) (hCa : 0 ≤ Ca) (hCb1 : 0 ≤ Cb1) (hCm1 : 0 ≤ Cm1)
     (hK4 : 0 ≤ K4) (hα : |α| ≤ τ₁ ^ 2) :
     Cθ * τ ^ 2 / (2 * c) +
@@ -175,7 +175,7 @@ lemma mid_F_numeric {τ₁ τ c m0 Cθ Bθ Cb0 Cm0 Ca Cb1 Cm1 K4 α L : ℝ}
 /-- `X ≤ B_θ τ₁⁴ + 256 P_max τ₁³ / m₀` for the quantity `X` of `mid_v1_logJ_cancel`. -/
 lemma mid_X_le {τ₁ τ c m0 Bθ Cb0 Cm0 Ca Cb1 Cm1 K4 α : ℝ}
     (hτ₁ : 0 < τ₁) (hτ₁1 : τ₁ ≤ 1) (hc : 0 < c) (hcτ : τ₁ ^ 4 * c = 1) (hτ : 0 < τ)
-    (hτ2 : τ ≤ 2 * τ₁) (hm0 : 0 < m0) (hBθ : 0 ≤ Bθ)
+    (hτ2 : τ ≤ 2 * τ₁) (hm0 : 0 < m0) (_hBθ : 0 ≤ Bθ)
     (hCb0 : 0 ≤ Cb0) (hCm0 : 0 ≤ Cm0) (hCa : 0 ≤ Ca) (hCb1 : 0 ≤ Cb1) (hCm1 : 0 ≤ Cm1)
     (hK4 : 0 ≤ K4) (hα : |α| ≤ τ₁ ^ 2) :
     Bθ / c + ((Cb0 + K4 * Cm0 * τ₁ ^ 2) / τ₁ ^ 9 +
