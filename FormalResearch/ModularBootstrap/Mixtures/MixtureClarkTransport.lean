@@ -300,20 +300,18 @@ theorem two_level_atom_src (C : CommonSource) {A₁ A₂ : ℝ} (hA₁ : A₁ < 
 
 /-! ### Positive mass at the first level for mixtures -/
 
-/-- **`pmix:main`(4), positive mass below `A_2^*(A_1)`, positive finite mixtures** (`mix_two_level_positive_mass`): for
-`A_1 < A_opt`, `A_2 < A_2^*(A_1)`, and a prescribed level `t_1 c` with `|t_1 c - (ξ̄ c + A_1 c^{1/3})| ≤ R_off` for all
-large `c` (some `R_off`), for all large `c` there is a mixed crossing measure `ν` of
+/-- **`pmix:main`(4), positive mass below `A_2^*(A_1)`, positive finite mixtures** (`mix_two_level_positive_mass_o`, offsets `o(c^{1/3})`): for
+`A_1 < A_opt`, `A_2 < A_2^*(A_1)`, and a prescribed level `t_1 c = ξ̄ c + A_1 c^{1/3} + o(c^{1/3})`, for all large `c` there is a mixed crossing measure `ν` of
 `M.toSource` at `c/12` with `ν({t_1} ∪ [ξ̄ c + A_2 c^{1/3}, ∞))ᶜ = 0` and `ν({t_1}) > 0`.
 Proof: `two_level_atom_src` for the rebased mixture with the rebased site `F.rebase`, the shift
 `levelTime_shift_cmp` (with the intermediate level `(A_2 + A_2^*)/2`), and `crossingUnrebaseAt` (same measure). -/
-theorem mix_two_level_positive_mass (M : MixtureData) {A₁ A₂ R_off : ℝ} (hA₁ : A₁ < Aopt)
+theorem mix_two_level_positive_mass_o (M : MixtureData) {A₁ A₂ : ℝ} (hA₁ : A₁ < Aopt)
     (hA₂ : A₂ < A2star A₁) (t₁ : ℝ → ℝ)
-    (ht₁ : ∀ᶠ c : ℝ in atTop, |t₁ c - (xiBar * c + A₁ * c ^ (1 / 3 : ℝ))| ≤ R_off) :
+    (ht₁ : ∀ ε : ℝ, 0 < ε → ∀ᶠ c : ℝ in atTop,
+      |t₁ c - (xiBar * c + A₁ * c ^ ((1 : ℝ) / 3))| ≤ ε * c ^ ((1 : ℝ) / 3)) :
     ∀ᶠ c : ℝ in atTop, ∃ meas : SourceCrossingMeasure M.toSource (c / 12),
       meas.ν ({t₁ c} ∪ Ici (xiBar * c + A₂ * c ^ (1 / 3 : ℝ)))ᶜ = 0 ∧ 0 < meas.ν {t₁ c} := by
   obtain ⟨i₀, hi₀⟩ := M.rebase_exists_zero
-  have hlim : Tendsto (fun c : ℝ => c ^ ((1 : ℝ) / 3)) atTop atTop :=
-    tendsto_rpow_atTop (by norm_num)
   have hasymp : ∀ z ∈ (clarkDatumA hA₁).S, z ≠ (clarkDatumA hA₁).tm → ∀ ε : ℝ, 0 < ε →
       ∀ᶠ c : ℝ in atTop, |t₁ c - levelTime (-cStar * z) c| ≤ ε * c ^ ((1 : ℝ) / 3) := by
     intro z hz hzt ε hε
@@ -327,11 +325,7 @@ theorem mix_two_level_positive_mass (M : MixtureData) {A₁ A₂ R_off : ℝ} (h
       rw [hz1, clarkDatumA_z1 hA₁]
       field_simp [cStar_pos.ne']
     rw [e]
-    filter_upwards [ht₁, hlim.eventually_ge_atTop (R_off / ε)] with c h1 h2
-    have h3 : R_off ≤ ε * c ^ ((1 : ℝ) / 3) := by
-      rw [div_le_iff₀ hε] at h2
-      linarith
-    exact h1.trans h3
+    exact ht₁ ε hε
   let F : HBSiteFamily (clarkDatumA hA₁) := { s := fun c _ => t₁ c, s_asymp := hasymp }
   have hA₂le : A₂ < (A₂ + A2star A₁) / 2 := by linarith
   have hA₂'lt : (A₂ + A2star A₁) / 2 < A2star A₁ := by linarith
@@ -347,6 +341,30 @@ theorem mix_two_level_positive_mass (M : MixtureData) {A₁ A₂ R_off : ℝ} (h
   show meas.ν ({t₁ c} ∪ Ici (xiBar * c + A₂ * c ^ (1 / 3 : ℝ)))ᶜ = 0
   refine measure_mono_null ?_ h1
   exact compl_subset_compl.2 (Set.union_subset_union le_rfl (Ici_subset_Ici.2 hs.1))
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.mix_two_level_positive_mass_o' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mix_two_level_positive_mass_o
+
+/-- **`pmix:main`(4), positive mass below `A_2^*(A_1)`, positive finite mixtures** (`mix_two_level_positive_mass`): for
+`A_1 < A_opt`, `A_2 < A_2^*(A_1)`, and a prescribed level `t_1 c` with `|t_1 c - (ξ̄ c + A_1 c^{1/3})| ≤ R_off` for all
+large `c` (some `R_off`), for all large `c` there is a mixed crossing measure `ν` of
+`M.toSource` at `c/12` with `ν({t_1} ∪ [ξ̄ c + A_2 c^{1/3}, ∞))ᶜ = 0` and `ν({t_1}) > 0`.
+Proof: `two_level_atom_src` for the rebased mixture with the rebased site `F.rebase`, the shift
+`levelTime_shift_cmp` (with the intermediate level `(A_2 + A_2^*)/2`), and `crossingUnrebaseAt` (same measure). -/
+theorem mix_two_level_positive_mass (M : MixtureData) {A₁ A₂ R_off : ℝ} (hA₁ : A₁ < Aopt)
+    (hA₂ : A₂ < A2star A₁) (t₁ : ℝ → ℝ)
+    (ht₁ : ∀ᶠ c : ℝ in atTop, |t₁ c - (xiBar * c + A₁ * c ^ (1 / 3 : ℝ))| ≤ R_off) :
+    ∀ᶠ c : ℝ in atTop, ∃ meas : SourceCrossingMeasure M.toSource (c / 12),
+      meas.ν ({t₁ c} ∪ Ici (xiBar * c + A₂ * c ^ (1 / 3 : ℝ)))ᶜ = 0 ∧ 0 < meas.ν {t₁ c} := by
+  have hlim : Tendsto (fun c : ℝ => c ^ ((1 : ℝ) / 3)) atTop atTop :=
+    tendsto_rpow_atTop (by norm_num)
+  refine mix_two_level_positive_mass_o M hA₁ hA₂ t₁ (fun ε hε => ?_)
+  filter_upwards [ht₁, hlim.eventually_ge_atTop (R_off / ε)] with c h1 h2
+  have h3 : R_off ≤ ε * c ^ ((1 : ℝ) / 3) := by
+    rw [div_le_iff₀ hε] at h2
+    linarith
+  exact h1.trans h3
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.mix_two_level_positive_mass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

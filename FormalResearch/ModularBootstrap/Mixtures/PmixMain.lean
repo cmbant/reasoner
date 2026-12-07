@@ -43,25 +43,30 @@ Each declaration's docstring gives its paper label, its scope, and where its Lea
   (`pmix:rebase` (c)) is `rebase_vague_iff` and is not composed here. The Lean hypotheses for the near-optimal
   sequences are a support condition `ν_j((T_V - eta_j, oo)^c) = 0` with `eta_j = o(n^{1/3})`, which implies the
   paper's gap form `tau_j >= T_* - o(n^{1/3})` once `T_V - T_* = O(1)` (clause (1)).
+  The logarithmic first-cluster degeneracy `log D_1(r)` (original chart, explicit constants, not refined to a
+  shrinking window) is `MixtureD1.pmix_D1`.
   **Not formalised for mixtures:** `tau_j = T_* + o(n^{1/3})` as a separate clause; no escaping pairing mass;
-  the logarithmic first-cluster degeneracy `log D_1(r)`; the statement that each Airy cluster is a single atom
+  the statement that each Airy cluster is a single atom
   (the window mass in `pmix_main_3_first_atom_window` equals the first atomic weight `d_1` only once that holds).
-* **(4), two-level Clark boundary: partly packaged in `Mixtures/MixtureClarkTransport` as `pmix_main_4`.** The
-  uniform `D_2` lower bound for mixtures (`genlower_two_mixture`, the rebase transport of `genlower_two_src` at the
+* **(4), two-level Clark boundary: complete, `Mixtures/MixtureClarkAssembly.pmix_main_4_full`** (with the
+  Corollary 2.2 packaging `gt_2_4_mixture`, `gt_2_4_moving_lower_mixture`; the first two parts are `pmix_main_4` in
+  `Mixtures/MixtureClarkTransport`). The uniform `D_2` lower bound for mixtures (`genlower_two_mixture`, the rebase transport of `genlower_two_src` at the
   original charge as in `ftlfw_hb_mixture`) and the constrained mixed crossing measures with positive mass at `t_1`
   below `A_2^*(A_1)` (`mix_two_level_positive_mass`, from `src_hb_attained` and `src_hb_occupancy` at the Clark datum)
   are proved. The exclusion above `A_2^*(A_1)` (offsets `o(n^{1/3})`, strictly feasible test) is
   `MixtureClarkExclusion.mix_two_level_exclusion` and the vague convergence to the Clark measure is
-  `MixtureClarkVague.mix_theorem_two_six`, `mix_tendsto_atom_weight`.
+  `MixtureClarkVague.mix_theorem_two_six` (original chart), `mix_tendsto_atom_weight`; `pmix_main_4_full` assembles all
+  four parts for a compact `J` and bounded offsets.
 * **(5), intrinsic Hermite--Biehler thresholds:** `pmix_main_5_threshold` (`mix_hb_threshold`, the two-sided
   `o(n^{1/3})` threshold), `pmix_main_5_offset_lower` (`ftlfw_hb_mixture`, the bounded-offset lower bound,
   zero vacuum slack only), `pmix_main_5_weak_inf` (`int_hb_reserve_weak_mixture`, the constrained weak infimum is
   least at `hbB`), `pmix_main_5_reserve` (`int_hb_reserve_lower_mixture`, constrained linear reserve below `B_n`),
   `pmix_main_5_occupancy` (`mix_hb_occupancy`, every prescribed site carries positive mass), and
   `pmix_main_5_integer_gap` (`int_hb_integer_gap_mixture`, integer attainment and the `exp(-L n + O(n^{2/3}))`
-  gap). **Not packaged for mixtures:** attainment of `B_n` by a crossing measure together with the infinite-order
-  LP limit (the mixture form of `HBLevelStatement` is absent; `gt_hb_levels` is for `CommonSource`); the vague
-  limit `mu_nu -> sum_j omega_j delta_{z_j}` for sequences at `tau_n >= B_n - o(n^{1/3})`; the exact common
+  gap). The vague limit `mu_nu -> sum_j omega_j delta_{z_j}` for sequences at `tau_n >= B_n - o(n^{1/3})` is
+  `MixtureSpectralVague.mix_hb_vagueLimit` (original chart, `MixHBSequence`). **Not packaged for mixtures:** attainment of
+  `B_n` by a crossing measure together with the infinite-order LP limit (the mixture form of `HBLevelStatement` is
+  absent; `gt_hb_levels` is for `CommonSource`); the exact common
   positions `dsl:hb-clusters` for mixtures; and the identification of `hbB` with the threshold of the
   lower bound (the Lean bound is stated for every weakly feasible threshold whose test is nonnegative at the
   prescribed sites).
@@ -76,9 +81,8 @@ bounded-offset lower bound. **Not covered:** general (non-atomic) signed `lambda
 finite-indexed), the test class identity and axioms (a) of the Corollary, and the non-HB clauses of the TeX that
 need the mixture-level five-term machinery.
 
-The exclusion and vague parts of clause (4) remain open (the two formalised parts are in `MixtureClarkTransport`). Theorem PM
-(3) has no offset clause in the TeX; the bounded offsets `R_off` of clause (4) are part of `genlower_two_mixture` and
-`mix_two_level_positive_mass`. See `FormalResearch/ModularBootstrap/PLAN.md`.
+Theorem PM (3) has no offset clause in the TeX; the bounded offsets `R_off` of clause (4) are part of
+`genlower_two_mixture` and `mix_two_level_positive_mass`. See `FormalResearch/ModularBootstrap/PLAN.md`.
 -/
 
 @[expose] public section
