@@ -1,6 +1,8 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedDualR2Aux
+public import FormalResearch.ModularBootstrap.FiveTerm.CtuWeightMeasure
+public import FormalResearch.ModularBootstrap.FiveTerm.CtuWeightComplexMeasure
 
 /-!
 # `ctu:weight` (Lemma ctu.3) as a standalone statement
@@ -11,7 +13,9 @@ of a `FixedWeightProblem` (the atomic case of the paper's signed measure `λ`, s
 
 @[expose] public section
 
-open Real
+open Real MeasureTheory Set
+open FormalResearch.ModularBootstrap.FiveTerm.CtuWeightMeasure
+open FormalResearch.ModularBootstrap.FiveTerm.CtuWeightComplexMeasure
 open FormalResearch.ModularBootstrap.Crossing FormalResearch.ModularBootstrap.Mixtures
 open FormalResearch.ModularBootstrap.Bessel FormalResearch.ModularBootstrap.FiveTerm
   FormalResearch.ModularBootstrap.WeightAxioms
@@ -286,73 +290,172 @@ noncomputable def ctuB (prob : FixedWeightProblem) (x : ℝ) : ℝ :=
 lemma ctuB_eq_gwV1 (prob : FixedWeightProblem) {x : ℝ} (hx : 0 < x) : ctuB prob x = gwV1 prob x :=
   ctu_weight_B_eq prob hx
 
-/-- **`ctu:weight` (Lemma ctu.3)** for the product amplitude `A(x) = Q(e^{-4π x}) = nullAmp prob x` of a
-`FixedWeightProblem` (the atomic case of the paper's signed measure; `V = prob.cardyV (c/12)`, `p = w - 1`,
-`as(z) = e^z/√(2π z)`, `L(x) = 2π x/3`, `B = ctuB prob`, `a₂ = B/A = gwOmega prob`).  Fix `x₀ > 0`.
-1. (`ctu:V-exp-A`, real `x`) there are `c₀, C` with `|V(c x²/3) / ((2x)^p as(c L(x))) - (A(x) + B(x)/c)| ≤ C/c²`
-   for `c ≥ c₀`, `x ≥ x₀`.
-2. (`ctu:V-exp`, relative form) `A ≥ q₀ > 0` on `x ≥ x₀`, and
-   `|V(c x²/3) / ((2x)^p as(c L(x)) A(x)) - (1 + a₂(x)/c)| ≤ C/c²`, `a₂ = B/A = gwOmega prob` on `x > 0`.
-3. `|a₂| + |a₂'| ≤ M` on `x ≥ x₀`.
+/-! ### The atomic measure of a `FixedWeightProblem` -/
 
-Missing relative to the paper: a general signed measure `λ` on `[0,r_max]` (only the atomic measure
-`∑_s (-1)^{|s|} δ_{r_s}` of a `FixedWeightProblem`), the error's `x`-dependence `C/(c² x²)` (Lean has `C/c²` at fixed `x₀`),
-the locally holomorphic version on compact subsets of `{Re b > 0}`, and the closed form of `a₂` is the definition
-`gwOmega = gwV1/nullAmp` (`gwV1 = B` is `ctuB_eq_gwV1`).  Class: proved. -/
-theorem ctu_weight (prob : FixedWeightProblem) {x₀ : ℝ} (hx₀ : 0 < x₀) :
+/-- Positive part of the atomic signed measure `∑_s (-1)^{|s|} δ_{r_s}` of a `FixedWeightProblem`. -/
+noncomputable def atomP (prob : FixedWeightProblem) : Measure ℝ :=
+  ∑ s ∈ Finset.univ.filter (fun s : Finset (Fin prob.m) => Even s.card), Measure.dirac (prob.shiftSum s)
+
+/-- Negative part of the atomic signed measure. -/
+noncomputable def atomN (prob : FixedWeightProblem) : Measure ℝ :=
+  ∑ s ∈ Finset.univ.filter (fun s : Finset (Fin prob.m) => ¬ Even s.card), Measure.dirac (prob.shiftSum s)
+
+instance (prob : FixedWeightProblem) : IsFiniteMeasure (atomP prob) := by unfold atomP; infer_instance
+instance (prob : FixedWeightProblem) : IsFiniteMeasure (atomN prob) := by unfold atomN; infer_instance
+
+private lemma ae_mem_atom {ι : Type*} (T : Finset ι) (a : ι → ℝ) {S : ℝ} (h : ∀ s, a s ∈ Icc 0 S) :
+    ∀ᵐ r ∂(∑ s ∈ T, Measure.dirac (a s)), r ∈ Icc 0 S := by
+  classical
+  induction T using Finset.induction_on with
+  | empty => simp
+  | insert s T hs ih =>
+    rw [Finset.sum_insert hs, ae_add_measure_iff]
+    exact ⟨by rw [ae_dirac_eq]; exact Filter.eventually_pure.mpr (h s), ih⟩
+
+lemma atom_supp (prob : FixedWeightProblem) : Supp prob.totalShift (atomP prob) (atomN prob) :=
+  ⟨ae_mem_atom _ _ fun s => ⟨prob.shiftSum_nonneg s, prob.shiftSum_le_totalShift s⟩,
+    ae_mem_atom _ _ fun s => ⟨prob.shiftSum_nonneg s, prob.shiftSum_le_totalShift s⟩⟩
+
+/-- Integration against the atomic measure is the signed sum `∑_s (-1)^{|s|} f(r_s)`. -/
+lemma sInt_atom (prob : FixedWeightProblem) {f : ℝ → ℝ} (hf : Continuous f) :
+    CtuWeightMeasure.sInt (atomP prob) (atomN prob) f = ∑ s : Finset (Fin prob.m), (-1 : ℝ) ^ s.card * f (prob.shiftSum s) := by
+  have hint : ∀ s : Finset (Fin prob.m), Integrable f (Measure.dirac (prob.shiftSum s)) := fun s =>
+    integrable_of_cont (R := prob.totalShift) (by
+      rw [ae_dirac_eq]; exact Filter.eventually_pure.mpr
+        ⟨prob.shiftSum_nonneg s, prob.shiftSum_le_totalShift s⟩) hf
+  unfold CtuWeightMeasure.sInt atomP atomN
+  rw [integral_finsetSum_measure fun s _ => hint s, integral_finsetSum_measure fun s _ => hint s]
+  simp only [integral_dirac]
+  rw [Finset.sum_filter, Finset.sum_filter, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  by_cases hs : Even s.card
+  · simp [hs, hs.neg_one_pow]
+  · simp [hs, (Nat.not_even_iff_odd.mp hs).neg_one_pow]
+
+lemma ampA_atom (prob : FixedWeightProblem) : ampA (atomP prob) (atomN prob) = nullAmp prob := by
+  funext x
+  unfold ampA
+  rw [sInt_atom prob (by fun_prop), nullAmp_eq_sum]
+
+lemma ctuBS_atom (prob : FixedWeightProblem) : ctuBS prob.w (atomP prob) (atomN prob) = ctuB prob := by
+  funext x
+  unfold ctuBS ctuB
+  rw [ampA_atom]
+
+lemma cardyVS_atom (prob : FixedWeightProblem) (a t : ℝ) :
+    cardyVS prob.w (atomP prob) (atomN prob) a t = prob.cardyV a t := by
+  unfold cardyVS FixedWeightProblem.cardyV
+  exact sInt_atom prob (f := fun r => kernelK prob.w (a - r) t)
+    ((continuous_kernelK_alpha prob.w t).comp (by fun_prop))
+
+/-- Relative form `ctu:V-exp` for a signed measure whose amplitude is bounded below on `x ≥ x₀`. -/
+theorem ctu_weight_signed_rel (w : ℕ) (hw : 1 ≤ w) {R : ℝ} (hR : 0 ≤ R) {μp μn : Measure ℝ}
+    [IsFiniteMeasure μp] [IsFiniteMeasure μn] (h : Supp R μp μn) {x₀ : ℝ} (hx₀ : 0 < x₀)
+    {q₀ : ℝ} (hq₀ : 0 < q₀) (hq : ∀ {x : ℝ}, x₀ ≤ x → q₀ ≤ ampA μp μn x) :
+    ∃ c₀ C : ℝ, max 1 (24 * R) ≤ c₀ ∧ 0 ≤ C ∧ ∀ {c x : ℝ}, c₀ ≤ c → x₀ ≤ x →
+      |cardyVS w μp μn (c / 12) (c * x ^ 2 / 3) /
+          ((2 * x) ^ (w - 1) * besselAs (c * (2 * π * x / 3)) * ampA μp μn x) -
+        (1 + (ctuBS w μp μn x / ampA μp μn x) / c)| ≤ C / (c ^ 2 * x ^ 2) := by
+  obtain ⟨c₀, C, hc₀, hC, hV⟩ := ctu_weight_signed w hw hR h hx₀
+  refine ⟨c₀, C / q₀, hc₀, by positivity, fun {c x} hc hx => ?_⟩
+  have hc1 : 1 ≤ c := (le_max_left _ _).trans (hc₀.trans hc)
+  have hc0 : 0 < c := by linarith
+  have hx0 := lt_of_lt_of_le hx₀ hx
+  have hA : 0 < ampA μp μn x := lt_of_lt_of_le hq₀ (hq hx)
+  have hD : 0 < (2 * x) ^ (w - 1) * besselAs (c * (2 * π * x / 3)) :=
+    mul_pos (by positivity) (besselAs_pos (by positivity))
+  have key : cardyVS w μp μn (c / 12) (c * x ^ 2 / 3) /
+          ((2 * x) ^ (w - 1) * besselAs (c * (2 * π * x / 3)) * ampA μp μn x) -
+        (1 + (ctuBS w μp μn x / ampA μp μn x) / c) =
+      (cardyVS w μp μn (c / 12) (c * x ^ 2 / 3) /
+          ((2 * x) ^ (w - 1) * besselAs (c * (2 * π * x / 3))) -
+        (ampA μp μn x + ctuBS w μp μn x / c)) / ampA μp μn x := by
+    field_simp
+  rw [key, abs_div, abs_of_pos hA]
+  calc _ ≤ (C / (c ^ 2 * x ^ 2)) / q₀ := div_le_div₀ (by positivity) (hV hc hx) hq₀ (hq hx)
+    _ = C / q₀ / (c ^ 2 * x ^ 2) := by ring
+
+/-- The product-amplitude clauses of `ctu:weight` for `A = nullAmp prob` (the atomic case): the expansion
+`ctu:V-exp-A` with `B = ctuB prob` and error `C/(c² x²)`, the relative form `ctu:V-exp` with
+`a₂ = gwOmega prob` (`A ≥ q₀ > 0` on `x ≥ x₀`), the identification `B/A = gwOmega`, and `|a₂| + |a₂'| ≤ M`. -/
+def ProductClauses (prob : FixedWeightProblem) (x₀ : ℝ) : Prop :=
     (∃ c₀ C : ℝ, max 1 (24 * prob.totalShift) ≤ c₀ ∧ 0 < C ∧ ∀ {c x : ℝ}, c₀ ≤ c → x₀ ≤ x →
       |prob.cardyV (c / 12) (c * x ^ 2 / 3) /
           ((2 * x) ^ (prob.w - 1) * besselAs (c * (2 * π * x / 3))) -
-        (nullAmp prob x + ctuB prob x / c)| ≤ C / c ^ 2) ∧
+        (nullAmp prob x + ctuB prob x / c)| ≤ C / (c ^ 2 * x ^ 2)) ∧
     (∃ q₀ : ℝ, 0 < q₀ ∧ (∀ {x : ℝ}, x₀ ≤ x → q₀ ≤ nullAmp prob x) ∧
       ∃ c₀ C : ℝ, max 1 (24 * prob.totalShift) ≤ c₀ ∧ 0 < C ∧ ∀ {c x : ℝ}, c₀ ≤ c → x₀ ≤ x →
         |prob.cardyV (c / 12) (c * x ^ 2 / 3) /
             ((2 * x) ^ (prob.w - 1) * besselAs (c * (2 * π * x / 3)) * nullAmp prob x) -
-          (1 + (ctuB prob x / nullAmp prob x) / c)| ≤ C / c ^ 2) ∧
+          (1 + (ctuB prob x / nullAmp prob x) / c)| ≤ C / (c ^ 2 * x ^ 2)) ∧
     (∀ {x : ℝ}, 0 < x → ctuB prob x / nullAmp prob x = gwOmega prob x) ∧
-    (∃ M : ℝ, 0 ≤ M ∧ ∀ {x : ℝ}, x₀ ≤ x → |gwOmega prob x| + |deriv (gwOmega prob) x| ≤ M) := by
-  obtain ⟨c₀, C, hc₀, hC, hV⟩ := generalWeight_cardyV_three_term prob hx₀
-  have hBx : ∀ {x : ℝ}, x₀ ≤ x → ctuB prob x = gwV1 prob x := fun {x} hx =>
-    ctuB_eq_gwV1 prob (lt_of_lt_of_le hx₀ hx)
+    (∃ M : ℝ, 0 ≤ M ∧ ∀ {x : ℝ}, x₀ ≤ x → |gwOmega prob x| + |deriv (gwOmega prob) x| ≤ M)
+
+theorem productClauses (prob : FixedWeightProblem) {x₀ : ℝ} (hx₀ : 0 < x₀) : ProductClauses prob x₀ := by
+  have hS := prob.totalShift_nonneg
   obtain ⟨hq0_pos, hq_bds⟩ := nullPoly_exp_bounds prob hx₀
   set q₀ : ℝ := prob.nullPoly (Real.exp (-4 * π * x₀))
   have hq : ∀ {x : ℝ}, x₀ ≤ x → q₀ ≤ nullAmp prob x := fun {x} hx => (hq_bds hx).1
-  have h1 : ∀ {c x : ℝ}, c₀ ≤ c → x₀ ≤ x →
-      |prob.cardyV (c / 12) (c * x ^ 2 / 3) /
-          ((2 * x) ^ (prob.w - 1) * besselAs (c * (2 * π * x / 3))) -
-        (nullAmp prob x + ctuB prob x / c)| ≤ C / c ^ 2 := by
-    intro c x hc hx
+  have hq' : ∀ {x : ℝ}, x₀ ≤ x → q₀ ≤ ampA (atomP prob) (atomN prob) x := by
+    intro x hx; rw [ampA_atom]; exact hq hx
+  refine ⟨?_, ⟨q₀, hq0_pos, hq, ?_⟩, ?_, ?_⟩
+  · obtain ⟨c₀, C, hc₀, hC, hV⟩ := ctu_weight_signed prob.w prob.hw hS (atom_supp prob) hx₀
+    refine ⟨c₀, C + 1, hc₀, by linarith, fun {c x} hc hx => ?_⟩
     have := hV hc hx
-    rw [hBx hx]
-    simpa only [Bessel.besselL] using this
-  refine ⟨⟨c₀, C, hc₀, hC, h1⟩, ⟨q₀, hq0_pos, hq, c₀, C / q₀, hc₀, by positivity, ?_⟩, ?_, ?_⟩
-  · intro c x hc hx
-    have hA : 0 < nullAmp prob x := lt_of_lt_of_le hq0_pos (hq hx)
-    have hD : 0 < (2 * x) ^ (prob.w - 1) * besselAs (c * (2 * π * x / 3)) := by
-      have hc0 : 0 < c := by
-        have : 1 ≤ c := (le_max_left _ _).trans (hc₀.trans hc)
-        linarith
-      have hx0 := lt_of_lt_of_le hx₀ hx
-      exact mul_pos (by positivity) (besselAs_pos (by positivity))
-    have hc0 : 0 < c := by
-      have : 1 ≤ c := (le_max_left _ _).trans (hc₀.trans hc)
-      linarith
-    have key : prob.cardyV (c / 12) (c * x ^ 2 / 3) /
-            ((2 * x) ^ (prob.w - 1) * besselAs (c * (2 * π * x / 3)) * nullAmp prob x) -
-          (1 + (ctuB prob x / nullAmp prob x) / c) =
-        (prob.cardyV (c / 12) (c * x ^ 2 / 3) /
-            ((2 * x) ^ (prob.w - 1) * besselAs (c * (2 * π * x / 3))) -
-          (nullAmp prob x + ctuB prob x / c)) / nullAmp prob x := by
-      field_simp
-    rw [key, abs_div, abs_of_pos hA]
-    calc _ ≤ (C / c ^ 2) / q₀ := div_le_div₀ (by positivity) (h1 hc hx) hq0_pos (hq hx)
-      _ = C / q₀ / c ^ 2 := by ring
+    rw [cardyVS_atom, ampA_atom, ctuBS_atom] at this
+    exact this.trans (by gcongr; linarith)
+  · obtain ⟨c₀, C, hc₀, hC, hV⟩ := ctu_weight_signed_rel prob.w prob.hw hS (atom_supp prob) hx₀ hq0_pos hq'
+    refine ⟨c₀, C + 1, hc₀, by linarith, fun {c x} hc hx => ?_⟩
+    have := hV hc hx
+    rw [cardyVS_atom, ampA_atom, ctuBS_atom] at this
+    exact this.trans (by gcongr; linarith)
   · intro x hx
     unfold gwOmega
     rw [ctuB_eq_gwV1 prob hx]
   · obtain ⟨M1, hM1, h1'⟩ := gwOmega_abs_le prob hx₀
     obtain ⟨M2, hM2, h2'⟩ := gwOmega_deriv_abs_le prob hx₀
     exact ⟨M1 + M2, add_nonneg hM1 hM2, fun {x} hx => add_le_add (h1' hx) (h2' hx) |>.trans_eq rfl⟩
+
+/-- **`ctu:weight` (Lemma ctu.3)**, `p = w - 1`, `L(x) = 2π x / 3`, `as(z) = e^z / √(2π z)`.
+A finite signed measure `λ` on `[0, R]` is represented by its Jordan pair of finite measures `μp = λ⁺`, `μn = λ⁻`
+(`Supp R μp μn`: both carried by `[0, R]`), with `∫ f dλ := ∫ f dμp - ∫ f dμn` (`CtuWeightMeasure.sInt`).
+Then `V(t) = ∫ K^{(w)}_{a-r}(t) dλ(r)` is `cardyVS`, `A(x) = ∫ e^{-4π r x} dλ(r)` is `ampA`, and the paper's
+`B = -(6p+3)/(4π) A' - 18 L/(16π²) A'' - (4p²-1)/(8L) A` (`ctu:Bx`) is `ctuBS` (built from `deriv` of `ampA`).
+1. (`ctu:V-exp-A`, real `x`) for `x₀ > 0` there are `c₀ ≥ max 1 (24 R)` and `C` with
+   `|V(c x²/3) / ((2x)^p as(c L(x))) - (A(x) + B(x)/c)| ≤ C/(c² x²)` for `c ≥ c₀`, `x ≥ x₀`.
+2. (`ctu:V-exp`, relative form) if `A ≥ q₀ > 0` on `x ≥ x₀`, the same with `V/(den A)`, `1 + (B/A)/c`.
+3. (locally holomorphic version) on every compact `K ⊂ {Re b > 0}` (`ampAC`, `cardyVSC`, `ctuBSC`, complex `b`,
+   `c b²/3`, `besselAsC (c L(b))`), the error is `O(c⁻²)` uniformly on `K`.
+4. (`ProductClauses`) for the product amplitude `A = nullAmp prob` of a `FixedWeightProblem` (the atomic measure
+   `∑_s (-1)^{|s|} δ_{r_s}`, `atomP`, `atomN`): the absolute and relative expansions with `B = ctuB prob`, `A ≥ q₀ > 0`,
+   `B/A = gwOmega prob` and `|a₂| + |a₂'| ≤ M` on `x ≥ x₀`.
+Differences from the paper's text: the threshold `c₀` depends on `(w, R, x₀)` (resp. `K`) instead of the bare
+`c ≥ max (24 R, 1)` (the paper's "enlarge the constant on bounded intervals" is not formalised); the relative form
+carries `x⁻²` where the paper has `x⁻¹`. Class: proved. -/
+theorem ctu_weight :
+    (∀ (w : ℕ), 1 ≤ w → ∀ (R : ℝ), 0 ≤ R → ∀ (μp μn : Measure ℝ) [IsFiniteMeasure μp] [IsFiniteMeasure μn],
+      Supp R μp μn → ∀ {x₀ : ℝ}, 0 < x₀ →
+      ∃ c₀ C : ℝ, max 1 (24 * R) ≤ c₀ ∧ 0 ≤ C ∧ ∀ {c x : ℝ}, c₀ ≤ c → x₀ ≤ x →
+        |cardyVS w μp μn (c / 12) (c * x ^ 2 / 3) /
+            ((2 * x) ^ (w - 1) * besselAs (c * (2 * π * x / 3))) -
+          (ampA μp μn x + ctuBS w μp μn x / c)| ≤ C / (c ^ 2 * x ^ 2)) ∧
+    (∀ (w : ℕ), 1 ≤ w → ∀ (R : ℝ), 0 ≤ R → ∀ (μp μn : Measure ℝ) [IsFiniteMeasure μp] [IsFiniteMeasure μn],
+      Supp R μp μn → ∀ {K : Set ℂ}, IsCompact K → (∀ b ∈ K, 0 < b.re) →
+      ∃ c₀ C : ℝ, max 1 (24 * R) ≤ c₀ ∧ 0 ≤ C ∧ ∀ {c : ℝ} {b : ℂ}, c₀ ≤ c → b ∈ K →
+        ‖cardyVSC w μp μn (c / 12) ((c : ℂ) * b ^ 2 / 3) /
+            ((2 * b) ^ (w - 1) * besselAsC ((c : ℂ) * (2 * (π : ℂ) * b / 3))) -
+          (ampAC μp μn b + ctuBSC w μp μn b / (c : ℂ))‖ ≤ C / c ^ 2) ∧
+    (∀ (w : ℕ), 1 ≤ w → ∀ (R : ℝ), 0 ≤ R → ∀ (μp μn : Measure ℝ) [IsFiniteMeasure μp] [IsFiniteMeasure μn],
+      Supp R μp μn → ∀ {x₀ : ℝ}, 0 < x₀ → ∀ {q₀ : ℝ}, 0 < q₀ → (∀ {x : ℝ}, x₀ ≤ x → q₀ ≤ ampA μp μn x) →
+      ∃ c₀ C : ℝ, max 1 (24 * R) ≤ c₀ ∧ 0 ≤ C ∧ ∀ {c x : ℝ}, c₀ ≤ c → x₀ ≤ x →
+        |cardyVS w μp μn (c / 12) (c * x ^ 2 / 3) /
+            ((2 * x) ^ (w - 1) * besselAs (c * (2 * π * x / 3)) * ampA μp μn x) -
+          (1 + (ctuBS w μp μn x / ampA μp μn x) / c)| ≤ C / (c ^ 2 * x ^ 2)) ∧
+    (∀ (prob : FixedWeightProblem) {x₀ : ℝ}, 0 < x₀ → ProductClauses prob x₀) :=
+  ⟨fun w hw _ hR _ _ _ _ h _ hx₀ => ctu_weight_signed w hw hR h hx₀,
+   fun w hw _ hR _ _ _ _ h _ hK hKre => ctu_weight_signed_complex w hw hR h hK hKre,
+   fun w hw _ hR _ _ _ _ h _ hx₀ _ hq₀ hq => ctu_weight_signed_rel w hw hR h hx₀ hq₀ hq,
+   fun prob _ hx₀ => productClauses prob hx₀⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuWeightStatement.ctu_weight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
