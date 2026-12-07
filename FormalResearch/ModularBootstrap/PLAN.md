@@ -57,14 +57,16 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    `pmix_main_1_levels`, and the liminf `pmix_main_1_liminf` (unconditional: `GeneralWeight.pmix_liminf_unconditional`); (2) `pmix_main_2_duality`, `pmix_main_2_weak_eq`, `pmix_main_2_integer`; (3) `pmix_main_3_vague`,
    `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window` (rebased chart for the first two); (5) `pmix_main_5_threshold`,
    `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`;
-   Corollary PM-S for finitely atomic `lambda` through `CommonSource.ofCriterion`, `pmix_dominated_*`. Not assembled, and missing
-   from the Lean inputs: clause (4) is partly done in `Mixtures/MixtureClarkTransport.lean` (`pmix_main_4`: `genlower_two_mixture`, the `D_2` bound uniform on
-   compact `J` at the original charge, and `mix_two_level_positive_mass`, positive mass at `t_1` below `A_2^*`, both by the rebase transport
-   of `ftlfw_hb_mixture`); its exclusion above `A_2^*` at bounded offsets and its vague limit to `mu_alpha` are not formalised for mixtures; the mixture forms of the attainment of `B_n` by measures with the infinite-order LP limit, of the vague limit
-   `sum_j omega_j delta_{z_j}` at `tau_n >= B_n - o(n^{1/3})`, and of the exact clusters `dsl:hb-clusters` (in (5)); the weak extremal
-   `g_*` and its support statement in (2); the log first-cluster asymptotic `pmix:D1`, the single-atom statement and the no-escape
-   clause in (3) (the window asymptotic is the only first-cluster form); the composition of the rebased-chart vague limit with the original
-   chart (`rebase_vague_iff`, PM.1(c)); and the non-atomic signed `lambda` of PM-S, whose source interface is finite-indexed.
+   Corollary PM-S for finitely atomic `lambda` through `CommonSource.ofCriterion`, `pmix_dominated_*`. Clause (4) is done in `Mixtures/MixtureClarkAssembly.lean` (`pmix_main_4_full`; Corollary 2.2 `gt:2.4`, `gt:2.5`, `gt:2.6` for
+   mixtures: `gt_2_4_mixture`, `gt_2_4_moving_lower_mixture`) from `Mixtures/MixtureClarkTransport.lean` (`pmix_main_4`: `genlower_two_mixture`,
+   the `D_2` bound uniform on compact `J` at the original charge, and `mix_two_level_positive_mass`, positive mass at `t_1` below `A_2^*`, both by
+   the rebase transport of `ftlfw_hb_mixture`), `MixtureClarkExclusion.mix_two_level_exclusion` (exclusion above `A_2^*`) and
+   `MixtureClarkVague.mix_theorem_two_six` (vague limit to `mu_alpha`, original chart). The original-chart vague limit of (5) is
+   `mix_hb_vagueLimit` and the log first-cluster asymptotic of (3) is `pmix_D1`. Not assembled, and missing from the Lean inputs: the mixture
+   forms of the attainment of `B_n` by measures with the infinite-order LP limit, and of the exact clusters `dsl:hb-clusters` (in (5)); the weak
+   extremal `g_*` and its support statement in (2); the single-atom statement and the no-escape clause in (3) (the window asymptotic is the
+   only first-cluster form; the Airy vague limit of (3) is stated in the rebased chart); the derived statements of Corollary 2.2 (b)
+   (`tau_j = ... + o(1)`, higher-level clustering); and the non-atomic signed `lambda` of PM-S, whose source interface is finite-indexed.
    The `pmix:main` threshold and offset statements in (5) are for `B_n = M.hbB`, with the offset bound stated for every weakly feasible
    threshold with a test nonnegative at the prescribed sites (the identification with `B_n` is not stated), and the offset bound excludes
    vacuum slack `C_vac > 0` (`ftlfw_hb_commonSource_slack` exists for `CommonSource`, not for mixtures).
@@ -265,8 +267,7 @@ Each step names its inputs. "Check" marks a question to settle before writing Le
    general weight), not the upper expansion or `gamma_0`; the FIVE-L phase theorem (`lowerPhase_virasoro`) works on weakly feasible tests, so export that consequence directly.
 2. *PM-0b remainder: done* (`Mixtures/Jets{Concavity,PoissonForm,PoissonJets,RegDetuning,RegDetuningBridge,RegSmooth}`: `ctu:jets` (a) Poisson form and `z^2` coefficient, `ctu:common-functional` two-sided `D_eps` and smoothness at `z = 1`, strict concavity of `j(w,A)`). Not formalised: the Hessian formula (a separate clause) and `1 + sqrt2 < cosh(pi/2)`.
 3. *`pmix:rigidity` rest:* (b) and (c) for mixtures **done** (original-chart vague limit `mix_hb_vagueLimit`, exclusion above `A_2^*` `mix_two_level_exclusion`, Clark vague limit `mix_theorem_two_six`; `RebaseAffine` discharges the local finiteness of `rebase_vague_iff`). `pmix:D1` **done** (`MixtureD1.pmix_D1`; the shrinking-window refinement is not formalised).
-4. *PM-S0, PM-3A, PM-3R, INT-2HB, HB1: done* for `CommonSource` (PM-S0 at atomic scope) and, for the thresholds, occupancy and reserve, finite mixtures in the original parameter (section 2.1). Open: the original-chart
-   vague limit for mixtures, non-atomic `lambda`, the exclusion above `A_2^*` and the vague limit of clause (4) for mixtures (the `D_2` bound and positive mass at `m_0 = 2` are done). Lemma WR (`lemma_WR`) is stated for the HB levels only (general real-entire `N`
+4. *PM-S0, PM-3A, PM-3R, INT-2HB, HB1: done* for `CommonSource` (PM-S0 at atomic scope) and, for the thresholds, occupancy and reserve, finite mixtures in the original parameter (section 2.1). Open: non-atomic `lambda` (the original-chart vague limit, the exclusion above `A_2^*` and the vague limit of clause (4) for mixtures are done). Lemma WR (`lemma_WR`) is stated for the HB levels only (general real-entire `N`
    not stated; integrability of the tests is a hypothesis, which PM-3A discharges).
 5. *PM-5 assembly:* Best next steps, item 2.
 
@@ -906,7 +907,7 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
 - **UP** (no paper label; `pmix:ramped` at one component): done at every weight.
 
 ### 7.4 Two-level curve and soft-edge stability
-- **TL** (`gt:2.1`, `se:3.2`, `se:3.1`, `se:cdual`, `se:terminal-stability` done; `gt:2.4` (aliases `gt:2.5`, `gt:2.6`), `gt:hb`, `se:3.3` partial): `gt:2.4` partial only for mixtures (PM-3); `gt:hb` for `CommonSource` and `FixedWeightProblem` at every strict HB level (HB1: `gt_hb_levels`; open: the exact first atom of `sr:single-level`, non-atomic `lambda`);
+- **TL** (`gt:2.1`, `se:3.2`, `se:3.1`, `se:cdual`, `se:terminal-stability` done; `gt:2.4` (aliases `gt:2.5`, `gt:2.6`), `gt:hb`, `se:3.3` partial): `gt:2.4` for mixtures: leading-order boundary, moving-site lower bound, existence, exclusion, vague limit and first atom weight done (`gt_2_4_mixture`, `Mixtures/MixtureClarkAssembly`); partial only in the derived `tau_j` and higher-level statements of (b); `gt:hb` for `CommonSource` and `FixedWeightProblem` at every strict HB level (HB1: `gt_hb_levels`; open: the exact first atom of `sr:single-level`, non-atomic `lambda`);
   `se:cdual` done (`se_cdual_fixedWeight`, `_fixedWeight_singleton`, `_floor`, `_common`, `_mixture` in `TwoLevel/ConstrainedDualitySE.lean`: unconditional at every fixed charge in range); `se:3.3` zero and compact offsets (`se_crossing_corollary_offset`) for the two-zero designs; `se:3.1` done (`clark_stability`, `tendsto_clarkKappa2_atTop`);
   `se:terminal-stability` done, all clauses, for fixed strict HB data (`se_terminal_stability_boundary` in `Stability/HbBoundaryCoord`: expansion `se:multilevel-slope` `hbMultiI_expansion`, `b_m > 0`, `I_N > 0` and `se:terminal-slope` (`hb_stability`), boundary chart `Z_m` with signs, `se:hb-boundary-diff`); `se:common-shift` is `hbCommonShift_lt_one`. `theorem_SE7`,
   `theorem_SE7_uniform` are the Virasoro `O(log c')` forms.
@@ -1091,8 +1092,8 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 
 **`positive_mixtures.tex`** (17)
 - P / PM: `pmix:rebase`, `pmix:weight`, `pmix:crossing`, `pmix:jets`, `pmix:punif`, `pmix:ramped`, `pmix:smooth`, `pmix:o1`,
-  `pmix:vac`, `pmix:duality`, `pmix:rigidity` (mixtures: clause (4)'s `D_2` bound and positive mass, `genlower_two_mixture`, `mix_two_level_positive_mass` in `Mixtures/MixtureClarkTransport.lean`), `pmix:floor-criterion`, `pmix:dominated` (`Mixtures/PmixMain.lean`: `pmix_dominated_o1`, `pmix_dominated_duality`, `pmix_dominated_rigidity`, `pmix_dominated_hb_levels`, `pmix_dominated_threshold`, `pmix_dominated_occupancy`, `pmix_dominated_offset_lower`; atomic `lambda` only)
-- PL / PM: `pmix:main` (assembly of clauses (1), (2), (3), (5) in `Mixtures/PmixMain.lean`: `pmix_main_1_two_sided`, `pmix_main_1_levels`, `pmix_main_1_liminf`, `pmix_main_2_duality`, `pmix_main_2_weak_eq`, `pmix_main_2_integer`, `pmix_main_3_vague`, `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window`, `pmix_main_5_threshold`, `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`; clause (4) partly: `pmix_main_4` in `Mixtures/MixtureClarkTransport.lean` (`genlower_two_mixture`, `mix_two_level_positive_mass`); its exclusion and vague limit not formalised; the TeX has no offset clause in (3)), `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
+  `pmix:vac`, `pmix:duality`, `pmix:rigidity` (mixtures: clause (4), `pmix_main_4_full` in `Mixtures/MixtureClarkAssembly.lean`: `genlower_two_mixture`, `mix_two_level_positive_mass` in `Mixtures/MixtureClarkTransport.lean`, `mix_two_level_exclusion`, `mix_theorem_two_six`), `pmix:floor-criterion`, `pmix:dominated` (`Mixtures/PmixMain.lean`: `pmix_dominated_o1`, `pmix_dominated_duality`, `pmix_dominated_rigidity`, `pmix_dominated_hb_levels`, `pmix_dominated_threshold`, `pmix_dominated_occupancy`, `pmix_dominated_offset_lower`; atomic `lambda` only)
+- PL / PM: `pmix:main` (assembly of clauses (1), (2), (3), (5) in `Mixtures/PmixMain.lean`: `pmix_main_1_two_sided`, `pmix_main_1_levels`, `pmix_main_1_liminf`, `pmix_main_2_duality`, `pmix_main_2_weak_eq`, `pmix_main_2_integer`, `pmix_main_3_vague`, `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window`, `pmix_main_5_threshold`, `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`; clause (4): `pmix_main_4_full` in `Mixtures/MixtureClarkAssembly.lean` (`pmix_main_4`, `mix_two_level_exclusion_bdd`, `mix_theorem_two_six`); the TeX has no offset clause in (3)), `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
 
 **`recalled_paper1.tex`** (24)
 - R / REC: `lam:Q2`, `thm:airy-product` (added at QIprojects `b4ea36af1` for PM.12(c)), `ap:thmD` (`thm:airy-defect`), `ap:corD1`, `ap:lemH`, `ap:lemFR`, `ap:lemHp`, `ap:thmQ` (`thm:airy-quadrature`),
