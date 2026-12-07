@@ -1370,6 +1370,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.DominatedHB
 public import FormalResearch.ModularBootstrap.Mixtures.PmixMain
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureClarkTransport
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureClarkAssembly
+public import FormalResearch.ModularBootstrap.Mixtures.HankelClarkTwoLevel
 public import FormalResearch.ModularBootstrap.Mixtures.CommonSourceProblem
 public import FormalResearch.ModularBootstrap.Mixtures.SourceHBLimits
 public import FormalResearch.ModularBootstrap.Mixtures.HBTheorem
