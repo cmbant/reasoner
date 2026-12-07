@@ -59,7 +59,7 @@ theorem P1_pt {Rx Rn Ax An εx uR ηA K2 KA w : ℝ} (hRn : 0 ≤ Rn) (hAn : 0 <
   refine h.trans (mul_le_mul_of_nonneg_left ?_ hrn)
   nlinarith only [huw, hηA]
 
-theorem q_pt {qx qn Nx Nn ax ann Csx Csn Cs cm k vx vn Ax An ηA _r kq0 rn Lc K1 Kq K3 Kr εx εn w : ℝ}
+theorem q_pt {qx qn Nx Nn ax ann Csx Csn Cs cm k vx vn Ax An ηA r kq0 rn Lc K1 Kq K3 Kr εx εn w : ℝ}
     (hax : 0 < ax) (hann : 0 < ann) (hx : qx * ax = Nx) (hn : qn * ann = Nn)
     (hNx : Nx = Csx * cm * ((k * vx) ^ (1 / 2 : ℝ) * Real.exp (-Ax)))
     (hNn : Nn = Csn * cm * ((k * vn) ^ (1 / 2 : ℝ) * Real.exp (-An)))

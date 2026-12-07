@@ -51,7 +51,7 @@ lemma exists_clark_count {α : ℝ} (_hα : Real.sin α ≠ 0) {R : ℝ} (_hR1 :
     linarith
 
 /-- The arc node sum of `ShellHBData.clark` equals the Clark node sum `pNodesClarkSrc` over `[1, N]`. -/
-lemma pNodesHBSrc_clark_eq {_C : CommonSource} {α : ℝ} (hα : Real.sin α ≠ 0) (src : ShiftSource)
+lemma pNodesHBSrc_clark_eq {C : CommonSource} {α : ℝ} (hα : Real.sin α ≠ 0) (src : ShiftSource)
     (c' R ℓ : ℝ) (g : ℝ → ℝ) (k : ℕ) {N : ℕ} (hR1 : clarkNode α 1 < R)
     (hN : ∀ n : ℕ, 1 ≤ n → (n ≤ N ↔ -R < clarkNode α n))
     (hN_ne : ∀ n : ℕ, 1 ≤ n → clarkNode α n ≠ -R) :
