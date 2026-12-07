@@ -1334,6 +1334,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZNuVLatticeSum
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuVBound
 public import FormalResearch.ModularBootstrap.Spin.SpinZBeffBound
 public import FormalResearch.ModularBootstrap.Spin.SpinZPaper
+public import FormalResearch.ModularBootstrap.Spin.SpinZK1Literal
+public import FormalResearch.ModularBootstrap.Spin.SpinZK1Paper
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
