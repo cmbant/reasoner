@@ -268,4 +268,132 @@ lemma moment_part : ∃ C : ℝ, 0 ≤ C ∧ ∀ {a b ε₀ ε₁ : ℝ} {e e' :
   rw [abs_le]
   constructor <;> nlinarith only [hq.1, hq.2, hq2.1, hq2.2, hq3.1, hq3.2, hq4.1, hq4.2, hx1, hx2, hx3, hx4, hCp, hCs, hKla, hCm, hCw]
 
+/-- **The chart assembly of `ctu:tip-kernel` (3) in the variable `w = κσ`.** -/
+theorem core_finite_part : ∃ K : ℝ, 0 ≤ K ∧ ∀ {a b ε₀ ε₁ B Ā₀ Ā₁ : ℝ} {e e' Ā Ā' : ℝ → ℝ},
+    a ≤ -11 → 12 ≤ b → 0 ≤ ε₀ → ε₀ ≤ 1 / 4 → 0 ≤ ε₁ → ε₁ ≤ 1 / 2 → 0 ≤ B →
+    (∀ w ∈ Icc a b, HasDerivAt e (e' w) w) → ContinuousOn e' (Icc a b) → (∀ w ∈ Icc a b, |e w| ≤ ε₀) →
+    (∀ w ∈ Icc a b, |e' w| ≤ ε₁) →
+    (∀ w ∈ Icc a b, HasDerivAt Ā (Ā' w) w) → ContinuousOn Ā' (Icc a b) →
+    (∀ w ∈ Icc a b, |Ā w - Ā₀ - Ā₁ * w| ≤ B * w ^ 2) → (∀ w ∈ Icc a b, |Ā' w - Ā₁| ≤ B * |w|) →
+    |(∫ w in a..b, airyWindowKernel (w + e w) * (1 + e' w) * Ā w) - airyWindowFinitePart Ā Ā₀ Ā₁ b| ≤
+      K * (B * (1 + Real.log b + ε₀ * √b) + |Ā₀| * (b ^ (-(2) : ℝ) + ε₀ * b ^ (-(3 / 2) : ℝ) + 1 / a ^ 2) +
+        |Ā₁| * (1 / b + ε₀ * b ^ (-(1 / 2) : ℝ) + ε₁ * (1 + √b) + 1 / a ^ 2)) := by
+  obtain ⟨Cm, hCm, hmass⟩ := mass_part
+  obtain ⟨Cmo, hCmo, hmom⟩ := moment_part
+  obtain ⟨Lq, hLq, hlsq⟩ := lobe_sq_int
+  obtain ⟨Kr, hKr, hrem⟩ := remainder_shift
+  refine ⟨Cm + Cmo + Lq + Kr, by positivity, ?_⟩
+  intro a b ε₀ ε₁ B Ā₀ Ā₁ e e' Ā Ā' ha hb hε0 hε hε1 hε1' hB hd hc he he' hdA hcA hr1 hr2
+  have hab : a ≤ b := by linarith
+  have hb0 : 0 < b := by linarith
+  have ha0 : a ≤ 0 := by linarith
+  have h0m : (0 : ℝ) ∈ Icc a b := ⟨ha0, hb0.le⟩
+  have hGc := G_continuousOn hd hc
+  have hAc : ContinuousOn Ā (Icc a b) := fun w hw => (hdA w hw).continuousAt.continuousWithinAt
+  set r : ℝ → ℝ := fun w => Ā w - Ā₀ - Ā₁ * w with hrdef
+  set r' : ℝ → ℝ := fun w => Ā' w - Ā₁ with hr'def
+  have hdr : ∀ w ∈ Icc a b, HasDerivAt r (r' w) w := fun w hw => by
+    have h3 := ((hdA w hw).sub_const Ā₀).sub ((hasDerivAt_id w).const_mul Ā₁)
+    convert h3 using 1
+    · funext z; rfl
+    · simp [hr'def]
+  have hrc : ContinuousOn r (Icc a b) := fun w hw => (hdr w hw).continuousAt.continuousWithinAt
+  have hcr : ContinuousOn r' (Icc a b) := hcA.sub continuousOn_const
+  have hch : ContinuousOn (fun w => w + e w) (Icc a b) := fun w hw =>
+    (chart_hasDerivAt (hd w hw)).continuousAt.continuousWithinAt
+  -- the decomposition of the integral
+  have c1 : ContinuousOn (fun w => airyWindowKernel (w + e w) * (1 + e' w)) (Icc a b) := hGc
+  have c2 : ContinuousOn (fun w => w * (airyWindowKernel (w + e w) * (1 + e' w))) (Icc a b) := continuousOn_id.mul hGc
+  have c3 : ContinuousOn (fun w => (airyWindowKernel (w + e w) * (1 + e' w)) * r w) (Icc a b) := hGc.mul hrc
+  have i1 : IntervalIntegrable (fun w => airyWindowKernel (w + e w) * (1 + e' w)) volume a b := c1.intervalIntegrable_of_Icc hab
+  have i2 : IntervalIntegrable (fun w => w * (airyWindowKernel (w + e w) * (1 + e' w))) volume a b := c2.intervalIntegrable_of_Icc hab
+  have i3 : IntervalIntegrable (fun w => (airyWindowKernel (w + e w) * (1 + e' w)) * r w) volume a b := c3.intervalIntegrable_of_Icc hab
+  have hdec : (∫ w in a..b, airyWindowKernel (w + e w) * (1 + e' w) * Ā w) =
+      Ā₀ * (∫ w in a..b, airyWindowKernel (w + e w) * (1 + e' w)) +
+        Ā₁ * (∫ w in a..b, w * (airyWindowKernel (w + e w) * (1 + e' w))) +
+        ∫ w in a..b, (airyWindowKernel (w + e w) * (1 + e' w)) * r w := by
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+      ← intervalIntegral.integral_add (i1.const_mul _) (i2.const_mul _),
+      ← intervalIntegral.integral_add ((i1.const_mul _).add (i2.const_mul _)) i3]
+    refine intervalIntegral.integral_congr (fun w _ => ?_)
+    simp only [hrdef]; ring
+  have hsplit : (∫ w in a..b, (airyWindowKernel (w + e w) * (1 + e' w)) * r w) =
+      (∫ w in a..0, (airyWindowKernel (w + e w) * (1 + e' w)) * r w) +
+        ∫ w in (0 : ℝ)..b, r w * (airyWindowKernel (w + e w) * (1 + e' w)) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0)
+      (i3.mono_set (by rw [uIcc_of_le ha0, uIcc_of_le hab]; exact Icc_subset_Icc le_rfl hb0.le))
+      (i3.mono_set (by rw [uIcc_of_le hb0.le, uIcc_of_le hab]; exact Icc_subset_Icc ha0 le_rfl))]
+    congr 1
+    exact intervalIntegral.integral_congr (fun w _ => by simp only [mul_comm])
+  -- the pieces
+  have hP0 := hmass (a := a) (b := b) (ε₀ := ε₀) ha hb hε0 hε hd hc he (fun w hw => (he' w hw).trans hε1')
+  have hP1 := hmom (a := a) (b := b) (ε₀ := ε₀) (ε₁ := ε₁) ha hb hε0 hε hε1 hε1' hd hc he he'
+  have hsub : Icc (0 : ℝ) b ⊆ Icc a b := Icc_subset_Icc ha0 le_rfl
+  obtain ⟨hrint, hrb⟩ := hrem (b := b) (ε₀ := ε₀) (B := B) (e := e) (e' := e') (r := r) (r' := r') hb hε0 hε hB
+    (fun w hw => hd w (hsub hw)) (hc.mono hsub) (fun w hw => he w (hsub hw))
+    (fun w hw => (he' w (hsub hw)).trans hε1') (fun w hw => hdr w (hsub hw)) (hcr.mono hsub)
+    (fun w hw => ⟨hr1 w (hsub hw), by
+      have := hr2 w (hsub hw); rwa [abs_of_nonneg hw.1] at this⟩)
+  have hlobe : |∫ w in a..0, (airyWindowKernel (w + e w) * (1 + e' w)) * r w| ≤ Lq * B := by
+    have hsub0 : Icc a 0 ⊆ Icc a b := Icc_subset_Icc le_rfl hb0.le
+    have hg : ContinuousOn (fun w => B * (w ^ 2 * (|airyWindowKernel (w + e w)| * (1 + e' w)))) (Icc a 0) :=
+      continuousOn_const.mul ((continuousOn_id.pow 2).mul ((continuous_abs.comp_continuousOn
+        (continuous_kernel.comp_continuousOn (hch.mono hsub0))).mul (continuousOn_const.add (hc.mono hsub0))))
+    have hgi : IntervalIntegrable (fun w => B * (w ^ 2 * (|airyWindowKernel (w + e w)| * (1 + e' w)))) volume a 0 :=
+      hg.intervalIntegrable_of_Icc ha0
+    have h1 := intervalIntegral.norm_integral_le_of_norm_le ha0
+      (f := fun w => (airyWindowKernel (w + e w) * (1 + e' w)) * r w)
+      (Eventually.of_forall fun w hw => by
+        have hw' : w ∈ Icc a b := hsub0 ⟨hw.1.le, hw.2⟩
+        have h2 : 0 ≤ 1 + e' w := by linarith [abs_le.mp ((he' w hw').trans hε1')]
+        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg h2]
+        calc |airyWindowKernel (w + e w)| * (1 + e' w) * |r w|
+            ≤ |airyWindowKernel (w + e w)| * (1 + e' w) * (B * w ^ 2) :=
+              mul_le_mul_of_nonneg_left (hr1 w hw') (by positivity)
+          _ = _ := by ring) hgi
+    rw [Real.norm_eq_abs] at h1
+    refine h1.trans ?_
+    rw [intervalIntegral.integral_const_mul]
+    have := hlsq ha0 (fun w hw => hd w (hsub0 hw)) (hc.mono hsub0)
+      (fun w hw => (he w (hsub0 hw)).trans (by linarith)) (fun w hw => (he' w (hsub0 hw)).trans hε1')
+    nlinarith only [this, hB]
+  -- assemble
+  have hFP : airyWindowFinitePart Ā Ā₀ Ā₁ b = Ā₀ * P0 b + Ā₁ * P1 b + ∫ w in (0 : ℝ)..b, r w * airyWindowDensity w := by
+    rw [finitePart_eq]
+  rw [hdec, hsplit, hFP]
+  have e1 : Ā₀ * (∫ w in a..b, airyWindowKernel (w + e w) * (1 + e' w)) +
+        Ā₁ * (∫ w in a..b, w * (airyWindowKernel (w + e w) * (1 + e' w))) +
+        ((∫ w in a..0, (airyWindowKernel (w + e w) * (1 + e' w)) * r w) +
+          ∫ w in (0 : ℝ)..b, r w * (airyWindowKernel (w + e w) * (1 + e' w))) -
+      (Ā₀ * P0 b + Ā₁ * P1 b + ∫ w in (0 : ℝ)..b, r w * airyWindowDensity w) =
+      Ā₀ * ((∫ w in a..b, airyWindowKernel (w + e w) * (1 + e' w)) - P0 b) +
+        Ā₁ * ((∫ w in a..b, w * (airyWindowKernel (w + e w) * (1 + e' w))) - P1 b) +
+        (∫ w in a..0, (airyWindowKernel (w + e w) * (1 + e' w)) * r w) +
+        ((∫ w in (0 : ℝ)..b, r w * (airyWindowKernel (w + e w) * (1 + e' w))) -
+          ∫ w in (0 : ℝ)..b, r w * airyWindowDensity w) := by ring
+  rw [e1]
+  have t1 : |Ā₀ * ((∫ w in a..b, airyWindowKernel (w + e w) * (1 + e' w)) - P0 b)| ≤
+      |Ā₀| * (Cm * (b ^ (-(2) : ℝ) + ε₀ * b ^ (-(3 / 2) : ℝ) + 1 / a ^ 2)) := by
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_left hP0 (abs_nonneg _)
+  have t2 : |Ā₁ * ((∫ w in a..b, w * (airyWindowKernel (w + e w) * (1 + e' w))) - P1 b)| ≤
+      |Ā₁| * (Cmo * (1 / b + ε₀ * b ^ (-(1 / 2) : ℝ) + ε₁ * (1 + √b) + 1 / a ^ 2)) := by
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_left hP1 (abs_nonneg _)
+  have hlog : 0 ≤ Real.log b := Real.log_nonneg (by linarith)
+  have hT : 0 ≤ B * (1 + Real.log b + ε₀ * √b) := by positivity
+  have hBT : B ≤ B * (1 + Real.log b + ε₀ * √b) := by
+    have : 0 ≤ ε₀ * √b := by positivity
+    nlinarith only [hB, hlog, this]
+  have hA1 : 0 ≤ |Ā₀| * (b ^ (-(2) : ℝ) + ε₀ * b ^ (-(3 / 2) : ℝ) + 1 / a ^ 2) := by positivity
+  have hA2 : 0 ≤ |Ā₁| * (1 / b + ε₀ * b ^ (-(1 / 2) : ℝ) + ε₁ * (1 + √b) + 1 / a ^ 2) := by positivity
+  have a1 := abs_le.mp t1
+  have a2 := abs_le.mp t2
+  have a3 := abs_le.mp hlobe
+  have a4 := abs_le.mp hrb
+  rw [abs_le]
+  constructor <;> nlinarith only [a1.1, a1.2, a2.1, a2.2, a3.1, a3.2, a4.1, a4.2, hT, hBT, hA1, hA2, hCm, hCmo, hLq, hKr]
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuT3Core.core_finite_part' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms core_finite_part
+
 end FormalResearch.ModularBootstrap.FiveTerm.CtuT3Core
