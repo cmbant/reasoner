@@ -1407,6 +1407,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNear
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNearExp
 public import FormalResearch.ModularBootstrap.Mixtures.SingleLevelSrc
 public import FormalResearch.ModularBootstrap.Mixtures.SingleLevelMixture
+public import FormalResearch.ModularBootstrap.Mixtures.SigmaGapFixedWeight
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
 public import FormalResearch.ModularBootstrap.Mixtures.Ramped
@@ -2160,6 +2161,8 @@ public import FormalResearch.ModularBootstrap.Upper.FiniteReal.PropertyP
 public import FormalResearch.ModularBootstrap.Upper.FiniteReal.Diagonal
 public import FormalResearch.ModularBootstrap.Upper.FiniteReal.VacuumLimit
 public import FormalResearch.ModularBootstrap.Summary.N1FixedWeightSummary
+public import FormalResearch.ModularBootstrap.Summary.GtHbOneFixedWeight
+public import FormalResearch.ModularBootstrap.Summary.N1FixedWeightSummaryFull
 
 /-!
 # Modular Bootstrap at Large Central Charge
