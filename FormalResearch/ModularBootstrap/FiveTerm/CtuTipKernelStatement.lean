@@ -3,6 +3,7 @@ module
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE7GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperA5WindowFinitePart
 public import FormalResearch.ModularBootstrap.FiveTerm.CtuTipKernelMoment
+public import FormalResearch.ModularBootstrap.FiveTerm.CtuTipKernelMomentK1
 
 /-!
 # `ctu:tip-kernel` (Lemma ctu.4b) as a standalone statement
@@ -57,6 +58,14 @@ theorem ctu_tip_kernel (prob : FixedWeightProblem) :
           ∫ y in Ioc xiStar (chiShOf (gwUpperDatum prob).toOuterStripDatum P c (2 * (Nsplit P c : ℝ) + 1 / 2)),
             2 * deriv (McOf (gwUpperDatum prob).toOuterStripDatum P c) y * (y - xiStar)) -
         (-(|airyZero 1| * lam c / kappaComb))| ≤ C / c) ∧
+    (∀ P : CutoffParams, P.ν0 ≤ kTip / 10 → ∃ C c1 : ℝ, 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ d : ℝ,
+      |d| ≤ 1 / 100 → |d| ≤ c ^ (-(1 / 3) : ℝ) →
+      |((chi1Of (gwUpperDatum prob).toOuterTipDatum P c d - xiStar) +
+          2 * ∑ k ∈ Finset.Icc 2 (Nsplit P c / 2),
+            (chiTildeOf (gwUpperDatum prob).toOuterTipDatum P c k - xiStar) -
+          ∫ y in Ioc xiStar (chiShOf (gwUpperDatum prob).toOuterStripDatum P c (((Nsplit P c / 2 : ℕ) : ℝ) + 1 / 2)),
+            2 * deriv (McOf (gwUpperDatum prob).toOuterStripDatum P c) y * (y - xiStar)) -
+        (-(|airyZero 1| * lam c / kappaComb))| ≤ C / c) ∧
     ∃ K : ℝ, 0 < K ∧ ∀ {a S B A₀ A₁ : ℝ} {A A' : ℝ → ℝ}, a ≤ 0 → 10 ≤ S → 0 ≤ B →
       (∀ v ∈ Icc a S, HasDerivAt A (A' v) v) → ContinuousOn A' (Icc 0 S) →
       (∀ v ∈ Icc a S, |A v - A₀ - A₁ * v| ≤ B * v ^ 2) →
@@ -64,7 +73,8 @@ theorem ctu_tip_kernel (prob : FixedWeightProblem) :
       |(∫ v in a..S, A v * airyWindowKernel v) + A₀ * airyWindowMass a +
         A₁ * airyWindowFirstMoment a - airyWindowFinitePart A A₀ A₁ S| ≤
         K * (B * (1 + Real.log S) + |A₀| * S ^ (-2 : ℝ) + |A₁| / S) :=
-  ⟨UpperE7GW.gw_e7 prob, fun P hν => CtuTipKernelMoment.linear_moment_cut _ P hν, weighted_window_finite_part⟩
+  ⟨UpperE7GW.gw_e7 prob, fun P hν => CtuTipKernelMoment.linear_moment_cut _ P hν,
+    fun P hν => CtuTipKernelMomentK1.linear_moment_cut_K1 _ P hν, weighted_window_finite_part⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuTipKernelStatement.ctu_tip_kernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
