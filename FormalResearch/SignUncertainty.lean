@@ -1059,6 +1059,7 @@ public import FormalResearch.SignUncertainty.FctWarpSqOuter
 public import FormalResearch.SignUncertainty.FctBumpRegimes
 public import FormalResearch.SignUncertainty.FctBumpMidRegime
 public import FormalResearch.SignUncertainty.FctBumpDecomp
+public import FormalResearch.SignUncertainty.WindowPairingAsym
 public import FormalResearch.CohnElkies
 
 /-!
