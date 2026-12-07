@@ -1004,16 +1004,16 @@ private lemma fctInner_u_sq_sym {c : ℝ} (hc0 : 0 < c) :
     nlinarith only [hu0]
   · rw [iteratedDeriv_one]
     have hd : deriv (fun x : ℝ => x ^ 2) u = 2 * u := by
-      simpa using (hasDerivAt_pow 2 u).deriv
+      simp
     rw [hd, Nat.cast_one, show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one,
       abs_of_nonneg (by linarith only [hu0])]
     linarith only [hu0]
   · rcases eq_or_lt_of_le (by omega : 2 ≤ r) with rfl | hr2
     · rw [iteratedDeriv_succ, iteratedDeriv_one]
       have hd1 : deriv (fun x : ℝ => x ^ 2) = fun x : ℝ => 2 * x := by
-        ext x; simpa using (hasDerivAt_pow 2 x).deriv
+        ext x; simp
       have hd2 : deriv (fun x : ℝ => 2 * x) u = 2 := by
-        simpa using ((hasDerivAt_id u).const_mul (2 : ℝ)).deriv
+        simp
       rw [hd1, hd2, Nat.cast_ofNat, sub_self, Real.rpow_zero, mul_one, abs_of_pos (by norm_num)]
     · have hzero : iteratedDeriv r (fun x : ℝ => x ^ 2) u = 0 := by
         obtain ⟨k, rfl⟩ : ∃ k, r = k + 3 := ⟨r - 3, by omega⟩
@@ -1021,8 +1021,8 @@ private lemma fctInner_u_sq_sym {c : ℝ} (hc0 : 0 < c) :
           ext x
           rw [iteratedDeriv_succ, iteratedDeriv_one]
           have hd1 : deriv (fun y : ℝ => y ^ 2) = fun y => 2 * y := by
-            ext y; simpa using (hasDerivAt_pow 2 y).deriv
-          rw [hd1]; simpa using ((hasDerivAt_id x).const_mul (2 : ℝ)).deriv
+            ext y; simp
+          rw [hd1]; simp
         have h3 : ∀ m : ℕ, ∀ x : ℝ, iteratedDeriv (m + 3) (fun y : ℝ => y ^ 2) x = 0 := by
           intro m
           induction m with

@@ -9,7 +9,7 @@ public import FormalResearch.Special.AiryZeroSpacing
 # FIVE-U package E8, part 16: the good Airy radius `R_N` between `|a_N|` and `|a_{N+1}|`
 
 `E8 (iv)` (`cts:Wtip-local`) needs a circle `|u| = R_N` with `|a_N| < R_N < |a_{N+1}|` at distance `≳ N^{-1/3}` from both, on which
-`|Ai|²` is bounded below by `(1/(25π)) (1+R)^{-1/2} e(u)` and the Hermite-Biehler ratios satisfy `‖R_±‖ e ≤ 30 √π`
+`|Ai|²` is bounded below by `(1/(25π)) (1+R)^{-1/2} e(u)` and the Hermite-Biehler ratios satisfy `‖R_±‖ e ≤ 30 √π` on the respective half circles
 (Paper I, `Special/AiryGoodCircles`, `AiryRatioBounds`; there the radius is only localised to `[k, k+1]`, here to the zero cell `N`).
 
 * `good_circle_of_phase`: the lower bound for `|Ai|²` on every circle of radius `r ≥ 10` with `(2/3) r^{3/2} ∈ π/4 + πℕ`

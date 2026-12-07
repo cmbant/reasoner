@@ -13,7 +13,7 @@ property (Q)): for `f` entire with `|f(u)| ≤ C (1+|u|)^ν e(u)`, `e(u) = exp(-
 `f ∈ L¹(ℝ)` is automatic: `e ≤ 1` on `ℝ` (`airyEnv_ofReal_le_one`) and `(1+|x|)^ν` is integrable for `ν < -1`.
 
 Proof: the defect bound of `AiryCftDefect` (Theorem D) on the good circles `|u| = r_k` of `AiryGoodCircles` with the
-ratio bounds `|R_±| e ≤ 30√π` of `AiryRatioBounds` gives
+ratio bounds `|R_±| e ≤ 30√π` on the respective half circles of `AiryRatioBounds` gives
 `|Σ_{n ≤ N_k} f(a_n)/Ai'(a_n)² - ∫_{-r_k}^{r_k} f| ≤ 30 π √π C r_k (1+r_k)^ν ≤ 30 π √π C (1+r_k)^{ν+1} → 0`
 (this is where `ν < -1` is used, besides the summability of `AiryCftWeights`).
 

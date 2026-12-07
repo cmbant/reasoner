@@ -9,7 +9,7 @@ public import FormalResearch.Special.AiryRatioBounds
 `airy_defect_ball_int`: Paper I's `airy_defect_ball` (`Special/AiryCft2Ball.lean`) bounds the defect by `π R B` for a *supremum* bound `B`
 of `‖f R_±‖` on the circle.  `E8 (iv)` needs the angular-integral form (the integrand `‖f R_±‖` is `O(1)` only in an `O(1/N)` neighbourhood
 of the negative axis, `cts:Wtip-local`): `‖∑_{n ≤ N} f(a_n)/Ai'(a_n)² - ∫_{-R}^R f‖ ≤ (R/2)(B + B')` with `B, B'` bounds of
-`∫_0^π ‖f R_-‖ dθ` and `∫_π^{2π} ‖f R_+‖ dθ` (`R_± = (Bi ∓ i Ai)/Ai` on the circle `|u| = R`).  The proof is that of `cft2_defect_ball`
+`∫_0^π ‖f R_+‖ dθ` and `∫_π^{2π} ‖f R_-‖ dθ` (`R_± = (Bi ∓ i Ai)/Ai` on the circle `|u| = R`).  The proof is that of `cft2_defect_ball`
 with `norm_integral_le_integral_norm` in place of the constant bound.  Class: proved.
 -/
 

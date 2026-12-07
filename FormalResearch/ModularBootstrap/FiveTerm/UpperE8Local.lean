@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.UpperE8Shell
 # FIVE-U package E8, part 17: `E8 (iv)` reduced to an angular integral on the good circle
 
 `wtip_local_of_circle`: for the tapered product `W = Wtip P c d` (entire), `f_* = fAiry`, a circle `|u| = R` carrying the zeros
-`a_1, …, a_N` with the Hermite-Biehler ratio bounds `‖R_±‖ e ≤ 30 √π`, and `A` holomorphic on `|u| < R'`, `R' > R`, with `|A| ≤ M` on `|u| = R`,
+`a_1, …, a_N` with the Hermite-Biehler ratio bounds `‖R_±‖ e ≤ 30 √π` on the respective half circles, and `A` holomorphic on `|u| < R'`, `R' > R`, with `|A| ≤ M` on `|u| = R`,
 
 `‖∫_{-R}^R A (W - f_*) - ∑_{k ≤ N} A(a_k) W(a_k)/Ai'(a_k)²‖ ≤ (R/2) · 30 √π M · (I_+ + I_-)`
 

@@ -801,6 +801,7 @@ theorem tipW_differentiableOn : DifferentiableOn ℂ (tipW G f) (ball 0 r) := by
     exact hJ
   exact hrhs.congr (fun ζ hζ => h.tipW_eq hζ)
 
+omit h in
 /-- `𝒲` is odd. -/
 theorem tipW_neg {ζ : ℂ} (hζ : ‖ζ‖ < 1) : tipW G f (-ζ) = -tipW G f ζ := by
   unfold tipW

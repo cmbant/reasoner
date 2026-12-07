@@ -888,9 +888,7 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   factors: W-T2w general `m`. `Upper/Ramped` (the `O(1)` route U*) is not a paper result.
 - **T2** (`ut:T2`, `wone:clark` done; `ut:ideal` partial): `ut:ideal` at `m = 2` (`twoZeroIdealApprox`).
 - **SR** (`sr:P`, `sr:Sigma0`, `sr:Sigma`, `sr:cor` partial; `sr:single-level` partial: `CommonSource` and positive mixtures, `b`-explicit (`Mixtures/SingleLevel{Src,Mixture}`); `b = c_0^*` at `(H_w)`: `FiveTerm/SingleLevelC0Star`): extremal measures (not every measure
-  satisfying `Gap`), far-first-site family; `sr:cor`: `1 + o(1)` for the paper's `1 + O(r) + o(1)`, crossing forms take
-  `SigmaConclusion` (discharged by `sigma_unconditional_probW`); the barycentre assertion is `ClusterBarycentre`
-  (`crossing_barycentre_diff_tendsto`).
+  satisfying `Gap`), far-first-site family; `sr:cor` (partial): the mass clause (`1 + o(1)`, as now in the paper) is `cluster_mass_tendsto` / `crossing_cluster_mass` on closed windows, crossing forms take `SigmaConclusion` (discharged by `sigma_unconditional_probW`); the atom-in-cluster clause is `heavy_atom_near_node`; the barycentre difference `C_2 - C_1` is `ClusterBarycentre` (`crossing_barycentre_diff_tendsto`). Missing clauses: (i) the single-level ratios `R_n` and their limit `1` (conditional on single-level clusters; the numerical values are not formalised); (ii) the `sr:eD1` asymptotic of `log D_1(r)`; (iii) the linear rate `O(r)` in the position clause: `cluster_position_tendsto` gives only a modulus `rho(r) -> 0` (the bound `c_* r` holds pointwise inside `cluster_barycentre_bound`, not stated for positions); (iv) the open-window form of the mass clause (Lean uses closed windows; the open form follows by sandwiching, not yet written).
 - **UP** (no paper label; `pmix:ramped` at one component): done at every weight.
 
 ### 7.4 Two-level curve and soft-edge stability

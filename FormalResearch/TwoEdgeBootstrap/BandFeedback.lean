@@ -20,7 +20,7 @@ estimate of `TE.2(6)` directly from the paper's proof:
   terminal-node lower bound `-r_∞ - C₁ (ℓ + K₁ c^{-1/3})` (`two_edge_bootstrap.tex` line 296) and its
   absorption into `-r_∞ - O(ℓ)` for the bootstrap shift `ℓ = λ₀ k₁ c^{-1/3}`.
 * `teb_band_part1`, `teb_band_part2_of_part1`, `teb_band_feedback`: sign-free parts `(1)–(2)` of
-  Theorem `TE.2` for any `BootstrapBandCore` with node lower bound `-Λ ℓ - Λ₀ c^{-1/3} - C_α R^{3/2} r_∞`.
+  Theorem `TE.2` for any `BootstrapBandCore` with node lower bound `-Λ ℓ - Λ₀ c^{-1/3} - C_α R^{3/2} r_∞`. The paper now has `R r_∞` in place of `R^{3/2} r_∞`, which is stronger; the Lean form is weaker but sufficient.
 * `BootstrapNearThresholdInstance`, `teb_bootstrap_nearThreshold`: Theorem `TE.2(6)` packaged with
   `hP_nodes_lb_nt` (`-(C₁ / w_*) (ℓ + K₁ c^{-1/3}) - C_α R^{3/2} r_∞ ≤ P_nodes k ℓ`).
 * `bootstrapNearThresholdInstance_nonvacuous`: explicit witness for all `c ≥ 2` and `K₁ ≥ 0` with `D₁ = 0`.
@@ -264,7 +264,7 @@ private lemma band_Arc_unc_le (P : BootstrapParams) (I : BootstrapBandCore P) :
 
 /-- **Sign-free Theorem `TE.2(1)`**: without `x_tilde > 0` or `P_theta_bound`, a `BootstrapBandCore`
 with shifted-node lower bound `-Λ ℓ - Λ₀ c^{-1/3} - C_α R^{3/2} r_∞ ≤ P_nodes k ℓ` obeys
-`B₁ + B₂ ≤ tebCXBand P Λ Λ₀ * (1 + log L) * c^{-1/3}` for `c ≥ tebC2 P`. -/
+`B₁ + B₂ ≤ tebCXBand P Λ Λ₀ * (1 + log L) * c^{-1/3}` for `c ≥ tebC2 P`. The paper now has `R r_∞` in place of `R^{3/2} r_∞` (TE.6 error, stronger); the Lean form is weaker but sufficient. -/
 theorem teb_band_part1 (P : BootstrapParams) (I : BootstrapBandCore P)
     (hc : tebC2 P ≤ I.c) {Λ Λ₀ : ℝ} (hΛ : 0 ≤ Λ) (hΛ₀ : 0 ≤ Λ₀)
     (hP_lb : ∀ k : ℕ, ∀ ℓ : ℝ, P.k_0 ≤ k → (k : ℝ) ≤ I.R / 5 → 0 < ℓ →
@@ -434,7 +434,7 @@ section NearThresholdInstance
 
 /-- Near-threshold one-level bootstrap instance packaging `TE.2(6)` (`two_edge_bootstrap.tex`,
 `teb:bootstrap` (6)): extends `BootstrapBandCore P` (no `hx_pos`, no `P_theta_bound`) with the
-near-threshold shifted-node lower bound `-(C₁ / w_*) (ℓ + K₁ c^{-1/3}) - C_α R^{3/2} r_∞ ≤ P_nodes k ℓ`. -/
+near-threshold shifted-node lower bound `-(C₁ / w_*) (ℓ + K₁ c^{-1/3}) - C_α R^{3/2} r_∞ ≤ P_nodes k ℓ`. The paper now has `R r_∞` in place of `R^{3/2} r_∞` (stronger); the Lean form is weaker but sufficient. -/
 structure BootstrapNearThresholdInstance (P : BootstrapParams) (K₁ : ℝ)
     extends BootstrapBandCore P where
   hK₁ : 0 ≤ K₁
