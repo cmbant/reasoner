@@ -23,9 +23,10 @@ Theorem `Σ`, `SigmaConclusion`, component 5, `sigma_unconditional_probW`).  For
   with `u(t) ∈ K` and window weight `ν_j{t}/(2πV(t)J(t)) ≥ δ` lies in some cluster
   `|u(t) - a_n| < r`.
 
-Not formalised: the barycentre assertion `(t̄₂ - t̄₁)c'^{-1/3} → 0.20705` (a consequence of the first
-two items), the single-level ratios `R_n` (conditional) and the degeneracy asymptotics `(sr:eD1)`
-(needs the Cardy density asymptotics of Lemma 4(f)).
+Further clauses: the open window, the linear `O(r)` position rate and the single-level ratios `R_n`
+are in `SpectrumCorollaryRefine`, the barycentre assertion `(t̄₂ - t̄₁)c'^{-1/3} → 0.20705` in
+`ClusterBarycentre`, and the degeneracy asymptotics `(sr:eD1)` in `SpectrumDegeneracy`.  Not formalised:
+the decimal values quoted in the paper and the limit `R_n → 1` as `n → ∞` (sharp `Ai'(a_n)²` asymptotics).
 -/
 
 @[expose] public section
