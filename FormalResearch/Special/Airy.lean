@@ -62,7 +62,6 @@ public import FormalResearch.Special.AiryZeroThirdSaddle
 public import FormalResearch.Special.AiryZeroThirdChi
 public import FormalResearch.Special.AiryZeroThirdPhase
 public import FormalResearch.Special.AiryZeroThirdLimits
-public import FormalResearch.Special.AiryZeroDerivRatio
 public import FormalResearch.Special.AiryZeroThird
 public import FormalResearch.Special.AiryPruferAsym
 public import FormalResearch.Special.AiryClarkMid
