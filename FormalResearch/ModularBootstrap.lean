@@ -1336,6 +1336,10 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZBeffBound
 public import FormalResearch.ModularBootstrap.Spin.SpinZPaper
 public import FormalResearch.ModularBootstrap.Spin.SpinZK1Literal
 public import FormalResearch.ModularBootstrap.Spin.SpinZK1Paper
+public import FormalResearch.ModularBootstrap.Spin.SpinDerivCayley
+public import FormalResearch.ModularBootstrap.Spin.SpinDerivSpan
+public import FormalResearch.ModularBootstrap.Spin.SpinDerivVac
+public import FormalResearch.ModularBootstrap.Spin.SpinZDerivFinite
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
