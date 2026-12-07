@@ -1499,6 +1499,7 @@ public import FormalResearch.ModularBootstrap.Duality.FiniteAtomic
 public import FormalResearch.ModularBootstrap.Duality.PositiveExtension
 public import FormalResearch.ModularBootstrap.Duality.FarkasFull
 public import FormalResearch.ModularBootstrap.Duality.FarkasSubseq
+public import FormalResearch.ModularBootstrap.Duality.FarkasGeneral
 public import FormalResearch.ModularBootstrap.Duality.SpanTests
 public import FormalResearch.ModularBootstrap.Duality.ThermalSeparation
 public import FormalResearch.ModularBootstrap.Duality.ConstrainedFeasible

@@ -155,7 +155,7 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   `Sigma_0`, `Sigma`), the fold-tip instances and Corollary 2.4(a) at every weight; T2, Theorems 2.5, 2.6, `wone:clark`(c) and
   `se:3.3` (zero and compact offsets) at every weight for the two-zero designs `(f,r) = (2,1)`; the `sr:cor` barycentre and the
   `s`-variable form of `bl:norm` for any `HermiteBiehlerData`.
-- *Duality:* `ds:E` (a), (b) compact `F`, (c) at every `(w,Q)`; `ds:farkas` in the paper's form (`FarkasSubseq.ds_farkas`); `ds:primal` (`theorem_primal`) and `dsl:strip-fixed` (`FixedWeight.dsl_strip_fixed`, `Mixtures.dsl_strip_fixed_common`) at every
+- *Duality:* `ds:E` (a), (b) compact `F`, (c) at every `(w,Q)`; `ds:farkas` in the paper's form (`FarkasGeneral.ds_farkas_general`, every locally compact Hausdorff `Y`; compactness and symmetry clauses under a metrizable one-point compactification, `FarkasSubseq.ds_farkas`); `ds:primal` (`theorem_primal`) and `dsl:strip-fixed` (`FixedWeight.dsl_strip_fixed`, `Mixtures.dsl_strip_fixed_common`) at every
   fixed charge `0 < c~`, `12 S <= c~`, no strip hypothesis; Theorem LP (`ds:LP` (i)-(iii) at `(H_w)`) with `ds:cay`, `ds:cont`, `ds:mom`,
   `dsl:poly-compact`; PM-4 for common sources and mixtures at every fixed charge in range; `se:cdual` (all six declarations)
   unconditional at every fixed charge; `se:terminal-stability` (all clauses, fixed strict HB data); `dsl:one-level-clusters`
@@ -173,8 +173,8 @@ second against the TeX and the Lean source, no build), none is a decision, and i
   `fixedWeight_chartCompactness`); the HB path is done for `CommonSource` and finite mixtures in the original parameter (PM-S0 at atomic scope: `CommonSource.ofCriterion`; PM-3A: `abstract_recovery`; PM-3R: `src_hb_threshold`; INT-2HB: `int_hb_reserve_*`; HB1: `gt_hb_levels`, `dsl:hb-clusters`, `dsl:hb-mass`; `int:hb-integer`: `int_hb_integer_gap`), with the open clauses listed under Best next steps; `pmix:main` is assembled in `Mixtures/PmixMain` for the clauses proved ((1)-(3), (5) in part; see Best next steps item 2); `shellReduction_littleO` is the `o(d^{1/3})` shell reduction at all levels; Paper I's `O(1)` `shellReduction_proved` (and `hbMultilevelLower_proved`, `hbConstruction_proved`, `hankelAttainment_proved`, `hankelExactOrigin_proved`) is unconditional.
 
 **Counts** (recounted from Appendix A by script). 267 stated results (label rows; several labels on one result are one row). State on `master`:
-**145 done, 82 partial, 9 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
-`dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `dsl:strip-fixed` partial -> done (`dsl_strip_fixed`, `dsl_strip_fixed_common`); `ds:E1` partial -> done (`Duality/CorollaryE1Atomic.ds_E1`, `Mixtures/CorollaryE1`); `ctu:tip-kernel` partial -> done (`CtuTipKernelMomentK1`, `CtuT3*`: the `K_1` cut and the `t`-chart finite part); `ctu:piece4` partial -> done (`CtuPiece4Statement.ctu_piece4`; the paper's "normalised outer function" is by definition the strip transform `GA4`, and its remark that the integrals are elementary at `mu = k/2` is not a formal claim; the four tabulated values are proved); `rig:R`, `s4:5.2` done -> partial (Paper II PRs 333-336: `rig:R` now states rates `E^{1/12}`, `E^{1/6}`, and `s4:5.2` an asymmetric interval, neither in Lean); `int:cont-spin` planned -> done (INT-7); SPIN-Z: `spinnotes:L0a`, `L0b`, `L3` planned -> done, fifteen further SPIN-Z labels planned -> partial (from the enclosure structures); `spinnotes:K3` left the paper (now in the note
+**146 done, 81 partial, 9 planned, 6 not planned, 25 recalled from Paper I** (24 in `recalled_paper1.tex`, mapped in 7.10, and
+`dsl:compact-mass`). Appendix A has every label. Changes since `0932a6c6f`: `ds:farkas` partial -> done (`Duality/FarkasGeneral.ds_farkas_general`: the existence clause for a locally compact Hausdorff `Y` that is not second countable); `dsl:strip-fixed` partial -> done (`dsl_strip_fixed`, `dsl_strip_fixed_common`); `ds:E1` partial -> done (`Duality/CorollaryE1Atomic.ds_E1`, `Mixtures/CorollaryE1`); `ctu:tip-kernel` partial -> done (`CtuTipKernelMomentK1`, `CtuT3*`: the `K_1` cut and the `t`-chart finite part); `ctu:piece4` partial -> done (`CtuPiece4Statement.ctu_piece4`; the paper's "normalised outer function" is by definition the strip transform `GA4`, and its remark that the integrals are elementary at `mu = k/2` is not a formal claim; the four tabulated values are proved); `rig:R`, `s4:5.2` done -> partial (Paper II PRs 333-336: `rig:R` now states rates `E^{1/12}`, `E^{1/6}`, and `s4:5.2` an asymmetric interval, neither in Lean); `int:cont-spin` planned -> done (INT-7); SPIN-Z: `spinnotes:L0a`, `L0b`, `L3` planned -> done, fifteen further SPIN-Z labels planned -> partial (from the enclosure structures); `spinnotes:K3` left the paper (now in the note
 `notes/tex/spinning_integer_alternative_proofs.tex`); new `sd:spinmoment`, `spinnotes:L3a`, `spinnotes:L8a` (planned); `ctu:jets` planned ->
 done (PM-0b and `CtuJetsFull.ctu_jets`: (a), (b), (c) at every `w >= 1` and `JetAmplitude A`); FIVE-L: `ctl:pass2`, `ctl:freeze` planned -> done; `cts:rosc-uncond`,
 `cts:boas`, `cts:cauchy-dual` planned -> partial; FIVE-U: `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac` planned -> partial; HB path: `dsl:hb-clusters`, `dsl:hb-mass`, `int:hb-integer`,
@@ -198,7 +198,7 @@ planned; a proved proof step that is not part of the statement moves nothing (
   `ctu:common-functional` (general amplitude: defect, minimum, equality and the whole regularisation clause (3) in Lean, `CtuCommonRegularisation.ctu_common_regularisation`; not formalised: the class statement of (1), that the admissible `H = G F` form one class for all `(w, A)`, which needs the paper's two-sided `|1+z^2|^{-1}(log)^{w-1/2}` bounds of `G` at `+-i`, while `OuterDatum` has the weaker `|1+z^2|^{-5/4}`); `cts:involution` (weaker endpoint bound near `+-i`); `bl:norm` (`u`- and `s`-variable; node data a hypothesis at general `(P,Q)`);
   `pmix:smooth` (coefficient `1/2` for the paper's `3/8`); `pmix:floor-criterion` (atomic `lambda` only: `floor_criterion`, `floor_two_sided`); `pmix:vac` (`(1,0)`, `(2,1)`, one-sided limit); `pmix:punif`,
   `pmix:ramped`, `pmix:o1`, `pmix:weight`, `pmix:crossing`, `pmix:jets` (`pmix_jets_common`, `pmix_jensen_full`; inherits the `ctu:common-functional` regularisation scope), `int:repair`, `int:sonine` (integer weights `w >= 1`;
-  Lean's constants differ from the paper's), `int:obstr` ((a) at `(H_w)`, for `FloorData`/`CommonSource` sources and finite mixtures; (b) partial in INT-S), `se:3.3`, `sr:cor`, `ds:farkas` (existence clause for non-metrizable `Y`),
+  Lean's constants differ from the paper's), `int:obstr` ((a) at `(H_w)`, for `FloorData`/`CommonSource` sources and finite mixtures; (b) partial in INT-S), `se:3.3`, `sr:cor`, 
   `ds:primal` (analyticity clause and class `(H_{w,lambda})`), `dsl:one-level-clusters`, `dsl:near-opt-mass` (`(H_w)`, `CommonSource` (finitely atomic `FloorData` sources) and rebased mixtures; general dominated `lambda` and the `c_0^*` form of `dsl:d1-asym` not formalised), `pmix:duality` (see `ds:primal`), `pmix:rigidity` ((a); (b) at zero offset), `rem:corL`, `sd:R` (`spinDR` proves the Airy law of the dimension marginals; `SpinDRConc` the concentration clauses and `SpinDRConcRates` the rates at the Liouville optimum; not formalised: the `sr:cor` consequences for the marginals and the near-optimality premise for general cones and the integer-spin cone), `sr:single-level` (`CommonSource` and positive mixtures with `b = T_V - T_*`; `b = c_0^*` needs FIVE-W), `dsl:hb-clusters`, `dsl:hb-mass` (`CommonSource` and fixed weight at every strict level), `int:hb-integer` (`CommonSource` and finite mixtures in the original parameter), `pmix:dominated` (finitely atomic `lambda` through `CommonSource.ofCriterion`; general non-atomic signed `lambda` not formalised), `sr:P`,
   `sr:Sigma0`, `sr:Sigma`, `ctu:O1`, `ut:ideal`, `ut:IIF`, `ut:I`, `ut:III`, `ut:Vac`, `gt:2.4`-`gt:2.6` (the missing part is named
   in each row).
@@ -545,7 +545,7 @@ Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FI
   `twoZero_band_bound`, `twoZero_window_comb` (and delete the `_w` variants); re-derive `twoZero_regionOne_a/b` from the `_lower`
   versions; generalise `twoZero_lobe_small/near/bound`, `twoZero_far_bound`; make the `_w1` forms thin wrappers of the `_all`
   versions.
-- **DU-G**: `ds:E` (a), (b) compact `F`, (c), `ds:farkas` (`Duality/`; whole lemma in `FarkasSubseq.ds_farkas`: symmetry clause by uniqueness of the vague limit, the paper's metrizable one-point compactification gives second countability, `C_0 >= 0`, Carathéodory clause on `X`, subsequence by a diagonal argument over a countable dense subset of `C(Y, R)`). Route: finite-dimensional separation plus Carathéodory and
+- **DU-G**: `ds:E` (a), (b) compact `F`, (c), `ds:farkas` (`Duality/`; `FarkasGeneral.ds_farkas_general` for every locally compact Hausdorff `Y` (existence and Carathéodory clauses via `OnePoint Y`, an ultrafilter vague limit regularised by Riesz-Markov-Kakutani and `ν = m/w`), with the compactness and symmetry clauses from `FarkasSubseq.ds_farkas`: symmetry clause by uniqueness of the vague limit, the paper's metrizable one-point compactification gives second countability, `C_0 >= 0`, Carathéodory clause on `X`, subsequence by a diagonal argument over a countable dense subset of `C(Y, R)`). Route: finite-dimensional separation plus Carathéodory and
   a vague limit along an ultrafilter (`RealRMK.rieszMeasure`), no `[0,1]` compactification. Optional re-derivations:
   `TwoLevel.constrained_strong_duality` as clause 3 of `theorem_E_a`; `FixedWeight.theorem_E*` and Virasoro
   `Duality.theorem_E_b/_c` from `theorem_E_b_compact(_empty)`; `Upper.Rigidity.exists_vagueLimit` as the `Y = R` case of
@@ -684,7 +684,7 @@ Unconditional, pinned axioms. "Scope" is the Lean statement's scope, sometimes s
 | Two-term law, `o(c^{1/3})` | `ds:E1` | `virasoro_corollary_E1_littleO_unconditional`, `thresholdUpperLittleO_prob` | weight one |
 | Property (P), `Sigma_0`, `Sigma` | `sr:P`, `sr:Sigma0`, `sr:Sigma` | `designPropertyP_probW`, `sigmaZero_unconditional_probW`, `sigma_unconditional_probW` (and Virasoro, `w = 1` forms) | extremal measures, every `(w,Q)`; `f = 1` designs, far-first-site family omitted |
 | Tip blow-up, Theorems C, R1-R3 | `bl:T`, `rig:R` | `proposition_T_of_problem`, `concrete_blowup_theorem_R3_general` | every `(w,Q)` (`Att` a hypothesis, as in the paper) |
-| Crossing sum rule, duality, exact-gap measure | `fw:*`, `ds:D1`, `ds:M`, `ds:E`, `ds:farkas` | `theorem_fwC_unconditional`, `theorem_E_a`, `theorem_E_b_compact`, `theorem_E_c_reserve`, `ds_farkas` (`farkas_separation`, `farkas_finite`, `farkas_compactness_symm`) | every `(w,Q)`; (b) under `0 < T_V`; `ds:farkas` for `Y` with metrizable one-point compactification, index type `I : Type` |
+| Crossing sum rule, duality, exact-gap measure | `fw:*`, `ds:D1`, `ds:M`, `ds:E`, `ds:farkas` | `theorem_fwC_unconditional`, `theorem_E_a`, `theorem_E_b_compact`, `theorem_E_c_reserve`, `ds_farkas_general` (`farkas_separation_general`, `farkas_finite`, `ds_farkas`) | every `(w,Q)`; (b) under `0 < T_V`; `ds:farkas` for every locally compact Hausdorff `Y` (compactness and symmetry clauses: metrizable one-point compactification), index type `I : Type` |
 | Primal attainment | `ds:primal`, `dsl:strip-fixed` | `theorem_primal`, `dsl_strip_fixed` (`dsl_strip_fixed_a`, `dsl_strip_fixed_a_analytic`, `dsl_strip_fixed_b`), `dsl_strip_fixed_common` | `(H_w)` and common sources (rebased mixtures); every fixed charge `0 < c~`, `12 S <= c~`; analyticity clause of `ds:primal` replaced (5.1) |
 | Theorem LP | `ds:LP`, `ds:cay`, `ds:cont`, `ds:mom`, `dsl:poly-compact`, `dsl:positive-ray` | `ds_LP_i`, `ds_LP_ii`, `ds_LP_iii`, `ds_cay_iff`, `ds_cont`, `ds_mom`, `poly_compact`, `positive_ray` | `(H_w)` |
 | Clark curve, `se:3.2` | `gt:2.1`, `wone:genlower`(2), `se:3.2` | `concrete_two_level_theorem`, `theorem_W1prime_two`, `A2star_lipschitzOn` | every `(w,Q)` |
@@ -902,9 +902,9 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   `AiryG` of the stated growth, non-vanishing as `exists x, f x != 0`; `rem:corL` = `corL_virasoro` (FIVE-L).
 
 ### 7.5 Duality, attainment, infinite-order limit
-- **DU** (`ds:D1`, `ds:M`, `ds:E`, `ds:E1` done; `ds:farkas` partial): `ds:farkas` is `FarkasSubseq.ds_farkas` (symmetry clause,
-  `C_0 >= 0`, Carathéodory clause, subsequence; index type `I : Type`) under a metrizable one-point compactification of `Y`; the paper's
-  existence clause for an arbitrary locally compact Hausdorff `Y` is not formalised (every use has `Y ⊆ R^d`, where both agree). `ds:E1`:
+- **DU** (`ds:D1`, `ds:M`, `ds:E`, `ds:E1`, `ds:farkas` done): `ds:farkas` is `FarkasGeneral.ds_farkas_general` (existence and Carathéodory clauses for every locally
+  compact Hausdorff `Y`, `C_0 >= 0`; index type `I : Type`; compactness, subsequence and symmetry clauses under a metrizable one-point
+  compactification of `Y`, `FarkasSubseq.ds_farkas`, as in the paper). `ds:E1`:
   `Duality/CorollaryE1Atomic.ds_E1` (fixed `(w,Q)`: gap and atomicity in one statement), `Mixtures/CorollaryE1` (`ds_E1_mixture` for
   positive finite mixtures; `ds_E1_rigidity_common`, `ds_E1_rigidity_mixture`: the `(Gap)` consequence for `sr:Sigma0`, `sr:Sigma`).
 - **PA** (`ds:primal`, `dsl:one-level-clusters`, `dsl:near-opt-mass` partial; `dsl:hb-clusters`,
@@ -1038,8 +1038,7 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - D / CR: `fw:abel`, `fw:crossing`, `fw:FWC`
 
 **`dual_spectrum.tex`** (7)
-- D / DU: `ds:D1`, `ds:M`, `ds:E`, `ds:E1`
-- P / DU: `ds:farkas`
+- D / DU: `ds:D1`, `ds:M`, `ds:E`, `ds:E1`, `ds:farkas`
 - P / PA: `ds:primal`
 - P / LP: `ds:LP`
 
@@ -1153,7 +1152,7 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - D / FIVEW: `thm:fixed-weight-expansion`
 
 Files with no stated result: `modular_bootstrap_main.tex`, `five_term_roadmap.tex`, `spinning_airy_moment_proof.tex`,
-`spinning_integer_poincare.tex`, `spinning_integer_multipliers.tex`. Totals: 267 results; done 145, partial 82, planned 9, not
+`spinning_integer_poincare.tex`, `spinning_integer_multipliers.tex`. Totals: 267 results; done 146, partial 81, planned 9, not
 planned 6, recalled 25 (recounted by script from the rows above).
 
 ## Appendix B. Calibration (lines of Lean under `FormalResearch/ModularBootstrap/`, `master` `80d61662`, measured with `find ... -name '*.lean' | xargs cat | wc -l`)
