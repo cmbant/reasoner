@@ -1531,6 +1531,7 @@ public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedSource
 public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedCrossing
 public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedAttainment
 public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedPrimal
+public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedBridge
 public import FormalResearch.ModularBootstrap.ComplexBessel.BesselI0Sector
 public import FormalResearch.ModularBootstrap.ComplexBessel.ComplexExpansion
 public import FormalResearch.ModularBootstrap.ComplexBessel.StirlingOmega
