@@ -32,7 +32,7 @@ solved exactly by finite-dimensional Farkas separation and Carathéodory
 (`Duality.exists_atomic_exact`); the infinitely many constraints and the decreasing supports are
 then handled by one vague limit along an ultrafilter on `Finset I × ℕ`
 (`VagueCompactness`).  The symmetry clause of the paper (a symmetry of `Y` preserving all `ν_j`
-preserves the limit) is not formalised.
+preserves the limit) is formalised in `Duality/FarkasSubseq.lean` (`ds_farkas`, its compactness clause with the symmetry clause).
 -/
 
 @[expose] public section

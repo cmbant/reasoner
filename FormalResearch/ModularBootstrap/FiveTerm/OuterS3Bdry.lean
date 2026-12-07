@@ -503,7 +503,8 @@ private lemma norm_phiY_le_upperHalf {y : ℝ} {b : ℂ} (hb0 : 0 < b.im) (hb1 :
   have ht1 : 0 < Real.tanh |(π * (b - y) / 2).re| := real_tanh_pos_of_pos ha1
   have ht2 : 0 < Real.tanh |(π * (b + y) / 2).re| := real_tanh_pos_of_pos ha2
   have hT_le : ‖-(Tcx y b)‖ ≤ 1 := by
-    rw [norm_neg]; unfold Tcx; rw [norm_mul]; exact mul_le_one₀ u1 (norm_nonneg _) u2
+    rw [norm_neg]; unfold Tcx; rw [norm_mul]
+    exact (mul_le_mul_of_nonneg_right u1 (norm_nonneg _)).trans (by rw [one_mul]; exact u2)
   have hT_ge : Real.tanh |(π * (b - y) / 2).re| * Real.tanh |(π * (b + y) / 2).re| ≤ ‖-(Tcx y b)‖ := by
     rw [norm_neg]; unfold Tcx; rw [norm_mul]
     exact mul_le_mul l1 l2 ht2.le (norm_nonneg _)

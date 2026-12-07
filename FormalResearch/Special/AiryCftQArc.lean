@@ -6,7 +6,7 @@ public import FormalResearch.Special.AiryCftQDefect
 /-!
 # Theorem D against the Hardy arc integral: `|P_R - I_R| ≤ 30√π · a ∫_0^π |G(ae^{iφ})| dφ`, `R = a²`
 
-On a good circle `|u| = R = a²` (zero-free for `Ai`, ratio bounds `|R_±| e ≤ 30√π`), the integral form of Theorem D
+On a good circle `|u| = R = a²` (zero-free for `Ai`, ratio bounds `|R_±| e ≤ 30√π` on the respective half circles), the integral form of Theorem D
 (`airyQ_defect_bound_int`) is bounded, after the unfolding `u = -z²`, `z = a e^{iφ}` (`φ ∈ [0,π]`; the upper half circle
 is `φ ∈ [π/2,π]`, the lower one `φ ∈ [0,π/2]`) and `|f R_±| ≤ 30√π |f|/e = 30√π |G(z)|/|z|` (Lemma U), by
 

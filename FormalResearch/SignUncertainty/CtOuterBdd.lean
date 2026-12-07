@@ -404,7 +404,7 @@ lemma A_bv {CA Lc a b : ℝ} {A A1 A2 : ℝ → ℂ} (hA : AmpBd CA A A1 A2) (ha
   have hle := hlip.comp_eVariationOn_le hmaps
   have hid : eVariationOn (id : ℝ → ℝ) (Icc a b) = ENNReal.ofReal (b - a) := by
     have := (monotoneOn_id (s := (Set.univ : Set ℝ))).eVariationOn_eq (a := a) (b := b) (Set.mem_univ _) (Set.mem_univ _)
-    simpa using this
+    simp
   rw [Function.comp_id, hid] at hle
   have hfin : eVariationOn A (Icc a b) ≠ ⊤ := by
     refine ne_top_of_le_ne_top ?_ hle

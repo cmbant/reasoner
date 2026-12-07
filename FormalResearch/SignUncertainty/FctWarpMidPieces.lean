@@ -242,7 +242,7 @@ lemma pcs_zero {Xa Xv Xb Rα J0m δJ κ : ℝ → ℂ} {q : ℝ}
     (hj : J0m 0 + δJ 0 = 0) (i : Fin 7) : pcs Xa Xv Xb Rα J0m δJ κ q i 0 = 0 := by
   have hl : lamE Xa Xv Xb Rα q 0 = 0 := by simp [lamE, ha, hv, hb, hr]
   have hJ : 1 + J0m 0 + δJ 0 = 1 := by linear_combination hj
-  fin_cases i <;> simp [pcs, hl, ha, hb, hr, hv, hk, hJ] <;> linear_combination hj
+  fin_cases i <;> simp [pcs, hl, ha, hb, hr, hv, hk, hJ]; linear_combination hj
 
 lemma muOne_zero {Xa Xv Xb Rα J0m δJ κ : ℝ → ℂ} {q : ℝ}
     (ha : Xa 0 = 0) (hv : Xv 0 = 0) (hb : Xb 0 = 0) (hr : Rα 0 = 0) (hk : κ 0 = 0)

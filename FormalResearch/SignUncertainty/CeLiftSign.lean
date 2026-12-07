@@ -15,7 +15,7 @@ admissible tuning predicate `CeTune`, and its existence (`ceTune_exists`) from `
 * `hasU2`: `hasU2_convSource` (proved, `O.12(1)`, `(3)`);
 * `mass`: `O.12(1)`-`(2)`: `γ ε ≤ ∫ S_c = ∫ w_c ≤ (γ + θ C_p √λ) ε` for every `c` (from `‖w_h‖₁ ≤ C_p √h`; `convSource_mass` gives the asymptotic form for `ε ≤ 1/√λ`);
 * `tail`: `ConvTailData` at the spline width `β₁ K ε / 2`, order `m = 4`: `I_main[S_c]` from `O.12(7)` (far transfer; the range `L ≤ L_F` from `middle_transfer_gt1`),
-  `I_dual[S_c]` from `GT.2b` with `A = C ε^{9/2}` (`O.12(5)`); the structure asks only for fixed-`c` decay as `ξ → ∞` (constants depending on `K`, `c`), which is weaker than
+  `I_dual[S_c]` from `GT.2b` with `A = C ε^{9/2}` (`O.12(5)`; the paper now has `ς^{13/2}(1+τ²)^{-11/4}`, and Lean uses the older, weaker form `A = C ε^{9/2}`); the structure asks only for fixed-`c` decay as `ξ → ∞` (constants depending on `K`, `c`), which is weaker than
   the uniform TeX statements;
 * `edge`: `‖W_{S_c}(c^{1/3})‖ ≤ C c^{-5/6}`, implied with room by `O.12(6)`, `|W_{S_c}(w)| ≤ C ε (1 + Re w)^{-11/2}`, at `w = ε⁻¹` (which gives `C ε^{13/2}`);
 * `dual`: `O6DualEst` for the reflected seed `-S_c`: `(e3)` from `O.12(5)` and `GT.2b`, and the window bound `O(ξ⁻¹ ε^{7/2})` by absolute reflected integration (`ce_hb_lift.tex`).

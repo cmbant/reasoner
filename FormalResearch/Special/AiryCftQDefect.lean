@@ -12,7 +12,7 @@ circle `|u| = R` enclosing the zeros `a_1, …, a_N` of `Ai`,
 `R_± = (Bi ∓ iAi)/Ai`, `P_R(f) = Σ_{n ≤ N} f(a_n)/Ai'(a_n)²`, `I_R(f) = ∫_{-R}^{R} f`
 
 (`airyQ_defect_bound_int`; the sup form `airy_defect_bound` of `AiryCftDefect` has `π R M` for `M ≥ sup |f R_±|`).  With the
-good-circle ratio bounds `|R_±| e ≤ 30 √π` this gives `|P_R - I_R| ≤ (R/2)·30√π ∫_0^{2π} (|f|/e)(Re^{iθ}) dθ`
+good-circle ratio bounds `|R_±| e ≤ 30 √π` on the respective half circles this gives `|P_R - I_R| ≤ (R/2)·30√π ∫_0^{2π} (|f|/e)(Re^{iθ}) dθ`
 (`airyQ_defect_le_arc`), i.e. `15 √π` times the *circle integral* of `|f|/e`, which is what the Hardy-space bound
 of `AiryCftQArc` controls for all `f` in the class `𝒢` (the sup-form bound `C (1+r)^ν` needs `ν < -1`).
 The proof is that of `airy_defect_bound` with the two estimates of the arc integrals `A_±` by their `L¹` norms.

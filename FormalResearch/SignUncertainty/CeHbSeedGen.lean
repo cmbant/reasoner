@@ -1002,7 +1002,7 @@ noncomputable def hbSeedSpec_of_shellHBData (D : ShellHBData) (hOdd : Odd D.S.ca
   have hH_ae : (fun u : ℝ => (H_C (u : ℂ)).re) =ᵐ[MeasureTheory.volume]
       (fun u : ℝ => (-(D.G (u : ℂ)).re) / (u - D.tm)) := by
     have hne_ae : ∀ᵐ u : ℝ ∂MeasureTheory.volume, u ≠ D.tm :=
-      ae_iff.mpr (by simpa using measure_singleton D.tm)
+      ae_iff.mpr (by simp)
     filter_upwards [hne_ae] with u hu
     have huc : (u : ℂ) ≠ (D.tm : ℂ) := fun h => hu (Complex.ofReal_injective h)
     have hd : H_C (u : ℂ) = (-D.G (u : ℂ)) / ((u : ℂ) - (D.tm : ℂ)) := by

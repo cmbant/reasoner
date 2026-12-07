@@ -54,6 +54,7 @@ variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [CompleteSpace P
 (`P_λ'(x) = ℓ - π²/12 z + ρ(z)`). -/
 noncomputable def rhoF (r : P × ℝ → ℝ) (q : P × ℝ) : ℝ := r q + 2 * (q.2 * fderiv ℝ r q (0, 1))
 
+omit [CompleteSpace P] in
 lemma step_rho : ∃ c : ℝ, 0 ≤ c ∧ ∀ {Ω : Set P}, IsOpen Ω → ∀ {ε : ℝ}, 0 ≤ ε → ∀ {r : P × ℝ → ℝ},
     JC 18 (Ω ×ˢ Ioo (-1 : ℝ) 6) r ε → JC 17 (Ω ×ˢ Ioo (-1 : ℝ) 6) (rhoF r) (c * ε) := by
   refine ⟨1 + 2 * (2 ^ 17 * 6), by positivity, ?_⟩
@@ -210,6 +211,7 @@ lemma dRoot_contDiffOn (k : ℕ) : ContDiffOn ℝ k dRoot (Iio (Real.pi ^ 2 / 12
   have h2 : ContDiffAt ℝ k (fun s : ℝ => Real.pi ^ 2 / 12 - 3 * s) s := by fun_prop
   exact (h1.comp s h2).contDiffWithinAt
 
+omit [CompleteSpace P] in
 lemma step_d (Bb : ℝ) : ∃ c : ℝ, 0 ≤ c ∧ ∃ ε0 : ℝ, 0 < ε0 ∧ ∀ {Ω : Set P}, IsOpen Ω → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ ε0 →
     ∀ {r : P × ℝ → ℝ} {B : P → ℝ}, JC 18 (Ω ×ˢ Ioo (-1 : ℝ) 6) r ε → JC 16 Ω B Bb →
     (∀ p ∈ Ω, B p ∈ Ioo (-1 : ℝ) 6) →
@@ -273,6 +275,7 @@ lemma norm_snd_le_one (X Z : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] [
 noncomputable def hadH (r : P × ℝ → ℝ) (B : P → ℝ) (q : P × ℝ) : ℝ :=
   ∫ σ in Icc (0 : ℝ) 1, (1 - σ) * fderiv ℝ (fun x => fderiv ℝ r x (0, 1)) (q.1, B q.1 + σ * (q.2 - B q.1)) (0, 1)
 
+omit [CompleteSpace P] in
 lemma step_H (Bb : ℝ) (hBb : 0 ≤ Bb) : ∃ c : ℝ, 0 ≤ c ∧ ∀ {Ω : Set P}, IsOpen Ω → ∀ {ε : ℝ}, 0 ≤ ε → ∀ {r : P × ℝ → ℝ} {B : P → ℝ},
     JC 18 (Ω ×ˢ Ioo (-1 : ℝ) 6) r ε → JC 16 Ω B Bb → (∀ p ∈ Ω, B p ∈ Ioo (-1 : ℝ) 6) →
     JC 16 (Ω ×ˢ Ioo (-1 : ℝ) 6) (hadH r B) (c * ε) := by
@@ -384,6 +387,7 @@ lemma Rcoef_pos {d z B t : ℝ} (hd : |d - dStar| ≤ 1 / 100) (hz : |z| < 6) (h
 noncomputable def FnR (B d : P → ℝ) (x : (P × ℝ) × ℝ) : ℝ :=
   d x.1.1 ^ 2 + d x.1.1 * x.1.2 * x.2 + 1 / 3 * x.1.2 * (x.1.2 - B x.1.1) * x.2 ^ 2
 
+omit [CompleteSpace P] in
 lemma FnR_jc (Bb dd : ℝ) (hBb : 0 ≤ Bb) (hdd : 0 ≤ dd) : ∃ K : ℝ, 0 ≤ K ∧ ∀ {Ω : Set P}, IsOpen Ω →
     ∀ {B d : P → ℝ}, JC 16 Ω B Bb → JC 16 Ω d dd →
     JC 16 ((Ω ×ˢ Ioo (-1 : ℝ) 6) ×ˢ Ioo (-(1 / 50) : ℝ) (1 / 50)) (FnR B d) K := by
@@ -491,6 +495,7 @@ lemma step_R (Bb dd : ℝ) (hBb : 0 ≤ Bb) (hdd : 0 ≤ dd) (cH : ℝ) (hcH : 0
   refine ⟨abs_lt.mpr ⟨by linarith [h1.1], h1.2⟩, ?_⟩
   simpa [FnR] using h2
 
+omit [CompleteSpace P] in
 lemma step_D (Bb cd cR : ℝ) (hBb : 0 ≤ Bb) (hcd : 0 ≤ cd) (hcR : 0 ≤ cR) :
     ∃ c : ℝ, 0 ≤ c ∧ ∀ {Ω : Set P}, IsOpen Ω → ∀ {ε : ℝ}, 0 ≤ ε → ∀ {B d : P → ℝ} {R : P × ℝ → ℝ},
     JC 16 Ω B Bb → JC 16 Ω (fun p => d p - dStar) (cd * ε) → JC 16 (Ω ×ˢ Ioo (-1 : ℝ) 6) R (cR * ε) →
@@ -518,6 +523,7 @@ lemma step_D (Bb cd cR : ℝ) (hBb : 0 ≤ Bb) (hcd : 0 ≤ cd) (hcR : 0 ≤ cR)
 /-- `Y = z D²` minus its linearisation `d*² z`: the small nonlinear part of the squared chart. -/
 noncomputable def nY (D : P × ℝ → ℝ) (q : P × ℝ) : ℝ := q.2 * (D q - dStar) * (D q - dStar + 2 * dStar)
 
+omit [CompleteSpace P] in
 lemma nY_jc (cD : ℝ) (hcD : 0 ≤ cD) : ∃ c : ℝ, 0 ≤ c ∧ ∀ {Ω : Set P}, IsOpen Ω → ∀ {ε : ℝ}, 0 ≤ ε → cD * ε ≤ 1 →
     ∀ {D : P × ℝ → ℝ}, JC 16 (Ω ×ˢ Ioo (-1 : ℝ) 6) (fun q => D q - dStar) (cD * ε) →
     JC 16 (Ω ×ˢ Ioo (-1 : ℝ) 6) (nY D) (c * ε) := by
@@ -634,6 +640,7 @@ lemma step_Z (cn : ℝ) (hcn : 0 ≤ cn) :
     show (a * y.2 + w y) * D (y.1, a * y.2 + w y) ^ 2 = y.2
     linear_combination h2 + y.2 * h3
 
+omit [CompleteSpace P] in
 lemma step_V (cD cZ : ℝ) (hcD : 0 ≤ cD) (hcZ : 0 ≤ cZ) :
     ∃ c : ℝ, 0 ≤ c ∧ ∃ ε0 : ℝ, 0 < ε0 ∧ ∀ {Ω : Set P}, IsOpen Ω → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ ε0 →
     ∀ {D Z : P × ℝ → ℝ}, JC 16 (Ω ×ˢ Ioo (-1 : ℝ) 6) (fun q => D q - dStar) (cD * ε) →
@@ -739,6 +746,7 @@ lemma taylor_two {f f' f'' : ℝ → ℝ} {S : Set ℝ} (hS : Convex ℝ S) (hf 
   rw [intervalIntegral.integral_const_mul]
   ring
 
+omit [CompleteSpace P] in
 lemma hadH_identity {Ω : Set P} (hΩ : IsOpen Ω) {r : P × ℝ → ℝ} (hr : ContDiffOn ℝ 18 r (Ω ×ˢ Ioo (-1 : ℝ) 6))
     {B : P → ℝ} (hBr : ∀ p ∈ Ω, B p ∈ Ioo (-1 : ℝ) 6) {q : P × ℝ} (hq : q ∈ Ω ×ˢ Ioo (-1 : ℝ) 6) :
     r q - r (q.1, B q.1) - fderiv ℝ r (q.1, B q.1) (0, 1) * (q.2 - B q.1) =

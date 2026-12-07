@@ -62,7 +62,7 @@ lemma three_halves_le_two_rpow' : (3 / 2 : ℝ) ≤ (2 : ℝ) ^ (2 / 3 : ℝ) :=
   norm_num at h3
 
 /-- The constant `T₀` with `tailConst Cs λ Cε (2/5) ≤ λ T₀` for `λ ≤ 1`. -/
-lemma tailConst_le {Cs Ce l : ℝ} (hCs : 0 ≤ Cs) (hCe : 0 ≤ Ce) (hl0 : 0 ≤ l) (hl1 : l ≤ 1) :
+lemma tailConst_le {Cs Ce l : ℝ} (_hCs : 0 ≤ Cs) (hCe : 0 ≤ Ce) (hl0 : 0 ≤ l) (hl1 : l ≤ 1) :
     tailConst Cs l Ce (2 / 5) ≤ l * (5 * Cs + 25 / 4 * (Cs ^ 2 + Ce)) := by
   unfold tailConst
   have h2 : l ^ 2 ≤ l := by nlinarith

@@ -621,13 +621,13 @@ lemma ibp_two_phase {M Λ K₂ K₃ : ℝ} (hM : 0 < M) (hΛ : 0 < Λ) (hK₂ : 
     have hA : ‖iteratedDeriv 2 f τ / p1 τ ^ 2‖ ≤ Λ ^ (-(2 : ℝ)) * ‖iteratedDeriv 2 f τ‖ := by
       rw [norm_div, norm_pow, div_eq_mul_inv, mul_comm]
       have h2 := hpow_inv 2
-      have h2' : (Λ ^ 2)⁻¹ = Λ ^ (-(2 : ℝ)) := by simpa using h2.2
+      have h2' : (Λ ^ 2)⁻¹ = Λ ^ (-(2 : ℝ)) := by simp
       have : (‖p1 τ‖ ^ 2)⁻¹ ≤ Λ ^ (-(2 : ℝ)) := h2' ▸ inv_anti₀ (pow_pos hΛ 2) h2.1
       exact mul_le_mul_of_nonneg_right this (norm_nonneg _)
     have hB : ‖3 * deriv f τ * p2 τ / p1 τ ^ 3‖ ≤ (3 * K₂ * Λ ^ (-(3 : ℝ))) * ‖deriv f τ‖ := by
       rw [norm_div, norm_mul, norm_mul, norm_pow, show ‖(3 : ℂ)‖ = 3 by norm_num]
       have h3 := hpow_inv 3
-      have h3' : (Λ ^ 3)⁻¹ = Λ ^ (-(3 : ℝ)) := by simpa using h3.2
+      have h3' : (Λ ^ 3)⁻¹ = Λ ^ (-(3 : ℝ)) := by simp
       have hinv : (‖p1 τ‖ ^ 3)⁻¹ ≤ Λ ^ (-(3 : ℝ)) := h3' ▸ inv_anti₀ (pow_pos hΛ 3) h3.1
       calc 3 * ‖deriv f τ‖ * ‖p2 τ‖ / ‖p1 τ‖ ^ 3
           = (3 * ‖p2 τ‖ * (‖p1 τ‖ ^ 3)⁻¹) * ‖deriv f τ‖ := by ring
@@ -638,8 +638,8 @@ lemma ibp_two_phase {M Λ K₂ K₃ : ℝ} (hM : 0 < M) (hΛ : 0 < Λ) (hK₂ : 
       refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
       have h3 := hpow_inv 3
       have h4 := hpow_inv 4
-      have h3' : (Λ ^ 3)⁻¹ = Λ ^ (-(3 : ℝ)) := by simpa using h3.2
-      have h4' : (Λ ^ 4)⁻¹ = Λ ^ (-(4 : ℝ)) := by simpa using h4.2
+      have h3' : (Λ ^ 3)⁻¹ = Λ ^ (-(3 : ℝ)) := by simp
+      have h4' : (Λ ^ 4)⁻¹ = Λ ^ (-(4 : ℝ)) := by simp
       have hinv3 : (‖p1 τ‖ ^ 3)⁻¹ ≤ Λ ^ (-(3 : ℝ)) := h3' ▸ inv_anti₀ (pow_pos hΛ 3) h3.1
       have hinv4 : (‖p1 τ‖ ^ 4)⁻¹ ≤ Λ ^ (-(4 : ℝ)) := h4' ▸ inv_anti₀ (pow_pos hΛ 4) h4.1
       calc ‖3 * p2 τ ^ 2 / p1 τ ^ 4 - p3 τ / p1 τ ^ 3‖
