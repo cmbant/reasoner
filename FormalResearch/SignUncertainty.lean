@@ -508,6 +508,9 @@ public import FormalResearch.SignUncertainty.ShellGapProfileConv
 public import FormalResearch.SignUncertainty.ShellGapEndpointAux
 public import FormalResearch.SignUncertainty.ShellGapEndpoint
 public import FormalResearch.SignUncertainty.ShellGapOriginFloor
+public import FormalResearch.SignUncertainty.ShellGapTransportExact
+public import FormalResearch.SignUncertainty.ShellGapProjectionWitness
+public import FormalResearch.SignUncertainty.ShellGapProjectionMass
 public import FormalResearch.SignUncertainty.CeCanonicalSide
 public import FormalResearch.SignUncertainty.EuclidCELift
 public import FormalResearch.SignUncertainty.CeHbLiftAssembly
@@ -1380,6 +1383,11 @@ carries only the constant `K4`.  The clause `eq:ce-log-density` is proved condit
 * `FormalResearch.SignUncertainty.Headlines`: the headline theorems `thm_intro_radii`, `thm_intro_hb`
   (`u1cl:multilevel`, unconditional) and `thm_ce_canonical_iff` (`thm:intro-gap`, `thm:ce-canonical-iff`,
   unconditional), and the proved `thm_ce_shell_gap`, `thm_ce_shell_gap_even`, `thm_ce_shell_gap_full`.
+* `FormalResearch.SignUncertainty.ShellGapTransportExact`, `ShellGapProjectionWitness`, `ShellGapProjectionMass`
+  (`cor:ce-projection-mass`; proved, unconditional): `mass_transport_exact` (exact negative mass `1/2`, `L¹` convergence of
+  the negative parts, escaping positive mass, `L¹` criterion `∫ Q = 0`), `airyWitness_pos_far`, `projectionMass_feasible_iff`
+  (feasibility of the system with exact mass iff a weak witness exists), `hankelProjectionMass_proved` and
+  `ceProjectionMass_proved` (Hankel form at the sites of `D : ShellHBData`).
 * `FormalResearch.SignUncertainty.ShellGapOriginFloor` (`eq:ce-origin-floor`, `cor:ce-projection-mass`; proved,
   unconditional): `airyLaplace_re_le_l1` (`gt:3.1`: `ℒ_y(F) ≤ ‖F‖₁` for `F ∈ 𝒢`), `integral_le_add_of_locunif`
   (Fatou) and `hankelOriginFloor_proved : HankelOriginFloor D` (`sup_{y>0} ℒ_y(2Q_∞) ≤ liminf h_k(0)/M[f_k]` along the
