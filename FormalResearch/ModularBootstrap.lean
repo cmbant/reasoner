@@ -1821,6 +1821,7 @@ public import FormalResearch.ModularBootstrap.FoldTip.Hypotheses
 public import FormalResearch.ModularBootstrap.FoldTip.Instances
 public import FormalResearch.ModularBootstrap.FoldTip.InstancesAllWeights
 public import FormalResearch.ModularBootstrap.FoldTip.InstancesAllWeightsUnconditional
+public import FormalResearch.ModularBootstrap.Duality.CorollaryE1Atomic
 public import FormalResearch.ModularBootstrap.FoldTip.ChartCompactness
 public import FormalResearch.ModularBootstrap.FoldTip.HankelChartCompactness
 public import FormalResearch.ModularBootstrap.FoldTip.FixedWeightChartCompactness
@@ -2059,6 +2060,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.CtuO1GW
 public import FormalResearch.ModularBootstrap.FiveTerm.SingleLevelC0Star
 public import FormalResearch.ModularBootstrap.FiveTerm.IntMainFiveTerm
 public import FormalResearch.ModularBootstrap.FiveTerm.CtuTable
+public import FormalResearch.ModularBootstrap.FiveTerm.CtuTableCentred
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE5A3E9GW
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE9GWUncond
 public import FormalResearch.ModularBootstrap.FiveTerm.UpperE3GW
