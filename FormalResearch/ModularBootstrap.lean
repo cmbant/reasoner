@@ -1522,6 +1522,13 @@ public import FormalResearch.ModularBootstrap.Duality.Primal.StripFixedThreshold
 public import FormalResearch.ModularBootstrap.Mixtures.CorollaryE1
 public import FormalResearch.ModularBootstrap.Mixtures.StripFixed
 public import FormalResearch.ModularBootstrap.Duality.Primal.Attainment
+public import FormalResearch.ModularBootstrap.Duality.Primal.ActiveAndDisjoint
+public import FormalResearch.ModularBootstrap.Duality.Primal.SequenceConvergence
+public import FormalResearch.ModularBootstrap.Duality.Primal.PrimalFull
+public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedSource
+public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedCrossing
+public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedAttainment
+public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedPrimal
 public import FormalResearch.ModularBootstrap.ComplexBessel.BesselI0Sector
 public import FormalResearch.ModularBootstrap.ComplexBessel.ComplexExpansion
 public import FormalResearch.ModularBootstrap.ComplexBessel.StirlingOmega
