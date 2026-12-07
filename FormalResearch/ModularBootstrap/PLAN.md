@@ -875,7 +875,7 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
 ### 7.2 Blow-up, rigidity, weight axioms
 - **BL** (`bl:T`, `bl:T1`, `bl:T2`, `bl:T4`, `bl:T5` done; `bl:norm` partial): tests with `g_vac >= 0`; `bl:norm` in the Langer
   `u`-variable and the paper's `s`-variable (`NormLimitSVariable`), with prescribed-node data as hypotheses (SLK rest). Lemma B(c) is `lemma_T3_unconditional`.
-- **RG** (`rig:R` partial): every `(w,Q)`; `Att` a hypothesis as in the paper; (R1)-(R3) qualitative only, the rates `E^{1/12}`, `E^{1/6}` added to the paper are not formalised.
+- **RG** (`rig:R` partial): every `(w,Q)`; `Att` a hypothesis as in the paper; (R1)-(R3) qualitative only; the abstract zero-location step of the (R3) rates is proved (`Rigidity/ZeroLocationRate.rate_R3`: zeros within `C E^{1/12}`, a real double zero within `C E^{1/6}`, exactly two zeros, given the profile rate `sup|Φ_E - Φ_*| <= C E^{1/6}` on a fixed disc); remaining: the profile rate (R1) and the (R2) rate, which need inputs not in Lean.
 - **W** (`n1:L4`, `n1:L2` done; `n1:T3`, `n1:T5` partial; `n1:P1` not planned): `n1SuperVirasoroProblem` (weight one). `n1:L2`:
   instance of L4, the comparison `v_2 = 2 pi^4` not stated. `n1:T3`: lower half, `O(1)` law, `Sigma_0`, `Sigma`; five-term:
   FIVE-W. `n1:T5`: items in Lean are the lower bound, `O(1)` law, duality, Clark boundary, `se:3.2`; the rest per its items.
@@ -1107,7 +1107,7 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - P / STAB: `rem:corL`
 
 **`rigidity.tex`** (1)
-- P / RG: `rig:R` (qualitative (R1)-(R3); the rates `E^{1/12}`, `E^{1/6}` are not formalised)
+- P / RG: `rig:R` (qualitative (R1)-(R3); the abstract (R3) zero-location rates are in `Rigidity/ZeroLocationRate`; the profile rates (R1)/(R2) are not formalised)
 
 **`soft_edge_two_level_stability.tex`** (5)
 - D / TL: `se:3.2`, `se:3.1`, `se:cdual`, `se:terminal-stability`

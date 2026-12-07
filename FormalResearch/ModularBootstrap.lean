@@ -1465,6 +1465,7 @@ public import FormalResearch.ModularBootstrap.SlitStrip.Majorant
 public import FormalResearch.ModularBootstrap.SlitStrip.PoissonJensenInput
 public import FormalResearch.ModularBootstrap.SlitStrip.PoissonJensenNonvacuous
 public import FormalResearch.ModularBootstrap.Rigidity.AiryRigidity
+public import FormalResearch.ModularBootstrap.Rigidity.ZeroLocationRate
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingBlocks
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingCore
 public import FormalResearch.ModularBootstrap.Rigidity.CardinalPairingDatum
