@@ -198,7 +198,7 @@ planned; a proved proof step that is not part of the statement moves nothing (
   `ctu:common-functional` (general amplitude: defect, minimum, equality and the whole regularisation clause (3) in Lean, `CtuCommonRegularisation.ctu_common_regularisation`; not formalised: the class statement of (1), that the admissible `H = G F` form one class for all `(w, A)`, which needs the paper's two-sided `|1+z^2|^{-1}(log)^{w-1/2}` bounds of `G` at `+-i`, while `OuterDatum` has the weaker `|1+z^2|^{-5/4}`); `cts:involution` (weaker endpoint bound near `+-i`); `bl:norm` (`u`- and `s`-variable; node data a hypothesis at general `(P,Q)`);
   `pmix:smooth` (coefficient `1/2` for the paper's `3/8`); `pmix:floor-criterion` (atomic `lambda` only: `floor_criterion`, `floor_two_sided`); `pmix:vac` (`(1,0)`, `(2,1)`, one-sided limit); `pmix:punif`,
   `pmix:ramped`, `pmix:o1`, `pmix:weight`, `pmix:crossing`, `pmix:jets` (`pmix_jets_common`, `pmix_jensen_full`; inherits the `ctu:common-functional` regularisation scope), `int:repair`, `int:sonine` (integer weights `w >= 1`;
-  Lean's constants differ from the paper's), `int:obstr` ((a) at `(H_w)`, for `FloorData`/`CommonSource` sources and finite mixtures; (b) partial in INT-S), `se:3.3`, `sr:cor` (every clause except the decimal values and `R_n -> 1` as `n -> infinity`; see SR below), 
+  Lean's constants differ from the paper's), `int:obstr` ((a) at `(H_w)`, for `FloorData`/`CommonSource` sources and finite mixtures; (b) partial in INT-S), `se:3.3`, `sr:cor` (every clause except the decimals `0.20705` and `R_n = 0.9744, ...`; `c_* = 0.118326` and `R_n -> 1` are done; see SR below), 
   `ds:primal` (analyticity clause and class `(H_{w,lambda})`), `dsl:one-level-clusters`, `dsl:near-opt-mass` (`(H_w)`, `CommonSource` (finitely atomic `FloorData` sources) and rebased mixtures; general dominated `lambda` and the `c_0^*` form of `dsl:d1-asym` not formalised), `pmix:duality` (see `ds:primal`), `pmix:rigidity` ((a); (b) at zero offset), `rem:corL`, `sd:R` (`spinDR` proves the Airy law of the dimension marginals; `SpinDRConc` the concentration clauses and `SpinDRConcRates` the rates at the Liouville optimum; not formalised: the `sr:cor` consequences for the marginals and the near-optimality premise for general cones and the integer-spin cone), `sr:single-level` (`CommonSource` and positive mixtures with `b = T_V - T_*`; `b = c_0^*` needs FIVE-W), `dsl:hb-clusters`, `dsl:hb-mass` (`CommonSource` and fixed weight at every strict level), `int:hb-integer` (`CommonSource` and finite mixtures in the original parameter), `pmix:dominated` (finitely atomic `lambda` through `CommonSource.ofCriterion`; general non-atomic signed `lambda` not formalised), `sr:P`,
   `sr:Sigma0`, `sr:Sigma`, `ctu:O1`, `ut:ideal`, `ut:IIF`, `ut:I`, `ut:III`, `ut:Vac`, `gt:2.4`-`gt:2.6` (the missing part is named
   in each row).
@@ -895,9 +895,13 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   (`ClusterBarycentre.crossing_barycentre_diff_tendsto`); the single-level ratios `R_n` for every cluster a single level
   (`SpectrumCorollaryRefine.single_level_ratio`, hypotheses: the window minus one point is `nu_j`-null); and `sr:eD1`
   (`SpectrumDegeneracy.log_degeneracy_asymp`, `log_degeneracy_first_o`, every cluster `i`, `K` depending only on the problem and `i`,
-  from the uniform Cardy ratio `cardyV_lobe_ratio_bounds` = Lemma 4(f)). Not formalised, so `sr:cor` stays partial: the decimal values
-  (`0.118326`, `0.20705`, `0.9744, ...`) and the limit `R_n -> 1` as `n -> infinity`, which needs the sharp `|Ai'(a_n)|^2 ~ sqrt(|a_n|)/pi`
-  (Lean has only the bound `airyZero_inv_deriv_sq_le` and the zero locations `airyZero_third_order`).
+  from the uniform Cardy ratio `cardyV_lobe_ratio_bounds` = Lemma 4(f)). Also done: `R_n -> 1` (`Special.airyZero_ratio_tendsto`, `Upper.Rigidity.node_ratio_tendsto`; from `airyAi_neg_asymptotic`,
+  `airyAi'_neg_asymptotic` at the zeros, giving `pi Ai'(a_n)^2/sqrt|a_n| -> 1`, and `airyZero_gap_tendsto`, `airyZero_abs_div_tendsto`, giving
+  `sqrt|a_{n+1}| (a_n - a_{n+2}) -> 2 pi`) and the decimal `c_* = 0.118326` (`SpectrumDecimals.cStar_decimal`, `0.1183255 < c_* < 0.1183265`).
+  Not formalised, so `sr:cor` stays partial: the decimals `0.20705` and `R_n = 0.9744, 0.9900, 0.9947, 0.9967` (all correct to the digits
+  quoted; margins as small as `3.5e-6` for `R_2`), which need enclosures of `a_1, ..., a_6` and `Ai'(a_2), ..., Ai'(a_5)` to about `1e-6`;
+  the corpus has `a_1 in (-2.35,-2.33)`, `a_2 in (-4.84,-4)` and `Ai'(0)` to three digits only (`AiryGammaBounds`, `AiryZeroTaylor`), no Taylor
+  evaluation beyond `a_1`, and no high-precision `Ai(0)`, `Ai'(0)`.
 - **UP** (no paper label; `pmix:ramped` at one component): done at every weight.
 
 ### 7.4 Two-level curve and soft-edge stability
