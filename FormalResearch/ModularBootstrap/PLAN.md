@@ -559,7 +559,7 @@ Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FI
 - **LP1, LP1b**: `ds_cay_*`, `ds_cont`, `ds_mom` (with `lagP_oddFam_sharp`: `C_w = (2+w)/(2 pi)`), `poly_compact`,
   `positive_ray`, `ds_LP_i/ii/iii` (`LP/`, `Measure/PolyGrowthExtension`; design `LP/LP1_DESIGN.md`).
 - **SPIN-F** (`Spin/`): `spinS1a`, `spinS1b`, `spinS1c`, `spinS1d`, `spinS1e`, `spinS21`, `spinS22`, `spinS22b`, `spinS23`,
-  `spinS24`, `spinS3`, `scalC1`, `scalC3`. Modelling choices of the S1-S2.4 skeleton: holomorphy in two variables is stated separately in each variable (no Hartogs in Mathlib); the derivative-bound clause of S2.4 (1) and the `T`-invariance remark of S1 (a) are omitted.
+  `spinS24`, `spinS3`, `scalC1`, `scalC3`. Modelling choices of the S1-S2.4 skeleton: holomorphy in two variables is stated separately in each variable (no Hartogs in Mathlib); the derivative-bound clause of S2.4 (1) and the `T`-invariance remark of S1 (a) are omitted; `spinS24` gives the double telescope as a pointwise `HasSum` with the bidisc bound, not the paper's locally uniform convergence or its one-variable bound `8(1+4R^2) M_2 |b_L|^2`.
 - **SPIN-S4** (`Spin/SpinS4*.lean`, 30 modules): all fourteen `s4:*` results are proved unconditionally. The twelve intermediate
   propositions `spinS4_2_1`-`spinS4_6_1` (`SpinS4_2_1`-`SpinS4_6_1` of `SpinS4Statements.lean`) assemble in
   `Spin/SpinS4Assembly.lean` into `spinS4_4_4` (`s4:4.4`) and `spinS4` (`s4:S4`); `spinS4_4_4_of_props`, `spinS4_of_props` are the
@@ -928,7 +928,7 @@ One line per group; labels by state are in Appendix A, declarations in `THEOREM_
   `ctl:dyadic` planned): section 2.1. `cts:lower-main` (Lean `c` = paper `c'`) is unconditional at Virasoro
   (`spinless_lower_of_inputs`; its `c`-centred second display is `spinless_expansion_physical`).
 - **FIVEU** (`pm:tip-match`, `cts:tip-shared` done; `cts:smooth-env`, `cts:transfer`, `cts:upper-design`, `cts:regionII-floor`, `cts:shifted-langer`, `cts:upper-vac` partial: Virasoro, unconditional, scopes in the counting rule (Counts)): section 2.2.
-- **FIVEW** (done at every `FixedWeightProblem`: `ctu:main` (`ctu_main_gw_uncond`), `ctu:O1` (`ctu_O1_gw`), `ctu:table` (closed forms, `CtuTable`), `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel`, `thm:fixed-weight-expansion`; the Counts line and Appendix A below are the `80acaed64` snapshot and still list these as planned or partial, to be recounted by the reviewer): section 2.1.
+- **FIVEW** (`ctu:main` (`ctu_main_gw_uncond`), `ctu:O1` (`ctu_O1_gw`), `thm:fixed-weight-expansion` done at every `FixedWeightProblem`; `ctu:table` partial (closed forms in `CtuTable`, the `c`-centred columns not formalised); `ctu:weight`, `ctu:strip`, `ctu:tip-window`, `ctu:tip-kernel` partial (proved inside the generalised chain, not as separate statements)): section 2.1.
 
 ### 7.7 Positive mixtures
 - **PM** (thirteen labels partial, four planned). Scopes: `pmix:rebase` (local finiteness of weighted push-forwards a hypothesis;

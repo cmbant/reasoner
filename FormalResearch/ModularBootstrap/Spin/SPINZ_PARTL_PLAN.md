@@ -26,7 +26,7 @@ The previous planning text (package table, four external reviews, step maps) is 
 | `isl:F4`, `eq:F29`, `eq:F29a` | **Proved** | `Spin/SpinZSlitL1` (`spinZ_eqF29`), `Spin/SpinZSlitPJ` (`spinZ_eqF29a`), `plainRow_bound` (`SpinZL6Scaled`) |
 | `isl:H0`, `eq:H1`–`H4` | **Proved** | `Spin/SpinZ{SlitChart,ChartBij,ChartSlit,ChartCover,ChartDescent,RhpPoisson,EqH2,EqH2Slit,MultiplierCauchy,MultiplierFamily,SlitPJ}`; `U_orig` by the folded Poisson integral (`SpinZUOrig`) |
 | `isl:H1`(1)–(4), `eq:H5`–`H18` | **Proved** (Wiener form) | `Spin/SpinZ{BromwichChiral,BromwichSeries,BromwichSubtract,BromwichAlgebra,BromwichH11,EqH13,WienerH13,EqK14}` |
-| `isl:H2`(1)–(2), `eq:H25`–`H28` | **Proved** (`eq:H27` not needed) | `Spin/SpinZ{FStar*,D0Identity,SeriesInversion,MultiplierInverse,MultiplierSummable,MultiplierLocal,WienerExp,EqK13}` |
+| `isl:H2`(1)–(2), `eq:H25`–`H28` | **Proved** (`eq:H27`, the dual lower bound, which carries the hypothesis `sup|P(q;-iv)|/v^2 ∈ L^1(0,1)`, is not needed and not formalised) | `Spin/SpinZ{FStar*,D0Identity,SeriesInversion,MultiplierInverse,MultiplierSummable,MultiplierLocal,WienerExp,EqK13}` |
 | `eq:K-aux1`–`K-aux` | **Proved** (from `SpinZAuxEnclosure`) | `Spin/SpinZAux{Tangent,Poisson,Integrable,Margin}` (`aux_margin_plus`) |
 | `spinnotes:K1`, `K2`, `K4`, `K4a` | **Proved** (from `SpinZEnclosures`) | `Spin/SpinZ{K1Growth,K1Slit,K2,K4Clamp,TipJet,NearTipSlit,K29,CoefMult}` |
 | `spinnotes:L3`(1)–(3), `eq:L16`–`L18a` | **Proved** | `Spin/SpinZ{SlitJensen,EqL21,EqL16,EqL17,FullPairing,EqL18a,EqL18}` |

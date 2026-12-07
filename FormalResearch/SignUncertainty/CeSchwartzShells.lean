@@ -21,8 +21,9 @@ Source: `CFT/sign_uncertainty/paper/ce_radius.tex`, `cor:ce-schwartz-shells` (2)
 * `thm_ce_canonical_iff_schwartz`: `LaplaceNonneg D ↔ ShellBoundedRemainder` for the strict-Schwartz, the
   weak-Schwartz, the strict continuous and the weak continuous (`thm:ce-canonical-iff` (3)) shell classes.
 
-Not covered here (see `PLAN.md`): `cor:ce-schwartz-shells` (1) for general compact `X`, and the exact-coefficient and
-uniform-convergence clauses of (2), which need the Airy-LP leftovers (`par:ce-one-profile` for general `S`).
+`cor:ce-schwartz-shells` (1) for every compact `X` (radial or not) is `ce_schwartz_shells_chain` in
+`CeSchwartzShellRadii`. Not covered (see `PLAN.md`): the exact-coefficient and uniform-convergence clauses of (2), which
+need the Airy-LP leftovers (`par:ce-one-profile` for general `S`).
 -/
 
 @[expose] public section
