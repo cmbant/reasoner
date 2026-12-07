@@ -267,14 +267,13 @@ theorem twoEdgeSub_of_YVForSrc {C : CommonSource} (Q : LemmaQSrcData C)
         have hlo := hpart3_lo.2.2
         change (1 - η) / 2 - deltaLobeSrc C.src Q.r_1 c' g ≤
           ∫ (u : ℝ) in virasoroUT c' T..(Q.AC c' ^ 2), max 0 (-(psiTildeSrc C.src c' g ↑u).re) at hlo
-        beta_reduce
         linarith [hlo, hdl_bd, hηle]
       · intro R' hR'_mem hR'_uT
         have hT_le_ΔR' : T ≤ virasoroDeltaChart c' (-R') := by
           rw [← huT_eq]
           exact (Q.deltaChart_strictAnti hc'_pos).antitoneOn
             ⟨by linarith [hR'_mem.2], by linarith [hR'_mem.1]⟩ huT_mem hR'_uT
-        exact le_trans (hpart3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_ΔR').2 (by beta_reduce; linarith [hdl_bd, hηle])
+        exact le_trans (hpart3.2.2.2.2 R' hR'_mem.1 hR'_mem.2 hT_le_ΔR').2 (by linarith [hdl_bd, hηle])
     obtain ⟨I, hI⟩ := bootstrapWeak_of_YVForSrc Q hb_pos hb_le hC_fb hc_YV hYVat hC_gap hκ_gap hC_vac
       hc'_Q hc'_YV h_c12 (by linarith [h_b48]) hς_half hς_arc hg hη0 hηle hη1 hdl_bd hdl_half hT_A2 hT_lt hB2
     exact ⟨ha1_lt_uT, abs_le.mpr huT_mem, huT_eq, I, hI⟩

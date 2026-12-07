@@ -20,7 +20,7 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperE3
 open FormalResearch.ModularBootstrap.FiveTerm FormalResearch.ModularBootstrap.FiveTerm.OuterStrip
 
 /-- One Cauchy step. -/
-lemma cauchy1 {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hf : DifferentiableOn ℂ f U) {b : ℂ} {ρ B : ℝ}
+lemma cauchy1 {f : ℂ → ℂ} {U : Set ℂ} (_hU : IsOpen U) (hf : DifferentiableOn ℂ f U) {b : ℂ} {ρ B : ℝ}
     (hρ : 0 < ρ) (hball : closedBall b ρ ⊆ U) (hB : ∀ z ∈ closedBall b ρ, ‖f z‖ ≤ B) :
     ‖deriv f b‖ ≤ B / ρ := by
   have hd : DiffContOnCl ℂ f (ball b ρ) :=
@@ -65,7 +65,7 @@ lemma zetaD_deriv_bounds {b : ℂ} (hb : |b.im - 1 / 2| ≤ 1 / 16) :
 /-- The slit factor. -/
 noncomputable def gSlit (a : ℝ) (b : ℂ) : ℂ := (1 - (a : ℂ) * zetaD b) ^ (-(1 / 2 : ℂ))
 
-lemma norm_gSlit {a : ℝ} {b : ℂ} (h : 1 - (a : ℂ) * zetaD b ≠ 0) :
+lemma norm_gSlit {a : ℝ} {b : ℂ} (_h : 1 - (a : ℂ) * zetaD b ≠ 0) :
     ‖gSlit a b‖ = ‖1 - (a : ℂ) * zetaD b‖ ^ (-(1 / 2 : ℝ)) := by
   unfold gSlit
   have := norm_cpow_real (1 - (a : ℂ) * zetaD b) (-(1 / 2 : ℝ))

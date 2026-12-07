@@ -38,17 +38,17 @@ lemma iteratedDeriv_one_sub_sq (r : ℕ) (y : ℝ) :
   have h1 : deriv (fun t : ℝ => 1 - t ^ 2) = fun t => -2 * t := by
     funext t
     have := ((hasDerivAt_pow 2 t).const_sub 1).deriv
-    simpa [mul_comm] using this
+    simp [mul_comm]
   have h2 : deriv (fun t : ℝ => -2 * t) = fun _ => (-2 : ℝ) := by
     funext t
     have := ((hasDerivAt_id t).const_mul (-2 : ℝ)).deriv
-    simpa using this
+    simp
   rcases r with _ | _ | _ | r
   · simp
-  · simp [iteratedDeriv_one, h1]
-  · simp [iteratedDeriv_succ, iteratedDeriv_one, h1, h2]
+  · simp [iteratedDeriv_one]
+  · simp [iteratedDeriv_succ, h1]
   · rw [iteratedDeriv_succ', iteratedDeriv_succ', iteratedDeriv_succ', h1, h2]
-    simp [iteratedDeriv_const_zero]
+    simp
 
 /-- The primitive of a smooth function from `1` is smooth with derivative `g`. -/
 lemma primitive_smooth {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
@@ -125,10 +125,10 @@ theorem phaseOfF_props (Kf : ℕ → ℝ) (hKf : ∀ j, 0 ≤ Kf j) :
       ((if j = 0 then (0 : ℝ) else if j = 1 then -2 else if j = 2 then -2 else 0) - iteratedDeriv j F 1) := by
     intro j
     rw [hit j 1, iteratedDeriv_one_sub_sq]
-    split_ifs <;> (norm_num <;> left <;> exact hq.symm)
+    split_ifs <;> (norm_num; left; exact hq.symm)
   have hd2 : iteratedDeriv 2 (phaseOfF F) 1 = -1 := by
     rw [show (2 : ℕ) = 1 + 1 by rfl, hE 1, iteratedDeriv_one]
-    simp only [one_ne_zero, if_false, if_true]
+    simp only [one_ne_zero, ite_false, ite_true]
     have h2 : (-2 : ℝ) - deriv F 1 = -q := by rw [hq]; ring
     rw [h2, mul_neg, inv_mul_cancel₀ hq0.ne']
   -- the Taylor coefficients
@@ -145,7 +145,7 @@ theorem phaseOfF_props (Kf : ℕ → ℝ) (hKf : ∀ j, 0 ≤ Kf j) :
       simp [Pm, show j + 1 ≠ 2 by omega, show j + 1 ≠ 3 by omega]
     rw [hPm, sub_zero]
     unfold tc
-    rw [hE j, if_neg (by omega : j ≠ 0), if_neg (by omega : j ≠ 1), if_neg (by omega : j ≠ 2)]
+    rw [hE j, ite_eq_right (by omega : j ≠ 0), ite_eq_right (by omega : j ≠ 1), ite_eq_right (by omega : j ≠ 2)]
     have hfac : (1 : ℝ) ≤ ((j + 1)! : ℝ) := Nat.one_le_cast.mpr (Nat.factorial_pos _)
     rw [abs_div, abs_mul, abs_of_nonneg hqi0, abs_of_pos (lt_of_lt_of_le one_pos hfac), zero_sub, abs_neg]
     have h1 : q⁻¹ * |iteratedDeriv j F 1| ≤ 2 / 3 * (δ * Kf j) := mul_le_mul hqi (hbF j) (abs_nonneg _) (by norm_num)
@@ -258,7 +258,7 @@ theorem phaseOfF_props (Kf : ℕ → ℝ) (hKf : ∀ j, 0 ≤ Kf j) :
       _ = _ := by ring
   · intro z hz
     rw [show (2 : ℕ) = 1 + 1 by rfl, hit 1 z, iteratedDeriv_one_sub_sq, iteratedDeriv_one]
-    simp only [one_ne_zero, if_false, if_true]
+    simp only [one_ne_zero, ite_false, ite_true]
     have hF'z : |deriv F z| ≤ δ * Kf 1 := by
       have := hFb 1 z hz
       simpa [iteratedDeriv_one] using this

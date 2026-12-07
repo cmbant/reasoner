@@ -219,7 +219,7 @@ private lemma cePreEdge_T1_unified :
       fun _ => hx_ge1_bd, fun τ hτ => ?_, fun τ => ?_⟩
     · exact (hvar τ hτ).trans (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right (le_max_left _ _) (div_nonneg (abs_nonneg τ) (le_min hσ0.le hs0.le))) hT1_pos.le)
-    · rw [if_pos hx_gt2, add_zero]
+    · rw [ite_eq_left hx_gt2, add_zero]
       exact (hvert τ).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hT1_pos.le)
   · obtain ⟨him, hT1_pos, hle2, hge2, hvar, hvert⟩ := hBc hcB' h58.le hσ1 hπΔ
     have hmin_eq : min σ s = s := min_eq_right (by linarith only [h58])
@@ -855,7 +855,7 @@ theorem fct_ce_preedge_saddle_pos :
   -- `hΛ_add_half : 0 < Λ_add → 1 / 2 < σ`
   have hΛ_half : 0 < Λ_add → 1 / 2 < σ := fun hpos => by
     have hx2 : x ≤ 2 := by
-      by_contra hgt; push Not at hgt; rw [hΛadd_def, if_pos hgt] at hpos; exact lt_irrefl 0 hpos
+      by_contra hgt; push Not at hgt; rw [hΛadd_def, ite_eq_left hgt] at hpos; exact lt_irrefl 0 hpos
     linarith only [(hT1_sm hx2).1]
   -- Total error `< 1`
   have h_err_lt_one : (8 * M + 54 * Λ + 109) * saddleEpsL c σ +
@@ -870,9 +870,9 @@ theorem fct_ce_preedge_saddle_pos :
       linarith only [hmul, e]
     have h2 : 150 * Λ_add * (c ^ (-(1 / 3 : ℝ)) / (W (σ : ℂ)).re) * Real.exp (-(3 / 320 : ℝ) * (c * (1 - σ))) ≤ 1 / 4 := by
       by_cases h2x : 2 < x
-      · rw [hΛadd_def, if_pos h2x]; norm_num
+      · rw [hΛadd_def, ite_eq_left h2x]; norm_num
       · push Not at h2x
-        rw [hΛadd_def, if_neg (not_lt.mpr h2x)]
+        rw [hΛadd_def, ite_eq_right (not_lt.mpr h2x)]
         have hW_lb : (c₁b / 2) * Real.sqrt (π * Δ₁) * c ^ (-(1 / 3 : ℝ)) ≤ (W (σ : ℂ)).re := by
           have h1' := (hT1_sm h2x).2.2
           linarith only [hW0_ge, hT3m_re, hT4p_re, h1']

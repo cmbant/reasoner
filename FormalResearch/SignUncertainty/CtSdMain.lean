@@ -23,8 +23,8 @@ open FormalResearch.SignUncertainty.CtChart FormalResearch.Special
 lemma abs_re_le_of_norm {z : ℂ} {x : ℝ} (h : ‖z‖ ≤ x) : |z.re| ≤ x := (Complex.abs_re_le_norm z).trans h
 
 lemma chain_exists {rr Uh Cm1 Cm2 : ℝ}
-    (hmA : ∀ (U R R₀ : ℝ) (hU : -1 ≤ U) (hR : 0 ≤ R) (hRR : R < R₀), MomOK Cm1 U (chainA hR hRR))
-    (hmB : ∀ (v R R₀ : ℝ) (hv : 0 < v) (hvk : kap ≤ v ^ 2) (hR : (1 + Real.sqrt 3) * v ≤ R) (hRR : R < R₀)
+    (hmA : ∀ (U R R₀ : ℝ) (_hU : -1 ≤ U) (hR : 0 ≤ R) (hRR : R < R₀), MomOK Cm1 U (chainA hR hRR))
+    (hmB : ∀ (v R R₀ : ℝ) (hv : 0 < v) (_hvk : kap ≤ v ^ 2) (hR : (1 + Real.sqrt 3) * v ≤ R) (hRR : R < R₀)
       (h3 : 3 * v < R₀), MomOK Cm2 (-(v ^ 2) / kap) (chainB hv hR hRR h3))
     (hCm1 : 0 ≤ Cm1) (hCm2 : 0 ≤ Cm2) (hrr : 0 < rr) (hKU16 : kap * |Uh| ≤ (rr ^ 2) ^ 2 / 16) :
     ∃ ch : Chain3 (2 * rr ^ 2) (((rr ^ 2 : ℝ) : ℂ) * d6), MomOK (Cm1 + Cm2) Uh ch := by
@@ -33,7 +33,7 @@ lemma chain_exists {rr Uh Cm1 Cm2 : ℝ}
   have hk := kap_pos
   by_cases hU1 : -1 ≤ Uh
   · exact ⟨chainA hR0.le hRR, momOK_mono (hmA Uh (rr ^ 2) (2 * rr ^ 2) hU1 hR0.le hRR) (by linarith)⟩
-  · push_neg at hU1
+  · push Not at hU1
     have hneg : Uh < 0 := by linarith
     have hpos : 0 < -(kap * Uh) := by nlinarith
     set v : ℝ := Real.sqrt (-(kap * Uh)) with hvdef
@@ -175,13 +175,13 @@ theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     field_simp; linarith
   have hlam1 : lam ≤ 1 := by
     by_contra h
-    push_neg at h
+    push Not at h
     have h1 : 1 < lam ^ 3 := one_lt_pow₀ h (by norm_num)
     have h2 := mul_le_mul_of_nonneg_left h1.le hcpos.le
     linarith only [h2, hlc, hc2]
   have hlams1 : lam ≤ s1 := by
     by_contra h
-    push_neg at h
+    push Not at h
     have h1 : s1 ^ 3 < lam ^ 3 := pow_lt_pow_left₀ h hs10.le (by norm_num)
     have h2 : 1 ≤ c * s1 ^ 3 := by
       have := (div_le_iff₀ (pow_pos hs10 3)).1 hcs
@@ -217,7 +217,7 @@ theorem cfu_K_airy_beta {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
   have hR1 : 1 ≤ rr ^ 2 := by rw [hrr2, le_div_iff₀ hlam]; linarith
   have hrr1 : 1 ≤ rr := by
     by_contra h
-    push_neg at h
+    push Not at h
     have := mul_lt_mul'' h h hrr.le hrr.le
     nlinarith only [this, hR1]
   have hsR : s1 = lam * rr ^ 2 := by rw [hrr2]; field_simp

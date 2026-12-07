@@ -27,7 +27,7 @@ lemma rpow_scale_le {a₁ δ c q : ℝ} (hc : 0 < c) (hδ : 0 < δ) (hδb : δ �
   have h1 : (4 * δ) ^ q ≤ (4 * (a₁ * c ^ (-(1 / 2 : ℝ)))) ^ q :=
     Real.rpow_le_rpow (by positivity) (by linarith) hq
   have ha₁ : 0 ≤ a₁ := by
-    by_contra hneg; push_neg at hneg
+    by_contra hneg; push Not at hneg
     have := Real.rpow_pos_of_pos hc (-(1 / 2 : ℝ))
     nlinarith
   rw [show 4 * (a₁ * c ^ (-(1 / 2 : ℝ))) = (4 * a₁) * c ^ (-(1 / 2 : ℝ)) by ring,

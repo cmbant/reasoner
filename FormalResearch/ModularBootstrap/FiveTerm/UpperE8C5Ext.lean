@@ -233,7 +233,7 @@ lemma ScaleHyp.of_weight {s s1 s2 s3 : ℝ → ℝ} {C0 : ℝ} (hw : WeightHyp s
   ⟨hw.c0, hs, hw.d0, hw.d1, hw.pos, hw.b1, hw.b2⟩
 
 /-- The logarithm of a positive function with `|f'| ≤ C f/a`, `|f''| ≤ C f/a²` on `[1, A]` is `LogRegOn A` (`logReg_log` on `[1, A]`). -/
-lemma logRegOn_log {A : ℝ} {f f1 f2 : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C)
+lemma logRegOn_log {A : ℝ} {f f1 f2 : ℝ → ℝ} {C : ℝ} (_hC : 0 ≤ C)
     (hd0 : ∀ a : ℝ, 1 ≤ a → a ≤ A → HasDerivAt f (f1 a) a)
     (hd1 : ∀ a : ℝ, 1 ≤ a → a ≤ A → HasDerivAt f1 (f2 a) a) (hpos : ∀ a : ℝ, 1 ≤ a → a ≤ A → 0 < f a)
     (hb1 : ∀ a : ℝ, 1 ≤ a → a ≤ A → |f1 a| ≤ C * f a / a)

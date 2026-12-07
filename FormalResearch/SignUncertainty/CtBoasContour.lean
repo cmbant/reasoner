@@ -409,7 +409,6 @@ theorem hankelHL_compact_fourier {c ε : ℝ} (hc : 3 / 2 < c) {f : ℝ → ℝ}
           rw [← integral_mul_const]
           refine integral_congr_ae (ae_of_all _ fun y => ?_)
           rw [mul_left_comm]
-          congr 2
           push_cast; ring
         dsimp only
         rw [e, mul_assoc]

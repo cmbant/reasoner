@@ -341,7 +341,6 @@ theorem outer_assembly {c lam s1 s1' rr a Ua Uh psi q0 hh L R₀ : ℝ} {Nc N1 :
       exact Complex.continuous_ofReal.comp_continuousOn (hϕc.mono hsub)
     exact hcon.intervalIntegrable_of_Icc hb
   refine ⟨_, hlim, ?_⟩
-  beta_reduce at htb1 htb2
   have hch' : ch.int (fun z => csr z * gW z * Complex.exp (Complex.I * PhU Ua z)) =
       ch.intE Uh (fun w => csr w * ((1 + (((lam : ℂ) * w) ^ 2 + (a : ℂ)) * Q ((lam : ℂ) * w)) *
         E ((lam : ℂ) * w))) := by

@@ -79,7 +79,7 @@ theorem integral_le_of_majorant {lo X : ℝ} (hlo : lo ≤ X) {σ σ' g : ℝ �
   nlinarith [mul_nonneg ha₁ h1, mul_nonneg ha₂ h2]
 
 /-- The pointwise product bound: `W ≤ Cg t^{-3/2}`, `D ≤ A t^{1/2} + B t` give `W D ≤ Cg A / t + Cg B / √t`. -/
-lemma env_mul_le {t Wv Dv Cg A B : ℝ} (ht : 0 < t) (hW : 0 ≤ Wv) (hWb : Wv ≤ Cg * t ^ (-(3 / 2) : ℝ))
+lemma env_mul_le {t Wv Dv Cg A B : ℝ} (ht : 0 < t) (_hW : 0 ≤ Wv) (hWb : Wv ≤ Cg * t ^ (-(3 / 2) : ℝ))
     (hD : Dv ≤ A * t ^ (1 / 2 : ℝ) + B * t) (hD0 : 0 ≤ Dv) (hCg : 0 ≤ Cg) :
     Wv * Dv ≤ Cg * A / t + Cg * B / √t := by
   have hs : 0 < √t := Real.sqrt_pos.2 ht

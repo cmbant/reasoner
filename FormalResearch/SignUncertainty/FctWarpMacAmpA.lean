@@ -166,7 +166,7 @@ lemma v_sharp (kind : StripKernelChoice) : ∃ M : ℕ → ℝ, (∀ k, 0 ≤ M 
     have hev := (notMem_tsupport_iff_eventuallyEq.mp hnot)
     rw [hev.iteratedDeriv_eq k]
     have h00 : iteratedDeriv k (fun _ : ℝ => (0 : ℝ)) t = 0 := by simp
-    simp only [Pi.zero_apply] at h00 ⊢
+    simp only at h00 ⊢
     rw [show (0 : ℝ → ℝ) = fun _ => 0 from rfl, h00, abs_zero]
     have : 0 ≤ Cv0b k + Cv0m k + Cva k + Cv1b k + Cv1m k := by
       obtain ⟨h1, h2, h3, h4, h5⟩ := hCv k; linarith only [h1, h2, h3, h4, h5]
@@ -289,7 +289,7 @@ lemma iteratedDeriv_binetImag' {c : ℝ} (hc : 0 < c) (k : ℕ) (τ : ℝ) :
 
 /-- **Sharp bounds for the imaginary-axis Binet remainder**: `‖g^{(k)}(τ)‖ ≤ k!/(12c)` (`k ≥ 1`) and `‖g(τ)‖ ≤ τ/(12c)` for `τ ≥ 0`,
 `g(τ) = binetDiff c (iτ)`. -/
-lemma binetImag_sharp (kind : StripKernelChoice) {c : ℝ} (hc : 1 ≤ c) :
+lemma binetImag_sharp (_kind : StripKernelChoice) {c : ℝ} (hc : 1 ≤ c) :
     ContDiff ℝ ⊤ (fun t : ℝ => binetDiff c (Complex.I * (t : ℂ))) ∧
     (∀ τ : ℝ, 0 ≤ τ → ‖binetDiff c (Complex.I * (τ : ℂ))‖ ≤ τ / (12 * c)) ∧
     (∀ k, 1 ≤ k → ∀ τ : ℝ, ‖iteratedDeriv k (fun t : ℝ => binetDiff c (Complex.I * (t : ℂ))) τ‖ ≤

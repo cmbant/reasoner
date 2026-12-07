@@ -508,7 +508,7 @@ lemma farEven_deriv_abs {P : ℝ → ℝ} (m : ℕ) {τ : ℝ} (hτ : τ ≠ 0) 
       exact ite_eq_left_iff.mpr fun h => absurd (mem_Ioi.mp hs).le h
     rw [hev.iteratedDeriv_eq m, abs_of_pos hpos]
 
-lemma farEven_contDiffOnK (kind : StripKernelChoice) {P : ℝ → ℝ} {N : WithTop ℕ∞} (hP : ContDiffOn ℝ N P (Ioi 0)) :
+lemma farEven_contDiffOnK (_kind : StripKernelChoice) {P : ℝ → ℝ} {N : WithTop ℕ∞} (hP : ContDiffOn ℝ N P (Ioi 0)) :
     ContDiffOn ℝ N (fun s : ℝ => if 0 ≤ s then P s else P (-s)) {τ : ℝ | τ ≠ 0} := by
   intro τ hτ
   rcases lt_or_gt_of_ne (show τ ≠ 0 from hτ) with hneg | hpos

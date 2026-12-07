@@ -359,7 +359,7 @@ private lemma tau0_le_three_sqrt {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1 / 100) :
   linarith
 
 /-- Auxiliary setup for `cePhysBump_pos_neg_bounds`: gives `hδ_lo, hδ_hi, h150δ, hs_small, hL1_small, hΔ_small, hγ_bounds, hOF_gap`. -/
-private lemma cePhysBump_OF_setup {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
+private lemma cePhysBump_OF_setup {χ : ℝ → ℝ} (_hχ : IsCutoff χ) {K4 : ℝ} (hK4 : 1 ≤ K4)
     (h : FctWarpSolveStmtK .ce K4) {K1 : ℝ} (hK1 : 0 ≤ K1)
     {a₀ a₁ c₀_in : ℝ} (ha₀ : 0 < a₀) (ha₁ : 0 < a₁)
     (hδ_bds : ∀ {c : ℝ}, c₀_in ≤ c →
@@ -1177,7 +1177,7 @@ theorem cePreEdge_T2_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
   -- L¹ bound `∫ |B| ≤ C₂ * c^{3/4}`
   have hL1_le : ∫ x : ℝ, |B x| ≤ C₂ * c ^ (3 / 4 : ℝ) := by
     have h1 := hprof.l1_le (by positivity : 0 < 3 / 2 * δ) hδ32 (by norm_num : (1 : ℝ) < 3 / 2) 0
-    simp only [iteratedDeriv_zero, Nat.cast_zero, add_zero, sub_zero] at h1
+    simp only [iteratedDeriv_zero, Nat.cast_zero, add_zero] at h1
     have hci : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hc1
     have hM_le : M1 + M2_0 * |K1| * c⁻¹ ^ 2 + M3_0 * |K1| * c⁻¹ + M4_0 * |K3| * c⁻¹ ≤ M_u := by
       rw [abs_of_nonneg hK1, abs_of_nonneg hK3, hMu_def]
@@ -1492,7 +1492,7 @@ theorem cePreEdge_T3_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
             Complex.exp (-((c : ℂ) * (s : ℂ)) * (x : ℂ)) * (preEdgeNegPart B x : ℂ)‖ ≤
           if 3 / 2 * δ ≤ x then K_lap * (x ^ (-(1 / 2 : ℝ)) * Real.exp (-(c * s / 2 * x))) else 0 := fun x => by
         by_cases hx : 3 / 2 * δ ≤ x
-        · rw [if_pos hx, ← sub_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (preEdgeNegPart_nonneg _ _)]
+        · rw [ite_eq_left hx, ← sub_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (preEdgeNegPart_nonneg _ _)]
           have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx
           have h1 := norm_exp_sub_exp_imag_le (σ := s) (τ := -τ) hc0.le hx0.le
           rw [abs_neg] at h1
@@ -1512,7 +1512,7 @@ theorem cePreEdge_T3_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
                   (Real.exp (-(3 / 4 * c * s * δ)) * Real.exp (-(c * s / 2 * x))) := by
                 rw [hxpow]; have := uctAlphaFl_pos; gcongr
             _ = K_lap * (x ^ (-(1 / 2 : ℝ)) * Real.exp (-(c * s / 2 * x))) := by rw [hKlap_def]; ring
-        · rw [if_neg hx, hsupp_neg x (not_le.mp hx)]; simp
+        · rw [ite_eq_right hx, hsupp_neg x (not_le.mp hx)]; simp
       have hnorm_le := norm_integral_le_of_norm_le hdom (ae_of_all _ hpt)
       have hint_eq : ∫ x : ℝ, (if 3 / 2 * δ ≤ x then K_lap * (x ^ (-(1 / 2 : ℝ)) * Real.exp (-(c * s / 2 * x))) else 0) =
           K_lap * ∫ x in Ici (3 / 2 * δ), x ^ (-(1 / 2 : ℝ)) * Real.exp (-(c * s / 2 * x)) := by
@@ -1558,13 +1558,13 @@ theorem cePreEdge_T3_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
           if x ∈ Icc (3 / 2 * δ) (150 * δ) then C_pos * c ^ (-(1 / 2 : ℝ)) * x ^ (-(3 / 2 : ℝ)) else 0 := fun x => by
         by_cases hx1 : x < 3 / 2 * δ
         · have hn : x ∉ Icc (3 / 2 * δ) (150 * δ) := fun h => by linarith [h.1]
-          rw [if_neg hn, hsupp_pos x hx1]
+          rw [ite_eq_right hn, hsupp_pos x hx1]
         · push Not at hx1
           by_cases hx2 : x ≤ 150 * δ
-          · rw [if_pos ⟨hx1, hx2⟩]; exact hpos_le x hx1 hx2
+          · rw [ite_eq_left ⟨hx1, hx2⟩]; exact hpos_le x hx1 hx2
           · push Not at hx2
             have hn : x ∉ Icc (3 / 2 * δ) (150 * δ) := fun h => by linarith [h.2]
-            rw [if_neg hn]; unfold preEdgePosPart; exact max_eq_right (hpos_zero x hx2.le) |>.le
+            rw [ite_eq_right hn]; unfold preEdgePosPart; exact max_eq_right (hpos_zero x hx2.le) |>.le
       have h1 := integral_mono hint_pos hdom hpt
       have h2 : ∫ x : ℝ, (if x ∈ Icc (3 / 2 * δ) (150 * δ) then C_pos * c ^ (-(1 / 2 : ℝ)) * x ^ (-(3 / 2 : ℝ)) else 0) =
           C_pos * c ^ (-(1 / 2 : ℝ)) * ∫ x in (3 / 2 * δ)..(150 * δ), x ^ (-(3 / 2 : ℝ)) := by
@@ -1644,7 +1644,7 @@ theorem cePreEdge_T3_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
           Complex.exp (-((c : ℂ) * (s : ℂ)) * (x : ℂ)) * (preEdgePosPart B x : ℂ)‖ ≤
         if 3 / 2 * δ ≤ x then K_lap * (x ^ (-(1 / 2 : ℝ)) * Real.exp (-(c * s / 2 * x))) else 0 := fun x => by
       by_cases hx : 3 / 2 * δ ≤ x
-      · rw [if_pos hx, ← sub_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (preEdgePosPart_nonneg _ _)]
+      · rw [ite_eq_left hx, ← sub_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (preEdgePosPart_nonneg _ _)]
         have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx
         have hpos_x : preEdgePosPart B x ≤ C_pos * c ^ (-(1 / 2 : ℝ)) * x ^ (-(3 / 2 : ℝ)) := by
           rcases le_or_gt x (150 * δ) with hx150 | hx150
@@ -1666,7 +1666,7 @@ theorem cePreEdge_T3_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
           _ ≤ C_pos * c ^ (-(1 / 2 : ℝ)) * c * |τ| * x ^ (-(1 / 2 : ℝ)) *
                 (Real.exp (-(3 / 4 * c * s * δ)) * Real.exp (-(c * s / 2 * x))) := by rw [hxpow]; gcongr
           _ = K_lap * (x ^ (-(1 / 2 : ℝ)) * Real.exp (-(c * s / 2 * x))) := by rw [hKlap_def]; ring
-      · rw [if_neg hx, hsupp_pos x (not_le.mp hx)]; simp
+      · rw [ite_eq_right hx, hsupp_pos x (not_le.mp hx)]; simp
     have hnorm_le := norm_integral_le_of_norm_le hdom (ae_of_all _ hpt)
     have hint_eq : ∫ x : ℝ, (if 3 / 2 * δ ≤ x then K_lap * (x ^ (-(1 / 2 : ℝ)) * Real.exp (-(c * s / 2 * x))) else 0) =
         K_lap * ∫ x in Ici (3 / 2 * δ), x ^ (-(1 / 2 : ℝ)) * Real.exp (-(c * s / 2 * x)) := by
@@ -1703,7 +1703,7 @@ theorem cePreEdge_T3_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
         ((∫ x : ℝ, preEdgePosPart B x : ℝ) : ℂ) := by
       have hfun : (fun x : ℝ => Complex.exp (-((c : ℂ) * (1 - (1 : ℂ))) * (x : ℂ)) * (preEdgePosPart B x : ℂ)) =
           fun x : ℝ => ((preEdgePosPart B x : ℝ) : ℂ) := by
-        funext x; simp [hzero]
+        funext x; simp
       rw [hfun]; exact integral_ofReal
     rw [hcongr_1, Complex.norm_real, Real.norm_of_nonneg (integral_nonneg fun x => preEdgePosPart_nonneg _ _)]
     have hint_Icc : IntegrableOn (fun x : ℝ => C_pos * c ^ (-(1 / 2 : ℝ)) * x ^ (-(3 / 2 : ℝ)))
@@ -1715,11 +1715,11 @@ theorem cePreEdge_T3_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
     have hpt : ∀ x : ℝ, preEdgePosPart B x ≤
         if x ∈ Icc (3 / 2 * δ) (150 * δ) then C_pos * c ^ (-(1 / 2 : ℝ)) * x ^ (-(3 / 2 : ℝ)) else 0 := fun x => by
       by_cases hx1 : x < 3 / 2 * δ
-      · rw [if_neg (fun h => by linarith [h.1]), hsupp_pos x hx1]
+      · rw [ite_eq_right (fun h => by linarith [h.1]), hsupp_pos x hx1]
       · push Not at hx1
         by_cases hx2 : x ≤ 150 * δ
-        · rw [if_pos ⟨hx1, hx2⟩]; exact hpos_le x hx1 hx2
-        · rw [if_neg (fun h => by linarith [h.2])]; unfold preEdgePosPart; exact (max_eq_right (hpos_zero x (not_le.mp hx2).le)).le
+        · rw [ite_eq_left ⟨hx1, hx2⟩]; exact hpos_le x hx1 hx2
+        · rw [ite_eq_right (fun h => by linarith [h.2])]; unfold preEdgePosPart; exact (max_eq_right (hpos_zero x (not_le.mp hx2).le)).le
     have h1 := integral_mono hint_pos hdom hpt
     have h2 : ∫ x : ℝ, (if x ∈ Icc (3 / 2 * δ) (150 * δ) then C_pos * c ^ (-(1 / 2 : ℝ)) * x ^ (-(3 / 2 : ℝ)) else 0) =
         C_pos * c ^ (-(1 / 2 : ℝ)) * ∫ x in (3 / 2 * δ)..(150 * δ), x ^ (-(3 / 2 : ℝ)) := by
@@ -1770,10 +1770,10 @@ theorem cePreEdge_T3_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
           Complex.exp (-(0 : ℂ) * (x : ℂ)) * (preEdgePosPart B x : ℂ)‖ ≤
         if x ∈ Icc (3 / 2 * δ) (150 * δ) then C_pos * c ^ (-(1 / 2 : ℝ)) * |y| * x ^ (-(1 / 2 : ℝ)) else 0 := fun x => by
       by_cases hx1 : x < 3 / 2 * δ
-      · rw [if_neg (fun h => by linarith [h.1]), hsupp_pos x hx1]; simp
+      · rw [ite_eq_right (fun h => by linarith [h.1]), hsupp_pos x hx1]; simp
       · push Not at hx1
         by_cases hx2 : x ≤ 150 * δ
-        · rw [if_pos ⟨hx1, hx2⟩, ← sub_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (preEdgePosPart_nonneg _ _)]
+        · rw [ite_eq_left ⟨hx1, hx2⟩, ← sub_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (preEdgePosPart_nonneg _ _)]
           have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx1
           have hce : Complex.exp (-((y : ℂ) * Complex.I) * (x : ℂ)) - Complex.exp (-(0 : ℂ) * (x : ℂ)) =
               Complex.exp (((-(y * x) : ℝ) : ℂ) * Complex.I) - 1 := by
@@ -1789,7 +1789,7 @@ theorem cePreEdge_T3_bounds {χ : ℝ → ℝ} (hχ : IsCutoff χ) {K4 : ℝ} (h
                 mul_le_mul h1 (hpos_le x hx1 hx2) (preEdgePosPart_nonneg _ _) (by positivity)
             _ = C_pos * c ^ (-(1 / 2 : ℝ)) * |y| * (x * x ^ (-(3 / 2 : ℝ))) := by ring
             _ = C_pos * c ^ (-(1 / 2 : ℝ)) * |y| * x ^ (-(1 / 2 : ℝ)) := by rw [hxpow]
-        · rw [if_neg (fun h => by linarith [h.2])]
+        · rw [ite_eq_right (fun h => by linarith [h.2])]
           have h0 : preEdgePosPart B x = 0 := by unfold preEdgePosPart; exact max_eq_right (hpos_zero x (not_le.mp hx2).le)
           simp [h0]
     have hnorm := norm_integral_le_of_norm_le hdom (ae_of_all _ hpt)
@@ -2073,7 +2073,7 @@ theorem cePreEdge_T5_bounds :
         exact h1.trans hz
       have hr_le1 : r ≤ σ / 4 := by rw [hr_def]; linarith [min_le_left σ (1 - σ)]
       have hr_le2 : r ≤ (1 - σ) / 4 := by rw [hr_def]; linarith [min_le_right σ (1 - σ)]
-      simp only [Set.mem_setOf_eq, Complex.sub_re, Complex.one_re]
+      simp only [Set.mem_ofPred_eq, Complex.sub_re, Complex.one_re]
       constructor <;> linarith [(abs_le.mp hre).1, (abs_le.mp hre).2]
     have hderiv_bd : ∀ y : ℝ, ‖deriv (ceWg1Hat (-1) c) ((σ : ℂ) + (y : ℂ) * Complex.I)‖ ≤ M_bd / r := fun y => by
       have hsub_strip : closedBall ((σ : ℂ) + (y : ℂ) * Complex.I) r ⊆ strip := fun z hz => by

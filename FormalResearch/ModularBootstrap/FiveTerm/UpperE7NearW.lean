@@ -72,7 +72,7 @@ theorem wtip_cell_boundOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kT
   have hN1 : 1 ≤ N := by omega
   have hD : 0 ≤ Cs * lam c := by positivity
   obtain ⟨hsum, hle⟩ := pt_defect_le (u := UpperE8.uSiteOf D.toOuterTipDatum P.toCutoffParams c) hD hN1 hn hnN
-    (fun k _ hk => by unfold UpperE8.uSiteOf; exact if_pos hk) (fun k hk => hdisp k (by omega)) hv
+    (fun k _ hk => by unfold UpperE8.uSiteOf; exact ite_eq_left hk) (fun k hk => hdisp k (by omega)) hv
   have hX := nearS_nlog_le hN1
   have hX0 : 0 ≤ (N : ℝ) ^ (-(1 / 3) : ℝ) * (5 + Real.log (2 * N)) := by
     have hN1' : (1 : ℝ) ≤ N := by exact_mod_cast hN1
@@ -94,7 +94,7 @@ theorem wtip_cell_boundOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤ kT
       nlinarith only [this]
     nlinarith only [h3, h2]
   have hL : ∀ k : ℕ, 2 * N < k → UpperE8.epsUOf D P c k = 0 := fun k hk => by
-    unfold UpperE8.epsUOf; rw [if_neg]; omega
+    unfold UpperE8.epsUOf; rw [ite_eq_right]; omega
   have hBd := hBc c hcB hH n (2 * N) (by omega) (by omega)
   have hW := hK P c d hd hn (by omega : n ≤ 2 * N) hL hv hne hsum hS hBd
   refine hW.trans (le_of_eq ?_)

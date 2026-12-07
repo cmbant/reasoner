@@ -45,13 +45,13 @@ noncomputable def hhatBF {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) (M c : ℝ) :
 
 lemma hhatBF_spec {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) {M c : ℝ} (H : ∃ bF, HhatBFSpec h M c bF) :
     HhatBFSpec h M c (hhatBF h M c) := by
-  unfold hhatBF; rw [dif_pos H]; exact H.choose_spec
+  unfold hhatBF; rw [dite_eq_left H]; exact H.choose_spec
 
 lemma hhatBF_abs_le {K4 : ℝ} (h : FctWarpSolveStmtK .ce K4) {M c : ℝ} (hM : 0 ≤ M) : |hhatBF h M c| ≤ M := by
   unfold hhatBF
   by_cases H : ∃ bF, HhatBFSpec h M c bF
-  · rw [dif_pos H]; exact H.choose_spec.1
-  · rw [dif_neg H]; simpa using hM
+  · rw [dite_eq_left H]; exact H.choose_spec.1
+  · rw [dite_eq_right H]; simpa using hM
 
 /-- Facts about `r = c^{-1/2}`. -/
 lemma hhat_rho_facts {c : ℝ} (hc : 16 ≤ c) :

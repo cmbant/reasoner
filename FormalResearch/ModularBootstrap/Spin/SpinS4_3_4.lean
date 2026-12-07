@@ -211,13 +211,13 @@ private lemma spinGcal_re_sub_ae {c : ℝ} (hc : 40 ≤ c) {Φ : ℝ × ℝ → 
 
 private lemma spinCalNorm_le_of_window
     {C_24 C_p C_33 c_exp R₀ C_x R c x₁ : ℝ}
-    (hc : 40 ≤ c) (hC24_pos : 0 < C_24) (hCp_pos : 0 < C_p)
-    (hC33_pos : 0 < C_33) (hc_exp : 0 < c_exp) (hR₀ : R₀ ≤ R) (hRCx : C_x + 1 ≤ R)
-    (hCx : 0 < C_x)
+    (hc : 40 ≤ c) (_hC24_pos : 0 < C_24) (_hCp_pos : 0 < C_p)
+    (_hC33_pos : 0 < C_33) (_hc_exp : 0 < c_exp) (_hR₀ : R₀ ≤ R) (hRCx : C_x + 1 ≤ R)
+    (_hCx : 0 < C_x)
     (hx1_abs : |x₁ - xiStar| ≤ C_x * (c - 1) ^ (-(2 / 3 : ℝ)))
     {Φ : ℝ × ℝ → ℝ} (hslack : SpinSlackHyp c x₁ Φ)
     (hεR : (c - 1) ^ (-(2 / 3 : ℝ)) * R ≤ xiStar / 2)
-    (hn1 : 1 ≤ c - 1)
+    (_hn1 : 1 ≤ c - 1)
     (hs24 : let n := c - 1; let a := n / 12; let δ_n := n ^ (-(2 / 3 : ℝ)) * Real.log n;
       let Gplus := fun q : ℝ × ℝ => max (spinG a Φ q.1 q.2) 0;
       let Gminus := fun q : ℝ × ℝ => max (-spinG a Φ q.1 q.2) 0;

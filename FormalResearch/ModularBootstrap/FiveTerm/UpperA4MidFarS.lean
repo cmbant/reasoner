@@ -20,9 +20,9 @@ namespace FormalResearch.ModularBootstrap.FiveTerm.UpperA4MidFarS
 
 open UpperA4MidCmp UpperA4MidOrd UpperA4MidBud
 
-theorem far_scalar (K0e Kp Kn M CI Ks0 Km0 Kφ Ka G0 : ℝ) (hCIp : 0 < CI) (hK0e : 0 ≤ K0e) (hKs0 : 0 ≤ Ks0)
-    (hKm0 : 0 ≤ Km0) (hCI1 : 16 * (Ks0 + Km0 + 3 / 2 * K0e) ≤ CI) (hCI2 : 2 * Kφ * Ka ^ 2 / G0 ≤ CI)
-    (hKφ : 0 ≤ Kφ) (hKa : 0 ≤ Ka) (hG0 : 0 < G0) (hKp : 0 ≤ Kp) (hKn : 0 ≤ Kn) :
+theorem far_scalar (K0e Kp Kn M CI Ks0 Km0 Kφ Ka G0 : ℝ) (hCIp : 0 < CI) (_hK0e : 0 ≤ K0e) (_hKs0 : 0 ≤ Ks0)
+    (_hKm0 : 0 ≤ Km0) (hCI1 : 16 * (Ks0 + Km0 + 3 / 2 * K0e) ≤ CI) (hCI2 : 2 * Kφ * Ka ^ 2 / G0 ≤ CI)
+    (hKφ : 0 ≤ Kφ) (hKa : 0 ≤ Ka) (hG0 : 0 < G0) (hKp : 0 ≤ Kp) (_hKn : 0 ≤ Kn) :
     ∃ c0 : ℝ, 1 ≤ c0 ∧ ∀ c : ℝ, c0 ≤ c → ∀ nr : ℝ, 1 ≤ nr →
     ∀ {U H Ps ReW e err ρ AiT Abase Ups Upx amp rn Z εb δ Ai2 gA Gt Bk qn qx P1 Erem e0 e1 m0 m1 s0 s1 kq Φ : ℝ},
     0 ≤ Ps → 0 ≤ e → 0 ≤ err → 0 ≤ ρ → ρ ≤ 1 → e + err ≤ 1 → 0 ≤ AiT → 0 ≤ Abase → 0 ≤ Ups → 0 < Upx →

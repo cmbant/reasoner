@@ -317,7 +317,7 @@ theorem mid_newton_rem (p σ : ℝ) (hp : 0 ≤ p) (hσ : σ = 1 / 2 ∨ σ = 3 
         4 * Complex.I * ∫ u in a..(U + 1), g u := hstep
     rw [hs]
     refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
-    · rw [hHW]; simp [norm_expI]
+    · rw [hHW]; simp
     · simp
   -- regions
   have hRI : ‖∫ u in (0 : ℝ)..a, f u‖ ≤ D * u0 ^ (p + 2) * ((4 / u0 ^ 2) ^ (σ + 1) / (σ + 1)) :=

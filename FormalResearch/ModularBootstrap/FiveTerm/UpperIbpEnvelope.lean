@@ -177,7 +177,7 @@ lemma ihalf_j32_envelope_small : ∃ C : ℝ, 0 ≤ C ∧ ∀ τ : ℝ, 0 < τ �
     _ ≤ _ := by nlinarith only [hCe, hτ1, hτ, hc0pos, mul_nonneg hCe.le hτ.le]
 
 /-- `exp(-x) ≥ 1/8` for `0 ≤ x ≤ 2`. -/
-lemma exp_neg_ge_eighth {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 2) : 1 / 8 ≤ Real.exp (-x) := by
+lemma exp_neg_ge_eighth {x : ℝ} (_hx0 : 0 ≤ x) (hx : x ≤ 2) : 1 / 8 ≤ Real.exp (-x) := by
   have h1 : Real.exp x ≤ Real.exp 2 := Real.exp_le_exp.mpr hx
   have h2 : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
   have h3 := Real.exp_one_lt_d9

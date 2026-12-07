@@ -62,7 +62,7 @@ lemma re_stripG_eq {s τ : ℝ} (hτ : τ ≠ 0) :
     rw [this] at hcpos; simp at hcpos
   have hwn : 0 < ‖(π : ℂ) * ζ / 2‖ := norm_pos_iff.mpr hw
   unfold stripG
-  rw [if_neg hζ0, Complex.log_re, Complex.tan, norm_div, norm_div]
+  rw [ite_eq_right hζ0, Complex.log_re, Complex.tan, norm_div, norm_div]
   have hs0 : 0 < ‖Complex.sin ((π : ℂ) * ζ / 2)‖ ^ 2 := by
     rw [hsin]
     positivity

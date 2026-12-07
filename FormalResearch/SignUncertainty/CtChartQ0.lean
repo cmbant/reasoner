@@ -120,7 +120,7 @@ lemma hasDerivAt_csq {x : ℂ} (hx : x ∈ Complex.slitPlane) : HasDerivAt csq (
   have e : csq = fun x => Complex.exp (Complex.log x / 2) := rfl
   rw [e]
   convert h using 1
-  simp only [csq]
+  simp only []
   field_simp
 
 lemma hasDerivAt_Sigma : HasDerivAt (fun y : ℂ => Uf (y, 0) * kC (Zf (y, 0)) / 2) (-(63 / 50) * dd ^ 3) 0 := by

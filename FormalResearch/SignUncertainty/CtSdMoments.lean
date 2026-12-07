@@ -180,7 +180,7 @@ lemma momB1 {α : ℝ} (hα : -1 < α) :
       = Real.sqrt 2 ^ (α + 1) * ((5 / 6) ^ (-(α + 1)) * Real.Gamma (α + 1)) * (w ^ (α + 1) * w ^ (3 * -(α + 1))) := by ring
     _ = _ := by rw [e1]
 
-lemma rho_bounds {u : ℝ} (hu : -(1 / 2 : ℝ) ≤ u) :
+lemma rho_bounds {u : ℝ} (_hu : -(1 / 2 : ℝ) ≤ u) :
     (Real.sqrt 2)⁻¹ ≤ Real.sqrt ((1 + u) ^ 2 + u ^ 2) ∧ Real.sqrt ((1 + u) ^ 2 + u ^ 2) ≤ 1 + 2 * |u| := by
   constructor
   · rw [Real.le_sqrt (by positivity), inv_pow, Real.sq_sqrt (by norm_num)]
@@ -300,7 +300,7 @@ lemma momB2 {α : ℝ} (hα1 : -(1 / 2 : ℝ) ≤ α) (hα2 : α ≤ 2) :
         ring
 
 /-- Case B, third segment: the ray `r e^{iπ/6}` beyond the junction `r_J = (1+√3) w_*`. -/
-lemma momB3 {α : ℝ} (hα1 : -(1 / 2 : ℝ) ≤ α) (hα2 : α ≤ 3 / 2) :
+lemma momB3 {α : ℝ} (_hα1 : -(1 / 2 : ℝ) ≤ α) (hα2 : α ≤ 3 / 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ w R : ℝ, 1 ≤ w → (1 + Real.sqrt 3) * w ≤ R →
       ∫ r in ((1 + Real.sqrt 3) * w)..R, r ^ α * Real.exp (-(r ^ 3 / 3 - w ^ 2 / 2 * r)) ≤ C * w ^ (-(1 : ℝ)) := by
   have h5 : 0 < 5 - α := by linarith

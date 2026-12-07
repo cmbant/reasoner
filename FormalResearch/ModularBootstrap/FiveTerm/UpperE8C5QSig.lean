@@ -199,7 +199,7 @@ theorem qs_eq_qSubOf (D : OuterStrip.UpperDatum) (P : CutoffParams) (hν : P.ν0
     unfold sigmaHatOf; rw [htau]; field_simp
   unfold qsAmpOf gAmpOf eAmpOf ampAvOf qSubOf phiFOf combAmpOf
   rw [hsig, mul_assoc (2 ^ (2 / 3 : ℝ)) kappaComb (airySite (k : ℝ))]
-  simp only [div_eq_mul_inv, mul_inv_rev, neg_div]
+  simp only [div_eq_mul_inv, mul_inv_rev]
   ring_nf
 
 /-- **`q_sub` at an integer site.** -/

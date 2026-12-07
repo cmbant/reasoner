@@ -182,7 +182,7 @@ lemma env_bound : ∃ K : ℝ, 0 ≤ K ∧ ∀ v : ℝ, 1 ≤ v → airyAi' (-v)
 
 
 lemma ff_lip {r h K M : ℝ} (hr : 2 ≤ r) (h0 : ff r 0 = 0) (hh : |h| ≤ 1) (hK0 : 0 ≤ K)
-    (hK : ∀ v : ℝ, 1 ≤ v → airyAi' (-v) ^ 2 ≤ K * √v) (hM : M = airyAi' (-r ^ 2)) (hMr : r ≤ 2 * π * M ^ 2) :
+    (hK : ∀ v : ℝ, 1 ≤ v → airyAi' (-v) ^ 2 ≤ K * √v) (_hM : M = airyAi' (-r ^ 2)) (hMr : r ≤ 2 * π * M ^ 2) :
     ∀ s, |s| ≤ |h| → |ff r s| ≤ √(4 * π * K) * |M| * |s| := by
   intro s hs
   have hpi := Real.pi_pos
@@ -233,8 +233,8 @@ lemma sin_cmp {x y β : ℝ} (hβ : 0 ≤ β) (h : |y - x| ≤ β * |Real.sin x|
     have := mul_le_mul_of_nonneg_left h3 hb.le
     nlinarith [mul_nonneg (mul_nonneg hβ hβ) hs, mul_nonneg (mul_nonneg (mul_nonneg hβ hβ) hβ) hs]
 
-lemma prod4 {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) (ha1 : a ≤ 1) (hb1 : b ≤ 1)
-    (hc1 : c ≤ 1) (hd1 : d ≤ 1) : 1 - (a + b + c + d) ≤ (1 - a) * (1 - c) * (1 - b) * (1 - d) := by
+lemma prod4 {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) (_ha1 : a ≤ 1) (hb1 : b ≤ 1)
+    (_hc1 : c ≤ 1) (hd1 : d ≤ 1) : 1 - (a + b + c + d) ≤ (1 - a) * (1 - c) * (1 - b) * (1 - d) := by
   have h1 : 1 - (a + c) ≤ (1 - a) * (1 - c) := by nlinarith
   have h2 : 1 - (a + c + b) ≤ (1 - a) * (1 - c) * (1 - b) := by
     have := mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ 1 - b)

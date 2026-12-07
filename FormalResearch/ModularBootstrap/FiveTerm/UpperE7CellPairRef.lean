@@ -158,7 +158,7 @@ theorem eps_le_spacing_refOf (D : UpperDatum) (P : UpperParams) (hν : P.ν0 ≤
         mul_le_mul_of_nonneg_left hε (by positivity)
     _ = _ := by ring
 
-theorem driftRem_sum_refOf (D : UpperDatum) (P : UpperParams) (E B : ℝ) (hE : 0 ≤ E) (hB : 0 ≤ B) :
+theorem driftRem_sum_refOf (D : UpperDatum) (P : UpperParams) (E B : ℝ) (hE : 0 ≤ E) (_hB : 0 ≤ B) :
     ∃ ρ C c1 : ℝ, 0 < ρ ∧ ρ < xiStar ∧ 0 ≤ C ∧ 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ (n M : ℕ) (x : ℝ),
       x ∈ Icc (xiStar - ρ) (xiStar + 1) →
       (∀ m ∈ Finset.Icc 1 M, ∀ j : ℕ, (j = n + m ∨ j = n - m) →

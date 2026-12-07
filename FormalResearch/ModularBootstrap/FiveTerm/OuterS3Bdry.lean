@@ -253,7 +253,7 @@ lemma re_phiY_real {x y : ℝ} (h1 : x ≠ y) (h2 : x ≠ -y) :
     refine hT.congr' ?_
     filter_upwards [hev_imStrip_of_upperHalf x] with b hb
     rw [phiY_eq hb, Complex.log_re]
-  haveI : NeBot (𝓝[upperHalf] (x : ℂ)) := by
+  have : NeBot (𝓝[upperHalf] (x : ℂ)) := by
     refine mem_closure_iff_nhdsWithin_neBot.mp ?_
     rw [Metric.mem_closure_iff]
     intro ε hε
@@ -283,7 +283,7 @@ lemma im_phiY_real_of_abs_lt {x y : ℝ} (h1 : -y < x) (h2 : x < y) :
     refine harg.congr' ?_
     filter_upwards [hev_imStrip_of_upperHalf x] with b hb
     rw [phiY_eq hb, Complex.log_im]
-  haveI : NeBot (𝓝[upperHalf] (x : ℂ)) := by
+  have : NeBot (𝓝[upperHalf] (x : ℂ)) := by
     refine mem_closure_iff_nhdsWithin_neBot.mp ?_
     rw [Metric.mem_closure_iff]
     intro ε hε
@@ -329,7 +329,7 @@ lemma im_phiY_real_of_gt {x y : ℝ} (hy : 0 < y) (hxy : y < x) :
     have := Complex.arg_neg_eq_arg_add_pi_of_im_neg him_neg
     rw [neg_neg] at this
     linarith
-  haveI : NeBot (𝓝[upperHalf] (x : ℂ)) := by
+  have : NeBot (𝓝[upperHalf] (x : ℂ)) := by
     refine mem_closure_iff_nhdsWithin_neBot.mp ?_
     rw [Metric.mem_closure_iff]
     intro ε hε
@@ -377,7 +377,7 @@ lemma im_phiY_real_of_lt_neg {x y : ℝ} (hy : 0 < y) (hxy : x < -y) :
     have := Complex.arg_neg_eq_arg_sub_pi_of_im_pos him_pos
     rw [neg_neg] at this
     linarith
-  haveI : NeBot (𝓝[upperHalf] (x : ℂ)) := by
+  have : NeBot (𝓝[upperHalf] (x : ℂ)) := by
     refine mem_closure_iff_nhdsWithin_neBot.mp ?_
     rw [Metric.mem_closure_iff]
     intro ε hε
@@ -638,7 +638,7 @@ lemma integrableOn_dphi_phiY_real {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4)
         exact h0
       · filter_upwards with n
         have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 3) := by positivity
-        simp only [upperHalf, Set.mem_setOf_eq, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+        simp only [upperHalf, Set.mem_ofPred_eq, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
           Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, zero_add]
         exact hpos
     refine aestronglyMeasurable_of_tendsto_ae atTop (fun n => ?_) hlim
@@ -647,7 +647,7 @@ lemma integrableOn_dphi_phiY_real {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4)
       have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
       rw [div_lt_one (by linarith)]; linarith
     have hb_in : ((x : ℂ) + ((1 / ((n : ℝ) + 3) : ℝ) : ℂ) * Complex.I) ∈ imStrip := by
-      simp only [imStrip, Set.mem_setOf_eq, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+      simp only [imStrip, Set.mem_ofPred_eq, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
         Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, zero_add]
       exact ⟨hpos, hlt⟩
     exact (continuous_phiY_y hb_in).aestronglyMeasurable
@@ -1072,7 +1072,7 @@ theorem tendsto_DeltaPhi_real {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) (x 
   -- Define S = Ioi xiStar \ B r0
   set S : Set ℝ := Ioi xiStar \ B r0 with hSdef
   have hS_meas : MeasurableSet S := measurableSet_Ioi.diff (hB_meas r0)
-  have hS_union : B r0 ∪ S = Ioi xiStar := union_diff_cancel (hB_sub r0)
+  have hS_union : B r0 ∪ S = Ioi xiStar := union_sdiff_cancel (hB_sub r0)
   have hS_disj : Disjoint (B r0) S := disjoint_sdiff_self_right
   -- On S, for |b.re - x| < r0 and 0 < b.im ≤ 1/2, ‖phiY y b‖ is uniformly bounded by a constant M_S!
   set M_S : ℝ := π + 2 * Real.log 5 + 8 * (π * r0 / 2) ^ (-(1 : ℝ) / 4) with hMSdef
@@ -1181,12 +1181,12 @@ theorem tendsto_DeltaPhi_real {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 4) (x 
       (∫ y in B r0, ((deriv (dphi δ) y : ℝ) : ℂ) * phiY y b) +
       (∫ y in S, ((deriv (dphi δ) y : ℝ) : ℂ) * phiY y b) := by
     rw [← hS_union]
-    exact setIntegral_union hS_disj hS_meas (hint_b.mono_set (hB_sub r0)) (hint_b.mono_set diff_subset)
+    exact setIntegral_union hS_disj hS_meas (hint_b.mono_set (hB_sub r0)) (hint_b.mono_set sdiff_subset)
   have h_split_x : (∫ y in Ioi xiStar, ((deriv (dphi δ) y : ℝ) : ℂ) * phiY y (x : ℂ)) =
       (∫ y in B r0, ((deriv (dphi δ) y : ℝ) : ℂ) * phiY y (x : ℂ)) +
       (∫ y in S, ((deriv (dphi δ) y : ℝ) : ℂ) * phiY y (x : ℂ)) := by
     rw [← hS_union]
-    exact setIntegral_union hS_disj hS_meas (hint_x.mono_set (hB_sub r0)) (hint_x.mono_set diff_subset)
+    exact setIntegral_union hS_disj hS_meas (hint_x.mono_set (hB_sub r0)) (hint_x.mono_set sdiff_subset)
   -- Bound ∫_{B r0} |g * phiY b| + ∫_{B r0} |g * phiY x| < 2ε/3
   have h_Bx : ‖∫ y in B r0, ((deriv (dphi δ) y : ℝ) : ℂ) * phiY y (x : ℂ)‖ ≤ ∫ y in B r0, h_tail y := by
     refine (norm_integral_le_integral_norm _).trans ?_

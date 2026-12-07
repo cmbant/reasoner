@@ -88,7 +88,7 @@ theorem i1_shifted : ∃ K : ℝ, 0 < K ∧ ∀ {A : ℂ → ℂ} {R M D η κ :
       rw [abs_lt]; have := abs_le.mp hwb; constructor <;> linarith only [this.1, this.2, hw.1, hw.2, he0', hW]
     show _ = Ae (w + e w)
     rw [hAe0 _ hv]
-    simp only [realTrace, neg_add_rev, neg_neg]
+    simp only [realTrace, neg_add_rev]
   have hfpAu := fp_eq_of_eq (by linarith only [hW] : 0 < W) hAu1 (hshiftC.of_le (by norm_num)) hAuEq
   -- assemble
   rw [hfpAu]

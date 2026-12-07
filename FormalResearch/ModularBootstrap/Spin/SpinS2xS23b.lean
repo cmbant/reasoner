@@ -564,7 +564,7 @@ private lemma poly_chebyshev_expansion (N : ℕ) (P : Polynomial ℝ) (hdeg : P.
         refine ⟨fun k => if k = N then α else c k, fun x => ?_⟩
         rw [Finset.sum_range_succ]
         dsimp only
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         have hsum : ∑ k ∈ Finset.range N, (if k = N then α else c k) * (Polynomial.Chebyshev.T ℝ k).eval x =
             Q.eval x := by
           rw [hc x]
@@ -620,7 +620,7 @@ private lemma integral_cos_mul_cos_eq (j k : ℕ) (hk : k ≠ 0) :
   · subst hjk
     simp
   · have hne2 : Int.natAbs ((j : ℤ) - k) ≠ 0 := by omega
-    rw [if_neg hjk, integral_cos_nat_mul_pi _ hne2, zero_div]
+    rw [ite_eq_right hjk, integral_cos_nat_mul_pi _ hne2, zero_div]
 
 private lemma poly_deriv_le_chebyshev {N : ℕ} (P : Polynomial ℝ) (hdeg : P.natDegree < N)
     {M : ℝ} (hM : 0 ≤ M) (hbound : ∀ x ∈ Icc (-1 : ℝ) 1, |P.eval x| ≤ M) :
@@ -703,7 +703,7 @@ private lemma poly_deriv_le_chebyshev {N : ℕ} (P : Polynomial ℝ) (hdeg : P.n
       rw [hc (Real.cos t)]
       refine Finset.sum_congr rfl fun k _ => ?_
       have hT : (Polynomial.Chebyshev.T ℝ (k : ℤ)).eval (Real.cos t) = Real.cos ((k : ℝ) * t) := by
-        simpa using Polynomial.Chebyshev.T_real_cos t (k : ℤ)
+        simp
       rw [hT]
     rw [hfun_eq] at hd1
     have hderiv_eq := hd1.unique hd2
@@ -1287,7 +1287,7 @@ private lemma spin_slice_taylor_approx {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × ℝ
   have hc_norm : ∀ n : ℕ, ‖c n‖ ≤ spinITheta a (1 / 24) Φ * r₀⁻¹ ^ n := by
     intro n
     have h1 : ‖c n‖ ≤ ‖cauchyPowerSeries (spinSliceC Φ ξ) 0 r₀ n‖ := by
-      simpa [c] using (cauchyPowerSeries (spinSliceC Φ ξ) 0 r₀ n).le_opNorm (fun _ => (1 : ℂ))
+      simp [c]
     have h2 := norm_cauchyPowerSeries_le (spinSliceC Φ ξ) 0 r₀ n
     have hcirc : ∫ θ : ℝ in 0..2 * π, ‖spinSliceC Φ ξ (circleMap 0 r₀ θ)‖ ≤
         2 * π * spinITheta a (1 / 24) Φ := by
@@ -1539,7 +1539,7 @@ lemma spin_slice_L1_le_L1_sq {a : ℝ} (ha : 2 ≤ a)
             dsimp [C_main]
             linarith [show 0 ≤ 15364 * ρ⁻¹ ^ 2 * A_log ^ 9 * ρ ^ (3 * ε) by positivity]
           gcongr
-  · push_neg at hQ_big
+  · push Not at hQ_big
     set d : ℝ := Q / ((M₀ + 1) * ρ ^ 3)
     have hd_pos : 0 < d := by positivity
     have hd_lt : d < 1 / 2 := by
@@ -1827,7 +1827,7 @@ lemma integrable_spinITheta {a : ℝ} (ha : 2 ≤ a) {θ : ℝ} (hθ0 : 0 < θ) 
           simp [g, S₃, Set.indicator, hx, hy, hy_mem]
         · have hy_nmem : y ∉ Icc (-ρ) ρ := fun h => hy (abs_le.mpr ⟨h.1, h.2⟩)
           simp [g, S₃, Set.indicator, hx, hy, hy_nmem]
-      · simp [g, S₃, Set.indicator, hx, integrable_zero]
+      · simp [g, S₃, hx]
     refine ⟨Eventually.of_forall hslice_int, ?_⟩
     -- Now bound `x ↦ ∫ y, g (x, y)` using `spin_slice_L1_le_L1_sq` and Young's inequality
     set ε : ℝ := min (1 / 2) ((1 - 2 * θ) / 2)
@@ -2009,7 +2009,7 @@ lemma integrable_spinITheta {a : ℝ} (ha : 2 ≤ a) {θ : ℝ} (hθ0 : 0 < θ) 
   -- Union of the four regions is `univ`
   have huniv : (Set.univ : Set (ℝ × ℝ)) = S₁ ∪ S₂ ∪ S₃ ∪ S₄ := by
     ext p
-    simp only [Set.mem_univ, Set.mem_union, Set.mem_prod, Set.mem_Icc, Set.mem_setOf_eq,
+    simp only [Set.mem_univ, Set.mem_union, Set.mem_prod, Set.mem_Icc, Set.mem_ofPred_eq,
       true_iff, S₁, S₂, S₃, S₄]
     rcases le_or_gt |p.1| ρ with h1 | h1 <;> rcases le_or_gt |p.2| ρ with h2 | h2
     · left; left; left; exact ⟨abs_le.mp h1, abs_le.mp h2⟩
@@ -2717,7 +2717,7 @@ private lemma spinGeff_differentiableOn {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × �
           spinGC a Φ (w + (d : ℂ)) (w - (d : ℂ)) +
         spinHb w d *
           (spinGC_diag_bound_and_deriv ha hΦ hθ₀_pos hθ₀_lt hw_im d).2.choose := by
-      dsimp [F']; rw [dif_pos hw_im]
+      dsimp [F']; rw [dite_eq_left hw_im]
     rw [hF'_eq]
     exact hhb_d.mul hgc_d
   have hF'_meas : AEStronglyMeasurable (F' b₀) volume := by
@@ -2751,7 +2751,7 @@ private lemma spinGeff_differentiableOn {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × �
         simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Complex.ofReal_eq_zero, inv_eq_zero]
         exact Nat.cast_ne_zero.mpr (Nat.succ_ne_zero (n + N₀))
     refine (htend.comp hinv_tend).congr fun n => ?_
-    simp only [seq, Function.comp_apply, smul_eq_mul, Complex.ofReal_inv, Complex.ofReal_natCast, inv_inv]
+    simp only [seq, Function.comp_apply, smul_eq_mul, Complex.ofReal_natCast, inv_inv]
   have hF_int : Integrable (F b₀) volume := by
     have hb₀_le : |b₀.im| ≤ θ₀ := by dsimp [θ₀]; linarith
     have hbd_0 : ∀ d : ℝ, ‖F b₀ d‖ ≤
@@ -2790,7 +2790,7 @@ private lemma spinGeff_differentiableOn {a : ℝ} (ha : 2 ≤ a) {Φ : ℝ × �
         (spinHb_bound_and_deriv (by linarith : |w.im| ≤ 1 / 2) d).choose *
           spinGC a Φ (w + (d : ℂ)) (w - (d : ℂ)) +
         spinHb w d * hgc_spec.2.choose := by
-      dsimp [F']; rw [dif_pos hw_im]
+      dsimp [F']; rw [dite_eq_left hw_im]
     rw [hF'_eq]
     have h1 := hhb_spec.2.2
     have h2 := hgc_spec.1

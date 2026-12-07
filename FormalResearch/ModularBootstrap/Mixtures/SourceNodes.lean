@@ -231,7 +231,7 @@ lemma pnodes_lb_and_thetaSrc {C : CommonSource} (Q : LemmaQSrcData C)
     (P : BootstrapParams)
     (hP_C1 : P.C_1 = quantC1C1) (hP_w : P.w_star = quantC1WStar)
     (hP_κ : P.κ_star = quantC1KappaStar) (hP_δ : P.δ_star = quantC1DeltaStar)
-    (hP_η : P.η_0 = quantC1Eta0) (hP_k0 : P.k_0 = 5) :
+    (hP_η : P.η_0 = quantC1Eta0) (_hP_k0 : P.k_0 = 5) :
     (∀ k : ℕ, ∀ ℓ : ℝ, P.k_0 ≤ k → (k : ℝ) ≤ R / 5 →
       ℓ ∈ Icc (P.D_1 * c' ^ (-(1 / 3 : ℝ))) (min P.δ_star (min P.η_0 1)) →
       -tebLambdaN P 0 * ℓ - P.C_α * R ^ (3 / 2 : ℝ) * 0 ≤ pNodesSrc C.src c' R ℓ g k N) ∧

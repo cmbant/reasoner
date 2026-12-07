@@ -103,7 +103,7 @@ lemma xsplitOf_virasoro (P : CutoffParams) (c : ℝ) (h : xiStar ≤ chiSh P c (
 lemma tauHatOf_eq (D : OuterTipDatum) (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar < x) :
     tauHatOf D P c x = langerTau x + c⁻¹ * (D.dphi (delta P c) x / (3 * π * kTip * √(langerTau x))) := by
   unfold tauHatOf UpperE0.psiDeltaOf
-  rw [if_pos (langerTau_pos_of_gt hx), langerTauInv_langerTau hx.le]
+  rw [ite_eq_left (langerTau_pos_of_gt hx), langerTauInv_langerTau hx.le]
 
 lemma tauHat_eq (P : CutoffParams) (c : ℝ) {x : ℝ} (hx : xiStar < x) :
     tauHat P c x = langerTau x + c⁻¹ * (dphi (delta P c) x / (3 * π * kTip * √(langerTau x))) := by

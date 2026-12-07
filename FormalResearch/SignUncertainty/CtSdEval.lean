@@ -35,7 +35,7 @@ section amp
 
 variable {R₀ ρ0 lam : ℝ} {a Q0 Q1 : ℂ} {Q Q' E : ℂ → ℂ} {CQ CE CB : ℝ}
 
-lemma smem (hR : 0 < R₀) (hlam : 0 < lam) (hρ : lam * R₀ ≤ ρ0) {w : ℂ} (hw : w ∈ ball (0 : ℂ) R₀) :
+lemma smem (_hR : 0 < R₀) (hlam : 0 < lam) (hρ : lam * R₀ ≤ ρ0) {w : ℂ} (hw : w ∈ ball (0 : ℂ) R₀) :
     (lam : ℂ) * w ∈ ball (0 : ℂ) ρ0 := by
   rw [mem_ball_zero_iff] at *
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hlam.le]
@@ -323,9 +323,9 @@ noncomputable def sdC (CQ CE CB Cm CU Cend ρ0 q1 ψn : ℝ) : ℝ :=
     Cm * CQ * ((kap + ψn) / 2 + kap * CU + ψn + 3 / 2)
 
 lemma sd_arith {lam X Xi na ψn q1 CQ CE CB Cm CU Cend ρ0 m1 m2 m3 κ : ℝ}
-    (hl0 : 0 < lam) (hl1 : lam ≤ 1) (hX : 1 ≤ X) (hq1 : 0 ≤ q1) (hψ : 0 ≤ ψn)
-    (hCQ : 0 ≤ CQ) (hCE : 0 ≤ CE) (hCB : 0 ≤ CB) (hCm : 0 ≤ Cm) (hCU : 0 ≤ CU) (hCend : 0 ≤ Cend)
-    (hρ0 : 0 ≤ ρ0) (hκ : 0 ≤ κ) (hna : 0 ≤ na)
+    (hl0 : 0 < lam) (_hl1 : lam ≤ 1) (hX : 1 ≤ X) (hq1 : 0 ≤ q1) (hψ : 0 ≤ ψn)
+    (hCQ : 0 ≤ CQ) (hCE : 0 ≤ CE) (hCB : 0 ≤ CB) (hCm : 0 ≤ Cm) (_hCU : 0 ≤ CU) (hCend : 0 ≤ Cend)
+    (hρ0 : 0 ≤ ρ0) (_hκ : 0 ≤ κ) (hna : 0 ≤ na)
     (hm1 : m1 ≤ Cm * Xi) (hm2 : m2 ≤ Cm) (hm3 : m3 ≤ Cm * X)
     (ha1 : na ≤ (κ * CU + ψn) * lam * X) (ha2 : na * Xi ≤ (κ + ψn) * lam ^ 2 * X) :
     lam ^ 3 * ψn * (0 * m1 + CQ * na * m2 + (q1 + CQ * ρ0) * lam * m3) +

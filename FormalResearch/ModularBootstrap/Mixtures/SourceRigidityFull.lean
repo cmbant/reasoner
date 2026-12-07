@@ -55,7 +55,7 @@ lemma phiStar_tail_nat : Tendsto (fun N : ℕ => ∫ s in {s : ℝ | (N : ℝ) <
     intro N
     have hset : {s : ℝ | (N : ℝ) < |s|} = (Icc (-(N : ℝ)) (N : ℝ))ᶜ := by
       ext s
-      simp only [mem_setOf_eq, mem_compl_iff, mem_Icc, not_and_or, not_le, abs_lt, not_lt]
+      simp only [mem_ofPred_eq, mem_compl_iff, mem_Icc, not_and_or, not_le]
       constructor
       · intro h
         rcases le_or_gt 0 s with hs | hs
@@ -78,7 +78,7 @@ lemma phiStar_tail_nat : Tendsto (fun N : ℕ => ∫ s in {s : ℝ | (N : ℝ) <
 /-- The tail `{|s| > R}` is the complement of `[-R, R]`. -/
 lemma tail_set_eq (R : ℝ) : {s : ℝ | R < |s|} = (Icc (-R) R)ᶜ := by
   ext s
-  simp only [mem_setOf_eq, mem_compl_iff, mem_Icc, not_and_or, not_le]
+  simp only [mem_ofPred_eq, mem_compl_iff, mem_Icc, not_and_or, not_le]
   constructor
   · intro h
     rcases le_or_gt 0 s with hs | hs

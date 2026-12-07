@@ -98,7 +98,7 @@ theorem F_tail_integrableOf (D : OuterStrip.OuterTipDatum) (P : CutoffParams) : 
   have : (Nsplit P c : ℝ) * 2 < t := lt_of_le_of_lt hb ht
   show realLogT x (UpperE1.chiShOf D.toOuterStripDatum P c t) = realLogT x (UpperE1.chiTildeOf D P c t)
   unfold UpperE1.chiTildeOf
-  rw [if_neg (not_le.mpr (by linarith))]
+  rw [ite_eq_right (not_le.mpr (by linarith))]
 
 theorem F_tail_integrable (P : CutoffParams) : ∃ c1 : ℝ, 1 ≤ c1 ∧ ∀ c : ℝ, c1 ≤ c → ∀ x : ℝ, ∀ b : ℝ,
     (Nsplit P c : ℝ) * 2 ≤ b → 1 ≤ b →

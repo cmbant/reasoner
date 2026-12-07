@@ -31,7 +31,7 @@ open FormalResearch.ModularBootstrap
 lemma nuTildeG_le_sqrt_exp {a u : ℝ} (ha : 2 ≤ a) (hu : 0 < u) :
     nuTildeG a u ≤ 8 * π ^ 2 * Real.sqrt u * Real.exp (2 * π * Real.sqrt (2 * a * u)) := by
   unfold nuTildeG
-  rw [if_pos hu]
+  rw [ite_eq_left hu]
   have h1 := Da_le ha (by linarith : (0 : ℝ) ≤ 2 * u)
   have e : Real.sqrt (a * (2 * u)) = Real.sqrt (2 * a * u) := by congr 1; ring
   rw [e] at h1

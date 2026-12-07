@@ -43,7 +43,7 @@ lemma airy_volume_real_axis_zero : volume {u : ℂ | u.im = 0} = 0 := by
   have hne : LinearMap.ker L ≠ ⊤ := by
     intro htop
     have hI : (I : ℂ) ∈ LinearMap.ker L := htop ▸ Submodule.mem_top
-    have h0 : (I : ℂ).im = 0 := by simpa [L, LinearMap.mem_ker] using hI
+    have h0 : (I : ℂ).im = 0 := by simp [L, LinearMap.mem_ker] at hI
     simp at h0
   have hsub : {u : ℂ | u.im = 0} = (LinearMap.ker L : Set ℂ) := by
     ext u; simp [L, LinearMap.mem_ker]

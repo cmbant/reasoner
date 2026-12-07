@@ -494,10 +494,10 @@ private lemma ceQProfile_bounds :
       have hsin_sq : ‖Complex.sin ((π : ℂ) * w / 2)‖ ^ 2 =
           Real.sin (π * w.re / 2) ^ 2 + Real.sinh (π * w.im / 2) ^ 2 := by
         have hz : (π : ℂ) * w / 2 = ((π * w.re / 2 : ℝ) : ℂ) + ((π * w.im / 2 : ℝ) : ℂ) * Complex.I := by
-          apply Complex.ext <;> simp [div_eq_mul_inv] <;> ring
+          apply Complex.ext <;> simp [div_eq_mul_inv]
         rw [hz, Complex.sin_add_mul_I, Complex.sq_norm, Complex.normSq_apply]
-        simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.sin_ofReal_re, Complex.sin_ofReal_im,
+        simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+          Complex.I_re, Complex.I_im, Complex.sin_ofReal_re, Complex.sin_ofReal_im,
           Complex.cos_ofReal_re, Complex.cos_ofReal_im, Complex.cosh_ofReal_re, Complex.cosh_ofReal_im,
           Complex.sinh_ofReal_re, Complex.sinh_ofReal_im, mul_zero, zero_mul, sub_zero, add_zero, mul_one]
         have hch := Real.cosh_sq_sub_sinh_sq (π * w.im / 2)
@@ -854,12 +854,12 @@ theorem cePreEdge_T1_rangeA :
     have hr_props : 0 < r ∧ 1 / r ≤ 10 / min σ (1 - σ) ∧ r ≤ σ / 2 ∧ σ + r ≤ 11 / 16 ∧ r ≤ 1 / 4 := by
       have hmin_pos : 0 < min σ (1 - σ) := lt_min hσ0 (sub_pos.mpr hσ1)
       by_cases h38 : σ ≤ 3 / 8
-      · have hr_eq : r = σ / 4 := by rw [hr_def, if_pos h38]
+      · have hr_eq : r = σ / 4 := by rw [hr_def, ite_eq_left h38]
         rw [hr_eq]
         refine ⟨by linarith only [hσ0], ?_, by linarith only [hσ0], by linarith only [h38], by linarith only [h38]⟩
         have hm : min σ (1 - σ) = σ := min_eq_left (by linarith only [h38])
         rw [hm, div_le_div_iff₀ (by linarith only [hσ0]) hσ0]; linarith only [hσ0]
-      · have hr_eq : r = 1 / 16 := by rw [hr_def, if_neg h38]
+      · have hr_eq : r = 1 / 16 := by rw [hr_def, ite_eq_right h38]
         rw [hr_eq]
         refine ⟨by norm_num, ?_, by linarith only [h38], by linarith only [hσ_hi], by norm_num⟩
         have hm : min σ (1 - σ) ≤ 5 / 8 := (min_le_left _ _).trans hσ_hi
@@ -877,7 +877,7 @@ theorem cePreEdge_T1_rangeA :
       have him_diff : |z.im - y| ≤ r := by
         have h1 := Complex.abs_im_le_norm (z - ((σ : ℂ) + (y : ℂ) * Complex.I))
         simp only [Complex.sub_im, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-          Complex.ofReal_re, Complex.I_im, mul_zero, zero_mul, add_zero, zero_add, mul_one] at h1
+          Complex.ofReal_re, Complex.I_im, mul_zero, add_zero, zero_add, mul_one] at h1
         exact h1.trans hz
       have hy_le1 : |y| ≤ 1 := hy.trans (by linarith only [min_le_left σ (1 - σ), hσ_hi])
       have hz_re_lo : σ / 2 ≤ z.re := by linarith only [(abs_le.mp hre_diff).1, hr_le_σ2]
@@ -921,7 +921,7 @@ lemma cePreEdge_T1_split_decomp {K4 : ℝ} {h : FctWarpSolveStmtK .ce K4} {c : �
     whatMul_eq hc _ _ hζ hζ0 hζ1, ← hw_def, show ζ = 1 - w by rw [hw_def]; ring, hD.sym w h1cl,
     show 1 - w = ζ by rw [hw_def]; ring]
   unfold fctPhiHatK fctPhiHatAtK fctPhiWarpK fctPhiCK ceT1Main ceT1Sp
-  rw [if_pos hw7]
+  rw [ite_eq_left hw7]
   have hc_pow : ((|uctCAi| * c ^ (-(5 / 6 : ℝ)) : ℝ) : ℂ) * (c : ℂ) =
       ((|uctCAi| * c ^ (1 / 6 : ℝ) : ℝ) : ℂ) := by
     rw [← Complex.ofReal_mul]; congr 1

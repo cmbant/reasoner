@@ -34,7 +34,7 @@ lemma alg_rho1_core {n w u v X : ℝ} (hn : n ≠ 0) (hX : (u + 3 / 2 * v) * X =
 /-- Bound for the right-hand side of `alg_rho1_core`. -/
 lemma alg_rho1_bound {n w v X1 a ε Cw0 Cw2 Cwv K : ℝ} (ha : 1 ≤ a) (hn : 3 / 8 * a ≤ n) (hw0 : |w| ≤ Cw0)
     (hw2 : w ^ 2 ≤ Cw2 * ε) (hwv : |w * v| ≤ Cwv) (hX1 : 0 ≤ X1) (hX1' : a * X1 ≤ K * ε) (hε : 0 ≤ ε)
-    (hCw0 : 0 ≤ Cw0) (hCw2 : 0 ≤ Cw2) (hK : 0 ≤ K) :
+    (hCw0 : 0 ≤ Cw0) (hCw2 : 0 ≤ Cw2) (_hK : 0 ≤ K) :
     |-(w ^ 3 / n ^ 2) + 3 / 2 * ((n + w) / n) ^ 2 * w * v * X1| ≤
       ((64 / 9 * Cw0 * Cw2) + 3 / 2 * (1 + 8 / 3 * Cw0) ^ 2 * Cwv * K) * (ε / a) := by
   have ha0 : 0 < a := by linarith

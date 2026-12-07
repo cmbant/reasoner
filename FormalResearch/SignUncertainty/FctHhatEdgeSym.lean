@@ -47,7 +47,7 @@ lemma mul (hf : EdgeSymC n w K f) (hg : EdgeSymC n w' K' g) (hw : ∀ τ, 0 < τ
   cd := hf.cd.mul hg.cd
   K_nonneg := edgeKmul_nonneg hf.K_nonneg hg.K_nonneg
   bound := fun k hk τ hτ =>
-    iteratedDeriv_mul_edgeW isOpen_Ioi (fun τ hτ => (mem_Ioi.mp hτ).ne') hf.cd hg.cd (fun τ hτ => hw τ hτ)
+    iteratedDeriv_mul_edgeW isOpen_Ioi (fun _τ hτ => (mem_Ioi.mp hτ).ne') hf.cd hg.cd (fun τ hτ => hw τ hτ)
       (fun τ hτ => hw' τ hτ) (fun k _ => hf.K_nonneg k) (fun k _ => hg.K_nonneg k) hf.bound hg.bound k hk τ hτ
 
 /-- A constant multiple. -/

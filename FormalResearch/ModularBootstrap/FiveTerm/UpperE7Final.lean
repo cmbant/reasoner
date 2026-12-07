@@ -86,7 +86,7 @@ lemma e7_dlim3 {D : ℝ} (hD : 0 < D) :
     rw [hq, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
   have hqge : 3 * D + 1 ≤ q := by
     by_contra h
-    push_neg at h
+    push Not at h
     have : q ^ 3 < (3 * D + 1) ^ 3 := pow_lt_pow_left₀ h (by positivity) (by norm_num)
     linarith only [this, hq3, hc3]
   have hq0 : 0 < q := by linarith only [hqge, hD]

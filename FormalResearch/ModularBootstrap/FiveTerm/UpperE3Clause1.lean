@@ -41,7 +41,7 @@ lemma abs_arg_one_add_le {ε : ℂ} (h : ‖ε‖ ≤ 1 / 2) : |Complex.arg (1 +
   nlinarith [norm_nonneg ε, abs_nonneg (1 + ε).im]
 
 /-- The correction phase `θ` is `O(λ + 1/k)`. -/
-lemma abs_thetaPh_le {F : ℂ → ℂ} {c x B : ℝ} (hx : xiStar < x) (hc : 0 < c) (hk : 1 ≤ 4 * π * c * x / 3)
+lemma abs_thetaPh_le {F : ℂ → ℂ} {c x B : ℝ} (_hx : xiStar < x) (_hc : 0 < c) (hk : 1 ≤ 4 * π * c * x / 3)
     (hF : ‖F (bX x)‖ ≤ B) : |thetaPh F c x| ≤ B + 1 / (4 * π * c * x / 3) := by
   set k : ℝ := 4 * π * c * x / 3 with hkdef
   have hk0 : 0 < k := by linarith

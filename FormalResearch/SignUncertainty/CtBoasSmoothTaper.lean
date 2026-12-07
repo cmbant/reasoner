@@ -643,13 +643,13 @@ theorem ctTaper_hasDerivAt_and_lip : ∃ c₁₀ : ℝ, 0 < c₁₀ ∧
         have hmem : x ∈ Ioc 0 Λ := ⟨hx.1, hx.2.le⟩
         rw [ctTaper_eq_of_pos ε c R hx.1]
         unfold ctTaperVbar
-        rw [if_pos hx.2.le, taper_min_eq, (hV_on x hmem).1]
+        rw [ite_eq_left hx.2.le, taper_min_eq, (hV_on x hmem).1]
       have hd1 := hVd L ⟨hL, hlt.le⟩
       have hd2 : HasDerivAt (fun x => taperW R (-ctUhat ε c (-ctVprime c x)))
           (taperWDeriv R (-ctUhat ε c (-ctVprime c L)) * V' L) L := by
         have hraw := (hasDerivAt_taperW hR0 (-ctUhat ε c (-(ctVprime c L)))).comp L hd1
         exact hraw
-      have hgrad : taperGrad L = taperWDeriv R (ctTaperV ε c L) * V' L := if_pos hlt.le
+      have hgrad : taperGrad L = taperWDeriv R (ctTaperV ε c L) * V' L := ite_eq_left hlt.le
       rw [hgrad, (hV_on L ⟨hL, hlt.le⟩).1]
       exact hd2.congr_of_eventuallyEq hev
     · subst L
@@ -670,19 +670,19 @@ theorem ctTaper_hasDerivAt_and_lip : ∃ c₁₀ : ℝ, 0 < c₁₀ ∧
         have heq_on : ∀ x ∈ Ioc 0 Λ, ctTaper ε c R x = taperW R (-ctUhat ε c (-(ctVprime c x))) := fun x hx => by
           rw [ctTaper_eq_of_pos ε c R hx.1]
           unfold ctTaperVbar
-          rw [if_pos hx.2, taper_min_eq, (hV_on x hx).1]
+          rw [ite_eq_left hx.2, taper_min_eq, (hV_on x hx).1]
         exact (hd1.congr heq_on (heq_on Λ ⟨hTB.inputs.Lam_pos, le_rfl⟩)).mono_of_mem_nhdsWithin hmem
       have hright : HasDerivWithinAt (ctTaper ε c R) 0 (Ici Λ) Λ := by
         have heq_on : ∀ x ∈ Ici Λ, ctTaper ε c R x = 1 := fun x hx => by
           rcases eq_or_lt_of_le hx with rfl | hgt
           · rw [ctTaper_eq_of_pos ε c R hTB.inputs.Lam_pos]; unfold ctTaperVbar
-            rw [if_pos le_rfl, taper_min_eq, hV_Lam, taperW_of_ge hR0 le_rfl]
+            rw [ite_eq_left le_rfl, taper_min_eq, hV_Lam, taperW_of_ge hR0 le_rfl]
           · unfold ctTaper
-            rw [if_neg (not_le.2 (hTB.inputs.Lam_pos.trans hgt)), if_neg (not_le.2 hgt)]
+            rw [ite_eq_right (not_le.2 (hTB.inputs.Lam_pos.trans hgt)), ite_eq_right (not_le.2 hgt)]
             exact taperW_of_ge hR0 le_rfl
         exact ((hasDerivAt_const Λ (1 : ℝ)).hasDerivWithinAt).congr heq_on (heq_on Λ le_rfl)
       have hgrad0 : taperGrad Λ = 0 := by
-        have h1 : taperGrad Λ = taperWDeriv R (ctTaperV ε c Λ) * V' Λ := if_pos le_rfl
+        have h1 : taperGrad Λ = taperWDeriv R (ctTaperV ε c Λ) * V' Λ := ite_eq_left le_rfl
         rw [h1, hV_Lam]
         have : taperWDeriv R R = 0 := by unfold taperWDeriv; simp
         rw [this, zero_mul]
@@ -691,9 +691,9 @@ theorem ctTaper_hasDerivAt_and_lip : ∃ c₁₀ : ℝ, 0 < c₁₀ ∧
     · have hev : ctTaper ε c R =ᶠ[𝓝 L] fun _ => (1 : ℝ) := by
         filter_upwards [Ioi_mem_nhds hgt] with x hx
         unfold ctTaper
-        rw [if_neg (not_le.2 (hTB.inputs.Lam_pos.trans (Set.mem_Ioi.1 hx))), if_neg (not_le.2 (Set.mem_Ioi.1 hx))]
+        rw [ite_eq_right (not_le.2 (hTB.inputs.Lam_pos.trans (Set.mem_Ioi.1 hx))), ite_eq_right (not_le.2 (Set.mem_Ioi.1 hx))]
         exact taperW_of_ge hR0 le_rfl
-      have hgrad0 : taperGrad L = 0 := if_neg (not_le.2 hgt)
+      have hgrad0 : taperGrad L = 0 := ite_eq_right (not_le.2 hgt)
       rw [hgrad0]
       exact (hasDerivAt_const L (1 : ℝ)).congr_of_eventuallyEq hev
   · intro L _
@@ -742,7 +742,7 @@ theorem ctTaper_hasDerivAt_and_lip : ∃ c₁₀ : ℝ, 0 < c₁₀ ∧
     refine ⟨?_, ?_⟩
     · rw [ctTaper_eq_of_pos ε c R hL0]
       unfold ctTaperVbar
-      rw [← hΛ, if_pos hL.2, taper_min_eq]
+      rw [← hΛ, ite_eq_left hL.2, taper_min_eq]
       calc taperW R (ctTaperV ε c L) ≤ 2 * (ctTaperV ε c L / R) ^ 12 := taperW_le_pow hR0 hV_nonneg
         _ ≤ 2 * (C_rat * L) ^ 12 := by gcongr
         _ = 2 * C_rat ^ 12 * L ^ 12 := by ring

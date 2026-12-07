@@ -356,7 +356,7 @@ theorem ctHGk_ce_imag_near : ∃ Cn : ℝ, 0 ≤ Cn ∧ ∀ τ : ℝ, 0 < τ →
     have := hnear ((τ : ℂ) * Complex.I) hζ hζ0 (by rw [hn]; exact hsm)
     rw [hn] at this
     exact this.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
-  · push_neg at hsm
+  · push Not at hsm
     have hpos : 0 < τ ^ (-(5 / 2 : ℝ)) := Real.rpow_pos_of_pos hτ0 _
     have hτpow : (2 : ℝ) ^ (-(5 / 2 : ℝ)) ≤ τ ^ (-(5 / 2 : ℝ)) :=
       Real.rpow_le_rpow_of_nonpos hτ0 hτ2 (by norm_num)

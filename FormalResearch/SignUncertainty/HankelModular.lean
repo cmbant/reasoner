@@ -105,7 +105,7 @@ lemma laplaceR_diff (c Δ : ℝ) : DifferentiableOn ℂ (laplaceR c Δ) {p : ℂ
   have hslit : (((2 * π : ℝ) : ℂ) / p) ∈ Complex.slitPlane := by
     refine Or.inl ?_
     rw [Complex.div_re]
-    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul]
     have : 0 < Complex.normSq p := Complex.normSq_pos.mpr hp0
     positivity
   have h2 := DifferentiableAt.cpow h1 (differentiableAt_const (c : ℂ)) hslit
