@@ -1005,6 +1005,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinDMP
 public import FormalResearch.ModularBootstrap.Spin.SpinDAssembly
 public import FormalResearch.ModularBootstrap.Spin.SpinDRConc
 public import FormalResearch.ModularBootstrap.Spin.SpinDRConcRates
+public import FormalResearch.ModularBootstrap.Spin.SpinDRPremise
+public import FormalResearch.ModularBootstrap.Spin.SpinDRPaper
 public import FormalResearch.ModularBootstrap.Spin.SpinD2Reserve
 public import FormalResearch.ModularBootstrap.Spin.SpinD2SD
 public import FormalResearch.ModularBootstrap.Spin.SpinD2SDQuad
@@ -1332,6 +1334,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZNuVLatticeSum
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuVBound
 public import FormalResearch.ModularBootstrap.Spin.SpinZBeffBound
 public import FormalResearch.ModularBootstrap.Spin.SpinZPaper
+public import FormalResearch.ModularBootstrap.Spin.SpinZK1Literal
+public import FormalResearch.ModularBootstrap.Spin.SpinZK1Paper
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
@@ -1403,6 +1407,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNear
 public import FormalResearch.ModularBootstrap.Mixtures.HBRawMassNearExp
 public import FormalResearch.ModularBootstrap.Mixtures.SingleLevelSrc
 public import FormalResearch.ModularBootstrap.Mixtures.SingleLevelMixture
+public import FormalResearch.ModularBootstrap.Mixtures.SigmaGapFixedWeight
 public import FormalResearch.ModularBootstrap.Mixtures.SourceO1Lower
 public import FormalResearch.ModularBootstrap.Mixtures.Punif
 public import FormalResearch.ModularBootstrap.Mixtures.Ramped
@@ -1447,6 +1452,7 @@ public import FormalResearch.ModularBootstrap.Upper.Rigidity.ClusterBarycentre
 public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumCorollaryRefine
 public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumDegeneracy
 public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumDecimals
+public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumCorollaryPaper
 public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumRatioLimit
 public import FormalResearch.ModularBootstrap.Crossing.Setup
 public import FormalResearch.ModularBootstrap.Crossing.SumRule
@@ -2159,6 +2165,8 @@ public import FormalResearch.ModularBootstrap.TwoLevel.ClarkClustering
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkComplete
 public import FormalResearch.ModularBootstrap.TwoLevel.CorollaryTwoFourComplete
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureClarkComplete
+public import FormalResearch.ModularBootstrap.Summary.GtHbOneFixedWeight
+public import FormalResearch.ModularBootstrap.Summary.N1FixedWeightSummaryFull
 
 /-!
 # Modular Bootstrap at Large Central Charge
