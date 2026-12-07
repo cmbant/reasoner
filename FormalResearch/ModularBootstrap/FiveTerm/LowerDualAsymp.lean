@@ -458,7 +458,7 @@ lemma gwOmega_abs_le (prob : FixedWeightProblem) {x₀ : ℝ} (hx₀ : 0 < x₀)
 
 /-! #### Elementary two-term shift helpers for `generalWeight_cardyV_three_term` -/
 
-private lemma rpow_neg_alpha_two_term {α : ℝ} (hα : 0 < α) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) :
+lemma rpow_neg_alpha_two_term {α : ℝ} (hα : 0 < α) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) :
     |(1 - u) ^ (-α) - (1 + α * u)| ≤ α * (α + 1) * 2 ^ (α + 2) * u ^ 2 := by
   let g : ℝ → ℝ := fun t => (1 - t) ^ (-α) - (1 + α * t)
   let h : ℝ → ℝ := fun t => α * ((1 - t) ^ (-(α + 1)) - 1)
@@ -505,7 +505,7 @@ private lemma rpow_neg_alpha_two_term {α : ℝ} (hα : 0 < α) {u : ℝ} (hu0 :
   rw [hg0, sub_zero, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hu0] at hmv_g
   simpa [g, sq, mul_assoc] using hmv_g
 
-private lemma exp_neg_two_term {δ : ℝ} (hδ : 0 ≤ δ) :
+lemma exp_neg_two_term {δ : ℝ} (hδ : 0 ≤ δ) :
     |Real.exp (-δ) - (1 - δ)| ≤ δ ^ 2 / 2 := by
   let f : ℝ → ℝ := fun t => Real.exp (-t) - (1 - t)
   have hderiv : ∀ t ∈ Icc (0 : ℝ) δ, HasDerivAt f (1 - Real.exp (-t)) t := fun t _ => by
@@ -532,7 +532,7 @@ private lemma exp_neg_two_term {δ : ℝ} (hδ : 0 ≤ δ) :
   rw [abs_of_nonneg hge0]
   exact hle_half
 
-private lemma besselI_real_two_term (p : ℕ) :
+lemma besselI_real_two_term (p : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {y : ℝ}, 18 ≤ y →
       |besselI p y / besselAs y - (1 - (4 * (p : ℝ) ^ 2 - 1) / (8 * y))| ≤ C / y ^ 2 := by
   obtain ⟨Cp, hCp_pos, hCp⟩ := besselIC_two_term_sharp p
@@ -704,7 +704,7 @@ private lemma three_factor_two_term_err {A B C a₁ b₁ c₁ q eA eB eC M_a M_b
         add_le_add (add_le_add (add_le_add ht1 ht2) ht3) ht4
     _ = _ := by ring
 
-private lemma kernelKC_shift_eq_besselIC' (w : ℕ) (_hw : 1 ≤ w) {c' r : ℝ}
+lemma kernelKC_shift_eq_besselIC' (w : ℕ) (_hw : 1 ≤ w) {c' r : ℝ}
     (hc' : 0 < c') (hr : 12 * r / c' ≤ 1 / 2) (b : ℂ) :
     let rad : ℝ := Real.sqrt (1 - 12 * r / c')
     let z₀ : ℂ := (c' : ℂ) * tipL b
