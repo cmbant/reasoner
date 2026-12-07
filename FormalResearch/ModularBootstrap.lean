@@ -1330,6 +1330,7 @@ public import FormalResearch.ModularBootstrap.Spin.SpinZNuVKernel
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuVLatticeSum
 public import FormalResearch.ModularBootstrap.Spin.SpinZNuVBound
 public import FormalResearch.ModularBootstrap.Spin.SpinZBeffBound
+public import FormalResearch.ModularBootstrap.Spin.SpinZPaper
 public import FormalResearch.ModularBootstrap.Mixtures.SourceBandBound
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQBase
 public import FormalResearch.ModularBootstrap.Mixtures.SourceLemmaQGap
@@ -2142,6 +2143,7 @@ public import FormalResearch.ModularBootstrap.Upper.FiniteReal.IdealWindows
 public import FormalResearch.ModularBootstrap.Upper.FiniteReal.PropertyP
 public import FormalResearch.ModularBootstrap.Upper.FiniteReal.Diagonal
 public import FormalResearch.ModularBootstrap.Upper.FiniteReal.VacuumLimit
+public import FormalResearch.ModularBootstrap.Summary.N1FixedWeightSummary
 
 /-!
 # Modular Bootstrap at Large Central Charge
