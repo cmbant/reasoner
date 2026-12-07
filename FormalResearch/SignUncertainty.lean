@@ -1062,6 +1062,14 @@ public import FormalResearch.SignUncertainty.FctBumpRegimes
 public import FormalResearch.SignUncertainty.FctBumpMidRegime
 public import FormalResearch.SignUncertainty.FctBumpDecomp
 public import FormalResearch.SignUncertainty.WindowPairingAsym
+public import FormalResearch.SignUncertainty.AiryCircleCauchy
+public import FormalResearch.SignUncertainty.AiryFiniteException
+public import FormalResearch.SignUncertainty.HermiteBiehlerGeneral
+public import FormalResearch.SignUncertainty.AiryLPAttainment
+public import FormalResearch.SignUncertainty.AiryExpTaylor
+public import FormalResearch.SignUncertainty.AiryLaplaceMoments
+public import FormalResearch.SignUncertainty.AiryNodeCovering
+public import FormalResearch.SignUncertainty.AiryEvenNodeObstruction
 public import FormalResearch.CohnElkies
 
 /-!
@@ -1448,6 +1456,16 @@ carries only the constant `K4`.  The clause `eq:ce-log-density` is proved condit
   `CeSchwartzSmoothing` are thin re-exports kept as import paths.
 * `FormalResearch.SignUncertainty.CeLogDensity` (`eq:ce-log-density`; **conditional** on the classical `[CE2003]` bound as an
   explicit hypothesis, see `ce_log_density_of_cohnElkies`).
+* `FormalResearch.SignUncertainty.AiryCircleCauchy`, `AiryFiniteException`, `HermiteBiehlerGeneral`,
+  `AiryLPAttainment`, `AiryExpTaylor`, `AiryLaplaceMoments`, `AiryNodeCovering`, `AiryEvenNodeObstruction`:
+  Lemma Q3 (`ap:finite-exception`, `airy_finite_exception`, `airy_finite_exception_exists`), general
+  finite-exception Hermite–Biehler rigidity (`lem:hb-uniqueness`, `hb_finite_exception`,
+  `hb_terminal_uniqueness`, re-deriving `hb_uniqueness` and `airy_m1_uniqueness`), general-`S` Airy-LP
+  attainment (`airyULP_attained`), general moment-improved Laplace zero bound (`lem:airy-laplace-general` (1),
+  `laplace_zero_multiplicity_le_of_moments`), and the node-covering test and even-level parity obstruction
+  (`lem:airy-even-node-obstruction`, `airy_node_covering_iff`, `airy_node_covering_zero_mass_and_nodes`,
+  `airy_node_covering_eq_m`, `airy_even_node_obstruction`, `airy_even_node_not_exists`,
+  `airy_node_covering_uLP_lt`, `airy_even_level_cover_uLP_lt`).
 * `FormalResearch.CohnElkies`: Stieltjes/cardinal resolvent, Mellin–Airy, lobe saddle,
   finite-dimensional Gaussian, and Fourier interpolation lemmas.
 -/
