@@ -989,6 +989,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinS1
 public import FormalResearch.ModularBootstrap.Spin.SpinS4Statements
 public import FormalResearch.ModularBootstrap.Spin.SpinS4Assembly
 public import FormalResearch.ModularBootstrap.Spin.SpinS4_5_2General
+public import FormalResearch.ModularBootstrap.Spin.SpinS4_5_2Diameter
+public import FormalResearch.ModularBootstrap.Spin.SpinS4_5_2Window
 public import FormalResearch.ModularBootstrap.Spin.SpinS2xS21
 public import FormalResearch.ModularBootstrap.Spin.SpinS2xS23
 public import FormalResearch.ModularBootstrap.Spin.SpinS2xS23b

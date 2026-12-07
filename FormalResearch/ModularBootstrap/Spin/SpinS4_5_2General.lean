@@ -7,7 +7,8 @@ public import FormalResearch.ModularBootstrap.Spin.SpinS4_5_2
 
 Generalises `SpinS4_5_2.spinS4_5_2` (symmetric interval `[ξ_* - r₀, ξ_* + r₀]`) to an asymmetric
 interval `I = [ξ_* - r₋, ξ_* + r₊]` with both distances bounded below by a fixed `r_lo > 0` and
-lying strictly inside the monotone Langer chart (the inverse image of the real Langer diameter).
+lying inside the monotone Langer chart, closed endpoints `u = ±AC²` included (the inverse image of
+the real Langer diameter; the full diameter is `Spin/SpinS4_5_2Diameter`).
 The constants depend on `C₀, κ, r_lo` only.  The negative mass on `(0, ξ_* - r₋]` is bounded by the
 mass on `(0, ξ_* - r_lo]` (`spinS4_2_4`) and the exterior positive part is discarded, as in the
 symmetric proof.
@@ -27,8 +28,8 @@ open FormalResearch.ModularBootstrap.ConcreteBootstrap
 
 /-- **`s4:5.2` (Proposition 5.2), general interval.**  For `r_lo > 0` there are `C_κ, c₀` (depending
 on `C₀, κ, r_lo` only) such that for every `c ≥ c₀` and every `r₋, r₊ ≥ r_lo` with the interval
-`[ξ_* - r₋, ξ_* + r₊]` strictly inside the Langer chart, the exact Jacobian identity holds and
-the truncated integral is at most `C_κ n^{-2/3} log n`. -/
+`[ξ_* - r₋, ξ_* + r₊]` inside the closed Langer chart (endpoints `u = ±AC²` allowed), the exact
+Jacobian identity holds and the truncated integral is at most `C_κ n^{-2/3} log n`. -/
 def SpinS4_5_2General : Prop :=
   ∀ {C₀ κ r_lo : ℝ}, 0 < C₀ → 0 < κ → 0 < r_lo → r_lo < xiStar →
     ∃ (C_κ c₀ : ℝ), 0 < C_κ ∧ 40 ≤ c₀ ∧
@@ -38,8 +39,8 @@ def SpinS4_5_2General : Prop :=
         let ε := n ^ (-(2 / 3 : ℝ))
         |x₁ - xiStar| ≤ C₀ * ε →
         r_lo ≤ r_m → r_m < xiStar → r_lo ≤ r_p →
-        virasoroDeltaChart 1 (virasoroAC 1 ^ 2) < (xiStar - r_m) ^ 2 / 3 →
-        (xiStar + r_p) ^ 2 / 3 < virasoroDeltaChart 1 (-(virasoroAC 1 ^ 2)) →
+        virasoroDeltaChart 1 (virasoroAC 1 ^ 2) ≤ (xiStar - r_m) ^ 2 / 3 →
+        (xiStar + r_p) ^ 2 / 3 ≤ virasoroDeltaChart 1 (-(virasoroAC 1 ^ 2)) →
         ∀ {Φ : ℝ × ℝ → ℝ}, SpinSlackHyp c x₁ Φ →
           κ ≤ spinCalNorm c Φ →
           let I_b := Icc (xiStar - r_m) (xiStar + r_p)
@@ -113,8 +114,8 @@ private lemma spinS4_5_2_r0_exists_aux :
 
 private lemma spinS4_5_2_jacobian_gen {c rm rp : ℝ} (hc : 40 ≤ c)
     (hrm_pos : 0 < rm) (hrp_pos : 0 < rp) (hrm_lt : rm < xiStar)
-    (hlo : virasoroDeltaChart 1 (virasoroAC 1 ^ 2) < (xiStar - rm) ^ 2 / 3)
-    (hhi : (xiStar + rp) ^ 2 / 3 < virasoroDeltaChart 1 (-(virasoroAC 1 ^ 2)))
+    (hlo : virasoroDeltaChart 1 (virasoroAC 1 ^ 2) ≤ (xiStar - rm) ^ 2 / 3)
+    (hhi : (xiStar + rp) ^ 2 / 3 ≤ virasoroDeltaChart 1 (-(virasoroAC 1 ^ 2)))
     {Φ : ℝ × ℝ → ℝ} (hΦ : SpinTestClass ((c - 1) / 12) Φ) :
     let n := c - 1
     let a := n / 12
@@ -142,7 +143,7 @@ private lemma spinS4_5_2_jacobian_gen {c rm rp : ℝ} (hc : 40 ≤ c)
   have hmem_div_lo := virasoroDeltaChart_div_mem hn_pos (abs_of_nonneg (sq_nonneg _) |>.le)
   have hmem_div_hi := virasoroDeltaChart_div_mem hn_pos (by rw [abs_neg, abs_of_nonneg (sq_nonneg _)])
   have hξ_m_mem : (xiStar - rm) ^ 2 / 3 ∈ Icc (xiBar - virasoroChartR0) (xiBar + virasoroChartR0) :=
-    ⟨hmem_div_lo.1.trans (hξ_scale_lo ▸ hlo.le),
+    ⟨hmem_div_lo.1.trans (hξ_scale_lo ▸ hlo),
       ((by
         have : (xiStar - rm) ^ 2 / 3 < (xiStar + rp) ^ 2 / 3 := hsq
         linarith [hhi, hξ_scale_hi] : (xiStar - rm) ^ 2 / 3 ≤ virasoroDeltaChart n (-(virasoroAC n ^ 2)) / n)).trans hmem_div_hi.2⟩
@@ -151,46 +152,68 @@ private lemma spinS4_5_2_jacobian_gen {c rm rp : ℝ} (hc : 40 ≤ c)
       have : 0 < xiStar - rm := by linarith [xiStar_pos]
       have : (xiStar - rm) ^ 2 / 3 < (xiStar + rp) ^ 2 / 3 := hsq
       linarith [hlo, hξ_scale_lo] : virasoroDeltaChart n (virasoroAC n ^ 2) / n ≤ (xiStar + rp) ^ 2 / 3)),
-      (hξ_scale_hi ▸ hhi.le).trans hmem_div_hi.2⟩
+      (hξ_scale_hi ▸ hhi).trans hmem_div_hi.2⟩
   have hu_anti := virasoroUChart_strictAnti hn_pos
-  have hu_lo_gt : -(virasoroAC n ^ 2) < u_lo := by
-    have h1 := hu_anti hξ_p_mem hmem_div_hi (hξ_scale_hi ▸ hhi)
+  have hu_lo_gt : -(virasoroAC n ^ 2) ≤ u_lo := by
+    have h1 := hu_anti.antitoneOn hξ_p_mem hmem_div_hi (hξ_scale_hi ▸ hhi)
     rwa [virasoroUChart_deltaChart hn_pos (by rw [abs_neg, abs_of_nonneg (sq_nonneg _)])] at h1
-  have hu_hi_lt : u_hi < virasoroAC n ^ 2 := by
-    have h1 := hu_anti hmem_div_lo hξ_m_mem (hξ_scale_lo ▸ hlo)
+  have hu_hi_lt : u_hi ≤ virasoroAC n ^ 2 := by
+    have h1 := hu_anti.antitoneOn hmem_div_lo hξ_m_mem (hξ_scale_lo ▸ hlo)
     rwa [virasoroUChart_deltaChart hn_pos (abs_of_nonneg (sq_nonneg _)).le] at h1
   have hu_lo_lt_hi : u_lo < u_hi := by
     have hlt : (xiStar - rm) ^ 2 / 3 < (xiStar + rp) ^ 2 / 3 := hsq
     exact hu_anti hξ_m_mem hξ_p_mem hlt
-  have hsub_ac : ∀ u ∈ Icc u_lo u_hi, |u| < virasoroAC n ^ 2 := fun u hu =>
-    abs_lt.mpr ⟨hu_lo_gt.trans_le hu.1, hu.2.trans_lt hu_hi_lt⟩
+  have hsub_ac : ∀ u ∈ Icc u_lo u_hi, |u| ≤ virasoroAC n ^ 2 := fun u hu =>
+    abs_le.mpr ⟨hu_lo_gt.trans hu.1, hu.2.trans hu_hi_lt⟩
   let b_real : ℝ → ℝ := fun u => (virasoroBChart n (u : ℂ)).re
   have hb_real_eq : ∀ u ∈ Icc u_lo u_hi,
       virasoroBChart n (u : ℂ) = (b_real u : ℂ) := fun u hu => by
-    exact Complex.ext rfl (virasoroBChart_ofReal hn_pos (hsub_ac u hu).le).1
+    exact Complex.ext rfl (virasoroBChart_ofReal hn_pos (hsub_ac u hu)).1
   have hb_deriv_im : ∀ u ∈ Icc u_lo u_hi, (deriv (virasoroBChart n) (u : ℂ)).im = 0 := by
-    intro u hu
-    have hu_dom : (u : ℂ) ∈ ball (0 : ℂ) (virasoroRUInf * n ^ (2 / 3 : ℝ)) := by
+    have hdom_of : ∀ t : ℝ, |t| ≤ virasoroAC n ^ 2 →
+        (t : ℂ) ∈ ball (0 : ℂ) (virasoroRUInf * n ^ (2 / 3 : ℝ)) := fun t ht => by
       rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-      exact (hsub_ac u hu).trans (virasoroAC_sq_lt_domain hn_pos)
-    have hd_C : HasDerivAt (fun t : ℝ => virasoroBChart n (t : ℂ))
-        (deriv (virasoroBChart n) (u : ℂ)) u :=
-      ((virasoroBChart_analyticOnNhd hn_pos (u : ℂ) hu_dom).differentiableAt.hasDerivAt).comp_ofReal
-    have hd_im : HasDerivAt (fun t : ℝ => (virasoroBChart n (t : ℂ)).im)
-        (deriv (virasoroBChart n) (u : ℂ)).im u :=
-      Complex.imCLM.hasFDerivAt.comp_hasDerivAt u hd_C
-    have hev : (fun t : ℝ => (virasoroBChart n (t : ℂ)).im) =ᶠ[𝓝 u] fun _ => (0 : ℝ) := by
-      have ho : IsOpen (Ioo (-(virasoroAC n ^ 2)) (virasoroAC n ^ 2)) := isOpen_Ioo
-      have hu_ioo : u ∈ Ioo (-(virasoroAC n ^ 2)) (virasoroAC n ^ 2) := abs_lt.mp (hsub_ac u hu)
-      filter_upwards [ho.mem_nhds hu_ioo] with t ht
-      exact (virasoroBChart_ofReal hn_pos (abs_lt.mpr ht).le).1
-    exact hd_im.unique ((hasDerivAt_const u (0 : ℝ)).congr_of_eventuallyEq hev)
+      exact ht.trans_lt (virasoroAC_sq_lt_domain hn_pos)
+    -- the imaginary part of the derivative vanishes on the open real interval
+    have hint : ∀ t ∈ Ioo (-(virasoroAC n ^ 2)) (virasoroAC n ^ 2),
+        (deriv (virasoroBChart n) (t : ℂ)).im = 0 := by
+      intro t ht
+      have hd_C : HasDerivAt (fun s : ℝ => virasoroBChart n (s : ℂ))
+          (deriv (virasoroBChart n) (t : ℂ)) t :=
+        ((virasoroBChart_analyticOnNhd hn_pos (t : ℂ)
+          (hdom_of t (abs_lt.mpr ht).le)).differentiableAt.hasDerivAt).comp_ofReal
+      have hd_im : HasDerivAt (fun s : ℝ => (virasoroBChart n (s : ℂ)).im)
+          (deriv (virasoroBChart n) (t : ℂ)).im t :=
+        Complex.imCLM.hasFDerivAt.comp_hasDerivAt t hd_C
+      have hev : (fun s : ℝ => (virasoroBChart n (s : ℂ)).im) =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+        filter_upwards [isOpen_Ioo.mem_nhds ht] with s hs
+        exact (virasoroBChart_ofReal hn_pos (abs_lt.mpr hs).le).1
+      exact hd_im.unique ((hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hev)
+    -- extend to the closed interval (endpoints included) by continuity
+    intro u hu
+    have hu_abs := hsub_ac u hu
+    have hcont : ContinuousAt (fun t : ℝ => (deriv (virasoroBChart n) (t : ℂ)).im) u := by
+      have h1 : ContinuousAt (deriv (virasoroBChart n)) (u : ℂ) :=
+        ((virasoroBChart_analyticOnNhd hn_pos).deriv (u : ℂ) (hdom_of u hu_abs)).continuousAt
+      exact Complex.continuous_im.continuousAt.comp (h1.comp Complex.continuous_ofReal.continuousAt)
+    have hclos : u ∈ closure (Ioo (-(virasoroAC n ^ 2)) (virasoroAC n ^ 2)) := by
+      have hne : -(virasoroAC n ^ 2) < virasoroAC n ^ 2 := by
+        have := virasoroAC_pos hn_pos; nlinarith only [this]
+      rw [closure_Ioo hne.ne]
+      exact abs_le.mp hu_abs
+    have hmem := mem_closure_image hcont hclos
+    have hsub : (fun t : ℝ => (deriv (virasoroBChart n) (t : ℂ)).im) ''
+        Ioo (-(virasoroAC n ^ 2)) (virasoroAC n ^ 2) ⊆ {0} := by
+      rintro _ ⟨t, ht, rfl⟩
+      exact hint t ht
+    have := closure_minimal hsub isClosed_singleton hmem
+    exact this
   have hb_hasDeriv : ∀ u ∈ Set.uIcc u_lo u_hi, HasDerivAt b_real (deriv b_real u) u := by
     intro u hu
     rw [Set.uIcc_of_le hu_lo_lt_hi.le] at hu
     have hu_dom : (u : ℂ) ∈ ball (0 : ℂ) (virasoroRUInf * n ^ (2 / 3 : ℝ)) := by
       rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-      exact (hsub_ac u hu).trans (virasoroAC_sq_lt_domain hn_pos)
+      exact (hsub_ac u hu).trans_lt (virasoroAC_sq_lt_domain hn_pos)
     have hd_C : HasDerivAt (fun t : ℝ => virasoroBChart n (t : ℂ))
         (deriv (virasoroBChart n) (u : ℂ)) u :=
       ((virasoroBChart_analyticOnNhd hn_pos (u : ℂ) hu_dom).differentiableAt.hasDerivAt).comp_ofReal
@@ -202,7 +225,7 @@ private lemma spinS4_5_2_jacobian_gen {c rm rp : ℝ} (hc : 40 ≤ c)
     intro u hu
     have hu_dom : (u : ℂ) ∈ ball (0 : ℂ) (virasoroRUInf * n ^ (2 / 3 : ℝ)) := by
       rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-      exact (hsub_ac u hu).trans (virasoroAC_sq_lt_domain hn_pos)
+      exact (hsub_ac u hu).trans_lt (virasoroAC_sq_lt_domain hn_pos)
     have hd_C : HasDerivAt (fun t : ℝ => virasoroBChart n (t : ℂ))
         (deriv (virasoroBChart n) (u : ℂ)) u :=
       ((virasoroBChart_analyticOnNhd hn_pos (u : ℂ) hu_dom).differentiableAt.hasDerivAt).comp_ofReal
@@ -217,18 +240,18 @@ private lemma spinS4_5_2_jacobian_gen {c rm rp : ℝ} (hc : 40 ≤ c)
         ((virasoroBChart_analyticOnNhd hn_pos).deriv.continuousOn.comp continuous_ofReal.continuousOn
           fun u hu => ?_)
       rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-      exact (hsub_ac u hu).trans (virasoroAC_sq_lt_domain hn_pos)
+      exact (hsub_ac u hu).trans_lt (virasoroAC_sq_lt_domain hn_pos)
     refine hcont_c.congr fun u hu => ?_
     have hd := congrArg Complex.re (hb_deriv_eq u hu)
     simpa [Complex.ofReal_re] using hd.symm
   have hb_u_lo : b_real u_lo = xiStar + rp := by
-    have hof := virasoroBChart_ofReal hn_pos (hsub_ac u_lo ⟨le_rfl, hu_lo_lt_hi.le⟩).le
+    have hof := virasoroBChart_ofReal hn_pos (hsub_ac u_lo ⟨le_rfl, hu_lo_lt_hi.le⟩)
     have hdu := virasoroDeltaChart_uChart hn_pos
       (hξ_scale_lo ▸ (by
         have : 0 < xiStar - rm := by linarith [xiStar_pos]
         have : (xiStar - rm) ^ 2 / 3 < (xiStar + rp) ^ 2 / 3 := hsq
         linarith [hlo]))
-      (hξ_scale_hi ▸ hhi.le)
+      (hξ_scale_hi ▸ hhi)
     have hb_eq_sqrt : b_real u_lo = Real.sqrt (3 * virasoroDeltaChart n u_lo / n) := by
       have hre := congrArg Complex.re hof.2.2.1
       simpa [b_real, Complex.ofReal_re] using hre
@@ -237,9 +260,9 @@ private lemma spinS4_5_2_jacobian_gen {c rm rp : ℝ} (hc : 40 ≤ c)
       field_simp [hn_pos.ne']
     rw [h3, Real.sqrt_sq (by linarith [xiStar_pos])]
   have hb_u_hi : b_real u_hi = xiStar - rm := by
-    have hof := virasoroBChart_ofReal hn_pos (hsub_ac u_hi ⟨hu_lo_lt_hi.le, le_rfl⟩).le
+    have hof := virasoroBChart_ofReal hn_pos (hsub_ac u_hi ⟨hu_lo_lt_hi.le, le_rfl⟩)
     have hdu := virasoroDeltaChart_uChart hn_pos
-      (hξ_scale_lo ▸ hlo.le)
+      (hξ_scale_lo ▸ hlo)
       (hξ_scale_hi ▸ (by
         have : 0 < xiStar - rm := by linarith [xiStar_pos]
         have : (xiStar - rm) ^ 2 / 3 < (xiStar + rp) ^ 2 / 3 := hsq
@@ -252,7 +275,7 @@ private lemma spinS4_5_2_jacobian_gen {c rm rp : ℝ} (hc : 40 ≤ c)
       field_simp [hn_pos.ne']
     rw [h3, Real.sqrt_sq (by linarith [xiStar_pos])]
   have hb_pos_on : ∀ u ∈ Icc u_lo u_hi, 0 < b_real u := fun u hu =>
-    (virasoroBChart_ofReal hn_pos (hsub_ac u hu).le).2.1
+    (virasoroBChart_ofReal hn_pos (hsub_ac u hu)).2.1
   let f_b : ℝ → ℝ := fun b => a * Real.exp (n * spinL b) * (spinGcal a Φ (b : ℂ)).re
   have hf_cont : ContinuousOn f_b (b_real '' Set.uIcc u_lo u_hi) := by
     have hg_cont : Continuous (fun b : ℝ => (spinGcal a Φ (b : ℂ)).re) :=
@@ -626,7 +649,7 @@ theorem spinS4_5_2_of_general : SpinS4_5_2 := by
   obtain ⟨C_κ, c₀, hC, hc₀, h⟩ := spinS4_5_2_general hC₀ hκ hr₀_pos hr₀_lt
   refine ⟨r₀, C_κ, c₀, hr₀_pos, hr₀_lt, hC, hc₀, ?_⟩
   intro c x₁ hc n a ε hx₁ Φ hS hB
-  exact h hc hx₁ le_rfl hr₀_lt le_rfl hlo hhi hS hB
+  exact h hc hx₁ le_rfl hr₀_lt le_rfl hlo.le hhi.le hS hB
 
 /-- info: 'FormalResearch.ModularBootstrap.Spin.spinS4_5_2_general' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
