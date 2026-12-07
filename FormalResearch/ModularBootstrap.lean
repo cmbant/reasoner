@@ -1492,6 +1492,8 @@ public import FormalResearch.ModularBootstrap.Duality.OptimalMeasure
 public import FormalResearch.ModularBootstrap.Duality.VagueCompactness
 public import FormalResearch.ModularBootstrap.Duality.FiniteAtomic
 public import FormalResearch.ModularBootstrap.Duality.PositiveExtension
+public import FormalResearch.ModularBootstrap.Duality.FarkasFull
+public import FormalResearch.ModularBootstrap.Duality.FarkasSubseq
 public import FormalResearch.ModularBootstrap.Duality.SpanTests
 public import FormalResearch.ModularBootstrap.Duality.ThermalSeparation
 public import FormalResearch.ModularBootstrap.Duality.ConstrainedFeasible
@@ -1503,6 +1505,10 @@ public import FormalResearch.ModularBootstrap.Duality.Primal.HankelLimit
 public import FormalResearch.ModularBootstrap.Duality.Primal.FixedCharge
 public import FormalResearch.ModularBootstrap.Duality.Primal.StripLimit
 public import FormalResearch.ModularBootstrap.Duality.Primal.PositiveThreshold
+public import FormalResearch.ModularBootstrap.Duality.Primal.StripAnalytic
+public import FormalResearch.ModularBootstrap.Duality.Primal.StripFixedThresholds
+public import FormalResearch.ModularBootstrap.Mixtures.CorollaryE1
+public import FormalResearch.ModularBootstrap.Mixtures.StripFixed
 public import FormalResearch.ModularBootstrap.Duality.Primal.Attainment
 public import FormalResearch.ModularBootstrap.ComplexBessel.BesselI0Sector
 public import FormalResearch.ModularBootstrap.ComplexBessel.ComplexExpansion
