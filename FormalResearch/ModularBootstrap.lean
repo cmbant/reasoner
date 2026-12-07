@@ -71,6 +71,7 @@ public import FormalResearch.ModularBootstrap.FiveTerm.LowerVirasoroPsi
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerChartMain
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerPhiDualDeriv
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCorL
+public import FormalResearch.ModularBootstrap.FiveTerm.LowerCorLComplete
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerSign
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerBoasResidue
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerDyadic
@@ -1541,6 +1542,7 @@ public import FormalResearch.ModularBootstrap.LP.DominatedFixedWeightBridge
 public import FormalResearch.ModularBootstrap.FiveTerm.OuterEndpointI
 public import FormalResearch.ModularBootstrap.FiveTerm.VirasoroUnique
 public import FormalResearch.ModularBootstrap.FiveTerm.CtsInvolutionStatement
+public import FormalResearch.ModularBootstrap.FiveTerm.CtsInvolutionB
 public import FormalResearch.ModularBootstrap.Mixtures.JetsEndpointI
 public import FormalResearch.ModularBootstrap.Mixtures.PmixJetsFull
 public import FormalResearch.ModularBootstrap.ComplexBessel.BesselI0Sector
@@ -1580,6 +1582,7 @@ public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LangerChartDeriv
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.LemmaQ
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.AiryDiscBounds
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.QuantC1Airy
+public import FormalResearch.ModularBootstrap.ConcreteBootstrap.QuantC1AiryLimit
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.QuadratureBounds
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.ArcBounds
 public import FormalResearch.ModularBootstrap.ConcreteBootstrap.BootstrapHB
