@@ -83,4 +83,12 @@ lemma muBar_eq {σ : ℝ} (hσ : 0 < σ) : kappaComb * airyWindowDensity (kappaC
   rw [h35]
   field_simp
 
+lemma muBar_eq_nonneg {σ : ℝ} (hσ : 0 ≤ σ) : kappaComb * airyWindowDensity (kappaComb * σ) = muBar σ := by
+  rcases hσ.eq_or_lt with h | h
+  · subst h
+    have h1 : (0 : ℝ) ^ (-(3 / 2) : ℝ) = 0 := Real.zero_rpow (by norm_num)
+    have h2 : (0 : ℝ) ^ (-(5 / 2) : ℝ) = 0 := Real.zero_rpow (by norm_num)
+    simp [airyWindowDensity, muBar, h1, h2]
+  · exact muBar_eq h
+
 end FormalResearch.ModularBootstrap.FiveTerm.CtuT3Scaling
