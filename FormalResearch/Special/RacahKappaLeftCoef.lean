@@ -41,7 +41,8 @@ lemma rl_margin_e {P Q x qs qm q : ℝ} (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hs : 1 - 
   have he1 : e ≤ 1 := by
     rw [he]; unfold etilde
     apply Real.sqrt_le_one.2
-    exact mul_le_one₀ (by nlinarith only [mul_nonneg hP (sq_nonneg q)]) hQ1 (by nlinarith only [mul_nonneg hQ (sq_nonneg q)])
+    exact (mul_le_mul_of_nonneg_right (by nlinarith only [mul_nonneg hP (sq_nonneg q)]) hQ1).trans
+      (by rw [one_mul]; nlinarith only [mul_nonneg hQ (sq_nonneg q)])
   set y : ℝ := |x - Real.sqrt (P * Q) * q ^ 2| with hy
   have hy2 : y ^ 2 = (x - Real.sqrt (P * Q) * q ^ 2) ^ 2 := sq_abs _
   have hd : e ^ 2 - y ^ 2 = rkS P Q x * (qs ^ 2 - q ^ 2) := by rw [he2, hy2]; exact hk
@@ -60,7 +61,8 @@ lemma rl_e_le_one {P Q σ : ℝ} (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hσ : 0 ≤ σ) 
     etilde P Q σ ≤ 1 := by
   unfold etilde
   apply Real.sqrt_le_one.2
-  exact mul_le_one₀ (by nlinarith only [mul_nonneg hP hσ]) hQ1 (by nlinarith only [mul_nonneg hQ hσ])
+  exact (mul_le_mul_of_nonneg_right (by nlinarith only [mul_nonneg hP hσ]) hQ1).trans
+    (by rw [one_mul]; nlinarith only [mul_nonneg hQ hσ])
 
 /-- `A_t = ½ r_t ẽ((th)²)` at a real rank `t`. -/
 noncomputable def hrAt (P Q a b h t : ℝ) : ℝ := 1 / 2 * rr a b t * etilde P Q ((t * h) ^ 2)
