@@ -22,9 +22,9 @@ Hermite–Biehler pair `(P, Q)` (`AiryPQHB P Q`), covering both `Q ≠ 0` and `Q
   finite set `J` of zeros of `N = P Ai + Q Ai'`.
 * `hb_terminal_uniqueness`: the terminal-node clause (`J = {t_1, …, t_m}`, `H = -b G_N`,
   `b = ‖H‖₁ / ‖G_N‖₁`, `H'(t_j) ≠ 0`) for every `AiryPQHB P Q` (both `Q ≠ 0` and `Q = 0`).
-* `hb_uniqueness_from_general`, `airy_m1_uniqueness_from_general`: re-derivations of the existing
-  declarations `hb_uniqueness` and `airy_m1_uniqueness` (`HermiteBiehlerUniq.lean`) as corollaries
-  of `hb_finite_exception` / `hb_terminal_uniqueness`.
+* The terminal case `hb_uniqueness` / `airy_m1_uniqueness` (`HermiteBiehlerUniq.lean`) is the
+  special case `J = {t_1, ..., t_m}` of `hb_terminal_uniqueness`; it is kept there because existing
+  modules import it, and is not restated here.
 -/
 
 @[expose] public section
@@ -587,102 +587,6 @@ theorem hb_terminal_uniqueness {P Q : ℝ[X]} (hHB : AiryPQHB P Q) (S : Finset �
     exact neg_ne_zero.mpr (mul_ne_zero (Complex.ofReal_ne_zero.mpr hb_pos.ne') hG'ne)
   exact ⟨hb_pos, hG_l1_pos, hb_ratio, hH_deriv⟩
 
-/-- Re-derivation of `HermiteBiehlerUniq.hb_uniqueness` (identical statement) as a corollary of
-the general `hb_finite_exception` / `hb_terminal_uniqueness`. -/
-theorem hb_uniqueness_from_general {P Q : ℝ[X]} (hHB : AiryPQHB P Q) (hQ : Q ≠ 0) (S : Finset ℝ)
-    (hcard : S.card = at47_m P Q) (hSz : ∀ t ∈ S, airyPQN P Q (t : ℂ) = 0)
-    (hS_top : ∀ x : ℝ, airyPQN P Q (x : ℂ) = 0 → x ∉ S → ∀ t ∈ S, x < t)
-    {tm : ℝ} (htm : tm ∈ S) (hmin : ∀ t ∈ S, tm ≤ t)
-    {G_N : ℂ → ℂ} (hGd : Differentiable ℂ G_N)
-    (hGeq : ∀ z : ℂ, G_N z * at47_pr S z = (((-1 : ℝ) ^ S.card : ℝ) : ℂ) * airyPQN P Q z ^ 2)
-    {H : ℂ → ℂ} (hHd : Differentiable ℂ H) (hHi : Integrable (fun x : ℝ => H (x : ℂ)))
-    {C ν : ℝ} (hC : 0 ≤ C) (hHb : ∀ u : ℂ, ‖H u‖ ≤ C * (1 + ‖u‖) ^ ν * airyEnv u)
-    (hHreal : ∀ x : ℝ, (H (x : ℂ)).im = 0) (hHint : 0 ≤ (∫ x : ℝ, H (x : ℂ)).re)
-    (hHS : ∀ t ∈ S, t ≠ tm → (H (t : ℂ)).re ≤ 0)
-    (hHneg : ∀ x : ℝ, x ≤ tm → (H (x : ℂ)).re ≤ 0) :
-    ∃ b : ℝ, 0 ≤ b ∧ (∀ z : ℂ, H z = -((b : ℂ) * G_N z)) ∧
-      ((∃ z : ℂ, H z ≠ 0) →
-        0 < b ∧
-        0 < ∫ x : ℝ, ‖G_N (x : ℂ)‖ ∧
-        b = (∫ x : ℝ, ‖H (x : ℂ)‖) / (∫ x : ℝ, ‖G_N (x : ℂ)‖) ∧
-        ∀ t ∈ S, deriv H (t : ℂ) ≠ 0) := by
-  have hGeq' : ∀ z : ℂ, G_N z * ∏ t ∈ S, ((t : ℂ) - z) = airyPQN P Q z ^ 2 := by
-    intro z
-    have hprod : ∏ t ∈ S, ((t : ℂ) - z) = (((-1 : ℝ) ^ S.card : ℝ) : ℂ) * at47_pr S z := by
-      unfold at47_pr
-      push_cast
-      rw [← Finset.prod_const (b := (-1 : ℂ)), ← Finset.prod_mul_distrib]
-      exact Finset.prod_congr rfl fun t _ => by ring
-    have h1 : ((((-1 : ℝ) ^ S.card : ℝ) : ℂ)) ^ 2 = 1 := by
-      push_cast; rw [← pow_mul, mul_comm, pow_mul]; norm_num
-    rw [hprod]
-    linear_combination ((((-1 : ℝ) ^ S.card : ℝ) : ℂ)) * hGeq z + airyPQN P Q z ^ 2 * h1
-  have hHint' : 0 ≤ ∫ x : ℝ, (H (x : ℂ)).re := by
-    have hre := integral_re hHi
-    simp only [RCLike.re_to_complex] at hre
-    linarith only [hre, hHint]
-  exact hb_terminal_uniqueness hHB S (hcard.trans (hbLevel_eq_at47_m P Q hQ).symm)
-    hSz hS_top htm hmin hGd hGeq' ⟨hHd, hHi, ⟨C, ν, hC, hHb⟩, hHreal⟩ hHint' hHS hHneg
-
-/-- Re-derivation of `HermiteBiehlerUniq.airy_m1_uniqueness` (`(P, Q) = (1, 0)`, `m = 1`) as a
-corollary of `hb_terminal_uniqueness`. -/
-theorem airy_m1_uniqueness_from_general {H : ℂ → ℂ}
-    (hHd : Differentiable ℂ H) (hHi : Integrable (fun x : ℝ => H (x : ℂ)))
-    {C ν : ℝ} (hC : 0 ≤ C) (hHb : ∀ u : ℂ, ‖H u‖ ≤ C * (1 + ‖u‖) ^ ν * airyEnv u)
-    (hHreal : ∀ x : ℝ, (H (x : ℂ)).im = 0) (hHint : 0 ≤ (∫ x : ℝ, H (x : ℂ)).re)
-    (hHneg : ∀ x : ℝ, x ≤ airyZero 1 → (H (x : ℂ)).re ≤ 0) :
-    ∃ b : ℝ, 0 ≤ b ∧ (∀ z : ℂ, H z = -((b : ℂ) * airyExtremal z)) ∧
-      (∀ u : ℂ, u ≠ (airyZero 1 : ℂ) →
-        H u = -((b : ℂ) * (airyAiC u ^ 2 / ((airyZero 1 : ℂ) - u)))) ∧
-      ((∃ z : ℂ, H z ≠ 0) →
-        0 < b ∧
-        0 < ∫ x : ℝ, ‖airyExtremal (x : ℂ)‖ ∧
-        b = (∫ x : ℝ, ‖H (x : ℂ)‖) / (∫ x : ℝ, ‖airyExtremal (x : ℂ)‖) ∧
-        deriv H (airyZero 1 : ℂ) ≠ 0) := by
-  have hHB : AiryPQHB (Polynomial.C 1) (0 : ℝ[X]) := by
-    simpa using airyPQHB_C 1 0 (Or.inl one_ne_zero)
-  have hN_eq : ∀ z : ℂ, airyPQN (Polynomial.C 1) (0 : ℝ[X]) z = airyAiC z := fun z => by
-    simp [airyPQN, airyPQc]
-  let S : Finset ℝ := {airyZero 1}
-  have hcard : S.card = hbLevel (Polynomial.C 1) (0 : ℝ[X]) := by
-    simp [S, hbLevel]
-  have hSz : ∀ t ∈ S, airyPQN (Polynomial.C 1) (0 : ℝ[X]) (t : ℂ) = 0 := by
-    intro t ht
-    rw [Finset.mem_singleton.mp ht, hN_eq, airyAiC_airyZero]
-  have hS_top : ∀ x : ℝ, airyPQN (Polynomial.C 1) (0 : ℝ[X]) (x : ℂ) = 0 → x ∉ S →
-      ∀ t ∈ S, x < t := by
-    intro x hx hxS t ht
-    rw [Finset.mem_singleton.mp ht]
-    rw [hN_eq] at hx
-    obtain ⟨n, hn1, hnx⟩ := (airyAiC_eq_zero_iff (x : ℂ)).mp hx
-    have hxn : x = airyZero n := Complex.ofReal_injective hnx
-    have hne1 : n ≠ 1 := fun h => hxS (by simp [S, hxn, h])
-    rw [hxn]
-    exact airyZero_lt_of_lt (by omega) (by omega)
-  have hGeq : ∀ z : ℂ, airyExtremal z * ∏ t ∈ S, ((t : ℂ) - z) =
-      airyPQN (Polynomial.C 1) (0 : ℝ[X]) z ^ 2 := by
-    intro z
-    rw [Finset.prod_singleton, hN_eq]
-    have h := sub_smul_dslope airyAiC (airyZero 1 : ℂ) z
-    rw [airyAiC_airyZero, sub_zero, smul_eq_mul] at h
-    unfold airyExtremal
-    linear_combination (airyAiC z) * h
-  have hHint' : 0 ≤ ∫ x : ℝ, (H (x : ℂ)).re := by
-    have hre := integral_re hHi
-    simp only [RCLike.re_to_complex] at hre
-    linarith only [hre, hHint]
-  obtain ⟨b, hb_nn, hHbG, hnz⟩ := hb_terminal_uniqueness hHB S hcard hSz hS_top
-    (Finset.mem_singleton_self _) (fun t ht => (Finset.mem_singleton.mp ht).ge)
-    differentiable_airyExtremal hGeq ⟨hHd, hHi, ⟨C, ν, hC, hHb⟩, hHreal⟩ hHint'
-    (fun t ht hne => absurd (Finset.mem_singleton.mp ht) hne) hHneg
-  refine ⟨b, hb_nn, hHbG, fun u hu => ?_, fun hne => ?_⟩
-  · rw [hHbG u, airyExtremal_eq hu]
-    have h1 : (airyZero 1 : ℂ) - u ≠ 0 := sub_ne_zero.mpr hu.symm
-    have h2 : u - (airyZero 1 : ℂ) ≠ 0 := sub_ne_zero.mpr hu
-    congr 1; field_simp [h1, h2]; ring
-  · obtain ⟨h1, h2, h3, h4⟩ := hnz hne
-    exact ⟨h1, h2, h3, h4 (airyZero 1) (Finset.mem_singleton_self _)⟩
-
 /-- info: 'FormalResearch.SignUncertainty.hb_finite_exception_exists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.hb_finite_exception_exists
@@ -694,13 +598,5 @@ theorem airy_m1_uniqueness_from_general {H : ℂ → ℂ}
 /-- info: 'FormalResearch.SignUncertainty.hb_terminal_uniqueness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.SignUncertainty.hb_terminal_uniqueness
-
-/-- info: 'FormalResearch.SignUncertainty.hb_uniqueness_from_general' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.SignUncertainty.hb_uniqueness_from_general
-
-/-- info: 'FormalResearch.SignUncertainty.airy_m1_uniqueness_from_general' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.SignUncertainty.airy_m1_uniqueness_from_general
 
 end FormalResearch.SignUncertainty
