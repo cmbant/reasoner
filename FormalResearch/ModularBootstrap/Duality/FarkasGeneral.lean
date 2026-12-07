@@ -121,6 +121,101 @@ lemma transferMeasure_integral {w : Y → ℝ} (hw : Continuous w) (hwpos : ∀ 
     rw [← he.integral_map (μ := m.comap (OnePoint.some : Y → OnePoint Y)) F, he.map_comap]
     exact setIntegral_eq_integral_of_forall_compl_eq_zero hrange
 
+omit [T2Space Y] [LocallyCompactSpace Y] in
+lemma transferMeasure_le {w : Y → ℝ} (m : Measure (OnePoint Y)) {B : ℝ}
+    {S : Set Y} (hS : MeasurableSet S) (hB : ∀ y ∈ S, 1 / w y ≤ B) :
+    transferMeasure w m S ≤ ENNReal.ofReal B * m ((OnePoint.some : Y → OnePoint Y) '' S) := by
+  unfold transferMeasure
+  rw [withDensity_apply _ hS]
+  calc ∫⁻ y in S, ENNReal.ofReal (1 / w y) ∂(m.comap (OnePoint.some : Y → OnePoint Y))
+      ≤ ∫⁻ _ in S, ENNReal.ofReal B ∂(m.comap (OnePoint.some : Y → OnePoint Y)) :=
+        setLIntegral_mono measurable_const fun y hy => ENNReal.ofReal_le_ofReal (hB y hy)
+    _ = _ := by rw [setLIntegral_const, onePoint_some_measurableEmbedding.comap_apply]
+
+/-- `ν = (m ∘ coe) / w` is inner regular (every Borel set, with respect to compact sets) when `m`
+is a finite inner regular measure on `OnePoint Y`: cut `Y` into the open sets `{w > 1/(n+1)}`,
+where the density is bounded, and approximate from inside by compact sets pulled back from
+`OnePoint Y`. -/
+lemma transferMeasure_innerRegular {w : Y → ℝ} (hw : Continuous w) (hwpos : ∀ y, 0 < w y)
+    (m : Measure (OnePoint Y)) [IsFiniteMeasure m] [m.InnerRegular] :
+    (transferMeasure w m).InnerRegular := by
+  have he := onePoint_some_measurableEmbedding (Y := Y)
+  have hinj : Function.Injective (OnePoint.some : Y → OnePoint Y) := OnePoint.coe_injective
+  set ν := transferMeasure w m with hν
+  let U : ℕ → Set Y := fun n => {y | 1 / ((n : ℝ) + 1) < w y}
+  have hUo : ∀ n, IsOpen (U n) := fun n => isOpen_lt continuous_const hw
+  have hUm : Monotone U := fun n k hnk y hy => by
+    have hy' : 1 / ((n : ℝ) + 1) < w y := hy
+    show 1 / ((k : ℝ) + 1) < w y
+    refine lt_of_le_of_lt ?_ hy'
+    exact one_div_le_one_div_of_le (by positivity) (by simpa using hnk)
+  have hU : ⋃ n, U n = univ := by
+    refine eq_univ_of_forall fun y => mem_iUnion.2 ?_
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt (hwpos y)
+    exact ⟨n, hn⟩
+  have hbound : ∀ n (S : Set Y), MeasurableSet S → S ⊆ U n →
+      ν S ≤ ENNReal.ofReal ((n : ℝ) + 1) * m ((OnePoint.some : Y → OnePoint Y) '' S) := by
+    intro n S hS hSU
+    refine transferMeasure_le m hS fun y hy => ?_
+    have h1 := hSU hy
+    have h1 : 1 / ((n : ℝ) + 1) < w y := h1
+    rw [div_le_iff₀ (hwpos y)]
+    have h2 : 1 / ((n : ℝ) + 1) * ((n : ℝ) + 1) = 1 := by field_simp
+    nlinarith only [h1, h2, hwpos y, (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+  refine ⟨fun A hA r hr => ?_⟩
+  have hAeq : A = ⋃ n, A ∩ U n := by rw [← inter_iUnion, hU, inter_univ]
+  have hmono : Monotone fun n => A ∩ U n := fun n k h => inter_subset_inter_right _ (hUm h)
+  have hsup : ν A = ⨆ n, ν (A ∩ U n) := by
+    conv_lhs => rw [hAeq]
+    exact hmono.measure_iUnion
+  obtain ⟨n, hn⟩ := lt_iSup_iff.1 (hsup ▸ hr)
+  set B := A ∩ U n with hBdef
+  have hBm : MeasurableSet B := hA.inter (hUo n).measurableSet
+  have hBA : B ⊆ A := inter_subset_left
+  set N : ℝ≥0∞ := ENNReal.ofReal ((n : ℝ) + 1) with hN
+  have hNtop : N ≠ ⊤ := ENNReal.ofReal_ne_top
+  have hNpos : N ≠ 0 := by
+    rw [hN]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
+  have hBfin : ν B ≠ ⊤ :=
+    ((hbound n B hBm inter_subset_right).trans_lt
+      (ENNReal.mul_lt_top (lt_top_iff_ne_top.2 hNtop) (measure_lt_top _ _))).ne
+  set t := ν B - r with ht
+  have htpos : t ≠ 0 := (tsub_pos_of_lt hn).ne'
+  have htfin : t ≠ ⊤ := ne_top_of_le_ne_top hBfin tsub_le_self
+  set δ : ℝ≥0∞ := t / (2 * N) with hδ
+  have hδ0 : δ ≠ 0 := (ENNReal.div_pos htpos (ENNReal.mul_ne_top (by simp) hNtop)).ne'
+  have hSm : MeasurableSet ((OnePoint.some : Y → OnePoint Y) '' B) := he.measurableSet_image.2 hBm
+  obtain ⟨K', hK'S, hK'c, hK'⟩ := hSm.exists_isCompact_lt_add (measure_ne_top m _) hδ0
+  set K : Set Y := (OnePoint.some : Y → OnePoint Y) ⁻¹' K' with hKdef
+  have hrange : K' ⊆ range (OnePoint.some : Y → OnePoint Y) :=
+    hK'S.trans (image_subset_range _ _)
+  have hKimg : (OnePoint.some : Y → OnePoint Y) '' K = K' := image_preimage_eq_of_subset hrange
+  have hKc : IsCompact K :=
+    (OnePoint.isOpenEmbedding_coe.isEmbedding.isInducing.isCompact_iff).2 (by rwa [hKimg])
+  have hKB : K ⊆ B := fun y hy => by
+    obtain ⟨y', hy', hyy⟩ := hK'S hy
+    rw [hinj hyy] at hy'; exact hy'
+  have hdiff : ν (B \ K) ≤ t / 2 := by
+    refine (hbound n (B \ K) (hBm.diff hKc.measurableSet) (sdiff_subset.trans inter_subset_right)).trans ?_
+    rw [Set.image_sdiff hinj, hKimg]
+    have h1 : m ((OnePoint.some : Y → OnePoint Y) '' B \ K') < δ := by
+      rw [measure_sdiff hK'S hK'c.measurableSet.nullMeasurableSet (measure_ne_top _ _)]
+      exact ENNReal.sub_lt_of_lt_add (measure_mono hK'S) (by rwa [add_comm] at hK')
+    calc N * m ((OnePoint.some : Y → OnePoint Y) '' B \ K') ≤ N * δ := mul_le_mul_right h1.le N
+      _ = t / 2 := by
+        rw [hδ, div_eq_mul_inv, ENNReal.mul_inv (Or.inl (by simp)) (Or.inl (by simp))]
+        calc N * (t * (2⁻¹ * N⁻¹)) = t * 2⁻¹ * (N * N⁻¹) := by ring
+          _ = t / 2 := by rw [ENNReal.mul_inv_cancel hNpos hNtop, mul_one, div_eq_mul_inv]
+  refine ⟨K, hKB.trans hBA, hKc, ?_⟩
+  by_contra hcon
+  push Not at hcon
+  have h1 : ν (B \ K) = ν B - ν K := measure_sdiff hKB hKc.measurableSet.nullMeasurableSet
+    (ne_top_of_le_ne_top hBfin (measure_mono hKB))
+  have h2 : ν B - r ≤ ν B - ν K := tsub_le_tsub_left hcon _
+  rw [← h1] at h2
+  have := h2.trans hdiff
+  exact absurd (ENNReal.half_lt_self htpos htfin) (not_lt.2 this)
+
 end Transfer
 
 section Regular
@@ -177,7 +272,7 @@ theorem farkas_separation_general {I : Type} {w : Y → ℝ} (hw : Continuous w)
     (hF0 : ∀ i, Tendsto (fun y => f i y / w y) (cocompact Y) (𝓝 0)) {a : I → ℝ}
     (H : ∀ (j : ℕ) (u : Finset I) (lam : I → ℝ) (b : ℝ), 0 ≤ b →
       (∀ y ∈ X j, 0 ≤ b + ∑ i ∈ u, lam i * (f i y / w y)) → 0 ≤ b * C₀ + ∑ i ∈ u, lam i * a i) :
-    ∃ ν : Measure Y, IsFiniteMeasureOnCompacts ν ∧ ν (⋂ j, X j)ᶜ = 0 ∧
+    ∃ ν : Measure Y, IsFiniteMeasureOnCompacts ν ∧ ν.InnerRegular ∧ ν (⋂ j, X j)ᶜ = 0 ∧
       ∫⁻ y, ENNReal.ofReal (w y) ∂ν ≤ ENNReal.ofReal C₀ ∧
       ∀ i, Integrable (f i) ν ∧ ∫ y, f i y ∂ν = a i := by
   classical
@@ -280,8 +375,9 @@ theorem farkas_separation_general {I : Type} {w : Y → ℝ} (hw : Continuous w)
       field_simp
     exact tendsto_nhds_unique h1 h2
   -- transfer
-  refine ⟨transferMeasure w m, transferMeasure_isFiniteMeasureOnCompacts hw hwpos m, ?_, ?_,
-    fun i => ?_⟩
+  have : m.InnerRegular := inferInstance
+  refine ⟨transferMeasure w m, transferMeasure_isFiniteMeasureOnCompacts hw hwpos m,
+    transferMeasure_innerRegular hw hwpos m, ?_, ?_, fun i => ?_⟩
   · rw [compl_iInter]
     exact measure_iUnion_null fun j => transferMeasure_null m (hnull j)
   · exact (transferMeasure_budget hw hwpos m).trans hmtot
@@ -305,7 +401,8 @@ Data: closed `X_1 ⊇ X_2 ⊇ ⋯` (`X = ⋂ X_j`), `w > 0` continuous, `f_i / w
 
 1. (existence and Carathéodory clause, no hypothesis on `Y` beyond local compactness) under the
    separation hypothesis (`ds:positive-moments`) for every `j`, finite combination and `b ≥ 0`:
-   a positive measure `ν`, finite on compacts, carried by `X`, with `∫ w dν ≤ C₀`, `f_i ∈ L¹(ν)`
+   a positive Radon measure `ν` (finite on compacts and inner regular for every Borel set with
+   respect to compact sets), carried by `X`, with `∫ w dν ≤ C₀`, `f_i ∈ L¹(ν)`
    and `∫ f_i dν = a_i`; and for every finite subfamily `u` a finitely atomic measure with at
    most `|u| + 1` atoms in `X`, budget `≤ C₀` and the moments of `u`;
 2. (compactness and symmetry clause, the paper's "moreover" under the hypothesis that the one-point
@@ -314,15 +411,17 @@ Data: closed `X_1 ⊇ X_2 ⊇ ⋯` (`X = ⋂ X_j`), `w > 0` continuous, `f_i / w
    subsequence whose limit is carried by `X`, has the budget and moments, and is invariant under
    every homeomorphism of `Y` preserving all `ν_j`.
 
-"Positive Radon measure" is formalised as `IsFiniteMeasureOnCompacts` (locally finite) on the
-Borel `σ`-algebra, as in `ds_farkas`; regularity of `ν` is not part of the statement. -/
+"Positive Radon measure" is formalised as `IsFiniteMeasureOnCompacts` together with
+`Measure.InnerRegular` (inner regularity by compact sets for all Borel sets) on the Borel
+`σ`-algebra (outer regularity is not stated). The limit measures of clause 2 are as in
+`ds_farkas` (locally finite). -/
 theorem ds_farkas_general {I : Type} {w : Y → ℝ} (hw : Continuous w) (hwpos : ∀ y, 0 < w y)
     {C₀ : ℝ} (hC₀ : 0 ≤ C₀) {X : ℕ → Set Y} (hXc : ∀ j, IsClosed (X j)) (hXa : Antitone X)
     {f : I → Y → ℝ} (hF : ∀ i, Continuous fun y => f i y / w y)
     (hF0 : ∀ i, Tendsto (fun y => f i y / w y) (cocompact Y) (𝓝 0)) {a : I → ℝ} :
     ((∀ (j : ℕ) (u : Finset I) (lam : I → ℝ) (b : ℝ), 0 ≤ b →
         (∀ y ∈ X j, 0 ≤ b + ∑ i ∈ u, lam i * (f i y / w y)) → 0 ≤ b * C₀ + ∑ i ∈ u, lam i * a i) →
-      (∃ ν : Measure Y, IsFiniteMeasureOnCompacts ν ∧ ν (⋂ j, X j)ᶜ = 0 ∧
+      (∃ ν : Measure Y, IsFiniteMeasureOnCompacts ν ∧ ν.InnerRegular ∧ ν (⋂ j, X j)ᶜ = 0 ∧
         ∫⁻ y, ENNReal.ofReal (w y) ∂ν ≤ ENNReal.ofReal C₀ ∧
         ∀ i, Integrable (f i) ν ∧ ∫ y, f i y ∂ν = a i) ∧
       ∀ u : Finset I, ∃ (ι : Type) (_ : Fintype ι) (y : ι → Y) (r : ι → ℝ),
@@ -350,17 +449,17 @@ theorem ds_farkas_general {I : Type} {w : Y → ℝ} (hw : Continuous w) (hwpos 
     rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos (hwpos y), div_lt_iff₀ (hwpos y)] at h1
     linarith [mul_comm ε (w y)]
   refine ⟨fun H => ?_, fun hm => ?_⟩
-  · have hex : ∃ ν : Measure Y, IsFiniteMeasureOnCompacts ν ∧ ν (⋂ j, X j)ᶜ = 0 ∧
+  · have hex : ∃ ν : Measure Y, IsFiniteMeasureOnCompacts ν ∧ ν.InnerRegular ∧ ν (⋂ j, X j)ᶜ = 0 ∧
         ∫⁻ y, ENNReal.ofReal (w y) ∂ν ≤ ENNReal.ofReal C₀ ∧
         ∀ i, Integrable (f i) ν ∧ ∫ y, f i y ∂ν = a i := by
       by_cases h0 : C₀ = 0
       · subst h0
-        refine ⟨0, inferInstance, by simp, by simp, fun i => ⟨integrable_zero_measure, ?_⟩⟩
+        refine ⟨0, inferInstance, inferInstance, by simp, by simp, fun i => ⟨integrable_zero_measure, ?_⟩⟩
         rw [integral_zero_measure]
         exact (moments_zero_of_budget_zero hw hwpos hf hdecay H i).symm
       · exact farkas_separation_general hw hwpos (lt_of_le_of_ne hC₀ (Ne.symm h0)) hXc hXa hF hF0 H
-    obtain ⟨ν, h1, h2, h3, h4⟩ := hex
-    refine ⟨⟨ν, h1, h2, h3, h4⟩, fun u => ?_⟩
+    obtain ⟨ν, h1, hr, h2, h3, h4⟩ := hex
+    refine ⟨⟨ν, h1, hr, h2, h3, h4⟩, fun u => ?_⟩
     by_cases h0 : C₀ = 0
     · subst h0
       refine ⟨Empty, inferInstance, Empty.elim, Empty.elim, by simp, by simp, by simp, by simp,
