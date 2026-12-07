@@ -32,8 +32,6 @@ Headlines:
 * **`pmix_floor_fixed_charge_iff_dom`**: equivalence with fixed-charge `(H_{w, λ})` at one charge
   (`positive_mixtures.tex:614`).
 * **`DominatedSource.ofCriterionAt`**: builds a `DominatedSource` at every `a ≥ a₀` from `(2)`.
-* **`floor_criterion_of_dom`**: re-derives the atomic `Mixtures.floor_criterion` as a corollary of
-  `pmix_floor_criterion_dom` and `DominatedSource.ofFloorAt`.
 -/
 
 @[expose] public section
@@ -444,40 +442,6 @@ theorem exists_dominatedSource_family_of_criterion (w : ℕ) (hw : 1 ≤ w) {S :
   exact ⟨⟨w, hw, S, hS, lam, hsupp, Q₀, rfl, d, hd, a, lt_of_le_of_lt hS hS_lt, hS_lt.le,
     hQ_shift, fun t ht => ((hall ha).2 ht).1⟩, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-! ### 4. Atomic `floor_criterion` re-derived as a corollary via `DominatedSource.ofFloorAt` -/
-
-/-- Re-derivation of the atomic `Mixtures.floor_criterion` (`FloorSufficiency.lean`) from the
-general Borel signed-measure theorem `pmix_floor_criterion_dom` and `DominatedSource.ofFloorAt`. -/
-theorem floor_criterion_of_dom (src : ShiftSource) :
-    (∃ (F : FloorData src) (a₀ : ℝ), ∀ {a : ℝ}, a₀ ≤ a → F.At a) ↔
-      0 < src.zeroMass ∧ ∀ x : ℝ, 0 < x → 0 < src.ampl x := by
-  constructor
-  · rintro ⟨F, a₀, hat⟩
-    exact DominatedSource.ofFloorAt_criterion (Fl := F) (hat (le_refl a₀))
-  · rintro ⟨hZ, hA⟩
-    set S : ℝ := ∑ j, src.shift j
-    have hS : 0 ≤ S := Finset.sum_nonneg fun j _ => src.hshift j
-    have hshiftS : src.ShiftLE S := fun j =>
-      Finset.single_le_sum (f := src.shift) (fun i _ => src.hshift i) (Finset.mem_univ j)
-    have hsupp : src.lam.totalVariation (Icc 0 S)ᶜ = 0 :=
-      src.lam_totalVariation_compl hshiftS
-    have hlp : IsLaplacePositive src.lam :=
-      ⟨by rwa [src_lam_zero], fun x hx => by rw [src_lamAmp]; exact hA x hx⟩
-    obtain ⟨Q₀, d, a₀, hQw, hd, hall⟩ :=
-      (pmix_floor_criterion_dom src.w src.hw hS src.lam hsupp).mpr hlp
-    let F : FloorData src := ⟨Q₀.m, Q₀.μ, Q₀.hμ, d, hd⟩
-    have hprob_eq : F.prob = Q₀ := by
-      cases Q₀
-      dsimp only [FloorData.prob, F] at hQw ⊢
-      subst hQw
-      rfl
-    refine ⟨F, a₀, fun {a} ha => ?_⟩
-    obtain ⟨ha_pos, hS_le, hQ_le, hfl⟩ := hall ha
-    refine ⟨ha_pos, fun j => (hshiftS j).trans hS_le, ?_, fun t ht => ?_⟩
-    · rw [hprob_eq]; exact hQ_le
-    · rw [hprob_eq, ← src_lamCardyV]
-      exact hfl ht
-
 end FormalResearch.ModularBootstrap.Mixtures.DominatedFloor
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.DominatedFloor.pmix_floor_two_sided_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -495,7 +459,3 @@ end FormalResearch.ModularBootstrap.Mixtures.DominatedFloor
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.DominatedFloor.pmix_floor_fixed_charge_iff_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Mixtures.DominatedFloor.pmix_floor_fixed_charge_iff_dom
-
-/-- info: 'FormalResearch.ModularBootstrap.Mixtures.DominatedFloor.floor_criterion_of_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.ModularBootstrap.Mixtures.DominatedFloor.floor_criterion_of_dom

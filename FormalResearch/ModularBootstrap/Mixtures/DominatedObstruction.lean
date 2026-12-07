@@ -28,9 +28,6 @@ restriction of `Integrality/IntegerObstructionSrc.lean`:
   `D.theorem_primal_dom` (`ds:primal`): every attaining real crossing measure on `F ∪ [T_F, ∞)`
   is locally finite atomic, and `Δ_best^ℤ < Δ_best^ℝ` iff every attaining real crossing measure
   has an atom of non-integer weight.
-* `int_obstr_a_floor_of_dom`, `int_obstr_a_primal_floor_of_dom`: the finitely-atomic
-  `ShiftSource` theorems `int_obstr_a_floor` and `int_obstr_a_primal_floor` re-derived as
-  corollaries through `DominatedSource.ofFloorAt`.
 -/
 
 @[expose] public section
@@ -377,142 +374,6 @@ theorem int_obstr_a_primal_dom (D : DominatedSource) {F : Set ℝ} (hFc : IsComp
     obtain ⟨n, hn⟩ := isIntegerCounting_singletons_of_isIntegerCounting hint x
     exact hxne n hn
 
-/-! ### Bridge to the finitely-atomic `ShiftSource` formulations (`ofFloorAt`) -/
-
-section AtomicBridge
-
-variable {src : ShiftSource} {Fl : FloorData src} {a : ℝ} {h : Fl.At a}
-
-@[simp] lemma ofFloorAt_w : (ofFloorAt Fl h).w = src.w := rfl
-
-lemma ofFloorAt_cardyDensity (t : ℝ) :
-    (ofFloorAt Fl h).cardyDensity t = src.cardyDensity a t := by
-  unfold DominatedSource.cardyDensity ShiftSource.cardyDensity
-  rw [ofFloorAt_cardyV]
-
-/-- Equivalence of crossing measures between `ofFloorAt Fl h` and `src` at charge `a`,
-preserving the underlying Borel measure `ν`. -/
-def ofFloorAtCrossingEquiv (h : Fl.At a) :
-    (ofFloorAt Fl h).CrossingMeasure ≃ SourceCrossingMeasure src a where
-  toFun m :=
-    { ν := m.ν
-      supp_nonneg := m.supp_nonneg
-      finite_laplace := m.finite_laplace
-      crossing := fun hβ => by
-        simpa only [ofFloorAt_w, ofFloorAt_cardyDensity (h := h)] using m.crossing hβ }
-  invFun m :=
-    { ν := m.ν
-      supp_nonneg := m.supp_nonneg
-      finite_laplace := m.finite_laplace
-      crossing := fun hβ => by
-        simpa only [ofFloorAt_w, ofFloorAt_cardyDensity (h := h)] using m.crossing hβ }
-  left_inv m := by cases m; rfl
-  right_inv m := by cases m; rfl
-
-@[simp] lemma ofFloorAtCrossingEquiv_nu (h : Fl.At a) (m : (ofFloorAt Fl h).CrossingMeasure) :
-    (ofFloorAtCrossingEquiv h m).ν = m.ν := rfl
-
-@[simp] lemma ofFloorAtCrossingEquiv_symm_nu (h : Fl.At a) (m : SourceCrossingMeasure src a) :
-    ((ofFloorAtCrossingEquiv h).symm m).ν = m.ν := rfl
-
-lemma ofFloorAt_constrainedIntGaps {cTilde : ℝ} (hAt : Fl.At (cTilde / 12)) (F : Set ℝ) :
-    (ofFloorAt Fl hAt).constrainedIntGaps F = constrainedIntGapsS src cTilde F := by
-  ext τ
-  simp only [constrainedIntGaps, constrainedIntGapsS, mem_ofPred_eq]
-  refine and_congr_right fun _ => ?_
-  constructor
-  · rintro ⟨m, hsupp, hint⟩
-    exact ⟨ofFloorAtCrossingEquiv hAt m, hsupp, hint⟩
-  · rintro ⟨m, hsupp, hint⟩
-    exact ⟨(ofFloorAtCrossingEquiv hAt).symm m, hsupp, hint⟩
-
-lemma ofFloorAt_constrainedIntThreshold {cTilde : ℝ} (hAt : Fl.At (cTilde / 12)) (F : Set ℝ) :
-    (ofFloorAt Fl hAt).constrainedIntThreshold F = constrainedIntThresholdS src cTilde F := by
-  unfold constrainedIntThreshold constrainedIntThresholdS
-  rw [ofFloorAt_constrainedIntGaps hAt F]
-
-lemma ofFloorAt_constrainedThreshold' {cTilde : ℝ} (hAt : Fl.At (cTilde / 12)) (F : Set ℝ) :
-    (ofFloorAt Fl hAt).constrainedThreshold F = constrainedThresholdS src cTilde F := by
-  have hc : 12 * (cTilde / 12) = cTilde := by ring
-  simpa only [hc] using ofFloorAt_constrainedThreshold (h := hAt) F
-
-lemma ofFloorAt_T_V' {cTilde : ℝ} (hAt : Fl.At (cTilde / 12)) :
-    (ofFloorAt Fl hAt).T_V = src.T_V cTilde := by
-  have hc : 12 * (cTilde / 12) = cTilde := by ring
-  simpa only [hc] using ofFloorAt_T_V (h := hAt)
-
-lemma ofFloorAt_constrainedDeltaBest {cTilde : ℝ} (hAt : Fl.At (cTilde / 12)) (F : Set ℝ) :
-    (ofFloorAt Fl hAt).constrainedDeltaBest F = constrainedDeltaBestS src cTilde F := by
-  unfold constrainedDeltaBest constrainedDeltaBestS
-  rw [ofFloorAt_constrainedThreshold' hAt F]
-  rfl
-
-lemma ofFloorAt_constrainedDeltaBestInt {cTilde : ℝ} (hAt : Fl.At (cTilde / 12)) (F : Set ℝ) :
-    (ofFloorAt Fl hAt).constrainedDeltaBestInt F = constrainedDeltaBestIntS src cTilde F := by
-  unfold constrainedDeltaBestInt constrainedDeltaBestIntS
-  rw [ofFloorAt_constrainedIntThreshold hAt F]
-  rfl
-
-/-- **Atomic corollary of `int_obstr_a_dom`**: recovers `Integrality.int_obstr_a_floor` for any
-finitely-atomic `ShiftSource` with `Fl.At (c̃ / 12)` via `DominatedSource.ofFloorAt`. -/
-theorem int_obstr_a_floor_of_dom {cTilde : ℝ} (hAt : Fl.At (cTilde / 12))
-    {F : Set ℝ} (hFc : IsCompact F) (hF : F ⊆ Ioi 0)
-    (hneZ : (constrainedIntGapsS src cTilde F).Nonempty) :
-    (0 < constrainedIntThresholdS src cTilde F ∧
-      constrainedIntThresholdS src cTilde F ≤ constrainedThresholdS src cTilde F ∧
-      0 < src.T_V cTilde) ∧
-    IsGreatest (constrainedIntGapsS src cTilde F) (constrainedIntThresholdS src cTilde F) ∧
-    ((constrainedDeltaBestIntS src cTilde F = constrainedDeltaBestS src cTilde F) ↔
-      ∃ meas : SourceCrossingMeasure src (cTilde / 12),
-        meas.ν (F ∪ Ici (constrainedThresholdS src cTilde F))ᶜ = 0 ∧
-        IsIntegerCounting meas.ν) ∧
-    ((constrainedDeltaBestIntS src cTilde F < constrainedDeltaBestS src cTilde F) ↔
-      ∀ meas : SourceCrossingMeasure src (cTilde / 12),
-        meas.ν (F ∪ Ici (constrainedThresholdS src cTilde F))ᶜ = 0 →
-        ¬ IsIntegerCounting meas.ν) := by
-  let D := ofFloorAt Fl hAt
-  have hneZ' : (D.constrainedIntGaps F).Nonempty := by
-    rwa [ofFloorAt_constrainedIntGaps hAt F]
-  obtain ⟨h1, h2, h3, h4⟩ := D.int_obstr_a_dom hFc hF hneZ'
-  rw [ofFloorAt_constrainedIntThreshold hAt F, ofFloorAt_constrainedThreshold' hAt F,
-    ofFloorAt_T_V' hAt] at h1
-  rw [ofFloorAt_constrainedIntGaps hAt F, ofFloorAt_constrainedIntThreshold hAt F] at h2
-  rw [ofFloorAt_constrainedDeltaBestInt hAt F, ofFloorAt_constrainedDeltaBest hAt F,
-    ofFloorAt_constrainedThreshold' hAt F] at h3 h4
-  refine ⟨h1, h2, h3.trans ?_, h4.trans ?_⟩
-  · constructor
-    · rintro ⟨m, hs, hi⟩; exact ⟨ofFloorAtCrossingEquiv hAt m, hs, hi⟩
-    · rintro ⟨m, hs, hi⟩; exact ⟨(ofFloorAtCrossingEquiv hAt).symm m, hs, hi⟩
-  · constructor
-    · intro hall m hs; exact hall ((ofFloorAtCrossingEquiv hAt).symm m) hs
-    · intro hall m hs; exact hall (ofFloorAtCrossingEquiv hAt m) hs
-
-/-- **Atomic corollary of `int_obstr_a_primal_dom`**: recovers
-`Integrality.int_obstr_a_primal_floor` via `DominatedSource.ofFloorAt`. -/
-theorem int_obstr_a_primal_floor_of_dom {cTilde : ℝ} (hAt : Fl.At (cTilde / 12))
-    {F : Set ℝ} (hFc : IsCompact F) (hF : F ⊆ Ioi 0)
-    (hneZ : (constrainedIntGapsS src cTilde F).Nonempty) :
-    (∀ meas : SourceCrossingMeasure src (cTilde / 12),
-      meas.ν (F ∪ Ici (constrainedThresholdS src cTilde F))ᶜ = 0 →
-      ∃ Z : Set ℝ, (∀ R : ℝ, (Z ∩ Icc 0 R).Finite) ∧ meas.ν Zᶜ = 0) ∧
-    ((constrainedDeltaBestIntS src cTilde F < constrainedDeltaBestS src cTilde F) ↔
-      ∀ meas : SourceCrossingMeasure src (cTilde / 12),
-        meas.ν (F ∪ Ici (constrainedThresholdS src cTilde F))ᶜ = 0 →
-        ∃ x ∈ meas.ν.support, ∀ n : ℕ, meas.ν {x} ≠ n) := by
-  let D := ofFloorAt Fl hAt
-  have hneZ' : (D.constrainedIntGaps F).Nonempty := by
-    rwa [ofFloorAt_constrainedIntGaps hAt F]
-  obtain ⟨h1, h2⟩ := D.int_obstr_a_primal_dom hFc hF hneZ'
-  rw [ofFloorAt_constrainedThreshold' hAt F] at h1
-  rw [ofFloorAt_constrainedDeltaBestInt hAt F, ofFloorAt_constrainedDeltaBest hAt F,
-    ofFloorAt_constrainedThreshold' hAt F] at h2
-  refine ⟨fun m hs => h1 ((ofFloorAtCrossingEquiv hAt).symm m) hs, h2.trans ?_⟩
-  constructor
-  · intro hall m hs; exact hall ((ofFloorAtCrossingEquiv hAt).symm m) hs
-  · intro hall m hs; exact hall (ofFloorAtCrossingEquiv hAt m) hs
-
-end AtomicBridge
-
 end DominatedSource
 
 /-- info: 'FormalResearch.ModularBootstrap.Duality.DominatedSource.int_obstr_a_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -522,13 +383,5 @@ end DominatedSource
 /-- info: 'FormalResearch.ModularBootstrap.Duality.DominatedSource.int_obstr_a_primal_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Duality.DominatedSource.int_obstr_a_primal_dom
-
-/-- info: 'FormalResearch.ModularBootstrap.Duality.DominatedSource.int_obstr_a_floor_of_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.ModularBootstrap.Duality.DominatedSource.int_obstr_a_floor_of_dom
-
-/-- info: 'FormalResearch.ModularBootstrap.Duality.DominatedSource.int_obstr_a_primal_floor_of_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.ModularBootstrap.Duality.DominatedSource.int_obstr_a_primal_floor_of_dom
 
 end FormalResearch.ModularBootstrap.Duality

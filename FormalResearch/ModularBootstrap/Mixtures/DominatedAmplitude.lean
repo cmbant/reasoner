@@ -16,16 +16,15 @@ amplitude `A_D(x) = ∫_{[0, S]} e^{-4π r x} dλ(r)` and its complex extension 
 
 * `DominatedSource.ampl`, `DominatedSource.amplC`, `DominatedSource.zeroMass` (`λ({0})`), reusing
   `CtuWeightMeasure.ampA` and `CtuWeightComplexMeasure.ampAC` on the Jordan pair `(λ⁺, λ⁻)`.
-* Entire holomorphy of `amplC`, real-analyticity of `ampl` and `srcFun` on `ℝ` (`analyticAt_ampl`,
-  `analyticOnNhd_srcFun`), uniform upper bounds `|A_D(x)| ≤ ‖λ‖_TV` and
+* Entire holomorphy of `amplC`, real-analyticity of `ampl` on `ℝ` (`analyticAt_ampl`; the
+  `srcFun` form is `LP.analyticOnNhd_srcFun_dom`), uniform upper bounds `|A_D(x)| ≤ ‖λ‖_TV` and
   `|A_D'(x)| ≤ 4π S ‖λ‖_TV` on `x ≥ 0`, and Lipschitz continuity on `[0, ∞)`.
 * **Fixed-charge Laplace amplitude floor (`ampl_ge_nullPoly`)**: integrating the fixed-charge floor
   against `2π e^{-2π β t}` at `β = (2x)⁻¹` yields `D.d * Q₀(e^{-4π x}) ≤ A_D(x)` for all `x > 0`
   without taking `n → ∞` or invoking Bessel asymptotics.
 * **PM-S0 necessity for general signed Borel measures (`zeroMass_ge`, `pmix_floor_necessity_dom`)**:
   `A_D(x) → λ({0})` as `x → ∞`, hence `λ({0}) ≥ D.d > 0` and `A_D(x) > 0` for all `x > 0`.
-* Bridge to atomic sources via `DominatedSource.ofFloorAt` (`ofFloorAt_ampl`, `ofFloorAt_amplC`,
-  `ofFloorAt_zeroMass`), recovering the atomic necessity inequalities as immediate corollaries.
+* Bridge to atomic sources via `DominatedSource.ofFloorAt` (`ofFloorAt_ampl`).
 -/
 
 @[expose] public section
@@ -123,20 +122,6 @@ lemma analyticAt_ampl (x : ℝ) : AnalyticAt ℝ D.ampl x := by
 
 lemma analyticOnNhd_ampl (s : Set ℝ) : AnalyticOnNhd ℝ D.ampl s :=
   fun x _ => D.analyticAt_ampl x
-
-/-- `srcFun` is real-analytic at every `b : ℝ` (hence on `(0, ∞)` for `ds:LP`). -/
-lemma analyticAt_srcFun (b : ℝ) : AnalyticAt ℝ D.srcFun b := by
-  have hexp : AnalyticAt ℝ (fun t : ℝ => Real.exp (2 * π * D.a * t)) b :=
-    ((analyticAt_const.mul analyticAt_id).rexp)
-  have hamp : AnalyticAt ℝ (fun t : ℝ => D.ampl (t / 2)) b :=
-    AnalyticAt.comp (g := D.ampl) (f := fun t : ℝ => t / 2) (D.analyticAt_ampl (b / 2))
-      (analyticAt_id.div analyticAt_const (by norm_num))
-  have heq : (fun t : ℝ => Real.exp (2 * π * D.a * t) * D.ampl (t / 2)) = D.srcFun :=
-    funext fun t => (D.srcFun_eq_exp_mul_ampl t).symm
-  simpa only [heq] using hexp.fun_mul hamp
-
-lemma analyticOnNhd_srcFun : AnalyticOnNhd ℝ D.srcFun (Ioi 0) :=
-  fun b _ => D.analyticAt_srcFun b
 
 /-- Uniform amplitude bound `|A_D(x)| ≤ ‖λ‖_TV` for `x ≥ 0`. -/
 lemma abs_ampl_le {x : ℝ} (hx : 0 ≤ x) : |D.ampl x| ≤ D.tv := by
@@ -315,80 +300,6 @@ variable {src : ShiftSource} {Fl : FloorData src} {a : ℝ} {h : Fl.At a}
 lemma ofFloorAt_ampl (x : ℝ) : (ofFloorAt Fl h).ampl x = src.ampl x :=
   src.integral_sub_eq fun r => Real.exp (-4 * π * r * x)
 
-lemma ofFloorAt_amplC (b : ℂ) : (ofFloorAt Fl h).amplC b = src.amplC b := by
-  have hre : (ofFloorAt Fl h).amplC b =
-      ((((ofFloorAt Fl h).posPart.real univ) * 0 : ℝ) : ℂ) + (ofFloorAt Fl h).amplC b := by simp
-  clear hre
-  -- Compare real and imaginary parts via `ShiftSource.integral_sub_eq`.
-  apply Complex.ext
-  · unfold DominatedSource.amplC ampAC sIntC ShiftSource.amplC
-    have hp : Integrable (fun r : ℝ => Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b)))
-        (ofFloorAt Fl h).posPart :=
-      integrable_of_contC (ofFloorAt Fl h).supp.p (by fun_prop)
-    have hn : Integrable (fun r : ℝ => Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b)))
-        (ofFloorAt Fl h).negPart :=
-      integrable_of_contC (ofFloorAt Fl h).supp.n (by fun_prop)
-    rw [Complex.sub_re, ← Complex.reCLM_apply, ← Complex.reCLM_apply,
-      ← Complex.reCLM.integral_comp_comm hp, ← Complex.reCLM.integral_comp_comm hn]
-    have hsum := src.integral_sub_eq fun r =>
-      (Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b))).re
-    change (∫ r, (Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b))).re
-        ∂(src.lam).toJordanDecomposition.posPart) -
-      (∫ r, (Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b))).re
-        ∂(src.lam).toJordanDecomposition.negPart) = _
-    rw [hsum, Complex.re_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    have hexp : -(4 * (π : ℂ) * (src.shift j : ℂ) * b) =
-        -4 * (π : ℂ) * (src.shift j : ℂ) * b := by ring
-    rw [hexp, Complex.re_ofReal_mul]
-  · unfold DominatedSource.amplC ampAC sIntC ShiftSource.amplC
-    have hp : Integrable (fun r : ℝ => Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b)))
-        (ofFloorAt Fl h).posPart :=
-      integrable_of_contC (ofFloorAt Fl h).supp.p (by fun_prop)
-    have hn : Integrable (fun r : ℝ => Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b)))
-        (ofFloorAt Fl h).negPart :=
-      integrable_of_contC (ofFloorAt Fl h).supp.n (by fun_prop)
-    rw [Complex.sub_im, ← Complex.imCLM_apply, ← Complex.imCLM_apply,
-      ← Complex.imCLM.integral_comp_comm hp, ← Complex.imCLM.integral_comp_comm hn]
-    have hsum := src.integral_sub_eq fun r =>
-      (Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b))).im
-    change (∫ r, (Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b))).im
-        ∂(src.lam).toJordanDecomposition.posPart) -
-      (∫ r, (Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * b))).im
-        ∂(src.lam).toJordanDecomposition.negPart) = _
-    rw [hsum, Complex.im_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    have hexp : -(4 * (π : ℂ) * (src.shift j : ℂ) * b) =
-        -4 * (π : ℂ) * (src.shift j : ℂ) * b := by ring
-    rw [hexp, Complex.im_ofReal_mul]
-
-lemma ofFloorAt_zeroMass : (ofFloorAt Fl h).zeroMass = src.zeroMass := by
-  rw [(ofFloorAt Fl h).zeroMass_eq]
-  let ind : ℝ → ℝ := ({0} : Set ℝ).indicator fun _ => (1 : ℝ)
-  have h1 := src.integral_sub_eq ind
-  have hp : ∫ r, ind r ∂(src.lam).toJordanDecomposition.posPart =
-      (ofFloorAt Fl h).posPart.real {0} := by
-    simp only [ind, integral_indicator_const (1 : ℝ) (measurableSet_singleton (0 : ℝ)),
-      smul_eq_mul, mul_one]; rfl
-  have hn : ∫ r, ind r ∂(src.lam).toJordanDecomposition.negPart =
-      (ofFloorAt Fl h).negPart.real {0} := by
-    simp only [ind, integral_indicator_const (1 : ℝ) (measurableSet_singleton (0 : ℝ)),
-      smul_eq_mul, mul_one]; rfl
-  rw [hp, hn] at h1
-  rw [h1]
-  unfold ShiftSource.zeroMass
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  by_cases hj : src.shift j = 0 <;> simp [ind, hj]
-
-/-- Atomic `FloorData.At.criterion` re-derived directly from `pmix_floor_necessity_dom` via
-`DominatedSource.ofFloorAt`. -/
-theorem ofFloorAt_criterion (h : Fl.At a) :
-    0 < src.zeroMass ∧ ∀ x : ℝ, 0 < x → 0 < src.ampl x := by
-  obtain ⟨h0, hpos⟩ := (ofFloorAt Fl h).pmix_floor_necessity_dom
-  rw [ofFloorAt_zeroMass] at h0
-  exact ⟨h0, fun x hx => by simpa only [ofFloorAt_ampl] using hpos x hx⟩
-
 end AtomicBridge
 
 end FormalResearch.ModularBootstrap.Duality.DominatedSource
@@ -404,7 +315,3 @@ end FormalResearch.ModularBootstrap.Duality.DominatedSource
 /-- info: 'FormalResearch.ModularBootstrap.Duality.DominatedSource.pmix_floor_necessity_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Duality.DominatedSource.pmix_floor_necessity_dom
-
-/-- info: 'FormalResearch.ModularBootstrap.Duality.DominatedSource.analyticOnNhd_srcFun' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.ModularBootstrap.Duality.DominatedSource.analyticOnNhd_srcFun
