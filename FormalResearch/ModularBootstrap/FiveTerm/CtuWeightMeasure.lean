@@ -271,4 +271,8 @@ theorem ctu_weight_signed (w : ℕ) (hw : 1 ≤ w) (hR : 0 ≤ R) (h : Supp R μ
 
 end Basic
 
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuWeightMeasure.ctu_weight_signed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ctu_weight_signed
+
 end FormalResearch.ModularBootstrap.FiveTerm.CtuWeightMeasure

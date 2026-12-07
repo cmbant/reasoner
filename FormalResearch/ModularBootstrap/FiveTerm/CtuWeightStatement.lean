@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerCombinedDualR2Aux
 public import FormalResearch.ModularBootstrap.FiveTerm.CtuWeightMeasure
+public import FormalResearch.ModularBootstrap.FiveTerm.CtuWeightComplexMeasure
 
 /-!
 # `ctu:weight` (Lemma ctu.3) as a standalone statement
@@ -14,6 +15,7 @@ of a `FixedWeightProblem` (the atomic case of the paper's signed measure `λ`, s
 
 open Real MeasureTheory Set
 open FormalResearch.ModularBootstrap.FiveTerm.CtuWeightMeasure
+open FormalResearch.ModularBootstrap.FiveTerm.CtuWeightComplexMeasure
 open FormalResearch.ModularBootstrap.Crossing FormalResearch.ModularBootstrap.Mixtures
 open FormalResearch.ModularBootstrap.Bessel FormalResearch.ModularBootstrap.FiveTerm
   FormalResearch.ModularBootstrap.WeightAxioms
@@ -414,7 +416,22 @@ theorem productClauses (prob : FixedWeightProblem) {x₀ : ℝ} (hx₀ : 0 < x�
     obtain ⟨M2, hM2, h2'⟩ := gwOmega_deriv_abs_le prob hx₀
     exact ⟨M1 + M2, add_nonneg hM1 hM2, fun {x} hx => add_le_add (h1' hx) (h2' hx) |>.trans_eq rfl⟩
 
-/-- TEMP doc. -/
+/-- **`ctu:weight` (Lemma ctu.3)**, `p = w - 1`, `L(x) = 2π x / 3`, `as(z) = e^z / √(2π z)`.
+A finite signed measure `λ` on `[0, R]` is represented by its Jordan pair of finite measures `μp = λ⁺`, `μn = λ⁻`
+(`Supp R μp μn`: both carried by `[0, R]`), with `∫ f dλ := ∫ f dμp - ∫ f dμn` (`CtuWeightMeasure.sInt`).
+Then `V(t) = ∫ K^{(w)}_{a-r}(t) dλ(r)` is `cardyVS`, `A(x) = ∫ e^{-4π r x} dλ(r)` is `ampA`, and the paper's
+`B = -(6p+3)/(4π) A' - 18 L/(16π²) A'' - (4p²-1)/(8L) A` (`ctu:Bx`) is `ctuBS` (built from `deriv` of `ampA`).
+1. (`ctu:V-exp-A`, real `x`) for `x₀ > 0` there are `c₀ ≥ max 1 (24 R)` and `C` with
+   `|V(c x²/3) / ((2x)^p as(c L(x))) - (A(x) + B(x)/c)| ≤ C/(c² x²)` for `c ≥ c₀`, `x ≥ x₀`.
+2. (`ctu:V-exp`, relative form) if `A ≥ q₀ > 0` on `x ≥ x₀`, the same with `V/(den A)`, `1 + (B/A)/c`.
+3. (locally holomorphic version) on every compact `K ⊂ {Re b > 0}` (`ampAC`, `cardyVSC`, `ctuBSC`, complex `b`,
+   `c b²/3`, `besselAsC (c L(b))`), the error is `O(c⁻²)` uniformly on `K`.
+4. (`ProductClauses`) for the product amplitude `A = nullAmp prob` of a `FixedWeightProblem` (the atomic measure
+   `∑_s (-1)^{|s|} δ_{r_s}`, `atomP`, `atomN`): the absolute and relative expansions with `B = ctuB prob`, `A ≥ q₀ > 0`,
+   `B/A = gwOmega prob` and `|a₂| + |a₂'| ≤ M` on `x ≥ x₀`.
+Differences from the paper's text: the threshold `c₀` depends on `(w, R, x₀)` (resp. `K`) instead of the bare
+`c ≥ max (24 R, 1)` (the paper's "enlarge the constant on bounded intervals" is not formalised); the relative form
+carries `x⁻²` where the paper has `x⁻¹`. Class: proved. -/
 theorem ctu_weight :
     (∀ (w : ℕ), 1 ≤ w → ∀ (R : ℝ), 0 ≤ R → ∀ (μp μn : Measure ℝ) [IsFiniteMeasure μp] [IsFiniteMeasure μn],
       Supp R μp μn → ∀ {x₀ : ℝ}, 0 < x₀ →
@@ -423,6 +440,12 @@ theorem ctu_weight :
             ((2 * x) ^ (w - 1) * besselAs (c * (2 * π * x / 3))) -
           (ampA μp μn x + ctuBS w μp μn x / c)| ≤ C / (c ^ 2 * x ^ 2)) ∧
     (∀ (w : ℕ), 1 ≤ w → ∀ (R : ℝ), 0 ≤ R → ∀ (μp μn : Measure ℝ) [IsFiniteMeasure μp] [IsFiniteMeasure μn],
+      Supp R μp μn → ∀ {K : Set ℂ}, IsCompact K → (∀ b ∈ K, 0 < b.re) →
+      ∃ c₀ C : ℝ, max 1 (24 * R) ≤ c₀ ∧ 0 ≤ C ∧ ∀ {c : ℝ} {b : ℂ}, c₀ ≤ c → b ∈ K →
+        ‖cardyVSC w μp μn (c / 12) ((c : ℂ) * b ^ 2 / 3) /
+            ((2 * b) ^ (w - 1) * besselAsC ((c : ℂ) * (2 * (π : ℂ) * b / 3))) -
+          (ampAC μp μn b + ctuBSC w μp μn b / (c : ℂ))‖ ≤ C / c ^ 2) ∧
+    (∀ (w : ℕ), 1 ≤ w → ∀ (R : ℝ), 0 ≤ R → ∀ (μp μn : Measure ℝ) [IsFiniteMeasure μp] [IsFiniteMeasure μn],
       Supp R μp μn → ∀ {x₀ : ℝ}, 0 < x₀ → ∀ {q₀ : ℝ}, 0 < q₀ → (∀ {x : ℝ}, x₀ ≤ x → q₀ ≤ ampA μp μn x) →
       ∃ c₀ C : ℝ, max 1 (24 * R) ≤ c₀ ∧ 0 ≤ C ∧ ∀ {c x : ℝ}, c₀ ≤ c → x₀ ≤ x →
         |cardyVS w μp μn (c / 12) (c * x ^ 2 / 3) /
@@ -430,6 +453,7 @@ theorem ctu_weight :
           (1 + (ctuBS w μp μn x / ampA μp μn x) / c)| ≤ C / (c ^ 2 * x ^ 2)) ∧
     (∀ (prob : FixedWeightProblem) {x₀ : ℝ}, 0 < x₀ → ProductClauses prob x₀) :=
   ⟨fun w hw _ hR _ _ _ _ h _ hx₀ => ctu_weight_signed w hw hR h hx₀,
+   fun w hw _ hR _ _ _ _ h _ hK hKre => ctu_weight_signed_complex w hw hR h hK hKre,
    fun w hw _ hR _ _ _ _ h _ hx₀ _ hq₀ hq => ctu_weight_signed_rel w hw hR h hx₀ hq₀ hq,
    fun prob _ hx₀ => productClauses prob hx₀⟩
 

@@ -206,7 +206,7 @@ lemma shift_assemble {ℓ κ KA E₁ E₂ S x₀ Cb q r x c eA eB eC A B C : ℝ
 
 /-! ### Helpers (private copies of the helpers of `generalWeight_cardyV_three_term`) -/
 
-private lemma rpow_neg_alpha_two_term {α : ℝ} (hα : 0 < α) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) :
+lemma rpow_neg_alpha_two_term {α : ℝ} (hα : 0 < α) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) :
     |(1 - u) ^ (-α) - (1 + α * u)| ≤ α * (α + 1) * 2 ^ (α + 2) * u ^ 2 := by
   let g : ℝ → ℝ := fun t => (1 - t) ^ (-α) - (1 + α * t)
   let h : ℝ → ℝ := fun t => α * ((1 - t) ^ (-(α + 1)) - 1)
@@ -280,7 +280,7 @@ private lemma exp_neg_two_term {δ : ℝ} (hδ : 0 ≤ δ) :
   rw [abs_of_nonneg hge0]
   exact hle_half
 
-private lemma besselI_real_two_term (p : ℕ) :
+lemma besselI_real_two_term (p : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {y : ℝ}, 18 ≤ y →
       |besselI p y / besselAs y - (1 - (4 * (p : ℝ) ^ 2 - 1) / (8 * y))| ≤ C / y ^ 2 := by
   obtain ⟨Cp, hCp_pos, hCp⟩ := besselIC_two_term_sharp p
@@ -349,7 +349,7 @@ private lemma besselI_real_two_term (p : ℕ) :
     _ = Cp * √(2 * π) * 3 / y ^ 2 := by ring
 
 
-private lemma kernelKC_shift_eq_besselIC' (w : ℕ) (_hw : 1 ≤ w) {c' r : ℝ}
+lemma kernelKC_shift_eq_besselIC' (w : ℕ) (_hw : 1 ≤ w) {c' r : ℝ}
     (hc' : 0 < c') (hr : 12 * r / c' ≤ 1 / 2) (b : ℂ) :
     let rad : ℝ := Real.sqrt (1 - 12 * r / c')
     let z₀ : ℂ := (c' : ℂ) * tipL b
@@ -737,5 +737,9 @@ theorem kernelK_shift_expansion_decay (w : ℕ) (hw : 1 ≤ w) {S x₀ : ℝ} (h
   calc D * (Real.exp (-4 * π * r * x) * (r ^ 2 + r / x + 1 / x ^ 2 + r ^ 3 * x + r ^ 4 * x ^ 2)) / c ^ 2
       ≤ D * (34 / x ^ 2) / c ^ 2 := by gcongr
     _ = 34 * D / (c ^ 2 * x ^ 2) := by field_simp
+
+/-- info: 'FormalResearch.ModularBootstrap.FiveTerm.CtuWeightShift.kernelK_shift_expansion_decay' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms kernelK_shift_expansion_decay
 
 end FormalResearch.ModularBootstrap.FiveTerm.CtuWeightShift
