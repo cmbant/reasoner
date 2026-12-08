@@ -94,6 +94,7 @@ public import FormalResearch.JacobiEigenvectors.TheoremA.SoftW2Proved
 public import FormalResearch.JacobiEigenvectors.TheoremA.NegTransport
 public import FormalResearch.JacobiEigenvectors.TheoremA.SpectrumAssemblyLower
 public import FormalResearch.JacobiEigenvectors.TheoremB.NegColumns
+public import FormalResearch.JacobiEigenvectors.TheoremB.MirrorHyp
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenBase
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenCount
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenInverse
