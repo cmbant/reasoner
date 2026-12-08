@@ -24,7 +24,7 @@ WP0–WP2 were written by an external agent (agy) and merged to `master` in `b90
 * `ThmAiiCover` took a separate chart witness in the absolute and the relative clause: fixed, one chart `pick mu` serves both (`Assembly/CoverGlue.lean`).
 * `regBudget M` is `max{14, 14 ceil(M/2) + 9}`, the paper's `r(M)` before QIprojects PR 302 (which lowers it to `max{14, 9 ceil(M/2) + 9}`; see `PLAN.md`) (`Setting/JacobiFamily.lean`); the former `9M + 22` was stronger than needed: the proofs use at most `C^2` of the principal jets at this layer, and only the numerals in `StepZero.lean`, `BulkSlope.lean`, `ActionDerivativeDt.lean` changed. The umbrella builds.
 * `ThmAi` omitted the clause of `thm:A (i)` that for `h <= h_M` every eigenvalue lies in `[X_s^- - delta, X_s^+ + delta]`: now `ThmAiFull` (`TheoremA/ThmAiLoc.lean`), proved from `ThmAi` by `thmAiFull_of_thmAi` through `stepZeroD0`. The statement that `S_j` depends only on jets of order `<= j` is still not stated (plan items L2.S7, L2.S8).
-* `ChartInputs` fixes `Lm = 1` for all soft charts (confirmed mismatch, not a paper error). For even `m`, `ThmB`'s order-`(m+1)` chart `CI1` has `q = m`, one shift short; the paper only gives `Theta <= C log(1/h)` there (`thm:cha-PC` one-shift-short item, `prop:tha-W2 (4)`), while `CI1`'s soft `theta_le` demands `Theta <= C_sum`. `etaR` already carries the `log(1/h)`, so the statement is right but `CI1` asks for more than the paper proves, and `ThmB` for even `m` may rest on unsatisfiable inputs. Fix: give `ChartInputs` an `Lm` (with `Lm_one`, `Lm_small`) and use `1 + log(1/h)` for `CI1` when `m` is even, carrying `Lm` through the `TheoremB` soft-chart lemmas (about 20 files use the `fun _ => 1` charts). `m = 1` (milestone M1) is not affected. Open.
+* `ChartInputs` fixes `Lm = 1` for all soft charts (confirmed mismatch, not a paper error: for an order-`(m+1)` chart at even `m` the paper only gives `Theta <= C log(1/h)`). It does not affect `ThmB`, whose proof uses order-`m` charts only; it would matter for any route that builds order-`(m+1)` charts.
 * `FermionConcl` is for real `F` and real projections only (paper: real or complex). Documented.
 * `PropThaW` relative clause is stated on `delta`-collars only, the paper's `prop:tha-W (2)` is `delta`-free; `ThmAii`'s epsilon form needs only the collar form, and `BulkWeberChart.collar_lb` supplies the rest. Note.
 * `FamilyInputs.geom` against `lem:tha-geom (d)`: same content; the paper now states the order of choices (`eta` first, `delta_0` decreasing). The paper's `J = [X_s^- + delta_0, X_s^+ - delta_0]` in `thmA.tex` is not a touching cover: the bulk blocks cover `[X_s^-(0) + delta_0/2, X_s^+(0) - delta_0/2]`, which overlaps the soft windows `|X - X_s^pm| <= delta_0` in length `delta_0/2 - O(t_0)`, matching Lean's strict `cover`; the `delta_0/8` cover of `app_thmA.tex` is the eigenvalue-rule proof, a separate choice. Checked, no change.
@@ -133,18 +133,19 @@ Concrete data: `chainW` is a single-patch turning-point-free Weber ladder on `[0
 | `bandHi_reg` | **(H)** | `bandHi(μ, t) = f_+(u_c(μ, t); μ, t)` is `C^{2M+1}` in `t` (`C^{2M+1}` Implicit Function Theorem applied to `∂_u f_+(u; μ, t) = 0` using `f_+'' < 0` from `H3p`; ~200 L). |
 | `muS_reg`, `Sigma_bdd` | **(H)** | `mu_{2r}(α, t) ∈ C^{2M+1}` jointly in `(α, t)` (`thm:smo-MPS/TPC/WT2`) + quantitative `C^{2M+1}` chain rule + compactness of `K` for uniform `Sigma_bdd`. |
 
-### 1.5 `TransferInputs`, `TransferInputsDn` (`Charts/TransferCoefficients.lean`), and `TransferBundle` (`TheoremB/Statements.lean`)
+### 1.5 `TransferInputs`, `TransferInputsDn` (`Charts/TransferCoefficients.lean`)
+
+No proof of a headline consumes these structures: `thmB_proved` takes `TrackBInputs CI` (`TheoremB/ThbTrackBAssembly.lean`) instead. The verdicts below apply if a route with order-`(m+1)` transfer data is revisited.
 
 | Field | Verdict | Justification / Route / Reuse |
 |---|---|---|
 | `TransferInputs / TransferInputsDn`: `N0, cT, cα, S, ωmax, κ, consts_pos` | **(D)** | Data + positivity (`κ` = `g_{m/2}` for even `m`, `b_{(m+1)/2}` for odd `m`). |
-| `same_ladder` | **(D)** | Construct `CI0` (order `m`) and `CI1` (order `m+1`) from the **same** Weber/PC ladder (`Y, zeta, muS, dd, d2, PiP, PiM, wf, ω` independent of `m`). |
+| `same_ladder` | **(D)** | Construct the chains of orders `m` and `m+1` from the **same** Weber/PC ladder (`Y, zeta, muS, dd, d2, PiP, PiM, wf, ω` independent of `m`). |
 | `parity_A`, `parity_B` | **(D)** (~15 L) | Definitional from `AA = Ahat g m`, `BB = Bans b (m/2)` (`Engine/Corrector.lean`). |
 | `reg_t11`, `reg_t12` | **(H)** | Uniform `BoundedC2` of `(PiP 1)_{00/01}` (bulk) and `(PiM 2)_{00/01}` (soft): differentiating the linear ODE `T_gen` twice in `(u, X)` uniformly in `h` from `C^3` bounds of `Y` and `zeta` (`lem:smo-budget (b)-(d)`). |
 | `reg_A1`, `reg_B1`, `reg_κ` | **(H)** | Uniform `BoundedC2` of `g_i, b_i` (`prop:eng-corr1`, `lem:smo-budget (e)`). |
 | `t12_lb`, `alpha_lb` | **(E)** (~120 L) | Modulo `O(h)` Taylor expansion of `PiP/PiM` around `h = 0` (`reg_t12`) + `corr_lead`/`corr_PC`: at `h = 0`, `|t_{12}| = V_0/P_0 > 0` (bulk) or `|V_0|/P_0 > 0` (soft), and `α = A^{[m+1]} - h B^{[m+1]} t_{11}/t_{12} = g_0 + O(h) ≥ c_α > 0`. |
 | `omega_pos_le` | **(E)** (~20 L) | Bulk: `0 < √s_k ≤ √L` on `[0, c + σ/2]`. Soft: `Dm 1 = 1`. |
-| `TransferBundle` (`bulkL, bulkR, softUpL, softUpR, softLoL, softLoR`) | — | Six instances of `TransferInputs` / `TransferInputsDn` above (`mirrorFamily` and `negFamily` inherit the same regularity/bounds). |
 
 ### 1.6 `ChartInputs` (`Charts/ChartInputs.lean`) and `Layer4Inputs` (`Assembly/ThmAi.lean`)
 
@@ -234,8 +235,8 @@ Can be split into two parallel sub-packages (**WP1a** and **WP1b**) with zero `(
       ∃ (uc : Par → ℝ) (zeta : Par → ℝ → ℝ → ℝ) (mu0 : Par → ℝ → ℝ) (η δ0 dm dp cZ cmu0 Cmu0 : ℝ), ...
   ```
 
-### WP5: Localised Correctors, `SymbolExp`, and `TransferInputs` Regularity `(H)` (depends on WP0b, WP1a, WP3, WP4)
-* Derive `SymbolExp` on compact intervals `[0, c+σ]` / `[u_c - η/2, u_c + 2η]` from `EK` + `C^3` of `Y`/`zeta`; prove `prop:eng-corr1` (`C^{p-3k}` regularity of `b_k, g_k` uniformly in `(μ, t, X)` through turning points/collisions); discharge `cas_lb`, `defect0/1`, `A_bd`, `B_bd`, `corr_lead`, `corr_PC`, `seed_pos`, `collar_lb`, `lb_weber`, and `TransferInputs`/`TransferInputsDn` (`reg_*`, `t12_lb`, `alpha_lb`).
+### WP5: Localised Correctors, `SymbolExp`, and row regularity for `TrackBInputs` `(H)` (depends on WP0b, WP1a, WP3, WP4)
+* Derive `SymbolExp` on compact intervals `[0, c+σ]` / `[u_c - η/2, u_c + 2η]` from `EK` + `C^3` of `Y`/`zeta`; prove `prop:eng-corr1` (`C^{p-3k}` regularity of `b_k, g_k` uniformly in `(μ, t, X)` through turning points/collisions); discharge `cas_lb`, `defect0/1`, `A_bd`, `B_bd`, `corr_lead`, `corr_PC`, `seed_pos`, `collar_lb`, `lb_weber`, and `TrackBInputs` (`BulkRowReg`, `SoftRowReg`: `C^1` row variation of `p`, `A`, `Pi_+` and of the defect row; `SoftMirrorCorr`).
 * Reuses: `Engine/Corrector.lean`, `Engine/Kernel.lean` (`transport_solution`), `BulkPhases.lean`, `SoftTransfer.lean`.
 * **First lemma**:
   ```lean
@@ -282,9 +283,8 @@ Can be split into two parallel sub-packages (**WP1a** and **WP1b**) with zero `(
 3. **Shrink `BulkWeberChart` and `SoftEdgeChart` by deriving redundant fields as lemmas**:
    * In `BulkWeberChart`: `W_osc`, `M_osc` follow from `W_def, M_def, turn_eq, Hz_lb, overlap_in_well, Y_bound`; `seed_pos`, `collar_lb` follow from `wf_eq, corr_lead, Y_bound, beyond`; `theta_le` follows from `M_def, turn_eq, Hz_lb, rho_one, omega_sqrt`.
    * In `SoftEdgeChart`: `uc_spec, ucη_in, grow_gap` follow from `GeomSoftConcl` + `EK`; `bondA_le` follows from `EK` (`StepZeroCore.bondA_le`); `delta0_small, zeta_far` follow from `zeta_deriv, zeta_alpha, mu0_*`; `seed_posW, collar_lbW, lb_weber, lb_pc, lamL_cont, ratioM, ratio2, grow3` follow from `corr_lead`/`corr_PC` + `PCEnvelopeFacts` + far-region `V_growth`.
-4. **Add `Y, c, c', σ` matching to `ChartPair` (`TheoremB/Statements.lean`)**: `ChartPair` already equates soft data (`soft_up_eq`, `soft_lo_eq`); equating bulk `Y, c, c', σ` between `CI0` and `CI1` makes `TransferBundle.same_ladder` automatic.
-5. **Localised gluing wrapper for `Layer4Inputs` / `ChartInputs`**: done for `ThmAi`, `ThmAii`, `ThmB` (`Assembly/CoverGlue.lean`); `Layer4Inputs`-level gluing (the windows of `thmAi_assembled`) is not needed for `ThmAi`, which glues from its pieces (`thmAi_of_cover`).
-6. **Expose `M ≤ 1` `BulkPhaseInputs`**: Split out the `M ≤ 1` case (`CorEigen` only uses `M = 0, 1`), which needs only `PCPhaseFact.phase_osc` (`O(h)`) and `lem:smo-S0`, avoiding all-order DLMF 12.10.35 / Stirling.
+4. **Localised gluing wrapper for `Layer4Inputs` / `ChartInputs`**: done for `ThmAi`, `ThmAii`, `ThmB` (`Assembly/CoverGlue.lean`); `Layer4Inputs`-level gluing (the windows of `thmAi_assembled`) is not needed for `ThmAi`, which glues from its pieces (`thmAi_of_cover`).
+5. **Expose `M ≤ 1` `BulkPhaseInputs`**: Split out the `M ≤ 1` case (`CorEigen` only uses `M = 0, 1`), which needs only `PCPhaseFact.phase_osc` (`O(h)`) and `lem:smo-S0`, avoiding all-order DLMF 12.10.35 / Stirling.
 
 ---
 

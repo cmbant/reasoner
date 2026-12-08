@@ -17,32 +17,32 @@ Claim class: **proved under explicit hypotheses** (the two premises below).
 
 ## Proved here (axiom-pinned)
 
-* `corThbDm_of_thmB : ThmBConcl CP spl → EigGapBound (truncFamily F m) K → CorThbDm CP spl`: the frozen statement, with
-  `ThmBConcl CP spl` the conclusion of `ThmB` for the chart pair `CP` of `truncFamily F m` (premise 1) and the gap bound of
+* `corThbDm_of_thmB : ThmBConcl CI spl → EigGapBound (truncFamily F m) K → CorThbDm CI spl`: the frozen statement, with
+  `ThmBConcl CI spl` the conclusion of `ThmB` for the chart bundle `CI` of `truncFamily F m` (premise 1) and the gap bound of
   `cor:eigen (c)` for `truncFamily F m` (premise 2).  The proof is the paper's: `thb_stable_family` for the base matrix
   `tilde J_h` with `Ĝ^{jet}_m`, the real Jacobi matrix `J'_h := J_h` and `K0 := C'`, `‖J_h - tilde J_h‖ ≤ C' h^{m+1}`
   (`jacobiMat_trunc_norm_le`, from `smo_SM` and `(D_m)`), the Jacobi gauge `Δ = I` (the eigen-system `(X, U)` of `J_h`, in the
   gauge `(Ψ_k)_0 > 0`, is that of a real Jacobi matrix with positive bonds, `jacobiMat_isJacobiPos`), giving
   `‖Ĝ^{jet}_m - U_h‖ ≤ (C_m + C_* C') h^m`; then `lem:thb-polar` (`FormalResearch.JB.jb_polar`) gives the orthogonal polar factor and
   the bound `2 C h^m`, once `C h_m^m < 1`.
-* `thmBConcl_of_thmB`: `ThmB CP spl` is `hypotheses → ThmBConcl CP spl`.
-* `corFermions_of_thmB : ThmB CP spl → CorFermions CP spl` (`cor:fermions` for `Ĝ_m`, from `jb_fermions`).
+* `thmBConcl_of_thmB`: `ThmB CI spl` is `hypotheses → ThmBConcl CI spl`.
+* `corFermions_of_thmB : ThmB CI spl → CorFermions CI spl` (`cor:fermions` for `Ĝ_m`, from `jb_fermions`).
 * `jacobiMat_trunc_norm_le`: `‖J_h - tilde J_h‖_op ≤ C' h^{m+1}` (eq:l2-trunc) under `(H1)`, `(D_m)` on a compact `K`.
 
 ## The two premises
 
-1. `ThmBConcl CP spl` for `CP : ChartPair` of `truncFamily F m`.  `ThmB CP spl` needs the hypothesis `StdDM (truncFamily F m) K Kidx` (finding **F-DD1**): the consequences of `(D_{2 Kidx+1})` that the proof uses, namely `(D_1)` and
+1. `ThmBConcl CI spl` for the chart bundle `CI` of `truncFamily F m`.  `ThmB CI spl` needs the hypothesis `StdDM (truncFamily F m) K Kidx` (finding **F-DD1**): the consequences of `(D_{2 Kidx+1})` that the proof uses, namely `(D_1)` and
    `FrozenReg` (the paper's `(E_Kbar)` of the frozen truncated matrices, budget `r(m) >= r(max(2 Kbar - 1, 0))`, remainder after the jet `2 Kidx + 1`).  `stdDM_trunc` derives it from `DM F K m`, `1 <= m`, `Kidx = (m+1)/2`.
    (`DM (truncFamily F m) K (2 Kidx + 1)` itself is **not** a consequence of `DM F K m`: the truncated jets keep the regularity `C^{r(m) - 5 floor(j/2)}` of `F`, whereas it asks `C^{r(2 Kidx + 1) - 5 floor(j/2)}` and
-   `r(2 Kidx + 1) > r(m)` (`regBudget`); this is why the frozen `ThmB` is stated with `StdDM`.)  `corThbDm_of_thmB` takes `ThmBConcl CP spl`; it is discharged by `thmBConcl_of_thmB` from `ThmB CP spl`.
+   `r(2 Kidx + 1) > r(m)` (`regBudget`); this is why the frozen `ThmB` is stated with `StdDM`.)  `corThbDm_of_thmB` takes `ThmBConcl CI spl`; it is discharged by `thmBConcl_of_thmB` from `ThmB CI spl`.
 2. `EigGapBound (truncFamily F m) K`: the gap bound `c h ≤ X_i - X_{i+1}` for `tilde J_h`, i.e. the conclusion of `CorEigenGap1 (truncFamily F m) K`.  `CorThbGap.lean` (`eigGapBound_of_layer4`) derives it from the Layer-4 chart
    inputs `Layer4Inputs (truncFamily F m) K 1` (`thmAi_assembled` gives `S`, `bandSlope_of_layer4` the slope, `BandSlope.surj` the inverse `x_0`) and `DM (truncFamily F m) K 1` (`stdDM_trunc`, `.d1`); `CorThbFinal.lean`
-   (`corThbDm_proved`) takes the Layer-4 inputs, `corThbDm_of_gap` the gap bound itself.
+   (`corThbDm_proved`) takes `TrackBInputs CI` and the Layer-4 inputs, `corThbDm_of_gap` the gap bound itself.
 
 ## Differences from the paper
 
 * The constants: `C = max(C_m, 0) + C_* C'`, `h_m` small enough that `C h_m^m < 1`.  `C_* = 2 c_f / c` with `c_f` of `ThbStableMult`.
-* `Ĝ^{jet}_m` is `compMatrix CP.CI0 spl μ N Xt`, built from the eigenvalues `Xt` of `tilde J_h` (an eigen-system `(Xt, Ut)` of `tilde J_h` is
+* `Ĝ^{jet}_m` is `compMatrix CI spl μ N Xt`, built from the eigenvalues `Xt` of `tilde J_h` (an eigen-system `(Xt, Ut)` of `tilde J_h` is
   only used through its eigenvalues and the estimate of `ThmBConcl`), as in the frozen statement.
 * The final `Corollary cor:fermions holds with Ĝ^{jet}_m and its polar factor` part of the paper's statement is the last conjunct of `CorThbDm`: `JB.FermionConcl Ĝ^{jet}_m U_h (C h^m)` (`FormalResearch/JB/JBFermion.lean`:
   the compression bounds `3 C h^m` and, for the polar factor, `4 C h^m`; the eigenvalue comparison `3 C h^m`; the entanglement energies `8 C h^m/τ`), from the two bounds of (D_m) by `jb_fermions`.  Real `F`, `P`, `J` only (the paper allows complex `F`).

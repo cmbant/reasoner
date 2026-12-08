@@ -28,7 +28,7 @@ Chain (as in the paper, with the three clauses of the statement):
 
 ## Not formalised
 
-Nothing of the statement; `eta = h^m` (the order `m + 1` columns use `etaR` through `PropThaSpliceTwoOrders`, not here).
+Nothing of the statement; `eta = h^m`.
 -/
 
 @[expose] public section

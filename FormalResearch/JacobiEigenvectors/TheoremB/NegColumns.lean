@@ -8,9 +8,9 @@ public import FormalResearch.JacobiEigenvectors.TheoremB.TwoOrdersBulk
 /-!
 # Paper J, Theorem B, L3.2 (soft columns): the lower-edge reduction by `negFamily`, and the soft analogue of `bulk_col_clause`
 
-Source: Paper J `app_thmB.tex`, proof of `prop:thb-inputs` (I1) ("A soft column in `Sigma^+` is the vector of Proposition tha-W2 (2), with the fixed scalars ..., sewn at the fixed row `n_c` instead of `u_*`; this row lies in
+Source: Paper J `app_thmB.tex`, proof of the column estimate (I1) ("A soft column in `Sigma^+` is the vector of Proposition tha-W2 (2), with the fixed scalars ..., sewn at the fixed row `n_c` instead of `u_*`; this row lies in
 the window for every soft column (Proposition tha-splice (b), Lemma tha-Mflat), and the same estimate (I1), with `n_c` in place of `n_nu`, holds.  A column in `Sigma^-` is `D_-` times such a vector for `-D_- J_h D_-`, and `D_- Psi_k` is the eigenvector
-of `-D_- J_h D_-` in the gauge `(.)_0 > 0`, so (I1) holds for it as well").  This is the soft half of `PropThaSpliceTwoOrders` (L3.2); the bulk half is `twoOrders_bulk_columns`.
+of `-D_- J_h D_-` in the gauge `(.)_0 > 0`, so (I1) holds for it as well").  This is the soft half of the column estimate (L3.2); the bulk half is `bulk_block_columns` (`TwoOrdersBulk.lean`).
 
 ## Proved here (axiom-pinned)
 
@@ -34,11 +34,11 @@ The upper soft columns are the same statement with `(softUpL, softUpR)` and no t
 ## Differences from the paper
 
 The paper shows `||(G^{[r]} - U) e_k||_2 <= C eta_r` for the soft columns via the normaliser ratio `hat N(n_c)/hat N` of `prop:tha-splice` (b) and the `l^2` norm of `Psi_k`; so does `soft_col_clause` (this is a different route from that of
-`bulk_col_clause`, which uses the matching on the rows between the splice and the standard split).  `eta` is a parameter (`h^m` or `etaR m (m+1)`), required small (`hetas`) so that `hat N(n_c) != 0`.
+`bulk_col_clause`, which uses the matching on the rows between the splice and the standard split).  `eta` is a parameter (`h^m` in the proof of `thmB_proved`), required small (`hetas`) so that `hat N(n_c) != 0`.
 
 ## Not formalised
 
-`PropThaSpliceSoft` and the `sum softEnv^2` clause themselves (soft assembly), the bound `a <= 1`, the F-t0 restriction of the soft charts, and the assembly of `propThaSpliceTwoOrders` (columns are bulk, upper soft or lower soft: `compColumn` splits on these in this order).
+`PropThaSpliceSoft` and the `sum softEnv^2` clause themselves (soft assembly), the bound `a <= 1`, the F-t0 restriction of the soft charts, and the combination of the three kinds of columns (bulk, upper soft, lower soft: `compColumn` splits on these in this order), which is done in `TheoremB/ThbTrackBAssembly.lean`.
 -/
 
 @[expose] public section

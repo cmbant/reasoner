@@ -19,8 +19,7 @@ Source: Paper J `Weyl/jacobi_eigenvectors/paper/parts/thmB.tex`, Section `sec:th
 (*Local residual*, *Bulk seam*, *Soft seam*, and closing paragraph).
 
 Assembles the complete public same-order proof of Theorem B (`thm:B`) for a single order-`m`
-chart bundle `CI : ChartInputs` (without any order-`m+1` chart bundle `CI1`, `ChartPair`, or
-`TransferBundle`), using:
+chart bundle `CI : ChartInputs`, using:
 
 1. **Local residual**: `bulk_local_residual` (`ThbBulkLocal.lean`), `soft_local_residual` and
    `softLo_local_residual` (`ThbSoftLocal.lean`).

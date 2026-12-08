@@ -41,7 +41,7 @@ Everything proved so far is on `master`; the work paused after phase B2 stage 1.
 Parallel or later:
 * `UpstreamFacts` structure (one field per assumed upstream statement, exact transcription, provenance, numerical check) only when a first real entry exists (none needed so far).
 * Full joint `ContDiff` of `(a,z) -> U, V` (500-800 L, optional; consumers use the weak form).
-* The other Layer-4 inputs (`PLAN.md`, Layer-4 list items 2-6): `BulkWeberChart`, `SoftEdgeChart`, `BulkPhaseInputs`, `TransferBundle`, the cover/mirror fields of `ChartInputs`, and `Layer4Inputs` for the truncated family; each needs the Weber envelope theorem above (the chart fields are estimates built on it) and the Casoratian-Volterra engine already proved.
+* The other Layer-4 inputs (`PLAN.md`, Layer-4 list items 2-6): `BulkWeberChart`, `SoftEdgeChart`, `BulkPhaseInputs`, the cover/mirror fields of `ChartInputs`, and `Layer4Inputs` for the truncated family; each needs the Weber envelope theorem above (the chart fields are estimates built on it) and the Casoratian-Volterra engine already proved.
 * Satisfiability check (an explicit family with all hypotheses discharged) once `PCEnvelopeFacts` is proved.
 * Paper side: the findings of `PLAN.md` (`delta > 0` in cor:eigen, right-chart start F-CC1, `StdDM`/(E_Kbar) in thm:B, `V_growth` F-PC1, lattice `phase_osc` F-PC2, weak `smooth` F-PC3, the fermion constant 8) for the next paper revision.
 
@@ -108,7 +108,7 @@ PC-related fields of the charts (`SoftParabolicCylinder.lean`, `TransferCoeffici
 | `wfW_eq`, `wf2_eq`, `wf3_eq`, `W_defW`, `W1_def..W3_def`, `M_defW`, `M1_def`, `M2_def` | the chain's model pair and weights *are* `ut/vt/pcMinus/pcSwap` and `Ewell/Eminus/Eswap/Mbal` | by definition (`rfl`) when the chain is built from `U, V`; no analysis. `pcSwap_eq_pcMinus` is already proved from `reflect, reflect_V` |
 | `valid`, `validW` (SM1-SM3, envelopes, `W_mono`) | for the Weber ladder `Pi_+` has entries from 12.8 (B1); the PC ladder is the exact solution-operator `Y(z+d) Y(z)^{-1}` of the fundamental matrix `[[U,V],[U',V']]`, invertible by `wronsk` (B1); `env` is `env_well/env_bar` (B2); `W_mono` is elementary from `Ewell, Ebar` | B1 + B2 |
 | `ratio2`, `grow3`, `lb_pc`, `lb_weber`, `clb`, `collar_lbW` | need `V > 0`, `V' >= cV sqrt(k2) V`, `kappa |U| >= c E M` **only at rows with `z^2 - 4A >= c/h`, `A <= C/h`** (`zeta_far`, `muS_bd`, `Y_forb`), i.e. far from the turning point: there the LG error variation is `O(h^{1/2})`, small | B2-light (E4 with small error); do not need the Airy zone |
-| `TransferInputs`, `TransferInputsDn` (`reg_*`, `t12_lb`, `alpha_lb`, `parity_*`) | no statement about `U, V` as such: `Pi_pm`, `AA`, `BB` of the chain; entries of `Pi_+` are explicit (z/2, `a+1/2`, `kappa(a+1)/kappa(a)`) or the fundamental-matrix quotient | B1 for the closed forms; their `C^2` bounds in `(u,X)` need `smooth_*` and the envelopes at the nodes (B2 consumption); not read further |
+| `TransferInputs`, `TransferInputsDn` (`reg_*`, `t12_lb`, `alpha_lb`, `parity_*`; not consumed by the proof of thm:B) | no statement about `U, V` as such: `Pi_pm`, `AA`, `BB` of the chain; entries of `Pi_+` are explicit (z/2, `a+1/2`, `kappa(a+1)/kappa(a)`) or the fundamental-matrix quotient | B1 for the closed forms; their `C^2` bounds in `(u,X)` need `smooth_*` and the envelopes at the nodes (B2 consumption); not read further |
 
 ## 3. Proof plan for the B2 block (one "Weber envelope theorem")
 

@@ -12,11 +12,11 @@ Source: Paper J `thmB.tex`, `cor:thb-stable`, `cor:thb-Dm`.  Claim class: **prov
 
 ## Proved here (axiom-pinned)
 
-* `corThbStable_proved`: `corThbStable` (`ThbStable.lean`) with `ThmB CP spl` supplied by `thmB_proved CP TB spl` (so the only
-  inputs are the transfer bundle `TB` of the charts, as for `thmB_proved`, and the gap bound `EigGapBound F K` of
+* `corThbStable_proved`: `corThbStable` (`ThbStable.lean`) with `ThmB CI spl` supplied by `thmB_proved CI spl hTB hgap` (so the only
+  inputs are `TrackBInputs CI`, as for `thmB_proved`, and the gap bound `EigGapBound F K` of
   `cor:eigen (c)`).
-* `corThbDm_proved`: the frozen `CorThbDm CP spl` for the chart pair `CP` of `truncFamily F m`, with `ThmB` for `CP` supplied by
-  `thmB_proved CP TB spl`; extra premises: the transfer bundle `TB` and the Layer-4 chart inputs `Layer4Inputs (truncFamily F m) K 1` (`cor:eigen (c)` for `tilde J_h`), from which `eigGapBound_of_layer4`
+* `corThbDm_proved`: the frozen `CorThbDm CI spl` for the chart bundle `CI` of `truncFamily F m`, with `ThmB` for `CI` supplied by
+  `thmB_proved CI spl hTB hgap`; extra premises: `TrackBInputs CI` and the Layer-4 chart inputs `Layer4Inputs (truncFamily F m) K 1` (`cor:eigen (c)` for `tilde J_h`), from which `eigGapBound_of_layer4`
   (`CorThbGap.lean`) derives `EigGapBound (truncFamily F m) K`; `corThbDm_of_gap` is the same statement with `EigGapBound (truncFamily F m) K` as premise.  The hypothesis of `ThmB` for the truncated family is `StdDM (truncFamily F m) K Kidx` (the
   consequences of `(D_{2 Kidx+1})` that the proof uses), which `stdDM_trunc` derives from `DM F K m` (finding F-DD1: `DM (truncFamily F m) K (2 Kidx + 1)` itself does not follow).
 * `hypOn_truncFamily`: `HypOn F K` gives `HypOn (truncFamily F m) K` (same principal symbols).
@@ -28,7 +28,7 @@ The `ThmB` hypothesis is `StdDM` (`(D_1)` and the regularity and remainder of th
 
 ## Not formalised
 
-The transfer bundle `TB` and the Layer-4 chart inputs `Layer4Inputs (truncFamily F m) K 1` (see `Assembly/CorEigen.lean`).
+`TrackBInputs CI` (see `TheoremB/ThbTrackBAssembly.lean`) and the Layer-4 chart inputs `Layer4Inputs (truncFamily F m) K 1` (see `Assembly/CorEigen.lean`).
 -/
 
 @[expose] public section

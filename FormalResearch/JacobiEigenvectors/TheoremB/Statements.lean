@@ -9,59 +9,40 @@ public import FormalResearch.JB.JBFermion
 /-!
 # Paper J, Layer 3: statement freeze for Theorem B from the chart hypotheses
 
-Source: Paper J `thmB.tex` (prop:tha-splice, lem:tha-Mflat, lem:tha-collar, def:thb-inputs, prop:thb-inputs, thm:B), `app_thmB.tex`
-(proof of prop:thb-inputs and of the three splice statements).  Consumer: `FormalResearch.JB` (`OneStepInputs`, `jb_onestep`, `thm_B_conditional`).
-Prop-valued definitions only; no placeholder proofs, no added axioms.  (`FormalResearch.JB` will be folded into `TheoremB/` later.)
+Source: Paper J `thmB.tex` (prop:tha-splice, lem:tha-Mflat, lem:tha-collar, thm:B, cor:fermions, cor:thb-Dm), `app_thmB.tex`
+(proof of the three splice statements).  Prop-valued definitions only.
+`ThmB` is proved from the named premises `TrackBInputs CI` and `EigGapBound F K` by `thmB_proved` (`TheoremB/ThbFinal.lean`);
+`FormalResearch.JB` supplies `FermionConcl` for `CorFermions`.
 
 ## Dictionary
 
 | Lean | paper | hypotheses |
 |---|---|---|
-| `ChartPair` | the two orders `r in {m, m+1}` with the **same** shift `q`, blocks, fold (sec. thb-matrices "Orders, shift, profiles") | -- |
-| `TransferBundle` | the inputs (I2) and the changed coefficient (`TransferInputs` of every chart) | Layer 4 |
-| `PropThaSpliceBulk`, `PropThaSpliceSoft`, `PropThaSpliceTwoOrders` | prop:tha-splice (a), (b), (c) | `PropThaW`, `PropThaW2` (Layer 2) |
+| `PropThaSpliceBulk`, `PropThaSpliceSoft` | prop:tha-splice (a), (b) | `PropThaW`, `PropThaW2` (Layer 2) |
+| `SplicesInWindow` | the splice positions `spl nu` lie in the open overlap of the block's bulk chart (finding F-B10) | -- |
 | `PropThaMflat` | lem:tha-Mflat | soft chart |
-| `PropThaCollar` | lem:tha-collar (1), bound `C e^{-c/h}` (item (2) is `TransferInputs.t12_lb`/`reg_*`, a chart field) | soft chart |
-| `PropThbInputs` | prop:thb-inputs: the conclusion is `JB.OneStepInputs` for the explicit matrices (`compMatrix`) | `ChartPair`, `TransferBundle`, `StdDM F K Kidx` (the consequences of `(D_{q_m+1})` that the proof uses; `stdDM_of_dm`) |
-| `ThmB` | thm:B in the form consumed by `JB.jb_onestep` / `thm_B_conditional` | same |
+| `PropThaCollar` | lem:tha-collar (1), bound `C e^{-c/h}` | soft chart |
+| `ThmB` | thm:B (same-order form): `||hat G_m - U_h|| <= C h^m` and the polar factor of `hat G_m` is orthogonal and within `2 C h^m` of `U_h`, for `hat G_m = compMatrix CI spl mu N Xs` of one order-`m` `CI : ChartInputs` | `StdDM F K Kidx` (the consequences of `(D_{2 Kidx+1})` that the proof uses; `stdDM_of_dm`), `SplicesInWindow CI spl` |
 | `CorFermions` | cor:fermions (`JB.FermionConcl` for `hat G_m`) | same as `ThmB` |
-| `CorThbDm` | cor:thb-Dm (operator norm under `(D_m)` only, chart pair of `truncFamily F m`, with the fermion part) | `DM F K m`; proof needs cor:thb-stable (F-B6) |
-| `etaR` | `eta_m = h^m`, `eta_{m+1} = h^{m+1} log(1/h)` (`m` even) / `h^{m+1}` (`m` odd) | -- |
+| `CorThbDm` | cor:thb-Dm (operator norm under `(D_m)` only, chart bundle of `truncFamily F m`, with the fermion part) | `DM F K m`; proof needs cor:thb-stable (F-B6) |
 
 ## FINDINGS
 
-* **F-B1 (def:thb-inputs is incomplete)**, as found in the previous round and kept: (I1)--(I5) must be accompanied by (a) the *host / submatrix structure* (`H_c` is a submatrix of the host `hat G^{[r]}(n_s)`
-  of the extreme splices, and `hat G^{[m]} - hat G^{[m+1]}` restricted to a chart is that of `H`), (b) the *parity identity* `eq:thb-parity`, (c) the matching of `hat G` with `H` on the used rows, (d) both orders use the same `q`.
-  They hold *by construction* (`compMatrix`, `TransferInputs.parity_*`, `ChartPair`), and appear in `OneStepInputs` (`host*_eq`, `match*`, `parity_*`): `PropThbInputs` asserts that `OneStepInputs` exists with `G0, G1 = compMatrix`.
-* **F-B2 (uniformity in `mu`, thm:B)**: `JB.thm_B_conditional` is an existence statement for *one* family of inputs; the paper's constants are uniform in `mu in K`.  `ThmB` quantifies the constants before `mu`;
-  the bridge from `PropThbInputs` (constants `cs, C_eps, c_eps` before `mu`) is `jb_onestep cs m` + `small_scalars` (their constants depend only on `cs, m, L, C_eps, c_eps`; `K_eps = 0`), not the conditional theorem as stated (item L3.B).
-* **F-B3 (the index range)**: the family of inputs is over `N >= N0` with `h <= t0` (`F.step N <= t0`: the freezing parameter `t = h` must lie in `[-t0, t0]`), cf. the remark in `JBThmB`.
-* **F-B4 (prop:tha-splice (c), even `m`)**: the order-`(m+1)` column bound carries `log(1/h)` (the shift `q = m` is one short at order `m+1`); (I1) for the *final* `hat G^{[m+1]}` is stated in `OneStepInputs.G1_col` with `C h^{m+1} log(1/h)` for both parities
-  (weaker than `h^{m+1}` for odd `m`, which is all the criterion uses): `PropThaSpliceTwoOrders` states the sharper `etaR`.
+* **F-B3 (the index range)**: the statement is for `N` with `h <= t0` (`F.step N <= t0`: the freezing parameter `t = h` must lie in `[-t0, t0]`) and `h <= h_m`.
 * **F-B6 (cor:thb-Dm)**: see `CorThbDm`: needs the perturbation lemma cor:thb-stable; the DM budget `r(2K+1) > r(m)` means it is not an instance of `ThmB` for `F`.
-* **F-DD1 (the hypothesis `(D_{q_m+1})` of prop:tha-splice (c), prop:thb-inputs, thm:B; applied)**: the proofs use `(D_{2 Kidx+1})` only through `FrozenReg` (the paper's `(E_Kidx)` of the frozen matrices with budget `r >= r(max(2 Kidx-1, 0))`) and `(D_1)`; these are the premise `StdDM F K Kidx` (`TheoremB/StdDM.lean`) of `PropThaSpliceTwoOrders`, `PropThbInputs` and `ThmB`, which follows from `DM F K (2 Kidx + 1)` (`stdDM_of_dm`, so the statements are the paper's, strengthened) and, for the truncated family `truncFamily F m`, from `DM F K m` (`stdDM_trunc`, `CorThbDm.lean`), whereas `DM (truncFamily F m) K (2 Kidx + 1)` does not follow (`regBudget`).
-* **F-B7 (reconciliation with the paper of PR 250, round 4)**.  Changes of the paper since the freeze that touch Layer 3, and what was done:
-  (i) lem:tha-collar (1) now has the bound `C e^{-c/h}` *without* `h^{-K}`: `PropThaCollar` has no `Kx`, `PropThbInputs` has no `K_eps` (`I.eps5 <= C_eps e^{-c_eps/h}`; `jb`'s `thm_B_conditional` is applied with `K_eps = 0`);
-  (ii) (I5) is now "remaining rows" (`||Q_{0,Sigma}(G^[m] - G^[m+1]) P_Sigma|| <= C h^m`, vacuous for bulk blocks; outside the collar the column *coincides* with `hat Psi`, so the entries are `O(e^{-c/h})` by lem:tha-collar (1)).
-  `JB.OneStepInputs.outside` (entries of `G0`, `G1`, `U` outside all used chart rows are `<= eps5`) is *stronger* than the new (I5) and is still discharged by lem:tha-collar (1) (`|Psi_n| + |hat Psi_n| <= C e^{-c/h}` outside the collar), so `OneStepInputs` needs no change;
-  (iii) (S1) "blocks, rows of a block in no `I_c` are its remaining rows": the block decomposition is `OneStepInputs.cols/ch/outside`; (iv) (I1) is "columns and reference": `||(G^[m] - U) e_k|| <= C h^m` and the *operator* bound `||G^[m+1] - U|| <= C h^m`;
-  the latter follows from the column bounds of `G^[m+1]` (`OneStepInputs.G1_col`: `C h^{m+1} log(1/h)` per column) by the Frobenius estimate, which `jb_onestep` performs (`sqrt D * C h^{m+1} log(1/h) <= 2 C sqrt(L) h^m`), so the Lean input is the paper's *stronger form* and no field changes;
-  (v) `K` of the paper's constants is now `K_S` (Schur bound; `OneStepConsts.K`); (vi) the lower soft edge: a column of `Sigma^-` is `D_- = diag((-1)^n)` times the upper-edge column of `-D_- J D_-` (= `negFamily`) at the eigenvalue `-X_k` (`compColumn`), the model pair carries the factor
-  `(-1)^n`, so the transfer coefficients are `(-t_11, -t_12)` and the quotients `1/t_12`, `B/(t_12 alpha)` change sign while `alpha`, `t_11/t_12` and all Schur norms are unchanged: `TransferBundle.softLoL/softLoR` (the transfer inputs of the chart of `negFamily` itself) and
-  `JB.Chart.Ok` (`|t_12| >= c`, `IsSchurBdd` is invariant under `M -> -M`) therefore need no change, and `eq:thb-parity` is unchanged; (vii) `a = -(k + 1/2) + O(h^m log(1/h))` (the logarithm only for prop:tha-W2 (4)) enters the proof of `PropThaMflat` (flat2) only.
-  `OneStepInputs` field `G1_col` has `log(1/h)` for both parities (weaker than the paper for odd `m`, harmless; F-B-eps5).
+* **F-DD1 (the hypothesis `(D_{q_m+1})` of prop:tha-splice (c) and thm:B; applied)**: the proofs use `(D_{2 Kidx+1})` only through `FrozenReg` (the paper's `(E_Kidx)` of the frozen matrices with budget `r >= r(max(2 Kidx-1, 0))`) and `(D_1)`; these are the premise `StdDM F K Kidx` (`TheoremB/StdDM.lean`) of `ThmB`, which follows from `DM F K (2 Kidx + 1)` (`stdDM_of_dm`, so the statement is the paper's, strengthened) and, for the truncated family `truncFamily F m`, from `DM F K m` (`stdDM_trunc`, `CorThbDm.lean`), whereas `DM (truncFamily F m) K (2 Kidx + 1)` does not follow (`regBudget`).
+* **F-B7 (reconciliation with the paper's current form)**: lem:tha-collar (1) has the bound `C e^{-c/h}` *without* `h^{-K}`, so `PropThaCollar` has no `Kx`.  The lower soft edge is the statement for the chart of `negFamily`: a column of `Sigma^-` is `D_- = diag((-1)^n)` times the upper-edge column of `-D_- J D_-` at the eigenvalue `-X_k`, which does not change moduli.
 * **F-B9 (prop:tha-splice (a), (b): `1 <= m`, coupling of the two charts; applied, same pattern as `PropThaW` / `PropThaW2`)**.  The bulk statement relied silently on `m >= 1` (the engine smallness `h^m Theta <= c_*` is unavailable for `m = 0`) and on the
   mirror overlap `CR.c = L - CL.c'`, `CR.c' = L - CL.c` (the two charts are independent data, but the glue `bulkKappa`, `bulkNorm`, `bulkVec` needs the right sequence on all rows `u_n > c`, and the window of `CL` must be the mirror image of that of `CR`).
-  Both are now the first premises of `PropThaSpliceBulk` (the relation is the one `ChartInputs.overlap_match` provides).  Verified against the paper: prop:tha-splice (a) is stated "in the setting of Proposition prop:tha-W", whose hypotheses are `r >= 1` and
+  Both are the first premises of `PropThaSpliceBulk` (the relation is the one `ChartInputs.overlap_match` provides).  Verified against the paper: prop:tha-splice (a) is stated "in the setting of Proposition prop:tha-W", whose hypotheses are `r >= 1` and
   the two edge charts being the left and the mirrored right chart of one block; confirmed, no refinement.  `PropThaSpliceSoft` has the same two gaps (`m >= 1`; the right soft chart must be the mirror image of the left, `SoftMirror CL CR`, the
-  `ChartInputs.mirror_up` clause, as in F-W2-12) and got the same premises `1 <= m -> SoftMirror CL CR`; the Step-0 premise of `PropThaW2` is not needed in the statement since `a <= 1` is a hypothesis of (b) and `StepZero` is proved.
-* **F-B10 (prop:tha-splice (c): the splices must lie in the window; applied)**.  `PropThaSpliceTwoOrders` was stated for an arbitrary `spl : Fin nb -> R`, but the column error `<= C eta_r` is false for a splice outside the overlap
-  (the paper says "uniformly in the splice `n_nu in [n_nu^-, n_nu^+]`", and the order-`(m+1)` clause needs the splice in the window of the order-`(m+1)` chart).  New premise `ChartPair.SplicesInWindow CP spl`: `spl nu` lies in the open overlap `(c', c)` of
-  `CI0.bulkL nu` and (via `spl1`) of `CI1.bulkL nu`.  **Refinement of the paper**: strict inequalities, since the splice row is `nearestRow h (spl nu)` and for `spl nu = c'` the row can lie half a step outside the window `{c' <= u_n <= c}`.  `ThmB`, `PropThbInputs`, `CorThbDm`
-  take the same `spl` and need the same premise (not yet changed: their proofs go through `PropThaSpliceTwoOrders`, L3.5c).
-* **F-B5 (lem:tha-Mflat, `delta_0` small; applied, round 10)**: "choose `delta_0` so small" is a constraint on the chart constants, now the chart field `SoftEdgeChart.delta0_small` (`2 cZ^2 Cmu0 delta_0 <= cmu0^2`); the statement is for the given chart and `a <= 1`, which covers every eigenvalue (Step 0).
-* **F-B14 (lem:tha-Mflat: `1 <= m`, `SoftMirror`, `ParabolicCylinderFacts`; applied, round 10)** and **F-B15 (lem:tha-collar (1): same three premises; applied)**: flat2 and the collar estimate are about `softVec CL CR` (the mirror chart) and use the engine smallness `h^m Theta <= c_*` and the Olver
-  envelopes of `U, V`; they are false for `m = 0`, for an unrelated `CR`, or for arbitrary `U, V`.  `PropThaMflat`, `PropThaCollar` (and `PropThaSpliceSoft`, which had `1 <= m`, `SoftMirror` already) now start `ParabolicCylinderFacts U V cPC CPC -> 1 <= m -> SoftMirror CL CR ->`, as `PropThaW2`.
+  `ChartInputs.mirror_up` clause, as in F-W2-12) and has the same premises `1 <= m -> SoftMirror CL CR`; the Step-0 premise of `PropThaW2` is not needed in the statement since `a <= 1` is a hypothesis of (b) and `StepZero` is proved.
+* **F-B10 (the splices must lie in the window; applied)**.  The column error `<= C eta` of prop:tha-splice is false for a splice outside the overlap
+  (the paper says "uniformly in the splice `n_nu in [n_nu^-, n_nu^+]`").  `ThmB`, `CorFermions` and `CorThbDm` therefore take the premise `SplicesInWindow CI spl`: `spl nu` lies in the open overlap `(c', c)` of
+  `CI.bulkL nu`.  **Refinement of the paper**: strict inequalities, since the splice row is `nearestRow h (spl nu)` and for `spl nu = c'` the row can lie half a step outside the window `{c' <= u_n <= c}`.
+* **F-B5 (lem:tha-Mflat, `delta_0` small; applied)**: "choose `delta_0` so small" is a constraint on the chart constants, the chart field `SoftEdgeChart.delta0_small` (`2 cZ^2 Cmu0 delta_0 <= cmu0^2`); the statement is for the given chart and `a <= 1`, which covers every eigenvalue (Step 0).
+* **F-B14 (lem:tha-Mflat: `1 <= m`, `SoftMirror`, `ParabolicCylinderFacts`; applied)** and **F-B15 (lem:tha-collar (1): same three premises; applied)**: flat2 and the collar estimate are about `softVec CL CR` (the mirror chart) and use the engine smallness `h^m Theta <= c_*` and the Olver
+  envelopes of `U, V`; they are false for `m = 0`, for an unrelated `CR`, or for arbitrary `U, V`.  `PropThaMflat`, `PropThaCollar` (and `PropThaSpliceSoft`) start `ParabolicCylinderFacts U V cPC CPC -> 1 <= m -> SoftMirror CL CR ->`, as `PropThaW2`.
 -/
 
 @[expose] public section
@@ -149,7 +130,7 @@ def PropThaMflat {Fz : SymbolFamily (Par × ℝ)} {P : Set (Par × ℝ)} {m q : 
 /-- **lem:tha-collar (1)** (statement): outside the collar `|u_n - u_c| < eta/2`, `|Psi_n| + |hat Psi_n| <= C e^{-c/h}` (**no power `h^{-K}`**: the paper's current form; the earlier freeze carried `h^{-K}`);
 and the normalised matching-weighted recessive PC profile and its scaled derivative at the exterior neighbours `n_1` (the last row with `u <= u_c - eta/2`, i.e. the last row below the collar)
 and `n_4` (the first row with `u >= u_c + eta/2`, the first row above it) obey the same bound, with fixed `c, C > 0`, uniformly in the eigenvalue and its index.  The lower soft edge is the statement for the
-chart of `negFamily` (the factor `D_- = diag((-1)^n)` does not change moduli).  (Item (2) of the paper is `TransferInputs.t12_lb` and `reg_*` of the soft charts.) -/
+chart of `negFamily` (the factor `D_- = diag((-1)^n)` does not change moduli).  -/
 def PropThaCollar {Fz : SymbolFamily (Par × ℝ)} {P : Set (Par × ℝ)} {m q : ℕ} {U V : ℝ → ℝ → ℝ}
     (CL : SoftEdgeChart Fz P m q U V (fun _ => 1)) (CR : SoftEdgeChart (mirrorFamily Fz) P m q U V (fun _ => 1)) (cPC CPC : ℝ) : Prop :=
   ParabolicCylinderFacts U V cPC CPC → 1 ≤ m → SoftMirror CL CR →

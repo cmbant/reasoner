@@ -9,7 +9,7 @@ public import FormalResearch.JacobiEigenvectors.TheoremA.StepZero
 # Paper J, Theorem B, Track B: column margin and disjoint block partition (structural gap (ii))
 
 Source: Paper J `Weyl/jacobi_eigenvectors/paper/parts/thmB.tex`, Section `sec:thb-proof` (*Bulk seam*,
-*Soft seam*, and closing paragraph); `PLAN.md` structural gap (ii).
+*Soft seam*, and closing paragraph).  Structural gap: `ChartInputs` gives the blocks no margin; `HasMargin` (`ComparisonMatrix.lean`) supplies it without changing `ChartInputs`.
 
 In `thb_seams_bulk_of_charts` and `thb_seams_soft_of_charts` / `thb_seams_softLo_of_charts`, the
 far-eigenvalue separation hypothesis `hfar` requires every column `k` of a block to lie at a fixed

@@ -14,7 +14,7 @@ inputs. The headlines keep their statements (on `ChartInputs`); the `_of_core` f
 * `thmAii_of_core`: `ThmAii` (thm:A (ii)) for `ChartInputs.ofCore D`. No premise beyond the statement's own (`D` carries the core
   data and the standing assumptions `SoftEdgeCore.FamilyInputs` of the soft families).
 * `thmB_of_core`, `corFermions_of_core`: `ThmB` (thm:B) and `CorFermions` (cor:fermions) for `ChartInputs.ofCore D`, given
-  `TrackBInputs (ChartInputs.ofCore D)` and `EigGapBound F K` (no order-`(m+1)` core `D1` or `ChartPairCores` needed).
+  `TrackBInputs (ChartInputs.ofCore D)` and `EigGapBound F K`.
 -/
 
 @[expose] public section

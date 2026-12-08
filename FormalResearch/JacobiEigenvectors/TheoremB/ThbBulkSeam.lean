@@ -34,14 +34,14 @@ At a bulk splice row `r` (a row with `r` and `r + 1` in the overlap window `{c' 
 ## Differences from the paper
 
 * The paper's extension of the two profiles by one row for `r = n_nu^+` (using the exact order-`m` local defect) is **not** needed
-  and **not** formalised: the splice here is strictly inside the overlap (`ChartPair.SplicesInWindow`, finding F-B10), hence both
+  and **not** formalised: the splice here is strictly inside the overlap (`SplicesInWindow`, finding F-B10), hence both
   rows lie in the overlap and the bound at both rows is `bulk_row_d` itself; `Splices.spl_mem` is strict for the same reason.
 * Constants are existentially quantified before `N`, `p`, the column and the row, as in `PropThaSpliceBulk`; the statements are for
   one block chart `CL`, `CR`; they take `StdAssump Fz P (m / 2) rs` (`IsCompact P`, `EK`, `HypOn`) as the hypothesis of
   `prop:tha-W`, and `1 <= m` and the mirror overlap `hcoup`.
 * "`near j`" is `X_j in [Jlo, Jhi]` (the chart interval of the block); the separation `hfar` of the remaining energies needs the
-  block's columns to have a positive margin inside that interval (`bulkSeam_hfar`); `ChartInputs.blocks` (least block containing `X`)
-  does not provide it (`PLAN.md`, *Track B*).
+  block's columns to have a positive margin inside that interval (`bulkSeam_hfar`); the margin-aware block assignment of
+  `compMatrix` (`HasMargin`, `marginEps`, `marginDel` in `ComparisonMatrix.lean`) provides it.
 -/
 
 @[expose] public section

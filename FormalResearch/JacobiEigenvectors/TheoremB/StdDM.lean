@@ -15,14 +15,14 @@ Claim class: **proved** (definition and the two bridges below).
 
 ## What the Theorem B chain uses of `DM F K (2 Kidx + 1)`
 
-Everything below `ThmB` (`PropThaSpliceTwoOrders`, `PropThbInputs`, `ThmB`) takes `DM F K (2 Kidx + 1)` only to feed two lemmas:
+Everything below `ThmB` (`thmB_proved` and its corollaries) takes `DM F K (2 Kidx + 1)` only to feed two lemmas:
 
 * `stdAssump_frozen_all` (the standing assumptions `StdAssump (frozenFamily F Kidx) (paramSet K t) ..` of `sec:tha-standing`), which uses `HypMorse.frozenStandard_of_reg`, i.e. only `FrozenReg F K Kidx r`
   (the paper's `(E_Kbar)` of the frozen matrices with the budget `r >= r(max(2 Kidx - 1, 0))`, and the remainder after the jet `2 Kidx + 1`);
 * `spectrumCovered_of_dm1` (the three cases of `def:tha-Psihat` exhaust the spectrum), which uses only `(D_1)`.
 
-`StdDM F K Kidx` is exactly these two inputs.  `stdDM_of_dm`: `DM F K (2 Kidx + 1)` implies it (so the statements `ThmB`, `PropThbInputs`, `PropThaSpliceTwoOrders` with `StdDM` in place of
-`DM F K (2 Kidx + 1)` are the paper's, strengthened).  `stdDM_trunc` (`CorThbDm.lean`): `(D_m)`, `1 <= m`, `Kidx = (m+1)/2` give `StdDM (truncFamily F m) K Kidx`, which is **not** true of
+`StdDM F K Kidx` is exactly these two inputs.  `stdDM_of_dm`: `DM F K (2 Kidx + 1)` implies it (so the statement `ThmB` with `StdDM` in place of
+`DM F K (2 Kidx + 1)` is the paper's, strengthened).  `stdDM_trunc` (`CorThbDm.lean`): `(D_m)`, `1 <= m`, `Kidx = (m+1)/2` give `StdDM (truncFamily F m) K Kidx`, which is **not** true of
 `DM (truncFamily F m) K (2 Kidx + 1)` (`regBudget`).
 
 ## Differences from the paper

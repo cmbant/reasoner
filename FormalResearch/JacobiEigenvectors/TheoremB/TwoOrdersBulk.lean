@@ -5,9 +5,9 @@ public import FormalResearch.JacobiEigenvectors.TheoremB.SpliceBulk
 public import FormalResearch.JacobiEigenvectors.TheoremA.Geometry
 
 /-!
-# Paper J, Theorem B, L3.2 (bulk columns): `prop:tha-splice` (c), the bulk columns of `PropThaSpliceTwoOrders`
+# Paper J, Theorem B, L3.2 (bulk columns): the bulk columns of `hat G^{[m]}`
 
-Source: Paper J `thmB.tex` `prop:tha-splice` (c) and `app_thmB.tex`, proof of `prop:tha-splice` and of `prop:thb-inputs` (I1): the bulk columns of `hat G^{[r]}` are `hat Psi^{(n_nu)}` times
+Source: Paper J `thmB.tex` `prop:tha-splice` (c) and `app_thmB.tex`, proof of `prop:tha-splice`: the bulk columns of `hat G^{[r]}` are `hat Psi^{(n_nu)}` times
 `hat N(n_nu)/hat N`, the scalars being those of the standard splice and fixed when the splice moves.
 
 ## Proved here
@@ -22,23 +22,16 @@ Source: Paper J `thmB.tex` `prop:tha-splice` (c) and `app_thmB.tex`, proof of `p
   a new such field must be added there**): this is the `ChartInputs.restrict` step of finding F-t0, for bulk charts.
 * Bridge (d): `(frozenFamily F Kidx).jacobiMat (mu, h) N = F.jacobiMat mu N` (`frozenFamily_jacobiMat_at_step`) transports the eigen-system.
 * `nearestRow_mem_window`: for `c' < s < c`, `nearestRow h s` lies in the window `{c' <= u_n <= c}` once `h <= min (2(s-c'), 2(c-s), c')`.
-* `bulk_block_columns`, `compMatrix_bulk_col`: the above for one block and, uniformly over the finitely many blocks, for every column `j` of `compMatrix CI spl` whose energy lies in a block (`compColumn` unfolds to `bulkColAt` of the least block containing the energy, `blockIdx`; finding F-B11 applied).
-* `twoOrders_bulk_columns`: both conjuncts of `PropThaSpliceTwoOrders` for the bulk columns, with `etaR` (`h^m`, and `h^{m+1} <= etaR m (m+1) h` for `h <= e^{-1}`), from `CP : ChartPair` with `SplicesInWindow`.
+* `bulk_block_columns`: the column estimate for one bulk block at order `M` (`1 <= M`, `M/2 <= Kidx`) of the frozen family on a compact `K`: the standing assumptions come from `stdAssump_frozen_all_of_stdDM`, the passage to the smaller `t0` by `BulkWeberChart.restrict` (finding F-t0), and `nearestRow_mem_window` puts the splice row in the window.
 
 ## Differences from the paper
 
-* The splices are the fixed positions `spl nu` in the **open** overlap `(c', c)` (`ChartPair.SplicesInWindow`, finding F-B10), because the Lean splice row is `nearestRow h (spl nu)`.
+* The splices are the fixed positions `spl nu` in the **open** overlap `(c', c)` (`SplicesInWindow`, finding F-B10), because the Lean splice row is `nearestRow h (spl nu)`.
 * The constants are uniform over the blocks (finitely many) by summing the block constants; `N >= N0` is encoded in `h <= L/(N0 + 1)`, `h <= t1` (the `t0` of `frozenStandard`) in `h0`.
-* The order-`(m+1)` bound is the sharper `h^{m+1}` (no logarithm in the bulk, as in the paper: "in the bulk nothing depends on `q`").
 
-## Not formalised (the soft columns of `PropThaSpliceTwoOrders`)
+## Soft columns
 
-The conjunct for the columns outside all blocks (`X_j` in the soft windows) needs, **from the soft half (agents S, T)**: (i) `PropThaSpliceSoft` proved (it also gives `nearestRow u_c in softWindow`) for the upper edge, for
-`CI.softUpL/softUpR` and for `negFamily (frozenFamily F Kidx)` at `-X` (lower edge), at `m` and `m+1` with the common shift `q`, with `StdAssump` for the soft families (bridge (a) for `negFamily`, `mirrorFamily`; `q/2 = Kidx`, and the
-`log(1/h)` of `prop:tha-W2 (4)` for even `m` at order `m+1`); (ii) `sum_n softEnv_n^2 <= C` (this is the second clause of `PropThaW2 (2)`); (iii) the sign factor `(-1)^n` and the identification of the eigenvector of
-`negFamily (frozenFamily F Kidx)` at `-X_k` with `D_- Psi_k` (`negFamily_JacSol`, `Setting/JacobiFamily.lean`: the sign-twisted solution `(-1)^n f_n` solves the negated family at `-X`); (iv) the soft analogue of `bulk_col_clause`: `softColAt` has the standard soft normaliser and `hat kappa`, so it differs
-from `softVec` only between the fold row and the standard split `Z <= 0`, by the matching bound of `PropThaSpliceSoft` (second clause).  The final `propThaSpliceTwoOrders` is the combination of `twoOrders_bulk_columns` and that soft half
-(a column is bulk or not: `compColumn` splits on `exists nu, lo nu <= X <= hi nu`, then `Jhi < X`).
+The soft analogue of `bulk_col_clause` is `soft_col_clause` (`TheoremB/NegColumns.lean`); `TheoremB/ThbTrackBAssembly.lean` combines the bulk and soft column clauses into the column estimate of `compMatrix`.
 -/
 
 @[expose] public section
@@ -444,7 +437,7 @@ theorem EK_mono_idx {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} 
     exact ⟨hmain _ (fun j => F.G (2 * j) μ s) (fun j hj => ((hCj j hj μ hμ s hs).1).trans ((le_abs_self _).trans (hCJj j hj))) hG,
       hmain _ (fun j => F.B (2 * j) μ s) (fun j hj => ((hCj j hj μ hμ s hs).2).trans ((le_abs_self _).trans (hCJj j hj))) hB⟩
 
-/-- **Bridge (a)**: from `StdDM F K Kidx` (the consequences of `DM F K (2 Kidx + 1)` that the chain uses, finding F-DD1), `IsCompact K`, `HypOn F K` (the hypotheses of `PropThaSpliceTwoOrders`), the frozen family satisfies the standing
+/-- **Bridge (a)**: from `StdDM F K Kidx` (the consequences of `DM F K (2 Kidx + 1)` that the chain uses, finding F-DD1), `IsCompact K`, `HypOn F K` (the hypotheses of `PropThaSpliceBulk`), the frozen family satisfies the standing
 assumptions `StdAssump (frozenFamily F Kidx) (paramSet K t0') Kd r` for every `t0' <= t1` and every `Kd <= Kidx` (with one `r`): `frozenStandard_of_reg` (`TheoremA/Geometry.lean`), then monotonicity in `t0` and in the index. -/
 theorem stdAssump_frozen_all_of_stdDM {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (Kidx : ℕ)
     (hK : IsCompact K) (hH : HypOn F K) (hS : StdDM F K Kidx) :

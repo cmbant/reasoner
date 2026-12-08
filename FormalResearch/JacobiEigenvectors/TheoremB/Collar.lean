@@ -35,7 +35,7 @@ Source: Paper J `app_thmB.tex`, proof of `lem:tha-collar` (1).  Statement: `Prop
 
 ## Not formalised
 
-Item (2) of `lem:tha-collar` (`TransferInputs.t12_lb`, `reg_*`), which the frozen statement leaves to chart fields.
+Item (2) of `lem:tha-collar` (a lower bound on the transfer coefficient `t_12` of the soft charts), which the frozen statement leaves to chart fields and which Track B does not use.
 -/
 
 @[expose] public section

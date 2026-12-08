@@ -15,13 +15,12 @@ the parity-freezing depth `Kidx` (so `2 Kidx = q_m`-ish) and `t0`, it contains, 
 * `pc`: `ParabolicCylinderFacts` (Layer 4: DLMF/Olver);
 * `bulkL ν`, `bulkR ν`: the left / right Weber charts at order `m` on the bulk block `[lo ν, hi ν]` (`BulkWeberChart`; `bulkR` is a chart of the mirror family); the blocks cover `[Jlo, Jhi]`;
 * `softUpL`, `softUpR`, `softLoL`, `softLoR`: the soft-edge charts at the upper edge (left and right solution) and, through the gauge `negFamily`, the lower edge (each is a `SoftEdgeChart`: since round 3 a
-  Step-1 Weber chain `chainW` and a **three-patch** march `chain`, valid after the `(lam^{-1}, lam)` rescaling of its first patch; see `Charts/SoftParabolicCylinder.lean`; the `TransferBundle` patch `2` is the PC ladder, shared by patches 2 and 3);
-  order `m`, shift index `q` (admissibility `2 ceil(m/2) <= q <= 2 floor(m/2) + 2` is a hypothesis of the statements, not a field: for the pair of orders `m, m+1` of
-  Theorem B the *same* `q` is used and is one shift short at even `m + 1`);
+  Step-1 Weber chain `chainW` and a **three-patch** march `chain`, valid after the `(lam^{-1}, lam)` rescaling of its first patch; see `Charts/SoftParabolicCylinder.lean`; patch `2` is the PC ladder, shared by patches 2 and 3);
+  order `m`, shift index `q` (admissibility `2 ceil(m/2) <= q <= 2 floor(m/2) + 2` is a hypothesis of the statements, not a field; Theorem B takes `q = 2 Kidx`, `Kidx = (m+1)/2`);
 * `cover_bulk`, `cover`: the bulk range and the soft windows cover the band (`J = [X_s^- + delta_0, X_s^+ - delta_0]` and `|X - X_s^pm| <= delta_0`), for all `mu in K`, `|t| <= t0`, with
   **strict** ends and relative-interior points, so that consecutive windows overlap in intervals of positive length (finding F-S6-4).
 
-Order `m + 1` charts (Theorem B) are a second `ChartInputs` with the same `q`; the link between the two (same ladder, parity identity `eq:thb-parity`) is `TransferInputs`.
+Theorem B uses one `ChartInputs` of order `m`.
 The eigenvalue-rule inputs `BulkPhaseInputs` are separate (they live at order `max M 1`).
 
 Not here: the hypotheses (H1)--(H3), `(D_M)` / `(E_K)` (`Setting`); those are arguments of the statements, so that the chart inputs can be reused for several symbol classes.
@@ -37,7 +36,7 @@ Not here: the hypotheses (H1)--(H3), `(D_M)` / `(E_K)` (`Setting`); those are ar
 * Not a field, by design: the relation between the bulk blocks' own `delta_0` (collisions) and the band; the bulk block charts assume `X in [lo, hi]` only.
 * **Finding F-t0 (proof obligation, not a defect).**  `t0` is chart data (of `CI`), but `StdAssump (frozenFamily F Kidx) (paramSet K t0) Kidx r` (the premise of `PropThaW/W2/...`) holds only for
   `t0 <= t0(FrozenStandard)`.  The statements `ThmAii`, `ThmB`, ... are true as stated (their conclusions are at `t = h <= h_m`), but the proofs must restrict a `ChartInputs` on `paramSet K t0`
-  to `paramSet K t0'` (all fields are `forall p in P`; a restriction lemma `ChartInputs.restrict` is routine but absent).
+  to `paramSet K t0'` (all fields are `forall p in P`; the restriction is `ChartInputs.restrict`, `Assembly/ChartRestrict.lean`).
 -/
 
 @[expose] public section

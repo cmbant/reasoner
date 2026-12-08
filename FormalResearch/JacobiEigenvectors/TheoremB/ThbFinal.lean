@@ -13,8 +13,7 @@ Source: Paper J `Weyl/jacobi_eigenvectors/paper/parts/thmB.tex`, Section `sec:th
 
 * **`thmB_proved : ThmB CI spl`** (`thm:B`): for a single order-`m` chart bundle `CI : ChartInputs`
   (with `TrackBInputs CI` and `EigGapBound F K`), proved directly by the public same-order route
-  `thmB_trackB` (`TheoremB/ThbTrackBAssembly.lean`), without any order-`(m+1)` chart bundle `CI1`,
-  `ChartPair`, or `TransferBundle`.
+  `thmB_trackB` (`TheoremB/ThbTrackBAssembly.lean`).
 -/
 
 @[expose] public section

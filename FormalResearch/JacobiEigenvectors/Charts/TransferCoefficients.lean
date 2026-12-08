@@ -6,21 +6,20 @@ public import FormalResearch.JacobiEigenvectors.Charts.LadderChain
 public import FormalResearch.JacobiEigenvectors.Charts.Regularity
 
 /-!
-# Paper J, charts: the transfer coefficients of a chart (inputs (I2) of the one-step criterion)
+# Paper J, charts: the transfer coefficients of a chart at two orders (inputs (I2) of `def:thb-inputs`)
 
 Source: Paper J `app_thmB.tex`, "(I2) and the changed coefficient: bulk charts" and "(I2): soft charts"; `thmB.tex` `def:thb-inputs` (I2),
-`eq:thb-parity`.  Consumer: `JB.Chart.Ok` (`transfer`, `t12_lb`, `α_lb`, `schur_*`) via `TheoremB.PropThbInputs`.
+`eq:thb-parity`.  No declaration of this file is used by the proof of `thm:B` (`thmB_proved` takes `TrackBInputs CI`, `TheoremB/ThbTrackBAssembly.lean`); the structures record the transfer-coefficient facts of two orders on one ladder, the data of `JB.Chart.Ok` (`transfer`, `t12_lb`, `α_lb`, `schur_*`).
 
 For one chart (a patch of a ladder chain), at orders `m` and `m+1` on the **same** ladder, `TransferInputs` records the facts about the
-*coefficients* that the one-step criterion needs and Layer 2 does not provide:
+*coefficients* that the one-step criterion `JB.OneStepInputs` needs and Layer 2 does not provide:
 
 * the sampled transfer coefficients are the entries of `Pi_+` of the patch: `t_{11} = Pi_{+,00}`, `t_{12} = Pi_{+,01}`, `omega_n = D_+(u_n)`
   (the exact one-step transfer `omega_n y_{n+1} = t_11 y_n + t_12 y~_n` is then the first row of (SM2), `SymplecticLadder.shift_up`: Layer 3, easy);
 * jointly `C^2` in `(u, X)` with all of `phi, d_u phi, d_X phi, d_u d_X phi` bounded, uniformly in `h` and `mu` (`reg_*`; Layer 4: `lem:smo-budget` (b)--(e), `lem:cha-weber-coord`, `lem:cha-PCcoord`),
   for `t_11, t_12`, the order-`(m+1)` corrector row `A^{[m+1]}, B^{[m+1]}` and the changed coefficient `kappa_m`;
 * `|t_12| >= c_T` (`Pi_{+,12} = -V_0/P_0 + O(h)`, with the ladder oriented so that `V_0 > 0` for the Weber ladder; for the parabolic-cylinder ladder `V_0 < 0` and `lem:cha-PCcoord` writes `|V_0|`, so the fields below use `|t_12|` and are sign-free; `lem:tha-collar` (2) for the soft halves) and `alpha = A^{[m+1]} - h B^{[m+1]} t_11/t_12 >= c_alpha` (`alpha = g_0 + O(h)`);
-* the parity identity `eq:thb-parity` between the rows of orders `m` and `m+1` (`parity_A`, `parity_B`): the structural fact that `def:thb-inputs` omitted
-  (finding F3 of the previous round, restated in `PLAN.md`);
+* the parity identity `eq:thb-parity` between the rows of orders `m` and `m+1` (`parity_A`, `parity_B`): the structural fact that `def:thb-inputs` omitted;
 * `0 < omega <= omega_max` (`omega_n = sqrt(s_n) <= sqrt L` in the bulk, `1` at a soft edge).
 
 The paper states the five Schur-multiplier bounds (for `1/alpha`, `B/(t_12 alpha)`, `1/t_12`, `t_11/t_12`, `kappa_m`) as the hypothesis; here the *primitive* `C^2` facts are the
@@ -35,7 +34,7 @@ Satisfiability: as `BulkWeberChart` (no toy: the coefficients are those of a Web
   added (`eps_m = 0`), for odd `m` only `h^{m-1} B_m` (`h Delta B = h^m B_m`, `eps_m = 1`): eq:thb-parity); `t12_lb`, `alpha_lb` are `|Pi_{+,12}| = V_0/P_0 + O(h) >= c_T` and `alpha = g_0 + O(h) >= c_alpha`
   (app_thmB (I2)); `reg_*` the `C^2` bounds (lem:smo-budget (b)--(e)); `omega_pos_le` `omega_n = sqrt(s_n) <= sqrt L` (bulk), `1` (soft).
 * **FIX.**  `ulo, uhi` were existential data of the structure: `ulo = uhi` away from all sampled rows satisfied every field and left Layer 3 with nothing to use.  They are parameters now,
-  fixed in `TransferBundle` to the rows the consumer needs (bulk `[0, c + sigma/2]`, soft collar `[u_c - eta/2, u_c + eta/2]`).  The energy rectangle `[Jlo, Jhi]` was already a parameter.
+  to be fixed by the consumer to the rows it needs (bulk `[0, c + sigma/2]`, soft collar `[u_c - eta/2, u_c + eta/2]`).  The energy rectangle `[Jlo, Jhi]` was already a parameter.
 * **(b)** no field concerns an eigenvector.  Uniformity: `S, c_T, c_alpha, omega_max, N_0` are chosen before `mu, X, N`.  **(c)** `reg_A1/reg_B1` and `parity_*` are not redundant
   (`kappa` is only the *difference* of the two orders).
 -/
@@ -53,7 +52,7 @@ def epsM (m : ℕ) : ℝ := ((m % 2 : ℕ) : ℝ)
 
 /-- Transfer coefficients of patch `patch` of the chains `chain0` (order `m`) and `chain1` (order `m+1`) on the rectangle `[ulo mu, uhi mu] x [Jlo mu, Jhi mu]`.
 **Round 2 audit:** `ulo, uhi` are now *parameters* (they were existential data fields: a degenerate rectangle, e.g. `ulo = uhi` outside every sampled row, satisfied the
-structure and left Layer 3 nothing to use).  The consumer (`TransferBundle`) fixes them to the rows it needs: bulk `[0, c + sigma/2]`, soft collar `[u_c - eta/2, u_c + eta/2]`. -/
+structure and left Layer 3 nothing to use).  A consumer fixes them to the rows it needs: bulk `[0, c + sigma/2]`, soft collar `[u_c - eta/2, u_c + eta/2]`. -/
 structure TransferInputs {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (P : Set Par) (Jlo Jhi : Par → ℝ) (m : ℕ)
     (chain0 chain1 : Par → ℝ → ℕ → LadderData) (patch : ℕ) (ulo uhi : Par → ℝ) where
   N0 : ℕ

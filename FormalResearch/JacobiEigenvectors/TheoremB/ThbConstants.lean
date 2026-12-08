@@ -4,7 +4,7 @@ public import Mathlib
 public import FormalResearch.JB.JBOneStepDef
 
 /-!
-# Paper J, Theorem B, L3.5c (assembly of `PropThbInputs`), part 2: uniform constants over the finitely many blocks
+# Paper J, Theorem B, L3.5c (blocks of `JB.OneStepInputs`), part 2: uniform constants over the finitely many blocks
 
 Source: Paper J `app_thmB.tex`, proof of `prop:thb-inputs` ("the constants are the maximum / minimum over the finitely many charts"), `def:thb-inputs`.
 
@@ -23,7 +23,7 @@ None: the maxima and minima over the blocks are finite (`Finite`), the constants
 
 ## Not formalised
 
-The blocks themselves (bulk: `ThbBulk`, soft: `ThbSoft`, `ThbLower`).
+The blocks themselves.  The proof of `thmB_proved` (`ThbTrackBAssembly.lean`) does not go through `JB.OneStepInputs`; this file and `ThbGauge.lean` serve the `JB` one-step criterion (`FormalResearch.JB`).
 -/
 
 @[expose] public section

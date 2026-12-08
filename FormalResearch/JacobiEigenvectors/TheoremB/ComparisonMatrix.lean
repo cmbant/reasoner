@@ -16,8 +16,7 @@ Source: Paper J `thmB.tex`: Section "The comparison matrices" (eq:thb-shift, eq:
   `psi-hat^L` (Weber, then `lambda_L psi-hat^{PC,-}` on the collar) and the right piece `hat kappa psi-hat^R`;
 * lower soft edge: the gauge vector `(-1)^n` times the vector of the gauge family at energy `-X`.
 
-`compMatrix CI spl mu N X` is the matrix whose column `k` is `compColumn` at the energy `X_k` (given: the matrices are explicit once the exact spectrum is given; the one-step
-criterion is stated for them, `JB.OneStepInputs`).  `hat G_m = compMatrix` for the order-`m` chart bundle `CI0`; `hat G^{[m+1]}` for `CI1`, with the *same* splice positions `spl` and the same `q`.
+`compMatrix CI spl mu N X` is the matrix whose column `k` is `compColumn` at the energy `X_k` (given: the matrices are explicit once the exact spectrum is given).  `hat G_m = compMatrix` for the order-`m` chart bundle `CI`.
 -/
 
 @[expose] public section
