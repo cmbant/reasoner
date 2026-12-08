@@ -49,8 +49,9 @@ criteria of `dsl:hb-mass` for **both** `pmix:dominated` and `pmix:main` via
 3. **`int:main` higher-cluster (`k > 1`, `e^{-α n}`) windows and integer-optimiser rigidity:** The
    sharp `n^{17/6} / (log n)^2 exp(-L(ξ_*) n - Γ_* n^{1/3})` gap and the first-cluster prefactor at
    `m₀ = 1` (together with `int_hb_integer_clusters_mixture` across all `k ≥ m₀` including
-   `[t*_{k,n} - e^{-α n}, t*_{k,n} + e^{-α n}]`) are covered; separate `m₀ = 1` higher-cluster /
-   integer-optimiser rigidity packaging beyond `HBIntClusterClaimMix` is not added.
+   `[t*_{k,n} - e^{-α n}, t*_{k,n} + e^{-α n}]`) are covered here; the remaining `int:main` clauses (integer-optimiser Airy rigidity and the
+   cluster masses at every node in fixed and `e^{-α n}` windows) are proved separately as
+   `int_main_rigidity_mixture`, `int_main_clusters_mixture` (`Integrality/IntMainClustersMixture`).
 4. **Positive vacuum slack `C_vac > 0` in `wone:ftlfw` (`ftlfw_hb_mixture` / `dominated_ftlfw_hb`):**
    Zero vacuum slack (`IsWeaklyFeasible`) is covered.
 -/
@@ -379,8 +380,7 @@ Paper conjuncts not bundled here or not covered:
   separately as `rig_R_rates_mixture` and `sr_single_level_position_rate_mixture` (`Rigidity/QuantRigidityRatesMixture`);
 * the `pmix:D1` shrinking-window refinement `o(n_j^{1/3})` along `r_j ↓ 0` (fixed `r` with explicit
   `O(r n_j^{1/3} + log n_j)` constants is covered);
-* separate `m₀ = 1` higher-cluster / integer-optimiser rigidity packaging in `int:main` beyond
-  `HBIntClusterClaimMix`, and positive vacuum slack `C_vac > 0` in `wone:ftlfw`
+* positive vacuum slack `C_vac > 0` in `wone:ftlfw`
   (`ftlfw_hb_mixture`).
 (Both the exponential slack bound `0 ≤ η_n ≤ exp(-γ c_n^{1/3})` and the general fixed-window
 `η_n e^{q D} / D → 0` and `c_n^{1/3} η_n e^{q D} / D² → 0` criteria of `dsl:hb-mass` **are** covered
@@ -397,8 +397,7 @@ structure PmixMainComplete (M : MixtureData) : Prop where
 
 Not bundled: the Theorem R (`rig:R`) and cluster-position quantitative rates (proved separately as
 `rig_R_rates_mixture` and `sr_single_level_position_rate_mixture` (`Rigidity/QuantRigidityRatesMixture`)). Not covered: the `pmix:D1`
-shrinking-window refinement `r_j ↓ 0`, separate `m₀ = 1` higher-cluster / integer-optimiser rigidity
-beyond `HBIntClusterClaimMix`, and positive vacuum slack `C_vac > 0` in `wone:ftlfw` (see
+shrinking-window refinement `r_j ↓ 0`, and positive vacuum slack `C_vac > 0` in `wone:ftlfw` (see
 `PmixMainComplete` docstring). -/
 theorem pmix_main_complete (M : MixtureData) : PmixMainComplete M where
   clause1 := pmix_main_clause1 M
@@ -479,8 +478,7 @@ uniform-floor equivalence `pmix:floor-criterion` and Clauses (a)–(c) of
 `PmixDominatedComplete src hZ hA` (`Mixtures/PmixDominatedComplete`) with `n' = n` (no rebasing).
 
 Not bundled: the quantitative Theorem R (`rig:R`) and one-level cluster-position rates (proved
-separately as `rig_R_rates_dominated` and `sr_single_level_position_rate_dominated`). Not covered: the `pmix:D1` shrinking-window refinement `r_j ↓ 0`, separate `m₀ = 1`
-higher-cluster / integer-optimiser rigidity beyond `HBIntClusterClaim`, and positive vacuum slack
+separately as `rig_R_rates_dominated` and `sr_single_level_position_rate_dominated`). Not covered: the `pmix:D1` shrinking-window refinement `r_j ↓ 0`, and positive vacuum slack
 `C_vac > 0` in `dominated_ftlfw_hb`. -/
 theorem pmix_dominated_complete (src : ShiftSource) (hZ : 0 < src.zeroMass)
     (hA : ∀ x : ℝ, 0 < x → 0 < src.ampl x) : PmixDominatedComplete src hZ hA :=

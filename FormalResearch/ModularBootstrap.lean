@@ -2228,6 +2228,8 @@ public import FormalResearch.ModularBootstrap.Mixtures.PmixDominatedClauses
 public import FormalResearch.ModularBootstrap.Mixtures.PmixDominatedComplete
 public import FormalResearch.ModularBootstrap.Mixtures.PmixMainClauses
 public import FormalResearch.ModularBootstrap.Mixtures.PmixComplete
+public import FormalResearch.ModularBootstrap.Integrality.IntMainClusters
+public import FormalResearch.ModularBootstrap.Integrality.IntMainClustersMixture
 
 /-!
 # Modular Bootstrap at Large Central Charge

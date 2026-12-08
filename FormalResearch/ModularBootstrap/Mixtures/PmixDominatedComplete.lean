@@ -46,8 +46,9 @@ and double (`2`) zero orders at `tStar k n` are the analytic orders of the Lange
 3. **`int:main` higher-cluster (`k > 1`, `e^{-α n}`) windows and integer-optimiser rigidity:** The
    sharp `n^{17/6} / (log n)^2 exp(-L(ξ_*) n - Γ_* n^{1/3})` gap and the first-cluster prefactor at
    `m₀ = 1` (together with `int_hb_integer_clusters_src` across all `k ≥ m₀` including `[t*_{k,n} -
-   e^{-α n}, t*_{k,n} + e^{-α n}]`) are covered; separate `m₀ = 1` integer-optimiser rigidity
-   packaging beyond `HBIntClusterClaim` is not added.
+   e^{-α n}, t*_{k,n} + e^{-α n}]`) are covered here; the remaining `int:main` clauses (integer-optimiser Airy rigidity and the
+   cluster masses at every node in fixed and `e^{-α n}` windows) are proved separately as
+   `int_main_rigidity_dominated`, `int_main_clusters_dominated` (`Integrality/IntMainClusters`).
 4. **Positive vacuum slack `C_vac > 0` in `dominated_ftlfw_hb`:** Zero vacuum slack (`IsWeaklyFeasible`)
    is covered.
 -/
@@ -512,8 +513,7 @@ Paper conjuncts not bundled here or not covered:
   separately as `rig_R_rates_dominated` and `sr_single_level_position_rate_dominated` (`Rigidity/QuantRigidityRatesSrc`);
 * the `pmix:D1` shrinking-window refinement `o(n_j^{1/3})` along `r_j ↓ 0` (fixed `r` with explicit
   `O(r n_j^{1/3} + log n_j)` constants is covered);
-* separate `m₀ = 1` higher-cluster / integer-optimiser rigidity packaging in `int:main` beyond
-  `HBIntClusterClaim`, and positive vacuum slack `C_vac > 0` in `dominated_ftlfw_hb`. -/
+* positive vacuum slack `C_vac > 0` in `dominated_ftlfw_hb`. -/
 structure PmixDominatedComplete (src : ShiftSource) (hZ : 0 < src.zeroMass)
     (hA : ∀ x : ℝ, 0 < x → 0 < src.ampl x) : Prop where
   floor_iff : (∃ (F : FloorData src) (a₀ : ℝ), ∀ {a : ℝ}, a₀ ≤ a → F.At a) ↔
