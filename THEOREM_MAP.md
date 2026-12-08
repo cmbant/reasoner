@@ -1316,6 +1316,7 @@ Notes.
 | Statement | Lean | Notes |
 |---|---|---|
 | `lem:thb-schur` (finite signed sum of cells `w_σ 1[t_σ<u]1[s_σ<X]` has Schur norm `≤ A+B+Σ|w|`) | `jop_schur_finite`, `jop_IsSchurBdd` (`JacobiOpSchur`) | proved; finite-cell form of (eq:thb-S), rows/columns arbitrary finite types, points may be unordered or repeated |
+| `lem:thb-schur1` (one-sided variation: `‖Φ‖_S ≤ sup_k|Φ_{0k}| + Σ_n sup_k|Φ_{nk}-Φ_{n-1,k}|`) | `jop_schur_oneSided`, `jop_sum_telescope_fin` (`SchurOneSided`) | proved; rows `Fin (r+1)`, columns an arbitrary nonempty finite type (no column order or regularity), real entries; the absolutely continuous corollary is not formalised |
 | `lem:thb-ratio` (normalisation ratio; paper at QIprojects `568de7144`, no longer in the current paper) | `jop_normalisation_ratio` (`JacobiOpRatio`) | proved; general normed space, `z = PΨ`, paper constants |
 | `lem:thb-polar` (operator norm) | `jop_polar_repair_matrix` (`JacobiOpPolar`), abstract form `jop_polar_repair` | proved; `UᵀU = 1`, `‖G-U‖ < 1` (L2 operator norm) ⇒ `Q = jop_polarMatrix G _` has `QᵀQ = 1`, `QᵀG` PosSemidef, `‖G-Q‖ ≤ ‖G-U‖`, `‖Q-U‖ ≤ 2‖G-U‖`; `Q` is the library's `Polar.polarFactor` (no functional-calculus formula) |
 | `lem:thb-polar` (Frobenius) | `jop_polar_repair_frobenius_of_close`, `jop_polar_repair_frobenius`, `jop_frobenius_polarFactor` (`JacobiOpFrobenius`) | proved; Frobenius norm `√frobSq`; the `_frobenius` form needs only `G` injective, `_of_close` is the paper's hypothesis |
