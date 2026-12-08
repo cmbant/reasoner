@@ -113,14 +113,14 @@ def GeomCollision (F : SymbolFamily Par) (K : Set Par) : Prop :=
 /-! ### (c) margins, per energy block and per parameter neighbourhood (finding F-geom, F-geom2) -/
 
 /-- **lem:tha-geom (c)**, corrected (finding F-geom, F-geom2).  Let `J` be compact with `J subset (X_s^-, X_s^+)` for all `mu in K`.  For every `mu_0 in K` there is a neighbourhood `N` of `mu_0` in `K`, finitely many
-closed energy intervals `J_nu` covering `J`, numbers `c'_nu < c_nu` and `delta_1 > 0` such that for **all `mu in N`** and `X in J_nu`: `u_-(X) + delta_1 <= c'_nu < c_nu <= u_+(X) - delta_1`.  Moreover (uniformly on
+closed energy intervals `J_nu` covering `J`, numbers `c'_nu < c_nu` and `delta_1 > 0` such that for **all `mu in N`** and `X in J_nu`: `u_-(X) + delta_1 <= c'_nu` and `c_nu < u_+(X) - delta_1` (strict on the right, so `c_nu + delta_1 < u_+(X)`, the form `BulkWeberCore.overlap_in_well` needs; the proof gets it by taking the margin to be half the gap it uses).  Moreover (uniformly on
 `K x J`) `|T'(u_pm)|` is bounded below at every non-collision energy: for every `epsilon > 0` there is `c_T > 0` with `|T'(u_-)|, |T'(u_+)| >= c_T` whenever `|X - B_0(0)|, |X - B_0(L)| >= epsilon`. -/
 def GeomMargins (F : SymbolFamily Par) (K : Set Par) : Prop :=
   IsCompact K → HypOn F K → PrincipalReg F K 2 →
     ∀ J : Set ℝ, IsCompact J → (∀ μ ∈ K, ∀ X ∈ J, F.bandLo μ < X ∧ X < F.bandHi μ) →
       (∀ μ0 ∈ K, ∃ N ∈ 𝓝[K] μ0, ∃ (n : ℕ) (Jν : Fin n → Set ℝ) (c' c : Fin n → ℝ) (δ1 : ℝ), 0 < δ1 ∧
         (∀ X ∈ J, ∃ ν, X ∈ Jν ν) ∧ (∀ ν, IsClosed (Jν ν) ∧ Jν ν ⊆ J) ∧ (∀ ν, c' ν < c ν) ∧
-        ∀ ν, ∀ μ ∈ N, μ ∈ K → ∀ X ∈ Jν ν, F.uMinus μ X + δ1 ≤ c' ν ∧ c ν ≤ F.uPlus μ X - δ1) ∧
+        ∀ ν, ∀ μ ∈ N, μ ∈ K → ∀ X ∈ Jν ν, F.uMinus μ X + δ1 ≤ c' ν ∧ c ν < F.uPlus μ X - δ1) ∧
       (∀ ε : ℝ, 0 < ε → ∃ cT : ℝ, 0 < cT ∧ ∀ μ ∈ K, ∀ X ∈ J, ε ≤ |X - F.B 0 μ 0| → ε ≤ |X - F.B 0 μ F.L| →
         cT ≤ |deriv (Tfun F.L (F.G 0 μ) (F.B 0 μ) X) (F.uMinus μ X)| ∧ cT ≤ |deriv (Tfun F.L (F.G 0 μ) (F.B 0 μ) X) (F.uPlus μ X)|)
 

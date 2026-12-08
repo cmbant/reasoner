@@ -19,8 +19,8 @@ Layer-4 proofs for the parameter-localisation and mirror-symmetry chart obligati
   freezing radius `t0 > 0`, and uniform compact bulk energy interval `[Jlo, Jhi] ⊂ (X_s^-, X_s^+)`
   covered by the soft windows `(Jhi + δup, Jlo - δlo)`.
 * `local_bulk_cover_of_geom`: uniform finite cover of `[Jlo, Jhi]` by blocks `[lo ν, hi ν]` with
-  strict overlaps `c' ν < c ν` inside `(u_-, u_+)` (`overlap_in_well`) and uniform phase margin
-  `theta_margin`.
+  overlaps `u_- + σ < c' ν` and `c ν < u_+ - σ` (`overlap_in_well`, strict on both sides, so `c + σ < u_+`)
+  and uniform phase margin `theta_margin`.
 * `uMinus_mirror_ne`, `uPlus_mirror_ne`, `mirror_bulk_overlap_match`: mirror formulas
   `(mirrorFamily F).uMinus = L - F.uPlus` and `(mirrorFamily F).uPlus = L - F.uMinus` on
   nonempty allowed sets, and transfer of `overlap_in_well`, `theta_margin`, and `overlap_match`
@@ -196,7 +196,7 @@ private lemma local_bulk_point_data {Par : Type*} [TopologicalSpace Par]
     (X0 : ℝ) (hX0 : X0 ∈ Icc Jlo Jhi) :
     ∃ N ∈ 𝓝[P] μ0, ∃ r c' c σ ε : ℝ, 0 < r ∧ c' < c ∧ 0 < σ ∧ 0 < ε ∧ ε < 1 ∧
       ∀ p ∈ N ∩ P, ∀ X ∈ Metric.ball X0 r ∩ Icc Jlo Jhi,
-        F.uMinus p X + σ ≤ c' ∧ c ≤ F.uPlus p X - σ ∧
+        F.uMinus p X + σ < c' ∧ c < F.uPlus p X - σ ∧
         ∀ u ∈ Icc c' c, |X - F.B 0 p u| ≤ (1 - ε) * (2 * Real.sqrt (E0 F.L (F.G 0 p) u)) := by
   obtain ⟨g, hHyp⟩ := hH
   have hyp0 := hHyp μ0 hμ0
@@ -373,7 +373,7 @@ theorem local_bulk_cover_of_geom {Par : Type*} [TopologicalSpace Par]
         (lo ν < X ∨ lo ν = Jlo) ∧ (X < hi ν ∨ hi ν = Jhi)) ∧
       (∀ ν, c' ν < c ν) ∧
       (∀ ν, ∀ p ∈ N ∩ P, ∀ X ∈ Icc (lo ν) (hi ν),
-        F.uMinus p X + σ ≤ c' ν ∧ c ν ≤ F.uPlus p X - σ ∧
+        F.uMinus p X + σ < c' ν ∧ c ν < F.uPlus p X - σ ∧
         ∀ u ∈ Icc (c' ν) (c ν), |X - F.B 0 p u| ≤ (1 - ε) * (2 * Real.sqrt (E0 F.L (F.G 0 p) u))) := by
   have hG_cont_joint : ContinuousOn (fun x : Par × ℝ => F.G 0 x.1 x.2) (P ×ˢ Icc 0 F.L) := by
     simpa [iteratedDerivWithin_zero] using hReg.1.2 0 (by norm_num)
@@ -388,7 +388,7 @@ theorem local_bulk_cover_of_geom {Par : Type*} [TopologicalSpace Par]
   have hpt : ∀ X0 : Icc Jlo Jhi, ∃ N ∈ 𝓝[P] μ0, ∃ r c' c σ ε : ℝ,
       0 < r ∧ c' < c ∧ 0 < σ ∧ 0 < ε ∧ ε < 1 ∧
       ∀ p ∈ N ∩ P, ∀ X ∈ Metric.ball X0.1 r ∩ Icc Jlo Jhi,
-        F.uMinus p X + σ ≤ c' ∧ c ≤ F.uPlus p X - σ ∧
+        F.uMinus p X + σ < c' ∧ c < F.uPlus p X - σ ∧
         ∀ u ∈ Icc c' c, |X - F.B 0 p u| ≤ (1 - ε) * (2 * Real.sqrt (E0 F.L (F.G 0 p) u)) :=
     fun ⟨X0, hX0⟩ => local_bulk_point_data F hH hReg μ0 hμ0 hJband Emax hEmax X0 hX0
   choose Nf hNf rf cf' cf σf εf hrf hcf hσf hεf_pos hεf_lt hball using hpt
@@ -606,14 +606,14 @@ theorem mirror_bulk_overlap_match {Par : Type*} (F : SymbolFamily Par)
     {P : Set Par} {Jlo Jhi c' c σ ε : ℝ} (hcc : c' < c)
     (hne : ∀ p ∈ P, ∀ X ∈ Icc Jlo Jhi,
       (Icc 0 F.L ∩ {u | 0 ≤ Tfun F.L (F.G 0 p) (F.B 0 p) X u}).Nonempty)
-    (hov : ∀ p ∈ P, ∀ X ∈ Icc Jlo Jhi, F.uMinus p X + σ ≤ c' ∧ c ≤ F.uPlus p X - σ)
+    (hov : ∀ p ∈ P, ∀ X ∈ Icc Jlo Jhi, F.uMinus p X + σ < c' ∧ c < F.uPlus p X - σ)
     (hth : ∀ p ∈ P, ∀ X ∈ Icc Jlo Jhi, ∀ u ∈ Icc c' c,
       |X - F.B 0 p u| ≤ (1 - ε) * (2 * Real.sqrt (E0 F.L (F.G 0 p) u))) :
     let c'R := F.L - c
     let cR := F.L - c'
     c'R < cR ∧ cR = F.L - c' ∧ c'R = F.L - c ∧
       (∀ p ∈ P, ∀ X ∈ Icc Jlo Jhi,
-        (mirrorFamily F).uMinus p X + σ ≤ c'R ∧ cR ≤ (mirrorFamily F).uPlus p X - σ) ∧
+        (mirrorFamily F).uMinus p X + σ ≤ c'R ∧ cR < (mirrorFamily F).uPlus p X - σ) ∧
       (∀ p ∈ P, ∀ X ∈ Icc Jlo Jhi, ∀ u ∈ Icc c'R cR,
         |X - (mirrorFamily F).B 0 p u| ≤ (1 - ε) * (2 * Real.sqrt (E0 F.L ((mirrorFamily F).G 0 p) u))) := by
   refine ⟨by linarith, rfl, rfl, fun p hp X hX => ?_, fun p hp X hX u hu => ?_⟩

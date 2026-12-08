@@ -7,7 +7,7 @@ public import FormalResearch.JacobiEigenvectors.TheoremA.GeometryCollision
 /-!
 # Paper J, Layer 2 (L2.G4 (c)): the margins of the allowed interval, lem:tha-geom (c)
 
-Proves `GeomMargins` of `TheoremA/GeometryStatements.lean` (frozen; not edited).  Two parts.
+Proves `GeomMargins` of `TheoremA/GeometryStatements.lean` (its right-hand margin made strict, `c < u_+ - delta_1`, to match `BulkWeberCore.overlap_in_well`; the margin `delta_1` is half the gap used).  Two parts.
 
 * Localisation (finding F-geom2): at `mu_0 in K` each energy of `J` has a pair `p < q` of allowed points
   (`T(p) > 0`, `T(q) > 0`, from `GeomBulk`); these positivities are open in `(mu, X)`, so they persist on a
@@ -92,7 +92,7 @@ lemma partA {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set
     (μ0 : Par) (hμ0 : μ0 ∈ K) :
     ∃ N ∈ 𝓝[K] μ0, ∃ (n : ℕ) (Jν : Fin n → Set ℝ) (c' c : Fin n → ℝ) (δ1 : ℝ), 0 < δ1 ∧
       (∀ X ∈ J, ∃ ν, X ∈ Jν ν) ∧ (∀ ν, IsClosed (Jν ν) ∧ Jν ν ⊆ J) ∧ (∀ ν, c' ν < c ν) ∧
-      ∀ ν, ∀ μ ∈ N, μ ∈ K → ∀ X ∈ Jν ν, F.uMinus μ X + δ1 ≤ c' ν ∧ c ν ≤ F.uPlus μ X - δ1 := by
+      ∀ ν, ∀ μ ∈ N, μ ∈ K → ∀ X ∈ Jν ν, F.uMinus μ X + δ1 ≤ c' ν ∧ c ν < F.uPlus μ X - δ1 := by
   have hcG : ContinuousOn (fun p : Par × ℝ => F.G 0 p.1 p.2) (K ×ˢ Icc 0 F.L) := by
     simpa using hR.1.2 0 (Nat.zero_le _)
   have hcB : ContinuousOn (fun p : Par × ℝ => F.B 0 p.1 p.2) (K ×ˢ Icc 0 F.L) := by
@@ -159,13 +159,15 @@ lemma partA {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set
     exact ⟨by linarith, by linarith⟩
   refine ⟨{μ | ∀ ν : Fin t.card, μ ∈ N (idx ν : ℝ)}, Filter.eventually_all.2 (fun ν => hN (idx ν : ℝ)),
     t.card, fun ν => J ∩ Metric.closedBall (idx ν : ℝ) (r (idx ν : ℝ) / 2),
-    fun ν => p (idx ν : ℝ) + δ, fun ν => q (idx ν : ℝ) - δ, δ, hδpos, hcover,
+    fun ν => p (idx ν : ℝ) + δ, fun ν => q (idx ν : ℝ) - δ, δ / 2, half_pos hδpos, hcover,
     fun ν => ⟨hJ.isClosed.inter Metric.isClosed_closedBall, Set.inter_subset_left⟩, ?_, ?_⟩
   · intro ν
     show p (idx ν : ℝ) + δ < q (idx ν : ℝ) - δ
     linarith [hδle ν]
   · intro ν μ hμN hμK X hX
-    exact hmain ν μ hμN hμK X hX
+    obtain ⟨h1, h2⟩ := hmain ν μ hμN hμK X hX
+    show F.uMinus μ X + δ / 2 ≤ p (idx ν : ℝ) + δ ∧ q (idx ν : ℝ) - δ < F.uPlus μ X - δ / 2
+    exact ⟨by linarith, by linarith⟩
 
 /-- The two ends of the allowed interval are zeros of `T` in `[0, L]`, with `u_- < u_+`. -/
 lemma ends_bulk {L g : ℝ} {G B : ℝ → ℝ} (hL : 0 < L) (hyp : Hyp L G B g) (hG2 : ContDiffOn ℝ 2 G (Icc 0 L))

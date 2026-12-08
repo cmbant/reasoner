@@ -112,8 +112,9 @@ structure BulkWeberCore {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily P
   chain : Par → ℝ → ℕ → LadderData
   /-- the constants of the coordinate and the overlap. -/
   geom_pos : 0 < c' ∧ c' < c ∧ 0 < σ ∧ c + σ < F.L ∧ 0 < cH ∧ Jlo ≤ Jhi
-  /-- `lem:tha-geom` (c): the overlap lies in the oscillatory well `[u_- + sigma, u_+ - sigma]` for all `(mu, X)`. -/
-  overlap_in_well : ∀ μ ∈ P, ∀ X ∈ Set.Icc Jlo Jhi, F.uMinus μ X + σ ≤ c' ∧ c ≤ F.uPlus μ X - σ
+  /-- `lem:tha-geom` (c): the overlap lies in the oscillatory well for all `(mu, X)`: `u_- + sigma <= c'` and `c < u_+ - sigma`
+  (strict on the right, so `c + sigma < u_+`, the premise of `exists_bulk_weber_coord`). -/
+  overlap_in_well : ∀ μ ∈ P, ∀ X ∈ Set.Icc Jlo Jhi, F.uMinus μ X + σ ≤ c' ∧ c < F.uPlus μ X - σ
   /-- `prop:cha-halfrow` (a): one simple turning point, `4u - Y^2 = (u - u_-) H_Z`, `H_Z >= c_H`. -/
   turn_eq : ∀ μ ∈ P, ∀ X ∈ Set.Icc Jlo Jhi, ∀ u ∈ Set.Icc 0 (c + σ), 4 * u - Y μ X u ^ 2 = (u - F.uMinus μ X) * Hz μ X u
   Hz_lb : ∀ μ ∈ P, ∀ X ∈ Set.Icc Jlo Jhi, ∀ u ∈ Set.Icc 0 (c + σ), cH ≤ Hz μ X u
