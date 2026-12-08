@@ -23,11 +23,17 @@ public import FormalResearch.JacobiEigenvectors.Charts.PCActual
 public import FormalResearch.JacobiEigenvectors.Charts.Regularity
 public import FormalResearch.JacobiEigenvectors.Charts.BulkWeber
 public import FormalResearch.JacobiEigenvectors.Charts.SoftParabolicCylinder
+public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordSoftModel
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordSoft
+public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkLocalOmod
+public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkLocalEta
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkLocal
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkReg
+public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkGlobalGeom
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkGlobal
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkTurn
+public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkOsc
+public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkForb
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulk
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordSpin
 public import FormalResearch.JacobiEigenvectors.Charts.TransferCoefficients
