@@ -19,6 +19,7 @@ public import FormalResearch.MatrixAnalysis.Spectral.SingularWeyl
 public import FormalResearch.MatrixAnalysis.Spectral.FanHoffman
 public import FormalResearch.MatrixAnalysis.Spectral.FanHoffmanPolar
 public import FormalResearch.MatrixAnalysis.Spectral.Mirsky
+public import FormalResearch.MatrixAnalysis.Spectral.MirskyRect
 public import FormalResearch.MatrixAnalysis.HilbertInequality
 public import FormalResearch.MatrixAnalysis.HilbertWeighted
 

@@ -12,8 +12,8 @@ Namespace `FormalResearch.MatrixAnalysis.Spectral`.  Claim class: **proved** (no
 Paper: `rem:thb-entropy` of Paper J (`Weyl/jacobi_eigenvectors/paper/parts/thmB.tex`), "the singular-value
 Frobenius inequality on both maps".  Scope: for square `A B : Matrix n n 𝕜` (`𝕜` any `RCLike`, `n` finite) with
 singular values `σ_i = matSingularValues` (decreasing, Mathlib's `LinearMap.singularValues` of `toEuclideanLin`),
-`∑_{i < card n} (σ_i A - σ_i B)² ≤ ∑_{j,k} ‖(A - B)_{jk}‖²`.  This is the square case only (the paper's `m = n`);
-the rectangular inequality is not formalised here.
+`∑_{i < card n} (σ_i A - σ_i B)² ≤ ∑_{j,k} ‖(A - B)_{jk}‖²`.  The rectangular case is `MirskyRect.lean`
+(`mirsky_frobenius_rect`, by zero-padding).
 
 Route (a) of the task brief, the Jordan–Wielandt dilation `dil T (y, x) = (T x, T† y)` on `WithLp 2 (E × E)`:
 
@@ -27,7 +27,7 @@ Route (a) of the task brief, the Jordan–Wielandt dilation `dil T (y, x) = (T x
 * `sum_dil_sub_sq`, `sum_norm_sq_toEuclideanLin`: the Frobenius norm of `dil (T₁ - T₂)` is `2 ‖T₁ - T₂‖_F²`.
 * `mirsky_frobenius`: the headline, from `Spectral.hoffman_wielandt` applied to the two dilations.
 
-Not formalised here: rectangular matrices (the dilation then has two index sets of sizes `m`, `n`), the
+Not formalised here: the
 equality case, and the Frobenius-form Mirsky for general unitarily invariant norms.
 -/
 
