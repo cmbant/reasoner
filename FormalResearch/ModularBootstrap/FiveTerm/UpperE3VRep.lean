@@ -71,6 +71,7 @@ lemma V_rep {c x xs : ℝ} (hxs : 0 < xs) (hx : xs ≤ x) (hc : 48 + 4 / xs ≤ 
   have ht0 : 0 ≤ c * x ^ 2 / 3 := by positivity
   have hV : Vker c (c * x ^ 2 / 3) = Bessel.besselV (c / 12) (c * x ^ 2 / 3) := by
     unfold Vker
+    rw [Mixtures.ofProblem_cardyV]
     exact Integration.virasoro_cardyV_eq_besselV ha ht0
   have hasy := Bessel.besselV_asymptotic hxs hc hx
   have hL : c * Bessel.besselL x = c * Lfun x := by unfold Bessel.besselL Lfun; ring
