@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import FormalResearch.JacobiEigenvectors.Charts.ChartInputs
 public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeCore
+public import FormalResearch.JacobiEigenvectors.Charts.FamilyInputsMirror
 public import FormalResearch.JacobiEigenvectors.Charts.PCActual
 public import FormalResearch.JacobiEigenvectors.Charts.PCEnvelopeAssembled
 
@@ -11,7 +12,7 @@ public import FormalResearch.JacobiEigenvectors.Charts.PCEnvelopeAssembled
 
 `ChartCores` is `ChartInputs` for the model pair `pcU, pcV` with every chart replaced by its core (`BulkWeberCore`, `SoftEdgeCore`), the
 envelope constants `pcCs` of the actual `pcU, pcV` (from the proved `pcEnvelopeFacts`, so `ChartCores` has no model premise), and the standing assumptions `SoftEdgeCore.FamilyInputs`
-of the four soft families.  `ChartInputs.ofCore` builds the `ChartInputs`: each chart is `BulkWeberChart.ofCore` / `SoftEdgeChart.ofCore`,
+of the two left soft families (those of the right cores follow by `SoftEdgeCore.familyInputs_of_mirror`).  `ChartInputs.ofCore` builds the `ChartInputs`: each chart is `BulkWeberChart.ofCore` / `SoftEdgeChart.ofCore`,
 the soft pairs at a common `N0` (so that `SoftMirror` holds), and the covering, overlap and mirror clauses transfer from the cores
 (`ofCore` changes only `N0`).
 -/
@@ -32,12 +33,6 @@ def pcCs : ℝ × ℝ :=
 theorem pcCs_facts : PCEnvelopeFacts pcU pcV pcCs.1 pcCs.2 :=
   Classical.choose_spec (Classical.choose_spec pcEnvelopeFacts)
 
-/-- `SoftMirror` for cores: `u_c^R = L - u_c`, `zeta_R(-x) = -zeta(x)`, the same shifts, `eta`, `delta_0` and `N_0`. -/
-def SoftEdgeCore.Mirror {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {P : Set Par} {m q : ℕ} {U V : ℝ → ℝ → ℝ} {Lm : ℝ → ℝ}
-    (CL : SoftEdgeCore F P m q U V Lm) (CR : SoftEdgeCore (mirrorFamily F) P m q U V Lm) : Prop :=
-  (∀ p ∈ P, CR.uc p = F.L - CL.uc p) ∧ (∀ p ∈ P, ∀ α x, CR.zeta p α (-x) = -CL.zeta p α x) ∧
-    (∀ r, ∀ p ∈ P, ∀ α, CR.muS r p α = CL.muS r p α) ∧ CR.η = CL.η ∧ CR.δ0 = CL.δ0 ∧ CR.N0 = CL.N0
-
 /-- **The chart hypotheses at the level of cores** (see the module docstring); the fields mirror those of `ChartInputs`. -/
 structure ChartCores {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (Kidx : ℕ) (t0 : ℝ)
     (m q : ℕ) where
@@ -53,9 +48,7 @@ structure ChartCores {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
   softLoL : SoftEdgeCore (negFamily (frozenFamily F Kidx)) (paramSet K t0) m q pcU pcV (fun _ => 1)
   softLoR : SoftEdgeCore (mirrorFamily (negFamily (frozenFamily F Kidx))) (paramSet K t0) m q pcU pcV (fun _ => 1)
   fam_upL : softUpL.FamilyInputs
-  fam_upR : softUpR.FamilyInputs
   fam_loL : softLoL.FamilyInputs
-  fam_loR : softLoR.FamilyInputs
   overlap_match : ∀ ν, (bulkR ν).c = F.L - (bulkL ν).c' ∧ (bulkR ν).c' = F.L - (bulkL ν).c
   mirror_up : softUpL.Mirror softUpR
   mirror_lo : softLoL.Mirror softLoR
@@ -71,9 +64,9 @@ variable {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Pa
   (D : ChartCores F K Kidx t0 m q)
 
 /-- the common `N0` threshold of the two soft pairs. -/
-def Nup : ℕ := max (D.softUpL.chartN0 D.fam_upL) (D.softUpR.chartN0 D.fam_upR)
+def Nup : ℕ := max (D.softUpL.chartN0 D.fam_upL) (D.softUpR.chartN0 (SoftEdgeCore.familyInputs_of_mirror D.mirror_up D.fam_upL))
 
-def Nlo : ℕ := max (D.softLoL.chartN0 D.fam_loL) (D.softLoR.chartN0 D.fam_loR)
+def Nlo : ℕ := max (D.softLoL.chartN0 D.fam_loL) (D.softLoR.chartN0 (SoftEdgeCore.familyInputs_of_mirror D.mirror_lo D.fam_loL))
 
 end ChartCores
 
@@ -126,9 +119,9 @@ def ChartInputs.ofCore {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Pa
   bulkL := fun ν => BulkWeberChart.ofCore (D.bulkL ν)
   bulkR := fun ν => BulkWeberChart.ofCore (D.bulkR ν)
   softUpL := SoftEdgeChart.ofCore D.softUpL D.fam_upL D.Nup (le_max_left _ _)
-  softUpR := SoftEdgeChart.ofCore D.softUpR D.fam_upR D.Nup (le_max_right _ _)
+  softUpR := SoftEdgeChart.ofCore D.softUpR (SoftEdgeCore.familyInputs_of_mirror D.mirror_up D.fam_upL) D.Nup (le_max_right _ _)
   softLoL := SoftEdgeChart.ofCore D.softLoL D.fam_loL D.Nlo (le_max_left _ _)
-  softLoR := SoftEdgeChart.ofCore D.softLoR D.fam_loR D.Nlo (le_max_right _ _)
+  softLoR := SoftEdgeChart.ofCore D.softLoR (SoftEdgeCore.familyInputs_of_mirror D.mirror_lo D.fam_loL) D.Nlo (le_max_right _ _)
   overlap_match := D.overlap_match
   mirror_up := SoftEdgeChart.ofCore_mirror D.mirror_up _ _ _ _ _
   mirror_lo := SoftEdgeChart.ofCore_mirror D.mirror_lo _ _ _ _ _
