@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.Mixtures.SourceClarkComplete
 public import FormalResearch.ModularBootstrap.Mixtures.CommonSourceProblem
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcBridge
 
 /-!
 # Corollary 2.2 (`gt:2.4`, `gt:2.5`, `gt:2.6`) in full at every fixed weight (`FixedWeightProblem`)
@@ -44,10 +45,10 @@ open FormalResearch.Special FormalResearch.SignUncertainty FormalResearch.Modula
   FormalResearch.ModularBootstrap.Mixtures
 
 private lemma spectralDensitySrc_ofProblem (prob : FixedWeightProblem) :
-    spectralDensitySrc (ShiftSource.ofProblem prob) = spectralDensity prob := rfl
-
-private lemma spectralMeasureSrc_ofProblem_eq (prob : FixedWeightProblem) :
-    spectralMeasureSrc (ShiftSource.ofProblem prob) = spectralMeasure prob := rfl
+    spectralDensitySrc (ShiftSource.ofProblem prob) = spectralDensity prob := by
+  funext c t
+  unfold spectralDensitySrc spectralDensity
+  rw [spectralWeightSrc_ofProblem]
 
 /-- Cardy-normalised `clusterWeight` convergence `c_j^{-1/3} ∫_{|u(t) - z_k| ≤ r} (2π V)^{-1} dν_j → c_* / K_k`
 from vague convergence `spectralMeasure prob (c j) (ν j) → clarkMeasure α` (analogous to `sr:cor`
@@ -251,7 +252,7 @@ theorem gt_2_4_b_fixedWeight (prob : FixedWeightProblem) {A₁ : ℝ} (hA₁ : A
   intro α
   have hsrc := gt_2_4_b_src (CommonSource.ofProblem prob) hA₁ hc
     (fun j => SourceCrossingMeasure.ofAdmissible (meas j)) hsupp ht₁ hτ_lower
-  simp only [CommonSource.ofProblem_src, spectralMeasureSrc_ofProblem_eq,
+  simp only [CommonSource.ofProblem_src, spectralMeasureSrc_ofProblem,
     spectralDensitySrc_ofProblem, SourceCrossingMeasure.ofAdmissible_ν] at hsrc
   obtain ⟨hvl, hatom, hτ, ht_cl, hu_cl, ht_off, hu_off⟩ := hsrc
   have hlf : ∀ᶠ j in atTop, IsLocallyFiniteMeasure (spectralMeasure prob (c j) (meas j).ν) := by
@@ -274,8 +275,10 @@ theorem gt_2_4_b_fixedWeight (prob : FixedWeightProblem) {A₁ : ℝ} (hA₁ : A
       rintro (h | h)
       · exact absurd h (ne_of_lt ht)
       · exact absurd (lt_trans ht ht1_lt) (not_lt.2 (mem_Ici.1 h))
-    exact isLocallyFiniteMeasure_spectralMeasureSrc (CommonSource.ofProblem prob) hc0 hc12
+    have h := isLocallyFiniteMeasure_spectralMeasureSrc (CommonSource.ofProblem prob) hc0 hc12
       (SourceCrossingMeasure.ofAdmissible (meas j)) ht1_pos hlow
+    simpa only [CommonSource.ofProblem_src, spectralMeasureSrc_ofProblem,
+      SourceCrossingMeasure.ofAdmissible_ν] using h
   exact ⟨hvl, hatom, hτ, ht_cl, hu_cl, ht_off, hu_off,
     fun k hk r hr hsep => clark_clusterWeight_tendsto hc hvl hlf hk hr hsep⟩
 

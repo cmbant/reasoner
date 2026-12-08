@@ -532,7 +532,10 @@ theorem e9Of (D : OuterStrip.UpperDatum) (h1 : UpperE1.E1Of D) (h2 : E2BandLogOf
   have hEH := hSD P c d hc0 hδpos hδltS hwid
   have hδ4 : delta P.toCutoffParams c < 1 / 4 := by linarith only [hδltS, hδS10]
   obtain ⟨hcont_u, hcont_h, -, -⟩ := hhatOf_facts D hc0 (by positivity : 0 < 2 * π) hδpos hδ4 hwid hEH
-  have hVc : Continuous (OuterStrip.VkerOf D c) := (OuterStrip.srcOf D).continuous_cardyV (c / 12)
+  have hVc : Continuous (OuterStrip.VkerOf D c) := by
+    rw [show OuterStrip.VkerOf D c = (OuterStrip.srcOf D).cardyV (c / 12) from
+      funext fun t => (Mixtures.ofProblem_cardyV D.prob _ t).symm]
+    exact (OuterStrip.srcOf D).continuous_cardyV _
   have hxs : 0 < xiStar - rs := by linarith only [hsrξ, hξ]
   set δp : ℝ := (delta P.toCutoffParams c) ^ (-(1 : ℝ) / 2) with hδp
   have hδp0 : 0 ≤ δp := Real.rpow_nonneg hδpos.le _

@@ -32,6 +32,7 @@ lemma Vker_le {c x : ℝ} (hc : 24 ≤ c) (hx : 0 ≤ x) :
   have ht0 : 0 ≤ c * x ^ 2 / 3 := by positivity
   have hV : Vker c (c * x ^ 2 / 3) = Bessel.besselV (c / 12) (c * x ^ 2 / 3) := by
     unfold Vker
+    rw [Mixtures.ofProblem_cardyV]
     exact Integration.virasoro_cardyV_eq_besselV ha ht0
   have hge := Bessel.besselV_ge ha ht0
   have hle := Bessel.besselV_le_two_mul (a := c / 12) ht0
