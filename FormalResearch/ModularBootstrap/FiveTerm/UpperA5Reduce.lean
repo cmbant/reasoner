@@ -142,8 +142,14 @@ theorem c14_vacuum_from_band_windowOf (D : UpperDatum)
         combB D.Wslit (KedgeW D.prob.w) (fDelta D.Gout (delta P.toCutoffParams c))| ≤
       (CL + CH + CB + CW + (alphaTip / 2 + 25 * alphaC) * P.Kδ / cStar) *
         (c ^ (-(4 / 3) : ℝ) * Real.log c) :=
-  c14_vacuum_from_band_window_gen (srcOf D) (h0Of D P c d) hG P hc
-    (FcOf_pos D ((Real.exp_pos (1 : ℝ)).trans_le hc)) ha hab hδ₀ hδ₁ hu hh hL hH hB hW
+  by
+    have e : VkerOf D c = (srcOf D).cardyV (c / 12) :=
+      funext fun t => (Mixtures.ofProblem_cardyV D.prob _ t).symm
+    unfold C14BandOf at hB
+    unfold C14WindowOf at hW
+    rw [e] at hu hh hL hH hB hW
+    exact c14_vacuum_from_band_window_gen (srcOf D) (h0Of D P c d) hG P hc
+      (FcOf_pos D ((Real.exp_pos (1 : ℝ)).trans_le hc)) ha hab hδ₀ hδ₁ hu hh hL hH hB hW
 
 /-- Pointwise C14 assembly with the two normalized slit approximations. -/
 theorem c14_vacuum_from_band_window (P : UpperParams) {rs c d CL CH CB CW : ℝ}

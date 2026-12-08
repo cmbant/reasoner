@@ -153,8 +153,8 @@ theorem a1_regionIIOf (D : UpperDatum) (h3 : UpperE3.E3Of D) (h6 : UpperE6.E6Of 
   have hxi : xiStar < x := by linarith
   have ht_eq : c * x ^ 2 / 3 = t := by rw [hx2]; field_simp
   have hgoal : upperTest (srcOf D) (h0Of D P c d) c t = (uProfOf D P c d x - hhatProfOf D P c d x) / 2 := by
-    unfold upperTest pairOdd hhatProfOf uProfOf envProfile srcOf ShiftSource.ofProblem
-    rw [ht_eq]
+    unfold upperTest pairOdd hhatProfOf uProfOf envProfile srcOf
+    rw [Mixtures.ofProblem_w, ht_eq]
   rw [hgoal]
   obtain ⟨⟨θ, ex, hθ⟩, -, -⟩ := hc3 c hc3' d hd
   obtain ⟨hfl, -⟩ := hc6 c hc6' d hd
