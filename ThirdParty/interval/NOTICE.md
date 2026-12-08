@@ -1,7 +1,7 @@
 # Vendored: girving/interval (Euler-Maclaurin formula and Stirling series for `log Gamma`)
 
 - Upstream: https://github.com/girving/interval
-- Commit: 2c89204b806f4acd9b8530a38e656369d0a4d7f3 (Lean `v4.34.1`, `module` system; still upstream `HEAD` when checked for the 4.35 upgrade, so no 4.35-compatible upstream version exists to re-vendor)
+- Commit: 2c89204b806f4acd9b8530a38e656369d0a4d7f3 (Lean `v4.34.1`, `module` system)
 - Licence: Apache-2.0 (`LICENSE`, copied verbatim from upstream; upstream has no separate `NOTICE`).
 
 Only the import closure of `Interval.EulerMaclaurin.Gamma` is included: the ten files of
@@ -17,11 +17,11 @@ Used by `FormalResearch/Special/GammaRatio.lean`, which uses `log_gamma_em` (the
 
 ## Patches
 
-Patched for Lean 4.35 / Mathlib v4.35.0 (`56a005855ea17e0b0958f73ec801ae140b0a1679`; upstream pins the `v4.34.1` tag,
+Patched for the Mathlib version pinned in `lake-manifest.json` (upstream pins the `v4.34.1` tag,
 `d13f23b723b8a846827a245b89c10fc7d3f11612`). One file, one line, marked with a `-- PATCH` comment:
 
 - `Interval/EulerMaclaurin/RemainderBound.lean`: added `public import Mathlib.Analysis.PSeries`. Under the module
-  system this file used `Real.summable_one_div_nat_pow` without importing it, and under Mathlib v4.35.0 it is no longer
+  system this file used `Real.summable_one_div_nat_pow` without importing it, and under the pinned Mathlib it is no longer
   in the transitive imports of `Mathlib.Analysis.Real.Pi.Bounds`. No statement or proof changed. (This file is not in the
   import closure of `Interval.EulerMaclaurin.Gamma`; only `lake build Interval` builds it.)
 
