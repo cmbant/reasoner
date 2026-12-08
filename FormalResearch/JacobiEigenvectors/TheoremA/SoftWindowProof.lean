@@ -277,7 +277,7 @@ theorem softWindow_excl {Fz : SymbolFamily (Par × ℝ)} {P : Set (Par × ℝ)} 
 lemma jets01_bound {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hD : DM F K 1) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ μ ∈ K, ∀ s ∈ Icc 0 F.L,
       |F.G 0 μ s| ≤ M ∧ |F.G 1 μ s| ≤ M ∧ |F.B 0 μ s| ≤ M ∧ |F.B 1 μ s| ≤ M := by
-  have hreg : ∀ j ≤ 1, JetReg (F.G j) K F.L (regBudget 1 - 10 * (j / 2)) ∧ JetReg (F.B j) K F.L (regBudget 1 - 10 * (j / 2)) := hD.reg
+  have hreg : ∀ j ≤ 1, JetReg (F.G j) K F.L (regBudget 1 - 5 * (j / 2)) ∧ JetReg (F.B j) K F.L (regBudget 1 - 5 * (j / 2)) := hD.reg
   obtain ⟨a0, ha0⟩ := jet_bound hK (hreg 0 (by omega)).1 (k := 0) (Nat.zero_le _)
   obtain ⟨a1, ha1⟩ := jet_bound hK (hreg 1 (by omega)).1 (k := 0) (Nat.zero_le _)
   obtain ⟨b0, hb0⟩ := jet_bound hK (hreg 0 (by omega)).2 (k := 0) (Nat.zero_le _)

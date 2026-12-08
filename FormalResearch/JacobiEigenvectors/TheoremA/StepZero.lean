@@ -95,8 +95,8 @@ lemma coreReg_of_EK {F : SymbolFamily Par} {P : Set Par} {Kd r : ℕ} (hP : IsCo
   simp only [Nat.mul_zero, Nat.sub_zero] at hreg0
   refine ⟨hP, JetReg.mono hreg0.1 (by omega), JetReg.continuousOn0 hreg0.2, ?_⟩
   obtain ⟨C, hC⟩ := hE.rem
-  obtain ⟨Mg, hMg⟩ := jets_bound_choose hP (n := Kd) (fun j => F.G (2 * j)) (fun j => r - 10 * j) (fun j hj => (hE.reg j hj).1)
-  obtain ⟨Mb, hMb⟩ := jets_bound_choose hP (n := Kd) (fun j => F.B (2 * j)) (fun j => r - 10 * j) (fun j hj => (hE.reg j hj).2)
+  obtain ⟨Mg, hMg⟩ := jets_bound_choose hP (n := Kd) (fun j => F.G (2 * j)) (fun j => r - 5 * j) (fun j hj => (hE.reg j hj).1)
+  obtain ⟨Mb, hMb⟩ := jets_bound_choose hP (n := Kd) (fun j => F.B (2 * j)) (fun j => r - 5 * j) (fun j hj => (hE.reg j hj).2)
   have hSG : 0 ≤ ∑ j ∈ range Kd, |Mg (j + 1)| := Finset.sum_nonneg fun _ _ => abs_nonneg _
   have hSB : 0 ≤ ∑ j ∈ range Kd, |Mb (j + 1)| := Finset.sum_nonneg fun _ _ => abs_nonneg _
   refine ⟨|C| + (∑ j ∈ range Kd, |Mg (j + 1)|) + ∑ j ∈ range Kd, |Mb (j + 1)|, fun μ hμ N hN1 s hs => ?_⟩
@@ -126,8 +126,8 @@ lemma coreReg_of_DM {F : SymbolFamily Par} {K : Set Par} {M : ℕ} (hK : IsCompa
   have hr : 2 ≤ regBudget M := by unfold regBudget; omega
   refine ⟨hK, JetReg.mono hreg0.1 hr, JetReg.continuousOn0 hreg0.2, ?_⟩
   obtain ⟨C, hC⟩ := hD.rem
-  obtain ⟨Mg, hMg⟩ := jets_bound_choose hK (n := M) (fun j => F.G j) (fun j => regBudget M - 10 * (j / 2)) (fun j hj => (hD.reg j hj).1)
-  obtain ⟨Mb, hMb⟩ := jets_bound_choose hK (n := M) (fun j => F.B j) (fun j => regBudget M - 10 * (j / 2)) (fun j hj => (hD.reg j hj).2)
+  obtain ⟨Mg, hMg⟩ := jets_bound_choose hK (n := M) (fun j => F.G j) (fun j => regBudget M - 5 * (j / 2)) (fun j hj => (hD.reg j hj).1)
+  obtain ⟨Mb, hMb⟩ := jets_bound_choose hK (n := M) (fun j => F.B j) (fun j => regBudget M - 5 * (j / 2)) (fun j hj => (hD.reg j hj).2)
   have hSG : 0 ≤ ∑ j ∈ range M, |Mg (j + 1)| := Finset.sum_nonneg fun _ _ => abs_nonneg _
   have hSB : 0 ≤ ∑ j ∈ range M, |Mb (j + 1)| := Finset.sum_nonneg fun _ _ => abs_nonneg _
   refine ⟨|C| + (∑ j ∈ range M, |Mg (j + 1)|) + ∑ j ∈ range M, |Mb (j + 1)|, fun μ hμ N hN1 s hs => ?_⟩

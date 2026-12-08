@@ -388,8 +388,8 @@ variable {F : SymbolFamily Par} {K : Set Par}
 /-- Uniform bound of the band ends over a compact parameter set. -/
 lemma band_bdd (hK : IsCompact K) (hH : HypOn F K) (hD0 : DM F K 0) :
     ∃ Cb : ℝ, ∀ μ ∈ K, |F.bandLo μ| ≤ Cb ∧ |F.bandHi μ| ≤ Cb := by
-  obtain ⟨KbG, hKG⟩ := jet_bdd K hK F.L 0 (fun j => regBudget 0 - 10 * (j / 2)) F.G (fun j hj => (hD0.reg j hj).1)
-  obtain ⟨KbB, hKB⟩ := jet_bdd K hK F.L 0 (fun j => regBudget 0 - 10 * (j / 2)) F.B (fun j hj => (hD0.reg j hj).2)
+  obtain ⟨KbG, hKG⟩ := jet_bdd K hK F.L 0 (fun j => regBudget 0 - 5 * (j / 2)) F.G (fun j hj => (hD0.reg j hj).1)
+  obtain ⟨KbB, hKB⟩ := jet_bdd K hK F.L 0 (fun j => regBudget 0 - 5 * (j / 2)) F.B (fun j hj => (hD0.reg j hj).2)
   refine ⟨KbB 0 + 2 * F.L * Real.sqrt (KbG 0), fun μ hμ => ?_⟩
   obtain ⟨g, hyp, hG2, hB2⟩ := actionS0_data F K hH hD0 hμ
   have := abs_band_le (L := F.L) F.L_pos hyp hG2 hB2 (Kg := KbG 0) (Kb := KbB 0) (fun u hu => hKG 0 le_rfl μ hμ u hu)

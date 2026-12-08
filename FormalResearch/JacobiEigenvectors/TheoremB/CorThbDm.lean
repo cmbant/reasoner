@@ -33,7 +33,7 @@ Claim class: **proved under explicit hypotheses** (the two premises below).
 
 1. `ThmBConcl CP spl` for `CP : ChartPair` of `truncFamily F m`.  `ThmB CP spl` needs the hypothesis `StdDM (truncFamily F m) K Kidx` (finding **F-DD1**): the consequences of `(D_{2 Kidx+1})` that the proof uses, namely `(D_1)` and
    `FrozenReg` (the paper's `(E_Kbar)` of the frozen truncated matrices, budget `r(m) >= r(max(2 Kbar - 1, 0))`, remainder after the jet `2 Kidx + 1`).  `stdDM_trunc` derives it from `DM F K m`, `1 <= m`, `Kidx = (m+1)/2`.
-   (`DM (truncFamily F m) K (2 Kidx + 1)` itself is **not** a consequence of `DM F K m`: the truncated jets keep the regularity `C^{r(m) - 10 floor(j/2)}` of `F`, whereas it asks `C^{r(2 Kidx + 1) - 10 floor(j/2)}` and
+   (`DM (truncFamily F m) K (2 Kidx + 1)` itself is **not** a consequence of `DM F K m`: the truncated jets keep the regularity `C^{r(m) - 5 floor(j/2)}` of `F`, whereas it asks `C^{r(2 Kidx + 1) - 5 floor(j/2)}` and
    `r(2 Kidx + 1) > r(m)` (`regBudget`); this is why the frozen `ThmB` is stated with `StdDM`.)  `corThbDm_of_thmB` takes `ThmBConcl CP spl`; it is discharged by `thmBConcl_of_thmB` from `ThmB CP spl`.
 2. `EigGapBound (truncFamily F m) K`: the gap bound `c h ≤ X_i - X_{i+1}` for `tilde J_h`, i.e. the conclusion of `CorEigenGap1 (truncFamily F m) K`.  `CorThbGap.lean` (`eigGapBound_of_layer4`) derives it from the Layer-4 chart
    inputs `Layer4Inputs (truncFamily F m) K 1` (`thmAi_assembled` gives `S`, `bandSlope_of_layer4` the slope, `BandSlope.surj` the inverse `x_0`) and `DM (truncFamily F m) K 1` (`stdDM_trunc`, `.d1`); `CorThbFinal.lean`

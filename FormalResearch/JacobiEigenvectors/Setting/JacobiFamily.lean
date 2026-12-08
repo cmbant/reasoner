@@ -23,9 +23,9 @@ the paper is proved here.  The proved lemmas are the exact algebraic identities 
 | `jacobiMat` | `J_h` (eq:J) as a `Matrix (Fin (N+1)) (Fin (N+1)) ℝ` |
 | `IsEigenSystem J X U` | eigenvalues `X_0 > ... > X_N`, orthogonal `U_h = (Psi_0..Psi_N)`, gauge `(Psi_k)_0 > 0` |
 | `JacSol` | the three-term recurrence (eq:tha-rec) on rows `0 <= n < NR`, any energy `X` |
-| `regBudget M` = `max{14, 14 ceil(M/2) + 9}` | `r(M)` of lem:smo-budget |
+| `regBudget M` = `max{14, 9 ceil(M/2) + 9}` | `r(M)` of lem:smo-budget |
 | `JetReg` | `G_j in C^r([0,L])` depending continuously on `mu` in these norms |
-| `DM F K M` | `(D_M)` of def:symbols (jets `C^{r(M)-10 floor(j/2)}`, remainder `O(h^{M+1})`) |
+| `DM F K M` | `(D_M)` of def:symbols (jets `C^{r(M)-5 floor(j/2)}`, remainder `O(h^{M+1})`) |
 | `EK F K Kidx r` | `(E_K)` of eq:tha-AK (even jets only, `r >= r(max(2K-1,0))`) |
 | `E0, Tfun, fPlus, fMinus, Xsp, Xsm` | `E_0, T, f_+, f_-, X_s^+, X_s^-` (eq:T) |
 | `Hyp L G0 B0 g` (`H1`, `H2`, `H3`) | (H1)--(H3) of sec:hypotheses, for one pair of principal symbols |
@@ -64,8 +64,8 @@ namespace FormalResearch.JacobiEigenvectors.Setting
 open Set Finset
 open scoped Matrix
 
-/-- The derivative budget `r(M) = max {14, 14 ceil(M/2) + 9}` of lem:smo-budget, `eq:smo-rM` (sufficient, unoptimised). -/
-def regBudget (M : ℕ) : ℕ := max 14 (14 * ((M + 1) / 2) + 9)
+/-- The derivative budget `r(M) = max {14, 9 ceil(M/2) + 9}` of lem:smo-budget, `eq:smo-rM` (sufficient, unoptimised). -/
+def regBudget (M : ℕ) : ℕ := max 14 (9 * ((M + 1) / 2) + 9)
 
 /-- Lattice nodes `s_n = (n+1) h` (the bond sites). -/
 def sNode (h : ℝ) (n : ℤ) : ℝ := ((n : ℝ) + 1) * h
@@ -143,19 +143,19 @@ def JetReg {Par : Type*} [TopologicalSpace Par] (f : Par → ℝ → ℝ) (K : S
   (∀ μ ∈ K, ContDiffOn ℝ (r : WithTop ℕ∞) (f μ) (Icc 0 L)) ∧
   ∀ i ≤ r, ContinuousOn (fun p : Par × ℝ => iteratedDerivWithin i (f p.1) (Icc 0 L) p.2) (K ×ˢ Icc 0 L)
 
-/-- `(D_M)` of def:symbols: jets `G_j, B_j in C^{r(M) - 10 floor(j/2)}` depending continuously on `mu`, and the
+/-- `(D_M)` of def:symbols: jets `G_j, B_j in C^{r(M) - 5 floor(j/2)}` depending continuously on `mu`, and the
 remainders (eq:remainders) `G_h - sum_{j<=M} h^j G_j`, `B_h - sum_{j<=M} h^j B_j` are `<= C h^{M+1}` on `[0,L]`, for `h = L/(N+1)`. -/
 structure DM {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (M : ℕ) : Prop where
-  reg : ∀ j ≤ M, JetReg (F.G j) K F.L (regBudget M - 10 * (j / 2)) ∧ JetReg (F.B j) K F.L (regBudget M - 10 * (j / 2))
+  reg : ∀ j ≤ M, JetReg (F.G j) K F.L (regBudget M - 5 * (j / 2)) ∧ JetReg (F.B j) K F.L (regBudget M - 5 * (j / 2))
   rem : ∃ C : ℝ, ∀ μ ∈ K, ∀ N : ℕ, ∀ s ∈ Icc 0 F.L,
     |F.Gh μ (F.step N) s - ∑ j ∈ range (M + 1), F.step N ^ j * F.G j μ s| ≤ C * F.step N ^ (M + 1) ∧
     |F.Bh μ (F.step N) s - ∑ j ∈ range (M + 1), F.step N ^ j * F.B j μ s| ≤ C * F.step N ^ (M + 1)
 
 /-- `(E_K)` of eq:tha-AK, without `(H1)` (kept in `Hyp`): only the even jets `G_{2j}, B_{2j}`, `j <= K`, of class
-`C^{r - 10 j}` with `r >= r(max(2K-1, 0))`, and `G_h - sum_{j<=K} h^{2j} G_{2j} = O(h^{2K+2})` on `[0,L]`. -/
+`C^{r - 5 j}` with `r >= r(max(2K-1, 0))`, and `G_h - sum_{j<=K} h^{2j} G_{2j} = O(h^{2K+2})` on `[0,L]`. -/
 structure EK {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (Kidx r : ℕ) : Prop where
   budget : regBudget (max (2 * Kidx - 1) 0) ≤ r
-  reg : ∀ j ≤ Kidx, JetReg (F.G (2 * j)) K F.L (r - 10 * j) ∧ JetReg (F.B (2 * j)) K F.L (r - 10 * j)
+  reg : ∀ j ≤ Kidx, JetReg (F.G (2 * j)) K F.L (r - 5 * j) ∧ JetReg (F.B (2 * j)) K F.L (r - 5 * j)
   rem : ∃ C : ℝ, ∀ μ ∈ K, ∀ N : ℕ, ∀ s ∈ Icc 0 F.L,
     |F.Gh μ (F.step N) s - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * F.G (2 * j) μ s|
         ≤ C * F.step N ^ (2 * Kidx + 2) ∧

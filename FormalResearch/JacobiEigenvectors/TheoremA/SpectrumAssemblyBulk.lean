@@ -238,7 +238,7 @@ theorem frozenReg_trunc (G : SymbolFamily Par) (K : Set Par) (M Kidx : ℕ) (hKi
     HypMorse.FrozenReg (truncSM G M) K Kidx (regBudget M) := by
   have hbud : regBudget (max (2 * Kidx - 1) 0) ≤ regBudget M := by unfold regBudget; omega
   have hjet : ∀ i j : ℕ, i / 2 = j → j ≤ Kidx →
-      JetReg ((truncSM G M).G i) K G.L (regBudget M - 10 * j) ∧ JetReg ((truncSM G M).B i) K G.L (regBudget M - 10 * j) := by
+      JetReg ((truncSM G M).G i) K G.L (regBudget M - 5 * j) ∧ JetReg ((truncSM G M).B i) K G.L (regBudget M - 5 * j) := by
     intro i j hij hj
     by_cases hi : i ≤ M
     · have e1 : (truncSM G M).G i = G.G i := by funext μ s; simp [truncSM, hi]

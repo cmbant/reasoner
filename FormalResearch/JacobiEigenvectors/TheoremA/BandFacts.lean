@@ -133,7 +133,7 @@ theorem dm_mono (F : SymbolFamily Par) (K : Set Par) {j M : ℕ} (hjM : j ≤ M)
   obtain ⟨C0, hC0⟩ := hD.rem
   refine ⟨?_, ?_⟩
   · intro i hi
-    have hb : regBudget j - 10 * (i / 2) ≤ regBudget M - 10 * (i / 2) := by unfold regBudget; omega
+    have hb : regBudget j - 5 * (i / 2) ≤ regBudget M - 5 * (i / 2) := by unfold regBudget; omega
     exact ⟨jetReg_mono hb (hD.reg i (hi.trans hjM)).1, jetReg_mono hb (hD.reg i (hi.trans hjM)).2⟩
   · refine ⟨max (|C0| * F.L ^ (M - j) + ∑ i ∈ Ico (j + 1) (M + 1), F.L ^ (i - (j + 1)) * |KG i|)
       (|C0| * F.L ^ (M - j) + ∑ i ∈ Ico (j + 1) (M + 1), F.L ^ (i - (j + 1)) * |KB i|), ?_⟩

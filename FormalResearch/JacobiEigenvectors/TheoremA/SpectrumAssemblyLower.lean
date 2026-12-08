@@ -193,8 +193,8 @@ lemma actionS0_integrable (T : SymbolFamily Par) (K : Set Par) (hH : HypOn T K) 
   obtain ⟨g, hg⟩ := hH
   have hyp := hg μ hμ
   have hr := hD.reg 0 (Nat.zero_le _)
-  have h2 : (2 : WithTop ℕ∞) ≤ ((regBudget 0 - 10 * (0 / 2) : ℕ) : WithTop ℕ∞) := by
-    have : (2 : ℕ) ≤ regBudget 0 - 10 * (0 / 2) := by unfold regBudget; omega
+  have h2 : (2 : WithTop ℕ∞) ≤ ((regBudget 0 - 5 * (0 / 2) : ℕ) : WithTop ℕ∞) := by
+    have : (2 : ℕ) ≤ regBudget 0 - 5 * (0 / 2) := by unfold regBudget; omega
     exact_mod_cast this
   have hG2 : ContDiffOn ℝ 2 (T.G 0 μ) (Icc 0 T.L) := (hr.1.1 μ hμ).of_le h2
   have hB2 : ContDiffOn ℝ 2 (T.B 0 μ) (Icc 0 T.L) := (hr.2.1 μ hμ).of_le h2

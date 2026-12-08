@@ -2240,14 +2240,14 @@ lemma frozen_identity_B {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily P
   rw [hA, hB, hBh]
   ring
 
-/-- **The part of `(D_{2 Kidx+1})` that `sec:tha-standing` uses** (finding F-S6-7).  For the jets `G_{2j}, G_{2j+1}, B_{2j}, B_{2j+1}` (`j <= Kidx`) the regularity `C^{r - 10 j}` with
+/-- **The part of `(D_{2 Kidx+1})` that `sec:tha-standing` uses** (finding F-S6-7).  For the jets `G_{2j}, G_{2j+1}, B_{2j}, B_{2j+1}` (`j <= Kidx`) the regularity `C^{r - 5 j}` with
 `r >= regBudget (max (2 Kidx - 1) 0)` (so `C^2` and continuity for the jets `0, 1`), and the remainder `G_h - sum_{i <= 2 Kidx + 1} h^i G_i = O(h^{2 Kidx + 2})`.  `DM F K (2 Kidx + 1)` gives it with
 `r = regBudget (2 Kidx + 1)` (`frozenReg_of_dm`); the truncated family `tilde J_h^{[M]}` (jets `0` beyond `M`, no remainder), which has only `(D_M)`, `M >= 2 Kidx - 1`, satisfies it with `r = regBudget M`
 (`frozenReg_trunc`, `TheoremA/SpectrumAssemblyBulk.lean`). -/
 structure FrozenReg {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (Kidx r : ℕ) : Prop where
   budget : regBudget (max (2 * Kidx - 1) 0) ≤ r
-  reg : ∀ j ≤ Kidx, JetReg (F.G (2 * j)) K F.L (r - 10 * j) ∧ JetReg (F.B (2 * j)) K F.L (r - 10 * j) ∧
-    JetReg (F.G (2 * j + 1)) K F.L (r - 10 * j) ∧ JetReg (F.B (2 * j + 1)) K F.L (r - 10 * j)
+  reg : ∀ j ≤ Kidx, JetReg (F.G (2 * j)) K F.L (r - 5 * j) ∧ JetReg (F.B (2 * j)) K F.L (r - 5 * j) ∧
+    JetReg (F.G (2 * j + 1)) K F.L (r - 5 * j) ∧ JetReg (F.B (2 * j + 1)) K F.L (r - 5 * j)
   rem : ∃ C : ℝ, ∀ μ ∈ K, ∀ N : ℕ, ∀ s ∈ Icc 0 F.L,
     |F.Gh μ (F.step N) s - ∑ i ∈ Finset.range (2 * Kidx + 1 + 1), F.step N ^ i * F.G i μ s| ≤ C * F.step N ^ (2 * Kidx + 2) ∧
     |F.Bh μ (F.step N) s - ∑ i ∈ Finset.range (2 * Kidx + 1 + 1), F.step N ^ i * F.B i μ s| ≤ C * F.step N ^ (2 * Kidx + 2)
@@ -2300,8 +2300,8 @@ theorem frozenStandard_of_reg {Par : Type*} [TopologicalSpace Par] (F : SymbolFa
       ContDiffOn ℝ 2 (F.B 0 μ) (Icc 0 F.L) ∧ ContDiffOn ℝ 2 (F.B 1 μ) (Icc 0 F.L) := by
     intro μ hμ
     have hJ := hR.reg 0 (Nat.zero_le _)
-    have h2 : (2 : WithTop ℕ∞) ≤ ((r - 10 * 0 : ℕ) : WithTop ℕ∞) := by
-      have : (2 : ℕ) ≤ r - 10 * 0 := by
+    have h2 : (2 : WithTop ℕ∞) ≤ ((r - 5 * 0 : ℕ) : WithTop ℕ∞) := by
+      have : (2 : ℕ) ≤ r - 5 * 0 := by
         have := hR.budget
         unfold regBudget at this
         omega
@@ -2313,7 +2313,7 @@ theorem frozenStandard_of_reg {Par : Type*} [TopologicalSpace Par] (F : SymbolFa
       ContinuousOn (fun p : Par × ℝ => iteratedDerivWithin i (F.B 0 p.1) (Icc 0 F.L) p.2) (K ×ˢ Icc 0 F.L) ∧
       ContinuousOn (fun p : Par × ℝ => iteratedDerivWithin i (F.B 1 p.1) (Icc 0 F.L) p.2) (K ×ˢ Icc 0 F.L) := by
     intro i hi
-    have hle : i ≤ r - 10 * 0 := by
+    have hle : i ≤ r - 5 * 0 := by
       have := hR.budget
       unfold regBudget at this
       omega

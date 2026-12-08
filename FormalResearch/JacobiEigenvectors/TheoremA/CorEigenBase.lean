@@ -78,8 +78,8 @@ lemma actionS0_data (F : SymbolFamily Par) (K : Set Par) (hH : HypOn F K) (hD : 
     ∃ g : ℝ, Hyp F.L (F.G 0 μ) (F.B 0 μ) g ∧ ContDiffOn ℝ 2 (F.G 0 μ) (Icc 0 F.L) ∧ ContDiffOn ℝ 2 (F.B 0 μ) (Icc 0 F.L) := by
   obtain ⟨g, hg⟩ := hH
   have hr := hD.reg 0 (Nat.zero_le _)
-  have h2 : (2 : WithTop ℕ∞) ≤ ((regBudget 0 - 10 * (0 / 2) : ℕ) : WithTop ℕ∞) := by
-    have : (2 : ℕ) ≤ regBudget 0 - 10 * (0 / 2) := by unfold regBudget; omega
+  have h2 : (2 : WithTop ℕ∞) ≤ ((regBudget 0 - 5 * (0 / 2) : ℕ) : WithTop ℕ∞) := by
+    have : (2 : ℕ) ≤ regBudget 0 - 5 * (0 / 2) := by unfold regBudget; omega
     exact_mod_cast this
   exact ⟨g, hg μ hμ, (hr.1.1 μ hμ).of_le h2, (hr.2.1 μ hμ).of_le h2⟩
 

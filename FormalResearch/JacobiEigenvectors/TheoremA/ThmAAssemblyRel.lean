@@ -206,10 +206,10 @@ theorem bulk_relative_collar {F : SymbolFamily Par} {K : Set Par} (hK : IsCompac
   obtain ⟨hPc, hE, ⟨g, hg⟩⟩ := hstd
   have hL := F.L_pos
   -- bounds of the jets of order 0 and 1 of G_0, G_1, B_0, B_1
-  have hreg : ∀ j ≤ 1, JetReg (F.G j) K F.L (regBudget 1 - 10 * (j / 2)) ∧ JetReg (F.B j) K F.L (regBudget 1 - 10 * (j / 2)) := hD.reg
-  have hrb : ∀ j ≤ 1, 1 ≤ regBudget 1 - 10 * (j / 2) := by
+  have hreg : ∀ j ≤ 1, JetReg (F.G j) K F.L (regBudget 1 - 5 * (j / 2)) ∧ JetReg (F.B j) K F.L (regBudget 1 - 5 * (j / 2)) := hD.reg
+  have hrb : ∀ j ≤ 1, 1 ≤ regBudget 1 - 5 * (j / 2) := by
     intro j hj; unfold regBudget; omega
-  have hjb : ∀ (f : ℕ → Par → ℝ → ℝ), (∀ j ≤ 1, JetReg (f j) K F.L (regBudget 1 - 10 * (j / 2))) →
+  have hjb : ∀ (f : ℕ → Par → ℝ → ℝ), (∀ j ≤ 1, JetReg (f j) K F.L (regBudget 1 - 5 * (j / 2))) →
       ∃ M Lam : ℝ, 0 ≤ M ∧ 0 ≤ Lam ∧ ∀ j ≤ 1, ∀ μ ∈ K, (∀ s ∈ Icc 0 F.L, |f j μ s| ≤ M) ∧
         ∀ s ∈ Icc 0 F.L, ∀ s' ∈ Icc 0 F.L, |f j μ s - f j μ s'| ≤ Lam * |s - s'| := by
     intro f hf
@@ -252,9 +252,9 @@ theorem bulk_relative_collar {F : SymbolFamily Par} {K : Set Par} (hK : IsCompac
   obtain ⟨hband1, hband2⟩ := hcov _ hp
   have hhyp := hg _ hp
   -- C^2 regularity of the frozen principal symbols
-  have h2le : (2 : WithTop ℕ∞) ≤ ((r - 10 * 0 : ℕ) : WithTop ℕ∞) := by
+  have h2le : (2 : WithTop ℕ∞) ≤ ((r - 5 * 0 : ℕ) : WithTop ℕ∞) := by
     have hb := hE.budget
-    have : (2 : ℕ) ≤ r - 10 * 0 := by unfold regBudget at hb; omega
+    have : (2 : ℕ) ≤ r - 5 * 0 := by unfold regBudget at hb; omega
     exact_mod_cast this
   have hG2 : ContDiffOn ℝ 2 ((frozenFamily F Kidx).G 0 (μ, h)) (Icc 0 F.L) :=
     (((hE.reg 0 (Nat.zero_le _)).1.1 _ hp).of_le h2le)

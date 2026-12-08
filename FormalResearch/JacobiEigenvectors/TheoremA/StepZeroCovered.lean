@@ -154,9 +154,9 @@ theorem spectrumCovered_of_dm1 {Par : Type*} [TopologicalSpace Par] {F : SymbolF
   obtain ⟨C1, h1, hh1, H1⟩ := eigen_loc (coreReg_of_DM hK hD) (by norm_num) (upHyp_of_hypOn ⟨g, hg⟩)
     (upHyp_neg_of_hypOn ⟨g, hg⟩)
   obtain ⟨Mg, hMg⟩ := jets_bound_choose hK (n := 1) (fun j => F.G j)
-    (fun j => regBudget 1 - 10 * (j / 2)) (fun j hj => (hD.reg j hj).1)
+    (fun j => regBudget 1 - 5 * (j / 2)) (fun j hj => (hD.reg j hj).1)
   obtain ⟨Mb, hMb⟩ := jets_bound_choose hK (n := 1) (fun j => F.B j)
-    (fun j => regBudget 1 - 10 * (j / 2)) (fun j hj => (hD.reg j hj).2)
+    (fun j => regBudget 1 - 5 * (j / 2)) (fun j hj => (hD.reg j hj).2)
   have hL := F.L_pos
   have hsg : 0 < Real.sqrt (g / 2) := Real.sqrt_pos.mpr (by positivity)
   set c2 : ℝ := |Mb 1| + F.L * |Mg 1| / (2 * Real.sqrt (g / 2)) with hc2

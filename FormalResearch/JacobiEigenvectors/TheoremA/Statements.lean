@@ -6,7 +6,7 @@ public import FormalResearch.JacobiEigenvectors.TheoremA.Comparison
 /-!
 # Paper J, Layer 2: statement freeze for Theorem A and its propositions
 
-Source: Paper J `main_results.tex` (thm:A, thm:B hypotheses, lem:hyp-morse), `thmA.tex` (lem:tha-geom, prop:tha-W, prop:tha-W2, prop:l2jets,
+Source: Paper J `main_results.tex` (thm:A, thm:B hypotheses, lem:hyp-morse), `thmA.tex` (lem:tha-geom, prop:tha-W, prop:tha-W2,
 thm:smo-spec, thm:tha-BS), `app_thmA.tex` (lem:tha-win, lem:tha-M, lem:tha-count, lem:smo-bulkphase, thm:smo-BSr).
 
 **Every statement is a Prop-valued `def`; nothing is proved, and there are no placeholder proofs and no added axioms.**  Each is to be proved later from the engine
@@ -27,7 +27,6 @@ implication, the setting hypotheses (`StdAssump`: compactness, `(E_K)`, `(H1)`--
 | `PropThaWin` | lem:tha-win (1), (2), (3), (5) | soft chart |
 | `PropThaM` | lem:tha-M | soft chart |
 | `PropThaCount` | lem:tha-count | none (Jacobi recurrence only) |
-| `PropL2Jets` | prop:l2jets | `ChartInputs` for the truncated family, `DM F K m` |
 | `ThmSmoSpec` | thm:smo-spec (existence, uniqueness, extensions) | `ChartInputs` of `truncFamily F M` at order `max M 1`, `BulkPhaseInputs` |
 
 ## Quantifier structure (what constants depend on, uniformity in what)
@@ -325,19 +324,6 @@ def PropThaCount (F : SymbolFamily Par) (μ : Par) (N : ℕ) : Prop :=
         |Φ X - Real.pi * F.step N * ((k : ℝ) + 1 / 2)| ≤ ε → |Φ X' - Real.pi * F.step N * ((k : ℝ) + 1 / 2)| ≤ ε → X = X') ∧
     (∀ k : ℕ, Set.Icc (Real.pi * F.step N * k) (Real.pi * F.step N * (k + 1)) ⊆ Φ '' I →
         ∃ X ∈ I, casD F μ N X = 0 ∧ |Φ X - Real.pi * F.step N * ((k : ℝ) + 1 / 2)| ≤ ε)
-
-/-! ### prop:l2jets -/
-
-/-- **prop:l2jets** (statement): under (H1)--(H3) and only `(D_m)`, the comparison vectors `P^{(m)}_k` built (def:tha-Psihat) for the truncated family at its own eigenvalues `tilde X_k`
-satisfy `sup_k ||Psi_k - P^{(m)}_k||_2 <= C h^m`.  The charts `CI` are those of the truncated family (frozen at `Kidx = ceil(m/2)`, `q = 2 Kidx`), which satisfies `(E_Kidx)` with no remainder. -/
-def PropL2Jets (F : SymbolFamily Par) (K : Set Par) (m : ℕ) (t0 : ℝ) (U V : ℝ → ℝ → ℝ) (cPC CPC : ℝ)
-    (CI : ChartInputs (truncFamily F m) K ((m + 1) / 2) t0 m (2 * ((m + 1) / 2)) U V cPC CPC) : Prop :=
-  1 ≤ m → IsCompact K → HypOn F K → DM F K m →
-    ∃ C hm : ℝ, 0 < hm ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ hm →
-      ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
-      ∀ (Xt : Fin (N + 1) → ℝ) (Ut : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem ((truncFamily F m).jacobiMat μ N) Xt Ut →
-        ∀ k : Fin (N + 1),
-          Real.sqrt (∑ n ∈ rowsOf N, (eigVec Um k n - psiHatVec CI μ N (Xt k) n) ^ 2) ≤ C * F.step N ^ m
 
 /-! ### thm:A (ii) -/
 
