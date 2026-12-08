@@ -1905,6 +1905,17 @@ public import FormalResearch.ModularBootstrap.TwoLevel.Exclusion
 public import FormalResearch.ModularBootstrap.TwoLevel.ClarkRigidityBasic
 public import FormalResearch.ModularBootstrap.TwoLevel.ClarkRigiditySequence
 public import FormalResearch.ModularBootstrap.FoldTip.TwoEdgeInstance
+public import FormalResearch.ModularBootstrap.FoldTip.SlitAveraging
+public import FormalResearch.ModularBootstrap.FoldTip.ChartCalculus
+public import FormalResearch.ModularBootstrap.FoldTip.TailsAndSlope
+public import FormalResearch.ModularBootstrap.FoldTip.BlowupCompactness
+public import FormalResearch.ModularBootstrap.FoldTip.QualitativeRigidity
+public import FormalResearch.ModularBootstrap.FoldTip.HBQuadratureLinear
+public import FormalResearch.ModularBootstrap.FoldTip.FiniteDiscBound
+public import FormalResearch.ModularBootstrap.FoldTip.ZeroRigidity
+public import FormalResearch.ModularBootstrap.FoldTip.WeightRecoveryGeneral
+public import FormalResearch.ModularBootstrap.FoldTip.QuantitativeC5d
+public import FormalResearch.ModularBootstrap.FoldTip.TheoremFT
 public import FormalResearch.ModularBootstrap.TwoLevel.TwoZeroDict
 public import FormalResearch.ModularBootstrap.TwoLevel.TwoZeroDictT
 public import FormalResearch.ModularBootstrap.TwoLevel.NegativeVacuumNode

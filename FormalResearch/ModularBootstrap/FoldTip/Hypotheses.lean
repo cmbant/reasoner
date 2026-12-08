@@ -262,12 +262,14 @@ theorem FTH2hol.toFTH2 {S : FoldTipSetting} {ch : FTChart S.scale} {c0 a0 N0 q :
 
 /-! ### `H2+`, `H3` -/
 
-/-- **`H2+`** (rates): `ς_c = O(c^{-1/3} log c)` and `η_vac + δ_lobe = o(c^{-1/3} log c)` for some `η_vac`
-satisfying `H1` and every `K`. -/
+/-- **`H2+`** (rates, `fold_tip_universality.tex:37, 59`): `ς_c = O(c^{-1/3} log c)` and
+`η_vac + δ_lobe = O(c^{-1/3} log c)` for some `η_vac ≥ 0` (`η_vac → 0`) satisfying `H1` and every `K > 0`.
+Here `c` denotes the effective large parameter (`c̃ = c → ∞` in the paper). -/
 structure FTH2plus (S : FoldTipSetting) (ς : ℝ → ℝ) (δ : ℝ → ℝ → ℝ) : Prop where
   varsigma_rate : ς =O[atTop] fun c => c ^ (-(1 / 3 : ℝ)) * Real.log c
-  vac_lobe_rate : ∃ η : ℝ → ℝ, FTH1With S η ∧ ∀ K : ℝ, 0 < K →
-    (fun c => η c + δ K c) =o[atTop] fun c => c ^ (-(1 / 3 : ℝ)) * Real.log c
+  vac_lobe_rate : ∃ η : ℝ → ℝ, (∀ᶠ c in atTop, 0 ≤ η c) ∧ Tendsto η atTop (𝓝 0) ∧
+    FTH1With S η ∧ ∀ K : ℝ, 0 < K →
+      (fun c => η c + δ K c) =O[atTop] fun c => c ^ (-(1 / 3 : ℝ)) * Real.log c
 
 /-- **`H3`** (attainment): some `g` is feasible at `ξ_* c + A c^{1/3} + R⁺(c)` for all large `c`, with
 `R⁺(c) = o(c^{1/3})`. -/

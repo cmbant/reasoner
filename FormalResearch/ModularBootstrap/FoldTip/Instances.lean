@@ -468,12 +468,13 @@ theorem fw_hypotheses (prob : FixedWeightProblem) :
     obtain ⟨hana, hreal, henv, -⟩ := hP (hc0P.trans hc) hf
     exact fw_envAt hc' hf.1 hr1 hana (fun u hu => (hreal u hu).1) henv hC₀.le
   refine ⟨c0, a0, generalSigma D.p_e, fun _ c => C_gap * Real.exp (-κ_gap * c), hhol, ?_, ?_⟩
-  · refine ⟨?_, 0, fwH1With_zero prob, fun K hK => ?_⟩
+  · refine ⟨?_, 0, Eventually.of_forall (fun _ => le_rfl), tendsto_const_nhds,
+      fwH1With_zero prob, fun K hK => ?_⟩
     · have : generalSigma D.p_e = fun c => generalEnvC1 D.p_e * (c ^ (-(1 / 3 : ℝ)) * Real.log c) := by
         funext c; unfold generalSigma; ring
       rw [this]
       exact (Asymptotics.isBigO_refl _ _).const_mul_left _
-    · simpa using exp_neg_mul_isLittleO_rate hκ C_gap
+    · simpa using (exp_neg_mul_isLittleO_rate hκ C_gap).isBigO
   · refine ⟨hhol, fun K hK => ?_⟩
     obtain ⟨R, hR⟩ := hK.isBounded.exists_norm_le
     have hbig : Tendsto (fun c : ℝ => discRadius a0 c) atTop atTop := by

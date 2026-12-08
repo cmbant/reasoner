@@ -2,6 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.FoldTip.Hypotheses
 public import FormalResearch.ModularBootstrap.FoldTip.WindowPairing
+public import FormalResearch.ModularBootstrap.FoldTip.WeightRecoveryGeneral
 
 /-!
 # Dual measures: weight recovery (`Lemma WR`) and `ft:C5c` (`fold_dual_measures.tex`)
@@ -496,8 +497,167 @@ lemma hb_paired_test_props (D : ShellHBData) {k : ℕ} (hk : D.S.card ≤ k) (b 
 
 /-! ### 3. Lemma WR (`ft:WR` / `sr:WR`) and `ft:C5c` -/
 
-/-- **Lemma WR (`ft:WR` / `sr:WR`)** at any Hermite–Biehler level `D : ShellHBData` (the paper's general real-entire
-`N` form is not stated; integrability of the tests against `ν` is an explicit hypothesis):
+/-- **Lemma WR at any Hermite–Biehler level `D : ShellHBData` without `Integrable` hypotheses**
+(derived directly from `WeightRecoveryGeneral.ft_WR_general`):
+`h_one` is the extended-real `R = 1` `(D1)` pairing test `∫_S^+ (D.G u).re dν = 0` after `D.G ≥ 0`
+on `hbSupport D` and `∫ D.G = 0`, from which Bochner integrability of all finitely-supported node
+tests `(i)`–`(ii)` follows automatically. -/
+theorem ft_WR_hb (D : ShellHBData) {ν : Measure ℝ} [IsLocallyFiniteMeasure ν]
+    (hsupp : ν (hbSupport D)ᶜ = 0)
+    (h_one : ∫⁻ u : ℝ, ENNReal.ofReal (D.G (u : ℂ)).re ∂ν = 0)
+    (h_simple : ∀ z ∈ D.S, ∃ δ : ℝ, 0 < δ ∧
+      ∀ p : ℝ, 0 < |p - z| → |p - z| < δ → (z = D.tm → p < 0) →
+        ∫ u : ℝ, (hbSimpleTest D z p (u : ℂ)).re ∂ν ≤
+          ∫ u : ℝ, (hbSimpleTest D z p (u : ℂ)).re)
+    (h_paired : ∀ k : ℕ, D.S.card ≤ k → ∀ (b q : ℝ),
+      b < 0 → b ≠ hbZeroEnum D k → q < 0 → q ≠ D.tm → q ≠ hbZeroEnum D k →
+      (∀ t ∈ D.S, t ≠ D.tm → q < t) →
+        ∫ u : ℝ, (hbPairedTest D k b q (u : ℂ)).re ∂ν ≤
+          ∫ u : ℝ, (hbPairedTest D k b q (u : ℂ)).re) :
+    ν = hbQuadMeasure D := by
+  have ht : IsHbZeroEnum D.P D.Q (hbZeroEnum D) := hbZeroEnum_spec D
+  let Idx := {j : ℕ // (j : ℕ∞) < (⊤ : ℕ∞)}
+  let m : ℕ := D.S.card
+  have hm1 : 1 ≤ m := D.S_nonempty.card_pos
+  have hm_le : (m : ℕ∞) ≤ (⊤ : ℕ∞) := le_top
+  let z : Idx → ℝ := fun j => hbZeroEnum D j.1
+  let ω : Idx → ℝ := fun j => hbQuadWeight D (hbZeroEnum D j.1)
+  let pts : Fin m → ℝ := wrTopPts hm_le z
+  have hz_anti : StrictAnti z := fun a b hab => ht.1 hab
+  have hN_diff : Differentiable ℂ (airyPQN D.P D.Q) := differentiable_airyPQN D.P D.Q
+  have hN_real : ∀ x : ℝ, (airyPQN D.P D.Q (x : ℂ)).im = 0 := fun x => by
+    unfold airyPQN
+    rw [airyPQc_ofReal, airyPQc_ofReal, airyAiC_ofReal, deriv_airyAiC_ofReal]
+    simp
+  have hz_zeros : ∀ j : Idx, airyPQN D.P D.Q (z j : ℂ) = 0 ∧ deriv (airyPQN D.P D.Q) (z j : ℂ) ≠ 0 := by
+    intro j
+    have h0 : airyPQN D.P D.Q (z j : ℂ) = 0 :=
+      (nodeZero_iff D (z j)).2 ((ht.2 (z j)).2 ⟨j.1, rfl⟩)
+    refine ⟨h0, ?_⟩
+    rw [deriv_airyPQN]
+    intro hd0
+    exact (hb_zero_weight_pos_all D h0).2 (by rw [hd0, Complex.zero_re])
+  have hz_all : ∀ x : ℝ, airyPQN D.P D.Q (x : ℂ) = 0 → x ∈ Set.range z := by
+    intro x hx0
+    obtain ⟨n, hn⟩ := (ht.2 x).1 ((nodeZero_iff D x).1 hx0)
+    exact ⟨⟨n, WithTop.coe_lt_top n⟩, hn⟩
+  have htm_eq : z ⟨m - 1, lt_of_lt_of_le (by exact_mod_cast (Nat.sub_lt hm1 zero_lt_one)) hm_le⟩ = D.tm :=
+    (D.tm_eq_hbNode ht).symm
+  have hzm_neg : z ⟨m - 1, lt_of_lt_of_le (by exact_mod_cast (Nat.sub_lt hm1 zero_lt_one)) hm_le⟩ < 0 := by
+    rw [htm_eq]; exact D.tm_le_airyZero_one.trans_lt (airyZero_neg 1)
+  have hpts_inj : Function.Injective pts := fun a b hab => by
+    have h1 := ht.1.injective hab
+    exact Fin.ext h1
+  have hpts_mem : ∀ i : Fin m, pts i ∈ D.S := by
+    intro i
+    by_contra hnot
+    have h0 : airyPQN D.P D.Q (pts i : ℂ) = 0 :=
+      (nodeZero_iff D (pts i)).2 ((ht.2 (pts i)).2 ⟨i.1, rfl⟩)
+    have hlt_tm : pts i < D.tm := D.S_top (pts i) h0 hnot D.tm D.tm_mem
+    have hge_tm : D.tm ≤ pts i := by
+      rw [← htm_eq]
+      exact ht.1.antitone (Nat.le_sub_one_of_lt i.2)
+    linarith only [hlt_tm, hge_tm]
+  have hS_eq : Finset.image pts Finset.univ = D.S :=
+    Finset.eq_of_subset_of_card_le (fun _ hx => by
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx; exact hpts_mem i)
+      (by rw [Finset.card_image_of_injective _ hpts_inj, Finset.card_fin])
+  have hrange_pts : Set.range pts = (D.S : Set ℝ) := by
+    rw [← hS_eq, Finset.coe_image, Finset.coe_univ, Set.image_univ]
+  have hsupp' : ν ((Set.range pts) ∪
+      Iic (z ⟨m - 1, lt_of_lt_of_le (by exact_mod_cast (Nat.sub_lt hm1 zero_lt_one)) hm_le⟩))ᶜ = 0 := by
+    rwa [hrange_pts, htm_eq]
+  have hG_eq : wrG (airyPQN D.P D.Q) m pts = D.G := by
+    have hG_diff : Differentiable ℂ (wrG (airyPQN D.P D.Q) m pts) :=
+      ((differentiable_const _).mul hN_diff).mul (wrDivByFin_differentiable hN_diff m pts)
+    have hprod_eq : ∀ u : ℂ, ∏ i : Fin m, (u - (pts i : ℂ)) = at47_pr D.S u := fun u => by
+      unfold at47_pr
+      rw [← hS_eq, Finset.prod_image fun a _ b _ hab => hpts_inj hab]
+    have hoff : ∀ u : ℂ, u.im ≠ 0 → wrG (airyPQN D.P D.Q) m pts u = D.G u := by
+      intro u hu
+      have huS : ∀ t ∈ D.S, u ≠ (t : ℂ) := fun t _ heq => hu (by rw [heq, Complex.ofReal_im])
+      have hpr_ne : at47_pr D.S u ≠ 0 := by
+        unfold at47_pr; rw [Finset.prod_ne_zero_iff]
+        intro t ht; exact sub_ne_zero.mpr (huS t ht)
+      have h1 : wrG (airyPQN D.P D.Q) m pts u * at47_pr D.S u =
+          (((-1 : ℝ) ^ m : ℝ) : ℂ) * airyPQN D.P D.Q u ^ 2 := by
+        rw [← hprod_eq u]
+        dsimp only [wrG]
+        have h2 := wrDivByFin_mul_prod m pts hpts_inj (fun i => (hz_zeros ⟨i.1, WithTop.coe_lt_top i.1⟩).1) u
+        calc (((-1 : ℝ) ^ m : ℝ) : ℂ) * airyPQN D.P D.Q u * wrDivByFin (airyPQN D.P D.Q) m pts u *
+              ∏ i : Fin m, (u - (pts i : ℂ))
+            = (((-1 : ℝ) ^ m : ℝ) : ℂ) * airyPQN D.P D.Q u *
+                (wrDivByFin (airyPQN D.P D.Q) m pts u * ∏ i : Fin m, (u - (pts i : ℂ))) := by ring
+          _ = (((-1 : ℝ) ^ m : ℝ) : ℂ) * airyPQN D.P D.Q u ^ 2 := by rw [h2]; ring
+      exact mul_right_cancel₀ hpr_ne (h1.trans (D.G_prod_eq u).symm)
+    ext u
+    by_cases hu : u.im ≠ 0
+    · exact hoff u hu
+    · let εk : ℕ → ℝ := fun k => ((k : ℝ) + 1)⁻¹
+      have hseq : Tendsto (fun k : ℕ => u + Complex.I * (εk k : ℂ)) atTop (𝓝 u) := by
+        have h0 : Tendsto εk atTop (𝓝 0) :=
+          tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+        have h0c : Tendsto (fun k : ℕ => (εk k : ℂ)) atTop (𝓝 (0 : ℂ)) :=
+          (Complex.continuous_ofReal.tendsto 0).comp h0
+        simpa using tendsto_const_nhds.add (h0c.const_mul Complex.I)
+      have h1 := (hG_diff.continuous.tendsto u).comp hseq
+      have h2 := (D.G_diff.continuous.tendsto u).comp hseq
+      refine tendsto_nhds_unique h1 (h2.congr fun k => (hoff _ ?_).symm)
+      push Not at hu
+      have hpos : 0 < εk k := inv_pos.mpr (by positivity)
+      have him : (u + Complex.I * (εk k : ℂ)).im = εk k := by simp [hu]
+      rw [him]; exact hpos.ne'
+  let e : ℕ ≃ Idx := ⟨fun n => ⟨n, WithTop.coe_lt_top n⟩, Subtype.val, fun _ => rfl, fun ⟨_, _⟩ => rfl⟩
+  have hres := ft_WR_general (ω := ω) hm1 hm_le hN_diff hN_real hz_anti hz_zeros hz_all hzm_neg hsupp'
+    (by
+      change ∫⁻ u : ℝ, ENNReal.ofReal (wrG (airyPQN D.P D.Q) m pts (u : ℂ)).re ∂ν = 0
+      rwa [hG_eq])
+    (fun i => by
+      obtain ⟨δ, hδ, hp⟩ := h_simple (pts i) (hpts_mem i)
+      refine ⟨δ, hδ, fun p hp0 hpδ hitm => ?_⟩
+      have hptm : pts i = D.tm → p < 0 := fun heq =>
+        hitm (ht.1.injective (heq.trans htm_eq.symm))
+      obtain ⟨hH_cl, _, _, _, _⟩ := hb_simple_test_props D (hpts_mem i) p
+      have hquad := hb_real_quadrature D ht hH_cl
+      have heq_test : wrSimpleTest (wrG (airyPQN D.P D.Q) m pts) (pts i) p =
+          hbSimpleTest D (pts i) p := by rw [hG_eq]; rfl
+      change _ ∧ _
+      rw [heq_test]
+      refine ⟨?_, hp p hp0 hpδ hptm⟩
+      rw [← e.hasSum_iff]
+      refine hquad.congr_fun fun n => ?_
+      dsimp only [e, Equiv.coe_fn_mk, Function.comp_apply, ω, z, hbQuadWeight]
+      ring)
+    (fun k hk b q hb0 hbz hq0 hqzm hqz hq_top => by
+      rw [htm_eq] at hqzm ⊢
+      have hq_S : ∀ t ∈ D.S, t ≠ D.tm → q < t := by
+        intro t htS hne
+        rw [← hS_eq] at htS
+        obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp htS
+        have hlt_m : i.1 < m - 1 := by
+          have h1 : i.1 ≤ m - 1 := Nat.le_sub_one_of_lt i.2
+          refine lt_of_le_of_ne h1 fun heq => hne ?_
+          rw [← htm_eq]; exact congrArg (hbZeroEnum D) heq
+        exact hq_top i hlt_m
+      obtain ⟨hH_cl, _, _, _, _⟩ := hb_paired_test_props D hk b q
+      have hquad := hb_real_quadrature D ht hH_cl
+      have heq_test : wrPairedTest (wrG (airyPQN D.P D.Q) m pts) D.tm (z k) b q =
+          hbPairedTest D k.1 b q := by rw [hG_eq]; rfl
+      change _ ∧ _
+      rw [heq_test]
+      refine ⟨?_, h_paired k.1 hk b q hb0 hbz hq0 hqzm hqz hq_S⟩
+      rw [← e.hasSum_iff]
+      refine hquad.congr_fun fun n => ?_
+      dsimp only [e, Equiv.coe_fn_mk, Function.comp_apply, ω, z, hbQuadWeight]
+      ring)
+  rw [hres]
+  unfold hbQuadMeasure
+  ext s hs
+  rw [Measure.sum_apply _ hs, Measure.sum_apply _ hs]
+  exact (e.tsum_eq _).symm
+
+/-- **Lemma WR (`ft:WR` / `sr:WR`)** at any Hermite–Biehler level `D : ShellHBData` (with explicit
+Bochner integrability hypotheses on `ν`, derived directly from `ft_WR_hb`):
 a positive Radon measure `ν` carried by `S_N = D.S ∪ (-∞, D.tm]` obeying `∫ R G_N dν ≤ ∫ R G_N du`
 for every `R ∈ ℛ_N` coincides with the Hermite–Biehler quadrature measure `hbQuadMeasure D`. -/
 theorem lemma_WR (D : ShellHBData) {ν : Measure ℝ} [IsLocallyFiniteMeasure ν]
@@ -516,202 +676,21 @@ theorem lemma_WR (D : ShellHBData) {ν : Measure ℝ} [IsLocallyFiniteMeasure ν
         ∫ u : ℝ, (hbPairedTest D k b q (u : ℂ)).re ∂ν ≤
           ∫ u : ℝ, (hbPairedTest D k b q (u : ℂ)).re) :
     ν = hbQuadMeasure D := by
-  have ht : IsHbZeroEnum D.P D.Q (hbZeroEnum D) := hbZeroEnum_spec D
-  have hconc : ν (Set.range (hbZeroEnum D))ᶜ = 0 := by
-    have hGre_int_zero : ∫ u : ℝ, (D.G (u : ℂ)).re = 0 := by
-      change ∫ u : ℝ, RCLike.re (D.G (u : ℂ)) = 0
-      rw [integral_re D.G_int, D.G_integral_zero]
-      simp
-    have hnn : ∀ᵐ (u : ℝ) ∂ν, 0 ≤ (D.G (u : ℂ)).re := by
-      refine (measure_eq_zero_iff_ae_notMem.1 hsupp).mono fun u hu => ?_
-      simp only [mem_compl_iff, not_not, hbSupport, mem_union, Finset.mem_coe, mem_Iic] at hu
-      rcases hu with huS | hutm
-      · rw [D.G_eq_zero_on_S u huS, Complex.zero_re]
-      · exact D.G_nonneg_left u hutm
-    have hle0 : ∫ u : ℝ, (D.G (u : ℂ)).re ∂ν ≤ 0 := h_one.2.trans_eq hGre_int_zero
-    have hae0 : ∀ᵐ (u : ℝ) ∂ν, (D.G (u : ℂ)).re = 0 :=
-      (integral_eq_zero_iff_of_nonneg_ae hnn h_one.1).1 (le_antisymm hle0 (integral_nonneg_of_ae hnn))
-    have hae_mem : ∀ᵐ u ∂ν, u ∈ Set.range (hbZeroEnum D) := by
-      filter_upwards [measure_eq_zero_iff_ae_notMem.1 hsupp, hae0] with u huS huG
-      simp only [mem_compl_iff, not_not, hbSupport, mem_union, Finset.mem_coe, mem_Iic] at huS
-      rcases huS with huS | hutm
-      · exact mem_range_hbZeroEnum_of_mem_S D huS
-      · rcases hutm.eq_or_lt with rfl | hlt
-        · exact mem_range_hbZeroEnum_of_mem_S D D.tm_mem
-        · by_contra hnot
-          exact (hb_G_pos_on_Iio_compl D hlt hnot).ne' huG
-    exact measure_eq_zero_iff_ae_notMem.2 (hae_mem.mono fun _ h => not_not.mpr h)
-  have hweight_of_le_ge : ∀ (x ω v₁ v₂ : ℝ), v₁ < 0 → 0 < v₂ →
-      x * v₁ ≤ ω * v₁ → x * v₂ ≤ ω * v₂ → x = ω := by
-    intro x ω v₁ v₂ hv₁ hv₂ h₁ h₂
-    have hge : ω ≤ x := by nlinarith
-    have hle : x ≤ ω := by nlinarith
-    exact le_antisymm hle hge
-  have hsimple_wt : ∀ n : ℕ, hbZeroEnum D n ∈ D.S →
-      (ν {hbZeroEnum D n}).toReal = hbQuadWeight D (hbZeroEnum D n) := by
-    intro n hnS
-    set z := hbZeroEnum D n
-    obtain ⟨δ, hδ, hp⟩ := h_simple z hnS
-    have htm_neg : D.tm < 0 := D.tm_le_airyZero_one.trans_lt (airyZero_neg 1)
-    set δ' : ℝ := min δ (|D.tm| / 2)
-    have hδ' : 0 < δ' := lt_min hδ (half_pos (abs_pos.mpr htm_neg.ne))
-    have hstep : ∀ p : ℝ, 0 < |p - z| → |p - z| < δ' →
-        (ν {z}).toReal * ((z - p) * (deriv D.G (z : ℂ)).re) ≤
-          hbQuadWeight D z * ((z - p) * (deriv D.G (z : ℂ)).re) := by
-      intro p hp0 hpδ
-      have hpδ' : |p - z| < δ := hpδ.trans_le (min_le_left _ _)
-      have hp_tm : z = D.tm → p < 0 := fun hztm => by
-        rw [hztm] at hpδ
-        have h1 := (abs_lt.mp (hpδ.trans_le (min_le_right _ _))).2
-        rw [abs_of_neg htm_neg] at h1
-        linarith
-      obtain ⟨_, hineq⟩ := hp p hp0 hpδ' hp_tm
-      obtain ⟨hH_cl, _, hH_other, hH_z, _⟩ := hb_simple_test_props D hnS p
-      have hcont : Continuous fun u : ℝ => (hbSimpleTest D z p (u : ℂ)).re :=
-        Complex.continuous_re.comp (hH_cl.1.continuous.comp Complex.continuous_ofReal)
-      have hLHS : ∫ u : ℝ, (hbSimpleTest D z p (u : ℂ)).re ∂ν =
-          (hbSimpleTest D z p (z : ℂ)).re * (ν {z}).toReal := by
-        rw [integral_eq_sum_hbAtoms_finset D hconc hcont {n} fun m hm => by
-          have hm' : m ≠ n := by simpa using hm
-          exact hH_other m (ht.1.injective.ne hm')]
-        simp [z]
-      have hRHS : ∫ u : ℝ, (hbSimpleTest D z p (u : ℂ)).re =
-          hbQuadWeight D z * (hbSimpleTest D z p (z : ℂ)).re := by
-        have hquad := hb_real_quadrature D ht hH_cl
-        have hsing : HasSum (fun m : ℕ =>
-            airyPQDr D.P D.Q (hbZeroEnum D m) *
-              (hbSimpleTest D z p (hbZeroEnum D m : ℂ)).re /
-                ((airyPQN' D.P D.Q (hbZeroEnum D m : ℂ)).re) ^ 2)
-            (airyPQDr D.P D.Q z * (hbSimpleTest D z p (z : ℂ)).re /
-              ((airyPQN' D.P D.Q (z : ℂ)).re) ^ 2) :=
-          hasSum_single n fun m hm => by rw [hH_other m (ht.1.injective.ne hm), mul_zero, zero_div]
-        rw [hquad.unique hsing]
-        unfold hbQuadWeight
-        ring
-      rw [hLHS, hRHS, hH_z] at hineq
-      linarith
-    obtain ⟨_, _, _, _, hG'ne⟩ := hb_simple_test_props D hnS z
-    set v_pos := (δ' / 2) * (deriv D.G (z : ℂ)).re
-    set v_neg := (-(δ' / 2)) * (deriv D.G (z : ℂ)).re
-    have hvneg_eq : v_neg = -v_pos := by dsimp [v_pos, v_neg]; ring
-    have hp1_abs : 0 < |(z - δ' / 2) - z| ∧ |(z - δ' / 2) - z| < δ' := by
-      rw [show (z - δ' / 2) - z = -(δ' / 2) by ring, abs_neg, abs_of_pos (by positivity)]
-      exact ⟨by positivity, by linarith⟩
-    have hp2_abs : 0 < |(z + δ' / 2) - z| ∧ |(z + δ' / 2) - z| < δ' := by
-      rw [show (z + δ' / 2) - z = δ' / 2 by ring, abs_of_pos (by positivity)]
-      exact ⟨by positivity, by linarith⟩
-    have hs1 : (ν {z}).toReal * v_pos ≤ hbQuadWeight D z * v_pos := by
-      simpa [v_pos, show z - (z - δ' / 2) = δ' / 2 by ring] using hstep (z - δ' / 2) hp1_abs.1 hp1_abs.2
-    have hs2 : (ν {z}).toReal * v_neg ≤ hbQuadWeight D z * v_neg := by
-      simpa [v_neg, show z - (z + δ' / 2) = -(δ' / 2) by ring] using hstep (z + δ' / 2) hp2_abs.1 hp2_abs.2
-    rcases lt_or_gt_of_ne hG'ne with hG'neg | hG'pos
-    · have hvp : v_pos < 0 := mul_neg_of_pos_of_neg (by positivity) hG'neg
-      exact hweight_of_le_ge _ _ v_pos v_neg hvp (by linarith) hs1 hs2
-    · have hvp : 0 < v_pos := mul_pos (by positivity) hG'pos
-      exact hweight_of_le_ge _ _ v_neg v_pos (by linarith) hvp hs2 hs1
-  set m0 : ℕ := D.S.card - 1
-  have htm_eq : hbZeroEnum D m0 = D.tm := (D.tm_eq_hbNode ht).symm
-  have htm_wt : (ν {D.tm}).toReal = hbQuadWeight D D.tm := by
-    rw [← htm_eq]; exact hsimple_wt m0 (by rw [htm_eq]; exact D.tm_mem)
-  have hpaired_wt : ∀ k : ℕ, D.S.card ≤ k →
-      (ν {hbZeroEnum D k}).toReal = hbQuadWeight D (hbZeroEnum D k) := by
-    intro k hk
-    set zk := hbZeroEnum D k
-    have hm0_lt : m0 < k := by have := D.S_nonempty.card_pos; omega
-    have hzk_lt_tm : zk < D.tm := htm_eq ▸ ht.1 hm0_lt
-    have htm_neg : D.tm < 0 := D.tm_le_airyZero_one.trans_lt (airyZero_neg 1)
-    have hzk_neg : zk < 0 := hzk_lt_tm.trans htm_neg
-    set b : ℝ := zk - 1
-    have hb0 : b < 0 := by linarith
-    have hbz : b ≠ zk := by linarith
-    have hstep : ∀ q : ℝ, q < 0 → q ≠ D.tm → q ≠ zk → (∀ t ∈ D.S, t ≠ D.tm → q < t) →
-        (ν {zk}).toReal * (hbPairedTest D k b q (zk : ℂ)).re ≤
-          hbQuadWeight D zk * (hbPairedTest D k b q (zk : ℂ)).re := by
-      intro q hq0 hqm hqz hq_prev
-      obtain ⟨_, hineq⟩ := h_paired k hk b q hb0 hbz hq0 hqm hqz hq_prev
-      obtain ⟨hH_cl, _, hH_other, Ck, hCk_pos, hH_zk⟩ := hb_paired_test_props D hk b q
-      have hcont : Continuous fun u : ℝ => (hbPairedTest D k b q (u : ℂ)).re :=
-        Complex.continuous_re.comp (hH_cl.1.continuous.comp Complex.continuous_ofReal)
-      have hLHS : ∫ u : ℝ, (hbPairedTest D k b q (u : ℂ)).re ∂ν =
-          (hbPairedTest D k b q (D.tm : ℂ)).re * (ν {D.tm}).toReal +
-            (hbPairedTest D k b q (zk : ℂ)).re * (ν {zk}).toReal := by
-        rw [integral_eq_sum_hbAtoms_finset D hconc hcont {m0, k} fun m hm => by
-          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
-          exact hH_other m (ht.1.injective.ne hm.2) (htm_eq ▸ ht.1.injective.ne hm.1)]
-        rw [Finset.sum_pair hm0_lt.ne, htm_eq]
-      have hRHS : ∫ u : ℝ, (hbPairedTest D k b q (u : ℂ)).re =
-          hbQuadWeight D D.tm * (hbPairedTest D k b q (D.tm : ℂ)).re +
-            hbQuadWeight D zk * (hbPairedTest D k b q (zk : ℂ)).re := by
-        have hquad := hb_real_quadrature D ht hH_cl
-        let g : ℕ → ℝ := fun m =>
-          airyPQDr D.P D.Q (hbZeroEnum D m) *
-            (hbPairedTest D k b q (hbZeroEnum D m : ℂ)).re /
-              ((airyPQN' D.P D.Q (hbZeroEnum D m : ℂ)).re) ^ 2
-        have hfin_eq : ∑ m ∈ ({m0, k} : Finset ℕ), g m =
-            ∫ u : ℝ, (hbPairedTest D k b q (u : ℂ)).re := by
-          rw [← hquad.tsum_eq, tsum_eq_sum]
-          intro m hm
-          have h0 : (hbPairedTest D k b q (hbZeroEnum D m : ℂ)).re = 0 := by
-            by_contra hne
-            apply hm
-            by_cases h1 : m = m0
-            · simp [h1]
-            · by_cases h2 : m = k
-              · simp [h2]
-              · exact False.elim (hne (hH_other m (ht.1.injective.ne h2) (htm_eq ▸ ht.1.injective.ne h1)))
-          simp [h0]
-        rw [← hfin_eq, Finset.sum_pair hm0_lt.ne]
-        dsimp [g]; rw [htm_eq]; unfold hbQuadWeight; ring
-      rw [hLHS, hRHS, htm_wt] at hineq
-      linarith
-    set q₁ : ℝ := zk - 1
-    set q₂ : ℝ := (zk + D.tm) / 2
-    have hq_all : ∀ t ∈ D.S, t ≠ D.tm → q₁ < t ∧ q₂ < t := fun t htS _ => by
-      have htm_le : D.tm ≤ t := D.tm_min t htS
-      dsimp [q₁, q₂]
-      exact ⟨by linarith, by linarith⟩
-    have hs1 := hstep q₁ (by dsimp [q₁]; linarith) (by dsimp [q₁]; linarith)
-      (by dsimp [q₁]; linarith) fun t htS hne => (hq_all t htS hne).1
-    have hs2 := hstep q₂ (by dsimp [q₂]; linarith) (by dsimp [q₂]; linarith)
-      (by dsimp [q₂]; linarith) fun t htS hne => (hq_all t htS hne).2
-    obtain ⟨_, _, _, Ck1, hCk1, hH_zk1⟩ := hb_paired_test_props D hk b q₁
-    obtain ⟨_, _, _, Ck2, hCk2, hH_zk2⟩ := hb_paired_test_props D hk b q₂
-    have hv1_neg : (hbPairedTest D k b q₁ (zk : ℂ)).re < 0 := by
-      rw [hH_zk1]
-      have hqnum : 0 < zk - q₁ := by dsimp [q₁]; linarith
-      have hqden : zk - D.tm < 0 := by linarith
-      have hratio : (zk - q₁) / (zk - D.tm) < 0 := div_neg_of_pos_of_neg hqnum hqden
-      have hsq : 0 < (zk - b) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hbz.symm)
-      nlinarith
-    have hv2_pos : 0 < (hbPairedTest D k b q₂ (zk : ℂ)).re := by
-      rw [hH_zk2]
-      have hqnum : zk - q₂ < 0 := by dsimp [q₂]; linarith
-      have hqden : zk - D.tm < 0 := by linarith
-      have hratio : 0 < (zk - q₂) / (zk - D.tm) := div_pos_of_neg_of_neg hqnum hqden
-      have hsq : 0 < (zk - b) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hbz.symm)
-      nlinarith
-    exact hweight_of_le_ge _ _ _ _ hv1_neg hv2_pos hs1 hs2
-  have hall_wt : ∀ n : ℕ, ν {hbZeroEnum D n} = ENNReal.ofReal (hbQuadWeight D (hbZeroEnum D n)) := by
-    intro n
-    have htoReal : (ν {hbZeroEnum D n}).toReal = hbQuadWeight D (hbZeroEnum D n) := by
-      by_cases hn : n < D.S.card
-      · have hm0_eq : hbZeroEnum D (D.S.card - 1) = D.tm := (D.tm_eq_hbNode ht).symm
-        by_cases hnS : hbZeroEnum D n ∈ D.S
-        · exact hsimple_wt n hnS
-        · exfalso; apply hnS
-          have hlt_tm : hbZeroEnum D n < D.tm :=
-            D.S_top (hbZeroEnum D n)
-              ((nodeZero_iff D (hbZeroEnum D n)).2 (((hbZeroEnum_spec D).2 _).2 ⟨n, rfl⟩))
-              hnS D.tm D.tm_mem
-          have hm0_le : D.S.card - 1 < n :=
-            ht.1.lt_iff_gt.1 (hm0_eq.symm ▸ hlt_tm : hbZeroEnum D n < hbZeroEnum D (D.S.card - 1))
-          omega
-      · exact hpaired_wt n (not_lt.mp hn)
-    have hne : ν {hbZeroEnum D n} ≠ ⊤ := (measure_singleton_lt_top (μ := ν)).ne
-    rw [← ENNReal.ofReal_toReal hne, htoReal]
-  calc ν = Measure.sum fun n => ν {hbZeroEnum D n} • Measure.dirac (hbZeroEnum D n) :=
-        measure_eq_sum_hbAtoms D hconc
-    _ = hbQuadMeasure D := by unfold hbQuadMeasure; congr 1; ext n; rw [hall_wt n]
+  refine ft_WR_hb D hsupp ?_
+    (fun z hz => let ⟨δ, hδ, hp⟩ := h_simple z hz
+      ⟨δ, hδ, fun p h1 h2 h3 => (hp p h1 h2 h3).2⟩)
+    (fun k hk b q h1 h2 h3 h4 h5 h6 => (h_paired k hk b q h1 h2 h3 h4 h5 h6).2)
+  have hGre_zero : ∫ u : ℝ, (D.G (u : ℂ)).re = 0 := by
+    change ∫ u : ℝ, RCLike.re (D.G (u : ℂ)) = 0
+    rw [integral_re D.G_int, D.G_integral_zero]; simp
+  have hnn : ∀ᵐ (u : ℝ) ∂ν, 0 ≤ (D.G (u : ℂ)).re := by
+    refine (measure_eq_zero_iff_ae_notMem.1 hsupp).mono fun u hu => ?_
+    simp only [mem_compl_iff, not_not, hbSupport, mem_union, Finset.mem_coe, mem_Iic] at hu
+    rcases hu with huS | hutm
+    · rw [D.G_eq_zero_on_S u huS, Complex.zero_re]
+    · exact D.G_nonneg_left u hutm
+  rw [← ofReal_integral_eq_lintegral_ofReal h_one.1 hnn]
+  exact ENNReal.ofReal_eq_zero.mpr (h_one.2.trans_eq hGre_zero)
 
 private noncomputable def FTDesign.toSeqDesign {S : FoldTipSetting} {X : FTCrossingData S}
     {W : ℝ → ℝ} (hdes : FTDesign X W) {cs : ℕ → ℝ} {ν : ℕ → Measure ℝ}
@@ -839,6 +818,10 @@ end FormalResearch.ModularBootstrap.FoldTip
 /-- info: 'FormalResearch.ModularBootstrap.FoldTip.hbQuadMeasure_airy_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.FoldTip.hbQuadMeasure_airy_eq
+
+/-- info: 'FormalResearch.ModularBootstrap.FoldTip.ft_WR_hb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.FoldTip.ft_WR_hb
 
 /-- info: 'FormalResearch.ModularBootstrap.FoldTip.lemma_WR' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

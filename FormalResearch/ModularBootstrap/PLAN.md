@@ -525,7 +525,8 @@ Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FI
   chain to `cts:main`, jets `g1Out_eq_g1Vir`, `g3Out_eq_g3Vir`, `gamma0_eq_gamma0Of_out`, `comb_minimum_virasoro_c0Star`
   (`FiveTerm/`, about 16.7k). The general amplitude is PM-0b (below).
 - **PM-0b** (`ctu:jets` (b), (c), `ctu:common-functional` defect/minimum/equality, `pmix:jets`, `pmix:jensen` at general `(w,A)`): `Mixtures/{JetsAmp,JetsOuter,JetsAmpIntegrals,JetsG1,JetsG3,PmixJets}.lean` (`JetAmplitude`, `g1OutWA_eq`, `g3OutWA_eq`, `I1Amp_mul`, `I3Amp_mul`, `goutWA_factor`, `c0Star_WA_succ`, `goutWA_sigma_formula`, `comb_*_WA`, `pmix_jets_common`, `pmix_jensen_full`; scopes in 7.6, 7.7).
-- **FT-H4b** (`ft:H4b`, `ft:WP`, `ft:WR` for HB levels, `ft:C5c` at every HB level): `FoldTip/{Hypotheses,WindowPairing,DualMeasures,FixedWeightSetting,FixedWeightCrossing,ProfWinLimit,FixedWeightDualDesigns}.lean` (`FTH4b`, `lemma_WP`, `lemma_WR`, `ft_C5c`, `fwH4bW`, `ft_C5c_fixedWeight`).
+- **FT-H4b** (`ft:H4b`, `ft:WP`, `ft:WR` at the HB levels, `ft:C5c` at every HB level): `FoldTip/{Hypotheses,WindowPairing,DualMeasures,FixedWeightSetting,FixedWeightCrossing,ProfWinLimit,FixedWeightDualDesigns}.lean` (`FTH4b`, `lemma_WP`, `lemma_WR`, `ft_WR_hb`, `ft_C5c`, `fwH4bW`, `ft_C5c_fixedWeight`).
+- **FT-3..6** (Paper I's `ft:FT` at its abstract hypotheses, with the lemmas it uses; `FoldTip/{SlitAveraging,ChartCalculus,TailsAndSlope,BlowupCompactness,QualitativeRigidity,HBQuadratureLinear,FiniteDiscBound,ZeroRigidity,WeightRecoveryGeneral,QuantitativeC5d,TheoremFT}.lean`, about 10.3k lines, with edits to `Hypotheses`, `Instances`, `DualMeasures`): `ft_L1` (`ft:L1`), `ft_L2` (`ft:L2`), `ft_riesz` (`ft:riesz`), `ft_WR_general` (`ft:WR` for any real entire `N`), `ft_C1`, `ft_C2_sharp`, `ft_C4_C5a`, `ft_C5d_qual`, `ft_C5b`, `ft_C5d_zeros`, `ft_C5d_remainder`, `ft_C5d_log`, `ft_C3_param`, `ft_C3_log`, and the headline **`ft_FT_paper`** (conclusions (C1)-(C5d) under `FoldTipMeasurable`, `FTH1`, `FTH2`, with `c̃ = c`; (C5c) under `FTH4bPaper`). `ft_twoEdge_lower_paper`, `ft_twoEdge_lower_hb_paper`, `ft_sub_paper` take the chart `ch` and the paper's violator hypotheses only (`fto1:thm` lower bound, `fto1:sub`); the two-sided expansion `ft_twoEdge_expansion` has no `ch`-only wrapper. Axioms `[propext, Classical.choice, Quot.sound]`.
 - **FIVE-S** (Virasoro outer function): `outerS1`-`outerS4` (`FiveTerm/Outer*`, `Complex/StripBdryFunctional`; about 12k).
 - **FIVE-L** (lower half of `thm:spinless-expansion` at Virasoro; `FiveTerm/Lower*`, about 47k lines beyond the earlier lower files; design
   `FiveTerm/FIVEL_DESIGN.md`): **`spinless_lower_of_inputs`** (`LowerMainVirasoro`), unconditional:
@@ -602,7 +603,7 @@ Needs SPIN-S4 (done), SPIN-D (done), DU-G (done), INT-1 (done), INT-4, INT-T, FI
 - **PM-2 consumer ports, `pmix:o1` comparison, `pmix:liminf` (conditional)**: `Mixtures/{SourceRigidity,SourceTwoLevel,O1Liminf}.lean` (`src_sigma_unconditional`, `src_two_level_exclusion`, `src_theorem_two_six`, `pmix_o1_component_comparison_unconditional`, `pmix_liminf_of_component_c0`); scopes in section 7.7.
 - **FT-CC**: `FoldTip/ChartCompactness.lean` (`ChartCompactness`, `uT_bddAbove`, `subseq_extremal`, `chartCompactness_limsup_ereal`, `chartCompactness_limsup`, `chartCompactness_profile`); instances `FoldTip/HankelChartCompactness.lean` (`radialRigidity_to_chartCompactness` from Paper I's `RadialRigidityPackage`, `hankelPrescribed_chartCompactness`, `hankelPrescribed_liminf_lower` (`gt:7.5`), `hankelPrescribed_profile_rigidity`, `shellReduction_littleO`; no edit of `SignUncertainty/`) and `FoldTip/FixedWeightChartCompactness.lean` (`fixedWeight_chartCompactness` for any `FixedWeightProblem` and `HermiteBiehlerData`, `_limsup`, `_profile`, `_virasoro`, `_clark`).
 - Earlier lanes: **A** (`O(1)` upper bound at `w = 1`, `Upper/Ramped/`), **B** (`Sigma_0`, `Sigma`), **C** (`N = 1`), **D**
-  (bump at `w > 1`, P1-P4), **TL1-TL6** (two-level lane), **FT-0, FT-1, FT-2** (`FoldTip/`; FT-H4b is listed above). Lessons kept: state the general lemma
+  (bump at `w > 1`, P1-P4), **TL1-TL6** (two-level lane), **FT-0, FT-1, FT-2, FT-3..6** (`FoldTip/`; FT-H4b is listed above). Lessons kept: state the general lemma
   in its own file and re-derive the old declaration under its old name; state weight-one lemmas in an abstract-integrand form
   first (`rampedWindow_part_gen`). Open follow-ups of TL: the `integrable` field of `TwoZeroTransferData`; a shared core builder
   for `bootstrapHB_of_YVForWThr`/`_Clark` (about 200 duplicated lines).
@@ -682,7 +683,6 @@ A wave is an order, not a schedule; the HB lane runs independently of FIVE-W. IN
 | explicit Bessel constants | `vlo:BesselConst` (`kappa_0 = 1/4`, `kappa_1 = 1`) | Lean's constants are existential; not needed downstream |
 | vacuum-slack Theorem J | `int:Jslack` (alias of `vlo:J`) | used only by INT-L |
 | unflavoured `N = (2,2)`, real weights outside `(H_w)` | main-text remark; `wone:ftlfw` for real `w` | `V = f_a * f_a` is not of Cardy type; real `w` can be revisited after PM-0 |
-| FT-3..6 beyond FT-CC | chart-form Lemmas 1-2, C5d `m >= 2`, Lemma FT-R log rate | Paper I's plan owns `ft:L1`, `ft:L2`, `ft:riesz`, `fto1:mellin`; this plan has no `FT-7` |
 | five-term `c_0^*` clauses outside `(H_w)` | `ctu:scope` remark | out of the paper's scope |
 | Theorem FQ (notes) | `fq:main` (`CFT/notes/five_term_quantisation.tex`) | a coefficient dictionary (jets -> five constants, both papers), not a Paper II result; the Virasoro constants are already Lean theorems (FIVE-0) and FJ (2) gives the read-off; its open abstract quantisation theorem (R558) is not a target |
 | `O(c'^{-1})` upper remainder | `CFT/notes/five_term_remainders.md` (R561) | unverified candidate, used by neither paper |
@@ -706,7 +706,7 @@ Unconditional, pinned axioms. "Scope" is the Lean statement's scope, sometimes s
 | Clark curve, `se:3.2` | `gt:2.1`, `wone:genlower`(2), `se:3.2` | `concrete_two_level_theorem`, `theorem_W1prime_two`, `A2star_lipschitzOn` | every `(w,Q)` |
 | Corollary 2.4, Theorems 2.5, 2.6, T2, Clark boundary, `se:3.3` | `gt:2.4`-`gt:2.6`, `ut:T2`, `wone:clark`(c), `se:3.3` | `corollary_two_four_all`, `gt_2_4_a_fixedWeight`, `gt_2_4_b_fixedWeight`, `gt_2_4_a_src`, `gt_2_4_b_src`, `gt_2_4_a_mixture_full`, `gt_2_4_b_mixture`, `theorem_two_five_all`, `theorem_two_six_all`, `twoSimpleZeroTransfer_all`, `wone_clark_two_level_boundary_all`, `se_crossing_corollary`, `se_crossing_corollary_offset` | every weight; two-zero designs `(2,1)`; `se:3.3` zero and compact offsets |
 | Normalisation limit, stability, clusters | `bl:norm`, `rem:thmBstab`, `se:3.1`, `se:terminal-stability`, `sr:cor` | `airy_blnorm`, `clark_blnorm`, `hb_blnorm`, `airy_stability`, `clark_stability`, `terminal_stability`, `clark_stability_kappa2`, `tendsto_clarkKappa2_atTop`, `hb_stability`, `hbMultiI_expansion`, `hbCommonShift_lt_one`, `se_terminal_stability_boundary`, `hb_blnorm_s`, `airy_blnorm_s`, `clark_blnorm_s`, `cluster_mass_tendsto`, `cluster_mass_tendsto_open`, `cluster_position_tendsto`, `cluster_position_linear`, `crossing_cluster_mass`, `crossing_barycentre_diff_tendsto`, `single_level_ratio`, `log_degeneracy_asymp` | see section 7 rows |
-| Fold-tip instances (Paper I's FT) | `ft:FT` | `ft_fixedWeight_all`, `fw_foldTip_hypotheses_all`, `ft_virasoro`, `ft_n1` | C1-C4, C5a-C5c (Airy level) at every `(w,Q)` |
+| Fold-tip instances (Paper I's FT) | `ft:FT` | `ft_fixedWeight_all`, `fw_foldTip_hypotheses_all`, `ft_virasoro`, `ft_n1` (and the abstract theorem `ft_FT_paper`, FT-3..6) | C1-C4, C5a-C5c (Airy level) at every `(w,Q)`; the abstract theorem gives (C1)-(C5d) at its hypotheses |
 | Five-term constants | `cts:langer`, `cts:phaselock`, `cts:main`, `pm:tip-match`, `cts:tip-shared` | `comb_minimum_virasoro_c0Star`, `g3Out_eq_g3Vir`, `gamma0_eq_gamma0Of_out`, `tip_match`, `airyLinearMoment`, `airyBC_id` | Virasoro |
 | Five-term lower half | `thm:spinless-expansion`, `cts:lower-main` | `spinless_lower_of_inputs`, `spinless_expansion_physical` | Virasoro, unconditional; remainder `-C c'^{-1}` (Lean `c` is the paper's `c'`); the `c`-centred form is `spinless_expansion_physical` |
 | Five-term upper half | `thm:spinless-expansion`, `cts:transfer` | `five_term_upper_vir_uncond`, `spinless_expansion` (both inequalities) | Virasoro, unconditional; remainder `+C c'^{-1} log c'`; the `c`-centred form is `spinless_expansion_physical` |
@@ -845,8 +845,8 @@ label cited by this plan, `THEOREM_MAP.md` or `docs/lean_status.md` disappeared 
   `shellReduction_proved` is unconditional) and `FoldTip/FixedWeightChartCompactness.lean`
   (Paper II's fixed-weight problems). Paper I's `lem:qual-compact` is in Lean (`Analysis/QualCompact`: `qual_compact`,
   `qual_compact_real`); Paper II's `compact_negative_mass` is not re-derived from it (it assumes pointwise convergence off one
-  compact set, not local `L^1` convergence); use `qual_compact` for `bl:norm`-type or FT-3..6 needs.
-- Paper I does not plan Lemma WP, Lemma WR or `teb:quant_c1_near`; here Lemmas WP and WR are done (FT-H4b) and `teb:quant_c1_near` is FIVE-W.
+  compact set, not local `L^1` convergence); use `qual_compact` for `bl:norm`-type needs (FT-3..6 uses `qual_compact_real` in `ft_L2`).
+- Paper I does not plan Lemma WP, Lemma WR or `teb:quant_c1_near`; here Lemmas WP and WR are done (FT-H4b; general real entire `N` in FT-3..6) and `teb:quant_c1_near` is FIVE-W.
 - **Reverse imports.** Paper I's Lean imports Paper II files: `CtDyadicRadius` imports `FiveTerm/LowerGoodCircle`, `LowerDyadic`;
   `CtDyadicArea` and `AiryEtaUnfold` import `FiveTerm/LowerGoodArea`, `LowerGoodWtilde`; `HankelQuantC1` imports `ConcreteBootstrap/QuantC1Airy`, `AiryDiscBounds`; `HankelBootArc` imports `ConcreteBootstrap/ArcBounds`, `AiryDiscBounds`;
   `HankelBootLine` imports `ConcreteBootstrap/QuadratureBounds`; `HankelBandParams` imports `StripBand/BandReduction`; `EuclidRadialFourier` and `HankelBesselNat` import `Upper/Membership/HankelFormula` and `Upper/Hankel/BesselJNat`;
@@ -1023,7 +1023,7 @@ Stated in Paper II without proof; they belong to Paper I's plan and Lean, except
 | `gt:1.1` | Theorem 1.1 | `airyClark_quadrature`, `airyClark_hasSum_unc` | formalised |
 | `lem:hb-uniqueness` | Lemma H.2a | `hb_uniqueness` | formalised |
 | `gt:1.2` | Theorem 1.2 | `clark_two_node_uncertainty`, `clark_two_node_equality_iff` | formalised |
-| `sr:window-pairing`, `sr:WR` | Lemmas WP, WR | `lemma_WP`, `lemma_WR` (`FoldTip/WindowPairing`, `DualMeasures`) | formalised (WR at the HB levels; general real-entire `N` not stated; integrability of the tests a hypothesis); not in Paper I's plan |
+| `sr:window-pairing`, `sr:WR` | Lemmas WP, WR | `lemma_WP`, `lemma_WR`, `ft_WR_hb` (`FoldTip/WindowPairing`, `DualMeasures`), `ft_WR_general` (`FoldTip/WeightRecoveryGeneral`) | formalised (WR for any real entire `N` and at the HB levels, no integrability hypothesis on the tests; the `R = 1` test is the extended-real `h_one`); not in Paper I's plan |
 | `teb:quant_c1` | Proposition TE.0 | `teb_quant_c1_typeII` (`ConcreteBootstrap/QuantC1Airy`) | partial: formalised at the Airy type II instance (constant caveat in 5.1); the general form over a `BootstrapInstance` is partial (SignUncertainty PLAN) |
 | `teb:quant_c1_near` | Remark TE.0 flat | none | FIVE-W; not needed at Virasoro |
 | `teb:quant_c1_hb` | Proposition TE.0' | `teb_quant_c1_clark_typeII`, `_firstLevel` (`m_0 = 2`) | partial: general `(P,Q)` is proved on Paper I's side (`hbMultilevelLower_proved`) |
@@ -1194,7 +1194,7 @@ planned 7, recalled 25 (recounted by script from the rows above).
 | `Integrality/` | 73 files, 24.8k | `FixedWeightBand/` | 61 files, 21.6k |
 | `TwoLevel/` | 88 files, 18.4k | `Contour/` | 8 files, 12.5k |
 | `Duality/` (with `Primal/`) | 39 files, 12.4k | `ConcreteBootstrap/` | 16 files, 11.5k |
-| `Blowup/` | 14 files, 8.8k | `FoldTip/` | 20 files, 7.6k |
+| `Blowup/` | 14 files, 8.8k | `FoldTip/` | 31 files, 17.7k |
 | `Crossing/` | 8 files, 7.5k | `Stability/` | 10 files, 7.2k |
 | `PoissonJensen/` | 5 files, 7.2k | `FixedWeightTip/` | 3 files, 6.7k |
 | `ChartGeometry/` | 4 files, 6.4k | `Chart/` | 7 files, 6.3k |
