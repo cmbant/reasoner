@@ -63,10 +63,10 @@ section Matrix
 
 variable {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
 
-/-- The fixed splice positions `c_nu in [c'_nu, c_nu]` of the bulk blocks (a row `n_nu = nearestRow` in the window of the block). -/
+/-- The fixed splice positions `c'_nu < spl_nu < c_nu` of the bulk blocks, strictly inside the overlap (a row `n_nu = nearestRow` in the window of the block; both splice rows lie in the window for small `h`, `splice_rows_in_window`). -/
 structure Splices (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) where
   spl : Fin CI.nb → ℝ
-  spl_mem : ∀ ν, (CI.bulkL ν).c' ≤ spl ν ∧ spl ν ≤ (CI.bulkL ν).c
+  spl_mem : ∀ ν, (CI.bulkL ν).c' < spl ν ∧ spl ν < (CI.bulkL ν).c
 
 /-- The **least** bulk block containing the energy `X` (given that there is one).  *Finding F-B11 (applied)*: the block of an energy used by `compColumn` must be chosen canonically, by the least index,
 so that for the two orders `m`, `m + 1` of a `ChartPair` (same `lo`, `hi`, `lo_eq`, `hi_eq`) the choices correspond under `Fin.cast nb_eq` (`blockIdx_cast`, in `BulkOneStep.lean`); a choice by
