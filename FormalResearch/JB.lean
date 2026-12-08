@@ -4,6 +4,7 @@ public import FormalResearch.JB.JBDefs
 public import FormalResearch.JB.JBSchur
 public import FormalResearch.JB.JBRatio
 public import FormalResearch.JB.JBGlue
+public import FormalResearch.JB.JBGlueTwoRow
 public import FormalResearch.JB.JBPolar
 public import FormalResearch.JB.JBFermion
 public import FormalResearch.JB.JBOneStepDef
