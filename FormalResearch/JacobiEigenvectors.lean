@@ -97,6 +97,9 @@ public import FormalResearch.JacobiEigenvectors.TheoremB.NegColumns
 public import FormalResearch.JacobiEigenvectors.TheoremB.MirrorHyp
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenBase
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenCount
+public import FormalResearch.JacobiEigenvectors.TheoremA.GlobalCountGap
+public import FormalResearch.JacobiEigenvectors.TheoremA.GlobalCountLip
+public import FormalResearch.JacobiEigenvectors.TheoremA.GlobalCountCores
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenInverse
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenWindows
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenGapM
