@@ -213,20 +213,76 @@ theorem rate_R3 (hΦs : DoubleZeroBounds Φs c κ r₀) {Φ : ℝ → ℂ → �
     exact zeroCount_eq_two_of_small hΦs (hdiff E hE (hEE.trans (min_le_left _ _))) (hrate E hE
       (hEE.trans (min_le_left _ _))) hr hrR hlt
 
-/-- **`rig:R` (R3), abstract, from the order.** Same as `rate_R3`, with the hypothesis on `Φs` reduced to
-`AnalyticAt` and `analyticOrderAt Φs c = 2`, the form that is cheapest to check for
-`Φs = (2L_*)⁻¹ Ai(-β s)² / (s - s₁*)` at a node `s_n`, `n ≥ 2`. -/
+/-- **`rig:R` (R3), abstract, from the order.** `Φs` analytic at `c` with `analyticOrderAt Φs c = 2` (the form that
+is cheapest to check for `Φs = (2L_*)⁻¹ Ai(-β s)² / (s - s₁*)` at a node `s_n`, `n ≥ 2`).  There are `κ, r₀ > 0` such
+that for any family `Φ : ι → ℂ → ℂ` indexed by a filter `p`, with error parameters `E : ι → ℝ` (`0 < E j`, `E → 0`),
+holomorphic on `ball c r₀` and with `‖Φ j - Φs‖ ≤ C₀ (E j)^{1/6}` there: the zeros lie within `C (E j)^{1/12}` of `c`,
+the double zeros (`deriv (Φ j) ζ = 0`) in `ball c (r₀/2)` within `C (E j)^{1/6}`, and every circle `sphere c r`,
+`0 < r < r₀`, is eventually zero-free with exactly two zeros inside.  A sequence family with non-injective `E` is the
+case `ι = ℕ`, `p = atTop`. -/
 theorem rate_R3_of_order {Φs : ℂ → ℂ} (hf : AnalyticAt ℂ Φs c) (ho : analyticOrderAt Φs c = 2) :
-    ∃ κ r₀ : ℝ, 0 < κ ∧ 0 < r₀ ∧ ∀ {Φ : ℝ → ℂ → ℂ} {E₀ C₀ : ℝ}, 0 ≤ C₀ → 0 < E₀ →
-    (∀ E, 0 < E → E ≤ E₀ → DifferentiableOn ℂ (Φ E) (ball c r₀)) →
-    (∀ E, 0 < E → E ≤ E₀ → ∀ z ∈ ball c r₀, ‖Φ E z - Φs z‖ ≤ C₀ * E ^ (1 / 6 : ℝ)) →
-    ((∃ C : ℝ, 0 ≤ C ∧ ∀ E, 0 < E → E ≤ E₀ →
-      (∀ z ∈ ball c r₀, Φ E z = 0 → ‖z - c‖ ≤ C * E ^ (1 / 12 : ℝ)) ∧
-      (∀ ζ : ℂ, ‖ζ - c‖ < r₀ / 2 → deriv (Φ E) ζ = 0 → ‖ζ - c‖ ≤ C * E ^ (1 / 6 : ℝ))) ∧
-    ∀ r : ℝ, 0 < r → r < r₀ → ∃ E₁ : ℝ, 0 < E₁ ∧ E₁ ≤ E₀ ∧ ∀ E, 0 < E → E ≤ E₁ →
-      (∀ z ∈ sphere c r, Φ E z ≠ 0) ∧ zeroCount (Φ E) c r = 2) := by
-  obtain ⟨κ, r₀, hb⟩ := doubleZeroBounds_of_order hf ho
-  exact ⟨κ, r₀, hb.kappa_pos, hb.r_pos, fun hC hE hd hr => rate_R3 hb hC hE hd hr⟩
+    ∃ κ r₀ : ℝ, 0 < κ ∧ 0 < r₀ ∧
+      ∀ {ι : Type*} {p : Filter ι} {Φ : ι → ℂ → ℂ} {E : ι → ℝ} {C₀ : ℝ},
+        0 ≤ C₀ →
+        (∀ᶠ j in p, 0 < E j) →
+        Tendsto E p (nhds 0) →
+        (∀ᶠ j in p, DifferentiableOn ℂ (Φ j) (ball c r₀)) →
+        (∀ᶠ j in p, ∀ z ∈ ball c r₀, ‖Φ j z - Φs z‖ ≤ C₀ * (E j) ^ (1 / 6 : ℝ)) →
+        (∃ C : ℝ, 0 < C ∧ ∀ᶠ j in p,
+          (∀ z ∈ ball c r₀, Φ j z = 0 → ‖z - c‖ ≤ C * (E j) ^ (1 / 12 : ℝ)) ∧
+          (∀ ζ : ℂ, ‖ζ - c‖ < r₀ / 2 → deriv (Φ j) ζ = 0 →
+            ‖ζ - c‖ ≤ C * (E j) ^ (1 / 6 : ℝ))) ∧
+        (∀ r : ℝ, 0 < r → r < r₀ → ∀ᶠ j in p,
+          (∀ z ∈ sphere c r, Φ j z ≠ 0) ∧ zeroCount (Φ j) c r = 2) := by
+  obtain ⟨κ, r₀, hdz⟩ := doubleZeroBounds_of_order hf ho
+  have hκ : 0 < κ := hdz.kappa_pos
+  have hr₀ : 0 < r₀ := hdz.r_pos
+  refine ⟨κ, r₀, hκ, hr₀, fun {ι p Φ E C₀} hC₀ hE_pos hE_lim hdiff hrate => ?_⟩
+  let C : ℝ := max (Real.sqrt (C₀ / κ)) (2 * C₀ / (κ * r₀)) + 1
+  have hC_pos : 0 < C := by
+    dsimp [C]
+    have hnn : 0 ≤ max (Real.sqrt (C₀ / κ)) (2 * C₀ / (κ * r₀)) :=
+      le_max_of_le_left (Real.sqrt_nonneg _)
+    linarith only [hnn]
+  refine ⟨⟨C, hC_pos, ?_⟩, fun r hr hrR => ?_⟩
+  · filter_upwards [hE_pos, hdiff, hrate] with j hEj hdj hrj
+    refine ⟨fun z hz h0 => ?_, fun ζ hζ hd0 => ?_⟩
+    · have h := zero_location_sqrt hdz hrj hz h0
+      have hE12 : 0 ≤ (E j) ^ (1 / 12 : ℝ) := Real.rpow_nonneg hEj.le _
+      have hsq : Real.sqrt (C₀ * (E j) ^ (1 / 6 : ℝ) / κ) =
+          Real.sqrt (C₀ / κ) * (E j) ^ (1 / 12 : ℝ) := by
+        rw [rpow_twelfth_sq hEj, mul_div_right_comm, Real.sqrt_mul (by positivity),
+          Real.sqrt_sq hE12]
+      rw [hsq] at h
+      have hleC : Real.sqrt (C₀ / κ) ≤ C := by
+        dsimp [C]; linarith only [le_max_left (Real.sqrt (C₀ / κ)) (2 * C₀ / (κ * r₀))]
+      exact h.trans (mul_le_mul_of_nonneg_right hleC hE12)
+    · have h := double_zero_location_linear hdz hdj hrj hζ hd0
+      have heq : 2 * (C₀ * (E j) ^ (1 / 6 : ℝ)) / (κ * r₀) =
+          (2 * C₀ / (κ * r₀)) * (E j) ^ (1 / 6 : ℝ) := by ring
+      rw [heq] at h
+      have hE6 : 0 ≤ (E j) ^ (1 / 6 : ℝ) := Real.rpow_nonneg hEj.le _
+      have hleC : 2 * C₀ / (κ * r₀) ≤ C := by
+        dsimp [C]; linarith only [le_max_right (Real.sqrt (C₀ / κ)) (2 * C₀ / (κ * r₀))]
+      exact h.trans (mul_le_mul_of_nonneg_right hleC hE6)
+  · let x : ℝ := κ * r ^ 2 / (2 * (C₀ + 1))
+    have hx_pos : 0 < x := by positivity
+    have hE_lt : ∀ᶠ j in p, E j < x ^ 6 :=
+      hE_lim.eventually (eventually_lt_nhds (by positivity : (0 : ℝ) < x ^ 6))
+    filter_upwards [hE_pos, hE_lt, hdiff, hrate] with j hEj hEx hdj hrj
+    have hE1 : (E j) ^ (1 / 6 : ℝ) ≤ x := by
+      calc (E j) ^ (1 / 6 : ℝ) ≤ (x ^ 6) ^ (1 / 6 : ℝ) :=
+            Real.rpow_le_rpow hEj.le hEx.le (by norm_num)
+        _ = x := by rw [← Real.rpow_natCast, ← Real.rpow_mul hx_pos.le]; norm_num
+    have hlt : C₀ * (E j) ^ (1 / 6 : ℝ) < κ * r ^ 2 := by
+      have h1 : C₀ * (E j) ^ (1 / 6 : ℝ) ≤ C₀ * x := mul_le_mul_of_nonneg_left hE1 hC₀
+      have h2 : C₀ * x < κ * r ^ 2 := by
+        dsimp [x]
+        rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+        have hkr_pos : 0 < κ * r ^ 2 := by positivity
+        nlinarith only [hkr_pos, hC₀]
+      exact h1.trans_lt h2
+    exact zeroCount_eq_two_of_small hdz hdj hrj hr hrR hlt
 
 /-- info: 'FormalResearch.ModularBootstrap.doubleZeroBounds_of_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -2191,6 +2191,24 @@ public import FormalResearch.ModularBootstrap.TwoLevel.CorollaryTwoFourComplete
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureClarkComplete
 public import FormalResearch.ModularBootstrap.Summary.GtHbOneFixedWeight
 public import FormalResearch.ModularBootstrap.Summary.N1FixedWeightSummaryFull
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryShiftedContour
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryNodes
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryLandau
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryHardyPoisson
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryHardyCircle
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryHardyLocal
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryHardy
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryBasisJet
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryBasis
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryMittagLeffler
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryDecomp
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryNorm
+public import FormalResearch.ModularBootstrap.Rigidity.QuantAiryProfile
+public import FormalResearch.ModularBootstrap.Rigidity.QuantChartMap
+public import FormalResearch.ModularBootstrap.Rigidity.QuantChartSetup
+public import FormalResearch.ModularBootstrap.Rigidity.QuantChartTransfer
+public import FormalResearch.ModularBootstrap.Rigidity.QuantRigidityRatesAux
+public import FormalResearch.ModularBootstrap.Rigidity.QuantRigidityRates
 
 /-!
 # Modular Bootstrap at Large Central Charge
