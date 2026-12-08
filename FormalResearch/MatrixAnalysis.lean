@@ -20,6 +20,8 @@ public import FormalResearch.MatrixAnalysis.Spectral.FanHoffman
 public import FormalResearch.MatrixAnalysis.Spectral.FanHoffmanPolar
 public import FormalResearch.MatrixAnalysis.Spectral.Mirsky
 public import FormalResearch.MatrixAnalysis.Spectral.MirskyRect
+public import FormalResearch.MatrixAnalysis.Spectral.AngleMirsky
+public import FormalResearch.MatrixAnalysis.Spectral.EntropyLip
 public import FormalResearch.MatrixAnalysis.HilbertInequality
 public import FormalResearch.MatrixAnalysis.HilbertWeighted
 public import FormalResearch.MatrixAnalysis.SeamResidualRect
