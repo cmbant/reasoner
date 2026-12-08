@@ -5,6 +5,8 @@ public import FormalResearch.MatrixAnalysis.JacobiOpRatio
 public import FormalResearch.MatrixAnalysis.JacobiOpSchur
 public import FormalResearch.MatrixAnalysis.JacobiOpFrobenius
 public import FormalResearch.MatrixAnalysis.JacobiOpFermions
+public import FormalResearch.MatrixAnalysis.SchurOneSided
+public import FormalResearch.MatrixAnalysis.PolarResidual
 
 /-!
 # Jacobi operator package
