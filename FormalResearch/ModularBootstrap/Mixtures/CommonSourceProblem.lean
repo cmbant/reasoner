@@ -38,7 +38,7 @@ noncomputable def CommonSource.ofProblem (prob : FixedWeightProblem) : CommonSou
       { pos := lt_of_lt_of_le one_pos ((le_max_right _ _).trans ha)
         shift := (ofProblem_shiftLE_iff prob).2 ((le_max_left _ _).trans ha)
         prob_shift := (le_max_left _ _).trans ha
-        floor := fun _ _ => by dsimp [F]; rw [one_mul]; exact le_refl _ } }
+        floor := fun _ _ => le_of_eq (by dsimp [F]; rw [one_mul, ofProblem_cardyV]; rfl) } }
 
 @[simp] lemma CommonSource.ofProblem_src (prob : FixedWeightProblem) :
     (CommonSource.ofProblem prob).src = ShiftSource.ofProblem prob := rfl
@@ -49,7 +49,7 @@ def SourceCrossingMeasure.ofAdmissible {prob : FixedWeightProblem} {a : ℝ}
   ν := m.ν
   supp_nonneg := m.supp_nonneg
   finite_laplace := m.finite_laplace
-  crossing := fun hβ => m.crossing hβ
+  crossing := fun hβ => by simpa only [ofProblem_w, ofProblem_cardyDensity] using m.crossing hβ
 
 /-- A crossing measure of the embedded source is a fixed-weight crossing measure. -/
 def SourceCrossingMeasure.toAdmissible {prob : FixedWeightProblem} {a : ℝ}
@@ -57,7 +57,7 @@ def SourceCrossingMeasure.toAdmissible {prob : FixedWeightProblem} {a : ℝ}
   ν := m.ν
   supp_nonneg := m.supp_nonneg
   finite_laplace := m.finite_laplace
-  crossing := fun hβ => m.crossing hβ
+  crossing := fun hβ => by simpa only [ofProblem_w, ofProblem_cardyDensity] using m.crossing hβ
 
 @[simp] lemma SourceCrossingMeasure.ofAdmissible_ν {prob : FixedWeightProblem} {a : ℝ}
     (m : AdmissibleCrossingMeasure prob a) : (SourceCrossingMeasure.ofAdmissible m).ν = m.ν := rfl

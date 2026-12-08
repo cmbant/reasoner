@@ -40,43 +40,6 @@ open FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Crossing
 
 /-! ### The hypotheses of `ctu:jets` for the amplitude of a common source -/
 
-lemma ShiftSource.hasDerivAt_ampl (src : ShiftSource) (x : ℝ) :
-    HasDerivAt src.ampl (∑ j, src.coef j * (-4 * π * src.shift j) *
-      Real.exp (-4 * π * src.shift j * x)) x := by
-  unfold ShiftSource.ampl
-  refine HasDerivAt.fun_sum fun j _ => ?_
-  have h1 : HasDerivAt (fun x : ℝ => -4 * π * src.shift j * x) (-4 * π * src.shift j) x := by
-    simpa using (hasDerivAt_id x).const_mul (-4 * π * src.shift j)
-  have := (h1.exp).const_mul (src.coef j)
-  convert this using 1
-  ring
-
-lemma ShiftSource.analyticAt_ampl (src : ShiftSource) (x : ℝ) : AnalyticAt ℝ src.ampl x := by
-  unfold ShiftSource.ampl
-  fun_prop
-
-/-- `|A'(x)| ≤ 4π S ‖λ‖_TV` for `x ≥ 0` when all shifts are `≤ S`. -/
-lemma ShiftSource.abs_deriv_ampl_le (src : ShiftSource) {S : ℝ} (hS : ∀ j, src.shift j ≤ S) {x : ℝ}
-    (hx : 0 ≤ x) : |deriv src.ampl x| ≤ 4 * π * S * src.tv := by
-  rw [(src.hasDerivAt_ampl x).deriv]
-  unfold ShiftSource.tv
-  rw [Finset.mul_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-  have hs0 := src.hshift j
-  have hexp : Real.exp (-4 * π * src.shift j * x) ≤ 1 := by
-    rw [Real.exp_le_one_iff]
-    nlinarith [Real.pi_pos, mul_nonneg hs0 hx]
-  have hexp0 := Real.exp_pos (-4 * π * src.shift j * x)
-  have habs : |(-4 * π * src.shift j)| = 4 * π * src.shift j := by
-    rw [abs_of_nonpos (by nlinarith [Real.pi_pos, hs0])]; ring
-  rw [abs_mul, abs_mul, abs_of_pos hexp0, habs]
-  calc |src.coef j| * (4 * π * src.shift j) * Real.exp (-4 * π * src.shift j * x)
-      ≤ |src.coef j| * (4 * π * src.shift j) * 1 :=
-        mul_le_mul_of_nonneg_left hexp (by positivity)
-    _ = 4 * π * src.shift j * |src.coef j| := by ring
-    _ ≤ 4 * π * S * |src.coef j| :=
-        mul_le_mul_of_nonneg_right (by nlinarith [hS j, Real.pi_pos]) (abs_nonneg _)
-
 /-- **`pmix:jets`, hypotheses of `ctu:jets` and `ctu:common-functional`.**  The amplitude `A(x) = ∫ e^{-4πrx} dλ(r)`
 of a common source is entire, `d_λ Q_0(e^{-4πξ_*}) ≤ A ≤ ‖λ‖_TV` on `x ≥ ξ_*`, and `|A'| ≤ 4π a₀ ‖λ‖_TV` on `x ≥ 0`
 (`a₀` the charge threshold, which bounds every shift). -/
@@ -91,7 +54,11 @@ theorem pmix_jets_hyp (C : CommonSource) :
   have hnp := (nullPoly_exp_bounds C.F.prob hξ).1
   have hlo : 0 < C.F.d * C.F.prob.nullPoly (Real.exp (-4 * π * xiStar)) := mul_pos C.F.hd hnp
   have hdv : ∀ x : ℝ, 0 ≤ x → |deriv C.src.ampl x| ≤ 4 * π * C.a₀ * C.src.tv := fun x hx =>
-    C.src.abs_deriv_ampl_le hA0.shift hx
+    (C.src.abs_deriv_ampl_le hx).trans (by
+      have := C.src.tv_nonneg
+      have h1 : C.src.S ≤ C.a₀ := hA0.shift
+      have := Real.pi_pos
+      gcongr)
   refine ⟨⟨fun x _ => C.src.analyticAt_ampl x, ⟨_, hlo, fun x hx => (hb hx).1⟩,
     ⟨C.src.tv, fun x hx => (hb hx).2⟩,
     ⟨4 * π * C.a₀ * C.src.tv, fun x hx => hdv x (hξ.le.trans hx)⟩⟩, fun x hx => hb hx, hdv⟩

@@ -167,8 +167,11 @@ theorem ampl_lower {src : ShiftSource} (F : FloorData src) {a₀ : ℝ}
   have hA0 := at_ (le_refl a₀)
   have ha₀ : 0 < a₀ := hA0.pos
   obtain ⟨C_r, hCr, hr⟩ := cardyV_asymptotic_real F.prob hx
-  obtain ⟨C_s, hCs, hs⟩ := src.real_asymp (S := a₀) hA0.shift hx
-  refine le_of_forall_large_div (K := F.d * C_r + C_s) (c₀ := max 1 (24 * a₀)) fun c' hc' hcpos => ?_
+  obtain ⟨C_s, c_s, hcs, hCs, hs⟩ := src.real_asymp (S := a₀) hA0.shift hx
+  refine le_of_forall_large_div (K := F.d * C_r + C_s) (c₀ := max (max 1 (24 * a₀)) c_s)
+    fun c' hc'' hcpos => ?_
+  have hc' : max 1 (24 * a₀) ≤ c' := (le_max_left _ _).trans hc''
+  have hcs' : c_s ≤ c' := (le_max_right _ _).trans hc''
   have hcA : a₀ ≤ c' / 12 := by
     have := (le_max_right 1 (24 * a₀)).trans hc'
     linarith
@@ -181,7 +184,7 @@ theorem ampl_lower {src : ShiftSource} (F : FloorData src) {a₀ : ℝ}
   have hpref : 0 < (2 * x) ^ (src.w - 1) * besselAs (c' * (2 * Real.pi * x / 3)) :=
     mul_pos (by positivity) (besselAs_pos (by positivity))
   have e1 := abs_le.mp (hr (c' := c') (x := x) hP le_rfl)
-  have e2 := abs_le.mp (hs (c' := c') (x := x) hc' le_rfl)
+  have e2 := abs_le.mp (hs (c' := c') (x := x) hcs' le_rfl)
   have hlow : F.d * (F.prob.cardyV (c' / 12) (c' * x ^ 2 / 3) /
         ((2 * x) ^ (src.w - 1) * besselAs (c' * (2 * Real.pi * x / 3)))) ≤
       src.cardyV (c' / 12) (c' * x ^ 2 / 3) /
@@ -221,11 +224,14 @@ theorem pmix_weight_c_aux (src : ShiftSource) (F : FloorData src) (a₀ : ℝ)
   obtain ⟨C_K, c₄, hCK_pos, hc4_ge, hker⟩ := kernelK_le_mul_cardyV_gen F.prob
   obtain ⟨c_band, c₅, hc_band_pos, hc5_ge, hband⟩ := cardyV_ge_band_mul_kernelK F.prob
   -- the source asymptotes
-  obtain ⟨C_s, hCs_nn, hreal⟩ := src.real_asymp (S := a₀) hA0.shift (x₀ := xiStar / 2) (half_pos hξ)
-  obtain ⟨C_c, c₇, hCc_nn, hc7_ge, hcmplx⟩ := src.complex_asymp a₀ (m₀ := xiStar / 2)
+  obtain ⟨C_s, c_s, hcs, hCs_nn, hreal⟩ :=
+    src.real_asymp (S := a₀) hA0.shift (x₀ := xiStar / 2) (half_pos hξ)
+  obtain ⟨C_c, c₇', hCc_nn, hc7_ge', hcmplx⟩ := src.complex_asymp (S := a₀) hA0.shift
+    (m₀ := xiStar / 2)
     (M₀ := (3 / 2 : ℝ) * xiStar) (half_pos hξ) (mul_nonneg (by positivity) hξ.le)
+  let c₇ : ℝ := max c₇' c_s
   have hc1 : (1 : ℝ) ≤ c₁ := (le_max_left _ _).trans hc1_ge
-  have hc7_24 : 24 * a₀ ≤ c₇ := (le_max_right _ _).trans hc7_ge
+  have hc7_24 : 24 * a₀ ≤ c₇ := ((le_max_right _ _).trans hc7_ge').trans (le_max_left _ _)
   let c₀ : ℝ := max c₁ (max c₂ (max c₃ (max c₄ (max c₅ c₇))))
   have hc₀_pos : 0 < c₀ := lt_of_lt_of_le one_pos (hc1.trans (le_max_left _ _))
   -- the amplitude: bounds and the zero-free disc
@@ -392,11 +398,13 @@ theorem pmix_weight_c_aux (src : ShiftSource) (F : FloorData src) (a₀ : ℝ)
             by rw [Complex.ofReal_re]; exact (hQreal hx).2⟩
         w3_real_asymp := fun {x} hx => by
           rw [src.amplC_ofReal, Complex.ofReal_re]
-          exact (hreal hmax hx).trans (div_le_div_of_nonneg_right (le_max_left _ _) hc'_pos.le)
+          exact (hreal ((le_max_right _ _).trans hcc7) hx).trans
+            (div_le_div_of_nonneg_right (le_max_left _ _) hc'_pos.le)
         w3_complex_holo :=
           ⟨(src.cardyVC_entire (c' / 12)).comp (by fun_prop), fun x => src.cardyVC_ofReal (c' / 12) x⟩
         w3_complex_asymp := fun {b} hb =>
-          (hcmplx hcc7 (hbox hb)).trans (div_le_div_of_nonneg_right (le_max_right _ _) hc'_pos.le)
+          (hcmplx ((le_max_left _ _).trans hcc7) (hbox hb)).trans
+            (div_le_div_of_nonneg_right (le_max_right _ _) hc'_pos.le)
         w4_vac := fun {T g} hfeas => by
           have hvac : 0 ≤ -2 * Real.pi * ∫ t in Ioi (0 : ℝ), g t * src.cardyV (c' / 12) t :=
             hfeas.2.2.1
@@ -491,8 +499,8 @@ theorem pmix_weight_b (C : CommonSource) {x₀ : ℝ} (hx₀ : 0 < x₀) :
             ((2 * b) ^ (C.src.w - 1) * asC ((n : ℂ) * tipL b)) - C.src.amplC b‖ ≤ Cc / n) := by
   have hξ := xiStar_pos
   have hA0 := C.at_ (le_refl C.a₀)
-  obtain ⟨Cx, hCx, hreal⟩ := C.src.real_asymp (S := C.a₀) hA0.shift hx₀
-  refine ⟨⟨Cx, max 1 (24 * C.a₀), hCx, fun {n x} hn hx => hreal hn hx⟩, ?_, C.src.amplC_entire, ?_, ?_⟩
+  obtain ⟨Cx, c₁, -, hCx, hreal⟩ := C.src.real_asymp (S := C.a₀) hA0.shift hx₀
+  refine ⟨⟨Cx, c₁, hCx, fun {n x} hn hx => hreal hn hx⟩, ?_, C.src.amplC_entire, ?_, ?_⟩
   · intro x hx
     have hx0 : 0 < x := lt_of_lt_of_le hx₀ hx
     refine ⟨?_, (le_abs_self _).trans (C.src.abs_ampl_le hx0.le)⟩
@@ -519,7 +527,7 @@ theorem pmix_weight_b (C : CommonSource) {x₀ : ℝ} (hx₀ : 0 < x₀) :
           _ ≤ _ := norm_sub_le _ _
       rw [Complex.norm_real, Real.norm_of_nonneg hA_ξ.le] at h2
       linarith
-    · obtain ⟨Cc, c₇, hCc, hc7, hcmplx⟩ := C.src.complex_asymp C.a₀ (m₀ := xiStar / 2)
+    · obtain ⟨Cc, c₇, hCc, hc7, hcmplx⟩ := C.src.complex_asymp (S := C.a₀) hA0.shift (m₀ := xiStar / 2)
         (M₀ := (3 / 2 : ℝ) * xiStar) (half_pos hξ) (mul_nonneg (by positivity) hξ.le)
       refine ⟨Cc, c₇, hCc, fun {n} hn {b} hb => hcmplx hn ?_⟩
       have hr1 : min (1 / 10) (min (xiStar / 2) (δ / 2)) ≤ 1 / 10 := min_le_left _ _

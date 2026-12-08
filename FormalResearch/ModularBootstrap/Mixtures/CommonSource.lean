@@ -158,23 +158,13 @@ namespace MixtureData
 
 variable (M : MixtureData)
 
-/-- `S_max = max_i (r_i + S_i)`, `S_i = ∑_ℓ μ_{i,ℓ}`. -/
-noncomputable def Smax : ℝ :=
-  Finset.univ.sup' ⟨⟨0, M.hs⟩, Finset.mem_univ _⟩ fun i => M.r i + (M.Q i).totalShift
-
-lemma le_Smax (i : Fin M.s) : M.r i + (M.Q i).totalShift ≤ M.Smax :=
-  Finset.le_sup' (fun i => M.r i + (M.Q i).totalShift) (Finset.mem_univ i)
-
-lemma Smax_nonneg : 0 ≤ M.Smax :=
-  (add_nonneg (M.hr ⟨0, M.hs⟩) (M.Q ⟨0, M.hs⟩).totalShift_nonneg).trans (M.le_Smax ⟨0, M.hs⟩)
-
 /-- `‖λ‖_TV = D_tot C`-type bound: for a positive mixture the total variation of the flattened measure is
 `C_mix = ∑_i d_i ∑_u |c_{i,u}| = ∑_i d_i 2^{m_i}`. -/
 theorem toSource_tv : M.toSource.tv = ∑ i, M.d i * 2 ^ (M.m i) := by
-  unfold ShiftSource.tv
-  rw [M.sum_toSource]
+  unfold toSource
+  rw [ofAtoms_tv, M.sum_toSource]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have : ∀ S : Finset (Fin (M.Q i).m), |M.toSource.coef ⟨i, S⟩| = M.d i := fun S => by
+  have : ∀ S : Finset (Fin (M.Q i).m), |M.atomCoef ⟨i, S⟩| = M.d i := fun S => by
     show |M.d i * (-1 : ℝ) ^ S.card| = M.d i
     rw [abs_mul, abs_of_pos (M.hd i), abs_pow, abs_neg, abs_one, one_pow, mul_one]
   simp_rw [this]
@@ -185,10 +175,7 @@ theorem toSource_tv : M.toSource.tv = ∑ i, M.d i * 2 ^ (M.m i) := by
   rfl
 
 /-- Every shift of the flattened mixture is at most `S_max`. -/
-lemma shiftLE_of_Smax {a : ℝ} (ha : M.Smax ≤ a) : M.toSource.ShiftLE a := by
-  rintro ⟨i, S⟩
-  show M.r i + (M.Q i).shiftSum S ≤ a
-  linarith [M.le_Smax i, (M.Q i).shiftSum_le_totalShift S]
+lemma shiftLE_of_Smax {a : ℝ} (ha : M.Smax ≤ a) : M.toSource.ShiftLE a := ha
 
 /-- Floor data of an unshifted component `i₀` (`r_{i₀} = 0`): `Q_0 = Q_{i₀}`, `d_λ = d_{i₀}`. -/
 def floorData (i₀ : Fin M.s) : FloorData M.toSource where

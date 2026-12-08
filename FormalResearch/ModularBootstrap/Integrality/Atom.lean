@@ -328,7 +328,7 @@ theorem int_atom_fixedWeight (prob : FixedWeightProblem) :
         { pos := lt_of_lt_of_le one_pos ((le_max_right _ _).trans ha)
           shift := hshift ha
           prob_shift := (le_max_left _ _).trans ha
-          floor := fun _ _ => by dsimp [F]; rw [one_mul]; exact le_refl _ } }
+          floor := fun _ _ => le_of_eq (by dsimp [F]; rw [one_mul, ofProblem_cardyV]) } }
   obtain ⟨K, a₁, hK, ha₁, hmain⟩ := int_atom_cheb_explicit C
   refine ⟨K, a₁, hK, ha₁, fun {a T δ} ha hT hδ0 hδ1 meas hsupp hres M hM1 hM_ord hM_fl => ?_⟩
   let smeas : SourceCrossingMeasure C.src a :=

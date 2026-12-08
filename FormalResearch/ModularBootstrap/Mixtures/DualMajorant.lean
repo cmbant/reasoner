@@ -236,10 +236,10 @@ lemma SourceDualSetupCore.of_fixedWeight {prob : FixedWeightProblem} {cTilde β�
     SourceDualSetupCore (ShiftSource.ofProblem prob) cTilde β₀ T₀ where
   hc_pos := S.hc_pos
   hshift := (ofProblem_shiftLE_iff prob).2 S.ha
-  hnonneg ht := prob.cardyV_nonneg S.ha ht
+  hnonneg ht := by
+    rw [ofProblem_cardyV]; exact prob.cardyV_nonneg S.ha ht
   hupper ht := by
     have hV := (ofProblem_shiftLE_iff prob).2 S.ha
-    rw [ofProblem_cardyV]
     exact (ShiftSource.ofProblem prob).cardyV_le hV ht
   hβ₀ := S.hβ₀
   hβ₀2 := S.hβ₀2
@@ -301,21 +301,11 @@ lemma neg_gVac_thermalDiff_src_ge {src : ShiftSource} {F : FloorData src} {a γ 
             F.prob.nullPoly (Real.exp (-2 * π / γ))) := hmul
       _ ≤ γ ^ (-(src.w : ℝ)) * src.srcFun a γ⁻¹ := by rw [hdiv]; exact hfl_int
   have hup_term : src.srcFun a γ ≤ src.tv * Real.exp (2 * π * a) := by
-    unfold ShiftSource.srcFun ShiftSource.tv
-    rw [Finset.sum_mul]
-    refine Finset.sum_le_sum fun j _ => ?_
-    have hexp : Real.exp (2 * π * (a - src.shift j) * γ) ≤ Real.exp (2 * π * a) := by
-      refine Real.exp_le_exp.mpr ?_
-      have hs := mul_nonneg (src.hshift j) hγ.le
-      have h1' : 2 * π * (a - src.shift j) * γ ≤ 2 * π * a * γ := by nlinarith [Real.pi_pos]
-      have h2' : 2 * π * a * γ ≤ 2 * π * a * 1 :=
-        mul_le_mul_of_nonneg_left hγ1 (mul_nonneg (by positivity) h.pos.le)
-      linarith
-    calc src.coef j * Real.exp (2 * π * (a - src.shift j) * γ)
-        ≤ |src.coef j| * Real.exp (2 * π * (a - src.shift j) * γ) :=
-          mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le
-      _ ≤ |src.coef j| * Real.exp (2 * π * a) :=
-          mul_le_mul_of_nonneg_left hexp (abs_nonneg _)
+    refine (src.srcFun_le a hγ.le).trans
+      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) src.tv_nonneg)
+    have h2' : 2 * π * a * γ ≤ 2 * π * a * 1 :=
+      mul_le_mul_of_nonneg_left hγ1 (mul_nonneg (by positivity) h.pos.le)
+    linarith
   rw [gVac_thermalDiff_src_eq src a hγ]
   linarith
 

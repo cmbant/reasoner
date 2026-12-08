@@ -763,20 +763,7 @@ theorem crossing_counting_bound_src (src : ShiftSource) {a : ℝ}
         ext t; unfold ShiftSource.cardyDensity; ring
       rw [heq_l, integral_const_mul, h1.2]
     have hF_le : src.srcFun a β⁻¹ ≤ src.tv * Real.exp (2 * π * a / β) := by
-      unfold ShiftSource.srcFun ShiftSource.tv
-      rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun j _ => ?_
-      have hex : Real.exp (2 * π * (a - src.shift j) * β⁻¹) ≤ Real.exp (2 * π * a / β) := by
-        refine Real.exp_le_exp.mpr ?_
-        have := src.hshift j
-        have hβi : 0 ≤ β⁻¹ := inv_nonneg.mpr hβ_pos.le
-        rw [div_eq_mul_inv]
-        nlinarith [mul_nonneg (mul_nonneg (by positivity : (0:ℝ) ≤ 2 * π) this) hβi]
-      calc src.coef j * Real.exp (2 * π * (a - src.shift j) * β⁻¹)
-          ≤ |src.coef j| * Real.exp (2 * π * (a - src.shift j) * β⁻¹) :=
-            mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le
-        _ ≤ |src.coef j| * Real.exp (2 * π * a / β) :=
-            mul_le_mul_of_nonneg_left hex (abs_nonneg _)
+      rw [div_eq_mul_inv]; exact src.srcFun_le a (inv_nonneg.mpr hβ_pos.le)
     calc ∫ t in Ioi 0, thermalDiff src.w β t * src.cardyDensity a t
         ≤ β ^ (-(src.w : ℝ)) * src.srcFun a β⁻¹ := hmono.trans_eq hcard_lap
       _ ≤ β ^ (-(src.w : ℝ)) * (src.tv * Real.exp (2 * π * a / β)) :=

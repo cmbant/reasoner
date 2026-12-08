@@ -181,6 +181,12 @@ lemma xChart_deriv_div (t : ℝ) (ht : t ≠ 0) : deriv xChart t / t = shiftDens
   unfold shiftDensity
   field_simp
 
+/-- `F_A(t) = log (A(x(t)) / A(ξ_*))` (`f` of `pmix:f-ell`). -/
+noncomputable def logAmp (A : ℝ → ℝ) (t : ℝ) : ℝ := Real.log (A (xChart t) / A xiStar)
+
+lemma continuous_xChart : Continuous xChart :=
+  continuous_iff_continuousAt.2 fun t => (xChart_hasDerivAt t).continuousAt
+
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.shift_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms shift_integral

@@ -191,9 +191,7 @@ theorem theoremC15UpperInput_of_common (prob : FixedWeightProblem) : TheoremC15U
         { pos := lt_of_lt_of_le one_pos ((le_max_right _ _).trans ha)
           shift := hshift ha
           prob_shift := (le_max_left _ _).trans ha
-          floor := fun t _ => by
-            rw [one_mul]
-            exact le_refl _ } }
+          floor := fun t _ => le_of_eq (by rw [one_mul, ofProblem_cardyV]; rfl) } }
   obtain ⟨c₂, D, hD, h⟩ := pmix_o1_upper_common C
   refine ⟨max c₂ (max 1 (12 * prob.totalShift)), D, le_max_right _ _, hD, fun {c} hc => ?_⟩
   have := h ((le_max_left _ _).trans hc)

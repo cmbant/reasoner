@@ -30,34 +30,14 @@ open scoped Real FourierTransform
 namespace FormalResearch.ModularBootstrap.Mixtures
 
 open FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.Crossing
+  FormalResearch.ModularBootstrap.FiveTerm.CtuWeightMeasure
+  FormalResearch.ModularBootstrap.FiveTerm.CtuWeightComplexMeasure
   FormalResearch.ModularBootstrap.FixedWeight FormalResearch.ModularBootstrap.Upper.Window
   FormalResearch.ModularBootstrap.Upper.Window.Cardy FormalResearch.ModularBootstrap.Upper.Ramped
   FormalResearch.ModularBootstrap.Upper.Comb FormalResearch.ModularBootstrap.Upper.Membership
   FormalResearch.ModularBootstrap.WeightAxioms FormalResearch.ModularBootstrap.Upper.Hankel FormalResearch.Special
 
 /-! ### The amplitude of a source -/
-
-/-- `x ↦ A(x) = ∑_j coef_j e^{-4π shift_j x}` is Lipschitz on `[0, ∞)`. -/
-lemma ShiftSource.abs_ampl_sub_le (src : ShiftSource) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    |src.ampl x - src.ampl y| ≤ (∑ j, |src.coef j| * (4 * π * src.shift j)) * |x - y| := by
-  unfold ShiftSource.ampl
-  rw [← Finset.sum_sub_distrib, Finset.sum_mul]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-  have hs := src.hshift j
-  have hu : 0 ≤ 4 * π * src.shift j * x := by positivity
-  have hv : 0 ≤ 4 * π * src.shift j * y := by positivity
-  have h1 := abs_exp_neg_sub_le hu hv
-  have e1 : Real.exp (-4 * π * src.shift j * x) = Real.exp (-(4 * π * src.shift j * x)) := by
-    congr 1; ring
-  have e2 : Real.exp (-4 * π * src.shift j * y) = Real.exp (-(4 * π * src.shift j * y)) := by
-    congr 1; ring
-  rw [← mul_sub, abs_mul, e1, e2]
-  have h2 : |4 * π * src.shift j * x - 4 * π * src.shift j * y| = 4 * π * src.shift j * |x - y| := by
-    rw [← mul_sub, abs_mul, abs_of_nonneg (by positivity)]
-  rw [h2] at h1
-  calc |src.coef j| * |Real.exp (-(4 * π * src.shift j * x)) - Real.exp (-(4 * π * src.shift j * y))|
-      ≤ |src.coef j| * (4 * π * src.shift j * |x - y|) := mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
-    _ = _ := by ring
 
 /-- The amplitude of a common source is positive on `(0, ∞)`: `A(x) ≥ d_λ Q_0(e^{-4πx}) > 0`. -/
 lemma CommonSource.ampl_pos (C : CommonSource) {x : ℝ} (hx : 0 < x) : 0 < C.src.ampl x := by
@@ -76,22 +56,22 @@ theorem exists_smoothWeight (C : CommonSource) :
   have hξ := xiStar_pos
   have hA0 := C.at_ (le_refl C.a₀)
   have ha₀ : 0 < C.a₀ := hA0.pos
-  obtain ⟨Cx, hCx, hreal⟩ := C.src.real_asymp (S := C.a₀) hA0.shift (x₀ := xiStar / 2) (half_pos hξ)
+  obtain ⟨Cx, c₁, hc₁, hCx, hreal⟩ := C.src.real_asymp (S := C.a₀) hA0.shift (x₀ := xiStar / 2) (half_pos hξ)
   obtain ⟨CF, cF, hCF, hFb⟩ := cardyFarBoundP_prob (trivialProductProblem C.src.w C.src.hw)
     (x₀ := xiStar + 1 / 2) (by linarith)
-  have hat : ∀ {c' : ℝ}, max (max 1 (24 * C.a₀)) cF ≤ c' → C.F.At (c' / 12) := by
+  have hat : ∀ {c' : ℝ}, max c₁ cF ≤ c' → C.F.At (c' / 12) := by
     intro c' hc'
-    have h1 : 24 * C.a₀ ≤ c' := (le_max_right 1 (24 * C.a₀)).trans ((le_max_left _ _).trans hc')
+    have h1 : 24 * C.a₀ ≤ c' :=
+      (le_max_right 1 (24 * C.a₀)).trans (hc₁.trans ((le_max_left _ _).trans hc'))
     exact C.at_ (by linarith)
   have htv : 0 < C.src.tv := (C.at_ (le_refl C.a₀)).tv_pos
   refine ⟨{ V := fun c' t => C.src.cardyV (c' / 12) t
             A := C.src.ampl
-            c₀ := max (max 1 (24 * C.a₀)) cF
+            c₀ := max c₁ cF
             K := Cx
             hK := hCx
-            L := ∑ j, |C.src.coef j| * (4 * π * C.src.shift j)
-            hL := Finset.sum_nonneg fun j _ => mul_nonneg (abs_nonneg _)
-              (by have := C.src.hshift j; positivity)
+            L := 4 * π * C.src.S * C.src.tv
+            hL := mul_nonneg (mul_nonneg (by positivity) C.src.hS) C.src.tv_nonneg
             Cd := C.src.tv
             hCd := C.src.tv_nonneg
             nonneg := fun {c' t} hc ht => (hat hc).nonneg_V ht
@@ -101,10 +81,10 @@ theorem exists_smoothWeight (C : CommonSource) :
             A_pos := C.ampl_pos hξ
             A_nonneg := fun x hx => (C.ampl_pos (by linarith [hx.1])).le
             A_lip := fun x hx => C.src.abs_ampl_sub_le (by linarith [hx.1]) hξ.le
-            far := ⟨C.src.tv * CF, max (max 1 (24 * C.a₀)) cF, mul_pos htv hCF,
+            far := ⟨C.src.tv * CF, max c₁ cF, mul_pos htv hCF,
               fun c' hc x hx => ?_⟩ }, fun _ _ => rfl, fun _ => rfl⟩
   have hc'0 : 0 < c' := lt_of_lt_of_le one_pos ((le_max_left 1 (24 * C.a₀)).trans
-    ((le_max_left _ _).trans hc))
+    (hc₁.trans ((le_max_left _ _).trans hc)))
   have hx0 : 0 < x := by linarith
   obtain ⟨hv0, hvb⟩ := hFb c' ((le_max_right _ _).trans hc) x hx
   have hVn : 0 ≤ C.src.cardyV (c' / 12) (c' * x ^ 2 / 3) := (hat hc).nonneg_V (by positivity)
@@ -131,7 +111,7 @@ theorem exists_smoothWeight (C : CommonSource) :
 /-- **`pmix:crossing` (b) for a comb of the ramped family** (`pmix:comb-vac`): at a charge `a = c'/12` with the floor,
 for an inner comb `B` (`InnerCombHyp`) whose weight-`w` `K7` conclusion holds for the trivial product `Q ≡ 1` (the decay
 of `h₀`, `ĥ₀` is source free), the function `g_w = ½ (h₀ - ĥ₀)` is in the source test class, its vacuum pairing is
-`g_vac = ½ ∑_j coef_j H₀(b_{a - shift_j}) - π ∫₀^∞ h₀ V dt`, and the comb term is bounded by `C_vac = ‖λ‖_TV`. -/
+`g_vac = ½ ∫ H₀(b_{a - r}) dλ(r) - π ∫₀^∞ h₀ V dt`, and the comb term is bounded by `C_vac = ‖λ‖_TV`. -/
 theorem k7_src {src : ShiftSource} {F : FloorData src} {c' : ℝ} {B : ℂ → ℂ} (hc' : 0 < c')
     (hA : F.At (c' / 12)) (hB : InnerCombHyp c' B)
     (hK : K7ConclusionW (trivialProductProblem src.w src.hw) c' B) :
@@ -139,9 +119,9 @@ theorem k7_src {src : ShiftSource} {F : FloorData src} {c' : ℝ} {B : ℂ → �
         (pairOdd (combProfile c' B) (hankelTransform src.w (combProfile c' B))) ∧
       ((src.gVac (c' / 12)
           (pairOdd (combProfile c' B) (hankelTransform src.w (combProfile c' B))) : ℝ) : ℂ) =
-        (1 / 2 : ℂ) * ∑ j, (src.coef j : ℂ) * combH0 B (bAlpha c' (c' / 12 - src.shift j)) -
+        (1 / 2 : ℂ) * sIntC src.μp src.μn (fun r => combH0 B (bAlpha c' (c' / 12 - r))) -
           (π : ℂ) * ((∫ t in Ioi (0 : ℝ), combProfile c' B t * src.cardyV (c' / 12) t : ℝ) : ℂ) ∧
-      ‖(1 / 2 : ℂ) * ∑ j, (src.coef j : ℂ) * combH0 B (bAlpha c' (c' / 12 - src.shift j))‖ ≤ src.tv := by
+      ‖(1 / 2 : ℂ) * sIntC src.μp src.μn (fun r => combH0 B (bAlpha c' (c' / 12 - r)))‖ ≤ src.tv := by
   obtain ⟨C, hC0, hd, hd', -, -, -⟩ := hK
   have hw := src.hw
   have hF : 𝓕 (radialLift src.w (combProfile c' B)) =
@@ -151,9 +131,9 @@ theorem k7_src {src : ShiftSource} {F : FloorData src} {c' : ℝ} {B : ℂ → �
     continuousOn_hankelTransform hw (hB.integrable_liftW hw hc' hd)
   have hcont : ContinuousOn (combProfile c' B) (Ici 0) := hB.continuousOn_combProfile hc'
   obtain ⟨hmem, -, hvac⟩ := pmix_crossing_b hc' hA hcont hcont' hd hd' hF (hB.stripContinuation hc')
-  refine ⟨hmem, hvac, comb_term_le (fun j => ?_)⟩
-  set α := c' / 12 - src.shift j with hα
-  have hα1 : α ≤ c' / 12 := by linarith [src.hshift j]
+  refine ⟨hmem, hvac, comb_term_le (fun r hr => ?_)⟩
+  set α := c' / 12 - r with hα
+  have hα1 : α ≤ c' / 12 := by linarith [hr.1]
   have hmem' := bAlpha_mem_closedStrip hc' hα1
   have hbim : |(bAlpha c' α).im| ≤ 1 / 2 := hmem'
   have hy0 : 0 ≤ Real.sqrt (3 * α / c') := Real.sqrt_nonneg _

@@ -18,7 +18,7 @@ For a fixed-weight problem `prob` all of whose null shifts equal `h > 0` (`m` fa
 * `gfun_pos`: `g₀(y) = (1 - e^{-hy})^m > 0` for `y > 0`;
 * hence the `FloorProfile` hypotheses (`Profile`) for `λ₀` with `R = m h`.
 
-Also `gfun_eq_ampl`: for any `ShiftSource`, `g(y) = A(y/(4π))`.
+Also `gfun_eq_ampl_ofProblem`: `g(y) = A(y/(4π))` for the atoms of `ofProblem prob`.
 
 All proved.
 -/
@@ -84,7 +84,7 @@ lemma shiftSum_const (s : Finset (Fin prob.m)) : prob.shiftSum s = h * s.card :=
 
 include hμ in
 lemma mom_Q0 (j : ℕ) :
-    mom (ShiftSource.ofProblem prob).coef (ShiftSource.ofProblem prob).shift j =
+    mom (fun s : Finset (Fin prob.m) => (-1 : ℝ) ^ s.card) prob.shiftSum j =
       h ^ j * ∑ s : Finset (Fin prob.m), (-1 : ℝ) ^ s.card * (s.card : ℝ) ^ j := by
   unfold mom
   rw [Finset.mul_sum]
@@ -95,13 +95,13 @@ lemma mom_Q0 (j : ℕ) :
 include hμ in
 /-- `mom₀_j = 0` for `j < m`. -/
 lemma mom_Q0_lt {j : ℕ} (hj : j < prob.m) :
-    mom (ShiftSource.ofProblem prob).coef (ShiftSource.ofProblem prob).shift j = 0 := by
+    mom (fun s : Finset (Fin prob.m) => (-1 : ℝ) ^ s.card) prob.shiftSum j = 0 := by
   rw [mom_Q0 prob hμ, sum_alt_card_pow_lt hj, mul_zero]
 
 include hμ in
 /-- `b₀ = (-1)^m mom₀_m = h^m m!`. -/
 lemma b_Q0 :
-    (-1 : ℝ) ^ prob.m * mom (ShiftSource.ofProblem prob).coef (ShiftSource.ofProblem prob).shift prob.m =
+    (-1 : ℝ) ^ prob.m * mom (fun s : Finset (Fin prob.m) => (-1 : ℝ) ^ s.card) prob.shiftSum prob.m =
       h ^ prob.m * (prob.m.factorial : ℝ) := by
   rw [mom_Q0 prob hμ, sum_alt_card_pow_self]
   have : ((-1 : ℝ) ^ prob.m) * ((-1) ^ prob.m) = 1 := by rw [← mul_pow]; simp
@@ -111,7 +111,7 @@ lemma b_Q0 :
 
 include hμ in
 lemma zmass_Q0 (hh : 0 < h) :
-    zmass (ShiftSource.ofProblem prob).coef (ShiftSource.ofProblem prob).shift = 1 := by
+    zmass (fun s : Finset (Fin prob.m) => (-1 : ℝ) ^ s.card) prob.shiftSum = 1 := by
   have hiff : ∀ s : Finset (Fin prob.m), prob.shiftSum s = 0 ↔ s = ∅ := by
     intro s
     rw [shiftSum_const prob hμ]
@@ -134,18 +134,16 @@ lemma zmass_Q0 (hh : 0 < h) :
 
 end Q0
 
-/-- `g(y) = A(y/(4π))` for a shift source. -/
-lemma gfun_eq_ampl (src : ShiftSource) (y : ℝ) :
-    gfun src.coef src.shift y = src.ampl (y / (4 * π)) := by
-  unfold gfun ShiftSource.ampl
+/-- `g(y) = A(y/(4π))` for the atoms of a fixed-weight problem. -/
+lemma gfun_eq_ampl_ofProblem (prob : FixedWeightProblem) (y : ℝ) :
+    gfun (fun s : Finset (Fin prob.m) => (-1 : ℝ) ^ s.card) prob.shiftSum y =
+      (ShiftSource.ofProblem prob).ampl (y / (4 * π)) := by
+  unfold ShiftSource.ofProblem
+  rw [ofAtoms_ampl]
+  unfold gfun
   refine Finset.sum_congr rfl fun j _ => ?_
   congr 2
   field_simp [Real.pi_pos.ne']
-
-/-- Positivity of the amplitude (`A > 0` on `(0,∞)`) is positivity of `g` on `(0,∞)`. -/
-lemma gfun_pos_of_ampl_pos (src : ShiftSource) (hA : ∀ x : ℝ, 0 < x → 0 < src.ampl x) {y : ℝ}
-    (hy : 0 < y) : 0 < gfun src.coef src.shift y := by
-  rw [gfun_eq_ampl]; exact hA _ (by positivity)
 
 lemma ampl_Q0_pos (prob : FixedWeightProblem) {x : ℝ} (hx : 0 < x) :
     0 < (ShiftSource.ofProblem prob).ampl x := by
@@ -155,11 +153,11 @@ lemma ampl_Q0_pos (prob : FixedWeightProblem) {x : ℝ} (hx : 0 < x) :
 
 /-- The comparison source `λ₀` of `Q₀ = (1 - q^h)^m` satisfies the `Profile` hypotheses with `R = m h`. -/
 theorem profile_Q0 (prob : FixedWeightProblem) {h : ℝ} (hh : 0 < h) (hμ : ∀ l, prob.μ l = h) :
-    Profile (ShiftSource.ofProblem prob).coef (ShiftSource.ofProblem prob).shift
+    Profile (fun s : Finset (Fin prob.m) => (-1 : ℝ) ^ s.card) prob.shiftSum
       (prob.m * h) prob.m where
   hR := by positivity
   hr := fun (s : Finset (Fin prob.m)) => by
-    refine ⟨(ShiftSource.ofProblem prob).hshift s, ?_⟩
+    refine ⟨prob.shiftSum_nonneg s, ?_⟩
     show prob.shiftSum s ≤ prob.m * h
     rw [shiftSum_const prob hμ]
     have : (s.card : ℝ) ≤ prob.m := by
@@ -168,7 +166,8 @@ theorem profile_Q0 (prob : FixedWeightProblem) {h : ℝ} (hh : 0 < h) (hμ : ∀
   hm j hj := mom_Q0_lt prob hμ hj
   hb := by rw [b_Q0 prob hμ]; positivity
   hZ := by rw [zmass_Q0 prob hμ hh]; exact one_pos
-  hg y hy := gfun_pos_of_ampl_pos _ (fun x hx => ampl_Q0_pos prob hx) hy
+  hg y hy := by
+    rw [gfun_eq_ampl_ofProblem]; exact ampl_Q0_pos prob (by positivity)
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.FloorCriterion.profile_Q0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

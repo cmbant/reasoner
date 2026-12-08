@@ -771,7 +771,9 @@ lemma FcOf_virasoro (c : ℝ) : FcOf virasoroUpperDatum c = FcVir c := by
 
 lemma srcOf_virasoro : srcOf virasoroUpperDatum = srcVir := rfl
 
-lemma VkerOf_virasoro : VkerOf virasoroUpperDatum = Vker := rfl
+lemma VkerOf_virasoro : VkerOf virasoroUpperDatum = Vker := by
+  funext c t
+  exact (Mixtures.ofProblem_cardyV Crossing.virasoroProblem (c / 12) t).symm
 
 lemma BDOf_virasoro (P : UpperParams) (c d : ℝ)
     (hsh : ∀ j : ℕ, xiStar ≤ chiSh P.toCutoffParams c ((j + 2 : ℕ) : ℝ))

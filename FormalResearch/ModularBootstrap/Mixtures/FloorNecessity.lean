@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.CommonSource
 # PM-S0 necessity: the uniform Cardy floor forces `λ({0}) > 0` and `A > 0`
 (`positive_mixtures.tex`, Proposition PM-S0 `pmix:floor-criterion`, necessity half)
 
-For an atomic signed shift source `src` (`ShiftSource`) and floor data `F` (`FloorData`): if the floor
+For a signed shift source `src` (`ShiftSource`) and floor data `F` (`FloorData`): if the floor
 `V_a ≥ d V_{w,Q₀}(a)` of `ds:source-floor` holds at **one** admissible charge `a` (`F.At a`), then
 
 * `A(x) ≥ d Q₀(e^{-4π x})` for every `x > 0` (`FloorData.At.ampl_ge`), by integrating the floor against
@@ -16,8 +16,7 @@ For an atomic signed shift source `src` (`ShiftSource`) and floor data `F` (`Flo
 * hence `λ({0}) > 0` and `A(x) > 0` for `x > 0` (`FloorData.At.criterion`), the criterion
   `(ds:uniform-floor)`.
 
-Scope: atomic `λ` (finite family of atoms). The compact signed measure of the paper is not covered.
-`λ({0})` is `ShiftSource.zeroMass`, the total coefficient of the atoms at shift `0`.
+`λ({0})` is `ShiftSource.zeroMass`; the compact signed measure of the paper is covered.
 -/
 
 @[expose] public section
@@ -28,43 +27,6 @@ open scoped Real
 namespace FormalResearch.ModularBootstrap.Mixtures
 
 open FormalResearch.ModularBootstrap.Crossing
-
-namespace ShiftSource
-
-variable (src : ShiftSource)
-
-/-- `λ({0})`: the total coefficient of the atoms at shift `0`. -/
-noncomputable def zeroMass : ℝ := ∑ j ∈ Finset.univ.filter fun j => src.shift j = 0, src.coef j
-
-/-- `srcFun a (2x) = e^{4π a x} A(x)`. -/
-lemma srcFun_two_mul (a x : ℝ) : src.srcFun a (2 * x) = Real.exp (4 * π * a * x) * src.ampl x := by
-  unfold srcFun ampl
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have : Real.exp (2 * π * (a - src.shift j) * (2 * x)) =
-      Real.exp (4 * π * a * x) * Real.exp (-4 * π * src.shift j * x) := by
-    rw [← Real.exp_add]; congr 1; ring
-  rw [this]; ring
-
-/-- `A(x) → λ({0})` as `x → ∞`. -/
-lemma tendsto_ampl_atTop : Tendsto src.ampl atTop (𝓝 src.zeroMass) := by
-  have hz : src.zeroMass = ∑ j, (if src.shift j = 0 then src.coef j else 0) := by
-    unfold zeroMass; rw [Finset.sum_filter]
-  rw [hz]
-  unfold ampl
-  refine tendsto_finsetSum _ fun j _ => ?_
-  by_cases h0 : src.shift j = 0
-  · simp [h0]
-  · have hpos : 0 < src.shift j := lt_of_le_of_ne (src.hshift j) (Ne.symm h0)
-    simp only [h0, ite_false]
-    have h1 : Tendsto (fun x : ℝ => -4 * π * src.shift j * x) atTop atBot := by
-      have hneg : -4 * π * src.shift j < 0 := by
-        have := mul_pos Real.pi_pos hpos; linarith
-      exact tendsto_id.const_mul_atTop_of_neg hneg
-    have := (Real.tendsto_exp_atBot.comp h1).const_mul (src.coef j)
-    simpa using this
-
-end ShiftSource
 
 /-- `Q₀(q) = ∏_l (1 - q^{μ_l}) > 0` on `(0, 1)`. -/
 lemma nullPoly_pos_of_lt_one (prob : FixedWeightProblem) {q : ℝ} (hq0 : 0 < q)
@@ -116,7 +78,8 @@ theorem ampl_ge (h : F.At a) {x : ℝ} (hx : 0 < x) :
       ∫ t in Ioi (0 : ℝ), src.cardyV a t * Real.exp (-2 * π * β * t) := by
     rw [← integral_const_mul]
     refine setIntegral_mono_on (hI0.const_mul F.d) hI1 measurableSet_Ioi fun t ht => ?_
-    have h1 : F.d * P.cardyV a t ≤ src.cardyV a t := h.floor t ht
+    have h1 : F.d * P.cardyV a t ≤ src.cardyV a t := by
+      rw [hP, ofProblem_cardyV]; exact h.floor t ht
     have h2 := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (-2 * π * β * t)).le
     calc F.d * (P.cardyV a t * Real.exp (-2 * π * β * t))
         = F.d * P.cardyV a t * Real.exp (-2 * π * β * t) := by ring

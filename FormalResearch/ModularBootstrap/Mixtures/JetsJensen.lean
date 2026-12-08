@@ -220,12 +220,6 @@ lemma sum_jensenWeight : ∑ i, M.jensenWeight i = 1 := by
 
 end MixtureData
 
-/-- `F_A(t) = log (A(x(t)) / A(ξ_*))` (`f` of `pmix:f-ell`). -/
-noncomputable def logAmp (A : ℝ → ℝ) (t : ℝ) : ℝ := Real.log (A (xChart t) / A xiStar)
-
-lemma continuous_xChart : Continuous xChart :=
-  continuous_iff_continuousAt.2 fun t => (xChart_hasDerivAt t).continuousAt
-
 namespace MixtureData
 
 variable (M : MixtureData)

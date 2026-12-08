@@ -199,26 +199,30 @@ noncomputable def _root_.FormalResearch.ModularBootstrap.WeightAxioms.FixedWeigh
   hcQ_le := W.hcQ_le
   C_V := W.C_V
   hCV_nn := W.hCV_nn
-  w1_sup := fun {g} hg {t} ht => W.w1_sup ((ofProblem_testClass_iff prob).mp hg) ht
-  w1_strip := fun {g} hg => W.w1_strip ((ofProblem_testClass_iff prob).mp hg)
-  w2_pos := fun {t} ht => W.w2_pos ht
-  w2_floor := fun {t} ht h4 => W.w2_floor ht h4
-  w2_ker_le := fun {t} ht => W.w2_ker_le ht
-  w2_band := fun {t} ht => W.w2_band ht
-  w2_up := fun {t} ht h => W.w2_up ht h
+  w1_sup := fun {g} hg {t} ht => by
+    simpa only [ofProblem_cardyNorm] using W.w1_sup ((ofProblem_testClass_iff prob).mp hg) ht
+  w1_strip := fun {g} hg => by
+    simpa only [ofProblem_cardyNorm] using W.w1_strip ((ofProblem_testClass_iff prob).mp hg)
+  w2_pos := fun {t} ht => by simpa only [ofProblem_cardyV] using W.w2_pos ht
+  w2_floor := fun {t} ht h4 => by simpa only [ofProblem_cardyV] using W.w2_floor ht h4
+  w2_ker_le := fun {t} ht => by simpa only [ofProblem_cardyV, ofProblem_w] using W.w2_ker_le ht
+  w2_band := fun {t} ht => by simpa only [ofProblem_cardyV, ofProblem_w] using W.w2_band ht
+  w2_up := fun {t} ht h => by simpa only [ofProblem_cardyV, ofProblem_w] using W.w2_up ht h
   w3_Q_holo := W.w3_Q_holo
   w3_Q_ne_zero := fun {b} hb => W.w3_Q_ne_zero hb
   w3_Q_real_bounds := fun {x} hx => W.w3_Q_real_bounds hx
-  w3_real_asymp := fun {x} hx => W.w3_real_asymp hx
+  w3_real_asymp := fun {x} hx => by
+    simpa only [ofProblem_cardyV, ofProblem_w] using W.w3_real_asymp hx
   w3_complex_holo := by
     have h : ∀ b : ℂ, (ShiftSource.ofProblem prob).cardyVC (c' / 12) ((c' : ℂ) * b ^ 2 / 3) =
         cardyVC prob (c' / 12) ((c' : ℂ) * b ^ 2 / 3) := fun b => ofProblem_cardyVC prob _ _
     refine ⟨?_, fun x => ?_⟩
     · simpa only [h] using W.w3_complex_holo.1
-    · rw [ofProblem_cardyVC]; exact W.w3_complex_holo.2 x
+    · rw [ofProblem_cardyVC, ofProblem_cardyV]; exact W.w3_complex_holo.2 x
   w3_complex_asymp := fun {b} hb => by
     rw [ofProblem_cardyVC]; exact W.w3_complex_asymp hb
-  w4_vac := fun {T g} hg => W.w4_vac ((ofProblem_isWeaklyFeasible_iff prob).mp hg)
+  w4_vac := fun {T g} hg => by
+    simpa only [ofProblem_cardyV] using W.w4_vac ((ofProblem_isWeaklyFeasible_iff prob).mp hg)
 
 /-- Uniform bridge: `FixedWeightUniformAxioms prob` gives `SourceUniformAxioms (ofProblem prob)`. -/
 noncomputable def _root_.FormalResearch.ModularBootstrap.WeightAxioms.FixedWeightUniformAxioms.toSourceUniformAxioms

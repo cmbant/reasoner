@@ -58,17 +58,37 @@ def Q (i : Fin M.s) : FixedWeightProblem where
 
 @[simp] lemma Q_w (i : Fin M.s) : (M.Q i).w = M.w := rfl
 
-/-- Flattening of a mixture into an atomic shift source (atoms `(i, S)`). -/
-noncomputable def toSource : ShiftSource where
-  w := M.w
-  hw := M.hw
-  ι := Σ i : Fin M.s, Finset (Fin (M.Q i).m)
-  coef x := M.d x.1 * (-1 : ℝ) ^ x.2.card
-  shift x := M.r x.1 + (M.Q x.1).shiftSum x.2
-  hshift _ := add_nonneg (M.hr _) ((M.Q _).shiftSum_nonneg _)
+/-- Coefficient `d_i (-1)^{|S|}` of the atom `(i, S)` of the flattened mixture. -/
+noncomputable def atomCoef (x : Σ i : Fin M.s, Finset (Fin (M.Q i).m)) : ℝ := M.d x.1 * (-1 : ℝ) ^ x.2.card
+
+/-- Shift `r_i + ∑_{ℓ ∈ S} μ_{i,ℓ}` of the atom `(i, S)` of the flattened mixture. -/
+noncomputable def atomShift (x : Σ i : Fin M.s, Finset (Fin (M.Q i).m)) : ℝ := M.r x.1 + (M.Q x.1).shiftSum x.2
+
+/-- `S_max = max_i (r_i + S_i)`, `S_i = ∑_ℓ μ_{i,ℓ}`. -/
+noncomputable def Smax : ℝ :=
+  Finset.univ.sup' ⟨⟨0, M.hs⟩, Finset.mem_univ _⟩ fun i => M.r i + (M.Q i).totalShift
+
+lemma le_Smax (i : Fin M.s) : M.r i + (M.Q i).totalShift ≤ M.Smax :=
+  Finset.le_sup' (fun i => M.r i + (M.Q i).totalShift) (Finset.mem_univ i)
+
+lemma Smax_nonneg : 0 ≤ M.Smax :=
+  (add_nonneg (M.hr ⟨0, M.hs⟩) (M.Q ⟨0, M.hs⟩).totalShift_nonneg).trans (M.le_Smax ⟨0, M.hs⟩)
+
+lemma atomShift_bounds (x : Σ i : Fin M.s, Finset (Fin (M.Q i).m)) :
+    0 ≤ M.atomShift x ∧ M.atomShift x ≤ M.Smax :=
+  ⟨add_nonneg (M.hr _) ((M.Q _).shiftSum_nonneg _), by
+    have := M.le_Smax x.1
+    have := (M.Q x.1).shiftSum_le_totalShift x.2
+    unfold atomShift; linarith⟩
+
+/-- Flattening of a mixture into an atomic shift source (atoms `(i, S)`; `S = S_max`). -/
+noncomputable def toSource : ShiftSource :=
+  ShiftSource.ofAtoms M.w M.hw M.atomCoef M.atomShift M.Smax M.Smax_nonneg M.atomShift_bounds
+
+@[simp] lemma toSource_w : M.toSource.w = M.w := rfl
 
 /-- Sums over the atoms split as `∑_i ∑_S`. -/
-lemma sum_toSource {β : Type*} [AddCommMonoid β] (f : M.toSource.ι → β) :
+lemma sum_toSource {β : Type*} [AddCommMonoid β] (f : (Σ i : Fin M.s, Finset (Fin (M.Q i).m)) → β) :
     ∑ x, f x = ∑ i, ∑ S : Finset (Fin (M.Q i).m), f ⟨i, S⟩ :=
   Fintype.sum_sigma _
 
@@ -76,8 +96,8 @@ lemma sum_toSource {β : Type*} [AddCommMonoid β] (f : M.toSource.ι → β) :
 Cardy weights at the shifted charges `a - r_i`. -/
 theorem toSource_cardyV (a t : ℝ) :
     M.toSource.cardyV a t = ∑ i, M.d i * (M.Q i).cardyV (a - M.r i) t := by
-  unfold ShiftSource.cardyV
-  rw [M.sum_toSource]
+  unfold toSource
+  rw [ofAtoms_cardyV, M.sum_toSource]
   refine Finset.sum_congr rfl fun i _ => ?_
   unfold FixedWeightProblem.cardyV
   rw [Finset.mul_sum]
@@ -91,18 +111,21 @@ theorem toSource_cardyV (a t : ℝ) :
 theorem toSource_ampl (x : ℝ) :
     M.toSource.ampl x =
       ∑ i, M.d i * Real.exp (-4 * π * M.r i * x) * (M.Q i).nullPoly (Real.exp (-4 * π * x)) := by
-  unfold ShiftSource.ampl
-  rw [M.sum_toSource]
+  unfold toSource
+  rw [ofAtoms_ampl, M.sum_toSource]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← ofProblem_ampl (M.Q i) x, mul_assoc, ShiftSource.ampl, Finset.mul_sum, Finset.mul_sum]
+  rw [mul_assoc, (M.Q i).nullPoly_eq_sum (Real.exp_pos _).le, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun S _ => ?_
   show M.d i * (-1 : ℝ) ^ S.card * Real.exp (-4 * π * (M.r i + (M.Q i).shiftSum S) * x) =
     M.d i * (Real.exp (-4 * π * M.r i * x) * ((-1 : ℝ) ^ S.card *
-      Real.exp (-4 * π * (M.Q i).shiftSum S * x)))
+      Real.exp (-4 * π * x) ^ (M.Q i).shiftSum S))
+  have hrpow : Real.exp (-4 * π * x) ^ (M.Q i).shiftSum S =
+      Real.exp (-4 * π * x * (M.Q i).shiftSum S) := by
+    rw [Real.rpow_def_of_pos (Real.exp_pos _), Real.log_exp]
   have : Real.exp (-4 * π * (M.r i + (M.Q i).shiftSum S) * x) =
-      Real.exp (-4 * π * M.r i * x) * Real.exp (-4 * π * (M.Q i).shiftSum S * x) := by
+      Real.exp (-4 * π * M.r i * x) * Real.exp (-4 * π * x * (M.Q i).shiftSum S) := by
     rw [← Real.exp_add]; congr 1; ring
-  rw [this]
+  rw [hrpow, this]
   ring
 
 /-- **`v_n(β) = ∑_i d_i e^{2π(a - r_i)β} Q_i(e^{-2πβ})`** (`pmix:vn`). -/
@@ -110,8 +133,8 @@ theorem toSource_srcFun (a β : ℝ) :
     M.toSource.srcFun a β =
       ∑ i, M.d i * Real.exp (2 * π * (a - M.r i) * β) *
         (M.Q i).nullPoly (Real.exp (-2 * π * β)) := by
-  unfold ShiftSource.srcFun
-  rw [M.sum_toSource]
+  unfold toSource
+  rw [ofAtoms_srcFun, M.sum_toSource]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [mul_assoc, (M.Q i).nullPoly_eq_sum (Real.exp_pos _).le, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun S _ => ?_
@@ -164,7 +187,8 @@ lemma rebase_exists_zero : ∃ i, M.rebase.r i = 0 := by
 `a' = a - r_min` has the weight `V_mix` of the original at `a`. -/
 theorem rebase_cardyV (a t : ℝ) :
     M.rebase.toSource.cardyV (a - M.rmin) t = M.toSource.cardyV a t := by
-  unfold ShiftSource.cardyV
+  unfold toSource
+  rw [ofAtoms_cardyV, ofAtoms_cardyV]
   refine Finset.sum_congr rfl fun x _ => ?_
   show M.d x.1 * (-1 : ℝ) ^ x.2.card *
       kernelK M.w (a - M.rmin - (M.r x.1 - M.rmin + (M.Q x.1).shiftSum x.2)) t =
@@ -175,7 +199,8 @@ theorem rebase_cardyV (a t : ℝ) :
 /-- **`pmix:rebase` (a)**: the source `v_n` is identical, `v_n(β) = v'_{n'}(β)` (`a' = a - r_min`). -/
 theorem rebase_srcFun (a β : ℝ) :
     M.rebase.toSource.srcFun (a - M.rmin) β = M.toSource.srcFun a β := by
-  unfold ShiftSource.srcFun
+  unfold toSource
+  rw [ofAtoms_srcFun, ofAtoms_srcFun]
   refine Finset.sum_congr rfl fun x _ => ?_
   show M.d x.1 * (-1 : ℝ) ^ x.2.card *
       Real.exp (2 * π * (a - M.rmin - (M.r x.1 - M.rmin + (M.Q x.1).shiftSum x.2)) * β) =

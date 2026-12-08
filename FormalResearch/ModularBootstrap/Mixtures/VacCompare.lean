@@ -99,15 +99,14 @@ theorem cmp_window (C : CommonSource) (S : ℝ) {δ : ℝ} (hδ : 0 < δ) :
         δ * C.src.triv.cardyV (c' / 12) (c' * (xiStar + lambdaComb c' * σ) ^ 2 / 3) := by
   have hξ := xiStar_pos
   have hA0 := C.at_ (le_refl C.a₀)
-  obtain ⟨Cx, hCx, hreal⟩ := C.src.real_asymp (S := C.a₀) hA0.shift (x₀ := xiStar / 2) (half_pos hξ)
+  obtain ⟨Cx, c₁, hc₁, hCx, hreal⟩ := C.src.real_asymp (S := C.a₀) hA0.shift (x₀ := xiStar / 2) (half_pos hξ)
   obtain ⟨C1, hC1, htriv⟩ := cardyV_asymptotic_real C.src.triv (x₀ := xiStar / 2) (half_pos hξ)
-  set L : ℝ := ∑ j, |C.src.coef j| * (4 * π * C.src.shift j) with hL
-  have hL0 : 0 ≤ L := Finset.sum_nonneg fun j _ => mul_nonneg (abs_nonneg _)
-    (by have := C.src.hshift j; positivity)
+  set L : ℝ := 4 * π * C.src.S * C.src.tv with hL
+  have hL0 : 0 ≤ L := mul_nonneg (mul_nonneg (by positivity) C.src.hS) C.src.tv_nonneg
   set As : ℝ := C.src.ampl xiStar with hAs
   have hAs0 : 0 < As := C.ampl_pos hξ
   have hδ4 : 0 < δ / 4 := by positivity
-  filter_upwards [eventually_ge_atTop (max 1 (24 * C.a₀)), eventually_ge_atTop (2 * C1 + 1),
+  filter_upwards [eventually_ge_atTop (max (max 1 (24 * C.a₀)) c₁), eventually_ge_atTop (2 * C1 + 1),
     lambda_mul_le (S * L) hδ4, lambda_mul_le S (half_pos hξ),
     eventually_ge_atTop (4 * (Cx + As * C1) / δ + 1), eventually_gt_atTop (0 : ℝ)]
     with c' hc1 hc2 hlL hlS hc3 hc0 σ hσ
@@ -121,8 +120,8 @@ theorem cmp_window (C : CommonSource) (S : ℝ) {δ : ℝ} (hδ : 0 < δ) :
   have hSx : 0 < (2 * x) ^ (C.src.w - 1) * besselAs (c' * (2 * π * x / 3)) :=
     mul_pos (by positivity) (besselAs_pos (by positivity))
   set Sx : ℝ := (2 * x) ^ (C.src.w - 1) * besselAs (c' * (2 * π * x / 3)) with hSxdef
-  have e1 := hreal hc1 hx
-  have e2 := htriv (c' := c') (x := x) (by simpa using (le_max_left (1 : ℝ) _).trans hc1) hx
+  have e1 := hreal ((le_max_right _ _).trans hc1) hx
+  have e2 := htriv (c' := c') (x := x) (by simpa using (le_max_left (1 : ℝ) _).trans ((le_max_left _ _).trans hc1)) hx
   rw [trivialProductProblem_nullPoly] at e2
   set Vs : ℝ := C.src.cardyV (c' / 12) (c' * x ^ 2 / 3) with hVs
   set Vt : ℝ := C.src.triv.cardyV (c' / 12) (c' * x ^ 2 / 3) with hVt
@@ -191,7 +190,9 @@ noncomputable def psiAirySrc (src : ShiftSource) (c : ℝ) (g : ℝ → ℝ) (u 
 noncomputable def psiScaleSrc (src : ShiftSource) (c : ℝ) : ℝ := 2 / (CStar * FKc src.qMix 1 c)
 
 lemma psiAirySrc_ofProblem (prob : FixedWeightProblem) (c : ℝ) (g : ℝ → ℝ) (u : ℝ) :
-    psiAirySrc (ShiftSource.ofProblem prob) c g u = psiAiry prob c g u := rfl
+    psiAirySrc (ShiftSource.ofProblem prob) c g u = psiAiry prob c g u := by
+  unfold psiAirySrc psiAiry
+  rw [ofProblem_cardyV]
 
 lemma psiScaleSrc_pos (C : CommonSource) {c : ℝ} (hc : 0 < c) : 0 < psiScaleSrc C.src c := by
   have := FKc_pos C.qMix_pos 1 hc

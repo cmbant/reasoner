@@ -39,9 +39,8 @@ theorem problemFloor_at (prob : FixedWeightProblem) {a : ℝ} (ha : max prob.tot
   { pos := lt_of_lt_of_le one_pos ((le_max_right _ _).trans ha)
     shift := (ofProblem_shiftLE_iff prob).2 ((le_max_left _ _).trans ha)
     prob_shift := (le_max_left _ _).trans ha
-    floor := fun _ _ => by
-      rw [show (problemFloor prob).d = 1 from rfl, one_mul]
-      exact le_refl _ }
+    floor := fun _ _ => le_of_eq (by
+      rw [show (problemFloor prob).d = 1 from rfl, one_mul, ofProblem_cardyV]) }
 
 /-- **General-weight A3**: `E5Of D` gives membership `g ∈ Ā` of the upper test for `D.prob`,
 uniformly in the shell of `E5Of D` (`cts:upper-design` (3), `ctu:upper-transfer`, `pmix_crossing_b`). -/

@@ -63,7 +63,7 @@ noncomputable def fixedWeightCommonSource (prob : FixedWeightProblem) : CommonSo
       { pos := lt_of_lt_of_le one_pos ((le_max_right _ _).trans ha)
         shift := (ofProblem_shiftLE_iff prob).2 ((le_max_left _ _).trans ha)
         prob_shift := (le_max_left _ _).trans ha
-        floor := fun _ _ => by simp only [one_mul]; exact le_refl _ } }
+        floor := fun _ _ => le_of_eq (by simp only [one_mul, ofProblem_cardyV]) } }
 
 /-- **Theorem INT-1 (`int:atom`)** at fixed weight `(H_w)` with the quadratic floor `640 (M+1)²`
 (`int:cheb`): the analogue of `int_atom_fixedWeight` for the paper's floor `C_filt (M+1)²`. -/

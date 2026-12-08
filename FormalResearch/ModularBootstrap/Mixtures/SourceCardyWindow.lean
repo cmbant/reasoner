@@ -400,23 +400,27 @@ theorem src_cardyV_mul_jAiry_window_ratio (C : CommonSource) {M : ℝ} :
             Real.exp (-(c * (2 * Real.pi / 3) * (x - x₀))) - 1| ≤ ε ∧
         |c * (2 * Real.pi / 3) * (x - x₀)| ≤ q * |t - t₀| ∧
         |q - Real.pi / xiStar| ≤ ε := by
-  have hc0 : (1 : ℝ) ≤ max (max 1 (24 * C.a₀)) (12 * C.a₀) :=
-    le_trans (le_max_left _ _) (le_max_left _ _)
-  have hV_ex : ∃ C_V : ℝ, ∀ {c' x : ℝ}, max (max 1 (24 * C.a₀)) (12 * C.a₀) ≤ c' → xiStar / 2 ≤ x →
+  obtain ⟨K, c₁, -, -, hK⟩ := C.src.real_asymp (S := C.a₀) (C.at_ (le_refl C.a₀)).shift
+    (half_pos xiStar_pos)
+  have hc0 : (1 : ℝ) ≤ max (max (max 1 (24 * C.a₀)) (12 * C.a₀)) c₁ :=
+    le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_max_left _ _)
+  have hV_ex : ∃ C_V : ℝ, ∀ {c' x : ℝ}, max (max (max 1 (24 * C.a₀)) (12 * C.a₀)) c₁ ≤ c' →
+      xiStar / 2 ≤ x →
       |C.src.cardyV (c' / 12) (c' * x ^ 2 / 3) /
-        ((2 * x) ^ (C.src.w - 1) * besselAs (c' * (2 * Real.pi * x / 3))) - C.src.ampl x| ≤ C_V / c' := by
-    obtain ⟨K, _, hK⟩ := C.src.real_asymp (S := C.a₀) (C.at_ (le_refl C.a₀)).shift
-      (half_pos xiStar_pos)
-    exact ⟨K, fun {c' x} hc' hx => hK (le_trans (le_max_left _ _) hc') hx⟩
-  have hVpos : ∀ {c t : ℝ}, max (max 1 (24 * C.a₀)) (12 * C.a₀) ≤ c → 0 < t →
+        ((2 * x) ^ (C.src.w - 1) * besselAs (c' * (2 * Real.pi * x / 3))) - C.src.ampl x| ≤ C_V / c' :=
+    ⟨K, fun {c' x} hc' hx => hK (le_trans (le_max_right _ _) hc') hx⟩
+  have hVpos : ∀ {c t : ℝ}, max (max (max 1 (24 * C.a₀)) (12 * C.a₀)) c₁ ≤ c → 0 < t →
       0 < C.src.cardyV (c / 12) t := by
     intro c t hc ht
     have h12 : C.a₀ ≤ c / 12 := by
-      have := le_trans (le_max_right _ _) hc
+      have := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hc
       linarith
     exact (C.at_ h12).pos_V ht
-  exact cardyV_window_ratio_of_amp (V := fun a t => C.src.cardyV a t) (A := C.src.ampl)
-    (w := C.src.w) hc0 C.src.continuous_ampl.continuousAt (C.ampl_pos xiStar_pos) hV_ex hVpos
+  intro ε hε
+  obtain ⟨c₀, hc₀, h⟩ := cardyV_window_ratio_of_amp (V := fun a t => C.src.cardyV a t)
+    (A := C.src.ampl) (w := C.src.w) (M := M) hc0 C.src.continuous_ampl.continuousAt
+    (C.ampl_pos xiStar_pos) hV_ex hVpos ε hε
+  exact ⟨c₀, (le_max_left _ _).trans hc₀, h⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.src_cardyV_mul_jAiry_window_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

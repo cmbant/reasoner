@@ -1,7 +1,6 @@
 module
 
 public import FormalResearch.ModularBootstrap.Mixtures.JetsOuter
-public import FormalResearch.ModularBootstrap.Mixtures.JetsJensen
 public import FormalResearch.ModularBootstrap.FiveTerm.VirasoroG3Main
 
 /-!

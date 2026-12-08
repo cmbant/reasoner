@@ -73,7 +73,9 @@ lemma red_ge (h : F.At a) {t : ℝ} (ht : 0 < t) :
   have h1 := h.lower ht
   have e1 := src.cardyV_eq_pow_mul_reduced a t
   have e2 : F.prob.cardyV a t = t ^ (src.w - 1) * (ShiftSource.ofProblem F.prob).cardyVReduced a t :=
-    (ShiftSource.ofProblem F.prob).cardyV_eq_pow_mul_reduced a t
+    by
+    have := (ShiftSource.ofProblem F.prob).cardyV_eq_pow_mul_reduced a t
+    rwa [ofProblem_cardyV] at this
   rw [e1, e2] at h1
   have hp : 0 < t ^ (src.w - 1) := pow_pos ht _
   refine le_of_mul_le_mul_left ?_ hp
@@ -96,7 +98,7 @@ theorem crossingBounds (h : F.At a) : CrossingBounds src a where
     have e2 : (trivialProductProblem src.w src.hw).rhoDensity a t =
         (((src.w - 1).factorial : ℝ) / (2 * π) ^ src.w * (2 * π)) *
           (unitSource src).cardyVReduced a t := by
-      exact rho_eq (unitSource src) a t
+      rw [← ofProblem_rhoDensity]; exact rho_eq (unitSource src) a t
     rw [e2] at h2
     calc src.rhoDensity a t
         = (((src.w - 1).factorial : ℝ) / (2 * π) ^ src.w * (2 * π)) * src.cardyVReduced a t := e1
@@ -121,7 +123,7 @@ theorem crossingBounds (h : F.At a) : CrossingBounds src a where
     have e2 : F.prob.rhoDensity a t =
         (((src.w - 1).factorial : ℝ) / (2 * π) ^ src.w * (2 * π)) *
           (ShiftSource.ofProblem F.prob).cardyVReduced a t := by
-      exact rho_eq (ShiftSource.ofProblem F.prob) a t
+      rw [← ofProblem_rhoDensity]; exact rho_eq (ShiftSource.ofProblem F.prob) a t
     rw [e2] at h2
     calc F.d * c * cardyWeight (-((src.w - 1 : ℝ) / 2 + 1 / 4))
           (2 * Real.sqrt 2 * π * Real.sqrt a) t

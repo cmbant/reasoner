@@ -2,7 +2,7 @@ module
 
 public import FormalResearch.ModularBootstrap.GeneralWeight.BesselLeading
 public import FormalResearch.ModularBootstrap.WeightAxioms.HankelContinuation
-public import FormalResearch.ModularBootstrap.Mixtures.PmixJets
+public import FormalResearch.ModularBootstrap.Mixtures.PmixJetsAmp
 
 /-!
 # Leading Cardy Weight and Edge Hankel Asymptotics at General `(w, Q)` (`ctu:weight`, `ctu:strip`, Step A4)

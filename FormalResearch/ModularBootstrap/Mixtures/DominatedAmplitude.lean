@@ -298,7 +298,7 @@ section AtomicBridge
 variable {src : ShiftSource} {Fl : FloorData src} {a : ℝ} {h : Fl.At a}
 
 lemma ofFloorAt_ampl (x : ℝ) : (ofFloorAt Fl h).ampl x = src.ampl x :=
-  src.integral_sub_eq fun r => Real.exp (-4 * π * r * x)
+  src.integral_sub_eq (f := fun r => Real.exp (-4 * π * r * x)) (by fun_prop)
 
 end AtomicBridge
 

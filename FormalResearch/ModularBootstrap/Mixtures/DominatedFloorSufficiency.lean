@@ -1,7 +1,8 @@
 module
 
 public import FormalResearch.ModularBootstrap.Mixtures.DominatedFloorLarge
-public import FormalResearch.ModularBootstrap.Mixtures.FloorSufficiency
+public import FormalResearch.ModularBootstrap.Mixtures.FloorQ0
+public import FormalResearch.ModularBootstrap.Duality.Primal.DominatedBridge
 
 /-!
 # Proposition PM-S0 (`pmix:floor-criterion`) for general compactly supported signed Borel measures
@@ -143,42 +144,29 @@ theorem two_sided_dom {lam lam' : SignedMeasure ℝ} {R R' : ℝ} {m : ℕ}
 /-! ### 2. Atomic `ShiftSource` and homogeneous comparison product `Q₀(q) = (1 - q^h)^m` -/
 
 lemma src_lamAmp (src : ShiftSource) (x : ℝ) : lamAmp src.lam x = src.ampl x :=
-  src.integral_sub_eq fun r => Real.exp (-4 * π * r * x)
+  src.integral_sub_eq (f := fun r => Real.exp (-4 * π * r * x)) (by fun_prop)
 
 lemma src_lamCardyV (src : ShiftSource) (a t : ℝ) :
     lamCardyV src.w src.lam a t = src.cardyV a t :=
-  src.integral_sub_eq fun r => kernelK src.w (a - r) t
+  src.integral_sub_eq (FormalResearch.ModularBootstrap.Duality.continuous_kernelK_shift src.w a t)
 
 lemma src_lamMom (src : ShiftSource) (j : ℕ) :
-    lamMom src.lam j = mom src.coef src.shift j :=
-  src.integral_sub_eq fun r => r ^ j
+    lamMom src.lam j = sInt src.μp src.μn fun r => r ^ j :=
+  src.integral_sub_eq (f := fun r => r ^ j) (by fun_prop)
 
 lemma src_lamCoefU (src : ShiftSource) (a : ℝ) (k : ℕ) :
     lamCoefU src.lam a k = src.coefU a k :=
-  src.integral_sub_eq fun r => (a - r) ^ k
-
-lemma src_lamU (src : ShiftSource) (a : ℝ) (k : ℕ) :
-    lamU src.lam a k = U src.coef src.shift a k :=
-  src.integral_sub_eq fun r => (1 - r / a) ^ k
+  src.integral_sub_eq (f := fun r => (a - r) ^ k) (by fun_prop)
 
 lemma src_lam_zero (src : ShiftSource) : src.lam {0} = src.zeroMass := by
-  rw [SignedMeasure.apply_eq_posPart_real_sub_negPart_real src.lam (measurableSet_singleton (0 : ℝ))]
-  let ind : ℝ → ℝ := ({0} : Set ℝ).indicator fun _ => (1 : ℝ)
-  have h1 := src.integral_sub_eq ind
-  have hp : ∫ r, ind r ∂(src.lam).toJordanDecomposition.posPart =
-      ((src.lam).toJordanDecomposition.posPart).real {0} := by
-    simp only [ind, integral_indicator_const (1 : ℝ) (measurableSet_singleton (0 : ℝ)),
-      smul_eq_mul, mul_one]
-  have hn : ∫ r, ind r ∂(src.lam).toJordanDecomposition.negPart =
-      ((src.lam).toJordanDecomposition.negPart).real {0} := by
-    simp only [ind, integral_indicator_const (1 : ℝ) (measurableSet_singleton (0 : ℝ)),
-      smul_eq_mul, mul_one]
-  rw [hp, hn] at h1
-  rw [h1]
-  unfold ShiftSource.zeroMass
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  by_cases hj : src.shift j = 0 <;> simp [ind, hj]
+  unfold ShiftSource.lam ShiftSource.zeroMass
+  rw [Measure.toSignedMeasure_sub_apply (measurableSet_singleton (0 : ℝ))]
+
+/-- The atoms of `ofProblem` in the form of `FloorCriterion`: moments of `(ofProblem prob).lam`. -/
+lemma lamMom_ofProblem (prob : FixedWeightProblem) (j : ℕ) :
+    lamMom (ShiftSource.ofProblem prob).lam j =
+      mom (fun s : Finset (Fin prob.m) => (-1 : ℝ) ^ s.card) prob.shiftSum j :=
+  (src_lamMom _ j).trans (sInt_atoms _ _ _)
 
 /-- The homogeneous comparison product `Q₀(q) = (1 - q^h)^m` of weight `w` (`positive_mixtures.tex`,
 line 600). -/
@@ -210,13 +198,13 @@ lemma measProfile_homogProblem (w : ℕ) (hw : 1 ≤ w) (m : ℕ) {h : ℝ} (hh 
     MeasProfile (ShiftSource.ofProblem Q₀).lam ((m : ℝ) * h) m := by
   intro Q₀
   have P₀ := profile_Q0 Q₀ hh (fun _ => rfl)
-  have hshift : (ShiftSource.ofProblem Q₀).ShiftLE ((m : ℝ) * h) := fun s =>
-    P₀.hr s |>.2
+  have hshift : (ShiftSource.ofProblem Q₀).ShiftLE ((m : ℝ) * h) :=
+    (homogProblem_totalShift w hw m h hh).le
   refine ⟨by positivity, (ShiftSource.ofProblem Q₀).lam_totalVariation_compl hshift,
     fun j hj => ?_, ?_, ?_, fun x hx => ?_⟩
-  · rw [src_lamMom]; exact P₀.hm j hj
-  · rw [src_lamMom]; exact P₀.hb
-  · rw [src_lam_zero]; exact P₀.hZ
+  · rw [lamMom_ofProblem]; exact P₀.hm j hj
+  · rw [lamMom_ofProblem]; exact P₀.hb
+  · rw [src_lam_zero]; exact lt_of_lt_of_eq P₀.hZ ofAtoms_zeroMass.symm
   · rw [src_lamAmp]; exact ampl_Q0_pos Q₀ hx
 
 /-! ### 3. The three conditions of Proposition PM-S0 and their full equivalence -/

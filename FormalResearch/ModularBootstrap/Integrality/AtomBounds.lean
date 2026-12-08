@@ -342,16 +342,8 @@ theorem commonSource_cardyDensity_lower (C : CommonSource) :
 
 private lemma srcFun_abs_le {src : ShiftSource} {a : ℝ} (_hshift : src.ShiftLE a)
     {β : ℝ} (hβ : 0 < β) :
-    |src.srcFun a β| ≤ src.tv * Real.exp (2 * π * a * β) := by
-  unfold ShiftSource.srcFun ShiftSource.tv
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun j _ => ?_
-  rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (abs_nonneg _)
-  have hj := src.hshift j
-  have hle : a - src.shift j ≤ a := sub_le_self a hj
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by positivity)) hβ.le
+    |src.srcFun a β| ≤ src.tv * Real.exp (2 * π * a * β) :=
+  src.abs_srcFun_le a hβ.le
 
 /-- **Crossing counting bound (`int:counting`)**: unconditional upper bound on `Z_0(1)` and
 `ν⁰([T, R])` for any `SourceCrossingMeasure C.src a` supported on `[T, ∞)` with `T ≥ max 1 w`. -/

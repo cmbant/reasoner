@@ -1,7 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.FiveTerm.LowerChartMain
-public import FormalResearch.ModularBootstrap.Mixtures.PmixJets
+public import FormalResearch.ModularBootstrap.Mixtures.PmixJetsAmp
 
 /-!
 # General-Weight Outer Phase and Shifted Airy Chart (`ctu:jets`, `cts:cauchy-dual` (1), Step A2)

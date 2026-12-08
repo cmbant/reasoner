@@ -464,53 +464,47 @@ section AtomicBridge
 variable {src : ShiftSource} {Fl : FloorData src} {a : ℝ} {h : Fl.At a}
 
 lemma ofFloorAt_cardyVAt (a' t : ℝ) : (ofFloorAt Fl h).cardyVAt a' t = src.cardyV a' t :=
-  src.integral_sub_eq fun r => kernelK src.w (a' - r) t
+  src.integral_sub_eq (FormalResearch.ModularBootstrap.Duality.continuous_kernelK_shift src.w a' t)
 
 lemma ofFloorAt_cardyVCAt (a' : ℝ) (t : ℂ) :
     (ofFloorAt Fl h).cardyVCAt a' t = src.cardyVC a' t := by
+  have hcont : Continuous fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t :=
+    (kernelKC_entire_alpha src.w t).continuous.comp (by fun_prop)
+  have hp : Integrable (fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t)
+      (ofFloorAt Fl h).posPart :=
+    integrable_of_contC (ofFloorAt Fl h).supp.p hcont
+  have hn : Integrable (fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t)
+      (ofFloorAt Fl h).negPart :=
+    integrable_of_contC (ofFloorAt Fl h).supp.n hcont
+  have hp' : Integrable (fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t) src.μp :=
+    integrable_of_contC src.supp.p hcont
+  have hn' : Integrable (fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t) src.μn :=
+    integrable_of_contC src.supp.n hcont
   apply Complex.ext
   · unfold cardyVCAt cardyVSC sIntC ShiftSource.cardyVC
-    have hcont : Continuous fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t :=
-      (kernelKC_entire_alpha src.w t).continuous.comp (by fun_prop)
-    have hp : Integrable (fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t)
-        (ofFloorAt Fl h).posPart :=
-      integrable_of_contC (ofFloorAt Fl h).supp.p hcont
-    have hn : Integrable (fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t)
-        (ofFloorAt Fl h).negPart :=
-      integrable_of_contC (ofFloorAt Fl h).supp.n hcont
     change (∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂(ofFloorAt Fl h).posPart -
-        ∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂(ofFloorAt Fl h).negPart).re = _
-    rw [Complex.sub_re, ← Complex.reCLM_apply, ← Complex.reCLM_apply,
-      ← Complex.reCLM.integral_comp_comm hp, ← Complex.reCLM.integral_comp_comm hn]
-    have hsum := src.integral_sub_eq fun r => (kernelKC src.w ((a' - r : ℝ) : ℂ) t).re
-    change (∫ r, (kernelKC src.w ((a' - r : ℝ) : ℂ) t).re
-        ∂(src.lam).toJordanDecomposition.posPart) -
-      (∫ r, (kernelKC src.w ((a' - r : ℝ) : ℂ) t).re
-        ∂(src.lam).toJordanDecomposition.negPart) = _
-    rw [hsum, Complex.re_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Complex.re_ofReal_mul]
+        ∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂(ofFloorAt Fl h).negPart).re =
+      (∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂src.μp -
+        ∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂src.μn).re
+    have e1 := Complex.reCLM.integral_comp_comm hp
+    have e2 := Complex.reCLM.integral_comp_comm hn
+    have e3 := Complex.reCLM.integral_comp_comm hp'
+    have e4 := Complex.reCLM.integral_comp_comm hn'
+    simp only [Complex.reCLM_apply] at e1 e2 e3 e4
+    rw [Complex.sub_re, Complex.sub_re, ← e1, ← e2, ← e3, ← e4]
+    exact src.integral_sub_eq (Complex.continuous_re.comp hcont)
   · unfold cardyVCAt cardyVSC sIntC ShiftSource.cardyVC
-    have hcont : Continuous fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t :=
-      (kernelKC_entire_alpha src.w t).continuous.comp (by fun_prop)
-    have hp : Integrable (fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t)
-        (ofFloorAt Fl h).posPart :=
-      integrable_of_contC (ofFloorAt Fl h).supp.p hcont
-    have hn : Integrable (fun r : ℝ => kernelKC src.w ((a' - r : ℝ) : ℂ) t)
-        (ofFloorAt Fl h).negPart :=
-      integrable_of_contC (ofFloorAt Fl h).supp.n hcont
     change (∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂(ofFloorAt Fl h).posPart -
-        ∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂(ofFloorAt Fl h).negPart).im = _
-    rw [Complex.sub_im, ← Complex.imCLM_apply, ← Complex.imCLM_apply,
-      ← Complex.imCLM.integral_comp_comm hp, ← Complex.imCLM.integral_comp_comm hn]
-    have hsum := src.integral_sub_eq fun r => (kernelKC src.w ((a' - r : ℝ) : ℂ) t).im
-    change (∫ r, (kernelKC src.w ((a' - r : ℝ) : ℂ) t).im
-        ∂(src.lam).toJordanDecomposition.posPart) -
-      (∫ r, (kernelKC src.w ((a' - r : ℝ) : ℂ) t).im
-        ∂(src.lam).toJordanDecomposition.negPart) = _
-    rw [hsum, Complex.im_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Complex.im_ofReal_mul]
+        ∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂(ofFloorAt Fl h).negPart).im =
+      (∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂src.μp -
+        ∫ r, kernelKC src.w ((a' - r : ℝ) : ℂ) t ∂src.μn).im
+    have e1 := Complex.imCLM.integral_comp_comm hp
+    have e2 := Complex.imCLM.integral_comp_comm hn
+    have e3 := Complex.imCLM.integral_comp_comm hp'
+    have e4 := Complex.imCLM.integral_comp_comm hn'
+    simp only [Complex.imCLM_apply] at e1 e2 e3 e4
+    rw [Complex.sub_im, Complex.sub_im, ← e1, ← e2, ← e3, ← e4]
+    exact src.integral_sub_eq (Complex.continuous_im.comp hcont)
 
 end AtomicBridge
 

@@ -148,14 +148,8 @@ lemma gVac_expPolyS {src : ShiftSource} {a : ℝ} (hnn : ∀ t : ℝ, 0 ≤ t �
   field_simp
 
 /-- The source function `src.srcFun a` is real-analytic on `(0, ∞)` (in fact entire). -/
-lemma analyticOnNhd_srcFun (src : ShiftSource) (a : ℝ) : AnalyticOnNhd ℝ (src.srcFun a) (Ioi 0) := by
-  intro β _
-  have h : AnalyticAt ℝ (fun x : ℝ => ∑ j, src.coef j * Real.exp (2 * π * (a - src.shift j) * x)) β :=
-    Finset.analyticAt_fun_sum _ fun j _ =>
-      analyticAt_const.mul (analyticAt_rexp.comp (analyticAt_const.mul analyticAt_id))
-  have e : src.srcFun a = fun x => ∑ j, src.coef j * Real.exp (2 * π * (a - src.shift j) * x) := by
-    ext x; rfl
-  rw [e]; exact h
+lemma analyticOnNhd_srcFun (src : ShiftSource) (a : ℝ) : AnalyticOnNhd ℝ (src.srcFun a) (Ioi 0) :=
+  fun β _ => src.analyticAt_srcFun a β
 
 lemma integral_xiW_expTilt_refS' {src : ShiftSource} {a : ℝ} (hnn : ∀ t : ℝ, 0 ≤ t → 0 ≤ src.cardyV a t)
     (β : ℝ) :
