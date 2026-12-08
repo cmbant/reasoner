@@ -254,6 +254,7 @@ theorem c14_comb_band_at {r C₁ C₆ : ℝ} (hr : 0 < r) (hC₁ : 1 ≤ C₁) (
     rw [virasoroUpperDatum_prob, Crossing.virasoroProblem_totalShift]
     have h4 : 0 ≤ 4 / xiStar := div_nonneg (by norm_num) xiStar_pos.le
     exact max_le (by linarith only [hV, h4]) (by linarith only [hV, h4])
+  rw [← VkerOf_virasoro] at hint
   have h := hgen (h0Vir P c d) c (xsplit P.toCutoffParams c) hc hV' hδ₀ hδ₁ hs hcont hint hphase hE
   simpa only [C14Band, VkerOf_virasoro, FcOf_virasoro] using h
 
