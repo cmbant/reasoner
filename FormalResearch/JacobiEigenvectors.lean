@@ -157,6 +157,7 @@ public import FormalResearch.JacobiEigenvectors.TheoremB.ThbStableMult
 public import FormalResearch.JacobiEigenvectors.TheoremB.ThbStableCore
 public import FormalResearch.JacobiEigenvectors.TheoremB.ThbSeams
 public import FormalResearch.JacobiEigenvectors.TheoremB.ThbBulkSeam
+public import FormalResearch.JacobiEigenvectors.TheoremB.ThbSoftSeam
 public import FormalResearch.JacobiEigenvectors.TheoremB.ThbStableGauge
 public import FormalResearch.JacobiEigenvectors.TheoremB.ThbStable
 public import FormalResearch.JacobiEigenvectors.TheoremB.CorThbDm
