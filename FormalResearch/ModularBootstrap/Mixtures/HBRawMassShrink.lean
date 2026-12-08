@@ -531,8 +531,9 @@ theorem gt_hb_shrinking_raw_terminal_fixedWeight (prob : FixedWeightProblem) (D 
     exact (exists_admissible_iff prob (c n / 12) (fun μ => ν n = μ ∧
       μ (hbPrescribedSet s n ∪ Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n) - η n))ᶜ = 0)).1 hn
   simp only [← ofProblem_constrainedThresholdS]
-  exact gt_hb_shrinking_raw_terminal_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb CD hCD
-    hη_nn hη_o hh_pos hh_o hηh k hk hr_pos hr_a hr_b hr_sep ν hν'
+  simpa only [CommonSource.ofProblem_src, ofProblem_cardyV] using
+    gt_hb_shrinking_raw_terminal_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb CD hCD
+      hη_nn hη_o hh_pos hh_o hηh k hk hr_pos hr_a hr_b hr_sep ν hν'
 
 /-- **`dsl:hb-shrinking-raw`, double node, fixed weight**: the common-source headline at
 `CommonSource.ofProblem prob`. -/
@@ -579,8 +580,9 @@ theorem gt_hb_shrinking_raw_double_fixedWeight (prob : FixedWeightProblem) (D : 
     rw [isSourceWeakExtremalOn_ofProblem, ofProblem_constrainedThresholdS] at hgs
     rw [psiTildeSrc_ofProblem]
     exact hn gs hgs
-  exact gt_hb_shrinking_raw_double_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb CD hCD
-    hη_nn hη_o hh_pos hh_o hrate k hkS htStar_tend htS hr_pos hr_a hr_b hr_sep ν hν'
+  simpa only [CommonSource.ofProblem_src, ofProblem_cardyV] using
+    gt_hb_shrinking_raw_double_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb CD hCD
+      hη_nn hη_o hh_pos hh_o hrate k hkS htStar_tend htS hr_pos hr_a hr_b hr_sep ν hν'
 
 /-- **`dsl:hb-shrinking-raw` at a double node, fixed weight, positions from the clusters theorem**: the
 common-source headline `gt_hb_shrinking_raw_nonS_src` at `CommonSource.ofProblem prob`. -/
@@ -620,7 +622,7 @@ theorem gt_hb_shrinking_raw_fixedWeight_nonS (prob : FixedWeightProblem) (D : Sh
       μ (hbPrescribedSet s n ∪ Ici (constrainedThreshold prob (c n) (hbPrescribedSet s n) - η n))ᶜ = 0)).1 hn
   obtain ⟨tStar, h1, h2, h3⟩ := gt_hb_shrinking_raw_nonS_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo
     ha_hi hb CD hCD hη_nn hη_o hh_pos hh_o hrate k hkS hr_pos hr_a hr_b hr_sep ν hν'
-  refine ⟨tStar, h1, ?_, h3⟩
+  refine ⟨tStar, h1, ?_, by simpa only [CommonSource.ofProblem_src, ofProblem_cardyV] using h3⟩
   filter_upwards [h2] with n hn gs hgs
   have hgs' : IsSourceWeakExtremalOn (ShiftSource.ofProblem prob) (c n) (hbPrescribedSet s n)
       (constrainedThresholdS (ShiftSource.ofProblem prob) (c n) (hbPrescribedSet s n)) gs := by

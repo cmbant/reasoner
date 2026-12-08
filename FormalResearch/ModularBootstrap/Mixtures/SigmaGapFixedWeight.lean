@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.Mixtures.HBTheoremSeq
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcBridge
 public import FormalResearch.ModularBootstrap.Upper.Rigidity.SpectrumCorollaryPaper
 
 /-!
@@ -133,7 +134,10 @@ theorem sr_Sigma_gap_fixedWeight {prob : FixedWeightProblem} (S : CrossingSequen
   obtain ⟨N, hN⟩ := eventually_atTop.1
     (S.tendsto_c.eventually (eventually_ge_atTop (12 * (CommonSource.ofProblem prob).a₀)))
   have h := gt_hb_one_vagueLimit _ (crossingSequence_toSrcHB S hgap hN)
-  have hv : IsVagueLimit atTop S.μS airyMeasure := isVagueLimit_tail N h
+  have h' : IsVagueLimit atTop (fun j => spectralMeasureSrc (ShiftSource.ofProblem prob)
+      (S.c (j + N)) (S.meas (j + N)).ν) airyMeasure := h
+  have hv : IsVagueLimit atTop S.μS airyMeasure := isVagueLimit_tail N (by
+    simpa only [CrossingSequence.μS, spectralMeasureSrc_ofProblem] using h')
   exact ⟨locallyBounded_of_isVagueLimit hv, hv⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.sr_Sigma_gap_fixedWeight' depends on axioms: [propext, Classical.choice, Quot.sound] -/

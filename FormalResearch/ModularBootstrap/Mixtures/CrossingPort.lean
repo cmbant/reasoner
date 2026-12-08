@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.ShiftAsymptotics
 public import FormalResearch.ModularBootstrap.Crossing.MehlerOddMoment
 
 /-!
-# The crossing sum rule for an atomic source (`pmix:crossing` (a), `fw:crossing` for a signed shift measure)
+# The crossing sum rule for a signed shift measure (`pmix:crossing` (a), `fw:crossing`)
 
 Port of `Crossing/SumRule.lean` (`Lemma FW-X`) from `FixedWeightProblem` to `ShiftSource`.  The proof uses the Cardy weight
 only through three facts, bundled as `CrossingBounds src a` (a `Prop`): `V ≥ 0` on `[0, ∞)`, and the two-sided

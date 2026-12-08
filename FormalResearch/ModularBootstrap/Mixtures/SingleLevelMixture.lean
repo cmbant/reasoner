@@ -42,8 +42,8 @@ variable (M : MixtureData)
 /-- Amplitude of the rebased mixture: `A_reb(x) = e^{4π r_min x} A_orig(x)`. -/
 lemma rebase_ampl (x : ℝ) :
     M.rebase.toSource.ampl x = Real.exp (4 * π * M.rmin * x) * M.toSource.ampl x := by
-  unfold ShiftSource.ampl
-  rw [Finset.mul_sum]
+  unfold MixtureData.toSource
+  rw [ofAtoms_ampl, ofAtoms_ampl, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   show M.d j.1 * (-1 : ℝ) ^ j.2.card * Real.exp (-4 * π * (M.r j.1 - M.rmin + (M.Q j.1).shiftSum j.2) * x) =
     Real.exp (4 * π * M.rmin * x) *

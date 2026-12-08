@@ -100,12 +100,15 @@ theorem hb_clusters (prob : FixedWeightProblem) (H : HermiteBiehlerData)
     psiTildeSrc_ofProblem, ofProblem_w, ofProblem_ampl] at h2 h3 h4 h5 h6
   refine ⟨tStar, h1, h2, h3, fun a' b' ha hb hb' hb'' => ?_, fun ε hε => ?_, ?_⟩
   · filter_upwards [h4 a' b' ha hb hb' hb''] with n hn meas hmeas
-    exact hn (SourceCrossingMeasure.ofAdmissible meas) hmeas
+    simpa only [spectralWeightSrc_ofProblem, spectralMeasureSrc_ofProblem,
+      SourceCrossingMeasure.ofAdmissible_ν] using hn (SourceCrossingMeasure.ofAdmissible meas) hmeas
   · filter_upwards [h5 ε hε] with n hn meas hmeas k
-    exact hn (SourceCrossingMeasure.ofAdmissible meas) hmeas k
+    simpa only [spectralWeightSrc_ofProblem, spectralMeasureSrc_ofProblem,
+      SourceCrossingMeasure.ofAdmissible_ν] using hn (SourceCrossingMeasure.ofAdmissible meas) hmeas k
   · intro amp ε hε
     filter_upwards [h6 ε hε] with n hn meas hmeas k
-    exact hn (SourceCrossingMeasure.ofAdmissible meas) hmeas k
+    simpa only [spectralWeightSrc_ofProblem, spectralMeasureSrc_ofProblem,
+      SourceCrossingMeasure.ofAdmissible_ν] using hn (SourceCrossingMeasure.ofAdmissible meas) hmeas k
 
 /-- info: 'FormalResearch.ModularBootstrap.FixedWeight.hb_clusters' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

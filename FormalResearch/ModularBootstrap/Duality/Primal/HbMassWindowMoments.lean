@@ -74,7 +74,8 @@ theorem hb_mass_first_moment (prob : FixedWeightProblem) (H : HermiteBiehlerData
   obtain ⟨C_r, hCr, hev⟩ := h
   refine ⟨C_r, hCr, ?_⟩
   filter_upwards [hev] with n hn meas hmeas
-  exact hn (SourceCrossingMeasure.ofAdmissible meas) hmeas
+  simpa only [spectralWeightSrc_ofProblem, spectralMeasureSrc_ofProblem,
+      SourceCrossingMeasure.ofAdmissible_ν] using hn (SourceCrossingMeasure.ofAdmissible meas) hmeas
 
 /-- info: 'FormalResearch.ModularBootstrap.FixedWeight.hb_mass_first_moment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -133,7 +134,8 @@ theorem hb_mass_second_moment (prob : FixedWeightProblem) (H : HermiteBiehlerDat
   obtain ⟨C_kr, hCkr, hev⟩ := h
   refine ⟨C_kr, hCkr, ?_⟩
   filter_upwards [hev] with n hn meas hmeas
-  exact hn (SourceCrossingMeasure.ofAdmissible meas) hmeas
+  simpa only [spectralWeightSrc_ofProblem, spectralMeasureSrc_ofProblem,
+      SourceCrossingMeasure.ofAdmissible_ν] using hn (SourceCrossingMeasure.ofAdmissible meas) hmeas
 
 /-- info: 'FormalResearch.ModularBootstrap.FixedWeight.hb_mass_second_moment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -179,7 +181,8 @@ theorem hb_mass_off_node (prob : FixedWeightProblem) (H : HermiteBiehlerData)
   obtain ⟨C_K, hCK, hev⟩ := h
   refine ⟨C_K, hCK, ?_⟩
   filter_upwards [hev] with n hn meas hmeas
-  exact hn (SourceCrossingMeasure.ofAdmissible meas) hmeas
+  simpa only [spectralWeightSrc_ofProblem, spectralMeasureSrc_ofProblem,
+      SourceCrossingMeasure.ofAdmissible_ν] using hn (SourceCrossingMeasure.ofAdmissible meas) hmeas
 
 /-- info: 'FormalResearch.ModularBootstrap.FixedWeight.hb_mass_off_node' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

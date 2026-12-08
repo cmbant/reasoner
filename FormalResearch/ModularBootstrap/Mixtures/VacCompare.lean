@@ -9,7 +9,7 @@ public import FormalResearch.ModularBootstrap.Upper.Assembly.BumpedDesignWindow
 `positive_mixtures.tex`, Proposition PM.9 (`pmix:vac`), proof: "on any compact `u`-window `x = ξ_* + O(n^{-2/3})`, so
 `pmix:weight`(b) gives `V_mix/V_Vir = 𝔮_mix(ξ_*)(1 + O(n^{-2/3}))`" and "`0 < V_mix ≤ C_up K_{a'}^{(w)}`".
 
-For a `CommonSource` `C` (an atomic signed shift measure with the comparison floor; rebased positive mixtures are instances)
+For a `CommonSource` `C` (a signed shift measure with the comparison floor; rebased positive mixtures are instances)
 write `V_s = C.src.cardyV (c'/12)` and `V_t = (trivialProductProblem w hw).cardyV (c'/12) = K^{(w)}_{c'/12}`.
 
 * `ShiftSource.qMix`: `𝔮_mix(ξ_*) = (2ξ_*)^{w-1} A(ξ_*)/(1 - e^{-4πξ_*})²`; `FK^{mix}_c = FKc (qMix) 1 c' = A(ξ_*) FK^{(w,1)}_c`

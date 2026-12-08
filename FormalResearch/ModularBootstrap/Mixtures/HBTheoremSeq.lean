@@ -85,6 +85,22 @@ theorem src_T_weak_eq_T_V (C : CommonSource) : ∀ᶠ c : ℝ in atTop, C.src.T_
 #guard_msgs (whitespace := lax) in
 #print axioms src_T_weak_eq_T_V
 
+/-- **`int:strict-weak` for a positive finite mixture in the original parameter**: `T_weak = T_V` for all large
+`c̃`, from `src_T_weak_eq_T_V` for the rebased common source and the rebase invariance of both thresholds. -/
+theorem mixture_T_weak_eq_T_V (M : MixtureData) {i₀ : Fin M.s} (hi₀ : M.rebase.r i₀ = 0) :
+    ∀ᶠ c : ℝ in atTop, M.toSource.T_weak c = M.toSource.T_V c := by
+  have h := src_T_weak_eq_T_V (M.rebase.commonSource hi₀)
+  have ht : Tendsto (fun c : ℝ => c - 12 * M.rmin) atTop atTop :=
+    (tendsto_atTop_add_const_right atTop (-(12 * M.rmin)) tendsto_id).congr
+      (fun c => by simp [sub_eq_add_neg])
+  filter_upwards [ht.eventually h] with c hc
+  rw [← M.rebase_T_weak, ← M.rebase_T_V]
+  exact hc
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.mixture_T_weak_eq_T_V' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms mixture_T_weak_eq_T_V
+
 /-- **Theorem HB (`gt:hb`) (1), canonical Airy level `m_0 = 1`, every `CommonSource`** (fixed weight: `CommonSource.ofProblem`):
 
 * the two-sided `O(1)` law `T_*(c) - D_- ≤ T_weak(c) ≤ T_V(c) ≤ T_*(c) + D_+`, `T_* = ξ̄ c + A_opt c^{1/3}`

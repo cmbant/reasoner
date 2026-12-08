@@ -70,11 +70,8 @@ lemma zeroMass_eq :
 
 lemma srcFun_eq_exp_mul_ampl (b : ℝ) :
     D.srcFun b = Real.exp (2 * π * D.a * b) * D.ampl (b / 2) := by
-  unfold srcFun ampl ampA sInt signedInt
-  have hfun : (fun r : ℝ => Real.exp (-2 * π * r * b)) =
-      fun r : ℝ => Real.exp (-4 * π * r * (b / 2)) := by
-    ext r; congr 1; ring
-  rw [hfun]
+  rw [← D.toShiftSource_srcFun]
+  exact D.toShiftSource.srcFun_eq_exp_mul_ampl D.a b
 
 lemma srcFun_two_mul (x : ℝ) :
     D.srcFun (2 * x) = Real.exp (4 * π * D.a * x) * D.ampl x := by
@@ -85,52 +82,25 @@ lemma srcFun_two_mul (x : ℝ) :
 
 /-! ### 2. Entire holomorphy, real-analyticity, and derivative bounds -/
 
-lemma amplC_ofReal (x : ℝ) : D.amplC (x : ℂ) = (D.ampl x : ℂ) := by
-  unfold amplC ampAC sIntC ampl ampA sInt
-  have hfun : (fun r : ℝ => Complex.exp (-(4 * (π : ℂ) * (r : ℂ) * (x : ℂ)))) =
-      fun r : ℝ => Complex.ofRealCLM (Real.exp (-4 * π * r * x)) := by
-    ext r
-    simp only [Complex.ofRealCLM_apply, Complex.ofReal_exp]
-    congr 1; push_cast; ring
-  simp only [hfun, Complex.ofReal_sub]
-  rw [Complex.ofRealCLM.integral_comp_comm (D.integrable_of_continuous_posPart (by fun_prop)),
-    Complex.ofRealCLM.integral_comp_comm (D.integrable_of_continuous_negPart (by fun_prop))]
-  simp only [Complex.ofRealCLM_apply]
+lemma amplC_ofReal (x : ℝ) : D.amplC (x : ℂ) = (D.ampl x : ℂ) :=
+  D.toShiftSource.amplC_ofReal x
 
-lemma ampl_eq_re_amplC (x : ℝ) : D.ampl x = (D.amplC (x : ℂ)).re := by
-  rw [D.amplC_ofReal, Complex.ofReal_re]
+lemma ampl_eq_re_amplC (x : ℝ) : D.ampl x = (D.amplC (x : ℂ)).re :=
+  D.toShiftSource.ampl_eq_re_amplC x
 
 /-- `A_{D,ℂ}` is entire on `ℂ`. -/
-lemma amplC_entire : Differentiable ℂ D.amplC := by
-  intro b
-  have h := hasDerivAt_sIntC_exp D.supp 0 b
-  simp only [pow_zero, one_mul] at h
-  exact h.differentiableAt
+lemma amplC_entire : Differentiable ℂ D.amplC := D.toShiftSource.amplC_entire
 
 /-- `A_D` is real-analytic at every `x : ℝ`. -/
-lemma analyticAt_ampl (x : ℝ) : AnalyticAt ℝ D.ampl x := by
-  have hC : AnalyticAt ℝ D.amplC (x : ℂ) :=
-    (D.amplC_entire.differentiableOn.analyticAt (s := univ) univ_mem).restrictScalars
-  have hcomp1 : AnalyticAt ℝ (fun t : ℝ => D.amplC (t : ℂ)) x :=
-    AnalyticAt.comp (g := D.amplC) (f := fun t : ℝ => (t : ℂ)) hC (Complex.ofRealCLM.analyticAt x)
-  have hcomp2 : AnalyticAt ℝ (fun t : ℝ => (D.amplC (t : ℂ)).re) x :=
-    AnalyticAt.comp (g := fun z : ℂ => z.re) (f := fun t : ℝ => D.amplC (t : ℂ))
-      (Complex.reCLM.analyticAt _) hcomp1
-  have heq : (fun t : ℝ => (D.amplC (t : ℂ)).re) = D.ampl :=
-    funext fun t => (D.ampl_eq_re_amplC t).symm
-  rwa [heq] at hcomp2
+lemma analyticAt_ampl (x : ℝ) : AnalyticAt ℝ D.ampl x := D.toShiftSource.analyticAt_ampl x
 
 lemma analyticOnNhd_ampl (s : Set ℝ) : AnalyticOnNhd ℝ D.ampl s :=
   fun x _ => D.analyticAt_ampl x
 
 /-- Uniform amplitude bound `|A_D(x)| ≤ ‖λ‖_TV` for `x ≥ 0`. -/
 lemma abs_ampl_le {x : ℝ} (hx : 0 ≤ x) : |D.ampl x| ≤ D.tv := by
-  unfold ampl ampA
-  have h := abs_sInt_le D.supp (f := fun r => Real.exp (-4 * π * r * x)) (ε := 1) fun r hr => by
-    rw [abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
-    have hrx : 0 ≤ r * x := mul_nonneg hr.1 hx
-    nlinarith only [Real.pi_pos, hrx]
-  rw [one_mul, ← D.tv_eq] at h
+  have h := D.toShiftSource.abs_ampl_le hx
+  rw [D.toShiftSource_tv] at h
   exact h
 
 lemma ampl_le_tv {x : ℝ} (hx : 0 ≤ x) : D.ampl x ≤ D.tv :=
@@ -154,72 +124,24 @@ lemma norm_amplC_le {b : ℂ} (hb : 0 ≤ b.re) : ‖D.amplC b‖ ≤ D.tv := by
 /-- Derivative bound `|A_D'(x)| ≤ 4π S ‖λ‖_TV` on `x ≥ 0`. -/
 lemma abs_deriv_ampl_le {x : ℝ} (hx : 0 ≤ x) :
     |deriv D.ampl x| ≤ 4 * π * D.S * D.tv := by
-  unfold ampl
-  rw [congrFun (deriv_ampA D.supp) x]
-  have h := abs_sInt_le D.supp
-    (f := fun r => (-4 * π * r) * Real.exp (-4 * π * r * x))
-    (ε := 4 * π * D.S) fun r hr => by
-      rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-      have hexp : Real.exp (-4 * π * r * x) ≤ 1 := by
-        rw [Real.exp_le_one_iff]
-        have hrx : 0 ≤ r * x := mul_nonneg hr.1 hx
-        nlinarith only [Real.pi_pos, hrx]
-      have habs : |-4 * π * r| ≤ 4 * π * D.S := by
-        rw [show -4 * π * r = -(4 * π * r) by ring, abs_neg,
-          abs_of_nonneg (mul_nonneg (by positivity [Real.pi_pos]) hr.1)]
-        exact mul_le_mul_of_nonneg_left hr.2 (by positivity [Real.pi_pos])
-      calc |-4 * π * r| * Real.exp (-4 * π * r * x)
-          ≤ (4 * π * D.S) * 1 := mul_le_mul habs hexp (Real.exp_pos _).le (by positivity [Real.pi_pos, D.hS])
-        _ = 4 * π * D.S := mul_one _
-  rw [← D.tv_eq] at h
+  have h := D.toShiftSource.abs_deriv_ampl_le hx
+  rw [D.toShiftSource_tv] at h
   exact h
 
 /-- Lipschitz bound `|A_D(x) - A_D(y)| ≤ 4π S ‖λ‖_TV |x - y|` for `x, y ≥ 0`. -/
 lemma abs_ampl_sub_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     |D.ampl x - D.ampl y| ≤ 4 * π * D.S * D.tv * |x - y| := by
-  have hdiff : Differentiable ℝ D.ampl := fun t => (D.analyticAt_ampl t).differentiableAt
-  have hconv : Convex ℝ (Ici (0 : ℝ)) := convex_Ici 0
-  have hbd : ∀ t ∈ Ici (0 : ℝ), ‖deriv D.ampl t‖ ≤ 4 * π * D.S * D.tv := fun t ht => by
-    rw [Real.norm_eq_abs]; exact D.abs_deriv_ampl_le ht
-  simpa only [Real.norm_eq_abs] using
-    hconv.norm_image_sub_le_of_norm_deriv_le (fun t _ => hdiff t) hbd hy hx
+  have h := D.toShiftSource.abs_ampl_sub_le hx hy
+  rw [D.toShiftSource_tv] at h
+  exact h
 
 /-! ### 3. Limit at infinity and fixed-charge Laplace floor (PM-S0 necessity) -/
 
-private lemma tendsto_int_exp_atTop {μ : Measure ℝ} [IsFiniteMeasure μ]
-    (hsupp : ∀ᵐ r ∂μ, r ∈ Icc 0 D.S) :
-    Tendsto (fun x : ℝ => ∫ r, Real.exp (-4 * π * r * x) ∂μ) atTop (𝓝 (μ.real {0})) := by
-  let f : ℝ → ℝ := ({0} : Set ℝ).indicator fun _ => (1 : ℝ)
-  have hint_eq : ∫ r, f r ∂μ = μ.real {0} := by
-    simp only [f, integral_indicator_const (1 : ℝ) (measurableSet_singleton (0 : ℝ)), smul_eq_mul,
-      mul_one]
-  rw [← hint_eq]
-  refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence (fun _ => (1 : ℝ)) ?_ ?_
-    (integrable_const (1 : ℝ)) ?_
-  · exact Eventually.of_forall fun x =>
-      (by fun_prop : Continuous fun r : ℝ => Real.exp (-4 * π * r * x)).aestronglyMeasurable
-  · filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
-    filter_upwards [hsupp] with r hr
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
-    have hrx : 0 ≤ r * x := mul_nonneg hr.1 hx
-    nlinarith only [Real.pi_pos, hrx]
-  · filter_upwards [hsupp] with r hr
-    by_cases h0 : r = 0
-    · subst h0
-      simp only [f, Set.mem_singleton_iff, Set.indicator_of_mem, mul_zero, zero_mul, Real.exp_zero]
-      exact tendsto_const_nhds
-    · have hr_pos : 0 < r := lt_of_le_of_ne hr.1 (Ne.symm h0)
-      simp only [f, Set.mem_singleton_iff, h0, not_false_eq_true, Set.indicator_of_notMem]
-      have hneg : -4 * π * r < 0 := by
-        have h1 := mul_pos Real.pi_pos hr_pos
-        linarith only [h1]
-      exact Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hneg)
-
 /-- `A_D(x) → λ({0})` as `x → ∞`. -/
 theorem tendsto_ampl_atTop : Tendsto D.ampl atTop (𝓝 D.zeroMass) := by
+  have h := D.toShiftSource.tendsto_ampl_atTop
   rw [D.zeroMass_eq]
-  exact (D.tendsto_int_exp_atTop D.ae_mem_Icc_posPart).sub
-    (D.tendsto_int_exp_atTop D.ae_mem_Icc_negPart)
+  exact h
 
 /-- **Fixed-charge amplitude floor** (`positive_mixtures.tex`, `pmix:weight` (b) & Proposition PM-S0
 `pmix:floor-criterion`, necessity): under the fixed-charge floor `(H_{w, λ})` at a single charge

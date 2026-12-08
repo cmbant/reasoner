@@ -4,15 +4,15 @@ public import FormalResearch.ModularBootstrap.Mixtures.FloorSufficiency
 public import FormalResearch.ModularBootstrap.Mixtures.MixtureHB
 
 /-!
-# `pmix:dominated` (Corollary PM-S (c)) for atomic Laplace-positive sources: the HB conclusions of `pmix:rigidity`(c)
+# `pmix:dominated` (Corollary PM-S (c)) for Laplace-positive sources: the HB conclusions of `pmix:rigidity`(c)
 
 `positive_mixtures.tex`, Corollary PM-S (`pmix:dominated`) (c): all threshold and spectral-rigidity conclusions of
 `pmix:rigidity` (here the intrinsic Hermite-Biehler clause (c)) for a Laplace-positive source, with `n' = n` (no
-rebasing).  Scope: **atomic** signed shift measures `λ = ∑ coef_i δ_{shift_i}` (`ShiftSource`) with the criterion
+rebasing).  Scope: compactly supported signed shift measures `λ = μp - μn` on `[0, S]` (`ShiftSource`) with the criterion
 `(ds:uniform-floor)`, `λ({0}) > 0` and `A(x) > 0` for `x > 0`.  By `pmix:floor-criterion`
 (`CommonSource.ofCriterion`, `FloorSufficiency`) such a source is a `CommonSource` with `.src = src`, so the
-`CommonSource` theorems apply with no further work; this file states them for `src` itself.  A general compact
-signed measure `λ` (with a continuous part) is not covered: see the plan note on `ShiftSource`.
+`CommonSource` theorems apply with no further work; this file states them for `src` itself.  The source may have a
+continuous part: `ShiftSource` is measure-backed.
 
 * `dominated_hb_threshold` (`src_hb_threshold`), `dominated_hb_occupancy` (`src_hb_occupancy`, tail form),
   `dominated_ftlfw_hb` (`ftlfw_hb_commonSource`): conclusions in terms of `src`.
@@ -35,14 +35,14 @@ namespace HBSiteFamily
 variable {D : ShellHBData} (F : HBSiteFamily D) (src : ShiftSource) (hZ : 0 < src.zeroMass)
   (hA : ∀ x : ℝ, 0 < x → 0 < src.ampl x)
 
-/-- The maximal terminal threshold of the common source of a Laplace-positive atomic source is the constrained
+/-- The maximal terminal threshold of the common source of a Laplace-positive source is the constrained
 threshold of `src`. -/
 lemma B_ofCriterion (c : ℝ) :
     F.B (CommonSource.ofCriterion src hZ hA) c = constrainedThresholdS src c (hbSiteSet D (F.s c)) := rfl
 
 end HBSiteFamily
 
-/-- **`pmix:dominated` (c), threshold** (atomic Laplace-positive source `src`, `n' = n`): `B_n = ξ̄ n - c_* z_{m_0} n^{1/3}
+/-- **`pmix:dominated` (c), threshold** (Laplace-positive source `src`, `n' = n`): `B_n = ξ̄ n - c_* z_{m_0} n^{1/3}
 + o(n^{1/3})` for `B_n = T(n; s_1,…,s_{m_0-1})` with `o(n^{1/3})` prescribed offsets. -/
 theorem dominated_hb_threshold (src : ShiftSource) (hZ : 0 < src.zeroMass)
     (hA : ∀ x : ℝ, 0 < x → 0 < src.ampl x) (D : ShellHBData) (F : HBSiteFamily D) {ε : ℝ} (hε : 0 < ε) :
@@ -54,7 +54,7 @@ theorem dominated_hb_threshold (src : ShiftSource) (hZ : 0 < src.zeroMass)
 #guard_msgs (whitespace := lax) in
 #print axioms dominated_hb_threshold
 
-/-- A sequence of crossing measures `ν_j` of an atomic source at charges `c_j → ∞` on `{s_{j,z}} ∪ [τ_j, ∞)` at
+/-- A sequence of crossing measures `ν_j` of a Laplace-positive source at charges `c_j → ∞` on `{s_{j,z}} ∪ [τ_j, ∞)` at
 prescribed Hermite-Biehler sites (as `MixHBSequence`, without a charge bound). -/
 structure DomHBSequence (src : ShiftSource) (D : ShellHBData) where
   c : ℕ → ℝ
@@ -70,7 +70,7 @@ structure DomHBSequence (src : ShiftSource) (D : ShellHBData) where
     |s j z - levelTime (-cStar * z) (c j)| ≤ ε * (c j) ^ ((1 : ℝ) / 3)
   τ_lower : ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop, levelTime (-cStar * D.tm - ε) (c j) ≤ τ j
 
-/-- **`pmix:dominated` (c), occupancy** (atomic Laplace-positive source, `n' = n`): along such a sequence every
+/-- **`pmix:dominated` (c), occupancy** (Laplace-positive source, `n' = n`): along such a sequence every
 prescribed site carries positive `ν_j`-mass for all large `j`. -/
 theorem dominated_hb_occupancy (src : ShiftSource) (hZ : 0 < src.zeroMass)
     (hA : ∀ x : ℝ, 0 < x → 0 < src.ampl x) (D : ShellHBData) (S : DomHBSequence src D) {z : ℝ}
@@ -97,7 +97,7 @@ theorem dominated_hb_occupancy (src : ShiftSource) (hZ : 0 < src.zeroMass)
 #guard_msgs (whitespace := lax) in
 #print axioms dominated_hb_occupancy
 
-/-- **`pmix:dominated` (c), bounded-offset lower bound** (atomic Laplace-positive source, `n' = n`): `wone:ftlfw` at
+/-- **`pmix:dominated` (c), bounded-offset lower bound** (Laplace-positive source, `n' = n`): `wone:ftlfw` at
 every strict Hermite-Biehler level `D`, zero vacuum slack. -/
 theorem dominated_ftlfw_hb (src : ShiftSource) (hZ : 0 < src.zeroMass)
     (hA : ∀ x : ℝ, 0 < x → 0 < src.ampl x) (D : ShellHBData) {R_off : ℝ} (hR_off : 0 ≤ R_off) :

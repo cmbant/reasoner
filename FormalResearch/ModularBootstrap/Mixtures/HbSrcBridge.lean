@@ -9,8 +9,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.HbSrcSetup
 `ShiftSource.ofProblem prob` embeds a `FixedWeightProblem` as a source (`Mixtures/Source`), and
 `CommonSource.ofProblem prob` as a `CommonSource` (`Mixtures/CommonSourceProblem`).  Here the objects of the
 `dsl:hb-clusters` / `dsl:hb-mass` statements are identified: the rescaled test density `psiTilde`, the weak-extremal
-predicate `IsWeakExtremal` (`FixedWeight`) against `IsSourceWeakExtremalOn`, the spectral weight and measure
-(definitionally), and crossing measures (`SourceCrossingMeasure.ofAdmissible`, `.toAdmissible`).  Together with
+predicate `IsWeakExtremal` (`FixedWeight`) against `IsSourceWeakExtremalOn`, the spectral weight and measure, and crossing measures (`SourceCrossingMeasure.ofAdmissible`, `.toAdmissible`).  Together with
 `ofProblem_constrainedThresholdS` they let each fixed-weight theorem of `Duality/Primal/HbClusters*`, `HbMass*` be
 derived from its common-source form (`Mixtures/HbSrc*`).
 -/
@@ -43,10 +42,16 @@ lemma isSourceWeakExtremalOn_ofProblem (prob : FixedWeightProblem) :
   rw [ofProblem_testClass_iff, ofProblem_cardyNorm, ofProblem_gVac]
 
 lemma spectralWeightSrc_ofProblem (prob : FixedWeightProblem) :
-    spectralWeightSrc (ShiftSource.ofProblem prob) = spectralWeight prob := rfl
+    spectralWeightSrc (ShiftSource.ofProblem prob) = spectralWeight prob := by
+  funext c t
+  unfold spectralWeightSrc spectralWeight
+  rw [ofProblem_cardyV]
 
 lemma spectralMeasureSrc_ofProblem (prob : FixedWeightProblem) :
-    spectralMeasureSrc (ShiftSource.ofProblem prob) = spectralMeasure prob := rfl
+    spectralMeasureSrc (ShiftSource.ofProblem prob) = spectralMeasure prob := by
+  funext c ν
+  unfold spectralMeasureSrc spectralMeasure spectralDensitySrc spectralDensity
+  rw [spectralWeightSrc_ofProblem]
 
 lemma ofProblem_ampl_xiStar (prob : FixedWeightProblem) :
     (ShiftSource.ofProblem prob).ampl xiStar = prob.nullPoly (Real.exp (-4 * Real.pi * xiStar)) :=

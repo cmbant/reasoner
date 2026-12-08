@@ -9,15 +9,13 @@ public import FormalResearch.ModularBootstrap.Mixtures.RampedSource
 (`positive_mixtures.tex`, Lemma PM.3 (b) `pmix:comb-vac`, Lemma PM.6 `pmix:smooth`,
 Corollary PM.7 `pmix:o1`)
 
-Generalizes `Mixtures/CrossingB.lean` and `Mixtures/RampedSource.lean` from finitely-atomic
-`ShiftSource`/`CommonSource` to arbitrary compactly supported finite real signed Borel measures `λ`
+`Mixtures/CrossingB.lean` (`pmix_crossing_b_meas`, `comb_term_le`) is stated for a measure `ShiftSource`; the
+statements here are its transcriptions for `D : DominatedSource` (through `D.toShiftSource`), and the `K7` and
+`SmoothWeight` results below are for arbitrary compactly supported finite real signed Borel measures `λ`
 on `[0, S]` (`D : DominatedSource` and `DominatedFloor.IsLaplacePositive`):
 
 * `DominatedSource.testClass_of_trivial`: any test function of the trivial product `(w, Q ≡ 1)` at
   charge `D.a` belongs to `D.TestClass`.
-* `DominatedSource.integral_mul_cardyV_eq_sInt`: Fubini swap
-  `∫₀^∞ ψ(t) V(t) dt = ∫_{[0, S]} (∫₀^∞ ψ(t) K_{a - r}^{(w)}(t) dt) dλ(r)` for any continuous
-  `ψ` on `[0, ∞)` with `KernelIntegrable D.w D.a ψ`.
 * **`DominatedSource.pmix_crossing_b_dom`** (`positive_mixtures.tex:179–184`, Lemma PM.3 (b) /
   `pmix:comb-vac`): comb membership `D.TestClass (pairOdd h ĥ)`, decay, and the signed-measure
   comb vacuum identity
@@ -57,96 +55,6 @@ open FormalResearch.ModularBootstrap.Mixtures.DominatedFloor
 
 variable (D : DominatedSource)
 
-/-! ### 1. Fubini swap for kernel integrals against finite signed Borel measures -/
-
-private lemma kernel_fubini_measure (μ : Measure ℝ) [IsFiniteMeasure μ]
-    (hsupp : ∀ᵐ r ∂μ, r ∈ Icc 0 D.S) {ψ : ℝ → ℝ}
-    (hψ : ContinuousOn ψ (Ici 0)) (hkψ : KernelIntegrable D.w D.a ψ) :
-    IntegrableOn (fun t => ψ t * ∫ r, kernelK D.w (D.a - r) t ∂μ) (Ioi 0) ∧
-    ContinuousOn (fun r => ∫ t in Ioi (0 : ℝ), ψ t * kernelK D.w (D.a - r) t) (Icc 0 D.S) ∧
-    (∫ t in Ioi (0 : ℝ), ψ t * ∫ r, kernelK D.w (D.a - r) t ∂μ) =
-      ∫ r, (∫ t in Ioi (0 : ℝ), ψ t * kernelK D.w (D.a - r) t) ∂μ := by
-  let f : ℝ → ℝ → ℝ := fun t r => ψ t * kernelK D.w (D.a - r) t
-  let f₁ : ℝ → ℝ → ℝ := fun t r => ψ (max t 0) * kernelK D.w (D.a - r) t
-  have hψ₁_cont : Continuous fun t : ℝ => ψ (max t 0) :=
-    hψ.comp_continuous (continuous_id.max continuous_const) (fun t => le_max_right t 0)
-  have hf₁_cont : Continuous (Function.uncurry f₁) := by
-    change Continuous fun p : ℝ × ℝ => ψ (max p.1 0) * kernelK D.w (D.a - p.2) p.1
-    exact (hψ₁_cont.comp continuous_fst).mul
-      ((continuous_kernelK_prod D.w).comp
-        ((continuous_const.sub continuous_snd).prodMk continuous_fst))
-  have hae1 : ∀ᵐ p ∂((volume.restrict (Ioi (0 : ℝ))).prod μ), p.1 ∈ Ioi (0 : ℝ) :=
-    (Measure.ae_prod_iff_ae_ae (measurableSet_Ioi.preimage measurable_fst)).2
-      (ae_restrict_of_forall_mem measurableSet_Ioi fun _ ht =>
-        Eventually.of_forall fun _ => ht)
-  have hae2 : ∀ᵐ p ∂((volume.restrict (Ioi (0 : ℝ))).prod μ), p.2 ∈ Icc 0 D.S :=
-    (Measure.ae_prod_iff_ae_ae (measurableSet_Icc.preimage measurable_snd)).2
-      (Eventually.of_forall fun _ => hsupp)
-  have hf_meas : AEStronglyMeasurable (Function.uncurry f)
-      ((volume.restrict (Ioi (0 : ℝ))).prod μ) := by
-    refine hf₁_cont.aestronglyMeasurable.congr ?_
-    filter_upwards [hae1] with p ht
-    show ψ (max p.1 0) * kernelK D.w (D.a - p.2) p.1 = ψ p.1 * kernelK D.w (D.a - p.2) p.1
-    rw [max_eq_left (le_of_lt ht)]
-  have hdom : Integrable (fun p : ℝ × ℝ => (|ψ p.1| * kernelK D.w D.a p.1) * (1 : ℝ))
-      ((volume.restrict (Ioi (0 : ℝ))).prod μ) :=
-    Integrable.mul_prod hkψ (integrable_const (1 : ℝ))
-  have hf_int : Integrable (Function.uncurry f) ((volume.restrict (Ioi (0 : ℝ))).prod μ) := by
-    refine hdom.mono' hf_meas ?_
-    filter_upwards [hae1, hae2] with p ht hr
-    have ht0 : 0 ≤ p.1 := (mem_Ioi.mp ht).le
-    have hα0 : 0 ≤ D.a - p.2 := by linarith only [hr.2, D.hS_le]
-    have hαa : D.a - p.2 ≤ D.a := by linarith only [hr.1]
-    change ‖ψ p.1 * kernelK D.w (D.a - p.2) p.1‖ ≤ (|ψ p.1| * kernelK D.w D.a p.1) * 1
-    rw [mul_one, norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (kernelK_nonneg hα0 ht0)]
-    exact mul_le_mul_of_nonneg_left (kernelK_mono_alpha hα0 hαa ht0) (abs_nonneg _)
-  have hpull : (fun t => ψ t * ∫ r, kernelK D.w (D.a - r) t ∂μ) =
-      fun t => ∫ r, f t r ∂μ := by
-    ext t
-    exact (integral_const_mul (ψ t) _).symm
-  have hcont_r : ContinuousOn (fun r => ∫ t in Ioi (0 : ℝ), ψ t * kernelK D.w (D.a - r) t)
-      (Icc 0 D.S) := by
-    refine MeasureTheory.continuousOn_of_dominated
-      (bound := fun t => |ψ t| * kernelK D.w D.a t) ?_ ?_ hkψ ?_
-    · intro r _
-      exact ((hψ.mono Ioi_subset_Ici_self).mul
-        (continuous_kernelK D.w (D.a - r)).continuousOn).aestronglyMeasurable measurableSet_Ioi
-    · intro r hr
-      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-      have ht0 : 0 ≤ t := (mem_Ioi.mp ht).le
-      have hα0 : 0 ≤ D.a - r := by linarith only [hr.2, D.hS_le]
-      have hαa : D.a - r ≤ D.a := by linarith only [hr.1]
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (kernelK_nonneg hα0 ht0)]
-      exact mul_le_mul_of_nonneg_left (kernelK_mono_alpha hα0 hαa ht0) (abs_nonneg _)
-    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t _
-      exact (continuous_const.mul ((continuous_kernelK_alpha D.w t).comp
-        (continuous_const.sub continuous_id))).continuousOn
-  refine ⟨?_, hcont_r, ?_⟩
-  · rw [hpull]; exact hf_int.integral_prod_left
-  · rw [hpull, MeasureTheory.integral_integral_swap hf_int]
-
-/-- Fubini swap against `D.cardyV`: for continuous `ψ` on `[0, ∞)` with
-`KernelIntegrable D.w D.a ψ`, `ψ * D.cardyV` is integrable on `(0, ∞)` and
-`∫₀^∞ ψ(t) V(t) dt = ∫_{[0, S]} (∫₀^∞ ψ(t) K_{a - r}^{(w)}(t) dt) dλ(r)`. -/
-lemma integral_mul_cardyV_eq_sInt {ψ : ℝ → ℝ} (hψ : ContinuousOn ψ (Ici 0))
-    (hkψ : KernelIntegrable D.w D.a ψ) :
-    IntegrableOn (fun t => ψ t * D.cardyV t) (Ioi 0) ∧
-    (∫ t in Ioi (0 : ℝ), ψ t * D.cardyV t) =
-      sInt D.posPart D.negPart
-        (fun r => ∫ t in Ioi (0 : ℝ), ψ t * kernelK D.w (D.a - r) t) := by
-  obtain ⟨hiP, _, hsP⟩ := D.kernel_fubini_measure D.posPart D.ae_mem_Icc_posPart hψ hkψ
-  obtain ⟨hiN, _, hsN⟩ := D.kernel_fubini_measure D.negPart D.ae_mem_Icc_negPart hψ hkψ
-  have hfun : (fun t => ψ t * D.cardyV t) =
-      fun t => ψ t * (∫ r, kernelK D.w (D.a - r) t ∂D.posPart) -
-        ψ t * (∫ r, kernelK D.w (D.a - r) t ∂D.negPart) := by
-    ext t; unfold cardyV signedInt; ring
-  rw [hfun]
-  refine ⟨hiP.sub hiN, ?_⟩
-  rw [integral_sub hiP hiN, hsP, hsN]
-  rfl
-
-/-! ### 2. `pmix:crossing` (b), comb-term bound, and `K7` for general dominated sources -/
-
 /-- **`pmix:crossing` (b) for a general dominated source** (`positive_mixtures.tex:179–184`,
 Lemma PM.3 (b), `pmix:comb-vac`): for `(h, ĥ, H0)` satisfying the hypotheses of `fwM_of_decay` at
 parameter `c' = D.cTilde = 12 D.a`, `g_w = ½ (h - ĥ)` belongs to `D.TestClass`, obeys
@@ -162,98 +70,25 @@ theorem pmix_crossing_b_dom {C : ℝ} {h ĥ : ℝ → ℝ} {H0 : ℂ → ℂ}
         (1 / 2 : ℂ) * sIntC D.posPart D.negPart (fun r => H0 (bAlpha D.cTilde (D.a - r))) -
           (π : ℂ) * ((∫ t in Ioi (0 : ℝ), h t * D.cardyV t : ℝ) : ℂ) := by
   have hc' : 0 < D.cTilde := D.cTilde_pos
-  obtain ⟨hmem, hdec, -⟩ := fwM_of_decay (prob := trivialProductProblem D.w D.hw) hc'
-    (by rw [trivialProductProblem_totalShift, D.cTilde_div_12]; exact D.ha_pos.le)
+  have hshift : D.toShiftSource.ShiftLE (D.cTilde / 12) := by
+    rw [D.cTilde_div_12]; exact D.toShiftSource_shiftLE
+  obtain ⟨hmem, hdec, hvac⟩ := Mixtures.pmix_crossing_b_meas D.toShiftSource hc' hshift
+    (fun {g} hg => by
+      rw [D.cTilde_div_12] at hg ⊢
+      exact (D.testClass_toShiftSource_iff g).1 (D.testClass_of_trivial hg).1)
     hcont hcont' hd hd' hF hH
-  rw [D.cTilde_div_12] at hmem
-  refine ⟨(D.testClass_of_trivial hmem).1, hdec, ?_⟩
-  have hp : RadialFourierPair D.w h ĥ :=
-    ⟨hcont, hcont', radialLift_integrable_of_decay D.hw hc' hcont hd,
-      radialLift_integrable_of_decay D.hw hc' hcont' hd', hF⟩
-  have hk : KernelIntegrable D.w D.a h := by
-    have := kernelIntegrable_of_decay (w := D.w) D.hw hc' hcont hd
-    rwa [D.cTilde_div_12] at this
-  have hk' : KernelIntegrable D.w D.a ĥ := by
-    have := kernelIntegrable_of_decay (w := D.w) D.hw hc' hcont' hd'
-    rwa [D.cTilde_div_12] at this
-  obtain ⟨hVh, -⟩ := D.integral_mul_cardyV_eq_sInt hcont hk
-  obtain ⟨hVh', hsplit'⟩ := D.integral_mul_cardyV_eq_sInt hcont' hk'
-  obtain ⟨-, hcont_r', -⟩ := D.kernel_fubini_measure D.posPart D.ae_mem_Icc_posPart hcont' hk'
-  have hvac : ∀ r ∈ Icc 0 D.S,
-      ((2 * π * ∫ t in Ioi (0 : ℝ), ĥ t * kernelK D.w (D.a - r) t : ℝ) : ℂ) =
-        H0 (bAlpha D.cTilde (D.a - r)) := fun r hr => by
-    have hα0 : 0 ≤ D.a - r := by linarith only [hr.2, D.hS_le]
-    have hαa : D.a - r ≤ D.cTilde / 12 := by rw [D.cTilde_div_12]; linarith only [hr.1]
-    have hk'_c : KernelIntegrable D.w (D.cTilde / 12) ĥ := by rwa [D.cTilde_div_12]
-    exact hH.vacuum_kernel D.hw hc' hp hk'_c hα0 hαa
-  have hg : ∫ t in Ioi (0 : ℝ), pairOdd h ĥ t * D.cardyV t =
-      ((∫ t in Ioi (0 : ℝ), h t * D.cardyV t) -
-        (∫ t in Ioi (0 : ℝ), ĥ t * D.cardyV t)) / 2 := by
-    have heq : ∀ t, pairOdd h ĥ t * D.cardyV t =
-        (h t * D.cardyV t - ĥ t * D.cardyV t) / 2 := fun t => by
-      simp only [pairOdd]; ring
-    simp_rw [heq]
-    rw [integral_div, integral_sub hVh hVh']
-  have hreal : D.gVac (pairOdd h ĥ) =
-      -π * (∫ t in Ioi (0 : ℝ), h t * D.cardyV t) +
-        π * sInt D.posPart D.negPart
-          (fun r => ∫ t in Ioi (0 : ℝ), ĥ t * kernelK D.w (D.a - r) t) := by
-    unfold DominatedSource.gVac
-    rw [hg, hsplit']
-    ring
-  -- Convert `π * sInt ...` to `(1/2) * sIntC ... H0(bAlpha ...)` using `hvac` a.e. on `[0, S]`
-  let J : ℝ → ℝ := fun r => ∫ t in Ioi (0 : ℝ), ĥ t * kernelK D.w (D.a - r) t
-  have hJ_int_measure : ∀ {μ : Measure ℝ} [IsFiniteMeasure μ], (∀ᵐ r ∂μ, r ∈ Icc 0 D.S) →
-      Integrable J μ ∧
-      ((2 * π : ℝ) : ℂ) * ((∫ r, J r ∂μ : ℝ) : ℂ) =
-        ∫ r, H0 (bAlpha D.cTilde (D.a - r)) ∂μ := by
-    intro μ _ hμ
-    have hres : μ.restrict (Icc 0 D.S) = μ := Measure.restrict_eq_self_of_ae_mem hμ
-    have hJi : Integrable J μ := by
-      rw [← hres]
-      exact hcont_r'.integrableOn_compact isCompact_Icc
-    refine ⟨hJi, ?_⟩
-    have hci : Integrable (fun r => Complex.ofRealCLM (2 * π * J r)) μ :=
-      Complex.ofRealCLM.integrable_comp (hJi.const_mul (2 * π))
-    have hae_eq : (fun r => Complex.ofRealCLM (2 * π * J r)) =ᵐ[μ]
-        (fun r => H0 (bAlpha D.cTilde (D.a - r))) := by
-      filter_upwards [hμ] with r hr
-      simpa only [Complex.ofRealCLM_apply] using hvac r hr
-    rw [← integral_congr_ae hae_eq, Complex.ofRealCLM.integral_comp_comm (hJi.const_mul (2 * π)),
-      integral_const_mul]
-    simp only [Complex.ofRealCLM_apply, Complex.ofReal_mul, Complex.ofReal_ofNat]
-  obtain ⟨_, hJP⟩ := hJ_int_measure D.ae_mem_Icc_posPart
-  obtain ⟨_, hJN⟩ := hJ_int_measure D.ae_mem_Icc_negPart
-  push_cast at hJP hJN
-  have hsInt_eq : (π : ℂ) * ((sInt D.posPart D.negPart J : ℝ) : ℂ) =
-      (1 / 2 : ℂ) * sIntC D.posPart D.negPart (fun r => H0 (bAlpha D.cTilde (D.a - r))) := by
-    unfold sInt sIntC
-    push_cast
-    have hsub : (2 * (π : ℂ)) * (((∫ r, J r ∂D.posPart : ℝ) : ℂ) -
-        ((∫ r, J r ∂D.negPart : ℝ) : ℂ)) =
-        (∫ r, H0 (bAlpha D.cTilde (D.a - r)) ∂D.posPart) -
-          (∫ r, H0 (bAlpha D.cTilde (D.a - r)) ∂D.negPart) := by
-      rw [mul_sub, hJP, hJN]
-    linear_combination (1 / 2 : ℂ) * hsub
-  rw [hreal]
-  push_cast
-  change -(π : ℂ) * ((∫ t in Ioi (0 : ℝ), h t * D.cardyV t : ℝ) : ℂ) +
-      (π : ℂ) * ((sInt D.posPart D.negPart J : ℝ) : ℂ) = _
-  rw [hsInt_eq]
-  ring
+  rw [D.cTilde_div_12] at hmem hvac
+  exact ⟨(D.testClass_toShiftSource_iff _).2 hmem, hdec, hvac⟩
 
 /-- **Comb-term bound of `pmix:comb-vac` for general dominated sources**:
 `‖½ ∫_{[0, S]} H₀(b_{a - r}) dλ(r)‖ ≤ ‖λ‖_TV` whenever `‖H₀(b_{a - r})‖ ≤ 2` on `[0, S]`. -/
 theorem comb_term_le_dom {H0 : ℂ → ℂ}
     (hb : ∀ r ∈ Icc 0 D.S, ‖H0 (bAlpha D.cTilde (D.a - r))‖ ≤ 2) :
     ‖(1 / 2 : ℂ) * sIntC D.posPart D.negPart (fun r => H0 (bAlpha D.cTilde (D.a - r)))‖ ≤ D.tv := by
-  rw [norm_mul, norm_div, norm_one, Complex.norm_ofNat]
-  have hs : ‖sIntC D.posPart D.negPart (fun r => H0 (bAlpha D.cTilde (D.a - r)))‖ ≤
-      2 * D.tv := by
-    have h := norm_sIntC_le D.supp (f := fun r => H0 (bAlpha D.cTilde (D.a - r)))
-      (ε := 2) hb
-    rwa [← D.tv_eq] at h
-  linarith only [hs]
+  have h := Mixtures.comb_term_le (src := D.toShiftSource) (c' := D.cTilde) (H0 := H0)
+    (fun r hr => by rw [D.cTilde_div_12]; exact hb r hr)
+  rw [D.cTilde_div_12, D.toShiftSource_tv] at h
+  exact h
 
 /-- **`K7` / `pmix:crossing` (b) for an inner comb on a general dominated source**:
 at `c' = D.cTilde`, for an inner comb `B` (`InnerCombHyp D.cTilde B`) satisfying the source-free

@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.WeightAxioms.Axioms
 /-!
 # The common source class and `pmix:weight` (a) (`positive_mixtures.tex`, Lemma PM.2 (a))
 
-The standing class `(H_{w,λ})` of `dual_spectrum.tex` (`ds:source-floor`), for an atomic signed measure `λ`:
+The standing class `(H_{w,λ})` of `dual_spectrum.tex` (`ds:source-floor`), for a compactly supported signed measure `λ` (`ShiftSource`):
 a comparison product `Q_0` (`FloorData`: `m` factors `μ_ℓ > 0`, floor constant `d_λ > 0`) such that at the charge `a`
 (`FloorData.At`, with `a > 0`, `a ≥ S_λ`, `a ≥ S_0`)
 `V_a(t) ≥ d_λ V_{w,Q_0}(a, t)` for all `t > 0`.  `CommonSource` is the class "for all sufficiently large `n = 12 a`"

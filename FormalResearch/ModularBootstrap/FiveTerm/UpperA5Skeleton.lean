@@ -500,9 +500,11 @@ theorem c14_assemblyOf (D : UpperDatum) (P : UpperParams) {c d : ℝ} (hc : 0 < 
     |(-((srcOf D).gVac (c / 12) (upperTest (srcOf D) (h0Of D P c d) c)) / π) / FcOf D c + d -
         c ^ (-(1 / 3) : ℝ) / cStar * B| ≤
       eL / FcOf D c + eH / FcOf D c + eB + eW + c ^ (-(1 / 3) : ℝ) / cStar * eF :=
-  c14_assembly_gen (srcOf D) (h0Of D P c d) (FcOf_pos D hc) hc ha hab
-    (hu.congr_fun (fun t _ => by simp only [VkerOf, srcOf, Mixtures.ofProblem_cardyV])
-      measurableSet_Ioi) hh
+  by
+  have e : ∀ t, VkerOf D c t = (srcOf D).cardyV (c / 12) t := fun t =>
+    (Mixtures.ofProblem_cardyV D.prob (c / 12) t).symm
+  simp only [e] at hu hh H_lobe H_hband H_uband H_win
+  exact c14_assembly_gen (srcOf D) (h0Of D P c d) (FcOf_pos D hc) hc ha hab hu hh
     Mband Wwin B eL eH eB eW eF H_lobe H_hband H_uband H_win H_fp
 
 /-- **A5, assembly (the shape of `c14_vacuum`).**  For the concrete comb `h_0 = ℰ_δ B_D` (`h0Vir P`), `u = envProfile`,

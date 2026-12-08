@@ -7,7 +7,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.Source
 
 Setting `(H_{w,mix})` of `positive_mixtures.tex`: integer weight `w ≥ 1`, `s ≥ 1` components with positive
 coefficients `d_i`, shifts `r_i ≥ 0` and fixed products `Q_i(q) = ∏_ℓ (1 - q^{μ_{i,ℓ}})` (data `(m_i, μ_i)`; `MixtureData.Q i` is the
-`FixedWeightProblem` of weight `w` they define).  `MixtureData.toSource` flattens the mixture into the atomic source with atoms
+`FixedWeightProblem` of weight `w` they define).  `MixtureData.toSource` flattens the mixture into the atomic shift source (`ShiftSource.ofAtoms`) with atoms
 `(i, S)`, `S ⊆ {1..m_i}`, coefficient `d_i (-1)^{|S|}` and shift `r_i + ∑_{ℓ ∈ S} μ_{i,ℓ}`.
 
 * `toSource_cardyV`: `V_mix(t) = ∑_i d_i V_{Q_i}(a - r_i, t)` (the paper's `V_mix = ∑_i d_i V_i`, `V_i` the
@@ -81,7 +81,7 @@ lemma atomShift_bounds (x : Σ i : Fin M.s, Finset (Fin (M.Q i).m)) :
     have := (M.Q x.1).shiftSum_le_totalShift x.2
     unfold atomShift; linarith⟩
 
-/-- Flattening of a mixture into an atomic shift source (atoms `(i, S)`; `S = S_max`). -/
+/-- Flattening of a mixture into an atomic shift measure (atoms `(i, S)`; `S = S_max`). -/
 noncomputable def toSource : ShiftSource :=
   ShiftSource.ofAtoms M.w M.hw M.atomCoef M.atomShift M.Smax M.Smax_nonneg M.atomShift_bounds
 

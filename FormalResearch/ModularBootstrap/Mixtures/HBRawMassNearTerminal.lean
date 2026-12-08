@@ -314,8 +314,9 @@ theorem gt_hb_near_raw_terminal_fixedWeight (prob : FixedWeightProblem) (D : She
     simp only [ofProblem_constrainedThresholdS]
     exact hnear
   simp only [← ofProblem_constrainedThresholdS]
-  exact gt_hb_near_raw_terminal_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb CD hCD hη_nn hη_o
-    k hk hr_pos hr_a hr_b hr_sep ν hν' hnear'
+  simpa only [CommonSource.ofProblem_src, ofProblem_cardyV] using
+    gt_hb_near_raw_terminal_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb CD hCD hη_nn hη_o
+      k hk hr_pos hr_a hr_b hr_sep ν hν' hnear'
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.gt_hb_near_raw_terminal_fixedWeight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

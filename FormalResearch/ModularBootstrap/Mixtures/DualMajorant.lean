@@ -9,11 +9,11 @@ public import FormalResearch.ModularBootstrap.Upper.Membership.RadialFourier
 # Source dual setup, `DualSetupCore`, and Lemma M (`ds:M`) for `CommonSource` (PM-4)
 
 Builds the DU-G input (`SourceDualSetupCore`, abstracting `FixedWeight.DualSetupCore`) and proves
-`dual_spectrum.tex`, Lemma M (`ds:M`) and constrained finiteness (`T_F < ∞`) for any atomic source
+`dual_spectrum.tex`, Lemma M (`ds:M`) and constrained finiteness (`T_F < ∞`) for any shift source
 with the comparison floor (`CommonSource` / `FloorData.At`), including rebased positive mixtures
 (`MixtureData`, `positive_mixtures.tex` §`pmix:s-duality`).
 
-* `SourceDualSetupCore src cTilde β₀ T₀`: standing fixed-charge hypotheses for an atomic source:
+* `SourceDualSetupCore src cTilde β₀ T₀`: standing fixed-charge hypotheses for a shift source:
   `c̃ > 0`, `a = c̃/12`, `src.ShiftLE a`, `0 ≤ V` and `V ≤ ‖λ‖_TV K_a`, `β₀ ∈ (0, 1/2]`,
   `t₀^*(w, β₀) ≤ T₀ > 0`, and `g_vac(Ξ_β) < 0` on `(0, β₀]` (true on `(0, 1)` for positive
   mixtures and on small `(0, β₁]` for every `CommonSource` by `d_λ V_{Q_0} ≤ V ≤ ‖λ‖_TV K_a`).
@@ -214,7 +214,7 @@ lemma gVac_thermalDiff_src_eq_neg (src : ShiftSource) (a β : ℝ) :
 
 /-! ### `SourceDualSetupCore` and constructions from `FloorData`, `CommonSource`, `MixtureData` -/
 
-/-- Standing dual hypotheses (`ds:M`, `ds:E`, `ds:LP` input) for an atomic shift source:
+/-- Standing dual hypotheses (`ds:M`, `ds:E`, `ds:LP` input) for a shift source:
 the DU-G `DualSetupCore` generalised from `FixedWeightProblem` to `ShiftSource`. -/
 structure SourceDualSetupCore (src : ShiftSource) (cTilde β₀ T₀ : ℝ) : Prop where
   hc_pos : 0 < cTilde
@@ -644,7 +644,7 @@ lemma dualC0S_pos {src : ShiftSource} {cTilde β₀ T₀ : ℝ}
       (mul_pos (neg_pos.mpr (S.hvac_neg hβ.1 hβ.2)) (thetaW_pos (cTilde / 12) β)).le
   · exact hint
 
-/-- **Lemma M (`dual_spectrum.tex`, `ds:M`)** for any atomic source satisfying
+/-- **Lemma M (`dual_spectrum.tex`, `ds:M`)** for any shift source satisfying
 `SourceDualSetupCore` (e.g. a `CommonSource` or rebased `MixtureData`). -/
 theorem lemma_M_src {src : ShiftSource} {cTilde β₀ T₀ : ℝ}
     (S : SourceDualSetupCore src cTilde β₀ T₀) :

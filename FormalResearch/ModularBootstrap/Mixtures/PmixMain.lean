@@ -71,14 +71,13 @@ Each declaration's docstring gives its paper label, its scope, and where its Lea
   lower bound (the Lean bound is stated for every weakly feasible threshold whose test is nonnegative at the
   prescribed sites).
 
-## Corollary PM-S (`pmix:dominated`), finitely atomic Laplace-positive `lambda`
+## Corollary PM-S (`pmix:dominated`), Laplace-positive `lambda`
 
 Stated for a `ShiftSource` `src` with `0 < src.zeroMass` (`lambda({0}) > 0`) and `0 < src.ampl x` for `x > 0`,
 through `CommonSource.ofCriterion src hZ hA` (`Mixtures/DominatedHB`), at `n' = n`. Covered: the two-sided `O(1)`
 law (`pmix_dominated_o1`), duality (`pmix_dominated_duality`), unconditional rigidity at the canonical level
 (`pmix_dominated_rigidity`), all HB levels (`pmix_dominated_hb_levels`), the threshold, occupancy and
-bounded-offset lower bound. **Not covered:** general (non-atomic) signed `lambda` (the source interface is
-finite-indexed), the test class identity and axioms (a) of the Corollary, and the non-HB clauses of the TeX that
+bounded-offset lower bound. **Not covered:** the test class identity and axioms (a) of the Corollary, and the non-HB clauses of the TeX that
 need the mixture-level five-term machinery.
 
 Theorem PM (3) has no offset clause in the TeX; the bounded offsets `R_off` of clause (4) are part of
@@ -382,9 +381,9 @@ theorem pmix_main_5_integer_gap (M : MixtureData) (D : ShellHBData) (F : HBSiteF
 #guard_msgs (whitespace := lax) in
 #print axioms int_hb_integer_gap_mixture
 
-/-! ### Corollary PM-S (`pmix:dominated`): finitely atomic Laplace-positive `lambda`, `n' = n` -/
+/-! ### Corollary PM-S (`pmix:dominated`): Laplace-positive `lambda`, `n' = n` -/
 
-/-- **`pmix:dominated` (b), two-sided `O(1)` law** for the common source of a finitely atomic `src` with
+/-- **`pmix:dominated` (b), two-sided `O(1)` law** for the common source of a measure source `src` with
 `0 < src.zeroMass` and `0 < src.ampl x` for `x > 0`. Lean: `pmix_o1_common` for `CommonSource.ofCriterion`. -/
 theorem pmix_dominated_o1 (src : ShiftSource) (hZ : 0 < src.zeroMass)
     (hA : ∀ x : ℝ, 0 < x → 0 < src.ampl x) :

@@ -6,7 +6,7 @@ public import FormalResearch.ModularBootstrap.Upper.Ramped.RampedBumpFinal
 /-!
 # `pmix:o1`, upper half: the `+O(1)` upper bound for a common source
 
-`positive_mixtures.tex`, Lemma PM.7 (`pmix:o1`), "Upper bound" paragraph.  For a `CommonSource` `C` (an atomic signed shift
+`positive_mixtures.tex`, Lemma PM.7 (`pmix:o1`), "Upper bound" paragraph.  For a `CommonSource` `C` (a compactly supported signed shift
 measure with the comparison floor `V ≥ d_λ V_{w,Q_0}` at all large charge; positive mixtures after rebasing are instances,
 `MixtureData.commonSource`) the bumped ramped comb of weight `w = C.src.w` (`pmix:ramped`) with the smooth-multiplier
 vacuum transfer (`pmix_smooth`) and `pmix:crossing` (b) (`k7_src`) gives a feasible test function for the source:

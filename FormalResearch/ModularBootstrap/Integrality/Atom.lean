@@ -328,7 +328,7 @@ theorem int_atom_fixedWeight (prob : FixedWeightProblem) :
         { pos := lt_of_lt_of_le one_pos ((le_max_right _ _).trans ha)
           shift := hshift ha
           prob_shift := (le_max_left _ _).trans ha
-          floor := fun _ _ => le_of_eq (by dsimp [F]; rw [one_mul, ofProblem_cardyV]) } }
+          floor := fun _ _ => le_of_eq (by dsimp [F]; rw [one_mul, ofProblem_cardyV]; rfl) } }
   obtain ⟨K, a₁, hK, ha₁, hmain⟩ := int_atom_cheb_explicit C
   refine ⟨K, a₁, hK, ha₁, fun {a T δ} ha hT hδ0 hδ1 meas hsupp hres M hM1 hM_ord hM_fl => ?_⟩
   let smeas : SourceCrossingMeasure C.src a :=
@@ -337,7 +337,7 @@ theorem int_atom_fixedWeight (prob : FixedWeightProblem) :
       finite_laplace := meas.finite_laplace
       crossing := fun {β} hβ => by simpa [C] using meas.crossing hβ }
   obtain ⟨smeasZ, hsZ_supp, hsZ_cnt⟩ :=
-    hmain ha hT hδ0 hδ1 smeas hsupp hres M hM1 hM_ord hM_fl
+    hmain ha hT hδ0 hδ1 smeas hsupp (by simpa only [C, ofProblem_cardyDensity] using hres) M hM1 hM_ord (by simpa only [C, ofProblem_cardyDensity] using hM_fl)
   exact ⟨⟨smeasZ.ν, smeasZ.supp_nonneg, smeasZ.finite_laplace,
     fun {β} hβ => by simpa [C] using smeasZ.crossing hβ⟩, hsZ_supp, hsZ_cnt⟩
 

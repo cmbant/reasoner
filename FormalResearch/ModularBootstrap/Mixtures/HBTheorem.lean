@@ -12,7 +12,7 @@ public import FormalResearch.ModularBootstrap.Integrality.HBReserveMeasure
 
 `virasoro_two_level.tex`, Theorem HB (`gt:hb`) (2), *prescribed Hermite-Biehler levels, `m_0 ≥ 2`* (and its
 `m_0 = 1` case with no prescribed site), for a `CommonSource` `C` (a fixed-weight problem is `CommonSource.ofProblem`;
-a Laplace-positive atomic dominated source is `CommonSource.ofCriterion`), a strict Hermite-Biehler datum
+a Laplace-positive dominated source is `CommonSource.ofCriterion`), a strict Hermite-Biehler datum
 `D : ShellHBData` (`(P, Q_HB)` with `Q_HB + iP` Hermite-Biehler, `N = P Ai + Q_HB Ai'`, `m_0 = D.S.card`,
 `z_{m_0} = D.tm`) and prescribed sites `F : HBSiteFamily D`
 (`s_{c,z} = ξ̄ c - c_* z c^{1/3} + o(c^{1/3})`, `z ∈ D.S`, `z ≠ z_{m_0}`).  `B(c) = F.B C c` is the maximal terminal

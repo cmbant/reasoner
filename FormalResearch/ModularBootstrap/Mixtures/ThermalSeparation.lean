@@ -8,7 +8,7 @@ public import FormalResearch.ModularBootstrap.Duality.ConstrainedThreshold
 public import FormalResearch.ModularBootstrap.Duality.ReserveSeparation
 
 /-!
-# Thermal separation (`ds:E` (a), (b), (c)) for atomic shift sources
+# Thermal separation (`ds:E` (a), (b), (c)) for signed shift sources
 
 Source: `CFT/modular_bootstrap/paper/dual_spectrum.tex`, Theorem E (`ds:E`) in the general
 common-source / dominated-source setting `(H_{w,\lambda})` (via `SourceDualSetupCore` and
@@ -398,7 +398,7 @@ theorem theorem_E_a_src (src : ShiftSource) {cTilde β₀ T₀ : ℝ}
     unfold dualC0S; rfl
   linarith
 
-/-- Finite-atomic Carathéodory corollary of `ds:E`(a) for `SourceDualSetupCore`. -/
+/-- Carathéodory corollary of `ds:E`(a) for `SourceDualSetupCore`. -/
 theorem theorem_E_a_finite_src (src : ShiftSource) {cTilde β₀ T₀ : ℝ}
     (S : SourceDualSetupCore src cTilde β₀ T₀) {X : Set ℝ} (hXc : IsClosed X) (hX : X ⊆ Ici T₀)
     (hns : NoSpanFeasibleS src cTilde β₀ X) (u : Finset (Ioi (0 : ℝ))) :

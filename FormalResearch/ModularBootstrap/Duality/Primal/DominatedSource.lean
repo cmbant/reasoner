@@ -175,45 +175,42 @@ noncomputable def rhoDensity (t : ℝ) : ℝ :=
 noncomputable def srcFun (b : ℝ) : ℝ :=
   Real.exp (2 * π * D.a * b) * D.signedInt fun r => Real.exp (-2 * π * r * b)
 
+/-- The dominated source as a measure source `λ = λ⁺ - λ⁻` (the Jordan pair) at weight `w`. -/
+noncomputable def toShiftSource : Mixtures.ShiftSource where
+  w := D.w
+  hw := D.hw
+  S := D.S
+  hS := D.hS
+  μp := D.posPart
+  μn := D.negPart
+  supp := ⟨D.ae_mem_Icc_posPart, D.ae_mem_Icc_negPart⟩
+
+lemma toShiftSource_cardyV (t : ℝ) : D.toShiftSource.cardyV D.a t = D.cardyV t := rfl
+
+lemma toShiftSource_cardyVReduced (t : ℝ) :
+    D.toShiftSource.cardyVReduced D.a t = D.cardyVReduced t := rfl
+
+lemma toShiftSource_tv : D.toShiftSource.tv = D.tv := D.tv_eq.symm
+
+lemma toShiftSource_shiftLE : D.toShiftSource.ShiftLE D.a := D.hS_le
+
+lemma toShiftSource_srcFun (b : ℝ) : D.toShiftSource.srcFun D.a b = D.srcFun b := by
+  show FiveTerm.CtuWeightMeasure.sInt D.posPart D.negPart
+      (fun r => Real.exp (2 * π * (D.a - r) * b)) = D.srcFun b
+  unfold srcFun signedInt FiveTerm.CtuWeightMeasure.sInt
+  rw [mul_sub, ← integral_const_mul, ← integral_const_mul]
+  congr 1 <;>
+    (congr 1; ext r; rw [← Real.exp_add]; congr 1; ring)
+
 lemma cardyV_eq_pow_mul_reduced (t : ℝ) :
-    D.cardyV t = t ^ (D.w - 1) * D.cardyVReduced t := by
-  unfold cardyV cardyVReduced signedInt
-  have hfun : (fun r => kernelK D.w (D.a - r) t) =
-      fun r => t ^ (D.w - 1) * kernelKReduced D.w (D.a - r) t := by
-    ext r; exact kernelK_eq_pow_mul_reduced D.w (D.a - r) t
-  rw [hfun, integral_const_mul, integral_const_mul]
-  ring
+    D.cardyV t = t ^ (D.w - 1) * D.cardyVReduced t :=
+  D.toShiftSource.cardyV_eq_pow_mul_reduced D.a t
 
-private lemma continuous_integral_kernelKReduced (μ : Measure ℝ) [IsFiniteMeasure μ]
-    (hsupp : ∀ᵐ r ∂μ, r ∈ Icc 0 D.S) :
-    Continuous fun t : ℝ => ∫ r, kernelKReduced D.w (D.a - r) t ∂μ := by
-  refine continuous_iff_continuousAt.mpr fun t₀ => ?_
-  let K : Set (ℝ × ℝ) := Icc (D.a - D.S) D.a ×ˢ Icc (t₀ - 1) (t₀ + 1)
-  have hKc : IsCompact K := isCompact_Icc.prod isCompact_Icc
-  obtain ⟨B, hB⟩ := hKc.exists_bound_of_continuousOn
-    (continuous_kernelKReduced_prod D.w).continuousOn
-  refine MeasureTheory.continuousAt_of_dominated (bound := fun _ => B) ?_ ?_ (integrable_const B) ?_
-  · refine Eventually.of_forall fun t => ?_
-    exact ((continuous_kernelKReduced_prod D.w).comp
-      ((continuous_const.sub continuous_id).prodMk continuous_const)).aestronglyMeasurable
-  · filter_upwards [Icc_mem_nhds (by linarith only : t₀ - 1 < t₀)
-      (by linarith only : t₀ < t₀ + 1)] with t ht
-    filter_upwards [hsupp] with r hr
-    exact hB (D.a - r, t) ⟨⟨by linarith only [hr.2], by linarith only [hr.1]⟩, ht⟩
-  · filter_upwards [hsupp] with r _
-    exact ((continuous_kernelKReduced_prod D.w).comp
-      (continuous_const.prodMk continuous_id)).continuousAt
+lemma continuous_cardyVReduced : Continuous D.cardyVReduced :=
+  D.toShiftSource.continuous_cardyVReduced D.a
 
-lemma continuous_cardyVReduced : Continuous D.cardyVReduced := by
-  unfold cardyVReduced signedInt
-  exact (D.continuous_integral_kernelKReduced D.posPart D.ae_mem_Icc_posPart).sub
-    (D.continuous_integral_kernelKReduced D.negPart D.ae_mem_Icc_negPart)
-
-lemma continuous_cardyV : Continuous D.cardyV := by
-  have heq : D.cardyV = fun t => t ^ (D.w - 1) * D.cardyVReduced t :=
-    funext D.cardyV_eq_pow_mul_reduced
-  rw [heq]
-  exact (continuous_id.pow _).mul D.continuous_cardyVReduced
+lemma continuous_cardyV : Continuous D.cardyV :=
+  D.toShiftSource.continuous_cardyV D.a
 
 lemma continuous_rhoDensity : Continuous D.rhoDensity := by
   unfold rhoDensity
@@ -222,12 +219,9 @@ lemma continuous_rhoDensity : Continuous D.rhoDensity := by
 /-- Upper bound `|V(t)| ≤ ‖λ‖_TV K_a^{(w)}(t)` for `t ≥ 0`. -/
 lemma abs_cardyV_le {t : ℝ} (ht : 0 ≤ t) :
     |D.cardyV t| ≤ D.tv * kernelK D.w D.a t := by
-  refine D.abs_signedInt_le ?_ (kernelK_nonneg D.ha_pos.le ht) fun r hr => ?_
-  · exact (continuous_kernelK_prod D.w).comp
-      ((continuous_const.sub continuous_id).prodMk continuous_const)
-  · have h0 : 0 ≤ D.a - r := by linarith only [hr.2, D.hS_le]
-    rw [abs_of_nonneg (kernelK_nonneg h0 ht)]
-    exact kernelK_mono_alpha h0 (by linarith only [hr.1]) ht
+  have h := D.toShiftSource.abs_cardyV_le D.toShiftSource_shiftLE ht
+  rw [D.toShiftSource_tv] at h
+  exact h
 
 lemma cardyV_le {t : ℝ} (ht : 0 ≤ t) : D.cardyV t ≤ D.tv * kernelK D.w D.a t :=
   (le_abs_self _).trans (D.abs_cardyV_le ht)
@@ -271,74 +265,15 @@ lemma srcFun_le {b : ℝ} (hb : 0 ≤ b) : D.srcFun b ≤ D.tv * Real.exp (2 * �
 
 /-! ### Laplace identity via Fubini -/
 
-private lemma laplace_swap (μ : Measure ℝ) [IsFiniteMeasure μ]
-    (hsupp : ∀ᵐ r ∂μ, r ∈ Icc 0 D.S) {β : ℝ} (hβ : 0 < β) :
-    IntegrableOn (fun t => (∫ r, kernelK D.w (D.a - r) t ∂μ) * Real.exp (-2 * π * β * t)) (Ioi 0) ∧
-    2 * π * ∫ t in Ioi (0 : ℝ), (∫ r, kernelK D.w (D.a - r) t ∂μ) * Real.exp (-2 * π * β * t) =
-      β ^ (-(D.w : ℝ)) * (Real.exp (2 * π * D.a * β⁻¹) * ∫ r, Real.exp (-2 * π * r * β⁻¹) ∂μ) := by
-  let f : ℝ → ℝ → ℝ := fun t r => kernelK D.w (D.a - r) t * Real.exp (-2 * π * β * t)
-  have hK_int : IntegrableOn (fun t => kernelK D.w D.a t * Real.exp (-2 * π * β * t)) (Ioi 0) :=
-    (kernelK_laplace D.hw D.a hβ).1
-  have hdom : Integrable (fun p : ℝ × ℝ => (kernelK D.w D.a p.1 * Real.exp (-2 * π * β * p.1)) * (1 : ℝ))
-      ((volume.restrict (Ioi (0 : ℝ))).prod μ) :=
-    hK_int.mul_prod (integrable_const (1 : ℝ))
-  have hf_cont : Continuous (Function.uncurry f) := by
-    have heq : Function.uncurry f = fun p : ℝ × ℝ =>
-        kernelK D.w (D.a - p.2) p.1 * Real.exp (-2 * π * β * p.1) := rfl
-    rw [heq]
-    exact ((continuous_kernelK_prod D.w).comp
-      ((continuous_const.sub continuous_snd).prodMk continuous_fst)).mul (by fun_prop)
-  have hf_int : Integrable (Function.uncurry f) ((volume.restrict (Ioi (0 : ℝ))).prod μ) := by
-    refine hdom.mono' hf_cont.aestronglyMeasurable ?_
-    have hae1 : ∀ᵐ p ∂((volume.restrict (Ioi (0 : ℝ))).prod μ), p.1 ∈ Ioi (0 : ℝ) :=
-      (Measure.ae_prod_iff_ae_ae (measurableSet_Ioi.preimage measurable_fst)).2
-        (ae_restrict_of_forall_mem measurableSet_Ioi fun _ ht =>
-          Eventually.of_forall fun _ => ht)
-    have hae2 : ∀ᵐ p ∂((volume.restrict (Ioi (0 : ℝ))).prod μ), p.2 ∈ Icc 0 D.S :=
-      (Measure.ae_prod_iff_ae_ae (measurableSet_Icc.preimage measurable_snd)).2
-        (Eventually.of_forall fun _ => hsupp)
-    filter_upwards [hae1, hae2] with p ht hr
-    have h0 : 0 ≤ D.a - p.2 := by linarith only [hr.2, D.hS_le]
-    have hnn : 0 ≤ kernelK D.w (D.a - p.2) p.1 := kernelK_nonneg h0 (le_of_lt ht)
-    rw [Real.norm_eq_abs]
-    change |kernelK D.w (D.a - p.2) p.1 * Real.exp (-2 * π * β * p.1)| ≤ _
-    rw [abs_of_nonneg (mul_nonneg hnn (Real.exp_pos _).le), mul_one]
-    exact mul_le_mul_of_nonneg_right
-      (kernelK_mono_alpha h0 (by linarith only [hr.1]) (le_of_lt ht)) (Real.exp_pos _).le
-  have hpull : (fun t => (∫ r, kernelK D.w (D.a - r) t ∂μ) * Real.exp (-2 * π * β * t)) =
-      fun t => ∫ r, f t r ∂μ := by
-    ext t; exact (integral_mul_const _ _).symm
-  refine ⟨?_, ?_⟩
-  · rw [hpull]; exact hf_int.integral_prod_left
-  · rw [hpull, MeasureTheory.integral_integral_swap hf_int, ← integral_const_mul]
-    have hinner : ∀ r, 2 * π * ∫ t in Ioi (0 : ℝ), f t r =
-        β ^ (-(D.w : ℝ)) * (Real.exp (2 * π * D.a * β⁻¹) * Real.exp (-2 * π * r * β⁻¹)) := fun r => by
-      have hlap := (kernelK_laplace D.hw (D.a - r) hβ).2
-      change 2 * π * ∫ t in Ioi (0 : ℝ), kernelK D.w (D.a - r) t * Real.exp (-2 * π * β * t) = _
-      rw [hlap]
-      have hexp : Real.exp (2 * π * (D.a - r) / β) =
-          Real.exp (2 * π * D.a * β⁻¹) * Real.exp (-2 * π * r * β⁻¹) := by
-        rw [← Real.exp_add]; congr 1; ring
-      rw [hexp]
-    simp_rw [hinner]
-    rw [integral_const_mul, integral_const_mul]
-
 /-- **Laplace identity** (`dual_spectrum.tex`, line 32):
 `2π ∫₀^∞ V(t) e^{-2πβt} dt = β^{-w} v(1/β)` for every `β > 0`. -/
 theorem cardyV_laplace {β : ℝ} (hβ : 0 < β) :
     IntegrableOn (fun t => D.cardyV t * Real.exp (-2 * π * β * t)) (Ioi 0) ∧
     2 * π * ∫ t in Ioi (0 : ℝ), D.cardyV t * Real.exp (-2 * π * β * t) =
       β ^ (-(D.w : ℝ)) * D.srcFun β⁻¹ := by
-  obtain ⟨hp_int, hp_eq⟩ := D.laplace_swap D.posPart D.ae_mem_Icc_posPart hβ
-  obtain ⟨hn_int, hn_eq⟩ := D.laplace_swap D.negPart D.ae_mem_Icc_negPart hβ
-  have hsub : (fun t => D.cardyV t * Real.exp (-2 * π * β * t)) =
-      fun t => (∫ r, kernelK D.w (D.a - r) t ∂D.posPart) * Real.exp (-2 * π * β * t) -
-        (∫ r, kernelK D.w (D.a - r) t ∂D.negPart) * Real.exp (-2 * π * β * t) := by
-    ext t; unfold cardyV signedInt; ring
-  refine ⟨by rw [hsub]; exact hp_int.sub hn_int, ?_⟩
-  rw [hsub, integral_sub hp_int hn_int, mul_sub, hp_eq, hn_eq]
-  unfold srcFun signedInt
-  ring
+  have h := D.toShiftSource.cardyV_laplace D.a hβ
+  rw [D.toShiftSource_srcFun] at h
+  exact h
 
 /-! ### Test class, functionals, thresholds, and crossing measures -/
 
@@ -348,6 +283,11 @@ structure TestClass (g : ℝ → ℝ) : Prop where
   int_lift : Integrable (radialLift D.w g)
   fourier_odd : 𝓕 (radialLift D.w g) = -(radialLift D.w g)
   int_cardy : IntegrableOn (fun t => |g t| * D.cardyV t) (Ioi 0)
+
+lemma testClass_toShiftSource_iff (g : ℝ → ℝ) :
+    D.TestClass g ↔ Mixtures.TestClass D.toShiftSource D.a g :=
+  ⟨fun h => ⟨h.cont, h.int_lift, h.fourier_odd, h.int_cardy⟩,
+    fun h => ⟨h.cont, h.int_lift, h.fourier_odd, h.int_cardy⟩⟩
 
 /-- Cardy norm `M[g] = ∫₀^∞ |g(t)| V(t) dt`. -/
 noncomputable def cardyNorm (g : ℝ → ℝ) : ℝ :=

@@ -5,7 +5,7 @@ public import FormalResearch.ModularBootstrap.Mixtures.CrossingCommon
 /-!
 # `pmix:crossing` (a): the mixed crossing sum rule
 
-`positive_mixtures.tex`, Lemma PM.3 (a), for an atomic common source at a charge with the floor (`FloorData.At a`).
+`positive_mixtures.tex`, Lemma PM.3 (a), for a common source (signed shift measure) at a charge with the floor (`FloorData.At a`).
 
 * `ShiftSource.crossing_xi_iff`: the crossing equation `Ẑ(β) = β^{-w} Ẑ(1/β)`, `Ẑ(β) = v_a(β) + ∫ e^{-2πβt} dν`
   (`pmix:cross`) is equivalent, for a measure with finite Laplace transforms, to the Ξ-form
@@ -114,7 +114,7 @@ lemma SourceCrossingMeasure.restrict_Ici_eq {src : ShiftSource} {a : ℝ} (m : S
   rw [ae_iff, show {t : ℝ | t ∉ Ici 0} = Iio 0 by ext t; simp]
   exact m.supp_nonneg
 
-/-- **`pmix:crossing` (a)** (Lemma PM.3 (a), the mixed crossing sum rule), for an atomic common source at a charge
+/-- **`pmix:crossing` (a)** (Lemma PM.3 (a), the mixed crossing sum rule), for a common source (signed shift measure) at a charge
 with the floor.  For a mixed crossing measure `ν` and a test function `g ∈ \overline{\mathcal A}_{w,\mathrm{mix}}`:
 (1) if `g ≥ 0` on a terminal interval then `g` is `ν`-integrable and `g_vac + ∫ g dν ≤ 0`;
 (2) if `|g(t)| ≤ C (1+t)^{-q} e^{-4π √(a t)}` with `q > (w+1)/2` then `g` is `ν`-integrable and

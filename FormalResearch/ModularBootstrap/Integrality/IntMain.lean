@@ -63,7 +63,7 @@ noncomputable def fixedWeightCommonSource (prob : FixedWeightProblem) : CommonSo
       { pos := lt_of_lt_of_le one_pos ((le_max_right _ _).trans ha)
         shift := (ofProblem_shiftLE_iff prob).2 ((le_max_left _ _).trans ha)
         prob_shift := (le_max_left _ _).trans ha
-        floor := fun _ _ => le_of_eq (by simp only [one_mul, ofProblem_cardyV]) } }
+        floor := fun _ _ => le_of_eq (by simp only [one_mul, ofProblem_cardyV]; rfl) } }
 
 /-- **Theorem INT-1 (`int:atom`)** at fixed weight `(H_w)` with the quadratic floor `640 (M+1)²`
 (`int:cheb`): the analogue of `int_atom_fixedWeight` for the paper's floor `C_filt (M+1)²`. -/
@@ -94,7 +94,9 @@ theorem int_atom_fixedWeight_filtered (prob : FixedWeightProblem) :
       finite_laplace := meas.finite_laplace
       crossing := fun {β} hβ => by simpa [fixedWeightCommonSource] using meas.crossing hβ }
   obtain ⟨smeasZ, hsZ_supp, hsZ_cnt⟩ :=
-    hmain ha hT hδ0 hδ1 smeas hsupp hres M hM1 hM_ord hM_fl
+    hmain ha hT hδ0 hδ1 smeas hsupp
+      (by simpa only [fixedWeightCommonSource, ofProblem_cardyDensity] using hres) M hM1 hM_ord
+      (by simpa only [fixedWeightCommonSource, ofProblem_cardyDensity] using hM_fl)
   exact ⟨⟨smeasZ.ν, smeasZ.supp_nonneg, smeasZ.finite_laplace,
     fun {β} hβ => by simpa [fixedWeightCommonSource] using smeasZ.crossing hβ⟩, hsZ_supp, hsZ_cnt⟩
 
@@ -104,7 +106,8 @@ theorem fixedWeight_cardyDensity_lower (prob : FixedWeightProblem) :
       c_vac * rhoLowerCore prob.w a t ≤ prob.cardyDensity a t := by
   obtain ⟨c_vac, a_star, hc, ha, h⟩ :=
     commonSource_cardyDensity_lower (fixedWeightCommonSource prob)
-  exact ⟨c_vac, a_star, hc, (le_max_right _ _).trans ha, fun {a t} h1 h2 => h h1 h2⟩
+  exact ⟨c_vac, a_star, hc, (le_max_right _ _).trans ha, fun {a t} h1 h2 => by
+    simpa only [fixedWeightCommonSource, ofProblem_cardyDensity, ofProblem_w] using h h1 h2⟩
 
 
 /-- **Theorem INT-3 (`int:main`), gap bound, at fixed weight `(H_w)`.**  There are `C > 0` and

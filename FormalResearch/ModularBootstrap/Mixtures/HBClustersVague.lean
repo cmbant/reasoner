@@ -1,6 +1,7 @@
 module
 
 public import FormalResearch.ModularBootstrap.Mixtures.HBClustersInputs
+public import FormalResearch.ModularBootstrap.Mixtures.HbSrcBridge
 
 /-!
 # The vague-limit input `hvag` of the fixed-weight cluster and mass theorems
@@ -136,9 +137,11 @@ theorem hbSites_vague (K : ℕ) (hK : D.S.card ≤ K) {a b : ℝ}
           (𝓝 (∑ k : Fin (shellHbClusterData D K hK ha_lo ha_hi hb).K,
             (shellHbClusterData D K hK ha_lo ha_hi hb).ω k * g ((shellHbClusterData D K hK ha_lo ha_hi hb).z k))) := by
   intro ν_seq hν g hg hcs hsub
-  refine hbSitesSrc_vague (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb hτ ν_seq ?_ g hg hcs hsub
-  filter_upwards [hν] with n ⟨meas, h1, h2⟩
-  exact ⟨SourceCrossingMeasure.ofAdmissible meas, h1, h2⟩
+  have key := hbSitesSrc_vague (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb hτ ν_seq
+    (by
+      filter_upwards [hν] with n ⟨meas, h1, h2⟩
+      exact ⟨SourceCrossingMeasure.ofAdmissible meas, h1, h2⟩) g hg hcs hsub
+  simpa only [CommonSource.ofProblem_src, spectralMeasureSrc_ofProblem] using key
 
 end vague
 
