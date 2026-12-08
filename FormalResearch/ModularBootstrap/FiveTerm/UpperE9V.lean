@@ -56,7 +56,8 @@ lemma Vker_bounds {c x : ℝ} (hc : 24 ≤ c) (hx : 0 ≤ x) :
     rw [Crossing.virasoroProblem_totalShift]
     exact max_le (by linarith) (by linarith)
   obtain ⟨h0, h1⟩ := VkerOf_bounds Crossing.virasoroProblem hmax hx
-  have hV : Vker c (c * x ^ 2 / 3) = Crossing.virasoroProblem.cardyV (c / 12) (c * x ^ 2 / 3) := rfl
+  have hV : Vker c (c * x ^ 2 / 3) = Crossing.virasoroProblem.cardyV (c / 12) (c * x ^ 2 / 3) :=
+    Mixtures.ofProblem_cardyV Crossing.virasoroProblem _ _
   rw [hV]
   refine ⟨h0, h1.trans ?_⟩
   have hw : Crossing.virasoroProblem.w - 1 = 0 := rfl

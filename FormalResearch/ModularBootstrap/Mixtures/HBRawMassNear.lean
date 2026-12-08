@@ -379,8 +379,9 @@ theorem gt_hb_near_raw_double_fixedWeight (prob : FixedWeightProblem) (D : Shell
     rw [isSourceWeakExtremalOn_ofProblem, ofProblem_constrainedThresholdS] at hgs
     rw [psiTildeSrc_ofProblem]
     exact hn gs hgs
-  exact gt_hb_near_raw_double_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb CD hCD hη_nn hpow
-    k hkS htStar_tend htS hr_pos hr_a hr_b hr_sep ν hν' hnear
+  simpa only [CommonSource.ofProblem_src, ofProblem_cardyV] using
+    gt_hb_near_raw_double_src (CommonSource.ofProblem prob) D hc hs K hK ha_lo ha_hi hb CD hCD hη_nn hpow
+      k hkS htStar_tend htS hr_pos hr_a hr_b hr_sep ν hν' hnear
 /-- **`dsl:hb-near-raw` at a double node, with the cluster positions, fixed weight**: the common-source headline
 `gt_hb_near_raw_double_nonS_src` at `CommonSource.ofProblem prob`. The rate hypothesis `hnear` is quantified over
 all double-zero position sequences `t*` of the window; these coincide eventually with the cluster positions. -/
@@ -437,7 +438,7 @@ theorem gt_hb_near_raw_double_fixedWeight_nonS (prob : FixedWeightProblem) (D : 
     simpa only [isSourceWeakExtremalOn_ofProblem, ofProblem_constrainedThresholdS, psiTildeSrc_ofProblem] using hz
   obtain ⟨tStar, h1, h2, h3⟩ := gt_hb_near_raw_double_nonS_src (CommonSource.ofProblem prob) D hc hs K hK
     ha_lo ha_hi hb CD hCD hη_nn hpow k hkS hr_pos hr_a hr_b hr_sep ν hν' hnear'
-  refine ⟨tStar, h1, ?_, h3⟩
+  refine ⟨tStar, h1, ?_, by simpa only [CommonSource.ofProblem_src, ofProblem_cardyV] using h3⟩
   filter_upwards [h2] with n hn gs hgs
   have hgs' : IsSourceWeakExtremalOn (ShiftSource.ofProblem prob) (c n) (hbPrescribedSet s n)
       (constrainedThresholdS (ShiftSource.ofProblem prob) (c n) (hbPrescribedSet s n)) gs := by

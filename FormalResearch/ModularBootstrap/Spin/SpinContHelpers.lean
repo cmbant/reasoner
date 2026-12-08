@@ -350,10 +350,11 @@ noncomputable def virasoroCommonSource : CommonSource where
     { pos := by rw [virasoroProblem_totalShift] at ha; linarith
       shift := (ofProblem_shiftLE_iff virasoroProblem).mpr ha
       prob_shift := ha
-      floor := fun t _ => by rw [one_mul]; exact le_rfl }
+      floor := fun t _ => le_of_eq (by simp only [one_mul, ofProblem_cardyV]; rfl) }
 
 lemma virasoroCommonSource_tv : virasoroCommonSource.src.tv = 4 := by
-  unfold virasoroCommonSource ShiftSource.tv ShiftSource.ofProblem
+  unfold virasoroCommonSource ShiftSource.ofProblem
+  rw [ofAtoms_tv]
   have hm2 : virasoroProblem.m = 2 := rfl
   have hterm : ∀ s : Finset (Fin virasoroProblem.m), |(-1 : ℝ) ^ s.card| = 1 := fun s => by
     rw [abs_pow, abs_neg, abs_one, one_pow]

@@ -25,7 +25,10 @@ theorem windowPhysicalWeightOf_continuousOn (D : UpperDatum) {c lo hi : ℝ}
   have hV : Continuous (fun x : ℝ => VkerOf D c (c * x ^ 2 / 3) * Real.exp (-(c * Lfun x)) *
       (2 * c * x / 3) / FcOf D c) := by
     unfold Lfun VkerOf
-    have hcv : Continuous (D.prob.cardyV (c / 12)) := (srcOf D).continuous_cardyV (c / 12)
+    have hcv : Continuous (D.prob.cardyV (c / 12)) := by
+      rw [← show (srcOf D).cardyV (c / 12) = D.prob.cardyV (c / 12) from
+        funext fun t => Mixtures.ofProblem_cardyV D.prob _ t]
+      exact (srcOf D).continuous_cardyV _
     fun_prop
   refine hV.continuousOn.congr fun x hx => ?_
   exact (window_cardy_relative_eqOf D hc (hlo.trans_le hx.1)).symm

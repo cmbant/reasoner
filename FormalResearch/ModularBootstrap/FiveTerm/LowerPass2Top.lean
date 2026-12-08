@@ -216,7 +216,7 @@ lemma band_moments_transfer (prob : FixedWeightProblem) {c T R₁ R₂ : ℝ} {g
             rw [mem_ball, dist_eq_norm, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
             have h1 : |t / c - xiBar| ≤ virasoroChartR0 :=
               abs_le.mpr ⟨by linarith only [hmem_Icc.1], by linarith only [hmem_Icc.2]⟩
-            exact h1.trans_lt (chartParams.hr_xi0_le.trans_lt (half_lt_self virasoroRXiInf_pos))
+            exact h1.trans_lt (ConcreteBootstrap.chartParams.hr_xi0_le.trans_lt (half_lt_self virasoroRXiInf_pos))
           have h1 : ContinuousAt (fun z : ℝ => (virasoroUInf (z : ℂ)).re) (t / c) :=
             Complex.continuous_re.continuousAt.comp
               ((virasoroUInf_an _ hξ_open).continuousAt.comp Complex.continuous_ofReal.continuousAt)
@@ -391,19 +391,19 @@ theorem virasoro_top_moments_of_upper (M : ℝ) :
       1 ≤ (pass2ScaleHi ^ 2 - pass2ScaleLo ^ 2) * c ^ (2 / 3 : ℝ) ∧
       virasoroAThr ≤ pass2ScaleLo ^ 2 * c ^ (2 / 3 : ℝ) ∧
       virasoroAThr ≤ virasoroAC c ^ 2 ∧
-      M + chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ cStar * c ^ (1 / 3 : ℝ) := by
+      M + ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ cStar * c ^ (1 / 3 : ℝ) := by
     have hc13 : Tendsto (fun c : ℝ => c ^ (1 / 3 : ℝ)) atTop atTop := tendsto_rpow_atTop (by norm_num)
     have hc23 : Tendsto (fun c : ℝ => c ^ (2 / 3 : ℝ)) atTop atTop := tendsto_rpow_atTop (by norm_num)
-    have hm13 : Tendsto (fun c : ℝ => chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2) atTop (𝓝 0) := by
+    have hm13 : Tendsto (fun c : ℝ => ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2) atTop (𝓝 0) := by
       simpa only [mul_zero, zero_mul] using
-        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul chartParams.C_xi).mul_const _
+        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul ConcreteBootstrap.chartParams.C_xi).mul_const _
     have hAC_ev : ∀ᶠ c : ℝ in atTop, virasoroAThr ≤ virasoroAC c ^ 2 := by
       have hvb : 0 < 2 * virasoroBV ^ 2 := mul_pos two_pos (sq_pos_of_pos virasoroBV_pos)
       filter_upwards [(hc23.const_mul_atTop hvb).eventually_ge_atTop virasoroAThr,
         eventually_ge_atTop (1 : ℝ)] with c h1 h2
       rwa [virasoroAC_sq c (by linarith only [h2])]
     have hM_ev : ∀ᶠ c : ℝ in atTop,
-        M + chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ cStar * c ^ (1 / 3 : ℝ) := by
+        M + ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ cStar * c ^ (1 / 3 : ℝ) := by
       filter_upwards [hm13.eventually (Iic_mem_nhds zero_lt_one),
         (hc13.const_mul_atTop cStar_pos).eventually_ge_atTop (M + 1)] with c h1 h2
       linarith only [h1, h2]
@@ -493,13 +493,13 @@ theorem virasoro_top_moments :
   obtain ⟨K, c_up, hK0, hc_up_Q, hup⟩ := virasoro_top_moments_of_upper 1
   have hev : ∀ᶠ c : ℝ in atTop,
       c_up ≤ c ∧ |airyZero 1| ≤ virasoroAC c ^ 2 ∧
-      chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * airyZero 1 ^ 2 ≤ 1 := by
+      ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * airyZero 1 ^ 2 ≤ 1 := by
     have hc23 : Tendsto (fun c : ℝ => 2 * virasoroBV ^ 2 * c ^ (2 / 3 : ℝ)) atTop atTop :=
       (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 2 / 3)).const_mul_atTop
         (mul_pos two_pos (sq_pos_of_pos virasoroBV_pos))
-    have hm13 : Tendsto (fun c : ℝ => chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * airyZero 1 ^ 2) atTop (𝓝 0) := by
+    have hm13 : Tendsto (fun c : ℝ => ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * airyZero 1 ^ 2) atTop (𝓝 0) := by
       simpa only [mul_zero, zero_mul] using
-        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul chartParams.C_xi).mul_const _
+        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul ConcreteBootstrap.chartParams.C_xi).mul_const _
     filter_upwards [eventually_ge_atTop c_up, hc23.eventually_ge_atTop |airyZero 1|,
       eventually_ge_atTop (1 : ℝ), hm13.eventually (Iic_mem_nhds zero_lt_one)] with c h1 h2 h3 h4
     exact ⟨h1, by rwa [virasoroAC_sq c (by linarith only [h3])], h4⟩
@@ -991,7 +991,7 @@ private lemma pass2_top_data_core (prob : FixedWeightProblem)
       sigma c ≤ 1 ∧
       Real.log c ≤ b_lo ^ 2 * c ^ (2 / 3 : ℝ) ∧
       virasoroAThr ≤ virasoroAC c ^ 2 ∧
-      M + chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ cStar * c ^ (1 / 3 : ℝ) ∧
+      M + ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ cStar * c ^ (1 / 3 : ℝ) ∧
       max (max c_mom c_cov) (max c_J cQ) ≤ c := by
     have hc13 : Tendsto (fun c : ℝ => c ^ (1 / 3 : ℝ)) atTop atTop := tendsto_rpow_atTop (by norm_num)
     have hc23 : Tendsto (fun c : ℝ => c ^ (2 / 3 : ℝ)) atTop atTop := tendsto_rpow_atTop (by norm_num)
@@ -1073,10 +1073,10 @@ private lemma pass2_top_data_core (prob : FixedWeightProblem)
         eventually_ge_atTop (1 : ℝ)] with c h1 h2
       rwa [virasoroAC_sq c (by linarith only [h2])]
     have hM_ev : ∀ᶠ c : ℝ in atTop,
-        M + chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ cStar * c ^ (1 / 3 : ℝ) := by
-      have hm13 : Tendsto (fun c : ℝ => chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2) atTop (𝓝 0) := by
+        M + ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2 ≤ cStar * c ^ (1 / 3 : ℝ) := by
+      have hm13 : Tendsto (fun c : ℝ => ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * virasoroAThr ^ 2) atTop (𝓝 0) := by
         simpa only [mul_zero, zero_mul] using
-          ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul chartParams.C_xi).mul_const _
+          ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul ConcreteBootstrap.chartParams.C_xi).mul_const _
       filter_upwards [hm13.eventually (Iic_mem_nhds zero_lt_one),
         (hc13.const_mul_atTop cStar_pos).eventually_ge_atTop (M + 1)] with c h1 h2
       linarith only [h1, h2]
@@ -1335,13 +1335,13 @@ theorem virasoro_pass2_top_data :
   obtain ⟨CSig, CS, c_up, hCSig, hCS, _, hup⟩ := virasoro_pass2_top_data_of_upper 1
   have hev : ∀ᶠ c : ℝ in atTop,
       c_up ≤ c ∧ |airyZero 1| ≤ virasoroAC c ^ 2 ∧
-      chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * airyZero 1 ^ 2 ≤ 1 := by
+      ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * airyZero 1 ^ 2 ≤ 1 := by
     have hc23 : Tendsto (fun c : ℝ => 2 * virasoroBV ^ 2 * c ^ (2 / 3 : ℝ)) atTop atTop :=
       (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 2 / 3)).const_mul_atTop
         (mul_pos two_pos (sq_pos_of_pos virasoroBV_pos))
-    have hm13 : Tendsto (fun c : ℝ => chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * airyZero 1 ^ 2) atTop (𝓝 0) := by
+    have hm13 : Tendsto (fun c : ℝ => ConcreteBootstrap.chartParams.C_xi * c ^ (-(1 / 3 : ℝ)) * airyZero 1 ^ 2) atTop (𝓝 0) := by
       simpa only [mul_zero, zero_mul] using
-        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul chartParams.C_xi).mul_const _
+        ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 3)).const_mul ConcreteBootstrap.chartParams.C_xi).mul_const _
     filter_upwards [eventually_ge_atTop c_up, hc23.eventually_ge_atTop |airyZero 1|,
       eventually_ge_atTop (1 : ℝ), hm13.eventually (Iic_mem_nhds zero_lt_one)] with c h1 h2 h3 h4
     exact ⟨h1, by rwa [virasoroAC_sq c (by linarith only [h3])], h4⟩
