@@ -612,114 +612,6 @@ theorem bulk_block_columns {Par : Type*} [TopologicalSpace Par] (F : SymbolFamil
     exact hE
   exact hcl (atStep F μ N) hp X hX N hNmax hs1 _ (hwin N hs3) Xs Um hE' k hk
 
-/-! ### The columns of `compMatrix` for bulk energies -/
-
-/-- **Bulk columns of `hat G^{[M]}` (one order)**: for every column `j` whose energy lies in a bulk block, `||(hat G^{[M]} - U) e_j||_2 <= C h^M`, uniformly in `mu in K`, `N` and the eigen-system,
-for splices `spl nu` in the open overlap of the block. -/
-theorem compMatrix_bulk_col {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {M q : ℕ}
-    {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ} (CI : ChartInputs F K Kidx t0 M q U V cPC CPC) (spl : Fin CI.nb → ℝ)
-    (hK : IsCompact K) (hH : HypOn F K) (hDM : StdDM F K Kidx) (hM : 1 ≤ M) (hMK : M / 2 ≤ Kidx)
-    (hspl : ∀ ν, (CI.bulkL ν).c' < spl ν ∧ spl ν < (CI.bulkL ν).c) :
-    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 → F.step N ≤ t0 →
-      ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) Xs Um →
-        ∀ j : Fin (N + 1), (∃ ν, CI.lo ν ≤ Xs j ∧ Xs j ≤ CI.hi ν) →
-          FormalResearch.JB.jbL2 Finset.univ (fun i : Fin (N + 1) => compMatrix CI spl μ N Xs i j - Um i j) ≤ C * F.step N ^ M := by
-  have hblk : ∀ ν : Fin CI.nb, ∃ C h1 : ℝ, 0 < h1 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h1 → F.step N ≤ t0 →
-      ∀ X ∈ Set.Icc (CI.lo ν) (CI.hi ν), ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ),
-        IsEigenSystem (F.jacobiMat μ N) Xs Um → ∀ k : Fin (N + 1), Xs k = X →
-          FormalResearch.JB.jbL2 Finset.univ
-            (fun i : Fin (N + 1) => bulkColAt (CI.bulkL ν) (CI.bulkR ν) (atStep F μ N) X N (nearestRow (F.step N) (spl ν)) ((i : ℕ) : ℤ) - Um i k) ≤
-              C * F.step N ^ M :=
-    fun ν => bulk_block_columns F K Kidx t0 hK hH hDM hM hMK (CI.bulkL ν) (CI.bulkR ν) (CI.overlap_match ν) (spl ν) (hspl ν)
-  choose Cf hf hfpos hfprop using hblk
-  refine ⟨∑ ν, |Cf ν|, 1 / (1 + ∑ ν, 1 / hf ν), ?_, ?_⟩
-  · have : 0 ≤ ∑ ν, 1 / hf ν := Finset.sum_nonneg fun ν _ => by have := hfpos ν; positivity
-    positivity
-  intro μ hμ N hN hNt Xs Um hE j hj
-  have hst : 0 < F.step N := FormalResearch.JB.stepSize_pos F.L_pos N
-  set ν := blockIdx CI (Xs j) hj with hνdef
-  obtain ⟨hν1, hν2⟩ := blockIdx_spec CI (Xs j) hj
-  have hcol : ∀ i : Fin (N + 1), compMatrix CI spl μ N Xs i j =
-      bulkColAt (CI.bulkL ν) (CI.bulkR ν) (atStep F μ N) (Xs j) N (nearestRow (F.step N) (spl ν)) ((i : ℕ) : ℤ) := by
-    intro i
-    simp only [compMatrix, Matrix.of_apply, compColumn, dite_eq_left hj] <;> rfl
-  have hhν : F.step N ≤ hf ν := by
-    refine hN.trans ?_
-    have h1 : 1 / hf ν ≤ ∑ ν', 1 / hf ν' :=
-      Finset.single_le_sum (f := fun ν' => 1 / hf ν') (fun ν' _ => by have := hfpos ν'; positivity) (Finset.mem_univ ν)
-    have h2 : 1 / hf ν ≤ 1 + ∑ ν', 1 / hf ν' := by linarith
-    rw [div_le_iff₀ (by have : 0 ≤ ∑ ν', 1 / hf ν' := Finset.sum_nonneg fun ν' _ => by have := hfpos ν'; positivity
-                        positivity)]
-    rw [div_le_iff₀ (hfpos ν)] at h2
-    linarith
-  have hb := hfprop ν μ hμ N hhν hNt (Xs j) ⟨hν1, hν2⟩ Xs Um hE j rfl
-  have e : (fun i : Fin (N + 1) => compMatrix CI spl μ N Xs i j - Um i j) =
-      (fun i : Fin (N + 1) => bulkColAt (CI.bulkL ν) (CI.bulkR ν) (atStep F μ N) (Xs j) N (nearestRow (F.step N) (spl ν)) ((i : ℕ) : ℤ) - Um i j) := by
-    funext i
-    rw [hcol i]
-  rw [e]
-  refine hb.trans (mul_le_mul_of_nonneg_right ?_ (pow_nonneg hst.le _))
-  exact (le_abs_self _).trans (Finset.single_le_sum (f := fun ν' => |Cf ν'|) (fun ν' _ => abs_nonneg _) (Finset.mem_univ ν))
-
-/-! ### `prop:tha-splice` (c), bulk columns, two orders -/
-
-/-- `h^{m+1} <= eta_{m+1}` for `h <= e^{-1}`: the logarithm only helps. -/
-theorem etaR_succ_ge (m : ℕ) (h : ℝ) (hh : 0 < h) (he : h ≤ Real.exp (-1)) : h ^ (m + 1) ≤ etaR m (m + 1) h := by
-  have hlog : 1 ≤ Real.log (1 / h) := by
-    rw [Real.le_log_iff_exp_le (by positivity)]
-    rw [one_div, le_inv_comm₀ (Real.exp_pos 1) hh, ← Real.exp_neg]
-    exact he
-  have hp : 0 < h ^ (m + 1) := by positivity
-  unfold etaR
-  rw [ite_eq_right (by omega)]
-  split_ifs
-  · nlinarith
-  · exact le_refl _
-
-/-- `eta_m = h^m` at order `m`. -/
-theorem etaR_self (m : ℕ) (h : ℝ) : etaR m m h = h ^ m := by
-  unfold etaR
-  rw [ite_eq_left rfl]
-
-/-- **`PropThaSpliceTwoOrders`, bulk columns** (`prop:tha-splice` (c) for the columns whose energy lies in a bulk block): with the hypotheses of the frozen statement (`1 <= m`, `Kidx = (m+1)/2`,
-`q = 2 Kidx`, `IsCompact K`, `HypOn F K`, `StdDM F K Kidx`, `SplicesInWindow`), there are `C`, `h0` such that for every `mu in K`, `N` with `h <= h0`, `h <= t0`, every eigen-system and every column `j` with `X_j` in a block,
-`||(hat G^{[m]} - U) e_j||_2 <= C eta_m` and `||(hat G^{[m+1]} - U) e_j||_2 <= C eta_{m+1}`.  The soft columns (`X_j` outside all blocks) are the soft half (`PropThaSpliceSoft`). -/
-theorem twoOrders_bulk_columns {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ}
-    {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
-    (CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (spl : Fin CP.CI0.nb → ℝ) (hm : 1 ≤ m) (hK : Kidx = (m + 1) / 2) (hKc : IsCompact K) (hH : HypOn F K)
-    (hDM : StdDM F K Kidx) (hspl : CP.SplicesInWindow spl) :
-    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 → F.step N ≤ t0 →
-      ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) Xs Um →
-        ∀ j : Fin (N + 1), (∃ ν, CP.CI0.lo ν ≤ Xs j ∧ Xs j ≤ CP.CI0.hi ν) →
-          FormalResearch.JB.jbL2 Finset.univ (fun i => compMatrix CP.CI0 spl μ N Xs i j - Um i j) ≤ C * etaR m m (F.step N) ∧
-          FormalResearch.JB.jbL2 Finset.univ (fun i => compMatrix CP.CI1 (CP.spl1 spl) μ N Xs i j - Um i j) ≤ C * etaR m (m + 1) (F.step N) := by
-  obtain ⟨C0, h00, hh00, hb0⟩ := compMatrix_bulk_col CP.CI0 spl hKc hH hDM hm (by omega) hspl.1
-  obtain ⟨C1, h01, hh01, hb1⟩ := compMatrix_bulk_col CP.CI1 (CP.spl1 spl) hKc hH hDM (by omega) (by omega) hspl.2
-  refine ⟨|C0| + |C1|, min (min h00 h01) (Real.exp (-1)), lt_min (lt_min hh00 hh01) (Real.exp_pos _), ?_⟩
-  intro μ hμ N hN hNt Xs Um hE j hj
-  have hst : 0 < F.step N := FormalResearch.JB.stepSize_pos F.L_pos N
-  have hs0 : F.step N ≤ h00 := hN.trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hs1 : F.step N ≤ h01 := hN.trans ((min_le_left _ _).trans (min_le_right _ _))
-  have hse : F.step N ≤ Real.exp (-1) := hN.trans (min_le_right _ _)
-  have hj1 : ∃ ν, CP.CI1.lo ν ≤ Xs j ∧ Xs j ≤ CP.CI1.hi ν := by
-    obtain ⟨ν, hν1, hν2⟩ := hj
-    refine ⟨Fin.cast CP.nb_eq.symm ν, ?_, ?_⟩
-    · rw [CP.lo_eq]; simpa using hν1
-    · rw [CP.hi_eq]; simpa using hν2
-  have e0 := hb0 μ hμ N hs0 hNt Xs Um hE j hj
-  have e1 := hb1 μ hμ N hs1 hNt Xs Um hE j hj1
-  have a0 : |C0| + |C1| ≥ C0 := by linarith [le_abs_self C0, abs_nonneg C1]
-  have a1 : |C0| + |C1| ≥ C1 := by linarith [le_abs_self C1, abs_nonneg C0]
-  constructor
-  · rw [etaR_self]
-    exact e0.trans (mul_le_mul_of_nonneg_right a0 (pow_nonneg hst.le _))
-  · refine e1.trans ?_
-    calc C1 * F.step N ^ (m + 1) ≤ (|C0| + |C1|) * F.step N ^ (m + 1) :=
-          mul_le_mul_of_nonneg_right a1 (pow_nonneg hst.le _)
-      _ ≤ (|C0| + |C1|) * etaR m (m + 1) (F.step N) :=
-          mul_le_mul_of_nonneg_left (etaR_succ_ge m _ hst hse) (by positivity)
-
 /-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.bulk_env_sq_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.JacobiEigenvectors.TheoremB.bulk_env_sq_sum
@@ -743,13 +635,5 @@ theorem twoOrders_bulk_columns {Par : Type*} [TopologicalSpace Par] {F : SymbolF
 /-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.bulk_block_columns' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.JacobiEigenvectors.TheoremB.bulk_block_columns
-
-/-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.compMatrix_bulk_col' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.JacobiEigenvectors.TheoremB.compMatrix_bulk_col
-
-/-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.twoOrders_bulk_columns' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.JacobiEigenvectors.TheoremB.twoOrders_bulk_columns
 
 end FormalResearch.JacobiEigenvectors.TheoremB

@@ -239,25 +239,25 @@ section Cor
 
 variable {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
 
-/-- **`cor:thb-stable`** (Paper J `thmB.tex`, Section `sec:thb-stable`): from `ThmB` for the chart pair `CP` and the gap bound of
+/-- **`cor:thb-stable`** (Paper J `thmB.tex`, Section `sec:thb-stable`): from `ThmB` for the chart bundle `CI` and the gap bound of
 `cor:eigen (c)`, for every `K0 ≥ 0` there are `C` and `h_m` (those of `ThmB`, `C h_m^m < 1`), `C_*` and `h'_m(K0) ≤ h_m` such that
 for `h ≤ h'_m` and every eigen-system of `J_h`, `ThbStableAt J_h Ĝ_m (K0 h^{m+1}) ((C + C_* K0) h^m)`
 (simplicity of the eigenvalues of every Hermitian `J'` within `K0 h^{m+1}`, the diagonal unitary `Δ` with
 `‖Ĝ_m - U'_h Δ‖ ≤ (C + C_* K0) h^m`, and `Δ = I` in the Jacobi gauge). -/
-theorem corThbStable (CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (spl : Fin CP.CI0.nb → ℝ) (hB : ThmB CP spl)
+theorem corThbStable (CI : Charts.ChartInputs F K Kidx t0 m q U V cPC CPC)
+    (spl : Fin CI.nb → ℝ) (hB : ThmB CI spl)
     (h1m : 1 ≤ m) (hK : Kidx = (m + 1) / 2) (hq : q = 2 * Kidx) (hcpt : IsCompact K) (hH : HypOn F K)
-    (hD : StdDM F K Kidx) (hspl : CP.SplicesInWindow spl) (hgap : EigGapBound F K)
+    (hD : StdDM F K Kidx) (hspl : SplicesInWindow CI spl) (hgap : EigGapBound F K)
     (K0 : ℝ) (hK0 : 0 ≤ K0) :
     ∃ C hm Cs h' : ℝ, 0 < hm ∧ C * hm ^ m < 1 ∧ 0 ≤ Cs ∧ 0 < h' ∧ h' ≤ hm ∧
       ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h' → F.step N ≤ t0 →
         ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ),
           IsEigenSystem (F.jacobiMat μ N) Xs Um →
-            ThbStableAt (F.jacobiMat μ N) (compMatrix CP.CI0 spl μ N Xs) (K0 * F.step N ^ (m + 1))
+            ThbStableAt (F.jacobiMat μ N) (compMatrix CI spl μ N Xs) (K0 * F.step N ^ (m + 1))
               ((C + Cs * K0) * F.step N ^ m) := by
   obtain ⟨C, hm, hmpos, hCm, hall⟩ := hB h1m hK hq hcpt hH hD hspl
   obtain ⟨Cs, h', hCs, hh', hh'm, hfam⟩ := thb_stable_family (F := F) (K := K) (m := m) (t0 := t0) (C := C) (hm := hm)
-    (fun μ N Xs => compMatrix CP.CI0 spl μ N Xs) h1m hmpos
+    (fun μ N Xs => compMatrix CI spl μ N Xs) h1m hmpos
     (fun μ hμ N hN hN0 Xs Um hE => (hall μ hμ N hN hN0 Xs Um hE).1) hgap K0 hK0
   exact ⟨C, hm, Cs, h', hmpos, hCm, hCs, hh', hh'm, hfam⟩
 

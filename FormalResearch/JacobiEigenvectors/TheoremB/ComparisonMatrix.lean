@@ -68,31 +68,67 @@ structure Splices (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) where
   spl : Fin CI.nb → ℝ
   spl_mem : ∀ ν, (CI.bulkL ν).c' < spl ν ∧ spl ν < (CI.bulkL ν).c
 
-/-- The **least** bulk block containing the energy `X` (given that there is one).  *Finding F-B11 (applied)*: the block of an energy used by `compColumn` must be chosen canonically, by the least index,
-so that for the two orders `m`, `m + 1` of a `ChartPair` (same `lo`, `hi`, `lo_eq`, `hi_eq`) the choices correspond under `Fin.cast nb_eq` (`blockIdx_cast`, in `BulkOneStep.lean`); a choice by
-`Classical.choose` made separately for the two orders need not correspond when the blocks overlap. -/
-def blockIdx (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (X : ℝ) (h : ∃ ν : Fin CI.nb, CI.lo ν ≤ X ∧ X ≤ CI.hi ν) : Fin CI.nb :=
-  wellFounded_lt.min {ν : Fin CI.nb | CI.lo ν ≤ X ∧ X ≤ CI.hi ν} h
+/-- Margin witness `(ε, δ)` for `CI`:
+* `0 < δ ≤ ε`;
+* every `X ∈ [Jlo + ε, Jhi - ε]` lies at margin `δ` inside some bulk block `[lo ν, hi ν]`;
+* on `paramSet K t1` (for some `0 < t1 ≤ t0`), both soft windows extend at least `2 ε` past
+  `Jhi` and `Jlo` respectively. -/
+def HasMargin (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (ε δ : ℝ) : Prop :=
+  0 < δ ∧ δ ≤ ε ∧
+  (∀ X, CI.Jlo + ε ≤ X → X ≤ CI.Jhi - ε →
+    ∃ ν : Fin CI.nb, CI.lo ν + δ ≤ X ∧ X ≤ CI.hi ν - δ) ∧
+  (∃ t1 : ℝ, 0 < t1 ∧ t1 ≤ t0 ∧ ∀ p ∈ paramSet K t1,
+    (frozenFamily F Kidx).bandHi p + 2 * ε ≤ CI.Jhi + CI.softUpL.δ0 ∧
+    CI.Jlo - CI.softLoL.δ0 + 2 * ε ≤ (frozenFamily F Kidx).bandLo p)
 
-theorem blockIdx_spec (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (X : ℝ) (h : ∃ ν : Fin CI.nb, CI.lo ν ≤ X ∧ X ≤ CI.hi ν) :
-    CI.lo (blockIdx CI X h) ≤ X ∧ X ≤ CI.hi (blockIdx CI X h) :=
-  wellFounded_lt.min_mem {ν : Fin CI.nb | CI.lo ν ≤ X ∧ X ≤ CI.hi ν} h
+/-- Canonical margin pair `(ε, δ)` for `CI` (`(0, 0)` if no margin exists). -/
+def marginPair (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) : ℝ × ℝ :=
+  if h : ∃ ε δ : ℝ, HasMargin CI ε δ then
+    (Classical.choose h, Classical.choose (Classical.choose_spec h))
+  else (0, 0)
 
-/-- Minimality: no block of smaller index contains `X`. -/
-theorem blockIdx_min (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (X : ℝ) (h : ∃ ν : Fin CI.nb, CI.lo ν ≤ X ∧ X ≤ CI.hi ν) {ν : Fin CI.nb}
-    (hν : CI.lo ν ≤ X ∧ X ≤ CI.hi ν) : blockIdx CI X h ≤ ν :=
-  not_lt.mp (wellFounded_lt.not_lt_min {ν : Fin CI.nb | CI.lo ν ≤ X ∧ X ≤ CI.hi ν} hν)
+/-- The soft-window margin `ε` of `CI`. -/
+def marginEps (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) : ℝ := (marginPair CI).1
 
-/-- The block that `compColumn` assigns to the energy `X` (the least block containing it, `none` for a soft energy). -/
+/-- The bulk-block margin `δ` of `CI`. -/
+def marginDel (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) : ℝ := (marginPair CI).2
+
+lemma marginPair_spec (CI : ChartInputs F K Kidx t0 m q U V cPC CPC)
+    (h : ∃ ε δ : ℝ, HasMargin CI ε δ) :
+    HasMargin CI (marginEps CI) (marginDel CI) := by
+  unfold marginEps marginDel marginPair
+  simp only [h, dite_true]
+  exact Classical.choose_spec (Classical.choose_spec h)
+
+/-- The **least** bulk block containing the energy `X` at margin `marginDel CI` (given that there is one).
+Choosing columns from the shrunken intervals `[lo ν + δ, hi ν - δ]` ensures every block's columns lie at
+a fixed positive margin inside the interval where the near bounds hold (`ThbMargin.lean`, structural gap (ii)). -/
+def blockIdx (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (X : ℝ)
+    (h : ∃ ν : Fin CI.nb, CI.lo ν + marginDel CI ≤ X ∧ X ≤ CI.hi ν - marginDel CI) : Fin CI.nb :=
+  wellFounded_lt.min {ν : Fin CI.nb | CI.lo ν + marginDel CI ≤ X ∧ X ≤ CI.hi ν - marginDel CI} h
+
+theorem blockIdx_spec (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (X : ℝ)
+    (h : ∃ ν : Fin CI.nb, CI.lo ν + marginDel CI ≤ X ∧ X ≤ CI.hi ν - marginDel CI) :
+    CI.lo (blockIdx CI X h) + marginDel CI ≤ X ∧ X ≤ CI.hi (blockIdx CI X h) - marginDel CI :=
+  wellFounded_lt.min_mem {ν : Fin CI.nb | CI.lo ν + marginDel CI ≤ X ∧ X ≤ CI.hi ν - marginDel CI} h
+
+/-- Minimality: no block of smaller index contains `X` at margin `marginDel CI`. -/
+theorem blockIdx_min (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (X : ℝ)
+    (h : ∃ ν : Fin CI.nb, CI.lo ν + marginDel CI ≤ X ∧ X ≤ CI.hi ν - marginDel CI) {ν : Fin CI.nb}
+    (hν : CI.lo ν + marginDel CI ≤ X ∧ X ≤ CI.hi ν - marginDel CI) : blockIdx CI X h ≤ ν :=
+  not_lt.mp (wellFounded_lt.not_lt_min {ν : Fin CI.nb | CI.lo ν + marginDel CI ≤ X ∧ X ≤ CI.hi ν - marginDel CI} hν)
+
+/-- The block that `compColumn` assigns to the energy `X` (the least shrunken bulk block containing it, `none` for a soft energy). -/
 def blockOf (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (X : ℝ) : Option (Fin CI.nb) :=
-  if h : ∃ ν : Fin CI.nb, CI.lo ν ≤ X ∧ X ≤ CI.hi ν then some (blockIdx CI X h) else none
+  if h : ∃ ν : Fin CI.nb, CI.lo ν + marginDel CI ≤ X ∧ X ≤ CI.hi ν - marginDel CI then some (blockIdx CI X h) else none
 
-/-- Column of `hat G^{[r]}` at the energy `X` (row `n`): the three cases as in `psiHatVec`, with the fixed splice rows.  The bulk block of `X` is the least one (`blockIdx`, finding F-B11). -/
+/-- Column of `hat G^{[r]}` at the energy `X` (row `n`): the three cases as in `psiHatVec`, with the fixed splice rows
+and margin-aware block assignment (`blockIdx`, `marginEps`, `marginDel`). -/
 def compColumn (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (spl : Fin CI.nb → ℝ) (μ : Par) (N : ℕ) (X : ℝ) (n : ℤ) : ℝ :=
-  if h : ∃ ν : Fin CI.nb, CI.lo ν ≤ X ∧ X ≤ CI.hi ν then
+  if h : ∃ ν : Fin CI.nb, CI.lo ν + marginDel CI ≤ X ∧ X ≤ CI.hi ν - marginDel CI then
     bulkColAt (CI.bulkL (blockIdx CI X h)) (CI.bulkR (blockIdx CI X h)) (atStep F μ N) X N
       (nearestRow (F.step N) (spl (blockIdx CI X h))) n
-  else if CI.Jhi < X then
+  else if CI.Jhi - marginEps CI < X then
     softColAt CI.softUpL CI.softUpR (atStep F μ N) X N (nearestRow (F.step N) (CI.softUpL.uc (atStep F μ N))) n
   else (-1 : ℝ) ^ n *
     softColAt CI.softLoL CI.softLoR (atStep F μ N) (-X) N (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) n

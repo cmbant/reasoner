@@ -58,7 +58,7 @@ noncomputable section
 
 namespace FormalResearch.JacobiEigenvectors.TheoremB
 
-open FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors.TheoremA
+open FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors.Charts FormalResearch.JacobiEigenvectors.TheoremA
 open scoped Matrix.Norms.L2Operator MatrixOrder Matrix
 
 variable {Par : Type*} [TopologicalSpace Par]
@@ -119,28 +119,27 @@ theorem stdDM_trunc {F : SymbolFamily Par} {K : Set Par} {m Kidx : ℕ} (h1m : 1
 
 variable {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
 
-/-- The conclusion of `ThmB` for a chart pair (without the hypotheses of `ThmB`): constants `C`, `h_m` with `C h_m^m < 1`
+/-- The conclusion of `ThmB` for a chart bundle `CI` (without the hypotheses of `ThmB`): constants `C`, `h_m` with `C h_m^m < 1`
 and, for `h ≤ h_m` and every eigen-system, `‖Ĝ_m - U_h‖ ≤ C h^m` and the polar factor of `Ĝ_m` is orthogonal and within
-`2 C h^m` of `U_h`.  `ThmB CP spl` is `hypotheses → ThmBConcl CP spl` (`thmBConcl_of_thmB`). -/
-def ThmBConcl (CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (spl : Fin CP.CI0.nb → ℝ) : Prop :=
+`2 C h^m` of `U_h`.  `ThmB CI spl` is `hypotheses → ThmBConcl CI spl` (`thmBConcl_of_thmB`). -/
+def ThmBConcl (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (spl : Fin CI.nb → ℝ) : Prop :=
   ∃ C hm : ℝ, 0 < hm ∧ C * hm ^ m < 1 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ hm → F.step N ≤ t0 →
       ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) Xs Um →
-        ‖compMatrix CP.CI0 spl μ N Xs - Um‖ ≤ C * F.step N ^ m ∧
-        (compMatrix CP.CI0 spl μ N Xs * (CFC.sqrt ((compMatrix CP.CI0 spl μ N Xs)ᵀ * compMatrix CP.CI0 spl μ N Xs))⁻¹)ᵀ *
-            (compMatrix CP.CI0 spl μ N Xs * (CFC.sqrt ((compMatrix CP.CI0 spl μ N Xs)ᵀ * compMatrix CP.CI0 spl μ N Xs))⁻¹) = 1 ∧
-        ‖compMatrix CP.CI0 spl μ N Xs * (CFC.sqrt ((compMatrix CP.CI0 spl μ N Xs)ᵀ * compMatrix CP.CI0 spl μ N Xs))⁻¹ - Um‖
+        ‖compMatrix CI spl μ N Xs - Um‖ ≤ C * F.step N ^ m ∧
+        (compMatrix CI spl μ N Xs * (CFC.sqrt ((compMatrix CI spl μ N Xs)ᵀ * compMatrix CI spl μ N Xs))⁻¹)ᵀ *
+            (compMatrix CI spl μ N Xs * (CFC.sqrt ((compMatrix CI spl μ N Xs)ᵀ * compMatrix CI spl μ N Xs))⁻¹) = 1 ∧
+        ‖compMatrix CI spl μ N Xs * (CFC.sqrt ((compMatrix CI spl μ N Xs)ᵀ * compMatrix CI spl μ N Xs))⁻¹ - Um‖
           ≤ 2 * C * F.step N ^ m
 
-theorem thmBConcl_of_thmB (CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (spl : Fin CP.CI0.nb → ℝ) (hB : ThmB CP spl) (h1m : 1 ≤ m) (hK : Kidx = (m + 1) / 2) (hq : q = 2 * Kidx)
-    (hcpt : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx) (hspl : CP.SplicesInWindow spl) :
-    ThmBConcl CP spl :=
+theorem thmBConcl_of_thmB (CI : ChartInputs F K Kidx t0 m q U V cPC CPC)
+    (spl : Fin CI.nb → ℝ) (hB : ThmB CI spl) (h1m : 1 ≤ m) (hK : Kidx = (m + 1) / 2) (hq : q = 2 * Kidx)
+    (hcpt : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx) (hspl : SplicesInWindow CI spl) :
+    ThmBConcl CI spl :=
   hB h1m hK hq hcpt hH hD hspl
 
 /-- **`cor:fermions`** (`CorFermions`) from `ThmB` (`‖Ĝ_m - U_h‖ ≤ C h^m < 1`) by the matrix statement `JB.jb_fermions`. -/
-theorem corFermions_of_thmB (CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (spl : Fin CP.CI0.nb → ℝ) (hB : ThmB CP spl) : CorFermions CP spl := by
+theorem corFermions_of_thmB (CI : ChartInputs F K Kidx t0 m q U V cPC CPC)
+    (spl : Fin CI.nb → ℝ) (hB : ThmB CI spl) : CorFermions CI spl := by
   intro h1m hK hq hcpt hH hD hspl
   obtain ⟨C, hm, hm0, hCm, hall⟩ := hB h1m hK hq hcpt hH hD hspl
   refine ⟨C, hm, hm0, hCm, fun μ hμ N hN hN0 Xs Um hE => ?_⟩
@@ -153,19 +152,19 @@ theorem corFermions_of_thmB (CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0
       linarith
   exact FormalResearch.JB.jb_fermions _ Um hE.orth hb hlt
 
-/-- **`cor:thb-Dm`** (`CorThbDm`, frozen in `Statements.lean`) from `ThmB` for the truncated chart pair (`ThmBConcl`), the gap bound of
+/-- **`cor:thb-Dm`** (`CorThbDm`, frozen in `Statements.lean`) from `ThmB` for the truncated chart bundle (`ThmBConcl`), the gap bound of
 `cor:eigen (c)` for the truncated family (`EigGapBound`), and the cor:thb-stable argument (`thb_stable_family`, Jacobi gauge
 `Δ = I`) with `J_h := tilde J_h`, `J'_h := J_h`, `‖J_h - tilde J_h‖ ≤ C' h^{m+1}` (`jacobiMat_trunc_norm_le`), then the polar lemma
 `lem:thb-polar` (`FormalResearch.JB.jb_polar`). -/
 theorem corThbDm_of_thmB
-    (CP : ChartPair (F := truncFamily F m) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (spl : Fin CP.CI0.nb → ℝ) (hB : ThmBConcl CP spl) (hgap : EigGapBound (truncFamily F m) K) :
-    CorThbDm CP spl := by
+    (CI : ChartInputs (truncFamily F m) K Kidx t0 m q U V cPC CPC)
+    (spl : Fin CI.nb → ℝ) (hB : ThmBConcl CI spl) (hgap : EigGapBound (truncFamily F m) K) :
+    CorThbDm CI spl := by
   intro h1m hK hq hcpt hH hD hspl
   obtain ⟨C0, hm0, hm0pos, hCm0, hall⟩ := hB
   obtain ⟨C', h0', hC', hh0', hnorm⟩ := jacobiMat_trunc_norm_le F K m hcpt hH hD
   obtain ⟨Cs, h', hCs, hh', hh'm, hfam⟩ := thb_stable_family (F := truncFamily F m) (K := K) (m := m)
-    (t0 := t0) (C := C0) (hm := hm0) (fun μ N Xs => compMatrix CP.CI0 spl μ N Xs) h1m hm0pos
+    (t0 := t0) (C := C0) (hm := hm0) (fun μ N Xs => compMatrix CI spl μ N Xs) h1m hm0pos
     (fun μ hμ N hN hN0 Xs Um hE => (hall μ hμ N hN hN0 Xs Um hE).1) hgap C' hC'.le
   set Cf : ℝ := max C0 0 + Cs * C' with hCf
   have hCf0 : 0 ≤ Cf := by
@@ -194,7 +193,7 @@ theorem corThbDm_of_thmB
     have hb := hnorm μ hμ N hh0N
     have hG := key.2 (F.jacobiMat μ N) Um Xs hJ' hEs hb
     have hpow : 0 ≤ F.step N ^ m := by positivity
-    have hGf : ‖compMatrix CP.CI0 spl μ N Xt - Um‖ ≤ Cf * F.step N ^ m := by
+    have hGf : ‖compMatrix CI spl μ N Xt - Um‖ ≤ Cf * F.step N ^ m := by
       refine hG.trans (mul_le_mul_of_nonneg_right ?_ hpow)
       have := le_max_left C0 0
       linarith
@@ -207,8 +206,8 @@ theorem corThbDm_of_thmB
       refine h1.trans_lt ?_
       rw [mul_one_div, div_lt_one (by positivity)]
       linarith
-    have hlt : ‖compMatrix CP.CI0 spl μ N Xt - Um‖ < 1 := hGf.trans_lt hε1
-    obtain ⟨-, horth, -, -, hpol, -⟩ := FormalResearch.JB.jb_polar (compMatrix CP.CI0 spl μ N Xt) Um hEs.orth hlt
+    have hlt : ‖compMatrix CI spl μ N Xt - Um‖ < 1 := hGf.trans_lt hε1
+    obtain ⟨-, horth, -, -, hpol, -⟩ := FormalResearch.JB.jb_polar (compMatrix CI spl μ N Xt) Um hEs.orth hlt
     refine ⟨hGf, horth, hpol.trans ?_, FormalResearch.JB.jb_fermions _ Um hEs.orth hGf hε1⟩
     nlinarith
 

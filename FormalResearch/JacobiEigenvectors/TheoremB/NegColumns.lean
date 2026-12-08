@@ -53,68 +53,6 @@ open scoped Classical
 
 variable {Par : Type*} [TopologicalSpace Par]
 
-/-! ### The lower-edge reduction -/
-
-section Reduction
-
-variable {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
-
-/-- The third case of `compColumn`: the lower soft edge is the gauge vector `(-1)^n` times the column of the gauge family at `-X`, sewn at the fold row of the chart `softLoL`. -/
-theorem compColumn_lower (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (spl : Fin CI.nb → ℝ) (μ : Par) (N : ℕ) (X : ℝ)
-    (hb : ¬ ∃ ν : Fin CI.nb, CI.lo ν ≤ X ∧ X ≤ CI.hi ν) (hu : ¬ CI.Jhi < X) (n : ℤ) :
-    compColumn CI spl μ N X n = (-1 : ℝ) ^ n *
-      softColAt CI.softLoL CI.softLoR (atStep F μ N) (-X) N (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) n := by
-  unfold compColumn
-  rw [dite_eq_right hb, ite_eq_right hu]
-
-/-- **The lower column minus the eigenvector is `D_-` times the upper-edge column of the gauge family minus the transported eigenvector** (`eigVec_negU_rev`). -/
-theorem compColumn_lower_sub (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (spl : Fin CI.nb → ℝ) (μ : Par) (N : ℕ)
-    (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (k : Fin (N + 1)) (X : ℝ)
-    (hb : ¬ ∃ ν : Fin CI.nb, CI.lo ν ≤ X ∧ X ≤ CI.hi ν) (hu : ¬ CI.Jhi < X) (n : ℤ) :
-    compColumn CI spl μ N X n - eigVec Um k n = (-1 : ℝ) ^ n *
-      (softColAt CI.softLoL CI.softLoR (atStep F μ N) (-X) N (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) n -
-        eigVec (negU Um) (Fin.rev k) n) := by
-  rw [compColumn_lower CI spl μ N X hb hu n, eigVec_negU_rev]
-  have h : (-1 : ℝ) ^ n * (-1 : ℝ) ^ n = 1 := by
-    rw [← zpow_add₀ (by norm_num), ← two_mul, zpow_mul]; norm_num
-  calc _ = (-1 : ℝ) ^ n * softColAt CI.softLoL CI.softLoR (atStep F μ N) (-X) N (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) n
-        - ((-1 : ℝ) ^ n * (-1 : ℝ) ^ n) * eigVec Um k n := by rw [h]; ring
-    _ = _ := by ring
-
-/-- **The `l^2` error of a lower soft column of `compMatrix` is the `l^2` error of the upper-edge column of the gauge family against the transported eigenvector.** -/
-theorem compMatrix_lower_col_l2 (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (spl : Fin CI.nb → ℝ) (μ : Par) (N : ℕ)
-    (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (k : Fin (N + 1))
-    (hb : ¬ ∃ ν : Fin CI.nb, CI.lo ν ≤ Xs k ∧ Xs k ≤ CI.hi ν) (hu : ¬ CI.Jhi < Xs k) :
-    FormalResearch.JB.jbL2 Finset.univ (fun i : Fin (N + 1) => compMatrix CI spl μ N Xs i k - Um i k) =
-      FormalResearch.JB.jbL2 Finset.univ (fun i : Fin (N + 1) =>
-        softColAt CI.softLoL CI.softLoR (atStep F μ N) (-(Xs k)) N (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) ((i : ℕ) : ℤ) -
-          negU Um i (Fin.rev k)) := by
-  unfold FormalResearch.JB.jbL2
-  congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
-  beta_reduce
-  have hc : compMatrix CI spl μ N Xs i k = compColumn CI spl μ N (Xs k) ((i : ℕ) : ℤ) := rfl
-  rw [hc, compColumn_lower CI spl μ N (Xs k) hb hu, negU_rev]
-  have h : (-1 : ℝ) ^ (i : ℕ) * (-1 : ℝ) ^ (i : ℕ) = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul]; norm_num
-  rw [zpow_natCast]
-  calc ((-1 : ℝ) ^ (i : ℕ) * softColAt CI.softLoL CI.softLoR (atStep F μ N) (-(Xs k)) N
-          (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) ((i : ℕ) : ℤ) - Um i k) ^ 2
-      = ((-1 : ℝ) ^ (i : ℕ) * (-1 : ℝ) ^ (i : ℕ)) * (softColAt CI.softLoL CI.softLoR (atStep F μ N) (-(Xs k)) N
-          (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) ((i : ℕ) : ℤ) - (-1 : ℝ) ^ (i : ℕ) * Um i k) ^ 2 := by
-        have : (-1 : ℝ) ^ (i : ℕ) * softColAt CI.softLoL CI.softLoR (atStep F μ N) (-(Xs k)) N
-            (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) ((i : ℕ) : ℤ) - Um i k =
-          (-1 : ℝ) ^ (i : ℕ) * (softColAt CI.softLoL CI.softLoR (atStep F μ N) (-(Xs k)) N
-            (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) ((i : ℕ) : ℤ) - (-1 : ℝ) ^ (i : ℕ) * Um i k) := by
-          calc _ = (-1 : ℝ) ^ (i : ℕ) * softColAt CI.softLoL CI.softLoR (atStep F μ N) (-(Xs k)) N
-                (nearestRow (F.step N) (CI.softLoL.uc (atStep F μ N))) ((i : ℕ) : ℤ)
-                - ((-1 : ℝ) ^ (i : ℕ) * (-1 : ℝ) ^ (i : ℕ)) * Um i k := by rw [h]; ring
-            _ = _ := by ring
-        rw [this]; ring
-    _ = _ := by rw [h]; ring
-
-end Reduction
-
 /-! ### The soft analogue of `bulk_col_clause` -/
 
 /-- **The soft column with the fixed fold row is within `C eta` of the eigenvector in `l^2`** (prop:tha-splice (b), (c) for one soft edge and one order; `app_thmB`: the column is
@@ -267,60 +205,6 @@ theorem le_of_step_le (G : SymbolFamily Par) (n0 N : ℕ) (h : G.step N ≤ G.L 
   have h3 : (n0 : ℝ) ≤ N := by linarith
   exact_mod_cast h3
 
-section LowerCols
-
-variable {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
-
-/-- **The lower soft columns of `hat G^{[m]}`** (the third case of `compColumn`; `prop:tha-splice` (c) for `Sigma^-`): for every energy outside all blocks and not above `J_hi`, the `l^2` column error is `<= C eta`.  Premises (see the module docstring):
-`PropThaSpliceSoft CI.softLoL CI.softLoR eta`, the `l^2` envelope bound for the chart `softLoL`, `a <= 1` at the lower soft eigenvalues, `StdAssump` of the gauge chart family; window membership is `spectrumCovered` (proved).
-The proof is the transport: the eigen-system `(negX X, negU U)` of the matrix of `negFamily (frozenFamily F Kidx)` at `atStep F mu N`, whose column `rev k` is at the energy `-X_k` and is `D Psi_k`, and `soft_col_clause` for the chart pair `(softLoL, softLoR)`. -/
-theorem compMatrix_lower_col (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) (spl : Fin CI.nb → ℝ) (η : ℝ → ℝ)
-    (hη0 : ∀ h : ℝ, 0 < h → h ≤ 1 → 0 ≤ η h)
-    (hetas : ∀ ε : ℝ, 0 < ε → ∃ h1 : ℝ, 0 < h1 ∧ ∀ h : ℝ, 0 < h → h ≤ h1 → |η h| ≤ ε)
-    (hS : PropThaSpliceSoft CI.softLoL CI.softLoR η cPC CPC) (hm : 1 ≤ m) (r : ℕ)
-    (hr : StdAssump (negFamily (frozenFamily F Kidx)) (paramSet K t0) (q / 2) r)
-    (hEnv : ∃ CS h1 : ℝ, 0 < h1 ∧ ∀ p ∈ paramSet K t0, ∀ X, |X - (negFamily (frozenFamily F Kidx)).bandHi p| ≤ CI.softLoL.δ0 →
-      ∀ N : ℕ, max CI.softLoL.N0 CI.softLoR.N0 ≤ N → (negFamily (frozenFamily F Kidx)).step N ≤ h1 → CI.softLoL.aOf p X N ≤ 1 →
-        ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ),
-          IsEigenSystem ((negFamily (frozenFamily F Kidx)).jacobiMat p N) Xs Um →
-          ∀ k : Fin (N + 1), Xs k = X → ∑ n ∈ rowsOf N, softEnv CI.softLoL CI.softLoR p X N n ^ 2 ≤ CS)
-    (hA1 : ∃ h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 →
-      ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) Xs Um →
-        ∀ j : Fin (N + 1), (¬ ∃ ν : Fin CI.nb, CI.lo ν ≤ Xs j ∧ Xs j ≤ CI.hi ν) → ¬ CI.Jhi < Xs j →
-          CI.softLoL.aOf (atStep F μ N) (-(Xs j)) N ≤ 1)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 1) :
-    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 → F.step N ≤ t0 →
-      ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) Xs Um →
-        ∀ j : Fin (N + 1), (¬ ∃ ν : Fin CI.nb, CI.lo ν ≤ Xs j ∧ Xs j ≤ CI.hi ν) → ¬ CI.Jhi < Xs j →
-          FormalResearch.JB.jbL2 Finset.univ (fun i : Fin (N + 1) => compMatrix CI spl μ N Xs i j - Um i j) ≤ C * η (F.step N) := by
-  obtain ⟨C, h1, hh1, hcl⟩ := soft_col_clause CI.pc CI.softLoL CI.softLoR η hη0 hetas hS hm CI.mirror_lo r hr hEnv
-  obtain ⟨h0c, hh0c, hcov⟩ := spectrumCovered_of_dm1 CI hK hH hD
-  obtain ⟨hA0, hhA0, hAh⟩ := hA1
-  have hLp : 0 < F.L / ((max CI.softLoL.N0 CI.softLoR.N0 : ℕ) + 1 : ℝ) := div_pos F.L_pos (by positivity)
-  refine ⟨C, min (min (min h1 h0c) hA0) (F.L / (((max CI.softLoL.N0 CI.softLoR.N0 : ℕ) : ℝ) + 1)),
-    lt_min (lt_min (lt_min hh1 hh0c) hhA0) hLp, ?_⟩
-  intro μ hμ N hN ht Xs Um hE j hb hu
-  have hst : 0 < F.step N := FormalResearch.JB.stepSize_pos F.L_pos N
-  have hs1 : F.step N ≤ h1 := hN.trans ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _)))
-  have hsc : F.step N ≤ h0c := hN.trans ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _)))
-  have hsA : F.step N ≤ hA0 := hN.trans ((min_le_left _ _).trans (min_le_right _ _))
-  have hsN : F.step N ≤ F.L / (((max CI.softLoL.N0 CI.softLoR.N0 : ℕ) : ℝ) + 1) := hN.trans (min_le_right _ _)
-  have hN0 : max CI.softLoL.N0 CI.softLoR.N0 ≤ N := le_of_step_le F _ N hsN
-  have hwin : |-(Xs j) - (negFamily (frozenFamily F Kidx)).bandHi (atStep F μ N)| ≤ CI.softLoL.δ0 := by
-    rcases hcov μ hμ N hsc ht Xs Um hE j with h | ⟨_, hJ, _⟩ | ⟨_, _, h⟩
-    · exact absurd h hb
-    · exact absurd hJ hu
-    · exact h
-  have hp : atStep F μ N ∈ paramSet K t0 := ⟨hμ, ⟨by unfold atStep; linarith, ht⟩⟩
-  have hE' : IsEigenSystem ((negFamily (frozenFamily F Kidx)).jacobiMat (atStep F μ N) N) (negX Xs) (negU Um) :=
-    hE.neg_frozen (Kidx := Kidx)
-  have hres := hcl (atStep F μ N) hp (-(Xs j)) hwin N hN0 hs1 (hAh μ hμ N hsA Xs Um hE j hb hu) (negX Xs) (negU Um) hE'
-    (Fin.rev j) (negX_rev Xs j)
-  rw [compMatrix_lower_col_l2 CI spl μ N Xs Um j hb hu]
-  exact hres
-
-end LowerCols
-
 /-! ### Bridge (a) for the gauge family: `StdAssump` of `negFamily` -/
 
 section StdNeg
@@ -432,25 +316,9 @@ theorem stdAssump_neg {F : SymbolFamily Par} {P : Set Par} {Kd r : ℕ} (h : Std
 
 end StdNeg
 
-/-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.compColumn_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.JacobiEigenvectors.TheoremB.compColumn_lower
-
-/-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.compColumn_lower_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.JacobiEigenvectors.TheoremB.compColumn_lower_sub
-
-/-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.compMatrix_lower_col_l2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.JacobiEigenvectors.TheoremB.compMatrix_lower_col_l2
-
 /-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.soft_col_clause' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.JacobiEigenvectors.TheoremB.soft_col_clause
-
-/-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.compMatrix_lower_col' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.JacobiEigenvectors.TheoremB.compMatrix_lower_col
 
 /-- info: 'FormalResearch.JacobiEigenvectors.TheoremB.hyp_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

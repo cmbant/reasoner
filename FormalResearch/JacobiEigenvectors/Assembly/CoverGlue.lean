@@ -321,51 +321,51 @@ namespace FormalResearch.JacobiEigenvectors.Charts
 open Set FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors.TheoremA FormalResearch.JacobiEigenvectors.TheoremB
 open scoped Matrix.Norms.L2Operator MatrixOrder Matrix
 
-/-- The conclusion of `ThmB` for the constants `C`, `hh` (the part of `ThmB` after the constants), on the parameter set `K` of the chart pair. -/
+/-- The conclusion of `ThmB` for the constants `C`, `hh` (the part of `ThmB` after the constants), on the parameter set `K` of the chart bundle. -/
 def ThmBBound {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
-    (CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (spl : Fin CP.CI0.nb → ℝ) (C hh : ℝ) : Prop :=
+    (CI : ChartInputs F K Kidx t0 m q U V cPC CPC)
+    (spl : Fin CI.nb → ℝ) (C hh : ℝ) : Prop :=
   ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ hh → F.step N ≤ t0 →
     ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) Xs Um →
-      ‖compMatrix CP.CI0 spl μ N Xs - Um‖ ≤ C * F.step N ^ m ∧
-      (compMatrix CP.CI0 spl μ N Xs * (CFC.sqrt ((compMatrix CP.CI0 spl μ N Xs)ᵀ * compMatrix CP.CI0 spl μ N Xs))⁻¹)ᵀ *
-          (compMatrix CP.CI0 spl μ N Xs * (CFC.sqrt ((compMatrix CP.CI0 spl μ N Xs)ᵀ * compMatrix CP.CI0 spl μ N Xs))⁻¹) = 1 ∧
-      ‖compMatrix CP.CI0 spl μ N Xs * (CFC.sqrt ((compMatrix CP.CI0 spl μ N Xs)ᵀ * compMatrix CP.CI0 spl μ N Xs))⁻¹ - Um‖
+      ‖compMatrix CI spl μ N Xs - Um‖ ≤ C * F.step N ^ m ∧
+      (compMatrix CI spl μ N Xs * (CFC.sqrt ((compMatrix CI spl μ N Xs)ᵀ * compMatrix CI spl μ N Xs))⁻¹)ᵀ *
+          (compMatrix CI spl μ N Xs * (CFC.sqrt ((compMatrix CI spl μ N Xs)ᵀ * compMatrix CI spl μ N Xs))⁻¹) = 1 ∧
+      ‖compMatrix CI spl μ N Xs * (CFC.sqrt ((compMatrix CI spl μ N Xs)ᵀ * compMatrix CI spl μ N Xs))⁻¹ - Um‖
         ≤ 2 * C * F.step N ^ m
 
 theorem ThmBBound.mono {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
-    {CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC)}
-    {spl : Fin CP.CI0.nb → ℝ} {C C' hh hh' : ℝ} (hCC : C ≤ C') (hhh : hh' ≤ hh) (h : ThmBBound CP spl C hh) : ThmBBound CP spl C' hh' := by
+    {CI : ChartInputs F K Kidx t0 m q U V cPC CPC}
+    {spl : Fin CI.nb → ℝ} {C C' hh hh' : ℝ} (hCC : C ≤ C') (hhh : hh' ≤ hh) (h : ThmBBound CI spl C hh) : ThmBBound CI spl C' hh' := by
   intro μ hμ N hN hN' Xs Um hE
   obtain ⟨h1, h2, h3⟩ := h μ hμ N (hN.trans hhh) hN' Xs Um hE
   have hs := pow_nonneg (step_nonneg' F N) m
   exact ⟨h1.trans (mul_le_mul_of_nonneg_right hCC hs), h2,
     h3.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hCC two_pos.le) hs)⟩
 
-/-- **`ThmB` on a finite cover** (the statement): constants `C`, `h_m` uniform over `K` with `C h_m^m < 1`; every `mu in K` lies in a piece `i` whose chart pair `CP i` gives the bounds. -/
+/-- **`ThmB` on a finite cover** (the statement): constants `C`, `h_m` uniform over `K` with `C h_m^m < 1`; every `mu in K` lies in a piece `i` whose chart bundle `CI i` gives the bounds. -/
 def ThmBCover {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (m q Kidx : ℕ) (U V : ℝ → ℝ → ℝ) (cPC CPC : ℝ)
     {ι : Type*} (Kα : ι → Set Par) (t0α : ι → ℝ)
-    (CP : ∀ i, ChartPair (F := F) (K := Kα i) (Kidx := Kidx) (t0 := t0α i) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (spl : ∀ i, Fin (CP i).CI0.nb → ℝ) : Prop :=
-  1 ≤ m → Kidx = (m + 1) / 2 → q = 2 * Kidx → IsCompact K → HypOn F K → StdDM F K Kidx → (∀ i, (CP i).SplicesInWindow (spl i)) →
+    (CI : ∀ i, ChartInputs F (Kα i) Kidx (t0α i) m q U V cPC CPC)
+    (spl : ∀ i, Fin (CI i).nb → ℝ) : Prop :=
+  1 ≤ m → Kidx = (m + 1) / 2 → q = 2 * Kidx → IsCompact K → HypOn F K → StdDM F K Kidx → (∀ i, SplicesInWindow (CI i) (spl i)) →
     ∃ C hm : ℝ, 0 < hm ∧ C * hm ^ m < 1 ∧ ∀ μ ∈ K, ∃ i, μ ∈ Kα i ∧ ∀ N : ℕ, F.step N ≤ hm →
       ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) Xs Um →
-        ‖compMatrix (CP i).CI0 (spl i) μ N Xs - Um‖ ≤ C * F.step N ^ m ∧
-        (compMatrix (CP i).CI0 (spl i) μ N Xs * (CFC.sqrt ((compMatrix (CP i).CI0 (spl i) μ N Xs)ᵀ * compMatrix (CP i).CI0 (spl i) μ N Xs))⁻¹)ᵀ *
-            (compMatrix (CP i).CI0 (spl i) μ N Xs * (CFC.sqrt ((compMatrix (CP i).CI0 (spl i) μ N Xs)ᵀ * compMatrix (CP i).CI0 (spl i) μ N Xs))⁻¹) = 1 ∧
-        ‖compMatrix (CP i).CI0 (spl i) μ N Xs * (CFC.sqrt ((compMatrix (CP i).CI0 (spl i) μ N Xs)ᵀ * compMatrix (CP i).CI0 (spl i) μ N Xs))⁻¹ - Um‖
+        ‖compMatrix (CI i) (spl i) μ N Xs - Um‖ ≤ C * F.step N ^ m ∧
+        (compMatrix (CI i) (spl i) μ N Xs * (CFC.sqrt ((compMatrix (CI i) (spl i) μ N Xs)ᵀ * compMatrix (CI i) (spl i) μ N Xs))⁻¹)ᵀ *
+            (compMatrix (CI i) (spl i) μ N Xs * (CFC.sqrt ((compMatrix (CI i) (spl i) μ N Xs)ᵀ * compMatrix (CI i) (spl i) μ N Xs))⁻¹) = 1 ∧
+        ‖compMatrix (CI i) (spl i) μ N Xs * (CFC.sqrt ((compMatrix (CI i) (spl i) μ N Xs)ᵀ * compMatrix (CI i) (spl i) μ N Xs))⁻¹ - Um‖
           ≤ 2 * C * F.step N ^ m
 
-/-- **`ThmB` from `ThmB` on the pieces of a finite cover** (`thmB_proved` on each piece, with its transfer bundle). -/
+/-- **`ThmB` from `ThmB` on the pieces of a finite cover** (`thmB_proved` on each piece). -/
 theorem thmB_of_cover {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Par} {m q Kidx : ℕ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
     {ι : Type*} [Finite ι] {Kα : ι → Set Par} {t0α : ι → ℝ}
-    (CP : ∀ i, ChartPair (F := F) (K := Kα i) (Kidx := Kidx) (t0 := t0α i) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (spl : ∀ i, Fin (CP i).CI0.nb → ℝ)
+    (CI : ∀ i, ChartInputs F (Kα i) Kidx (t0α i) m q U V cPC CPC)
+    (spl : ∀ i, Fin (CI i).nb → ℝ)
     (ht0 : ∀ i, 0 < t0α i) (hcov : K ⊆ ⋃ i, Kα i) (hsub : ∀ i, Kα i ⊆ K) (hcpt : ∀ i, IsCompact (Kα i))
-    (h : ∀ i, ThmB (CP i) (spl i)) : ThmBCover F K m q Kidx U V cPC CPC Kα t0α CP spl := by
+    (h : ∀ i, ThmB (CI i) (spl i)) : ThmBCover F K m q Kidx U V cPC CPC Kα t0α CI spl := by
   intro hm1 hK hq hKc hH hD hspl
   have hloc := fun i => h i hm1 hK hq (hcpt i) (hH.mono_set (hsub i)) (hD.mono_set (hsub i)) (hspl i)
-  obtain ⟨C, hm, hmp, hmle, hR⟩ := glue_pair (fun i C hh => ThmBBound (CP i) (spl i) C hh) t0α ht0
+  obtain ⟨C, hm, hmp, hmle, hR⟩ := glue_pair (fun i C hh => ThmBBound (CI i) (spl i) C hh) t0α ht0
     (fun i C C' hh hh' hCC hhh _ hR => ThmBBound.mono hCC hhh hR)
     (fun i => by
       obtain ⟨C, hm, hmp, _, hh⟩ := hloc i
@@ -382,7 +382,7 @@ theorem thmB_of_cover {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par
       _ ≤ C2 * (C2 + 1)⁻¹ := mul_le_mul_of_nonneg_left hm2le hC2n
       _ < 1 := by rw [← div_eq_mul_inv]; exact (div_lt_one (by linarith)).2 (by linarith)
   · obtain ⟨i, hi⟩ := mem_iUnion.mp (hcov hμ)
-    have hb : ThmBBound (CP i) (spl i) C2 hm2 := ThmBBound.mono (le_max_left C 0) (min_le_left hm _) (hR i)
+    have hb : ThmBBound (CI i) (spl i) C2 hm2 := ThmBBound.mono (le_max_left C 0) (min_le_left hm _) (hR i)
     exact ⟨i, hi, fun N hN Xs Um hE => hb μ hi N hN (hN.trans ((min_le_left hm _).trans (hmle i))) Xs Um hE⟩
 
 /-! ### The headlines from local charts -/

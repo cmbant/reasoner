@@ -37,7 +37,7 @@ noncomputable section
 
 namespace FormalResearch.JacobiEigenvectors.TheoremB
 
-open FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors.TheoremA
+open FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors.Charts FormalResearch.JacobiEigenvectors.TheoremA
 
 variable {Par : Type*} [TopologicalSpace Par]
 
@@ -56,45 +56,45 @@ variable {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ
 
 /-- **`cor:thb-stable`** with `ThmB` from `thmB_proved`. -/
 theorem corThbStable_proved
-    (CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (TB : TransferBundle CP) (spl : Fin CP.CI0.nb → ℝ)
+    (CI : ChartInputs F K Kidx t0 m q U V cPC CPC)
+    (hTB : TrackBInputs CI) (spl : Fin CI.nb → ℝ)
     (h1m : 1 ≤ m) (hK : Kidx = (m + 1) / 2) (hq : q = 2 * Kidx) (hcpt : IsCompact K) (hH : HypOn F K)
-    (hD : StdDM F K Kidx) (hspl : CP.SplicesInWindow spl) (hgap : EigGapBound F K)
+    (hD : StdDM F K Kidx) (hspl : SplicesInWindow CI spl) (hgap : EigGapBound F K)
     (K0 : ℝ) (hK0 : 0 ≤ K0) :
     ∃ C hm Cs h' : ℝ, 0 < hm ∧ C * hm ^ m < 1 ∧ 0 ≤ Cs ∧ 0 < h' ∧ h' ≤ hm ∧
       ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h' → F.step N ≤ t0 →
         ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ),
           IsEigenSystem (F.jacobiMat μ N) Xs Um →
-            ThbStableAt (F.jacobiMat μ N) (compMatrix CP.CI0 spl μ N Xs) (K0 * F.step N ^ (m + 1))
+            ThbStableAt (F.jacobiMat μ N) (compMatrix CI spl μ N Xs) (K0 * F.step N ^ (m + 1))
               ((C + Cs * K0) * F.step N ^ m) :=
-  corThbStable CP spl (thmB_proved CP TB spl) h1m hK hq hcpt hH hD hspl hgap K0 hK0
+  corThbStable CI spl (thmB_proved CI spl hTB hgap) h1m hK hq hcpt hH hD hspl hgap K0 hK0
 
 /-- **`cor:fermions`** (`CorFermions`) with `ThmB` from `thmB_proved`. -/
 theorem corFermions_proved
-    (CP : ChartPair (F := F) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (TB : TransferBundle CP) (spl : Fin CP.CI0.nb → ℝ) : CorFermions CP spl :=
-  corFermions_of_thmB CP spl (thmB_proved CP TB spl)
+    (CI : ChartInputs F K Kidx t0 m q U V cPC CPC)
+    (hTB : TrackBInputs CI) (hgap : EigGapBound F K) (spl : Fin CI.nb → ℝ) : CorFermions CI spl :=
+  corFermions_of_thmB CI spl (thmB_proved CI spl hTB hgap)
 
-/-- **`cor:thb-Dm`** (`CorThbDm`) with `ThmB` for the truncated chart pair from `thmB_proved`, given the gap bound of the truncated family (`EigGapBound`; `corThbDm_proved` derives it from the Layer-4
+/-- **`cor:thb-Dm`** (`CorThbDm`) with `ThmB` for the truncated chart bundle from `thmB_proved`, given the gap bound of the truncated family (`EigGapBound`; `corThbDm_proved` derives it from the Layer-4
 chart inputs). -/
 theorem corThbDm_of_gap
-    (CP : ChartPair (F := truncFamily F m) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (TB : TransferBundle CP) (spl : Fin CP.CI0.nb → ℝ) (hgap : EigGapBound (truncFamily F m) K) :
-    CorThbDm CP spl := by
+    (CI : ChartInputs (truncFamily F m) K Kidx t0 m q U V cPC CPC)
+    (hTB : TrackBInputs CI) (spl : Fin CI.nb → ℝ) (hgap : EigGapBound (truncFamily F m) K) :
+    CorThbDm CI spl := by
   intro h1m hK hq hcpt hH hD hspl
-  exact corThbDm_of_thmB CP spl
-    (thmBConcl_of_thmB CP spl (thmB_proved CP TB spl) h1m hK hq hcpt (hypOn_truncFamily m hH) (stdDM_trunc h1m hK hcpt hD) hspl)
+  exact corThbDm_of_thmB CI spl
+    (thmBConcl_of_thmB CI spl (thmB_proved CI spl hTB hgap) h1m hK hq hcpt (hypOn_truncFamily m hH) (stdDM_trunc h1m hK hcpt hD) hspl)
     hgap h1m hK hq hcpt hH hD hspl
 
-/-- **`cor:thb-Dm`** (`CorThbDm`), proved from the transfer bundle `TB` of the truncated chart pair and the Layer-4 chart inputs of order `1` for the truncated family (`Layer4Inputs (truncFamily F m) K 1`, the
+/-- **`cor:thb-Dm`** (`CorThbDm`), proved from `TrackBInputs CI` of the truncated chart bundle and the Layer-4 chart inputs of order `1` for the truncated family (`Layer4Inputs (truncFamily F m) K 1`, the
 inputs of `cor:eigen (c)` for `tilde J_h`): `ThmB` for `truncFamily F m` is `thmB_proved` (its hypothesis `StdDM` from `DM F K m`, `stdDM_trunc`), and the gap bound of `tilde J_h` is `eigGapBound_of_layer4`
 (with `DM (truncFamily F m) K 1` from `DM F K m`). -/
 theorem corThbDm_proved
-    (CP : ChartPair (F := truncFamily F m) (K := K) (Kidx := Kidx) (t0 := t0) (m := m) (q := q) (U := U) (V := V) (cPC := cPC) (CPC := CPC))
-    (TB : TransferBundle CP) (spl : Fin CP.CI0.nb → ℝ) (L : Layer4Inputs (truncFamily F m) K 1) :
-    CorThbDm CP spl := by
+    (CI : ChartInputs (truncFamily F m) K Kidx t0 m q U V cPC CPC)
+    (hTB : TrackBInputs CI) (spl : Fin CI.nb → ℝ) (L : Layer4Inputs (truncFamily F m) K 1) :
+    CorThbDm CI spl := by
   intro h1m hK hq hcpt hH hD hspl
-  exact corThbDm_of_gap CP TB spl
+  exact corThbDm_of_gap CI hTB spl
     (eigGapBound_of_layer4 L hcpt (hypOn_truncFamily m hH) (stdDM_trunc h1m hK hcpt hD).d1) h1m hK hq hcpt hH hD hspl
 
 end Final
