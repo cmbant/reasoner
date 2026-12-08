@@ -13,72 +13,73 @@ public import FormalResearch.ModularBootstrap.Mixtures.DominatedHB
 public import FormalResearch.ModularBootstrap.Integrality.HBIntegerMixture
 public import FormalResearch.ModularBootstrap.Integrality.HBReserveMixture
 public import FormalResearch.ModularBootstrap.Integrality.IntegerObstructionSrc
+public import FormalResearch.ModularBootstrap.Duality.Primal.PrimalFull
 public import FormalResearch.ModularBootstrap.GeneralWeight.Main
 
 /-!
 # Assembly of `pmix:main` (Theorem PM) and `pmix:dominated` (Corollary PM-S) from proved Lean theorems
 
-Packaging only: every declaration below states a clause of `CFT/modular_bootstrap/paper/positive_mixtures.tex`
-in the Lean objects and proves it by citing an existing theorem. No new analysis is in this file.
-Each declaration's docstring gives its paper label, its scope, and where its Lean form differs from the TeX.
+Base packaging module for `CFT/modular_bootstrap/paper/positive_mixtures.tex`: states clauses (1), (2),
+(3), and (5) of Theorem PM (`pmix:main`) and the core clauses of Corollary PM-S (`pmix:dominated`) in the
+Lean objects (without importing `MixtureClark*`, which imports this file). For the full single-entry-point
+bundles covering all five clauses of `pmix:main` and all three parts `(a)`–`(c)` of `pmix:dominated`, see
+`Mixtures/PmixComplete.lean` (`pmix_main_complete`) and `Mixtures/PmixDominatedComplete.lean`
+(`pmix_dominated_complete`).
 
 ## Theorem PM (`pmix:main`), positive finite mixtures `M : MixtureData`
 
-* **(1), two-sided `O(1)` law:** `pmix_main_1_two_sided` (`MixtureData.pmix_o1_mixture`), and the
-  level clause `pmix_main_1_levels`. The explicit liminf sharpening is `pmix_main_1_liminf`, unconditional: the
-  component weak lower bounds `T_weak,i(n) >= T_*(n) + c_0^*(w,Q_i) - o(1)` (the paper's `ctu:c0` with `int:strict-weak`)
-  are the general-weight `generalWeight_T_weak_c0_lower` (FIVE-W), consumed through `GeneralWeight.pmix_liminf_unconditional`.
-* **(2), duality and attainment:** `pmix_main_2_duality` (`pmix_duality_mixture`, attainment of the
-  positive-measure optimum and strong duality in the rebased parameter), `pmix_main_2_weak_eq`
-  (`T_weak = T_mix` for all large `n`), and `pmix_main_2_integer` (`int_obstr_a_mixture`: integer optimum,
-  integrality gap side conditions on a compact `F`).
-  Not in Lean for mixtures: the weak extremal `g_*` with `M[g_*] = 1`, `g_{*,vac} = 0`, `g_* >= 0` on
-  `[T_mix, oo)`; that every attaining measure is supported on `{g_* = 0}`; the extension to `F ∪ [tau, oo)`;
-  and the linear reserve (`int:reserve`) and exponentially small gap (`int:main`) for general mixtures
-  (the gap for the HB sites is `pmix_main_5_integer_gap`).
-* **(3), rigidity and clusters (rebased chart only):** `pmix_main_3_vague` (`mixture_near_opt_isVagueLimit`),
-  `pmix_main_3_first_node_mass` (`mixture_near_opt_first_node_mass`), and `pmix_main_3_first_atom_window`
-  (`sr_single_level_mixture_asym`). The spectral measures are taken in the rebased chart
-  `(M.rebase.toSource, c - 12 r_min)`, not in the paper's original chart; the equivalence of the two charts
-  (`pmix:rebase` (c)) is `rebase_vague_iff` and is not composed here. The Lean hypotheses for the near-optimal
-  sequences are a support condition `ν_j((T_V - eta_j, oo)^c) = 0` with `eta_j = o(n^{1/3})`, which implies the
-  paper's gap form `tau_j >= T_* - o(n^{1/3})` once `T_V - T_* = O(1)` (clause (1)).
-  The logarithmic first-cluster degeneracy `log D_1(r)` (original chart, explicit constants, not refined to a
-  shrinking window) is `MixtureD1.pmix_D1`.
-  **Not formalised for mixtures:** `tau_j = T_* + o(n^{1/3})` as a separate clause; no escaping pairing mass;
-  the statement that each Airy cluster is a single atom
-  (the window mass in `pmix_main_3_first_atom_window` equals the first atomic weight `d_1` only once that holds).
-* **(4), two-level Clark boundary: complete, `Mixtures/MixtureClarkAssembly.pmix_main_4_full`** (with the
-  Corollary 2.2 packaging `gt_2_4_mixture`, `gt_2_4_moving_lower_mixture`; the first two parts are `pmix_main_4` in
-  `Mixtures/MixtureClarkTransport`). The uniform `D_2` lower bound for mixtures (`genlower_two_mixture`, the rebase transport of `genlower_two_src` at the
-  original charge as in `ftlfw_hb_mixture`) and the constrained mixed crossing measures with positive mass at `t_1`
-  below `A_2^*(A_1)` (`mix_two_level_positive_mass`, from `src_hb_attained` and `src_hb_occupancy` at the Clark datum)
-  are proved. The exclusion above `A_2^*(A_1)` (offsets `o(n^{1/3})`, strictly feasible test) is
-  `MixtureClarkExclusion.mix_two_level_exclusion` and the vague convergence to the Clark measure is
-  `MixtureClarkVague.mix_theorem_two_six` (original chart), `mix_tendsto_atom_weight`; `pmix_main_4_full` assembles all
-  four parts for a compact `J` and bounded offsets.
-* **(5), intrinsic Hermite--Biehler thresholds:** `pmix_main_5_threshold` (`mix_hb_threshold`, the two-sided
-  `o(n^{1/3})` threshold), `pmix_main_5_offset_lower` (`ftlfw_hb_mixture`, the bounded-offset lower bound,
-  zero vacuum slack only), `pmix_main_5_weak_inf` (`int_hb_reserve_weak_mixture`, the constrained weak infimum is
-  least at `hbB`), `pmix_main_5_reserve` (`int_hb_reserve_lower_mixture`, constrained linear reserve below `B_n`),
-  `pmix_main_5_occupancy` (`mix_hb_occupancy`, every prescribed site carries positive mass), and
-  `pmix_main_5_integer_gap` (`int_hb_integer_gap_mixture`, integer attainment and the `exp(-L n + O(n^{2/3}))`
-  gap). The vague limit `mu_nu -> sum_j omega_j delta_{z_j}` for sequences at `tau_n >= B_n - o(n^{1/3})` is
-  `MixtureSpectralVague.mix_hb_vagueLimit` (original chart, `MixHBSequence`). **Not packaged for mixtures:** attainment of
-  `B_n` by a crossing measure together with the infinite-order LP limit (the mixture form of `HBLevelStatement` is
-  absent; `gt_hb_levels` is for `CommonSource`); the exact common
-  positions `dsl:hb-clusters` for mixtures; and the identification of `hbB` with the threshold of the
-  lower bound (the Lean bound is stated for every weakly feasible threshold whose test is nonnegative at the
-  prescribed sites).
+* **(1), two-sided `O(1)` law, level bound, and sharp liminf (complete):** `pmix_main_1_two_sided`
+  (`MixtureData.pmix_o1_mixture`), `pmix_main_1_Delta` (`MixtureData.pmix_o1_Delta`),
+  `pmix_main_1_levels_exact` and `pmix_main_1_levels` (exact fixed-charge level bound `0 < ν([0, T_mix(c)])`
+  for **every** positive mixed crossing measure at `0 < a'`, `S'_max <= a'`, together with the countable/discrete
+  atom corollary and the unified `C_+` large-`c` bound sharing `D_m, D_p` with `pmix_main_1_two_sided`),
+  and the unconditional sharp liminf `pmix_main_1_liminf` (`GeneralWeight.pmix_liminf_unconditional`).
+* **(2), duality, attainment, LP limits, weak extremal, and integer side:** `pmix_main_2_compact_F`
+  (compact-`F` attainment, infinite-order constrained derivative LP equality `thrInfS = lim_N thrNS =
+  inf_P thrNS(2P+1) = T_F`, and primal weak extremal `g_*` with `{g_* = 0}` support and atomicity at the
+  exact paper scope `0 < a'`, `S'_max <= a'`), `pmix_main_2_duality` (`F = ∅` unconstrained duality,
+  attainment, LP equality, and primal weak extremal at `0 < a'`, `S'_max <= a'`), `pmix_main_2_weak_eq`
+  (`T_weak,mix = T_mix` for all large `c`), and `pmix_main_2_integer` (`int:obstr`(a) integer attainment
+  and primal non-integer-atom dichotomy on `F ∪ [τ, ∞)`). The large-`c` equality chain `(pmix:main-dual)`
+  and unconditional `F = ∅` integer attainment are in `Mixtures/MixtureDualityExact.lean`; the canonical
+  linear reserve (`int:reserve`) is `int_reserve_mixture` in `Mixtures/MixtureHBLevels.lean`; and the
+  sharp `c^{17/6} / (log c)^2 exp(-L(ξ_*) c - Γ_* c^{1/3})` integrality gap (`int:main`) is
+  `int_main_gap_mixture` in `Integrality/IntMainSrc.lean`. (Not formalised: `int:main` higher-cluster
+  `k > 1` / `e^{-α n}` mass windows and integer-optimiser rigidity.)
+* **(3), rigidity and clusters:** this file packages the rebased-chart near-optimal vague limit
+  `pmix_main_3_vague` (`mixture_near_opt_isVagueLimit`), first-node window mass `pmix_main_3_first_node_mass`
+  (`mixture_near_opt_first_node_mass`), and original-parameter first-cluster window mass asymptotic
+  `pmix_main_3_first_atom_window` (`sr_single_level_mixture_asym`, under `0 <= η_n <= exp(-γ c_n^{1/3})`).
+  The original-chart near-optimal and attaining vague limits, `τ_j = T_*(c_j) + o(c_j^{1/3})`, no escaping
+  positive pairing mass, the full `dsl:one-level-clusters` attaining single-atom theorem (`all K` node
+  weights, density ratios, simple/double Langer-chart zeros, `dsl:d1-asym`), and qualitative Theorem R
+  (`rig:R`) are proved in `Mixtures/MixtureOneLevelComplete.lean` and `Mixtures/MixtureRigidityR.lean`;
+  the fixed-radius `log D_1(r)` asymptotic is `MixtureD1.pmix_D1` (without the shrinking-window `r_j ↓ 0`
+  refinement; Theorem R quantitative profile rates and the `O(n^{-1/18} (log n)^{1/6})` position rate are
+  not formalised).
+* **(4), two-level Clark boundary (complete):** `Mixtures/MixtureClarkAssembly.pmix_main_4_full` and
+  `Mixtures/MixtureClarkComplete` (`gt_2_4_a_mixture_full`, `gt_2_4_b_mixture`,
+  `gt_2_4_b_nearOptimal_mixture`, `gt_2_4_b_extremal_mixture`).
+* **(5), intrinsic Hermite--Biehler thresholds:** this file packages `pmix_main_5_threshold`
+  (`mix_hb_threshold`), `pmix_main_5_offset_lower` (`ftlfw_hb_mixture`, zero vacuum slack),
+  `pmix_main_5_weak_inf` (`int_hb_reserve_weak_mixture`), `pmix_main_5_reserve`
+  (`int_hb_reserve_lower_mixture`), `pmix_main_5_occupancy` (`mix_hb_occupancy`), and
+  `pmix_main_5_integer_gap` (`int_hb_integer_gap_mixture`). The per-`B_n` attainment, primal weak extremal,
+  infinite-order LP limit, direct `B_n` bounded-offset lower bound (`MixHBLevelStatement` / `mix_hb_levels`),
+  and original-chart `τ_j >= B_{n_j} - o(n_j^{1/3})` rigidity are in `Mixtures/MixtureHBLevels.lean`;
+  exact `dsl:hb-clusters` and `dsl:hb-mass` for mixtures in the original parameter are in
+  `Mixtures/MixtureHBClusters.lean`, `Mixtures/MixtureHBMass.lean`, `Mixtures/MixtureHBRawMass.lean`,
+  and `Mixtures/MixtureHBRawMassGeneral.lean`.
 
 ## Corollary PM-S (`pmix:dominated`), Laplace-positive `lambda`
 
 Stated for a `ShiftSource` `src` with `0 < src.zeroMass` (`lambda({0}) > 0`) and `0 < src.ampl x` for `x > 0`,
-through `CommonSource.ofCriterion src hZ hA` (`Mixtures/DominatedHB`), at `n' = n`. Covered: the two-sided `O(1)`
-law (`pmix_dominated_o1`), duality (`pmix_dominated_duality`), unconditional rigidity at the canonical level
-(`pmix_dominated_rigidity`), all HB levels (`pmix_dominated_hb_levels`), the threshold, occupancy and
-bounded-offset lower bound. **Not covered:** the test class identity and axioms (a) of the Corollary, and the non-HB clauses of the TeX that
-need the mixture-level five-term machinery.
+through `CommonSource.ofCriterion src hZ hA` (`Mixtures/DominatedHB`), at `n' = n`. This file packages
+`pmix_dominated_o1`, `pmix_dominated_duality`, `pmix_dominated_rigidity`, `pmix_dominated_hb_levels`,
+`pmix_dominated_threshold`, `pmix_dominated_occupancy`, and `pmix_dominated_offset_lower`; the complete
+`(a)`–`(c)` assembly (including `pmix:vac` for all `(f, r)` in `Mixtures/VacGeneralFR.lean`, `pmix:D1`
+and near-optimal no-escape for sources in `Mixtures/SourceD1.lean`, and `int:main` in
+`Integrality/IntMainSrc.lean`) is `pmix_dominated_complete` in `Mixtures/PmixDominatedComplete.lean`.
 
 Theorem PM (3) has no offset clause in the TeX; the bounded offsets `R_off` of clause (4) are part of
 `genlower_two_mixture` and `mix_two_level_positive_mass`. See `FormalResearch/ModularBootstrap/PLAN.md`.
@@ -92,10 +93,40 @@ open FormalResearch.ModularBootstrap FormalResearch.ModularBootstrap.FixedWeight
 open FormalResearch.ModularBootstrap.Crossing FormalResearch.ModularBootstrap.Duality
 open FormalResearch.ModularBootstrap.Integrality FormalResearch.Special FormalResearch.SignUncertainty
 open FormalResearch.ModularBootstrap.TwoLevel FormalResearch.ModularBootstrap.Upper.Rigidity
+open FormalResearch.ModularBootstrap.WeightAxioms FormalResearch.ModularBootstrap.LP
 
 namespace FormalResearch.ModularBootstrap.Mixtures
 
-/-! ### Theorem PM (1): two-sided `O(1)` law and sharp liminf -/
+/-! ### Rebase invariance of constrained derivative LP thresholds -/
+
+namespace MixtureData
+
+variable (M : MixtureData)
+
+/-- **`pmix:rebase` (a) for finite odd-Laguerre feasibility**: `OddFeasibleS` is unchanged under rebasing
+`a' = a - r_min`. -/
+lemma rebase_oddFeasibleS_iff {a : ℝ} {N : ℕ} {X : Set ℝ} {p : ℝ → ℝ} :
+    OddFeasibleS M.rebase.toSource (a - M.rmin) N X p ↔ OddFeasibleS M.toSource a N X p := by
+  unfold OddFeasibleS
+  rw [M.rebase_toSource_w, M.rebase_gVac]
+
+/-- **`pmix:rebase` (a) for finite-order constrained derivative LP thresholds**:
+`T_F^{[N]}` is unchanged under rebasing `c' = c - 12 r_min`. -/
+theorem rebase_thrNS (c : ℝ) (F : Set ℝ) (N : ℕ) :
+    thrNS M.rebase.toSource ((c - 12 * M.rmin) / 12) F N = thrNS M.toSource (c / 12) F N := by
+  unfold thrNS
+  simp only [M.rebase_charge, M.rebase_oddFeasibleS_iff]
+
+/-- **`pmix:rebase` (a) for the infinite-order constrained derivative LP limit**:
+`T_F^{[∞]}` is unchanged under rebasing `c' = c - 12 r_min`. -/
+theorem rebase_thrInfS (c : ℝ) (F : Set ℝ) :
+    thrInfS M.rebase.toSource ((c - 12 * M.rmin) / 12) F = thrInfS M.toSource (c / 12) F := by
+  unfold thrInfS
+  simp only [M.rebase_thrNS]
+
+end MixtureData
+
+/-! ### Theorem PM (1): two-sided `O(1)` law, exact level bound, and sharp liminf -/
 
 /-- **`pmix:main` (1), two-sided bounded remainder** for a positive finite mixture (`pmix:main-o1`, original
 charge `c = n`, with `T_mix = T_V` and `T_*(c) = xi_bar c + A_opt c^{1/3}`): for some constants `C_-, C_+ >= 0`
@@ -111,14 +142,121 @@ theorem pmix_main_1_two_sided (M : MixtureData) :
 #guard_msgs (whitespace := lax) in
 #print axioms pmix_main_1_two_sided
 
-/-- **`pmix:main` (1), every admissible crossing measure has a level near `T_mix`** (paper: every admissible
-discrete spectrum has a level `<= T_mix(n)`, hence `<= xi_bar n + A_opt n^{1/3} + C_+`). Lean form: for all large `c`
-and every mixed crossing measure `nu` at `c/12`, `nu` does not vanish on `Iio (T_*(c) + D)` (a level strictly below
-`T_* + D`; the constant `D` is a separate constant, not `C_+` of the two-sided law). Lean: `pmix_o1_levels_mixture`. -/
+/-- **`pmix:main` (1), optimal dimension asymptotic** (`positive_mixtures.tex` line 71, `pmix:o1`):
+`Δ_mix(c) = c / Λ_V + A_opt c^{1/3} + O(1)`, where `Δ_mix(c) = c/12 + T_mix(c)`. Lean: `MixtureData.pmix_o1_Delta`. -/
+theorem pmix_main_1_Delta (M : MixtureData) :
+    ∃ c₁ D : ℝ, 0 ≤ D ∧ ∀ {c : ℝ}, c₁ ≤ c →
+      |M.toSource.Delta_best c - (c / lambdaV + Aopt * c ^ ((1 : ℝ) / 3))| ≤ D :=
+  M.pmix_o1_Delta
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.pmix_main_1_Delta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pmix_main_1_Delta
+
+/-- **`pmix:main` (1), exact fixed-charge level bound for every positive mixed crossing measure**
+(strengthening `positive_mixtures.tex` line 75 by dropping discreteness): at every charge `c` with
+rebased `a' = c/12 - r_min > 0` and `a' ≥ S'_max`, every positive mixed crossing measure `ν` at `c/12`
+satisfies `0 < ν([0, T_mix(c)])` (hence `0 < ν((-∞, T_mix(c)])` and `supp ν` meets `[0, T_mix(c)]`). -/
+theorem pmix_main_1_levels_exact (M : MixtureData) {c : ℝ}
+    (hpos : 0 < c - 12 * M.rmin) (hS : 12 * M.rebase.Smax ≤ c - 12 * M.rmin)
+    (meas : SourceCrossingMeasure M.toSource (c / 12)) :
+    0 < meas.ν (Icc 0 (M.toSource.T_V c)) ∧
+      0 < meas.ν (Iic (M.toSource.T_V c)) ∧
+      ∃ t ∈ meas.ν.support, 0 ≤ t ∧ t ≤ M.toSource.T_V c := by
+  obtain ⟨⟨hTV, -, -⟩, ⟨_, -, -, ⟨-, hatom⟩, -⟩, -⟩ :=
+    theorem_primal_full_mixture M hpos hS isCompact_empty (empty_subset _)
+  have hIcc : 0 < meas.ν (Icc 0 (M.toSource.T_V c)) := by
+    by_contra hnot
+    have h0 : meas.ν (Icc 0 (M.toSource.T_V c)) = 0 := le_antisymm (not_lt.1 hnot) (by positivity)
+    have hsupp : meas.ν (∅ ∪ Ici (constrainedThresholdS M.toSource c ∅))ᶜ = 0 := by
+      rw [empty_union, constrainedThresholdS_empty, compl_Ici]
+      refine measure_mono_null (fun t ht => ?_) (measure_union_null meas.supp_nonneg h0)
+      by_cases hlt : t < 0
+      · exact Or.inl hlt
+      · exact Or.inr ⟨not_lt.1 hlt, (mem_Iio.1 ht).le⟩
+    have hpt : 0 < meas.ν {M.toSource.T_V c} := by
+      have h1 := (hatom meas hsupp).2
+      rwa [constrainedThresholdS_empty] at h1
+    have hsub : ({M.toSource.T_V c} : Set ℝ) ⊆ Icc 0 (M.toSource.T_V c) := by
+      intro t ht
+      rw [mem_singleton_iff.1 ht]
+      exact ⟨hTV.le, le_rfl⟩
+    exact absurd (lt_of_lt_of_le hpt (measure_mono hsub)) (by simp [h0])
+  refine ⟨hIcc, lt_of_lt_of_le hIcc (measure_mono fun _ h => h.2), ?_⟩
+  by_contra hns
+  push Not at hns
+  have hsub : Icc 0 (M.toSource.T_V c) ⊆ (meas.ν.support)ᶜ := fun t ht hmem =>
+    not_lt_of_ge ht.2 (hns t hmem ht.1)
+  have hnull : meas.ν (Icc 0 (M.toSource.T_V c)) = 0 :=
+    measure_mono_null hsub Measure.measure_compl_support
+  exact hIcc.ne' hnull
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.pmix_main_1_levels_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pmix_main_1_levels_exact
+
+/-- **`pmix:main` (1), exact fixed-charge level bound, discrete-spectrum corollary, and unified `C_+`
+asymptotic bound** (`positive_mixtures.tex` line 75):
+1. At every fixed charge with `0 < a'` and `S'_max ≤ a'` (`a' = c/12 - r_min`), every positive mixed
+   crossing measure `ν` charges `[0, T_mix(c)]` (without assuming discreteness), and every mixed crossing
+   measure carried by a countable set `S` (an admissible discrete spectrum) has an atom `t ∈ S` with
+   `0 ≤ t ≤ T_mix(c)` and `0 < ν({t})`.
+2. With the **same** constants `D_m, D_p ≥ 0` (`C_-, C_+`) as `pmix_main_1_two_sided`, for all large `c`,
+   `T_*(c) - D_m ≤ T_weak,mix(c) ≤ T_mix(c) ≤ T_*(c) + D_p`, every mixed crossing measure charges
+   `[0, T_*(c) + D_p]`, and every discrete mixed crossing measure carried by a countable `S` has an atom
+   `t ∈ S` with `0 ≤ t ≤ T_mix(c) ≤ T_*(c) + D_p`. -/
 theorem pmix_main_1_levels (M : MixtureData) :
-    ∃ c₂ D : ℝ, 0 ≤ D ∧ ∀ {c : ℝ}, c₂ ≤ c → ∀ meas : SourceCrossingMeasure M.toSource (c / 12),
-      ¬ meas.ν (Iio (TStar c + D)) = 0 :=
-  M.pmix_o1_levels_mixture
+    (∀ {c : ℝ}, 0 < c - 12 * M.rmin → 12 * M.rebase.Smax ≤ c - 12 * M.rmin →
+      ∀ meas : SourceCrossingMeasure M.toSource (c / 12),
+        0 < meas.ν (Icc 0 (M.toSource.T_V c)) ∧
+          (∃ t ∈ meas.ν.support, 0 ≤ t ∧ t ≤ M.toSource.T_V c) ∧
+          ∀ {S : Set ℝ}, S.Countable → meas.ν Sᶜ = 0 →
+            ∃ t ∈ S, 0 ≤ t ∧ t ≤ M.toSource.T_V c ∧ 0 < meas.ν {t}) ∧
+    (∃ c₁ D_m D_p : ℝ, 0 ≤ D_m ∧ 0 ≤ D_p ∧ ∀ {c : ℝ}, c₁ ≤ c →
+      (TStar c - D_m ≤ M.toSource.T_weak c ∧ M.toSource.T_weak c ≤ M.toSource.T_V c ∧
+        M.toSource.T_V c ≤ TStar c + D_p) ∧
+      (∀ meas : SourceCrossingMeasure M.toSource (c / 12),
+        0 < meas.ν (Icc 0 (TStar c + D_p))) ∧
+      (∀ (meas : SourceCrossingMeasure M.toSource (c / 12)) {S : Set ℝ},
+        S.Countable → meas.ν Sᶜ = 0 →
+        ∃ t ∈ S, 0 ≤ t ∧ t ≤ M.toSource.T_V c ∧ t ≤ TStar c + D_p ∧ 0 < meas.ν {t})) := by
+  have hdisc : ∀ {c : ℝ}, 0 < c - 12 * M.rmin → 12 * M.rebase.Smax ≤ c - 12 * M.rmin →
+      ∀ (meas : SourceCrossingMeasure M.toSource (c / 12)) {S : Set ℝ},
+        S.Countable → meas.ν Sᶜ = 0 →
+        ∃ t ∈ S, 0 ≤ t ∧ t ≤ M.toSource.T_V c ∧ 0 < meas.ν {t} := by
+    intro c hpos hS meas S hSc hSν
+    have hIcc := (pmix_main_1_levels_exact M hpos hS meas).1
+    by_contra hno
+    push Not at hno
+    have hzero : ∀ t ∈ S ∩ Icc 0 (M.toSource.T_V c), meas.ν {t} = 0 := fun t ht =>
+      le_antisymm (hno t ht.1 ht.2.1 ht.2.2) (by positivity)
+    have h1 : meas.ν (S ∩ Icc 0 (M.toSource.T_V c)) = 0 := by
+      rw [← biUnion_of_singleton (S ∩ Icc 0 (M.toSource.T_V c))]
+      exact (measure_biUnion_null_iff (hSc.mono inter_subset_left)).2 hzero
+    have hsub : Icc 0 (M.toSource.T_V c) ⊆ S ∩ Icc 0 (M.toSource.T_V c) ∪ Sᶜ := fun t ht => by
+      by_cases htS : t ∈ S
+      · exact Or.inl ⟨htS, ht⟩
+      · exact Or.inr htS
+    exact hIcc.ne' (measure_mono_null hsub (measure_union_null h1 hSν))
+  refine ⟨fun {c} hpos hS meas => ?_, ?_⟩
+  · obtain ⟨hIcc, -, hsupp⟩ := pmix_main_1_levels_exact M hpos hS meas
+    exact ⟨hIcc, hsupp, fun {S} hSc hSν => hdisc hpos hS meas hSc hSν⟩
+  · obtain ⟨c₀, D_m, D_p, hDm, hDp, ho1⟩ := M.pmix_o1_mixture
+    refine ⟨max c₀ (12 * max M.rebase.Smax 0 + 12 * M.rmin + 1), D_m, D_p, hDm, hDp, fun {c} hc => ?_⟩
+    have hc0 : c₀ ≤ c := (le_max_left _ _).trans hc
+    have hcr : 12 * max M.rebase.Smax 0 + 12 * M.rmin + 1 ≤ c := (le_max_right _ _).trans hc
+    have hpos : 0 < c - 12 * M.rmin := by
+      have : 0 ≤ max M.rebase.Smax 0 := le_max_right _ _
+      linarith
+    have hS : 12 * M.rebase.Smax ≤ c - 12 * M.rmin := by
+      have : M.rebase.Smax ≤ max M.rebase.Smax 0 := le_max_left _ _
+      linarith
+    have hb := ho1 hc0
+    refine ⟨hb, fun meas => ?_, fun meas {S} hSc hSν => ?_⟩
+    · exact lt_of_lt_of_le (pmix_main_1_levels_exact M hpos hS meas).1
+        (measure_mono (Icc_subset_Icc_right hb.2.2))
+    · obtain ⟨t, htS, ht0, htV, hpt⟩ := hdisc hpos hS meas hSc hSν
+      exact ⟨t, htS, ht0, htV, htV.trans hb.2.2, hpt⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.pmix_main_1_levels' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -144,24 +282,107 @@ theorem pmix_main_1_liminf (M : MixtureData) :
 #guard_msgs (whitespace := lax) in
 #print axioms pmix_main_1_liminf
 
-/-! ### Theorem PM (2): duality, attainment, weak = strict, integer side -/
+/-! ### Theorem PM (2): duality, attainment, LP limits, weak extremal, weak = strict, integer side -/
 
-/-- **`pmix:main` (2), strong duality and attainment for a positive mixture** (rebased parameter for the LP
-bundle). For `c` above the rebased charge bound: `0 < T_weak(c) <= T_mix(c)`, the strict test class is nonempty,
-and the positive-measure optimum is attained: `T_mix(c)` is the greatest `tau > 0` carrying a mixed crossing measure
-supported on `[tau, oo)`. The infinite-order LP limit and the finite-order infima `inf_P T_{mix,P}` are in the
-`DualityBundleS` of the rebased common source (the `Nonempty` conjunct). Lean: `pmix_duality_mixture`.
-Not stated here: the weak extremal `g_*` and the attaining-measure support `{g_* = 0}` (see the module docstring). -/
-theorem pmix_main_2_duality (M : MixtureData) :
-    ∃ (i₀ : Fin M.s) (hi₀ : M.rebase.r i₀ = 0),
-      ∀ {cTilde : ℝ}, 12 * (M.rebase.commonSource hi₀).a₀ ≤ cTilde - 12 * M.rmin →
-        Nonempty (DualityBundleS (M.rebase.commonSource hi₀) (cTilde - 12 * M.rmin)) ∧
-        0 < M.toSource.T_weak cTilde ∧
-        M.toSource.T_weak cTilde ≤ M.toSource.T_V cTilde ∧
-        (∃ T : ℝ, 0 < T ∧ ∃ g, M.toSource.IsFeasible (cTilde / 12) T g) ∧
-        IsGreatest {τ : ℝ | 0 < τ ∧ ∃ meas : SourceCrossingMeasure M.toSource (cTilde / 12),
-          meas.ν (Ici τ)ᶜ = 0} (M.toSource.T_V cTilde) :=
-  pmix_duality_mixture M
+/-- **`pmix:main` (2), constrained attainment, primal discreteness, and infinite-order LP equality
+on `F ∪ [τ, ∞)` for any compact `F ⊂ (0, ∞)`**, at the paper's exact charge scope `0 < a'`,
+`S'_max ≤ a'` (`a' = c/12 - r_min`, original parameter `c = n`). -/
+theorem pmix_main_2_compact_F (M : MixtureData) {c : ℝ}
+    (hpos : 0 < c - 12 * M.rmin) (hS : 12 * M.rebase.Smax ≤ c - 12 * M.rmin)
+    {F : Set ℝ} (hFc : IsCompact F) (hF : F ⊆ Ioi 0) :
+    let TF := constrainedThresholdS M.toSource c F
+    (0 < M.toSource.T_V c ∧ M.toSource.T_V c ≤ TF ∧
+      (constrainedGapsS M.toSource c F).Nonempty) ∧
+    IsGreatest {τ : ℝ | 0 < τ ∧ ∃ meas : SourceCrossingMeasure M.toSource (c / 12),
+      meas.ν (F ∪ Ici τ)ᶜ = 0} TF ∧
+    (thrInfS M.toSource (c / 12) F = ENNReal.ofReal TF ∧
+      Tendsto (fun N => thrNS M.toSource (c / 12) F N) atTop (𝓝 (ENNReal.ofReal TF)) ∧
+      (⨅ P : ℕ, thrNS M.toSource (c / 12) F (2 * P + 1)) = ENNReal.ofReal TF) ∧
+    ∃ gs : ℝ → ℝ,
+      (TestClass M.toSource (c / 12) gs ∧ M.toSource.cardyNorm (c / 12) gs = 1 ∧
+        M.toSource.gVac (c / 12) gs = 0 ∧ (∀ t ∈ F ∪ Ici TF, 0 ≤ gs t) ∧
+        (∃ t : ℝ, 0 ≤ t ∧ gs t ≠ 0) ∧
+        AnalyticOnNhd ℝ gs (Ioi (-(c / 12 - M.rmin))) ∧
+        (∀ R : ℝ, {t ∈ Icc (0 : ℝ) R | gs t = 0}.Finite) ∧
+        DifferentiableOn ℂ (hankelContinuationW M.toSource.w (c - 12 * M.rmin) gs) openStrip) ∧
+      (activeSet F gs TF).Finite ∧ TF ∉ F ∧
+      ∀ meas : SourceCrossingMeasure M.toSource (c / 12),
+        meas.ν (F ∪ Ici TF)ᶜ = 0 →
+          (∀ᵐ t ∂meas.ν, t ∈ F ∪ Ici TF ∧ gs t = 0) ∧
+          (∃ Z : Set ℝ, (∀ R : ℝ, (Z ∩ Icc 0 R).Finite) ∧ meas.ν Zᶜ = 0) ∧
+          0 < meas.ν {TF} := by
+  obtain ⟨i₀, hi₀⟩ := M.rebase_exists_zero
+  have hAt : (M.rebase.floorData i₀).At ((c - 12 * M.rmin) / 12) :=
+    M.rebase.floorAt hi₀ (by linarith) (by linarith)
+  obtain ⟨hlp1, hlp2, hlp3, hmax⟩ := ds_LP_compact_src hAt (T_V_pos_of_floor hAt) hFc hF
+  rw [rebase_constrainedThresholdS M c F] at hlp1 hlp2 hlp3 hmax
+  rw [M.rebase_thrInfS c F] at hlp1
+  simp only [M.rebase_thrNS c F] at hlp2 hlp3
+  obtain ⟨h1, ⟨gs, hgs, ⟨hae, hact, -, -⟩, ⟨hnotF, hatom⟩, -⟩, -⟩ :=
+    theorem_primal_full_mixture M hpos hS hFc hF
+  have hmax' : IsGreatest {τ : ℝ | 0 < τ ∧ ∃ meas : SourceCrossingMeasure M.toSource (c / 12),
+      meas.ν (F ∪ Ici τ)ᶜ = 0} (constrainedThresholdS M.toSource c F) := by
+    obtain ⟨⟨hTF_pos, meas, hmeas⟩, hub⟩ := hmax
+    exact ⟨⟨hTF_pos, M.crossingUnrebaseAt meas, hmeas⟩,
+      fun τ ⟨hτ, m, hm⟩ => hub ⟨hτ, M.crossingRebaseAt m, hm⟩⟩
+  exact ⟨h1, hmax', ⟨hlp1, hlp2, hlp3⟩, gs, hgs, hact, hnotF,
+    fun meas hν => ⟨hae meas hν, (hatom meas hν).1, (hatom meas hν).2⟩⟩
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.pmix_main_2_compact_F' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms pmix_main_2_compact_F
+
+/-- **`pmix:main` (2), fixed-charge strong duality, attainment, infinite-order LP limit, and primal
+weak extremal** at the paper's exact scope `0 < a'` and `S'_max ≤ a'` (`a' = c/12 - r_min`,
+`positive_mixtures.tex` lines 76 and 80), all thresholds stated directly on `M.toSource` at `c = n`
+(with analyticity and strip continuation of `g_*` in the rebased parameter `a'`, `c' = c - 12 r_min`,
+matching `dual_spectrum.tex` line 190). -/
+theorem pmix_main_2_duality (M : MixtureData) {c : ℝ}
+    (hpos : 0 < c - 12 * M.rmin) (hS : 12 * M.rebase.Smax ≤ c - 12 * M.rmin) :
+    0 < M.toSource.T_weak c ∧
+    M.toSource.T_weak c ≤ M.toSource.T_V c ∧
+    (∃ T : ℝ, 0 < T ∧ ∃ g, M.toSource.IsFeasible (c / 12) T g) ∧
+    IsGreatest {τ : ℝ | 0 < τ ∧ ∃ meas : SourceCrossingMeasure M.toSource (c / 12),
+      meas.ν (Ici τ)ᶜ = 0} (M.toSource.T_V c) ∧
+    (thrInfS M.toSource (c / 12) ∅ = ENNReal.ofReal (M.toSource.T_V c) ∧
+      Tendsto (fun N => thrNS M.toSource (c / 12) ∅ N) atTop
+        (𝓝 (ENNReal.ofReal (M.toSource.T_V c))) ∧
+      (⨅ P : ℕ, thrNS M.toSource (c / 12) ∅ (2 * P + 1)) =
+        ENNReal.ofReal (M.toSource.T_V c)) ∧
+    ∃ gs : ℝ → ℝ,
+      (TestClass M.toSource (c / 12) gs ∧ M.toSource.cardyNorm (c / 12) gs = 1 ∧
+        M.toSource.gVac (c / 12) gs = 0 ∧ (∀ t, M.toSource.T_V c ≤ t → 0 ≤ gs t) ∧
+        (∃ t : ℝ, 0 ≤ t ∧ gs t ≠ 0) ∧
+        AnalyticOnNhd ℝ gs (Ioi (-(c / 12 - M.rmin))) ∧
+        (∀ R : ℝ, {t ∈ Icc (0 : ℝ) R | gs t = 0}.Finite) ∧
+        DifferentiableOn ℂ (hankelContinuationW M.toSource.w (c - 12 * M.rmin) gs) openStrip) ∧
+      ∀ meas : SourceCrossingMeasure M.toSource (c / 12),
+        meas.ν (Ici (M.toSource.T_V c))ᶜ = 0 →
+          (∀ᵐ t ∂meas.ν, M.toSource.T_V c ≤ t ∧ gs t = 0) ∧
+          (∃ Z : Set ℝ, (∀ R : ℝ, (Z ∩ Icc 0 R).Finite) ∧ meas.ν Zᶜ = 0) ∧
+          0 < meas.ν {M.toSource.T_V c} := by
+  obtain ⟨i₀, hi₀⟩ := M.rebase_exists_zero
+  let C : CommonSource :=
+    { src := M.rebase.toSource
+      F := M.rebase.floorData i₀
+      a₀ := (c - 12 * M.rmin) / 12
+      at_ := fun {a} ha => M.rebase.floorAt hi₀ (by linarith) (by linarith) }
+  have hc' : 12 * C.a₀ ≤ c - 12 * M.rmin := by dsimp [C]; linarith
+  obtain ⟨B⟩ := pmix_duality_common C hc'
+  have hTw : M.rebase.toSource.T_weak (c - 12 * M.rmin) = M.toSource.T_weak c := M.rebase_T_weak c
+  have hTV : M.rebase.toSource.T_V (c - 12 * M.rmin) = M.toSource.T_V c := M.rebase_T_V c
+  obtain ⟨T, hT, g, hg⟩ := B.feasible_nonempty
+  have hg' : M.toSource.IsFeasible (c / 12) T g := by
+    change M.rebase.toSource.IsFeasible ((c - 12 * M.rmin) / 12) T g at hg
+    rw [M.rebase_charge c] at hg
+    exact M.rebase_isFeasible_iff.1 hg
+  have hF := pmix_main_2_compact_F M hpos hS isCompact_empty (empty_subset _)
+  dsimp only at hF
+  rw [constrainedThresholdS_empty] at hF
+  simp only [empty_union, mem_Ici] at hF
+  obtain ⟨-, hmax, hlp, gs, ⟨htc, hM, hvac, hnn, hne, han, hz, hdiff⟩, -, -, hmeas⟩ := hF
+  exact ⟨hTw ▸ B.T_weak_pos, by rw [← hTw, ← hTV]; exact B.T_weak_le_T_V,
+    ⟨T, hT, g, hg'⟩, hmax, hlp, gs, ⟨htc, hM, hvac, hnn, hne, han, hz, hdiff⟩, hmeas⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.pmix_main_2_duality' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -184,31 +405,31 @@ theorem pmix_main_2_weak_eq (M : MixtureData) :
 #guard_msgs (whitespace := lax) in
 #print axioms pmix_main_2_weak_eq
 
-/-- **`pmix:main` (2), integer side for a compact prescribed set `F ⊂ (0, oo)`** (`int:obstr` for mixtures): for
-every `cTilde` with `0 < cTilde - 12 r_min` and `12 Smax <= cTilde - 12 r_min` (rebased charge), the integer threshold is
-positive and at most the constrained threshold; the integer gap set attains its integer threshold as greatest element;
-and the integer-versus-real optimum dichotomy holds (equality of the integer and real `Delta` iff an integer counting
-attaining measure exists, strict inequality iff none does). Lean: `int_obstr_a_mixture`. This is the integer-optimum
-attainment part of (2); the linear reserve and exponentially small gap for general (non-HB) compact `F` are not
-packaged here. -/
-theorem pmix_main_2_integer (M : MixtureData) {cTilde : ℝ}
-    (hc_pos : 0 < cTilde - 12 * M.rmin) (hc : 12 * M.rebase.Smax ≤ cTilde - 12 * M.rmin)
+/-- **`pmix:main` (2) / `int:obstr`(a), complete fixed-charge integer attainment and primal
+non-integer-atom dichotomy** (`integrality.tex` lines 592–598) for a positive finite mixture `M` on
+`F ∪ [τ, ∞)` (`F ⊂ (0, ∞)` compact, `0 < a'`, `S'_max ≤ a'`): combines `int_obstr_a_mixture` with the
+primal-atomicity criterion `int_obstr_a_primal_mixture` (`Δ_best^ℤ < Δ_best^ℝ` iff every attaining real
+mixed crossing measure has an atom of non-integer weight). Note: `int:obstr`(b) (`integrality.tex`
+line 599) concerns 2D spin-resolving cones `Ω ⊂ [-B, ∞)^2`, not mixtures. -/
+theorem pmix_main_2_integer (M : MixtureData) {c : ℝ}
+    (hpos : 0 < c - 12 * M.rmin) (hS : 12 * M.rebase.Smax ≤ c - 12 * M.rmin)
     {F : Set ℝ} (hFc : IsCompact F) (hF : F ⊆ Ioi 0)
-    (hneZ : (constrainedIntGapsS M.toSource cTilde F).Nonempty) :
-    (0 < constrainedIntThresholdS M.toSource cTilde F ∧
-      constrainedIntThresholdS M.toSource cTilde F ≤ constrainedThresholdS M.toSource cTilde F ∧
-      0 < M.toSource.T_V cTilde) ∧
-    IsGreatest (constrainedIntGapsS M.toSource cTilde F)
-      (constrainedIntThresholdS M.toSource cTilde F) ∧
-    ((constrainedDeltaBestIntS M.toSource cTilde F = constrainedDeltaBestS M.toSource cTilde F) ↔
-      ∃ meas : SourceCrossingMeasure M.toSource (cTilde / 12),
-        meas.ν (F ∪ Ici (constrainedThresholdS M.toSource cTilde F))ᶜ = 0 ∧
+    (hneZ : (constrainedIntGapsS M.toSource c F).Nonempty) :
+    (0 < constrainedIntThresholdS M.toSource c F ∧
+      constrainedIntThresholdS M.toSource c F ≤ constrainedThresholdS M.toSource c F ∧
+      0 < M.toSource.T_V c) ∧
+    IsGreatest (constrainedIntGapsS M.toSource c F) (constrainedIntThresholdS M.toSource c F) ∧
+    ((constrainedDeltaBestIntS M.toSource c F = constrainedDeltaBestS M.toSource c F) ↔
+      ∃ meas : SourceCrossingMeasure M.toSource (c / 12),
+        meas.ν (F ∪ Ici (constrainedThresholdS M.toSource c F))ᶜ = 0 ∧
         IsIntegerCounting meas.ν) ∧
-    ((constrainedDeltaBestIntS M.toSource cTilde F < constrainedDeltaBestS M.toSource cTilde F) ↔
-      ∀ meas : SourceCrossingMeasure M.toSource (cTilde / 12),
-        meas.ν (F ∪ Ici (constrainedThresholdS M.toSource cTilde F))ᶜ = 0 →
-        ¬ IsIntegerCounting meas.ν) :=
-  int_obstr_a_mixture M hc_pos hc hFc hF hneZ
+    ((constrainedDeltaBestIntS M.toSource c F < constrainedDeltaBestS M.toSource c F) ↔
+      ∀ meas : SourceCrossingMeasure M.toSource (c / 12),
+        meas.ν (F ∪ Ici (constrainedThresholdS M.toSource c F))ᶜ = 0 →
+        ∃ x ∈ meas.ν.support, ∀ n : ℕ, meas.ν {x} ≠ n) := by
+  obtain ⟨h1, h2, h3, -⟩ := int_obstr_a_mixture M hpos hS hFc hF hneZ
+  obtain ⟨-, h4⟩ := int_obstr_a_primal_mixture M hpos hS hFc hF hneZ
+  exact ⟨h1, h2, h3, h4⟩
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.pmix_main_2_integer' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

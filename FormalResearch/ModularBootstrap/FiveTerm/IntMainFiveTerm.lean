@@ -103,65 +103,9 @@ theorem int_main_gap_all_orders (prob : FixedWeightProblem) (k : ℕ) :
 theorem int_main_gap_exp_small (prob : FixedWeightProblem) (γ : ℝ) :
     ∀ᶠ c : ℝ in atTop, 0 ≤ prob.Delta_best c - constrainedDeltaBestInt prob c ∅ ∧
       prob.Delta_best c - constrainedDeltaBestInt prob c ∅ ≤ Real.exp (-γ * c ^ ((1 : ℝ) / 3)) := by
-  obtain ⟨C, c₂, hC, hc₂, h⟩ := int_main_gap prob
-  set L : ℝ := 2 / 3 * Real.arsinh 1 with hL
-  have hLpos : 0 < L := by
-    have : 0 < Real.arsinh 1 := Real.arsinh_pos_iff.mpr one_pos
-    rw [hL]; positivity
-  have hx : Tendsto (fun c : ℝ => c ^ ((1 : ℝ) / 3)) atTop atTop := tendsto_rpow_atTop (by norm_num)
-  have hpoly := ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (17 / 2 : ℝ) 1 one_pos).comp hx).const_mul C
-  have hsmall : ∀ᶠ c : ℝ in atTop, C * ((c ^ ((1 : ℝ) / 3)) ^ (17 / 2 : ℝ) *
-      Real.exp (-1 * c ^ ((1 : ℝ) / 3))) < 1 :=
-    hpoly.eventually (gt_mem_nhds (by simp))
-  filter_upwards [hsmall, hx.eventually_ge_atTop (max 1 ((|γ| + 1) / L)), eventually_ge_atTop c₂,
-    eventually_ge_atTop (Real.exp 1), eventually_ge_atTop (1 : ℝ)] with c hs hxc hc2 hce hc1
-  obtain ⟨h0, h1⟩ := h hc2
-  refine ⟨h0, h1.trans ?_⟩
-  have hc0 : 0 < c := by linarith
-  set x : ℝ := c ^ ((1 : ℝ) / 3) with hxdef
-  have hx1 : 1 ≤ x := (le_max_left _ _).trans hxc
-  have hxL : (|γ| + 1) / L ≤ x := (le_max_right _ _).trans hxc
-  have hc3 : c = x ^ 3 := by
-    rw [hxdef, ← Real.rpow_natCast, ← Real.rpow_mul hc0.le]; norm_num
-  have h176 : c ^ ((17 : ℝ) / 6) = x ^ (17 / 2 : ℝ) := by
-    rw [hxdef, ← Real.rpow_mul hc0.le]; norm_num
-  have hlog : 1 ≤ Real.log c := by
-    rw [← Real.log_exp 1]; exact Real.log_le_log (Real.exp_pos 1) hce
-  have hG : 0 ≤ Real.pi * Aopt / xiStar * x := by
-    have := Aopt_pos; have := xiStar_pos
-    positivity
-  have hpow : c ^ ((17 : ℝ) / 6) / (Real.log c) ^ 2 ≤ c ^ ((17 : ℝ) / 6) := by
-    apply div_le_self (Real.rpow_nonneg hc0.le _)
-    nlinarith only [hlog]
-  have hLx : (γ + 1) * x ≤ L * c := by
-    have h1 : (|γ| + 1) ≤ L * x := by
-      have := (div_le_iff₀ hLpos).mp hxL; linarith only [this]
-    have h2 : (γ + 1) ≤ |γ| + 1 := by linarith only [le_abs_self γ]
-    rw [hc3]
-    have hx0 : 0 ≤ x := by linarith
-    have h3 : (|γ| + 1) * x ≤ (L * x) * x := mul_le_mul_of_nonneg_right h1 hx0
-    have h4 : (L * x) * x * 1 ≤ (L * x) * x * x :=
-      mul_le_mul_of_nonneg_left hx1 (by nlinarith only [h1, abs_nonneg γ, hx0])
-    have h5 : (γ + 1) * x ≤ (|γ| + 1) * x := mul_le_mul_of_nonneg_right h2 hx0
-    have h6 : L * x ^ 3 = (L * x) * x * x := by ring
-    rw [h6]
-    nlinarith only [h3, h4, h5]
-  have hexp1 : Real.exp (-((2 / 3 * Real.arsinh 1) * c + (Real.pi * Aopt / xiStar) * x)) ≤
-      Real.exp (-γ * x) * Real.exp (-1 * x) := by
-    rw [← Real.exp_add]
-    apply Real.exp_le_exp.mpr
-    rw [← hL]; nlinarith only [hLx, hG]
-  have hE0 : 0 ≤ Real.exp (-γ * x) := (Real.exp_pos _).le
-  have hP : 0 ≤ c ^ ((17 : ℝ) / 6) / (Real.log c) ^ 2 := by
-    have : 0 < Real.log c := by linarith
-    positivity
-  calc C * (c ^ ((17 : ℝ) / 6) / (Real.log c) ^ 2) *
-        Real.exp (-((2 / 3 * Real.arsinh 1) * c + (Real.pi * Aopt / xiStar) * x))
-      ≤ C * c ^ ((17 : ℝ) / 6) * (Real.exp (-γ * x) * Real.exp (-1 * x)) := by
-        apply mul_le_mul (mul_le_mul_of_nonneg_left hpow hC.le) hexp1 (Real.exp_pos _).le (by positivity)
-    _ = (C * (x ^ (17 / 2 : ℝ) * Real.exp (-1 * x))) * Real.exp (-γ * x) := by rw [h176]; ring
-    _ ≤ 1 * Real.exp (-γ * x) := mul_le_mul_of_nonneg_right hs.le hE0
-    _ = Real.exp (-γ * x) := one_mul _
+  obtain ⟨C, c₂, hC, _, h⟩ := int_main_gap prob
+  filter_upwards [eventually_ge_atTop c₂, int_main_rate_eventually_le_exp_cbrt C γ hC] with c hc hr
+  exact ⟨(h hc).1, (h hc).2.trans hr⟩
 
 /-- Integer-counting crossing measures supported on `[T_ℤ, ∞)` exist for all large `c` (the integer optimisers of
 `int:obstr` (a)). -/

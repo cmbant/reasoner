@@ -435,7 +435,7 @@ theorem ds_LP_i_src {src : ShiftSource} {a : ℝ} (hnnV : ∀ t : ℝ, 0 ≤ t �
   ⟨exists_crossingMeasureS_of_not_oddFeasible hnnV hT₀ hXc hX,
     fun ⟨meas, hX⟩ => not_oddFeasibleS_of_crossingMeasure hnnV meas hX⟩
 
-private lemma le_thrNS_of_crossingMeasure {src : ShiftSource} {a : ℝ}
+lemma le_thrNS_of_crossingMeasure {src : ShiftSource} {a : ℝ}
     (hnnV : ∀ t : ℝ, 0 ≤ t → 0 ≤ src.cardyV a t)
     (meas : SourceCrossingMeasure src a) {F : Set ℝ} {τ : ℝ}
     (hν : meas.ν (F ∪ Ici τ)ᶜ = 0) (N : ℕ) : ENNReal.ofReal τ ≤ thrNS src a F N := by
@@ -521,6 +521,50 @@ theorem ds_LP_ii_src {src : ShiftSource} {Fl : FloorData src} {cTilde : ℝ}
   rw [← hofr] at h1
   exact (ENNReal.ofReal_le_ofReal_iff (by linarith)).1 h1
 
+/-- **`ds:LP` on `F ∪ [τ, ∞)` for compact `F ⊂ (0, ∞)`** (`dual_spectrum.tex` line 258) for
+`ShiftSource` / `FloorData.At` with `0 < src.T_V cTilde`:
+`T_F^{[∞]} = lim_N T_F^{[N]} = inf_P T_F^{[2P+1]} = T_F = max {τ > 0 : ∃ crossing measure on F ∪ [τ, ∞)}`. -/
+theorem ds_LP_compact_src {src : ShiftSource} {Fl : FloorData src} {cTilde : ℝ}
+    (hAt : Fl.At (cTilde / 12)) (hTV : 0 < src.T_V cTilde)
+    {F : Set ℝ} (hFc : IsCompact F) (hF : F ⊆ Ioi 0) :
+    thrInfS src (cTilde / 12) F = ENNReal.ofReal (constrainedThresholdS src cTilde F) ∧
+    Tendsto (fun N => thrNS src (cTilde / 12) F N) atTop
+      (𝓝 (ENNReal.ofReal (constrainedThresholdS src cTilde F))) ∧
+    (⨅ P : ℕ, thrNS src (cTilde / 12) F (2 * P + 1)) =
+      ENNReal.ofReal (constrainedThresholdS src cTilde F) ∧
+    IsGreatest {τ : ℝ | 0 < τ ∧ ∃ meas : SourceCrossingMeasure src (cTilde / 12),
+      meas.ν (F ∪ Ici τ)ᶜ = 0} (constrainedThresholdS src cTilde F) := by
+  have hnnV : ∀ t : ℝ, 0 ≤ t → 0 ≤ src.cardyV (cTilde / 12) t := fun t ht => hAt.nonneg_V ht
+  obtain ⟨-, ⟨hTF_pos, meas, hmeas⟩, hmax, -⟩ := theorem_E_b_compact_src hAt hFc hF hTV
+  set TF := constrainedThresholdS src cTilde F
+  obtain ⟨m, hm_pos, hFm⟩ : ∃ m : ℝ, 0 < m ∧ F ⊆ Ici m := by
+    rcases F.eq_empty_or_nonempty with rfl | hneF
+    · exact ⟨1, one_pos, empty_subset _⟩
+    · obtain ⟨m, hmF, hmin⟩ := hFc.exists_isMinOn hneF continuous_id.continuousOn
+      exact ⟨m, hF hmF, fun t ht => isMinOn_iff.1 hmin t ht⟩
+  have hge : ∀ N : ℕ, ENNReal.ofReal TF ≤ thrNS src (cTilde / 12) F N := fun N =>
+    le_thrNS_of_crossingMeasure hnnV meas hmeas N
+  have hle : thrInfS src (cTilde / 12) F ≤ ENNReal.ofReal TF := by
+    by_contra hlt
+    obtain ⟨τ, _, hτ1, hτ2⟩ := ENNReal.lt_iff_exists_real_btwn.1 (not_le.1 hlt)
+    have hTτ : TF < τ := (ENNReal.ofReal_lt_ofReal_iff'.1 hτ1).1
+    have hτpos : 0 < τ := lt_trans hTF_pos hTτ
+    have hno : ∀ N p, ¬ OddFeasibleS src (cTilde / 12) N (F ∪ Ici τ) p := fun N p hp =>
+      absurd ((iInf_le _ N).trans (iInf₂_le τ ⟨hτpos, p, hp⟩)) (not_le.2 hτ2)
+    have hT₀ : 0 < min m τ := lt_min hm_pos hτpos
+    have hsub : F ∪ Ici τ ⊆ Ici (min m τ) :=
+      union_subset (hFm.trans (Ici_subset_Ici.2 (min_le_left _ _)))
+        (Ici_subset_Ici.2 (min_le_right _ _))
+    obtain ⟨m_meas, hm_meas⟩ :=
+      (ds_LP_i_src hnnV hT₀ (hFc.isClosed.union isClosed_Ici) hsub).1 hno
+    linarith [hTτ, hmax.2 ⟨hτpos, m_meas, hm_meas⟩]
+  have heq : thrInfS src (cTilde / 12) F = ENNReal.ofReal TF := le_antisymm hle (le_iInf hge)
+  refine ⟨heq, ?_, ?_, hmax⟩
+  · rw [← heq]; exact tendsto_atTop_iInf (thrNS_antitone src (cTilde / 12) F)
+  · refine le_antisymm ?_ (le_iInf fun P => hge _)
+    rw [← heq]
+    refine le_iInf fun N => (iInf_le _ N).trans (thrNS_antitone src (cTilde / 12) F (by omega))
+
 /-- **`ds:LP`(iii)** for `ShiftSource` / `FloorData.At` with `0 < src.T_V cTilde`:
 `T_V = T_∅^{[∞]} = lim_N T_∅^{[N]} = inf_P T_∅^{[2P+1]}`, attained by a crossing measure on `[T_V, ∞)`. -/
 theorem ds_LP_iii_src {src : ShiftSource} {Fl : FloorData src} {cTilde : ℝ}
@@ -530,36 +574,8 @@ theorem ds_LP_iii_src {src : ShiftSource} {Fl : FloorData src} {cTilde : ℝ}
     (⨅ P : ℕ, thrNS src (cTilde / 12) ∅ (2 * P + 1)) = ENNReal.ofReal (src.T_V cTilde) ∧
     IsGreatest {τ : ℝ | 0 < τ ∧ ∃ meas : SourceCrossingMeasure src (cTilde / 12),
       meas.ν (Ici τ)ᶜ = 0} (src.T_V cTilde) := by
-  have hnnV : ∀ t : ℝ, 0 ≤ t → 0 ≤ src.cardyV (cTilde / 12) t := fun t ht => hAt.nonneg_V ht
-  obtain ⟨β₀, S₀⟩ := SourceDualSetupCore.exists_of_floor hAt one_pos
-  obtain ⟨-, ⟨meas, hmeas⟩, hmax⟩ := theorem_E_b_compact_empty_src hAt hTV
-  have hge : ∀ N, ENNReal.ofReal (src.T_V cTilde) ≤ thrNS src (cTilde / 12) ∅ N := fun N =>
-    le_thrNS_of_crossingMeasure hnnV meas (by rw [empty_union]; exact hmeas) N
-  have hle : thrInfS src (cTilde / 12) ∅ ≤ ENNReal.ofReal (src.T_V cTilde) := by
-    by_contra hlt
-    obtain ⟨τ, hτ0, hτ1, hτ2⟩ := ENNReal.lt_iff_exists_real_btwn.1 (not_le.1 hlt)
-    have hTτ : src.T_V cTilde < τ := (ENNReal.ofReal_lt_ofReal_iff'.1 hτ1).1
-    have hτpos : 0 < τ := lt_trans hTV hTτ
-    have hno : ∀ N p, ¬ OddFeasibleS src (cTilde / 12) N (∅ ∪ Ici τ) p := fun N p hp =>
-      absurd ((iInf_le _ N).trans (iInf₂_le τ ⟨hτpos, p, hp⟩)) (not_le.2 hτ2)
-    obtain ⟨m, hm⟩ := (ds_LP_i_src hnnV hτpos (X := ∅ ∪ Ici τ) (isClosed_empty.union isClosed_Ici)
-      (by rw [empty_union])).1 hno
-    rw [empty_union] at hm
-    have hne_gaps : (constrainedGapsS src cTilde ∅).Nonempty := by
-      obtain ⟨-, T, hT, ⟨g, hg⟩, -⟩ := T_V_lt_top_of_core S₀
-      exact ⟨T, hT, g, by rw [empty_union, isFeasibleOn_Ici_iff_src]; exact hg⟩
-    have hτ_le := le_constrainedThresholdS_of_crossingMeasure src S₀ hAt.crossingBounds hne_gaps m
-      (by rw [empty_union]; exact hm)
-    have hcon := hmax.2 ⟨hτpos, m, hm⟩
-    linarith
-  have heq : thrInfS src (cTilde / 12) ∅ = ENNReal.ofReal (src.T_V cTilde) :=
-    le_antisymm hle (le_iInf hge)
-  refine ⟨heq, ?_, ?_, hmax⟩
-  · rw [← heq]; exact tendsto_atTop_iInf (thrNS_antitone src (cTilde / 12) ∅)
-  · refine le_antisymm ?_ (le_iInf fun P => hge _)
-    rw [← heq]
-    refine le_iInf fun N => (iInf_le _ N).trans ?_
-    exact thrNS_antitone src (cTilde / 12) ∅ (by omega)
+  simpa only [empty_union, (theorem_E_b_compact_empty_src hAt hTV).1] using
+    ds_LP_compact_src hAt hTV isCompact_empty (empty_subset _)
 
 /-! ### Axiom checks -/
 
@@ -570,6 +586,10 @@ theorem ds_LP_iii_src {src : ShiftSource} {Fl : FloorData src} {cTilde : ℝ}
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.ds_LP_ii_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.ModularBootstrap.Mixtures.ds_LP_ii_src
+
+/-- info: 'FormalResearch.ModularBootstrap.Mixtures.ds_LP_compact_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms FormalResearch.ModularBootstrap.Mixtures.ds_LP_compact_src
 
 /-- info: 'FormalResearch.ModularBootstrap.Mixtures.ds_LP_iii_src' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

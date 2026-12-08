@@ -62,23 +62,32 @@ second against the TeX and the Lean source, no build), none is a decision, and i
    `Omega_j`, as in the TeX). (iii) `sdR_rates_at_optimum`: the rates at `tau_max(Omega_L)` for every `c_j -> infinity` (a tail shift removes the
    `c_j >= c_1` of `sdR_concentration_at_optimum`), with the rms form. Differences from the TeX: the sequence data (`c_j >= 25`, `tau_j > 0`, `B_j >= 0`)
    hold for all `j` rather than eventually; closedness of the supports is not used.
-2. **PM-5 assembly (partly done; `Mixtures/PmixMain.lean`, 2026-12-02).** Assembled and compiled, each as a packaging
-   theorem with its paper label, scope and Lean-vs-TeX differences in its docstring: Theorem PM (1) `pmix_main_1_two_sided`,
-   `pmix_main_1_levels`, and the liminf `pmix_main_1_liminf` (unconditional: `GeneralWeight.pmix_liminf_unconditional`); (2) `pmix_main_2_duality`, `pmix_main_2_weak_eq`, `pmix_main_2_integer`; (3) `pmix_main_3_vague`,
-   `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window` (rebased chart for the first two); (5) `pmix_main_5_threshold`,
-   `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`;
-   Corollary PM-S for a Laplace-positive signed Borel `lambda` through `CommonSource.ofCriterion`, `pmix_dominated_*`. Clause (4) is done in `Mixtures/MixtureClarkAssembly.lean` (`pmix_main_4_full`; Corollary 2.2 `gt:2.4`, `gt:2.5`, `gt:2.6` for
-   mixtures, complete in `Mixtures/MixtureClarkComplete.lean` (`gt_2_4_a_mixture_full`, `gt_2_4_b_mixture`, `gt_2_4_b_nearOptimal_mixture`, `gt_2_4_b_extremal_mixture`) from `Mixtures/MixtureClarkTransport.lean` (`pmix_main_4`: `genlower_two_mixture`,
-   the `D_2` bound uniform on compact `J` at the original charge, and `mix_two_level_positive_mass`, positive mass at `t_1` below `A_2^*`, both by
-   the rebase transport of `ftlfw_hb_mixture`), `MixtureClarkExclusion.mix_two_level_exclusion` (exclusion above `A_2^*`) and
-   `MixtureClarkVague.mix_theorem_two_six` (vague limit to `mu_alpha`, original chart). The original-chart vague limit of (5) is
-   `mix_hb_vagueLimit` and the log first-cluster asymptotic of (3) is `pmix_D1`. Not assembled, and missing from the Lean inputs: the mixture
-   forms of the attainment of `B_n` by measures with the infinite-order LP limit, and of the exact clusters `dsl:hb-clusters` (in (5)); the weak
-   extremal `g_*` and its support statement in (2); the single-atom statement and the no-escape clause in (3) (the window asymptotic is the
-   only first-cluster form; the Airy vague limit of (3) is stated in the rebased chart).
-   The `pmix:main` threshold and offset statements in (5) are for `B_n = M.hbB`, with the offset bound stated for every weakly feasible
-   threshold with a test nonnegative at the prescribed sites (the identification with `B_n` is not stated), and the offset bound excludes
-   vacuum slack `C_vac > 0` (`ftlfw_hb_commonSource_slack` exists for `CommonSource`, not for mixtures).
+2. **PM-5 assembly (done; `Mixtures/PmixMain.lean`, `Mixtures/PmixComplete.lean`).** Top-level complete packages `pmix_main_complete` and
+   `pmix_dominated_complete` (`Mixtures/PmixComplete.lean`, via `Mixtures/PmixMainClauses.lean`, `Mixtures/PmixDominatedClauses.lean`,
+   `Mixtures/PmixDominatedComplete.lean`) assemble Theorem PM (`pmix:main` (1)–(5)) and Corollary PM-S (`pmix:dominated` (a)–(c),
+   Laplace-positive signed Borel `lambda` via `CommonSource.ofCriterion`) in the original parameter `c = n`, with base clauses upgraded in
+   place in `Mixtures/PmixMain.lean`: (1) `pmix_main_1_two_sided`, `pmix_main_1_Delta`, `pmix_main_1_liminf`, `pmix_main_1_levels` (every
+   positive mixed crossing measure at `0 < c - 12 r_min`, `12 S'_max <= c - 12 r_min` with unified `D_m, D_p`, plus discrete corollary
+   `pmix_main_1_levels_discrete`); (2) `pmix_main_2_compact_F`, `pmix_main_2_duality` (exact fixed-charge attainment of `T_mix(n)`, weak
+   extremal `g_*` with support in `{g_* = 0}`, infinite-order LP limit via `DualityLP.ds_LP_compact_src`, `int:obstr`(a)),
+   `pmix_main_2_weak_eq` (six-quantity large-`n` equality chain), and `pmix_main_2_integer` (sharp `C n^{17/6} / (log n)^2
+   exp(-L(xi_*) n - Gamma_* n^{1/3})` prefactor from `Integrality/IntMainSrc`: `int_main_gap_src`, `int_main_gap_mixture`, with
+   `Integrality/IntMain.int_main_gap` re-derived from `int_main_gap_src`); (3) `Mixtures/MixtureOneLevelComplete`
+   (`mix_optimiser_first_cluster` single-atom `tau_j = T_*(n_j) + o(n_j^{1/3})`, `mix_vague_and_no_escape_orig`, attaining corollary
+   `mix_attaining_vague_and_no_escape_orig`, full `mix_one_level_clusters` with Langer-chart `psiTildeSrc` zero orders `1` and `2` and
+   `dsl:d1-asym`), `Mixtures/MixtureRigidityR` (qualitative `(R1)`–`(R3)` with `tScale (c n - 12 r_min) (z n)` zero spacing), and
+   `Mixtures/MixtureD1` (`pmix_D1`); (4) `Mixtures/MixtureClarkAssembly` (`pmix_main_4_full`) and `Mixtures/MixtureClarkComplete`;
+   (5) `Mixtures/MixtureHBLevels` (`MixHBLevelStatement`: attainment of `B_n = M.hbB`, weak extremal `g_*`, infinite-order LP limit;
+   analyticity stated via `AnalyticOnNhd` + `hankelContinuationW` in `c - 12 r_min`), `Mixtures/MixtureHBClusters`
+   (`gt_hb_clusters_mixture` via `IsMixHBClusterPoints` including weak-extremal existence, prescribed-raw and inactive-set theorems),
+   `Mixtures/MixtureHBMass`, `Mixtures/MixtureHBRawMass` (`IsMixHBClusterPoints`-tied shrinking-window and exponential-slack raw mass),
+   `Mixtures/MixtureHBRawMassGeneral` (general `eta e^{q D} / D -> 0` at `k = m_0` and `c^{1/3} eta e^{q D} / D^2 -> 0` at `k > m_0`
+   criteria of `dsl:hb-mass` in the original chart), and `Integrality/HBIntegerClustersMixture`; and for `pmix:dominated`,
+   `Mixtures/SourceD1` (`pmix_dominated_D1`, `src_near_opt_no_escape`) and `Mixtures/VacGeneralFR`. Secondary paper refinements not
+   formalised: Theorem R quantitative rates `O(E_{c~}^{1/6})`, `O(E_{c~}^{1/12})` and the `O(n^{-1/18} (log n)^{1/6})` cluster-position
+   rate; the `pmix:D1` shrinking-window `r_j -> 0` remark; separate `m_0 = 1` higher-cluster (`k > 1`, `e^{-alpha n}`) /
+   integer-optimiser rigidity packaging in `int:main` beyond `HBIntClusterClaim{,Mix}`; and positive vacuum slack `C_vac > 0` in
+   `ftlfw_hb_mixture` / `dominated_ftlfw_hb` (`ftlfw_hb_commonSource_slack` exists for `CommonSource`).
 
 3. **INT-7 `int:cont-spin` (done; Lean `Spin/SpinContMain`, `Spin/SpinContSwap`).** The statement is proved, with the integer lower bound, attainment, the integer-real comparison and the five-term upper chain unconditional (`int_cont_spin`, constants `C_4 = C_- + 2` from `s4:S4`), and the swap-invariant lower bound (`int_cont_spin_swap`). Construction: `shell_inv_agg` on `spinShellSetup` with the aggregated step `spinShellSetup_aggStep` (the six draft modules `Spin/SpinCont{Helpers,Asymp,Cells,CellExtract,ShellSetup,AggStep}.lean`, compiled and guarded; the asymptotic hypothesis is discharged by `spinCont_shell_asymp`); `spin_int_measure` (`Spin/SpinContMeasure`) gives an integer-counting measure in the `t`-plane, supported in `staircaseT`, with the crossing identity; `isIntegerCounting_tsum_atoms` (`Spin/SpinContIntSum`) makes the countable sum integer counting; `spin_swap_symmetrize` (`Spin/SpinContSwap`) gives the swap clause from the source-one-half construction (`kappa = 1/2`). The only cos2d input is the existence form of `cos2d_repair`, which is all the proof uses; the operator form stays unstated.
 4. **General weight: `pmix:liminf`, then FIVE-W (done).** *Review 2026-12-02 (external, checked against the Lean where noted):* (i) A5 is the Cauchy identity
@@ -1110,8 +1119,8 @@ PL planned, NP not planned, R recalled from Paper I. Groups are those of section
 - D / PM: `pmix:rebase` (`RebaseAffine`, `RebaseAnalysis`, `RebaseVague`), `pmix:duality` (`Mixtures/Duality`, `Duality/Primal/PrimalFull`), `pmix:weight` (`Mixtures/ShiftAsymptotics`, `Mixtures/WeightAxioms`, `Mixtures/DominatedWeight`)
 - D / PM: `pmix:floor-criterion` (`Mixtures/DominatedFloorSufficiency`: `pmix_floor_equiv_dom`, general finite signed Borel `lambda` on `[0, S]`; `floor_criterion`, `CommonSource.ofCriterion` derived from it), `pmix:jets` (`Mixtures/DominatedJets`: `pmix_jets_dom` from the fixed-charge floor at one charge, `pmix_jets_strict_concave_dom`; atomic `pmix_jets_common_full`; `pmix:jensen`: `MixtureData.pmix_jensen_full`)
 - P / PM: `pmix:crossing`, `pmix:punif`, `pmix:ramped`, `pmix:smooth`, `pmix:o1`,
-  `pmix:vac`, `pmix:rigidity` (mixtures: clause (4), `pmix_main_4_full` in `Mixtures/MixtureClarkAssembly.lean`: `genlower_two_mixture`, `mix_two_level_positive_mass` in `Mixtures/MixtureClarkTransport.lean`, `mix_two_level_exclusion`, `mix_theorem_two_six`), `pmix:dominated` (`Mixtures/PmixMain.lean`: `pmix_dominated_o1`, `pmix_dominated_duality`, `pmix_dominated_rigidity`, `pmix_dominated_hb_levels`, `pmix_dominated_threshold`, `pmix_dominated_occupancy`, `pmix_dominated_offset_lower`; Laplace-positive signed Borel `lambda`)
-- PL / PM: `pmix:main` (assembly of clauses (1), (2), (3), (5) in `Mixtures/PmixMain.lean`: `pmix_main_1_two_sided`, `pmix_main_1_levels`, `pmix_main_1_liminf`, `pmix_main_2_duality`, `pmix_main_2_weak_eq`, `pmix_main_2_integer`, `pmix_main_3_vague`, `pmix_main_3_first_node_mass`, `pmix_main_3_first_atom_window`, `pmix_main_5_threshold`, `pmix_main_5_offset_lower`, `pmix_main_5_weak_inf`, `pmix_main_5_reserve`, `pmix_main_5_occupancy`, `pmix_main_5_integer_gap`; clause (4): `pmix_main_4_full` in `Mixtures/MixtureClarkAssembly.lean` (`pmix_main_4`, `mix_two_level_exclusion_bdd`, `mix_theorem_two_six`); the TeX has no offset clause in (3)), `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
+  `pmix:vac` (`Mixtures/VacGeneralFR`: all `0 <= r < f` too), `pmix:rigidity` (mixtures: clause (4), `pmix_main_4_full` in `Mixtures/MixtureClarkAssembly.lean`, `Mixtures/MixtureClarkComplete.lean`), `pmix:dominated` (`Mixtures/PmixMain.lean`, `Mixtures/SourceD1.lean`, `Mixtures/PmixDominatedClauses.lean`, `Mixtures/PmixDominatedComplete.lean`, and `pmix_dominated_complete` in `Mixtures/PmixComplete.lean`; Laplace-positive signed Borel `lambda`)
+- D / PM: `pmix:main` (complete assembly of clauses (1)–(5) in `Mixtures/PmixComplete.lean` (`pmix_main_complete`) and `Mixtures/PmixMainClauses.lean`, with base clauses in `Mixtures/PmixMain.lean` and leaf modules `Mixtures/MixtureHBLevels`, `Mixtures/MixtureDualityExact`, `Mixtures/MixtureRebaseHelpers`, `Mixtures/MixtureRigidityR`, `Mixtures/MixtureOneLevelComplete`, `Mixtures/MixtureD1`, `Mixtures/MixtureClarkAssembly`, `Mixtures/MixtureClarkComplete`, `Mixtures/MixtureHBClusters`, `Mixtures/MixtureHBMass`, `Mixtures/MixtureHBRawMass`, `Mixtures/MixtureHBRawMassGeneral`, `Integrality/IntMainSrc`; secondary rate/shrinking-window/`C_vac > 0` omissions listed in item 2), `pmix:hbphase`, `pmix:hbtap`, `pmix:hbtap-wr`
 
 **`recalled_paper1.tex`** (24)
 - R / REC: `lam:Q2`, `thm:airy-product` (added at QIprojects `b4ea36af1` for PM.12(c)), `ap:thmD` (`thm:airy-defect`), `ap:corD1`, `ap:lemH`, `ap:lemFR`, `ap:lemHp`, `ap:thmQ` (`thm:airy-quadrature`),

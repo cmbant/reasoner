@@ -93,9 +93,43 @@ lemma cbrt_sub_tendsto {Δ : ℝ} (hΔ : 0 ≤ Δ) :
     rw [le_div_iff₀ (by positivity)]
     nlinarith [mul_nonneg (sub_nonneg.mpr hba) (mul_nonneg ha0.le hb0), mul_nonneg (sub_nonneg.mpr hba) (sq_nonneg b)]
 
-/-- Exact identity of the two denominators of `sr:ed1-asym` (paper: un-rebased amplitude `ao`, charge `c`,
-offset `b`; Lean wrapper: rebased amplitude `ar = e^{4π r_min ξ_*} ao`, charge `c - 12 r_min`, same offset `b`).
-The exponents differ by exactly `4π ξ_* r_min` and the charge powers by `((c-12 r_min)/c)^{1/6}`. -/
+/-- Exact denominator identity for `dsl:hb-raw` at an arbitrary node `z` and position `t`:
+the `c^{1/3}` terms in `-2π z/(3β) c^{1/3} + (π/ξ_*) b_k` cancel identically since
+`(π/ξ_*) c_* = 2π/(3β)`, so the un-rebased and rebased denominators differ by
+`((c - 12 r_min) / c)^{1/6}`. -/
+lemma hbRaw_den_eq (rmin c t z ao ar : ℝ) (hc : 0 < c) (hc' : 0 < c - 12 * rmin)
+    (hr : ar = Real.exp (4 * π * rmin * xiStar) * ao) :
+    let bk := t - xiBar * c + cStar * z * c ^ ((1 : ℝ) / 3)
+    let bk' := t - xiBar * (c - 12 * rmin) + cStar * z * (c - 12 * rmin) ^ ((1 : ℝ) / 3)
+    ao * c ^ (-(1 / 6 : ℝ)) * Real.exp ((2 / 3 : ℝ) * Real.arsinh 1 * c -
+        (2 * π * z / (3 * betaTip)) * c ^ ((1 : ℝ) / 3) + (π / xiStar) * bk) =
+      ar * (c - 12 * rmin) ^ (-(1 / 6 : ℝ)) *
+        Real.exp ((2 / 3 : ℝ) * Real.arsinh 1 * (c - 12 * rmin) -
+          (2 * π * z / (3 * betaTip)) * (c - 12 * rmin) ^ ((1 : ℝ) / 3) +
+          (π / xiStar) * bk') *
+        ((c - 12 * rmin) / c) ^ ((1 : ℝ) / 6) := by
+  intro bk bk'
+  have hE : (2 / 3 : ℝ) * Real.arsinh 1 * c -
+      (2 * π * z / (3 * betaTip)) * c ^ ((1 : ℝ) / 3) + (π / xiStar) * bk =
+      ((2 / 3 : ℝ) * Real.arsinh 1 * (c - 12 * rmin) -
+          (2 * π * z / (3 * betaTip)) * (c - 12 * rmin) ^ ((1 : ℝ) / 3) +
+          (π / xiStar) * bk') + 4 * π * xiStar * rmin := by
+    dsimp [bk, bk']
+    unfold cStar xiBar
+    rw [arsinh_one_eq]
+    field_simp [xiStar_pos.ne', betaTip_pos.ne']
+    ring
+  have hP : c ^ (-(1 / 6 : ℝ)) =
+      (c - 12 * rmin) ^ (-(1 / 6 : ℝ)) * ((c - 12 * rmin) / c) ^ ((1 : ℝ) / 6) := by
+    rw [Real.div_rpow hc'.le hc.le, Real.rpow_neg hc.le, Real.rpow_neg hc'.le]
+    have h1 : 0 < c ^ ((1 : ℝ) / 6) := Real.rpow_pos_of_pos hc _
+    have h2 : 0 < (c - 12 * rmin) ^ ((1 : ℝ) / 6) := Real.rpow_pos_of_pos hc' _
+    field_simp [h1.ne', h2.ne']
+  rw [hE, Real.exp_add, hP, hr]
+  ring
+
+/-- Exact identity of the two denominators of `sr:ed1-asym` (corollary of `hbRaw_den_eq` at
+`z = airyZero 1`, `t = b`). -/
 lemma edAsym_den_eq (rmin c b ao ar : ℝ) (hc : 0 < c) (hc' : 0 < c - 12 * rmin)
     (hr : ar = Real.exp (4 * π * rmin * xiStar) * ao) :
     ao * c ^ (-(1 / 6 : ℝ)) * Real.exp ((2 / 3 : ℝ) * Real.arsinh 1 * c +
@@ -105,26 +139,15 @@ lemma edAsym_den_eq (rmin c b ao ar : ℝ) (hc : 0 < c) (hc' : 0 < c - 12 * rmin
           (2 * π * |airyZero 1| / (3 * betaTip)) * (c - 12 * rmin) ^ ((1 : ℝ) / 3) +
           (π / xiStar) * (b - TStar (c - 12 * rmin))) *
         ((c - 12 * rmin) / c) ^ ((1 : ℝ) / 6) := by
-  have hE : (2 / 3 : ℝ) * Real.arsinh 1 * c +
-      (2 * π * |airyZero 1| / (3 * betaTip)) * c ^ ((1 : ℝ) / 3) + (π / xiStar) * (b - TStar c) =
-      ((2 / 3 : ℝ) * Real.arsinh 1 * (c - 12 * rmin) +
-          (2 * π * |airyZero 1| / (3 * betaTip)) * (c - 12 * rmin) ^ ((1 : ℝ) / 3) +
-          (π / xiStar) * (b - TStar (c - 12 * rmin))) + 4 * π * xiStar * rmin := by
-    unfold TStar Aopt cStar xiBar
-    rw [arsinh_one_eq]
-    field_simp [xiStar_pos.ne', betaTip_pos.ne']
-    ring
-  have hP : c ^ (-(1 / 6 : ℝ)) = (c - 12 * rmin) ^ (-(1 / 6 : ℝ)) * ((c - 12 * rmin) / c) ^ ((1 : ℝ) / 6) := by
-    rw [Real.div_rpow hc'.le hc.le, Real.rpow_neg hc.le, Real.rpow_neg hc'.le]
-    have h1 : 0 < c ^ ((1 : ℝ) / 6) := Real.rpow_pos_of_pos hc _
-    have h2 : 0 < (c - 12 * rmin) ^ ((1 : ℝ) / 6) := Real.rpow_pos_of_pos hc' _
-    field_simp
-  have hao : ao * Real.exp (4 * π * xiStar * rmin) = ar := by
-    rw [hr]
-    rw [show 4 * π * xiStar * rmin = 4 * π * rmin * xiStar by ring]
-    ring
-  rw [hE, Real.exp_add, hP, ← hao]
-  ring
+  have h1 : |airyZero 1| = -airyZero 1 := abs_of_neg (airyZero_neg 1)
+  have h2 : ∀ x : ℝ,
+      (2 / 3 : ℝ) * Real.arsinh 1 * x +
+          (2 * π * |airyZero 1| / (3 * betaTip)) * x ^ ((1 : ℝ) / 3) + (π / xiStar) * (b - TStar x) =
+        (2 / 3 : ℝ) * Real.arsinh 1 * x -
+          (2 * π * airyZero 1 / (3 * betaTip)) * x ^ ((1 : ℝ) / 3) +
+          (π / xiStar) * (b - xiBar * x + cStar * airyZero 1 * x ^ ((1 : ℝ) / 3)) := fun x => by
+    unfold TStar Aopt; rw [h1]; ring
+  simpa only [h2 c, h2 (c - 12 * rmin)] using hbRaw_den_eq rmin c b (airyZero 1) ao ar hc hc' hr
 
 /-- Airy coordinate transfer: `u_c(t) - u_{c-Δ}(t)` is `O(c^{-1/3})` uniformly on the set where `u_{c-Δ}` is
 bounded, with the explicit bound `β Δ (s + 2|s - ξ_*|) / c^{1/3}`, `s = √(3t/(c-Δ))`. -/

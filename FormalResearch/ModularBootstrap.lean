@@ -2212,6 +2212,22 @@ public import FormalResearch.ModularBootstrap.Rigidity.QuantRigidityRates
 public import FormalResearch.ModularBootstrap.Rigidity.QuantChartTransferSrc
 public import FormalResearch.ModularBootstrap.Rigidity.QuantRigidityRatesSrc
 public import FormalResearch.ModularBootstrap.Rigidity.QuantRigidityRatesMixture
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBLevels
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureDualityExact
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureRebaseHelpers
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureRigidityR
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureOneLevelComplete
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBClusters
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBMass
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBRawMass
+public import FormalResearch.ModularBootstrap.Mixtures.MixtureHBRawMassGeneral
+public import FormalResearch.ModularBootstrap.Integrality.IntMainSrc
+public import FormalResearch.ModularBootstrap.Mixtures.SourceD1
+public import FormalResearch.ModularBootstrap.Mixtures.VacGeneralFR
+public import FormalResearch.ModularBootstrap.Mixtures.PmixDominatedClauses
+public import FormalResearch.ModularBootstrap.Mixtures.PmixDominatedComplete
+public import FormalResearch.ModularBootstrap.Mixtures.PmixMainClauses
+public import FormalResearch.ModularBootstrap.Mixtures.PmixComplete
 
 /-!
 # Modular Bootstrap at Large Central Charge
