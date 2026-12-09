@@ -197,6 +197,16 @@ public import FormalResearch.JacobiEigenvectors.TheoremB.ThbBulkRowRegOfCore
 public import FormalResearch.JacobiEigenvectors.Assembly.BulkHalfCores
 public import FormalResearch.JacobiEigenvectors.Assembly.M1ThmB
 public import FormalResearch.JacobiEigenvectors.Assembly.M1Entropy
+public import FormalResearch.JacobiEigenvectors.Charts.PCCoordWTCn
+public import FormalResearch.JacobiEigenvectors.Charts.PCCoordWTJointC
+public import FormalResearch.JacobiEigenvectors.Charts.PCCoordFlowCn
+public import FormalResearch.JacobiEigenvectors.Charts.PCCoordMoserCn
+public import FormalResearch.JacobiEigenvectors.Charts.PCCoordMorseC8
+public import FormalResearch.JacobiEigenvectors.Charts.PCCoordInnerC6
+public import FormalResearch.JacobiEigenvectors.Charts.PCCoordSoftC6
+public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeCoreOps
+public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeMirrorCore
+public import FormalResearch.JacobiEigenvectors.Assembly.M1SoftHalfProof
 public import FormalResearch.JacobiEigenvectors.TheoremB.ThbFinal
 public import FormalResearch.JacobiEigenvectors.TheoremB.CorThbGap
 public import FormalResearch.JacobiEigenvectors.TheoremB.CorThbFinal

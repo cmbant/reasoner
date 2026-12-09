@@ -1119,7 +1119,7 @@ theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F 
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR11 (by norm_num)
   obtain ⟨D⟩ := softPCCoordC6_of_reg F hK hH hR11 hη uc huc_spec hucη
   obtain ⟨δ2, εc, Cmu2, Bg0, gm, Lg, Bp, δp, Ccas_m, δcas, Cdef1_m, δdef1, Cdef0_rem, δdef0, C_A2_rho, mu2,
-      hδ2, hδ2_le0, hεc, hεc_le, hCmu2, hBg0_nn, hgm_pos, hLg_nn, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
+      hδ2, hδ2_le0, _hδ2_μ, hεc, hεc_le, hCmu2, hBg0_nn, hgm_pos, hLg_nn, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
       hmu2_bd, hmu2_cont, hg0_bd, hg0_lip, hg0_contA, hPi_bd, hcas_m_bd, hdef1_m_bd, hdef0_m_bd⟩ :=
     pc_model_uniform F hK hH hEK hη uc huc_spec D
   let ML : PCModelUniformData F K η uc D mu2 :=
