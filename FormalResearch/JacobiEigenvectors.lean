@@ -222,6 +222,14 @@ public import FormalResearch.JacobiEigenvectors.Charts.SoftWeberCorrector
 public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgePCModel
 public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgePCDefect
 public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeCorrector
+public import FormalResearch.JacobiEigenvectors.Charts.SoftRowRegJets
+public import FormalResearch.JacobiEigenvectors.Charts.SoftRowRegPi
+public import FormalResearch.JacobiEigenvectors.Charts.SoftRowRegPAF
+public import FormalResearch.JacobiEigenvectors.Charts.SoftRowRegPoint
+public import FormalResearch.JacobiEigenvectors.Charts.SoftRowRegModel
+public import FormalResearch.JacobiEigenvectors.Charts.SoftRowRegLattice
+public import FormalResearch.JacobiEigenvectors.Charts.SoftRowRegExplicit
+public import FormalResearch.JacobiEigenvectors.TheoremB.ThbSoftRowRegOfCore
 public import FormalResearch.JacobiEigenvectors.Charts.ChartCores
 public import FormalResearch.JacobiEigenvectors.Charts.LocalGeometry
 
