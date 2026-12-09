@@ -196,6 +196,7 @@ public import FormalResearch.JacobiEigenvectors.TheoremB.ThbTrackBAssembly
 public import FormalResearch.JacobiEigenvectors.TheoremB.ThbBulkRowRegOfCore
 public import FormalResearch.JacobiEigenvectors.Assembly.BulkHalfCores
 public import FormalResearch.JacobiEigenvectors.Assembly.M1ThmB
+public import FormalResearch.JacobiEigenvectors.Assembly.M1Entropy
 public import FormalResearch.JacobiEigenvectors.TheoremB.ThbFinal
 public import FormalResearch.JacobiEigenvectors.TheoremB.CorThbGap
 public import FormalResearch.JacobiEigenvectors.TheoremB.CorThbFinal
