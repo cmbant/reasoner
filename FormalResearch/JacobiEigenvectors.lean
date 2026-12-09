@@ -250,6 +250,16 @@ public import FormalResearch.JacobiEigenvectors.Charts.BandHiRegCore
 public import FormalResearch.JacobiEigenvectors.Charts.BandHiRegFrozen
 public import FormalResearch.JacobiEigenvectors.Charts.ChartCores
 public import FormalResearch.JacobiEigenvectors.Charts.LocalGeometry
+public import FormalResearch.JacobiEigenvectors.Assembly.M2BandSlope
+public import FormalResearch.JacobiEigenvectors.Assembly.M2ParamCalc
+public import FormalResearch.JacobiEigenvectors.Assembly.M2ParamInt
+public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkCas
+public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkCasProof
+public import FormalResearch.JacobiEigenvectors.Assembly.M2TurningC4
+public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkPhaseS0
+public import FormalResearch.JacobiEigenvectors.Assembly.M2CoverGlue
+public import FormalResearch.JacobiEigenvectors.Assembly.M2Eigenvalues
+public import FormalResearch.JacobiEigenvectors.Assembly.M2SpinWitness
 
 /-!
 # Paper J (Jacobi eigenvectors): conditional pipeline, statement freeze (Lean)
