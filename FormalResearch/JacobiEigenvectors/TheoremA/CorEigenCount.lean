@@ -17,7 +17,7 @@ Chain of lemmas: see `CorEigenBase.lean` (B1--B5); this file is B5 and Step 6.
 * `midpoint_riemann` (the midpoint rule for a Lipschitz function: `|sum w G(w(k+1/2)) - int_0^{n w} G| <= n Lip w^2/2`), `cov_lemma` (substitution `y = S_0(X)`).
 * `localise_rule` (B5): Step 0 (`stepZeroD0`) puts `X_k` within `C_z h` of the band, and the rule at `M = 0` plus the Lipschitz bound of `S_0` on the extended interval gives
   `|S_0(clamp X_k) - pi h (k + 1/2)| <= (|C| + |Cn| C_z) h`.
-* `corEigenCount_count` (eq:cor-count), `corEigenCount_dos` (eq:cor-dos, `delta' = delta`), `corEigenCount_of_slope : CountConcl F K S` = the conclusion of the frozen `CorEigenCount`.
+* `corEigenCount_count` (eq:cor-count), `corEigenCount_dos` (eq:cor-dos, for every radius `rho > 0`, constant independent of `rho`), `corEigenCount_of_slope : CountConcl F K S` = the conclusion of the frozen `CorEigenCount`.
 
 ## Differences from the paper
 
@@ -280,10 +280,10 @@ def CountConcl (F : SymbolFamily Par) (K : Set Par) (S : ℕ → Par → ℝ →
     ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
       ∀ Y ∈ Icc (F.bandLo μ) (F.bandHi μ),
         |(Set.ncard {k : Fin (N + 1) | Y < X k} : ℝ) - S 0 μ Y / (Real.pi * F.step N)| ≤ C1) ∧
-  (∃ δ' : ℝ, 0 < δ' ∧ ∃ C1 h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 →
+  (∃ C1 : ℝ, ∀ ρ : ℝ, 0 < ρ → ∃ h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 →
     ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
       ∀ (g : ℝ → ℝ) (Lg : ℝ), 0 ≤ Lg →
-        (∀ a ∈ Icc (F.bandLo μ - δ') (F.bandHi μ + δ'), ∀ b ∈ Icc (F.bandLo μ - δ') (F.bandHi μ + δ'), |g a - g b| ≤ Lg * |a - b|) →
+        (∀ a ∈ Icc (F.bandLo μ - ρ) (F.bandHi μ + ρ), ∀ b ∈ Icc (F.bandLo μ - ρ) (F.bandHi μ + ρ), |g a - g b| ≤ Lg * |a - b|) →
           |F.step N / F.L * ∑ k : Fin (N + 1), g (X k) -
             1 / (Real.pi * F.L) * ∫ Y in (F.bandLo μ)..(F.bandHi μ), g Y * (-deriv (S 0 μ) Y)| ≤ C1 * F.step N * Lg)
 
@@ -332,14 +332,15 @@ theorem corEigenCount_count (F : SymbolFamily Par) (K : Set Par) (hK : IsCompact
   refine key.trans (le_of_eq ?_)
   field_simp
 
-/-- **cor:eigen (d), density of states** (`eq:cor-dos`), under `(D_0)`, `0 < delta` and `BandSlope`; the neighbourhood radius is `delta' = delta`. -/
+/-- **cor:eigen (d), density of states** (`eq:cor-dos`), under `(D_0)`, `0 < delta` and `BandSlope`: the constant `C1` is independent of the radius `rho > 0` of the neighbourhood and of `g`;
+the threshold `h0` depends on `rho` (it is cut by `rho/(|C_z| + 1)` so that the eigenvalues lie in the `rho`-neighbourhood where `g` is Lipschitz). -/
 theorem corEigenCount_dos (F : SymbolFamily Par) (K : Set Par) (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 0)
     (S : ℕ → Par → ℝ → ℝ) (δ Cn hM C : ℝ) (hδ : 0 < δ) (hS : SmoothExt F K 0 S δ Cn) (hR : EigenRule F K 0 S hM C)
     (hA : ActionFormula F K S) (hsl : BandSlope F K S) :
-    ∃ C1 h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 →
+    ∃ C1 : ℝ, ∀ ρ : ℝ, 0 < ρ → ∃ h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 →
       ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
         ∀ (g : ℝ → ℝ) (Lg : ℝ), 0 ≤ Lg →
-          (∀ a ∈ Icc (F.bandLo μ - δ) (F.bandHi μ + δ), ∀ b ∈ Icc (F.bandLo μ - δ) (F.bandHi μ + δ), |g a - g b| ≤ Lg * |a - b|) →
+          (∀ a ∈ Icc (F.bandLo μ - ρ) (F.bandHi μ + ρ), ∀ b ∈ Icc (F.bandLo μ - ρ) (F.bandHi μ + ρ), |g a - g b| ≤ Lg * |a - b|) →
             |F.step N / F.L * ∑ k : Fin (N + 1), g (X k) -
               1 / (Real.pi * F.L) * ∫ Y in (F.bandLo μ)..(F.bandHi μ), g Y * (-deriv (S 0 μ) Y)| ≤ C1 * F.step N * Lg := by
   obtain ⟨c0, hc0, hsl⟩ := hsl
@@ -348,11 +349,12 @@ theorem corEigenCount_dos (F : SymbolFamily Par) (K : Set Par) (hK : IsCompact K
   have hlt := bandLo_lt_bandHi F K 0 hH hD
   set C2 : ℝ := |C| + |Cn| * |Cz| with hC2
   have hC2nn : 0 ≤ C2 := by positivity
-  refine ⟨|Cz| + C2 / (2 * c0) + Real.pi / (4 * c0), min (min hM hz0) (δ / (|Cz| + 1)),
-    lt_min (lt_min hMpos hzp) (div_pos hδ (by positivity)), ?_⟩
+  refine ⟨|Cz| + C2 / (2 * c0) + Real.pi / (4 * c0), fun ρ hρ => ⟨min (min (min hM hz0) (δ / (|Cz| + 1))) (ρ / (|Cz| + 1)),
+    lt_min (lt_min (lt_min hMpos hzp) (div_pos hδ (by positivity))) (div_pos hρ (by positivity)), ?_⟩⟩
   intro μ hμ N hN X Um hE g Lg hLg hg
+  have hN0 : F.step N ≤ min (min hM hz0) (δ / (|Cz| + 1)) := hN.trans (min_le_left _ _)
   have hpos : 0 < F.step N := FormalResearch.JB.stepSize_pos F.L_pos N
-  have hloc := fun k => localise_rule hS hlt hrule hzero hδ hμ hN hE k
+  have hloc := fun k => localise_rule hS hlt hrule hzero hδ hμ hN0 hE k
   have hL : F.step N * ((N : ℝ) + 1) = F.L := step_mul_succ_aux F N
   have hLpos := F.L_pos
   set h := F.step N with hh
@@ -381,7 +383,7 @@ theorem corEigenCount_dos (F : SymbolFamily Par) (K : Set Par) (hK : IsCompact K
     intro a ha b hb
     push_cast at ha hb
     rw [← hPi] at ha hb
-    have h1 := hg _ (band_sub_ext hδ hlth (hx0 a ha).1) _ (band_sub_ext hδ hlth (hx0 b hb).1)
+    have h1 := hg _ (band_sub_ext hρ hlth (hx0 a ha).1) _ (band_sub_ext hρ hlth (hx0 b hb).1)
     have h2 := hx0lip a ha b hb
     calc |G a - G b| ≤ Lg * |x0 a - x0 b| := h1
       _ ≤ Lg * (|a - b| / (2 * c0)) := mul_le_mul_of_nonneg_left h2 hLg
@@ -397,7 +399,7 @@ theorem corEigenCount_dos (F : SymbolFamily Par) (K : Set Par) (hK : IsCompact K
     have : LipschitzOnWith Lg.toNNReal g (Icc lo hi) := by
       refine LipschitzOnWith.of_dist_le_mul (fun a ha b hb => ?_)
       rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ hLg]
-      exact hg a (band_sub_ext hδ hlth ha) b (band_sub_ext hδ hlth hb)
+      exact hg a (band_sub_ext hρ hlth ha) b (band_sub_ext hρ hlth hb)
     exact this.continuousOn
   -- change of variables
   have hcov : ∫ Y in lo..hi, g Y * (-deriv (S 0 μ) Y) = ∫ y in (0 : ℝ)..(Real.pi * F.L), G y := by
@@ -407,8 +409,8 @@ theorem corEigenCount_dos (F : SymbolFamily Par) (K : Set Par) (hK : IsCompact K
     · exact (hS.diffAt hμ (Nat.zero_le _) (ioo_band_sub_ext hδ hx)).hasDerivAt
     · exact (hS.deriv_continuousOn hμ (Nat.zero_le _) (by linarith)).mono (fun x hx => ⟨by linarith [hx.1], by linarith [hx.2]⟩)
   -- the per-eigenvalue comparison
-  have hCzh : |Cz| * h ≤ δ := by
-    have h3 : h ≤ δ / (|Cz| + 1) := hN.trans (min_le_right _ _)
+  have hCzh : |Cz| * h ≤ ρ := by
+    have h3 : h ≤ ρ / (|Cz| + 1) := hN.trans (min_le_right _ _)
     rw [le_div_iff₀ (by positivity)] at h3
     nlinarith [abs_nonneg Cz]
   have hk : ∀ k : Fin (N + 1), |g (X k) - G (Real.pi * h * ((k : ℕ) + 1 / 2))| ≤ Lg * ((|Cz| + C2 / (2 * c0)) * h) := by
@@ -430,10 +432,10 @@ theorem corEigenCount_dos (F : SymbolFamily Par) (K : Set Par) (hK : IsCompact K
       exact this.trans hrl
     have h2 : |clampB lo hi (X k) - x0 (Real.pi * h * ((k : ℕ) + 1 / 2))| ≤ C2 * h / (2 * c0) := by
       rw [le_div_iff₀ (by positivity)]; linarith
-    have hXD : X k ∈ Icc (lo - δ) (hi + δ) := by
+    have hXD : X k ∈ Icc (lo - ρ) (hi + ρ) := by
       have := abs_le.mp hd
       exact ⟨by linarith [hcm.1], by linarith [hcm.2]⟩
-    have h3 := hg _ hXD _ (band_sub_ext hδ hlth hxm)
+    have h3 := hg _ hXD _ (band_sub_ext hρ hlth hxm)
     refine h3.trans (mul_le_mul_of_nonneg_left ?_ hLg)
     calc |X k - x0 (Real.pi * h * ((k : ℕ) + 1 / 2))|
         = |(X k - clampB lo hi (X k)) + (clampB lo hi (X k) - x0 (Real.pi * h * ((k : ℕ) + 1 / 2)))| := by ring_nf
@@ -490,7 +492,7 @@ theorem corEigenCount_of_slope (F : SymbolFamily Par) (K : Set Par) (hK : IsComp
     (S : ℕ → Par → ℝ → ℝ) (δ Cn hM C : ℝ) (hδ : 0 < δ) (hS : SmoothExt F K 0 S δ Cn) (hR : EigenRule F K 0 S hM C)
     (hA : ActionFormula F K S) (hsl : BandSlope F K S) : CountConcl F K S :=
   ⟨corEigenCount_count F K hK hH hD S δ Cn hM C hδ hS hR hA hsl,
-    δ, hδ, corEigenCount_dos F K hK hH hD S δ Cn hM C hδ hS hR hA hsl⟩
+    corEigenCount_dos F K hK hH hD S δ Cn hM C hδ hS hR hA hsl⟩
 
 /-- info: 'FormalResearch.JacobiEigenvectors.TheoremA.corEigenCount_of_slope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

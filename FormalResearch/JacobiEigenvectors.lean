@@ -259,6 +259,8 @@ public import FormalResearch.JacobiEigenvectors.Assembly.M2TurningC4
 public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkPhaseS0
 public import FormalResearch.JacobiEigenvectors.Assembly.M2CoverGlue
 public import FormalResearch.JacobiEigenvectors.Assembly.M2Eigenvalues
+public import FormalResearch.JacobiEigenvectors.Assembly.M2EigenLoc
+public import FormalResearch.JacobiEigenvectors.Assembly.M2EigDensity
 public import FormalResearch.JacobiEigenvectors.Assembly.M2SpinWitness
 public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkActionBdd
 

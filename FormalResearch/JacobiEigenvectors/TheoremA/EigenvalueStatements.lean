@@ -22,7 +22,7 @@ Source: Paper J `app_thmA.tex` (Step 0 of Section "The soft edges: proof of Prop
 | `CorEigenS1` | cor:eigen (a) | `S_1 = d_t S_0^{(t)}|_{t=0} = int_{u_-}^{u_+} (B_1 + (X - B_0) G_1/(2 G_0)) T^{-1/2} du` |
 | `CorEigenInverse`, `InvExpansion` | cor:eigen (b) | `S_0' < 0`, the soft-edge values, `F_M(., h)` strictly decreasing, unique inverse `hat X_{k,M}`, `|X_k - hat X_{k,M}| <= C h^{M+1}`, the expansion `x_r`, `x_1`, `x_2` |
 | `CorEigenGap1`, `CorEigenGapM` | cor:eigen (c) | `X_k - X_{k+1} = pi h/(-S_0'(x_0(y_k))) + O(h^2)`, `c h <= X_k - X_{k+1} <= C h`; and the expansion in `d_p` |
-| `CorEigenCount` | cor:eigen (d) | `|#{k : X_k > X} - S_0(X)/(pi h)| <= C` and the Lipschitz density-of-states bound |
+| `CorEigenCount` | cor:eigen (d) | `|#{k : X_k > X} - S_0(X)/(pi h)| <= C` and the Lipschitz density-of-states bound for every radius `rho > 0` |
 
 ## Conventions (what the statements fix)
 
@@ -42,8 +42,9 @@ Source: Paper J `app_thmA.tex` (Step 0 of Section "The soft edges: proof of Prop
   frozen one) and `StepZeroD0` records the `O(h)` statement for the plain band that cor:eigen (b), (d) use.
 * **F-E2 (cor:eigen (b), the interval `I'`)**: `F_M(., h)` is only claimed strictly decreasing on `I' = [X_s^- - delta', X_s^+ + delta']`; the eigenvalues lie in `I'` by `StepZeroD0` (`C h < delta'` for `h` small).  The statement `exactly one solution in I'`
   needs `delta' <= delta` (the domain of the extensions); that is part of the quantifier `exists delta'`.
-* **F-E3 (cor:eigen (d), counting)**: the paper states the density-of-states bound for "every Lipschitz function on a fixed neighbourhood"; the sum `sum_k g(X_k)` needs `X_k` inside it, which is `StepZeroD0`; the Lean statement
-  quantifies the neighbourhood radius `delta'` before `g` and the Lipschitz constant `Lg` explicitly.
+* **F-E3 (cor:eigen (d), counting; restated to match the paper)**: the paper states the density-of-states bound for a fixed `rho > 0`, with `h_*` depending on `rho` and `C` independent of `rho` and `g`, for every `g` Lipschitz on
+  `[X_s^- - rho, X_s^+ + rho]`; the sum `sum_k g(X_k)` needs `X_k` inside that interval, which is `StepZeroD0` (`C_z h <= rho`).  The Lean statement is `exists C1, forall rho > 0, exists h0 > 0, ...` (an earlier version had a single
+  `exists delta'` before `C1, h0`, which is weaker: it fixed the radius).  Also the Lipschitz constant `Lg` is explicit.
 * **F-BB-1 (`0 < δ` in cor:eigen (a), (b), (c) first part, (d); applied)**: the paper's `S_j` live on a `δ`-neighbourhood with `δ > 0` (thm:smo-spec).  Without `0 < δ` the smoothness domain `[X_s^- - δ, X_s^+ + δ]` lies inside the band, `S_j` is unconstrained on the
   end strips (as for `ThmSmoSpec`, F-S6-1), the identification `S_1 = ∂_t S_0^{(t)}` and the uniqueness arguments fail, and `CorEigenInverse` is false (`InvLevel` asks `0 < δ' <= δ`).  `CorEigenS1`, `CorEigenInverse`, `CorEigenGap1`, `CorEigenCount` now carry the premise
   `0 < δ` right after the quantifier of `δ` (`CorEigenGapM` needs no `δ`: it is a consequence of `InvExpansion` alone and is unchanged).
@@ -185,8 +186,8 @@ def CorEigenGapM (F : SymbolFamily Par) (K : Set Par) (M : ℕ) : Prop :=
               ∀ i j : Fin (N + 1), (j : ℕ) = (i : ℕ) + 1 →
                 |(X i - X j) - ∑ p ∈ Finset.Icc 1 M, F.step N ^ p * d p μ (Real.pi * F.step N * ((i : ℕ) + 1 / 2))| ≤ Cc * F.step N ^ (M + 1)
 
-/-- **cor:eigen (d)** (statement), `(D_0)` only: uniformly in `Y in [X_s^-, X_s^+]`, `|#{k : X_k > Y} - S_0(Y)/(pi h)| <= C`; and there is `delta' > 0` such that for every `g` Lipschitz
-(constant `Lg >= 0`) on `[X_s^- - delta', X_s^+ + delta']`, `|(h/L) sum_k g(X_k) - (1/(pi L)) int_{X_s^-}^{X_s^+} g(X) (-S_0'(X)) dX| <= C h Lg`. -/
+/-- **cor:eigen (d)** (statement), `(D_0)` only: uniformly in `Y in [X_s^-, X_s^+]`, `|#{k : X_k > Y} - S_0(Y)/(pi h)| <= C`; and there is `C1` such that for every `rho > 0` there is `h0 > 0` (depending on `rho`) such that for `h <= h0` and every `g` Lipschitz
+(constant `Lg >= 0`) on `[X_s^- - rho, X_s^+ + rho]`, `|(h/L) sum_k g(X_k) - (1/(pi L)) int_{X_s^-}^{X_s^+} g(X) (-S_0'(X)) dX| <= C1 h Lg` (`C1` independent of `rho`, `g`, `mu`, `N`). -/
 def CorEigenCount (F : SymbolFamily Par) (K : Set Par) : Prop :=
   IsCompact K → HypOn F K → DM F K 0 →
     ∀ (S : ℕ → Par → ℝ → ℝ) (δ Cn hM C : ℝ), 0 < δ → SmoothExt F K 0 S δ Cn → EigenRule F K 0 S hM C → ActionFormula F K S →
@@ -194,10 +195,10 @@ def CorEigenCount (F : SymbolFamily Par) (K : Set Par) : Prop :=
         ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
           ∀ Y ∈ Icc (F.bandLo μ) (F.bandHi μ),
             |(Set.ncard {k : Fin (N + 1) | Y < X k} : ℝ) - S 0 μ Y / (Real.pi * F.step N)| ≤ C1) ∧
-      (∃ δ' : ℝ, 0 < δ' ∧ ∃ C1 h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 →
+      (∃ C1 : ℝ, ∀ ρ : ℝ, 0 < ρ → ∃ h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 →
         ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
           ∀ (g : ℝ → ℝ) (Lg : ℝ), 0 ≤ Lg →
-            (∀ a ∈ Icc (F.bandLo μ - δ') (F.bandHi μ + δ'), ∀ b ∈ Icc (F.bandLo μ - δ') (F.bandHi μ + δ'), |g a - g b| ≤ Lg * |a - b|) →
+            (∀ a ∈ Icc (F.bandLo μ - ρ) (F.bandHi μ + ρ), ∀ b ∈ Icc (F.bandLo μ - ρ) (F.bandHi μ + ρ), |g a - g b| ≤ Lg * |a - b|) →
               |F.step N / F.L * ∑ k : Fin (N + 1), g (X k) -
                 1 / (Real.pi * F.L) * ∫ Y in (F.bandLo μ)..(F.bandHi μ), g Y * (-deriv (S 0 μ) Y)| ≤ C1 * F.step N * Lg)
 
