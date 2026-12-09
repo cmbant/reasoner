@@ -260,6 +260,7 @@ public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkPhaseS0
 public import FormalResearch.JacobiEigenvectors.Assembly.M2CoverGlue
 public import FormalResearch.JacobiEigenvectors.Assembly.M2Eigenvalues
 public import FormalResearch.JacobiEigenvectors.Assembly.M2SpinWitness
+public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkActionBdd
 
 /-!
 # Paper J (Jacobi eigenvectors): conditional pipeline, statement freeze (Lean)
