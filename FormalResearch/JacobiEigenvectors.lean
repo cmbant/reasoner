@@ -210,6 +210,18 @@ public import FormalResearch.JacobiEigenvectors.Charts.PCVFarGrowth
 public import FormalResearch.JacobiEigenvectors.Charts.SoftBounds
 public import FormalResearch.JacobiEigenvectors.Charts.BulkWeberCore
 public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeCore
+public import FormalResearch.JacobiEigenvectors.Charts.PCLadderExpansion
+public import FormalResearch.JacobiEigenvectors.Charts.PCFlowTaylor
+public import FormalResearch.JacobiEigenvectors.Charts.PCForcing
+public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeChain
+public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeChainEnv
+public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeTheta
+public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeChainCore
+public import FormalResearch.JacobiEigenvectors.Charts.SoftWeberCoordC4
+public import FormalResearch.JacobiEigenvectors.Charts.SoftWeberCorrector
+public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgePCModel
+public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgePCDefect
+public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeCorrector
 public import FormalResearch.JacobiEigenvectors.Charts.ChartCores
 public import FormalResearch.JacobiEigenvectors.Charts.LocalGeometry
 
