@@ -98,21 +98,16 @@ theorem bulkWeber_langerData {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi c' c 
     exact hmO μ hμ X hX u ⟨hu.1, hu.2.trans hTc⟩
   · intro u hu
     have hult : u < F.uMinus μ X := hu.2
+    have hu0 : 0 ≤ u := hu.1.le
     have hum : 0 < F.uMinus μ X := lt_trans hu.1 hu.2
     have hfs := bulk_forb_sign hhyp hreg hband hgeom hoverlap hμ hX hum
     have hε_sq : bulkEps F μ X ^ 2 = 1 := by
       rcases bulkEps_eq_pos_or_neg hfs.1 with h | h <;> norm_num [h]
-    have hAF : 0 < bulkAF F μ X u := bulkAF_pos hhyp hreg hband hgeom hoverlap hμ hX hu.1.le hult
-    have hYeq : bulkEps F μ X * bulkWeberY F μ X u = (existsUnique_Fmod_eq hu.1.le hAF).choose := by
-      unfold bulkWeberY
-      simp only [hult, hu.1.le, hAF, and_self, ↓reduceDIte]
-      rw [← mul_assoc, ← sq, hε_sq, one_mul]
-    have hspec := (existsUnique_Fmod_eq hu.1.le hAF).choose_spec.1
-    rw [← hYeq] at hspec
-    have huT : u ∈ Icc 0 T := ⟨hu.1.le, by linarith [hu.2, hus_lt]⟩
+    have hAF : 0 < bulkAF F μ X u := bulkAF_pos hhyp hreg hband hgeom hoverlap hμ hX hu0 hult
+    obtain ⟨h2, hF⟩ := bulkEps_mul_bulkWeberY_forb hε_sq hu0 hult hAF
+    have huT : u ∈ Icc 0 T := ⟨hu0, by linarith [hu.2, hus_lt]⟩
     rw [hEq huT]
-    refine ⟨by have := hspec.1; have := Real.sqrt_nonneg u; linarith, ?_⟩
-    rw [hspec.2]; rfl
+    exact ⟨by linarith only [h2, Real.sqrt_nonneg u], hF⟩
 
 /-- **`bulkWeber_langer` (`lem:cha-L`, `eq:eng-langer`): the Langer identity for the bulk Weber coordinate.**
 Let `Y = bulkWeberY F μ X` be the matched Weber coordinate of a bulk block (`exists_bulk_weber_coord`), and let `Yb`

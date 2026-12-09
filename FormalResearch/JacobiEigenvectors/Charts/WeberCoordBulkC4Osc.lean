@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkC4Base
+public import FormalResearch.JacobiEigenvectors.Charts.WeberLangerIdentity
 
 /-!
 # Paper J, Phase III P2a: the oscillatory side is `C^4` with jointly continuous jets
@@ -24,45 +25,14 @@ section Theta
 
 variable {Par : Type*} [TopologicalSpace Par]
 
-/-- The integrand of `thetaL` is continuous on `(0, L)`. -/
-lemma thetaL_integrand_continuousOn {F : SymbolFamily Par} {K : Set Par} (hhyp : HypOn F K) {μ : Par}
-    (hμ : μ ∈ K) (hG : ContinuousOn (F.G 0 μ) (Icc 0 F.L)) (hB : ContinuousOn (F.B 0 μ) (Icc 0 F.L))
-    (X : ℝ) :
-    ContinuousOn (fun v => Real.arccos ((X - F.B 0 μ v) / (2 * Real.sqrt (E0 F.L (F.G 0 μ) v))))
-      (Ioo 0 F.L) := by
-  have hsub : Ioo 0 F.L ⊆ Icc 0 F.L := Ioo_subset_Icc_self
-  refine Real.continuous_arccos.comp_continuousOn ?_
-  refine (continuousOn_const.sub (hB.mono hsub)).div ?_ ?_
-  · refine continuousOn_const.mul (ContinuousOn.sqrt ?_)
-    unfold E0
-    exact ((continuousOn_id.mul (continuousOn_const.sub continuousOn_id)).mul (hG.mono hsub))
-  · intro v hv
-    have hGpos := bulk_G_pos hhyp hμ (hsub hv)
-    have : 0 < E0 F.L (F.G 0 μ) v := by
-      unfold E0
-      have : 0 < F.L - v := by linarith [hv.2]
-      have := hv.1
-      positivity
-    positivity
-
+omit [TopologicalSpace Par] in
 /-- `thetaL` has the derivative `arccos ((X - B_0)/(2 √E_0))` at every `s ∈ (0, L)`. -/
 lemma hasDerivAt_thetaL_of_hyp {F : SymbolFamily Par} {K : Set Par} (hhyp : HypOn F K) {μ : Par}
     (hμ : μ ∈ K) (hG : ContinuousOn (F.G 0 μ) (Icc 0 F.L)) (hB : ContinuousOn (F.B 0 μ) (Icc 0 F.L))
     (X : ℝ) {s : ℝ} (hs : s ∈ Ioo 0 F.L) :
     HasDerivAt (thetaL F.L (F.G 0 μ) (F.B 0 μ) X)
-      (Real.arccos ((X - F.B 0 μ s) / (2 * Real.sqrt (E0 F.L (F.G 0 μ) s)))) s := by
-  have hcont := thetaL_integrand_continuousOn hhyp hμ hG hB X
-  have hint : IntervalIntegrable
-      (fun v => Real.arccos ((X - F.B 0 μ v) / (2 * Real.sqrt (E0 F.L (F.G 0 μ) v)))) volume 0 s := by
-    have hc : ContinuousOn
-        (fun v => Real.arccos ((X - F.B 0 μ v) / (2 * Real.sqrt (E0 F.L (F.G 0 μ) v)))) (Ioc 0 s) :=
-      hcont.mono (fun v hv => ⟨hv.1, lt_of_le_of_lt hv.2 hs.2⟩)
-    exact ⟨IntegrableOn.of_bound (isCompact_Icc.measure_lt_top.trans_le' (measure_mono Ioc_subset_Icc_self))
-      (hc.aestronglyMeasurable measurableSet_Ioc) Real.pi (Filter.Eventually.of_forall fun w => by
-        rw [Real.norm_eq_abs, abs_of_nonneg (Real.arccos_nonneg _)]; exact Real.arccos_le_pi _),
-      by rw [Ioc_eq_empty_of_le hs.1.le]; exact integrableOn_empty⟩
-  exact intervalIntegral.integral_hasDerivAt_right hint
-    (hcont.stronglyMeasurableAtFilter isOpen_Ioo s hs) (hcont.continuousAt (isOpen_Ioo.mem_nhds hs))
+      (Real.arccos ((X - F.B 0 μ s) / (2 * Real.sqrt (E0 F.L (F.G 0 μ) s)))) s :=
+  hasDerivAt_thetaL hs.1 hs.2 hG hB (fun _ hv => bulk_G_pos hhyp hμ hv)
 
 /-- On `u > 0` the integrand equals `arccos (q / (2 √u))`. -/
 lemma thetaL_integrand_eq {F : SymbolFamily Par} {K : Set Par} (hhyp : HypOn F K) {μ : Par}
