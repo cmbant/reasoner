@@ -23,7 +23,7 @@ Source: Paper J `main_results.tex`, `thm:A` (i) and `cor:eigen` (a)–(d); `app_
   The pointwise-in-`μ` joint `C^3` regularity `BulkPhaseInputs.Sigma_reg` (including through
   hard-edge turning-point collisions) is proved unconditionally in `Assembly/M2BulkPhaseS0.lean`.
 * `SoftPhaseRegM1 G K`: named `Prop` bundling the soft-edge `C^3` regularity inputs at `M = 1`
-  (`bandHi_reg` — being proved in parallel in `Charts/BandHiReg*.lean` — together with `muS_reg`
+  (`bandHi_reg` — proved on master as `bandHi_contDiffOn_of_stdDM` (`Charts/BandHiRegFrozen.lean`), not yet folded out of this premise — together with `muS_reg`
   for `r = 0` and `Sigma_bdd`) for the soft charts of `truncSM G 1` at both band ends, with
   `bandHi_close` already discharged by `softPhase_bandHi_close`.
 * `exists_local_layer4_m1`: builds `Layer4Inputs G K' 1` on a compact neighbourhood `K' ∈ 𝓝[K] μ0`
@@ -78,7 +78,7 @@ def BulkActionBddM1 (G : SymbolFamily Par) (K : Set Par) : Prop :=
         (Icc Jlo Jhi ×ˢ Icc (-t0) t0) p‖ ≤ C
 
 /-- **Soft-edge `C^3` regularity premise at `M = 1`**: supplies the soft half of `truncFamily G 1`
-together with `bandHi_reg` (`ContDiffOn ℝ 3` of `t ↦ X_s^±(μ, t)`, being proved in parallel in
+together with `bandHi_reg` (`ContDiffOn ℝ 3` of `t ↦ X_s^±(μ, t)`, proved in
 `Charts/BandHiReg*.lean`), `muS_reg` (`r = 0`: joint `C^3` in `(α, t)` of `mu_0`), and `Sigma_bdd`
 (uniform `C^3` norm bound of `softSigma`) on both band ends, with a common window width `w > 0`
 chosen before `K', t0` (matching the `δ0`-first quantifier order of `SoftHalfAt`).
