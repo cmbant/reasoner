@@ -130,6 +130,7 @@ public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenCount
 public import FormalResearch.JacobiEigenvectors.TheoremA.GlobalCountGap
 public import FormalResearch.JacobiEigenvectors.TheoremA.GlobalCountLip
 public import FormalResearch.JacobiEigenvectors.TheoremA.GlobalCountCores
+public import FormalResearch.JacobiEigenvectors.TheoremA.BulkLabelsOfCore
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenInverse
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenWindows
 public import FormalResearch.JacobiEigenvectors.TheoremA.CorEigenGapM
