@@ -36,6 +36,11 @@ public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkOsc
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkForb
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulk
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordSpin
+public import FormalResearch.JacobiEigenvectors.Charts.BulkWeberChainWeights
+public import FormalResearch.JacobiEigenvectors.Charts.BulkWeberChain
+public import FormalResearch.JacobiEigenvectors.Charts.BulkWeberChainCore
+public import FormalResearch.JacobiEigenvectors.Charts.BulkWeberChainForb
+public import FormalResearch.JacobiEigenvectors.Charts.BulkWeberChainGeom
 public import FormalResearch.JacobiEigenvectors.Charts.TransferCoefficients
 public import FormalResearch.JacobiEigenvectors.Charts.ChartInputs
 public import FormalResearch.JacobiEigenvectors.TheoremA.Comparison
