@@ -80,7 +80,7 @@ theorem eigGapBound_of_bulkHalf (B : BulkHalf F K Kidx t0)
     (fam_upL : softUpL.FamilyInputs) (fam_loL : softLoL.FamilyInputs)
     (mirror_up : softUpL.Mirror softUpR) (mirror_lo : softLoL.Mirror softLoR)
     (hcover : B.BandCover softUpL.δ0 softLoL.δ0) (hq : q = 2 * Kidx) (ht0 : 0 < t0)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1)) : EigGapBound F K := by
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx) : EigGapBound F K := by
   subst hq
   exact eigGapBound_of_cores_rowReg (ChartCores.ofBulkHalf B softUpL softUpR softLoL softLoR fam_upL fam_loL mirror_up mirror_lo hcover)
     ht0 hK hH hD (ChartCores.ofBulkHalf_rowReg B softUpL softUpR softLoL softLoR fam_upL fam_loL mirror_up mirror_lo hcover) B.Jlo_lt

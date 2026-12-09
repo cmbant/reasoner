@@ -75,10 +75,10 @@ theorem bondA_pos_small {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily P
       have hpow : F.step N ^ (2 * (j + 1)) ≤ F.step N ^ 2 :=
         pow_le_pow_of_le_one hst0 hh1 (by omega)
       exact (mul_le_mul hpow hBj (abs_nonneg _) (sq_nonneg _)).trans (le_of_eq (mul_comm _ _))
-    have hpowC : |F.step N ^ (2 * Kidx + 2)| ≤ F.step N ^ 2 := by
+    have hpowC : |F.step N ^ max (2 * Kidx + 1) 2| ≤ F.step N ^ 2 := by
       rw [abs_of_nonneg (pow_nonneg hst0 _)]
       exact pow_le_pow_of_le_one hst0 hh1 (by omega)
-    have hCp : C * F.step N ^ (2 * Kidx + 2) ≤ |C| * F.step N ^ 2 :=
+    have hCp : C * F.step N ^ max (2 * Kidx + 1) 2 ≤ |C| * F.step N ^ 2 :=
       (le_abs_self _).trans (by rw [abs_mul]; exact mul_le_mul_of_nonneg_left hpowC (abs_nonneg _))
     have hsplit : F.Gh μ (F.step N) s - F.G 0 μ s =
         (F.Gh μ (F.step N) s - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * F.G (2 * j) μ s) +
@@ -91,7 +91,7 @@ theorem bondA_pos_small {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily P
     have hDeq : Dc * F.step N ^ 2 = |C| * F.step N ^ 2 + (∑ j ∈ range Kidx, |B (j + 1)|) * F.step N ^ 2 := by
       rw [hDc]; ring
     have hA : |F.Gh μ (F.step N) s - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * F.G (2 * j) μ s| ≤
-        C * F.step N ^ (2 * Kidx + 2) := hC1
+        C * F.step N ^ max (2 * Kidx + 1) 2 := hC1
     linarith [hfin, hA, hCp, hrest, hDeq]
   -- the positive lower bound and the bonds
   rcases P.eq_empty_or_nonempty with hPe | ⟨μ0, hμ0⟩

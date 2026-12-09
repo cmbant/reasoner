@@ -85,7 +85,7 @@ def StepZeroD0 (F : SymbolFamily Par) (K : Set Par) : Prop :=
 This matches the case split of `psiHatVec` / `envVec` (first block, then upper, then lower) and is what lets `ThmAii` apply `PropThaW`/`PropThaW2` at `X = X_k`. -/
 def SpectrumCovered {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
     (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) : Prop :=
-  Kidx = (m + 1) / 2 → IsCompact K → HypOn F K → DM F K (2 * Kidx + 1) →
+  Kidx = (m + 1) / 2 → IsCompact K → HypOn F K → StdDM F K Kidx →
     ∃ h0 : ℝ, 0 < h0 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 → F.step N ≤ t0 →
       ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
         ∀ k : Fin (N + 1),

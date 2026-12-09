@@ -218,14 +218,15 @@ theorem bulkLabels_core_free {T : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {
 row regularity `BulkAmpReg` of the bulk charts and the nondegeneracy `D.Jlo < D.Jhi`, every bulk block carries the labelled quantisation `|S_0(X_k) - pi h (k + 1/2)| <= C h^2`.  No `BulkPhaseInputs`, `Sigma`, `Layer4Inputs`. -/
 theorem bulkWindowLabels_of_cores_gen {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ}
     (D : ChartCores F K Kidx t0 1 (2 * Kidx)) (ht0 : 0 < t0)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1))
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx)
     (hreg : ∀ t0' : ℝ, ∀ hle : t0' ≤ t0, (∃ r, StdAssump (frozenFamily F Kidx) (paramSet K t0') Kidx r) →
       ∀ ν, BulkAmpReg (((ChartInputs.ofCore D).restrict hle).bulkL ν) ∧ BulkAmpReg (((ChartInputs.ofCore D).restrict hle).bulkR ν))
     (hJlt : D.Jlo < D.Jhi) :
     ∀ ν, BulkWindowLabels (frozenFamily F Kidx) K t0 ((ChartInputs.ofCore D).lo ν) ((ChartInputs.ofCore D).hi ν) := by
   classical
   set CI := ChartInputs.ofCore D with hCI
-  obtain ⟨t1, ht1, r, hs1⟩ := HypMorse.frozenStandard F K Kidx hK hH hD
+  obtain ⟨r, hFR⟩ := hD.frozen
+  obtain ⟨t1, ht1, hs1⟩ := HypMorse.frozenStandard_of_reg F K Kidx r hK hH hFR
   set t0' : ℝ := min t0 (min t1 1) with ht0'def
   have ht0' : 0 < t0' := lt_min ht0 (lt_min ht1 one_pos)
   have hle : t0' ≤ t0 := min_le_left _ _
@@ -236,12 +237,12 @@ theorem bulkWindowLabels_of_cores_gen {F : SymbolFamily Par} {K : Set Par} {Kidx
   have hP : IsCompact (paramSet K t0') := hK.prod isCompact_Icc
   have hlab : SoftLabels F Kidx K 1 CI.softUpL := softLabels_of_chart (M := 1) (CI.restrict hle) ht0' le_rfl le_rfl ⟨r, hs'⟩
   -- positive bonds
-  obtain ⟨C1, h1, hC1, hh1, hpos1⟩ := smoSM_of_DM F K (2 * Kidx + 1) hK hH hD
+  obtain ⟨C1, h1, hC1, hh1, hpos1⟩ := smoSM_of_DM F K 1 hK hH hD.d1
   have hpos : ∃ h1 : ℝ, 0 < h1 ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h1 → ∀ n : ℤ, 0 ≤ n → n < N → 0 < F.bondA μ N n :=
     ⟨h1, hh1, fun μ hμ N hN n hn1 hn2 => ((hpos1 μ hμ N hN).1 n hn1 hn2).1⟩
   -- the zone of the last block
   have hR : CoreReg (frozenFamily F Kidx) (paramSet K 1) 2 :=
-    coreReg_of_EK (hK.prod isCompact_Icc) (HypMorse.EK_frozen_of_reg 1 (HypMorse.frozenReg_of_dm hD))
+    coreReg_of_EK (hK.prod isCompact_Icc) (HypMorse.EK_frozen_of_reg 1 hFR)
   have hmono : paramSet K t0' ⊆ paramSet K 1 := paramSet_mono K hle1
   have hconHi : ContinuousOn (frozenFamily F Kidx).bandHi (paramSet K t0') :=
     (continuousOn_iff_continuous_domRestrict.mpr hR.contBandHi).mono hmono
@@ -266,7 +267,7 @@ theorem bulkWindowLabels_of_cores_gen {F : SymbolFamily Par} {K : Set Par} {Kidx
 /-- **`BulkWindowLabels` from the bulk chart cores** (the premise `hbulk` of `eigGapBound_of_cores`), with the row regularity `BulkAmpReg` of the bulk charts as the named hypothesis. -/
 theorem bulkWindowLabels_of_cores {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ}
     (D : ChartCores F K Kidx t0 1 (2 * Kidx)) (ht0 : 0 < t0)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1))
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx)
     (hreg : ∀ ν, BulkAmpReg ((ChartInputs.ofCore D).bulkL ν) ∧ BulkAmpReg ((ChartInputs.ofCore D).bulkR ν))
     (hJlt : D.Jlo < D.Jhi) :
     ∀ ν, BulkWindowLabels (frozenFamily F Kidx) K t0 ((ChartInputs.ofCore D).lo ν) ((ChartInputs.ofCore D).hi ν) :=
@@ -301,7 +302,7 @@ lemma bulkRowReg_restrictSub {F : SymbolFamily (Par × ℝ)} {P P' : Set (Par ×
 derived (`bulk_Y_step`), so the only regularity premise is `BulkRowReg` of the left and right bulk charts (and `D.Jlo < D.Jhi`). -/
 theorem bulkWindowLabels_of_cores_rowReg {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ}
     (D : ChartCores F K Kidx t0 1 (2 * Kidx)) (ht0 : 0 < t0)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1))
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx)
     (hrow : ∀ ν, BulkRowReg ((ChartInputs.ofCore D).bulkL ν) ∧ BulkRowReg ((ChartInputs.ofCore D).bulkR ν))
     (hJlt : D.Jlo < D.Jhi) :
     ∀ ν, BulkWindowLabels (frozenFamily F Kidx) K t0 ((ChartInputs.ofCore D).lo ν) ((ChartInputs.ofCore D).hi ν) :=
@@ -320,7 +321,7 @@ theorem bulkWindowLabels_of_cores_rowReg {F : SymbolFamily Par} {K : Set Par} {K
 regularity `BulkAmpReg` of the bulk charts and `D.Jlo < D.Jhi`. -/
 theorem eigGapBound_of_cores_reg {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ}
     (D : ChartCores F K Kidx t0 1 (2 * Kidx)) (ht0 : 0 < t0)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1))
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx)
     (hreg : ∀ ν, BulkAmpReg ((ChartInputs.ofCore D).bulkL ν) ∧ BulkAmpReg ((ChartInputs.ofCore D).bulkR ν))
     (hJlt : D.Jlo < D.Jhi) : EigGapBound F K :=
   eigGapBound_of_cores D ht0 hK hH hD (bulkWindowLabels_of_cores D ht0 hK hH hD hreg hJlt)
@@ -334,7 +335,7 @@ theorem eigGapBound_of_cores_reg {F : SymbolFamily Par} {K : Set Par} {Kidx : �
 the input already used by Theorem B) and `D.Jlo < D.Jhi`. -/
 theorem eigGapBound_of_cores_rowReg {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ}
     (D : ChartCores F K Kidx t0 1 (2 * Kidx)) (ht0 : 0 < t0)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1))
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx)
     (hrow : ∀ ν, BulkRowReg ((ChartInputs.ofCore D).bulkL ν) ∧ BulkRowReg ((ChartInputs.ofCore D).bulkR ν))
     (hJlt : D.Jlo < D.Jhi) : EigGapBound F K :=
   eigGapBound_of_cores D ht0 hK hH hD (bulkWindowLabels_of_cores_rowReg D ht0 hK hH hD hrow hJlt)

@@ -276,8 +276,8 @@ theorem coreReg_mirror {F : SymbolFamily Par} {P : Set Par} {e : ℕ} (h : CoreR
     exact hC μ hμ N hN (F.L - s) hs'
 
 /-- `FrozenReg` (the regularity and remainder of the frozen family) under the mirror; the budget is unchanged. -/
-theorem frozenReg_mirror {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (h : HypMorse.FrozenReg F K Kidx r) :
-    HypMorse.FrozenReg (mirrorFamily F) K Kidx r where
+theorem frozenReg_mirror {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (h : FrozenReg F K Kidx r) :
+    FrozenReg (mirrorFamily F) K Kidx r where
   budget := h.budget
   reg := fun j hj => ⟨jetReg_mirror (h.reg j hj).1, jetReg_mirror (h.reg j hj).2.1,
     jetReg_mirror (h.reg j hj).2.2.1, jetReg_mirror (h.reg j hj).2.2.2⟩

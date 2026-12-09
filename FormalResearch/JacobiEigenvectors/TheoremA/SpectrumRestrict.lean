@@ -169,7 +169,7 @@ theorem EK_lower_zero_tail {Par : Type*} [TopologicalSpace Par] {F : SymbolFamil
   · obtain ⟨Λ, hΛ⟩ : ∃ x : ℝ, x = max 1 F.L := ⟨_, rfl⟩
     have hΛ1 : 1 ≤ Λ := by rw [hΛ]; exact le_max_left _ _
     have hΛL : F.L ≤ Λ := by rw [hΛ]; exact le_max_right _ _
-    refine ⟨|C| * Λ ^ (2 * K - 2 * K'), fun μ hμ N s hs => ?_⟩
+    refine ⟨|C| * Λ ^ (max (2 * K + 1) 2 - max (2 * K' + 1) 2), fun μ hμ N s hs => ?_⟩
     have hst : 0 < F.step N := FormalResearch.JB.stepSize_pos F.L_pos N
     have hsL : F.step N ≤ Λ := by
       have : F.step N ≤ F.L := by
@@ -185,8 +185,8 @@ theorem EK_lower_zero_tail {Par : Type*} [TopologicalSpace Par] {F : SymbolFamil
         obtain ⟨h1, h2⟩ := Finset.mem_Ico.mp hj
         rw [hf j (by omega) (by omega), mul_zero]
       rw [this, add_zero]
-    have hpow : F.step N ^ (2 * K + 2) ≤ Λ ^ (2 * K - 2 * K') * F.step N ^ (2 * K' + 2) := by
-      have e : F.step N ^ (2 * K + 2) = F.step N ^ (2 * K - 2 * K') * F.step N ^ (2 * K' + 2) := by
+    have hpow : F.step N ^ max (2 * K + 1) 2 ≤ Λ ^ (max (2 * K + 1) 2 - max (2 * K' + 1) 2) * F.step N ^ max (2 * K' + 1) 2 := by
+      have e : F.step N ^ max (2 * K + 1) 2 = F.step N ^ (max (2 * K + 1) 2 - max (2 * K' + 1) 2) * F.step N ^ max (2 * K' + 1) 2 := by
         rw [← pow_add]; congr 1; omega
       rw [e]
       exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hst.le hsL _) (by positivity)
@@ -197,10 +197,10 @@ theorem EK_lower_zero_tail {Par : Type*} [TopologicalSpace Par] {F : SymbolFamil
     obtain ⟨hG, hB⟩ := hC μ hμ N s hs
     rw [hsplit (fun j => F.G (2 * j) μ s) hgz] at hG
     rw [hsplit (fun j => F.B (2 * j) μ s) hbz] at hB
-    have hC' : C * F.step N ^ (2 * K + 2) ≤ |C| * Λ ^ (2 * K - 2 * K') * F.step N ^ (2 * K' + 2) := by
-      calc C * F.step N ^ (2 * K + 2) ≤ |C| * F.step N ^ (2 * K + 2) :=
+    have hC' : C * F.step N ^ max (2 * K + 1) 2 ≤ |C| * Λ ^ (max (2 * K + 1) 2 - max (2 * K' + 1) 2) * F.step N ^ max (2 * K' + 1) 2 := by
+      calc C * F.step N ^ max (2 * K + 1) 2 ≤ |C| * F.step N ^ max (2 * K + 1) 2 :=
             mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
-        _ ≤ |C| * (Λ ^ (2 * K - 2 * K') * F.step N ^ (2 * K' + 2)) := mul_le_mul_of_nonneg_left hpow (abs_nonneg _)
+        _ ≤ |C| * (Λ ^ (max (2 * K + 1) 2 - max (2 * K' + 1) 2) * F.step N ^ max (2 * K' + 1) 2) := mul_le_mul_of_nonneg_left hpow (abs_nonneg _)
         _ = _ := by ring
     exact ⟨hG.trans hC', hB.trans hC'⟩
 

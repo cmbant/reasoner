@@ -68,8 +68,7 @@ theorem thmAii_of_std (CI : ChartInputs F K Kidx t0 m (2 * Kidx) U V cPC CPC)
     (hstdK : ∃ r, StdAssump (frozenFamily F Kidx) (paramSet K t0) Kidx r) :
     ThmAii F K m Kidx t0 U V cPC CPC CI := by
   intro hm1 hKidx hK hH hD
-  have hD1 : DM F K 1 := dm_mono F K (by omega : 1 ≤ 2 * ((m + 1) / 2) + 1) hK hD
-  exact thmAii_of_propThaW CI hstdM hstdK (bulkEnvSum_of_stdAssump CI hm1 hstdM) (softWindowT_of_chart hK hD1 CI)
+  exact thmAii_of_propThaW CI hstdM hstdK (bulkEnvSum_of_stdAssump CI hm1 hstdM) (softWindowT_of_chart hK hD.d1 CI)
     (fun ν => propThaW (CI.bulkL ν) (CI.bulkR ν)) hm1 hKidx hK hH hD
 
 /-- `ThmAii` for the restricted charts (`t0' <= t0`) gives `ThmAii` for the original ones (`h <= min h_m t0'`). -/
@@ -89,8 +88,7 @@ theorem thmAii_of_restrict (CI : ChartInputs F K Kidx t0 m (2 * Kidx) U V cPC CP
 theorem thmAii_proved (CI : ChartInputs F K Kidx t0 m (2 * Kidx) U V cPC CPC) : ThmAii F K m Kidx t0 U V cPC CPC CI := by
   intro hm hKidx hK hH hD
   by_cases ht0 : 0 < t0
-  · have hDc : DM F K (2 * Kidx + 1) := by rw [hKidx]; exact hD
-    obtain ⟨t1, ht1, r, hr⟩ := TheoremB.stdAssump_frozen_all F K Kidx hK hH hDc
+  · obtain ⟨t1, ht1, r, hr⟩ := TheoremB.stdAssump_frozen_all_of_stdDM F K Kidx hK hH hD
     have ht' : 0 < min t0 t1 := lt_min ht0 ht1
     have hle : min t0 t1 ≤ t0 := min_le_left _ _
     have H := thmAii_of_std (CI.restrict hle) ⟨r, hr _ ht' (min_le_right _ _) (m / 2) (by omega)⟩

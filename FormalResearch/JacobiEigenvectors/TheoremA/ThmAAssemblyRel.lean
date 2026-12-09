@@ -464,7 +464,7 @@ theorem thmAii_of_cases {F : SymbolFamily Par} {K : Set Par} {m Kidx : ℕ} {t0 
       ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
         ∀ k : Fin (N + 1), (¬ ∃ ν, CI.lo ν ≤ X k ∧ X k ≤ CI.hi ν) → ¬ CI.Jhi < X k →
           |-X k - (negFamily (frozenFamily F Kidx)).bandHi (atStep F μ N)| ≤ CI.softLoL.δ0 → AiiAbs CI C μ N X Um k)
-    (hcov : SpectrumCovered CI) (hKidx : Kidx = (m + 1) / 2) (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1))
+    (hcov : SpectrumCovered CI) (hKidx : Kidx = (m + 1) / 2) (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx)
     (rB : ∀ ε : ℝ, 0 < ε → ∃ Cε hε : ℝ, 0 < hε ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ hε → F.step N ≤ t0 →
       ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
         ∀ k : Fin (N + 1), (∃ ν, CI.lo ν ≤ X k ∧ X k ≤ CI.hi ν) → ∀ n ∈ rowsOf N,
@@ -488,8 +488,7 @@ theorem thmAii_of_cases {F : SymbolFamily Par} {K : Set Par} {m Kidx : ℕ} {t0 
         ∀ k : Fin (N + 1), ∀ n ∈ rowsOf N,
           Tfun F.L (F.G 0 μ) (F.B 0 μ) (X k) (uNode (F.step N) n) ≤ -ε →
             envVec CI μ N (X k) n ≤ Cε * |psiHatVec CI μ N (X k) n|) := by
-  have hDc : DM F K (2 * Kidx + 1) := hD
-  obtain ⟨hc0, hc0p, hcover⟩ := hcov hKidx hK hH hDc
+  obtain ⟨hc0, hc0p, hcover⟩ := hcov hKidx hK hH hD
   refine ⟨?_, fun ε hε => ?_⟩
   · obtain ⟨Cb, hb, hbp, Hb⟩ := hB
     obtain ⟨Cu, hu, hup, Hu⟩ := hU
@@ -568,8 +567,7 @@ theorem thmAii_of_cases' {F : SymbolFamily Par} {K : Set Par} {m Kidx : ℕ} {t0
           Tfun F.L (F.G 0 μ) (F.B 0 μ) (X k) (uNode (F.step N) n) ≤ -ε → envVec CI μ N (X k) n ≤ Cε * |psiHatVec CI μ N (X k) n|) :
     ThmAii F K m Kidx t0 U V cPC CPC CI := by
   intro hm1 hKidx hK hH hD
-  have hDc : DM F K (2 * Kidx + 1) := by rw [hKidx]; exact hD
-  exact thmAii_of_cases CI hnn hB hU hL (spectrumCovered CI) hKidx hK hH hDc rB rU rL
+  exact thmAii_of_cases CI hnn hB hU hL (spectrumCovered CI) hKidx hK hH hD rB rU rL
 
 /-- info: 'FormalResearch.JacobiEigenvectors.TheoremA.bulk_relative_collar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

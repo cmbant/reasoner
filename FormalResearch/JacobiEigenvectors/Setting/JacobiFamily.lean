@@ -151,16 +151,38 @@ structure DM {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Se
     |F.Gh μ (F.step N) s - ∑ j ∈ range (M + 1), F.step N ^ j * F.G j μ s| ≤ C * F.step N ^ (M + 1) ∧
     |F.Bh μ (F.step N) s - ∑ j ∈ range (M + 1), F.step N ^ j * F.B j μ s| ≤ C * F.step N ^ (M + 1)
 
-/-- `(E_K)` of eq:tha-AK, without `(H1)` (kept in `Hyp`): only the even jets `G_{2j}, B_{2j}`, `j <= K`, of class
-`C^{r - 5 j}` with `r >= r(max(2K-1, 0))`, and `G_h - sum_{j<=K} h^{2j} G_{2j} = O(h^{2K+2})` on `[0,L]`. -/
+/-- `(E_K^-)` / `(E_K)` of `thmA.tex` (`eq:tha-AK`), without `(H1)` (kept in `Hyp`): only the even jets `G_{2j}, B_{2j}`,
+`j <= K`, of class `C^{r - 5 j}` with `r >= r(max(2K-1, 0))`, and `G_h - sum_{j<=K} h^{2j} G_{2j} = O(h^{max (2K+1) 2})`
+on `[0,L]` (i.e. `h^2` at `K = 0` and `h^{2K+1}` at `K >= 1`, matching `(E_K^-)` for odd `m = 2K - 1`). -/
 structure EK {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (Kidx r : ℕ) : Prop where
   budget : regBudget (max (2 * Kidx - 1) 0) ≤ r
   reg : ∀ j ≤ Kidx, JetReg (F.G (2 * j)) K F.L (r - 5 * j) ∧ JetReg (F.B (2 * j)) K F.L (r - 5 * j)
   rem : ∃ C : ℝ, ∀ μ ∈ K, ∀ N : ℕ, ∀ s ∈ Icc 0 F.L,
     |F.Gh μ (F.step N) s - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * F.G (2 * j) μ s|
-        ≤ C * F.step N ^ (2 * Kidx + 2) ∧
+        ≤ C * F.step N ^ max (2 * Kidx + 1) 2 ∧
     |F.Bh μ (F.step N) s - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * F.B (2 * j) μ s|
-        ≤ C * F.step N ^ (2 * Kidx + 2)
+        ≤ C * F.step N ^ max (2 * Kidx + 1) 2
+
+/-- **The part of `(D_{2 Kidx+1})` (or `(D_{2 Kidx})` with top odd jet capped) that `sec:tha-standing` uses**
+(finding F-S6-7).  For the jets `G_{2j}, G_{2j+1}, B_{2j}, B_{2j+1}` (`j <= Kidx`) the regularity `C^{r - 5 j}` with
+`r >= regBudget (max (2 Kidx - 1) 0)` (so `C^2` and continuity for the jets `0, 1`), and the remainder
+`G_h - sum_{i <= 2 Kidx + 1} h^i G_i = O(h^{max (2 Kidx + 1) 2})` (`h^2` at `Kidx = 0`, `h^{2 Kidx + 1}` at `Kidx >= 1`). -/
+structure FrozenReg {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (Kidx r : ℕ) : Prop where
+  budget : regBudget (max (2 * Kidx - 1) 0) ≤ r
+  reg : ∀ j ≤ Kidx, JetReg (F.G (2 * j)) K F.L (r - 5 * j) ∧ JetReg (F.B (2 * j)) K F.L (r - 5 * j) ∧
+    JetReg (F.G (2 * j + 1)) K F.L (r - 5 * j) ∧ JetReg (F.B (2 * j + 1)) K F.L (r - 5 * j)
+  rem : ∃ C : ℝ, ∀ μ ∈ K, ∀ N : ℕ, ∀ s ∈ Icc 0 F.L,
+    |F.Gh μ (F.step N) s - ∑ i ∈ Finset.range (2 * Kidx + 1 + 1), F.step N ^ i * F.G i μ s|
+        ≤ C * F.step N ^ max (2 * Kidx + 1) 2 ∧
+    |F.Bh μ (F.step N) s - ∑ i ∈ Finset.range (2 * Kidx + 1 + 1), F.step N ^ i * F.B i μ s|
+        ≤ C * F.step N ^ max (2 * Kidx + 1) 2
+
+/-- **The consequences of `(D_{2 Kidx + 1})` (or `(D_{2 Kidx})` via `capJets`) used by `thm:A (ii)` and `thm:B`**
+(finding F-DD1): `(D_1)` and the regularity/remainder data `FrozenReg` of the frozen family, i.e. `(E_Kidx^-)` of
+the frozen matrices `J_h^{(t)}` with the budget `r >= r(max(2 Kidx - 1, 0))` (`FrozenReg`, with some `r`). -/
+structure StdDM {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (Kidx : ℕ) : Prop where
+  d1 : DM F K 1
+  frozen : ∃ r : ℕ, FrozenReg F K Kidx r
 
 /-! ### The hypotheses (H1)--(H3) on one pair of principal symbols -/
 

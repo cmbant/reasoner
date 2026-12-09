@@ -230,12 +230,34 @@ theorem glue_pair {ι : Type*} [Finite ι] (R : ι → ℝ → ℝ → Prop) (t 
   exact ⟨M, δ, hδ, fun i => (hδle i).trans (min_le_right _ _), fun i =>
     hmono i (C i) M (hm i) δ (hM i) ((hδle i).trans (min_le_left _ _)) ((hδle i).trans (min_le_right _ _)) (hR i)⟩
 
-open FormalResearch.JacobiEigenvectors.TheoremA in
+end FormalResearch.JacobiEigenvectors.Charts
+
+namespace FormalResearch.JacobiEigenvectors.Setting
+
+open FormalResearch.JacobiEigenvectors.Charts
+
+theorem FrozenReg.mono_set {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K K' : Set Par} {Kidx r : ℕ}
+    (h : FrozenReg F K Kidx r) (hK : K' ⊆ K) : FrozenReg F K' Kidx r :=
+  ⟨h.budget, fun j hj => ⟨JetReg.mono_set (h.reg j hj).1 hK, JetReg.mono_set (h.reg j hj).2.1 hK,
+      JetReg.mono_set (h.reg j hj).2.2.1 hK, JetReg.mono_set (h.reg j hj).2.2.2 hK⟩,
+    let ⟨C, hC⟩ := h.rem
+    ⟨C, fun μ hμ => hC μ (hK hμ)⟩⟩
+
+theorem StdDM.mono_set {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K K' : Set Par} {Kidx : ℕ}
+    (h : StdDM F K Kidx) (hK : K' ⊆ K) : StdDM F K' Kidx :=
+  ⟨h.d1.mono_set hK, let ⟨r, hr⟩ := h.frozen; ⟨r, hr.mono_set hK⟩⟩
+
+end FormalResearch.JacobiEigenvectors.Setting
+
+namespace FormalResearch.JacobiEigenvectors.Charts
+
+open Set FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors.TheoremA FormalResearch.JacobiEigenvectors.TheoremB
+
 /-- **`ThmAii` on a finite cover** (the statement): the constants `C`, `h_m` (and `C_eps`, `h_eps`) are uniform over `K`; every `mu in K` is assigned one piece `pick mu` containing it, and the *same*
 chart `CI (pick mu)` (hence the same vector `psiHat`) gives both the `h^m` bound and the relative clause for every `eps`, as in the paper. -/
 def ThmAiiCover {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (m Kidx : ℕ) (U V : ℝ → ℝ → ℝ) (cPC CPC : ℝ)
     {ι : Type*} (Kα : ι → Set Par) (t0α : ι → ℝ) (CI : ∀ i, ChartInputs F (Kα i) Kidx (t0α i) m (2 * Kidx) U V cPC CPC) : Prop :=
-  1 ≤ m → Kidx = (m + 1) / 2 → IsCompact K → HypOn F K → DM F K (2 * ((m + 1) / 2) + 1) →
+  1 ≤ m → Kidx = (m + 1) / 2 → IsCompact K → HypOn F K → StdDM F K Kidx →
     ∃ pick : (μ : Par) → μ ∈ K → ι, (∀ μ (hμ : μ ∈ K), μ ∈ Kα (pick μ hμ)) ∧
     (∃ C hm : ℝ, 0 < hm ∧ ∀ μ (hμ : μ ∈ K), ∀ N : ℕ, F.step N ≤ hm →
       ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
@@ -291,34 +313,6 @@ theorem thmAii_of_cover {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily P
     refine ⟨C, hm, hmp, fun μ hμ N hN X Um hE k n hn hT => ?_⟩
     exact hR (pick μ hμ) μ (hpick μ hμ) N hN (hN.trans (hmle _)) X Um hE k n hn hT
 
-end FormalResearch.JacobiEigenvectors.Charts
-
-namespace FormalResearch.JacobiEigenvectors.TheoremA.HypMorse
-
-open FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors.Charts
-
-theorem FrozenReg.mono_set {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K K' : Set Par} {Kidx r : ℕ}
-    (h : FrozenReg F K Kidx r) (hK : K' ⊆ K) : FrozenReg F K' Kidx r :=
-  ⟨h.budget, fun j hj => ⟨JetReg.mono_set (h.reg j hj).1 hK, JetReg.mono_set (h.reg j hj).2.1 hK,
-      JetReg.mono_set (h.reg j hj).2.2.1 hK, JetReg.mono_set (h.reg j hj).2.2.2 hK⟩,
-    let ⟨C, hC⟩ := h.rem
-    ⟨C, fun μ hμ => hC μ (hK hμ)⟩⟩
-
-end FormalResearch.JacobiEigenvectors.TheoremA.HypMorse
-
-namespace FormalResearch.JacobiEigenvectors.TheoremB
-
-open FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors.Charts
-
-theorem StdDM.mono_set {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K K' : Set Par} {Kidx : ℕ}
-    (h : StdDM F K Kidx) (hK : K' ⊆ K) : StdDM F K' Kidx :=
-  ⟨h.d1.mono_set hK, let ⟨r, hr⟩ := h.frozen; ⟨r, hr.mono_set hK⟩⟩
-
-end FormalResearch.JacobiEigenvectors.TheoremB
-
-namespace FormalResearch.JacobiEigenvectors.Charts
-
-open Set FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors.TheoremA FormalResearch.JacobiEigenvectors.TheoremB
 open scoped Matrix.Norms.L2Operator MatrixOrder Matrix
 
 /-- The conclusion of `ThmB` for the constants `C`, `hh` (the part of `ThmB` after the constants), on the parameter set `K` of the chart bundle. -/

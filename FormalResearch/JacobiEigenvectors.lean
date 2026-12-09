@@ -63,6 +63,7 @@ public import FormalResearch.JacobiEigenvectors.TheoremA.GeometryStatements
 public import FormalResearch.JacobiEigenvectors.TheoremA.EigenvalueStatements
 public import FormalResearch.JacobiEigenvectors.TheoremB.ComparisonMatrix
 public import FormalResearch.JacobiEigenvectors.TheoremB.StdDM
+public import FormalResearch.JacobiEigenvectors.TheoremB.CapJets
 public import FormalResearch.JacobiEigenvectors.TheoremB.Statements
 public import FormalResearch.JacobiEigenvectors.TheoremB.SpliceBulk
 public import FormalResearch.JacobiEigenvectors.TheoremB.TwoOrdersBulk

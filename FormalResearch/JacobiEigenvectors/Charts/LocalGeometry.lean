@@ -88,20 +88,22 @@ lemma frozen_bandLo_zero {Par : Type*} (F : SymbolFamily Par) (Kidx : ℕ) (μ :
 
 private lemma frozen_bandHi_contOn {Par : Type*} [TopologicalSpace Par]
     (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) {Kidx : ℕ}
-    (hD : DM F K (2 * Kidx + 1)) :
+    (hD : StdDM F K Kidx) :
     ContinuousOn (frozenFamily F Kidx).bandHi (paramSet K 1) := by
   have hP1 : IsCompact (paramSet K 1) := hK.prod isCompact_Icc
+  obtain ⟨r, hFR⟩ := hD.frozen
   have hR : CoreReg (frozenFamily F Kidx) (paramSet K 1) 2 :=
-    coreReg_of_EK hP1 (HypMorse.EK_frozen_of_reg 1 (HypMorse.frozenReg_of_dm hD))
+    coreReg_of_EK hP1 (HypMorse.EK_frozen_of_reg 1 hFR)
   exact continuousOn_iff_continuous_restrict.mpr hR.contBandHi
 
 private lemma frozen_bandLo_contOn {Par : Type*} [TopologicalSpace Par]
     (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) {Kidx : ℕ}
-    (hD : DM F K (2 * Kidx + 1)) :
+    (hD : StdDM F K Kidx) :
     ContinuousOn (frozenFamily F Kidx).bandLo (paramSet K 1) := by
   have hP1 : IsCompact (paramSet K 1) := hK.prod isCompact_Icc
+  obtain ⟨r, hFR⟩ := hD.frozen
   have hR : CoreReg (frozenFamily F Kidx) (paramSet K 1) 2 :=
-    coreReg_of_EK hP1 (HypMorse.EK_frozen_of_reg 1 (HypMorse.frozenReg_of_dm hD))
+    coreReg_of_EK hP1 (HypMorse.EK_frozen_of_reg 1 hFR)
   have hNeg : ContinuousOn (fun p => -((negFamily (frozenFamily F Kidx)).bandHi p)) (paramSet K 1) :=
     (continuousOn_iff_continuous_restrict.mpr (hR.neg).contBandHi).neg
   have heq : (fun p : Par × ℝ => -((negFamily (frozenFamily F Kidx)).bandHi p)) =
@@ -151,8 +153,9 @@ theorem local_cover_of_geom_strict {Par : Type*} [TopologicalSpace Par] (F : Sym
   have hε_up : ε ≤ δup / 2 := (min_le_right _ _).trans (min_le_left _ _)
   have hε_lo : ε ≤ δlo / 2 := (min_le_right _ _).trans (min_le_right _ _)
   have hP0 : (μ0, (0 : ℝ)) ∈ paramSet K 1 := ⟨hμ0, by norm_num⟩
-  have hContHi := frozen_bandHi_contOn F hK hD (Kidx := 0) (μ0, 0) hP0
-  have hContLo := frozen_bandLo_contOn F hK hD (Kidx := 0) (μ0, 0) hP0
+  have hS0 : StdDM F K 0 := ⟨hD, _, HypMorse.frozenReg_of_dm (Kidx := 0) hD⟩
+  have hContHi := frozen_bandHi_contOn F hK hS0 (Kidx := 0) (μ0, 0) hP0
+  have hContLo := frozen_bandLo_contOn F hK hS0 (Kidx := 0) (μ0, 0) hP0
   have hW1 : {p : Par × ℝ | |(frozenFamily F 0).bandHi p - F.bandHi μ0| < ε} ∈
       𝓝[paramSet K 1] (μ0, (0 : ℝ)) := by
     have heq : (frozenFamily F 0).bandHi (μ0, 0) = F.bandHi μ0 := frozen_bandHi_zero F 0 μ0
@@ -746,7 +749,7 @@ theorem softMirror_geom_of_left {Par : Type*} (F : SymbolFamily Par) (P : Set Pa
 on compact `K × [-1, 1]` yields `t0 ∈ (0, 1]` with `|bandHi (μ, t) - bandHi (μ, 0)| ≤ ρ`. -/
 theorem softPhase_bandHi_close {Par : Type*} [TopologicalSpace Par]
     (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (Kidx : ℕ)
-    (hD : DM F K (2 * Kidx + 1)) {ρ : ℝ} (hρ : 0 < ρ) :
+    (hD : StdDM F K Kidx) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ t0 : ℝ, 0 < t0 ∧ t0 ≤ 1 ∧ ∀ μ ∈ K, ∀ t ∈ Icc (-t0) t0,
       |(frozenFamily F Kidx).bandHi (μ, t) - (frozenFamily F Kidx).bandHi (μ, 0)| ≤ ρ := by
   rcases K.eq_empty_or_nonempty with rfl | hK_ne

@@ -47,7 +47,7 @@ theorem soft_lat_diff (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (h
             (pcPiP (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α)))
             (pcPiM (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α))) ux (F.step N) i -
           pcRowM F uc (D.zeta μ α) (D.mu0 μ α) (mu2 μ α) μ ux (F.step N) i| ≤
-          Cd * F.step N ^ 4 := by
+          Cd * F.step N ^ 3 := by
   have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR6 (by norm_num)
   have huc_cont : ContinuousOn uc K := continuousOn_uc_of_hyp F hH hR2 uc huc_spec
@@ -72,12 +72,12 @@ theorem soft_lat_diff (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (h
   have hpp_m := hPP_err μ hμ N hh0P' (ux - h / 2)
     ⟨by linarith [hux.1, D.hε], by linarith [hux.2, D.hε]⟩
   have hqq_e : |weberQQ F μ N X (uc μ + ux) h -
-      pcQQM F uc (D.zeta μ α) (D.mu0 μ α) μ ux h| ≤ CR' * h ^ 4 := by
+      pcQQM F uc (D.zeta μ α) (D.mu0 μ α) μ ux h| ≤ CR' * h ^ 3 := by
     have hs_in : uc μ + ux ∈ Icc 0 F.L :=
       ⟨by linarith only [(D.uc_eps μ hμ).1, hux.1, D.hε], by linarith only [(D.uc_eps μ hμ).2, hux.2, D.hε]⟩
     have hrem := (hCR μ hμ N (uc μ + ux) hs_in).2
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.mul_zero, pow_zero, one_mul,
-      Nat.mul_one, show 2 * 1 + 2 = 4 from rfl] at hrem
+      Nat.mul_one, show max (2 * 1 + 1) 2 = 3 from rfl] at hrem
     have hdisp := D.disp μ hμ α (Icc_subset_Icc (by linarith only [hδ2_le0, hα.1, hα.2, D.hδ0]) hδ2_le0 hα) ux hux
     have hq_eq : weberQQ F μ N X (uc μ + ux) h - pcQQM F uc (D.zeta μ α) (D.mu0 μ α) μ ux h =
         -(F.Bh μ h (uc μ + ux) - (F.B 0 μ (uc μ + ux) + h ^ 2 * F.B 2 μ (uc μ + ux))) := by
@@ -87,13 +87,13 @@ theorem soft_lat_diff (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (h
       linarith only [hαX]
     rw [hq_eq, abs_neg]
     exact hrem.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
-  have hpow : 0 ≤ h ^ 4 := by positivity
+  have hpow : 0 ≤ h ^ 3 := by positivity
   have hPiu := hPi ux hux_th
   have hgp' := hgp
   have t3 : |(weberQQ F μ N X (uc μ + ux) h - pcQQM F uc (D.zeta μ α) (D.mu0 μ α) μ ux h) *
-      pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) ux| ≤ CR' * Bg * h ^ 4 := by
+      pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) ux| ≤ CR' * Bg * h ^ 3 := by
     rw [abs_mul]
-    calc _ ≤ (CR' * h ^ 4) * Bg := mul_le_mul hqq_e hg0 (abs_nonneg _) (by positivity)
+    calc _ ≤ (CR' * h ^ 3) * Bg := mul_le_mul hqq_e hg0 (abs_nonneg _) (by positivity)
       _ = _ := by ring
   have key : ∀ j : Fin 2,
       |(pcPP F μ N (uc μ + (ux + h / 2)) h - pcPPM F uc μ (ux + h / 2) h) *
@@ -101,21 +101,21 @@ theorem soft_lat_diff (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (h
             pcPiP (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α)) ux h 0 j) +
         (pcPP F μ N (uc μ + (ux - h / 2)) h - pcPPM F uc μ (ux - h / 2) h) *
           (pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) (ux - h) *
-            pcPiM (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α)) ux h 0 j)| ≤ 2 * CP * Bg * Bp * h ^ 4 := by
+            pcPiM (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α)) ux h 0 j)| ≤ 2 * CP * Bg * Bp * h ^ 3 := by
     intro j
     have hPj := hPi ux hux_th 0 j
     have t1 : |(pcPP F μ N (uc μ + (ux + h / 2)) h - pcPPM F uc μ (ux + h / 2) h) *
         (pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) (ux + h) *
-          pcPiP (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α)) ux h 0 j)| ≤ CP * Bg * Bp * h ^ 4 := by
+          pcPiP (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α)) ux h 0 j)| ≤ CP * Bg * Bp * h ^ 3 := by
       rw [abs_mul, abs_mul]
-      calc _ ≤ (CP * h ^ 4) * (Bg * Bp) :=
+      calc _ ≤ (CP * h ^ 3) * (Bg * Bp) :=
             mul_le_mul hpp_p (mul_le_mul hgp hPj.1 (abs_nonneg _) hBg) (by positivity) (by positivity)
         _ = _ := by ring
     have t2 : |(pcPP F μ N (uc μ + (ux - h / 2)) h - pcPPM F uc μ (ux - h / 2) h) *
         (pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) (ux - h) *
-          pcPiM (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α)) ux h 0 j)| ≤ CP * Bg * Bp * h ^ 4 := by
+          pcPiM (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α)) ux h 0 j)| ≤ CP * Bg * Bp * h ^ 3 := by
       rw [abs_mul, abs_mul]
-      calc _ ≤ (CP * h ^ 4) * (Bg * Bp) :=
+      calc _ ≤ (CP * h ^ 3) * (Bg * Bp) :=
             mul_le_mul hpp_m (mul_le_mul hgm hPj.2 (abs_nonneg _) hBg) (by positivity) (by positivity)
         _ = _ := by ring
     have h12 := abs_add_le
@@ -146,7 +146,7 @@ theorem soft_lat_diff (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (h
         pcRowM F uc (D.zeta μ α) (D.mu0 μ α) (mu2 μ α) μ ux h 0| ≤ _
     rw [e]
     calc _ ≤ _ := abs_sub _ _
-      _ ≤ (2 * CP * Bg * Bp + CR' * Bg) * h ^ 4 := by linarith only [key 0, t3]
+      _ ≤ (2 * CP * Bg * Bp + CR' * Bg) * h ^ 3 := by linarith only [key 0, t3]
   · have e : defectRow (fun x h' => pcPP F μ N (uc μ + x) h') (fun x h' => weberQQ F μ N X (uc μ + x) h')
           (fun x _ => pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) x) (fun _ _ => 0)
           (pcPiP (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α)))
@@ -165,7 +165,7 @@ theorem soft_lat_diff (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (h
           (pcPiM (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α))) ux h 1 -
         pcRowM F uc (D.zeta μ α) (D.mu0 μ α) (mu2 μ α) μ ux h 1| ≤ _
     rw [e]
-    have hnn : 0 ≤ CR' * Bg * h ^ 4 := by positivity
+    have hnn : 0 ≤ CR' * Bg * h ^ 3 := by positivity
     linarith only [key 1, hnn]
 
 /-- info: 'FormalResearch.JacobiEigenvectors.Charts.soft_lat_diff' depends on axioms: [propext, Classical.choice, Quot.sound] -/

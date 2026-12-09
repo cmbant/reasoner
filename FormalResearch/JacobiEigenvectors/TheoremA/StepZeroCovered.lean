@@ -245,10 +245,10 @@ theorem spectrumCovered_of_dm1 {Par : Type*} [TopologicalSpace Par] {F : SymbolF
       · linarith
       · linarith
 
-/-- **The three cases of `def:tha-Psihat` exhaust the spectrum** (frozen statement `SpectrumCovered`): `spectrumCovered_of_dm1` with `(D_1)` from `(D_{2 Kidx+1})`. -/
+/-- **The three cases of `def:tha-Psihat` exhaust the spectrum** (frozen statement `SpectrumCovered`): `spectrumCovered_of_dm1` with `(D_1)` from `StdDM`. -/
 theorem spectrumCovered {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {m q : ℕ}
     {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ} (CI : ChartInputs F K Kidx t0 m q U V cPC CPC) : SpectrumCovered CI :=
-  fun _ hK hH hD => spectrumCovered_of_dm1 CI hK hH (dm_mono F K (by omega) hK hD)
+  fun _ hK hH hD => spectrumCovered_of_dm1 CI hK hH hD.d1
 
 /-- info: 'FormalResearch.JacobiEigenvectors.TheoremA.spectrumCovered_of_dm1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

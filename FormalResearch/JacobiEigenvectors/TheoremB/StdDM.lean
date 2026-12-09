@@ -38,13 +38,7 @@ open FormalResearch.JacobiEigenvectors.Setting FormalResearch.JacobiEigenvectors
 
 variable {Par : Type*} [TopologicalSpace Par]
 
-/-- **The consequences of `(D_{2 Kidx + 1})` used by `thm:B`** (finding F-DD1): `(D_1)` and the regularity/remainder data `FrozenReg` of the frozen family, i.e. `(E_Kidx)` of the frozen matrices
-`J_h^{(t)}` with the budget `r >= r(max(2 Kidx - 1, 0))` (`HypMorse.FrozenReg`, with some `r`). -/
-structure StdDM (F : SymbolFamily Par) (K : Set Par) (Kidx : ℕ) : Prop where
-  d1 : DM F K 1
-  frozen : ∃ r : ℕ, HypMorse.FrozenReg F K Kidx r
-
-/-- `(D_{2 Kidx + 1})` on a compact set implies `StdDM`. -/
+/-- `(D_{2 Kidx + 1})` on a compact set implies `StdDM` (defined in `Setting/JacobiFamily.lean`). -/
 theorem stdDM_of_dm {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} (hK : IsCompact K) (hD : DM F K (2 * Kidx + 1)) :
     StdDM F K Kidx :=
   ⟨dm_mono F K (by omega) hK hD, _, HypMorse.frozenReg_of_dm hD⟩

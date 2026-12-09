@@ -2240,22 +2240,10 @@ lemma frozen_identity_B {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily P
   rw [hA, hB, hBh]
   ring
 
-/-- **The part of `(D_{2 Kidx+1})` that `sec:tha-standing` uses** (finding F-S6-7).  For the jets `G_{2j}, G_{2j+1}, B_{2j}, B_{2j+1}` (`j <= Kidx`) the regularity `C^{r - 5 j}` with
-`r >= regBudget (max (2 Kidx - 1) 0)` (so `C^2` and continuity for the jets `0, 1`), and the remainder `G_h - sum_{i <= 2 Kidx + 1} h^i G_i = O(h^{2 Kidx + 2})`.  `DM F K (2 Kidx + 1)` gives it with
-`r = regBudget (2 Kidx + 1)` (`frozenReg_of_dm`); the truncated family `tilde J_h^{[M]}` (jets `0` beyond `M`, no remainder), which has only `(D_M)`, `M >= 2 Kidx - 1`, satisfies it with `r = regBudget M`
-(`frozenReg_trunc`, `TheoremA/SpectrumAssemblyBulk.lean`). -/
-structure FrozenReg {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par) (K : Set Par) (Kidx r : ℕ) : Prop where
-  budget : regBudget (max (2 * Kidx - 1) 0) ≤ r
-  reg : ∀ j ≤ Kidx, JetReg (F.G (2 * j)) K F.L (r - 5 * j) ∧ JetReg (F.B (2 * j)) K F.L (r - 5 * j) ∧
-    JetReg (F.G (2 * j + 1)) K F.L (r - 5 * j) ∧ JetReg (F.B (2 * j + 1)) K F.L (r - 5 * j)
-  rem : ∃ C : ℝ, ∀ μ ∈ K, ∀ N : ℕ, ∀ s ∈ Icc 0 F.L,
-    |F.Gh μ (F.step N) s - ∑ i ∈ Finset.range (2 * Kidx + 1 + 1), F.step N ^ i * F.G i μ s| ≤ C * F.step N ^ (2 * Kidx + 2) ∧
-    |F.Bh μ (F.step N) s - ∑ i ∈ Finset.range (2 * Kidx + 1 + 1), F.step N ^ i * F.B i μ s| ≤ C * F.step N ^ (2 * Kidx + 2)
-
 /-- `DM F K (2 Kidx + 1)` gives `FrozenReg` (with `r = regBudget (2 Kidx + 1)`). -/
 theorem frozenReg_of_dm {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ}
     (hDM : DM F K (2 * Kidx + 1)) : FrozenReg F K Kidx (regBudget (2 * Kidx + 1)) := by
-  refine ⟨?_, fun j hj => ?_, hDM.rem⟩
+  refine ⟨?_, fun j hj => ?_, ?_⟩
   · unfold regBudget; omega
   · have hG := hDM.reg (2 * j) (by omega)
     have hG1 := hDM.reg (2 * j + 1) (by omega)
@@ -2264,6 +2252,35 @@ theorem frozenReg_of_dm {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily P
     rw [e1] at hG
     rw [e2] at hG1
     exact ⟨hG.1, hG.2, hG1.1, hG1.2⟩
+  · obtain ⟨C, hC⟩ := hDM.rem
+    set Λ : ℝ := max 1 F.L
+    have hΛ1 : 1 ≤ Λ := le_max_left _ _
+    have hΛL : F.L ≤ Λ := le_max_right _ _
+    refine ⟨|C| * Λ, fun μ hμ N s hs => ?_⟩
+    obtain ⟨hG, hB⟩ := hC μ hμ N s hs
+    have hst : 0 < F.step N := FormalResearch.JB.stepSize_pos F.L_pos N
+    have hsL : F.step N ≤ Λ := by
+      have : F.step N ≤ F.L := by
+        unfold SymbolFamily.step FormalResearch.JB.stepSize
+        exact div_le_self F.L_pos.le (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)])
+      exact this.trans hΛL
+    have hpow : F.step N ^ (2 * Kidx + 1 + 1) ≤ Λ * F.step N ^ max (2 * Kidx + 1) 2 := by
+      have hd : 2 * Kidx + 1 + 1 - max (2 * Kidx + 1) 2 ≤ 1 := by omega
+      have h1 : F.step N ^ (2 * Kidx + 1 + 1) =
+          F.step N ^ (2 * Kidx + 1 + 1 - max (2 * Kidx + 1) 2) * F.step N ^ max (2 * Kidx + 1) 2 := by
+        rw [← pow_add]; congr 1; omega
+      rw [h1]
+      refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hst.le _)
+      calc F.step N ^ (2 * Kidx + 1 + 1 - max (2 * Kidx + 1) 2)
+            ≤ Λ ^ (2 * Kidx + 1 + 1 - max (2 * Kidx + 1) 2) := pow_le_pow_left₀ hst.le hsL _
+        _ ≤ Λ ^ 1 := pow_le_pow_right₀ hΛ1 hd
+        _ = Λ := pow_one Λ
+    have hbd : C * F.step N ^ (2 * Kidx + 1 + 1) ≤ |C| * Λ * F.step N ^ max (2 * Kidx + 1) 2 := by
+      calc C * F.step N ^ (2 * Kidx + 1 + 1)
+            ≤ |C| * F.step N ^ (2 * Kidx + 1 + 1) := mul_le_mul_of_nonneg_right (le_abs_self C) (pow_nonneg hst.le _)
+        _ ≤ |C| * (Λ * F.step N ^ max (2 * Kidx + 1) 2) := mul_le_mul_of_nonneg_left hpow (abs_nonneg C)
+        _ = |C| * Λ * F.step N ^ max (2 * Kidx + 1) 2 := by ring
+    exact ⟨hG.trans hbd, hB.trans hbd⟩
 
 /-- `(E_K)` for the frozen family on `paramSet K t0`, with the regularity `r` of `FrozenReg`. -/
 lemma EK_frozen_of_reg {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (t0 : ℝ)

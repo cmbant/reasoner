@@ -237,12 +237,13 @@ theorem bondA_bound_of_EK [TopologicalSpace Par] (F : SymbolFamily Par) (P : Set
       have := abs_add_le (F.Gh μ (F.step N) s - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * F.G (2 * j) μ s)
         (∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * F.G (2 * j) μ s)
       rwa [sub_add_cancel] at this
-    have hpow : F.step N ^ (2 * Kidx + 2) ≤ Λ ^ (2 * Kidx + 2) := pow_le_pow_left₀ hstep0.le hstepL _
+    have hpow : F.step N ^ max (2 * Kidx + 1) 2 ≤ Λ ^ (2 * Kidx + 2) :=
+      (pow_le_pow_left₀ hstep0.le hstepL _).trans (pow_le_pow_right₀ hΛ1 (by omega))
     have hremb : |F.Gh μ (F.step N) s - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * F.G (2 * j) μ s|
         ≤ |Cr| * Λ ^ (2 * Kidx + 2) := by
-      calc _ ≤ Cr * F.step N ^ (2 * Kidx + 2) := hrem
-        _ ≤ |Cr * F.step N ^ (2 * Kidx + 2)| := le_abs_self _
-        _ = |Cr| * F.step N ^ (2 * Kidx + 2) := by rw [abs_mul, abs_of_nonneg (pow_nonneg hstep0.le _)]
+      calc _ ≤ Cr * F.step N ^ max (2 * Kidx + 1) 2 := hrem
+        _ ≤ |Cr * F.step N ^ max (2 * Kidx + 1) 2| := le_abs_self _
+        _ = |Cr| * F.step N ^ max (2 * Kidx + 1) 2 := by rw [abs_mul, abs_of_nonneg (pow_nonneg hstep0.le _)]
         _ ≤ |Cr| * Λ ^ (2 * Kidx + 2) := mul_le_mul_of_nonneg_left hpow (abs_nonneg _)
     have hsum : |∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * F.G (2 * j) μ s| ≤ Λ ^ (2 * Kidx + 2) * Bs := by
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_

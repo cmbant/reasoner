@@ -381,38 +381,38 @@ theorem EK_mono_idx {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} 
       rw [Finset.sum_range_add_sum_Ico _ (by omega)]
     have htail : ∀ f : ℕ → ℝ, (∀ j ≤ Kd, |f j| ≤ CJ) →
         |∑ j ∈ Finset.Ico (Kd' + 1) (Kd + 1), hh ^ (2 * j) * f j| ≤
-          CJ * ((Kd : ℝ) + 1) * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) := by
+          CJ * ((Kd : ℝ) + 1) * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 := by
       intro f hf
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
       have hterm : ∀ j ∈ Finset.Ico (Kd' + 1) (Kd + 1), |hh ^ (2 * j) * f j| ≤
-          CJ * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) := by
+          CJ * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 := by
         intro j hj
         obtain ⟨hj1, hj2⟩ := Finset.mem_Ico.mp hj
-        have e : hh ^ (2 * j) = hh ^ (2 * Kd' + 2) * hh ^ (2 * j - (2 * Kd' + 2)) := by
+        have e : hh ^ (2 * j) = hh ^ max (2 * Kd' + 1) 2 * hh ^ (2 * j - max (2 * Kd' + 1) 2) := by
           rw [← pow_add]; congr 1; omega
         rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ hh ^ (2 * j)), e]
-        have h1 := hpow (2 * j - (2 * Kd' + 2)) (by omega)
+        have h1 := hpow (2 * j - max (2 * Kd' + 1) 2) (by omega)
         have hfj := hf j (by omega)
-        calc hh ^ (2 * Kd' + 2) * hh ^ (2 * j - (2 * Kd' + 2)) * |f j|
-            ≤ hh ^ (2 * Kd' + 2) * Λ ^ (2 * Kd + 2) * CJ := by
+        calc hh ^ max (2 * Kd' + 1) 2 * hh ^ (2 * j - max (2 * Kd' + 1) 2) * |f j|
+            ≤ hh ^ max (2 * Kd' + 1) 2 * Λ ^ (2 * Kd + 2) * CJ := by
               apply mul_le_mul (mul_le_mul_of_nonneg_left h1 (by positivity)) hfj (abs_nonneg _) (by positivity)
-          _ = CJ * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) := by ring
+          _ = CJ * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 := by ring
       calc ∑ j ∈ Finset.Ico (Kd' + 1) (Kd + 1), |hh ^ (2 * j) * f j|
-          ≤ ∑ j ∈ Finset.Ico (Kd' + 1) (Kd + 1), CJ * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) := Finset.sum_le_sum hterm
-        _ = ((Kd + 1 - (Kd' + 1) : ℕ) : ℝ) * (CJ * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2)) := by
+          ≤ ∑ j ∈ Finset.Ico (Kd' + 1) (Kd + 1), CJ * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 := Finset.sum_le_sum hterm
+        _ = ((Kd + 1 - (Kd' + 1) : ℕ) : ℝ) * (CJ * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2) := by
             rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
-        _ ≤ ((Kd : ℝ) + 1) * (CJ * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2)) := by
+        _ ≤ ((Kd : ℝ) + 1) * (CJ * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2) := by
             have hCJ0 : 0 ≤ CJ := (abs_nonneg _).trans (hCJj 0 (Nat.zero_le _))
             apply mul_le_mul_of_nonneg_right _ (by positivity)
             have : ((Kd + 1 - (Kd' + 1) : ℕ) : ℝ) ≤ (Kd : ℝ) + 1 := by
               have : (Kd + 1 - (Kd' + 1) : ℕ) ≤ Kd + 1 := by omega
               exact_mod_cast this
             exact this
-        _ = CJ * ((Kd : ℝ) + 1) * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) := by ring
+        _ = CJ * ((Kd : ℝ) + 1) * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 := by ring
     have hmain : ∀ (a : ℝ) (f : ℕ → ℝ), (∀ j ≤ Kd, |f j| ≤ CJ) →
-        |a - ∑ j ∈ Finset.range (Kd + 1), hh ^ (2 * j) * f j| ≤ C * hh ^ (2 * Kd + 2) →
+        |a - ∑ j ∈ Finset.range (Kd + 1), hh ^ (2 * j) * f j| ≤ C * hh ^ max (2 * Kd + 1) 2 →
         |a - ∑ j ∈ Finset.range (Kd' + 1), hh ^ (2 * j) * f j| ≤
-          (|C| + CJ * ((Kd : ℝ) + 1)) * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) := by
+          (|C| + CJ * ((Kd : ℝ) + 1)) * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 := by
       intro a f hf hrem
       have e : a - ∑ j ∈ Finset.range (Kd' + 1), hh ^ (2 * j) * f j =
           (a - ∑ j ∈ Finset.range (Kd + 1), hh ^ (2 * j) * f j) +
@@ -420,17 +420,17 @@ theorem EK_mono_idx {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} 
         rw [hsplit f]; ring
       rw [e]
       refine (abs_add_le _ _).trans ?_
-      have h1 : C * hh ^ (2 * Kd + 2) ≤ |C| * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) := by
-        have e2 : hh ^ (2 * Kd + 2) = hh ^ (2 * Kd' + 2) * hh ^ (2 * Kd - 2 * Kd') := by
+      have h1 : C * hh ^ max (2 * Kd + 1) 2 ≤ |C| * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 := by
+        have e2 : hh ^ max (2 * Kd + 1) 2 = hh ^ max (2 * Kd' + 1) 2 * hh ^ (max (2 * Kd + 1) 2 - max (2 * Kd' + 1) 2) := by
           rw [← pow_add]; congr 1; omega
-        have h3 := hpow (2 * Kd - 2 * Kd') (by omega)
-        calc C * hh ^ (2 * Kd + 2) ≤ |C| * hh ^ (2 * Kd + 2) := mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
-          _ = |C| * (hh ^ (2 * Kd' + 2) * hh ^ (2 * Kd - 2 * Kd')) := by rw [e2]
-          _ ≤ |C| * (hh ^ (2 * Kd' + 2) * Λ ^ (2 * Kd + 2)) :=
+        have h3 := hpow (max (2 * Kd + 1) 2 - max (2 * Kd' + 1) 2) (by omega)
+        calc C * hh ^ max (2 * Kd + 1) 2 ≤ |C| * hh ^ max (2 * Kd + 1) 2 := mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
+          _ = |C| * (hh ^ max (2 * Kd' + 1) 2 * hh ^ (max (2 * Kd + 1) 2 - max (2 * Kd' + 1) 2)) := by rw [e2]
+          _ ≤ |C| * (hh ^ max (2 * Kd' + 1) 2 * Λ ^ (2 * Kd + 2)) :=
               mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h3 (by positivity)) (abs_nonneg _)
-          _ = |C| * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) := by ring
+          _ = |C| * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 := by ring
       have h2 := htail f hf
-      calc _ ≤ |C| * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) + CJ * ((Kd : ℝ) + 1) * Λ ^ (2 * Kd + 2) * hh ^ (2 * Kd' + 2) :=
+      calc _ ≤ |C| * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 + CJ * ((Kd : ℝ) + 1) * Λ ^ (2 * Kd + 2) * hh ^ max (2 * Kd' + 1) 2 :=
             add_le_add (hrem.trans h1) h2
         _ = _ := by ring
     obtain ⟨hG, hB⟩ := hC μ hμ N s hs

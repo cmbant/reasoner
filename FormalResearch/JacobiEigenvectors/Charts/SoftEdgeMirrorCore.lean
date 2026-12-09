@@ -355,7 +355,7 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
   set Ccas_m' : ℝ := max M.Ccas_m 0
   set Cdef1_m' : ℝ := max M.Cdef1_m 0
   set Cdef0_rem' : ℝ := max M.Cdef0_rem 0
-  set Ccas_tot : ℝ := CP * M.Bg0 ^ 2 * Bp' * F.L ^ 2 + Ccas_m'
+  set Ccas_tot : ℝ := CP * M.Bg0 ^ 2 * Bp' * F.L + Ccas_m'
   set h_thresh : ℝ := min (min (min 1 F.L) (min h0P (min (η / 2) (M.εc / 2))))
     (min (min (M.δp / 2) (M.δcas / 2)) (min (min (M.δdef1 / 2) (M.δdef0 / 2)) (Real.sqrt (1 / (2 * (Ccas_tot + 1))))))
   have hh_thresh : 0 < h_thresh := by
@@ -363,7 +363,7 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
     have h1 : 0 < Real.sqrt (1 / (2 * (Ccas_tot + 1))) := Real.sqrt_pos.mpr (by have := M.hBg0_nn; positivity)
     have := M.hεc; have := M.hδp; have := M.hδcas; have := M.hδdef1; have := M.hδdef0; positivity
   obtain ⟨N1_PC, hN1_PC⟩ := exists_step_le F hh_thresh
-  set KDPC : ℝ := M.C_A2_rho * (1 + 4 * M.Cmu2) + Cdef0_rem' + Cdef1_m' + (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * F.L
+  set KDPC : ℝ := M.C_A2_rho * (1 + 4 * M.Cmu2) + Cdef0_rem' + Cdef1_m' + (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0)
   set g0PC : Par → ℝ → ℝ → ℝ := fun μ α x => pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) x
   have hPC_def : ∀ μ ∈ K, ∀ X, |X - F.bandHi μ| ≤ M.δ2 → ∀ N ≥ N1_PC,
       let h := F.step N
@@ -404,8 +404,8 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
         hle_th.trans (((min_le_right _ _).trans (min_le_right _ _)).trans (min_le_right _ _))
       have h2 : h ^ 2 ≤ 1 / (2 * (Ccas_tot + 1)) := by
         calc h ^ 2 ≤ (Real.sqrt (1 / (2 * (Ccas_tot + 1)))) ^ 2 := pow_le_pow_left₀ hh.le h1 2
-          _ = 1 / (2 * (Ccas_tot + 1)) := Real.sq_sqrt (by have := M.hBg0_nn; positivity)
-      have hpos : (0 : ℝ) < 2 * (Ccas_tot + 1) := by have := M.hBg0_nn; positivity
+          _ = 1 / (2 * (Ccas_tot + 1)) := Real.sq_sqrt (by have := F.L_pos; have := M.hBg0_nn; positivity)
+      have hpos : (0 : ℝ) < 2 * (Ccas_tot + 1) := by have := F.L_pos; have := M.hBg0_nn; positivity
       have h3 := (le_div_iff₀ hpos).mp h2
       nlinarith only [h3, sq_nonneg h]
     have hα_bd : |α| ≤ M.δ2 := by dsimp only [α]; rwa [abs_sub_comm]
@@ -447,20 +447,18 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
       have hdiff : |Fcas (fun x h' => pcPP F μ N (uc μ + x) h') (fun x _ => g0PC μ α x) (fun _ _ => 0)
             (pcPiM (D.zeta μ α) μhM) sx h -
           Fcas ppM (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiM (D.zeta μ α) μhM) sx h| ≤
-          CP * M.Bg0 ^ 2 * Bp' * F.L ^ 2 * h ^ 2 := by
+          CP * M.Bg0 ^ 2 * Bp' * F.L * h ^ 2 := by
         rw [Fcas_g_formula, Fcas_g_formula, ← sub_mul, abs_mul, abs_mul, abs_mul]
         have h1 : |g0PC μ α (sx + h / 2)| ≤ M.Bg0 := by rw [abs_of_pos (lt_of_lt_of_le M.hgm_pos hgp.1)]; exact hgp.2
         have h2 : |g0PC μ α (sx - h / 2)| ≤ M.Bg0 := by rw [abs_of_pos (lt_of_lt_of_le M.hgm_pos hgm.1)]; exact hgm.2
         have h3 : |pcPiM (D.zeta μ α) μhM (sx + h / 2) h 0 1| ≤ Bp' := hpm.trans (le_max_left _ _)
-        have h4 : h ^ 4 ≤ F.L ^ 2 * h ^ 2 := by
-          have hsq : h ^ 2 ≤ F.L ^ 2 := pow_le_pow_left₀ hh.le hhL 2
-          nlinarith only [hsq, sq_nonneg h]
+        have h32 : h ^ 3 ≤ F.L * h ^ 2 := by nlinarith only [hhL, sq_nonneg h]
         have := M.hBg0_nn
-        calc _ ≤ (CP * h ^ 4) * (M.Bg0 * (M.Bg0 * Bp')) :=
+        calc _ ≤ (CP * h ^ 3) * (M.Bg0 * (M.Bg0 * Bp')) :=
               mul_le_mul hpp_e (mul_le_mul h1 (mul_le_mul h2 h3 (abs_nonneg _) M.hBg0_nn)
                 (by positivity) M.hBg0_nn) (by positivity) (by positivity)
-          _ = CP * M.Bg0 ^ 2 * Bp' * h ^ 4 := by ring
-          _ ≤ CP * M.Bg0 ^ 2 * Bp' * (F.L ^ 2 * h ^ 2) := mul_le_mul_of_nonneg_left h4 (by positivity)
+          _ = CP * M.Bg0 ^ 2 * Bp' * h ^ 3 := by ring
+          _ ≤ CP * M.Bg0 ^ 2 * Bp' * (F.L * h ^ 2) := mul_le_mul_of_nonneg_left h32 (by positivity)
           _ = _ := by ring
       have hmod' : |Fcas ppM (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiM (D.zeta μ α) μhM) sx h - (-1)| ≤ Ccas_m' * h ^ 2 := by
         rw [sq_abs] at hmod; exact hmod.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))
@@ -469,7 +467,7 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
         (Fcas ppM (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiM (D.zeta μ α) μhM) sx h) (-1)
       have htot : |Fcas (fun x h' => pcPP F μ N (uc μ + x) h') (fun x _ => g0PC μ α x) (fun _ _ => 0)
             (pcPiM (D.zeta μ α) μhM) sx h - (-1)| ≤ 1 / 2 := by
-        have : CP * M.Bg0 ^ 2 * Bp' * F.L ^ 2 * h ^ 2 + Ccas_m' * h ^ 2 = Ccas_tot * h ^ 2 := by dsimp only [Ccas_tot]; ring
+        have : CP * M.Bg0 ^ 2 * Bp' * F.L * h ^ 2 + Ccas_m' * h ^ 2 = Ccas_tot * h ^ 2 := by dsimp only [Ccas_tot]; ring
         linarith only [htri, hdiff, hmod', this, hh_cas]
       have hneg_le := (abs_le.mp htot).2
       have hle_neg : (1 / 2 : ℝ) ≤ -(Fcas (fun x h' => pcPP F μ N (uc μ + x) h') (fun x _ => g0PC μ α x) (fun _ _ => 0)
@@ -496,12 +494,12 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
       have hg0 := M.hg0_bd μ hμ α hαI ux ⟨by linarith only [hux_in.1, M.hεc], by linarith only [hux_in.2, M.hεc]⟩
       have hpp_p := hPP_err μ hμ N hh0P' (ux + h / 2) ⟨by linarith only [hux_in.1, hh, D.hε], by linarith only [huxp_in.2, hh, D.hε]⟩
       have hpp_m := hPP_err μ hμ N hh0P' (ux - h / 2) ⟨by linarith only [huxm_in.1, hh, D.hε], by linarith only [hux_in.2, hh, D.hε]⟩
-      have hqq_e : |weberQQ F μ N X (uc μ + ux) h - qqM ux h| ≤ CR' * h ^ 4 := by
+      have hqq_e : |weberQQ F μ N X (uc μ + ux) h - qqM ux h| ≤ CR' * h ^ 3 := by
         have hs_in : uc μ + ux ∈ Icc 0 F.L :=
           ⟨by linarith only [(D.uc_eps μ hμ).1, hux_in.1, D.hε], by linarith only [(D.uc_eps μ hμ).2, hux_in.2, D.hε]⟩
         have hrem := (hCR μ hμ N (uc μ + ux) hs_in).2
         simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.mul_zero, pow_zero, one_mul,
-          Nat.mul_one, show 2 * 1 + 2 = 4 from rfl] at hrem
+          Nat.mul_one, show max (2 * 1 + 1) 2 = 3 from rfl] at hrem
         have hdisp := D.disp μ hμ α (Icc_subset_Icc (by linarith only [M.hδ2_le0]) M.hδ2_le0 hαI) ux hux_in
         have hq_eq : weberQQ F μ N X (uc μ + ux) h - qqM ux h =
             -(F.Bh μ h (uc μ + ux) - (F.B 0 μ (uc μ + ux) + h ^ 2 * F.B 2 μ (uc μ + ux))) := by
@@ -513,7 +511,7 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
               (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiP (D.zeta μ α) μhM) (pcPiM (D.zeta μ α) μhM) ux h i -
             defectRow ppM qqM (fun x _ => g0PC μ α x) (fun _ _ => 0)
               (pcPiP (D.zeta μ α) μhM) (pcPiM (D.zeta μ α) μhM) ux h i| ≤
-          (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * F.L * h ^ 3 := by
+          (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 3 := by
         intro i
         have hPi := M.hPi_bd μ hμ α hαI ux ⟨by linarith only [hux_in.1, M.hεc], by linarith only [hux_in.2, M.hεc]⟩ h hhδp 0 i
         have hgp' : |g0PC μ α (ux + h)| ≤ M.Bg0 := by rw [abs_of_pos (lt_of_lt_of_le M.hgm_pos hgp.1)]; exact hgp.2
@@ -521,17 +519,16 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
         have hg0' : |g0PC μ α ux| ≤ M.Bg0 := by rw [abs_of_pos (lt_of_lt_of_le M.hgm_pos hg0.1)]; exact hg0.2
         have hPiP' : |pcPiP (D.zeta μ α) μhM ux h 0 i| ≤ Bp' := hPi.1.trans (le_max_left _ _)
         have hPiM' : |pcPiM (D.zeta μ α) μhM ux h 0 i| ≤ Bp' := hPi.2.trans (le_max_left _ _)
-        have hpow4 : h ^ 4 ≤ F.L * h ^ 3 := by nlinarith only [hhL, pow_nonneg hh.le 3]
         have := M.hBg0_nn
         have t1 : |(pcPP F μ N (uc μ + (ux + h / 2)) h - ppM (ux + h / 2) h) *
-              (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 i)| ≤ CP * M.Bg0 * Bp' * h ^ 4 := by
+              (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 i)| ≤ CP * M.Bg0 * Bp' * h ^ 3 := by
           rw [abs_mul, abs_mul]
-          calc _ ≤ (CP * h ^ 4) * (M.Bg0 * Bp') := mul_le_mul hpp_p (mul_le_mul hgp' hPiP' (abs_nonneg _) M.hBg0_nn) (by positivity) (by positivity)
+          calc _ ≤ (CP * h ^ 3) * (M.Bg0 * Bp') := mul_le_mul hpp_p (mul_le_mul hgp' hPiP' (abs_nonneg _) M.hBg0_nn) (by positivity) (by positivity)
             _ = _ := by ring
         have t2 : |(pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) *
-              (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 i)| ≤ CP * M.Bg0 * Bp' * h ^ 4 := by
+              (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 i)| ≤ CP * M.Bg0 * Bp' * h ^ 3 := by
           rw [abs_mul, abs_mul]
-          calc _ ≤ (CP * h ^ 4) * (M.Bg0 * Bp') := mul_le_mul hpp_m (mul_le_mul hgm' hPiM' (abs_nonneg _) M.hBg0_nn) (by positivity) (by positivity)
+          calc _ ≤ (CP * h ^ 3) * (M.Bg0 * Bp') := mul_le_mul hpp_m (mul_le_mul hgm' hPiM' (abs_nonneg _) M.hBg0_nn) (by positivity) (by positivity)
             _ = _ := by ring
         have h12 := abs_add_le
           ((pcPP F μ N (uc μ + (ux + h / 2)) h - ppM (ux + h / 2) h) * (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 i))
@@ -539,7 +536,7 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
         have h12_bd : |(pcPP F μ N (uc μ + (ux + h / 2)) h - ppM (ux + h / 2) h) *
               (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 i) +
             (pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) *
-              (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 i)| ≤ 2 * CP * M.Bg0 * Bp' * h ^ 4 := by
+              (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 i)| ≤ 2 * CP * M.Bg0 * Bp' * h ^ 3 := by
           linarith only [h12, t1, t2]
         fin_cases i
         · have h12_0 := h12_bd
@@ -556,15 +553,13 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
                (pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) * (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 0)) -
               (weberQQ F μ N X (uc μ + ux) h - qqM ux h) * g0PC μ α ux := by
             simp only [defectRow, vrow, rowMul, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]; ring
-          have t3 : |(weberQQ F μ N X (uc μ + ux) h - qqM ux h) * g0PC μ α ux| ≤ CR' * M.Bg0 * h ^ 4 := by
-            rw [abs_mul]; calc _ ≤ (CR' * h ^ 4) * M.Bg0 := mul_le_mul hqq_e hg0' (abs_nonneg _) (by positivity)
+          have t3 : |(weberQQ F μ N X (uc μ + ux) h - qqM ux h) * g0PC μ α ux| ≤ CR' * M.Bg0 * h ^ 3 := by
+            rw [abs_mul]; calc _ ≤ (CR' * h ^ 3) * M.Bg0 := mul_le_mul hqq_e hg0' (abs_nonneg _) (by positivity)
               _ = _ := by ring
           rw [e]
           calc _ ≤ _ := abs_sub _ _
-            _ ≤ 2 * CP * M.Bg0 * Bp' * h ^ 4 + CR' * M.Bg0 * h ^ 4 := add_le_add h12_0 t3
-            _ = (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 4 := by ring
-            _ ≤ (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * (F.L * h ^ 3) := mul_le_mul_of_nonneg_left hpow4 (by positivity)
-            _ = _ := by ring
+            _ ≤ 2 * CP * M.Bg0 * Bp' * h ^ 3 + CR' * M.Bg0 * h ^ 3 := add_le_add h12_0 t3
+            _ = (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 3 := by ring
         · have h12_1 := h12_bd
           dsimp only [Fin.isValue] at h12_1
           change |defectRow (fun x h' => pcPP F μ N (uc μ + x) h') (fun x h' => weberQQ F μ N X (uc μ + x) h')
@@ -579,11 +574,9 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
               (pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) * (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 1) := by
             simp only [defectRow, vrow, rowMul, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]; ring
           rw [e]
-          have hnn : 0 ≤ CR' * M.Bg0 * h ^ 4 := by positivity
-          calc _ ≤ 2 * CP * M.Bg0 * Bp' * h ^ 4 + CR' * M.Bg0 * h ^ 4 := le_trans h12_1 (le_add_of_nonneg_right hnn)
-            _ = (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 4 := by ring
-            _ ≤ (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * (F.L * h ^ 3) := mul_le_mul_of_nonneg_left hpow4 (by positivity)
-            _ = _ := by ring
+          have hnn : 0 ≤ CR' * M.Bg0 * h ^ 3 := by positivity
+          calc _ ≤ 2 * CP * M.Bg0 * Bp' * h ^ 3 + CR' * M.Bg0 * h ^ 3 := le_trans h12_1 (le_add_of_nonneg_right hnn)
+            _ = (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 3 := by ring
       have hrho_ge_h : h ≤ softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
         rw [hrho_eq]
         linarith only [abs_nonneg (D.zeta μ α ux ^ 2 - 4 * (D.mu0 μ α + h ^ 2 * mu2 μ α)), abs_nonneg (D.zeta μ α ux)]
@@ -632,9 +625,9 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
             _ ≤ (M.C_A2_rho * h ^ 2) * ((1 + 4 * M.Cmu2) * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k) :=
                 mul_le_mul_of_nonneg_left hrho_ge_z (by positivity)
             _ = _ := by ring
-        have hld_le : (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * F.L * h ^ 3 ≤
-            (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * F.L * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
-          calc _ = ((2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * F.L * h ^ 2) * h := by ring
+        have hld_le : (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 3 ≤
+            (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
+          calc _ = ((2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 2) * h := by ring
             _ ≤ _ := mul_le_mul_of_nonneg_left hrho_ge_h (by positivity)
         have hc1_nn : 0 ≤ Cdef1_m' * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by positivity
         dsimp only [KDPC]
@@ -653,9 +646,9 @@ private theorem exists_softEdgeCore_of_model {Par : Type*} [TopologicalSpace Par
             calc Cdef1_m' * h ^ 3 = (Cdef1_m' * h ^ 2) * h := by ring
               _ ≤ _ := mul_le_mul_of_nonneg_left hrho_ge_h (by positivity)
           exact h1.trans h2
-        have hld_le : (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * F.L * h ^ 3 ≤
-            (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * F.L * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
-          calc _ = ((2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * F.L * h ^ 2) * h := by ring
+        have hld_le : (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 3 ≤
+            (2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
+          calc _ = ((2 * CP * M.Bg0 * Bp' + CR' * M.Bg0) * h ^ 2) * h := by ring
             _ ≤ _ := mul_le_mul_of_nonneg_left hrho_ge_h (by positivity)
         have hrest_nn : 0 ≤ (M.C_A2_rho * (1 + 4 * M.Cmu2) + Cdef0_rem') * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
           positivity

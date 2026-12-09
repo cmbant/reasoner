@@ -235,7 +235,7 @@ lemma jetReg_zero {K : Set Par} (L : ℝ) (n : ℕ) : JetReg (fun (_ : Par) (_ :
 /-- **`FrozenReg` of the truncated family** (finding F-S6-7): `(D_M)` and `Kidx = (M+1)/2` give the part of `(D_{2 Kidx+1})` that `sec:tha-standing` uses, for `tilde J_h = truncSM G M`
 (jets `0` beyond `M`, no remainder), with `r = regBudget M`. -/
 theorem frozenReg_trunc (G : SymbolFamily Par) (K : Set Par) (M Kidx : ℕ) (hKidx : Kidx = (M + 1) / 2) (hD : DM G K M) :
-    HypMorse.FrozenReg (truncSM G M) K Kidx (regBudget M) := by
+    FrozenReg (truncSM G M) K Kidx (regBudget M) := by
   have hbud : regBudget (max (2 * Kidx - 1) 0) ≤ regBudget M := by unfold regBudget; omega
   have hjet : ∀ i j : ℕ, i / 2 = j → j ≤ Kidx →
       JetReg ((truncSM G M).G i) K G.L (regBudget M - 5 * j) ∧ JetReg ((truncSM G M).B i) K G.L (regBudget M - 5 * j) := by

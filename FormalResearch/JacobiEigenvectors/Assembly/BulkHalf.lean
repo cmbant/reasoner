@@ -61,15 +61,15 @@ theorem exists_compact_nhd [RegularSpace Par] {K S : Set Par} (hK : IsCompact K)
   exact mem_nhdsWithin.mpr ⟨interior C, isOpen_interior, mem_interior_iff_mem_nhds.mpr hCn,
     fun x hx => ⟨hx.2, interior_subset hx.1⟩⟩
 
-/-- **The bulk half, locally** (module docstring).  Premises: `K` compact, `HypOn F K`, `DM F K (2 Kidx + 1)`, `1 ≤ Kidx`. -/
+/-- **The bulk half, locally** (module docstring).  Premises: `K` compact, `HypOn F K`, `StdDM F K Kidx`, `1 ≤ Kidx`. -/
 theorem exists_bulkHalf_local [RegularSpace Par] {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} (hK : IsCompact K)
-    (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1)) (hk : 1 ≤ Kidx) {μ0 : Par} (hμ0 : μ0 ∈ K) {δup δlo : ℝ}
+    (hH : HypOn F K) (hD : StdDM F K Kidx) (hk : 1 ≤ Kidx) {μ0 : Par} (hμ0 : μ0 ∈ K) {δup δlo : ℝ}
     (hδup : 0 < δup) (hδlo : 0 < δlo) {t1 : ℝ} (ht1 : 0 < t1) {S : Set Par} (hS : S ∈ 𝓝[K] μ0) :
     ∃ K' : Set Par, K' ∈ 𝓝[K] μ0 ∧ K' ⊆ K ∧ K' ⊆ S ∧ IsCompact K' ∧ μ0 ∈ K' ∧ ∃ t0 : ℝ, 0 < t0 ∧ t0 ≤ t1 ∧
       ∃ B : BulkHalf F K' Kidx t0, B.BandCover δup δlo := by
   -- stage 1: the energies and the soft-window cover
   obtain ⟨K0, hK0, t00, Jlo, Jhi, ht00, -, hJlt, hcov⟩ :=
-    local_cover_of_geom_strict F hK hH (stdDM_of_dm hK hD).d1 μ0 hμ0 hδup hδlo Kidx
+    local_cover_of_geom_strict F hK hH hD.d1 μ0 hμ0 hδup hδlo Kidx
   -- stage 2: the standing hypotheses
   obtain ⟨tS, htS, hstd⟩ := bulkStd_frozen hK hH hD
   obtain ⟨K1, hK1c, hK1K, hK1S, hK1n, hμ1⟩ := exists_compact_nhd hK hμ0 (Filter.inter_mem hK0 hS)

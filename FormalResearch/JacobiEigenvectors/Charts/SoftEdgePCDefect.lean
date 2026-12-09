@@ -74,7 +74,7 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
   set Ccas_m' : ℝ := max Ccas_m 0
   set Cdef1_m' : ℝ := max Cdef1_m 0
   set Cdef0_rem' : ℝ := max Cdef0_rem 0
-  set Ccas_tot : ℝ := CP * Bg0 ^ 2 * Bp' * F.L ^ 2 + Ccas_m'
+  set Ccas_tot : ℝ := CP * Bg0 ^ 2 * Bp' * F.L + Ccas_m'
   set h_thresh : ℝ := min (min (min 1 F.L) (min h0P (min (η / 2) (εc / 2))))
     (min (min (δp / 2) (δcas / 2)) (min (min (δdef1 / 2) (δdef0 / 2)) (Real.sqrt (1 / (2 * (Ccas_tot + 1))))))
   have hL_pos : 0 < F.L := F.L_pos
@@ -82,7 +82,7 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
     have : 0 < Real.sqrt (1 / (2 * (Ccas_tot + 1))) := Real.sqrt_pos.mpr (by positivity)
     positivity
   obtain ⟨N1, hN1⟩ := exists_step_le F hh_thresh
-  set KDPC : ℝ := C_A2_rho * (1 + 4 * Cmu2) + Cdef0_rem' + Cdef1_m' + (2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L
+  set KDPC : ℝ := C_A2_rho * (1 + 4 * Cmu2) + Cdef0_rem' + Cdef1_m' + (2 * CP * Bg0 * Bp' + CR' * Bg0)
   set g0PC : Par → ℝ → ℝ → ℝ := fun μ α x => pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) x
   set muS_f : ℕ → Par → ℝ → ℝ := fun r μ α => if r = 0 then D.mu0 μ α else if r = 1 then mu2 μ α else 0
   refine ⟨δ2, Cmu2, 1 / 2, KDPC, Bg0, gm, Lg, N1, mu2,
@@ -156,19 +156,17 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
     have hdiff : |Fcas (fun x h' => pcPP F μ N (uc μ + x) h') (fun x _ => g0PC μ α x) (fun _ _ => 0)
           (pcPiM (D.zeta μ α) μhM) sx h -
         Fcas ppM (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiM (D.zeta μ α) μhM) sx h| ≤
-        CP * Bg0 ^ 2 * Bp' * F.L ^ 2 * h ^ 2 := by
+        CP * Bg0 ^ 2 * Bp' * F.L * h ^ 2 := by
       rw [Fcas_g_formula, Fcas_g_formula, ← sub_mul, abs_mul, abs_mul, abs_mul]
       have h1 : |g0PC μ α (sx + h / 2)| ≤ Bg0 := by rw [abs_of_pos (lt_of_lt_of_le hgm_pos hgp.1)]; exact hgp.2
       have h2 : |g0PC μ α (sx - h / 2)| ≤ Bg0 := by rw [abs_of_pos (lt_of_lt_of_le hgm_pos hgm.1)]; exact hgm.2
       have h3 : |pcPiM (D.zeta μ α) μhM (sx + h / 2) h 0 1| ≤ Bp' := hpm.trans (le_max_left _ _)
-      have h4 : h ^ 4 ≤ F.L ^ 2 * h ^ 2 := by
-        have hsq : h ^ 2 ≤ F.L ^ 2 := pow_le_pow_left₀ hh.le hhL 2
-        nlinarith only [hsq, sq_nonneg h]
-      calc _ ≤ (CP * h ^ 4) * (Bg0 * (Bg0 * Bp')) :=
+      have h32 : h ^ 3 ≤ F.L * h ^ 2 := by nlinarith only [hhL, sq_nonneg h]
+      calc _ ≤ (CP * h ^ 3) * (Bg0 * (Bg0 * Bp')) :=
             mul_le_mul hpp_e (mul_le_mul h1 (mul_le_mul h2 h3 (abs_nonneg _) hBg0_nn)
               (by positivity) hBg0_nn) (by positivity) (by positivity)
-        _ = CP * Bg0 ^ 2 * Bp' * h ^ 4 := by ring
-        _ ≤ CP * Bg0 ^ 2 * Bp' * (F.L ^ 2 * h ^ 2) := mul_le_mul_of_nonneg_left h4 (by positivity)
+        _ = CP * Bg0 ^ 2 * Bp' * h ^ 3 := by ring
+        _ ≤ CP * Bg0 ^ 2 * Bp' * (F.L * h ^ 2) := mul_le_mul_of_nonneg_left h32 (by positivity)
         _ = _ := by ring
     have hmod' : |Fcas ppM (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiM (D.zeta μ α) μhM) sx h - (-1)| ≤ Ccas_m' * h ^ 2 := by
       rw [sq_abs] at hmod
@@ -178,7 +176,7 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
       (Fcas ppM (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiM (D.zeta μ α) μhM) sx h) (-1)
     have htot : |Fcas (fun x h' => pcPP F μ N (uc μ + x) h') (fun x _ => g0PC μ α x) (fun _ _ => 0)
           (pcPiM (D.zeta μ α) μhM) sx h - (-1)| ≤ 1 / 2 := by
-      have : CP * Bg0 ^ 2 * Bp' * F.L ^ 2 * h ^ 2 + Ccas_m' * h ^ 2 = Ccas_tot * h ^ 2 := by dsimp only [Ccas_tot]; ring
+      have : CP * Bg0 ^ 2 * Bp' * F.L * h ^ 2 + Ccas_m' * h ^ 2 = Ccas_tot * h ^ 2 := by dsimp only [Ccas_tot]; ring
       linarith only [htri, hdiff, hmod', this, hh_cas]
     have hneg_le := (abs_le.mp htot).2
     have hle_neg : (1 / 2 : ℝ) ≤ -(Fcas (fun x h' => pcPP F μ N (uc μ + x) h') (fun x _ => g0PC μ α x) (fun _ _ => 0)
@@ -206,12 +204,12 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
     have hg0 := hg0_bd μ hμ α hαI ux ⟨by linarith only [hux_in.1, hεc], by linarith only [hux_in.2, hεc]⟩
     have hpp_p := hPP_err μ hμ N hh0P' (ux + h / 2) ⟨by linarith only [hux_in.1, hh, D.hε], by linarith only [huxp_in.2, hh, D.hε]⟩
     have hpp_m := hPP_err μ hμ N hh0P' (ux - h / 2) ⟨by linarith only [huxm_in.1, hh, D.hε], by linarith only [hux_in.2, hh, D.hε]⟩
-    have hqq_e : |weberQQ F μ N X (uc μ + ux) h - qqM ux h| ≤ CR' * h ^ 4 := by
+    have hqq_e : |weberQQ F μ N X (uc μ + ux) h - qqM ux h| ≤ CR' * h ^ 3 := by
       have hs_in : uc μ + ux ∈ Icc 0 F.L :=
         ⟨by linarith only [(D.uc_eps μ hμ).1, hux_in.1, D.hε], by linarith only [(D.uc_eps μ hμ).2, hux_in.2, D.hε]⟩
       have hrem := (hCR μ hμ N (uc μ + ux) hs_in).2
       simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.mul_zero, pow_zero, one_mul,
-        Nat.mul_one, show 2 * 1 + 2 = 4 from rfl] at hrem
+        Nat.mul_one, show max (2 * 1 + 1) 2 = 3 from rfl] at hrem
       have hdisp := D.disp μ hμ α (Icc_subset_Icc (by linarith only [hδ2_le0]) hδ2_le0 hαI) ux hux_in
       have hq_eq : weberQQ F μ N X (uc μ + ux) h - qqM ux h =
           -(F.Bh μ h (uc μ + ux) - (F.B 0 μ (uc μ + ux) + h ^ 2 * F.B 2 μ (uc μ + ux))) := by
@@ -224,7 +222,7 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
             (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiP (D.zeta μ α) μhM) (pcPiM (D.zeta μ α) μhM) ux h i -
           defectRow ppM qqM (fun x _ => g0PC μ α x) (fun _ _ => 0)
             (pcPiP (D.zeta μ α) μhM) (pcPiM (D.zeta μ α) μhM) ux h i| ≤
-        (2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L * h ^ 3 := by
+        (2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 3 := by
       intro i
       have hPi := hPi_bd μ hμ α hαI ux ⟨by linarith only [hux_in.1, hεc], by linarith only [hux_in.2, hεc]⟩ h hhδp 0 i
       have hgp' : |g0PC μ α (ux + h)| ≤ Bg0 := by rw [abs_of_pos (lt_of_lt_of_le hgm_pos hgp.1)]; exact hgp.2
@@ -232,16 +230,15 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
       have hg0' : |g0PC μ α ux| ≤ Bg0 := by rw [abs_of_pos (lt_of_lt_of_le hgm_pos hg0.1)]; exact hg0.2
       have hPiP' : |pcPiP (D.zeta μ α) μhM ux h 0 i| ≤ Bp' := hPi.1.trans (le_max_left _ _)
       have hPiM' : |pcPiM (D.zeta μ α) μhM ux h 0 i| ≤ Bp' := hPi.2.trans (le_max_left _ _)
-      have hpow4 : h ^ 4 ≤ F.L * h ^ 3 := by nlinarith only [hhL, pow_nonneg hh.le 3]
       have t1 : |(pcPP F μ N (uc μ + (ux + h / 2)) h - ppM (ux + h / 2) h) *
-            (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 i)| ≤ CP * Bg0 * Bp' * h ^ 4 := by
+            (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 i)| ≤ CP * Bg0 * Bp' * h ^ 3 := by
         rw [abs_mul, abs_mul]
-        calc _ ≤ (CP * h ^ 4) * (Bg0 * Bp') := mul_le_mul hpp_p (mul_le_mul hgp' hPiP' (abs_nonneg _) hBg0_nn) (by positivity) (by positivity)
+        calc _ ≤ (CP * h ^ 3) * (Bg0 * Bp') := mul_le_mul hpp_p (mul_le_mul hgp' hPiP' (abs_nonneg _) hBg0_nn) (by positivity) (by positivity)
           _ = _ := by ring
       have t2 : |(pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) *
-            (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 i)| ≤ CP * Bg0 * Bp' * h ^ 4 := by
+            (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 i)| ≤ CP * Bg0 * Bp' * h ^ 3 := by
         rw [abs_mul, abs_mul]
-        calc _ ≤ (CP * h ^ 4) * (Bg0 * Bp') := mul_le_mul hpp_m (mul_le_mul hgm' hPiM' (abs_nonneg _) hBg0_nn) (by positivity) (by positivity)
+        calc _ ≤ (CP * h ^ 3) * (Bg0 * Bp') := mul_le_mul hpp_m (mul_le_mul hgm' hPiM' (abs_nonneg _) hBg0_nn) (by positivity) (by positivity)
           _ = _ := by ring
       have h12 := abs_add_le
         ((pcPP F μ N (uc μ + (ux + h / 2)) h - ppM (ux + h / 2) h) * (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 i))
@@ -249,13 +246,13 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
       have h12_bd : |(pcPP F μ N (uc μ + (ux + h / 2)) h - ppM (ux + h / 2) h) *
             (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 i) +
           (pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) *
-            (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 i)| ≤ 2 * CP * Bg0 * Bp' * h ^ 4 := by
+            (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 i)| ≤ 2 * CP * Bg0 * Bp' * h ^ 3 := by
         linarith only [h12, t1, t2]
       fin_cases i
       · have h12_0 : |(pcPP F μ N (uc μ + (ux + h / 2)) h - ppM (ux + h / 2) h) *
               (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 0) +
             (pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) *
-              (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 0)| ≤ 2 * CP * Bg0 * Bp' * h ^ 4 := h12_bd
+              (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 0)| ≤ 2 * CP * Bg0 * Bp' * h ^ 3 := h12_bd
         change |defectRow (fun x h' => pcPP F μ N (uc μ + x) h') (fun x h' => weberQQ F μ N X (uc μ + x) h')
             (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiP (D.zeta μ α) μhM) (pcPiM (D.zeta μ α) μhM) ux h 0 -
           defectRow ppM qqM (fun x _ => g0PC μ α x) (fun _ _ => 0)
@@ -268,18 +265,16 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
              (pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) * (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 0)) -
             (weberQQ F μ N X (uc μ + ux) h - qqM ux h) * g0PC μ α ux := by
           simp only [defectRow, vrow, rowMul, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]; ring
-        have t3 : |(weberQQ F μ N X (uc μ + ux) h - qqM ux h) * g0PC μ α ux| ≤ CR' * Bg0 * h ^ 4 := by
-          rw [abs_mul]; calc _ ≤ (CR' * h ^ 4) * Bg0 := mul_le_mul hqq_e hg0' (abs_nonneg _) (by positivity)
+        have t3 : |(weberQQ F μ N X (uc μ + ux) h - qqM ux h) * g0PC μ α ux| ≤ CR' * Bg0 * h ^ 3 := by
+          rw [abs_mul]; calc _ ≤ (CR' * h ^ 3) * Bg0 := mul_le_mul hqq_e hg0' (abs_nonneg _) (by positivity)
             _ = _ := by ring
         rw [e]
         calc _ ≤ _ := abs_sub _ _
-          _ ≤ (2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 4 := by linarith only [h12_0, t3]
-          _ ≤ (2 * CP * Bg0 * Bp' + CR' * Bg0) * (F.L * h ^ 3) := mul_le_mul_of_nonneg_left hpow4 (by positivity)
-          _ = _ := by ring
+          _ ≤ (2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 3 := by linarith only [h12_0, t3]
       · have h12_1 : |(pcPP F μ N (uc μ + (ux + h / 2)) h - ppM (ux + h / 2) h) *
               (g0PC μ α (ux + h) * pcPiP (D.zeta μ α) μhM ux h 0 1) +
             (pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) *
-              (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 1)| ≤ 2 * CP * Bg0 * Bp' * h ^ 4 := h12_bd
+              (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 1)| ≤ 2 * CP * Bg0 * Bp' * h ^ 3 := h12_bd
         change |defectRow (fun x h' => pcPP F μ N (uc μ + x) h') (fun x h' => weberQQ F μ N X (uc μ + x) h')
             (fun x _ => g0PC μ α x) (fun _ _ => 0) (pcPiP (D.zeta μ α) μhM) (pcPiM (D.zeta μ α) μhM) ux h 1 -
           defectRow ppM qqM (fun x _ => g0PC μ α x) (fun _ _ => 0)
@@ -292,10 +287,8 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
             (pcPP F μ N (uc μ + (ux - h / 2)) h - ppM (ux - h / 2) h) * (g0PC μ α (ux - h) * pcPiM (D.zeta μ α) μhM ux h 0 1) := by
           simp only [defectRow, vrow, rowMul, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]; ring
         rw [e]
-        have hnn : 0 ≤ CR' * Bg0 * h ^ 4 := by positivity
-        calc _ ≤ (2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 4 := by linarith only [h12_1, hnn]
-          _ ≤ (2 * CP * Bg0 * Bp' + CR' * Bg0) * (F.L * h ^ 3) := mul_le_mul_of_nonneg_left hpow4 (by positivity)
-          _ = _ := by ring
+        have hnn : 0 ≤ CR' * Bg0 * h ^ 3 := by positivity
+        linarith only [h12_1, hnn]
     have hrho_ge_h : h ≤ softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
       rw [hrho_eq]
       linarith only [abs_nonneg (D.zeta μ α ux ^ 2 - 4 * (D.mu0 μ α + h ^ 2 * mu2 μ α)), abs_nonneg (D.zeta μ α ux)]
@@ -344,10 +337,10 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
           _ ≤ (C_A2_rho * h ^ 2) * ((1 + 4 * Cmu2) * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k) :=
               mul_le_mul_of_nonneg_left hrho_ge_z (by positivity)
           _ = _ := by ring
-      have hld_le : (2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L * h ^ 3 ≤
-          (2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
-        calc _ = ((2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L * h ^ 2) * h := by ring
-          _ ≤ ((2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L * h ^ 2) * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k :=
+      have hld_le : (2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 3 ≤
+          (2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
+        calc _ = ((2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 2) * h := by ring
+          _ ≤ ((2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 2) * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k :=
               mul_le_mul_of_nonneg_left hrho_ge_h (by positivity)
       have hc1_nn : 0 ≤ Cdef1_m' * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by positivity
       dsimp only [KDPC]
@@ -367,10 +360,10 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
             _ ≤ (Cdef1_m' * h ^ 2) * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k :=
                 mul_le_mul_of_nonneg_left hrho_ge_h (by positivity)
         exact h1.trans h2
-      have hld_le : (2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L * h ^ 3 ≤
-          (2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
-        calc _ = ((2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L * h ^ 2) * h := by ring
-          _ ≤ ((2 * CP * Bg0 * Bp' + CR' * Bg0) * F.L * h ^ 2) * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k :=
+      have hld_le : (2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 3 ≤
+          (2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
+        calc _ = ((2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 2) * h := by ring
+          _ ≤ ((2 * CP * Bg0 * Bp' + CR' * Bg0) * h ^ 2) * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k :=
               mul_le_mul_of_nonneg_left hrho_ge_h (by positivity)
       have hrest_nn : 0 ≤ (C_A2_rho * (1 + 4 * Cmu2) + Cdef0_rem') * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k := by
         positivity

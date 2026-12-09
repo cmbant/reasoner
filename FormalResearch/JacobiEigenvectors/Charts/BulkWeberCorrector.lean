@@ -56,7 +56,7 @@ lemma latticeRem2_of_EK {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily P
     have h2 := Finset.single_le_sum (f := fun j => |F.G (2 * j) μ s| + |F.B (2 * j) μ s|)
       (fun j _ => by positivity) hj
     constructor <;> linarith [abs_nonneg (F.G (2 * j) μ s), abs_nonneg (F.B (2 * j) μ s)]
-  refine ⟨C * F.L ^ (2 * Kidx) + (∑ j ∈ range Kidx, F.L ^ (2 * j)) * M, fun μ hμ N s hs => ?_⟩
+  refine ⟨C * F.L ^ (max (2 * Kidx + 1) 2 - 2) + (∑ j ∈ range Kidx, F.L ^ (2 * j)) * M, fun μ hμ N s hs => ?_⟩
   have hh : 0 < F.step N := FormalResearch.JB.stepSize_pos F.L_pos N
   have hhL : F.step N ≤ F.L := by
     unfold SymbolFamily.step FormalResearch.JB.stepSize
@@ -66,10 +66,15 @@ lemma latticeRem2_of_EK {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily P
   have hpow : ∀ n : ℕ, F.step N ^ (2 * n + 2) ≤ F.L ^ (2 * n) * F.step N ^ 2 := fun n => by
     rw [pow_add]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hh.le hhL _) (by positivity)
+  have hpow_rem : F.step N ^ max (2 * Kidx + 1) 2 ≤ F.L ^ (max (2 * Kidx + 1) 2 - 2) * F.step N ^ 2 := by
+    have e : F.step N ^ max (2 * Kidx + 1) 2 = F.step N ^ (max (2 * Kidx + 1) 2 - 2) * F.step N ^ 2 := by
+      rw [← pow_add]; congr 1; omega
+    rw [e]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hh.le hhL _) (by positivity)
   have key : ∀ (f : ℕ → Par → ℝ → ℝ) (Fh : ℝ),
       (∀ j ∈ range (Kidx + 1), |f (2 * j) μ s| ≤ M) →
-      |Fh - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * f (2 * j) μ s| ≤ C * F.step N ^ (2 * Kidx + 2) →
-      |Fh - f 0 μ s| ≤ (C * F.L ^ (2 * Kidx) + (∑ j ∈ range Kidx, F.L ^ (2 * j)) * M) * F.step N ^ 2 := by
+      |Fh - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * f (2 * j) μ s| ≤ C * F.step N ^ max (2 * Kidx + 1) 2 →
+      |Fh - f 0 μ s| ≤ (C * F.L ^ (max (2 * Kidx + 1) 2 - 2) + (∑ j ∈ range Kidx, F.L ^ (2 * j)) * M) * F.step N ^ 2 := by
     intro f Fh hf hrem
     have e : Fh - f 0 μ s = (Fh - ∑ j ∈ range (Kidx + 1), F.step N ^ (2 * j) * f (2 * j) μ s) +
         ∑ j ∈ range Kidx, F.step N ^ (2 * j + 2) * f (2 * (j + 1)) μ s := by
@@ -88,18 +93,17 @@ lemma latticeRem2_of_EK {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily P
             exact mul_le_mul (hpow j) (hf (j + 1) (by
               have := Finset.mem_range.mp hj; exact Finset.mem_range.mpr (by omega))) (abs_nonneg _) (by positivity)
         _ = _ := by rw [Finset.sum_mul, Finset.sum_mul]; exact Finset.sum_congr rfl fun j _ => by ring
-    have hmain : C * F.step N ^ (2 * Kidx + 2) ≤ C * F.L ^ (2 * Kidx) * F.step N ^ 2 := by
-      have := hpow Kidx
+    have hmain : C * F.step N ^ max (2 * Kidx + 1) 2 ≤ C * F.L ^ (max (2 * Kidx + 1) 2 - 2) * F.step N ^ 2 := by
       have hC0 : 0 ≤ C := by
         have := (abs_nonneg _).trans hrem
         by_contra hneg
         replace hneg := not_le.mp hneg
-        have hp : 0 < F.step N ^ (2 * Kidx + 2) := by positivity
+        have hp : 0 < F.step N ^ max (2 * Kidx + 1) 2 := by positivity
         nlinarith
       nlinarith
     rw [e]
     calc _ ≤ _ := abs_add_le _ _
-      _ ≤ C * F.step N ^ (2 * Kidx + 2) + (∑ j ∈ range Kidx, F.L ^ (2 * j)) * M * F.step N ^ 2 := add_le_add hrem hsum
+      _ ≤ C * F.step N ^ max (2 * Kidx + 1) 2 + (∑ j ∈ range Kidx, F.L ^ (2 * j)) * M * F.step N ^ 2 := add_le_add hrem hsum
       _ ≤ _ := by nlinarith
   exact ⟨key F.G _ (fun j hj => (hMb μ hμ s hs j hj).1) (hC μ hμ N s hs).1,
     key F.B _ (fun j hj => (hMb μ hμ s hs j hj).2) (hC μ hμ N s hs).2⟩

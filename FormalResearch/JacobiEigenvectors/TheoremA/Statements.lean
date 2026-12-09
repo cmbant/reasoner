@@ -334,7 +334,7 @@ def PropThaCount (F : SymbolFamily Par) (μ : Par) (N : ℕ) : Prop :=
 (the product with the first conjunct is the paper's `|Psi - hat Psi| <= C_m C_{m,eps} h^m |hat Psi|`).  The bulk case follows from the delta-collar clause of `PropThaW` and the soft case from the off-window relative clause of `PropThaW2`. -/
 def ThmAii (F : SymbolFamily Par) (K : Set Par) (m Kidx : ℕ) (t0 : ℝ) (U V : ℝ → ℝ → ℝ) (cPC CPC : ℝ)
     (CI : ChartInputs F K Kidx t0 m (2 * Kidx) U V cPC CPC) : Prop :=
-  1 ≤ m → Kidx = (m + 1) / 2 → IsCompact K → HypOn F K → DM F K (2 * ((m + 1) / 2) + 1) →
+  1 ≤ m → Kidx = (m + 1) / 2 → IsCompact K → HypOn F K → StdDM F K Kidx →
     (∃ C hm : ℝ, 0 < hm ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ hm → F.step N ≤ t0 →
       ∀ (X : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ), IsEigenSystem (F.jacobiMat μ N) X Um →
         ∀ k : Fin (N + 1), (∀ n ∈ rowsOf N, |eigVec Um k n - psiHatVec CI μ N (X k) n| ≤ C * F.step N ^ m * envVec CI μ N (X k) n) ∧

@@ -94,13 +94,13 @@ theorem SoftHalf.trackB (S : SoftHalf F K Kidx t0 δup δlo) (B : BulkHalf F K K
 
 /-- **`EigGapBound` from the two halves.** -/
 theorem SoftHalf.eigGap (S : SoftHalf F K Kidx t0 δup δlo) (B : BulkHalf F K Kidx t0) (hcover : B.BandCover δup δlo) (ht0 : 0 < t0)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1)) : EigGapBound F K :=
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx) : EigGapBound F K :=
   eigGapBound_of_bulkHalf B S.softUpL S.softUpR S.softLoL S.softLoR S.fam_upL S.fam_loL S.mirror_up S.mirror_lo
     (by rw [S.δup_eq, S.δlo_eq]; exact hcover) rfl ht0 hK hH hD
 
 /-- **The local chart cores at `m = 1`** (module docstring): from `SoftHalfAt` and the bulk half, a compact neighbourhood `K'` of `μ0` in `K` carries chart cores
-`D` on `paramSet K' t0` whose chart inputs satisfy `TrackBInputs`, with `EigGapBound F K'`.  Premises: `K` compact, `HypOn F K`, `DM F K (2 Kidx + 1)`, `1 ≤ Kidx`. -/
-theorem exists_localCore_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1)) (hk : 1 ≤ Kidx)
+`D` on `paramSet K' t0` whose chart inputs satisfy `TrackBInputs`, with `EigGapBound F K'`.  Premises: `K` compact, `HypOn F K`, `StdDM F K Kidx`, `1 ≤ Kidx`. -/
+theorem exists_localCore_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx) (hk : 1 ≤ Kidx)
     (hsoft : SoftHalfAt F K Kidx) {μ0 : Par} (hμ0 : μ0 ∈ K) :
     ∃ K' : Set Par, K' ∈ 𝓝[K] μ0 ∧ K' ⊆ K ∧ IsCompact K' ∧ ∃ t0 : ℝ, 0 < t0 ∧
       ∃ D : ChartCores F K' Kidx t0 1 (2 * Kidx), TrackBInputs (ChartInputs.ofCore D) ∧ EigGapBound F K' := by

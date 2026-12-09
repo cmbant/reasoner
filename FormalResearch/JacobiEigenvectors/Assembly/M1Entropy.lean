@@ -144,7 +144,7 @@ Scope: real matrices, `m = 1`.  Standing input (not discharged): `SoftHalfAt F K
 operator-norm conclusion of `thmB_m1_of_softHalfAt` and `‖·‖_F² ≤ (N+1) ‖·‖_op²`; the paper's `eq:thb-frob` gives the same
 `√(N+1)` factor from column bounds.  The constant is not optimised.  Not covered: the per-angle bound, Rényi
 entropies, and the `log(1/h)` refinement for sharp fillings. -/
-theorem thbEntropy_m1_of_softHalfAt [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3)
+theorem thbEntropy_m1_of_softHalfAt [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K 1)
     (hsoft : SoftHalfAt F K 1) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
       (CI : ∀ i, ChartInputs F (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),

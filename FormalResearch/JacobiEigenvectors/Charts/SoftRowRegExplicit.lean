@@ -132,20 +132,15 @@ theorem soft_rowreg_explicit (F : SymbolFamily Par) {K : Set Par} (hK : IsCompac
             else if r = 1 then mu2 μ α else 0) 2))
           (pcPiM (fun u => D.zeta μ α (u - uc μ)) (muEvenPoly (fun r => if r = 0 then D.mu0 μ α
             else if r = 1 then mu2 μ α else 0) 2)) (uNode h n) h k -
-        pcRowM F uc (D.zeta μ α) (D.mu0 μ α) (mu2 μ α) μ x h k| ≤ Cd * h ^ 4 := by
+        pcRowM F uc (D.zeta μ α) (D.mu0 μ α) (mu2 μ α) μ x h k| ≤ Cd * h ^ 3 := by
     intro k n hn1 hn2 x hx
     rw [defectRow_pc_shift_sub (pcPP F μ N) (weberQQ F μ N X) (fun u => pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) u)
       (D.zeta μ α) _ (uc μ) (uNode h n) h k, hμh_eq, ← hx]
     exact hdiff x (hx ▸ hnode n hn1 hn2) k
-  have hh2 : h ^ 2 ≤ 1 := by nlinarith only [hh, hh1']
-  have hh4_2 : h ^ 4 ≤ h ^ 2 :=
-    calc h ^ 4 = h ^ 2 * h ^ 2 := by ring
-      _ ≤ h ^ 2 * 1 := mul_le_mul_of_nonneg_left hh2 (sq_nonneg h)
+  have hh3_2 : h ^ 3 ≤ h ^ 2 :=
+    calc h ^ 3 = h ^ 2 * h := by ring
+      _ ≤ h ^ 2 * 1 := mul_le_mul_of_nonneg_left hh1' (sq_nonneg h)
       _ = h ^ 2 := mul_one _
-  have hh4_3 : h ^ 4 ≤ h ^ 3 :=
-    calc h ^ 4 = h ^ 3 * h := by ring
-      _ ≤ h ^ 3 * 1 := mul_le_mul_of_nonneg_left hh1' (pow_nonneg hh.le 3)
-      _ = h ^ 3 := mul_one _
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro n hn1 hn2 i j
     have hx := hnode n hn1 hn2.le
@@ -170,7 +165,7 @@ theorem soft_rowreg_explicit (F : SymbolFamily Par) {K : Set Par} (hK : IsCompac
         pcRowM F uc (D.zeta μ α) (D.mu0 μ α) (mu2 μ α) μ (uNode h n - uc μ) h i)
       (pcRowM F uc (D.zeta μ α) (D.mu0 μ α) (mu2 μ α) μ (uNode h n - uc μ) h i)
     rw [sub_add_cancel] at h3
-    have h4 : Cd * h ^ 4 ≤ Cd * h ^ 2 := mul_le_mul_of_nonneg_left hh4_2 hCd
+    have h4 : Cd * h ^ 3 ≤ Cd * h ^ 2 := mul_le_mul_of_nonneg_left hh3_2 hCd
     linarith only [h1', h2', h3, h4]
   · intro n hn1 hn2 i
     have hx := hnode n hn1 hn2.le
@@ -179,7 +174,6 @@ theorem soft_rowreg_explicit (F : SymbolFamily Par) {K : Set Par} (hK : IsCompac
     have h2' := hlat i n hn1 hn2.le _ rfl
     rw [hnode_succ n] at h1'
     have h3 := Hstep _ hx.1 h hh hhδ (by rw [← hnode_succ n]; exact hx2.2) i
-    have h4 : Cd * h ^ 4 ≤ Cd * h ^ 3 := mul_le_mul_of_nonneg_left hh4_3 hCd
     have tri : ∀ (a b Ma Mb A B : ℝ), |a - Ma| ≤ A → |b - Mb| ≤ A → |Ma - Mb| ≤ B → |a - b| ≤ 2 * A + B :=
       fun a b Ma Mb A B e1 e2 e3 => by
         have t1 := abs_sub_le a Ma b
@@ -187,7 +181,7 @@ theorem soft_rowreg_explicit (F : SymbolFamily Par) {K : Set Par} (hK : IsCompac
         rw [abs_sub_comm b Mb] at e2
         linarith only [t1, t2, e1, e2, e3]
     have := tri _ _ _ _ _ _ h1' h2' h3
-    linarith only [this, h4]
+    linarith only [this]
 
 /-- info: 'FormalResearch.JacobiEigenvectors.Charts.soft_rowreg_explicit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

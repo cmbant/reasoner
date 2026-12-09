@@ -232,11 +232,12 @@ lemma exists_thick_collar_deriv {Par : Type*} [TopologicalSpace Par] {K : Set Pa
 /-- Elementary scalar `O(h⁴)` Taylor bound for `√(P₀² + 2 P₀ P₂ h² + R)`. -/
 private lemma sqrt_taylor2_bound {P0 P2 R e0 B2 CR h : ℝ}
     (he0 : 0 < e0) (hP0 : e0 ≤ P0) (_hB2 : 0 ≤ B2) (hCR : 0 ≤ CR)
-    (hP2 : |P2| ≤ B2) (hR : |R| ≤ CR * h ^ 4)
+    (hP2 : |P2| ≤ B2) (hR : |R| ≤ CR * h ^ 3)
+    (hh0 : 0 ≤ h) (hh1 : h ≤ 1)
     (hdel : |2 * P0 * (h ^ 2 * P2) + R| ≤ e0 ^ 2 / 2)
     (hhP2 : |h ^ 2 * P2| ≤ e0 / 4) :
     |Real.sqrt (P0 ^ 2 + 2 * P0 * (h ^ 2 * P2) + R) - (P0 + h ^ 2 * P2)| ≤
-      (CR + B2 ^ 2) / e0 * h ^ 4 := by
+      (CR + B2 ^ 2) / e0 * h ^ 3 := by
   set A := P0 ^ 2 + 2 * P0 * (h ^ 2 * P2) + R
   have hP0_sq : e0 ^ 2 ≤ P0 ^ 2 := pow_le_pow_left₀ he0.le hP0 2
   have hA_ge : e0 ^ 2 / 2 ≤ A := by
@@ -259,27 +260,29 @@ private lemma sqrt_taylor2_bound {P0 P2 R e0 B2 CR h : ℝ}
     dsimp only [A] at hsq
     nlinarith only [hsq]
   rw [hdiff, abs_div, abs_of_pos (lt_of_lt_of_le he0 hden)]
-  have hnum : |R - (h ^ 2 * P2) ^ 2| ≤ (CR + B2 ^ 2) * h ^ 4 := by
-    have h1 : |(h ^ 2 * P2) ^ 2| ≤ B2 ^ 2 * h ^ 4 := by
+  have hnum : |R - (h ^ 2 * P2) ^ 2| ≤ (CR + B2 ^ 2) * h ^ 3 := by
+    have h1 : |(h ^ 2 * P2) ^ 2| ≤ B2 ^ 2 * h ^ 3 := by
       rw [abs_pow, abs_mul, abs_of_nonneg (sq_nonneg h)]
       have hsq : |P2| ^ 2 ≤ B2 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hP2 2
+      have h43 : h ^ 4 ≤ h ^ 3 := pow_le_pow_of_le_one hh0 hh1 (by norm_num)
       calc (h ^ 2 * |P2|) ^ 2 = |P2| ^ 2 * h ^ 4 := by ring
         _ ≤ B2 ^ 2 * h ^ 4 := mul_le_mul_of_nonneg_right hsq (by positivity)
+        _ ≤ B2 ^ 2 * h ^ 3 := mul_le_mul_of_nonneg_left h43 (sq_nonneg B2)
     calc |R - (h ^ 2 * P2) ^ 2| ≤ |R| + |(h ^ 2 * P2) ^ 2| := abs_sub _ _
-      _ ≤ CR * h ^ 4 + B2 ^ 2 * h ^ 4 := add_le_add hR h1
-      _ = (CR + B2 ^ 2) * h ^ 4 := by ring
-  calc _ ≤ (CR + B2 ^ 2) * h ^ 4 / e0 := div_le_div₀ (by positivity) hnum he0 hden
-    _ = (CR + B2 ^ 2) / e0 * h ^ 4 := by ring
+      _ ≤ CR * h ^ 3 + B2 ^ 2 * h ^ 3 := add_le_add hR h1
+      _ = (CR + B2 ^ 2) * h ^ 3 := by ring
+  calc _ ≤ (CR + B2 ^ 2) * h ^ 3 / e0 := div_le_div₀ (by positivity) hnum he0 hden
+    _ = (CR + B2 ^ 2) / e0 * h ^ 3 := by ring
 
-/-- `O(h^4)` interior Taylor comparison for `pcPP`:
-`|pcPP F μ N (uc μ + x) h - (pcP0 F uc μ x + h^2 * pcP2 F uc μ x)| ≤ CP * h^4`. -/
+/-- `O(h^3)` interior Taylor comparison for `pcPP`:
+`|pcPP F μ N (uc μ + x) h - (pcP0 F uc μ x + h^2 * pcP2 F uc μ x)| ≤ CP * h^3`. -/
 lemma pcPP_taylor2_err {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
     {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) {r : ℕ} (hEK : EK F K 1 r)
     {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) (uc : Par → ℝ) (huc_cont : ContinuousOn uc K)
     (huc_eps : ∀ μ ∈ K, 0 < uc μ - 2 * η - ε ∧ uc μ + 2 * η + ε < F.L) :
     ∃ CP h0 : ℝ, 0 ≤ CP ∧ 0 < h0 ∧
       ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ h0 → ∀ x ∈ Icc (-2 * η - ε / 2) (2 * η + ε / 2),
-        |pcPP F μ N (uc μ + x) (F.step N) - (pcP0 F uc μ x + F.step N ^ 2 * pcP2 F uc μ x)| ≤ CP * F.step N ^ 4 := by
+        |pcPP F μ N (uc μ + x) (F.step N) - (pcP0 F uc μ x + F.step N ^ 2 * pcP2 F uc μ x)| ≤ CP * F.step N ^ 3 := by
   rcases K.eq_empty_or_nonempty with rfl | hKne
   · exact ⟨0, 1, le_rfl, one_pos, fun _ h => h.elim⟩
   have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
@@ -307,14 +310,16 @@ lemma pcPP_taylor2_err {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Pa
   set CR' : ℝ := max CR 0
   set Lsq : ℝ := F.L ^ 2
   set B2 : ℝ := Lsq * M2 / (2 * e0)
-  set Cdelta : ℝ := Lsq * (M2 + CR' * F.L ^ 2)
-  set h0 : ℝ := min F.L (min (Real.sqrt (e0 ^ 2 / (2 * (Cdelta + 1)))) (Real.sqrt (e0 / (4 * (B2 + 1)))))
-  have hh0 : 0 < h0 := lt_min F.L_pos (lt_min (Real.sqrt_pos.mpr (by positivity)) (Real.sqrt_pos.mpr (by positivity)))
+  have hL_pos : 0 < F.L := F.L_pos
+  set Cdelta : ℝ := Lsq * (M2 + CR' * F.L)
+  set h0 : ℝ := min (min 1 F.L) (min (Real.sqrt (e0 ^ 2 / (2 * (Cdelta + 1)))) (Real.sqrt (e0 / (4 * (B2 + 1)))))
+  have hh0 : 0 < h0 := lt_min (lt_min one_pos F.L_pos) (lt_min (Real.sqrt_pos.mpr (by positivity)) (Real.sqrt_pos.mpr (by positivity)))
   set CP : ℝ := (Lsq * CR' + B2 ^ 2) / e0
   refine ⟨CP, h0, by positivity, hh0, fun μ hμ N hNh x hx => ?_⟩
   set h := F.step N
   have hh : 0 < h := FormalResearch.JB.stepSize_pos F.L_pos N
-  have hhL : h ≤ F.L := hNh.trans (min_le_left _ _)
+  have hh1 : h ≤ 1 := hNh.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hhL : h ≤ F.L := hNh.trans ((min_le_left _ _).trans (min_le_right _ _))
   have hs_in : uc μ + x ∈ Icc 0 F.L :=
     ⟨by linarith [(huc_eps μ hμ).1, hx.1], by linarith [(huc_eps μ hμ).2, hx.2]⟩
   have hpcPP_eq : pcPP F μ N (uc μ + x) h = Real.sqrt ((uc μ + x) * (F.L - (uc μ + x)) * F.Gh μ h (uc μ + x)) := by
@@ -329,9 +334,9 @@ lemma pcPP_taylor2_err {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Pa
   have hsL_le : s * (F.L - s) ≤ Lsq := by dsimp only [Lsq]; nlinarith only [hs_in.1, hs_in.2]
   have hrem := (hCR μ hμ N s hs_in).1
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.mul_zero, pow_zero, one_mul,
-    Nat.mul_one, show 2 * 1 + 2 = 4 from rfl] at hrem
+    Nat.mul_one, show max (2 * 1 + 1) 2 = 3 from rfl] at hrem
   set r4 : ℝ := F.Gh μ h s - (F.G 0 μ s + h ^ 2 * F.G 2 μ s)
-  have hr4 : |r4| ≤ CR' * h ^ 4 := hrem.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+  have hr4 : |r4| ≤ CR' * h ^ 3 := hrem.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
   have hG2_bd : |F.G 2 μ s| ≤ M2 := le_trans (by simpa [Real.norm_eq_abs] using hMG2 (μ, s) ⟨hμ, hs_in⟩) (le_max_left _ _)
   have hP0sq : P0 ^ 2 = s * (F.L - s) * F.G 0 μ s := by
     dsimp only [P0, pcP0]
@@ -343,9 +348,9 @@ lemma pcPP_taylor2_err {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Pa
   have hA_eq : s * (F.L - s) * F.Gh μ h s = P0 ^ 2 + 2 * P0 * (h ^ 2 * P2) + s * (F.L - s) * r4 := by
     dsimp only [r4]; linear_combination -hP0sq - h ^ 2 * h2P2
   rw [hA_eq]
-  have hR_bd : |s * (F.L - s) * r4| ≤ Lsq * CR' * h ^ 4 := by
+  have hR_bd : |s * (F.L - s) * r4| ≤ Lsq * CR' * h ^ 3 := by
     rw [abs_mul, abs_of_nonneg hsL_nn]
-    calc s * (F.L - s) * |r4| ≤ Lsq * (CR' * h ^ 4) := mul_le_mul hsL_le hr4 (abs_nonneg _) (by positivity)
+    calc s * (F.L - s) * |r4| ≤ Lsq * (CR' * h ^ 3) := mul_le_mul hsL_le hr4 (abs_nonneg _) (by positivity)
       _ = _ := by ring
   have hP2_bd : |P2| ≤ B2 := by
     dsimp only [P2, pcP2, B2]
@@ -358,16 +363,15 @@ lemma pcPP_taylor2_err {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Pa
     have e : 2 * P0 * (h ^ 2 * P2) + s * (F.L - s) * r4 = s * (F.L - s) * (h ^ 2 * F.G 2 μ s + r4) := by
       linear_combination h ^ 2 * h2P2
     rw [e, abs_mul, abs_of_nonneg hsL_nn]
-    have h1 : |h ^ 2 * F.G 2 μ s + r4| ≤ (M2 + CR' * F.L ^ 2) * h ^ 2 := by
-      have hsqL : h ^ 2 ≤ F.L ^ 2 := pow_le_pow_left₀ hh.le hhL 2
+    have h1 : |h ^ 2 * F.G 2 μ s + r4| ≤ (M2 + CR' * F.L) * h ^ 2 := by
       have hCR0 : 0 ≤ CR' := le_max_right CR 0
-      have hr4' : |r4| ≤ CR' * F.L ^ 2 * h ^ 2 := by
-        calc |r4| ≤ CR' * h ^ 4 := hr4
-          _ = CR' * h ^ 2 * h ^ 2 := by ring
-          _ ≤ CR' * F.L ^ 2 * h ^ 2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hsqL hCR0) (sq_nonneg h)
+      have hr4' : |r4| ≤ CR' * F.L * h ^ 2 := by
+        calc |r4| ≤ CR' * h ^ 3 := hr4
+          _ = CR' * h * h ^ 2 := by ring
+          _ ≤ CR' * F.L * h ^ 2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hhL hCR0) (sq_nonneg h)
       calc _ ≤ |h ^ 2 * F.G 2 μ s| + |r4| := abs_add_le _ _
         _ = h ^ 2 * |F.G 2 μ s| + |r4| := by rw [abs_mul, abs_of_nonneg (sq_nonneg h)]
-        _ ≤ h ^ 2 * M2 + CR' * F.L ^ 2 * h ^ 2 := add_le_add (mul_le_mul_of_nonneg_left hG2_bd (sq_nonneg _)) hr4'
+        _ ≤ h ^ 2 * M2 + CR' * F.L * h ^ 2 := add_le_add (mul_le_mul_of_nonneg_left hG2_bd (sq_nonneg _)) hr4'
         _ = _ := by ring
     have hsq1 : h ^ 2 ≤ e0 ^ 2 / (2 * (Cdelta + 1)) := by
       have hle := hNh.trans ((min_le_right _ _).trans (min_le_left _ _))
@@ -377,7 +381,7 @@ lemma pcPP_taylor2_err {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Pa
       have hpos : (0 : ℝ) < 2 * (Cdelta + 1) := by positivity
       have h2 := (le_div_iff₀ hpos).mp hsq1
       nlinarith only [h2, sq_nonneg h]
-    calc s * (F.L - s) * |h ^ 2 * F.G 2 μ s + r4| ≤ Lsq * ((M2 + CR' * F.L ^ 2) * h ^ 2) :=
+    calc s * (F.L - s) * |h ^ 2 * F.G 2 μ s + r4| ≤ Lsq * ((M2 + CR' * F.L) * h ^ 2) :=
           mul_le_mul hsL_le h1 (abs_nonneg _) (by positivity)
       _ = Cdelta * h ^ 2 := by dsimp only [Cdelta]; ring
       _ ≤ e0 ^ 2 / 2 := hCd
@@ -391,7 +395,7 @@ lemma pcPP_taylor2_err {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Pa
     rw [abs_mul, abs_of_nonneg (sq_nonneg h)]
     calc h ^ 2 * |P2| ≤ h ^ 2 * B2 := mul_le_mul_of_nonneg_left hP2_bd (sq_nonneg _)
       _ ≤ e0 / 4 := by nlinarith only [h2, sq_nonneg h]
-  exact sqrt_taylor2_bound he0 hP0_ge (by positivity) (by positivity) hP2_bd hR_bd hdel hhP2
+  exact sqrt_taylor2_bound he0 hP0_ge (by positivity) (by positivity) hP2_bd hR_bd hh.le hh1 hdel hhP2
 
 /-! ### Section 3: Uniform PC model bounds (`pc_model_uniform`) -/
 

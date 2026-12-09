@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import FormalResearch.JacobiEigenvectors.Assembly.M1ThmB
 public import FormalResearch.JacobiEigenvectors.Assembly.M1Entropy
+public import FormalResearch.JacobiEigenvectors.TheoremB.CapJets
 public import FormalResearch.JacobiEigenvectors.Assembly.BulkHalfStd
 public import FormalResearch.JacobiEigenvectors.Assembly.ChartRestrict
 public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgeMirrorCore
@@ -204,9 +205,9 @@ private lemma exists_soft_edge_pair_full {Par : Type u} [TopologicalSpace Par]
 
 /-! ### Section 3: Unconditional `SoftHalfAt F K 1` and the `m = 1` headlines -/
 
-/-- **Unconditional proof of `SoftHalfAt F K 1`** from `IsCompact K`, `HypOn F K`, and `DM F K 3`. -/
+/-- **Unconditional proof of `SoftHalfAt F K 1`** from `IsCompact K`, `HypOn F K`, and `StdDM F K 1`. -/
 theorem softHalfAt_one {Par : Type u} [TopologicalSpace Par]
-    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) :
+    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K 1) :
     SoftHalfAt F K 1 := by
   obtain ⟨t_s, hts, hStd_all⟩ := bulkStd_frozen (Kidx := 1) hK hH hD
   have hStd := hStd_all t_s hts le_rfl
@@ -243,40 +244,50 @@ theorem softHalfAt_one {Par : Type u} [TopologicalSpace Par]
   }⟩
 
 /-- **Unconditional `thm:B` at `m = 1` on all of a compact `K`**: hypotheses are only
-`IsCompact K`, `HypOn F K`, `DM F K 3`, and `[RegularSpace Par]`. -/
+`IsCompact K`, `HypOn F K`, `DM F K 2`, and `[RegularSpace Par]` (matching Paper J's `(D_{m+1}) = (D_2)` at `m = 1`
+via `(E_1^-)` on `capJets F 2`, whose `jacobiMat`, `step`, and `L` are definitionally equal to `F`'s:
+`capJets_jacobiMat`, `capJets_step`, `capJets_L`). -/
 theorem thmB_m1 {Par : Type u} [TopologicalSpace Par] [RegularSpace Par]
-    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) :
+    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 2) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
-      (CI : ∀ i, ChartInputs F (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),
+      (CI : ∀ i, ChartInputs (capJets F 2) (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),
       K ⊆ ⋃ i, Kα i ∧ (∀ i, Kα i ⊆ K) ∧ (∀ i, IsCompact (Kα i)) ∧ (∀ i, 0 < t0α i) ∧
-      ThmBOnCover F K 1 2 1 pcU pcV pcCs.1 pcCs.2 Kα t0α CI (fun i => midSplice (CI i)) :=
-  thmB_m1_of_softHalfAt hK hH hD (softHalfAt_one hK hH hD)
+      ThmBOnCover (capJets F 2) K 1 2 1 pcU pcV pcCs.1 pcCs.2 Kα t0α CI (fun i => midSplice (CI i)) :=
+  let hH' : HypOn (capJets F 2) K := (hypOn_capJets_iff F 2 K).mpr hH
+  let hS : StdDM (capJets F 2) K 1 := stdDM_of_dm_cap (Kidx := 1) le_rfl hK hD
+  thmB_m1_of_softHalfAt hK hH' hS (softHalfAt_one hK hH' hS)
 
 /-- **Unconditional `cor:fermions` at `m = 1` on all of a compact `K`**: hypotheses are only
-`IsCompact K`, `HypOn F K`, `DM F K 3`, and `[RegularSpace Par]`. -/
+`IsCompact K`, `HypOn F K`, `DM F K 2`, and `[RegularSpace Par]` (`(capJets F 2).jacobiMat = F.jacobiMat`,
+`(capJets F 2).step = F.step` definitionally). -/
 theorem corFermions_m1 {Par : Type u} [TopologicalSpace Par] [RegularSpace Par]
-    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) :
+    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 2) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
-      (CI : ∀ i, ChartInputs F (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),
+      (CI : ∀ i, ChartInputs (capJets F 2) (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),
       K ⊆ ⋃ i, Kα i ∧ (∀ i, Kα i ⊆ K) ∧ (∀ i, IsCompact (Kα i)) ∧ (∀ i, 0 < t0α i) ∧
-      CorFermionsOnCover F K 1 2 1 pcU pcV pcCs.1 pcCs.2 Kα t0α CI (fun i => midSplice (CI i)) :=
-  corFermions_m1_of_softHalfAt hK hH hD (softHalfAt_one hK hH hD)
+      CorFermionsOnCover (capJets F 2) K 1 2 1 pcU pcV pcCs.1 pcCs.2 Kα t0α CI (fun i => midSplice (CI i)) :=
+  let hH' : HypOn (capJets F 2) K := (hypOn_capJets_iff F 2 K).mpr hH
+  let hS : StdDM (capJets F 2) K 1 := stdDM_of_dm_cap (Kidx := 1) le_rfl hK hD
+  corFermions_m1_of_softHalfAt hK hH' hS (softHalfAt_one hK hH' hS)
 
 /-- **Unconditional `thm:A (ii)` at `m = 1` on all of a compact `K`**: hypotheses are only
-`IsCompact K`, `HypOn F K`, `DM F K 3`, and `[RegularSpace Par]`. -/
+`IsCompact K`, `HypOn F K`, `DM F K 2`, and `[RegularSpace Par]` (`(capJets F 2).jacobiMat = F.jacobiMat`,
+`(capJets F 2).step = F.step`, `(capJets F 2).G 0 = F.G 0`, `(capJets F 2).B 0 = F.B 0`). -/
 theorem thmAii_m1 {Par : Type u} [TopologicalSpace Par] [RegularSpace Par]
-    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) :
+    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 2) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
-      (CI : ∀ i, ChartInputs F (Kα i) 1 (t0α i) 1 (2 * 1) pcU pcV pcCs.1 pcCs.2),
-      ThmAiiCover F K 1 1 pcU pcV pcCs.1 pcCs.2 Kα t0α CI :=
-  thmAii_m1_of_softHalfAt hK hH hD (softHalfAt_one hK hH hD)
+      (CI : ∀ i, ChartInputs (capJets F 2) (Kα i) 1 (t0α i) 1 (2 * 1) pcU pcV pcCs.1 pcCs.2),
+      ThmAiiCover (capJets F 2) K 1 1 pcU pcV pcCs.1 pcCs.2 Kα t0α CI :=
+  let hH' : HypOn (capJets F 2) K := (hypOn_capJets_iff F 2 K).mpr hH
+  let hS : StdDM (capJets F 2) K 1 := stdDM_of_dm_cap (Kidx := 1) le_rfl hK hD
+  thmAii_m1_of_softHalfAt hK hH' hS (softHalfAt_one hK hH' hS)
 
 /-- **Unconditional `rem:thb-entropy` at `m = 1` on all of a compact `K`**: hypotheses are only
-`IsCompact K`, `HypOn F K`, `DM F K 3`, and `[RegularSpace Par]`. -/
+`IsCompact K`, `HypOn F K`, `DM F K 2`, and `[RegularSpace Par]`. -/
 theorem thbEntropy_m1 {Par : Type u} [TopologicalSpace Par] [RegularSpace Par]
-    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) :
+    {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 2) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
-      (CI : ∀ i, ChartInputs F (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),
+      (CI : ∀ i, ChartInputs (capJets F 2) (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),
       K ⊆ ⋃ i, Kα i ∧ (∀ i, Kα i ⊆ K) ∧ (∀ i, IsCompact (Kα i)) ∧ (∀ i, 0 < t0α i) ∧
       ∃ C hm : ℝ, 0 < hm ∧ C * hm < 1 ∧ ∀ μ ∈ K, ∃ i, μ ∈ Kα i ∧ ∀ N : ℕ, F.step N ≤ hm →
         ∀ (Xs : Fin (N + 1) → ℝ) (Um : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ),
@@ -291,7 +302,9 @@ theorem thbEntropy_m1 {Par : Type u} [TopologicalSpace Par] [RegularSpace Par]
                     (thbPolar (compMatrix (CI i) (midSplice (CI i)) μ N Xs))ᵀ * P).charpoly.roots.map
                       Real.binEntropy).sum| ≤
                 4 * π * C * √(p : ℝ) * √(F.L * F.step N) :=
-  thbEntropy_m1_of_softHalfAt hK hH hD (softHalfAt_one hK hH hD)
+  let hH' : HypOn (capJets F 2) K := (hypOn_capJets_iff F 2 K).mpr hH
+  let hS : StdDM (capJets F 2) K 1 := stdDM_of_dm_cap (Kidx := 1) le_rfl hK hD
+  thbEntropy_m1_of_softHalfAt hK hH' hS (softHalfAt_one hK hH' hS)
 
 /-- info: 'FormalResearch.JacobiEigenvectors.Charts.softHalfAt_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

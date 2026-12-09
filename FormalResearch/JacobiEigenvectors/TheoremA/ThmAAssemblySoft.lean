@@ -358,11 +358,9 @@ theorem thmAii_of_propThaW (CI : ChartInputs F K Kidx t0 m (2 * Kidx) U V cPC CP
     (hW : ∀ ν, PropThaW (frozenFamily F Kidx) (paramSet K t0) (CI.lo ν) (CI.hi ν) m U V (CI.bulkL ν) (CI.bulkR ν)) :
     ThmAii F K m Kidx t0 U V cPC CPC CI := by
   intro hm1 hKidx hK hH hD
-  have hD1 : DM F K 1 := dm_mono F K (by omega : 1 ≤ 2 * ((m + 1) / 2) + 1) hK hD
-  have hDc : DM F K (2 * Kidx + 1) := by rw [hKidx]; exact hD
   exact thmAii_of_cases CI (envVec_nonneg CI) (aiiAbs_bulk CI hm1 hstdM hBS hW) (aiiAbs_upper CI hm1 hstdK)
-    (aiiAbs_lower CI hm1 hstdK) (spectrumCovered CI) hKidx hK hH hDc
-    (fun ε hε => thmAii_bulk_relative CI hm1 hK hD1 hstdM hstdK hW hε) (relUpper CI hm1 hstdK hT) (relLower CI hm1 hstdK hT)
+    (aiiAbs_lower CI hm1 hstdK) (spectrumCovered CI) hKidx hK hH hD
+    (fun ε hε => thmAii_bulk_relative CI hm1 hK hD.d1 hstdM hstdK hW hε) (relUpper CI hm1 hstdK hT) (relLower CI hm1 hstdK hT)
 
 end Soft
 

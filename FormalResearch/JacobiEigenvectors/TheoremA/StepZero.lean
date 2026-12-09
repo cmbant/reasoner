@@ -102,14 +102,14 @@ lemma coreReg_of_EK {F : SymbolFamily Par} {P : Set Par} {Kd r : ℕ} (hP : IsCo
   refine ⟨|C| + (∑ j ∈ range Kd, |Mg (j + 1)|) + ∑ j ∈ range Kd, |Mb (j + 1)|, fun μ hμ N hN1 s hs => ?_⟩
   have hh0 := (step_pos F N).le
   obtain ⟨hCG, hCB⟩ := hC μ hμ N s hs
-  have hpow : F.step N ^ (2 * Kd + 2) ≤ F.step N ^ 2 := pow_le_pow_of_le_one hh0 hN1 (by omega)
+  have hpow : F.step N ^ max (2 * Kd + 1) 2 ≤ F.step N ^ 2 := pow_le_pow_of_le_one hh0 hN1 (by omega)
   have hpow0 : 0 ≤ F.step N ^ 2 := by positivity
   have tG := sum_tail_bound Kd 2 (fun j => 2 * j) (by simp) (fun j hj => by show 2 ≤ 2 * j; omega) (fun j => F.G (2 * j) μ s) Mg
     (fun j hj => hMg j hj μ hμ s hs) hh0 hN1
   have tB := sum_tail_bound Kd 2 (fun j => 2 * j) (by simp) (fun j hj => by show 2 ≤ 2 * j; omega) (fun j => F.B (2 * j) μ s) Mb
     (fun j hj => hMb j hj μ hμ s hs) hh0 hN1
   simp only [Nat.mul_zero] at tG tB
-  have c1 : C * F.step N ^ (2 * Kd + 2) ≤ |C| * F.step N ^ 2 :=
+  have c1 : C * F.step N ^ max (2 * Kd + 1) 2 ≤ |C| * F.step N ^ 2 :=
     mul_le_mul (le_abs_self C) hpow (by positivity) (abs_nonneg C)
   have hSGB := mul_nonneg hSB hpow0
   have hSGG := mul_nonneg hSG hpow0

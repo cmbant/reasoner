@@ -48,13 +48,13 @@ lemma jetReg_bdd_lip {f : Par → ℝ → ℝ} {K : Set Par} {L : ℝ} {r : ℕ}
         exact this.trans (le_max_left _ _)) (convex_Icc 0 L) hs hs'
     simpa [Real.norm_eq_abs] using this
 
-/-- **`(E_K)` with `K ≥ 1` at order `h⁴`**: `G_h = G_0 + h² G_2 + O(h⁴)`, `B_h = B_0 + h² B_2 + O(h⁴)` on `[0, L]` uniformly on `K`,
+/-- **`(E_K^-)` with `K ≥ 1` at order `h³`**: `G_h = G_0 + h² G_2 + O(h³)`, `B_h = B_0 + h² B_2 + O(h³)` on `[0, L]` uniformly on `K`,
 with `G_0, G_2, B_0, B_2` bounded and `G_0, G_2, B_0, B_2` Lipschitz on `[0, L]`. -/
-theorem latticeRem4_of_EK {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (hK : IsCompact K)
+theorem latticeRem3_of_EK {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (hK : IsCompact K)
     (hE : EK F K Kidx r) (hk : 1 ≤ Kidx) :
     ∃ C M Lc : ℝ, 0 ≤ C ∧ 0 ≤ M ∧ 0 ≤ Lc ∧ ∀ μ ∈ K,
-      (∀ N : ℕ, ∀ s ∈ Icc 0 F.L, |F.Gh μ (F.step N) s - F.G 0 μ s - F.step N ^ 2 * F.G 2 μ s| ≤ C * F.step N ^ 4 ∧
-        |F.Bh μ (F.step N) s - F.B 0 μ s - F.step N ^ 2 * F.B 2 μ s| ≤ C * F.step N ^ 4) ∧
+      (∀ N : ℕ, ∀ s ∈ Icc 0 F.L, |F.Gh μ (F.step N) s - F.G 0 μ s - F.step N ^ 2 * F.G 2 μ s| ≤ C * F.step N ^ 3 ∧
+        |F.Bh μ (F.step N) s - F.B 0 μ s - F.step N ^ 2 * F.B 2 μ s| ≤ C * F.step N ^ 3) ∧
       (∀ s ∈ Icc 0 F.L, |F.G 0 μ s| ≤ M ∧ |F.G 2 μ s| ≤ M ∧ |F.B 0 μ s| ≤ M ∧ |F.B 2 μ s| ≤ M) ∧
       (∀ s ∈ Icc 0 F.L, ∀ s' ∈ Icc 0 F.L, |F.G 0 μ s' - F.G 0 μ s| ≤ Lc * |s' - s| ∧ |F.G 2 μ s' - F.G 2 μ s| ≤ Lc * |s' - s| ∧
         |F.B 0 μ s' - F.B 0 μ s| ≤ Lc * |s' - s| ∧ |F.B 2 μ s' - F.B 2 μ s| ≤ Lc * |s' - s|) := by
@@ -87,11 +87,14 @@ theorem latticeRem4_of_EK {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (h
   obtain ⟨MB2, LB2, hMB2, hLB2, hB2⟩ := jetReg_bdd_lip hK hLp (hE.reg 1 hj1).2 (by omega : 1 ≤ r - 5 * 1)
   have key : ∀ (f : ℕ → Par → ℝ → ℝ) (μ : Par) (s : ℝ) (Fh h : ℝ), 0 < h → h ≤ F.L →
       (∀ j ∈ range (k + 2), |f (2 * j) μ s| ≤ M) →
-      |Fh - ∑ j ∈ range (k + 2), h ^ (2 * j) * f (2 * j) μ s| ≤ C * h ^ (2 * (k + 1) + 2) →
-      |Fh - f 0 μ s - h ^ 2 * f 2 μ s| ≤ (C * F.L ^ (2 * k) + (∑ j ∈ range k, F.L ^ (2 * j)) * M) * h ^ 4 := by
+      |Fh - ∑ j ∈ range (k + 2), h ^ (2 * j) * f (2 * j) μ s| ≤ C * h ^ max (2 * (k + 1) + 1) 2 →
+      |Fh - f 0 μ s - h ^ 2 * f 2 μ s| ≤ (C * F.L ^ (2 * k) + (∑ j ∈ range k, F.L ^ (2 * j + 1)) * M) * h ^ 3 := by
     intro f μ s Fh h hh hhL hf hrem
-    have hpow : ∀ n : ℕ, h ^ (2 * n + 4) ≤ F.L ^ (2 * n) * h ^ 4 := fun n => by
-      rw [pow_add]
+    have hpow : ∀ n : ℕ, h ^ (2 * n + 4) ≤ F.L ^ (2 * n + 1) * h ^ 3 := fun n => by
+      rw [show 2 * n + 4 = (2 * n + 1) + 3 by omega, pow_add]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hh.le hhL _) (by positivity)
+    have hpow_rem : h ^ max (2 * (k + 1) + 1) 2 ≤ F.L ^ (2 * k) * h ^ 3 := by
+      rw [show max (2 * (k + 1) + 1) 2 = 2 * k + 3 by omega, pow_add]
       exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hh.le hhL _) (by positivity)
     have hsplit : ∑ j ∈ range (k + 2), h ^ (2 * j) * f (2 * j) μ s =
         f 0 μ s + h ^ 2 * f 2 μ s + ∑ j ∈ range k, h ^ (2 * j + 4) * f (2 * (j + 2)) μ s := by
@@ -104,9 +107,9 @@ theorem latticeRem4_of_EK {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (h
     have e : Fh - f 0 μ s - h ^ 2 * f 2 μ s = (Fh - ∑ j ∈ range (k + 2), h ^ (2 * j) * f (2 * j) μ s) +
         ∑ j ∈ range k, h ^ (2 * j + 4) * f (2 * (j + 2)) μ s := by
       rw [hsplit]; ring
-    have hsum : |∑ j ∈ range k, h ^ (2 * j + 4) * f (2 * (j + 2)) μ s| ≤ (∑ j ∈ range k, F.L ^ (2 * j)) * M * h ^ 4 := by
+    have hsum : |∑ j ∈ range k, h ^ (2 * j + 4) * f (2 * (j + 2)) μ s| ≤ (∑ j ∈ range k, F.L ^ (2 * j + 1)) * M * h ^ 3 := by
       calc _ ≤ ∑ j ∈ range k, |h ^ (2 * j + 4) * f (2 * (j + 2)) μ s| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ j ∈ range k, F.L ^ (2 * j) * h ^ 4 * M := by
+        _ ≤ ∑ j ∈ range k, F.L ^ (2 * j + 1) * h ^ 3 * M := by
             refine Finset.sum_le_sum fun j hj => ?_
             rw [abs_mul, abs_of_pos (by positivity)]
             exact mul_le_mul (hpow j) (hf (j + 2) (by
@@ -116,18 +119,16 @@ theorem latticeRem4_of_EK {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (h
       have := (abs_nonneg _).trans hrem
       by_contra hneg
       replace hneg := not_le.mp hneg
-      have hp : 0 < h ^ (2 * (k + 1) + 2) := by positivity
+      have hp : 0 < h ^ max (2 * (k + 1) + 1) 2 := by positivity
       nlinarith
-    have hmain : C * h ^ (2 * (k + 1) + 2) ≤ C * F.L ^ (2 * k) * h ^ 4 := by
-      have := hpow k
-      rw [show 2 * (k + 1) + 2 = 2 * k + 4 by ring]
+    have hmain : C * h ^ max (2 * (k + 1) + 1) 2 ≤ C * F.L ^ (2 * k) * h ^ 3 := by
       nlinarith
     rw [e]
     calc _ ≤ _ := abs_add_le _ _
-      _ ≤ C * h ^ (2 * (k + 1) + 2) + (∑ j ∈ range k, F.L ^ (2 * j)) * M * h ^ 4 := add_le_add hrem hsum
+      _ ≤ C * h ^ max (2 * (k + 1) + 1) 2 + (∑ j ∈ range k, F.L ^ (2 * j + 1)) * M * h ^ 3 := add_le_add hrem hsum
       _ ≤ _ := by nlinarith
-  have hsumL : 0 ≤ ∑ j ∈ range k, F.L ^ (2 * j) := Finset.sum_nonneg fun j _ => by positivity
-  refine ⟨|C| * F.L ^ (2 * k) + (∑ j ∈ range k, F.L ^ (2 * j)) * |M|, max (max MG0 MG2) (max MB0 MB2),
+  have hsumL : 0 ≤ ∑ j ∈ range k, F.L ^ (2 * j + 1) := Finset.sum_nonneg fun j _ => by positivity
+  refine ⟨|C| * F.L ^ (2 * k) + (∑ j ∈ range k, F.L ^ (2 * j + 1)) * |M|, max (max MG0 MG2) (max MB0 MB2),
     max (max LG0 LG2) (max LB0 LB2), by positivity, le_max_of_le_left (le_max_of_le_left hMG0),
     le_max_of_le_left (le_max_of_le_left hLG0), fun μ hμ => ⟨fun N s hs => ?_, fun s hs => ?_, fun s hs s' hs' => ?_⟩⟩
   · have hh : 0 < F.step N := FormalResearch.JB.stepSize_pos F.L_pos N
@@ -135,16 +136,16 @@ theorem latticeRem4_of_EK {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (h
       unfold SymbolFamily.step FormalResearch.JB.stepSize
       rw [div_le_iff₀ (by positivity)]
       nlinarith [F.L_pos, (Nat.cast_nonneg N : (0 : ℝ) ≤ N)]
-    have hcmp : C * F.L ^ (2 * k) + (∑ j ∈ range k, F.L ^ (2 * j)) * M ≤
-        |C| * F.L ^ (2 * k) + (∑ j ∈ range k, F.L ^ (2 * j)) * |M| := by
+    have hcmp : C * F.L ^ (2 * k) + (∑ j ∈ range k, F.L ^ (2 * j + 1)) * M ≤
+        |C| * F.L ^ (2 * k) + (∑ j ∈ range k, F.L ^ (2 * j + 1)) * |M| := by
       have := mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity : 0 ≤ F.L ^ (2 * k))
       have := mul_le_mul_of_nonneg_left (le_abs_self M) hsumL
       linarith
-    have h4 : (0 : ℝ) ≤ F.step N ^ 4 := by positivity
+    have h3 : (0 : ℝ) ≤ F.step N ^ 3 := by positivity
     exact ⟨(key F.G μ s _ _ hh hhL (fun j hj => (hMb μ hμ s hs j hj).1) (hC μ hμ N s hs).1).trans
-        (mul_le_mul_of_nonneg_right hcmp h4),
+        (mul_le_mul_of_nonneg_right hcmp h3),
       (key F.B μ s _ _ hh hhL (fun j hj => (hMb μ hμ s hs j hj).2) (hC μ hμ N s hs).2).trans
-        (mul_le_mul_of_nonneg_right hcmp h4)⟩
+        (mul_le_mul_of_nonneg_right hcmp h3)⟩
   · have a := (hG0 μ hμ).1 s hs
     have b := (hG2 μ hμ).1 s hs
     have c := (hB0 μ hμ).1 s hs
@@ -164,7 +165,7 @@ theorem weberQQ_shift {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (hK : 
     ∃ C : ℝ, 0 ≤ C ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N ≤ 1 → ∀ (X u : ℝ), u ∈ Icc 0 F.L → u + F.step N ∈ Icc 0 F.L →
       |(weberQQ F μ N X (u + F.step N) (F.step N) - (X - F.B 0 μ (u + F.step N))) -
         (weberQQ F μ N X u (F.step N) - (X - F.B 0 μ u))| ≤ C * F.step N ^ 3 := by
-  obtain ⟨C4, M, Lc, hC4, hM, hLc, H⟩ := latticeRem4_of_EK hK hE hk
+  obtain ⟨C4, M, Lc, hC4, hM, hLc, H⟩ := latticeRem3_of_EK hK hE hk
   refine ⟨Lc + 2 * C4, by positivity, fun μ hμ N hN X u hu hu' => ?_⟩
   have hh : 0 < F.step N := FormalResearch.JB.stepSize_pos F.L_pos N
   set h := F.step N with hhdef
@@ -181,16 +182,15 @@ theorem weberQQ_shift {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} (hK : 
         (F.Bh μ h u - F.B 0 μ u - h ^ 2 * F.B 2 μ u)) - h ^ 2 * (F.B 2 μ (u + h) - F.B 2 μ u) := by ring
   rw [e]
   have h2 : 0 ≤ h ^ 2 := by positivity
-  have hh1 : h ^ 4 ≤ h ^ 3 := pow_le_pow_of_le_one hh.le hN (by norm_num)
   calc _ ≤ |(F.Bh μ h (u + h) - F.B 0 μ (u + h) - h ^ 2 * F.B 2 μ (u + h)) -
         (F.Bh μ h u - F.B 0 μ u - h ^ 2 * F.B 2 μ u)| + |h ^ 2 * (F.B 2 μ (u + h) - F.B 2 μ u)| := by
         refine (abs_sub _ _).trans ?_
         rw [abs_neg]
-    _ ≤ (C4 * h ^ 4 + C4 * h ^ 4) + h ^ 2 * (Lc * h) := by
+    _ ≤ (C4 * h ^ 3 + C4 * h ^ 3) + h ^ 2 * (Lc * h) := by
         refine add_le_add ((abs_sub _ _).trans (add_le_add r2 r1)) ?_
         rw [abs_mul, abs_of_nonneg h2]
         exact mul_le_mul_of_nonneg_left l h2
-    _ ≤ (Lc + 2 * C4) * h ^ 3 := by nlinarith [mul_le_mul_of_nonneg_left hh1 hC4]
+    _ = (Lc + 2 * C4) * h ^ 3 := by ring
 
 /-- The ratio form of the difference of square roots. -/
 lemma sqrt_ratio_diff {a1 a2 b1 b2 m : ℝ} (hm : 0 < m) (ha1 : m ≤ a1) (ha2 : m ≤ a2) (hb1 : m ≤ b1) (hb2 : m ≤ b2) :
@@ -330,7 +330,7 @@ theorem weberPP_shift {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} {gs T 
     ∃ C δ0 : ℝ, 0 < δ0 ∧ 0 ≤ C ∧ ∀ μ ∈ K, ∀ N : ℕ, F.step N < δ0 → ∀ s : ℝ, 0 ≤ s → s + F.step N ≤ T →
       |(weberPP F μ N (s + F.step N) (F.step N) - bulkP0Ext F μ (s + F.step N)) -
         (weberPP F μ N s (F.step N) - bulkP0Ext F μ s)| ≤ C * F.step N ^ 3 := by
-  obtain ⟨C4, M, Lc, hC4, hM, hLc, H⟩ := latticeRem4_of_EK hK hE hk
+  obtain ⟨C4, M, Lc, hC4, hM, hLc, H⟩ := latticeRem3_of_EK hK hE hk
   have hLp : 0 < F.L := F.L_pos
   obtain ⟨m, hmdef⟩ : ∃ m, m = (F.L - T) * gs / 2 := ⟨_, rfl⟩
   have hm : 0 < m := by rw [hmdef]; have : 0 < F.L - T := by linarith
@@ -355,14 +355,14 @@ theorem weberPP_shift {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} {gs T 
     have r1 := (hrem N y hy).1
     have b1 := (hbd y hy).2.1
     have e : F.Gh μ h y - F.G 0 μ y = (F.Gh μ h y - F.G 0 μ y - h ^ 2 * F.G 2 μ y) + h ^ 2 * F.G 2 μ y := by ring
-    have h4 : h ^ 4 ≤ h ^ 2 := pow_le_pow_of_le_one hh.le hh1.le (by norm_num)
+    have h3 : h ^ 3 ≤ h ^ 2 := pow_le_pow_of_le_one hh.le hh1.le (by norm_num)
     rw [e]
     calc _ ≤ |F.Gh μ h y - F.G 0 μ y - h ^ 2 * F.G 2 μ y| + |h ^ 2 * F.G 2 μ y| := abs_add_le _ _
-      _ ≤ C4 * h ^ 4 + h ^ 2 * M := by
+      _ ≤ C4 * h ^ 3 + h ^ 2 * M := by
           refine add_le_add r1 ?_
           rw [abs_mul, abs_of_nonneg (by positivity)]
           exact mul_le_mul_of_nonneg_left b1 (by positivity)
-      _ ≤ (M + C4) * h ^ 2 := by nlinarith [mul_le_mul_of_nonneg_left h4 hC4]
+      _ ≤ (M + C4) * h ^ 2 := by nlinarith [mul_le_mul_of_nonneg_left h3 hC4]
   have hΔd : |(F.Gh μ h (s + h) - F.G 0 μ (s + h)) - (F.Gh μ h s - F.G 0 μ s)| ≤ (Lc + 2 * C4) * h ^ 3 := by
     have r1 := (hrem N s hx).1
     have r2 := (hrem N (s + h) hx').1
@@ -372,15 +372,14 @@ theorem weberPP_shift {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} {gs T 
         ((F.Gh μ h (s + h) - F.G 0 μ (s + h) - h ^ 2 * F.G 2 μ (s + h)) -
           (F.Gh μ h s - F.G 0 μ s - h ^ 2 * F.G 2 μ s)) + h ^ 2 * (F.G 2 μ (s + h) - F.G 2 μ s) := by ring
     have h2 : 0 ≤ h ^ 2 := by positivity
-    have hh4 : h ^ 4 ≤ h ^ 3 := pow_le_pow_of_le_one hh.le hh1.le (by norm_num)
     rw [e]
     calc _ ≤ |(F.Gh μ h (s + h) - F.G 0 μ (s + h) - h ^ 2 * F.G 2 μ (s + h)) -
           (F.Gh μ h s - F.G 0 μ s - h ^ 2 * F.G 2 μ s)| + |h ^ 2 * (F.G 2 μ (s + h) - F.G 2 μ s)| := abs_add_le _ _
-      _ ≤ (C4 * h ^ 4 + C4 * h ^ 4) + h ^ 2 * (Lc * h) := by
+      _ ≤ (C4 * h ^ 3 + C4 * h ^ 3) + h ^ 2 * (Lc * h) := by
           refine add_le_add ((abs_sub _ _).trans (add_le_add r2 r1)) ?_
           rw [abs_mul, abs_of_nonneg h2]
           exact mul_le_mul_of_nonneg_left l h2
-      _ ≤ (Lc + 2 * C4) * h ^ 3 := by nlinarith [mul_le_mul_of_nonneg_left hh4 hC4]
+      _ = (Lc + 2 * C4) * h ^ 3 := by ring
   -- the lower bounds `a, b ≥ m`
   have hsmall : (M + C4) * h ^ 2 ≤ gs / 2 := by
     have h5 : h * (2 * (M + C4) + 2) < gs := by rwa [lt_div_iff₀ (by positivity)] at hh2
@@ -415,9 +414,9 @@ theorem weberPP_shift {F : SymbolFamily Par} {K : Set Par} {Kidx r : ℕ} {gs T 
     ((hbd (s + h) hx').1) (by simpa [show s + h - s = h by ring, abs_of_pos hh] using (hLip s hx (s + h) hx').1)
   convert this using 2
 
-/-- info: 'FormalResearch.JacobiEigenvectors.Charts.latticeRem4_of_EK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.JacobiEigenvectors.Charts.latticeRem3_of_EK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms latticeRem4_of_EK
+#print axioms latticeRem3_of_EK
 
 /-- info: 'FormalResearch.JacobiEigenvectors.Charts.weberQQ_shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

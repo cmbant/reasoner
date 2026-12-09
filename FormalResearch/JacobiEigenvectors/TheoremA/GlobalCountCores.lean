@@ -114,7 +114,7 @@ lemma cover3 {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {U V :
 bound of the frozen action on the bulk range, `hbulk` the labelled quantisation of the bulk eigenvalues. -/
 theorem eigGapBound_of_labels {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
     (CI : ChartInputs F K Kidx t0 1 (2 * Kidx) U V cPC CPC) {t0' : ℝ} (ht0' : 0 < t0') (hle : t0' ≤ t0) (hle1 : t0' ≤ 1)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1))
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx)
     (hstd : ∃ r, StdAssump (frozenFamily F Kidx) (paramSet K t0') Kidx r)
     (hlip : ∃ Lam : ℝ, 0 < Lam ∧ ∀ p ∈ paramSet K t0', ∀ x ∈ Icc CI.Jlo CI.Jhi, ∀ y ∈ Icc CI.Jlo CI.Jhi,
       |actionS0 (frozenFamily F Kidx) p x - actionS0 (frozenFamily F Kidx) p y| ≤ Lam * |x - y|)
@@ -132,10 +132,11 @@ theorem eigGapBound_of_labels {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} 
   obtain ⟨Bb, hBb⟩ := exists_unif_le Cb
   obtain ⟨hbm, hbm_pos, hbm_le⟩ := exists_unif_pos h0b hh0b
   -- the cover of the spectrum
-  obtain ⟨h0c, hh0c, hcov⟩ := spectrumCovered_of_dm1 CI hK hH (dm_mono F K (by omega) hK hD)
+  obtain ⟨h0c, hh0c, hcov⟩ := spectrumCovered_of_dm1 CI hK hH hD.d1
   -- uniform margins of the cover
+  obtain ⟨rFR, hFR⟩ := hD.frozen
   have hR : CoreReg (frozenFamily F Kidx) (paramSet K 1) 2 :=
-    coreReg_of_EK (hK.prod isCompact_Icc) (HypMorse.EK_frozen_of_reg 1 (HypMorse.frozenReg_of_dm hD))
+    coreReg_of_EK (hK.prod isCompact_Icc) (HypMorse.EK_frozen_of_reg 1 hFR)
   have hmono : paramSet K t0' ⊆ paramSet K 1 := paramSet_mono K hle1
   have hconHi : ContinuousOn (frozenFamily F Kidx).bandHi (paramSet K t0') :=
     (continuousOn_iff_continuous_domRestrict.mpr hR.contBandHi).mono hmono
@@ -294,9 +295,10 @@ theorem eigGapBound_of_labels {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} 
 hypotheses is `hbulk`, the labelled quantisation of the bulk eigenvalues, one block `[lo nu, hi nu]` at a time (see the docstring at the end of the file). -/
 theorem eigGapBound_of_charts {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ} {U V : ℝ → ℝ → ℝ} {cPC CPC : ℝ}
     (CI : ChartInputs F K Kidx t0 1 (2 * Kidx) U V cPC CPC) (ht0 : 0 < t0)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1))
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx)
     (hbulk : ∀ ν, BulkWindowLabels (frozenFamily F Kidx) K t0 (CI.lo ν) (CI.hi ν)) : EigGapBound F K := by
-  obtain ⟨t1, ht1, r, hs1⟩ := HypMorse.frozenStandard F K Kidx hK hH hD
+  obtain ⟨r, hFR⟩ := hD.frozen
+  obtain ⟨t1, ht1, hs1⟩ := HypMorse.frozenStandard_of_reg F K Kidx r hK hH hFR
   set t0' : ℝ := min t0 (min t1 1) with ht0'def
   have ht0' : 0 < t0' := lt_min ht0 (lt_min ht1 one_pos)
   have hle : t0' ≤ t0 := min_le_left _ _
@@ -312,7 +314,7 @@ theorem eigGapBound_of_charts {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} 
 the premise `hbulk` (the labelled bulk quantisation, `BulkWindowLabels`, per block) is the one piece the chart data does not give (see the docstring at the end of the file). -/
 theorem eigGapBound_of_cores {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} {t0 : ℝ}
     (D : ChartCores F K Kidx t0 1 (2 * Kidx)) (ht0 : 0 < t0)
-    (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K (2 * Kidx + 1))
+    (hK : IsCompact K) (hH : HypOn F K) (hD : StdDM F K Kidx)
     (hbulk : ∀ ν, BulkWindowLabels (frozenFamily F Kidx) K t0 ((ChartInputs.ofCore D).lo ν) ((ChartInputs.ofCore D).hi ν)) :
     EigGapBound F K :=
   eigGapBound_of_charts (ChartInputs.ofCore D) ht0 hK hH hD hbulk

@@ -67,12 +67,12 @@ theorem BulkStd.mirror {Fz : SymbolFamily Par} {P : Set Par} {Kidx : ℕ} (h : B
     BulkStd (mirrorFamily Fz) P Kidx :=
   ⟨h.compact, hypOn_mirror h.hyp, principalReg_mirror h.reg, let ⟨r, hr⟩ := h.ek; ⟨r, ek_mirror hr⟩⟩
 
-/-- **The standing hypotheses of the frozen family** on `paramSet K t'`, for all small `t'`: from `HypOn F K` and `DM F K (2 Kidx + 1)`
-on a compact `K` (`stdAssump_frozen_all`, i.e. `frozenStandard_of_reg`). -/
+/-- **The standing hypotheses of the frozen family** on `paramSet K t'`, for all small `t'`: from `HypOn F K` and `StdDM F K Kidx`
+on a compact `K` (`stdAssump_frozen_all_of_stdDM`, i.e. `frozenStandard_of_reg`). -/
 theorem bulkStd_frozen {F : SymbolFamily Par} {K : Set Par} {Kidx : ℕ} (hK : IsCompact K) (hH : HypOn F K)
-    (hD : DM F K (2 * Kidx + 1)) :
+    (hD : StdDM F K Kidx) :
     ∃ t1 : ℝ, 0 < t1 ∧ ∀ t' : ℝ, 0 < t' → t' ≤ t1 → BulkStd (frozenFamily F Kidx) (paramSet K t') Kidx := by
-  obtain ⟨t1, ht1, r, h⟩ := stdAssump_frozen_all F K Kidx hK hH hD
+  obtain ⟨t1, ht1, r, h⟩ := stdAssump_frozen_all_of_stdDM F K Kidx hK hH hD
   refine ⟨t1, ht1, fun t' h0 h1 => ?_⟩
   obtain ⟨hc, hE, hHyp⟩ := h t' h0 h1 Kidx le_rfl
   exact ⟨hc, hHyp, principalReg_five_of_ek hE, r, hE⟩
