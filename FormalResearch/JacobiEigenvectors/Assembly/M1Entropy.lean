@@ -8,15 +8,15 @@ public import FormalResearch.MatrixAnalysis.Spectral.EntropyOcc
 # Paper J, `rem:thb-entropy` at `m = 1`: entropy of the polar-factor correlation
 
 Source: `rem:thb-entropy` (`Weyl/jacobi_eigenvectors/paper/parts/thmB.tex`), with `eq:thb-frob` and `lem:thb-polar`.
-Inputs: `thmB_m1` (thm:B at `m = 1`, finite-cover form `ThmBOnCover`), and the matrix bounds `entropy_occ_bound`
+Inputs: `thmB_m1_of_softHalfAt` (thm:B at `m = 1`, finite-cover form `ThmBOnCover`), and the matrix bounds `entropy_occ_bound`
 and `entropy_occ_eq_charpoly` (`MatrixAnalysis/Spectral/EntropyOcc.lean`).
 
-Statement (`thbEntropy_m1`).  Under the hypotheses of `thmB_m1` (`K` compact, `HypOn F K`, `DM F K 3` and the soft-half
+Statement (`thbEntropy_m1_of_softHalfAt`).  Under the hypotheses of `thmB_m1_of_softHalfAt` (`K` compact, `HypOn F K`, `DM F K 3` and the soft-half
 input `SoftHalfAt F K 1`), there are finitely many chart bundles and constants `C`, `hm` with `C h < 1` at `h = hm`, such
 that for every `μ ∈ K`, a piece `Kα i ∋ μ`, every `N` with `h = F.step N ≤ hm`, and every eigen-system `(Xs, Um)` of the
 Jacobi matrix at `μ`:
 * the polar factor `Ũ = thbPolar Ĝ` of the jet matrix `Ĝ = compMatrix` is orthogonal and `‖Ũ - Um‖ ≤ 2 C h`
-  (operator norm, as in `thmB_m1`);
+  (operator norm, as in `thmB_m1_of_softHalfAt`);
 * for every orthogonal projection `P` of rank `≤ p`, and every occupation `F = Fh Fh` with `Fh`, `Gh` symmetric and
   `Fh² + Gh² = 1` (so `Fh = F^{1/2}`, `Gh = (I - F)^{1/2}`),
   `|S(Ũ) - S(Um)| ≤ 4 π C √p √(L h)`, where
@@ -29,7 +29,7 @@ the entropy with the roots of `P X F Xᵀ P`.  The Frobenius norm is bounded by 
 
 Rate.  `‖Ũ - Um‖_F ≤ √(N+1) · 2 C h = 2 C √(L/h) h`, so the error is `4π C √(pL) h^{1/2}`.  This is the paper's
 `C_m √(pL) h^{m-1/2}` at `m = 1`, and for `p = O(h⁻¹)` it is `O(1) = O(h^{m-1})` at `m = 1`.  The paper derives
-`eq:thb-frob` from column bounds; here the Frobenius estimate comes from the operator-norm conclusion of `thmB_m1`
+`eq:thb-frob` from column bounds; here the Frobenius estimate comes from the operator-norm conclusion of `thmB_m1_of_softHalfAt`
 via `‖·‖_F ≤ √n ‖·‖_op`, with the same `√(N+1)` factor, so the rate is unchanged.
 
 Scope and limitations.
@@ -129,7 +129,7 @@ variable {F : SymbolFamily Par} {K : Set Par}
 
 /-- **rem:thb-entropy at `m = 1`** (Paper J, `Weyl/jacobi_eigenvectors/paper/parts/thmB.tex`).
 
-Under the hypotheses of `thmB_m1`, there are finitely many chart bundles on compact pieces `Kα i ⊆ K` covering `K`, and
+Under the hypotheses of `thmB_m1_of_softHalfAt`, there are finitely many chart bundles on compact pieces `Kα i ⊆ K` covering `K`, and
 constants `C`, `hm` with `C * hm < 1`, such that for every `μ ∈ K` there is a piece `Kα i ∋ μ` with: for every `N`
 with `F.step N ≤ hm` and every eigen-system `(Xs, Um)` of `F.jacobiMat μ N`, the polar factor `Ũ = thbPolar Ĝ` of the
 jet matrix `Ĝ = compMatrix (CI i) (midSplice (CI i)) μ N Xs` is orthogonal, `‖Ũ - Um‖ ≤ 2 C h` (`h = F.step N`), and
@@ -141,10 +141,10 @@ where `S(X)` is the sum of `Real.binEntropy` over the roots of the characteristi
 This is the rate `O(h^{m-1/2})` of the remark at `m = 1` (`√p h^{1/2}` for each `p`; `O(1)` for `p = O(h⁻¹)`).
 
 Scope: real matrices, `m = 1`.  Standing input (not discharged): `SoftHalfAt F K 1`.  The Frobenius step uses the
-operator-norm conclusion of `thmB_m1` and `‖·‖_F² ≤ (N+1) ‖·‖_op²`; the paper's `eq:thb-frob` gives the same
+operator-norm conclusion of `thmB_m1_of_softHalfAt` and `‖·‖_F² ≤ (N+1) ‖·‖_op²`; the paper's `eq:thb-frob` gives the same
 `√(N+1)` factor from column bounds.  The constant is not optimised.  Not covered: the per-angle bound, Rényi
 entropies, and the `log(1/h)` refinement for sharp fillings. -/
-theorem thbEntropy_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3)
+theorem thbEntropy_m1_of_softHalfAt [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3)
     (hsoft : SoftHalfAt F K 1) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
       (CI : ∀ i, ChartInputs F (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),
@@ -162,7 +162,7 @@ theorem thbEntropy_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD
                     (thbPolar (compMatrix (CI i) (midSplice (CI i)) μ N Xs))ᵀ * P).charpoly.roots.map
                       Real.binEntropy).sum| ≤
                 4 * π * C * √(p : ℝ) * √(F.L * F.step N) := by
-  obtain ⟨ι, hι, Kα, t0α, CI, h1, h2, h3, h4, h5⟩ := thmB_m1 hK hH hD hsoft
+  obtain ⟨ι, hι, Kα, t0α, CI, h1, h2, h3, h4, h5⟩ := thmB_m1_of_softHalfAt hK hH hD hsoft
   refine ⟨ι, hι, Kα, t0α, CI, h1, h2, h3, h4, ?_⟩
   obtain ⟨C, hm, hm0, hCm, hall⟩ := h5
   refine ⟨C, hm, hm0, by simpa using hCm, fun μ hμ => ?_⟩
@@ -188,8 +188,8 @@ end Headline
 #guard_msgs (whitespace := lax) in
 #print axioms FormalResearch.JacobiEigenvectors.Charts.entropy_polar_frob
 
-/-- info: 'FormalResearch.JacobiEigenvectors.Charts.thbEntropy_m1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.JacobiEigenvectors.Charts.thbEntropy_m1_of_softHalfAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms FormalResearch.JacobiEigenvectors.Charts.thbEntropy_m1
+#print axioms FormalResearch.JacobiEigenvectors.Charts.thbEntropy_m1_of_softHalfAt
 
 end FormalResearch.JacobiEigenvectors.Charts

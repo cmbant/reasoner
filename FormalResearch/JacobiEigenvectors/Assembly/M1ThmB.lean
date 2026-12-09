@@ -18,7 +18,7 @@ conclusion carries no splice premise.
 
 * `ThmBOnCover`: the conclusion of `ThmB` on `K` for a finite family of chart bundles on pieces `Kα i` (the conclusion of `ThmBCover`): `C`, `h_m` uniform with `C h_m^m < 1`, and for each `μ ∈ K`
   a piece `i ∋ μ` with `‖Ĝ - U_h‖ ≤ C h^m`, the polar factor of `Ĝ` orthogonal and within `2 C h^m` of `U_h`, for every `h = F.step N ≤ h_m` and every eigen-system.
-* `thmB_m1` (**thm:B at `m = 1`**), `corFermions_m1` (**cor:fermions at `m = 1`**), `thmAii_m1` (**thm:A (ii) at `m = 1`**).
+* `thmB_m1_of_softHalfAt` (**thm:B at `m = 1`**), `corFermions_m1_of_softHalfAt` (**cor:fermions at `m = 1`**), `thmAii_m1_of_softHalfAt` (**thm:A (ii) at `m = 1`**).
 -/
 
 @[expose] public section
@@ -108,7 +108,7 @@ theorem exists_cover_cores_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn 
 /-- **thm:B at `m = 1` on all of a compact `K`**: under `HypOn F K`, `DM F K 3` and the soft-half input `SoftHalfAt F K 1`, finitely many chart bundles on compact pieces
 `Kα i` of `K` (those of `exists_cover_cores_m1`, with the midpoint splices) give `C`, `h_m` with `C h_m < 1` and for every `μ ∈ K` a piece containing `μ` with
 `‖Ĝ - U_h‖ ≤ C h`, the polar factor of `Ĝ` orthogonal and within `2 C h` of `U_h`, for all `h ≤ h_m`. -/
-theorem thmB_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) (hsoft : SoftHalfAt F K 1) :
+theorem thmB_m1_of_softHalfAt [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) (hsoft : SoftHalfAt F K 1) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
       (CI : ∀ i, ChartInputs F (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),
       K ⊆ ⋃ i, Kα i ∧ (∀ i, Kα i ⊆ K) ∧ (∀ i, IsCompact (Kα i)) ∧ (∀ i, 0 < t0α i) ∧
@@ -119,18 +119,18 @@ theorem thmB_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM 
     (fun i => thmB_of_core (D i) (hTB i) (hgap i) _)
   exact hcover le_rfl rfl rfl hK hH (stdDM_of_dm hK hD) (fun i => splicesInWindow_mid _)
 
-/-- **cor:fermions at `m = 1` on all of a compact `K`**: `JB.FermionConcl Ĝ U_h (C h)` with the chart bundles and constants of `thmB_m1`. -/
-theorem corFermions_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) (hsoft : SoftHalfAt F K 1) :
+/-- **cor:fermions at `m = 1` on all of a compact `K`**: `JB.FermionConcl Ĝ U_h (C h)` with the chart bundles and constants of `thmB_m1_of_softHalfAt`. -/
+theorem corFermions_m1_of_softHalfAt [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) (hsoft : SoftHalfAt F K 1) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
       (CI : ∀ i, ChartInputs F (Kα i) 1 (t0α i) 1 2 pcU pcV pcCs.1 pcCs.2),
       K ⊆ ⋃ i, Kα i ∧ (∀ i, Kα i ⊆ K) ∧ (∀ i, IsCompact (Kα i)) ∧ (∀ i, 0 < t0α i) ∧
       CorFermionsOnCover F K 1 2 1 pcU pcV pcCs.1 pcCs.2 Kα t0α CI (fun i => midSplice (CI i)) := by
-  obtain ⟨ι, hι, Kα, t0α, CI, h1, h2, h3, h4, h5⟩ := thmB_m1 hK hH hD hsoft
+  obtain ⟨ι, hι, Kα, t0α, CI, h1, h2, h3, h4, h5⟩ := thmB_m1_of_softHalfAt hK hH hD hsoft
   exact ⟨ι, hι, Kα, t0α, CI, h1, h2, h3, h4, CorFermionsOnCover.of_thmB h5⟩
 
 /-- **thm:A (ii) at `m = 1` on all of a compact `K`** (in the glued form `ThmAiiCover` of `Assembly/CoverGlue.lean`, whose own hypotheses are `1 ≤ 1`, `1 = (1+1)/2`, `K` compact, `HypOn`, `DM F K 3`):
 `thmAii_of_local_cores` with the local cores of `exists_localCore_m1`.  `ThmAii` needs neither `TrackBInputs` nor `EigGapBound`. -/
-theorem thmAii_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) (hsoft : SoftHalfAt F K 1) :
+theorem thmAii_m1_of_softHalfAt [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 3) (hsoft : SoftHalfAt F K 1) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
       (CI : ∀ i, ChartInputs F (Kα i) 1 (t0α i) 1 (2 * 1) pcU pcV pcCs.1 pcCs.2),
       ThmAiiCover F K 1 1 pcU pcV pcCs.1 pcCs.2 Kα t0α CI :=
@@ -138,16 +138,16 @@ theorem thmAii_m1 [RegularSpace Par] (hK : IsCompact K) (hH : HypOn F K) (hD : D
     obtain ⟨K', hn, -, -, t0, ht0, D, -, -⟩ := exists_localCore_m1 (Kidx := 1) hK hH hD le_rfl hsoft hμ
     exact ⟨K', hn, t0, ht0, ⟨D⟩⟩
 
-/-- info: 'FormalResearch.JacobiEigenvectors.Charts.thmB_m1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.JacobiEigenvectors.Charts.thmB_m1_of_softHalfAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms thmB_m1
+#print axioms thmB_m1_of_softHalfAt
 
-/-- info: 'FormalResearch.JacobiEigenvectors.Charts.corFermions_m1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.JacobiEigenvectors.Charts.corFermions_m1_of_softHalfAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms corFermions_m1
+#print axioms corFermions_m1_of_softHalfAt
 
-/-- info: 'FormalResearch.JacobiEigenvectors.Charts.thmAii_m1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.JacobiEigenvectors.Charts.thmAii_m1_of_softHalfAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms thmAii_m1
+#print axioms thmAii_m1_of_softHalfAt
 
 end FormalResearch.JacobiEigenvectors.Charts

@@ -1087,30 +1087,35 @@ theorem softMirrorCorr_of_explicit_chain {Par : Type*} [TopologicalSpace Par]
     pcG0_mirror Fz uc p (D.zeta p (Fz.bandHi p - X)) (D.mu0 p (Fz.bandHi p - X)) (-(uNode (Fz.step N) n - uc p))
 
 /-- **Mirror-equivariant soft-edge core pair constructor at `m = 1`, `q = 2`**:
-from `IsCompact K`, `HypOn F K`, `EK F K 1 11`, and `η > 0` with `uc` well inside `(2η, L - 2η)`,
-constructs a `SoftPCCoordC6Data` `D`, a shared shift `muS`, and a mirror pair `(CL, CR)` of
-`SoftEdgeCore`s with `CL.Mirror CR`, `CL.FamilyInputs`, and explicit `softChain` equalities
-for both `CL` and `CR`. -/
+from `IsCompact K`, `HypOn F K`, `EK F K 1 r`, and `η > 0` with `uc` well inside `(2η, L - 2η)`,
+constructs a `SoftPCCoordC6Data` `D`, the shared shift coefficient `mu2` with window `δ2` and bound
+`Cmu2`, and a mirror pair `(CL, CR)` of `SoftEdgeCore`s with `CL.Mirror CR`, `CL.FamilyInputs`,
+`CL.δ0 ≤ δ2`, `CR.δ0 ≤ δ2`, and explicit `softChain` equalities for both `CL` and `CR`. -/
 theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
     {K : Set Par} {r : ℕ} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 r)
     {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
     (hucη : ∀ μ ∈ K, 0 < uc μ - 2 * η ∧ uc μ + 2 * η < F.L) :
-    ∃ (D : SoftPCCoordC6Data F K η uc) (muS : ℕ → Par → ℝ → ℝ)
+    ∃ (D : SoftPCCoordC6Data F K η uc) (mu2 : Par → ℝ → ℝ) (δ2 Cmu2 : ℝ)
       (CL : SoftEdgeCore F K 1 2 pcU pcV (fun _ => 1))
       (CR : SoftEdgeCore (mirrorFamily F) K 1 2 pcU pcV (fun _ => 1)),
-      CL.Mirror CR ∧ CL.FamilyInputs ∧ CL.η = η ∧ CL.uc = uc ∧ CL.zeta = D.zeta ∧ CL.muS = muS ∧
-      CR.η = η ∧ CR.uc = (fun μ => F.L - uc μ) ∧ CR.zeta = (D.mirror hη).zeta ∧ CR.muS = muS ∧
+      0 < δ2 ∧ δ2 ≤ D.δ0 ∧ δ2 ≤ 1 / (4 * D.Cmu0 * D.dp ^ 2) ∧
+      (∀ μ ∈ K, ∀ α, |α| ≤ δ2 → |mu2 μ α| ≤ Cmu2) ∧
+      CL.δ0 ≤ δ2 ∧ CR.δ0 ≤ δ2 ∧
+      CL.Mirror CR ∧ CL.FamilyInputs ∧ CL.η = η ∧ CL.uc = uc ∧ CL.zeta = D.zeta ∧
+      CR.η = η ∧ CR.uc = (fun μ => F.L - uc μ) ∧ CR.zeta = (D.mirror hη).zeta ∧
       (∀ μ X N, CL.chain μ X N =
         softChain F (uc μ) η (softWeberYExt F uc η 1 μ X) (softG0W F uc η 1 μ X)
-          (D.zeta μ (F.bandHi μ - X)) (fun r => muS r μ (F.bandHi μ - X))
+          (D.zeta μ (F.bandHi μ - X))
+          (fun j => if j = 0 then D.mu0 μ (F.bandHi μ - X) else if j = 1 then mu2 μ (F.bandHi μ - X) else 0)
           (pcG0 (pcP0 F uc μ) (D.zeta μ (F.bandHi μ - X)) (D.mu0 μ (F.bandHi μ - X))) μ X N) ∧
       (∀ μ X N, CR.chain μ X N =
         softChain (mirrorFamily F) (F.L - uc μ) η
           (softWeberYExt (mirrorFamily F) (fun q => F.L - uc q) η 1 μ X)
           (softG0W (mirrorFamily F) (fun q => F.L - uc q) η 1 μ X)
           ((D.mirror hη).zeta μ ((mirrorFamily F).bandHi μ - X))
-          (fun r => muS r μ ((mirrorFamily F).bandHi μ - X))
+          (fun j => if j = 0 then (D.mirror hη).mu0 μ ((mirrorFamily F).bandHi μ - X)
+            else if j = 1 then mu2 μ ((mirrorFamily F).bandHi μ - X) else 0)
           (pcG0 (pcP0 (mirrorFamily F) (fun q => F.L - uc q) μ)
             ((D.mirror hη).zeta μ ((mirrorFamily F).bandHi μ - X))
             ((D.mirror hη).mu0 μ ((mirrorFamily F).bandHi μ - X))) μ X N) := by
@@ -1119,7 +1124,7 @@ theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F 
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR11 (by norm_num)
   obtain ⟨D⟩ := softPCCoordC6_of_reg F hK hH hR11 hη uc huc_spec hucη
   obtain ⟨δ2, εc, Cmu2, Bg0, gm, Lg, Bp, δp, Ccas_m, δcas, Cdef1_m, δdef1, Cdef0_rem, δdef0, C_A2_rho, mu2,
-      hδ2, hδ2_le0, _hδ2_μ, hεc, hεc_le, hCmu2, hBg0_nn, hgm_pos, hLg_nn, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
+      hδ2, hδ2_le0, hδ2_μ, hεc, hεc_le, hCmu2, hBg0_nn, hgm_pos, hLg_nn, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
       hmu2_bd, hmu2_cont, hg0_bd, hg0_lip, hg0_contA, hPi_bd, hcas_m_bd, hdef1_m_bd, hdef0_m_bd⟩ :=
     pc_model_uniform F hK hH hEK hη uc huc_spec D
   let ML : PCModelUniformData F K η uc D mu2 :=
@@ -1127,7 +1132,6 @@ theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F 
       hδ2, hδ2_le0, hεc, hεc_le, hCmu2, hBg0_nn, hgm_pos, hLg_nn, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
       hmu2_bd, hmu2_cont, hg0_bd, hg0_lip, hg0_contA, hPi_bd, hcas_m_bd, hdef1_m_bd, hdef0_m_bd }
   let MR := ML.mirror hη
-  set muS : ℕ → Par → ℝ → ℝ := fun r μ α => if r = 0 then D.mu0 μ α else if r = 1 then mu2 μ α else 0
   obtain ⟨CL0, hCL0_η, hCL0_uc, hCL0_ζ, hCL0_muS, hCL0_chain⟩ :=
     exists_softEdgeCore_of_model F hK hH hEK hη uc huc_spec D mu2 ML
   have hucR_spec : ∀ μ ∈ K, 0 < F.L - uc μ ∧ F.L - uc μ < (mirrorFamily F).L ∧
@@ -1142,8 +1146,10 @@ theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F 
     exists_softEdgeCore_of_model (mirrorFamily F) hK (hypOn_mirror hH) (ek_mirror hEK) hη
       (fun μ => F.L - uc μ) hucR_spec (D.mirror hη) mu2 MR
   obtain ⟨δs, hδs, hgeom_far⟩ := exists_soft_geom_far F hK hH hR2 hη uc huc_spec
-  set δ := min CL0.δ0 (min CR0.δ0 (δs / 2))
-  have hδ_pos : 0 < δ := lt_min CL0.consts_pos.1 (lt_min CR0.consts_pos.1 (half_pos hδs))
+  set δ := min CL0.δ0 (min CR0.δ0 (min (δs / 2) δ2))
+  have hδ_pos : 0 < δ := lt_min CL0.consts_pos.1 (lt_min CR0.consts_pos.1 (lt_min (half_pos hδs) hδ2))
+  have hδ_le_δs2 : δ ≤ δs / 2 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hδ_le_δ2 : δ ≤ δ2 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   set N0 := max CL0.N0 CR0.N0
   let CL := (CL0.shrinkδ0 hδ_pos (min_le_left _ _)).raiseN0 N0
   let CR := (CR0.shrinkδ0 hδ_pos ((min_le_right _ _).trans (min_le_left _ _))).raiseN0 N0
@@ -1157,15 +1163,15 @@ theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F 
       by change max CR0.N0 (max CL0.N0 CR0.N0) = max CL0.N0 (max CL0.N0 CR0.N0)
          rw [max_eq_right (le_max_right _ _), max_eq_right (le_max_left _ _)]⟩
   have hL : CL.FamilyInputs :=
-    CL.familyInputs_of_hyp hK hH hEK hδs ((min_le_right _ _).trans (min_le_right _ _))
+    CL.familyInputs_of_hyp hK hH hEK hδs hδ_le_δs2
       (fun μ hμ δ0' h0 hle X hX u hu hfar => by
         have hfar' : η / 4 ≤ |u - uc μ| := by
           have : CL.η = η := hCL0_η
           have : CL.uc = uc := hCL0_uc
           rwa [← ‹CL.η = η›, ← ‹CL.uc = uc›]
         exact hgeom_far μ hμ δ0' h0 hle X hX u hu hfar')
-  exact ⟨D, muS, CL, CR, hM, hL, hCL0_η, hCL0_uc, hCL0_ζ, hCL0_muS,
-    hCR0_η, hCR0_uc, hCR0_ζ, by change CR0.muS = muS; rw [hCR0_muS]; rfl, hCL0_chain, hCR0_chain⟩
+  exact ⟨D, mu2, δ2, Cmu2, CL, CR, hδ2, hδ2_le0, hδ2_μ, hmu2_bd, hδ_le_δ2, hδ_le_δ2,
+    hM, hL, hCL0_η, hCL0_uc, hCL0_ζ, hCR0_η, hCR0_uc, hCR0_ζ, hCL0_chain, hCR0_chain⟩
 
 /-- info: 'FormalResearch.JacobiEigenvectors.Charts.softMirrorCorr_of_explicit_chain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
