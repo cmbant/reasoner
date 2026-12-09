@@ -134,17 +134,18 @@ lemma spin_jetReg_const (c : ℝ) (r : ℕ) : JetReg (fun (_ : Unit) (_ : ℝ) =
   simp only [iteratedDerivWithin_const]
   exact continuousOn_const
 
-/-- **Non-vacuity of the M1 hypotheses**: the spin chain satisfies `DM spinFamily univ 3` (with `spin_hypOn`, all
+/-- **Non-vacuity of the M1 hypotheses**: the spin chain satisfies `DM spinFamily univ 2` (with `spin_hypOn`, all
 hypotheses of `thmB_m1`, `corFermions_m1`, `thmAii_m1`, `thbEntropy_m1` hold for `F = spinFamily`, `K = univ`, `Par = Unit`). -/
-theorem spinFamily_DM3 : DM spinFamily (univ : Set Unit) 3 := by
+theorem spinFamily_DM2 : DM spinFamily (univ : Set Unit) 2 := by
   refine ⟨fun j hj => ⟨?_, ?_⟩, ⟨1, fun μ _ N s hs => ?_⟩⟩
   · exact spin_jetReg_const (if j = 0 then 1 else 0) _
   · exact spin_jetReg_const 0 _
-  · simp [spinFamily]
+  · have h0 : 0 ≤ spinFamily.step N := (FormalResearch.JB.stepSize_pos spinFamily.L_pos N).le
+    simp [spinFamily] at h0 ⊢
     positivity
 
-/-- info: 'FormalResearch.JacobiEigenvectors.Charts.spinFamily_DM3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.JacobiEigenvectors.Charts.spinFamily_DM2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms spinFamily_DM3
+#print axioms spinFamily_DM2
 
 end FormalResearch.JacobiEigenvectors.Charts

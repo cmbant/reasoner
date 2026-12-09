@@ -246,7 +246,7 @@ theorem softHalfAt_one {Par : Type u} [TopologicalSpace Par]
 /-- **Unconditional `thm:B` at `m = 1` on all of a compact `K`**: hypotheses are only
 `IsCompact K`, `HypOn F K`, `DM F K 2`, and `[RegularSpace Par]` (matching Paper J's `(D_{m+1}) = (D_2)` at `m = 1`
 via `(E_1^-)` on `capJets F 2`, whose `jacobiMat`, `step`, and `L` are definitionally equal to `F`'s:
-`capJets_jacobiMat`, `capJets_step`, `capJets_L`). -/
+`capJets_jacobiMat`, `capJets_step`, `capJets_L`).  The comparison matrix (and, for `thmAii_m1`, the comparison vectors) are those of an existentially chosen admissible chart bundle `CI i` on each cover piece (its corrector row constrained by the chart fields: defect, `cas_lb`, `corr_lead`; the charts built here use the row `(g_0, 0)` of the paper), with splices at the block-overlap midpoints (`midSplice`). -/
 theorem thmB_m1 {Par : Type u} [TopologicalSpace Par] [RegularSpace Par]
     {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 2) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
@@ -272,7 +272,7 @@ theorem corFermions_m1 {Par : Type u} [TopologicalSpace Par] [RegularSpace Par]
 
 /-- **Unconditional `thm:A (ii)` at `m = 1` on all of a compact `K`**: hypotheses are only
 `IsCompact K`, `HypOn F K`, `DM F K 2`, and `[RegularSpace Par]` (`(capJets F 2).jacobiMat = F.jacobiMat`,
-`(capJets F 2).step = F.step`, `(capJets F 2).G 0 = F.G 0`, `(capJets F 2).B 0 = F.B 0`). -/
+`(capJets F 2).step = F.step`, `(capJets F 2).G 0 = F.G 0`, `(capJets F 2).B 0 = F.B 0`).  The comparison matrix (and, for `thmAii_m1`, the comparison vectors) are those of an existentially chosen admissible chart bundle `CI i` on each cover piece (its corrector row constrained by the chart fields: defect, `cas_lb`, `corr_lead`; the charts built here use the row `(g_0, 0)` of the paper), with splices at the block-overlap midpoints (`midSplice`). -/
 theorem thmAii_m1 {Par : Type u} [TopologicalSpace Par] [RegularSpace Par]
     {F : SymbolFamily Par} {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hD : DM F K 2) :
     ∃ (ι : Type u) (_ : Finite ι) (Kα : ι → Set Par) (t0α : ι → ℝ)
