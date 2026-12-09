@@ -132,7 +132,7 @@ lemma principalReg_four_to_two {F : SymbolFamily Par} {K : Set Par} (hreg : Prin
 set_option maxHeartbeats 400000 in
 /-- Step A (existence, positivity, and joint continuity): construct the uniform local root `η(μ, X; x)`
 on `P ×ˢ Icc (-x0) x0` when `P = K ×ˢ Icc Jlo Jhi` is compact and nonempty. -/
-private lemma bulk_turn_local_eta_exists {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi c' c σ : ℝ}
+lemma bulk_turn_local_eta_exists {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi c' c σ : ℝ}
     (hK : IsCompact K) (hhyp : HypOn F K) (hreg : PrincipalReg F K 4)
     (hband : ∀ μ ∈ K, ∀ X ∈ Icc Jlo Jhi, F.bandLo μ < X ∧ X < F.bandHi μ)
     (hgeom : 0 < c' ∧ c' < c ∧ 0 < σ ∧ c + σ < F.L)
@@ -599,7 +599,7 @@ private lemma bulk_turn_local_eta_exists {F : SymbolFamily Par} {K : Set Par} {J
 
 /-- Step B (uniform `C^3` bounds): from the local root `η` of `Lfun = Rfun` and uniform bounds,
 derive `ContDiffOn ℝ 3 (η p) (Ioo (-x0) x0)` with a uniform bound `M_turn` on all derivatives `k ≤ 3`. -/
-private lemma bulk_turn_local_eta_c3 {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi c' c σ : ℝ}
+lemma bulk_turn_local_eta_c3 {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi c' c σ : ℝ}
     {x0 cH1 M_ρ M_y M_q1 M_q : ℝ} {η : Par × ℝ → ℝ → ℝ}
     (hhyp : HypOn F K) (hreg : PrincipalReg F K 4)
     (hgeom : 0 < c' ∧ c' < c ∧ 0 < σ ∧ c + σ < F.L)
@@ -785,7 +785,7 @@ private lemma bulk_turn_local_eta_c3 {F : SymbolFamily Par} {K : Set Par} {Jlo J
 set_option maxHeartbeats 400000 in
 /-- Step C (gluing): for a fixed `(μ, X) ∈ K ×ˢ Icc Jlo Jhi`, a `C^1` solution `η` of `Lfun = Rfun`
 on `Ioo (-x0) x0` agrees with `bulkWeberY F μ X` via `Z(u) = 2 ρ + (u - u_-) η(u - u_-)`. -/
-private lemma bulk_turn_local_glue {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi c' c σ x0 cH1 : ℝ}
+lemma bulk_turn_local_glue {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi c' c σ x0 cH1 : ℝ}
     {η : ℝ → ℝ} {μ : Par} {X : ℝ}
     (hK : IsCompact K) (hhyp : HypOn F K) (hreg : PrincipalReg F K 4)
     (hband : ∀ μ ∈ K, ∀ X ∈ Icc Jlo Jhi, F.bandLo μ < X ∧ X < F.bandHi μ)

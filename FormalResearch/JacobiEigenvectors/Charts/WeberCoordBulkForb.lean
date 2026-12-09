@@ -46,13 +46,13 @@ private lemma Ftilde_strictMonoOn {u a b : ℝ} (ha0 : 0 < a) (h4a : 4 * u < a ^
     positivity
 
 /-- Helper definitions for the forbidden away-from-turn region. -/
-private def bulkForbQ (F : SymbolFamily Par) (p : Par × ℝ) (u : ℝ) : ℝ :=
+def bulkForbQ (F : SymbolFamily Par) (p : Par × ℝ) (u : ℝ) : ℝ :=
   bulkEps F p.1 p.2 * bulkQExt F p.1 p.2 u
 
-private def bulkForbG (F : SymbolFamily Par) (p : Par × ℝ) (s : ℝ) : ℝ :=
+def bulkForbG (F : SymbolFamily Par) (p : Par × ℝ) (s : ℝ) : ℝ :=
   Real.log (bulkForbQ F p s + Real.sqrt (bulkForbQ F p s ^ 2 - 4 * s)) - Real.log 2
 
-private def bulkForbAtilde (F : SymbolFamily Par) (x0 : ℝ) (p : Par × ℝ) (u : ℝ) : ℝ :=
+def bulkForbAtilde (F : SymbolFamily Par) (x0 : ℝ) (p : Par × ℝ) (u : ℝ) : ℝ :=
   let uc := F.uMinus p.1 p.2 - x0 / 3
   Fmod uc (bulkEps F p.1 p.2 * bulkWeberY F p.1 p.2 uc) -
     (1 / 2) * (uc * Real.log uc) +
@@ -62,7 +62,7 @@ set_option maxHeartbeats 400000 in
 /-- Steps 1–4 of the forbidden away-from-turn analysis: sign continuity, uniform extension margin
 `εL > 0` past `u = 0`, joint continuity of `bulkForbAtilde`, and the exact identity
 `Ftilde u (bulkEps * bulkWeberY u) = bulkForbAtilde F x0 p u` on `Icc 0 (u_- - x0 / 3)`. -/
-private lemma bulk_forb_Atilde_setup {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi c' c σ x0 : ℝ}
+lemma bulk_forb_Atilde_setup {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi c' c σ x0 : ℝ}
     {η : Par × ℝ → ℝ → ℝ}
     (hK : IsCompact K) (hhyp : HypOn F K) (hreg : PrincipalReg F K 4)
     (hband : ∀ μ ∈ K, ∀ X ∈ Icc Jlo Jhi, F.bandLo μ < X ∧ X < F.bandHi μ)
@@ -418,7 +418,7 @@ private lemma bulk_forb_Atilde_setup {F : SymbolFamily Par} {K : Set Par} {Jlo J
   exact ⟨εL, hεL_pos, hεL_le, hε_pm, hε_c, hqEps_c, hqEps_pos, hAtilde_c, hAtilde_eq⟩
 
 omit [TopologicalSpace Par] in
-private lemma bulkEps_mul_bulkWeberY_forb {F : SymbolFamily Par} {μ : Par} {X u : ℝ}
+lemma bulkEps_mul_bulkWeberY_forb {F : SymbolFamily Par} {μ : Par} {X u : ℝ}
     (hε_sq : bulkEps F μ X ^ 2 = 1) (hu0 : 0 ≤ u) (hult : u < F.uMinus μ X)
     (hAF : 0 < bulkAF F μ X u) :
     2 * Real.sqrt u < bulkEps F μ X * bulkWeberY F μ X u ∧
