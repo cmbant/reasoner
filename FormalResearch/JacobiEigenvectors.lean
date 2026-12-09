@@ -244,6 +244,7 @@ public import FormalResearch.JacobiEigenvectors.TheoremB.ThbSoftRowRegOfCore
 public import FormalResearch.JacobiEigenvectors.Charts.SpinSoftHyp
 public import FormalResearch.JacobiEigenvectors.Charts.SpinSoftCoordC6
 public import FormalResearch.JacobiEigenvectors.Charts.SpinSoftCore
+public import FormalResearch.JacobiEigenvectors.Charts.SpinSoftM0b
 public import FormalResearch.JacobiEigenvectors.Charts.ChartCores
 public import FormalResearch.JacobiEigenvectors.Charts.LocalGeometry
 
