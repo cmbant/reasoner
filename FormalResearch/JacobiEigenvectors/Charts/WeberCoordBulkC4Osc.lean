@@ -46,7 +46,7 @@ lemma thetaL_integrand_continuousOn {F : SymbolFamily Par} {K : Set Par} (hhyp :
     positivity
 
 /-- `thetaL` has the derivative `arccos ((X - B_0)/(2 √E_0))` at every `s ∈ (0, L)`. -/
-lemma hasDerivAt_thetaL {F : SymbolFamily Par} {K : Set Par} (hhyp : HypOn F K) {μ : Par}
+lemma hasDerivAt_thetaL_of_hyp {F : SymbolFamily Par} {K : Set Par} (hhyp : HypOn F K) {μ : Par}
     (hμ : μ ∈ K) (hG : ContinuousOn (F.G 0 μ) (Icc 0 F.L)) (hB : ContinuousOn (F.B 0 μ) (Icc 0 F.L))
     (X : ℝ) {s : ℝ} (hs : s ∈ Ioo 0 F.L) :
     HasDerivAt (thetaL F.L (F.G 0 μ) (F.B 0 μ) X)
@@ -84,7 +84,7 @@ lemma thetaL_jets {F : SymbolFamily Par} {K : Set Par} {Jlo Jhi : ℝ} {r n : �
       (Real.arccos (bulkQRaw F p.1 p.2 u / (2 * Real.sqrt u))) u := by
     intro p hp u hu
     have hp' := hS hp
-    have := hasDerivAt_thetaL hhyp hp'.1 (hreg.1.1 p.1 hp'.1).continuousOn
+    have := hasDerivAt_thetaL_of_hyp hhyp hp'.1 (hreg.1.1 p.1 hp'.1).continuousOn
       (hreg.2.1 p.1 hp'.1).continuousOn p.2 (hJL hu)
     rwa [thetaL_integrand_eq hhyp hp'.1 p.2 (hJL hu)] at this
   refine JetFam.of_deriv hJ hθc (fun p hp u hu => (hder p hp u hu).differentiableAt.differentiableWithinAt) ?_
