@@ -30,9 +30,9 @@ def spinFamily : SymbolFamily Unit where
   G := fun j _ _ => if j = 0 then 1 else 0
   B := fun _ _ _ => 0
 
-private lemma spin_L : spinFamily.L = 1 := rfl
+lemma spin_L : spinFamily.L = 1 := rfl
 
-private lemma spin_E0 (u : ℝ) : E0 spinFamily.L (spinFamily.G 0 ()) u = u * (1 - u) := by
+lemma spin_E0 (u : ℝ) : E0 spinFamily.L (spinFamily.G 0 ()) u = u * (1 - u) := by
   simp [E0, spinFamily]
 
 private lemma spin_Tfun (X u : ℝ) :
@@ -68,7 +68,7 @@ private lemma spin_fPlus_half :
   have h : (1 / 2 : ℝ) * (1 - 1 / 2) = (1 / 2 : ℝ) ^ 2 := by norm_num
   rw [h, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1 / 2)]; norm_num
 
-private lemma spin_bandHi : spinFamily.bandHi () = 1 := by
+lemma spin_bandHi : spinFamily.bandHi () = 1 := by
   unfold SymbolFamily.bandHi Xsp
   refine le_antisymm ?_ ?_
   · refine csSup_le ⟨1, 1 / 2, ⟨by norm_num, by rw [spin_L]; norm_num⟩, spin_fPlus_half⟩ ?_
@@ -76,7 +76,7 @@ private lemma spin_bandHi : spinFamily.bandHi () = 1 := by
   · refine le_csSup ?_ ⟨1 / 2, ⟨by norm_num, by rw [spin_L]; norm_num⟩, spin_fPlus_half⟩
     exact ⟨1, by rintro _ ⟨u, _, rfl⟩; exact spin_fPlus_le_one u⟩
 
-private lemma spin_bandLo : spinFamily.bandLo () = -1 := by
+lemma spin_bandLo : spinFamily.bandLo () = -1 := by
   unfold SymbolFamily.bandLo Xsm
   have hhalf : fMinus spinFamily.L (spinFamily.G 0 ()) (spinFamily.B 0 ()) (1 / 2) = -1 := by
     rw [spin_fMinus]
@@ -160,7 +160,7 @@ private lemma spin_deriv2_fMinus_half :
     (hnum.fun_div hden (by rw [hsval]; norm_num)).neg
   rw [hev1.deriv_eq, hq.deriv, hsval]; norm_num
 
-private lemma spin_hypOn : HypOn spinFamily (univ : Set Unit) := by
+lemma spin_hypOn : HypOn spinFamily (univ : Set Unit) := by
   refine ⟨1, fun μ _ => ?_⟩
   rcases μ with ⟨⟩
   refine ⟨zero_lt_one, fun u _ => by simp [spinFamily], ?_, ?_, ?_⟩
@@ -270,7 +270,7 @@ private lemma iteratedDerivWithin_const_succ (c : ℝ) (k : ℕ) {x : ℝ}
     rw [derivWithin_congr hcongr (ih hx)]
     exact (hasDerivWithinAt_const x _ (0 : ℝ)).derivWithin (uniqueDiffOn_Icc spinFamily.L_pos x hx)
 
-private lemma spin_principalReg : PrincipalReg spinFamily (univ : Set Unit) 4 := by
+lemma spin_principalReg {r : ℕ} : PrincipalReg spinFamily (univ : Set Unit) r := by
   refine ⟨⟨fun _ _ => contDiffOn_const, fun i _ => ?_⟩, ⟨fun _ _ => contDiffOn_const, fun i _ => ?_⟩⟩
   · cases i with
     | zero =>
@@ -295,7 +295,7 @@ private lemma spin_principalReg : PrincipalReg spinFamily (univ : Set Unit) 4 :=
         exact iteratedDerivWithin_const_succ 0 k hp.2
       exact continuousOn_const.congr hconst
 
-private lemma spin_uMinus_uPlus {X : ℝ} (hXlo : -1 < X) (hXhi : X < 1) :
+lemma spin_uMinus_uPlus {X : ℝ} (hXlo : -1 < X) (hXhi : X < 1) :
     spinFamily.uMinus () X = (1 - Real.sqrt (1 - X ^ 2)) / 2 ∧
       spinFamily.uPlus () X = (1 + Real.sqrt (1 - X ^ 2)) / 2 := by
   have h1X : 0 < 1 - X ^ 2 := by nlinarith
